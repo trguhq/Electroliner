@@ -661,3 +661,28 @@ traced elm groves and rows.
   are of a kind) has the yellow stop signs used before 1954. There are 150 signalled and 2,624
   stop-sign junctions. Junctions in built-up places get a lamp at one corner, and no street
   trees stand within 16 m of a junction. Colours of the signal posts and heads are ASSUMED.
+
+## Corrections from play-testing (December 2026)
+
+- Side tracks crossing our line: the map's points on our own track bed are dropped only where a
+  track runs along ours. A track that crosses (the Evanston 'L' over our cut at Howard, the
+  Menomonee yards under the 6th Street viaduct) keeps them, so it is whole. A cut end is eased to
+  our rail height, or snapped onto one of our tracks as a switch, only where it is already
+  within 2.5 m of our level. Before this, yard tracks climbed humps up to the viaduct deck and
+  the Evanston line's bridge had gaps that dropped to our level.
+- Crossovers between our own tracks lie at our rail height on our own structure or fill, with no
+  structure of their own; an 'L' track wholly inside our track bed duplicates one of ours as
+  rebuilt since (the Red-Purple rebuilding) and is left out. Before this, the crossovers at
+  Wilson and north of Lawrence stood on steel inside the embankment.
+- A street bridge over the line spans the other tracks alongside ours too (the C&NW beside the
+  Skokie Valley line), and a long street is recognised as passing over wherever any part of it
+  does (College Avenue was closed down to the ground across the tracks). A street's fill is
+  drawn as earth banks sloping 1 in 1.5, with wing walls where they meet the abutments.
+- The ground is cut down for a side track graded with ours however deep the hump (other side
+  tracks still at most 1.5 m, so a stray piece of map does not trench the land).
+- The pole line keeps to the edge of the tracks all along a stretch with bridges or walls,
+  instead of stepping out to the ground and back at every street, and keeps outside the widest
+  track layout nearby.
+- The trains' headlights and red rear markers burn by day as well as by night.
+- The Electroliner's side panels and glass beside the windscreen now follow the nose's lean;
+  the panel at the corner stood up to 11 cm proud of the shell at the rear end.

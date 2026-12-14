@@ -1118,8 +1118,8 @@ void sim_draw(int w, int h) {
         for (int c = 0; c < cars; c++) {
             int type; Placement p = cta_car_placement(g->cta, rd, k, c, &type);
             draw(v, g->cta.car[type], p, true);
-            if (lampsOn && c == 0) draw(v, g->cta.glow[0], p, true, DRAW_GLOW | DRAW_FAR);
-            if (lampsOn && c == cars - 1) draw(v, g->cta.glow[1], p, true, DRAW_GLOW | DRAW_FAR);
+            if (c == 0) draw(v, g->cta.glow[0], p, true, DRAW_GLOW | DRAW_FAR);
+            if (c == cars - 1) draw(v, g->cta.glow[1], p, true, DRAW_GLOW | DRAW_FAR);
         }
     }
     if (lampsOn) {                                                               // pools of lamplight, and the headlight's reach
@@ -1136,13 +1136,14 @@ void sim_draw(int w, int h) {
         }
         Frame f = A(1.0);
         draw(v, g->headBeam, Placement{f.p, f.r, f.u, f.t * -1.0}, true, DRAW_GLOW);
-        if (g->coachCars) {
-            if (!inside) draw(v, g->nsl.glow[0], coachP[0], true, DRAW_GLOW | DRAW_FAR);
-            draw(v, g->nsl.glow[1], coachP[g->coachCars - 1], true, DRAW_GLOW | DRAW_FAR);
-        } else {
-            if (!inside) draw(v, g->meshes.headGlow, train_body_placement(t, rd, 0), true, DRAW_GLOW | DRAW_FAR);
-            draw(v, g->meshes.tailGlow, train_body_placement(t, rd, TRAIN_TRUCKS - 2), true, DRAW_GLOW | DRAW_FAR);
-        }
+    }
+    // the headlight and the red markers on the rear burn day and night, as on the other trains
+    if (g->coachCars) {
+        if (!inside) draw(v, g->nsl.glow[0], coachP[0], true, DRAW_GLOW | DRAW_FAR);
+        draw(v, g->nsl.glow[1], coachP[g->coachCars - 1], true, DRAW_GLOW | DRAW_FAR);
+    } else {
+        if (!inside) draw(v, g->meshes.headGlow, train_body_placement(t, rd, 0), true, DRAW_GLOW | DRAW_FAR);
+        draw(v, g->meshes.tailGlow, train_body_placement(t, rd, TRAIN_TRUCKS - 2), true, DRAW_GLOW | DRAW_FAR);
     }
     if (inside) {
         // Seen from inside, the car itself is centimetres away and the country miles: one depth

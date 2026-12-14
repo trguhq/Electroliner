@@ -171,12 +171,16 @@ for p, br in chains:
     if len(p) < 2: continue
     q, b = resample(p, br)
     k, d = locate(q)
-    keep = (~(on_route(q, 1.2) & (b > 0)) | (b >= 4)) & (d < REACH)
+    # Points on our own track bed are ours, not a second track, where the track runs along ours; a
+    # track that crosses our line (over it on its own bridge, or under our bridge) keeps them.
+    tq_ = np.gradient(q, axis=0); tq_ /= np.maximum(np.linalg.norm(tq_, axis=1), 1e-9)[:, None]
+    along_ = np.abs((tq_ * tan_[k]).sum(1)) > 0.94
+    keep = (~(on_route(q, 1.2) & (b > 0) & along_) | (b >= 4)) & (d < REACH)
     # Through Howard Street our line is a drawn connection from the 'L' to the Skokie line, not the
     # map's own track: whatever the map has within our two tracks' width there (the real connection,
     # crossovers, yard leads) would lie across ours, so it is left out.
     s_here = k * meta['step']
-    keep &= ~(on_route(q, 2.4) & (s_here > meta['join'] - 250) & (s_here < meta['howard'] + 1500))
+    keep &= ~(on_route(q, 2.4) & along_ & (s_here > meta['join'] - 250) & (s_here < meta['howard'] + 1500))
     # North of Old Orchard Road the map's abandoned line IS our route (drawn a little apart from
     # it, since ours is straightened): not a second track beside it
     keep &= ~((b == 1) & (k * STEP > NORTH_S0) & (d < 22))
@@ -193,15 +197,28 @@ for p, br in chains:
             pts = q[a0:a1]; code = b[a0:a1]; g = ground(pts)
             if np.isnan(g).any(): ok = ~np.isnan(g); pts, code, g = pts[ok], code[ok], g[ok]
             steel = (code == 2) | (code == 5)
+            # Within our own track bed (between our outer tracks, give or take 2.5 m) another track is
+            # a crossover or a later realignment of one of ours: it lies at our rail height on our own
+            # structure or fill, with no structure of its own. An 'L' track wholly inside the bed
+            # duplicates one of ours as rebuilt since (the Red-Purple rebuilding north of Lawrence).
+            if len(pts) >= 2:
+                k0_, _ = locate(pts); rel0_ = pts - line[k0_]; lat0_ = (rel0_ * right_[k0_]).sum(1)
+                along0_ = np.abs((rel0_ * tan_[k0_]).sum(1))
+                tp_ = np.gradient(pts, axis=0); tp_ /= np.maximum(np.linalg.norm(tp_, axis=1), 1e-9)[:, None]
+                inbed = (lat0_ > tleft[k0_] - 2.5) & (lat0_ < 2.5) & (along0_ < 6) & (np.abs((tp_ * tan_[k0_]).sum(1)) > 0.94)
+                if inbed.all() and (code == 2).all(): i = j; continue
+                steel = steel & ~inbed
             if len(pts) >= 2:
                 # a structure follows the level of the street, not the ground under each bent
                 lvl = roll(roll(g, 10, 25), 40, 50) + 6.4 - 0.55      # as the route's own rule: rail 0.55 m below the 6.4 m line
                 y = np.where(steel, lvl, roll(g, 6, 75) + 0.45)
                 kx, dx = locate(pts); xo = (code >= 4) & (dx < 30)                # a crossover lies in the route's own track bed, at its rail height
-                y = np.where(xo, rail_y[kx], y)       # on the ground: the upper quartile over 90 m carries it across the streets it bridges
+                y = np.where(xo | inbed, rail_y[kx], y)       # on the ground: the upper quartile over 90 m carries it across the streets it bridges
                 kk, dd = locate(pts)
                 for end in (0, -1):                               # leaving the route: start at its rail height
-                    if dd[end] < 30 and code[end] > 0:
+                    # ... but only a track that is near our level there: one that passes under our
+                    # bridge or viaduct (cut where it crosses beneath) keeps its own level
+                    if dd[end] < 30 and code[end] > 0 and abs(y[end] - rail_y[kk[end]]) < 2.5:
                         dist = np.arange(len(pts)) * PITCH if end == 0 else np.arange(len(pts))[::-1] * PITCH
                         wgt = np.clip(1 - dist / 150.0, 0, 1); wgt = wgt * wgt * (3 - 2 * wgt)
                         y = y * (1 - wgt) + rail_y[kk[end]] * wgt
@@ -231,7 +248,7 @@ for p, br in chains:
                 snapped = [False, False]
                 for end in (0, -1):
                     ke = kk[end]; rel_ = pts[end] - line[ke]; la_ = float(rel_ @ right_[ke])
-                    if abs(float(rel_ @ tan_[ke])) > 12 or code[end] == 0: continue
+                    if abs(float(rel_ @ tan_[ke])) > 12 or code[end] == 0 or abs(float(y[end]) - float(rail_y[ke])) > 2.5: continue
                     cands_ = [0.0] + [float(v_) for v_ in tracks[ke] if v_ < 900]
                     best_ = min(cands_, key=lambda v_: abs(v_ - la_))
                     if abs(best_ - la_) > 3.0: continue

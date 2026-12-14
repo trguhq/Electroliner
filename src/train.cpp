@@ -364,7 +364,13 @@ static Mesh build_body(int i, bool polesUp) {
     for (int side = -1; side <= 1; side += 2) {
         V3 hint = {(double)side, 0.15, 0};
         double out = 0;
-        auto S = [&](double d, double h) { return V3{side * (HW * side_x(h) * (endCar ? plan(end_dist(d)) : 1) + out), h, d - mid}; };
+        // on the shell: near a rounded end the shell stands back by the front's lean at each
+        // height, so the width there is that of the ring which the lean carried back to d
+        auto S = [&](double d, double h) {
+            double sc = 1;
+            if (endCar) { double dn = end_dist(d), dd = dn; for (int it = 0; it < 5; it++) dd = m_max(dn - lean_a(h) * smooth01(nose_q(dd)), 0.0); sc = plan(dd); }
+            return V3{side * (HW * side_x(h) * sc + out), h, d - mid};
+        };
         auto window = [&](double a, double b, double h0, double h1, Col pane) {
             if (a > b) { double t = a; a = b; b = t; }
             if (inWindow((a + b) / 2) && h0 == WIN_Y0) {                // an opening: a silver frame round it, and the glass
