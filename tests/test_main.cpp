@@ -268,6 +268,31 @@ static void test_short_run() {
     printf("short run: %.0f m\n", s.train.s - start);
 }
 
+// A CTA train round the Loop: down Wells, along Van Buren, round the curve at Tower 12 and up
+// Wabash. Its cars must stay one car's length apart all the way, it must turn northward, and it
+// must not stop at Roosevelt Road's end of North Shore service.
+static void test_cta_loop() {
+    sim_init();
+    Sim& s = sim_get();
+    sim_consist_cta(4); sim_configure(0, 3, 1950, 157, 8 * 3600, 1);
+    const RouteData& rd = *s.world.route;
+    s.train.s = 10600; s.train.dir = -1; s.loopTurned = false;
+    double worst = 0; bool turned = false;
+    for (int q = 0; q < 6000; q++) {
+        s.train.v = 8; s.train.lever = 0; sim_step(0.1);
+        for (int c = 0; c + 1 < 4; c++) {
+            int ta, tb; Placement A = cta_player_car(rd, c, &ta), B = cta_player_car(rd, c + 1, &tb);
+            worst = m_max(worst, m_abs(length(A.o - B.o) - (CTA_CAR_L + CTA_CAR_GAP)));
+        }
+        if (s.train.dir > 0) turned = true;
+        if (turned && s.train.s > 10100) break;
+    }
+    CHECK(turned && s.train.s > 10100, "CTA train round the Loop: turned %d, reached %.0f", turned, s.train.s);
+    CHECK(worst < 2.0, "CTA train round the Loop: car spacing off by %.2f m", worst);
+    sim_consist_cta(0);
+    printf("CTA train round the Loop: car spacing within %.2f m\n", worst);
+}
+
 // One segment, driven in full between two stops (by their index along the line), either way:
 // `test segment FROM TO`. The same watch as the long drive, without driving the rest.
 static void test_segment(int from, int to) {
@@ -364,7 +389,7 @@ int main(int argc, char** argv) {
         return fails ? 1 : 0;
     }
     if (argc > 1) {
-        test_route(); test_dynamics(); test_articulation(); test_crossing_signals(); test_signals_behind_train(); test_short_run(); test_light();
+        test_route(); test_dynamics(); test_articulation(); test_crossing_signals(); test_signals_behind_train(); test_short_run(); test_cta_loop(); test_light();
         printf("%d checks, %d failed (quick)\n", checks, fails);
         return fails ? 1 : 0;
     }

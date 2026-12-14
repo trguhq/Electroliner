@@ -724,3 +724,26 @@ to 9; on narrow lots, half as high. Heights and lots are ASSUMED, from the distr
 are stand-ins, not the buildings that stood. 290 are set (124 in the Loop proper); 117 lots the
 photograph shows open (parking, the river's edge) are left empty. Written to
 `data/reconstructed_chi_loop.json`.
+
+## The CTA's Evanston Express, to drive (December 2026)
+
+A third train on the start screen: a CTA train of four 4000-series cars (the length is ASSUMED) on
+the Evanston Express as it ran after the service revision of 1 August 1949 (chicago-l.org, Evanston
+route operations): weekday rush hours only, Howard Street to the Loop and round it counterclockwise
+on the outer track, then back north. Southbound in the morning and northbound in the evening it
+called at Morse and Loyola; at Wilson at all times except northbound in the evening; and at Chicago
+and the Merchandise Mart; then at every Loop station. The schedule is made up from that pattern:
+every 6 minutes in the peak direction and 12 the other way, with running times worked out from the
+distances (ASSUMED; no 1950 public timetable has been found). The sources say the Evanston service
+was "entirely equipped with wood cars" in 1949; our 4000s are the cars it had by 1957.
+
+Round the Loop the train runs down Wells and along Van Buren on our southbound line, then turns
+north up Wabash. Our southbound line turns south at Tower 12 instead, so the turn is a curve of its
+own: a quarter circle (about 35 m radius) from where that line runs straight along Van Buren to our
+northbound track on Wabash; the cars follow it one by one. A run that starts on Wells or Van Buren
+goes down them first. The cab is the front right corner of the first car. The 4000s are held to
+about 50 mph (ASSUMED).
+
+Not built yet: the Evanston branch itself, Howard Street north to Linden Avenue in Wilmette (about
+4.5 miles, all stops), where the Evanston Express began. The world is one line; a branch needs the
+world to carry a second line with its own ground, scenery and streaming.

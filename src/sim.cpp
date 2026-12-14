@@ -641,7 +641,7 @@ static void build_block_signals() {
         g->blockLamp[k] = l.finish();
     }
 }
-static double train_len() { return g->coachCars ? g->coachCars * (NSL_CAR_L + NSL_CAR_GAP) : TRAIN_LENGTH; }      // the player's train
+static double train_len() { return g->ctaCars ? g->ctaCars * (CTA_CAR_L + CTA_CAR_GAP) : g->coachCars ? g->coachCars * (NSL_CAR_L + NSL_CAR_GAP) : TRAIN_LENGTH; }      // the player's train
 // 0 green, 1 yellow, 2 red: red with the train in the block beyond, yellow with it in the block after
 static int block_aspect(const SceneData& sc, int i, const Train& t) {
     double lo = t.dir > 0 ? t.s - train_len() : t.s, hi = lo + train_len();                 // what the train occupies
@@ -713,14 +713,16 @@ static void crossings_step(double dt) {
 
 // Where the front of the train stands for a stop at each open station, in order along
 // the line. Stations as of 1950: the local stops between were closed in 1948.
+static int MARK_KIND[MAX_STOPS];
 static int station_marks(double* mark) {
     const SceneData& sc = *g->world.scene;
     int n = 0;
     for (int i = 0; i < sc.nstations && n < MAX_STOPS; i++) {
-        int k = sc.stations[i].kind;
+        int k = sc.stations[i].kind, n0 = n;
         if (k == STATION_MAIN || k == STATION_STOP || k == STATION_STREET || k == STATION_TERMINAL) mark[n++] = sc.stations[i].s;
-        if (g->coachCars && (k == STATION_LOCAL || k == STATION_HALT)) mark[n++] = sc.stations[i].s;      // a train of coaches may be a local: it has the local stations too
-        if (k == STATION_L_STOP || k == STATION_ALT_STOP) mark[n++] = sc.stations[i].s + 12;                // the 'L' stations are placed by the middle of their platforms
+        if ((g->coachCars || g->ctaCars) && (k == STATION_LOCAL || k == STATION_HALT)) mark[n++] = sc.stations[i].s;      // a train of coaches may be a local: it has the local stations too
+        if (k == STATION_L_STOP || k == STATION_ALT_STOP || (g->ctaCars && k == STATION_L)) mark[n++] = sc.stations[i].s + 12;   // the 'L' stations are placed by the middle of their platforms; a CTA train has them all
+        if (n > n0) MARK_KIND[n0] = k;
     }
     if (g->train.dir < 0) for (int i = 0; i < n; i++) mark[i] -= 40;             // the other way, the front is at the platform's other end
     return n;
@@ -772,6 +774,10 @@ void sim_configure(int from, int to, int year, int dayOfYear, double clockSecond
     if (to == from) to = from + 1 < n ? from + 1 : from - 1;
     g->from = from; g->to = to; g->year = year; g->dayOfYear = dayOfYear; g->clock = clockSeconds; g->dstHours = dstHours;
     t.dir = to > from ? 1 : -1;
+    // A CTA train round the Loop: one that starts on Wells or Van Buren goes down them first (and
+    // round by Wabash and Lake before going north), whatever lies beyond
+    if (g->ctaCars && MARK_KIND[from] == STATION_ALT_STOP) t.dir = -1;
+    g->loopTurned = false;
     station_marks(mark);
     t.s = mark[from]; t.v = 0; t.lever = -1; t.emergency = false;
     g->stoppedAt = from + 1; g->stopsMade = 0; g->wasMoving = false;
@@ -796,6 +802,19 @@ void sim_init() {
     g = (Sim*)el_alloc(sizeof(Sim));
     memset((void*)g, 0, sizeof(Sim));
     world_init(g->world, route_howard_dempster, scene_howard_dempster);
+    {   // Tower 12: the curve a CTA train going round the Loop counterclockwise takes from Van Buren up Wabash.
+        // Our southbound line turns south there instead; the curve is a quarter circle from where that
+        // line runs straight along Van Buren to our northbound track on Wabash.
+        const RouteData& rd = *g->world.route; Frame fa;
+        g->loopA = rd.altS0 + 65; g->loopR = 0;
+        if (route_alt_frame(rd, g->loopA, fa)) {
+            V3 h = normalize(V3{-fa.t.x, 0, -fa.t.z});                     // the train's heading along Van Buren, toward Wabash
+            double sc, lat; route_locate(rd, fa.p.x, fa.p.z, sc, lat);
+            Frame fm = route_frame(rd, sc); V3 m = normalize(V3{fm.t.x, 0, fm.t.z});
+            double R = m_abs(dot(fm.p - fa.p, h));
+            g->loopR = R; g->loopB = sc + R; g->loopH = h; g->loopM = m; g->loopC = fa.p + m * R;
+        }
+    }
     {   // North Shore service ended at Roosevelt Road: the 'L' carries on south, our trains do not
         const RouteData& rd = *g->world.route; g->southEnd = -1e9;
         for (int i = 0; i < rd.nstops; i++) {
@@ -836,6 +855,7 @@ void sim_init() {
 
 void sim_other_trains(bool on) { g->ctaOn = on; }
 void sim_player_train(int no) { g->nsl.playerNo = no; }
+void sim_consist_cta(int cars) { g->ctaCars = cars <= 0 ? 0 : cars < 2 ? 2 : cars > CTA_MAX_CARS ? CTA_MAX_CARS : cars; if (g->ctaCars) g->coachCars = 0; }
 void sim_consist(int cars) { g->coachCars = cars <= 0 ? 0 : cars < 2 ? 2 : cars > NSL_MAX_CARS ? NSL_MAX_CARS : cars; }      // the timetable train the player drives (0: none), so the computer does not run it too
 void sim_look(double yaw, double pitch) { g->lookYaw = yaw; g->lookPitch = m_clamp(pitch, -1.45, 1.45); }
 
@@ -863,7 +883,15 @@ void sim_step(double dt) {
     }
     // The end of North Shore service going south: a train that comes down from the north stops
     // short of the 'L' tracks beyond Roosevelt Road (one that starts south of it may go on).
-    if (t.dir < 0 && before >= g->southEnd && t.s < g->southEnd) { t.s = g->southEnd; t.v = 0; if (t.lever > 0) t.lever = 0; }
+    if (!g->ctaCars && t.dir < 0 && before >= g->southEnd && t.s < g->southEnd) { t.s = g->southEnd; t.v = 0; if (t.lever > 0) t.lever = 0; }
+    // A CTA train goes round the Loop the other way about (counterclockwise, on the outer track): having
+    // come down Wells and along Van Buren, at Tower 12 it turns north up Wabash instead of going on south.
+    if (g->ctaCars && g->loopR > 0 && t.dir < 0 && before >= g->loopA && t.s < g->loopA) {
+        double Lc = PI / 2 * g->loopR;
+        g->loopTurned = true; g->turnS = g->loopB - Lc; t.s = g->turnS + (g->loopA - t.s); t.dir = 1; g->world.dir = 1;
+    }
+    if (g->loopTurned && t.dir > 0 && t.s - train_len() - 20 > g->loopB) g->loopTurned = false;
+    if (g->ctaCars && t.v > 22.4) t.v = 22.4;             // the 4000s' top speed: about 50 mph (ASSUMED)
     g->time += dt;
     g->clock += dt;
     if (g->clock >= 86400) { g->clock -= 86400; g->dayOfYear++; }
@@ -909,6 +937,33 @@ void sim_step(double dt) {
 struct View { V3 eye, r, u, b; };
 
 static void draw(const View& v, const Mesh& m, const Placement& p, bool blend, int flags = 0);
+// Where the track is under the player's CTA train, `behind` metres back from its front: on the
+// southbound line round the Loop, on the line beside ours going south, on ours going north; and
+// while it turns from Van Buren up Wabash, behind the turn on Van Buren still, easing across to
+// our track on Wabash.
+static V3 cta_track_point(const RouteData& rd, double behind) {
+    const Train& t = g->train;
+    double s = t.s - t.dir * behind; Frame f;
+    if (g->loopTurned && t.dir > 0 && s < g->loopB) {
+        if (s < g->turnS) { if (route_alt_frame(rd, g->loopA + (g->turnS - s), f)) return f.p; }      // still on Van Buren
+        double u = (s - g->turnS) / (g->loopB - g->turnS), a = u * PI / 2;                              // on the curve
+        Frame fa, fb = route_frame(rd, g->loopB); route_alt_frame(rd, g->loopA, fa);
+        V3 p = g->loopC + g->loopM * (-g->loopR * m_cos(a)) + g->loopH * (g->loopR * m_sin(a));
+        p.y = fa.p.y + (fb.p.y - fa.p.y) * u;
+        return p;
+    }
+    if (t.dir < 0) { if (route_alt_frame(rd, s, f)) return f.p; f = route_frame(rd, s); return f.p + f.r * route_southbound(rd, s); }
+    f = route_frame(rd, s);
+    return f.p;
+}
+Placement cta_player_car(const RouteData& rd, int car, int* type) {
+    double mid = car * (CTA_CAR_L + CTA_CAR_GAP) + CTA_CAR_L / 2;
+    V3 a = cta_track_point(rd, mid - CTA_TRUCK_C / 2), b = cta_track_point(rd, mid + CTA_TRUCK_C / 2);
+    V3 fwd = normalize(a - b);
+    Placement p; p.o = (a + b) * 0.5; p.x = normalize(cross(fwd, V3{0, 1, 0})); p.y = cross(p.x, fwd); p.z = fwd * -1.0;
+    *type = (car * 3 + 1) & 1;
+    return p;
+}
 // A raised trolley pole: from its base on the roof (lb, in the body's placement p) up to the
 // wire, which it meets trailing behind; where there is no wire it lies back on its hook (lrest).
 static Placement pole_placement(const Placement& p, V3 lb, V3 lrest, double sBase, int dir, double L) {
@@ -956,6 +1011,12 @@ void sim_draw(int w, int h) {
         Frame f = A(-train_len() / 2);
         eye = f.p + f.r * -(31.0 * m_max(1.0, train_len() / TRAIN_LENGTH)) + V3{0, 2.4, 0};
         look = f.p + V3{0, 2.2, 0};
+    } else if (g->ctaCars && (g->camera == CAM_CAB || g->camera == CAM_COACH || g->camera == CAM_LOUNGE)) {
+        // a CTA train: the motorman's cab in the right front corner of the first car, or standing in the
+        // aisle of the first car or the second. Eye positions ASSUMED.
+        int type; Placement b = cta_player_car(rd, g->camera == CAM_LOUNGE ? 1 : 0, &type);
+        if (g->camera == CAM_CAB) { eye = b.o + b.x * 0.82 + b.y * 2.50 + b.z * -(CTA_CAR_L / 2 - 0.85); look = eye + b.z * -70.0 + b.y * -0.9; }
+        else { eye = b.o + b.x * 0.10 + b.y * 2.62 + b.z * 2.4; look = b.o + b.x * -0.10 + b.y * 2.20 + b.z * -40.0; }
     } else if (g->coachCars && (g->camera == CAM_CAB || g->camera == CAM_COACH || g->camera == CAM_LOUNGE)) {
         // a train of coaches: the motorman's corner at the front of the first car (right side, standing),
         // or standing in the aisle of the first car or the second. Eye positions ASSUMED.
@@ -1120,9 +1181,17 @@ void sim_draw(int w, int h) {
         draw_nsl_pole(v, coachP[c], coachT[c], nsl_car_mid_at(t.s, t.dir, c), t.dir);
         if (n < 128) items[n++] = {&g->nsl.car[coachT[c]], coachP[c], length(coachP[c].o - eye)};
     }
-    if (!g->coachCars) for (int i = 0; i < TRAIN_TRUCKS; i++) draw(v, g->meshes.truck, train_truck_placement(t, rd, i), false);
-    if (!g->coachCars && !inside) for (int i = 1; i < TRAIN_TRUCKS - 1; i++) draw(v, g->meshes.gangway, train_truck_placement(t, rd, i), false);
-    for (int i = 0; i < TRAIN_TRUCKS - 1 && !g->coachCars; i++) {
+    static Placement ctaP[CTA_MAX_CARS]; static int ctaT[CTA_MAX_CARS];
+    for (int c = 0; c < g->ctaCars; c++) {                           // the player's CTA train
+        ctaP[c] = cta_player_car(rd, c, &ctaT[c]);
+        if (inside) continue;
+        draw(v, g->cta.inside[ctaT[c]], ctaP[c], false, DRAW_INDOOR); draw(v, g->cta.car[ctaT[c]], ctaP[c], false);
+        if (n < 128) items[n++] = {&g->cta.car[ctaT[c]], ctaP[c], length(ctaP[c].o - eye)};
+    }
+    const bool electro = !g->coachCars && !g->ctaCars;
+    if (electro) for (int i = 0; i < TRAIN_TRUCKS; i++) draw(v, g->meshes.truck, train_truck_placement(t, rd, i), false);
+    if (electro && !inside) for (int i = 1; i < TRAIN_TRUCKS - 1; i++) draw(v, g->meshes.gangway, train_truck_placement(t, rd, i), false);
+    for (int i = 0; i < TRAIN_TRUCKS - 1 && electro; i++) {
         Placement p = train_body_placement(t, rd, i);
         if (inside) continue;                                        // from inside: the interior and the cab, in a pass of their own at the end
         draw(v, g->meshes.interior[i], p, false, DRAW_INDOOR);       // seen through the windows
@@ -1131,7 +1200,7 @@ void sim_draw(int w, int h) {
         draw(v, bm, p, false);
         if (n < 128) items[n++] = {&bm, p, length(p.o - eye)};   // glass sorts in front of ground decals
     }
-    if (!g->coachCars && !inside && t.s - t.dir * TRAIN_LENGTH / 2 >= third_rail_end()) draw_electro_poles(v, t, rd);
+    if (electro && !inside && t.s - t.dir * TRAIN_LENGTH / 2 >= third_rail_end()) draw_electro_poles(v, t, rd);
     for (int k = 0; k < CTA_MAX_TRAINS; k++) {                       // the CTA's trains within sight
         int cars = cta_car_count(g->cta, k);
         if (!cars || m_abs(g->cta.trains[k].s - t.s) > 3500) continue;
@@ -1216,7 +1285,10 @@ void sim_draw(int w, int h) {
         draw(v, g->headBeam, Placement{f.p, f.r, f.u, f.t * -1.0}, true, DRAW_GLOW);
     }
     // the headlight and the red markers on the rear burn day and night, as on the other trains
-    if (g->coachCars) {
+    if (g->ctaCars) {
+        if (!inside) draw(v, g->cta.glow[0], ctaP[0], true, DRAW_GLOW | DRAW_FAR);
+        draw(v, g->cta.glow[1], ctaP[g->ctaCars - 1], true, DRAW_GLOW | DRAW_FAR);
+    } else if (g->coachCars) {
         if (!inside) draw(v, g->nsl.glow[0], coachP[0], true, DRAW_GLOW | DRAW_FAR);
         draw(v, g->nsl.glow[1], coachP[g->coachCars - 1], true, DRAW_GLOW | DRAW_FAR);
     } else {
@@ -1235,12 +1307,14 @@ void sim_draw(int w, int h) {
         gfx_layer(envCar);
         for (int c = 0; c < g->coachCars; c++) { draw(v, g->nsl.inside[coachT[c]], coachP[c], false, DRAW_INDOOR | DRAW_DIM); draw(v, g->nsl.car[coachT[c]], coachP[c], false, DRAW_DIM); }
         for (int c = g->coachCars - 1; c >= 0; c--) { draw(v, g->nsl.inside[coachT[c]], coachP[c], true, DRAW_INDOOR | DRAW_DIM); draw(v, g->nsl.car[coachT[c]], coachP[c], true, DRAW_DIM); }
-        for (int i = 0; i < TRAIN_TRUCKS - 1 && !g->coachCars; i++) {
+        for (int c = 0; c < g->ctaCars; c++) { draw(v, g->cta.inside[ctaT[c]], ctaP[c], false, DRAW_INDOOR | DRAW_DIM); draw(v, g->cta.car[ctaT[c]], ctaP[c], false, DRAW_DIM); }
+        for (int c = g->ctaCars - 1; c >= 0; c--) { draw(v, g->cta.inside[ctaT[c]], ctaP[c], true, DRAW_INDOOR | DRAW_DIM); draw(v, g->cta.car[ctaT[c]], ctaP[c], true, DRAW_DIM); }
+        for (int i = 0; i < TRAIN_TRUCKS - 1 && !g->coachCars && !g->ctaCars; i++) {
             Placement p = train_body_placement(t, rd, i);
             draw(v, g->meshes.interior[i], p, false, DRAW_INDOOR | DRAW_DIM);
             if (i == 0) draw(v, g->meshes.cab, p, false, DRAW_DIM);
         }
-        for (int i = TRAIN_TRUCKS - 2; i >= 0 && !g->coachCars; i--) {
+        for (int i = TRAIN_TRUCKS - 2; i >= 0 && !g->coachCars && !g->ctaCars; i--) {
             Placement p = train_body_placement(t, rd, i);
             draw(v, g->meshes.interior[i], p, true, DRAW_INDOOR | DRAW_DIM);
             if (i == 0) draw(v, g->meshes.cab, p, true, DRAW_DIM);

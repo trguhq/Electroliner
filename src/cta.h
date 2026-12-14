@@ -7,6 +7,7 @@
 #include "train.h"
 
 const int CTA_MAX_TRAINS = 72, CTA_MAX_CARS = 8;
+const double CTA_CAR_L = 14.63, CTA_CAR_GAP = 0.55, CTA_TRUCK_C = 10.26;     // a 4000-series car: length over the body, gap between cars, truck centres
 struct CtaTrain { bool live; int dir, cars, pattern, next, line; double s, v, dwell; };      // pattern: 0 every station, 1 "A" stations, 2 "B"
 // line: 0 the North-South route on the middle tracks; 1 a Ravenswood train on the track beside ours, Belmont down to Tower 18;
 // 2 a train on the inner Loop track beside ours, Tower 12 round to Tower 18 (both Loop tracks ran the same way)

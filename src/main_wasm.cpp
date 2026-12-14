@@ -7,6 +7,7 @@ EXPORT(el_configure) void el_configure(int from, int to, int year, int day, doub
 EXPORT(el_other_trains) void el_other_trains(int on) { sim_other_trains(on != 0); }
 EXPORT(el_player_train) void el_player_train(int no) { sim_player_train(no); }
 EXPORT(el_consist) void el_consist(int cars) { sim_consist(cars); }
+EXPORT(el_consist_cta) void el_consist_cta(int cars) { sim_consist_cta(cars); }
 EXPORT(el_look) void el_look(double yaw, double pitch) { sim_look(yaw, pitch); }
 EXPORT(el_key) void el_key(int key, int down) { sim_key(key, down); }
 EXPORT(el_frame) void el_frame(double dt, int w, int h) { sim_frame(dt, w, h); }

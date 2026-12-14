@@ -377,6 +377,14 @@ int main(int argc, char** argv) {
         {"us_j9294_l", 149572, 70, -45, 35, -50, 0, 0},
         {"us_j9294_r", 149572, -60, 45, 35, 60, 0, 0},
     };
+    if (getenv("CTAPIC")) {      // the picture for the start menu
+        sim_consist_cta(4); sim_configure(0, 3, 1950, 157, 10.5 * 3600, 1);
+        s.train.s = 19560; s.train.dir = 1; world_update(s.world, s.train.s, 0);
+        s.camCustom = true; s.camS = -14; s.camR = 13; s.camH = 9.5; s.lookS = 20; s.lookR = 0; s.lookH = 6.0;
+        sim_step(0.001); sim_draw(W, H); char path[512]; snprintf(path, sizeof path, "%s/cta_pic.png", dir); png_write(path, soft_pixels(), W, H);
+        s.camCustom = false; sim_consist_cta(0);
+        return 0;
+    }
     for (const Gp& k : gps) { if (skip(k.name)) continue;
         sim_configure(0, 3, 1950, 157, 10 * 3600, 1);
         s.train.s = k.at; s.camCustom = true; s.camS = k.camS; s.camR = k.camR; s.camH = k.camH; s.lookS = k.lookS; s.lookR = k.lookR; s.lookH = k.lookH;

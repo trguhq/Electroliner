@@ -131,6 +131,7 @@ const VQ = '?v=' + (new URL(document.currentScript.src).searchParams.get('v') ||
   const TRAINS = [
     { id: 'electroliner', name: 'Electroliner', img: 'train_electroliner.png', about: 'The articulated streamliners of 1941: five trips each way a day, Chicago to Milwaukee.', kinds: ['electroliner'], cars: () => 0 },
     { id: 'coach', name: 'Steel coaches, 700 series', img: 'train_coach.png', about: 'The standard cars of 1928–30 on every other train: limiteds, expresses and locals.', kinds: ['limited', 'express', 'local'], cars: (tr) => (tr && tr.kind === 'local' ? 2 : 3) },
+    { id: 'cta', name: 'CTA Evanston Express', img: 'train_cta.png', about: 'Rush hours on weekdays: Howard Street to the Loop and round it, in a train of 4000-series cars.', kinds: ['Evanston Express'], cars: () => 0, ctaCars: () => 4 },
   ];
   const ALLSTOPS = maps.route.stations;
   let STATIONS = [], ST = [];                           // names, and the stops themselves, for the train chosen
@@ -168,15 +169,46 @@ const VQ = '?v=' + (new URL(document.currentScript.src).searchParams.get('v') ||
   // Van Buren southbound. A station on one side cannot be reached going the other way.
   const NB_ONLY = new Set(['Adams and Wabash', 'Madison and Wabash', 'Randolph and Wabash', 'Clark and Lake']);
   const SB_ONLY = new Set(['Randolph and Wells', 'Madison and Wells', 'Quincy and Wells', 'LaSalle and Van Buren', 'Dearborn-State-Van Buren']);
-  const wrongWayRun = (from, to) => { const one = to < from ? NB_ONLY : SB_ONLY; return one.has(STATIONS[from]) || one.has(STATIONS[to]); };
+  const wrongWayRun = (from, to) => { if (menu.kind && menu.kind.id === 'cta') return false; const one = to < from ? NB_ONLY : SB_ONLY; return one.has(STATIONS[from]) || one.has(STATIONS[to]); };
+  // The CTA's Evanston Express about 1950 (after the revision of 1 August 1949): weekday rush hours only,
+  // Howard to the Loop and round it counterclockwise on the outer track (down Wells, along Van Buren, up
+  // Wabash, along Lake). Southbound in the morning and northbound in the evening it called at Morse and
+  // Loyola; at Wilson at all times except northbound in the evening; and at Chicago and the Merchandise
+  // Mart. Source: chicago-l.org, Evanston route operations. The intervals (6 minutes in the peak
+  // direction, 12 the other way), the hours and the running times are ASSUMED.
+  const LOOP_CCW = ['Randolph and Wells', 'Madison and Wells', 'Quincy and Wells', 'LaSalle and Van Buren', 'Dearborn-State-Van Buren', 'Adams and Wabash', 'Madison and Wabash', 'Randolph and Wabash', 'State and Lake', 'Clark and Lake'];
+  const ctaTrains = () => {
+    const sOf = (n) => (ALLSTOPS.find((s) => s.name === n) || {}).s, turn = maps.route.loopTurn || 8680, out = [];
+    const dist = (a, b) => { const A = sOf(a), B = sOf(b); const alt = (n) => LOOP_CCW.indexOf(n) >= 0 && LOOP_CCW.indexOf(n) < 5;
+      return alt(a) && !alt(b) && LOOP_CCW.indexOf(b) >= 5 ? (A - turn) + (B - turn) : Math.abs(A - B); };
+    const hhmm = (t) => { t = Math.round(t / 60); return String(Math.floor(t / 60) % 24).padStart(2, '0') + ':' + String(t % 60).padStart(2, '0'); };
+    const make = (no, start, names) => {
+      let t = start; const stops = [];
+      names.forEach((n, k) => { if (k) t += Math.max(60, dist(names[k - 1], n) / 10.5) + 20; stops.push({ station: n, time: hhmm(t) }); });
+      out.push({ no, dir: names[0] === 'Howard Street' ? 'S' : 'N', days: 'xsat_sun', season: '', kind: 'Evanston Express', route: 'evanston', stops });
+    };
+    const sbAM = ['Howard Street', 'Morse Avenue', 'Loyola', 'Wilson Avenue', 'Chicago Avenue', 'Merchandise Mart'].concat(LOOP_CCW);
+    const sbPM = ['Howard Street', 'Wilson Avenue', 'Chicago Avenue', 'Merchandise Mart'].concat(LOOP_CCW);
+    const nbPM = LOOP_CCW.concat(['Merchandise Mart', 'Chicago Avenue', 'Loyola', 'Morse Avenue', 'Howard Street']);
+    const nbAM = LOOP_CCW.concat(['Merchandise Mart', 'Chicago Avenue', 'Wilson Avenue', 'Howard Street']);
+    let no = 101;
+    for (let t = 6.5 * 3600; t <= 9.0 * 3600; t += 360) make(no++, t, sbAM);
+    for (let t = 7.0 * 3600; t <= 9.5 * 3600; t += 720) make(no++, t, nbAM);
+    for (let t = 15.5 * 3600; t <= 18.0 * 3600; t += 720) make(no++, t, sbPM);
+    for (let t = 16.0 * 3600; t <= 18.5 * 3600; t += 360) make(no++, t, nbPM);
+    return out;
+  };
   const secOf = (hhmm) => { const [h, m] = hhmm.split(':').map(Number); return h * 3600 + m * 60; };
   let SCHED = [];
   const OFF_LINE = new Set(['North Chicago Junction', 'Tenth Street']);       // a Shore Line train is on this line again there, after going round by Evanston: not part of a run that can be driven here
   const chooseTrain = (kind) => {
     menu.kind = kind; menu.train = null; menu.from = menu.to = -1; menu.whole = true;
-    ST = ALLSTOPS.filter((s) => kind.id !== 'electroliner' || !s.local); STATIONS = ST.map((s) => s.name);
-    for (const id of ['from', 'to']) $(id).innerHTML = '<option value="-1">— choose on the map or here —</option>' + STATIONS.map((n, i) => `<option value="${i}">${n}</option>`).join('');
-    SCHED = timetable.trains.filter((tr) => kind.kinds.includes(tr.kind || 'electroliner')).map((tr) => {
+    // the simulator numbers stations for each kind of train: the Electroliner's, a coach train's (with the
+    // locals), a CTA train's (every station, the 'L' ones too; it runs only as far as Howard Street)
+    ST = ALLSTOPS.filter((s) => kind.id === 'cta' || (!s.l && (kind.id !== 'electroliner' || !s.local))); STATIONS = ST.map((s) => s.name);
+    const howardS = (ALLSTOPS.find((s) => s.name === 'Howard Street') || { s: 1e9 }).s;
+    for (const id of ['from', 'to']) $(id).innerHTML = '<option value="-1">— choose on the map or here —</option>' + STATIONS.map((n, i) => (kind.id === 'cta' && ST[i].s > howardS + 100 ? '' : `<option value="${i}">${n}</option>`)).join('');
+    SCHED = timetable.trains.concat(kind.id === 'cta' ? ctaTrains() : []).filter((tr) => kind.kinds.includes(tr.kind || 'electroliner')).map((tr) => {
       let t0 = -1;
       const stops = tr.stops.filter((st) => !(tr.route === 'shore' && OFF_LINE.has(st.station))).map((st) => { let t = secOf(st.time); if (t < t0) t += 86400; t0 = t; return { i: STATIONS.indexOf(st.station), name: st.station, t }; }).filter((st) => st.i >= 0);
       return stops.length >= 2 ? { tr, stops } : null;
@@ -362,6 +394,7 @@ const VQ = '?v=' + (new URL(document.currentScript.src).searchParams.get('v') ||
   $('start').onclick = () => {
     const t = when();
     wasm.el_other_trains(menu.train ? 1 : 0); if (wasm.el_player_train) wasm.el_player_train(menu.train ? menu.train.tr.no : 0);
+    if (wasm.el_consist_cta) wasm.el_consist_cta(menu.kind.ctaCars ? menu.kind.ctaCars(menu.train && menu.train.tr) : 0);
     if (wasm.el_consist) wasm.el_consist(menu.kind.cars(menu.train && menu.train.tr));      // other trains keep their service on scheduled runs; a free run has the line to itself
     wasm.el_configure(menu.from, menu.to, t.y, t.doy, t.seconds, t.zone.dst);
     const cfg = [menu.from, menu.to, t.y, t.doy, t.seconds, t.zone.dst];
@@ -447,7 +480,7 @@ const VQ = '?v=' + (new URL(document.currentScript.src).searchParams.get('v') ||
         else { const d = st.t - now; note = d >= 0 ? 'in ' + mmss(d) : mmss(d) + ' overdue'; cls = d >= 0 ? 'dim' : 'late'; }
         return `<div class="r"><span>${st.name}</span><span>${clock12(st.t).replace(' a.m.', 'a').replace(' p.m.', 'p')}</span><span class="${cls}">${note}</span></div>`;
       }).join('');
-      if (++sh.tick % 10 === 1 || !sh.html) { sh.html = '<div class="co">Chicago North Shore and Milwaukee Ry. Co.</div><div class="t">Train No. ' + sh.no + ' — ' + (sh.what || 'Electroliner') + '</div><div class="h"><span>STATION</span><span>DUE</span><span>ACTUAL</span></div>' + rows + '<div class="f">Timetable G-54 · ' + (run ? longDate(run.date) : '') + '</div>'; $('sheet').innerHTML = sh.html; }
+      if (++sh.tick % 10 === 1 || !sh.html) { sh.html = '<div class="co">' + (sh.what === 'Evanston Express' ? 'Chicago Transit Authority' : 'Chicago North Shore and Milwaukee Ry. Co.') + '</div><div class="t">Train No. ' + sh.no + ' — ' + (sh.what || 'Electroliner') + '</div><div class="h"><span>STATION</span><span>DUE</span><span>ACTUAL</span></div>' + rows + '<div class="f">' + (sh.what === 'Evanston Express' ? 'North-South service, Aug. 1, 1949' : 'Timetable G-54') + ' · ' + (run ? longDate(run.date) : '') + '</div>'; $('sheet').innerHTML = sh.html; }
     }
     $('cam').textContent = CAMS[h[7] | 0] + ' · ' + (h[6] | 0) + ' sections';
     rmap.s = h[1]; rmap.from = menu.from >= 0 ? menu.from : 0; rmap.to = h[12] - 1;
