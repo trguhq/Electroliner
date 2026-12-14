@@ -34,3 +34,49 @@ Track maps (pp. 172-187, drawn by Charles W. Greeley, compiled by Roy G. Benedic
   between 1947 and 1954. Interlocking towers at Kenosha and Racine (crossings of
   the C&NW and the CMStP&P). State Line stop lasted until 11/1/56.
 - All 28 maps have now been seen. Nothing south of Howard Street is covered.
+
+## Measurements taken from the fold-out drawing
+
+From a 2000 x 1500 photograph of the fold-out (about 2.5 cm per pixel, paper buckled
+at the folds), scaled to the 155 ft 4 in overall length and assuming the two end
+sections match and the two centre sections match. Good to roughly 0.15 m along the
+train and 0.05 m in height. Distances are behind the nose of the A-1 (804) end.
+
+- Articulation joints at 13.60, 23.675 and 33.75 m: end sections 13.6 m, centre sections 10.1 m.
+- End truck centres about 4.2 m from each nose; truck wheelbase about 2.0-2.1 m.
+- Heights above rail: main roof 3.61 m; raised roof fairing 3.87 m (the 12 ft 7 in
+  overall height); windows 1.84 to 2.59 m; striped band 1.19 to 1.79 m; pilot about 0.2 m.
+- End section, side drawn: two nose windows, seven windows at 0.87 m pitch from
+  2.4 m, a door at 8.8 to 9.7 m, then three windows. One side of each nose has a cab door.
+- Section C: ten windows at 0.85 m pitch. Section B: three windows about 1.15 m wide
+  at the end next to C; the rest of that side is blank.
+- Plan: the nose rounds in over about 2.0 m; body width scales to 2.85 m against the
+  published 9 ft 2 in (2.79 m).
+- Not measurable from this photograph: the nose in three dimensions, the end view in
+  any detail, the far side of the train, roof equipment.
+
+Livery: described in photo captions of the restored 801-802 as turquoise (or jade)
+green and salmon. No paint reference found yet; the colours in `src/train.cpp` are by eye.
+
+## The 'L', Howard Street to Roosevelt Road (from the web, checked 2026-12-14)
+
+- Route about 1950: North Side Main Line elevated (not the subway), normally the
+  express tracks of the four-track section; counter-clockwise round the Loop;
+  south on the old South Side elevated to the terminal at Roosevelt Road, which
+  after 1 August 1949 was used by North Shore trains only.
+  Sources: Wikipedia "Chicago North Shore and Milwaukee Railroad"; chicago-l.org station pages.
+- North Shore stops: Howard, Wilson, Belmont, Chicago, Grand, Merchandise Mart;
+  southbound Randolph/Wells, Madison/Wells, Quincy/Wells, LaSalle/Van Buren,
+  State/Van Buren; northbound Adams/Wabash (the main North Shore station),
+  Madison/Wabash, Randolph/Wabash, Clark/Lake. Whether Congress/Wabash was still
+  used in 1950 is doubtful. This list rests on Wikipedia, not a timetable.
+- Track maps: chicago-l.org has the CTA's own track diagram of November 1952 for
+  the North-South route (two sheets), schematic rather than to scale, showing
+  every track, crossover, interlocking and station; also 1913 and 1965 diagrams
+  and 1942/1948/1954 route maps. The site forbids republication, so these are
+  reference only and are not copied into this repository.
+  https://www.chicago-l.org/maps/track/index.html
+- Power: third rail throughout, except overhead trolley wire on the outermost
+  southbound track between Howard and Granville (replaced by third rail 16 November
+  1964, per chicago-l.org). Whether North Shore trains used that track is not established.
+- Not found online: a 1950 or 1951 North Shore timetable.

@@ -47,9 +47,6 @@ void train_step(Train& t, const RouteData& rd, double dt) {
     if (t.emergency && t.v == 0) t.emergency = false;
 }
 
-static double body_front(int i) { return i == 0 ? 0 : TRUCK_POS[i] + 0.12; }
-static double body_back(int i) { return i == TRAIN_TRUCKS - 2 ? TRAIN_LENGTH : TRUCK_POS[i + 1] - 0.12; }
-
 Placement train_body_placement(const Train& t, const RouteData& rd, int i) {
     Frame a = route_frame(rd, t.s - TRUCK_POS[i]), b = route_frame(rd, t.s - TRUCK_POS[i + 1]);
     Placement p;
@@ -65,32 +62,66 @@ Placement train_truck_placement(const Train& t, const RouteData& rd, int i) {
     return {f.p, f.r, f.u, f.t * -1.0};
 }
 
-// A plain lofted shell: enough to see where the train is and how it bends.
+// The body shells. Proportions, window and door positions and the roof line are
+// measured from the CERA side elevation and plan; the far side is assumed to mirror
+// the side drawn. Sections from the front: A-1 coach-smoker, C coach, B tavern-lounge,
+// A coach-smoker. Colours are approximate (described as turquoise green and salmon).
+const double ROOF_Y = 3.61, FAIRING_Y = 3.865;      // main roof; raised roof fairing
+const double SILL_Y = 1.19, STRIPE_Y = 1.79;        // striped band below the windows
+const double WIN_Y0 = 1.84, WIN_Y1 = 2.59;
+const double NOSE_LEN = 2.0;
+
+static double smooth01(double t) { t = m_clamp(t, 0, 1); return t * t * (3 - 2 * t); }
+// roof height at distance d behind the nose
+static double roof_top(double d) {
+    const double span[4][2] = {{7.4, 13.35}, {13.85, 17.0}, {27.8, 33.5}, {34.0, 39.95}};
+    double k = 0;
+    for (const double* sp : span) k = m_max(k, smooth01((d - sp[0]) / 0.5 + 1) * smooth01((sp[1] - d) / 0.5 + 1));
+    return ROOF_Y + (FAIRING_Y - ROOF_Y) * k;
+}
+// side windows of body i as [from, to] distances behind the nose
+static int body_windows(int i, double w[][2]) {
+    int n = 0;
+    auto add = [&](double a, double b) { w[n][0] = a; w[n][1] = b; n++; };
+    auto endCar = [&](bool mirror) {
+        double e[12][2] = {{1.10, 1.85}, {9.00, 9.50}, {10.08, 10.94}, {11.04, 11.80}, {11.92, 12.70}};
+        for (int k = 0; k < 7; k++) { e[5 + k][0] = 2.39 + k * 0.873; e[5 + k][1] = e[5 + k][0] + 0.75; }
+        for (auto& x : e) if (mirror) add(TRAIN_LENGTH - x[1], TRAIN_LENGTH - x[0]); else add(x[0], x[1]);
+    };
+    if (i == 0) endCar(false);
+    if (i == 1) for (int k = 0; k < 10; k++) add(14.32 + k * 0.85, 15.07 + k * 0.85);
+    if (i == 2) { add(24.68, 25.81); add(26.50, 27.67); add(28.30, 29.45); }
+    if (i == 3) endCar(true);
+    return n;
+}
+
 static Mesh build_body(int i) {
     MeshBuilder mb;
     double mid = (TRUCK_POS[i] + TRUCK_POS[i + 1]) * 0.5;
-    double zf = body_front(i) - mid, zb = body_back(i) - mid;        // local z, front negative
-    bool noseF = i == 0, noseB = i == TRAIN_TRUCKS - 2;
-    const double hw = TRAIN_WIDTH / 2, H = TRAIN_HEIGHT;
-    const double prof[][2] = {{0, 0.42}, {0.85 * hw, 0.42}, {hw, 0.75}, {hw, 2.95}, {0.93 * hw, 3.40}, {0.62 * hw, 3.74}, {0, H}};
-    const int NP = 7, RING = 2 * NP - 2;
-    const int NR = 26;
-    Col shell = rgb(0.80, 0.81, 0.82), band = rgb(0.58, 0.60, 0.62), roof = rgb(0.62, 0.63, 0.64);
+    double dF = i == 0 ? 0 : TRUCK_POS[i] + 0.25, dB = i == TRAIN_TRUCKS - 2 ? TRAIN_LENGTH : TRUCK_POS[i + 1] - 0.25;
+    const double hw = TRAIN_WIDTH / 2;
+    Col under = rgb(0.17, 0.17, 0.18), salmon = rgb(0.85, 0.46, 0.36), green = rgb(0.30, 0.58, 0.54), roof = rgb(0.55, 0.56, 0.57);
+    // half cross-section, bottom centre up to roof centre; repeated points make hard colour edges
+    struct P { double x, y; Col c; };
+    const P prof[] = {{0, 0.55, under}, {0.80, 0.55, under}, {1, 0.95, under}, {1, SILL_Y, under},
+                      {1, SILL_Y, salmon}, {1, STRIPE_Y, salmon}, {1, STRIPE_Y, green}, {1, 2.95, green},
+                      {0.94, 3.25, green}, {0.94, 3.25, roof}, {0.66, 3.50, roof}, {0, ROOF_Y, roof}};
+    const int NP = 12, RING = 2 * NP - 2, NR = 40;
     for (int r = 0; r <= NR; r++) {
-        // rings cluster toward the ends, where a nose needs them
-        double u = r / (double)NR, e = 0.5 - 0.5 * m_cos(u * PI);
-        double z = zf + (zb - zf) * e;
-        double df = z - zf, db = zb - z, sc = 1, lift = 0;
-        const double NL = 2.6;
-        double d = noseF && df < NL ? df : noseB && db < NL ? db : NL;
-        if (d < NL) { double q = 1 - d / NL; sc = m_sqrt(m_max(1 - q * q * 0.9, 0.02)); lift = q * q * 0.5; }
+        double u = r / (double)NR, e = 0.5 - 0.5 * m_cos(u * PI);      // rings cluster at the ends
+        double d = dF + (dB - dF) * e;
+        double dn = d < TRAIN_LENGTH - d ? d : TRAIN_LENGTH - d;        // distance from the nearer nose
+        double q = dn < NOSE_LEN ? 1 - dn / NOSE_LEN : 0;
+        double sc = 0.30 + 0.70 * m_sqrt(1 - q * q);                     // plan taper
+        double top = roof_top(d) - 0.16 * q * q;
         for (int k = 0; k < RING; k++) {
-            int pk = k < NP ? k : RING - k;
-            double x = prof[pk][0] * (k < NP ? 1 : -1) * sc;
-            double y = prof[pk][1];
-            if (y > 3.0) y = 3.0 + (y - 3.0) * (0.55 + 0.45 * sc); else if (y < 1) y += lift;
-            Col c = y > 3.2 ? roof : (y > 1.9 && y < 3.0 ? band : shell);
-            mb.vert(V3{x, y, z}, V3{0, 1, 0}, c);
+            const P& p = prof[k < NP ? k : RING - k];
+            double x = p.x * hw * (k < NP ? 1 : -1) * sc, y = p.y, lean = 0;
+            if (y > 2.95) y = 2.95 + (y - 2.95) * (top - 2.95) / (ROOF_Y - 2.95);
+            if (y < 1) y -= q * 0.33;                                   // the pilot drops toward the rail
+            if (y > SILL_Y) lean = q * 0.5 * (y - SILL_Y) / (ROOF_Y - SILL_Y);   // the front leans back
+            double dd = d < TRAIN_LENGTH / 2 ? d + lean : d - lean;
+            mb.vert(V3{x, y, dd - mid}, V3{0, 1, 0}, p.c);
         }
     }
     for (int r = 0; r < NR; r++)
@@ -98,24 +129,36 @@ static Mesh build_body(int i) {
             u32 a = (u32)(r * RING + k), b = (u32)(r * RING + (k + 1) % RING), c = a + RING, d = b + RING;
             mb.tri(a, d, c); mb.tri(a, b, d);
         }
-    u32 cf = mb.vert(V3{0, 2.0, zf}, V3{0, 0, -1}, shell), cb = mb.vert(V3{0, 2.0, zb}, V3{0, 0, 1}, shell);
-    for (int k = 0; k < RING; k++) {
-        mb.tri(cf, (u32)((k + 1) % RING), (u32)k);
-        mb.tri(cb, (u32)(NR * RING + k), (u32)(NR * RING + (k + 1) % RING));
+    // close the ends, flat
+    for (int end = 0; end < 2; end++) {
+        int r0 = end ? NR * RING : 0, v0 = mb.v.n;
+        V3 n = {0, 0, end ? 1.0 : -1.0}, cen = {0, 0, 0};
+        for (int k = 0; k < RING; k++) { Vertex v = mb.v[r0 + k]; cen = cen + V3{v.p[0], v.p[1], v.p[2]} * (1.0 / RING); }
+        // copies of the ring so the cap shades flat without disturbing the sides
+        for (int k = 0; k < RING; k++) { Vertex v = mb.v[r0 + k]; mb.vert(V3{v.p[0], v.p[1], v.p[2]}, n, Col{v.c[0], v.c[1], v.c[2], 255}); }
+        (void)cen;
+        for (int k = 0; k + 1 < NP; k++) {              // strips across, so the colour bands carry round the end
+            u32 r0v = (u32)(v0 + k), r1v = (u32)(v0 + k + 1), l0 = (u32)(v0 + (RING - k) % RING), l1 = (u32)(v0 + RING - k - 1);
+            mb.tri(r0v, r1v, l1); mb.tri(r0v, l1, l0);
+        }
     }
+    int capStart = (NR + 1) * RING;
     mb.smooth(0, 0);
+    for (int k = capStart; k < mb.v.n; k++) {       // restore the flat cap normals
+        bool back = mb.v[k].p[2] > 0;
+        mb.v[k].n[0] = 0; mb.v[k].n[1] = 0; mb.v[k].n[2] = back ? 1 : -1;
+    }
     // glazing: blended panes standing just proud of the sides
     Col glass = rgb(0.07, 0.10, 0.13, 0.72);
-    double w0 = zf + (noseF ? 3.4 : 0.7), w1 = zb - (noseB ? 3.4 : 0.7);
-    int nw = (int)((w1 - w0) / 1.45);
-    double pitch = (w1 - w0) / nw;
+    double w[16][2];
+    int nw = body_windows(i, w);
     for (int k = 0; k < nw; k++) {
-        double a = w0 + k * pitch + 0.14, b = w0 + (k + 1) * pitch - 0.14;
-        for (int side = -1; side <= 1; side += 2) {
-            double x = side * (hw + 0.015);
-            if (side < 0) mb.quad(V3{x, 2.05, a}, V3{x, 2.05, b}, V3{x, 2.78, b}, V3{x, 2.78, a}, glass, true);
-            else mb.quad(V3{x, 2.05, b}, V3{x, 2.05, a}, V3{x, 2.78, a}, V3{x, 2.78, b}, glass, true);
-        }
+        double a = w[k][0] - mid, b = w[k][1] - mid;
+        double dn = m_min(w[k][0], TRAIN_LENGTH - w[k][1]);
+        double q = dn < NOSE_LEN ? 1 - dn / NOSE_LEN : 0;
+        double x = hw * (0.30 + 0.70 * m_sqrt(1 - q * q)) + 0.015;
+        mb.quad(V3{x, WIN_Y0, b}, V3{x, WIN_Y0, a}, V3{x, WIN_Y1, a}, V3{x, WIN_Y1, b}, glass, true);
+        mb.quad(V3{-x, WIN_Y0, a}, V3{-x, WIN_Y0, b}, V3{-x, WIN_Y1, b}, V3{-x, WIN_Y1, a}, glass, true);
     }
     return mb.finish();
 }
@@ -139,4 +182,7 @@ void train_build(TrainMeshes& m) {
     for (int a = -1; a <= 1; a += 2)                    // wheelsets as slabs
         box(mb, V3{-0.80, 0.0, a * 1.0 - 0.42}, V3{0.80, 0.84, a * 1.0 + 0.42}, rgb(0.20, 0.19, 0.18));
     m.truck = mb.finish();
+    MeshBuilder gw;                                     // canvas diaphragm at each articulation
+    box(gw, V3{-0.75, 1.0, -0.27}, V3{0.75, 3.35, 0.27}, rgb(0.20, 0.20, 0.19));
+    m.gangway = gw.finish();
 }

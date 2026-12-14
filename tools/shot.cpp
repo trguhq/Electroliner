@@ -13,7 +13,7 @@ int main(int argc, char** argv) {
     struct Shot { const char* name; double at; int cam; double v; } shots[] = {
         {"01_howard_cab", 60, CAM_CAB, 0},      {"02_cut_chase", 700, CAM_CHASE, 20},
         {"03_channel_bridge_side", 3100, CAM_SIDE, 25}, {"04_channel_bridge_high", 3150, CAM_HIGH, 25},
-        {"05_skokie_cab", 5200, CAM_CAB, 30},   {"06_dempster_side", 7700, CAM_SIDE, 5},
+        {"05_skokie_cab", 5200, CAM_CAB, 30}, {"07_train_side", 5000, CAM_SIDE, 0}, {"08_train_behind", 5000, CAM_CHASE, 0},   {"06_dempster_side", 7700, CAM_SIDE, 5},
     };
     for (const Shot& sh : shots) {
         s.train.s = sh.at; s.train.v = sh.v; s.camera = sh.cam;

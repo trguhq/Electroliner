@@ -101,7 +101,7 @@ void sim_draw(int w, int h) {
         look = route_frame(rd, t.s + 15).p + V3{0, 1.5, 0};
     } else if (g->camera == CAM_SIDE) {
         Frame f = route_frame(rd, t.s + 13);
-        eye = f.p + f.r * 9.0 + V3{0, 2.3, 0};
+        eye = f.p + f.r * -12.0 + V3{0, 2.3, 0};
         look = route_frame(rd, t.s - 13).p + V3{0, 1.8, 0};
     } else {
         Frame f = route_frame(rd, t.s - 150);
@@ -134,6 +134,7 @@ void sim_draw(int w, int h) {
         if (n < 96) items[n++] = {&s.mesh, p, length(route_frame(rd, (i + 0.5) * SECTION_LEN).p - eye) + 1e4};
     }
     for (int i = 0; i < TRAIN_TRUCKS; i++) draw(v, g->meshes.truck, train_truck_placement(t, rd, i), false);
+    for (int i = 1; i < TRAIN_TRUCKS - 1; i++) draw(v, g->meshes.gangway, train_truck_placement(t, rd, i), false);
     for (int i = 0; i < TRAIN_TRUCKS - 1; i++) {
         if (g->camera == CAM_CAB && i == 0) continue;       // the cab view looks out of the first body
         Placement p = train_body_placement(t, rd, i);

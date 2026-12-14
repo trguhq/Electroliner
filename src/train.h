@@ -10,8 +10,10 @@ const double TRAIN_WIDTH = 2.79;            // SOURCE 9 ft 2 in
 const double TRAIN_HEIGHT = 3.84;           // SOURCE 12 ft 7 in
 const double TRAIN_MASS = 97070 + 9000;     // SOURCE 214,000 lb empty; ASSUMED 9 t of passengers (136 seats)
 const int TRAIN_TRUCKS = 5;                 // SOURCE four articulated bodies on five trucks
-// truck centres behind the nose, m: scaled off a photograph of the CERA fold-out, +-0.3 m
-const double TRUCK_POS[TRAIN_TRUCKS] = {3.30, 13.75, 23.675, 33.60, 44.05};
+// Truck centres behind the nose, m. Measured from a photograph of the CERA fold-out
+// drawing (about 2.5 cm per pixel, paper buckled at the folds): good to about 0.15 m.
+// The three inner trucks sit under the articulation joints.
+const double TRUCK_POS[TRAIN_TRUCKS] = {4.20, 13.60, 23.675, 33.75, 43.15};
 const double BALANCE_SPEED = 78 * 0.44704;  // SOURCE CERA: about 78 mph, full load, level tangent track
 const double ACCEL_MAX = 0.67;              // ASSUMED 1.5 mph/s starting acceleration
 const double BRAKE_SERVICE = 0.90;          // ASSUMED 2.0 mph/s full service
@@ -29,7 +31,7 @@ double train_base_speed();                          // m/s: full starting effort
 double train_tractive(double v, double lever);      // N
 void train_step(Train& t, const RouteData& rd, double dt);
 
-struct TrainMeshes { Mesh body[TRAIN_TRUCKS - 1], truck; };
+struct TrainMeshes { Mesh body[TRAIN_TRUCKS - 1], truck, gangway; };
 void train_build(TrainMeshes& m);
 struct Placement { V3 o, x, y, z; };                // origin and axes; -z is forward
 Placement train_body_placement(const Train& t, const RouteData& rd, int i);
