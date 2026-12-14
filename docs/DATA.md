@@ -611,3 +611,9 @@ their outlines, traced on the frame, to `data/yards_1950.json`:
 - six long freight houses seen on the frame are drawn as one-storey buildings;
 - the South Side stand-ins (`tools/build_south_side_blocks.py`) now run north to Congress Street,
   clear of these yards and of Grant Park.
+
+Trees: none are set on the 1950 yards (here and the Illinois Central's cut and yard in Grant Park)
+nor within 5 m of any other track, where today's parks (Dearborn Park's among them) would put them.
+Grant Park's lawns and fields were open ground on the 1938 photograph: its outline and lawns get a
+light scatter (one tree to 4,000 m², against 700 in other parks), and its trees come mostly from the
+traced elm groves and rows.

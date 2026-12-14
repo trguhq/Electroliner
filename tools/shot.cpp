@@ -261,6 +261,8 @@ int main(int argc, char** argv) {
         {"ss2_cermak_cab_high", 5700, -60, 25, 25, 300, 0, 8},
         {"ss3_back_from_roosevelt", 7700, 180, 30, 70, 1400, 0, 0},
         {"ss4_31st_high", 4300, 150, -60, 90, -900, 0, 0},
+        {"ss10_northeast_from_roosevelt", 7670, 60, -40, 120, -400, 600, 0},
+        {"ss11_east_from_roosevelt", 7670, 0, -40, 120, 0, 900, 0},
         {"ss6_yards_nw_down", 8100, -60, -330, 420, -20, -330, 0},
         {"ss7_north_of_roosevelt", 7500, 150, -100, 110, -900, -150, 0},
         {"ss5_26th_side", 4950, 0, -90, 40, 0, 0, 6},

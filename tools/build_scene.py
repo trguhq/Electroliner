@@ -127,8 +127,9 @@ for w in ways.values():
 # Grant Park about 1950 (data/grant_park_1950.json, from tools/build_grant_park.py): today's
 # outline cut at Monroe Street, north of which lay the Illinois Central yard, and the lawns
 # between Randolph and Monroe from a 1938 air photograph.
+GP_SPARSE = set()      # Grant Park's lawns and fields: open ground in 1950, with few trees but its groves and rows (set below)
 for g_ in GP_GROUNDS:
-    if g_['kind'] == 'lawn': areas.append((1, np.array([proj(a_, b_) for a_, b_ in g_['poly']])))
+    if g_['kind'] == 'lawn': q_ = np.array([proj(a_, b_) for a_, b_ in g_['poly']]); areas.append((1, q_)); GP_SPARSE.add(id(q_))
 # the Illinois Central's yard and cut, the parking lot and the paved plazas: cinders and paving,
 # put first so that they win over any park outline beneath them
 for g_ in GP_GROUNDS:
@@ -137,7 +138,7 @@ for q_ in YARDS50_XZ: areas.insert(0, (3, q_))
 for ring_ in GRANT_PARK['parks']:
     p = np.array([proj(a_, b_) for a_, b_ in ring_])
     if len(p) > 60: p = p[::max(1, len(p) // 60)]
-    areas.append((1, p))
+    areas.append((1, p)); GP_SPARSE.add(id(p))
 GRANT_PARK_BOX = (41.8650, -87.62385, 41.8890, -87.6120)      # south, west, north, east: Michigan Avenue's east side to the lake
 # Lake Willowmere in Graceland Cemetery is not in the map extract: an oval about where it lies,
 # in the north-east of the grounds. ASSUMED place and size (from general descriptions).
@@ -779,7 +780,7 @@ keep &= ~in_area(cand[:, :2], (0, 1, 3, 4))                          # the open 
 trees = [(sec_of(s), x, z, int(h * 2), int(rng.integers(0, 256))) for (x, z, h), s, k in zip(cand, ts, keep) if k]
 for kind, p in areas:                                                 # scattered, thicker in a cemetery
     if kind > 1: continue                                             # not in water, a schoolyard or a pitch
-    lo, hi = p.min(0), p.max(0); n_ = int(poly_area_(p) / (420 if kind == 0 else 700))
+    lo, hi = p.min(0), p.max(0); n_ = int(poly_area_(p) / (420 if kind == 0 else 4000 if id(p) in GP_SPARSE else 700))
     q = rng.uniform(lo, hi, (n_ * 3, 2)); q = q[inside(p, q)][:n_]
     if len(q) and len(GP_OPEN_XZ): q = q[~np.any([inside(o_, q) for o_ in GP_OPEN_XZ], axis=0) & ~in_area(q, (2,))]
     if not len(q): continue
@@ -792,6 +793,17 @@ for o_ in GP_GROVES_XZ:
     if not len(q): continue
     qs, qd = locate(q); ok = (qd < 1500) & ~on_railway(q, 9.0)
     trees += [(sec_of(s_), x_, z_, int(rng.uniform(13, 21) * 2), int(rng.integers(0, 256))) for (x_, z_), s_, k_ in zip(q, qs, ok) if k_]
+# No trees on the rail yards of 1950 (west of State about Roosevelt Road; the Illinois Central's cut
+# and yard in Grant Park), nor on any other track: today's parks there were laid out since.
+_n0 = len(trees)
+if trees:
+    _tp = np.array([(t_[1], t_[2]) for t_ in trees])
+    _bad = near_track.dist(_tp) < 5.0
+    for q_ in YARDS50_XZ + [np.array([proj(a_, b_) for a_, b_ in g_['poly']]) for g_ in GP_GROUNDS if g_['kind'] == 'rail_yard']:
+        lo_, hi_ = q_.min(0), q_.max(0); m_ = (_tp[:, 0] >= lo_[0]) & (_tp[:, 0] <= hi_[0]) & (_tp[:, 1] >= lo_[1]) & (_tp[:, 1] <= hi_[1])
+        if m_.any(): _bad[m_] |= inside(q_, _tp[m_])
+    trees = [t_ for t_, b_ in zip(trees, _bad) if not b_]
+print('trees left off the 1950 yards and the tracks: %d' % (_n0 - len(trees)))
 trees.sort()
 
 _stage('schoolyards, trees')
