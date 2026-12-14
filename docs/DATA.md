@@ -37,7 +37,10 @@ The scene is meant to stand for about 1950.
   abandonment in 1963, not in 1950; all six get the same flashers and gates here.
 - **Streets over the track** (Chicago, Custer, Ridge, Asbury) are level decks
   5.4 m above the rails, or at street level if that is higher, with the street
-  ramped up to them over 45 m either side. Real deck heights are not surveyed.
+  ramped up to them over 45 m either side, on solid fill behind abutment walls.
+  Real deck heights are not surveyed.
+- **Street grades**: each street's height is the ground's, evened out along its
+  length; within 60 m of the track the ground is cut down to the street.
 - **Railway bridges** have plate girders, piers about every 24 m and abutments,
   all generic; the real structures have not been looked up.
 - **Closed local stations** (Ridge, Asbury, Dodge, Crawford, Kostner, Oakton, Main;

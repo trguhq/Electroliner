@@ -8388,7 +8388,7 @@ static const SceneCrossing crossings[] = {
 static const SceneStation stations[] = {
  {1020.0, 0, "Ridge Avenue"},
  {1450.0, 0, "Asbury Avenue"},
- {2230.0, 0, "Dodge Avenue"},
+ {2230.0, 1, "Dodge Avenue"},
  {4610.0, 1, "Crawford Avenue"},
  {5420.0, 1, "Kostner Avenue"},
  {6370.0, 1, "Oakton Street"},

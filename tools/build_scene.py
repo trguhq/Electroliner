@@ -145,7 +145,7 @@ def street_s(name):
         if d[k] < 12 and (best is None or d[k] < best[1]): best = (float(s[k]), d[k])
     return best[0] if best else None
 stations = []
-for name, kind in (('Ridge Avenue', 0), ('Asbury Avenue', 0), ('Dodge Avenue', 0), ('Crawford Avenue', 1), ('Kostner Avenue', 1), ('Oakton Street', 1), ('Main Street', 1)):
+for name, kind in (('Ridge Avenue', 0), ('Asbury Avenue', 0), ('Dodge Avenue', 1), ('Crawford Avenue', 1), ('Kostner Avenue', 1), ('Oakton Street', 1), ('Main Street', 1)):
     s = street_s(name)
     if s is not None: stations.append((s, kind, name))
 st = {n: s for s, k, n in stations}

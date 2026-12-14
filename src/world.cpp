@@ -49,11 +49,23 @@ static int strip_cols(const RouteData& rd, double* lat, int* src) {
     lat[c] = 60; src[c++] = COL_GRID; lat[c] = STRIP_HALF; src[c++] = COL_GRID;
     return c;
 }
+// 0 on the embankment, rising to 1 over the first metres inside a railway bridge:
+// the ground under the track falls away only behind the abutment's face
+const double ABUT = 6.0;
+static double under_bridge(const RouteData& rd, double s) {
+    double w = 0;
+    for (int i = 0; i < rd.nspans; i++) {
+        const RouteSpan& sp = rd.spans[i];
+        if (sp.kind != SPAN_BRIDGE || s <= sp.s0 || s >= sp.s1) continue;
+        w = m_max(w, m_clamp(m_min(s - sp.s0, sp.s1 - s) / ABUT, 0, 1));
+    }
+    return w;
+}
 static double strip_col_height(const RouteData& rd, const Frame& f, double s, double lat, int src) {
     if (src == COL_GRID) { V3 p = f.p + f.r * lat; return grid_height(rd, p.x, p.z) + 0.12; }
     if (src >= 0) return route_ground(rd, s, src);
     int half = rd.noffs / 2;
-    double gl = route_ground(rd, s, half - 1), gr = route_ground(rd, s, half), w = route_bridge_weight(rd, s, 10);
+    double gl = route_ground(rd, s, half - 1), gr = route_ground(rd, s, half), w = under_bridge(rd, s);
     double t = (lat - rd.offs[half - 1]) / (rd.offs[half] - rd.offs[half - 1]);
     return (f.p.y - FORM_DROP) * (1 - w) + (gl + (gr - gl) * t) * w;
 }
@@ -85,7 +97,9 @@ static Col grass(double h, double h2, double steep, double dry) {
     return rgb((0.30 + 0.16 * steep + 0.20 * dry) * g, (0.42 - 0.06 * steep + 0.03 * dry) * g, (0.19 + 0.05 * steep + 0.03 * dry) * g);
 }
 
-static void build_terrain(MeshBuilder& mb, const RouteData& rd, V3 anchor, double s0) {
+struct RoadCut;
+static double cut_ground(const Vec<RoadCut>& cuts, double x, double z, double y);
+static void build_terrain(MeshBuilder& mb, const RouteData& rd, V3 anchor, double s0, const Vec<RoadCut>& cuts) {
     const int NJ = (int)(SECTION_LEN / 10);
     double lat[32]; int src[32];
     const int NC = strip_cols(rd, lat, src);
@@ -97,6 +111,8 @@ static void build_terrain(MeshBuilder& mb, const RouteData& rd, V3 anchor, doubl
         for (int i = 0; i < NC; i++) {
             V3 p = f.p + f.r * lat[i];
             p.y = strip_col_height(rd, f, s, lat[i], src[i]);
+            // streets are cut into the ground, except under the tracks and where the strip must meet the wide grid
+            if (src[i] != COL_FORM_L && src[i] != COL_FORM_R && i != 0 && i != NC - 1) p.y = cut_ground(cuts, p.x, p.z, p.y);
             P[(j + 1) * NC + i] = p;
         }
     }
@@ -176,10 +192,11 @@ double world_over_level(const World& w, int i) {
     double a = grid_height(rd, c.x + o.ux * 60, c.z + o.uz * 60), b = grid_height(rd, c.x - o.ux * 60, c.z - o.uz * 60);
     return m_max(c.y + 5.4, (a + b) / 2 + 0.2);
 }
-double world_road_ground(const World& w, double x, double z) {
+// bring a street's own grade g up to the rails at a grade crossing, and up to the
+// deck where it bridges the track
+static double road_adjust(const World& w, double x, double z, double g) {
     const RouteData& rd = *w.route;
-    double g = world_ground(rd, x, z);
-    for (int i = 0; i < w.scene->ncross; i++) {         // grade crossings: up to the rails
+    for (int i = 0; i < w.scene->ncross; i++) {
         V3 c = route_frame(rd, w.scene->cross[i].s).p;
         if ((x - c.x) * (x - c.x) + (z - c.z) * (z - c.z) > 40 * 40) continue;
         double s, lat;
@@ -189,7 +206,7 @@ double world_road_ground(const World& w, double x, double z) {
         k = k * k * (3 - 2 * k);
         g = g + (route_frame(rd, s).p.y - 0.13 - g) * k;
     }
-    for (int i = 0; i < w.scene->novers; i++) {         // bridges over the track: level deck, ramps either side
+    for (int i = 0; i < w.scene->novers; i++) {
         V3 c = route_frame(rd, w.scene->overs[i].s).p;
         double d = m_sqrt((x - c.x) * (x - c.x) + (z - c.z) * (z - c.z));
         if (d > 75) continue;
@@ -200,6 +217,7 @@ double world_road_ground(const World& w, double x, double z) {
     }
     return g;
 }
+double world_road_ground(const World& w, double x, double z) { return road_adjust(w, x, z, world_ground(*w.route, x, z)); }
 static bool near_over(const World& w, double x, double z, double reach) {
     for (int i = 0; i < w.scene->novers; i++) {
         V3 c = route_frame(*w.route, w.scene->overs[i].s).p;
@@ -223,56 +241,107 @@ static void ribbon(MeshBuilder& mb, const V3* p, int n, double width, double lif
             mb.quad(pl + d0 - anchor, l + d1 - anchor, l + up - anchor, pl + up - anchor, sidec);
             mb.quad(rr + d1 - anchor, pr + d0 - anchor, pr + up - anchor, rr + up - anchor, sidec);
             if (parapet) mb.quad(pl + d0 - anchor, pr + d0 - anchor, rr + d1 - anchor, l + d1 - anchor, scale(sidec, 0.6));
+            if (m_abs(drop[i] - drop[i - 1]) > 1.0) {       // the depth steps: an abutment's face across the full width
+                bool deepHere = drop[i] > drop[i - 1];
+                V3 a0 = deepHere ? l : pl, a1 = deepHere ? rr : pr, top = {0, -m_min(drop[i], drop[i - 1]), 0}, bot = {0, -m_max(drop[i], drop[i - 1]), 0};
+                mb.quad(a0 + bot - anchor, a1 + bot - anchor, a1 + top - anchor, a0 + top - anchor, scale(sidec, 0.9));
+            }
         }
         prev = a; pl = l; pr = rr;
     }
 }
+const double STREET_ABUT_R = 6.4, STREET_ABUT_L = -TRACK_SPACING - 6.4;     // faces of a street bridge's abutments, clear of the platforms
+// A street is graded: its height is the ground's, evened out along its length (the
+// ends of each piece are held so pieces meet), then brought to rails or bridge deck.
+// Fills pts (and drop: how far the sides must close down below the surface).
+static bool road_points(const World& w, const SceneRoad& road, Vec<V3>& pts, Vec<double>& drop, bool& bridge, bool& overTrack) {
+    const RouteData& rd = *w.route;
+    const float* q = w.scene->rpts + road.first * 2;
+    pts.n = 0; drop.n = 0;
+    for (int i = 0; i + 1 < road.n; i++) {
+        double ax = q[i * 2], az = q[i * 2 + 1], bx = q[i * 2 + 2], bz = q[i * 2 + 3];
+        double len = m_sqrt((bx - ax) * (bx - ax) + (bz - az) * (bz - az));
+        int n = (int)(len / 5) + 1;
+        for (int k = i ? 1 : 0; k <= n; k++) pts.push(V3{ax + (bx - ax) * k / n, 0, az + (bz - az) * k / n});
+    }
+    if (pts.n < 2) return false;
+    V3 mid = pts[pts.n / 2];
+    bridge = road.flags & ROAD_BRIDGE; overTrack = near_over(w, mid.x, mid.z, 80);
+    for (int i = 0; i < pts.n; i++) pts[i].y = world_ground(rd, pts[i].x, pts[i].z);
+    if (road.kind == ROAD_WATER) return true;
+    if (bridge && !overTrack) {                         // any other bridge: level between the ground at its ends
+        double h0 = pts[0].y, h1 = pts[pts.n - 1].y;
+        for (int i = 0; i < pts.n; i++) { pts[i].y = h0 + (h1 - h0) * i / (pts.n - 1); drop.push(0.9); }
+        return true;
+    }
+    for (int pass = 0; pass < 12; pass++) {             // even out the grade; ends stay put
+        double prev = pts[0].y;
+        for (int i = 1; i + 1 < pts.n; i++) { double cur = pts[i].y; pts[i].y = (prev + 2 * cur + pts[i + 1].y) / 4; prev = cur; }
+    }
+    for (int i = 0; i < pts.n; i++) {
+        double g = world_ground(rd, pts[i].x, pts[i].z), ts, lat;
+        // the ground is cut down to the street only near the track; further out the street must not sink below it
+        route_locate(rd, pts[i].x, pts[i].z, ts, lat);
+        double hold = ts < 0 || ts > strip_end(rd) ? 1 : m_clamp((m_abs(lat) - 40) / 20, 0, 1);
+        if (g > pts[i].y) pts[i].y += (g - pts[i].y) * hold;
+        pts[i].y = road_adjust(w, pts[i].x, pts[i].z, pts[i].y);
+        double above = pts[i].y - g;
+        // over the track the deck is open between the abutments and filled solid outside them
+        bool open = bridge && overTrack && ts >= 0 && lat < STREET_ABUT_R && lat > STREET_ABUT_L;
+        drop.push(open || (bridge && !overTrack) ? 0.9 : above > 0.3 ? above + 0.8 : 0);
+    }
+    return true;
+}
+// where the streets run near a section, for cutting the ground down to them
+struct RoadCut { float x, z, y, reach; };
+static void gather_cuts(const World& w, int idx, Vec<RoadCut>& cuts) {
+    const SceneData& sc = *w.scene;
+    Vec<V3> pts; Vec<double> drop;
+    for (int k = idx - 1; k <= idx + 1; k++) {
+        if (k < 0 || k >= sc.nsec) continue;
+        for (int r = sc.roadSec[k]; r < sc.roadSec[k + 1]; r++) {
+            const SceneRoad& road = sc.roads[r];
+            bool bridge, over;
+            if (road.kind == ROAD_WATER || !road_points(w, road, pts, drop, bridge, over) || bridge) continue;
+            for (int i = 0; i < pts.n; i++) cuts.push(RoadCut{(float)pts[i].x, (float)pts[i].z, (float)pts[i].y, road.width / 2 + 1.7f + 0.9f});
+        }
+    }
+    pts.release(); drop.release();
+}
+// lower the ground at p to clear any street passing over or close beside it
+static double cut_ground(const Vec<RoadCut>& cuts, double x, double z, double y) {
+    for (int i = 0; i < cuts.n; i++) {
+        const RoadCut& c = cuts[i];
+        double dx = x - c.x, dz = z - c.z, d2 = dx * dx + dz * dz, r = c.reach + 16;
+        if (d2 > r * r) continue;
+        double d = m_sqrt(d2), k = 1 - m_clamp((d - c.reach - 9) / 7, 0, 1);    // level out to 9 m past the walk, then ease back up
+        double target = c.y - 0.25;
+        if (target < y) y = y + (target - y) * k;
+    }
+    return y;
+}
 static void build_roads(MeshBuilder& mb, const World& w, int idx, V3 anchor) {
     const SceneData& sc = *w.scene;
-    const RouteData& rd = *w.route;
     if (idx >= sc.nsec) return;
     Vec<V3> pts; Vec<double> drop;
     for (int r = sc.roadSec[idx]; r < sc.roadSec[idx + 1]; r++) {
         const SceneRoad& road = sc.roads[r];
-        const float* q = sc.rpts + road.first * 2;
-        pts.n = 0; drop.n = 0;
-        for (int i = 0; i + 1 < road.n; i++) {
-            double ax = q[i * 2], az = q[i * 2 + 1], bx = q[i * 2 + 2], bz = q[i * 2 + 3];
-            double len = m_sqrt((bx - ax) * (bx - ax) + (bz - az) * (bz - az));
-            int n = (int)(len / 5) + 1;
-            for (int k = i ? 1 : 0; k <= n; k++) pts.push(V3{ax + (bx - ax) * k / n, 0, az + (bz - az) * k / n});
-        }
-        if (pts.n < 2) continue;
-        if (road.kind == ROAD_WATER) {
-            for (int i = 0; i < pts.n; i++) pts[i].y = world_ground(rd, pts[i].x, pts[i].z);
-            ribbon(mb, pts.d, pts.n, road.width, 0.06, rgb(0.17, 0.27, 0.29), anchor, nullptr, false, Col{});
-            continue;
-        }
-        V3 mid = pts[pts.n / 2];
-        bool bridge = road.flags & ROAD_BRIDGE, overTrack = near_over(w, mid.x, mid.z, 80);
-        if (bridge && !overTrack) {                     // any other bridge: level between the ground at its ends
-            double h0 = world_ground(rd, pts[0].x, pts[0].z), h1 = world_ground(rd, pts[pts.n - 1].x, pts[pts.n - 1].z);
-            for (int i = 0; i < pts.n; i++) { pts[i].y = h0 + (h1 - h0) * i / (pts.n - 1); drop.push(0.9); }
-        } else
-            for (int i = 0; i < pts.n; i++) {
-                pts[i].y = world_road_ground(w, pts[i].x, pts[i].z);
-                double above = pts[i].y - world_ground(rd, pts[i].x, pts[i].z);
-                drop.push(bridge ? 0.9 : above > 0.4 ? above + 0.5 : 0);      // a deck's fascia, or the bank under a ramp
-            }
+        bool bridge = false, overTrack = false;
+        if (!road_points(w, road, pts, drop, bridge, overTrack)) continue;
+        if (road.kind == ROAD_WATER) { ribbon(mb, pts.d, pts.n, road.width, 0.06, rgb(0.17, 0.27, 0.29), anchor, nullptr, false, Col{}); continue; }
         double h = hash2(r, 5);
         Col c = road.kind <= 1 ? rgb(0.47 + 0.04 * h, 0.46 + 0.04 * h, 0.44 + 0.04 * h) : rgb(0.36 + 0.05 * h, 0.36 + 0.05 * h, 0.36 + 0.05 * h);
         double full = road.width + (overTrack ? 3.6 : 0);                       // on a bridge and its ramps the walks ride on the same deck
         ribbon(mb, pts.d, pts.n, full, road.kind <= 1 ? 0.15 : 0.13, c, anchor, drop.d, bridge, bridge ? rgb(0.52, 0.51, 0.48) : rgb(0.34, 0.40, 0.22));
-        if (!bridge && !overTrack)                      // sidewalks
+        if (!bridge && !overTrack)                      // sidewalks, on the street's own grade
             for (int side = -1; side <= 1; side += 2) {
                 Vec<V3> sw;
                 for (int i = 0; i < pts.n; i++) {
                     V3 d = pts[i < pts.n - 1 ? i + 1 : i] - pts[i > 0 ? i - 1 : i]; d.y = 0;
                     V3 p = pts[i] + normalize(cross(d, V3{0, 1, 0})) * (side * (road.width / 2 + 1.7));
-                    p.y = world_road_ground(w, p.x, p.z);
                     sw.push(p);
                 }
-                ribbon(mb, sw.d, sw.n, 1.5, 0.11, rgb(0.62, 0.61, 0.58), anchor, nullptr, false, Col{});
+                ribbon(mb, sw.d, sw.n, 1.5, 0.16, rgb(0.62, 0.61, 0.58), anchor, drop.d, false, rgb(0.34, 0.40, 0.22));
                 sw.release();
             }
     }
@@ -416,13 +485,15 @@ static void build_fixtures(MeshBuilder& mb, const RouteData& rd, V3 anchor, doub
         if (sp.kind != SPAN_BRIDGE) continue;
         int n = (int)((sp.s1 - sp.s0) / 24) + 1;
         for (int k = 0; k <= n; k++) {
-            double s = sp.s0 + (sp.s1 - sp.s0) * k / n;
-            if (s <= s0 || s > s1) continue;
             bool endp = k == 0 || k == n;
+            // abutments fill the first metres inside each end, where the ground falls away; piers between
+            double half = endp ? ABUT / 2 + 0.6 : 0.6;
+            double s = k == 0 ? sp.s0 + ABUT / 2 : k == n ? sp.s1 - ABUT / 2 : sp.s0 + (sp.s1 - sp.s0) * k / n;
+            if (s <= s0 || s > s1) continue;
             Frame f = route_frame(rd, s);
-            double half = endp ? 1.6 : 0.6, y1 = f.p.y - 2.0, y0 = m_min(strip_height(rd, s, -TRACK_SPACING - 8), strip_height(rd, s, 8)) - 1.0;
+            double y1 = f.p.y - (endp ? 0.5 : 2.0), y0 = m_min(m_min(route_ground(rd, s, rd.noffs / 2 - 1), route_ground(rd, s, rd.noffs / 2)), m_min(strip_height(rd, s, -TRACK_SPACING - 8), strip_height(rd, s, 8))) - 1.5;
             if (y0 > y1 - 0.5) y0 = y1 - 0.5;
-            V3 c = f.p - anchor, l = f.r * (-TRACK_SPACING - 3.0), r = f.r * 3.0, t = f.t * half;
+            V3 c = f.p - anchor, l = f.r * (-TRACK_SPACING - (endp ? 4.2 : 3.0)), r = f.r * (endp ? 4.2 : 3.0), t = f.t * half;
             V3 q[4] = {c + l - t, c + r - t, c + r + t, c + l + t};
             for (int e = 0; e < 4; e++) {
                 V3 a = q[e], b = q[(e + 1) % 4];
@@ -439,7 +510,10 @@ static void build_section(World& w, int idx) {
     double s0 = idx * SECTION_LEN;
     sec.anchor = route_frame(rd, s0).p;
     MeshBuilder mb;
-    build_terrain(mb, rd, sec.anchor, s0);
+    Vec<RoadCut> cuts;
+    gather_cuts(w, idx, cuts);
+    build_terrain(mb, rd, sec.anchor, s0, cuts);
+    cuts.release();
     build_track(mb, rd, sec.anchor, s0, 0, 1);
     build_track(mb, rd, sec.anchor, s0, -TRACK_SPACING, 2);
     build_fixtures(mb, rd, sec.anchor, s0);

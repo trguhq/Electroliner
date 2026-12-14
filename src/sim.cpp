@@ -80,11 +80,17 @@ static Mesh build_stations(const World& w) {
     Col conc = rgb(0.60, 0.59, 0.56), timber = rgb(0.42, 0.33, 0.24), brick = rgb(0.56, 0.38, 0.28), roof = rgb(0.24, 0.30, 0.27);
     V3 anchor = route_frame(rd, 0).p;
     auto platform = [&](double s0, double s1, double lat0, double lat1, double h, Col c) {
-        for (double s = s0; s < s1; s += 5) {
+        V3 up = {0, h, 0}, dn = {0, -1.6, 0};
+        for (double s = s0; s < s1 - 0.01; s += 5) {
             Frame a = route_frame(rd, s), b = route_frame(rd, m_min(s + 5, s1));
-            V3 a0 = a.p + a.r * lat0 - anchor, a1 = a.p + a.r * lat1 - anchor, b0 = b.p + b.r * lat0 - anchor, b1 = b.p + b.r * lat1 - anchor, up = {0, h, 0}, dn = {0, -1.2, 0};
+            V3 a0 = a.p + a.r * lat0 - anchor, a1 = a.p + a.r * lat1 - anchor, b0 = b.p + b.r * lat0 - anchor, b1 = b.p + b.r * lat1 - anchor;
             mb.quad(a0 + up, a1 + up, b1 + up, b0 + up, c);
             mb.quad(a0 + dn, a0 + up, b0 + up, b0 + dn, scale(c, 0.7)); mb.quad(a1 + up, a1 + dn, b1 + dn, b1 + up, scale(c, 0.7));
+        }
+        for (int e = 0; e < 2; e++) {                                               // closed ends
+            Frame a = route_frame(rd, e ? s1 : s0);
+            V3 a0 = a.p + a.r * lat0 - anchor, a1 = a.p + a.r * lat1 - anchor;
+            if (e) mb.quad(a0 + dn, a1 + dn, a1 + up, a0 + up, scale(c, 0.6)); else mb.quad(a1 + dn, a0 + dn, a0 + up, a1 + up, scale(c, 0.6));
         }
     };
     auto canopy = [&](double s0, double s1, double lat, double h) {
