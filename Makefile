@@ -1,0 +1,48 @@
+# Electroliner - North Shore Line simulator
+#   make         build web/electroliner.wasm
+#   make test    build and run the native headless tests
+#   make shots   render views to build/shots/*.png with the software backend
+#   make serve   serve web/ on http://localhost:8080
+#   make route   rebuild the route table from map and elevation data (add FETCH=1 to download)
+CXX      := clang++
+CXXFLAGS := -std=c++17 -O2 -Wall -Wextra -fno-exceptions -fno-rtti
+CORE     := src/mesh.cpp src/route.cpp src/world.cpp src/train.cpp src/sim.cpp src/gen/route_howard_dempster.cpp
+HEADERS  := $(wildcard src/*.h) tools/png.h
+NATIVE   := $(CORE) src/platform_native.cpp src/gfx_soft.cpp
+WASM     := $(CORE) src/platform_wasm.cpp src/main_wasm.cpp
+WASMOBJ  := $(patsubst %.cpp,build/wasm/%.o,$(WASM))
+
+all: web/electroliner.wasm
+
+build/wasm/%.o: %.cpp $(HEADERS)
+	@mkdir -p $(dir $@)
+	clang++ --target=wasm32 $(CXXFLAGS) -ffreestanding -fno-builtin -nostdlib -fno-threadsafe-statics -fvisibility=hidden -c $< -o $@
+
+web/electroliner.wasm: $(WASMOBJ)
+	wasm-ld --no-entry --allow-undefined --export=__heap_base -z stack-size=1048576 --strip-all -o $@ $(WASMOBJ)
+
+build/test: tests/test_main.cpp $(NATIVE) $(HEADERS)
+	@mkdir -p build
+	$(CXX) $(CXXFLAGS) tests/test_main.cpp $(NATIVE) -lm -o $@
+
+build/shot: tools/shot.cpp $(NATIVE) $(HEADERS)
+	@mkdir -p build
+	$(CXX) $(CXXFLAGS) tools/shot.cpp $(NATIVE) -lm -o $@
+
+test: build/test
+	./build/test
+
+shots: build/shot
+	@mkdir -p build/shots
+	./build/shot build/shots
+
+serve: all
+	python3 -m http.server 8080 --directory web
+
+route:
+	python3 tools/build_route.py $(if $(FETCH),--fetch)
+
+clean:
+	rm -rf build/wasm build/test build/shot build/shots
+
+.PHONY: all test shots serve route clean

@@ -1,0 +1,952 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<osm version="0.6" generator="openstreetmap-cgimap 2.1.1 (3828390 spike-06.openstreetmap.org)" copyright="OpenStreetMap and contributors" attribution="http://www.openstreetmap.org/copyright" license="http://opendatacommons.org/licenses/odbl/1-0/">
+ <node id="310502156" visible="true" version="4" changeset="173255200" timestamp="2025-10-14T04:40:43Z" user="nickvet419" uid="18480" lat="42.0388675" lon="-87.7518944"/>
+ <node id="310502157" visible="true" version="4" changeset="173255200" timestamp="2025-10-14T04:40:43Z" user="nickvet419" uid="18480" lat="42.0392537" lon="-87.7520152"/>
+ <node id="387195222" visible="true" version="5" changeset="176334731" timestamp="2025-12-24T03:54:49Z" user="nickvet419" uid="18480" lat="42.0197275" lon="-87.6736072"/>
+ <node id="387195223" visible="true" version="6" changeset="176334731" timestamp="2025-12-24T03:54:49Z" user="nickvet419" uid="18480" lat="42.0197043" lon="-87.6736409"/>
+ <node id="387195224" visible="true" version="8" changeset="176334731" timestamp="2025-12-24T03:54:49Z" user="nickvet419" uid="18480" lat="42.0186501" lon="-87.6723780"/>
+ <node id="387195225" visible="true" version="8" changeset="176334731" timestamp="2025-12-24T03:54:49Z" user="nickvet419" uid="18480" lat="42.0186708" lon="-87.6723460"/>
+ <node id="734814402" visible="true" version="2" changeset="173553457" timestamp="2025-10-20T19:34:31Z" user="nickvet419" uid="18480" lat="42.0226210" lon="-87.6998703"/>
+ <node id="734814403" visible="true" version="1" changeset="4701697" timestamp="2010-05-15T00:56:12Z" user="NE2" uid="207745" lat="42.0226647" lon="-87.7002851"/>
+ <node id="734814404" visible="true" version="1" changeset="4701697" timestamp="2010-05-15T00:56:12Z" user="NE2" uid="207745" lat="42.0226996" lon="-87.7006485"/>
+ <node id="734814405" visible="true" version="1" changeset="4701697" timestamp="2010-05-15T00:56:12Z" user="NE2" uid="207745" lat="42.0227225" lon="-87.7009610"/>
+ <node id="734814406" visible="true" version="1" changeset="4701697" timestamp="2010-05-15T00:56:12Z" user="NE2" uid="207745" lat="42.0227364" lon="-87.7012681"/>
+ <node id="734814407" visible="true" version="1" changeset="4701697" timestamp="2010-05-15T00:56:12Z" user="NE2" uid="207745" lat="42.0227454" lon="-87.7015632"/>
+ <node id="734814408" visible="true" version="1" changeset="4701697" timestamp="2010-05-15T00:56:12Z" user="NE2" uid="207745" lat="42.0227484" lon="-87.7018971"/>
+ <node id="734814409" visible="true" version="1" changeset="4701697" timestamp="2010-05-15T00:56:12Z" user="NE2" uid="207745" lat="42.0227444" lon="-87.7022404"/>
+ <node id="734814410" visible="true" version="1" changeset="4701697" timestamp="2010-05-15T00:56:13Z" user="NE2" uid="207745" lat="42.0227334" lon="-87.7026910"/>
+ <node id="734814411" visible="true" version="2" changeset="173553457" timestamp="2025-10-20T19:34:31Z" user="nickvet419" uid="18480" lat="42.0227009" lon="-87.7041031"/>
+ <node id="734814412" visible="true" version="2" changeset="173553457" timestamp="2025-10-20T19:34:31Z" user="nickvet419" uid="18480" lat="42.0225463" lon="-87.6991841"/>
+ <node id="734814413" visible="true" version="2" changeset="173553457" timestamp="2025-10-20T19:34:31Z" user="nickvet419" uid="18480" lat="42.0226951" lon="-87.7043643"/>
+ <node id="734814415" visible="true" version="1" changeset="4701697" timestamp="2010-05-15T00:56:13Z" user="NE2" uid="207745" lat="42.0226398" lon="-87.7067559"/>
+ <node id="734814416" visible="true" version="1" changeset="4701697" timestamp="2010-05-15T00:56:13Z" user="NE2" uid="207745" lat="42.0226358" lon="-87.7071784"/>
+ <node id="734814417" visible="true" version="1" changeset="4701697" timestamp="2010-05-15T00:56:13Z" user="NE2" uid="207745" lat="42.0226378" lon="-87.7075673"/>
+ <node id="734814418" visible="true" version="1" changeset="4701697" timestamp="2010-05-15T00:56:13Z" user="NE2" uid="207745" lat="42.0226438" lon="-87.7079428"/>
+ <node id="734814419" visible="true" version="1" changeset="4701697" timestamp="2010-05-15T00:56:14Z" user="NE2" uid="207745" lat="42.0226488" lon="-87.7081949"/>
+ <node id="734814420" visible="true" version="3" changeset="173553457" timestamp="2025-10-20T19:34:31Z" user="nickvet419" uid="18480" lat="42.0226546" lon="-87.7084379"/>
+ <node id="734814426" visible="true" version="3" changeset="174586032" timestamp="2025-11-13T04:42:40Z" user="nickvet419" uid="18480" lat="42.0218992" lon="-87.6823522">
+  <tag k="railway" v="switch"/>
+ </node>
+ <node id="734814433" visible="true" version="3" changeset="174586032" timestamp="2025-11-13T04:42:40Z" user="nickvet419" uid="18480" lat="42.0218979" lon="-87.6807551">
+  <tag k="railway" v="switch"/>
+ </node>
+ <node id="734814441" visible="true" version="3" changeset="174586032" timestamp="2025-11-13T04:42:40Z" user="nickvet419" uid="18480" lat="42.0216172" lon="-87.6775769"/>
+ <node id="734814442" visible="true" version="2" changeset="67874882" timestamp="2019-03-07T09:22:40Z" user="e pt" uid="3193667" lat="42.0216764" lon="-87.6778357"/>
+ <node id="734814443" visible="true" version="1" changeset="4701697" timestamp="2010-05-15T00:56:25Z" user="NE2" uid="207745" lat="42.0217491" lon="-87.6781971"/>
+ <node id="734814444" visible="true" version="1" changeset="4701697" timestamp="2010-05-15T00:56:25Z" user="NE2" uid="207745" lat="42.0218019" lon="-87.6785377"/>
+ <node id="734814445" visible="true" version="1" changeset="4701697" timestamp="2010-05-15T00:56:25Z" user="NE2" uid="207745" lat="42.0218368" lon="-87.6788180"/>
+ <node id="734814446" visible="true" version="1" changeset="4701697" timestamp="2010-05-15T00:56:25Z" user="NE2" uid="207745" lat="42.0218637" lon="-87.6790997"/>
+ <node id="734814447" visible="true" version="1" changeset="4701697" timestamp="2010-05-15T00:56:25Z" user="NE2" uid="207745" lat="42.0218846" lon="-87.6794175"/>
+ <node id="734814448" visible="true" version="1" changeset="4701697" timestamp="2010-05-15T00:56:25Z" user="NE2" uid="207745" lat="42.0218946" lon="-87.6797246"/>
+ <node id="734814449" visible="true" version="1" changeset="4701697" timestamp="2010-05-15T00:56:25Z" user="NE2" uid="207745" lat="42.0218986" lon="-87.6800666"/>
+ <node id="734814454" visible="true" version="1" changeset="4701697" timestamp="2010-05-15T00:56:25Z" user="NE2" uid="207745" lat="42.0219065" lon="-87.6882567"/>
+ <node id="734814455" visible="true" version="1" changeset="4701697" timestamp="2010-05-15T00:56:25Z" user="NE2" uid="207745" lat="42.0219205" lon="-87.6885544"/>
+ <node id="734814456" visible="true" version="1" changeset="4701697" timestamp="2010-05-15T00:56:25Z" user="NE2" uid="207745" lat="42.0219444" lon="-87.6888549"/>
+ <node id="734814461" visible="true" version="1" changeset="4701697" timestamp="2010-05-15T00:56:26Z" user="NE2" uid="207745" lat="42.0222981" lon="-87.6922800"/>
+ <node id="734814462" visible="true" version="1" changeset="4701697" timestamp="2010-05-15T00:56:26Z" user="NE2" uid="207745" lat="42.0223399" lon="-87.6927414"/>
+ <node id="734814463" visible="true" version="1" changeset="4701697" timestamp="2010-05-15T00:56:26Z" user="NE2" uid="207745" lat="42.0223618" lon="-87.6930901"/>
+ <node id="734814464" visible="true" version="1" changeset="4701697" timestamp="2010-05-15T00:56:26Z" user="NE2" uid="207745" lat="42.0223708" lon="-87.6934200"/>
+ <node id="734814465" visible="true" version="1" changeset="4701697" timestamp="2010-05-15T00:56:26Z" user="NE2" uid="207745" lat="42.0223748" lon="-87.6937901"/>
+ <node id="734814466" visible="true" version="1" changeset="4701697" timestamp="2010-05-15T00:56:26Z" user="NE2" uid="207745" lat="42.0223708" lon="-87.6942085"/>
+ <node id="734814467" visible="true" version="1" changeset="4701697" timestamp="2010-05-15T00:56:26Z" user="NE2" uid="207745" lat="42.0223608" lon="-87.6948322"/>
+ <node id="734814468" visible="true" version="1" changeset="4701697" timestamp="2010-05-15T00:56:26Z" user="NE2" uid="207745" lat="42.0223359" lon="-87.6959922"/>
+ <node id="734814469" visible="true" version="1" changeset="4701697" timestamp="2010-05-15T00:56:26Z" user="NE2" uid="207745" lat="42.0223309" lon="-87.6964200"/>
+ <node id="734814470" visible="true" version="1" changeset="4701697" timestamp="2010-05-15T00:56:26Z" user="NE2" uid="207745" lat="42.0223339" lon="-87.6967110"/>
+ <node id="734814471" visible="true" version="1" changeset="4701697" timestamp="2010-05-15T00:56:26Z" user="NE2" uid="207745" lat="42.0223429" lon="-87.6970061"/>
+ <node id="734814472" visible="true" version="1" changeset="4701697" timestamp="2010-05-15T00:56:26Z" user="NE2" uid="207745" lat="42.0223578" lon="-87.6973360"/>
+ <node id="734814473" visible="true" version="1" changeset="4701697" timestamp="2010-05-15T00:56:26Z" user="NE2" uid="207745" lat="42.0223838" lon="-87.6976726"/>
+ <node id="734814474" visible="true" version="1" changeset="4701697" timestamp="2010-05-15T00:56:26Z" user="NE2" uid="207745" lat="42.0224196" lon="-87.6980495"/>
+ <node id="734814475" visible="true" version="4" changeset="174586032" timestamp="2025-11-13T04:42:40Z" user="nickvet419" uid="18480" lat="42.0215138" lon="-87.6771884"/>
+ <node id="734814490" visible="true" version="4" changeset="176506493" timestamp="2025-12-27T22:18:03Z" user="nickvet419" uid="18480" lat="42.0201365" lon="-87.6742530">
+  <tag k="railway" v="switch"/>
+  <tag k="railway:switch" v="double_slip"/>
+ </node>
+ <node id="734814501" visible="true" version="6" changeset="176334731" timestamp="2025-12-24T03:54:49Z" user="nickvet419" uid="18480" lat="42.0197409" lon="-87.6735936">
+  <tag k="railway" v="switch"/>
+ </node>
+ <node id="734814502" visible="true" version="4" changeset="176334731" timestamp="2025-12-24T03:54:49Z" user="nickvet419" uid="18480" lat="42.0198085" lon="-87.6736914"/>
+ <node id="734814503" visible="true" version="1" changeset="4701697" timestamp="2010-05-15T00:56:32Z" user="NE2" uid="207745" lat="42.0198870" lon="-87.6738050"/>
+ <node id="734814504" visible="true" version="1" changeset="4701697" timestamp="2010-05-15T00:56:32Z" user="NE2" uid="207745" lat="42.0199478" lon="-87.6739069"/>
+ <node id="734814505" visible="true" version="4" changeset="176334731" timestamp="2025-12-24T03:54:49Z" user="nickvet419" uid="18480" lat="42.0200701" lon="-87.6741301">
+  <tag k="railway" v="switch"/>
+ </node>
+ <node id="734814512" visible="true" version="5" changeset="176506493" timestamp="2025-12-27T22:18:03Z" user="nickvet419" uid="18480" lat="42.0203421" lon="-87.6746220">
+  <tag k="railway" v="switch"/>
+  <tag k="railway:switch" v="double_slip"/>
+ </node>
+ <node id="734814513" visible="true" version="3" changeset="176506493" timestamp="2025-12-27T22:18:03Z" user="nickvet419" uid="18480" lat="42.0205388" lon="-87.6749820">
+  <tag k="railway" v="signal"/>
+  <tag k="railway:signal:direction" v="forward"/>
+ </node>
+ <node id="734814514" visible="true" version="2" changeset="67874882" timestamp="2019-03-07T09:22:40Z" user="e pt" uid="3193667" lat="42.0207086" lon="-87.6752915"/>
+ <node id="734814515" visible="true" version="2" changeset="67874882" timestamp="2019-03-07T09:22:40Z" user="e pt" uid="3193667" lat="42.0208840" lon="-87.6756163"/>
+ <node id="734814516" visible="true" version="2" changeset="67874882" timestamp="2019-03-07T09:22:40Z" user="e pt" uid="3193667" lat="42.0209652" lon="-87.6757774"/>
+ <node id="734814517" visible="true" version="2" changeset="67874882" timestamp="2019-03-07T09:22:39Z" user="e pt" uid="3193667" lat="42.0211771" lon="-87.6762402"/>
+ <node id="734814518" visible="true" version="3" changeset="67874882" timestamp="2019-03-07T09:22:39Z" user="e pt" uid="3193667" lat="42.0212525" lon="-87.6764261"/>
+ <node id="734814524" visible="true" version="2" changeset="85783236" timestamp="2020-05-26T17:53:32Z" user="Zol87" uid="1237170" lat="42.0201859" lon="-87.6743454">
+  <tag k="railway" v="switch"/>
+ </node>
+ <node id="734816068" visible="true" version="3" changeset="173255200" timestamp="2025-10-14T04:40:43Z" user="nickvet419" uid="18480" lat="42.0294375" lon="-87.7482439">
+  <tag k="crossing:barrier" v="half"/>
+  <tag k="crossing:bell" v="yes"/>
+  <tag k="crossing:light" v="yes"/>
+  <tag k="railway" v="level_crossing"/>
+ </node>
+ <node id="734816069" visible="true" version="4" changeset="155212253" timestamp="2024-08-13T19:50:40Z" user="Zol87" uid="1237170" lat="42.0334720" lon="-87.7495463">
+  <tag k="crossing:barrier" v="no"/>
+  <tag k="crossing:bell" v="yes"/>
+  <tag k="crossing:light" v="yes"/>
+  <tag k="railway" v="level_crossing"/>
+ </node>
+ <node id="734816073" visible="true" version="2" changeset="155212253" timestamp="2024-08-13T19:50:40Z" user="Zol87" uid="1237170" lat="42.0353724" lon="-87.7503397">
+  <tag k="crossing:barrier" v="half"/>
+  <tag k="crossing:bell" v="yes"/>
+  <tag k="crossing:light" v="yes"/>
+  <tag k="railway" v="level_crossing"/>
+ </node>
+ <node id="734816074" visible="true" version="2" changeset="173292189" timestamp="2025-10-14T19:59:14Z" user="nickvet419" uid="18480" lat="42.0243871" lon="-87.7459158"/>
+ <node id="734816075" visible="true" version="1" changeset="4701697" timestamp="2010-05-15T01:18:34Z" user="NE2" uid="207745" lat="42.0245437" lon="-87.7460798"/>
+ <node id="734816076" visible="true" version="1" changeset="4701697" timestamp="2010-05-15T01:18:34Z" user="NE2" uid="207745" lat="42.0247857" lon="-87.7463131"/>
+ <node id="734816077" visible="true" version="1" changeset="4701697" timestamp="2010-05-15T01:18:34Z" user="NE2" uid="207745" lat="42.0250229" lon="-87.7465143"/>
+ <node id="734816078" visible="true" version="1" changeset="4701697" timestamp="2010-05-15T01:18:34Z" user="NE2" uid="207745" lat="42.0252620" lon="-87.7466900"/>
+ <node id="734816079" visible="true" version="1" changeset="4701697" timestamp="2010-05-15T01:18:34Z" user="NE2" uid="207745" lat="42.0254781" lon="-87.7468348"/>
+ <node id="734816080" visible="true" version="1" changeset="4701697" timestamp="2010-05-15T01:18:34Z" user="NE2" uid="207745" lat="42.0257581" lon="-87.7469931"/>
+ <node id="734816081" visible="true" version="1" changeset="4701697" timestamp="2010-05-15T01:18:34Z" user="NE2" uid="207745" lat="42.0259723" lon="-87.7470977"/>
+ <node id="734816082" visible="true" version="3" changeset="155212253" timestamp="2024-08-13T19:50:40Z" user="Zol87" uid="1237170" lat="42.0262030" lon="-87.7472106">
+  <tag k="crossing:barrier" v="no"/>
+  <tag k="crossing:bell" v="yes"/>
+  <tag k="crossing:light" v="yes"/>
+  <tag k="railway" v="level_crossing"/>
+ </node>
+ <node id="734816083" visible="true" version="1" changeset="4701697" timestamp="2010-05-15T01:18:34Z" user="NE2" uid="207745" lat="42.0265262" lon="-87.7473136"/>
+ <node id="734816084" visible="true" version="7" changeset="173255200" timestamp="2025-10-14T04:40:43Z" user="nickvet419" uid="18480" lat="42.0274264" lon="-87.7476061">
+  <tag k="name" v="Oakton-Skokie"/>
+  <tag k="network" v="CTA"/>
+  <tag k="operator" v="Chicago Transit Authority"/>
+  <tag k="operator:wikidata" v="Q117309"/>
+  <tag k="public_transport" v="stop_position"/>
+  <tag k="railway" v="stop"/>
+  <tag k="subway" v="yes"/>
+ </node>
+ <node id="734816085" visible="true" version="1" changeset="4701697" timestamp="2010-05-15T01:18:34Z" user="NE2" uid="207745" lat="42.0277386" lon="-87.7477025"/>
+ <node id="734816092" visible="true" version="1" changeset="4701697" timestamp="2010-05-15T01:18:35Z" user="NE2" uid="207745" lat="42.0343161" lon="-87.7498657"/>
+ <node id="734816093" visible="true" version="1" changeset="4701697" timestamp="2010-05-15T01:18:35Z" user="NE2" uid="207745" lat="42.0347006" lon="-87.7500320"/>
+ <node id="734816098" visible="true" version="1" changeset="4701697" timestamp="2010-05-15T01:18:35Z" user="NE2" uid="207745" lat="42.0381400" lon="-87.7516185"/>
+ <node id="734816099" visible="true" version="2" changeset="173255200" timestamp="2025-10-14T04:40:43Z" user="nickvet419" uid="18480" lat="42.0385294" lon="-87.7518064"/>
+ <node id="734816100" visible="true" version="2" changeset="173255200" timestamp="2025-10-14T04:40:43Z" user="nickvet419" uid="18480" lat="42.0388338" lon="-87.7519424"/>
+ <node id="734816101" visible="true" version="8" changeset="173255326" timestamp="2025-10-14T04:47:19Z" user="nickvet419" uid="18480" lat="42.0392177" lon="-87.7520893">
+  <tag k="name" v="Dempster-Skokie"/>
+  <tag k="network" v="CTA"/>
+  <tag k="operator" v="Chicago Transit Authority"/>
+  <tag k="operator:wikidata" v="Q117309"/>
+  <tag k="public_transport" v="stop_position"/>
+  <tag k="railway" v="stop"/>
+  <tag k="subway" v="yes"/>
+ </node>
+ <node id="734816107" visible="true" version="2" changeset="173292189" timestamp="2025-10-14T19:59:14Z" user="nickvet419" uid="18480" lat="42.0241734" lon="-87.7456674"/>
+ <node id="734816108" visible="true" version="5" changeset="176465382" timestamp="2025-12-27T04:11:35Z" user="Zol87" uid="1237170" lat="42.0224775" lon="-87.7282319">
+  <tag k="crossing:barrier" v="no"/>
+  <tag k="crossing:bell" v="yes"/>
+  <tag k="crossing:light" v="yes"/>
+  <tag k="railway" v="level_crossing"/>
+ </node>
+ <node id="734816111" visible="true" version="3" changeset="173421047" timestamp="2025-10-17T17:12:31Z" user="nickvet419" uid="18480" lat="42.0224640" lon="-87.7379585">
+  <tag k="crossing:barrier" v="half"/>
+  <tag k="crossing:bell" v="yes"/>
+  <tag k="crossing:light" v="yes"/>
+  <tag k="railway" v="level_crossing"/>
+ </node>
+ <node id="734816120" visible="true" version="4" changeset="173424274" timestamp="2025-10-17T18:48:31Z" user="nickvet419" uid="18480" lat="42.0226365" lon="-87.7204310">
+  <tag k="railway" v="switch"/>
+ </node>
+ <node id="734816129" visible="true" version="3" changeset="173421047" timestamp="2025-10-17T17:12:31Z" user="nickvet419" uid="18480" lat="42.0224803" lon="-87.7266691">
+  <tag k="crossing:barrier" v="half"/>
+  <tag k="crossing:bell" v="yes"/>
+  <tag k="crossing:light" v="yes"/>
+  <tag k="railway" v="level_crossing"/>
+ </node>
+ <node id="734816130" visible="true" version="3" changeset="173424274" timestamp="2025-10-17T18:48:31Z" user="nickvet419" uid="18480" lat="42.0226125" lon="-87.7206873">
+  <tag k="railway" v="switch"/>
+ </node>
+ <node id="734816133" visible="true" version="2" changeset="130848611" timestamp="2023-01-04T02:20:22Z" user="BurntSteam" uid="11781769" lat="42.0227260" lon="-87.7114477"/>
+ <node id="734816135" visible="true" version="1" changeset="4701697" timestamp="2010-05-15T01:18:57Z" user="NE2" uid="207745" lat="42.0227902" lon="-87.7142446"/>
+ <node id="734816136" visible="true" version="1" changeset="4701697" timestamp="2010-05-15T01:18:57Z" user="NE2" uid="207745" lat="42.0228042" lon="-87.7150198"/>
+ <node id="734816137" visible="true" version="2" changeset="173424274" timestamp="2025-10-17T18:48:31Z" user="nickvet419" uid="18480" lat="42.0228088" lon="-87.7154069"/>
+ <node id="734816138" visible="true" version="2" changeset="173424274" timestamp="2025-10-17T18:48:31Z" user="nickvet419" uid="18480" lat="42.0227985" lon="-87.7174233"/>
+ <node id="734816139" visible="true" version="2" changeset="173424274" timestamp="2025-10-17T18:48:31Z" user="nickvet419" uid="18480" lat="42.0227901" lon="-87.7179067"/>
+ <node id="734816140" visible="true" version="2" changeset="173424274" timestamp="2025-10-17T18:48:31Z" user="nickvet419" uid="18480" lat="42.0227810" lon="-87.7182919"/>
+ <node id="734816141" visible="true" version="1" changeset="4701697" timestamp="2010-05-15T01:18:57Z" user="NE2" uid="207745" lat="42.0227653" lon="-87.7186462"/>
+ <node id="734816142" visible="true" version="2" changeset="173424274" timestamp="2025-10-17T18:48:31Z" user="nickvet419" uid="18480" lat="42.0227484" lon="-87.7189556"/>
+ <node id="734816143" visible="true" version="2" changeset="173424274" timestamp="2025-10-17T18:48:31Z" user="nickvet419" uid="18480" lat="42.0227080" lon="-87.7195355"/>
+ <node id="734816144" visible="true" version="2" changeset="173424274" timestamp="2025-10-17T18:48:31Z" user="nickvet419" uid="18480" lat="42.0225142" lon="-87.7219221"/>
+ <node id="734816145" visible="true" version="2" changeset="173424274" timestamp="2025-10-17T18:48:31Z" user="nickvet419" uid="18480" lat="42.0224997" lon="-87.7222125"/>
+ <node id="734816146" visible="true" version="2" changeset="173424274" timestamp="2025-10-17T18:48:31Z" user="nickvet419" uid="18480" lat="42.0224881" lon="-87.7225418"/>
+ <node id="734816147" visible="true" version="2" changeset="173424274" timestamp="2025-10-17T18:48:31Z" user="nickvet419" uid="18480" lat="42.0224840" lon="-87.7229606"/>
+ <node id="734816155" visible="true" version="2" changeset="173421047" timestamp="2025-10-17T17:12:31Z" user="nickvet419" uid="18480" lat="42.0224614" lon="-87.7398826"/>
+ <node id="734816156" visible="true" version="2" changeset="173421047" timestamp="2025-10-17T17:12:31Z" user="nickvet419" uid="18480" lat="42.0224598" lon="-87.7402589"/>
+ <node id="734816157" visible="true" version="2" changeset="173421047" timestamp="2025-10-17T17:12:31Z" user="nickvet419" uid="18480" lat="42.0224671" lon="-87.7408303"/>
+ <node id="734816158" visible="true" version="2" changeset="173421047" timestamp="2025-10-17T17:12:31Z" user="nickvet419" uid="18480" lat="42.0225029" lon="-87.7413507"/>
+ <node id="734816159" visible="true" version="2" changeset="173421047" timestamp="2025-10-17T17:12:31Z" user="nickvet419" uid="18480" lat="42.0225313" lon="-87.7416106"/>
+ <node id="734816160" visible="true" version="2" changeset="173421047" timestamp="2025-10-17T17:12:31Z" user="nickvet419" uid="18480" lat="42.0225677" lon="-87.7418780"/>
+ <node id="734816161" visible="true" version="2" changeset="173421047" timestamp="2025-10-17T17:12:31Z" user="nickvet419" uid="18480" lat="42.0226193" lon="-87.7421814"/>
+ <node id="734816162" visible="true" version="2" changeset="173421047" timestamp="2025-10-17T17:12:31Z" user="nickvet419" uid="18480" lat="42.0226825" lon="-87.7424947"/>
+ <node id="734816163" visible="true" version="1" changeset="4701697" timestamp="2010-05-15T01:18:58Z" user="NE2" uid="207745" lat="42.0227643" lon="-87.7428276"/>
+ <node id="734816164" visible="true" version="2" changeset="173421047" timestamp="2025-10-17T17:12:31Z" user="nickvet419" uid="18480" lat="42.0228567" lon="-87.7431471"/>
+ <node id="734816165" visible="true" version="2" changeset="173421047" timestamp="2025-10-17T17:12:31Z" user="nickvet419" uid="18480" lat="42.0229528" lon="-87.7434411"/>
+ <node id="734816166" visible="true" version="2" changeset="173421047" timestamp="2025-10-17T17:12:31Z" user="nickvet419" uid="18480" lat="42.0230571" lon="-87.7437244"/>
+ <node id="734816167" visible="true" version="2" changeset="173421047" timestamp="2025-10-17T17:12:31Z" user="nickvet419" uid="18480" lat="42.0231539" lon="-87.7439619"/>
+ <node id="734816168" visible="true" version="2" changeset="173421047" timestamp="2025-10-17T17:12:31Z" user="nickvet419" uid="18480" lat="42.0232777" lon="-87.7442402"/>
+ <node id="734816169" visible="true" version="1" changeset="4701697" timestamp="2010-05-15T01:18:58Z" user="NE2" uid="207745" lat="42.0233990" lon="-87.7444879"/>
+ <node id="734816170" visible="true" version="1" changeset="4701697" timestamp="2010-05-15T01:18:59Z" user="NE2" uid="207745" lat="42.0235693" lon="-87.7447937"/>
+ <node id="734816171" visible="true" version="2" changeset="173421047" timestamp="2025-10-17T17:12:31Z" user="nickvet419" uid="18480" lat="42.0237178" lon="-87.7450367"/>
+ <node id="734816172" visible="true" version="2" changeset="173421047" timestamp="2025-10-17T17:12:31Z" user="nickvet419" uid="18480" lat="42.0238553" lon="-87.7452446"/>
+ <node id="734816173" visible="true" version="2" changeset="173421047" timestamp="2025-10-17T17:12:31Z" user="nickvet419" uid="18480" lat="42.0239987" lon="-87.7454421"/>
+ <node id="734816174" visible="true" version="2" changeset="130848611" timestamp="2023-01-04T02:20:22Z" user="BurntSteam" uid="11781769" lat="42.0226926" lon="-87.7099372"/>
+ <node id="1255184882" visible="true" version="3" changeset="155212253" timestamp="2024-08-13T19:50:40Z" user="Zol87" uid="1237170" lat="42.0335791" lon="-87.7495825">
+  <tag k="crossing:barrier" v="half"/>
+  <tag k="crossing:bell" v="yes"/>
+  <tag k="crossing:light" v="yes"/>
+  <tag k="railway" v="level_crossing"/>
+ </node>
+ <node id="2023151056" visible="true" version="14" changeset="176334731" timestamp="2025-12-24T03:54:49Z" user="nickvet419" uid="18480" lat="42.0196566" lon="-87.6734958">
+  <tag k="local_ref" v="Y;8;6;4;2"/>
+  <tag k="mapillary" v="1102625920226228"/>
+  <tag k="name" v="Howard"/>
+  <tag k="network" v="CTA"/>
+  <tag k="operator" v="Chicago Transit Authority"/>
+  <tag k="operator:wikidata" v="Q117309"/>
+  <tag k="public_transport" v="stop_position"/>
+  <tag k="railway" v="stop"/>
+  <tag k="subway" v="yes"/>
+ </node>
+ <node id="2052893599" visible="true" version="5" changeset="177538372" timestamp="2026-01-21T19:53:36Z" user="mashdash" uid="14420665" lat="42.0392478" lon="-87.7520486">
+  <tag k="entrance" v="yes"/>
+  <tag k="exit" v="only"/>
+  <tag k="level" v="0"/>
+  <tag k="railway" v="subway_entrance"/>
+  <tag k="wheelchair" v="yes"/>
+ </node>
+ <node id="2052893603" visible="true" version="2" changeset="173255200" timestamp="2025-10-14T04:40:43Z" user="nickvet419" uid="18480" lat="42.0388613" lon="-87.7519269"/>
+ <node id="2052931013" visible="true" version="2" changeset="173255200" timestamp="2025-10-14T04:40:43Z" user="nickvet419" uid="18480" lat="42.0274561" lon="-87.7477283"/>
+ <node id="2052931014" visible="true" version="2" changeset="173255200" timestamp="2025-10-14T04:40:43Z" user="nickvet419" uid="18480" lat="42.0267602" lon="-87.7474145"/>
+ <node id="2052931015" visible="true" version="5" changeset="173255200" timestamp="2025-10-14T04:40:43Z" user="nickvet419" uid="18480" lat="42.0284176" lon="-87.7479234">
+  <tag k="crossing:barrier" v="full"/>
+  <tag k="crossing:bell" v="yes"/>
+  <tag k="crossing:light" v="yes"/>
+  <tag k="railway" v="crossing"/>
+ </node>
+ <node id="2052931017" visible="true" version="2" changeset="173255200" timestamp="2025-10-14T04:40:43Z" user="nickvet419" uid="18480" lat="42.0267430" lon="-87.7475124"/>
+ <node id="2052931019" visible="true" version="2" changeset="173255200" timestamp="2025-10-14T04:40:43Z" user="nickvet419" uid="18480" lat="42.0274697" lon="-87.7476502"/>
+ <node id="4870850842" visible="true" version="2" changeset="155212253" timestamp="2024-08-13T19:50:40Z" user="Zol87" uid="1237170" lat="42.0224765" lon="-87.7283680">
+  <tag k="crossing:barrier" v="full"/>
+  <tag k="crossing:bell" v="yes"/>
+  <tag k="crossing:light" v="yes"/>
+  <tag k="railway" v="level_crossing"/>
+ </node>
+ <node id="5349598211" visible="true" version="4" changeset="173255200" timestamp="2025-10-14T04:40:43Z" user="nickvet419" uid="18480" lat="42.0313921" lon="-87.7488665">
+  <tag k="railway" v="switch"/>
+ </node>
+ <node id="6322613596" visible="true" version="1" changeset="67874882" timestamp="2019-03-07T09:22:39Z" user="e pt" uid="3193667" lat="42.0217241" lon="-87.6780636"/>
+ <node id="6322613599" visible="true" version="1" changeset="67874882" timestamp="2019-03-07T09:22:39Z" user="e pt" uid="3193667" lat="42.0210994" lon="-87.6760611"/>
+ <node id="6322613600" visible="true" version="1" changeset="67874882" timestamp="2019-03-07T09:22:39Z" user="e pt" uid="3193667" lat="42.0210355" lon="-87.6759227"/>
+ <node id="6322613602" visible="true" version="1" changeset="67874882" timestamp="2019-03-07T09:22:39Z" user="e pt" uid="3193667" lat="42.0212068" lon="-87.6763108"/>
+ <node id="6453207307" visible="true" version="3" changeset="173255200" timestamp="2025-10-14T04:40:43Z" user="nickvet419" uid="18480" lat="42.0263186" lon="-87.7472515">
+  <tag k="crossing:barrier" v="double_half"/>
+  <tag k="crossing:bell" v="yes"/>
+  <tag k="crossing:light" v="yes"/>
+  <tag k="railway" v="level_crossing"/>
+ </node>
+ <node id="7973494629" visible="true" version="6" changeset="176334731" timestamp="2025-12-24T03:54:49Z" user="nickvet419" uid="18480" lat="42.0186596" lon="-87.6723629">
+  <tag k="access" v="yes"/>
+  <tag k="elevator" v="yes"/>
+  <tag k="highway" v="elevator"/>
+  <tag k="level" v="1;2"/>
+ </node>
+ <node id="10101994049" visible="true" version="2" changeset="155212253" timestamp="2024-08-13T19:50:40Z" user="Zol87" uid="1237170" lat="42.0261494" lon="-87.7471900">
+  <tag k="crossing:barrier" v="full"/>
+  <tag k="crossing:bell" v="yes"/>
+  <tag k="crossing:light" v="yes"/>
+  <tag k="railway" v="crossing"/>
+ </node>
+ <node id="10101994060" visible="true" version="3" changeset="157012070" timestamp="2024-09-23T20:08:57Z" user="Zol87" uid="1237170" lat="42.0263712" lon="-87.7472701">
+  <tag k="crossing:barrier" v="full"/>
+  <tag k="crossing:bell" v="yes"/>
+  <tag k="crossing:light" v="yes"/>
+  <tag k="railway" v="crossing"/>
+ </node>
+ <node id="10102005268" visible="true" version="2" changeset="155212253" timestamp="2024-08-13T19:50:40Z" user="Zol87" uid="1237170" lat="42.0293304" lon="-87.7482097">
+  <tag k="crossing:barrier" v="full"/>
+  <tag k="crossing:bell" v="yes"/>
+  <tag k="crossing:light" v="yes"/>
+  <tag k="railway" v="crossing"/>
+ </node>
+ <node id="10285659909" visible="true" version="3" changeset="173421047" timestamp="2025-10-17T17:12:31Z" user="nickvet419" uid="18480" lat="42.0224632" lon="-87.7378479">
+  <tag k="crossing:barrier" v="full"/>
+  <tag k="crossing:bell" v="yes"/>
+  <tag k="crossing:light" v="yes"/>
+  <tag k="railway" v="crossing"/>
+ </node>
+ <node id="10285659914" visible="true" version="3" changeset="173421047" timestamp="2025-10-17T17:12:31Z" user="nickvet419" uid="18480" lat="42.0224644" lon="-87.7380683">
+  <tag k="crossing:barrier" v="full"/>
+  <tag k="crossing:bell" v="yes"/>
+  <tag k="crossing:light" v="yes"/>
+  <tag k="railway" v="crossing"/>
+ </node>
+ <node id="10285659918" visible="true" version="3" changeset="173421047" timestamp="2025-10-17T17:12:31Z" user="nickvet419" uid="18480" lat="42.0224785" lon="-87.7281777">
+  <tag k="crossing:barrier" v="full"/>
+  <tag k="crossing:bell" v="yes"/>
+  <tag k="crossing:light" v="yes"/>
+  <tag k="railway" v="crossing"/>
+ </node>
+ <node id="10285659923" visible="true" version="2" changeset="155212253" timestamp="2024-08-13T19:50:40Z" user="Zol87" uid="1237170" lat="42.0224764" lon="-87.7284388">
+  <tag k="crossing:barrier" v="full"/>
+  <tag k="crossing:bell" v="yes"/>
+  <tag k="crossing:light" v="yes"/>
+  <tag k="railway" v="crossing"/>
+ </node>
+ <node id="10285659929" visible="true" version="3" changeset="173421047" timestamp="2025-10-17T17:12:31Z" user="nickvet419" uid="18480" lat="42.0224788" lon="-87.7267752">
+  <tag k="crossing:barrier" v="full"/>
+  <tag k="crossing:bell" v="yes"/>
+  <tag k="crossing:light" v="yes"/>
+  <tag k="railway" v="crossing"/>
+ </node>
+ <node id="10285659935" visible="true" version="3" changeset="173421047" timestamp="2025-10-17T17:12:31Z" user="nickvet419" uid="18480" lat="42.0224805" lon="-87.7265601">
+  <tag k="crossing:barrier" v="full"/>
+  <tag k="crossing:bell" v="yes"/>
+  <tag k="crossing:light" v="yes"/>
+  <tag k="railway" v="crossing"/>
+ </node>
+ <node id="10285659948" visible="true" version="3" changeset="173255200" timestamp="2025-10-14T04:40:43Z" user="nickvet419" uid="18480" lat="42.0294791" lon="-87.7482583">
+  <tag k="crossing:barrier" v="full"/>
+  <tag k="crossing:bell" v="yes"/>
+  <tag k="crossing:light" v="yes"/>
+  <tag k="railway" v="crossing"/>
+ </node>
+ <node id="10285659954" visible="true" version="2" changeset="155212253" timestamp="2024-08-13T19:50:40Z" user="Zol87" uid="1237170" lat="42.0334434" lon="-87.7495364">
+  <tag k="crossing:barrier" v="full"/>
+  <tag k="crossing:bell" v="yes"/>
+  <tag k="crossing:light" v="yes"/>
+  <tag k="railway" v="crossing"/>
+ </node>
+ <node id="10285659964" visible="true" version="2" changeset="155212253" timestamp="2024-08-13T19:50:40Z" user="Zol87" uid="1237170" lat="42.0336342" lon="-87.7496019">
+  <tag k="crossing:barrier" v="full"/>
+  <tag k="crossing:bell" v="yes"/>
+  <tag k="crossing:light" v="yes"/>
+  <tag k="railway" v="crossing"/>
+ </node>
+ <node id="10285659974" visible="true" version="2" changeset="155212253" timestamp="2024-08-13T19:50:40Z" user="Zol87" uid="1237170" lat="42.0352661" lon="-87.7502910">
+  <tag k="crossing:barrier" v="full"/>
+  <tag k="crossing:bell" v="yes"/>
+  <tag k="crossing:light" v="yes"/>
+  <tag k="railway" v="crossing"/>
+ </node>
+ <node id="10285659983" visible="true" version="2" changeset="155212253" timestamp="2024-08-13T19:50:40Z" user="Zol87" uid="1237170" lat="42.0355158" lon="-87.7504059">
+  <tag k="crossing:barrier" v="full"/>
+  <tag k="crossing:bell" v="yes"/>
+  <tag k="crossing:light" v="yes"/>
+  <tag k="railway" v="crossing"/>
+ </node>
+ <node id="12673904367" visible="true" version="2" changeset="173255200" timestamp="2025-10-14T04:40:43Z" user="nickvet419" uid="18480" lat="42.0392508" lon="-87.7520297"/>
+ <node id="12673904370" visible="true" version="2" changeset="173255200" timestamp="2025-10-14T04:40:43Z" user="nickvet419" uid="18480" lat="42.0392452" lon="-87.7520682"/>
+ <node id="13232143155" visible="true" version="1" changeset="173255326" timestamp="2025-10-14T04:47:19Z" user="nickvet419" uid="18480" lat="42.0389697" lon="-87.7519969"/>
+ <node id="13232158941" visible="true" version="1" changeset="173255200" timestamp="2025-10-14T04:40:43Z" user="nickvet419" uid="18480" lat="42.0392440" lon="-87.7520736"/>
+ <node id="13232158994" visible="true" version="1" changeset="173255200" timestamp="2025-10-14T04:40:43Z" user="nickvet419" uid="18480" lat="42.0388644" lon="-87.7519107"/>
+ <node id="13232159078" visible="true" version="1" changeset="173255200" timestamp="2025-10-14T04:40:43Z" user="nickvet419" uid="18480" lat="42.0332052" lon="-87.7494465"/>
+ <node id="13232159164" visible="true" version="1" changeset="173255200" timestamp="2025-10-14T04:40:43Z" user="nickvet419" uid="18480" lat="42.0274660" lon="-87.7476712"/>
+ <node id="13232159165" visible="true" version="1" changeset="173255200" timestamp="2025-10-14T04:40:43Z" user="nickvet419" uid="18480" lat="42.0274592" lon="-87.7477104"/>
+ <node id="13232159167" visible="true" version="1" changeset="173255200" timestamp="2025-10-14T04:40:43Z" user="nickvet419" uid="18480" lat="42.0274628" lon="-87.7476899"/>
+ <node id="13232159170" visible="true" version="1" changeset="173255200" timestamp="2025-10-14T04:40:43Z" user="nickvet419" uid="18480" lat="42.0267519" lon="-87.7474615"/>
+ <node id="13232159300" visible="true" version="1" changeset="173255200" timestamp="2025-10-14T04:40:43Z" user="nickvet419" uid="18480" lat="42.0293706" lon="-87.7482219">
+  <tag k="railway" v="level_crossing"/>
+ </node>
+ <node id="13239414164" visible="true" version="1" changeset="173421047" timestamp="2025-10-17T17:12:31Z" user="nickvet419" uid="18480" lat="42.0224843" lon="-87.7411174"/>
+ <node id="13239414165" visible="true" version="1" changeset="173421047" timestamp="2025-10-17T17:12:31Z" user="nickvet419" uid="18480" lat="42.0224607" lon="-87.7405501"/>
+ <node id="13239414167" visible="true" version="1" changeset="173421047" timestamp="2025-10-17T17:12:31Z" user="nickvet419" uid="18480" lat="42.0224680" lon="-87.7356430"/>
+ <node id="13300824129" visible="true" version="1" changeset="174586032" timestamp="2025-11-13T04:42:40Z" user="nickvet419" uid="18480" lat="42.0219018" lon="-87.6879863"/>
+ <node id="13300824130" visible="true" version="1" changeset="174586032" timestamp="2025-11-13T04:42:40Z" user="nickvet419" uid="18480" lat="42.0218988" lon="-87.6847546"/>
+ <node id="13300824132" visible="true" version="1" changeset="174586032" timestamp="2025-11-13T04:42:40Z" user="nickvet419" uid="18480" lat="42.0214485" lon="-87.6769792"/>
+ <node id="13300824135" visible="true" version="1" changeset="174586032" timestamp="2025-11-13T04:42:40Z" user="nickvet419" uid="18480" lat="42.0213425" lon="-87.6766641"/>
+ <node id="13399158329" visible="true" version="1" changeset="176334731" timestamp="2025-12-24T03:54:49Z" user="nickvet419" uid="18480" lat="42.0197414" lon="-87.6736401"/>
+ <node id="13399158330" visible="true" version="1" changeset="176334731" timestamp="2025-12-24T03:54:49Z" user="nickvet419" uid="18480" lat="42.0197305" lon="-87.6736551"/>
+ <node id="13399158343" visible="true" version="1" changeset="176334731" timestamp="2025-12-24T03:54:49Z" user="nickvet419" uid="18480" lat="42.0186678" lon="-87.6723504"/>
+ <node id="13399158346" visible="true" version="1" changeset="176334731" timestamp="2025-12-24T03:54:49Z" user="nickvet419" uid="18480" lat="42.0186527" lon="-87.6723738"/>
+ <node id="13399261179" visible="true" version="1" changeset="176336750" timestamp="2025-12-24T05:17:57Z" user="nickvet419" uid="18480" lat="42.0200807" lon="-87.6741498">
+  <tag k="railway" v="crossing"/>
+ </node>
+ <node id="13411465707" visible="true" version="1" changeset="176506493" timestamp="2025-12-27T22:18:03Z" user="nickvet419" uid="18480" lat="42.0199747" lon="-87.6739561">
+  <tag k="railway" v="crossing"/>
+ </node>
+ <way id="28275207" visible="true" version="9" changeset="173255200" timestamp="2025-10-14T04:40:43Z" user="nickvet419" uid="18480">
+  <nd ref="310502157"/>
+  <nd ref="12673904367"/>
+  <nd ref="2052893599"/>
+  <nd ref="12673904370"/>
+  <nd ref="13232158941"/>
+  <nd ref="2052893603"/>
+  <nd ref="13232158994"/>
+  <nd ref="310502156"/>
+  <nd ref="310502157"/>
+  <tag k="area" v="yes"/>
+  <tag k="network" v="CTA"/>
+  <tag k="note" v="Exit Only"/>
+  <tag k="public_transport" v="platform"/>
+  <tag k="railway" v="platform"/>
+  <tag k="subway" v="yes"/>
+  <tag k="wheelchair" v="yes"/>
+ </way>
+ <way id="33805286" visible="true" version="15" changeset="176334731" timestamp="2025-12-24T03:54:49Z" user="nickvet419" uid="18480">
+  <nd ref="387195222"/>
+  <nd ref="13399158329"/>
+  <nd ref="13399158330"/>
+  <nd ref="387195223"/>
+  <nd ref="387195224"/>
+  <nd ref="13399158346"/>
+  <nd ref="7973494629"/>
+  <nd ref="13399158343"/>
+  <nd ref="387195225"/>
+  <nd ref="387195222"/>
+  <tag k="area" v="yes"/>
+  <tag k="bench" v="yes"/>
+  <tag k="departures_board" v="realtime"/>
+  <tag k="layer" v="1"/>
+  <tag k="network" v="CTA"/>
+  <tag k="operator" v="Chicago Transit Authority"/>
+  <tag k="operator:wikidata" v="Q117309"/>
+  <tag k="public_transport" v="platform"/>
+  <tag k="railway" v="platform"/>
+  <tag k="shelter" v="yes"/>
+  <tag k="subway" v="yes"/>
+  <tag k="wheelchair" v="yes"/>
+ </way>
+ <way id="59243888" visible="true" version="7" changeset="142977303" timestamp="2023-10-22T17:09:57Z" user="clay_c" uid="119881">
+  <nd ref="734814402"/>
+  <nd ref="734814403"/>
+  <nd ref="734814404"/>
+  <nd ref="734814405"/>
+  <nd ref="734814406"/>
+  <nd ref="734814407"/>
+  <nd ref="734814408"/>
+  <nd ref="734814409"/>
+  <nd ref="734814410"/>
+  <nd ref="734814411"/>
+  <tag k="electrified" v="rail"/>
+  <tag k="frequency" v="0"/>
+  <tag k="gauge" v="1435"/>
+  <tag k="maxspeed" v="55 mph"/>
+  <tag k="name" v="Skokie Swift"/>
+  <tag k="old_railway_operator" v="CNS&amp;M"/>
+  <tag k="operator" v="Chicago Transit Authority"/>
+  <tag k="operator:wikidata" v="Q117309"/>
+  <tag k="railway" v="subway"/>
+  <tag k="railway:preferred_direction" v="forward"/>
+  <tag k="railway:track_ref" v="2"/>
+  <tag k="voltage" v="600"/>
+ </way>
+ <way id="59243889" visible="true" version="8" changeset="142977303" timestamp="2023-10-22T17:09:57Z" user="clay_c" uid="119881">
+  <nd ref="734814412"/>
+  <nd ref="734814402"/>
+  <tag k="bridge" v="yes"/>
+  <tag k="electrified" v="rail"/>
+  <tag k="frequency" v="0"/>
+  <tag k="gauge" v="1435"/>
+  <tag k="layer" v="1"/>
+  <tag k="maxspeed" v="55 mph"/>
+  <tag k="name" v="Skokie Swift"/>
+  <tag k="old_railway_operator" v="CNS&amp;M"/>
+  <tag k="operator" v="Chicago Transit Authority"/>
+  <tag k="operator:wikidata" v="Q117309"/>
+  <tag k="railway" v="subway"/>
+  <tag k="railway:preferred_direction" v="forward"/>
+  <tag k="railway:track_ref" v="2"/>
+  <tag k="voltage" v="600"/>
+ </way>
+ <way id="59243890" visible="true" version="8" changeset="142977303" timestamp="2023-10-22T17:09:57Z" user="clay_c" uid="119881">
+  <nd ref="734814413"/>
+  <nd ref="734814415"/>
+  <nd ref="734814416"/>
+  <nd ref="734814417"/>
+  <nd ref="734814418"/>
+  <nd ref="734814419"/>
+  <nd ref="734814420"/>
+  <tag k="electrified" v="rail"/>
+  <tag k="frequency" v="0"/>
+  <tag k="gauge" v="1435"/>
+  <tag k="maxspeed" v="55 mph"/>
+  <tag k="name" v="Skokie Swift"/>
+  <tag k="old_railway_operator" v="CNS&amp;M"/>
+  <tag k="operator" v="Chicago Transit Authority"/>
+  <tag k="operator:wikidata" v="Q117309"/>
+  <tag k="railway" v="subway"/>
+  <tag k="railway:preferred_direction" v="forward"/>
+  <tag k="railway:track_ref" v="2"/>
+  <tag k="voltage" v="600"/>
+ </way>
+ <way id="59243891" visible="true" version="8" changeset="142977303" timestamp="2023-10-22T17:09:57Z" user="clay_c" uid="119881">
+  <nd ref="734814411"/>
+  <nd ref="734814413"/>
+  <tag k="bridge" v="yes"/>
+  <tag k="electrified" v="rail"/>
+  <tag k="frequency" v="0"/>
+  <tag k="gauge" v="1435"/>
+  <tag k="layer" v="1"/>
+  <tag k="maxspeed" v="55 mph"/>
+  <tag k="name" v="Skokie Swift"/>
+  <tag k="old_railway_operator" v="CNS&amp;M"/>
+  <tag k="operator" v="Chicago Transit Authority"/>
+  <tag k="operator:wikidata" v="Q117309"/>
+  <tag k="railway" v="subway"/>
+  <tag k="railway:preferred_direction" v="forward"/>
+  <tag k="railway:track_ref" v="2"/>
+  <tag k="voltage" v="600"/>
+ </way>
+ <way id="59243899" visible="true" version="14" changeset="174586032" timestamp="2025-11-13T04:42:40Z" user="nickvet419" uid="18480">
+  <nd ref="734814426"/>
+  <nd ref="13300824130"/>
+  <nd ref="13300824129"/>
+  <nd ref="734814454"/>
+  <nd ref="734814455"/>
+  <nd ref="734814456"/>
+  <nd ref="734814461"/>
+  <nd ref="734814462"/>
+  <nd ref="734814463"/>
+  <nd ref="734814464"/>
+  <nd ref="734814465"/>
+  <nd ref="734814466"/>
+  <nd ref="734814467"/>
+  <nd ref="734814468"/>
+  <nd ref="734814469"/>
+  <nd ref="734814470"/>
+  <nd ref="734814471"/>
+  <nd ref="734814472"/>
+  <nd ref="734814473"/>
+  <nd ref="734814474"/>
+  <nd ref="734814412"/>
+  <tag k="electrified" v="rail"/>
+  <tag k="frequency" v="0"/>
+  <tag k="gauge" v="1435"/>
+  <tag k="maxspeed" v="55 mph"/>
+  <tag k="name" v="Skokie Swift"/>
+  <tag k="old_railway_operator" v="CNS&amp;M"/>
+  <tag k="operator" v="Chicago Transit Authority"/>
+  <tag k="operator:wikidata" v="Q117309"/>
+  <tag k="railway" v="subway"/>
+  <tag k="railway:preferred_direction" v="forward"/>
+  <tag k="railway:track_ref" v="2"/>
+  <tag k="voltage" v="600"/>
+ </way>
+ <way id="59243900" visible="true" version="9" changeset="142977303" timestamp="2023-10-22T17:09:57Z" user="clay_c" uid="119881">
+  <nd ref="734814475"/>
+  <nd ref="734814441"/>
+  <tag k="electrified" v="rail"/>
+  <tag k="frequency" v="0"/>
+  <tag k="gauge" v="1435"/>
+  <tag k="layer" v="-1"/>
+  <tag k="maxspeed" v="55 mph"/>
+  <tag k="name" v="Skokie Swift"/>
+  <tag k="old_railway_operator" v="CNS&amp;M"/>
+  <tag k="operator" v="Chicago Transit Authority"/>
+  <tag k="operator:wikidata" v="Q117309"/>
+  <tag k="railway" v="subway"/>
+  <tag k="railway:preferred_direction" v="forward"/>
+  <tag k="railway:track_ref" v="2"/>
+  <tag k="tunnel" v="yes"/>
+  <tag k="voltage" v="600"/>
+ </way>
+ <way id="59243906" visible="true" version="8" changeset="181125347" timestamp="2026-04-10T04:24:05Z" user="jetbridge guy" uid="23592973">
+  <nd ref="734814501"/>
+  <nd ref="734814502"/>
+  <nd ref="734814503"/>
+  <nd ref="734814504"/>
+  <nd ref="13411465707"/>
+  <nd ref="734814505"/>
+  <tag k="electrified" v="rail"/>
+  <tag k="frequency" v="0"/>
+  <tag k="gauge" v="1435"/>
+  <tag k="maxspeed" v="15 mph"/>
+  <tag k="operator" v="Chicago Transit Authority"/>
+  <tag k="operator:wikidata" v="Q117309"/>
+  <tag k="railway" v="subway"/>
+  <tag k="railway:preferred_direction" v="forward"/>
+  <tag k="service" v="crossover"/>
+  <tag k="voltage" v="600"/>
+ </way>
+ <way id="59243909" visible="true" version="11" changeset="174586032" timestamp="2025-11-13T04:42:40Z" user="nickvet419" uid="18480">
+  <nd ref="734814512"/>
+  <nd ref="734814513"/>
+  <nd ref="734814514"/>
+  <nd ref="734814515"/>
+  <nd ref="734814516"/>
+  <nd ref="6322613600"/>
+  <nd ref="6322613599"/>
+  <nd ref="734814517"/>
+  <nd ref="6322613602"/>
+  <nd ref="734814518"/>
+  <nd ref="13300824135"/>
+  <nd ref="13300824132"/>
+  <nd ref="734814475"/>
+  <tag k="electrified" v="rail"/>
+  <tag k="frequency" v="0"/>
+  <tag k="gauge" v="1435"/>
+  <tag k="maxspeed" v="55 mph"/>
+  <tag k="name" v="Skokie Swift"/>
+  <tag k="old_railway_operator" v="CNS&amp;M"/>
+  <tag k="operator" v="Chicago Transit Authority"/>
+  <tag k="operator:wikidata" v="Q117309"/>
+  <tag k="railway" v="subway"/>
+  <tag k="railway:preferred_direction" v="forward"/>
+  <tag k="railway:track_ref" v="2"/>
+  <tag k="voltage" v="600"/>
+ </way>
+ <way id="59243921" visible="true" version="12" changeset="192386468" timestamp="2026-11-24T05:47:30Z" user="gameswill2008" uid="24344581">
+  <nd ref="2023151056"/>
+  <nd ref="734814501"/>
+  <tag k="electrified" v="rail"/>
+  <tag k="frequency" v="0"/>
+  <tag k="gauge" v="1435"/>
+  <tag k="maxspeed" v="15 mph"/>
+  <tag k="name" v="North Side Main Line"/>
+  <tag k="operator" v="Chicago Transit Authority"/>
+  <tag k="operator:wikidata" v="Q117309"/>
+  <tag k="passenger_lines" v="4"/>
+  <tag k="railway" v="subway"/>
+  <tag k="railway:preferred_direction" v="forward"/>
+  <tag k="railway:track_ref" v="4"/>
+  <tag k="voltage" v="600"/>
+ </way>
+ <way id="59244064" visible="true" version="18" changeset="173255200" timestamp="2025-10-14T04:40:43Z" user="nickvet419" uid="18480">
+  <nd ref="734816074"/>
+  <nd ref="734816075"/>
+  <nd ref="734816076"/>
+  <nd ref="734816077"/>
+  <nd ref="734816078"/>
+  <nd ref="734816079"/>
+  <nd ref="734816080"/>
+  <nd ref="734816081"/>
+  <nd ref="10101994049"/>
+  <nd ref="734816082"/>
+  <nd ref="6453207307"/>
+  <nd ref="10101994060"/>
+  <nd ref="734816083"/>
+  <nd ref="734816084"/>
+  <nd ref="734816085"/>
+  <nd ref="2052931015"/>
+  <nd ref="10102005268"/>
+  <nd ref="13232159300"/>
+  <nd ref="734816068"/>
+  <nd ref="10285659948"/>
+  <nd ref="5349598211"/>
+  <tag k="electrified" v="rail"/>
+  <tag k="frequency" v="0"/>
+  <tag k="gauge" v="1435"/>
+  <tag k="maxspeed" v="55 mph"/>
+  <tag k="name" v="Skokie Swift"/>
+  <tag k="old_railway_operator" v="CNS&amp;M"/>
+  <tag k="operator" v="Chicago Transit Authority"/>
+  <tag k="operator:wikidata" v="Q117309"/>
+  <tag k="railway" v="subway"/>
+  <tag k="railway:preferred_direction" v="forward"/>
+  <tag k="railway:track_ref" v="2"/>
+  <tag k="voltage" v="600"/>
+ </way>
+ <way id="59244065" visible="true" version="10" changeset="142977303" timestamp="2023-10-22T17:09:57Z" user="clay_c" uid="119881">
+  <nd ref="734816107"/>
+  <nd ref="734816074"/>
+  <tag k="bridge" v="viaduct"/>
+  <tag k="electrified" v="rail"/>
+  <tag k="frequency" v="0"/>
+  <tag k="gauge" v="1435"/>
+  <tag k="layer" v="1"/>
+  <tag k="maxspeed" v="55 mph"/>
+  <tag k="name" v="Skokie Swift"/>
+  <tag k="old_railway_operator" v="CNS&amp;M"/>
+  <tag k="operator" v="Chicago Transit Authority"/>
+  <tag k="operator:wikidata" v="Q117309"/>
+  <tag k="railway" v="subway"/>
+  <tag k="railway:preferred_direction" v="forward"/>
+  <tag k="railway:track_ref" v="2"/>
+  <tag k="voltage" v="600"/>
+ </way>
+ <way id="59244069" visible="true" version="12" changeset="176504613" timestamp="2025-12-27T21:19:14Z" user="nickvet419" uid="18480">
+  <nd ref="734816120"/>
+  <nd ref="734816130"/>
+  <nd ref="734816144"/>
+  <nd ref="734816145"/>
+  <nd ref="734816146"/>
+  <nd ref="734816147"/>
+  <nd ref="10285659935"/>
+  <nd ref="734816129"/>
+  <nd ref="10285659929"/>
+  <nd ref="10285659918"/>
+  <nd ref="734816108"/>
+  <nd ref="4870850842"/>
+  <nd ref="10285659923"/>
+  <nd ref="13239414167"/>
+  <nd ref="10285659909"/>
+  <nd ref="734816111"/>
+  <nd ref="10285659914"/>
+  <nd ref="734816155"/>
+  <nd ref="734816156"/>
+  <nd ref="13239414165"/>
+  <nd ref="734816157"/>
+  <nd ref="13239414164"/>
+  <nd ref="734816158"/>
+  <nd ref="734816159"/>
+  <nd ref="734816160"/>
+  <nd ref="734816161"/>
+  <nd ref="734816162"/>
+  <nd ref="734816163"/>
+  <nd ref="734816164"/>
+  <nd ref="734816165"/>
+  <nd ref="734816166"/>
+  <nd ref="734816167"/>
+  <nd ref="734816168"/>
+  <nd ref="734816169"/>
+  <nd ref="734816170"/>
+  <nd ref="734816171"/>
+  <nd ref="734816172"/>
+  <nd ref="734816173"/>
+  <nd ref="734816107"/>
+  <tag k="electrified" v="rail"/>
+  <tag k="frequency" v="0"/>
+  <tag k="gauge" v="1435"/>
+  <tag k="maxspeed" v="55 mph"/>
+  <tag k="name" v="Skokie Swift"/>
+  <tag k="old_railway_operator" v="CNS&amp;M"/>
+  <tag k="operator" v="Chicago Transit Authority"/>
+  <tag k="operator:wikidata" v="Q117309"/>
+  <tag k="railway" v="subway"/>
+  <tag k="railway:preferred_direction" v="forward"/>
+  <tag k="railway:track_ref" v="2"/>
+  <tag k="usage" v="main"/>
+  <tag k="voltage" v="600"/>
+ </way>
+ <way id="59244070" visible="true" version="9" changeset="142977303" timestamp="2023-10-22T17:09:57Z" user="clay_c" uid="119881">
+  <nd ref="734814420"/>
+  <nd ref="734816174"/>
+  <nd ref="734816133"/>
+  <tag k="bridge" v="yes"/>
+  <tag k="electrified" v="rail"/>
+  <tag k="frequency" v="0"/>
+  <tag k="gauge" v="1435"/>
+  <tag k="layer" v="1"/>
+  <tag k="maxspeed" v="55 mph"/>
+  <tag k="name" v="Skokie Swift"/>
+  <tag k="old_railway_operator" v="CNS&amp;M"/>
+  <tag k="operator" v="Chicago Transit Authority"/>
+  <tag k="operator:wikidata" v="Q117309"/>
+  <tag k="railway" v="subway"/>
+  <tag k="railway:preferred_direction" v="forward"/>
+  <tag k="railway:track_ref" v="2"/>
+  <tag k="voltage" v="600"/>
+ </way>
+ <way id="194788160" visible="true" version="8" changeset="182749927" timestamp="2026-05-16T16:08:56Z" user="clay_c" uid="119881">
+  <nd ref="2052931019"/>
+  <nd ref="13232159164"/>
+  <nd ref="13232159167"/>
+  <nd ref="13232159165"/>
+  <nd ref="2052931013"/>
+  <nd ref="2052931017"/>
+  <nd ref="13232159170"/>
+  <nd ref="2052931014"/>
+  <nd ref="2052931019"/>
+  <tag k="area" v="yes"/>
+  <tag k="departures_board" v="realtime"/>
+  <tag k="network" v="CTA"/>
+  <tag k="public_transport" v="platform"/>
+  <tag k="railway" v="platform"/>
+  <tag k="subway" v="yes"/>
+  <tag k="wheelchair" v="yes"/>
+ </way>
+ <way id="859837129" visible="true" version="4" changeset="142977303" timestamp="2023-10-22T17:09:58Z" user="clay_c" uid="119881">
+  <nd ref="734814433"/>
+  <nd ref="734814426"/>
+  <tag k="electrified" v="rail"/>
+  <tag k="frequency" v="0"/>
+  <tag k="gauge" v="1435"/>
+  <tag k="maxspeed" v="55 mph"/>
+  <tag k="name" v="Skokie Swift"/>
+  <tag k="old_railway_operator" v="CNS&amp;M"/>
+  <tag k="operator" v="Chicago Transit Authority"/>
+  <tag k="operator:wikidata" v="Q117309"/>
+  <tag k="railway" v="subway"/>
+  <tag k="railway:preferred_direction" v="forward"/>
+  <tag k="railway:track_ref" v="2"/>
+  <tag k="voltage" v="600"/>
+ </way>
+ <way id="859837130" visible="true" version="4" changeset="142977303" timestamp="2023-10-22T17:09:58Z" user="clay_c" uid="119881">
+  <nd ref="734814441"/>
+  <nd ref="734814442"/>
+  <nd ref="6322613596"/>
+  <nd ref="734814443"/>
+  <nd ref="734814444"/>
+  <nd ref="734814445"/>
+  <nd ref="734814446"/>
+  <nd ref="734814447"/>
+  <nd ref="734814448"/>
+  <nd ref="734814449"/>
+  <nd ref="734814433"/>
+  <tag k="electrified" v="rail"/>
+  <tag k="frequency" v="0"/>
+  <tag k="gauge" v="1435"/>
+  <tag k="maxspeed" v="55 mph"/>
+  <tag k="name" v="Skokie Swift"/>
+  <tag k="old_railway_operator" v="CNS&amp;M"/>
+  <tag k="operator" v="Chicago Transit Authority"/>
+  <tag k="operator:wikidata" v="Q117309"/>
+  <tag k="railway" v="subway"/>
+  <tag k="railway:preferred_direction" v="forward"/>
+  <tag k="railway:track_ref" v="2"/>
+  <tag k="voltage" v="600"/>
+ </way>
+ <way id="859837156" visible="true" version="5" changeset="176504613" timestamp="2025-12-27T21:19:14Z" user="nickvet419" uid="18480">
+  <nd ref="734816133"/>
+  <nd ref="734816135"/>
+  <nd ref="734816136"/>
+  <nd ref="734816137"/>
+  <nd ref="734816138"/>
+  <nd ref="734816139"/>
+  <nd ref="734816140"/>
+  <nd ref="734816141"/>
+  <nd ref="734816142"/>
+  <nd ref="734816143"/>
+  <nd ref="734816120"/>
+  <tag k="electrified" v="rail"/>
+  <tag k="frequency" v="0"/>
+  <tag k="gauge" v="1435"/>
+  <tag k="maxspeed" v="55 mph"/>
+  <tag k="name" v="Skokie Swift"/>
+  <tag k="old_railway_operator" v="CNS&amp;M"/>
+  <tag k="operator" v="Chicago Transit Authority"/>
+  <tag k="operator:wikidata" v="Q117309"/>
+  <tag k="railway" v="subway"/>
+  <tag k="railway:preferred_direction" v="forward"/>
+  <tag k="railway:track_ref" v="2"/>
+  <tag k="usage" v="main"/>
+  <tag k="voltage" v="600"/>
+ </way>
+ <way id="859837158" visible="true" version="7" changeset="173255326" timestamp="2025-10-14T04:47:19Z" user="nickvet419" uid="18480">
+  <nd ref="5349598211"/>
+  <nd ref="13232159078"/>
+  <nd ref="10285659954"/>
+  <nd ref="734816069"/>
+  <nd ref="1255184882"/>
+  <nd ref="10285659964"/>
+  <nd ref="734816092"/>
+  <nd ref="734816093"/>
+  <nd ref="10285659974"/>
+  <nd ref="734816073"/>
+  <nd ref="10285659983"/>
+  <nd ref="734816098"/>
+  <nd ref="734816099"/>
+  <nd ref="734816100"/>
+  <nd ref="13232143155"/>
+  <nd ref="734816101"/>
+  <tag k="electrified" v="rail"/>
+  <tag k="frequency" v="0"/>
+  <tag k="gauge" v="1435"/>
+  <tag k="maxspeed" v="55 mph"/>
+  <tag k="name" v="Skokie Swift"/>
+  <tag k="old_railway_operator" v="CNS&amp;M"/>
+  <tag k="operator" v="Chicago Transit Authority"/>
+  <tag k="operator:wikidata" v="Q117309"/>
+  <tag k="railway" v="subway"/>
+  <tag k="railway:preferred_direction" v="forward"/>
+  <tag k="railway:track_ref" v="2"/>
+  <tag k="voltage" v="600"/>
+ </way>
+ <way id="859837160" visible="true" version="7" changeset="176336750" timestamp="2025-12-24T05:17:57Z" user="nickvet419" uid="18480">
+  <nd ref="734814505"/>
+  <nd ref="13399261179"/>
+  <nd ref="734814490"/>
+  <tag k="electrified" v="rail"/>
+  <tag k="frequency" v="0"/>
+  <tag k="gauge" v="1435"/>
+  <tag k="maxspeed" v="15 mph"/>
+  <tag k="name" v="Skokie Swift"/>
+  <tag k="old_railway_operator" v="CNS&amp;M"/>
+  <tag k="operator" v="Chicago Transit Authority"/>
+  <tag k="operator:wikidata" v="Q117309"/>
+  <tag k="railway" v="subway"/>
+  <tag k="railway:preferred_direction" v="forward"/>
+  <tag k="railway:track_ref" v="3"/>
+  <tag k="voltage" v="600"/>
+ </way>
+ <way id="860127781" visible="true" version="5" changeset="143063858" timestamp="2023-10-24T12:53:45Z" user="clay_c" uid="119881">
+  <nd ref="734814490"/>
+  <nd ref="734814524"/>
+  <tag k="electrified" v="rail"/>
+  <tag k="frequency" v="0"/>
+  <tag k="gauge" v="1435"/>
+  <tag k="maxspeed" v="15 mph"/>
+  <tag k="name" v="Skokie Swift"/>
+  <tag k="old_railway_operator" v="CNS&amp;M"/>
+  <tag k="operator" v="Chicago Transit Authority"/>
+  <tag k="operator:wikidata" v="Q117309"/>
+  <tag k="railway" v="subway"/>
+  <tag k="railway:preferred_direction" v="forward"/>
+  <tag k="railway:track_ref" v="3"/>
+  <tag k="voltage" v="600"/>
+ </way>
+ <way id="860127787" visible="true" version="5" changeset="143063858" timestamp="2023-10-24T12:53:45Z" user="clay_c" uid="119881">
+  <nd ref="734814524"/>
+  <nd ref="734814512"/>
+  <tag k="electrified" v="rail"/>
+  <tag k="frequency" v="0"/>
+  <tag k="gauge" v="1435"/>
+  <tag k="maxspeed" v="15 mph"/>
+  <tag k="name" v="Skokie Swift"/>
+  <tag k="old_railway_operator" v="CNS&amp;M"/>
+  <tag k="operator" v="Chicago Transit Authority"/>
+  <tag k="operator:wikidata" v="Q117309"/>
+  <tag k="railway" v="subway"/>
+  <tag k="railway:preferred_direction" v="forward"/>
+  <tag k="railway:track_ref" v="3"/>
+  <tag k="voltage" v="600"/>
+ </way>
+ <relation id="2400823" visible="true" version="27" changeset="174586032" timestamp="2025-11-13T04:42:40Z" user="nickvet419" uid="18480">
+  <member type="node" ref="2023151056" role="stop_entry_only"/>
+  <member type="way" ref="33805286" role="platform_entry_only"/>
+  <member type="node" ref="734816084" role="stop"/>
+  <member type="way" ref="194788160" role="platform"/>
+  <member type="node" ref="734816101" role="stop_exit_only"/>
+  <member type="way" ref="28275207" role="platform_exit_only"/>
+  <member type="way" ref="59243921" role=""/>
+  <member type="way" ref="59243906" role=""/>
+  <member type="way" ref="859837160" role=""/>
+  <member type="way" ref="860127781" role=""/>
+  <member type="way" ref="860127787" role=""/>
+  <member type="way" ref="59243909" role=""/>
+  <member type="way" ref="59243900" role=""/>
+  <member type="way" ref="859837130" role=""/>
+  <member type="way" ref="859837129" role=""/>
+  <member type="way" ref="59243899" role=""/>
+  <member type="way" ref="59243889" role=""/>
+  <member type="way" ref="59243888" role=""/>
+  <member type="way" ref="59243891" role=""/>
+  <member type="way" ref="59243890" role=""/>
+  <member type="way" ref="59244070" role=""/>
+  <member type="way" ref="859837156" role=""/>
+  <member type="way" ref="59244069" role=""/>
+  <member type="way" ref="59244065" role=""/>
+  <member type="way" ref="59244064" role=""/>
+  <member type="way" ref="859837158" role=""/>
+  <tag k="alt_name" v="Skokie Swift"/>
+  <tag k="colour" v="#F9E300"/>
+  <tag k="direction" v="north"/>
+  <tag k="from" v="Howard"/>
+  <tag k="name" v="CTA Yellow Line: Howard → Dempster-Skokie"/>
+  <tag k="network" v="CTA"/>
+  <tag k="network:wikidata" v="Q117309"/>
+  <tag k="network:wikipedia" v="en:Chicago Transit Authority"/>
+  <tag k="operator" v="Chicago Transit Authority"/>
+  <tag k="public_transport:version" v="2"/>
+  <tag k="ref" v="Yellow"/>
+  <tag k="route" v="subway"/>
+  <tag k="to" v="Dempster-Skokie"/>
+  <tag k="type" v="route"/>
+  <tag k="website" v="https://www.transitchicago.com/yellowline/"/>
+  <tag k="wheelchair" v="yes"/>
+  <tag k="wikidata" v="Q595450"/>
+  <tag k="wikipedia" v="en:Yellow Line (CTA)"/>
+ </relation>
+</osm>

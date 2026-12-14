@@ -1,0 +1,133 @@
+// Software rasteriser: the same pipeline as the WebGL shaders, for headless runs.
+// Per-vertex lighting, per-pixel fog, z-buffer, alpha blending.
+#include <stdlib.h>
+#include <string.h>
+#include <math.h>
+#include "gfx.h"
+#include "gfx_soft.h"
+
+struct SMesh { Vertex* v; u32* idx; int nv, ni; bool used; };
+static SMesh* meshes; static int nmeshes, live;
+static int W, H; static u8* color; static float* depth;
+static float env[29]; static long tris;
+
+const u8* soft_pixels() { return color; }
+int soft_live_meshes() { return live; }
+long soft_triangles_drawn() { return tris; }
+
+int gfx_mesh_create(const Vertex* v, int nv, const u32* idx, int ni) {
+    int id = -1;
+    for (int i = 0; i < nmeshes; i++) if (!meshes[i].used) { id = i; break; }
+    if (id < 0) { meshes = (SMesh*)realloc(meshes, sizeof(SMesh) * (size_t)(nmeshes + 1)); id = nmeshes++; }
+    SMesh& m = meshes[id];
+    m.v = (Vertex*)malloc(sizeof(Vertex) * (size_t)nv); memcpy(m.v, v, sizeof(Vertex) * (size_t)nv);
+    m.idx = (u32*)malloc(4 * (size_t)ni); memcpy(m.idx, idx, 4 * (size_t)ni);
+    m.nv = nv; m.ni = ni; m.used = true; live++;
+    return id + 1;
+}
+void gfx_mesh_destroy(int id) {
+    SMesh& m = meshes[id - 1];
+    free(m.v); free(m.idx); m.used = false; live--;
+}
+void gfx_begin(int w, int h, const float* e) {
+    if (w != W || h != H) {
+        W = w; H = h;
+        color = (u8*)realloc(color, (size_t)(W * H * 4)); depth = (float*)realloc(depth, sizeof(float) * (size_t)(W * H));
+    }
+    memcpy(env, e, sizeof(env));
+    for (int i = 0; i < W * H; i++) {
+        color[i * 4] = (u8)(env[25] * 255); color[i * 4 + 1] = (u8)(env[26] * 255); color[i * 4 + 2] = (u8)(env[27] * 255); color[i * 4 + 3] = 255;
+        depth[i] = 1e30f;
+    }
+    tris = 0;
+}
+void gfx_end() {}
+
+struct SV { float x, y, z, r, g, b, a, d; };     // view space position, lit colour, distance
+
+static void raster(const SV* p, int flags) {
+    // project
+    float sx[3], sy[3], sz[3], iw[3];
+    for (int i = 0; i < 3; i++) {
+        float cw = -p[i].z;
+        float cx = env[0] * p[i].x, cy = env[5] * p[i].y, cz = env[10] * p[i].z + env[14];
+        iw[i] = 1 / cw;
+        sx[i] = (cx * iw[i] * 0.5f + 0.5f) * W; sy[i] = (0.5f - cy * iw[i] * 0.5f) * H; sz[i] = cz * iw[i];
+    }
+    float area = (sx[1] - sx[0]) * (sy[2] - sy[0]) - (sx[2] - sx[0]) * (sy[1] - sy[0]);
+    if (area == 0) return;
+    float minx = fminf(sx[0], fminf(sx[1], sx[2])), maxx = fmaxf(sx[0], fmaxf(sx[1], sx[2]));
+    float miny = fminf(sy[0], fminf(sy[1], sy[2])), maxy = fmaxf(sy[0], fmaxf(sy[1], sy[2]));
+    int x0 = minx < 0 ? 0 : (int)minx, x1 = maxx > W - 1 ? W - 1 : (int)maxx;
+    int y0 = miny < 0 ? 0 : (int)miny, y1 = maxy > H - 1 ? H - 1 : (int)maxy;
+    if (x0 > x1 || y0 > y1) return;
+    tris++;
+    bool blend = flags & DRAW_BLEND, sky = flags & DRAW_SKY;
+    float inv = 1 / area, k = env[28];
+    for (int y = y0; y <= y1; y++)
+        for (int x = x0; x <= x1; x++) {
+            float px = x + 0.5f, py = y + 0.5f;
+            float w0 = ((sx[1] - px) * (sy[2] - py) - (sx[2] - px) * (sy[1] - py)) * inv;
+            float w1 = ((sx[2] - px) * (sy[0] - py) - (sx[0] - px) * (sy[2] - py)) * inv;
+            float w2 = 1 - w0 - w1;
+            if (w0 < 0 || w1 < 0 || w2 < 0) continue;
+            float z = w0 * sz[0] + w1 * sz[1] + w2 * sz[2];
+            float* dp = &depth[y * W + x];
+            if (!sky) {
+                if (blend) { if (z - 3e-6f > *dp) continue; }      // decals win ties
+                else { if (z >= *dp) continue; *dp = z; }
+            }
+            float q0 = w0 * iw[0], q1 = w1 * iw[1], q2 = w2 * iw[2], qs = 1 / (q0 + q1 + q2);
+            q0 *= qs; q1 *= qs; q2 *= qs;
+            float r = q0 * p[0].r + q1 * p[1].r + q2 * p[2].r, g = q0 * p[0].g + q1 * p[1].g + q2 * p[2].g;
+            float b = q0 * p[0].b + q1 * p[1].b + q2 * p[2].b, a = q0 * p[0].a + q1 * p[1].a + q2 * p[2].a;
+            if (!sky) {
+                float d = (q0 * p[0].d + q1 * p[1].d + q2 * p[2].d) * k, f = expf(-d * d);
+                r = env[25] + (r - env[25]) * f; g = env[26] + (g - env[26]) * f; b = env[27] + (b - env[27]) * f;
+            }
+            u8* c = &color[(y * W + x) * 4];
+            if (!blend) a = 1;
+            float o[3] = {r, g, b};
+            for (int i = 0; i < 3; i++) {
+                float val = o[i] * a * 255 + c[i] * (1 - a);
+                c[i] = (u8)(val < 0 ? 0 : val > 255 ? 255 : val);
+            }
+        }
+}
+
+void gfx_draw(int mesh, const float* xf, int first, int count, int flags) {
+    const SMesh& m = meshes[mesh - 1];
+    SV* tv = (SV*)malloc(sizeof(SV) * (size_t)m.nv);
+    for (int i = 0; i < m.nv; i++) {
+        const Vertex& v = m.v[i]; SV& o = tv[i];
+        o.x = xf[0] * v.p[0] + xf[4] * v.p[1] + xf[8] * v.p[2] + xf[12];
+        o.y = xf[1] * v.p[0] + xf[5] * v.p[1] + xf[9] * v.p[2] + xf[13];
+        o.z = xf[2] * v.p[0] + xf[6] * v.p[1] + xf[10] * v.p[2] + xf[14];
+        o.d = sqrtf(o.x * o.x + o.y * o.y + o.z * o.z);
+        float L[3] = {1, 1, 1};
+        if (!(flags & DRAW_SKY)) {
+            float ndl = v.n[0] * xf[16] + v.n[1] * xf[17] + v.n[2] * xf[18]; if (ndl < 0) ndl = 0;
+            float hemi = 0.5f + 0.5f * (v.n[0] * xf[19] + v.n[1] * xf[20] + v.n[2] * xf[21]);
+            for (int c = 0; c < 3; c++) L[c] = env[22 + c] + (env[19 + c] - env[22 + c]) * hemi + env[16 + c] * ndl;
+        }
+        o.r = v.c[0] / 255.f * L[0]; o.g = v.c[1] / 255.f * L[1]; o.b = v.c[2] / 255.f * L[2]; o.a = v.c[3] / 255.f;
+    }
+    const float nearZ = 0.5f;
+    for (int i = first; i + 2 < first + count; i += 3) {
+        SV in[3] = {tv[m.idx[i]], tv[m.idx[i + 1]], tv[m.idx[i + 2]]}, out[4]; int n = 0;
+        for (int a = 0; a < 3; a++) {                         // clip against the near plane
+            const SV &A = in[a], &B = in[(a + 1) % 3];
+            bool ia = A.z < -nearZ, ib = B.z < -nearZ;
+            if (ia) out[n++] = A;
+            if (ia != ib) {
+                float t = (-nearZ - A.z) / (B.z - A.z); SV c;
+                const float* fa = &A.x; const float* fb = &B.x; float* fc = &c.x;
+                for (int j = 0; j < 8; j++) fc[j] = fa[j] + (fb[j] - fa[j]) * t;
+                out[n++] = c;
+            }
+        }
+        if (n >= 3) raster(out, flags);
+        if (n == 4) { SV q[3] = {out[0], out[2], out[3]}; raster(q, flags); }
+    }
+    free(tv);
+}

@@ -1,0 +1,36 @@
+// The train: longitudinal dynamics and where its bodies sit on the track.
+#pragma once
+#include "gfx.h"
+#include "route.h"
+
+// PLACEHOLDER Electroliner. Values marked SOURCE come from published figures or the
+// CERA drawing; values marked ASSUMED are stand-ins until better data arrives.
+const double TRAIN_LENGTH = 47.35;          // SOURCE 155 ft 4 in
+const double TRAIN_WIDTH = 2.79;            // SOURCE 9 ft 2 in
+const double TRAIN_HEIGHT = 3.84;           // SOURCE 12 ft 7 in
+const double TRAIN_MASS = 97070 + 9000;     // SOURCE 214,000 lb empty; ASSUMED 9 t of passengers (136 seats)
+const int TRAIN_TRUCKS = 5;                 // SOURCE four articulated bodies on five trucks
+// truck centres behind the nose, m: scaled off a photograph of the CERA fold-out, +-0.3 m
+const double TRUCK_POS[TRAIN_TRUCKS] = {3.30, 13.75, 23.675, 33.60, 44.05};
+const double BALANCE_SPEED = 78 * 0.44704;  // SOURCE CERA: about 78 mph, full load, level tangent track
+const double ACCEL_MAX = 0.67;              // ASSUMED 1.5 mph/s starting acceleration
+const double BRAKE_SERVICE = 0.90;          // ASSUMED 2.0 mph/s full service
+const double BRAKE_EMERGENCY = 1.35;        // ASSUMED 3.0 mph/s
+const double ROT_INERTIA = 1.08;            // ASSUMED rotating mass allowance
+
+struct Train {
+    double s, v;            // nose position along the route (m), speed (m/s)
+    double lever;           // -1 full service brake .. +1 full power
+    bool emergency;
+    double accel, grade;    // last step, for display
+};
+double train_resistance(double v);                  // N, level tangent track
+double train_base_speed();                          // m/s: full starting effort is held up to here
+double train_tractive(double v, double lever);      // N
+void train_step(Train& t, const RouteData& rd, double dt);
+
+struct TrainMeshes { Mesh body[TRAIN_TRUCKS - 1], truck; };
+void train_build(TrainMeshes& m);
+struct Placement { V3 o, x, y, z; };                // origin and axes; -z is forward
+Placement train_body_placement(const Train& t, const RouteData& rd, int i);
+Placement train_truck_placement(const Train& t, const RouteData& rd, int i);

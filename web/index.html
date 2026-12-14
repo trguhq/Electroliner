@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Electroliner</title>
+<style>
+  html, body { margin: 0; height: 100%; background: #101214; overflow: hidden; font: 14px/1.4 system-ui, sans-serif; color: #e8eaec; }
+  canvas { display: block; width: 100vw; height: 100vh; }
+  #hud { position: fixed; left: 16px; bottom: 16px; padding: 10px 14px; background: rgba(16,18,20,.72); border-radius: 6px; min-width: 250px; font-variant-numeric: tabular-nums; }
+  #hud b { font-size: 30px; font-weight: 600; }
+  #hud .row { display: flex; justify-content: space-between; gap: 16px; }
+  #hud .dim { color: #9aa3ab; }
+  #lever { height: 6px; background: #2b3035; border-radius: 3px; margin: 8px 0 6px; position: relative; }
+  #lever i { position: absolute; top: 0; bottom: 0; border-radius: 3px; }
+  #lever u { position: absolute; left: 50%; top: -3px; bottom: -3px; width: 1px; background: #9aa3ab; }
+  #help { position: fixed; right: 16px; bottom: 16px; padding: 8px 12px; background: rgba(16,18,20,.72); border-radius: 6px; color: #9aa3ab; }
+  #err { position: fixed; inset: 0; display: none; align-items: center; justify-content: center; padding: 24px; text-align: center; }
+  kbd { color: #e8eaec; }
+</style>
+</head>
+<body>
+<canvas id="view"></canvas>
+<div id="hud">
+  <div class="row"><span><b id="mph">0</b> mph</span><span id="state" class="dim"></span></div>
+  <div id="lever"><u></u><i id="leverbar"></i></div>
+  <div class="row dim"><span id="pos"></span><span id="grade"></span></div>
+  <div class="row dim"><span id="next"></span><span id="cam"></span></div>
+</div>
+<div id="help"><kbd>W</kbd>/<kbd>&uarr;</kbd> power &nbsp; <kbd>S</kbd>/<kbd>&darr;</kbd> brake &nbsp; <kbd>Space</kbd> emergency &nbsp; <kbd>C</kbd> camera &nbsp; <kbd>R</kbd> restart</div>
+<div id="err"></div>
+<script src="electroliner.js"></script>
+</body>
+</html>
