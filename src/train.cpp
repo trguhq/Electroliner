@@ -95,33 +95,63 @@ static int body_windows(int i, double w[][2]) {
     return n;
 }
 
+// Livery, from colour photographs of the trains in service and of the restored
+// 801-802: turquoise green body; a salmon pilot wrapping round each end; a band of
+// fine green and salmon stripes below the windows the whole length and round the
+// ends; a striped panel above the windscreen rising to the headlight. By eye.
+static const Col GREEN = {70, 148, 136, 255}, SALMON = {226, 104, 78, 255}, ROOFC = {58, 104, 98, 255},
+                 SKIRT = {44, 62, 60, 255}, UNDER = {40, 40, 42, 255};
+
 static Mesh build_body(int i) {
     MeshBuilder mb;
     double mid = (TRUCK_POS[i] + TRUCK_POS[i + 1]) * 0.5;
     double dF = i == 0 ? 0 : TRUCK_POS[i] + 0.25, dB = i == TRAIN_TRUCKS - 2 ? TRAIN_LENGTH : TRUCK_POS[i + 1] - 0.25;
     const double hw = TRAIN_WIDTH / 2;
-    Col under = rgb(0.17, 0.17, 0.18), salmon = rgb(0.85, 0.46, 0.36), green = rgb(0.30, 0.58, 0.54), roof = rgb(0.55, 0.56, 0.57);
-    // half cross-section, bottom centre up to roof centre; repeated points make hard colour edges
-    struct P { double x, y; Col c; };
-    const P prof[] = {{0, 0.55, under}, {0.80, 0.55, under}, {1, 0.95, under}, {1, SILL_Y, under},
-                      {1, SILL_Y, salmon}, {1, STRIPE_Y, salmon}, {1, STRIPE_Y, green}, {1, 2.95, green},
-                      {0.94, 3.25, green}, {0.94, 3.25, roof}, {0.66, 3.50, roof}, {0, ROOF_Y, roof}};
-    const int NP = 12, RING = 2 * NP - 2, NR = 40;
+    // half cross-section as bands, each with its own colour, bottom centre to roof centre
+    struct Band { double x0, y0, x1, y1; int kind; };       // kind: see band_colour
+    Band bands[16]; int NB = 0;
+    bands[NB++] = {0, 0.55, 0.80, 0.55, 0};
+    bands[NB++] = {0.80, 0.55, 1, 0.95, 1};
+    bands[NB++] = {1, 0.95, 1, SILL_Y, 1};
+    for (int k = 0; k < 6; k++) bands[NB++] = {1, SILL_Y + k * 0.1, 1, SILL_Y + (k + 1) * 0.1, 2 + (k & 1)};
+    bands[NB++] = {1, STRIPE_Y, 1, 2.73, 4};
+    bands[NB++] = {1, 2.73, 1, 2.95, 5};
+    bands[NB++] = {1, 2.95, 0.94, 3.25, 6};
+    bands[NB++] = {0.94, 3.25, 0.66, 3.50, 7};
+    bands[NB++] = {0.66, 3.50, 0, ROOF_Y, 8};
+    auto band_colour = [](int kind, double dn) -> Col {
+        bool nose = dn < 1.7;
+        switch (kind) {
+            case 0: return UNDER;
+            case 1: return dn < 3.4 ? SALMON : SKIRT;        // pilot at the ends, dark skirt between
+            case 2: return SALMON;
+            case 3: return GREEN;
+            case 5: return nose ? SALMON : GREEN;            // striped panel above the windscreen
+            case 6: return GREEN;
+            case 7: return nose ? SALMON : ROOFC;            // the peak round the headlight
+            case 8: return ROOFC;
+            default: return GREEN;
+        }
+    };
+    const int RING = 4 * NB, NR = 44;
     for (int r = 0; r <= NR; r++) {
         double u = r / (double)NR, e = 0.5 - 0.5 * m_cos(u * PI);      // rings cluster at the ends
         double d = dF + (dB - dF) * e;
-        double dn = d < TRAIN_LENGTH - d ? d : TRAIN_LENGTH - d;        // distance from the nearer nose
-        double q = dn < NOSE_LEN ? 1 - dn / NOSE_LEN : 0;
-        double sc = 0.30 + 0.70 * m_sqrt(1 - q * q);                     // plan taper
-        double top = roof_top(d) - 0.16 * q * q;
+        double dn = d < TRAIN_LENGTH - d ? d : TRAIN_LENGTH - d;        // distance from the nearer end
+        double q = dn < NOSE_LEN ? m_min(1 - dn / NOSE_LEN, 0.9993) : 0;
+        double sc = m_sqrt(1 - q * q);                                   // plan: half an ellipse, as drawn
+        double top = roof_top(d) - 0.22 * q * q * q;
         for (int k = 0; k < RING; k++) {
-            const P& p = prof[k < NP ? k : RING - k];
-            double x = p.x * hw * (k < NP ? 1 : -1) * sc, y = p.y, lean = 0;
+            bool left = k >= 2 * NB;
+            int j = left ? RING - 1 - k : k;                             // up the right side, down the left
+            const Band& b = bands[j / 2];
+            double px = j & 1 ? b.x1 : b.x0, y = j & 1 ? b.y1 : b.y0, lean = 0;
+            double x = px * hw * sc * (left ? -1 : 1);
             if (y > 2.95) y = 2.95 + (y - 2.95) * (top - 2.95) / (ROOF_Y - 2.95);
             if (y < 1) y -= q * 0.33;                                   // the pilot drops toward the rail
-            if (y > SILL_Y) lean = q * 0.5 * (y - SILL_Y) / (ROOF_Y - SILL_Y);   // the front leans back
+            if (y > SILL_Y) lean = q * q * 0.45 * (y - SILL_Y) / (ROOF_Y - SILL_Y);   // the front leans back a little
             double dd = d < TRAIN_LENGTH / 2 ? d + lean : d - lean;
-            mb.vert(V3{x, y, dd - mid}, V3{0, 1, 0}, p.c);
+            mb.vert(V3{x, y, dd - mid}, V3{0, 1, 0}, band_colour(b.kind, dn));
         }
     }
     for (int r = 0; r < NR; r++)
@@ -129,24 +159,20 @@ static Mesh build_body(int i) {
             u32 a = (u32)(r * RING + k), b = (u32)(r * RING + (k + 1) % RING), c = a + RING, d = b + RING;
             mb.tri(a, d, c); mb.tri(a, b, d);
         }
-    // close the ends, flat
-    for (int end = 0; end < 2; end++) {
-        int r0 = end ? NR * RING : 0, v0 = mb.v.n;
-        V3 n = {0, 0, end ? 1.0 : -1.0}, cen = {0, 0, 0};
-        for (int k = 0; k < RING; k++) { Vertex v = mb.v[r0 + k]; cen = cen + V3{v.p[0], v.p[1], v.p[2]} * (1.0 / RING); }
-        // copies of the ring so the cap shades flat without disturbing the sides
-        for (int k = 0; k < RING; k++) { Vertex v = mb.v[r0 + k]; mb.vert(V3{v.p[0], v.p[1], v.p[2]}, n, Col{v.c[0], v.c[1], v.c[2], 255}); }
-        (void)cen;
-        for (int k = 0; k + 1 < NP; k++) {              // strips across, so the colour bands carry round the end
-            u32 r0v = (u32)(v0 + k), r1v = (u32)(v0 + k + 1), l0 = (u32)(v0 + (RING - k) % RING), l1 = (u32)(v0 + RING - k - 1);
-            mb.tri(r0v, r1v, l1); mb.tri(r0v, l1, l0);
-        }
-    }
-    int capStart = (NR + 1) * RING;
     mb.smooth(0, 0);
-    for (int k = capStart; k < mb.v.n; k++) {       // restore the flat cap normals
-        bool back = mb.v[k].p[2] > 0;
-        mb.v[k].n[0] = 0; mb.v[k].n[1] = 0; mb.v[k].n[2] = back ? 1 : -1;
+    // flat closures: the articulated ends, and the sliver left at the tip of each rounded end
+    for (int end = 0; end < 2; end++) {
+        bool nose = (end == 0 && i == 0) || (end == 1 && i == TRAIN_TRUCKS - 2);
+        int r0 = end ? NR * RING : 0, v0 = mb.v.n;
+        V3 n = {0, 0, end ? 1.0 : -1.0};
+        for (int k = 0; k < RING; k++) {
+            Vertex v = mb.v[r0 + k];
+            mb.vert(V3{v.p[0], v.p[1], v.p[2]}, n, nose ? Col{v.c[0], v.c[1], v.c[2], 255} : UNDER);
+        }
+        for (int k = 0; k + 1 < 2 * NB; k++) {
+            u32 a = (u32)(v0 + k), b = (u32)(v0 + k + 1), c = (u32)(v0 + RING - 2 - k), d = (u32)(v0 + RING - 1 - k);
+            mb.tri(a, b, c); mb.tri(a, c, d);
+        }
     }
     // glazing: blended panes standing just proud of the sides
     Col glass = rgb(0.07, 0.10, 0.13, 0.72);
@@ -156,9 +182,42 @@ static Mesh build_body(int i) {
         double a = w[k][0] - mid, b = w[k][1] - mid;
         double dn = m_min(w[k][0], TRAIN_LENGTH - w[k][1]);
         double q = dn < NOSE_LEN ? 1 - dn / NOSE_LEN : 0;
-        double x = hw * (0.30 + 0.70 * m_sqrt(1 - q * q)) + 0.015;
+        double x = hw * m_sqrt(1 - q * q) + 0.015;
         mb.quad(V3{x, WIN_Y0, b}, V3{x, WIN_Y0, a}, V3{x, WIN_Y1, a}, V3{x, WIN_Y1, b}, glass, true);
         mb.quad(V3{-x, WIN_Y0, a}, V3{-x, WIN_Y0, b}, V3{-x, WIN_Y1, b}, V3{-x, WIN_Y1, a}, glass, true);
+    }
+    // the rounded ends: windscreen panes following the curve, and the headlight cluster
+    for (int end = 0; end < 2; end++) {
+        if ((end == 0 && i != 0) || (end == 1 && i != TRAIN_TRUCKS - 2)) continue;
+        double sgn = end ? -1 : 1, d0 = end ? TRAIN_LENGTH : 0;
+        const int N = 40;
+        auto pt = [&](double t, double y, double out) {              // t: -1 left .. +1 right across the front
+            double ang = t * 1.35;                                       // 0 = dead ahead
+            double x = hw * m_sin(ang), dn = NOSE_LEN * (1 - m_cos(ang));
+            double qq = 1 - dn / NOSE_LEN, lean = qq * qq * 0.45 * (y - SILL_Y) / (ROOF_Y - SILL_Y);
+            double nx = m_sin(ang) / hw, nz = m_cos(ang) / NOSE_LEN, nl = m_sqrt(nx * nx + nz * nz);
+            return V3{x + out * nx / nl, y, d0 + sgn * (dn + lean - out * nz / nl) - mid};
+        };
+        for (int k = 0; k < N; k++) {
+            double t0 = -1 + 2.0 * k / N, t1 = -1 + 2.0 * (k + 1) / N, tm = m_abs((t0 + t1) / 2);
+            if ((tm > 0.14 && tm < 0.19) || (tm > 0.52 && tm < 0.60)) continue;     // pillars
+            V3 a = pt(t0, WIN_Y0 + 0.08, 0.02), b = pt(t1, WIN_Y0 + 0.08, 0.02), c = pt(t1, WIN_Y1 + 0.06, 0.02), d = pt(t0, WIN_Y1 + 0.06, 0.02);
+            if (end) mb.quad(a, b, c, d, glass, true); else mb.quad(b, a, d, c, glass, true);
+        }
+        // headlight with a marker lamp either side, at the roof line
+        Col lamp = rgb(1.0, 0.93, 0.62), marker = rgb(0.55, 0.10, 0.08);
+        for (int l = -1; l <= 1; l++) {
+            double r = l ? 0.085 : 0.15, cx = l * 0.27, cy = 3.20 - (l ? 0.03 : 0);
+            V3 cen = pt(cx / hw / 1.35, cy, 0.06);
+            const int S = 12;
+            for (int k = 0; k < S; k++) {
+                double a0 = 2 * PI * k / S, a1 = 2 * PI * (k + 1) / S;
+                V3 p0 = cen + V3{r * m_cos(a0), r * m_sin(a0), 0}, p1 = cen + V3{r * m_cos(a1), r * m_sin(a1), 0};
+                V3 n = {0, 0, -sgn};
+                u32 v = mb.vert(cen, n, l ? marker : lamp); mb.vert(p0, n, l ? marker : lamp); mb.vert(p1, n, l ? marker : lamp);
+                mb.tri(v, v + 1, v + 2);
+            }
+        }
     }
     return mb.finish();
 }

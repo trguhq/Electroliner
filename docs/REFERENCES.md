@@ -55,8 +55,20 @@ train and 0.05 m in height. Distances are behind the nose of the A-1 (804) end.
 - Not measurable from this photograph: the nose in three dimensions, the end view in
   any detail, the far side of the train, roof equipment.
 
-Livery: described in photo captions of the restored 801-802 as turquoise (or jade)
-green and salmon. No paint reference found yet; the colours in `src/train.cpp` are by eye.
+Livery and ends, from colour photographs (Roger Puta, Milwaukee, 21 October 1962,
+on american-rails.com; Robby Gragg, the restored 801 at Union, on railpictures.net;
+chicago-l.org gallery). The photographs are reference only and are not in this repository.
+- Both ends are alike: a broad rounded front, not a pointed nose, with a three-pane
+  windscreen and a side window at each corner.
+- Turquoise green body. Salmon pilot wrapping round each end. A band of fine
+  alternating green and salmon stripes below the windows for the whole length and
+  round the ends. A striped panel above the windscreen rising to a salmon peak
+  round the headlight.
+- One large headlight with a smaller lamp either side, at the roof line.
+- A salmon "North Shore Line" herald with pointed ends below the windscreen.
+- Salmon "Electroliner" script and lightning flashes above the side windows.
+- No paint reference found; the colours in `src/train.cpp` are by eye.
+- Maps 21-28 have now been seen as well, completing the set.
 
 ## The 'L', Howard Street to Roosevelt Road (from the web, checked 2026-12-14)
 
