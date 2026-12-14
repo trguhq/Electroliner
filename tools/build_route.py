@@ -23,6 +23,13 @@ OSM = os.path.join(ROOT, 'data/raw/osm_relation_2400823.osm')
 DEM = os.path.join(ROOT, 'build/dem2.tif')
 BBOX = (-87.780, 42.004, -87.650, 42.076)       # lon0, lat0, lon1, lat1
 EXT = os.path.join(ROOT, 'data/raw/extension_dempster_harmswoods.csv')
+EXT2 = os.path.join(ROOT, 'data/raw/extension_harmswoods_stateline.csv')      # on to the Wisconsin line
+NORTH_BANDS = os.path.join(ROOT, 'build/north2/dem_bands.json')              # elevation rasters for that stretch, in bands
+GRID_MARGIN_E = 3000.0                          # the ground grid reaches further east, to take in the lake shore
+SOUTH_START = (41.8612, -87.6262)               # the South Side 'L' is built from here, so there is track behind a train standing at Roosevelt Road
+# Railway bridges north of Dempster Street that the elevation data shows as a gap: (lat, lon, half length m)
+NORTH_BRIDGES = [(42.08678, -87.76723, 14), (42.19980, -87.83424, 16), (42.2380, -87.8593, 26), (42.24711, -87.86167, 14), (42.45039, -87.84536, 16)]
+NORTH_STOPS = [('North Chicago Junction', (42.3163, -87.8447)), ('Edison Court', (42.35945, -87.84618)), ('Zion', (42.4510, -87.8453))]
 DEM_W, DEM_H = 5200, 2880                       # about 2.1 m x 2.8 m cells; same shape in degrees as the area, or the server shifts it
 GRID = 25.0                                     # spacing of the wide ground grid, m
 GRID_MARGIN = 1200.0                            # how far the grid reaches beyond the track
@@ -57,7 +64,7 @@ LOOP_VIA_SB = [(41.8674, -87.6267), (41.8769, -87.6300), (41.8787, -87.6338), (4
 ALT_STATIONS = [('Dearborn-State-Van Buren', (41.8769, -87.6287)), ('LaSalle and Van Buren', (41.8769, -87.6319)), ('Quincy and Wells', (41.8787, -87.6338)),
                 ('Madison and Wells', (41.8820, -87.6339)), ('Randolph and Wells', (41.8843, -87.6339))]
 L_STATIONS = ['Roosevelt', 'Adams/Wabash', 'Madison/Wabash', 'Randolph/Wabash', 'State/Lake', 'Clark/Lake', 'Merchandise Mart', 'Grand', 'Chicago', 'Sedgwick', 'Armitage', 'Fullerton', 'Diversey', 'Wellington', 'Belmont', 'Addison', 'Sheridan', 'Wilson', 'Lawrence', 'Argyle', 'Berwyn', 'Bryn Mawr', 'Thorndale', 'Granville', 'Loyola', 'Morse', 'Jarvis', 'Howard']
-START_BEFORE = 150.0                            # the track built begins this far south of its first station (Belmont)
+START_BEFORE = 650.0                            # the track built begins this far south of its first station (Belmont)
 SPACING = 3.96                                  # the second track north of Howard (as TRACK_SPACING in src/world.h)
 ABSENT = 1000.0
 
@@ -126,9 +133,10 @@ def loop_path(g4, via=None, east=True):
         raise SystemExit('no way through the track map to a waypoint')
     running = set(n for w in ways.values() if not w['tags'].get('service') for n in w['nodes'])
     via = via or LOOP_VIA
-    start = max([n for n in near(via[0], 150) if n in running], key=lambda n: pos[n][1] * (1 if east else -1))       # the east track at Roosevelt Road northbound, the west track southbound
+    v0 = SOUTH_START if east else via[0]
+    start = max([n for n in near(v0, 150) if n in running], key=lambda n: pos[n][1] * (1 if east else -1))       # the east track northbound, the west track southbound
     path = [start]
-    for v in via[1:]: path += run(path[-1], near(v, 150))[1:]       # (the map's nodes are far apart on straight track)
+    for v in (via if east else via[1:]): path += run(path[-1], near(v, 150))[1:]       # (the map's nodes are far apart on straight track)
     g4n = [(la, lo) for la, lo in g4 if 41.8893 < la < 41.8925]
     path += run(path[-1], [n for n, q in pos.items() if any(dist(q, p) < 2.0 for p in g4n)])[1:]
     return [pos[n] for n in path]
@@ -187,7 +195,24 @@ def main():
                 (math.radians(lat - lat0)) * RM)
     Y = [enu(nodes[i][0], nodes[i][1]) for i in chain]                 # the Skokie line: east, north
     ext = [tuple(map(float, l.split(','))) for l in open(EXT) if l[0].isdigit()]
-    Y = np.array(Y + [enu(la, lo) for la, lo in ext])                  # on beyond the end of today's line
+    # On to the state line. The map's line there is today's paths, which jog at every road
+    # crossing; the railway was straight between its curves (re-lined for 90 mph in 1940-41).
+    # So: drop points less than 15 m off the chord, then round the corners that remain
+    # (Gaussian of 80 m along the line: a 10 degree corner becomes a curve of about 1.1 km radius).
+    e2 = np.array([enu(la, lo) for la, lo in ext[-2:]] + [enu(*map(float, l.split(','))) for l in open(EXT2) if l[0].isdigit()])
+    def dp(a, b):
+        if b <= a + 1: return [a]
+        ch = e2[b] - e2[a]; nrm = np.array([-ch[1], ch[0]]) / max(np.linalg.norm(ch), 1e-9)
+        d = np.abs((e2[a + 1:b] - e2[a]) @ nrm); k = int(d.argmax())
+        return [a] if d[k] < 15.0 else dp(a, a + 1 + k) + dp(a + 1 + k, b)
+    e2 = e2[dp(0, len(e2) - 1) + [len(e2) - 1]]
+    cs = np.concatenate([[0], np.cumsum(np.linalg.norm(np.diff(e2, axis=0), axis=1))]); tt = np.arange(0, cs[-1], 10.0)
+    d2 = np.stack([np.interp(tt, cs, e2[:, 0]), np.interp(tt, cs, e2[:, 1])], axis=1)
+    kg = np.exp(-0.5 * (np.arange(-24, 25) * 10.0 / 80.0) ** 2); kg /= kg.sum()
+    lo_ = d2[0] + (d2[0] - d2[1])[None, :] * np.arange(24, 0, -1)[:, None]; hi_ = d2[-1] + (d2[-1] - d2[-2])[None, :] * np.arange(1, 25)[:, None]
+    q_ = np.vstack([lo_, d2, hi_]); d2 = np.stack([np.convolve(q_[:, 0], kg, 'valid'), np.convolve(q_[:, 1], kg, 'valid')], axis=1)
+    NEXT0 = len(Y) + len(ext) - 1                                       # node where that stretch begins
+    Y = np.array(Y + [enu(la, lo) for la, lo in ext[:-1]] + [tuple(p_) for p_ in d2[d2[:, 1] > enu(*ext[-1])[1] - 1]])                  # on beyond the end of today's line
     ycum = np.concatenate([[0], np.cumsum(np.linalg.norm(np.diff(Y, axis=0), axis=1))])
 
     # The 'L' from Wilson to Howard on track 4, then across to the Skokie line. The two do
@@ -230,6 +255,25 @@ def main():
         else: k += 1
     spans = sp2 + [(kind, a - ky + nsouth, b - ky + nsouth) for kind, a, b in spans if a >= ky]
 
+    # Straights are straight. The map's nodes wander a metre or two about the true line (and
+    # jog where today's stations and bridges were rebuilt), which would show as S-bends in
+    # tangent track. Nodes less than TOL off the chord between the nodes kept either side
+    # are moved onto that chord; true curves keep their nodes (a 27 m curve of the Loop bows
+    # 1.2 m off a 16 m chord). 0.6 m on the 'L', 2.5 m on the Skokie Valley line.
+    def straighten(i0, i1, tol):
+        def dp(a, b):
+            if b <= a + 1: return [a]
+            ch = P[b] - P[a]; L_ = np.linalg.norm(ch)
+            if L_ < 1e-6: return [a]
+            d = np.abs((P[a + 1:b] - P[a]) @ (np.array([-ch[1], ch[0]]) / L_)); k = int(d.argmax())
+            return [a] if d[k] < tol else dp(a, a + 1 + k) + dp(a + 1 + k, b)
+        import sys as _sys; _sys.setrecursionlimit(20000)
+        keep_ = dp(i0, i1) + [i1]
+        for a, b in zip(keep_[:-1], keep_[1:]):
+            ch = P[b] - P[a]; L2 = float(ch @ ch)
+            for k in range(a + 1, b): P[k] = P[a] + ch * float((P[k] - P[a]) @ ch) / L2
+    P = P.astype(float).copy()
+    straighten(0, nsouth - 1, 0.6); straighten(nsouth, len(P) - 1, 2.5)
     # centripetal Catmull-Rom through the map nodes, sampled densely
     def cr(p0, p1, p2, p3, n):
         def tj(ti, pa, pb): return ti + max(np.linalg.norm(pb - pa), 1e-6) ** 0.5
@@ -279,6 +323,7 @@ def main():
     halves = [DEM.replace('.tif', '_%d.tif' % k) for k in (0, 1)]         # fetched in two halves, west then east
     dem = np.hstack([np.array(Image.open(h)) for h in halves]).astype(np.float64)
     dems = [(np.array(Image.open(p)).astype(np.float64), box) for p, box in SOUTH_DEMS]
+    ndems = [(np.array(Image.open(os.path.join(ROOT, b['file']))).astype(np.float64), tuple(b['box'])) for b in json.load(open(NORTH_BANDS))]
     def sample(d, box, lon, lat):
         H_, W_ = d.shape
         fx = (lon - box[0]) / (box[2] - box[0]) * W_ - 0.5
@@ -294,14 +339,21 @@ def main():
         for d, box in reversed(dems):
             inside = (lat >= box[1]) & (lat <= box[3]) & (lon >= box[0]) & (lon <= box[2])
             out = np.where(inside, sample(d, box, lon, lat), out)
-        in_n = (lat >= BBOX[1]) & (lon >= BBOX[0]) & (lon <= BBOX[2])
-        return np.where(in_n, sample(dem, BBOX, lon, lat), out)
+        in_n = (lat >= BBOX[1]) & (lon >= BBOX[0]) & (lon <= BBOX[2]) & (lat <= BBOX[3])
+        out = np.where(in_n, sample(dem, BBOX, lon, lat), out)
+        for d, box in ndems:
+            inside = (lat > BBOX[3]) & (lat >= box[1]) & (lat <= box[3]) & (lon >= box[0]) & (lon <= box[2])
+            out = np.where(inside, sample(d, box, lon, lat), out)
+        return out
     # centre-line ground: median over a 3 m wide, 5 m long patch
     patch = [height(line + right * o + tan * f) for o in (-1.5, 0, 1.5) for f in (-2, 0, 2)]
     raw = np.median(np.array(patch), axis=0)
 
     # bridges: bare-earth data shows the road or water underneath. Bridge the gap linearly.
     span_s = [(kind, node_s[a] * scale, node_s[b] * scale) for kind, a, b in spans]
+    NORTH_S0 = float(node_s[NEXT0 - ky + nsouth] * scale)
+    for la_, lo_, half_ in NORTH_BRIDGES:
+        sc_ = float(S[np.argmin(np.linalg.norm(line - np.array(enu(la_, lo_)), axis=1))]); span_s.append(('bridge', sc_ - half_, sc_ + half_))
     HOWARD = float(node_s[nsouth] * scale - ycum[ky])                  # where distance zero of the Skokie line now lies
     JOIN = float(node_s[nsouth - 1] * scale)                           # the last of track 4
     # Today's map shows one long viaduct from Wilson to north of Bryn Mawr: the embankment of
@@ -377,7 +429,7 @@ def main():
     def nearest(q):                                                    # station of the route nearest each point, and how far
         k = np.empty(len(q), int); d = np.empty(len(q))
         for a0 in range(0, len(q), 500):
-            dd = np.linalg.norm(q[a0:a0 + 500, None, :] - line[None, :800, :], axis=2); k[a0:a0 + 500] = dd.argmin(1); d[a0:a0 + 500] = dd.min(1)
+            dd = np.linalg.norm(q[a0:a0 + 500, None, :] - line[None, :1000, :], axis=2); k[a0:a0 + 500] = dd.argmin(1); d[a0:a0 + 500] = dd.min(1)
         return k, d
     kA, dA = nearest(A)
     far = np.nonzero(dA > 9.0)[0]
@@ -458,7 +510,13 @@ def main():
     # vertical curves: Gaussian, sigma 40 m
     kv = np.exp(-0.5 * (np.arange(-24, 25) * STEP / 40.0) ** 2); kv /= kv.sum()
     q = np.concatenate([np.full(24, rail[0]), rail, np.full(24, rail[-1])])
-    rail = np.convolve(q, kv, 'valid') + 0.55          # ballast, ties and rail above the formation
+    rail = np.convolve(q, kv, 'valid')
+    # North of Old Orchard Road the ground is today's: paths ramp up to new bridges and an
+    # expressway lies on part of the roadbed. Longer vertical curves there (sigma 150 m).
+    kn = np.exp(-0.5 * (np.arange(-90, 91) * STEP / 150.0) ** 2); kn /= kn.sum()
+    rn = np.convolve(np.concatenate([np.full(90, rail[0]), rail, np.full(90, rail[-1])]), kn, 'valid')
+    wn = np.clip((S - NORTH_S0) / 400.0, 0, 1); rail = rail * (1 - wn) + rn * wn
+    rail = rail + 0.55          # ballast, ties and rail above the formation
     grade = np.gradient(rail, STEP)
 
     # ground either side
@@ -467,15 +525,27 @@ def main():
     ground = np.where(np.isnan(ground), rail[:, None] - 0.55, ground)
 
     # the wide ground grid: median of a 16 m patch at each node, decimetres above a base
+    # Each row of the grid holds only the columns near the line (the line is 77 km long and
+    # leans west: the whole rectangle would be mostly ground no one sees).
     gx0 = math.floor((line[:, 0].min() - GRID_MARGIN) / GRID) * GRID; gz0 = math.floor((-line[:, 1].max() - GRID_MARGIN) / GRID) * GRID
-    gnx = int((line[:, 0].max() + GRID_MARGIN - gx0) / GRID) + 2; gnz = int((-line[:, 1].min() + GRID_MARGIN - gz0) / GRID) + 2
-    X, Z = np.meshgrid(gx0 + np.arange(gnx) * GRID, gz0 + np.arange(gnz) * GRID)
-    samples = [height(np.stack([X + ox, -(Z + oz)], axis=-1)) for ox in (-8, 0, 8) for oz in (-8, 0, 8)]
-    grid = np.nanmedian(np.array(samples), axis=0)
-    grid = np.where(np.isnan(grid), np.nanmedian(grid), grid)             # corners outside both rasters are never drawn
-    gbase = float(np.floor(grid.min()))
-    gq = np.round((grid - gbase) * 10).astype(int)
-    assert gq.max() < 32000
+    gnx = int((line[:, 0].max() + GRID_MARGIN_E - gx0) / GRID) + 2; gnz = int((-line[:, 1].min() + GRID_MARGIN - gz0) / GRID) + 2
+    rows = []; row0 = []; rown = []; lz = -line[:, 1]
+    for j in range(gnz):
+        z = gz0 + j * GRID; m = np.abs(lz - z) < GRID_MARGIN + GRID
+        if not m.any(): m = np.abs(lz - z) == np.abs(lz - z).min()
+        i0 = max(0, int((line[m, 0].min() - GRID_MARGIN - gx0) / GRID)); i1 = min(gnx - 1, int((line[m, 0].max() + GRID_MARGIN_E - gx0) / GRID) + 1)
+        X = gx0 + np.arange(i0, i1 + 1) * GRID; Zr = np.full(len(X), z)
+        smp = [height(np.stack([X + ox, -(Zr + oz)], axis=-1)) for ox in (-8, 0, 8) for oz in (-8, 0, 8)]
+        with np.errstate(all='ignore'): r_ = np.nanmedian(np.array(smp), axis=0)
+        rows.append(r_); row0.append(i0); rown.append(i1 - i0 + 1)
+    allv = np.concatenate(rows); fillv = float(np.nanmedian(allv))
+    for j in range(gnz):                                                # outside every raster: carry the nearest value along the row
+        r_ = rows[j]; ok = ~np.isnan(r_)
+        rows[j] = np.interp(np.arange(len(r_)), np.nonzero(ok)[0], r_[ok]) if ok.any() else np.full(len(r_), fillv)
+    gbase = float(np.floor(min(r_.min() for r_ in rows)))
+    gq = [np.round((r_ - gbase) * 10).astype(int) for r_ in rows]
+    assert max(q_.max() for q_ in gq) < 32000
+    growoff = np.concatenate([[0], np.cumsum(rown)])
 
     def s_of(p): return float(S[np.argmin(np.linalg.norm(line - np.array(p), axis=1))])
     lstat = [(name, s_of(lst[name])) for name in L_STATIONS]        # the 'L' stations, where their map nodes lie
@@ -483,7 +553,8 @@ def main():
     for name, ref in stops:
         if name in ('Howard', 'Oakton-Skokie'): continue                    # Oakton is a station of 2012
         stop_s.append((name, s_of(enu(nodes[ref][0], nodes[ref][1]))))
-    stop_s.append(('Harmswoods', float(S[-1])))
+    for name, (la_, lo_) in NORTH_STOPS: stop_s.append((name, s_of(enu(la_, lo_))))
+    stop_s.append(('State Line', float(S[-1])))
 
     os.makedirs(os.path.join(ROOT, 'build'), exist_ok=True)
     with open(os.path.join(ROOT, 'build/route_profile.csv'), 'w') as f:
@@ -509,6 +580,8 @@ def main():
         f.write('};\nstatic const short grid[] = {\n')
         for j in range(gnz):
             f.write('  ' + ','.join(str(v) for v in gq[j]) + ',\n')
+        f.write('};\nstatic const int growoff[] = {' + ','.join(str(v) for v in growoff) + '};\nstatic const short grow0[] = {' + ','.join(str(v) for v in row0) + '};\nstatic const short grown[] = {' + ','.join(str(v) for v in rown) + '};\n')
+        f.write('static const short gridend[] = {0')
         f.write('};\nstatic const RouteSpan spans[] = {\n')
         for kind, s0, s1 in span_s:
             f.write('  { %.1f, %.1f, %s },\n' % (s0, s1, 'SPAN_BRIDGE' if kind == 'bridge' else 'SPAN_UNDERPASS'))
@@ -517,7 +590,7 @@ def main():
             f.write('  { "%s", %.1f },\n' % (name, s))
         f.write('};\n\nextern const RouteData route_howard_dempster = {\n'
                 '  "Howard Street - Dempster Street", %.9f, %.9f, %.1f, %d, pts,\n'
-                '  %d, offs, ground, %d, spans, %d, stops,\n  %.1f, %.1f, %.1f, %d, %d, %.1f, grid,\n  trk, sb,\n  %d, %.1f, %.1f, alt\n};\n'
+                '  %d, offs, ground, %d, spans, %d, stops,\n  %.1f, %.1f, %.1f, %d, %d, %.1f, grid, growoff, grow0, grown,\n  trk, sb,\n  %d, %.1f, %.1f, alt\n};\n'
                 'extern const double ROUTE_HOWARD = %.1f;\n'
                 % (lat0, lon0, STEP, n, len(OFFS), len(span_s), len(stop_s), gx0, gz0, GRID, gnx, gnz, gbase, NALT, ALT_S0, ALT_S1, HOWARD))
     json.dump({'lat0': lat0, 'lon0': lon0, 'RN': RN, 'RM': RM, 'step': STEP, 'howard': HOWARD, 'join': JOIN,

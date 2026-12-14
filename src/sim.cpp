@@ -297,7 +297,7 @@ static void build_stations(const World& w) {
         for (double s = s0; s < s1 - 0.1; s += 5) {
             Frame a = route_frame(rd, s), b = route_frame(rd, m_min(s + 5, s1));
             V3 up = {0, h + 3.3, 0}, a0 = a.p + a.r * (lat - 1.7) - anchor + up, a1 = a.p + a.r * (lat + 1.7) - anchor + up, b0 = b.p + b.r * (lat - 1.7) - anchor + up, b1 = b.p + b.r * (lat + 1.7) - anchor + up;
-            mb.quad(a0, a1, b1, b0, roof); mb.quad(a0, b0, b1, a1, scale(roof, 0.6));
+            mb.quad(a0, a1, b1, b0, roof); { V3 lo = {0, -0.10, 0}; mb.quad(a0 + lo, b0 + lo, b1 + lo, a1 + lo, scale(roof, 0.6)); }
             V3 post = a.p + a.r * lat - anchor;
             sbox(mb, post + V3{-0.08, h, -0.08}, post + V3{0.08, h + 3.3, 0.08}, timber);
         }
@@ -354,7 +354,7 @@ static void build_stations(const World& w) {
                 V3 top = {0, h + 3.3, 0}, ridge = {0, h + 2.95, 0};                         // gull-wing: lowest along the middle
                 V3 l0 = A.p + A.r * (m0 - w0) - anchor + top, c0p = A.p + A.r * m0 - anchor + ridge, r0 = A.p + A.r * (m0 + w0) - anchor + top;
                 V3 l1 = B.p + B.r * (m1 - w1) - anchor + top, c1p = B.p + B.r * m1 - anchor + ridge, r1 = B.p + B.r * (m1 + w1) - anchor + top;
-                mb.quad(l0, c0p, c1p, l1, roof); mb.quad(c0p, r0, r1, c1p, roof); mb.quad(l0, l1, c1p, c0p, scale(roof, 0.6)); mb.quad(c0p, c1p, r1, r0, scale(roof, 0.6));
+                V3 lo = {0, -0.10, 0}; mb.quad(l0, c0p, c1p, l1, roof); mb.quad(c0p, r0, r1, c1p, roof); mb.quad(l0 + lo, l1 + lo, c1p + lo, c0p + lo, scale(roof, 0.6)); mb.quad(c0p + lo, c1p + lo, r1 + lo, r0 + lo, scale(roof, 0.6));
                 V3 post = A.p + A.r * m0 - anchor;
                 sbox(mb, post + V3{-0.09, h, -0.09}, post + V3{0.09, h + 2.95, 0.09}, rgb(0.22, 0.27, 0.24));
             }
@@ -386,16 +386,16 @@ static void build_stations(const World& w) {
             Frame A = fr(s), B = fr(s + 4);
             V3 i0 = A.p + A.r * (side * e0) - anchor, o0 = A.p + A.r * (side * e1) - anchor, i1 = B.p + B.r * (side * e0) - anchor, o1 = B.p + B.r * (side * e1) - anchor;
             Col deck = snow ? rgb(0.80, 0.81, 0.84) : timber, face = scale(timber, 0.7);
-            mb.quad(i0 + up, o0 + up, o1 + up, i1 + up, deck); mb.quad(o0 + up, i0 + up, i1 + up, o1 + up, deck);
-            mb.quad(i0 + dn, i0 + up, i1 + up, i1 + dn, face); mb.quad(i1 + dn, i1 + up, i0 + up, i0 + dn, face);
-            mb.quad(o0 + dn, o0 + up, o1 + up, o1 + dn, face); mb.quad(o1 + dn, o1 + up, o0 + up, o0 + dn, face);
+            if (side > 0) mb.quad(i0 + up, o0 + up, o1 + up, i1 + up, deck); else mb.quad(o0 + up, i0 + up, i1 + up, o1 + up, deck);
+            if (side > 0) mb.quad(i0 + dn, i0 + up, i1 + up, i1 + dn, face); else mb.quad(i1 + dn, i1 + up, i0 + up, i0 + dn, face);
+            if (side < 0) mb.quad(o0 + dn, o0 + up, o1 + up, o1 + dn, face); else mb.quad(o1 + dn, o1 + up, o0 + up, o0 + dn, face);
             sbox(mb, o0 + up + V3{-0.05, 0, -0.05}, o0 + up + V3{0.05, 1.05, 0.05}, rgb(0.22, 0.27, 0.24));        // railing posts along the back
             mb.quad(o0 + up + V3{0, 0.95, 0}, o1 + up + V3{0, 0.95, 0}, o1 + up + V3{0, 1.05, 0}, o0 + up + V3{0, 1.05, 0}, rgb(0.22, 0.27, 0.24));
-            mb.quad(o1 + up + V3{0, 0.95, 0}, o0 + up + V3{0, 0.95, 0}, o0 + up + V3{0, 1.05, 0}, o1 + up + V3{0, 1.05, 0}, rgb(0.22, 0.27, 0.24));
             bool under = s > at - half * 0.6 && s < at + half * 0.6 - 4;
             if (under) {
                 V3 a0 = A.p + A.r * (side * (e0 - 0.2)) - anchor + top, a1 = o0 + top + A.r * (side * 0.3), b0 = B.p + B.r * (side * (e0 - 0.2)) - anchor + top, b1 = o1 + top + B.r * (side * 0.3);
-                mb.quad(a0, a1, b1, b0, roof); mb.quad(a1, a0, b0, b1, scale(roof, 0.6));
+                if (side > 0) mb.quad(a0, a1, b1, b0, roof); else mb.quad(a1, a0, b0, b1, roof);
+                V3 lo = {0, -0.10, 0}; if (side > 0) mb.quad(a1 + lo, a0 + lo, b0 + lo, b1 + lo, scale(roof, 0.6)); else mb.quad(a0 + lo, a1 + lo, b1 + lo, b0 + lo, scale(roof, 0.6));
                 if (((int)((s - at + half) / 4)) % 2 == 0) sbox(mb, o0 + V3{-0.08, h, -0.08}, o0 + V3{0.08, h + 3.2, 0.08}, rgb(0.22, 0.27, 0.24));
             }
             if (((int)((s - at + half) / 4)) % 3 == 1) {                                                           // a lamp: hung under the canopy, or a lantern on a post
@@ -406,6 +406,50 @@ static void build_stations(const World& w) {
                 u32 v = lights.vert(c, n, rgb(1.0, 0.84, 0.52, 0.34));
                 for (int k = 0; k <= 14; k++) { double a = 2 * PI * k / 14; lights.vert(c + A.t * (m_cos(a) * 6.5) + A.r * (m_sin(a) * 1.55), n, rgb(1.0, 0.84, 0.52, 0)); }
                 for (int k = 0; k < 14; k++) lights.tri(v, v + 2 + (u32)k, v + 1 + (u32)k, true);
+            }
+        }
+        // The station house and the stairs, after photographs of the Loop and North Side stations
+        // (chicago-l.org): a sheet-metal house at platform level behind the middle of the platform,
+        // five window bays between pilasters under a low hipped roof, standing out over the walk on
+        // posts; and a covered stair down to the street at each end of it. Dark green and cream, as
+        // the CTA painted in the 1950s. Sizes scaled from photographs: about 14 x 4.5 x 4.5 m.
+        {
+            const Col greenc = rgb(0.17, 0.24, 0.19), cream = rgb(0.74, 0.71, 0.60), glassc = rgb(0.10, 0.12, 0.13), roofd = rgb(0.20, 0.20, 0.19);
+            Frame F = fr(at);
+            V3 X = F.r * side, Z = F.t, Y = {0, 1, 0}, o = F.p - anchor;
+            auto P = [&](double a2, double b2, double c2) { return o + X * a2 + Y * b2 + Z * c2; };
+            auto face = [&](V3 p0, V3 p1, V3 p2, V3 p3, V3 want, Col c2) { V3 n = cross(p1 - p0, p3 - p0); if (dot(n, want) < 0) mb.quad(p0, p3, p2, p1, c2); else mb.quad(p0, p1, p2, p3, c2); };
+            const double x0 = e1, x1 = e1 + 4.5, hz = 7.0, y0 = h, y1 = h + 3.3;
+            face(P(x1, y0, -hz), P(x1, y0, hz), P(x1, y1, hz), P(x1, y1, -hz), X, greenc);                   // back wall
+            face(P(x0, y0, -hz), P(x0, y0, hz), P(x0, y1, hz), P(x0, y1, -hz), X * -1.0, cream);              // the wall on the platform
+            face(P(x0, y0, -hz), P(x1, y0, -hz), P(x1, y1, -hz), P(x0, y1, -hz), Z * -1.0, greenc); face(P(x0, y0, hz), P(x1, y0, hz), P(x1, y1, hz), P(x0, y1, hz), Z, greenc);
+            face(P(x0, y0 - 0.25, -hz), P(x1, y0 - 0.25, -hz), P(x1, y0 - 0.25, hz), P(x0, y0 - 0.25, hz), Y * -1.0, scale(greenc, 0.6));      // its floor, seen from the street
+            for (int k = 0; k < 5; k++) {                                                                      // five bays
+                double zc = -hz + 1.4 + k * 2.8;
+                face(P(x1 + 0.03, y0 + 0.95, zc - 0.5), P(x1 + 0.03, y0 + 0.95, zc + 0.5), P(x1 + 0.03, y0 + 2.75, zc + 0.5), P(x1 + 0.03, y0 + 2.75, zc - 0.5), X, glassc);
+                if (k != 2) face(P(x0 - 0.03, y0 + 0.95, zc - 0.5), P(x0 - 0.03, y0 + 0.95, zc + 0.5), P(x0 - 0.03, y0 + 2.75, zc + 0.5), P(x0 - 0.03, y0 + 2.75, zc - 0.5), X * -1.0, glassc);
+                else face(P(x0 - 0.03, y0, zc - 0.6), P(x0 - 0.03, y0, zc + 0.6), P(x0 - 0.03, y0 + 2.3, zc + 0.6), P(x0 - 0.03, y0 + 2.3, zc - 0.6), X * -1.0, rgb(0.14, 0.11, 0.09));        // the doorway
+            }
+            for (int k = 0; k <= 5; k++) { double zp = -hz + k * 2.8; face(P(x1 + 0.05, y0, zp - 0.17), P(x1 + 0.05, y0, zp + 0.17), P(x1 + 0.05, y1, zp + 0.17), P(x1 + 0.05, y1, zp - 0.17), X, cream); }      // pilasters
+            face(P(x1 + 0.35, y1, -hz - 0.35), P(x1 + 0.35, y1, hz + 0.35), P(x1 + 0.35, y1 + 0.3, hz + 0.35), P(x1 + 0.35, y1 + 0.3, -hz - 0.35), X, cream);                                               // cornice
+            double xm = (x0 + x1) / 2, top = y1 + 1.2;                                                         // low hipped roof
+            face(P(x0 - 0.35, y1 + 0.3, -hz - 0.35), P(x0 - 0.35, y1 + 0.3, hz + 0.35), P(xm, top, hz - 2.0), P(xm, top, -hz + 2.0), Y, roofd);
+            face(P(x1 + 0.35, y1 + 0.3, -hz - 0.35), P(x1 + 0.35, y1 + 0.3, hz + 0.35), P(xm, top, hz - 2.0), P(xm, top, -hz + 2.0), Y, scale(roofd, 0.9));
+            mb.tri(mb.vert(P(x0 - 0.35, y1 + 0.3, -hz - 0.35), Z * -1.0, scale(roofd, 0.8)), mb.vert(P(x1 + 0.35, y1 + 0.3, -hz - 0.35), Z * -1.0, scale(roofd, 0.8)), mb.vert(P(xm, top, -hz + 2.0), Z * -1.0, scale(roofd, 0.8)));
+            mb.tri(mb.vert(P(x0 - 0.35, y1 + 0.3, hz + 0.35), Z, scale(roofd, 0.8)), mb.vert(P(x1 + 0.35, y1 + 0.3, hz + 0.35), Z, scale(roofd, 0.8)), mb.vert(P(xm, top, hz - 2.0), Z, scale(roofd, 0.8)));
+            // the street below, the posts the house stands on, and the two stairs
+            V3 gp = F.p + F.r * (side * (x1 - 0.3)); double gy = world_ground(rd, gp.x, gp.z) - F.p.y;      // street level, relative to the rail
+            if (gy < -3.0) {
+                for (int e = -1; e <= 1; e += 2) sbox(mb, P(x1 - 0.45, gy, e * (hz - 0.3) - 0.15) , P(x1 - 0.15, y0 - 0.25, e * (hz - 0.3) + 0.15), greenc);
+                for (int e = -1; e <= 1; e += 2) {
+                    double za = e * (hz + 0.3), zb = e * (hz + 0.3 + (y0 - gy) * 1.55);                        // 7 in risers on 11 in treads
+                    V3 a0 = P(x0 + 1.2, y0, za), a1 = P(x0 + 2.5, y0, za), b0 = P(x0 + 1.2, gy, zb), b1 = P(x0 + 2.5, gy, zb);
+                    face(a0, a1, b1, b0, Y, timber);
+                    V3 up2 = {0, 1.0, 0}, rf = {0, 2.5, 0};
+                    face(a0, b0, b0 + up2, a0 + up2, X * -1.0, greenc); face(a1, b1, b1 + up2, a1 + up2, X, greenc);      // solid balustrades
+                    face(a0 + rf, a1 + rf, b1 + rf, b0 + rf, Y, roofd);                                                    // and a roof over the flight
+                    for (int q = 0; q < 2; q++) { V3 c0 = q ? b0 : a0, c1 = q ? b1 : a1; sbox(mb, c0 - V3{0.05, 0, 0.05}, c0 + V3{0.05, 2.5, 0.05}, greenc); sbox(mb, c1 - V3{0.05, 0, 0.05}, c1 + V3{0.05, 2.5, 0.05}, greenc); }
+                }
             }
         }
     };
@@ -453,14 +497,26 @@ static void build_stations(const World& w) {
     for (int i = 0; i < sc.nstations; i++) {
         const SceneStation& st = sc.stations[i];
         if (st.kind == STATION_MAIN || st.kind == STATION_L || st.kind == STATION_L_STOP) continue;
-        if (st.kind == STATION_STOP) {                                            // a wayside stop: low platforms, a shelter, a few cars
+        if (st.kind == STATION_STOP || st.kind == STATION_LOCAL) {                // a wayside station: low platforms, a shelter, a few cars
+            // (the Skokie Valley stations of 1926 were stucco with red tile roofs: "Insull Spanish")
+            bool spanish = st.kind == STATION_LOCAL;
+            Col wallc = spanish ? rgb(0.86, 0.80, 0.66) : brick, roofc = spanish ? rgb(0.62, 0.27, 0.18) : roof;
             platform(st.s - 95, st.s + 8, 1.9, 5.0, 0.22, conc); platform(st.s - 95, st.s + 8, -TRACK_SPACING - 5.0, -TRACK_SPACING - 1.9, 0.22, conc);
             canopy(st.s - 60, st.s - 35, 3.6, 0.22);
             for (double q = st.s - 85; q < st.s + 5; q += 26) { lamp(q, 4.3, 0.22, q < st.s - 60 || q > st.s - 35); lamp(q + 13, -TRACK_SPACING - 4.3, 0.22, true); }
             Frame fh = route_frame(rd, st.s - 45);
             V3 o = fh.p + fh.r * 9.0 - anchor;
-            sbox(mb, o + V3{-2.2, -0.4, -3.2}, o + V3{2.2, 2.9, 3.2}, brick);
-            sbox(mb, o + V3{-3.0, 2.9, -4.0}, o + V3{3.0, 3.15, 4.0}, roof);
+            // the building: walls and a hipped roof with broad eaves
+            double hx = spanish ? 3.2 : 2.2, hz = spanish ? 6.0 : 3.2;
+            V3 X = fh.r, Z = fh.t, Yv = {0, 1, 0};
+            auto P = [&](double a, double b, double c2) { return o + X * a + Yv * b + Z * c2; };
+            mb.quad(P(-hx, -0.4, -hz), P(hx, -0.4, -hz), P(hx, 2.9, -hz), P(-hx, 2.9, -hz), scale(wallc, 0.9)); mb.quad(P(hx, -0.4, hz), P(-hx, -0.4, hz), P(-hx, 2.9, hz), P(hx, 2.9, hz), scale(wallc, 0.9));
+            mb.quad(P(-hx, -0.4, hz), P(-hx, -0.4, -hz), P(-hx, 2.9, -hz), P(-hx, 2.9, hz), wallc); mb.quad(P(hx, -0.4, -hz), P(hx, -0.4, hz), P(hx, 2.9, hz), P(hx, 2.9, -hz), wallc);
+            double ex = hx + 0.9, ez = hz + 0.9, rz = hz - hx * 0.8, top = 2.9 + hx * 0.55;
+            mb.quad(P(-ex, 2.8, ez), P(-ex, 2.8, -ez), P(0, top, -rz), P(0, top, rz), roofc); mb.quad(P(ex, 2.8, -ez), P(ex, 2.8, ez), P(0, top, rz), P(0, top, -rz), scale(roofc, 0.9));
+            mb.tri(mb.vert(P(-ex, 2.8, -ez), Z * -1.0, scale(roofc, 0.8)), mb.vert(P(ex, 2.8, -ez), Z * -1.0, scale(roofc, 0.8)), mb.vert(P(0, top, -rz), Z * -1.0, scale(roofc, 0.8)));
+            mb.tri(mb.vert(P(ex, 2.8, ez), Z, scale(roofc, 0.8)), mb.vert(P(-ex, 2.8, ez), Z, scale(roofc, 0.8)), mb.vert(P(0, top, rz), Z, scale(roofc, 0.8)));
+            for (double wz = -hz + 1.4; wz < hz - 1.0; wz += 2.2) mb.quad(P(-hx - 0.04, 0.9, wz + 0.5), P(-hx - 0.04, 0.9, wz - 0.5), P(-hx - 0.04, 2.2, wz - 0.5), P(-hx - 0.04, 2.2, wz + 0.5), rgb(0.20, 0.24, 0.27));
             V3 c = fh.p + fh.r * 26;
             SceneLot lot = {(float)c.x, (float)c.z, (float)fh.t.x, (float)fh.t.z, 20, 9, 5, 77};
             lot_emit(mb, w, lot, anchor);
@@ -503,10 +559,10 @@ static void build_stations(const World& w) {
                 o = V3{hw.x, gy + 0.5, hw.z} - anchor;
                 V3 top = fs.p + fs.r * 4.4 - anchor + V3{0, 1.05, 0}, foot = o + fs.r * -3.2 + V3{0, 0.4, 0}, wd = fs.t * 0.9, rf = {0, 2.3, 0};
                 Col board = rgb(0.38, 0.40, 0.34);
-                mb.quad(top - wd, top + wd, foot + wd, foot - wd, weathered); mb.quad(top + wd, top - wd, foot - wd, foot + wd, scale(weathered, 0.7));
-                mb.quad(top - wd + rf, foot - wd + rf, foot + wd + rf, top + wd + rf, roof); mb.quad(top + wd + rf, foot + wd + rf, foot - wd + rf, top - wd + rf, scale(roof, 0.6));
-                mb.quad(top - wd, foot - wd, foot - wd + rf, top - wd + rf, board); mb.quad(foot - wd, top - wd, top - wd + rf, foot - wd + rf, board);
-                mb.quad(foot + wd, top + wd, top + wd + rf, foot + wd + rf, board); mb.quad(top + wd, foot + wd, foot + wd + rf, top + wd + rf, board);
+                mb.quad(top - wd, top + wd, foot + wd, foot - wd, weathered);
+                mb.quad(top - wd + rf, foot - wd + rf, foot + wd + rf, top + wd + rf, roof);
+                mb.quad(top - wd, foot - wd, foot - wd + rf, top - wd + rf, board);
+                mb.quad(foot + wd, top + wd, top + wd + rf, foot + wd + rf, board);
             }
             sbox(mb, o + V3{-3.2, -0.5, -4.5}, o + V3{3.2, 3.3, 4.5}, brick);
             sbox(mb, o + V3{-4.0, 3.3, -5.3}, o + V3{4.0, 3.55, 5.3}, roof);
@@ -523,21 +579,28 @@ const double SIG_HEAD_Y = 4.3;
 static void build_block_signals() {
     // after a period colour photograph: a dark mast carrying three round black targets, one
     // above another and stepped a little to the side, each with a single lamp
+    // The Skokie Valley's automatic signals of 1926: three-light colour-light heads (Union
+    // Switch & Signal style N-2), black faces, on aluminium-painted masts of their own 9 ft
+    // from the track (Railway Signaling, June 1938). Lens order top to bottom ASSUMED green,
+    // yellow, red.
     MeshBuilder mb;
-    Col iron = rgb(0.13, 0.13, 0.14), black = rgb(0.05, 0.05, 0.06);
-    sbox(mb, V3{-0.08, -0.6, -0.08}, V3{0.08, SIG_HEAD_Y + 1.5, 0.08}, iron);
+    Col alu = rgb(0.68, 0.69, 0.70), black = rgb(0.05, 0.05, 0.06);
+    sbox(mb, V3{-0.07, -0.6, -0.07}, V3{0.07, SIG_HEAD_Y + 0.75, 0.07}, alu);
     sbox(mb, V3{-0.30, -0.6, -0.30}, V3{0.30, 0.5, 0.30}, rgb(0.50, 0.50, 0.47));  // concrete footing and relay case
-    const double hy[3] = {SIG_HEAD_Y + 1.1, SIG_HEAD_Y + 0.1, SIG_HEAD_Y - 0.9}, hx[3] = {0.0, 0.22, 0.0};
+    sbox(mb, V3{-0.42, 0.5, -0.22}, V3{-0.10, 1.25, 0.22}, alu);
+    const double hy[3] = {SIG_HEAD_Y + 0.33, SIG_HEAD_Y, SIG_HEAD_Y - 0.33};
+    sbox(mb, V3{-0.20, SIG_HEAD_Y - 0.58, 0.04}, V3{0.20, SIG_HEAD_Y + 0.58, 0.24}, black);
+    mb.quad(V3{-0.34, SIG_HEAD_Y - 0.66, 0.245}, V3{0.34, SIG_HEAD_Y - 0.66, 0.245}, V3{0.34, SIG_HEAD_Y + 0.66, 0.245}, V3{-0.34, SIG_HEAD_Y + 0.66, 0.245}, black);      // the background plate
     for (int k = 0; k < 3; k++) {
-        sbox(mb, V3{hx[k] - 0.12, hy[k] - 0.16, 0.0}, V3{hx[k] + 0.12, hy[k] + 0.16, 0.20}, black);
-        disc(mb, V3{hx[k], hy[k], 0.21}, 0.34, 1, black); disc(mb, V3{hx[k], hy[k], 0.215}, 0.10, 1, rgb(0.16, 0.10, 0.10));
+        disc(mb, V3{0, hy[k], 0.25}, 0.105, 1, rgb(0.12, 0.10, 0.10));
+        sbox(mb, V3{-0.12, hy[k] + 0.10, 0.245}, V3{0.12, hy[k] + 0.13, 0.42}, black);       // a hood over each lens
     }
+    sbox(mb, V3{-0.10, SIG_HEAD_Y - 1.05, 0.06}, V3{0.10, SIG_HEAD_Y - 0.80, 0.09}, rgb(0.85, 0.85, 0.80));      // the number plate
     g->blockSignal = mb.finish();
-    // green or yellow in the top target alone; at danger all three show red, as in the photograph
     const Col lit[3] = {rgb(0.25, 1.0, 0.45), rgb(1.0, 0.80, 0.15), rgb(1.0, 0.15, 0.08)};
     for (int k = 0; k < 3; k++) {
         MeshBuilder l;
-        for (int q = 0; q < (k == 2 ? 3 : 1); q++) disc(l, V3{hx[q], hy[q], 0.22}, 0.105, 1, lit[k]);
+        disc(l, V3{0, hy[k], 0.255}, 0.10, 1, lit[k]);
         g->blockLamp[k] = l.finish();
     }
 }
@@ -548,7 +611,11 @@ static int block_aspect(const SceneData& sc, int i, const Train& t) {
     double a = at(i), b = at(i + t.dir), c = at(i + 2 * t.dir);                           // this signal, the next, and the one after
     if (t.dir < 0) { a = -a; b = -b; c = -c; double l = -hi; hi = -lo; lo = l; }
     if (hi >= a && lo < b) return 2;
+    // another North Shore train in the block ahead shows red too, and yellow in the one beyond
+    double A = at(i), B = at(i + t.dir), C = at(i + 2 * t.dir);
+    if (nsl_occupies(g->nsl, t.dir, m_min(A, B), m_max(A, B))) return 2;
     if (hi >= b && lo < c) return 1;
+    if (nsl_occupies(g->nsl, t.dir, m_min(B, C), m_max(B, C))) return 1;
     return 0;
 }
 
@@ -572,6 +639,15 @@ Placement signal_place(const RouteData& rd, const SceneCrossing& c, int k, doubl
     double along = need / ur;                                                     // shift along the road to get clear
     if (along * side < 4) along = side * 4;                                       // and never closer than this to the middle
     V3 o = f.p + u * along + right * off;
+    // on a curve the sums above are only nearly right: step further out along the road until
+    // the mast and the tip of the lowered arm both measure clear of the tracks
+    for (int tries = 0; tries < 60; tries++) {
+        bool clear = true;
+        V3 pts[2] = {o, o - right * armLen};
+        for (V3 q : pts) { double qs, lat; route_locate(rd, q.x, q.z, qs, lat); if (!(lat > SIGNAL_CLEAR - 0.1 || lat < -(TRACK_SPACING + SIGNAL_CLEAR - 0.1))) clear = false; }
+        if (clear) break;
+        along += side * 0.5; o = f.p + u * along + right * off;
+    }
     o.y = world_ground(rd, o.x, o.z);
     V3 x = right * -1.0;
     return {o, x, {0, 1, 0}, cross(x, V3{0, 1, 0})};
@@ -665,6 +741,7 @@ void sim_configure(int from, int to, int year, int dayOfYear, double clockSecond
     light_update();
     world_update(g->world, t.s, 0);
     cta_reset(g->cta, *g->world.route, clockSeconds, weekday_of(year, dayOfYear), g->ctaOn);
+    nsl_reset(g->nsl, *g->world.route, clockSeconds, g->ctaOn);
 }
 
 void sim_init() {
@@ -678,6 +755,7 @@ void sim_init() {
     g->nsky = skyline_count();
     for (int b = 0; b < g->nsky; b++) { g->skyPos[b] = skyline_position(b); g->skyFar[b] = skyline_build(g->skyPos[b], false, b); g->skyNear[b] = skyline_build(g->skyPos[b], true, b); }
     cta_init(g->cta, route_howard_dempster, scene_howard_dempster);
+    nsl_init(g->nsl, route_howard_dempster, scene_howard_dempster);
     g->traffic = traffic_create(g->world);
     train_build(g->meshes);
     sim_configure(0, 99, 1950, 157, 9 * 3600, 1);                                // Wilson Avenue to the end of the line built, 9 a.m. on 6 June
@@ -713,6 +791,7 @@ void sim_step(double dt) {
     crossings_step(dt);
     traffic_step(*g->traffic, g->crossings, dt);
     cta_step(g->cta, rd, g->clock, weekday_of(g->year, g->dayOfYear), dt);
+    nsl_step(g->nsl, rd, g->clock, dt, g->train.s, g->train.dir);
     world_update(g->world, t.s, 1);
     float* H = g->hud;
     H[HUD_SPEED] = (float)t.v; H[HUD_S] = (float)t.s; H[HUD_LENGTH] = (float)route_length(rd);
@@ -898,6 +977,11 @@ void sim_draw(int w, int h) {
         if (!cars || m_abs(g->cta.trains[k].s - t.s) > 3500) continue;
         for (int c = 0; c < cars; c++) { int type; Placement p = cta_car_placement(g->cta, rd, k, c, &type); draw(v, g->cta.inside[type], p, false, DRAW_INDOOR); draw(v, g->cta.car[type], p, false); }
     }
+    for (int k = 0; k < NSL_MAX_TRAINS; k++) {                       // other North Shore trains within sight
+        int cars = nsl_car_count(g->nsl, k);
+        if (!cars || m_abs(g->nsl.trains[k].s - t.s) > 3500) continue;
+        for (int c = 0; c < cars; c++) { int type; Placement p = nsl_car_placement(g->nsl, rd, k, c, &type); draw(v, g->nsl.inside[type], p, false, DRAW_INDOOR); draw(v, g->nsl.car[type], p, false); }
+    }
     // blended pass, far to near (ground decals are offset so they always draw before glass)
     for (int i = 1; i < n; i++) {
         Item it = items[i]; int j = i - 1;
@@ -905,6 +989,16 @@ void sim_draw(int w, int h) {
         items[j + 1] = it;
     }
     for (int i = 0; i < n; i++) draw(v, *items[i].m, items[i].p, true);
+    for (int k = 0; k < NSL_MAX_TRAINS; k++) {                       // their glass, and after dark the headlight and markers
+        int cars = nsl_car_count(g->nsl, k);
+        if (!cars || m_abs(g->nsl.trains[k].s - t.s) > 2500) continue;
+        for (int c = 0; c < cars; c++) {
+            int type; Placement p = nsl_car_placement(g->nsl, rd, k, c, &type);
+            if (m_abs(g->nsl.trains[k].s - t.s) < 1200) draw(v, g->nsl.car[type], p, true);
+            if (c == 0) draw(v, g->nsl.glow[0], p, true, DRAW_GLOW | DRAW_FAR);
+            if (c == cars - 1) draw(v, g->nsl.glow[1], p, true, DRAW_GLOW | DRAW_FAR);
+        }
+    }
     for (int k = 0; k < CTA_MAX_TRAINS; k++) {                       // their glass, and after dark their marker lamps
         int cars = cta_car_count(g->cta, k);
         if (!cars || m_abs(g->cta.trains[k].s - t.s) > 1200) continue;

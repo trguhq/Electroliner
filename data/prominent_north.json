@@ -1,0 +1,981 @@
+[
+ {
+  "rank": 1,
+  "name": "Great Lakes Naval Training Station Building 1 (Administration Building) and clock tower",
+  "name_today": "Building 1, Naval Station Great Lakes",
+  "address": "Paul Jones St, Great Lakes IL",
+  "lat": 42.31206,
+  "lon": -87.83465,
+  "coord_basis": "OSM building way 335224542",
+  "year": 1911,
+  "demolished": null,
+  "height_m": 16,
+  "top_m": 47,
+  "storeys": 3,
+  "plan": {
+   "ew_m": 27,
+   "ns_m": 121,
+   "shape": "long narrow N-S bar with central tower",
+   "note": "plan from OSM bbox; roof height estimated; tower 155 ft per historical marker (other sources say 100 ft or 300 ft)"
+  },
+  "description": "Jarvis Hunt design. Long 3-storey dark red brick block with limestone trim and hipped roof, central square red-brick clock tower with four clock faces and copper-green pyramidal/domed cap, facing parade ground (Ross Field) to the west, i.e. towards the railroad. Tallest structure of the old station; seen across the station from the train.",
+  "side_of_track": "east",
+  "distance_m": 900,
+  "confidence": 4,
+  "sources": [
+   "https://en.wikipedia.org/wiki/Naval_Station_Great_Lakes",
+   "https://www.hmdb.org/m.asp?m=38082",
+   "https://www.openstreetmap.org/way/335224542"
+  ],
+  "tiers": [
+   {
+    "from_m": 0,
+    "to_m": 16.0,
+    "ew_m": 27.0,
+    "ns_m": 121.0,
+    "offset_east_m": 0,
+    "offset_south_m": 0,
+    "shape": "box",
+    "note": "main mass from plan and height [mostly estimated: see plan.note]"
+   },
+   {
+    "from_m": 16.0,
+    "to_m": 47.0,
+    "ew_m": 4.5,
+    "ns_m": 4.5,
+    "offset_east_m": 0,
+    "offset_south_m": 0,
+    "shape": "box",
+    "note": "tower, cupola or chimney [form estimated]"
+   }
+  ],
+  "colours": {
+   "walls": [
+    0.62,
+    0.3,
+    0.24
+   ],
+   "note": "by the description; not from a 1950 photograph"
+  },
+  "lit_at_night": "Not known."
+ },
+ {
+  "rank": 2,
+  "name": "Waukegan Township High School",
+  "name_today": "Waukegan High School - Washington Campus",
+  "address": "1011 Washington St, Waukegan IL",
+  "lat": 42.35875,
+  "lon": -87.84406,
+  "coord_basis": "OSM building way 849539516 (present complex incl. later additions)",
+  "year": 1910,
+  "demolished": null,
+  "height_m": 16,
+  "top_m": 20,
+  "storeys": 3,
+  "plan": {
+   "ew_m": 92,
+   "ns_m": 160,
+   "shape": "large irregular block, several wings",
+   "note": "OSM bbox of today's complex; 1950 extent somewhat smaller (estimated 90 x 120). Heights estimated."
+  },
+  "description": "Started 1908, opened 1910, major additions 1922-23. Three-storey buff/brown brick collegiate block on raised basement, flat roof with parapet, stone trim, large gymnasium/auditorium wings. One block east of Edison Court station on the south side of Washington St; the biggest building close to the line in Waukegan.",
+  "side_of_track": "east",
+  "distance_m": 160,
+  "confidence": 3,
+  "sources": [
+   "https://en.wikipedia.org/wiki/Waukegan_High_School",
+   "https://www.e-yearbook.com/yearbooks/Waukegan_High_School_Annual_W_Yearbook/1923/Page_26.html",
+   "https://www.openstreetmap.org/way/849539516"
+  ],
+  "tiers": [
+   {
+    "from_m": 0,
+    "to_m": 16.0,
+    "ew_m": 92.0,
+    "ns_m": 160.0,
+    "offset_east_m": 0,
+    "offset_south_m": 0,
+    "shape": "box",
+    "note": "main mass from plan and height [mostly estimated: see plan.note]"
+   },
+   {
+    "from_m": 16.0,
+    "to_m": 20.0,
+    "ew_m": 20.24,
+    "ns_m": 20.24,
+    "offset_east_m": 0,
+    "offset_south_m": 0,
+    "shape": "box",
+    "note": "tower, cupola or chimney [form estimated]"
+   }
+  ],
+  "colours": {
+   "walls": [
+    0.74,
+    0.62,
+    0.44
+   ],
+   "note": "by the description; not from a 1950 photograph"
+  },
+  "lit_at_night": "Not known."
+ },
+ {
+  "rank": 3,
+  "name": "Downey Veterans Administration Hospital (main group)",
+  "name_today": "Captain James A. Lovell Federal Health Care Center",
+  "address": "3001 Green Bay Rd, North Chicago IL",
+  "lat": 42.30706,
+  "lon": -87.85646,
+  "coord_basis": "OSM building way 193422480 (Building 1); campus spans 42.3035-42.3080, -87.8600 to -87.8520",
+  "year": 1926,
+  "demolished": null,
+  "height_m": 14,
+  "top_m": 30,
+  "storeys": 3,
+  "plan": {
+   "ew_m": 72,
+   "ns_m": 54,
+   "shape": "H/E-shaped ward blocks arranged round a quadrangle, about 16 major blocks",
+   "note": "Building 1 bbox from OSM; whole campus about 600 m E-W x 500 m N-S. Heights, cupola and chimney ESTIMATED."
+  },
+  "description": "Opened 1 March 1926 as US Veterans Hospital, renamed Downey 1939, enlarged to 2,500 beds in WWII. Many near-identical 3-storey red brick Colonial/Georgian Revival ward blocks with white trim, hipped or gabled slate-grey roofs, white porticoes; power house with tall brick chimney (est. 30 m) and an elevated steel water tank on the west part of the grounds. Seen across open ground west of the line just south of Buckley Rd.",
+  "side_of_track": "west",
+  "distance_m": 780,
+  "confidence": 3,
+  "sources": [
+   "https://en.wikipedia.org/wiki/Captain_James_A._Lovell_Federal_Health_Care_Center",
+   "https://images.chicagohistory.org/asset/159317/",
+   "https://www.openstreetmap.org/way/193422480"
+  ],
+  "tiers": [
+   {
+    "from_m": 0,
+    "to_m": 14.0,
+    "ew_m": 72.0,
+    "ns_m": 54.0,
+    "offset_east_m": 0,
+    "offset_south_m": 0,
+    "shape": "box",
+    "note": "main mass from plan and height [mostly estimated: see plan.note]"
+   },
+   {
+    "from_m": 14.0,
+    "to_m": 30.0,
+    "ew_m": 11.88,
+    "ns_m": 11.88,
+    "offset_east_m": 0,
+    "offset_south_m": 0,
+    "shape": "box",
+    "note": "tower, cupola or chimney [form estimated]"
+   }
+  ],
+  "colours": {
+   "walls": [
+    0.6,
+    0.32,
+    0.26
+   ],
+   "note": "by the description; not from a 1950 photograph"
+  },
+  "lit_at_night": "Not known."
+ },
+ {
+  "rank": 7,
+  "name": "Abbott Laboratories North Chicago plant",
+  "name_today": "AbbVie / Abbott North Chicago campus (largely rebuilt)",
+  "address": "14th St and Sheridan Rd, North Chicago IL",
+  "lat": 42.3333,
+  "lon": -87.837,
+  "coord_basis": "OSM building ways 1270302417 / 1270302413 (present buildings on the 1920s site)",
+  "year": 1920,
+  "demolished": null,
+  "height_m": 22,
+  "top_m": 45,
+  "storeys": 5,
+  "plan": {
+   "ew_m": 250,
+   "ns_m": 300,
+   "shape": "block of multi-storey lab/manufacturing buildings",
+   "note": "campus extent estimated; storeys, heights and chimney ESTIMATED. First buildings 1920, headquarters moved here 1925."
+  },
+  "description": "Tight group of 4-6 storey buff/red brick and concrete-frame daylight factory buildings with big steel windows, flat roofs, roof water tanks and a power-house chimney (est. 45 m). East of the C&NW; rises over the houses of North Chicago as seen from the train.",
+  "side_of_track": "east",
+  "distance_m": 710,
+  "confidence": 3,
+  "sources": [
+   "https://en.wikipedia.org/wiki/Abbott_Laboratories",
+   "https://encyclopedia.chicagohistory.org/pages/900.html",
+   "https://www.openstreetmap.org/way/1270302417"
+  ],
+  "tiers": [
+   {
+    "from_m": 0,
+    "to_m": 22.0,
+    "ew_m": 250.0,
+    "ns_m": 300.0,
+    "offset_east_m": 0,
+    "offset_south_m": 0,
+    "shape": "box",
+    "note": "main mass from plan and height [mostly estimated: see plan.note]"
+   },
+   {
+    "from_m": 22.0,
+    "to_m": 45.0,
+    "ew_m": 55.0,
+    "ns_m": 55.0,
+    "offset_east_m": 0,
+    "offset_south_m": 0,
+    "shape": "box",
+    "note": "tower, cupola or chimney [form estimated]"
+   }
+  ],
+  "colours": {
+   "walls": [
+    0.66,
+    0.36,
+    0.28
+   ],
+   "note": "by the description; not from a 1950 photograph"
+  },
+  "lit_at_night": "Not known."
+ },
+ {
+  "rank": 8,
+  "name": "Lake Forest Hospital (1942 building)",
+  "name_today": "site of Northwestern Medicine Lake Forest Hospital (old building replaced 2018)",
+  "address": "660 N Westmoreland Rd, Lake Forest IL",
+  "lat": 42.259,
+  "lon": -87.866,
+  "coord_basis": "estimate from address / present campus",
+  "year": 1942,
+  "demolished": 2018,
+  "height_m": 12,
+  "top_m": 16,
+  "storeys": 3,
+  "plan": {
+   "ew_m": 70,
+   "ns_m": 30,
+   "shape": "long E-W bar with projecting centre pavilion and end wings",
+   "note": "plan and heights ESTIMATED; demolition year approximate and not confirmed"
+  },
+  "description": "Stanley Anderson design modelled on the Georgian 'Westmoreland' mansion: red brick, white wood trim, white pedimented entrance, slate-grey hipped roof with dormers and tall brick end chimneys, white cupola (estimated). Stood in open former farm land just west of the line north of Deerpath.",
+  "side_of_track": "west",
+  "distance_m": 350,
+  "confidence": 3,
+  "sources": [
+   "https://www.nm.org/about-us/history/northwestern-medicine-lake-forest-hospital-history",
+   "https://www.lfpf.org/?p=1804",
+   "https://en.wikipedia.org/wiki/Northwestern_Lake_Forest_Hospital"
+  ],
+  "tiers": [
+   {
+    "from_m": 0,
+    "to_m": 12.0,
+    "ew_m": 70.0,
+    "ns_m": 30.0,
+    "offset_east_m": 0,
+    "offset_south_m": 0,
+    "shape": "box",
+    "note": "main mass from plan and height [mostly estimated: see plan.note]"
+   },
+   {
+    "from_m": 12.0,
+    "to_m": 16.0,
+    "ew_m": 6.6,
+    "ns_m": 6.6,
+    "offset_east_m": 0,
+    "offset_south_m": 0,
+    "shape": "box",
+    "note": "tower, cupola or chimney [form estimated]"
+   }
+  ],
+  "colours": {
+   "walls": [
+    0.62,
+    0.3,
+    0.25
+   ],
+   "note": "by the description; not from a 1950 photograph"
+  },
+  "lit_at_night": "Not known."
+ },
+ {
+  "rank": 11,
+  "name": "Zion Hotel (Elijah Hospice)",
+  "name_today": "site: Zion carillon / park",
+  "address": "Sheridan Rd and 26th St, Zion IL",
+  "lat": 42.4458,
+  "lon": -87.828,
+  "coord_basis": "OSM (carillon monument way 966547276 on the hotel site)",
+  "year": 1902,
+  "demolished": 1979,
+  "height_m": 14,
+  "top_m": 22,
+  "storeys": 3,
+  "plan": {
+   "ew_m": 105,
+   "ns_m": 45,
+   "shape": "very long 3-storey frame block with central and end pavilions",
+   "note": "plan and heights ESTIMATED from photographs (340 rooms)"
+  },
+  "description": "Built by John Alexander Dowie; said to be the world's largest balloon-frame building. Three storeys of white/cream clapboard with continuous verandas, mansard-like roof with dormers, central pavilion carrying a silver-grey dome and smaller corner turrets. Biggest building in Zion in 1950.",
+  "side_of_track": "east",
+  "distance_m": 1480,
+  "confidence": 4,
+  "sources": [
+   "https://lakecountyhistory.blogspot.com/2010/01/zion-hotel-dome.html",
+   "https://www.hmdb.org/m.asp?m=38186"
+  ],
+  "tiers": [
+   {
+    "from_m": 0,
+    "to_m": 14.0,
+    "ew_m": 105.0,
+    "ns_m": 45.0,
+    "offset_east_m": 0,
+    "offset_south_m": 0,
+    "shape": "box",
+    "note": "main mass from plan and height [mostly estimated: see plan.note]"
+   },
+   {
+    "from_m": 14.0,
+    "to_m": 22.0,
+    "ew_m": 9.9,
+    "ns_m": 9.9,
+    "offset_east_m": 0,
+    "offset_south_m": 0,
+    "shape": "box",
+    "note": "tower, cupola or chimney [form estimated]"
+   }
+  ],
+  "colours": {
+   "walls": [
+    0.8,
+    0.78,
+    0.7
+   ],
+   "note": "by the description; not from a 1950 photograph"
+  },
+  "lit_at_night": "Not known."
+ },
+ {
+  "rank": 12,
+  "name": "Shiloh House",
+  "name_today": "Shiloh House museum (Zion Historical Society)",
+  "address": "1300 Shiloh Blvd, Zion IL",
+  "lat": 42.4497,
+  "lon": -87.8323,
+  "coord_basis": "geocoded address (estimate)",
+  "year": 1902,
+  "demolished": null,
+  "height_m": 11,
+  "top_m": 15,
+  "storeys": 3,
+  "plan": {
+   "ew_m": 20,
+   "ns_m": 25,
+   "shape": "compact mansion with corner tower",
+   "note": "plan and heights ESTIMATED"
+  },
+  "description": "Dowie's 25-room house, 1902-03: red-brown brick lower floors, half-timbered/stucco gables, steep green/red tile roof with many gables, octagonal corner tower. Swiss-chalet flavour.",
+  "side_of_track": "east",
+  "distance_m": 1130,
+  "confidence": 4,
+  "sources": [
+   "https://en.wikipedia.org/wiki/Shiloh_House_(Zion,_Illinois)",
+   "https://npgallery.nps.gov/AssetDetail/NRIS/80001382"
+  ],
+  "tiers": [
+   {
+    "from_m": 0,
+    "to_m": 11.0,
+    "ew_m": 20.0,
+    "ns_m": 25.0,
+    "offset_east_m": 0,
+    "offset_south_m": 0,
+    "shape": "box",
+    "note": "main mass from plan and height [mostly estimated: see plan.note]"
+   },
+   {
+    "from_m": 11.0,
+    "to_m": 15.0,
+    "ew_m": 4.4,
+    "ns_m": 4.4,
+    "offset_east_m": 0,
+    "offset_south_m": 0,
+    "shape": "box",
+    "note": "tower, cupola or chimney [form estimated]"
+   }
+  ],
+  "colours": {
+   "walls": [
+    0.66,
+    0.36,
+    0.28
+   ],
+   "note": "by the description; not from a 1950 photograph"
+  },
+  "lit_at_night": "Not known."
+ },
+ {
+  "rank": 13,
+  "name": "Zion-Benton Township High School",
+  "name_today": "New Tech High at Zion-Benton East",
+  "address": "1634 23rd St, Zion IL",
+  "lat": 42.4548,
+  "lon": -87.8337,
+  "coord_basis": "OSM building way 360892447",
+  "year": 1939,
+  "demolished": null,
+  "height_m": 13,
+  "top_m": 16,
+  "storeys": 3,
+  "plan": {
+   "ew_m": 110,
+   "ns_m": 80,
+   "shape": "E-shaped block",
+   "note": "year, plan and heights ESTIMATED / not verified"
+  },
+  "description": "Late-1930s 2-3 storey buff brick school with stone-trimmed central entrance pavilion, flat roof, gym wing.",
+  "side_of_track": "east",
+  "distance_m": 1010,
+  "confidence": 2,
+  "sources": [
+   "https://www.openstreetmap.org/way/360892447"
+  ],
+  "tiers": [
+   {
+    "from_m": 0,
+    "to_m": 13.0,
+    "ew_m": 110.0,
+    "ns_m": 80.0,
+    "offset_east_m": 0,
+    "offset_south_m": 0,
+    "shape": "box",
+    "note": "main mass from plan and height [mostly estimated: see plan.note]"
+   },
+   {
+    "from_m": 13.0,
+    "to_m": 16.0,
+    "ew_m": 17.6,
+    "ns_m": 17.6,
+    "offset_east_m": 0,
+    "offset_south_m": 0,
+    "shape": "box",
+    "note": "tower, cupola or chimney [form estimated]"
+   }
+  ],
+  "colours": {
+   "walls": [
+    0.66,
+    0.4,
+    0.3
+   ],
+   "note": "by the description; not from a 1950 photograph"
+  },
+  "lit_at_night": "Not known."
+ },
+ {
+  "rank": 14,
+  "name": "Hotel Waukegan",
+  "name_today": "Hotel Waukegan (NRHP)",
+  "address": "102 Washington St, Waukegan IL",
+  "lat": 42.35972,
+  "lon": -87.83,
+  "coord_basis": "Wikipedia coordinates",
+  "year": 1927,
+  "demolished": null,
+  "height_m": 40,
+  "top_m": 40,
+  "storeys": 12,
+  "plan": {
+   "ew_m": 20,
+   "ns_m": 35,
+   "shape": "slab tower",
+   "note": "height 132 ft / 12 storeys per NRHP; plan estimated"
+  },
+  "description": "Tallest building in Waukegan: 12-storey Renaissance Revival tower, buff brick shaft with cream terra-cotta base, quoins and elaborate top storeys, flat roof. Skyline marker 1.3 km east of Edison Court down Washington St.",
+  "side_of_track": "east",
+  "distance_m": 1320,
+  "confidence": 4,
+  "sources": [
+   "https://en.wikipedia.org/wiki/Hotel_Waukegan"
+  ],
+  "tiers": [
+   {
+    "from_m": 0,
+    "to_m": 40.0,
+    "ew_m": 20.0,
+    "ns_m": 35.0,
+    "offset_east_m": 0,
+    "offset_south_m": 0,
+    "shape": "box",
+    "note": "main mass from plan and height [mostly estimated: see plan.note]"
+   }
+  ],
+  "colours": {
+   "walls": [
+    0.7,
+    0.48,
+    0.36
+   ],
+   "note": "by the description; not from a 1950 photograph"
+  },
+  "lit_at_night": "Not known."
+ },
+ {
+  "rank": 15,
+  "name": "Waukegan Building",
+  "name_today": "The Waukegan Building",
+  "address": "4 S Genesee St, Waukegan IL",
+  "lat": 42.3593,
+  "lon": -87.8318,
+  "coord_basis": "OSM building way 799592973/'The Waukegan Building'",
+  "year": 1925,
+  "demolished": null,
+  "height_m": 30,
+  "top_m": 30,
+  "storeys": 8,
+  "plan": {
+   "ew_m": 41,
+   "ns_m": 43,
+   "shape": "square office block",
+   "note": "plan from OSM bbox; height estimated from 8 storeys (OSM tags 24 m)"
+  },
+  "description": "Waukegan's 'first skyscraper', March 1925: 8-storey buff brick and terra-cotta office block, flat roof with cornice.",
+  "side_of_track": "east",
+  "distance_m": 1170,
+  "confidence": 4,
+  "sources": [
+   "https://en.wikipedia.org/wiki/Waukegan_Building"
+  ],
+  "tiers": [
+   {
+    "from_m": 0,
+    "to_m": 30.0,
+    "ew_m": 41.0,
+    "ns_m": 43.0,
+    "offset_east_m": 0,
+    "offset_south_m": 0,
+    "shape": "box",
+    "note": "main mass from plan and height [mostly estimated: see plan.note]"
+   }
+  ],
+  "colours": {
+   "walls": [
+    0.76,
+    0.72,
+    0.64
+   ],
+   "note": "by the description; not from a 1950 photograph"
+  },
+  "lit_at_night": "Not known."
+ },
+ {
+  "rank": 16,
+  "name": "Karcher Hotel",
+  "name_today": "Karcher Artspace Lofts",
+  "address": "405 Washington St, Waukegan IL",
+  "lat": 42.3594,
+  "lon": -87.8343,
+  "coord_basis": "geocoded address (estimate)",
+  "year": 1928,
+  "demolished": null,
+  "height_m": 30,
+  "top_m": 32,
+  "storeys": 9,
+  "plan": {
+   "ew_m": 18,
+   "ns_m": 40,
+   "shape": "narrow slab, 3 bays wide",
+   "note": "plan and height ESTIMATED from 9 storeys"
+  },
+  "description": "9-storey, 140-room hotel: red-brown brick shaft over cream terra-cotta two-storey base, terra-cotta ornament at the top, flat roof. Closest of the downtown tall buildings to the line.",
+  "side_of_track": "east",
+  "distance_m": 960,
+  "confidence": 4,
+  "sources": [
+   "https://en.wikipedia.org/wiki/Karcher_Hotel"
+  ],
+  "tiers": [
+   {
+    "from_m": 0,
+    "to_m": 30.0,
+    "ew_m": 18.0,
+    "ns_m": 40.0,
+    "offset_east_m": 0,
+    "offset_south_m": 0,
+    "shape": "box",
+    "note": "main mass from plan and height [mostly estimated: see plan.note]"
+   },
+   {
+    "from_m": 30.0,
+    "to_m": 32.0,
+    "ew_m": 3.96,
+    "ns_m": 3.96,
+    "offset_east_m": 0,
+    "offset_south_m": 0,
+    "shape": "box",
+    "note": "tower, cupola or chimney [form estimated]"
+   }
+  ],
+  "colours": {
+   "walls": [
+    0.72,
+    0.62,
+    0.48
+   ],
+   "note": "by the description; not from a 1950 photograph"
+  },
+  "lit_at_night": "Not known."
+ },
+ {
+  "rank": 17,
+  "name": "Lake County Courthouse (1878)",
+  "name_today": "site of Lake County Courthouse tower complex",
+  "address": "County St at Washington St, Waukegan IL",
+  "lat": 42.3598,
+  "lon": -87.8333,
+  "coord_basis": "estimate from present courthouse (OSM way 799592963)",
+  "year": 1878,
+  "demolished": 1967,
+  "height_m": 16,
+  "top_m": 35,
+  "storeys": 3,
+  "plan": {
+   "ew_m": 30,
+   "ns_m": 40,
+   "shape": "rectangular block with central tower",
+   "note": "ALL dimensions estimated; demolition date from memory, not verified"
+  },
+  "description": "Victorian courthouse: cream/buff brick and stone, mansard roof, tall central clock tower with domed cap (est. 35 m) on the courthouse square.",
+  "side_of_track": "east",
+  "distance_m": 1040,
+  "confidence": 2,
+  "sources": [
+   "https://lakecountyhistory.blogspot.com/"
+  ],
+  "tiers": [
+   {
+    "from_m": 0,
+    "to_m": 16.0,
+    "ew_m": 30.0,
+    "ns_m": 40.0,
+    "offset_east_m": 0,
+    "offset_south_m": 0,
+    "shape": "box",
+    "note": "main mass from plan and height [mostly estimated: see plan.note]"
+   },
+   {
+    "from_m": 16.0,
+    "to_m": 35.0,
+    "ew_m": 6.6,
+    "ns_m": 6.6,
+    "offset_east_m": 0,
+    "offset_south_m": 0,
+    "shape": "box",
+    "note": "tower, cupola or chimney [form estimated]"
+   }
+  ],
+  "colours": {
+   "walls": [
+    0.62,
+    0.34,
+    0.27
+   ],
+   "note": "by the description; not from a 1950 photograph"
+  },
+  "lit_at_night": "Not known."
+ },
+ {
+  "rank": 30,
+  "name": "St. Mary's Mission Seminary, Techny (Society of the Divine Word)",
+  "name_today": "Techny Towers conference centre / Chapel of the Holy Spirit",
+  "address": "2001 Waukegan Rd, Techny (Northbrook) IL",
+  "lat": 42.1163,
+  "lon": -87.8088,
+  "coord_basis": "estimate from address",
+  "year": 1923,
+  "demolished": null,
+  "height_m": 20,
+  "top_m": 45,
+  "storeys": 4,
+  "plan": {
+   "ew_m": 150,
+   "ns_m": 120,
+   "shape": "large quadrangle with twin-towered chapel",
+   "note": "dimensions and tower height ESTIMATED; beyond 1.5 km but tall and across open farm land in 1950"
+  },
+  "description": "Big 4-storey red/brown brick seminary with steep roofs and a chapel with twin towers (est. 45 m) - a known landmark of the flat Skokie valley farmland west of the line between Willow and Dundee roads.",
+  "side_of_track": "west",
+  "distance_m": 2100,
+  "confidence": 2,
+  "sources": [
+   "https://encyclopedia.chicagohistory.org/pages/34.html"
+  ],
+  "tiers": [
+   {
+    "from_m": 0,
+    "to_m": 20.0,
+    "ew_m": 150.0,
+    "ns_m": 120.0,
+    "offset_east_m": 0,
+    "offset_south_m": 0,
+    "shape": "box",
+    "note": "main mass from plan and height [mostly estimated: see plan.note]"
+   },
+   {
+    "from_m": 20.0,
+    "to_m": 45.0,
+    "ew_m": 4.5,
+    "ns_m": 4.5,
+    "offset_east_m": 0,
+    "offset_south_m": 0,
+    "shape": "box",
+    "note": "tower, cupola or chimney [form estimated]"
+   }
+  ],
+  "colours": {
+   "walls": [
+    0.62,
+    0.32,
+    0.26
+   ],
+   "note": "by the description; not from a 1950 photograph"
+  },
+  "lit_at_night": "Not known."
+ },
+ {
+  "rank": 31,
+  "name": "Waukegan Generating Station (Public Service Co. of Northern Illinois)",
+  "name_today": "Waukegan Generating Station (retired)",
+  "address": "401 E Greenwood Ave, Waukegan IL",
+  "lat": 42.383,
+  "lon": -87.8135,
+  "coord_basis": "estimate",
+  "year": 1923,
+  "demolished": null,
+  "height_m": 35,
+  "top_m": 75,
+  "storeys": 6,
+  "plan": {
+   "ew_m": 120,
+   "ns_m": 150,
+   "shape": "large boiler/turbine hall with row of stacks",
+   "note": "ALL dimensions estimated; far (about 2.7 km) but stacks visible over the lake plain"
+  },
+  "description": "Insull's lakefront power station, first unit 1923 with later units to 1931 by 1950: massive dark red brick turbine and boiler houses with tall arched windows, a row of steel/brick stacks (est. 75 m), coal pile and conveyor. Source of the transmission line that follows the railroad.",
+  "side_of_track": "east",
+  "distance_m": 2670,
+  "confidence": 2,
+  "sources": [
+   "https://en.wikipedia.org/wiki/Waukegan_Generating_Station"
+  ],
+  "tiers": [
+   {
+    "from_m": 0,
+    "to_m": 35.0,
+    "ew_m": 120.0,
+    "ns_m": 150.0,
+    "offset_east_m": 0,
+    "offset_south_m": 0,
+    "shape": "box",
+    "note": "main mass from plan and height [mostly estimated: see plan.note]"
+   },
+   {
+    "from_m": 35.0,
+    "to_m": 75.0,
+    "ew_m": 5.0,
+    "ns_m": 5.0,
+    "offset_east_m": 0,
+    "offset_south_m": 0,
+    "shape": "box",
+    "note": "tower, cupola or chimney [form estimated]"
+   }
+  ],
+  "colours": {
+   "walls": [
+    0.6,
+    0.34,
+    0.28
+   ],
+   "note": "by the description; not from a 1950 photograph"
+  },
+  "lit_at_night": "Not known."
+ },
+ {
+  "rank": 34,
+  "name": "Great Lakes Naval Hospital, main building (Building 1H)",
+  "name_today": "Building 1H, Naval Station Great Lakes",
+  "address": "Great Lakes IL (east side, south of Pettibone Creek ravine)",
+  "lat": 42.3081,
+  "lon": -87.8364,
+  "coord_basis": "OSM building way 1072446807",
+  "year": 1909,
+  "demolished": null,
+  "height_m": 13,
+  "top_m": 16,
+  "storeys": 3,
+  "plan": {
+   "ew_m": 60,
+   "ns_m": 40,
+   "shape": "E-plan",
+   "note": "plan and heights estimated"
+  },
+  "description": "Jarvis Hunt red brick 3-storey hospital block with limestone trim and hipped roof, matching the main station buildings.",
+  "side_of_track": "east",
+  "distance_m": 850,
+  "confidence": 3,
+  "sources": [
+   "https://www.openstreetmap.org/way/1072446807",
+   "https://en.wikipedia.org/wiki/Naval_Station_Great_Lakes"
+  ],
+  "tiers": [
+   {
+    "from_m": 0,
+    "to_m": 13.0,
+    "ew_m": 60.0,
+    "ns_m": 40.0,
+    "offset_east_m": 0,
+    "offset_south_m": 0,
+    "shape": "box",
+    "note": "main mass from plan and height [mostly estimated: see plan.note]"
+   },
+   {
+    "from_m": 13.0,
+    "to_m": 16.0,
+    "ew_m": 8.8,
+    "ns_m": 8.8,
+    "offset_east_m": 0,
+    "offset_south_m": 0,
+    "shape": "box",
+    "note": "tower, cupola or chimney [form estimated]"
+   }
+  ],
+  "colours": {
+   "walls": [
+    0.62,
+    0.3,
+    0.25
+   ],
+   "note": "by the description; not from a 1950 photograph"
+  },
+  "lit_at_night": "Not known."
+ },
+ {
+  "rank": 35,
+  "name": "Great Lakes Naval Training Station power house and chimney",
+  "name_today": "Power House (Building 11), Naval Station Great Lakes",
+  "address": "harbor side, Great Lakes IL",
+  "lat": 42.3135,
+  "lon": -87.8322,
+  "coord_basis": "OSM building way 333742969",
+  "year": 1906,
+  "demolished": null,
+  "height_m": 15,
+  "top_m": 50,
+  "storeys": 2,
+  "plan": {
+   "ew_m": 40,
+   "ns_m": 60,
+   "shape": "rectangular hall",
+   "note": "plan, heights and chimney ESTIMATED"
+  },
+  "description": "Red brick power house at the foot of the bluff by the harbor with a tall brick chimney (est. 50 m) that shows above the bluff beside the clock tower.",
+  "side_of_track": "east",
+  "distance_m": 1070,
+  "confidence": 2,
+  "sources": [
+   "https://www.openstreetmap.org/way/333742969"
+  ],
+  "tiers": [
+   {
+    "from_m": 0,
+    "to_m": 15.0,
+    "ew_m": 40.0,
+    "ns_m": 60.0,
+    "offset_east_m": 0,
+    "offset_south_m": 0,
+    "shape": "box",
+    "note": "main mass from plan and height [mostly estimated: see plan.note]"
+   },
+   {
+    "from_m": 15.0,
+    "to_m": 50.0,
+    "ew_m": 5.0,
+    "ns_m": 5.0,
+    "offset_east_m": 0,
+    "offset_south_m": 0,
+    "shape": "box",
+    "note": "tower, cupola or chimney [form estimated]"
+   }
+  ],
+  "colours": {
+   "walls": [
+    0.6,
+    0.32,
+    0.26
+   ],
+   "note": "by the description; not from a 1950 photograph"
+  },
+  "lit_at_night": "Not known."
+ },
+ {
+  "rank": 36,
+  "name": "Lake Bluff Village Hall",
+  "name_today": "Lake Bluff Village Hall",
+  "address": "40 E Center Ave, Lake Bluff IL",
+  "lat": 42.2791,
+  "lon": -87.84402,
+  "coord_basis": "OSM building way 1298848746",
+  "year": 1905,
+  "demolished": null,
+  "height_m": 10,
+  "top_m": 14,
+  "storeys": 2,
+  "plan": {
+   "ew_m": 23,
+   "ns_m": 20,
+   "shape": "compact block with cupola",
+   "note": "plan from OSM; heights estimated"
+  },
+  "description": "Two-storey red brick hall with hipped roof, white trim and small cupola/bell turret, facing the village green east of the station.",
+  "side_of_track": "east",
+  "distance_m": 220,
+  "confidence": 3,
+  "sources": [
+   "https://www.openstreetmap.org/way/1298848746"
+  ],
+  "tiers": [
+   {
+    "from_m": 0,
+    "to_m": 10.0,
+    "ew_m": 23.0,
+    "ns_m": 20.0,
+    "offset_east_m": 0,
+    "offset_south_m": 0,
+    "shape": "box",
+    "note": "main mass from plan and height [mostly estimated: see plan.note]"
+   },
+   {
+    "from_m": 10.0,
+    "to_m": 14.0,
+    "ew_m": 4.4,
+    "ns_m": 4.4,
+    "offset_east_m": 0,
+    "offset_south_m": 0,
+    "shape": "box",
+    "note": "tower, cupola or chimney [form estimated]"
+   }
+  ],
+  "colours": {
+   "walls": [
+    0.7,
+    0.52,
+    0.4
+   ],
+   "note": "by the description; not from a 1950 photograph"
+  },
+  "lit_at_night": "Not known."
+ }
+]

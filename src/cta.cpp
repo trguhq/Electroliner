@@ -200,16 +200,22 @@ static void car_meshes(int type, Mesh& shell, Mesh& inside) {
     shell = mb.finish(); inside = in.finish();
 }
 // what shows at a train's ends after dark: two markers at the roof corners (white ahead, red behind)
+// a soft round glow facing along the car, as on the Electroliner: bright at the lamp, gone at its edge
+static void halo(MeshBuilder& mb, V3 c, double r, Col col, double strength) {
+    V3 n = {0, 0, c.z < 0 ? -1.0 : 1.0};
+    Col in = col, out = col; in.a = (u8)(strength * 255); out.a = 0;
+    u32 v = mb.vert(c, n, in);
+    for (int k = 0; k <= 16; k++) { double a = 2 * PI * k / 16; mb.vert(c + V3{r * m_cos(a), r * m_sin(a), 0}, n, out); }
+    for (int k = 0; k < 16; k++) mb.tri(v, v + 1 + (u32)k, v + 2 + (u32)k, true);
+}
 static Mesh end_glow(bool rear) {
     MeshBuilder mb;
-    Col c = rear ? rgb(1.0, 0.16, 0.10, 0.95) : rgb(1.0, 0.93, 0.70, 0.95), halo = rear ? rgb(1.0, 0.16, 0.10, 0.20) : rgb(1.0, 0.93, 0.70, 0.20);
-    double z = rear ? CAR_L / 2 + 0.02 : -CAR_L / 2 - 0.02;
-    for (int sd = -1; sd <= 1; sd += 2)
-        for (int k = 0; k < 2; k++) {
-            double r = k ? 0.34 : 0.09; V3 o = {sd * 0.92, EAVE + 0.10, z + (rear ? 0.01 : -0.01) * k};
-            if (rear) mb.quad(o + V3{r, -r, 0}, o + V3{-r, -r, 0}, o + V3{-r, r, 0}, o + V3{r, r, 0}, k ? halo : c, true);
-            else mb.quad(o + V3{-r, -r, 0}, o + V3{r, -r, 0}, o + V3{r, r, 0}, o + V3{-r, r, 0}, k ? halo : c, true);
-        }
+    Col c = rear ? rgb(1.0, 0.10, 0.05) : rgb(1.0, 0.93, 0.70), core = rear ? rgb(1.0, 0.35, 0.25) : rgb(1.0, 0.98, 0.88);
+    double z = rear ? CAR_L / 2 + 0.06 : -CAR_L / 2 - 0.06;
+    for (int sd = -1; sd <= 1; sd += 2) {
+        halo(mb, V3{sd * 0.92, EAVE + 0.10, z}, rear ? 0.34 : 0.42, c, 0.75);
+        halo(mb, V3{sd * 0.92, EAVE + 0.10, z + (rear ? 0.01 : -0.01)}, 0.10, core, 1.0);
+    }
     return mb.finish();
 }
 

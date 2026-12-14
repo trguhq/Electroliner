@@ -33,12 +33,17 @@ int main(int argc, char** argv) {
         {"d1_belmont_cab", 110 + BL - HW, CAM_CAB, 0}, {"d2_belmont_high", 380 + BL - HW, CAM_HIGH, 12}, {"d3_addison_side", 1000 + BL - HW, CAM_SIDE, 15}, {"d4_sheridan_curve_high", 1900 + BL - HW, CAM_HIGH, 8},
         {"d5_structure_broad", 2400 + BL - HW, CAM_BROAD, 15}, {"d6_irving_park_cab", 1500 + BL - HW, CAM_CAB, 12}, {"d7_belmont_street_side", 300 + BL - HW, CAM_BROAD, 8}, {"d8_addison_high", 900 + BL - HW, CAM_HIGH, 12},
         {"x1_135_high", 2320, CAM_HIGH, 12}, {"x2_135_cab", 2180, CAM_CAB, 12}, {"x3_135_side", 2330, CAM_SIDE, 12}, {"x4_yard_high", 380, CAM_HIGH, 10},
-        {"x5_graceland_high", 12100 - HW, CAM_HIGH, 10}, {"x6_graceland_cab", 11850 - HW, CAM_CAB, 10}, {"x7_graceland_broad", 12150 - HW, CAM_BROAD, 10}, {"x8_135_high2", 2450, CAM_HIGH, 12},
+        {"x5_graceland_high", 12575 - HW, CAM_HIGH, 10}, {"x6_graceland_cab", 12325 - HW, CAM_CAB, 10}, {"x7_graceland_broad", 12625 - HW, CAM_BROAD, 10}, {"x8_135_high2", 2450, CAM_HIGH, 12},
         {"x9_wire_end_side", 4380, CAM_SIDE, 10}, {"x10_wire_end_cab", 4320, CAM_CAB, 10},
-        {"g1_roosevelt_cab", 180 - HW, CAM_CAB, 0}, {"g2_wabash_high", 1500 - HW, CAM_HIGH, 8}, {"g3_lake_street_broad", 2300 - HW, CAM_BROAD, 8}, {"g4_tower18_high", 2800 - HW, CAM_HIGH, 6},
-        {"g5_river_side", 2990 - HW, CAM_SIDE, 8}, {"g6_mart_cab", 3120 - HW, CAM_CAB, 6}, {"g7_wabash_cab", 1700 - HW, CAM_CAB, 8}, {"g8_loop_overhead", 2100 - HW, CAM_HIGH, 6},
+        {"g1_roosevelt_cab", 655 - HW, CAM_CAB, 0}, {"g2_wabash_high", 1975 - HW, CAM_HIGH, 8}, {"g3_lake_street_broad", 2775 - HW, CAM_BROAD, 8}, {"g4_tower18_high", 3275 - HW, CAM_HIGH, 6},
+        {"g5_river_side", 3465 - HW, CAM_SIDE, 8}, {"g6_mart_cab", 3595 - HW, CAM_CAB, 6}, {"g7_wabash_cab", 2175 - HW, CAM_CAB, 8}, {"g8_loop_overhead", 2575 - HW, CAM_HIGH, 6},
         {"e1_chicago_cab", 110 + CA - HW, CAM_CAB, 0}, {"e2_chicago_high", 320 + CA - HW, CAM_HIGH, 12}, {"e3_sedgwick_side", 1900 + CA - HW, CAM_SIDE, 12}, {"e4_north_avenue_curve_high", 2560 + CA - HW, CAM_HIGH, 8},
         {"e5_armitage_cab", 3500 + CA - HW, CAM_CAB, 12}, {"e6_fullerton_broad", 4450 + CA - HW, CAM_BROAD, 12}, {"e7_portal_high", 3300 + CA - HW, CAM_HIGH, 10}, {"e8_division_broad", 1100 + CA - HW, CAM_BROAD, 12},
+        // north of Dempster Street to the state line
+        {"q1_glenayre_cab", 11150, CAM_CAB, 20}, {"q2_northfield_high", 15000, CAM_HIGH, 20}, {"q3_northbrook_cab", 19350, CAM_CAB, 20}, {"q4_highmoor_bridge_high", 27100, CAM_HIGH, 20},
+        {"q5_lake_bluff_curve_high", 37600, CAM_HIGH, 10}, {"q6_ncj_cab", 41600, CAM_CAB, 8}, {"q7_tenth_street_cab", 44400, CAM_CAB, 20}, {"q8_edison_court_high", 46600, CAM_HIGH, 0},
+        {"q9_zion_cab", 56600, CAM_CAB, 8}, {"q10_zion_high", 56800, CAM_HIGH, 0}, {"q11_state_line_cab", 61200, CAM_CAB, 0}, {"q12_great_lakes_broad", 40500, CAM_BROAD, 20},
+        {"q14_channel_side", 3100, CAM_SIDE, 15}, {"q15_channel_broad", 3150, CAM_BROAD, 15}, {"q16_south_upton_high", 35500, CAM_HIGH, 20}, {"q17_roosevelt_behind_high", 520 - HW, CAM_HIGH, 0},
         {"01_howard_cab", 60, CAM_CAB, 0},          {"02_evanston_cut_cab", 1200, CAM_CAB, 20},
         {"03_evanston_high", 1900, CAM_HIGH, 25},   {"04_channel_bridge_high", 3150, CAM_HIGH, 25},
         {"05_crawford_crossing_cab", 4540, CAM_CAB, 20}, {"06_kostner_high", 5300, CAM_HIGH, 20},
@@ -185,11 +190,30 @@ int main(int argc, char** argv) {
         snprintf(path, sizeof path, "%s/%s.png", dir, k.name);
         if (!png_write(path, soft_pixels(), W, H)) return 1;
     }
+    // other North Shore trains north of Howard: the steel coaches, car 420, the dining car
+    struct Nt { const char* name; double hour; int kind, lead; double camS, camR, camH, lookS; } nts[] = {
+        {"m1_nsl_limited_side", 9.05, 0, 0, -96, 9, 2.4, -112}, {"m2_nsl_front", 9.05, 0, 0, -150, 4.5, 2.2, -118}, {"m3_nsl_420_local", 8.80, 1, 1, -106, 11, 2.5, -94},
+        {"m4_nsl_night", 21.55, 0, 0, -72, 12, 2.6, -96}, {"m5_nsl_inside_look", 9.05, 0, 0, -104, 4.4, 2.7, -90}, {"m6_nsl_diner", 18.14, 0, 2, -106, 11, 2.5, -94},
+        {"m7_nsl_rear", 9.05, 0, 0, -40, -6, 2.4, -70}, {"m8_nsl_high", 9.05, 0, 0, -60, 16, 9, -95},
+    };
+    for (const Nt& k : nts) { if (skip(k.name)) continue;
+        sim_configure(0, 3, 1950, 157, k.hour * 3600, 1);
+        double at = HW + 3000; bool found = false;
+        for (int i = 0; i < NSL_MAX_TRAINS; i++) { const NslTrain& nt = s.nsl.trains[i]; if (nt.live && nt.dir == 1 && nt.kind == k.kind && nt.lead == k.lead && nt.s > HW + 300) { at = nt.s - 120; found = true; break; } }
+        if (!found) printf("%s: no such train on the line at that hour\n", k.name);
+        s.train.s = at; s.train.v = 0;
+        s.camCustom = true; s.camS = k.camS; s.camR = k.camR; s.camH = k.camH; s.lookS = k.lookS; s.lookH = 2.3;
+        world_update(s.world, s.train.s, 0);
+        sim_step(0.001); sim_draw(W, H);
+        char path[512];
+        snprintf(path, sizeof path, "%s/%s.png", dir, k.name);
+        if (!png_write(path, soft_pixels(), W, H)) return 1;
+    }
     sim_other_trains(false);
     struct Tw { const char* name; double at, camS, camR, camH, lookS, lookH, hour; } tws[] = {
         {"x11_dodge_right", HW + 2222, -80, 30, 8, 10, 2, 10}, {"x12_dodge_left", HW + 2222, -80, -30, 8, 10, 2, 10}, {"x13_dodge_above", HW + 2222, -120, 4, 30, 30, 0, 10}, {"x14_yard", HW + 380, -150, 60, 45, 60, 0, 10},
-        {"y1_adams_above", 1545, -45, 0, 38, 10, 0, 11}, {"y2_belmont_above", 9915, -45, 0, 38, 10, 0, 11}, {"y3_wilson_above", 12900, -45, 0, 45, 10, 0, 11}, {"y4_chicago_above", 3965, -45, 0, 38, 10, 0, 11},
-        {"j1_towers_from_wabash", 1500, -260, 120, 40, 200, 70, 10}, {"j2_towers_from_lake_street", 2300, -60, 90, 4, 60, 60, 15}, {"j3_towers_night", 1500, -260, 120, 40, 200, 70, 22}, {"j4_towers_from_van_buren", 1200, -150, -60, 14, 150, 80, 11},
+        {"y1_adams_above", 2020, -45, 0, 38, 10, 0, 11}, {"y2_belmont_above", 10385, -45, 0, 38, 10, 0, 11}, {"y3_wilson_above", 13370, -45, 0, 45, 10, 0, 11}, {"y4_chicago_above", 4435, -45, 0, 38, 10, 0, 11},
+        {"j1_towers_from_wabash", 1975, -260, 120, 40, 200, 70, 10}, {"j2_towers_from_lake_street", 2775, -60, 90, 4, 60, 60, 15}, {"j3_towers_night", 1975, -260, 120, 40, 200, 70, 22}, {"j4_towers_from_van_buren", 1675, -150, -60, 14, 150, 80, 11},
     };
     for (const Tw& k : tws) { if (skip(k.name)) continue;
         sim_configure(0, 3, 1950, 157, k.hour * 3600, 1);

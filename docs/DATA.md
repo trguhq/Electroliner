@@ -39,7 +39,8 @@ The scene is meant to stand for about 1950.
 - **North of Dempster** the track is gone and today's map has no crossings to read,
   so the through streets that meet the old right-of-way on the level are taken as
   grade crossings: Dempster Street, Gross Point Road, Church Street, Golf Road.
-  Harmswoods (opened 6/5/26) is placed just south of Old Orchard Road, then Harrison
+  (Superseded: Harmswoods is now placed at Golf Road, then Simpson Street, where the timetable's
+  mileage and CERA track map 1 put it.) Harmswoods (opened 6/5/26) was placed just south of Old Orchard Road, then Harrison
   Street, from CERA track map 1; its platforms, shelter and lot are guesses. The
   ground is today's, so anything regraded since 1963 is wrong. No block signals are
   placed north of Dempster yet.
@@ -295,3 +296,50 @@ Loop, on chicagology.com, gives that figure), which puts the rails about 21 ft (
 Its form follows colour photographs supplied by the project owner: brown-painted steel,
 curved knee braces, plank walks and timber railings outside the outer tracks. Street lamps
 likewise: twin pendant lanterns on a post downtown, a curved arm on a taller pole elsewhere.
+
+## Dempster Street to the Illinois-Wisconsin line (Skokie Valley Route and Milwaukee Division)
+
+- **Alignment:** `data/raw/extension_harmswoods_stateline.csv`: the centre line of today's
+  OpenStreetMap (ODbL) abandoned-railway and path ways along the old right-of-way (see
+  `docs/north_research.md` for the ways), decimated. `tools/build_route.py` drops points less
+  than 15 m off the chord and rounds the remaining corners (Gaussian of 80 m), because the
+  paths jog at road crossings where the railway ran straight. The curve at Lake Bluff and the
+  reverse curve at North Chicago Junction are as the map's ways give them, smoothed: ASSUMED
+  in detail.
+- **Straights (whole line):** map nodes less than 1.2 m ('L') or 2.5 m (Skokie Valley) off the
+  chord between the nodes kept either side are moved onto it, so tangent track has no S-bends.
+- **Heights:** USGS 3D Elevation Program rasters in eleven bands (`build/north2/dem_n*.tif`,
+  not committed), with longer vertical curves north of Old Orchard Road (sigma 150 m), since
+  today's ground there includes ramps and an expressway on the roadbed.
+- **Ground grid:** stored row by row, only the columns within 1.2 km west and 3 km east of
+  the line.
+- **Streets, footprints, parks, cemeteries, water, school grounds, power lines:** OpenStreetMap
+  (ODbL), a strip three map tiles wide fetched through the OSM API, 2026-12-14.
+- **Years built:** Cook County Assessor as before (Niles, New Trier and Northfield
+  townships); Lake County, Illinois GIS tax-parcel layer (`improve_year_built`: houses
+  only; attribution to Lake County, Illinois GIS; terms not verified). A building with no
+  year is kept, rated 1 or 2, if at least 60% of the dated lots within 180 m were built on by
+  1952 and it is under 1,500 m2.
+- **Side streets later than 1950:** outside the city a residential street piece with no
+  kept building within 75 m of at least 15% of its length is left out, unless it runs
+  straight for 450 m or more.
+- **Stations:** places and names from the timetable of 5 June 1949 and
+  `docs/north_research.md`. The buildings are one generic stucco-and-tile model; North
+  Chicago Junction, Edison Court and Zion are generic stops. ASSUMED forms.
+- **Signals:** three-light colour-light heads on aluminium masts (Railway Signaling, June
+  1938: 55 signals Howard to North Chicago); one every 1,200 m north of Main Street is
+  ASSUMED. On the 'L': spacing boards only (no block signals in 1950), one every 180 m ASSUMED.
+- **Other tracks:** as elsewhere from OpenStreetMap, compared by eye with CERA Bulletin 107
+  track maps 1 and 2 (scans at trainweb.us, reference only, not committed). Left out: the
+  map's copy of our own roadbed; the North Shore & Western (removed by 1936); pieces under
+  200 m that touch nothing; groups under 800 m that neither meet the route nor each other.
+  Put back: the C&NW's track beside ours from Dempster Street to the county line, 16 m to
+  the left: ASSUMED distance. The sidings and team tracks the CERA maps name are NOT yet drawn.
+- **Landmarks:** `data/prominent_north.json`, 17 buildings; most sizes are estimates (see
+  each entry's notes).
+- **North Shore steel cars** (`src/nsl.cpp`): overall dimensions from the CERA bulletin's
+  table for car 420; window layouts NOT measured. Service pattern ASSUMED hourly from the
+  minutes of trains 401 and 701.
+- **North Shore Channel viaduct:** deck truss of 130 ft on concrete piers and bents
+  elsewhere, after johnmarvigbridges.org; truss depth and panels ASSUMED.
+- `tools/build_scene.py` and `tools/build_branches.py` now need scipy.

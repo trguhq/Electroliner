@@ -10,7 +10,7 @@ typedef double (*LatFn)(const RouteData&, double);
 static LatFn SWEEP_LAT = nullptr;
 // which bridges a bridges-only sweep covers: 0 all, 1 ordinary spans, 2 the long steel elevated structure
 static int SWEEP_SPANS = 0;
-const double LONG_SPAN = 300.0;
+const double LONG_SPAN = 150.0;      // longer than this a bridge is a steel viaduct on bents: the 'L' structure, and the North Shore Channel viaduct of 1925
 static bool on_long_span(const RouteData& rd, double s) {
     for (int i = 0; i < rd.nspans; i++) if (rd.spans[i].kind == SPAN_BRIDGE && s >= rd.spans[i].s0 && s <= rd.spans[i].s1) return rd.spans[i].s1 - rd.spans[i].s0 > LONG_SPAN;
     return false;
@@ -463,6 +463,13 @@ static bool road_points(const World& w, const SceneRoad& road, Vec<V3>& pts, Vec
 }
 // where the streets run near a section, for cutting the ground down to them
 struct RoadCut { float x, z, y, reach; };
+// top of rail of one point of the other tracks: on steel as given; a yard track on the ground as
+// it lies; otherwise as given but never in the ground; and beside the route, the route's height
+static double branch_height(const RouteData& rd, const SceneRail& p) {
+    double gy = world_ground(rd, p.x, p.z) + 0.40, wj = ((p.kind >> 3) & 15) / 15.0;
+    double base = (p.kind & 1) ? p.y : (p.kind & 4) ? gy : m_max((double)p.y, gy);
+    return base + (p.y - base) * wj;
+}
 static void gather_cuts(const World& w, int idx, Vec<RoadCut>& cuts) {
     const SceneData& sc = *w.scene;
     Vec<V3> pts; Vec<double> drop;
@@ -476,6 +483,12 @@ static void gather_cuts(const World& w, int idx, Vec<RoadCut>& cuts) {
         }
     }
     pts.release(); drop.release();
+    // and under the other tracks that lie on the ground (a yard, a siding): the ground is levelled to them
+    for (int i = 0; i < NBRANCH_RAILS; i++) {
+        const SceneRail& p = BRANCH_RAILS[i];
+        if (p.sec < idx - 1 || p.sec > idx + 1 || (p.kind & 1)) continue;
+        cuts.push(RoadCut{p.x, p.z, (float)(branch_height(*w.route, p) - 0.30), -6.5f});      // level for 2.5 m either side, back up by 9.5 m
+    }
 }
 // lower the ground at p to clear any street passing over or close beside it
 static double cut_ground(const Vec<RoadCut>& cuts, double x, double z, double y) {
@@ -560,7 +573,17 @@ static void build_roads(MeshBuilder& mb, MeshBuilder& lt, const World& w, int id
         const SceneRoad& road = sc.roads[r];
         bool bridge = false, overTrack = false;
         if (!road_points(w, road, pts, drop, bridge, overTrack)) continue;
-        if (road.kind == ROAD_WATER) { ribbon(mb, pts.d, pts.n, road.width, 0.06, SE.snow ? rgb(0.66, 0.74, 0.79) : rgb(0.17, 0.27, 0.29), anchor, nullptr, false, Col{}); continue; }
+        if (road.kind == ROAD_WATER) {
+            // water lies level: the lowest ground along each stretch, eased from point to point; green-brown
+            // at the banks and darker in the deep middle
+            Vec<double> lv; for (int i = 0; i < pts.n; i++) { double m = 1e9; for (int k = i - 8; k <= i + 8; k++) if (k >= 0 && k < pts.n) m = m_min(m, pts[k].y); lv.push(m); }
+            for (int i = 0; i < pts.n; i++) { double a = 0; int c = 0; for (int k = i - 4; k <= i + 4; k++) if (k >= 0 && k < pts.n) { a += lv[k]; c++; } pts[i].y = a / c; }
+            lv.release();
+            ribbon(mb, pts.d, pts.n, road.width * 1.15, 0.05, SE.snow ? rgb(0.70, 0.77, 0.81) : rgb(0.27, 0.33, 0.27), anchor, nullptr, false, Col{});
+            ribbon(mb, pts.d, pts.n, road.width * 0.72, 0.09, SE.snow ? rgb(0.64, 0.72, 0.78) : rgb(0.15, 0.24, 0.25), anchor, nullptr, false, Col{});
+            ribbon(mb, pts.d, pts.n, road.width * 0.30, 0.12, SE.snow ? rgb(0.60, 0.69, 0.76) : rgb(0.11, 0.19, 0.22), anchor, nullptr, false, Col{});
+            continue;
+        }
         if (road.kind == ROAD_TRACK) { ribbon(mb, pts.d, pts.n, road.width, 0.07, snowed(rgb(0.44, 0.31, 0.26), 0.6), anchor, nullptr, false, Col{}); continue; }
         if (road.kind == ROAD_PATH) { ribbon(mb, pts.d, pts.n, road.width, 0.07, snowed(rgb(0.55, 0.52, 0.45), 0.6), anchor, nullptr, false, Col{}); continue; }
         double h = hash2(r, 5);
@@ -741,9 +764,27 @@ static void beam(MeshBuilder& mb, V3 a, V3 b, double h, double w, Col c) {
     mb.quad(a - s + u, b - s + u, b + s + u, a + s + u, c); mb.quad(a - s - u, a + s - u, b + s - u, b - s - u, scale(c, 0.6));
     mb.quad(a - s - u, b - s - u, b - s + u, a - s + u, scale(c, 0.85)); mb.quad(b + s - u, a + s - u, a + s + u, b + s + u, scale(c, 0.85));
 }
+static void sbox_w(MeshBuilder& mb, V3 lo, V3 hi, Col c) {
+    V3 a = {lo.x, lo.y, lo.z}, b = {hi.x, lo.y, lo.z}, cc = {hi.x, lo.y, hi.z}, d = {lo.x, lo.y, hi.z}, up = {0, hi.y - lo.y, 0};
+    mb.quad(a, b, b + up, a + up, c); mb.quad(b, cc, cc + up, b + up, c); mb.quad(cc, d, d + up, cc + up, c); mb.quad(d, a, a + up, d + up, c); mb.quad(b + up, cc + up, d + up, a + up, c);
+}
 static void build_fixtures(MeshBuilder& mb, const RouteData& rd, V3 anchor, double s0) {
     double s1 = s0 + SECTION_LEN;
     Col steel = rgb(0.30, 0.32, 0.33), copper = rgb(0.24, 0.20, 0.16), wood = rgb(0.30, 0.24, 0.18), rust = rgb(0.36, 0.25, 0.19);
+    // The 'L' had no block signals in 1950: trains ran on sight, spaced by "spacing boards" (a
+    // 4 ft post with a white diamond and a black disc at its centre, a lamp below). Their
+    // form is from chicago-l.org; one every 180 m, outside our track, is ASSUMED.
+    for (double s = m_floor(s0 / 180) * 180 + 90; s < s1 && s < ROUTE_HOWARD - 200; s += 180) {
+        if (s < s0 || s < 30) continue;
+        Frame f = route_frame(rd, s);
+        V3 o = f.p + f.r * 1.95 - anchor;
+        post(mb, o - V3{0, 0.2, 0}, 1.25, 0.035, rgb(0.20, 0.22, 0.21));
+        V3 c = o + V3{0, 1.25, 0} - f.t * 0.04, u = {0, 0.21, 0}, r = f.r * 0.21;
+        mb.quad(c - u, c + r, c + u, c - r, rgb(0.92, 0.92, 0.88));
+        V3 c2 = c - f.t * 0.01; double q = 0.07;
+        mb.quad(c2 - V3{0, q, 0}, c2 + f.r * q, c2 + V3{0, q, 0}, c2 - f.r * q, rgb(0.05, 0.05, 0.06));
+        sbox_w(mb, o + V3{-0.04, 0.86, -0.04}, o + V3{0.04, 0.96, 0.04}, rgb(0.95, 0.90, 0.72, 0));      // its lamp
+    }
     if (s0 < third_rail_end()) {
         // third rail outside each track (CTA practice: uncovered, beside the running rail)
         for (int k = -1; k < ROUTE_TRACKS; k++) {
@@ -869,9 +910,49 @@ static void build_fixtures(MeshBuilder& mb, const RouteData& rd, V3 anchor, doub
             // or alley below, a cross girder over them, knee braces. Generic 'L' practice; the
             // columns' real places are not known.
             const double bay = 15.24; Col lsteel = rgb(0.27, 0.21, 0.17), timberc = snowed(rgb(0.36, 0.30, 0.24), 0.4);      // steel in a dull brown paint, as colour photographs of the 1950s show it
+            // The viaduct over the North Shore Channel (1925, 835 ft): deck girders on steel bents and
+            // towers, and over the water a 130 ft double-intersection Warren deck truss on concrete
+            // piers (johnmarvigbridges.org). The truss's depth and panel lengths are ASSUMED.
+            double sw = -1, depth = 0;
+            if (sp.s0 > ROUTE_HOWARD) {
+                double low = 1e9;
+                for (double q = sp.s0 + 30; q < sp.s1 - 30; q += 5) { double gy = m_min(strip_height(rd, q, 4), strip_height(rd, q, route_left(rd, q) - 4)); if (gy < low) { low = gy; sw = q; } }
+                depth = sw > 0 ? m_min(5.6, route_frame(rd, sw).p.y - low - 4.0) : 0;
+                if (depth < 2.5) sw = -1;
+            }
+            if (sw > s0 && sw <= s1) {
+                const double half = 19.8; const int NP = 8;
+                for (int e = -1; e <= 1; e += 2) {                                 // the two piers
+                    Frame f = route_frame(rd, sw + e * half);
+                    double y1 = f.p.y - 2.0 - depth * 0.15, y0 = m_min(strip_height(rd, sw + e * half, 4), strip_height(rd, sw + e * half, route_left(rd, sw) - 4)) - 2.0;
+                    V3 c = f.p - anchor, l = f.r * (route_left(rd, sw) - 3.2), r = f.r * 3.2, t = f.t * 1.1;
+                    V3 q4[4] = {c + l - t, c + r - t, c + r + t, c + l + t};
+                    for (int k = 0; k < 4; k++) { V3 a = q4[k], b = q4[(k + 1) % 4]; a.y = b.y = y0 - anchor.y; V3 a1 = a, b1 = b; a1.y = b1.y = y1 - anchor.y; mb.quad(b, a, a1, b1, scale(conc, k & 1 ? 0.85 : 1.0)); }
+                    mb.quad(V3{q4[0].x, y1 - anchor.y, q4[0].z}, V3{q4[1].x, y1 - anchor.y, q4[1].z}, V3{q4[2].x, y1 - anchor.y, q4[2].z}, V3{q4[3].x, y1 - anchor.y, q4[3].z}, conc);
+                }
+                for (int side = 0; side < 2; side++) {                             // a truss under each side of the deck
+                    V3 top[NP + 1], bot[NP + 1];
+                    for (int k = 0; k <= NP; k++) {
+                        Frame f = route_frame(rd, sw - half + 2 * half * k / NP);
+                        V3 o = f.p + f.r * (side ? route_left(rd, sw) - 1.6 : 1.6) - anchor;
+                        top[k] = o + V3{0, -2.0, 0}; bot[k] = o + V3{0, -2.0 - depth, 0};
+                    }
+                    for (int k = 0; k < NP; k++) {
+                        beam(mb, top[k], top[k + 1], 0.22, 0.16, lsteel); beam(mb, bot[k], bot[k + 1], 0.20, 0.16, lsteel);
+                        beam(mb, top[k], bot[k + 1], 0.10, 0.10, lsteel); beam(mb, bot[k], top[k + 1], 0.10, 0.10, lsteel);      // the two systems of diagonals
+                    }
+                    for (int k = 0; k <= NP; k++) beam(mb, bot[k] + V3{0, 0.1, 0}, top[k] - V3{0, 0.1, 0}, 0.0, 0.0, lsteel), post(mb, bot[k], depth, 0.09, lsteel);
+                }
+                for (int k = 0; k <= NP; k++) {                                    // cross frames between the trusses
+                    Frame f = route_frame(rd, sw - half + 2 * half * k / NP);
+                    V3 a = f.p + f.r * 1.6 - anchor + V3{0, -2.0 - depth, 0}, b = f.p + f.r * (route_left(rd, sw) - 1.6) - anchor + V3{0, -2.0 - depth, 0};
+                    beam(mb, a, b, 0.10, 0.10, lsteel); beam(mb, a + V3{0, depth, 0}, b, 0.07, 0.07, lsteel);
+                }
+            }
             for (int q = (int)m_floor((sp.s0 + 8) / bay) + 1; q * bay < sp.s1 - 8; q++) {
                 double s = q * bay;
                 if (s <= s0 || s > s1) continue;
+                if (sw > 0 && m_abs(s - sw) < 19.0) continue;                      // the truss spans the water: no bents there
                 Frame f = route_frame(rd, s);
                 double left = route_left(rd, s), under = f.p.y - 2.0;
                 int nc = 2 + (int)(-left / 7.5);
@@ -944,11 +1025,7 @@ static void build_branches(MeshBuilder& mb, const World& w, int idx, V3 anchor) 
     const Col bal = snowed(gravelB ? rgb(0.68, 0.63, 0.52) : rgb(0.50, 0.48, 0.45), 0.5), balLo = snowed(gravelB ? rgb(0.58, 0.54, 0.44) : rgb(0.43, 0.41, 0.38), 0.5);
     const Col head = rgb(0.62, 0.63, 0.66), web = rgb(0.33, 0.22, 0.16), lsteel = rgb(0.27, 0.21, 0.17), bank = bankc();
     V3 up = {0, 1, 0};
-    auto height = [&](const SceneRail& p) {
-        double gy = world_ground(rd, p.x, p.z) + 0.40, wj = ((p.kind >> 3) & 15) / 15.0;
-        double base = (p.kind & 1) ? p.y : (p.kind & 4) ? gy : m_max((double)p.y, gy);
-        return base + (p.y - base) * wj;
-    };
+    auto height = [&](const SceneRail& p) { return branch_height(rd, p); };
     auto pos = [&](const SceneRail& p) { return V3{p.x, height(p), p.z}; };
     auto flatdir = [&](V3 d) { d.y = 0; double l = m_sqrt(dot(d, d)); return l < 1e-4 ? V3{0, 0, 0} : d * (1 / l); };
     for (int i = 0; i < NBRANCH_RAILS; i++) {
@@ -972,6 +1049,32 @@ static void build_branches(MeshBuilder& mb, const World& w, int idx, V3 anchor) 
             u32 v = mb.vert(at(0, l0, y0), n, c0); mb.vert(at(0, l1, y1), n, c1); mb.vert(at(1, l1, y1), n, c1); mb.vert(at(1, l0, y0), n, c0);
             mb.tri(v, v + 2, v + 1); mb.tri(v, v + 3, v + 2);
         };
+        // an end that meets nothing: the ballast tapers off beyond it, and where flagged a bumping post stands across the rails
+        for (int end = 0; end < 2; end++) {
+            const SceneRail& ep = end ? q : p;
+            if (!(ep.kind & 256) || (end ? q.next >= 0 : (i > 0 && BRANCH_RAILS[i - 1].next == i))) continue;
+            V3 e = end ? b : a, out = end ? tb : ta * -1.0, rr = end ? rb : ra;
+            if (!onSteel) {
+                double hw2 = (yard ? 2.1 : 1.5), top2 = -RAIL_H - 0.03;
+                V3 l0 = e - rr * hw2 + up * top2, r0 = e + rr * hw2 + up * top2, tip = e + out * 7.0 + up * (-FORM_DROP - 0.05);
+                V3 l1 = e - rr * (hw2 + 0.85) + up * -FORM_DROP, r1 = e + rr * (hw2 + 0.85) + up * -FORM_DROP;
+                if (end) { mb.tri(mb.vert(l0, up, bal), mb.vert(tip, up, balLo), mb.vert(r0, up, bal)); mb.tri(mb.vert(l1, up, balLo), mb.vert(tip, up, balLo), mb.vert(l0, up, bal)); mb.tri(mb.vert(r0, up, bal), mb.vert(tip, up, balLo), mb.vert(r1, up, balLo)); }
+                else { mb.tri(mb.vert(r0, up, bal), mb.vert(tip, up, balLo), mb.vert(l0, up, bal)); mb.tri(mb.vert(l0, up, bal), mb.vert(tip, up, balLo), mb.vert(l1, up, balLo)); mb.tri(mb.vert(r1, up, balLo), mb.vert(tip, up, balLo), mb.vert(r0, up, bal)); }
+            }
+            if (ep.kind & 128) {
+                // a timber bumping post: two braced uprights and a striking beam, with a red target
+                Col tim = snowed(rgb(0.30, 0.22, 0.15), 0.3), red = rgb(0.70, 0.12, 0.10);
+                V3 c = e + out * -0.6;
+                for (int sd = -1; sd <= 1; sd += 2) {
+                    post(mb, c + rr * (sd * 0.72) - up * 0.15, 1.25, 0.11, tim);
+                    beam(mb, c + rr * (sd * 0.72) + up * 0.95, c + rr * (sd * 0.72) + out * 1.6 - up * 0.10, 0.09, 0.09, tim);
+                }
+                beam(mb, c - rr * 1.15 + up * 1.0 - out * 0.12, c + rr * 1.15 + up * 1.0 - out * 0.12, 0.16, 0.14, tim);
+                V3 f = c + up * 1.45 - out * 0.14;
+                mb.quad(f - rr * 0.22 - up * 0.22, f + rr * 0.22 - up * 0.22, f + rr * 0.22 + up * 0.22, f - rr * 0.22 + up * 0.22, red);
+                post(mb, c + up * 1.05, 0.25, 0.03, tim);
+            }
+        }
         // rails: a brown web either side and the bright head on top
         for (int sd = -1; sd <= 1; sd += 2) {
             double x = sd * (1.435 / 2 + 0.035);
@@ -1262,8 +1365,7 @@ static void build_tile(World& w, int ti, int tj) {
     MeshBuilder mb;
     bool nearTrack[N * N];
     auto H = [&](int i, int j) {
-        i = i < 0 ? 0 : i > rd.gnx - 1 ? rd.gnx - 1 : i; j = j < 0 ? 0 : j > rd.gnz - 1 ? rd.gnz - 1 : j;
-        return rd.grid[j * rd.gnx + i] * 0.1;
+        return grid_at(rd, i, j) * 0.1;
     };
     double end = strip_end(rd);
     for (int j = 0; j < N; j++)

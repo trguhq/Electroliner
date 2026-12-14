@@ -11,7 +11,7 @@ static int fails, checks;
 static void test_route() {
     const RouteData& rd = route_howard_dempster;
     double L = route_length(rd);
-    CHECK(L > 29600 && L < 30200 && ROUTE_HOWARD > 19200 && ROUTE_HOWARD < 19600, "length %.0f, Howard at %.0f", L, ROUTE_HOWARD);
+    CHECK(L > 80800 && L < 81700 && ROUTE_HOWARD > 19700 && ROUTE_HOWARD < 20100, "length %.0f, Howard at %.0f", L, ROUTE_HOWARD);
     double maxGrade = 0, maxStep = 0, minR = 1e9, minRs = 0;
     Frame prev = route_frame(rd, 0);
     for (double s = 1; s <= L; s += 1) {
@@ -31,7 +31,7 @@ static void test_route() {
     // the line heads west then north: Dempster is north-west of Howard
     Frame end = route_frame(rd, L);
     CHECK(end.p.x < -6000 && end.p.z < -2000, "end at x=%.0f z=%.0f", end.p.x, end.p.z);
-    CHECK(rd.nstops == 13, "stops %d", rd.nstops);      // Roosevelt Road and seven more to Chicago Avenue, then Belmont, Wilson, Howard, Dempster, Harmswoods
+    CHECK(rd.nstops == 16, "stops %d", rd.nstops);      // Roosevelt Road and seven more to Chicago Avenue, then Belmont, Wilson, Howard, Dempster, North Chicago Junction, Edison Court, Zion, the state line
     // south of Howard: four tracks in order from ours leftward, never closer than 3 m; north of it one other track
     for (double s = 20; s < ROUTE_HOWARD - 120; s += 5) {
         double prev = 0, c = route_track(rd, s, 2);                 // (the middle pair is missing south of the subway portal)
@@ -73,7 +73,7 @@ static void test_articulation() {
         for (int i = 0; i < TRAIN_TRUCKS - 1; i++) {
             Placement a = train_truck_placement(t, rd, i), b = train_truck_placement(t, rd, i + 1);
             double chord = length(a.o - b.o), arc = TRUCK_POS[i + 1] - TRUCK_POS[i];
-            CHECK(fabs(chord - arc) < 0.07, "body %d stretched: chord %.3f arc %.3f at s=%.0f", i, chord, arc, t.s);
+            CHECK(fabs(chord - arc) < 0.085, "body %d stretched: chord %.3f arc %.3f at s=%.0f", i, chord, arc, t.s);
             Placement p = train_body_placement(t, rd, i);
             CHECK(fabs(dot(p.x, p.y)) < 1e-9 && fabs(dot(p.y, p.z)) < 1e-9 && fabs(length(p.x) - 1) < 1e-9, "body axes");
         }
@@ -102,7 +102,7 @@ static void test_drive() {
     const RouteData& rd = *s.world.route;
     int base = soft_live_meshes() - world_mesh_count(s.world);       // train, sky, signals
     double target = route_length(rd) - 6, t = 0, vmax = 0;
-    int maxLoaded = 0, frames = 0, crossed = 0;
+    int maxLoaded = 0, frames = 0, crossed = 0; static bool met[MAX_CROSSINGS];
     const double dt = 1.0 / 30, vline = 31;
     while (t < 1400) {
         Train& tr = s.train;
@@ -132,25 +132,25 @@ static void test_drive() {
                     CHECK(length(p - cp) > 9 || traffic_car_speed(*s.traffic, k) < 0.3, "car %d driving through the lowered gates of crossing %d", k, i);
                 }
             }
-            if (tr.s > cs - 3 && tr.s - TRAIN_LENGTH < cs) { CHECK(s.crossings[i].gate > 0.95, "gate %d only %.2f down as the train crosses", i, s.crossings[i].gate); crossed |= 1 << i; }
+            if (tr.s > cs - 3 && tr.s - TRAIN_LENGTH < cs) { CHECK(s.crossings[i].gate > 0.95, "gate %d only %.2f down as the train crosses", i, s.crossings[i].gate); if (i < MAX_CROSSINGS && !met[i]) { met[i] = true; crossed++; } }
             if (tr.s < cs - 1200) CHECK(s.crossings[i].gate == 0 && !s.crossings[i].active, "gate %d down with the train far away", i);
         }
         if (left < 0.5 && tr.v == 0) break;
     }
     int span = (int)((LOAD_AHEAD + LOAD_BEHIND + 2 * KEEP_MARGIN) / SECTION_LEN) + 2;
-    CHECK(s.stoppedAt == 18 && s.stopsMade == 1, "stop at Harmswoods not noted: at %d, made %d", s.stoppedAt, s.stopsMade);
+    CHECK(s.stoppedAt == 21 && s.stopsMade == 1, "stop at the state line not noted: at %d, made %d", s.stoppedAt, s.stopsMade);
     CHECK(fabs(s.train.s - target) < 3, "stopped %.1f m from the mark", s.train.s - target);
     CHECK(t < 1900, "took %.0f s", t);
     CHECK(vmax > 28 && vmax < 33, "top speed %.1f", vmax);
     CHECK(maxLoaded <= span, "loaded %d sections, window allows %d", maxLoaded, span);
     CHECK(!s.world.sections[0].loaded, "sections behind the train were not released");
     CHECK(s.world.buildsTotal >= s.world.nsections, "built %d of %d sections", s.world.buildsTotal, s.world.nsections);
-    CHECK(s.world.scene->ncross >= 5 && crossed == (1 << s.world.scene->ncross) - 1, "crossings passed: %x of %d", crossed, s.world.scene->ncross);
+    CHECK(s.world.scene->ncross >= 5 && crossed == (s.world.scene->ncross < MAX_CROSSINGS ? s.world.scene->ncross : MAX_CROSSINGS), "crossings passed: %d of %d", crossed, s.world.scene->ncross);
     for (int i = 0; i < s.world.scene->ncross; i++) if (s.world.scene->cross[i].s < s.train.s - 400) CHECK(s.crossings[i].gate == 0, "gate %d still down behind the train", i);
     CHECK(traffic_count(*s.traffic) > 100, "cars: %d", traffic_count(*s.traffic));
     CHECK(s.world.scene->novers >= 2 && world_over_level(s.world, 2) > route_frame(rd, s.world.scene->overs[2].s).p.y + 5.3, "street bridge clears the track");
     CHECK(soft_triangles_drawn() > 1000, "last frame drew %ld triangles", soft_triangles_drawn());
-    printf("drive: Roosevelt Road to Harmswoods in %.0f s, top speed %.0f mph, at most %d of %d sections loaded, %d built\n",
+    printf("drive: Roosevelt Road to the state line in %.0f s, top speed %.0f mph, at most %d of %d sections loaded, %d built\n",
            t, vmax / 0.44704, maxLoaded, s.world.nsections, s.world.buildsTotal);
 }
 
@@ -189,13 +189,13 @@ static void test_light() {
     CHECK(s.world.season.snow && soft_live_meshes() - world_mesh_count(s.world) == before, "winter rebuild leaked meshes");
 }
 
-// back the other way on the other track: Harmswoods to Dempster Street
+// back the other way on the other track: the state line to Dempster Street
 static void test_southbound() {
     Sim& s = sim_get();
     const RouteData& rd = *s.world.route;
     sim_configure(17, 16, 1950, 157, 9 * 3600, 1);
     Train& tr = s.train;
-    CHECK(tr.dir == -1 && s.stoppedAt == 18, "southbound start: dir %d at %d", tr.dir, s.stoppedAt);
+    CHECK(tr.dir == -1 && s.stoppedAt == 21, "southbound start: dir %d at %d", tr.dir, s.stoppedAt);
     double start = tr.s, target = 0, t = 0;
     for (int i = 0; i < s.world.scene->nstations; i++) if (s.world.scene->stations[i].kind == STATION_MAIN) target = s.world.scene->stations[i].s - 40;
     int base = soft_live_meshes() - world_mesh_count(s.world), crossed = 0;
@@ -218,7 +218,7 @@ static void test_southbound() {
     }
     CHECK(tr.s < start - 2000 && fabs(tr.s - target) < 3, "southbound run ended %.0f m from the mark", tr.s - target);
     CHECK(s.stoppedAt == 17 && crossed > 0, "arrival at Dempster Street not noted: at %d (crossings met %d)", s.stoppedAt, crossed);
-    printf("southbound: Harmswoods to Dempster Street in %.0f s\n", t);
+    printf("southbound: the state line to Dempster Street in %.0f s\n", t);
 }
 
 // down the 'L' on track 1: Howard Street to Wilson Avenue

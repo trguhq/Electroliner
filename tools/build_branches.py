@@ -20,7 +20,7 @@ import os, json, math, csv
 import numpy as np
 from PIL import Image
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-DIRS = ['build/south', 'build/south2', 'build/south3', 'build/south4']
+DIRS = ['build/south', 'build/south2', 'build/south3', 'build/south4', 'build/north2']
 DEMS = [('build/south/dem_south.tif', (-87.690, 41.955, -87.640, 42.027)),
         ('build/south2/dem_south2.tif', (-87.685, 41.928, -87.635, 41.957)),
         ('build/south3/dem_south3.tif', (-87.672, 41.8885, -87.622, 41.934)),
@@ -28,6 +28,7 @@ DEMS = [('build/south/dem_south.tif', (-87.690, 41.955, -87.640, 42.027)),
 NORTH_BBOX = (-87.780, 42.004, -87.650, 42.076)
 REACH = 1500.0; PITCH = 7.62; SECTION = 200.0; TRACK_GAP = 3.9
 meta = json.load(open(os.path.join(ROOT, 'build/route_meta.json')))
+NORTH_S0 = meta['howard'] + 7875.0 - 60      # Dempster Street: beyond it the old roadbed on the map is our route
 line = np.load(os.path.join(ROOT, 'build/route_line.npy')); STEP = meta['step']
 tracks = np.load(os.path.join(ROOT, 'build/route_tracks.npy'))
 prof = list(csv.DictReader(open(os.path.join(ROOT, 'build/route_profile.csv'))))
@@ -38,17 +39,18 @@ tan_ = np.gradient(line, axis=0); tan_ /= np.linalg.norm(tan_, axis=1)[:, None]
 right_ = np.stack([-tan_[:, 1], tan_[:, 0]], axis=1)                    # x east, z south
 coslat = math.cos(math.radians(meta['lat0']))
 def proj(lat, lon): return (math.radians(lon - meta['lon0']) * meta['RN'] * coslat, -math.radians(lat - meta['lat0']) * meta['RM'])
+from scipy.spatial import cKDTree
+_tree = cKDTree(line)
 def locate(pts):
-    pts = np.asarray(pts, float).reshape(-1, 2); k = np.empty(len(pts), int); d = np.empty(len(pts))
-    for a in range(0, len(pts), 1000):
-        q = pts[a:a + 1000]; dd = ((q[:, None, :] - line[None, :, :]) ** 2).sum(-1)
-        k[a:a + 1000] = dd.argmin(1); d[a:a + 1000] = np.sqrt(dd.min(1))
+    pts = np.asarray(pts, float).reshape(-1, 2)
+    d, k = _tree.query(pts)
     return k, d
 def on_route(pts, margin):
     k, d = locate(pts); rel = pts - line[k]
     lat = (rel * right_[k]).sum(1)
     return (lat > tleft[k] - margin) & (lat < margin) & (np.abs((rel * tan_[k]).sum(1)) < 12)
 dems = [(np.array(Image.open(os.path.join(ROOT, p))).astype(float), box) for p, box in DEMS]
+ndems = [(np.array(Image.open(os.path.join(ROOT, b_['file']))).astype(float), tuple(b_['box'])) for b_ in json.load(open(os.path.join(ROOT, 'build/north2/dem_bands.json')))]
 north = np.hstack([np.array(Image.open(os.path.join(ROOT, 'build/dem2_%d.tif' % k))) for k in (0, 1)]).astype(float)
 def sample(d, box, lon, lat):
     H_, W_ = d.shape
@@ -62,7 +64,10 @@ def ground(pts):
     for d, box in reversed(dems):
         ins = (lat >= box[1]) & (lat <= box[3]) & (lon >= box[0]) & (lon <= box[2]); out = np.where(ins, sample(d, box, lon, lat), out)
     ins = (lat >= NORTH_BBOX[1]) & (lon >= NORTH_BBOX[0]) & (lon <= NORTH_BBOX[2]) & (lat <= NORTH_BBOX[3])
-    return np.where(ins, sample(north, NORTH_BBOX, lon, lat), out)
+    out = np.where(ins, sample(north, NORTH_BBOX, lon, lat), out)
+    for d, box in ndems:
+        ins = (lat > NORTH_BBOX[3]) & (lat >= box[1]) & (lat <= box[3]) & (lon >= box[0]) & (lon <= box[2]); out = np.where(ins, sample(d, box, lon, lat), out)
+    return out
 
 ways = {}
 for fn in [os.path.join(d, 'osm_rail.json') for d in DIRS] + ['build/scene/osm_%s.json' % k for k in 'ACN']:
@@ -119,6 +124,12 @@ for p, br in chains:
     q, b = resample(p, br)
     k, d = locate(q)
     keep = (~(on_route(q, 1.2) & (b > 0)) | (b >= 4)) & (d < REACH)
+    # North of Old Orchard Road the map's abandoned line IS our route (drawn a little apart from
+    # it, since ours is straightened): not a second track beside it
+    keep &= ~((b == 1) & (k * STEP > NORTH_S0) & (d < 22))
+    # not there in 1950 (CERA track map 1): the North Shore & Western, the golf club line, taken up by 1936
+    la_ = meta['lat0'] + np.degrees(-q[:, 1] / meta['RM']); lo_ = meta['lon0'] + np.degrees(q[:, 0] / (meta['RN'] * coslat))
+    keep &= ~((la_ > 42.0605) & (la_ < 42.0650) & (lo_ < -87.7625) & (b == 1))
     i = 0
     while i < len(q):
         if not keep[i]: i += 1; continue
@@ -129,7 +140,7 @@ for p, br in chains:
             pts = q[a0:a1]; code = b[a0:a1]; g = ground(pts)
             if np.isnan(g).any(): ok = ~np.isnan(g); pts, code, g = pts[ok], code[ok], g[ok]
             steel = (code == 2) | (code == 5)
-            if len(pts) >= 4:
+            if len(pts) >= 2:
                 # a structure follows the level of the street, not the ground under each bent
                 lvl = roll(roll(g, 10, 25), 40, 50) + 6.4 - 0.55      # as the route's own rule: rail 0.55 m below the 6.4 m line
                 y = np.where(steel, lvl, roll(g, 6, 75) + 0.45)
@@ -149,8 +160,24 @@ for p, br in chains:
                 db = np.maximum(0, np.maximum(tleft[kk] - latr, latr)) + np.maximum(0, np.abs((rel * tan_[kk]).sum(1)) - 6)
                 wj = np.clip(1 - (db - 6) / 50.0, 0, 1); wj = wj * wj * (3 - 2 * wj)
                 if code.max() == 0 or (code.max() == 1 and min(dd[0], dd[-1]) > 30): wj = wj * 0
+                # only where the two are at one level anyway: beside the ramp down from Howard the yard stays up on its fill
+                own = np.where(code == 3, g + 0.45, y); dh = np.abs(own - rail_y[kk])
+                wj = wj * np.clip(1 - (dh - 1.0) / 1.5, 0, 1)
                 y = y * (1 - wj) + rail_y[kk] * wj
-                runs.append([pts, y, (steel | ((y - g > 2.5) & (code != 3) & (code != 4))).astype(int) + 4 * (code == 3), wj])
+                # An end that lies among the route's own tracks is a switch out of one of them: it is put
+                # exactly on that track's centre line, and the track eases over to it within 30 m.
+                snapped = [False, False]
+                for end in (0, -1):
+                    ke = kk[end]; rel_ = pts[end] - line[ke]; la_ = float(rel_ @ right_[ke])
+                    if abs(float(rel_ @ tan_[ke])) > 12 or code[end] == 0: continue
+                    cands_ = [0.0] + [float(v_) for v_ in tracks[ke] if v_ < 900]
+                    best_ = min(cands_, key=lambda v_: abs(v_ - la_))
+                    if abs(best_ - la_) > 3.0: continue
+                    shift = right_[ke] * (best_ - la_)
+                    dist = (np.arange(len(pts)) if end == 0 else np.arange(len(pts))[::-1]) * PITCH
+                    u_ = np.clip(1 - dist / 30.0, 0, 1); u_ = u_ * u_ * (3 - 2 * u_)
+                    pts = pts + shift[None, :] * u_[:, None]; y = y * (1 - u_) + rail_y[ke] * u_; wj = np.maximum(wj, u_); snapped[end] = True
+                runs.append([pts, y, (steel | ((y - g > 2.5) & (code != 3) & (code != 4))).astype(int) + 4 * (code == 3), wj, snapped, [int(code[0]), int(code[-1])], [float(d[a0]), float(d[a1 - 1])]])
         i = j
 # the outer pair from Chicago Avenue to the subway portal
 has_mid = tracks[:, 0] < 900
@@ -163,7 +190,7 @@ if False and portal > chi + 40:      # left out for now: with them the stations 
         p = line[chi:n_] + right_[chi:n_] * np.asarray(off)[:, None]
         q, _ = resample(p, np.ones(len(p), int))
         kk, _ = locate(q)
-        runs.append([q, rail_y[kk], np.ones(len(q), int), np.ones(len(q))])
+        runs.append([q, rail_y[kk], np.ones(len(q), int), np.ones(len(q)), [True, True], [2, 2], [0.0, 0.0]])
 # where tracks meet end to end they meet at one height: each end eases to the junction's over 60 m
 junc = {}
 for r_ in runs:
@@ -178,8 +205,55 @@ for key, mem in junc.items():
         u = np.clip(1 - dist / 60.0, 0, 1); u = u * u * (3 - 2 * u)
         r_[1] = r_[1] * (1 - u) + Y * u
         if r_[2][e] & 4: r_[3] = np.maximum(r_[3], u)
+# Stray pieces: a short length of track that touches nothing else is a scrap of the map, not a railway
+_allp = np.vstack([r_[0] for r_ in runs]); _own = np.concatenate([np.full(len(r_[0]), i_) for i_, r_ in enumerate(runs)]); _alltree = cKDTree(_allp)
+def _touches(ri, pt): return any(_own[i_] != ri for i_ in _alltree.query_ball_point(pt, 4.0))
+_n0 = len(runs)
+runs = [r_ for ri, r_ in enumerate(runs) if len(r_[0]) * PITCH >= 200 or r_[4][0] or r_[4][1] or _touches(ri, r_[0][0]) or _touches(ri, r_[0][-1])]
+print('stray pieces left out:', _n0 - len(runs))
+# Vestiges: a group of tracks joined only to one another, that neither meets the route nor
+# amounts to a railroad in its own right (under 800 m of track in all), leads nowhere: left out.
+_allp = np.vstack([r_[0] for r_ in runs]); _own = np.concatenate([np.full(len(r_[0]), i_) for i_, r_ in enumerate(runs)]); _alltree = cKDTree(_allp)
+_par = list(range(len(runs)))
+def _find(a):
+    while _par[a] != a: _par[a] = _par[_par[a]]; a = _par[a]
+    return a
+for ri, r_ in enumerate(runs):
+    for end in (0, -1):
+        for i_ in _alltree.query_ball_point(r_[0][end], 4.0):
+            if _own[i_] != ri: _par[_find(ri)] = _find(int(_own[i_]))
+_len = {}; _meets = {}
+for ri, r_ in enumerate(runs):
+    c_ = _find(ri); _len[c_] = _len.get(c_, 0) + len(r_[0]) * PITCH
+    _meets[c_] = _meets.get(c_, False) or r_[4][0] or r_[4][1] or min(r_[6]) < 14
+_n0 = len(runs)
+runs = [r_ for ri, r_ in enumerate(runs) if _meets[_find(ri)] or _len[_find(ri)] >= 800]
+print('vestiges left out: %d pieces' % (_n0 - len(runs)))
+# Ends that meet nothing: flag 256, drawn with the ballast tapered off; and of those, the ends of
+# yard tracks, sidings, spurs and 'L' stubs near the route get a bumping post (flag 128). A
+# through line that simply reaches the edge of the map data gets no post.
+# The Chicago & North Western's Skokie branch: one freight track beside the North Shore's two,
+# on their west side, from where today's map has it near Oakton Street to the county line,
+# where its "New Line" comes alongside (CERA track maps 1-3). North of Dempster Street today's
+# map has a single roadbed, which is ours; the C&NW's track is put back CNW_OFF to the left.
+# Its distance from ours is ASSUMED.
+CNW_OFF = -16.0
+_i0 = int(NORTH_S0 / STEP); _la = meta['lat0'] + np.degrees(-line[:, 1] / meta['RM'])
+_i1 = int(np.argmax(_la > 42.1515)) if (_la > 42.1515).any() else len(line) - 1
+if _i1 > _i0 + 40:
+    ar = np.arange(_i0, _i1); tp = np.clip(np.minimum(ar - _i0, 1e9) * STEP / 80.0, 0, 1)
+    p_ = line[_i0:_i1] + right_[_i0:_i1] * (CNW_OFF * (0.55 + 0.45 * tp))[:, None]
+    q_, _f = resample(p_, np.zeros(len(p_), int)); kk_, _d = locate(q_)
+    runs.append([q_, rail_y[kk_] - 0.15, np.zeros(len(q_), int), np.zeros(len(q_)), [True, True], [0, 0], [0.0, 0.0]])
 rows = []
-for pts, y, steel, wj in runs:
+_allp = np.vstack([r_[0] for r_ in runs]); _own = np.concatenate([np.full(len(r_[0]), i_) for i_, r_ in enumerate(runs)]); _alltree = cKDTree(_allp)
+for ri, (pts, y, steel, wj, snapped, ecode, edist) in enumerate(runs):
+    for e_ in (0, 1):
+        end = 0 if e_ == 0 else -1
+        alone = not snapped[e_] and not any(_own[i_] != ri for i_ in _alltree.query_ball_point(pts[end], 4.0))
+        if alone:
+            steel[end] = int(steel[end]) | 256
+            if ecode[e_] in (2, 3) and edist[e_] < 900: steel[end] = int(steel[end]) | 128
     kk, _ = locate(pts)
     for i in range(len(pts)):
         rows.append((pts[i, 0], pts[i, 1], y[i], len(rows) + 1 if i + 1 < len(pts) else -1, int(min(kk[i] * STEP / SECTION, NSEC - 1)), int(steel[i]) | (2 if i % 2 == 0 else 0) | (int(round(wj[i] * 15)) << 3)))
@@ -187,6 +261,6 @@ with open(os.path.join(ROOT, 'src/gen/branches.cpp'), 'w') as f:
     f.write('// Generated by tools/build_branches.py: other tracks that joined the route. Do not edit.\n#include "../scene.h"\n')
     f.write('extern const SceneRail BRANCH_RAILS[] = {\n' + ''.join('  {%.2ff, %.2ff, %.2ff, %d, %d, %d},\n' % r for r in rows) + '  {0, 0, 0, -1, -1, 0}\n};\nextern const int NBRANCH_RAILS = %d;\n' % len(rows))
 print('%d tracks, %.1f km, %d points' % (len(runs), sum(len(r[0]) for r in runs) * PITCH / 1000, len(rows)))
-for pts, y, steel, wj in sorted(runs, key=lambda r: locate(r[0][:1])[0][0]):
+for pts, y, steel, wj, snapped, ecode, edist in sorted(runs, key=lambda r: locate(r[0][:1])[0][0]):
     kk, dd = locate(pts)
     print('  from s=%5.0f (%4.0f m off) to s=%5.0f (%4.0f m off): %5.0f m, steel %3d%%, rail %.1f..%.1f' % (kk[0] * STEP, dd[0], kk[-1] * STEP, dd[-1], len(pts) * PITCH, 100 * (steel & 1).mean(), y.min(), y.max()))

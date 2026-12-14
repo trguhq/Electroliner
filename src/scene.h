@@ -12,7 +12,7 @@ enum { M_MASONRY, M_FRAME, M_STUCCO };
 // (5 is kept for buildings modelled by hand from photographs or drawings)
 struct SceneBuilding { int first, n; unsigned char type, levels, material, confidence; unsigned short year, seed; };
 struct SceneTree { float x, z; unsigned char size, seed; };                     // size: height in half metres
-enum { STATION_CUT, STATION_GRADE, STATION_MAIN, STATION_STOP, STATION_L, STATION_L_STOP, STATION_ALT_STOP };   // ALT_STOP: on the southbound line round the Loop (s is its place along that line);   // the last two: an 'L' station on the four-track main line, run past or called at;   // the last two are open: s is where the front of a train stands   // local stations closed 3/27/48: platforms in the cut below a street bridge, or beside a crossing
+enum { STATION_CUT, STATION_GRADE, STATION_MAIN, STATION_STOP, STATION_L, STATION_L_STOP, STATION_ALT_STOP, STATION_LOCAL };   // LOCAL: an open local station the Electroliners ran past;   // ALT_STOP: on the southbound line round the Loop (s is its place along that line);   // the last two: an 'L' station on the four-track main line, run past or called at;   // the last two are open: s is where the front of a train stands   // local stations closed 3/27/48: platforms in the cut below a street bridge, or beside a crossing
 struct SceneOver { double s; float ux, uz; };            // a street carried over our track on a bridge
 struct SceneStation { double s; int kind; const char* name; };
 struct SceneSignal { double s; int number; };          // automatic block signals for our direction

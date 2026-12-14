@@ -80,8 +80,7 @@ double grid_height(const RouteData& rd, double x, double z) {
     double fx = m_clamp((x - rd.gx0) / rd.gstep, 0, rd.gnx - 1.001), fz = m_clamp((z - rd.gz0) / rd.gstep, 0, rd.gnz - 1.001);
     int i = (int)fx, j = (int)fz;
     double u = fx - i, v = fz - j;
-    const short* g = rd.grid + j * rd.gnx + i;
-    double h00 = g[0], h10 = g[1], h01 = g[rd.gnx], h11 = g[rd.gnx + 1];
+    double h00 = grid_at(rd, i, j), h10 = grid_at(rd, i + 1, j), h01 = grid_at(rd, i, j + 1), h11 = grid_at(rd, i + 1, j + 1);
     // the same two triangles per cell that the terrain mesh draws
     double h = u >= v ? h00 + u * (h10 - h00) + v * (h11 - h10) : h00 + v * (h01 - h00) + u * (h11 - h01);
     return rd.gbase + h * 0.1;

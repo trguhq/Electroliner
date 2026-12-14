@@ -19,7 +19,7 @@ LAND, WATER, STREET, MAIN, BLOCK, RAIL, FAINT = (236, 230, 214), (168, 198, 212)
 # ---------------------------------------------------------------- the stretch built
 line = sm['line']; step = sm['step']
 xs = [p[0] for p in line]; zs = [p[1] for p in line]
-M = 4.0; PAD = 750                                  # metres per pixel; margin round the track
+M = 8.0; PAD = 750                                  # metres per pixel; margin round the track
 x0, z0 = min(xs) - PAD, min(zs) - PAD
 W, H = int((max(xs) + PAD - x0) / M), int((max(zs) + PAD - z0) / M)
 def px(p): return ((p[0] - x0) / M, (p[1] - z0) / M)
@@ -48,7 +48,7 @@ route = {'file': 'map_route.png', 'w': W, 'h': H, 'metresPerPixel': M, 'length':
          'track': [[round(v, 1) for v in at(s)] + [s] for s in [min(k * 50.0, L) for k in range(int(L / 50) + 2)]],
          'stations': [{'name': n, 's': s, 'x': round(spot(s, n)[0], 1), 'y': round(spot(s, n)[1], 1)} for s, n in opened],
          'closed': [{'name': n, 'x': round(at(s)[0], 1), 'y': round(at(s)[1], 1)} for s, k, n in sm['stations'] if k < 2],
-         'passed': [{'name': n, 'x': round(at(s)[0], 1), 'y': round(at(s)[1], 1)} for s, k, n in sm['stations'] if k == 4],
+         'passed': [{'name': n, 'x': round(at(s)[0], 1), 'y': round(at(s)[1], 1)} for s, k, n in sm['stations'] if k in (4, 7)],
          'crossings': [{'name': n, 'x': round(at(s)[0], 1), 'y': round(at(s)[1], 1)} for s, n in sm['cross']]}
 
 # ---------------------------------------------------------------- the whole line (schematic)
@@ -58,17 +58,14 @@ built = [ll(*p) for p in line[::20]]
 SHORE = [(41.80, -87.58), (41.88, -87.612), (41.925, -87.628), (41.963, -87.634), (42.02, -87.662), (42.055, -87.670), (42.08, -87.682), (42.107, -87.722),
          (42.135, -87.752), (42.185, -87.787), (42.255, -87.820), (42.31, -87.830), (42.36, -87.815), (42.44, -87.800), (42.49, -87.798), (42.585, -87.810),
          (42.68, -87.800), (42.73, -87.778), (42.78, -87.757), (42.84, -87.822), (42.91, -87.850), (42.98, -87.868), (43.03, -87.893), (43.10, -87.865)]
-MAINLINE_N = [(42.0628, -87.7585), (42.079, -87.768), (42.128, -87.797), (42.170, -87.823), (42.225, -87.842), (42.280, -87.850), (42.318, -87.853), (42.343, -87.847),
-              (42.400, -87.836), (42.447, -87.830), (42.480, -87.826), (42.530, -87.840), (42.580, -87.852), (42.650, -87.842), (42.716, -87.826), (42.800, -87.846),
+MAINLINE_N = [(42.4927, -87.8450), (42.530, -87.846), (42.580, -87.852), (42.650, -87.842), (42.716, -87.826), (42.800, -87.846),
               (42.880, -87.880), (42.960, -87.910), (43.010, -87.918), (43.0375, -87.919)]
 MAINLINE_S = [(41.9398, -87.6532), (41.918, -87.6527), (41.910, -87.649),
               (41.8968, -87.6359), (41.8885, -87.6337), (41.8857, -87.6260), (41.8795, -87.6260), (41.8674, -87.6266)]
 SHORE_LINE = [(42.0193, -87.6732), (42.045, -87.682), (42.073, -87.6906), (42.105, -87.733), (42.135, -87.758), (42.184, -87.797), (42.252, -87.840), (42.279, -87.846), (42.318, -87.853)]
 MUNDELEIN = [(42.280, -87.850), (42.283, -87.953), (42.263, -88.003)]
 # principal stations about 1950 (the Electroliners' stops among them); built: index among the simulator's open stations
-STATIONS = [('Milwaukee', 43.0375, -87.919, -1), ('Racine', 42.716, -87.826, -1), ('Kenosha', 42.580, -87.852, -1), ('Zion', 42.447, -87.830, -1),
-            ('Waukegan', 42.343, -87.847, -1), ('North Chicago Jct.', 42.318, -87.853, -1), ('Lake Bluff', 42.280, -87.850, -1), ('Briergate', 42.170, -87.823, -1),
-            ('Northbrook', 42.128, -87.797, -1), ('Glenayre', 42.079, -87.768, -1),]
+STATIONS = [('Milwaukee', 43.0375, -87.919, -1), ('Racine', 42.716, -87.826, -1), ('Kenosha', 42.580, -87.852, -1)]
 for i, (s, n) in enumerate(opened):
     la, lo = ll(*(ALT[n] if n in ALT else line[min(int(s / step), len(line) - 1)])); STATIONS.append((n, la, lo, i))
 LAT1, LAT0, LON0, LON1 = 43.09, 41.84, -88.03, -87.56

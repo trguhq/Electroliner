@@ -12,10 +12,14 @@ There are no textures: detail comes from geometry.
 
 You can drive the Electroliner from Roosevelt Road round the Loop and up the 'L' (steel
 structure to north of Lawrence Avenue, then solid fill) to Howard Street, on to
-Dempster Street (today's CTA Yellow Line) and along the abandoned right-of-way to
-Harmswoods, 18.6 miles in all, on the real alignment and gradients,
+Dempster Street (today's CTA Yellow Line) and along the abandoned right-of-way of the
+Skokie Valley Route, by Lake Bluff, North Chicago Junction, Waukegan and Zion, to the
+Wisconsin line: 50.5 miles in all, on the real alignment and gradients,
 through a guess at the country as it stood about 1950.
 
+- Other trains on a scheduled run: the CTA's 4000-series cars on the North-South route, and
+  north of Howard the North Shore's own steel coaches (with car 420 and a dining car) as
+  hourly limiteds and Mundelein locals; the block signals go red behind them.
 - The skyline of the Loop: the twenty tallest buildings of 1950 as landmark models, seen
   in the distance from the 'L'.
 - Inside the train: a seat in the coach and a view down the tavern-lounge to the bar

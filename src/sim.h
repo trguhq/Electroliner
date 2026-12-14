@@ -3,6 +3,7 @@
 #include "world.h"
 #include "train.h"
 #include "cta.h"
+#include "nsl.h"
 #include "skyline.h"
 
 enum { KEY_POWER = 1, KEY_BRAKE = 2, KEY_EMERGENCY = 3, KEY_CAMERA = 4, KEY_RESET = 5, KEY_CONFIDENCE = 6 };
@@ -13,7 +14,7 @@ enum { HUD_SPEED, HUD_S, HUD_LENGTH, HUD_GRADE, HUD_LEVER, HUD_ACCEL, HUD_SECTIO
 
 // A grade crossing's protection: flashing lights, and gates that come down ahead of the train.
 struct Crossing { bool active; double since, gate; };     // gate: 0 raised .. 1 lowered
-const int MAX_CROSSINGS = 64;
+const int MAX_CROSSINGS = 256;
 
 Placement signal_place(const RouteData& rd, const SceneCrossing& c, int k, double& armLen);
 struct Traffic;
@@ -32,6 +33,7 @@ struct Sim {
     Mesh farGround, farLake;        // the land out to the horizon beyond the ground that is modelled, and Lake Michigan
     Mesh skyFar[SKYLINE_MAX], skyNear[SKYLINE_MAX]; V3 skyPos[SKYLINE_MAX]; int nsky;     // the landmark buildings, each as seen from far off and as it stands close to
     V3 skyAnchor;
+    Nsl nsl;                        // other North Shore trains north of Howard Street (scheduled runs only)
     Cta cta; bool ctaOn;            // the CTA's trains on the middle tracks (scheduled runs only)
     Mesh sky, sigMast, sigArm, sigLamp, stations, stationLights, headBeam, blockSignal, blockLamp[3];
     // the run: stations by index among those open (0 Howard Street), the day and the clock

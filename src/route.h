@@ -18,7 +18,9 @@ struct RouteData {
     int nspans; const RouteSpan* spans;
     int nstops; const RouteStop* stops;
     // the wide ground: heights on a square grid, decimetres above gbase
-    double gx0, gz0, gstep; int gnx, gnz; double gbase; const short* grid;
+    // Each row holds only the columns near the line: row j has grown[j] values from column
+    // grow0[j], starting at grid[growoff[j]]. Outside them the row's end value carries on.
+    double gx0, gz0, gstep; int gnx, gnz; double gbase; const short* grid; const int* growoff; const short* grow0; const short* grown;
     // Other tracks beside ours, as lateral offsets (negative: to the left), three per
     // station, TRACK_ABSENT where there is none: the second track of the Skokie Valley
     // line; tracks 3, 2 and 1 of the four-track 'L' south of Howard Street.
@@ -45,6 +47,12 @@ double route_ground(const RouteData& rd, double s, int k);
 // 1 on a bridge, falling to 0 over `margin` metres beyond its ends
 double route_bridge_weight(const RouteData& rd, double s, double margin);
 
+// one node of the wide grid (decimetres above gbase), clamped to what is stored
+inline int grid_at(const RouteData& rd, int i, int j) {
+    j = j < 0 ? 0 : j > rd.gnz - 1 ? rd.gnz - 1 : j;
+    int k = i - rd.grow0[j]; k = k < 0 ? 0 : k > rd.grown[j] - 1 ? rd.grown[j] - 1 : k;
+    return rd.grid[rd.growoff[j] + k];
+}
 // ground height from the wide grid at world (x, z)
 double grid_height(const RouteData& rd, double x, double z);
 // nearest point of the track to (x, z): distance along it and offset to the right

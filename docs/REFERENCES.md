@@ -182,3 +182,30 @@ irm-cta.org (annual report for 1950, Transit News, employees' guide of July 1949
 Not yet used: the model's block signals stand where the CERA track map puts them but their form
 is a guess, the Dempster Street interlocking and its tower are not modelled, and every crossing
 has gates and flashers of one pattern.
+
+## CERA Bulletin 107 track maps as scans (trainweb.us), and the steel cars' drawings
+
+- The track maps (pages 172-188) were fetched from
+  `https://www.trainweb.us/northshore/nsl/bul107/bul107.html` as 800-pixel scans: reference
+  only, not committed. Maps 1 and 2 were compared with the tracks drawn (see docs/DATA.md).
+  Map 1 confirms Harmswoods just north of Golf Road (Illinois 58), the C&NW beside the line
+  from Oakton Street north, and the North Shore & Western overpass at Harrison Street
+  "r. b. 1931, 1936". Maps 3-8 have not yet been compared, and the named sidings and team
+  tracks are not yet drawn.
+- Coaches 752-776 (the owner's photographs of pages 142-149, reference only): drawings at
+  3.5 mm to the foot, as built and as Silverliners. Read off them for `src/nsl.cpp`:
+  fifteen bays, windows in bays 1-11 and 13-15, a louvred panel in bay 12 after the
+  "Skokie Valley modernization" of 1940-50 (which also took off the roof ventilators and
+  put in a lowered ceiling with bull's-eye lights); two frosted lavatory windows on one
+  side; three-faced ends; poles from bases about 15 ft in from each end. "Greenliner"
+  colours from the caption on page 144. Silverliner red and silver began in 1950 and is not
+  modelled.
+- Diners 418-419 and car 420 (pages 150-152): the mechanical department diagrams with their
+  dimension tables. The diners "took their turn as spare cars" after 1940; car 420 was
+  vestibuled and made a 58-seat motor coach in 1943 and "operated in suburban service".
+- 'L' signalling in 1950 (chicago-l.org; Railway Signaling 1935, 1938, 1944): no block
+  signals on the elevated; spacing boards; dwarf home signals at the interlockings (not yet
+  modelled). The Skokie Valley had 55 three-light colour-light automatics on their own masts.
+- 'L' stations (chicago-l.org photographs): notes in the research file used for the Loop
+  and North Side side-platform stations' houses, canopies and stairs; sizes scaled from
+  photographs, about +/-20%.

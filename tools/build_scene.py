@@ -13,7 +13,7 @@ The scene is meant to stand for about 1950. Roads: today's streets, less the
 expressway. Buildings: today's footprints, kept only where the assessor's year built
 is 1952 or earlier, or (year unknown) where the district was already built up.
 """
-import os, json, math, csv, glob, zlib
+import os, sys, json, math, csv, glob, zlib
 import numpy as np
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -24,7 +24,8 @@ CUTOFF_YEAR = 1952
 BUILT_UP_BEFORE_HOWARD = 3300.0  # east of the North Shore Channel (Evanston, Chicago) the streets were built up by 1950
 ROADS = {'primary': (0, 15), 'primary_link': (0, 9), 'trunk': (0, 15), 'secondary': (1, 13), 'secondary_link': (1, 8),
          'tertiary': (2, 11), 'tertiary_link': (2, 8), 'residential': (3, 9), 'unclassified': (3, 9), 'living_street': (3, 8)}
-NOT_IN_1950 = {'Searle Parkway'}      # no such street on the CERA track map
+NOT_IN_1950 = {'Searle Parkway',      # no such street on the CERA track map
+               'Bobby E. Thompson Expressway', 'Amstutz Expressway', 'Edens Spur'}      # expressways of the 1960s and after, one of them laid on the old roadbed itself
 HOUSE, FLAT, APARTMENT, STORE, INDUSTRIAL, GARAGE, CIVIC = range(7)
 TYPE_NAMES = ['house', 'flat', 'apartment', 'store', 'industrial', 'garage', 'civic']
 
@@ -35,6 +36,7 @@ NSEC = int(L / SECTION) + 1
 HOWARD = meta['howard']                 # distances along the Skokie Valley line are counted from here
 YELLOW_END = HOWARD + 7875.0            # where today's line ends, at Dempster Street: beyond it the track is gone
 BUILT_UP_BEFORE_S = HOWARD + BUILT_UP_BEFORE_HOWARD
+NORTH_S0 = YELLOW_END + 2300.0         # about Old Orchard Road: beyond it the line to the state line
 tracks = np.load(os.path.join(ROOT, 'build/route_tracks.npy'))      # per station: three other tracks (1000 = none), the southbound line
 tleft = np.minimum(tracks[:, 3], np.where(tracks[:, :3] < 900, tracks[:, :3], 0).min(1))
 tan_ = np.gradient(line, axis=0); tan_ /= np.linalg.norm(tan_, axis=1)[:, None]
@@ -47,20 +49,15 @@ def on_railway(pts, margin):
     lat = rel[:, 0] * -tan_[k, 1] + rel[:, 1] * tan_[k, 0]             # to the right of the track (x east, z south)
     return (lat > tleft[k] - margin) & (lat < margin) & (np.abs(rel[:, 0] * tan_[k, 0] + rel[:, 1] * tan_[k, 1]) < 12)
 class Near:
-    """points bucketed on a grid, to ask how close the nearest one is (within one cell)"""
+    """how close is the nearest of a set of points (a k-d tree; "cell" is only the reach the callers care about)"""
     def __init__(self, pts, cell):
-        self.c = cell; self.pts = np.asarray(pts, float).reshape(-1, 2); self.d = {}
-        for i, k in enumerate(map(tuple, np.floor(self.pts / cell).astype(np.int64))): self.d.setdefault(k, []).append(i)
-        self.d = {k: np.array(v) for k, v in self.d.items()}
+        from scipy.spatial import cKDTree as _T
+        self.c = cell; self.pts = np.asarray(pts, float).reshape(-1, 2); self.t = _T(self.pts) if len(self.pts) else None
     def dist(self, q):
-        q = np.asarray(q, float).reshape(-1, 2); out = np.full(len(q), 1e9)
-        kq = np.floor(q / self.c).astype(np.int64)
-        for i in range(len(q)):
-            for dx in (-1, 0, 1):
-                for dz in (-1, 0, 1):
-                    idx = self.d.get((kq[i, 0] + dx, kq[i, 1] + dz))
-                    if idx is not None: out[i] = min(out[i], ((self.pts[idx] - q[i]) ** 2).sum(1).min())
-        return np.sqrt(out)
+        q = np.asarray(q, float).reshape(-1, 2)
+        if self.t is None or not len(q): return np.full(len(q), 1e9)
+        d, _ = self.t.query(q)
+        return np.where(np.isfinite(d), d, 1e9)
 coslat = math.cos(math.radians(meta['lat0']))
 def proj(lat, lon):
     return (math.radians(lon - meta['lon0']) * meta['RN'] * coslat, -math.radians(lat - meta['lat0']) * meta['RM'])
@@ -69,13 +66,11 @@ def unproj(x, z):
 def locate(pts):
     """distance along the track and distance from it, for an array of (x, z)"""
     pts = np.asarray(pts, float).reshape(-1, 2)
-    s = np.empty(len(pts)); d = np.empty(len(pts))
-    for a in range(0, len(pts), 2000):
-        q = pts[a:a + 2000]
-        dd = ((q[:, None, :] - line[None, ::2, :]) ** 2).sum(-1)
-        k = dd.argmin(1)
-        s[a:a + 2000] = k * 2 * STEP; d[a:a + 2000] = np.sqrt(dd[np.arange(len(q)), k])
-    return s, d
+    if not len(pts): return np.empty(0), np.empty(0)
+    d, k = _line_tree.query(pts)
+    return k * 2 * STEP, d
+from scipy.spatial import cKDTree
+_line_tree = cKDTree(line[::2])
 def sec_of(s): return int(min(max(s / SECTION, 0), NSEC - 1))
 
 ways = {}; xnodes = {}
@@ -86,6 +81,11 @@ for f in sorted(glob.glob(os.path.join(ROOT, 'build/scene/osm_*.json'))):
 for w in ways.values():
     w['xz'] = np.array([proj(g['lat'], g['lon']) for g in w['geometry']])
 
+import time as _time
+_t0 = _time.time()
+def _stage(name):
+    global _t0
+    print('[%6.1f s] %s' % (_time.time() - _t0, name), file=sys.stderr, flush=True); _t0 = _time.time()
 # ---- cemeteries and parks ----
 # Open land with its own look: no generic buildings (a cemetery's mausoleums and chapels are
 # not houses), trees scattered through it, and its own ground colour. From today's map; that
@@ -201,6 +201,7 @@ for name, lst in segs.items():
         length = sum(math.hypot(b2[0] - a[0], b2[1] - a[1]) for a, b2 in zip(out[:-1], out[1:]))
         if length > 250: paths.append(out)
 
+_stage('areas, roads, paths')
 # ---- streets carried over our track ----
 overs = []
 for w, kind, width in road_ways:
@@ -227,7 +228,17 @@ for name, kind in (('Ridge Avenue', 0), ('Asbury Avenue', 0), ('Dodge Avenue', 1
     s = street_s(name)
     if s is not None: stations.append((s, kind, name))
 st = {n: s for s, k, n in stations}
-stations += [(YELLOW_END - 10, 2, 'Dempster Street'), (L - 10, 3, 'Harmswoods')]       # open in 1950: kind 2 a principal station, 3 a wayside stop
+stations += [(YELLOW_END - 10, 2, 'Dempster Street')]       # open in 1950: kind 2 a principal station, 3 a stop the Electroliners made, 7 a local station they ran past
+# The Skokie Valley Route's stations and the Milwaukee Division's to the state line, from the
+# timetable of 5 June 1949 and the places worked out in docs/north_research.md.
+for name, la_, lo_, kind in (('Harmswoods', 42.0552, -87.7572, 7), ('Glenayre', 42.06870, -87.76146, 7), ('Northfield', 42.10147, -87.77135, 7), ('Northbrook', 42.13794, -87.79434, 7),
+                             ('Woodridge', 42.15986, -87.80853, 7), ('Briergate', 42.17975, -87.82113, 7), ('Highmoor', 42.19980, -87.83424, 7), ('Sheridan Elms', 42.21805, -87.84631, 7),
+                             ('Deerpath', 42.2465, -87.8617, 7), ('Lake Bluff', 42.2800, -87.8474, 7), ("Downey's", 42.30767, -87.84701, 7), ('North Chicago Junction', 42.3163, -87.8447, 3),
+                             ('Tenth Street', 42.34134, -87.84648, 7), ('Edison Court', 42.35945, -87.84618, 3), ('Glen Flora', 42.37750, -87.84593, 7), ('Beach', 42.42098, -87.84570, 7),
+                             ('Zion', 42.4510, -87.8453, 3), ('Winthrop Harbor', 42.47887, -87.84510, 7)):
+    s_, d_ = locate(np.array([proj(la_, lo_)]))
+    stations.append((float(s_[0]) + 45, kind, name))
+stations.append((L - 10, 3, 'State Line'))
 # the 'L' stations between Wilson and Howard, all open in 1950: kind 4 one the North Shore trains ran past, 5 one they called at
 LNAME = {'Wilson': 'Wilson Avenue', 'Howard': 'Howard Street', 'Morse': 'Morse Avenue', 'Belmont': 'Belmont Avenue', 'Sheridan': 'Sheridan Road', 'Chicago': 'Chicago Avenue', 'Roosevelt': 'Roosevelt Road', 'Adams/Wabash': 'Adams and Wabash', 'Madison/Wabash': 'Madison and Wabash',
          'Randolph/Wabash': 'Randolph and Wabash', 'State/Lake': 'State and Lake', 'Clark/Lake': 'Clark and Lake', 'Grand': 'Grand Avenue'}
@@ -240,6 +251,11 @@ for name, off, num in (('Ridge Avenue', -70, 93), ('Asbury Avenue', -70, 95), ('
                        ('Kostner Avenue', 130, 121), ('Oakton Street', 130, 127), ('Main Street', 110, 131)):
     if name is None: signals.append((HOWARD + off, num))
     elif name in st: signals.append((st[name] + off, num))
+# On north: the Skokie Valley had 55 automatic signals in the 25 miles from Howard to North
+# Chicago (Railway Signaling, June 1938), blocks of half a mile to two miles, and automatic
+# blocks went on to Kenosha. Their places are not known: one every 1,200 m is ASSUMED.
+_num = 133; _s = max(s_ for s_, n_ in signals) + 1200.0
+while _s < L - 300: signals.append((_s, _num)); _num += 2; _s += 1200.0
 
 # ---- grade crossings: where a road meets our track on the level ----
 cross = []
@@ -268,15 +284,27 @@ for w, kind, width in road_ways:
     s, d = locate(dense); k = int(d.argmin())
     if d[k] > 6 or s[k] < YELLOW_END + 20 or s[k] > L - 30: continue      # locate() measures to the nearest station, up to 5 m off the line
     if any(abs(c[0] - s[k]) < 40 for c in cross): continue
-    u = (p[-1] - p[0]) / np.linalg.norm(p[-1] - p[0])
+    if any(kd_ == 'bridge' and a_ - 25 < s[k] < b_ + 25 for kd_, a_, b_ in meta['spans']): continue      # the railway bridges it there
+    k0_, k1_ = max(k - 12, 0), min(k + 12, len(dense) - 1)
+    u = (dense[k1_] - dense[k0_]) / max(np.linalg.norm(dense[k1_] - dense[k0_]), 1e-6)                  # the road's direction where it crosses
+    if abs(float(u @ tan_[min(int(s[k] / STEP), len(tan_) - 1)])) > 0.8: continue                        # running along the line, not across it: a road laid on or beside the roadbed since
     cross.append((float(s[k]), u, max(width, 13.0), w['tags'].get('name', 'road')))
 cross.sort()
 # a divided road is mapped as two carriageways: widen the crossing to span both
 cross = [(s, u, max(w, 13.0) if w < 9.5 else w, name) for s, u, w, name in cross]
 
+_stage('stations, signals, crossings')
 # ---- buildings ----
 parcels = list({r['pin']: r for f in sorted(glob.glob(os.path.join(ROOT, 'build/scene/assessor_parcels*.csv'))) for r in csv.DictReader(open(f))}.values())
 pxz = np.array([proj(float(p['lat']), float(p['lon'])) for p in parcels])
+_parcel_tree = cKDTree(pxz)
+# Where a building has no year on record (outside Cook County only houses have one): it is
+# kept, as a guess, if the dated lots around it were mostly built on by 1950.
+_dated = np.array([bool(p['year_built']) for p in parcels]); _old = np.array([bool(p['year_built']) and int(p['year_built']) <= CUTOFF_YEAR for p in parcels])
+_dated_tree = cKDTree(pxz[_dated]); _dated_old = _old[_dated]
+def old_district(c):
+    idx = _dated_tree.query_ball_point(c, 180.0)
+    return len(idx) >= 6 and _dated_old[idx].mean() >= 0.6
 
 def simplify(p):
     out = [p[0]]
@@ -313,7 +341,7 @@ bs, bd = locate(cen)
 brail = on_railway(cen, 9.0) | in_area(cen)   # today's map has buildings where the tracks and yards of 1950 lay; and none of ours belong in a cemetery or a park
 # the tall buildings of the Loop have models of their own (data/skyline.json): nothing generic where one stands
 LANDMARKS = []
-for b_ in [b2 for fn_ in ('data/skyline.json', 'data/demolished.json', 'data/prominent.json') if os.path.exists(os.path.join(ROOT, fn_)) for b2 in json.load(open(os.path.join(ROOT, fn_)))]:
+for b_ in [b2 for fn_ in ('data/skyline.json', 'data/demolished.json', 'data/prominent.json', 'data/prominent_north.json') if os.path.exists(os.path.join(ROOT, fn_)) for b2 in json.load(open(os.path.join(ROOT, fn_)))]:
     x_, z_ = proj(b_['lat'], b_['lon']); t0 = min(b_['tiers'], key=lambda t_: t_['from_m'])
     LANDMARKS.append((x_ + float(t0.get('offset_east_m', 0) or 0), z_ + float(t0.get('offset_south_m', 0) or 0), float(t0['ew_m']) / 2 + 6, float(t0['ns_m']) / 2 + 6))
 def on_landmark(c): return any(abs(c[0] - x_) < hx and abs(c[1] - z_) < hz for x_, z_, hx, hz in LANDMARKS)
@@ -352,7 +380,7 @@ for w, c, s, d, onr in zip(cands, cen, bs, bd, brail):
     if on_railway(edge_, 7.5).any() or on_other_track(edge_).any(): continue      # any part of it on the tracks, or where their walks and platforms are
     area = poly_area(p)
     if area < 14: continue
-    k = int(((pxz - c) ** 2).sum(1).argmin()); pdist = float(np.linalg.norm(pxz[k] - c))
+    pdist, k = _parcel_tree.query(c); k = int(k); pdist = float(pdist)
     par = parcels[k] if pdist < 32 else None
     year = int(par['year_built']) if par and par['year_built'] else 0
     cls = par['class'] if par else ''
@@ -385,13 +413,29 @@ for w, c, s, d, onr in zip(cands, cen, bs, bd, brail):
     if year and year <= CUTOFF_YEAR: conf = 4 if typeKnown and rect > 0.8 and typ in (HOUSE, FLAT, GARAGE) else 3
     elif year: conf = 0
     elif s < BUILT_UP_BEFORE_S: conf = 2 if typeKnown or bt != 'yes' else 1
+    elif s > NORTH_S0 and area < 1500 and old_district(c): conf = 2 if typeKnown or bt != 'yes' else 1
     else: conf = 0
     lat, lon = unproj(c[0], c[1])
     rows.append((w['id'], '%.6f' % lat, '%.6f' % lon, year or '', cls, TYPE_NAMES[typ], levels, int(area), conf,
                  'kept' if conf else ('dropped: built %d' % year if year else 'dropped: no year, district not built up by 1950')))
     if conf: blds.append((sec_of(s), typ, levels, material, conf, year, zlib.crc32(str(w['id']).encode()) & 0xffff, p))
 blds.sort(key=lambda b: b[0])
+# Side streets with nothing of 1950 standing along them are taken to be later than 1950 and are
+# left out (a subdivision's loops and courts on what was open country). Through roads stay.
+# Not applied in the city, where every street is old.
+_bn = cKDTree(np.array([b[7].mean(0) for b in blds])) if blds else None
+def _served(p):
+    seg = np.vstack([a_ + (b_ - a_) * t_ for a_, b_ in zip(p[:-1], p[1:]) for t_ in np.linspace(0, 1, max(2, int(np.linalg.norm(b_ - a_) / 15)))[:, None]]) if len(p) > 1 else p
+    d_, _ = _bn.query(seg)
+    return (d_ < 75).mean() >= 0.15
+_n0 = len(roads)
+def _runs_on(p):        # a road that simply runs off straight into the distance is likely an old one
+    ln = np.linalg.norm(np.diff(p, axis=0), axis=1).sum(); ch = np.linalg.norm(p[-1] - p[0])
+    return ch >= 450 and ch > 0.92 * ln
+roads = [r for r in roads if r[1] != 3 or r[0] <= sec_of(BUILT_UP_BEFORE_S) or _served(r[4]) or _runs_on(r[4])]
+print('side streets left out as later than 1950: %d of %d pieces' % (_n0 - len(roads), _n0))
 
+_stage('buildings')
 # ---- trees: street trees where the street is built up, and some in the yards ----
 rng = np.random.default_rng(1950)
 # ---- schoolyards and playing fields ----
@@ -461,6 +505,7 @@ for kind, p in areas:                                                 # scattere
     trees += [(sec_of(s_), x_, z_, int(rng.uniform(9, 19) * 2), int(rng.integers(0, 256))) for (x_, z_), s_, k_ in zip(q, qs, ok) if k_]
 trees.sort()
 
+_stage('schoolyards, trees')
 # ---- headstones and monuments ----
 # No map gives the graves. Stones stand in rows on a grid turned a little differently from block
 # to block, with gaps, clear of the drives and the water; here and there an obelisk, a pillar or
@@ -491,6 +536,7 @@ for kind, p in areas:
                 stones.append((sec_of(s_), x_, z_, ty, int(h_ * 20), int((ang + (rng.normal(0, 0.04))) % (2 * math.pi) / (2 * math.pi) * 256) % 256))
 stones.sort()
 
+_stage('stones')
 # ---- parking lots beside the larger shops, works and public buildings, where the ground is clear ----
 def obb(p):
     best = None
@@ -511,6 +557,7 @@ for sec, kind, flags, width, p in roads:
         n = max(1, int(np.linalg.norm(b2 - a) / 6))
         for k in range(n + 1): rp.append(a + (b2 - a) * k / n); rw.append((14 if kind == 4 else width / 2) + 3.5)
 rp = np.array(rp); rw = np.array(rw)
+_rp_tree = cKDTree(rp)
 lots = []
 taken = np.zeros((0, 2))
 for b in blds:
@@ -525,9 +572,9 @@ for b in blds:
         us = np.arange(-length / 2, length / 2 + 0.1, 3.5); vs = np.arange(-depth / 2, depth / 2 + 0.1, 3.5)
         g = np.array([c + ax * u + ay * v for u in us for v in vs])
         if (fp.dist(g) < 2.0).any(): continue
-        near = rp[(np.abs(rp - c).max(1) < 60)]; nw = rw[(np.abs(rp - c).max(1) < 60)]
+        _ix = _rp_tree.query_ball_point(c, 85.0); near = rp[_ix]; nw = rw[_ix]
         if len(near) and (np.sqrt(((g[:, None, :] - near[None, :, :]) ** 2).sum(-1)) < nw[None, :]).any(): continue
-        if len(taken) and (((g[:, None, :] - taken[None, :, :]) ** 2).sum(-1).min(1) < 3.0 ** 2).any(): continue
+        if len(taken) and (((g[:, None, :] - taken[None, -4000:, :]) ** 2).sum(-1).min(1) < 3.0 ** 2).any(): continue      # (lots are made in order along the line: only the latest can be near)
         ls, ld = locate(g)
         if ld.min() < 16 or on_railway(g, 10.0).any(): continue
         taken = np.vstack([taken, g])
@@ -535,16 +582,17 @@ for b in blds:
         break
 lots.sort()
 
+_stage('parking lots')
 # ---- the high-tension line beside the Skokie Valley right of way ----
 # Today's 138 kV line (OpenStreetMap power=line ways; each node is a tower) follows the old
 # right of way from about the North Shore Channel northward. A period colour photograph
 # shows such towers beside the track; that every one of today's stood in 1950 is ASSUMED.
 # Where today two lines run side by side, only the one clear of the roadbed is taken.
 towers = []
-pf = os.path.join(ROOT, 'build/power/lines.json')
-if os.path.exists(pf):
+for pf in (os.path.join(ROOT, 'build/power/lines.json'), os.path.join(ROOT, 'build/power/lines_north.json')):
+    if not os.path.exists(pf): continue
     for w in json.load(open(pf))['elements']:
-        if '138000' not in (w['tags'].get('voltage') or '') or len(w['geometry']) < 20: continue
+        if not any(v_ in (w['tags'].get('voltage') or '') for v_ in ('138000', '345000')) or len(w['geometry']) < 20: continue
         p = np.array([proj(g['lat'], g['lon']) for g in w['geometry']])
         s_, d_ = locate(p)
         if (d_ < 70).sum() < 10: continue
