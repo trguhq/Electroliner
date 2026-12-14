@@ -280,7 +280,16 @@ static Mesh build_body(int i, bool polesUp) {
             if (!have) ds[NR++] = e;
         }
     for (int a = 1; a < NR; a++) for (int b = a; b > 0 && ds[b] < ds[b - 1]; b--) { double t = ds[b]; ds[b] = ds[b - 1]; ds[b - 1] = t; }
-    auto inWindow = [&](double d) { for (int k = 0; k < ncut; k++) if (d > cutA[k] && d < cutB[k]) return true; return false; };
+    // ... and round each rounded end the whole band at window height is open, from one cab
+    // side window round the windscreen to the other; its posts are put back below
+    const double NOSE_OPEN = 1.86;
+    auto inWindow = [&](double d) {
+        if (endCar && end_dist(d) < NOSE_OPEN) return true;
+        for (int k = 0; k < ncut; k++) if (d > cutA[k] && d < cutB[k]) return true;
+        return false;
+    };
+    if (endCar) { double e = i == 0 ? NOSE_OPEN : T - NOSE_OPEN; bool have = false; for (int r = 0; r < NR; r++) if (m_abs(ds[r] - e) < 0.02) { ds[r] = e; have = true; } if (!have) ds[NR++] = e; }
+    for (int a = 1; a < NR; a++) for (int b = a; b > 0 && ds[b] < ds[b - 1]; b--) { double t = ds[b]; ds[b] = ds[b - 1]; ds[b - 1] = t; }
 
     // the half cross-section as bands, each one colour, bottom centre to roof centre
     struct Band { double x0, y0, x1, y1; int kind, n; };    // x < 0: take it from side_x(y); y < 0: the skirt line
@@ -378,6 +387,7 @@ static Mesh build_body(int i, bool polesUp) {
                 window(M(1.32), M(1.74), 1.95, 2.72, glass);
                 out = 0.008; outline(mb, S, hint, M(1.22), M(1.86), SILL_Y + 0.02, 2.95, 0.022, DARK);
             } else window(M(1.19), M(1.86), WIN_Y0, WIN_Y1, glass);
+            out = 0.0; rect(mb, S, hint, M(0.86), M(cabDoor ? 1.86 : 1.19), WIN_Y0, WIN_Y1, GREEN);        // the corner, back to the side window (solid where the motorman's door is)
             for (int k = 0; k < 7; k++) window(M(2.34 + k * 0.895), M(3.07 + k * 0.895), WIN_Y0, WIN_Y1, glass);
             window(M(9.04), M(9.56), WIN_Y0, WIN_Y1, glass);
             window(M(10.25), M(11.01), WIN_Y0, WIN_Y1, frosted);
@@ -418,13 +428,13 @@ static Mesh build_body(int i, bool polesUp) {
         };
         // three windscreen panes
         const double pane[3][2] = {{-1.21, -0.46}, {-0.38, 0.38}, {0.46, 1.21}};
+        const double postu[4][2] = {{-1.395, -1.21}, {-0.46, -0.38}, {0.38, 0.46}, {1.21, 1.395}};
+        for (const double* q : postu) { out = 0.0; strip(q[0], q[1], WIN_Y0, WIN_Y1, GREEN, false); }     // the posts between and beside the panes
         for (const double* pn : pane) {
-            out = 0.030; strip(pn[0] - 0.04, pn[1] + 0.04, WIN_Y0 - 0.04, WIN_Y1 + 0.04, SILVER, false);
-            // behind the glass: the motorman's half-cab is kept dark, but the middle and the passengers' side
-            // show the lit car after dark (u runs to the train's left as seen from in front; the cab is on the right)
-            bool cabPane = pn[1] < 0;
-            out = 0.038; strip(pn[0], pn[1], WIN_Y0, WIN_Y1, cabPane ? rgb(0.20, 0.22, 0.21) : rgb(0.40, 0.38, 0.33, 0), false);
-            out = 0.048; strip(pn[0], pn[1], WIN_Y0, WIN_Y1, glass, true);
+            out = 0.012;                                               // a silver frame round each pane, and the glass
+            strip(pn[0] - 0.04, pn[0], WIN_Y0 - 0.04, WIN_Y1 + 0.04, SILVER, false); strip(pn[1], pn[1] + 0.04, WIN_Y0 - 0.04, WIN_Y1 + 0.04, SILVER, false);
+            strip(pn[0], pn[1], WIN_Y0 - 0.04, WIN_Y0, SILVER, false); strip(pn[0], pn[1], WIN_Y1, WIN_Y1 + 0.04, SILVER, false);
+            out = 0.006; strip(pn[0], pn[1], WIN_Y0, WIN_Y1, glass, true);
         }
         // the ribbed ledge above the pilot
         out = 0.030; strip(-0.95, 0.95, SILL_Y - 0.03, SILL_Y + 0.02, scale(SALMON, 0.78), false);
@@ -678,22 +688,38 @@ static Mesh build_interior(int i) {
     // The leading section's front: the cab is an enclosure on the right half only (the plan
     // shows its partitions), and on the left a passenger seat stands right at the front
     // beside it, looking out through the windscreen. The trailing section's far end is closed off.
-    if (i == 0) {
+    if (endCar) {
+        // in the section's own terms: e from its nose, x to its own right
+        auto Q = [&](double x, double y, double e) { return P(flip * x, y, D(e)); };
         for (int pass = 0; pass < 2; pass++) {
-            double dd = 2.14 + (pass ? 0.03 : -0.03); V3 to = P(0.6, 2.3, dd + (pass ? 1.0 : -1.0));
-            face(P(0.03, IN_FLOOR, dd), P(IN_HW, IN_FLOOR, dd), P(IN_HW, 2.05, dd), P(0.03, 2.05, dd), part, to);            // behind the motorman, with a window
-            face(P(0.03, 2.75, dd), P(IN_HW, 2.75, dd), P(IN_HW, IN_CEIL, dd), P(0.03, IN_CEIL, dd), part, to);
-            face(P(0.03, 2.05, dd), P(0.25, 2.05, dd), P(0.25, 2.75, dd), P(0.03, 2.75, dd), part, to);
-            face(P(1.05, 2.05, dd), P(IN_HW, 2.05, dd), P(IN_HW, 2.75, dd), P(1.05, 2.75, dd), part, to);
-            double xx = 0.03 + (pass ? 0.025 : -0.025); V3 tx = P(xx + (pass ? 1.0 : -1.0), 2.3, 1.4);
-            face(P(xx, IN_FLOOR, 0.62), P(xx, IN_FLOOR, 2.14), P(xx, IN_CEIL, 2.14), P(xx, IN_CEIL, 0.62), part, tx);          // between the cab and the front seat
+            double ee = 2.14 + (pass ? 0.03 : -0.03); V3 to = Q(0.6, 2.3, ee + (pass ? 1.0 : -1.0));
+            face(Q(0.03, IN_FLOOR, ee), Q(IN_HW, IN_FLOOR, ee), Q(IN_HW, IN_CEIL, ee), Q(0.03, IN_CEIL, ee), part, to);          // behind the motorman
+            double xx = 0.03 + (pass ? 0.025 : -0.025); V3 tx = Q(xx + (pass ? 1.0 : -1.0), 2.3, 1.4);
+            face(Q(xx, IN_FLOOR, 0.62), Q(xx, IN_FLOOR, 2.14), Q(xx, IN_CEIL, 2.14), Q(xx, IN_CEIL, 0.62), part, tx);              // between the cab and the front seat
         }
-        // the compartment is closed off: solid behind the motorman, and a door in the partition beside the front seat
-        for (int pass = 0; pass < 2; pass++) { double dd = 2.14 + (pass ? 0.03 : -0.03); face(P(0.25, 2.05, dd), P(1.05, 2.05, dd), P(1.05, 2.75, dd), P(0.25, 2.75, dd), part, P(0.6, 2.3, dd + (pass ? 1.0 : -1.0))); }
-        bx(0.03 - 0.035, 0.03 - 0.027, IN_FLOOR + 0.04, IN_FLOOR + 1.95, 1.30, 1.98, scale(part, 0.86));
-        bx(0.03 - 0.05, 0.03 - 0.035, IN_FLOOR + 0.95, IN_FLOOR + 1.02, 1.86, 1.92, chrome);
+        // the compartment's door, in the partition beside the front seat
+        box(mb, Q(-0.005, IN_FLOOR + 0.04, 1.30) + V3{-0.004, 0, 0}, Q(-0.005, IN_FLOOR + 1.95, 1.98) + V3{0.004, 0, 0}, scale(part, 0.86));
+        // floor, ceiling and the walls below and above the windows, out to the nose
+        const double en[5] = {0.50, 0.90, 1.30, 1.80, 2.34}, wn[5] = {0.78, 1.05, 1.20, 1.26, IN_HW};
+        V3 nroom = Q(0, 2.3, 1.5);
+        for (int k = 0; k < 4; k++) {
+            face(Q(-wn[k], IN_FLOOR, en[k]), Q(wn[k], IN_FLOOR, en[k]), Q(wn[k + 1], IN_FLOOR, en[k + 1]), Q(-wn[k + 1], IN_FLOOR, en[k + 1]), lino, nroom);
+            bool high = en[k] >= 1.29;                                           // the front leans back: above the windows the car begins further in
+            if (high) face(Q(-wn[k], IN_CEIL - 0.03, en[k]), Q(wn[k], IN_CEIL - 0.03, en[k]), Q(wn[k + 1], IN_CEIL - 0.03, en[k + 1]), Q(-wn[k + 1], IN_CEIL - 0.03, en[k + 1]), ceil, nroom);
+            for (int sd = -1; sd <= 1; sd += 2) {
+                face(Q(sd * wn[k], IN_FLOOR, en[k]), Q(sd * wn[k + 1], IN_FLOOR, en[k + 1]), Q(sd * wn[k + 1], WIN_Y0, en[k + 1]), Q(sd * wn[k], WIN_Y0, en[k]), wallLo, nroom);
+                if (high) face(Q(sd * wn[k], WIN_Y1, en[k]), Q(sd * wn[k + 1], WIN_Y1, en[k + 1]), Q(sd * wn[k + 1], IN_CEIL - 0.03, en[k + 1]), Q(sd * wn[k], IN_CEIL - 0.03, en[k]), wallHi, nroom);
+            }
+        }
+        face(Q(-wn[0], IN_FLOOR, en[0]), Q(wn[0], IN_FLOOR, en[0]), Q(wn[0], WIN_Y0, en[0]), Q(-wn[0], WIN_Y0, en[0]), wallLo, nroom);      // under the windscreen
+        face(Q(-1.02, WIN_Y1, 0.95), Q(1.02, WIN_Y1, 0.95), Q(1.20, IN_CEIL - 0.03, 1.30), Q(-1.20, IN_CEIL - 0.03, 1.30), wallHi, nroom);     // the header above the windscreen, leaning back with the front
+        // the motorman's seat and brake stand, so the cab is not empty from outside
+        box(mb, Q(0.58, IN_FLOOR + 0.47, 1.40) - V3{0, 0, 0}, Q(1.02, IN_FLOOR + 0.57, 1.84), rgb(0.62, 0.52, 0.38));
+        box(mb, Q(0.60, IN_FLOOR + 0.70, 1.80), Q(1.00, IN_FLOOR + 1.05, 1.88), rgb(0.62, 0.52, 0.38));
+        box(mb, Q(0.93, IN_FLOOR, 0.70), Q(1.05, IN_FLOOR + 0.42, 0.85), rgb(0.82, 0.80, 0.71));
+        if (rear) partition(d0, -IN_HW, IN_HW, true);
     } else partition(d0, -IN_HW, IN_HW, true);
-    partition(d1, -IN_HW, IN_HW, true);
+    if (!rear)     partition(d1, -IN_HW, IN_HW, true);
     if (endCar) {
         // coach: seven rows either side, facing the nose; then the vestibule with the side doors; then the smoker with its toilet
         double dir = rear ? -1 : 1;                                                // a seat faces the nose: toward smaller e
@@ -701,7 +727,7 @@ static Mesh build_interior(int i) {
         // foremost of those beside the cab; the last of each row has its back to the vestibule
         const double sr[7] = {2.98, 3.87, 4.77, 5.66, 6.56, 7.45, 8.70}, sl[8] = {2.30, 3.20, 4.09, 4.99, 5.88, 6.78, 7.67, 8.70};
         for (double e : sr) seat(D(e), (int)flip, dir, seatc);
-        for (int k = rear ? 1 : 0; k < 8; k++) seat(D(sl[k]), (int)-flip, dir, seatc);
+        for (int k = 0; k < 8; k++) seat(D(sl[k]), (int)-flip, dir, seatc);
         partition(D(8.82), -IN_HW, IN_HW, true); partition(D(9.86), -IN_HW, IN_HW, true);
         bx(-0.29, 0.29, IN_FLOOR + 0.004, IN_FLOOR + 0.012, D(8.82), D(9.86), lino);
         // toilet compartment on the left of the smoker, with its door

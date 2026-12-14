@@ -11,10 +11,13 @@ int main(int argc, char** argv) {
     sim_init();
     Sim& s = sim_get();
     const double HW = ROUTE_HOWARD;          // places north of Howard are given by their distance from it
+    const double WS = HW - 6627.8;           // and places on the 'L' north of Wilson by their distance from 130 m south of it
     struct Shot { const char* name; double at; int cam; double v; } shots[] = {
-        {"c1_wilson_cab", 150 - HW, CAM_CAB, 0}, {"c2_wilson_high", 420 - HW, CAM_HIGH, 15}, {"c3_argyle_cab", 1000 - HW, CAM_CAB, 20}, {"c4_bryn_mawr_high", 2500 - HW, CAM_HIGH, 20},
-        {"c5_granville_cab", 3200 - HW, CAM_CAB, 20}, {"c6_loyola_curve_high", 4400 - HW, CAM_HIGH, 20}, {"c7_morse_side", 5200 - HW, CAM_SIDE, 20}, {"c8_jarvis_cab", 5950 - HW, CAM_CAB, 20},
-        {"c9_howard_cab", 6480 - HW, CAM_CAB, 10}, {"c10_howard_high", 6700 - HW, CAM_HIGH, 10}, {"c11_howard_junction_cab", 6640 - HW, CAM_CAB, 10}, {"c12_berwyn_broad", 1700 - HW, CAM_BROAD, 20}, {"k1_skyline_from_wilson_rear", 300 - HW, CAM_FRONT, 10},
+        {"c1_wilson_cab", 150 + WS - HW, CAM_CAB, 0}, {"c2_wilson_high", 420 + WS - HW, CAM_HIGH, 15}, {"c3_argyle_cab", 1000 + WS - HW, CAM_CAB, 20}, {"c4_bryn_mawr_high", 2500 + WS - HW, CAM_HIGH, 20},
+        {"c5_granville_cab", 3200 + WS - HW, CAM_CAB, 20}, {"c6_loyola_curve_high", 4400 + WS - HW, CAM_HIGH, 20}, {"c7_morse_side", 5200 + WS - HW, CAM_SIDE, 20}, {"c8_jarvis_cab", 5950 + WS - HW, CAM_CAB, 20},
+        {"c9_howard_cab", 6480 + WS - HW, CAM_CAB, 10}, {"c10_howard_high", 6700 + WS - HW, CAM_HIGH, 10}, {"c11_howard_junction_cab", 6640 + WS - HW, CAM_CAB, 10}, {"c12_berwyn_broad", 1700 + WS - HW, CAM_BROAD, 20}, {"k1_skyline_from_wilson_rear", 300 + WS - HW, CAM_FRONT, 10},
+        {"d1_belmont_cab", 110 - HW, CAM_CAB, 0}, {"d2_belmont_high", 380 - HW, CAM_HIGH, 12}, {"d3_addison_side", 1000 - HW, CAM_SIDE, 15}, {"d4_sheridan_curve_high", 1900 - HW, CAM_HIGH, 8},
+        {"d5_structure_broad", 2400 - HW, CAM_BROAD, 15}, {"d6_irving_park_cab", 1500 - HW, CAM_CAB, 12},
         {"01_howard_cab", 60, CAM_CAB, 0},          {"02_evanston_cut_cab", 1200, CAM_CAB, 20},
         {"03_evanston_high", 1900, CAM_HIGH, 25},   {"04_channel_bridge_high", 3150, CAM_HIGH, 25},
         {"05_crawford_crossing_cab", 4540, CAM_CAB, 20}, {"06_kostner_high", 5300, CAM_HIGH, 20},
@@ -78,7 +81,7 @@ int main(int argc, char** argv) {
         {"w1_winter_evanston_high", 20, 13.0, 1900, CAM_HIGH, 0, 2}, {"w2_winter_evening_side", 20, 17.6, 1650, CAM_SIDE, 0, 2},
         {"w3_winter_skokie_cab", 20, 10.0, 6200, CAM_CAB, 0, 2},     {"f1_fall_evanston_high", 290, 15.0, 1900, CAM_HIGH, 0, 2},
         {"f2_spring_evanston_side", 125, 11.0, 1650, CAM_SIDE, 0, 2}, {"s1_southbound_kostner_chase", 157, 9.0, 5300, CAM_CHASE, 2, 0},
-        {"s2_southbound_cab", 157, 9.0, 4700, CAM_CAB, 2, 0}, {"k1_winter_night_orion_cab", 20, 21.0, 6200, CAM_CAB, 0, 2}, {"k2_moon_evening_cab", 268, 21.5, 5000, CAM_CAB, 2, 0}, {"k3_crescent_dusk_cab", 257, 19.9, 5200, CAM_CAB, 0, 2},        {"n7_dempster_night_cab", 157, 22.0, 7650, CAM_CAB, 0, 2}, {"n12_crossing_cars_late_night", 157, 3.5, 4520, CAM_CAB, 0, 2}, {"n13_oakton_cars_night_high", 157, 3.5, 6230, CAM_HIGH, 0, 2}, {"n10_tail_markers_night", 157, 22.0, 5300, CAM_CHASE, 0, 2}, {"n11_headlight_front_night", 157, 22.0, 5300, CAM_FRONT, 0, 2}, {"n8_bryn_mawr_night_cab", 157, 22.0, 2200 - HW, CAM_CAB, 0, 2}, {"n9_city_night_high", 157, 21.0, 3400 - HW, CAM_HIGH, 0, 2}, {"s3_city_southbound_cab", 157, 9.0, 3000 - HW, CAM_CAB, 2, 0}, {"w4_city_winter_high", 20, 13.0, 1500 - HW, CAM_HIGH, 0, 2},
+        {"s2_southbound_cab", 157, 9.0, 4700, CAM_CAB, 2, 0}, {"k1_winter_night_orion_cab", 20, 21.0, 6200, CAM_CAB, 0, 2}, {"k2_moon_evening_cab", 268, 21.5, 5000, CAM_CAB, 2, 0}, {"k3_crescent_dusk_cab", 257, 19.9, 5200, CAM_CAB, 0, 2},        {"n7_dempster_night_cab", 157, 22.0, 7650, CAM_CAB, 0, 2}, {"n12_crossing_cars_late_night", 157, 3.5, 4520, CAM_CAB, 0, 2}, {"n13_oakton_cars_night_high", 157, 3.5, 6230, CAM_HIGH, 0, 2}, {"n10_tail_markers_night", 157, 22.0, 5300, CAM_CHASE, 0, 2}, {"n11_headlight_front_night", 157, 22.0, 5300, CAM_FRONT, 0, 2}, {"n8_bryn_mawr_night_cab", 157, 22.0, 2200 + WS - HW, CAM_CAB, 0, 2}, {"n9_city_night_high", 157, 21.0, 3400 + WS - HW, CAM_HIGH, 0, 2}, {"s3_city_southbound_cab", 157, 9.0, 3000 + WS - HW, CAM_CAB, 2, 0}, {"w4_city_winter_high", 20, 13.0, 1500 + WS - HW, CAM_HIGH, 0, 2},
     };
     for (const Hour& h : hours) {
         sim_configure(h.from, h.to, 1950, h.day, h.hour * 3600, h.day > 115 && h.day < 270 ? 1 : 0);

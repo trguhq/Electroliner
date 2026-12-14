@@ -197,3 +197,19 @@ Least certain: the Morrison Hotel tower and 33 North LaSalle (confidence 1). The
 Building is modelled with its masonry to 142.6 m and the beacon mast above. Night lighting
 about 1950 is not established except for the Palmolive beacon. Positions are good to
 10-20 m. They are drawn in a far layer through thin haze, so they show from the 'L'.
+
+## Belmont Avenue to Wilson Avenue
+
+As Wilson to Howard: today's four tracks from OpenStreetMap, the outer pair ours, with
+its own elevation raster and assessor extract (`build/south2/`, not committed). All of it
+is steel elevated structure, as it was in 1950, and so is the stretch on to 60 m north of
+Lawrence Avenue: one long bridge in the route data, drawn with a bent of steel columns
+and a cross girder every 50 ft, deck girders below the rails, and the street or alley at
+ground level beneath. The bents' places, the number of columns and every detail of the
+steelwork are generic. The curves at Sheridan Road are as sharp as the map draws them
+(about 48 m radius); the train has no speed restrictions of its own yet. Belmont and
+Wilson are stops; Addison and Sheridan Road are passed. The Ravenswood line's junction
+north of Belmont is not modelled.
+
+Buildings are now taken out to 840 m from the track in the suburbs and 520 m in the city
+(twice the earlier reach): about 13,600 in all.

@@ -1,6 +1,7 @@
 # Electroliner - North Shore Line simulator
 #   make         build web/electroliner.wasm
-#   make test    build and run the native headless tests
+#   make check   the quick tests (about a minute): do this before every push
+#   make test    the full tests, driving the whole line both ways (15 minutes): after changes to track, scene data or streaming
 #   make shots   render views to build/shots/*.png with the software backend
 #   make serve   serve web/ on http://localhost:8080
 #   make bump    next version number (do this before every push)
@@ -45,6 +46,10 @@ build/shot: tools/shot.cpp $(NATIVE) $(HEADERS)
 test: build/test
 	./build/test
 
+# the quick check: everything but the long drives
+check: build/test
+	./build/test quick
+
 shots: build/shot
 	@mkdir -p build/shots
 	./build/shot build/shots
@@ -58,4 +63,5 @@ route:
 clean:
 	rm -rf build/wasm build/test build/shot build/shots
 
+.PHONY: check
 .PHONY: all test shots serve route clean bump maps

@@ -18,8 +18,8 @@ import numpy as np
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SECTION = 200.0
-ROAD_REACH, BLD_REACH = 900.0, 420.0
-BLD_REACH_CITY = 260.0           # in the city the blocks beside the 'L' hide what lies behind them
+ROAD_REACH, BLD_REACH = 1000.0, 840.0   # how far from the track streets and buildings are taken
+BLD_REACH_CITY = 520.0           # in the city the blocks beside the 'L' hide much of what lies behind them
 CUTOFF_YEAR = 1952
 BUILT_UP_BEFORE_HOWARD = 3300.0  # east of the North Shore Channel (Evanston, Chicago) the streets were built up by 1950
 ROADS = {'primary': (0, 15), 'primary_link': (0, 9), 'trunk': (0, 15), 'secondary': (1, 13), 'secondary_link': (1, 8),
@@ -181,8 +181,8 @@ for name, kind in (('Ridge Avenue', 0), ('Asbury Avenue', 0), ('Dodge Avenue', 1
 st = {n: s for s, k, n in stations}
 stations += [(YELLOW_END - 10, 2, 'Dempster Street'), (L - 10, 3, 'Harmswoods')]       # open in 1950: kind 2 a principal station, 3 a wayside stop
 # the 'L' stations between Wilson and Howard, all open in 1950: kind 4 one the North Shore trains ran past, 5 one they called at
-LNAME = {'Wilson': 'Wilson Avenue', 'Howard': 'Howard Street', 'Morse': 'Morse Avenue'}
-stations += [(s_, 5 if n_ in ('Wilson', 'Howard') else 4, LNAME.get(n_, n_)) for n_, s_ in meta['l_stations']]
+LNAME = {'Wilson': 'Wilson Avenue', 'Howard': 'Howard Street', 'Morse': 'Morse Avenue', 'Belmont': 'Belmont Avenue', 'Sheridan': 'Sheridan Road'}
+stations += [(s_, 5 if n_ in ('Belmont', 'Wilson', 'Howard') else 4, LNAME.get(n_, n_)) for n_, s_ in meta['l_stations']]
 stations.sort()
 # odd numbers taken as ours (northbound); placed beside the map's symbols
 signals = [(HOWARD + 170, 89)]
@@ -387,6 +387,7 @@ lots.sort()
 # Today's 138 kV line (OpenStreetMap power=line ways; each node is a tower) follows the old
 # right of way from about the North Shore Channel northward. A period colour photograph
 # shows such towers beside the track; that every one of today's stood in 1950 is ASSUMED.
+# Where today two lines run side by side, only the one clear of the roadbed is taken.
 towers = []
 pf = os.path.join(ROOT, 'build/power/lines.json')
 if os.path.exists(pf):
@@ -395,6 +396,10 @@ if os.path.exists(pf):
         p = np.array([proj(g['lat'], g['lon']) for g in w['geometry']])
         s_, d_ = locate(p)
         if (d_ < 70).sum() < 10: continue
+        # not a substation's bus work (towers a few metres apart), and not a line standing on the
+        # old roadbed itself, which can only have been built after the railway closed
+        if np.median(np.linalg.norm(np.diff(p, axis=0), axis=1)) < 100: continue
+        if np.median(d_[d_ < 70]) < 15: continue
         keep_ = (d_ < 90) & ~on_railway(p, 6.5)
         first = len(towers); prev = -1
         for k in range(len(p)):

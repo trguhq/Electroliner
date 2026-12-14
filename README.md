@@ -10,9 +10,10 @@ There are no textures: detail comes from geometry.
 
 ## State
 
-You can drive the Electroliner from Wilson Avenue up the four-track 'L' to Howard
-Street, on to Dempster Street (today's CTA Yellow Line) and along the abandoned
-right-of-way to Harmswoods, 10.6 miles in all, on the real alignment and gradients,
+You can drive the Electroliner from Belmont Avenue up the four-track 'L' (steel
+structure to north of Lawrence Avenue, then solid fill) to Howard Street, on to
+Dempster Street (today's CTA Yellow Line) and along the abandoned right-of-way to
+Harmswoods, 12.5 miles in all, on the real alignment and gradients,
 through a guess at the country as it stood about 1950.
 
 - The skyline of the Loop: the twenty tallest buildings of 1950 as landmark models, seen

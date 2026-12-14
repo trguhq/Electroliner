@@ -31,23 +31,29 @@ OFFS = [-40, -25, -14, -8, 8, 14, 25, 40]      # lateral, + = right; beyond this
 # South of Howard Street: the 'L' North Side main line to Wilson Avenue (four tracks).
 # build/south/*.json are OpenStreetMap extracts (ODbL) in Overpass "out geom" shape, and
 # build/south/dem_south.tif a second USGS 3DEP raster; see docs/DATA.md for how they were fetched.
-SOUTH_RAIL = os.path.join(ROOT, 'build/south/osm_rail.json')
-SOUTH_REL = os.path.join(ROOT, 'build/south/osm_relations.json')
-SOUTH_DEM = os.path.join(ROOT, 'build/south/dem_south.tif')
-SOUTH_BBOX = (-87.690, 41.955, -87.640, 42.027)
+SOUTH_DIRS = [os.path.join(ROOT, 'build/south'), os.path.join(ROOT, 'build/south2')]      # Wilson-Howard; Belmont-Wilson
+# further elevation rasters, each with the box it covers (lon0, lat0, lon1, lat1)
+SOUTH_DEMS = [(os.path.join(ROOT, 'build/south/dem_south.tif'), (-87.690, 41.955, -87.640, 42.027)),
+              (os.path.join(ROOT, 'build/south2/dem_south2.tif'), (-87.685, 41.928, -87.635, 41.957))]
 # route relations whose ways are the four tracks, east to west: the North Shore Line ran on
 # the outer (express) pair, northbound on track 4 and southbound on track 1
 REL_TRACK4, REL_TRACK3, REL_TRACK2, REL_TRACK1 = 122552, 124354, 2584584, 2400824
-L_STATIONS = ['Wilson', 'Lawrence', 'Argyle', 'Berwyn', 'Bryn Mawr', 'Thorndale', 'Granville', 'Loyola', 'Morse', 'Jarvis', 'Howard']
-START_BEFORE_WILSON = 150.0                     # the track built begins this far south of Wilson station
+L_STATIONS = ['Belmont', 'Addison', 'Sheridan', 'Wilson', 'Lawrence', 'Argyle', 'Berwyn', 'Bryn Mawr', 'Thorndale', 'Granville', 'Loyola', 'Morse', 'Jarvis', 'Howard']
+START_BEFORE = 150.0                            # the track built begins this far south of its first station (Belmont)
 SPACING = 3.96                                  # the second track north of Howard (as TRACK_SPACING in src/world.h)
 ABSENT = 1000.0
 
 def load_south():
-    els = json.load(open(SOUTH_RAIL))['elements']
-    ways = {e['id']: e for e in els if e['type'] == 'way'}
-    rels = {r['id']: r for r in json.load(open(SOUTH_REL))['elements']}
-    stations = {e['tags'].get('name'): (e['lat'], e['lon']) for e in els if e['type'] == 'node' and e['tags'].get('railway') == 'station'}
+    els = [e for d in SOUTH_DIRS for e in json.load(open(os.path.join(d, 'osm_rail.json')))['elements']]
+    ways = {}
+    for e in els:                                    # a way cut by the edge of an extract appears in both: keep the fuller copy
+        if e['type'] == 'way' and (e['id'] not in ways or len(e['geometry']) > len(ways[e['id']]['geometry'])): ways[e['id']] = e
+    rels = {}
+    for d in SOUTH_DIRS:
+        for r in json.load(open(os.path.join(d, 'osm_relations.json')))['elements']: rels.setdefault(r['id'], r)
+    stations = {}                                    # by name; other lines have stations of the same names, so every node is kept
+    for e in els:
+        if e['type'] == 'node' and e['tags'].get('railway') == 'station': stations.setdefault(e['tags'].get('name'), []).append((e['lat'], e['lon']))
     def chain(rid):
         """the relation's running track as one list of (lat, lon, on a bridge) from south to north"""
         segs = []
@@ -135,10 +141,15 @@ def main():
     south_chain, lst = load_south()
     g4, f4 = south_chain(REL_TRACK4)
     T4 = np.array([enu(la, lo) for la, lo in g4])
-    wil, how = np.array(enu(*lst['Wilson'])), np.array(enu(*lst['Howard']))
+    T4all = np.array([enu(la, lo) for la, lo in g4])
+    def pick(name):                                  # the station of that name that is on our track
+        c = [np.array(enu(la, lo)) for la, lo in lst[name]]
+        return min(c, key=lambda q: np.linalg.norm(T4all - q, axis=1).min())
+    lst = {name: pick(name) for name in L_STATIONS}
+    wil, how = lst[L_STATIONS[0]], lst['Howard']
     c4 = np.concatenate([[0], np.cumsum(np.linalg.norm(np.diff(T4, axis=0), axis=1))])
     def along(q): return c4[np.argmin(np.linalg.norm(T4 - q, axis=1))]
-    lo_i = int(np.searchsorted(c4, along(wil) - START_BEFORE_WILSON))
+    lo_i = int(np.searchsorted(c4, along(wil) - START_BEFORE))
     hi_i = int(np.searchsorted(c4, along(how) + 20))
     T4 = T4[lo_i:hi_i + 1]; f4 = f4[lo_i:hi_i]
     ky = int(np.searchsorted(ycum, 180.0))                             # first Skokie line node kept
@@ -201,7 +212,7 @@ def main():
     # elevation raster
     halves = [DEM.replace('.tif', '_%d.tif' % k) for k in (0, 1)]         # fetched in two halves, west then east
     dem = np.hstack([np.array(Image.open(h)) for h in halves]).astype(np.float64)
-    dem_s = np.array(Image.open(SOUTH_DEM)).astype(np.float64)
+    dems = [(np.array(Image.open(p)).astype(np.float64), box) for p, box in SOUTH_DEMS]
     def sample(d, box, lon, lat):
         H_, W_ = d.shape
         fx = (lon - box[0]) / (box[2] - box[0]) * W_ - 0.5
@@ -213,10 +224,12 @@ def main():
     def height(en):
         lon = lon0 + np.degrees(en[..., 0] / (RN * math.cos(math.radians(lat0))))
         lat = lat0 + np.degrees(en[..., 1] / RM)
-        north = sample(dem, BBOX, lon, lat); south = sample(dem_s, SOUTH_BBOX, lon, lat)
+        out = np.full(np.shape(lon), np.nan)                               # nan: outside every raster
+        for d, box in reversed(dems):
+            inside = (lat >= box[1]) & (lat <= box[3]) & (lon >= box[0]) & (lon <= box[2])
+            out = np.where(inside, sample(d, box, lon, lat), out)
         in_n = (lat >= BBOX[1]) & (lon >= BBOX[0]) & (lon <= BBOX[2])
-        in_s = (lat <= SOUTH_BBOX[3]) & (lon >= SOUTH_BBOX[0]) & (lon <= SOUTH_BBOX[2])
-        return np.where(in_n, north, np.where(in_s, south, np.nan))       # nan: outside both rasters
+        return np.where(in_n, sample(dem, BBOX, lon, lat), out)
     # centre-line ground: median over a 3 m wide, 5 m long patch
     patch = [height(line + right * o + tan * f) for o in (-1.5, 0, 1.5) for f in (-2, 0, 2)]
     raw = np.median(np.array(patch), axis=0)
@@ -230,13 +243,15 @@ def main():
     # ground under it. In 1950 the steel structure ended north of Lawrence Avenue and solid
     # fill began. So: keep the steel as a bridge, put the fill back at the level the line has
     # at either end, and bridge only the streets that pass under (from the street map).
-    lawrence = float(S[np.argmin(np.linalg.norm(line - np.array(enu(*lst['Lawrence'])), axis=1))])
-    long_ = [sp for sp in span_s if sp[0] == 'bridge' and sp[2] - sp[1] > 400 and sp[2] < 6000]
+    lawrence = float(S[np.argmin(np.linalg.norm(line - lst['Lawrence'], axis=1))])
+    long_ = [sp for sp in span_s if sp[0] == 'bridge' and sp[1] < lawrence + 60 < sp[2]]      # today's viaduct running on north past Lawrence
     refill = (0.0, 0.0)
-    if long_:
-        _, a0, a1 = long_[0]; refill = (lawrence + 60, a1)
-        span_s = [sp for sp in span_s if sp is not long_[0]] + [('bridge', a0, lawrence + 60)]
-        for e in json.load(open(os.path.join(ROOT, 'build/south/osm_roads.json')))['elements']:
+    if True:
+        a1 = long_[0][2] if long_ else lawrence + 60
+        refill = (lawrence + 60, a1)
+        # everything from the start to north of Lawrence is one steel structure
+        span_s = [sp for sp in span_s if not (sp[0] == 'bridge' and sp[1] < lawrence + 60)] + [('bridge', 0.0, lawrence + 60)]
+        for e in [e_ for d_ in SOUTH_DIRS for e_ in json.load(open(os.path.join(d_, 'osm_roads.json')))['elements']]:
             t = e.get('tags', {})
             if e['type'] != 'way' or t.get('highway') not in ('primary', 'secondary', 'tertiary', 'residential', 'unclassified'): continue
             q = np.array([enu(g['lat'], g['lon']) for g in e['geometry']])
@@ -324,8 +339,8 @@ def main():
     assert gq.max() < 32000
 
     def s_of(p): return float(S[np.argmin(np.linalg.norm(line - np.array(p), axis=1))])
-    lstat = [(name, s_of(enu(*lst[name]))) for name in L_STATIONS]        # the 'L' stations, where their map nodes lie
-    stop_s = [('Wilson', lstat[0][1]), ('Howard', lstat[-1][1])]
+    lstat = [(name, s_of(lst[name])) for name in L_STATIONS]        # the 'L' stations, where their map nodes lie
+    stop_s = [(nm, v) for nm, v in lstat if nm in ('Belmont', 'Wilson', 'Howard')]
     for name, ref in stops:
         if name in ('Howard', 'Oakton-Skokie'): continue                    # Oakton is a station of 2012
         stop_s.append((name, s_of(enu(nodes[ref][0], nodes[ref][1]))))

@@ -8,6 +8,13 @@ struct ProfPt { double x, y; Col c; };
 // The lateral a sweep is centred on, when it follows a track that is not ours (null: our own line).
 typedef double (*LatFn)(const RouteData&, double);
 static LatFn SWEEP_LAT = nullptr;
+// which bridges a bridges-only sweep covers: 0 all, 1 ordinary spans, 2 the long steel elevated structure
+static int SWEEP_SPANS = 0;
+const double LONG_SPAN = 300.0;
+static bool on_long_span(const RouteData& rd, double s) {
+    for (int i = 0; i < rd.nspans; i++) if (rd.spans[i].kind == SPAN_BRIDGE && s >= rd.spans[i].s0 && s <= rd.spans[i].s1) return rd.spans[i].s1 - rd.spans[i].s0 > LONG_SPAN;
+    return false;
+}
 static double lat_trk0(const RouteData& rd, double s) { return route_track(rd, s, 0); }
 static double lat_trk1(const RouteData& rd, double s) { return route_track(rd, s, 1); }
 static double lat_trk2(const RouteData& rd, double s) { return route_track(rd, s, 2); }
@@ -46,6 +53,7 @@ static void sweep(MeshBuilder& mb, const RouteData& rd, V3 anchor, double s0, do
             mb.vert(f.p + f.r * (lat + p[k + 1].x) + f.u * p[k + 1].y - anchor, nrm, scale(p[k + 1].c, k1));
             if (havePrev) {
                 bool onBridge = route_bridge_weight(rd, s - step * 0.5, 0) > 0;
+                if (mode == 2 && onBridge && SWEEP_SPANS && on_long_span(rd, s - step * 0.5) != (SWEEP_SPANS == 2)) onBridge = false;
                 if (mode == 0 || (mode == 1 && !onBridge) || (mode == 2 && onBridge)) {
                     mb.tri(prev, prev + 1, a + 1, blend);
                     mb.tri(prev, a + 1, a, blend);
@@ -715,15 +723,45 @@ static void build_fixtures(MeshBuilder& mb, const RouteData& rd, V3 anchor, doub
     // railway bridges: plate girders outside and between the tracks, on concrete piers and abutments
     Col girder = rgb(0.16, 0.17, 0.18), conc = rgb(0.58, 0.57, 0.53);
     for (int k = 0; k < 2 + ROUTE_TRACKS; k++) {                                  // outside on the right, outside on the left, and between each pair of tracks
-        double x = k == 0 ? 2.3 : k == 1 ? -2.3 : 0, top = k < 2 ? 1.1 : -0.35;
+        double x = k == 0 ? 2.3 : k == 1 ? -2.3 : 0;
         SWEEP_LAT = k == 0 ? nullptr : k == 1 ? lat_left : LAT_MID[k - 2];
-        ProfPt g[] = {{x - 0.13, -2.0, girder}, {x - 0.13, top, girder}, {x - 0.13, top, scale(girder, 1.3)}, {x + 0.13, top, scale(girder, 1.3)}, {x + 0.13, top, girder}, {x + 0.13, -2.0, girder}};
-        sweep(mb, rd, anchor, s0, s1, 5, 0, g, 2, false, 0, 2); sweep(mb, rd, anchor, s0, s1, 5, 0, g + 2, 2, false, 0, 2); sweep(mb, rd, anchor, s0, s1, 5, 0, g + 4, 2, false, 0, 2);
+        for (int pass = 1; pass <= 2; pass++) {                                   // ordinary bridges: girders standing above the rails outside; the 'L' structure: all below the deck
+            double top = k < 2 && pass == 1 ? 1.1 : -0.35;
+            SWEEP_SPANS = pass;
+            ProfPt g[] = {{x - 0.13, -2.0, girder}, {x - 0.13, top, girder}, {x - 0.13, top, scale(girder, 1.3)}, {x + 0.13, top, scale(girder, 1.3)}, {x + 0.13, top, girder}, {x + 0.13, -2.0, girder}};
+            sweep(mb, rd, anchor, s0, s1, 5, 0, g, 2, false, 0, 2); sweep(mb, rd, anchor, s0, s1, 5, 0, g + 2, 2, false, 0, 2); sweep(mb, rd, anchor, s0, s1, 5, 0, g + 4, 2, false, 0, 2);
+        }
     }
+    SWEEP_SPANS = 0;
     SWEEP_LAT = nullptr;
     for (int i = 0; i < rd.nspans; i++) {
         const RouteSpan& sp = rd.spans[i];
         if (sp.kind != SPAN_BRIDGE) continue;
+        if (sp.s1 - sp.s0 > LONG_SPAN) {
+            // The steel elevated structure: a bent every 50 ft, its columns standing in the street
+            // or alley below, a cross girder over them, knee braces. Generic 'L' practice; the
+            // columns' real places are not known.
+            const double bay = 15.24; Col lsteel = rgb(0.17, 0.19, 0.19);
+            for (int q = (int)m_floor((sp.s0 + 8) / bay) + 1; q * bay < sp.s1 - 8; q++) {
+                double s = q * bay;
+                if (s <= s0 || s > s1) continue;
+                Frame f = route_frame(rd, s);
+                double left = route_left(rd, s), under = f.p.y - 2.0;
+                int nc = 2 + (int)(-left / 7.5);
+                beam(mb, f.p + f.r * (left - 2.4) - anchor + V3{0, -2.45, 0}, f.p + f.r * 2.4 - anchor + V3{0, -2.45, 0}, 0.9, 0.42, lsteel);
+                for (int c = 0; c < nc; c++) {
+                    double lat = 1.7 + (left - 3.4) * c / (nc - 1);
+                    V3 b = f.p + f.r * lat; b.y = strip_height(rd, s, lat) - 0.6;
+                    post(mb, b - anchor, under - 0.4 - b.y, 0.40, lsteel);
+                    for (int sd = -1; sd <= 1; sd += 2) {
+                        if ((c == 0 && sd > 0) || (c == nc - 1 && sd < 0)) continue;
+                        V3 a = f.p + f.r * lat - anchor + V3{0, -4.3, 0}, e = f.p + f.r * (lat + sd * 1.5) - anchor + V3{0, -2.9, 0};
+                        beam(mb, a, e, 0.14, 0.14, lsteel);
+                    }
+                }
+            }
+            continue;
+        }
         int n = (int)((sp.s1 - sp.s0) / 24) + 1;
         for (int k = 1; k < n; k++) {
             bool endp = false;
