@@ -110,7 +110,9 @@ while True:
     k += 1
 out = {'note': 'Made by tools/build_grant_park.py: Grant Park about 1950 from OpenStreetMap relation 19511979 cut at Monroe Street, and the ground between Randolph and Monroe from the 1938 ISGS air photograph BWQ-8-50. See the tool and docs/DATA.md.',
        'parks': parks, 'lots': lots, 'yard_tracks': yard,
-       'yard_box': [41.8806, -87.6238, 41.8892, -87.6120],
-       'streets_1950_in_yard': ['Randolph', 'Monroe', 'Michigan', 'Lake Shore Drive', 'Wacker']}
+       # today's streets on the old yard are left out, from Michigan Avenue's east kerb to the lake,
+       # but for these (today's Randolph Drive, the lower levels and Beaubien Court are later)
+       'yard_box': [41.8806, -87.62415, 41.8892, -87.6120],
+       'streets_1950_in_yard': ['Randolph Street', 'Monroe', 'Michigan Avenue', 'Lake Shore Drive', 'Wacker']}
 json.dump(out, open(os.path.join(ROOT, 'data/grant_park_1950.json'), 'w'))
 print('parks: %d, parking rows: %d, yard tracks: %d' % (len(parks), len(lots), len(yard)))

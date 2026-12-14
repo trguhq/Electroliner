@@ -255,6 +255,7 @@ int main(int argc, char** argv) {
         {"gp4_yard_from_randolph", 9620, -60, -40, 60, -60, 450, 0},
         {"gp5_museums_high", 7730, -60, -150, 220, -350, 750, 0},
         {"gp6_fountain_close", 8560, -60, 250, 45, -60, 640, 0},
+        {"gp7_yard_down", 9400, -100, 330, 520, -60, 330, 0},
         {"mk1_skyline_from_mitchell", 147900, -60, 0, 60, 2800, 150, 40},
         {"mk2_downtown_from_viaduct", 150200, -60, -20, 30, 500, 500, 30},
         {"mk3_downtown_from_harrison", 146300, -60, 0, 90, 4200, 300, 40},

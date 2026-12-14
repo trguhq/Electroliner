@@ -126,6 +126,10 @@ for w in ways.values():
 # between Randolph and Monroe from a 1938 air photograph.
 for g_ in GP_GROUNDS:
     if g_['kind'] == 'lawn': areas.append((1, np.array([proj(a_, b_) for a_, b_ in g_['poly']])))
+# the Illinois Central's yard and cut, the parking lot and the paved plazas: cinders and paving,
+# put first so that they win over any park outline beneath them
+for g_ in GP_GROUNDS:
+    if g_['kind'] in ('rail_yard', 'plaza'): areas.insert(0, (3, np.array([proj(a_, b_) for a_, b_ in g_['poly']])))
 for ring_ in GRANT_PARK['parks']:
     p = np.array([proj(a_, b_) for a_, b_ in ring_])
     if len(p) > 60: p = p[::max(1, len(p) // 60)]
@@ -191,7 +195,8 @@ for w in ways.values():
     if t.get('junction') in ('roundabout', 'circular'): continue      # modern: the one beside the line is at the foot of the Sixth Street Viaduct of 2002 (the 1908 viaduct crossed the valley straight)
     _la, _lo = unproj(*w['xz'][len(w['xz']) // 2])
     if any(inside(np.array([proj(a_, b_) for a_, b_ in g_['poly']]), w['xz'][len(w['xz']) // 2])[0] for g_ in GP_SHORE): continue   # on land made since 1950
-    if YARD_BOX[0] < _la < YARD_BOX[2] and YARD_BOX[1] < _lo < YARD_BOX[3] and not any(k_ in (t.get('name') or '') for k_ in YARD_STREETS): continue   # laid over the Illinois Central yard since 1950
+    if YARD_BOX[0] < _la < YARD_BOX[2] and YARD_BOX[1] < _lo < YARD_BOX[3] and (not any(k_ in (t.get('name') or '') for k_ in YARD_STREETS)
+            or (t.get('name') or '').startswith('Lower') or t.get('tunnel') not in (None, 'no')): continue   # laid over the Illinois Central yard since 1950
     s, d = locate(w['xz'])
     if d.min() > ROAD_REACH: continue
     kind, width = ROADS[hw]
