@@ -32,6 +32,9 @@
   #ver { margin-top: auto; color: #6f7880; font-size: 12px; }
   #mapwrap { flex: 1; min-width: 0; position: relative; }
   #map { position: absolute; inset: 0; width: 100%; height: 100%; cursor: default; }
+  #runmap { position: fixed; inset: 60px 60px 110px 60px; border-radius: 8px; overflow: hidden; box-shadow: 0 6px 40px rgba(0,0,0,.6); background: #ece6d6; }
+  #runmap.hidden { display: none; }
+  #runmapc { width: 100%; height: 100%; display: block; cursor: grab; touch-action: none; }
   #clock { position: fixed; left: 16px; top: 14px; padding: 6px 12px; background: rgba(16,18,20,.72); border-radius: 6px; font-variant-numeric: tabular-nums; }
   @media (max-width: 760px) { #menu { flex-direction: column; } #panel { width: 100%; max-height: 62%; } }
 </style>
@@ -44,8 +47,9 @@
   <div class="row dim"><span id="pos"></span><span id="grade"></span></div>
   <div class="row dim"><span id="next"></span><span id="cam"></span></div>
 </div>
-<div id="help"><kbd>W</kbd>/<kbd>&uarr;</kbd> power &nbsp; <kbd>S</kbd>/<kbd>&darr;</kbd> brake &nbsp; <kbd>Space</kbd> emergency &nbsp; <kbd>C</kbd> camera &nbsp; <kbd>B</kbd> building ratings &nbsp; <kbd>R</kbd> restart &nbsp; <kbd>Esc</kbd> menu</div>
+<div id="help"><kbd>W</kbd>/<kbd>&uarr;</kbd> power &nbsp; <kbd>S</kbd>/<kbd>&darr;</kbd> brake &nbsp; <kbd>Space</kbd> emergency &nbsp; <kbd>C</kbd> camera &nbsp; <kbd>B</kbd> building ratings &nbsp; <kbd>M</kbd> map &nbsp; <kbd>R</kbd> restart &nbsp; <kbd>Esc</kbd> menu</div>
 <div id="clock"></div>
+<div id="runmap" class="hidden"><canvas id="runmapc"></canvas></div>
 <div id="menu">
   <div id="panel">
     <h1>Electroliner</h1>
@@ -65,6 +69,6 @@
   <div id="mapwrap"><canvas id="map"></canvas></div>
 </div>
 <div id="err"></div>
-<script src="electroliner.js"></script>
+<script src="electroliner.js?v=0.1.1"></script>
 </body>
 </html>

@@ -15,12 +15,15 @@ Street (today's CTA Yellow Line) and on along the abandoned right-of-way to
 Harmswoods, 6.5 miles in all, on the real alignment and gradients,
 through a guess at the country as it stood about 1950.
 
+- Map during a run: M opens a map of the stretch between the stops either side of the
+  train; the wheel zooms, dragging moves it.
 - Start screen (version shown): pick the station to start from and the one to run to, in
   either direction, on a map of the whole line and then of the run chosen; pick any date
   from 9 February 1941 to 20 January 1963 and a time of day. The default is 9 a.m. on
   Tuesday 6 June 1950.
 - Light and season: the sun is placed for the date and hour (daylight time as Chicago
-  kept it); dusk, night with stars, dawn. After dark windows light up according to the
+  kept it); dusk, dawn, and a night sky with the 1000 brightest stars, the planets, and
+  the moon in its true place and phase. After dark windows light up according to the
   hour, with station lamps, streetlights in built-up streets, yard lights on the larger
   shops and works, car headlamps and the train's headlight. Bare trees and snow in winter,
   new leaf in spring, colour in the fall.

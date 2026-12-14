@@ -73,10 +73,10 @@ int main(int argc, char** argv) {
         {"w1_winter_evanston_high", 20, 13.0, 1900, CAM_HIGH, 0, 2}, {"w2_winter_evening_side", 20, 17.6, 1650, CAM_SIDE, 0, 2},
         {"w3_winter_skokie_cab", 20, 10.0, 6200, CAM_CAB, 0, 2},     {"f1_fall_evanston_high", 290, 15.0, 1900, CAM_HIGH, 0, 2},
         {"f2_spring_evanston_side", 125, 11.0, 1650, CAM_SIDE, 0, 2}, {"s1_southbound_kostner_chase", 157, 9.0, 5300, CAM_CHASE, 2, 0},
-        {"s2_southbound_cab", 157, 9.0, 4700, CAM_CAB, 2, 0},        {"n7_dempster_night_cab", 157, 22.0, 7650, CAM_CAB, 0, 2},
+        {"s2_southbound_cab", 157, 9.0, 4700, CAM_CAB, 2, 0}, {"k1_winter_night_orion_cab", 20, 21.0, 6200, CAM_CAB, 0, 2}, {"k2_moon_evening_cab", 268, 21.5, 5000, CAM_CAB, 2, 0}, {"k3_crescent_dusk_cab", 257, 19.9, 5200, CAM_CAB, 0, 2},        {"n7_dempster_night_cab", 157, 22.0, 7650, CAM_CAB, 0, 2},
     };
     for (const Hour& h : hours) {
-        sim_configure(h.from, h.to, h.day, h.hour * 3600, h.day > 115 && h.day < 270 ? 1 : 0);
+        sim_configure(h.from, h.to, 1950, h.day, h.hour * 3600, h.day > 115 && h.day < 270 ? 1 : 0);
         s.camera = h.cam;
         int td = s.train.dir;
         s.train.s = h.at - td * 300; s.train.v = 15; s.train.lever = 0;
@@ -90,5 +90,23 @@ int main(int argc, char** argv) {
         if (!png_write(path, soft_pixels(), W, H)) return 1;
         printf("%s\n", path);
     }
+    // the sky itself: from beside the track at s = 5200 (which runs west there), looking up to the south and to the north
+    struct SkyShot { const char* name; int day; double hour; double camR; } skies[] = {
+        {"y1_full_moon_south", 268, 23.3, 40}, {"y2_winter_orion_south", 20, 21.0, 40}, {"y3_dipper_north", 157, 23.0, -40},
+        {"y4_crescent_west_dusk", 257, 19.6, 40}, {"y5_quarter_moon_day", 262, 18.0, 40}, {"y6_crescent_west", 257, 19.75, 0}, {"y7_gibbous_east", 266, 21.0, 0},
+    };
+    for (const SkyShot& k : skies) {
+        sim_configure(0, 2, 1950, k.day, k.hour * 3600, k.day > 115 && k.day < 270 ? 1 : 0);
+        s.train.s = 5200; s.camCustom = true; s.camS = 0; s.camR = k.camR; s.camH = 2; s.lookS = 0; s.lookH = 42;
+        s.camMoon = k.camR == 0;
+        if (k.camR == 0) { s.camH = 12; s.lookS = k.day == 257 ? -60 : 60; s.lookH = k.day == 257 ? 22 : 30; }      // the track runs west here: look along it, or back east
+        world_update(s.world, s.train.s, 0);
+        sim_step(0.001); sim_draw(W, H);
+        char path[512];
+        snprintf(path, sizeof path, "%s/%s.png", dir, k.name);
+        if (!png_write(path, soft_pixels(), W, H)) return 1;
+        printf("%s  moon %.2f up, %.0f%% lit\n", path, s.moon.y, s.moonLit * 100);
+    }
+    s.camMoon = false;
     return 0;
 }

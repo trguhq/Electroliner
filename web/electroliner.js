@@ -1,5 +1,7 @@
 // Browser host for electroliner.wasm: the WebGL 2 drawing backend, input and the HUD.
 'use strict';
+// Every file is asked for by version, so a browser never pairs a new page with an old script, program or map.
+const VQ = '?v=' + (new URL(document.currentScript.src).searchParams.get('v') || Date.now());
 (async function () {
   const canvas = document.getElementById('view');
   const fail = (msg) => { const e = document.getElementById('err'); e.style.display = 'flex'; e.textContent = msg; };
@@ -99,7 +101,7 @@
 
   let wasm;
   try {
-    const bytes = await (await fetch('electroliner.wasm')).arrayBuffer();
+    const bytes = await (await fetch('electroliner.wasm' + VQ)).arrayBuffer();
     wasm = (await WebAssembly.instantiate(bytes, { env })).instance.exports;
   } catch (e) { return fail('Could not load electroliner.wasm: ' + e.message); }
   memory = wasm.memory;
@@ -108,10 +110,10 @@
   // ---- the start screen: where from, where to, and when ----
   const $ = (id) => document.getElementById(id);
   let maps = null, version = '';
-  try { maps = await (await fetch('maps.json')).json(); } catch (e) { return fail('Could not load maps.json: ' + e.message); }
-  try { version = (await (await fetch('version.txt')).text()).trim(); } catch (e) { /* shown blank */ }
+  try { maps = await (await fetch('maps.json' + VQ)).json(); } catch (e) { return fail('Could not load maps.json: ' + e.message); }
+  try { version = (await (await fetch('version.txt' + VQ)).text()).trim(); } catch (e) { /* shown blank */ }
   const loadImage = (src) => new Promise((ok) => { const im = new Image(); im.onload = () => ok(im); im.onerror = () => ok(null); im.src = src; });
-  const imgLine = await loadImage(maps.line.file), imgRoute = await loadImage(maps.route.file);
+  const imgLine = await loadImage(maps.line.file + VQ), imgRoute = await loadImage(maps.route.file + VQ);
   const STATIONS = maps.route.stations.map((s) => s.name);
   const menu = { open: true, from: -1, to: -1, whole: true, hit: [], hover: -1 };
   $('ver').textContent = 'version ' + version + ' · the track built so far runs ' + STATIONS[0] + ' to ' + STATIONS[STATIONS.length - 1];
@@ -135,67 +137,121 @@
     const R = Math.PI / 180, B = 2 * Math.PI * (doy - 81) / 364, eot = 9.87 * Math.sin(2 * B) - 7.53 * Math.cos(B) - 1.5 * Math.sin(B);
     const dec = 23.44 * R * Math.sin(2 * Math.PI * (284 + doy) / 365), lat = 42.03 * R;
     const noon = 12 + zone.dst - (-87.72 + 90) / 15 - eot / 60, H = Math.acos((Math.sin(-0.833 * R) - Math.sin(lat) * Math.sin(dec)) / (Math.cos(lat) * Math.cos(dec))) / R / 15;
-    return { y, m, d, date, doy: Math.min(doy, 365), seconds: hh * 3600 + mm * 60, zone, rise: noon - H, set: noon + H };
+    return { y, m, d, date, doy, seconds: hh * 3600 + mm * 60, zone, rise: noon - H, set: noon + H };
   };
   const hm = (h) => { const t = Math.round(h * 60); return Math.floor(t / 60) + ':' + String(t % 60).padStart(2, '0'); };
   const clock12 = (sec) => { const t = Math.floor(sec / 60) % 1440, h = Math.floor(t / 60), m = t % 60; return ((h + 11) % 12 + 1) + ':' + String(m).padStart(2, '0') + (h < 12 ? ' a.m.' : ' p.m.'); };
   const longDate = (date) => date.toLocaleDateString('en-US', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' });
   const seasonOf = (m) => ['winter', 'winter', 'spring', 'spring', 'spring', 'summer', 'summer', 'summer', 'fall', 'fall', 'fall', 'winter'][m - 1];
   let run = null;                                       // the run in progress: its date, for the clock
-  const drawMap = () => {
-    const cv = $('map'), dpr = Math.min(devicePixelRatio || 1, 2), w = cv.clientWidth, h = cv.clientHeight;
-    if (!w || !h) return;
+  const prepare = (cv) => {
+    const dpr = Math.min(devicePixelRatio || 1, 2), w = cv.clientWidth, h = cv.clientHeight;
+    if (!w || !h) return null;
     if (cv.width !== Math.round(w * dpr) || cv.height !== Math.round(h * dpr)) { cv.width = Math.round(w * dpr); cv.height = Math.round(h * dpr); }
     const c = cv.getContext('2d'); c.setTransform(dpr, 0, 0, dpr, 0, 0); c.clearRect(0, 0, w, h);
-    c.textBaseline = 'middle'; c.lineJoin = c.lineCap = 'round'; menu.hit = [];
-    const label = (text, x, y, align, size, col, bold) => {
-      c.font = (bold ? '600 ' : '') + size + 'px system-ui, sans-serif'; c.textAlign = align;
-      c.lineWidth = 3.5; c.strokeStyle = 'rgba(236,230,214,.92)'; c.strokeText(text, x, y); c.fillStyle = col; c.fillText(text, x, y);
+    c.textBaseline = 'middle'; c.lineJoin = c.lineCap = 'round';
+    return { c, w, h };
+  };
+  const label = (c, text, x, y, align, size, col, bold) => {
+    c.font = (bold ? '600 ' : '') + size + 'px system-ui, sans-serif'; c.textAlign = align;
+    c.lineWidth = 3.5; c.strokeStyle = 'rgba(236,230,214,.92)'; c.strokeText(text, x, y); c.fillStyle = col; c.fillText(text, x, y);
+  };
+  const dot = (c, x, y, r, fill, ring) => { c.beginPath(); c.arc(x, y, r, 0, 7); c.fillStyle = fill; c.fill(); c.lineWidth = 2; c.strokeStyle = ring; c.stroke(); };
+  // the map of the track built, with (cx, cy) of the bitmap at the middle of the canvas and k canvas pixels to one of its own
+  const paintRoute = (c, w, h, cx, cy, k, from, to, trainS) => {
+    const m = maps.route, X = (x) => w / 2 + (x - cx) * k, Y = (y) => h / 2 + (y - cy) * k;
+    c.fillStyle = '#ece6d6'; c.fillRect(0, 0, w, h);
+    if (imgRoute) { c.imageSmoothingQuality = 'high'; c.drawImage(imgRoute, X(0), Y(0), m.w * k, m.h * k); }
+    const lo = Math.min(m.stations[from].s, m.stations[to].s), hi = Math.max(m.stations[from].s, m.stations[to].s);
+    const span = m.track.filter((p) => p[2] >= lo - 60 && p[2] <= hi + 60);
+    c.beginPath(); span.forEach((p, i) => (i ? c.lineTo(X(p[0]), Y(p[1])) : c.moveTo(X(p[0]), Y(p[1]))));
+    c.lineWidth = 9; c.strokeStyle = 'rgba(255,255,255,.9)'; c.stroke(); c.lineWidth = 5; c.strokeStyle = '#d2562c'; c.stroke();
+    // small names, each only where it does not run into one already drawn
+    const taken = m.stations.map((st) => [X(st.x) + 13, Y(st.y) - 13, 190]);
+    const small = (text, x, y) => {
+      const wd = text.length * 6.2;
+      if (taken.some((t) => Math.abs(t[1] - y) < 13 && x < t[0] + t[2] && t[0] < x + wd)) return;
+      taken.push([x, y, wd]); label(c, text, x, y, 'left', 11, '#5a5244', false);
     };
-    const dot = (x, y, r, fill, ring) => { c.beginPath(); c.arc(x, y, r, 0, 7); c.fillStyle = fill; c.fill(); c.lineWidth = 2; c.strokeStyle = ring; c.stroke(); };
+    for (const st of m.closed) { dot(c, X(st.x), Y(st.y), 3, '#efe9da', '#6b5f4a'); small(st.name + ' (closed 1948)', X(st.x) + 8, Y(st.y) + 11); }
+    for (const x of m.crossings) if (!m.closed.some((st) => st.name === x.name)) small(x.name, X(x.x) + 8, Y(x.y) - 9);
+    m.stations.forEach((st, i) => {
+      const end = i === from || i === to;
+      dot(c, X(st.x), Y(st.y), end ? 8 : 5, i === from ? '#3f9a55' : i === to ? '#c2532f' : '#fff', i === from ? '#1f5a30' : '#7a2c14');
+      label(c, st.name + (i === from ? ' — start' : i === to ? ' — destination' : ''), X(st.x) + 13, Y(st.y) - 13, 'left', 14, '#33200f', true);
+    });
+    if (trainS != null) { const p = trackAt(trainS); dot(c, X(p[0]), Y(p[1]), 7, '#1d8f7c', '#fff'); label(c, 'train', X(p[0]) + 12, Y(p[1]) + 13, 'left', 12, '#0f5a4e', true); }
+  };
+  const trackAt = (s) => {
+    const t = maps.route.track; let i = 0;
+    while (i < t.length - 2 && t[i + 1][2] < s) i++;
+    const a = t[i], b = t[i + 1], u = Math.max(0, Math.min(1, (s - a[2]) / Math.max(b[2] - a[2], 1e-6)));
+    return [a[0] + (b[0] - a[0]) * u, a[1] + (b[1] - a[1]) * u];
+  };
+  // a view of the bitmap that takes in the track between two distances along it
+  const fitSpan = (w, h, lo, hi, margin) => {
+    let x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9;
+    for (const p of maps.route.track) if (p[2] >= lo - 60 && p[2] <= hi + 60) { x0 = Math.min(x0, p[0]); y0 = Math.min(y0, p[1]); x1 = Math.max(x1, p[0]); y1 = Math.max(y1, p[1]); }
+    return { cx: (x0 + x1) / 2, cy: (y0 + y1) / 2, k: Math.min((w - 44) / (x1 - x0 + 2 * margin), (h - 44) / (y1 - y0 + 2 * margin)) };
+  };
+  const drawMap = () => {
+    const pr = prepare($('map')); if (!pr) return;
+    const { c, w, h } = pr; menu.hit = [];
     const pad = 22;
     if (menu.whole) {                                   // the whole line, Chicago to Milwaukee
       const m = maps.line, k = Math.min((w - 2 * pad) / m.w, (h - 2 * pad) / m.h), ox = (w - m.w * k) / 2, oy = (h - m.h * k) / 2;
       if (imgLine) c.drawImage(imgLine, ox, oy, m.w * k, m.h * k);
-      label('LAKE MICHIGAN', ox + m.w * k * 0.80, oy + m.h * k * 0.42, 'center', 12, '#5b7f91', false);
-      label('Wisconsin', ox + 6, oy + m.h * k * 0.478, 'left', 11, '#8a7f68', false); label('Illinois', ox + 6, oy + m.h * k * 0.496, 'left', 11, '#8a7f68', false);
+      label(c, 'LAKE MICHIGAN', ox + m.w * k * 0.80, oy + m.h * k * 0.42, 'center', 12, '#5b7f91', false);
+      label(c, 'Wisconsin', ox + 6, oy + m.h * k * 0.478, 'left', 11, '#8a7f68', false); label(c, 'Illinois', ox + 6, oy + m.h * k * 0.496, 'left', 11, '#8a7f68', false);
       for (const st of m.stations) {
         const x = ox + st.x * k, y = oy + st.y * k, built = st.built >= 0, chosen = built && (st.built === menu.from || st.built === menu.to);
-        if (built) { dot(x, y, chosen ? 8 : menu.hover === st.built ? 7 : 5.5, chosen ? '#c2532f' : '#fff', '#c2532f'); menu.hit.push({ x, y, i: st.built }); }
-        else dot(x, y, 3, '#efe9da', '#6b5f4a');
-        label(st.name, x - 11, y, 'right', built ? 13 : 12, built ? '#7a2c14' : '#4d463a', built);
+        if (built) { dot(c, x, y, chosen ? 8 : menu.hover === st.built ? 7 : 5.5, chosen ? '#c2532f' : '#fff', '#c2532f'); menu.hit.push({ x, y, i: st.built }); }
+        else dot(c, x, y, 3, '#efe9da', '#6b5f4a');
+        label(c, st.name, x - 11, y, 'right', built ? 13 : 12, built ? '#7a2c14' : '#4d463a', built);
       }
-      label('Schematic. Stations in red are on the track built so far: click one to start from, another to run to.', w / 2, h - 12, 'center', 12, '#4d463a', false);
+      label(c, 'Schematic. Stations in red are on the track built so far: click one to start from, another to run to.', w / 2, h - 12, 'center', 12, '#4d463a', false);
     } else {                                            // the run chosen, on the map of the track built
-      const m = maps.route, a = m.stations[menu.from], b = m.stations[menu.to], lo = Math.min(a.s, b.s), hi = Math.max(a.s, b.s);
-      const span = m.track.filter((p) => p[2] >= lo - 60 && p[2] <= hi + 60);
-      let x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9;
-      for (const p of span) { x0 = Math.min(x0, p[0]); y0 = Math.min(y0, p[1]); x1 = Math.max(x1, p[0]); y1 = Math.max(y1, p[1]); }
-      const mar = 130; x0 -= mar; y0 -= mar; x1 += mar; y1 += mar;
-      const k = Math.min((w - 2 * pad) / (x1 - x0), (h - 2 * pad) / (y1 - y0));
-      const cx = (x0 + x1) / 2, cy = (y0 + y1) / 2, X = (x) => w / 2 + (x - cx) * k, Y = (y) => h / 2 + (y - cy) * k;
-      if (imgRoute) { c.save(); c.beginPath(); c.rect(0, 0, w, h); c.clip(); c.imageSmoothingQuality = 'high'; c.drawImage(imgRoute, X(0), Y(0), m.w * k, m.h * k); c.restore(); }
-      c.beginPath(); span.forEach((p, i) => (i ? c.lineTo(X(p[0]), Y(p[1])) : c.moveTo(X(p[0]), Y(p[1]))));
-      c.lineWidth = 9; c.strokeStyle = 'rgba(255,255,255,.9)'; c.stroke(); c.lineWidth = 5; c.strokeStyle = '#d2562c'; c.stroke();
-      // small names, each only where it does not run into one already drawn
-      const taken = m.stations.map((st) => [X(st.x) + 13, Y(st.y) - 13, 190]);
-      const small = (text, x, y) => {
-        const wd = text.length * 6.2;
-        if (taken.some((t) => Math.abs(t[1] - y) < 13 && x < t[0] + t[2] && t[0] < x + wd)) return;
-        taken.push([x, y, wd]); label(text, x, y, 'left', 11, '#5a5244', false);
-      };
-      for (const st of m.closed) { dot(X(st.x), Y(st.y), 3, '#efe9da', '#6b5f4a'); small(st.name + ' (closed 1948)', X(st.x) + 8, Y(st.y) + 11); }
-      for (const x of m.crossings) if (!m.closed.some((st) => st.name === x.name)) small(x.name, X(x.x) + 8, Y(x.y) - 9);
-      m.stations.forEach((st, i) => {
-        if (st.s < lo - 60 || st.s > hi + 60) return;
-        const end = i === menu.from || i === menu.to;
-        dot(X(st.x), Y(st.y), end ? 8 : 5, i === menu.from ? '#3f9a55' : i === menu.to ? '#c2532f' : '#fff', i === menu.from ? '#1f5a30' : '#7a2c14');
-        label(st.name + (i === menu.from ? ' — start' : i === menu.to ? ' — destination' : ''), X(st.x) + 13, Y(st.y) - 13, 'left', 14, '#33200f', true);
-      });
-      const miles = ((hi - lo) / 1609.344).toFixed(1);
-      label(a.name + ' to ' + b.name + ', ' + miles + ' miles ' + (b.s > a.s ? 'northbound' : 'southbound') + '. Streets and buildings © OpenStreetMap contributors.', w / 2, h - 12, 'center', 12, '#4d463a', false);
+      const m = maps.route, a = m.stations[menu.from], b = m.stations[menu.to], v = fitSpan(w, h, Math.min(a.s, b.s), Math.max(a.s, b.s), 130);
+      paintRoute(c, w, h, v.cx, v.cy, v.k, menu.from, menu.to, null);
+      const miles = (Math.abs(b.s - a.s) / 1609.344).toFixed(1);
+      label(c, a.name + ' to ' + b.name + ', ' + miles + ' miles ' + (b.s > a.s ? 'northbound' : 'southbound') + '. Streets and buildings © OpenStreetMap contributors.', w / 2, h - 12, 'center', 12, '#4d463a', false);
     }
   };
+  // ---- the map during a run (M): opens on the stretch between the stops either side of
+  // the train; the wheel zooms about the pointer, dragging moves it ----
+  const rmap = { tick: 0, open: false, cx: 0, cy: 0, k: 1, drag: null, s: 0, from: 0, to: 1 };
+  const drawRunMap = () => {
+    if (!rmap.open) return;
+    const pr = prepare($('runmapc')); if (!pr) return;
+    paintRoute(pr.c, pr.w, pr.h, rmap.cx, rmap.cy, rmap.k, rmap.from, rmap.to, rmap.s);
+    label(pr.c, 'wheel to zoom · drag to move · M to close', pr.w / 2, pr.h - 12, 'center', 12, '#4d463a', false);
+  };
+  const openRunMap = (open) => {
+    rmap.open = open; $('runmap').classList.toggle('hidden', !open);
+    if (!open) return;
+    const cv = $('runmapc'), st = maps.route.stations;
+    let below = st[0].s, above = st[st.length - 1].s;                             // the stops either side of the train
+    for (const q of st) if (q.s <= rmap.s + 30 && q.s > below) below = q.s;
+    for (const q of st) if (q.s > below + 1 && q.s < above) above = q.s;
+    if (above - below < 100) below = Math.max(st[0].s, above - 3000);
+    Object.assign(rmap, fitSpan(cv.clientWidth, cv.clientHeight, below, above, 110));
+    drawRunMap();
+  };
+  $('runmapc').addEventListener('wheel', (e) => {
+    e.preventDefault();
+    const r = $('runmapc').getBoundingClientRect(), px = e.clientX - r.left - r.width / 2, py = e.clientY - r.top - r.height / 2;
+    const k2 = Math.max(0.15, Math.min(8, rmap.k * Math.exp(-e.deltaY * 0.0015)));
+    rmap.cx += px / rmap.k - px / k2; rmap.cy += py / rmap.k - py / k2; rmap.k = k2;      // the point under the pointer stays put
+    drawRunMap();
+  }, { passive: false });
+  $('runmapc').addEventListener('pointerdown', (e) => { rmap.drag = [e.clientX, e.clientY]; $('runmapc').setPointerCapture(e.pointerId); });
+  $('runmapc').addEventListener('pointermove', (e) => {
+    if (!rmap.drag) return;
+    rmap.cx -= (e.clientX - rmap.drag[0]) / rmap.k; rmap.cy -= (e.clientY - rmap.drag[1]) / rmap.k; rmap.drag = [e.clientX, e.clientY];
+    drawRunMap();
+  });
+  $('runmapc').addEventListener('pointerup', () => { rmap.drag = null; });
+  addEventListener('resize', drawRunMap);
   const refresh = () => {
     $('from').value = menu.from; $('to').value = menu.to;
     const ready = menu.from >= 0 && menu.to >= 0;
@@ -210,7 +266,7 @@
   $('date').onchange = $('time').onchange = refresh;
   $('whole').onclick = () => { menu.whole = !menu.whole; refresh(); };
   const mapPos = (e) => { const r = $('map').getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top]; };
-  const hitAt = (e) => { const [x, y] = mapPos(e); const h = menu.hit.find((p) => (p.x - x) ** 2 + (p.y - y) ** 2 < 15 * 15); return h ? h.i : -1; };
+  const hitAt = (e) => { const [x, y] = mapPos(e); let best = -1, bd = 15 * 15; for (const p of menu.hit) { const d = (p.x - x) ** 2 + (p.y - y) ** 2; if (d < bd) { bd = d; best = p.i; } } return best; };
   $('map').onmousemove = (e) => { const i = hitAt(e); if (i !== menu.hover) { menu.hover = i; $('map').style.cursor = i >= 0 ? 'pointer' : 'default'; drawMap(); } };
   $('map').onclick = (e) => {
     const i = hitAt(e);
@@ -220,10 +276,10 @@
     refresh();
   };
   addEventListener('resize', drawMap);
-  const openMenu = (open) => { menu.open = open; $('menu').classList.toggle('hidden', !open); if (open) refresh(); };
+  const openMenu = (open) => { if (open) openRunMap(false); menu.open = open; $('menu').classList.toggle('hidden', !open); if (open) refresh(); };
   $('start').onclick = () => {
     const t = when();
-    wasm.el_configure(menu.from, menu.to, t.doy, t.seconds, t.zone.dst);
+    wasm.el_configure(menu.from, menu.to, t.y, t.doy, t.seconds, t.zone.dst);
     run = { date: t.date, seconds: t.seconds };
     openMenu(false);
   };
@@ -231,8 +287,9 @@
 
   const KEYS = { KeyW: 1, ArrowUp: 1, KeyS: 2, ArrowDown: 2, Space: 3, KeyC: 4, KeyR: 5, KeyB: 6 };
   addEventListener('keydown', (e) => {
-    if (e.code === 'Escape') { openMenu(!menu.open || !run ? true : false); return; }
+    if (e.code === 'Escape') { if (rmap.open) openRunMap(false); else openMenu(!menu.open || !run ? true : false); return; }
     if (menu.open) return;
+    if (e.code === 'KeyM') { openRunMap(!rmap.open); return; }
     const k = KEYS[e.code]; if (k) { if (!e.repeat) wasm.el_key(k, 1); e.preventDefault(); }
   });
   addEventListener('keyup', (e) => { const k = KEYS[e.code]; if (k) wasm.el_key(k, 0); });
@@ -255,6 +312,8 @@
       $('next').textContent = arrived ? 'run complete — Esc for the menu' : h[11] > 0 ? 'station stops made: ' + (h[11] | 0) : 'for ' + STATIONS[h[12] - 1];
     }
     $('cam').textContent = CAMS[h[7] | 0] + ' · ' + (h[6] | 0) + ' sections';
+    rmap.s = h[1]; rmap.from = menu.from >= 0 ? menu.from : 0; rmap.to = h[12] - 1;
+    if (rmap.open && !rmap.drag && ++rmap.tick % 20 === 0) drawRunMap();
     $('clock').textContent = clock12(h[13]) + (run ? ' · ' + longDate(run.date) : '') + ' · to ' + STATIONS[h[12] - 1];
   };
 

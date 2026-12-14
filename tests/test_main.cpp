@@ -147,21 +147,35 @@ static void test_drive() {
 
 // the sun, the lamps and the seasons
 static void test_light() {
-    V3 a = sun_direction(157, 9 * 3600, 1), noonJune = sun_direction(172, 13 * 3600, 1), noonDec = sun_direction(355, 12 * 3600, 0);
+    V3 a = sun_direction(1950, 157, 9 * 3600, 1), noonJune = sun_direction(1950, 172, 13 * 3600, 1), noonDec = sun_direction(1950, 355, 12 * 3600, 0);
     CHECK(a.y > 0.55 && a.y < 0.70 && a.x > 0.5, "9 a.m. on 6 June: sun %.2f up, %.2f east", a.y, a.x);      // about 39 degrees up in the east
     CHECK(noonJune.y > 0.93 && noonDec.y > 0.38 && noonDec.y < 0.45 && noonDec.z > 0.8, "noon sun: June %.2f, December %.2f", noonJune.y, noonDec.y);
-    CHECK(sun_direction(157, 0, 1).y < -0.3 && sun_direction(157, 20.4 * 3600, 1).y < 0.02 && sun_direction(157, 20.4 * 3600, 1).y > -0.06, "midnight and sunset");
+    CHECK(sun_direction(1950, 157, 0, 1).y < -0.3 && sun_direction(1950, 157, 20.4 * 3600, 1).y < 0.02 && sun_direction(1950, 157, 20.4 * 3600, 1).y > -0.06, "midnight and sunset");
     CHECK(season_of(20).snow && season_of(20).leaves == LEAF_BARE && !season_of(157).snow && season_of(157).leaves == LEAF_FULL && season_of(290).leaves == LEAF_TURNING, "seasons");
+    // the moon against two eclipses of 1950: new at the solar eclipse of 12 September (03:38 UT), full at the lunar eclipse of 26 September (04:17 UT)
+    double fNew, fFull, fQ;
+    moon_direction(1950, 254, 22.63 * 3600, 1, &fNew); V3 mf = moon_direction(1950, 268, 23.28 * 3600, 1, &fFull); moon_direction(1950, 261, 23 * 3600, 1, &fQ);
+    CHECK(fNew < 0.002 && fFull > 0.998 && fQ > 0.35 && fQ < 0.65, "moon: %.4f lit at the solar eclipse, %.4f at the lunar eclipse, %.2f between", fNew, fFull, fQ);
+    V3 se = sun_direction(1950, 268, 23.28 * 3600, 1);
+    CHECK(mf.y > 0.5 && length(mf + se) < 0.04, "full moon stands opposite the sun, high near midnight: %.2f up, %.3f off", mf.y, length(mf + se));
+    CHECK(fabs(sun_direction(1950, 79, 12.2 * 3600, 0).y - cos(42.03 * 3.14159265 / 180)) < 0.02, "equinox noon sun");
+    // the planets against the oppositions of 1950: Saturn 7 March, Mars 23 March, Jupiter 26 August; and Venus, never far from the sun
+    double mg;
+    V3 sat = planet_direction(4, 1950, 66, 0, 0, &mg), mar = planet_direction(2, 1950, 82, 0, 0, &mg), jup = planet_direction(3, 1950, 238, 0, 1, &mg);
+    CHECK(dot(sat, sun_direction(1950, 66, 0, 0)) < -0.992 && dot(mar, sun_direction(1950, 82, 0, 0)) < -0.992 && dot(jup, sun_direction(1950, 238, 0, 1)) < -0.992,
+          "oppositions: Saturn %.3f, Mars %.3f, Jupiter %.3f", dot(sat, sun_direction(1950, 66, 0, 0)), dot(mar, sun_direction(1950, 82, 0, 0)), dot(jup, sun_direction(1950, 238, 0, 1)));
+    CHECK(mg < -2.0 && mg > -3.2, "Jupiter at opposition: magnitude %.1f", mg);
+    for (int d = 10; d < 360; d += 25) { V3 v = planet_direction(1, 1950, d, 12 * 3600, 0, &mg); CHECK(dot(v, sun_direction(1950, d, 12 * 3600, 0)) > 0.66 && mg < -3.0, "Venus on day %d: %.2f, magnitude %.1f", d, dot(v, sun_direction(1950, d, 12 * 3600, 0)), mg); }
     Sim& s = sim_get();
-    sim_configure(0, 2, 157, 9 * 3600, 1);
+    sim_configure(0, 2, 1950, 157, 9 * 3600, 1);
     CHECK(s.light[13] == 0 && s.night == 0 && s.light[0] > 0.7, "morning: lamps %.2f, night %.2f, sun %.2f", s.light[13], s.night, s.light[0]);
-    sim_configure(0, 2, 157, 22 * 3600, 1);
+    sim_configure(0, 2, 1950, 157, 22 * 3600, 1);
     CHECK(s.light[13] > 0.5 && s.night > 0.8 && s.light[0] < 0.1 && s.light[3] < 0.06, "10 p.m.: lamps %.2f, night %.2f", s.light[13], s.night);
     sim_frame(0.03, 96, 54);
-    sim_configure(0, 2, 157, 3 * 3600, 1);
+    sim_configure(0, 2, 1950, 157, 3 * 3600, 1);
     CHECK(s.light[13] > 0.05 && s.light[13] < 0.12, "3 a.m.: few lamps, %.2f", s.light[13]);
     int before = soft_live_meshes() - world_mesh_count(s.world);
-    sim_configure(0, 2, 20, 13 * 3600, 0);                                       // winter: everything rebuilt, nothing leaked
+    sim_configure(0, 2, 1950, 20, 13 * 3600, 0);                                       // winter: everything rebuilt, nothing leaked
     sim_frame(0.03, 96, 54);
     CHECK(s.world.season.snow && soft_live_meshes() - world_mesh_count(s.world) == before, "winter rebuild leaked meshes");
 }
@@ -170,7 +184,7 @@ static void test_light() {
 static void test_southbound() {
     Sim& s = sim_get();
     const RouteData& rd = *s.world.route;
-    sim_configure(2, 1, 157, 9 * 3600, 1);
+    sim_configure(2, 1, 1950, 157, 9 * 3600, 1);
     Train& tr = s.train;
     CHECK(tr.dir == -1 && tr.lat == TRACK_SPACING && s.stoppedAt == 3, "southbound start: dir %d lat %.2f at %d", tr.dir, tr.lat, s.stoppedAt);
     double start = tr.s, target = 0, t = 0;

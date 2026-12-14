@@ -113,7 +113,16 @@ The scene is meant to stand for about 1950.
   9 February 1942 to 30 September 1945 (as the tz database has it for America/Chicago).
 - ASSUMED: when lamps are lit through the night (`lamps_at` in `src/sim.cpp`), the dates
   the seasons turn (`season_of` in `src/world.cpp`), where streetlights and yard lights
-  stand, and every lamp fitting. The moon is drawn opposite the sun, not where it was.
+  stand, and every lamp fitting.
+- Sky: the sun by the Astronomical Almanac's low-precision formula; the moon by its
+  low-precision series, shifted for the observer's place on the Earth, with its phase
+  from the angle between moon and sun (checked against the solar eclipse of 12 September
+  and the lunar eclipse of 26 September 1950); Mercury to Saturn from E. M. Standish's
+  mean orbital elements (JPL), checked against the oppositions of 1950. Stars: the 1000
+  brightest that rise over Chicago, from the Yale Bright Star Catalogue, 5th edition
+  (public domain), precessed to 1950, with magnitude and B-V colour
+  (`tools/build_stars.py`). Sun, moon, stars and planets are drawn larger than life so
+  that they show; no twinkling, no Milky Way, and the weather is always clear.
 - `web/map_route.png`: drawn by `tools/build_maps.py` from the same OpenStreetMap streets
   and building footprints as the scene (ODbL, (c) OpenStreetMap contributors).
 - `web/map_line.png`: SCHEMATIC. The lake shore and all stations outside the stretch built

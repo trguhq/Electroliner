@@ -1,4 +1,5 @@
 #include "sim.h"
+#include "sky.h"
 
 static Sim* g;
 Sim& sim_get() { return *g; }
@@ -7,16 +8,86 @@ static const double FOG_K = 1.0 / 4200.0;
 const double LATITUDE = 42.03 * PI / 180, LONGITUDE = -87.72, ZONE_MERIDIAN = -90.0;     // Central time
 
 static double smooth(double a, double b, double x) { double t = m_clamp((x - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); }
-// Where the sun stands: x east, y up, z south. Standard formulae (declination from the
-// day of the year, the equation of time), good to about a degree.
-V3 sun_direction(int dayOfYear, double clockSeconds, double dstHours) {
-    double B = 2 * PI * (dayOfYear - 81) / 364.0;
-    double eot = 9.87 * m_sin(2 * B) - 7.53 * m_cos(B) - 1.5 * m_sin(B);                 // minutes
-    double solar = clockSeconds / 3600 - dstHours + (LONGITUDE - ZONE_MERIDIAN) / 15 + eot / 60;
-    double H = (solar - 12) * 15 * PI / 180, dec = 23.44 * PI / 180 * m_sin(2 * PI * (284 + dayOfYear) / 365.0);
-    double east = -m_cos(dec) * m_sin(H), north = m_cos(LATITUDE) * m_sin(dec) - m_sin(LATITUDE) * m_cos(dec) * m_cos(H);
-    double up = m_sin(LATITUDE) * m_sin(dec) + m_cos(LATITUDE) * m_cos(dec) * m_cos(H);
-    return {east, up, -north};
+// ---- the sky: sun, moon and stars for the date and hour ----
+// Days from J2000.0 (noon, 1 January 2000, Universal Time) to a moment by the Chicago clock.
+double sky_days(int year, int dayOfYear, double clockSeconds, double dstHours) {
+    int back = 2000 - year;                                                       // years 1941..1963
+    double jan1 = -(365.0 * back + back / 4);                                     // midnight UT, 1 January of the year
+    return jan1 + (dayOfYear - 1) + (clockSeconds / 3600 - dstHours + 6) / 24 - 0.5;
+}
+// An equatorial direction (x to the equinox, z to the pole) as seen from the line: x east, y up, z south.
+static V3 sky_local(V3 e, double D) {
+    double lst = (280.46061837 + 360.98564736629 * D + LONGITUDE) * PI / 180, c = m_cos(lst), s = m_sin(lst);
+    double a = e.x * c + e.y * s, b = e.x * s - e.y * c;
+    return {-b, m_sin(LATITUDE) * e.z + m_cos(LATITUDE) * a, -(m_cos(LATITUDE) * e.z - m_sin(LATITUDE) * a)};
+}
+static V3 ecliptic(double lonDeg, double latDeg) {
+    double l = lonDeg * PI / 180, b = latDeg * PI / 180, ce = 0.91748, se = 0.39778;         // obliquity 23.44 degrees
+    return {m_cos(b) * m_cos(l), ce * m_cos(b) * m_sin(l) - se * m_sin(b), se * m_cos(b) * m_sin(l) + ce * m_sin(b)};
+}
+// The sun, by the Astronomical Almanac's low-precision formula (about 0.01 degree).
+static V3 sun_equatorial(double D) {
+    double g = (357.528 + 0.9856003 * D) * PI / 180;
+    return ecliptic(280.460 + 0.9856474 * D + 1.915 * m_sin(g) + 0.020 * m_sin(2 * g), 0);
+}
+// The moon, by the Almanac's low-precision series (about 0.3 degree), then shifted for
+// where on the Earth we stand: the moon is near enough for that to move it up to a degree.
+static V3 moon_equatorial(double D) {
+    double T = D / 36525, R = PI / 180;
+    auto S = [&](double a, double b) { return m_sin((a + b * T) * R); };
+    double lon = 218.32 + 481267.881 * T + 6.29 * S(135.0, 477198.87) - 1.27 * S(259.3, -413335.36) + 0.66 * S(235.7, 890534.22)
+               + 0.21 * S(269.9, 954397.74) - 0.19 * S(357.5, 35999.05) - 0.11 * S(186.5, 966404.03);
+    double lat = 5.13 * S(93.3, 483202.02) + 0.28 * S(228.2, 960400.89) - 0.28 * S(318.3, 6003.15) - 0.17 * S(217.6, -407332.21);
+    V3 m = ecliptic(lon, lat) * 60.3;                                             // in Earth radii
+    double lst = (280.46061837 + 360.98564736629 * D + LONGITUDE) * R;
+    return normalize(m - V3{m_cos(LATITUDE) * m_cos(lst), m_cos(LATITUDE) * m_sin(lst), m_sin(LATITUDE)});
+}
+// The naked-eye planets, from the mean orbital elements and rates of E. M. Standish's
+// "Keplerian elements for approximate positions of the major planets" (JPL; good to a few
+// minutes of arc for 1800-2050): a (au), e, inclination, mean longitude, longitude of
+// perihelion, longitude of node (degrees), each with its change per century.
+static const double ORBIT[6][12] = {
+    {0.38709927, 0.20563593, 7.00497902, 252.25032350, 77.45779628, 48.33076593, 0.00000037, 0.00001906, -0.00594749, 149472.67411175, 0.16047689, -0.12534081},   // Mercury
+    {0.72333566, 0.00677672, 3.39467605, 181.97909950, 131.60246718, 76.67984255, 0.00000390, -0.00004107, -0.00078890, 58517.81538729, 0.00268329, -0.27769418},   // Venus
+    {1.52371034, 0.09339410, 1.84969142, -4.55343205, -23.94362959, 49.55953891, 0.00001847, 0.00007882, -0.00813131, 19140.30268499, 0.44441088, -0.29257343},    // Mars
+    {5.20288700, 0.04838624, 1.30439695, 34.39644051, 14.72847983, 100.47390909, -0.00011607, -0.00013253, -0.00183714, 3034.74612775, 0.21252668, 0.20469106},    // Jupiter
+    {9.53667594, 0.05386179, 2.48599187, 49.95424423, 92.59887831, 113.66242448, -0.00125060, -0.00050991, 0.00193609, 1222.49362201, -0.41897216, -0.28867794},   // Saturn
+    {1.00000261, 0.01671123, -0.00001531, 100.46457166, 102.93768193, 0.0, 0.00000562, -0.00004392, -0.01294668, 35999.37244981, 0.32327364, 0.0},                  // Earth-Moon barycentre
+};
+static const double PLANET_H[5] = {-0.42, -4.40, -1.52, -9.40, -8.88};            // magnitude at 1 au from sun and Earth
+static const double PLANET_RGB[5][3] = {{1.0, 0.90, 0.80}, {1.0, 1.0, 0.93}, {1.0, 0.62, 0.42}, {1.0, 0.95, 0.82}, {1.0, 0.90, 0.66}};
+static V3 heliocentric(int k, double T) {                                         // ecliptic of J2000, au
+    const double* o = ORBIT[k]; const double R = PI / 180;
+    double a = o[0] + o[6] * T, e = o[1] + o[7] * T, I = (o[2] + o[8] * T) * R, L = o[3] + o[9] * T, peri = o[4] + o[10] * T, node = (o[5] + o[11] * T) * R;
+    double M = (L - peri) * R, w = peri * R - node, E = M;
+    for (int i = 0; i < 8; i++) E = E - (E - e * m_sin(E) - M) / (1 - e * m_cos(E));      // Kepler's equation
+    double x = a * (m_cos(E) - e), y = a * m_sqrt(1 - e * e) * m_sin(E);
+    double cw = m_cos(w), sw = m_sin(w), cn = m_cos(node), sn = m_sin(node), ci = m_cos(I), si = m_sin(I);
+    return {(cw * cn - sw * sn * ci) * x + (-sw * cn - cw * sn * ci) * y, (cw * sn + sw * cn * ci) * x + (-sw * sn + cw * cn * ci) * y, sw * si * x + cw * si * y};
+}
+// Planet k (0 Mercury, 1 Venus, 2 Mars, 3 Jupiter, 4 Saturn) as seen from the Earth, in the
+// equator and equinox of date, with its approximate magnitude.
+static V3 planet_equatorial(int k, double D, double* mag) {
+    double T = D / 36525;
+    V3 p = heliocentric(k, T), g = p - heliocentric(5, T);
+    if (mag) *mag = PLANET_H[k] + 5 * m_log(length(p) * length(g)) / m_log(10.0);
+    double pr = 1.397 * T * PI / 180, c = m_cos(pr), s = m_sin(pr);               // precession, J2000 to the date
+    V3 e = normalize(V3{g.x * c - g.y * s, g.x * s + g.y * c, g.z});
+    return {e.x, 0.91748 * e.y - 0.39778 * e.z, 0.39778 * e.y + 0.91748 * e.z};
+}
+V3 planet_direction(int k, int year, int dayOfYear, double clockSeconds, double dstHours, double* mag) {
+    double D = sky_days(year, dayOfYear, clockSeconds, dstHours);
+    return sky_local(planet_equatorial(k, D, mag), D);
+}
+V3 sun_direction(int year, int dayOfYear, double clockSeconds, double dstHours) {
+    double D = sky_days(year, dayOfYear, clockSeconds, dstHours);
+    return sky_local(sun_equatorial(D), D);
+}
+V3 moon_direction(int year, int dayOfYear, double clockSeconds, double dstHours, double* litFraction) {
+    double D = sky_days(year, dayOfYear, clockSeconds, dstHours);
+    V3 m = moon_equatorial(D);
+    if (litFraction) *litFraction = (1 - dot(m, sun_equatorial(D))) / 2;
+    return sky_local(m, D);
 }
 // How far lamps have come on at this hour once it is dark: most homes lit through the
 // evening, few after midnight, some again before a winter dawn. ASSUMED, by common sense.
@@ -28,7 +99,7 @@ static double lamps_at(double hour) {
 }
 static void mix3(float* o, const double* a, const double* b, double t) { for (int i = 0; i < 3; i++) o[i] = (float)(a[i] + (b[i] - a[i]) * t); }
 
-static Mesh build_sky(V3 sun, double day, double night) {
+static Mesh build_sky(V3 sun, V3 moon, double D, double day, double night) {
     MeshBuilder mb;
     const int NA = 32, NE = 12;
     const double hzD[3] = {0.74, 0.80, 0.86}, znD[3] = {0.27, 0.46, 0.76}, hzN[3] = {0.030, 0.040, 0.070}, znN[3] = {0.008, 0.012, 0.034};
@@ -53,30 +124,81 @@ static Mesh build_sky(V3 sun, double day, double night) {
             u32 i = (u32)(e * (NA + 1) + a);
             mb.tri(i, i + 1, i + NA + 2); mb.tri(i, i + NA + 2, i + NA + 1);
         }
-    auto discAt = [&](V3 dir, double r, Col c) {
-        V3 x = normalize(cross(dir, V3{0.1, 1, 0.2})), y = cross(dir, x);
-        u32 v = mb.vert(dir * 48.0, V3{0, 1, 0}, c);
-        for (int k = 0; k <= 16; k++) { double a = 2 * PI * k / 16; mb.vert(dir * 48.0 + (x * m_cos(a) + y * m_sin(a)) * r, V3{0, 1, 0}, c); }
-        for (int k = 0; k < 16; k++) mb.tri(v, v + 1 + (u32)k, v + 2 + (u32)k);
-    };
-    if (night > 0.25)                                                             // stars, and a moon standing opposite the sun
-        for (int i = 0; i < 420; i++) {
-            double az = 2 * PI * hash2(i, 1), el = 0.06 + 1.45 * hash2(i, 2) * hash2(i, 2), b = (0.35 + 0.65 * hash2(i, 3)) * (night - 0.25) / 0.75;
-            V3 d = {m_cos(el) * m_cos(az), m_sin(el), m_cos(el) * m_sin(az)};
-            V3 x = normalize(cross(d, V3{0, 1, 0})) * (0.05 + 0.05 * hash2(i, 4)), y = cross(d, x);
-            Col c = rgb(b, b, b * (0.85 + 0.3 * hash2(i, 5)));
-            u32 v = mb.vert(d * 49.0 + y, V3{0, 1, 0}, c); mb.vert(d * 49.0 - y * 0.5 + x, V3{0, 1, 0}, c); mb.vert(d * 49.0 - y * 0.5 - x, V3{0, 1, 0}, c);
-            mb.tri(v, v + 1, v + 2);
+    // The stars, each where it stands at this hour, coming out brightest first as the sky
+    // darkens, coloured by its B-V index, dimmed toward the horizon. A bright moon hides the faint ones.
+    double moonGlare = moon.y > 0 ? 0.35 * (1 - dot(moon_equatorial(D), sun_equatorial(D))) / 2 : 0;
+    double dark = (night - 0.2) / 0.8 - moonGlare * 0.5;
+    if (dark > 0)
+        for (int i = 0; i < NSTARS; i++) {
+            const Star& st = STARS[i];
+            V3 d = sky_local(V3{st.x, st.y, st.z}, D);
+            if (d.y < 0.02) continue;
+            double b = m_clamp(1.15 - 0.17 * st.mag, 0.30, 1.0) * smooth(0.02, 0.22, d.y);
+            double show = (dark - (1 - b) * 0.85) / 0.15;                         // fainter stars need a darker sky
+            if (show <= 0) continue;
+            b *= m_min(show, 1) * (0.55 + 0.45 * dark);
+            double t = m_clamp((st.bv + 0.3) / 1.9, 0, 1);                        // blue-white through yellow to orange
+            double cr = 0.72 + 0.28 * m_min(t * 2.2, 1), cg = 0.80 + 0.16 * (t < 0.45 ? t / 0.45 : 1) - 0.26 * m_max(t - 0.45, 0) / 0.55, cb = 1.0 - 0.60 * t;
+            V3 x = normalize(cross(d, V3{0, 1, 0})) * (0.060 + 0.115 * m_clamp((3.6 - st.mag) / 5.0, 0, 1)), y = cross(d, x);
+            Col c = rgb(cr * b, cg * b, cb * b);
+            u32 v = mb.vert(d * 49.0 + y, V3{0, 1, 0}, c); mb.vert(d * 49.0 + x, V3{0, 1, 0}, c); mb.vert(d * 49.0 - y, V3{0, 1, 0}, c); mb.vert(d * 49.0 - x, V3{0, 1, 0}, c);
+            mb.tri(v, v + 1, v + 2); mb.tri(v, v + 2, v + 3);
         }
-    if (night > 0.25) discAt(normalize(V3{-sun.x, 0.55, -sun.z}), 0.75, rgb(0.86 * night, 0.86 * night, 0.80 * night));
-    if (sun.y > -0.06) { double low = 1 - smooth(0.0, 0.3, sun.y); discAt(normalize(sun), 1.05, rgb(1.0, 0.97 - 0.35 * low, 0.86 - 0.6 * low)); }
+    // The planets: steady, a little larger than a star of the same brightness, and the bright
+    // ones out well before the sky is dark.
+    for (int k = 0; k < 5; k++) {
+        double mag;
+        V3 d = sky_local(planet_equatorial(k, D, &mag), D);
+        if (d.y < 0.02) continue;
+        double b = m_clamp(1.15 - 0.17 * mag, 0.30, 1.6) * smooth(0.02, 0.20, d.y);
+        double show = (night + 0.25 * b - 0.45) / 0.15;                           // Venus and Jupiter show in twilight
+        if (show <= 0) continue;
+        b = m_min(b * m_min(show, 1), 1.0);
+        V3 x = normalize(cross(d, V3{0, 1, 0})) * (0.10 + 0.05 * m_clamp(-mag / 4, 0, 1)), y = cross(d, x);
+        Col c = rgb(PLANET_RGB[k][0] * b, PLANET_RGB[k][1] * b, PLANET_RGB[k][2] * b);
+        u32 v = mb.vert(d * 48.5, V3{0, 1, 0}, c);
+        for (int q = 0; q <= 8; q++) { double a = 2 * PI * q / 8; mb.vert(d * 48.5 + x * m_cos(a) + y * m_sin(a), V3{0, 1, 0}, c); }
+        for (int q = 0; q < 8; q++) mb.tri(v, v + 1 + (u32)q, v + 2 + (u32)q);
+    }
+    // The moon where it stands, showing its phase: the lit part lies toward the sun, bounded
+    // by the terminator, an ellipse across the disc. Drawn a little over life size to be seen.
+    if (moon.y > -0.03) {
+        V3 ms = sky_local(sun_equatorial(D), D);                                  // the sun, even below the horizon
+        double k = dot(moon, ms);                                                 // cosine of the angle between them
+        V3 x = normalize(ms - moon * k), y = cross(moon, x);
+        const double r = 0.62; const int N = 14;
+        double lum = 0.45 + 0.55 * night, sky[3];
+        for (int c = 0; c < 3; c++) sky[c] = hz[c] + (zn[c] - hz[c]) * m_clamp(moon.y * 1.6, 0, 1);
+        Col lit = rgb(sky[0] + (0.95 - sky[0]) * lum, sky[1] + (0.94 - sky[1]) * lum, sky[2] + (0.86 - sky[2]) * lum);
+        Col shade = rgb(sky[0] + 0.035 * night, sky[1] + 0.040 * night, sky[2] + 0.050 * night);    // earthshine, barely there
+        auto P = [&](double px, double py) { return moon * 48.0 + (x * px + y * py) * r; };
+        for (int j = 0; j < N; j++) {
+            double a0 = -PI / 2 + PI * j / N, a1 = -PI / 2 + PI * (j + 1) / N, y0 = m_sin(a0), y1 = m_sin(a1), c0 = m_cos(a0), c1 = m_cos(a1);
+            V3 n = {0, 1, 0};
+            u32 v = mb.vert(P(k * c0, y0), n, lit); mb.vert(P(c0, y0), n, lit); mb.vert(P(c1, y1), n, lit); mb.vert(P(k * c1, y1), n, lit);
+            mb.tri(v, v + 1, v + 2); mb.tri(v, v + 2, v + 3);
+            if (night > 0.85) {
+                v = mb.vert(P(-c0, y0), n, shade); mb.vert(P(k * c0, y0), n, shade); mb.vert(P(k * c1, y1), n, shade); mb.vert(P(-c1, y1), n, shade);
+                mb.tri(v, v + 1, v + 2); mb.tri(v, v + 2, v + 3);
+            }
+        }
+    }
+    if (sun.y > -0.06) {
+        double low = 1 - smooth(0.0, 0.3, sun.y);
+        V3 dir = normalize(sun), x = normalize(cross(dir, V3{0.1, 1, 0.2})), y = cross(dir, x);
+        Col c = rgb(1.0, 0.97 - 0.35 * low, 0.86 - 0.6 * low);
+        u32 v = mb.vert(dir * 48.0, V3{0, 1, 0}, c);
+        for (int q = 0; q <= 16; q++) { double a = 2 * PI * q / 16; mb.vert(dir * 48.0 + (x * m_cos(a) + y * m_sin(a)) * 0.62, V3{0, 1, 0}, c); }
+        for (int q = 0; q < 16; q++) mb.tri(v, v + 1 + (u32)q, v + 2 + (u32)q);
+    }
     return mb.finish();
 }
 
 // Work out the light for the hour, and redraw the sky when the sun has moved.
 static void light_update() {
-    V3 sun = sun_direction(g->dayOfYear, g->clock, g->dstHours);
-    g->sun = sun;
+    double D = sky_days(g->year, g->dayOfYear, g->clock, g->dstHours), moonLit;
+    V3 sun = sky_local(sun_equatorial(D), D), moonDir = moon_direction(g->year, g->dayOfYear, g->clock, g->dstHours, &moonLit);
+    g->sun = sun; g->moon = moonDir; g->moonLit = moonLit;
     double direct = smooth(-0.02, 0.18, sun.y), day = smooth(-0.28, 0.10, sun.y), night = 1 - smooth(-0.30, -0.06, sun.y);
     g->night = night;
     bool snow = g->world.season.snow;
@@ -85,7 +207,9 @@ static void light_update() {
     const double fogN[3] = {0.030, 0.040, 0.070}, fogD[3] = {0.74, 0.80, 0.86};
     float* L = g->light;
     mix3(L, sunLow, sunHigh, smooth(0.0, 0.35, sun.y));
-    for (int i = 0; i < 3; i++) L[i] = (float)(L[i] * direct + moon[i] * night * (snow ? 1.6 : 1.0));
+    // moonlight by the moon's phase and height; with no moon, a trace of starlight from overhead
+    double moonUp = smooth(-0.02, 0.25, moonDir.y) * moonLit * moonLit, nightLight = 0.25 + 1.5 * moonUp;
+    for (int i = 0; i < 3; i++) L[i] = (float)(L[i] * direct + moon[i] * night * nightLight * (snow ? 1.6 : 1.0));
     mix3(L + 3, skyN, skyD, day); mix3(L + 6, gndN, gndD, day); mix3(L + 9, fogN, fogD, day);
     if (snow) for (int i = 6; i < 9; i++) L[i] *= 1.5f;                              // light thrown back up off the snow
     double glow = (1 - smooth(0.0, 0.32, m_abs(sun.y))) * smooth(-0.30, -0.02, sun.y) * 0.25;
@@ -93,10 +217,10 @@ static void light_update() {
     L[12] = (float)FOG_K;
     double hour = g->clock / 3600;
     L[13] = (float)((1 - smooth(-0.07, 0.10, sun.y)) * lamps_at(hour - 24 * m_floor(hour / 24)));
-    g->lightDir = direct > 0 ? normalize(V3{sun.x, m_max(sun.y, 0.04), sun.z}) : normalize(V3{-sun.x, 0.55, -sun.z});
+    g->lightDir = direct > 0 ? normalize(V3{sun.x, m_max(sun.y, 0.04), sun.z}) : moonUp > 0.02 ? normalize(V3{moonDir.x, m_max(moonDir.y, 0.08), moonDir.z}) : V3{0, 1, 0};
     if (!g->sky.id || length(sun - g->skySun) > 0.004) {
         if (g->sky.id) mesh_free(g->sky);
-        g->sky = build_sky(sun, day, night);
+        g->sky = build_sky(sun, moonDir, D, day, night);
         g->skySun = sun;
     }
 }
@@ -366,7 +490,7 @@ static void build_head_beam() {
     for (int k = 0; k < N; k++) {
         double u0 = (double)k / N, u1 = (double)(k + 1) / N;
         double z0 = -1 - 95 * u0 * u0, z1 = -1 - 95 * u1 * u1, w0 = 1.3 + 5.5 * u0, w1 = 1.3 + 5.5 * u1;
-        Col c0 = rgb(1.0, 0.93, 0.72, 0.30 * (1 - u0) * (1 - u0)), c1 = rgb(1.0, 0.93, 0.72, 0.30 * (1 - u1) * (1 - u1));
+        Col c0 = rgb(1.0, 0.93, 0.72, 0.17 * (1 - u0) * (1 - u0)), c1 = rgb(1.0, 0.93, 0.72, 0.17 * (1 - u1) * (1 - u1));
         V3 n = {0, 1, 0};
         u32 v = mb.vert(V3{-w0, 0.24, z0}, n, c0); mb.vert(V3{w0, 0.24, z0}, n, c0); mb.vert(V3{w1, 0.24, z1}, n, c1); mb.vert(V3{-w1, 0.24, z1}, n, c1);
         mb.tri(v, v + 1, v + 2, true); mb.tri(v, v + 2, v + 3, true);
@@ -374,13 +498,13 @@ static void build_head_beam() {
     g->headBeam = mb.finish();
 }
 
-void sim_configure(int from, int to, int dayOfYear, double clockSeconds, double dstHours) {
+void sim_configure(int from, int to, int year, int dayOfYear, double clockSeconds, double dstHours) {
     Train& t = g->train;
     t.dir = 1; t.lat = 0;
     double mark[8]; int n = station_marks(mark);
     from = from < 0 ? 0 : from >= n ? n - 1 : from; to = to < 0 ? 0 : to >= n ? n - 1 : to;
     if (to == from) to = from + 1 < n ? from + 1 : from - 1;
-    g->from = from; g->to = to; g->dayOfYear = dayOfYear; g->clock = clockSeconds; g->dstHours = dstHours;
+    g->from = from; g->to = to; g->year = year; g->dayOfYear = dayOfYear; g->clock = clockSeconds; g->dstHours = dstHours;
     t.dir = to > from ? 1 : -1;
     t.lat = t.dir > 0 ? 0 : TRACK_SPACING;                                       // right-hand running: the other track coming back
     station_marks(mark);
@@ -394,6 +518,7 @@ void sim_configure(int from, int to, int dayOfYear, double clockSeconds, double 
         if (g->stations.id) { mesh_free(g->stations); mesh_free(g->stationLights); }
         build_stations(g->world);
     }
+    if (g->sky.id) mesh_free(g->sky);
     light_update();
     world_update(g->world, t.s, 0);
 }
@@ -407,7 +532,7 @@ void sim_init() {
     build_head_beam();
     g->traffic = traffic_create(g->world);
     train_build(g->meshes);
-    sim_configure(0, 99, 157, 9 * 3600, 1);                                      // Howard Street to the end of the line built, 9 a.m. on 6 June
+    sim_configure(0, 99, 1950, 157, 9 * 3600, 1);                                      // Howard Street to the end of the line built, 9 a.m. on 6 June
 }
 
 void sim_key(int key, int down) {
@@ -417,7 +542,7 @@ void sim_key(int key, int down) {
     if (key == KEY_EMERGENCY) { g->train.emergency = true; g->train.lever = -1; }
     if (key == KEY_CAMERA) g->camera = (g->camera + 1) % CAM_COUNT;
     if (key == KEY_CONFIDENCE) { g->world.showConfidence = !g->world.showConfidence; world_reload(g->world); }
-    if (key == KEY_RESET) sim_configure(g->from, g->to, g->dayOfYear, g->clock, g->dstHours);
+    if (key == KEY_RESET) sim_configure(g->from, g->to, g->year, g->dayOfYear, g->clock, g->dstHours);
 }
 
 void sim_step(double dt) {
@@ -432,7 +557,7 @@ void sim_step(double dt) {
     }
     g->time += dt;
     g->clock += dt;
-    if (g->clock >= 86400) { g->clock -= 86400; g->dayOfYear = g->dayOfYear % 365 + 1; }
+    if (g->clock >= 86400) { g->clock -= 86400; g->dayOfYear++; }
     light_update();
     crossings_step(dt);
     traffic_step(*g->traffic, g->crossings, dt);
@@ -510,6 +635,7 @@ void sim_draw(int w, int h) {
         eye = f.p + f.r * 60 + V3{0, 90, 0};
         look = A(200).p;
     }
+    if (g->camMoon) look = eye + g->moon * 100.0;
     View v;
     V3 fwd = normalize(look - eye);
     v.eye = eye; v.r = normalize(cross(fwd, V3{0, 1, 0})); v.u = cross(v.r, fwd); v.b = fwd * -1.0;

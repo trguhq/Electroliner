@@ -27,9 +27,10 @@ struct Sim {
     TrainMeshes meshes;
     Mesh sky, sigMast, sigArm, sigLamp, stations, stationLights, headBeam, blockSignal, blockLamp[3];
     // the run: stations by index among those open (0 Howard Street), the day and the clock
-    int from, to, dayOfYear;
+    int from, to, year, dayOfYear;
     double clock, dstHours;         // seconds since local midnight by the clock; 1 while daylight time is in force
     // the light at this hour
+    V3 moon; double moonLit;        // where the moon is, and how much of its face is lit (0 new .. 1 full)
     V3 sun, lightDir, skySun;       // where the sun is; where the light falls from (sun or moon); the sun the sky was drawn for
     float light[14];                // sunCol skyAmb gndAmb fogCol fogDensity lit, as gfx_begin takes them
     double night;                   // 0 by day .. 1 in full darkness
@@ -40,6 +41,7 @@ struct Sim {
     bool wasMoving;
     int camera;
     bool keyPower, keyBrake;
+    bool camMoon;                   // tools: look straight at the moon
     bool camCustom;                 // tools: eye and target given along the train, to the right of it, and above the rail
     double camS, camR, camH, lookS, lookH;
     float hud[HUD_COUNT];
@@ -47,12 +49,15 @@ struct Sim {
 extern "C" {
 void sim_init();
 // start a run: stations by index, day of the year (1 = 1 January), clock time in seconds, daylight time 0 or 1
-void sim_configure(int from, int to, int dayOfYear, double clockSeconds, double dstHours);
+void sim_configure(int from, int to, int year, int dayOfYear, double clockSeconds, double dstHours);
 void sim_key(int key, int down);
 void sim_frame(double dt, int w, int h);
 const float* sim_hud();
 }
 Sim& sim_get();
-V3 sun_direction(int dayOfYear, double clockSeconds, double dstHours);    // x east, y up, z south
+V3 sun_direction(int year, int dayOfYear, double clockSeconds, double dstHours);    // x east, y up, z south
+// planet k: 0 Mercury, 1 Venus, 2 Mars, 3 Jupiter, 4 Saturn
+V3 planet_direction(int k, int year, int dayOfYear, double clockSeconds, double dstHours, double* magnitude);
+V3 moon_direction(int year, int dayOfYear, double clockSeconds, double dstHours, double* litFraction);
 void sim_step(double dt);          // advance without drawing
 void sim_draw(int w, int h);

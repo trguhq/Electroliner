@@ -7,4 +7,9 @@ c += 1
 if c > 99: c = 0; b += 1
 if b > 99: b = 0; a += 1
 open(p, 'w').write('%d.%d.%d\n' % (a, b, c))
+# the page asks for its script by version, so browsers fetch the new one
+import re
+h = os.path.join(os.path.dirname(p), 'web/index.html')
+s = open(h).read()
+open(h, 'w').write(re.sub(r'electroliner\.js\?v=[0-9.]+', 'electroliner.js?v=%d.%d.%d' % (a, b, c), s))
 print('%d.%d.%d' % (a, b, c))
