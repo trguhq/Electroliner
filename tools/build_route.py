@@ -363,8 +363,17 @@ def main():
     line, length = resample(line)
     n = len(line)
     S = np.arange(n) * STEP
-    scale = (n - 1) * STEP / node_s[-1]          # map-node distances onto the smoothed line
+    scale = (n - 1) * STEP / node_s[-1]          # map-node distances onto the smoothed line, roughly
     tan = np.gradient(line, axis=0); tan /= np.linalg.norm(tan, axis=1)[:, None]
+    # ... and exactly: smoothing shortens the line at its curves, not evenly, so one factor over
+    # 80 km puts a bridge 15 m from its street. Each node is projected onto the finished line
+    # near where the factor says it lies.
+    def _onto(i):
+        k0 = int(round(node_s[i] * scale / STEP)); a_ = max(0, k0 - 16); b_ = min(n, k0 + 17)
+        k = a_ + int(np.argmin(((line[a_:b_] - P[i]) ** 2).sum(1)))
+        return float(min(max(k * STEP + (P[i] - line[k]) @ tan[k], 0.0), (n - 1) * STEP))
+    node_f = np.array([_onto(i) for i in range(len(P))])
+    print('map nodes onto the line: largest shift from the even stretch %.1f m' % np.abs(node_f - node_s * scale).max())
     right = np.stack([tan[:, 1], -tan[:, 0]], axis=1)          # east,north: right of travel
 
     # elevation raster
@@ -398,12 +407,12 @@ def main():
     raw = np.median(np.array(patch), axis=0)
 
     # bridges: bare-earth data shows the road or water underneath. Bridge the gap linearly.
-    span_s = [(kind, node_s[a] * scale, node_s[b] * scale) for kind, a, b in spans]
-    NORTH_S0 = float(node_s[NEXT0 - ky + nsouth] * scale)
+    span_s = [(kind, node_f[a], node_f[min(b, len(P) - 1)]) for kind, a, b in spans]
+    NORTH_S0 = float(node_f[NEXT0 - ky + nsouth])
     for la_, lo_, half_ in NORTH_BRIDGES:
         sc_ = float(S[np.argmin(np.linalg.norm(line - np.array(enu(la_, lo_)), axis=1))]); span_s.append(('bridge', sc_ - half_, sc_ + half_))
-    HOWARD = float(node_s[nsouth] * scale - ycum[ky])                  # where distance zero of the Skokie line now lies
-    JOIN = float(node_s[nsouth - 1] * scale)                           # the last of track 4
+    HOWARD = float(node_f[nsouth] - ycum[ky])                  # where distance zero of the Skokie line now lies
+    JOIN = float(node_f[nsouth - 1])                           # the last of track 4
     # Today's map shows one long viaduct from Wilson to north of Bryn Mawr: the embankment of
     # 1914-22 was replaced by a concrete structure in 2021-25, and the elevation data shows the
     # ground under it. In 1950 the steel structure ended north of Lawrence Avenue and solid

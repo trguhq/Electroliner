@@ -343,3 +343,16 @@ likewise: twin pendant lanterns on a post downtown, a curved arm on a taller pol
 - **North Shore Channel viaduct:** deck truss of 130 ft on concrete piers and bents
   elsewhere, after johnmarvigbridges.org; truss depth and panels ASSUMED.
 - `tools/build_scene.py` and `tools/build_branches.py` now need scipy.
+
+## Water bodies; bridge positions
+
+Rivers, harbours, lagoons and lakes are drawn as flat surfaces filling their mapped outlines
+(today's OpenStreetMap `natural=water` outlines, including multipolygon relations such as the
+Chicago River): 243 bodies. Each stands at the lowest ground height found inside its outline,
+and the ground under it is lowered so banks show. A waterway mapped only as a centre line (parts
+of the North Shore Channel) gets a 28 m wide outline. Outlines are today's; no 1950 shoreline
+source was used.
+
+Bridge spans are placed by projecting the map's bridge nodes onto the finished centre line.
+(An earlier even stretch over the whole line put spans up to 17 m from their streets, so
+streets between Loyola and Howard ran into the abutments.)

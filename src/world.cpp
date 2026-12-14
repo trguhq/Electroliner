@@ -203,6 +203,39 @@ static double urban(double s) {
     if (s < ROUTE_HOWARD - 400) return 0.40;
     return 0.40 * m_clamp((ROUTE_HOWARD + 200 - s) / 600, 0, 1);
 }
+// Water bodies: each lies at one level, the lowest ground the elevation data has anywhere on it
+// (its own surface). Under it the ground is drawn 3 m lower, so the surface runs to the banks.
+const int WATER_MAX = 4096;
+static float WLEVEL[WATER_MAX]; static bool WREADY = false;
+static void water_levels(const RouteData& rd, const SceneData& sc) {
+    for (int i = 0; i < WATER_MAX; i++) WLEVEL[i] = 1e9f;
+    int n = sc.wtriSec ? sc.wtriSec[sc.nsec] : 0;
+    for (int i = 0; i < n; i++) {
+        const SceneWaterTri& t = sc.wtris[i];
+        if (t.area < 0 || t.area >= WATER_MAX) continue;
+        const SceneArea& a = sc.areas[t.area];
+        double cx = (t.x0 + t.x1 + t.x2) / 3, cz = (t.z0 + t.z1 + t.z2) / 3;
+        if (cx < a.x0 || cx > a.x1 || cz < a.z0 || cz > a.z1) continue;          // (an apron's triangle lies outside: on the bank)
+        float y = (float)grid_height(rd, cx, cz);
+        if (y < WLEVEL[t.area]) WLEVEL[t.area] = y;
+    }
+    WREADY = true;
+}
+static bool in_water(double x, double z) { return area_at(x, z) == 3; }
+static void build_water(MeshBuilder& mb, const World& w, int idx, V3 anchor) {
+    const SceneData& sc = *w.scene;
+    if (!sc.wtriSec || idx >= sc.nsec) return;
+    if (!WREADY) water_levels(*w.route, sc);
+    V3 up = {0, 1, 0};
+    for (int i = sc.wtriSec[idx]; i < sc.wtriSec[idx + 1]; i++) {
+        const SceneWaterTri& t = sc.wtris[i];
+        if (t.area < 0 || t.area >= WATER_MAX || WLEVEL[t.area] > 1e8f) continue;
+        double y = WLEVEL[t.area] + 0.10, h = hash2(i, 77);
+        Col c = SE.snow ? rgb(0.66 + 0.03 * h, 0.74 + 0.02 * h, 0.79) : rgb(0.13 + 0.015 * h, 0.22 + 0.015 * h, 0.24 + 0.01 * h);
+        V3 a = V3{t.x0, y, t.z0} - anchor, b = V3{t.x1, y, t.z1} - anchor, d = V3{t.x2, y, t.z2} - anchor;
+        mb.tri(mb.vert(a, up, c), mb.vert(b, up, c), mb.vert(d, up, c));
+    }
+}
 static Col grass(double h, double h2, double steep, double dry);
 // the ground's colour at a place: lawn or prairie, the city's yards and paving, or a cemetery's or a park's green
 static Col ground_colour(double x, double z, double s, double h, double h2, double steep) {
@@ -265,6 +298,7 @@ static void build_terrain(MeshBuilder& mb, const RouteData& rd, V3 anchor, doubl
             p.y = strip_col_height(rd, f, s, lat[i], src[i]);
             // streets are cut into the ground, except under the tracks' own formation and where the strip must meet the wide grid
             if (((src[i] != COL_FORM_L && src[i] != COL_FORM_R) || under) && i != 0 && i != NC - 1) p.y = cut_ground(cuts, p.x, p.z, p.y);
+            if (((src[i] != COL_FORM_L && src[i] != COL_FORM_R) || under) && in_water(p.x, p.z)) p.y -= 3.0;            // the bed under a water body
             P[j * NC + i] = p;
         }
     }
@@ -573,17 +607,7 @@ static void build_roads(MeshBuilder& mb, MeshBuilder& lt, const World& w, int id
         const SceneRoad& road = sc.roads[r];
         bool bridge = false, overTrack = false;
         if (!road_points(w, road, pts, drop, bridge, overTrack)) continue;
-        if (road.kind == ROAD_WATER) {
-            // water lies level: the lowest ground along each stretch, eased from point to point; green-brown
-            // at the banks and darker in the deep middle
-            Vec<double> lv; for (int i = 0; i < pts.n; i++) { double m = 1e9; for (int k = i - 8; k <= i + 8; k++) if (k >= 0 && k < pts.n) m = m_min(m, pts[k].y); lv.push(m); }
-            for (int i = 0; i < pts.n; i++) { double a = 0; int c = 0; for (int k = i - 4; k <= i + 4; k++) if (k >= 0 && k < pts.n) { a += lv[k]; c++; } pts[i].y = a / c; }
-            lv.release();
-            ribbon(mb, pts.d, pts.n, road.width * 1.15, 0.05, SE.snow ? rgb(0.70, 0.77, 0.81) : rgb(0.27, 0.33, 0.27), anchor, nullptr, false, Col{});
-            ribbon(mb, pts.d, pts.n, road.width * 0.72, 0.09, SE.snow ? rgb(0.64, 0.72, 0.78) : rgb(0.15, 0.24, 0.25), anchor, nullptr, false, Col{});
-            ribbon(mb, pts.d, pts.n, road.width * 0.30, 0.12, SE.snow ? rgb(0.60, 0.69, 0.76) : rgb(0.11, 0.19, 0.22), anchor, nullptr, false, Col{});
-            continue;
-        }
+        if (road.kind == ROAD_WATER) continue;                              // water is drawn from its outline (build_water)
         if (road.kind == ROAD_TRACK) { ribbon(mb, pts.d, pts.n, road.width, 0.07, snowed(rgb(0.44, 0.31, 0.26), 0.6), anchor, nullptr, false, Col{}); continue; }
         if (road.kind == ROAD_PATH) { ribbon(mb, pts.d, pts.n, road.width, 0.07, snowed(rgb(0.55, 0.52, 0.45), 0.6), anchor, nullptr, false, Col{}); continue; }
         double h = hash2(r, 5);
@@ -1342,6 +1366,7 @@ static void build_section(World& w, int idx) {
     build_roads(mb, lt, w, idx, sec.anchor);
     build_trees(mb, w, idx, sec.anchor);
     build_stones(mb, w, idx, sec.anchor);
+    build_water(mb, w, idx, sec.anchor);
     const SceneData& sc = *w.scene;
     if (idx < sc.nsec) for (int l = sc.lotSec[idx]; l < sc.lotSec[idx + 1]; l++) lot_emit(mb, w, sc.lots[l], sec.anchor);
     if (idx < sc.nsec)
@@ -1365,7 +1390,9 @@ static void build_tile(World& w, int ti, int tj) {
     MeshBuilder mb;
     bool nearTrack[N * N];
     auto H = [&](int i, int j) {
-        return grid_at(rd, i, j) * 0.1;
+        double y = grid_at(rd, i, j) * 0.1;
+        if (in_water(rd.gx0 + i * rd.gstep, rd.gz0 + j * rd.gstep)) y -= 3.0;      // the bed under a water body
+        return y;
     };
     double end = strip_end(rd);
     for (int j = 0; j < N; j++)

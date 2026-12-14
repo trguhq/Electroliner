@@ -175,6 +175,78 @@ for w in ways.values():
             p = np.array(cur); roads.append((sec_of(locate(p.mean(0))[0][0]), 4, 0, 28.0, p)); cur = [b]; run = 0
 roads.sort(key=lambda r: r[0])
 
+# ---- water: rivers, the channel, harbours, lagoons and lakes as flat surfaces filling their outlines ----
+# Outlines from today's map (natural=water rings and the rings of river relations, gathered into
+# build/scene/osm_X_water.json). Ponds and basins are left out unless large: most are the
+# detention ponds and golf-course water of later years. A waterway mapped only as a centre
+# line (the North Shore Channel) is given an outline 28 m wide along it. Each outline is
+# cut into triangles, with an apron 30 m wide outside every edge, at one level: the ground
+# is lowered inside it when the world is built, so the water runs to the banks.
+def _dp(p, tol):
+    if len(p) < 3: return p
+    keep_ = np.zeros(len(p), bool); keep_[0] = keep_[-1] = True; stack = [(0, len(p) - 1)]
+    while stack:
+        a_, b_ = stack.pop()
+        if b_ <= a_ + 1: continue
+        ch = p[b_] - p[a_]; l_ = np.linalg.norm(ch)
+        d_ = np.abs((p[a_ + 1:b_] - p[a_]) @ (np.array([-ch[1], ch[0]]) / l_)) if l_ > 1e-9 else np.linalg.norm(p[a_ + 1:b_] - p[a_], axis=1)
+        k_ = int(d_.argmax())
+        if d_[k_] > tol: keep_[a_ + 1 + k_] = True; stack += [(a_, a_ + 1 + k_), (a_ + 1 + k_, b_)]
+    return p[keep_]
+def _ears(p):
+    """triangles (index triples) of a simple polygon, by ear clipping"""
+    n_ = len(p); idx = list(range(n_)); tris = []
+    if 0.5 * (np.dot(p[:, 0], np.roll(p[:, 1], -1)) - np.dot(p[:, 1], np.roll(p[:, 0], -1))) < 0: idx.reverse()
+    def cr(a_, b_, c_): return (p[b_][0] - p[a_][0]) * (p[c_][1] - p[a_][1]) - (p[b_][1] - p[a_][1]) * (p[c_][0] - p[a_][0])
+    guard = 0
+    while len(idx) > 3 and guard < 20000:
+        guard += 1; done_ = False
+        for i in range(len(idx)):
+            a_, b_, c_ = idx[i - 1], idx[i], idx[(i + 1) % len(idx)]
+            if cr(a_, b_, c_) <= 1e-9: continue
+            ok = True
+            for q_ in idx:
+                if q_ in (a_, b_, c_): continue
+                if cr(a_, b_, q_) >= 0 and cr(b_, c_, q_) >= 0 and cr(c_, a_, q_) >= 0: ok = False; break
+            if ok: tris.append((a_, b_, c_)); idx.pop(i); done_ = True; break
+        if not done_: idx.pop(0)                                       # a degenerate corner: drop it and go on
+    if len(idx) == 3: tris.append(tuple(idx))
+    return tris
+water_rings = []
+for w in ways.values():
+    t = w['tags']
+    if t.get('natural') != 'water' or len(w['xz']) < 4 or np.linalg.norm(w['xz'][0] - w['xz'][-1]) > 0.5: continue
+    p = w['xz'][:-1]; ar_ = poly_area_(p); nm = t.get('name', ''); kind_ = t.get('water', '')
+    big = kind_ in ('river', 'canal', 'harbour', 'lake', 'lagoon', 'oxbow') or any(k_ in nm for k_ in ('River', 'Channel', 'Harbor', 'Lagoon', 'Canal', 'Slough')) or ar_ > 30000
+    if not big or ar_ < 1500 or any(k_ in nm for k_ in ('Fountain', 'Storage', 'Golf', 'Pool')): continue
+    if locate(p)[1].min() > 1500: continue
+    p = _dp(np.vstack([p, p[:1]]), 1.0)[:-1]
+    if len(p) >= 3: water_rings.append(p)
+_wtest = [(r_.min(0), r_.max(0), r_) for r_ in water_rings]
+def _in_water(pt):
+    for lo_, hi_, r_ in _wtest:
+        if lo_[0] <= pt[0] <= hi_[0] and lo_[1] <= pt[1] <= hi_[1] and inside(r_, pt)[0]: return True
+    return False
+for sec_, kind_, flags_, width_, p in roads:                               # waterways with no outline of their own
+    if kind_ != 4 or len(p) < 2 or _in_water(p[len(p) // 2]): continue
+    d_ = np.gradient(p, axis=0); d_ /= np.maximum(np.linalg.norm(d_, axis=1), 1e-9)[:, None]; nrm_ = np.stack([-d_[:, 1], d_[:, 0]], axis=1)
+    water_rings.append(np.vstack([p + nrm_ * 14.0, (p - nrm_ * 14.0)[::-1]]))
+wtris = []          # (section, x0, z0, x1, z1, x2, z2, index of its area)
+for r_ in water_rings:
+    ai = len(areas); areas.append((2, r_))
+    ccw = 0.5 * (np.dot(r_[:, 0], np.roll(r_[:, 1], -1)) - np.dot(r_[:, 1], np.roll(r_[:, 0], -1))) > 0
+    tl = [(r_[a_], r_[b_], r_[c_]) for a_, b_, c_ in _ears(r_)]
+    for a_, b_ in zip(r_, np.roll(r_, -1, axis=0)):                        # the apron outside each edge
+        e_ = b_ - a_; l_ = np.linalg.norm(e_)
+        if l_ < 0.3: continue
+        out_ = np.array([e_[1], -e_[0]]) / l_ * (1 if ccw else -1) * 30.0
+        tl += [(a_, b_, b_ + out_), (a_, b_ + out_, a_ + out_)]
+    cs_ = np.array([(a_ + b_ + c_) / 3 for a_, b_, c_ in tl]); ss_, dd_ = locate(cs_)
+    for (a_, b_, c_), s_, d_ in zip(tl, ss_, dd_):
+        if d_ < ROAD_REACH + 500: wtris.append((sec_of(s_), a_[0], a_[1], b_[0], b_[1], c_[0], c_[1], ai))
+wtris.sort(key=lambda t_: t_[0])
+print('water: %d bodies, %d triangles' % (len(water_rings), len(wtris)))
+
 # ---- streets that carry traffic: the through streets, joined end to end by name ----
 segs = {}
 for w, kind, width in road_ways:
@@ -503,6 +575,7 @@ keep[keep] = allpts.dist(cand[keep, :2]) > 2.5
 keep &= ~in_area(cand[:, :2], (0, 1, 3, 4))                          # the open land has trees of its own, a schoolyard and a pitch none
 trees = [(sec_of(s), x, z, int(h * 2), int(rng.integers(0, 256))) for (x, z, h), s, k in zip(cand, ts, keep) if k]
 for kind, p in areas:                                                 # scattered, thicker in a cemetery
+    if kind > 1: continue                                             # not in water, a schoolyard or a pitch
     lo, hi = p.min(0), p.max(0); n_ = int(poly_area_(p) / (420 if kind == 0 else 700))
     q = rng.uniform(lo, hi, (n_ * 3, 2)); q = q[inside(p, q)][:n_]
     if not len(q): continue
@@ -657,8 +730,10 @@ with open(os.path.join(ROOT, 'src/gen/scene_howard_dempster.cpp'), 'w') as f:
     f.write(' 0};\nstatic const SceneArea areas[] = {' + ''.join('{%d,%d,%d,%.1ff,%.1ff,%.1ff,%.1ff},' % r for r in recs_) + '{0,0,0,0,0,0,0}};\n')
     f.write('static const SceneStone stones[] = {' + ''.join('{%.1ff,%.1ff,%d,%d,%d},' % st[1:] for st in stones) + '{0,0,0,0,0}};\n')
     f.write('static const int stoneSec[] = {' + ','.join(map(str, index(stones))) + '};\n')
+    f.write('static const SceneWaterTri wtris[] = {' + ''.join('{%.1ff,%.1ff,%.1ff,%.1ff,%.1ff,%.1ff,%d},' % t_[1:] for t_ in wtris) + '{0,0,0,0,0,0,0}};\n')
+    f.write('static const int wtriSec[] = {' + ','.join(map(str, index(wtris))) + '};\n')
     f.write('\nextern const SceneData scene_howard_dempster = {\n  %d, roadSec, roads, rpts, bldSec, blds, bpts, treeSec, trees, %d, crossings,\n'
-            '  %d, stations, %d, signals, %d, paths, ppts, %d, overs, lotSec, lots,\n  %d, towers,\n  %d, areas, apts, stoneSec, stones\n};\n' % (NSEC, len(cross), len(stations), len(signals), len(paths), len(overs), len(towers), len(areas)))
+            '  %d, stations, %d, signals, %d, paths, ppts, %d, overs, lotSec, lots,\n  %d, towers,\n  %d, areas, apts, stoneSec, stones,\n  wtriSec, wtris\n};\n' % (NSEC, len(cross), len(stations), len(signals), len(paths), len(overs), len(towers), len(areas)))
 
 import collections
 # what tools/build_maps.py draws the route map from

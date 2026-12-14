@@ -26,6 +26,8 @@ struct SceneTower { float x, z; int next, sec; };
 struct SceneArea { int first, n, kind; float x0, z0, x1, z1; };     // (kind 2: a pond, 3 a schoolyard, 4 a playing field)
 // a grave marker: 0 a headstone, 1 an obelisk, 2 a pillar, 3 a small mausoleum; h in twentieths of a metre, rot in 256ths of a turn
 struct SceneStone { float x, z; unsigned char type, h, rot; };
+// a triangle of a water body's flat surface (or of the apron outside its outline); area: its SceneArea
+struct SceneWaterTri { float x0, z0, x1, z1, x2, z2; int area; };
 // Other tracks that joined or crossed the route (tools/build_branches.py): a point of one, with its
 // rail height, the point it runs on to (-1 at the end) and the section it is built with.
 // kind: 1 on the steel 'L' structure, 2 a bent stands here, 4 a yard track lying on the ground as it is.
@@ -45,5 +47,6 @@ struct SceneData {
     int ntowers; const SceneTower* towers;
     int nareas; const SceneArea* areas; const float* apts;
     const int* stoneSec; const SceneStone* stones;
+    const int* wtriSec; const SceneWaterTri* wtris;                       // wtriSec[nsec + 1]
 };
 extern const SceneData scene_howard_dempster;
