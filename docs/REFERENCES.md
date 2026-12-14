@@ -27,4 +27,10 @@ Track maps (pp. 172-187, drawn by Charles W. Greeley, compiled by Roy G. Benedic
   Crawford, Kostner, Oakton and Main were removed 3/27/48, so a 1950 train runs
   Howard to Dempster without stopping. Dempster Street (Niles Center) opened 3/28/25.
 - Milwaukee Terminal at 6th and Michigan opened 9/15/20.
-- Not yet seen: maps 8-11 (pp. 179-180). Nothing south of Howard Street is covered.
+- Maps 8-11 (Winthrop Harbor, Kenosha, Racine, to the Milwaukee County line): the
+  Milwaukee Division opened 1905-08. Stations open in 1950 on that stretch include
+  Winthrop Harbor, Tobin Road, McKeon Road, Kenosha, 52nd St, 73rd St, Racine,
+  17th St, Taylor Av, Four Mile Road, Six Mile Road; many minor stops had gone
+  between 1947 and 1954. Interlocking towers at Kenosha and Racine (crossings of
+  the C&NW and the CMStP&P). State Line stop lasted until 11/1/56.
+- All 28 maps have now been seen. Nothing south of Howard Street is covered.
