@@ -20,7 +20,9 @@ const double BRAKE_EMERGENCY = 1.35;        // ASSUMED 3.0 mph/s
 const double ROT_INERTIA = 1.08;            // ASSUMED rotating mass allowance
 
 struct Train {
-    double s, v;            // nose position along the route (m), speed (m/s)
+    double s, v;            // nose position along the route (m), speed (m/s) the way it faces
+    int dir = 1;            // +1 running up the route (north), -1 down it
+    double lat = 0;         // which track: metres to the right of the route's line, seen the way the train faces
     double lever;           // -1 full service brake .. +1 full power
     bool emergency;
     double accel, grade;    // last step, for display
@@ -29,6 +31,9 @@ double train_resistance(double v);                  // N, level tangent track
 double train_base_speed();                          // m/s: full starting effort is held up to here
 double train_tractive(double v, double lever);      // N
 void train_step(Train& t, const RouteData& rd, double dt);
+
+// the track under the train, `behind` metres back from its front, facing the way it runs
+Frame train_frame(const Train& t, const RouteData& rd, double behind);
 
 struct TrainMeshes { Mesh body[TRAIN_TRUCKS - 1], bodyDown[TRAIN_TRUCKS - 1], truck, gangway, cab; };     // bodyDown: trolley poles hooked down
 const double TRAIN_POLE_TIP = 6.3;     // height of a raised pole's shoe: the contact wire

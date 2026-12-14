@@ -91,7 +91,7 @@ static void test_drive() {
     sim_init();
     Sim& s = sim_get();
     const RouteData& rd = *s.world.route;
-    int base = soft_live_meshes() - s.world.loadedCount - s.world.tilesLoaded;       // train, sky, signals
+    int base = soft_live_meshes() - world_mesh_count(s.world);       // train, sky, signals
     double target = route_length(rd) - 6, t = 0, vmax = 0;
     int maxLoaded = 0, frames = 0, crossed = 0;
     const double dt = 1.0 / 30, vline = 31;
@@ -104,7 +104,7 @@ static void test_drive() {
         t += dt; frames++;
         vmax = fmax(vmax, tr.v);
         if (s.world.loadedCount > maxLoaded) maxLoaded = s.world.loadedCount;
-        CHECK(soft_live_meshes() == base + s.world.loadedCount + s.world.tilesLoaded, "mesh leak: %d live, %d sections", soft_live_meshes(), s.world.loadedCount);
+        CHECK(soft_live_meshes() == base + world_mesh_count(s.world), "mesh leak: %d live, %d sections", soft_live_meshes(), s.world.loadedCount);
         CHECK(tr.v == tr.v && tr.s == tr.s, "NaN");
         // the train must always be standing on loaded ground
         int sec = (int)(tr.s / SECTION_LEN);
@@ -145,8 +145,61 @@ static void test_drive() {
            t, vmax / 0.44704, maxLoaded, s.world.nsections, s.world.buildsTotal);
 }
 
+// the sun, the lamps and the seasons
+static void test_light() {
+    V3 a = sun_direction(157, 9 * 3600, 1), noonJune = sun_direction(172, 13 * 3600, 1), noonDec = sun_direction(355, 12 * 3600, 0);
+    CHECK(a.y > 0.55 && a.y < 0.70 && a.x > 0.5, "9 a.m. on 6 June: sun %.2f up, %.2f east", a.y, a.x);      // about 39 degrees up in the east
+    CHECK(noonJune.y > 0.93 && noonDec.y > 0.38 && noonDec.y < 0.45 && noonDec.z > 0.8, "noon sun: June %.2f, December %.2f", noonJune.y, noonDec.y);
+    CHECK(sun_direction(157, 0, 1).y < -0.3 && sun_direction(157, 20.4 * 3600, 1).y < 0.02 && sun_direction(157, 20.4 * 3600, 1).y > -0.06, "midnight and sunset");
+    CHECK(season_of(20).snow && season_of(20).leaves == LEAF_BARE && !season_of(157).snow && season_of(157).leaves == LEAF_FULL && season_of(290).leaves == LEAF_TURNING, "seasons");
+    Sim& s = sim_get();
+    sim_configure(0, 2, 157, 9 * 3600, 1);
+    CHECK(s.light[13] == 0 && s.night == 0 && s.light[0] > 0.7, "morning: lamps %.2f, night %.2f, sun %.2f", s.light[13], s.night, s.light[0]);
+    sim_configure(0, 2, 157, 22 * 3600, 1);
+    CHECK(s.light[13] > 0.5 && s.night > 0.8 && s.light[0] < 0.1 && s.light[3] < 0.06, "10 p.m.: lamps %.2f, night %.2f", s.light[13], s.night);
+    sim_frame(0.03, 96, 54);
+    sim_configure(0, 2, 157, 3 * 3600, 1);
+    CHECK(s.light[13] > 0.05 && s.light[13] < 0.12, "3 a.m.: few lamps, %.2f", s.light[13]);
+    int before = soft_live_meshes() - world_mesh_count(s.world);
+    sim_configure(0, 2, 20, 13 * 3600, 0);                                       // winter: everything rebuilt, nothing leaked
+    sim_frame(0.03, 96, 54);
+    CHECK(s.world.season.snow && soft_live_meshes() - world_mesh_count(s.world) == before, "winter rebuild leaked meshes");
+}
+
+// back the other way on the other track: Harmswoods to Dempster Street
+static void test_southbound() {
+    Sim& s = sim_get();
+    const RouteData& rd = *s.world.route;
+    sim_configure(2, 1, 157, 9 * 3600, 1);
+    Train& tr = s.train;
+    CHECK(tr.dir == -1 && tr.lat == TRACK_SPACING && s.stoppedAt == 3, "southbound start: dir %d lat %.2f at %d", tr.dir, tr.lat, s.stoppedAt);
+    double start = tr.s, target = 0, t = 0;
+    for (int i = 0; i < s.world.scene->nstations; i++) if (s.world.scene->stations[i].kind == STATION_MAIN) target = s.world.scene->stations[i].s - 40;
+    int base = soft_live_meshes() - world_mesh_count(s.world), crossed = 0;
+    while (t < 400) {
+        double left = tr.s - target, vt = fmin(27, sqrt(fmax(2 * 0.55 * (left - 1.0), 0)));
+        tr.lever = left < 0.3 && tr.v < 0.3 ? -1 : fmax(-1, fmin(1, (vt - tr.v) * 0.8));
+        if ((int)(t * 30) % 30 == 0) sim_frame(1.0 / 30, 96, 54); else sim_step(1.0 / 30);
+        t += 1.0 / 30;
+        CHECK(soft_live_meshes() == base + world_mesh_count(s.world), "mesh leak southbound");
+        double q, lat;
+        V3 nose = train_frame(tr, rd, 0).p;
+        route_locate(rd, nose.x, nose.z, q, lat);
+        CHECK(fabs(lat + TRACK_SPACING) < 0.05, "southbound train is %.2f m from the route line, not on the second track", lat);
+        CHECK(s.world.sections[(int)(tr.s / SECTION_LEN)].loaded, "section under the southbound train not loaded");
+        for (int i = 0; i < s.world.scene->ncross; i++) {
+            double cs = s.world.scene->cross[i].s;
+            if (tr.s < cs + 3 && tr.s + TRAIN_LENGTH > cs) { CHECK(s.crossings[i].gate > 0.95, "southbound: gate %d only %.2f down", i, s.crossings[i].gate); crossed++; }
+        }
+        if (left < 0.5 && tr.v == 0) break;
+    }
+    CHECK(tr.s < start - 2000 && fabs(tr.s - target) < 3, "southbound run ended %.0f m from the mark", tr.s - target);
+    CHECK(s.stoppedAt == 2 && crossed > 0, "arrival at Dempster Street not noted: at %d (crossings met %d)", s.stoppedAt, crossed);
+    printf("southbound: Harmswoods to Dempster Street in %.0f s\n", t);
+}
+
 int main() {
-    test_route(); test_dynamics(); test_articulation(); test_crossing_signals(); test_drive();
+    test_route(); test_dynamics(); test_articulation(); test_crossing_signals(); test_drive(); test_light(); test_southbound();
     printf("%d checks, %d failed\n", checks, fails);
     return fails ? 1 : 0;
 }

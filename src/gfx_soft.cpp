@@ -9,7 +9,7 @@
 struct SMesh { Vertex* v; u32* idx; int nv, ni; bool used; };
 static SMesh* meshes; static int nmeshes, live;
 static int W, H; static u8* color; static float* depth;
-static float env[29]; static long tris;
+static float env[ENV_FLOATS]; static long tris;
 
 const u8* soft_pixels() { return color; }
 int soft_live_meshes() { return live; }
@@ -105,12 +105,16 @@ void gfx_draw(int mesh, const float* xf, int first, int count, int flags) {
         o.z = xf[2] * v.p[0] + xf[6] * v.p[1] + xf[10] * v.p[2] + xf[14];
         o.d = sqrtf(o.x * o.x + o.y * o.y + o.z * o.z);
         float L[3] = {1, 1, 1};
-        if (!(flags & (DRAW_SKY | DRAW_GLOW))) {
+        bool lamp = !(flags & (DRAW_SKY | DRAW_GLOW | DRAW_BLEND)) && v.c[3] / 255.f + 0.002f < env[ENV_LIT];
+        if (lamp) { L[0] = 1; L[1] = 0.82f; L[2] = 0.55f; }
+        else if (!(flags & (DRAW_SKY | DRAW_GLOW))) {
             float ndl = v.n[0] * xf[16] + v.n[1] * xf[17] + v.n[2] * xf[18]; if (ndl < 0) ndl = 0;
             float hemi = 0.5f + 0.5f * (v.n[0] * xf[19] + v.n[1] * xf[20] + v.n[2] * xf[21]);
             for (int c = 0; c < 3; c++) L[c] = env[22 + c] + (env[19 + c] - env[22 + c]) * hemi + env[16 + c] * ndl;
         }
-        o.r = v.c[0] / 255.f * L[0]; o.g = v.c[1] / 255.f * L[1]; o.b = v.c[2] / 255.f * L[2]; o.a = v.c[3] / 255.f;
+        float cr = v.c[0] / 255.f, cg = v.c[1] / 255.f, cb = v.c[2] / 255.f;
+        if (lamp) { cr = cr * 0.75f + 0.69f; cg = cg * 0.75f + 0.69f; cb = cb * 0.75f + 0.69f; o.d *= 0.45f; }   // lamps carry further through the haze
+        o.r = cr * L[0]; o.g = cg * L[1]; o.b = cb * L[2]; o.a = v.c[3] / 255.f;
     }
     const float nearZ = env[14] / (env[10] - 1) * 1.01f;      // the projection's own near plane
     for (int i = first; i + 2 < first + count; i += 3) {

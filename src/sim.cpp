@@ -3,29 +3,102 @@
 static Sim* g;
 Sim& sim_get() { return *g; }
 
-static const V3 SUN = {-0.42, 0.74, 0.52};      // from the south-west, mid afternoon
 static const double FOG_K = 1.0 / 4200.0;
+const double LATITUDE = 42.03 * PI / 180, LONGITUDE = -87.72, ZONE_MERIDIAN = -90.0;     // Central time
 
-static Mesh build_sky() {
+static double smooth(double a, double b, double x) { double t = m_clamp((x - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); }
+// Where the sun stands: x east, y up, z south. Standard formulae (declination from the
+// day of the year, the equation of time), good to about a degree.
+V3 sun_direction(int dayOfYear, double clockSeconds, double dstHours) {
+    double B = 2 * PI * (dayOfYear - 81) / 364.0;
+    double eot = 9.87 * m_sin(2 * B) - 7.53 * m_cos(B) - 1.5 * m_sin(B);                 // minutes
+    double solar = clockSeconds / 3600 - dstHours + (LONGITUDE - ZONE_MERIDIAN) / 15 + eot / 60;
+    double H = (solar - 12) * 15 * PI / 180, dec = 23.44 * PI / 180 * m_sin(2 * PI * (284 + dayOfYear) / 365.0);
+    double east = -m_cos(dec) * m_sin(H), north = m_cos(LATITUDE) * m_sin(dec) - m_sin(LATITUDE) * m_cos(dec) * m_cos(H);
+    double up = m_sin(LATITUDE) * m_sin(dec) + m_cos(LATITUDE) * m_cos(dec) * m_cos(H);
+    return {east, up, -north};
+}
+// How far lamps have come on at this hour once it is dark: most homes lit through the
+// evening, few after midnight, some again before a winter dawn. ASSUMED, by common sense.
+static double lamps_at(double hour) {
+    static const double T[][2] = {{0, 0.16}, {1, 0.09}, {4.5, 0.08}, {6, 0.34}, {8, 0.42}, {16, 0.50}, {18, 0.72}, {21.5, 0.70}, {23, 0.40}, {24, 0.16}};
+    for (int i = 0; i + 1 < 10; i++)
+        if (hour <= T[i + 1][0]) return T[i][1] + (T[i + 1][1] - T[i][1]) * (hour - T[i][0]) / (T[i + 1][0] - T[i][0]);
+    return 0.16;
+}
+static void mix3(float* o, const double* a, const double* b, double t) { for (int i = 0; i < 3; i++) o[i] = (float)(a[i] + (b[i] - a[i]) * t); }
+
+static Mesh build_sky(V3 sun, double day, double night) {
     MeshBuilder mb;
-    const int NA = 24, NE = 10;
-    Col horizon = rgb(0.74, 0.80, 0.86), zenith = rgb(0.27, 0.46, 0.76);
+    const int NA = 32, NE = 12;
+    const double hzD[3] = {0.74, 0.80, 0.86}, znD[3] = {0.27, 0.46, 0.76}, hzN[3] = {0.030, 0.040, 0.070}, znN[3] = {0.008, 0.012, 0.034};
+    float hz[3], zn[3];
+    mix3(hz, hzN, hzD, day); mix3(zn, znN, znD, day);
+    double glow = (1 - smooth(0.0, 0.32, m_abs(sun.y))) * smooth(-0.30, -0.02, sun.y);       // sunrise and sunset
+    V3 sh = normalize(V3{sun.x, 0, sun.z});
     for (int e = 0; e <= NE; e++)
         for (int a = 0; a <= NA; a++) {
             double el = -0.35 + (PI / 2 + 0.35) * e / NE, az = 2 * PI * a / NA;
             double t = m_clamp(el / (PI / 2), 0, 1);
+            V3 d = {m_cos(el) * m_cos(az), m_sin(el), m_cos(el) * m_sin(az)};
+            double toward = m_max(d.x * sh.x + d.z * sh.z, 0), w = glow * (1 - t) * (1 - t) * (1 - t) * (0.25 + 0.75 * toward * toward * toward);
             t = 1 - (1 - t) * (1 - t) * (1 - t);
-            Col c = rgb(horizon.r / 255.0 + (zenith.r - horizon.r) / 255.0 * t,
-                        horizon.g / 255.0 + (zenith.g - horizon.g) / 255.0 * t,
-                        horizon.b / 255.0 + (zenith.b - horizon.b) / 255.0 * t);
-            mb.vert(V3{m_cos(el) * m_cos(az), m_sin(el), m_cos(el) * m_sin(az)} * 50.0, V3{0, 1, 0}, c);
+            double c[3];
+            const double warm[3] = {0.98, 0.52, 0.24};
+            for (int k = 0; k < 3; k++) { c[k] = hz[k] + (zn[k] - hz[k]) * t; c[k] += (warm[k] - c[k]) * w; }
+            mb.vert(d * 50.0, V3{0, 1, 0}, rgb(c[0], c[1], c[2]));
         }
     for (int e = 0; e < NE; e++)
         for (int a = 0; a < NA; a++) {
             u32 i = (u32)(e * (NA + 1) + a);
             mb.tri(i, i + 1, i + NA + 2); mb.tri(i, i + NA + 2, i + NA + 1);
         }
+    auto discAt = [&](V3 dir, double r, Col c) {
+        V3 x = normalize(cross(dir, V3{0.1, 1, 0.2})), y = cross(dir, x);
+        u32 v = mb.vert(dir * 48.0, V3{0, 1, 0}, c);
+        for (int k = 0; k <= 16; k++) { double a = 2 * PI * k / 16; mb.vert(dir * 48.0 + (x * m_cos(a) + y * m_sin(a)) * r, V3{0, 1, 0}, c); }
+        for (int k = 0; k < 16; k++) mb.tri(v, v + 1 + (u32)k, v + 2 + (u32)k);
+    };
+    if (night > 0.25)                                                             // stars, and a moon standing opposite the sun
+        for (int i = 0; i < 420; i++) {
+            double az = 2 * PI * hash2(i, 1), el = 0.06 + 1.45 * hash2(i, 2) * hash2(i, 2), b = (0.35 + 0.65 * hash2(i, 3)) * (night - 0.25) / 0.75;
+            V3 d = {m_cos(el) * m_cos(az), m_sin(el), m_cos(el) * m_sin(az)};
+            V3 x = normalize(cross(d, V3{0, 1, 0})) * (0.05 + 0.05 * hash2(i, 4)), y = cross(d, x);
+            Col c = rgb(b, b, b * (0.85 + 0.3 * hash2(i, 5)));
+            u32 v = mb.vert(d * 49.0 + y, V3{0, 1, 0}, c); mb.vert(d * 49.0 - y * 0.5 + x, V3{0, 1, 0}, c); mb.vert(d * 49.0 - y * 0.5 - x, V3{0, 1, 0}, c);
+            mb.tri(v, v + 1, v + 2);
+        }
+    if (night > 0.25) discAt(normalize(V3{-sun.x, 0.55, -sun.z}), 0.75, rgb(0.86 * night, 0.86 * night, 0.80 * night));
+    if (sun.y > -0.06) { double low = 1 - smooth(0.0, 0.3, sun.y); discAt(normalize(sun), 1.05, rgb(1.0, 0.97 - 0.35 * low, 0.86 - 0.6 * low)); }
     return mb.finish();
+}
+
+// Work out the light for the hour, and redraw the sky when the sun has moved.
+static void light_update() {
+    V3 sun = sun_direction(g->dayOfYear, g->clock, g->dstHours);
+    g->sun = sun;
+    double direct = smooth(-0.02, 0.18, sun.y), day = smooth(-0.28, 0.10, sun.y), night = 1 - smooth(-0.30, -0.06, sun.y);
+    g->night = night;
+    bool snow = g->world.season.snow;
+    const double sunLow[3] = {1.0, 0.50, 0.22}, sunHigh[3] = {0.85, 0.80, 0.70}, moon[3] = {0.050, 0.060, 0.085};
+    const double skyN[3] = {0.030, 0.038, 0.066}, skyD[3] = {0.36, 0.42, 0.52}, gndN[3] = {0.012, 0.014, 0.022}, gndD[3] = {0.22, 0.21, 0.18};
+    const double fogN[3] = {0.030, 0.040, 0.070}, fogD[3] = {0.74, 0.80, 0.86};
+    float* L = g->light;
+    mix3(L, sunLow, sunHigh, smooth(0.0, 0.35, sun.y));
+    for (int i = 0; i < 3; i++) L[i] = (float)(L[i] * direct + moon[i] * night * (snow ? 1.6 : 1.0));
+    mix3(L + 3, skyN, skyD, day); mix3(L + 6, gndN, gndD, day); mix3(L + 9, fogN, fogD, day);
+    if (snow) for (int i = 6; i < 9; i++) L[i] *= 1.5f;                              // light thrown back up off the snow
+    double glow = (1 - smooth(0.0, 0.32, m_abs(sun.y))) * smooth(-0.30, -0.02, sun.y) * 0.25;
+    L[9] += (float)((0.95 - L[9]) * glow); L[10] += (float)((0.60 - L[10]) * glow * 0.6f);
+    L[12] = (float)FOG_K;
+    double hour = g->clock / 3600;
+    L[13] = (float)((1 - smooth(-0.07, 0.10, sun.y)) * lamps_at(hour - 24 * m_floor(hour / 24)));
+    g->lightDir = direct > 0 ? normalize(V3{sun.x, m_max(sun.y, 0.04), sun.z}) : normalize(V3{-sun.x, 0.55, -sun.z});
+    if (!g->sky.id || length(sun - g->skySun) > 0.004) {
+        if (g->sky.id) mesh_free(g->sky);
+        g->sky = build_sky(sun, day, night);
+        g->skySun = sun;
+    }
 }
 
 static void sbox(MeshBuilder& mb, V3 lo, V3 hi, Col c) {
@@ -74,10 +147,12 @@ static void build_signals() {
 
 // Stations, as guesses until photographs or plans are to hand: platforms of the right
 // kind in the right place, and at Dempster Street a plain station building.
-static Mesh build_stations(const World& w) {
+static void build_stations(const World& w) {
     const RouteData& rd = *w.route;
-    MeshBuilder mb;
+    MeshBuilder mb, lights;
+    bool snow = w.season.snow;
     Col conc = rgb(0.60, 0.59, 0.56), timber = rgb(0.42, 0.33, 0.24), brick = rgb(0.56, 0.38, 0.28), roof = rgb(0.24, 0.30, 0.27);
+    if (snow) { roof = rgb(0.86, 0.88, 0.92); conc = rgb(0.74, 0.75, 0.77); }
     V3 anchor = route_frame(rd, 0).p;
     auto platform = [&](double s0, double s1, double lat0, double lat1, double h, Col c) {
         V3 up = {0, h, 0}, dn = {0, -1.6, 0};
@@ -102,14 +177,34 @@ static Mesh build_stations(const World& w) {
             sbox(mb, post + V3{-0.08, h, -0.08}, post + V3{0.08, h + 3.3, 0.08}, timber);
         }
     };
+    // A station lamp at distance s, lat to the right of the track, over a platform h above the
+    // rail: on a post in the open, or hung under a canopy. The bulb glows after dark, and a
+    // pool of light lies on the platform under it (drawn only at night).
+    auto lamp = [&](double sAt, double lat, double h, bool onPost) {
+        Frame f = route_frame(rd, sAt);
+        V3 o = f.p + f.r * lat - anchor + V3{0, h, 0};
+        double top = onPost ? 3.7 : 3.05;
+        if (onPost) { sbox(mb, o + V3{-0.05, 0, -0.05}, o + V3{0.05, top + 0.1, 0.05}, rgb(0.20, 0.24, 0.22)); sbox(mb, o + V3{-0.22, top + 0.1, -0.22}, o + V3{0.22, top + 0.16, 0.22}, rgb(0.20, 0.24, 0.22)); }
+        sbox(mb, o + V3{-0.09, top - 0.14, -0.09}, o + V3{0.09, top + 0.08, 0.09}, rgb(0.92, 0.90, 0.80, 0));
+        V3 c = o + V3{0, 0.05, 0}, n = {0, 1, 0};
+        u32 v = lights.vert(c, n, rgb(1.0, 0.84, 0.52, 0.34));
+        for (int k = 0; k <= 14; k++) { double a = 2 * PI * k / 14; lights.vert(c + f.t * (m_cos(a) * 6.5) + f.r * (m_sin(a) * 1.55), n, rgb(1.0, 0.84, 0.52, 0)); }
+        for (int k = 0; k < 14; k++) lights.tri(v, v + 2 + (u32)k, v + 1 + (u32)k, true);
+    };
     // Howard Street: high-level 'L' platforms either side of the two tracks
     platform(10, 150, 1.65, 5.2, 1.05, timber); platform(10, 150, -TRACK_SPACING - 5.2, -TRACK_SPACING - 1.65, 1.05, timber);
     canopy(40, 120, 3.4, 1.05); canopy(40, 120, -TRACK_SPACING - 3.4, 1.05);
+    for (int sd = 0; sd < 2; sd++) {
+        double lat = sd ? -TRACK_SPACING - 3.4 : 3.4;
+        for (double q = 45; q < 118; q += 10) lamp(q, lat + (sd ? -0.6 : 0.6), 1.05, false);
+        lamp(20, lat, 1.05, true); lamp(32, lat, 1.05, true); lamp(128, lat, 1.05, true); lamp(141, lat, 1.05, true);
+    }
     // Dempster Street: low platforms, a shelter, and the station building on the east side
     double e = route_length(rd);
     for (int i = 0; i < w.scene->nstations; i++) if (w.scene->stations[i].kind == STATION_MAIN) e = w.scene->stations[i].s + 10;
     platform(e - 125, e - 5, 1.9, 5.5, 0.22, conc); platform(e - 125, e - 5, -TRACK_SPACING - 5.5, -TRACK_SPACING - 1.9, 0.22, conc);
     canopy(e - 90, e - 40, -TRACK_SPACING - 3.7, 0.22);
+    for (double q = e - 118; q < e - 8; q += 18) { lamp(q, 4.6, 0.22, true); lamp(q + 9, -TRACK_SPACING - 4.6, 0.22, q + 9 < e - 90 || q + 9 > e - 40); }
     Frame f = route_frame(rd, e - 40);
     V3 o = f.p + f.r * 12.5 - anchor;
     V3 ax = f.t, ay = f.r;
@@ -126,7 +221,7 @@ static Mesh build_stations(const World& w) {
     u32 v = mb.vert(e3, normalize(cross(r0 - e3, e0 - e3)), scale(roof, 0.9)); mb.vert(e0, V3{0, 1, 0}, scale(roof, 0.9)); mb.vert(r0, V3{0, 1, 0}, scale(roof, 0.9)); mb.tri(v, v + 1, v + 2);
     v = mb.vert(e1, V3{0, 1, 0}, scale(roof, 0.9)); mb.vert(e2, V3{0, 1, 0}, scale(roof, 0.9)); mb.vert(r1, V3{0, 1, 0}, scale(roof, 0.9)); mb.tri(v, v + 1, v + 2);
     for (int k = -5; k <= 5; k++)                                                 // windows on the track side
-        mb.quad(P(k * 2.6 - 0.6, -hv - 0.05, 1.0), P(k * 2.6 + 0.6, -hv - 0.05, 1.0), P(k * 2.6 + 0.6, -hv - 0.05, 3.2), P(k * 2.6 - 0.6, -hv - 0.05, 3.2), rgb(0.13, 0.15, 0.17));
+        mb.quad(P(k * 2.6 - 0.6, -hv - 0.05, 1.0), P(k * 2.6 + 0.6, -hv - 0.05, 1.0), P(k * 2.6 + 0.6, -hv - 0.05, 3.2), P(k * 2.6 - 0.6, -hv - 0.05, 3.2), rgb(0.13, 0.15, 0.17, 0));
     // Dempster Street's parking lot (the CERA map marks one), beyond the station building
     {
         Frame fl = route_frame(rd, e - 62);
@@ -146,6 +241,7 @@ static Mesh build_stations(const World& w) {
         if (st.kind == STATION_STOP) {                                            // a wayside stop: low platforms, a shelter, a few cars
             platform(st.s - 95, st.s + 8, 1.9, 5.0, 0.22, conc); platform(st.s - 95, st.s + 8, -TRACK_SPACING - 5.0, -TRACK_SPACING - 1.9, 0.22, conc);
             canopy(st.s - 60, st.s - 35, 3.6, 0.22);
+            for (double q = st.s - 85; q < st.s + 5; q += 26) { lamp(q, 4.3, 0.22, q < st.s - 60 || q > st.s - 35); lamp(q + 13, -TRACK_SPACING - 4.3, 0.22, true); }
             Frame fh = route_frame(rd, st.s - 45);
             V3 o = fh.p + fh.r * 9.0 - anchor;
             sbox(mb, o + V3{-2.2, -0.4, -3.2}, o + V3{2.2, 2.9, 3.2}, brick);
@@ -186,7 +282,8 @@ static Mesh build_stations(const World& w) {
             sbox(mb, o + V3{-2.4, 3.55, -3.6}, o + V3{2.4, 4.3, 3.6}, roof);
         }
     }
-    return mb.finish();
+    g->stations = mb.finish();
+    g->stationLights = lights.finish();
 }
 
 // Automatic block signals, one for our direction at each place the CERA track map
@@ -205,10 +302,12 @@ static void build_block_signals() {
 }
 // 0 green, 1 yellow, 2 red: red with the train in the block beyond, yellow with it in the block after
 static int block_aspect(const SceneData& sc, int i, const Train& t) {
-    double head = t.s, tail = t.s - TRAIN_LENGTH;
-    double a = sc.signals[i].s, b = i + 1 < sc.nsignals ? sc.signals[i + 1].s : 1e9, c = i + 2 < sc.nsignals ? sc.signals[i + 2].s : 1e9;
-    if (head >= a && tail < b) return 2;
-    if (head >= b && tail < c) return 1;
+    double lo = t.dir > 0 ? t.s - TRAIN_LENGTH : t.s, hi = lo + TRAIN_LENGTH;                 // what the train occupies
+    auto at = [&](int k) { return k < 0 ? -1e9 : k >= sc.nsignals ? 1e9 : (double)sc.signals[k].s; };
+    double a = at(i), b = at(i + t.dir), c = at(i + 2 * t.dir);                           // this signal, the next, and the one after
+    if (t.dir < 0) { a = -a; b = -b; c = -c; double l = -hi; hi = -lo; lo = l; }
+    if (hi >= a && lo < b) return 2;
+    if (hi >= b && lo < c) return 1;
     return 0;
 }
 
@@ -242,7 +341,7 @@ static void crossings_step(double dt) {
     const Train& t = g->train;
     for (int i = 0; i < sc.ncross && i < MAX_CROSSINGS; i++) {
         Crossing& c = g->crossings[i];
-        double ahead = sc.cross[i].s - t.s, warn = m_max(t.v * 25, 120);
+        double ahead = (sc.cross[i].s - t.s) * t.dir, warn = m_max(t.v * 25, 120);
         bool on = (t.v > 0.5 && ahead > 0 && ahead < warn) || (ahead <= 10 && ahead > -(TRAIN_LENGTH + 15));
         if (on && !c.active) c.since = g->time;
         c.active = on;
@@ -251,19 +350,64 @@ static void crossings_step(double dt) {
     }
 }
 
+// Where the front of the train stands for a stop at each open station, in order along
+// the line. Stations as of 1950: the local stops between were closed in 1948.
+static int station_marks(double* mark) {
+    const SceneData& sc = *g->world.scene;
+    int n = 0;
+    mark[n++] = TRAIN_LENGTH + 4;                                                 // Howard Street
+    for (int i = 0; i < sc.nstations && n < 8; i++) if (sc.stations[i].kind >= STATION_MAIN) mark[n++] = sc.stations[i].s;
+    if (g->train.dir < 0) for (int i = 0; i < n; i++) mark[i] -= 40;             // the other way, the front is at the platform's other end
+    return n;
+}
+static void build_head_beam() {
+    MeshBuilder mb;                                                              // the headlight's reach along the track, -z ahead
+    const int N = 10;
+    for (int k = 0; k < N; k++) {
+        double u0 = (double)k / N, u1 = (double)(k + 1) / N;
+        double z0 = -1 - 95 * u0 * u0, z1 = -1 - 95 * u1 * u1, w0 = 1.3 + 5.5 * u0, w1 = 1.3 + 5.5 * u1;
+        Col c0 = rgb(1.0, 0.93, 0.72, 0.30 * (1 - u0) * (1 - u0)), c1 = rgb(1.0, 0.93, 0.72, 0.30 * (1 - u1) * (1 - u1));
+        V3 n = {0, 1, 0};
+        u32 v = mb.vert(V3{-w0, 0.24, z0}, n, c0); mb.vert(V3{w0, 0.24, z0}, n, c0); mb.vert(V3{w1, 0.24, z1}, n, c1); mb.vert(V3{-w1, 0.24, z1}, n, c1);
+        mb.tri(v, v + 1, v + 2, true); mb.tri(v, v + 2, v + 3, true);
+    }
+    g->headBeam = mb.finish();
+}
+
+void sim_configure(int from, int to, int dayOfYear, double clockSeconds, double dstHours) {
+    Train& t = g->train;
+    t.dir = 1; t.lat = 0;
+    double mark[8]; int n = station_marks(mark);
+    from = from < 0 ? 0 : from >= n ? n - 1 : from; to = to < 0 ? 0 : to >= n ? n - 1 : to;
+    if (to == from) to = from + 1 < n ? from + 1 : from - 1;
+    g->from = from; g->to = to; g->dayOfYear = dayOfYear; g->clock = clockSeconds; g->dstHours = dstHours;
+    t.dir = to > from ? 1 : -1;
+    t.lat = t.dir > 0 ? 0 : TRACK_SPACING;                                       // right-hand running: the other track coming back
+    station_marks(mark);
+    t.s = mark[from]; t.v = 0; t.lever = -1; t.emergency = false;
+    g->stoppedAt = from + 1; g->stopsMade = 0; g->wasMoving = false;
+    memset((void*)g->crossings, 0, sizeof(g->crossings));
+    g->world.dir = t.dir;
+    Season se = season_of(dayOfYear);
+    if (!g->stations.id || se.snow != g->world.season.snow || se.leaves != g->world.season.leaves || se.green != g->world.season.green) {
+        world_set_season(g->world, se);
+        if (g->stations.id) { mesh_free(g->stations); mesh_free(g->stationLights); }
+        build_stations(g->world);
+    }
+    light_update();
+    world_update(g->world, t.s, 0);
+}
+
 void sim_init() {
     g = (Sim*)el_alloc(sizeof(Sim));
     memset((void*)g, 0, sizeof(Sim));
     world_init(g->world, route_howard_dempster, scene_howard_dempster);
     build_signals();
-    g->stations = build_stations(g->world);
     build_block_signals();
+    build_head_beam();
     g->traffic = traffic_create(g->world);
-    g->train.s = TRAIN_LENGTH + 4;
-    g->train.lever = -1;
     train_build(g->meshes);
-    g->sky = build_sky();
-    world_update(g->world, g->train.s, 0);
+    sim_configure(0, 99, 157, 9 * 3600, 1);                                      // Howard Street to the end of the line built, 9 a.m. on 6 June
 }
 
 void sim_key(int key, int down) {
@@ -273,7 +417,7 @@ void sim_key(int key, int down) {
     if (key == KEY_EMERGENCY) { g->train.emergency = true; g->train.lever = -1; }
     if (key == KEY_CAMERA) g->camera = (g->camera + 1) % CAM_COUNT;
     if (key == KEY_CONFIDENCE) { g->world.showConfidence = !g->world.showConfidence; world_reload(g->world); }
-    if (key == KEY_RESET) { g->train.s = TRAIN_LENGTH + 4; g->train.v = 0; g->train.lever = -1; world_update(g->world, g->train.s, 0); }
+    if (key == KEY_RESET) sim_configure(g->from, g->to, g->dayOfYear, g->clock, g->dstHours);
 }
 
 void sim_step(double dt) {
@@ -287,6 +431,9 @@ void sim_step(double dt) {
         left -= h;
     }
     g->time += dt;
+    g->clock += dt;
+    if (g->clock >= 86400) { g->clock -= 86400; g->dayOfYear = g->dayOfYear % 365 + 1; }
+    light_update();
     crossings_step(dt);
     traffic_step(*g->traffic, g->crossings, dt);
     world_update(g->world, t.s, 1);
@@ -295,14 +442,10 @@ void sim_step(double dt) {
     H[HUD_GRADE] = (float)t.grade; H[HUD_LEVER] = (float)t.lever; H[HUD_ACCEL] = (float)t.accel;
     H[HUD_SECTIONS] = (float)g->world.loadedCount; H[HUD_CAMERA] = (float)g->camera;
     H[HUD_EMERGENCY] = t.emergency ? 1 : 0;
-    // Stations as of 1950: the local stops between were closed in 1948. A stop counts
-    // when the train comes to a stand with its front within 25 m of the mark.
-    double mark[8]; int nmark = 0;
-    mark[nmark++] = TRAIN_LENGTH + 4;                                             // Howard Street
-    for (int i = 0; i < g->world.scene->nstations && nmark < 8; i++)
-        if (g->world.scene->stations[i].kind >= STATION_MAIN) mark[nmark++] = g->world.scene->stations[i].s;
+    // A stop counts when the train comes to a stand with its front within 25 m of the mark.
+    double mark[8]; int nmark = station_marks(mark);
     double next = -1;
-    for (int i = 0; i < nmark; i++) if (mark[i] > t.s + 26) { next = mark[i] - t.s; break; }
+    for (int i = 0; i < nmark; i++) { double ahead = (mark[i] - t.s) * t.dir; if (ahead > 26 && (next < 0 || ahead < next)) next = ahead; }
     H[HUD_NEXT_STOP] = (float)next;
     if (t.v != 0) { g->wasMoving = true; g->stoppedAt = 0; }
     else if (g->wasMoving) {
@@ -310,6 +453,7 @@ void sim_step(double dt) {
         for (int i = 0; i < nmark; i++) if (m_abs(t.s - mark[i]) < 25) { g->stoppedAt = i + 1; g->stopsMade++; }
     }
     H[HUD_STOPPED_AT] = (float)g->stoppedAt; H[HUD_STOPS_MADE] = (float)g->stopsMade;
+    H[HUD_DEST] = (float)(g->to + 1); H[HUD_CLOCK] = (float)g->clock; H[HUD_DIR] = (float)t.dir; H[HUD_LIT] = g->light[13];
 }
 
 struct View { V3 eye, r, u, b; };
@@ -324,7 +468,7 @@ static void draw(const View& v, const Mesh& m, const Placement& p, bool blend, i
     }
     xf[12] = (float)dot(v.r, d); xf[13] = (float)dot(v.u, d); xf[14] = (float)dot(v.b, d); xf[15] = 1;
     V3 up = {0, 1, 0};
-    for (int c = 0; c < 3; c++) { xf[16 + c] = (float)dot(SUN, ax[c]) / (float)length(SUN); xf[19 + c] = (float)dot(up, ax[c]); }
+    for (int c = 0; c < 3; c++) { xf[16 + c] = (float)dot(g->lightDir, ax[c]); xf[19 + c] = (float)dot(up, ax[c]); }
     gfx_draw(m.id, xf, blend ? m.nOpaque : 0, count, flags | (blend ? DRAW_BLEND : 0));
 }
 
@@ -333,12 +477,13 @@ void sim_draw(int w, int h) {
     const Train& t = g->train;
     // camera
     V3 eye, look;
+    auto A = [&](double ahead) { return train_frame(t, rd, -ahead); };            // the track `ahead` metres in front of the train
     if (g->camCustom) {
-        Frame f = route_frame(rd, t.s - g->camS);
+        Frame f = A(-g->camS);
         eye = f.p + f.r * g->camR + V3{0, g->camH, 0};
-        look = route_frame(rd, t.s - g->lookS).p + V3{0, g->lookH, 0};
+        look = A(-g->lookS).p + V3{0, g->lookH, 0};
     } else if (g->camera == CAM_BROAD) {
-        Frame f = route_frame(rd, t.s - TRAIN_LENGTH / 2);
+        Frame f = A(-TRAIN_LENGTH / 2);
         eye = f.p + f.r * -31.0 + V3{0, 2.4, 0};
         look = f.p + V3{0, 2.2, 0};
     } else if (g->camera == CAM_CAB) {
@@ -346,36 +491,36 @@ void sim_draw(int w, int h) {
         Placement b0 = train_body_placement(t, rd, 0);
         double mid = (TRUCK_POS[0] + TRUCK_POS[1]) * 0.5;
         eye = b0.o + b0.x * CAB_EYE_X + b0.y * CAB_EYE_Y + b0.z * (CAB_EYE_D - mid);
-        Frame fa = route_frame(rd, t.s + 70);
+        Frame fa = A(70);
         look = fa.p + fa.r * CAB_EYE_X + V3{0, CAB_EYE_Y - 0.9, 0};
     } else if (g->camera == CAM_CHASE) {
-        Frame f = route_frame(rd, t.s - TRAIN_LENGTH - 16);
+        Frame f = A(-TRAIN_LENGTH - 16);
         eye = f.p + f.r * 5.5 + V3{0, 5.2, 0};
-        look = route_frame(rd, t.s + 15).p + V3{0, 1.5, 0};
+        look = A(15).p + V3{0, 1.5, 0};
     } else if (g->camera == CAM_SIDE) {
-        Frame f = route_frame(rd, t.s + 13);
+        Frame f = A(13);
         eye = f.p + f.r * -12.0 + V3{0, 2.3, 0};
-        look = route_frame(rd, t.s - 13).p + V3{0, 1.8, 0};
+        look = A(-13).p + V3{0, 1.8, 0};
     } else if (g->camera == CAM_FRONT) {
-        Frame f = route_frame(rd, t.s + 5.5);
+        Frame f = A(5.5);
         eye = f.p + f.r * -3.6 + V3{0, 1.9, 0};
-        look = route_frame(rd, t.s - 5).p + V3{0, 2.1, 0};
+        look = A(-5).p + V3{0, 2.1, 0};
     } else {
-        Frame f = route_frame(rd, t.s - 150);
+        Frame f = A(-150);
         eye = f.p + f.r * 60 + V3{0, 90, 0};
-        look = route_frame(rd, t.s + 200).p;
+        look = A(200).p;
     }
     View v;
     V3 fwd = normalize(look - eye);
     v.eye = eye; v.r = normalize(cross(fwd, V3{0, 1, 0})); v.u = cross(v.r, fwd); v.b = fwd * -1.0;
 
-    float env[29];
+    float env[ENV_FLOATS];
     memset(env, 0, sizeof(env));
     double fovy = 55 * PI / 180, nearZ = g->camera == CAM_CAB && !g->camCustom ? 0.15 : 1.0, farZ = 16000, fl = 1 / m_tan(fovy / 2);
     env[0] = (float)(fl * h / w); env[5] = (float)fl; env[10] = (float)((farZ + nearZ) / (nearZ - farZ));
     env[11] = -1; env[14] = (float)(2 * farZ * nearZ / (nearZ - farZ));
-    const float light[] = {0.85f, 0.80f, 0.70f, 0.36f, 0.42f, 0.52f, 0.22f, 0.21f, 0.18f, 0.74f, 0.80f, 0.86f, (float)FOG_K};
-    for (int i = 0; i < 13; i++) env[16 + i] = light[i];
+    for (int i = 0; i < 14; i++) env[16 + i] = g->light[i];
+    bool lampsOn = g->light[13] > 0.002f;
     gfx_begin(w, h, env);
 
     Placement id = {eye, {1, 0, 0}, {0, 1, 0}, {0, 0, 1}};
@@ -406,6 +551,7 @@ void sim_draw(int w, int h) {
         if (m_abs(sc.signals[i].s - t.s) > 2500) continue;
         Frame f = route_frame(rd, sc.signals[i].s);
         Placement p = {f.p + f.r * 2.9, f.r * -1.0, {0, 1, 0}, f.t * -1.0};      // on the right, facing the train
+        if (t.dir < 0) p = Placement{f.p + f.r * (-TRACK_SPACING - 2.9), f.r, {0, 1, 0}, f.t};
         draw(v, g->blockSignal, p, false);
         draw(v, g->blockLamp[block_aspect(sc, i, t)], p, false, DRAW_GLOW);
     }
@@ -433,7 +579,7 @@ void sim_draw(int w, int h) {
             if (n < 128) items[n++] = {&g->meshes.cab, p, 0};
             continue;
         }
-        const Mesh& bm = t.s - TRAIN_LENGTH / 2 < THIRD_RAIL_END ? g->meshes.bodyDown[i] : g->meshes.body[i];    // poles go up where the wire begins
+        const Mesh& bm = t.s - t.dir * TRAIN_LENGTH / 2 < THIRD_RAIL_END ? g->meshes.bodyDown[i] : g->meshes.body[i];    // poles go up where the wire begins
         draw(v, bm, p, false);
         if (n < 128) items[n++] = {&bm, p, length(p.o - eye)};   // glass sorts in front of ground decals
     }
@@ -444,6 +590,15 @@ void sim_draw(int w, int h) {
         items[j + 1] = it;
     }
     for (int i = 0; i < n; i++) draw(v, *items[i].m, items[i].p, true);
+    if (lampsOn) {                                                               // pools of lamplight, and the headlight's reach
+        for (int i = 0; i < g->world.nsections; i++) {
+            const Section& s = g->world.sections[i];
+            if (s.loaded && m_abs((i + 0.5) * SECTION_LEN - t.s) < 2600) draw(v, s.lights, Placement{s.anchor, {1, 0, 0}, {0, 1, 0}, {0, 0, 1}}, true, DRAW_GLOW);
+        }
+        draw(v, g->stationLights, Placement{route_frame(rd, 0).p, {1, 0, 0}, {0, 1, 0}, {0, 0, 1}}, true, DRAW_GLOW);
+        Frame f = A(1.0);
+        draw(v, g->headBeam, Placement{f.p, f.r, f.u, f.t * -1.0}, true, DRAW_GLOW);
+    }
     gfx_end();
 }
 

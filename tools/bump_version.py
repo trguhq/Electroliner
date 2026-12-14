@@ -1,0 +1,10 @@
+#!/usr/bin/env python3
+"""Next version number: the last part counts every push; 0.1.99 is followed by 0.2.0 and 0.99.99 by 1.0.0."""
+import os
+p = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), 'VERSION')
+a, b, c = (int(x) for x in open(p).read().strip().split('.'))
+c += 1
+if c > 99: c = 0; b += 1
+if b > 99: b = 0; a += 1
+open(p, 'w').write('%d.%d.%d\n' % (a, b, c))
+print('%d.%d.%d' % (a, b, c))

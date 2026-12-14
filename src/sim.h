@@ -6,7 +6,7 @@
 enum { KEY_POWER = 1, KEY_BRAKE = 2, KEY_EMERGENCY = 3, KEY_CAMERA = 4, KEY_RESET = 5, KEY_CONFIDENCE = 6 };
 enum { CAM_CAB, CAM_CHASE, CAM_SIDE, CAM_FRONT, CAM_BROAD, CAM_HIGH, CAM_COUNT };
 enum { HUD_SPEED, HUD_S, HUD_LENGTH, HUD_GRADE, HUD_LEVER, HUD_ACCEL, HUD_SECTIONS, HUD_CAMERA,
-       HUD_NEXT_STOP, HUD_EMERGENCY, HUD_STOPPED_AT, HUD_STOPS_MADE, HUD_COUNT };
+       HUD_NEXT_STOP, HUD_EMERGENCY, HUD_STOPPED_AT, HUD_STOPS_MADE, HUD_DEST, HUD_CLOCK, HUD_DIR, HUD_LIT, HUD_COUNT };
 
 // A grade crossing's protection: flashing lights, and gates that come down ahead of the train.
 struct Crossing { bool active; double since, gate; };     // gate: 0 raised .. 1 lowered
@@ -25,7 +25,14 @@ struct Sim {
     World world;
     Train train;
     TrainMeshes meshes;
-    Mesh sky, sigMast, sigArm, sigLamp, stations, blockSignal, blockLamp[3];
+    Mesh sky, sigMast, sigArm, sigLamp, stations, stationLights, headBeam, blockSignal, blockLamp[3];
+    // the run: stations by index among those open (0 Howard Street), the day and the clock
+    int from, to, dayOfYear;
+    double clock, dstHours;         // seconds since local midnight by the clock; 1 while daylight time is in force
+    // the light at this hour
+    V3 sun, lightDir, skySun;       // where the sun is; where the light falls from (sun or moon); the sun the sky was drawn for
+    float light[14];                // sunCol skyAmb gndAmb fogCol fogDensity lit, as gfx_begin takes them
+    double night;                   // 0 by day .. 1 in full darkness
     Traffic* traffic;
     Crossing crossings[MAX_CROSSINGS];
     double time;
@@ -39,10 +46,13 @@ struct Sim {
 };
 extern "C" {
 void sim_init();
+// start a run: stations by index, day of the year (1 = 1 January), clock time in seconds, daylight time 0 or 1
+void sim_configure(int from, int to, int dayOfYear, double clockSeconds, double dstHours);
 void sim_key(int key, int down);
 void sim_frame(double dt, int w, int h);
 const float* sim_hud();
 }
 Sim& sim_get();
+V3 sun_direction(int dayOfYear, double clockSeconds, double dstHours);    // x east, y up, z south
 void sim_step(double dt);          // advance without drawing
 void sim_draw(int w, int h);

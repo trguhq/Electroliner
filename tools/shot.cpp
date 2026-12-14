@@ -53,6 +53,7 @@ int main(int argc, char** argv) {
         {"u4_2620_left", 2620, -70, -60, 22}, {"u5_mccormick_right", 3090, -90, 70, 28}, {"u6_6119_right", 6119, -70, 55, 22},
         {"u7_6119_left", 6119, -70, -60, 22}, {"u8_ridge_left", 1020, -60, -45, 16}, {"u9_asbury_right", 1450, -60, 45, 16},
         {"u10_ridge_under", 1020, 42, 0.8, 2.4}, {"u13_dempster_lot", 7800, 120, 110, 45}, {"u11_dodge_low", 2229, 55, 32, 1.0}, {"u12_asbury_under", 1450, 42, -2, 2.6},
+        {"u14_6119_low_right", 6122, 46, 28, 1.6}, {"u19_6119_street_right", 6122, 6, 38, -2.6}, {"u20_6119_street_left", 6122, -6, -42, -2.6}, {"u21_dodge_street_right", 2230, 4, 40, -3.4}, {"u22_2620_street_left", 2621, 0, -40, -3.0}, {"u15_6119_low_left", 6122, 46, -32, 1.6}, {"u16_2620_low", 2620, 42, 27, 1.6}, {"u17_6119_other_end", 6122, -46, 28, 1.6}, {"u18_dodge_low_left", 2229, 60, -36, 1.4},
     };
     for (const Spot& sp : spots) {
         s.train.s = sp.at + 300; s.train.v = 0;
@@ -62,6 +63,32 @@ int main(int argc, char** argv) {
         char path[512];
         snprintf(path, sizeof path, "%s/%s.png", dir, sp.name);
         if (!png_write(path, soft_pixels(), W, H)) return 1;
+    }
+    // times of day and of year
+    s.camCustom = false;
+    struct Hour { const char* name; int day; double hour; double at; int cam; int from, to; } hours[] = {
+        {"n1_howard_night_cab", 157, 22.0, 60, CAM_CAB, 0, 2},       {"n2_evanston_night_high", 157, 21.5, 1900, CAM_HIGH, 0, 2},
+        {"n3_evanston_dusk_side", 157, 20.4, 1650, CAM_SIDE, 0, 2},  {"n4_dempster_night_high", 157, 23.0, 7800, CAM_HIGH, 0, 2},
+        {"n5_oakton_late_night_cab", 157, 2.0, 6200, CAM_CAB, 0, 2}, {"n6_sunrise_channel_high", 157, 5.4, 3150, CAM_HIGH, 0, 2},
+        {"w1_winter_evanston_high", 20, 13.0, 1900, CAM_HIGH, 0, 2}, {"w2_winter_evening_side", 20, 17.6, 1650, CAM_SIDE, 0, 2},
+        {"w3_winter_skokie_cab", 20, 10.0, 6200, CAM_CAB, 0, 2},     {"f1_fall_evanston_high", 290, 15.0, 1900, CAM_HIGH, 0, 2},
+        {"f2_spring_evanston_side", 125, 11.0, 1650, CAM_SIDE, 0, 2}, {"s1_southbound_kostner_chase", 157, 9.0, 5300, CAM_CHASE, 2, 0},
+        {"s2_southbound_cab", 157, 9.0, 4700, CAM_CAB, 2, 0},        {"n7_dempster_night_cab", 157, 22.0, 7650, CAM_CAB, 0, 2},
+    };
+    for (const Hour& h : hours) {
+        sim_configure(h.from, h.to, h.day, h.hour * 3600, h.day > 115 && h.day < 270 ? 1 : 0);
+        s.camera = h.cam;
+        int td = s.train.dir;
+        s.train.s = h.at - td * 300; s.train.v = 15; s.train.lever = 0;
+        world_update(s.world, h.at, 0);
+        for (int k = 0; k < 600 && (h.at - s.train.s) * td > 0; k++) sim_step(0.05);
+        s.clock = h.hour * 3600; sim_step(0.001);
+        world_update(s.world, s.train.s, 0);
+        sim_draw(W, H);
+        char path[512];
+        snprintf(path, sizeof path, "%s/%s.png", dir, h.name);
+        if (!png_write(path, soft_pixels(), W, H)) return 1;
+        printf("%s\n", path);
     }
     return 0;
 }

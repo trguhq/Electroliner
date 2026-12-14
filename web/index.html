@@ -17,6 +17,23 @@
   #help { position: fixed; right: 16px; bottom: 16px; padding: 8px 12px; background: rgba(16,18,20,.72); border-radius: 6px; color: #9aa3ab; }
   #err { position: fixed; inset: 0; display: none; align-items: center; justify-content: center; padding: 24px; text-align: center; }
   kbd { color: #e8eaec; }
+  #menu { position: fixed; inset: 0; display: flex; background: rgba(12,14,16,.80); }
+  #menu.hidden { display: none; }
+  #panel { width: 340px; flex: none; padding: 26px 26px 18px; box-sizing: border-box; overflow-y: auto; display: flex; flex-direction: column; gap: 14px; background: rgba(16,18,20,.88); }
+  #panel h1 { margin: 0; font-size: 30px; font-weight: 600; letter-spacing: .01em; }
+  #panel .sub { color: #9aa3ab; margin-top: -10px; }
+  #panel label { display: block; color: #9aa3ab; font-size: 12px; text-transform: uppercase; letter-spacing: .06em; margin-bottom: 4px; }
+  #panel select, #panel input { width: 100%; box-sizing: border-box; padding: 8px 10px; font: inherit; color: #e8eaec; background: #23282d; border: 1px solid #3a4148; border-radius: 5px; color-scheme: dark; }
+  #panel .pair { display: flex; gap: 10px; } #panel .pair > div { flex: 1; min-width: 0; }
+  #panel button { padding: 10px 12px; font: inherit; border-radius: 5px; border: 1px solid #3a4148; background: #23282d; color: #e8eaec; cursor: pointer; }
+  #panel button.go { background: #c2532f; border-color: #c2532f; font-weight: 600; font-size: 16px; }
+  #panel button:disabled { opacity: .45; cursor: default; }
+  #info { color: #c9d0d6; min-height: 3.9em; } #hint { color: #e0b070; min-height: 1.4em; }
+  #ver { margin-top: auto; color: #6f7880; font-size: 12px; }
+  #mapwrap { flex: 1; min-width: 0; position: relative; }
+  #map { position: absolute; inset: 0; width: 100%; height: 100%; cursor: default; }
+  #clock { position: fixed; left: 16px; top: 14px; padding: 6px 12px; background: rgba(16,18,20,.72); border-radius: 6px; font-variant-numeric: tabular-nums; }
+  @media (max-width: 760px) { #menu { flex-direction: column; } #panel { width: 100%; max-height: 62%; } }
 </style>
 </head>
 <body>
@@ -27,7 +44,26 @@
   <div class="row dim"><span id="pos"></span><span id="grade"></span></div>
   <div class="row dim"><span id="next"></span><span id="cam"></span></div>
 </div>
-<div id="help"><kbd>W</kbd>/<kbd>&uarr;</kbd> power &nbsp; <kbd>S</kbd>/<kbd>&darr;</kbd> brake &nbsp; <kbd>Space</kbd> emergency &nbsp; <kbd>C</kbd> camera &nbsp; <kbd>B</kbd> building ratings &nbsp; <kbd>R</kbd> restart</div>
+<div id="help"><kbd>W</kbd>/<kbd>&uarr;</kbd> power &nbsp; <kbd>S</kbd>/<kbd>&darr;</kbd> brake &nbsp; <kbd>Space</kbd> emergency &nbsp; <kbd>C</kbd> camera &nbsp; <kbd>B</kbd> building ratings &nbsp; <kbd>R</kbd> restart &nbsp; <kbd>Esc</kbd> menu</div>
+<div id="clock"></div>
+<div id="menu">
+  <div id="panel">
+    <h1>Electroliner</h1>
+    <div class="sub">Chicago North Shore &amp; Milwaukee Railroad</div>
+    <div id="hint"></div>
+    <div><label for="from">From</label><select id="from"></select></div>
+    <div><label for="to">To</label><select id="to"></select></div>
+    <div class="pair">
+      <div><label for="date">Date</label><input id="date" type="date" min="1941-02-09" max="1963-01-20" value="1950-06-06"></div>
+      <div><label for="time">Time</label><input id="time" type="time" value="09:00"></div>
+    </div>
+    <div id="info"></div>
+    <button id="start" class="go" disabled>Start the run</button>
+    <button id="whole">Show the whole line</button>
+    <div id="ver"></div>
+  </div>
+  <div id="mapwrap"><canvas id="map"></canvas></div>
+</div>
 <div id="err"></div>
 <script src="electroliner.js"></script>
 </body>

@@ -31,6 +31,14 @@ static void panel(const Ctx& c, P2 a, P2 d, P2 n, double u0, double u1, double y
     wall(c, p, q, n, y0, y1, col);
 }
 // rows of windows along a wall
+// When a window's lamp comes on, as a threshold on how far lamps have come on (see
+// gfx.h): homes light up through dusk and nearly all are dark by the small hours, shop
+// windows are lit through the evening only, a works keeps a few lights for the night shift.
+static Col pane_lamp(Col c, int type, bool shop, double h) {
+    double k = shop ? 0.22 + 0.25 * h : type == B_INDUSTRIAL ? 0.10 + 1.2 * h : type == B_STORE ? 0.30 + 1.4 * h : 0.05 + 1.5 * h;
+    c.a = (u8)(m_clamp(k, 0, 1) * 255);
+    return c;
+}
 static void windows(const Ctx& c, P2 a, P2 b, P2 n, double floorY, int levels, int type, int seed) {
     double len = m_sqrt((b.x - a.x) * (b.x - a.x) + (b.z - a.z) * (b.z - a.z));
     if (len < 2.6) return;
@@ -46,7 +54,7 @@ static void windows(const Ctx& c, P2 a, P2 b, P2 n, double floorY, int levels, i
             if (!shop && hash2(seed + k * 31, i * 7 + (int)(a.x * 3)) < 0.12) continue;      // the odd blank bay
             double u = (i + 0.5) * sp;
             panel(c, a, d, n, u - ww / 2 - 0.07, u + ww / 2 + 0.07, y + sill - 0.12, y + sill + wh + 0.10, 0.03, type == B_HOUSE || type == B_FLAT || type == B_APARTMENT ? STONE : TRIM);
-            panel(c, a, d, n, u - ww / 2, u + ww / 2, y + sill, y + sill + wh, 0.06, PANE);
+            panel(c, a, d, n, u - ww / 2, u + ww / 2, y + sill, y + sill + wh, 0.06, pane_lamp(PANE, type, shop, hash2(seed * 7 + k * 131 + i, (int)(a.z * 5))));
             if (!shop && !works) panel(c, a, d, n, u - ww / 2, u + ww / 2, y + sill + wh * 0.5 - 0.03, y + sill + wh * 0.5 + 0.03, 0.08, TRIM);   // sash bar
         }
         if (shop) panel(c, a, d, n, 0.1, len - 0.1, y + 2.95, y + 3.55, 0.10, rgb(0.20 + 0.3 * hash2(seed, 3), 0.22, 0.20 + 0.2 * hash2(seed, 4)));   // sign board
@@ -86,7 +94,7 @@ static void flat_roof(const Ctx& c, const P2* p, int n, double y, Col col) {
     for (int i = 1; i + 1 < m; i++) c.mb->tri(v0 + (u32)idx[0], v0 + (u32)idx[i], v0 + (u32)idx[i + 1]);
 }
 
-void building_emit(MeshBuilder& mb, const RouteData& rd, const SceneBuilding& b, const float* pts, V3 anchor, bool showConfidence) {
+void building_emit(MeshBuilder& mb, const RouteData& rd, const SceneBuilding& b, const float* pts, V3 anchor, bool showConfidence, bool snow, MeshBuilder* lights) {
     Ctx c = {&mb, anchor};
     P2 p[64]; int n = b.n > 64 ? 64 : b.n;
     for (int i = 0; i < n; i++) p[i] = {pts[i * 2], pts[i * 2 + 1]};
@@ -113,6 +121,20 @@ void building_emit(MeshBuilder& mb, const RouteData& rd, const SceneBuilding& b,
     if (type == B_GARAGE) wallc = hash2(seed, 2) < 0.5 ? pick(FRAME, 5, seed, 1) : pick(BRICK, 6, seed, 1);
     Col roofc = pick(SHINGLE, 5, seed, 6);
     if (showConfidence) wallc = RATING[b.confidence - 1];
+    const Col SNOW = {224, 228, 238, 255};
+    Col flatc = TAR;
+    if (snow) { roofc = Col{(u8)(roofc.r * 0.12 + SNOW.r * 0.88), (u8)(roofc.g * 0.12 + SNOW.g * 0.88), (u8)(roofc.b * 0.12 + SNOW.b * 0.88), 255}; flatc = SNOW; }
+    // away from the track a building gets no window detail, only a lamp or two for the night
+    auto farLamps = [&](P2 a, P2 bb, P2 nn, int salt) {
+        double l = m_sqrt((bb.x - a.x) * (bb.x - a.x) + (bb.z - a.z) * (bb.z - a.z));
+        if (l < 3 || type == B_GARAGE) return;
+        P2 d = {(bb.x - a.x) / l, (bb.z - a.z) / l};
+        int nl = l > 14 ? 3 : l > 7 ? 2 : 1;
+        for (int k = 0; k < nl; k++) {
+            double u = l * (k + 0.3 + 0.4 * hash2(seed, salt * 9 + k)) / nl, y = floorY + 0.9 + STOREY * (int)(hash2(seed + k, salt) * levels * 0.999);
+            panel(c, a, d, nn, u - 0.55, u + 0.55, y, y + 1.5, 0.05, pane_lamp(PANE, type, false, hash2(seed * 3 + k, salt + 17)));
+        }
+    };
 
     // the tightest box round the footprint
     double best = 1e30; P2 ax = {1, 0}; double a0 = 0, a1 = 0, b0 = 0, b1 = 0;
@@ -141,6 +163,7 @@ void building_emit(MeshBuilder& mb, const RouteData& rd, const SceneBuilding& b,
         for (int i = 0; i < 4; i++) {
             wall(c, q[i], q[(i + 1) % 4], nrm[i], base, eave, wallc);
             if (detail && type == B_HOUSE) windows(c, q[i], q[(i + 1) % 4], nrm[i], floorY, levels, type, seed + i);
+            else if (!detail) farLamps(q[i], q[(i + 1) % 4], nrm[i], i);
         }
         if (type == B_GARAGE && detail) {                   // the door, on one end
             P2 d = {q[1].x - q[0].x, q[1].z - q[0].z}; double l = m_sqrt(d.x * d.x + d.z * d.z); d.x /= l; d.z /= l;
@@ -180,13 +203,29 @@ void building_emit(MeshBuilder& mb, const RouteData& rd, const SceneBuilding& b,
         P2 nn = {(bb.z - a.z) / l, -(bb.x - a.x) / l};
         wall(c, a, bb, nn, base, top - 0.22, wallc);
         wall(c, a, bb, nn, top - 0.22, top, showConfidence ? wallc : STONE);
+        if (!detail) farLamps(a, bb, nn, i);
         if (detail && type != B_GARAGE) {
             windows(c, a, bb, nn, floorY, levels, type, seed + i);
             if (type != B_INDUSTRIAL && l > 3)              // a band course under the parapet
                 panel(c, a, P2{(bb.x - a.x) / l, (bb.z - a.z) / l}, nn, 0, l, eave - 0.05, eave + 0.18, 0.07, showConfidence ? wallc : STONE);
         }
     }
+    // yard lights on the walls of the larger shops, works and public buildings
+    if (lights && area > 450 && (type == B_STORE || type == B_INDUSTRIAL || type == B_CIVIC))
+        for (int i = 0; i < n; i++) {
+            P2 a = p[i], bb = p[(i + 1) % n];
+            double l = m_sqrt((bb.x - a.x) * (bb.x - a.x) + (bb.z - a.z) * (bb.z - a.z));
+            if (l < 11) continue;
+            P2 d = {(bb.x - a.x) / l, (bb.z - a.z) / l}, nn = {d.z, -d.x};
+            int nl = (int)(l / 22) + 1;
+            for (int k = 0; k < nl; k++) {
+                double u = l * (k + 0.5) / nl, y = floorY + (type == B_INDUSTRIAL ? 4.6 : 3.4);
+                panel(c, a, d, nn, u - 0.16, u + 0.16, y, y + 0.28, 0.22, rgb(0.93, 0.90, 0.78, 0));
+                P2 g = {a.x + d.x * u + nn.x * 3.2, a.z + d.z * u + nn.z * 3.2};
+                light_pool(*lights, V3{g.x, world_ground(rd, g.x, g.z) + 0.3, g.z} - anchor, 8.5, 0.24);
+            }
+        }
     P2 r[64];
     for (int i = 0; i < n; i++) r[i] = p[n - 1 - i];        // counter-clockwise for the roof
-    flat_roof(c, r, n, eave + 0.1, TAR);
+    flat_roof(c, r, n, eave + 0.1, flatc);
 }

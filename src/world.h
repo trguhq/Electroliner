@@ -14,7 +14,12 @@ const double THIRD_RAIL_END = 4400.0; // ASSUMED: third rail from Howard to abou
 const double WIRE_HEIGHT = 6.3;      // ASSUMED contact wire height above the rail
 const double TRACK_SPACING = 3.96;   // ASSUMED 13 ft track centres; second track on the left
 
-struct Section { Mesh mesh; V3 anchor; bool loaded; };
+// The time of year as it shows in the landscape.
+enum { LEAF_BARE, LEAF_NEW, LEAF_FULL, LEAF_TURNING };
+struct Season { int leaves; bool snow; double green; };     // green: how alive the grass is, 1 in summer
+Season season_of(int dayOfYear);                            // ASSUMED typical dates for the Chicago area
+
+struct Section { Mesh mesh, lights; V3 anchor; bool loaded; };     // lights: pools of lamplight, drawn after dark
 struct Tile { Mesh mesh; V3 anchor; bool loaded, near; };
 struct World {
     const RouteData* route;
@@ -23,12 +28,16 @@ struct World {
     int ntx, ntz; Tile* tiles;
     int loadedCount, tilesLoaded, buildsTotal;
     bool showConfidence;            // colour buildings by their confidence rating
+    Season season;
+    int dir;                        // which way the train is running: sections are kept further ahead than behind
 };
+void world_set_season(World& w, Season s);                  // rebuilds everything that shows it
 void world_init(World& w, const RouteData& rd, const SceneData& sc);
 // Load what is needed around distance s. maxBuilds limits work per call (0 = no limit).
 void world_update(World& w, double s, int maxBuilds);
 void world_reload(World& w);        // drop every section so it is rebuilt
 void world_free(World& w);
+int world_mesh_count(const World& w);                       // meshes the world holds now, for leak checks
 // ground height at any point: the detailed strip near the track, the wide grid elsewhere
 double world_ground(const RouteData& rd, double x, double z);
 // the surface a street runs on: brought up to the rails at grade crossings, and up to a
@@ -39,4 +48,6 @@ void car_emit(MeshBuilder& mb, V3 o, V3 fwd, int colour);      // a standing car
 // a parking lot laid on the ground with cars standing in it
 void lot_emit(MeshBuilder& mb, const World& w, const SceneLot& l, V3 anchor);
 // one building from its footprint (buildings.cpp)
-void building_emit(MeshBuilder& mb, const RouteData& rd, const SceneBuilding& b, const float* pts, V3 anchor, bool showConfidence);
+void building_emit(MeshBuilder& mb, const RouteData& rd, const SceneBuilding& b, const float* pts, V3 anchor, bool showConfidence, bool snow, MeshBuilder* lights);
+// a pool of lamplight lying on the ground round c (already relative to the mesh's anchor)
+void light_pool(MeshBuilder& lt, V3 c, double radius, double strength);

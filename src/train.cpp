@@ -21,9 +21,15 @@ double train_tractive(double v, double lever) {
     return lever * start_effort() * (v > vb ? vb * vb / (v * v) : 1);
 }
 
+Frame train_frame(const Train& t, const RouteData& rd, double behind) {
+    Frame f = route_frame(rd, t.s - t.dir * behind);
+    if (t.dir < 0) { f.t = f.t * -1.0; f.r = f.r * -1.0; }
+    f.p = f.p + f.r * t.lat;
+    return f;
+}
 void train_step(Train& t, const RouteData& rd, double dt) {
     double g = 0;
-    for (int i = 0; i < TRAIN_TRUCKS; i++) g += route_frame(rd, t.s - TRUCK_POS[i]).t.y;
+    for (int i = 0; i < TRAIN_TRUCKS; i++) g += train_frame(t, rd, TRUCK_POS[i]).t.y;
     g /= TRAIN_TRUCKS;
     t.grade = g;
     double m = TRAIN_MASS * ROT_INERTIA;
@@ -40,15 +46,15 @@ void train_step(Train& t, const RouteData& rd, double dt) {
         t.v = nv;
     }
     t.accel = a;
-    t.s += t.v * dt;
-    double lo = TRAIN_LENGTH + 1, hi = route_length(rd) - 1;
-    if (t.s < lo) { t.s = lo; if (t.v < 0) t.v = 0; }
-    if (t.s > hi) { t.s = hi; if (t.v > 0) t.v = 0; }
+    t.s += t.dir * t.v * dt;
+    double lo = t.dir > 0 ? TRAIN_LENGTH + 1 : 1, hi = route_length(rd) - (t.dir > 0 ? 1 : TRAIN_LENGTH + 1);
+    if (t.s < lo) { t.s = lo; if (t.v * t.dir < 0) t.v = 0; }
+    if (t.s > hi) { t.s = hi; if (t.v * t.dir > 0) t.v = 0; }
     if (t.emergency && t.v == 0) t.emergency = false;
 }
 
 Placement train_body_placement(const Train& t, const RouteData& rd, int i) {
-    Frame a = route_frame(rd, t.s - TRUCK_POS[i]), b = route_frame(rd, t.s - TRUCK_POS[i + 1]);
+    Frame a = train_frame(t, rd, TRUCK_POS[i]), b = train_frame(t, rd, TRUCK_POS[i + 1]);
     Placement p;
     p.o = (a.p + b.p) * 0.5;
     V3 fwd = normalize(a.p - b.p);
@@ -58,7 +64,7 @@ Placement train_body_placement(const Train& t, const RouteData& rd, int i) {
     return p;
 }
 Placement train_truck_placement(const Train& t, const RouteData& rd, int i) {
-    Frame f = route_frame(rd, t.s - TRUCK_POS[i]);
+    Frame f = train_frame(t, rd, TRUCK_POS[i]);
     return {f.p, f.r, f.u, f.t * -1.0};
 }
 
@@ -328,7 +334,7 @@ static Mesh build_body(int i, bool polesUp) {
             out = 0.010; rect(mb, S, hint, a - 0.04, b + 0.04, h0 - 0.04, h1 + 0.04, SILVER);
             // what shows through the glass: ceiling and far wall above, seat backs below
             double hm = h0 + (h1 - h0) * 0.42;
-            out = 0.016; rect(mb, S, hint, a, b, hm, h1, rgb(0.66, 0.64, 0.55)); rect(mb, S, hint, a, b, h0, hm, rgb(0.33, 0.27, 0.22));
+            out = 0.016; rect(mb, S, hint, a, b, hm, h1, rgb(0.66, 0.64, 0.55, 0)); rect(mb, S, hint, a, b, h0, hm, rgb(0.33, 0.27, 0.22, 0));      // alpha 0: lit after dark
             out = 0.024; rect(mb, S, hint, a, b, h0, h1, pane, true);
         };
         // reading direction: front to back on the left side, back to front on the right
@@ -412,7 +418,7 @@ static Mesh build_body(int i, bool polesUp) {
         // headlight in its housing, with a round grille either side
         double zf = d0 + sgn * 0.42 - mid, zb = d0 + sgn * 1.20 - mid;
         cyl(mb, 2, zb, zf, 0, 3.43, 0.19, SALMON, SALMON, rgb(0.75, 0.74, 0.70));
-        cyl(mb, 2, zf, zf - sgn * 0.012, 0, 3.43, 0.15, rgb(0.9, 0.86, 0.6), rgb(1.0, 0.95, 0.70), rgb(1.0, 0.95, 0.70));
+        cyl(mb, 2, zf, zf - sgn * 0.012, 0, 3.43, 0.15, rgb(0.9, 0.86, 0.6), rgb(1.0, 0.95, 0.70, 0), rgb(1.0, 0.95, 0.70, 0));
         for (int sd = -1; sd <= 1; sd += 2)
             cyl(mb, 2, zb, zf + sgn * 0.14, sd * 0.31, 3.40, 0.105, SALMON, SALMON, rgb(0.42, 0.16, 0.11));
     }

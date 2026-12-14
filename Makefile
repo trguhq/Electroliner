@@ -3,6 +3,8 @@
 #   make test    build and run the native headless tests
 #   make shots   render views to build/shots/*.png with the software backend
 #   make serve   serve web/ on http://localhost:8080
+#   make bump    next version number (do this before every push)
+#   make maps    redraw the start screen's maps (needs build/scene_map.json from tools/build_scene.py)
 #   make route   rebuild the route table from map and elevation data (add FETCH=1 to download)
 CXX      := clang++
 CXXFLAGS := -std=c++17 -O2 -Wall -Wextra -fno-exceptions -fno-rtti
@@ -12,7 +14,18 @@ NATIVE   := $(CORE) src/platform_native.cpp src/gfx_soft.cpp
 WASM     := $(CORE) src/platform_wasm.cpp src/main_wasm.cpp
 WASMOBJ  := $(patsubst %.cpp,build/wasm/%.o,$(WASM))
 
-all: web/electroliner.wasm
+all: web/electroliner.wasm web/version.txt
+
+# the version shown on the start screen; `make bump` before every push
+web/version.txt: VERSION
+	cp VERSION $@
+
+bump:
+	python3 tools/bump_version.py
+	cp VERSION web/version.txt
+
+maps:
+	python3 tools/build_maps.py
 
 build/wasm/%.o: %.cpp $(HEADERS)
 	@mkdir -p $(dir $@)
@@ -45,4 +58,4 @@ route:
 clean:
 	rm -rf build/wasm build/test build/shot build/shots
 
-.PHONY: all test shots serve route clean
+.PHONY: all test shots serve route clean bump maps

@@ -104,3 +104,27 @@ The scene is meant to stand for about 1950.
 - No superelevation.
 - OpenStreetMap tags one underpass and four bridges on this stretch. Roads crossing
   over the cut are not modelled.
+
+## Light, seasons and the start screen's maps
+
+- Sun: declination from the day of the year and the equation of time, for 42.03 N 87.72 W
+  on Central time; good to about a degree. Daylight time: last Sunday of April to last
+  Sunday of September, to the last Sunday of October from 1955, and War Time all year from
+  9 February 1942 to 30 September 1945 (as the tz database has it for America/Chicago).
+- ASSUMED: when lamps are lit through the night (`lamps_at` in `src/sim.cpp`), the dates
+  the seasons turn (`season_of` in `src/world.cpp`), where streetlights and yard lights
+  stand, and every lamp fitting. The moon is drawn opposite the sun, not where it was.
+- `web/map_route.png`: drawn by `tools/build_maps.py` from the same OpenStreetMap streets
+  and building footprints as the scene (ODbL, (c) OpenStreetMap contributors).
+- `web/map_line.png`: SCHEMATIC. The lake shore and all stations outside the stretch built
+  are placed from approximate coordinates, good to a kilometre or so; not from a survey.
+
+## Bridge abutments
+
+Shapes follow period practice, not surveys of these bridges: I. O. Baker, *A Treatise on
+Masonry Construction* (ch. XV: wing abutments flared about 30 degrees, wing tops falling
+with the 1.5:1 bank and stopping about a metre high); Illinois Central concrete
+specifications as quoted in period texts (vertical or 1:12 faces, sloped monolithic wing
+tops, copings). Bridge inventories (johnmarvigbridges.org) record that Hartrey Avenue and
+both ends of the North Shore Channel viaduct in fact had open concrete "skeleton"
+abutments, and Dodge Avenue had steel-bent approach spans; these are NOT yet modelled.

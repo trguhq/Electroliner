@@ -15,6 +15,18 @@ Street (today's CTA Yellow Line) and on along the abandoned right-of-way to
 Harmswoods, 6.5 miles in all, on the real alignment and gradients,
 through a guess at the country as it stood about 1950.
 
+- Start screen (version shown): pick the station to start from and the one to run to, in
+  either direction, on a map of the whole line and then of the run chosen; pick any date
+  from 9 February 1941 to 20 January 1963 and a time of day. The default is 9 a.m. on
+  Tuesday 6 June 1950.
+- Light and season: the sun is placed for the date and hour (daylight time as Chicago
+  kept it); dusk, night with stars, dawn. After dark windows light up according to the
+  hour, with station lamps, streetlights in built-up streets, yard lights on the larger
+  shops and works, car headlamps and the train's headlight. Bare trees and snow in winter,
+  new leaf in spring, colour in the fall.
+- Bridges: mass-concrete abutments after 1920s practice, with breast walls and flared wing
+  walls under the railway's bridges (built parallel to a street that passes on the slant)
+  and breast walls with end posts where a street crosses the cut.
 - Renderer: flat and smooth shading, z-buffer, blended pass, distance fog.
 - World: track sections with their surroundings are built ahead of the train and
   released behind it; coarser ground reaches 1.2 km either side and 7 km ahead.

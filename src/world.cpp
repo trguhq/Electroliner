@@ -49,17 +49,48 @@ static int strip_cols(const RouteData& rd, double* lat, int* src) {
     lat[c] = 60; src[c++] = COL_GRID; lat[c] = STRIP_HALF; src[c++] = COL_GRID;
     return c;
 }
-// 0 on the embankment, rising to 1 over the first metres inside a railway bridge:
-// the ground under the track falls away only behind the abutment's face
-const double ABUT = 6.0;
-static double under_bridge(const RouteData& rd, double s) {
-    double w = 0;
-    for (int i = 0; i < rd.nspans; i++) {
+// The two abutments of each railway bridge. A street that passes under on the slant
+// has its abutments built parallel to it, so: face is where the wall crosses the centre
+// line, u runs along the wall, and step is where the ground behind steps down, set back
+// far enough that no earth stands in front of the slanted wall.
+struct Abut { double face, step; V3 u; };
+static Abut ABUTS[24][2];
+static void abut_init(const World& w) {
+    const RouteData& rd = *w.route; const SceneData& sc = *w.scene;
+    for (int i = 0; i < rd.nspans && i < 24; i++) {
         const RouteSpan& sp = rd.spans[i];
-        if (sp.kind != SPAN_BRIDGE || s <= sp.s0 || s >= sp.s1) continue;
-        w = m_max(w, m_clamp(m_min(s - sp.s0, sp.s1 - s) / ABUT, 0, 1));
+        Frame f0 = route_frame(rd, sp.s0), f1 = route_frame(rd, sp.s1);
+        V3 u = route_frame(rd, (sp.s0 + sp.s1) / 2).r; double best = 0;
+        if (sp.kind == SPAN_BRIDGE && sp.s1 - sp.s0 < 80)
+            for (int r = 0; r < sc.roadSec[sc.nsec]; r++) {                     // the widest street crossing under the span
+                const SceneRoad& road = sc.roads[r]; const float* q = sc.rpts + road.first * 2;
+                if (road.kind > 3 || road.width <= best) continue;
+                for (int j = 0; j + 1 < road.n; j++) {
+                    double ax = q[j * 2], az = q[j * 2 + 1], bx = q[j * 2 + 2], bz = q[j * 2 + 3];
+                    double dx = f1.p.x - f0.p.x, dz = f1.p.z - f0.p.z, ex = bx - ax, ez = bz - az, den = dx * ez - dz * ex;
+                    if (m_abs(den) < 1e-9) continue;
+                    double t = ((ax - f0.p.x) * ez - (az - f0.p.z) * ex) / den, v = ((ax - f0.p.x) * dz - (az - f0.p.z) * dx) / den;
+                    if (t < 0 || t > 1 || v < 0 || v > 1) continue;
+                    best = road.width; u = normalize(V3{ex, 0, ez});
+                }
+            }
+        for (int e = 0; e < 2; e++) {
+            Frame f = e ? f1 : f0;
+            V3 ue = u;
+            if (dot(ue, f.r) < 0) ue = ue * -1.0;
+            double ur = dot(ue, f.r), ut = dot(ue, f.t);
+            if (ur < 0.64) { ue = f.r; ur = 1; ut = 0; }                          // more than 50 degrees off square: build it square
+            double shift = m_abs(ut / ur) * (TRACK_SPACING + 4.5) + (ut != 0 ? 0.3 : 0);
+            ABUTS[i][e] = {e ? sp.s1 : sp.s0, (e ? sp.s1 : sp.s0) + (e ? shift : -shift), ue};
+        }
     }
-    return w;
+}
+// 1 inside a railway bridge, where the ground under the track is the ground below; 0 on
+// the embankment. The step between is hidden behind the abutment.
+static double under_bridge(const RouteData& rd, double s) {
+    for (int i = 0; i < rd.nspans && i < 24; i++)
+        if (rd.spans[i].kind == SPAN_BRIDGE && s > ABUTS[i][0].step && s < ABUTS[i][1].step) return 1;
+    return 0;
 }
 static double strip_col_height(const RouteData& rd, const Frame& f, double s, double lat, int src) {
     if (src == COL_GRID) { V3 p = f.p + f.r * lat; return grid_height(rd, p.x, p.z) + 0.12; }
@@ -91,11 +122,30 @@ double world_ground(const RouteData& rd, double x, double z) {
 
 // lawn in the built-up east, drier open prairie west of the channel
 static double prairie(double s) { double t = m_clamp((s - 3300) / 500, 0, 1); return t * t * (3 - 2 * t); }
+static Season SE = {LEAF_FULL, false, 1.0};
+// Bare trees to about 20 April, new leaf to the end of May, colour from late September,
+// bare again from early November; snow lying from mid December to early March.
+Season season_of(int d) {
+    Season s;
+    s.snow = d >= 345 || d < 68;
+    s.leaves = d < 110 || d >= 310 ? LEAF_BARE : d < 150 ? LEAF_NEW : d < 265 ? LEAF_FULL : LEAF_TURNING;
+    s.green = d < 68 || d >= 345 ? 0.2 : d < 110 ? 0.2 + 0.7 * (d - 68) / 42.0 : d < 150 ? 1.15 : d < 250 ? 1.0 : d < 310 ? 1.0 - 0.45 * (d - 250) / 60.0 : 0.55 - 0.3 * (d - 310) / 35.0;
+    return s;
+}
+static Col blend(Col a, Col b, double t) { return {(u8)(a.r + (b.r - a.r) * t), (u8)(a.g + (b.g - a.g) * t), (u8)(a.b + (b.b - a.b) * t), a.a}; }
+static Col snowc(double h) { return rgb(0.84 + 0.06 * h, 0.86 + 0.06 * h, 0.91 + 0.05 * h); }
+static Col snowed(Col c, double k, double h = 0.5) { return SE.snow ? blend(c, snowc(h), k) : c; }
 static Col grass(double h, double h2, double steep, double dry) {
+    if (SE.snow) return blend(snowc(h2), rgb(0.47, 0.44, 0.38), steep * 0.35 + 0.05 * h);
     double g = 0.85 + 0.2 * h + 0.15 * h2;
     dry *= 0.55 + 0.45 * h2;
-    return rgb((0.30 + 0.16 * steep + 0.20 * dry) * g, (0.42 - 0.06 * steep + 0.03 * dry) * g, (0.19 + 0.05 * steep + 0.03 * dry) * g);
+    Col c = rgb((0.30 + 0.16 * steep + 0.20 * dry) * g, (0.42 - 0.06 * steep + 0.03 * dry) * g, (0.19 + 0.05 * steep + 0.03 * dry) * g);
+    if (SE.green < 1) c = blend(c, rgb(0.50 * g, 0.44 * g, 0.27 * g), 1 - SE.green);      // dead grass
+    else c = rgb(c.r / 255.0 * (2 - SE.green), c.g / 255.0 * (0.4 + 0.6 * SE.green) * 1.0, c.b / 255.0 * (2 - SE.green));
+    return c;
 }
+static Col bankc() { return grass(0.5, 0.5, 0.3, 0); }
+static const Col CONCRETE = {168, 163, 150, 255}, COPING = {186, 182, 170, 255};      // weathered mass concrete, warm grey
 
 struct RoadCut;
 static double cut_ground(const Vec<RoadCut>& cuts, double x, double z, double y);
@@ -103,38 +153,63 @@ static void build_terrain(MeshBuilder& mb, const RouteData& rd, V3 anchor, doubl
     const int NJ = (int)(SECTION_LEN / 10);
     double lat[32]; int src[32];
     const int NC = strip_cols(rd, lat, src);
-    // one extra row each end so normals match across section joins
-    V3* P = (V3*)el_alloc(sizeof(V3) * (usize)((NJ + 3) * NC));
-    for (int j = -1; j <= NJ + 1; j++) {
-        double s = s0 + j * 10.0;
+    // Rows across the strip every 10 m, with one extra each end so normals match across
+    // section joins. At an abutment's face the row is doubled, a hair either side, so the
+    // ground steps straight down behind the wall instead of sloping out under the bridge.
+    double rows[64]; int R = 0;
+    for (int j = -1; j <= NJ + 1; j++) rows[R++] = s0 + j * 10.0;
+    for (int i = 0; i < rd.nspans; i++) {
+        if (rd.spans[i].kind != SPAN_BRIDGE) continue;
+        for (int e = 0; e < 2; e++) {
+            double face = ABUTS[i][e].step;
+            if (face < s0 + 0.5 || face >= s0 + SECTION_LEN - 0.5) continue;      // (a step right on a section join stays a slope)
+            int near = -1;
+            for (int k = 2; k < R - 2; k++) if (m_abs(rows[k] - face) < 5.0 && (near < 0 || m_abs(rows[k] - face) < m_abs(rows[near] - face))) near = k;
+            if (near >= 0) { for (int k = near; k < R - 1; k++) rows[k] = rows[k + 1]; R--; }
+            int at = 1;
+            while (at < R - 1 && rows[at] < face) at++;
+            for (int k = R + 1; k > at + 1; k--) rows[k] = rows[k - 2];
+            rows[at] = face - 0.02; rows[at + 1] = face + 0.02; R += 2;
+        }
+    }
+    V3* P = (V3*)el_alloc(sizeof(V3) * (usize)(R * NC));
+    for (int j = 0; j < R; j++) {
+        double s = rows[j];
         Frame f = route_frame(rd, s);
+        bool under = under_bridge(rd, s) > 0;
         for (int i = 0; i < NC; i++) {
             V3 p = f.p + f.r * lat[i];
             p.y = strip_col_height(rd, f, s, lat[i], src[i]);
-            // streets are cut into the ground, except under the tracks and where the strip must meet the wide grid
-            if (src[i] != COL_FORM_L && src[i] != COL_FORM_R && i != 0 && i != NC - 1) p.y = cut_ground(cuts, p.x, p.z, p.y);
-            P[(j + 1) * NC + i] = p;
+            // streets are cut into the ground, except under the tracks' own formation and where the strip must meet the wide grid
+            if (((src[i] != COL_FORM_L && src[i] != COL_FORM_R) || under) && i != 0 && i != NC - 1) p.y = cut_ground(cuts, p.x, p.z, p.y);
+            P[j * NC + i] = p;
         }
     }
     u32 base = (u32)mb.v.n;
-    for (int j = 0; j <= NJ; j++)
+    for (int j = 1; j < R - 1; j++)
         for (int i = 0; i < NC; i++) {
-            V3 p = P[(j + 1) * NC + i];
-            V3 ds = P[(j + 2) * NC + i] - P[j * NC + i];
-            V3 dl = P[(j + 1) * NC + (i < NC - 1 ? i + 1 : i)] - P[(j + 1) * NC + (i > 0 ? i - 1 : i)];
+            V3 p = P[j * NC + i];
+            // across a doubled row, take the slope from the side this row belongs to
+            int ja = j - 1, jb = j + 1;
+            if (rows[j] - rows[ja] < 0.1) ja = j; else if (rows[jb] - rows[j] < 0.1) jb = j;
+            V3 ds = P[jb * NC + i] - P[ja * NC + i];
+            V3 dl = P[j * NC + (i < NC - 1 ? i + 1 : i)] - P[j * NC + (i > 0 ? i - 1 : i)];
             V3 n = normalize(cross(dl, ds));
             if (n.y < 0) n = n * -1.0;
-            int sj = (int)m_floor(s0 / 10 + 0.5) + j;
+            int sj = (int)m_floor(rows[j] / 10 + 0.5);
             double h = hash2(sj, i), h2 = hash2(sj / 4, i / 2 + 40);
-            Col col = src[i] == COL_FORM_L || src[i] == COL_FORM_R ? rgb(0.40 + 0.05 * h, 0.37 + 0.05 * h, 0.33 + 0.04 * h)   // cinders
-                                                                  : grass(h, h2, m_clamp((1 - n.y) * 6, 0, 1), prairie(s0 + j * 10.0));
+            bool form = (src[i] == COL_FORM_L || src[i] == COL_FORM_R) && !under_bridge(rd, rows[j]);
+            Col col = form ? snowed(rgb(0.40 + 0.05 * h, 0.37 + 0.05 * h, 0.33 + 0.04 * h), 0.55, h)   // cinders
+                           : grass(h, h2, m_clamp((1 - n.y) * 6, 0, 1), prairie(rows[j]));
             mb.vert(p - anchor, n, col);
         }
-    for (int j = 0; j < NJ; j++)
+    for (int j = 0; j < R - 3; j++) {
+        if (rows[j + 2] - rows[j + 1] < 0.1) continue;      // the step itself is the abutment's wall
         for (int i = 0; i < NC - 1; i++) {
             u32 a = base + (u32)(j * NC + i), b = a + 1, d = a + (u32)NC, e = d + 1;
             mb.tri(a, b, e); mb.tri(a, e, d);
         }
+    }
     el_free(P);
 }
 
@@ -285,10 +360,15 @@ static bool road_points(const World& w, const SceneRoad& road, Vec<V3>& pts, Vec
         double hold = ts < 0 || ts > strip_end(rd) ? 1 : m_clamp((m_abs(lat) - 40) / 20, 0, 1);
         if (g > pts[i].y) pts[i].y += (g - pts[i].y) * hold;
         pts[i].y = road_adjust(w, pts[i].x, pts[i].z, pts[i].y);
-        double above = pts[i].y - g;
+        // how far the street stands above the lowest ground across its width
+        V3 dd = pts[i < pts.n - 1 ? i + 1 : i] - pts[i > 0 ? i - 1 : i]; dd.y = 0;
+        V3 across = normalize(cross(dd, V3{0, 1, 0}));
+        double low = g, hw = road.width / 2 + (overTrack ? 1.8 : 0);
+        for (int k = -2; k <= 2; k++) { V3 e = pts[i] + across * (hw * k / 2 + (k == 2 ? 1.5 : k == -2 ? -1.5 : 0)); low = m_min(low, world_ground(rd, e.x, e.z)); }
+        double above = pts[i].y - low;
         // over the track the deck is open between the abutments and filled solid outside them
-        bool open = bridge && overTrack && ts >= 0 && lat < STREET_ABUT_R && lat > STREET_ABUT_L;
-        drop.push(open || (bridge && !overTrack) ? 0.9 : above > 0.3 ? above + 0.8 : 0);
+        bool open = overTrack && ts >= 0 && lat < STREET_ABUT_R && lat > STREET_ABUT_L && above > 2.0;
+        drop.push(open || (bridge && !overTrack) ? 0.9 : above > 0.3 ? above + 1.5 : 0);
     }
     return true;
 }
@@ -320,7 +400,55 @@ static double cut_ground(const Vec<RoadCut>& cuts, double x, double z, double y)
     }
     return y;
 }
-static void build_roads(MeshBuilder& mb, const World& w, int idx, V3 anchor) {
+static void post(MeshBuilder& mb, V3 base, double h, double w, Col c);
+static void beam(MeshBuilder& mb, V3 a, V3 b, double h, double w, Col c);
+void light_pool(MeshBuilder& lt, V3 c, double radius, double strength) {
+    V3 n = {0, 1, 0};
+    u32 v = lt.vert(c, n, rgb(1.0, 0.84, 0.54, strength));
+    for (int k = 0; k <= 12; k++) { double a = 2 * PI * k / 12; lt.vert(c + V3{m_cos(a) * radius, 0, m_sin(a) * radius}, n, rgb(1.0, 0.84, 0.54, 0)); }
+    for (int k = 0; k < 12; k++) lt.tri(v, v + 2 + (u32)k, v + 1 + (u32)k, true);
+}
+// is anyone living or working within reach of this spot?
+static bool populated(const World& w, int idx, double x, double z) {
+    const SceneData& sc = *w.scene;
+    for (int k = idx - 1; k <= idx + 1; k++) {
+        if (k < 0 || k >= sc.nsec) continue;
+        for (int b = sc.bldSec[k]; b < sc.bldSec[k + 1]; b++) {
+            const float* p = sc.bpts + sc.blds[b].first * 2;
+            if ((p[0] - x) * (p[0] - x) + (p[1] - z) * (p[1] - z) < 50 * 50 && sc.blds[b].type != B_GARAGE) return true;
+        }
+    }
+    return false;
+}
+// Street lamps where the street is built up: a steel post with a bracket arm, generic
+// for the period, on alternate sides. ASSUMED spacing; none are from a survey.
+static void street_lamps(MeshBuilder& mb, MeshBuilder& lt, const World& w, int idx, int r, const SceneRoad& road, const Vec<V3>& pts, V3 anchor) {
+    double gap = road.kind <= 1 ? 42 : 58, next = gap * hash2(r, 31), run = 0;
+    int side = hash2(r, 32) < 0.5 ? -1 : 1;
+    Col iron = rgb(0.20, 0.25, 0.22);
+    for (int i = 1; i < pts.n; i++) {
+        V3 d = pts[i] - pts[i - 1]; d.y = 0;
+        double len = length(d);
+        if (len < 1e-6) continue;
+        for (; next <= run + len; next += gap, side = -side) {
+            V3 c = pts[i - 1] + (pts[i] - pts[i - 1]) * ((next - run) / len);
+            if (!populated(w, idx, c.x, c.z)) continue;
+            double ts, tlat; route_locate(*w.route, c.x, c.z, ts, tlat);
+            if (tlat > -TRACK_SPACING - 9 && tlat < 9) continue;                 // not on the railway
+            V3 rt = normalize(cross(d, V3{0, 1, 0})) * (double)side, o = c + rt * (road.width / 2 + 0.7) - anchor;
+            post(mb, o, 6.4, 0.13, iron);
+            V3 head = o + V3{0, 6.3, 0} - rt * 1.5;
+            beam(mb, o + V3{0, 6.3, 0}, head, 0.08, 0.08, iron);
+            V3 lo = head + V3{-0.16, -0.22, -0.16}, hi = head + V3{0.16, -0.02, 0.16}; Col bulb = rgb(0.93, 0.90, 0.78, 0);
+            mb.quad(V3{lo.x, lo.y, lo.z}, V3{hi.x, lo.y, lo.z}, V3{hi.x, lo.y, hi.z}, V3{lo.x, lo.y, hi.z}, bulb);
+            mb.quad(V3{lo.x, lo.y, lo.z}, V3{lo.x, hi.y, lo.z}, V3{hi.x, hi.y, lo.z}, V3{hi.x, lo.y, lo.z}, bulb); mb.quad(V3{lo.x, lo.y, hi.z}, V3{hi.x, lo.y, hi.z}, V3{hi.x, hi.y, hi.z}, V3{lo.x, hi.y, hi.z}, bulb);
+            mb.quad(V3{lo.x, lo.y, lo.z}, V3{lo.x, lo.y, hi.z}, V3{lo.x, hi.y, hi.z}, V3{lo.x, hi.y, lo.z}, bulb); mb.quad(V3{hi.x, lo.y, lo.z}, V3{hi.x, hi.y, lo.z}, V3{hi.x, hi.y, hi.z}, V3{hi.x, lo.y, hi.z}, bulb);
+            light_pool(lt, c + rt * (road.width / 2 - 0.8) - anchor + V3{0, 0.24, 0}, 11, 0.24);
+        }
+        run += len;
+    }
+}
+static void build_roads(MeshBuilder& mb, MeshBuilder& lt, const World& w, int idx, V3 anchor) {
     const SceneData& sc = *w.scene;
     if (idx >= sc.nsec) return;
     Vec<V3> pts; Vec<double> drop;
@@ -328,11 +456,13 @@ static void build_roads(MeshBuilder& mb, const World& w, int idx, V3 anchor) {
         const SceneRoad& road = sc.roads[r];
         bool bridge = false, overTrack = false;
         if (!road_points(w, road, pts, drop, bridge, overTrack)) continue;
-        if (road.kind == ROAD_WATER) { ribbon(mb, pts.d, pts.n, road.width, 0.06, rgb(0.17, 0.27, 0.29), anchor, nullptr, false, Col{}); continue; }
+        if (road.kind == ROAD_WATER) { ribbon(mb, pts.d, pts.n, road.width, 0.06, SE.snow ? rgb(0.66, 0.74, 0.79) : rgb(0.17, 0.27, 0.29), anchor, nullptr, false, Col{}); continue; }
         double h = hash2(r, 5);
         Col c = road.kind <= 1 ? rgb(0.47 + 0.04 * h, 0.46 + 0.04 * h, 0.44 + 0.04 * h) : rgb(0.36 + 0.05 * h, 0.36 + 0.05 * h, 0.36 + 0.05 * h);
+        c = snowed(c, 0.32, h);                                                 // packed and dirty
         double full = road.width + (overTrack ? 3.6 : 0);                       // on a bridge and its ramps the walks ride on the same deck
-        ribbon(mb, pts.d, pts.n, full, road.kind <= 1 ? 0.15 : 0.13, c, anchor, drop.d, bridge, bridge ? rgb(0.52, 0.51, 0.48) : rgb(0.34, 0.40, 0.22));
+        ribbon(mb, pts.d, pts.n, full, road.kind <= 1 ? 0.15 : 0.13, c, anchor, drop.d, bridge || overTrack, bridge || overTrack ? CONCRETE : bankc());
+        if (!bridge && !overTrack && road.kind <= 3) street_lamps(mb, lt, w, idx, r, road, pts, anchor);
         if (!bridge && !overTrack)                      // sidewalks, on the street's own grade
             for (int side = -1; side <= 1; side += 2) {
                 Vec<V3> sw;
@@ -341,7 +471,7 @@ static void build_roads(MeshBuilder& mb, const World& w, int idx, V3 anchor) {
                     V3 p = pts[i] + normalize(cross(d, V3{0, 1, 0})) * (side * (road.width / 2 + 1.7));
                     sw.push(p);
                 }
-                ribbon(mb, sw.d, sw.n, 1.5, 0.16, rgb(0.62, 0.61, 0.58), anchor, drop.d, false, rgb(0.34, 0.40, 0.22));
+                ribbon(mb, sw.d, sw.n, 1.5, 0.16, snowed(rgb(0.62, 0.61, 0.58), 0.6), anchor, drop.d, false, bankc());
                 sw.release();
             }
     }
@@ -353,7 +483,7 @@ void lot_emit(MeshBuilder& mb, const World& w, const SceneLot& l, V3 anchor) {
     const RouteData& rd = *w.route;
     V3 u = {l.ux, 0, l.uz}, v = {-l.uz, 0, l.ux}, c = {l.x, 0, l.z};
     int nu = (int)(l.hl * 2 / 6) + 1, nv = (int)(l.hw * 2 / 6) + 1;
-    Col gravel = rgb(0.45, 0.44, 0.41);
+    Col gravel = snowed(rgb(0.45, 0.44, 0.41), 0.5);
     u32 base = (u32)mb.v.n;
     for (int j = 0; j <= nv; j++)
         for (int i = 0; i <= nu; i++) {
@@ -388,7 +518,30 @@ static void tree(MeshBuilder& mb, V3 base, double H, int seed) {
         V3 q0 = base + V3{tr * 0.6 * m_cos(a0), th, tr * 0.6 * m_sin(a0)}, q1 = base + V3{tr * 0.6 * m_cos(a1), th, tr * 0.6 * m_sin(a1)};
         mb.quad(p1, p0, q0, q1, scale(bark, 0.8 + 0.4 * hash2(seed, k)));
     }
+    if (SE.leaves == LEAF_BARE) {                           // limbs and twigs
+        auto stick = [&](V3 a, V3 b, double wd) {
+            V3 d = normalize(b - a), u = normalize(cross(d, V3{0.3, 0.2, 0.93})) * wd, v2 = cross(d, u);
+            mb.quad(a - u, a + u, b + u * 0.5, b - u * 0.5, bark); mb.quad(a - v2, a + v2, b + v2 * 0.5, b - v2 * 0.5, scale(bark, 0.85));
+        };
+        V3 top = base + V3{0, th, 0};
+        stick(top, base + V3{0, H * 0.86, 0}, tr * 0.45);
+        for (int k = 0; k < 6; k++) {
+            double az = 2 * PI * (k + hash2(seed, 30 + k)) / 6, out = H * (0.24 + 0.12 * hash2(seed, 40 + k));
+            V3 from = base + V3{0, th * (0.85 + 0.25 * hash2(seed, 50 + k)), 0};
+            V3 end = base + V3{m_cos(az) * out, H * (0.70 + 0.22 * hash2(seed, 60 + k)), m_sin(az) * out};
+            stick(from, end, tr * 0.40);
+            V3 mid = from + (end - from) * 0.55;
+            for (int j = -1; j <= 1; j += 2)
+                stick(mid, mid + V3{m_cos(az + j * 0.8) * out * 0.75, H * 0.20, m_sin(az + j * 0.8) * out * 0.75}, tr * 0.22);
+        }
+        return;
+    }
     // icosahedron lumps
+    static const double FALL[5][3] = {{0.80, 0.56, 0.12}, {0.76, 0.36, 0.10}, {0.60, 0.19, 0.10}, {0.55, 0.42, 0.15}, {0.36, 0.42, 0.15}};
+    const double* leaf = FALL[(int)(hash2(seed, 91) * 4.99)];
+    double lr = 0.20, lg = 0.38, lb = 0.15;
+    if (SE.leaves == LEAF_NEW) { lr = 0.34; lg = 0.50; lb = 0.18; }
+    if (SE.leaves == LEAF_TURNING) { lr = leaf[0] * 0.75; lg = leaf[1] * 0.75; lb = leaf[2] * 0.75; }
     const double t = 1.618;
     static const double iv[12][3] = {{-1, t, 0}, {1, t, 0}, {-1, -t, 0}, {1, -t, 0}, {0, -1, t}, {0, 1, t}, {0, -1, -t}, {0, 1, -t}, {t, 0, -1}, {t, 0, 1}, {-t, 0, -1}, {-t, 0, 1}};
     static const int it[20][3] = {{0, 11, 5}, {0, 5, 1}, {0, 1, 7}, {0, 7, 10}, {0, 10, 11}, {1, 5, 9}, {5, 11, 4}, {11, 10, 2}, {10, 7, 6}, {7, 1, 8},
@@ -406,7 +559,7 @@ static void tree(MeshBuilder& mb, V3 base, double H, int seed) {
         for (int k = 0; k < 20; k++) {
             V3 A = p[it[k][0]], B = p[it[k][1]], C = p[it[k][2]], n = normalize(cross(B - A, C - A));
             double sh = tone * (0.80 + 0.35 * hash2(seed + l, k + 40)) * (0.85 + 0.25 * n.y);
-            Col col = rgb(0.20 * sh, 0.38 * sh, 0.15 * sh);
+            Col col = rgb(lr * sh, lg * sh, lb * sh);
             u32 v = mb.vert(A, n, col); mb.vert(B, n, col); mb.vert(C, n, col);
             mb.tri(v, v + 1, v + 2);
         }
@@ -513,11 +666,11 @@ static void build_fixtures(MeshBuilder& mb, const RouteData& rd, V3 anchor, doub
         const RouteSpan& sp = rd.spans[i];
         if (sp.kind != SPAN_BRIDGE) continue;
         int n = (int)((sp.s1 - sp.s0) / 24) + 1;
-        for (int k = 0; k <= n; k++) {
-            bool endp = k == 0 || k == n;
+        for (int k = 1; k < n; k++) {
+            bool endp = false;
             // abutments fill the first metres inside each end, where the ground falls away; piers between
-            double half = endp ? ABUT / 2 + 0.6 : 0.6;
-            double s = k == 0 ? sp.s0 + ABUT / 2 : k == n ? sp.s1 - ABUT / 2 : sp.s0 + (sp.s1 - sp.s0) * k / n;
+            double half = 0.6;
+            double s = sp.s0 + (sp.s1 - sp.s0) * k / n;
             if (s <= s0 || s > s1) continue;
             Frame f = route_frame(rd, s);
             double y1 = f.p.y - (endp ? 0.5 : 2.0), y0 = m_min(m_min(route_ground(rd, s, rd.noffs / 2 - 1), route_ground(rd, s, rd.noffs / 2)), m_min(strip_height(rd, s, -TRACK_SPACING - 8), strip_height(rd, s, 8))) - 1.5;
@@ -533,12 +686,133 @@ static void build_fixtures(MeshBuilder& mb, const RouteData& rd, V3 anchor, doub
     }
 }
 
+// ---- abutments ----
+// A wall standing on the points a -> b (seen from its face, a on the left), from bottom
+// to the tops ya, yb, `thick` deep behind the face, with a coping along the top.
+static void wall_block(MeshBuilder& mb, V3 a, V3 b, double ya, double yb, double bottom, double thick, V3 anchor) {
+    V3 d = b - a; d.y = 0;
+    V3 back = normalize(cross(V3{0, 1, 0}, d)) * -thick;
+    a = a - anchor; b = b - anchor; bottom -= anchor.y; ya -= anchor.y; yb -= anchor.y;
+    auto P = [&](V3 p, double y, bool rear) { V3 q = rear ? p + back : p; q.y = y; return q; };
+    const double cp = 0.35;                                                      // coping depth
+    mb.quad(P(a, bottom, 0), P(b, bottom, 0), P(b, yb - cp, 0), P(a, ya - cp, 0), CONCRETE);
+    mb.quad(P(b, bottom, 1), P(a, bottom, 1), P(a, ya - cp, 1), P(b, yb - cp, 1), scale(CONCRETE, 0.9));
+    mb.quad(P(b, bottom, 0), P(b, bottom, 1), P(b, yb - cp, 1), P(b, yb - cp, 0), scale(CONCRETE, 0.85));
+    mb.quad(P(a, bottom, 1), P(a, bottom, 0), P(a, ya - cp, 0), P(a, ya - cp, 1), scale(CONCRETE, 0.85));
+    V3 out = normalize(back) * -0.06, e = normalize(d) * 0.06;                   // the coping stands a little proud
+    V3 a0 = P(a, ya - cp, 0) + out - e, b0 = P(b, yb - cp, 0) + out + e, a1 = P(a, ya - cp, 1) - out - e, b1 = P(b, yb - cp, 1) - out + e, up = {0, cp, 0};
+    mb.quad(a0, b0, b0 + up, a0 + up, COPING); mb.quad(b1, a1, a1 + up, b1 + up, scale(COPING, 0.9));
+    mb.quad(b0, b1, b1 + up, b0 + up, scale(COPING, 0.88)); mb.quad(a1, a0, a0 + up, a1 + up, scale(COPING, 0.88));
+    mb.quad(a0 + up, b0 + up, b1 + up, a1 + up, COPING);
+}
+// Railway over street: a mass-concrete abutment at each end of the span, after the
+// practice of the 1920s (Baker's Treatise on Masonry Construction; Illinois Central
+// concrete specifications): a vertical breast wall across the bank, and wing walls
+// flared 30 degrees back from it whose tops fall with the 1.5:1 slope of the bank and
+// stop about a metre high, the earth wrapping round their ends. Everything stands on
+// footings well below the ground, so nothing can show under it.
+static void rail_abutments(MeshBuilder& mb, const RouteData& rd, V3 anchor, double s0) {
+    for (int i = 0; i < rd.nspans && i < 24; i++) {
+        const RouteSpan& sp = rd.spans[i];
+        if (sp.kind != SPAN_BRIDGE) continue;
+        for (int e = 0; e < 2; e++) {
+            const Abut& ab = ABUTS[i][e];
+            if (ab.face < s0 || ab.face >= s0 + SECTION_LEN) continue;
+            double bank = e ? 1 : -1;                                            // which way the embankment lies
+            Frame f = route_frame(rd, ab.face), fs = route_frame(rd, ab.step);
+            V3 u = ab.u, n = normalize(cross(V3{0, 1, 0}, u));                    // along the wall (to the right), and square to it
+            if (dot(n, f.t) * bank < 0) n = n * -1.0;                            // into the bank
+            double ur = dot(u, f.r);
+            const double RW = 4.5, LW = -TRACK_SPACING - 4.5;
+            V3 cR = f.p + u * (RW / ur), cL = f.p + u * (LW / ur);
+            double yF = f.p.y - FORM_DROP + 0.04, yg = 1e30;
+            for (double l = -TRACK_SPACING - 14; l <= 14.01; l += 3.5) {         // the ground in front of the wall
+                V3 q = f.p + u * (l / ur) - n * 1.5; double qs, ql;
+                route_locate(rd, q.x, q.z, qs, ql);
+                yg = m_min(yg, strip_height(rd, m_clamp(qs, sp.s0 + 0.5, sp.s1 - 0.5), ql));
+            }
+            double H = yF - yg, bottom = yg - 3.5;
+            // breast wall, faced toward the span; its top is the bridge seat and backwall, up to the formation
+            if (e) wall_block(mb, cR, cL, yF, yF, bottom, 1.3, anchor); else wall_block(mb, cL, cR, yF, yF, bottom, 1.3, anchor);
+            // the formation carried from where the ground steps down, out to the slanted wall
+            {
+                V3 sR = fs.p + fs.r * RW, sL = fs.p + fs.r * LW, q[4] = {cL, cR, sR, sL};
+                for (V3& p : q) { p = p - anchor; p.y = yF - 0.01 - anchor.y; }
+                Col cinder = snowed(rgb(0.42, 0.39, 0.35), 0.55);
+                mb.quad(q[0], q[1], q[2], q[3], cinder); mb.quad(q[3], q[2], q[1], q[0], cinder);
+            }
+            if (H < 1.6) continue;
+            double L = m_max(1.73 * (H - 1.0), 2.5);
+            for (int side = -1; side <= 1; side += 2) {
+                V3 c = side > 0 ? cR : cL;
+                V3 dir = u * (0.866 * side) + n * 0.5, end = c + dir * L;
+                bool cornerOnLeft = (side > 0) == (e == 0);                      // seen from the street, is the breast corner on the left?
+                if (cornerOnLeft) wall_block(mb, c, end, yF, yg + 1.0, bottom, 0.6, anchor); else wall_block(mb, end, c, yg + 1.0, yF, bottom, 0.6, anchor);
+                // the bank behind the wing: from the edge of the formation down to the wing's top
+                double edge = side > 0 ? FORM_R : FORM_L, back = m_max(dot(end - f.p, f.t) * bank, m_abs(ab.step - ab.face)) + 4.0;
+                V3 fe = f.p + u * (edge / ur), fb = route_frame(rd, ab.face + bank * back).p + f.r * edge, eb = end + f.t * (bank * 4.0);
+                V3 q[5] = {fe, c, end, eb, fb}; double y[5] = {yF, yF - 0.02, yg + 0.98, yg + 0.5, yF};
+                for (int k = 0; k < 5; k++) { q[k] = q[k] - anchor; q[k].y = y[k] - anchor.y; }
+                Col earth = grass(0.5, 0.5, 0.3, prairie(ab.face));
+                auto tri = [&](int a, int b, int cc) {
+                    V3 nn = normalize(cross(q[b] - q[a], q[cc] - q[a])); if (nn.y < 0) nn = nn * -1.0;
+                    u32 v = mb.vert(q[a], nn, earth); mb.vert(q[b], nn, earth); mb.vert(q[cc], nn, earth); mb.tri(v, v + 1, v + 2);
+                };
+                tri(0, 1, 2); tri(0, 2, 4); tri(4, 2, 3);
+                V3 e0 = q[2], e1 = q[3], g0 = e0, g1 = e1; g0.y = g1.y = bottom - anchor.y;       // earth below its outer edge, should the surveyed bank lie lower
+                mb.quad(e0, e1, g1, g0, scale(earth, 0.85)); mb.quad(e1, e0, g0, g1, scale(earth, 0.85));
+            }
+        }
+    }
+}
+// Street over the railway in its cut: a vertical breast wall under each end of the
+// deck, parallel to the track and clear of the platforms, with end posts. The street's
+// own side walls run back from it as return wings (see road_points).
+static void street_abutments(MeshBuilder& mb, const World& w, int idx, V3 anchor) {
+    const RouteData& rd = *w.route; const SceneData& sc = *w.scene;
+    for (int o = 0; o < sc.novers; o++) {
+        const SceneOver& ov = sc.overs[o];
+        if ((int)(ov.s / SECTION_LEN) != idx) continue;
+        Frame f = route_frame(rd, ov.s);
+        V3 u = normalize(V3{ov.ux, 0, ov.uz});
+        double ur = dot(u, f.r);
+        if (m_abs(ur) < 0.3) continue;                                           // a street almost along the track has no such wall
+        double width = 9;                                                        // of the street here, with its walks
+        for (int k = idx - 1; k <= idx + 1; k++) {
+            if (k < 0 || k >= sc.nsec) continue;
+            for (int r = sc.roadSec[k]; r < sc.roadSec[k + 1]; r++) {
+                const SceneRoad& road = sc.roads[r]; const float* q = sc.rpts + road.first * 2;
+                if (road.kind > 3) continue;
+                for (int j = 0; j < road.n; j++) if ((q[j * 2] - f.p.x) * (q[j * 2] - f.p.x) + (q[j * 2 + 1] - f.p.z) * (q[j * 2 + 1] - f.p.z) < 15 * 15) width = m_max(width, road.width);
+            }
+        }
+        double deck = world_over_level(w, o), half = ((width + 3.6) / 2 + 0.45) / m_abs(ur);
+        for (int side = 0; side < 2; side++) {
+            double lat = side ? STREET_ABUT_L : STREET_ABUT_R;
+            V3 c = f.p + u * (lat / ur), a = c - f.t * half, b = c + f.t * half;
+            double bottom = f.p.y - 3.0;
+            // faced toward the track: seen from the track the right-hand wall runs a -> b reversed
+            V3 l = side ? a : b, r = side ? b : a;
+            V3 dq = r - l; V3 back = normalize(cross(V3{0, 1, 0}, dq));           // wall_block puts its body behind the face
+            (void)back;
+            wall_block(mb, l, r, deck - 0.55, deck - 0.55, bottom, 1.1, anchor);
+            for (int k = 0; k < 2; k++) {                                         // end posts, standing above the parapet
+                V3 p = (k ? r : l) - anchor; p.y = deck + 1.25 - anchor.y;
+                V3 x = normalize(dq) * 0.35, z = normalize(cross(V3{0, 1, 0}, dq)) * 0.35, dn = {0, -(deck + 1.25 - bottom), 0};
+                V3 q4[4] = {p - x - z, p + x - z, p + x + z, p - x + z};
+                for (int j = 0; j < 4; j++) mb.quad(q4[(j + 1) % 4], q4[j], q4[j] + dn, q4[(j + 1) % 4] + dn, scale(CONCRETE, j & 1 ? 0.9 : 1.0));
+                mb.quad(q4[0], q4[1], q4[2], q4[3], COPING);
+            }
+        }
+    }
+}
+
 static void build_section(World& w, int idx) {
     const RouteData& rd = *w.route;
     Section& sec = w.sections[idx];
     double s0 = idx * SECTION_LEN;
     sec.anchor = route_frame(rd, s0).p;
-    MeshBuilder mb;
+    MeshBuilder mb, lt;
     Vec<RoadCut> cuts;
     gather_cuts(w, idx, cuts);
     build_terrain(mb, rd, sec.anchor, s0, cuts);
@@ -546,14 +820,17 @@ static void build_section(World& w, int idx) {
     build_track(mb, rd, sec.anchor, s0, 0, 1);
     build_track(mb, rd, sec.anchor, s0, -TRACK_SPACING, 2);
     build_fixtures(mb, rd, sec.anchor, s0);
-    build_roads(mb, w, idx, sec.anchor);
+    rail_abutments(mb, rd, sec.anchor, s0);
+    street_abutments(mb, w, idx, sec.anchor);
+    build_roads(mb, lt, w, idx, sec.anchor);
     build_trees(mb, w, idx, sec.anchor);
     const SceneData& sc = *w.scene;
     if (idx < sc.nsec) for (int l = sc.lotSec[idx]; l < sc.lotSec[idx + 1]; l++) lot_emit(mb, w, sc.lots[l], sec.anchor);
     if (idx < sc.nsec)
         for (int b = sc.bldSec[idx]; b < sc.bldSec[idx + 1]; b++)
-            building_emit(mb, rd, sc.blds[b], sc.bpts + sc.blds[b].first * 2, sec.anchor, w.showConfidence);
+            building_emit(mb, rd, sc.blds[b], sc.bpts + sc.blds[b].first * 2, sec.anchor, w.showConfidence, w.season.snow, &lt);
     sec.mesh = mb.finish();
+    sec.lights = lt.finish();
     sec.loaded = true;
     w.loadedCount++; w.buildsTotal++;
 }
@@ -607,7 +884,10 @@ void world_init(World& w, const RouteData& rd, const SceneData& sc) {
     w.tiles = (Tile*)el_alloc(sizeof(Tile) * (usize)(w.ntx * w.ntz));
     memset((void*)w.tiles, 0, sizeof(Tile) * (usize)(w.ntx * w.ntz));
     w.loadedCount = w.tilesLoaded = w.buildsTotal = 0;
+    abut_init(w);
     w.showConfidence = false;
+    w.season = SE = Season{LEAF_FULL, false, 1.0};
+    w.dir = 1;
 }
 
 void world_update(World& w, double s, int maxBuilds) {
@@ -615,9 +895,10 @@ void world_update(World& w, double s, int maxBuilds) {
     for (int i = 0; i < w.nsections; i++) {
         double a = i * SECTION_LEN, b = a + SECTION_LEN;
         Section& sec = w.sections[i];
-        bool want = b > s - LOAD_BEHIND && a < s + LOAD_AHEAD;
-        bool keep = b > s - LOAD_BEHIND - KEEP_MARGIN && a < s + LOAD_AHEAD + KEEP_MARGIN;
-        if (sec.loaded && !keep) { mesh_free(sec.mesh); sec.loaded = false; w.loadedCount--; }
+        double back = w.dir > 0 ? LOAD_BEHIND : LOAD_AHEAD, fore = w.dir > 0 ? LOAD_AHEAD : LOAD_BEHIND;
+        bool want = b > s - back && a < s + fore;
+        bool keep = b > s - back - KEEP_MARGIN && a < s + fore + KEEP_MARGIN;
+        if (sec.loaded && !keep) { mesh_free(sec.mesh); mesh_free(sec.lights); sec.loaded = false; w.loadedCount--; }
         else if (!sec.loaded && want && (maxBuilds == 0 || builds < maxBuilds)) { build_section(w, i); builds++; }
     }
     // distant ground: tiles within reach of the track and within sight of the train
@@ -643,9 +924,21 @@ void world_update(World& w, double s, int maxBuilds) {
 
 void world_reload(World& w) {
     for (int i = 0; i < w.nsections; i++)
-        if (w.sections[i].loaded) { mesh_free(w.sections[i].mesh); w.sections[i].loaded = false; w.loadedCount--; }
+        if (w.sections[i].loaded) { mesh_free(w.sections[i].mesh); mesh_free(w.sections[i].lights); w.sections[i].loaded = false; w.loadedCount--; }
 }
 
+void world_set_season(World& w, Season s) {
+    w.season = SE = s;
+    world_reload(w);
+    for (int i = 0; i < w.ntx * w.ntz; i++)
+        if (w.tiles[i].loaded) { mesh_free(w.tiles[i].mesh); w.tiles[i].loaded = false; w.tilesLoaded--; }
+}
+int world_mesh_count(const World& w) {
+    int n = 0;
+    for (int i = 0; i < w.nsections; i++) if (w.sections[i].loaded) n += (w.sections[i].mesh.id != 0) + (w.sections[i].lights.id != 0);
+    for (int i = 0; i < w.ntx * w.ntz; i++) if (w.tiles[i].loaded) n += w.tiles[i].mesh.id != 0;
+    return n;
+}
 void world_free(World& w) {
     world_reload(w);
     for (int i = 0; i < w.ntx * w.ntz; i++)

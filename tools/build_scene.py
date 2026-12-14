@@ -396,6 +396,13 @@ with open(os.path.join(ROOT, 'src/gen/scene_howard_dempster.cpp'), 'w') as f:
             '  %d, stations, %d, signals, %d, paths, ppts, %d, overs, lotSec, lots\n};\n' % (NSEC, len(cross), len(stations), len(signals), len(paths), len(overs)))
 
 import collections
+# what tools/build_maps.py draws the route map from
+json.dump({'line': [[round(float(x), 1), round(float(z), 1)] for x, z in line], 'step': STEP,
+           'roads': [[r[1], r[3], [[round(float(x), 1), round(float(z), 1)] for x, z in r[4]]] for r in roads],
+           'blds': [[[round(float(x), 1), round(float(z), 1)] for x, z in b[7]] for b in blds],
+           'stations': [[s, k, n] for s, k, n in stations], 'cross': [[c[0], c[3]] for c in cross],
+           'origin': [meta['lat0'], meta['lon0']]},
+          open(os.path.join(ROOT, 'build/scene_map.json'), 'w'))
 print('roads: %d pieces, %.0f km' % (len(roads), sum(np.linalg.norm(np.diff(r[4], axis=0), axis=1).sum() for r in roads) / 1000))
 print('crossings:', [(round(c[0]), c[3], c[2]) for c in cross])
 print('trees:', len(trees))

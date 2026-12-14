@@ -3,6 +3,7 @@
 #define EXPORT(n) __attribute__((export_name(#n)))
 extern "C" {
 EXPORT(el_init) void el_init() { sim_init(); }
+EXPORT(el_configure) void el_configure(int from, int to, int day, double clock, double dst) { sim_configure(from, to, day, clock, dst); }
 EXPORT(el_key) void el_key(int key, int down) { sim_key(key, down); }
 EXPORT(el_frame) void el_frame(double dt, int w, int h) { sim_frame(dt, w, h); }
 EXPORT(el_hud) const float* el_hud() { return sim_hud(); }
