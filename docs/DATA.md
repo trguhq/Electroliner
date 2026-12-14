@@ -617,3 +617,17 @@ nor within 5 m of any other track, where today's parks (Dearborn Park's among th
 Grant Park's lawns and fields were open ground on the 1938 photograph: its outline and lawns get a
 light scatter (one tree to 4,000 m², against 700 in other parks), and its trees come mostly from the
 traced elm groves and rows.
+
+### Milwaukee's ground, the freeway corridor and the Menomonee yards (December 2026)
+
+- The ground between buildings is drawn as city paving in Milwaukee (from about 3 km short of the
+  street running to the end) and about the stations of Kenosha and Racine, not as open country.
+- The freeway corridor's stand-ins are set where the 1951 photograph is as busy as all but the
+  quietest 4% of the district's standing houses (it was 12%, which left lots beside the wide
+  streets empty). Overlays on correctly proportioned windows of the photograph show the corridor's
+  blocks filled. The business blocks north of the valley are warehouse-sized (22 by 30-42 m,
+  three to five storeys).
+- `tools/build_yards_1950.py` also traces, on a window of the 1951 photograph, the Milwaukee Road's
+  yards along the north bank of the Menomonee either side of the Sixth Street viaduct and the yards
+  by the harbour slips south-east of it: cinders, yard tracks (east-west, or north-south by the
+  slips), today's streets and later buildings on them left out.

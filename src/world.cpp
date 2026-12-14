@@ -202,12 +202,19 @@ static int area_at(double x, double z) {              // 1 a cemetery, 2 a park,
     }
     return 0;
 }
+// The cities' paved ground: Chicago south of Howard; Milwaukee from about Oklahoma Avenue (2.5 km
+// short of the street running) to the end; the middles of Kenosha and Racine about their stations.
+static double CITY_S[2] = {-1e9, -1e9};      // Kenosha, Racine: set from the route's stops when the world is made
+static bool same_name(const char* a, const char* b) { while (*a && *a == *b) { a++; b++; } return *a == *b; }
 static double urban(double s) {
+    double c = 0;
+    for (int i = 0; i < 2; i++) c = m_max(c, 0.55 * m_clamp((1800 - m_abs(s - CITY_S[i])) / 900, 0, 1));
+    if (s > ROUTE_STREET0 - 3000) return m_max(c, 0.85 * m_clamp((s - (ROUTE_STREET0 - 3000)) / 1200, 0, 1));
     s -= ROUTE_SOUTH0;
     if (s < 3500) return 0.92;
     if (s < 9000) return 0.92 - 0.52 * (s - 3500) / 5500;
-    if (s < ROUTE_HOWARD - 400) return 0.40;
-    return 0.40 * m_clamp((ROUTE_HOWARD + 200 - s) / 600, 0, 1);
+    if (s < ROUTE_HOWARD - ROUTE_SOUTH0 - 400) return 0.40;
+    return m_max(c, 0.40 * m_clamp((ROUTE_HOWARD - ROUTE_SOUTH0 + 200 - s) / 600, 0, 1));
 }
 // Water bodies: each lies at one level, the lowest ground the elevation data has anywhere on it
 // (its own surface). Under it the ground is drawn 3 m lower, so the surface runs to the banks.
@@ -1471,6 +1478,11 @@ static void build_tile(World& w, int ti, int tj) {
 
 void world_init(World& w, const RouteData& rd, const SceneData& sc) {
     AREAS = &sc;
+    for (int i = 0; i < rd.nstops; i++) {
+        if (!rd.stops[i].name) continue;
+        if (same_name(rd.stops[i].name, "Kenosha")) CITY_S[0] = rd.stops[i].s;
+        if (same_name(rd.stops[i].name, "Racine")) CITY_S[1] = rd.stops[i].s;
+    }
     w.route = &rd; w.scene = &sc;
     w.nsections = (int)(route_length(rd) / SECTION_LEN) + 1;   // the last one runs past the end
     w.sections = (Section*)el_alloc(sizeof(Section) * (usize)w.nsections);

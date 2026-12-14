@@ -86,7 +86,7 @@ def texture(lat, lon):
     t = busy[(r, m)]; i, j = int(gy + (r + 1) * TH), int(gx - m * TW)
     return float(t[min(max(i, 0), t.shape[0] - 1), min(max(j, 0), t.shape[1] - 1)])
 ref = [texture(*unproj(*c)) for c in ocen[::7]]; ref = np.array([v for v in ref if v is not None])
-BUSY = float(np.percentile(ref, 12))                                            # what nearly every standing house of the district shows
+BUSY = float(np.percentile(ref, 4))                                             # what all but a few standing houses of the district show (12 left lots beside the wide streets empty)
 print('1951 photograph: brightness spread about standing houses, median %.1f; taken as built up above %.1f' % (np.median(ref), BUSY))
 
 # ---- 1. join the streets the freeway cut: two pieces in one line with cleared ground between ----
@@ -143,7 +143,7 @@ for a, b in zip(line[m_][:-1:4], line[m_][4::4]):
 if len(cur) > 6: own.append((np.array([cur[0], cur[-1]]), 11, False))
 def beside_own(a, b): return ltree.query(dense(np.array([a, b]), 6.0))[0].max() < 14 and abs(b[0] - a[0]) < 0.2 * abs(b[1] - a[1])
 DOWNTOWN_Z = proj(43.0338, -87.918)[1]                                           # north of the Menomonee valley: business blocks, not houses
-taken = np.zeros((NZ, NX), bool); houses = []; tried = dull = 0
+taken = np.zeros((NZ, NX), bool); houses = []; tried = dull = 0; REJECTED = []
 def _first(st):          # 0: our own street; 1: streets the district's lots front; 2: the rest
     a, b = st[0][0], st[0][-1]; d = np.abs(b - a)
     return 1 if st[2] or (faces_ns((a + b) / 2) != (d[0] > d[1])) else 2
@@ -156,12 +156,12 @@ for p, w, arterial in own + sorted(streets + joined, key=_first):
         town = (a[1] + b[1]) / 2 < DOWNTOWN_Z
         side_street = not arterial and not town and faces_ns((a + b) / 2) == ew  # the lots of this district front the other streets:
         if side_street and L < 40: continue                                      # along this one stand only the houses at the block's ends
-        pitch = 12.0 if town else 7.6 if arterial else 9.14                      # a business block; a store front; a 30-foot lot
+        pitch = 23.0 if town else 7.6 if arterial else 9.14                      # a warehouse or business block; a store front; a 30-foot lot
         for side in (-1, 1):
             k = 0
             while (k + 1) * pitch <= L:
                 at = a + u * (k + 0.5) * pitch; h = zlib.crc32(('%d %d %d' % (at[0], at[1], side)).encode()); k += 1
-                rows = [(w / 2 + 4.5 + 0.5, 11.4, 20.0 + (h >> 4) % 3 * 4, 'store', 2 + (h >> 9) % 3)] if town else \
+                rows = [(w / 2 + 4.5 + 0.5, 22.0, 30.0 + (h >> 4) % 3 * 6, 'store', 3 + (h >> 9) % 3)] if town else \
                        [(w / 2 + 4.5 + 0.5, 7.2, 18.0 + (h >> 4) % 3 * 3, 'store', 2)] if arterial else \
                        [(w / 2 + 4.5 + 3.0, 6.4 + (h >> 4) % 4 * 0.3, 13.0 + (h >> 7) % 4 * 1.6, 'house', 2)] + \
                        ([(w / 2 + 4.5 + 25.5, 5.6, 7.6, 'house', 1 + (h >> 13) % 2)] if (h >> 11) % 5 < 3 else [])   # three lots in five had a cottage on the alley
@@ -173,12 +173,14 @@ for p, w, arterial in own + sorted(streets + joined, key=_first):
                     if not free(poly): continue
                     tried += 1
                     t = texture(*unproj(*c))
-                    if t is None or t < BUSY: dull += 1; continue
+                    if t is None or t < BUSY: dull += 1; REJECTED.append(poly); continue
                     i0, i1 = int(poly[:, 1].min() - z0) - 1, int(poly[:, 1].max() - z0) + 2; j0, j1 = int(poly[:, 0].min() - x0) - 1, int(poly[:, 0].max() - x0) + 2
                     taken[max(i0, 0):i1, max(j0, 0):j1] = True
                     houses.append((poly, typ, lev))
 print('lots tried on cleared ground: %d; left empty where the 1951 photograph shows open ground: %d; houses set: %d (%d stores)' % (
     tried, dull, len(houses), sum(1 for h in houses if h[1] == 'store')))
+json.dump({'placed': [[list(unproj(*q)) for q in poly] for poly, _, _ in houses], 'rejected': [[list(unproj(*q)) for q in poly] for poly in REJECTED]},
+          open(os.path.join(ROOT, 'build/wis/freeway_blocks_debug.json'), 'w'))
 out = {'note': 'Made by tools/build_freeway_blocks.py. Streets joined across, and stand-in houses on, the ground cleared for the freeways in Milwaukee; see docs/DATA.md.',
        'streets': [{'width': w, 'pts': [[round(v, 6) for v in unproj(*q)] for q in p]} for p, w, _ in joined],
        'buildings': [{'type': typ, 'levels': lev, 'poly': [[round(v, 6) for v in unproj(*q)] for q in poly]} for poly, typ, lev in houses]}

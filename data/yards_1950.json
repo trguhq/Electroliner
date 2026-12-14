@@ -21,7 +21,7 @@
      -87.63055
     ]
    ],
-   "tracks": true
+   "tracks": "ns"
   },
   {
    "name": "Tracks west of Clark Street, Polk Street to Roosevelt Road",
@@ -43,7 +43,7 @@
      -87.632557
     ]
    ],
-   "tracks": true
+   "tracks": "ns"
   },
   {
    "name": "Freight houses west of Clark Street, Polk Street to Roosevelt Road",
@@ -65,7 +65,7 @@
      -87.633778
     ]
    ],
-   "tracks": false
+   "tracks": ""
   },
   {
    "name": "Dearborn Station yards south of Roosevelt Road to 16th Street",
@@ -87,7 +87,7 @@
      -87.6306
     ]
    ],
-   "tracks": true
+   "tracks": "ns"
   },
   {
    "name": "The lines along the river west of Clark Street, Roosevelt Road to 16th Street",
@@ -109,7 +109,7 @@
      -87.634069
     ]
    ],
-   "tracks": false
+   "tracks": ""
   },
   {
    "name": "The junctions west of Clark Street south of 16th Street",
@@ -131,7 +131,73 @@
      -87.634215
     ]
    ],
-   "tracks": false
+   "tracks": ""
+  },
+  {
+   "name": "Milwaukee Road yard on the north bank of the Menomonee, west of the Sixth Street viaduct",
+   "poly": [
+    [
+     43.03468,
+     -87.9231
+    ],
+    [
+     43.03468,
+     -87.91852
+    ],
+    [
+     43.0335,
+     -87.91852
+    ],
+    [
+     43.0335,
+     -87.9231
+    ]
+   ],
+   "tracks": "ew"
+  },
+  {
+   "name": "Milwaukee Road yard on the north bank of the Menomonee, east of the Sixth Street viaduct",
+   "poly": [
+    [
+     43.03476,
+     -87.91804
+    ],
+    [
+     43.03476,
+     -87.9136
+    ],
+    [
+     43.03342,
+     -87.9136
+    ],
+    [
+     43.03342,
+     -87.91804
+    ]
+   ],
+   "tracks": "ew"
+  },
+  {
+   "name": "Yards and freight houses by the harbour slips, south-east of the viaduct",
+   "poly": [
+    [
+     43.03268,
+     -87.9152
+    ],
+    [
+     43.03268,
+     -87.9128
+    ],
+    [
+     43.0305,
+     -87.9128
+    ],
+    [
+     43.0305,
+     -87.9152
+    ]
+   ],
+   "tracks": "ns"
   }
  ],
  "sheds": [
@@ -292,6 +358,10 @@
   "Roosevelt",
   "Clark",
   "State Street",
-  "Polk"
+  "Polk",
+  "6th Street",
+  "Sixth Street",
+  "St. Paul",
+  "Canal Street"
  ]
 }

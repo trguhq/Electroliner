@@ -135,18 +135,26 @@ _y50 = json.load(open(os.path.join(ROOT, 'data/yards_1950.json')))
 _sheds = [np.array([proj(*g_) for g_ in sh_['poly']]) for sh_ in _y50['sheds']]
 for _yd in _y50['yards']:
     if not _yd['tracks']: continue
-    _q = np.array([proj(*g_) for g_ in _yd['poly']])                             # corners: NW, NE, SE, SW (frame order)
+    _q = np.array([proj(*g_) for g_ in _yd['poly']])                             # corners: NW, NE, SE, SW
     _xw, _xe = max(_q[0, 0], _q[3, 0]) + 3, min(_q[1, 0], _q[2, 0]) - 3
     _zs, _zn = min(_q[2, 1], _q[3, 1]) - 6, max(_q[0, 1], _q[1, 1]) + 6           # z grows southward
-    _w = _xe - _xw; _a = np.array([_xw, _zs]); _b = np.array([_xe, _zs - _w * 1.15])   # the ladder, south-west to north-east
+    if _yd['tracks'] == 'ns':                                                    # tracks running north and south: the ladder across the south end
+        _w = _xe - _xw; _a = np.array([_xw, _zs]); _b = np.array([_xe, _zs - _w * 1.15])
+    else:                                                                        # running east and west: the ladder across the west end
+        _h = _zs - _zn; _a = np.array([_xw, _zs]); _b = np.array([_xw + _h * 1.15, _zn])
     _nl = max(2, int(np.linalg.norm(_b - _a) / PITCH) + 1)
     _lad = np.vstack([_a + (_b - _a) * u_ for u_ in np.linspace(0, 1, _nl)])
     chains.append((_lad, np.full(len(_lad), 3, int)))
     for _p0 in _lad[1:]:
-        if any(sh_[:, 0].min() - 3 < _p0[0] < sh_[:, 0].max() + 3 for sh_ in _sheds if sh_[:, 1].min() < _zs and sh_[:, 1].max() > _zn): continue
-        if _p0[1] - _zn < 40: continue
-        _n = max(2, int((_p0[1] - _zn) / 5.0) + 1)
-        chains.append((np.stack([np.full(_n, _p0[0]), np.linspace(_p0[1], _zn, _n)], axis=1), np.full(_n, 3, int)))
+        if _yd['tracks'] == 'ns':
+            if any(sh_[:, 0].min() - 3 < _p0[0] < sh_[:, 0].max() + 3 for sh_ in _sheds if sh_[:, 1].min() < _zs and sh_[:, 1].max() > _zn): continue
+            if _p0[1] - _zn < 40: continue
+            _n = max(2, int((_p0[1] - _zn) / 5.0) + 1)
+            chains.append((np.stack([np.full(_n, _p0[0]), np.linspace(_p0[1], _zn, _n)], axis=1), np.full(_n, 3, int)))
+        else:
+            if _xe - _p0[0] < 40: continue
+            _n = max(2, int((_xe - _p0[0]) / 5.0) + 1)
+            chains.append((np.stack([np.linspace(_p0[0], _xe, _n), np.full(_n, _p0[1])], axis=1), np.full(_n, 3, int)))
 
 def resample(p, flags):
     s = np.concatenate([[0], np.cumsum(np.linalg.norm(np.diff(p, axis=0), axis=1))])
