@@ -112,6 +112,22 @@ int main(int argc, char** argv) {
         if (!png_write(path, soft_pixels(), W, H)) return 1;
         printf("%s  moon %.2f up, %.0f%% lit\n", path, s.moon.y, s.moonLit * 100);
     }
-    s.camMoon = false;
+    // inside the train
+    struct In { const char* name; int cam; double yaw, pitch; double hour; } ins[] = {
+        {"i1_coach_seat", CAM_COACH, 0, 0, 10}, {"i2_coach_look_back", CAM_COACH, 2.6, -0.05, 10}, {"i3_coach_out_window", CAM_COACH, 1.2, -0.05, 10},
+        {"i4_lounge_bar", CAM_LOUNGE, 0, 0, 10}, {"i5_lounge_booths", CAM_LOUNGE, 2.7, -0.15, 10}, {"i6_cab", CAM_CAB, 0, 0, 10}, {"i7_cab_gauges", CAM_CAB, 0.45, 0.45, 10},
+        {"i8_cab_seat", CAM_CAB, 2.6, -0.5, 10}, {"i9_coach_night", CAM_COACH, 0, 0, 22},
+    };
+    s.camMoon = false; s.camCustom = false;
+    for (const In& k : ins) {
+        sim_configure(0, 3, 1950, 157, k.hour * 3600, 1);
+        s.train.s = HW + 5300; s.camera = k.cam;
+        world_update(s.world, s.train.s, 0);
+        sim_look(k.yaw, k.pitch); sim_step(0.001); sim_draw(W, H);
+        char path[512];
+        snprintf(path, sizeof path, "%s/%s.png", dir, k.name);
+        if (!png_write(path, soft_pixels(), W, H)) return 1;
+    }
+    sim_look(0, 0);
     return 0;
 }

@@ -161,3 +161,21 @@ abutments, and Dodge Avenue had steel-bent approach spans; these are NOT yet mod
 - Buildings: as elsewhere, OpenStreetMap footprints kept only where Cook County Assessor
   records date them to 1952 or earlier (or give no date in a district built up by 1950).
   Elevation: a second USGS 3DEP raster for the area.
+
+## The train's interior, lamps, and the lineside of the Skokie Valley line
+
+- Interior: the layout is read from the plan in the CERA fold-out (Section A-1 coach and
+  smoker, C coach, B tavern-lounge, A coach and smoker) to about 0.2 m; fittings and
+  colours follow photographs of the preserved 801-802 at the Illinois Railway Museum
+  supplied by the project owner (reference only, not in the repository). ASSUMED: the
+  tavern-lounge's upholstery colour, which side of the train the plan's upper half is,
+  all heights and the sizes of fittings. The circus murals of the lounge, the toilets'
+  fittings, the steps in the vestibules and the left front seat beside the cab are not
+  modelled. Seen only from the inside cameras; from outside the windows are still painted.
+- Headlight and tail markers as the project owner describes them: one headlight in the
+  forehead, the two small lamps beside it red markers lit at the trailing end.
+- After two period colour photographs supplied by the project owner: wooden poles with
+  crossarms either side of the track carrying the trolley wire on span wires, signals as
+  round black targets on a mast, pale gravel ballast, tall grass to the ballast's edge,
+  and a line of steel transmission towers beside the track. The towers' places and the
+  stretch they cover are ASSUMED.

@@ -312,7 +312,7 @@ const VQ = '?v=' + (new URL(document.currentScript.src).searchParams.get('v') ||
   canvas.addEventListener('dblclick', () => {});
   addEventListener('keydown', (e) => { if (e.code === 'KeyC' || e.code === 'KeyV') { look.yaw = look.pitch = 0; if (e.code === 'KeyV') wasm.el_look(0, 0); } });
 
-  const CAMS = ['cab', 'behind', 'lineside', 'front', 'broadside', 'overhead'];
+  const CAMS = ['cab', 'behind', 'lineside', 'front', 'broadside', 'overhead', 'coach seat', 'tavern-lounge'];
   const hud = () => {
     views(); const h = f32.subarray(wasm.el_hud() >> 2, (wasm.el_hud() >> 2) + 16);
     $('mph').textContent = Math.round(Math.abs(h[0]) / 0.44704);

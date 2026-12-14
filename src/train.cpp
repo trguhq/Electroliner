@@ -511,18 +511,215 @@ static Mesh build_cab() {
     stick(mb, V3{0.39, 2.05, cz + 0.18}, V3{0.60, 2.07, cz + 0.34}, 0.035, dark);
     cyl(mb, 2, cz + 0.32, cz + 0.38, 0.61, 2.07, 0.03, dark, dark, dark);
     // engineer's brake valve on its pedestal, with the handle
-    cyl(mb, 2, cz + 0.02, cz + 0.20, 0.98, 1.62, 0.09, panelc, panelc, panelc);
-    box(mb, V3{0.93, CAB_FLOOR, cz + 0.05}, V3{1.03, 1.62, cz + 0.17}, panelc);
+    Col cream = rgb(0.82, 0.80, 0.71), cloth = rgb(0.62, 0.52, 0.38);
+    cyl(mb, 2, cz + 0.02, cz + 0.20, 0.98, 1.62, 0.09, cream, cream, cream);
+    box(mb, V3{0.93, CAB_FLOOR, cz + 0.05}, V3{1.03, 1.62, cz + 0.17}, cream);
+    // the motorman's seat (photographs of 801): a round cloth cushion on a post, a small padded back
+    double sz = 1.62 - mid;
+    box(mb, V3{0.76, CAB_FLOOR, sz - 0.04}, V3{0.84, 1.72, sz + 0.04}, dark);
+    box(mb, V3{0.58, 1.72, sz - 0.22}, V3{1.02, 1.82, sz + 0.22}, cloth);
+    box(mb, V3{0.60, 1.96, sz + 0.20}, V3{1.00, 2.30, sz + 0.28}, cloth);
+    stick(mb, V3{0.80, 1.74, sz + 0.20}, V3{0.80, 2.00, sz + 0.25}, 0.04, dark);
     stick(mb, V3{0.98, 1.74, cz + 0.11}, V3{0.76, 1.77, cz + 0.30}, 0.03, brass);
     // gauge panel above the windscreen: ammeter, speedometer, two air gauges
     out = -0.10;
-    strip(-0.92, -0.30, 2.66, 3.12, panelc, false);          // u runs to the train's left, so the motorman's side is negative
+    strip(-0.92, -0.30, 2.66, 3.12, rgb(0.78, 0.77, 0.70), false);          // u runs to the train's left, so the motorman's side is negative
+    strip(-1.30, -0.96, 2.62, 3.14, rgb(0.10, 0.10, 0.11), false);          // the black switch panel beside the gauges: fuses above, six rotary switches below
+    for (int k = 0; k < 6; k++) {
+        V3 c = nose_pt(1, 0, mid, -1.04 - (k % 3) * 0.095, 2.70 + (k / 3) * 0.13, -0.135); V3 n = {0, 0, 1};
+        u32 v = mb.vert(c, n, rgb(0.86, 0.84, 0.76));
+        for (int j = 0; j <= 10; j++) { double a = 2 * PI * j / 10; mb.vert(c + V3{0.036 * m_cos(a), 0.036 * m_sin(a), 0}, n, rgb(0.86, 0.84, 0.76)); }
+        for (int j = 0; j < 10; j++) mb.tri(v, v + 1 + (u32)j, v + 2 + (u32)j);
+    }
     for (int k = 0; k < 4; k++) {
         V3 c = nose_pt(1, 0, mid, -0.47 - (k & 1) * 0.28, 2.78 + (k >> 1) * 0.22, -0.13);
         const int S = 12; V3 n = {0, 0, 1};
         u32 v = mb.vert(c, n, rgb(0.86, 0.86, 0.80));
         for (int j = 0; j <= S; j++) { double a = 2 * PI * j / S; mb.vert(c + V3{0.085 * m_cos(a), 0.085 * m_sin(a), 0}, n, rgb(0.86, 0.86, 0.80)); }
         for (int j = 0; j < S; j++) mb.tri(v, v + 1 + (u32)j, v + 2 + (u32)j);
+    }
+    return mb.finish();
+}
+
+// ---------------------------------------------------------------------------
+// The interior, drawn in place of the shell when the camera is inside the train.
+// Layout from the plan in the CERA bulletin's fold-out drawing: Section A-1 (coach and
+// smoker), C (coach), B (tavern-lounge), A (coach and smoker). Fittings and colours from
+// photographs of the preserved 801-802 at the Illinois Railway Museum supplied by the
+// project owner: grey-green walkover seats in chrome frames, a red aisle carpet, pink
+// walls, a cream ceiling with two aluminium ducts and round lamps, luggage racks; in the
+// tavern-lounge a curved bar with a cream top, mahogany nosing and yellow panels, a
+// stainless back bar, maroon partitions. Distances along the train are read from the plan
+// to about 0.2 m; heights and the sizes of fittings are estimates. ASSUMED: the lounge's
+// upholstery colour, and which side of the train the plan's upper half is.
+const double IN_FLOOR = 1.25, IN_HW = 1.27, IN_COVE = 3.02, IN_CEIL = 3.34;
+static Mesh build_interior(int i) {
+    MeshBuilder mb;
+    const double J[5] = {0, 13.60, 23.675, 33.75, T};
+    const double mid = (TRUCK_POS[i] + TRUCK_POS[i + 1]) * 0.5;
+    const bool endCar = i == 0 || i == TRAIN_TRUCKS - 2, lounge = i == 2, rear = i == TRAIN_TRUCKS - 2;
+    // an end section is laid out in its own terms: e metres from its own nose, xr to the right facing that nose
+    auto D = [&](double e) { return rear ? T - e : e; };
+    const double flip = rear ? -1 : 1;
+    const Col wallLo = lounge ? rgb(0.36, 0.17, 0.15) : rgb(0.70, 0.58, 0.50), wallHi = lounge ? rgb(0.40, 0.20, 0.17) : rgb(0.80, 0.67, 0.58);
+    const Col ceil = rgb(0.84, 0.81, 0.69), alu = rgb(0.66, 0.67, 0.68), chrome = rgb(0.76, 0.77, 0.78), carpet = rgb(0.50, 0.15, 0.18), lino = rgb(0.11, 0.12, 0.14);
+    const Col seatc = rgb(0.37, 0.45, 0.45), seatLo = rgb(0.30, 0.37, 0.38), part = lounge ? rgb(0.38, 0.18, 0.16) : rgb(0.78, 0.74, 0.64);
+    const Col lampc = rgb(0.95, 0.92, 0.80, 0);                                    // alpha 0: lit after dark
+    auto P = [&](double x, double y, double d) { return V3{x, y, d - mid}; };
+    // a flat face whose lit side is turned toward the point `in` (the room it belongs to)
+    auto face = [&](V3 a, V3 b, V3 c, V3 d, Col col, V3 in, bool blend = false) {
+        if (dot(cross(b - a, c - a), in - a) < 0) mb.quad(d, c, b, a, col, blend); else mb.quad(a, b, c, d, col, blend);
+    };
+    auto bx = [&](double x0, double x1, double y0, double y1, double d0, double d1, Col c) {
+        box(mb, P(m_min(x0, x1), y0, m_min(d0, d1)), P(m_max(x0, x1), y1, m_max(d0, d1)), c);
+    };
+    double d0 = J[i] + 0.10, d1 = J[i + 1] - 0.10;
+    if (i == 0) d0 = 2.32; if (rear) d1 = T - 2.32;                                // the cab is modelled separately
+    V3 room = P(0, 2.3, (d0 + d1) / 2);
+    // ---- floor, ceiling ----
+    Col floorSide = lounge ? rgb(0.33, 0.35, 0.27) : lino;
+    face(P(-IN_HW, IN_FLOOR, d0), P(IN_HW, IN_FLOOR, d0), P(IN_HW, IN_FLOOR, d1), P(-IN_HW, IN_FLOOR, d1), floorSide, room);
+    if (!lounge) face(P(-0.29, IN_FLOOR + 0.006, d0), P(0.29, IN_FLOOR + 0.006, d0), P(0.29, IN_FLOOR + 0.006, d1), P(-0.29, IN_FLOOR + 0.006, d1), carpet, room);
+    for (int sd = -1; sd <= 1; sd += 2)
+        face(P(sd * IN_HW, IN_COVE, d0), P(sd * 0.68, IN_CEIL - 0.03, d0), P(sd * 0.68, IN_CEIL - 0.03, d1), P(sd * IN_HW, IN_COVE, d1), ceil, room);
+    face(P(-0.68, IN_CEIL - 0.03, d0), P(0.68, IN_CEIL - 0.03, d0), P(0.68, IN_CEIL - 0.03, d1), P(-0.68, IN_CEIL - 0.03, d1), scale(ceil, 1.04), room);
+    for (int sd = -1; sd <= 1; sd += 2) bx(sd * 0.16, sd * 0.30, IN_CEIL - 0.10, IN_CEIL - 0.02, d0, d1, alu);     // the two ducts
+    for (double d = d0 + 0.7; d < d1 - 0.3; d += 1.79)
+        for (int sd = -1; sd <= 1; sd += 2) {                                      // round ceiling lamps
+            bx(sd * 0.74 - 0.11, sd * 0.74 + 0.11, IN_CEIL - 0.115, IN_CEIL - 0.07, d - 0.11, d + 0.11, alu);
+            bx(sd * 0.74 - 0.07, sd * 0.74 + 0.07, IN_CEIL - 0.135, IN_CEIL - 0.115, d - 0.07, d + 0.07, lampc);
+        }
+    // ---- side walls with their window openings ----
+    struct Win { double a, b; bool frosted; };
+    Win wins[16]; int nw = 0;
+    if (endCar) {
+        for (int k = 0; k < 7; k++) wins[nw++] = {2.34 + k * 0.895, 3.07 + k * 0.895, false};
+        wins[nw++] = {9.04, 9.56, false}; wins[nw++] = {10.25, 11.01, true}; wins[nw++] = {11.18, 11.88, false}; wins[nw++] = {12.07, 12.77, false};
+        for (int k = 0; k < nw; k++) { double a = D(wins[k].a), b = D(wins[k].b); wins[k].a = m_min(a, b); wins[k].b = m_max(a, b); }
+    } else if (i == 1) for (int k = 0; k < 10; k++) wins[nw++] = {14.27 + k * 0.893, 14.99 + k * 0.893, false};
+    else { wins[nw++] = {24.45, 25.46, false}; wins[nw++] = {26.65, 27.65, false}; wins[nw++] = {28.83, 29.84, false}; }
+    for (int a = 1; a < nw; a++) for (int b = a; b > 0 && wins[b].a < wins[b - 1].a; b--) { Win t = wins[b]; wins[b] = wins[b - 1]; wins[b - 1] = t; }
+    for (int sd = -1; sd <= 1; sd += 2) {
+        double x = sd * IN_HW;
+        face(P(x, IN_FLOOR, d0), P(x, IN_FLOOR, d1), P(x, WIN_Y0, d1), P(x, WIN_Y0, d0), wallLo, room);
+        face(P(x, WIN_Y1, d0), P(x, WIN_Y1, d1), P(x, IN_COVE, d1), P(x, IN_COVE, d0), wallHi, room);
+        double at = d0;
+        for (int k = 0; k <= nw; k++) {
+            double to = k < nw ? wins[k].a : d1;
+            if (to > at + 0.01) face(P(x, WIN_Y0, at), P(x, WIN_Y0, to), P(x, WIN_Y1, to), P(x, WIN_Y1, at), wallHi, room);
+            if (k < nw) {
+                bx(x - sd * 0.06, x, WIN_Y0 - 0.03, WIN_Y0, wins[k].a - 0.03, wins[k].b + 0.03, alu);          // sill
+                Col pane = wins[k].frosted ? rgb(0.80, 0.84, 0.86, 0.92) : rgb(0.70, 0.84, 0.86, 0.10);
+                face(P(x + sd * 0.05, WIN_Y0, wins[k].a), P(x + sd * 0.05, WIN_Y0, wins[k].b), P(x + sd * 0.05, WIN_Y1, wins[k].b), P(x + sd * 0.05, WIN_Y1, wins[k].a), pane, room, true);
+                at = wins[k].b;
+            }
+        }
+    }
+    // a partition across the car with a doorway in the middle
+    auto partition = [&](double d, double xa, double xb, bool door) {
+        V3 in = P(0, 2.3, d + (d < (d0 + d1) / 2 ? 0.5 : -0.5));
+        for (int pass = 0; pass < 2; pass++) {                                     // both faces
+            double dd = d + (pass ? 0.03 : -0.03); V3 to = P(0, 2.3, dd + (pass ? 1.0 : -1.0));
+            if (!door) { face(P(xa, IN_FLOOR, dd), P(xb, IN_FLOOR, dd), P(xb, IN_CEIL, dd), P(xa, IN_CEIL, dd), part, to); continue; }
+            face(P(xa, IN_FLOOR, dd), P(-0.36, IN_FLOOR, dd), P(-0.36, IN_CEIL, dd), P(xa, IN_CEIL, dd), part, to);
+            face(P(0.36, IN_FLOOR, dd), P(xb, IN_FLOOR, dd), P(xb, IN_CEIL, dd), P(0.36, IN_CEIL, dd), part, to);
+            face(P(-0.36, IN_FLOOR + 1.98, dd), P(0.36, IN_FLOOR + 1.98, dd), P(0.36, IN_CEIL, dd), P(-0.36, IN_CEIL, dd), part, to);
+        }
+        (void)in;
+    };
+    // a double walkover seat: the cushion's rear edge at d, facing toward -dir along the train; outer edge to the wall on side sd
+    auto seat = [&](double d, int sd, double dir, Col c) {
+        double xa = sd * 0.33, xb = sd * 1.22;
+        bx(xa, xb, IN_FLOOR + 0.30, IN_FLOOR + 0.46, d, d - dir * 0.47, c);
+        bx(xa, xb, IN_FLOOR + 0.40, IN_FLOOR + 1.06, d, d + dir * 0.11, scale(c, 0.92));
+        bx(xa + sd * 0.10, xb - sd * 0.10, IN_FLOOR, IN_FLOOR + 0.30, d - dir * 0.10, d - dir * 0.36, rgb(0.12, 0.12, 0.13));
+        bx(xa - sd * 0.02, xb, IN_FLOOR + 1.06, IN_FLOOR + 1.09, d - dir * 0.01, d + dir * 0.12, chrome);                 // the chrome rail over the back
+        bx(xa - sd * 0.03, xa, IN_FLOOR + 0.30, IN_FLOOR + 1.08, d - dir * 0.02, d + dir * 0.12, chrome);                  // and down the aisle end
+        bx(xa - sd * 0.03, xa + sd * 0.02, IN_FLOOR + 0.52, IN_FLOOR + 0.56, d, d - dir * 0.40, chrome);                   // armrest
+    };
+    auto rack = [&](double a, double b) {                                          // luggage racks over the windows
+        for (int sd = -1; sd <= 1; sd += 2) {
+            for (int k = 0; k < 4; k++) bx(sd * (IN_HW - 0.06 - k * 0.10), sd * (IN_HW - 0.09 - k * 0.10), 2.84, 2.86, a, b, alu);
+            for (double d = a; d <= b + 0.01; d += 0.9) bx(sd * IN_HW, sd * (IN_HW - 0.42), 2.82, 2.84, d - 0.012, d + 0.012, alu);
+        }
+    };
+    partition(d0, -IN_HW, IN_HW, true); partition(d1, -IN_HW, IN_HW, true);
+    if (endCar) {
+        // coach: seven rows either side, facing the nose; then the vestibule with the side doors; then the smoker with its toilet
+        double dir = rear ? -1 : 1;                                                // a seat faces the nose: toward smaller e
+        for (int k = 0; k < 7; k++) for (int sd = -1; sd <= 1; sd += 2) seat(D(3.10 + k * 0.895), sd, dir, seatc);
+        partition(D(8.82), -IN_HW, IN_HW, true); partition(D(9.86), -IN_HW, IN_HW, true);
+        bx(-0.29, 0.29, IN_FLOOR + 0.004, IN_FLOOR + 0.012, D(8.82), D(9.86), lino);
+        // toilet compartment on the left of the smoker, with its door
+        double tx = flip * -IN_HW, ti = flip * -0.36;
+        bx(tx, ti, IN_FLOOR, IN_CEIL - 0.04, D(9.90), D(11.05), part);
+        bx(ti - flip * 0.005, ti + flip * 0.012, IN_FLOOR + 0.05, IN_FLOOR + 1.95, D(10.20), D(10.85), scale(part, 0.86));
+        const double er[3] = {10.75, 11.70, 12.70}, el[2] = {11.95, 12.85};
+        for (double e : er) seat(D(e), (int)flip, dir, seatLo);
+        for (double e : el) seat(D(e), (int)-flip, dir, seatLo);
+        rack(m_min(D(2.5), D(8.7)), m_max(D(2.5), D(8.7))); rack(m_min(D(11.2), D(13.3)), m_max(D(11.2), D(13.3)));
+    } else if (i == 1) {
+        for (int k = 0; k < 10; k++) for (int sd = -1; sd <= 1; sd += 2) seat(14.98 + k * 0.893, sd, 1, seatc);
+        rack(14.1, 23.3);
+    } else {
+        // ---- the tavern-lounge ----
+        const Col leather = rgb(0.46, 0.15, 0.12), tableTop = rgb(0.86, 0.81, 0.68), mahog = rgb(0.30, 0.11, 0.08), panel = rgb(0.86, 0.66, 0.28), steelc = rgb(0.70, 0.72, 0.74);
+        auto bench = [&](double d, int sd, double dir, double xin) {              // a booth bench across the car, its back at d
+            double xa = sd * xin, xb = sd * 1.24;
+            bx(xa, xb, IN_FLOOR + 0.28, IN_FLOOR + 0.45, d, d - dir * 0.46, leather);
+            bx(xa, xb, IN_FLOOR + 0.40, IN_FLOOR + 1.02, d, d + dir * 0.07, scale(leather, 0.9));
+            bx(xa, xb, IN_FLOOR, IN_FLOOR + 0.28, d - dir * 0.04, d - dir * 0.40, rgb(0.14, 0.10, 0.09));
+        };
+        auto table = [&](double a, double b, int sd, double xin) {
+            bx(sd * xin, sd * 1.24, IN_FLOOR + 0.70, IN_FLOOR + 0.74, a, b, tableTop);
+            bx(sd * xin, sd * 1.24, IN_FLOOR + 0.67, IN_FLOOR + 0.70, a - 0.01, b + 0.01, mahog);
+            bx(sd * (xin + 0.35), sd * (xin + 0.43), IN_FLOOR, IN_FLOOR + 0.67, (a + b) / 2 - 0.04, (a + b) / 2 + 0.04, chrome);
+        };
+        // right side: three booths, the benches back to back between them
+        const double tr[3][2] = {{24.92, 25.50}, {26.72, 27.40}, {28.60, 29.28}};
+        for (const double* t : tr) { table(t[0], t[1], 1, 0.42); bench(t[0] - 0.50, 1, -1, 0.30); bench(t[1] + 0.50, 1, 1, 0.30); }
+        // left side: the long curved settee at the forward end, then two booths
+        bx(-1.24, -0.78, IN_FLOOR + 0.28, IN_FLOOR + 0.45, 24.40, 26.10, leather); bx(-1.24, -1.14, IN_FLOOR + 0.40, IN_FLOOR + 1.02, 24.40, 26.10, scale(leather, 0.9));
+        bx(-1.24, -0.42, IN_FLOOR + 0.28, IN_FLOOR + 0.45, 24.10, 24.56, leather); bx(-1.24, -0.42, IN_FLOOR + 0.40, IN_FLOOR + 1.02, 24.03, 24.10, scale(leather, 0.9));
+        bx(-1.24, -0.42, IN_FLOOR, IN_FLOOR + 0.28, 24.10, 26.10, rgb(0.14, 0.10, 0.09));
+        const double tl[2][2] = {{26.72, 27.30}, {28.42, 29.00}};
+        for (const double* t : tl) { table(t[0], t[1], -1, 0.42); bench(t[0] - 0.50, -1, -1, 0.30); bench(t[1] + 0.50, -1, 1, 0.30); }
+        // the bar: its counter curves out from the left wall and runs back along the car; the passage is on the right
+        const double bar[7][2] = {{-1.26, 30.30}, {-0.80, 30.32}, {-0.42, 30.47}, {-0.14, 30.78}, {0.04, 31.20}, {0.10, 31.70}, {0.10, 32.95}};
+        const double top = IN_FLOOR + 1.07;
+        for (int k = 0; k + 1 < 7; k++) {
+            V3 a = P(bar[k][0], 0, bar[k][1]), b = P(bar[k + 1][0], 0, bar[k + 1][1]), dv = b - a;
+            V3 out = normalize(V3{dv.z, 0, -dv.x});                                // toward the customers: forward and to the right
+            if (out.x < 0 && out.z > 0) out = out * -1.0;
+            V3 front = P(1.0, 2.0, 29.5);
+            auto Q = [&](V3 p, double y, double o) { V3 q = p + out * o; q.y = y; return q; };
+            face(Q(a, IN_FLOOR, 0), Q(b, IN_FLOOR, 0), Q(b, top - 0.06, 0), Q(a, top - 0.06, 0), mahog, front);       // the front, framed in mahogany
+            V3 ia = a + dv * 0.08, ib = a + dv * 0.92;
+            for (int r = 0; r < 2; r++)                                            // two rows of yellow panels
+                face(Q(ia, IN_FLOOR + 0.16 + r * 0.44, 0.012), Q(ib, IN_FLOOR + 0.16 + r * 0.44, 0.012), Q(ib, IN_FLOOR + 0.52 + r * 0.44, 0.012), Q(ia, IN_FLOOR + 0.52 + r * 0.44, 0.012), panel, front);
+            face(Q(a, IN_FLOOR, 0.16), Q(b, IN_FLOOR, 0.16), Q(b, IN_FLOOR + 0.13, 0.16), Q(a, IN_FLOOR + 0.13, 0.16), rgb(0.30, 0.32, 0.25), front);   // the step it stands on
+            face(Q(a, IN_FLOOR + 0.13, 0.16), Q(b, IN_FLOOR + 0.13, 0.16), Q(b, IN_FLOOR + 0.13, 0), Q(a, IN_FLOOR + 0.13, 0), rgb(0.33, 0.35, 0.27), P(0, 4, 30));
+            face(Q(a, top, 0.07), Q(b, top, 0.07), Q(b, top, -0.34), Q(a, top, -0.34), tableTop, P(0, 4, 31));            // the top
+            face(Q(a, top - 0.07, 0.08), Q(b, top - 0.07, 0.08), Q(b, top + 0.005, 0.08), Q(a, top + 0.005, 0.08), mahog, front);   // its nosing
+            face(Q(a, IN_FLOOR, -0.34), Q(b, IN_FLOOR, -0.34), Q(b, top, -0.34), Q(a, top, -0.34), scale(mahog, 0.8), P(-0.8, 2, 32));
+        }
+        bx(-1.26, -0.84, IN_FLOOR, IN_FLOOR + 0.95, 30.45, 32.95, rgb(0.16, 0.10, 0.09));       // the back bar: cupboards, stove and shelves in stainless steel
+        bx(-1.26, -0.80, IN_FLOOR + 0.95, IN_FLOOR + 0.99, 30.45, 32.95, steelc);
+        bx(-1.26, -1.20, IN_FLOOR + 0.99, IN_FLOOR + 1.95, 30.45, 32.95, steelc);
+        bx(-1.26, -0.86, IN_FLOOR + 1.50, IN_FLOOR + 1.53, 31.50, 32.95, steelc);
+        bx(-1.26, -0.86, IN_FLOOR + 0.99, IN_FLOOR + 1.30, 30.50, 31.35, scale(steelc, 0.8));   // the stove
+        bx(-1.26, -0.90, IN_FLOOR, IN_FLOOR + 1.55, 33.00, 33.45, rgb(0.72, 0.72, 0.68));       // water heater
+        bx(1.26, 1.16, IN_FLOOR + 1.62, IN_FLOOR + 1.66, 30.9, 33.3, chrome);                   // coat rack and hat rack on the right wall
+        bx(1.26, 0.98, IN_FLOOR + 1.82, IN_FLOOR + 1.84, 30.9, 33.3, chrome);
+        // the ring of lights over the bar
+        for (int k = 0; k < 6; k++) { double a = PI * (0.15 + 0.14 * k); bx(-0.55 + 0.75 * m_cos(a) - 0.06, -0.55 + 0.75 * m_cos(a) + 0.06, IN_CEIL - 0.06, IN_CEIL - 0.04, 31.6 - 1.2 * m_sin(a) - 0.06, 31.6 - 1.2 * m_sin(a) + 0.06, lampc); }
+    }
+    // Indoors the light comes from all round, off the ceiling and through the windows: turn
+    // every face's normal most of the way up, so nothing is left in the dark that the sky
+    // would light out of doors.
+    for (int k = 0; k < mb.v.n; k++) {
+        V3 n = normalize(V3{mb.v[k].n[0] * 0.3, mb.v[k].n[1] * 0.3 + 1.0, mb.v[k].n[2] * 0.3});
+        mb.v[k].n[0] = (float)n.x; mb.v[k].n[1] = (float)n.y; mb.v[k].n[2] = (float)n.z;
     }
     return mb.finish();
 }
@@ -544,7 +741,7 @@ void train_build(TrainMeshes& m) {
         for (int sd = -1; sd <= 1; sd += 2) { halo(t, V3{sd * 0.31, 3.40, T - 0.42 - mid3 + 0.10}, 0.34, rgb(1.0, 0.10, 0.05), 0.75); halo(t, V3{sd * 0.31, 3.40, T - 0.42 - mid3 + 0.11}, 0.10, rgb(1.0, 0.25, 0.15), 1.0); }
         m.headGlow = h.finish(); m.tailGlow = t.finish();
     }
-    for (int i = 0; i < TRAIN_TRUCKS - 1; i++) { m.body[i] = build_body(i, true); m.bodyDown[i] = build_body(i, false); }
+    for (int i = 0; i < TRAIN_TRUCKS - 1; i++) { m.body[i] = build_body(i, true); m.bodyDown[i] = build_body(i, false); m.interior[i] = build_interior(i); }
     m.cab = build_cab();
     // a truck: 28 in wheels on a 7 ft 1 in wheelbase, outside frames, motors between the axles
     MeshBuilder mb;

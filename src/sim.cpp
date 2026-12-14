@@ -685,6 +685,13 @@ void sim_draw(int w, int h) {
         eye = b0.o + b0.x * CAB_EYE_X + b0.y * CAB_EYE_Y + b0.z * (CAB_EYE_D - mid);
         Frame fa = A(70);
         look = fa.p + fa.r * CAB_EYE_X + V3{0, CAB_EYE_Y - 0.9, 0};
+    } else if (g->camera == CAM_COACH || g->camera == CAM_LOUNGE) {
+        // inside the train: a seat by the window in the first section, or standing in the tavern-lounge facing the bar
+        bool coach = g->camera == CAM_COACH; int bi = coach ? 0 : 2;
+        Placement b = train_body_placement(t, rd, bi);
+        double mid = (TRUCK_POS[bi] + TRUCK_POS[bi + 1]) * 0.5;
+        if (coach) { eye = b.o + b.x * COACH_EYE_X + b.y * COACH_EYE_Y + b.z * (COACH_EYE_D - mid); look = b.o + b.x * 0.30 + b.y * 2.28 + b.z * (0.6 - mid); }
+        else { eye = b.o + b.x * LOUNGE_EYE_X + b.y * LOUNGE_EYE_Y + b.z * (LOUNGE_EYE_D - mid); look = b.o + b.x * -0.30 + b.y * 2.25 + b.z * (31.4 - mid); }
     } else if (g->camera == CAM_CHASE) {
         Frame f = A(-TRAIN_LENGTH - 16);
         eye = f.p + f.r * 5.5 + V3{0, 5.2, 0};
@@ -716,7 +723,8 @@ void sim_draw(int w, int h) {
 
     float env[ENV_FLOATS];
     memset(env, 0, sizeof(env));
-    double fovy = 55 * PI / 180, nearZ = g->camera == CAM_CAB && !g->camCustom ? 0.15 : 1.0, farZ = 16000, fl = 1 / m_tan(fovy / 2);
+    bool inside = !g->camCustom && (g->camera == CAM_CAB || g->camera == CAM_COACH || g->camera == CAM_LOUNGE);
+    double fovy = (inside && g->camera != CAM_CAB ? 68 : 55) * PI / 180, nearZ = inside ? 0.12 : 1.0, farZ = 16000, fl = 1 / m_tan(fovy / 2);
     env[0] = (float)(fl * h / w); env[5] = (float)fl; env[10] = (float)((farZ + nearZ) / (nearZ - farZ));
     env[11] = -1; env[14] = (float)(2 * farZ * nearZ / (nearZ - farZ));
     for (int i = 0; i < 14; i++) env[16 + i] = g->light[i];
@@ -771,12 +779,13 @@ void sim_draw(int w, int h) {
         if (n < 120) items[n++] = {&s.mesh, p, length(route_frame(rd, (i + 0.5) * SECTION_LEN).p - eye) + 1e4};
     }
     for (int i = 0; i < TRAIN_TRUCKS; i++) draw(v, g->meshes.truck, train_truck_placement(t, rd, i), false);
-    for (int i = 1; i < TRAIN_TRUCKS - 1; i++) draw(v, g->meshes.gangway, train_truck_placement(t, rd, i), false);
+    if (!inside) for (int i = 1; i < TRAIN_TRUCKS - 1; i++) draw(v, g->meshes.gangway, train_truck_placement(t, rd, i), false);
     for (int i = 0; i < TRAIN_TRUCKS - 1; i++) {
         Placement p = train_body_placement(t, rd, i);
-        if (g->camera == CAM_CAB && !g->camCustom && i == 0) {       // from inside: the cab, not the shell
-            draw(v, g->meshes.cab, p, false);
-            if (n < 128) items[n++] = {&g->meshes.cab, p, 0};
+        if (inside) {                                                // from inside: the interior, and the cab, not the shell
+            draw(v, g->meshes.interior[i], p, false);
+            if (n < 126) items[n++] = {&g->meshes.interior[i], p, length(p.o - eye) * 0.001};
+            if (i == 0) { draw(v, g->meshes.cab, p, false); if (n < 126) items[n++] = {&g->meshes.cab, p, 0}; }
             continue;
         }
         const Mesh& bm = t.s - t.dir * TRAIN_LENGTH / 2 < third_rail_end() ? g->meshes.bodyDown[i] : g->meshes.body[i];    // poles go up where the wire begins
@@ -804,7 +813,7 @@ void sim_draw(int w, int h) {
         }
         Frame f = A(1.0);
         draw(v, g->headBeam, Placement{f.p, f.r, f.u, f.t * -1.0}, true, DRAW_GLOW);
-        if (!(g->camera == CAM_CAB && !g->camCustom)) draw(v, g->meshes.headGlow, train_body_placement(t, rd, 0), true, DRAW_GLOW | DRAW_FAR);
+        if (!inside) draw(v, g->meshes.headGlow, train_body_placement(t, rd, 0), true, DRAW_GLOW | DRAW_FAR);
         draw(v, g->meshes.tailGlow, train_body_placement(t, rd, TRAIN_TRUCKS - 2), true, DRAW_GLOW | DRAW_FAR);
     }
     gfx_end();
