@@ -631,3 +631,9 @@ traced elm groves and rows.
   yards along the north bank of the Menomonee either side of the Sixth Street viaduct and the yards
   by the harbour slips south-east of it: cinders, yard tracks (east-west, or north-south by the
   slips), today's streets and later buildings on them left out.
+- `tools/build_freeway_blocks.py` now also fills, in a second pass, every block within 500 m of the
+  line from Harrison Avenue to the terminal where no building of about 1950 stands (as the last
+  scene build kept them) and the 1951 photograph shows the ground built up, but for the floor of the
+  Menomonee valley (left open: the river, coal docks and yards) and the 1951 yards: 1,852 more
+  stand-ins with the first build. The curves of the junction about the roundabout at the south end
+  of today's Sixth Street Viaduct (2002) and West Freshwater Way are left out.

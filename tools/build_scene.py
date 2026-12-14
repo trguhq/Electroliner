@@ -27,7 +27,8 @@ ROADS = {'primary': (0, 15), 'primary_link': (0, 9), 'trunk': (0, 15), 'secondar
 NOT_IN_1950 = {'Searle Parkway',      # no such street on the CERA track map
                'Bobby E. Thompson Expressway', 'Amstutz Expressway', 'Edens Spur',      # expressways of the 1960s and after, one of them laid on the old roadbed itself
                'North-South Freeway', 'East-West Freeway', 'Airport Spur', 'West Air Cargo Way', 'Lake Parkway', 'Airport Freeway',
-               'West Ryan Road'}      # (the relocated WI 100 on its overpass: Ryan Road of 1950 is today's East Ryan Road, crossed on the level)      # Milwaukee: all after 1950
+               'West Ryan Road',
+               'West Freshwater Way'}      # (Milwaukee's harbour district, laid out since 2000)      # (the relocated WI 100 on its overpass: Ryan Road of 1950 is today's East Ryan Road, crossed on the level)      # Milwaukee: all after 1950
 HOUSE, FLAT, APARTMENT, STORE, INDUSTRIAL, GARAGE, CIVIC = range(7)
 TYPE_NAMES = ['house', 'flat', 'apartment', 'store', 'industrial', 'garage', 'civic']
 
@@ -66,6 +67,7 @@ def proj(lat, lon):
 def unproj(x, z):
     return (meta['lat0'] + math.degrees(-z / meta['RM']), meta['lon0'] + math.degrees(x / (meta['RN'] * coslat)))
 GRANT_PARK = json.load(open(os.path.join(ROOT, 'data/grant_park_1950.json')))
+VIADUCT_2002 = np.array(proj(43.02700, -87.91775))      # the roundabout at the south end of today's Sixth Street Viaduct
 YARD_BOX = GRANT_PARK['yard_box']; YARD_STREETS = GRANT_PARK['streets_1950_in_yard']
 # the ground of Grant Park in 1950 as traced from the 1938 air photograph (data/grantpark.json):
 # lawns and elm groves become park; the lake east of the 1950 shore and Burnham Harbor become water
@@ -198,6 +200,7 @@ for w in ways.values():
     if hw not in ROADS or t.get('area') == 'yes': continue
     if t.get('name') in NOT_IN_1950: continue
     if t.get('junction') in ('roundabout', 'circular'): continue      # modern: the one beside the line is at the foot of the Sixth Street Viaduct of 2002 (the 1908 viaduct crossed the valley straight)
+    if np.all(np.hypot(*(w['xz'] - VIADUCT_2002).T) < 75): continue    # and the curves of the junction about that roundabout
     _la, _lo = unproj(*w['xz'][len(w['xz']) // 2])
     if any(inside(np.array([proj(a_, b_) for a_, b_ in g_['poly']]), w['xz'][len(w['xz']) // 2])[0] for g_ in GP_SHORE): continue   # on land made since 1950
     if any(inside(q_, w['xz'][len(w['xz']) // 2])[0] for q_ in YARDS50_XZ) and not any(k_ in (t.get('name') or '') for k_ in YARDS50['streets_kept']): continue   # laid over the yards since 1950

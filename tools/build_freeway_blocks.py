@@ -179,6 +179,69 @@ for p, w, arterial in own + sorted(streets + joined, key=_first):
                     houses.append((poly, typ, lev))
 print('lots tried on cleared ground: %d; left empty where the 1951 photograph shows open ground: %d; houses set: %d (%d stores)' % (
     tried, dull, len(houses), sum(1 for h in houses if h[1] == 'store')))
+
+# ---- 3. the rest of the blocks near the line, built over since 1951 for other reasons ----
+# Everywhere within 500 m of the line from Harrison Avenue to the terminal, but on the floor of the
+# Menomonee valley (open ground: the river, coal docks and yards) and on the 1951 yards: lots along
+# the streets where no building of about 1950 stands (as the scene keeps them: the last scene build's
+# building list) and the photograph shows the ground built up.
+import csv
+im = Image.new('1', (NX, NZ)); dr = ImageDraw.Draw(im)
+for r in csv.DictReader(open(os.path.join(ROOT, 'data/howard_dempster_buildings.csv'))):
+    if int(r['osm_way']) <= 0 or r['confidence'] == '0': continue
+    la, lo = float(r['lat']), float(r['lon'])
+    if not (LA0 < la < LA1): continue
+    c = np.array(proj(la, lo)) - [x0, z0]; h_ = max(3.0, math.sqrt(float(r['area_m2'])) / 2)
+    dr.rectangle([c[0] - h_, c[1] - h_, c[0] + h_, c[1] + h_], fill=1)
+standing = binary_dilation(np.asarray(im, bool), iterations=2)
+VALLEY = (43.0288, 43.0338)                                                     # the Menomonee's floor, south bank to north bank
+_y50 = [np.array([proj(a_, b_) for a_, b_ in y_['poly']]) for y_ in json.load(open(os.path.join(ROOT, 'data/yards_1950.json')))['yards']]
+def _inside(poly, pt):
+    x, z = pt; n = len(poly); c = False
+    for i in range(n):
+        (xa, za), (xb, zb) = poly[i], poly[(i + 1) % n]
+        if (za > z) != (zb > z) and x < xa + (z - za) * (xb - xa) / (zb - za): c = not c
+    return c
+def cleared(pts):
+    q = np.asarray(pts, float).reshape(-1, 2); out = np.zeros(len(q), bool)
+    d_, _ = ltree.query(q)
+    for i, c in enumerate(q):
+        la, lo = unproj(*c)
+        out[i] = d_[i] < 500 and not (VALLEY[0] < la < VALLEY[1]) and not any(_inside(y_, c) for y_ in _y50)
+    return out
+n0, tried, dull = len(houses), 0, 0
+for p, w, arterial in own + sorted(streets + joined, key=_first):
+    for a, b in zip(p[:-1], p[1:]):
+        L = np.linalg.norm(b - a)
+        if L < 12: continue
+        u = (b - a) / L; n = np.array([-u[1], u[0]]); ew = abs(u[0]) > abs(u[1])
+        if not cleared(np.array([a, b])).any(): continue
+        if not any(p is o[0] for o in own) and beside_own(a, b): continue
+        town = (a[1] + b[1]) / 2 < DOWNTOWN_Z
+        side_street = not arterial and not town and faces_ns((a + b) / 2) == ew
+        if side_street and L < 40: continue
+        pitch = 23.0 if town else 7.6 if arterial else 9.14
+        for side in (-1, 1):
+            k = 0
+            while (k + 1) * pitch <= L:
+                at = a + u * (k + 0.5) * pitch; h = zlib.crc32(('%d %d %d g' % (at[0], at[1], side)).encode()); k += 1
+                rows = [(w / 2 + 4.5 + 0.5, 22.0, 30.0 + (h >> 4) % 3 * 6, 'store', 3 + (h >> 9) % 3)] if town else \
+                       [(w / 2 + 4.5 + 0.5, 7.2, 18.0 + (h >> 4) % 3 * 3, 'store', 2)] if arterial else \
+                       [(w / 2 + 4.5 + 3.0, 6.4 + (h >> 4) % 4 * 0.3, 13.0 + (h >> 7) % 4 * 1.6, 'house', 2)] + \
+                       ([(w / 2 + 4.5 + 25.5, 5.6, 7.6, 'house', 1 + (h >> 13) % 2)] if (h >> 11) % 5 < 3 else [])
+                if side_street: rows = rows[:1]
+                for front, wide, deep, typ, lev in rows:
+                    c = at + n * side * (front + deep / 2)
+                    if not cleared(c)[0]: continue
+                    poly = np.array([c + u * sx * wide / 2 + n * sz * deep / 2 for sx, sz in ((-1, -1), (1, -1), (1, 1), (-1, 1))])
+                    if not free(poly): continue
+                    tried += 1
+                    t = texture(*unproj(*c))
+                    if t is None or t < BUSY: dull += 1; REJECTED.append(poly); continue
+                    i0, i1 = int(poly[:, 1].min() - z0) - 1, int(poly[:, 1].max() - z0) + 2; j0, j1 = int(poly[:, 0].min() - x0) - 1, int(poly[:, 0].max() - x0) + 2
+                    taken[max(i0, 0):i1, max(j0, 0):j1] = True
+                    houses.append((poly, typ, lev))
+print('the rest of the blocks near the line: lots tried %d, left empty %d, set %d' % (tried, dull, len(houses) - n0))
 json.dump({'placed': [[list(unproj(*q)) for q in poly] for poly, _, _ in houses], 'rejected': [[list(unproj(*q)) for q in poly] for poly in REJECTED]},
           open(os.path.join(ROOT, 'build/wis/freeway_blocks_debug.json'), 'w'))
 out = {'note': 'Made by tools/build_freeway_blocks.py. Streets joined across, and stand-in houses on, the ground cleared for the freeways in Milwaukee; see docs/DATA.md.',

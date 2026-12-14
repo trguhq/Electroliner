@@ -278,6 +278,7 @@ int main(int argc, char** argv) {
         {"mk7_corridor_at_mitchell_down", 147810, 60, 70, 360, 20, 70, 0},
         {"mk8_corridor_north_from_national", 148900, 100, -60, 140, -800, -150, 0},
         {"mk9_marquette_interchange", 150250, 250, -250, 220, -250, -350, 0},
+        {"mk10_national_to_michigan_down", 149750, 0, 40, 700, 40, 40, 0},
         {"mk5_mitchell_down", 147810, -200, 0, 320, 100, 0, 0},
     };
     for (const Gp& k : gps) { if (skip(k.name)) continue;
