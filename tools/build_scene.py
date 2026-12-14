@@ -119,7 +119,10 @@ for kind, p in list(areas):
 def in_area(pts, kinds=(0, 1)):
     pts = np.asarray(pts, float).reshape(-1, 2); out = np.zeros(len(pts), bool)
     for k, p in areas:
-        if k in kinds: out |= inside(p, pts)
+        if k not in kinds: continue
+        lo_, hi_ = p.min(0), p.max(0)                                   # only the points inside its bounding box need the full test
+        m_ = (pts[:, 0] >= lo_[0]) & (pts[:, 0] <= hi_[0]) & (pts[:, 1] >= lo_[1]) & (pts[:, 1] <= hi_[1])
+        if m_.any(): out[m_] |= inside(p, pts[m_])
     return out
 
 # ---- roads ----
@@ -148,9 +151,11 @@ for w in ways.values():
         if pd[0] > ROAD_REACH + 100: continue
         roads.append((sec_of(ps[0]), kind, flags, width, p))
 # the drives and walks of a cemetery or a park: narrow gravel, no kerbs, lamps or traffic
-for w in ways.values():
+_pw = [w for w in ways.values() if w['tags'].get('highway') in ('service', 'footway', 'path', 'track') and len(w['xz']) >= 2]
+_pin = in_area(np.array([w['xz'].mean(0) for w in _pw])) if _pw else []          # all at once: one way at a time is very slow
+for w, _in in zip(_pw, _pin):
+    if not _in: continue
     t = w['tags']; hw = t.get('highway')
-    if hw not in ('service', 'footway', 'path', 'track') or len(w['xz']) < 2 or not in_area(w['xz'].mean(0))[0]: continue
     pts = w['xz']; cur = [pts[0]]; run = 0
     for k_, (a, b) in enumerate(zip(pts[:-1], pts[1:])):
         run += np.linalg.norm(b - a); cur.append(b)

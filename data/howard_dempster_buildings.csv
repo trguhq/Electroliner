@@ -1427,7 +1427,6 @@ osm_way,lat,lon,year_built,assessor_class,type,levels,area_m2,confidence,status
 203043216,42.075619,-87.771937,,,store,1,419,0,"dropped: no year, district not built up by 1950"
 203043218,42.075669,-87.772505,,,store,1,247,0,"dropped: no year, district not built up by 1950"
 203044904,42.063157,-87.769539,1989,591,store,8,1848,0,dropped: built 1989
-203044905,42.055943,-87.757987,1978,597,store,1,2062,0,dropped: built 1978
 203044910,42.063308,-87.768539,1986,491,store,9,923,0,dropped: built 1986
 203044911,42.055674,-87.759192,1965,592,store,2,403,0,dropped: built 1965
 203044912,42.061475,-87.760351,1965,591,store,1,1495,0,dropped: built 1965
@@ -47655,11 +47654,6 @@ osm_way,lat,lon,year_built,assessor_class,type,levels,area_m2,confidence,status
 1510042543,42.232102,-87.860544,2009,203,house,2,438,0,dropped: built 2009
 1510042545,42.232061,-87.861418,1988,203,house,1,475,0,dropped: built 1988
 1510188854,41.953164,-87.674569,1923,299,garage,1,27,4,kept
-1510389479,42.143389,-87.798478,,,store,1,531,0,"dropped: no year, district not built up by 1950"
-1510389480,42.143182,-87.798292,,,store,1,531,0,"dropped: no year, district not built up by 1950"
-1510389481,42.142916,-87.798169,,,industrial,1,1043,0,"dropped: no year, district not built up by 1950"
-1510389482,42.142562,-87.797952,,,store,1,523,0,"dropped: no year, district not built up by 1950"
-1510389483,42.142398,-87.797838,,,store,1,523,0,"dropped: no year, district not built up by 1950"
 1510389484,42.142554,-87.798435,,,store,1,708,0,"dropped: no year, district not built up by 1950"
 1510389485,42.142160,-87.798296,,,store,1,529,0,"dropped: no year, district not built up by 1950"
 1510389486,42.141998,-87.797897,1989,599,store,1,1034,0,dropped: built 1989

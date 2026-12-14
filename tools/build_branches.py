@@ -163,6 +163,15 @@ for p, br in chains:
                 # only where the two are at one level anyway: beside the ramp down from Howard the yard stays up on its fill
                 own = np.where(code == 3, g + 0.45, y); dh = np.abs(own - rail_y[kk])
                 wj = wj * np.clip(1 - (dh - 1.0) / 1.5, 0, 1)
+                # A railroad running beside ours in the same strip (the C&NW from the county line north)
+                # was graded with it: within 30 m and parallel it takes our grade, a little lower, and
+                # the ground is cut or filled to it, instead of the track riding over every hump.
+                if len(pts) > 2:
+                    tr_ = np.gradient(pts, axis=0); tr_ /= np.maximum(np.linalg.norm(tr_, axis=1), 1e-9)[:, None]
+                    par = np.abs((tr_ * tan_[kk]).sum(1)) > 0.96
+                    wp = np.clip((45.0 - db) / 15.0, 0, 1) * par * (code == 0) * (dh < 3.0)
+                    wp = smooth(wp, 4.0)
+                    y = np.where(wp > 0, y * (1 - wp) + (rail_y[kk] - 0.15) * wp, y); wj = np.maximum(wj, wp)
                 y = y * (1 - wj) + rail_y[kk] * wj
                 # An end that lies among the route's own tracks is a switch out of one of them: it is put
                 # exactly on that track's centre line, and the track eases over to it within 30 m.
@@ -235,16 +244,17 @@ print('vestiges left out: %d pieces' % (_n0 - len(runs)))
 # The Chicago & North Western's Skokie branch: one freight track beside the North Shore's two,
 # on their west side, from where today's map has it near Oakton Street to the county line,
 # where its "New Line" comes alongside (CERA track maps 1-3). North of Dempster Street today's
-# map has a single roadbed, which is ours; the C&NW's track is put back CNW_OFF to the left.
+# map has a single roadbed, which is ours; the C&NW's track is put back CNW_OFF to the left,
+# outside the overhead's poles and the pole line.
 # Its distance from ours is ASSUMED.
-CNW_OFF = -16.0
+CNW_OFF = -19.0      # clear of the pole line, which stands 13.5 m to the left of our northbound track
 _i0 = int(NORTH_S0 / STEP); _la = meta['lat0'] + np.degrees(-line[:, 1] / meta['RM'])
 _i1 = int(np.argmax(_la > 42.1515)) if (_la > 42.1515).any() else len(line) - 1
 if _i1 > _i0 + 40:
     ar = np.arange(_i0, _i1); tp = np.clip(np.minimum(ar - _i0, 1e9) * STEP / 80.0, 0, 1)
     p_ = line[_i0:_i1] + right_[_i0:_i1] * (CNW_OFF * (0.55 + 0.45 * tp))[:, None]
     q_, _f = resample(p_, np.zeros(len(p_), int)); kk_, _d = locate(q_)
-    runs.append([q_, rail_y[kk_] - 0.15, np.zeros(len(q_), int), np.zeros(len(q_)), [True, True], [0, 0], [0.0, 0.0]])
+    runs.append([q_, rail_y[kk_] - 0.15, np.zeros(len(q_), int), np.ones(len(q_)), [True, True], [0, 0], [0.0, 0.0]])
 rows = []
 _allp = np.vstack([r_[0] for r_ in runs]); _own = np.concatenate([np.full(len(r_[0]), i_) for i_, r_ in enumerate(runs)]); _alltree = cKDTree(_allp)
 for ri, (pts, y, steel, wj, snapped, ecode, edist) in enumerate(runs):

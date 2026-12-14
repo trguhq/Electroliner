@@ -344,7 +344,7 @@ const VQ = '?v=' + (new URL(document.currentScript.src).searchParams.get('v') ||
   };
   refresh();
 
-  const KEYS = { KeyW: 1, ArrowUp: 1, KeyS: 2, ArrowDown: 2, Space: 3, KeyC: 4, KeyR: 5, KeyB: 6 };
+  const KEYS = { KeyW: 1, ArrowUp: 1, KeyS: 2, ArrowDown: 2, Space: 3, KeyC: 4, KeyR: 5, KeyB: 6, KeyU: 7 };
   addEventListener('keydown', (e) => {
     if (e.code === 'Escape') { if (rmap.open) openRunMap(false); else openMenu(!menu.open || !run ? true : false); return; }
     if (menu.open) return;

@@ -28,6 +28,7 @@ struct World {
     int ntx, ntz; Tile* tiles;
     int loadedCount, tilesLoaded, buildsTotal;
     bool showConfidence;            // colour buildings by their confidence rating
+    bool hideUndated;               // leave out buildings with no year on record: today's footprint at a place merely judged to be built up by 1950
     Season season;
     int dir;                        // which way the train is running: sections are kept further ahead than behind
 };

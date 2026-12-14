@@ -1114,7 +1114,7 @@ static void build_branches(MeshBuilder& mb, const World& w, int idx, V3 anchor) 
         strip(-hw, top, hw, top, bal, bal);
         strip(-fw, -FORM_DROP, -hw, top, balLo, bal); strip(hw, top, fw, -FORM_DROP, bal, balLo);
         double ha = A.y - ga, hb = B.y - gb;
-        if (ha > 0.75 || hb > 0.75) {                             // a bank down to the ground either side
+        if (ha > 0.60 || hb > 0.60) {                             // a bank down to the ground either side
             for (int sd = -1; sd <= 1; sd += 2) {
                 V3 t0 = at(0, sd * fw, -FORM_DROP), t1 = at(1, sd * fw, -FORM_DROP);
                 V3 b0 = at(0, sd * (fw + 1.5 * (ha + 0.4)), -(ha + 0.4)), b1 = at(1, sd * (fw + 1.5 * (hb + 0.4)), -(hb + 0.4));
@@ -1346,7 +1346,7 @@ static void build_section(World& w, int idx) {
     if (idx < sc.nsec) for (int l = sc.lotSec[idx]; l < sc.lotSec[idx + 1]; l++) lot_emit(mb, w, sc.lots[l], sec.anchor);
     if (idx < sc.nsec)
         for (int b = sc.bldSec[idx]; b < sc.bldSec[idx + 1]; b++)
-            building_emit(mb, rd, sc.blds[b], sc.bpts + sc.blds[b].first * 2, sec.anchor, w.showConfidence, w.season.snow, &lt);
+            if (!(w.hideUndated && sc.blds[b].year == 0)) building_emit(mb, rd, sc.blds[b], sc.bpts + sc.blds[b].first * 2, sec.anchor, w.showConfidence, w.season.snow, &lt);
     sec.mesh = mb.finish();
     sec.lights = lt.finish();
     sec.loaded = true;
@@ -1407,7 +1407,7 @@ void world_init(World& w, const RouteData& rd, const SceneData& sc) {
     memset((void*)w.tiles, 0, sizeof(Tile) * (usize)(w.ntx * w.ntz));
     w.loadedCount = w.tilesLoaded = w.buildsTotal = 0;
     abut_init(w);
-    w.showConfidence = false;
+    w.showConfidence = false; w.hideUndated = false;
     w.season = SE = Season{LEAF_FULL, false, 1.0};
     w.dir = 1;
 }
