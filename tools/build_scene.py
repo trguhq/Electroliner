@@ -26,7 +26,8 @@ ROADS = {'primary': (0, 15), 'primary_link': (0, 9), 'trunk': (0, 15), 'secondar
          'tertiary': (2, 11), 'tertiary_link': (2, 8), 'residential': (3, 9), 'unclassified': (3, 9), 'living_street': (3, 8)}
 NOT_IN_1950 = {'Searle Parkway',      # no such street on the CERA track map
                'Bobby E. Thompson Expressway', 'Amstutz Expressway', 'Edens Spur',      # expressways of the 1960s and after, one of them laid on the old roadbed itself
-               'North-South Freeway', 'East-West Freeway', 'Airport Spur', 'West Air Cargo Way', 'Lake Parkway', 'Airport Freeway'}      # Milwaukee: all after 1950
+               'North-South Freeway', 'East-West Freeway', 'Airport Spur', 'West Air Cargo Way', 'Lake Parkway', 'Airport Freeway',
+               'West Ryan Road'}      # (the relocated WI 100 on its overpass: Ryan Road of 1950 is today's East Ryan Road, crossed on the level)      # Milwaukee: all after 1950
 HOUSE, FLAT, APARTMENT, STORE, INDUSTRIAL, GARAGE, CIVIC = range(7)
 TYPE_NAMES = ['house', 'flat', 'apartment', 'store', 'industrial', 'garage', 'civic']
 
@@ -162,7 +163,7 @@ if _bw:
         for i, q in pool.items(): _bridge_pts[id(_bw[i])] = q
     print('road bridges: %d ways, %d joined into longer bridges' % (len(_bw), len(_absorbed)))
 roads = []          # (section, kind, flags, width, points)
-road_ways = []
+road_ways = []; on_roadbed = 0
 for w in ways.values():
     t = w['tags']; hw = t.get('highway')
     if hw not in ROADS or t.get('area') == 'yes': continue
@@ -185,6 +186,11 @@ for w in ways.values():
     for p in pieces:
         ps, pd = locate(p.mean(0))
         if pd[0] > ROAD_REACH + 100: continue
+        # A road lying along our track (not across it) north of Howard and short of the Milwaukee
+        # streets was laid on the roadbed after the line closed (30th Avenue, Kenosha): left out.
+        if HOWARD + 300 < ps[0] < meta['street0'] - 150 and pd[0] < 40:
+            _dd = locate(np.vstack([p[i_] + (p[i_ + 1] - p[i_]) * t_ for i_ in range(len(p) - 1) for t_ in (0, 0.5)] + [p[-1]]))[1]
+            if (_dd < 8.0).mean() > 0.6: on_roadbed += 1; continue
         roads.append((sec_of(ps[0]), kind, flags, width, p))
 # the drives and walks of a cemetery or a park: narrow gravel, no kerbs, lamps or traffic
 _pw = [w for w in ways.values() if w['tags'].get('highway') in ('service', 'footway', 'path', 'track') and len(w['xz']) >= 2]

@@ -15,7 +15,7 @@ struct Nsl {
     NslTrain trains[NSL_MAX_TRAINS];
     double stops[2][24]; int nstops[2];      // where each kind of train calls, south to north
     double s0, s1, sJct;             // Howard Street, the end of the line built, South Upton Junction (where the Mundelein trains leave)
-    int lastSlot[4];
+    int lastSlot[6];
     bool on;
 };
 void nsl_init(Nsl& c, const RouteData& rd, const SceneData& sc);

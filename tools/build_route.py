@@ -38,7 +38,9 @@ NORTH_STOPS = [('North Chicago Junction', (42.3163, -87.8447)), ('Edison Court',
 # 6th Street viaduct are used only where today's ground still drops under the line there.
 WIS_BRIDGES = [(42.65516, -87.82715, 12), (42.77873, -87.84377, 25), (42.88089, -87.89367, 10), (42.90104, -87.90351, 12), (42.89370, -87.89996, 12),
                (42.98281, -87.91868, 22), (42.98824, -87.91861, 14), (42.99227, -87.91856, 18), (42.99529, -87.91796, 28)]
-LEVEL_1950 = ('Washington Road',)
+LEVEL_1950 = ()      # (Washington Road, Kenosha, was listed here from a crossing symbol read off the 1958 map; the ground shows a 3 m bank with a gap for the road, so it is bridged)
+FLATTEN_NAMES = ('Bobby E. Thompson Expressway', 'Amstutz Expressway', 'Edens Spur', 'North-South Freeway', 'East-West Freeway', 'Airport Spur', 'West Air Cargo Way',
+                 'Lake Parkway', 'Airport Freeway', 'West Ryan Road')      # roads that were not there in 1950 (tools/build_scene.py leaves the same ones out)
 VIADUCT = (43.0317, -87.91818, 478)             # the 6th Street viaduct, Virginia Street to Clybourn Street
 DEM_W, DEM_H = 5200, 2880                       # about 2.1 m x 2.8 m cells; same shape in degrees as the area, or the server shifts it
 GRID = 25.0                                     # spacing of the wide ground grid, m
@@ -409,7 +411,7 @@ def main():
         u = np.clip(fx - x0, 0, 1); v = np.clip(fy - y0, 0, 1)
         return (d[y0, x0] * (1 - u) * (1 - v) + d[y0, x0 + 1] * u * (1 - v) +
                 d[y0 + 1, x0] * (1 - u) * v + d[y0 + 1, x0 + 1] * u * v)
-    def height(en):
+    def height_raw(en):
         lon = lon0 + np.degrees(en[..., 0] / (RN * math.cos(math.radians(lat0))))
         lat = lat0 + np.degrees(en[..., 1] / RM)
         out = np.full(np.shape(lon), np.nan)                               # nan: outside every raster
@@ -422,6 +424,45 @@ def main():
             inside = (lat > BBOX[3]) & (lat >= box[1]) & (lat <= box[3]) & (lon >= box[0]) & (lon <= box[2])
             out = np.where(inside, sample(d, box, lon, lat), out)
         return out
+    # Earthworks later than 1950 are taken out of the ground: the fills, cuts and ramps of the
+    # freeways, and of the highways named in FLATTEN_NAMES, which today's elevation data
+    # carries. Along each such road, for its half width, the ground is replaced by a straight
+    # run between the ground just beyond its two sides (easing in over 12 m). What stood there
+    # in 1950 is not known; this only removes what certainly did not.
+    import glob as _g
+    from scipy.spatial import cKDTree as _KD
+    _fp, _fn, _fh = [], [], []
+    _thin = _KD(line[::10])
+    for fn_ in [os.path.join(d_, 'osm_roads.json') for d_ in SOUTH_DIRS + [os.path.join(ROOT, 'build/south4'), os.path.join(ROOT, 'build/north2'), os.path.join(ROOT, 'build/wis')]] + sorted(_g.glob(os.path.join(ROOT, 'build/scene/osm_[ACN].json'))):
+        if not os.path.exists(fn_): continue
+        for e in json.load(open(fn_))['elements']:
+            t = e.get('tags', {})
+            if e['type'] != 'way' or 'geometry' not in e or not (t.get('highway') in ('motorway', 'motorway_link') or t.get('name') in FLATTEN_NAMES): continue
+            q = np.array([enu(g_['lat'], g_['lon']) for g_ in e['geometry']])
+            if len(q) < 2 or _thin.query(q)[0].min() > 1500: continue
+            cs_ = np.concatenate([[0], np.cumsum(np.linalg.norm(np.diff(q, axis=0), axis=1))])
+            if cs_[-1] < 1: continue
+            tt_ = np.linspace(0, cs_[-1], max(2, int(cs_[-1] / 8.0) + 1)); d_ = np.stack([np.interp(tt_, cs_, q[:, 0]), np.interp(tt_, cs_, q[:, 1])], axis=1)
+            tg_ = np.gradient(d_, axis=0); tg_ /= np.maximum(np.linalg.norm(tg_, axis=1), 1e-9)[:, None]
+            _fp.append(d_); _fn.append(np.stack([-tg_[:, 1], tg_[:, 0]], axis=1)); _fh.append(np.full(len(d_), 45.0 if t.get('highway') == 'motorway' else 30.0))
+    if _fp:
+        _fp, _fn, _fh = np.vstack(_fp), np.vstack(_fn), np.concatenate(_fh); _ft = _KD(_fp)
+        print('earthworks later than 1950 flattened along %.1f km of road' % (len(_fp) * 8 / 1000.0))
+    def height(en):
+        h = height_raw(en)
+        if not len(_fp): return h
+        shp = np.shape(h); flat = np.asarray(en, float).reshape(-1, 2); hf = np.array(h, float).reshape(-1)
+        d_, i_ = _ft.query(flat, distance_upper_bound=60.0)
+        m_ = np.isfinite(d_)
+        if m_.any():
+            q, nr, hw_ = _fp[i_[m_]], _fn[i_[m_]], _fh[i_[m_]]
+            u = ((flat[m_] - q) * nr).sum(1); reach = (hw_ + 20.0)[:, None]
+            a_, b_ = height_raw(q + nr * reach), height_raw(q - nr * reach)
+            hn = b_ + (a_ - b_) * np.clip((u + hw_ + 20.0) / (2 * (hw_ + 20.0)), 0, 1)
+            w_ = np.clip((hw_ + 12.0 - d_[m_]) / 12.0, 0, 1); w_ = w_ * w_ * (3 - 2 * w_)
+            ok_ = np.isfinite(hn)
+            hf[m_] = np.where(ok_, hf[m_] + (hn - hf[m_]) * w_, hf[m_])
+        return hf.reshape(shp)
     # centre-line ground: median over a 3 m wide, 5 m long patch
     patch = [height(line + right * o + tan * f) for o in (-1.5, 0, 1.5) for f in (-2, 0, 2)]
     raw = np.median(np.array(patch), axis=0)

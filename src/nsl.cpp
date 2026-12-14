@@ -366,7 +366,7 @@ void nsl_init(Nsl& c, const RouteData& rd, const SceneData& sc) {
     }
     if (c.sJct > c.s1) c.sJct = c.s1;
     for (int i = 0; i < NSL_MAX_TRAINS; i++) c.trains[i].live = false;
-    for (int k = 0; k < 4; k++) c.lastSlot[k] = -1;
+    for (int k = 0; k < 6; k++) c.lastSlot[k] = -1;
 }
 static double cruise(const NslTrain& t) { return t.kind == 0 ? 31.0 : 26.0; }                    // 70 and 58 mph
 static double len_of(const NslTrain& t) { return t.cars * (CAR_L + CAR_GAP); }
@@ -393,6 +393,12 @@ void nsl_step(Nsl& c, const RouteData&, double clock, double dt, double playerS,
     if (h >= 5.9 && h < 24) for (int k = 0; k < 4; k++) {
         int slot = hour * 4 + k;
         if (minute == MINUTE[k] && c.lastSlot[k] != slot) { c.lastSlot[k] = slot; spawn(c, k & 1, k < 2 ? 1 : -1, clock, hour + k); }
+    }
+    // in the rush hours a second limited each way, half an hour from the first (the timetable's extra trains; their exact minutes are not modelled)
+    bool rush = (h >= 6.4 && h < 9.1) || (h >= 15.9 && h < 18.6);
+    if (rush) for (int k = 0; k < 2; k++) {
+        int slot = hour * 2 + k;
+        if (minute == (k ? 40 : 28) && c.lastSlot[4 + k] != slot) { c.lastSlot[4 + k] = slot; spawn(c, 0, k ? -1 : 1, clock, hour + 7 + k); }
     }
     for (int i = 0; i < NSL_MAX_TRAINS; i++) {
         NslTrain& t = c.trains[i];
@@ -423,7 +429,7 @@ void nsl_step(Nsl& c, const RouteData&, double clock, double dt, double playerS,
 }
 void nsl_reset(Nsl& c, const RouteData& rd, double clock, bool on) {
     for (int i = 0; i < NSL_MAX_TRAINS; i++) c.trains[i].live = false;
-    for (int k = 0; k < 4; k++) c.lastSlot[k] = -1;
+    for (int k = 0; k < 6; k++) c.lastSlot[k] = -1;
     c.on = on;
     if (!on) return;
     double t = clock - 4200;                              // seventy minutes of service puts every train where it would be

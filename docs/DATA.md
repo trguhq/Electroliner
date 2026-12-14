@@ -383,7 +383,8 @@ Avenue) and the bridge over the Milwaukee Road at Holt Avenue. Where a bridge ha
 5.0 m from street to rail (Salem Boulevard, Zion: a probable bridge, from one photo caption and
 the ramps the trail makes down to the street today) the street is dipped under it, not the track
 raised. College Avenue is carried over the line (its bridge is gone). Washington Road, Kenosha,
-is a level crossing on the evidence of the 1958 map although the ground drops there today.
+is bridged: the old bank stands 3 m over the road there with a gap for it, although one reading
+of the 1958 map gave a crossing symbol (uncertain).
 Not modelled: the half mile of single track near Oklahoma Avenue; the road bridges at Rawson,
 Howell and Norwich Avenues (level crossings here); the Belt Line bridge over the cut.
 
@@ -435,3 +436,18 @@ estimated for the rest; setbacks, colours and all small buildings are estimates.
 been demolished since (the terminal, the Everett Street depot, the Pabst Building, the Nash
 plant, the gas holders, the Harrison Street shops), but no separate search for demolished
 buildings was made for Wisconsin as it was for Chicago.
+
+## Earthworks later than 1950
+
+Today's elevation data carries the fills, cuts and ramps of roads that were not there in 1950.
+`tools/build_route.py` takes them out: along every freeway (`highway=motorway` and its links)
+and every road named in `FLATTEN_NAMES` (the same roads the scene leaves out), for 30-45 m
+either side, the ground is replaced by a straight run between the ground just beyond its two
+sides. That removes what certainly was not there; it does not restore what was (a street, a
+row of houses). The relocated Ryan Road (WI 100) and its overpass at Oak Creek are removed
+this way; the Ryan Road of 1950, today's East Ryan Road, crosses on the level beside the
+Chicago & North Western crossing.
+
+The Wisconsin line is held to within 2.5 m of the mapped centre of the old roadbed and set
+half the track spacing east of it (ours is the northbound track): the old bank shows in the
+elevation data, and a line fitted more loosely ran down its side.
