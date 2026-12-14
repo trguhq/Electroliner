@@ -104,9 +104,9 @@ void sim_draw(int w, int h) {
         eye = f.p + f.r * -12.0 + V3{0, 2.3, 0};
         look = route_frame(rd, t.s - 13).p + V3{0, 1.8, 0};
     } else if (g->camera == CAM_FRONT) {
-        Frame f = route_frame(rd, t.s + 9);
-        eye = f.p + f.r * -4.5 + V3{0, 2.0, 0};
-        look = route_frame(rd, t.s - 4).p + V3{0, 2.0, 0};
+        Frame f = route_frame(rd, t.s + 5.5);
+        eye = f.p + f.r * -3.6 + V3{0, 1.9, 0};
+        look = route_frame(rd, t.s - 5).p + V3{0, 2.1, 0};
     } else {
         Frame f = route_frame(rd, t.s - 150);
         eye = f.p + f.r * 60 + V3{0, 90, 0};

@@ -45,7 +45,7 @@
   const stats = { meshes: 0, draws: 0 };
 
   const env = {
-    m_sin: Math.sin, m_cos: Math.cos, m_tan: Math.tan, m_exp: Math.exp,
+    m_sin: Math.sin, m_cos: Math.cos, m_tan: Math.tan, m_exp: Math.exp, m_log: Math.log,
     gfx_mesh_create(vptr, nv, iptr, ni) {
       views();
       const vao = gl.createVertexArray(); gl.bindVertexArray(vao);

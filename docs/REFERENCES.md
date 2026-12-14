@@ -55,18 +55,24 @@ train and 0.05 m in height. Distances are behind the nose of the A-1 (804) end.
 - Not measurable from this photograph: the nose in three dimensions, the end view in
   any detail, the far side of the train, roof equipment.
 
-Livery and ends, from colour photographs (Roger Puta, Milwaukee, 21 October 1962,
-on american-rails.com; Robby Gragg, the restored 801 at Union, on railpictures.net;
-chicago-l.org gallery). The photographs are reference only and are not in this repository.
-- Both ends are alike: a broad rounded front, not a pointed nose, with a three-pane
-  windscreen and a side window at each corner.
-- Turquoise green body. Salmon pilot wrapping round each end. A band of fine
-  alternating green and salmon stripes below the windows for the whole length and
-  round the ends. A striped panel above the windscreen rising to a salmon peak
-  round the headlight.
-- One large headlight with a smaller lamp either side, at the roof line.
-- A salmon "North Shore Line" herald with pointed ends below the windscreen.
-- Salmon "Electroliner" script and lightning flashes above the side windows.
+Livery and ends, from colour photographs supplied by the project owner (the restored
+801-802 indoors and on the museum line; 802 in Milwaukee streets in the 1960s; a
+colour side elevation) and from american-rails.com, railpictures.net and
+chicago-l.org. The photographs are reference only and are not in this repository.
+- Both ends are alike: a broad rounded front the full width of the car, with three
+  windscreen panes leaning back and the roof sweeping up behind them.
+- A headlight housing stands forward on the roof with a round grille either side,
+  in a salmon peak that tapers back along the roof.
+- Turquoise green body and roof. A salmon pilot wraps round each end, sweeps up
+  behind the front truck and comes down again as the step wells below the doors.
+- About ten fine salmon stripes on green below the windows for the whole length and
+  round the ends, above a solid salmon band. More stripes above the windscreen,
+  wrapping back to the cab door. Three fine salmon lines above the side windows.
+- Silver window frames. White "Electroliner" script with a lightning flash on the
+  end sections; "North Shore Line" between flashes on the centre sections.
+- A salmon herald with a white edge and pointed ends below the windscreen.
+- One side of each end has a cab door at the corner; the other has a window there.
+- Black trucks and underfloor equipment.
 - No paint reference found; the colours in `src/train.cpp` are by eye.
 - Maps 21-28 have now been seen as well, completing the set.
 

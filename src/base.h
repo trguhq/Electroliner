@@ -14,10 +14,12 @@ double m_sin(double);
 double m_cos(double);
 double m_tan(double);
 double m_exp(double);
+double m_log(double);
 }
 inline double m_sqrt(double x) { return __builtin_sqrt(x); }
 inline double m_abs(double x) { return __builtin_fabs(x); }
 inline double m_floor(double x) { return __builtin_floor(x); }
+inline double m_pow(double a, double b) { return a <= 0 ? 0 : m_exp(b * m_log(a)); }
 inline double m_min(double a, double b) { return a < b ? a : b; }
 inline double m_max(double a, double b) { return a > b ? a : b; }
 inline double m_clamp(double x, double a, double b) { return x < a ? a : x > b ? b : x; }
