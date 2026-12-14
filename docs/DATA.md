@@ -451,3 +451,24 @@ Chicago & North Western crossing.
 The Wisconsin line is held to within 2.5 m of the mapped centre of the old roadbed and set
 half the track spacing east of it (ours is the northbound track): the old bank shows in the
 elevation data, and a line fitted more loosely ran down its side.
+
+## The South Side 'L' behind Roosevelt Road; other trains to the timetable
+
+The track now begins just north of 51st Street and runs 7.7 km up the South Side 'L' to
+Roosevelt Road before the Loop, with streets and buildings at the usual reach (Cook County
+Assessor years as elsewhere in the city), so that the view south from Roosevelt Road is not
+empty. No station south of Roosevelt Road is modelled, and no service runs there. Distances
+that were once measured from the start of the line are measured from `ROUTE_SOUTH0`.
+
+Other North Shore trains (scheduled runs only) follow the public timetable of 5 June 1949,
+transcribed in full to `data/timetable_1949.json` (148 trains; `web/timetable.json` is the same
+file) and turned into `src/gen/timetable.cpp` by `tools/build_timetable.py`: 193 runs over the
+line as built, among them the other Electroliners, the Mundelein trains as far as Deerpath and
+the Shore Line trains between Roosevelt Road and Howard Street. A train's place follows from
+the clock alone (it leaves each stop at its printed time); it takes no notice of the player's
+train or of signals. Train lengths are assumed. Three trains have two printed times a minute or
+more apart in different tables of the folder (listed under `doubtful` in the file); seven Shore
+Line trains have no printed times north of North Chicago Junction and stop there.
+
+A street the line stands 2.5 m or more above is bridged, not ramped up to a level crossing
+(24th Street, North Chicago, where the old bank has been dug away for 200 m).

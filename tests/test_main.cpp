@@ -11,7 +11,7 @@ static int fails, checks;
 static void test_route() {
     const RouteData& rd = route_howard_dempster;
     double L = route_length(rd);
-    CHECK(L > 143000 && L < 144100 && ROUTE_HOWARD > 19700 && ROUTE_HOWARD < 20100, "length %.0f, Howard at %.0f", L, ROUTE_HOWARD);
+    CHECK(L > 150100 && L < 151200 && ROUTE_HOWARD > 26700 && ROUTE_HOWARD < 27100, "length %.0f, Howard at %.0f", L, ROUTE_HOWARD);
     double maxGrade = 0, maxStep = 0, minR = 1e9, minRs = 0;
     Frame prev = route_frame(rd, 0);
     for (double s = 1; s <= L; s += 1) {
@@ -320,7 +320,7 @@ static void test_signals_behind_train() {
     s.nsl.on = true;
     for (int i = 0; i < NSL_MAX_TRAINS; i++) s.nsl.trains[i].live = false;
     NslTrain& nt = s.nsl.trains[0];
-    nt.live = true; nt.dir = 1; nt.kind = 0; nt.cars = 3; nt.lead = 0; nt.v = 0; nt.dwell = 1e9; nt.next = 99;
+    nt.live = true; nt.dir = 1; nt.kind = 0; nt.cars = 3; nt.lead = 0; nt.v = 0; nt.electro = false; nt.no = 0;
     nt.s = sc.signals[k].s + 300;                                    // standing in the block beyond signal k
     s.train.dir = 1; s.train.s = sc.signals[k - 1].s - 600;          // the player two blocks back
     CHECK(sim_block_aspect(k) == 2, "signal %d behind a train shows %d, not red", k, sim_block_aspect(k));

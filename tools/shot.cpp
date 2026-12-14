@@ -198,6 +198,7 @@ int main(int argc, char** argv) {
     };
     for (const Nt& k : nts) { if (skip(k.name)) continue;
         sim_configure(0, 3, 1950, 157, k.hour * 3600, 1);
+        if (k.name[1] == '1') { printf("trains out at %.2f h:", k.hour); for (int i = 0; i < NSL_MAX_TRAINS; i++) { const NslTrain& q = s.nsl.trains[i]; if (q.live) printf(" %d%s@%.1fkm", q.no, q.dir > 0 ? "N" : "S", q.s / 1000); } printf("\n"); }
         double at = HW + 3000; bool found = false;
         for (int i = 0; i < NSL_MAX_TRAINS; i++) { const NslTrain& nt = s.nsl.trains[i]; if (nt.live && nt.dir == 1 && nt.kind == k.kind && nt.lead == k.lead && nt.s > HW + 300) { at = nt.s - 120; found = true; break; } }
         if (!found) printf("%s: no such train on the line at that hour\n", k.name);
@@ -209,6 +210,12 @@ int main(int argc, char** argv) {
         snprintf(path, sizeof path, "%s/%s.png", dir, k.name);
         if (!png_write(path, soft_pixels(), W, H)) return 1;
     }
+    { sim_configure(0, 3, 1950, 157, 9.30 * 3600, 1);                                      // 9:18 a.m.: No. 801 is near Kenosha
+      for (int i = 0; i < NSL_MAX_TRAINS; i++) { const NslTrain& q = s.nsl.trains[i]; if (q.live && q.electro && !skip("m9_other_electroliner")) {
+          s.train.s = q.s - 160; s.train.v = 0; s.camCustom = true; s.camS = -110; s.camR = 14; s.camH = 3.0; s.lookS = -170; s.lookH = 2.0;
+          world_update(s.world, s.train.s, 0); sim_step(0.001); sim_draw(W, H);
+          char path[512]; snprintf(path, sizeof path, "%s/m9_other_electroliner.png", dir); if (!png_write(path, soft_pixels(), W, H)) return 1;
+          printf("m9: Electroliner %d %s at %.1f km\n", q.no, q.dir > 0 ? "north" : "south", q.s / 1000); break; } } }
     sim_other_trains(false);
     struct Tw { const char* name; double at, camS, camR, camH, lookS, lookH, hour; } tws[] = {
         {"x11_dodge_right", HW + 2222, -80, 30, 8, 10, 2, 10}, {"x12_dodge_left", HW + 2222, -80, -30, 8, 10, 2, 10}, {"x13_dodge_above", HW + 2222, -120, 4, 30, 30, 0, 10}, {"x14_yard", HW + 380, -150, 60, 45, 60, 0, 10},

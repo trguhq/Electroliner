@@ -782,7 +782,7 @@ void sim_configure(int from, int to, int year, int dayOfYear, double clockSecond
     light_update();
     world_update(g->world, t.s, 0);
     cta_reset(g->cta, *g->world.route, clockSeconds, weekday_of(year, dayOfYear), g->ctaOn);
-    nsl_reset(g->nsl, *g->world.route, clockSeconds, g->ctaOn);
+    nsl_reset(g->nsl, *g->world.route, clockSeconds, weekday_of(year, dayOfYear), dstHours > 0, g->ctaOn);
 }
 
 void sim_init() {
@@ -803,6 +803,7 @@ void sim_init() {
 }
 
 void sim_other_trains(bool on) { g->ctaOn = on; }
+void sim_player_train(int no) { g->nsl.playerNo = no; }      // the timetable train the player drives (0: none), so the computer does not run it too
 void sim_look(double yaw, double pitch) { g->lookYaw = yaw; g->lookPitch = m_clamp(pitch, -1.45, 1.45); }
 
 void sim_key(int key, int down) {
@@ -833,7 +834,7 @@ void sim_step(double dt) {
     crossings_step(dt);
     traffic_step(*g->traffic, g->crossings, dt);
     cta_step(g->cta, rd, g->clock, weekday_of(g->year, g->dayOfYear), dt);
-    nsl_step(g->nsl, rd, g->clock, dt, g->train.s, g->train.dir);
+    nsl_step(g->nsl, rd, g->clock, weekday_of(g->year, g->dayOfYear), g->dstHours > 0);
     world_update(g->world, t.s, 1);
     float* H = g->hud;
     H[HUD_SPEED] = (float)t.v; H[HUD_S] = (float)t.s; H[HUD_LENGTH] = (float)route_length(rd);
@@ -1031,6 +1032,16 @@ void sim_draw(int w, int h) {
         if (!cars || m_abs(g->nsl.trains[k].s - t.s) > 3500) continue;
         for (int c = 0; c < cars; c++) { int type; Placement p = nsl_car_placement(g->nsl, rd, k, c, &type); draw(v, g->nsl.inside[type], p, false, DRAW_INDOOR); draw(v, g->nsl.car[type], p, false); }
     }
+    for (int k = 0; k < NSL_MAX_TRAINS; k++) {                       // the other Electroliners, on their own schedules
+        Train o = {}; if (!nsl_electroliner(g->nsl, k, &o.s, &o.dir) || m_abs(o.s - t.s) > 3500) continue;
+        for (int i = 0; i < TRAIN_TRUCKS; i++) draw(v, g->meshes.truck, train_truck_placement(o, rd, i), false);
+        for (int i = 1; i < TRAIN_TRUCKS - 1; i++) draw(v, g->meshes.gangway, train_truck_placement(o, rd, i), false);
+        for (int i = 0; i < TRAIN_TRUCKS - 1; i++) {
+            Placement p = train_body_placement(o, rd, i);
+            draw(v, g->meshes.interior[i], p, false, DRAW_INDOOR);
+            draw(v, o.s - o.dir * TRAIN_LENGTH / 2 < third_rail_end() ? g->meshes.bodyDown[i] : g->meshes.body[i], p, false);
+        }
+    }
     // blended pass, far to near (ground decals are offset so they always draw before glass)
     for (int i = 1; i < n; i++) {
         Item it = items[i]; int j = i - 1;
@@ -1048,6 +1059,12 @@ void sim_draw(int w, int h) {
             if (c == 0) draw(v, g->nsl.glow[0], p, true, DRAW_GLOW | DRAW_FAR);
             if (c == cars - 1) draw(v, g->nsl.glow[1], p, true, DRAW_GLOW | DRAW_FAR);
         }
+    }
+    for (int k = 0; k < NSL_MAX_TRAINS; k++) {                       // the other Electroliners' glass, headlight and markers
+        Train o = {}; if (!nsl_electroliner(g->nsl, k, &o.s, &o.dir) || m_abs(o.s - t.s) > 2500) continue;
+        if (m_abs(o.s - t.s) < 1200) for (int i = 0; i < TRAIN_TRUCKS - 1; i++) draw(v, o.s - o.dir * TRAIN_LENGTH / 2 < third_rail_end() ? g->meshes.bodyDown[i] : g->meshes.body[i], train_body_placement(o, rd, i), true);
+        draw(v, g->meshes.headGlow, train_body_placement(o, rd, 0), true, DRAW_GLOW | DRAW_FAR);
+        draw(v, g->meshes.tailGlow, train_body_placement(o, rd, TRAIN_TRUCKS - 2), true, DRAW_GLOW | DRAW_FAR);
     }
     for (int k = 0; k < CTA_MAX_TRAINS; k++) {                       // their glass, and after dark their marker lamps
         int cars = cta_car_count(g->cta, k);

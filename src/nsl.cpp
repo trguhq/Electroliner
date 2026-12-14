@@ -346,105 +346,82 @@ static Mesh end_glow(bool rear) {
 }
 
 // ---------------------------------------------------------------------------------------
-void nsl_init(Nsl& c, const RouteData& rd, const SceneData& sc) {
+// The trains run to the public timetable of 5 June 1949 (src/gen/timetable.cpp, from
+// data/timetable_1949.json): every train of the folder that runs over this line, over as much
+// of its run as lies on it. Where a train is at a given moment follows from the clock alone:
+// it leaves each stop at its printed time and reaches the next half a minute before that
+// stop's time, getting up speed and braking over the first and last sixth of the way.
+// Lengths are ASSUMED: a limited three cars (five in the rush hours), an express three, a
+// local two; car 420 and a dining car ride in a few of them.
+void nsl_init(Nsl& c, const RouteData&, const SceneData&) {
     static const char* const NUMBER[NSL_TYPES] = {"741", "752", "758", "770", "420", "418"};
     for (int k = 0; k < NSL_TYPES; k++) car_meshes(k < 4 ? 0 : k - 3, NUMBER[k], c.car[k], c.inside[k]);
     c.glow[0] = end_glow(false); c.glow[1] = end_glow(true);
-    c.on = false; c.nstops[0] = c.nstops[1] = 0;
-    c.s0 = ROUTE_HOWARD - 85; c.s1 = route_length(rd) - 30; c.sJct = c.s1;
-    static const char* const LIMITED[] = {"Dempster Street", "Downey's", "North Chicago Junction", "Edison Court", "Zion", "Kenosha", "Racine",
-                                          "Harrison Street, Milwaukee", "Mitchell Street", "Greenfield Avenue", "National Avenue", "6th and Michigan Streets, Milwaukee"};
-    static const char* const LOCAL[] = {"Dempster Street", "Harmswoods", "Glenayre", "Northfield", "Northbrook", "Woodridge", "Briergate", "Highmoor", "Sheridan Elms", "Deerpath"};
-    auto same = [](const char* a, const char* b) { while (*a && *a == *b) { a++; b++; } return *a == *b; };
-    for (int i = 0; i < sc.nstations; i++) {
-        const SceneStation& st = sc.stations[i];
-        if (st.s < ROUTE_HOWARD + 200) continue;
-        bool inStreet = st.kind == STATION_STREET || st.kind == STATION_TERMINAL;       // a car stop or the terminal: placed by where the front of a train stands
-        for (const char* n : LIMITED) if (same(n, st.name) && c.nstops[0] < 24) c.stops[0][c.nstops[0]++] = st.s - (inStreet ? 30 : 45);
-        for (const char* n : LOCAL) if (same(n, st.name) && c.nstops[1] < 24) c.stops[1][c.nstops[1]++] = st.s - 45;
-        if (same("Deerpath", st.name)) c.sJct = st.s + 2900;         // South Upton Junction, about 1.8 miles on
-    }
-    if (c.sJct > c.s1) c.sJct = c.s1;
+    c.on = false; c.playerNo = 0;
     for (int i = 0; i < NSL_MAX_TRAINS; i++) c.trains[i].live = false;
-    for (int k = 0; k < 6; k++) c.lastSlot[k] = -1;
 }
-static double cruise(const NslTrain& t) { return t.kind == 0 ? 31.0 : 26.0; }                    // 70 and 58 mph
-static double len_of(const NslTrain& t) { return t.cars * (CAR_L + CAR_GAP); }
-static double mark(const Nsl& c, const NslTrain& t, int stop) { return c.stops[t.kind][stop] + t.dir * len_of(t) / 2; }
-static void spawn(Nsl& c, int kind, int dir, double clock, int slot) {
-    for (int i = 0; i < NSL_MAX_TRAINS; i++) {
-        NslTrain& t = c.trains[i];
-        if (t.live) continue;
-        double h = clock / 3600; bool rush = (h >= 6.5 && h < 9) || (h >= 16 && h < 18.5);
-        t.live = true; t.kind = kind; t.dir = dir; t.cars = kind == 0 ? (rush ? 5 : 3) : 2; t.v = 0; t.dwell = 0;
-        t.lead = kind == 1 ? (slot % 3 == 0 ? 1 : 0) : (dir > 0 && (int)h == 17 ? 2 : 0);      // car 420 in one local in three; a dining car in the limited of 5:58 p.m.
-        double end = kind == 0 ? c.s1 : c.sJct;
-        if (dir > 0) { t.s = c.s0 + len_of(t); t.next = 0; t.dwell = 20; }       // standing at Howard Street, about to leave
-        else if (kind == 0) { t.s = end - len_of(t) - 4; t.next = c.nstops[kind] - 2; t.dwell = 20; }      // standing in the Milwaukee terminal, about to leave
-        else { t.s = end; t.next = c.nstops[kind] - 1; t.v = cruise(t) * 0.8; }  // coming in off the Mundelein branch, already moving
-        return;
-    }
+static double len_of(const NslTrain& t) { return t.electro ? TRAIN_LENGTH : t.cars * (CAR_L + CAR_GAP); }
+static double run_profile(double u) {                      // distance run, 0..1, against time, 0..1
+    const double a = 1.0 / 6;
+    if (u <= 0) return 0;
+    if (u >= 1) return 1;
+    if (u < a) return u * u / (2 * a * (1 - a));
+    if (u > 1 - a) return 1 - (1 - u) * (1 - u) / (2 * a * (1 - a));
+    return (u - a / 2) / (1 - a);
 }
-void nsl_step(Nsl& c, const RouteData&, double clock, double dt, double playerS, int playerDir) {
-    if (!c.on) return;
-    // each hour: a limited leaves Howard at :58 and a local at :41; southbound they reach the line's end at :10 and :25
-    static const int MINUTE[4] = {58, 41, 10, 25};
-    double h = clock / 3600; int hour = (int)h, minute = (int)(clock / 60) % 60;
-    if (h >= 5.9 && h < 24) for (int k = 0; k < 4; k++) {
-        int slot = hour * 4 + k;
-        if (minute == MINUTE[k] && c.lastSlot[k] != slot) { c.lastSlot[k] = slot; spawn(c, k & 1, k < 2 ? 1 : -1, clock, hour + k); }
-    }
-    // in the rush hours a second limited each way, half an hour from the first (the timetable's extra trains; their exact minutes are not modelled)
-    bool rush = (h >= 6.4 && h < 9.1) || (h >= 15.9 && h < 18.6);
-    if (rush) for (int k = 0; k < 2; k++) {
-        int slot = hour * 2 + k;
-        if (minute == (k ? 40 : 28) && c.lastSlot[4 + k] != slot) { c.lastSlot[4 + k] = slot; spawn(c, 0, k ? -1 : 1, clock, hour + 7 + k); }
-    }
-    for (int i = 0; i < NSL_MAX_TRAINS; i++) {
-        NslTrain& t = c.trains[i];
-        if (!t.live) continue;
-        if (t.dwell > 0) { t.dwell -= dt; continue; }
-        int n = c.nstops[t.kind];
-        if (t.dir > 0 && t.kind == 0 && t.next >= n) { t.live = false; continue; }      // a limited that has stood its time in the Milwaukee terminal: gone (to the yard, say)
-        bool more = t.next >= 0 && t.next < n;
-        double end = t.dir > 0 ? (t.kind == 0 ? c.s1 : c.sJct) : c.s0 + len_of(t);
-        double left = more ? (mark(c, t, t.next) - t.s) * t.dir : (end - t.s) * t.dir + (t.dir > 0 ? 400 : 0);      // (northbound they run off the end at speed)
-        // keep clear of the player's train where it is on the same track ahead
-        if (playerDir == t.dir) { double gap = (playerS - TRAIN_LENGTH * (t.dir > 0 ? 1 : -1) - t.s) * t.dir; if (gap > -50) left = m_min(left, gap - 120); }
-        // and of the train of this kind or the other ahead on the same track
-        for (int j = 0; j < NSL_MAX_TRAINS; j++) {
-            const NslTrain& o = c.trains[j];
-            if (j == i || !o.live || o.dir != t.dir) continue;
-            double gap = (o.s - o.dir * len_of(o) - t.s) * t.dir;
-            if (gap > 0) left = m_min(left, gap - 150);
+void nsl_step(Nsl& c, const RouteData& rd, double clock, int weekday, bool dst) {
+    int k = 0;
+    if (c.on) for (int i = 0; i < TT_NTRAINS && k < NSL_MAX_TRAINS; i++) {
+        const TtTrain& T = TT_TRAINS[i];
+        if (T.no == c.playerNo || (T.season == 1 && !dst) || (T.season == 2 && dst)) continue;
+        const TtStop* st = TT_STOPS + T.first;
+        for (int wrap = 0; wrap < 2; wrap++) {             // (a run begun before midnight is still out after it)
+            double t = clock + wrap * 86400.0;
+            int day = (weekday + 7 - wrap) % 7;
+            if (!(T.days >> day & 1) || t < st[0].t - 100 || t > st[T.n - 1].t + 45) continue;
+            double mid = st[0].s; bool moving = false;
+            if (t >= st[T.n - 1].t) mid = st[T.n - 1].s;
+            else if (t > st[0].t) {
+                int j = 0;
+                while (j + 2 < T.n && t >= st[j + 1].t) j++;
+                double span = st[j + 1].t - st[j].t, dwell = m_min(30.0, span * 0.25), u = (t - st[j].t) / m_max(span - dwell, 1.0);
+                mid = st[j].s + (st[j + 1].s - st[j].s) * run_profile(u); moving = u < 1;
+            }
+            NslTrain& n = c.trains[k++];
+            double h = clock / 3600; bool rush = (h >= 6.5 && h < 9) || (h >= 16 && h < 18.5);
+            n.live = true; n.no = T.no; n.dir = T.dir; n.kind = T.kind; n.electro = T.kind == 3;
+            n.cars = T.kind == 0 ? (rush ? 5 : 3) : T.kind == 1 ? 3 : 2;
+            n.lead = T.kind == 0 && T.no % 6 == 1 ? 2 : T.kind == 2 && T.no % 7 == 0 ? 1 : 0;       // a dining car in a few limiteds, car 420 in a few locals
+            n.v = moving ? 12 : 0;
+            n.s = m_clamp(mid + T.dir * len_of(n) / 2, len_of(n) + 2, route_length(rd) - 2);           // the front
+            break;
         }
-        double vc = t.s > ROUTE_STREET0 - 150 ? 9.0 : cruise(t);                      // 20 mph in the streets of Milwaukee
-        double vmax = m_min(vc, m_sqrt(m_max(2 * BRAKE * (left - 0.3), 0.0)));
-        if (t.v < vmax) t.v = m_min(vmax, t.v + ACCEL * dt); else t.v = m_max(vmax, t.v - BRAKE * 1.3 * dt);
-        t.s += t.dir * t.v * dt;
-        if (more && (mark(c, t, t.next) - t.s) * t.dir < 0.5) { t.v = 0; t.dwell = DWELL; t.next += t.dir; }
-        if (t.dir > 0 && t.s > (t.kind == 0 ? c.s1 : c.sJct)) t.live = false;                 // off the end of the line built, or away to Mundelein
-        if (t.dir < 0 && !(t.next >= 0) && t.s <= c.s0 + len_of(t) + 0.6) { if (t.v < 0.01 && t.dwell <= 0) t.dwell = -1; if (t.s <= c.s0 + len_of(t) + 0.6 && t.v < 0.05) t.live = false; }      // arrived at Howard Street: (it goes on down the 'L', not modelled)
     }
+    for (; k < NSL_MAX_TRAINS; k++) c.trains[k].live = false;
 }
-void nsl_reset(Nsl& c, const RouteData& rd, double clock, bool on) {
-    for (int i = 0; i < NSL_MAX_TRAINS; i++) c.trains[i].live = false;
-    for (int k = 0; k < 6; k++) c.lastSlot[k] = -1;
+void nsl_reset(Nsl& c, const RouteData& rd, double clock, int weekday, bool dst, bool on) {
     c.on = on;
-    if (!on) return;
-    double t = clock - 4200;                              // seventy minutes of service puts every train where it would be
-    if (t < 0) t += 86400;
-    for (int k = 0; k < 4200; k++) { nsl_step(c, rd, t, 1.0, -1e9, 0); t += 1.0; if (t >= 86400) t -= 86400; }
+    nsl_step(c, rd, clock, weekday, dst);                  // every train where the timetable has it at this moment
 }
-int nsl_car_count(const Nsl& c, int train) { return c.on && c.trains[train].live ? c.trains[train].cars : 0; }
+int nsl_car_count(const Nsl& c, int train) { return c.on && c.trains[train].live && !c.trains[train].electro ? c.trains[train].cars : 0; }
+bool nsl_electroliner(const Nsl& c, int train, double* s, int* dir) {
+    const NslTrain& t = c.trains[train];
+    if (!c.on || !t.live || !t.electro) return false;
+    *s = t.s; *dir = t.dir; return true;
+}
 Placement nsl_car_placement(const Nsl& c, const RouteData& rd, int train, int car, int* type) {
     const NslTrain& t = c.trains[train];
     double mid = t.s - t.dir * (car * (CAR_L + CAR_GAP) + CAR_L / 2);
-    auto at = [&](double s) { Frame f = route_frame(rd, s); return t.dir > 0 ? f.p : f.p + f.r * route_southbound(rd, s); };
+    auto at = [&](double s) {
+        Frame f;
+        if (t.dir < 0 && route_alt_frame(rd, s, f)) return f.p;                 // southbound round the Loop: its own line
+        f = route_frame(rd, s);
+        return t.dir > 0 ? f.p : f.p + f.r * route_southbound(rd, s);
+    };
     V3 a = at(mid + t.dir * TRUCK_C / 2), b = at(mid - t.dir * TRUCK_C / 2);
     V3 fwd = normalize(a - b);
     Placement p; p.o = (a + b) * 0.5; p.x = normalize(cross(fwd, V3{0, 1, 0})); p.y = cross(p.x, fwd); p.z = fwd * -1.0;
-    *type = (car == 1 && t.lead) ? 3 + t.lead : ((train * 5 + car * 3) & 3);      // the odd car rides second; the coaches carry four different numbers
+    *type = (car == 1 && t.lead) ? 3 + t.lead : ((t.no * 5 + car * 3) & 3);      // the odd car rides second; the coaches carry four different numbers
     return p;
 }
 bool nsl_occupies(const Nsl& c, int dir, double s0, double s1) {

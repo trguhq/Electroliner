@@ -63,6 +63,7 @@ void sim_init();
 void sim_configure(int from, int to, int year, int dayOfYear, double clockSeconds, double dstHours);
 void sim_key(int key, int down);
 void sim_other_trains(bool on);
+void sim_player_train(int no);
 int sim_block_aspect(int i);                 // what block signal i shows the player's train: 0 green, 1 yellow, 2 red              // computer-run trains, from the next sim_configure
 void sim_look(double yaw, double pitch);     // free look, radians; (0, 0) looks where the camera points
 void sim_frame(double dt, int w, int h);

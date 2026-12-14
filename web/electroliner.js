@@ -163,7 +163,7 @@ const VQ = '?v=' + (new URL(document.currentScript.src).searchParams.get('v') ||
   const SB_ONLY = new Set(['Randolph and Wells', 'Madison and Wells', 'Quincy and Wells', 'LaSalle and Van Buren', 'Dearborn-State-Van Buren']);
   const wrongWayRun = (from, to) => { const one = to < from ? NB_ONLY : SB_ONLY; return one.has(STATIONS[from]) || one.has(STATIONS[to]); };
   const secOf = (hhmm) => { const [h, m] = hhmm.split(':').map(Number); return h * 3600 + m * 60; };
-  const SCHED = timetable.trains.map((tr) => {
+  const SCHED = timetable.trains.filter((tr) => !tr.kind || tr.kind === 'electroliner').map((tr) => {
     const stops = tr.stops.map((st) => ({ i: STATIONS.indexOf(st.station), name: st.station, t: secOf(st.time) })).filter((st) => st.i >= 0);
     return stops.length >= 2 ? { tr, stops } : null;
   }).filter(Boolean).sort((a, b) => a.stops[0].t - b.stops[0].t);
@@ -335,7 +335,7 @@ const VQ = '?v=' + (new URL(document.currentScript.src).searchParams.get('v') ||
   const openMenu = (open) => { if (open) openRunMap(false); menu.open = open; $('menu').classList.toggle('hidden', !open); if (open) refresh(); };
   $('start').onclick = () => {
     const t = when();
-    wasm.el_other_trains(menu.train ? 1 : 0);      // other trains keep their service on scheduled runs; a free run has the line to itself
+    wasm.el_other_trains(menu.train ? 1 : 0); if (wasm.el_player_train) wasm.el_player_train(menu.train ? menu.train.tr.no : 0);      // other trains keep their service on scheduled runs; a free run has the line to itself
     wasm.el_configure(menu.from, menu.to, t.y, t.doy, t.seconds, t.zone.dst);
     const cfg = [menu.from, menu.to, t.y, t.doy, t.seconds, t.zone.dst];
     run = { date: t.date, seconds: t.seconds, cfg, sched: menu.train ? { no: menu.train.tr.no, stops: menu.train.stops.map((st) => ({ ...st, at: null })) } : null };

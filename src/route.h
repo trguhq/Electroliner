@@ -40,6 +40,7 @@ double route_left(const RouteData& rd, double s);              // the leftmost t
 extern const double ROUTE_HOWARD;
 extern const double ROUTE_STREET0;       // Milwaukee: from here to the end the track lies in the street (Harrison Avenue)
 extern const double ROUTE_STATE_LINE;    // the Illinois-Wisconsin line
+extern const double ROUTE_SOUTH0;        // where the line began before the South Side 'L' was added behind Roosevelt Road (650 m south of that station): distances once measured from the start are measured from here
 struct Frame { V3 p, t, r, u; };    // position, tangent, right, up
 
 double route_length(const RouteData& rd);

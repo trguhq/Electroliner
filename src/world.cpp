@@ -203,6 +203,7 @@ static int area_at(double x, double z) {              // 1 a cemetery, 2 a park,
     return 0;
 }
 static double urban(double s) {
+    s -= ROUTE_SOUTH0;
     if (s < 3500) return 0.92;
     if (s < 9000) return 0.92 - 0.52 * (s - 3500) / 5500;
     if (s < ROUTE_HOWARD - 400) return 0.40;
@@ -627,7 +628,7 @@ static void street_lamps(MeshBuilder& mb, MeshBuilder& lt, const World& w, int i
                 mb.quad(V3{lo.x, lo.y, lo.z}, V3{lo.x, lo.y, hi.z}, V3{lo.x, hi.y, hi.z}, V3{lo.x, hi.y, lo.z}, bulb); mb.quad(V3{hi.x, lo.y, lo.z}, V3{hi.x, hi.y, lo.z}, V3{hi.x, hi.y, hi.z}, V3{hi.x, lo.y, hi.z}, bulb);
                 V3 a0 = head + V3{-0.26, -0.04, -0.26}; post(mb, head + V3{0, -0.04, 0}, 0.10, 0.26, iron); (void)a0;      // the shade over it
             };
-            if (ts < 4200) {
+            if (ts < ROUTE_SOUTH0 + 4200) {
                 V3 al = normalize(d);
                 post(mb, o, 1.1, 0.20, iron); post(mb, o + V3{0, 1.1, 0}, 4.3, 0.10, iron);
                 V3 top = o + V3{0, 5.2, 0};

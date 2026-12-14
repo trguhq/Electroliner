@@ -28,7 +28,8 @@ EXT3 = os.path.join(ROOT, 'data/raw/extension_stateline_milwaukee.csv')        #
 CITY_LAT = 42.9973                              # north of this the Milwaukee line is in the street: its points are used as they are
 NORTH_BANDS = [os.path.join(ROOT, 'build/north2/dem_bands.json'), os.path.join(ROOT, 'build/wis/dem_bands.json')]   # elevation rasters for those stretches, in bands
 GRID_MARGIN_E = 3000.0                          # the ground grid reaches further east, to take in the lake shore
-SOUTH_START = (41.8612, -87.6262)               # the South Side 'L' is built from here, so there is track behind a train standing at Roosevelt Road
+SOUTH_START = (41.8035, -87.6188)               # (was 41.8612, -87.6262, 650 m south of Roosevelt Road) just north of 51st Street: four and a half miles of the South Side 'L' behind a train standing at Roosevelt Road
+OLD_SOUTH_START = (41.8612, -87.6262)               # the South Side 'L' is built from here, so there is track behind a train standing at Roosevelt Road
 # Railway bridges north of Dempster Street that the elevation data shows as a gap: (lat, lon, half length m)
 NORTH_BRIDGES = [(42.08678, -87.76723, 14), (42.19980, -87.83424, 16), (42.2380, -87.8593, 26), (42.24711, -87.86167, 14), (42.45039, -87.84536, 16)]
 NORTH_STOPS = [('North Chicago Junction', (42.3163, -87.8447)), ('Edison Court', (42.35945, -87.84618)), ('Zion', (42.4510, -87.8453)),
@@ -55,7 +56,8 @@ SOUTH_DIRS = [os.path.join(ROOT, 'build/south'), os.path.join(ROOT, 'build/south
 SOUTH_DEMS = [(os.path.join(ROOT, 'build/south/dem_south.tif'), (-87.690, 41.955, -87.640, 42.027)),
               (os.path.join(ROOT, 'build/south2/dem_south2.tif'), (-87.685, 41.928, -87.635, 41.957)),
               (os.path.join(ROOT, 'build/south3/dem_south3.tif'), (-87.672, 41.8885, -87.622, 41.934)),
-              (os.path.join(ROOT, 'build/south4/dem_south4.tif'), (-87.650, 41.860, -87.610, 41.889))]
+              (os.path.join(ROOT, 'build/south4/dem_south4.tif'), (-87.650, 41.860, -87.610, 41.889)),
+              (os.path.join(ROOT, 'build/south5/dem_south5.tif'), (-87.650, 41.7885, -87.596, 41.861))]
 # route relations whose ways are the four tracks, east to west: the North Shore Line ran on
 # the outer (express) pair, northbound on track 4 and southbound on track 1
 REL_TRACK4, REL_TRACK3, REL_TRACK2, REL_TRACK1 = 122552, 124354, 2584584, 2400824
@@ -63,7 +65,7 @@ REL_TRACK4, REL_TRACK3, REL_TRACK2, REL_TRACK1 = 122552, 124354, 2584584, 240082
 # trains ran up Wabash Avenue and west along Lake Street (timetable of 5 June 1949); both
 # Loop tracks then ran counter-clockwise. The way is found through today's track map from
 # one place to the next: Roosevelt Road, Adams and Wabash, Lake Street, Merchandise Mart.
-LOOP_DIRS = [os.path.join(ROOT, 'build/south3'), os.path.join(ROOT, 'build/south4')]
+LOOP_DIRS = [os.path.join(ROOT, 'build/south3'), os.path.join(ROOT, 'build/south4'), os.path.join(ROOT, 'build/south5')]
 LOOP_VIA = [(41.8674, -87.6267), (41.8796, -87.6261), (41.8857, -87.6300), (41.8888, -87.6340)]
 # stations of 1950 that today's map does not have, or has under other names: (lat, lon); a lon
 # of None means "where our track crosses that latitude"
@@ -76,7 +78,8 @@ LOOP_VIA_SB = [(41.8674, -87.6267), (41.8769, -87.6300), (41.8787, -87.6338), (4
 ALT_STATIONS = [('Dearborn-State-Van Buren', (41.8769, -87.6287)), ('LaSalle and Van Buren', (41.8769, -87.6319)), ('Quincy and Wells', (41.8787, -87.6338)),
                 ('Madison and Wells', (41.8820, -87.6339)), ('Randolph and Wells', (41.8843, -87.6339))]
 L_STATIONS = ['Roosevelt', 'Adams/Wabash', 'Madison/Wabash', 'Randolph/Wabash', 'State/Lake', 'Clark/Lake', 'Merchandise Mart', 'Grand', 'Chicago', 'Sedgwick', 'Armitage', 'Fullerton', 'Diversey', 'Wellington', 'Belmont', 'Addison', 'Sheridan', 'Wilson', 'Lawrence', 'Argyle', 'Berwyn', 'Bryn Mawr', 'Thorndale', 'Granville', 'Loyola', 'Morse', 'Jarvis', 'Howard']
-START_BEFORE = 650.0                            # the track built begins this far south of its first station (Belmont)
+START_BEFORE = 20000.0                          # (was 650) the whole of the track found south of the first station is kept
+OLD_START_BEFORE = 650.0                            # the track built begins this far south of its first station (Belmont)
 SPACING = 3.96                                  # the second track north of Howard (as TRACK_SPACING in src/world.h)
 ABSENT = 1000.0
 
@@ -433,7 +436,7 @@ def main():
     from scipy.spatial import cKDTree as _KD
     _fp, _fn, _fh = [], [], []
     _thin = _KD(line[::10])
-    for fn_ in [os.path.join(d_, 'osm_roads.json') for d_ in SOUTH_DIRS + [os.path.join(ROOT, 'build/south4'), os.path.join(ROOT, 'build/north2'), os.path.join(ROOT, 'build/wis')]] + sorted(_g.glob(os.path.join(ROOT, 'build/scene/osm_[ACN].json'))):
+    for fn_ in [os.path.join(d_, 'osm_roads.json') for d_ in SOUTH_DIRS + [os.path.join(ROOT, 'build/south4'), os.path.join(ROOT, 'build/south5'), os.path.join(ROOT, 'build/north2'), os.path.join(ROOT, 'build/wis')]] + sorted(_g.glob(os.path.join(ROOT, 'build/scene/osm_[ACN].json'))):
         if not os.path.exists(fn_): continue
         for e in json.load(open(fn_))['elements']:
             t = e.get('tags', {})
@@ -530,7 +533,7 @@ def main():
                 if d0 * d1 > 0 or abs((mid - line[k]) @ tan[k]) > np.linalg.norm(q[i + 1] - q[i]): continue
                 sc_ = S[k] + (q[i] + (q[i + 1] - q[i]) * (d0 / (d0 - d1)) - line[k]) @ tan[k]
                 kc = int(round(sc_ / STEP))
-                street_x.append(float(sc_))
+                street_x.append((float(sc_), {'primary': 12.5, 'secondary': 11.5, 'trunk': 14.0}.get(t.get('highway'), 10.0), t.get('name', '')))
                 if kc < 45 or kc > n - 45: continue
                 around = np.concatenate([raw[kc - 40:kc - 10], raw[kc + 11:kc + 41]]); here_ = raw[kc - 2:kc + 3].min()
                 drop = min(np.median(raw[kc - 40:kc - 10]), np.median(raw[kc + 11:kc + 41])) - here_
@@ -586,7 +589,7 @@ def main():
     def nearest(q):                                                    # station of the route nearest each point, and how far
         k = np.empty(len(q), int); d = np.empty(len(q))
         for a0 in range(0, len(q), 500):
-            dd = np.linalg.norm(q[a0:a0 + 500, None, :] - line[None, :1000, :], axis=2); k[a0:a0 + 500] = dd.argmin(1); d[a0:a0 + 500] = dd.min(1)
+            dd = np.linalg.norm(q[a0:a0 + 500, None, :] - line[None, :3600, :], axis=2); k[a0:a0 + 500] = dd.argmin(1); d[a0:a0 + 500] = dd.min(1)
         return k, d
     kA, dA = nearest(A)
     far = np.nonzero(dA > 9.0)[0]
@@ -683,6 +686,18 @@ def main():
     rc_ = np.convolve(np.concatenate([np.full(48, rail[0]), rail, np.full(48, rail[-1])]), kc_, 'valid')
     rail = rail * (1 - cw_) + rc_ * cw_
     rail = rail + 0.55 * (1 - cw_) + 0.24 * cw_          # ballast, ties and rail above the formation; in the street the paved track only, a little proud of the street surface
+    # A street the finished line stands 2.5 m or more above passes under it: a railway bridge,
+    # not a level crossing with the street ramped up to the rails. (This catches a street in a
+    # long gap where the old bank has been dug away, as at 24th Street, North Chicago, which
+    # the test on the ground alone, above, cannot see.) The rail level is left as it is.
+    more_ = []
+    for x_, half_, name_ in street_x:
+        k_ = int(round(x_ / STEP))
+        if k_ < 3 or k_ > n - 4 or x_ > CITY_S - 100 or any(a_ - 15 < x_ < b_ + 15 for kd_, a_, b_ in span_s if kd_ == 'bridge'): continue
+        up_ = rail[k_] - 0.55 - raw[k_ - 2:k_ + 3].min()
+        if up_ >= 2.5: span_s.append(('bridge', x_ - half_, x_ + half_)); more_.append((round(x_), name_, round(float(up_), 1)))
+    span_s.sort(key=lambda sp: sp[1])
+    print('streets bridged because the line stands well above them:', more_)
     grade = np.gradient(rail, STEP)
 
     # ground either side
@@ -757,8 +772,8 @@ def main():
         f.write('};\n\nextern const RouteData route_howard_dempster = {\n'
                 '  "Howard Street - Dempster Street", %.9f, %.9f, %.1f, %d, pts,\n'
                 '  %d, offs, ground, %d, spans, %d, stops,\n  %.1f, %.1f, %.1f, %d, %d, %.1f, grid, growoff, grow0, grown,\n  trk, sb,\n  %d, %.1f, %.1f, alt\n};\n'
-                'extern const double ROUTE_HOWARD = %.1f;\nextern const double ROUTE_STREET0 = %.1f;\nextern const double ROUTE_STATE_LINE = %.1f;\n'
-                % (lat0, lon0, STEP, n, len(OFFS), len(span_s), len(stop_s), gx0, gz0, GRID, gnx, gnz, gbase, NALT, ALT_S0, ALT_S1, HOWARD, CITY_S, float(S[np.argmin(np.linalg.norm(line - np.array(enu(42.49315, -87.84499)), axis=1))])))
+                'extern const double ROUTE_HOWARD = %.1f;\nextern const double ROUTE_STREET0 = %.1f;\nextern const double ROUTE_STATE_LINE = %.1f;\nextern const double ROUTE_SOUTH0 = %.1f;\n'
+                % (lat0, lon0, STEP, n, len(OFFS), len(span_s), len(stop_s), gx0, gz0, GRID, gnx, gnz, gbase, NALT, ALT_S0, ALT_S1, HOWARD, CITY_S, float(S[np.argmin(np.linalg.norm(line - np.array(enu(42.49315, -87.84499)), axis=1))]), float(S[np.argmin(np.linalg.norm(line - np.array(enu(*OLD_SOUTH_START)), axis=1))])))
     json.dump({'lat0': lat0, 'lon0': lon0, 'RN': RN, 'RM': RM, 'step': STEP, 'howard': HOWARD, 'join': JOIN,
                'l_stations': lstat, 'alt_stations': alt_st, 'alt': [ALT_S0, ALT_S1], 'street0': CITY_S, 'north_s0': NORTH_S0, 'spans': [[k, a, b] for k, a, b in span_s]}, open(os.path.join(ROOT, 'build/route_meta.json'), 'w'))
     np.save(os.path.join(ROOT, 'build/route_tracks.npy'), np.column_stack([trk, sb]))
