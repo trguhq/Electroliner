@@ -11,6 +11,7 @@ int main(int argc, char** argv) {
     sim_init();
     Sim& s = sim_get();
     const double HW = ROUTE_HOWARD;          // places north of Howard are given by their distance from it
+    const double CA = HW - 15514.1;          // places from Chicago Avenue to Belmont by their distance from 150 m south of Chicago Avenue
     const double BL = HW - 9582.5;           // and places from Belmont to Wilson by their distance from 150 m south of Belmont
     const double WS = HW - 6627.8;           // and places on the 'L' north of Wilson by their distance from 130 m south of it
     struct Shot { const char* name; double at; int cam; double v; } shots[] = {
@@ -19,8 +20,10 @@ int main(int argc, char** argv) {
         {"c9_howard_cab", 6480 + WS - HW, CAM_CAB, 10}, {"c10_howard_high", 6700 + WS - HW, CAM_HIGH, 10}, {"c11_howard_junction_cab", 6640 + WS - HW, CAM_CAB, 10}, {"c12_berwyn_broad", 1700 + WS - HW, CAM_BROAD, 20}, {"k1_skyline_from_wilson_rear", 300 + WS - HW, CAM_FRONT, 10},
         {"d1_belmont_cab", 110 + BL - HW, CAM_CAB, 0}, {"d2_belmont_high", 380 + BL - HW, CAM_HIGH, 12}, {"d3_addison_side", 1000 + BL - HW, CAM_SIDE, 15}, {"d4_sheridan_curve_high", 1900 + BL - HW, CAM_HIGH, 8},
         {"d5_structure_broad", 2400 + BL - HW, CAM_BROAD, 15}, {"d6_irving_park_cab", 1500 + BL - HW, CAM_CAB, 12}, {"d7_belmont_street_side", 300 + BL - HW, CAM_BROAD, 8}, {"d8_addison_high", 900 + BL - HW, CAM_HIGH, 12},
-        {"e1_chicago_cab", 110 - HW, CAM_CAB, 0}, {"e2_chicago_high", 320 - HW, CAM_HIGH, 12}, {"e3_sedgwick_side", 1900 - HW, CAM_SIDE, 12}, {"e4_north_avenue_curve_high", 2560 - HW, CAM_HIGH, 8},
-        {"e5_armitage_cab", 3500 - HW, CAM_CAB, 12}, {"e6_fullerton_broad", 4450 - HW, CAM_BROAD, 12}, {"e7_portal_high", 3300 - HW, CAM_HIGH, 10}, {"e8_division_broad", 1100 - HW, CAM_BROAD, 12},
+        {"g1_roosevelt_cab", 180 - HW, CAM_CAB, 0}, {"g2_wabash_high", 1500 - HW, CAM_HIGH, 8}, {"g3_lake_street_broad", 2300 - HW, CAM_BROAD, 8}, {"g4_tower18_high", 2800 - HW, CAM_HIGH, 6},
+        {"g5_river_side", 2990 - HW, CAM_SIDE, 8}, {"g6_mart_cab", 3120 - HW, CAM_CAB, 6}, {"g7_wabash_cab", 1700 - HW, CAM_CAB, 8}, {"g8_loop_overhead", 2100 - HW, CAM_HIGH, 6},
+        {"e1_chicago_cab", 110 + CA - HW, CAM_CAB, 0}, {"e2_chicago_high", 320 + CA - HW, CAM_HIGH, 12}, {"e3_sedgwick_side", 1900 + CA - HW, CAM_SIDE, 12}, {"e4_north_avenue_curve_high", 2560 + CA - HW, CAM_HIGH, 8},
+        {"e5_armitage_cab", 3500 + CA - HW, CAM_CAB, 12}, {"e6_fullerton_broad", 4450 + CA - HW, CAM_BROAD, 12}, {"e7_portal_high", 3300 + CA - HW, CAM_HIGH, 10}, {"e8_division_broad", 1100 + CA - HW, CAM_BROAD, 12},
         {"01_howard_cab", 60, CAM_CAB, 0},          {"02_evanston_cut_cab", 1200, CAM_CAB, 20},
         {"03_evanston_high", 1900, CAM_HIGH, 25},   {"04_channel_bridge_high", 3150, CAM_HIGH, 25},
         {"05_crawford_crossing_cab", 4540, CAM_CAB, 20}, {"06_kostner_high", 5300, CAM_HIGH, 20},

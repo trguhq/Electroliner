@@ -540,7 +540,7 @@ static void crossings_step(double dt) {
 static int station_marks(double* mark) {
     const SceneData& sc = *g->world.scene;
     int n = 0;
-    for (int i = 0; i < sc.nstations && n < 8; i++) {
+    for (int i = 0; i < sc.nstations && n < MAX_STOPS; i++) {
         int k = sc.stations[i].kind;
         if (k == STATION_MAIN || k == STATION_STOP) mark[n++] = sc.stations[i].s;
         if (k == STATION_L_STOP) mark[n++] = sc.stations[i].s + 12;                // the 'L' stations are placed by the middle of their platforms
@@ -587,7 +587,7 @@ static void build_head_beam() {
 void sim_configure(int from, int to, int year, int dayOfYear, double clockSeconds, double dstHours) {
     Train& t = g->train;
     t.dir = 1;
-    double mark[8]; int n = station_marks(mark);
+    double mark[MAX_STOPS]; int n = station_marks(mark);
     from = from < 0 ? 0 : from >= n ? n - 1 : from; to = to < 0 ? 0 : to >= n ? n - 1 : to;
     if (to == from) to = from + 1 < n ? from + 1 : from - 1;
     g->from = from; g->to = to; g->year = year; g->dayOfYear = dayOfYear; g->clock = clockSeconds; g->dstHours = dstHours;
@@ -658,7 +658,7 @@ void sim_step(double dt) {
     H[HUD_SECTIONS] = (float)g->world.loadedCount; H[HUD_CAMERA] = (float)g->camera;
     H[HUD_EMERGENCY] = t.emergency ? 1 : 0;
     // A stop counts when the train comes to a stand with its front within 25 m of the mark.
-    double mark[8]; int nmark = station_marks(mark);
+    double mark[MAX_STOPS]; int nmark = station_marks(mark);
     double next = -1;
     for (int i = 0; i < nmark; i++) { double ahead = (mark[i] - t.s) * t.dir; if (ahead > 26 && (next < 0 || ahead < next)) next = ahead; }
     H[HUD_NEXT_STOP] = (float)next;

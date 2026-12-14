@@ -11,7 +11,7 @@ static int fails, checks;
 static void test_route() {
     const RouteData& rd = route_howard_dempster;
     double L = route_length(rd);
-    CHECK(L > 25700 && L < 26300 && ROUTE_HOWARD > 15300 && ROUTE_HOWARD < 15700, "length %.0f, Howard at %.0f", L, ROUTE_HOWARD);
+    CHECK(L > 29600 && L < 30200 && ROUTE_HOWARD > 19200 && ROUTE_HOWARD < 19600, "length %.0f, Howard at %.0f", L, ROUTE_HOWARD);
     double maxGrade = 0, maxStep = 0, minR = 1e9, minRs = 0;
     Frame prev = route_frame(rd, 0);
     for (double s = 1; s <= L; s += 1) {
@@ -26,12 +26,12 @@ static void test_route() {
     }
     CHECK(maxStep < 0.01, "arc length error %.4f m per metre", maxStep);
     CHECK(maxGrade < 0.045, "steepest grade %.4f", maxGrade);
-    CHECK(minR > 35, "tightest radius %.0f m at s=%.0f", minR, minRs);        // the curves at North Avenue and at Sheridan Road are that sharp
+    CHECK(minR > 20, "tightest radius %.0f m at s=%.0f", minR, minRs);        // the curve off Lake Street at Tower 18 is that sharp (90 ft)
     printf("route: %.0f m, steepest grade %.1f%%, tightest radius %.0f m at s=%.0f\n", L, maxGrade * 100, minR, minRs);
     // the line heads west then north: Dempster is north-west of Howard
     Frame end = route_frame(rd, L);
     CHECK(end.p.x < -6000 && end.p.z < -2000, "end at x=%.0f z=%.0f", end.p.x, end.p.z);
-    CHECK(rd.nstops == 6, "stops %d", rd.nstops);      // Chicago Avenue, Belmont, Wilson, Howard, Dempster, Harmswoods
+    CHECK(rd.nstops == 13, "stops %d", rd.nstops);      // Roosevelt Road and seven more to Chicago Avenue, then Belmont, Wilson, Howard, Dempster, Harmswoods
     // south of Howard: four tracks in order from ours leftward, never closer than 3 m; north of it one other track
     for (double s = 20; s < ROUTE_HOWARD - 120; s += 5) {
         double prev = 0, c = route_track(rd, s, 2);                 // (the middle pair is missing south of the subway portal)
@@ -73,7 +73,7 @@ static void test_articulation() {
         for (int i = 0; i < TRAIN_TRUCKS - 1; i++) {
             Placement a = train_truck_placement(t, rd, i), b = train_truck_placement(t, rd, i + 1);
             double chord = length(a.o - b.o), arc = TRUCK_POS[i + 1] - TRUCK_POS[i];
-            CHECK(fabs(chord - arc) < 0.04, "body %d stretched: chord %.3f arc %.3f at s=%.0f", i, chord, arc, t.s);
+            CHECK(fabs(chord - arc) < 0.07, "body %d stretched: chord %.3f arc %.3f at s=%.0f", i, chord, arc, t.s);
             Placement p = train_body_placement(t, rd, i);
             CHECK(fabs(dot(p.x, p.y)) < 1e-9 && fabs(dot(p.y, p.z)) < 1e-9 && fabs(length(p.x) - 1) < 1e-9, "body axes");
         }
@@ -138,9 +138,9 @@ static void test_drive() {
         if (left < 0.5 && tr.v == 0) break;
     }
     int span = (int)((LOAD_AHEAD + LOAD_BEHIND + 2 * KEEP_MARGIN) / SECTION_LEN) + 2;
-    CHECK(s.stoppedAt == 6 && s.stopsMade == 1, "stop at Harmswoods not noted: at %d, made %d", s.stoppedAt, s.stopsMade);
+    CHECK(s.stoppedAt == 13 && s.stopsMade == 1, "stop at Harmswoods not noted: at %d, made %d", s.stoppedAt, s.stopsMade);
     CHECK(fabs(s.train.s - target) < 3, "stopped %.1f m from the mark", s.train.s - target);
-    CHECK(t < 1600, "took %.0f s", t);
+    CHECK(t < 1900, "took %.0f s", t);
     CHECK(vmax > 28 && vmax < 33, "top speed %.1f", vmax);
     CHECK(maxLoaded <= span, "loaded %d sections, window allows %d", maxLoaded, span);
     CHECK(!s.world.sections[0].loaded, "sections behind the train were not released");
@@ -150,7 +150,7 @@ static void test_drive() {
     CHECK(traffic_count(*s.traffic) > 100, "cars: %d", traffic_count(*s.traffic));
     CHECK(s.world.scene->novers >= 2 && world_over_level(s.world, 2) > route_frame(rd, s.world.scene->overs[2].s).p.y + 5.3, "street bridge clears the track");
     CHECK(soft_triangles_drawn() > 1000, "last frame drew %ld triangles", soft_triangles_drawn());
-    printf("drive: Chicago Avenue to Harmswoods in %.0f s, top speed %.0f mph, at most %d of %d sections loaded, %d built\n",
+    printf("drive: Roosevelt Road to Harmswoods in %.0f s, top speed %.0f mph, at most %d of %d sections loaded, %d built\n",
            t, vmax / 0.44704, maxLoaded, s.world.nsections, s.world.buildsTotal);
 }
 
@@ -193,9 +193,9 @@ static void test_light() {
 static void test_southbound() {
     Sim& s = sim_get();
     const RouteData& rd = *s.world.route;
-    sim_configure(5, 4, 1950, 157, 9 * 3600, 1);
+    sim_configure(12, 11, 1950, 157, 9 * 3600, 1);
     Train& tr = s.train;
-    CHECK(tr.dir == -1 && s.stoppedAt == 6, "southbound start: dir %d at %d", tr.dir, s.stoppedAt);
+    CHECK(tr.dir == -1 && s.stoppedAt == 13, "southbound start: dir %d at %d", tr.dir, s.stoppedAt);
     double start = tr.s, target = 0, t = 0;
     for (int i = 0; i < s.world.scene->nstations; i++) if (s.world.scene->stations[i].kind == STATION_MAIN) target = s.world.scene->stations[i].s - 40;
     int base = soft_live_meshes() - world_mesh_count(s.world), crossed = 0;
@@ -217,7 +217,7 @@ static void test_southbound() {
         if (left < 0.5 && tr.v == 0) break;
     }
     CHECK(tr.s < start - 2000 && fabs(tr.s - target) < 3, "southbound run ended %.0f m from the mark", tr.s - target);
-    CHECK(s.stoppedAt == 5 && crossed > 0, "arrival at Dempster Street not noted: at %d (crossings met %d)", s.stoppedAt, crossed);
+    CHECK(s.stoppedAt == 12 && crossed > 0, "arrival at Dempster Street not noted: at %d (crossings met %d)", s.stoppedAt, crossed);
     printf("southbound: Harmswoods to Dempster Street in %.0f s\n", t);
 }
 
@@ -225,11 +225,11 @@ static void test_southbound() {
 static void test_city_southbound() {
     Sim& s = sim_get();
     const RouteData& rd = *s.world.route;
-    sim_configure(3, 1, 1950, 157, 21 * 3600, 1);                               // Howard to Belmont, after dark, for the lamps
+    sim_configure(10, 8, 1950, 157, 21 * 3600, 1);                               // Howard to Belmont, after dark, for the lamps
     Train& tr = s.train;
     double target = 0, t = 0, start = tr.s; int nth = 0;
-    for (int i = 0; i < s.world.scene->nstations; i++) if (s.world.scene->stations[i].kind == STATION_L_STOP && ++nth == 2) { target = s.world.scene->stations[i].s + 12 - 40; break; }      // the second 'L' stop: Belmont
-    CHECK(tr.dir == -1 && s.stoppedAt == 4 && fabs(start - ROUTE_HOWARD) < 150, "start at Howard: dir %d at %d, s=%.0f", tr.dir, s.stoppedAt, start);
+    for (int i = 0; i < s.world.scene->nstations; i++) if (s.world.scene->stations[i].kind == STATION_L_STOP && ++nth == 9) { target = s.world.scene->stations[i].s + 12 - 40; break; }      // the ninth 'L' stop: Belmont
+    CHECK(tr.dir == -1 && s.stoppedAt == 11 && fabs(start - ROUTE_HOWARD) < 150, "start at Howard: dir %d at %d, s=%.0f", tr.dir, s.stoppedAt, start);
     int base = soft_live_meshes() - world_mesh_count(s.world), maxLoaded = 0;
     while (t < 1000) {
         // not too fast for the sharp curves at Sheridan Road: the train has no speed limits of its own yet
@@ -246,7 +246,7 @@ static void test_city_southbound() {
         if (s.world.loadedCount > maxLoaded) maxLoaded = s.world.loadedCount;
         if (left < 0.5 && tr.v == 0) break;
     }
-    CHECK(fabs(tr.s - target) < 3 && s.stoppedAt == 2, "arrival at Belmont Avenue: %.0f m from the mark, at %d", tr.s - target, s.stoppedAt);
+    CHECK(fabs(tr.s - target) < 3 && s.stoppedAt == 9, "arrival at Belmont Avenue: %.0f m from the mark, at %d", tr.s - target, s.stoppedAt);
     printf("city southbound: Howard to Belmont in %.0f s, at most %d sections loaded\n", t, maxLoaded);
 }
 
@@ -277,8 +277,8 @@ static void test_segment(int from, int to) {
     sim_configure(from, to, 1950, 157, 9 * 3600, 1);
     Train& tr = s.train;
     double start = tr.s, t = 0, vmax = 0;
-    double marks[8]; int nm = 0;
-    for (int i = 0; i < s.world.scene->nstations && nm < 8; i++) {
+    double marks[MAX_STOPS]; int nm = 0;
+    for (int i = 0; i < s.world.scene->nstations && nm < MAX_STOPS; i++) {
         int k = s.world.scene->stations[i].kind;
         if (k == STATION_MAIN || k == STATION_STOP) marks[nm++] = s.world.scene->stations[i].s;
         if (k == STATION_L_STOP) marks[nm++] = s.world.scene->stations[i].s + 12;

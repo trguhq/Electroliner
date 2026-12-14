@@ -20,10 +20,11 @@ import os, json, math, csv
 import numpy as np
 from PIL import Image
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-DIRS = ['build/south', 'build/south2', 'build/south3']
+DIRS = ['build/south', 'build/south2', 'build/south3', 'build/south4']
 DEMS = [('build/south/dem_south.tif', (-87.690, 41.955, -87.640, 42.027)),
         ('build/south2/dem_south2.tif', (-87.685, 41.928, -87.635, 41.957)),
-        ('build/south3/dem_south3.tif', (-87.672, 41.8885, -87.622, 41.934))]
+        ('build/south3/dem_south3.tif', (-87.672, 41.8885, -87.622, 41.934)),
+        ('build/south4/dem_south4.tif', (-87.650, 41.860, -87.610, 41.889))]
 NORTH_BBOX = (-87.780, 42.004, -87.650, 42.076)
 REACH = 1500.0; PITCH = 7.62; SECTION = 200.0; TRACK_GAP = 3.9
 meta = json.load(open(os.path.join(ROOT, 'build/route_meta.json')))

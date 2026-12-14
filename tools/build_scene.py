@@ -163,6 +163,7 @@ for w, kind, width in road_ways:
     s, d = locate(dense); k = int(d.argmin())
     if d[k] > 6 or any(abs(o[0] - s[k]) < 25 for o in overs): continue
     u = (p[-1] - p[0]) / np.linalg.norm(p[-1] - p[0])
+    if abs(float(u @ tan_[min(int(s[k] / STEP), len(tan_) - 1)])) > 0.6: continue      # a street running along under the 'L' (the two-deck Wells Street bridge), not one crossing over it
     overs.append((float(s[k]), u[0], u[1], w['tags'].get('name', '')))
 overs.sort()
 
@@ -181,8 +182,9 @@ for name, kind in (('Ridge Avenue', 0), ('Asbury Avenue', 0), ('Dodge Avenue', 1
 st = {n: s for s, k, n in stations}
 stations += [(YELLOW_END - 10, 2, 'Dempster Street'), (L - 10, 3, 'Harmswoods')]       # open in 1950: kind 2 a principal station, 3 a wayside stop
 # the 'L' stations between Wilson and Howard, all open in 1950: kind 4 one the North Shore trains ran past, 5 one they called at
-LNAME = {'Wilson': 'Wilson Avenue', 'Howard': 'Howard Street', 'Morse': 'Morse Avenue', 'Belmont': 'Belmont Avenue', 'Sheridan': 'Sheridan Road', 'Chicago': 'Chicago Avenue'}
-stations += [(s_, 5 if n_ in ('Chicago', 'Belmont', 'Wilson', 'Howard') else 4, LNAME.get(n_, n_)) for n_, s_ in meta['l_stations']]
+LNAME = {'Wilson': 'Wilson Avenue', 'Howard': 'Howard Street', 'Morse': 'Morse Avenue', 'Belmont': 'Belmont Avenue', 'Sheridan': 'Sheridan Road', 'Chicago': 'Chicago Avenue', 'Roosevelt': 'Roosevelt Road', 'Adams/Wabash': 'Adams and Wabash', 'Madison/Wabash': 'Madison and Wabash',
+         'Randolph/Wabash': 'Randolph and Wabash', 'State/Lake': 'State and Lake', 'Clark/Lake': 'Clark and Lake', 'Grand': 'Grand Avenue'}
+stations += [(s_, 5 if n_ in ('Roosevelt', 'Adams/Wabash', 'Madison/Wabash', 'Randolph/Wabash', 'Clark/Lake', 'Merchandise Mart', 'Grand', 'Chicago', 'Belmont', 'Wilson', 'Howard') else 4, LNAME.get(n_, n_)) for n_, s_ in meta['l_stations']]
 stations.sort()
 # odd numbers taken as ours (northbound); placed beside the map's symbols
 signals = [(HOWARD + 170, 89)]

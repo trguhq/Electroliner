@@ -234,3 +234,14 @@ was there in 1950, and that nothing of 1950 is missing, is ASSUMED. Their height
 the elevation data (the 'L' structure 6.4 m over the street, as on the route). The outer pair
 of tracks from Chicago Avenue to the subway portal is drawn 3.9 m either side of today's
 pair: ASSUMED positions. The Electroliner runs only on its own route.
+
+## Roosevelt Road to Chicago Avenue (the Loop)
+
+Raw downloads in `build/south4/` (not committed): OpenStreetMap extract for 41.860-41.896 N,
+87.650-87.610 W (ODbL), Cook County Assessor records, USGS 3DEP raster. The northbound way
+is found through today's track map: the east track from Roosevelt Road, up Wabash Avenue,
+west along Lake Street, and north over the river past the Merchandise Mart. Stations are
+placed from the 1949 timetable's list: Madison and Wabash and Randolph and Wabash (replaced
+in 2017 by one station between them) and Grand Avenue (closed 1970) at their streets; their
+platforms are generic. The southbound half of the Loop (Wells and Van Buren Streets) is drawn
+as track but trains cannot yet run on it.

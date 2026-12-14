@@ -35,11 +35,23 @@ SOUTH_DIRS = [os.path.join(ROOT, 'build/south'), os.path.join(ROOT, 'build/south
 # further elevation rasters, each with the box it covers (lon0, lat0, lon1, lat1)
 SOUTH_DEMS = [(os.path.join(ROOT, 'build/south/dem_south.tif'), (-87.690, 41.955, -87.640, 42.027)),
               (os.path.join(ROOT, 'build/south2/dem_south2.tif'), (-87.685, 41.928, -87.635, 41.957)),
-              (os.path.join(ROOT, 'build/south3/dem_south3.tif'), (-87.672, 41.8885, -87.622, 41.934))]
+              (os.path.join(ROOT, 'build/south3/dem_south3.tif'), (-87.672, 41.8885, -87.622, 41.934)),
+              (os.path.join(ROOT, 'build/south4/dem_south4.tif'), (-87.650, 41.860, -87.610, 41.889))]
 # route relations whose ways are the four tracks, east to west: the North Shore Line ran on
 # the outer (express) pair, northbound on track 4 and southbound on track 1
 REL_TRACK4, REL_TRACK3, REL_TRACK2, REL_TRACK1 = 122552, 124354, 2584584, 2400824
-L_STATIONS = ['Chicago', 'Sedgwick', 'Armitage', 'Fullerton', 'Diversey', 'Wellington', 'Belmont', 'Addison', 'Sheridan', 'Wilson', 'Lawrence', 'Argyle', 'Berwyn', 'Bryn Mawr', 'Thorndale', 'Granville', 'Loyola', 'Morse', 'Jarvis', 'Howard']
+# The Loop and the South Side 'L' to Roosevelt Road (build/south4). Northbound North Shore
+# trains ran up Wabash Avenue and west along Lake Street (timetable of 5 June 1949); both
+# Loop tracks then ran counter-clockwise. The way is found through today's track map from
+# one place to the next: Roosevelt Road, Adams and Wabash, Lake Street, Merchandise Mart.
+LOOP_DIRS = [os.path.join(ROOT, 'build/south3'), os.path.join(ROOT, 'build/south4')]
+LOOP_VIA = [(41.8674, -87.6267), (41.8796, -87.6261), (41.8857, -87.6300), (41.8888, -87.6340)]
+# stations of 1950 that today's map does not have, or has under other names: (lat, lon); a lon
+# of None means "where our track crosses that latitude"
+MANUAL = {'Roosevelt': (41.8674, -87.6267), 'Adams/Wabash': (41.8796, -87.6261), 'Madison/Wabash': (41.8820, -87.6262),
+          'Randolph/Wabash': (41.8846, -87.6262), 'State/Lake': (41.8857, -87.6278), 'Clark/Lake': (41.8857, -87.6312),
+          'Merchandise Mart': (41.8888, -87.6340), 'Grand': (41.8916, None)}
+L_STATIONS = ['Roosevelt', 'Adams/Wabash', 'Madison/Wabash', 'Randolph/Wabash', 'State/Lake', 'Clark/Lake', 'Merchandise Mart', 'Grand', 'Chicago', 'Sedgwick', 'Armitage', 'Fullerton', 'Diversey', 'Wellington', 'Belmont', 'Addison', 'Sheridan', 'Wilson', 'Lawrence', 'Argyle', 'Berwyn', 'Bryn Mawr', 'Thorndale', 'Granville', 'Loyola', 'Morse', 'Jarvis', 'Howard']
 START_BEFORE = 150.0                            # the track built begins this far south of its first station (Belmont)
 SPACING = 3.96                                  # the second track north of Howard (as TRACK_SPACING in src/world.h)
 ABSENT = 1000.0
@@ -77,6 +89,43 @@ def load_south():
         if geo[0][0] > geo[-1][0]: geo = geo[::-1]; flags = flags[::-1]
         return geo, flags
     return chain, stations
+
+def loop_path(g4):
+    """(lat, lon) along the track from Roosevelt Road round the Loop to where it meets g4"""
+    import heapq
+    ways = {}
+    for d in LOOP_DIRS:
+        for e in json.load(open(os.path.join(d, 'osm_rail.json')))['elements']:
+            t = e.get('tags', {})
+            if e['type'] == 'way' and t.get('railway') == 'subway' and t.get('tunnel') in (None, 'no'): ways[e['id']] = e
+    pos, adj = {}, {}
+    def dist(a, b): return math.hypot((a[0] - b[0]) * 111200.0, (a[1] - b[1]) * 82800.0)
+    for w in ways.values():
+        cost = 25.0 if w['tags'].get('service') else 1.0          # stay on the running track: a crossover only where there is no other way
+        for n, g in zip(w['nodes'], w['geometry']): pos[n] = (g['lat'], g['lon'])
+        for a, b in zip(w['nodes'], w['nodes'][1:]):
+            c = dist(pos[a], pos[b]) * cost
+            adj.setdefault(a, []).append((b, c)); adj.setdefault(b, []).append((a, c))
+    def near(p, r): return [n for n, q in pos.items() if dist(p, q) < r]
+    def run(src, targets):
+        targets = set(targets); best = {src: 0.0}; prev = {}; heap = [(0.0, src)]
+        while heap:
+            c, n = heapq.heappop(heap)
+            if c > best.get(n, 1e18): continue
+            if n in targets:
+                path = [n]
+                while path[-1] in prev: path.append(prev[path[-1]])
+                return path[::-1]
+            for m, w_ in adj.get(n, []):
+                if c + w_ < best.get(m, 1e18): best[m] = c + w_; prev[m] = n; heapq.heappush(heap, (c + w_, m))
+        raise SystemExit('no way through the track map to a waypoint')
+    running = set(n for w in ways.values() if not w['tags'].get('service') for n in w['nodes'])
+    start = max([n for n in near(LOOP_VIA[0], 150) if n in running], key=lambda n: pos[n][1])       # the east track at Roosevelt Road: northbound
+    path = [start]
+    for v in LOOP_VIA[1:]: path += run(path[-1], near(v, 150))[1:]       # (the map's nodes are far apart on straight track)
+    g4n = [(la, lo) for la, lo in g4 if 41.8893 < la < 41.8925]
+    path += run(path[-1], [n for n, q in pos.items() if any(dist(q, p) < 2.0 for p in g4n)])[1:]
+    return [pos[n] for n in path]
 
 def fetch():
     os.makedirs(os.path.dirname(DEM), exist_ok=True)
@@ -141,9 +190,19 @@ def main():
     # at how North Shore trains ran through Howard, not the 1950 track layout.
     south_chain, lst = load_south()
     g4, f4 = south_chain(REL_TRACK4)
+    gl = loop_path(g4)
+    k4 = min(range(len(g4)), key=lambda i: (g4[i][0] - gl[-1][0]) ** 2 + (g4[i][1] - gl[-1][1]) ** 2)
+    g4 = gl[:-1] + g4[k4:]; f4 = [True] * (len(gl) - 1) + f4[k4:]
     T4 = np.array([enu(la, lo) for la, lo in g4])
     T4all = np.array([enu(la, lo) for la, lo in g4])
     def pick(name):                                  # the station of that name that is on our track
+        if name in MANUAL:
+            la, lo = MANUAL[name]
+            if lo is None:                           # where the track crosses that latitude, north of the Mart
+                n0 = enu(la, lon0)[1]; mart = np.array(enu(*MANUAL['Merchandise Mart']))
+                near = np.linalg.norm(T4all - mart, axis=1) < 900
+                return T4all[np.argmin(np.where(near, np.abs(T4all[:, 1] - n0), 1e9))]
+            q = np.array(enu(la, lo)); return T4all[np.argmin(np.linalg.norm(T4all - q, axis=1))]
         c = [np.array(enu(la, lo)) for la, lo in lst[name]]
         return min(c, key=lambda q: np.linalg.norm(T4all - q, axis=1).min())
     lst = {name: pick(name) for name in L_STATIONS}
@@ -330,7 +389,10 @@ def main():
     street = np.array([np.percentile(raw[max(0, i - 16):i + 17], 25) for i in range(n)])
     steel = S < lawrence + 60
     level = np.array([np.median(street[max(0, i - 60):i + 61]) for i in range(n)])      # over 600 m: a pit or a cutting beside the line does not pull the structure down
-    rail[steel] = np.maximum(rail[steel], level[steel] + 6.4 - 0.55)
+    here = np.array([np.percentile(raw[max(0, i - 6):i + 7], 90) for i in range(n)])      # the ground right under the structure
+    here = np.array([here[max(0, i - 8):i + 9].max() for i in range(n)])                  # (held for the smoothing below)
+    here[S > S[np.argmin(np.linalg.norm(line - lst['Chicago'], axis=1))]] = -1e9          # downtown only: the raised streets either side of the river
+    rail[steel] = np.maximum(rail[steel], np.maximum(np.maximum(level[steel] + 6.4, street[steel] + 5.6), here[steel] + 5.6) - 0.55)      # and never less than 5.6 m over the street right there (raised streets by the river)
     fill = (S >= lawrence + 60) & (S < refill[1])
     if fill.any(): rail[fill] = np.maximum(rail[fill], np.minimum(street[fill], np.percentile(street[fill], 30)) + 5.3 - 0.55)      # (near its north end the 'street' is the surviving bank)
     # vertical curves: Gaussian, sigma 40 m
@@ -357,7 +419,7 @@ def main():
 
     def s_of(p): return float(S[np.argmin(np.linalg.norm(line - np.array(p), axis=1))])
     lstat = [(name, s_of(lst[name])) for name in L_STATIONS]        # the 'L' stations, where their map nodes lie
-    stop_s = [(nm, v) for nm, v in lstat if nm in ('Chicago', 'Belmont', 'Wilson', 'Howard')]
+    stop_s = [(nm, v) for nm, v in lstat if nm in ('Roosevelt', 'Adams/Wabash', 'Madison/Wabash', 'Randolph/Wabash', 'Clark/Lake', 'Merchandise Mart', 'Grand', 'Chicago', 'Belmont', 'Wilson', 'Howard')]
     for name, ref in stops:
         if name in ('Howard', 'Oakton-Skokie'): continue                    # Oakton is a station of 2012
         stop_s.append((name, s_of(enu(nodes[ref][0], nodes[ref][1]))))

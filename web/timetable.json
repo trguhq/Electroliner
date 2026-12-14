@@ -1,0 +1,1064 @@
+{
+ "title": "Chicago North Shore and Milwaukee Railway, Timetable G-54, 5 June 1949 (reprinted May 1950)",
+ "note": "The Electroliners, Skokie Valley Route. Times are those in effect in Chicago.",
+ "trains": [
+  {
+   "no": 801,
+   "dir": "N",
+   "days": "daily",
+   "season": "",
+   "stops": [
+    {
+     "station": "Roosevelt Road",
+     "time": "08:00"
+    },
+    {
+     "station": "Adams and Wabash",
+     "time": "08:05"
+    },
+    {
+     "station": "Madison and Wabash",
+     "time": "08:06"
+    },
+    {
+     "station": "Randolph and Wabash",
+     "time": "08:07"
+    },
+    {
+     "station": "Clark and Lake",
+     "time": "08:08"
+    },
+    {
+     "station": "Merchandise Mart",
+     "time": "08:09"
+    },
+    {
+     "station": "Grand Avenue",
+     "time": "08:10"
+    },
+    {
+     "station": "Chicago Avenue",
+     "time": "08:11"
+    },
+    {
+     "station": "Belmont Avenue",
+     "time": "08:19"
+    },
+    {
+     "station": "Wilson Avenue",
+     "time": "08:24"
+    },
+    {
+     "station": "Howard Street",
+     "time": "08:34"
+    },
+    {
+     "station": "North Chicago Junction",
+     "time": "09:00"
+    },
+    {
+     "station": "Edison Court, Waukegan",
+     "time": "09:05"
+    },
+    {
+     "station": "Kenosha",
+     "time": "09:20"
+    },
+    {
+     "station": "Racine",
+     "time": "09:30"
+    },
+    {
+     "station": "Harrison Street, Milwaukee",
+     "time": "09:49"
+    },
+    {
+     "station": "Mitchell Street",
+     "time": "09:52"
+    },
+    {
+     "station": "Greenfield Avenue",
+     "time": "09:54"
+    },
+    {
+     "station": "National Avenue",
+     "time": "09:56"
+    },
+    {
+     "station": "6th and Michigan Streets, Milwaukee",
+     "time": "10:01"
+    }
+   ]
+  },
+  {
+   "no": 803,
+   "dir": "N",
+   "days": "daily",
+   "season": "",
+   "stops": [
+    {
+     "station": "Roosevelt Road",
+     "time": "10:55"
+    },
+    {
+     "station": "Adams and Wabash",
+     "time": "11:00"
+    },
+    {
+     "station": "Madison and Wabash",
+     "time": "11:01"
+    },
+    {
+     "station": "Randolph and Wabash",
+     "time": "11:02"
+    },
+    {
+     "station": "Clark and Lake",
+     "time": "11:03"
+    },
+    {
+     "station": "Merchandise Mart",
+     "time": "11:04"
+    },
+    {
+     "station": "Grand Avenue",
+     "time": "11:05"
+    },
+    {
+     "station": "Chicago Avenue",
+     "time": "11:06"
+    },
+    {
+     "station": "Belmont Avenue",
+     "time": "11:14"
+    },
+    {
+     "station": "Wilson Avenue",
+     "time": "11:19"
+    },
+    {
+     "station": "Howard Street",
+     "time": "11:28"
+    },
+    {
+     "station": "North Chicago Junction",
+     "time": "11:55",
+     "only": "weekdays"
+    },
+    {
+     "station": "Edison Court, Waukegan",
+     "time": "12:01",
+     "only": "weekdays"
+    },
+    {
+     "station": "Zion",
+     "time": "12:08",
+     "only": "weekdays"
+    },
+    {
+     "station": "Kenosha",
+     "time": "12:17"
+    },
+    {
+     "station": "Racine",
+     "time": "12:27"
+    },
+    {
+     "station": "Harrison Street, Milwaukee",
+     "time": "12:46"
+    },
+    {
+     "station": "Mitchell Street",
+     "time": "12:49"
+    },
+    {
+     "station": "Greenfield Avenue",
+     "time": "12:51"
+    },
+    {
+     "station": "National Avenue",
+     "time": "12:53"
+    },
+    {
+     "station": "6th and Michigan Streets, Milwaukee",
+     "time": "12:58"
+    }
+   ]
+  },
+  {
+   "no": 805,
+   "dir": "N",
+   "days": "daily",
+   "season": "",
+   "stops": [
+    {
+     "station": "Roosevelt Road",
+     "time": "13:55"
+    },
+    {
+     "station": "Adams and Wabash",
+     "time": "14:00"
+    },
+    {
+     "station": "Madison and Wabash",
+     "time": "14:01"
+    },
+    {
+     "station": "Randolph and Wabash",
+     "time": "14:02"
+    },
+    {
+     "station": "Clark and Lake",
+     "time": "14:03"
+    },
+    {
+     "station": "Merchandise Mart",
+     "time": "14:04"
+    },
+    {
+     "station": "Grand Avenue",
+     "time": "14:05"
+    },
+    {
+     "station": "Chicago Avenue",
+     "time": "14:06"
+    },
+    {
+     "station": "Belmont Avenue",
+     "time": "14:14"
+    },
+    {
+     "station": "Wilson Avenue",
+     "time": "14:19"
+    },
+    {
+     "station": "Howard Street",
+     "time": "14:28"
+    },
+    {
+     "station": "North Chicago Junction",
+     "time": "14:55",
+     "only": "not Saturdays"
+    },
+    {
+     "station": "Edison Court, Waukegan",
+     "time": "15:01",
+     "only": "not Saturdays"
+    },
+    {
+     "station": "Kenosha",
+     "time": "15:15"
+    },
+    {
+     "station": "Racine",
+     "time": "15:25"
+    },
+    {
+     "station": "Harrison Street, Milwaukee",
+     "time": "15:44"
+    },
+    {
+     "station": "Mitchell Street",
+     "time": "15:47"
+    },
+    {
+     "station": "Greenfield Avenue",
+     "time": "15:49"
+    },
+    {
+     "station": "National Avenue",
+     "time": "15:51"
+    },
+    {
+     "station": "6th and Michigan Streets, Milwaukee",
+     "time": "15:56"
+    }
+   ]
+  },
+  {
+   "no": 807,
+   "dir": "N",
+   "days": "daily",
+   "season": "",
+   "stops": [
+    {
+     "station": "Roosevelt Road",
+     "time": "16:56"
+    },
+    {
+     "station": "Adams and Wabash",
+     "time": "17:01"
+    },
+    {
+     "station": "Madison and Wabash",
+     "time": "17:02"
+    },
+    {
+     "station": "Randolph and Wabash",
+     "time": "17:03"
+    },
+    {
+     "station": "Clark and Lake",
+     "time": "17:04"
+    },
+    {
+     "station": "Merchandise Mart",
+     "time": "17:06"
+    },
+    {
+     "station": "Grand Avenue",
+     "time": "17:07"
+    },
+    {
+     "station": "Chicago Avenue",
+     "time": "17:09"
+    },
+    {
+     "station": "Belmont Avenue",
+     "time": "17:18"
+    },
+    {
+     "station": "Wilson Avenue",
+     "time": "17:23"
+    },
+    {
+     "station": "Howard Street",
+     "time": "17:32"
+    },
+    {
+     "station": "Kenosha",
+     "time": "18:15"
+    },
+    {
+     "station": "Racine",
+     "time": "18:25"
+    },
+    {
+     "station": "Harrison Street, Milwaukee",
+     "time": "18:44"
+    },
+    {
+     "station": "Mitchell Street",
+     "time": "18:47"
+    },
+    {
+     "station": "Greenfield Avenue",
+     "time": "18:49"
+    },
+    {
+     "station": "National Avenue",
+     "time": "18:51"
+    },
+    {
+     "station": "6th and Michigan Streets, Milwaukee",
+     "time": "18:56"
+    }
+   ]
+  },
+  {
+   "no": 809,
+   "dir": "N",
+   "days": "daily",
+   "season": "",
+   "stops": [
+    {
+     "station": "Roosevelt Road",
+     "time": "19:55"
+    },
+    {
+     "station": "Adams and Wabash",
+     "time": "20:00"
+    },
+    {
+     "station": "Madison and Wabash",
+     "time": "20:01"
+    },
+    {
+     "station": "Randolph and Wabash",
+     "time": "20:02"
+    },
+    {
+     "station": "Clark and Lake",
+     "time": "20:03"
+    },
+    {
+     "station": "Merchandise Mart",
+     "time": "20:04"
+    },
+    {
+     "station": "Grand Avenue",
+     "time": "20:05"
+    },
+    {
+     "station": "Chicago Avenue",
+     "time": "20:06"
+    },
+    {
+     "station": "Belmont Avenue",
+     "time": "20:14"
+    },
+    {
+     "station": "Wilson Avenue",
+     "time": "20:19"
+    },
+    {
+     "station": "Howard Street",
+     "time": "20:28"
+    },
+    {
+     "station": "North Chicago Junction",
+     "time": "20:56",
+     "only": "not Sundays"
+    },
+    {
+     "station": "Edison Court, Waukegan",
+     "time": "21:01",
+     "only": "not Sundays"
+    },
+    {
+     "station": "Kenosha",
+     "time": "21:16"
+    },
+    {
+     "station": "Racine",
+     "time": "21:26"
+    },
+    {
+     "station": "Harrison Street, Milwaukee",
+     "time": "21:45"
+    },
+    {
+     "station": "Mitchell Street",
+     "time": "21:48"
+    },
+    {
+     "station": "Greenfield Avenue",
+     "time": "21:50"
+    },
+    {
+     "station": "National Avenue",
+     "time": "21:52"
+    },
+    {
+     "station": "6th and Michigan Streets, Milwaukee",
+     "time": "21:56"
+    }
+   ]
+  },
+  {
+   "no": 800,
+   "dir": "S",
+   "days": "daily",
+   "season": "",
+   "stops": [
+    {
+     "station": "6th and Michigan Streets, Milwaukee",
+     "time": "08:00"
+    },
+    {
+     "station": "National Avenue",
+     "time": "08:04"
+    },
+    {
+     "station": "Greenfield Avenue",
+     "time": "08:06"
+    },
+    {
+     "station": "Mitchell Street",
+     "time": "08:08"
+    },
+    {
+     "station": "Harrison Street, Milwaukee",
+     "time": "08:12"
+    },
+    {
+     "station": "Racine",
+     "time": "08:31"
+    },
+    {
+     "station": "Kenosha",
+     "time": "08:40"
+    },
+    {
+     "station": "Edison Court, Waukegan",
+     "time": "08:55"
+    },
+    {
+     "station": "North Chicago Junction",
+     "time": "08:59",
+     "only": "Sundays"
+    },
+    {
+     "station": "Howard Street",
+     "time": "09:25"
+    },
+    {
+     "station": "Wilson Avenue",
+     "time": "09:33"
+    },
+    {
+     "station": "Belmont Avenue",
+     "time": "09:38"
+    },
+    {
+     "station": "Chicago Avenue",
+     "time": "09:46"
+    },
+    {
+     "station": "Grand Avenue",
+     "time": "09:47"
+    },
+    {
+     "station": "Merchandise Mart",
+     "time": "09:48"
+    },
+    {
+     "station": "Randolph and Wells",
+     "time": "09:49"
+    },
+    {
+     "station": "Madison and Wells",
+     "time": "09:50"
+    },
+    {
+     "station": "Quincy and Wells",
+     "time": "09:51"
+    },
+    {
+     "station": "LaSalle and Van Buren",
+     "time": "09:52"
+    },
+    {
+     "station": "Dearborn-State-Van Buren",
+     "time": "09:54"
+    },
+    {
+     "station": "Roosevelt Road",
+     "time": "09:57"
+    }
+   ]
+  },
+  {
+   "no": 802,
+   "dir": "S",
+   "days": "daily",
+   "season": "",
+   "stops": [
+    {
+     "station": "6th and Michigan Streets, Milwaukee",
+     "time": "11:00"
+    },
+    {
+     "station": "National Avenue",
+     "time": "11:04"
+    },
+    {
+     "station": "Greenfield Avenue",
+     "time": "11:06"
+    },
+    {
+     "station": "Mitchell Street",
+     "time": "11:08"
+    },
+    {
+     "station": "Harrison Street, Milwaukee",
+     "time": "11:12"
+    },
+    {
+     "station": "Racine",
+     "time": "11:31"
+    },
+    {
+     "station": "Kenosha",
+     "time": "11:41"
+    },
+    {
+     "station": "Zion",
+     "time": "11:50"
+    },
+    {
+     "station": "Edison Court, Waukegan",
+     "time": "11:57"
+    },
+    {
+     "station": "North Chicago Junction",
+     "time": "12:02",
+     "only": "not Saturdays"
+    },
+    {
+     "station": "Howard Street",
+     "time": "12:28"
+    },
+    {
+     "station": "Wilson Avenue",
+     "time": "12:36"
+    },
+    {
+     "station": "Belmont Avenue",
+     "time": "12:41"
+    },
+    {
+     "station": "Chicago Avenue",
+     "time": "12:49"
+    },
+    {
+     "station": "Grand Avenue",
+     "time": "12:50"
+    },
+    {
+     "station": "Merchandise Mart",
+     "time": "12:51"
+    },
+    {
+     "station": "Randolph and Wells",
+     "time": "12:52"
+    },
+    {
+     "station": "Madison and Wells",
+     "time": "12:53"
+    },
+    {
+     "station": "Quincy and Wells",
+     "time": "12:54"
+    },
+    {
+     "station": "LaSalle and Van Buren",
+     "time": "12:55"
+    },
+    {
+     "station": "Dearborn-State-Van Buren",
+     "time": "12:57"
+    },
+    {
+     "station": "Roosevelt Road",
+     "time": "13:00"
+    }
+   ]
+  },
+  {
+   "no": 804,
+   "dir": "S",
+   "days": "daily",
+   "season": "",
+   "stops": [
+    {
+     "station": "6th and Michigan Streets, Milwaukee",
+     "time": "14:00"
+    },
+    {
+     "station": "National Avenue",
+     "time": "14:04"
+    },
+    {
+     "station": "Greenfield Avenue",
+     "time": "14:06"
+    },
+    {
+     "station": "Mitchell Street",
+     "time": "14:08"
+    },
+    {
+     "station": "Harrison Street, Milwaukee",
+     "time": "14:12"
+    },
+    {
+     "station": "Racine",
+     "time": "14:31"
+    },
+    {
+     "station": "Kenosha",
+     "time": "14:40"
+    },
+    {
+     "station": "Edison Court, Waukegan",
+     "time": "14:55"
+    },
+    {
+     "station": "North Chicago Junction",
+     "time": "15:00",
+     "only": "not Saturdays"
+    },
+    {
+     "station": "Howard Street",
+     "time": "15:25"
+    },
+    {
+     "station": "Wilson Avenue",
+     "time": "15:33"
+    },
+    {
+     "station": "Belmont Avenue",
+     "time": "15:38"
+    },
+    {
+     "station": "Chicago Avenue",
+     "time": "15:46"
+    },
+    {
+     "station": "Grand Avenue",
+     "time": "15:47"
+    },
+    {
+     "station": "Merchandise Mart",
+     "time": "15:48"
+    },
+    {
+     "station": "Randolph and Wells",
+     "time": "15:49"
+    },
+    {
+     "station": "Madison and Wells",
+     "time": "15:50"
+    },
+    {
+     "station": "Quincy and Wells",
+     "time": "15:51"
+    },
+    {
+     "station": "LaSalle and Van Buren",
+     "time": "15:52"
+    },
+    {
+     "station": "Dearborn-State-Van Buren",
+     "time": "15:54"
+    },
+    {
+     "station": "Roosevelt Road",
+     "time": "15:57"
+    }
+   ]
+  },
+  {
+   "no": 816,
+   "dir": "S",
+   "days": "daily",
+   "season": "cst",
+   "stops": [
+    {
+     "station": "6th and Michigan Streets, Milwaukee",
+     "time": "16:50"
+    },
+    {
+     "station": "National Avenue",
+     "time": "16:54"
+    },
+    {
+     "station": "Greenfield Avenue",
+     "time": "16:56"
+    },
+    {
+     "station": "Mitchell Street",
+     "time": "16:58"
+    },
+    {
+     "station": "Harrison Street, Milwaukee",
+     "time": "17:02"
+    },
+    {
+     "station": "Racine",
+     "time": "17:21"
+    },
+    {
+     "station": "Kenosha",
+     "time": "17:30"
+    },
+    {
+     "station": "Edison Court, Waukegan",
+     "time": "17:45"
+    },
+    {
+     "station": "Howard Street",
+     "time": "18:15"
+    },
+    {
+     "station": "Wilson Avenue",
+     "time": "18:23"
+    },
+    {
+     "station": "Belmont Avenue",
+     "time": "18:28"
+    },
+    {
+     "station": "Chicago Avenue",
+     "time": "18:36"
+    },
+    {
+     "station": "Grand Avenue",
+     "time": "18:37"
+    },
+    {
+     "station": "Merchandise Mart",
+     "time": "18:38"
+    },
+    {
+     "station": "Randolph and Wells",
+     "time": "18:40"
+    },
+    {
+     "station": "Madison and Wells",
+     "time": "18:41"
+    },
+    {
+     "station": "Quincy and Wells",
+     "time": "18:42"
+    },
+    {
+     "station": "LaSalle and Van Buren",
+     "time": "18:43"
+    },
+    {
+     "station": "Dearborn-State-Van Buren",
+     "time": "18:45"
+    },
+    {
+     "station": "Roosevelt Road",
+     "time": "18:48"
+    }
+   ],
+   "note": "Does not run during Daylight Saving Time"
+  },
+  {
+   "no": 806,
+   "dir": "S",
+   "days": "daily",
+   "season": "dst",
+   "stops": [
+    {
+     "station": "6th and Michigan Streets, Milwaukee",
+     "time": "17:00"
+    },
+    {
+     "station": "National Avenue",
+     "time": "17:04"
+    },
+    {
+     "station": "Greenfield Avenue",
+     "time": "17:06"
+    },
+    {
+     "station": "Mitchell Street",
+     "time": "17:08"
+    },
+    {
+     "station": "Harrison Street, Milwaukee",
+     "time": "17:12"
+    },
+    {
+     "station": "Racine",
+     "time": "17:31"
+    },
+    {
+     "station": "Kenosha",
+     "time": "17:40"
+    },
+    {
+     "station": "Edison Court, Waukegan",
+     "time": "17:55"
+    },
+    {
+     "station": "Howard Street",
+     "time": "18:25"
+    },
+    {
+     "station": "Wilson Avenue",
+     "time": "18:33"
+    },
+    {
+     "station": "Belmont Avenue",
+     "time": "18:38"
+    },
+    {
+     "station": "Chicago Avenue",
+     "time": "18:46"
+    },
+    {
+     "station": "Grand Avenue",
+     "time": "18:47"
+    },
+    {
+     "station": "Merchandise Mart",
+     "time": "18:48"
+    },
+    {
+     "station": "Randolph and Wells",
+     "time": "18:50"
+    },
+    {
+     "station": "Madison and Wells",
+     "time": "18:51"
+    },
+    {
+     "station": "Quincy and Wells",
+     "time": "18:52"
+    },
+    {
+     "station": "LaSalle and Van Buren",
+     "time": "18:53"
+    },
+    {
+     "station": "Dearborn-State-Van Buren",
+     "time": "18:55"
+    },
+    {
+     "station": "Roosevelt Road",
+     "time": "18:58"
+    }
+   ],
+   "note": "Does not run during Central Standard Time"
+  },
+  {
+   "no": 818,
+   "dir": "S",
+   "days": "sun",
+   "season": "",
+   "stops": [
+    {
+     "station": "6th and Michigan Streets, Milwaukee",
+     "time": "19:50"
+    },
+    {
+     "station": "Howard Street",
+     "time": "21:10"
+    },
+    {
+     "station": "Wilson Avenue",
+     "time": "21:18"
+    },
+    {
+     "station": "Belmont Avenue",
+     "time": "21:23"
+    },
+    {
+     "station": "Chicago Avenue",
+     "time": "21:31"
+    },
+    {
+     "station": "Grand Avenue",
+     "time": "21:32"
+    },
+    {
+     "station": "Merchandise Mart",
+     "time": "21:33"
+    },
+    {
+     "station": "Randolph and Wells",
+     "time": "21:35"
+    },
+    {
+     "station": "Madison and Wells",
+     "time": "21:36"
+    },
+    {
+     "station": "Quincy and Wells",
+     "time": "21:37"
+    },
+    {
+     "station": "LaSalle and Van Buren",
+     "time": "21:38"
+    },
+    {
+     "station": "Dearborn-State-Van Buren",
+     "time": "21:40"
+    },
+    {
+     "station": "Roosevelt Road",
+     "time": "21:43"
+    }
+   ],
+   "note": "Sundays only"
+  },
+  {
+   "no": 808,
+   "dir": "S",
+   "days": "xsun",
+   "season": "",
+   "stops": [
+    {
+     "station": "6th and Michigan Streets, Milwaukee",
+     "time": "20:00"
+    },
+    {
+     "station": "National Avenue",
+     "time": "20:04"
+    },
+    {
+     "station": "Greenfield Avenue",
+     "time": "20:06"
+    },
+    {
+     "station": "Mitchell Street",
+     "time": "20:08"
+    },
+    {
+     "station": "Harrison Street, Milwaukee",
+     "time": "20:12"
+    },
+    {
+     "station": "Racine",
+     "time": "20:31"
+    },
+    {
+     "station": "Kenosha",
+     "time": "20:41"
+    },
+    {
+     "station": "Edison Court, Waukegan",
+     "time": "20:55"
+    },
+    {
+     "station": "North Chicago Junction",
+     "time": "21:01"
+    },
+    {
+     "station": "Howard Street",
+     "time": "21:27"
+    },
+    {
+     "station": "Wilson Avenue",
+     "time": "21:35"
+    },
+    {
+     "station": "Belmont Avenue",
+     "time": "21:40"
+    },
+    {
+     "station": "Chicago Avenue",
+     "time": "21:48"
+    },
+    {
+     "station": "Grand Avenue",
+     "time": "21:49"
+    },
+    {
+     "station": "Merchandise Mart",
+     "time": "21:50"
+    },
+    {
+     "station": "Randolph and Wells",
+     "time": "21:51"
+    },
+    {
+     "station": "Madison and Wells",
+     "time": "21:52"
+    },
+    {
+     "station": "Quincy and Wells",
+     "time": "21:53"
+    },
+    {
+     "station": "LaSalle and Van Buren",
+     "time": "21:54"
+    },
+    {
+     "station": "Dearborn-State-Van Buren",
+     "time": "21:56"
+    },
+    {
+     "station": "Roosevelt Road",
+     "time": "21:59"
+    }
+   ],
+   "note": "Daily except Sundays"
+  }
+ ]
+}

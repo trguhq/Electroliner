@@ -118,3 +118,51 @@ supplied by the project owner. It sets every position and height in
   southbound track between Howard and Granville (replaced by third rail 16 November
   1964, per chicago-l.org). Whether North Shore trains used that track is not established.
 - Not found online: a 1950 or 1951 North Shore timetable.
+
+## Public timetable G-54, 5 June 1949 (reprinted May 1950)
+
+Supplied by the project owner as a scan (not committed). It is the timetable in force on the
+default date of 6 June 1950. What it settles:
+
+- **Electroliners:** northbound 801, 803, 805, 807, 809; southbound 800, 802, 804, 808 (not
+  Sundays), 818 (Sundays only), 806 (only while Daylight Saving Time is in force) and 816
+  (only while it is not). About two hours end to end. Transcribed in `web/timetable.json`.
+- **Chicago stops, northbound:** Roosevelt Road, Adams and Wabash, Madison and Wabash,
+  Randolph and Wabash, Clark and Lake, Merchandise Mart, Grand Avenue, Chicago Avenue,
+  Belmont Avenue, Wilson Avenue, Howard Street. **Southbound** the Loop stops are Randolph
+  and Wells, Madison and Wells, Quincy and Wells, LaSalle and Van Buren, Dearborn-State-Van
+  Buren, then Roosevelt Road: trains went round the Loop counter-clockwise.
+- **Electroliners did not stop** at Dempster Street or Harmswoods (Harmswoods was served by
+  the Mundelein trains only); their next stop north of Howard Street was North Chicago
+  Junction (some days only) or Waukegan (Edison Court).
+- **Times are Chicago time;** Wisconsin stayed on Central Standard Time all year.
+- The route map in the folder shows the Skokie Valley and Shore Line routes and the
+  Libertyville-Mundelein branch, with every station named.
+
+## CTA trains on the 'L' in June 1950 (web research, December 2026)
+
+For the computer-driven trains to come. Sources: chicago-l.org, and CTA documents scanned at
+irm-cta.org (annual report for 1950, Transit News, employees' guide of July 1949, the
+"Rapid Transit Cars" sheet of 23 May 1951 with side elevations of every car type).
+
+- **No 6000-series cars were in Chicago on 6 June 1950.** The first arrived in August 1950 and
+  entered regular service on the Logan Square branch on 17 September 1950; Ravenswood had
+  them for all base service by spring 1951, North-South by 1952.
+- **North-South route** (Howard to Englewood and Jackson Park, by the State Street subway):
+  steel 4000-series cars only, in pairs, trains of up to eight cars; brown body, orange through
+  the windows, grey roof in 1950 (green and cream came from 1951-52). Third rail throughout.
+- **Ravenswood and Evanston Express:** wooden cars only in June 1950 (brown and orange).
+  The four articulated 5001-5004 worked the Linden-Howard shuttle off-peak.
+- **Loop:** both tracks ran counter-clockwise (1913-1969). Outer track: Ravenswood, Evanston
+  Express and the North Shore Line. Inner track: Lake, Garfield Park, Douglas Park, Logan
+  Square-Humboldt Park, all wooden cars.
+- **A/B skip-stop** since 1 August 1949 on North-South and Ravenswood, about 6 a.m. to 7 p.m.
+  Monday to Saturday. Grand Avenue on the North Side stayed open (Ravenswood "A" stop).
+- **Four tracks from Chicago Avenue to Armitage** in 1950. Today's two are the inner pair (2 and
+  3); the outer pair (1 and 4) was taken out of service in 1976. North Shore and Ravenswood
+  trains probably used the outer pair; north of Armitage the subway trains used the inner pair.
+- **Car dimensions** (CTA sheet): 4000-series 48 ft long, 8 ft 8 in to 8 ft 10 in wide, 12 ft 3.5 in
+  high, truck centres 33 ft 8 in. "Baldies" (4001-4250): end doors, a centre door, smooth steel
+  roof. "Plushies" (4251-4455): end doors only, 13 windows, canvas roof with a pole each end.
+- **Not found:** headways and scheduled train lengths for 1949-51. Any intervals used will be
+  assumed.
