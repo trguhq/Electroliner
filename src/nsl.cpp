@@ -346,6 +346,12 @@ void nsl_reset(Nsl& c, const RouteData& rd, double clock, int weekday, bool dst,
     c.on = on;
     nsl_step(c, rd, clock, weekday, dst);                  // every train where the timetable has it at this moment
 }
+bool nsl_train(const Nsl& c, int k, double& front, int& dir, double& v, double& len) {
+    const NslTrain& t = c.trains[k];
+    if (!c.on || !t.live) return false;
+    front = t.s; dir = t.dir; v = t.v; len = len_of(t);
+    return true;
+}
 int nsl_car_count(const Nsl& c, int train) { return c.on && c.trains[train].live && !c.trains[train].electro ? c.trains[train].cars : 0; }
 bool nsl_electroliner(const Nsl& c, int train, double* s, int* dir) {
     const NslTrain& t = c.trains[train];

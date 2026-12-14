@@ -742,7 +742,6 @@ static void build_roads(MeshBuilder& mb, MeshBuilder& lt, const World& w, int id
 // Chicago's signals of the time stood on posts at the corners, each with a head showing all four
 // ways (ASSUMED colours: the posts dark green, the heads olive). The lit lamps are drawn by the
 // simulation as the signal's phase turns. A stop sign is the yellow octagon of before 1954.
-static const double SIGNAL_POST_H = 3.1, SIGNAL_HEAD_H = 1.0, SIGNAL_HEAD_W = 0.36;
 static void octagon(MeshBuilder& mb, V3 c, V3 n, double r, Col col) {
     V3 x = normalize(cross(V3{0, 1, 0}, n)), y = {0, 1, 0};
     u32 v0 = mb.vert(c, n, col);

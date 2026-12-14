@@ -686,3 +686,26 @@ traced elm groves and rows.
 - The trains' headlights and red rear markers burn by day as well as by night.
 - The Electroliner's side panels and glass beside the windscreen now follow the nose's lean;
   the panel at the corner stood up to 11 cm proud of the shell at the rear end.
+
+## Street traffic (December 2026)
+
+- Each through street has slots for vehicles every 45 m (main streets), 65 m, 100 m or 150 m
+  (side streets), each way. How many carry a vehicle follows the hour (ASSUMED curves: weekday
+  rush hours at 8 and 5; a quieter Saturday; Sunday afternoons), the kind of street, and how
+  built up it is (buildings within 120 m). A slot fills or empties only when it comes round
+  the end of its street, so vehicles do not appear or vanish in sight; a new run sets them all.
+- What a slot carries, also by street: mostly late-1940s sedans in six colours; pickups (more
+  in the country), tractor-trailers on main roads, dump trucks, city buses on main streets in
+  town (ASSUMED green and cream), police cars (ASSUMED black with white doors and a red roof
+  lamp; about a third flashing) and now and then a fire engine on a call, lamp flashing. No
+  sound yet.
+- Vehicles keep their distance, wait at a red light (and an amber they can stop for), stop at
+  a stop sign before going on, stop for lowered gates, and wait where a street crosses our
+  tracks without gates while any train is near. A fire engine or police car with its lamp
+  going slows at junctions but does not stop.
+- Signals run a fixed 60 s cycle (ASSUMED: 27 s green, 3 s amber each way), each junction with
+  its own offset. The lamps on each face of the four corner heads show the colour for the
+  street they face, day and night.
+- Gates now come down for every North Shore train, not only the one being driven.
+- North Shore trains stop at Roosevelt Road going south: the end of their service. The 'L'
+  carries on south of it.

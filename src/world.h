@@ -11,6 +11,7 @@ const double FAR_RADIUS = 7000.0, FAR_REACH = 1250.0;   // distant ground: how f
 const int TILE_CELLS = 16;
 const double STRIP_HALF = 95.0;      // the detailed ground follows the track out to here
 inline double third_rail_end() { return ROUTE_HOWARD + 4400.0; }   // third rail on the 'L' and out to about East Prairie Road (ASSUMED), overhead wire beyond
+const double SIGNAL_POST_H = 3.1, SIGNAL_HEAD_H = 1.0, SIGNAL_HEAD_W = 0.36;     // a street traffic signal's post and its four-way head
 const double WIRE_HEIGHT = 6.3;      // ASSUMED contact wire height above the rail
 const double TRACK_SPACING = 3.96;   // ASSUMED 13 ft track centres; second track on the left
 

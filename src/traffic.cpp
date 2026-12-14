@@ -2,9 +2,25 @@
 // distance, and stop for a grade crossing whose protection is working.
 #include "sim.h"
 
-struct TPath { int first, n; double len; int ncross; double crossD[4]; int crossI[4]; };
-struct Car { int path, dir, colour; double d, v, vmax; };
-struct Traffic { int npaths; TPath* paths; float* cum; float* h; float* s; int ncars; Car* cars; Mesh mesh[6], glow; };      // s: each point's distance along the line
+// Vehicles: six colours of sedan, then a pickup, a tractor and semi-trailer, a dump truck, a
+// city bus, a police car and a fire engine. Half-lengths for spacing and for the lamps.
+enum { V_PICKUP = 6, V_SEMI, V_DUMP, V_BUS, V_POLICE, V_FIRE, V_KINDS };
+static const double V_HALF[V_KINDS] = {2.42, 2.42, 2.42, 2.42, 2.42, 2.42, 2.65, 7.4, 3.5, 5.4, 2.42, 4.3};
+static const double V_LAMP_Y[V_KINDS] = {0.75, 0.75, 0.75, 0.75, 0.75, 0.75, 0.80, 1.05, 1.05, 0.95, 0.75, 1.05};
+struct TPath {
+    int first, n; double len; int kind, density;
+    int ncross; double crossD[6]; int crossI[6];                  // gated crossings of our line
+    int nrail; double railD[4], railS[4];                         // other places it crosses our tracks at grade
+    int ctl0, nctl;                                               // its traffic signals and stop signs, in order along it
+    int car0[2], ncar[2];                                         // its cars, each way
+    double s0, s1;                                                // the stretch of our line it runs beside
+};
+struct Car { int path, dir, kind; float u; bool on, beacon; int held; double d, v, vmax, wait; };
+struct Traffic {
+    int npaths; TPath* paths; float* cum; float* h; float* s;     // s: each point's distance along the line
+    int ncars; Car* cars; int* order; Mesh mesh[V_KINDS], glow[V_KINDS], beacon[V_KINDS];      // order: each street's cars, each way, sorted along their way
+    const SceneData* sc; double lastClock; int weekday;
+};
 
 static void box(MeshBuilder& mb, V3 lo, V3 hi, Col c) {
     V3 p[8];
@@ -41,7 +57,6 @@ static void car_shape(MeshBuilder& mb, Col c) {
     for (int sx = -1; sx <= 1; sx += 2) box(mb, V3{sx * 0.62 - 0.09, 0.66, -2.38}, V3{sx * 0.62 + 0.09, 0.84, -2.34}, rgb(0.95, 0.93, 0.80, 0));  // headlamps, lit after dark
 }
 static const Col CAR_COLOURS[6] = {{24, 24, 26, 255}, {92, 28, 30, 255}, {30, 58, 44, 255}, {34, 44, 78, 255}, {150, 150, 146, 255}, {196, 186, 150, 255}};
-static Mesh car_mesh(Col c) { MeshBuilder mb; car_shape(mb, c); return mb.finish(); }
 // a standing car as part of a larger mesh: at o, facing fwd
 void car_emit(MeshBuilder& mb, V3 o, V3 fwd, int colour) {
     MeshBuilder tmp;
@@ -57,10 +72,95 @@ void car_emit(MeshBuilder& mb, V3 o, V3 fwd, int colour) {
     tmp.v.release(); tmp.io.release(); tmp.ib.release();
 }
 
-// What a moving car's lamps add after dark: a glow round each headlamp, their light on
-// the road ahead, and two red tail lamps. -z is forward.
-static Mesh car_glow() {
+// ---- the other vehicles, in outline ----
+static void wheel(MeshBuilder& mb, double cx, double cz, double r, int sx, double halfW) {
+    const int S = 10; Col tyre = rgb(0.07, 0.07, 0.07);
+    u32 v = mb.vert(V3{sx * halfW, r, cz}, V3{(double)sx, 0, 0}, tyre);
+    for (int k = 0; k <= S; k++) { double a = 2 * PI * k / S; mb.vert(V3{sx * halfW, r + r * m_sin(a), cz + r * m_cos(a)}, V3{(double)sx, 0, 0}, tyre); }
+    for (int k = 0; k < S; k++) mb.tri(v, v + 1 + (u32)k, v + 2 + (u32)k);
+    (void)cx;
+}
+static void lamps(MeshBuilder& mb, double halfW, double y, double front) {
+    for (int sx = -1; sx <= 1; sx += 2) box(mb, V3{sx * (halfW - 0.26) - 0.09, y - 0.09, front - 0.04}, V3{sx * (halfW - 0.26) + 0.09, y + 0.09, front}, rgb(0.95, 0.93, 0.80, 0));
+}
+static void glass_band(MeshBuilder& mb, double x0, double x1, double y0, double y1, double z0, double z1) {
+    Col g = rgb(0.10, 0.13, 0.15);
+    mb.quad(V3{x1 + 0.01, y0, z1}, V3{x1 + 0.01, y0, z0}, V3{x1 + 0.01, y1, z0}, V3{x1 + 0.01, y1, z1}, g);
+    mb.quad(V3{x0 - 0.01, y0, z0}, V3{x0 - 0.01, y0, z1}, V3{x0 - 0.01, y1, z1}, V3{x0 - 0.01, y1, z0}, g);
+}
+static Mesh vehicle_mesh(int kind) {
     MeshBuilder mb;
+    Col tyre = rgb(0.07, 0.07, 0.07); (void)tyre;
+    if (kind < 6 || kind == V_POLICE) {
+        car_shape(mb, kind == V_POLICE ? rgb(0.08, 0.08, 0.09) : CAR_COLOURS[kind]);
+        if (kind == V_POLICE) {                                                     // ASSUMED: a black car, white doors, a red lamp on the roof
+            for (int sx = -1; sx <= 1; sx += 2) box(mb, V3{sx * 0.885 - 0.01, 0.40, -0.55}, V3{sx * 0.885 + 0.01, 0.90, 1.05}, rgb(0.85, 0.85, 0.82));
+            box(mb, V3{-0.12, 1.56, 0.30}, V3{0.12, 1.74, 0.54}, rgb(0.70, 0.08, 0.06));
+        }
+    } else if (kind == V_PICKUP) {                                                  // cab forward, open bed behind
+        Col c = rgb(0.20, 0.30, 0.22);
+        box(mb, V3{-0.92, 0.36, -2.65}, V3{0.92, 1.00, -0.45}, c);                  // bonnet and front
+        box(mb, V3{-0.92, 0.36, -0.45}, V3{0.92, 1.95, 0.75}, c);                   // cab
+        glass_band(mb, -0.92, 0.92, 1.30, 1.80, -0.35, 0.60);
+        box(mb, V3{-0.84, 1.30, -0.47}, V3{0.84, 1.80, -0.45}, rgb(0.10, 0.13, 0.15));
+        box(mb, V3{-0.95, 0.55, 0.80}, V3{0.95, 0.72, 2.65}, rgb(0.25, 0.20, 0.15));  // bed floor
+        for (int sx = -1; sx <= 1; sx += 2) box(mb, V3{sx * 0.95 - 0.05, 0.72, 0.80}, V3{sx * 0.95 + 0.05, 1.25, 2.65}, c);
+        box(mb, V3{-0.95, 0.72, 2.60}, V3{0.95, 1.25, 2.65}, c);
+        for (int sx = -1; sx <= 1; sx += 2) { wheel(mb, 0, -1.75, 0.38, sx, 0.94); wheel(mb, 0, 1.80, 0.38, sx, 0.94); }
+        lamps(mb, 0.92, 0.80, -2.65);
+    } else if (kind == V_SEMI) {                                                    // tractor with a long nose, and a box trailer
+        Col c = rgb(0.62, 0.16, 0.10), trailer = rgb(0.72, 0.72, 0.68);
+        box(mb, V3{-1.05, 0.55, -7.40}, V3{1.05, 1.55, -5.20}, c);                  // nose
+        box(mb, V3{-1.15, 0.55, -5.20}, V3{1.15, 2.75, -3.80}, c);                  // cab
+        glass_band(mb, -1.15, 1.15, 1.95, 2.55, -5.10, -4.20);
+        box(mb, V3{-0.98, 1.95, -5.22}, V3{0.98, 2.55, -5.20}, rgb(0.10, 0.13, 0.15));
+        box(mb, V3{-0.95, 0.55, -3.80}, V3{0.95, 0.95, -1.80}, rgb(0.15, 0.15, 0.15));   // chassis under the coupling
+        box(mb, V3{-1.25, 1.15, -3.20}, V3{1.25, 3.95, 7.40}, trailer);             // trailer
+        for (int sx = -1; sx <= 1; sx += 2) { wheel(mb, 0, -6.4, 0.50, sx, 1.08); wheel(mb, 0, -2.6, 0.50, sx, 1.08); wheel(mb, 0, 5.4, 0.50, sx, 1.12); wheel(mb, 0, 6.5, 0.50, sx, 1.12); }
+        lamps(mb, 1.05, 1.05, -7.40);
+    } else if (kind == V_DUMP) {
+        Col c = rgb(0.30, 0.34, 0.30), body = rgb(0.80, 0.52, 0.12);
+        box(mb, V3{-1.10, 0.60, -3.50}, V3{1.10, 1.60, -2.10}, c);                  // nose
+        box(mb, V3{-1.20, 0.60, -2.10}, V3{1.20, 2.65, -0.90}, c);                  // cab
+        glass_band(mb, -1.20, 1.20, 1.85, 2.45, -2.00, -1.10);
+        box(mb, V3{-1.04, 1.85, -2.12}, V3{1.04, 2.45, -2.10}, rgb(0.10, 0.13, 0.15));
+        box(mb, V3{-1.25, 1.10, -0.70}, V3{1.25, 2.55, 3.50}, body);                // the dump body
+        box(mb, V3{-1.10, 0.60, -0.90}, V3{1.10, 1.10, 3.40}, rgb(0.15, 0.15, 0.15));
+        for (int sx = -1; sx <= 1; sx += 2) { wheel(mb, 0, -2.7, 0.52, sx, 1.12); wheel(mb, 0, 1.6, 0.52, sx, 1.16); wheel(mb, 0, 2.8, 0.52, sx, 1.16); }
+        lamps(mb, 1.10, 1.05, -3.50);
+    } else if (kind == V_BUS) {                                                     // ASSUMED livery: green below the windows, cream above
+        Col lo = rgb(0.18, 0.36, 0.22), hi = rgb(0.86, 0.82, 0.66);
+        box(mb, V3{-1.26, 0.45, -5.40}, V3{1.26, 1.45, 5.40}, lo);
+        box(mb, V3{-1.26, 1.45, -5.40}, V3{1.26, 3.00, 5.40}, hi);
+        box(mb, V3{-1.10, 3.00, -5.10}, V3{1.10, 3.12, 5.10}, hi);
+        glass_band(mb, -1.26, 1.26, 1.65, 2.45, -4.60, 4.90);
+        box(mb, V3{-1.10, 1.50, -5.42}, V3{1.10, 2.55, -5.40}, rgb(0.10, 0.13, 0.15));   // windscreen
+        box(mb, V3{-0.80, 2.70, -5.43}, V3{0.80, 2.92, -5.40}, rgb(0.92, 0.90, 0.80, 0)); // destination sign, lit
+        for (int sx = -1; sx <= 1; sx += 2) { wheel(mb, 0, -3.6, 0.50, sx, 1.27); wheel(mb, 0, 3.4, 0.50, sx, 1.27); }
+        lamps(mb, 1.26, 0.95, -5.40);
+    } else {                                                                        // a fire engine: a red pumper with a ladder
+        Col c = rgb(0.72, 0.08, 0.06), chrome = rgb(0.75, 0.76, 0.78);
+        box(mb, V3{-1.10, 0.60, -4.30}, V3{1.10, 1.70, -2.90}, c);
+        box(mb, V3{-1.20, 0.60, -2.90}, V3{1.20, 2.50, -1.60}, c);
+        glass_band(mb, -1.20, 1.20, 1.80, 2.35, -2.80, -1.80);
+        box(mb, V3{-1.04, 1.80, -2.92}, V3{1.04, 2.35, -2.90}, rgb(0.10, 0.13, 0.15));
+        box(mb, V3{-1.25, 0.60, -1.60}, V3{1.25, 2.05, 4.30}, c);
+        for (int sx = -1; sx <= 1; sx += 2) box(mb, V3{sx * 0.55 - 0.05, 2.30, -2.50}, V3{sx * 0.55 + 0.05, 2.40, 4.50}, chrome);   // the ladder's rails
+        for (int k = 0; k < 14; k++) box(mb, V3{-0.55, 2.30, -2.40 + k * 0.5}, V3{0.55, 2.38, -2.36 + k * 0.5}, chrome);
+        box(mb, V3{-0.15, 2.50, -2.40}, V3{0.15, 2.72, -2.10}, rgb(0.70, 0.08, 0.06));        // the red lamp on the cab
+        for (int sx = -1; sx <= 1; sx += 2) { wheel(mb, 0, -3.2, 0.52, sx, 1.12); wheel(mb, 0, 2.8, 0.52, sx, 1.22); }
+        lamps(mb, 1.10, 1.05, -4.30);
+    }
+    if (kind == V_PICKUP || kind >= V_SEMI) {
+        box(mb, V3{-1.0, 0.45, -V_HALF[kind] - 0.08}, V3{1.0, 0.58, -V_HALF[kind]}, rgb(0.60, 0.60, 0.60));   // front bumper
+    }
+    return mb.finish();
+}
+// What a moving vehicle's lamps add after dark: a glow round each headlamp, their light on the
+// road ahead, and two red tail lamps. -z is forward.
+static Mesh vehicle_glow(int kind) {
+    MeshBuilder mb;
+    double hl = V_HALF[kind], y = V_LAMP_Y[kind], hw = kind < 6 || kind == V_POLICE ? 0.62 : 0.80;
     auto halo = [&](V3 c, double r, Col col, double strength, double facing) {
         Col in = col, out = col; in.a = (u8)(strength * 255); out.a = 0;
         V3 n = {0, 0, facing};
@@ -69,12 +169,12 @@ static Mesh car_glow() {
         for (int k = 0; k < 12; k++) mb.tri(v, v + 1 + (u32)k, v + 2 + (u32)k, true);
     };
     for (int sx = -1; sx <= 1; sx += 2) {
-        halo(V3{sx * 0.62, 0.75, -2.40}, 0.42, rgb(1.0, 0.93, 0.70), 0.85, -1); halo(V3{sx * 0.62, 0.75, -2.41}, 0.12, rgb(1.0, 0.97, 0.85), 1.0, -1);
-        halo(V3{sx * 0.70, 0.72, 2.44}, 0.16, rgb(1.0, 0.10, 0.06), 0.9, 1);
+        halo(V3{sx * hw, y, -hl - 0.02}, 0.42, rgb(1.0, 0.93, 0.70), 0.85, -1); halo(V3{sx * hw, y, -hl - 0.03}, 0.12, rgb(1.0, 0.97, 0.85), 1.0, -1);
+        halo(V3{sx * (hw + 0.08), y - 0.03, hl + 0.04}, 0.16, rgb(1.0, 0.10, 0.06), 0.9, 1);
     }
     const int N = 8;                                                              // the beams on the road
     for (int k = 0; k < N; k++) {
-        double u0 = (double)k / N, u1 = (double)(k + 1) / N, z0 = -2.6 - 30 * u0, z1 = -2.6 - 30 * u1, w0 = 0.9 + 3.2 * u0, w1 = 0.9 + 3.2 * u1;
+        double u0 = (double)k / N, u1 = (double)(k + 1) / N, z0 = -hl - 0.2 - 30 * u0, z1 = -hl - 0.2 - 30 * u1, w0 = 0.9 + 3.2 * u0, w1 = 0.9 + 3.2 * u1;
         Col c0 = rgb(1.0, 0.92, 0.70, 0.26 * (1 - u0) * (1 - u0)), c1 = rgb(1.0, 0.92, 0.70, 0.26 * (1 - u1) * (1 - u1));
         V3 n = {0, 1, 0};
         u32 v = mb.vert(V3{-w0, 0.06, z0}, n, c0); mb.vert(V3{w0, 0.06, z0}, n, c0); mb.vert(V3{w1, 0.06, z1}, n, c1); mb.vert(V3{-w1, 0.06, z1}, n, c1);
@@ -82,32 +182,99 @@ static Mesh car_glow() {
     }
     return mb.finish();
 }
-const Mesh& traffic_glow(const Traffic& t) { return t.glow; }
+// the flashing red lamp on a police car or a fire engine, when it is lit
+static Mesh beacon_glow(int kind) {
+    MeshBuilder mb;
+    V3 c = kind == V_FIRE ? V3{0, 2.62, -2.25} : V3{0, 1.66, 0.42};
+    for (int f = -1; f <= 1; f += 2) {
+        auto halo = [&](double r, double strength) {
+            Col in = rgb(1.0, 0.12, 0.06), out = in; in.a = (u8)(strength * 255); out.a = 0;
+            V3 n = {0, 0, (double)f};
+            u32 v = mb.vert(c, n, in);
+            for (int k = 0; k <= 12; k++) { double a = 2 * PI * k / 12; mb.vert(c + V3{r * m_cos(a), r * m_sin(a), 0}, n, out); }
+            for (int k = 0; k < 12; k++) mb.tri(v, v + 1 + (u32)k, v + 2 + (u32)k, true);
+        };
+        halo(0.9, 0.75); halo(0.25, 1.0);
+    }
+    return mb.finish();
+}
+
+// ---- how much traffic: by the hour, the kind of street and how built up it is ----
+// ASSUMED shapes: the weekday rush hours, a quieter Saturday, Sunday afternoons out.
+static const float DEMAND_WEEK[24] = {0.12f, 0.08f, 0.06f, 0.05f, 0.06f, 0.15f, 0.40f, 0.85f, 1.00f, 0.75f, 0.60f, 0.62f, 0.70f, 0.66f, 0.62f, 0.70f, 0.90f, 1.00f, 0.80f, 0.55f, 0.42f, 0.33f, 0.25f, 0.18f};
+static const float DEMAND_SAT[24] = {0.15f, 0.10f, 0.07f, 0.05f, 0.05f, 0.08f, 0.18f, 0.32f, 0.45f, 0.58f, 0.68f, 0.72f, 0.74f, 0.72f, 0.70f, 0.68f, 0.66f, 0.62f, 0.55f, 0.50f, 0.45f, 0.38f, 0.30f, 0.22f};
+static const float DEMAND_SUN[24] = {0.15f, 0.10f, 0.07f, 0.05f, 0.04f, 0.05f, 0.08f, 0.14f, 0.24f, 0.34f, 0.42f, 0.48f, 0.55f, 0.60f, 0.62f, 0.62f, 0.60f, 0.55f, 0.48f, 0.40f, 0.32f, 0.26f, 0.20f, 0.15f};
+static double demand(double clock, int weekday) {
+    const float* d = weekday == 0 ? DEMAND_SUN : weekday == 6 ? DEMAND_SAT : DEMAND_WEEK;
+    double h = clock / 3600; h -= 24 * m_floor(h / 24);
+    int a = (int)h % 24, b = (a + 1) % 24; double f = h - m_floor(h);
+    return d[a] + (d[b] - d[a]) * f;
+}
+static double share(const TPath& p) {
+    double kf = p.kind <= 0 ? 1.0 : p.kind == 1 ? 0.75 : p.kind == 2 ? 0.5 : 0.32;
+    return kf * (0.25 + 0.75 * p.density / 255.0);
+}
+// what a slot on a street carries: mostly sedans; trucks, buses on the main streets of town
+static int vehicle_kind(const TPath& p, double r, double r2) {
+    bool main = p.kind <= 1, town = p.density > 90;
+    double bus = main && town ? 0.07 : 0, semi = main ? (town ? 0.04 : 0.08) : 0.0, dump = 0.025, pickup = town ? 0.07 : 0.18, police = 0.015, fire = 0.004;
+    double x = r;
+    if ((x -= fire) < 0) return V_FIRE;
+    if ((x -= police) < 0) return V_POLICE;
+    if ((x -= bus) < 0) return V_BUS;
+    if ((x -= semi) < 0) return V_SEMI;
+    if ((x -= dump) < 0) return V_DUMP;
+    if ((x -= pickup) < 0) return V_PICKUP;
+    return (int)(r2 * 5.99);
+}
+
+// A signalled junction runs a fixed cycle (ASSUMED 60 s): one street green 27 s, amber 3 s,
+// then the other. Junctions are not linked; each has its own offset.
+int traffic_signal(int junction, int axis, double clock) {
+    const double C = 60;
+    double t = clock + hash2(junction, 77) * C + (axis ? C / 2 : 0);
+    t -= C * m_floor(t / C);
+    return t < 27 ? 0 : t < 30 ? 1 : 2;
+}
+
+const Mesh& traffic_glow(const Traffic& t, int i) { return t.glow[t.cars[i].kind]; }
+const Mesh* traffic_beacon(const Traffic& t, int i, double clock) {
+    const Car& c = t.cars[i];
+    if (!c.beacon) return nullptr;
+    double ph = clock * 1.6 + c.u * 7; ph -= m_floor(ph);
+    return ph < 0.5 ? &t.beacon[c.kind] : nullptr;
+}
+bool traffic_active(const Traffic& t, int i) { return t.cars[i].on; }
+
 Traffic* traffic_create(const World& w) {
     const SceneData& sc = *w.scene; const RouteData& rd = *w.route;
     Traffic* t = (Traffic*)el_alloc(sizeof(Traffic));
     memset((void*)t, 0, sizeof(Traffic));
+    t->sc = &sc;
     t->npaths = sc.npaths;
     t->paths = (TPath*)el_alloc(sizeof(TPath) * (usize)(sc.npaths + 1));
     int total = 0;
     for (int i = 0; i < sc.npaths; i++) total += sc.paths[i].n;
     t->cum = (float*)el_alloc(sizeof(float) * (usize)(total + 1)); t->h = (float*)el_alloc(sizeof(float) * (usize)(total + 1));
     t->s = (float*)el_alloc(sizeof(float) * (usize)(total + 1));
+    float* lat = (float*)el_alloc(sizeof(float) * (usize)(total + 1));
     for (int i = 0; i < sc.npaths; i++)
         for (int k = 0; k < sc.paths[i].n; k++) {
             const float* q = sc.ppts + (sc.paths[i].first + k) * 3; double s_, lat_;
-            route_locate(rd, q[0], q[1], s_, lat_); t->s[sc.paths[i].first + k] = (float)s_;
+            route_locate(rd, q[0], q[1], s_, lat_); t->s[sc.paths[i].first + k] = (float)s_; lat[sc.paths[i].first + k] = (float)lat_;
         }
-    int want = 0;
+    int want = 0, ci = 0;
     for (int i = 0; i < sc.npaths; i++) {
         TPath& p = t->paths[i];
-        p.first = sc.paths[i].first; p.n = sc.paths[i].n; p.ncross = 0;
+        p.first = sc.paths[i].first; p.n = sc.paths[i].n; p.ncross = 0; p.nrail = 0;
+        p.kind = sc.paths[i].kind; p.density = sc.paths[i].density;
         const float* q = sc.ppts + p.first * 3;
-        double len = 0;
+        double len = 0; p.s0 = 1e30; p.s1 = -1e30;
         for (int k = 0; k < p.n; k++) {
             if (k) len += m_sqrt((q[k * 3] - q[k * 3 - 3]) * (q[k * 3] - q[k * 3 - 3]) + (q[k * 3 + 1] - q[k * 3 - 2]) * (q[k * 3 + 1] - q[k * 3 - 2]));
             t->cum[p.first + k] = (float)len;
             t->h[p.first + k] = (float)world_road_ground(w, q[k * 3], q[k * 3 + 1]);
+            p.s0 = m_min(p.s0, (double)t->s[p.first + k]); p.s1 = m_max(p.s1, (double)t->s[p.first + k]);
         }
         p.len = len;
         // a bridge that is not over our track: level between its ends
@@ -124,63 +291,162 @@ Traffic* traffic_create(const World& w) {
             if (!over && b > a) for (int j = a; j <= b; j++) t->h[p.first + j] = t->h[p.first + a] + (t->h[p.first + b] - t->h[p.first + a]) * (j - a) / (b - a);
             k = e;
         }
-        for (int c = 0; c < sc.ncross && p.ncross < 4; c++) {
+        for (int c = 0; c < sc.ncross && p.ncross < 6; c++) {
             V3 cp = route_frame(rd, sc.cross[c].s).p;
             double best = 1e30; int bk = 0;
             for (int k = 0; k < p.n; k++) { double d = (q[k * 3] - cp.x) * (q[k * 3] - cp.x) + (q[k * 3 + 1] - cp.z) * (q[k * 3 + 1] - cp.z); if (d < best) { best = d; bk = k; } }
             if (best < 12 * 12) { p.crossD[p.ncross] = t->cum[p.first + bk]; p.crossI[p.ncross++] = c; }
         }
-        want += 2 * ((int)(len / 170) + 1);
+        // Where else the street crosses our tracks at their level (no gates: a city street across
+        // the line, a crossing in Milwaukee): cars wait there while a train is near.
+        for (int k = 1; k < p.n && p.nrail < 4; k++) {
+            int a = p.first + k - 1, b = p.first + k;
+            double sm = (t->s[a] + t->s[b]) * 0.5, mid = (route_left(rd, sm)) * 0.5;
+            if ((lat[a] - mid) * (lat[b] - mid) > 0 || m_abs(t->s[a] - t->s[b]) > 40) continue;
+            double rail = route_frame(rd, sm).p.y;
+            if (m_abs((t->h[a] + t->h[b]) * 0.5 - rail) > 1.5) continue;              // over or under it on a bridge
+            bool gated = false;
+            for (int c = 0; c < p.ncross; c++) if (m_abs(p.crossD[c] - t->cum[a]) < 30) gated = true;
+            if (gated) continue;
+            p.railD[p.nrail] = t->cum[a]; p.railS[p.nrail++] = sm;
+        }
+        // its controls
+        p.ctl0 = ci; p.nctl = 0;
+        while (ci < sc.ntctls && sc.tctls[ci].path < i) ci++;
+        p.ctl0 = ci;
+        while (ci < sc.ntctls && sc.tctls[ci].path == i) { ci++; p.nctl++; }
+        double spacing = p.kind <= 0 ? 45 : p.kind == 1 ? 65 : p.kind == 2 ? 100 : 150;
+        want += 2 * ((int)(len / spacing) + 1);
     }
     t->cars = (Car*)el_alloc(sizeof(Car) * (usize)(want + 1));
-    for (int i = 0; i < sc.npaths; i++)
+    for (int i = 0; i < sc.npaths; i++) {
+        TPath& p = t->paths[i];
+        double spacing = p.kind <= 0 ? 45 : p.kind == 1 ? 65 : p.kind == 2 ? 100 : 150;
         for (int dir = -1; dir <= 1; dir += 2) {
-            int n = (int)(t->paths[i].len / 170) + 1;
+            int n = (int)(p.len / spacing) + 1, side = dir > 0;
+            p.car0[side] = t->ncars; p.ncar[side] = n;
             for (int k = 0; k < n; k++) {
                 Car& c = t->cars[t->ncars];
-                c.path = i; c.dir = dir; c.colour = (int)(hash2(i * 7 + k, dir + 5) * 5.99);
-                c.d = t->paths[i].len * (k + hash2(i + 100, k * 3 + dir)) / n; c.vmax = 9.5 + 4 * hash2(i + 300, k + dir * 17); c.v = c.vmax;
+                memset((void*)&c, 0, sizeof(Car));
+                c.path = i; c.dir = dir; c.u = (float)hash2(i * 13 + k, dir + 41);
+                c.kind = vehicle_kind(p, hash2(i * 7 + k, dir + 5), hash2(i * 3 + k, dir + 9));
+                c.beacon = (c.kind == V_FIRE) || (c.kind == V_POLICE && hash2(i, k * 5 + dir) < 0.35);      // most police cars about their rounds; a fire engine is answering a call
+                c.d = p.len * (k + 0.5 * hash2(i + 100, k * 3 + dir)) / n;
+                if (dir < 0) c.d = p.len - c.d;                                                           // in order along their way
+                double v = c.kind == V_SEMI || c.kind == V_DUMP || c.kind == V_BUS ? 9.0 : 11.0;
+                if (p.kind >= 3) v *= 0.75;
+                c.vmax = v + 3 * hash2(i + 300, k + dir * 17); c.v = c.vmax; c.held = -1;
                 t->ncars++;
             }
         }
-    for (int i = 0; i < 6; i++) t->mesh[i] = car_mesh(CAR_COLOURS[i]);
-    t->glow = car_glow();
+    }
+    t->order = (int*)el_alloc(sizeof(int) * (usize)(t->ncars + 1));
+    for (int i = 0; i < t->ncars; i++) t->order[i] = i;
+    for (int k = 0; k < V_KINDS; k++) { t->mesh[k] = vehicle_mesh(k); t->glow[k] = vehicle_glow(k); t->beacon[k] = k == V_POLICE || k == V_FIRE ? beacon_glow(k) : Mesh{}; }
+    t->lastClock = -1;
     return t;
 }
+// set which slots carry a vehicle at this hour: all at once (a new run), or a car leaving at the
+// end of its street and coming back on (as time goes by)
+static bool wanted(const Traffic& t, const Car& c, double dem) {
+    double w = dem * share(t.paths[c.path]);
+    if (c.kind == V_FIRE) w *= 0.6;
+    return c.u < w;
+}
+void traffic_reset(Traffic& t, double clock, int weekday) {
+    t.weekday = weekday; t.lastClock = clock;
+    double dem = demand(clock, weekday);
+    for (int i = 0; i < t.ncars; i++) { Car& c = t.cars[i]; c.on = wanted(t, c, dem); c.v = c.vmax; c.held = -1; c.wait = 0; }
+}
 
-void traffic_step(Traffic& t, const Crossing* cr, double dt) {
-    for (int i = 0; i < t.ncars; i++) {
-        Car& c = t.cars[i];
-        const TPath& p = t.paths[c.path];
-        double limit = c.vmax;
-        bool hard = false;
-        for (int k = 0; k < p.ncross; k++) {                 // a working crossing ahead
-            const Crossing& x = cr[p.crossI[k]];
-            if (!x.active && x.gate < 0.05) continue;
-            double toTrack = (p.crossD[k] - c.d) * c.dir;    // to the middle of the crossing
-            if (toTrack < 7) continue;                       // on the tracks already, or past: clear off
-            double dist = toTrack - 15;                      // to the stop line
-            double v = m_sqrt(2 * 2.4 * m_max(dist, 0));
-            if (c.v <= v + 1.5) limit = m_min(limit, v);     // stop at the line if we still can
-            else if (x.gate > 0.15) hard = true;             // too late for the line, but the gate is coming down: stop short of it anyway
+void traffic_step(Traffic& t, const Crossing* cr, const double* spans, int nspans, double clock, double trainS, double dt) {
+    if (t.lastClock < 0) traffic_reset(t, clock, t.weekday);
+    t.lastClock = clock;
+    const SceneData& sc = *t.sc;
+    double dem = demand(clock, t.weekday);
+    for (int pi = 0; pi < t.npaths; pi++) {
+        const TPath& p = t.paths[pi];
+        bool near = p.s1 > trainS - 4500 && p.s0 < trainS + 6000;
+        for (int side = 0; side < 2; side++) {
+            int* o = t.order + p.car0[side]; int n = p.ncar[side];
+            if (!near) { for (int m = 0; m < n; m++) { Car& c = t.cars[o[m]]; c.on = wanted(t, c, dem); } continue; }      // out of sight: as the hour has it
+            // keep them in order along their way (no one overtakes, so this is nearly sorted already),
+            // and note for each the vehicle in front of it
+            for (int a = 1; a < n; a++) {
+                int x = o[a]; double kx = t.cars[x].d * t.cars[x].dir; int b = a - 1;
+                while (b >= 0 && t.cars[o[b]].d * t.cars[o[b]].dir > kx) { o[b + 1] = o[b]; b--; }
+                o[b + 1] = x;
+            }
+            int lead = -1;
+            for (int m = n - 1; m >= 0; m--) {
+                int i = o[m];
+                Car& c = t.cars[i];
+                int front = lead;
+                if (c.on) lead = i;
+                if (!c.on) {                                                                // an empty slot: rides along unseen
+                    c.d += c.dir * c.vmax * dt;
+                    if (c.d > p.len || c.d < 0) { c.d = c.d > p.len ? c.d - p.len : c.d + p.len; c.on = wanted(t, c, dem); c.held = -1; }
+                    continue;
+                }
+                double limit = c.vmax, half = V_HALF[c.kind];
+                bool hard = false, urgent = c.beacon;
+                for (int k = 0; k < p.ncross; k++) {                 // a working crossing ahead
+                    const Crossing& x = cr[p.crossI[k]];
+                    if (!x.active && x.gate < 0.05) continue;
+                    double toTrack = (p.crossD[k] - c.d) * c.dir;    // to the middle of the crossing
+                    if (toTrack < 7) continue;                       // on the tracks already, or past: clear off
+                    double dist = toTrack - 13 - half;               // to the stop line
+                    double v = m_sqrt(2 * 2.4 * m_max(dist, 0));
+                    if (c.v <= v + 1.5) limit = m_min(limit, v);     // stop at the line if we still can
+                    else if (x.gate > 0.15) hard = true;             // too late for the line, but the gate is coming down: stop short of it anyway
+                }
+                for (int k = 0; k < p.nrail; k++) {                  // a train near an ungated crossing of our tracks
+                    double toTrack = (p.railD[k] - c.d) * c.dir;
+                    if (toTrack < 6 || toTrack > 120) continue;
+                    bool train = false;
+                    for (int j = 0; j < nspans; j++) if (p.railS[k] > spans[j * 2] && p.railS[k] < spans[j * 2 + 1]) train = true;
+                    if (train) limit = m_min(limit, m_sqrt(2 * 2.6 * m_max(toTrack - 9 - half, 0)));
+                }
+                for (int k = 0; k < p.nctl; k++) {                   // the next signal or stop sign
+                    const SceneTCtl& tc = sc.tctls[p.ctl0 + k];
+                    double ahead = (tc.d - c.d) * c.dir;
+                    if (ahead < 0) { if (c.held == p.ctl0 + k) c.held = -1; continue; }
+                    if (ahead > 90) continue;
+                    const SceneJunction& J = sc.junctions[tc.junction];
+                    double line = ahead - (tc.axis ? J.aw : J.bw) - 3.0 - half;   // to the stop line, before the cross street
+                    if (line < -2) continue;                          // already in the junction: carry on through
+                    if (urgent) { limit = m_min(limit, 7.0); break; }
+                    if (tc.kind == 1) {                               // stop sign: stop, wait a moment, go
+                        if (c.held == p.ctl0 + k) break;
+                        limit = m_min(limit, m_sqrt(2 * 2.6 * m_max(line, 0)));
+                        if (line < 1.5 && c.v < 0.3) { c.wait += dt; if (c.wait > 1.2 + c.u) { c.held = p.ctl0 + k; c.wait = 0; } }
+                    } else {                                          // signal
+                        int st = traffic_signal(tc.junction, tc.axis, clock);
+                        bool canStop = c.v * c.v / (2 * 3.0) < line;
+                        if (st == 2 || (st == 1 && canStop)) limit = m_min(limit, m_sqrt(2 * 2.6 * m_max(line, 0)));
+                    }
+                    break;
+                }
+                if (hard) limit = m_max(c.v - 7.0 * dt, 0);
+                if (front >= 0) {                                    // the vehicle in front
+                    const Car& f = t.cars[front];
+                    double gap = (f.d - c.d) * c.dir - V_HALF[f.kind] - half;
+                    if (gap < 70) limit = m_min(limit, m_sqrt(2 * 2.4 * m_max(gap - 3.5, 0)));
+                }
+                c.v = c.v > limit ? m_max(limit, c.v - 6.0 * dt) : m_min(c.v + 1.3 * dt, limit);
+                c.d += c.dir * c.v * dt;
+                if (c.d > p.len || c.d < 0) {                        // off the end of its street: round again, if the hour still wants it
+                    c.d = c.d > p.len ? c.d - p.len : c.d + p.len; c.held = -1;
+                    c.on = wanted(t, c, dem);
+                }
+            }
         }
-        if (hard) limit = m_max(c.v - 7.0 * dt, 0);
-        for (int j = 0; j < t.ncars; j++) {                  // the car in front
-            const Car& o = t.cars[j];
-            if (j == i || o.path != c.path || o.dir != c.dir) continue;
-            double gap = (o.d - c.d) * c.dir;
-            if (gap > 0 && gap < 70) limit = m_min(limit, m_sqrt(2 * 2.4 * m_max(gap - 8, 0)));
-        }
-        c.v = c.v > limit ? limit : m_min(c.v + 1.3 * dt, limit);
-        c.d += c.dir * c.v * dt;
-        if (c.d > p.len) c.d -= p.len;
-        if (c.d < 0) c.d += p.len;
     }
 }
 
 int traffic_count(const Traffic& t) { return t.ncars; }
 double traffic_car_speed(const Traffic& t, int i) { return t.cars[i].v; }
-const Mesh& traffic_mesh(const Traffic& t, int i) { return t.mesh[t.cars[i].colour]; }
+const Mesh& traffic_mesh(const Traffic& t, int i) { return t.mesh[t.cars[i].kind]; }
 // where car i is: its position on the road, and the way it faces
 double traffic_car_s(const Traffic& t, int i) {
     const Car& c = t.cars[i]; const TPath& p = t.paths[c.path];
@@ -197,5 +463,5 @@ V3 traffic_car(const Traffic& t, const SceneData& sc, int i, V3& fwd) {
     fwd = normalize(V3{(q[3] - q[0]) * c.dir, 0, (q[4] - q[1]) * c.dir});
     V3 right = cross(fwd, V3{0, 1, 0});
     V3 pos = {q[0] + (q[3] - q[0]) * u, t.h[p.first + lo] + (t.h[p.first + hi] - t.h[p.first + lo]) * u + 0.15, q[1] + (q[4] - q[1]) * u};
-    return pos + right * 1.7;                                // keep to the right
+    return pos + right * (c.kind == V_BUS || c.kind == V_SEMI ? 2.0 : 1.7);      // keep to the right
 }

@@ -698,8 +698,12 @@ static void crossings_step(double dt) {
     const Train& t = g->train;
     for (int i = 0; i < sc.ncross && i < MAX_CROSSINGS; i++) {
         Crossing& c = g->crossings[i];
-        double ahead = (sc.cross[i].s - t.s) * t.dir, warn = m_max(t.v * 25, 120);
-        bool on = (t.v > 0.5 && ahead > 0 && ahead < warn) || (ahead <= 10 && ahead > -(train_len() + 15));
+        auto near = [&](double front, int dir, double v, double len) {
+            double ahead = (sc.cross[i].s - front) * dir, warn = m_max(v * 25, 120);
+            return (v > 0.5 && ahead > 0 && ahead < warn) || (ahead <= 10 && ahead > -(len + 15));
+        };
+        bool on = near(t.s, t.dir, t.v, train_len());
+        for (int k = 0; k < NSL_MAX_TRAINS && !on; k++) { double f, v, l; int d; if (nsl_train(g->nsl, k, f, d, v, l)) on = near(f, d, v, l); }     // the other North Shore trains too
         if (on && !c.active) c.since = g->time;
         c.active = on;
         if (on) { if (g->time - c.since > 3) c.gate = m_min(c.gate + dt / 7, 1); }
@@ -785,14 +789,40 @@ void sim_configure(int from, int to, int year, int dayOfYear, double clockSecond
     world_update(g->world, t.s, 0);
     cta_reset(g->cta, *g->world.route, clockSeconds, weekday_of(year, dayOfYear), g->ctaOn);
     nsl_reset(g->nsl, *g->world.route, clockSeconds, weekday_of(year, dayOfYear), dstHours > 0, g->ctaOn);
+    traffic_reset(*g->traffic, clockSeconds, weekday_of(year, dayOfYear));
 }
 
 void sim_init() {
     g = (Sim*)el_alloc(sizeof(Sim));
     memset((void*)g, 0, sizeof(Sim));
     world_init(g->world, route_howard_dempster, scene_howard_dempster);
+    {   // North Shore service ended at Roosevelt Road: the 'L' carries on south, our trains do not
+        const RouteData& rd = *g->world.route; g->southEnd = -1e9;
+        for (int i = 0; i < rd.nstops; i++) {
+            const char* n = rd.stops[i].name; bool hit = false;
+            for (int k = 0; n && n[k]; k++) if (n[k] == 'R' && n[k + 1] == 'o' && n[k + 2] == 'o' && n[k + 3] == 's') hit = true;
+            if (hit) g->southEnd = rd.stops[i].s - 60;
+        }
+    }
     build_signals();
     build_block_signals();
+    {   // a street signal's lit lens, and its glow
+        const Col cols[3] = {rgb(0.30, 1.0, 0.55, 0), rgb(1.0, 0.72, 0.14, 0), rgb(1.0, 0.14, 0.08, 0)};
+        for (int k = 0; k < 3; k++) {
+            MeshBuilder mb; V3 n = {0, 0, 1};
+            u32 v0 = mb.vert(V3{0, 0, 0}, n, cols[k]);
+            for (int j = 0; j <= 10; j++) { double a = 2 * PI * j / 10; mb.vert(V3{0.095 * m_cos(a), 0.095 * m_sin(a), 0}, n, cols[k]); }
+            for (int j = 0; j < 10; j++) mb.tri(v0, v0 + 1 + (u32)j, v0 + 2 + (u32)j);
+            Col in = cols[k], out = cols[k]; in.a = 200; out.a = 0;
+            u32 v1 = mb.vert(V3{0, 0, 0.02}, n, in);
+            for (int j = 0; j <= 12; j++) { double a = 2 * PI * j / 12; mb.vert(V3{0.55 * m_cos(a), 0.55 * m_sin(a), 0.02}, n, out); }
+            for (int j = 0; j < 12; j++) mb.tri(v1, v1 + 1 + (u32)j, v1 + 2 + (u32)j, true);
+            g->trafficLamp[k] = mb.finish();
+        }
+        int nj = g->world.scene->njunctions * 4 + 1;
+        g->signalY = (float*)el_alloc(sizeof(float) * (usize)nj);
+        for (int i = 0; i < nj; i++) g->signalY[i] = -1e30f;
+    }
     build_head_beam();
     g->skyAnchor = skyline_centre();
     g->nsky = skyline_count();
@@ -825,17 +855,30 @@ void sim_step(double dt) {
     if (g->keyPower) t.lever = m_min(t.lever + 0.7 * dt, 1);
     if (g->keyBrake) t.lever = m_max(t.lever - 0.7 * dt, -1);
     const RouteData& rd = *g->world.route;
+    double before = t.s;
     for (double left = dt; left > 1e-9;) {              // fixed small steps keep the physics stable
         double h = left > 1.0 / 120 ? 1.0 / 120 : left;
         train_step(t, rd, h);
         left -= h;
     }
+    // The end of North Shore service going south: a train that comes down from the north stops
+    // short of the 'L' tracks beyond Roosevelt Road (one that starts south of it may go on).
+    if (t.dir < 0 && before >= g->southEnd && t.s < g->southEnd) { t.s = g->southEnd; t.v = 0; if (t.lever > 0) t.lever = 0; }
     g->time += dt;
     g->clock += dt;
     if (g->clock >= 86400) { g->clock -= 86400; g->dayOfYear++; }
     light_update();
     crossings_step(dt);
-    traffic_step(*g->traffic, g->crossings, dt);
+    {   // the line held by trains, or about to be: where cars wait at a crossing without gates
+        static double spans[2 * (NSL_MAX_TRAINS + 1)]; int ns = 0;
+        auto add = [&](double front, int dir, double v, double len) {
+            double rear = front - dir * (len + 10), ahead = front + dir * m_max(v * 20, 60);
+            spans[ns * 2] = m_min(rear, ahead); spans[ns * 2 + 1] = m_max(rear, ahead); ns++;
+        };
+        add(t.s, t.dir, t.v, train_len());
+        for (int k = 0; k < NSL_MAX_TRAINS; k++) { double f, v, l; int d; if (nsl_train(g->nsl, k, f, d, v, l)) add(f, d, v, l); }
+        traffic_step(*g->traffic, g->crossings, spans, ns, g->clock, t.s, dt);
+    }
     cta_step(g->cta, rd, g->clock, weekday_of(g->year, g->dayOfYear), dt);
     nsl_step(g->nsl, rd, g->clock, weekday_of(g->year, g->dayOfYear), g->dstHours > 0);
     world_update(g->world, t.s, 1);
@@ -1029,7 +1072,32 @@ void sim_draw(int w, int h) {
         draw(v, g->blockLamp[block_aspect(sc, i, t)], p, false, DRAW_GLOW);
         if (nsigGlow < 16) { sigGlow[nsigGlow] = p; sigAsp[nsigGlow++] = block_aspect(sc, i, t); }
     }
+    // the street signals' lit lamps: each face of each corner's head shows its street's colour
+    static Placement lampP[640]; static int lampK[640]; int nlamp = 0;
+    for (int i = 0; i < g->world.nsections && i < sc.nsec; i++) {
+        if (!g->world.sections[i].loaded || m_abs((i + 0.5) * SECTION_LEN - t.s) > 1500 || !sc.junctionSec) continue;
+        for (int j = sc.junctionSec[i]; j < sc.junctionSec[i + 1]; j++) {
+            const SceneJunction& J = sc.junctions[j];
+            if (J.ctrl != 2 || (J.x - eye.x) * (J.x - eye.x) + (J.z - eye.z) * (J.z - eye.z) > 380 * 380) continue;
+            V3 a = {J.ax, 0, J.az}, b = {J.bx, 0, J.bz}, up = {0, 1, 0}, faces[4] = {a, a * -1.0, b, b * -1.0};
+            int st[2] = {traffic_signal(j, 0, g->clock), traffic_signal(j, 1, g->clock)};
+            for (int k = 0; k < 4; k++) {
+                V3 foot = world_signal_corner(J, k);
+                float& y = g->signalY[j * 4 + k];
+                if (y < -1e29f) y = (float)(world_road_ground(g->world, foot.x, foot.z) + 0.16);
+                foot.y = y;
+                for (int f = 0; f < 4; f++) {
+                    int lit = st[f < 2 ? 0 : 1];
+                    V3 n = faces[f], pos = foot + V3{0, SIGNAL_POST_H + 0.2 + 0.3 * lit, 0} + n * (SIGNAL_HEAD_W / 2 + 0.015);
+                    Placement P = {pos, normalize(cross(up, n)), up, n};
+                    draw(v, g->trafficLamp[lit], P, false);
+                    if (nlamp < 640) { lampP[nlamp] = P; lampK[nlamp++] = lit; }
+                }
+            }
+        }
+    }
     for (int i = 0; i < traffic_count(*g->traffic); i++) {
+        if (!traffic_active(*g->traffic, i)) continue;
         V3 fwd, pos = traffic_car(*g->traffic, sc, i, fwd);
         if (length(pos - eye) > 1600 || !world_loaded_at(g->world, traffic_car_s(*g->traffic, i))) continue;      // not on streets that are not drawn
         V3 right = cross(fwd, V3{0, 1, 0});
@@ -1122,17 +1190,27 @@ void sim_draw(int w, int h) {
             if (c == cars - 1) draw(v, g->cta.glow[1], p, true, DRAW_GLOW | DRAW_FAR);
         }
     }
+    for (int i = 0; i < nlamp; i++) draw(v, g->trafficLamp[lampK[i]], lampP[i], true, DRAW_GLOW | DRAW_FAR);
+    for (int i = 0; i < traffic_count(*g->traffic); i++) {                        // a police car or fire engine with its lamp flashing
+        if (!traffic_active(*g->traffic, i)) continue;
+        const Mesh* bm = traffic_beacon(*g->traffic, i, g->clock);
+        if (!bm) continue;
+        V3 cf, pos = traffic_car(*g->traffic, sc, i, cf);
+        if (length(pos - eye) > 900 || !world_loaded_at(g->world, traffic_car_s(*g->traffic, i))) continue;
+        draw(v, *bm, Placement{pos, cross(cf, V3{0, 1, 0}), {0, 1, 0}, cf * -1.0}, true, DRAW_GLOW | DRAW_FAR);
+    }
     if (lampsOn) {                                                               // pools of lamplight, and the headlight's reach
         for (int i = 0; i < g->world.nsections; i++) {
             const Section& s = g->world.sections[i];
             if (s.loaded && m_abs((i + 0.5) * SECTION_LEN - t.s) < 2600) draw(v, s.lights, Placement{s.anchor, {1, 0, 0}, {0, 1, 0}, {0, 0, 1}}, true, DRAW_GLOW);
         }
         draw(v, g->stationLights, Placement{route_frame(rd, 0).p, {1, 0, 0}, {0, 1, 0}, {0, 0, 1}}, true, DRAW_GLOW);
-        for (int i = 0; i < traffic_count(*g->traffic); i++) {                    // cars on the move: headlamps, their beams, tail lamps
+        for (int i = 0; i < traffic_count(*g->traffic); i++) {                    // vehicles on the move: headlamps, their beams, tail lamps
+            if (!traffic_active(*g->traffic, i)) continue;
             V3 cf, pos = traffic_car(*g->traffic, sc, i, cf);
             if (length(pos - eye) > 700 || !world_loaded_at(g->world, traffic_car_s(*g->traffic, i))) continue;
             V3 right = cross(cf, V3{0, 1, 0});
-            draw(v, traffic_glow(*g->traffic), Placement{pos, right, {0, 1, 0}, cf * -1.0}, true, DRAW_GLOW | DRAW_FAR);
+            draw(v, traffic_glow(*g->traffic, i), Placement{pos, right, {0, 1, 0}, cf * -1.0}, true, DRAW_GLOW | DRAW_FAR);
         }
         Frame f = A(1.0);
         draw(v, g->headBeam, Placement{f.p, f.r, f.u, f.t * -1.0}, true, DRAW_GLOW);

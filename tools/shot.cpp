@@ -392,6 +392,27 @@ int main(int argc, char** argv) {
         snprintf(path, sizeof path, "%s/%s.png", dir, k.name);
         if (!png_write(path, soft_pixels(), W, H)) return 1;
     }
+    struct Gt { const char* name; double at, camS, camR, camH, lookS, lookR, lookH, hour, run; } gts[] = {
+        {"tr1_signal_rush", 19070, 22, 50, 7, 0, 59, 2.5, 8.0, 60},
+        {"tr2_signal_night", 19070, 22, 50, 7, 0, 59, 2.5, 22.0, 60},
+        {"tr3_signal_close", 19070, 12, 47, 3.5, -2, 59, 3.5, 17.5, 45},
+        {"tr4_stop_rush", 96825, 18, 16, 6, 0, 29, 1.5, 8.0, 60},
+        {"tr5_main_high", 4415, 60, -20, 45, -60, -51, 0, 17.0, 60},
+        {"tr6_crossing_rush", 33300, 70, -40, 18, 0, 0, 0, 8.0, 90},
+        {"tr7_3am", 4415, 60, -20, 45, -60, -51, 0, 3.0, 60},
+    };
+    for (const Gt& k : gts) { if (skip(k.name)) continue;
+        sim_configure(0, 3, 1950, 157, k.hour * 3600, 1);
+        s.train.s = k.at; s.camCustom = true; s.camS = k.camS; s.camR = k.camR; s.camH = k.camH; s.lookS = k.lookS; s.lookR = k.lookR; s.lookH = k.lookH;
+        world_update(s.world, s.train.s, 0);
+        for (int q = 0; q < (int)(k.run * 10); q++) sim_step(0.1);
+        s.train.s = k.at; world_update(s.world, s.train.s, 0);
+        sim_step(0.001); sim_draw(W, H);
+        char path[512];
+        snprintf(path, sizeof path, "%s/%s.png", dir, k.name);
+        if (!png_write(path, soft_pixels(), W, H)) return 1;
+    }
+    s.lookR = 0;
     s.camCustom = false;
     return 0;
 }

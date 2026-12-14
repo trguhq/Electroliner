@@ -19,18 +19,24 @@ const int MAX_CROSSINGS = 256;
 Placement signal_place(const RouteData& rd, const SceneCrossing& c, int k, double& armLen);
 struct Traffic;
 Traffic* traffic_create(const World& w);
-void traffic_step(Traffic& t, const Crossing* cr, double dt);
+void traffic_step(Traffic& t, const Crossing* cr, const double* trainSpans, int nspans, double clock, double trainS, double dt);   // spans: (s0, s1) pairs of the line a train holds or is about to
+void traffic_reset(Traffic& t, double clock, int weekday);         // which slots carry a vehicle at this hour
+bool traffic_active(const Traffic& t, int i);
+int traffic_signal(int junction, int axis, double clock);          // 0 green, 1 amber, 2 red for the street along axis (0: a, 1: b)
+const Mesh* traffic_beacon(const Traffic& t, int i, double clock);  // a police car's or fire engine's lamp while it flashes on
 int traffic_count(const Traffic& t);
 double traffic_car_speed(const Traffic& t, int i);
 const Mesh& traffic_mesh(const Traffic& t, int i);
 double traffic_car_s(const Traffic& t, int i);          // where along the line a car is (to draw only where the world is loaded)
-const Mesh& traffic_glow(const Traffic& t);      // a moving car's lamps after dark
+const Mesh& traffic_glow(const Traffic& t, int i);      // a moving vehicle's lamps after dark
 V3 traffic_car(const Traffic& t, const SceneData& sc, int i, V3& fwd);
 
 struct Sim {
     World world;
     Train train;
     int coachCars;                  // 0: the player drives the Electroliner; otherwise a train of this many standard steel cars
+    Mesh trafficLamp[3]; float* signalY;   // a street signal's lit lamp (green, amber, red), and the ground at each signal post (lazily)
+    double southEnd;                // North Shore trains go no further south than this (the front, southbound): Roosevelt Road
     TrainMeshes meshes;
     Mesh farGround, farLake;        // the land out to the horizon beyond the ground that is modelled, and Lake Michigan
     Mesh skyFar[SKYLINE_MAX], skyNear[SKYLINE_MAX]; V3 skyPos[SKYLINE_MAX]; int nsky;     // the landmark buildings, each as seen from far off and as it stands close to
