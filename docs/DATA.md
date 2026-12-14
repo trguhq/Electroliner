@@ -55,6 +55,10 @@ The scene is meant to stand for about 1950.
 - **Traffic**: cars run both ways on the named through streets (52 km of them),
   keep their distance and stop for a working crossing. One generic late-1940s
   sedan in six colours.
+- **Parking lots**: one at Dempster Street station, where the CERA map marks a lot
+  (its size and place are guesses), and 37 beside larger shops, works and public
+  buildings wherever a 15 m strip beside the building is clear of streets and
+  other buildings. None is surveyed.
 - **Water**: the North Shore Channel, from the map, as a flat strip.
 - **Buildings** are today's footprints, each matched to the nearest assessor parcel
   within 32 m. A building is kept if its year built is 1952 or earlier, dropped if

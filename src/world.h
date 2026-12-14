@@ -35,5 +35,8 @@ double world_ground(const RouteData& rd, double x, double z);
 // level deck where the street bridges the track
 double world_road_ground(const World& w, double x, double z);
 double world_over_level(const World& w, int i);       // deck height of the i-th street over the track
+void car_emit(MeshBuilder& mb, V3 o, V3 fwd, int colour);      // a standing car (traffic.cpp)
+// a parking lot laid on the ground with cars standing in it
+void lot_emit(MeshBuilder& mb, const World& w, const SceneLot& l, V3 anchor);
 // one building from its footprint (buildings.cpp)
 void building_emit(MeshBuilder& mb, const RouteData& rd, const SceneBuilding& b, const float* pts, V3 anchor, bool showConfidence);

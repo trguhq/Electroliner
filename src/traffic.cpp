@@ -14,8 +14,7 @@ static void box(MeshBuilder& mb, V3 lo, V3 hi, Col c) {
     mb.quad(p[4], p[5], p[7], p[6], scale(c, 0.75)); mb.quad(p[0], p[2], p[3], p[1], scale(c, 0.75));
 }
 // A sedan of the late 1940s in outline: long bonnet, rounded cabin set back, boot. -z is forward.
-static Mesh car_mesh(Col c) {
-    MeshBuilder mb;
+static void car_shape(MeshBuilder& mb, Col c) {
     Col glass = rgb(0.10, 0.13, 0.15), tyre = rgb(0.07, 0.07, 0.07), chrome = rgb(0.75, 0.76, 0.78);
     box(mb, V3{-0.88, 0.32, -2.35}, V3{0.88, 0.92, 2.35}, c);                   // body
     box(mb, V3{-0.72, 0.92, -2.20}, V3{0.72, 1.08, -0.55}, c);                  // bonnet
@@ -40,7 +39,22 @@ static Mesh car_mesh(Col c) {
         }
     box(mb, V3{-0.90, 0.40, -2.42}, V3{0.90, 0.52, -2.35}, chrome); box(mb, V3{-0.90, 0.40, 2.35}, V3{0.90, 0.52, 2.42}, chrome);   // bumpers
     for (int sx = -1; sx <= 1; sx += 2) box(mb, V3{sx * 0.62 - 0.09, 0.66, -2.38}, V3{sx * 0.62 + 0.09, 0.84, -2.34}, rgb(0.95, 0.93, 0.80));  // headlamps
-    return mb.finish();
+}
+static const Col CAR_COLOURS[6] = {{24, 24, 26, 255}, {92, 28, 30, 255}, {30, 58, 44, 255}, {34, 44, 78, 255}, {150, 150, 146, 255}, {196, 186, 150, 255}};
+static Mesh car_mesh(Col c) { MeshBuilder mb; car_shape(mb, c); return mb.finish(); }
+// a standing car as part of a larger mesh: at o, facing fwd
+void car_emit(MeshBuilder& mb, V3 o, V3 fwd, int colour) {
+    MeshBuilder tmp;
+    car_shape(tmp, CAR_COLOURS[colour % 6]);
+    V3 z = normalize(V3{fwd.x, 0, fwd.z}) * -1.0, x = cross(V3{0, 1, 0}, z);
+    u32 base = (u32)mb.v.n;
+    for (int i = 0; i < tmp.v.n; i++) {
+        const Vertex& v = tmp.v[i];
+        V3 p = o + x * v.p[0] + V3{0, v.p[1], 0} + z * v.p[2], n = x * v.n[0] + V3{0, v.n[1], 0} + z * v.n[2];
+        mb.vert(p, n, Col{v.c[0], v.c[1], v.c[2], v.c[3]});
+    }
+    for (int i = 0; i + 2 < tmp.io.n; i += 3) mb.tri(base + tmp.io[i], base + tmp.io[i + 1], base + tmp.io[i + 2]);
+    tmp.v.release(); tmp.io.release(); tmp.ib.release();
 }
 
 Traffic* traffic_create(const World& w) {
@@ -97,8 +111,7 @@ Traffic* traffic_create(const World& w) {
                 t->ncars++;
             }
         }
-    const Col cols[6] = {{24, 24, 26, 255}, {92, 28, 30, 255}, {30, 58, 44, 255}, {34, 44, 78, 255}, {150, 150, 146, 255}, {196, 186, 150, 255}};
-    for (int i = 0; i < 6; i++) t->mesh[i] = car_mesh(cols[i]);
+    for (int i = 0; i < 6; i++) t->mesh[i] = car_mesh(CAR_COLOURS[i]);
     return t;
 }
 
@@ -107,13 +120,18 @@ void traffic_step(Traffic& t, const Crossing* cr, double dt) {
         Car& c = t.cars[i];
         const TPath& p = t.paths[c.path];
         double limit = c.vmax;
-        for (int k = 0; k < p.ncross; k++) {                 // a working crossing ahead: stop short of it if we still can
-            if (!cr[p.crossI[k]].active && cr[p.crossI[k]].gate < 0.05) continue;
-            double dist = (p.crossD[k] - c.dir * 15 - c.d) * c.dir;
-            if (dist < -1) continue;
+        bool hard = false;
+        for (int k = 0; k < p.ncross; k++) {                 // a working crossing ahead
+            const Crossing& x = cr[p.crossI[k]];
+            if (!x.active && x.gate < 0.05) continue;
+            double toTrack = (p.crossD[k] - c.d) * c.dir;    // to the middle of the crossing
+            if (toTrack < 7) continue;                       // on the tracks already, or past: clear off
+            double dist = toTrack - 15;                      // to the stop line
             double v = m_sqrt(2 * 2.4 * m_max(dist, 0));
-            if (c.v <= v + 1.5) limit = m_min(limit, v);
+            if (c.v <= v + 1.5) limit = m_min(limit, v);     // stop at the line if we still can
+            else if (x.gate > 0.15) hard = true;             // too late for the line, but the gate is coming down: stop short of it anyway
         }
+        if (hard) limit = m_max(c.v - 7.0 * dt, 0);
         for (int j = 0; j < t.ncars; j++) {                  // the car in front
             const Car& o = t.cars[j];
             if (j == i || o.path != c.path || o.dir != c.dir) continue;
@@ -128,6 +146,7 @@ void traffic_step(Traffic& t, const Crossing* cr, double dt) {
 }
 
 int traffic_count(const Traffic& t) { return t.ncars; }
+double traffic_car_speed(const Traffic& t, int i) { return t.cars[i].v; }
 const Mesh& traffic_mesh(const Traffic& t, int i) { return t.mesh[t.cars[i].colour]; }
 // where car i is: its position on the road, and the way it faces
 V3 traffic_car(const Traffic& t, const SceneData& sc, int i, V3& fwd) {

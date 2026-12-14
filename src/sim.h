@@ -17,6 +17,7 @@ struct Traffic;
 Traffic* traffic_create(const World& w);
 void traffic_step(Traffic& t, const Crossing* cr, double dt);
 int traffic_count(const Traffic& t);
+double traffic_car_speed(const Traffic& t, int i);
 const Mesh& traffic_mesh(const Traffic& t, int i);
 V3 traffic_car(const Traffic& t, const SceneData& sc, int i, V3& fwd);
 

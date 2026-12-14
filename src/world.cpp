@@ -348,6 +348,35 @@ static void build_roads(MeshBuilder& mb, const World& w, int idx, V3 anchor) {
     pts.release(); drop.release();
 }
 
+// ---- parking lots ----
+void lot_emit(MeshBuilder& mb, const World& w, const SceneLot& l, V3 anchor) {
+    const RouteData& rd = *w.route;
+    V3 u = {l.ux, 0, l.uz}, v = {-l.uz, 0, l.ux}, c = {l.x, 0, l.z};
+    int nu = (int)(l.hl * 2 / 6) + 1, nv = (int)(l.hw * 2 / 6) + 1;
+    Col gravel = rgb(0.45, 0.44, 0.41);
+    u32 base = (u32)mb.v.n;
+    for (int j = 0; j <= nv; j++)
+        for (int i = 0; i <= nu; i++) {
+            V3 p = c + u * (-l.hl + 2 * l.hl * i / nu) + v * (-l.hw + 2 * l.hw * j / nv);
+            p.y = world_ground(rd, p.x, p.z) + 0.10;
+            mb.vert(p - anchor, V3{0, 1, 0}, scale(gravel, 0.92 + 0.16 * hash2(i + l.seed, j)));
+        }
+    for (int j = 0; j < nv; j++)
+        for (int i = 0; i < nu; i++) {
+            u32 a = base + (u32)(j * (nu + 1) + i), b = a + 1, d = a + (u32)(nu + 1), e = d + 1;
+            mb.tri(a, e, b); mb.tri(a, d, e);
+        }
+    // cars nose-in along one long edge, here and there
+    int slots = (int)(l.hl * 2 / 2.9), placed = 0;
+    for (int k = 0; k < slots && placed < l.ncars; k++) {
+        if (hash2(l.seed, k) > (double)(l.ncars - placed) / (slots - k)) continue;
+        V3 p = c + u * (-l.hl + 1.6 + k * 2.9) + v * (l.hw - 3.2);
+        p.y = world_ground(rd, p.x, p.z) + 0.10;
+        car_emit(mb, p - anchor, hash2(l.seed + 9, k) < 0.5 ? v : v * -1.0, (int)(hash2(l.seed + 3, k) * 5.99));
+        placed++;
+    }
+}
+
 // ---- trees ----
 // A street elm: a trunk and a crown of faceted lumps, widest toward the top.
 static void tree(MeshBuilder& mb, V3 base, double H, int seed) {
@@ -520,6 +549,7 @@ static void build_section(World& w, int idx) {
     build_roads(mb, w, idx, sec.anchor);
     build_trees(mb, w, idx, sec.anchor);
     const SceneData& sc = *w.scene;
+    if (idx < sc.nsec) for (int l = sc.lotSec[idx]; l < sc.lotSec[idx + 1]; l++) lot_emit(mb, w, sc.lots[l], sec.anchor);
     if (idx < sc.nsec)
         for (int b = sc.bldSec[idx]; b < sc.bldSec[idx + 1]; b++)
             building_emit(mb, rd, sc.blds[b], sc.bpts + sc.blds[b].first * 2, sec.anchor, w.showConfidence);

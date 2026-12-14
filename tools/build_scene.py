@@ -298,6 +298,50 @@ for a in range(0, len(cand), 2000):
 keep &= clear
 trees = sorted((sec_of(s), x, z, int(h * 2), int(rng.integers(0, 256))) for (x, z, h), s, k in zip(cand, ts, keep) if k)
 
+# ---- parking lots beside the larger shops, works and public buildings, where the ground is clear ----
+def obb(p):
+    best = None
+    for i in range(len(p)):
+        e = p[(i + 1) % len(p)] - p[i]; l = np.linalg.norm(e)
+        if l < 0.5: continue
+        e = e / l; n = np.array([-e[1], e[0]]); a = p @ e; b = p @ n
+        ar = (a.max() - a.min()) * (b.max() - b.min())
+        if best is None or ar < best[0]: best = (ar, e, n, a.min(), a.max(), b.min(), b.max())
+    return best[1:]
+fp = []
+for b in blds:
+    q = b[7]; fp += [q, (q + np.roll(q, -1, axis=0)) / 2]
+fp = np.vstack(fp)
+rp = []; rw = []
+for sec, kind, flags, width, p in roads:
+    for a, b2 in zip(p[:-1], p[1:]):
+        n = max(1, int(np.linalg.norm(b2 - a) / 6))
+        for k in range(n + 1): rp.append(a + (b2 - a) * k / n); rw.append((14 if kind == 4 else width / 2) + 3.5)
+rp = np.array(rp); rw = np.array(rw)
+lots = []
+taken = np.zeros((0, 2))
+for b in blds:
+    sec, typ, levels, material, conf, year, seed, p = b
+    if typ not in (STORE, INDUSTRIAL, CIVIC) or poly_area(p) < 350: continue
+    e, n, a0, a1, b0, b1 = obb(p)
+    depth = 15.0
+    for (ax, ay, lo, hi, edge, sign) in ((e, n, a0, a1, b1, 1), (e, n, a0, a1, b0, -1), (n, e, b0, b1, a1, 1), (n, e, b0, b1, a0, -1)):
+        length = min(hi - lo, 44.0)
+        if length < 14: continue
+        c = ax * (lo + hi) / 2 + ay * (edge + sign * (depth / 2 + 1.5))
+        us = np.arange(-length / 2, length / 2 + 0.1, 3.5); vs = np.arange(-depth / 2, depth / 2 + 0.1, 3.5)
+        g = np.array([c + ax * u + ay * v for u in us for v in vs])
+        if (((g[:, None, :] - fp[None, :, :]) ** 2).sum(-1).min(1) < 2.0 ** 2).any(): continue
+        near = rp[(np.abs(rp - c).max(1) < 60)]; nw = rw[(np.abs(rp - c).max(1) < 60)]
+        if len(near) and (np.sqrt(((g[:, None, :] - near[None, :, :]) ** 2).sum(-1)) < nw[None, :]).any(): continue
+        if len(taken) and (((g[:, None, :] - taken[None, :, :]) ** 2).sum(-1).min(1) < 3.0 ** 2).any(): continue
+        ls, ld = locate(g)
+        if ld.min() < 16: continue
+        taken = np.vstack([taken, g])
+        lots.append((sec_of(locate(c)[0][0]), c[0], c[1], ax[0], ax[1], length / 2, depth / 2, int(length / 2.9 * rng.uniform(0.2, 0.6)), int(rng.integers(0, 256))))
+        break
+lots.sort()
+
 with open(os.path.join(ROOT, 'data/howard_dempster_buildings.csv'), 'w', newline='') as f:
     cw = csv.writer(f); cw.writerow(['osm_way', 'lat', 'lon', 'year_built', 'assessor_class', 'type', 'levels', 'area_m2', 'confidence', 'status'])
     cw.writerows(sorted(rows))
@@ -331,15 +375,18 @@ with open(os.path.join(ROOT, 'src/gen/scene_howard_dempster.cpp'), 'w') as f:
     for p in paths:
         f.write(' ' + ','.join('%.1f,%.1f,%d' % q for q in p) + ',\n'); recs.append((n, len(p))); n += len(p)
     f.write('};\nstatic const ScenePath paths[] = {' + ''.join('{%d,%d},' % r for r in recs) + '};\n')
+    f.write('static const SceneLot lots[] = {' + ''.join('{%.1ff,%.1ff,%.3ff,%.3ff,%.1ff,%.1ff,%d,%d},' % l[1:] for l in lots) + '{0,0,1,0,0,0,0,0}};\n')
+    f.write('static const int lotSec[] = {' + ','.join(map(str, index(lots))) + '};\n')
     f.write('static const SceneOver overs[] = {' + ''.join('{%.1f, %.4ff, %.4ff},' % o[:3] for o in overs) + '};\n')
     f.write('\nextern const SceneData scene_howard_dempster = {\n  %d, roadSec, roads, rpts, bldSec, blds, bpts, treeSec, trees, %d, crossings,\n'
-            '  %d, stations, %d, signals, %d, paths, ppts, %d, overs\n};\n' % (NSEC, len(cross), len(stations), len(signals), len(paths), len(overs)))
+            '  %d, stations, %d, signals, %d, paths, ppts, %d, overs, lotSec, lots\n};\n' % (NSEC, len(cross), len(stations), len(signals), len(paths), len(overs)))
 
 import collections
 print('roads: %d pieces, %.0f km' % (len(roads), sum(np.linalg.norm(np.diff(r[4], axis=0), axis=1).sum() for r in roads) / 1000))
 print('crossings:', [(round(c[0]), c[3], c[2]) for c in cross])
 print('trees:', len(trees))
 print('streets over the track:', [(round(o[0]), o[3]) for o in overs])
+print('parking lots:', len(lots))
 print('stations:', [(round(s), n) for s, k, n in stations])
 print('signals:', [(round(s), n) for s, n in signals])
 print('traffic paths: %d, %.1f km' % (len(paths), sum(len(p) for p in paths) * 8 / 1000))

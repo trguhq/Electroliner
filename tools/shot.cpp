@@ -52,7 +52,7 @@ int main(int argc, char** argv) {
         {"u1_dodge_right", 2229, -70, 55, 22}, {"u2_dodge_left", 2229, -70, -60, 22}, {"u3_2620_right", 2620, -70, 55, 22},
         {"u4_2620_left", 2620, -70, -60, 22}, {"u5_mccormick_right", 3090, -90, 70, 28}, {"u6_6119_right", 6119, -70, 55, 22},
         {"u7_6119_left", 6119, -70, -60, 22}, {"u8_ridge_left", 1020, -60, -45, 16}, {"u9_asbury_right", 1450, -60, 45, 16},
-        {"u10_ridge_under", 1020, 42, 0.8, 2.4}, {"u11_dodge_low", 2229, 55, 32, 1.0}, {"u12_asbury_under", 1450, 42, -2, 2.6},
+        {"u10_ridge_under", 1020, 42, 0.8, 2.4}, {"u13_dempster_lot", 7800, 120, 110, 45}, {"u11_dodge_low", 2229, 55, 32, 1.0}, {"u12_asbury_under", 1450, 42, -2, 2.6},
     };
     for (const Spot& sp : spots) {
         s.train.s = sp.at + 300; s.train.v = 0;

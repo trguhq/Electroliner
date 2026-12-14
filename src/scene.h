@@ -17,6 +17,8 @@ struct SceneOver { double s; float ux, uz; };            // a street carried ove
 struct SceneStation { double s; int kind; const char* name; };
 struct SceneSignal { double s; int number; };          // automatic block signals for our direction
 struct ScenePath { int first, n; };                    // a street that carries traffic: points are x, z, bridge flag
+// a parking lot: centre, direction of its long side, half length and half width, cars standing in it
+struct SceneLot { float x, z, ux, uz, hl, hw; unsigned char ncars, seed; };
 struct SceneCrossing { double s; float ux, uz, width; const char* name; };
 struct SceneData {
     int nsec;
@@ -28,5 +30,6 @@ struct SceneData {
     int nsignals; const SceneSignal* signals;
     int npaths; const ScenePath* paths; const float* ppts;
     int novers; const SceneOver* overs;
+    const int* lotSec; const SceneLot* lots;
 };
 extern const SceneData scene_howard_dempster;

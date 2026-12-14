@@ -116,6 +116,13 @@ static void test_drive() {
                 V3 cp = route_frame(rd, cs).p;
                 for (int k = 0; k < traffic_count(*s.traffic); k++) { V3 fw, p = traffic_car(*s.traffic, *s.world.scene, k, fw); CHECK(length(p - cp) > 6, "car %d on crossing %d under the train", k, i); }
             }
+            if (s.crossings[i].gate > 0.99) {                                    // gates fully down: nothing may be driving over
+                V3 cp = route_frame(rd, cs).p;
+                for (int k = 0; k < traffic_count(*s.traffic); k++) {
+                    V3 fw, p = traffic_car(*s.traffic, *s.world.scene, k, fw);
+                    CHECK(length(p - cp) > 9 || traffic_car_speed(*s.traffic, k) < 0.3, "car %d driving through the lowered gates of crossing %d", k, i);
+                }
+            }
             if (tr.s > cs - 3 && tr.s - TRAIN_LENGTH < cs) { CHECK(s.crossings[i].gate > 0.95, "gate %d only %.2f down as the train crosses", i, s.crossings[i].gate); crossed |= 1 << i; }
             if (tr.s < cs - 1200) CHECK(s.crossings[i].gate == 0 && !s.crossings[i].active, "gate %d down with the train far away", i);
         }

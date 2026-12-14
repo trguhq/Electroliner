@@ -126,6 +126,15 @@ static Mesh build_stations(const World& w) {
     v = mb.vert(e1, V3{0, 1, 0}, scale(roof, 0.9)); mb.vert(e2, V3{0, 1, 0}, scale(roof, 0.9)); mb.vert(r1, V3{0, 1, 0}, scale(roof, 0.9)); mb.tri(v, v + 1, v + 2);
     for (int k = -5; k <= 5; k++)                                                 // windows on the track side
         mb.quad(P(k * 2.6 - 0.6, -hv - 0.05, 1.0), P(k * 2.6 + 0.6, -hv - 0.05, 1.0), P(k * 2.6 + 0.6, -hv - 0.05, 3.2), P(k * 2.6 - 0.6, -hv - 0.05, 3.2), rgb(0.13, 0.15, 0.17));
+    // Dempster Street's parking lot (the CERA map marks one), beyond the station building
+    {
+        Frame fl = route_frame(rd, e - 62);
+        V3 c = fl.p + fl.r * 44;
+        SceneLot lot = {(float)c.x, (float)c.z, (float)fl.t.x, (float)fl.t.z, 46, 19, 22, 50};
+        lot_emit(mb, w, lot, anchor);
+        SceneLot lot2 = {(float)(c.x + fl.r.x * 3), (float)(c.z + fl.r.z * 3), (float)-fl.t.x, (float)-fl.t.z, 46, 16, 14, 51};
+        lot_emit(mb, w, lot2, anchor);
+    }
     // The local stations closed 3/27/48 (CERA track map 1 shows high-level platforms at
     // each). Taken as still standing, disused, in 1950; everything but their place is a guess.
     const SceneData& sc = *w.scene;
