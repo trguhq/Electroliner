@@ -909,8 +909,7 @@ void sim_draw(int w, int h) {
         Placement b0 = train_body_placement(t, rd, 0);
         double mid = (TRUCK_POS[0] + TRUCK_POS[1]) * 0.5;
         eye = b0.o + b0.x * CAB_EYE_X + b0.y * CAB_EYE_Y + b0.z * (CAB_EYE_D - mid);
-        Frame fa = A(70);
-        look = fa.p + fa.r * CAB_EYE_X + V3{0, CAB_EYE_Y - 0.9, 0};
+        look = eye + b0.z * -70.0 + b0.y * -0.9;                     // fixed to the car: straight ahead and a little down (the cab does not slide about on curves)
     } else if (g->camera == CAM_COACH || g->camera == CAM_LOUNGE) {
         // inside the train: a seat by the window in the first section, or standing in the tavern-lounge facing the bar
         bool coach = g->camera == CAM_COACH; int bi = coach ? 0 : 2;
