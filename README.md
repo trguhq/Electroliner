@@ -36,6 +36,9 @@ Needs clang with the wasm32 target, wasm-ld, make and python3.
     make serve    # http://localhost:8080
     make route    # regenerate the route table (FETCH=1 downloads the sources again)
 
+Pushing to `main` publishes `web/` to GitHub Pages (`.github/workflows/pages.yml`);
+the repository's Pages source must be set to "GitHub Actions".
+
 Keys: `W`/`Up` power, `S`/`Down` brake, `Space` emergency brake, `C` camera, `R` restart.
 
 ## Layout
