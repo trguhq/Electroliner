@@ -69,12 +69,17 @@ def ground(pts):
         ins = (lat > NORTH_BBOX[3]) & (lat >= box[1]) & (lat <= box[3]) & (lon >= box[0]) & (lon <= box[2]); out = np.where(ins, sample(d, box, lon, lat), out)
     return out
 
+OPEN_1950 = (-87.6260, 41.8655, -87.6120, 41.8895)      # west, south, east, north
 ways = {}
 for fn in [os.path.join(d, 'osm_rail.json') for d in DIRS] + ['build/scene/osm_%s.json' % k for k in 'ACN']:
     for e in json.load(open(os.path.join(ROOT, fn)))['elements']:
         t = e.get('tags', {})
         # 'L' tracks, yards and sidings among them; the steam railroads; and lines since abandoned
-        if e['type'] != 'way' or t.get('railway') not in ('subway', 'rail', 'abandoned', 'razed', 'disused') or t.get('tunnel') not in (None, 'no') or len(e.get('geometry', [])) < 2: continue
+        # Tracks in tunnel are left out, except where they were open in 1950 and have been roofed over
+        # since: the Illinois Central through Grant Park, under Millennium Park (2004) and Maggie
+        # Daley Park, which was the Randolph Street yard.
+        open_1950 = t.get('railway') == 'rail' and len(e.get('geometry', [])) >= 2 and all(OPEN_1950[1] < g['lat'] < OPEN_1950[3] and OPEN_1950[0] < g['lon'] < OPEN_1950[2] for g in e['geometry'])
+        if e['type'] != 'way' or t.get('railway') not in ('subway', 'rail', 'abandoned', 'razed', 'disused') or (t.get('tunnel') not in (None, 'no') and not open_1950) or len(e.get('geometry', [])) < 2: continue
         if t.get('service') in ('parking_aisle',) or 'highway' in t: continue
         e['nodes'] = [(round(g['lat'], 7), round(g['lon'], 7)) for g in e['geometry']]      # nodes by where they are: not every extract names them
         if e['id'] not in ways or len(e['geometry']) > len(ways[e['id']]['geometry']): ways[e['id']] = e

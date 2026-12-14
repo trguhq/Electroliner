@@ -545,7 +545,8 @@ bs, bd = locate(cen)
 brail = on_railway(cen, 9.0) | in_area(cen)   # today's map has buildings where the tracks and yards of 1950 lay; and none of ours belong in a cemetery or a park
 # the tall buildings of the Loop have models of their own (data/skyline.json): nothing generic where one stands
 LANDMARKS = []
-for b_ in [b2 for fn_ in ('data/skyline.json', 'data/demolished.json', 'data/prominent.json', 'data/prominent_north.json', 'data/prominent_wis.json') if os.path.exists(os.path.join(ROOT, fn_)) for b2 in json.load(open(os.path.join(ROOT, fn_)))]:
+import landmarks as _lm
+for b_ in _lm.load(ROOT):
     x_, z_ = proj(b_['lat'], b_['lon']); t0 = min(b_['tiers'], key=lambda t_: t_['from_m'])
     LANDMARKS.append((x_ + float(t0.get('offset_east_m', 0) or 0), z_ + float(t0.get('offset_south_m', 0) or 0), float(t0['ew_m']) / 2 + 6, float(t0['ns_m']) / 2 + 6))
 def on_landmark(c): return any(abs(c[0] - x_) < hx and abs(c[1] - z_) < hz for x_, z_, hx, hz in LANDMARKS)
