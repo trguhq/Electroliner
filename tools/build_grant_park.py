@@ -91,9 +91,26 @@ while (k + 1) * ROW <= depth_px:
             a = ll(px0 + ux * t0, py0 + uy * t0); b = ll(px0 + ux * t1, py0 + uy * t1)
             lots.append({'from': a, 'to': b, 'depth_m': 6.0, 'full': 0.85})
     k += 1
+# ---- the Randolph Street yard: a fan of stub tracks between the main tracks and the lot ----
+# On the 1938 frame the yard is a triangle: its west side the Illinois Central's main tracks along
+# the Michigan Avenue lawn, its north side Randolph Street, and its diagonal the parking lot's
+# edge from the main tracks at Monroe to the drive at Randolph. Drawn as a ladder track along the
+# diagonal with stub tracks off it every 6 m, running north to Randolph. The number and spacing of
+# the tracks are ESTIMATED (the frame shows the fan but not every track clearly).
+YARD_W = 3268                                   # the main tracks' east side (frame x), Randolph to Monroe
+ladder = [(YARD_W, 1665), (3885, 1185)]          # Monroe at the main tracks to Randolph at the drive
+yard = [[ll(*ladder[0]), ll(*ladder[1])]]
+(xa, ya), (xb, yb) = ladder; e = 6.0 / 0.716     # 6 m in frame pixels
+k = 1
+while True:
+    x = YARD_W + k * e
+    if x > xb - e: break
+    t = (x - xa) / (xb - xa); y0 = ya + (yb - ya) * t          # where this track leaves the ladder
+    if y0 - 1185 > 30: yard.append([ll(x, y0), ll(x, 1185 + 14)])
+    k += 1
 out = {'note': 'Made by tools/build_grant_park.py: Grant Park about 1950 from OpenStreetMap relation 19511979 cut at Monroe Street, and the ground between Randolph and Monroe from the 1938 ISGS air photograph BWQ-8-50. See the tool and docs/DATA.md.',
-       'parks': parks, 'lots': lots,
+       'parks': parks, 'lots': lots, 'yard_tracks': yard,
        'yard_box': [41.8806, -87.6238, 41.8892, -87.6120],
        'streets_1950_in_yard': ['Randolph', 'Monroe', 'Michigan', 'Lake Shore Drive', 'Wacker']}
 json.dump(out, open(os.path.join(ROOT, 'data/grant_park_1950.json'), 'w'))
-print('parks: %d, parking rows: %d' % (len(parks), len(lots)))
+print('parks: %d, parking rows: %d, yard tracks: %d' % (len(parks), len(lots), len(yard)))

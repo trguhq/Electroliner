@@ -112,6 +112,22 @@ for wid in sorted(ways):
                 if vi[0] != n: vi, vg = vi[::-1], vg[::-1]
                 ids += vi[1:]; geo += vg[1:]; br += vb[1:]
     chains.append((np.array([proj(*g) for g in geo]), np.array(br, int)))
+# The Illinois Central's Randolph Street yard of 1950 (data/grant_park_1950.json, from the 1938 air
+# photograph): a ladder along the parking lot's edge and stub tracks off it. Each lies on the
+# ground (code 3), the ladder starting on the main tracks at Monroe so that the yard joins them.
+_gp = json.load(open(os.path.join(ROOT, 'data/grant_park_1950.json')))
+if _gp.get('yard_tracks'):
+    _ic = np.vstack([c_[0] for c_ in chains if len(c_[0])])
+    _p = np.array([proj(*g_) for g_ in _gp['yard_tracks'][0]])
+    _p[0] = _ic[np.argmin(((_ic - _p[0]) ** 2).sum(1))]                        # onto the main track
+    _nl = max(2, int(np.linalg.norm(_p[-1] - _p[0]) / PITCH) + 1)                 # spaced as the resampling below will space it
+    _lad = np.vstack([_p[0] + (_p[-1] - _p[0]) * u_ for u_ in np.linspace(0, 1, _nl)])
+    chains.append((_lad, np.full(len(_lad), 3, int)))
+    _zr = _lad[-1, 1] + 14.0                                                      # Randolph Street, less room for the bumpers
+    for _q in _lad[2:]:                                                          # a stub off each of the ladder's points, north to Randolph
+        if _q[1] - _zr < 30: continue
+        _n = max(2, int((_q[1] - _zr) / 5.0) + 1)
+        chains.append((np.stack([np.full(_n, _q[0]), np.linspace(_q[1], _zr, _n)], axis=1), np.full(_n, 3, int)))
 
 def resample(p, flags):
     s = np.concatenate([[0], np.cumsum(np.linalg.norm(np.diff(p, axis=0), axis=1))])

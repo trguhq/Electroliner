@@ -1053,7 +1053,6 @@ osm_way,lat,lon,year_built,assessor_class,type,levels,area_m2,confidence,status
 124873942,41.875229,-87.630298,1953,591,store,11,1708,0,dropped: built 1953
 124873943,41.884819,-87.627481,,EX,civic,2,1681,2,kept
 124873944,41.885426,-87.629194,1987,522,store,12,2611,0,dropped: built 1987
-126978545,41.883470,-87.621866,,,industrial,1,1797,0,"dropped: in Grant Park or the Illinois Central yard, no year (park buildings of 1950 are modelled by hand)"
 126982634,41.882656,-87.624905,1893,591,store,8,2108,3,kept
 126982636,41.881294,-87.624854,,EX,civic,12,932,2,kept
 126982639,41.881163,-87.624833,1898,591,store,6,661,3,kept
@@ -34506,10 +34505,6 @@ osm_way,lat,lon,year_built,assessor_class,type,levels,area_m2,confidence,status
 234424677,41.903099,-87.641557,,100,apartment,3,458,2,kept
 234424678,41.902864,-87.641539,,100,apartment,3,552,2,kept
 234824065,43.002627,-87.904351,2011,590,store,2,1449,0,dropped: built 2011
-234847842,41.883946,-87.621115,,,house,2,108,0,"dropped: in Grant Park or the Illinois Central yard, no year (park buildings of 1950 are modelled by hand)"
-234847961,41.884110,-87.621432,,,house,2,166,0,"dropped: in Grant Park or the Illinois Central yard, no year (park buildings of 1950 are modelled by hand)"
-234847962,41.884022,-87.621840,,,store,1,2275,0,"dropped: in Grant Park or the Illinois Central yard, no year (park buildings of 1950 are modelled by hand)"
-234847963,41.884108,-87.622370,,,house,2,167,0,"dropped: in Grant Park or the Illinois Central yard, no year (park buildings of 1950 are modelled by hand)"
 235920251,41.887466,-87.622192,,,industrial,12,7057,0,"dropped: in Grant Park or the Illinois Central yard, no year (park buildings of 1950 are modelled by hand)"
 236305470,42.021239,-87.744731,,,garage,1,38,0,"dropped: no year, district not built up by 1950"
 236305478,42.021837,-87.744826,,,garage,1,44,0,"dropped: no year, district not built up by 1950"
@@ -104646,10 +104641,6 @@ osm_way,lat,lon,year_built,assessor_class,type,levels,area_m2,confidence,status
 764177822,41.883062,-87.618439,,,house,2,113,0,"dropped: in Grant Park or the Illinois Central yard, no year (park buildings of 1950 are modelled by hand)"
 764177825,41.882404,-87.618427,,,house,2,113,0,"dropped: in Grant Park or the Illinois Central yard, no year (park buildings of 1950 are modelled by hand)"
 764239338,41.882150,-87.618780,,,garage,1,30,0,"dropped: in Grant Park or the Illinois Central yard, no year (park buildings of 1950 are modelled by hand)"
-764598206,41.883297,-87.622294,1974,597,store,2,109,0,dropped: built 1974
-764598207,41.883387,-87.622170,1974,597,store,2,75,0,dropped: built 1974
-764598208,41.883327,-87.621477,,EX,civic,2,193,0,"dropped: in Grant Park or the Illinois Central yard, no year (park buildings of 1950 are modelled by hand)"
-764598209,41.883389,-87.621618,,EX,civic,2,123,0,"dropped: in Grant Park or the Illinois Central yard, no year (park buildings of 1950 are modelled by hand)"
 766129167,43.002127,-87.909587,,,industrial,1,2834,1,"kept, undated: district urban by 1920"
 766129168,43.001639,-87.909898,2020,,store,1,308,0,dropped: built 2020
 766332934,43.027674,-87.912156,2018,590,store,5,2069,0,dropped: built 2018
