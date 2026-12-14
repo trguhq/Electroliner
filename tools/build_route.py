@@ -431,6 +431,36 @@ def main():
                 half = {'primary': 12.5, 'secondary': 11.5}.get(t.get('highway'), 10.0)
                 if not any(a - 15 < sc_ < b + 15 for kd, a, b in span_s if kd == 'bridge'): span_s.append(('bridge', sc_ - half, sc_ + half))
         span_s.sort(key=lambda sp: sp[1])
+    # North of Howard: where a street meets the line and the ground along the line drops sharply
+    # just there (the gap a street makes in an embankment, which the bare-earth elevation data
+    # shows), the railway bridged the street: it was not a crossing on the level with the road
+    # ramped up to the rails. A drop of 2.5 m or more below the ground 50 to 200 m either side.
+    import glob as _glob
+    found_ = []
+    for fn_ in sorted(_glob.glob(os.path.join(ROOT, 'build/scene/osm_[ACN].json'))) + [os.path.join(ROOT, 'build/north2/osm_roads.json')]:
+        for e in json.load(open(fn_))['elements']:
+            t = e.get('tags', {})
+            if e['type'] != 'way' or t.get('highway') not in ('primary', 'secondary', 'tertiary', 'residential', 'unclassified', 'trunk') or 'geometry' not in e: continue
+            if t.get('bridge') not in (None, 'no'): continue               # the street itself goes over
+            q = np.array([enu(g['lat'], g['lon']) for g in e['geometry']])
+            for i in range(len(q) - 1):
+                mid = (q[i] + q[i + 1]) / 2
+                k = int(np.argmin(((line[::4] - mid) ** 2).sum(1))) * 4
+                k = max(0, k - 6) + int(np.argmin(((line[max(0, k - 6):k + 7] - mid) ** 2).sum(1)))
+                if S[k] < JOIN + 300 or k < 45 or k > n - 45: continue
+                d0, d1 = (q[i] - line[k]) @ right[k], (q[i + 1] - line[k]) @ right[k]
+                if d0 * d1 > 0 or abs((mid - line[k]) @ tan[k]) > np.linalg.norm(q[i + 1] - q[i]): continue
+                sc_ = S[k] + (q[i] + (q[i + 1] - q[i]) * (d0 / (d0 - d1)) - line[k]) @ tan[k]
+                kc = int(round(sc_ / STEP))
+                if kc < 45 or kc > n - 45: continue
+                around = np.concatenate([raw[kc - 40:kc - 10], raw[kc + 11:kc + 41]]); here_ = raw[kc - 2:kc + 3].min()
+                drop = min(np.median(raw[kc - 40:kc - 10]), np.median(raw[kc + 11:kc + 41])) - here_
+                if drop < 2.5: continue
+                half = {'primary': 12.5, 'secondary': 11.5, 'trunk': 14.0}.get(t.get('highway'), 10.0)
+                if not any(a_ - 15 < sc_ < b_ + 15 for kd, a_, b_ in span_s if kd == 'bridge'):
+                    span_s.append(('bridge', sc_ - half, sc_ + half)); found_.append((round(float(sc_)), t.get('name', ''), round(float(drop), 1)))
+    span_s.sort(key=lambda sp: sp[1])
+    print('streets bridged by the railway, found from the ground:', found_)
     # the other three tracks as lateral offsets from ours, and the line southbound trains take
     trk = np.full((n, 3), ABSENT); sb = np.full(n, -SPACING)
     isouth = S <= JOIN

@@ -250,21 +250,50 @@ void cta_init(Cta& c, const RouteData& rd, const SceneData& sc) {
         c.stops[c.nstops] = st.s; c.stopKind[c.nstops++] = kind;
     }
     if (c.nstops) c.s1 = c.stops[c.nstops - 1];
+    // Trains on the track beside ours south of Belmont. The Ravenswood ran down the outer tracks to
+    // the Loop, calling everywhere; and round the Loop the inner track carried the trains of the
+    // other routes the same way as the outer (Lake Street, Douglas, Garfield and the rest).
+    // Their intervals and lengths are ASSUMED; the cars are the same 4000-series model (the
+    // Ravenswood still ran many wooden cars in 1950, not modelled).
+    c.nstops1 = c.nstops2 = 0; c.loop0 = rd.altS0 + 30; c.loop1 = rd.altS1 - 20;
+    static const char* const RAV[] = {"Merchandise Mart", "Grand Avenue", "Chicago Avenue", "Sedgwick", "Armitage", "Fullerton", "Diversey", "Wellington", "Belmont Avenue"};
+    static const char* const LOOP[] = {"Adams and Wabash", "Madison and Wabash", "Randolph and Wabash", "State and Lake", "Clark and Lake"};
+    for (int i = 0; i < sc.nstations; i++) {
+        const SceneStation& st = sc.stations[i];
+        if (st.kind != STATION_L && st.kind != STATION_L_STOP) continue;
+        for (const char* n : RAV) if (same(n, st.name) && c.nstops1 < 16) c.stops1[c.nstops1++] = st.s;
+        for (const char* n : LOOP) if (same(n, st.name) && c.nstops2 < 10) c.stops2[c.nstops2++] = st.s;
+    }
     for (int i = 0; i < CTA_MAX_TRAINS; i++) c.trains[i].live = false;
 }
-static bool calls(const Cta& c, const CtaTrain& t, int stop) { return t.pattern == 0 || c.stopKind[stop] == 0 || c.stopKind[stop] == t.pattern; }
+static bool calls(const Cta& c, const CtaTrain& t, int stop) { return t.line || t.pattern == 0 || c.stopKind[stop] == 0 || c.stopKind[stop] == t.pattern; }
+static int nstops_of(const Cta& c, const CtaTrain& t) { return t.line == 0 ? c.nstops : t.line == 1 ? c.nstops1 : c.nstops2; }
+static double stop_of(const Cta& c, const CtaTrain& t, int k) { return t.line == 0 ? c.stops[k] : t.line == 1 ? c.stops1[k] : c.stops2[k]; }
 // where the front stands at a stop: the middle of the train at the middle of the platform
-static double mark(const Cta& c, const CtaTrain& t, int stop) { return c.stops[stop] + t.dir * (t.cars * (CAR_L + CAR_GAP) / 2); }
+static double mark(const Cta& c, const CtaTrain& t, int stop) { return stop_of(c, t, stop) + t.dir * (t.cars * (CAR_L + CAR_GAP) / 2); }
 static void spawn(Cta& c, int dir, double clock, int weekday) {
     for (int i = 0; i < CTA_MAX_TRAINS; i++) {
         CtaTrain& t = c.trains[i];
         if (t.live) continue;
         int cars; headway(clock, weekday, &cars);
-        t.live = true; t.dir = dir; t.cars = cars; t.v = 0; t.dwell = DWELL;
+        t.live = true; t.line = 0; t.dir = dir; t.cars = cars; t.v = 0; t.dwell = DWELL;
         t.pattern = skipStop(clock, weekday) ? 1 + (c.count[dir > 0] & 1) : 0;
         c.count[dir > 0]++;
         if (dir > 0) { t.s = c.s0 + t.cars * (CAR_L + CAR_GAP); t.next = 0; t.v = CRUISE * 0.6; t.dwell = 0; }     // up from the subway, already moving
         else { t.next = c.nstops - 1; t.s = mark(c, t, t.next); t.next--; }                                          // standing at Howard Street
+        return;
+    }
+}
+// a Ravenswood train standing at Belmont about to go south (line 1), or a train coming onto the inner Loop track at Tower 12 (line 2)
+static void spawn_beside(Cta& c, int line, double clock, int weekday) {
+    if ((line == 1 ? c.nstops1 : c.nstops2) < 2) return;
+    for (int i = 0; i < CTA_MAX_TRAINS; i++) {
+        CtaTrain& t = c.trains[i];
+        if (t.live) continue;
+        int cars; headway(clock, weekday, &cars);
+        t.live = true; t.line = line; t.pattern = 0; t.cars = cars > 6 ? 6 : cars < 2 ? 2 : cars; t.dwell = 0;
+        if (line == 1) { t.dir = -1; t.next = c.nstops1 - 1; t.s = mark(c, t, t.next); t.next--; t.v = 0; t.dwell = 15; }
+        else { t.dir = 1; t.next = 0; t.s = c.loop0 + t.cars * (CAR_L + CAR_GAP); t.v = 6; }
         return;
     }
 }
@@ -276,10 +305,30 @@ void cta_step(Cta& c, const RouteData&, double clock, int weekday, double dt) {
         c.due[d] = clock + headway(clock, weekday, &cars);
         if (c.due[d] >= 86400) c.due[d] -= 86400;
     }
+    for (int d = 2; d < 4; d++) {                                         // the Ravenswood (a little less often than the North-South), the inner Loop (twice as often)
+        if (clock < c.due[d] && c.due[d] - clock < 43200) continue;
+        int cars; spawn_beside(c, d - 1, clock, weekday);
+        c.due[d] = clock + headway(clock, weekday, &cars) * (d == 2 ? 1.35 : 0.5);
+        if (c.due[d] >= 86400) c.due[d] -= 86400;
+    }
     for (int i = 0; i < CTA_MAX_TRAINS; i++) {
         CtaTrain& t = c.trains[i];
         if (!t.live) continue;
         if (t.dwell > 0) { t.dwell -= dt; continue; }
+        int ns = nstops_of(c, t);
+        if (t.line) {
+            bool more = t.next >= 0 && t.next < ns;
+            double end = t.line == 1 ? c.loop1 : c.loop1 + 30;
+            double left = more ? (mark(c, t, t.next) - t.s) * t.dir : 1e9;
+            // not into the train ahead on the same track
+            for (int j = 0; j < CTA_MAX_TRAINS; j++) { const CtaTrain& o = c.trains[j]; if (j == i || !o.live || o.line != t.line) continue; double gap = (o.s - o.dir * o.cars * (CAR_L + CAR_GAP) - t.s) * t.dir; if (gap > 0) left = m_min(left, gap - 25); }
+            double vmax = m_min(t.line == 2 ? 9.0 : 14.0, m_sqrt(m_max(2 * BRAKE * (left - 0.3), 0.0)));      // slow round the Loop's curves
+            if (t.v < vmax) t.v = m_min(vmax, t.v + ACCEL * dt); else t.v = m_max(vmax, t.v - BRAKE * 1.3 * dt);
+            t.s += t.dir * t.v * dt;
+            if (more && (mark(c, t, t.next) - t.s) * t.dir < 0.5) { t.v = 0; t.dwell = DWELL; t.next += t.dir; }
+            if ((t.line == 1 && t.s < end) || (t.line == 2 && t.s > end)) t.live = false;                      // round the corner at Tower 18 and away
+            continue;
+        }
         while (t.next >= 0 && t.next < c.nstops && !calls(c, t, t.next)) t.next += t.dir;
         bool more = t.next >= 0 && t.next < c.nstops;
         double left = more ? (mark(c, t, t.next) - t.s) * t.dir : 1e9;
@@ -296,13 +345,13 @@ void cta_reset(Cta& c, const RouteData& rd, double clock, int weekday, bool on) 
     if (!on) return;
     double t = clock - 3000;                              // fifty minutes of service fills the line
     if (t < 0) t += 86400;
-    c.due[0] = t; c.due[1] = t + 70;
+    c.due[0] = t; c.due[1] = t + 70; c.due[2] = t + 40; c.due[3] = t + 20;
     for (int k = 0; k < 3000; k++) { cta_step(c, rd, t, weekday, 1.0); t += 1.0; if (t >= 86400) t -= 86400; }
 }
 int cta_car_count(const Cta& c, int train) { return c.on && c.trains[train].live ? c.trains[train].cars : 0; }
 Placement cta_car_placement(const Cta& c, const RouteData& rd, int train, int car, int* type) {
     const CtaTrain& t = c.trains[train];
-    int col = t.dir > 0 ? 0 : 1;                           // northbound on track 3, next to ours; southbound on track 2
+    int col = t.line ? 2 : t.dir > 0 ? 0 : 1;              // northbound on track 3, next to ours; southbound on track 2; the others on the track beside ours
     double mid = t.s - t.dir * (car * (CAR_L + CAR_GAP) + CAR_L / 2);
     auto at = [&](double s) { Frame f = route_frame(rd, s); double o = route_track(rd, s, col); if (o >= TRACK_ABSENT) o = route_southbound(rd, s); return f.p + f.r * o; };
     V3 a = at(mid + t.dir * TRUCK_C / 2), b = at(mid - t.dir * TRUCK_C / 2);      // leading and trailing truck

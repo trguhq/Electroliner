@@ -6,15 +6,19 @@
 #include "scene.h"
 #include "train.h"
 
-const int CTA_MAX_TRAINS = 48, CTA_MAX_CARS = 8;
-struct CtaTrain { bool live; int dir, cars, pattern, next; double s, v, dwell; };      // pattern: 0 every station, 1 "A" stations, 2 "B"
+const int CTA_MAX_TRAINS = 72, CTA_MAX_CARS = 8;
+struct CtaTrain { bool live; int dir, cars, pattern, next, line; double s, v, dwell; };      // pattern: 0 every station, 1 "A" stations, 2 "B"
+// line: 0 the North-South route on the middle tracks; 1 a Ravenswood train on the track beside ours, Belmont down to Tower 18;
+// 2 a train on the inner Loop track beside ours, Tower 12 round to Tower 18 (both Loop tracks ran the same way)
 struct Cta {
     Mesh car[2], inside[2];         // 4001-4250 with the centre door, 4251-4455 without: the shell (with its glass) and what is inside
     Mesh glow[2];                   // marker lamps after dark: ahead, behind
     CtaTrain trains[CTA_MAX_TRAINS];
     double stops[24]; int stopKind[24], nstops;          // along the line; kind 0 all trains, 1 "A", 2 "B"
     double s0, s1;                  // where they come up from the subway, and Howard Street
-    double due[2];                  // when the next train starts, each way (seconds by the clock)
+    double due[4];                  // when the next train starts: North-South south, north; Ravenswood; inner Loop (seconds by the clock)
+    double stops1[16], stops2[10]; int nstops1, nstops2;      // where the Ravenswood and the inner Loop trains call
+    double loop0, loop1;            // Tower 12 and Tower 18 along our line
     int count[2];
     bool on;
 };
