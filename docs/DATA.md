@@ -49,6 +49,14 @@ The scene is meant to stand for about 1950.
   1 no year and no type (39).
 - What this cannot see: anything standing in 1950 and demolished since, and any
   building whose "year built" is really a later rebuilding.
+- **Trees** are placed by rule, not surveyed: a row along each side of residential
+  streets where there is a kept building within 42 m, and one in about half the
+  yards. 3,724 in all.
+- **Power**: third rail from Howard to 4,400 m (about East Prairie Road) and
+  overhead wire beyond, with the train's poles down or up to match. The change
+  point is an assumption taken from the later Skokie Swift; the wire's supports are
+  plain steel bridges every 45 m, not the real structures. A pole line with two
+  crossarms runs along the left of the right of way.
 - **Stations** are guesses: high platforms and canopies at Howard Street, low
   platforms, a shelter and a plain hipped-roof building at Dempster Street.
 

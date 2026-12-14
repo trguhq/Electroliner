@@ -315,8 +315,9 @@ void sim_draw(int w, int h) {
             if (n < 128) items[n++] = {&g->meshes.cab, p, 0};
             continue;
         }
-        draw(v, g->meshes.body[i], p, false);
-        if (n < 128) items[n++] = {&g->meshes.body[i], p, length(p.o - eye)};   // glass sorts in front of ground decals
+        const Mesh& bm = t.s - TRAIN_LENGTH / 2 < THIRD_RAIL_END ? g->meshes.bodyDown[i] : g->meshes.body[i];    // poles go up where the wire begins
+        draw(v, bm, p, false);
+        if (n < 128) items[n++] = {&bm, p, length(p.o - eye)};   // glass sorts in front of ground decals
     }
     // blended pass, far to near (ground decals are offset so they always draw before glass)
     for (int i = 1; i < n; i++) {

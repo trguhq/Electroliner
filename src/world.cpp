@@ -77,9 +77,12 @@ double world_ground(const RouteData& rd, double x, double z) {
     return grid_height(rd, x, z);
 }
 
-static Col grass(double h, double h2, double steep) {
+// lawn in the built-up east, drier open prairie west of the channel
+static double prairie(double s) { double t = m_clamp((s - 3300) / 500, 0, 1); return t * t * (3 - 2 * t); }
+static Col grass(double h, double h2, double steep, double dry) {
     double g = 0.85 + 0.2 * h + 0.15 * h2;
-    return rgb((0.30 + 0.16 * steep) * g, (0.42 - 0.06 * steep) * g, (0.19 + 0.05 * steep) * g);
+    dry *= 0.55 + 0.45 * h2;
+    return rgb((0.30 + 0.16 * steep + 0.20 * dry) * g, (0.42 - 0.06 * steep + 0.03 * dry) * g, (0.19 + 0.05 * steep + 0.03 * dry) * g);
 }
 
 static void build_terrain(MeshBuilder& mb, const RouteData& rd, V3 anchor, double s0) {
@@ -108,7 +111,7 @@ static void build_terrain(MeshBuilder& mb, const RouteData& rd, V3 anchor, doubl
             int sj = (int)m_floor(s0 / 10 + 0.5) + j;
             double h = hash2(sj, i), h2 = hash2(sj / 4, i / 2 + 40);
             Col col = src[i] == COL_FORM_L || src[i] == COL_FORM_R ? rgb(0.40 + 0.05 * h, 0.37 + 0.05 * h, 0.33 + 0.04 * h)   // cinders
-                                                                  : grass(h, h2, m_clamp((1 - n.y) * 6, 0, 1));
+                                                                  : grass(h, h2, m_clamp((1 - n.y) * 6, 0, 1), prairie(s0 + j * 10.0));
             mb.vert(p - anchor, n, col);
         }
     for (int j = 0; j < NJ; j++)
@@ -241,6 +244,126 @@ static void build_roads(MeshBuilder& mb, const World& w, int idx, V3 anchor) {
     pts.release();
 }
 
+// ---- trees ----
+// A street elm: a trunk and a crown of faceted lumps, widest toward the top.
+static void tree(MeshBuilder& mb, V3 base, double H, int seed) {
+    Col bark = rgb(0.27, 0.22, 0.17);
+    double tr = 0.16 + H * 0.012, th = H * 0.42;
+    for (int k = 0; k < 5; k++) {
+        double a0 = 2 * PI * k / 5, a1 = 2 * PI * (k + 1) / 5;
+        V3 p0 = base + V3{tr * m_cos(a0), -0.3, tr * m_sin(a0)}, p1 = base + V3{tr * m_cos(a1), -0.3, tr * m_sin(a1)};
+        V3 q0 = base + V3{tr * 0.6 * m_cos(a0), th, tr * 0.6 * m_sin(a0)}, q1 = base + V3{tr * 0.6 * m_cos(a1), th, tr * 0.6 * m_sin(a1)};
+        mb.quad(p1, p0, q0, q1, scale(bark, 0.8 + 0.4 * hash2(seed, k)));
+    }
+    // icosahedron lumps
+    const double t = 1.618;
+    static const double iv[12][3] = {{-1, t, 0}, {1, t, 0}, {-1, -t, 0}, {1, -t, 0}, {0, -1, t}, {0, 1, t}, {0, -1, -t}, {0, 1, -t}, {t, 0, -1}, {t, 0, 1}, {-t, 0, -1}, {-t, 0, 1}};
+    static const int it[20][3] = {{0, 11, 5}, {0, 5, 1}, {0, 1, 7}, {0, 7, 10}, {0, 10, 11}, {1, 5, 9}, {5, 11, 4}, {11, 10, 2}, {10, 7, 6}, {7, 1, 8},
+                                  {3, 9, 4}, {3, 4, 2}, {3, 2, 6}, {3, 6, 8}, {3, 8, 9}, {4, 9, 5}, {2, 4, 11}, {6, 2, 10}, {8, 6, 7}, {9, 8, 1}};
+    int lumps = 2 + (seed & 1);
+    double tone = 0.85 + 0.3 * hash2(seed, 77);
+    for (int l = 0; l < lumps; l++) {
+        double r = H * (0.30 - 0.04 * l), a = 2 * PI * hash2(seed, 20 + l);
+        V3 c = base + V3{m_cos(a) * H * 0.13 * l, H * (0.64 + 0.07 * l), m_sin(a) * H * 0.13 * l};
+        V3 p[12];
+        for (int k = 0; k < 12; k++) {
+            double j = 0.75 + 0.5 * hash2(seed + l * 13, k);
+            p[k] = c + V3{iv[k][0] * 0.62, iv[k][1] * 0.50, iv[k][2] * 0.62} * (r * j * 0.78);
+        }
+        for (int k = 0; k < 20; k++) {
+            V3 A = p[it[k][0]], B = p[it[k][1]], C = p[it[k][2]], n = normalize(cross(B - A, C - A));
+            double sh = tone * (0.80 + 0.35 * hash2(seed + l, k + 40)) * (0.85 + 0.25 * n.y);
+            Col col = rgb(0.20 * sh, 0.38 * sh, 0.15 * sh);
+            u32 v = mb.vert(A, n, col); mb.vert(B, n, col); mb.vert(C, n, col);
+            mb.tri(v, v + 1, v + 2);
+        }
+    }
+}
+static void build_trees(MeshBuilder& mb, const World& w, int idx, V3 anchor) {
+    const SceneData& sc = *w.scene;
+    if (idx >= sc.nsec) return;
+    for (int i = sc.treeSec[idx]; i < sc.treeSec[idx + 1]; i++) {
+        const SceneTree& t = sc.trees[i];
+        tree(mb, V3{t.x, world_ground(*w.route, t.x, t.z), t.z} - anchor, t.size * 0.5, t.seed + i * 7);
+    }
+}
+
+// ---- railway fixtures ----
+static void post(MeshBuilder& mb, V3 base, double h, double w, Col c) {
+    V3 a = base + V3{-w, 0, -w}, b = base + V3{w, 0, -w}, cc = base + V3{w, 0, w}, d = base + V3{-w, 0, w}, up = {0, h, 0};
+    mb.quad(a, b, b + up, a + up, c); mb.quad(b, cc, cc + up, b + up, scale(c, 0.85)); mb.quad(cc, d, d + up, cc + up, c); mb.quad(d, a, a + up, d + up, scale(c, 0.85));
+}
+// a wire as two crossed strips, so it shows from any side
+static void wire(MeshBuilder& mb, V3 a, V3 b, double w, Col c) {
+    V3 e = normalize(b - a), s = normalize(cross(e, V3{0, 1, 0})) * w, u = V3{0, w, 0};
+    mb.quad(a - s, b - s, b + s, a + s, c); mb.quad(a - u, b - u, b + u, a + u, c);
+}
+static void beam(MeshBuilder& mb, V3 a, V3 b, double h, double w, Col c) {
+    V3 e = normalize(b - a), s = normalize(cross(e, V3{0, 1, 0})) * w, u = V3{0, h, 0};
+    mb.quad(a - s + u, b - s + u, b + s + u, a + s + u, c); mb.quad(a - s - u, a + s - u, b + s - u, b - s - u, scale(c, 0.6));
+    mb.quad(a - s - u, b - s - u, b - s + u, a - s + u, scale(c, 0.85)); mb.quad(b + s - u, a + s - u, a + s + u, b + s + u, scale(c, 0.85));
+}
+static void build_fixtures(MeshBuilder& mb, const RouteData& rd, V3 anchor, double s0) {
+    double s1 = s0 + SECTION_LEN;
+    Col steel = rgb(0.30, 0.32, 0.33), copper = rgb(0.24, 0.20, 0.16), wood = rgb(0.30, 0.24, 0.18), rust = rgb(0.36, 0.25, 0.19);
+    if (s0 < THIRD_RAIL_END) {
+        // third rail outside each track (CTA practice: uncovered, beside the running rail)
+        for (int k = 0; k < 2; k++) {
+            double x = k ? -1.02 : 1.02, lat = k ? -TRACK_SPACING : 0;
+            ProfPt tr[] = {{x - 0.045, 0.03, rust}, {x - 0.045, 0.17, rust}, {x - 0.045, 0.17, rgb(0.55, 0.55, 0.57)}, {x + 0.045, 0.17, rgb(0.55, 0.55, 0.57)}, {x + 0.045, 0.17, rust}, {x + 0.045, 0.03, rust}};
+            sweep(mb, rd, anchor, s0, s1, 5, lat, tr, 2, false, 0, 0); sweep(mb, rd, anchor, s0, s1, 5, lat, tr + 2, 2, false, 0, 0); sweep(mb, rd, anchor, s0, s1, 5, lat, tr + 4, 2, false, 0, 0);
+        }
+    } else {
+        // overhead: a steel bridge across both tracks every 45 m, messenger and contact wire over each track
+        const double span = 45, latR = 3.5, latL = -TRACK_SPACING - 3.5;
+        for (int i = (int)m_floor(s0 / span) + 1; i * span <= s1; i++) {
+            double s = i * span;
+            Frame f = route_frame(rd, s);
+            const double posts[2] = {latR, latL}, tracks[2] = {0.0, -TRACK_SPACING};
+            for (double lat : posts) {
+                V3 b = f.p + f.r * lat - anchor; b.y -= 0.8;
+                post(mb, b, WIRE_HEIGHT + 2.2, 0.11, steel);
+            }
+            beam(mb, f.p + f.r * latL - anchor + V3{0, WIRE_HEIGHT + 1.15, 0}, f.p + f.r * latR - anchor + V3{0, WIRE_HEIGHT + 1.15, 0}, 0.12, 0.08, steel);
+            if (s - span < s0 - 1e-6 && s0 > THIRD_RAIL_END) {}                 // wires from the bridge behind belong to this section too
+            Frame g = route_frame(rd, s - span);
+            if (s - span < THIRD_RAIL_END - 1) continue;
+            for (double lat : tracks) {
+                const int N = 6; V3 pm = {}, pc = {};
+                for (int k = 0; k <= N; k++) {
+                    double u = k / (double)N;
+                    Frame h = route_frame(rd, s - span + span * u);
+                    double sag = 4 * u * (1 - u);
+                    V3 m = h.p + h.r * lat - anchor + V3{0, WIRE_HEIGHT + 1.0 - 0.75 * sag, 0}, c = h.p + h.r * lat - anchor + V3{0, WIRE_HEIGHT, 0};
+                    if (k) { wire(mb, pm, m, 0.014, copper); wire(mb, pc, c, 0.016, copper); }
+                    if (k && k < N) wire(mb, m, c, 0.008, copper);                // hanger
+                    pm = m; pc = c;
+                }
+            }
+            (void)g;
+        }
+    }
+    // the pole line along the left of the right of way: two crossarms and their wires
+    const double pspan = 40, plat = -TRACK_SPACING - 9.5;
+    for (int i = (int)m_floor(s0 / pspan) + 1; i * pspan <= s1; i++) {
+        double s = i * pspan;
+        if (route_bridge_weight(rd, s, 30) > 0 || route_bridge_weight(rd, s - pspan, 30) > 0) continue;
+        Frame f = route_frame(rd, s), g = route_frame(rd, s - pspan);
+        V3 a = f.p + f.r * plat, b = g.p + g.r * plat;
+        a.y = strip_height(rd, s, plat); b.y = strip_height(rd, s - pspan, plat);
+        post(mb, a - anchor + V3{0, -0.5, 0}, 9.0, 0.11, wood);
+        for (int arm = 0; arm < 2; arm++) {
+            double y = 8.1 - arm * 0.7;
+            beam(mb, a - anchor + f.r * -1.1 + V3{0, y, 0}, a - anchor + f.r * 1.1 + V3{0, y, 0}, 0.05, 0.05, wood);
+            for (int k = -2; k <= 2; k++) {
+                if (!k) continue;
+                V3 pa = a + f.r * (k * 0.45) + V3{0, y + 0.12, 0}, pb = b + g.r * (k * 0.45) + V3{0, y + 0.12, 0}, mid = (pa + pb) * 0.5 + V3{0, -0.35, 0};
+                wire(mb, pb - anchor, mid - anchor, 0.010, rgb(0.15, 0.15, 0.16)); wire(mb, mid - anchor, pa - anchor, 0.010, rgb(0.15, 0.15, 0.16));
+            }
+        }
+    }
+}
+
 static void build_section(World& w, int idx) {
     const RouteData& rd = *w.route;
     Section& sec = w.sections[idx];
@@ -250,7 +373,9 @@ static void build_section(World& w, int idx) {
     build_terrain(mb, rd, sec.anchor, s0);
     build_track(mb, rd, sec.anchor, s0, 0, 1);
     build_track(mb, rd, sec.anchor, s0, -TRACK_SPACING, 2);
+    build_fixtures(mb, rd, sec.anchor, s0);
     build_roads(mb, w, idx, sec.anchor);
+    build_trees(mb, w, idx, sec.anchor);
     const SceneData& sc = *w.scene;
     if (idx < sc.nsec)
         for (int b = sc.bldSec[idx]; b < sc.bldSec[idx + 1]; b++)
@@ -280,9 +405,11 @@ static void build_tile(World& w, int ti, int tj) {
             int gi = i0 + i, gj = j0 + j;
             double x = rd.gx0 + gi * rd.gstep, z = rd.gz0 + gj * rd.gstep;
             V3 n = normalize(V3{H(gi - 1, gj) - H(gi + 1, gj), 2 * rd.gstep, H(gi, gj - 1) - H(gi, gj + 1)});
-            mb.vert(V3{x - t.anchor.x, H(gi, gj), z - t.anchor.z}, n, grass(hash2(gi, gj), hash2(gi / 3, gj / 3 + 9), m_clamp((1 - n.y) * 6, 0, 1)));
+            double s, lat;
+            route_locate(rd, x, z, s, lat);
+            mb.vert(V3{x - t.anchor.x, H(gi, gj), z - t.anchor.z}, n, grass(hash2(gi, gj), hash2(gi / 3, gj / 3 + 9), m_clamp((1 - n.y) * 6, 0, 1), prairie(s)));
             bool nr = false;
-            if (t.near) { double s, lat; route_locate(rd, x, z, s, lat); nr = s >= 40 && s <= end - 40 && m_abs(lat) < 55; }      // the strip stops at the ends of the line
+            if (t.near) { nr = s >= 40 && s <= end - 40 && m_abs(lat) < 55; }      // the strip stops at the ends of the line
             nearTrack[j * N + i] = nr;
         }
     for (int j = 0; j < TILE_CELLS; j++)

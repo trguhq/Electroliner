@@ -238,7 +238,7 @@ static V3 nose_pt(double sgn, double d0, double mid, double u, double y, double 
     return V3{t * HW * side_x(y) + out * nx / nl, y, d0 + sgn * (dn + lean_a(y) * smooth01(qq) - out * nz / nl) - mid};
 }
 
-static Mesh build_body(int i) {
+static Mesh build_body(int i, bool polesUp) {
     MeshBuilder mb;
     const bool endCar = i == 0 || i == TRAIN_TRUCKS - 2;
     const double mid = (TRUCK_POS[i] + TRUCK_POS[i + 1]) * 0.5;
@@ -421,7 +421,8 @@ static Mesh build_body(int i) {
     const double vent[4][2] = {{7.75, 8.20}, {18.85, 19.30}, {29.10, 29.45}, {39.15, 39.60}};
     box(mb, V3{-0.26, FAIRING_Y - 0.02, vent[i][0] - mid}, V3{0.26, FAIRING_Y + 0.24, vent[i][1] - mid}, IRON);
     // trolley poles: the trailing pole of each motor pair is up, the others hooked down
-    const double pole[4][3] = {{9.30, 12.90, 6.9}, {17.60, 13.95, 0}, {29.80, 33.30, 6.9}, {37.80, 34.35, 0}};
+    const double up = polesUp ? TRAIN_POLE_TIP : 0;
+    const double pole[4][3] = {{9.30, 12.90, up}, {17.60, 13.95, 0}, {29.80, 33.30, up}, {37.80, 34.35, 0}};
     {
         double b = pole[i][0], t = pole[i][1], h = pole[i][2] > 0 ? pole[i][2] : FAIRING_Y + 0.14, dir = t > b ? 1 : -1;
         box(mb, V3{-0.22, FAIRING_Y - 0.02, b - 0.30 - mid}, V3{0.22, FAIRING_Y + 0.10, b + 0.30 - mid}, IRON);
@@ -514,7 +515,7 @@ static Mesh build_cab() {
 }
 
 void train_build(TrainMeshes& m) {
-    for (int i = 0; i < TRAIN_TRUCKS - 1; i++) m.body[i] = build_body(i);
+    for (int i = 0; i < TRAIN_TRUCKS - 1; i++) { m.body[i] = build_body(i, true); m.bodyDown[i] = build_body(i, false); }
     m.cab = build_cab();
     // a truck: 28 in wheels on a 7 ft 1 in wheelbase, outside frames, motors between the axles
     MeshBuilder mb;

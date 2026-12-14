@@ -186,6 +186,43 @@ for w, c, s, d in zip(cands, cen, bs, bd):
     if conf: blds.append((sec_of(s), typ, levels, material, conf, year, zlib.crc32(str(w['id']).encode()) & 0xffff, p))
 blds.sort(key=lambda b: b[0])
 
+# ---- trees: street trees where the street is built up, and some in the yards ----
+rng = np.random.default_rng(1950)
+bcen = np.array([b[7].mean(0) for b in blds if b[1] != GARAGE])
+def built_up(pts, reach):
+    out = np.zeros(len(pts), bool)
+    for a in range(0, len(pts), 4000):
+        q = pts[a:a + 4000]
+        out[a:a + 4000] = (((q[:, None, :] - bcen[None, :, :]) ** 2).sum(-1).min(1) < reach * reach)
+    return out
+cand = []
+for sec, kind, flags, width, p in roads:
+    if kind < 2 or flags: continue
+    seg = np.diff(p, axis=0); ln = np.linalg.norm(seg, axis=1); tot = ln.sum()
+    cum = np.concatenate([[0], np.cumsum(ln)])
+    for d in np.arange(rng.uniform(3, 12), tot, 13.0):
+        k = min(int(np.searchsorted(cum, d)) - 1, len(seg) - 1); k = max(k, 0)
+        if ln[k] < 0.1: continue
+        t = seg[k] / ln[k]; base = p[k] + t * (d - cum[k]); n = np.array([-t[1], t[0]])
+        for side in (-1, 1):
+            if rng.random() < 0.2: continue                      # gaps in the row
+            cand.append((*(base + n * side * (width / 2 + 0.5) + rng.normal(0, 0.25, 2)), rng.uniform(11, 19)))
+for b in blds:
+    if b[1] in (HOUSE, FLAT) and rng.random() < 0.5:
+        c = b[7].mean(0); ang = rng.uniform(0, 2 * math.pi); r = rng.uniform(9, 15)
+        cand.append((c[0] + r * math.cos(ang), c[1] + r * math.sin(ang), rng.uniform(7, 15)))
+cand = np.array(cand)
+ts, td = locate(cand[:, :2])
+keep = built_up(cand[:, :2], 42) & (td > 13) & (td < 430)
+# not inside a building: clear of every footprint corner by 2.5 m
+allpts = np.vstack([b[7] for b in blds])
+clear = np.ones(len(cand), bool)
+for a in range(0, len(cand), 2000):
+    q = cand[a:a + 2000, :2]
+    clear[a:a + 2000] = (((q[:, None, :] - allpts[None, :, :]) ** 2).sum(-1).min(1) > 2.5 ** 2)
+keep &= clear
+trees = sorted((sec_of(s), x, z, int(h * 2), int(rng.integers(0, 256))) for (x, z, h), s, k in zip(cand, ts, keep) if k)
+
 with open(os.path.join(ROOT, 'data/howard_dempster_buildings.csv'), 'w', newline='') as f:
     cw = csv.writer(f); cw.writerow(['osm_way', 'lat', 'lon', 'year_built', 'assessor_class', 'type', 'levels', 'area_m2', 'confidence', 'status'])
     cw.writerows(sorted(rows))
@@ -209,13 +246,16 @@ with open(os.path.join(ROOT, 'src/gen/scene_howard_dempster.cpp'), 'w') as f:
     for sec, typ, levels, material, conf, year, seed, p in blds:
         f.write(' ' + ','.join('%.1f,%.1f' % (x, z) for x, z in p) + ',\n'); recs.append((n, len(p), typ, levels, material, conf, year, seed)); n += len(p)
     f.write('};\nstatic const SceneBuilding blds[] = {\n' + ''.join(' {%d,%d,%d,%d,%d,%d,%d,%d},\n' % r for r in recs) + '};\n')
-    f.write('static const int bldSec[] = {' + ','.join(map(str, index(blds))) + '};\nstatic const SceneCrossing crossings[] = {\n')
+    f.write('static const int bldSec[] = {' + ','.join(map(str, index(blds))) + '};\nstatic const SceneTree trees[] = {\n')
+    for k in range(0, len(trees), 6): f.write(' ' + ''.join('{%.1ff,%.1ff,%d,%d},' % t[1:] for t in trees[k:k + 6]) + '\n')
+    f.write('};\nstatic const int treeSec[] = {' + ','.join(map(str, index(trees))) + '};\nstatic const SceneCrossing crossings[] = {\n')
     for s, u, w, name in cross: f.write(' {%.1f, %.4ff, %.4ff, %.1ff, "%s"},\n' % (s, u[0], u[1], w, name.replace('"', '')))
-    f.write('};\n\nextern const SceneData scene_howard_dempster = {\n  %d, roadSec, roads, rpts, bldSec, blds, bpts, %d, crossings\n};\n' % (NSEC, len(cross)))
+    f.write('};\n\nextern const SceneData scene_howard_dempster = {\n  %d, roadSec, roads, rpts, bldSec, blds, bpts, treeSec, trees, %d, crossings\n};\n' % (NSEC, len(cross)))
 
 import collections
 print('roads: %d pieces, %.0f km' % (len(roads), sum(np.linalg.norm(np.diff(r[4], axis=0), axis=1).sum() for r in roads) / 1000))
 print('crossings:', [(round(c[0]), c[3], c[2]) for c in cross])
+print('trees:', len(trees))
 print('buildings: %d considered, %d kept' % (len(rows), len(blds)))
 print(' kept by type', collections.Counter(TYPE_NAMES[b[1]] for b in blds).most_common())
 print(' kept by confidence', sorted(collections.Counter(b[4] for b in blds).items()))

@@ -30,7 +30,8 @@ double train_base_speed();                          // m/s: full starting effort
 double train_tractive(double v, double lever);      // N
 void train_step(Train& t, const RouteData& rd, double dt);
 
-struct TrainMeshes { Mesh body[TRAIN_TRUCKS - 1], truck, gangway, cab; };
+struct TrainMeshes { Mesh body[TRAIN_TRUCKS - 1], bodyDown[TRAIN_TRUCKS - 1], truck, gangway, cab; };     // bodyDown: trolley poles hooked down
+const double TRAIN_POLE_TIP = 6.3;     // height of a raised pole's shoe: the contact wire
 // the motorman's eye: metres right of the centre line, above the rail, behind the front
 const double CAB_EYE_X = 0.80, CAB_EYE_Y = 2.36, CAB_EYE_D = 1.30;
 void train_build(TrainMeshes& m);
