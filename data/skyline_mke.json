@@ -1,0 +1,1326 @@
+[
+ {
+  "rank": 1,
+  "name": "Chicago & North Western Lake Front Depot (clock tower)",
+  "name_today": "site at the foot of E Wisconsin Ave, below O'Donnell Park (demolished)",
+  "address": "foot of E Wisconsin Ave (918 E Wisconsin Ave), Milwaukee WI",
+  "lat": 43.03852,
+  "lon": -87.89946,
+  "coord_basis": "Demolished: centre of the depot complex (head house, wings and train shed) measured on the 1910 Sanborn map as georeferenced by the Milwaukee County Land Information Office (imagery service historical_map/Sanborn_1910, +/-5-10 m), checked against the county air photograph of 1951 (aerial/aerial_1951), which shows the same head house, train shed and the tower's long shadow. The tower stood at 43.03895, -87.89966 (Sanborn; Wikipedia gives 43.03894, -87.89972 for the depot), on the axis of Wisconsin Avenue.",
+  "year": 1889,
+  "demolished": 1968,
+  "height_m": 14,
+  "top_m": 71.3,
+  "storeys": 2,
+  "plan": {
+   "ew_m": 86,
+   "ns_m": 139,
+   "shape": "head house, waiting-room and express wings strung along the tracks NNE-SSW with an iron train shed on their east side; a 2 1/2-storey hotel and restaurant wing across the north end, the clock tower at its junction with the depot wing",
+   "note": "Layout from the 1910 Sanborn map and the 1951 air photo: hotel wing about 44 x 14 m, waiting-room wing about 14 m wide, train shed about 30 m wide and 135 m long, all slanted about 20 deg east of north (approximated here by axis-aligned boxes). Tower about 8 m square (Sanborn). Top 234 ft / 71.3 m (Wikipedia 'Lake Front Depot' and list of tallest buildings, citing the Milwaukee Journal of 2 Feb 1968). The 1910 Sanborn map labels the tower '175' (ft / 53.3 m); taken here as the top of the masonry below the pyramidal roof - an interpretation, NOT confirmed. Sanborn gives the hotel wing 30 ft walls. All other heights ESTIMATED."
+  },
+  "description": "Charles Sumner Frost, 1889-90, for the Chicago & North Western: a Romanesque stone station at the foot of Wisconsin Avenue below the bluff, with a tall square campanile (clock faces, open belfry, steep pyramidal roof) that closed the view east along the avenue. Up to 98 trains a day; trains left on 15 May 1966 and it was demolished in 1968, a loss that started Milwaukee's preservation movement. Stone colour not found in the sources read: soot-darkened brown-grey stone under dark slate roofs is assumed. 1.6 km east of the terminal on the lakeshore, at the far east end of downtown.",
+  "side_of_track": "east",
+  "distance_m": 1564,
+  "confidence": 3,
+  "sources": [
+   "https://en.wikipedia.org/wiki/Lake_Front_Depot",
+   "https://en.wikipedia.org/wiki/List_of_tallest_buildings_in_Milwaukee",
+   "https://emke.uwm.edu/?p=3311",
+   "https://lio.milwaukeecountywi.gov/imagery/rest/services/historical_map/Sanborn_1910/ImageServer",
+   "https://lio.milwaukeecountywi.gov/imagery/rest/services/aerial/aerial_1951/ImageServer"
+  ],
+  "tiers": [
+   {
+    "from_m": 0,
+    "to_m": 14,
+    "ew_m": 44,
+    "ns_m": 14,
+    "offset_east_m": -21.3,
+    "offset_south_m": -40.8,
+    "shape": "box",
+    "note": "2 1/2-storey hotel and restaurant wing across the north end (Sanborn 1910: 30 ft walls); roofs included [height estimated]"
+   },
+   {
+    "from_m": 0,
+    "to_m": 12,
+    "ew_m": 22,
+    "ns_m": 100,
+    "offset_east_m": -25.3,
+    "offset_south_m": 13.7,
+    "shape": "box",
+    "note": "waiting-room, baggage and express wings along the west side of the tracks (slanted in fact) [estimated]"
+   },
+   {
+    "from_m": 0,
+    "to_m": 10,
+    "ew_m": 40,
+    "ns_m": 120,
+    "offset_east_m": 3.2,
+    "offset_south_m": 0,
+    "shape": "box",
+    "note": "iron train shed (Sanborn 1910: 'all iron except roof boards'), still standing on the 1951 air photo [height estimated]"
+   },
+   {
+    "from_m": 0,
+    "to_m": 46,
+    "ew_m": 8,
+    "ns_m": 8,
+    "offset_east_m": -16.3,
+    "offset_south_m": -47.8,
+    "shape": "box",
+    "note": "tower shaft with the clock faces [estimated]"
+   },
+   {
+    "from_m": 46,
+    "to_m": 53.3,
+    "ew_m": 8,
+    "ns_m": 8,
+    "offset_east_m": -16.3,
+    "offset_south_m": -47.8,
+    "shape": "box",
+    "note": "open belfry stage to 175 ft (the Sanborn 1910 figure, read as the top of the masonry - interpretation)"
+   },
+   {
+    "from_m": 53.3,
+    "to_m": 71.3,
+    "ew_m": 8,
+    "ns_m": 8,
+    "offset_east_m": -16.3,
+    "offset_south_m": -47.8,
+    "shape": "pyramid",
+    "note": "steep pyramidal roof to 234 ft (sourced)"
+   }
+  ],
+  "colours": {
+   "walls": [
+    0.5,
+    0.43,
+    0.37
+   ],
+   "crown": [
+    0.33,
+    0.33,
+    0.35
+   ],
+   "note": "ESTIMATED: Wikipedia says only 'built with stone'; brown-grey stone and dark slate roofs assumed, not from a 1950 photograph."
+  },
+  "lit_at_night": "Not known."
+ },
+ {
+  "rank": 2,
+  "name": "Cudahy Tower",
+  "name_today": "Cudahy Tower (apartments)",
+  "address": "925 E Wells St (777 N Prospect Ave), Milwaukee WI",
+  "lat": 43.04131,
+  "lon": -87.89967,
+  "coord_basis": "OSM building way 392821851 (bbox centre); central tower OSM part 702888955 at 43.04131, -87.89970",
+  "year": 1928,
+  "demolished": null,
+  "height_m": 58.5,
+  "top_m": 68.4,
+  "storeys": 16,
+  "plan": {
+   "ew_m": 35,
+   "ns_m": 45,
+   "shape": "Maltese-cross plan: 11-storey wings on four sides of a central tower that rises to 16 storeys and ends in a steep pyramidal roof",
+   "note": "Plan from OSM (outline 35 x 45 m; tower part 16 x 17 m at 16 levels; wing parts 11 levels). Top 224 ft / 68.4 m, 16 floors, highest occupied floor 55.5 m, completed 1928 (Skyscraper Center; Wikipedia list). OSM tags 223 ft for the pyramid and 231 ft / 70.4 m for a small finial (not modelled). Milwaukee Magazine: Holabird & Roche, 1928-29, 'Maltese cross' plan, 11 storeys with a three-storey tower above. Wing roof (40.5 m) and the foot of the pyramid (58.5 m) ESTIMATED from the floor height implied by the occupied-floor figure."
+  },
+  "description": "Holabird & Roche (Chicago), 1928-29, for Michael and John Cudahy: luxury apartment tower on the lake bluff at Prospect Avenue and Wells Street, next to the family's older Cudahy apartments of 1909. Faced in solid white glazed terra cotta (the family chose white over coloured brick), with a dark pyramidal roof on the central tower: the brightest tall object at the east end of downtown in 1950. 1.6 km east of the terminal, just north of the end of Wisconsin Avenue and above the C&NW depot.",
+  "side_of_track": "east",
+  "distance_m": 1606,
+  "confidence": 4,
+  "sources": [
+   "https://www.skyscrapercenter.com/building/cudahy-tower/15756",
+   "https://en.wikipedia.org/wiki/List_of_tallest_buildings_in_Milwaukee",
+   "https://www.milwaukeemag.com/TallTales/",
+   "https://radiomilwaukee.org/story/urban-spelunking/built-with-luxury-and-lake-views-the-cudahy-tower-is-a-downtown-gem",
+   "https://www.openstreetmap.org/way/392821851",
+   "https://www.openstreetmap.org/way/702888955"
+  ],
+  "tiers": [
+   {
+    "from_m": 0,
+    "to_m": 40.5,
+    "ew_m": 18,
+    "ns_m": 44,
+    "offset_east_m": -2.5,
+    "offset_south_m": 0,
+    "shape": "box",
+    "note": "north-south arm of the cross, 11 storeys (OSM) [height estimated]"
+   },
+   {
+    "from_m": 0,
+    "to_m": 40.5,
+    "ew_m": 35,
+    "ns_m": 16,
+    "offset_east_m": 0,
+    "offset_south_m": -0.8,
+    "shape": "box",
+    "note": "east-west arm of the cross, 11 storeys (OSM) [height estimated]"
+   },
+   {
+    "from_m": 40.5,
+    "to_m": 58.5,
+    "ew_m": 16,
+    "ns_m": 17,
+    "offset_east_m": -2.4,
+    "offset_south_m": 0,
+    "shape": "box",
+    "note": "central tower, floors 12-16 [estimated; highest occupied floor 55.5 m sourced]"
+   },
+   {
+    "from_m": 58.5,
+    "to_m": 68.4,
+    "ew_m": 16,
+    "ns_m": 17,
+    "offset_east_m": -2.4,
+    "offset_south_m": 0,
+    "shape": "pyramid",
+    "note": "pyramidal roof to 224 ft / 68.4 m (sourced)"
+   }
+  ],
+  "colours": {
+   "walls": [
+    0.86,
+    0.85,
+    0.8
+   ],
+   "crown": [
+    0.3,
+    0.3,
+    0.28
+   ],
+   "note": "White glazed terra cotta (Milwaukee Magazine; Radio Milwaukee: 'white glazed brick and terra cotta'). Pyramid roof dark: OSM's roof colour #525045 is today's, assumed for 1950 [estimated]."
+  },
+  "lit_at_night": "Not known."
+ },
+ {
+  "rank": 3,
+  "name": "Wells Building",
+  "name_today": "Wells Building",
+  "address": "324 E Wisconsin Ave, Milwaukee WI",
+  "lat": 43.03903,
+  "lon": -87.90694,
+  "coord_basis": "OSM building way 53216745 (bbox centre)",
+  "year": 1901,
+  "demolished": null,
+  "height_m": 61,
+  "top_m": 64.6,
+  "storeys": 15,
+  "plan": {
+   "ew_m": 38,
+   "ns_m": 33,
+   "shape": "nearly square block filling its lot on the north side of Wisconsin Avenue, rooftop penthouse",
+   "note": "Plan from OSM (bbox 40 x 34 m, slightly irregular). 15 storeys (NRHP East Side Commercial Historic District; Sanborn 1910 '15 B & Sub B, 200 ft'). Top 212 ft / 64.6 m (Wikipedia list; Skyscraper Center), which OSM puts on a rooftop structure (part 588834756, 18 x 9 m). Main roof 200 ft / 61.0 m from the 1910 Sanborn map; OSM's present roof tag of 191 ft is after the 1958 removal of the cornice."
+  },
+  "description": "Henry C. Koch & Co., 1901, for Daniel Wells Jr.: Milwaukee's tallest office building from 1901 to 1914. The lower two floors sheathed in hammered sheet copper with cast-bronze ornament; the upper floors faced with off-white pressed brick and glazed terra cotta (NRHP). In 1950 it still had its richly sculptured terra-cotta top floors and heavy cornice, stripped in 1958. A pale block in the east-side office cluster beside the Wisconsin Telephone Building, 1.0 km east of the terminal.",
+  "side_of_track": "east",
+  "distance_m": 970,
+  "confidence": 4,
+  "sources": [
+   "https://en.wikipedia.org/wiki/List_of_tallest_buildings_in_Milwaukee",
+   "https://www.skyscrapercenter.com/building/wells-building/32448",
+   "https://www.wisconsinhistory.org/Records/Property/HI16188",
+   "https://npgallery.nps.gov/GetAsset/5d4e7e09-cc0e-4552-bdc1-53845f7f5e34",
+   "https://lio.milwaukeecountywi.gov/imagery/rest/services/historical_map/Sanborn_1910/ImageServer",
+   "https://www.openstreetmap.org/way/53216745",
+   "https://www.openstreetmap.org/way/588834756"
+  ],
+  "tiers": [
+   {
+    "from_m": 0,
+    "to_m": 61,
+    "ew_m": 38,
+    "ns_m": 33,
+    "offset_east_m": 0,
+    "offset_south_m": 0,
+    "shape": "box",
+    "note": "15 storeys with the 1901 terra-cotta cornice, 200 ft (Sanborn 1910)"
+   },
+   {
+    "from_m": 61,
+    "to_m": 64.6,
+    "ew_m": 18,
+    "ns_m": 9,
+    "offset_east_m": -0.8,
+    "offset_south_m": -2.2,
+    "shape": "box",
+    "note": "rooftop penthouse to 212 ft (sourced top; plan from OSM part 588834756)"
+   }
+  ],
+  "colours": {
+   "walls": [
+    0.74,
+    0.72,
+    0.66
+   ],
+   "crown": [
+    0.6,
+    0.58,
+    0.54
+   ],
+   "note": "Off-white pressed brick and glazed terra cotta above a copper-clad base (NRHP); greyed by soot for 1950 [estimated]. Penthouse grey [estimated]."
+  },
+  "lit_at_night": "Not known."
+ },
+ {
+  "rank": 4,
+  "name": "Calvary Presbyterian Church",
+  "name_today": "Calvary Presbyterian Church",
+  "address": "935 W Wisconsin Ave (at N 10th St), Milwaukee WI",
+  "lat": 43.0383,
+  "lon": -87.92416,
+  "coord_basis": "OSM building way 112656766 less the 1957-58 classroom wing at its south-east corner (centre of the church proper, about 4 m west of the OSM bbox centre); north-west tower OSM part 491160478 at 43.03848, -87.92426",
+  "year": 1870,
+  "demolished": null,
+  "height_m": 25.9,
+  "top_m": 61.6,
+  "storeys": 1,
+  "plan": {
+   "ew_m": 21,
+   "ns_m": 46,
+   "shape": "rectangular church with a steep gable, two unequal towers at the corners of the front on Wisconsin Avenue (north)",
+   "note": "Church proper 70 x 150 ft; north-west tower 202 ft / 61.6 m, north-east tower 105 ft / 32.0 m; nave 'rises 85 feet' (NRHP nomination 1986; Wikipedia gives 85 ft as the ridge). The 1910 Sanborn map labels the north-west spire '1?5' (middle digit illegible). Wall height and the level at which each spire starts ESTIMATED. A fire in 1947 damaged the south end and the nave roof; assumed repaired by 1950."
+  },
+  "description": "Henry C. Koch with Julius Hess, 1870-72, Victorian Gothic: Milwaukee cream brick with Ohio sandstone trim, a steep slate gable and two buttressed front towers ending in slender spires, the taller (slate-clad) at the north-west corner. Today painted bright red ('the Big Red Church'); the date of the painting was not found, so the 1950 colour is uncertain (red is modelled; soot-grey cream brick is the alternative). On Wisconsin Avenue at 10th Street, 470 m north-west of the terminal.",
+  "side_of_track": "west",
+  "distance_m": 469,
+  "confidence": 4,
+  "sources": [
+   "https://npgallery.nps.gov/GetAsset/51cb8979-247a-4709-85c8-ce462ccffecb",
+   "https://en.wikipedia.org/wiki/Calvary_Presbyterian_Church_(Milwaukee)",
+   "https://www.pcusa.org/news-storytelling/news/2026/7/14/revisiting-milwaukees-historic-big-red-church",
+   "https://www.openstreetmap.org/way/112656766",
+   "https://www.openstreetmap.org/way/491160478"
+  ],
+  "tiers": [
+   {
+    "from_m": 0,
+    "to_m": 14,
+    "ew_m": 21,
+    "ns_m": 46,
+    "offset_east_m": 0,
+    "offset_south_m": 0,
+    "shape": "box",
+    "note": "church proper, 70 x 150 ft (sourced) [wall height estimated]"
+   },
+   {
+    "from_m": 14,
+    "to_m": 25.9,
+    "ew_m": 21,
+    "ns_m": 40,
+    "offset_east_m": 0,
+    "offset_south_m": 3,
+    "shape": "pyramid",
+    "note": "steep gable roof to the 85 ft ridge (sourced), modelled as a hipped solid"
+   },
+   {
+    "from_m": 0,
+    "to_m": 34,
+    "ew_m": 6,
+    "ns_m": 6,
+    "offset_east_m": -8.1,
+    "offset_south_m": -20,
+    "shape": "box",
+    "note": "north-west tower to the foot of the spire [estimated]"
+   },
+   {
+    "from_m": 34,
+    "to_m": 61.6,
+    "ew_m": 6,
+    "ns_m": 6,
+    "offset_east_m": -8.1,
+    "offset_south_m": -20,
+    "shape": "spire",
+    "note": "slate-clad spire to 202 ft (sourced, NRHP)"
+   },
+   {
+    "from_m": 0,
+    "to_m": 22,
+    "ew_m": 4.5,
+    "ns_m": 4.5,
+    "offset_east_m": 6.5,
+    "offset_south_m": -22.2,
+    "shape": "box",
+    "note": "north-east tower [estimated]"
+   },
+   {
+    "from_m": 22,
+    "to_m": 32,
+    "ew_m": 4.5,
+    "ns_m": 4.5,
+    "offset_east_m": 6.5,
+    "offset_south_m": -22.2,
+    "shape": "spire",
+    "note": "pressed-metal spire to 105 ft (sourced)"
+   }
+  ],
+  "colours": {
+   "walls": [
+    0.55,
+    0.31,
+    0.26
+   ],
+   "crown": [
+    0.3,
+    0.3,
+    0.32
+   ],
+   "note": "Cream brick painted red today (NRHP 1986, Wikipedia); date of the painting not found - if still unpainted in 1950 use soot-darkened cream [0.66, 0.62, 0.52]. Slate roof and spire dark grey [estimated]."
+  },
+  "lit_at_night": "Not known."
+ },
+ {
+  "rank": 5,
+  "name": "Trinity Evangelical Lutheran Church",
+  "name_today": "Trinity Evangelical Lutheran Church",
+  "address": "1046 N 9th St (at W Highland Ave), Milwaukee WI",
+  "lat": 43.04412,
+  "lon": -87.92256,
+  "coord_basis": "OSM building way 399542912 (bbox centre); tall north-west tower OSM part 593481957 at 43.04421, -87.92279",
+  "year": 1878,
+  "demolished": null,
+  "height_m": 16.5,
+  "top_m": 61,
+  "storeys": 1,
+  "plan": {
+   "ew_m": 44,
+   "ns_m": 27,
+   "shape": "cruciform church, apse to the east, front on 9th Street (west) with a tall north-west clock tower and spire and a smaller south-west tower",
+   "note": "145 ft long, 89 ft wide, 54 ft tall, three towers, the tallest a 200 ft / 61 m spire (Wikipedia). The 1910 Sanborn map places the 'clock tower' at the north-west corner (6-8 m square; OSM part 9 x 9 m) and a small 'tower' at the south-west corner. Tower stage levels and the smaller steeple ESTIMATED. (The roof and the shorter southern steeple burned in 2018 and were rebuilt; the 1950 form is the original.)"
+  },
+  "description": "Frederick Velguth, 1878, High Victorian and German Gothic in Cream City brick with sandstone details, then claimed as the finest church of the Missouri Synod; its 200 ft spire was a landmark of the near north-west side. In 1950 soot-darkened cream brick with dark roofs and spires (roof material not checked). 830 m north-north-west of the terminal, two blocks north-east of the courthouse.",
+  "side_of_track": "west",
+  "distance_m": 834,
+  "confidence": 4,
+  "sources": [
+   "https://en.wikipedia.org/wiki/Trinity_Evangelical_Lutheran_Church",
+   "https://lio.milwaukeecountywi.gov/imagery/rest/services/historical_map/Sanborn_1910/ImageServer",
+   "https://www.openstreetmap.org/way/399542912",
+   "https://www.openstreetmap.org/way/593481957"
+  ],
+  "tiers": [
+   {
+    "from_m": 0,
+    "to_m": 11,
+    "ew_m": 42,
+    "ns_m": 22,
+    "offset_east_m": 0,
+    "offset_south_m": 0,
+    "shape": "box",
+    "note": "nave and transepts [wall height estimated]"
+   },
+   {
+    "from_m": 11,
+    "to_m": 16.5,
+    "ew_m": 42,
+    "ns_m": 22,
+    "offset_east_m": 0,
+    "offset_south_m": 0,
+    "shape": "pyramid",
+    "note": "roofs to 54 ft (sourced overall height of the church)"
+   },
+   {
+    "from_m": 0,
+    "to_m": 38,
+    "ew_m": 8,
+    "ns_m": 8,
+    "offset_east_m": -18.7,
+    "offset_south_m": -10,
+    "shape": "box",
+    "note": "north-west clock tower [stage levels estimated]"
+   },
+   {
+    "from_m": 38,
+    "to_m": 61,
+    "ew_m": 8,
+    "ns_m": 8,
+    "offset_east_m": -18.7,
+    "offset_south_m": -10,
+    "shape": "spire",
+    "note": "spire to 200 ft (sourced)"
+   },
+   {
+    "from_m": 0,
+    "to_m": 22,
+    "ew_m": 4.5,
+    "ns_m": 4.5,
+    "offset_east_m": -17.9,
+    "offset_south_m": 6.7,
+    "shape": "box",
+    "note": "south-west tower [estimated]"
+   },
+   {
+    "from_m": 22,
+    "to_m": 33,
+    "ew_m": 4.5,
+    "ns_m": 4.5,
+    "offset_east_m": -17.9,
+    "offset_south_m": 6.7,
+    "shape": "spire",
+    "note": "shorter southern steeple [estimated]"
+   }
+  ],
+  "colours": {
+   "walls": [
+    0.7,
+    0.65,
+    0.53
+   ],
+   "crown": [
+    0.32,
+    0.32,
+    0.34
+   ],
+   "note": "Cream City brick with sandstone (Wikipedia), soot-darkened [estimated]; roofs and spires dark [estimated, material not checked]."
+  },
+  "lit_at_night": "Not known."
+ },
+ {
+  "rank": 6,
+  "name": "St. John's Evangelical Lutheran Church",
+  "name_today": "Historic St. John's Evangelical Lutheran Church",
+  "address": "804 W Vliet St (at N 8th St), Milwaukee WI",
+  "lat": 43.04883,
+  "lon": -87.92181,
+  "coord_basis": "OSM building way 111051427 (bbox centre)",
+  "year": 1889,
+  "demolished": null,
+  "height_m": 20,
+  "top_m": 60,
+  "storeys": 1,
+  "plan": {
+   "ew_m": 21,
+   "ns_m": 41,
+   "shape": "gable-roofed church, apse to the north, two unequal towers at the corners of the front on Vliet Street (south)",
+   "note": "Plan from OSM. Spires of 197 ft / 60.0 m and 127 ft / 38.7 m (Wikipedia); the 1910 Sanborn map gives 'spire 200 ft' at the south-west corner and 'clock tower 125 ft' at the south-east corner, towers about 6 m square. Body and tower stage levels ESTIMATED."
+  },
+  "description": "Herman Paul Schnetzky and Eugene R. Liebert, 1889-90, High Victorian Gothic in cream brick for a German congregation: a tall south-west spire and a shorter south-east clock tower facing Vliet Street. In 1950 soot-darkened cream brick with dark spires (roof material not checked). 1.3 km north of the terminal, at the north edge of downtown beyond the courthouse and the Pabst brewery's east end.",
+  "side_of_track": "west",
+  "distance_m": 1319,
+  "confidence": 4,
+  "sources": [
+   "https://en.wikipedia.org/wiki/Saint_John%27s_Evangelical_Lutheran_Church_(Milwaukee,_Wisconsin)",
+   "https://lio.milwaukeecountywi.gov/imagery/rest/services/historical_map/Sanborn_1910/ImageServer",
+   "https://www.openstreetmap.org/way/111051427"
+  ],
+  "tiers": [
+   {
+    "from_m": 0,
+    "to_m": 12,
+    "ew_m": 20,
+    "ns_m": 40,
+    "offset_east_m": 0,
+    "offset_south_m": 0,
+    "shape": "box",
+    "note": "body [estimated]"
+   },
+   {
+    "from_m": 12,
+    "to_m": 20,
+    "ew_m": 20,
+    "ns_m": 34,
+    "offset_east_m": 0,
+    "offset_south_m": -2,
+    "shape": "pyramid",
+    "note": "gable roof, modelled as a hipped solid [estimated]"
+   },
+   {
+    "from_m": 0,
+    "to_m": 34,
+    "ew_m": 6,
+    "ns_m": 6,
+    "offset_east_m": -7.2,
+    "offset_south_m": 17.5,
+    "shape": "box",
+    "note": "south-west tower [estimated]"
+   },
+   {
+    "from_m": 34,
+    "to_m": 60,
+    "ew_m": 6,
+    "ns_m": 6,
+    "offset_east_m": -7.2,
+    "offset_south_m": 17.5,
+    "shape": "spire",
+    "note": "spire to 197 ft (sourced; 200 ft on the 1910 Sanborn map)"
+   },
+   {
+    "from_m": 0,
+    "to_m": 29,
+    "ew_m": 6,
+    "ns_m": 6,
+    "offset_east_m": 7.2,
+    "offset_south_m": 17.5,
+    "shape": "box",
+    "note": "south-east clock tower [estimated]"
+   },
+   {
+    "from_m": 29,
+    "to_m": 38.7,
+    "ew_m": 6,
+    "ns_m": 6,
+    "offset_east_m": 7.2,
+    "offset_south_m": 17.5,
+    "shape": "pyramid",
+    "note": "top of the clock tower to 127 ft (sourced; 125 ft on the 1910 Sanborn map)"
+   }
+  ],
+  "colours": {
+   "walls": [
+    0.7,
+    0.65,
+    0.53
+   ],
+   "crown": [
+    0.32,
+    0.32,
+    0.34
+   ],
+   "note": "Cream brick (Wikipedia), soot-darkened [estimated]; spires dark [estimated]."
+  },
+  "lit_at_night": "Not known."
+ },
+ {
+  "rank": 7,
+  "name": "Cathedral of St. John the Evangelist",
+  "name_today": "Cathedral of St. John the Evangelist",
+  "address": "812 N Jackson St (Cathedral Square), Milwaukee WI",
+  "lat": 43.04181,
+  "lon": -87.90371,
+  "coord_basis": "OSM building way 69020495 (bbox centre; the church was lengthened east to Van Buren Street in the 1936-42 rebuilding, so today's outline is the 1950 one); tower OSM part 705608132 at 43.04180, -87.90408 (centre of the west front)",
+  "year": 1853,
+  "demolished": null,
+  "height_m": 14,
+  "top_m": 59.4,
+  "storeys": 1,
+  "plan": {
+   "ew_m": 73,
+   "ns_m": 33,
+   "shape": "long rectangular church facing west onto Cathedral Square, a three-stage tower rising from the centre of the west front",
+   "note": "Plan from OSM. Tower: Schulte's first stage of 1847-53 with the clocks, and the Neo-Baroque second and third stages of 1892-93 by George B. Ferry (Ferry & Clas) (NRHP; WHS). No published height found: 195 ft / 59.4 m is the figure written in the tower on the 1910 Sanborn map (read as 195; the same map's figures for St. John's Lutheran match Wikipedia within 3 ft, but its figures for the Mackie Building and the C&NW depot are about 25 % below the published ones). A shadow measurement on the 1951 air photo suggested a taller tower (about 75 m) but could not be calibrated reliably. Nave walls 40 ft on the 1910 map (before the 1936-42 rebuild). Stage levels ESTIMATED."
+  },
+  "description": "Milwaukee's first cathedral, Victor Schulte, 1847-53, in the German Zopfstil, of Cream City brick; gutted by fire in January 1935 except for the tower, rebuilt and lengthened 1936-42. The square first stage of the tower carries four clocks; above it the octagonal Neo-Baroque stages of 1892-93 end in a cupola and cross. In 1950 soot-darkened cream brick; cupola colour not checked (weathered copper assumed). 1.3 km east-north-east of the terminal, facing Cathedral Square.",
+  "side_of_track": "east",
+  "distance_m": 1315,
+  "confidence": 3,
+  "sources": [
+   "https://en.wikipedia.org/wiki/Cathedral_of_St._John_the_Evangelist_(Milwaukee)",
+   "https://npgallery.nps.gov/GetAsset/9805867d-8410-4d62-a112-1fef50d2e3f7",
+   "https://www.wisconsinhistory.org/Records/Property/HI27243",
+   "https://lio.milwaukeecountywi.gov/imagery/rest/services/historical_map/Sanborn_1910/ImageServer",
+   "https://www.openstreetmap.org/way/69020495",
+   "https://www.openstreetmap.org/way/705608132"
+  ],
+  "tiers": [
+   {
+    "from_m": 0,
+    "to_m": 14,
+    "ew_m": 73,
+    "ns_m": 30,
+    "offset_east_m": 0,
+    "offset_south_m": 0,
+    "shape": "box",
+    "note": "nave and sanctuary as rebuilt 1936-42 [height estimated; 40 ft walls on the 1910 Sanborn map]"
+   },
+   {
+    "from_m": 14,
+    "to_m": 21,
+    "ew_m": 66,
+    "ns_m": 30,
+    "offset_east_m": 3.5,
+    "offset_south_m": 0,
+    "shape": "pyramid",
+    "note": "roof [estimated]"
+   },
+   {
+    "from_m": 0,
+    "to_m": 33,
+    "ew_m": 10,
+    "ns_m": 10,
+    "offset_east_m": -30,
+    "offset_south_m": 1,
+    "shape": "box",
+    "note": "first stage of the tower with the clock faces (1847-53) [estimated]"
+   },
+   {
+    "from_m": 33,
+    "to_m": 50,
+    "ew_m": 8,
+    "ns_m": 8,
+    "offset_east_m": -30,
+    "offset_south_m": 1,
+    "shape": "octagon",
+    "note": "Neo-Baroque belfry stages of 1892-93 (octagonal on the Sanborn map) [estimated]"
+   },
+   {
+    "from_m": 50,
+    "to_m": 59.4,
+    "ew_m": 6,
+    "ns_m": 6,
+    "offset_east_m": -30,
+    "offset_south_m": 1,
+    "shape": "dome",
+    "note": "cupola, lantern and cross to 195 ft (Sanborn 1910)"
+   }
+  ],
+  "colours": {
+   "walls": [
+    0.72,
+    0.67,
+    0.55
+   ],
+   "crown": [
+    0.4,
+    0.48,
+    0.44
+   ],
+   "note": "Cream City brick (Wikipedia), soot-darkened [estimated]. Cupola assumed weathered copper [not verified]."
+  },
+  "lit_at_night": "Not known."
+ },
+ {
+  "rank": 8,
+  "name": "Majestic Building",
+  "name_today": "Majestic Loft Apartments",
+  "address": "231 W Wisconsin Ave, Milwaukee WI",
+  "lat": 43.03847,
+  "lon": -87.914,
+  "coord_basis": "OSM building way 68608019 (bbox centre)",
+  "year": 1907,
+  "demolished": null,
+  "height_m": 54.9,
+  "top_m": 58.5,
+  "storeys": 14,
+  "plan": {
+   "ew_m": 26,
+   "ns_m": 50,
+   "shape": "deep slab with an 85 ft front on Wisconsin Avenue (north), running back through the block",
+   "note": "Plan from OSM (26 x 50 m, 14 levels); the 1951 air photo shows the tall block running the full depth of the lot. 14 storeys and an attic (WHS); 180 ft / 54.9 m written on the building on the 1910 Sanborn map. A roof penthouse was added in 1912 (WHS permit): its size, place and height ESTIMATED."
+  },
+  "description": "Kirchhoff & Rose, 1907, for the Joseph Schlitz Brewing Co.: offices, a vaudeville theatre (turned into shops and offices 1934-36) and a Schlitz palm garden in one steel-framed block faced in white glazed terra cotta and white brick, two projecting bays up the front, cornices at the 11th, 13th and 14th floors. With the Warner and Empire buildings it formed the cluster of 12-14 storey blocks along Wisconsin Avenue west of the river; 400 m north-east of the terminal.",
+  "side_of_track": "east",
+  "distance_m": 400,
+  "confidence": 4,
+  "sources": [
+   "https://www.wisconsinhistory.org/Records/Property/HI41861",
+   "https://lio.milwaukeecountywi.gov/imagery/rest/services/historical_map/Sanborn_1910/ImageServer",
+   "https://www.openstreetmap.org/way/68608019"
+  ],
+  "tiers": [
+   {
+    "from_m": 0,
+    "to_m": 54.9,
+    "ew_m": 26,
+    "ns_m": 50,
+    "offset_east_m": 0,
+    "offset_south_m": 0,
+    "shape": "box",
+    "note": "14 storeys and attic to 180 ft (Sanborn 1910)"
+   },
+   {
+    "from_m": 54.9,
+    "to_m": 58.5,
+    "ew_m": 10,
+    "ns_m": 8,
+    "offset_east_m": 0,
+    "offset_south_m": 0,
+    "shape": "box",
+    "note": "roof penthouse of 1912 [size, place and height estimated]"
+   }
+  ],
+  "colours": {
+   "walls": [
+    0.8,
+    0.79,
+    0.74
+   ],
+   "crown": [
+    0.62,
+    0.6,
+    0.56
+   ],
+   "note": "White glazed terra cotta and white brick (WHS), greyed by soot for 1950 [estimated]."
+  },
+  "lit_at_night": "Not known."
+ },
+ {
+  "rank": 9,
+  "name": "Bankers Building",
+  "name_today": "Drury Plaza Hotel (re-clad 1983)",
+  "address": "200-208 E Wisconsin Ave (700 N Water St), Milwaukee WI",
+  "lat": 43.03894,
+  "lon": -87.90877,
+  "coord_basis": "OSM building way 68581214 (bbox centre); wing parts 587979893 (west) and 587979891 (east), centre part 587979892",
+  "year": 1929,
+  "demolished": null,
+  "height_m": 50,
+  "top_m": 57,
+  "storeys": 15,
+  "plan": {
+   "ew_m": 39,
+   "ns_m": 35,
+   "shape": "U-shaped tower on a two-storey base: two 13-storey wings running back from Wisconsin Avenue, joined at the north by a higher centre; light court open to the south above the base",
+   "note": "Plan and storey counts from OSM building parts (wings 13 levels, centre 14, building 15 levels; a 2-level part fills the court at street level). WHS: Eschweiler & Eschweiler, 1929, Art Deco; 'a tall U-shaped building with fancy Art Deco decoration around the top stories' (1976 survey); all traces of the style removed in a 1983 re-cladding. All heights ESTIMATED (about 3.8 m a storey); no published height found."
+  },
+  "description": "Eschweiler & Eschweiler's Art Deco office building of 1929 at the north-east corner of Wisconsin Avenue and Water Street, across Water Street from the Pabst Building: a brick U with ornamented top storeys. Brick colour in 1950 not found (buff-brown assumed, lighter ornament at the top). 820 m east of the terminal, at the east end of the Wisconsin Avenue bridge.",
+  "side_of_track": "east",
+  "distance_m": 823,
+  "confidence": 2,
+  "sources": [
+   "https://www.wisconsinhistory.org/Records/Property/HI113818",
+   "https://www.openstreetmap.org/way/68581214",
+   "https://www.openstreetmap.org/way/587979892"
+  ],
+  "tiers": [
+   {
+    "from_m": 0,
+    "to_m": 9,
+    "ew_m": 39,
+    "ns_m": 33,
+    "offset_east_m": 0,
+    "offset_south_m": 0,
+    "shape": "box",
+    "note": "two-storey base [estimated]"
+   },
+   {
+    "from_m": 9,
+    "to_m": 50,
+    "ew_m": 15,
+    "ns_m": 33,
+    "offset_east_m": -11.4,
+    "offset_south_m": 0,
+    "shape": "box",
+    "note": "west wing, 13 storeys (OSM) [height estimated]"
+   },
+   {
+    "from_m": 9,
+    "to_m": 50,
+    "ew_m": 14,
+    "ns_m": 31,
+    "offset_east_m": 12.2,
+    "offset_south_m": 0,
+    "shape": "box",
+    "note": "east wing, 13 storeys (OSM) [height estimated]"
+   },
+   {
+    "from_m": 9,
+    "to_m": 54,
+    "ew_m": 12,
+    "ns_m": 15,
+    "offset_east_m": 0,
+    "offset_south_m": -6.7,
+    "shape": "box",
+    "note": "north centre between the wings, 14 storeys (OSM) [height estimated]"
+   },
+   {
+    "from_m": 54,
+    "to_m": 57,
+    "ew_m": 8,
+    "ns_m": 8,
+    "offset_east_m": 0,
+    "offset_south_m": -6.7,
+    "shape": "box",
+    "note": "15th-level penthouse [estimated]"
+   }
+  ],
+  "colours": {
+   "walls": [
+    0.64,
+    0.55,
+    0.45
+   ],
+   "crown": [
+    0.7,
+    0.64,
+    0.55
+   ],
+   "note": "Brick (WHS); colour not found - buff-brown ESTIMATED; lighter Art Deco ornament at the top assumed."
+  },
+  "lit_at_night": "Not known."
+ },
+ {
+  "rank": 10,
+  "name": "Warner Theatre and office building",
+  "name_today": "Bradley Symphony Center",
+  "address": "212 W Wisconsin Ave, Milwaukee WI",
+  "lat": 43.03926,
+  "lon": -87.9134,
+  "coord_basis": "OSM building way 397657807 (bbox centre of theatre and office building); office slab OSM part 397657801 at 43.03903, -87.91363",
+  "year": 1931,
+  "demolished": null,
+  "height_m": 50,
+  "top_m": 54,
+  "storeys": 13,
+  "plan": {
+   "ew_m": 57,
+   "ns_m": 87,
+   "shape": "13-storey office slab on the Wisconsin Avenue front (south-west part of the site) before a large auditorium block",
+   "note": "Outline from OSM (57 x 87 m; may include work of the 2018-21 conversion - not checked). Office building 13 storeys (Wikipedia); OSM gives the slab 12 levels (20 x 26 m) with a 14-level part (7 x 13 m) on top. The 1951 air photo shows the slab at the avenue front and the auditorium roof behind it. All heights ESTIMATED."
+  },
+  "description": "Rapp & Rapp, 1930-31, for Warner Bros.: an Art Deco movie palace with a 13-storey office building on Wisconsin Avenue, polished granite on the first four floors (Wikipedia). Colour of the upper walls not checked (light buff assumed). Across Wisconsin Avenue from the Majestic, 480 m north-east of the terminal.",
+  "side_of_track": "east",
+  "distance_m": 481,
+  "confidence": 3,
+  "sources": [
+   "https://en.wikipedia.org/wiki/Warner_Grand_Theater_(Milwaukee)",
+   "https://www.openstreetmap.org/way/397657807",
+   "https://www.openstreetmap.org/way/397657801",
+   "https://www.openstreetmap.org/way/568574368"
+  ],
+  "tiers": [
+   {
+    "from_m": 0,
+    "to_m": 24,
+    "ew_m": 45,
+    "ns_m": 55,
+    "offset_east_m": -5,
+    "offset_south_m": -14,
+    "shape": "box",
+    "note": "auditorium and stage house [plan and height estimated]"
+   },
+   {
+    "from_m": 0,
+    "to_m": 50,
+    "ew_m": 20,
+    "ns_m": 26,
+    "offset_east_m": -18.7,
+    "offset_south_m": 25.6,
+    "shape": "box",
+    "note": "13-storey office building (Wikipedia) [height estimated]"
+   },
+   {
+    "from_m": 50,
+    "to_m": 54,
+    "ew_m": 7,
+    "ns_m": 13,
+    "offset_east_m": -12.2,
+    "offset_south_m": 24.4,
+    "shape": "box",
+    "note": "top storey / penthouse (OSM 14th level) [estimated]"
+   }
+  ],
+  "colours": {
+   "walls": [
+    0.7,
+    0.64,
+    0.54
+   ],
+   "crown": [
+    0.66,
+    0.62,
+    0.56
+   ],
+   "note": "ESTIMATED light buff; Wikipedia gives only the polished granite of floors 1-4."
+  },
+  "lit_at_night": "Not known."
+ },
+ {
+  "rank": 11,
+  "name": "Mackie Building (Chamber of Commerce)",
+  "name_today": "Mackie Building",
+  "address": "225 E Michigan St, Milwaukee WI",
+  "lat": 43.03718,
+  "lon": -87.90806,
+  "coord_basis": "OSM building way 68962603 (bbox centre); tower OSM part 446943707 at 43.03732, -87.90807 (centre of the Michigan Street front)",
+  "year": 1880,
+  "demolished": null,
+  "height_m": 25,
+  "top_m": 48.8,
+  "storeys": 5,
+  "plan": {
+   "ew_m": 38,
+   "ns_m": 38,
+   "shape": "square block with a slender clock tower and belvedere rising from the centre of the Michigan Street (north) front",
+   "note": "Plan from OSM (40 x 40 m; tower part 9 x 9 m). Five and a half storeys with a tower 'reaching 160 feet above the street' (Wikipedia). Conflicting figures: the 1910 Sanborn map labels the tower '120' (ft) and OSM tags 175 ft, so the top is uncertain (37-53 m); 160 ft used. Body height and tower stages ESTIMATED."
+  },
+  "description": "Edward Townsend Mix, 1879-80, built for Alexander Mitchell and leased to the Milwaukee Chamber of Commerce, whose three-storey grain exchange room it housed. Grey Minnesota granite ground floor, grey sandstone and limestone above, a low mansard fifth floor with dormers, and a soaring clock tower and belvedere topped by a cupola over the centre of the Michigan Street front (NRHP; Wikipedia). In 1950 soot-darkened grey stone. 860 m east of the terminal, beside the Mitchell Building.",
+  "side_of_track": "east",
+  "distance_m": 858,
+  "confidence": 3,
+  "sources": [
+   "https://en.wikipedia.org/wiki/Mackie_Building",
+   "https://npgallery.nps.gov/GetAsset/5d4e7e09-cc0e-4552-bdc1-53845f7f5e34",
+   "https://lio.milwaukeecountywi.gov/imagery/rest/services/historical_map/Sanborn_1910/ImageServer",
+   "https://www.openstreetmap.org/way/68962603",
+   "https://www.openstreetmap.org/way/446943707"
+  ],
+  "tiers": [
+   {
+    "from_m": 0,
+    "to_m": 22,
+    "ew_m": 38,
+    "ns_m": 38,
+    "offset_east_m": 0,
+    "offset_south_m": 0,
+    "shape": "box",
+    "note": "five storeys of stone [height estimated]"
+   },
+   {
+    "from_m": 22,
+    "to_m": 27,
+    "ew_m": 38,
+    "ns_m": 36,
+    "offset_east_m": 0,
+    "offset_south_m": 1,
+    "shape": "pyramid",
+    "note": "low mansard fifth floor [estimated]"
+   },
+   {
+    "from_m": 0,
+    "to_m": 40,
+    "ew_m": 8.5,
+    "ns_m": 8.5,
+    "offset_east_m": -0.8,
+    "offset_south_m": -15.6,
+    "shape": "box",
+    "note": "clock tower shaft on the Michigan Street front [estimated]"
+   },
+   {
+    "from_m": 40,
+    "to_m": 48.8,
+    "ew_m": 7,
+    "ns_m": 7,
+    "offset_east_m": -0.8,
+    "offset_south_m": -15.6,
+    "shape": "pyramid",
+    "note": "belvedere and cupola to 160 ft (Wikipedia; see plan.note)"
+   }
+  ],
+  "colours": {
+   "walls": [
+    0.6,
+    0.58,
+    0.54
+   ],
+   "crown": [
+    0.36,
+    0.36,
+    0.38
+   ],
+   "note": "Grey granite, sandstone and limestone (Wikipedia), soot-darkened [estimated]; mansard and cupola roofs dark [estimated]."
+  },
+  "lit_at_night": "Not known."
+ },
+ {
+  "rank": 12,
+  "name": "Empire Building and Riverside Theater",
+  "name_today": "Empire Building / Riverside Theater",
+  "address": "710 N Plankinton Ave (at W Wisconsin Ave), Milwaukee WI",
+  "lat": 43.03916,
+  "lon": -87.91101,
+  "coord_basis": "OSM building way 68641417 (bbox centre); 13-level office part 568588070, theatre part 568588069",
+  "year": 1928,
+  "demolished": null,
+  "height_m": 48,
+  "top_m": 48,
+  "storeys": 12,
+  "plan": {
+   "ew_m": 75,
+   "ns_m": 68,
+   "shape": "wedge-shaped site between Wisconsin Avenue, the slanting Plankinton Avenue and the river: an L of offices along the two avenues enclosing the theatre",
+   "note": "Plan from OSM (office part 13 levels, theatre part 6 levels, an 8-level block at the north); the diagonal Plankinton Avenue wing is approximated by two boxes. Wikipedia (Riverside Theater) calls it a 12-storey office building. All heights ESTIMATED (about 3.8 m a storey)."
+  },
+  "description": "Kirchhoff & Rose, 1927-28: office building with the Orpheum circuit's 2,436-seat Riverside Theater behind (opened 29 April 1928) at the west end of the Wisconsin Avenue bridge; brick, in a Mediterranean-classical dress (WHS). Brick colour in 1950 not found (tan assumed). 650 m north-east of the terminal, its east side on the river.",
+  "side_of_track": "east",
+  "distance_m": 655,
+  "confidence": 3,
+  "sources": [
+   "https://www.wisconsinhistory.org/Records/Property/HI41778",
+   "https://en.wikipedia.org/wiki/Riverside_Theater_(Milwaukee)",
+   "https://www.openstreetmap.org/way/68641417",
+   "https://www.openstreetmap.org/way/568588070"
+  ],
+  "tiers": [
+   {
+    "from_m": 0,
+    "to_m": 48,
+    "ew_m": 44,
+    "ns_m": 14,
+    "offset_east_m": 9.9,
+    "offset_south_m": 22.8,
+    "shape": "box",
+    "note": "office wing along Wisconsin Avenue [height estimated]"
+   },
+   {
+    "from_m": 0,
+    "to_m": 48,
+    "ew_m": 16,
+    "ns_m": 24,
+    "offset_east_m": -14.4,
+    "offset_south_m": 15.6,
+    "shape": "box",
+    "note": "office wing along Plankinton Avenue, south half [estimated]"
+   },
+   {
+    "from_m": 0,
+    "to_m": 48,
+    "ew_m": 18,
+    "ns_m": 24,
+    "offset_east_m": -26.4,
+    "offset_south_m": -6.4,
+    "shape": "box",
+    "note": "office wing along Plankinton Avenue, north half [estimated]"
+   },
+   {
+    "from_m": 0,
+    "to_m": 25,
+    "ew_m": 40,
+    "ns_m": 38,
+    "offset_east_m": 4.1,
+    "offset_south_m": -4.4,
+    "shape": "box",
+    "note": "theatre auditorium (6 levels in OSM) [estimated]"
+   },
+   {
+    "from_m": 0,
+    "to_m": 30,
+    "ew_m": 28,
+    "ns_m": 20,
+    "offset_east_m": -11.4,
+    "offset_south_m": -22.2,
+    "shape": "box",
+    "note": "north block (8 levels in OSM) [estimated]"
+   }
+  ],
+  "colours": {
+   "walls": [
+    0.62,
+    0.5,
+    0.4
+   ],
+   "crown": [
+    0.62,
+    0.5,
+    0.4
+   ],
+   "note": "Brick (WHS); colour not found - tan ESTIMATED."
+  },
+  "lit_at_night": "Not known."
+ },
+ {
+  "rank": 13,
+  "name": "Hotel Wisconsin",
+  "name_today": "The Grand Wisconsin (apartments)",
+  "address": "720 N 3rd St (now N Dr M L King Jr Dr / Old World Third St), Milwaukee WI",
+  "lat": 43.03933,
+  "lon": -87.91411,
+  "coord_basis": "OSM multipolygon relation 6736535 (bbox centre of outer way 93789178); confirmed on the 1951 air photo by its inner light court",
+  "year": 1913,
+  "demolished": null,
+  "height_m": 43,
+  "top_m": 48,
+  "storeys": 12,
+  "plan": {
+   "ew_m": 47,
+   "ns_m": 32,
+   "shape": "deep block around a narrow light court, a tiled cross-gable at the north-west corner",
+   "note": "Plan from OSM (47 x 32 m, inner light court 20 x 7 m, 12 levels). Storey count from OSM only (not confirmed in a second source). Not to be confused with the 12-storey terra-cotta Strauss Building of 1924 on the corner of Wisconsin Avenue just south (not modelled; see notes). Storey height and the gable ESTIMATED."
+  },
+  "description": "Holabird & Roche (Chicago), 1913, financed partly by Schroeder & Son: the largest hotel in Wisconsin when it opened. Patterned brickwork with terra-cotta mouldings under a tiled cross-gable at the north-west corner (WHS). Brick colour not found (red-brown assumed), gable tiles red. 440 m north-east of the terminal on 3rd Street, half a block north of Wisconsin Avenue.",
+  "side_of_track": "east",
+  "distance_m": 435,
+  "confidence": 2,
+  "sources": [
+   "https://www.wisconsinhistory.org/Records/Property/HI41854",
+   "https://www.openstreetmap.org/relation/6736535",
+   "https://lio.milwaukeecountywi.gov/imagery/rest/services/aerial/aerial_1951/ImageServer"
+  ],
+  "tiers": [
+   {
+    "from_m": 0,
+    "to_m": 43,
+    "ew_m": 47,
+    "ns_m": 32,
+    "offset_east_m": 0,
+    "offset_south_m": 0,
+    "shape": "box",
+    "note": "12 storeys (OSM) [height estimated]"
+   },
+   {
+    "from_m": 43,
+    "to_m": 48,
+    "ew_m": 14,
+    "ns_m": 14,
+    "offset_east_m": -16.5,
+    "offset_south_m": -9,
+    "shape": "pyramid",
+    "note": "tiled cross-gable at the north-west corner (WHS) [size and height estimated]"
+   }
+  ],
+  "colours": {
+   "walls": [
+    0.55,
+    0.4,
+    0.32
+   ],
+   "crown": [
+    0.52,
+    0.3,
+    0.24
+   ],
+   "note": "ESTIMATED red-brown patterned brick with terra-cotta trim; red tile gable."
+  },
+  "lit_at_night": "Not known."
+ },
+ {
+  "rank": 14,
+  "name": "Railway Exchange Building",
+  "name_today": "Railway Exchange Building",
+  "address": "229-233 E Wisconsin Ave, Milwaukee WI",
+  "lat": 43.03842,
+  "lon": -87.90806,
+  "coord_basis": "OSM building way 93829837 (bbox centre)",
+  "year": 1900,
+  "demolished": null,
+  "height_m": 47,
+  "top_m": 47,
+  "storeys": 12,
+  "plan": {
+   "ew_m": 14,
+   "ns_m": 31,
+   "shape": "narrow slab, its short side on Wisconsin Avenue",
+   "note": "Plan from OSM (15 x 32 m). Twelve storeys (NRHP East Side Commercial Historic District; OSM 12 levels). Height ESTIMATED (about 3.9 m a storey with the cornice). The elaborate cornice was later replaced by a plain brick parapet (date not found; whether it was still there in 1950 is unknown)."
+  },
+  "description": "William Le Baron Jenney and William B. Mundie (Chicago), 1899-1900, one of Milwaukee's first steel-framed high-rise office buildings: three floors of banded terra cotta, dark red pressed brick above, Neo-Classical ornament on the top three floors (NRHP). On the south side of Wisconsin Avenue east of the Iron Block, 870 m east of the terminal; a dark narrow slab in the east-side cluster.",
+  "side_of_track": "east",
+  "distance_m": 868,
+  "confidence": 3,
+  "sources": [
+   "https://npgallery.nps.gov/GetAsset/5d4e7e09-cc0e-4552-bdc1-53845f7f5e34",
+   "https://www.wisconsinhistory.org/Records/Property/HI16191",
+   "https://www.openstreetmap.org/way/93829837"
+  ],
+  "tiers": [
+   {
+    "from_m": 0,
+    "to_m": 12,
+    "ew_m": 14,
+    "ns_m": 31,
+    "offset_east_m": 0,
+    "offset_south_m": 0,
+    "shape": "box",
+    "note": "three-floor terra-cotta base (NRHP) [height estimated]"
+   },
+   {
+    "from_m": 12,
+    "to_m": 47,
+    "ew_m": 14,
+    "ns_m": 31,
+    "offset_east_m": 0,
+    "offset_south_m": 0,
+    "shape": "box",
+    "note": "nine floors of dark red brick to the cornice [height estimated]"
+   }
+  ],
+  "colours": {
+   "walls": [
+    0.48,
+    0.3,
+    0.25
+   ],
+   "crown": [
+    0.48,
+    0.3,
+    0.25
+   ],
+   "note": "Dark red pressed brick above a terra-cotta base (NRHP)."
+  },
+  "lit_at_night": "Not known."
+ },
+ {
+  "rank": 15,
+  "name": "Brumder Building (Germania Building until 1918)",
+  "name_today": "Germania Building",
+  "address": "135 W Wells St (at N 2nd St), Milwaukee WI",
+  "lat": 43.03988,
+  "lon": -87.9126,
+  "coord_basis": "OSM multipolygon relation 8099679 (bbox centre of outer way 93789154)",
+  "year": 1896,
+  "demolished": null,
+  "height_m": 35.1,
+  "top_m": 46,
+  "storeys": 8,
+  "plan": {
+   "ew_m": 46,
+   "ns_m": 39,
+   "shape": "trapezoid on the corner of Wells and 2nd Streets, its east side slanting along the old line of West Water Street (Plankinton Avenue); copper domes on round corner turrets",
+   "note": "Plan from OSM (bbox 48 x 40 m). Eight storeys, 115 ft / 35.1 m (1910 Sanborn map), which also marks a ninth storey in four round corner turrets - north-west, north-east, on the slanting east side, and south-west - about 6 m across. Turret and dome heights ESTIMATED."
+  },
+  "description": "Schnetzky & Liebert, 1896, for George Brumder's German-language publishing house: the largest office building in the city when built. A classical front of stone and brick with four copper 'Kaiser's helmet' (pickelhaube) domes with spike finials on the corner turrets; renamed the Brumder Building in 1918, when the bronze Germania statue was taken down. Wall colour not found in the sources read (soot-darkened grey-buff assumed), domes weathered copper. 570 m north-east of the terminal; low but unmistakable by its domes.",
+  "side_of_track": "east",
+  "distance_m": 572,
+  "confidence": 3,
+  "sources": [
+   "https://en.wikipedia.org/wiki/Germania_Building",
+   "https://lio.milwaukeecountywi.gov/imagery/rest/services/historical_map/Sanborn_1910/ImageServer",
+   "https://www.openstreetmap.org/relation/8099679"
+  ],
+  "tiers": [
+   {
+    "from_m": 0,
+    "to_m": 35.1,
+    "ew_m": 40,
+    "ns_m": 38,
+    "offset_east_m": -3,
+    "offset_south_m": 0,
+    "shape": "box",
+    "note": "eight storeys to 115 ft (Sanborn 1910); slanting east side approximated"
+   },
+   {
+    "from_m": 35.1,
+    "to_m": 46,
+    "ew_m": 6,
+    "ns_m": 6,
+    "offset_east_m": -20.9,
+    "offset_south_m": -16.9,
+    "shape": "dome",
+    "note": "north-west corner turret and pickelhaube dome [height estimated]"
+   },
+   {
+    "from_m": 35.1,
+    "to_m": 46,
+    "ew_m": 6,
+    "ns_m": 6,
+    "offset_east_m": 4.5,
+    "offset_south_m": -16.9,
+    "shape": "dome",
+    "note": "north-east corner turret and dome [height estimated]"
+   },
+   {
+    "from_m": 35.1,
+    "to_m": 46,
+    "ew_m": 6,
+    "ns_m": 6,
+    "offset_east_m": 17.5,
+    "offset_south_m": 2.4,
+    "shape": "dome",
+    "note": "turret and dome on the slanting east side [height estimated]"
+   },
+   {
+    "from_m": 35.1,
+    "to_m": 46,
+    "ew_m": 6,
+    "ns_m": 6,
+    "offset_east_m": -20.9,
+    "offset_south_m": 15.9,
+    "shape": "dome",
+    "note": "south-west corner turret and dome [height estimated]"
+   }
+  ],
+  "colours": {
+   "walls": [
+    0.66,
+    0.62,
+    0.54
+   ],
+   "crown": [
+    0.4,
+    0.52,
+    0.46
+   ],
+   "note": "ESTIMATED grey-buff stone and brick (OSM lists brick, granite, limestone, terra cotta); domes weathered copper (Wikipedia: copper domes)."
+  },
+  "lit_at_night": "Not known."
+ }
+]

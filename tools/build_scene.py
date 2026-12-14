@@ -65,6 +65,16 @@ def proj(lat, lon):
     return (math.radians(lon - meta['lon0']) * meta['RN'] * coslat, -math.radians(lat - meta['lat0']) * meta['RM'])
 def unproj(x, z):
     return (meta['lat0'] + math.degrees(-z / meta['RM']), meta['lon0'] + math.degrees(x / (meta['RN'] * coslat)))
+GRANT_PARK = json.load(open(os.path.join(ROOT, 'data/grant_park_1950.json')))
+YARD_BOX = GRANT_PARK['yard_box']; YARD_STREETS = GRANT_PARK['streets_1950_in_yard']
+# the ground of Grant Park in 1950 as traced from the 1938 air photograph (data/grantpark.json):
+# lawns and elm groves become park; the lake east of the 1950 shore and Burnham Harbor become water
+GP_GROUNDS = json.load(open(os.path.join(ROOT, 'data/grantpark.json')))['grounds']
+GP_SHORE = [g_ for g_ in GP_GROUNDS if g_['kind'] == 'shore' and ('Lake Michigan' in g_['name'] or 'Harbor' in g_['name'])]
+# where Grant Park was open ground in 1950: its ball fields, plazas, the fountain's table, the rail
+# cut and yard, the parking lot (no scattered trees there), and its elm groves (set close)
+GP_OPEN_XZ = [np.array([proj(a_, b_) for a_, b_ in g_['poly']]) for g_ in GP_GROUNDS if g_['kind'] in ('plaza', 'rail_yard') or (g_['kind'] == 'lawn' and any(k_ in g_['name'] for k_ in ('Field', 'fields', 'tennis')))]
+GP_GROVES_XZ = [np.array([proj(a_, b_) for a_, b_ in g_['poly']]) for g_ in GP_GROUNDS if g_['kind'] == 'trees']
 def locate(pts):
     """distance along the track and distance from it, for an array of (x, z)"""
     pts = np.asarray(pts, float).reshape(-1, 2)
@@ -111,9 +121,11 @@ for w in ways.values():
     if poly_area_(p) < 4000 or locate(p.mean(0))[1][0] > 1100: continue
     if len(p) > 40: p = p[::max(1, len(p) // 40)]
     areas.append((kind, p))
-# Grant Park about 1950 (data/grant_park_1950.json): today's outline is one large multipolygon the
-# extracts do not carry, cut at Monroe Street, north of which lay the Illinois Central yard.
-GRANT_PARK = json.load(open(os.path.join(ROOT, 'data/grant_park_1950.json')))
+# Grant Park about 1950 (data/grant_park_1950.json, from tools/build_grant_park.py): today's
+# outline cut at Monroe Street, north of which lay the Illinois Central yard, and the lawns
+# between Randolph and Monroe from a 1938 air photograph.
+for g_ in GP_GROUNDS:
+    if g_['kind'] == 'lawn': areas.append((1, np.array([proj(a_, b_) for a_, b_ in g_['poly']])))
 for ring_ in GRANT_PARK['parks']:
     p = np.array([proj(a_, b_) for a_, b_ in ring_])
     if len(p) > 60: p = p[::max(1, len(p) // 60)]
@@ -176,6 +188,10 @@ for w in ways.values():
     t = w['tags']; hw = t.get('highway')
     if hw not in ROADS or t.get('area') == 'yes': continue
     if t.get('name') in NOT_IN_1950: continue
+    if t.get('junction') in ('roundabout', 'circular'): continue      # modern: the one beside the line is at the foot of the Sixth Street Viaduct of 2002 (the 1908 viaduct crossed the valley straight)
+    _la, _lo = unproj(*w['xz'][len(w['xz']) // 2])
+    if any(inside(np.array([proj(a_, b_) for a_, b_ in g_['poly']]), w['xz'][len(w['xz']) // 2])[0] for g_ in GP_SHORE): continue   # on land made since 1950
+    if YARD_BOX[0] < _la < YARD_BOX[2] and YARD_BOX[1] < _lo < YARD_BOX[3] and not any(k_ in (t.get('name') or '') for k_ in YARD_STREETS): continue   # laid over the Illinois Central yard since 1950
     s, d = locate(w['xz'])
     if d.min() > ROAD_REACH: continue
     kind, width = ROADS[hw]
@@ -280,6 +296,8 @@ for w in ways.values():
     if locate(p)[1].min() > 1500: continue
     p = _dp(np.vstack([p, p[:1]]), 1.0)[:-1]
     if len(p) >= 3: water_rings.append(p)
+LAKE_1950 = [np.array([proj(a_, b_) for a_, b_ in g_['poly']]) for g_ in GP_GROUNDS if g_['kind'] == 'shore' and ('Lake Michigan' in g_['name'] or 'Harbor' in g_['name'])]
+water_rings += LAKE_1950
 _wtest = [(r_.min(0), r_.max(0), r_) for r_ in water_rings]
 def _in_water(pt):
     for lo_, hi_, r_ in _wtest:
@@ -739,9 +757,17 @@ for kind, p in areas:                                                 # scattere
     if kind > 1: continue                                             # not in water, a schoolyard or a pitch
     lo, hi = p.min(0), p.max(0); n_ = int(poly_area_(p) / (420 if kind == 0 else 700))
     q = rng.uniform(lo, hi, (n_ * 3, 2)); q = q[inside(p, q)][:n_]
+    if len(q) and len(GP_OPEN_XZ): q = q[~np.any([inside(o_, q) for o_ in GP_OPEN_XZ], axis=0) & ~in_area(q, (2,))]
     if not len(q): continue
     qs, qd = locate(q); ok = (qd < 900) & ~on_railway(q, 9.0)
     trees += [(sec_of(s_), x_, z_, int(rng.uniform(9, 19) * 2), int(rng.integers(0, 256))) for (x_, z_), s_, k_ in zip(q, qs, ok) if k_]
+# Grant Park's elm groves and rows (1938 photograph, National Register): close-set trees
+for o_ in GP_GROVES_XZ:
+    lo, hi = o_.min(0), o_.max(0); n_ = int(poly_area_(o_) / 110)
+    q = rng.uniform(lo, hi, (n_ * 3, 2)); q = q[inside(o_, q)][:n_]
+    if not len(q): continue
+    qs, qd = locate(q); ok = (qd < 1500) & ~on_railway(q, 9.0)
+    trees += [(sec_of(s_), x_, z_, int(rng.uniform(13, 21) * 2), int(rng.integers(0, 256))) for (x_, z_), s_, k_ in zip(q, qs, ok) if k_]
 trees.sort()
 
 _stage('schoolyards, trees')
@@ -819,6 +845,10 @@ for b in blds:
         taken = np.vstack([taken, g])
         lots.append((sec_of(locate(c)[0][0]), c[0], c[1], ax[0], ax[1], length / 2, depth / 2, int(length / 2.9 * rng.uniform(0.2, 0.6)), int(rng.integers(0, 256))))
         break
+# the wedge of surface parking between the Illinois Central yard and the Outer Drive (1938 photograph)
+for r_ in GRANT_PARK['lots']:
+    a_, b_ = np.array(proj(*r_['from'])), np.array(proj(*r_['to'])); c = (a_ + b_) / 2; L_ = np.linalg.norm(b_ - a_); ax = (b_ - a_) / L_
+    lots.append((sec_of(locate(c)[0][0]), c[0], c[1], ax[0], ax[1], L_ / 2, r_['depth_m'] / 2, min(255, int(L_ / 2.9 * r_['full'])), int(rng.integers(0, 256))))
 lots.sort()
 
 _stage('parking lots')

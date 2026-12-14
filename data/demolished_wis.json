@@ -1,0 +1,619 @@
+[
+ {
+  "rank": 1,
+  "name": "Wisconsin Theatre (Saxe's) and Carpenter Building",
+  "name_today": "site under the Wisconsin Center (convention centre, 1998)",
+  "address": "530 W Wisconsin Ave (Grand Ave in 1924), at the NE corner of N 6th St, Milwaukee WI",
+  "lat": 43.03914,
+  "lon": -87.91849,
+  "coord_basis": "block measured on the Milwaukee County 1951 air photo (a large flat roof with a regular truss/skylight pattern, 42 x 46 m, filling the corner); the corner position is sourced (\"at Sixth street and Grand avenue\", 1924 trade press). About 10 m.",
+  "year": 1924,
+  "demolished": 1986,
+  "height_m": 22,
+  "top_m": 25,
+  "storeys": 6,
+  "plan": {
+   "ew_m": 42,
+   "ns_m": 46,
+   "shape": "theatre auditorium behind a six-storey office front on Wisconsin Avenue, flat roofs",
+   "note": "Opened 28 March 1924; 3,275 seats, the largest theatre built in Wisconsin; Rapp & Rapp, with Martin Tullgren for the surrounding building; part of the six-storey Carpenter office building, which also held a roof-garden dance hall; split into Wisconsin Cinemas I & II in December 1963; demolished 1986 (all Cinema Treasures; corner location from the 1924 Exhibitors Herald and Milwaukee Magazine). Footprint from the 1951 air photo. How far the office front ran along Wisconsin Avenue and whether it turned the corner on 6th Street is NOT established; all heights ESTIMATED from 6 storeys. Today's Wisconsin Center is a multipolygon in OSM and is not in build/wis/osm_buildings.json, so the site is empty in the scene."
+  },
+  "description": "Saxe's flagship movie palace on the corner of 6th Street and Wisconsin Avenue, across 6th Street from the Wisconsin Tower and across Wisconsin Avenue from the Palace and the Hotel Schroeder: a six-storey office block on the avenue with the great auditorium behind it, 220 m north of the terminal.",
+  "side_of_track": "east",
+  "distance_m": 220,
+  "confidence": 3,
+  "sources": [
+   "https://www.cinematreasures.org/theaters/2317",
+   "https://lantern.mediahist.org/catalog/exhibitorsherald20unse_0343",
+   "https://www.milwaukeemag.com/milwaukees-movie-palaces/",
+   "https://lio.milwaukeecountywi.gov/imagery/rest/services/aerial/aerial_1951/ImageServer"
+  ],
+  "tiers": [
+   {
+    "from_m": 0,
+    "to_m": 22,
+    "ew_m": 42,
+    "ns_m": 32,
+    "offset_east_m": 0,
+    "offset_south_m": -7,
+    "shape": "box",
+    "note": "auditorium block behind the front, 1951 air photo [height estimated]"
+   },
+   {
+    "from_m": 0,
+    "to_m": 25,
+    "ew_m": 42,
+    "ns_m": 14,
+    "offset_east_m": 0,
+    "offset_south_m": 16,
+    "shape": "box",
+    "note": "six-storey Carpenter office front on Wisconsin Avenue (6 storeys sourced; height and depth estimated)"
+   }
+  ],
+  "colours": {
+   "walls": [
+    0.74,
+    0.66,
+    0.54
+   ],
+   "crown": [
+    0.74,
+    0.66,
+    0.54
+   ],
+   "note": "ESTIMATED buff brick / terra cotta; no colour source found."
+  },
+  "lit_at_night": "Not verified for 1950. A theatre of this size would have had an illuminated vertical sign and marquee; none was checked."
+ },
+ {
+  "rank": 2,
+  "name": "Hotel Randolph",
+  "name_today": "surface car park",
+  "address": "405 W Wisconsin Ave (SW corner of N 4th St, now N Vel R. Phillips Ave), Milwaukee WI",
+  "lat": 43.03851,
+  "lon": -87.91634,
+  "coord_basis": "from the address (SW corner of 4th and Wisconsin) against today's OSM street centre lines; a corner block of about 30 x 31 m on the 1951 air photo is taken to be the hotel (probable). About 15 m.",
+  "year": 1927,
+  "demolished": 1985,
+  "height_m": 40,
+  "top_m": 43,
+  "storeys": 12,
+  "plan": {
+   "ew_m": 30,
+   "ns_m": 31,
+   "shape": "compact hotel slab on the street corner, flat roof with a small penthouse",
+   "note": "Twelve storeys, 150 rooms, red brick with bands of ornate terra cotta, built for jeweller Archie Tegtmeyer and opened a year before the Schroeder (Encyclopedia of Milwaukee, which names Herbert W. Tullgren as architect; a WHS record for a \"New Hotel Randolph\" names Russell Barr Williamson - unresolved). Brought down with explosives on 21 July 1985 (oldmilwaukee.net; WHS AHI 120401: \"Demolished July, 1985\"). Footprint ESTIMATED; height ESTIMATED from 12 storeys (5 m ground floor, 11 x 3.1 m, parapet); penthouse ESTIMATED."
+  },
+  "description": "A red-brick hotel tower of 1927 on the corner of 4th and Wisconsin, beside the Boston Store: one of the taller buildings at the west end of downtown, 240 m north-east of the terminal.",
+  "side_of_track": "east",
+  "distance_m": 240,
+  "confidence": 3,
+  "sources": [
+   "https://emke.uwm.edu/entry/missing-milwaukee/",
+   "https://www.wisconsinhistory.org/Records/Property/HI120401",
+   "https://oldmilwaukee.net/blog/?p=1439",
+   "https://lio.milwaukeecountywi.gov/imagery/rest/services/aerial/aerial_1951/ImageServer"
+  ],
+  "tiers": [
+   {
+    "from_m": 0,
+    "to_m": 40,
+    "ew_m": 30,
+    "ns_m": 31,
+    "offset_east_m": 0,
+    "offset_south_m": 0,
+    "shape": "box",
+    "note": "12 storeys (sourced) [height estimated]"
+   },
+   {
+    "from_m": 40,
+    "to_m": 43,
+    "ew_m": 10,
+    "ns_m": 8,
+    "offset_east_m": 4,
+    "offset_south_m": 4,
+    "shape": "box",
+    "note": "penthouse / roof structures [estimated]"
+   }
+  ],
+  "colours": {
+   "walls": [
+    0.6,
+    0.33,
+    0.27
+   ],
+   "crown": [
+    0.76,
+    0.68,
+    0.56
+   ],
+   "note": "Red brick with terra cotta bands (Encyclopedia of Milwaukee); crown = terra cotta trim."
+  },
+  "lit_at_night": "Not known."
+ },
+ {
+  "rank": 3,
+  "name": "Boys' Technical High School (Boys' Trade and Technical High School)",
+  "name_today": "athletic field of the Lynde & Harry Bradley Technology and Trade School (new building 2002, south of it)",
+  "address": "319 W Virginia St (block of W Virginia St, S 3rd St, W Bruce St and S 4th St), Milwaukee WI",
+  "lat": 43.02558,
+  "lon": -87.91467,
+  "coord_basis": "block centre measured on the 1951 air photo and the 1958 USGS Milwaukee sheet (\"Boys Trade High Sch\"), which agree to about 10 m",
+  "year": null,
+  "demolished": 2006,
+  "height_m": 20,
+  "top_m": 20,
+  "storeys": 4,
+  "plan": {
+   "ew_m": 93,
+   "ns_m": 88,
+   "shape": "school filling a city block: a range across the north half round an inner court, with two wings running south; the school's athletic field (with a running track) lay across Bruce Street to the south",
+   "note": "School founded 1906 (Wikipedia; a copy of the article adds that it was once the largest high school in Wisconsin); new main building \"directly south of the old building\" completed 2002 and the original building removed in 2006, the site becoming an athletic field (Wikipedia; Hunzinger: new school \"on the former site\"). Year of the building NOT FOUND (year is null; it is on the 1951 photo). Plan and blocks from the 1951 photo; number of storeys NOT FOUND - 4 ESTIMATED from general proportions on the photo (shadow not measured); all heights ESTIMATED."
+  },
+  "description": "The largest school building beside the line: a brick trade school covering the block east of 4th Street between Virginia and Bruce streets, 290 m east of the 6th Street tracks just south of the viaduct; its cleared field was beside it to the south.",
+  "side_of_track": "east",
+  "distance_m": 290,
+  "confidence": 3,
+  "sources": [
+   "https://en.wikipedia.org/wiki/Lynde_%26_Harry_Bradley_Technology_and_Trade_School",
+   "https://hunzinger.com/project/lynde-and-harry-bradley-school-of-technology-and-trade/",
+   "https://lio.milwaukeecountywi.gov/imagery/rest/services/aerial/aerial_1951/ImageServer",
+   "https://prd-tnm.s3.amazonaws.com/StagedProducts/Maps/HistoricalTopo/GeoTIFF/WI/WI_Milwaukee_500918_1958_24000_geo.tif"
+  ],
+  "tiers": [
+   {
+    "from_m": 0,
+    "to_m": 20,
+    "ew_m": 93,
+    "ns_m": 37,
+    "offset_east_m": 0,
+    "offset_south_m": -25,
+    "shape": "box",
+    "note": "north range round the inner court (1951 photo) [height estimated]"
+   },
+   {
+    "from_m": 0,
+    "to_m": 18,
+    "ew_m": 44,
+    "ns_m": 51,
+    "offset_east_m": -24.5,
+    "offset_south_m": 18.5,
+    "shape": "box",
+    "note": "west wing on 4th Street (1951 photo) [height estimated]"
+   },
+   {
+    "from_m": 0,
+    "to_m": 10,
+    "ew_m": 37,
+    "ns_m": 32,
+    "offset_east_m": 16,
+    "offset_south_m": 17.5,
+    "shape": "box",
+    "note": "lower east wing (1951 photo) [height estimated]"
+   }
+  ],
+  "colours": {
+   "walls": [
+    0.6,
+    0.38,
+    0.3
+   ],
+   "crown": [
+    0.6,
+    0.38,
+    0.3
+   ],
+   "note": "ESTIMATED red-brown brick; no colour source found."
+  },
+  "lit_at_night": "Not known."
+ },
+ {
+  "rank": 4,
+  "name": "Palace Theatre",
+  "name_today": "site of the west wing (2000) of the Hilton Milwaukee City Center",
+  "address": "535 W Wisconsin Ave (south side, between the Hotel Schroeder and N 6th St), Milwaukee WI",
+  "lat": 43.0384,
+  "lon": -87.91858,
+  "coord_basis": "from the address: the strip between the 1928 Schroeder (prominent_wis rank 3) and 6th Street; the 1951 air photo shows this strip in the Schroeder's shadow, so the footprint is ESTIMATED. About 15 m.",
+  "year": 1916,
+  "demolished": 1974,
+  "height_m": 20,
+  "top_m": 20,
+  "storeys": 3,
+  "plan": {
+   "ew_m": 33,
+   "ns_m": 60,
+   "shape": "3 1/2-storey office front on Wisconsin Avenue, auditorium behind it to the south",
+   "note": "Kirchhoff & Rose; opened 31 August 1916; 2,437 seats; attached office and commercial building of 3 1/2 storeys; the \"seven storeys tall\" in the sources is its vertical sign; auditorium demolished 1974 (the \"demolished\" year), the rest by Marcus Corp. in 2000 (all Cinema Treasures). Footprint and heights ESTIMATED. CONFLICT: the OSM outline of the Hilton (way 397175677, year 1928 in the assessor record) includes the 2000 wing on this site; if the scene extrudes that outline, the wing must be cut away before this entry is added."
+  },
+  "description": "A big vaudeville and film house beside the Hotel Schroeder, with its entrance and offices on Wisconsin Avenue and the auditorium running back towards Michigan Street; 130 m north of the North Shore terminal, across Michigan Street from it.",
+  "side_of_track": "east",
+  "distance_m": 130,
+  "confidence": 2,
+  "sources": [
+   "https://www.cinematreasures.org/theaters/4067",
+   "https://lio.milwaukeecountywi.gov/imagery/rest/services/aerial/aerial_1951/ImageServer"
+  ],
+  "tiers": [
+   {
+    "from_m": 0,
+    "to_m": 15,
+    "ew_m": 33,
+    "ns_m": 13,
+    "offset_east_m": 0,
+    "offset_south_m": -23.5,
+    "shape": "box",
+    "note": "3 1/2-storey office front (storeys sourced, height estimated)"
+   },
+   {
+    "from_m": 0,
+    "to_m": 20,
+    "ew_m": 33,
+    "ns_m": 47,
+    "offset_east_m": 0,
+    "offset_south_m": 6.5,
+    "shape": "box",
+    "note": "auditorium [plan and height estimated]"
+   }
+  ],
+  "colours": {
+   "walls": [
+    0.72,
+    0.64,
+    0.52
+   ],
+   "crown": [
+    0.72,
+    0.64,
+    0.52
+   ],
+   "note": "ESTIMATED buff brick / terra cotta; no colour source found."
+  },
+  "lit_at_night": "A vertical sign \"seven storeys tall\" is mentioned (Cinema Treasures); whether it was lit in 1950 was not checked."
+ },
+ {
+  "rank": 5,
+  "name": "Alhambra Theatre and office building (built as the Uihlein Theater)",
+  "name_today": "part of a federal office building of the 1980s (310 W Wisconsin Ave)",
+  "address": "334 W Wisconsin Ave (north side between N 3rd and N 4th St), Milwaukee WI",
+  "lat": 43.03919,
+  "lon": -87.91509,
+  "coord_basis": "from the address against today's OSM street centre lines (frontage at 34 % of the block from 3rd Street; lot depth to the alley as today's building); footprint ESTIMATED. About 20 m.",
+  "year": 1896,
+  "demolished": 1961,
+  "height_m": 29,
+  "top_m": 33,
+  "storeys": 7,
+  "plan": {
+   "ew_m": 34,
+   "ns_m": 58,
+   "shape": "seven-storey office block on Wisconsin Avenue over the foyer, auditorium behind it to the north",
+   "note": "Opened 1896 as the Uihlein Theater (later Alhambra); Charles Kirchhoff; about 3,000 seats on three levels; a seven-storey brick office building rose above the foyer and lobby, with a brick and limestone rooftop penthouse holding a photographic studio; taken down in 1961; the site became part of a federal office building in the 1980s (all Cinema Treasures). Footprint, position of the auditorium and all heights ESTIMATED."
+  },
+  "description": "One of the big downtown theatres of the 1890s: a seven-storey brick office front with a penthouse on the north side of Wisconsin Avenue between 3rd and 4th, the auditorium behind. 370 m north-east of the terminal.",
+  "side_of_track": "east",
+  "distance_m": 370,
+  "confidence": 3,
+  "sources": [
+   "https://cinematreasures.org/theaters/2529"
+  ],
+  "tiers": [
+   {
+    "from_m": 0,
+    "to_m": 29,
+    "ew_m": 24,
+    "ns_m": 18,
+    "offset_east_m": 0,
+    "offset_south_m": 20,
+    "shape": "box",
+    "note": "seven-storey office front (storeys sourced) [height estimated]"
+   },
+   {
+    "from_m": 0,
+    "to_m": 22,
+    "ew_m": 34,
+    "ns_m": 40,
+    "offset_east_m": 0,
+    "offset_south_m": -9,
+    "shape": "box",
+    "note": "auditorium [plan and height estimated]"
+   },
+   {
+    "from_m": 29,
+    "to_m": 33,
+    "ew_m": 10,
+    "ns_m": 8,
+    "offset_east_m": 0,
+    "offset_south_m": 20,
+    "shape": "box",
+    "note": "brick and limestone rooftop penthouse (sourced) [size estimated]"
+   }
+  ],
+  "colours": {
+   "walls": [
+    0.6,
+    0.38,
+    0.3
+   ],
+   "crown": [
+    0.74,
+    0.71,
+    0.64
+   ],
+   "note": "Brick (sourced) with a brick and limestone penthouse (sourced); shades ESTIMATED."
+  },
+  "lit_at_night": "Not known."
+ },
+ {
+  "rank": 6,
+  "name": "Norman Flats (\"The Norman\")",
+  "name_today": "small one-storey building and parking (lot rebuilt about 1992)",
+  "address": "626 W Wisconsin Ave (north side between N 6th and N 7th St), Milwaukee WI",
+  "lat": 43.0391,
+  "lon": -87.91998,
+  "coord_basis": "from the address: the lot west of the 1917 Hotel Downtown building (OSM way 53814576, 612-624 W Wisconsin) on the parcel the city assessor dates 1992 (taxkey 3611721000); footprint ESTIMATED. About 15 m.",
+  "year": 1888,
+  "demolished": 1991,
+  "height_m": 19,
+  "top_m": 21,
+  "storeys": 5,
+  "plan": {
+   "ew_m": 26,
+   "ns_m": 33,
+   "shape": "five-storey apartment block with projecting bays, shops on the ground floor",
+   "note": "Built 1888, architect Howland Russel, Queen Anne, brick with stone belt courses and several projecting bays (Wisconsin Historical Society AHI 111506); five storeys, 26 apartments over shops (Encyclopedia of Milwaukee; Urban Milwaukee); destroyed by fire 12 January 1991 (AHI). Footprint and heights ESTIMATED."
+  },
+  "description": "One of the finer apartment houses of the 1880s on Wisconsin Avenue, two doors west of the Wisconsin Tower: dark brick, stone bands and bay windows, five storeys. 230 m north-west of the terminal.",
+  "side_of_track": "west",
+  "distance_m": 230,
+  "confidence": 3,
+  "sources": [
+   "https://www.wisconsinhistory.org/Records/Property/HI111506",
+   "https://emke.uwm.edu/entry/missing-milwaukee/",
+   "https://urbanmilwaukee.com/?p=141740"
+  ],
+  "tiers": [
+   {
+    "from_m": 0,
+    "to_m": 19,
+    "ew_m": 26,
+    "ns_m": 33,
+    "offset_east_m": 0,
+    "offset_south_m": 0,
+    "shape": "box",
+    "note": "five storeys (sourced) [height estimated]"
+   },
+   {
+    "from_m": 19,
+    "to_m": 21,
+    "ew_m": 26,
+    "ns_m": 33,
+    "offset_east_m": 0,
+    "offset_south_m": 0,
+    "shape": "pyramid",
+    "note": "low roof and gables of the bays [estimated]"
+   }
+  ],
+  "colours": {
+   "walls": [
+    0.56,
+    0.36,
+    0.29
+   ],
+   "crown": [
+    0.4,
+    0.33,
+    0.3
+   ],
+   "note": "Brick with stone belt courses (AHI); red-brown assumed."
+  },
+  "lit_at_night": "Not known."
+ },
+ {
+  "rank": 7,
+  "name": "Davidson Theatre and Hotel",
+  "name_today": "site of a hotel of 1999 at 300 W Michigan St (lot identification probable)",
+  "address": "621-625 N 3rd St (west side, just north of W Michigan St), Milwaukee WI",
+  "lat": 43.03775,
+  "lon": -87.9151,
+  "coord_basis": "from the address (odd numbers are on the west side of N 3rd St; 625 N is just north of Michigan St) against today's OSM streets; the 1951 air photo shows a block of buildings of several storeys on this frontage, whose outline was not traced. About 20 m.",
+  "year": 1890,
+  "demolished": 1954,
+  "height_m": 24,
+  "top_m": 24,
+  "storeys": 6,
+  "plan": {
+   "ew_m": 50,
+   "ns_m": 40,
+   "shape": "hotel along 3rd Street with the theatre auditorium behind it to the west; the theatre was entered through the hotel",
+   "note": "Built 1890 by John and Alexander Davidson of Chicago; opened 8 September 1890; 1,600 seats; rebuilt after a fire in 1894; closed 1954, wreckers in March 1954 (Cinema Treasures; Astor Theater history; Milwaukee County Historical Society finding aid \"built in 1890 and razed in 1954\"). Cinema Treasures names Burnham and Root as architects (not checked). Number of storeys of the hotel NOT FOUND: 6 ESTIMATED; footprint and all heights ESTIMATED."
+  },
+  "description": "Milwaukee's leading legitimate playhouse for sixty years, inside the Davidson Hotel half a block south of the 3rd and Wisconsin corner; still open in June 1950. 300 m east of the terminal along Michigan Street.",
+  "side_of_track": "east",
+  "distance_m": 300,
+  "confidence": 2,
+  "sources": [
+   "https://cinematreasures.org/theaters/42190",
+   "https://archive.astortheater.org/history14.html",
+   "https://milwaukeehistory.net/wp-content/uploads/2018/02/1716.Davidson-Theater.pdf",
+   "https://lio.milwaukeecountywi.gov/imagery/rest/services/aerial/aerial_1951/ImageServer"
+  ],
+  "tiers": [
+   {
+    "from_m": 0,
+    "to_m": 24,
+    "ew_m": 20,
+    "ns_m": 40,
+    "offset_east_m": 15,
+    "offset_south_m": 0,
+    "shape": "box",
+    "note": "hotel front on 3rd Street [storeys and height estimated]"
+   },
+   {
+    "from_m": 0,
+    "to_m": 20,
+    "ew_m": 30,
+    "ns_m": 36,
+    "offset_east_m": -10,
+    "offset_south_m": 0,
+    "shape": "box",
+    "note": "theatre auditorium behind [estimated]"
+   }
+  ],
+  "colours": {
+   "walls": [
+    0.58,
+    0.38,
+    0.3
+   ],
+   "crown": [
+    0.58,
+    0.38,
+    0.3
+   ],
+   "note": "ESTIMATED soot-darkened red-brown brick; no colour source found."
+  },
+  "lit_at_night": "Not known."
+ },
+ {
+  "rank": 8,
+  "name": "Republican House (hotel)",
+  "name_today": "Milwaukee Journal Sentinel car park",
+  "address": "NW corner N 3rd St and W Kilbourn Ave (Cedar St until 1926), Milwaukee WI",
+  "lat": 43.04197,
+  "lon": -87.91492,
+  "coord_basis": "corner group of buildings measured on the 1951 air photo (about 47 x 48 m); location sourced (northwest corner of Third and Kilbourn). About 15 m.",
+  "year": 1884,
+  "demolished": 1961,
+  "height_m": 20,
+  "top_m": 22,
+  "storeys": 5,
+  "plan": {
+   "ew_m": 47,
+   "ns_m": 48,
+   "shape": "hotel wings of 1880-1900 round light courts on the street corner, cornices",
+   "note": "Units of 1880 and 1883, Cedar Street addition joining the wings 1884, fireproof addition 1892, Third Street addition 1900 (oldmilwaukee.net); \"1884-1961\" (Urban Milwaukee via search), \"1886-1961\" (OnMilwaukee); taken down 1961; the American League was founded there in 1900. Number of storeys NOT FOUND: 5 ESTIMATED; footprint from the 1951 photo; heights ESTIMATED. Not to be confused with the Gilpatrick Hotel across Kilbourn Avenue, which was cut down in the early 1940s."
+  },
+  "description": "Milwaukee's big commercial hotel of the late 19th century, brick and stone with heavy cornices, on the corner of 3rd Street and Kilbourn Avenue, 610 m north-east of the terminal. Still a working hotel in 1950.",
+  "side_of_track": "east",
+  "distance_m": 610,
+  "confidence": 2,
+  "sources": [
+   "https://oldmilwaukee.net/blog/?p=568",
+   "https://onmilwaukee.com/articles/republican-house",
+   "https://lio.milwaukeecountywi.gov/imagery/rest/services/aerial/aerial_1951/ImageServer"
+  ],
+  "tiers": [
+   {
+    "from_m": 0,
+    "to_m": 20,
+    "ew_m": 47,
+    "ns_m": 48,
+    "offset_east_m": 0,
+    "offset_south_m": 0,
+    "shape": "box",
+    "note": "hotel wings [storeys and height estimated]"
+   },
+   {
+    "from_m": 20,
+    "to_m": 22,
+    "ew_m": 47,
+    "ns_m": 48,
+    "offset_east_m": 0,
+    "offset_south_m": 0,
+    "shape": "pyramid",
+    "note": "cornices and low roofs [estimated]"
+   }
+  ],
+  "colours": {
+   "walls": [
+    0.55,
+    0.4,
+    0.32
+   ],
+   "crown": [
+    0.38,
+    0.34,
+    0.32
+   ],
+   "note": "ESTIMATED brick and stone (oldmilwaukee.net says the first unit was \"built of brick and stone\")."
+  },
+  "lit_at_night": "Not known."
+ },
+ {
+  "rank": 9,
+  "name": "Gilbert Knapp School",
+  "name_today": "play fields of the new Knapp Elementary School (2016, on the block to the west)",
+  "address": "2701 17th St, Racine WI",
+  "lat": 42.71013,
+  "lon": -87.8119,
+  "coord_basis": "read off the 1958 USGS Racine South sheet (scan 800563, building symbol labelled \"Knapp\"), NAD27 to WGS84 shift not applied; about 20 m. Today's OSM has only the new school (way 632252052), about 90 m west.",
+  "year": 1911,
+  "demolished": 2017,
+  "height_m": 14,
+  "top_m": 16,
+  "storeys": 3,
+  "plan": {
+   "ew_m": 55,
+   "ns_m": 45,
+   "shape": "T-shaped school: main range facing 17th Street with a rear wing",
+   "note": "Built 1911, Chandler & Park, Late Gothic Revival, brick (Wisconsin Historical Society AHI 125224, whose \"not demolished\" dates from a 2003 survey); open since 1912 and demolished after the replacement opened in the 2016-17 school year, its site becoming play fields (Racine Unified; Bray Architects; Wikipedia). Demolition year 2016-17 (2017 used). Plan from the map symbol, which is generalised; storeys NOT FOUND - 3 (two storeys on a raised basement) ESTIMATED; heights ESTIMATED. NOTE: the new school of 2016 has no assessor year (tax-exempt) and may be kept in the 1950 scene as an undated building; if so it should be removed."
+  },
+  "description": "A brick Gothic school of 1911 on 17th Street in West Racine, 360 m east of the line south of the Washington Avenue station; one of the few large buildings in sight of the train in West Racine.",
+  "side_of_track": "east",
+  "distance_m": 360,
+  "confidence": 2,
+  "sources": [
+   "https://www.wisconsinhistory.org/Records/Property/HI125224",
+   "https://www.brayarch.com/portfolio/knapp-elementary-school",
+   "https://en.wikipedia.org/wiki/Racine_Unified_School_District",
+   "https://prd-tnm.s3.amazonaws.com/StagedProducts/Maps/HistoricalTopo/GeoTIFF/WI/WI_Racine%20South_800563_1958_24000_geo.tif"
+  ],
+  "tiers": [
+   {
+    "from_m": 0,
+    "to_m": 14,
+    "ew_m": 55,
+    "ns_m": 22,
+    "offset_east_m": 0,
+    "offset_south_m": -11,
+    "shape": "box",
+    "note": "main range [plan from the map; height estimated]"
+   },
+   {
+    "from_m": 0,
+    "to_m": 12,
+    "ew_m": 22,
+    "ns_m": 23,
+    "offset_east_m": 0,
+    "offset_south_m": 11.5,
+    "shape": "box",
+    "note": "rear wing [estimated]"
+   },
+   {
+    "from_m": 14,
+    "to_m": 16,
+    "ew_m": 55,
+    "ns_m": 22,
+    "offset_east_m": 0,
+    "offset_south_m": -11,
+    "shape": "pyramid",
+    "note": "parapets and low roof [estimated]"
+   }
+  ],
+  "colours": {
+   "walls": [
+    0.6,
+    0.38,
+    0.3
+   ],
+   "crown": [
+    0.74,
+    0.71,
+    0.64
+   ],
+   "note": "Brick (AHI); red-brown and stone trim ESTIMATED."
+  },
+  "lit_at_night": "Not known."
+ }
+]

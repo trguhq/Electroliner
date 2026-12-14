@@ -74,9 +74,11 @@ tiles = {}
 for f in glob.glob(W + 'air1951/t_*.jpg'):
     la, lo = map(float, os.path.basename(f)[2:-4].split('_')); tiles[(int(round((la - TLA0) / DLA)), int(round(lo / DLO + 0.5)))] = f
 busy = {}
+DLA_REAL = DLO * TH / TW          # a tile really spans this much latitude about the centre asked for (the server keeps pixels square in degrees)
 def texture(lat, lon):
-    gx, gy = (lon / DLO + 0.5) * TW, -((lat - TLA0) / DLA) * TH
-    m, r = int(gx // TW), int((-gy - 1) // TH)
+    gx = (lon / DLO + 0.5) * TW; m = int(gx // TW)
+    r = int(math.floor((lat - TLA0) / DLA))                    # the row whose centre is nearest: rows overlap north and south
+    gy = (TLA0 + (r + 0.5) * DLA - lat) / DLA_REAL * TH + TH / 2 - (r + 1) * TH      # so that the lines below give the pixel row within the tile
     if (r, m) not in tiles: return None
     if (r, m) not in busy:
         a = np.asarray(Image.open(tiles[(r, m)]).convert('L'), dtype=np.float32)

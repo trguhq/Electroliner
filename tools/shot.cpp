@@ -253,6 +253,13 @@ int main(int argc, char** argv) {
         {"gp2_grant_park_high", 9140, -60, -120, 260, -60, 520, 0},
         {"gp3_museums_from_roosevelt", 7730, -60, -40, 70, -260, 820, 0},
         {"gp4_yard_from_randolph", 9620, -60, -40, 60, -60, 450, 0},
+        {"gp5_museums_high", 7730, -60, -150, 220, -350, 750, 0},
+        {"gp6_fountain_close", 8560, -60, 250, 45, -60, 640, 0},
+        {"mk1_skyline_from_mitchell", 147900, -60, 0, 60, 2800, 150, 40},
+        {"mk2_downtown_from_viaduct", 150200, -60, -20, 30, 500, 500, 30},
+        {"mk3_downtown_from_harrison", 146300, -60, 0, 90, 4200, 300, 40},
+        {"mk4_harrison_down", 146300, -200, 0, 320, 100, 0, 0},
+        {"mk5_mitchell_down", 147810, -200, 0, 320, 100, 0, 0},
     };
     for (const Gp& k : gps) { if (skip(k.name)) continue;
         sim_configure(0, 3, 1950, 157, 10 * 3600, 1);

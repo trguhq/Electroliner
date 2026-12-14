@@ -527,3 +527,48 @@ park; Millennium Park and Maggie Daley Park are not drawn; the Illinois Central 
 tunnel under them today are drawn in the open (`tools/build_branches.py`, OPEN_1950); buildings
 of today's map with no year inside the park are dropped. The park's buildings of 1950 (the Art
 Institute and the rest) are to be modelled by hand.
+
+### The 1938 air photograph, the lawns and the 1950 lake edge
+
+`data/grantpark.json` (researched from frame BWQ-8-50 of the Cook County flight of 29 November
+1938, Illinois State Geological Survey, georeferenced to ten street corners and landmarks to
+about 6.5 m; carried forward to June 1950 by the dated changes in the Grant Park National
+Register nomination of 1992) holds two things:
+
+- **buildings**, in the same form as the other landmark files: the Art Institute (the 1893
+  building with Gunsaulus Hall over the tracks; McKinlock Court and the Goodman Theatre east of
+  them), Buckingham Fountain, the Field Museum, Soldier Field, the Shedd Aquarium, the Adler
+  Planetarium, the Chicago Public Library, the Peristyle (razed 1953), the 1931 band shell, the
+  Congress Street pylons, and seventeen Michigan Avenue buildings over twelve storeys (generic
+  buildings stop at twelve). Heights of the museums are estimated; the fountain's display jet is
+  cut to the spray about its upper basin, as the scene has no spray to draw.
+- **grounds**: lawns and elm groves (drawn as park), the rail cut and yard and the plazas (left
+  as plain ground), and the 1950 lake east of the shore and Burnham Harbor (drawn as water;
+  today's roads on land made since are left out). North of Monroe the 1950 shore lay 50-150 m
+  west of today's.
+
+`tools/build_grant_park.py` adds, from the same frame read by eye, the wedge of surface parking
+north of Monroe (in use 1921-1976) as rows of standing cars, and leaves out today's streets on the
+old yard (Columbus Drive north of Monroe, Field Boulevard, Harbor Drive and the like).
+
+## Milwaukee's skyline and the buildings lost since 1950
+
+- `data/skyline_mke.json`: fifteen tall buildings of central Milwaukee about 1950 beyond those
+  in `data/prominent_wis.json`, among them the Chicago & North Western lakefront depot tower
+  (razed 1968), Cudahy Tower, the Wells Building, the great church towers and the Majestic.
+  Heights from the National Register, the 1910 Sanborn map and published figures where found,
+  otherwise from storeys at about 3.8 m (each tier's note says which).
+- `data/demolished_wis.json`: nine demolished buildings within 900 m of the line (eight in
+  Milwaukee, Knapp School in Racine). Every height is estimated from storeys.
+
+## The 1951 Milwaukee air photograph: tile registration
+
+The photograph's tiles in build/wis/air1951 were asked of the county's image service for 0.006
+degrees of latitude by 0.008 of longitude at 1310 x 1334 pixels. The service keeps its pixels
+square in degrees, so each tile really spans 0.00815 degrees of latitude about the centre asked
+for (its reply's extent says so). Everything read from the tiles before December 2026 was placed
+too far from each tile's middle, up to about 120 m at the edges. `tools/photo1951.py` (the
+classifier, moved here from a scratch script) and `tools/build_freeway_blocks.py` now read each
+point from the tile whose centre is nearest, at the true span. The classifier's five-fold check
+rose from 82.6% to 86.5% (buildings of 1950 found 89.0%, later ones rejected 80.5%); the stand-ins
+on the freeway ground came to 668.

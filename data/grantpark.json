@@ -1,0 +1,3286 @@
+{
+ "buildings": [
+  {
+   "rank": 1,
+   "name": "Art Institute of Chicago (1893 building with Blackstone Hall, and Gunsaulus Hall over the Illinois Central tracks)",
+   "name_today": "Art Institute of Chicago - Allerton Building (Ferguson and Morton wings of 1958/1962 not yet built)",
+   "address": "111 S. Michigan Ave (east side, opposite Adams St, between Monroe and Jackson)",
+   "lat": 41.87957,
+   "lon": -87.62367,
+   "coord_basis": "bbox centre of OSM way 765296570 (the 1893 block); checked against the 29 Nov 1938 aerial photograph, where the block with its two light courts sits on the same outline (within ~5 m)",
+   "year": 1893,
+   "demolished": null,
+   "height_ft_cited": null,
+   "height_m": 19.0,
+   "top_m": 25.0,
+   "floors": 2,
+   "storeys": 2,
+   "plan": {
+    "ew_m": 64,
+    "ns_m": 99,
+    "shape": "rectangle (two light courts inside), long axis north-south, front on Michigan Ave; a two-storey bridge (Gunsaulus Hall, 1916) runs east from the back across the IC cut to the 1924 galleries",
+    "note": "Block size from OSM; NR: two storeys on a raised basement, centre pedimented pavilion of five arches flanked by seven-bay wings. Ferguson (north, 1958) and Morton (south, 1962) wings did NOT exist in 1950: the north and south gardens (with Taft's Fountain of the Great Lakes in the south garden) were open lawn. Heights [estimated] - no cited height found."
+   },
+   "description": "Shepley, Rutan & Coolidge's Beaux-Arts museum in grey-buff Indiana limestone: smooth basement, lightly rusticated first floor with seven near-square windows per wing, a much taller second floor of blind arches with medallions, a continuous frieze carved with artists' names, and a central pavilion with five arched openings, Corinthian/composite pilasters and a pediment. A broad stair between knee walls carries the two bronze lions (Kemeys, 1894). Behind it, Blackstone Hall (1903) fills the east side, and Gunsaulus Hall (1916) - a plain two-storey limestone bridge gallery - spans the Illinois Central cut, the trains passing beneath it about 6 m below the park. Low flat/skylit roofs; the dome planned over the grand staircase was never built. Seen end-on down Adams Street from the Adams/Wabash station, about 200 m away, framed by the Pullman Building and Orchestra Hall; otherwise hidden behind the Michigan Avenue wall.",
+   "tiers": [
+    {
+     "from_m": 0,
+     "to_m": 19,
+     "ew_m": 64.5,
+     "ns_m": 99.0,
+     "offset_east_m": 0.0,
+     "offset_south_m": 0.0,
+     "shape": "box",
+     "note": "1893 block (with Fullerton Hall, Ryerson Library, Blackstone Hall 1903), two storeys on raised basement [height estimated]"
+    },
+    {
+     "from_m": 0,
+     "to_m": 21.5,
+     "ew_m": 18.0,
+     "ns_m": 40.0,
+     "offset_east_m": -23.2,
+     "offset_south_m": 0.0,
+     "shape": "box",
+     "note": "central pavilion of the west front with the five-arch loggia [estimated]"
+    },
+    {
+     "from_m": 21.5,
+     "to_m": 25,
+     "ew_m": 18.0,
+     "ns_m": 40.0,
+     "offset_east_m": -23.2,
+     "offset_south_m": 0.0,
+     "shape": "pyramid",
+     "note": "pediment over the central pavilion (model as a low gable) [estimated]"
+    },
+    {
+     "from_m": 0,
+     "to_m": 12,
+     "ew_m": 72.5,
+     "ns_m": 19.5,
+     "offset_east_m": 67.5,
+     "offset_south_m": -1.5,
+     "shape": "box",
+     "note": "Gunsaulus Hall (1916), two-storey bridge gallery spanning the IC cut; the cut beneath is open to track level ~6 m below grade [height estimated; position from OSM outline and 1938 aerial]"
+    }
+   ],
+   "colours": {
+    "walls": [
+     0.74,
+     0.72,
+     0.66
+    ],
+    "crown": [
+     0.74,
+     0.72,
+     0.66
+    ],
+    "note": "Indiana limestone (NR), weathered grey-buff by 1950 soot; bronze lions green-brown."
+   },
+   "lit_at_night": "Not floodlit as far as known in 1950.",
+   "distance_from_track_m": 200,
+   "side": "east",
+   "route_chainage_m": 9010,
+   "sources": [
+    "https://en.wikipedia.org/wiki/Art_Institute_of_Chicago_Building",
+    "https://archive.org/download/NationalRegisterNominationsForChicago/GrantPkNrNom_djvu.txt",
+    "https://www.openstreetmap.org/way/765296570",
+    "https://www.openstreetmap.org/way/23891004",
+    "https://chf.isgs.illinois.edu/webdocs/ilhap/county/data/cook/flight11/0bwq08050.jpg"
+   ],
+   "confidence": 3,
+   "height_ft_cited_m": null,
+   "notes": "Later wings to exclude: Ferguson 1958, Morton 1962, Rubloff/Columbus Drive building 1976-77, Rice 1988, Modern Wing 2009 (all in today's OSM outline 23891004)."
+  },
+  {
+   "rank": 2,
+   "name": "Art Institute of Chicago - McKinlock Court galleries (1924) and Kenneth Sawyer Goodman Theatre (1925)",
+   "name_today": "Art Institute east building (McKinlock Court, now enclosed by the 1970s Rubloff/Columbus Drive additions; Goodman Theatre building)",
+   "address": "east of the Illinois Central cut, Monroe to Jackson, facing Columbus Drive",
+   "lat": 41.87985,
+   "lon": -87.62197,
+   "coord_basis": "traced on the 29 Nov 1938 aerial (ILHAP BWQ-8-50), georeferenced to OSM with 10 control points (rms 6.5 m) [positions +-10 m]",
+   "year": 1924,
+   "demolished": null,
+   "height_ft_cited": null,
+   "height_m": 9.0,
+   "top_m": 9.0,
+   "floors": 1,
+   "storeys": 1,
+   "plan": {
+    "ew_m": 61,
+    "ns_m": 121,
+    "shape": "square ring of one-storey galleries round the open McKinlock Court, with the low Goodman Theatre block to its north; both reached from Gunsaulus Hall",
+    "note": "Outlines from the 1938 aerial. McKinlock Court 1924 (Coolidge & Hodgdon): limestone galleries with semicircular arches wrapping an open court, Milles's Fountain of the Tritons placed 1931. Goodman Theatre 1925/26 (Howard Van Doren Shaw): \"one story above grade\", extending down to the level of the IC tracks (NR). Heights [estimated]."
+   },
+   "description": "Low limestone galleries round a square open court with four trees and the bronze Tritons fountain, and north of them the long, deliberately low Goodman Theatre with a small stripped-classical centre pavilion facing Monroe/Columbus. From the elevated they are invisible behind the Michigan Avenue buildings; they matter only for views from the park side and from the IC trains in the cut.",
+   "tiers": [
+    {
+     "from_m": 0,
+     "to_m": 9,
+     "ew_m": 60.6,
+     "ns_m": 10.0,
+     "offset_east_m": 0.0,
+     "offset_south_m": 14.6,
+     "shape": "box",
+     "note": "north gallery range of McKinlock Court [estimated height]"
+    },
+    {
+     "from_m": 0,
+     "to_m": 9,
+     "ew_m": 60.6,
+     "ns_m": 10.0,
+     "offset_east_m": 0.0,
+     "offset_south_m": 55.5,
+     "shape": "box",
+     "note": "south gallery range"
+    },
+    {
+     "from_m": 0,
+     "to_m": 9,
+     "ew_m": 10.0,
+     "ns_m": 30.9,
+     "offset_east_m": -25.3,
+     "offset_south_m": 35.0,
+     "shape": "box",
+     "note": "west gallery range (joins Gunsaulus Hall)"
+    },
+    {
+     "from_m": 0,
+     "to_m": 9,
+     "ew_m": 10.0,
+     "ns_m": 30.9,
+     "offset_east_m": 25.3,
+     "offset_south_m": 35.0,
+     "shape": "box",
+     "note": "east gallery range facing Columbus Drive; the court inside (about 40 x 30 m) is open to the sky"
+    },
+    {
+     "from_m": 0,
+     "to_m": 8,
+     "ew_m": 45.5,
+     "ns_m": 69.4,
+     "offset_east_m": 5.5,
+     "offset_south_m": -25.8,
+     "shape": "box",
+     "note": "Goodman Theatre, one storey above grade (NR) [height estimated]"
+    }
+   ],
+   "colours": {
+    "walls": [
+     0.74,
+     0.72,
+     0.66
+    ],
+    "crown": [
+     0.74,
+     0.72,
+     0.66
+    ],
+    "note": "Limestone (Preservation Chicago)."
+   },
+   "lit_at_night": "Not known.",
+   "distance_from_track_m": 345,
+   "side": "east",
+   "route_chainage_m": 9035,
+   "sources": [
+    "https://www.preservationchicago.org/the-chicago-stock-exchange-trading-room-and-mckinlock-court-at-the-art-institute-of-chicago/",
+    "https://archive.org/download/NationalRegisterNominationsForChicago/GrantPkNrNom_djvu.txt",
+    "https://chf.isgs.illinois.edu/webdocs/ilhap/county/data/cook/flight11/0bwq08050.jpg"
+   ],
+   "confidence": 2,
+   "height_ft_cited_m": null,
+   "notes": "A large light-roofed rectangle about 68 x 37 m lies south of McKinlock Court on the 1938 aerial (where the 1988 Rice Building now stands); it could not be identified (paved court or a low structure) and is left out."
+  },
+  {
+   "rank": 3,
+   "name": "Clarence Buckingham Memorial Fountain",
+   "name_today": "Buckingham Fountain",
+   "address": "Grant Park, on the Congress axis between Columbus Drive and Lake Shore Drive",
+   "lat": 41.8758,
+   "lon": -87.61897,
+   "coord_basis": "bbox centre of OSM fountain way 561821879 (85 x 85 m pool); agrees with the 1938 aerial within ~8 m",
+   "year": 1927,
+   "demolished": null,
+   "height_ft_cited": 25,
+   "height_m": 7.9,
+   "top_m": 42.0,
+   "floors": null,
+   "storeys": null,
+   "plan": {
+    "ew_m": 85,
+    "ns_m": 85,
+    "shape": "scalloped (quatrefoil-like) pool, 280 ft across, with three concentric marble basins in the centre",
+    "note": "Pool 280 ft (85 m), basins 103 ft (31.4 m), 60 ft (18.3 m) and 24 ft (7.3 m) across; lip of the upper basin 25 ft above the water of the lower basin (all sourced, Wikipedia/NR). Basin heights between [estimated]. Four pairs of bronze sea horses (Loyau) at the quarter points in the pool."
+   },
+   "description": "Edward Bennett's rococo wedding-cake fountain of Georgia pink marble (after the Latona basin at Versailles, twice its size): a broad scalloped pool at the centre of a crushed-stone fountain table, three stacked basins on brackets carved with seaweed, and four pairs of green bronze sea horses spouting water. It stands on Columbus Drive level; the \"table\" falls by stairs to Lake Shore Drive on the east. It is low: from the elevated it is never seen directly (580 m away, behind Michigan Avenue); from the Congress/Van Buren gap in the wall only the upper jet could show.",
+   "tiers": [
+    {
+     "from_m": 0,
+     "to_m": 0.6,
+     "ew_m": 85.3,
+     "ns_m": 85.3,
+     "offset_east_m": 0.0,
+     "offset_south_m": 0.0,
+     "shape": "cylinder",
+     "note": "bottom pool rim, 280 ft scalloped pool (water surface about 0.3 m) [rim height estimated]"
+    },
+    {
+     "from_m": 0.6,
+     "to_m": 3.0,
+     "ew_m": 31.4,
+     "ns_m": 31.4,
+     "offset_east_m": 0.0,
+     "offset_south_m": 0.0,
+     "shape": "cylinder",
+     "note": "lower basin, 103 ft (sourced diameter; height estimated)"
+    },
+    {
+     "from_m": 3.0,
+     "to_m": 5.5,
+     "ew_m": 18.3,
+     "ns_m": 18.3,
+     "offset_east_m": 0.0,
+     "offset_south_m": 0.0,
+     "shape": "cylinder",
+     "note": "middle basin, 60 ft (sourced diameter; height estimated)"
+    },
+    {
+     "from_m": 5.5,
+     "to_m": 7.9,
+     "ew_m": 7.3,
+     "ns_m": 7.3,
+     "offset_east_m": 0.0,
+     "offset_south_m": 0.0,
+     "shape": "cylinder",
+     "note": "upper basin, 24 ft, lip 25 ft above the lower water (sourced)"
+    },
+    {
+     "from_m": 7.9,
+     "to_m": 42.0,
+     "ew_m": 1.5,
+     "ns_m": 1.5,
+     "offset_east_m": 0.0,
+     "offset_south_m": 0.0,
+     "shape": "spire",
+     "note": "central water jet at full display, 137 ft (HMDB marker; 150 ft per Park District today) with the original 1927 pumps - white/alpha, shown only during displays; lower between them"
+    }
+   ],
+   "colours": {
+    "walls": [
+     0.83,
+     0.71,
+     0.67
+    ],
+    "crown": [
+     0.83,
+     0.71,
+     0.67
+    ],
+    "note": "Georgia pink marble (NR); bronze sea horses dark green-brown; water white/alpha."
+   },
+   "lit_at_night": "Coloured-light displays after dusk from the start (1927); timing in June 1950 not verified.",
+   "distance_from_track_m": 585,
+   "side": "east",
+   "route_chainage_m": 8585,
+   "sources": [
+    "https://en.wikipedia.org/wiki/Buckingham_Fountain",
+    "https://archive.org/download/NationalRegisterNominationsForChicago/GrantPkNrNom_djvu.txt",
+    "https://www.hmdb.org/m.asp?m=47659",
+    "https://www.chicagoparkdistrict.com/node/9009",
+    "https://www.openstreetmap.org/way/561821879",
+    "https://chf.isgs.illinois.edu/webdocs/ilhap/county/data/cook/flight11/0bwq08050.jpg"
+   ],
+   "confidence": 4,
+   "height_ft_cited_m": 7.6,
+   "notes": "The 1994 and 2008-09 restorations did not change the form."
+  },
+  {
+   "rank": 4,
+   "name": "Chicago Natural History Museum (Field Museum)",
+   "name_today": "Field Museum of Natural History",
+   "address": "Roosevelt Road at Lake Shore Drive (1400 S. Lake Shore Dr)",
+   "lat": 41.86622,
+   "lon": -87.61704,
+   "coord_basis": "centre of the main block of OSM way 24825537; footprint confirmed on the 1938 aerial",
+   "year": 1921,
+   "demolished": null,
+   "height_ft_cited": null,
+   "height_m": 24.0,
+   "top_m": 31.0,
+   "floors": 3,
+   "storeys": 3,
+   "plan": {
+    "ew_m": 216,
+    "ns_m": 137,
+    "shape": "long rectangle east-west (main block 216 x 96 m) with identical colonnaded porticos projecting north and south from the centre",
+    "note": "NR: 700 ft long, 350 ft wide (n-s), three floors and a basement on a 30 ft landfill; central nave 70 x 280 ft, 76 ft high inside; end pavilions three storeys; Ionic colonnades two storeys high. OSM main block 216 x 96 m, porticos 57 m wide. Heights [estimated] - no exterior height found."
+   },
+   "description": "Burnham & Co./Graham, Anderson, Probst & White's white Georgia-marble temple (modelled on the Erechtheum): a long two-storey Ionic colonnade of thirteen bays each side of a giant central portico of four Ionic columns with a pediment, caryatid porches flanking it, and pedimented end pavilions; the central hall rises above the wings with a long skylit roof. Named the Chicago Natural History Museum 1943-1966. It is the big white block closing the view east along Roosevelt Road from Roosevelt station, about 800 m away (from platform height its western part may be hidden behind Central Station), framed by Central Station on the left.",
+   "tiers": [
+    {
+     "from_m": 0,
+     "to_m": 24,
+     "ew_m": 216.5,
+     "ns_m": 96.5,
+     "offset_east_m": 0.0,
+     "offset_south_m": 0.0,
+     "shape": "box",
+     "note": "main block: wings with the two-storey Ionic colonnade over a high basement [estimated height]"
+    },
+    {
+     "from_m": 24,
+     "to_m": 31,
+     "ew_m": 21.3,
+     "ns_m": 85.3,
+     "offset_east_m": 0.0,
+     "offset_south_m": 0.0,
+     "shape": "box",
+     "note": "raised roof of the central hall (70 x 280 ft) with skylight [estimated]"
+    },
+    {
+     "from_m": 0,
+     "to_m": 26,
+     "ew_m": 57.3,
+     "ns_m": 19.5,
+     "offset_east_m": -1.6,
+     "offset_south_m": -58.0,
+     "shape": "box",
+     "note": "north portico (main entrance facing Grant Park), four Ionic columns [estimated]"
+    },
+    {
+     "from_m": 26,
+     "to_m": 31,
+     "ew_m": 57.3,
+     "ns_m": 19.5,
+     "offset_east_m": -1.6,
+     "offset_south_m": -58.0,
+     "shape": "pyramid",
+     "note": "north pediment [estimated]"
+    },
+    {
+     "from_m": 0,
+     "to_m": 26,
+     "ew_m": 57.0,
+     "ns_m": 20.5,
+     "offset_east_m": 0.2,
+     "offset_south_m": 58.5,
+     "shape": "box",
+     "note": "south portico, identical [estimated]"
+    },
+    {
+     "from_m": 26,
+     "to_m": 31,
+     "ew_m": 57.0,
+     "ns_m": 20.5,
+     "offset_east_m": 0.2,
+     "offset_south_m": 58.5,
+     "shape": "pyramid",
+     "note": "south pediment [estimated]"
+    }
+   ],
+   "colours": {
+    "walls": [
+     0.88,
+     0.87,
+     0.84
+    ],
+    "crown": [
+     0.8,
+     0.8,
+     0.78
+    ],
+    "note": "White Georgia marble (NR); roofs grey."
+   },
+   "lit_at_night": "Not known for 1950.",
+   "distance_from_track_m": 790,
+   "side": "east",
+   "route_chainage_m": 7505,
+   "sources": [
+    "https://archive.org/download/NationalRegisterNominationsForChicago/FieldMuseumNrNom_djvu.txt",
+    "https://archive.org/download/NationalRegisterNominationsForChicago/GrantPkNrNom_djvu.txt",
+    "https://en.wikipedia.org/wiki/Field_Museum_of_Natural_History",
+    "https://www.openstreetmap.org/way/24825537",
+    "https://chf.isgs.illinois.edu/webdocs/ilhap/county/data/cook/flight11/0bwq08050.jpg"
+   ],
+   "confidence": 3,
+   "height_ft_cited_m": null,
+   "notes": ""
+  },
+  {
+   "rank": 5,
+   "name": "Soldier Field (Municipal Grant Park Stadium) with the Chicago Park District Administration Building (1939)",
+   "name_today": "Soldier Field (bowl rebuilt inside the old walls 2003)",
+   "address": "425 E. McFetridge Drive (14th St), between the lanes of Lake Shore Drive",
+   "lat": 41.86295,
+   "lon": -87.61655,
+   "coord_basis": "stands traced on the 29 Nov 1938 aerial (georeferenced, +-10 m); outer width 220 m agrees with OSM way 24587933 (219 m)",
+   "year": 1924,
+   "demolished": null,
+   "height_ft_cited": null,
+   "height_m": 18.0,
+   "top_m": 30.5,
+   "floors": 3,
+   "storeys": 3,
+   "plan": {
+    "ew_m": 223,
+    "ns_m": 407,
+    "shape": "U open to the north, semicircular south end; Park District headquarters across the north end from 1939",
+    "note": "NR: U-shaped, axis north-south, semicircular \"theater\" in the south; ground at the north about 15 ft higher than at the south; pair of Doric colonnades along the east and west sides, each a double row of 32 columns 32 ft 10 in high, flanked by tetrastyle temples. Stand and admin-building heights [estimated]; admin building footprint from a rectangle visible at the north end in Nov 1938 (probably its excavation) [estimated]."
+   },
+   "description": "The concrete stadium of Holabird & Roche, painted/weathered pale cream: long plain two- and three-storey outer walls, and high above the east and west stands the two great Doric colonnades with temple fronts at each end - the most recognisable silhouette south of Roosevelt Road. The 1939 Park District Administration Building closed the north end of the U. In June 1950 there were light standards on the parapets. Seen from Roosevelt station 0.9-1.1 km to the south-east, beyond the IC yards, to the right of the Field Museum.",
+   "tiers": [
+    {
+     "from_m": 0,
+     "to_m": 18,
+     "ew_m": 55.9,
+     "ns_m": 287.4,
+     "offset_east_m": -83.4,
+     "offset_south_m": 3.9,
+     "shape": "box",
+     "note": "west stand (seats on a 26 degree slope) [height estimated]"
+    },
+    {
+     "from_m": 0,
+     "to_m": 18,
+     "ew_m": 55.9,
+     "ns_m": 287.4,
+     "offset_east_m": 83.4,
+     "offset_south_m": 3.9,
+     "shape": "box",
+     "note": "east stand [height estimated]"
+    },
+    {
+     "from_m": 0,
+     "to_m": 16,
+     "ew_m": 216.4,
+     "ns_m": 62.0,
+     "offset_east_m": -4.2,
+     "offset_south_m": 172.7,
+     "shape": "box",
+     "note": "semicircular south stand (\"theater\", three storeys outside), simplified to a box across the south end; the real curve's inner rim swings about 60 m further north at the sides [estimated]"
+    },
+    {
+     "from_m": 18,
+     "to_m": 30.5,
+     "ew_m": 15.6,
+     "ns_m": 144.1,
+     "offset_east_m": -102.0,
+     "offset_south_m": -26.2,
+     "shape": "box",
+     "note": "west Doric colonnade, double row of 32 columns 32 ft 10 in high (sourced) + entablature; open, model with alpha"
+    },
+    {
+     "from_m": 18,
+     "to_m": 30.5,
+     "ew_m": 15.6,
+     "ns_m": 144.1,
+     "offset_east_m": 102.0,
+     "offset_south_m": -26.2,
+     "shape": "box",
+     "note": "east Doric colonnade (sourced form)"
+    },
+    {
+     "from_m": 0,
+     "to_m": 15,
+     "ew_m": 133.3,
+     "ns_m": 44.6,
+     "offset_east_m": -21.5,
+     "offset_south_m": -181.4,
+     "shape": "box",
+     "note": "Chicago Park District Administration Building (1939) abutting the north end [size and height estimated]"
+    }
+   ],
+   "colours": {
+    "walls": [
+     0.8,
+     0.78,
+     0.72
+    ],
+    "crown": [
+     0.85,
+     0.83,
+     0.77
+    ],
+    "note": "Reinforced concrete with classical detail (NR), cream/grey."
+   },
+   "lit_at_night": "Floodlights on the parapets for night events (NR mentions light standards replacing original bronze ones); 1950 state not verified.",
+   "distance_from_track_m": 825,
+   "side": "east",
+   "route_chainage_m": 7165,
+   "sources": [
+    "https://archive.org/download/NationalRegisterNominationsForChicago/SoldierFieldNrNom_djvu.txt",
+    "https://en.wikipedia.org/wiki/Soldier_Field",
+    "https://www.openstreetmap.org/way/24587933",
+    "https://chf.isgs.illinois.edu/webdocs/ilhap/county/data/cook/flight11/0bwq08050.jpg"
+   ],
+   "confidence": 3,
+   "height_ft_cited_m": null,
+   "notes": ""
+  },
+  {
+   "rank": 6,
+   "name": "John G. Shedd Aquarium",
+   "name_today": "Shedd Aquarium (1991 Oceanarium added on the lake side)",
+   "address": "1200 S. Lake Shore Drive, on a circular peninsula east of the Field Museum",
+   "lat": 41.8676,
+   "lon": -87.61411,
+   "coord_basis": "centre of the 1930 octagon read from the west and north walls of the OSM outline (relation 17430414), which also includes the 1991 Oceanarium on the east; matches the 1938 aerial",
+   "year": 1930,
+   "demolished": null,
+   "height_ft_cited": null,
+   "height_m": 14.0,
+   "top_m": 32.0,
+   "floors": 1,
+   "storeys": 1,
+   "plan": {
+    "ew_m": 92,
+    "ns_m": 92,
+    "shape": "octagon (Greek cross with the corners filled in) with a Doric temple portico on the west (Lake Shore Drive) side and an octagonal central tower",
+    "note": "Plan from NR; 92 m across from OSM west/north walls. Tower capped by a pyramidal skylight of translucent glass and a tall trident (NR). All heights [estimated]. The fan-shaped Oceanarium (1991) on the lake side did not exist."
+   },
+   "description": "Graham, Anderson, Probst & White's white Georgia-marble aquarium on a raised terrace: octagonal, with a Doric temple portico and broad flight of steps facing west, a roofline of stylised waves, and a central octagonal tower with a glass pyramid roof crowned by Poseidon's trident. Seen from Roosevelt station just to the left of and beyond the Field Museum, about 1.0 km away on the Roosevelt Road axis.",
+   "tiers": [
+    {
+     "from_m": 0,
+     "to_m": 14,
+     "ew_m": 92.0,
+     "ns_m": 92.0,
+     "offset_east_m": 0.0,
+     "offset_south_m": 0.0,
+     "shape": "octagon",
+     "note": "octagonal main block on its terrace [estimated]"
+    },
+    {
+     "from_m": 0,
+     "to_m": 15,
+     "ew_m": 14.0,
+     "ns_m": 30.0,
+     "offset_east_m": -52.0,
+     "offset_south_m": 0.0,
+     "shape": "box",
+     "note": "Doric entrance portico on the west [estimated]"
+    },
+    {
+     "from_m": 15,
+     "to_m": 18,
+     "ew_m": 14.0,
+     "ns_m": 30.0,
+     "offset_east_m": -52.0,
+     "offset_south_m": 0.0,
+     "shape": "pyramid",
+     "note": "portico pediment [estimated]"
+    },
+    {
+     "from_m": 14,
+     "to_m": 22,
+     "ew_m": 24.0,
+     "ns_m": 24.0,
+     "offset_east_m": 0.0,
+     "offset_south_m": 0.0,
+     "shape": "octagon",
+     "note": "central octagonal tower over the rotunda [estimated]"
+    },
+    {
+     "from_m": 22,
+     "to_m": 28,
+     "ew_m": 24.0,
+     "ns_m": 24.0,
+     "offset_east_m": 0.0,
+     "offset_south_m": 0.0,
+     "shape": "pyramid",
+     "note": "pyramidal glass skylight roof [estimated]"
+    },
+    {
+     "from_m": 28,
+     "to_m": 32,
+     "ew_m": 1.5,
+     "ns_m": 1.5,
+     "offset_east_m": 0.0,
+     "offset_south_m": 0.0,
+     "shape": "spire",
+     "note": "trident finial [estimated]"
+    }
+   ],
+   "colours": {
+    "walls": [
+     0.88,
+     0.87,
+     0.84
+    ],
+    "crown": [
+     0.75,
+     0.8,
+     0.78
+    ],
+    "note": "White Georgia marble (NR); skylight pale translucent glass."
+   },
+   "lit_at_night": "Not known.",
+   "distance_from_track_m": 1035,
+   "side": "east",
+   "route_chainage_m": 7635,
+   "sources": [
+    "https://archive.org/download/NationalRegisterNominationsForChicago/JohnG.SheddAquariumNrNom_djvu.txt",
+    "https://archive.org/download/NationalRegisterNominationsForChicago/GrantPkNrNom_djvu.txt",
+    "https://en.wikipedia.org/wiki/Shedd_Aquarium",
+    "https://www.openstreetmap.org/relation/17430414",
+    "https://chf.isgs.illinois.edu/webdocs/ilhap/county/data/cook/flight11/0bwq08050.jpg"
+   ],
+   "confidence": 3,
+   "height_ft_cited_m": null,
+   "notes": ""
+  },
+  {
+   "rank": 7,
+   "name": "Chicago Public Library (Central Library) and G.A.R. Memorial Hall",
+   "name_today": "Chicago Cultural Center",
+   "address": "78 E. Washington St - Michigan Avenue between Randolph and Washington (west side)",
+   "lat": 41.88388,
+   "lon": -87.62499,
+   "coord_basis": "bbox of the outer ways of OSM relation 15899437",
+   "year": 1897,
+   "demolished": null,
+   "height_ft_cited": 104,
+   "height_m": 32.0,
+   "top_m": 34.0,
+   "floors": 5,
+   "storeys": 5,
+   "plan": {
+    "ew_m": 48,
+    "ns_m": 112,
+    "shape": "long rectangle on Michigan Avenue, the full block from Randolph to Washington",
+    "note": "Wikipedia: four-storey north wing (G.A.R., Randolph St entrance) and five-storey south wing (Washington St entrance), 104 ft (32 m); Bedford limestone on a granite base. The two stained-glass domes (Tiffany over the south reading room, Healy & Millet over G.A.R. hall) are under roof skylights; in the 1940s the G.A.R. dome was covered with cement and copper, so neither shows as a dome outside."
+   },
+   "description": "Shepley, Rutan & Coolidge's neoclassical library: a long, heavy block of Bedford limestone on a grey granite base with tall arched second-floor windows between engaged columns, a strong cornice and a plain attic, and classical entrance porticos at the Washington Street and Randolph Street ends. It lines Michigan Avenue directly east of the Randolph/Wabash and Madison/Wabash stations - the train passes its rear (west) wall across Garland Court about 75 m away.",
+   "tiers": [
+    {
+     "from_m": 0,
+     "to_m": 32,
+     "ew_m": 47.9,
+     "ns_m": 67.3,
+     "offset_east_m": 0.0,
+     "offset_south_m": 22.5,
+     "shape": "box",
+     "note": "south wing (five storeys) and Michigan Avenue range, 104 ft (sourced)"
+    },
+    {
+     "from_m": 0,
+     "to_m": 32,
+     "ew_m": 47.9,
+     "ns_m": 45.0,
+     "offset_east_m": 0.0,
+     "offset_south_m": -33.6,
+     "shape": "box",
+     "note": "north (G.A.R.) wing, four tall storeys to the same cornice"
+    },
+    {
+     "from_m": 32,
+     "to_m": 34,
+     "ew_m": 14.0,
+     "ns_m": 14.0,
+     "offset_east_m": 0.0,
+     "offset_south_m": 28.1,
+     "shape": "box",
+     "note": "roof skylight over the Tiffany dome [estimated]"
+    }
+   ],
+   "colours": {
+    "walls": [
+     0.74,
+     0.72,
+     0.66
+    ],
+    "crown": [
+     0.74,
+     0.72,
+     0.66
+    ],
+    "note": "Bedford (blue-grey) Indiana limestone, granite base; darkened by soot in 1950 (NR: \"darkening from an urban environment\")."
+   },
+   "lit_at_night": "Not floodlit as far as known.",
+   "distance_from_track_m": 105,
+   "side": "east",
+   "route_chainage_m": 9490,
+   "sources": [
+    "https://en.wikipedia.org/wiki/Chicago_Cultural_Center",
+    "https://archive.org/download/NationalRegisterNominationsForChicago/ChicagoPublicLibraryNrNom_djvu.txt",
+    "https://www.openstreetmap.org/relation/15899437"
+   ],
+   "confidence": 4,
+   "height_ft_cited_m": 31.7,
+   "notes": ""
+  },
+  {
+   "rank": 8,
+   "name": "Grant Park Peristyle and terminal fountain (Michigan Avenue promenade, north end)",
+   "name_today": "(razed 1953 for the Grant Park North garage; replica 2002 in Millennium Park's Wrigley Square)",
+   "address": "east side of Michigan Avenue just south of Randolph Street",
+   "lat": 41.88404,
+   "lon": -87.62396,
+   "coord_basis": "semicircular colonnade visible on the 1938 aerial (georeferenced, +-10 m); radius measured there [estimated]",
+   "year": 1917,
+   "demolished": 1953,
+   "height_ft_cited": null,
+   "height_m": 15.0,
+   "top_m": 15.0,
+   "floors": 4,
+   "storeys": 4,
+   "plan": {
+    "ew_m": 62.0,
+    "ns_m": 31.0,
+    "shape": "semicircle of paired columns on a base, curving round the north side of a circular basin and open to the south",
+    "note": "NR: \"a large peristyle standing approximately four stories tall. Eleven pairs of fluted Roman Doric columns stood on a one story tall base\" supporting an entablature, behind a circular ground-level basin with a central jet; razed 1953. The Spirit of Music bronze stood in its centre from 1941. Radius and heights [estimated]."
+   },
+   "description": "Edward Bennett's concrete peristyle: eleven pairs of fluted Doric columns on a one-storey base carrying an entablature, in a half-circle round a round fountain basin, closing the north end of the Michigan Avenue promenade opposite the Public Library. It stands across Michigan Avenue about 190 m east of Randolph/Wabash station, visible down Randolph Street and between the library and the IC.",
+   "tiers": [
+    {
+     "from_m": 0,
+     "to_m": 15,
+     "ew_m": 39.2,
+     "ns_m": 6.0,
+     "offset_east_m": 0.0,
+     "offset_south_m": -25.0,
+     "shape": "box",
+     "note": "north (back) segment of the colonnade: base 4 m, columns and entablature above; open - model as columns/alpha [estimated]"
+    },
+    {
+     "from_m": 0,
+     "to_m": 15,
+     "ew_m": 6.0,
+     "ns_m": 25.2,
+     "offset_east_m": -23.8,
+     "offset_south_m": -12.6,
+     "shape": "box",
+     "note": "west segment of the half-circle [estimated]"
+    },
+    {
+     "from_m": 0,
+     "to_m": 15,
+     "ew_m": 6.0,
+     "ns_m": 25.2,
+     "offset_east_m": 23.8,
+     "offset_south_m": -12.6,
+     "shape": "box",
+     "note": "east segment of the half-circle [estimated]"
+    },
+    {
+     "from_m": 0,
+     "to_m": 6,
+     "ew_m": 1.0,
+     "ns_m": 1.0,
+     "offset_east_m": 0.0,
+     "offset_south_m": -4.0,
+     "shape": "spire",
+     "note": "Spirit of Music bronze on its pedestal (moved here 1941) [estimated]"
+    }
+   ],
+   "colours": {
+    "walls": [
+     0.8,
+     0.78,
+     0.72
+    ],
+    "crown": [
+     0.8,
+     0.78,
+     0.72
+    ],
+    "note": "Pre-cast ornamental concrete with exposed aggregate (NR describes the promenade work in this material)."
+   },
+   "lit_at_night": "Not known.",
+   "distance_from_track_m": 190,
+   "side": "east",
+   "route_chainage_m": 9505,
+   "sources": [
+    "https://archive.org/download/NationalRegisterNominationsForChicago/GrantPkNrNom_djvu.txt",
+    "https://chf.isgs.illinois.edu/webdocs/ilhap/county/data/cook/flight11/0bwq08050.jpg"
+   ],
+   "confidence": 2,
+   "height_ft_cited_m": null,
+   "notes": ""
+  },
+  {
+   "rank": 9,
+   "name": "Adler Planetarium and Astronomical Museum",
+   "name_today": "Adler Planetarium (1973 underground and 1999 Sky Pavilion additions)",
+   "address": "1300 S. Lake Shore Drive, at the north-east tip of Northerly Island",
+   "lat": 41.86636,
+   "lon": -87.60688,
+   "coord_basis": "centre of the twelve-sided building on the 1938 aerial (ILHAP BWQ-8-50, georeferenced, +-10 m)",
+   "year": 1930,
+   "demolished": null,
+   "height_ft_cited": null,
+   "height_m": 13.5,
+   "top_m": 26.0,
+   "floors": 2,
+   "storeys": 2,
+   "plan": {
+    "ew_m": 49,
+    "ns_m": 49,
+    "shape": "three concentric twelve-sided tiers, the largest 160 ft across, under a copper hemispherical dome",
+    "note": "NR: walls of polished rainbow granite form three concentric 12-sided rings, largest 160 ft (48.8 m); outer dome ribs on a radius of 40 ft 7 in (dome about 24.7 m across). Tier heights [estimated]. A long narrow reflecting pool (1933) lay in front (west) in 1950."
+   },
+   "description": "Ernest Grunsfeld's Art Deco planetarium: three receding twelve-sided tiers of reddish polished granite with fluted corners and bronze zodiac plaques, stepping up to a copper dome, alone at the end of its causeway with the lake behind. From Roosevelt station it is a small dome 1.65 km away, right of the Shedd.",
+   "tiers": [
+    {
+     "from_m": 0,
+     "to_m": 8,
+     "ew_m": 48.8,
+     "ns_m": 48.8,
+     "offset_east_m": 0.0,
+     "offset_south_m": 0.0,
+     "shape": "octagon",
+     "note": "outer 12-sided tier, 160 ft (sourced diameter; height estimated)"
+    },
+    {
+     "from_m": 8,
+     "to_m": 11,
+     "ew_m": 40.0,
+     "ns_m": 40.0,
+     "offset_east_m": 0.0,
+     "offset_south_m": 0.0,
+     "shape": "octagon",
+     "note": "second tier [estimated]"
+    },
+    {
+     "from_m": 11,
+     "to_m": 13.5,
+     "ew_m": 32.0,
+     "ns_m": 32.0,
+     "offset_east_m": 0.0,
+     "offset_south_m": 0.0,
+     "shape": "octagon",
+     "note": "third tier, base of the dome [estimated]"
+    },
+    {
+     "from_m": 13.5,
+     "to_m": 26,
+     "ew_m": 24.7,
+     "ns_m": 24.7,
+     "offset_east_m": 0.0,
+     "offset_south_m": 0.0,
+     "shape": "dome",
+     "note": "copper hemispherical dome, outer radius 40 ft 7 in (sourced)"
+    }
+   ],
+   "colours": {
+    "walls": [
+     0.55,
+     0.38,
+     0.33
+    ],
+    "crown": [
+     0.36,
+     0.45,
+     0.4
+    ],
+    "note": "Rainbow granite, reddish with dark green veins (NR); copper dome, weathered colour in 1950 [estimated as brown-green]."
+   },
+   "lit_at_night": "Not known.",
+   "distance_from_track_m": 1630,
+   "side": "east",
+   "route_chainage_m": 7510,
+   "sources": [
+    "https://archive.org/download/NationalRegisterNominationsForChicago/AdlerPlanetariumNrNom_djvu.txt",
+    "https://en.wikipedia.org/wiki/Adler_Planetarium",
+    "https://chf.isgs.illinois.edu/webdocs/ilhap/county/data/cook/flight11/0bwq08050.jpg"
+   ],
+   "confidence": 3,
+   "height_ft_cited_m": null,
+   "notes": ""
+  },
+  {
+   "rank": 10,
+   "name": "Grant Park band shell (1931, Hollywood Bowl type)",
+   "name_today": "(replaced 1978 by the Petrillo Music Shell at Butler Field; old shell demolished)",
+   "address": "south end of Hutchinson Field at about 11th Street, east of Columbus Drive, facing north",
+   "lat": 41.86924,
+   "lon": -87.6188,
+   "coord_basis": "the shell and its north-pointing shadow are visible on the 29 Nov 1938 aerial at the south end of Hutchinson Field (georeferenced, +-10 m)",
+   "year": 1931,
+   "demolished": 1978,
+   "height_ft_cited": null,
+   "height_m": 14.0,
+   "top_m": 14.0,
+   "floors": null,
+   "storeys": null,
+   "plan": {
+    "ew_m": 30,
+    "ns_m": 14,
+    "shape": "concentric half-circle arches telescoping from a flat rear wall, open to the north over a stage",
+    "note": "Sourced: wood and fibre, E. V. Buchsbaum design modelled on the Hollywood Bowl, opened 24 Aug 1931 (NR says 1933), \"a series of concentric half-circles telescoping out from a flat wall at the rear of the stage\", facing Hutchinson Field. Size and height [estimated] from the 1938 photo (shell about 30-33 m wide)."
+   },
+   "description": "A white-painted timber-and-fibreboard band shell of stepped concentric arches over a raised stage, the audience on benches and lawn on Hutchinson Field to the north. Free concerts most summer evenings (Grant Park Music Festival from 1935). It is 650 m east of the South Side 'L' just north of Roosevelt station and too low to be seen over the Michigan Avenue buildings.",
+   "tiers": [
+    {
+     "from_m": 0,
+     "to_m": 1.5,
+     "ew_m": 34.0,
+     "ns_m": 16.0,
+     "offset_east_m": 0.0,
+     "offset_south_m": -4.0,
+     "shape": "box",
+     "note": "stage platform [estimated]"
+    },
+    {
+     "from_m": 1.5,
+     "to_m": 14,
+     "ew_m": 30.0,
+     "ns_m": 12.0,
+     "offset_east_m": 0.0,
+     "offset_south_m": 2.0,
+     "shape": "dome",
+     "note": "quarter-dome shell of concentric arches, open side to the north [estimated]"
+    }
+   ],
+   "colours": {
+    "walls": [
+     0.9,
+     0.89,
+     0.85
+    ],
+    "crown": [
+     0.9,
+     0.89,
+     0.85
+    ],
+    "note": "Painted white [assumed]."
+   },
+   "lit_at_night": "Stage floodlit during evening concerts.",
+   "distance_from_track_m": 655,
+   "side": "east",
+   "route_chainage_m": 7840,
+   "sources": [
+    "https://en.wikipedia.org/wiki/Petrillo_Music_Shell",
+    "https://drloihjournal.blogspot.com/2019/04/chicagos-grant-park-band-shell-history.html",
+    "https://archive.org/download/NationalRegisterNominationsForChicago/GrantPkNrNom_djvu.txt",
+    "https://chf.isgs.illinois.edu/webdocs/ilhap/county/data/cook/flight11/0bwq08050.jpg"
+   ],
+   "confidence": 2,
+   "height_ft_cited_m": null,
+   "notes": "Opening date conflicts: 1931 (Wikipedia, Grant Park Music Festival) vs 1933 (Grant Park NR)."
+  },
+  {
+   "rank": 11,
+   "name": "Congress Drive bridge pylons (pair)",
+   "name_today": "Congress Plaza pylons, Ida B. Wells Drive bridge",
+   "address": "east abutments of the Congress Drive bridge over the IC tracks, Grant Park",
+   "lat": 41.87576,
+   "lon": -87.62212,
+   "coord_basis": "placed at the east edge of the IC cut either side of the Congress Drive bridges as seen on the 1938 aerial [estimated +-15 m]; built with the late-1920s Congress Plaza (year approximate)",
+   "year": 1929,
+   "demolished": null,
+   "height_ft_cited": 65.5,
+   "height_m": 20.0,
+   "top_m": 20.0,
+   "floors": null,
+   "storeys": null,
+   "plan": {
+    "ew_m": 6,
+    "ns_m": 60,
+    "shape": "two square pylons flanking the twin Congress Drive bridges",
+    "note": "NR: 65 ft 6 in high; base 11 ft 11 in with garland swags, shaft 30 ft 8 in with two columns and an entablature, crowned by an ornate mansard cap with a cartouche, all in pre-cast concrete. Plan size [estimated]. Smaller (about four-storey) pylons stood at the Jackson Drive and Balbo Drive bridges."
+   },
+   "description": "Twin Beaux-Arts pylons of pale ornamental concrete marking the park gateway at the end of Congress Street, 200 m east of Michigan Avenue; with the Bowman and Spearman equestrian statues (1928) on the plaza steps west of them.",
+   "tiers": [
+    {
+     "from_m": 0,
+     "to_m": 3.6,
+     "ew_m": 6.0,
+     "ns_m": 5.0,
+     "offset_east_m": 0.3,
+     "offset_south_m": -27.4,
+     "shape": "box",
+     "note": "north pylon base 11 ft 11 in (sourced)"
+    },
+    {
+     "from_m": 3.6,
+     "to_m": 16,
+     "ew_m": 5.0,
+     "ns_m": 4.0,
+     "offset_east_m": 0.3,
+     "offset_south_m": -27.4,
+     "shape": "box",
+     "note": "north pylon shaft and entablature [estimated split]"
+    },
+    {
+     "from_m": 16,
+     "to_m": 20,
+     "ew_m": 5.0,
+     "ns_m": 4.0,
+     "offset_east_m": 0.3,
+     "offset_south_m": -27.4,
+     "shape": "pyramid",
+     "note": "north pylon mansard cap to 65 ft 6 in (sourced)"
+    },
+    {
+     "from_m": 0,
+     "to_m": 3.6,
+     "ew_m": 6.0,
+     "ns_m": 5.0,
+     "offset_east_m": -0.3,
+     "offset_south_m": 27.4,
+     "shape": "box",
+     "note": "south pylon base"
+    },
+    {
+     "from_m": 3.6,
+     "to_m": 16,
+     "ew_m": 5.0,
+     "ns_m": 4.0,
+     "offset_east_m": -0.3,
+     "offset_south_m": 27.4,
+     "shape": "box",
+     "note": "south pylon shaft"
+    },
+    {
+     "from_m": 16,
+     "to_m": 20,
+     "ew_m": 5.0,
+     "ns_m": 4.0,
+     "offset_east_m": -0.3,
+     "offset_south_m": 27.4,
+     "shape": "pyramid",
+     "note": "south pylon mansard cap"
+    }
+   ],
+   "colours": {
+    "walls": [
+     0.8,
+     0.78,
+     0.72
+    ],
+    "crown": [
+     0.8,
+     0.78,
+     0.72
+    ],
+    "note": "Pre-cast ornamental concrete (NR)."
+   },
+   "lit_at_night": "Not known.",
+   "distance_from_track_m": 325,
+   "side": "east",
+   "route_chainage_m": 8585,
+   "sources": [
+    "https://archive.org/download/NationalRegisterNominationsForChicago/GrantPkNrNom_djvu.txt",
+    "https://chf.isgs.illinois.edu/webdocs/ilhap/county/data/cook/flight11/0bwq08050.jpg"
+   ],
+   "confidence": 2,
+   "height_ft_cited_m": 20.0,
+   "notes": ""
+  },
+  {
+   "rank": 12,
+   "name": "Stevens Hotel",
+   "name_today": "Hilton Chicago (renamed Conrad Hilton Nov 1951)",
+   "address": "720 S. Michigan Ave (Balbo to 8th St)",
+   "lat": 41.87252,
+   "lon": -87.62477,
+   "coord_basis": "bbox centre of OSM way(s) 145203365",
+   "year": 1927,
+   "demolished": null,
+   "height_ft_cited": 340,
+   "height_m": 88.0,
+   "top_m": 103.6,
+   "floors": 29,
+   "storeys": 29,
+   "plan": {
+    "ew_m": 55,
+    "ns_m": 124,
+    "shape": "full block front on Michigan Avenue with light courts; podium of public rooms below a tall E/H-shaped guest-room block",
+    "note": "CTBUH: 103.6 m (340 ft), 29 floors (Wikipedia gives 30); world's largest hotel in 1927 (3,000 rooms). OSM footprint 55 x 124 m. Podium/slab/tower split [estimated]."
+   },
+   "description": "Holabird & Roche's enormous Beaux-Arts hotel of buff-grey brick and limestone/terra cotta: a granite and limestone base, a long Michigan Avenue front broken by deep light courts into wings, and a central upper block with ornamental crown. In June 1950 it was still \"The Stevens\" (Hilton-owned since 1945). The 1962 Hilton Center behind did not exist. 160 m east of the South Side 'L'.",
+   "tiers": [
+    {
+     "from_m": 0,
+     "to_m": 20.0,
+     "ew_m": 55.0,
+     "ns_m": 124.1,
+     "offset_east_m": 0.0,
+     "offset_south_m": 0.0,
+     "shape": "box",
+     "note": "podium of lobbies, ballrooms and dining rooms over the whole block (about 4 storeys) [estimated]"
+    },
+    {
+     "from_m": 20,
+     "to_m": 88,
+     "ew_m": 22.0,
+     "ns_m": 124.0,
+     "offset_east_m": 16.5,
+     "offset_south_m": 0.0,
+     "shape": "box",
+     "note": "front range along Michigan Avenue to the main roof [plan estimated]"
+    },
+    {
+     "from_m": 20,
+     "to_m": 88,
+     "ew_m": 33.0,
+     "ns_m": 18.0,
+     "offset_east_m": -11.0,
+     "offset_south_m": -53.0,
+     "shape": "box",
+     "note": "north rear wing (light courts between the wings open to the west) [plan estimated]"
+    },
+    {
+     "from_m": 20,
+     "to_m": 88,
+     "ew_m": 33.0,
+     "ns_m": 18.0,
+     "offset_east_m": -11.0,
+     "offset_south_m": 0.0,
+     "shape": "box",
+     "note": "centre rear wing [plan estimated]"
+    },
+    {
+     "from_m": 20,
+     "to_m": 88,
+     "ew_m": 33.0,
+     "ns_m": 18.0,
+     "offset_east_m": -11.0,
+     "offset_south_m": 53.0,
+     "shape": "box",
+     "note": "south rear wing [plan estimated]"
+    },
+    {
+     "from_m": 88,
+     "to_m": 103.6,
+     "ew_m": 34.0,
+     "ns_m": 40.0,
+     "offset_east_m": 10.0,
+     "offset_south_m": 0.0,
+     "shape": "box",
+     "note": "central upper block/penthouses to 340 ft (sourced top; plan estimated)"
+    }
+   ],
+   "colours": {
+    "walls": [
+     0.74,
+     0.64,
+     0.47
+    ],
+    "crown": [
+     0.74,
+     0.72,
+     0.66
+    ],
+    "note": "Buff-grey brick with limestone base and trim [general references]."
+   },
+   "lit_at_night": "Office/hotel windows lit in the evening.",
+   "distance_from_track_m": 165,
+   "side": "east",
+   "route_chainage_m": 8210,
+   "sources": [
+    "https://www.skyscrapercenter.com/building/id/9586",
+    "https://en.wikipedia.org/wiki/Hilton_Chicago",
+    "https://www.openstreetmap.org/way/145203365"
+   ],
+   "confidence": 3,
+   "height_ft_cited_m": 103.6,
+   "notes": ""
+  },
+  {
+   "rank": 13,
+   "name": "Blackstone Hotel",
+   "name_today": "The Blackstone",
+   "address": "636 S. Michigan Ave (NW corner of Balbo)",
+   "lat": 41.87336,
+   "lon": -87.62479,
+   "coord_basis": "bbox centre of OSM way(s) 147077312",
+   "year": 1910,
+   "demolished": null,
+   "height_ft_cited": 290,
+   "height_m": 80.0,
+   "top_m": 88.4,
+   "floors": 22,
+   "storeys": 22,
+   "plan": {
+    "ew_m": 53,
+    "ns_m": 26,
+    "shape": "rectangle 80 ft 5 in on Michigan x 173 ft on Balbo",
+    "note": "NR: 22-storey rectangle, 80 ft 5 in x 173 ft; pink granite one-storey base, four storeys of white glazed terra cotta, 12-storey red brick shaft, mansard roof with copper and terra cotta; adjoining 14-storey building to the north (624 S. Michigan). 290 ft (Wikipedia)."
+   },
+   "description": "Marshall & Fox's Second Empire hotel: red brick shaft with white terra-cotta window surrounds between a white terra-cotta base and a tall mansard roof with dormers; a landmark at the Balbo corner, 165 m east of the South Side 'L'.",
+   "tiers": [
+    {
+     "from_m": 0,
+     "to_m": 80.0,
+     "ew_m": 52.7,
+     "ns_m": 26.2,
+     "offset_east_m": 0.0,
+     "offset_south_m": 0.0,
+     "shape": "box",
+     "note": "main block, 22 storeys [top height sourced]"
+    },
+    {
+     "from_m": 80,
+     "to_m": 88.4,
+     "ew_m": 50.0,
+     "ns_m": 22.0,
+     "offset_east_m": 0.0,
+     "offset_south_m": 0.0,
+     "shape": "pyramid",
+     "note": "mansard roof to 290 ft (sourced top); originally small spires round it and two flagpoles"
+    }
+   ],
+   "colours": {
+    "walls": [
+     0.52,
+     0.27,
+     0.2
+    ],
+    "crown": [
+     0.3,
+     0.31,
+     0.33
+    ],
+    "note": "Red brick, white glazed terra cotta, pink granite base; dark mansard (NR)."
+   },
+   "lit_at_night": "Office/hotel windows lit in the evening.",
+   "distance_from_track_m": 165,
+   "side": "east",
+   "route_chainage_m": 8305,
+   "sources": [
+    "https://archive.org/download/NationalRegisterNominationsForChicago/BlackstoneHotelNrNom_djvu.txt",
+    "https://en.wikipedia.org/wiki/Blackstone_Hotel",
+    "https://www.openstreetmap.org/way/147077312"
+   ],
+   "confidence": 4,
+   "height_ft_cited_m": 88.4,
+   "notes": ""
+  },
+  {
+   "rank": 14,
+   "name": "Auditorium Building (Roosevelt College)",
+   "name_today": "Auditorium Building, Roosevelt University",
+   "address": "430 S. Michigan Ave (Michigan, Congress, Wabash)",
+   "lat": 41.87606,
+   "lon": -87.6252,
+   "coord_basis": "bbox centre of OSM way(s) 124873917",
+   "year": 1889,
+   "demolished": null,
+   "height_ft_cited": 240,
+   "height_m": 44.0,
+   "top_m": 73.2,
+   "floors": 10,
+   "storeys": 10,
+   "plan": {
+    "ew_m": 112,
+    "ns_m": 60,
+    "shape": "rectangle 187.5 ft on Michigan, 362 ft on Congress, 162 ft on Wabash; 17-storey tower on the Congress front",
+    "note": "NR: building 10 storeys, tower 17 storeys, 240 ft; 362 ft on Congress, 187.5 ft on Michigan. Main roof about 144 ft (Wikipedia). Tower plan and position [estimated]. The Congress Street arcade was cut in 1952 - after June 1950."
+   },
+   "description": "Adler & Sullivan's massive Romanesque block: rough dark grey granite lower storeys, smooth buff limestone above, arcaded upper floors, and the square tower rising seven storeys above the roof over the theatre entrance on Congress Street. Roosevelt College since 1947. Its north-west corner is about 70 m from the 'L' at Van Buren/Wabash; the tower shows above the Congress Street gap.",
+   "tiers": [
+    {
+     "from_m": 0,
+     "to_m": 44.0,
+     "ew_m": 112.0,
+     "ns_m": 60.1,
+     "offset_east_m": 0.0,
+     "offset_south_m": 0.0,
+     "shape": "box",
+     "note": "main block, 10 storeys [top height sourced]"
+    },
+    {
+     "from_m": 44,
+     "to_m": 73.2,
+     "ew_m": 21.0,
+     "ns_m": 13.0,
+     "offset_east_m": -5.0,
+     "offset_south_m": 21.0,
+     "shape": "box",
+     "note": "tower, 17 storeys, 240 ft (sourced height; plan and position estimated)"
+    }
+   ],
+   "colours": {
+    "walls": [
+     0.74,
+     0.72,
+     0.66
+    ],
+    "crown": [
+     0.74,
+     0.72,
+     0.66
+    ],
+    "note": "Granite base (dark grey), Indiana limestone above."
+   },
+   "lit_at_night": "Office/hotel windows lit in the evening.",
+   "distance_from_track_m": 70,
+   "side": "east",
+   "route_chainage_m": 8620,
+   "sources": [
+    "https://archive.org/download/NationalRegisterNominationsForChicago/RooseveltUniversityNrNom_djvu.txt",
+    "https://en.wikipedia.org/wiki/Auditorium_Building_(Chicago)",
+    "https://www.openstreetmap.org/way/124873917"
+   ],
+   "confidence": 4,
+   "height_ft_cited_m": 73.2,
+   "notes": ""
+  },
+  {
+   "rank": 15,
+   "name": "Congress Hotel (Auditorium Annex 1893, south additions 1902-07)",
+   "name_today": "Congress Plaza Hotel",
+   "address": "520 S. Michigan Ave (Congress to Harrison)",
+   "lat": 41.87507,
+   "lon": -87.62484,
+   "coord_basis": "bbox centre of OSM way(s) 147077307",
+   "year": 1893,
+   "demolished": null,
+   "height_ft_cited": null,
+   "height_m": 48.5,
+   "top_m": 52.0,
+   "floors": 13,
+   "storeys": 13,
+   "plan": {
+    "ew_m": 55,
+    "ns_m": 122,
+    "shape": "long block on Michigan Avenue, the full frontage from Congress to Harrison",
+    "note": "OSM: 13 building levels on both parts; a mirror of Wikipedia calls the 1893 Clinton J. Warren building an \"eleven story edifice\". Height [estimated]. The Congress Street side arcade/cut is post-1950."
+   },
+   "description": "Long brown-buff brick and stone hotel front of three linked buildings (Warren's 1893 Auditorium Annex at the north, Holabird & Roche's 1902 and 1907 additions to the south) with bay windows and a strong cornice; Pick Hotels bought it in 1950. Faces the Congress Plaza and the fountain axis, about 105 m from the 'L'.",
+   "tiers": [
+    {
+     "from_m": 0,
+     "to_m": 48.5,
+     "ew_m": 54.6,
+     "ns_m": 122.0,
+     "offset_east_m": 0.0,
+     "offset_south_m": 0.0,
+     "shape": "box",
+     "note": "main block, 13 storeys [height estimated]"
+    },
+    {
+     "from_m": 48.5,
+     "to_m": 52.0,
+     "ew_m": 14.0,
+     "ns_m": 12.0,
+     "offset_east_m": 0.0,
+     "offset_south_m": 0.0,
+     "shape": "box",
+     "note": "roof penthouse / tank house [estimated]"
+    }
+   ],
+   "colours": {
+    "walls": [
+     0.74,
+     0.64,
+     0.47
+    ],
+    "crown": [
+     0.74,
+     0.72,
+     0.66
+    ],
+    "note": "Buff/brown brick and limestone [general references]."
+   },
+   "lit_at_night": "Office/hotel windows lit in the evening.",
+   "distance_from_track_m": 105,
+   "side": "east",
+   "route_chainage_m": 8540,
+   "sources": [
+    "https://en.wikipedia.org/wiki/Congress_Plaza_Hotel",
+    "https://www.openstreetmap.org/way/147077307"
+   ],
+   "confidence": 2,
+   "height_ft_cited_m": null,
+   "notes": ""
+  },
+  {
+   "rank": 16,
+   "name": "Willoughby Tower",
+   "name_today": "Willoughby Tower",
+   "address": "8 S. Michigan Ave (SW corner Madison)",
+   "lat": 41.8819,
+   "lon": -87.62487,
+   "coord_basis": "bbox centre of OSM way(s) 124873939",
+   "year": 1929,
+   "demolished": null,
+   "height_ft_cited": 438,
+   "height_m": 118.0,
+   "top_m": 133.5,
+   "floors": 36,
+   "storeys": 36,
+   "plan": {
+    "ew_m": 34,
+    "ns_m": 25,
+    "shape": "narrow tower on a corner lot, setbacks near the top, ornamental crown",
+    "note": "CTBUH/Structurae: 134 m (438 ft), 36-38 floors; OSM height 133.5 m, 38 levels. Setback heights [estimated]."
+   },
+   "description": "Samuel Crowen's Gothic/Art Deco office tower of pale grey limestone and terra cotta with strong vertical piers, rising sheer to setbacks and a pointed crown - the tallest building facing Grant Park in 1950, 100 m east of the Madison/Wabash station.",
+   "tiers": [
+    {
+     "from_m": 0,
+     "to_m": 118.0,
+     "ew_m": 34.1,
+     "ns_m": 25.0,
+     "offset_east_m": 0.0,
+     "offset_south_m": 0.0,
+     "shape": "box",
+     "note": "main block, 36 storeys [top height sourced]"
+    },
+    {
+     "from_m": 118,
+     "to_m": 127,
+     "ew_m": 24.0,
+     "ns_m": 18.0,
+     "offset_east_m": 0.0,
+     "offset_south_m": 0.0,
+     "shape": "box",
+     "note": "upper setback [estimated]"
+    },
+    {
+     "from_m": 127,
+     "to_m": 133.5,
+     "ew_m": 14.0,
+     "ns_m": 10.0,
+     "offset_east_m": 0.0,
+     "offset_south_m": 0.0,
+     "shape": "pyramid",
+     "note": "crown to 438 ft (sourced top)"
+    }
+   ],
+   "colours": {
+    "walls": [
+     0.8,
+     0.78,
+     0.72
+    ],
+    "crown": [
+     0.8,
+     0.78,
+     0.72
+    ],
+    "note": "Pale limestone/terra cotta."
+   },
+   "lit_at_night": "Office/hotel windows lit in the evening.",
+   "distance_from_track_m": 110,
+   "side": "east",
+   "route_chainage_m": 9270,
+   "sources": [
+    "https://www.skyscrapercenter.com/building/id/9854",
+    "https://structurae.net/en/structures/willoughby-tower",
+    "https://www.openstreetmap.org/way/124873939"
+   ],
+   "confidence": 3,
+   "height_ft_cited_m": 133.5,
+   "notes": ""
+  },
+  {
+   "rank": 17,
+   "name": "Michigan Boulevard Building",
+   "name_today": "30 North Michigan",
+   "address": "30 N. Michigan Ave (SW corner Washington)",
+   "lat": 41.88298,
+   "lon": -87.62499,
+   "coord_basis": "bbox centre of OSM way(s) 126982630",
+   "year": 1914,
+   "demolished": null,
+   "height_ft_cited": 300,
+   "height_m": 87.5,
+   "top_m": 91.0,
+   "floors": 21,
+   "storeys": 21,
+   "plan": {
+    "ew_m": 50,
+    "ns_m": 31,
+    "shape": "rectangle",
+    "note": "15 storeys 1914 (Jarvis Hunt) with five or six more added 1922-23; CTBUH 21 floors, about 300 ft. Height [cited, approximate]."
+   },
+   "description": "White terra-cotta and limestone office building with a heavy cornice, opposite the Public Library and 100 m east of the Madison/Wabash station.",
+   "tiers": [
+    {
+     "from_m": 0,
+     "to_m": 87.5,
+     "ew_m": 50.0,
+     "ns_m": 31.1,
+     "offset_east_m": 0.0,
+     "offset_south_m": 0.0,
+     "shape": "box",
+     "note": "main block, 21 storeys [top height sourced]"
+    },
+    {
+     "from_m": 87.5,
+     "to_m": 91.0,
+     "ew_m": 14.0,
+     "ns_m": 12.0,
+     "offset_east_m": 0.0,
+     "offset_south_m": 0.0,
+     "shape": "box",
+     "note": "roof penthouse / tank house [estimated]"
+    }
+   ],
+   "colours": {
+    "walls": [
+     0.9,
+     0.88,
+     0.82
+    ],
+    "crown": [
+     0.9,
+     0.88,
+     0.82
+    ],
+    "note": "Cream terra cotta [general references]."
+   },
+   "lit_at_night": "Office/hotel windows lit in the evening.",
+   "distance_from_track_m": 100,
+   "side": "east",
+   "route_chainage_m": 9390,
+   "sources": [
+    "https://www.skyscrapercenter.com/building/id/15128",
+    "https://homepages.math.uic.edu/~tangora/JarvisHunt-list.html",
+    "https://www.openstreetmap.org/way/126982630"
+   ],
+   "confidence": 2,
+   "height_ft_cited_m": 91.4,
+   "notes": ""
+  },
+  {
+   "rank": 18,
+   "name": "Montgomery Ward & Co. Tower Building (after removal of the pyramid top, 1947)",
+   "name_today": "Six North Michigan",
+   "address": "6 N. Michigan Ave (NW corner Madison)",
+   "lat": 41.88234,
+   "lon": -87.62499,
+   "coord_basis": "bbox centre of OSM way(s) 126982631",
+   "year": 1899,
+   "demolished": null,
+   "height_ft_cited": 282,
+   "height_m": 80.0,
+   "top_m": 86.0,
+   "floors": 22,
+   "storeys": 22,
+   "plan": {
+    "ew_m": 50,
+    "ns_m": 28,
+    "shape": "rectangle with the stump of the tower at the Madison/Michigan corner",
+    "note": "Originally 394 ft with pyramid and the \"Progress\" weathervane; pyramid top and statue removed 1947 (from 26 Apr 1947), leaving the building 282 ft (sourced, aviewoncities/skyscraperpage via search). OSM: 22 levels, 86 m. Split of block and tower stump [estimated]."
+   },
+   "description": "Richard E. Schmidt's 1899 Montgomery Ward headquarters, enlarged in the 1920s; in June 1950 a flat-topped block with the truncated corner tower, pale limestone and terra cotta, 100 m east of the Madison/Wabash station.",
+   "tiers": [
+    {
+     "from_m": 0,
+     "to_m": 80.0,
+     "ew_m": 49.8,
+     "ns_m": 28.1,
+     "offset_east_m": 0.0,
+     "offset_south_m": 0.0,
+     "shape": "box",
+     "note": "main block, 22 storeys [top height sourced]"
+    },
+    {
+     "from_m": 80,
+     "to_m": 86,
+     "ew_m": 20.0,
+     "ns_m": 12.0,
+     "offset_east_m": 14.0,
+     "offset_south_m": 8.0,
+     "shape": "box",
+     "note": "truncated corner tower [estimated]"
+    }
+   ],
+   "colours": {
+    "walls": [
+     0.8,
+     0.78,
+     0.72
+    ],
+    "crown": [
+     0.8,
+     0.78,
+     0.72
+    ],
+    "note": "Pale stone/terra cotta."
+   },
+   "lit_at_night": "Office/hotel windows lit in the evening.",
+   "distance_from_track_m": 100,
+   "side": "east",
+   "route_chainage_m": 9320,
+   "sources": [
+    "https://aviewoncities.com/chicago/buildings/six-north-michigan",
+    "https://skyscraperpage.com/b3557",
+    "https://www.openstreetmap.org/way/126982631"
+   ],
+   "confidence": 2,
+   "height_ft_cited_m": 86.0,
+   "notes": ""
+  },
+  {
+   "rank": 19,
+   "name": "University Club of Chicago",
+   "name_today": "University Club of Chicago",
+   "address": "76 E. Monroe St (NW corner Michigan and Monroe)",
+   "lat": 41.881,
+   "lon": -87.62497,
+   "coord_basis": "bbox centre of OSM way(s) 126982632",
+   "year": 1909,
+   "demolished": null,
+   "height_ft_cited": null,
+   "height_m": 62.0,
+   "top_m": 67.7,
+   "floors": 15,
+   "storeys": 15,
+   "plan": {
+    "ew_m": 53,
+    "ns_m": 22,
+    "shape": "narrow rectangle along Monroe",
+    "note": "Holabird & Roche (Martin Roche), Gothic Revival, 1909 (Wikipedia). OSM: 15 levels, height 67.7 m (used as top). Roof split [estimated]."
+   },
+   "description": "Tall Gothic clubhouse of grey limestone with traceried windows, pinnacles and a steep roof, at the Monroe corner opposite the Art Institute.",
+   "tiers": [
+    {
+     "from_m": 0,
+     "to_m": 62.0,
+     "ew_m": 52.6,
+     "ns_m": 21.6,
+     "offset_east_m": 0.0,
+     "offset_south_m": 0.0,
+     "shape": "box",
+     "note": "main block, 15 storeys [height estimated]"
+    },
+    {
+     "from_m": 62,
+     "to_m": 67.7,
+     "ew_m": 46.0,
+     "ns_m": 15.0,
+     "offset_east_m": 0.0,
+     "offset_south_m": 0.0,
+     "shape": "pyramid",
+     "note": "steep roof and pinnacles [estimated]"
+    }
+   ],
+   "colours": {
+    "walls": [
+     0.74,
+     0.72,
+     0.66
+    ],
+    "crown": [
+     0.3,
+     0.31,
+     0.33
+    ],
+    "note": "Grey limestone; dark roof."
+   },
+   "lit_at_night": "Office/hotel windows lit in the evening.",
+   "distance_from_track_m": 100,
+   "side": "east",
+   "route_chainage_m": 9170,
+   "sources": [
+    "https://en.wikipedia.org/wiki/University_Club_of_Chicago",
+    "https://www.openstreetmap.org/way/126982632"
+   ],
+   "confidence": 3,
+   "height_ft_cited_m": null,
+   "notes": ""
+  },
+  {
+   "rank": 20,
+   "name": "Monroe Building",
+   "name_today": "The Boulevard (Monroe Building)",
+   "address": "104 S. Michigan Ave (SW corner Monroe)",
+   "lat": 41.88061,
+   "lon": -87.62496,
+   "coord_basis": "bbox centre of OSM way(s) 145498713",
+   "year": 1912,
+   "demolished": null,
+   "height_ft_cited": null,
+   "height_m": 62.0,
+   "top_m": 70.0,
+   "floors": 16,
+   "storeys": 16,
+   "plan": {
+    "ew_m": 55,
+    "ns_m": 28,
+    "shape": "rectangle with a gabled tile roof",
+    "note": "Holabird & Roche, 1912. OSM: 16 levels, roof gabled with 2 roof levels. Heights [estimated]."
+   },
+   "description": "Romanesque/Gothic office building of buff terra cotta and brick with a steep red-tiled gable roof, a companion to the University Club across Monroe Street.",
+   "tiers": [
+    {
+     "from_m": 0,
+     "to_m": 62.0,
+     "ew_m": 54.6,
+     "ns_m": 28.4,
+     "offset_east_m": 0.0,
+     "offset_south_m": 0.0,
+     "shape": "box",
+     "note": "main block, 16 storeys [height estimated]"
+    },
+    {
+     "from_m": 62,
+     "to_m": 70,
+     "ew_m": 50.0,
+     "ns_m": 24.0,
+     "offset_east_m": 0.0,
+     "offset_south_m": 0.0,
+     "shape": "pyramid",
+     "note": "gabled tile roof [estimated]"
+    }
+   ],
+   "colours": {
+    "walls": [
+     0.74,
+     0.64,
+     0.47
+    ],
+    "crown": [
+     0.62,
+     0.3,
+     0.2
+    ],
+    "note": "Buff brick and terra cotta; red tile roof."
+   },
+   "lit_at_night": "Office/hotel windows lit in the evening.",
+   "distance_from_track_m": 95,
+   "side": "east",
+   "route_chainage_m": 9125,
+   "sources": [
+    "https://www.openstreetmap.org/way/145498713",
+    "https://en.wikipedia.org/wiki/Historic_Michigan_Boulevard_District"
+   ],
+   "confidence": 2,
+   "height_ft_cited_m": null,
+   "notes": ""
+  },
+  {
+   "rank": 21,
+   "name": "Lake View Building",
+   "name_today": "Lake View Building",
+   "address": "116 S. Michigan Ave",
+   "lat": 41.88024,
+   "lon": -87.62496,
+   "coord_basis": "bbox centre of OSM way(s) 145498711",
+   "year": 1906,
+   "demolished": null,
+   "height_ft_cited": null,
+   "height_m": 62.5,
+   "top_m": 66.0,
+   "floors": 17,
+   "storeys": 17,
+   "plan": {
+    "ew_m": 52,
+    "ns_m": 13,
+    "shape": "very narrow slab, long axis east-west",
+    "note": "Jenney, Mundie & Jensen. OSM: 17 levels (12 storeys 1906 with floors added later [recalled, not verified]). Height [estimated]."
+   },
+   "description": "Slim office slab of terra cotta and brick on a 40-ft lot.",
+   "tiers": [
+    {
+     "from_m": 0,
+     "to_m": 62.5,
+     "ew_m": 52.0,
+     "ns_m": 12.8,
+     "offset_east_m": 0.0,
+     "offset_south_m": 0.0,
+     "shape": "box",
+     "note": "main block, 17 storeys [height estimated]"
+    },
+    {
+     "from_m": 62.5,
+     "to_m": 66.0,
+     "ew_m": 14.0,
+     "ns_m": 5.1,
+     "offset_east_m": 0.0,
+     "offset_south_m": 0.0,
+     "shape": "box",
+     "note": "roof penthouse / tank house [estimated]"
+    }
+   ],
+   "colours": {
+    "walls": [
+     0.9,
+     0.88,
+     0.82
+    ],
+    "crown": [
+     0.9,
+     0.88,
+     0.82
+    ],
+    "note": "Cream terra cotta [estimated]."
+   },
+   "lit_at_night": "Office/hotel windows lit in the evening.",
+   "distance_from_track_m": 95,
+   "side": "east",
+   "route_chainage_m": 9085,
+   "sources": [
+    "https://www.openstreetmap.org/way/145498711",
+    "https://en.wikipedia.org/wiki/Historic_Michigan_Boulevard_District"
+   ],
+   "confidence": 2,
+   "height_ft_cited_m": null,
+   "notes": ""
+  },
+  {
+   "rank": 22,
+   "name": "Peoples Gas Building",
+   "name_today": "Peoples Gas Building (122 South Michigan)",
+   "address": "122 S. Michigan Ave (NW corner Adams)",
+   "lat": 41.87991,
+   "lon": -87.62495,
+   "coord_basis": "bbox centre of OSM way(s) 145498710",
+   "year": 1911,
+   "demolished": null,
+   "height_ft_cited": 265,
+   "height_m": 77.5,
+   "top_m": 81.0,
+   "floors": 21,
+   "storeys": 21,
+   "plan": {
+    "ew_m": 53,
+    "ns_m": 62,
+    "shape": "near-square, 196 ft on Michigan x 171 ft on Adams, with a light court above the banking floor",
+    "note": "NR: frontage 171 ft on Adams, 196 ft on Michigan, 21 storeys; 265 ft (Wikipedia). OSM parts show a central court (1-level part) above the ground floor."
+   },
+   "description": "D. H. Burnham & Co.'s granite-and-terra-cotta office palace with a colonnade of polished granite columns at the base and an upper colonnade under the cornice; directly opposite the Art Institute, 100 m east of the Adams/Wabash station.",
+   "tiers": [
+    {
+     "from_m": 0,
+     "to_m": 77.5,
+     "ew_m": 53.2,
+     "ns_m": 61.5,
+     "offset_east_m": 0.0,
+     "offset_south_m": 0.0,
+     "shape": "box",
+     "note": "main block, 21 storeys [top height sourced]"
+    },
+    {
+     "from_m": 77.5,
+     "to_m": 81.0,
+     "ew_m": 14.0,
+     "ns_m": 12.0,
+     "offset_east_m": 0.0,
+     "offset_south_m": 0.0,
+     "shape": "box",
+     "note": "roof penthouse / tank house [estimated]"
+    }
+   ],
+   "colours": {
+    "walls": [
+     0.78,
+     0.76,
+     0.7
+    ],
+    "crown": [
+     0.7,
+     0.68,
+     0.62
+    ],
+    "note": "Grey granite base, pale terra cotta above [general references]."
+   },
+   "lit_at_night": "Office/hotel windows lit in the evening.",
+   "distance_from_track_m": 95,
+   "side": "east",
+   "route_chainage_m": 9050,
+   "sources": [
+    "https://archive.org/download/NationalRegisterNominationsForChicago/PeoplesGasBldg.NrNom_djvu.txt",
+    "https://en.wikipedia.org/wiki/Peoples_Gas_Building",
+    "https://www.openstreetmap.org/relation/15953439"
+   ],
+   "confidence": 4,
+   "height_ft_cited_m": 80.8,
+   "notes": ""
+  },
+  {
+   "rank": 23,
+   "name": "Railway Exchange Building",
+   "name_today": "Santa Fe Building",
+   "address": "224 S. Michigan Ave (SW corner Jackson)",
+   "lat": 41.87861,
+   "lon": -87.62491,
+   "coord_basis": "bbox centre of OSM way(s) 124873931",
+   "year": 1904,
+   "demolished": null,
+   "height_ft_cited": null,
+   "height_m": 62.5,
+   "top_m": 66.0,
+   "floors": 17,
+   "storeys": 17,
+   "plan": {
+    "ew_m": 53,
+    "ns_m": 53,
+    "shape": "square 171 ft with an interior light court (about 60 x 70 ft to the 15th floor, 86 x 96 ft above)",
+    "note": "NR: almost square, each eleven-bay facade 171 ft, 17 storeys, light court as stated. Height [estimated]. Date of the rooftop SANTA FE sign not established."
+   },
+   "description": "Burnham & Co.'s (Dinkelberg) white-glazed terra-cotta office block with round \"porthole\" windows under the cornice; the gleaming white front faces Grant Park 100 m east of the Adams/Wabash station.",
+   "tiers": [
+    {
+     "from_m": 0,
+     "to_m": 62.5,
+     "ew_m": 52.9,
+     "ns_m": 53.3,
+     "offset_east_m": 0.0,
+     "offset_south_m": 0.0,
+     "shape": "box",
+     "note": "main block, 17 storeys [height estimated]"
+    },
+    {
+     "from_m": 62.5,
+     "to_m": 66.0,
+     "ew_m": 14.0,
+     "ns_m": 12.0,
+     "offset_east_m": 0.0,
+     "offset_south_m": 0.0,
+     "shape": "box",
+     "note": "roof penthouse / tank house [estimated]"
+    }
+   ],
+   "colours": {
+    "walls": [
+     0.9,
+     0.88,
+     0.82
+    ],
+    "crown": [
+     0.9,
+     0.88,
+     0.82
+    ],
+    "note": "White glazed terra cotta (Wikipedia/NR)."
+   },
+   "lit_at_night": "Office/hotel windows lit in the evening.",
+   "distance_from_track_m": 95,
+   "side": "east",
+   "route_chainage_m": 8905,
+   "sources": [
+    "https://archive.org/download/NationalRegisterNominationsForChicago/RailwayExchangeBldg.NrNom_djvu.txt",
+    "https://en.wikipedia.org/wiki/Santa_Fe_Building_(Chicago)",
+    "https://www.openstreetmap.org/way/124873931"
+   ],
+   "confidence": 4,
+   "height_ft_cited_m": null,
+   "notes": ""
+  },
+  {
+   "rank": 24,
+   "name": "McCormick Building",
+   "name_today": "332 South Michigan",
+   "address": "332-338 S. Michigan Ave (NW corner Van Buren)",
+   "lat": 41.87735,
+   "lon": -87.62489,
+   "coord_basis": "bbox centre of OSM way(s) 124873926",
+   "year": 1910,
+   "demolished": null,
+   "height_ft_cited": null,
+   "height_m": 74.5,
+   "top_m": 78.0,
+   "floors": 20,
+   "storeys": 20,
+   "plan": {
+    "ew_m": 53,
+    "ns_m": 57,
+    "shape": "rectangle",
+    "note": "Holabird & Roche. OSM: 20 levels. Height [estimated at 3.9 m/storey]."
+   },
+   "description": "Plain Chicago-school office building of brick and terra cotta with a cornice, at the Van Buren corner 100 m east of the Loop 'L'.",
+   "tiers": [
+    {
+     "from_m": 0,
+     "to_m": 74.5,
+     "ew_m": 52.6,
+     "ns_m": 57.3,
+     "offset_east_m": 0.0,
+     "offset_south_m": 0.0,
+     "shape": "box",
+     "note": "main block, 20 storeys [height estimated]"
+    },
+    {
+     "from_m": 74.5,
+     "to_m": 78.0,
+     "ew_m": 14.0,
+     "ns_m": 12.0,
+     "offset_east_m": 0.0,
+     "offset_south_m": 0.0,
+     "shape": "box",
+     "note": "roof penthouse / tank house [estimated]"
+    }
+   ],
+   "colours": {
+    "walls": [
+     0.74,
+     0.64,
+     0.47
+    ],
+    "crown": [
+     0.74,
+     0.64,
+     0.47
+    ],
+    "note": "Buff/brown brick [estimated]."
+   },
+   "lit_at_night": "Office/hotel windows lit in the evening.",
+   "distance_from_track_m": 95,
+   "side": "east",
+   "route_chainage_m": 8765,
+   "sources": [
+    "https://www.openstreetmap.org/way/124873926",
+    "https://en.wikipedia.org/wiki/Historic_Michigan_Boulevard_District"
+   ],
+   "confidence": 2,
+   "height_ft_cited_m": null,
+   "notes": ""
+  },
+  {
+   "rank": 25,
+   "name": "Buckingham Building",
+   "name_today": "The Buckingham (59 E. Van Buren)",
+   "address": "59-67 E. Van Buren St (north side, between Wabash and Michigan)",
+   "lat": 41.87677,
+   "lon": -87.62542,
+   "coord_basis": "bbox centre of OSM way(s) 145204661",
+   "year": 1930,
+   "demolished": null,
+   "height_ft_cited": null,
+   "height_m": 89.5,
+   "top_m": 93.0,
+   "floors": 27,
+   "storeys": 27,
+   "plan": {
+    "ew_m": 28,
+    "ns_m": 30,
+    "shape": "narrow Art Deco tower",
+    "note": "Holabird & Root, 1930 (Historic Michigan Boulevard District list). OSM: 27 levels, height 93 m (used). Not on Michigan Avenue itself but beside the Loop 'L' at Van Buren/Wabash and above the cap of generic buildings."
+   },
+   "description": "Slim Art Deco office tower of buff brick and stone with vertical piers, rising behind the McCormick Building next to the Van Buren/Wabash corner of the Loop.",
+   "tiers": [
+    {
+     "from_m": 0,
+     "to_m": 89.5,
+     "ew_m": 28.1,
+     "ns_m": 30.1,
+     "offset_east_m": 0.0,
+     "offset_south_m": 0.0,
+     "shape": "box",
+     "note": "main block, 27 storeys [height estimated]"
+    },
+    {
+     "from_m": 89.5,
+     "to_m": 93.0,
+     "ew_m": 11.2,
+     "ns_m": 12.0,
+     "offset_east_m": 0.0,
+     "offset_south_m": 0.0,
+     "shape": "box",
+     "note": "roof penthouse / tank house [estimated]"
+    }
+   ],
+   "colours": {
+    "walls": [
+     0.74,
+     0.64,
+     0.47
+    ],
+    "crown": [
+     0.74,
+     0.72,
+     0.66
+    ],
+    "note": "Buff brick, stone trim [estimated]."
+   },
+   "lit_at_night": "Office/hotel windows lit in the evening.",
+   "distance_from_track_m": 50,
+   "side": "east",
+   "route_chainage_m": 8700,
+   "sources": [
+    "https://www.openstreetmap.org/way/145204661",
+    "https://en.wikipedia.org/wiki/Historic_Michigan_Boulevard_District"
+   ],
+   "confidence": 2,
+   "height_ft_cited_m": null,
+   "notes": ""
+  },
+  {
+   "rank": 26,
+   "name": "International Harvester Building",
+   "name_today": "Columbia College Chicago, Alexandroff Campus Center (600 S. Michigan)",
+   "address": "600 S. Michigan Ave (SW corner Harrison)",
+   "lat": 41.87424,
+   "lon": -87.62481,
+   "coord_basis": "bbox centre of OSM way(s) 147077310",
+   "year": 1907,
+   "demolished": null,
+   "height_ft_cited": null,
+   "height_m": 51.5,
+   "top_m": 55.0,
+   "floors": 14,
+   "storeys": 14,
+   "plan": {
+    "ew_m": 53,
+    "ns_m": 26,
+    "shape": "rectangle",
+    "note": "Christian A. Eckstorm (district list). OSM: 14 levels. Name and date as Harvester HQ from general references [not verified]. Height [estimated]."
+   },
+   "description": "Brick and terra-cotta office building at the Harrison corner, part of the continuous wall facing the park south of Congress.",
+   "tiers": [
+    {
+     "from_m": 0,
+     "to_m": 51.5,
+     "ew_m": 53.0,
+     "ns_m": 25.9,
+     "offset_east_m": 0.0,
+     "offset_south_m": 0.0,
+     "shape": "box",
+     "note": "main block, 14 storeys [height estimated]"
+    },
+    {
+     "from_m": 51.5,
+     "to_m": 55.0,
+     "ew_m": 14.0,
+     "ns_m": 10.4,
+     "offset_east_m": 0.0,
+     "offset_south_m": 0.0,
+     "shape": "box",
+     "note": "roof penthouse / tank house [estimated]"
+    }
+   ],
+   "colours": {
+    "walls": [
+     0.74,
+     0.64,
+     0.47
+    ],
+    "crown": [
+     0.74,
+     0.64,
+     0.47
+    ],
+    "note": "Brick and terra cotta [estimated]."
+   },
+   "lit_at_night": "Office/hotel windows lit in the evening.",
+   "distance_from_track_m": 140,
+   "side": "east",
+   "route_chainage_m": 8490,
+   "sources": [
+    "https://www.openstreetmap.org/way/147077310",
+    "https://en.wikipedia.org/wiki/Historic_Michigan_Boulevard_District"
+   ],
+   "confidence": 1,
+   "height_ft_cited_m": null,
+   "notes": ""
+  },
+  {
+   "rank": 27,
+   "name": "624 South Michigan (the building adjoining the Blackstone)",
+   "name_today": "Columbia College South Campus Building (Torco Building)",
+   "address": "624-628 S. Michigan Ave",
+   "lat": 41.87358,
+   "lon": -87.6248,
+   "coord_basis": "bbox centre of OSM way(s) 147077315",
+   "year": 1908,
+   "demolished": null,
+   "height_ft_cited": null,
+   "height_m": 51.5,
+   "top_m": 55.0,
+   "floors": 14,
+   "storeys": 14,
+   "plan": {
+    "ew_m": 52,
+    "ns_m": 26,
+    "shape": "rectangle",
+    "note": "Blackstone Hotel NR (1986): \"the adjoining 14-story building\" to the north. OSM now tags 21 levels (later additions?) - 14 used for 1950. Architect Eckstorm/Alschuler (district list). Height [estimated]."
+   },
+   "description": "Office/showroom building of brick and terra cotta against the north wall of the Blackstone.",
+   "tiers": [
+    {
+     "from_m": 0,
+     "to_m": 51.5,
+     "ew_m": 52.5,
+     "ns_m": 25.9,
+     "offset_east_m": 0.0,
+     "offset_south_m": 0.0,
+     "shape": "box",
+     "note": "main block, 14 storeys [height estimated]"
+    },
+    {
+     "from_m": 51.5,
+     "to_m": 55.0,
+     "ew_m": 14.0,
+     "ns_m": 10.4,
+     "offset_east_m": 0.0,
+     "offset_south_m": 0.0,
+     "shape": "box",
+     "note": "roof penthouse / tank house [estimated]"
+    }
+   ],
+   "colours": {
+    "walls": [
+     0.74,
+     0.64,
+     0.47
+    ],
+    "crown": [
+     0.74,
+     0.64,
+     0.47
+    ],
+    "note": "Brick and terra cotta [estimated]."
+   },
+   "lit_at_night": "Office/hotel windows lit in the evening.",
+   "distance_from_track_m": 165,
+   "side": "east",
+   "route_chainage_m": 8330,
+   "sources": [
+    "https://archive.org/download/NationalRegisterNominationsForChicago/BlackstoneHotelNrNom_djvu.txt",
+    "https://www.openstreetmap.org/way/147077315"
+   ],
+   "confidence": 1,
+   "height_ft_cited_m": null,
+   "notes": ""
+  },
+  {
+   "rank": 28,
+   "name": "Standard Oil Company (Indiana) Building",
+   "name_today": "Michigan Avenue Lofts (910 S. Michigan)",
+   "address": "910 S. Michigan Ave (NW corner 9th St)",
+   "lat": 41.87031,
+   "lon": -87.62483,
+   "coord_basis": "bbox centre of OSM way(s) 150720479",
+   "year": 1911,
+   "demolished": null,
+   "height_ft_cited": null,
+   "height_m": 47.0,
+   "top_m": 70.0,
+   "floors": 12,
+   "storeys": 12,
+   "plan": {
+    "ew_m": 70,
+    "ns_m": 43,
+    "shape": "rectangle; 12-storey 1911 block with the 1927 addition",
+    "note": "Historical marker: built 1911 by Marshall & Fox for Standard Oil of Indiana (12 storeys), addition 1927 by Graham, Anderson, Probst & White. OSM tags 19 levels on the present building; form of the 1927 addition not established - modelled as a taller part [estimated]."
+   },
+   "description": "Twelve-storey stone-and-brick office block with a taller rear/side addition of 1927; one block east of the South Side 'L' at 9th Street.",
+   "tiers": [
+    {
+     "from_m": 0,
+     "to_m": 47.0,
+     "ew_m": 70.5,
+     "ns_m": 42.6,
+     "offset_east_m": 0.0,
+     "offset_south_m": 0.0,
+     "shape": "box",
+     "note": "main block, 12 storeys [height estimated]"
+    },
+    {
+     "from_m": 47,
+     "to_m": 70,
+     "ew_m": 35.5,
+     "ns_m": 43.0,
+     "offset_east_m": -17.8,
+     "offset_south_m": 0.0,
+     "shape": "box",
+     "note": "1927 addition, 19 storeys per OSM [form and position estimated]"
+    }
+   ],
+   "colours": {
+    "walls": [
+     0.74,
+     0.64,
+     0.47
+    ],
+    "crown": [
+     0.74,
+     0.72,
+     0.66
+    ],
+    "note": "Brick and limestone [estimated]."
+   },
+   "lit_at_night": "Office/hotel windows lit in the evening.",
+   "distance_from_track_m": 160,
+   "side": "east",
+   "route_chainage_m": 7965,
+   "sources": [
+    "https://www.hmdb.org/m.asp?m=47884",
+    "https://www.openstreetmap.org/relation/7641335"
+   ],
+   "confidence": 1,
+   "height_ft_cited_m": null,
+   "notes": ""
+  }
+ ],
+ "grounds": [
+  {
+   "kind": "rail_yard",
+   "name": "Illinois Central Randolph Street yard - open tracks fanning out north of Monroe Drive (park boundary Randolph St)",
+   "poly": [
+    [
+     41.884327,
+     -87.623701
+    ],
+    [
+     41.884384,
+     -87.619636
+    ],
+    [
+     41.880963,
+     -87.622949
+    ],
+    [
+     41.880936,
+     -87.623733
+    ]
+   ],
+   "basis": "sourced: 29 Nov 1938 aerial photograph (ILHAP BWQ-8-50), georeferenced to OSM street intersections, the fountain, Field Museum and Shedd (10 points, rms 6.5 m); traced to about +-10 m; Grant Park NR nomination (1992) (IC right-of-way about 1300 ft wide at Randolph; tracks set below grade under the 1919 agreement, before the 1926 electrification). Unchanged until the 1953 garage and Millennium Park 1998-2004. North of Randolph the yards continued to the river (not drawn)."
+  },
+  {
+   "kind": "plaza",
+   "name": "Grant Park surface parking lot north of Monroe Drive (paved/cinder, in use since 1921)",
+   "poly": [
+    [
+     41.884357,
+     -87.619611
+    ],
+    [
+     41.884367,
+     -87.618202
+    ],
+    [
+     41.881325,
+     -87.618243
+    ],
+    [
+     41.881284,
+     -87.622667
+    ]
+   ],
+   "basis": "sourced: 29 Nov 1938 aerial photograph (ILHAP BWQ-8-50), georeferenced to OSM street intersections, the fountain, Field Museum and Shedd (10 points, rms 6.5 m); traced to about +-10 m; Grant Park NR nomination (1992) (\"the section north of Monroe Drive was opened as a surface parking lot in 1921\"; replaced 1976). Kind \"plaza\" = open paved ground, rows of parked cars."
+  },
+  {
+   "kind": "lawn",
+   "name": "Sodded strip and walk along Monroe Drive north side (Columbus Dr to the IC cut)",
+   "poly": [
+    [
+     41.88127,
+     -87.622667
+    ],
+    [
+     41.881312,
+     -87.618235
+    ],
+    [
+     41.880969,
+     -87.618226
+    ],
+    [
+     41.880936,
+     -87.62295
+    ]
+   ],
+   "basis": "sourced: 29 Nov 1938 aerial photograph (ILHAP BWQ-8-50), georeferenced to OSM street intersections, the fountain, Field Museum and Shedd (10 points, rms 6.5 m); traced to about +-10 m; Grant Park NR nomination (1992) (\"a triangle of ground at the corner of Monroe Drive and Columbus Drive ... covered with sod\")."
+  },
+  {
+   "kind": "lawn",
+   "name": "Michigan Avenue promenade, north section (1917), Randolph to Monroe - lawn panels, elm rows, Peristyle at the north end",
+   "poly": [
+    [
+     41.884323,
+     -87.624329
+    ],
+    [
+     41.884327,
+     -87.623701
+    ],
+    [
+     41.880936,
+     -87.623733
+    ],
+    [
+     41.880915,
+     -87.624296
+    ]
+   ],
+   "basis": "sourced: 29 Nov 1938 aerial photograph (ILHAP BWQ-8-50), georeferenced to OSM street intersections, the fountain, Field Museum and Shedd (10 points, rms 6.5 m); traced to about +-10 m; Grant Park NR nomination (1992) (two walks, the upper one ~6 ft higher along the IC; razed 1953 for the north garage)."
+  },
+  {
+   "kind": "rail_yard",
+   "name": "Illinois Central cut, Monroe to Balbo (tracks about 6 m below the park; bridges at Monroe, Jackson, Van Buren, Congress, Harrison, Balbo; Gunsaulus Hall over it)",
+   "poly": [
+    [
+     41.880916,
+     -87.623329
+    ],
+    [
+     41.880917,
+     -87.622443
+    ],
+    [
+     41.878322,
+     -87.62246
+    ],
+    [
+     41.878268,
+     -87.622117
+    ],
+    [
+     41.873148,
+     -87.622173
+    ],
+    [
+     41.873148,
+     -87.62314
+    ],
+    [
+     41.878271,
+     -87.623106
+    ],
+    [
+     41.878325,
+     -87.62334
+    ]
+   ],
+   "basis": "sourced: 29 Nov 1938 aerial photograph (ILHAP BWQ-8-50), georeferenced to OSM street intersections, the fountain, Field Museum and Shedd (10 points, rms 6.5 m); traced to about +-10 m; Grant Park NR nomination (1992) (right-of-way about 200 ft between Adams and 9th St). estimated: depth of the cut about 6 m (two-storey Gunsaulus Hall and the bridges clear the electrified tracks)."
+  },
+  {
+   "kind": "rail_yard",
+   "name": "Illinois Central cut and Central Station approach yard, Balbo to Roosevelt Road (widening to about 600 ft at 12th St)",
+   "poly": [
+    [
+     41.873128,
+     -87.62314
+    ],
+    [
+     41.873116,
+     -87.622173
+    ],
+    [
+     41.871052,
+     -87.622161
+    ],
+    [
+     41.869464,
+     -87.621322
+    ],
+    [
+     41.868637,
+     -87.620679
+    ],
+    [
+     41.867452,
+     -87.620578
+    ],
+    [
+     41.867485,
+     -87.622782
+    ],
+    [
+     41.869311,
+     -87.623085
+    ]
+   ],
+   "basis": "sourced: 29 Nov 1938 aerial photograph (ILHAP BWQ-8-50), georeferenced to OSM street intersections, the fountain, Field Museum and Shedd (10 points, rms 6.5 m); traced to about +-10 m; Grant Park NR nomination (1992) (Central Station itself at Roosevelt/Michigan is already modelled)."
+  },
+  {
+   "kind": "lawn",
+   "name": "Art Institute grounds west of the tracks - north garden and south garden (Fountain of the Great Lakes), Monroe to Jackson",
+   "poly": [
+    [
+     41.880902,
+     -87.624297
+    ],
+    [
+     41.880903,
+     -87.623329
+    ],
+    [
+     41.878325,
+     -87.62334
+    ],
+    [
+     41.878309,
+     -87.624292
+    ]
+   ],
+   "basis": "sourced: 29 Nov 1938 aerial photograph (ILHAP BWQ-8-50), georeferenced to OSM street intersections, the fountain, Field Museum and Shedd (10 points, rms 6.5 m); traced to about +-10 m; Grant Park NR nomination (1992). The 1893 building stands in the middle; Ferguson (1958) and Morton (1962) wings later covered these gardens."
+  },
+  {
+   "kind": "lawn",
+   "name": "Michigan Avenue promenade, Jackson to Balbo (lawn panels and elm rows either side of Congress Plaza)",
+   "poly": [
+    [
+     41.878276,
+     -87.624292
+    ],
+    [
+     41.878271,
+     -87.623106
+    ],
+    [
+     41.87316,
+     -87.62314
+    ],
+    [
+     41.873174,
+     -87.62421
+    ]
+   ],
+   "basis": "sourced: 29 Nov 1938 aerial photograph (ILHAP BWQ-8-50), georeferenced to OSM street intersections, the fountain, Field Museum and Shedd (10 points, rms 6.5 m); traced to about +-10 m; Grant Park NR nomination (1992). IC Van Buren Street station lies below grade under its sodded roof in this strip (only two stairways show)."
+  },
+  {
+   "kind": "plaza",
+   "name": "Congress Plaza - elliptical drive rising from Michigan Avenue, paved terrace and grand stair to the Congress Drive bridge (late 1920s; stair and terrace removed 1955)",
+   "poly": [
+    [
+     41.87697,
+     -87.62422
+    ],
+    [
+     41.876851,
+     -87.623789
+    ],
+    [
+     41.87651,
+     -87.623376
+    ],
+    [
+     41.876119,
+     -87.623131
+    ],
+    [
+     41.875762,
+     -87.623093
+    ],
+    [
+     41.875407,
+     -87.623155
+    ],
+    [
+     41.875022,
+     -87.623392
+    ],
+    [
+     41.874717,
+     -87.623809
+    ],
+    [
+     41.874612,
+     -87.624198
+    ]
+   ],
+   "basis": "sourced: 29 Nov 1938 aerial photograph (ILHAP BWQ-8-50), georeferenced to OSM street intersections, the fountain, Field Museum and Shedd (10 points, rms 6.5 m); traced to about +-10 m; Grant Park NR nomination (1992) (elliptical drive from Van Buren to Harrison with its crown at the IC tracks; Bowman and Spearman statues 1928 at the stair; Hibbard eagle fountains 1931)."
+  },
+  {
+   "kind": "lawn",
+   "name": "Michigan Avenue promenade, Balbo to 11th Place (balustraded upper walk to 9th St, Logan Monument mound at 9th St, elms to 11th Pl)",
+   "poly": [
+    [
+     41.873142,
+     -87.62421
+    ],
+    [
+     41.873128,
+     -87.623123
+    ],
+    [
+     41.869311,
+     -87.623085
+    ],
+    [
+     41.868375,
+     -87.622991
+    ],
+    [
+     41.8684,
+     -87.624128
+    ]
+   ],
+   "basis": "sourced: 29 Nov 1938 aerial photograph (ILHAP BWQ-8-50), georeferenced to OSM street intersections, the fountain, Field Museum and Shedd (10 points, rms 6.5 m); traced to about +-10 m; Grant Park NR nomination (1992). South of 11th Place to Roosevelt the frontage was Illinois Central property (Central Station)."
+  },
+  {
+   "kind": "lawn",
+   "name": "Court of Presidents, Jackson to Balbo between the IC cut and Columbus Drive - sunken formal gardens either side of Congress Drive, elm bosquets in the outer quarters, Seated Lincoln exedra (1926) at the north end",
+   "poly": [
+    [
+     41.878268,
+     -87.6221
+    ],
+    [
+     41.878276,
+     -87.620795
+    ],
+    [
+     41.873161,
+     -87.620744
+    ],
+    [
+     41.873148,
+     -87.622156
+    ]
+   ],
+   "basis": "sourced: 29 Nov 1938 aerial photograph (ILHAP BWQ-8-50), georeferenced to OSM street intersections, the fountain, Field Museum and Shedd (10 points, rms 6.5 m); traced to about +-10 m; Grant Park NR nomination (1992)."
+  },
+  {
+   "kind": "lawn",
+   "name": "Athletic fields, 12 tennis courts and the Ninth Street maintenance yard, Balbo to 11th St west of Columbus Drive",
+   "poly": [
+    [
+     41.873115,
+     -87.622132
+    ],
+    [
+     41.873129,
+     -87.62072
+    ],
+    [
+     41.86939,
+     -87.620731
+    ],
+    [
+     41.869433,
+     -87.621363
+    ],
+    [
+     41.871052,
+     -87.622161
+    ]
+   ],
+   "basis": "sourced: 29 Nov 1938 aerial photograph (ILHAP BWQ-8-50), georeferenced to OSM street intersections, the fountain, Field Museum and Shedd (10 points, rms 6.5 m); traced to about +-10 m; Grant Park NR nomination (1992) (yard: \"several masonry and wood utility structures and open storage areas\"; low buildings at its south end visible on the photo)."
+  },
+  {
+   "kind": "lawn",
+   "name": "Butler Field - sunken ball fields on three levels, Monroe to Jackson, Columbus Drive to Lake Shore Drive",
+   "poly": [
+    [
+     41.880839,
+     -87.620689
+    ],
+    [
+     41.880841,
+     -87.6178
+    ],
+    [
+     41.878351,
+     -87.617822
+    ],
+    [
+     41.878342,
+     -87.620709
+    ]
+   ],
+   "basis": "sourced: 29 Nov 1938 aerial photograph (ILHAP BWQ-8-50), georeferenced to OSM street intersections, the fountain, Field Museum and Shedd (10 points, rms 6.5 m); traced to about +-10 m; Grant Park NR nomination (1992) (lowest level about 3 ft below the walks; double rows of elms round it)."
+  },
+  {
+   "kind": "trees",
+   "name": "Buckingham Fountain north garden - square elm bosquets with cross walks and privet hedges, Jackson Drive to the Van Buren axis",
+   "poly": [
+    [
+     41.878263,
+     -87.62071
+    ],
+    [
+     41.878265,
+     -87.617799
+    ],
+    [
+     41.876668,
+     -87.617807
+    ],
+    [
+     41.876674,
+     -87.620697
+    ]
+   ],
+   "basis": "sourced: 29 Nov 1938 aerial photograph (ILHAP BWQ-8-50), georeferenced to OSM street intersections, the fountain, Field Museum and Shedd (10 points, rms 6.5 m); traced to about +-10 m; Grant Park NR nomination (1992). Elms planted in the 1920s (killed by Dutch elm disease in the late 1970s)."
+  },
+  {
+   "kind": "plaza",
+   "name": "Buckingham Fountain table - crushed-stone plaza with L-shaped elm stands and crab apples at the corners, Van Buren axis to Harrison axis",
+   "poly": [
+    [
+     41.876655,
+     -87.620681
+    ],
+    [
+     41.876649,
+     -87.617807
+    ],
+    [
+     41.874936,
+     -87.617827
+    ],
+    [
+     41.874944,
+     -87.620695
+    ]
+   ],
+   "basis": "sourced: 29 Nov 1938 aerial photograph (ILHAP BWQ-8-50), georeferenced to OSM street intersections, the fountain, Field Museum and Shedd (10 points, rms 6.5 m); traced to about +-10 m; Grant Park NR nomination (1992) (fountain table at Columbus Drive level, stairs down to Lake Shore Drive on the east; lawn panels added in the 1940s)."
+  },
+  {
+   "kind": "trees",
+   "name": "Buckingham Fountain south garden - square elm bosquets, Harrison axis to Balbo Drive",
+   "poly": [
+    [
+     41.874932,
+     -87.620695
+    ],
+    [
+     41.874917,
+     -87.617827
+    ],
+    [
+     41.873272,
+     -87.617846
+    ],
+    [
+     41.873282,
+     -87.620692
+    ]
+   ],
+   "basis": "sourced: 29 Nov 1938 aerial photograph (ILHAP BWQ-8-50), georeferenced to OSM street intersections, the fountain, Field Museum and Shedd (10 points, rms 6.5 m); traced to about +-10 m; Grant Park NR nomination (1992)."
+  },
+  {
+   "kind": "lawn",
+   "name": "Hutchinson Field - sunken ball and soccer fields on three levels, Balbo Drive to 11th Street, Columbus Drive to Lake Shore Drive",
+   "poly": [
+    [
+     41.873095,
+     -87.620596
+    ],
+    [
+     41.873154,
+     -87.617664
+    ],
+    [
+     41.869457,
+     -87.617722
+    ],
+    [
+     41.86945,
+     -87.620622
+    ]
+   ],
+   "basis": "sourced: 29 Nov 1938 aerial photograph (ILHAP BWQ-8-50), georeferenced to OSM street intersections, the fountain, Field Museum and Shedd (10 points, rms 6.5 m); traced to about +-10 m; Grant Park NR nomination (1992) (diamonds visible on the 1938 photo; overlook at the south end)."
+  },
+  {
+   "kind": "lawn",
+   "name": "Arvey Field - open field south of Hutchinson Field to Roosevelt Road, band shell at its north end, Columbus statue (1933) at the south-west corner",
+   "poly": [
+    [
+     41.869374,
+     -87.620582
+    ],
+    [
+     41.869381,
+     -87.617724
+    ],
+    [
+     41.868514,
+     -87.617789
+    ],
+    [
+     41.867842,
+     -87.618552
+    ],
+    [
+     41.867619,
+     -87.619712
+    ],
+    [
+     41.867756,
+     -87.620285
+    ],
+    [
+     41.868384,
+     -87.620519
+    ]
+   ],
+   "basis": "sourced: 29 Nov 1938 aerial photograph (ILHAP BWQ-8-50), georeferenced to OSM street intersections, the fountain, Field Museum and Shedd (10 points, rms 6.5 m); traced to about +-10 m; Grant Park NR nomination (1992); southern boundary at the Lake Shore Drive / Columbus Drive curves estimated."
+  },
+  {
+   "kind": "trees",
+   "name": "Double elm rows along the west side of Columbus Drive, Monroe to 11th St",
+   "poly": [
+    [
+     41.880838,
+     -87.621029
+    ],
+    [
+     41.880838,
+     -87.620859
+    ],
+    [
+     41.869454,
+     -87.620845
+    ],
+    [
+     41.869458,
+     -87.621009
+    ]
+   ],
+   "basis": "estimated: position from the Columbus Drive line on the 1938 aerial; NR states the elms \"lined, in double rows, Lake Shore Drive and Columbus Drive\" round Butler and Hutchinson fields. Between Jackson and Balbo this band is the east edge of the Court of Presidents."
+  },
+  {
+   "kind": "trees",
+   "name": "Double elm rows along the east side of Columbus Drive (west edges of Butler Field, the fountain gardens and Hutchinson Field), Monroe to 11th St",
+   "poly": [
+    [
+     41.880839,
+     -87.620689
+    ],
+    [
+     41.880839,
+     -87.620519
+    ],
+    [
+     41.869448,
+     -87.620515
+    ],
+    [
+     41.869451,
+     -87.62068
+    ]
+   ],
+   "basis": "estimated: as above (NR + 1938 aerial)."
+  },
+  {
+   "kind": "trees",
+   "name": "Double elm rows along the west side of Lake Shore Drive, Monroe to 11th St",
+   "poly": [
+    [
+     41.880841,
+     -87.617929
+    ],
+    [
+     41.880841,
+     -87.617757
+    ],
+    [
+     41.869457,
+     -87.617722
+    ],
+    [
+     41.86946,
+     -87.617888
+    ]
+   ],
+   "basis": "estimated: NR (double rows along Lake Shore Drive) + 1938 aerial."
+  },
+  {
+   "kind": "trees",
+   "name": "Michigan Avenue promenade elm rows, Randolph to Monroe and Jackson to 11th Place (except Congress Plaza)",
+   "poly": [
+    [
+     41.88427,
+     -87.624185
+    ],
+    [
+     41.884272,
+     -87.623803
+    ],
+    [
+     41.880982,
+     -87.623792
+    ],
+    [
+     41.880968,
+     -87.62417
+    ]
+   ],
+   "basis": "sourced in kind (NR: formal rows of elms between the lower and upper walks); band position estimated from the 1938 aerial. Same treatment applies to the Jackson-Van Buren, Harrison-Balbo and Balbo-11th Pl strips of the lawn polygons above."
+  },
+  {
+   "kind": "trees",
+   "name": "Court of Presidents outer quarters - elm bosquets, Jackson Drive to the Van Buren axis",
+   "poly": [
+    [
+     41.878268,
+     -87.622083
+    ],
+    [
+     41.878276,
+     -87.620795
+    ],
+    [
+     41.877342,
+     -87.620786
+    ],
+    [
+     41.877336,
+     -87.622071
+    ]
+   ],
+   "basis": "sourced: 29 Nov 1938 aerial photograph (ILHAP BWQ-8-50), georeferenced to OSM street intersections, the fountain, Field Museum and Shedd (10 points, rms 6.5 m); traced to about +-10 m; Grant Park NR nomination (1992)."
+  },
+  {
+   "kind": "trees",
+   "name": "Court of Presidents outer quarters - elm bosquets, Harrison axis to Balbo Drive",
+   "poly": [
+    [
+     41.874076,
+     -87.622076
+    ],
+    [
+     41.87408,
+     -87.620761
+    ],
+    [
+     41.873161,
+     -87.620744
+    ],
+    [
+     41.873147,
+     -87.622073
+    ]
+   ],
+   "basis": "sourced: 29 Nov 1938 aerial photograph (ILHAP BWQ-8-50), georeferenced to OSM street intersections, the fountain, Field Museum and Shedd (10 points, rms 6.5 m); traced to about +-10 m; Grant Park NR nomination (1992)."
+  },
+  {
+   "kind": "shore",
+   "name": "Lake Shore Drive 1950 roadway (eight lanes since 1937), Randolph Drive to 11th St, splitting round the Field Museum south of 11th",
+   "poly": [
+    [
+     41.88437,
+     -87.617795
+    ],
+    [
+     41.884373,
+     -87.617404
+    ],
+    [
+     41.880922,
+     -87.617351
+    ],
+    [
+     41.876271,
+     -87.617308
+    ],
+    [
+     41.872376,
+     -87.617222
+    ],
+    [
+     41.869322,
+     -87.617309
+    ],
+    [
+     41.869328,
+     -87.617617
+    ],
+    [
+     41.872381,
+     -87.617558
+    ],
+    [
+     41.876274,
+     -87.617707
+    ],
+    [
+     41.880922,
+     -87.617755
+    ]
+   ],
+   "basis": "sourced: 29 Nov 1938 aerial photograph (ILHAP BWQ-8-50), georeferenced to OSM street intersections, the fountain, Field Museum and Shedd (10 points, rms 6.5 m); traced to about +-10 m; NR: completed to eight lanes with the 1937 Outer Drive Bridge and the 1936 curves round the Field Museum. Line agrees with today's Lake Shore Drive south of Monroe; north of Monroe the drive was straightened and moved east in 1986."
+  },
+  {
+   "kind": "lawn",
+   "name": "Lakefront promenade east of Lake Shore Drive (lawn embankment, double elm rows, lower harbour walk), Randolph to Roosevelt, with the Randolph Street terrace and the Chicago Yacht Club peninsula (clubhouse 1947) at Monroe",
+   "poly": [
+    [
+     41.884455,
+     -87.617402
+    ],
+    [
+     41.884475,
+     -87.614695
+    ],
+    [
+     41.883959,
+     -87.614713
+    ],
+    [
+     41.883925,
+     -87.616765
+    ],
+    [
+     41.881598,
+     -87.616832
+    ],
+    [
+     41.8816,
+     -87.616036
+    ],
+    [
+     41.880486,
+     -87.61607
+    ],
+    [
+     41.879915,
+     -87.616579
+    ],
+    [
+     41.86918,
+     -87.616519
+    ],
+    [
+     41.869322,
+     -87.617309
+    ],
+    [
+     41.876271,
+     -87.617308
+    ]
+   ],
+   "basis": "sourced: 29 Nov 1938 aerial photograph (ILHAP BWQ-8-50), georeferenced to OSM street intersections, the fountain, Field Museum and Shedd (10 points, rms 6.5 m); traced to about +-10 m; Grant Park NR nomination (1992) (two-level promenade, Queen's Landing stair on the Congress axis, Chicago Yacht Club building 1947)."
+  },
+  {
+   "kind": "shore",
+   "name": "Lake Michigan - Monroe Harbor and the lake east of the 1950 shoreline, Randolph St to the Shedd peninsula (the polygon's west edge is the shore line)",
+   "poly": [
+    [
+     41.883925,
+     -87.616765
+    ],
+    [
+     41.881598,
+     -87.616832
+    ],
+    [
+     41.8816,
+     -87.616036
+    ],
+    [
+     41.880486,
+     -87.61607
+    ],
+    [
+     41.879915,
+     -87.616579
+    ],
+    [
+     41.86918,
+     -87.616519
+    ],
+    [
+     41.868428,
+     -87.615204
+    ],
+    [
+     41.868505,
+     -87.613772
+    ],
+    [
+     41.868161,
+     -87.613026
+    ],
+    [
+     41.867998,
+     -87.6055
+    ],
+    [
+     41.884025,
+     -87.604499
+    ]
+   ],
+   "basis": "sourced: 29 Nov 1938 aerial photograph (ILHAP BWQ-8-50), georeferenced to OSM street intersections, the fountain, Field Museum and Shedd (10 points, rms 6.5 m); traced to about +-10 m. East boundary arbitrary (about -87.601). The shore north of Monroe lay about 50-150 m west of today's (fill of 1986). Monroe Harbor's outer breakwater (650-900 m offshore) is not part of the polygon."
+  },
+  {
+   "kind": "shore",
+   "name": "Lake Michigan east of the Shedd Aquarium, north of the causeway to the Adler Planetarium",
+   "poly": [
+    [
+     41.868161,
+     -87.613026
+    ],
+    [
+     41.867717,
+     -87.61296
+    ],
+    [
+     41.866932,
+     -87.613009
+    ],
+    [
+     41.866809,
+     -87.607814
+    ],
+    [
+     41.867197,
+     -87.60676
+    ],
+    [
+     41.866792,
+     -87.605749
+    ],
+    [
+     41.866724,
+     -87.60558
+    ],
+    [
+     41.867998,
+     -87.6055
+    ]
+   ],
+   "basis": "sourced: 29 Nov 1938 aerial photograph (ILHAP BWQ-8-50), georeferenced to OSM street intersections, the fountain, Field Museum and Shedd (10 points, rms 6.5 m); traced to about +-10 m. East boundary arbitrary."
+  },
+  {
+   "kind": "lawn",
+   "name": "Shedd Aquarium circular peninsula and the causeway (now Solidarity Drive) to the Adler Planetarium",
+   "poly": [
+    [
+     41.868428,
+     -87.615204
+    ],
+    [
+     41.868509,
+     -87.61394
+    ],
+    [
+     41.868097,
+     -87.613028
+    ],
+    [
+     41.866963,
+     -87.61299
+    ],
+    [
+     41.866809,
+     -87.607814
+    ],
+    [
+     41.867197,
+     -87.60676
+    ],
+    [
+     41.866601,
+     -87.605761
+    ],
+    [
+     41.86585,
+     -87.606152
+    ],
+    [
+     41.866335,
+     -87.607841
+    ],
+    [
+     41.866495,
+     -87.613094
+    ],
+    [
+     41.866707,
+     -87.614092
+    ],
+    [
+     41.867263,
+     -87.615077
+    ]
+   ],
+   "basis": "sourced: 29 Nov 1938 aerial photograph (ILHAP BWQ-8-50), georeferenced to OSM street intersections, the fountain, Field Museum and Shedd (10 points, rms 6.5 m); traced to about +-10 m; shapes simplified."
+  },
+  {
+   "kind": "shore",
+   "name": "Burnham Harbor (water between the mainland and Northerly Island), north part",
+   "poly": [
+    [
+     41.866409,
+     -87.613391
+    ],
+    [
+     41.866383,
+     -87.611074
+    ],
+    [
+     41.864652,
+     -87.610649
+    ],
+    [
+     41.862795,
+     -87.610654
+    ],
+    [
+     41.861284,
+     -87.611312
+    ],
+    [
+     41.860601,
+     -87.612672
+    ],
+    [
+     41.861048,
+     -87.613316
+    ],
+    [
+     41.862885,
+     -87.613573
+    ],
+    [
+     41.864735,
+     -87.613625
+    ]
+   ],
+   "basis": "sourced: 29 Nov 1938 aerial photograph (ILHAP BWQ-8-50), georeferenced to OSM street intersections, the fountain, Field Museum and Shedd (10 points, rms 6.5 m); traced to about +-10 m; simplified lens shape."
+  },
+  {
+   "kind": "lawn",
+   "name": "Northerly Island, north part (fill of 1925-30; 1933-34 fair grounds; Meigs Field airstrip opened 1948 along the island - not on the 1938 photo)",
+   "poly": [
+    [
+     41.866382,
+     -87.611032
+    ],
+    [
+     41.866303,
+     -87.607842
+    ],
+    [
+     41.865819,
+     -87.606154
+    ],
+    [
+     41.862341,
+     -87.606025
+    ],
+    [
+     41.860001,
+     -87.606
+    ],
+    [
+     41.860221,
+     -87.612191
+    ],
+    [
+     41.860537,
+     -87.612592
+    ],
+    [
+     41.861282,
+     -87.61127
+    ],
+    [
+     41.862794,
+     -87.610612
+    ],
+    [
+     41.864651,
+     -87.610607
+    ]
+   ],
+   "basis": "sourced: 29 Nov 1938 aerial photograph (ILHAP BWQ-8-50), georeferenced to OSM street intersections, the fountain, Field Museum and Shedd (10 points, rms 6.5 m); traced to about +-10 m for the outline; estimated: 1950 surface (airstrip, temporary terminal) not seen. Continues south off the frame."
+  },
+  {
+   "kind": "plaza",
+   "name": "Field Museum north entrance terrace and parking oval (1936)",
+   "poly": [
+    [
+     41.867951,
+     -87.617845
+    ],
+    [
+     41.867927,
+     -87.616724
+    ],
+    [
+     41.867423,
+     -87.616615
+    ],
+    [
+     41.867392,
+     -87.617943
+    ]
+   ],
+   "basis": "sourced: 29 Nov 1938 aerial photograph (ILHAP BWQ-8-50), georeferenced to OSM street intersections, the fountain, Field Museum and Shedd (10 points, rms 6.5 m); traced to about +-10 m; Grant Park NR nomination (1992) (\"the parking lot in front of the Field Museum was also constructed in 1936\")."
+  }
+ ]
+}
