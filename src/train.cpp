@@ -485,9 +485,8 @@ static Mesh build_body(int i, bool polesUp) {
         double b = pole[i][0], t = pole[i][1], h = pole[i][2] > 0 ? pole[i][2] : FAIRING_Y + 0.14, dir = t > b ? 1 : -1;
         box(mb, V3{-0.22, FAIRING_Y - 0.02, b - 0.30 - mid}, V3{0.22, FAIRING_Y + 0.10, b + 0.30 - mid}, IRON);
         stick(mb, V3{0, FAIRING_Y + 0.14, b - dir * 0.25 - mid}, V3{0, FAIRING_Y + 0.22, b + dir * 0.35 - mid}, 0.09, IRON);
-        stick(mb, V3{0, FAIRING_Y + 0.20, b - mid}, V3{0, h, t - mid}, 0.05, IRON);
-        if (pole[i][2] > 0) stick(mb, V3{0, h, t - 0.12 - mid}, V3{0, h, t + 0.12 - mid}, 0.07, IRON);
-        else stick(mb, V3{0, FAIRING_Y, t - mid}, V3{0, FAIRING_Y + 0.26, t - mid}, 0.04, IRON);     // the hook
+        if (pole[i][2] > 0) (void)h;                                    // a raised pole is drawn by the simulation, on the wire (train_pole)
+        else { stick(mb, V3{0, FAIRING_Y + 0.20, b - mid}, V3{0, h, t - mid}, 0.05, IRON); stick(mb, V3{0, FAIRING_Y, t - mid}, V3{0, FAIRING_Y + 0.26, t - mid}, 0.04, IRON); }     // the hook
     }
 
     // ---- equipment slung under the floor ----
@@ -826,6 +825,24 @@ static void halo(MeshBuilder& mb, V3 c, double r, Col col, double strength) {
     for (int k = 0; k <= 16; k++) { double a = 2 * PI * k / 16; mb.vert(c + V3{r * m_cos(a), r * m_sin(a), 0}, n, out); }
     for (int k = 0; k < 16; k++) mb.tri(v, v + 1 + (u32)k, v + 2 + (u32)k, true);
 }
+// A trolley pole of length L from its base (the origin) along +z, with the shoe at its end.
+Mesh train_pole_mesh(double L, Col c) {
+    MeshBuilder mb;
+    stick(mb, V3{0, 0, 0}, V3{0, 0, L * 0.55}, 0.065, c);               // the pole tapers toward its end
+    stick(mb, V3{0, 0, L * 0.55}, V3{0, 0, L - 0.10}, 0.045, c);
+    stick(mb, V3{0, 0, L - 0.16}, V3{0, 0.06, L + 0.02}, 0.03, c);      // the harp
+    stick(mb, V3{0, 0.05, L - 0.12}, V3{0, 0.07, L + 0.10}, 0.06, rgb(0.50, 0.36, 0.20));   // the shoe, riding under the wire
+    return mb.finish();
+}
+// The raised pole of body section i, if it has one: its base on the roof and where it rests on
+// its hook (in the section's own coordinates), and how far its base is behind the train's front.
+bool train_pole(int i, V3& base, V3& rest, double& behind) {
+    const double pole[4][2] = {{9.30, 12.90}, {0, 0}, {29.80, 33.30}, {0, 0}};
+    if (i < 0 || i > 3 || pole[i][0] == 0) return false;
+    double mid = (TRUCK_POS[i] + TRUCK_POS[i + 1]) * 0.5;
+    base = V3{0, FAIRING_Y + 0.20, pole[i][0] - mid}; rest = V3{0, TRAIN_POLE_TIP, pole[i][1] - mid}; behind = pole[i][0];
+    return true;
+}
 void train_build(TrainMeshes& m) {
     {
         // the headlight in the forehead of the leading end, and the two markers at the trailing end
@@ -852,6 +869,7 @@ void train_build(TrainMeshes& m) {
         }
         m.headGlow = h.finish(); m.tailGlow = t.finish();
     }
+    m.pole = train_pole_mesh(TRAIN_POLE_LEN, IRON);
     for (int i = 0; i < TRAIN_TRUCKS - 1; i++) { m.body[i] = build_body(i, true); m.bodyDown[i] = build_body(i, false); m.interior[i] = build_interior(i); }
     m.cab = build_cab();
     // a truck: 28 in wheels on a 7 ft 1 in wheelbase, outside frames, motors between the axles

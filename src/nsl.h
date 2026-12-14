@@ -15,6 +15,7 @@ extern const TtStop TT_STOPS[]; extern const TtTrain TT_TRAINS[]; extern const i
 struct NslTrain { bool live, electro; int dir, cars, kind, lead, no; double s, v; };      // s: its front
 struct Nsl {
     Mesh car[NSL_TYPES], inside[NSL_TYPES];
+    Mesh pole;                       // a trolley pole, raised by the simulation onto the wire
     Mesh glow[2];                    // headlight ahead, markers behind
     NslTrain trains[NSL_MAX_TRAINS];
     int playerNo;                    // the timetable train the player is driving: not run by the computer as well
@@ -31,3 +32,7 @@ bool nsl_occupies(const Nsl& c, int dir, double s0, double s1);
 // a train of these cars driven by the player: car `car` (0 leading) of one whose front is at frontS, and which of the car meshes it is
 const double NSL_CAR_L = 16.85, NSL_CAR_GAP = 0.60;
 Placement nsl_place_car(const RouteData& rd, double frontS, int dir, int car, int cars, int* type);
+const double NSL_POLE_LEN = 4.38;    // ASSUMED, from the drawings' roof plan
+bool nsl_pole(int type, V3& base, V3& rest, double& behindMid);
+double nsl_car_mid(const NslTrain& t, int car);
+double nsl_car_mid_at(double frontS, int dir, int car);

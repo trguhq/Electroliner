@@ -865,7 +865,27 @@ void sim_step(double dt) {
 
 struct View { V3 eye, r, u, b; };
 
-static void draw(const View& v, const Mesh& m, const Placement& p, bool blend, int flags = 0) {
+static void draw(const View& v, const Mesh& m, const Placement& p, bool blend, int flags = 0);
+// A raised trolley pole: from its base on the roof (lb, in the body's placement p) up to the
+// wire, which it meets trailing behind; where there is no wire it lies back on its hook (lrest).
+static Placement pole_placement(const Placement& p, V3 lb, V3 lrest, double sBase, int dir, double L) {
+    V3 base = p.o + p.x * lb.x + p.y * lb.y + p.z * lb.z, tip;
+    if (!world_pole_tip(g->world, base, sBase, dir, L, tip)) tip = p.o + p.x * lrest.x + p.y * lrest.y + p.z * lrest.z;
+    V3 z = normalize(tip - base), x = normalize(cross(p.y, z)), y = cross(z, x);
+    return {base, x, y, z};
+}
+static void draw_electro_poles(const View& v, const Train& t, const RouteData& rd) {
+    for (int i = 0; i < TRAIN_TRUCKS - 1; i++) {
+        V3 b, r; double behind;
+        if (!train_pole(i, b, r, behind)) continue;
+        draw(v, g->meshes.pole, pole_placement(train_body_placement(t, rd, i), b, r, t.s - t.dir * behind, t.dir, TRAIN_POLE_LEN), false);
+    }
+}
+static void draw_nsl_pole(const View& v, const Placement& p, int type, double mid, int dir) {
+    V3 b, r; double behind;
+    if (nsl_pole(type, b, r, behind)) draw(v, g->nsl.pole, pole_placement(p, b, r, mid - dir * behind, dir, NSL_POLE_LEN), false);
+}
+static void draw(const View& v, const Mesh& m, const Placement& p, bool blend, int flags) {
     int count = blend ? m.nBlend : m.nOpaque;
     if (!m.id || !count) return;
     float xf[22];
@@ -1029,6 +1049,7 @@ void sim_draw(int w, int h) {
         coachP[c] = nsl_place_car(rd, t.s, t.dir, c, g->coachCars, &coachT[c]);
         if (inside) continue;
         draw(v, g->nsl.inside[coachT[c]], coachP[c], false, DRAW_INDOOR); draw(v, g->nsl.car[coachT[c]], coachP[c], false);
+        draw_nsl_pole(v, coachP[c], coachT[c], nsl_car_mid_at(t.s, t.dir, c), t.dir);
         if (n < 128) items[n++] = {&g->nsl.car[coachT[c]], coachP[c], length(coachP[c].o - eye)};
     }
     if (!g->coachCars) for (int i = 0; i < TRAIN_TRUCKS; i++) draw(v, g->meshes.truck, train_truck_placement(t, rd, i), false);
@@ -1042,6 +1063,7 @@ void sim_draw(int w, int h) {
         draw(v, bm, p, false);
         if (n < 128) items[n++] = {&bm, p, length(p.o - eye)};   // glass sorts in front of ground decals
     }
+    if (!g->coachCars && !inside && t.s - t.dir * TRAIN_LENGTH / 2 >= third_rail_end()) draw_electro_poles(v, t, rd);
     for (int k = 0; k < CTA_MAX_TRAINS; k++) {                       // the CTA's trains within sight
         int cars = cta_car_count(g->cta, k);
         if (!cars || m_abs(g->cta.trains[k].s - t.s) > 3500) continue;
@@ -1050,7 +1072,10 @@ void sim_draw(int w, int h) {
     for (int k = 0; k < NSL_MAX_TRAINS; k++) {                       // other North Shore trains within sight
         int cars = nsl_car_count(g->nsl, k);
         if (!cars || m_abs(g->nsl.trains[k].s - t.s) > 3500) continue;
-        for (int c = 0; c < cars; c++) { int type; Placement p = nsl_car_placement(g->nsl, rd, k, c, &type); draw(v, g->nsl.inside[type], p, false, DRAW_INDOOR); draw(v, g->nsl.car[type], p, false); }
+        for (int c = 0; c < cars; c++) {
+            int type; Placement p = nsl_car_placement(g->nsl, rd, k, c, &type); draw(v, g->nsl.inside[type], p, false, DRAW_INDOOR); draw(v, g->nsl.car[type], p, false);
+            if (m_abs(g->nsl.trains[k].s - t.s) < 1500) draw_nsl_pole(v, p, type, nsl_car_mid(g->nsl.trains[k], c), g->nsl.trains[k].dir);
+        }
     }
     for (int k = 0; k < NSL_MAX_TRAINS; k++) {                       // the other Electroliners, on their own schedules
         Train o = {}; if (!nsl_electroliner(g->nsl, k, &o.s, &o.dir) || m_abs(o.s - t.s) > 3500) continue;
@@ -1061,6 +1086,7 @@ void sim_draw(int w, int h) {
             draw(v, g->meshes.interior[i], p, false, DRAW_INDOOR);
             draw(v, o.s - o.dir * TRAIN_LENGTH / 2 < third_rail_end() ? g->meshes.bodyDown[i] : g->meshes.body[i], p, false);
         }
+        if (o.s - o.dir * TRAIN_LENGTH / 2 >= third_rail_end() && m_abs(o.s - t.s) < 1500) draw_electro_poles(v, o, rd);
     }
     // blended pass, far to near (ground decals are offset so they always draw before glass)
     for (int i = 1; i < n; i++) {

@@ -190,10 +190,9 @@ static void car_meshes(int type, const char* number, Mesh& shell, Mesh& inside) 
         for (int e = -1; e <= 1; e += 2) {
             double zb = e * (h - 4.55);
             bx(mb, V3{-0.20, EAVE + RISE + 0.05, zb - 0.26}, V3{0.20, EAVE + RISE + 0.20, zb + 0.26}, iron);
-            V3 a = {0, EAVE + RISE + 0.20, zb}, b = e > 0 ? V3{0, EAVE + 2.25, zb + 4.1} : V3{0, EAVE + RISE - 0.05, -h + 0.25};
+            V3 a = {0, EAVE + RISE + 0.20, zb}, b = V3{0, EAVE + RISE - 0.05, -h + 0.25};
             V3 s2 = {0.022, 0, 0}, u = {0, 0.022, 0};
-            mb.quad(a - s2, b - s2, b + s2, a + s2, iron); mb.quad(a - u, a + u, b + u, b - u, iron);
-            if (e > 0) bx(mb, b + V3{-0.04, -0.03, -0.10}, b + V3{0.04, 0.05, 0.10}, rgb(0.50, 0.36, 0.20));      // the shoe on the wire
+            if (e < 0) { mb.quad(a - s2, b - s2, b + s2, a + s2, iron); mb.quad(a - u, a + u, b + u, b - u, iron); }     // the rear pole is drawn on the wire (nsl_pole)
             bx(mb, V3{-0.05, EAVE + 0.10, e * (h - 0.08) - 0.03}, V3{0.05, EAVE + 0.34, e * (h - 0.08) + 0.03}, iron);   // the hook at the end
         }
     }
@@ -300,6 +299,7 @@ void nsl_init(Nsl& c, const RouteData&, const SceneData&) {
     static const char* const NUMBER[NSL_TYPES] = {"741", "752", "758", "770", "420", "418"};
     for (int k = 0; k < NSL_TYPES; k++) car_meshes(k < 4 ? 0 : k - 3, NUMBER[k], c.car[k], c.inside[k]);
     c.glow[0] = end_glow(false); c.glow[1] = end_glow(true);
+    c.pole = train_pole_mesh(NSL_POLE_LEN, rgb(0.16, 0.16, 0.16));
     c.on = false; c.playerNo = 0;
     for (int i = 0; i < NSL_MAX_TRAINS; i++) c.trains[i].live = false;
 }
@@ -381,6 +381,16 @@ Placement nsl_place_car(const RouteData& rd, double frontS, int dir, int car, in
     *type = cars >= 4 && car == 2 ? 5 : (car * 3 + 1) & 3;                       // a dining car third in a long train; the coaches carry four numbers
     return p;
 }
+// The raised (rear) pole of a car of this type: its base and resting place in the car's own
+// coordinates, and how far its base is behind the car's middle. The dining car has none.
+bool nsl_pole(int type, V3& base, V3& rest, double& behindMid) {
+    if (type == 5) return false;
+    const double h = CAR_L / 2;
+    base = V3{0, EAVE + RISE + 0.20, h - 4.55}; rest = V3{0, EAVE + RISE - 0.05, h - 0.25}; behindMid = h - 4.55;
+    return true;
+}
+double nsl_car_mid(const NslTrain& t, int car) { return t.s - t.dir * (car * (CAR_L + CAR_GAP) + CAR_L / 2); }
+double nsl_car_mid_at(double frontS, int dir, int car) { return frontS - dir * (car * (CAR_L + CAR_GAP) + CAR_L / 2); }
 bool nsl_occupies(const Nsl& c, int dir, double s0, double s1) {
     if (!c.on) return false;
     for (int i = 0; i < NSL_MAX_TRAINS; i++) {

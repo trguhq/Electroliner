@@ -612,47 +612,66 @@ static bool populated(const World& w, int idx, double x, double z) {
 }
 // Street lamps where the street is built up: a steel post with a bracket arm, generic
 // for the period, on alternate sides. ASSUMED spacing; none are from a survey.
+// A street lamp at o (its foot, anchor-relative): al along the street, rt toward the kerb's far side
+// (the arm reaches back over the roadway), pool: the lit patch on the road.
+// After period photographs: downtown, a cast-iron post carrying two pendant lanterns on a short
+// crossarm; elsewhere a taller pole with a curved arm reaching over the roadway.
+static void lamp_post(MeshBuilder& mb, MeshBuilder& lt, V3 o, V3 al, V3 rt, bool downtown, V3 pool) {
+    Col iron = rgb(0.20, 0.25, 0.22);
+    auto lantern = [&](V3 head) {
+        V3 lo = head + V3{-0.17, -0.30, -0.17}, hi = head + V3{0.17, -0.04, 0.17}; Col bulb = rgb(0.93, 0.90, 0.78, 0);
+        mb.quad(V3{lo.x, lo.y, lo.z}, V3{hi.x, lo.y, lo.z}, V3{hi.x, lo.y, hi.z}, V3{lo.x, lo.y, hi.z}, bulb);
+        mb.quad(V3{lo.x, lo.y, lo.z}, V3{lo.x, hi.y, lo.z}, V3{hi.x, hi.y, lo.z}, V3{hi.x, lo.y, lo.z}, bulb); mb.quad(V3{lo.x, lo.y, hi.z}, V3{hi.x, lo.y, hi.z}, V3{hi.x, hi.y, hi.z}, V3{lo.x, hi.y, hi.z}, bulb);
+        mb.quad(V3{lo.x, lo.y, lo.z}, V3{lo.x, lo.y, hi.z}, V3{lo.x, hi.y, hi.z}, V3{lo.x, hi.y, lo.z}, bulb); mb.quad(V3{hi.x, lo.y, lo.z}, V3{hi.x, hi.y, lo.z}, V3{hi.x, hi.y, hi.z}, V3{hi.x, lo.y, hi.z}, bulb);
+        post(mb, head + V3{0, -0.04, 0}, 0.10, 0.26, iron);      // the shade over it
+    };
+    if (downtown) {
+        post(mb, o, 1.1, 0.20, iron); post(mb, o + V3{0, 1.1, 0}, 4.3, 0.10, iron);
+        V3 top = o + V3{0, 5.2, 0};
+        beam(mb, top - al * 0.75, top + al * 0.75, 0.06, 0.06, iron);
+        post(mb, top, 0.45, 0.06, iron);
+        lantern(top - al * 0.75); lantern(top + al * 0.75);
+    } else {
+        post(mb, o, 7.4, 0.12, iron);
+        V3 p0 = o + V3{0, 7.3, 0}, p1 = p0 - rt * 0.7 + V3{0, 0.55, 0}, p2 = p0 - rt * 1.5 + V3{0, 0.62, 0}, p3 = p0 - rt * 2.1 + V3{0, 0.30, 0};
+        beam(mb, p0, p1, 0.05, 0.05, iron); beam(mb, p1, p2, 0.05, 0.05, iron); beam(mb, p2, p3, 0.05, 0.05, iron);
+        lantern(p3);
+    }
+    light_pool(lt, pool, 11, 0.24);
+}
+// is (x, z) at an intersection of the section or its neighbours (within reach of its middle)?
+static bool at_junction(const World& w, int idx, double x, double z, double reach) {
+    const SceneData& sc = *w.scene;
+    if (!sc.junctionSec) return false;
+    for (int k = idx - 1; k <= idx + 1; k++) {
+        if (k < 0 || k >= sc.nsec) continue;
+        for (int j = sc.junctionSec[k]; j < sc.junctionSec[k + 1]; j++) {
+            const SceneJunction& J = sc.junctions[j];
+            double r = reach + m_max(J.aw, J.bw);
+            if ((x - J.x) * (x - J.x) + (z - J.z) * (z - J.z) < r * r) return true;
+        }
+    }
+    return false;
+}
 static void street_lamps(MeshBuilder& mb, MeshBuilder& lt, const World& w, int idx, int r, const SceneRoad& road, const Vec<V3>& pts, V3 anchor) {
     double gap = road.kind <= 1 ? 42 : 58, next = gap * hash2(r, 31), run = 0;
     int side = hash2(r, 32) < 0.5 ? -1 : 1;
-    Col iron = rgb(0.20, 0.25, 0.22);
     for (int i = 1; i < pts.n; i++) {
         V3 d = pts[i] - pts[i - 1]; d.y = 0;
         double len = length(d);
         if (len < 1e-6) continue;
         for (; next <= run + len; next += gap, side = -side) {
             V3 c = pts[i - 1] + (pts[i] - pts[i - 1]) * ((next - run) / len);
-            if (!populated(w, idx, c.x, c.z)) continue;
+            if (!populated(w, idx, c.x, c.z) || at_junction(w, idx, c.x, c.z, 6)) continue;      // not standing in a cross street
             double ts, tlat; route_locate(*w.route, c.x, c.z, ts, tlat);
             if (tlat > route_left(*w.route, ts) - 9 && tlat < 9) continue;         // not on the railway
             V3 rt = normalize(cross(d, V3{0, 1, 0})) * (double)side, o = c + rt * (road.width / 2 + 0.7) - anchor;
-            // After period photographs: downtown, a cast-iron post carrying two pendant lanterns on
-            // a short crossarm; elsewhere a taller pole with a curved arm reaching over the roadway.
-            auto lantern = [&](V3 head) {
-                V3 lo = head + V3{-0.17, -0.30, -0.17}, hi = head + V3{0.17, -0.04, 0.17}; Col bulb = rgb(0.93, 0.90, 0.78, 0);
-                mb.quad(V3{lo.x, lo.y, lo.z}, V3{hi.x, lo.y, lo.z}, V3{hi.x, lo.y, hi.z}, V3{lo.x, lo.y, hi.z}, bulb);
-                mb.quad(V3{lo.x, lo.y, lo.z}, V3{lo.x, hi.y, lo.z}, V3{hi.x, hi.y, lo.z}, V3{hi.x, lo.y, lo.z}, bulb); mb.quad(V3{lo.x, lo.y, hi.z}, V3{hi.x, lo.y, hi.z}, V3{hi.x, hi.y, hi.z}, V3{lo.x, hi.y, hi.z}, bulb);
-                mb.quad(V3{lo.x, lo.y, lo.z}, V3{lo.x, lo.y, hi.z}, V3{lo.x, hi.y, hi.z}, V3{lo.x, hi.y, lo.z}, bulb); mb.quad(V3{hi.x, lo.y, lo.z}, V3{hi.x, hi.y, lo.z}, V3{hi.x, hi.y, hi.z}, V3{hi.x, lo.y, hi.z}, bulb);
-                V3 a0 = head + V3{-0.26, -0.04, -0.26}; post(mb, head + V3{0, -0.04, 0}, 0.10, 0.26, iron); (void)a0;      // the shade over it
-            };
-            if (ts < ROUTE_SOUTH0 + 4200) {
-                V3 al = normalize(d);
-                post(mb, o, 1.1, 0.20, iron); post(mb, o + V3{0, 1.1, 0}, 4.3, 0.10, iron);
-                V3 top = o + V3{0, 5.2, 0};
-                beam(mb, top - al * 0.75, top + al * 0.75, 0.06, 0.06, iron);
-                post(mb, top, 0.45, 0.06, iron);
-                lantern(top - al * 0.75); lantern(top + al * 0.75);
-            } else {
-                post(mb, o, 7.4, 0.12, iron);
-                V3 p0 = o + V3{0, 7.3, 0}, p1 = p0 - rt * 0.7 + V3{0, 0.55, 0}, p2 = p0 - rt * 1.5 + V3{0, 0.62, 0}, p3 = p0 - rt * 2.1 + V3{0, 0.30, 0};
-                beam(mb, p0, p1, 0.05, 0.05, iron); beam(mb, p1, p2, 0.05, 0.05, iron); beam(mb, p2, p3, 0.05, 0.05, iron);
-                lantern(p3);
-            }
-            light_pool(lt, c + rt * (road.width / 2 - 0.8) - anchor + V3{0, 0.24, 0}, 11, 0.24);
+            lamp_post(mb, lt, o, normalize(d), rt, ts < ROUTE_SOUTH0 + 4200, c + rt * (road.width / 2 - 0.8) - anchor + V3{0, 0.24, 0});
         }
         run += len;
     }
 }
+static void build_junctions(MeshBuilder& mb, MeshBuilder& lt, const World& w, int idx, V3 anchor);
 static void build_roads(MeshBuilder& mb, MeshBuilder& lt, const World& w, int idx, V3 anchor) {
     const SceneData& sc = *w.scene;
     if (idx >= sc.nsec) return;
@@ -683,6 +702,76 @@ static void build_roads(MeshBuilder& mb, MeshBuilder& lt, const World& w, int id
             }
     }
     pts.release(); drop.release();
+    build_junctions(mb, lt, w, idx, anchor);
+}
+
+// ---- intersections: traffic signals, stop signs, a lamp at the corner ----
+// Chicago's signals of the time stood on posts at the corners, each with a head showing all four
+// ways (ASSUMED colours: the posts dark green, the heads olive). The lit lamps are drawn by the
+// simulation as the signal's phase turns. A stop sign is the yellow octagon of before 1954.
+static const double SIGNAL_POST_H = 3.1, SIGNAL_HEAD_H = 1.0, SIGNAL_HEAD_W = 0.36;
+static void octagon(MeshBuilder& mb, V3 c, V3 n, double r, Col col) {
+    V3 x = normalize(cross(V3{0, 1, 0}, n)), y = {0, 1, 0};
+    u32 v0 = mb.vert(c, n, col);
+    for (int k = 0; k <= 8; k++) { double a = 2 * PI * (k + 0.5) / 8; mb.vert(c + x * (r * m_cos(a)) + y * (r * m_sin(a)), n, col); }
+    for (int k = 0; k < 8; k++) mb.tri(v0, v0 + 1 + (u32)k, v0 + 2 + (u32)k);
+    for (int k = 0; k < 8; k++) mb.tri(v0, v0 + 2 + (u32)k, v0 + 1 + (u32)k);         // and seen from behind
+}
+static void stop_sign(MeshBuilder& mb, V3 foot, V3 facing) {
+    post(mb, foot, 2.15, 0.035, rgb(0.55, 0.56, 0.55));
+    V3 c = foot + V3{0, 2.45, 0} + facing * 0.05;
+    octagon(mb, c - facing * 0.004, facing, 0.33, rgb(0.08, 0.08, 0.08));            // the black border
+    octagon(mb, c, facing, 0.30, rgb(0.93, 0.78, 0.10));                             // yellow
+    V3 x = normalize(cross(V3{0, 1, 0}, facing));
+    mb.quad(c + facing * 0.003 - x * 0.19 - V3{0, 0.045, 0}, c + facing * 0.003 + x * 0.19 - V3{0, 0.045, 0}, c + facing * 0.003 + x * 0.19 + V3{0, 0.045, 0}, c + facing * 0.003 - x * 0.19 + V3{0, 0.045, 0}, rgb(0.08, 0.08, 0.08));   // STOP
+}
+V3 world_signal_corner(const SceneJunction& J, int k) {        // corner k (0..3) of a signal's posts
+    double sa = (k & 1) ? 1 : -1, sb = (k & 2) ? 1 : -1;
+    return V3{J.x + J.ax * sa * (J.bw + 1.6) + J.bx * sb * (J.aw + 1.6), 0, J.z + J.az * sa * (J.bw + 1.6) + J.bz * sb * (J.aw + 1.6)};
+}
+static void build_junctions(MeshBuilder& mb, MeshBuilder& lt, const World& w, int idx, V3 anchor) {
+    const SceneData& sc = *w.scene;
+    if (!sc.junctionSec || idx >= sc.nsec) return;
+    Col green = rgb(0.13, 0.20, 0.14), olive = rgb(0.24, 0.27, 0.16), lens = rgb(0.10, 0.10, 0.09);
+    for (int j = sc.junctionSec[idx]; j < sc.junctionSec[idx + 1]; j++) {
+        const SceneJunction& J = sc.junctions[j];
+        V3 a = {J.ax, 0, J.az}, b = {J.bx, 0, J.bz};
+        auto ground = [&](V3 p) { p.y = world_road_ground(w, p.x, p.z) + 0.16; return p; };
+        if (J.ctrl == 2) {
+            for (int k = 0; k < 4; k++) {
+                V3 f = ground(world_signal_corner(J, k)) - anchor;
+                post(mb, f, SIGNAL_POST_H, 0.07, green);
+                post(mb, f + V3{0, SIGNAL_POST_H, 0}, SIGNAL_HEAD_H, SIGNAL_HEAD_W / 2, olive);
+                mb.quad(f + V3{-0.2, SIGNAL_POST_H + SIGNAL_HEAD_H, -0.2}, f + V3{-0.2, SIGNAL_POST_H + SIGNAL_HEAD_H, 0.2}, f + V3{0.2, SIGNAL_POST_H + SIGNAL_HEAD_H, 0.2}, f + V3{0.2, SIGNAL_POST_H + SIGNAL_HEAD_H, -0.2}, olive);
+                V3 faces[4] = {a, a * -1.0, b, b * -1.0};
+                for (V3 n : faces)
+                    for (int l = 0; l < 3; l++) {                                // the dark lenses
+                        V3 cc = f + V3{0, SIGNAL_POST_H + 0.2 + 0.3 * l, 0} + n * (SIGNAL_HEAD_W / 2 + 0.005), x = normalize(cross(V3{0, 1, 0}, n)) * 0.09, y = {0, 0.09, 0};
+                        mb.quad(cc - x - y, cc + x - y, cc + x + y, cc - x + y, lens);
+                    }
+            }
+        } else if (J.ctrl == 1) {
+            for (int ax = 0; ax < 2; ax++) {
+                if (!(ax == 0 ? J.stopA : J.stopB)) continue;
+                V3 u = ax == 0 ? a : b; double cross_hw = ax == 0 ? J.bw : J.aw, own_hw = ax == 0 ? J.aw : J.bw;
+                for (int sg = -1; sg <= 1; sg += 2) {                            // traffic coming in from the +sg side runs toward -sg
+                    V3 fwd = u * -(double)sg, right = {-fwd.z, 0, fwd.x};
+                    V3 foot = ground(V3{J.x, 0, J.z} + u * (sg * (cross_hw + 2.6)) + right * (own_hw + 1.1)) - anchor;
+                    stop_sign(mb, foot, fwd * -1.0);
+                }
+            }
+        }
+        if (J.ctrl > 0 || populated(w, idx, J.x, J.z)) {                        // a lamp at one corner
+            double sa = hash2(j, 41) < 0.5 ? -1 : 1, sb = hash2(j, 42) < 0.5 ? -1 : 1;
+            V3 c = V3{J.x, 0, J.z} + a * (sa * (J.bw + 2.3)) + b * (sb * (J.aw + 2.3) * (J.ctrl == 2 ? 1.0 : 1.0));
+            if (J.ctrl == 2) c = c + a * (sa * 2.5);                          // clear of the signal post
+            double ts, tlat; route_locate(*w.route, c.x, c.z, ts, tlat);
+            if (!(tlat > route_left(*w.route, ts) - 9 && tlat < 9)) {
+                V3 rt = normalize(V3{J.x - c.x, 0, J.z - c.z}) * -1.0;
+                lamp_post(mb, lt, ground(c) - V3{0, 0.16, 0} - anchor, b, rt, ts < ROUTE_SOUTH0 + 4200, ground(V3{J.x, 0, J.z}) + V3{0, 0.08, 0} - anchor);
+            }
+        }
+    }
 }
 
 // ---- parking lots ----
@@ -846,6 +935,68 @@ static void sbox_w(MeshBuilder& mb, V3 lo, V3 hi, Col c) {
     V3 a = {lo.x, lo.y, lo.z}, b = {hi.x, lo.y, lo.z}, cc = {hi.x, lo.y, hi.z}, d = {lo.x, lo.y, hi.z}, up = {0, hi.y - lo.y, 0};
     mb.quad(a, b, b + up, a + up, c); mb.quad(b, cc, cc + up, b + up, c); mb.quad(cc, d, d + up, cc + up, c); mb.quad(d, a, a + up, d + up, c); mb.quad(b + up, cc + up, d + up, a + up, c);
 }
+// ---- the overhead's supports ----
+// A trolley wire is under tension, so between two supports it runs straight. On a curve the
+// supports come closer together, so that the straight wire never strays far from the track:
+// the gap between supports is set so that the wire's middle stands at most WIRE_MIDDLE inside
+// the curve (the middle ordinate of a chord of length L on radius R is L^2 / 8R). Period
+// practice did the same with more poles and pull-offs on curves (Pacific Electric, for
+// example, cut 150 ft spans to 60 ft even on a 1 degree curve).
+static const double WIRE_MIDDLE = 0.18, WIRE_SPAN = 45, WIRE_SPAN_MIN = 11;
+static const int WIRE_MAX = 24000;
+static double WIRE_S[WIRE_MAX]; static int NWIRE = 0;
+static double route_curvature(const RouteData& rd, double s) {        // 1/radius, in plan
+    Frame a = route_frame(rd, s - 12), b = route_frame(rd, s + 12);
+    double ax = a.t.x, az = a.t.z, bx = b.t.x, bz = b.t.z, la = m_sqrt(ax * ax + az * az), lb = m_sqrt(bx * bx + bz * bz);
+    double dx = ax / la - bx / lb, dz = az / la - bz / lb;
+    return m_sqrt(dx * dx + dz * dz) / 24;                               // the chord between unit tangents: the turn, closely
+}
+static void wire_supports(const RouteData& rd) {
+    double end = (rd.n - 1) * rd.step - 10, s = (m_floor(third_rail_end() / SECTION_LEN) + 1) * SECTION_LEN + 25;
+    NWIRE = 0;
+    while (s < end && NWIRE < WIRE_MAX) {
+        WIRE_S[NWIRE++] = s;
+        double k = 0;                                                    // the sharpest curve the next span could cover
+        for (double d = 0; d <= WIRE_SPAN; d += 7.5) k = m_max(k, route_curvature(rd, s + d));
+        double L = k > 1e-6 ? m_sqrt(8 * WIRE_MIDDLE / k) : WIRE_SPAN;
+        s += m_clamp(L, WIRE_SPAN_MIN, WIRE_SPAN);
+    }
+}
+static int wire_index(double s) {          // the first support at or beyond s (NWIRE if none)
+    int lo = 0, hi = NWIRE;
+    while (lo < hi) { int m = (lo + hi) / 2; if (WIRE_S[m] < s) lo = m + 1; else hi = m; }
+    return lo;
+}
+static double wire_lat(const RouteData& rd, double s, int track) { return track == 0 ? 0.0 : route_southbound(rd, s); }
+static V3 wire_at_support(const RouteData& rd, int k, int track) {
+    Frame f = route_frame(rd, WIRE_S[k]);
+    return f.p + f.r * wire_lat(rd, WIRE_S[k], track) + V3{0, WIRE_HEIGHT, 0};
+}
+bool world_wire_point(const World& w, double s, int dir, V3& p) {
+    int k = wire_index(s);
+    if (k == 0 || k >= NWIRE) return false;
+    int tr = dir > 0 ? 0 : 1;
+    V3 a = wire_at_support(*w.route, k - 1, tr), b = wire_at_support(*w.route, k, tr);
+    double u = (s - WIRE_S[k - 1]) / (WIRE_S[k] - WIRE_S[k - 1]);
+    p = a + (b - a) * u;
+    return true;
+}
+// Where a raised trolley pole of length L from base meets its wire: the pole trails behind its
+// base, and its spring-loaded base swivels both ways, so the shoe rides wherever the wire is.
+bool world_pole_tip(const World& w, V3 base, double sBase, int dir, double L, V3& tip) {
+    V3 q;
+    if (!world_wire_point(w, sBase, dir, q) || length(q - base) > L) return false;
+    double lo = 0, hi = L;
+    if (!world_wire_point(w, sBase - dir * hi, dir, q) || length(q - base) < L) return false;
+    for (int it = 0; it < 22; it++) {
+        double m = (lo + hi) / 2;
+        if (!world_wire_point(w, sBase - dir * m, dir, q)) return false;
+        if (length(q - base) < L) lo = m; else hi = m;
+    }
+    world_wire_point(w, sBase - dir * (lo + hi) / 2, dir, tip);
+    return true;
+}
+
 static void build_fixtures(MeshBuilder& mb, const RouteData& rd, V3 anchor, double s0) {
     double s1 = s0 + SECTION_LEN;
     Col steel = rgb(0.30, 0.32, 0.33), copper = rgb(0.24, 0.20, 0.16), wood = rgb(0.30, 0.24, 0.18), rust = rgb(0.36, 0.25, 0.19);
@@ -874,70 +1025,75 @@ static void build_fixtures(MeshBuilder& mb, const RouteData& rd, V3 anchor, doub
         SWEEP_LAT = nullptr;
     } else {
         // Overhead, as period colour photographs of the Skokie Valley line show it: a wooden
-        // pole either side of the two tracks every 45 m, each with crossarms for the feeders
-        // near its top, and a span wire between the pair from which the trolley wires hang.
-        const double span = 45, latR = 3.6, latL = route_left(rd, s0) - 3.6, poleTop = WIRE_HEIGHT + 4.2;
-        for (int i = (int)m_floor(s0 / span) + 1; i * span <= s1; i++) {
-            double s = i * span;
-            Frame f = route_frame(rd, s), fp = route_frame(rd, s - span);
-            const double posts[2] = {latR, latL}, tracks[2] = {0.0, -TRACK_SPACING};
+        // pole either side of the tracks at each support (every 45 m on straight track, closer
+        // on curves), each with crossarms for the feeders near its top, and a span wire between
+        // the pair from which the trolley wires hang. Wire and messenger run straight from
+        // support to support; the messenger sags between them and hangers carry the wire.
+        const double poleTop = WIRE_HEIGHT + 4.2;
+        for (int k = wire_index(s0); k < NWIRE && WIRE_S[k] < s1; k++) {
+            double s = WIRE_S[k];
+            Frame f = route_frame(rd, s);
+            double latR = 3.6, latL = route_left(rd, s) - 3.6, sb = route_southbound(rd, s);
+            const double posts[2] = {latR, latL};
+            int ntr = m_abs(sb) > 0.5 ? 2 : 1;
             for (double lat : posts) {
                 V3 b = f.p + f.r * lat - anchor; b.y -= 0.8;
                 post(mb, b, poleTop + 0.8, 0.14, wood);
                 for (int arm = 0; arm < 2; arm++) {
                     V3 c = b + V3{0, poleTop + 0.3 - arm * 0.75, 0};
                     beam(mb, c - f.r * 1.15, c + f.r * 1.15, 0.07, 0.07, wood);
-                    if (s - span < third_rail_end() - 1) continue;
-                    V3 pb = fp.p + fp.r * lat - anchor + V3{0, poleTop - 0.5 - arm * 0.75, 0};
-                    for (int k = -1; k <= 1; k += 2) {                           // feeders, sagging from pole to pole
-                        V3 a0 = pb + fp.r * (k * 0.95) + V3{0, 0.1, 0}, a1 = c + f.r * (k * 0.95) + V3{0, 0.1, 0}, mid = (a0 + a1) * 0.5 + V3{0, -0.4, 0};
+                    if (k == 0) continue;
+                    Frame fp = route_frame(rd, WIRE_S[k - 1]);
+                    double latp = lat > 0 ? 3.6 : route_left(rd, WIRE_S[k - 1]) - 3.6;
+                    V3 pb = fp.p + fp.r * latp - anchor; pb.y -= 0.8; pb = pb + V3{0, poleTop + 0.3 - arm * 0.75, 0};
+                    for (int q = -1; q <= 1; q += 2) {                           // feeders, sagging from pole to pole
+                        V3 a0 = pb + fp.r * (q * 0.95) + V3{0, 0.1, 0}, a1 = c + f.r * (q * 0.95) + V3{0, 0.1, 0}, mid = (a0 + a1) * 0.5 + V3{0, -0.4, 0};
                         wire(mb, a0, mid, 0.012, copper); wire(mb, mid, a1, 0.012, copper);
                     }
                 }
             }
             wire(mb, f.p + f.r * latL - anchor + V3{0, WIRE_HEIGHT + 1.6, 0}, f.p + f.r * latR - anchor + V3{0, WIRE_HEIGHT + 1.6, 0}, 0.012, steel);
-            for (double lat : tracks) wire(mb, f.p + f.r * lat - anchor + V3{0, WIRE_HEIGHT + 1.6, 0}, f.p + f.r * lat - anchor + V3{0, WIRE_HEIGHT + 1.0, 0}, 0.010, steel);
-            if (s - span < s0 - 1e-6 && s0 > third_rail_end()) {}                 // wires from the bridge behind belong to this section too
-            Frame g = route_frame(rd, s - span);
-            if (s - span < third_rail_end() - 1) continue;
-            if (s - 2 * span < third_rail_end() - 1) {
+            for (int tr = 0; tr < ntr; tr++) { double lat = wire_lat(rd, s, tr); wire(mb, f.p + f.r * lat - anchor + V3{0, WIRE_HEIGHT + 1.6, 0}, f.p + f.r * lat - anchor + V3{0, WIRE_HEIGHT + 1.0, 0}, 0.010, steel); }
+            if (k == 0) {
                 // Where the wire begins it is dead-ended: each trolley wire and its messenger run
                 // back and up through strain insulators to a span wire between two anchor poles,
                 // the poles are guyed to the ground, and the feeders come down the first poles to
                 // a switch box and go underground (to the third rail's supply). Generic practice.
-                Frame an = route_frame(rd, s - span - 14), gy = route_frame(rd, s - span - 23);
+                Frame an = route_frame(rd, s - 14), gy = route_frame(rd, s - 23);
                 for (double lat : posts) {
                     V3 b = an.p + an.r * lat - anchor; b.y -= 0.8;
                     post(mb, b, poleTop + 0.8, 0.16, wood);
                     V3 top = b + V3{0, poleTop + 0.4, 0}, foot = gy.p + gy.r * (lat + (lat > 0 ? 1.5 : -1.5)) - anchor; foot.y -= 0.9;
                     wire(mb, top, foot, 0.014, steel);                                           // the guy
-                    V3 fb = g.p + g.r * lat - anchor;                                             // feeders down the first pole of the wire
-                    wire(mb, fb + g.r * (lat > 0 ? 0.2 : -0.2) + V3{0, poleTop - 0.4, 0}, fb + g.r * (lat > 0 ? 0.2 : -0.2) + V3{0, 0.4, 0}, 0.02, copper);
-                    post(mb, fb + g.r * (lat > 0 ? 0.45 : -0.45) + V3{0, -0.6, 0}, 1.9, 0.28, rgb(0.24, 0.27, 0.25));
+                    V3 fb = f.p + f.r * lat - anchor;                                             // feeders down the first pole of the wire
+                    wire(mb, fb + f.r * (lat > 0 ? 0.2 : -0.2) + V3{0, poleTop - 0.4, 0}, fb + f.r * (lat > 0 ? 0.2 : -0.2) + V3{0, 0.4, 0}, 0.02, copper);
+                    post(mb, fb + f.r * (lat > 0 ? 0.45 : -0.45) + V3{0, -0.6, 0}, 1.9, 0.28, rgb(0.24, 0.27, 0.25));
                 }
                 wire(mb, an.p + an.r * latL - anchor + V3{0, WIRE_HEIGHT + 2.0, 0}, an.p + an.r * latR - anchor + V3{0, WIRE_HEIGHT + 2.0, 0}, 0.014, steel);
-                for (double lat : tracks) {
+                for (int tr = 0; tr < ntr; tr++) {
+                    double lat = wire_lat(rd, s, tr);
                     V3 hold = an.p + an.r * lat - anchor + V3{0, WIRE_HEIGHT + 2.0, 0};
                     for (int m = 0; m < 2; m++) {
-                        V3 end = g.p + g.r * lat - anchor + V3{0, WIRE_HEIGHT + (m ? 1.0 : 0.0), 0};
+                        V3 end = f.p + f.r * lat - anchor + V3{0, WIRE_HEIGHT + (m ? 1.0 : 0.0), 0};
                         wire(mb, end, hold, 0.014, copper);
                         for (int q = 1; q <= 2; q++) { V3 c = end + (hold - end) * (q / 3.0), e = normalize(hold - end) * 0.25; beam(mb, c - e, c + e, 0.05, 0.05, rgb(0.30, 0.16, 0.10)); }      // strain insulators
                     }
                 }
+                continue;
             }
-            for (double lat : tracks) {
-                const int N = 6; V3 pm = {}, pc = {};
-                for (int k = 0; k <= N; k++) {
-                    double u = k / (double)N;
-                    Frame h = route_frame(rd, s - span + span * u);
-                    double sag = 4 * u * (1 - u);
-                    V3 m = h.p + h.r * lat - anchor + V3{0, WIRE_HEIGHT + 1.0 - 0.75 * sag, 0}, c = h.p + h.r * lat - anchor + V3{0, WIRE_HEIGHT, 0};
-                    if (k) { wire(mb, pm, m, 0.014, copper); wire(mb, pc, c, 0.016, copper); }
-                    if (k && k < N) wire(mb, m, c, 0.008, copper);                // hanger
-                    pm = m; pc = c;
+            for (int tr = 0; tr < ntr; tr++) {
+                V3 c0 = wire_at_support(rd, k - 1, tr) - anchor, c1 = wire_at_support(rd, k, tr) - anchor;
+                double len = length(c1 - c0), dip = 0.75 * m_min(1.0, len / WIRE_SPAN);
+                wire(mb, c0, c1, 0.016, copper);                                 // the contact wire, straight
+                int N = len > 30 ? 6 : len > 18 ? 4 : 2; V3 pm = c0 + V3{0, 1.0, 0};
+                for (int q = 1; q <= N; q++) {
+                    double u = q / (double)N;
+                    V3 c = c0 + (c1 - c0) * u, m = c + V3{0, 1.0 - dip * 4 * u * (1 - u), 0};
+                    wire(mb, pm, m, 0.014, copper);                              // the messenger, sagging in its own plane
+                    if (q < N) wire(mb, m, c, 0.008, copper);                    // hanger
+                    pm = m;
                 }
             }
-            (void)g;
         }
     }
     // the pole line along the left of the right of way: two crossarms and their wires.
@@ -1478,6 +1634,7 @@ static void build_tile(World& w, int ti, int tj) {
 
 void world_init(World& w, const RouteData& rd, const SceneData& sc) {
     AREAS = &sc;
+    wire_supports(rd);
     for (int i = 0; i < rd.nstops; i++) {
         if (!rd.stops[i].name) continue;
         if (same_name(rd.stops[i].name, "Kenosha")) CITY_S[0] = rd.stops[i].s;

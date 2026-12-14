@@ -346,23 +346,24 @@ for w, kind, width in road_ways:
     name = w['tags'].get('name')
     if kind > 2 or not name: continue
     if locate(w['xz'])[1].min() > 650: continue
-    segs.setdefault(name, []).append((w['xz'], w['tags'].get('bridge') not in (None, 'no')))
+    segs.setdefault(name, []).append((w['xz'], w['tags'].get('bridge') not in (None, 'no'), kind))
 paths = []
+path_kind = []
 for name, lst in segs.items():
-    lst = [(p, b) for p, b in lst]
+    lst = [(p, b, k) for p, b, k in lst]
     while lst:
-        p, b = lst.pop(0); chain = [(q[0], q[1], b) for q in p]
+        p, b, pk = lst.pop(0); chain = [(q[0], q[1], b) for q in p]
         grew = True
         while grew:
             grew = False
-            for i, (q, qb) in enumerate(lst):
+            for i, (q, qb, qk) in enumerate(lst):
                 head = np.array(chain[0][:2]); tail = np.array(chain[-1][:2])
                 if np.linalg.norm(q[0] - tail) < 1.5: chain += [(r[0], r[1], qb) for r in q[1:]]
                 elif np.linalg.norm(q[-1] - tail) < 1.5: chain += [(r[0], r[1], qb) for r in q[::-1][1:]]
                 elif np.linalg.norm(q[-1] - head) < 1.5: chain = [(r[0], r[1], qb) for r in q[:-1]] + chain
                 elif np.linalg.norm(q[0] - head) < 1.5: chain = [(r[0], r[1], qb) for r in q[::-1][:-1]] + chain
                 else: continue
-                lst.pop(i); grew = True; break
+                lst.pop(i); grew = True; pk = min(pk, qk); break
         # resample every 8 m
         out = [chain[0]]
         for a, b2 in zip(chain[:-1], chain[1:]):
@@ -371,7 +372,7 @@ for name, lst in segs.items():
         length = sum(math.hypot(b2[0] - a[0], b2[1] - a[1]) for a, b2 in zip(out[:-1], out[1:]))
         # (no traffic is run along a street our track lies in: the cars do not know to keep clear of trains)
         _od = locate(np.array([(q_[0], q_[1]) for q_ in out]))[1]
-        if length > 250 and (_od < 7.0).mean() < 0.25: paths.append(out)
+        if length > 250 and (_od < 7.0).mean() < 0.25: paths.append(out); path_kind.append(pk)
 
 _stage('areas, roads, paths')
 # ---- streets carried over our track ----
@@ -756,6 +757,65 @@ if school_polys:
 print('schoolyards:', len(school_polys), 'pitches:', sum(1 for a in areas if a[0] == 4))
 bcen = Near(np.array([b[7].mean(0) for b in blds if b[1] != GARAGE]), 45.0)
 def built_up(pts, reach): return bcen.dist(pts) < reach
+
+# ---- street intersections, and how they were controlled about 1950 ----
+# Where two streets of the map share a node. In built-up places (a dozen buildings within 100 m):
+# where two main streets (primary or secondary) cross, a traffic signal -- Chicago's of the time
+# stood on posts at the corners, with four-way heads; elsewhere stop signs on the lesser street
+# (the yellow octagon of before 1954), on both where two of a class meet without one through.
+# ASSUMED rules, after period practice; none on our track, on bridges or at a grade crossing.
+_bc_tree = cKDTree(np.array([b[7].mean(0) for b in blds if b[1] != GARAGE]))
+_rp_all = cKDTree(np.vstack([np.vstack([a_ + (b_ - a_) * t_ for a_, b_ in zip(r[4][:-1], r[4][1:]) for t_ in (0, 0.5)] + [r[4][-1]]) for r in roads if r[1] <= 3]))
+_nodes = {}
+for wi, (w, kind, width) in enumerate(road_ways):
+    if w['tags'].get('bridge') not in (None, 'no') or w['tags'].get('tunnel') not in (None, 'no'): continue
+    xz = w['xz']
+    for k_, q_ in enumerate(xz):
+        a_ = xz[max(k_ - 1, 0)]; b_ = xz[min(k_ + 1, len(xz) - 1)]; d_ = b_ - a_; l_ = np.linalg.norm(d_)
+        if l_ < 0.5: continue
+        _nodes.setdefault((round(q_[0], 1), round(q_[1], 1)), []).append((wi, kind, width, w['tags'].get('name') or ('#%d' % wi), d_ / l_))
+junctions = []          # (sec, x, z, ax, az, bx, bz, aw, bw, ctrl, stopA, stopB)
+for (x_, z_), mem in _nodes.items():
+    names = {m_[3] for m_ in mem}
+    if len(names) < 2: continue
+    c_ = np.array([x_, z_]); s_, d_ = locate(c_[None]); s_, d_ = float(s_[0]), float(d_[0])
+    if d_ < 14 or d_ > ROAD_REACH or on_railway(c_[None], 10.0)[0]: continue
+    if _rp_all.query(c_)[0] > 4: continue                                       # not a street the scene draws
+    mem = sorted(mem, key=lambda m_: m_[1]); A = mem[0]
+    B = max((m_ for m_ in mem if m_[3] != A[3]), key=lambda m_: abs(m_[4][0] * A[4][1] - m_[4][1] * A[4][0]))
+    if abs(B[4][0] * A[4][1] - B[4][1] * A[4][0]) < 0.5: continue               # meeting at a shallow angle: a fork, not a crossing
+    nb = len(_bc_tree.query_ball_point(c_, 100.0)); urban_ = nb >= 12
+    ctrl = 0; stopA = stopB = 0
+    if urban_:
+        if A[1] <= 1 and B[1] <= 1: ctrl = 2
+        else:
+            ctrl = 1
+            if B[1] > A[1]: stopB = 1
+            elif A[1] == B[1]: stopA = stopB = 1
+            else: stopA = 1
+    junctions.append((sec_of(s_), x_, z_, A[4][0], A[4][1], B[4][0], B[4][1], A[2] / 2, B[2] / 2, ctrl, stopA, stopB))
+junctions.sort()
+print('intersections: %d (%d with signals, %d with stop signs)' % (len(junctions), sum(1 for j_ in junctions if j_[9] == 2), sum(1 for j_ in junctions if j_[9] == 1)))
+_jtree = cKDTree(np.array([(j_[1], j_[2]) for j_ in junctions])) if junctions else None
+# traffic paths: how built-up each is (buildings within 120 m per 100 m of street), and the signals
+# and stop signs along it
+path_density = []; tctl = []        # tctl: (path, d, junction, axis, kind)
+_jarr = np.array([(j_[1], j_[2]) for j_ in junctions]) if junctions else np.zeros((0, 2))
+for pi_, pth in enumerate(paths):
+    q = np.array([(a_[0], a_[1]) for a_ in pth]); cum_ = np.concatenate([[0], np.cumsum(np.linalg.norm(np.diff(q, axis=0), axis=1))])
+    nb = len(set(i_ for lst_ in _bc_tree.query_ball_point(q[::6], 120.0) for i_ in lst_))
+    path_density.append(int(min(255, nb / max(cum_[-1] / 100.0, 1) * 8)))
+    if _jtree is None: continue
+    for k_, (pt, dd) in enumerate(zip(q, cum_)):
+        for ji in _jtree.query_ball_point(pt, 6.0):
+            j_ = junctions[ji]
+            if j_[9] == 0: continue
+            dirv = q[min(k_ + 1, len(q) - 1)] - q[max(k_ - 1, 0)]; dirv = dirv / max(np.linalg.norm(dirv), 1e-6)
+            axis = 0 if abs(dirv[0] * j_[3] + dirv[1] * j_[4]) >= abs(dirv[0] * j_[5] + dirv[1] * j_[6]) else 1
+            kind_ = 2 if j_[9] == 2 else (1 if (j_[10] if axis == 0 else j_[11]) else 0)
+            if kind_ and not any(t_[0] == pi_ and t_[2] == ji for t_ in tctl): tctl.append((pi_, float(dd), ji, axis, kind_))
+tctl.sort()
+print('traffic controls along the through streets: %d' % len(tctl))
 cand = []
 for sec, kind, flags, width, p in roads:
     if kind < 2 or flags: continue
@@ -780,6 +840,7 @@ keep = near_line.copy(); keep[near_line] = built_up(cand[near_line, :2], 42)
 allpts = Near(np.vstack([b[7] for b in blds] + [(b[7] + np.roll(b[7], -1, axis=0)) / 2 for b in blds]), 6.0)
 keep[keep] = allpts.dist(cand[keep, :2]) > 2.5
 keep &= ~in_area(cand[:, :2], (0, 1, 3, 4))                          # the open land has trees of its own, a schoolyard and a pitch none
+if _jtree is not None: keep &= _jtree.query(cand[:, :2])[0] > 16.0  # an intersection is clear of trees
 trees = [(sec_of(s), x, z, int(h * 2), int(rng.integers(0, 256))) for (x, z, h), s, k in zip(cand, ts, keep) if k]
 for kind, p in areas:                                                 # scattered, thicker in a cemetery
     if kind > 1: continue                                             # not in water, a schoolyard or a pitch
@@ -948,7 +1009,10 @@ with open(os.path.join(ROOT, 'src/gen/scene_howard_dempster.cpp'), 'w') as f:
     n = 0; recs = []
     for p in paths:
         f.write(' ' + ','.join('%.1f,%.1f,%d' % q for q in p) + ',\n'); recs.append((n, len(p))); n += len(p)
-    f.write('};\nstatic const ScenePath paths[] = {' + ''.join('{%d,%d},' % r for r in recs) + '};\n')
+    f.write('};\nstatic const ScenePath paths[] = {' + ''.join('{%d,%d,%d,%d},' % (r[0], r[1], path_kind[i_], path_density[i_]) for i_, r in enumerate(recs)) + '};\n')
+    f.write('static const SceneJunction junctions[] = {' + ''.join('{%.1ff,%.1ff,%.3ff,%.3ff,%.3ff,%.3ff,%.1ff,%.1ff,%d,%d,%d},' % j_[1:] for j_ in junctions) + '{0,0,1,0,0,1,0,0,0,0,0}};\n')
+    f.write('static const int junctionSec[] = {' + ','.join(map(str, index(junctions))) + '};\n')
+    f.write('static const SceneTCtl tctls[] = {' + ''.join('{%d,%.1ff,%d,%d,%d},' % t_ for t_ in tctl) + '{0,0,0,0,0}};\n')
     f.write('static const SceneLot lots[] = {' + ''.join('{%.1ff,%.1ff,%.3ff,%.3ff,%.1ff,%.1ff,%d,%d},' % l[1:] for l in lots) + '{0,0,1,0,0,0,0,0}};\n')
     f.write('static const int lotSec[] = {' + ','.join(map(str, index(lots))) + '};\n')
     f.write('static const SceneOver overs[] = {' + ''.join('{%.1f, %.4ff, %.4ff},' % o[:3] for o in overs) + '};\n')
@@ -963,7 +1027,7 @@ with open(os.path.join(ROOT, 'src/gen/scene_howard_dempster.cpp'), 'w') as f:
     f.write('static const SceneWaterTri wtris[] = {' + ''.join('{%.1ff,%.1ff,%.1ff,%.1ff,%.1ff,%.1ff,%d},' % t_[1:] for t_ in wtris) + '{0,0,0,0,0,0,0}};\n')
     f.write('static const int wtriSec[] = {' + ','.join(map(str, index(wtris))) + '};\n')
     f.write('\nextern const SceneData scene_howard_dempster = {\n  %d, roadSec, roads, rpts, bldSec, blds, bpts, treeSec, trees, %d, crossings,\n'
-            '  %d, stations, %d, signals, %d, paths, ppts, %d, overs, lotSec, lots,\n  %d, towers,\n  %d, areas, apts, stoneSec, stones,\n  wtriSec, wtris\n};\n' % (NSEC, len(cross), len(stations), len(signals), len(paths), len(overs), len(towers), len(areas)))
+            '  %d, stations, %d, signals, %d, paths, ppts, %d, overs, lotSec, lots,\n  %d, towers,\n  %d, areas, apts, stoneSec, stones,\n  wtriSec, wtris,\n  %d, junctions, junctionSec, %d, tctls\n};\n' % (NSEC, len(cross), len(stations), len(signals), len(paths), len(overs), len(towers), len(areas), len(junctions), len(tctl)))
 
 import collections
 # what tools/build_maps.py draws the route map from

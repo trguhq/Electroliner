@@ -637,3 +637,27 @@ traced elm groves and rows.
   Menomonee valley (left open: the river, coal docks and yards) and the 1951 yards: 1,852 more
   stand-ins with the first build. The curves of the junction about the roundabout at the south end
   of today's Sixth Street Viaduct (2002) and West Freshwater Way are left out.
+
+## Overhead wire and trolley poles (December 2026)
+
+- A trolley wire is strung under tension, so between two supports it runs straight. The
+  supports (a wooden pole each side of the tracks with a span wire between them) stand 45 m
+  apart on straight track and closer on curves: close enough that the middle of each straight
+  run stands no more than 0.18 m inside the curve (a chord of length L on radius R has a middle
+  ordinate of L²/8R), but never under 11 m apart. Period practice did the same with extra poles
+  and pull-offs; one Pacific Electric note has 150 ft spans cut to 60 ft even on a 1° curve.
+  The messenger sags between supports in the same vertical plane as the wire, and hangers
+  carry the wire from it.
+- A raised trolley pole is drawn each frame, not as part of the car. Its spring-loaded base
+  swivels both ways, so the pole trails behind its base and its shoe rides wherever the wire
+  is. The pole has a fixed length (Electroliner 4.25 m, coaches 4.38 m, both ASSUMED). The
+  simulation finds the point on the wire, behind the base, that lies exactly one pole length
+  from it. Where there is no wire (the third rail south of East Prairie Road), the coaches' rear
+  pole lies back on its hook; the Electroliner keeps both poles hooked down there, as before.
+- Intersections: from the map's road network, a junction of two or more named streets clear
+  of the track. Where the street is busy (at least 12 buildings within 100 m and both streets
+  through streets), it has corner-post traffic signals, as Chicago used about 1950: a post at
+  each corner with a head showing all four ways. Elsewhere the lesser street (or both, if they
+  are of a kind) has the yellow stop signs used before 1954. There are 150 signalled and 2,624
+  stop-sign junctions. Junctions in built-up places get a lamp at one corner, and no street
+  trees stand within 16 m of a junction. Colours of the signal posts and heads are ASSUMED.

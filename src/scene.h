@@ -16,7 +16,14 @@ enum { STATION_CUT, STATION_GRADE, STATION_MAIN, STATION_STOP, STATION_L, STATIO
 struct SceneOver { double s; float ux, uz; };            // a street carried over our track on a bridge
 struct SceneStation { double s; int kind; const char* name; };
 struct SceneSignal { double s; int number; };          // automatic block signals for our direction
-struct ScenePath { int first, n; };                    // a street that carries traffic: points are x, z, bridge flag
+// a street that carries traffic: points are x, z, bridge flag; kind 0 primary .. 2 tertiary; density 0-255:
+// how built up it is (buildings within 120 m, eight to the unit per 100 m of street)
+struct ScenePath { int first, n; unsigned char kind, density; };
+// a street intersection: centre, the main street's direction (a) and the cross street's (b), their half
+// widths; ctrl 0 none, 1 stop signs (on approaches along a if stopA, along b if stopB), 2 a traffic signal
+struct SceneJunction { float x, z, ax, az, bx, bz, aw, bw; unsigned char ctrl, stopA, stopB; };
+// where a traffic path meets a signal or a stop sign: d along the path; axis 0 (a) or 1 (b); kind 1 stop, 2 signal
+struct SceneTCtl { int path; float d; int junction; unsigned char axis, kind; };
 // a parking lot: centre, direction of its long side, half length and half width, cars standing in it
 struct SceneLot { float x, z, ux, uz, hl, hw; unsigned char ncars, seed; };
 struct SceneCrossing { double s; float ux, uz, width; const char* name; };
@@ -48,5 +55,7 @@ struct SceneData {
     int nareas; const SceneArea* areas; const float* apts;
     const int* stoneSec; const SceneStone* stones;
     const int* wtriSec; const SceneWaterTri* wtris;                       // wtriSec[nsec + 1]
+    int njunctions; const SceneJunction* junctions; const int* junctionSec;
+    int ntctls; const SceneTCtl* tctls;
 };
 extern const SceneData scene_howard_dempster;

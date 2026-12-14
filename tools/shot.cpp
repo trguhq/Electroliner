@@ -280,6 +280,19 @@ int main(int argc, char** argv) {
         {"mk9_marquette_interchange", 150250, 250, -250, 220, -250, -350, 0},
         {"mk10_national_to_michigan_down", 149750, 0, 40, 700, 40, 40, 0},
         {"mk5_mitchell_down", 147810, -200, 0, 320, 100, 0, 0},
+        {"ow1_curve_poles_side", 33330, 20, -16, 9, 20, 0, 6.3},
+        {"ow2_curve_wire_above", 33330, -20, 6, 26, 10, 1, 0},
+        {"ow3_sharp_curve_above", 64560, -20, 8, 30, 15, 0, 0},
+        {"ow4_pole_close", 33330, 8, -6, 8.5, 26, 0, 6.3},
+        {"ow5_pole_level", 33330, 11, -7, 6.6, 11, 2, 5.6},
+        {"ow6_pole_top", 33330, 11.5, -1.5, 14, 11, -0.5, 0},
+        {"ow7_sharp_pole_level", 64560, 11, -8, 6.6, 11, 2, 5.6},
+        {"ow8_sharp_top", 64560, 18, -3, 22, 18, 0, 0},
+        {"ow9_along_roof", 33330, 22, -1.5, 7.6, 4, 0, 6.0},
+        {"jx1_signal_19070", 19070, 22, 50, 6, 0, 59, 2.5},
+        {"jx2_signal_4415", 4415, 22, -38, 7, 0, -51, 2.5},
+        {"jx3_stop_73510", 73510, 18, 14, 4, 0, 25, 1.5},
+        {"jx4_stop_96825", 96825, 18, 16, 4, 0, 29, 1.5},
     };
     for (const Gp& k : gps) { if (skip(k.name)) continue;
         sim_configure(0, 3, 1950, 157, 10 * 3600, 1);

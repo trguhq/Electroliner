@@ -39,6 +39,9 @@ void world_set_season(World& w, Season s);                  // rebuilds everythi
 void world_init(World& w, const RouteData& rd, const SceneData& sc);
 // Load what is needed around distance s. maxBuilds limits work per call (0 = no limit).
 bool world_loaded_at(const World& w, double s);       // is the section at s built
+bool world_wire_point(const World& w, double s, int dir, V3& p);            // the trolley wire over the track a train running dir uses, at s
+bool world_pole_tip(const World& w, V3 base, double sBase, int dir, double L, V3& tip);   // where a trailing pole of length L from base meets the wire
+V3 world_signal_corner(const SceneJunction& J, int k);  // corner k (0..3) of a traffic signal's posts (y left 0)
 void world_update(World& w, double s, int maxBuilds);
 void world_reload(World& w);        // drop every section so it is rebuilt
 void world_free(World& w);
