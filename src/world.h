@@ -20,7 +20,7 @@ struct Season { int leaves; bool snow; double green; };     // green: how alive 
 Season season_of(int dayOfYear);                            // ASSUMED typical dates for the Chicago area
 
 struct Section { Mesh mesh, lights; V3 anchor; bool loaded; };     // lights: pools of lamplight, drawn after dark
-struct Tile { Mesh mesh; V3 anchor; bool loaded, near; };
+struct Tile { Mesh mesh; V3 anchor; bool loaded, near; signed char reach; };      // reach: 0 not yet measured, 1 within reach of the track, 2 too far ever to be drawn
 struct World {
     const RouteData* route;
     const SceneData* scene;

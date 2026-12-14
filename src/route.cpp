@@ -87,10 +87,44 @@ double grid_height(const RouteData& rd, double x, double z) {
 }
 
 void route_locate(const RouteData& rd, double x, double z, double& s, double& lat) {
+    // The nearest of every fourth point. Asked millions of times as the world is built, of a
+    // line 16,000 points long, so the answer is narrowed in three steps. (1) Of every 64th
+    // point, those that could lie next to the nearest: the true nearest is within 160 m along
+    // the line of a 64th point that is at most 160 m further off than the nearest 64th point.
+    // (2) That short list is kept for each 48 m cell of ground (a query anywhere in the cell
+    // adds at most twice the cell's half-diagonal, 34 m, to the bound). (3) Every fourth
+    // point round each of the listed ones.
+    const int C = 64, NC = 6, TAB = 16384; const double CELL = 48.0, HD = 34.0;
+    struct Cell { int cx, cz; short n; int c[NC]; };
+    static Cell tab[TAB]; static const RouteData* tabFor = nullptr;
+    if (tabFor != &rd) { for (int i = 0; i < TAB; i++) tab[i].n = -2; tabFor = &rd; }
+    int cx = (int)m_floor(x / CELL), cz = (int)m_floor(z / CELL);
+    Cell& ce = tab[((unsigned)(cx * 73856093) ^ (unsigned)(cz * 19349663)) & (TAB - 1)];
+    if (ce.n == -2 || ce.cx != cx || ce.cz != cz) {
+        double mx = (cx + 0.5) * CELL, mz = (cz + 0.5) * CELL, bc = 1e30;
+        for (int i = 0; i < rd.n; i += C) { double dx = rd.pts[i * 3] - mx, dz = rd.pts[i * 3 + 2] - mz, d = dx * dx + dz * dz; if (d < bc) bc = d; }
+        double lim = m_sqrt(bc) + C * rd.step * 0.5 + 2 * HD + 10; lim *= lim;
+        ce.cx = cx; ce.cz = cz; ce.n = 0;
+        for (int i = 0; i < rd.n; i += C) {
+            double dx = rd.pts[i * 3] - mx, dz = rd.pts[i * 3 + 2] - mz;
+            if (dx * dx + dz * dz > lim) continue;
+            if (ce.n < NC) ce.c[ce.n++] = i; else { ce.n = -1; break; }          // too many to keep: this cell is searched in full each time
+        }
+    }
     int best = 0; double bd = 1e30;
-    for (int i = 0; i < rd.n; i += 4) {
-        double dx = rd.pts[i * 3] - x, dz = rd.pts[i * 3 + 2] - z, d = dx * dx + dz * dz;
-        if (d < bd) { bd = d; best = i; }
+    auto round_ = [&](int c) {
+        int a = c - C < 0 ? 0 : c - C, b = c + C > rd.n - 1 ? rd.n - 1 : c + C;
+        for (int i = a - a % 4; i <= b; i += 4) {
+            double ex = rd.pts[i * 3] - x, ez = rd.pts[i * 3 + 2] - z, d = ex * ex + ez * ez;
+            if (d < bd) { bd = d; best = i; }
+        }
+    };
+    if (ce.n >= 0) for (int k = 0; k < ce.n; k++) round_(ce.c[k]);
+    else {
+        double bc = 1e30;
+        for (int i = 0; i < rd.n; i += C) { double dx = rd.pts[i * 3] - x, dz = rd.pts[i * 3 + 2] - z, d = dx * dx + dz * dz; if (d < bc) bc = d; }
+        double lim = m_sqrt(bc) + C * rd.step * 0.5 + 10; lim *= lim;
+        for (int c = 0; c < rd.n; c += C) { double dx = rd.pts[c * 3] - x, dz = rd.pts[c * 3 + 2] - z; if (dx * dx + dz * dz <= lim) round_(c); }
     }
     int lo = best - 4 < 0 ? 0 : best - 4, hi = best + 4 > rd.n - 1 ? rd.n - 1 : best + 4;
     bd = 1e30;

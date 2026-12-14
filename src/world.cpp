@@ -1434,11 +1434,13 @@ void world_update(World& w, double s, int maxBuilds) {
             double d = m_sqrt((cx - here.x) * (cx - here.x) + (cz - here.z) * (cz - here.z));
             if (t.loaded && d > FAR_RADIUS + size) { mesh_free(t.mesh); t.loaded = false; w.tilesLoaded--; continue; }
             if (t.loaded || d > FAR_RADIUS || (maxBuilds && builds >= maxBuilds * 2)) continue;
+            if (t.reach == 2) continue;                       // measured once: a tile's distance from the track does not change
             double ts, lat;
             route_locate(*w.route, cx, cz, ts, lat);
             V3 np = route_frame(*w.route, m_clamp(ts, 0, route_length(*w.route))).p;
             double dt = m_sqrt((cx - np.x) * (cx - np.x) + (cz - np.z) * (cz - np.z));
-            if (dt > FAR_REACH + size * 0.71) continue;
+            if (dt > FAR_REACH + size * 0.71) { t.reach = 2; continue; }
+            t.reach = 1;
             t.near = dt < size * 0.71 + 60;
             build_tile(w, ti, tj); builds++;
         }

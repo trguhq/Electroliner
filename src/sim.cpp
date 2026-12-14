@@ -519,7 +519,14 @@ static void build_stations(const World& w) {
             for (double wz = -hz + 1.4; wz < hz - 1.0; wz += 2.2) mb.quad(P(-hx - 0.04, 0.9, wz + 0.5), P(-hx - 0.04, 0.9, wz - 0.5), P(-hx - 0.04, 2.2, wz - 0.5), P(-hx - 0.04, 2.2, wz + 0.5), rgb(0.20, 0.24, 0.27));
             V3 c = fh.p + fh.r * 26;
             SceneLot lot = {(float)c.x, (float)c.z, (float)fh.t.x, (float)fh.t.z, 20, 9, 5, 77};
-            lot_emit(mb, w, lot, anchor);
+            // (not where the line curves round in front of it, as at North Chicago Junction: the lot must lie clear of the tracks)
+            bool clearOfTrack = true;
+            for (int ca = -1; ca <= 1; ca++) for (int cb = -1; cb <= 1; cb += 2) {
+                V3 q = c + fh.t * (ca * 20.0) + fh.r * (cb * 9.0); double qs, ql;
+                route_locate(rd, q.x, q.z, qs, ql);
+                if (ql < 9 && ql > -(TRACK_SPACING + 9)) clearOfTrack = false;
+            }
+            if (clearOfTrack) lot_emit(mb, w, lot, anchor);
             continue;
         }
         bool cut = st.kind == STATION_CUT;

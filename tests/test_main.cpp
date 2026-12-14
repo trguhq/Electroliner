@@ -310,9 +310,35 @@ static void test_segment(int from, int to) {
     printf("segment %d to %d: %.0f m in %.0f s, top speed %.0f mph\n", from, to, fabs(tr.s - start), t, vmax / 0.44704);
 }
 
+// `test perf`: how long each 200 m section of the world takes to build (the hitch a player
+// feels when one is built during a frame), and how big it is. Native times: the browser is slower.
+#include <time.h>
+static void perf_sections() {
+    sim_init();
+    Sim& s = sim_get();
+    const RouteData& rd = route_howard_dempster;
+    int n = s.world.nsections; double worst = 0, total = 0; int over = 0;
+    struct Row { double ms; int idx, tris; } top[12] = {};
+    for (int i = 0; i < n; i++) {
+        double at = (i + 0.5) * SECTION_LEN;
+        if (at > route_length(rd)) break;
+        world_update(s.world, at, 0);                       // everything around is there...
+        Section& sec = s.world.sections[i];
+        if (sec.loaded) { mesh_free(sec.mesh); mesh_free(sec.lights); sec.loaded = false; s.world.loadedCount--; }
+        clock_t c0 = clock();
+        world_update(s.world, at, 1);                       // ...and this one is built alone, timed
+        double ms = (clock() - c0) * 1000.0 / CLOCKS_PER_SEC;
+        total += ms; if (ms > worst) worst = ms; if (ms > 25) over++;
+        int tris = sec.mesh.nOpaque / 3 + sec.mesh.nBlend / 3;
+        for (int k = 0; k < 12; k++) if (ms > top[k].ms) { for (int j = 11; j > k; j--) top[j] = top[j - 1]; top[k] = {ms, i, tris}; break; }
+    }
+    printf("sections: %d, mean %.1f ms, worst %.1f ms, %d over 25 ms\n", n, total / n, worst, over);
+    for (int k = 0; k < 12; k++) printf("  section %3d (s = %5.0f m): %6.1f ms, %d triangles\n", top[k].idx, top[k].idx * SECTION_LEN, top[k].ms, top[k].tris);
+}
 int main(int argc, char** argv) {
     // `test quick`: everything but the long drives (a minute or so). The full run drives the
     // whole line both ways and is for changes to the track, the scene data or the streaming.
+    if (argc > 1 && argv[1][0] == 'p') { perf_sections(); return 0; }
     if (argc > 3) {                                   // test segment FROM TO
         test_segment(atoi(argv[2]), atoi(argv[3])); test_segment(atoi(argv[3]), atoi(argv[2]));
         printf("%d checks, %d failed (segment)\n", checks, fails);
