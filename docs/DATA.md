@@ -595,3 +595,19 @@ Further south the tool reads frame BWQ-8-55 (18th to about 43rd Street; fitted t
 corners, errors under 6 m: `data/georef/ilhap_1938_bwq08055.json`) and fills the blocks down to about
 39th Street; where both frames cover a lot, frame 55 is read. Each frame's thresholds are set from the
 standing buildings it covers. With both frames: 2,710 stand-ins, 839 of them stores.
+
+## The rail yards west of State Street about Roosevelt Road
+
+On the 1938 frame everything west of State from Polk Street to 16th Street is railroad: Dearborn
+Station's approach tracks and coach yards between Clark and State, freight houses and tracks west
+of Clark to the river, and the curves of the lines along the river south of Roosevelt Road.
+Dearborn Park and River City were built over them after 1950. `tools/build_yards_1950.py` writes
+their outlines, traced on the frame, to `data/yards_1950.json`:
+
+- the scene draws them on cinders and leaves out today's streets on them (but for Roosevelt, Clark,
+  State and Polk) and every building there without a year of 1950 or before;
+- `tools/build_branches.py` lays the Dearborn Station yards and the tracks west of Clark as a
+  diagonal ladder with a stub off each of its points (track count and spacing ESTIMATED);
+- six long freight houses seen on the frame are drawn as one-storey buildings;
+- the South Side stand-ins (`tools/build_south_side_blocks.py`) now run north to Congress Street,
+  clear of these yards and of Grant Park.

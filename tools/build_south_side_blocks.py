@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Rebuild the blocks beside the South Side 'L' south of Roosevelt Road that are gone since 1950.
+"""Rebuild the blocks beside the South Side 'L' from Congress Street south that are gone since 1950.
 
 Most of today's buildings between Roosevelt Road and about 25th Street went up after 1950 (Dearborn
 Park, Central Station, the Prairie District), so the scene keeps few there. The Cook County air
@@ -29,7 +29,7 @@ cos = math.cos(math.radians(meta['lat0']))
 def proj(lat, lon): return (math.radians(lon - meta['lon0']) * meta['RN'] * cos, -math.radians(lat - meta['lat0']) * meta['RM'])
 def unproj(x, z): return (meta['lat0'] + math.degrees(-z / meta['RM']), meta['lon0'] + math.degrees(x / (meta['RN'] * cos)))
 ltree = cKDTree(line)
-S0, S1 = 2500.0, 7700.0            # along the line: from about 39th Street to Roosevelt Road
+S0, S1 = 2500.0, 8950.0            # along the line: from about 39th Street to Congress Street
 REACH = 520.0                       # as far from the line as the scene draws buildings here
 STREETS = {'primary': 15, 'secondary': 13, 'tertiary': 11, 'residential': 9, 'unclassified': 9}
 
@@ -53,6 +53,18 @@ for fn, yards in FRAMES:
     mean = uniform_filter(a, R); spread = np.sqrt(np.maximum(uniform_filter(a * a, R) - mean * mean, 0))
     dark = uniform_filter((a < mean - 25).astype(np.float32), R)
     frames.append({'Hi': Hi, 'shape': a.shape, 'spread': spread, 'dark': dark, 'yards': yards})
+# the 1950 rail yards (data/yards_1950.json) and, north of Roosevelt Road, Grant Park east of
+# Michigan Avenue's kerb: no stand-ins there
+_y50 = [np.array([proj(a_, b_) for a_, b_ in y_['poly']]) for y_ in json.load(open(os.path.join(ROOT, 'data/yards_1950.json')))['yards']]
+def _inside(poly, pt):
+    x, z = pt; n = len(poly); c = False
+    for i in range(n):
+        (x1, z1), (x2, z2) = poly[i], poly[(i + 1) % n]
+        if (z1 > z) != (z2 > z) and x < x1 + (z - z1) * (x2 - x1) / (z2 - z1): c = not c
+    return c
+def excluded(lat, lon):
+    if lat > 41.8665 and lon > -87.6243: return True
+    pt = proj(lat, lon); return any(_inside(q_, pt) for q_ in _y50)
 def photo(lat, lon, only=None):
     """(frame index, spread, dark, in a yard) from the first frame that covers the point, or None"""
     for k, f in enumerate(frames):
@@ -137,7 +149,7 @@ for p, w, arterial in sorted(streets, key=lambda s_: not s_[2]):              # 
                     poly = np.array([c + u * sx * wide / 2 + n * sz * deep / 2 for sx, sz in ((-1, -1), (1, -1), (1, 1), (-1, 1))])
                     if not free(poly): continue
                     ph = photo(*unproj(*c))
-                    if ph is None or ph[3]: continue
+                    if ph is None or ph[3] or excluded(*unproj(*c)): continue
                     tried += 1
                     if ph[1] < SPREAD[ph[0]] or ph[2] < DARK[ph[0]]: dull += 1; continue
                     i0, i1 = int(poly[:, 1].min() - z0) - 1, int(poly[:, 1].max() - z0) + 2; j0, j1 = int(poly[:, 0].min() - x0) - 1, int(poly[:, 0].max() - x0) + 2

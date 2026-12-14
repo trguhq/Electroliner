@@ -74,6 +74,9 @@ GP_SHORE = [g_ for g_ in GP_GROUNDS if g_['kind'] == 'shore' and ('Lake Michigan
 # where Grant Park was open ground in 1950: its ball fields, plazas, the fountain's table, the rail
 # cut and yard, the parking lot (no scattered trees there), and its elm groves (set close)
 GP_OPEN_XZ = [np.array([proj(a_, b_) for a_, b_ in g_['poly']]) for g_ in GP_GROUNDS if g_['kind'] in ('plaza', 'rail_yard') or (g_['kind'] == 'lawn' and any(k_ in g_['name'] for k_ in ('Field', 'fields', 'tennis')))]
+# the rail yards west of State about Roosevelt Road in 1950 (data/yards_1950.json)
+YARDS50 = json.load(open(os.path.join(ROOT, 'data/yards_1950.json')))
+YARDS50_XZ = [np.array([proj(a_, b_) for a_, b_ in y_['poly']]) for y_ in YARDS50['yards']]
 GP_GROVES_XZ = [np.array([proj(a_, b_) for a_, b_ in g_['poly']]) for g_ in GP_GROUNDS if g_['kind'] == 'trees']
 def locate(pts):
     """distance along the track and distance from it, for an array of (x, z)"""
@@ -130,6 +133,7 @@ for g_ in GP_GROUNDS:
 # put first so that they win over any park outline beneath them
 for g_ in GP_GROUNDS:
     if g_['kind'] in ('rail_yard', 'plaza'): areas.insert(0, (3, np.array([proj(a_, b_) for a_, b_ in g_['poly']])))
+for q_ in YARDS50_XZ: areas.insert(0, (3, q_))
 for ring_ in GRANT_PARK['parks']:
     p = np.array([proj(a_, b_) for a_, b_ in ring_])
     if len(p) > 60: p = p[::max(1, len(p) // 60)]
@@ -195,6 +199,7 @@ for w in ways.values():
     if t.get('junction') in ('roundabout', 'circular'): continue      # modern: the one beside the line is at the foot of the Sixth Street Viaduct of 2002 (the 1908 viaduct crossed the valley straight)
     _la, _lo = unproj(*w['xz'][len(w['xz']) // 2])
     if any(inside(np.array([proj(a_, b_) for a_, b_ in g_['poly']]), w['xz'][len(w['xz']) // 2])[0] for g_ in GP_SHORE): continue   # on land made since 1950
+    if any(inside(q_, w['xz'][len(w['xz']) // 2])[0] for q_ in YARDS50_XZ) and not any(k_ in (t.get('name') or '') for k_ in YARDS50['streets_kept']): continue   # laid over the yards since 1950
     if YARD_BOX[0] < _la < YARD_BOX[2] and YARD_BOX[1] < _lo < YARD_BOX[3] and (not any(k_ in (t.get('name') or '') for k_ in YARD_STREETS)
             or (t.get('name') or '').startswith('Lower') or t.get('tunnel') not in (None, 'no')): continue   # laid over the Illinois Central yard since 1950
     s, d = locate(w['xz'])
@@ -669,10 +674,17 @@ for w, c, s, d, onr in zip(cands, cen, bs, bd, brail):
     lat, lon = unproj(c[0], c[1])
     rows.append((w['id'], '%.6f' % lat, '%.6f' % lon, year or '', cls, TYPE_NAMES[typ], levels, int(area), conf,
                  why or ('kept' if conf else ('dropped: built %d' % year if year else 'dropped: no year, district not built up by 1950'))))
+    if conf and not (year and year <= CUTOFF_YEAR) and any(inside(q_, c)[0] for q_ in YARDS50_XZ):
+        conf, why = 0, 'dropped: on the rail yards west of State of 1950, built since'
+        rows[-1] = rows[-1][:8] + (0, why)
     if conf and not year and GRANT_PARK_BOX[0] < lat < GRANT_PARK_BOX[2] and GRANT_PARK_BOX[1] < lon < GRANT_PARK_BOX[3]:
         conf, why = 0, 'dropped: in Grant Park or the Illinois Central yard, no year (park buildings of 1950 are modelled by hand)'
         rows[-1] = rows[-1][:8] + (0, why)
     if conf: blds.append((sec_of(s), typ, levels, material, conf, year, zlib.crc32(str(w['id']).encode()) & 0xffff, p))
+for i_, sh_ in enumerate(YARDS50['sheds']):                                   # the yards' freight houses
+    p = np.array([proj(*v) for v in sh_['poly']]); c = p.mean(0); s_ = float(locate(c)[0][0]); lat, lon = unproj(c[0], c[1])
+    rows.append((-(90000 + i_), '%.6f' % lat, '%.6f' % lon, '', '', TYPE_NAMES[INDUSTRIAL], 1, int(poly_area(p)), 2, 'stand-in: freight house on the 1938 air photograph'))
+    blds.append((sec_of(s_), INDUSTRIAL, 1, 0, 2, 1938, zlib.crc32(('shed %d' % i_).encode()) & 0xffff, p))
 _nrec = 0
 # and the South Side 'L' south of Roosevelt Road, from the 1938 Cook County air photograph (tools/build_south_side_blocks.py)
 _chi_s = os.path.join(ROOT, 'data/reconstructed_chi_south.json')
