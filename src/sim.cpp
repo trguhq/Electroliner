@@ -817,9 +817,9 @@ void sim_draw(int w, int h) {
     for (int i = 0; i < TRAIN_TRUCKS - 1; i++) {
         Placement p = train_body_placement(t, rd, i);
         if (inside) {                                                // from inside: the interior, and the cab, not the shell
-            draw(v, g->meshes.interior[i], p, false, DRAW_INDOOR);
+            draw(v, g->meshes.interior[i], p, false, DRAW_INDOOR | DRAW_DIM);
             if (n < 126) items[n++] = {&g->meshes.interior[i], p, length(p.o - eye) * 0.001};
-            if (i == 0) { draw(v, g->meshes.cab, p, false); if (n < 126) items[n++] = {&g->meshes.cab, p, 0}; }
+            if (i == 0) { draw(v, g->meshes.cab, p, false, DRAW_DIM); if (n < 126) items[n++] = {&g->meshes.cab, p, 0}; }
             continue;
         }
         draw(v, g->meshes.interior[i], p, false, DRAW_INDOOR);       // seen through the windows

@@ -316,6 +316,16 @@ def main():
         pit = np.convolve(pit, np.ones(7), 'same') > 0
         rail[pit] = np.interp(idx[pit], idx[~pit], rail[~pit])
         masked |= pit
+    # The steel structure stands a fixed height over the street, whatever the ground does (it
+    # rises toward Belmont): rails 6.4 m above street level, which leaves the usual 4 m or so
+    # under the girders. ASSUMED figure. The street is read from the elevation data as the
+    # lower quartile over 160 m, so that what is left of banks and buildings does not count.
+    # The fill that is no longer there (Lawrence to north of Bryn Mawr) is put back at 5.3 m.
+    street = np.array([np.percentile(raw[max(0, i - 16):i + 17], 25) for i in range(n)])
+    steel = S < lawrence + 60
+    rail[steel] = np.maximum(rail[steel], street[steel] + 6.4 - 0.55)
+    fill = (S >= lawrence + 60) & (S < refill[1])
+    if fill.any(): rail[fill] = np.maximum(rail[fill], np.minimum(street[fill], np.percentile(street[fill], 30)) + 5.3 - 0.55)      # (near its north end the 'street' is the surviving bank)
     # vertical curves: Gaussian, sigma 40 m
     kv = np.exp(-0.5 * (np.arange(-24, 25) * STEP / 40.0) ** 2); kv /= kv.sum()
     q = np.concatenate([np.full(24, rail[0]), rail, np.full(24, rail[-1])])
@@ -392,5 +402,7 @@ def main():
     hd = np.unwrap(np.arctan2(tan[:, 0], tan[:, 1])); curv = np.abs(np.gradient(hd, STEP))
     print('tightest radius %.0f m at s=%.0f' % (1 / curv.max(), S[curv.argmax()]))
     print('masked stations', int(masked.sum()))
+    low = [(round(float(S[i])), round(float(rail[i] - street[i]), 1)) for i in range(0, n, 10) if masked[i] and S[i] < HOWARD and rail[i] - street[i] < 4.6]
+    print('rails less than 4.6 m over the street south of Howard:', low[:12])
 
 main()

@@ -7,7 +7,7 @@
   have rebuilt `web/electroliner.wasm`. Run the full `make test` (it drives the whole line both
   ways, 15 minutes) only after changes to the track, the scene data or the streaming of the
   world; the project owner asked not to wait for it on every push. A new segment of line
-  should be fully tested by driving that segment both ways; there is no need to drive the
+  should be fully tested by driving that segment both ways (`make segment FROM=0 TO=1`); there is no need to drive the
   whole line again for it.
 - **Publishing:** GitHub Pages deploys `web/` on every push to `main`. Work is committed on
   `claude/running-skeleton` and `main` is fast-forwarded to it. No pull requests unless asked.

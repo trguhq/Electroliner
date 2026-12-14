@@ -1,6 +1,7 @@
 # Electroliner - North Shore Line simulator
 #   make         build web/electroliner.wasm
 #   make check   the quick tests (about a minute): do this before every push
+#   make segment FROM=0 TO=1   drive one segment both ways between two stops (by index along the line): for a new segment
 #   make test    the full tests, driving the whole line both ways (15 minutes): after changes to track, scene data or streaming
 #   make shots   render views to build/shots/*.png with the software backend
 #   make serve   serve web/ on http://localhost:8080
@@ -49,6 +50,10 @@ test: build/test
 # the quick check: everything but the long drives
 check: build/test
 	./build/test quick
+
+# one segment driven both ways between two stops: make segment FROM=0 TO=1
+segment: build/test
+	./build/test segment $(FROM) $(TO)
 
 shots: build/shot
 	@mkdir -p build/shots

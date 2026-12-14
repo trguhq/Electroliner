@@ -17,7 +17,7 @@ int main(int argc, char** argv) {
         {"c5_granville_cab", 3200 + WS - HW, CAM_CAB, 20}, {"c6_loyola_curve_high", 4400 + WS - HW, CAM_HIGH, 20}, {"c7_morse_side", 5200 + WS - HW, CAM_SIDE, 20}, {"c8_jarvis_cab", 5950 + WS - HW, CAM_CAB, 20},
         {"c9_howard_cab", 6480 + WS - HW, CAM_CAB, 10}, {"c10_howard_high", 6700 + WS - HW, CAM_HIGH, 10}, {"c11_howard_junction_cab", 6640 + WS - HW, CAM_CAB, 10}, {"c12_berwyn_broad", 1700 + WS - HW, CAM_BROAD, 20}, {"k1_skyline_from_wilson_rear", 300 + WS - HW, CAM_FRONT, 10},
         {"d1_belmont_cab", 110 - HW, CAM_CAB, 0}, {"d2_belmont_high", 380 - HW, CAM_HIGH, 12}, {"d3_addison_side", 1000 - HW, CAM_SIDE, 15}, {"d4_sheridan_curve_high", 1900 - HW, CAM_HIGH, 8},
-        {"d5_structure_broad", 2400 - HW, CAM_BROAD, 15}, {"d6_irving_park_cab", 1500 - HW, CAM_CAB, 12},
+        {"d5_structure_broad", 2400 - HW, CAM_BROAD, 15}, {"d6_irving_park_cab", 1500 - HW, CAM_CAB, 12}, {"d7_belmont_street_side", 300 - HW, CAM_BROAD, 8}, {"d8_addison_high", 900 - HW, CAM_HIGH, 12},
         {"01_howard_cab", 60, CAM_CAB, 0},          {"02_evanston_cut_cab", 1200, CAM_CAB, 20},
         {"03_evanston_high", 1900, CAM_HIGH, 25},   {"04_channel_bridge_high", 3150, CAM_HIGH, 25},
         {"05_crawford_crossing_cab", 4540, CAM_CAB, 20}, {"06_kostner_high", 5300, CAM_HIGH, 20},

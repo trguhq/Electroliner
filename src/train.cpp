@@ -691,32 +691,38 @@ static Mesh build_interior(int i) {
     if (endCar) {
         // in the section's own terms: e from its nose, x to its own right
         auto Q = [&](double x, double y, double e) { return P(flip * x, y, D(e)); };
+        // The motorman's compartment is kept dark (he must see out at night): everything inside
+        // it is drawn in deep shade, whatever the car's own lighting is doing.
+        const double CABDIM = 0.22;
         for (int pass = 0; pass < 2; pass++) {
             double ee = 2.14 + (pass ? 0.03 : -0.03); V3 to = Q(0.6, 2.3, ee + (pass ? 1.0 : -1.0));
-            face(Q(0.03, IN_FLOOR, ee), Q(IN_HW, IN_FLOOR, ee), Q(IN_HW, IN_CEIL, ee), Q(0.03, IN_CEIL, ee), part, to);          // behind the motorman
+            face(Q(0.03, IN_FLOOR, ee), Q(IN_HW, IN_FLOOR, ee), Q(IN_HW, IN_CEIL, ee), Q(0.03, IN_CEIL, ee), pass ? part : scale(part, CABDIM), to);          // behind the motorman
             double xx = 0.03 + (pass ? 0.025 : -0.025); V3 tx = Q(xx + (pass ? 1.0 : -1.0), 2.3, 1.4);
-            face(Q(xx, IN_FLOOR, 0.62), Q(xx, IN_FLOOR, 2.14), Q(xx, IN_CEIL, 2.14), Q(xx, IN_CEIL, 0.62), part, tx);              // between the cab and the front seat
+            face(Q(xx, IN_FLOOR, 0.62), Q(xx, IN_FLOOR, 2.14), Q(xx, IN_CEIL, 2.14), Q(xx, IN_CEIL, 0.62), pass ? scale(part, CABDIM) : part, tx);            // between the cab and the front seat
         }
         // the compartment's door, in the partition beside the front seat
         box(mb, Q(-0.005, IN_FLOOR + 0.04, 1.30) + V3{-0.004, 0, 0}, Q(-0.005, IN_FLOOR + 1.95, 1.98) + V3{0.004, 0, 0}, scale(part, 0.86));
-        // floor, ceiling and the walls below and above the windows, out to the nose
+        // floor, ceiling and the walls below and above the windows, out to the nose: the passengers' half, and the cab's
         const double en[5] = {0.50, 0.90, 1.30, 1.80, 2.34}, wn[5] = {0.78, 1.05, 1.20, 1.26, IN_HW};
         V3 nroom = Q(0, 2.3, 1.5);
-        for (int k = 0; k < 4; k++) {
-            face(Q(-wn[k], IN_FLOOR, en[k]), Q(wn[k], IN_FLOOR, en[k]), Q(wn[k + 1], IN_FLOOR, en[k + 1]), Q(-wn[k + 1], IN_FLOOR, en[k + 1]), lino, nroom);
-            bool high = en[k] >= 1.29;                                           // the front leans back: above the windows the car begins further in
-            if (high) face(Q(-wn[k], IN_CEIL - 0.03, en[k]), Q(wn[k], IN_CEIL - 0.03, en[k]), Q(wn[k + 1], IN_CEIL - 0.03, en[k + 1]), Q(-wn[k + 1], IN_CEIL - 0.03, en[k + 1]), ceil, nroom);
-            for (int sd = -1; sd <= 1; sd += 2) {
-                face(Q(sd * wn[k], IN_FLOOR, en[k]), Q(sd * wn[k + 1], IN_FLOOR, en[k + 1]), Q(sd * wn[k + 1], WIN_Y0, en[k + 1]), Q(sd * wn[k], WIN_Y0, en[k]), wallLo, nroom);
-                if (high) face(Q(sd * wn[k], WIN_Y1, en[k]), Q(sd * wn[k + 1], WIN_Y1, en[k + 1]), Q(sd * wn[k + 1], IN_CEIL - 0.03, en[k + 1]), Q(sd * wn[k], IN_CEIL - 0.03, en[k]), wallHi, nroom);
+        for (int half = 0; half < 2; half++) {
+            double dim = half ? CABDIM : 1.0, sd = half ? 1 : -1;                    // half 1: the cab, on the section's right
+            auto X = [&](int k) { return half ? wn[k] : -wn[k]; };
+            double xin = 0.03;
+            for (int k = 0; k < 4; k++) {
+                face(Q(xin, IN_FLOOR, en[k]), Q(X(k), IN_FLOOR, en[k]), Q(X(k + 1), IN_FLOOR, en[k + 1]), Q(xin, IN_FLOOR, en[k + 1]), scale(lino, half ? 0.6 : 1.0), nroom);
+                bool high = en[k] >= 1.29;                                           // the front leans back: above the windows the car begins further in
+                if (high) face(Q(xin, IN_CEIL - 0.03, en[k]), Q(X(k), IN_CEIL - 0.03, en[k]), Q(X(k + 1), IN_CEIL - 0.03, en[k + 1]), Q(xin, IN_CEIL - 0.03, en[k + 1]), scale(ceil, dim), nroom);
+                face(Q(sd * wn[k], IN_FLOOR, en[k]), Q(sd * wn[k + 1], IN_FLOOR, en[k + 1]), Q(sd * wn[k + 1], WIN_Y0, en[k + 1]), Q(sd * wn[k], WIN_Y0, en[k]), scale(wallLo, dim), nroom);
+                if (high) face(Q(sd * wn[k], WIN_Y1, en[k]), Q(sd * wn[k + 1], WIN_Y1, en[k + 1]), Q(sd * wn[k + 1], IN_CEIL - 0.03, en[k + 1]), Q(sd * wn[k], IN_CEIL - 0.03, en[k]), scale(wallHi, dim), nroom);
             }
+            face(Q(xin, IN_FLOOR, en[0]), Q(X(0), IN_FLOOR, en[0]), Q(X(0), WIN_Y0, en[0]), Q(xin, WIN_Y0, en[0]), scale(wallLo, dim), nroom);      // under the windscreen
+            face(Q(xin, WIN_Y1, 0.95), Q(sd * 1.02, WIN_Y1, 0.95), Q(sd * 1.20, IN_CEIL - 0.03, 1.30), Q(xin, IN_CEIL - 0.03, 1.30), scale(wallHi, dim), nroom);     // the header above the windscreen, leaning back with the front
         }
-        face(Q(-wn[0], IN_FLOOR, en[0]), Q(wn[0], IN_FLOOR, en[0]), Q(wn[0], WIN_Y0, en[0]), Q(-wn[0], WIN_Y0, en[0]), wallLo, nroom);      // under the windscreen
-        face(Q(-1.02, WIN_Y1, 0.95), Q(1.02, WIN_Y1, 0.95), Q(1.20, IN_CEIL - 0.03, 1.30), Q(-1.20, IN_CEIL - 0.03, 1.30), wallHi, nroom);     // the header above the windscreen, leaning back with the front
         // the motorman's seat and brake stand, so the cab is not empty from outside
-        box(mb, Q(0.58, IN_FLOOR + 0.47, 1.40) - V3{0, 0, 0}, Q(1.02, IN_FLOOR + 0.57, 1.84), rgb(0.62, 0.52, 0.38));
-        box(mb, Q(0.60, IN_FLOOR + 0.70, 1.80), Q(1.00, IN_FLOOR + 1.05, 1.88), rgb(0.62, 0.52, 0.38));
-        box(mb, Q(0.93, IN_FLOOR, 0.70), Q(1.05, IN_FLOOR + 0.42, 0.85), rgb(0.82, 0.80, 0.71));
+        box(mb, Q(0.58, IN_FLOOR + 0.47, 1.40), Q(1.02, IN_FLOOR + 0.57, 1.84), scale(rgb(0.62, 0.52, 0.38), 0.35));
+        box(mb, Q(0.60, IN_FLOOR + 0.70, 1.80), Q(1.00, IN_FLOOR + 1.05, 1.88), scale(rgb(0.62, 0.52, 0.38), 0.35));
+        box(mb, Q(0.93, IN_FLOOR, 0.70), Q(1.05, IN_FLOOR + 0.42, 0.85), scale(rgb(0.82, 0.80, 0.71), 0.35));
         if (rear) partition(d0, -IN_HW, IN_HW, true);
     } else partition(d0, -IN_HW, IN_HW, true);
     if (!rear)     partition(d1, -IN_HW, IN_HW, true);
@@ -799,6 +805,11 @@ static Mesh build_interior(int i) {
     // would light out of doors.
     for (int k = 0; k < mb.v.n; k++) {
         V3 n = normalize(V3{mb.v[k].n[0] * 0.3, mb.v[k].n[1] * 0.3 + 1.0, mb.v[k].n[2] * 0.3});
+        if (mb.v[k].c[3] == 255) {                                   // dimmer indoors than out (lamps and glass apart), and the light colours flatter
+            double r = mb.v[k].c[0] / 255.0, gq = mb.v[k].c[1] / 255.0, b = mb.v[k].c[2] / 255.0, lum = 0.30 * r + 0.59 * gq + 0.11 * b;
+            double flat = lum > 0.30 ? m_min(0.45, (lum - 0.30) * 1.1) : 0, gain = 0.58 - 0.10 * m_max(0.0, lum - 0.40);
+            mb.v[k].c[0] = (u8)((r + (lum - r) * flat) * gain * 255); mb.v[k].c[1] = (u8)((gq + (lum - gq) * flat) * gain * 255); mb.v[k].c[2] = (u8)((b + (lum - b) * flat) * gain * 255);
+        }
         mb.v[k].n[0] = (float)n.x; mb.v[k].n[1] = (float)n.y; mb.v[k].n[2] = (float)n.z;
     }
     return mb.finish();

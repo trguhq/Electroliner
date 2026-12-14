@@ -1,5 +1,6 @@
 // Headless checks: route geometry, train dynamics, and an end-to-end drive.
 #include <stdio.h>
+#include <stdlib.h>
 #include <math.h>
 #include "../src/sim.h"
 #include "../src/gfx_soft.h"
@@ -266,9 +267,56 @@ static void test_short_run() {
     printf("short run: %.0f m\n", s.train.s - start);
 }
 
-int main(int argc, char**) {
+// One segment, driven in full between two stops (by their index along the line), either way:
+// `test segment FROM TO`. The same watch as the long drive, without driving the rest.
+static void test_segment(int from, int to) {
+    sim_init();
+    Sim& s = sim_get();
+    const RouteData& rd = *s.world.route;
+    sim_configure(from, to, 1950, 157, 9 * 3600, 1);
+    Train& tr = s.train;
+    double start = tr.s, t = 0, vmax = 0;
+    double marks[8]; int nm = 0;
+    for (int i = 0; i < s.world.scene->nstations && nm < 8; i++) {
+        int k = s.world.scene->stations[i].kind;
+        if (k == STATION_MAIN || k == STATION_STOP) marks[nm++] = s.world.scene->stations[i].s;
+        if (k == STATION_L_STOP) marks[nm++] = s.world.scene->stations[i].s + 12;
+    }
+    CHECK(from >= 0 && to >= 0 && from < nm && to < nm && from != to, "stations %d to %d of %d", from, to, nm);
+    double target = marks[to] - (tr.dir < 0 ? 40 : 0);
+    int base = soft_live_meshes() - world_mesh_count(s.world);
+    while (t < 1500) {
+        double left = (target - tr.s) * tr.dir, vt = fmin(27, sqrt(fmax(2 * 0.55 * (left - 1.0), 0)));
+        tr.lever = left < 0.3 && tr.v < 0.3 ? -1 : fmax(-1, fmin(1, (vt - tr.v) * 0.8));
+        if ((int)(t * 30) % 30 == 0) sim_frame(1.0 / 30, 96, 54); else sim_step(1.0 / 30);
+        t += 1.0 / 30; vmax = fmax(vmax, tr.v);
+        CHECK(soft_live_meshes() == base + world_mesh_count(s.world), "mesh leak");
+        CHECK(tr.v == tr.v && tr.s == tr.s, "NaN");
+        CHECK(s.world.sections[(int)(tr.s / SECTION_LEN)].loaded, "section under the train not loaded at %.0f", tr.s);
+        double q, lat; V3 nose = train_frame(tr, rd, 0).p;
+        route_locate(rd, nose.x, nose.z, q, lat);
+        CHECK(fabs(lat - (tr.dir < 0 ? route_southbound(rd, q) : 0)) < 0.15, "at %.0f the train is %.2f m from our line", q, lat);
+        // over every street it bridges the rails stand well clear of the road
+        if ((int)(t * 30) % 15 == 0 && route_bridge_weight(rd, tr.s, 0) > 0)
+            CHECK(route_frame(rd, tr.s).p.y - world_road_ground(s.world, nose.x, nose.z) > 4.6 || tr.s > ROUTE_HOWARD, "at %.0f the rails are only %.1f m over the ground under the bridge", tr.s, route_frame(rd, tr.s).p.y - world_road_ground(s.world, nose.x, nose.z));
+        for (int i = 0; i < s.world.scene->ncross; i++) {
+            double cs = s.world.scene->cross[i].s, lo = tr.dir > 0 ? tr.s - TRAIN_LENGTH : tr.s, hi = lo + TRAIN_LENGTH;
+            if (cs > lo + 3 && cs < hi - 3) CHECK(s.crossings[i].gate > 0.95, "gate %d only %.2f down as the train crosses", i, s.crossings[i].gate);
+        }
+        if (left < 0.5 && tr.v == 0) break;
+    }
+    CHECK(fabs(tr.s - target) < 3 && s.stoppedAt == to + 1 && s.stopsMade == 1, "arrival: %.0f m from the mark, at stop %d, stops made %d", tr.s - target, s.stoppedAt, s.stopsMade);
+    printf("segment %d to %d: %.0f m in %.0f s, top speed %.0f mph\n", from, to, fabs(tr.s - start), t, vmax / 0.44704);
+}
+
+int main(int argc, char** argv) {
     // `test quick`: everything but the long drives (a minute or so). The full run drives the
     // whole line both ways and is for changes to the track, the scene data or the streaming.
+    if (argc > 3) {                                   // test segment FROM TO
+        test_segment(atoi(argv[2]), atoi(argv[3])); test_segment(atoi(argv[3]), atoi(argv[2]));
+        printf("%d checks, %d failed (segment)\n", checks, fails);
+        return fails ? 1 : 0;
+    }
     if (argc > 1) {
         test_route(); test_dynamics(); test_articulation(); test_crossing_signals(); test_short_run(); test_light();
         printf("%d checks, %d failed (quick)\n", checks, fails);
