@@ -118,7 +118,7 @@
     $('pos').textContent = (h[1] / 1609.344).toFixed(2) + ' of ' + (h[2] / 1609.344).toFixed(2) + ' mi';
     $('grade').textContent = 'grade ' + (h[3] * 100 >= 0 ? '+' : '') + (h[3] * 100).toFixed(1) + '%';
     $('next').textContent = h[8] >= 0 ? 'next stop ' + (h[8] / 1609.344).toFixed(2) + ' mi' : 'end of the track built so far';
-    if (h[10]) { $('state').textContent = 'Stopped at ' + ['Howard Street', 'Dempster Street'][h[10] - 1] + ' ✓'; $('next').textContent = 'station stops made: ' + (h[11] | 0); }
+    if (h[10]) { $('state').textContent = 'Stopped at ' + ['Howard Street', 'Dempster Street', 'Harmswoods'][h[10] - 1] + ' ✓'; $('next').textContent = 'station stops made: ' + (h[11] | 0); }
     $('cam').textContent = CAMS[h[7] | 0] + ' · ' + (h[6] | 0) + ' sections';
   };
 

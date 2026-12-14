@@ -10,7 +10,7 @@ static int fails, checks;
 static void test_route() {
     const RouteData& rd = route_howard_dempster;
     double L = route_length(rd);
-    CHECK(L > 7700 && L < 8000, "length %.0f", L);
+    CHECK(L > 10200 && L < 10800, "length %.0f", L);
     double maxGrade = 0, maxStep = 0, minR = 1e9, minRs = 0;
     Frame prev = route_frame(rd, 0);
     for (double s = 1; s <= L; s += 1) {
@@ -30,7 +30,7 @@ static void test_route() {
     // the line heads west then north: Dempster is north-west of Howard
     Frame end = route_frame(rd, L);
     CHECK(end.p.x < -6000 && end.p.z < -2000, "end at x=%.0f z=%.0f", end.p.x, end.p.z);
-    CHECK(rd.nstops == 3, "stops %d", rd.nstops);
+    CHECK(rd.nstops == 3, "stops %d", rd.nstops);      // Howard, Dempster, Harmswoods
 }
 
 static void test_dynamics() {
@@ -129,7 +129,7 @@ static void test_drive() {
         if (left < 0.5 && tr.v == 0) break;
     }
     int span = (int)((LOAD_AHEAD + LOAD_BEHIND + 2 * KEEP_MARGIN) / SECTION_LEN) + 2;
-    CHECK(s.stoppedAt == 2 && s.stopsMade == 1, "stop at Dempster not noted: at %d, made %d", s.stoppedAt, s.stopsMade);
+    CHECK(s.stoppedAt == 3 && s.stopsMade == 1, "stop at Harmswoods not noted: at %d, made %d", s.stoppedAt, s.stopsMade);
     CHECK(fabs(s.train.s - target) < 3, "stopped %.1f m from the mark", s.train.s - target);
     CHECK(t < 600, "took %.0f s", t);
     CHECK(vmax > 28 && vmax < 33, "top speed %.1f", vmax);
@@ -141,7 +141,7 @@ static void test_drive() {
     CHECK(traffic_count(*s.traffic) > 100, "cars: %d", traffic_count(*s.traffic));
     CHECK(s.world.scene->novers >= 2 && world_over_level(s.world, 2) > route_frame(rd, s.world.scene->overs[2].s).p.y + 5.3, "street bridge clears the track");
     CHECK(soft_triangles_drawn() > 1000, "last frame drew %ld triangles", soft_triangles_drawn());
-    printf("drive: Howard to Dempster in %.0f s, top speed %.0f mph, at most %d of %d sections loaded, %d built\n",
+    printf("drive: Howard to Harmswoods in %.0f s, top speed %.0f mph, at most %d of %d sections loaded, %d built\n",
            t, vmax / 0.44704, maxLoaded, s.world.nsections, s.world.buildsTotal);
 }
 

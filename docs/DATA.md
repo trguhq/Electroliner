@@ -3,6 +3,7 @@
 | What | Source | Licence | Where it lands |
 |---|---|---|---|
 | Track alignment, Howard to Dempster | OpenStreetMap relation 2400823, "CTA Yellow Line: Howard → Dempster-Skokie", fetched 2026-12-14 from api.openstreetmap.org | ODbL 1.0, © OpenStreetMap contributors | `data/raw/osm_relation_2400823.osm`, `src/gen/route_howard_dempster.cpp` |
+| Track alignment, Dempster to Harmswoods | The abandoned right-of-way as OpenStreetMap maps it (ways tagged railway=abandoned/disused, old operator CNS&M), read 2026-12-14 | ODbL 1.0 | `data/raw/extension_dempster_harmswoods.csv`, `src/gen/route_howard_dempster.cpp` |
 | Ground heights | USGS 3D Elevation Program, 3DEPElevation ImageServer, bare earth, about 2 m cells, NAVD88 | Public domain (US Government work) | `src/gen/route_howard_dempster.cpp` (profile, ground beside the track, and a 25 m grid reaching 1.2 km either side); the raster itself (44 MB) is not committed |
 | Streets, building footprints, grade crossings | OpenStreetMap ways tagged highway / building and level-crossing nodes, fetched 2026-12-14 (Overpass for the south half, api.openstreetmap.org tiles for the north) | ODbL 1.0, © OpenStreetMap contributors | `src/gen/scene_howard_dempster.cpp`, `data/howard_dempster_buildings.csv`; raw extracts (18 MB) not committed |
 | Year built, property class, storeys, wall material | Cook County Assessor's Office open data (datacatalog.cookcountyil.gov): Parcel Universe `pabr-t5kh`, Single and Multi-Family Improvement Characteristics `x54s-btds`, Residential Condominium Unit Characteristics `3r7i-mrz4`, Commercial Valuation Data `csik-bsws`; tax year 2026 (not yet final) | No licence stated on the portal; attribution "Cook County Assessor's Office". Only the derived year and type per building are kept here | same two files |
@@ -35,6 +36,13 @@ The scene is meant to stand for about 1950.
   street. That map shows automatic gates with flashers at Crawford, Oakton and
   Niles Center Road and gates at Kostner and Main, but as they stood at
   abandonment in 1963, not in 1950; all six get the same flashers and gates here.
+- **North of Dempster** the track is gone and today's map has no crossings to read,
+  so the through streets that meet the old right-of-way on the level are taken as
+  grade crossings: Dempster Street, Gross Point Road, Church Street, Golf Road.
+  Harmswoods (opened 6/5/26) is placed just south of Old Orchard Road, then Harrison
+  Street, from CERA track map 1; its platforms, shelter and lot are guesses. The
+  ground is today's, so anything regraded since 1963 is wrong. No block signals are
+  placed north of Dempster yet.
 - **Streets over the track** (Chicago, Custer, Ridge, Asbury) are level decks
   5.4 m above the rails, or at street level if that is higher, with the street
   ramped up to them over 45 m either side, on solid fill behind abutment walls.

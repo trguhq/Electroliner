@@ -21,8 +21,9 @@ from PIL import Image
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 OSM = os.path.join(ROOT, 'data/raw/osm_relation_2400823.osm')
 DEM = os.path.join(ROOT, 'build/dem2.tif')
-BBOX = (-87.780, 42.004, -87.650, 42.054)       # lon0, lat0, lon1, lat1
-DEM_W, DEM_H = 5200, 2000                       # about 2.1 m x 2.8 m cells; same shape in degrees as the area, or the server shifts it
+BBOX = (-87.780, 42.004, -87.650, 42.076)       # lon0, lat0, lon1, lat1
+EXT = os.path.join(ROOT, 'data/raw/extension_dempster_harmswoods.csv')
+DEM_W, DEM_H = 5200, 2880                       # about 2.1 m x 2.8 m cells; same shape in degrees as the area, or the server shifts it
 GRID = 25.0                                     # spacing of the wide ground grid, m
 GRID_MARGIN = 1200.0                            # how far the grid reaches beyond the track
 STEP = 5.0                                      # station spacing along the track, m
@@ -80,7 +81,9 @@ def main():
     def enu(lat, lon):
         return ((math.radians(lon - lon0)) * RN * math.cos(math.radians(lat0)),
                 (math.radians(lat - lat0)) * RM)
-    P = np.array([enu(nodes[i][0], nodes[i][1]) for i in chain])       # east, north
+    P = [enu(nodes[i][0], nodes[i][1]) for i in chain]                 # east, north
+    ext = [tuple(map(float, l.split(','))) for l in open(EXT) if l[0].isdigit()]
+    P = np.array(P + [enu(la, lo) for la, lo in ext])                  # on beyond the end of today's line
 
     # centripetal Catmull-Rom through the map nodes, sampled densely
     def cr(p0, p1, p2, p3, n):
@@ -186,6 +189,7 @@ def main():
     for name, ref in stops:
         p = np.array(enu(nodes[ref][0], nodes[ref][1]))
         stop_s.append((name, float(S[np.argmin(np.linalg.norm(line - p, axis=1))])))
+    stop_s = [s for s in stop_s if s[0] != 'Oakton-Skokie'] + [('Harmswoods', float(S[-1]))]      # stations of 1950
 
     os.makedirs(os.path.join(ROOT, 'build'), exist_ok=True)
     with open(os.path.join(ROOT, 'build/route_profile.csv'), 'w') as f:

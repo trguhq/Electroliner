@@ -23,6 +23,7 @@ CUTOFF_YEAR = 1952
 BUILT_UP_BEFORE_S = 3300.0      # east of the North Shore Channel (Evanston, Chicago) the streets were built up by 1950
 ROADS = {'primary': (0, 15), 'primary_link': (0, 9), 'trunk': (0, 15), 'secondary': (1, 13), 'secondary_link': (1, 8),
          'tertiary': (2, 11), 'tertiary_link': (2, 8), 'residential': (3, 9), 'unclassified': (3, 9), 'living_street': (3, 8)}
+YELLOW_END = 7875.0     # where today's line ends, at Dempster Street: beyond it the track is gone
 NOT_IN_1950 = {'Searle Parkway'}      # no such street on the CERA track map
 HOUSE, FLAT, APARTMENT, STORE, INDUSTRIAL, GARAGE, CIVIC = range(7)
 TYPE_NAMES = ['house', 'flat', 'apartment', 'store', 'industrial', 'garage', 'civic']
@@ -149,6 +150,7 @@ for name, kind in (('Ridge Avenue', 0), ('Asbury Avenue', 0), ('Dodge Avenue', 1
     s = street_s(name)
     if s is not None: stations.append((s, kind, name))
 st = {n: s for s, k, n in stations}
+stations += [(YELLOW_END - 10, 2, 'Dempster Street'), (L - 10, 3, 'Harmswoods')]       # open in 1950: kind 2 a principal station, 3 a wayside stop
 # odd numbers taken as ours (northbound); placed beside the map's symbols
 signals = [(170, 89)]
 for name, off, num in (('Ridge Avenue', -70, 93), ('Asbury Avenue', -70, 95), ('Dodge Avenue', -90, 101), (None, 2940, 107), ('Crawford Avenue', 160, 115),
@@ -173,12 +175,24 @@ for n in xnodes.values():
     if best is None: continue
     if any(abs(c[0] - s[0]) < 30 for c in cross): continue            # one per road, not one per track or carriageway
     cross.append((float(s[0]), best[1], best[2], best[3]))
+# North of Dempster the track is gone, so today's map has no crossings to read. The through
+# streets that meet the old right-of-way on the level are taken as its grade crossings.
+for w, kind, width in road_ways:
+    if kind > 2 or w['tags'].get('bridge') not in (None, 'no') or w['tags'].get('tunnel') not in (None, 'no'): continue
+    p = w['xz']
+    if locate(p)[1].min() > 400: continue
+    dense = np.vstack([p[i] + (p[i + 1] - p[i]) * t for i in range(len(p) - 1) for t in np.linspace(0, 1, max(2, int(np.linalg.norm(p[i + 1] - p[i]))))[:, None]])
+    s, d = locate(dense); k = int(d.argmin())
+    if d[k] > 6 or s[k] < YELLOW_END + 20 or s[k] > L - 30: continue      # locate() measures to the nearest station, up to 5 m off the line
+    if any(abs(c[0] - s[k]) < 40 for c in cross): continue
+    u = (p[-1] - p[0]) / np.linalg.norm(p[-1] - p[0])
+    cross.append((float(s[k]), u, max(width, 13.0), w['tags'].get('name', 'road')))
 cross.sort()
 # a divided road is mapped as two carriageways: widen the crossing to span both
 cross = [(s, u, max(w, 13.0) if w < 9.5 else w, name) for s, u, w, name in cross]
 
 # ---- buildings ----
-parcels = list(csv.DictReader(open(os.path.join(ROOT, 'build/scene/assessor_parcels.csv'))))
+parcels = list({r['pin']: r for f in sorted(glob.glob(os.path.join(ROOT, 'build/scene/assessor_parcels*.csv'))) for r in csv.DictReader(open(f))}.values())
 pxz = np.array([proj(float(p['lat']), float(p['lon'])) for p in parcels])
 
 def simplify(p):

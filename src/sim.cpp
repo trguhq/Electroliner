@@ -107,6 +107,7 @@ static Mesh build_stations(const World& w) {
     canopy(40, 120, 3.4, 1.05); canopy(40, 120, -TRACK_SPACING - 3.4, 1.05);
     // Dempster Street: low platforms, a shelter, and the station building on the east side
     double e = route_length(rd);
+    for (int i = 0; i < w.scene->nstations; i++) if (w.scene->stations[i].kind == STATION_MAIN) e = w.scene->stations[i].s + 10;
     platform(e - 125, e - 5, 1.9, 5.5, 0.22, conc); platform(e - 125, e - 5, -TRACK_SPACING - 5.5, -TRACK_SPACING - 1.9, 0.22, conc);
     canopy(e - 90, e - 40, -TRACK_SPACING - 3.7, 0.22);
     Frame f = route_frame(rd, e - 40);
@@ -141,6 +142,19 @@ static Mesh build_stations(const World& w) {
     Col weathered = rgb(0.40, 0.36, 0.30);
     for (int i = 0; i < sc.nstations; i++) {
         const SceneStation& st = sc.stations[i];
+        if (st.kind == STATION_MAIN) continue;
+        if (st.kind == STATION_STOP) {                                            // a wayside stop: low platforms, a shelter, a few cars
+            platform(st.s - 95, st.s + 8, 1.9, 5.0, 0.22, conc); platform(st.s - 95, st.s + 8, -TRACK_SPACING - 5.0, -TRACK_SPACING - 1.9, 0.22, conc);
+            canopy(st.s - 60, st.s - 35, 3.6, 0.22);
+            Frame fh = route_frame(rd, st.s - 45);
+            V3 o = fh.p + fh.r * 9.0 - anchor;
+            sbox(mb, o + V3{-2.2, -0.4, -3.2}, o + V3{2.2, 2.9, 3.2}, brick);
+            sbox(mb, o + V3{-3.0, 2.9, -4.0}, o + V3{3.0, 3.15, 4.0}, roof);
+            V3 c = fh.p + fh.r * 26;
+            SceneLot lot = {(float)c.x, (float)c.z, (float)fh.t.x, (float)fh.t.z, 20, 9, 5, 77};
+            lot_emit(mb, w, lot, anchor);
+            continue;
+        }
         bool cut = st.kind == STATION_CUT;
         double a = cut ? st.s - 38 : st.s + 14, b = a + 76;
         platform(a, b, 1.65, 4.4, 1.05, weathered); platform(a, b, -TRACK_SPACING - 4.4, -TRACK_SPACING - 1.65, 1.05, weathered);
@@ -283,14 +297,17 @@ void sim_step(double dt) {
     H[HUD_EMERGENCY] = t.emergency ? 1 : 0;
     // Stations as of 1950: the local stops between were closed in 1948. A stop counts
     // when the train comes to a stand with its front within 25 m of the mark.
-    const double mark[] = {TRAIN_LENGTH + 4, route_length(rd) - 10};
+    double mark[8]; int nmark = 0;
+    mark[nmark++] = TRAIN_LENGTH + 4;                                             // Howard Street
+    for (int i = 0; i < g->world.scene->nstations && nmark < 8; i++)
+        if (g->world.scene->stations[i].kind >= STATION_MAIN) mark[nmark++] = g->world.scene->stations[i].s;
     double next = -1;
-    for (double m : mark) if (m > t.s + 26) { next = m - t.s; break; }
+    for (int i = 0; i < nmark; i++) if (mark[i] > t.s + 26) { next = mark[i] - t.s; break; }
     H[HUD_NEXT_STOP] = (float)next;
     if (t.v != 0) { g->wasMoving = true; g->stoppedAt = 0; }
     else if (g->wasMoving) {
         g->wasMoving = false;
-        for (int i = 0; i < 2; i++) if (m_abs(t.s - mark[i]) < 25) { g->stoppedAt = i + 1; g->stopsMade++; }
+        for (int i = 0; i < nmark; i++) if (m_abs(t.s - mark[i]) < 25) { g->stoppedAt = i + 1; g->stopsMade++; }
     }
     H[HUD_STOPPED_AT] = (float)g->stoppedAt; H[HUD_STOPS_MADE] = (float)g->stopsMade;
 }

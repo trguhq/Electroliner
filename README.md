@@ -11,7 +11,8 @@ There are no textures: detail comes from geometry.
 ## State
 
 You can drive the Electroliner over the first stretch, Howard Street to Dempster
-Street (4.9 miles, today's CTA Yellow Line), on the real alignment and gradients,
+Street (today's CTA Yellow Line) and on along the abandoned right-of-way to
+Harmswoods, 6.5 miles in all, on the real alignment and gradients,
 through a guess at the country as it stood about 1950.
 
 - Renderer: flat and smooth shading, z-buffer, blended pass, distance fog.

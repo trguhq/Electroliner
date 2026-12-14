@@ -15,7 +15,7 @@ int main(int argc, char** argv) {
         {"03_evanston_high", 1900, CAM_HIGH, 25},   {"04_channel_bridge_high", 3150, CAM_HIGH, 25},
         {"05_crawford_crossing_cab", 4540, CAM_CAB, 20}, {"06_kostner_high", 5300, CAM_HIGH, 20},
         {"07_oakton_cab", 6200, CAM_CAB, 20},       {"08_dempster_cab", 7650, CAM_CAB, 8},
-        {"09_dempster_high", 7800, CAM_HIGH, 0}, {"10_evanston_street_side", 1650, CAM_SIDE, 15}, {"12_ridge_bridge_cab", 930, CAM_CAB, 12}, {"13_ridge_high", 1150, CAM_HIGH, 12}, {"14_channel_bridge_high", 2850, CAM_HIGH, 15}, {"15_crawford_stopped_cars", 4640, CAM_HIGH, 10}, {"11_skokie_wire_chase", 5600, CAM_CHASE, 25},
+        {"09_dempster_high", 7800, CAM_HIGH, 0}, {"16_church_street_cab", 8800, CAM_CAB, 20}, {"17_golf_road_high", 9500, CAM_HIGH, 20}, {"18_harmswoods_high", 10440, CAM_HIGH, 0}, {"19_harmswoods_cab", 10330, CAM_CAB, 8}, {"10_evanston_street_side", 1650, CAM_SIDE, 15}, {"12_ridge_bridge_cab", 930, CAM_CAB, 12}, {"13_ridge_high", 1150, CAM_HIGH, 12}, {"14_channel_bridge_high", 2850, CAM_HIGH, 15}, {"15_crawford_stopped_cars", 4640, CAM_HIGH, 10}, {"11_skokie_wire_chase", 5600, CAM_CHASE, 25},
     };
     for (const Shot& sh : shots) {
         s.train.s = sh.at; s.train.v = sh.v; s.camera = sh.cam;
