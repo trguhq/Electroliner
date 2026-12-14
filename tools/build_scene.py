@@ -127,6 +127,40 @@ def in_area(pts, kinds=(0, 1)):
     return out
 
 # ---- roads ----
+# A long road bridge is often mapped as several ways end to end. Each bridge piece is drawn level
+# between the ground at its two ends, so a piece that ends in mid-air over a valley (the bare-earth
+# elevation data has the valley floor there) would fall into it: such pieces are joined into one
+# bridge, abutment to abutment.
+_bw = [w for w in ways.values() if w['tags'].get('highway') in ROADS and w['tags'].get('bridge') not in (None, 'no') and len(w['xz']) >= 2 and w['tags'].get('name') not in NOT_IN_1950]
+_bridge_pts = {}; _absorbed = set()
+if _bw:
+    _ends = np.array([q for w in _bw for q in (w['xz'][0], w['xz'][-1])])
+    _par = list(range(len(_bw)))
+    def _find(i):
+        while _par[i] != i: _par[i] = _par[_par[i]]; i = _par[i]
+        return i
+    for a_, b_ in cKDTree(_ends).query_pairs(1.5):
+        if a_ // 2 != b_ // 2 and ROADS[_bw[a_ // 2]['tags']['highway']][0] == ROADS[_bw[b_ // 2]['tags']['highway']][0]: _par[_find(a_ // 2)] = _find(b_ // 2)
+    _groups = {}
+    for i in range(len(_bw)): _groups.setdefault(_find(i), []).append(i)
+    for g_ in _groups.values():
+        if len(g_) < 2: continue
+        pool = {i: _bw[i]['xz'] for i in g_}; grew = True
+        while grew:
+            grew = False
+            for a_ in list(pool):
+                if a_ not in pool: continue
+                for b_ in list(pool):
+                    if b_ == a_ or b_ not in pool: continue
+                    pa, pb = pool[a_], pool[b_]
+                    if np.linalg.norm(pa[-1] - pb[0]) < 1.5: pool[a_] = np.vstack([pa, pb[1:]])
+                    elif np.linalg.norm(pa[-1] - pb[-1]) < 1.5: pool[a_] = np.vstack([pa, pb[::-1][1:]])
+                    elif np.linalg.norm(pa[0] - pb[-1]) < 1.5: pool[a_] = np.vstack([pb, pa[1:]])
+                    elif np.linalg.norm(pa[0] - pb[0]) < 1.5: pool[a_] = np.vstack([pb[::-1], pa[1:]])
+                    else: continue
+                    del pool[b_]; _absorbed.add(id(_bw[b_])); grew = True
+        for i, q in pool.items(): _bridge_pts[id(_bw[i])] = q
+    print('road bridges: %d ways, %d joined into longer bridges' % (len(_bw), len(_absorbed)))
 roads = []          # (section, kind, flags, width, points)
 road_ways = []
 for w in ways.values():
@@ -139,7 +173,8 @@ for w in ways.values():
     if t.get('oneway') == 'yes' and kind <= 1: width *= 0.6          # one carriageway of a divided road
     flags = 1 if t.get('bridge') not in (None, 'no') else 2 if t.get('tunnel') not in (None, 'no') else 0
     road_ways.append((w, kind, width))
-    pts = w['xz']
+    if id(w) in _absorbed: continue                                    # part of a longer bridge, drawn with it
+    pts = _bridge_pts.get(id(w), w['xz'])
     if flags == 1: pieces = [pts]                                      # a bridge stays in one piece
     else:
         pieces = []; cur = [pts[0]]; run = 0
@@ -277,7 +312,9 @@ for name, lst in segs.items():
             l = math.hypot(b2[0] - a[0], b2[1] - a[1]); n = max(1, int(l / 8))
             for k in range(1, n + 1): out.append((a[0] + (b2[0] - a[0]) * k / n, a[1] + (b2[1] - a[1]) * k / n, b2[2] or a[2]))
         length = sum(math.hypot(b2[0] - a[0], b2[1] - a[1]) for a, b2 in zip(out[:-1], out[1:]))
-        if length > 250: paths.append(out)
+        # (no traffic is run along a street our track lies in: the cars do not know to keep clear of trains)
+        _od = locate(np.array([(q_[0], q_[1]) for q_ in out]))[1]
+        if length > 250 and (_od < 7.0).mean() < 0.25: paths.append(out)
 
 _stage('areas, roads, paths')
 # ---- streets carried over our track ----

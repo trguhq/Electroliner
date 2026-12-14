@@ -48,7 +48,7 @@ route = {'file': 'map_route.png', 'w': W, 'h': H, 'metresPerPixel': M, 'length':
          'track': [[round(v, 1) for v in at(s)] + [s] for s in [min(k * 50.0, L) for k in range(int(L / 50) + 2)]],
          'stations': [{'name': n, 's': s, 'x': round(spot(s, n)[0], 1), 'y': round(spot(s, n)[1], 1)} for s, n in opened],
          'closed': [{'name': n, 'x': round(at(s)[0], 1), 'y': round(at(s)[1], 1)} for s, k, n in sm['stations'] if k < 2],
-         'passed': [{'name': n, 'x': round(at(s)[0], 1), 'y': round(at(s)[1], 1)} for s, k, n in sm['stations'] if k in (4, 7, 8)],
+         'passed': [{'name': n, 'x': round(at(s)[0], 1), 'y': round(at(s)[1], 1), 'kind': 'L' if k == 4 else 'local'} for s, k, n in sm['stations'] if k in (4, 7, 8)],
          'crossings': [{'name': n, 'x': round(at(s)[0], 1), 'y': round(at(s)[1], 1)} for s, n in sm['cross']]}
 
 # ---------------------------------------------------------------- the whole line (schematic)

@@ -220,7 +220,7 @@ const VQ = '?v=' + (new URL(document.currentScript.src).searchParams.get('v') ||
       taken.push([x, y, wd]); label(c, text, x, y, 'left', 11, '#5a5244', false);
     };
     for (const st of m.closed) { dot(c, X(st.x), Y(st.y), 3, '#efe9da', '#6b5f4a'); small(st.name + ' (closed 1948)', X(st.x) + 8, Y(st.y) + 11); }
-    for (const st of m.passed || []) { dot(c, X(st.x), Y(st.y), 3.5, '#fff', '#6b5f4a'); small(st.name + " ('L')", X(st.x) + 8, Y(st.y) + 11); }
+    for (const st of m.passed || []) { dot(c, X(st.x), Y(st.y), 3.5, '#fff', '#6b5f4a'); small(st.name + (st.kind === 'local' ? ' (local stop)' : " ('L')"), X(st.x) + 8, Y(st.y) + 11); }
     for (const x of m.crossings) if (!m.closed.some((st) => st.name === x.name)) small(x.name, X(x.x) + 8, Y(x.y) - 9);
     m.stations.forEach((st, i) => {
       const end = i === from || i === to;

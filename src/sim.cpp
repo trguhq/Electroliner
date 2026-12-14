@@ -725,16 +725,18 @@ static int station_marks(double* mark) {
 static void build_far_ground() {
     if (g->farGround.id) { mesh_free(g->farGround); mesh_free(g->farLake); }
     bool snow = g->world.season.snow;
-    Col land = snow ? rgb(0.84, 0.86, 0.90) : rgb(0.31, 0.40, 0.21), water = snow ? rgb(0.70, 0.77, 0.82) : rgb(0.17, 0.31, 0.40);
+    Col land = snow ? rgb(0.84, 0.86, 0.90) : rgb(0.31, 0.40, 0.21), water = snow ? rgb(0.695, 0.77, 0.81) : rgb(0.17, 0.31, 0.40);      // as world_water_colour()
     MeshBuilder mb;
     u32 v = mb.vert(V3{0, 0, 0}, V3{0, 1, 0}, land);
     for (int k = 0; k <= 32; k++) { double a = 2 * PI * k / 32; mb.vert(V3{m_cos(a) * 55000, 0, m_sin(a) * 55000}, V3{0, 1, 0}, land); }
     for (int k = 0; k < 32; k++) mb.tri(v, v + 2 + (u32)k, v + 1 + (u32)k);
     g->farGround = mb.finish();
     static const double shore[][2] = {{12713, 35505}, {7744, 24398}, {5093, 15512}, {3768, 10514}, {3106, 6293}, {1946, 3849}, {1449, 1850}, {952, -38}, {290, -3926},
-                                      {-704, -6703}, {-4017, -9702}, {-6502, -12812}, {-9401, -18365}, {-12134, -26140}, {-11720, -37803}};
+                                      {-704, -6703}, {-4017, -9702}, {-6502, -12812}, {-9401, -18365}, {-12134, -26140}, {-11720, -37803},
+                                      {-10726, -42246}, {-10395, -52243}, {-11389, -62795}, {-10561, -73347}, {-8738, -78900}, {-6916, -84454}, {-12300, -91119}, {-14453, -98894},
+                                      {-16276, -106669}, {-18263, -112223}, {-16772, -115555}, {-15944, -122219}, {-17932, -136659}};      // on up the Wisconsin shore to north of Milwaukee
     MeshBuilder lk;
-    for (int k = 0; k + 1 < 15; k++)
+    for (int k = 0; k + 1 < (int)(sizeof(shore) / sizeof(shore[0])); k++)
         lk.quad(V3{shore[k][0], 0, shore[k][1]}, V3{shore[k][0] + 70000, 0, shore[k][1]}, V3{shore[k + 1][0] + 70000, 0, shore[k + 1][1]}, V3{shore[k + 1][0], 0, shore[k + 1][1]}, water);
     g->farLake = lk.finish();
 }
@@ -950,7 +952,7 @@ void sim_draw(int w, int h) {
     Placement id = {eye, {1, 0, 0}, {0, 1, 0}, {0, 0, 1}};
     draw(v, g->sky, id, false, DRAW_SKY);
     draw(v, g->farGround, Placement{V3{eye.x, SKYLINE_GROUND - 1.2, eye.z}, {1, 0, 0}, {0, 1, 0}, {0, 0, 1}}, false, DRAW_HAZE);
-    draw(v, g->farLake, Placement{V3{0, 175.4, 0}, {1, 0, 0}, {0, 1, 0}, {0, 0, 1}}, false, DRAW_HAZE);
+    draw(v, g->farLake, Placement{V3{0, LAKE_SURFACE, 0}, {1, 0, 0}, {0, 1, 0}, {0, 0, 1}}, false, DRAW_HAZE);
     // The tall buildings: a distant skyline in the far layer; within 5 km they are drawn in
     // the near one instead, with the rest of the scene, as buildings standing on the ground.
     const double TOWER_NEAR = 4500;

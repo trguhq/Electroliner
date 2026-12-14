@@ -76,9 +76,10 @@ static bool walled(const RouteData& rd, double s, int side) {
 }
 const double FORM_DROP = 0.55;                              // top of rail down to formation
 // In the streets of Milwaukee the rails lie in the paving: the ground is at the rail head
-// (less the 0.10 m the route file allows), not a ballast's depth below it.
+// (the route file sets the rail head 0.24 m over the ground there, so that the paved track
+// stands clear of the street's own surface, drawn 0.13-0.15 m up), not a ballast's depth below it.
 static double street_weight(double s) { return m_clamp((s - ROUTE_STREET0 + 60) / 120, 0, 1); }
-static double form_drop(double s) { double k = street_weight(s); return FORM_DROP * (1 - k) + 0.10 * k; }
+static double form_drop(double s) { double k = street_weight(s); return FORM_DROP * (1 - k) + 0.24 * k; }
 const double RAIL_H = 0.17, TIE_H = 0.18;
 
 // The strip of detailed ground that follows the track. Columns across it: the wide
@@ -209,6 +210,10 @@ static double urban(double s) {
 }
 // Water bodies: each lies at one level, the lowest ground the elevation data has anywhere on it
 // (its own surface). Under it the ground is drawn 3 m lower, so the surface runs to the banks.
+// The lake, and every river, channel and harbour that stands within 2.5 m of it (they are one
+// water: the Chicago River, the North Shore Channel, the rivers of Milwaukee), are drawn at one
+// level, LAKE_SURFACE; and all water, inland ponds too, has one colour.
+Col world_water_colour(double h) { return SE.snow ? rgb(0.68 + 0.03 * h, 0.76 + 0.02 * h, 0.81) : rgb(0.16 + 0.02 * h, 0.31, 0.40); }
 const int WATER_MAX = 4096;
 static float WLEVEL[WATER_MAX]; static bool WREADY = false;
 static void water_levels(const RouteData& rd, const SceneData& sc) {
@@ -234,8 +239,8 @@ static void build_water(MeshBuilder& mb, const World& w, int idx, V3 anchor) {
     for (int i = sc.wtriSec[idx]; i < sc.wtriSec[idx + 1]; i++) {
         const SceneWaterTri& t = sc.wtris[i];
         if (t.area < 0 || t.area >= WATER_MAX || WLEVEL[t.area] > 1e8f) continue;
-        double y = WLEVEL[t.area] + 0.10, h = hash2(i, 77);
-        Col c = SE.snow ? rgb(0.66 + 0.03 * h, 0.74 + 0.02 * h, 0.79) : rgb(0.13 + 0.015 * h, 0.22 + 0.015 * h, 0.24 + 0.01 * h);
+        double y = WLEVEL[t.area] < LAKE_LEVEL + 2.5 ? LAKE_SURFACE + 0.08 : WLEVEL[t.area] + 0.10, h = hash2(i, 77);
+        Col c = world_water_colour(h);
         V3 a = V3{t.x0, y, t.z0} - anchor, b = V3{t.x1, y, t.z1} - anchor, d = V3{t.x2, y, t.z2} - anchor;
         mb.tri(mb.vert(a, up, c), mb.vert(b, up, c), mb.vert(d, up, c));
     }
@@ -340,7 +345,7 @@ static void build_track(MeshBuilder& mb, const RouteData& rd, V3 anchor, double 
     SWEEP_LAT = latf;
     if (street_weight(s0 + SECTION_LEN / 2) > 0.5) {          // track in the street: paving up to the rail heads, the heads and the flangeways showing
         Col pave = rgb(0.36, 0.36, 0.37), groove = rgb(0.20, 0.19, 0.18), head = rgb(0.56, 0.57, 0.60);
-        ProfPt slab[] = {{-2.2, -0.11, pave}, {-2.05, -0.015, pave}, {2.05, -0.015, pave}, {2.2, -0.11, pave}};
+        ProfPt slab[] = {{-2.45, -0.26, pave}, {-2.1, -0.015, pave}, {2.1, -0.015, pave}, {2.45, -0.26, pave}};
         sweep(mb, rd, anchor, s0, s1, 5, lat, slab, 4, false, 0, 0);
         if (route_bridge_weight(rd, s0 + SECTION_LEN / 2, 0) > 0) {
             Col steel = rgb(0.20, 0.21, 0.22), steelLo = rgb(0.14, 0.15, 0.16);
@@ -572,6 +577,7 @@ static double cut_ground(const Vec<RoadCut>& cuts, double x, double z, double y)
         if (d2 > r * r) continue;
         double d = m_sqrt(d2), k = 1 - m_clamp((d - c.reach - 9) / 7, 0, 1);    // level out to 9 m past the walk, then ease back up
         double target = c.y - 0.25;
+        if (c.reach < 0 && target < y - 1.5) continue;                          // a side track: no deep trench for it
         if (target < y) y = y + (target - y) * k;
     }
     return y;
@@ -704,7 +710,7 @@ void lot_emit(MeshBuilder& mb, const World& w, const SceneLot& l, V3 anchor) {
 // A street elm: a trunk and a crown of faceted lumps, widest toward the top.
 static void tree(MeshBuilder& mb, V3 base, double H, int seed) {
     Col bark = rgb(0.27, 0.22, 0.17);
-    double tr = 0.16 + H * 0.012, th = H * 0.42;
+    double tr = 0.16 + H * 0.012, th = H * (SE.leaves == LEAF_BARE ? 0.42 : 0.58);      // (in leaf the trunk runs up into the lowest lump, whatever its shape)
     for (int k = 0; k < 5; k++) {
         double a0 = 2 * PI * k / 5, a1 = 2 * PI * (k + 1) / 5;
         V3 p0 = base + V3{tr * m_cos(a0), -0.3, tr * m_sin(a0)}, p1 = base + V3{tr * m_cos(a1), -0.3, tr * m_sin(a1)};
@@ -799,7 +805,7 @@ static void build_stones(MeshBuilder& mb, const World& w, int idx, V3 anchor) {
                 a0.y = world_ground(rd, a0.x, a0.z) - 0.2; a1.y = world_ground(rd, a1.x, a1.z) - 0.2;
                 a0 = a0 - anchor; a1 = a1 - anchor;
                 V3 up = {0, 2.2, 0};
-                mb.quad(a0, a1, a1 + up, a0 + up, brick); mb.quad(a1, a0, a0 + up, a1 + up, scale(brick, 0.85));
+                mb.quad(a0, a1, a1 + up, a0 + up, brick);
             }
         }
     }
@@ -932,9 +938,9 @@ static void build_fixtures(MeshBuilder& mb, const RouteData& rd, V3 anchor, doub
     auto poleAt = [&](double s, V3& base, V3& right) {
         Frame f = route_frame(rd, s);
         bool onBridge = route_bridge_weight(rd, s, 0) > 0 || walled(rd, s, -1);       // on a bridge or behind a wall the poles stand at the edge of the tracks
-        double lat = onBridge ? route_left(rd, s) - 3.0 : route_left(rd, s) - 9.5;
+        double lat = onBridge ? route_left(rd, s) - 2.25 : route_left(rd, s) - 9.5;
         base = f.p + f.r * lat; right = f.r;
-        base.y = onBridge ? f.p.y - 1.0 : strip_height(rd, s, lat) - 0.5;
+        base.y = onBridge ? f.p.y - 1.9 : strip_height(rd, s, lat) - 0.5;
         return onBridge ? f.p.y + 8.0 - base.y : 9.0;
     };
     for (int i = (int)m_floor(s0 / pspan) + 1; i * pspan <= s1 && s0 < third_rail_end(); i++) {
@@ -1419,7 +1425,6 @@ static void build_section(World& w, int idx) {
 }
 
 // ---- distant ground ----
-const double LAKE_LEVEL = 176.5;        // m; the lake stands at 175.2 in the data, the lowest land some metres higher
 static double tile_x(const World& w, int i) { return w.route->gx0 + i * TILE_CELLS * w.route->gstep; }
 static double tile_z(const World& w, int j) { return w.route->gz0 + j * TILE_CELLS * w.route->gstep; }
 static void build_tile(World& w, int ti, int tj) {
@@ -1444,8 +1449,8 @@ static void build_tile(World& w, int ti, int tj) {
             route_locate(rd, x, z, s, lat);
             // Lake Michigan: the elevation data gives its surface, dead level and lower than any land here
             bool lake = H(gi, gj) + rd.gbase < LAKE_LEVEL;
-            Col gc = lake ? (SE.snow ? rgb(0.70, 0.77, 0.82) : rgb(0.16 + 0.02 * hash2(gi, gj), 0.31, 0.40)) : ground_colour(x, z, s, hash2(gi, gj), hash2(gi / 3, gj / 3 + 9), m_clamp((1 - n.y) * 6, 0, 1));
-            mb.vert(V3{x - t.anchor.x, H(gi, gj), z - t.anchor.z}, n, gc);
+            Col gc = lake ? world_water_colour(hash2(gi, gj)) : ground_colour(x, z, s, hash2(gi, gj), hash2(gi / 3, gj / 3 + 9), m_clamp((1 - n.y) * 6, 0, 1));
+            mb.vert(V3{x - t.anchor.x, lake ? LAKE_SURFACE + 0.05 - rd.gbase : H(gi, gj), z - t.anchor.z}, lake ? V3{0, 1, 0} : n, gc);
             bool nr = false;
             if (t.near) { nr = s >= 40 && s <= end - 40 && m_abs(lat) < 55; }      // the strip stops at the ends of the line
             nearTrack[j * N + i] = nr;

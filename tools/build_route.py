@@ -210,13 +210,21 @@ def main():
     # So: drop points less than 15 m off the chord, then round the corners that remain
     # (Gaussian of 80 m along the line: a 10 degree corner becomes a curve of about 1.1 km radius).
     ext3 = [tuple(map(float, l.split(','))) for l in open(EXT3) if l[0].isdigit()]
-    e2 = np.array([enu(la, lo) for la, lo in ext[-2:]] + [enu(*map(float, l.split(','))) for l in open(EXT2) if l[0].isdigit()] + [enu(la, lo) for la, lo in ext3[1:] if la < CITY_LAT])
-    def dp(a, b):
+    e2 = np.array([enu(la, lo) for la, lo in ext[-2:]] + [enu(*map(float, l.split(','))) for l in open(EXT2) if l[0].isdigit()])
+    # Wisconsin's points are already the cleaned centre of the old double track (the old bank
+    # shows in the elevation data, so the line must lie on it): they are kept to 2.5 m, not
+    # 15 m, and moved half the track spacing to the right, since our line is the northbound
+    # (east) track and theirs is the middle of the two.
+    w3 = np.array([enu(la, lo) for la, lo in ext3 if la < CITY_LAT])
+    t3 = np.gradient(w3, axis=0); t3 /= np.linalg.norm(t3, axis=1)[:, None]
+    w3 = w3 + np.stack([t3[:, 1], -t3[:, 0]], axis=1) * (SPACING / 2)
+    def dp(a, b, tol):
         if b <= a + 1: return [a]
         ch = e2[b] - e2[a]; nrm = np.array([-ch[1], ch[0]]) / max(np.linalg.norm(ch), 1e-9)
         d = np.abs((e2[a + 1:b] - e2[a]) @ nrm); k = int(d.argmax())
-        return [a] if d[k] < 15.0 else dp(a, a + 1 + k) + dp(a + 1 + k, b)
-    e2 = e2[dp(0, len(e2) - 1) + [len(e2) - 1]]
+        return [a] if d[k] < tol else dp(a, a + 1 + k, tol) + dp(a + 1 + k, b, tol)
+    n2_ = len(e2); e2 = np.vstack([e2, w3[1:]])
+    e2 = e2[dp(0, n2_ - 1, 15.0) + dp(n2_ - 1, len(e2) - 1, 2.5) + [len(e2) - 1]]
     cs = np.concatenate([[0], np.cumsum(np.linalg.norm(np.diff(e2, axis=0), axis=1))]); tt = np.arange(0, cs[-1], 10.0)
     d2 = np.stack([np.interp(tt, cs, e2[:, 0]), np.interp(tt, cs, e2[:, 1])], axis=1)
     kg = np.exp(-0.5 * (np.arange(-24, 25) * 10.0 / 80.0) ** 2); kg /= kg.sum()
@@ -633,7 +641,7 @@ def main():
     kc_ = np.exp(-0.5 * (np.arange(-48, 49) * STEP / 80.0) ** 2); kc_ /= kc_.sum()
     rc_ = np.convolve(np.concatenate([np.full(48, rail[0]), rail, np.full(48, rail[-1])]), kc_, 'valid')
     rail = rail * (1 - cw_) + rc_ * cw_
-    rail = rail + 0.55 * (1 - cw_) + 0.10 * cw_          # ballast, ties and rail above the formation; in the street the rail head only
+    rail = rail + 0.55 * (1 - cw_) + 0.24 * cw_          # ballast, ties and rail above the formation; in the street the paved track only, a little proud of the street surface
     grade = np.gradient(rail, STEP)
 
     # ground either side

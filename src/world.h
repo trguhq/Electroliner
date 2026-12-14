@@ -17,6 +17,9 @@ const double TRACK_SPACING = 3.96;   // ASSUMED 13 ft track centres; second trac
 // The time of year as it shows in the landscape.
 enum { LEAF_BARE, LEAF_NEW, LEAF_FULL, LEAF_TURNING };
 struct Season { int leaves; bool snow; double green; };     // green: how alive the grass is, 1 in summer
+const double LAKE_LEVEL = 176.5;        // m; the lake stands at 175.2 in the elevation data, the lowest land some metres higher
+const double LAKE_SURFACE = 175.4;      // where its surface is drawn, and that of every river and harbour joined to it
+Col world_water_colour(double h);       // one colour for all water (ice in snow); h in 0..1 varies it a little
 Season season_of(int dayOfYear);                            // ASSUMED typical dates for the Chicago area
 
 struct Section { Mesh mesh, lights; V3 anchor; bool loaded; };     // lights: pools of lamplight, drawn after dark
