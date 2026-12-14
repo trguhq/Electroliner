@@ -23,6 +23,7 @@ void traffic_step(Traffic& t, const Crossing* cr, double dt);
 int traffic_count(const Traffic& t);
 double traffic_car_speed(const Traffic& t, int i);
 const Mesh& traffic_mesh(const Traffic& t, int i);
+double traffic_car_s(const Traffic& t, int i);          // where along the line a car is (to draw only where the world is loaded)
 const Mesh& traffic_glow(const Traffic& t);      // a moving car's lamps after dark
 V3 traffic_car(const Traffic& t, const SceneData& sc, int i, V3& fwd);
 

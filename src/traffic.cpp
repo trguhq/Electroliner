@@ -4,7 +4,7 @@
 
 struct TPath { int first, n; double len; int ncross; double crossD[4]; int crossI[4]; };
 struct Car { int path, dir, colour; double d, v, vmax; };
-struct Traffic { int npaths; TPath* paths; float* cum; float* h; int ncars; Car* cars; Mesh mesh[6], glow; };
+struct Traffic { int npaths; TPath* paths; float* cum; float* h; float* s; int ncars; Car* cars; Mesh mesh[6], glow; };      // s: each point's distance along the line
 
 static void box(MeshBuilder& mb, V3 lo, V3 hi, Col c) {
     V3 p[8];
@@ -92,6 +92,12 @@ Traffic* traffic_create(const World& w) {
     int total = 0;
     for (int i = 0; i < sc.npaths; i++) total += sc.paths[i].n;
     t->cum = (float*)el_alloc(sizeof(float) * (usize)(total + 1)); t->h = (float*)el_alloc(sizeof(float) * (usize)(total + 1));
+    t->s = (float*)el_alloc(sizeof(float) * (usize)(total + 1));
+    for (int i = 0; i < sc.npaths; i++)
+        for (int k = 0; k < sc.paths[i].n; k++) {
+            const float* q = sc.ppts + (sc.paths[i].first + k) * 3; double s_, lat_;
+            route_locate(rd, q[0], q[1], s_, lat_); t->s[sc.paths[i].first + k] = (float)s_;
+        }
     int want = 0;
     for (int i = 0; i < sc.npaths; i++) {
         TPath& p = t->paths[i];
@@ -176,6 +182,12 @@ int traffic_count(const Traffic& t) { return t.ncars; }
 double traffic_car_speed(const Traffic& t, int i) { return t.cars[i].v; }
 const Mesh& traffic_mesh(const Traffic& t, int i) { return t.mesh[t.cars[i].colour]; }
 // where car i is: its position on the road, and the way it faces
+double traffic_car_s(const Traffic& t, int i) {
+    const Car& c = t.cars[i]; const TPath& p = t.paths[c.path];
+    int lo = 0, hi = p.n - 1;
+    while (hi - lo > 1) { int m = (lo + hi) / 2; if (t.cum[p.first + m] <= c.d) lo = m; else hi = m; }
+    return t.s[p.first + lo];
+}
 V3 traffic_car(const Traffic& t, const SceneData& sc, int i, V3& fwd) {
     const Car& c = t.cars[i]; const TPath& p = t.paths[c.path];
     int lo = 0, hi = p.n - 1;

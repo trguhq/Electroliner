@@ -1485,6 +1485,10 @@ void world_init(World& w, const RouteData& rd, const SceneData& sc) {
     w.dir = 1;
 }
 
+bool world_loaded_at(const World& w, double s) {
+    int i = (int)(s / SECTION_LEN);
+    return i >= 0 && i < w.nsections && w.sections[i].loaded;
+}
 void world_update(World& w, double s, int maxBuilds) {
     int builds = 0;
     for (int i = 0; i < w.nsections; i++) {

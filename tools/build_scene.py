@@ -671,15 +671,19 @@ for w, c, s, d, onr in zip(cands, cen, bs, bd, brail):
         rows[-1] = rows[-1][:8] + (0, why)
     if conf: blds.append((sec_of(s), typ, levels, material, conf, year, zlib.crc32(str(w['id']).encode()) & 0xffff, p))
 _nrec = 0
-for i_, b_ in enumerate(RECON['buildings']):
+# and the South Side 'L' south of Roosevelt Road, from the 1938 Cook County air photograph (tools/build_south_side_blocks.py)
+_chi_s = os.path.join(ROOT, 'data/reconstructed_chi_south.json')
+RECON_CHI = json.load(open(_chi_s))['buildings'] if os.path.exists(_chi_s) else []
+for i_, b_ in enumerate(RECON['buildings'] + RECON_CHI):
     p = np.array([proj(*v) for v in b_['poly']]); c = p.mean(0); s_, d_ = locate(c); s_, d_ = float(s_[0]), float(d_[0])
     edge_ = np.vstack([p + (np.roll(p, -1, axis=0) - p) * t_ for t_ in (0, 0.25, 0.5, 0.75)])
     if d_ > reach_of(c, s_) or on_landmark(c) or on_railway(edge_, 7.5).any() or on_other_track(edge_).any(): continue
-    typ = STORE if b_['type'] == 'store' else HOUSE; lat, lon = unproj(c[0], c[1]); _nrec += 1
+    typ = {'store': STORE, 'flat': FLAT}.get(b_['type'], HOUSE); lat, lon = unproj(c[0], c[1]); _nrec += 1
     rows.append((-(i_ + 1), '%.6f' % lat, '%.6f' % lon, '', '', TYPE_NAMES[typ], b_['levels'], int(poly_area(p)), 1,
-                 'stand-in: ground cleared for a freeway, built up on the 1951 air photograph'))
+                 'stand-in: ground cleared for a freeway, built up on the 1951 air photograph' if i_ < len(RECON['buildings']) else
+                 'stand-in: South Side, rebuilt since 1950, built up on the 1938 air photograph'))
     blds.append((sec_of(s_), typ, b_['levels'], 1 if typ == HOUSE else 0, 1, 1951, zlib.crc32(('recon %d' % i_).encode()) & 0xffff, p))
-print('stand-in buildings on ground cleared for the Milwaukee freeways: %d' % _nrec)
+print('stand-in buildings: %d (Milwaukee freeway ground %d, South Side %d offered)' % (_nrec, len(RECON['buildings']), len(RECON_CHI)))
 blds.sort(key=lambda b: b[0])
 # Side streets with nothing of 1950 standing along them are taken to be later than 1950 and are
 # left out (a subdivision's loops and courts on what was open country). Through roads stay.

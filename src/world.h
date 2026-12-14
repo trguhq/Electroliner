@@ -6,7 +6,7 @@
 #include "scene.h"
 
 const double SECTION_LEN = 200.0;
-const double LOAD_AHEAD = 4500.0, LOAD_BEHIND = 600.0, KEEP_MARGIN = 200.0;
+const double LOAD_AHEAD = 4500.0, LOAD_BEHIND = 2000.0, KEEP_MARGIN = 200.0;      // behind: what the view back from the train, or from above it, still sees
 const double FAR_RADIUS = 7000.0, FAR_REACH = 1250.0;   // distant ground: how far ahead, and how far from the track
 const int TILE_CELLS = 16;
 const double STRIP_HALF = 95.0;      // the detailed ground follows the track out to here
@@ -38,6 +38,7 @@ struct World {
 void world_set_season(World& w, Season s);                  // rebuilds everything that shows it
 void world_init(World& w, const RouteData& rd, const SceneData& sc);
 // Load what is needed around distance s. maxBuilds limits work per call (0 = no limit).
+bool world_loaded_at(const World& w, double s);       // is the section at s built
 void world_update(World& w, double s, int maxBuilds);
 void world_reload(World& w);        // drop every section so it is rebuilt
 void world_free(World& w);

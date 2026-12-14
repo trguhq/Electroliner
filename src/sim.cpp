@@ -1011,7 +1011,7 @@ void sim_draw(int w, int h) {
     }
     for (int i = 0; i < traffic_count(*g->traffic); i++) {
         V3 fwd, pos = traffic_car(*g->traffic, sc, i, fwd);
-        if (length(pos - eye) > 1600) continue;
+        if (length(pos - eye) > 1600 || !world_loaded_at(g->world, traffic_car_s(*g->traffic, i))) continue;      // not on streets that are not drawn
         V3 right = cross(fwd, V3{0, 1, 0});
         draw(v, traffic_mesh(*g->traffic, i), Placement{pos, right, {0, 1, 0}, fwd * -1.0}, false);
     }
@@ -1104,7 +1104,7 @@ void sim_draw(int w, int h) {
         draw(v, g->stationLights, Placement{route_frame(rd, 0).p, {1, 0, 0}, {0, 1, 0}, {0, 0, 1}}, true, DRAW_GLOW);
         for (int i = 0; i < traffic_count(*g->traffic); i++) {                    // cars on the move: headlamps, their beams, tail lamps
             V3 cf, pos = traffic_car(*g->traffic, sc, i, cf);
-            if (length(pos - eye) > 700) continue;
+            if (length(pos - eye) > 700 || !world_loaded_at(g->world, traffic_car_s(*g->traffic, i))) continue;
             V3 right = cross(cf, V3{0, 1, 0});
             draw(v, traffic_glow(*g->traffic), Placement{pos, right, {0, 1, 0}, cf * -1.0}, true, DRAW_GLOW | DRAW_FAR);
         }

@@ -572,3 +572,23 @@ classifier, moved here from a scratch script) and `tools/build_freeway_blocks.py
 point from the tile whose centre is nearest, at the true span. The classifier's five-fold check
 rose from 82.6% to 86.5% (buildings of 1950 found 89.0%, later ones rejected 80.5%); the stand-ins
 on the freeway ground came to 668.
+
+## South of Roosevelt Road: the blocks rebuilt since 1950
+
+Between Roosevelt Road and about 25th Street most of today's buildings went up after 1950 (Dearborn
+Park, Central Station, the Prairie District): in the first kilometre south of Roosevelt the scene kept
+98 of 824 footprints. `tools/build_south_side_blocks.py` fills the blocks beside the 'L' from frame
+BWQ-8-50 of the 1938 Cook County flight (build/chi/, not committed):
+
+- the frame is placed on the map by a projective fit to sixteen street corners and landmarks
+  (`data/georef/ilhap_1938_bwq08050.json`, errors 2-18 m);
+- lots are set along today's streets where no building of 1950 stands: stores of three or four
+  storeys on the main streets, flats of three storeys (some with a cottage on the alley) on the
+  side streets, the lots fronting the north-south streets as Chicago's mostly do;
+- a lot is built on only where the photograph is as busy and as dark as about nearly every
+  standing building of 1950 nearby, and never in the rail yards traced on the frame by eye
+  (west of State and east of Indiana from Roosevelt to 16th Street, and at the frame's west edge);
+- 972 stand-ins with the first build, in `data/reconstructed_chi_south.json`, flagged in the
+  building list like the Milwaukee ones.
+
+Frame BWQ-8-55 (18th to about 33rd Street) is downloaded but not yet placed on the map.
