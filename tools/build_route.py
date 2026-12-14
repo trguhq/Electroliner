@@ -388,6 +388,20 @@ def main():
         if m.any():
             l_ = (d_[m] @ right[i]); l_ = l_[(l_ < -2.5) & (l_ > -9)]
             if len(l_): sb[i] = l_.max()
+    # Round the Loop itself the track beside ours is the inner Loop track: taken from the map
+    # (the nearest running track to our left), not carried over from further north.
+    lw = []
+    for d_ in LOOP_DIRS:
+        for e in json.load(open(os.path.join(d_, 'osm_rail.json')))['elements']:
+            t_ = e.get('tags', {})
+            if e['type'] == 'way' and t_.get('railway') == 'subway' and t_.get('tunnel') in (None, 'no') and not t_.get('service'):
+                q_ = np.array([enu(g['lat'], g['lon']) for g in e['geometry']])
+                for a_, b_ in zip(q_[:-1], q_[1:]): lw.append(a_ + (b_ - a_) * np.linspace(0, 1, max(2, int(np.linalg.norm(b_ - a_))))[:, None])
+    lw = np.vstack(lw)
+    for i in range(kA[a0] + 1, kA[a1]):
+        d_ = lw - line[i]; m = (np.abs(d_ @ tan[i]) < 2.0)
+        l_ = (d_[m] @ right[i]) if m.any() else np.array([]); l_ = l_[(l_ < -2.5) & (l_ > -7.5)]
+        sb[i] = l_.max() if len(l_) else -3.8
     lo_, hi_ = 0, kA[-1] + 1
     sb[lo_:hi_] = np.convolve(np.concatenate([np.full(6, sb[lo_]), sb[lo_:hi_], np.full(6, sb[hi_ - 1])]), np.exp(-0.5 * (np.arange(-6, 7) / 2.0) ** 2) / np.exp(-0.5 * (np.arange(-6, 7) / 2.0) ** 2).sum(), 'valid')
     sb = np.minimum(sb, -3.4); trk[:hi_, 2] = sb[:hi_]

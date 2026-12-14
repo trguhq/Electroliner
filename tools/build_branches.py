@@ -147,10 +147,12 @@ for p, br in chains:
 # the outer pair from Chicago Avenue to the subway portal
 has_mid = tracks[:, 0] < 900
 portal = int(np.argmax(has_mid)) if has_mid.any() else 0
-if portal > 40:
-    n_ = portal - 4; taper = np.clip((n_ - np.arange(n_)) * STEP / 60.0, 0, 1); taper = taper * taper * (3 - 2 * taper)
-    for off in (TRACK_GAP * taper, tracks[:n_, 3] - TRACK_GAP * taper):
-        p = line[:n_] + right_[:n_] * np.asarray(off)[:, None]
+chi = int(dict((n_, s_) for n_, s_ in meta['l_stations']).get('Chicago', 0) / STEP) + 30      # four tracks began at the tower north of Chicago Avenue: two south of it
+if False and portal > chi + 40:      # left out for now: with them the stations between need the Electroliner on the outer track, a rebuild of that stretch
+    n_ = portal - 4; ar = np.arange(chi, n_)
+    taper = np.clip(np.minimum(n_ - ar, ar - chi) * STEP / 60.0, 0, 1); taper = taper * taper * (3 - 2 * taper)
+    for off in (TRACK_GAP * taper, tracks[chi:n_, 3] - TRACK_GAP * taper):
+        p = line[chi:n_] + right_[chi:n_] * np.asarray(off)[:, None]
         q, _ = resample(p, np.ones(len(p), int))
         kk, _ = locate(q)
         runs.append((q, rail_y[kk], np.ones(len(q), int)))

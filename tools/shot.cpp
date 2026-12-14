@@ -187,6 +187,7 @@ int main(int argc, char** argv) {
     sim_other_trains(false);
     struct Tw { const char* name; double at, camS, camR, camH, lookS, lookH, hour; } tws[] = {
         {"x11_dodge_right", HW + 2222, -80, 30, 8, 10, 2, 10}, {"x12_dodge_left", HW + 2222, -80, -30, 8, 10, 2, 10}, {"x13_dodge_above", HW + 2222, -120, 4, 30, 30, 0, 10}, {"x14_yard", HW + 380, -150, 60, 45, 60, 0, 10},
+        {"y1_adams_above", 1545, -45, 0, 38, 10, 0, 11}, {"y2_belmont_above", 9915, -45, 0, 38, 10, 0, 11}, {"y3_wilson_above", 12900, -45, 0, 45, 10, 0, 11}, {"y4_chicago_above", 3965, -45, 0, 38, 10, 0, 11},
         {"j1_towers_from_wabash", 1500, -260, 120, 40, 200, 70, 10}, {"j2_towers_from_lake_street", 2300, -60, 90, 4, 60, 60, 15}, {"j3_towers_night", 1500, -260, 120, 40, 200, 70, 22}, {"j4_towers_from_van_buren", 1200, -150, -60, 14, 150, 80, 11},
     };
     for (const Tw& k : tws) { if (skip(k.name)) continue;
