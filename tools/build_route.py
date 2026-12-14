@@ -20,19 +20,23 @@ from PIL import Image
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 OSM = os.path.join(ROOT, 'data/raw/osm_relation_2400823.osm')
-DEM = os.path.join(ROOT, 'build/dem.tif')
-BBOX = (-87.762, 42.014, -87.668, 42.044)       # lon0, lat0, lon1, lat1
-DEM_W, DEM_H = 3760, 1200                       # about 2.1 m x 2.8 m cells
+DEM = os.path.join(ROOT, 'build/dem2.tif')
+BBOX = (-87.780, 42.004, -87.650, 42.054)       # lon0, lat0, lon1, lat1
+DEM_W, DEM_H = 5200, 2000                       # about 2.1 m x 2.8 m cells; same shape in degrees as the area, or the server shifts it
+GRID = 25.0                                     # spacing of the wide ground grid, m
+GRID_MARGIN = 1200.0                            # how far the grid reaches beyond the track
 STEP = 5.0                                      # station spacing along the track, m
-OFFS = [-200, -100, -50, -25, -14, -8, 8, 14, 25, 50, 100, 200]   # lateral, + = right
+OFFS = [-40, -25, -14, -8, 8, 14, 25, 40]      # lateral, + = right; beyond this the wide grid takes over
 
 def fetch():
     os.makedirs(os.path.dirname(DEM), exist_ok=True)
     urllib.request.urlretrieve('https://api.openstreetmap.org/api/0.6/relation/2400823/full', OSM)
-    url = ('https://elevation.nationalmap.gov/arcgis/rest/services/3DEPElevation/ImageServer/exportImage'
-           '?bbox=%f,%f,%f,%f&bboxSR=4326&imageSR=4326&size=%d,%d&format=tiff&pixelType=F32'
-           '&interpolation=RSP_BilinearInterpolation&f=image' % (BBOX + (DEM_W, DEM_H)))
-    urllib.request.urlretrieve(url, DEM)
+    mid = (BBOX[0] + BBOX[2]) / 2
+    for k, (a, b) in enumerate([(BBOX[0], mid), (mid, BBOX[2])]):
+        url = ('https://elevation.nationalmap.gov/arcgis/rest/services/3DEPElevation/ImageServer/exportImage'
+               '?bbox=%f,%f,%f,%f&bboxSR=4326&imageSR=4326&size=%d,%d&format=tiff&pixelType=F32'
+               '&interpolation=RSP_BilinearInterpolation&f=image' % (a, BBOX[1], b, BBOX[3], DEM_W // 2, DEM_H))
+        urllib.request.urlretrieve(url, DEM.replace('.tif', '_%d.tif' % k))
 
 def load_osm():
     r = ET.parse(OSM).getroot()
@@ -124,7 +128,8 @@ def main():
     right = np.stack([tan[:, 1], -tan[:, 0]], axis=1)          # east,north: right of travel
 
     # elevation raster
-    dem = np.array(Image.open(DEM)).astype(np.float64)
+    halves = [DEM.replace('.tif', '_%d.tif' % k) for k in (0, 1)]         # fetched in two halves, west then east
+    dem = np.hstack([np.array(Image.open(h)) for h in halves]).astype(np.float64)
     def height(en):
         lon = lon0 + np.degrees(en[..., 0] / (RN * math.cos(math.radians(lat0))))
         lat = lat0 + np.degrees(en[..., 1] / RM)
@@ -167,6 +172,16 @@ def main():
     ground = np.stack([np.median(np.array([height(line + right * o + tan * f) for f in (-2, 0, 2)]), axis=0)
                        for o in OFFS], axis=1)
 
+    # the wide ground grid: median of a 16 m patch at each node, decimetres above a base
+    gx0 = math.floor((line[:, 0].min() - GRID_MARGIN) / GRID) * GRID; gz0 = math.floor((-line[:, 1].max() - GRID_MARGIN) / GRID) * GRID
+    gnx = int((line[:, 0].max() + GRID_MARGIN - gx0) / GRID) + 2; gnz = int((-line[:, 1].min() + GRID_MARGIN - gz0) / GRID) + 2
+    X, Z = np.meshgrid(gx0 + np.arange(gnx) * GRID, gz0 + np.arange(gnz) * GRID)
+    samples = [height(np.stack([X + ox, -(Z + oz)], axis=-1)) for ox in (-8, 0, 8) for oz in (-8, 0, 8)]
+    grid = np.median(np.array(samples), axis=0)
+    gbase = float(np.floor(grid.min()))
+    gq = np.round((grid - gbase) * 10).astype(int)
+    assert gq.max() < 32000
+
     stop_s = []
     for name, ref in stops:
         p = np.array(enu(nodes[ref][0], nodes[ref][1]))
@@ -189,6 +204,9 @@ def main():
         f.write('static const float ground[] = {\n')
         for i in range(n):
             f.write('  ' + ', '.join('%.2f' % g for g in ground[i]) + ',\n')
+        f.write('};\nstatic const short grid[] = {\n')
+        for j in range(gnz):
+            f.write('  ' + ','.join(str(v) for v in gq[j]) + ',\n')
         f.write('};\nstatic const RouteSpan spans[] = {\n')
         for kind, s0, s1 in span_s:
             f.write('  { %.1f, %.1f, %s },\n' % (s0, s1, 'SPAN_BRIDGE' if kind == 'bridge' else 'SPAN_UNDERPASS'))
@@ -197,7 +215,11 @@ def main():
             f.write('  { "%s", %.1f },\n' % (name, s))
         f.write('};\n\nextern const RouteData route_howard_dempster = {\n'
                 '  "Howard Street - Dempster Street", %.9f, %.9f, %.1f, %d, pts,\n'
-                '  %d, offs, ground, %d, spans, %d, stops\n};\n' % (lat0, lon0, STEP, n, len(OFFS), len(span_s), len(stop_s)))
+                '  %d, offs, ground, %d, spans, %d, stops,\n  %.1f, %.1f, %.1f, %d, %d, %.1f, grid\n};\n'
+                % (lat0, lon0, STEP, n, len(OFFS), len(span_s), len(stop_s), gx0, gz0, GRID, gnx, gnz, gbase))
+    import json
+    json.dump({'lat0': lat0, 'lon0': lon0, 'RN': RN, 'RM': RM, 'step': STEP}, open(os.path.join(ROOT, 'build/route_meta.json'), 'w'))
+    np.save(os.path.join(ROOT, 'build/route_line.npy'), np.column_stack([line[:, 0], -line[:, 1]]))
     print('length %.0f m (map %.0f m), %d stations' % ((n - 1) * STEP, node_s[-1], n))
     print('rail height %.1f .. %.1f m, steepest grade %.1f permille' % (rail.min(), rail.max(), abs(grade).max() * 1000))
     print('spans', [(k, round(a), round(b)) for k, a, b in span_s]); print('stops', stop_s)

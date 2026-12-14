@@ -44,3 +44,36 @@ double route_bridge_weight(const RouteData& rd, double s, double margin) {
     }
     return m_max(w, 0);
 }
+
+double grid_height(const RouteData& rd, double x, double z) {
+    double fx = m_clamp((x - rd.gx0) / rd.gstep, 0, rd.gnx - 1.001), fz = m_clamp((z - rd.gz0) / rd.gstep, 0, rd.gnz - 1.001);
+    int i = (int)fx, j = (int)fz;
+    double u = fx - i, v = fz - j;
+    const short* g = rd.grid + j * rd.gnx + i;
+    double h00 = g[0], h10 = g[1], h01 = g[rd.gnx], h11 = g[rd.gnx + 1];
+    // the same two triangles per cell that the terrain mesh draws
+    double h = u >= v ? h00 + u * (h10 - h00) + v * (h11 - h10) : h00 + v * (h01 - h00) + u * (h11 - h01);
+    return rd.gbase + h * 0.1;
+}
+
+void route_locate(const RouteData& rd, double x, double z, double& s, double& lat) {
+    int best = 0; double bd = 1e30;
+    for (int i = 0; i < rd.n; i += 4) {
+        double dx = rd.pts[i * 3] - x, dz = rd.pts[i * 3 + 2] - z, d = dx * dx + dz * dz;
+        if (d < bd) { bd = d; best = i; }
+    }
+    int lo = best - 4 < 0 ? 0 : best - 4, hi = best + 4 > rd.n - 1 ? rd.n - 1 : best + 4;
+    bd = 1e30;
+    for (int i = lo; i < hi; i++) {
+        double ax = rd.pts[i * 3], az = rd.pts[i * 3 + 2], ex = rd.pts[i * 3 + 3] - ax, ez = rd.pts[i * 3 + 5] - az;
+        double t = ((x - ax) * ex + (z - az) * ez) / (ex * ex + ez * ez);
+        if (i > 0 || t > 0) t = t < 0 ? 0 : t;                    // beyond the ends the line runs on straight
+        if (i < rd.n - 2 || t < 1) t = t > 1 ? 1 : t;
+        double px = ax + ex * t - x, pz = az + ez * t - z, d = px * px + pz * pz;
+        if (d < bd) {
+            bd = d; s = (i + t) * rd.step;
+            double l = m_sqrt(ex * ex + ez * ez);
+            lat = ((x - ax) * -ez + (z - az) * ex) / l;           // right of travel is (-ez, ex)
+        }
+    }
+}

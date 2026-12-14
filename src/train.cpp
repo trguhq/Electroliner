@@ -229,6 +229,15 @@ template <class F> static void flash(MeshBuilder& mb, F map, V3 hint, double uTe
     ribbon(mb, map, hint, u, v - 0.035, uTail, v - 0.05, th, 0.006, c);
 }
 
+// a point on a rounded end: u metres to the right of the centre line as seen from in
+// front, at height y, pushed outward by `out` (negative = inside the shell)
+static V3 nose_pt(double sgn, double d0, double mid, double u, double y, double out) {
+    double t = m_clamp(-sgn * u / HW, -0.999, 0.999), a = m_abs(t);
+    double qq = m_pow(1 - m_pow(a, NOSE_POW), 1 / NOSE_POW), dn = NOSE_LEN * (1 - qq);
+    double nx = m_pow(a, NOSE_POW - 1) / HW * (t < 0 ? -1 : 1), nz = m_pow(qq, NOSE_POW - 1) / NOSE_LEN, nl = m_sqrt(nx * nx + nz * nz);
+    return V3{t * HW * side_x(y) + out * nx / nl, y, d0 + sgn * (dn + lean_a(y) * smooth01(qq) - out * nz / nl) - mid};
+}
+
 static Mesh build_body(int i) {
     MeshBuilder mb;
     const bool endCar = i == 0 || i == TRAIN_TRUCKS - 2;
@@ -309,14 +318,18 @@ static Mesh build_body(int i) {
     }
 
     // ---- the sides ----
-    Col glass = rgb(0.10, 0.14, 0.17, 0.62), frosted = rgb(0.62, 0.66, 0.68, 0.92);
+    Col glass = rgb(0.30, 0.42, 0.46, 0.42), frosted = rgb(0.70, 0.74, 0.76, 0.90);
     for (int side = -1; side <= 1; side += 2) {
         V3 hint = {(double)side, 0.15, 0};
         double out = 0;
         auto S = [&](double d, double h) { return V3{side * (HW * side_x(h) * (endCar ? plan(end_dist(d)) : 1) + out), h, d - mid}; };
         auto window = [&](double a, double b, double h0, double h1, Col pane) {
+            if (a > b) { double t = a; a = b; b = t; }
             out = 0.010; rect(mb, S, hint, a - 0.04, b + 0.04, h0 - 0.04, h1 + 0.04, SILVER);
-            out = 0.020; rect(mb, S, hint, a, b, h0, h1, pane, true);
+            // what shows through the glass: ceiling and far wall above, seat backs below
+            double hm = h0 + (h1 - h0) * 0.42;
+            out = 0.016; rect(mb, S, hint, a, b, hm, h1, rgb(0.66, 0.64, 0.55)); rect(mb, S, hint, a, b, h0, hm, rgb(0.33, 0.27, 0.22));
+            out = 0.024; rect(mb, S, hint, a, b, h0, h1, pane, true);
         };
         // reading direction: front to back on the left side, back to front on the right
         auto word = [&](const char* w, bool script, double a, double b, double h0, double h1, double th) {
@@ -362,12 +375,7 @@ static Mesh build_body(int i) {
         double sgn = i == 0 ? 1 : -1, d0 = i == 0 ? 0 : T, out = 0;
         V3 hint = {0, 0.1, -sgn};
         // a point on the end: u metres to the viewer's right of the centre line, at height y
-        auto F = [&](double u, double y) {
-            double t = m_clamp(-sgn * u / HW, -0.999, 0.999), a = m_abs(t);
-            double qq = m_pow(1 - m_pow(a, NOSE_POW), 1 / NOSE_POW), dn = NOSE_LEN * (1 - qq);
-            double nx = m_pow(a, NOSE_POW - 1) / HW * (t < 0 ? -1 : 1), nz = m_pow(qq, NOSE_POW - 1) / NOSE_LEN, nl = m_sqrt(nx * nx + nz * nz);
-            return V3{t * HW * side_x(y) + out * nx / nl, y, d0 + sgn * (dn + lean_a(y) * smooth01(qq) - out * nz / nl) - mid};
-        };
+        auto F = [&](double u, double y) { return nose_pt(sgn, d0, mid, u, y, out); };
         auto strip = [&](double u0, double u1, double y0, double y1, Col c, bool blend) {       // follows the curve
             for (int k = 0; k < 8; k++)
                 for (int j = 0; j < 3; j++)
@@ -377,7 +385,8 @@ static Mesh build_body(int i) {
         const double pane[3][2] = {{-1.21, -0.46}, {-0.38, 0.38}, {0.46, 1.21}};
         for (const double* pn : pane) {
             out = 0.030; strip(pn[0] - 0.04, pn[1] + 0.04, WIN_Y0 - 0.04, WIN_Y1 + 0.04, SILVER, false);
-            out = 0.045; strip(pn[0], pn[1], WIN_Y0, WIN_Y1, glass, true);
+            out = 0.038; strip(pn[0], pn[1], WIN_Y0, WIN_Y1, rgb(0.20, 0.22, 0.21), false);     // the dim cab behind
+            out = 0.048; strip(pn[0], pn[1], WIN_Y0, WIN_Y1, glass, true);
         }
         // the ribbed ledge above the pilot
         out = 0.030; strip(-0.95, 0.95, SILL_Y - 0.03, SILL_Y + 0.02, scale(SALMON, 0.78), false);
@@ -444,8 +453,69 @@ static void box(MeshBuilder& mb, V3 lo, V3 hi, Col c) {
     mb.quad(p[0], p[2], p[3], p[1], scale(c, 0.75));    // -z
 }
 
+// What the motorman sees of his own train: the windscreen surround, corner posts and
+// side windows as a dark outline, and the main items of the cab after the simplified
+// cab diagram in the CERA bulletin (controller to the left of the seat, brake stand
+// to the right, gauges above the windscreen). Drawn in place of the front section in
+// the cab view. Sizes and positions of the fittings are estimates.
+const double CAB_FLOOR = 1.25;
+static Mesh build_cab() {
+    MeshBuilder mb;
+    const double mid = (TRUCK_POS[0] + TRUCK_POS[1]) * 0.5;
+    Col trim = rgb(0.34, 0.40, 0.37), dark = rgb(0.16, 0.18, 0.18), panelc = rgb(0.42, 0.46, 0.43), brass = rgb(0.62, 0.52, 0.28);
+    double out = -0.06;
+    V3 hint = {0, 0, 1};
+    auto F = [&](double u, double y) { return nose_pt(1, 0, mid, u, y, out); };
+    auto strip = [&](double u0, double u1, double y0, double y1, Col c, bool blend) {
+        for (int k = 0; k < 10; k++)
+            for (int j = 0; j < 3; j++)
+                rect(mb, F, hint, u0 + (u1 - u0) * k / 10, u0 + (u1 - u0) * (k + 1) / 10, y0 + (y1 - y0) * j / 3, y0 + (y1 - y0) * (j + 1) / 3, c, blend);
+    };
+    strip(-1.38, 1.38, CAB_FLOOR - 0.3, WIN_Y0, trim, false);                 // below the windscreen
+    strip(-1.38, 1.38, WIN_Y1, 3.35, trim, false);                            // header
+    const double post[4][2] = {{-1.38, -1.21}, {-0.46, -0.38}, {0.38, 0.46}, {1.21, 1.38}};
+    for (const double* q : post) strip(q[0], q[1], WIN_Y0, WIN_Y1, dark, false);
+    out = -0.03;
+    strip(-1.21, 1.21, WIN_Y0, WIN_Y1, rgb(0.55, 0.70, 0.72, 0.10), true);    // the glass itself, barely there
+    // side walls back to the bulkhead, each with its window opening; ceiling and floor
+    const double back = 2.35 - mid, front = 1.05 - mid;
+    for (int sd = -1; sd <= 1; sd += 2) {
+        double x = sd * (HW - 0.10), w0 = 1.19 - mid, w1 = 1.86 - mid;
+        auto wq = [&](double z0, double z1, double y0, double y1, Col c) {
+            V3 a = {x, y0, z0}, b = {x, y0, z1}, cc = {x, y1, z1}, d = {x, y1, z0};
+            if (sd > 0) mb.quad(b, a, d, cc, c); else mb.quad(a, b, cc, d, c);
+        };
+        wq(front, back, CAB_FLOOR, WIN_Y0, trim); wq(front, back, WIN_Y1, 3.35, trim);
+        wq(front, w0, WIN_Y0, WIN_Y1, dark); wq(w1, back, WIN_Y0, WIN_Y1, dark);
+    }
+    mb.quad(V3{-HW, 3.35, front - 1.2}, V3{HW, 3.35, front - 1.2}, V3{HW, 3.35, back}, V3{-HW, 3.35, back}, rgb(0.50, 0.50, 0.44));
+    mb.quad(V3{-HW, CAB_FLOOR, back}, V3{HW, CAB_FLOOR, back}, V3{HW, CAB_FLOOR, front - 1.2}, V3{-HW, CAB_FLOOR, front - 1.2}, rgb(0.20, 0.17, 0.14));
+    // the motorman sits on the right. Controller cabinet with its deadman handle:
+    double cz = 0.62 - mid;
+    box(mb, V3{0.22, CAB_FLOOR, cz}, V3{0.56, 1.98, cz + 0.36}, panelc);
+    stick(mb, V3{0.39, 1.98, cz + 0.18}, V3{0.39, 2.05, cz + 0.18}, 0.05, dark);
+    stick(mb, V3{0.39, 2.05, cz + 0.18}, V3{0.60, 2.07, cz + 0.34}, 0.035, dark);
+    cyl(mb, 2, cz + 0.32, cz + 0.38, 0.61, 2.07, 0.03, dark, dark, dark);
+    // engineer's brake valve on its pedestal, with the handle
+    cyl(mb, 2, cz + 0.02, cz + 0.20, 0.98, 1.62, 0.09, panelc, panelc, panelc);
+    box(mb, V3{0.93, CAB_FLOOR, cz + 0.05}, V3{1.03, 1.62, cz + 0.17}, panelc);
+    stick(mb, V3{0.98, 1.74, cz + 0.11}, V3{0.76, 1.77, cz + 0.30}, 0.03, brass);
+    // gauge panel above the windscreen: ammeter, speedometer, two air gauges
+    out = -0.10;
+    strip(-0.92, -0.30, 2.66, 3.12, panelc, false);          // u runs to the train's left, so the motorman's side is negative
+    for (int k = 0; k < 4; k++) {
+        V3 c = nose_pt(1, 0, mid, -0.47 - (k & 1) * 0.28, 2.78 + (k >> 1) * 0.22, -0.13);
+        const int S = 12; V3 n = {0, 0, 1};
+        u32 v = mb.vert(c, n, rgb(0.86, 0.86, 0.80));
+        for (int j = 0; j <= S; j++) { double a = 2 * PI * j / S; mb.vert(c + V3{0.085 * m_cos(a), 0.085 * m_sin(a), 0}, n, rgb(0.86, 0.86, 0.80)); }
+        for (int j = 0; j < S; j++) mb.tri(v, v + 1 + (u32)j, v + 2 + (u32)j);
+    }
+    return mb.finish();
+}
+
 void train_build(TrainMeshes& m) {
     for (int i = 0; i < TRAIN_TRUCKS - 1; i++) m.body[i] = build_body(i);
+    m.cab = build_cab();
     // a truck: 28 in wheels on a 7 ft 1 in wheelbase, outside frames, motors between the axles
     MeshBuilder mb;
     Col steel = rgb(0.30, 0.30, 0.31), tyre = rgb(0.42, 0.42, 0.44);

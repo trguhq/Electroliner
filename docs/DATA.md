@@ -3,7 +3,9 @@
 | What | Source | Licence | Where it lands |
 |---|---|---|---|
 | Track alignment, Howard to Dempster | OpenStreetMap relation 2400823, "CTA Yellow Line: Howard → Dempster-Skokie", fetched 2026-12-14 from api.openstreetmap.org | ODbL 1.0, © OpenStreetMap contributors | `data/raw/osm_relation_2400823.osm`, `src/gen/route_howard_dempster.cpp` |
-| Ground heights | USGS 3D Elevation Program, 3DEPElevation ImageServer, bare earth, about 2 m cells, NAVD88 | Public domain (US Government work) | `src/gen/route_howard_dempster.cpp`; the raster itself (19 MB) is not committed |
+| Ground heights | USGS 3D Elevation Program, 3DEPElevation ImageServer, bare earth, about 2 m cells, NAVD88 | Public domain (US Government work) | `src/gen/route_howard_dempster.cpp` (profile, ground beside the track, and a 25 m grid reaching 1.2 km either side); the raster itself (44 MB) is not committed |
+| Streets, building footprints, grade crossings | OpenStreetMap ways tagged highway / building and level-crossing nodes, fetched 2026-12-14 (Overpass for the south half, api.openstreetmap.org tiles for the north) | ODbL 1.0, © OpenStreetMap contributors | `src/gen/scene_howard_dempster.cpp`, `data/howard_dempster_buildings.csv`; raw extracts (18 MB) not committed |
+| Year built, property class, storeys, wall material | Cook County Assessor's Office open data (datacatalog.cookcountyil.gov): Parcel Universe `pabr-t5kh`, Single and Multi-Family Improvement Characteristics `x54s-btds`, Residential Condominium Unit Characteristics `3r7i-mrz4`, Commercial Valuation Data `csik-bsws`; tax year 2026 (not yet final) | No licence stated on the portal; attribution "Cook County Assessor's Office". Only the derived year and type per building are kept here | same two files |
 
 `src/gen/route_howard_dempster.cpp` is a database derived from OpenStreetMap and is
 offered under the ODbL, not the GPL that covers the code.
@@ -20,6 +22,35 @@ offered under the ODbL, not the GPL that covers the code.
    any remaining sharp pits are bridged linearly, then the profile is smoothed
    (sigma 40 m) and raised 0.55 m for ballast, ties and rail.
 4. Ground heights are sampled at 12 offsets out to 200 m either side.
+
+## How the scene is made (`tools/build_scene.py`)
+
+The scene is meant to stand for about 1950.
+
+- **Streets** are today's, less the expressway (the Edens opened in 1951) and less
+  service roads and alleys. Widths are by class, not surveyed. Streets tagged as
+  bridges are drawn as level decks between their ends.
+- **Grade crossings** are where today's map has a level crossing on this track:
+  East Prairie, Crawford, Kostner, Oakton, Searle, Main, Niles Center. The signals
+  (flashing lights with gates) are generic for the period; what each crossing
+  really had in 1950 is on the CERA track maps and has not been applied yet.
+- **Buildings** are today's footprints, each matched to the nearest assessor parcel
+  within 32 m. A building is kept if its year built is 1952 or earlier, dropped if
+  later. With no year it is kept only east of the North Shore Channel (Evanston and
+  Chicago, built up long before 1950). Of 4,396 footprints within 420 m of the track,
+  1,924 are kept. Each is then generated from its footprint, type, storeys and wall
+  material; none is modelled individually.
+- **Confidence rating**, 1 to 5, in `data/howard_dempster_buildings.csv` and shown
+  in the simulator with the `B` key:
+  5 modelled by hand from photographs or drawings (none yet);
+  4 year known, type known from the assessor, simple footprint (1,497);
+  3 year known, but type or shape is a guess (329);
+  2 no year, kept because the district was built up (59);
+  1 no year and no type (39).
+- What this cannot see: anything standing in 1950 and demolished since, and any
+  building whose "year built" is really a later rebuilding.
+- **Stations** are guesses: high platforms and canopies at Howard Street, low
+  platforms, a shelter and a plain hipped-roof building at Dempster Street.
 
 ## Known limits
 

@@ -17,6 +17,8 @@ struct RouteData {
     const float* ground;    // n * noffs ground heights
     int nspans; const RouteSpan* spans;
     int nstops; const RouteStop* stops;
+    // the wide ground: heights on a square grid, decimetres above gbase
+    double gx0, gz0, gstep; int gnx, gnz; double gbase; const short* grid;
 };
 struct Frame { V3 p, t, r, u; };    // position, tangent, right, up
 
@@ -25,5 +27,10 @@ Frame route_frame(const RouteData& rd, double s);
 double route_ground(const RouteData& rd, double s, int k);
 // 1 on a bridge, falling to 0 over `margin` metres beyond its ends
 double route_bridge_weight(const RouteData& rd, double s, double margin);
+
+// ground height from the wide grid at world (x, z)
+double grid_height(const RouteData& rd, double x, double z);
+// nearest point of the track to (x, z): distance along it and offset to the right
+void route_locate(const RouteData& rd, double x, double z, double& s, double& lat);
 
 extern const RouteData route_howard_dempster;

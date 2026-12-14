@@ -11,12 +11,17 @@ int main(int argc, char** argv) {
     sim_init();
     Sim& s = sim_get();
     struct Shot { const char* name; double at; int cam; double v; } shots[] = {
-        {"01_howard_cab", 60, CAM_CAB, 0},      {"02_cut_chase", 700, CAM_CHASE, 20},
-        {"03_channel_bridge_side", 3100, CAM_SIDE, 25}, {"04_channel_bridge_high", 3150, CAM_HIGH, 25},
-        {"05_skokie_cab", 5200, CAM_CAB, 30}, {"07_train_side", 5000, CAM_SIDE, 0}, {"08_train_behind", 5000, CAM_CHASE, 0}, {"09_train_front", 5000, CAM_FRONT, 0},   {"06_dempster_side", 7700, CAM_SIDE, 5},
+        {"01_howard_cab", 60, CAM_CAB, 0},          {"02_evanston_cut_cab", 1200, CAM_CAB, 20},
+        {"03_evanston_high", 1900, CAM_HIGH, 25},   {"04_channel_bridge_high", 3150, CAM_HIGH, 25},
+        {"05_crawford_crossing_cab", 4540, CAM_CAB, 20}, {"06_kostner_high", 5300, CAM_HIGH, 20},
+        {"07_oakton_cab", 6200, CAM_CAB, 20},       {"08_dempster_cab", 7650, CAM_CAB, 8},
+        {"09_dempster_high", 7800, CAM_HIGH, 0},
     };
     for (const Shot& sh : shots) {
         s.train.s = sh.at; s.train.v = sh.v; s.camera = sh.cam;
+        world_update(s.world, s.train.s, 0);
+        s.train.s = sh.at - sh.v * 20; s.train.lever = 0;
+        for (int k = 0; k < 400 && s.train.s < sh.at; k++) sim_step(0.05);   // run up to the spot so the crossing gates are as they would be
         world_update(s.world, s.train.s, 0);
         sim_draw(W, H);
         char path[512];

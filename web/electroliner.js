@@ -82,7 +82,7 @@
       const blend = flags & 1, sky = flags & 2;
       gl.uniformMatrix4fv(U.uMV, false, x.subarray(0, 16));
       gl.uniform3fv(U.uSun, x.subarray(16, 19)); gl.uniform3fv(U.uUp, x.subarray(19, 22));
-      gl.uniform1f(U.uUnlit, sky ? 1 : 0);
+      gl.uniform1f(U.uUnlit, flags & 6 ? 1 : 0);
       if (sky) gl.disable(gl.DEPTH_TEST); else gl.enable(gl.DEPTH_TEST);
       gl.depthMask(!blend && !sky);
       if (blend) { gl.enable(gl.BLEND); gl.enable(gl.POLYGON_OFFSET_FILL); } else { gl.disable(gl.BLEND); gl.disable(gl.POLYGON_OFFSET_FILL); }
@@ -101,14 +101,14 @@
   memory = wasm.memory;
   wasm.el_init();
 
-  const KEYS = { KeyW: 1, ArrowUp: 1, KeyS: 2, ArrowDown: 2, Space: 3, KeyC: 4, KeyR: 5 };
+  const KEYS = { KeyW: 1, ArrowUp: 1, KeyS: 2, ArrowDown: 2, Space: 3, KeyC: 4, KeyR: 5, KeyB: 6 };
   addEventListener('keydown', (e) => { const k = KEYS[e.code]; if (k) { if (!e.repeat) wasm.el_key(k, 1); e.preventDefault(); } });
   addEventListener('keyup', (e) => { const k = KEYS[e.code]; if (k) wasm.el_key(k, 0); });
 
   const $ = (id) => document.getElementById(id);
   const CAMS = ['cab', 'behind', 'lineside', 'front', 'broadside', 'overhead'];
   const hud = () => {
-    views(); const h = f32.subarray(wasm.el_hud() >> 2, (wasm.el_hud() >> 2) + 10);
+    views(); const h = f32.subarray(wasm.el_hud() >> 2, (wasm.el_hud() >> 2) + 12);
     $('mph').textContent = Math.round(Math.abs(h[0]) / 0.44704);
     const lever = h[4];
     $('state').textContent = h[9] ? 'EMERGENCY' : lever > 0.01 ? 'power ' + Math.round(lever * 100) + '%' : lever < -0.01 ? 'brake ' + Math.round(-lever * 100) + '%' : 'coasting';
@@ -117,7 +117,8 @@
     bar.style.background = lever < 0 ? '#d9694a' : '#5fae6b';
     $('pos').textContent = (h[1] / 1609.344).toFixed(2) + ' of ' + (h[2] / 1609.344).toFixed(2) + ' mi';
     $('grade').textContent = 'grade ' + (h[3] * 100 >= 0 ? '+' : '') + (h[3] * 100).toFixed(1) + '%';
-    $('next').textContent = h[8] >= 0 ? 'next stop ' + (h[8] / 1609.344).toFixed(2) + ' mi' : 'end of line';
+    $('next').textContent = h[8] >= 0 ? 'next stop ' + (h[8] / 1609.344).toFixed(2) + ' mi' : 'end of the track built so far';
+    if (h[10]) { $('state').textContent = 'Stopped at ' + ['Howard Street', 'Dempster Street'][h[10] - 1] + ' ✓'; $('next').textContent = 'station stops made: ' + (h[11] | 0); }
     $('cam').textContent = CAMS[h[7] | 0] + ' · ' + (h[6] | 0) + ' sections';
   };
 

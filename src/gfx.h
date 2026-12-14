@@ -5,7 +5,7 @@
 
 struct Vertex { float p[3]; float n[3]; u8 c[4]; };   // 28 bytes
 
-enum { DRAW_BLEND = 1, DRAW_SKY = 2 };
+enum { DRAW_BLEND = 1, DRAW_SKY = 2, DRAW_GLOW = 4 };   // sky: unlit, no fog, no depth; glow: unlit, no fog
 
 // gfx_begin env: proj[16] sunCol[3] skyAmb[3] gndAmb[3] fogCol[3] fogDensity  (29 floats)
 // gfx_draw xf:   modelview[16] sunDirModel[3] upDirModel[3]                   (22 floats)

@@ -30,7 +30,9 @@ double train_base_speed();                          // m/s: full starting effort
 double train_tractive(double v, double lever);      // N
 void train_step(Train& t, const RouteData& rd, double dt);
 
-struct TrainMeshes { Mesh body[TRAIN_TRUCKS - 1], truck, gangway; };
+struct TrainMeshes { Mesh body[TRAIN_TRUCKS - 1], truck, gangway, cab; };
+// the motorman's eye: metres right of the centre line, above the rail, behind the front
+const double CAB_EYE_X = 0.80, CAB_EYE_Y = 2.36, CAB_EYE_D = 1.30;
 void train_build(TrainMeshes& m);
 struct Placement { V3 o, x, y, z; };                // origin and axes; -z is forward
 Placement train_body_placement(const Train& t, const RouteData& rd, int i);

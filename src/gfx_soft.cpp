@@ -62,7 +62,7 @@ static void raster(const SV* p, int flags) {
     int y0 = miny < 0 ? 0 : (int)miny, y1 = maxy > H - 1 ? H - 1 : (int)maxy;
     if (x0 > x1 || y0 > y1) return;
     tris++;
-    bool blend = flags & DRAW_BLEND, sky = flags & DRAW_SKY;
+    bool blend = flags & DRAW_BLEND, sky = flags & DRAW_SKY, glow = flags & (DRAW_SKY | DRAW_GLOW);
     float inv = 1 / area, k = env[28];
     for (int y = y0; y <= y1; y++)
         for (int x = x0; x <= x1; x++) {
@@ -81,7 +81,7 @@ static void raster(const SV* p, int flags) {
             q0 *= qs; q1 *= qs; q2 *= qs;
             float r = q0 * p[0].r + q1 * p[1].r + q2 * p[2].r, g = q0 * p[0].g + q1 * p[1].g + q2 * p[2].g;
             float b = q0 * p[0].b + q1 * p[1].b + q2 * p[2].b, a = q0 * p[0].a + q1 * p[1].a + q2 * p[2].a;
-            if (!sky) {
+            if (!glow) {
                 float d = (q0 * p[0].d + q1 * p[1].d + q2 * p[2].d) * k, f = expf(-d * d);
                 r = env[25] + (r - env[25]) * f; g = env[26] + (g - env[26]) * f; b = env[27] + (b - env[27]) * f;
             }
@@ -105,14 +105,14 @@ void gfx_draw(int mesh, const float* xf, int first, int count, int flags) {
         o.z = xf[2] * v.p[0] + xf[6] * v.p[1] + xf[10] * v.p[2] + xf[14];
         o.d = sqrtf(o.x * o.x + o.y * o.y + o.z * o.z);
         float L[3] = {1, 1, 1};
-        if (!(flags & DRAW_SKY)) {
+        if (!(flags & (DRAW_SKY | DRAW_GLOW))) {
             float ndl = v.n[0] * xf[16] + v.n[1] * xf[17] + v.n[2] * xf[18]; if (ndl < 0) ndl = 0;
             float hemi = 0.5f + 0.5f * (v.n[0] * xf[19] + v.n[1] * xf[20] + v.n[2] * xf[21]);
             for (int c = 0; c < 3; c++) L[c] = env[22 + c] + (env[19 + c] - env[22 + c]) * hemi + env[16 + c] * ndl;
         }
         o.r = v.c[0] / 255.f * L[0]; o.g = v.c[1] / 255.f * L[1]; o.b = v.c[2] / 255.f * L[2]; o.a = v.c[3] / 255.f;
     }
-    const float nearZ = 0.5f;
+    const float nearZ = env[14] / (env[10] - 1) * 1.01f;      // the projection's own near plane
     for (int i = first; i + 2 < first + count; i += 3) {
         SV in[3] = {tv[m.idx[i]], tv[m.idx[i + 1]], tv[m.idx[i + 2]]}, out[4]; int n = 0;
         for (int a = 0; a < 3; a++) {                         // clip against the near plane

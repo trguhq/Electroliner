@@ -75,9 +75,9 @@ static void test_drive() {
     sim_init();
     Sim& s = sim_get();
     const RouteData& rd = *s.world.route;
-    int base = soft_live_meshes() - s.world.loadedCount;       // train and sky meshes
+    int base = soft_live_meshes() - s.world.loadedCount - s.world.tilesLoaded;       // train, sky, signals
     double target = route_length(rd) - 6, t = 0, vmax = 0;
-    int maxLoaded = 0, frames = 0;
+    int maxLoaded = 0, frames = 0, crossed = 0;
     const double dt = 1.0 / 30, vline = 31;
     while (t < 900) {
         Train& tr = s.train;
@@ -88,20 +88,29 @@ static void test_drive() {
         t += dt; frames++;
         vmax = fmax(vmax, tr.v);
         if (s.world.loadedCount > maxLoaded) maxLoaded = s.world.loadedCount;
-        CHECK(soft_live_meshes() == base + s.world.loadedCount, "mesh leak: %d live, %d sections", soft_live_meshes(), s.world.loadedCount);
+        CHECK(soft_live_meshes() == base + s.world.loadedCount + s.world.tilesLoaded, "mesh leak: %d live, %d sections", soft_live_meshes(), s.world.loadedCount);
         CHECK(tr.v == tr.v && tr.s == tr.s, "NaN");
         // the train must always be standing on loaded ground
         int sec = (int)(tr.s / SECTION_LEN);
         if (sec < s.world.nsections) CHECK(s.world.sections[sec].loaded, "section %d under the train not loaded", sec);
+        // every grade crossing must have its gates down by the time the train reaches it
+        for (int i = 0; i < s.world.scene->ncross; i++) {
+            double cs = s.world.scene->cross[i].s;
+            if (tr.s > cs - 3 && tr.s - TRAIN_LENGTH < cs) { CHECK(s.crossings[i].gate > 0.95, "gate %d only %.2f down as the train crosses", i, s.crossings[i].gate); crossed |= 1 << i; }
+            if (tr.s < cs - 1200) CHECK(s.crossings[i].gate == 0 && !s.crossings[i].active, "gate %d down with the train far away", i);
+        }
         if (left < 0.5 && tr.v == 0) break;
     }
     int span = (int)((LOAD_AHEAD + LOAD_BEHIND + 2 * KEEP_MARGIN) / SECTION_LEN) + 2;
+    CHECK(s.stoppedAt == 2 && s.stopsMade == 1, "stop at Dempster not noted: at %d, made %d", s.stoppedAt, s.stopsMade);
     CHECK(fabs(s.train.s - target) < 3, "stopped %.1f m from the mark", s.train.s - target);
     CHECK(t < 600, "took %.0f s", t);
     CHECK(vmax > 28 && vmax < 33, "top speed %.1f", vmax);
     CHECK(maxLoaded <= span, "loaded %d sections, window allows %d", maxLoaded, span);
     CHECK(!s.world.sections[0].loaded, "sections behind the train were not released");
     CHECK(s.world.buildsTotal >= s.world.nsections, "built %d of %d sections", s.world.buildsTotal, s.world.nsections);
+    CHECK(s.world.scene->ncross >= 5 && crossed == (1 << s.world.scene->ncross) - 1, "crossings passed: %x of %d", crossed, s.world.scene->ncross);
+    for (int i = 0; i < s.world.scene->ncross; i++) if (s.world.scene->cross[i].s < s.train.s - 400) CHECK(s.crossings[i].gate == 0, "gate %d still down behind the train", i);
     CHECK(soft_triangles_drawn() > 1000, "last frame drew %ld triangles", soft_triangles_drawn());
     printf("drive: Howard to Dempster in %.0f s, top speed %.0f mph, at most %d of %d sections loaded, %d built\n",
            t, vmax / 0.44704, maxLoaded, s.world.nsections, s.world.buildsTotal);
