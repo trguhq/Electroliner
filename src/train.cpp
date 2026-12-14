@@ -527,7 +527,23 @@ static Mesh build_cab() {
     return mb.finish();
 }
 
+// a soft round glow facing along the train: bright at the lamp, gone at its edge
+static void halo(MeshBuilder& mb, V3 c, double r, Col col, double strength) {
+    V3 n = {0, 0, c.z < 0 ? -1.0 : 1.0};
+    Col in = col, out = col; in.a = (u8)(strength * 255); out.a = 0;
+    u32 v = mb.vert(c, n, in);
+    for (int k = 0; k <= 16; k++) { double a = 2 * PI * k / 16; mb.vert(c + V3{r * m_cos(a), r * m_sin(a), 0}, n, out); }
+    for (int k = 0; k < 16; k++) mb.tri(v, v + 1 + (u32)k, v + 2 + (u32)k, true);
+}
 void train_build(TrainMeshes& m) {
+    {
+        // the headlight in the forehead of the leading end, and the two markers at the trailing end
+        double mid0 = (TRUCK_POS[0] + TRUCK_POS[1]) * 0.5, mid3 = (TRUCK_POS[TRAIN_TRUCKS - 2] + TRUCK_POS[TRAIN_TRUCKS - 1]) * 0.5;
+        MeshBuilder h, t;
+        halo(h, V3{0, 3.43, 0.42 - mid0 - 0.06}, 1.15, rgb(1.0, 0.94, 0.72), 0.85); halo(h, V3{0, 3.43, 0.42 - mid0 - 0.07}, 0.30, rgb(1.0, 0.98, 0.88), 1.0);
+        for (int sd = -1; sd <= 1; sd += 2) { halo(t, V3{sd * 0.31, 3.40, T - 0.42 - mid3 + 0.10}, 0.34, rgb(1.0, 0.10, 0.05), 0.75); halo(t, V3{sd * 0.31, 3.40, T - 0.42 - mid3 + 0.11}, 0.10, rgb(1.0, 0.25, 0.15), 1.0); }
+        m.headGlow = h.finish(); m.tailGlow = t.finish();
+    }
     for (int i = 0; i < TRAIN_TRUCKS - 1; i++) { m.body[i] = build_body(i, true); m.bodyDown[i] = build_body(i, false); }
     m.cab = build_cab();
     // a truck: 28 in wheels on a 7 ft 1 in wheelbase, outside frames, motors between the axles

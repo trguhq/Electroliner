@@ -254,7 +254,8 @@ static void build_track(MeshBuilder& mb, const RouteData& rd, V3 anchor, double 
     double s1 = s0 + SECTION_LEN, lat = 0;
     if (latf && latf(rd, s0) >= TRACK_ABSENT && latf(rd, s1) >= TRACK_ABSENT && latf(rd, (s0 + s1) / 2) >= TRACK_ABSENT) return;
     SWEEP_LAT = latf;
-    Col bal = rgb(0.50, 0.48, 0.45), balLo = rgb(0.43, 0.41, 0.38);
+    bool gravel = s0 >= ROUTE_HOWARD;                         // period colour photographs show pale gravel ballast out on the line
+    Col bal = gravel ? rgb(0.68, 0.63, 0.52) : rgb(0.50, 0.48, 0.45), balLo = gravel ? rgb(0.58, 0.54, 0.44) : rgb(0.43, 0.41, 0.38);
     double top = -RAIL_H - 0.03;
     ProfPt ballast[] = {{-2.35, -FORM_DROP + 0.01, balLo}, {-1.5, top, bal}, {1.5, top, bal}, {2.35, -FORM_DROP + 0.01, balLo}};
     sweep(mb, rd, anchor, s0, s1, 5, lat, ballast, 4, false, 0.16, 1);
@@ -644,17 +645,30 @@ static void build_fixtures(MeshBuilder& mb, const RouteData& rd, V3 anchor, doub
         }
         SWEEP_LAT = nullptr;
     } else {
-        // overhead: a steel bridge across both tracks every 45 m, messenger and contact wire over each track
-        const double span = 45, latR = 3.5, latL = -TRACK_SPACING - 3.5;
+        // Overhead, as period colour photographs of the Skokie Valley line show it: a wooden
+        // pole either side of the two tracks every 45 m, each with crossarms for the feeders
+        // near its top, and a span wire between the pair from which the trolley wires hang.
+        const double span = 45, latR = 3.6, latL = route_left(rd, s0) - 3.6, poleTop = WIRE_HEIGHT + 4.2;
         for (int i = (int)m_floor(s0 / span) + 1; i * span <= s1; i++) {
             double s = i * span;
-            Frame f = route_frame(rd, s);
+            Frame f = route_frame(rd, s), fp = route_frame(rd, s - span);
             const double posts[2] = {latR, latL}, tracks[2] = {0.0, -TRACK_SPACING};
             for (double lat : posts) {
                 V3 b = f.p + f.r * lat - anchor; b.y -= 0.8;
-                post(mb, b, WIRE_HEIGHT + 2.2, 0.11, steel);
+                post(mb, b, poleTop + 0.8, 0.14, wood);
+                for (int arm = 0; arm < 2; arm++) {
+                    V3 c = b + V3{0, poleTop + 0.3 - arm * 0.75, 0};
+                    beam(mb, c - f.r * 1.15, c + f.r * 1.15, 0.07, 0.07, wood);
+                    if (s - span < third_rail_end() - 1) continue;
+                    V3 pb = fp.p + fp.r * lat - anchor + V3{0, poleTop - 0.5 - arm * 0.75, 0};
+                    for (int k = -1; k <= 1; k += 2) {                           // feeders, sagging from pole to pole
+                        V3 a0 = pb + fp.r * (k * 0.95) + V3{0, 0.1, 0}, a1 = c + f.r * (k * 0.95) + V3{0, 0.1, 0}, mid = (a0 + a1) * 0.5 + V3{0, -0.4, 0};
+                        wire(mb, a0, mid, 0.012, copper); wire(mb, mid, a1, 0.012, copper);
+                    }
+                }
             }
-            beam(mb, f.p + f.r * latL - anchor + V3{0, WIRE_HEIGHT + 1.15, 0}, f.p + f.r * latR - anchor + V3{0, WIRE_HEIGHT + 1.15, 0}, 0.12, 0.08, steel);
+            wire(mb, f.p + f.r * latL - anchor + V3{0, WIRE_HEIGHT + 1.6, 0}, f.p + f.r * latR - anchor + V3{0, WIRE_HEIGHT + 1.6, 0}, 0.012, steel);
+            for (double lat : tracks) wire(mb, f.p + f.r * lat - anchor + V3{0, WIRE_HEIGHT + 1.6, 0}, f.p + f.r * lat - anchor + V3{0, WIRE_HEIGHT + 1.0, 0}, 0.010, steel);
             if (s - span < s0 - 1e-6 && s0 > third_rail_end()) {}                 // wires from the bridge behind belong to this section too
             Frame g = route_frame(rd, s - span);
             if (s - span < third_rail_end() - 1) continue;
@@ -684,7 +698,7 @@ static void build_fixtures(MeshBuilder& mb, const RouteData& rd, V3 anchor, doub
         base.y = onBridge ? f.p.y - 1.0 : strip_height(rd, s, lat) - 0.5;
         return onBridge ? f.p.y + 8.0 - base.y : 9.0;
     };
-    for (int i = (int)m_floor(s0 / pspan) + 1; i * pspan <= s1; i++) {
+    for (int i = (int)m_floor(s0 / pspan) + 1; i * pspan <= s1 && s0 < third_rail_end(); i++) {
         V3 a, b, ra, rb;
         double ha = poleAt(i * pspan, a, ra), hb = poleAt((i - 1) * pspan, b, rb);
         post(mb, a - anchor, ha, 0.11, wood);
@@ -695,6 +709,43 @@ static void build_fixtures(MeshBuilder& mb, const RouteData& rd, V3 anchor, doub
                 if (!k) continue;
                 V3 pa = a + ra * (k * 0.45) + V3{0, ya + 0.12, 0}, pb = b + rb * (k * 0.45) + V3{0, yb + 0.12, 0}, mid = (pa + pb) * 0.5 + V3{0, -0.35, 0};
                 wire(mb, pb - anchor, mid - anchor, 0.010, rgb(0.15, 0.15, 0.16)); wire(mb, mid - anchor, pa - anchor, 0.010, rgb(0.15, 0.15, 0.16));
+            }
+        }
+    }
+    // The high-tension line that shared the Skokie Valley right of way: steel lattice towers
+    // on the west side. ASSUMED from Oakton Street north, every 210 m, 30 m tall; their
+    // real places are not known to this model.
+    const double tspan = 210, tStart = ROUTE_HOWARD + 5900;
+    Col galv = rgb(0.52, 0.55, 0.57);
+    auto towerAt = [&](double s, V3& base, V3& right) { Frame f = route_frame(rd, s); base = f.p + f.r * (route_left(rd, s) - 17); base.y = strip_height(rd, s, route_left(rd, s) - 17); right = f.r; return f; };
+    for (int i = (int)m_floor(s0 / tspan) + 1; i * tspan <= s1; i++) {
+        if (i * tspan < tStart) continue;
+        V3 b, r, pb, pr;
+        Frame f = towerAt(i * tspan, b, r); towerAt((i - 1) * tspan, pb, pr);
+        b = b - anchor; pb = pb - anchor;
+        V3 t = f.t;
+        const double H = 30, w0 = 3.2, w1 = 0.55;
+        auto corner = [&](int k, double y) { double w = w0 + (w1 - w0) * y / H; return b + r * ((k & 1 ? 1 : -1) * w) + t * ((k & 2 ? 1 : -1) * w) + V3{0, y, 0}; };
+        for (int k = 0; k < 4; k++) {
+            beam(mb, corner(k, -0.5), corner(k, H), 0.14, 0.14, galv);
+            int k2 = k ^ 1, k3 = k ^ 2;
+            for (int p = 0; p < 5; p++) {                                         // bracing, panel by panel
+                double y0 = H * p / 5.0, y1 = H * (p + 1) / 5.0;
+                if (k < k2) { beam(mb, corner(k, y0), corner(k2, y1), 0.06, 0.06, galv); beam(mb, corner(k2, y0), corner(k, y1), 0.06, 0.06, galv); beam(mb, corner(k, y1), corner(k2, y1), 0.06, 0.06, galv); }
+                if (k < k3) { beam(mb, corner(k, y0), corner(k3, y1), 0.06, 0.06, galv); beam(mb, corner(k3, y0), corner(k, y1), 0.06, 0.06, galv); beam(mb, corner(k, y1), corner(k3, y1), 0.06, 0.06, galv); }
+            }
+        }
+        for (int arm = 0; arm < 3; arm++) {                                       // three crossarms, a conductor at each end
+            double y = H - 1.0 - arm * 4.2, reach = 4.6 + (arm == 1 ? 1.0 : 0);
+            V3 c = b + V3{0, y, 0};
+            beam(mb, c - r * reach, c + r * reach, 0.16, 0.16, galv);
+            beam(mb, c - r * reach, c + V3{0, 1.6, 0}, 0.06, 0.06, galv); beam(mb, c + r * reach, c + V3{0, 1.6, 0}, 0.06, 0.06, galv);
+            if ((i - 1) * tspan < tStart) continue;
+            for (int sd = -1; sd <= 1; sd += 2) {
+                V3 a1 = c + r * (sd * reach) + V3{0, -1.2, 0}, a0 = pb + pr * (sd * reach) + V3{0, y - 1.2, 0};
+                wire(mb, c + r * (sd * reach), a1, 0.05, rgb(0.35, 0.22, 0.16));                 // insulator string
+                V3 prev = a0;
+                for (int q = 1; q <= 6; q++) { double u = q / 6.0; V3 p = a0 + (a1 - a0) * u + V3{0, -9.0 * 4 * u * (1 - u) * 0.25, 0}; wire(mb, prev, p, 0.02, rgb(0.20, 0.20, 0.21)); prev = p; }
             }
         }
     }

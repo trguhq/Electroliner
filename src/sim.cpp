@@ -464,15 +464,25 @@ static void build_stations(const World& w) {
 // shows a pair. The type is a guess: a three-light colour signal on a mast.
 const double SIG_HEAD_Y = 4.3;
 static void build_block_signals() {
+    // after a period colour photograph: a dark mast carrying three round black targets, one
+    // above another and stepped a little to the side, each with a single lamp
     MeshBuilder mb;
-    Col alu = rgb(0.60, 0.61, 0.62), black = rgb(0.07, 0.07, 0.08);
-    sbox(mb, V3{-0.07, -0.6, -0.07}, V3{0.07, SIG_HEAD_Y + 0.75, 0.07}, alu);
-    sbox(mb, V3{-0.25, SIG_HEAD_Y - 0.65, 0.06}, V3{0.25, SIG_HEAD_Y + 0.65, 0.16}, black);
-    for (int k = 0; k < 3; k++) disc(mb, V3{0, SIG_HEAD_Y + 0.40 - k * 0.40, 0.165}, 0.10, 1, rgb(0.14, 0.14, 0.14));
-    sbox(mb, V3{-0.18, 2.6, 0.06}, V3{0.18, 2.85, 0.09}, rgb(0.9, 0.9, 0.86));   // number plate
+    Col iron = rgb(0.13, 0.13, 0.14), black = rgb(0.05, 0.05, 0.06);
+    sbox(mb, V3{-0.08, -0.6, -0.08}, V3{0.08, SIG_HEAD_Y + 1.5, 0.08}, iron);
+    sbox(mb, V3{-0.30, -0.6, -0.30}, V3{0.30, 0.5, 0.30}, rgb(0.50, 0.50, 0.47));  // concrete footing and relay case
+    const double hy[3] = {SIG_HEAD_Y + 1.1, SIG_HEAD_Y + 0.1, SIG_HEAD_Y - 0.9}, hx[3] = {0.0, 0.22, 0.0};
+    for (int k = 0; k < 3; k++) {
+        sbox(mb, V3{hx[k] - 0.12, hy[k] - 0.16, 0.0}, V3{hx[k] + 0.12, hy[k] + 0.16, 0.20}, black);
+        disc(mb, V3{hx[k], hy[k], 0.21}, 0.34, 1, black); disc(mb, V3{hx[k], hy[k], 0.215}, 0.10, 1, rgb(0.16, 0.10, 0.10));
+    }
     g->blockSignal = mb.finish();
+    // green or yellow in the top target alone; at danger all three show red, as in the photograph
     const Col lit[3] = {rgb(0.25, 1.0, 0.45), rgb(1.0, 0.80, 0.15), rgb(1.0, 0.15, 0.08)};
-    for (int k = 0; k < 3; k++) { MeshBuilder l; disc(l, V3{0, SIG_HEAD_Y + 0.40 - k * 0.40, 0.17}, 0.11, 1, lit[k]); g->blockLamp[k] = l.finish(); }
+    for (int k = 0; k < 3; k++) {
+        MeshBuilder l;
+        for (int q = 0; q < (k == 2 ? 3 : 1); q++) disc(l, V3{hx[q], hy[q], 0.22}, 0.105, 1, lit[k]);
+        g->blockLamp[k] = l.finish();
+    }
 }
 // 0 green, 1 yellow, 2 red: red with the train in the block beyond, yellow with it in the block after
 static int block_aspect(const SceneData& sc, int i, const Train& t) {
@@ -539,11 +549,14 @@ static int station_marks(double* mark) {
 }
 static void build_head_beam() {
     MeshBuilder mb;                                                              // the headlight's reach along the track, -z ahead
-    const int N = 10;
+    // Where the beam from the headlight (high in the forehead) reaches the track: nothing
+    // close in under the nose, brightest some way ahead, fading out beyond.
+    const int N = 12;
+    auto alpha = [](double u) { return 0.16 * (u < 0.2 ? u / 0.2 : (1 - u) * (1 - u) / 0.64); };
     for (int k = 0; k < N; k++) {
         double u0 = (double)k / N, u1 = (double)(k + 1) / N;
-        double z0 = -1 - 95 * u0 * u0, z1 = -1 - 95 * u1 * u1, w0 = 1.3 + 5.5 * u0, w1 = 1.3 + 5.5 * u1;
-        Col c0 = rgb(1.0, 0.93, 0.72, 0.17 * (1 - u0) * (1 - u0)), c1 = rgb(1.0, 0.93, 0.72, 0.17 * (1 - u1) * (1 - u1));
+        double z0 = -9 - 100 * u0 * u0, z1 = -9 - 100 * u1 * u1, w0 = 1.6 + 5.5 * u0, w1 = 1.6 + 5.5 * u1;
+        Col c0 = rgb(1.0, 0.93, 0.72, alpha(u0)), c1 = rgb(1.0, 0.93, 0.72, alpha(u1));
         V3 n = {0, 1, 0};
         u32 v = mb.vert(V3{-w0, 0.24, z0}, n, c0); mb.vert(V3{w0, 0.24, z0}, n, c0); mb.vert(V3{w1, 0.24, z1}, n, c1); mb.vert(V3{-w1, 0.24, z1}, n, c1);
         mb.tri(v, v + 1, v + 2, true); mb.tri(v, v + 2, v + 3, true);
@@ -783,8 +796,16 @@ void sim_draw(int w, int h) {
             if (s.loaded && m_abs((i + 0.5) * SECTION_LEN - t.s) < 2600) draw(v, s.lights, Placement{s.anchor, {1, 0, 0}, {0, 1, 0}, {0, 0, 1}}, true, DRAW_GLOW);
         }
         draw(v, g->stationLights, Placement{route_frame(rd, 0).p, {1, 0, 0}, {0, 1, 0}, {0, 0, 1}}, true, DRAW_GLOW);
+        for (int i = 0; i < traffic_count(*g->traffic); i++) {                    // cars on the move: headlamps, their beams, tail lamps
+            V3 cf, pos = traffic_car(*g->traffic, sc, i, cf);
+            if (length(pos - eye) > 700) continue;
+            V3 right = cross(cf, V3{0, 1, 0});
+            draw(v, traffic_glow(*g->traffic), Placement{pos, right, {0, 1, 0}, cf * -1.0}, true, DRAW_GLOW | DRAW_FAR);
+        }
         Frame f = A(1.0);
         draw(v, g->headBeam, Placement{f.p, f.r, f.u, f.t * -1.0}, true, DRAW_GLOW);
+        if (!(g->camera == CAM_CAB && !g->camCustom)) draw(v, g->meshes.headGlow, train_body_placement(t, rd, 0), true, DRAW_GLOW | DRAW_FAR);
+        draw(v, g->meshes.tailGlow, train_body_placement(t, rd, TRAIN_TRUCKS - 2), true, DRAW_GLOW | DRAW_FAR);
     }
     gfx_end();
 }

@@ -87,7 +87,7 @@ static void raster(const SV* p, int flags) {
             }
             u8* c = &color[(y * W + x) * 4];
             if (!blend) a = 1;
-            else if (flags & DRAW_GLOW) { float dd = q0 * p[0].d + q1 * p[1].d + q2 * p[2].d, fd = (380 - dd) / 240; a *= fd < 0 ? 0 : fd > 1 ? 1 : fd; }     // lamplight on the ground fades with distance
+            else if ((flags & DRAW_GLOW) && !(flags & DRAW_FAR)) { float dd = q0 * p[0].d + q1 * p[1].d + q2 * p[2].d, fd = (380 - dd) / 240; a *= fd < 0 ? 0 : fd > 1 ? 1 : fd; }     // lamplight on the ground fades with distance
             float o[3] = {r, g, b};
             for (int i = 0; i < 3; i++) {
                 float val = o[i] * a * 255 + c[i] * (1 - a);

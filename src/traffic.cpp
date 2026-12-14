@@ -4,7 +4,7 @@
 
 struct TPath { int first, n; double len; int ncross; double crossD[4]; int crossI[4]; };
 struct Car { int path, dir, colour; double d, v, vmax; };
-struct Traffic { int npaths; TPath* paths; float* cum; float* h; int ncars; Car* cars; Mesh mesh[6]; };
+struct Traffic { int npaths; TPath* paths; float* cum; float* h; int ncars; Car* cars; Mesh mesh[6], glow; };
 
 static void box(MeshBuilder& mb, V3 lo, V3 hi, Col c) {
     V3 p[8];
@@ -57,6 +57,32 @@ void car_emit(MeshBuilder& mb, V3 o, V3 fwd, int colour) {
     tmp.v.release(); tmp.io.release(); tmp.ib.release();
 }
 
+// What a moving car's lamps add after dark: a glow round each headlamp, their light on
+// the road ahead, and two red tail lamps. -z is forward.
+static Mesh car_glow() {
+    MeshBuilder mb;
+    auto halo = [&](V3 c, double r, Col col, double strength, double facing) {
+        Col in = col, out = col; in.a = (u8)(strength * 255); out.a = 0;
+        V3 n = {0, 0, facing};
+        u32 v = mb.vert(c, n, in);
+        for (int k = 0; k <= 12; k++) { double a = 2 * PI * k / 12; mb.vert(c + V3{r * m_cos(a), r * m_sin(a), 0}, n, out); }
+        for (int k = 0; k < 12; k++) mb.tri(v, v + 1 + (u32)k, v + 2 + (u32)k, true);
+    };
+    for (int sx = -1; sx <= 1; sx += 2) {
+        halo(V3{sx * 0.62, 0.75, -2.40}, 0.42, rgb(1.0, 0.93, 0.70), 0.85, -1); halo(V3{sx * 0.62, 0.75, -2.41}, 0.12, rgb(1.0, 0.97, 0.85), 1.0, -1);
+        halo(V3{sx * 0.70, 0.72, 2.44}, 0.16, rgb(1.0, 0.10, 0.06), 0.9, 1);
+    }
+    const int N = 8;                                                              // the beams on the road
+    for (int k = 0; k < N; k++) {
+        double u0 = (double)k / N, u1 = (double)(k + 1) / N, z0 = -2.6 - 30 * u0, z1 = -2.6 - 30 * u1, w0 = 0.9 + 3.2 * u0, w1 = 0.9 + 3.2 * u1;
+        Col c0 = rgb(1.0, 0.92, 0.70, 0.26 * (1 - u0) * (1 - u0)), c1 = rgb(1.0, 0.92, 0.70, 0.26 * (1 - u1) * (1 - u1));
+        V3 n = {0, 1, 0};
+        u32 v = mb.vert(V3{-w0, 0.06, z0}, n, c0); mb.vert(V3{w0, 0.06, z0}, n, c0); mb.vert(V3{w1, 0.06, z1}, n, c1); mb.vert(V3{-w1, 0.06, z1}, n, c1);
+        mb.tri(v, v + 1, v + 2, true); mb.tri(v, v + 2, v + 3, true);
+    }
+    return mb.finish();
+}
+const Mesh& traffic_glow(const Traffic& t) { return t.glow; }
 Traffic* traffic_create(const World& w) {
     const SceneData& sc = *w.scene; const RouteData& rd = *w.route;
     Traffic* t = (Traffic*)el_alloc(sizeof(Traffic));
@@ -112,6 +138,7 @@ Traffic* traffic_create(const World& w) {
             }
         }
     for (int i = 0; i < 6; i++) t->mesh[i] = car_mesh(CAR_COLOURS[i]);
+    t->glow = car_glow();
     return t;
 }
 
