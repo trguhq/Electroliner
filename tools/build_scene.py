@@ -218,8 +218,11 @@ for w in ways.values():
         # A road lying along our track (not across it) north of Howard and short of the Milwaukee
         # streets was laid on the roadbed after the line closed (30th Avenue, Kenosha): left out.
         if HOWARD + 300 < ps[0] < meta['street0'] - 150 and pd[0] < 40:
-            _dd = locate(np.vstack([p[i_] + (p[i_ + 1] - p[i_]) * t_ for i_ in range(len(p) - 1) for t_ in (0, 0.5)] + [p[-1]]))[1]
-            if (_dd < 8.0).mean() > 0.6: on_roadbed += 1; continue
+            _ss, _dd = locate(np.vstack([p[i_] + (p[i_ + 1] - p[i_]) * t_ for i_ in range(len(p) - 1) for t_ in (0, 0.5)] + [p[-1]]))
+            _on = _dd < 8.0
+            # lying along it, not crossing it: the part on the roadbed runs 40 m or more down the line
+            # (a street's short bridge over the track is mostly within 8 m of it too, but across it)
+            if _on.mean() > 0.6 and _ss[_on].max() - _ss[_on].min() > 40: on_roadbed += 1; continue
         roads.append((sec_of(ps[0]), kind, flags, width, p))
 # the drives and walks of a cemetery or a park: narrow gravel, no kerbs, lamps or traffic
 _pw = [w for w in ways.values() if w['tags'].get('highway') in ('service', 'footway', 'path', 'track') and len(w['xz']) >= 2]
