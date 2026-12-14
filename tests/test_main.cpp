@@ -11,7 +11,7 @@ static int fails, checks;
 static void test_route() {
     const RouteData& rd = route_howard_dempster;
     double L = route_length(rd);
-    CHECK(L > 19700 && L < 20400 && ROUTE_HOWARD > 9300 && ROUTE_HOWARD < 9800, "length %.0f, Howard at %.0f", L, ROUTE_HOWARD);
+    CHECK(L > 25700 && L < 26300 && ROUTE_HOWARD > 15300 && ROUTE_HOWARD < 15700, "length %.0f, Howard at %.0f", L, ROUTE_HOWARD);
     double maxGrade = 0, maxStep = 0, minR = 1e9, minRs = 0;
     Frame prev = route_frame(rd, 0);
     for (double s = 1; s <= L; s += 1) {
@@ -26,16 +26,17 @@ static void test_route() {
     }
     CHECK(maxStep < 0.01, "arc length error %.4f m per metre", maxStep);
     CHECK(maxGrade < 0.045, "steepest grade %.4f", maxGrade);
-    CHECK(minR > 40, "tightest radius %.0f m at s=%.0f", minR, minRs);        // the curve at Sheridan Road is that sharp
+    CHECK(minR > 35, "tightest radius %.0f m at s=%.0f", minR, minRs);        // the curves at North Avenue and at Sheridan Road are that sharp
     printf("route: %.0f m, steepest grade %.1f%%, tightest radius %.0f m at s=%.0f\n", L, maxGrade * 100, minR, minRs);
     // the line heads west then north: Dempster is north-west of Howard
     Frame end = route_frame(rd, L);
     CHECK(end.p.x < -6000 && end.p.z < -2000, "end at x=%.0f z=%.0f", end.p.x, end.p.z);
-    CHECK(rd.nstops == 5, "stops %d", rd.nstops);      // Belmont, Wilson, Howard, Dempster, Harmswoods
+    CHECK(rd.nstops == 6, "stops %d", rd.nstops);      // Chicago Avenue, Belmont, Wilson, Howard, Dempster, Harmswoods
     // south of Howard: four tracks in order from ours leftward, never closer than 3 m; north of it one other track
     for (double s = 20; s < ROUTE_HOWARD - 120; s += 5) {
-        double a = route_track(rd, s, 0), b = route_track(rd, s, 1), c = route_track(rd, s, 2);
-        CHECK(a < -2.6 && b < a - 2.6 && c < b - 2.6 && c > -32 && route_southbound(rd, s) == c, "tracks at %.0f: %.1f %.1f %.1f", s, a, b, c);
+        double prev = 0, c = route_track(rd, s, 2);                 // (the middle pair is missing south of the subway portal)
+        for (int k = 0; k < 3; k++) { double v = route_track(rd, s, k); if (v >= TRACK_ABSENT) continue; CHECK(v < prev - 2.6 && v > -32, "tracks at %.0f: track %d at %.1f after %.1f", s, k, v, prev); prev = v; }
+        CHECK(c < TRACK_ABSENT && route_southbound(rd, s) == c, "southbound line at %.0f: %.1f", s, c);
     }
     for (double s = ROUTE_HOWARD + 200; s < L; s += 50) CHECK(route_track(rd, s, 0) == (float)-TRACK_SPACING && route_track(rd, s, 1) >= TRACK_ABSENT && fabs(route_left(rd, s) + TRACK_SPACING) < 1e-5, "double track at %.0f", s);
     for (double s = 5; s < L - 5; s += 5) CHECK(fabs(route_southbound(rd, s + 5) - route_southbound(rd, s)) < 1.5, "southbound line jumps at %.0f: %.2f m in 5 m", s, route_southbound(rd, s + 5) - route_southbound(rd, s));   // it swings out quickly into Wilson
@@ -137,9 +138,9 @@ static void test_drive() {
         if (left < 0.5 && tr.v == 0) break;
     }
     int span = (int)((LOAD_AHEAD + LOAD_BEHIND + 2 * KEEP_MARGIN) / SECTION_LEN) + 2;
-    CHECK(s.stoppedAt == 5 && s.stopsMade == 1, "stop at Harmswoods not noted: at %d, made %d", s.stoppedAt, s.stopsMade);
+    CHECK(s.stoppedAt == 6 && s.stopsMade == 1, "stop at Harmswoods not noted: at %d, made %d", s.stoppedAt, s.stopsMade);
     CHECK(fabs(s.train.s - target) < 3, "stopped %.1f m from the mark", s.train.s - target);
-    CHECK(t < 1200, "took %.0f s", t);
+    CHECK(t < 1600, "took %.0f s", t);
     CHECK(vmax > 28 && vmax < 33, "top speed %.1f", vmax);
     CHECK(maxLoaded <= span, "loaded %d sections, window allows %d", maxLoaded, span);
     CHECK(!s.world.sections[0].loaded, "sections behind the train were not released");
@@ -149,7 +150,7 @@ static void test_drive() {
     CHECK(traffic_count(*s.traffic) > 100, "cars: %d", traffic_count(*s.traffic));
     CHECK(s.world.scene->novers >= 2 && world_over_level(s.world, 2) > route_frame(rd, s.world.scene->overs[2].s).p.y + 5.3, "street bridge clears the track");
     CHECK(soft_triangles_drawn() > 1000, "last frame drew %ld triangles", soft_triangles_drawn());
-    printf("drive: Belmont to Harmswoods in %.0f s, top speed %.0f mph, at most %d of %d sections loaded, %d built\n",
+    printf("drive: Chicago Avenue to Harmswoods in %.0f s, top speed %.0f mph, at most %d of %d sections loaded, %d built\n",
            t, vmax / 0.44704, maxLoaded, s.world.nsections, s.world.buildsTotal);
 }
 
@@ -192,9 +193,9 @@ static void test_light() {
 static void test_southbound() {
     Sim& s = sim_get();
     const RouteData& rd = *s.world.route;
-    sim_configure(4, 3, 1950, 157, 9 * 3600, 1);
+    sim_configure(5, 4, 1950, 157, 9 * 3600, 1);
     Train& tr = s.train;
-    CHECK(tr.dir == -1 && s.stoppedAt == 5, "southbound start: dir %d at %d", tr.dir, s.stoppedAt);
+    CHECK(tr.dir == -1 && s.stoppedAt == 6, "southbound start: dir %d at %d", tr.dir, s.stoppedAt);
     double start = tr.s, target = 0, t = 0;
     for (int i = 0; i < s.world.scene->nstations; i++) if (s.world.scene->stations[i].kind == STATION_MAIN) target = s.world.scene->stations[i].s - 40;
     int base = soft_live_meshes() - world_mesh_count(s.world), crossed = 0;
@@ -216,7 +217,7 @@ static void test_southbound() {
         if (left < 0.5 && tr.v == 0) break;
     }
     CHECK(tr.s < start - 2000 && fabs(tr.s - target) < 3, "southbound run ended %.0f m from the mark", tr.s - target);
-    CHECK(s.stoppedAt == 4 && crossed > 0, "arrival at Dempster Street not noted: at %d (crossings met %d)", s.stoppedAt, crossed);
+    CHECK(s.stoppedAt == 5 && crossed > 0, "arrival at Dempster Street not noted: at %d (crossings met %d)", s.stoppedAt, crossed);
     printf("southbound: Harmswoods to Dempster Street in %.0f s\n", t);
 }
 
@@ -224,15 +225,15 @@ static void test_southbound() {
 static void test_city_southbound() {
     Sim& s = sim_get();
     const RouteData& rd = *s.world.route;
-    sim_configure(2, 0, 1950, 157, 21 * 3600, 1);                               // Howard to Belmont, after dark, for the lamps
+    sim_configure(3, 1, 1950, 157, 21 * 3600, 1);                               // Howard to Belmont, after dark, for the lamps
     Train& tr = s.train;
-    double target = 0, t = 0, start = tr.s;
-    for (int i = 0; i < s.world.scene->nstations; i++) if (s.world.scene->stations[i].kind == STATION_L_STOP) { target = s.world.scene->stations[i].s + 12 - 40; break; }
-    CHECK(tr.dir == -1 && s.stoppedAt == 3 && fabs(start - ROUTE_HOWARD) < 150, "start at Howard: dir %d at %d, s=%.0f", tr.dir, s.stoppedAt, start);
+    double target = 0, t = 0, start = tr.s; int nth = 0;
+    for (int i = 0; i < s.world.scene->nstations; i++) if (s.world.scene->stations[i].kind == STATION_L_STOP && ++nth == 2) { target = s.world.scene->stations[i].s + 12 - 40; break; }      // the second 'L' stop: Belmont
+    CHECK(tr.dir == -1 && s.stoppedAt == 4 && fabs(start - ROUTE_HOWARD) < 150, "start at Howard: dir %d at %d, s=%.0f", tr.dir, s.stoppedAt, start);
     int base = soft_live_meshes() - world_mesh_count(s.world), maxLoaded = 0;
     while (t < 1000) {
         // not too fast for the sharp curves at Sheridan Road: the train has no speed limits of its own yet
-        double left = tr.s - target, vt = fmin(tr.s < 2300 ? 12 : 27, sqrt(fmax(2 * 0.55 * (left - 1.0), 0)));
+        double left = tr.s - target, vt = fmin(tr.s < ROUTE_HOWARD - 7280 ? 12 : 27, sqrt(fmax(2 * 0.55 * (left - 1.0), 0)));
         tr.lever = left < 0.3 && tr.v < 0.3 ? -1 : fmax(-1, fmin(1, (vt - tr.v) * 0.8));
         if ((int)(t * 30) % 60 == 0) sim_frame(1.0 / 30, 96, 54); else sim_step(1.0 / 30);
         t += 1.0 / 30;
@@ -245,7 +246,7 @@ static void test_city_southbound() {
         if (s.world.loadedCount > maxLoaded) maxLoaded = s.world.loadedCount;
         if (left < 0.5 && tr.v == 0) break;
     }
-    CHECK(fabs(tr.s - target) < 3 && s.stoppedAt == 1, "arrival at Belmont Avenue: %.0f m from the mark, at %d", tr.s - target, s.stoppedAt);
+    CHECK(fabs(tr.s - target) < 3 && s.stoppedAt == 2, "arrival at Belmont Avenue: %.0f m from the mark, at %d", tr.s - target, s.stoppedAt);
     printf("city southbound: Howard to Belmont in %.0f s, at most %d sections loaded\n", t, maxLoaded);
 }
 

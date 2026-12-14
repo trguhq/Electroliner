@@ -22,6 +22,11 @@ struct SceneLot { float x, z, ux, uz, hl, hw; unsigned char ncars, seed; };
 struct SceneCrossing { double s; float ux, uz, width; const char* name; };
 // a tower of the high-tension line beside the track; next: the tower its wires run on to (-1: none)
 struct SceneTower { float x, z; int next, sec; };
+// Other tracks that joined or crossed the route (tools/build_branches.py): a point of one, with its
+// rail height, the point it runs on to (-1 at the end) and the section it is built with.
+// kind: 1 on the steel 'L' structure, 2 a bent stands here.
+struct SceneRail { float x, z, y; int next, sec, kind; };
+extern const SceneRail BRANCH_RAILS[]; extern const int NBRANCH_RAILS;
 struct SceneData {
     int nsec;
     const int* roadSec; const SceneRoad* roads; const float* rpts;         // roadSec[nsec + 1]: first road of each section

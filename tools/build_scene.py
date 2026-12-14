@@ -181,8 +181,8 @@ for name, kind in (('Ridge Avenue', 0), ('Asbury Avenue', 0), ('Dodge Avenue', 1
 st = {n: s for s, k, n in stations}
 stations += [(YELLOW_END - 10, 2, 'Dempster Street'), (L - 10, 3, 'Harmswoods')]       # open in 1950: kind 2 a principal station, 3 a wayside stop
 # the 'L' stations between Wilson and Howard, all open in 1950: kind 4 one the North Shore trains ran past, 5 one they called at
-LNAME = {'Wilson': 'Wilson Avenue', 'Howard': 'Howard Street', 'Morse': 'Morse Avenue', 'Belmont': 'Belmont Avenue', 'Sheridan': 'Sheridan Road'}
-stations += [(s_, 5 if n_ in ('Belmont', 'Wilson', 'Howard') else 4, LNAME.get(n_, n_)) for n_, s_ in meta['l_stations']]
+LNAME = {'Wilson': 'Wilson Avenue', 'Howard': 'Howard Street', 'Morse': 'Morse Avenue', 'Belmont': 'Belmont Avenue', 'Sheridan': 'Sheridan Road', 'Chicago': 'Chicago Avenue'}
+stations += [(s_, 5 if n_ in ('Chicago', 'Belmont', 'Wilson', 'Howard') else 4, LNAME.get(n_, n_)) for n_, s_ in meta['l_stations']]
 stations.sort()
 # odd numbers taken as ours (northbound); placed beside the map's symbols
 signals = [(HOWARD + 170, 89)]

@@ -784,6 +784,49 @@ static void build_fixtures(MeshBuilder& mb, const RouteData& rd, V3 anchor, doub
 }
 
 // ---- the high-tension line ----
+// Other tracks: the branches and yards of the 'L', the steam railroads, lines since abandoned.
+// Plain track, drawn simply: a bed of ties, two rails, and under it either the steel
+// structure (girders, a bent every 50 ft) or ballast, with a bank where the track stands
+// above the ground as the wide grid has it.
+static void build_branches(MeshBuilder& mb, const World& w, int idx, V3 anchor) {
+    const RouteData& rd = *w.route;
+    const Col tiec = rgb(0.27, 0.23, 0.20), railc = rgb(0.42, 0.40, 0.39), steel = rgb(0.24, 0.26, 0.27), gravel = rgb(0.50, 0.47, 0.42), bank = rgb(0.36, 0.40, 0.25);
+    V3 up = {0, 1, 0};
+    for (int i = 0; i < NBRANCH_RAILS; i++) {
+        const SceneRail& p = BRANCH_RAILS[i];
+        if (p.sec != idx || p.next < 0) continue;
+        const SceneRail& q = BRANCH_RAILS[p.next];
+        bool onSteel = (p.kind & 1) != 0;
+        double ga = world_ground(rd, p.x, p.z), gb = world_ground(rd, q.x, q.z);
+        V3 a = V3{p.x, onSteel ? p.y : m_max((double)p.y, ga + 0.35), p.z} - anchor, b = V3{q.x, (q.kind & 1) ? q.y : m_max((double)q.y, gb + 0.35), q.z} - anchor;
+        V3 t = b - a; t.y = 0; if (dot(t, t) < 1e-6) continue; t = normalize(t);
+        V3 r = cross(t, up);
+        auto flat = [&](double drop, double lat, double hw, Col c) { V3 d = up * -drop; mb.quad(a + r * (lat - hw) + d, b + r * (lat - hw) + d, b + r * (lat + hw) + d, a + r * (lat + hw) + d, c); };
+        flat(RAIL_H, 0, 1.3, tiec);
+        flat(0, -0.7175, 0.04, railc); flat(0, 0.7175, 0.04, railc);
+        if (onSteel) {
+            for (int sd = -1; sd <= 1; sd += 2) beam(mb, a + r * (sd * 0.80) - up * 0.95, b + r * (sd * 0.80) - up * 0.95, 0.60, 0.10, steel);
+            if ((p.kind & 2) && a.y + anchor.y - ga > 2.6) {
+                V3 c = a - up * 1.85;
+                beam(mb, c - r * 2.3, c + r * 2.3, 0.30, 0.20, steel);
+                for (int sd = -1; sd <= 1; sd += 2) {
+                    V3 f = a + r * (sd * 2.0); double g = world_ground(rd, f.x + anchor.x, f.z + anchor.z) - anchor.y;
+                    post(mb, V3{f.x, g - 0.3, f.z}, c.y - 0.3 - g + 0.3, 0.16, steel);
+                }
+            }
+            continue;
+        }
+        flat(RAIL_H + 0.16, 0, 1.75, gravel);
+        double ha = a.y + anchor.y - ga, hb = b.y + anchor.y - gb;
+        if (ha > 0.7 || hb > 0.7) {                                    // a bank down to the ground either side
+            for (int sd = -1; sd <= 1; sd += 2) {
+                V3 ta = a + r * (sd * 1.75) - up * (RAIL_H + 0.16), tb = b + r * (sd * 1.75) - up * (RAIL_H + 0.16);
+                V3 ba = a + r * (sd * (1.75 + 1.5 * (ha + 0.4))) - up * (ha + 0.4), bb = b + r * (sd * (1.75 + 1.5 * (hb + 0.4))) - up * (hb + 0.4);
+                if (sd < 0) mb.quad(ba, bb, tb, ta, bank); else mb.quad(ta, tb, bb, ba, bank);
+            }
+        }
+    }
+}
 // Steel lattice towers at the places today's map gives for the line beside the right of
 // way (see tools/build_scene.py), each with three crossarms and six conductors run on to
 // the next. The towers' form and height (30 m) are generic.
@@ -997,6 +1040,7 @@ static void build_section(World& w, int idx) {
     retaining_walls(mb, rd, sec.anchor, s0);
     build_fixtures(mb, rd, sec.anchor, s0);
     build_towers(mb, w, idx, sec.anchor);
+    build_branches(mb, w, idx, sec.anchor);
     rail_abutments(mb, rd, sec.anchor, s0);
     street_abutments(mb, w, idx, sec.anchor);
     build_roads(mb, lt, w, idx, sec.anchor);

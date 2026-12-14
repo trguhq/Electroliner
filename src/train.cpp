@@ -873,7 +873,7 @@ void train_build(TrainMeshes& m) {
     }
     box(mb, V3{-0.92, 0.56, -0.24}, V3{0.92, 0.86, 0.24}, DARK);                                             // bolster
     m.truck = mb.finish();
-    MeshBuilder gw;                                     // canvas diaphragm at each articulation
-    box(gw, V3{-1.27, 0.95, -0.27}, V3{1.27, FAIRING_Y - 0.03, 0.27}, DARK);
+    MeshBuilder gw;                                     // canvas diaphragm at each articulation: well inside the body's outline, so only a dark gap shows
+    box(gw, V3{-1.02, 1.00, -0.26}, V3{1.02, 3.36, 0.26}, DARK);
     m.gangway = gw.finish();
 }

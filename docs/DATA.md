@@ -213,3 +213,24 @@ north of Belmont is not modelled.
 
 Buildings are now taken out to 840 m from the track in the suburbs and 520 m in the city
 (twice the earlier reach): about 13,600 in all.
+
+## Chicago Avenue to Belmont Avenue (the 'L' North Side main line, continued)
+
+Raw downloads in `build/south3/` (not committed): OpenStreetMap extract for 41.8885-41.934 N,
+87.672-87.622 W (ODbL), Cook County Assessor records for Lake View and North Chicago
+townships, and a USGS 3DEP raster for the same box. Track from the same route relations as
+further north. Stations are today's (Chicago, Sedgwick, Armitage, Fullerton, Diversey,
+Wellington); the stations of 1950 that have since gone (Willow among them) are not modelled.
+South of the subway portal north of Armitage today's map has two tracks where the structure
+of 1950 carried four.
+
+## Other tracks (`tools/build_branches.py`, `src/gen/branches.cpp`)
+
+Every other track in the extracts within 1.5 km of the route and not in tunnel: 'L' branches
+(Ravenswood, Evanston, the subway incline), yards and the Skokie Shops, the steam railroads
+(the Chicago & North Western), and lines the map marks abandoned, razed or disused. About
+115 km of track. These are today's tracks and the map's record of abandoned ones: that each
+was there in 1950, and that nothing of 1950 is missing, is ASSUMED. Their heights come from
+the elevation data (the 'L' structure 6.4 m over the street, as on the route). The outer pair
+of tracks from Chicago Avenue to the subway portal is drawn 3.9 m either side of today's
+pair: ASSUMED positions. The Electroliner runs only on its own route.

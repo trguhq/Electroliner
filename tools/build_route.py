@@ -31,14 +31,15 @@ OFFS = [-40, -25, -14, -8, 8, 14, 25, 40]      # lateral, + = right; beyond this
 # South of Howard Street: the 'L' North Side main line to Wilson Avenue (four tracks).
 # build/south/*.json are OpenStreetMap extracts (ODbL) in Overpass "out geom" shape, and
 # build/south/dem_south.tif a second USGS 3DEP raster; see docs/DATA.md for how they were fetched.
-SOUTH_DIRS = [os.path.join(ROOT, 'build/south'), os.path.join(ROOT, 'build/south2')]      # Wilson-Howard; Belmont-Wilson
+SOUTH_DIRS = [os.path.join(ROOT, 'build/south'), os.path.join(ROOT, 'build/south2'), os.path.join(ROOT, 'build/south3')]      # Wilson-Howard; Belmont-Wilson; Chicago Avenue-Belmont
 # further elevation rasters, each with the box it covers (lon0, lat0, lon1, lat1)
 SOUTH_DEMS = [(os.path.join(ROOT, 'build/south/dem_south.tif'), (-87.690, 41.955, -87.640, 42.027)),
-              (os.path.join(ROOT, 'build/south2/dem_south2.tif'), (-87.685, 41.928, -87.635, 41.957))]
+              (os.path.join(ROOT, 'build/south2/dem_south2.tif'), (-87.685, 41.928, -87.635, 41.957)),
+              (os.path.join(ROOT, 'build/south3/dem_south3.tif'), (-87.672, 41.8885, -87.622, 41.934))]
 # route relations whose ways are the four tracks, east to west: the North Shore Line ran on
 # the outer (express) pair, northbound on track 4 and southbound on track 1
 REL_TRACK4, REL_TRACK3, REL_TRACK2, REL_TRACK1 = 122552, 124354, 2584584, 2400824
-L_STATIONS = ['Belmont', 'Addison', 'Sheridan', 'Wilson', 'Lawrence', 'Argyle', 'Berwyn', 'Bryn Mawr', 'Thorndale', 'Granville', 'Loyola', 'Morse', 'Jarvis', 'Howard']
+L_STATIONS = ['Chicago', 'Sedgwick', 'Armitage', 'Fullerton', 'Diversey', 'Wellington', 'Belmont', 'Addison', 'Sheridan', 'Wilson', 'Lawrence', 'Argyle', 'Berwyn', 'Bryn Mawr', 'Thorndale', 'Granville', 'Loyola', 'Morse', 'Jarvis', 'Howard']
 START_BEFORE = 150.0                            # the track built begins this far south of its first station (Belmont)
 SPACING = 3.96                                  # the second track north of Howard (as TRACK_SPACING in src/world.h)
 ABSENT = 1000.0
@@ -59,7 +60,7 @@ def load_south():
         segs = []
         for m in rels[rid]['members']:
             w = ways.get(m['ref']) if m['type'] == 'way' else None
-            if not w or w['tags'].get('railway') != 'subway' or w['tags'].get('service'): continue
+            if not w or w['tags'].get('railway') != 'subway' or w['tags'].get('service') or w['tags'].get('tunnel') not in (None, 'no'): continue      # the State Street subway (1943) leaves the structure north of Armitage: not ours
             br = w['tags'].get('bridge') not in (None, 'no')
             segs.append((list(w['nodes']), [(g['lat'], g['lon']) for g in w['geometry']], br))
         ids, geo, flags = list(segs[0][0]), list(segs[0][1]), [segs[0][2]] * (len(segs[0][0]) - 1)
@@ -287,6 +288,11 @@ def main():
         kk = np.exp(-0.5 * (np.arange(-6, 7) * STEP / 10.0) ** 2); kk /= kk.sum()
         sm = np.convolve(np.concatenate([np.full(6, v[0]), v[isouth], np.full(6, v[isouth][-1])]), kk, 'valid')
         v[isouth] = sm
+        # South of the subway portal near Armitage today's map has two tracks where the
+        # structure of 1950 carried four: the middle pair is left out there, not invented.
+        if col < 2 and ok.any(): v[:np.nonzero(ok)[0][0]] = ABSENT
+    trk[:, 2] = np.where(isouth, np.minimum(trk[:, 2], -3.4), trk[:, 2])      # the map's pair pinches together on the sharpest curves
+    for col in (0, 1): trk[:, col] = np.where((trk[:, col] < ABSENT) & ((trk[:, col] < trk[:, 2] + 3.0) | (trk[:, col] > -3.0)), ABSENT, trk[:, col])      # no room for it beside track 1
     # through Howard the southbound line swings from the second track of the Skokie line to track 1
     b0, b1 = JOIN - 40, JOIN + 140
     w = np.clip((S - b0) / (b1 - b0), 0, 1); w = w * w * (3 - 2 * w)
@@ -323,7 +329,8 @@ def main():
     # The fill that is no longer there (Lawrence to north of Bryn Mawr) is put back at 5.3 m.
     street = np.array([np.percentile(raw[max(0, i - 16):i + 17], 25) for i in range(n)])
     steel = S < lawrence + 60
-    rail[steel] = np.maximum(rail[steel], street[steel] + 6.4 - 0.55)
+    level = np.array([np.median(street[max(0, i - 60):i + 61]) for i in range(n)])      # over 600 m: a pit or a cutting beside the line does not pull the structure down
+    rail[steel] = np.maximum(rail[steel], level[steel] + 6.4 - 0.55)
     fill = (S >= lawrence + 60) & (S < refill[1])
     if fill.any(): rail[fill] = np.maximum(rail[fill], np.minimum(street[fill], np.percentile(street[fill], 30)) + 5.3 - 0.55)      # (near its north end the 'street' is the surviving bank)
     # vertical curves: Gaussian, sigma 40 m
@@ -350,7 +357,7 @@ def main():
 
     def s_of(p): return float(S[np.argmin(np.linalg.norm(line - np.array(p), axis=1))])
     lstat = [(name, s_of(lst[name])) for name in L_STATIONS]        # the 'L' stations, where their map nodes lie
-    stop_s = [(nm, v) for nm, v in lstat if nm in ('Belmont', 'Wilson', 'Howard')]
+    stop_s = [(nm, v) for nm, v in lstat if nm in ('Chicago', 'Belmont', 'Wilson', 'Howard')]
     for name, ref in stops:
         if name in ('Howard', 'Oakton-Skokie'): continue                    # Oakton is a station of 2012
         stop_s.append((name, s_of(enu(nodes[ref][0], nodes[ref][1]))))
