@@ -221,8 +221,49 @@ def main():
     # 15 m, and moved half the track spacing to the right, since our line is the northbound
     # (east) track and theirs is the middle of the two.
     w3 = np.array([enu(la, lo) for la, lo in ext3 if la < CITY_LAT])
-    t3 = np.gradient(w3, axis=0); t3 /= np.linalg.norm(t3, axis=1)[:, None]
-    w3 = w3 + np.stack([t3[:, 1], -t3[:, 0]], axis=1) * (SPACING / 2)
+    # ... and the map's line is itself a few metres out in places. The old bank (or cutting)
+    # shows in the elevation data, so the line is set by it: every 50 m, across the line, the
+    # middle of the bank's flat top is found; those middles, evened out along the line (median
+    # over 1 km, then a Gaussian of 300 m), say how far the map's line lies from the bank's.
+    from PIL import Image as _Im
+    _bands = [(np.array(_Im.open(os.path.join(ROOT, b_['file']))).astype(np.float32), tuple(b_['box'])) for b_ in json.load(open(NORTH_BANDS[1]))]
+    def _hgt(en):
+        lon = lon0 + np.degrees(en[:, 0] / (RN * math.cos(math.radians(lat0)))); lat = lat0 + np.degrees(en[:, 1] / RM)
+        out = np.full(len(en), np.nan)
+        for d_, box in _bands:
+            ins = (lat >= box[1]) & (lat <= box[3]) & (lon >= box[0]) & (lon <= box[2])
+            if not ins.any(): continue
+            H_, W_ = d_.shape; fx = (lon - box[0]) / (box[2] - box[0]) * W_ - 0.5; fy = (box[3] - lat) / (box[3] - box[1]) * H_ - 0.5
+            x0 = np.clip(np.floor(fx).astype(int), 0, W_ - 2); y0 = np.clip(np.floor(fy).astype(int), 0, H_ - 2); u = np.clip(fx - x0, 0, 1); v = np.clip(fy - y0, 0, 1)
+            out = np.where(ins, d_[y0, x0] * (1 - u) * (1 - v) + d_[y0, x0 + 1] * u * (1 - v) + d_[y0 + 1, x0] * (1 - u) * v + d_[y0 + 1, x0 + 1] * u * v, out)
+        return out
+    def _bank_fit(pts):
+        """for points about 50 m apart along a line: how far to the right of each the middle of the bank's top lies, evened out along the line"""
+        tg = np.gradient(pts, axis=0); tg /= np.linalg.norm(tg, axis=1)[:, None]; rt = np.stack([tg[:, 1], -tg[:, 0]], axis=1)
+        lat_ = np.arange(-30, 31, 1.0); mid_ = np.full(len(pts), np.nan)
+        for i_ in range(len(pts)):
+            h_ = _hgt(pts[i_][None, :] + rt[i_][None, :] * lat_[:, None])
+            if np.isnan(h_).any(): continue
+            h_ = h_ - np.polyval(np.polyfit(lat_, h_, 1), lat_)               # less the cross slope of the land
+            core_ = np.abs(lat_) <= 14
+            rise_ = np.median(h_[np.abs(lat_) <= 6]) - np.median(h_[np.abs(lat_) >= 22])
+            if abs(rise_) < 0.6: continue                                      # no bank or cutting to be seen
+            top_ = ((h_ > h_[core_].max() - 0.30) if rise_ > 0 else (h_ < h_[core_].min() + 0.30)) & core_
+            if 3 <= top_.sum() <= 22: mid_[i_] = lat_[top_].mean()
+        med_ = np.array([np.nanmedian(mid_[max(0, i_ - 10):i_ + 11]) if np.isfinite(mid_[max(0, i_ - 10):i_ + 11]).sum() >= 4 else np.nan for i_ in range(len(pts))])
+        ok_ = np.isfinite(med_); idx_ = np.arange(len(pts))
+        if ok_.sum() < 10: return np.full(len(pts), np.nan), rt, 0
+        med_ = np.interp(idx_, idx_[ok_], med_[ok_])
+        kg3 = np.exp(-0.5 * (np.arange(-18, 19) / 6.0) ** 2); kg3 /= kg3.sum()
+        med_ = np.convolve(np.concatenate([np.full(18, med_[0]), med_, np.full(18, med_[-1])]), kg3, 'valid')
+        return med_, rt, int(np.isfinite(mid_).sum())
+    c3 = np.concatenate([[0], np.cumsum(np.linalg.norm(np.diff(w3, axis=0), axis=1))]); tt3 = np.arange(0, c3[-1], 50.0)
+    w3 = np.stack([np.interp(tt3, c3, w3[:, 0]), np.interp(tt3, c3, w3[:, 1])], axis=1)
+    med_, r3, nfit_ = _bank_fit(w3)
+    idx_ = np.arange(len(w3))
+    med_ = np.clip(med_, -7, 7) * np.clip(idx_ / 12.0, 0, 1) * np.clip((len(w3) - 1 - idx_) / 12.0, 0, 1)      # eased in from the state line and out at Harrison Avenue
+    print('Wisconsin: the line set by the bank at %d of %d places; the map lay %.1f m off it on average, %.1f m at most' % (nfit_, len(w3), float(np.abs(med_).mean()), float(np.abs(med_).max())))
+    w3 = w3 + r3 * (med_ + SPACING / 2)[:, None]
     def dp(a, b, tol):
         if b <= a + 1: return [a]
         ch = e2[b] - e2[a]; nrm = np.array([-ch[1], ch[0]]) / max(np.linalg.norm(ch), 1e-9)
@@ -282,6 +323,19 @@ def main():
         q2 = np.vstack([lo2, o, hi2])
         return np.stack([np.convolve(q2[:, 0], kg_, 'valid'), np.convolve(q2[:, 1], kg_, 'valid')], axis=1)
     d2 = arcs(d2)
+    # The rounding of corners and the fitting of arcs move the line a little again: so once more,
+    # on the finished line north of the state line, the track is put where the bank says (our
+    # track half the track spacing right of the bank's middle), and this time it stays.
+    wi_ = np.nonzero((d2[:, 1] > enu(42.49315, -87.84499)[1] + 300) & (d2[:, 1] < enu(CITY_LAT, -87.917)[1] - 300))[0]
+    if len(wi_) > 100:
+        sub_ = wi_[::5]; med2_, rt2_, nfit2_ = _bank_fit(d2[sub_])
+        if nfit2_:
+            sh_ = np.clip(med2_ + SPACING / 2, -5, 5) * np.clip(np.arange(len(sub_)) / 12.0, 0, 1) * np.clip((len(sub_) - 1 - np.arange(len(sub_))) / 12.0, 0, 1)
+            full_ = np.interp(wi_, sub_, sh_)
+            tg_ = np.gradient(d2, axis=0); tg_ /= np.linalg.norm(tg_, axis=1)[:, None]
+            d2[wi_] = d2[wi_] + np.stack([tg_[wi_, 1], -tg_[wi_, 0]], axis=1) * full_[:, None]
+            print('Wisconsin: second fit to the bank moved the line %.1f m on average, %.1f m at most' % (float(np.abs(full_).mean()), float(np.abs(full_).max())))
+    del _bands
     NEXT0 = len(Y) + len(ext) - 1                                       # node where that stretch begins
     Y = np.array(Y + [enu(la, lo) for la, lo in ext[:-1]] + [tuple(p_) for p_ in d2[d2[:, 1] > enu(*ext[-1])[1] - 1]][:-1]
                  + [enu(la, lo) for la, lo in ext3 if la >= CITY_LAT])   # on beyond the end of today's line, and the Milwaukee city line as mapped
@@ -346,7 +400,8 @@ def main():
             if L2 < 200.0 ** 2: continue                 # only true tangents: a curve's nodes stay where they are, or it would become a string of short chords
             for k in range(a + 1, b): P[k] = P[a] + ch * float((P[k] - P[a]) @ ch) / L2
     P = P.astype(float).copy()
-    straighten(0, nsouth - 1, 0.6); straighten(nsouth, len(P) - 1, 2.5)
+    iw_ = int(np.argmin(np.linalg.norm(P - np.array(enu(42.49315, -87.84499)), axis=1)))      # the state line: north of it the line has been set by the bank, and is not pulled far off it
+    straighten(0, nsouth - 1, 0.6); straighten(nsouth, iw_, 2.5); straighten(iw_, len(P) - 1, 0.8)
     # centripetal Catmull-Rom through the map nodes, sampled densely
     def cr(p0, p1, p2, p3, n):
         def tj(ti, pa, pb): return ti + max(np.linalg.norm(pb - pa), 1e-6) ** 0.5

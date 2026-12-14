@@ -472,3 +472,22 @@ Line trains have no printed times north of North Chicago Junction and stop there
 
 A street the line stands 2.5 m or more above is bridged, not ramped up to a level crossing
 (24th Street, North Chicago, where the old bank has been dug away for 200 m).
+
+## The Wisconsin line set by the old bank; stations beside their streets; CTA markings
+
+- The map's line through Wisconsin proved 2-7 m out in places. The builder now finds the middle
+  of the old bank's (or cutting's) flat top in the elevation data every 50 m and puts the two
+  tracks either side of it, once on the mapped points and again after the curves are fitted.
+  Checked afterwards: the bank's middle lies about 2 m west of our (east) track, as it should,
+  to within a metre or so over most of the line; where no bank shows (about two thirds of the
+  places) the line is carried across from where one does.
+- A station's platforms begin just beyond its street, on the far side for a northbound train
+  (26 had been centred on the street crossing). Which side each station really stood is known
+  for few of them: ASSUMED.
+- Through Howard Street the map's own tracks lying within the width of ours are left out (our
+  line there is a drawn connection, and they lay across it).
+- The CTA's 4000-series cars carry a car number, a red disc with the letters CTA on each side
+  and, on the newer cars, RAPID TRANSIT on the letterboard. The sources (chicago-l.org) give
+  the brown and orange paint, "RAPID TRANSIT on the letter board" of some cars and "their early
+  red disc herald" on the sides; the placing, sizes, colours and what the disc carried are
+  ASSUMED.

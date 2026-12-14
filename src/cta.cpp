@@ -12,6 +12,7 @@
 // intervals between trains and their lengths are ASSUMED (no timetable has been found):
 // rush hours 3 minutes and 8 cars, midday 5 and 6, evening 8 and 4, night 20 and 2.
 #include "cta.h"
+#include "lettering.h"
 
 const double CAR_L = 14.63, CAR_W = 2.65, CAR_GAP = 0.55, TRUCK_C = 10.26;
 const double FLOOR = 1.02, BELT = 1.92, HEAD = 2.97, EAVE = 3.17, CROWN = 3.74;
@@ -117,6 +118,28 @@ static void car_meshes(int type, Mesh& shell, Mesh& inside) {
         leaf(-h + 0.30, -h + 1.32); leaf(h - 1.32, h - 0.30);
         if (type == 0) leaf(-h + 6.70, -h + 7.76);
         for (int e = -1; e <= 1; e += 2) bx(mb, V3{sd > 0 ? w - 0.02 : -w - 0.26, yLow - 0.28, e > 0 ? h - 1.30 : -h + 0.32}, V3{sd > 0 ? w + 0.26 : -w + 0.02, yLow - 0.22, e > 0 ? h - 0.32 : -h + 1.30}, iron);      // a step under each end door
+    }
+    // Markings, so that the cars read as the Chicago Transit Authority's: in the brown and orange
+    // of 1939-52 "some cars bore the words RAPID TRANSIT on the letter board, others did not", and
+    // "the CTA simply added their early red disc herald to the sides of the cars" (chicago-l.org).
+    // Which cars had the words, where the disc and the numbers sat, their sizes and colours, and
+    // what the disc carried are ASSUMED: RAPID TRANSIT on the newer cars, a red disc ringed in
+    // cream with the letters CTA at the middle of each side, the car's number toward each end.
+    for (int sd = -1; sd <= 1; sd += 2) {
+        double x = sd * (w + 0.014);
+        const Col cream = rgb(0.88, 0.80, 0.52), red = rgb(0.74, 0.11, 0.09);
+        if (type == 1) lettering(mb, sd, x, "RAPID TRANSIT", 0, HEAD + 0.045, 0.105, 3.2, 0.020, cream);
+        const char* number = type == 0 ? "4129" : "4271";
+        for (int e = -1; e <= 1; e += 2) lettering(mb, sd, x, number, e * (hs - 3.1), FLOOR + 0.40, 0.17, 1.6, 0.028, cream);
+        double zc = type == 0 ? 2.0 : 0.0, yc = FLOOR + 0.50;
+        for (int ring = 0; ring < 2; ring++) {
+            double r = ring ? 0.25 : 0.29, xr = x + sd * 0.002 * ring; Col c = ring ? red : cream;
+            V3 nrm = {(double)sd, 0, 0};
+            u32 ctr = mb.vert(V3{xr, yc, zc}, nrm, c);
+            for (int k = 0; k <= 20; k++) { double a = 2 * PI * k / 20; mb.vert(V3{xr, yc + r * m_sin(a), zc + r * m_cos(a)}, nrm, c); }
+            for (int k = 0; k < 20; k++) mb.tri(ctr, ctr + 1 + (u32)k, ctr + 2 + (u32)k);
+        }
+        lettering(mb, sd, x + sd * 0.006, "CTA", zc, yc - 0.075, 0.15, 1.5, 0.026, cream);
     }
     // roof: an arch along the body, drawn in and down over the bowed ends
     const double rx[9] = {-1.0, -0.86, -0.62, -0.32, 0, 0.32, 0.62, 0.86, 1.0}, ry[9] = {0, 0.30, 0.46, 0.54, 0.57, 0.54, 0.46, 0.30, 0};

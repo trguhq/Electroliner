@@ -445,6 +445,21 @@ for w, kind, width in road_ways:
     if abs(float(u @ tan_[min(int(s[k] / STEP), len(tan_) - 1)])) > 0.8: continue                        # running along the line, not across it: a road laid on or beside the roadbed since
     cross.append((float(s[k]), u, max(width, 13.0), w['tags'].get('name', 'road')))
 cross.sort()
+# A station's platforms lie to one side of a street, not across it. (Many stations were placed by
+# where their street crosses the line.) Each whose platforms would straddle a level crossing is
+# moved on so that they begin just beyond the street: the far side for a northbound train. ASSUMED
+# side; which side each really stood is known for few of them.
+_PLAT = {2: (-125.0, -5.0), 3: (-95.0, 8.0), 7: (-95.0, 8.0), 8: (-70.0, 6.0)}       # each kind's platforms, relative to the station's place (src/sim.cpp)
+_moved = []
+for i_, (s_, k_, n_) in enumerate(stations):
+    if k_ not in _PLAT: continue
+    for _ in range(3):
+        hit_ = [c_ for c_ in cross if s_ + _PLAT[k_][0] - c_[2] / 2 - 6 < c_[0] < s_ + _PLAT[k_][1] + c_[2] / 2 + 6]
+        if not hit_: break
+        s_ = max(c_[0] + c_[2] / 2 + 8 for c_ in hit_) - _PLAT[k_][0]
+    if s_ != stations[i_][0]: _moved.append((n_, round(s_ - stations[i_][0]))); stations[i_] = (min(s_, L - 20), k_, n_)
+stations.sort()
+print('stations moved clear of their streets:', _moved)
 # a divided road is mapped as two carriageways: widen the crossing to span both
 cross = [(s, u, max(w, 13.0) if w < 9.5 else w, name) for s, u, w, name in cross]
 

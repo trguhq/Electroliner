@@ -124,6 +124,11 @@ for p, br in chains:
     q, b = resample(p, br)
     k, d = locate(q)
     keep = (~(on_route(q, 1.2) & (b > 0)) | (b >= 4)) & (d < REACH)
+    # Through Howard Street our line is a drawn connection from the 'L' to the Skokie line, not the
+    # map's own track: whatever the map has within our two tracks' width there (the real connection,
+    # crossovers, yard leads) would lie across ours, so it is left out.
+    s_here = k * meta['step']
+    keep &= ~(on_route(q, 2.4) & (s_here > meta['join'] - 250) & (s_here < meta['howard'] + 1500))
     # North of Old Orchard Road the map's abandoned line IS our route (drawn a little apart from
     # it, since ours is straightened): not a second track beside it
     keep &= ~((b == 1) & (k * STEP > NORTH_S0) & (d < 22))

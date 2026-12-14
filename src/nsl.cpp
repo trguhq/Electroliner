@@ -28,6 +28,7 @@
 // in a single evening limited, standing in for the tavern-lounge cars 415 and 417, which are
 // not modelled. ASSUMED.
 #include "nsl.h"
+#include "lettering.h"
 
 const double CAR_L = 16.85, CAR_W = 2.64, CAR_GAP = 0.60, TRUCK_C = 9.96;
 const double SILL = 1.035, FLOOR = 1.19, BELT = 2.10, HEAD = 2.86, EAVE = 3.18, RISE = 0.52;
@@ -85,64 +86,6 @@ static void wheel(MeshBuilder& mb, double xc, double y, double z, double r, doub
     }
 }
 // Block capitals and figures as strokes on a grid 4 wide and 6 high ('a' = 0 .. 'm' = 6, in halves).
-static const char* glyph(char c, double& w) {
-    w = 4;
-    switch (c) {
-        case 'A': return "aaaiemiiia agig";
-        case 'C': return "ikgmcmakaccagaic";
-        case 'D': return "aaamgmikicgaaa";
-        case 'E': return "imamaaia aggg";
-        case 'G': return "ikgmcmakaccagaicigeg";
-        case 'H': return "aaam iaim agig";
-        case 'I': w = 0; return "aaam";
-        case 'K': return "aaam agim agia";
-        case 'L': return "amaaia";
-        case 'M': return "aaamegimia";
-        case 'N': return "aaamiaim";
-        case 'O': case '0': return "cagaicikgmcmakacca";
-        case 'R': return "aaamgmikiiggag egia";
-        case 'S': return "ikgmcmakaicgggieicgacaac";
-        case 'T': return "amim emea";
-        case 'U': return "amaccagaicim";
-        case 'W': return "amcaeggaim";
-        case '&': return "iacickemgkgiaeaccaeaie";
-        case '1': w = 2; return "ckemea";
-        case '2': return "akcmgmikiiaaia";
-        case '3': return "akcmgmikiiggeg ggieicgacaac";
-        case '4': return "gagmaeie";
-        case '5': return "imamagggieicgacaac";
-        case '6': return "ikgmcmakaccagaicieggag";
-        case '7': return "amimca";
-        case '8': return "cgaiakcmgmikiiggcgaeaccagaiciegg";
-        case '9': return "accagaicikgmcmakaicgig";
-    }
-    w = 3; return "";
-}
-// a line of lettering on the car's side (sd +1 right, -1 left), centred on zc, reading the right way from outside
-static void lettering(MeshBuilder& mb, int sd, double x, const char* text, double zc, double y0, double height, double gap, double th, Col c) {
-    double u = height / 6, W = -gap * u, w;
-    for (const char* p = text; *p; p++) { glyph(*p, w); W += (w + gap) * u; }
-    double pen = -W / 2;
-    for (const char* p = text; *p; p++) {
-        const char* g = glyph(*p, w);
-        bool have = false; double pu = 0, pv = 0;
-        for (; *g; g += (*g == ' ' ? 1 : 2)) {
-            if (*g == ' ') { have = false; continue; }
-            double gu = pen + (g[0] - 'a') / 2.0 * u, gv = (g[1] - 'a') / 2.0 * u;
-            if (have) {
-                double du = gu - pu, dv = gv - pv, l = m_sqrt(du * du + dv * dv);
-                if (l > 1e-6) {
-                    du /= l; dv /= l; double hu = -dv * th / 2, hv = du * th / 2, eu = du * th / 2, ev = dv * th / 2;
-                    auto P = [&](double a, double b) { return V3{x, y0 + b, zc - sd * a}; };
-                    V3 A = P(pu - eu - hu, pv - ev - hv), B = P(gu + eu - hu, gv + ev - hv), C = P(gu + eu + hu, gv + ev + hv), D = P(pu - eu + hu, pv - ev + hv);
-                    if (sd > 0) mb.quad(A, B, C, D, c); else mb.quad(D, C, B, A, c);
-                }
-            }
-            pu = gu; pv = gv; have = true;
-        }
-        pen += (w + gap) * u;
-    }
-}
 // windows and doors of one side, from the front end of the car; the side wall starts 0.60 m in
 static int side_openings(int type, Opening* op, double hs, bool rightSide) {
     double z[24][4]; int kd[24]; int n = 0;
