@@ -9,7 +9,8 @@
 const int CTA_MAX_TRAINS = 48, CTA_MAX_CARS = 8;
 struct CtaTrain { bool live; int dir, cars, pattern, next; double s, v, dwell; };      // pattern: 0 every station, 1 "A" stations, 2 "B"
 struct Cta {
-    Mesh car[2];                    // 4001-4250 with the centre door; 4251-4455 without
+    Mesh car[2], inside[2];         // 4001-4250 with the centre door, 4251-4455 without: the shell (with its glass) and what is inside
+    Mesh glow[2];                   // marker lamps after dark: ahead, behind
     CtaTrain trains[CTA_MAX_TRAINS];
     double stops[24]; int stopKind[24], nstops;          // along the line; kind 0 all trains, 1 "A", 2 "B"
     double s0, s1;                  // where they come up from the subway, and Howard Street

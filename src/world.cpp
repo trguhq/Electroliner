@@ -935,48 +935,87 @@ static void build_fixtures(MeshBuilder& mb, const RouteData& rd, V3 anchor, doub
 // structure (girders, a bent every 50 ft) or ballast, with a bank where the track stands
 // above the ground as the wide grid has it.
 static void build_branches(MeshBuilder& mb, const World& w, int idx, V3 anchor) {
+    // Drawn as the route's own tracks are: the same ballast, ties at the same pitch, rails with
+    // a bright head, the same brown steel. Cross-sections are mitred from point to point so a
+    // track is one unbroken ribbon, and a track's height near the route is the route's (the
+    // generator's weight in the upper bits of kind), so that it joins.
     const RouteData& rd = *w.route;
-    const Col railc = rgb(0.46, 0.44, 0.43), steel = rgb(0.24, 0.26, 0.27), gravel = snowed(rgb(0.50, 0.47, 0.42), 0.5), cinder = snowed(rgb(0.36, 0.34, 0.31), 0.5), bank = bankc();
-    const Col tiec = snowed(rgb(0.33, 0.28, 0.24), 0.35);
+    bool gravelB = idx * SECTION_LEN >= ROUTE_HOWARD;
+    const Col bal = snowed(gravelB ? rgb(0.68, 0.63, 0.52) : rgb(0.50, 0.48, 0.45), 0.5), balLo = snowed(gravelB ? rgb(0.58, 0.54, 0.44) : rgb(0.43, 0.41, 0.38), 0.5);
+    const Col head = rgb(0.62, 0.63, 0.66), web = rgb(0.33, 0.22, 0.16), lsteel = rgb(0.27, 0.21, 0.17), bank = bankc();
     V3 up = {0, 1, 0};
+    auto height = [&](const SceneRail& p) {
+        double gy = world_ground(rd, p.x, p.z) + 0.40, wj = ((p.kind >> 3) & 15) / 15.0;
+        double base = (p.kind & 1) ? p.y : (p.kind & 4) ? gy : m_max((double)p.y, gy);
+        return base + (p.y - base) * wj;
+    };
+    auto pos = [&](const SceneRail& p) { return V3{p.x, height(p), p.z}; };
+    auto flatdir = [&](V3 d) { d.y = 0; double l = m_sqrt(dot(d, d)); return l < 1e-4 ? V3{0, 0, 0} : d * (1 / l); };
     for (int i = 0; i < NBRANCH_RAILS; i++) {
         const SceneRail& p = BRANCH_RAILS[i];
         if (p.sec != idx || p.next < 0) continue;
         const SceneRail& q = BRANCH_RAILS[p.next];
-        bool onSteel = (p.kind & 1) != 0, flatA = (p.kind & 4) != 0, flatB = (q.kind & 4) != 0;
+        bool onSteel = (p.kind & 1) != 0, yard = (p.kind & 4) != 0;
+        V3 A = pos(p), B = pos(q), t = flatdir(B - A);
+        if (dot(t, t) < 0.5) continue;
+        V3 ta = t, tb = t;
+        if (i > 0 && BRANCH_RAILS[i - 1].next == i) ta = flatdir(t + flatdir(A - pos(BRANCH_RAILS[i - 1])));
+        if (q.next >= 0) tb = flatdir(t + flatdir(pos(BRANCH_RAILS[q.next]) - B));
+        if (dot(ta, ta) < 0.5) ta = t;
+        if (dot(tb, tb) < 0.5) tb = t;
+        V3 ra = cross(ta, up), rb = cross(tb, up);
         double ga = world_ground(rd, p.x, p.z), gb = world_ground(rd, q.x, q.z);
-        V3 a = V3{p.x, onSteel ? p.y : flatA ? ga + 0.40 : m_max((double)p.y, ga + 0.40), p.z} - anchor;
-        V3 b = V3{q.x, (q.kind & 1) ? q.y : flatB ? gb + 0.40 : m_max((double)q.y, gb + 0.40), q.z} - anchor;
-        V3 t = b - a; t.y = 0; double len = m_sqrt(dot(t, t)); if (len < 1e-3) continue; t = t * (1 / len);
-        V3 r = cross(t, up);
-        auto flat = [&](double drop, double lat, double hw, Col c) { V3 d = up * -drop; mb.quad(a + r * (lat - hw) + d, b + r * (lat - hw) + d, b + r * (lat + hw) + d, a + r * (lat + hw) + d, c); };
-        // the rails stand up as two thin bars, so that they show from the side and from far off
-        for (int sd = -1; sd <= 1; sd += 2) beam(mb, a + r * (sd * 0.7175) - up * 0.07, b + r * (sd * 0.7175) - up * 0.07, 0.07, 0.05, railc);
-        // ties: one in three drawn, each three ties wide, so the bed reads as ties and ballast and not as a dark band
-        int nt = (int)(len / 1.8) + 1;
+        V3 a = A - anchor, b = B - anchor;
+        auto at = [&](int end, double lat, double y) { return (end ? b + rb * lat : a + ra * lat) + up * y; };
+        auto strip = [&](double l0, double y0, double l1, double y1, Col c0, Col c1) {
+            V3 n = normalize(ra * -(y1 - y0) + up * (l1 - l0));
+            u32 v = mb.vert(at(0, l0, y0), n, c0); mb.vert(at(0, l1, y1), n, c1); mb.vert(at(1, l1, y1), n, c1); mb.vert(at(1, l0, y0), n, c0);
+            mb.tri(v, v + 2, v + 1); mb.tri(v, v + 3, v + 2);
+        };
+        // rails: a brown web either side and the bright head on top
+        for (int sd = -1; sd <= 1; sd += 2) {
+            double x = sd * (1.435 / 2 + 0.035);
+            strip(x - 0.06, -RAIL_H, x - 0.035, 0, web, web); strip(x - 0.035, 0, x + 0.035, 0, head, head); strip(x + 0.035, 0, x + 0.06, -RAIL_H, web, web);
+        }
+        // ties, at the pitch of the route's own
+        double len = length(b - a); int nt = (int)(len / 0.55 + 0.5); if (nt < 1) nt = 1;
         for (int k = 0; k < nt; k++) {
-            V3 c0 = a + (b - a) * ((k + 0.2) / nt) - up * RAIL_H, c1 = a + (b - a) * ((k + 0.55) / nt) - up * RAIL_H;
-            mb.quad(c0 - r * 1.25, c1 - r * 1.25, c1 + r * 1.25, c0 + r * 1.25, tiec);
+            double u = (k + 0.5) / nt, h = hash2(i * 17 + k, 9);
+            V3 o = a + (b - a) * u - up * RAIL_H, r = normalize(ra + (rb - ra) * u), l = r * 1.3, wd = t * 0.115;
+            Col c = snowed(rgb(0.25 + 0.08 * h, 0.19 + 0.06 * h, 0.14 + 0.04 * h), 0.3);
+            mb.quad(o - l - wd, o - l + wd, o + l + wd, o + l - wd, c);
+            if (onSteel) { V3 d = up * -TIE_H; Col cs = scale(c, 0.8); mb.quad(o - l - wd + d, o - l - wd, o + l - wd, o + l - wd + d, cs); mb.quad(o + l + wd + d, o + l + wd, o - l + wd, o - l + wd + d, cs); }
         }
         if (onSteel) {
-            for (int sd = -1; sd <= 1; sd += 2) beam(mb, a + r * (sd * 0.80) - up * 0.95, b + r * (sd * 0.80) - up * 0.95, 0.60, 0.10, steel);
-            if ((p.kind & 2) && a.y + anchor.y - ga > 2.6) {
+            // a girder under each rail, and at every other point a bent: cross girder on two columns
+            for (int sd = -1; sd <= 1; sd += 2) {
+                double x = sd * 0.80;
+                strip(x - 0.12, -RAIL_H - TIE_H, x + 0.12, -RAIL_H - TIE_H, lsteel, lsteel);
+                strip(x - 0.12, -1.55, x - 0.12, -RAIL_H - TIE_H, scale(lsteel, 0.85), scale(lsteel, 0.85));
+                strip(x + 0.12, -RAIL_H - TIE_H, x + 0.12, -1.55, scale(lsteel, 0.85), scale(lsteel, 0.85));
+            }
+            // a plank walk beside the track
+            strip(1.45, -RAIL_H, 2.05, -RAIL_H, snowed(rgb(0.36, 0.30, 0.24), 0.4), snowed(rgb(0.36, 0.30, 0.24), 0.4));
+            if ((p.kind & 2) && A.y - ga > 2.6) {
                 V3 c = a - up * 1.85;
-                beam(mb, c - r * 2.3, c + r * 2.3, 0.30, 0.20, steel);
+                beam(mb, c - ra * 2.3, c + ra * 2.3, 0.30, 0.20, lsteel);
                 for (int sd = -1; sd <= 1; sd += 2) {
-                    V3 f = a + r * (sd * 2.0); double g = world_ground(rd, f.x + anchor.x, f.z + anchor.z) - anchor.y;
-                    post(mb, V3{f.x, g - 0.3, f.z}, c.y - 0.3 - g + 0.3, 0.16, steel);
+                    V3 f = a + ra * (sd * 2.0); double g = world_ground(rd, f.x + anchor.x, f.z + anchor.z) - anchor.y;
+                    post(mb, V3{f.x, g - 0.3, f.z}, c.y - 0.3 - g + 0.3, 0.16, lsteel);
                 }
             }
             continue;
         }
-        flat(RAIL_H + 0.03, 0, flatA ? 2.3 : 1.75, flatA ? cinder : gravel);        // ballast; a yard is cinders from track to track
-        double ha = a.y + anchor.y - ga, hb = b.y + anchor.y - gb;
-        if (!flatA && !flatB && (ha > 0.9 || hb > 0.9)) {                             // a bank down to the ground either side
+        // ballast, shouldered as on the route; in a yard the bed runs wider, track to track
+        double top = -RAIL_H - 0.03, hw = yard ? 2.1 : 1.5, fw = hw + 0.85;
+        strip(-hw, top, hw, top, bal, bal);
+        strip(-fw, -FORM_DROP, -hw, top, balLo, bal); strip(hw, top, fw, -FORM_DROP, bal, balLo);
+        double ha = A.y - ga, hb = B.y - gb;
+        if (ha > 0.75 || hb > 0.75) {                             // a bank down to the ground either side
             for (int sd = -1; sd <= 1; sd += 2) {
-                V3 ta = a + r * (sd * 1.75) - up * (RAIL_H + 0.03), tb = b + r * (sd * 1.75) - up * (RAIL_H + 0.03);
-                V3 ba = a + r * (sd * (1.75 + 1.5 * (ha + 0.4))) - up * (ha + 0.4), bb = b + r * (sd * (1.75 + 1.5 * (hb + 0.4))) - up * (hb + 0.4);
-                if (sd < 0) mb.quad(ba, bb, tb, ta, bank); else mb.quad(ta, tb, bb, ba, bank);
+                V3 t0 = at(0, sd * fw, -FORM_DROP), t1 = at(1, sd * fw, -FORM_DROP);
+                V3 b0 = at(0, sd * (fw + 1.5 * (ha + 0.4)), -(ha + 0.4)), b1 = at(1, sd * (fw + 1.5 * (hb + 0.4)), -(hb + 0.4));
+                if (sd < 0) mb.quad(b0, b1, t1, t0, bank); else mb.quad(t0, t1, b1, b0, bank);
             }
         }
     }

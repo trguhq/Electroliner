@@ -896,7 +896,7 @@ void sim_draw(int w, int h) {
     for (int k = 0; k < CTA_MAX_TRAINS; k++) {                       // the CTA's trains within sight
         int cars = cta_car_count(g->cta, k);
         if (!cars || m_abs(g->cta.trains[k].s - t.s) > 3500) continue;
-        for (int c = 0; c < cars; c++) { int type; Placement p = cta_car_placement(g->cta, rd, k, c, &type); draw(v, g->cta.car[type], p, false); }
+        for (int c = 0; c < cars; c++) { int type; Placement p = cta_car_placement(g->cta, rd, k, c, &type); draw(v, g->cta.inside[type], p, false, DRAW_INDOOR); draw(v, g->cta.car[type], p, false); }
     }
     // blended pass, far to near (ground decals are offset so they always draw before glass)
     for (int i = 1; i < n; i++) {
@@ -905,6 +905,16 @@ void sim_draw(int w, int h) {
         items[j + 1] = it;
     }
     for (int i = 0; i < n; i++) draw(v, *items[i].m, items[i].p, true);
+    for (int k = 0; k < CTA_MAX_TRAINS; k++) {                       // their glass, and after dark their marker lamps
+        int cars = cta_car_count(g->cta, k);
+        if (!cars || m_abs(g->cta.trains[k].s - t.s) > 1200) continue;
+        for (int c = 0; c < cars; c++) {
+            int type; Placement p = cta_car_placement(g->cta, rd, k, c, &type);
+            draw(v, g->cta.car[type], p, true);
+            if (lampsOn && c == 0) draw(v, g->cta.glow[0], p, true, DRAW_GLOW | DRAW_FAR);
+            if (lampsOn && c == cars - 1) draw(v, g->cta.glow[1], p, true, DRAW_GLOW | DRAW_FAR);
+        }
+    }
     if (lampsOn) {                                                               // pools of lamplight, and the headlight's reach
         for (int i = 0; i < g->world.nsections; i++) {
             const Section& s = g->world.sections[i];

@@ -170,7 +170,8 @@ int main(int argc, char** argv) {
     // the CTA's trains on the middle tracks, as a scheduled run meets them; and the tall buildings close to
     sim_other_trains(true);
     struct Ct { const char* name; double hour; int which; double camS, camR, camH, lookS; } cts[] = {
-        {"h1_cta_northbound_side", 8.2, 1, -8, 16, 3.0, -8}, {"h2_cta_southbound_high", 8.2, -1, -70, 6, 9, 0}, {"h3_cta_from_cab", 17.2, -1, 0, 0, 0, 0}, {"h4_cta_midday", 12.5, 1, -30, -22, 4, -20},
+        {"h1_cta_northbound_side", 8.2, 1, -22, -13, 2.4, -34}, {"h2_cta_southbound_high", 8.2, -1, -40, -2, 6.5, -10}, {"h3_cta_from_cab", 17.2, -1, 0, 0, 0, 0}, {"h4_cta_midday", 12.5, 1, -30, -22, 4, -20},
+        {"h5_cta_night", 21.5, 1, -22, -13, 2.4, -34}, {"h6_cta_front", 12.5, 1, -8, -6, 2.2, -30}, {"h7_cta_inside_look", 12.5, 1, -34, -5.2, 2.6, -40},
     };
     for (const Ct& k : cts) { if (skip(k.name)) continue;
         sim_configure(0, 3, 1950, 157, k.hour * 3600, 1);

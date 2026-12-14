@@ -330,13 +330,26 @@ def reach_of(c, s):
     base = BLD_REACH if s > HOWARD else BLD_REACH_CITY
     k = min(int(s / STEP), len(line) - 1); side_ = np.sign((c - line[k]) @ np.array([-tan_[k, 1], tan_[k, 0]]))
     return OPEN_REACH if any(a <= s <= b and sd == side_ for a, b, sd in open_spans) else base
+# Other track a building must stand clear of: the southbound line round the Loop and every
+# branch, yard and railroad track drawn (src/gen/branches.cpp, made before this by
+# tools/build_branches.py), with room for a structure's walks and a station's platforms.
+import re as _re
+_src = open(os.path.join(ROOT, 'src/gen/route_howard_dempster.cpp')).read(); _i = _src.index('static const float alt[]')
+_alt = np.array(_re.findall(r'-?\d+\.\d+', _src[_i:_src.index('};', _i)]), float).reshape(-1, 3)[:, [0, 2]]
+_alt = np.vstack([_alt[:-1] + (_alt[1:] - _alt[:-1]) * t_ for t_ in (0, 0.5)])
+_bp = np.array([[float(a_), float(b_), int(k_)] for a_, b_, k_ in _re.findall(r'\{(-?\d+\.\d+)f, (-?\d+\.\d+)f, -?\d+\.\d+f, -?\d+, -?\d+, (\d+)\}', open(os.path.join(ROOT, 'src/gen/branches.cpp')).read())])
+near_alt = Near(_alt, 12.0); near_steel = Near(_bp[(_bp[:, 2].astype(int) & 1) == 1][:, :2], 12.0); near_track = Near(_bp[:, :2], 12.0)
+def on_other_track(pts):
+    pts = np.asarray(pts, float).reshape(-1, 2)
+    return (near_alt.dist(pts) < 8.0) | (near_steel.dist(pts) < 7.0) | (near_track.dist(pts) < 5.5)
 rows = []; blds = []
 for w, c, s, d, onr in zip(cands, cen, bs, bd, brail):
     if d > reach_of(c, s) or onr or on_landmark(c): continue
     t = w['tags']; bt = t['building']
     p = simplify(w['xz'][:-1])
     if len(p) < 3 or len(p) > 48: continue
-    if on_railway(p, 5.0).any() or on_railway((p + np.roll(p, -1, axis=0)) / 2, 5.0).any(): continue      # any part of it on the tracks
+    edge_ = np.vstack([p + (np.roll(p, -1, axis=0) - p) * t_ for t_ in (0, 0.25, 0.5, 0.75)])
+    if on_railway(edge_, 7.5).any() or on_other_track(edge_).any(): continue      # any part of it on the tracks, or where their walks and platforms are
     area = poly_area(p)
     if area < 14: continue
     k = int(((pxz - c) ** 2).sum(1).argmin()); pdist = float(np.linalg.norm(pxz[k] - c))

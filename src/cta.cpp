@@ -4,7 +4,7 @@
 // 8 ft 8 in wide, 12 ft 3.5 in high, truck centres 33 ft 8 in), doors and windows measured
 // off its side elevations. Colours as in 1950: brown body, orange through the windows, grey
 // roof (described in words by chicago-l.org; the shades here are by eye). No lettering,
-// no interior, fixed wheels: seen from a passing train.
+// no lettering yet.
 //
 // Service: the North-South route (Howard to the South Side by the State Street subway) came
 // up the incline north of Armitage onto the middle pair of the four tracks. Its stations and
@@ -22,52 +22,194 @@ static void bx(MeshBuilder& mb, V3 lo, V3 hi, Col c) {
     mb.quad(a, b, b + up, a + up, c); mb.quad(b, cc, cc + up, b + up, scale(c, 0.85)); mb.quad(cc, d, d + up, cc + up, c); mb.quad(d, a, a + up, d + up, scale(c, 0.85));
     mb.quad(b + up, cc + up, d + up, a + up, c); mb.quad(b, a, d, cc, scale(c, 0.6));
 }
-// a pane on a side wall (side -1 left, +1 right), from z0 to z1 and y0 to y1, standing just proud of it
-static void pane(MeshBuilder& mb, int side, double z0, double z1, double y0, double y1, Col c) {
-    double x = side * (CAR_W / 2 + 0.012);
-    if (side > 0) mb.quad(V3{x, y0, z0}, V3{x, y0, z1}, V3{x, y1, z1}, V3{x, y1, z0}, c);
-    else mb.quad(V3{x, y0, z1}, V3{x, y0, z0}, V3{x, y1, z0}, V3{x, y1, z1}, c);
+// ---------------------------------------------------------------------------------------
+// The car. Plan coordinates are (x to the right, z toward the rear); walls are built going
+// round the car with the outside on the left hand (right side front to rear, across the
+// rear, left side rear to front, across the front), each with its window and door openings
+// cut through, glass in them, and the same wall seen from inside in the interior mesh.
+// Measured off the CTA sheet's elevations and floor plans (about 16 mm to the pixel):
+// 4001-4250 have five windows, a centre door and five windows a side, 4251-4455 thirteen
+// windows; both have an end door each side at each end, bowed ends with a train door
+// between two windows, longitudinal seats inside each end and transverse seats between.
+struct P2x { double x, z; };
+struct Opening { double t0, t1, y0, y1; };           // along the wall from its start, and above the rail
+struct Paint { Col low, band, top, glass, sash; };
+static void wall(MeshBuilder& mb, P2x P, P2x Q, const Opening* op, int nop, double yLow, double yTop, const Paint& pt, double inset, bool inner, bool glass) {
+    double len = m_sqrt((Q.x - P.x) * (Q.x - P.x) + (Q.z - P.z) * (Q.z - P.z));
+    V3 d = {(Q.x - P.x) / len, 0, (Q.z - P.z) / len}, out = {d.z, 0, -d.x};
+    V3 o = V3{P.x, 0, P.z} - out * inset;
+    auto rect = [&](double t0, double t1, double y0, double y1, Col c, bool blend = false, double off = 0) {
+        if (t1 - t0 < 1e-4 || y1 - y0 < 1e-4) return;
+        V3 a = o + d * t0 + out * off, b = o + d * t1 + out * off; a.y = b.y = y0; V3 up = {0, y1 - y0, 0};
+        if (inner) mb.quad(b, a, a + up, b + up, c, blend); else mb.quad(a, b, b + up, a + up, c, blend);
+    };
+    rect(0, len, yLow, BELT, pt.low); rect(0, len, HEAD, yTop, pt.top);
+    double t = 0;
+    for (int k = 0; k < nop; k++) {
+        const Opening& w = op[k];
+        rect(t, w.t0, BELT, HEAD, pt.band);                               // the pier before it
+        rect(w.t0, w.t1, BELT, w.y0, pt.band); rect(w.t0, w.t1, w.y1, HEAD, pt.band);
+        if (w.y0 < BELT) rect(w.t0, w.t1, w.y0, BELT, pt.band, false, 0.004);     // (a door's opening reaches lower than the belt: none do here)
+        double ym = (w.y0 + w.y1) / 2;
+        rect(w.t0, w.t1, ym - 0.02, ym + 0.02, pt.sash, false, -0.02);    // the meeting rail of the sash
+        rect(w.t0, w.t0 + 0.03, w.y0, w.y1, pt.sash, false, -0.02); rect(w.t1 - 0.03, w.t1, w.y0, w.y1, pt.sash, false, -0.02);
+        if (glass) rect(w.t0, w.t1, w.y0, w.y1, pt.glass, true, -0.03);
+        t = w.t1;
+    }
+    rect(t, len, BELT, HEAD, pt.band);
 }
-static Mesh car_mesh(int type) {
-    MeshBuilder mb;
-    const Col brown = rgb(0.29, 0.19, 0.13), orange = rgb(0.66, 0.34, 0.12), roof = rgb(0.38, 0.39, 0.40), dark = rgb(0.10, 0.10, 0.11), glass = rgb(0.30, 0.31, 0.30, 0), sash = rgb(0.20, 0.13, 0.09);
-    double h = CAR_L / 2, w = CAR_W / 2;
-    bx(mb, V3{-w, FLOOR - 0.10, -h}, V3{w, BELT, h}, brown);
-    bx(mb, V3{-w, BELT, -h}, V3{w, HEAD, h}, orange);
-    bx(mb, V3{-w, HEAD, -h}, V3{w, EAVE, h}, brown);
-    const double rf[][2] = {{-w - 0.03, EAVE}, {-1.05, EAVE + 0.36}, {-0.55, CROWN - 0.05}, {0, CROWN}, {0.55, CROWN - 0.05}, {1.05, EAVE + 0.36}, {w + 0.03, EAVE}};
-    for (int k = 0; k < 6; k++) {
-        V3 a = {rf[k][0], rf[k][1], -h - 0.05}, b = {rf[k + 1][0], rf[k + 1][1], -h - 0.05}, c2 = {rf[k + 1][0], rf[k + 1][1], h + 0.05}, d = {rf[k][0], rf[k][1], h + 0.05};
-        mb.quad(b, a, d, c2, roof);
-        mb.quad(V3{rf[k][0], EAVE, -h - 0.05}, V3{rf[k + 1][0], EAVE, -h - 0.05}, b, a, scale(roof, 0.8)); mb.quad(V3{rf[k + 1][0], EAVE, h + 0.05}, V3{rf[k][0], EAVE, h + 0.05}, d, c2, scale(roof, 0.8));
+// a wheel: a disc on a cross-wise axle
+static void wheel(MeshBuilder& mb, double xc, double y, double z, double r, double ht, Col tyre, Col face) {
+    const int N = 12;
+    for (int k = 0; k < N; k++) {
+        double a0 = 2 * PI * k / N, a1 = 2 * PI * (k + 1) / N;
+        V3 p0 = {xc - ht, y + r * m_sin(a0), z + r * m_cos(a0)}, p1 = {xc - ht, y + r * m_sin(a1), z + r * m_cos(a1)}, wd = {2 * ht, 0, 0};
+        mb.quad(p0, p1, p1 + wd, p0 + wd, tyre); mb.quad(p1, p0, p0 + wd, p1 + wd, tyre);
+        V3 c0 = {xc - ht, y, z};
+        mb.quad(c0, p1, p0, c0, face); mb.quad(c0 + wd, p0 + wd, p1 + wd, c0 + wd, face);
     }
-    // sides: an end door at each end; five windows, a centre door and five more (4001-4250), or thirteen windows (4251-4455)
-    for (int side = -1; side <= 1; side += 2) {
+}
+static int side_openings(int type, Opening* op, double hs, bool rightSide) {
+    // z measured from the front end of the body (the CTA sheet's left); t along the side wall, which starts 0.28 m in
+    double z[20][4]; int n = 0;
+    auto add = [&](double z0, double z1, double y0, double y1) { z[n][0] = z0; z[n][1] = z1; z[n][2] = y0; z[n][3] = y1; n++; };
+    const double wy0 = BELT + 0.08, wy1 = HEAD - 0.08, dy0 = BELT + 0.14, dy1 = HEAD - 0.14;
+    add(0.42, 1.20, dy0, dy1);
+    if (type == 0) {
+        for (int k = 0; k < 5; k++) add(1.93 + k * 0.84, 2.63 + k * 0.84, wy0, wy1);
+        add(6.83, 7.63, dy0, dy1);
+        for (int k = 0; k < 5; k++) add(8.48 + k * 0.84, 9.18 + k * 0.84, wy0, wy1);
+    } else for (int k = 0; k < 13; k++) add(2.17 + k * 0.822, 2.85 + k * 0.822, wy0, wy1);
+    add(CAR_L - 1.20, CAR_L - 0.42, dy0, dy1);
+    double off = CAR_L / 2 - hs;
+    for (int k = 0; k < n; k++) {
+        int q = rightSide ? k : n - 1 - k;
+        double a = z[q][0] - off, b = z[q][1] - off;
+        if (!rightSide) { double L = 2 * hs; double a2 = L - b, b2 = L - a; a = a2; b = b2; }
+        op[k] = {a, b, z[q][2], z[q][3]};
+    }
+    return n;
+}
+static void car_meshes(int type, Mesh& shell, Mesh& inside) {
+    MeshBuilder mb, in;
+    const Col brown = rgb(0.29, 0.19, 0.13), orange = rgb(0.66, 0.34, 0.12), roofc = rgb(0.38, 0.39, 0.40), dark = rgb(0.10, 0.10, 0.11), iron = rgb(0.16, 0.16, 0.17);
+    const Paint outside = {brown, orange, brown, rgb(0.55, 0.62, 0.62, 0.30), rgb(0.20, 0.13, 0.09)};
+    const Paint lining = {rgb(0.22, 0.30, 0.25), rgb(0.74, 0.70, 0.56), rgb(0.74, 0.70, 0.56), rgb(0, 0, 0, 0), rgb(0.36, 0.30, 0.22)};
+    const double h = CAR_L / 2, w = CAR_W / 2, hs = h - 0.28, ex = 0.48, yLow = FLOOR - 0.12;
+    P2x ring[9] = {{w, -hs}, {w, hs}, {ex, h}, {-ex, h}, {-w, hs}, {-w, -hs}, {-ex, -h}, {ex, -h}, {w, -hs}};
+    Opening op[20];
+    for (int s = 0; s < 8; s++) {
+        int n = 0;
+        double len = m_sqrt((ring[s + 1].x - ring[s].x) * (ring[s + 1].x - ring[s].x) + (ring[s + 1].z - ring[s].z) * (ring[s + 1].z - ring[s].z));
+        if (s == 0 || s == 4) n = side_openings(type, op, hs, s == 0);
+        else { op[0] = {len * 0.16, len * 0.84, BELT + (s == 2 || s == 6 ? 0.06 : 0.12), HEAD - 0.12}; n = 1; }      // the train door's window, or an end window
+        wall(mb, ring[s], ring[s + 1], op, n, yLow, EAVE, outside, 0, false, true);
+        wall(in, ring[s], ring[s + 1], op, n, FLOOR, HEAD + 0.14, lining, 0.07, true, false);
+    }
+    // doors: the leaves show as panels set back a little below their windows
+    for (int sd = -1; sd <= 1; sd += 2) {
+        double x = sd * (w + 0.006);
+        auto leaf = [&](double z0, double z1) {
+            Col c = scale(brown, 0.82);
+            if (sd > 0) mb.quad(V3{x, yLow + 0.04, z0}, V3{x, yLow + 0.04, z1}, V3{x, BELT + 0.10, z1}, V3{x, BELT + 0.10, z0}, c);
+            else mb.quad(V3{x, yLow + 0.04, z1}, V3{x, yLow + 0.04, z0}, V3{x, BELT + 0.10, z0}, V3{x, BELT + 0.10, z1}, c);
+        };
+        leaf(-h + 0.30, -h + 1.32); leaf(h - 1.32, h - 0.30);
+        if (type == 0) leaf(-h + 6.70, -h + 7.76);
+        for (int e = -1; e <= 1; e += 2) bx(mb, V3{sd > 0 ? w - 0.02 : -w - 0.26, yLow - 0.28, e > 0 ? h - 1.30 : -h + 0.32}, V3{sd > 0 ? w + 0.26 : -w + 0.02, yLow - 0.22, e > 0 ? h - 0.32 : -h + 1.30}, iron);      // a step under each end door
+    }
+    // roof: an arch along the body, drawn in and down over the bowed ends
+    const double rx[9] = {-1.0, -0.86, -0.62, -0.32, 0, 0.32, 0.62, 0.86, 1.0}, ry[9] = {0, 0.30, 0.46, 0.54, 0.57, 0.54, 0.46, 0.30, 0};
+    const double rz[6] = {-h - 0.03, -hs, -hs + 0.9, hs - 0.9, hs, h + 0.03}, rw[6] = {ex + 0.08, w + 0.04, w + 0.04, w + 0.04, w + 0.04, ex + 0.08}, rh[6] = {0.50, 0.86, 1, 1, 0.86, 0.50};
+    for (int j = 0; j < 5; j++)
+        for (int k = 0; k < 8; k++) {
+            V3 a = {rx[k] * rw[j], EAVE + ry[k] * rh[j], rz[j]}, b = {rx[k + 1] * rw[j], EAVE + ry[k + 1] * rh[j], rz[j]};
+            V3 c2 = {rx[k + 1] * rw[j + 1], EAVE + ry[k + 1] * rh[j + 1], rz[j + 1]}, d = {rx[k] * rw[j + 1], EAVE + ry[k] * rh[j + 1], rz[j + 1]};
+            mb.quad(b, a, d, c2, scale(roofc, 0.9 + 0.1 * ry[k] / 0.57));
+        }
+    for (int k = 0; k < 8; k++) {                           // the roof's ends, above the train doors
+        V3 a0 = {rx[k] * rw[5], EAVE - 0.02, rz[5]}, b0 = {rx[k + 1] * rw[5], EAVE - 0.02, rz[5]}, a1 = {rx[k] * rw[5], EAVE + ry[k] * rh[5], rz[5]}, b1 = {rx[k + 1] * rw[5], EAVE + ry[k + 1] * rh[5], rz[5]};
+        mb.quad(b0, a0, a1, b1, scale(roofc, 0.8));
+        V3 m = {1, 1, -1}; auto fl = [&](V3 p) { return V3{p.x * m.x, p.y, -p.z}; };
+        mb.quad(fl(a0), fl(b0), fl(b1), fl(a1), scale(roofc, 0.8));
+    }
+    if (type == 0) for (int k = 0; k < 6; k++) bx(mb, V3{-0.22, EAVE + 0.50, -5.2 + k * 2.08 - 0.3}, V3{0.22, EAVE + 0.68, -5.2 + k * 2.08 + 0.3}, scale(roofc, 0.8));      // ventilators
+    else {
+        bx(mb, V3{-0.30, EAVE + 0.54, -hs + 1.2}, V3{0.30, EAVE + 0.60, hs - 1.2}, rgb(0.30, 0.26, 0.21));                                                                   // roof boards, and a trolley pole each end, hooked down
         for (int e = -1; e <= 1; e += 2) {
-            double z0 = e * (h - 1.38), z1 = e * (h - 0.25), a = z0 < z1 ? z0 : z1, b = z0 < z1 ? z1 : z0;
-            pane(mb, side, a, b, FLOOR - 0.05, HEAD - 0.02, sash);
-            pane(mb, side, a + 0.16, b - 0.16, BELT + 0.12, HEAD - 0.16, glass);
-        }
-        if (type == 0) {
-            for (int half = 0; half < 2; half++) for (int k = 0; k < 5; k++) { double z = -h + (half ? 8.41 : 1.86) + k * 0.84; pane(mb, side, z + 0.07, z + 0.77, BELT + 0.08, HEAD - 0.08, glass); }
-            pane(mb, side, -h + 6.63, -h + 7.84, FLOOR - 0.05, HEAD - 0.02, sash); pane(mb, side, -h + 6.80, -h + 7.67, BELT + 0.12, HEAD - 0.16, glass);
-        } else for (int k = 0; k < 13; k++) { double z = -h + 2.10 + k * 0.822; pane(mb, side, z + 0.07, z + 0.75, BELT + 0.08, HEAD - 0.08, glass); }
-    }
-    for (int e = -1; e <= 1; e += 2) {                 // ends: the train door between two windows
-        double z = e * (h + 0.012);
-        for (int k = -1; k <= 1; k++) {
-            double x0 = k * 0.86 - 0.34, x1 = k * 0.86 + 0.34, y0 = k ? BELT + 0.10 : BELT + 0.02;
-            if (e > 0) mb.quad(V3{x1, y0, z}, V3{x0, y0, z}, V3{x0, HEAD - 0.10, z}, V3{x1, HEAD - 0.10, z}, glass);
-            else mb.quad(V3{x0, y0, z}, V3{x1, y0, z}, V3{x1, HEAD - 0.10, z}, V3{x0, HEAD - 0.10, z}, glass);
+            bx(mb, V3{-0.16, EAVE + 0.60, e * 3.6 - 0.2}, V3{0.16, EAVE + 0.74, e * 3.6 + 0.2}, iron);
+            V3 a = {0, EAVE + 0.74, e * 3.6}, b = {0, EAVE + 0.80, e * (hs - 0.2)}, s2 = {0.025, 0, 0}, u = {0, 0.025, 0};
+            mb.quad(a - s2, b - s2, b + s2, a + s2, iron); mb.quad(a + s2, b + s2, b - s2, a - s2, iron); mb.quad(a - u, a + u, b + u, b - u, iron); mb.quad(b - u, b + u, a + u, a - u, iron);
         }
     }
-    bx(mb, V3{-1.05, 0.45, -h + 3.6}, V3{1.05, FLOOR - 0.10, h - 3.6}, dark);                    // equipment under the floor
-    for (int e = -1; e <= 1; e += 2) {                                                             // trucks
+    for (int e = -1; e <= 1; e += 2) {                      // marker lamps at the roof corners, an anticlimber and coupler below
+        for (int sd = -1; sd <= 1; sd += 2) bx(mb, V3{sd * 0.92 - 0.07, EAVE + 0.02, e * (h - 0.16) - 0.07}, V3{sd * 0.92 + 0.07, EAVE + 0.18, e * (h - 0.16) + 0.07}, iron);
+        bx(mb, V3{-0.62, yLow - 0.10, e > 0 ? h - 0.04 : -h - 0.14}, V3{0.62, yLow + 0.06, e > 0 ? h + 0.14 : -h + 0.04}, iron);
+        bx(mb, V3{-0.11, 0.62, e > 0 ? h : -h - 0.42}, V3{0.11, 0.84, e > 0 ? h + 0.42 : -h}, dark);
+    }
+    // under the floor: sills, equipment boxes, air reservoirs
+    bx(mb, V3{-w + 0.05, yLow - 0.16, -hs}, V3{w - 0.05, yLow, hs}, dark);
+    const double eq[5][4] = {{-1.15, -0.45, -2.6, -1.2}, {0.35, 1.15, -2.4, -0.6}, {-1.15, -0.55, 0.2, 1.9}, {0.40, 1.15, 0.6, 2.4}, {-0.35, 0.35, -0.4, 0.6}};
+    for (auto& q : eq) bx(mb, V3{q[0], 0.36, q[2]}, V3{q[1], yLow - 0.16, q[3]}, rgb(0.13, 0.13, 0.14));
+    // trucks: side frames on journal boxes, four wheels, bolster, motors, and the third-rail shoe beams
+    for (int e = -1; e <= 1; e += 2) {
         double zc = e * TRUCK_C / 2;
-        bx(mb, V3{-1.10, 0.30, zc - 1.25}, V3{1.10, 0.78, zc + 1.25}, dark);
-        for (int ax = -1; ax <= 1; ax += 2) for (int sd = -1; sd <= 1; sd += 2) bx(mb, V3{sd * 0.72 - 0.07, 0.0, zc + ax * 0.99 - 0.40}, V3{sd * 0.72 + 0.07, 0.86, zc + ax * 0.99 + 0.40}, rgb(0.16, 0.16, 0.17));
-        bx(mb, V3{-0.12, 0.55, e * (h + 0.05) - 0.25}, V3{0.12, 0.80, e * (h + 0.05) + 0.25}, dark);    // coupler
+        for (int sd = -1; sd <= 1; sd += 2) {
+            bx(mb, V3{sd * 0.99 - 0.06, 0.50, zc - 1.25}, V3{sd * 0.99 + 0.06, 0.66, zc + 1.25}, iron);
+            for (int ax = -1; ax <= 1; ax += 2) {
+                wheel(mb, sd * 0.745, 0.43, zc + ax * 0.99, 0.43, 0.065, rgb(0.22, 0.22, 0.23), rgb(0.15, 0.15, 0.16));
+                bx(mb, V3{sd * 0.99 - 0.10, 0.32, zc + ax * 0.99 - 0.14}, V3{sd * 0.99 + 0.10, 0.54, zc + ax * 0.99 + 0.14}, dark);
+            }
+            bx(mb, V3{sd * 1.20 - 0.05, 0.20, zc - 0.80}, V3{sd * 1.20 + 0.05, 0.28, zc + 0.80}, rgb(0.26, 0.20, 0.14));
+            bx(mb, V3{sd * 1.26 - 0.07, 0.12, zc - 0.22}, V3{sd * 1.26 + 0.07, 0.20, zc + 0.22}, iron);
+        }
+        for (int ax = -1; ax <= 1; ax += 2) { bx(mb, V3{-0.72, 0.38, zc + ax * 0.99 - 0.05}, V3{0.72, 0.48, zc + ax * 0.99 + 0.05}, iron); bx(mb, V3{-0.42, 0.20, zc + ax * 0.52 - 0.30}, V3{0.42, 0.70, zc + ax * 0.52 + 0.30}, dark); }
+        bx(mb, V3{-1.02, 0.56, zc - 0.16}, V3{1.02, 0.80, zc + 0.16}, dark);
     }
+    // ---- inside ----
+    const Col floorc = rgb(0.25, 0.20, 0.16), ceilc = rgb(0.78, 0.75, 0.62), enamel = rgb(0.80, 0.80, 0.76), bulb = rgb(0.95, 0.90, 0.72, 0);
+    const Col seatc = type == 0 ? rgb(0.66, 0.54, 0.30) : rgb(0.15, 0.30, 0.21), framec = rgb(0.20, 0.22, 0.20);      // rattan in the older cars, green plush in the newer
+    double iw = w - 0.07, cy = HEAD + 0.14;
+    in.quad(V3{iw, FLOOR, -h}, V3{iw, FLOOR, h}, V3{-iw, FLOOR, h}, V3{-iw, FLOOR, -h}, floorc);
+    in.quad(V3{iw, cy, -h}, V3{-iw, cy, -h}, V3{-iw, cy, h}, V3{iw, cy, h}, ceilc);
+    for (int e = -1; e <= 1; e += 2) {                      // the bulkhead between vestibule and saloon, with its doorway, and the motorman's cab in the right-hand corner
+        double zb = e * (h - 1.46);
+        for (int sd = -1; sd <= 1; sd += 2) bx(in, V3{sd > 0 ? 0.40 : -iw, FLOOR, zb - 0.03}, V3{sd > 0 ? iw : -0.40, cy, zb + 0.03}, lining.band);
+        bx(in, V3{-0.40, FLOOR + 1.98, zb - 0.03}, V3{0.40, cy, zb + 0.03}, lining.band);
+        double cx = -e * 0.30;                                  // (right-hand as the motorman faces out of that end)
+        bx(in, V3{cx < 0 ? -iw : cx, FLOOR, e > 0 ? zb + 0.03 : -h + 0.35}, V3{cx < 0 ? cx : iw, FLOOR + 1.25, e > 0 ? h - 0.35 : zb - 0.03}, lining.low);
+        bx(in, V3{(cx < 0 ? -0.75 : 0.55), FLOOR + 0.95, e * (h - 0.55) - 0.10}, V3{(cx < 0 ? -0.55 : 0.75), FLOOR + 1.20, e * (h - 0.55) + 0.10}, dark);      // the controller
+    }
+    auto seat = [&](double x0, double x1, double z0, double z1, int back) {      // back: -1 at z0, +1 at z1, 2 along the wall at x1
+        bx(in, V3{m_min(x0, x1) + 0.04, FLOOR, z0 + 0.05}, V3{m_max(x0, x1) - 0.04, FLOOR + 0.38, z1 - 0.05}, framec);
+        bx(in, V3{m_min(x0, x1), FLOOR + 0.38, z0}, V3{m_max(x0, x1), FLOOR + 0.47, z1}, seatc);
+        if (back == 2) bx(in, V3{x1 > x0 ? x1 - 0.07 : x1, FLOOR + 0.47, z0}, V3{x1 > x0 ? x1 : x1 + 0.07, FLOOR + 0.92, z1}, scale(seatc, 0.9));
+        else bx(in, V3{m_min(x0, x1), FLOOR + 0.47, back < 0 ? z0 : z1 - 0.06}, V3{m_max(x0, x1), FLOOR + 0.93, back < 0 ? z0 + 0.06 : z1}, scale(seatc, 0.9));
+    };
+    double bench0 = h - 1.55, benchLen = 2.45, row0 = type == 0 ? -h + 4.62 : -h + 4.40, pitch = type == 0 ? 0.82 : 0.83; int rows = type == 0 ? 8 : 9;
+    for (int sd = -1; sd <= 1; sd += 2) {
+        for (int e = -1; e <= 1; e += 2) {
+            double za = e > 0 ? bench0 - benchLen : -bench0, zb2 = e > 0 ? bench0 : -bench0 + benchLen;
+            seat(sd * (iw - 0.46), sd * iw, za, zb2, 2);
+            double zp = e > 0 ? za : zb2;                        // a stanchion at the bench's inner end, floor to ceiling
+            bx(in, V3{sd * (iw - 0.46) - 0.016, FLOOR, zp - 0.016}, V3{sd * (iw - 0.46) + 0.016, cy, zp + 0.016}, enamel);
+        }
+        for (int r = 0; r < rows; r++) { double z0 = row0 + r * pitch; seat(sd * 0.30, sd * (iw - 0.02), z0, z0 + 0.44, r < rows / 2 ? 1 : -1); }
+    }
+    for (double z = -hs + 0.6; z < hs - 0.3; z += 1.22) for (int sd = -1; sd <= 1; sd += 2) bx(in, V3{sd * 0.46 - 0.05, cy - 0.11, z - 0.05}, V3{sd * 0.46 + 0.05, cy - 0.01, z + 0.05}, bulb);      // bare bulbs in two rows
+    shell = mb.finish(); inside = in.finish();
+}
+// what shows at a train's ends after dark: two markers at the roof corners (white ahead, red behind)
+static Mesh end_glow(bool rear) {
+    MeshBuilder mb;
+    Col c = rear ? rgb(1.0, 0.16, 0.10, 0.95) : rgb(1.0, 0.93, 0.70, 0.95), halo = rear ? rgb(1.0, 0.16, 0.10, 0.20) : rgb(1.0, 0.93, 0.70, 0.20);
+    double z = rear ? CAR_L / 2 + 0.02 : -CAR_L / 2 - 0.02;
+    for (int sd = -1; sd <= 1; sd += 2)
+        for (int k = 0; k < 2; k++) {
+            double r = k ? 0.34 : 0.09; V3 o = {sd * 0.92, EAVE + 0.10, z + (rear ? 0.01 : -0.01) * k};
+            if (rear) mb.quad(o + V3{r, -r, 0}, o + V3{-r, -r, 0}, o + V3{-r, r, 0}, o + V3{r, r, 0}, k ? halo : c, true);
+            else mb.quad(o + V3{-r, -r, 0}, o + V3{r, -r, 0}, o + V3{r, r, 0}, o + V3{-r, r, 0}, k ? halo : c, true);
+        }
     return mb.finish();
 }
 
@@ -81,7 +223,8 @@ static double headway(double clock, int weekday, int* cars) {
 static bool skipStop(double clock, int weekday) { double h = clock / 3600; return weekday != 0 && h >= 6 && h < 19.5; }
 
 void cta_init(Cta& c, const RouteData& rd, const SceneData& sc) {
-    c.car[0] = car_mesh(0); c.car[1] = car_mesh(1);
+    for (int k = 0; k < 2; k++) car_meshes(k, c.car[k], c.inside[k]);
+    c.glow[0] = end_glow(false); c.glow[1] = end_glow(true);
     c.on = false; c.nstops = 0;
     c.s0 = 0; c.s1 = ROUTE_HOWARD - 60;
     for (double s = 0; s < ROUTE_HOWARD; s += 5) if (route_track(rd, s, 0) < TRACK_ABSENT && route_track(rd, s, 1) < TRACK_ABSENT) { c.s0 = s + 40; break; }
