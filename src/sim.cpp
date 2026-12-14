@@ -888,7 +888,7 @@ void sim_draw(int w, int h) {
     if (g->camCustom) {
         Frame f = A(-g->camS);
         eye = f.p + f.r * g->camR + V3{0, g->camH, 0};
-        look = A(-g->lookS).p + V3{0, g->lookH, 0};
+        Frame fl = A(-g->lookS); look = fl.p + fl.r * g->lookR + V3{0, g->lookH, 0};
     } else if (g->camera == CAM_BROAD) {
         Frame f = A(-train_len() / 2);
         eye = f.p + f.r * -(31.0 * m_max(1.0, train_len() / TRAIN_LENGTH)) + V3{0, 2.4, 0};

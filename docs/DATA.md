@@ -515,3 +515,15 @@ not committed) and writes `data/reconstructed_mke.json`, which `tools/build_scen
   `data/howard_dempster_buildings.csv` they have negative ids, confidence 1 and the status
   "stand-in: ground cleared for a freeway, built up on the 1951 air photograph". With the
   first build: 697 buildings, 163 of them stores.
+
+## Grant Park about 1950
+
+Today's map draws Grant Park as one large multipolygon (OpenStreetMap relation 19511979), which
+the downloaded extracts did not carry, so the park was bare ground. `data/grant_park_1950.json`
+holds that outline, downloaded once and cut at Monroe Street: north of Monroe the ground was the
+Illinois Central's open Randolph Street yard until Daley Bicentennial Plaza (1976), Millennium
+Park (2004) and Maggie Daley Park (2015) were built over it. The scene draws the outline as
+park; Millennium Park and Maggie Daley Park are not drawn; the Illinois Central tracks that run in
+tunnel under them today are drawn in the open (`tools/build_branches.py`, OPEN_1950); buildings
+of today's map with no year inside the park are dropped. The park's buildings of 1950 (the Art
+Institute and the rest) are to be modelled by hand.

@@ -55,7 +55,7 @@ struct Sim {
     double lookYaw, lookPitch;      // free look: the view turned this far right and up from where the camera points
     bool camMoon;                   // tools: look straight at the moon
     bool camCustom;                 // tools: eye and target given along the train, to the right of it, and above the rail
-    double camS, camR, camH, lookS, lookH;
+    double camS, camR, camH, lookS, lookH, lookR;     // lookR: the target this far to the right of the track
     float hud[HUD_COUNT];
 };
 extern "C" {

@@ -111,6 +111,14 @@ for w in ways.values():
     if poly_area_(p) < 4000 or locate(p.mean(0))[1][0] > 1100: continue
     if len(p) > 40: p = p[::max(1, len(p) // 40)]
     areas.append((kind, p))
+# Grant Park about 1950 (data/grant_park_1950.json): today's outline is one large multipolygon the
+# extracts do not carry, cut at Monroe Street, north of which lay the Illinois Central yard.
+GRANT_PARK = json.load(open(os.path.join(ROOT, 'data/grant_park_1950.json')))
+for ring_ in GRANT_PARK['parks']:
+    p = np.array([proj(a_, b_) for a_, b_ in ring_])
+    if len(p) > 60: p = p[::max(1, len(p) // 60)]
+    areas.append((1, p))
+GRANT_PARK_BOX = (41.8650, -87.62385, 41.8890, -87.6120)      # south, west, north, east: Michigan Avenue's east side to the lake
 # Lake Willowmere in Graceland Cemetery is not in the map extract: an oval about where it lies,
 # in the north-east of the grounds. ASSUMED place and size (from general descriptions).
 for kind, p in list(areas):
@@ -635,6 +643,9 @@ for w, c, s, d, onr in zip(cands, cen, bs, bd, brail):
     lat, lon = unproj(c[0], c[1])
     rows.append((w['id'], '%.6f' % lat, '%.6f' % lon, year or '', cls, TYPE_NAMES[typ], levels, int(area), conf,
                  why or ('kept' if conf else ('dropped: built %d' % year if year else 'dropped: no year, district not built up by 1950'))))
+    if conf and not year and GRANT_PARK_BOX[0] < lat < GRANT_PARK_BOX[2] and GRANT_PARK_BOX[1] < lon < GRANT_PARK_BOX[3]:
+        conf, why = 0, 'dropped: in Grant Park or the Illinois Central yard, no year (park buildings of 1950 are modelled by hand)'
+        rows[-1] = rows[-1][:8] + (0, why)
     if conf: blds.append((sec_of(s), typ, levels, material, conf, year, zlib.crc32(str(w['id']).encode()) & 0xffff, p))
 _nrec = 0
 for i_, b_ in enumerate(RECON['buildings']):
