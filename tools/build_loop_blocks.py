@@ -29,6 +29,16 @@ cos = math.cos(math.radians(meta['lat0']))
 def proj(lat, lon): return (math.radians(lon - meta['lon0']) * meta['RN'] * cos, -math.radians(lat - meta['lat0']) * meta['RM'])
 def unproj(x, z): return (meta['lat0'] + math.degrees(-z / meta['RM']), meta['lon0'] + math.degrees(x / (meta['RN'] * cos)))
 ltree = cKDTree(line)
+# round the Loop, the southbound line down Wells and along Van Buren counts as track too
+import re as _re
+_rsrc = open(os.path.join(ROOT, 'src/gen/route_howard_dempster.cpp')).read()
+_m = _re.search(r'static const float alt\[\] = \{([^}]*)\}', _rsrc); _mn = _re.search(r'(\d+), ([\d.]+), ([\d.]+), alt', _rsrc)
+_v = np.array([float(x_.strip().rstrip('f')) for x_ in _m.group(1).split(',') if x_.strip()]).reshape(-1, 3)
+ALT = _v[:, [0, 2]]; ALT_S0, ALT_S1 = float(_mn.group(2)), float(_mn.group(3)); atree = cKDTree(ALT)
+def near_line(c):
+    """(distance along, distance from) the nearer of our line and the southbound Loop line"""
+    d, k = ltree.query(c); da, ka = atree.query(c)
+    return (ALT_S0 + ka * (ALT_S1 - ALT_S0) / (len(ALT) - 1), da) if da < d else (k * 5.0, d)
 S0, S1 = 8950.0, 10900.0           # along the line: from Congress Street round the Loop to north of the river
 REACH = 520.0                       # as far from the line as the scene draws buildings here
 STREETS = {'primary': 15, 'secondary': 13, 'tertiary': 11, 'residential': 9, 'unclassified': 9}
@@ -91,7 +101,7 @@ for fn in ('build/south4/osm_roads.json', 'build/south5/osm_roads.json', 'build/
     for e in json.load(open(os.path.join(ROOT, fn)))['elements']:
         t = e.get('tags', {}); hw = t.get('highway')
         if e['type'] != 'way' or 'geometry' not in e or hw not in STREETS or t.get('area') == 'yes' or t.get('tunnel') not in (None, 'no') or t.get('bridge') not in (None, 'no'): continue
-        p = np.array([proj(g['lat'], g['lon']) for g in e['geometry']]); d_, k_ = ltree.query(p)
+        p = np.array([proj(g['lat'], g['lon']) for g in e['geometry']]); sd_ = np.array([near_line(q_) for q_ in p]); d_, k_ = sd_[:, 1], sd_[:, 0] / 5.0
         if d_.min() > REACH + 50 or not ((k_ * 5.0 > S0 - 100) & (k_ * 5.0 < S1 + 100)).any(): continue
         streets.append((p, STREETS[hw], hw in ('primary', 'secondary')))
 seen = set(); streets = [s_ for s_ in streets if not (tuple(np.round(s_[0][0], 0)), tuple(np.round(s_[0][-1], 0))) in seen and not seen.add((tuple(np.round(s_[0][0], 0)), tuple(np.round(s_[0][-1], 0))))]
@@ -164,7 +174,7 @@ for p, w, arterial in sorted(streets, key=lambda s_: not s_[2]):              # 
                 wd, dp = best
                 c, poly = lot(at0 + u * wd / 2, u, n, side, w, wd - 1.0, dp)
                 along += wd
-                s_, d_ = ltree.query(c)[1] * 5.0, ltree.query(c)[0]
+                s_, d_ = near_line(c)
                 if not (S0 < s_ < S1) or d_ > REACH: FAIL['s'] = FAIL.get('s', 0) + 1; continue
                 ph = photo(*unproj(*c))
                 if ph is None or excluded(*unproj(*c)): FAIL['ph'] = FAIL.get('ph', 0) + 1; continue

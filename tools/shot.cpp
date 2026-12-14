@@ -307,6 +307,14 @@ int main(int argc, char** argv) {
         {"z1257_top", 20230, 1, 0, 160, -1, 0, 0},
         {"z123_top", 19795, 1, 0, 160, -1, 0, 0},
         {"z586_top", 94307, 1, 0, 400, -1, 0, 0},
+        {"r8507_top", 136906, 1, 0, 150, -1, 0, 0},
+        {"r8507_wide", 137150, 1, 0, 420, -1, 0, 0},
+        {"q590_wells_top", 9535, 0, -640, 260, -1, -640, 0},
+        {"q590_wells_low", 9535, -60, -600, 14, 40, -640, 8},
+        {"q590_wabash_low", 9495, -60, 25, 14, 40, 0, 8},
+        {"r8507_cab", 136800, -5, 0, 4.5, -110, 0, 1.5},
+        {"r8507_cabS", 137020, -5, 0, 4.5, -110, 0, 1.5},
+        {"r8507_side", 136906, 40, -45, 12, 0, 0, 0},
         {"lp1_wabash_west", 9265, 0, 8, 22, 0, -400, 0},
         {"lp2_wabash_high", 9265, 60, 60, 160, -120, -500, 0},
         {"lp3_lake_south", 9900, 0, -8, 22, -10, 400, 0},
@@ -377,6 +385,18 @@ int main(int argc, char** argv) {
         {"us_j9294_l", 149572, 70, -45, 35, -50, 0, 0},
         {"us_j9294_r", 149572, -60, 45, 35, 60, 0, 0},
     };
+    if (getenv("CTAPOLE")) {     // a CTA train under the wire, both ways, and on the third rail
+        const double at[3] = {ROUTE_HOWARD + 5400, ROUTE_HOWARD + 5400, ROUTE_HOWARD + 2000}; const int dr[3] = {1, -1, 1};
+        for (int k = 0; k < 3; k++) {
+            sim_consist_cta(4); sim_configure(0, 3, 1950, 157, 10.5 * 3600, 1);
+            s.train.s = at[k]; s.train.dir = dr[k]; world_update(s.world, s.train.s, 0);
+            s.camCustom = true; s.camS = 42; s.camR = 14; s.camH = 7; s.lookS = 30; s.lookR = 0; s.lookH = 4.5;
+            sim_step(0.001);
+            sim_draw(W, H); char path[512]; snprintf(path, sizeof path, "%s/ctapole_%d.png", dir, k); png_write(path, soft_pixels(), W, H);
+        }
+        s.camCustom = false; sim_consist_cta(0);
+        return 0;
+    }
     if (getenv("CTAPIC")) {      // the picture for the start menu
         sim_consist_cta(4); sim_configure(0, 3, 1950, 157, 10.5 * 3600, 1);
         s.train.s = 19560; s.train.dir = 1; world_update(s.world, s.train.s, 0);
@@ -425,6 +445,18 @@ int main(int argc, char** argv) {
         if (!png_write(path, soft_pixels(), W, H)) return 1;
     }
     s.lookR = 0;
+    struct Cv { const char* name; double at; int dir, cam; double hour; } cvs[] = {
+        {"cv_quincy_wells_cab", 9700, -1, CAM_CAB, 11}, {"cv_quincy_wells_cab2", 9600, -1, CAM_CAB, 11},
+        {"cv_randolph_wabash_cab", 9400, 1, CAM_CAB, 11},
+    };
+    for (const Cv& k : cvs) { if (skip(k.name)) continue;
+        sim_configure(0, 3, 1950, 157, k.hour * 3600, 1);
+        s.train.s = k.at; s.train.dir = k.dir; s.world.dir = k.dir; s.camCustom = false; s.camera = k.cam;
+        world_update(s.world, s.train.s, 0);
+        sim_step(0.001); sim_draw(W, H);
+        char path[512]; snprintf(path, sizeof path, "%s/%s.png", dir, k.name);
+        if (!png_write(path, soft_pixels(), W, H)) return 1;
+    }
     s.camCustom = false;
     return 0;
 }

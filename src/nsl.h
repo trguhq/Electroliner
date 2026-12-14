@@ -24,6 +24,8 @@ struct Nsl {
 void nsl_init(Nsl& c, const RouteData& rd, const SceneData& sc);
 void nsl_reset(Nsl& c, const RouteData& rd, double clock, int weekday, bool dst, bool on);
 void nsl_step(Nsl& c, const RouteData& rd, double clock, int weekday, bool dst);
+// the player's train, which the others keep behind: front, direction, length (0: none to keep clear of)
+void nsl_player(Nsl& c, double front, int dir, double len);
 int nsl_car_count(const Nsl& c, int train);              // 0 for an Electroliner, which the simulator draws itself
 bool nsl_electroliner(const Nsl& c, int train, double* frontS, int* dir);
 Placement nsl_car_placement(const Nsl& c, const RouteData& rd, int train, int car, int* type);

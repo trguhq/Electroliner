@@ -81,13 +81,33 @@ YARDS50 = json.load(open(os.path.join(ROOT, 'data/yards_1950.json')))
 YARDS50_XZ = [np.array([proj(a_, b_) for a_, b_ in y_['poly']]) for y_ in YARDS50['yards']]
 GP_GROVES_XZ = [np.array([proj(a_, b_) for a_, b_ in g_['poly']]) for g_ in GP_GROUNDS if g_['kind'] == 'trees']
 def locate(pts):
-    """distance along the track and distance from it, for an array of (x, z)"""
+    """distance along the track and distance from it, for an array of (x, z). Round the Loop the
+    southbound line (down Wells and along Van Buren) counts as track too: what is near it is placed
+    by its own distance along (which runs on the same count as ours), so it loads with the Loop"""
     pts = np.asarray(pts, float).reshape(-1, 2)
     if not len(pts): return np.empty(0), np.empty(0)
     d, k = _line_tree.query(pts)
-    return k * 2 * STEP, d
+    s_ = k * 2 * STEP
+    if _alt_tree is not None:
+        da, ka = _alt_tree.query(pts)
+        nearer = da < d
+        s_ = np.where(nearer, _ALT_S0 + ka * (_ALT_S1 - _ALT_S0) / max(len(_ALT) - 1, 1), s_); d = np.where(nearer, da, d)
+    return s_, d
 from scipy.spatial import cKDTree
 _line_tree = cKDTree(line[::2])
+# the southbound line round the Loop, as the route builder wrote it (x, z pairs from s = ALT_S0 to ALT_S1)
+import re as _re
+_rsrc = open(os.path.join(ROOT, 'src/gen/route_howard_dempster.cpp')).read()
+_m = _re.search(r'static const float alt\[\] = \{([^}]*)\}', _rsrc)
+_mn = _re.search(r'(\d+), ([\d.]+), ([\d.]+), alt', _rsrc)
+_alt_tree = None
+if _m and _mn:
+    _v = np.array([float(x_.strip().rstrip('f')) for x_ in _m.group(1).split(',') if x_.strip()])
+    _per = len(_v) // int(_mn.group(1))
+    _ALT = _v.reshape(-1, _per)[:, [0, _per - 1]] if _per == 2 else _v.reshape(-1, _per)[:, [0, 2]]
+    _ALT_S0, _ALT_S1 = float(_mn.group(2)), float(_mn.group(3))
+    _alt_tree = cKDTree(_ALT)
+    print('southbound Loop line: %d points, s %.0f to %.0f' % (len(_ALT), _ALT_S0, _ALT_S1))
 def sec_of(s): return int(min(max(s / SECTION, 0), NSEC - 1))
 
 ways = {}; xnodes = {}
@@ -193,11 +213,50 @@ if _bw:
                     del pool[b_]; _absorbed.add(id(_bw[b_])); grew = True
         for i, q in pool.items(): _bridge_pts[id(_bw[i])] = q
     print('road bridges: %d ways, %d joined into longer bridges' % (len(_bw), len(_absorbed)))
+# Divided roads and slip roads are of later years: about 1950 the highways out of the city were
+# two-lane roads. North of Howard Street, each pair of one-way carriageways of a main road (the same
+# name or number, running opposite ways within 45 m of each other) becomes one two-way road on
+# their centre line, and the slip roads (the *_link ways) are left out everywhere.
+_DUAL = {}
+_cands = [w for w in ways.values() if w['tags'].get('highway') in ('primary', 'trunk', 'secondary', 'tertiary') and w['tags'].get('oneway') == 'yes'
+          and (w['tags'].get('name') or w['tags'].get('ref')) and len(w['xz']) >= 2]
+_cands = [w for w in _cands if float(locate(w['xz'][len(w['xz']) // 2:len(w['xz']) // 2 + 1])[0][0]) > HOWARD + 300]
+def _dense(q, step=4.0):
+    out = [q[0]]
+    for a_, b_ in zip(q[:-1], q[1:]):
+        n_ = max(1, int(np.linalg.norm(b_ - a_) / step))
+        for k_ in range(1, n_ + 1): out.append(a_ + (b_ - a_) * k_ / n_)
+    return np.array(out)
+_byname = {}
+for w in _cands: _byname.setdefault(w['tags'].get('name') or w['tags'].get('ref'), []).append(w)
+_dual_drop = set(); _dual_mid = {}
+for nm_, ws_ in _byname.items():
+    if len(ws_) < 2: continue
+    heads = {id(w): (w['xz'][-1] - w['xz'][0]) / max(np.linalg.norm(w['xz'][-1] - w['xz'][0]), 1e-6) for w in ws_}
+    ref = heads[id(ws_[0])]
+    keep_, drop_ = [w for w in ws_ if heads[id(w)] @ ref >= 0], [w for w in ws_ if heads[id(w)] @ ref < 0]
+    if not keep_ or not drop_: continue
+    tw = np.vstack([_dense(w['xz']) for w in drop_]); ttree_ = cKDTree(tw)
+    paired = []
+    for w in keep_:
+        d_, k_ = ttree_.query(w['xz'])
+        if (d_ < 45).mean() < 0.6: continue                    # not a carriageway of a pair here
+        mid = w['xz'] + np.where((d_ < 45)[:, None], (tw[k_] - w['xz']) / 2, 0)
+        _dual_mid[id(w)] = mid; paired.append(w)
+    if paired:                                                   # the other way's carriageways go where they run beside a kept one
+        kt = cKDTree(np.vstack([_dense(w['xz']) for w in paired]))
+        for w in drop_:
+            if (kt.query(w['xz'])[0] < 45).mean() >= 0.6: _dual_drop.add(id(w))
+print('divided roads made two-lane: %d carriageways kept on the centre line, %d left out' % (len(_dual_mid), len(_dual_drop)))
+for w in ways.values():
+    if id(w) in _dual_mid: w['xz'] = _dual_mid[id(w)]; w['tags'] = dict(w['tags'], oneway='no')
 roads = []          # (section, kind, flags, width, points)
 road_ways = []; on_roadbed = 0
 for w in ways.values():
     t = w['tags']; hw = t.get('highway')
     if hw not in ROADS or t.get('area') == 'yes': continue
+    if hw.endswith('_link'): continue                                    # slip roads: later
+    if id(w) in _dual_drop: continue                                     # the other carriageway of a divided road
     if t.get('name') in NOT_IN_1950: continue
     if t.get('junction') in ('roundabout', 'circular'): continue      # modern: the one beside the line is at the foot of the Sixth Street Viaduct of 2002 (the 1908 viaduct crossed the valley straight)
     if np.all(np.hypot(*(w['xz'] - VIADUCT_2002).T) < 75): continue    # and the curves of the junction about that roundabout
@@ -866,7 +925,7 @@ for o_ in GP_GROVES_XZ:
 _n0 = len(trees)
 if trees:
     _tp = np.array([(t_[1], t_[2]) for t_ in trees])
-    _bad = near_track.dist(_tp) < 5.0
+    _bad = (near_track.dist(_tp) < 5.0) | (near_alt.dist(_tp) < 15.0)     # nor on or beside the southbound Loop line's structure and platforms
     for q_ in YARDS50_XZ + [np.array([proj(a_, b_) for a_, b_ in g_['poly']]) for g_ in GP_GROUNDS if g_['kind'] == 'rail_yard']:
         lo_, hi_ = q_.min(0), q_.max(0); m_ = (_tp[:, 0] >= lo_[0]) & (_tp[:, 0] <= hi_[0]) & (_tp[:, 1] >= lo_[1]) & (_tp[:, 1] <= hi_[1])
         if m_.any(): _bad[m_] |= inside(q_, _tp[m_])

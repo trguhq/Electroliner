@@ -14,6 +14,7 @@ struct CtaTrain { bool live; int dir, cars, pattern, next, line; double s, v, dw
 struct Cta {
     Mesh car[2], inside[2];         // 4001-4250 with the centre door, 4251-4455 without: the shell (with its glass) and what is inside
     Mesh glow[2];                   // marker lamps after dark: ahead, behind
+    Mesh pole;                      // a trolley pole, drawn on its own so it can go up to the wire
     CtaTrain trains[CTA_MAX_TRAINS];
     double stops[24]; int stopKind[24], nstops;          // along the line; kind 0 all trains, 1 "A", 2 "B"
     double s0, s1;                  // where they come up from the subway, and Howard Street
@@ -23,6 +24,11 @@ struct Cta {
     int count[2];
     bool on;
 };
+// The 4251-4455s carried a trolley pole at each end for the Evanston and Niles Center lines' overhead:
+// its base on the roof and where it lies on its hook (end -1 ahead, +1 behind, in the car's own
+// coordinates), and how far the base is from the car's middle. None on the 4001-4250s (type 0).
+const double CTA_POLE_LEN = 4.2;     // ASSUMED
+bool cta_pole(int type, int end, V3& base, V3& rest, double& fromMid);
 void cta_init(Cta& c, const RouteData& rd, const SceneData& sc);
 void cta_reset(Cta& c, const RouteData& rd, double clock, int weekday, bool on);     // weekday 0 Sunday; fills the line as it would stand at that hour
 void cta_step(Cta& c, const RouteData& rd, double clock, int weekday, double dt);

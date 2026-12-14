@@ -5,232 +5,416 @@ osm_way,lat,lon,year_built,assessor_class,type,levels,area_m2,confidence,status
 -90002,41.871104,-87.627869,,,industrial,1,10145,2,stand-in: freight house on the 1938 air photograph
 -90001,41.871008,-87.629919,,,industrial,1,8214,2,stand-in: freight house on the 1938 air photograph
 -90000,41.871015,-87.633021,,,industrial,1,12194,2,stand-in: freight house on the 1938 air photograph
--5787,41.890150,-87.637730,,,store,4,364,1,"stand-in: the Loop, rebuilt since 1950, built up on the 1938 air photograph"
--5786,41.890155,-87.637381,,,store,6,1036,1,"stand-in: the Loop, rebuilt since 1950, built up on the 1938 air photograph"
--5785,41.889615,-87.635875,,,store,4,359,1,"stand-in: the Loop, rebuilt since 1950, built up on the 1938 air photograph"
--5784,41.887786,-87.637493,,,store,7,399,1,"stand-in: the Loop, rebuilt since 1950, built up on the 1938 air photograph"
--5783,41.887726,-87.637988,,,store,4,252,1,"stand-in: the Loop, rebuilt since 1950, built up on the 1938 air photograph"
--5782,41.888275,-87.639599,,,store,5,680,1,"stand-in: the Loop, rebuilt since 1950, built up on the 1938 air photograph"
--5781,41.887729,-87.639616,,,store,8,851,1,"stand-in: the Loop, rebuilt since 1950, built up on the 1938 air photograph"
--5780,41.888219,-87.638174,,,store,7,476,1,"stand-in: the Loop, rebuilt since 1950, built up on the 1938 air photograph"
--5779,41.888280,-87.637495,,,store,9,1000,1,"stand-in: the Loop, rebuilt since 1950, built up on the 1938 air photograph"
--5774,41.889685,-87.638143,,,store,6,463,1,"stand-in: the Loop, rebuilt since 1950, built up on the 1938 air photograph"
--5773,41.881508,-87.631625,,,store,19,404,1,"stand-in: the Loop, rebuilt since 1950, built up on the 1938 air photograph"
--5772,41.886586,-87.639562,,,store,4,305,1,"stand-in: the Loop, rebuilt since 1950, built up on the 1938 air photograph"
--5771,41.886392,-87.639558,,,store,9,849,1,"stand-in: the Loop, rebuilt since 1950, built up on the 1938 air photograph"
--5770,41.886077,-87.639515,,,store,8,1479,1,"stand-in: the Loop, rebuilt since 1950, built up on the 1938 air photograph"
--5769,41.886635,-87.635052,,,store,4,291,1,"stand-in: the Loop, rebuilt since 1950, built up on the 1938 air photograph"
--5768,41.887091,-87.640138,,,store,4,518,1,"stand-in: the Loop, rebuilt since 1950, built up on the 1938 air photograph"
--5767,41.886597,-87.640132,,,store,4,364,1,"stand-in: the Loop, rebuilt since 1950, built up on the 1938 air photograph"
--5766,41.889590,-87.626283,,,store,8,840,1,"stand-in: the Loop, rebuilt since 1950, built up on the 1938 air photograph"
--5765,41.889876,-87.626154,,,store,5,1035,1,"stand-in: the Loop, rebuilt since 1950, built up on the 1938 air photograph"
--5764,41.890377,-87.625709,,,store,6,1481,1,"stand-in: the Loop, rebuilt since 1950, built up on the 1938 air photograph"
--5763,41.889854,-87.625112,,,store,7,592,1,"stand-in: the Loop, rebuilt since 1950, built up on the 1938 air photograph"
--5762,41.889877,-87.625668,,,store,5,849,1,"stand-in: the Loop, rebuilt since 1950, built up on the 1938 air photograph"
--5761,41.890291,-87.627658,,,store,5,1034,1,"stand-in: the Loop, rebuilt since 1950, built up on the 1938 air photograph"
--5760,41.889051,-87.627665,,,store,7,660,1,"stand-in: the Loop, rebuilt since 1950, built up on the 1938 air photograph"
--5759,41.889486,-87.627092,,,store,9,555,1,"stand-in: the Loop, rebuilt since 1950, built up on the 1938 air photograph"
--5758,41.889104,-87.627325,,,store,5,401,1,"stand-in: the Loop, rebuilt since 1950, built up on the 1938 air photograph"
--5757,41.883763,-87.625691,,,store,8,611,1,"stand-in: the Loop, rebuilt since 1950, built up on the 1938 air photograph"
--5756,41.884351,-87.624996,,,store,6,377,1,"stand-in: the Loop, rebuilt since 1950, built up on the 1938 air photograph"
--5755,41.888988,-87.632118,,,store,7,475,1,"stand-in: the Loop, rebuilt since 1950, built up on the 1938 air photograph"
--5754,41.888020,-87.630735,,,store,4,363,1,"stand-in: the Loop, rebuilt since 1950, built up on the 1938 air photograph"
--5751,41.889467,-87.633682,,,store,4,306,1,"stand-in: the Loop, rebuilt since 1950, built up on the 1938 air photograph"
--5750,41.889702,-87.633656,,,store,8,1159,1,"stand-in: the Loop, rebuilt since 1950, built up on the 1938 air photograph"
--5749,41.889786,-87.633331,,,store,9,382,1,"stand-in: the Loop, rebuilt since 1950, built up on the 1938 air photograph"
--5748,41.888976,-87.631855,,,store,4,253,1,"stand-in: the Loop, rebuilt since 1950, built up on the 1938 air photograph"
--5747,41.888949,-87.636419,,,store,9,399,1,"stand-in: the Loop, rebuilt since 1950, built up on the 1938 air photograph"
--5746,41.888867,-87.637788,,,store,7,1120,1,"stand-in: the Loop, rebuilt since 1950, built up on the 1938 air photograph"
--5745,41.888860,-87.638496,,,store,9,848,1,"stand-in: the Loop, rebuilt since 1950, built up on the 1938 air photograph"
--5744,41.888859,-87.638839,,,store,5,578,1,"stand-in: the Loop, rebuilt since 1950, built up on the 1938 air photograph"
--5743,41.887656,-87.636443,,,store,4,251,1,"stand-in: the Loop, rebuilt since 1950, built up on the 1938 air photograph"
--5742,41.890569,-87.631731,,,store,8,985,1,"stand-in: the Loop, rebuilt since 1950, built up on the 1938 air photograph"
--5741,41.890571,-87.631388,,,store,6,712,1,"stand-in: the Loop, rebuilt since 1950, built up on the 1938 air photograph"
--5740,41.890547,-87.633366,,,store,4,442,1,"stand-in: the Loop, rebuilt since 1950, built up on the 1938 air photograph"
--5739,41.890630,-87.633023,,,store,4,441,1,"stand-in: the Loop, rebuilt since 1950, built up on the 1938 air photograph"
--5738,41.890191,-87.632917,,,store,5,313,1,"stand-in: the Loop, rebuilt since 1950, built up on the 1938 air photograph"
--5737,41.890670,-87.632139,,,store,4,305,1,"stand-in: the Loop, rebuilt since 1950, built up on the 1938 air photograph"
--5736,41.888543,-87.636413,,,store,4,518,1,"stand-in: the Loop, rebuilt since 1950, built up on the 1938 air photograph"
--5735,41.888252,-87.636980,,,store,4,254,1,"stand-in: the Loop, rebuilt since 1950, built up on the 1938 air photograph"
--5733,41.888768,-87.636587,,,store,4,306,1,"stand-in: the Loop, rebuilt since 1950, built up on the 1938 air photograph"
--5732,41.888638,-87.637290,,,store,4,359,1,"stand-in: the Loop, rebuilt since 1950, built up on the 1938 air photograph"
--5731,41.889415,-87.633035,,,store,6,840,1,"stand-in: the Loop, rebuilt since 1950, built up on the 1938 air photograph"
--5730,41.889724,-87.632999,,,store,7,1257,1,"stand-in: the Loop, rebuilt since 1950, built up on the 1938 air photograph"
--5729,41.890136,-87.636687,,,store,9,449,1,"stand-in: the Loop, rebuilt since 1950, built up on the 1938 air photograph"
--5727,41.890173,-87.636199,,,store,7,975,1,"stand-in: the Loop, rebuilt since 1950, built up on the 1938 air photograph"
--5726,41.890193,-87.634767,,,store,9,554,1,"stand-in: the Loop, rebuilt since 1950, built up on the 1938 air photograph"
--5722,41.882908,-87.635024,,,store,4,305,1,"stand-in: the Loop, rebuilt since 1950, built up on the 1938 air photograph"
--5721,41.882763,-87.635058,,,store,7,475,1,"stand-in: the Loop, rebuilt since 1950, built up on the 1938 air photograph"
--5720,41.882488,-87.635014,,,store,4,442,1,"stand-in: the Loop, rebuilt since 1950, built up on the 1938 air photograph"
--5719,41.885054,-87.639530,,,store,7,699,1,"stand-in: the Loop, rebuilt since 1950, built up on the 1938 air photograph"
--5718,41.883029,-87.633447,,,store,15,815,1,"stand-in: the Loop, rebuilt since 1950, built up on the 1938 air photograph"
--5717,41.885922,-87.630620,,,store,15,592,1,"stand-in: the Loop, rebuilt since 1950, built up on the 1938 air photograph"
--5716,41.885580,-87.630625,,,store,8,467,1,"stand-in: the Loop, rebuilt since 1950, built up on the 1938 air photograph"
--5715,41.886039,-87.631539,,,store,8,545,1,"stand-in: the Loop, rebuilt since 1950, built up on the 1938 air photograph"
--5714,41.886038,-87.631782,,,store,15,714,1,"stand-in: the Loop, rebuilt since 1950, built up on the 1938 air photograph"
--5713,41.886029,-87.633345,,,store,12,881,1,"stand-in: the Loop, rebuilt since 1950, built up on the 1938 air photograph"
--5712,41.885449,-87.634687,,,store,4,361,1,"stand-in: the Loop, rebuilt since 1950, built up on the 1938 air photograph"
--5711,41.886017,-87.634415,,,store,9,1478,1,"stand-in: the Loop, rebuilt since 1950, built up on the 1938 air photograph"
--5710,41.881361,-87.634981,,,store,4,442,1,"stand-in: the Loop, rebuilt since 1950, built up on the 1938 air photograph"
--5709,41.881350,-87.635669,,,store,4,442,1,"stand-in: the Loop, rebuilt since 1950, built up on the 1938 air photograph"
--5708,41.885429,-87.639504,,,store,5,851,1,"stand-in: the Loop, rebuilt since 1950, built up on the 1938 air photograph"
--5707,41.884726,-87.639529,,,store,5,1000,1,"stand-in: the Loop, rebuilt since 1950, built up on the 1938 air photograph"
--5706,41.884703,-87.639167,,,store,4,305,1,"stand-in: the Loop, rebuilt since 1950, built up on the 1938 air photograph"
--5705,41.885975,-87.632090,,,store,5,588,1,"stand-in: the Loop, rebuilt since 1950, built up on the 1938 air photograph"
--5704,41.884181,-87.634746,,,store,4,359,1,"stand-in: the Loop, rebuilt since 1950, built up on the 1938 air photograph"
--5702,41.885019,-87.634322,,,store,7,545,1,"stand-in: the Loop, rebuilt since 1950, built up on the 1938 air photograph"
--5700,41.885403,-87.634332,,,store,14,1049,1,"stand-in: the Loop, rebuilt since 1950, built up on the 1938 air photograph"
--5699,41.885404,-87.633633,,,store,16,581,1,"stand-in: the Loop, rebuilt since 1950, built up on the 1938 air photograph"
--5698,41.884297,-87.633093,,,store,16,593,1,"stand-in: the Loop, rebuilt since 1950, built up on the 1938 air photograph"
--5697,41.884740,-87.631897,,,store,18,1043,1,"stand-in: the Loop, rebuilt since 1950, built up on the 1938 air photograph"
--5696,41.882202,-87.636171,,,store,8,680,1,"stand-in: the Loop, rebuilt since 1950, built up on the 1938 air photograph"
--5695,41.881635,-87.636116,,,store,4,359,1,"stand-in: the Loop, rebuilt since 1950, built up on the 1938 air photograph"
--5694,41.882108,-87.635711,,,store,5,684,1,"stand-in: the Loop, rebuilt since 1950, built up on the 1938 air photograph"
--5693,41.881664,-87.635705,,,store,9,1258,1,"stand-in: the Loop, rebuilt since 1950, built up on the 1938 air photograph"
--5692,41.882211,-87.635048,,,store,7,679,1,"stand-in: the Loop, rebuilt since 1950, built up on the 1938 air photograph"
--5691,41.881644,-87.635031,,,store,8,679,1,"stand-in: the Loop, rebuilt since 1950, built up on the 1938 air photograph"
--5690,41.881702,-87.634783,,,store,4,364,1,"stand-in: the Loop, rebuilt since 1950, built up on the 1938 air photograph"
--5689,41.885022,-87.635103,,,store,4,365,1,"stand-in: the Loop, rebuilt since 1950, built up on the 1938 air photograph"
--5688,41.884762,-87.635026,,,store,5,1478,1,"stand-in: the Loop, rebuilt since 1950, built up on the 1938 air photograph"
--5687,41.884692,-87.635712,,,store,7,475,1,"stand-in: the Loop, rebuilt since 1950, built up on the 1938 air photograph"
--5686,41.884285,-87.636122,,,store,6,335,1,"stand-in: the Loop, rebuilt since 1950, built up on the 1938 air photograph"
--5685,41.884287,-87.635673,,,store,5,335,1,"stand-in: the Loop, rebuilt since 1950, built up on the 1938 air photograph"
--5684,41.882410,-87.631131,,,store,8,527,1,"stand-in: the Loop, rebuilt since 1950, built up on the 1938 air photograph"
--5683,41.883919,-87.636520,,,store,4,364,1,"stand-in: the Loop, rebuilt since 1950, built up on the 1938 air photograph"
--5682,41.883769,-87.636517,,,store,4,252,1,"stand-in: the Loop, rebuilt since 1950, built up on the 1938 air photograph"
--5680,41.882762,-87.636556,,,store,6,683,1,"stand-in: the Loop, rebuilt since 1950, built up on the 1938 air photograph"
--5679,41.882301,-87.636490,,,store,7,1037,1,"stand-in: the Loop, rebuilt since 1950, built up on the 1938 air photograph"
--5676,41.882170,-87.631119,,,store,4,208,1,"stand-in: the Loop, rebuilt since 1950, built up on the 1938 air photograph"
--5674,41.886121,-87.630614,,,store,7,679,1,"stand-in: the Loop, rebuilt since 1950, built up on the 1938 air photograph"
--5673,41.886643,-87.630625,,,store,4,520,1,"stand-in: the Loop, rebuilt since 1950, built up on the 1938 air photograph"
--5672,41.885477,-87.631993,,,store,14,1387,1,"stand-in: the Loop, rebuilt since 1950, built up on the 1938 air photograph"
--5671,41.884834,-87.632055,,,store,7,324,1,"stand-in: the Loop, rebuilt since 1950, built up on the 1938 air photograph"
--5669,41.886211,-87.635137,,,store,4,237,1,"stand-in: the Loop, rebuilt since 1950, built up on the 1938 air photograph"
--5668,41.884175,-87.636493,,,store,8,1159,1,"stand-in: the Loop, rebuilt since 1950, built up on the 1938 air photograph"
--5667,41.881670,-87.630457,,,store,13,1776,1,"stand-in: the Loop, rebuilt since 1950, built up on the 1938 air photograph"
--5665,41.881676,-87.633352,,,store,11,611,1,"stand-in: the Loop, rebuilt since 1950, built up on the 1938 air photograph"
--5664,41.881622,-87.633107,,,store,9,431,1,"stand-in: the Loop, rebuilt since 1950, built up on the 1938 air photograph"
--5657,41.882731,-87.632089,,,store,7,249,1,"stand-in: the Loop, rebuilt since 1950, built up on the 1938 air photograph"
--5654,41.885975,-87.632911,,,store,5,713,1,"stand-in: the Loop, rebuilt since 1950, built up on the 1938 air photograph"
--5653,41.886590,-87.631230,,,store,4,363,1,"stand-in: the Loop, rebuilt since 1950, built up on the 1938 air photograph"
--5652,41.886563,-87.631579,,,store,8,1256,1,"stand-in: the Loop, rebuilt since 1950, built up on the 1938 air photograph"
--5651,41.881720,-87.636438,,,store,6,715,1,"stand-in: the Loop, rebuilt since 1950, built up on the 1938 air photograph"
--5650,41.885989,-87.635082,,,store,7,985,1,"stand-in: the Loop, rebuilt since 1950, built up on the 1938 air photograph"
--5649,41.885449,-87.635912,,,store,5,1480,1,"stand-in: the Loop, rebuilt since 1950, built up on the 1938 air photograph"
--5648,41.885546,-87.636491,,,store,5,388,1,"stand-in: the Loop, rebuilt since 1950, built up on the 1938 air photograph"
--5647,41.883513,-87.636221,,,store,5,1000,1,"stand-in: the Loop, rebuilt since 1950, built up on the 1938 air photograph"
--5646,41.883510,-87.636550,,,store,5,841,1,"stand-in: the Loop, rebuilt since 1950, built up on the 1938 air photograph"
--5645,41.886188,-87.635794,,,store,4,358,1,"stand-in: the Loop, rebuilt since 1950, built up on the 1938 air photograph"
--5644,41.886009,-87.636236,,,store,4,201,1,"stand-in: the Loop, rebuilt since 1950, built up on the 1938 air photograph"
--5641,41.883482,-87.638814,,,store,9,837,1,"stand-in: the Loop, rebuilt since 1950, built up on the 1938 air photograph"
--5640,41.884056,-87.635048,,,store,8,1122,1,"stand-in: the Loop, rebuilt since 1950, built up on the 1938 air photograph"
--5639,41.884110,-87.635774,,,store,7,679,1,"stand-in: the Loop, rebuilt since 1950, built up on the 1938 air photograph"
--5638,41.883770,-87.635006,,,store,4,359,1,"stand-in: the Loop, rebuilt since 1950, built up on the 1938 air photograph"
--5637,41.883633,-87.635728,,,store,4,305,1,"stand-in: the Loop, rebuilt since 1950, built up on the 1938 air photograph"
--5635,41.881152,-87.632735,,,store,16,1217,1,"stand-in: the Loop, rebuilt since 1950, built up on the 1938 air photograph"
--5634,41.881563,-87.632745,,,store,21,1553,1,"stand-in: the Loop, rebuilt since 1950, built up on the 1938 air photograph"
--5630,41.885397,-87.636461,,,store,4,304,1,"stand-in: the Loop, rebuilt since 1950, built up on the 1938 air photograph"
--5629,41.885217,-87.636512,,,store,9,702,1,"stand-in: the Loop, rebuilt since 1950, built up on the 1938 air photograph"
--5628,41.884947,-87.636488,,,store,9,849,1,"stand-in: the Loop, rebuilt since 1950, built up on the 1938 air photograph"
--5627,41.884701,-87.636461,,,store,7,678,1,"stand-in: the Loop, rebuilt since 1950, built up on the 1938 air photograph"
--5626,41.882231,-87.634224,,,store,18,1552,1,"stand-in: the Loop, rebuilt since 1950, built up on the 1938 air photograph"
--5625,41.884635,-87.639484,,,store,4,442,1,"stand-in: the Loop, rebuilt since 1950, built up on the 1938 air photograph"
--5624,41.883497,-87.635083,,,store,9,578,1,"stand-in: the Loop, rebuilt since 1950, built up on the 1938 air photograph"
--5622,41.885115,-87.630578,,,store,7,545,1,"stand-in: the Loop, rebuilt since 1950, built up on the 1938 air photograph"
--5621,41.885194,-87.632969,,,store,10,623,1,"stand-in: the Loop, rebuilt since 1950, built up on the 1938 air photograph"
--5620,41.885455,-87.632980,,,store,20,1775,1,"stand-in: the Loop, rebuilt since 1950, built up on the 1938 air photograph"
--5619,41.883933,-87.634257,,,store,13,611,1,"stand-in: the Loop, rebuilt since 1950, built up on the 1938 air photograph"
--5618,41.884044,-87.633548,,,store,8,323,1,"stand-in: the Loop, rebuilt since 1950, built up on the 1938 air photograph"
--5617,41.884323,-87.633557,,,store,4,323,1,"stand-in: the Loop, rebuilt since 1950, built up on the 1938 air photograph"
--5616,41.881130,-87.633470,,,store,12,612,1,"stand-in: the Loop, rebuilt since 1950, built up on the 1938 air photograph"
--5615,41.881366,-87.634261,,,store,8,432,1,"stand-in: the Loop, rebuilt since 1950, built up on the 1938 air photograph"
--5614,41.881378,-87.633440,,,store,6,377,1,"stand-in: the Loop, rebuilt since 1950, built up on the 1938 air photograph"
--5613,41.881669,-87.634233,,,store,9,1553,1,"stand-in: the Loop, rebuilt since 1950, built up on the 1938 air photograph"
--5612,41.881750,-87.633607,,,store,10,335,1,"stand-in: the Loop, rebuilt since 1950, built up on the 1938 air photograph"
--5611,41.884721,-87.634542,,,store,4,441,1,"stand-in: the Loop, rebuilt since 1950, built up on the 1938 air photograph"
--5610,41.884750,-87.634191,,,store,6,837,1,"stand-in: the Loop, rebuilt since 1950, built up on the 1938 air photograph"
--5609,41.884234,-87.637358,,,store,6,588,1,"stand-in: the Loop, rebuilt since 1950, built up on the 1938 air photograph"
--5608,41.888634,-87.628273,,,store,4,144,1,"stand-in: the Loop, rebuilt since 1950, built up on the 1938 air photograph"
--5607,41.890603,-87.629305,,,store,5,811,1,"stand-in: the Loop, rebuilt since 1950, built up on the 1938 air photograph"
--5606,41.888793,-87.628389,,,store,8,679,1,"stand-in: the Loop, rebuilt since 1950, built up on the 1938 air photograph"
--5605,41.888827,-87.627701,,,store,4,251,1,"stand-in: the Loop, rebuilt since 1950, built up on the 1938 air photograph"
--5604,41.890066,-87.624556,,,store,4,442,1,"stand-in: the Loop, rebuilt since 1950, built up on the 1938 air photograph"
--5603,41.889660,-87.624645,,,store,7,841,1,"stand-in: the Loop, rebuilt since 1950, built up on the 1938 air photograph"
--5602,41.889824,-87.628814,,,store,4,364,1,"stand-in: the Loop, rebuilt since 1950, built up on the 1938 air photograph"
--5601,41.888976,-87.630209,,,store,9,1122,1,"stand-in: the Loop, rebuilt since 1950, built up on the 1938 air photograph"
--5600,41.888979,-87.626563,,,store,4,363,1,"stand-in: the Loop, rebuilt since 1950, built up on the 1938 air photograph"
--5599,41.888665,-87.627689,,,store,4,364,1,"stand-in: the Loop, rebuilt since 1950, built up on the 1938 air photograph"
--5598,41.888369,-87.627633,,,store,9,812,1,"stand-in: the Loop, rebuilt since 1950, built up on the 1938 air photograph"
--5597,41.888099,-87.627630,,,store,7,699,1,"stand-in: the Loop, rebuilt since 1950, built up on the 1938 air photograph"
--5596,41.890383,-87.628266,,,store,4,208,1,"stand-in: the Loop, rebuilt since 1950, built up on the 1938 air photograph"
--5595,41.890258,-87.628261,,,store,4,143,1,"stand-in: the Loop, rebuilt since 1950, built up on the 1938 air photograph"
--5594,41.889428,-87.627656,,,store,4,441,1,"stand-in: the Loop, rebuilt since 1950, built up on the 1938 air photograph"
--5593,41.889491,-87.629312,,,store,6,650,1,"stand-in: the Loop, rebuilt since 1950, built up on the 1938 air photograph"
--5592,41.889043,-87.628978,,,store,4,200,1,"stand-in: the Loop, rebuilt since 1950, built up on the 1938 air photograph"
--5591,41.889504,-87.628963,,,store,4,442,1,"stand-in: the Loop, rebuilt since 1950, built up on the 1938 air photograph"
--5590,41.888123,-87.628423,,,store,5,475,1,"stand-in: the Loop, rebuilt since 1950, built up on the 1938 air photograph"
--5589,41.888331,-87.628447,,,store,5,714,1,"stand-in: the Loop, rebuilt since 1950, built up on the 1938 air photograph"
--5588,41.888751,-87.629223,,,store,5,850,1,"stand-in: the Loop, rebuilt since 1950, built up on the 1938 air photograph"
--5587,41.888668,-87.629909,,,store,4,306,1,"stand-in: the Loop, rebuilt since 1950, built up on the 1938 air photograph"
--5586,41.888532,-87.629253,,,store,6,475,1,"stand-in: the Loop, rebuilt since 1950, built up on the 1938 air photograph"
--5585,41.888541,-87.629905,,,store,4,305,1,"stand-in: the Loop, rebuilt since 1950, built up on the 1938 air photograph"
--5584,41.888351,-87.629211,,,store,9,578,1,"stand-in: the Loop, rebuilt since 1950, built up on the 1938 air photograph"
--5583,41.888186,-87.629171,,,store,4,360,1,"stand-in: the Loop, rebuilt since 1950, built up on the 1938 air photograph"
--5582,41.888157,-87.629858,,,store,8,475,1,"stand-in: the Loop, rebuilt since 1950, built up on the 1938 air photograph"
--5581,41.880201,-87.628991,,,store,5,323,1,"stand-in: the Loop, rebuilt since 1950, built up on the 1938 air photograph"
--5580,41.880190,-87.629703,,,store,6,323,1,"stand-in: the Loop, rebuilt since 1950, built up on the 1938 air photograph"
--5577,41.885445,-87.625462,,,store,17,1007,1,"stand-in: the Loop, rebuilt since 1950, built up on the 1938 air photograph"
--5576,41.886060,-87.624991,,,store,18,1389,1,"stand-in: the Loop, rebuilt since 1950, built up on the 1938 air photograph"
--5573,41.880342,-87.625794,,,store,16,899,1,"stand-in: the Loop, rebuilt since 1950, built up on the 1938 air photograph"
--5572,41.884757,-87.627150,,,store,5,324,1,"stand-in: the Loop, rebuilt since 1950, built up on the 1938 air photograph"
--5571,41.884670,-87.625908,,,store,13,400,1,"stand-in: the Loop, rebuilt since 1950, built up on the 1938 air photograph"
--5570,41.883977,-87.625856,,,store,9,881,1,"stand-in: the Loop, rebuilt since 1950, built up on the 1938 air photograph"
--5569,41.884316,-87.626024,,,store,18,271,1,"stand-in: the Loop, rebuilt since 1950, built up on the 1938 air photograph"
--5568,41.883010,-87.629666,,,store,4,250,1,"stand-in: the Loop, rebuilt since 1950, built up on the 1938 air photograph"
--5567,41.883532,-87.629761,,,store,10,881,1,"stand-in: the Loop, rebuilt since 1950, built up on the 1938 air photograph"
--5565,41.883511,-87.630528,,,store,12,1334,1,"stand-in: the Loop, rebuilt since 1950, built up on the 1938 air photograph"
--5564,41.880454,-87.629003,,,store,8,1188,1,"stand-in: the Loop, rebuilt since 1950, built up on the 1938 air photograph"
--5563,41.884194,-87.624950,,,store,15,881,1,"stand-in: the Loop, rebuilt since 1950, built up on the 1938 air photograph"
--5560,41.887036,-87.625603,,,store,4,238,1,"stand-in: the Loop, rebuilt since 1950, built up on the 1938 air photograph"
--5557,41.881562,-87.628169,,,store,14,1217,1,"stand-in: the Loop, rebuilt since 1950, built up on the 1938 air photograph"
--5554,41.882935,-87.629185,,,store,9,591,1,"stand-in: the Loop, rebuilt since 1950, built up on the 1938 air photograph"
--5553,41.882675,-87.629086,,,store,5,411,1,"stand-in: the Loop, rebuilt since 1950, built up on the 1938 air photograph"
--5552,41.882729,-87.629846,,,store,9,1010,1,"stand-in: the Loop, rebuilt since 1950, built up on the 1938 air photograph"
--5551,41.887035,-87.625024,,,store,6,679,1,"stand-in: the Loop, rebuilt since 1950, built up on the 1938 air photograph"
--5549,41.886564,-87.628836,,,store,4,441,1,"stand-in: the Loop, rebuilt since 1950, built up on the 1938 air photograph"
--5548,41.883746,-87.628213,,,store,8,285,1,"stand-in: the Loop, rebuilt since 1950, built up on the 1938 air photograph"
--5547,41.881667,-87.630037,,,store,10,1199,1,"stand-in: the Loop, rebuilt since 1950, built up on the 1938 air photograph"
--5545,41.885488,-87.629163,,,store,8,1044,1,"stand-in: the Loop, rebuilt since 1950, built up on the 1938 air photograph"
--5543,41.886647,-87.630060,,,store,8,527,1,"stand-in: the Loop, rebuilt since 1950, built up on the 1938 air photograph"
--5542,41.879188,-87.628000,,,store,7,308,1,"stand-in: the Loop, rebuilt since 1950, built up on the 1938 air photograph"
--5540,41.884206,-87.629180,,,store,8,782,1,"stand-in: the Loop, rebuilt since 1950, built up on the 1938 air photograph"
--5539,41.883544,-87.629113,,,store,12,1170,1,"stand-in: the Loop, rebuilt since 1950, built up on the 1938 air photograph"
--5538,41.884780,-87.628514,,,store,5,377,1,"stand-in: the Loop, rebuilt since 1950, built up on the 1938 air photograph"
--5537,41.884258,-87.628693,,,store,16,912,1,"stand-in: the Loop, rebuilt since 1950, built up on the 1938 air photograph"
--5536,41.883510,-87.628343,,,store,12,757,1,"stand-in: the Loop, rebuilt since 1950, built up on the 1938 air photograph"
--5535,41.883535,-87.628624,,,store,10,712,1,"stand-in: the Loop, rebuilt since 1950, built up on the 1938 air photograph"
--5532,41.879856,-87.625663,,,store,13,1391,1,"stand-in: the Loop, rebuilt since 1950, built up on the 1938 air photograph"
--5531,41.879271,-87.625645,,,store,16,1043,1,"stand-in: the Loop, rebuilt since 1950, built up on the 1938 air photograph"
--5529,41.883910,-87.628279,,,store,11,881,1,"stand-in: the Loop, rebuilt since 1950, built up on the 1938 air photograph"
--5528,41.884187,-87.628249,,,store,9,1187,1,"stand-in: the Loop, rebuilt since 1950, built up on the 1938 air photograph"
--5527,41.886420,-87.628358,,,store,5,1035,1,"stand-in: the Loop, rebuilt since 1950, built up on the 1938 air photograph"
--5526,41.886673,-87.628436,,,store,4,360,1,"stand-in: the Loop, rebuilt since 1950, built up on the 1938 air photograph"
--5524,41.881205,-87.629069,,,store,13,691,1,"stand-in: the Loop, rebuilt since 1950, built up on the 1938 air photograph"
--5523,41.880937,-87.629010,,,store,16,900,1,"stand-in: the Loop, rebuilt since 1950, built up on the 1938 air photograph"
--5520,41.887387,-87.625753,,,store,9,1036,1,"stand-in: the Loop, rebuilt since 1950, built up on the 1938 air photograph"
--5519,41.886528,-87.627523,,,store,4,357,1,"stand-in: the Loop, rebuilt since 1950, built up on the 1938 air photograph"
--5517,41.886055,-87.625800,,,store,8,545,1,"stand-in: the Loop, rebuilt since 1950, built up on the 1938 air photograph"
--5516,41.884886,-87.625991,,,store,4,309,1,"stand-in: the Loop, rebuilt since 1950, built up on the 1938 air photograph"
--5515,41.885058,-87.626635,,,store,8,323,1,"stand-in: the Loop, rebuilt since 1950, built up on the 1938 air photograph"
--5514,41.885305,-87.625892,,,store,8,377,1,"stand-in: the Loop, rebuilt since 1950, built up on the 1938 air photograph"
--5512,41.886049,-87.627639,,,store,13,712,1,"stand-in: the Loop, rebuilt since 1950, built up on the 1938 air photograph"
--5509,41.884669,-87.628300,,,store,8,548,1,"stand-in: the Loop, rebuilt since 1950, built up on the 1938 air photograph"
--5508,41.884932,-87.628244,,,store,14,1172,1,"stand-in: the Loop, rebuilt since 1950, built up on the 1938 air photograph"
--5506,41.886046,-87.628413,,,store,17,1385,1,"stand-in: the Loop, rebuilt since 1950, built up on the 1938 air photograph"
--5504,41.886510,-87.629175,,,store,5,1257,1,"stand-in: the Loop, rebuilt since 1950, built up on the 1938 air photograph"
--5503,41.886430,-87.629897,,,store,8,840,1,"stand-in: the Loop, rebuilt since 1950, built up on the 1938 air photograph"
--5502,41.886080,-87.629130,,,store,9,1319,1,"stand-in: the Loop, rebuilt since 1950, built up on the 1938 air photograph"
--5501,41.886547,-87.627116,,,store,8,986,1,"stand-in: the Loop, rebuilt since 1950, built up on the 1938 air photograph"
+-5985,41.889757,-87.638175,,,store,4,143,1,"stand-in: the Loop, rebuilt since 1950, built up on the 1938 air photograph"
+-5984,41.890150,-87.637730,,,store,4,364,1,"stand-in: the Loop, rebuilt since 1950, built up on the 1938 air photograph"
+-5983,41.890155,-87.637381,,,store,6,1036,1,"stand-in: the Loop, rebuilt since 1950, built up on the 1938 air photograph"
+-5982,41.889615,-87.635875,,,store,4,359,1,"stand-in: the Loop, rebuilt since 1950, built up on the 1938 air photograph"
+-5981,41.887786,-87.637493,,,store,7,399,1,"stand-in: the Loop, rebuilt since 1950, built up on the 1938 air photograph"
+-5980,41.887726,-87.637988,,,store,4,252,1,"stand-in: the Loop, rebuilt since 1950, built up on the 1938 air photograph"
+-5979,41.888275,-87.639599,,,store,5,680,1,"stand-in: the Loop, rebuilt since 1950, built up on the 1938 air photograph"
+-5978,41.888256,-87.640299,,,store,7,578,1,"stand-in: the Loop, rebuilt since 1950, built up on the 1938 air photograph"
+-5977,41.888101,-87.640255,,,store,4,251,1,"stand-in: the Loop, rebuilt since 1950, built up on the 1938 air photograph"
+-5976,41.887729,-87.639616,,,store,8,851,1,"stand-in: the Loop, rebuilt since 1950, built up on the 1938 air photograph"
+-5975,41.888219,-87.638174,,,store,7,476,1,"stand-in: the Loop, rebuilt since 1950, built up on the 1938 air photograph"
+-5974,41.888280,-87.637495,,,store,9,1000,1,"stand-in: the Loop, rebuilt since 1950, built up on the 1938 air photograph"
+-5969,41.881508,-87.631625,,,store,19,404,1,"stand-in: the Loop, rebuilt since 1950, built up on the 1938 air photograph"
+-5968,41.886586,-87.639562,,,store,4,305,1,"stand-in: the Loop, rebuilt since 1950, built up on the 1938 air photograph"
+-5967,41.886392,-87.639558,,,store,9,849,1,"stand-in: the Loop, rebuilt since 1950, built up on the 1938 air photograph"
+-5966,41.886077,-87.639515,,,store,8,1479,1,"stand-in: the Loop, rebuilt since 1950, built up on the 1938 air photograph"
+-5965,41.886355,-87.635070,,,store,5,450,1,"stand-in: the Loop, rebuilt since 1950, built up on the 1938 air photograph"
+-5964,41.887091,-87.640138,,,store,4,518,1,"stand-in: the Loop, rebuilt since 1950, built up on the 1938 air photograph"
+-5963,41.886597,-87.640132,,,store,4,364,1,"stand-in: the Loop, rebuilt since 1950, built up on the 1938 air photograph"
+-5962,41.874924,-87.632767,,,store,4,343,1,"stand-in: the Loop, rebuilt since 1950, built up on the 1938 air photograph"
+-5961,41.875161,-87.632771,,,store,6,766,1,"stand-in: the Loop, rebuilt since 1950, built up on the 1938 air photograph"
+-5960,41.874747,-87.632761,,,store,7,554,1,"stand-in: the Loop, rebuilt since 1950, built up on the 1938 air photograph"
+-5959,41.875943,-87.633367,,,store,9,309,1,"stand-in: the Loop, rebuilt since 1950, built up on the 1938 air photograph"
+-5958,41.876092,-87.633325,,,store,9,143,1,"stand-in: the Loop, rebuilt since 1950, built up on the 1938 air photograph"
+-5957,41.876247,-87.632726,,,store,11,546,1,"stand-in: the Loop, rebuilt since 1950, built up on the 1938 air photograph"
+-5956,41.872852,-87.632795,,,store,4,143,1,"stand-in: the Loop, rebuilt since 1950, built up on the 1938 air photograph"
+-5955,41.873094,-87.632814,,,store,5,683,1,"stand-in: the Loop, rebuilt since 1950, built up on the 1938 air photograph"
+-5954,41.873463,-87.632808,,,store,9,592,1,"stand-in: the Loop, rebuilt since 1950, built up on the 1938 air photograph"
+-5953,41.873741,-87.632923,,,store,9,577,1,"stand-in: the Loop, rebuilt since 1950, built up on the 1938 air photograph"
+-5952,41.873504,-87.631410,,,store,4,343,1,"stand-in: the Loop, rebuilt since 1950, built up on the 1938 air photograph"
+-5951,41.876110,-87.632095,,,store,14,1330,1,"stand-in: the Loop, rebuilt since 1950, built up on the 1938 air photograph"
+-5950,41.877080,-87.632958,,,store,14,335,1,"stand-in: the Loop, rebuilt since 1950, built up on the 1938 air photograph"
+-5949,41.877557,-87.632970,,,store,21,399,1,"stand-in: the Loop, rebuilt since 1950, built up on the 1938 air photograph"
+-5948,41.877851,-87.633172,,,store,19,1008,1,"stand-in: the Loop, rebuilt since 1950, built up on the 1938 air photograph"
+-5946,41.889590,-87.626283,,,store,8,840,1,"stand-in: the Loop, rebuilt since 1950, built up on the 1938 air photograph"
+-5945,41.889828,-87.625681,,,store,6,1320,1,"stand-in: the Loop, rebuilt since 1950, built up on the 1938 air photograph"
+-5944,41.889876,-87.626154,,,store,5,1035,1,"stand-in: the Loop, rebuilt since 1950, built up on the 1938 air photograph"
+-5943,41.890377,-87.625709,,,store,6,1481,1,"stand-in: the Loop, rebuilt since 1950, built up on the 1938 air photograph"
+-5942,41.889854,-87.625112,,,store,7,592,1,"stand-in: the Loop, rebuilt since 1950, built up on the 1938 air photograph"
+-5941,41.889931,-87.625668,,,store,4,441,1,"stand-in: the Loop, rebuilt since 1950, built up on the 1938 air photograph"
+-5940,41.890297,-87.626885,,,store,4,236,1,"stand-in: the Loop, rebuilt since 1950, built up on the 1938 air photograph"
+-5939,41.890326,-87.627212,,,store,9,1257,1,"stand-in: the Loop, rebuilt since 1950, built up on the 1938 air photograph"
+-5938,41.890344,-87.627720,,,store,9,838,1,"stand-in: the Loop, rebuilt since 1950, built up on the 1938 air photograph"
+-5937,41.889051,-87.627665,,,store,7,660,1,"stand-in: the Loop, rebuilt since 1950, built up on the 1938 air photograph"
+-5936,41.889486,-87.627092,,,store,9,555,1,"stand-in: the Loop, rebuilt since 1950, built up on the 1938 air photograph"
+-5935,41.889104,-87.627325,,,store,5,401,1,"stand-in: the Loop, rebuilt since 1950, built up on the 1938 air photograph"
+-5934,41.876330,-87.629505,,,store,8,207,1,"stand-in: the Loop, rebuilt since 1950, built up on the 1938 air photograph"
+-5933,41.888988,-87.632118,,,store,7,475,1,"stand-in: the Loop, rebuilt since 1950, built up on the 1938 air photograph"
+-5932,41.888048,-87.630699,,,store,4,441,1,"stand-in: the Loop, rebuilt since 1950, built up on the 1938 air photograph"
+-5930,41.888731,-87.630676,,,store,7,679,1,"stand-in: the Loop, rebuilt since 1950, built up on the 1938 air photograph"
+-5928,41.889467,-87.633682,,,store,4,306,1,"stand-in: the Loop, rebuilt since 1950, built up on the 1938 air photograph"
+-5927,41.889702,-87.633656,,,store,8,1159,1,"stand-in: the Loop, rebuilt since 1950, built up on the 1938 air photograph"
+-5926,41.889815,-87.633331,,,store,9,271,1,"stand-in: the Loop, rebuilt since 1950, built up on the 1938 air photograph"
+-5925,41.888976,-87.631855,,,store,4,253,1,"stand-in: the Loop, rebuilt since 1950, built up on the 1938 air photograph"
+-5924,41.888949,-87.636419,,,store,9,399,1,"stand-in: the Loop, rebuilt since 1950, built up on the 1938 air photograph"
+-5923,41.888867,-87.637788,,,store,7,1120,1,"stand-in: the Loop, rebuilt since 1950, built up on the 1938 air photograph"
+-5922,41.888860,-87.638496,,,store,9,848,1,"stand-in: the Loop, rebuilt since 1950, built up on the 1938 air photograph"
+-5921,41.888859,-87.638839,,,store,5,578,1,"stand-in: the Loop, rebuilt since 1950, built up on the 1938 air photograph"
+-5920,41.887656,-87.636443,,,store,4,251,1,"stand-in: the Loop, rebuilt since 1950, built up on the 1938 air photograph"
+-5919,41.890569,-87.631731,,,store,8,985,1,"stand-in: the Loop, rebuilt since 1950, built up on the 1938 air photograph"
+-5918,41.890571,-87.631388,,,store,6,712,1,"stand-in: the Loop, rebuilt since 1950, built up on the 1938 air photograph"
+-5917,41.890547,-87.633366,,,store,4,442,1,"stand-in: the Loop, rebuilt since 1950, built up on the 1938 air photograph"
+-5916,41.890630,-87.633023,,,store,4,441,1,"stand-in: the Loop, rebuilt since 1950, built up on the 1938 air photograph"
+-5915,41.890191,-87.632917,,,store,5,313,1,"stand-in: the Loop, rebuilt since 1950, built up on the 1938 air photograph"
+-5914,41.890670,-87.632139,,,store,4,305,1,"stand-in: the Loop, rebuilt since 1950, built up on the 1938 air photograph"
+-5913,41.888543,-87.636413,,,store,4,518,1,"stand-in: the Loop, rebuilt since 1950, built up on the 1938 air photograph"
+-5912,41.888252,-87.636980,,,store,4,254,1,"stand-in: the Loop, rebuilt since 1950, built up on the 1938 air photograph"
+-5910,41.888768,-87.636587,,,store,4,306,1,"stand-in: the Loop, rebuilt since 1950, built up on the 1938 air photograph"
+-5909,41.888638,-87.637290,,,store,4,359,1,"stand-in: the Loop, rebuilt since 1950, built up on the 1938 air photograph"
+-5908,41.889415,-87.633035,,,store,6,840,1,"stand-in: the Loop, rebuilt since 1950, built up on the 1938 air photograph"
+-5907,41.889724,-87.632999,,,store,7,1257,1,"stand-in: the Loop, rebuilt since 1950, built up on the 1938 air photograph"
+-5906,41.890136,-87.636687,,,store,9,449,1,"stand-in: the Loop, rebuilt since 1950, built up on the 1938 air photograph"
+-5904,41.890173,-87.636199,,,store,7,975,1,"stand-in: the Loop, rebuilt since 1950, built up on the 1938 air photograph"
+-5903,41.890193,-87.634767,,,store,9,554,1,"stand-in: the Loop, rebuilt since 1950, built up on the 1938 air photograph"
+-5899,41.880128,-87.636364,,,store,5,999,1,"stand-in: the Loop, rebuilt since 1950, built up on the 1938 air photograph"
+-5898,41.879834,-87.636437,,,store,6,449,1,"stand-in: the Loop, rebuilt since 1950, built up on the 1938 air photograph"
+-5897,41.882908,-87.635024,,,store,4,305,1,"stand-in: the Loop, rebuilt since 1950, built up on the 1938 air photograph"
+-5896,41.882763,-87.635058,,,store,7,475,1,"stand-in: the Loop, rebuilt since 1950, built up on the 1938 air photograph"
+-5895,41.882488,-87.635014,,,store,4,442,1,"stand-in: the Loop, rebuilt since 1950, built up on the 1938 air photograph"
+-5894,41.882503,-87.635703,,,store,4,442,1,"stand-in: the Loop, rebuilt since 1950, built up on the 1938 air photograph"
+-5893,41.880021,-87.639977,,,store,4,363,1,"stand-in: the Loop, rebuilt since 1950, built up on the 1938 air photograph"
+-5892,41.885054,-87.639530,,,store,7,699,1,"stand-in: the Loop, rebuilt since 1950, built up on the 1938 air photograph"
+-5891,41.882396,-87.633501,,,store,4,323,1,"stand-in: the Loop, rebuilt since 1950, built up on the 1938 air photograph"
+-5890,41.883029,-87.633447,,,store,15,815,1,"stand-in: the Loop, rebuilt since 1950, built up on the 1938 air photograph"
+-5889,41.885922,-87.630620,,,store,15,592,1,"stand-in: the Loop, rebuilt since 1950, built up on the 1938 air photograph"
+-5888,41.885580,-87.630625,,,store,8,467,1,"stand-in: the Loop, rebuilt since 1950, built up on the 1938 air photograph"
+-5887,41.886039,-87.631539,,,store,8,545,1,"stand-in: the Loop, rebuilt since 1950, built up on the 1938 air photograph"
+-5886,41.886038,-87.631782,,,store,15,714,1,"stand-in: the Loop, rebuilt since 1950, built up on the 1938 air photograph"
+-5885,41.886029,-87.633345,,,store,12,881,1,"stand-in: the Loop, rebuilt since 1950, built up on the 1938 air photograph"
+-5884,41.885449,-87.634687,,,store,4,361,1,"stand-in: the Loop, rebuilt since 1950, built up on the 1938 air photograph"
+-5883,41.886017,-87.634415,,,store,9,1478,1,"stand-in: the Loop, rebuilt since 1950, built up on the 1938 air photograph"
+-5882,41.880505,-87.632725,,,store,16,271,1,"stand-in: the Loop, rebuilt since 1950, built up on the 1938 air photograph"
+-5881,41.880356,-87.633127,,,store,10,1005,1,"stand-in: the Loop, rebuilt since 1950, built up on the 1938 air photograph"
+-5880,41.880853,-87.632965,,,store,9,208,1,"stand-in: the Loop, rebuilt since 1950, built up on the 1938 air photograph"
+-5879,41.879532,-87.634213,,,store,5,431,1,"stand-in: the Loop, rebuilt since 1950, built up on the 1938 air photograph"
+-5878,41.879838,-87.634183,,,store,17,1553,1,"stand-in: the Loop, rebuilt since 1950, built up on the 1938 air photograph"
+-5877,41.879957,-87.633402,,,store,5,545,1,"stand-in: the Loop, rebuilt since 1950, built up on the 1938 air photograph"
+-5876,41.880375,-87.634162,,,store,11,1333,1,"stand-in: the Loop, rebuilt since 1950, built up on the 1938 air photograph"
+-5875,41.880476,-87.633380,,,store,11,816,1,"stand-in: the Loop, rebuilt since 1950, built up on the 1938 air photograph"
+-5874,41.880483,-87.634626,,,store,5,463,1,"stand-in: the Loop, rebuilt since 1950, built up on the 1938 air photograph"
+-5873,41.880889,-87.634575,,,store,5,477,1,"stand-in: the Loop, rebuilt since 1950, built up on the 1938 air photograph"
+-5872,41.881361,-87.634981,,,store,4,442,1,"stand-in: the Loop, rebuilt since 1950, built up on the 1938 air photograph"
+-5871,41.881350,-87.635669,,,store,4,442,1,"stand-in: the Loop, rebuilt since 1950, built up on the 1938 air photograph"
+-5870,41.881183,-87.634976,,,store,9,577,1,"stand-in: the Loop, rebuilt since 1950, built up on the 1938 air photograph"
+-5869,41.880929,-87.635633,,,store,7,998,1,"stand-in: the Loop, rebuilt since 1950, built up on the 1938 air photograph"
+-5868,41.880384,-87.635961,,,store,4,305,1,"stand-in: the Loop, rebuilt since 1950, built up on the 1938 air photograph"
+-5867,41.880898,-87.635923,,,store,9,577,1,"stand-in: the Loop, rebuilt since 1950, built up on the 1938 air photograph"
+-5866,41.880406,-87.636429,,,store,8,812,1,"stand-in: the Loop, rebuilt since 1950, built up on the 1938 air photograph"
+-5865,41.881144,-87.639350,,,store,4,442,1,"stand-in: the Loop, rebuilt since 1950, built up on the 1938 air photograph"
+-5864,41.885429,-87.639504,,,store,5,851,1,"stand-in: the Loop, rebuilt since 1950, built up on the 1938 air photograph"
+-5863,41.884726,-87.639529,,,store,5,1000,1,"stand-in: the Loop, rebuilt since 1950, built up on the 1938 air photograph"
+-5862,41.884703,-87.639167,,,store,4,305,1,"stand-in: the Loop, rebuilt since 1950, built up on the 1938 air photograph"
+-5861,41.885975,-87.632090,,,store,5,588,1,"stand-in: the Loop, rebuilt since 1950, built up on the 1938 air photograph"
+-5860,41.884181,-87.634746,,,store,4,359,1,"stand-in: the Loop, rebuilt since 1950, built up on the 1938 air photograph"
+-5858,41.885019,-87.634322,,,store,7,545,1,"stand-in: the Loop, rebuilt since 1950, built up on the 1938 air photograph"
+-5856,41.885403,-87.634332,,,store,14,1049,1,"stand-in: the Loop, rebuilt since 1950, built up on the 1938 air photograph"
+-5855,41.884297,-87.633093,,,store,16,593,1,"stand-in: the Loop, rebuilt since 1950, built up on the 1938 air photograph"
+-5854,41.884740,-87.631897,,,store,18,1043,1,"stand-in: the Loop, rebuilt since 1950, built up on the 1938 air photograph"
+-5853,41.882202,-87.636171,,,store,8,680,1,"stand-in: the Loop, rebuilt since 1950, built up on the 1938 air photograph"
+-5852,41.881743,-87.636117,,,store,4,143,1,"stand-in: the Loop, rebuilt since 1950, built up on the 1938 air photograph"
+-5851,41.882108,-87.635711,,,store,5,684,1,"stand-in: the Loop, rebuilt since 1950, built up on the 1938 air photograph"
+-5850,41.881664,-87.635705,,,store,9,1258,1,"stand-in: the Loop, rebuilt since 1950, built up on the 1938 air photograph"
+-5849,41.882211,-87.635048,,,store,7,679,1,"stand-in: the Loop, rebuilt since 1950, built up on the 1938 air photograph"
+-5848,41.881644,-87.635031,,,store,8,679,1,"stand-in: the Loop, rebuilt since 1950, built up on the 1938 air photograph"
+-5847,41.881702,-87.634783,,,store,4,364,1,"stand-in: the Loop, rebuilt since 1950, built up on the 1938 air photograph"
+-5846,41.885022,-87.635103,,,store,4,365,1,"stand-in: the Loop, rebuilt since 1950, built up on the 1938 air photograph"
+-5845,41.884762,-87.635026,,,store,5,1478,1,"stand-in: the Loop, rebuilt since 1950, built up on the 1938 air photograph"
+-5844,41.884737,-87.635750,,,store,4,305,1,"stand-in: the Loop, rebuilt since 1950, built up on the 1938 air photograph"
+-5843,41.884204,-87.636121,,,store,6,713,1,"stand-in: the Loop, rebuilt since 1950, built up on the 1938 air photograph"
+-5842,41.884276,-87.635673,,,store,5,388,1,"stand-in: the Loop, rebuilt since 1950, built up on the 1938 air photograph"
+-5841,41.880821,-87.640042,,,store,9,812,1,"stand-in: the Loop, rebuilt since 1950, built up on the 1938 air photograph"
+-5840,41.880235,-87.632711,,,store,22,1553,1,"stand-in: the Loop, rebuilt since 1950, built up on the 1938 air photograph"
+-5839,41.882410,-87.631131,,,store,8,527,1,"stand-in: the Loop, rebuilt since 1950, built up on the 1938 air photograph"
+-5838,41.882480,-87.630506,,,store,5,378,1,"stand-in: the Loop, rebuilt since 1950, built up on the 1938 air photograph"
+-5837,41.885535,-87.636447,,,store,4,305,1,"stand-in: the Loop, rebuilt since 1950, built up on the 1938 air photograph"
+-5836,41.883919,-87.636520,,,store,4,364,1,"stand-in: the Loop, rebuilt since 1950, built up on the 1938 air photograph"
+-5835,41.883769,-87.636517,,,store,4,252,1,"stand-in: the Loop, rebuilt since 1950, built up on the 1938 air photograph"
+-5833,41.881629,-87.637381,,,store,7,1477,1,"stand-in: the Loop, rebuilt since 1950, built up on the 1938 air photograph"
+-5832,41.882762,-87.636556,,,store,6,683,1,"stand-in: the Loop, rebuilt since 1950, built up on the 1938 air photograph"
+-5831,41.882301,-87.636490,,,store,7,1037,1,"stand-in: the Loop, rebuilt since 1950, built up on the 1938 air photograph"
+-5829,41.879941,-87.632666,,,store,20,612,1,"stand-in: the Loop, rebuilt since 1950, built up on the 1938 air photograph"
+-5827,41.882170,-87.631119,,,store,4,208,1,"stand-in: the Loop, rebuilt since 1950, built up on the 1938 air photograph"
+-5825,41.886121,-87.630614,,,store,7,679,1,"stand-in: the Loop, rebuilt since 1950, built up on the 1938 air photograph"
+-5824,41.886643,-87.630625,,,store,4,520,1,"stand-in: the Loop, rebuilt since 1950, built up on the 1938 air photograph"
+-5823,41.885477,-87.631993,,,store,14,1387,1,"stand-in: the Loop, rebuilt since 1950, built up on the 1938 air photograph"
+-5822,41.884834,-87.632055,,,store,7,324,1,"stand-in: the Loop, rebuilt since 1950, built up on the 1938 air photograph"
+-5821,41.879666,-87.632672,,,store,17,1331,1,"stand-in: the Loop, rebuilt since 1950, built up on the 1938 air photograph"
+-5820,41.879109,-87.632662,,,store,22,1552,1,"stand-in: the Loop, rebuilt since 1950, built up on the 1938 air photograph"
+-5819,41.879689,-87.633113,,,store,17,713,1,"stand-in: the Loop, rebuilt since 1950, built up on the 1938 air photograph"
+-5818,41.879074,-87.633379,,,store,19,1776,1,"stand-in: the Loop, rebuilt since 1950, built up on the 1938 air photograph"
+-5817,41.879104,-87.633054,,,store,8,377,1,"stand-in: the Loop, rebuilt since 1950, built up on the 1938 air photograph"
+-5816,41.879632,-87.634774,,,store,8,1258,1,"stand-in: the Loop, rebuilt since 1950, built up on the 1938 air photograph"
+-5815,41.879146,-87.634762,,,store,9,1034,1,"stand-in: the Loop, rebuilt since 1950, built up on the 1938 air photograph"
+-5814,41.879639,-87.634329,,,store,4,442,1,"stand-in: the Loop, rebuilt since 1950, built up on the 1938 air photograph"
+-5813,41.880908,-87.637279,,,store,5,830,1,"stand-in: the Loop, rebuilt since 1950, built up on the 1938 air photograph"
+-5812,41.881186,-87.637318,,,store,8,475,1,"stand-in: the Loop, rebuilt since 1950, built up on the 1938 air photograph"
+-5811,41.886211,-87.635137,,,store,4,237,1,"stand-in: the Loop, rebuilt since 1950, built up on the 1938 air photograph"
+-5810,41.884175,-87.636493,,,store,8,1159,1,"stand-in: the Loop, rebuilt since 1950, built up on the 1938 air photograph"
+-5809,41.881813,-87.630544,,,store,11,400,1,"stand-in: the Loop, rebuilt since 1950, built up on the 1938 air photograph"
+-5808,41.881671,-87.630288,,,store,6,433,1,"stand-in: the Loop, rebuilt since 1950, built up on the 1938 air photograph"
+-5807,41.882121,-87.638934,,,store,8,587,1,"stand-in: the Loop, rebuilt since 1950, built up on the 1938 air photograph"
+-5806,41.881662,-87.638927,,,store,8,587,1,"stand-in: the Loop, rebuilt since 1950, built up on the 1938 air photograph"
+-5804,41.881676,-87.633352,,,store,11,611,1,"stand-in: the Loop, rebuilt since 1950, built up on the 1938 air photograph"
+-5803,41.881622,-87.633107,,,store,9,431,1,"stand-in: the Loop, rebuilt since 1950, built up on the 1938 air photograph"
+-5801,41.877832,-87.631503,,,store,18,1007,1,"stand-in: the Loop, rebuilt since 1950, built up on the 1938 air photograph"
+-5793,41.881495,-87.640073,,,store,4,520,1,"stand-in: the Loop, rebuilt since 1950, built up on the 1938 air photograph"
+-5792,41.882759,-87.632090,,,store,10,249,1,"stand-in: the Loop, rebuilt since 1950, built up on the 1938 air photograph"
+-5789,41.884667,-87.630604,,,store,5,467,1,"stand-in: the Loop, rebuilt since 1950, built up on the 1938 air photograph"
+-5788,41.885975,-87.632911,,,store,5,713,1,"stand-in: the Loop, rebuilt since 1950, built up on the 1938 air photograph"
+-5787,41.886590,-87.631230,,,store,4,363,1,"stand-in: the Loop, rebuilt since 1950, built up on the 1938 air photograph"
+-5786,41.886563,-87.631579,,,store,8,1256,1,"stand-in: the Loop, rebuilt since 1950, built up on the 1938 air photograph"
+-5785,41.881729,-87.636438,,,store,6,579,1,"stand-in: the Loop, rebuilt since 1950, built up on the 1938 air photograph"
+-5784,41.881450,-87.636398,,,store,7,1479,1,"stand-in: the Loop, rebuilt since 1950, built up on the 1938 air photograph"
+-5783,41.881181,-87.636392,,,store,6,680,1,"stand-in: the Loop, rebuilt since 1950, built up on the 1938 air photograph"
+-5782,41.880901,-87.636458,,,store,8,1035,1,"stand-in: the Loop, rebuilt since 1950, built up on the 1938 air photograph"
+-5781,41.879120,-87.637560,,,store,6,475,1,"stand-in: the Loop, rebuilt since 1950, built up on the 1938 air photograph"
+-5780,41.878712,-87.637287,,,store,9,1259,1,"stand-in: the Loop, rebuilt since 1950, built up on the 1938 air photograph"
+-5779,41.879081,-87.637259,,,store,6,1035,1,"stand-in: the Loop, rebuilt since 1950, built up on the 1938 air photograph"
+-5778,41.885989,-87.635082,,,store,7,985,1,"stand-in: the Loop, rebuilt since 1950, built up on the 1938 air photograph"
+-5777,41.885449,-87.635912,,,store,5,1480,1,"stand-in: the Loop, rebuilt since 1950, built up on the 1938 air photograph"
+-5775,41.883510,-87.636550,,,store,5,841,1,"stand-in: the Loop, rebuilt since 1950, built up on the 1938 air photograph"
+-5774,41.886188,-87.635794,,,store,4,358,1,"stand-in: the Loop, rebuilt since 1950, built up on the 1938 air photograph"
+-5773,41.886009,-87.636236,,,store,4,201,1,"stand-in: the Loop, rebuilt since 1950, built up on the 1938 air photograph"
+-5770,41.881633,-87.639369,,,store,9,850,1,"stand-in: the Loop, rebuilt since 1950, built up on the 1938 air photograph"
+-5769,41.883482,-87.638814,,,store,9,837,1,"stand-in: the Loop, rebuilt since 1950, built up on the 1938 air photograph"
+-5768,41.880453,-87.634995,,,store,7,589,1,"stand-in: the Loop, rebuilt since 1950, built up on the 1938 air photograph"
+-5767,41.880388,-87.635645,,,store,4,306,1,"stand-in: the Loop, rebuilt since 1950, built up on the 1938 air photograph"
+-5766,41.880169,-87.634914,,,store,7,1162,1,"stand-in: the Loop, rebuilt since 1950, built up on the 1938 air photograph"
+-5765,41.879904,-87.634907,,,store,8,680,1,"stand-in: the Loop, rebuilt since 1950, built up on the 1938 air photograph"
+-5764,41.879813,-87.635593,,,store,4,251,1,"stand-in: the Loop, rebuilt since 1950, built up on the 1938 air photograph"
+-5763,41.884056,-87.635048,,,store,8,1122,1,"stand-in: the Loop, rebuilt since 1950, built up on the 1938 air photograph"
+-5762,41.884129,-87.635702,,,store,4,251,1,"stand-in: the Loop, rebuilt since 1950, built up on the 1938 air photograph"
+-5761,41.883770,-87.635006,,,store,4,359,1,"stand-in: the Loop, rebuilt since 1950, built up on the 1938 air photograph"
+-5760,41.883633,-87.635728,,,store,4,305,1,"stand-in: the Loop, rebuilt since 1950, built up on the 1938 air photograph"
+-5758,41.881152,-87.632735,,,store,16,1217,1,"stand-in: the Loop, rebuilt since 1950, built up on the 1938 air photograph"
+-5757,41.881563,-87.632745,,,store,21,1553,1,"stand-in: the Loop, rebuilt since 1950, built up on the 1938 air photograph"
+-5752,41.880904,-87.637606,,,store,8,1000,1,"stand-in: the Loop, rebuilt since 1950, built up on the 1938 air photograph"
+-5751,41.885397,-87.636461,,,store,4,304,1,"stand-in: the Loop, rebuilt since 1950, built up on the 1938 air photograph"
+-5750,41.885217,-87.636512,,,store,9,702,1,"stand-in: the Loop, rebuilt since 1950, built up on the 1938 air photograph"
+-5749,41.884947,-87.636488,,,store,9,849,1,"stand-in: the Loop, rebuilt since 1950, built up on the 1938 air photograph"
+-5748,41.884701,-87.636461,,,store,7,678,1,"stand-in: the Loop, rebuilt since 1950, built up on the 1938 air photograph"
+-5747,41.882231,-87.634224,,,store,18,1552,1,"stand-in: the Loop, rebuilt since 1950, built up on the 1938 air photograph"
+-5746,41.879661,-87.637347,,,store,6,840,1,"stand-in: the Loop, rebuilt since 1950, built up on the 1938 air photograph"
+-5745,41.879959,-87.637283,,,store,6,1036,1,"stand-in: the Loop, rebuilt since 1950, built up on the 1938 air photograph"
+-5744,41.880328,-87.637296,,,store,5,1034,1,"stand-in: the Loop, rebuilt since 1950, built up on the 1938 air photograph"
+-5743,41.880209,-87.640053,,,store,7,839,1,"stand-in: the Loop, rebuilt since 1950, built up on the 1938 air photograph"
+-5742,41.884635,-87.639484,,,store,4,442,1,"stand-in: the Loop, rebuilt since 1950, built up on the 1938 air photograph"
+-5741,41.883497,-87.635083,,,store,9,578,1,"stand-in: the Loop, rebuilt since 1950, built up on the 1938 air photograph"
+-5739,41.885151,-87.630579,,,store,10,713,1,"stand-in: the Loop, rebuilt since 1950, built up on the 1938 air photograph"
+-5738,41.885194,-87.632969,,,store,10,623,1,"stand-in: the Loop, rebuilt since 1950, built up on the 1938 air photograph"
+-5737,41.885455,-87.632980,,,store,20,1775,1,"stand-in: the Loop, rebuilt since 1950, built up on the 1938 air photograph"
+-5736,41.883933,-87.634257,,,store,13,611,1,"stand-in: the Loop, rebuilt since 1950, built up on the 1938 air photograph"
+-5735,41.884063,-87.633476,,,store,13,816,1,"stand-in: the Loop, rebuilt since 1950, built up on the 1938 air photograph"
+-5734,41.884323,-87.633557,,,store,4,323,1,"stand-in: the Loop, rebuilt since 1950, built up on the 1938 air photograph"
+-5733,41.881029,-87.634180,,,store,15,1330,1,"stand-in: the Loop, rebuilt since 1950, built up on the 1938 air photograph"
+-5732,41.880941,-87.633392,,,store,10,816,1,"stand-in: the Loop, rebuilt since 1950, built up on the 1938 air photograph"
+-5731,41.881366,-87.634261,,,store,8,432,1,"stand-in: the Loop, rebuilt since 1950, built up on the 1938 air photograph"
+-5730,41.881378,-87.633440,,,store,6,377,1,"stand-in: the Loop, rebuilt since 1950, built up on the 1938 air photograph"
+-5729,41.881669,-87.634233,,,store,9,1553,1,"stand-in: the Loop, rebuilt since 1950, built up on the 1938 air photograph"
+-5728,41.881750,-87.633607,,,store,10,335,1,"stand-in: the Loop, rebuilt since 1950, built up on the 1938 air photograph"
+-5727,41.882905,-87.639357,,,store,6,1160,1,"stand-in: the Loop, rebuilt since 1950, built up on the 1938 air photograph"
+-5726,41.882630,-87.639420,,,store,4,363,1,"stand-in: the Loop, rebuilt since 1950, built up on the 1938 air photograph"
+-5725,41.882380,-87.639413,,,store,9,924,1,"stand-in: the Loop, rebuilt since 1950, built up on the 1938 air photograph"
+-5724,41.882107,-87.639368,,,store,7,713,1,"stand-in: the Loop, rebuilt since 1950, built up on the 1938 air photograph"
+-5723,41.884721,-87.634542,,,store,4,441,1,"stand-in: the Loop, rebuilt since 1950, built up on the 1938 air photograph"
+-5722,41.884750,-87.634191,,,store,6,837,1,"stand-in: the Loop, rebuilt since 1950, built up on the 1938 air photograph"
+-5721,41.884234,-87.637358,,,store,6,588,1,"stand-in: the Loop, rebuilt since 1950, built up on the 1938 air photograph"
+-5720,41.880371,-87.639353,,,store,6,475,1,"stand-in: the Loop, rebuilt since 1950, built up on the 1938 air photograph"
+-5719,41.880831,-87.639240,,,store,5,1036,1,"stand-in: the Loop, rebuilt since 1950, built up on the 1938 air photograph"
+-5717,41.881649,-87.630557,,,store,5,249,1,"stand-in: the Loop, rebuilt since 1950, built up on the 1938 air photograph"
+-5716,41.879592,-87.636335,,,store,9,476,1,"stand-in: the Loop, rebuilt since 1950, built up on the 1938 air photograph"
+-5715,41.879106,-87.636329,,,store,5,577,1,"stand-in: the Loop, rebuilt since 1950, built up on the 1938 air photograph"
+-5714,41.879621,-87.636046,,,store,5,715,1,"stand-in: the Loop, rebuilt since 1950, built up on the 1938 air photograph"
+-5713,41.879597,-87.635647,,,store,8,1036,1,"stand-in: the Loop, rebuilt since 1950, built up on the 1938 air photograph"
+-5712,41.879080,-87.636039,,,store,8,837,1,"stand-in: the Loop, rebuilt since 1950, built up on the 1938 air photograph"
+-5711,41.879083,-87.635641,,,store,9,1478,1,"stand-in: the Loop, rebuilt since 1950, built up on the 1938 air photograph"
+-5710,41.872389,-87.633935,,,store,5,1122,1,"stand-in: the Loop, rebuilt since 1950, built up on the 1938 air photograph"
+-5709,41.874906,-87.634045,,,store,4,359,1,"stand-in: the Loop, rebuilt since 1950, built up on the 1938 air photograph"
+-5708,41.875149,-87.634061,,,store,12,1555,1,"stand-in: the Loop, rebuilt since 1950, built up on the 1938 air photograph"
+-5707,41.878971,-87.633378,,,store,6,377,1,"stand-in: the Loop, rebuilt since 1950, built up on the 1938 air photograph"
+-5706,41.879174,-87.634205,,,store,16,1200,1,"stand-in: the Loop, rebuilt since 1950, built up on the 1938 air photograph"
+-5704,41.878459,-87.632590,,,store,19,1198,1,"stand-in: the Loop, rebuilt since 1950, built up on the 1938 air photograph"
+-5703,41.874752,-87.634382,,,store,4,357,1,"stand-in: the Loop, rebuilt since 1950, built up on the 1938 air photograph"
+-5701,41.877033,-87.633233,,,store,7,208,1,"stand-in: the Loop, rebuilt since 1950, built up on the 1938 air photograph"
+-5700,41.876541,-87.632904,,,store,7,624,1,"stand-in: the Loop, rebuilt since 1950, built up on the 1938 air photograph"
+-5698,41.877132,-87.632395,,,store,18,611,1,"stand-in: the Loop, rebuilt since 1950, built up on the 1938 air photograph"
+-5696,41.877136,-87.632078,,,store,20,756,1,"stand-in: the Loop, rebuilt since 1950, built up on the 1938 air photograph"
+-5694,41.877168,-87.631565,,,store,14,881,1,"stand-in: the Loop, rebuilt since 1950, built up on the 1938 air photograph"
+-5693,41.876424,-87.636753,,,store,4,306,1,"stand-in: the Loop, rebuilt since 1950, built up on the 1938 air photograph"
+-5692,41.875894,-87.634118,,,store,13,1008,1,"stand-in: the Loop, rebuilt since 1950, built up on the 1938 air photograph"
+-5691,41.876109,-87.634086,,,store,8,545,1,"stand-in: the Loop, rebuilt since 1950, built up on the 1938 air photograph"
+-5690,41.876680,-87.633466,,,store,8,207,1,"stand-in: the Loop, rebuilt since 1950, built up on the 1938 air photograph"
+-5689,41.877538,-87.634122,,,store,8,1553,1,"stand-in: the Loop, rebuilt since 1950, built up on the 1938 air photograph"
+-5688,41.877325,-87.633331,,,store,10,713,1,"stand-in: the Loop, rebuilt since 1950, built up on the 1938 air photograph"
+-5687,41.877603,-87.633375,,,store,12,900,1,"stand-in: the Loop, rebuilt since 1950, built up on the 1938 air photograph"
+-5686,41.877077,-87.635996,,,store,4,306,1,"stand-in: the Loop, rebuilt since 1950, built up on the 1938 air photograph"
+-5685,41.876597,-87.636082,,,store,9,661,1,"stand-in: the Loop, rebuilt since 1950, built up on the 1938 air photograph"
+-5684,41.876998,-87.635819,,,store,4,208,1,"stand-in: the Loop, rebuilt since 1950, built up on the 1938 air photograph"
+-5683,41.876593,-87.635810,,,store,4,362,1,"stand-in: the Loop, rebuilt since 1950, built up on the 1938 air photograph"
+-5682,41.877009,-87.638940,,,store,8,475,1,"stand-in: the Loop, rebuilt since 1950, built up on the 1938 air photograph"
+-5681,41.872385,-87.633295,,,store,9,450,1,"stand-in: the Loop, rebuilt since 1950, built up on the 1938 air photograph"
+-5680,41.877768,-87.639878,,,store,4,359,1,"stand-in: the Loop, rebuilt since 1950, built up on the 1938 air photograph"
+-5679,41.878282,-87.639879,,,store,4,252,1,"stand-in: the Loop, rebuilt since 1950, built up on the 1938 air photograph"
+-5678,41.877868,-87.633042,,,store,10,466,1,"stand-in: the Loop, rebuilt since 1950, built up on the 1938 air photograph"
+-5677,41.878399,-87.633044,,,store,7,323,1,"stand-in: the Loop, rebuilt since 1950, built up on the 1938 air photograph"
+-5676,41.878421,-87.633370,,,store,14,1557,1,"stand-in: the Loop, rebuilt since 1950, built up on the 1938 air photograph"
+-5675,41.875255,-87.630387,,,store,16,900,1,"stand-in: the Loop, rebuilt since 1950, built up on the 1938 air photograph"
+-5674,41.876587,-87.635502,,,store,4,251,1,"stand-in: the Loop, rebuilt since 1950, built up on the 1938 air photograph"
+-5672,41.877547,-87.631118,,,store,12,756,1,"stand-in: the Loop, rebuilt since 1950, built up on the 1938 air photograph"
+-5671,41.877886,-87.631129,,,store,8,1333,1,"stand-in: the Loop, rebuilt since 1950, built up on the 1938 air photograph"
+-5670,41.875894,-87.631048,,,store,5,411,1,"stand-in: the Loop, rebuilt since 1950, built up on the 1938 air photograph"
+-5668,41.873927,-87.633306,,,store,8,714,1,"stand-in: the Loop, rebuilt since 1950, built up on the 1938 air photograph"
+-5667,41.874696,-87.634043,,,store,4,519,1,"stand-in: the Loop, rebuilt since 1950, built up on the 1938 air photograph"
+-5666,41.877521,-87.636334,,,store,4,306,1,"stand-in: the Loop, rebuilt since 1950, built up on the 1938 air photograph"
+-5665,41.877278,-87.636326,,,store,5,1258,1,"stand-in: the Loop, rebuilt since 1950, built up on the 1938 air photograph"
+-5664,41.876995,-87.636281,,,store,4,519,1,"stand-in: the Loop, rebuilt since 1950, built up on the 1938 air photograph"
+-5663,41.878335,-87.637189,,,store,7,578,1,"stand-in: the Loop, rebuilt since 1950, built up on the 1938 air photograph"
+-5662,41.877171,-87.639256,,,store,8,699,1,"stand-in: the Loop, rebuilt since 1950, built up on the 1938 air photograph"
+-5661,41.876951,-87.639294,,,store,4,343,1,"stand-in: the Loop, rebuilt since 1950, built up on the 1938 air photograph"
+-5660,41.876012,-87.634774,,,store,5,988,1,"stand-in: the Loop, rebuilt since 1950, built up on the 1938 air photograph"
+-5659,41.875999,-87.635426,,,store,4,252,1,"stand-in: the Loop, rebuilt since 1950, built up on the 1938 air photograph"
+-5658,41.875658,-87.634715,,,store,6,1480,1,"stand-in: the Loop, rebuilt since 1950, built up on the 1938 air photograph"
+-5657,41.875288,-87.634732,,,store,7,1257,1,"stand-in: the Loop, rebuilt since 1950, built up on the 1938 air photograph"
+-5656,41.874919,-87.634714,,,store,5,1255,1,"stand-in: the Loop, rebuilt since 1950, built up on the 1938 air photograph"
+-5655,41.875629,-87.635438,,,store,4,441,1,"stand-in: the Loop, rebuilt since 1950, built up on the 1938 air photograph"
+-5654,41.875405,-87.635391,,,store,5,476,1,"stand-in: the Loop, rebuilt since 1950, built up on the 1938 air photograph"
+-5653,41.874678,-87.634697,,,store,4,307,1,"stand-in: the Loop, rebuilt since 1950, built up on the 1938 air photograph"
+-5652,41.877889,-87.634222,,,store,5,1035,1,"stand-in: the Loop, rebuilt since 1950, built up on the 1938 air photograph"
+-5651,41.878402,-87.634231,,,store,7,1478,1,"stand-in: the Loop, rebuilt since 1950, built up on the 1938 air photograph"
+-5650,41.877908,-87.634840,,,store,8,829,1,"stand-in: the Loop, rebuilt since 1950, built up on the 1938 air photograph"
+-5649,41.878399,-87.634558,,,store,4,361,1,"stand-in: the Loop, rebuilt since 1950, built up on the 1938 air photograph"
+-5648,41.874764,-87.633301,,,store,6,680,1,"stand-in: the Loop, rebuilt since 1950, built up on the 1938 air photograph"
+-5647,41.874224,-87.633305,,,store,9,848,1,"stand-in: the Loop, rebuilt since 1950, built up on the 1938 air photograph"
+-5646,41.876583,-87.634891,,,store,6,713,1,"stand-in: the Loop, rebuilt since 1950, built up on the 1938 air photograph"
+-5645,41.876563,-87.634345,,,store,4,520,1,"stand-in: the Loop, rebuilt since 1950, built up on the 1938 air photograph"
+-5644,41.877142,-87.634045,,,store,15,1220,1,"stand-in: the Loop, rebuilt since 1950, built up on the 1938 air photograph"
+-5643,41.877564,-87.634882,,,store,5,984,1,"stand-in: the Loop, rebuilt since 1950, built up on the 1938 air photograph"
+-5642,41.877340,-87.634875,,,store,4,441,1,"stand-in: the Loop, rebuilt since 1950, built up on the 1938 air photograph"
+-5641,41.877081,-87.634831,,,store,9,1000,1,"stand-in: the Loop, rebuilt since 1950, built up on the 1938 air photograph"
+-5640,41.877149,-87.635558,,,store,4,442,1,"stand-in: the Loop, rebuilt since 1950, built up on the 1938 air photograph"
+-5639,41.877874,-87.635507,,,store,4,250,1,"stand-in: the Loop, rebuilt since 1950, built up on the 1938 air photograph"
+-5638,41.877817,-87.635831,,,store,7,1479,1,"stand-in: the Loop, rebuilt since 1950, built up on the 1938 air photograph"
+-5637,41.877838,-87.636327,,,store,6,1255,1,"stand-in: the Loop, rebuilt since 1950, built up on the 1938 air photograph"
+-5636,41.878383,-87.635976,,,store,6,1479,1,"stand-in: the Loop, rebuilt since 1950, built up on the 1938 air photograph"
+-5635,41.874380,-87.630398,,,store,4,202,1,"stand-in: the Loop, rebuilt since 1950, built up on the 1938 air photograph"
+-5634,41.874116,-87.630899,,,store,4,143,1,"stand-in: the Loop, rebuilt since 1950, built up on the 1938 air photograph"
+-5633,41.874176,-87.635131,,,store,4,520,1,"stand-in: the Loop, rebuilt since 1950, built up on the 1938 air photograph"
+-5632,41.874282,-87.631106,,,store,4,364,1,"stand-in: the Loop, rebuilt since 1950, built up on the 1938 air photograph"
+-5631,41.873075,-87.633308,,,store,4,250,1,"stand-in: the Loop, rebuilt since 1950, built up on the 1938 air photograph"
+-5630,41.873338,-87.633246,,,store,6,679,1,"stand-in: the Loop, rebuilt since 1950, built up on the 1938 air photograph"
+-5629,41.873572,-87.633255,,,store,4,360,1,"stand-in: the Loop, rebuilt since 1950, built up on the 1938 air photograph"
+-5628,41.875579,-87.634109,,,store,4,623,1,"stand-in: the Loop, rebuilt since 1950, built up on the 1938 air photograph"
+-5627,41.875939,-87.632784,,,store,20,1044,1,"stand-in: the Loop, rebuilt since 1950, built up on the 1938 air photograph"
+-5626,41.876256,-87.635805,,,store,6,680,1,"stand-in: the Loop, rebuilt since 1950, built up on the 1938 air photograph"
+-5625,41.878971,-87.639954,,,store,4,251,1,"stand-in: the Loop, rebuilt since 1950, built up on the 1938 air photograph"
+-5624,41.878555,-87.639941,,,store,4,251,1,"stand-in: the Loop, rebuilt since 1950, built up on the 1938 air photograph"
+-5623,41.878735,-87.636401,,,store,5,1035,1,"stand-in: the Loop, rebuilt since 1950, built up on the 1938 air photograph"
+-5622,41.878366,-87.636392,,,store,7,1035,1,"stand-in: the Loop, rebuilt since 1950, built up on the 1938 air photograph"
+-5621,41.878352,-87.638376,,,store,4,520,1,"stand-in: the Loop, rebuilt since 1950, built up on the 1938 air photograph"
+-5620,41.888634,-87.628273,,,store,4,144,1,"stand-in: the Loop, rebuilt since 1950, built up on the 1938 air photograph"
+-5619,41.890603,-87.629305,,,store,5,811,1,"stand-in: the Loop, rebuilt since 1950, built up on the 1938 air photograph"
+-5618,41.888793,-87.628389,,,store,8,679,1,"stand-in: the Loop, rebuilt since 1950, built up on the 1938 air photograph"
+-5617,41.888827,-87.627701,,,store,4,251,1,"stand-in: the Loop, rebuilt since 1950, built up on the 1938 air photograph"
+-5616,41.890066,-87.624556,,,store,4,442,1,"stand-in: the Loop, rebuilt since 1950, built up on the 1938 air photograph"
+-5615,41.889660,-87.624645,,,store,7,841,1,"stand-in: the Loop, rebuilt since 1950, built up on the 1938 air photograph"
+-5614,41.889867,-87.628816,,,store,4,239,1,"stand-in: the Loop, rebuilt since 1950, built up on the 1938 air photograph"
+-5613,41.888976,-87.630209,,,store,9,1122,1,"stand-in: the Loop, rebuilt since 1950, built up on the 1938 air photograph"
+-5612,41.888979,-87.626563,,,store,4,363,1,"stand-in: the Loop, rebuilt since 1950, built up on the 1938 air photograph"
+-5611,41.888665,-87.627689,,,store,4,364,1,"stand-in: the Loop, rebuilt since 1950, built up on the 1938 air photograph"
+-5610,41.888369,-87.627633,,,store,9,812,1,"stand-in: the Loop, rebuilt since 1950, built up on the 1938 air photograph"
+-5609,41.888099,-87.627630,,,store,7,699,1,"stand-in: the Loop, rebuilt since 1950, built up on the 1938 air photograph"
+-5608,41.890383,-87.628305,,,store,4,292,1,"stand-in: the Loop, rebuilt since 1950, built up on the 1938 air photograph"
+-5607,41.890258,-87.628261,,,store,4,143,1,"stand-in: the Loop, rebuilt since 1950, built up on the 1938 air photograph"
+-5606,41.890268,-87.627682,,,store,4,306,1,"stand-in: the Loop, rebuilt since 1950, built up on the 1938 air photograph"
+-5605,41.889428,-87.627656,,,store,4,441,1,"stand-in: the Loop, rebuilt since 1950, built up on the 1938 air photograph"
+-5604,41.889491,-87.629312,,,store,6,650,1,"stand-in: the Loop, rebuilt since 1950, built up on the 1938 air photograph"
+-5603,41.889043,-87.628978,,,store,4,200,1,"stand-in: the Loop, rebuilt since 1950, built up on the 1938 air photograph"
+-5602,41.889504,-87.628963,,,store,4,442,1,"stand-in: the Loop, rebuilt since 1950, built up on the 1938 air photograph"
+-5601,41.888123,-87.628423,,,store,5,475,1,"stand-in: the Loop, rebuilt since 1950, built up on the 1938 air photograph"
+-5600,41.888331,-87.628447,,,store,5,714,1,"stand-in: the Loop, rebuilt since 1950, built up on the 1938 air photograph"
+-5599,41.888751,-87.629223,,,store,5,850,1,"stand-in: the Loop, rebuilt since 1950, built up on the 1938 air photograph"
+-5598,41.888668,-87.629909,,,store,4,306,1,"stand-in: the Loop, rebuilt since 1950, built up on the 1938 air photograph"
+-5597,41.888532,-87.629253,,,store,6,475,1,"stand-in: the Loop, rebuilt since 1950, built up on the 1938 air photograph"
+-5596,41.888351,-87.629211,,,store,9,578,1,"stand-in: the Loop, rebuilt since 1950, built up on the 1938 air photograph"
+-5595,41.888186,-87.629171,,,store,4,360,1,"stand-in: the Loop, rebuilt since 1950, built up on the 1938 air photograph"
+-5594,41.888174,-87.629931,,,store,4,360,1,"stand-in: the Loop, rebuilt since 1950, built up on the 1938 air photograph"
+-5593,41.880201,-87.628991,,,store,5,323,1,"stand-in: the Loop, rebuilt since 1950, built up on the 1938 air photograph"
+-5592,41.880190,-87.629703,,,store,6,323,1,"stand-in: the Loop, rebuilt since 1950, built up on the 1938 air photograph"
+-5589,41.886469,-87.625955,,,store,4,306,1,"stand-in: the Loop, rebuilt since 1950, built up on the 1938 air photograph"
+-5588,41.885445,-87.625462,,,store,17,1007,1,"stand-in: the Loop, rebuilt since 1950, built up on the 1938 air photograph"
+-5587,41.886060,-87.624991,,,store,18,1389,1,"stand-in: the Loop, rebuilt since 1950, built up on the 1938 air photograph"
+-5584,41.880342,-87.625794,,,store,16,899,1,"stand-in: the Loop, rebuilt since 1950, built up on the 1938 air photograph"
+-5583,41.880559,-87.625726,,,store,7,431,1,"stand-in: the Loop, rebuilt since 1950, built up on the 1938 air photograph"
+-5582,41.884757,-87.627150,,,store,5,324,1,"stand-in: the Loop, rebuilt since 1950, built up on the 1938 air photograph"
+-5581,41.884670,-87.625908,,,store,13,400,1,"stand-in: the Loop, rebuilt since 1950, built up on the 1938 air photograph"
+-5580,41.883986,-87.625821,,,store,12,1200,1,"stand-in: the Loop, rebuilt since 1950, built up on the 1938 air photograph"
+-5579,41.884316,-87.626024,,,store,18,271,1,"stand-in: the Loop, rebuilt since 1950, built up on the 1938 air photograph"
+-5577,41.881819,-87.629629,,,store,5,144,1,"stand-in: the Loop, rebuilt since 1950, built up on the 1938 air photograph"
+-5576,41.883010,-87.629666,,,store,4,250,1,"stand-in: the Loop, rebuilt since 1950, built up on the 1938 air photograph"
+-5574,41.883511,-87.630528,,,store,12,1334,1,"stand-in: the Loop, rebuilt since 1950, built up on the 1938 air photograph"
+-5573,41.880454,-87.629003,,,store,8,1188,1,"stand-in: the Loop, rebuilt since 1950, built up on the 1938 air photograph"
+-5572,41.884194,-87.624950,,,store,15,881,1,"stand-in: the Loop, rebuilt since 1950, built up on the 1938 air photograph"
+-5569,41.887036,-87.625603,,,store,4,238,1,"stand-in: the Loop, rebuilt since 1950, built up on the 1938 air photograph"
+-5566,41.881562,-87.628169,,,store,14,1217,1,"stand-in: the Loop, rebuilt since 1950, built up on the 1938 air photograph"
+-5563,41.882935,-87.629185,,,store,9,591,1,"stand-in: the Loop, rebuilt since 1950, built up on the 1938 air photograph"
+-5562,41.882675,-87.629086,,,store,5,411,1,"stand-in: the Loop, rebuilt since 1950, built up on the 1938 air photograph"
+-5561,41.882766,-87.629774,,,store,17,612,1,"stand-in: the Loop, rebuilt since 1950, built up on the 1938 air photograph"
+-5560,41.887035,-87.625024,,,store,6,679,1,"stand-in: the Loop, rebuilt since 1950, built up on the 1938 air photograph"
+-5558,41.886592,-87.628848,,,store,6,475,1,"stand-in: the Loop, rebuilt since 1950, built up on the 1938 air photograph"
+-5557,41.883746,-87.628213,,,store,8,285,1,"stand-in: the Loop, rebuilt since 1950, built up on the 1938 air photograph"
+-5556,41.881667,-87.630037,,,store,10,1199,1,"stand-in: the Loop, rebuilt since 1950, built up on the 1938 air photograph"
+-5554,41.885488,-87.629163,,,store,8,1044,1,"stand-in: the Loop, rebuilt since 1950, built up on the 1938 air photograph"
+-5552,41.886647,-87.630060,,,store,8,527,1,"stand-in: the Loop, rebuilt since 1950, built up on the 1938 air photograph"
+-5551,41.879188,-87.628000,,,store,7,308,1,"stand-in: the Loop, rebuilt since 1950, built up on the 1938 air photograph"
+-5549,41.884206,-87.629180,,,store,8,782,1,"stand-in: the Loop, rebuilt since 1950, built up on the 1938 air photograph"
+-5548,41.883544,-87.629113,,,store,12,1170,1,"stand-in: the Loop, rebuilt since 1950, built up on the 1938 air photograph"
+-5547,41.883576,-87.629836,,,store,15,714,1,"stand-in: the Loop, rebuilt since 1950, built up on the 1938 air photograph"
+-5546,41.884780,-87.628514,,,store,5,377,1,"stand-in: the Loop, rebuilt since 1950, built up on the 1938 air photograph"
+-5545,41.884258,-87.628693,,,store,16,912,1,"stand-in: the Loop, rebuilt since 1950, built up on the 1938 air photograph"
+-5544,41.883510,-87.628343,,,store,12,757,1,"stand-in: the Loop, rebuilt since 1950, built up on the 1938 air photograph"
+-5543,41.883535,-87.628624,,,store,10,712,1,"stand-in: the Loop, rebuilt since 1950, built up on the 1938 air photograph"
+-5540,41.879856,-87.625663,,,store,13,1391,1,"stand-in: the Loop, rebuilt since 1950, built up on the 1938 air photograph"
+-5539,41.879271,-87.625645,,,store,16,1043,1,"stand-in: the Loop, rebuilt since 1950, built up on the 1938 air photograph"
+-5537,41.883910,-87.628279,,,store,11,881,1,"stand-in: the Loop, rebuilt since 1950, built up on the 1938 air photograph"
+-5536,41.884187,-87.628249,,,store,9,1187,1,"stand-in: the Loop, rebuilt since 1950, built up on the 1938 air photograph"
+-5535,41.886420,-87.628358,,,store,5,1035,1,"stand-in: the Loop, rebuilt since 1950, built up on the 1938 air photograph"
+-5534,41.886673,-87.628436,,,store,4,360,1,"stand-in: the Loop, rebuilt since 1950, built up on the 1938 air photograph"
+-5532,41.881205,-87.629069,,,store,13,691,1,"stand-in: the Loop, rebuilt since 1950, built up on the 1938 air photograph"
+-5531,41.880937,-87.629010,,,store,16,900,1,"stand-in: the Loop, rebuilt since 1950, built up on the 1938 air photograph"
+-5528,41.887387,-87.625753,,,store,9,1036,1,"stand-in: the Loop, rebuilt since 1950, built up on the 1938 air photograph"
+-5527,41.886528,-87.627523,,,store,4,357,1,"stand-in: the Loop, rebuilt since 1950, built up on the 1938 air photograph"
+-5525,41.886055,-87.625800,,,store,8,545,1,"stand-in: the Loop, rebuilt since 1950, built up on the 1938 air photograph"
+-5524,41.884895,-87.625968,,,store,16,471,1,"stand-in: the Loop, rebuilt since 1950, built up on the 1938 air photograph"
+-5523,41.885058,-87.626635,,,store,8,323,1,"stand-in: the Loop, rebuilt since 1950, built up on the 1938 air photograph"
+-5522,41.885305,-87.625892,,,store,8,377,1,"stand-in: the Loop, rebuilt since 1950, built up on the 1938 air photograph"
+-5520,41.886049,-87.627639,,,store,13,712,1,"stand-in: the Loop, rebuilt since 1950, built up on the 1938 air photograph"
+-5516,41.884669,-87.628300,,,store,8,548,1,"stand-in: the Loop, rebuilt since 1950, built up on the 1938 air photograph"
+-5515,41.884932,-87.628244,,,store,14,1172,1,"stand-in: the Loop, rebuilt since 1950, built up on the 1938 air photograph"
+-5513,41.886046,-87.628413,,,store,17,1385,1,"stand-in: the Loop, rebuilt since 1950, built up on the 1938 air photograph"
+-5511,41.886510,-87.629175,,,store,5,1257,1,"stand-in: the Loop, rebuilt since 1950, built up on the 1938 air photograph"
+-5510,41.886430,-87.629897,,,store,8,840,1,"stand-in: the Loop, rebuilt since 1950, built up on the 1938 air photograph"
+-5509,41.886080,-87.629130,,,store,9,1319,1,"stand-in: the Loop, rebuilt since 1950, built up on the 1938 air photograph"
+-5508,41.886547,-87.627116,,,store,8,986,1,"stand-in: the Loop, rebuilt since 1950, built up on the 1938 air photograph"
+-5504,41.876702,-87.629016,,,store,11,337,1,"stand-in: the Loop, rebuilt since 1950, built up on the 1938 air photograph"
+-5503,41.876497,-87.629011,,,store,6,207,1,"stand-in: the Loop, rebuilt since 1950, built up on the 1938 air photograph"
+-5502,41.875071,-87.628976,,,store,4,207,1,"stand-in: the Loop, rebuilt since 1950, built up on the 1938 air photograph"
+-5501,41.876020,-87.629468,,,store,4,624,1,"stand-in: the Loop, rebuilt since 1950, built up on the 1938 air photograph"
+-5500,41.877161,-87.629959,,,store,5,468,1,"stand-in: the Loop, rebuilt since 1950, built up on the 1938 air photograph"
+-5499,41.876630,-87.629947,,,store,8,468,1,"stand-in: the Loop, rebuilt since 1950, built up on the 1938 air photograph"
+-5498,41.876635,-87.629498,,,store,5,468,1,"stand-in: the Loop, rebuilt since 1950, built up on the 1938 air photograph"
 -5497,41.844527,-87.631157,,,house,2,45,1,"stand-in: South Side, rebuilt since 1950, built up on the 1938 air photograph"
 -5496,41.844531,-87.630893,,,flat,3,143,1,"stand-in: South Side, rebuilt since 1950, built up on the 1938 air photograph"
 -5495,41.844667,-87.630896,,,flat,3,144,1,"stand-in: South Side, rebuilt since 1950, built up on the 1938 air photograph"
@@ -5767,11 +5951,18 @@ osm_way,lat,lon,year_built,assessor_class,type,levels,area_m2,confidence,status
 64391028,41.886519,-87.630466,1990,591,store,12,2115,0,dropped: built 1990
 64391366,41.886345,-87.635136,1986,591,store,12,3092,0,dropped: built 1986
 64391613,41.880213,-87.625694,1973,299,apartment,3,5429,0,dropped: built 1973
+64393495,41.879749,-87.632719,1985,591,store,1,2231,0,dropped: built 1985
+64398410,41.880359,-87.634743,1986,591,store,12,4000,0,dropped: built 1986
 64594680,41.888857,-87.626485,2009,597,store,12,3969,0,dropped: built 2009
 64596068,41.888656,-87.627521,1975,797B,store,12,3098,0,dropped: built 1975
+64887962,41.880328,-87.636362,2002,591,store,12,2679,0,dropped: built 2002
+64888042,41.878996,-87.637282,1978,591,store,12,2139,0,dropped: built 1978
+64888136,41.878497,-87.632874,1948,491,store,12,4742,3,kept
 64888155,41.878461,-87.631476,1923,591,store,12,5148,3,kept
+64888193,41.879137,-87.632959,1921,529,store,12,4799,3,kept
 64888389,41.884133,-87.630206,,EX,civic,12,3553,2,kept
 64888429,41.882251,-87.629886,1923,591,store,1,1151,3,kept
+64889180,41.881204,-87.639104,1967,591,store,1,3836,0,dropped: built 1967
 64889199,41.882882,-87.634999,1987,591,store,12,1784,0,dropped: built 1987
 64889208,41.882306,-87.635017,1992,591,store,12,1882,0,dropped: built 1992
 68577608,43.039829,-87.915596,1907,663,industrial,6,2128,3,kept
@@ -5827,13 +6018,29 @@ osm_way,lat,lon,year_built,assessor_class,type,levels,area_m2,confidence,status
 73747639,41.877481,-87.628461,1899,592,store,3,260,3,kept
 73747822,41.877353,-87.628493,,EX,civic,2,584,2,kept
 73748001,41.877293,-87.629986,1974,522,store,12,2029,0,dropped: built 1974
+73751803,41.878452,-87.634826,2021,729,industrial,1,1517,0,dropped: built 2021
+73751946,41.878398,-87.634533,1899,591,store,10,1608,3,kept
+73751952,41.878380,-87.634121,1970,591,store,12,1680,0,dropped: built 1970
+73754505,41.879130,-87.634560,1966,522,store,4,5554,0,dropped: built 1966
+73763986,41.877930,-87.634086,1895,591,store,12,1215,3,kept
+73766157,41.877953,-87.634784,1910,591,store,12,1398,3,kept
 74267847,41.876661,-87.634772,2004,597,store,12,2137,0,dropped: built 2004
+74268219,41.877229,-87.634888,1987,522,store,12,2859,0,dropped: built 1987
+74268298,41.877575,-87.634907,,RR,store,1,612,2,kept
+74268686,41.877465,-87.634078,1996,522,store,10,2437,0,dropped: built 1996
+74268908,41.877060,-87.634025,1927,397,apartment,12,705,3,kept
+74268911,41.877009,-87.634307,1892,591,store,10,393,3,kept
+74269386,41.876734,-87.633979,1946,592,store,1,194,3,kept
 74269388,41.876640,-87.633974,1910,591,store,6,369,3,kept
 74269405,41.876486,-87.633989,1908,591,store,10,546,3,kept
 74269533,41.876226,-87.633410,,EX,civic,2,538,2,kept
+74269580,41.876651,-87.633384,1987,517,store,1,861,0,dropped: built 1987
 74269594,41.876030,-87.633350,1961,522,store,1,994,0,dropped: built 1961
 74269722,41.875824,-87.633396,1895,516,store,6,222,3,kept
 74413635,41.876266,-87.630225,,EX,civic,8,3936,2,kept
+74451017,41.879719,-87.633175,1927,529,store,1,1619,3,kept
+74451056,41.879540,-87.633467,1910,599,store,8,343,3,kept
+74451097,41.879776,-87.633412,2018,591,store,1,1182,0,dropped: built 2018
 84723504,42.580390,-87.836129,1954,203,house,1,613,0,dropped: built 1954
 84739302,42.602294,-87.836535,1997,203,house,1,1317,0,dropped: built 1997
 84739310,42.599125,-87.828093,1927,203,house,1,365,4,kept
@@ -5944,6 +6151,7 @@ osm_way,lat,lon,year_built,assessor_class,type,levels,area_m2,confidence,status
 108240964,41.883840,-87.631884,,EX,civic,2,4258,2,kept
 108240968,41.883839,-87.631446,,EX,civic,12,4356,2,kept
 108240979,41.884762,-87.626754,1987,522,garage,1,3116,0,dropped: built 1987
+108240981,41.880932,-87.634322,1974,597,store,12,2697,0,dropped: built 1974
 111301414,43.049665,-87.919325,,,civic,3,2557,1,"kept, undated: district urban by 1850"
 111303105,43.047443,-87.919139,,,garage,1,2107,1,"kept, undated: district urban by 1850"
 111303110,43.047401,-87.919865,,,store,2,2132,1,"kept, undated: district urban by 1850"
@@ -5975,6 +6183,7 @@ osm_way,lat,lon,year_built,assessor_class,type,levels,area_m2,confidence,status
 115372740,42.605732,-87.846749,,,civic,2,4271,0,dropped: district became urban by 1970
 115372869,42.602320,-87.844921,1989,203,house,1,947,0,dropped: built 1989
 115372871,42.605405,-87.845370,,,store,1,965,0,dropped: district became urban by 1970
+116016910,41.877457,-87.638384,,EX,civic,2,5099,2,kept
 116017092,41.886071,-87.635937,1983,591,store,12,2572,0,dropped: built 1983
 116032542,41.873406,-87.637493,,,industrial,8,48963,2,kept
 116895726,43.031800,-87.907417,1900,663,industrial,2,693,3,kept
@@ -6006,20 +6215,24 @@ osm_way,lat,lon,year_built,assessor_class,type,levels,area_m2,confidence,status
 124865439,41.881616,-87.632789,1985,591,store,12,2072,0,dropped: built 1985
 124865447,41.879717,-87.630383,1910,791,store,12,3161,3,kept
 124865450,41.881508,-87.624853,,EX,civic,12,890,2,kept
+124865451,41.880328,-87.637380,1963,591,store,12,2733,0,dropped: built 1963
 124865455,41.879725,-87.629669,1894,591,store,12,2421,3,kept
 124865458,41.881569,-87.633359,1987,591,store,12,2383,0,dropped: built 1987
 124865461,41.883028,-87.628204,1888,529,store,12,466,3,kept
 124865462,41.881261,-87.631145,1971,591,store,12,1285,0,dropped: built 1971
 124865463,41.886544,-87.631454,2013,391,apartment,12,2118,0,dropped: built 2013
 124865466,41.886019,-87.633103,1971,591,store,12,2473,0,dropped: built 1971
+124865468,41.880290,-87.632779,1929,591,store,1,3280,3,kept
 124865472,41.880342,-87.631913,,EX,civic,12,1777,2,kept
 124865474,41.882819,-87.636068,1902,591,store,12,2320,3,kept
 124865478,41.880442,-87.630282,1882,591,store,5,798,3,kept
 124865479,41.881707,-87.628713,1901,591,store,12,2478,3,kept
 124865481,41.880422,-87.628819,1978,591,store,12,3572,0,dropped: built 1978
+124865483,41.880275,-87.633330,1967,522,store,3,2330,0,dropped: built 1967
 124865484,41.882886,-87.636577,1962,591,store,10,1210,0,dropped: built 1962
 124865485,41.877342,-87.625688,1973,591,store,4,3584,0,dropped: built 1973
 124865486,41.886013,-87.626912,,EX,civic,10,2575,2,kept
+124865489,41.881037,-87.632623,1965,591,store,12,1302,0,dropped: built 1965
 124865490,41.886496,-87.629980,1967,597,store,12,1583,0,dropped: built 1967
 124865491,41.880377,-87.630609,1911,591,store,12,1581,3,kept
 124865493,41.881614,-87.634420,1996,522,store,9,3538,0,dropped: built 1996
@@ -6038,6 +6251,7 @@ osm_way,lat,lon,year_built,assessor_class,type,levels,area_m2,confidence,status
 124873934,41.874821,-87.630366,1923,299,apartment,12,901,3,kept
 124873935,41.876677,-87.631554,1911,591,store,12,920,3,kept
 124873937,41.875001,-87.627210,2004,397,apartment,12,3559,0,dropped: built 2004
+124873938,41.880439,-87.634066,1897,591,store,10,1034,3,kept
 124873940,41.876870,-87.624797,1929,497,store,7,1264,3,kept
 124873941,41.884661,-87.629230,1873,591,store,8,400,3,kept
 124873942,41.875229,-87.630298,1953,591,store,11,1708,0,dropped: built 1953
@@ -6075,8 +6289,12 @@ osm_way,lat,lon,year_built,assessor_class,type,levels,area_m2,confidence,status
 136662655,41.884123,-87.636468,1984,591,store,12,1933,0,dropped: built 1984
 136662656,41.884890,-87.636448,2010,591,store,12,3577,0,dropped: built 2010
 137127809,41.883715,-87.637553,2020,591,store,12,3296,0,dropped: built 2020
+143012953,41.872454,-87.646498,,EX,civic,3,6675,2,kept
 143671308,41.876675,-87.629554,1971,591,store,1,598,0,dropped: built 1971
+143671310,41.876595,-87.632922,1984,517,store,1,558,0,dropped: built 1984
 144015996,41.900211,-87.630742,,EX,civic,10,3586,2,kept
+144351492,41.879743,-87.634130,1985,591,store,12,2308,0,dropped: built 1985
+144351493,41.879638,-87.634806,1991,591,store,12,3523,0,dropped: built 1991
 144697853,41.886099,-87.621155,1987,529,store,12,1318,0,dropped: built 1987
 144697856,41.886193,-87.621970,1989,597,store,7,1703,0,dropped: built 1989
 144697863,41.885192,-87.617065,,,store,1,548,0,"dropped: in Grant Park or the Illinois Central yard, no year (park buildings of 1950 are modelled by hand)"
@@ -6143,6 +6361,7 @@ osm_way,lat,lon,year_built,assessor_class,type,levels,area_m2,confidence,status
 145625876,41.882778,-87.629132,1966,591,store,12,1255,0,dropped: built 1966
 145625877,41.882816,-87.628521,1928,597,store,12,3533,3,kept
 145890499,41.881606,-87.635607,1984,591,store,12,1245,0,dropped: built 1984
+145890500,41.881007,-87.634917,1970,591,store,12,2129,0,dropped: built 1970
 147013355,41.885412,-87.636447,2003,591,store,12,2291,0,dropped: built 2003
 147013356,41.882994,-87.635679,1923,591,store,12,740,3,kept
 147013357,41.883678,-87.632888,1992,591,store,12,1212,0,dropped: built 1992
@@ -6186,7 +6405,14 @@ osm_way,lat,lon,year_built,assessor_class,type,levels,area_m2,confidence,status
 147217811,41.867754,-87.624581,2007,299,apartment,12,1550,0,dropped: built 2007
 147217813,41.873342,-87.625334,,EX,civic,5,916,2,kept
 147217814,41.872828,-87.625454,1982,597,store,1,2994,0,dropped: built 1982
+147350173,41.879559,-87.636047,1893,599,store,12,785,3,kept
 147350175,41.876098,-87.631537,1921,591,store,7,2438,3,kept
+147350178,41.877718,-87.637140,1966,591,store,12,1506,0,dropped: built 1966
+147350188,41.880285,-87.635724,1971,591,store,12,2471,0,dropped: built 1971
+147350191,41.879758,-87.636442,1974,591,store,12,1801,0,dropped: built 1974
+147350199,41.879606,-87.637467,1963,591,store,12,1621,0,dropped: built 1963
+147350207,41.878443,-87.637240,1958,591,store,12,1711,0,dropped: built 1958
+147350208,41.877456,-87.635625,1989,591,store,1,4125,0,dropped: built 1989
 147397537,41.886009,-87.625532,1928,591,store,12,925,3,kept
 147397538,41.884049,-87.634720,1963,591,store,12,2776,0,dropped: built 1963
 147397539,41.886547,-87.634608,1931,599,store,12,805,3,kept
@@ -6325,8 +6551,11 @@ osm_way,lat,lon,year_built,assessor_class,type,levels,area_m2,confidence,status
 148544834,41.886534,-87.625798,1962,522,store,2,672,0,dropped: built 1962
 148544835,41.886501,-87.626076,1962,529,store,12,865,0,dropped: built 1962
 148680442,41.884998,-87.635712,1931,599,store,2,448,3,kept
+148680444,41.880090,-87.639047,1966,591,store,1,3830,0,dropped: built 1966
 148680447,41.885495,-87.635778,1987,522,store,12,2820,0,dropped: built 1987
 148680453,41.884849,-87.635669,1931,599,store,2,293,3,kept
+148685510,41.880938,-87.636033,2002,591,store,1,4999,0,dropped: built 2002
+148685512,41.878740,-87.643649,2018,591,store,12,3264,0,dropped: built 2018
 148788172,41.873210,-87.633310,1999,299,apartment,12,1506,0,dropped: built 1999
 148788175,41.871382,-87.634475,1988,391,apartment,12,5105,0,dropped: built 1988
 148788176,41.874068,-87.633331,2008,299,apartment,12,2179,0,dropped: built 2008
@@ -6360,21 +6589,33 @@ osm_way,lat,lon,year_built,assessor_class,type,levels,area_m2,confidence,status
 148808733,41.873496,-87.628379,1891,299,apartment,12,928,3,kept
 148882920,41.875913,-87.632362,1984,591,store,12,2567,0,dropped: built 1984
 148902941,41.867895,-87.642726,1949,592,store,2,1882,3,kept
+148902943,41.871369,-87.647385,,,house,2,204,1,kept
+148902944,41.871629,-87.647369,,,house,3,232,2,kept
 148902947,41.866859,-87.640352,1999,528,store,1,690,0,dropped: built 1999
+148902948,41.876393,-87.647894,1910,591,store,5,1554,3,kept
+148902949,41.870635,-87.646178,,,industrial,3,11309,2,kept
 148902950,41.866561,-87.639640,1998,517,store,1,1261,0,dropped: built 1998
 148902978,41.867498,-87.640370,2005,528,store,1,501,0,dropped: built 2005
+148902994,41.876394,-87.648704,1900,517,store,5,2196,3,kept
 148903002,41.867517,-87.641898,1968,517,store,1,667,0,dropped: built 1968
+148903003,41.876566,-87.647025,,EX,garage,1,25,2,kept
 148903009,41.867900,-87.643123,1949,592,store,1,1014,3,kept
+148910677,41.878765,-87.639048,1974,591,store,12,3327,0,dropped: built 1974
+148910722,41.876352,-87.649195,1947,517,store,1,517,3,kept
 149119618,41.874013,-87.626362,2015,391,apartment,8,1816,0,dropped: built 2015
 149119619,41.874885,-87.628395,1892,599,store,6,684,3,kept
 149119620,41.875026,-87.627256,2004,397,apartment,3,5147,0,dropped: built 2004
 149119621,41.875255,-87.628404,1939,587,industrial,1,457,3,kept
 149119626,41.875087,-87.628400,1916,299,apartment,12,653,3,kept
+149215037,41.882562,-87.639088,,RR,store,2,6403,2,kept
 149215047,41.888138,-87.633731,1913,EX,civic,10,1295,3,kept
 149215054,41.885010,-87.639452,2021,299,apartment,12,5439,0,dropped: built 2021
 149215065,41.883697,-87.639293,1948,591,store,12,5440,3,kept
 149372289,41.887474,-87.640337,2007,391,apartment,3,2944,0,dropped: built 2007
+149372298,41.876272,-87.643176,,,store,4,6306,2,kept
 149372322,41.888769,-87.639695,,295,house,5,399,2,kept
+149372346,41.878343,-87.642109,1939,299,apartment,12,2441,3,kept
+149372356,41.878356,-87.641584,1963,591,store,12,2534,0,dropped: built 1963
 149372370,41.876398,-87.640691,,EX,civic,8,2178,2,kept
 149372380,41.876335,-87.640137,1999,591,store,12,3767,0,dropped: built 1999
 149372383,41.872985,-87.627187,1930,391,apartment,5,320,3,kept
@@ -6430,6 +6671,15 @@ osm_way,lat,lon,year_built,assessor_class,type,levels,area_m2,confidence,status
 150720488,41.875135,-87.630034,1945,591,store,10,2539,3,kept
 150720489,41.873159,-87.630316,2020,397,apartment,12,1529,0,dropped: built 2020
 150720490,41.873515,-87.630315,1882,212,flat,4,186,4,kept
+150857069,41.877183,-87.644188,,EX,civic,2,512,2,kept
+150857070,41.876964,-87.644242,1999,299,apartment,12,957,0,dropped: built 1999
+150864774,41.877425,-87.642142,1886,212,flat,3,328,4,kept
+150864776,41.877346,-87.642100,1904,212,flat,4,355,4,kept
+150864779,41.877748,-87.641508,,597,store,12,2023,2,kept
+150864781,41.877827,-87.642315,,EX,civic,4,337,2,kept
+150864783,41.877868,-87.642137,1950,517,store,1,267,3,kept
+150864791,41.877870,-87.641971,2005,529,store,1,433,0,dropped: built 2005
+150864798,41.877091,-87.641420,1999,591,store,12,2014,0,dropped: built 1999
 150886929,41.843689,-87.616506,,,apartment,12,1378,2,kept
 150886930,41.838181,-87.614511,1958,592,store,2,1510,0,dropped: built 1958
 150886931,41.841512,-87.616443,2021,391,apartment,12,1375,0,dropped: built 2021
@@ -6458,8 +6708,27 @@ osm_way,lat,lon,year_built,assessor_class,type,levels,area_m2,confidence,status
 151571146,41.873983,-87.641669,,EX,civic,2,3823,2,kept
 151571994,41.886079,-87.640069,1881,597,store,2,183,3,kept
 151572001,41.886208,-87.640158,1881,592,store,3,334,3,kept
+151672197,41.872127,-87.649805,,EX,civic,1,1571,2,kept
+151672199,41.871693,-87.648719,,,civic,1,1567,2,kept
+151672200,41.871608,-87.649223,,,civic,1,510,2,kept
+151672202,41.872100,-87.648703,,,civic,1,1577,2,kept
+151672203,41.872194,-87.649238,,,civic,1,508,2,kept
+151672204,41.871678,-87.649769,,,civic,1,1564,2,kept
+151672205,41.871964,-87.647991,,,civic,3,7035,2,kept
+151673686,41.872799,-87.649125,,,civic,3,816,2,kept
+151673688,41.872904,-87.649421,,,civic,3,527,2,kept
+151673689,41.872552,-87.649183,,,civic,3,850,2,kept
+151675563,41.873353,-87.647601,,EX,civic,6,2914,2,kept
+151675568,41.872737,-87.647939,,EX,civic,2,1515,2,kept
+151678140,41.873605,-87.648714,,,civic,2,2689,2,kept
+151678494,41.874189,-87.649177,,,civic,4,1494,2,kept
 151781629,41.876077,-87.641439,,,apartment,8,1888,2,kept
 151781635,41.875994,-87.642021,,,garage,1,930,2,kept
+151781637,41.876232,-87.642151,,,apartment,3,1370,2,kept
+151960660,41.870976,-87.649080,,,civic,3,501,2,kept
+151960673,41.871000,-87.649304,,EX,civic,3,853,2,kept
+151960677,41.869994,-87.648326,,EX,civic,3,3928,2,kept
+151960687,41.870366,-87.648528,,,civic,4,12911,2,kept
 151974782,41.883942,-87.612007,,,industrial,1,1730,0,"dropped: in Grant Park or the Illinois Central yard, no year (park buildings of 1950 are modelled by hand)"
 151974815,41.885793,-87.622112,,,house,2,145,0,"dropped: in Grant Park or the Illinois Central yard, no year (park buildings of 1950 are modelled by hand)"
 151974817,41.886182,-87.612982,,,store,1,484,0,"dropped: in Grant Park or the Illinois Central yard, no year (park buildings of 1950 are modelled by hand)"
@@ -6600,6 +6869,7 @@ osm_way,lat,lon,year_built,assessor_class,type,levels,area_m2,confidence,status
 155075927,41.890249,-87.631552,1933,591,store,4,432,3,kept
 155075930,41.890327,-87.631366,1924,591,store,4,327,3,kept
 155078568,41.874580,-87.641590,1900,299,apartment,3,422,3,kept
+155078573,41.876495,-87.644261,,EX,civic,1,137,2,kept
 155078578,41.874844,-87.641364,1900,299,apartment,3,782,3,kept
 155078579,41.874835,-87.642046,1900,299,apartment,3,869,3,kept
 155078588,41.875163,-87.641858,,590,store,10,2377,2,kept
@@ -6613,8 +6883,13 @@ osm_way,lat,lon,year_built,assessor_class,type,levels,area_m2,confidence,status
 155559115,41.868028,-87.640126,2005,517,store,1,2282,0,dropped: built 2005
 155559116,41.867558,-87.642797,1953,592,store,1,554,0,dropped: built 1953
 155559117,41.867597,-87.639634,1999,517,store,1,560,0,dropped: built 1999
+155559118,41.867766,-87.645906,,EX,civic,2,3735,2,kept
 155559120,41.867522,-87.643008,1958,517,store,1,473,0,dropped: built 1958
 155559121,41.869399,-87.641099,,,store,1,371,2,kept
+156356416,41.878311,-87.644959,1896,299,apartment,2,2649,3,kept
+156356426,41.877494,-87.644621,2005,517,store,1,1953,0,dropped: built 2005
+156356431,41.877739,-87.644344,1889,299,apartment,6,843,3,kept
+156356433,41.878196,-87.644350,,,apartment,8,1255,2,kept
 156397978,42.013632,-87.661970,1925,315,apartment,4,933,3,kept
 156572213,42.033185,-87.675483,,,apartment,3,1419,2,kept
 156572214,42.032293,-87.678513,,,apartment,3,997,2,kept
@@ -6706,6 +6981,13 @@ osm_way,lat,lon,year_built,assessor_class,type,levels,area_m2,confidence,status
 159919746,41.891534,-87.622055,1949,517,store,2,243,3,kept
 159919752,41.891529,-87.622422,1918,592,store,2,228,3,kept
 159919753,41.891532,-87.622240,2011,EX,civic,12,677,0,dropped: built 2011
+160062314,41.877033,-87.643606,1921,299,apartment,7,2060,3,kept
+160062316,41.878530,-87.642880,1920,592,store,3,301,3,kept
+160062317,41.877084,-87.642882,1935,591,store,10,2785,3,kept
+160062318,41.877803,-87.643584,1898,299,apartment,8,1360,3,kept
+160062323,41.878336,-87.643052,1903,590,store,8,1403,3,kept
+160062325,41.878196,-87.643591,1907,597,store,8,1402,3,kept
+160062327,41.878659,-87.642885,1884,599,store,6,796,3,kept
 160062367,41.873354,-87.641275,,EX,civic,2,1022,2,kept
 160411721,41.910740,-87.648964,1962,597,store,1,327,0,dropped: built 1962
 160718243,41.890183,-87.637622,1987,591,store,6,2468,0,dropped: built 1987
@@ -7260,6 +7542,7 @@ osm_way,lat,lon,year_built,assessor_class,type,levels,area_m2,confidence,status
 179220381,42.240284,-87.864179,1961,203,house,1,262,0,dropped: built 1961
 179220382,42.240393,-87.864791,1979,203,house,2,222,0,dropped: built 1979
 179220383,42.240494,-87.865323,1979,203,house,2,240,0,dropped: built 1979
+181379030,41.877019,-87.646928,1960,592,store,3,1203,0,dropped: built 1960
 181384355,41.874054,-87.643152,1955,597,store,1,4866,0,dropped: built 1955
 181384672,41.908622,-87.652858,2008,530,store,1,6932,0,dropped: built 2008
 181842577,41.871123,-87.625329,,EX,civic,12,1254,2,kept
@@ -7436,6 +7719,9 @@ osm_way,lat,lon,year_built,assessor_class,type,levels,area_m2,confidence,status
 203044911,42.055674,-87.759192,1965,592,store,2,403,0,dropped: built 1965
 203044912,42.061475,-87.760351,1965,591,store,1,1495,0,dropped: built 1965
 203044915,42.056215,-87.758732,2004,597,store,1,3191,0,dropped: built 2004
+203179426,41.876371,-87.649894,,EX,civic,5,1099,2,kept
+203179427,41.876150,-87.649909,,EX,civic,6,1048,2,kept
+203442440,41.878676,-87.640372,,517,store,8,10686,2,kept
 204135314,42.027520,-87.675325,1955,204,house,2,193,0,dropped: built 1955
 204135315,42.027519,-87.674592,1868,206,house,2,174,4,kept
 204135316,42.027651,-87.674594,1972,234,house,2,155,0,dropped: built 1972
@@ -19592,7 +19878,9 @@ osm_way,lat,lon,year_built,assessor_class,type,levels,area_m2,confidence,status
 210225654,41.855629,-87.643460,,100,house,2,63,1,kept
 210225666,41.855024,-87.643138,1994,211,flat,2,57,0,dropped: built 1994
 210256488,41.867571,-87.642539,1953,592,store,2,896,0,dropped: built 1953
+210257138,41.873989,-87.645309,,EX,civic,1,1033,2,kept
 210257147,41.869138,-87.643351,1961,593,industrial,1,3663,0,dropped: built 1961
+210257165,41.869151,-87.646124,,EX,civic,1,497,2,kept
 210257290,41.868420,-87.643417,1957,517,store,1,966,0,dropped: built 1957
 210257371,41.867915,-87.641925,1966,517,store,1,901,0,dropped: built 1966
 210257615,41.864394,-87.643206,1964,593,industrial,1,39340,0,dropped: built 1964
@@ -19719,6 +20007,7 @@ osm_way,lat,lon,year_built,assessor_class,type,levels,area_m2,confidence,status
 210259459,41.859272,-87.643458,1884,211,garage,1,41,4,kept
 210259493,41.858648,-87.641302,1878,211,garage,1,38,4,kept
 210259547,41.857957,-87.643109,1883,211,garage,1,46,4,kept
+210259584,41.873484,-87.645285,,EX,civic,2,102,1,kept
 210259641,41.858744,-87.643442,1994,207,garage,1,47,0,dropped: built 1994
 210259649,41.859633,-87.643613,2017,278,garage,1,32,0,dropped: built 2017
 210259658,41.858759,-87.642342,1891,206,garage,1,36,4,kept
@@ -19746,6 +20035,20 @@ osm_way,lat,lon,year_built,assessor_class,type,levels,area_m2,confidence,status
 210259940,41.858687,-87.642317,1878,211,flat,2,64,4,kept
 210259948,41.861645,-87.642136,,580,garage,1,21,2,kept
 210259964,41.858822,-87.642545,,EX,garage,1,26,2,kept
+210270131,41.878733,-87.647647,1993,517,store,1,1025,0,dropped: built 1993
+210270157,41.878505,-87.647592,1909,592,store,3,485,3,kept
+210270195,41.878257,-87.647029,1885,391,apartment,4,169,3,kept
+210270198,41.878230,-87.647549,1933,517,store,1,315,3,kept
+210270199,41.878083,-87.647463,1933,517,store,1,312,3,kept
+210270233,41.877755,-87.647587,1914,592,store,2,664,3,kept
+210270237,41.877628,-87.647626,1927,397,apartment,4,418,3,kept
+210270239,41.877582,-87.648085,1943,593,industrial,2,752,3,kept
+210270256,41.877507,-87.647563,1928,318,apartment,4,538,3,kept
+210270257,41.877284,-87.649918,,EX,civic,5,1484,1,kept
+210270266,41.877354,-87.648060,1943,593,industrial,1,1312,3,kept
+210270267,41.877415,-87.647552,,318,apartment,4,293,2,kept
+210270320,41.876920,-87.649169,1913,299,apartment,5,914,3,kept
+210270321,41.876944,-87.648117,1971,299,apartment,6,1058,0,dropped: built 1971
 210270337,41.889290,-87.640693,,299,apartment,6,1152,2,kept
 210270343,41.889605,-87.640873,,295,house,2,74,2,kept
 210270345,41.889374,-87.641135,,295,house,2,80,2,kept
@@ -19793,6 +20096,18 @@ osm_way,lat,lon,year_built,assessor_class,type,levels,area_m2,confidence,status
 210270483,41.890348,-87.641752,,295,house,2,76,2,kept
 210270485,41.890569,-87.641568,,295,house,2,79,2,kept
 210270488,41.890396,-87.641791,,295,house,2,76,2,kept
+210270555,41.878178,-87.646748,1885,391,apartment,5,372,3,kept
+210270558,41.877623,-87.646839,1908,299,apartment,8,1114,3,kept
+210270565,41.878195,-87.647733,1949,517,store,1,412,3,kept
+210270588,41.877745,-87.648696,1908,591,store,8,794,3,kept
+210270615,41.878058,-87.649888,1901,299,apartment,8,512,3,kept
+210270617,41.876833,-87.649823,1947,591,store,7,1033,3,kept
+210270618,41.877672,-87.649940,1947,591,store,5,1093,3,kept
+210270705,41.878185,-87.646923,1885,391,apartment,4,557,3,kept
+210270713,41.876988,-87.648642,1922,591,store,5,1990,3,kept
+210270715,41.878180,-87.649289,1908,591,store,8,1128,3,kept
+210270716,41.878277,-87.648025,1902,591,store,8,1924,3,kept
+210270718,41.877543,-87.649158,2009,391,apartment,10,2228,0,dropped: built 2009
 210306936,41.893294,-87.640777,2001,597,store,12,1447,0,dropped: built 2001
 210306941,41.903948,-87.642962,,EX,civic,2,729,2,kept
 210306943,41.906685,-87.640469,1979,391,apartment,11,731,0,dropped: built 1979
@@ -35903,6 +36218,7 @@ osm_way,lat,lon,year_built,assessor_class,type,levels,area_m2,confidence,status
 210671541,41.884215,-87.633428,1999,529,store,12,1766,0,dropped: built 1999
 210671542,41.878437,-87.628008,,EX,civic,6,1121,2,kept
 210671543,41.884129,-87.632730,1925,591,store,12,977,3,kept
+210671544,41.878308,-87.638893,,,industrial,4,3206,1,kept
 210671685,41.885154,-87.624917,1945,529,store,12,543,3,kept
 210671689,41.890232,-87.633299,1911,299,apartment,6,663,3,kept
 210671690,41.885227,-87.624972,,EX,civic,4,268,2,kept
@@ -39660,6 +39976,7 @@ osm_way,lat,lon,year_built,assessor_class,type,levels,area_m2,confidence,status
 216923153,41.894219,-87.635183,2009,391,apartment,12,1778,0,dropped: built 2009
 216923154,41.893608,-87.633497,1973,597,store,7,4345,0,dropped: built 1973
 217480898,41.932719,-87.659254,2017,299,apartment,3,496,0,dropped: built 2017
+217881356,41.881259,-87.637486,1983,591,store,10,7574,0,dropped: built 1983
 218025267,42.992369,-87.901268,,,store,1,346,2,"kept, undated: district urban by 1940"
 218031165,42.992826,-87.913518,,,industrial,1,995,0,dropped: not on the 1951 air photograph
 218031166,42.993191,-87.912229,1974,663,industrial,1,369,0,dropped: built 1974
@@ -40240,6 +40557,7 @@ osm_way,lat,lon,year_built,assessor_class,type,levels,area_m2,confidence,status
 291251929,41.899867,-87.631629,,,house,2,160,1,kept
 291251930,41.899977,-87.631633,1994,299,apartment,3,154,0,dropped: built 1994
 291251931,41.900155,-87.631638,1994,299,apartment,3,141,0,dropped: built 1994
+292231943,41.878360,-87.648636,2021,299,apartment,6,2669,0,dropped: built 2021
 293387739,41.976648,-87.660289,1908,318,apartment,1,761,3,kept
 294844161,41.859096,-87.632540,,EX,civic,2,2332,0,"dropped: on the rail yards west of State of 1950, built since"
 295009602,41.910664,-87.650798,1948,592,store,2,820,3,kept
@@ -40374,6 +40692,7 @@ osm_way,lat,lon,year_built,assessor_class,type,levels,area_m2,confidence,status
 328993944,42.418405,-87.854646,,EX,civic,1,1493,0,"dropped: no year, district not built up by 1950"
 328993945,42.419379,-87.854473,,,store,1,585,0,"dropped: no year, district not built up by 1950"
 330293600,41.937618,-87.652085,,EX,civic,2,4942,2,kept
+330295613,41.877777,-87.642836,2016,391,apartment,12,1348,0,dropped: built 2016
 330309437,41.886162,-87.639453,2015,591,store,12,2314,0,dropped: built 2015
 330309810,41.889785,-87.619174,,,industrial,1,6113,1,kept
 330309811,41.889720,-87.619154,,,industrial,12,2001,2,kept
@@ -40497,6 +40816,7 @@ osm_way,lat,lon,year_built,assessor_class,type,levels,area_m2,confidence,status
 335224540,42.314029,-87.835541,,,industrial,1,3077,0,"dropped: no year, district not built up by 1950"
 335224541,42.313508,-87.835553,,,industrial,1,2119,0,"dropped: no year, district not built up by 1950"
 335922963,41.939623,-87.656785,2007,299,apartment,4,604,0,dropped: built 2007
+336031222,41.877063,-87.647556,2018,391,apartment,3,1889,0,dropped: built 2018
 336934514,41.955946,-87.666726,2005,209,house,2,268,0,dropped: built 2005
 336945987,41.954730,-87.670256,2014,299,apartment,3,373,0,dropped: built 2014
 336945988,41.954467,-87.670289,2013,397,apartment,3,313,0,dropped: built 2013
@@ -41241,6 +41561,7 @@ osm_way,lat,lon,year_built,assessor_class,type,levels,area_m2,confidence,status
 380661007,41.895372,-87.633345,2016,391,apartment,3,2083,0,dropped: built 2016
 380664544,41.940218,-87.651309,2017,597,store,8,2241,0,dropped: built 2017
 380676928,43.029208,-87.904948,2017,663,industrial,6,2819,0,dropped: built 2017
+380868216,41.878695,-87.636001,1973,591,store,1,10524,0,dropped: built 1973
 380901485,41.927598,-87.653332,2008,299,garage,1,43,0,dropped: built 2008
 380901665,41.929252,-87.649144,2008,528,store,2,206,0,dropped: built 2008
 380901666,41.930421,-87.649230,2011,299,apartment,4,571,0,dropped: built 2011
@@ -41760,6 +42081,7 @@ osm_way,lat,lon,year_built,assessor_class,type,levels,area_m2,confidence,status
 440262927,42.041851,-87.744145,2007,278,garage,1,56,0,dropped: built 2007
 440262928,42.041064,-87.744310,,201,garage,1,39,0,"dropped: no year, district not built up by 1950"
 440262931,42.042159,-87.744086,1956,206,house,2,77,0,dropped: built 1956
+440538718,41.877953,-87.639833,,,house,2,118,1,kept
 441563610,42.247523,-87.852839,,EX,civic,2,2970,0,"dropped: no year, district not built up by 1950"
 442141837,42.151889,-87.800249,2006,531,store,1,158,0,dropped: built 2006
 442141838,42.151864,-87.799920,2006,531,store,1,1407,0,dropped: built 2006
@@ -41985,6 +42307,8 @@ osm_way,lat,lon,year_built,assessor_class,type,levels,area_m2,confidence,status
 508827814,41.891310,-87.637881,2021,391,apartment,12,2878,0,dropped: built 2021
 509026425,41.888450,-87.624261,,,garage,1,29,2,kept
 509032412,41.867017,-87.623035,2018,391,apartment,12,3200,0,dropped: built 2018
+509254481,41.877529,-87.643497,,201,house,2,845,2,kept
+509254482,41.877348,-87.643509,,201,house,3,1069,2,kept
 509282229,42.147054,-87.798448,1979,522,store,1,986,0,dropped: built 1979
 509282230,42.146432,-87.797718,,592,store,2,230,0,"dropped: no year, district not built up by 1950"
 509282231,42.146673,-87.798222,,517,store,1,1517,0,"dropped: no year, district not built up by 1950"
@@ -42594,6 +42918,8 @@ osm_way,lat,lon,year_built,assessor_class,type,levels,area_m2,confidence,status
 541184990,41.912274,-87.648744,,EX,civic,6,1299,2,kept
 541367512,41.891847,-87.632982,2017,529,store,8,744,0,dropped: built 2017
 541372408,41.910081,-87.648017,2004,528,store,2,415,0,dropped: built 2004
+541409898,41.877471,-87.644325,,290,garage,1,359,2,kept
+541409899,41.877553,-87.642946,2016,391,apartment,4,1022,0,dropped: built 2016
 541903154,41.910819,-87.637065,2018,391,apartment,3,1056,0,dropped: built 2018
 541903155,41.913283,-87.633945,1989,397,apartment,3,352,0,dropped: built 1989
 541903156,41.913287,-87.634266,1989,397,apartment,3,355,0,dropped: built 1989
@@ -43097,6 +43423,8 @@ osm_way,lat,lon,year_built,assessor_class,type,levels,area_m2,confidence,status
 565852825,41.904764,-87.640539,2009,517,store,2,168,0,dropped: built 2009
 565852826,41.905409,-87.642932,2015,299,apartment,3,1144,0,dropped: built 2015
 565852827,41.905723,-87.642995,1907,212,flat,3,497,4,kept
+566817172,41.881713,-87.639254,,,store,1,440,2,kept
+566817173,41.879058,-87.638737,,,house,2,98,2,kept
 566821524,41.915020,-87.642617,2006,209,house,2,331,0,dropped: built 2006
 566821525,41.920504,-87.642417,1972,295,garage,1,102,0,dropped: built 1972
 566821526,41.920283,-87.642382,1891,206,garage,1,102,4,kept
@@ -43153,6 +43481,7 @@ osm_way,lat,lon,year_built,assessor_class,type,levels,area_m2,confidence,status
 590849182,41.965240,-87.654334,2018,391,apartment,11,1066,0,dropped: built 2018
 590849250,42.026585,-87.754959,2022,517,store,12,1419,0,dropped: built 2022
 590858932,41.849953,-87.631591,2020,529,garage,1,1586,0,dropped: built 2020
+591854366,41.877098,-87.649185,2009,397,apartment,2,805,0,dropped: built 2009
 591882805,41.855124,-87.624449,1912,299,apartment,1,812,3,kept
 591914162,41.913518,-87.655700,1974,587,industrial,1,531,0,dropped: built 1974
 592122460,41.895232,-87.640742,2017,209,house,2,462,0,dropped: built 2017
@@ -110576,6 +110905,11 @@ osm_way,lat,lon,year_built,assessor_class,type,levels,area_m2,confidence,status
 744752860,42.829037,-87.871373,,,house,2,83,0,dropped: district became urban by 1975
 744752861,42.829014,-87.871208,,,house,2,68,0,dropped: district became urban by 1975
 746731758,41.874329,-87.636381,,EX,garage,1,53,2,kept
+746755326,41.878179,-87.638106,,,garage,1,19,2,kept
+746755329,41.879237,-87.637759,,,garage,1,14,2,kept
+746755330,41.879443,-87.638471,,,garage,1,19,2,kept
+746755361,41.880509,-87.638596,,,garage,1,14,2,kept
+746758719,41.881776,-87.638600,,,garage,1,16,2,kept
 747171897,41.887175,-87.632694,,,garage,1,25,2,kept
 747184024,41.887811,-87.631197,1913,591,garage,1,28,4,kept
 751165455,41.888501,-87.624685,,,garage,1,29,2,kept
@@ -112098,6 +112432,7 @@ osm_way,lat,lon,year_built,assessor_class,type,levels,area_m2,confidence,status
 844650308,42.023254,-87.686009,1915,203,house,2,137,4,kept
 844650309,42.023312,-87.685538,1954,315,apartment,3,363,0,dropped: built 1954
 846447710,42.963272,-87.920511,1930,590,store,1,1234,3,kept
+846471647,41.877471,-87.640018,,,store,12,3372,2,kept
 847064145,42.028385,-87.722993,1961,203,house,1,140,0,dropped: built 1961
 847064146,42.028382,-87.722794,1961,203,garage,1,53,0,dropped: built 1961
 847064147,42.028497,-87.722997,1958,203,house,1,143,0,dropped: built 1958
@@ -113966,8 +114301,11 @@ osm_way,lat,lon,year_built,assessor_class,type,levels,area_m2,confidence,status
 1004593499,41.907978,-87.647859,2018,397,apartment,3,1272,0,dropped: built 2018
 1004593500,41.910526,-87.652002,2002,591,store,1,3037,0,dropped: built 2002
 1004609778,41.836737,-87.630815,,EX,garage,1,37,2,kept
+1004848575,41.867662,-87.645079,,EX,civic,2,140,2,kept
 1005024461,41.973944,-87.670437,1908,211,garage,1,42,4,kept
 1005024462,41.973808,-87.671830,2001,278,garage,1,46,0,dropped: built 2001
+1005034497,41.875527,-87.647426,,EX,civic,2,189,2,kept
+1005034502,41.875521,-87.649838,,,store,1,298,2,kept
 1006040739,41.893782,-87.630491,2022,529,store,2,451,0,dropped: built 2022
 1007421415,41.987705,-87.654625,1955,299,apartment,3,418,0,dropped: built 1955
 1007421428,41.987262,-87.654341,,,garage,1,37,2,kept
@@ -117400,7 +117738,9 @@ osm_way,lat,lon,year_built,assessor_class,type,levels,area_m2,confidence,status
 1175579347,42.182367,-87.812729,1934,203,house,2,161,4,kept
 1175579348,42.182778,-87.815941,1937,203,house,1,89,4,kept
 1175579349,42.182196,-87.812017,1956,203,garage,1,50,0,dropped: built 1956
+1175761678,41.880732,-87.637925,,590,garage,1,15,2,kept
 1175783941,41.886060,-87.634490,2010,391,apartment,3,1275,0,dropped: built 2010
+1175801212,41.880938,-87.634636,1970,591,store,2,179,0,dropped: built 1970
 1175801219,41.881601,-87.632999,1987,591,garage,1,21,0,dropped: built 1987
 1175807343,41.881099,-87.631314,2014,529,store,2,264,0,dropped: built 2014
 1175853207,41.882056,-87.628932,,,house,2,98,2,kept
@@ -119383,6 +119723,8 @@ osm_way,lat,lon,year_built,assessor_class,type,levels,area_m2,confidence,status
 1181449874,42.228099,-87.842495,1991,203,house,2,330,0,dropped: built 1991
 1181449875,42.231779,-87.849757,1988,203,house,2,310,0,dropped: built 1988
 1181449879,42.231622,-87.845905,1981,203,house,1,333,0,dropped: built 1981
+1181800625,41.878716,-87.633536,1948,491,house,2,126,3,kept
+1181800629,41.878710,-87.632616,1948,491,house,2,132,3,kept
 1182026806,42.210822,-87.840783,,590,store,1,836,0,"dropped: no year, district not built up by 1950"
 1182026807,42.211065,-87.840954,,590,store,1,1116,0,"dropped: no year, district not built up by 1950"
 1182026808,42.211209,-87.841266,,,store,1,282,0,"dropped: no year, district not built up by 1950"
@@ -119974,6 +120316,7 @@ osm_way,lat,lon,year_built,assessor_class,type,levels,area_m2,confidence,status
 1214975313,43.043044,-87.934579,,,apartment,3,216,2,"kept, undated: district urban by 1880"
 1214975314,43.043045,-87.934735,,,apartment,3,216,2,"kept, undated: district urban by 1880"
 1215099710,43.030816,-87.925616,,,industrial,1,2131,1,"kept, undated: district urban by 1900"
+1215102957,41.872164,-87.648346,,,garage,1,18,2,kept
 1215130250,42.998013,-87.917661,,,civic,2,4500,1,"kept, undated: district urban by 1920"
 1216116436,42.024557,-87.683100,,EX,civic,2,5297,1,kept
 1216196244,43.021890,-87.911549,1912,590,store,1,1373,3,kept
@@ -120608,7 +120951,10 @@ osm_way,lat,lon,year_built,assessor_class,type,levels,area_m2,confidence,status
 1276540737,41.891547,-87.640782,,,garage,1,22,2,kept
 1277616052,41.884903,-87.613263,,,house,2,58,0,"dropped: in Grant Park or the Illinois Central yard, no year (park buildings of 1950 are modelled by hand)"
 1277662495,41.887644,-87.612786,,,garage,1,16,0,"dropped: in Grant Park or the Illinois Central yard, no year (park buildings of 1950 are modelled by hand)"
+1280391301,41.882167,-87.638737,,,garage,1,19,2,kept
+1280391309,41.882212,-87.638653,,,garage,1,23,2,kept
 1280949665,42.082727,-87.759270,,,house,2,193,0,"dropped: no year, district not built up by 1950"
+1280976212,41.879131,-87.638498,,,garage,1,18,2,kept
 1281303896,41.877069,-87.638779,,,garage,1,29,2,kept
 1281303901,41.876933,-87.638747,,,garage,1,26,2,kept
 1281821075,41.972704,-87.657126,2022,299,garage,1,75,0,dropped: built 2022
@@ -120631,6 +120977,7 @@ osm_way,lat,lon,year_built,assessor_class,type,levels,area_m2,confidence,status
 1287446032,41.999322,-87.660081,1991,517,store,1,2387,0,dropped: built 1991
 1287447019,41.971986,-87.655669,1904,299,garage,1,37,4,kept
 1287447021,41.971991,-87.655980,1904,299,apartment,3,138,3,kept
+1287946230,41.875912,-87.646168,,EX,garage,1,24,2,kept
 1289405699,41.908057,-87.634329,2000,299,apartment,3,217,0,dropped: built 2000
 1290448114,43.015408,-87.917472,1894,211,garage,1,77,4,kept
 1290480441,43.038863,-87.927984,,EX,civic,1,299,2,"kept, undated: district urban by 1880"
@@ -124465,6 +124812,8 @@ osm_way,lat,lon,year_built,assessor_class,type,levels,area_m2,confidence,status
 1420371119,43.003163,-87.934225,,,house,2,115,2,"kept, undated: district urban by 1900"
 1420371120,43.003144,-87.934340,,,store,1,234,2,"kept, undated: district urban by 1900"
 1422160098,42.351320,-87.855475,,590,store,1,626,2,kept
+1422308515,41.878370,-87.646677,1885,391,apartment,3,216,3,kept
+1422308516,41.877316,-87.647552,,318,apartment,3,292,2,kept
 1425599772,42.004988,-87.671757,1922,299,apartment,3,222,3,kept
 1425599773,42.005143,-87.671761,1922,299,apartment,3,161,3,kept
 1425618732,42.027344,-87.687198,1917,203,house,1,127,4,kept
@@ -127871,6 +128220,7 @@ osm_way,lat,lon,year_built,assessor_class,type,levels,area_m2,confidence,status
 1537884696,41.834231,-87.620094,2026,207,garage,1,41,0,dropped: built 2026
 1540793929,42.695639,-87.826956,,,store,1,1433,0,dropped: district became urban by 1963
 1541068746,42.524542,-87.853121,,,industrial,1,2735,0,"dropped: large, no year, open country"
+1546477722,41.868255,-87.645794,,,garage,1,26,2,kept
 1546834067,41.871431,-87.640524,,,garage,1,53,2,kept
 1546834068,41.871485,-87.640526,,,garage,1,53,2,kept
 1546834069,41.871541,-87.640528,,,garage,1,53,2,kept
@@ -129050,6 +129400,7 @@ osm_way,lat,lon,year_built,assessor_class,type,levels,area_m2,confidence,status
 1589267103,42.193033,-87.833366,1975,203,house,1,456,0,dropped: built 1975
 1589267104,42.193307,-87.833595,1961,203,house,1,388,0,dropped: built 1961
 1589267105,42.193571,-87.833336,1990,203,house,2,354,0,dropped: built 1990
+1590283333,41.871333,-87.647578,,,house,2,75,1,kept
 1592982663,42.049477,-87.746473,1988,517,store,1,1010,0,dropped: built 1988
 1592982664,42.048729,-87.746570,1978,517,store,1,885,0,dropped: built 1978
 1592982665,42.048288,-87.746612,1963,299,apartment,3,704,0,dropped: built 1963

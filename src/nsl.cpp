@@ -312,14 +312,22 @@ static double run_profile(double u) {                      // distance run, 0..1
     if (u > 1 - a) return 1 - (1 - u) * (1 - u) / (2 * a * (1 - a));
     return (u - a / 2) / (1 - a);
 }
+// A train of ours that comes up behind the player's train going the same way waits until it has
+// drawn ahead (as the block signals would make it): its run is held, and it goes on late by as much.
+static const int TT_MAX = 512;
+static float TT_DELAY[TT_MAX]; static double NSL_LAST_CLOCK = -1, PL_FRONT = 0, PL_LEN = 0; static int PL_DIR = 0;
+void nsl_player(Nsl&, double front, int dir, double len) { PL_FRONT = front; PL_DIR = dir; PL_LEN = len; }
 void nsl_step(Nsl& c, const RouteData& rd, double clock, int weekday, bool dst) {
     int k = 0;
+    double dt = NSL_LAST_CLOCK < 0 ? 0 : clock - NSL_LAST_CLOCK;
+    if (dt < 0 || dt > 5) dt = 0;                          // a new run, or midnight
+    NSL_LAST_CLOCK = clock;
     if (c.on) for (int i = 0; i < TT_NTRAINS && k < NSL_MAX_TRAINS; i++) {
         const TtTrain& T = TT_TRAINS[i];
         if (T.no == c.playerNo || (T.season == 1 && !dst) || (T.season == 2 && dst)) continue;
         const TtStop* st = TT_STOPS + T.first;
         for (int wrap = 0; wrap < 2; wrap++) {             // (a run begun before midnight is still out after it)
-            double t = clock + wrap * 86400.0;
+            double t = clock + wrap * 86400.0 - (i < TT_MAX ? TT_DELAY[i] : 0);
             int day = (weekday + 7 - wrap) % 7;
             if (!(T.days >> day & 1) || t < st[0].t - 100 || t > st[T.n - 1].t + 45) continue;
             double mid = st[0].s; bool moving = false;
@@ -337,6 +345,10 @@ void nsl_step(Nsl& c, const RouteData& rd, double clock, int weekday, bool dst) 
             n.lead = T.kind == 0 && T.no % 6 == 1 ? 2 : T.kind == 2 && T.no % 7 == 0 ? 1 : 0;       // a dining car in a few limiteds, car 420 in a few locals
             n.v = moving ? 12 : 0;
             n.s = m_clamp(mid + T.dir * len_of(n) / 2, len_of(n) + 2, route_length(rd) - 2);           // the front
+            if (PL_DIR == T.dir && PL_LEN > 0 && i < TT_MAX && moving) {                                // the player's train ahead on our track: wait behind it
+                double gap = (PL_FRONT - T.dir * PL_LEN - n.s) * T.dir;
+                if (gap > -5 && gap < 260) { TT_DELAY[i] += (float)dt; n.v = 0; }
+            }
             break;
         }
     }
@@ -344,6 +356,8 @@ void nsl_step(Nsl& c, const RouteData& rd, double clock, int weekday, bool dst) 
 }
 void nsl_reset(Nsl& c, const RouteData& rd, double clock, int weekday, bool dst, bool on) {
     c.on = on;
+    for (int i = 0; i < TT_MAX; i++) TT_DELAY[i] = 0;
+    NSL_LAST_CLOCK = -1;
     nsl_step(c, rd, clock, weekday, dst);                  // every train where the timetable has it at this moment
 }
 bool nsl_train(const Nsl& c, int k, double& front, int& dir, double& v, double& len) {

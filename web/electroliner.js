@@ -184,18 +184,64 @@ const VQ = '?v=' + (new URL(document.currentScript.src).searchParams.get('v') ||
     const hhmm = (t) => { t = Math.round(t / 60); return String(Math.floor(t / 60) % 24).padStart(2, '0') + ':' + String(t % 60).padStart(2, '0'); };
     const make = (no, start, names) => {
       let t = start; const stops = [];
-      names.forEach((n, k) => { if (k) t += Math.max(60, dist(names[k - 1], n) / 10.5) + 20; stops.push({ station: n, time: hhmm(t) }); });
+      // on the express tracks the express kept the North Shore's own pace (Howard to the Mart in about
+      // 23 minutes, 1949 timetable); round the Loop it ran at the 'L''s
+      names.forEach((n, k) => { if (k) { const d = dist(names[k - 1], n), loop = LOOP_CCW.includes(n) && LOOP_CCW.includes(names[k - 1]);
+        t += Math.max(60, d / (loop ? 10.5 : 13.0)) + 20; } stops.push({ station: n, time: hhmm(t) }); });
       out.push({ no, dir: names[0] === 'Howard Street' ? 'S' : 'N', days: 'xsat_sun', season: '', kind: 'Evanston Express', route: 'evanston', stops });
     };
     const sbAM = ['Howard Street', 'Morse Avenue', 'Loyola', 'Wilson Avenue', 'Chicago Avenue', 'Merchandise Mart'].concat(LOOP_CCW);
     const sbPM = ['Howard Street', 'Wilson Avenue', 'Chicago Avenue', 'Merchandise Mart'].concat(LOOP_CCW);
     const nbPM = LOOP_CCW.concat(['Merchandise Mart', 'Chicago Avenue', 'Loyola', 'Morse Avenue', 'Howard Street']);
     const nbAM = LOOP_CCW.concat(['Merchandise Mart', 'Chicago Avenue', 'Wilson Avenue', 'Howard Street']);
-    let no = 101;
-    for (let t = 6.5 * 3600; t <= 9.0 * 3600; t += 360) make(no++, t, sbAM);
-    for (let t = 7.0 * 3600; t <= 9.5 * 3600; t += 720) make(no++, t, nbAM);
-    for (let t = 15.5 * 3600; t <= 18.0 * 3600; t += 720) make(no++, t, sbPM);
-    for (let t = 16.0 * 3600; t <= 18.5 * 3600; t += 360) make(no++, t, nbPM);
+    // The Evanston Express shared the track from Howard to the Loop with the North Shore's own trains.
+    // A made-up departure must not run up behind one of them or have one run up behind it: between
+    // Howard and the Merchandise Mart each keeps at least 3 minutes from every weekday North Shore train
+    // going the same way, and neither passes the other. A departure that cannot be fitted within 5
+    // minutes either way is left out.
+    const profile = (stops) => {                             // where and when it calls; times run on past midnight
+      let last = -1, add = 0;
+      return stops.map((st) => { let t = secOf(st.time) + add; if (last >= 0 && t < last - 43200) { add += 86400; t += 86400; } last = t; return { s: sOf(st.station), t }; }).filter((p) => p.s != null);
+    };
+    const at = (pr, x) => {                                     // time a train passes x, by its stops either side
+      for (let k = 0; k + 1 < pr.length; k++) {
+        const a = pr[k], b = pr[k + 1];
+        if ((x - a.s) * (x - b.s) <= 0 && a.s !== b.s) return a.t + (b.t - a.t) * (x - a.s) / (b.s - a.s);
+      }
+      return null;
+    };
+    const lo = sOf('Merchandise Mart') + 50, hi = sOf('Howard Street') - 50;
+    const nsl = timetable.trains.filter((tr) => ['daily', 'xsun', 'xsat_sun'].includes(tr.days)).map((tr) => ({ dir: tr.dir, pr: profile(tr.stops) })).filter((x) => x.pr.length >= 2);
+    const clear = (tr) => {
+      const pr = profile(tr.stops).filter((p) => p.s >= lo - 600 && p.s <= hi + 600);
+      for (const o of nsl) {
+        if (o.dir !== tr.dir) continue;
+        let side = 0;
+        for (let x = lo; x <= hi; x += 400) {
+          const ta = at(pr, x), tb = at(o.pr, x);
+          if (ta == null || tb == null) continue;
+          let d = ta - tb; if (d > 43200) d -= 86400; if (d < -43200) d += 86400;
+          if (Math.abs(d) < 180) return false;
+          if (side && Math.sign(d) !== side) return false;
+          side = Math.sign(d);
+        }
+      }
+      return true;
+    };
+    const fit = (no, t0, names) => {
+      for (const dt of [0, 60, -60, 120, -120, 180, -180, 240, -240, 300, -300]) {
+        const n0 = out.length; make(no, t0 + dt, names);
+        if (clear(out[n0])) return true;
+        out.length = n0;
+      }
+      return false;
+    };
+    let no = 101, dropped = 0;
+    for (let t = 6.5 * 3600; t <= 9.0 * 3600; t += 360) if (!fit(no++, t, sbAM)) dropped++;
+    for (let t = 7.0 * 3600; t <= 9.5 * 3600; t += 720) if (!fit(no++, t, nbAM)) dropped++;
+    for (let t = 15.5 * 3600; t <= 18.0 * 3600; t += 720) if (!fit(no++, t, sbPM)) dropped++;
+    for (let t = 16.0 * 3600; t <= 18.5 * 3600; t += 360) if (!fit(no++, t, nbPM)) dropped++;
+    if (dropped) console.log('Evanston Express: ' + dropped + ' departures left out, no room among the North Shore trains');
     return out;
   };
   const secOf = (hhmm) => { const [h, m] = hhmm.split(':').map(Number); return h * 3600 + m * 60; };

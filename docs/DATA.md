@@ -747,3 +747,27 @@ about 50 mph (ASSUMED).
 Not built yet: the Evanston branch itself, Howard Street north to Linden Avenue in Wilmette (about
 4.5 miles, all stops), where the Evanston Express began. The world is one line; a branch needs the
 world to carry a second line with its own ground, scenery and streaming.
+
+### Play-test corrections, 14 December (second batch)
+
+- **Divided roads north of Howard** (85.07 mi and elsewhere): where today's map draws a road as two
+  one-way carriageways (the same name or route number, under 45 m apart), the pair is drawn as one
+  two-way road on their centre line. The dual carriageways are later widenings. Slip roads
+  (`*_link`) are left out.
+- **The southbound Loop line** (Wells, Van Buren, Wabash) now counts as "on the line" for the scene
+  builder, so the Loop fill and the street trees reach Wells Street and Van Buren too (5.90 mi).
+  Trees keep 15 m from that structure.
+- **North Shore trains keep behind the player.** A North Shore train that comes up behind the
+  player's train on the same track (within 260 m) waits, and runs that much late.
+- **Evanston Express timetable** (made up, see above): each departure is fitted among the 1949
+  weekday North Shore trains. Between Howard and the Merchandise Mart it keeps at least 3 minutes
+  from every North Shore train going the same way, and neither passes the other. A departure is
+  moved up to 5 minutes either way to fit; 10 of the 78 found no room and were left out. On the
+  express tracks the express now keeps the North Shore's pace (Howard to the Mart in about
+  23 minutes, as in the 1949 timetable), not the slower 'L' pace assumed before. There were no
+  block signals on the 'L' in 1950, so the timetable is what keeps trains apart; a motorman who
+  runs early must watch for the train ahead.
+- **CTA trolley poles.** The 4251-4455 cars carry a trolley pole at each end, drawn on their own.
+  Where there is overhead wire (north of the third rail's end, and on the Evanston line when it is
+  built), the trailing pole of each car goes up to the wire; the other stays on its hook. Pole
+  length 4.2 m, base 2.9 m from the car's middle: ASSUMED.

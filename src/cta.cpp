@@ -13,6 +13,7 @@
 // rush hours 3 minutes and 8 cars, midday 5 and 6, evening 8 and 4, night 20 and 2.
 #include "cta.h"
 #include "lettering.h"
+#include "train.h"
 
 const double CAR_L = 14.63, CAR_W = 2.65, CAR_GAP = 0.55, TRUCK_C = 10.26;
 const double FLOOR = 1.02, BELT = 1.92, HEAD = 2.97, EAVE = 3.17, CROWN = 3.74;
@@ -158,11 +159,10 @@ static void car_meshes(int type, Mesh& shell, Mesh& inside) {
     }
     if (type == 0) for (int k = 0; k < 6; k++) bx(mb, V3{-0.22, EAVE + 0.50, -5.2 + k * 2.08 - 0.3}, V3{0.22, EAVE + 0.68, -5.2 + k * 2.08 + 0.3}, scale(roofc, 0.8));      // ventilators
     else {
-        bx(mb, V3{-0.30, EAVE + 0.54, -hs + 1.2}, V3{0.30, EAVE + 0.60, hs - 1.2}, rgb(0.30, 0.26, 0.21));                                                                   // roof boards, and a trolley pole each end, hooked down
-        for (int e = -1; e <= 1; e += 2) {
-            bx(mb, V3{-0.16, EAVE + 0.60, e * 3.6 - 0.2}, V3{0.16, EAVE + 0.74, e * 3.6 + 0.2}, iron);
-            V3 a = {0, EAVE + 0.74, e * 3.6}, b = {0, EAVE + 0.80, e * (hs - 0.2)}, s2 = {0.025, 0, 0}, u = {0, 0.025, 0};
-            mb.quad(a - s2, b - s2, b + s2, a + s2, iron); mb.quad(a + s2, b + s2, b - s2, a - s2, iron); mb.quad(a - u, a + u, b + u, b - u, iron); mb.quad(b - u, b + u, a + u, a - u, iron);
+        bx(mb, V3{-0.30, EAVE + 0.54, -hs + 1.2}, V3{0.30, EAVE + 0.60, hs - 1.2}, rgb(0.30, 0.26, 0.21));                                                                   // roof boards, and at each end
+        for (int e = -1; e <= 1; e += 2) {                  // a trolley base and the hook its pole lies on (the poles are drawn on their own)
+            bx(mb, V3{-0.16, EAVE + 0.60, e * 2.9 - 0.2}, V3{0.16, EAVE + 0.76, e * 2.9 + 0.2}, iron);
+            bx(mb, V3{-0.05, EAVE + 0.60, e * (hs - 0.20) - 0.04}, V3{0.05, EAVE + 0.84, e * (hs - 0.20) + 0.04}, iron);
         }
     }
     for (int e = -1; e <= 1; e += 2) {                      // marker lamps at the roof corners, an anticlimber and coupler below
@@ -251,7 +251,14 @@ static double headway(double clock, int weekday, int* cars) {
 }
 static bool skipStop(double clock, int weekday) { double h = clock / 3600; return weekday != 0 && h >= 6 && h < 19.5; }
 
+bool cta_pole(int type, int end, V3& base, V3& rest, double& fromMid) {
+    if (type == 0) return false;
+    const double hs = CAR_L / 2 - 0.28;
+    base = V3{0, EAVE + 0.80, end * 2.9}; rest = V3{0, EAVE + 0.86, end * (hs - 0.20)}; fromMid = 2.9;
+    return true;
+}
 void cta_init(Cta& c, const RouteData& rd, const SceneData& sc) {
+    c.pole = train_pole_mesh(CTA_POLE_LEN, rgb(0.16, 0.16, 0.16));
     for (int k = 0; k < 2; k++) car_meshes(k, c.car[k], c.inside[k]);
     c.glow[0] = end_glow(false); c.glow[1] = end_glow(true);
     c.on = false; c.nstops = 0;

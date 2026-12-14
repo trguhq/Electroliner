@@ -908,6 +908,7 @@ void sim_step(double dt) {
         traffic_step(*g->traffic, g->crossings, spans, ns, g->clock, t.s, dt);
     }
     cta_step(g->cta, rd, g->clock, weekday_of(g->year, g->dayOfYear), dt);
+    nsl_player(g->nsl, t.s, t.dir, train_len());
     nsl_step(g->nsl, rd, g->clock, weekday_of(g->year, g->dayOfYear), g->dstHours > 0);
     world_update(g->world, t.s, 1);
     float* H = g->hud;
@@ -966,11 +967,20 @@ Placement cta_player_car(const RouteData& rd, int car, int* type) {
 }
 // A raised trolley pole: from its base on the roof (lb, in the body's placement p) up to the
 // wire, which it meets trailing behind; where there is no wire it lies back on its hook (lrest).
-static Placement pole_placement(const Placement& p, V3 lb, V3 lrest, double sBase, int dir, double L) {
+static Placement pole_placement(const Placement& p, V3 lb, V3 lrest, double sBase, int dir, double L, bool raise = true) {
     V3 base = p.o + p.x * lb.x + p.y * lb.y + p.z * lb.z, tip;
-    if (!world_pole_tip(g->world, base, sBase, dir, L, tip)) tip = p.o + p.x * lrest.x + p.y * lrest.y + p.z * lrest.z;
+    if (!raise || !world_pole_tip(g->world, base, sBase, dir, L, tip)) tip = p.o + p.x * lrest.x + p.y * lrest.y + p.z * lrest.z;
     V3 z = normalize(tip - base), x = normalize(cross(p.y, z)), y = cross(z, x);
     return {base, x, y, z};
+}
+// A CTA car's two poles: the one at its trailing end goes up where there is wire (raise), the other
+// stays on its hook. mid is the car's middle along the line.
+static void draw_cta_poles(const View& v, const Placement& p, int type, double mid, int dir, bool raise) {
+    for (int e = -1; e <= 1; e += 2) {
+        V3 b, r; double from;
+        if (!cta_pole(type, e, b, r, from)) return;
+        draw(v, g->cta.pole, pole_placement(p, b, r, mid - dir * from, dir, CTA_POLE_LEN, raise && e > 0), false);
+    }
 }
 static void draw_electro_poles(const View& v, const Train& t, const RouteData& rd) {
     for (int i = 0; i < TRAIN_TRUCKS - 1; i++) {
@@ -1186,6 +1196,7 @@ void sim_draw(int w, int h) {
         ctaP[c] = cta_player_car(rd, c, &ctaT[c]);
         if (inside) continue;
         draw(v, g->cta.inside[ctaT[c]], ctaP[c], false, DRAW_INDOOR); draw(v, g->cta.car[ctaT[c]], ctaP[c], false);
+        draw_cta_poles(v, ctaP[c], ctaT[c], t.s - t.dir * (c * (CTA_CAR_L + CTA_CAR_GAP) + CTA_CAR_L / 2), t.dir, true);
         if (n < 128) items[n++] = {&g->cta.car[ctaT[c]], ctaP[c], length(ctaP[c].o - eye)};
     }
     const bool electro = !g->coachCars && !g->ctaCars;
@@ -1204,7 +1215,8 @@ void sim_draw(int w, int h) {
     for (int k = 0; k < CTA_MAX_TRAINS; k++) {                       // the CTA's trains within sight
         int cars = cta_car_count(g->cta, k);
         if (!cars || m_abs(g->cta.trains[k].s - t.s) > 3500) continue;
-        for (int c = 0; c < cars; c++) { int type; Placement p = cta_car_placement(g->cta, rd, k, c, &type); draw(v, g->cta.inside[type], p, false, DRAW_INDOOR); draw(v, g->cta.car[type], p, false); }
+        for (int c = 0; c < cars; c++) { int type; Placement p = cta_car_placement(g->cta, rd, k, c, &type); draw(v, g->cta.inside[type], p, false, DRAW_INDOOR); draw(v, g->cta.car[type], p, false);
+            if (m_abs(g->cta.trains[k].s - t.s) < 1200) draw_cta_poles(v, p, type, 0, 1, false); }     // on the third rail, both poles down
     }
     for (int k = 0; k < NSL_MAX_TRAINS; k++) {                       // other North Shore trains within sight
         int cars = nsl_car_count(g->nsl, k);
