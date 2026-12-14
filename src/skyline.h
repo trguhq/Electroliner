@@ -15,5 +15,8 @@ struct SkyTier {
 extern const SkyTier SKYLINE[];
 extern const int NSKYLINE;
 const double SKYLINE_GROUND = 180.6;    // m; the level of the Loop's streets
-Mesh skyline_build(V3 anchor);
+const int SKYLINE_MAX = 128;
+int skyline_count();                 // buildings
+V3 skyline_position(int building);   // where one stands, at street level
+Mesh skyline_build(V3 anchor, bool close = false, int building = -1);    // close: the model for when they stand near (every storey's windows, a street front, cornices)
 V3 skyline_centre();

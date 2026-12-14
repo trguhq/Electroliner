@@ -24,6 +24,9 @@ struct RouteData {
     // line; tracks 3, 2 and 1 of the four-track 'L' south of Howard Street.
     const float* trk;
     const float* sb;        // the lateral offset of the line southbound trains take
+    // Round the Loop southbound trains go another way (Wells and Van Buren Streets): for
+    // altS0 < s < altS1 they are on this line instead, nalt points (x, y, z) evenly spaced.
+    int nalt; double altS0, altS1; const float* alt;
 };
 const double TRACK_ABSENT = 900.0;
 const int ROUTE_TRACKS = 3;
@@ -37,6 +40,7 @@ struct Frame { V3 p, t, r, u; };    // position, tangent, right, up
 
 double route_length(const RouteData& rd);
 Frame route_frame(const RouteData& rd, double s);
+bool route_alt_frame(const RouteData& rd, double s, Frame& f);     // the southbound line round the Loop at s, facing the way s grows; false outside it
 double route_ground(const RouteData& rd, double s, int k);
 // 1 on a bridge, falling to 0 over `margin` metres beyond its ends
 double route_bridge_weight(const RouteData& rd, double s, double margin);

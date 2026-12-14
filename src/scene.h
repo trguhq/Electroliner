@@ -4,7 +4,7 @@
 #include "base.h"
 
 enum { ROAD_BRIDGE = 1, ROAD_TUNNEL = 2 };
-enum { ROAD_WATER = 4 };       // kind 0 primary .. 3 residential; 4 is a watercourse, drawn the same way
+enum { ROAD_WATER = 4, ROAD_PATH = 5 };       // 5: a gravel drive or walk in a cemetery or a park;       // kind 0 primary .. 3 residential; 4 is a watercourse, drawn the same way
 struct SceneRoad { int first, n; float width; unsigned char kind, flags; };
 enum { B_HOUSE, B_FLAT, B_APARTMENT, B_STORE, B_INDUSTRIAL, B_GARAGE, B_CIVIC };
 enum { M_MASONRY, M_FRAME, M_STUCCO };
@@ -12,7 +12,7 @@ enum { M_MASONRY, M_FRAME, M_STUCCO };
 // (5 is kept for buildings modelled by hand from photographs or drawings)
 struct SceneBuilding { int first, n; unsigned char type, levels, material, confidence; unsigned short year, seed; };
 struct SceneTree { float x, z; unsigned char size, seed; };                     // size: height in half metres
-enum { STATION_CUT, STATION_GRADE, STATION_MAIN, STATION_STOP, STATION_L, STATION_L_STOP };   // the last two: an 'L' station on the four-track main line, run past or called at;   // the last two are open: s is where the front of a train stands   // local stations closed 3/27/48: platforms in the cut below a street bridge, or beside a crossing
+enum { STATION_CUT, STATION_GRADE, STATION_MAIN, STATION_STOP, STATION_L, STATION_L_STOP, STATION_ALT_STOP };   // ALT_STOP: on the southbound line round the Loop (s is its place along that line);   // the last two: an 'L' station on the four-track main line, run past or called at;   // the last two are open: s is where the front of a train stands   // local stations closed 3/27/48: platforms in the cut below a street bridge, or beside a crossing
 struct SceneOver { double s; float ux, uz; };            // a street carried over our track on a bridge
 struct SceneStation { double s; int kind; const char* name; };
 struct SceneSignal { double s; int number; };          // automatic block signals for our direction
@@ -22,9 +22,13 @@ struct SceneLot { float x, z, ux, uz, hl, hw; unsigned char ncars, seed; };
 struct SceneCrossing { double s; float ux, uz, width; const char* name; };
 // a tower of the high-tension line beside the track; next: the tower its wires run on to (-1: none)
 struct SceneTower { float x, z; int next, sec; };
+// open land with its own look: a cemetery (kind 0) or a park (1), as a polygon of n points (x, z) from first, and its bounds
+struct SceneArea { int first, n, kind; float x0, z0, x1, z1; };     // (kind 2: a pond)
+// a grave marker: 0 a headstone, 1 an obelisk, 2 a pillar, 3 a small mausoleum; h in twentieths of a metre, rot in 256ths of a turn
+struct SceneStone { float x, z; unsigned char type, h, rot; };
 // Other tracks that joined or crossed the route (tools/build_branches.py): a point of one, with its
 // rail height, the point it runs on to (-1 at the end) and the section it is built with.
-// kind: 1 on the steel 'L' structure, 2 a bent stands here.
+// kind: 1 on the steel 'L' structure, 2 a bent stands here, 4 a yard track lying on the ground as it is.
 struct SceneRail { float x, z, y; int next, sec, kind; };
 extern const SceneRail BRANCH_RAILS[]; extern const int NBRANCH_RAILS;
 struct SceneData {
@@ -39,5 +43,7 @@ struct SceneData {
     int novers; const SceneOver* overs;
     const int* lotSec; const SceneLot* lots;
     int ntowers; const SceneTower* towers;
+    int nareas; const SceneArea* areas; const float* apts;
+    const int* stoneSec; const SceneStone* stones;
 };
 extern const SceneData scene_howard_dempster;

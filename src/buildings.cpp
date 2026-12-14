@@ -27,6 +27,7 @@ static void wall(const Ctx& c, P2 a, P2 b, P2 n, double y0, double y1, Col col) 
     c.mb->tri(v, v + 1, v + 2); c.mb->tri(v, v + 2, v + 3);
 }
 static void panel(const Ctx& c, P2 a, P2 d, P2 n, double u0, double u1, double y0, double y1, double out, Col col) {
+    out *= 2.6;        // well clear of the wall behind: at a mile off the depth buffer cannot tell a few centimetres apart
     P2 p = {a.x + d.x * u0 + n.x * out, a.z + d.z * u0 + n.z * out}, q = {a.x + d.x * u1 + n.x * out, a.z + d.z * u1 + n.z * out};
     wall(c, p, q, n, y0, y1, col);
 }

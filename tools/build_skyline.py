@@ -4,7 +4,10 @@
 import os, json, math
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 meta = json.load(open(os.path.join(ROOT, 'build/route_meta.json')))
-data = json.load(open(os.path.join(ROOT, 'data/skyline.json')))
+# the tall buildings of the Loop; large buildings that stood in 1950 and are gone; prominent buildings along the line
+data = []
+for fn in ('data/skyline.json', 'data/demolished.json', 'data/prominent.json'):
+    if os.path.exists(os.path.join(ROOT, fn)): data += json.load(open(os.path.join(ROOT, fn)))
 coslat = math.cos(math.radians(meta['lat0']))
 SHAPES = {'box': 0, 'octagon': 1, 'cylinder': 2, 'pyramid': 3, 'spire': 4, 'dome': 5}
 def col(c): return [max(0, min(255, int(round(float(v) * 255)))) for v in c[:3]]

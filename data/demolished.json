@@ -1,0 +1,2232 @@
+[
+ {
+  "rank": 1,
+  "name": "LaSalle Street Station (1903 head house and platform sheds)",
+  "name_today": "demolished",
+  "address": "S side of W. Van Buren St between LaSalle St and Sherman St (now Financial Pl), 414 S. LaSalle",
+  "lat": 41.87658,
+  "lon": -87.6323,
+  "year": 1903,
+  "year_demolished": 1981,
+  "height_ft_cited": 130,
+  "height_m": 46.0,
+  "top_m": 46.0,
+  "floors": 12,
+  "plan": {
+   "ew_m": 65.5,
+   "ns_m": 48.0,
+   "shape": "rectangle; office floors above the 2-storey base form a U open to the south around the skylit waiting room [estimated]",
+   "note": "Sourced (Railway Age 1901 via chicagology): 215 ft on Van Buren x 156-157 ft deep; then a 45 ft concourse; train shed 578 ft x 210 ft to Harrison St. lat/lon = centre of head house, taken as directly south of the Board of Trade across Van Buren [estimated +/-10 m]. The big arched train shed was demolished in 1934 (railfan sources) and replaced by low platform canopies, so in 1950 only canopies stood behind the head house."
+  },
+  "description": "Frost & Granger. Two-storey grey granite base with a huge central round arch (about 15 m wide) on Van Buren, flanked by rusticated piers; eight to ten storeys of dark red paving brick above with stone quoins and a plain stone cornice; flat roof. Tracks on a viaduct 16 ft above the street. The Loop 'L' on Van Buren ran directly in front of the arch and a footbridge joined the 'L' station to the head house. Photographs (chicagology, WBEZ '40 years ago') show a grimy dark red-brown block, about 11 window bays wide.",
+  "tiers": [
+   {
+    "from_m": 0,
+    "to_m": 13,
+    "ew_m": 65.5,
+    "ns_m": 48,
+    "offset_east_m": 0,
+    "offset_south_m": 0,
+    "shape": "box",
+    "note": "granite base: street floor + track-level waiting room; height [estimated]"
+   },
+   {
+    "from_m": 13,
+    "to_m": 46,
+    "ew_m": 65.5,
+    "ns_m": 18,
+    "offset_east_m": 0,
+    "offset_south_m": -15,
+    "shape": "box",
+    "note": "front office slab on Van Buren, red brick. 1901 design was 130 ft for 10 storeys (sourced); built 12 storeys per Encyclopedia of Chicago, so 46 m [estimated]"
+   },
+   {
+    "from_m": 13,
+    "to_m": 46,
+    "ew_m": 16,
+    "ns_m": 30,
+    "offset_east_m": -24.75,
+    "offset_south_m": 9,
+    "shape": "box",
+    "note": "west wing [estimated]"
+   },
+   {
+    "from_m": 13,
+    "to_m": 46,
+    "ew_m": 16,
+    "ns_m": 30,
+    "offset_east_m": 24.75,
+    "offset_south_m": 9,
+    "shape": "box",
+    "note": "east wing [estimated]"
+   },
+   {
+    "from_m": 13,
+    "to_m": 20,
+    "ew_m": 33.5,
+    "ns_m": 30,
+    "offset_east_m": 0,
+    "offset_south_m": 9,
+    "shape": "box",
+    "note": "waiting-room skylight roof between wings [estimated]"
+   },
+   {
+    "from_m": 0,
+    "to_m": 11,
+    "ew_m": 64,
+    "ns_m": 14,
+    "offset_east_m": 0,
+    "offset_south_m": 31,
+    "shape": "box",
+    "note": "concourse, 45 ft deep (sourced), height [estimated]"
+   },
+   {
+    "from_m": 0,
+    "to_m": 5,
+    "ew_m": 64,
+    "ns_m": 176,
+    "offset_east_m": 0,
+    "offset_south_m": 126,
+    "shape": "box",
+    "note": "track viaduct 16 ft above street, 210 ft x 578 ft (sourced footprint of former shed)"
+   },
+   {
+    "from_m": 5,
+    "to_m": 9.5,
+    "ew_m": 58,
+    "ns_m": 170,
+    "offset_east_m": 0,
+    "offset_south_m": 126,
+    "shape": "box",
+    "note": "platform umbrella canopies after 1934: model as a thin slab or separate strips [estimated]"
+   }
+  ],
+  "colours": {
+   "walls": [
+    0.42,
+    0.25,
+    0.21
+   ],
+   "crown": [
+    0.52,
+    0.5,
+    0.47
+   ],
+   "note": "Dark red paving brick, soot-darkened; grey granite base [0.52,0.50,0.47]; canopies dark grey-green."
+  },
+  "lit_at_night": "Station entrance and windows lit; no floodlighting known.",
+  "distance_from_route_m": 12,
+  "sources": [
+   "https://chicagology.com/skyscrapers/skyscrapers094/",
+   "https://en.wikipedia.org/wiki/LaSalle_Street_Station",
+   "https://encyclopedia.chicagohistory.org/pages/1739.html",
+   "https://towns-and-nature.blogspot.com/2016/01/chicago-il-depot-la-salle-street-station.html",
+   "https://www.wbez.org/stories/40-years-ago-the-end-of-the-line-for-a-storied-train-station/d39848d3-d5ec-43c3-b32e-b758853a9891"
+  ],
+  "confidence": 3
+ },
+ {
+  "rank": 2,
+  "name": "Hotel Sherman (Sherman House, 1911 building and 1925 annex)",
+  "name_today": "demolished",
+  "address": "NW corner of N. Clark St and W. Randolph St, whole Randolph frontage Clark to LaSalle",
+  "lat": 41.88485,
+  "lon": -87.63165,
+  "year": 1911,
+  "year_demolished": 1980,
+  "height_m": 85.0,
+  "top_m": 91,
+  "floors": 23,
+  "plan": {
+   "ew_m": 98.0,
+   "ns_m": 55.0,
+   "shape": "two blocks side by side: 1911 house at the Clark corner, taller 1925 annex at the LaSalle corner",
+   "note": "Sourced: 1911 building 160 ft on Randolph x 181 ft on Clark (Wikipedia/chicagology). Annex footprint assumed equal, filling the rest of the Randolph frontage to LaSalle [estimated]. lat/lon = centre of the combined footprint. Sources disagree on the end: chicagology says the 1911 part was razed in the early 1950s; Wikipedia and Preservation Chicago say the hotel closed 1973 and was demolished 1980. Both parts stood in June 1950."
+  },
+  "description": "Holabird & Roche. 1911 house: 15 storeys with a mansard, raised in 1920 to 17 storeys with the mansard removed; stone base, red-brown brick shaft with terracotta trim, flat cornice. 1925 annex: 23 storeys, similar brick with stone base and a plainer top. Rear (north) walls of common brick faced the Lake Street 'L' across a half block of low buildings, with large painted hotel signs. Roof sign 'HOTEL SHERMAN'.",
+  "tiers": [
+   {
+    "from_m": 0,
+    "to_m": 64,
+    "ew_m": 49,
+    "ns_m": 55,
+    "offset_east_m": 24.5,
+    "offset_south_m": 0,
+    "shape": "box",
+    "note": "1911 house, 17 storeys after 1920 (sourced storeys; originally 115 ft?); height [estimated]"
+   },
+   {
+    "from_m": 0,
+    "to_m": 85,
+    "ew_m": 49,
+    "ns_m": 55,
+    "offset_east_m": -24.5,
+    "offset_south_m": 0,
+    "shape": "box",
+    "note": "1925 annex, 23 storeys (commonly cited); height [estimated]"
+   },
+   {
+    "from_m": 85,
+    "to_m": 91,
+    "ew_m": 14,
+    "ns_m": 12,
+    "offset_east_m": -24.5,
+    "offset_south_m": 0,
+    "shape": "box",
+    "note": "penthouse/water tank housing [estimated]"
+   }
+  ],
+  "colours": {
+   "walls": [
+    0.5,
+    0.31,
+    0.24
+   ],
+   "crown": [
+    0.6,
+    0.56,
+    0.5
+   ],
+   "note": "Red-brown brick; limestone base [0.66,0.63,0.57] to about 12 m."
+  },
+  "lit_at_night": "Vertical and roof signs lit in neon/bulbs; windows.",
+  "distance_from_route_m": 68,
+  "sources": [
+   "https://en.wikipedia.org/wiki/Sherman_House_Hotel",
+   "https://chicagology.com/skyscrapers/skyscrapers082/",
+   "https://www.preservationchicago.org/sherman-house-4th-building-by-holabird-roche-built-1911-1920-closed-1971-demolished-1980"
+  ],
+  "confidence": 2
+ },
+ {
+  "rank": 3,
+  "name": "Grand Central Station (head house, clock tower and train shed)",
+  "name_today": "demolished",
+  "address": "SW corner of W. Harrison St and S. Wells St (201 W. Harrison)",
+  "lat": 41.87364,
+  "lon": -87.63445,
+  "year": 1890,
+  "year_demolished": 1971,
+  "height_ft_cited": 247,
+  "height_m": 75.3,
+  "top_m": 75.3,
+  "floors": 15,
+  "plan": {
+   "ew_m": 69.5,
+   "ns_m": 147.0,
+   "shape": "L-shaped head house (Harrison front + long Wells St wing) with the tower at the street corner and the arched shed in the angle",
+   "note": "Sourced: 228 ft on Harrison x 482 ft on Wells; tower 247 ft, 27 ft square, at the NE corner; shed 555 x 156 x 79 ft (Wikipedia; chicagology gives 560 x 146, tower 236-243 ft). lat/lon = centre of the 228 x 482 ft head-house rectangle whose NE corner is the building line at Harrison & Wells. Depths of the two wings [estimated]."
+  },
+  "description": "S. S. Beman, Norman/Romanesque. Brownstone lower storey, red-brown brick and terracotta above, steep roofs. Square clock tower with four 13 ft dials near the top, arcaded belfry and a pyramidal roof. Arched carriage porch on Harrison. Balloon train shed of steel and glass, a single 119 ft arch span 79 ft high, open at the south end. In 1950 used by B&O, Pere Marquette (C&O), Soo Line and Chicago Great Western; very sooty.",
+  "tiers": [
+   {
+    "from_m": 0,
+    "to_m": 20,
+    "ew_m": 69.5,
+    "ns_m": 24,
+    "offset_east_m": 0,
+    "offset_south_m": -61.5,
+    "shape": "box",
+    "note": "Harrison St front block, 3-4 tall storeys + roof; height and depth [estimated]"
+   },
+   {
+    "from_m": 0,
+    "to_m": 18,
+    "ew_m": 21,
+    "ns_m": 123,
+    "offset_east_m": 24.25,
+    "offset_south_m": 12,
+    "shape": "box",
+    "note": "Wells St wing (waiting room, offices); [estimated]"
+   },
+   {
+    "from_m": 0,
+    "to_m": 14,
+    "ew_m": 47.5,
+    "ns_m": 169,
+    "offset_east_m": -10,
+    "offset_south_m": 35,
+    "shape": "box",
+    "note": "train shed side walls; 156 ft x 555 ft (sourced)"
+   },
+   {
+    "from_m": 14,
+    "to_m": 24,
+    "ew_m": 47.5,
+    "ns_m": 169,
+    "offset_east_m": -10,
+    "offset_south_m": 35,
+    "shape": "box",
+    "note": "shed roof: really a half-cylinder with axis north-south, crown 79 ft / 24 m (sourced); model as a barrel if available"
+   },
+   {
+    "from_m": 0,
+    "to_m": 58,
+    "ew_m": 8.2,
+    "ns_m": 8.2,
+    "offset_east_m": 30.6,
+    "offset_south_m": -69.4,
+    "shape": "box",
+    "note": "clock tower shaft 27 ft square (sourced); eaves height [estimated]"
+   },
+   {
+    "from_m": 58,
+    "to_m": 75.3,
+    "ew_m": 8.2,
+    "ns_m": 8.2,
+    "offset_east_m": 30.6,
+    "offset_south_m": -69.4,
+    "shape": "pyramid",
+    "note": "pyramidal tower roof to 247 ft (sourced)"
+   }
+  ],
+  "colours": {
+   "walls": [
+    0.4,
+    0.27,
+    0.22
+   ],
+   "crown": [
+    0.3,
+    0.29,
+    0.28
+   ],
+   "note": "Brownstone and brown-red brick, soot-darkened. Roofs dark slate; shed roof dark grey metal and glass."
+  },
+  "lit_at_night": "Clock dials lit at night (sourced for the 1890s; assumed in 1950).",
+  "distance_from_route_m": 280,
+  "sources": [
+   "https://en.wikipedia.org/wiki/Grand_Central_Station_(Chicago)",
+   "https://chicagology.com/goldenage/goldenage022/"
+  ],
+  "confidence": 4
+ },
+ {
+  "rank": 4,
+  "name": "Chicago Federal Building and Post Office (1905)",
+  "name_today": "demolished",
+  "address": "Block bounded by Adams, Dearborn, Jackson and Clark",
+  "lat": 41.8788,
+  "lon": -87.63015,
+  "year": 1905,
+  "year_demolished": 1965,
+  "height_ft_cited": 297,
+  "height_m": 90.5,
+  "top_m": 90.5,
+  "floors": 16,
+  "plan": {
+   "ew_m": 97.8,
+   "ns_m": 110.0,
+   "shape": "2-storey base covering the block; 8-storey Greek cross above; octagonal drum and dome over the crossing",
+   "note": "Sourced: base 321 ft x 361 ft, height 297 ft, dome 100 ft above the drum, rotunda 100 ft diameter, 8 floors in the cross + 8 in the drum = 16 (Wikipedia). Which side is 321 and which 361 is assumed from the block (Adams-Jackson is the longer side). lat/lon = block centre (Wikipedia's coordinate is about 80 m too far east)."
+  },
+  "description": "Henry Ives Cobb, Beaux-Arts. Grey Mount Waldo granite. Each arm of the cross ends in a giant Corinthian portico with pediment; the base has rusticated arcades. Octagonal drum with tall windows and corner buttresses, ribbed dome, lantern. The dome was the dominant feature of the south Loop seen from the Van Buren 'L'.",
+  "tiers": [
+   {
+    "from_m": 0,
+    "to_m": 14,
+    "ew_m": 97.8,
+    "ns_m": 110,
+    "offset_east_m": 0,
+    "offset_south_m": 0,
+    "shape": "box",
+    "note": "base, 2 storeys + basement; height [estimated]"
+   },
+   {
+    "from_m": 14,
+    "to_m": 43,
+    "ew_m": 97.8,
+    "ns_m": 30,
+    "offset_east_m": 0,
+    "offset_south_m": 0,
+    "shape": "box",
+    "note": "east-west arm of the cross, to 8 storeys; height and width [estimated]"
+   },
+   {
+    "from_m": 14,
+    "to_m": 43,
+    "ew_m": 30,
+    "ns_m": 110,
+    "offset_east_m": 0,
+    "offset_south_m": 0,
+    "shape": "box",
+    "note": "north-south arm [estimated]"
+   },
+   {
+    "from_m": 43,
+    "to_m": 60,
+    "ew_m": 34,
+    "ns_m": 34,
+    "offset_east_m": 0,
+    "offset_south_m": 0,
+    "shape": "octagon",
+    "note": "drum (8 office floors, sourced); dims [estimated]"
+   },
+   {
+    "from_m": 60,
+    "to_m": 84,
+    "ew_m": 30.5,
+    "ns_m": 30.5,
+    "offset_east_m": 0,
+    "offset_south_m": 0,
+    "shape": "dome",
+    "note": "dome, 100 ft diameter (sourced)"
+   },
+   {
+    "from_m": 84,
+    "to_m": 90.5,
+    "ew_m": 5,
+    "ns_m": 5,
+    "offset_east_m": 0,
+    "offset_south_m": 0,
+    "shape": "cylinder",
+    "note": "lantern to 297 ft (sourced total)"
+   }
+  ],
+  "colours": {
+   "walls": [
+    0.57,
+    0.56,
+    0.53
+   ],
+   "crown": [
+    0.42,
+    0.4,
+    0.33
+   ],
+   "note": "Grey granite, sooty. Dome originally gilt (Wikipedia); by 1950 dull dark bronze-grey assumed."
+  },
+  "lit_at_night": "Not floodlit as far as known.",
+  "distance_from_route_m": 170,
+  "sources": [
+   "https://en.wikipedia.org/wiki/Chicago_Federal_Building",
+   "https://chicagology.com/skyscrapers/skyscrapers017/"
+  ],
+  "confidence": 4
+ },
+ {
+  "rank": 5,
+  "name": "Central Station (Illinois Central, 12th Street)",
+  "name_today": "demolished",
+  "address": "S side of E. Roosevelt Rd about a block east of Michigan Ave (1 Lake Park Place / 135 E. 11th Pl)",
+  "lat": 41.8669,
+  "lon": -87.622,
+  "year": 1893,
+  "year_demolished": 1974,
+  "height_ft_cited": 225,
+  "height_m": 68.6,
+  "top_m": 68.6,
+  "floors": 13,
+  "plan": {
+   "ew_m": 65.0,
+   "ns_m": 54.0,
+   "shape": "9-storey office block with a 13-storey clock tower, a lower gabled waiting-room block spanning the tracks, long train shed to the south",
+   "note": "Sourced (Rand McNally via chicagology): main building 9 storeys 157 ft; tower 13 storeys 225 ft; 212 ft frontage on Lake Park Place x 178 ft deep; shed 140 x 610 ft. Position [estimated +/-40 m] from the street layout; Wikipedia's rounded coordinate (41.8681,-87.6219) falls north of Roosevelt Rd. Which side the office block and tower stood on is from memory of photographs (office block west, tower at its NE corner, waiting room east) [estimated]."
+  },
+  "description": "Bradford L. Gilbert, Romanesque. Milford granite base, buff-brown 'Pompeian' brick with matching terracotta. Round-arched windows, big arched window to the waiting room on the north front, square tower with clock faces and a pyramidal roof with corner turrets. Large 'Illinois Central' roof sign in 1950.",
+  "tiers": [
+   {
+    "from_m": 0,
+    "to_m": 47.9,
+    "ew_m": 30,
+    "ns_m": 54,
+    "offset_east_m": -17.5,
+    "offset_south_m": 0,
+    "shape": "box",
+    "note": "office block, 9 storeys 157 ft (sourced); plan [estimated]"
+   },
+   {
+    "from_m": 0,
+    "to_m": 24,
+    "ew_m": 35,
+    "ns_m": 54,
+    "offset_east_m": 15,
+    "offset_south_m": 0,
+    "shape": "box",
+    "note": "waiting-room block over the tracks; [estimated]"
+   },
+   {
+    "from_m": 24,
+    "to_m": 30,
+    "ew_m": 35,
+    "ns_m": 54,
+    "offset_east_m": 15,
+    "offset_south_m": 0,
+    "shape": "pyramid",
+    "note": "gable/hip roof of waiting room [estimated]"
+   },
+   {
+    "from_m": 0,
+    "to_m": 58,
+    "ew_m": 9.5,
+    "ns_m": 9.5,
+    "offset_east_m": -2,
+    "offset_south_m": -22,
+    "shape": "box",
+    "note": "clock tower shaft [estimated plan]"
+   },
+   {
+    "from_m": 58,
+    "to_m": 68.6,
+    "ew_m": 9.5,
+    "ns_m": 9.5,
+    "offset_east_m": -2,
+    "offset_south_m": -22,
+    "shape": "pyramid",
+    "note": "tower roof to 225 ft (sourced)"
+   },
+   {
+    "from_m": 0,
+    "to_m": 15,
+    "ew_m": 43,
+    "ns_m": 186,
+    "offset_east_m": 15,
+    "offset_south_m": 120,
+    "shape": "box",
+    "note": "train shed 140 x 610 ft (sourced), height [estimated]"
+   }
+  ],
+  "colours": {
+   "walls": [
+    0.5,
+    0.39,
+    0.29
+   ],
+   "crown": [
+    0.32,
+    0.3,
+    0.28
+   ],
+   "note": "Buff-brown brick and granite, soot-darkened; slate roofs."
+  },
+  "lit_at_night": "Clock dial lit (planned so in 1893); neon ILLINOIS CENTRAL sign.",
+  "distance_from_route_m": 390,
+  "sources": [
+   "https://chicagology.com/goldenage/goldenage021/",
+   "https://en.wikipedia.org/wiki/Central_Station_(Chicago_terminal)"
+  ],
+  "confidence": 2
+ },
+ {
+  "rank": 6,
+  "name": "Cable Building",
+  "name_today": "demolished",
+  "address": "SE corner of S. Wabash Ave and E. Jackson Blvd (57 E. Jackson)",
+  "lat": 41.87799,
+  "lon": -87.62587,
+  "year": 1899,
+  "year_demolished": 1961,
+  "height_m": 46.0,
+  "top_m": 46.0,
+  "floors": 10,
+  "plan": {
+   "ew_m": 30.0,
+   "ns_m": 24.0,
+   "shape": "rectangle",
+   "note": "10 storeys sourced; height 151 ft is Skyscraper Center's own estimate. Footprint NOT found: an 1898 notice gives the first lot as 46 ft on Wabash x 90 ft on Jackson; the built block looks larger in photographs, so 30 x 24 m is [estimated]. HABS measured drawings (five sheets) exist at the Library of Congress and would settle it. lat/lon = centre assuming the NW corner is the building line at Wabash & Jackson. Demolished autumn 1960 to 1961 for the CNA addition."
+  },
+  "description": "Holabird & Roche, Chicago School. Steel frame expressed as narrow piers and spandrels with wide Chicago windows; first three storeys almost all glass showrooms; buff-tan brick and terracotta; strong projecting cornice. Stood right against the Wabash 'L'.",
+  "tiers": [
+   {
+    "from_m": 0,
+    "to_m": 44,
+    "ew_m": 30,
+    "ns_m": 24,
+    "offset_east_m": 0,
+    "offset_south_m": 0,
+    "shape": "box",
+    "note": "main block"
+   },
+   {
+    "from_m": 44,
+    "to_m": 46,
+    "ew_m": 31.5,
+    "ns_m": 25.5,
+    "offset_east_m": 0,
+    "offset_south_m": 0,
+    "shape": "box",
+    "note": "cornice slab [estimated]"
+   }
+  ],
+  "colours": {
+   "walls": [
+    0.66,
+    0.58,
+    0.46
+   ],
+   "crown": [
+    0.6,
+    0.53,
+    0.42
+   ],
+   "note": "Tan brick and terracotta, sooty."
+  },
+  "lit_at_night": "Shop windows only.",
+  "distance_from_route_m": 12,
+  "sources": [
+   "https://chicagology.com/goldenage/goldenage150/",
+   "https://www.preservationchicago.org/cable-building-chicago-by-holabird-roche-built-1899-demolished-1961/",
+   "https://www.skyscrapercenter.com/building/cable-building/51506"
+  ],
+  "confidence": 2
+ },
+ {
+  "rank": 7,
+  "name": "Isabella Building",
+  "name_today": "demolished",
+  "address": "21 E. Van Buren St, south side, mid-block between State St and Wabash Ave",
+  "lat": 41.87669,
+  "lon": -87.627,
+  "year": 1893,
+  "year_demolished": 2004,
+  "height_ft_cited": 165,
+  "height_m": 50.3,
+  "top_m": 50.3,
+  "floors": 11,
+  "plan": {
+   "ew_m": 14.0,
+   "ns_m": 23.8,
+   "shape": "narrow rectangle",
+   "note": "Sourced (Rand McNally 1893): 46 ft wide, 78 ft deep, 165 ft high, 11 storeys. Stood at full height in 1950; top five floors burned in 1974 and the six-storey stump was demolished in 2004. lat/lon mid-block [estimated +/-15 m]."
+  },
+  "description": "Jenney & Mundie. Slender steel-framed front of brick and terracotta with copper-clad bay windows running up the facade and a steep gabled/hipped top storey (recalled from photographs) [estimated]. Faced the Van Buren 'L' directly.",
+  "tiers": [
+   {
+    "from_m": 0,
+    "to_m": 44,
+    "ew_m": 14,
+    "ns_m": 23.8,
+    "offset_east_m": 0,
+    "offset_south_m": 0,
+    "shape": "box",
+    "note": "shaft"
+   },
+   {
+    "from_m": 44,
+    "to_m": 50.3,
+    "ew_m": 14,
+    "ns_m": 23.8,
+    "offset_east_m": 0,
+    "offset_south_m": 0,
+    "shape": "pyramid",
+    "note": "steep roof to 165 ft; form [estimated]"
+   }
+  ],
+  "colours": {
+   "walls": [
+    0.56,
+    0.44,
+    0.34
+   ],
+   "crown": [
+    0.33,
+    0.45,
+    0.38
+   ],
+   "note": "Brown-buff brick; copper bays and roof weathered green."
+  },
+  "lit_at_night": "None.",
+  "distance_from_route_m": 12,
+  "sources": [
+   "https://chicagology.com/goldenage152/"
+  ],
+  "confidence": 3
+ },
+ {
+  "rank": 8,
+  "name": "Atlantic Hotel (former Kaiserhof)",
+  "name_today": "demolished",
+  "address": "316 S. Clark St, west side, from mid-block to the NW corner of Clark and Van Buren",
+  "lat": 41.87725,
+  "lon": -87.63122,
+  "year": 1889,
+  "year_demolished": 1971,
+  "height_m": 62.0,
+  "top_m": 62.0,
+  "floors": 18,
+  "plan": {
+   "ew_m": 30.0,
+   "ns_m": 48.0,
+   "shape": "8-storey 1889 block at the Van Buren corner, 18-storey 1915 tower north of it",
+   "note": "Sourced: 1889 building 8 storeys, 100 ft frontage, 110 ft high; 18-storey addition of 1915 at 314-318 S. Clark (Marshall & Fox); a part at the NW corner of Clark & Van Buren came down in 1970 and the 18-storey tower in 1971 (Tribune via chicagology). Which part stood on the corner, depths, and the tower height are [estimated]."
+  },
+  "description": "Old part: brown brick and stone, heavy late-Victorian front. Tower: narrow slab of light brick/terracotta with a classical top. The corner part stood against the Van Buren 'L'.",
+  "tiers": [
+   {
+    "from_m": 0,
+    "to_m": 33.5,
+    "ew_m": 30,
+    "ns_m": 30,
+    "offset_east_m": 0,
+    "offset_south_m": 9,
+    "shape": "box",
+    "note": "1889 block, 110 ft (sourced)"
+   },
+   {
+    "from_m": 0,
+    "to_m": 62,
+    "ew_m": 30,
+    "ns_m": 18,
+    "offset_east_m": 0,
+    "offset_south_m": -15,
+    "shape": "box",
+    "note": "1915 tower, 18 storeys (sourced), height [estimated]"
+   }
+  ],
+  "colours": {
+   "walls": [
+    0.52,
+    0.4,
+    0.31
+   ],
+   "crown": [
+    0.68,
+    0.64,
+    0.56
+   ],
+   "note": "Brown brick old part; tower lighter cream-grey [0.68,0.64,0.56]."
+  },
+  "lit_at_night": "Hotel sign lit.",
+  "distance_from_route_m": 15,
+  "sources": [
+   "https://chicagology.com/goldenage/goldenage099/"
+  ],
+  "confidence": 2
+ },
+ {
+  "rank": 9,
+  "name": "Great Northern Office and Theatre Building",
+  "name_today": "demolished",
+  "address": "20 W. Jackson Blvd, north side of Jackson 100-200 ft east of Dearborn St, through to Quincy St",
+  "lat": 41.87852,
+  "lon": -87.62871,
+  "year": 1896,
+  "year_demolished": 1961,
+  "height_m": 61.0,
+  "top_m": 61.0,
+  "floors": 16,
+  "plan": {
+   "ew_m": 30.5,
+   "ns_m": 50.0,
+   "shape": "two 16-storey slabs (Jackson and Quincy fronts) with the low theatre between",
+   "note": "Sourced (chicagology): lot 100 x 100 ft from Jackson to Quincy immediately east of the hotel; Jackson slab 100 ft wide, 40 ft deep to the 7th storey and 52 ft above; Quincy slab the same; both 16 storeys. The Great Northern HOTEL itself (corner of Dearborn, 1892) was demolished in 1940 and replaced by a one-storey taxpayer, so it is NOT modelled. Whether the Quincy slab (a hotel extension) survived 1940 is not determined; 1961 demolition of the office and theatre building is sourced (Wikipedia). Height [estimated] from the hotel's 185 ft for 14 storeys."
+  },
+  "description": "D. H. Burnham & Co. Light buff-grey brick and terracotta slab with rounded bay windows like the hotel's; Great Northern Theatre marquee on Jackson.",
+  "tiers": [
+   {
+    "from_m": 0,
+    "to_m": 61,
+    "ew_m": 30.5,
+    "ns_m": 14,
+    "offset_east_m": 0,
+    "offset_south_m": 18,
+    "shape": "box",
+    "note": "Jackson St office slab"
+   },
+   {
+    "from_m": 0,
+    "to_m": 61,
+    "ew_m": 30.5,
+    "ns_m": 14,
+    "offset_east_m": 0,
+    "offset_south_m": -18,
+    "shape": "box",
+    "note": "Quincy St slab; survival to 1950 not verified"
+   },
+   {
+    "from_m": 0,
+    "to_m": 22,
+    "ew_m": 30.5,
+    "ns_m": 22,
+    "offset_east_m": 0,
+    "offset_south_m": 0,
+    "shape": "box",
+    "note": "theatre between [estimated height]"
+   }
+  ],
+  "colours": {
+   "walls": [
+    0.6,
+    0.55,
+    0.47
+   ],
+   "crown": [
+    0.55,
+    0.5,
+    0.43
+   ],
+   "note": "Buff-grey brick, sooty."
+  },
+  "lit_at_night": "Theatre marquee lit.",
+  "distance_from_route_m": 150,
+  "sources": [
+   "https://chicagology.com/goldenage/goldenage004/",
+   "https://en.wikipedia.org/wiki/Great_Northern_Hotel_(Chicago)"
+  ],
+  "confidence": 2
+ },
+ {
+  "rank": 10,
+  "name": "Republic Building",
+  "name_today": "demolished",
+  "address": "209 S. State St, SE corner of State and Adams",
+  "lat": 41.87916,
+  "lon": -87.62735,
+  "year": 1905,
+  "year_demolished": 1961,
+  "height_ft_cited": 270,
+  "height_m": 82.3,
+  "top_m": 82.3,
+  "floors": 19,
+  "plan": {
+   "ew_m": 44.2,
+   "ns_m": 30.5,
+   "shape": "rectangle",
+   "note": "Sourced: 100 ft on State x 145 ft on Adams (Brickbuilder 1904); 12 storeys / 195 ft in 1905, raised to 19 storeys / 270 ft in 1909 (HABS record il0040 at the Library of Congress); razed early 1961."
+  },
+  "description": "Holabird & Roche, Chicago School. White/cream glazed terracotta, very wide Chicago windows between thin piers, two-storey glass shopfront base, slim cornice. East end about 75 m from the Wabash 'L'.",
+  "tiers": [
+   {
+    "from_m": 0,
+    "to_m": 82.3,
+    "ew_m": 44.2,
+    "ns_m": 30.5,
+    "offset_east_m": 0,
+    "offset_south_m": 0,
+    "shape": "box",
+    "note": "single prism, 270 ft (sourced)"
+   }
+  ],
+  "colours": {
+   "walls": [
+    0.8,
+    0.78,
+    0.72
+   ],
+   "crown": [
+    0.8,
+    0.78,
+    0.72
+   ],
+   "note": "Cream-white enamelled terracotta, somewhat sooty."
+  },
+  "lit_at_night": "Shop windows.",
+  "distance_from_route_m": 75,
+  "sources": [
+   "https://chicagology.com/skyscrapers/skyscrapers088/",
+   "https://tile.loc.gov/storage-services/master/pnp/habshaer/il/il0000/il0040/data/il0040data.pdf",
+   "https://www.preservationchicago.org/republic-building-chicago-by-holabird-roche-built-1902-to-1905-demolished-in-1961/"
+  ],
+  "confidence": 4
+ },
+ {
+  "rank": 11,
+  "name": "Pullman Building",
+  "name_today": "demolished",
+  "address": "SW corner of S. Michigan Ave and E. Adams St (79 E. Adams)",
+  "lat": 41.87914,
+  "lon": -87.625,
+  "year": 1884,
+  "year_demolished": 1956,
+  "height_ft_cited": 162,
+  "height_m": 38.1,
+  "top_m": 49.4,
+  "floors": 10,
+  "plan": {
+   "ew_m": 51.5,
+   "ns_m": 36.6,
+   "shape": "U open to the north (court on Adams) [estimated], round tower at the street corner",
+   "note": "Sourced (Rand McNally via chicagology): 169 ft on Adams x 120 ft on Michigan; 10 storeys 125 ft; tower 162 ft. Rand McNally calls it the 'northwest tower'; photographs show the round turreted tower at the Michigan/Adams (NE) corner, used here [estimated]. Demolition year 1956 (chicagology header says 1958, which is the year the Borg-Warner Building opened)."
+  },
+  "description": "S. S. Beman. Rock-faced red-brown granite lower storeys, dark red pressed brick and terracotta above; a picturesque roofline of gables, dormers, turrets and chimneys; arched court entrance on Adams.",
+  "tiers": [
+   {
+    "from_m": 0,
+    "to_m": 38.1,
+    "ew_m": 51.5,
+    "ns_m": 36.6,
+    "offset_east_m": 0,
+    "offset_south_m": 0,
+    "shape": "box",
+    "note": "main mass, 125 ft (sourced); ignore the court at this scale"
+   },
+   {
+    "from_m": 38.1,
+    "to_m": 43,
+    "ew_m": 51.5,
+    "ns_m": 36.6,
+    "offset_east_m": 0,
+    "offset_south_m": 0,
+    "shape": "pyramid",
+    "note": "steep roofs and gables [estimated]"
+   },
+   {
+    "from_m": 0,
+    "to_m": 44,
+    "ew_m": 7,
+    "ns_m": 7,
+    "offset_east_m": 22.2,
+    "offset_south_m": -14.8,
+    "shape": "cylinder",
+    "note": "round corner tower"
+   },
+   {
+    "from_m": 44,
+    "to_m": 49.4,
+    "ew_m": 7,
+    "ns_m": 7,
+    "offset_east_m": 22.2,
+    "offset_south_m": -14.8,
+    "shape": "spire",
+    "note": "conical tower roof to 162 ft (sourced)"
+   }
+  ],
+  "colours": {
+   "walls": [
+    0.45,
+    0.25,
+    0.2
+   ],
+   "crown": [
+    0.3,
+    0.28,
+    0.27
+   ],
+   "note": "Dark red brick and brown granite, soot-darkened; slate roofs."
+  },
+  "lit_at_night": "None.",
+  "distance_from_route_m": 75,
+  "sources": [
+   "https://chicagology.com/goldenage/goldenage067/",
+   "https://pullman-museum.org/theCompany/pullmanBuilding.html",
+   "https://www.archiseek.com/?p=8566"
+  ],
+  "confidence": 3
+ },
+ {
+  "rank": 12,
+  "name": "Columbus Memorial Building",
+  "name_today": "demolished",
+  "address": "31 N. State St, SE corner of State and Washington",
+  "lat": 41.88296,
+  "lon": -87.62745,
+  "year": 1893,
+  "year_demolished": 1959,
+  "height_ft_cited": 251,
+  "height_m": 58.0,
+  "top_m": 76.5,
+  "floors": 14,
+  "plan": {
+   "ew_m": 27.4,
+   "ns_m": 30.5,
+   "shape": "rectangle with a 33 ft light shaft at the SE corner; octagonal domed tower on the roof",
+   "note": "Sourced (chicagology/Rand McNally): 100 ft on State x 90 ft on Washington; 14 storeys; 251 ft to the top of the tower. Roof height and tower dims [estimated] from photographs."
+  },
+  "description": "W. W. Boyington. Bronze and mosaic two-storey shopfront, brown terracotta and brick above with five tiers of bay windows from the 3rd to the 12th storey, heavy cornices over the 11th and top storeys, tile roof, and an octagonal lantern tower with a dome that carried a globe. Bronze Columbus statue in a niche over the State St entrance.",
+  "tiers": [
+   {
+    "from_m": 0,
+    "to_m": 58,
+    "ew_m": 27.4,
+    "ns_m": 30.5,
+    "offset_east_m": 0,
+    "offset_south_m": 0,
+    "shape": "box",
+    "note": "main block; height to roof [estimated]"
+   },
+   {
+    "from_m": 58,
+    "to_m": 68,
+    "ew_m": 9,
+    "ns_m": 9,
+    "offset_east_m": 0,
+    "offset_south_m": 0,
+    "shape": "octagon",
+    "note": "tower drum [estimated]"
+   },
+   {
+    "from_m": 68,
+    "to_m": 74,
+    "ew_m": 9,
+    "ns_m": 9,
+    "offset_east_m": 0,
+    "offset_south_m": 0,
+    "shape": "dome",
+    "note": "dome [estimated]"
+   },
+   {
+    "from_m": 74,
+    "to_m": 76.5,
+    "ew_m": 1.5,
+    "ns_m": 1.5,
+    "offset_east_m": 0,
+    "offset_south_m": 0,
+    "shape": "spire",
+    "note": "finial/globe to 251 ft (sourced)"
+   }
+  ],
+  "colours": {
+   "walls": [
+    0.47,
+    0.36,
+    0.27
+   ],
+   "crown": [
+    0.36,
+    0.4,
+    0.35
+   ],
+   "note": "Brown terracotta and brick; tower dark green-grey."
+  },
+  "lit_at_night": "Dome reportedly lit in the 1890s; 1950 state unknown.",
+  "distance_from_route_m": 85,
+  "sources": [
+   "https://chicagology.com/goldenage/goldenage128/",
+   "https://www.urbanremainschicago.com/news-and-events/2018/01/10/shedding-light-on-long-forgotten-artifacts-rescued-from-the-non-extant-columbus-memorial-building-1893/"
+  ],
+  "confidence": 3
+ },
+ {
+  "rank": 13,
+  "name": "Chicago Stock Exchange Building",
+  "name_today": "demolished",
+  "address": "30 N. LaSalle St, SW corner of LaSalle and Washington",
+  "lat": 41.88285,
+  "lon": -87.63274,
+  "year": 1894,
+  "year_demolished": 1972,
+  "height_ft_cited": 172.5,
+  "height_m": 52.6,
+  "top_m": 52.6,
+  "floors": 13,
+  "plan": {
+   "ew_m": 30.5,
+   "ns_m": 54.9,
+   "shape": "rectangle with two light courts on the west (alley) side",
+   "note": "Sourced: 100 ft on Washington x 180 ft on LaSalle; 13 storeys; roof 172.5 ft above the sidewalk (Tribune 1893 via chicagology)."
+  },
+  "description": "Adler & Sullivan. Cream-buff terracotta. Two-storey arcade at floors 2-3 over the base with the great entrance arch on LaSalle; floors 4-12 alternate flat Chicago windows with projecting rounded bays; a colonnaded top storey under a bold flat cornice.",
+  "tiers": [
+   {
+    "from_m": 0,
+    "to_m": 51,
+    "ew_m": 30.5,
+    "ns_m": 54.9,
+    "offset_east_m": 0,
+    "offset_south_m": 0,
+    "shape": "box",
+    "note": "main block"
+   },
+   {
+    "from_m": 51,
+    "to_m": 52.6,
+    "ew_m": 33,
+    "ns_m": 57.5,
+    "offset_east_m": 0,
+    "offset_south_m": 0,
+    "shape": "box",
+    "note": "cornice slab projecting about 1.2 m [estimated]"
+   }
+  ],
+  "colours": {
+   "walls": [
+    0.72,
+    0.66,
+    0.54
+   ],
+   "crown": [
+    0.7,
+    0.64,
+    0.52
+   ],
+   "note": "Buff terracotta, sooty in 1950."
+  },
+  "lit_at_night": "None.",
+  "distance_from_route_m": 81,
+  "sources": [
+   "https://en.wikipedia.org/wiki/Chicago_Stock_Exchange_Building",
+   "https://chicagology.com/goldenage/goldenage148/"
+  ],
+  "confidence": 4
+ },
+ {
+  "rank": 14,
+  "name": "Hotel LaSalle",
+  "name_today": "demolished",
+  "address": "NW corner of N. LaSalle St and W. Madison St",
+  "lat": 41.88234,
+  "lon": -87.63286,
+  "year": 1909,
+  "year_demolished": 1976,
+  "height_ft_cited": 260,
+  "height_m": 80.5,
+  "top_m": 80.5,
+  "floors": 22,
+  "plan": {
+   "ew_m": 49.4,
+   "ns_m": 54.3,
+   "shape": "rectangle; light courts above the base opening east/west [estimated]",
+   "note": "Sourced: 178 ft on LaSalle x 162 ft on Madison; 22 storeys; 260 ft sidewalk to roof cresting (Examiner 1909); 80.47 m (Wikipedia)."
+  },
+  "description": "Holabird & Roche, French Beaux-Arts. Limestone base of three storeys, red brick shaft with stone quoins and balconies, then a two-storey stone crown and a tall green copper-and-slate mansard with dormers. Rebuilt inside after the 1946 fire; exterior unchanged.",
+  "tiers": [
+   {
+    "from_m": 0,
+    "to_m": 14,
+    "ew_m": 49.4,
+    "ns_m": 54.3,
+    "offset_east_m": 0,
+    "offset_south_m": 0,
+    "shape": "box",
+    "note": "limestone base [estimated height]"
+   },
+   {
+    "from_m": 14,
+    "to_m": 66,
+    "ew_m": 49.4,
+    "ns_m": 54.3,
+    "offset_east_m": 0,
+    "offset_south_m": 0,
+    "shape": "box",
+    "note": "brick shaft"
+   },
+   {
+    "from_m": 66,
+    "to_m": 80.5,
+    "ew_m": 47,
+    "ns_m": 52,
+    "offset_east_m": 0,
+    "offset_south_m": 0,
+    "shape": "box",
+    "note": "mansard storeys; draw with sloped faces if possible"
+   }
+  ],
+  "colours": {
+   "walls": [
+    0.52,
+    0.29,
+    0.22
+   ],
+   "crown": [
+    0.33,
+    0.42,
+    0.36
+   ],
+   "note": "Red brick, limestone trim [0.68,0.65,0.58]; mansard grey-green."
+  },
+  "lit_at_night": "Roof sign and entrance canopy lit.",
+  "distance_from_route_m": 62,
+  "sources": [
+   "https://en.wikipedia.org/wiki/La_Salle_Hotel",
+   "https://chicagology.com/skyscrapers/skyscrapers080/"
+  ],
+  "confidence": 4
+ },
+ {
+  "rank": 15,
+  "name": "Chicago Mercantile Exchange Building (1927)",
+  "name_today": "demolished",
+  "address": "110 N. Franklin St, NW corner of Franklin and Washington",
+  "lat": 41.88344,
+  "lon": -87.63577,
+  "year": 1927,
+  "year_demolished": 2003,
+  "height_m": 72.0,
+  "top_m": 72.0,
+  "floors": 17,
+  "plan": {
+   "ew_m": 55.0,
+   "ns_m": 30.5,
+   "shape": "rectangle",
+   "note": "Year, architect (Alfred S. Alschuler) and 2003 demolition sourced (Wikipedia, Alfred S. Alschuler). Storeys (17), footprint and height are from memory, not confirmed online [estimated]. One source gives the address as 100 N. Franklin."
+  },
+  "description": "Limestone-faced lower storeys with tall round-arched windows lighting the trading floor, tan brick office shaft above, shallow setback at the top with stone trim.",
+  "tiers": [
+   {
+    "from_m": 0,
+    "to_m": 20,
+    "ew_m": 55,
+    "ns_m": 30.5,
+    "offset_east_m": 0,
+    "offset_south_m": 0,
+    "shape": "box",
+    "note": "stone base with trading-floor arches [estimated]"
+   },
+   {
+    "from_m": 20,
+    "to_m": 66,
+    "ew_m": 55,
+    "ns_m": 30.5,
+    "offset_east_m": 0,
+    "offset_south_m": 0,
+    "shape": "box",
+    "note": "brick shaft [estimated]"
+   },
+   {
+    "from_m": 66,
+    "to_m": 72,
+    "ew_m": 45,
+    "ns_m": 24,
+    "offset_east_m": 0,
+    "offset_south_m": 0,
+    "shape": "box",
+    "note": "set-back top storeys [estimated]"
+   }
+  ],
+  "colours": {
+   "walls": [
+    0.6,
+    0.52,
+    0.42
+   ],
+   "crown": [
+    0.68,
+    0.65,
+    0.58
+   ],
+   "note": "Tan-brown brick; limestone base [0.68,0.65,0.58]."
+  },
+  "lit_at_night": "None known.",
+  "distance_from_route_m": 127,
+  "sources": [
+   "https://en.wikipedia.org/wiki/Alfred_S._Alschuler",
+   "https://www.loc.gov/item/il0099"
+  ],
+  "confidence": 2
+ },
+ {
+  "rank": 16,
+  "name": "Schiller Building / Garrick Theater",
+  "name_today": "demolished",
+  "address": "64 W. Randolph St, north side between Dearborn and Clark",
+  "lat": 41.88485,
+  "lon": -87.6303,
+  "year": 1892,
+  "year_demolished": 1961,
+  "height_m": 66.0,
+  "top_m": 66.0,
+  "floors": 17,
+  "plan": {
+   "ew_m": 24.4,
+   "ns_m": 55.0,
+   "shape": "deep narrow lot: 9-storey body with a 17-storey central tower on the Randolph front",
+   "note": "Sourced: 17 storeys, razed early 1961 (Tribune via chicagology; Wikipedia). Lot 80 x 180 ft and height about 217 ft are from memory of Randall/HABS, not re-verified [estimated]. lat/lon from the address number [+/-15 m]."
+  },
+  "description": "Adler & Sullivan. Brown-buff terracotta. Loggia over the theatre entrance at the 2nd floor; the tower rises between two 9-storey shoulders, with an arcade under a deep overhanging cornice and a small square cupola on top. In 1950 a television studio/cinema with a large vertical GARRICK sign; very dirty.",
+  "tiers": [
+   {
+    "from_m": 0,
+    "to_m": 36,
+    "ew_m": 24.4,
+    "ns_m": 55,
+    "offset_east_m": 0,
+    "offset_south_m": 0,
+    "shape": "box",
+    "note": "9-storey body [estimated height]"
+   },
+   {
+    "from_m": 36,
+    "to_m": 60,
+    "ew_m": 12.5,
+    "ns_m": 28,
+    "offset_east_m": 0,
+    "offset_south_m": -13.5,
+    "shape": "box",
+    "note": "tower, front part of the lot [estimated]"
+   },
+   {
+    "from_m": 60,
+    "to_m": 62,
+    "ew_m": 14.5,
+    "ns_m": 30,
+    "offset_east_m": 0,
+    "offset_south_m": -13.5,
+    "shape": "box",
+    "note": "overhanging cornice [estimated]"
+   },
+   {
+    "from_m": 62,
+    "to_m": 66,
+    "ew_m": 6,
+    "ns_m": 6,
+    "offset_east_m": 0,
+    "offset_south_m": -20,
+    "shape": "box",
+    "note": "cupola [estimated]"
+   }
+  ],
+  "colours": {
+   "walls": [
+    0.47,
+    0.4,
+    0.31
+   ],
+   "crown": [
+    0.44,
+    0.38,
+    0.3
+   ],
+   "note": "Brown terracotta, heavily sooted."
+  },
+  "lit_at_night": "GARRICK vertical sign and marquee lit.",
+  "distance_from_route_m": 68,
+  "sources": [
+   "https://chicagology.com/goldenage/goldenage025/",
+   "https://en.wikipedia.org/wiki/Garrick_Theater_(Chicago)"
+  ],
+  "confidence": 3
+ },
+ {
+  "rank": 17,
+  "name": "Unity Building",
+  "name_today": "demolished",
+  "address": "127 N. Dearborn St, east side between Washington and Randolph",
+  "lat": 41.8839,
+  "lon": -87.629,
+  "year": 1892,
+  "year_demolished": 1989,
+  "height_ft_cited": 210,
+  "height_m": 64.0,
+  "top_m": 64.0,
+  "floors": 16,
+  "plan": {
+   "ew_m": 45.7,
+   "ns_m": 24.4,
+   "shape": "rectangle with a light court [not modelled]",
+   "note": "Sourced (Rand McNally via chicagology): 80 ft frontage, 150 ft deep, 210 ft high, 16 storeys and basement (17 by some counts). Known for leaning out of plumb."
+  },
+  "description": "Clinton J. Warren. Red granite for the first three storeys, yellow-buff pressed brick above, round-arched entrance, plain cornice.",
+  "tiers": [
+   {
+    "from_m": 0,
+    "to_m": 64,
+    "ew_m": 45.7,
+    "ns_m": 24.4,
+    "offset_east_m": 0,
+    "offset_south_m": 0,
+    "shape": "box",
+    "note": "single prism, 210 ft (sourced)"
+   }
+  ],
+  "colours": {
+   "walls": [
+    0.66,
+    0.58,
+    0.42
+   ],
+   "crown": [
+    0.62,
+    0.55,
+    0.4
+   ],
+   "note": "Yellow-buff brick, sooty; granite base [0.50,0.36,0.32]."
+  },
+  "lit_at_night": "None.",
+  "distance_from_route_m": 200,
+  "sources": [
+   "https://chicagology.com/goldenage/goldenage168/",
+   "https://en.wikipedia.org/wiki/Unity_Building_(Chicago)"
+  ],
+  "confidence": 4
+ },
+ {
+  "rank": 18,
+  "name": "City Hall Square Building",
+  "name_today": "demolished",
+  "address": "139 N. Clark St, east side between Washington and Randolph (now Daley Center block)",
+  "lat": 41.8841,
+  "lon": -87.63064,
+  "year": 1912,
+  "year_demolished": 1965,
+  "height_ft_cited": 259,
+  "height_m": 78.9,
+  "top_m": 78.9,
+  "floors": 21,
+  "plan": {
+   "ew_m": 21.3,
+   "ns_m": 33.8,
+   "shape": "slab along Clark St with an open court behind",
+   "note": "Sourced: 259 ft, 21 floors (Wikipedia); 111 ft on Clark x 70 ft deep, court behind 111 x 90 ft (chicagology). Chicagology gives 1962 for the end; Wikipedia 1965."
+  },
+  "description": "C. A. Eckstorm. Polished granite at the street, blue Bedford limestone to the 4th floor, light terracotta/brick shaft, classical top. The Erlanger (Palace) theatre entrance was in the south part.",
+  "tiers": [
+   {
+    "from_m": 0,
+    "to_m": 78.9,
+    "ew_m": 21.3,
+    "ns_m": 33.8,
+    "offset_east_m": 0,
+    "offset_south_m": 0,
+    "shape": "box",
+    "note": "slab, 259 ft (sourced)"
+   }
+  ],
+  "colours": {
+   "walls": [
+    0.72,
+    0.7,
+    0.64
+   ],
+   "crown": [
+    0.72,
+    0.7,
+    0.64
+   ],
+   "note": "Light grey-cream, sooty."
+  },
+  "lit_at_night": "Theatre marquee.",
+  "distance_from_route_m": 190,
+  "sources": [
+   "https://en.wikipedia.org/wiki/City_Hall_Square_Building",
+   "https://chicagology.com/skyscrapers/skyscrapers012/"
+  ],
+  "confidence": 4
+ },
+ {
+  "rank": 19,
+  "name": "John Crerar Library",
+  "name_today": "demolished",
+  "address": "86 E. Randolph St, NW corner of Michigan Ave and Randolph",
+  "lat": 41.88478,
+  "lon": -87.62492,
+  "year": 1920,
+  "year_demolished": 1981,
+  "height_m": 62.0,
+  "top_m": 62.0,
+  "floors": 16,
+  "plan": {
+   "ew_m": 39.0,
+   "ns_m": 41.0,
+   "shape": "rectangle",
+   "note": "Sourced: 16 storeys, Holabird & Roche, opened 1920-21, NW corner (Wikipedia, IIT building history). Footprint and height [estimated]; demolition about 1981-82 after the library left (site became 150 N. Michigan, 1984) - exact year not confirmed."
+  },
+  "description": "Grey limestone shaft with a three-storey base, regular windows and an arcaded top storey under a modest cornice (from photographs, Chicago History Museum 1964 view).",
+  "tiers": [
+   {
+    "from_m": 0,
+    "to_m": 62,
+    "ew_m": 39,
+    "ns_m": 41,
+    "offset_east_m": 0,
+    "offset_south_m": 0,
+    "shape": "box",
+    "note": "single prism [estimated]"
+   }
+  ],
+  "colours": {
+   "walls": [
+    0.68,
+    0.66,
+    0.6
+   ],
+   "crown": [
+    0.66,
+    0.64,
+    0.58
+   ],
+   "note": "Grey limestone, sooty."
+  },
+  "lit_at_night": "None.",
+  "distance_from_route_m": 70,
+  "sources": [
+   "https://en.wikipedia.org/wiki/John_Crerar_Library",
+   "https://buildinghistory.iit.edu/buildings/galvin",
+   "https://images.chicagohistory.org/asset/49079"
+  ],
+  "confidence": 2
+ },
+ {
+  "rank": 20,
+  "name": "First National Bank Building (1903)",
+  "name_today": "demolished",
+  "address": "38 S. Dearborn St, NW corner of Dearborn and Monroe",
+  "lat": 41.88106,
+  "lon": -87.62996,
+  "year": 1903,
+  "year_demolished": 1970,
+  "height_m": 73.0,
+  "top_m": 73.0,
+  "floors": 17,
+  "plan": {
+   "ew_m": 70.4,
+   "ns_m": 58.4,
+   "shape": "hollow rectangle around a 60 x 90 ft interior court",
+   "note": "Sourced (chicagology): 191 ft 8 in on Dearborn x 231 ft on Monroe; 16 storeys (17 by later counts); granite exterior; interior court 60 x 90 ft; three bank storeys 60 ft high. Height [estimated]."
+  },
+  "description": "D. H. Burnham & Co. Grey granite; three-storey colonnaded bank base; plain shaft from the 4th to the 14th storey; arcade through the 15th-16th storeys under a Corinthian cornice.",
+  "tiers": [
+   {
+    "from_m": 0,
+    "to_m": 18.3,
+    "ew_m": 70.4,
+    "ns_m": 58.4,
+    "offset_east_m": 0,
+    "offset_south_m": 0,
+    "shape": "box",
+    "note": "bank base 60 ft (sourced)"
+   },
+   {
+    "from_m": 18.3,
+    "to_m": 73,
+    "ew_m": 70.4,
+    "ns_m": 58.4,
+    "offset_east_m": 0,
+    "offset_south_m": 0,
+    "shape": "box",
+    "note": "shaft and arcade; court ignored at this scale; height [estimated]"
+   }
+  ],
+  "colours": {
+   "walls": [
+    0.6,
+    0.59,
+    0.56
+   ],
+   "crown": [
+    0.6,
+    0.59,
+    0.56
+   ],
+   "note": "Grey granite."
+  },
+  "lit_at_night": "None.",
+  "distance_from_route_m": 315,
+  "sources": [
+   "https://chicagology.com/skyscrapers061/"
+  ],
+  "confidence": 3
+ },
+ {
+  "rank": 21,
+  "name": "The Fair (department store)",
+  "name_today": "demolished",
+  "address": "NW corner of State and Adams, Adams frontage from State to Dearborn",
+  "lat": 41.87976,
+  "lon": -87.62863,
+  "year": 1897,
+  "year_demolished": 1984,
+  "height_m": 50.0,
+  "top_m": 50.0,
+  "floors": 11,
+  "plan": {
+   "ew_m": 107.0,
+   "ns_m": 58.0,
+   "shape": "rectangle, north side on the alley (Marble Place)",
+   "note": "Sourced (chicagology): built in sections 1891-97; 190 ft on Dearborn (and State) x the whole Adams frontage (about 350 ft). Storeys given as 9 in 1897, 11 later; height [estimated]. Still The Fair in 1950 (Montgomery Ward from 1963, re-clad 1965, demolished 1984)."
+  },
+  "description": "W. L. B. Jenney & Mundie. Regular steel-cage front of terracotta and brick with wide windows, tall glazed shopfront base, flat cornice.",
+  "tiers": [
+   {
+    "from_m": 0,
+    "to_m": 50,
+    "ew_m": 107,
+    "ns_m": 58,
+    "offset_east_m": 0,
+    "offset_south_m": 0,
+    "shape": "box",
+    "note": "single block [estimated height]"
+   }
+  ],
+  "colours": {
+   "walls": [
+    0.6,
+    0.54,
+    0.45
+   ],
+   "crown": [
+    0.58,
+    0.52,
+    0.44
+   ],
+   "note": "Grey-brown terracotta and brick, sooty."
+  },
+  "lit_at_night": "Show windows and THE FAIR signs.",
+  "distance_from_route_m": 150,
+  "sources": [
+   "https://chicagology.com/goldenage/goldenage017/"
+  ],
+  "confidence": 3
+ },
+ {
+  "rank": 22,
+  "name": "Tribune Building (1902; 7 South Dearborn)",
+  "name_today": "demolished",
+  "address": "SE corner of Dearborn and Madison",
+  "lat": 41.8817,
+  "lon": -87.62905,
+  "year": 1902,
+  "year_demolished": 2000,
+  "height_m": 70.0,
+  "top_m": 70.0,
+  "floors": 17,
+  "plan": {
+   "ew_m": 36.6,
+   "ns_m": 43.9,
+   "shape": "rectangle",
+   "note": "Sourced (chicagology): 144 ft on Dearborn x 120 ft on Madison; life span 1902-2000 (cleared for the unbuilt 7 South Dearborn tower). 17 storeys and height are from memory [estimated]. Used by the Tribune until 1925; office building in 1950."
+  },
+  "description": "Holabird & Roche. Polished granite and stone base, red-brown brick shaft with terracotta trim, heavy cornice.",
+  "tiers": [
+   {
+    "from_m": 0,
+    "to_m": 70,
+    "ew_m": 36.6,
+    "ns_m": 43.9,
+    "offset_east_m": 0,
+    "offset_south_m": 0,
+    "shape": "box",
+    "note": "single prism [estimated height]"
+   }
+  ],
+  "colours": {
+   "walls": [
+    0.52,
+    0.35,
+    0.27
+   ],
+   "crown": [
+    0.55,
+    0.45,
+    0.36
+   ],
+   "note": "Red-brown brick, sooty."
+  },
+  "lit_at_night": "None.",
+  "distance_from_route_m": 240,
+  "sources": [
+   "https://chicagology.com/skyscrapers/skyscrapers056/"
+  ],
+  "confidence": 2
+ },
+ {
+  "rank": 23,
+  "name": "Wirt Dexter Building",
+  "name_today": "demolished",
+  "address": "630 S. Wabash Ave, west side between Harrison and Balbo, backing on the 'L' alley",
+  "lat": 41.8736,
+  "lon": -87.62664,
+  "year": 1887,
+  "year_demolished": 2006,
+  "height_m": 26.0,
+  "top_m": 26.0,
+  "floors": 6,
+  "plan": {
+   "ew_m": 49.0,
+   "ns_m": 24.0,
+   "shape": "rectangle running back from Wabash to the alley",
+   "note": "Sourced: Adler & Sullivan 1887, six storeys, destroyed by fire in October 2006 (Wikipedia; fire began from torches cutting up a boiler). Footprint about 80 x 160 ft and height are [estimated]. The South Side 'L' runs in the alley immediately behind."
+  },
+  "description": "Six-storey loft, granite and brick front on Wabash with a central vertical window group between plain piers; rear wall to the alley was unusual: perforated iron beams carried on exposed columns (from the landmark description).",
+  "tiers": [
+   {
+    "from_m": 0,
+    "to_m": 26,
+    "ew_m": 49,
+    "ns_m": 24,
+    "offset_east_m": 0,
+    "offset_south_m": 0,
+    "shape": "box",
+    "note": "single block [estimated]"
+   }
+  ],
+  "colours": {
+   "walls": [
+    0.46,
+    0.3,
+    0.24
+   ],
+   "crown": [
+    0.46,
+    0.3,
+    0.24
+   ],
+   "note": "Dark red-brown brick; rear wall dark iron and glass."
+  },
+  "lit_at_night": "None.",
+  "distance_from_route_m": 6,
+  "sources": [
+   "https://en.wikipedia.org/wiki/Dexter_Building"
+  ],
+  "confidence": 2
+ },
+ {
+  "rank": 24,
+  "name": "Dearborn Station train shed",
+  "name_today": "demolished",
+  "address": "Behind (south of) Dearborn Station, W. Polk St at S. Dearborn St",
+  "lat": 41.871,
+  "lon": -87.6291,
+  "year": 1885,
+  "year_demolished": 1976,
+  "height_m": 12.0,
+  "top_m": 12.0,
+  "floors": 1,
+  "plan": {
+   "ew_m": 50.0,
+   "ns_m": 180.0,
+   "shape": "long gabled shed, axis north-south",
+   "note": "The head house still stands (and lost its steep original roofs in the 1922 fire, so today's form is the 1950 form) and is NOT modelled here. The shed was demolished in 1976 (Wikipedia, Dearborn Station). Dimensions [estimated] from aerial photographs."
+  },
+  "description": "Low wooden and iron gabled shed with a clerestory, open sides, covering about ten tracks; very sooty.",
+  "tiers": [
+   {
+    "from_m": 0,
+    "to_m": 8,
+    "ew_m": 50,
+    "ns_m": 180,
+    "offset_east_m": 0,
+    "offset_south_m": 0,
+    "shape": "box",
+    "note": "shed walls/columns [estimated]"
+   },
+   {
+    "from_m": 8,
+    "to_m": 12,
+    "ew_m": 20,
+    "ns_m": 180,
+    "offset_east_m": 0,
+    "offset_south_m": 0,
+    "shape": "box",
+    "note": "clerestory ridge [estimated]"
+   }
+  ],
+  "colours": {
+   "walls": [
+    0.28,
+    0.27,
+    0.26
+   ],
+   "crown": [
+    0.25,
+    0.25,
+    0.25
+   ],
+   "note": "Blackened timber and iron."
+  },
+  "lit_at_night": "None.",
+  "distance_from_route_m": 175,
+  "sources": [
+   "https://en.wikipedia.org/wiki/Dearborn_Station"
+  ],
+  "confidence": 1
+ },
+ {
+  "rank": 25,
+  "name": "Edgewater Beach Hotel (1916 main building and 1924 tower building)",
+  "name_today": "demolished",
+  "address": "5349 N. Sheridan Rd, east side between Berwyn and Balmoral, on the lake shore",
+  "lat": 41.979,
+  "lon": -87.6544,
+  "year": 1916,
+  "year_demolished": 1971,
+  "height_m": 68.0,
+  "top_m": 68.0,
+  "floors": 19,
+  "plan": {
+   "ew_m": 116.0,
+   "ns_m": 170.0,
+   "shape": "1916 building an X ('croix fourchee') of four wings; 1924 building a stepped east-west slab to the south; low passage between",
+   "note": "Sourced: main building of 1916 in a forked-cross plan, 400 rooms, planned at 9 storeys; tower building of 1924, 19 storeys, 'about 380 ft long and averaging 60 ft wide', about 177 ft south of the first; stucco on tile with red roofs and towers; painted 'sunrise yellow'; hotel closed 1967 and was demolished by 1971 (Wikipedia, chicagology, Sun-Times). Positions and all heights [estimated]: Wikipedia's coordinate points at the surviving pink Edgewater Beach Apartments to the north, which must not be confused with the hotel."
+  },
+  "description": "Marshall & Fox, Spanish Revival. Yellow stucco, red tile roofs, a cupola over the crossing of the 1916 building and a central tower on the 1924 building (which held a radio studio). Lake Shore Drive did not yet pass here in 1950; the hotel fronted its own beach.",
+  "tiers": [
+   {
+    "from_m": 0,
+    "to_m": 32,
+    "ew_m": 95,
+    "ns_m": 17,
+    "offset_east_m": 0,
+    "offset_south_m": -60,
+    "shape": "box",
+    "note": "1916 building: draw as an X of two 95 m wings rotated +/-45 degrees if possible, else a plus; [estimated]"
+   },
+   {
+    "from_m": 0,
+    "to_m": 32,
+    "ew_m": 17,
+    "ns_m": 95,
+    "offset_east_m": 0,
+    "offset_south_m": -60,
+    "shape": "box",
+    "note": "second wing of the cross [estimated]"
+   },
+   {
+    "from_m": 32,
+    "to_m": 42,
+    "ew_m": 10,
+    "ns_m": 10,
+    "offset_east_m": 0,
+    "offset_south_m": -60,
+    "shape": "octagon",
+    "note": "cupola [estimated]"
+   },
+   {
+    "from_m": 0,
+    "to_m": 8,
+    "ew_m": 20,
+    "ns_m": 50,
+    "offset_east_m": 0,
+    "offset_south_m": -5,
+    "shape": "box",
+    "note": "passaggio / public rooms link [estimated]"
+   },
+   {
+    "from_m": 0,
+    "to_m": 44,
+    "ew_m": 116,
+    "ns_m": 18,
+    "offset_east_m": 0,
+    "offset_south_m": 40,
+    "shape": "box",
+    "note": "1924 building, full length 380 ft (sourced), lower ends [estimated height]"
+   },
+   {
+    "from_m": 44,
+    "to_m": 62,
+    "ew_m": 56,
+    "ns_m": 18,
+    "offset_east_m": 0,
+    "offset_south_m": 40,
+    "shape": "box",
+    "note": "taller centre, to 19 storeys (sourced storeys)"
+   },
+   {
+    "from_m": 62,
+    "to_m": 68,
+    "ew_m": 14,
+    "ns_m": 14,
+    "offset_east_m": 0,
+    "offset_south_m": 40,
+    "shape": "pyramid",
+    "note": "central tower roof [estimated]"
+   }
+  ],
+  "colours": {
+   "walls": [
+    0.88,
+    0.78,
+    0.5
+   ],
+   "crown": [
+    0.6,
+    0.28,
+    0.2
+   ],
+   "note": "Sunrise-yellow stucco; red tile roofs."
+  },
+  "lit_at_night": "Tower flood-lit in colours when new (Tribune 1923); big rooftop EDGEWATER BEACH HOTEL sign.",
+  "distance_from_route_m": 360,
+  "sources": [
+   "https://en.wikipedia.org/wiki/Edgewater_Beach_Hotel",
+   "https://chicagology.com/skyscrapers/skyscrapers226/"
+  ],
+  "confidence": 2
+ },
+ {
+  "rank": 26,
+  "name": "Granada Theatre",
+  "name_today": "demolished",
+  "address": "6427 N. Sheridan Rd, east side, just north of Devon",
+  "lat": 41.99947,
+  "lon": -87.66017,
+  "year": 1926,
+  "year_demolished": 1990,
+  "height_ft_cited": 92,
+  "height_m": 28.0,
+  "top_m": 28.0,
+  "floors": 3,
+  "plan": {
+   "ew_m": 60.0,
+   "ns_m": 45.0,
+   "shape": "tall narrow front block on Sheridan with the auditorium behind (east)",
+   "note": "Sourced: opened 1926, Levy & Klein (E. Eichenbaum), 3,400 seats, demolished 1989-90, coordinate (Wikipedia); 92 ft high with a 93 ft marquee (legendsofamerica). Plan [estimated]. HABS record at loc.gov/item/il0581 has drawings/photos."
+  },
+  "description": "Cream terracotta front dominated by one enormous round-arched window five storeys high between two pylons, Spanish Baroque ornament; plain brick auditorium box behind with a higher stage house at the east end. The 'L' embankment curves past on the west side of Sheridan Rd.",
+  "tiers": [
+   {
+    "from_m": 0,
+    "to_m": 28,
+    "ew_m": 15,
+    "ns_m": 30,
+    "offset_east_m": -22,
+    "offset_south_m": 0,
+    "shape": "box",
+    "note": "terracotta front block, 92 ft (sourced)"
+   },
+   {
+    "from_m": 0,
+    "to_m": 23,
+    "ew_m": 45,
+    "ns_m": 45,
+    "offset_east_m": 8,
+    "offset_south_m": 0,
+    "shape": "box",
+    "note": "auditorium [estimated]"
+   },
+   {
+    "from_m": 0,
+    "to_m": 28,
+    "ew_m": 10,
+    "ns_m": 40,
+    "offset_east_m": 25,
+    "offset_south_m": 0,
+    "shape": "box",
+    "note": "stage house [estimated]"
+   }
+  ],
+  "colours": {
+   "walls": [
+    0.84,
+    0.8,
+    0.7
+   ],
+   "crown": [
+    0.55,
+    0.4,
+    0.32
+   ],
+   "note": "Cream terracotta front; side and rear walls common brick [0.55,0.40,0.32]."
+  },
+  "lit_at_night": "Marquee and vertical GRANADA sign.",
+  "distance_from_route_m": 80,
+  "sources": [
+   "https://en.wikipedia.org/wiki/Granada_Theatre_(Chicago)",
+   "https://cinematreasures.org/theaters/362",
+   "https://www.loc.gov/item/il0581/",
+   "https://www.legendsofamerica.com/granada-theater-lost-in-chicago/"
+  ],
+  "confidence": 2
+ },
+ {
+  "rank": 27,
+  "name": "Oscar Mayer & Co. packing plant",
+  "name_today": "demolished",
+  "address": "1241 N. Sedgwick St, east side north of Division",
+  "lat": 41.905,
+  "lon": -87.638,
+  "year": 1888,
+  "year_demolished": 1993,
+  "height_m": 36.0,
+  "top_m": 50,
+  "floors": 8,
+  "plan": {
+   "ew_m": 80.0,
+   "ns_m": 120.0,
+   "shape": "irregular group of loft buildings filling most of a block",
+   "note": "Sourced: on this site from 1887-88 to 1993; 'eight-story, 650,000-square-foot factory at 1241 N. Sedgwick' (Tribune via chicagology); UIC has a 1980 photograph. How much of the eight-storey bulk existed in 1950, the footprint and heights are [estimated]."
+  },
+  "description": "Red and brown brick industrial lofts of several dates with concrete-framed additions, rooftop tanks, a tall brick chimney and large painted OSCAR MAYER signs.",
+  "tiers": [
+   {
+    "from_m": 0,
+    "to_m": 36,
+    "ew_m": 60,
+    "ns_m": 70,
+    "offset_east_m": 0,
+    "offset_south_m": -15,
+    "shape": "box",
+    "note": "main 8-storey block [estimated]"
+   },
+   {
+    "from_m": 0,
+    "to_m": 18,
+    "ew_m": 80,
+    "ns_m": 45,
+    "offset_east_m": 0,
+    "offset_south_m": 37,
+    "shape": "box",
+    "note": "lower wings [estimated]"
+   },
+   {
+    "from_m": 0,
+    "to_m": 50,
+    "ew_m": 3.5,
+    "ns_m": 3.5,
+    "offset_east_m": 25,
+    "offset_south_m": 30,
+    "shape": "cylinder",
+    "note": "chimney [estimated]"
+   }
+  ],
+  "colours": {
+   "walls": [
+    0.48,
+    0.3,
+    0.24
+   ],
+   "crown": [
+    0.4,
+    0.38,
+    0.36
+   ],
+   "note": "Red-brown brick."
+  },
+  "lit_at_night": "Roof sign.",
+  "distance_from_route_m": 80,
+  "sources": [
+   "https://chicagology.com/goldenage/goldenage255/",
+   "https://digital.library.uic.edu/view/ark:/81984/d3qq3p"
+  ],
+  "confidence": 1
+ },
+ {
+  "rank": 28,
+  "name": "Peter Hand Brewery (Meister Brau)",
+  "name_today": "demolished",
+  "address": "1000 W. North Ave, NW corner of North and Sheffield",
+  "lat": 41.9111,
+  "lon": -87.6538,
+  "year": 1891,
+  "year_demolished": 1978,
+  "height_m": 30.0,
+  "top_m": 45,
+  "floors": 6,
+  "plan": {
+   "ew_m": 70.0,
+   "ns_m": 50.0,
+   "shape": "brewhouse tower with lower stock houses and bottling plant",
+   "note": "Sourced: brewery here from 1891, expanded after 1933, closed 1978 and demolished soon after; site now a strip mall (WBEZ, Wikipedia). All dimensions [estimated]; no drawing or measured photograph found."
+  },
+  "description": "Brick brewhouse of about six storeys with arched windows, lower stock houses, tall chimney, rooftop MEISTER BRAU sign.",
+  "tiers": [
+   {
+    "from_m": 0,
+    "to_m": 30,
+    "ew_m": 22,
+    "ns_m": 22,
+    "offset_east_m": 15,
+    "offset_south_m": 0,
+    "shape": "box",
+    "note": "brewhouse [estimated]"
+   },
+   {
+    "from_m": 0,
+    "to_m": 16,
+    "ew_m": 70,
+    "ns_m": 50,
+    "offset_east_m": 0,
+    "offset_south_m": 0,
+    "shape": "box",
+    "note": "stock houses and bottling [estimated]"
+   },
+   {
+    "from_m": 0,
+    "to_m": 45,
+    "ew_m": 3,
+    "ns_m": 3,
+    "offset_east_m": -10,
+    "offset_south_m": 10,
+    "shape": "cylinder",
+    "note": "chimney [estimated]"
+   }
+  ],
+  "colours": {
+   "walls": [
+    0.5,
+    0.32,
+    0.25
+   ],
+   "crown": [
+    0.42,
+    0.4,
+    0.38
+   ],
+   "note": "Red brick."
+  },
+  "lit_at_night": "Neon roof sign.",
+  "distance_from_route_m": 330,
+  "sources": [
+   "https://www.wbez.org/culture/2012/03/02/lost-landmark-peter-hand-brewery",
+   "https://en.wikipedia.org/wiki/Peter_Hand_Brewing_Company"
+  ],
+  "confidence": 1
+ },
+ {
+  "rank": 29,
+  "name": "Peoples Gas Willow Street Station gas holder",
+  "name_today": "demolished",
+  "address": "Between N. Kingsbury St and the North Branch, just west of W. Willow St",
+  "lat": 41.9137,
+  "lon": -87.6572,
+  "year": 1900,
+  "year_demolished": 1960,
+  "height_m": 60.0,
+  "top_m": 60.0,
+  "floors": 1,
+  "plan": {
+   "ew_m": 50.0,
+   "ns_m": 50.0,
+   "shape": "cylinder (guide-frame gas holder)",
+   "note": "Sourced only that a Peoples Gas holder stood at the Willow Street Station and was photographed in 1953 (UIC digital collection), and that the site lay between Kingsbury St and the river west of Willow (US EPA). Build and removal years, diameter and height are NOT known: every number here is [estimated], including 'year' and 'year_demolished'."
+  },
+  "description": "Dark steel lattice guide frame around a telescoping tank, painted dark red-brown or black.",
+  "tiers": [
+   {
+    "from_m": 0,
+    "to_m": 60,
+    "ew_m": 50,
+    "ns_m": 50,
+    "offset_east_m": 0,
+    "offset_south_m": 0,
+    "shape": "cylinder",
+    "note": "holder and guide frame [estimated]"
+   }
+  ],
+  "colours": {
+   "walls": [
+    0.25,
+    0.2,
+    0.18
+   ],
+   "crown": [
+    0.25,
+    0.2,
+    0.18
+   ],
+   "note": "Dark painted steel."
+  },
+  "lit_at_night": "None (possibly red obstruction lights).",
+  "distance_from_route_m": 370,
+  "sources": [
+   "https://digital.library.uic.edu/view/ark:/81984/d3199m",
+   "https://www.epa.gov/il/manufactured-gas-plant-sites-peoples-gas-and-north-shore-gas",
+   "https://www.wbez.org/stories/_/f885269a-7430-49cc-b842-8d2619e58ea8"
+  ],
+  "confidence": 1
+ },
+ {
+  "rank": 30,
+  "name": "Chicago and North Western Terminal (head house)",
+  "name_today": "demolished",
+  "address": "N side of W. Madison St between Canal and Clinton",
+  "lat": 41.88241,
+  "lon": -87.6404,
+  "year": 1911,
+  "year_demolished": 1984,
+  "height_ft_cited": 120,
+  "height_m": 36.6,
+  "top_m": 36.6,
+  "floors": 4,
+  "plan": {
+   "ew_m": 97.5,
+   "ns_m": 66.4,
+   "shape": "rectangle with a raised barrel-vaulted waiting room in the middle",
+   "note": "Sourced: 'station proper 320 ft by 218 ft, four stories', Doric portico 120 ft high on Madison (chicagology); waiting room 201 x 202 ft rising 84 ft; head house razed 1984 (Wikipedia). The train shed north of it was rebuilt later and may be in today's map data. BORDERLINE: east front about 480 m west of the Wells St 'L'."
+  },
+  "description": "Frost & Granger, Italian Renaissance. Grey Maine granite; a portico of six giant Doric columns on Madison between two clock pavilions; long arcaded side walls; green tile roof over the waiting-room vault.",
+  "tiers": [
+   {
+    "from_m": 0,
+    "to_m": 27,
+    "ew_m": 97.5,
+    "ns_m": 66.4,
+    "offset_east_m": 0,
+    "offset_south_m": 0,
+    "shape": "box",
+    "note": "main block [estimated height]"
+   },
+   {
+    "from_m": 27,
+    "to_m": 36.6,
+    "ew_m": 62,
+    "ns_m": 40,
+    "offset_east_m": 0,
+    "offset_south_m": 0,
+    "shape": "box",
+    "note": "waiting-room vault and portico attic to 120 ft (sourced)"
+   }
+  ],
+  "colours": {
+   "walls": [
+    0.62,
+    0.61,
+    0.58
+   ],
+   "crown": [
+    0.4,
+    0.46,
+    0.4
+   ],
+   "note": "Grey granite, sooty; vault roof green."
+  },
+  "lit_at_night": "Entrance lit.",
+  "distance_from_route_m": 480,
+  "sources": [
+   "https://chicagology.com/skyscrapers/skyscrapers055/",
+   "https://en.wikipedia.org/wiki/Ogilvie_Transportation_Center"
+  ],
+  "confidence": 3
+ },
+ {
+  "rank": 31,
+  "name": "Chicago Coliseum",
+  "name_today": "demolished",
+  "address": "1513 S. Wabash Ave, east side between 14th and 16th Streets",
+  "lat": 41.86194,
+  "lon": -87.625,
+  "year": 1899,
+  "year_demolished": 1982,
+  "height_m": 24.4,
+  "top_m": 24.4,
+  "floors": 1,
+  "plan": {
+   "ew_m": 52.0,
+   "ns_m": 110.0,
+   "shape": "long arched hall behind a castellated stone front on Wabash",
+   "note": "Sourced: 1899-1900, Frost & Granger; lot 171 ft deep on the east side of Wabash; twelve steel arches about 80 ft high; Libby Prison's castellated stone wall kept as the Wabash front; sold and partly demolished 1982, the Wabash wall cleared in the early 1990s (Wikipedia, chicagology). Length on Wabash [estimated]. BORDERLINE: about 110 m east of the South Side 'L' but 550-600 m SOUTH of Roosevelt Road station, i.e. beyond the start of the route; include only if the scene extends that far."
+  },
+  "description": "Rough grey stone battlemented wall with towers and arched gateways along the sidewalk (the Libby Prison Museum facade), and behind it a big segmental-arched roof on brick side walls.",
+  "tiers": [
+   {
+    "from_m": 0,
+    "to_m": 11,
+    "ew_m": 3,
+    "ns_m": 110,
+    "offset_east_m": -24.5,
+    "offset_south_m": 0,
+    "shape": "box",
+    "note": "castellated stone front wall on Wabash [estimated]"
+   },
+   {
+    "from_m": 0,
+    "to_m": 14,
+    "ew_m": 49,
+    "ns_m": 110,
+    "offset_east_m": 1.5,
+    "offset_south_m": 0,
+    "shape": "box",
+    "note": "hall side walls [estimated]"
+   },
+   {
+    "from_m": 14,
+    "to_m": 24.4,
+    "ew_m": 49,
+    "ns_m": 110,
+    "offset_east_m": 1.5,
+    "offset_south_m": 0,
+    "shape": "box",
+    "note": "arched roof, crown about 80 ft (sourced); draw as a barrel if possible"
+   }
+  ],
+  "colours": {
+   "walls": [
+    0.45,
+    0.43,
+    0.4
+   ],
+   "crown": [
+    0.33,
+    0.33,
+    0.33
+   ],
+   "note": "Grey stone front, brown brick sides [0.48,0.34,0.27], dark roof."
+  },
+  "lit_at_night": "Entrance marquee.",
+  "distance_from_route_m": 600,
+  "sources": [
+   "https://en.wikipedia.org/wiki/Chicago_Coliseum",
+   "https://chicagology.com/goldenage/goldenage119/"
+  ],
+  "confidence": 2
+ }
+]

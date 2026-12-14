@@ -46,6 +46,20 @@ double route_southbound(const RouteData& rd, double s) {
     int i = (int)f; if (i > rd.n - 2) i = rd.n - 2;
     return rd.sb[i] + (rd.sb[i + 1] - rd.sb[i]) * (f - i);
 }
+bool route_alt_frame(const RouteData& rd, double s, Frame& fr) {
+    if (rd.nalt < 4 || s <= rd.altS0 || s >= rd.altS1) return false;
+    double f = (s - rd.altS0) / (rd.altS1 - rd.altS0) * (rd.nalt - 1);
+    int i = (int)m_floor(f); if (i > rd.nalt - 2) i = rd.nalt - 2;
+    double u = f - i, u2 = u * u, u3 = u2 * u;
+    auto P = [&](int k) { k = k < 0 ? 0 : k > rd.nalt - 1 ? rd.nalt - 1 : k; return V3{rd.alt[k * 3], rd.alt[k * 3 + 1], rd.alt[k * 3 + 2]}; };
+    V3 p0 = P(i - 1), p1 = P(i), p2 = P(i + 1), p3 = P(i + 2);
+    fr.p = (p1 * 2.0 + (p2 - p0) * u + (p0 * 2.0 - p1 * 5.0 + p2 * 4.0 - p3) * u2 + (p1 * 3.0 - p0 - p2 * 3.0 + p3) * u3) * 0.5;
+    V3 d = ((p2 - p0) + (p0 * 2.0 - p1 * 5.0 + p2 * 4.0 - p3) * (2 * u) + (p1 * 3.0 - p0 - p2 * 3.0 + p3) * (3 * u2)) * 0.5;
+    fr.t = normalize(d);
+    fr.r = normalize(cross(fr.t, V3{0, 1, 0}));
+    fr.u = cross(fr.r, fr.t);
+    return true;
+}
 double route_left(const RouteData& rd, double s) {
     double l = route_southbound(rd, s);
     for (int k = 0; k < ROUTE_TRACKS; k++) { double t = route_track(rd, s, k); if (t < l) l = t; }

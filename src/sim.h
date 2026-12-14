@@ -2,6 +2,8 @@
 #pragma once
 #include "world.h"
 #include "train.h"
+#include "cta.h"
+#include "skyline.h"
 
 enum { KEY_POWER = 1, KEY_BRAKE = 2, KEY_EMERGENCY = 3, KEY_CAMERA = 4, KEY_RESET = 5, KEY_CONFIDENCE = 6 };
 enum { CAM_CAB, CAM_CHASE, CAM_SIDE, CAM_FRONT, CAM_BROAD, CAM_HIGH, CAM_COACH, CAM_LOUNGE, CAM_COUNT };      // the last two are inside the train
@@ -28,7 +30,9 @@ struct Sim {
     Train train;
     TrainMeshes meshes;
     Mesh farGround, farLake;        // the land out to the horizon beyond the ground that is modelled, and Lake Michigan
-    Mesh skyline; V3 skyAnchor;     // the distant skyline of the Loop
+    Mesh skyFar[SKYLINE_MAX], skyNear[SKYLINE_MAX]; V3 skyPos[SKYLINE_MAX]; int nsky;     // the landmark buildings, each as seen from far off and as it stands close to
+    V3 skyAnchor;
+    Cta cta; bool ctaOn;            // the CTA's trains on the middle tracks (scheduled runs only)
     Mesh sky, sigMast, sigArm, sigLamp, stations, stationLights, headBeam, blockSignal, blockLamp[3];
     // the run: stations by index among those open (0 Howard Street), the day and the clock
     int from, to, year, dayOfYear;
@@ -56,6 +60,7 @@ void sim_init();
 // start a run: stations by index, day of the year (1 = 1 January), clock time in seconds, daylight time 0 or 1
 void sim_configure(int from, int to, int year, int dayOfYear, double clockSeconds, double dstHours);
 void sim_key(int key, int down);
+void sim_other_trains(bool on);              // computer-run trains, from the next sim_configure
 void sim_look(double yaw, double pitch);     // free look, radians; (0, 0) looks where the camera points
 void sim_frame(double dt, int w, int h);
 const float* sim_hud();

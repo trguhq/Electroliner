@@ -326,7 +326,7 @@ static void build_stations(const World& w) {
         return n;
     };
     auto islands = [&](double at) {
-        double T[4]; int nt = tracksAt(at, T);
+        double T[4]; int nt = tracksAt(at, T), built = 0;
         for (int i = 0; i + 1 < nt; i++) {
             if (T[i] - T[i + 1] < 5.4) continue;
             auto gap = [&](double s, double& a, double& b) { double U[4]; if (s < 4 || tracksAt(s, U) != nt) return 0.0; a = U[i]; b = U[i + 1]; return a - b; };
@@ -334,6 +334,7 @@ static void build_stations(const World& w) {
             while (s0 > at - 105 && gap(s0 - 5, a, b) > 4.9) s0 -= 5;
             while (s1 < at + 105 && gap(s1 + 5, a, b) > 4.9) s1 += 5;
             if (s1 - s0 < 40) continue;
+            built++;
             const double h = 1.15, edge = 1.55;
             V3 up = {0, h, 0}, dn = {0, -0.5, 0};
             for (double s = s0; s < s1 - 0.01; s += 5) {
@@ -370,9 +371,48 @@ static void build_stations(const World& w) {
             mb.quad(o - x - z, o - x + z, o - x + z + y, o - x - z + y, board); mb.quad(o + x + z, o + x - z, o + x - z + y, o + x + z + y, board);
             mb.quad(o + x - z, o - x - z, o - x - z + y, o + x - z + y, scale(board, 0.9)); mb.quad(o - x - z + y, o - x + z + y, o + x + z + y, o + x - z + y, roof);
         }
+        return built;
     };
-    for (int i = 0; i < w.scene->nstations; i++)
-        if (w.scene->stations[i].kind == STATION_L || w.scene->stations[i].kind == STATION_L_STOP) islands(w.scene->stations[i].s);
+    // A Loop station: a high-level side platform outside the track (side +1 right, -1 left of
+    // the way s grows), a canopy over its middle with lights under it, lanterns at the ends.
+    // On the southbound line round the Loop where alt is set. Place from the 1949 timetable's
+    // station list; the structure is generic.
+    auto sidePlatform = [&](double at, double side, bool alt) {
+        auto fr = [&](double s) { Frame f; if (alt && route_alt_frame(rd, s, f)) return f; return route_frame(rd, s); };
+        const double h = 1.15, e0 = 1.55, e1 = 4.7, half = 50;
+        V3 up = {0, h, 0}, dn = {0, -0.5, 0}, top = {0, h + 3.2, 0};
+        for (double s = at - half; s < at + half - 0.01; s += 4) {
+            Frame A = fr(s), B = fr(s + 4);
+            V3 i0 = A.p + A.r * (side * e0) - anchor, o0 = A.p + A.r * (side * e1) - anchor, i1 = B.p + B.r * (side * e0) - anchor, o1 = B.p + B.r * (side * e1) - anchor;
+            Col deck = snow ? rgb(0.80, 0.81, 0.84) : timber, face = scale(timber, 0.7);
+            mb.quad(i0 + up, o0 + up, o1 + up, i1 + up, deck); mb.quad(o0 + up, i0 + up, i1 + up, o1 + up, deck);
+            mb.quad(i0 + dn, i0 + up, i1 + up, i1 + dn, face); mb.quad(i1 + dn, i1 + up, i0 + up, i0 + dn, face);
+            mb.quad(o0 + dn, o0 + up, o1 + up, o1 + dn, face); mb.quad(o1 + dn, o1 + up, o0 + up, o0 + dn, face);
+            sbox(mb, o0 + up + V3{-0.05, 0, -0.05}, o0 + up + V3{0.05, 1.05, 0.05}, rgb(0.22, 0.27, 0.24));        // railing posts along the back
+            mb.quad(o0 + up + V3{0, 0.95, 0}, o1 + up + V3{0, 0.95, 0}, o1 + up + V3{0, 1.05, 0}, o0 + up + V3{0, 1.05, 0}, rgb(0.22, 0.27, 0.24));
+            mb.quad(o1 + up + V3{0, 0.95, 0}, o0 + up + V3{0, 0.95, 0}, o0 + up + V3{0, 1.05, 0}, o1 + up + V3{0, 1.05, 0}, rgb(0.22, 0.27, 0.24));
+            bool under = s > at - half * 0.6 && s < at + half * 0.6 - 4;
+            if (under) {
+                V3 a0 = A.p + A.r * (side * (e0 - 0.2)) - anchor + top, a1 = o0 + top + A.r * (side * 0.3), b0 = B.p + B.r * (side * (e0 - 0.2)) - anchor + top, b1 = o1 + top + B.r * (side * 0.3);
+                mb.quad(a0, a1, b1, b0, roof); mb.quad(a1, a0, b0, b1, scale(roof, 0.6));
+                if (((int)((s - at + half) / 4)) % 2 == 0) sbox(mb, o0 + V3{-0.08, h, -0.08}, o0 + V3{0.08, h + 3.2, 0.08}, rgb(0.22, 0.27, 0.24));
+            }
+            if (((int)((s - at + half) / 4)) % 3 == 1) {                                                           // a lamp: hung under the canopy, or a lantern on a post
+                V3 o = (i0 + o0) * 0.5 + up; double tp = under ? 2.95 : 3.6;
+                if (!under) sbox(mb, o + V3{-0.05, 0, -0.05}, o + V3{0.05, tp + 0.1, 0.05}, rgb(0.20, 0.24, 0.22));
+                sbox(mb, o + V3{-0.09, tp - 0.14, -0.09}, o + V3{0.09, tp + 0.08, 0.09}, rgb(0.92, 0.90, 0.80, 0));
+                V3 c = o + V3{0, 0.05, 0}, n = {0, 1, 0};
+                u32 v = lights.vert(c, n, rgb(1.0, 0.84, 0.52, 0.34));
+                for (int k = 0; k <= 14; k++) { double a = 2 * PI * k / 14; lights.vert(c + A.t * (m_cos(a) * 6.5) + A.r * (m_sin(a) * 1.55), n, rgb(1.0, 0.84, 0.52, 0)); }
+                for (int k = 0; k < 14; k++) lights.tri(v, v + 2 + (u32)k, v + 1 + (u32)k, true);
+            }
+        }
+    };
+    for (int i = 0; i < w.scene->nstations; i++) {
+        const SceneStation& st = w.scene->stations[i];
+        if (st.kind == STATION_ALT_STOP) sidePlatform(st.s, -1, true);
+        else if ((st.kind == STATION_L || st.kind == STATION_L_STOP) && !islands(st.s)) sidePlatform(st.s, 1, false);
+    }
     // Dempster Street: low platforms, a shelter, and the station building on the east side
     double e = route_length(rd);
     for (int i = 0; i < w.scene->nstations; i++) if (w.scene->stations[i].kind == STATION_MAIN) e = w.scene->stations[i].s + 10;
@@ -452,6 +492,21 @@ static void build_stations(const World& w) {
             sbox(mb, o + V3{-3.0, 3.1, -2.6}, o + V3{3.0, 3.35, 2.6}, roof);
         } else {
             V3 o = fs.p + fs.r * 8.5 - anchor;
+            // On an embankment the house stands down at the foot of it, on the ground, with a
+            // covered stair up the bank to the platform (at Dodge Avenue the line is 6 m up).
+            V3 hw = fs.p + fs.r * 8.5; double gy = world_ground(rd, hw.x, hw.z);
+            if (fs.p.y - gy > 2.0) {
+                double lat = 8.5;
+                for (int k = 0; k < 12 && fs.p.y - gy > 1.0; k++) { lat += 1.5; hw = fs.p + fs.r * lat; gy = world_ground(rd, hw.x, hw.z); if (k > 2 && fs.p.y - world_ground(rd, hw.x + fs.r.x * 3, hw.z + fs.r.z * 3) > fs.p.y - gy - 0.3) break; }
+                lat += 3.5; hw = fs.p + fs.r * lat; gy = world_ground(rd, hw.x, hw.z);
+                o = V3{hw.x, gy + 0.5, hw.z} - anchor;
+                V3 top = fs.p + fs.r * 4.4 - anchor + V3{0, 1.05, 0}, foot = o + fs.r * -3.2 + V3{0, 0.4, 0}, wd = fs.t * 0.9, rf = {0, 2.3, 0};
+                Col board = rgb(0.38, 0.40, 0.34);
+                mb.quad(top - wd, top + wd, foot + wd, foot - wd, weathered); mb.quad(top + wd, top - wd, foot - wd, foot + wd, scale(weathered, 0.7));
+                mb.quad(top - wd + rf, foot - wd + rf, foot + wd + rf, top + wd + rf, roof); mb.quad(top + wd + rf, foot + wd + rf, foot - wd + rf, top - wd + rf, scale(roof, 0.6));
+                mb.quad(top - wd, foot - wd, foot - wd + rf, top - wd + rf, board); mb.quad(foot - wd, top - wd, top - wd + rf, foot - wd + rf, board);
+                mb.quad(foot + wd, top + wd, top + wd + rf, foot + wd + rf, board); mb.quad(top + wd, foot + wd, foot + wd + rf, top + wd + rf, board);
+            }
             sbox(mb, o + V3{-3.2, -0.5, -4.5}, o + V3{3.2, 3.3, 4.5}, brick);
             sbox(mb, o + V3{-4.0, 3.3, -5.3}, o + V3{4.0, 3.55, 5.3}, roof);
             sbox(mb, o + V3{-2.4, 3.55, -3.6}, o + V3{2.4, 4.3, 3.6}, roof);
@@ -543,7 +598,7 @@ static int station_marks(double* mark) {
     for (int i = 0; i < sc.nstations && n < MAX_STOPS; i++) {
         int k = sc.stations[i].kind;
         if (k == STATION_MAIN || k == STATION_STOP) mark[n++] = sc.stations[i].s;
-        if (k == STATION_L_STOP) mark[n++] = sc.stations[i].s + 12;                // the 'L' stations are placed by the middle of their platforms
+        if (k == STATION_L_STOP || k == STATION_ALT_STOP) mark[n++] = sc.stations[i].s + 12;                // the 'L' stations are placed by the middle of their platforms
     }
     if (g->train.dir < 0) for (int i = 0; i < n; i++) mark[i] -= 40;             // the other way, the front is at the platform's other end
     return n;
@@ -584,6 +639,7 @@ static void build_head_beam() {
     g->headBeam = mb.finish();
 }
 
+static int weekday_of(int year, int doy) { int y = year - 1; return (1 + 5 * (y % 4) + 4 * (y % 100) + 6 * (y % 400) + doy - 1) % 7; }      // 0 Sunday
 void sim_configure(int from, int to, int year, int dayOfYear, double clockSeconds, double dstHours) {
     Train& t = g->train;
     t.dir = 1;
@@ -607,6 +663,7 @@ void sim_configure(int from, int to, int year, int dayOfYear, double clockSecond
     if (g->sky.id) mesh_free(g->sky);
     light_update();
     world_update(g->world, t.s, 0);
+    cta_reset(g->cta, *g->world.route, clockSeconds, weekday_of(year, dayOfYear), g->ctaOn);
 }
 
 void sim_init() {
@@ -617,12 +674,15 @@ void sim_init() {
     build_block_signals();
     build_head_beam();
     g->skyAnchor = skyline_centre();
-    g->skyline = skyline_build(g->skyAnchor);
+    g->nsky = skyline_count();
+    for (int b = 0; b < g->nsky; b++) { g->skyPos[b] = skyline_position(b); g->skyFar[b] = skyline_build(g->skyPos[b], false, b); g->skyNear[b] = skyline_build(g->skyPos[b], true, b); }
+    cta_init(g->cta, route_howard_dempster, scene_howard_dempster);
     g->traffic = traffic_create(g->world);
     train_build(g->meshes);
     sim_configure(0, 99, 1950, 157, 9 * 3600, 1);                                // Wilson Avenue to the end of the line built, 9 a.m. on 6 June
 }
 
+void sim_other_trains(bool on) { g->ctaOn = on; }
 void sim_look(double yaw, double pitch) { g->lookYaw = yaw; g->lookPitch = m_clamp(pitch, -1.45, 1.45); }
 
 void sim_key(int key, int down) {
@@ -651,6 +711,7 @@ void sim_step(double dt) {
     light_update();
     crossings_step(dt);
     traffic_step(*g->traffic, g->crossings, dt);
+    cta_step(g->cta, rd, g->clock, weekday_of(g->year, g->dayOfYear), dt);
     world_update(g->world, t.s, 1);
     float* H = g->hud;
     H[HUD_SPEED] = (float)t.v; H[HUD_S] = (float)t.s; H[HUD_LENGTH] = (float)route_length(rd);
@@ -747,7 +808,7 @@ void sim_draw(int w, int h) {
     float env[ENV_FLOATS];
     memset(env, 0, sizeof(env));
     bool inside = !g->camCustom && (g->camera == CAM_CAB || g->camera == CAM_COACH || g->camera == CAM_LOUNGE);
-    double fovy = (inside && g->camera != CAM_CAB ? 68 : 55) * PI / 180, nearZ = inside ? 0.12 : 1.0, farZ = 16000, fl = 1 / m_tan(fovy / 2);
+    double fovy = (inside && g->camera != CAM_CAB ? 68 : 55) * PI / 180, nearZ = inside ? 1.6 : 2.0, farZ = 16000, fl = 1 / m_tan(fovy / 2);
     env[0] = (float)(fl * h / w); env[5] = (float)fl; env[10] = (float)((farZ + nearZ) / (nearZ - farZ));
     env[11] = -1; env[14] = (float)(2 * farZ * nearZ / (nearZ - farZ));
     for (int i = 0; i < 14; i++) env[16 + i] = g->light[i];
@@ -765,8 +826,16 @@ void sim_draw(int w, int h) {
     draw(v, g->sky, id, false, DRAW_SKY);
     draw(v, g->farGround, Placement{V3{eye.x, SKYLINE_GROUND - 1.2, eye.z}, {1, 0, 0}, {0, 1, 0}, {0, 0, 1}}, false, DRAW_HAZE);
     draw(v, g->farLake, Placement{V3{0, 175.4, 0}, {1, 0, 0}, {0, 1, 0}, {0, 0, 1}}, false, DRAW_HAZE);
-    if (length(g->skyAnchor - eye) < 32000) draw(v, g->skyline, Placement{g->skyAnchor, {1, 0, 0}, {0, 1, 0}, {0, 0, 1}}, false, DRAW_HAZE);
+    // The tall buildings: a distant skyline in the far layer; within 5 km they are drawn in
+    // the near one instead, with the rest of the scene, as buildings standing on the ground.
+    const double TOWER_NEAR = 4500;
+    for (int b = 0; b < g->nsky; b++) {
+        double d = length(V3{g->skyPos[b].x - eye.x, 0, g->skyPos[b].z - eye.z});
+        if (d >= TOWER_NEAR && d < 32000) draw(v, g->skyFar[b], Placement{g->skyPos[b], {1, 0, 0}, {0, 1, 0}, {0, 0, 1}}, false, DRAW_HAZE);
+    }
     gfx_layer(env);
+    for (int b = 0; b < g->nsky; b++)
+        if (length(V3{g->skyPos[b].x - eye.x, 0, g->skyPos[b].z - eye.z}) < TOWER_NEAR) draw(v, g->skyNear[b], Placement{g->skyPos[b], {1, 0, 0}, {0, 1, 0}, {0, 0, 1}}, false);
 
     for (int i = 0; i < g->world.ntx * g->world.ntz; i++) {
         const Tile& tl = g->world.tiles[i];
@@ -816,17 +885,17 @@ void sim_draw(int w, int h) {
     if (!inside) for (int i = 1; i < TRAIN_TRUCKS - 1; i++) draw(v, g->meshes.gangway, train_truck_placement(t, rd, i), false);
     for (int i = 0; i < TRAIN_TRUCKS - 1; i++) {
         Placement p = train_body_placement(t, rd, i);
-        if (inside) {                                                // from inside: the interior, and the cab, not the shell
-            draw(v, g->meshes.interior[i], p, false, DRAW_INDOOR | DRAW_DIM);
-            if (n < 126) items[n++] = {&g->meshes.interior[i], p, length(p.o - eye) * 0.001};
-            if (i == 0) { draw(v, g->meshes.cab, p, false, DRAW_DIM); if (n < 126) items[n++] = {&g->meshes.cab, p, 0}; }
-            continue;
-        }
+        if (inside) continue;                                        // from inside: the interior and the cab, in a pass of their own at the end
         draw(v, g->meshes.interior[i], p, false, DRAW_INDOOR);       // seen through the windows
         if (n < 126) items[n++] = {&g->meshes.interior[i], p, length(p.o - eye) + 0.05};
         const Mesh& bm = t.s - t.dir * TRAIN_LENGTH / 2 < third_rail_end() ? g->meshes.bodyDown[i] : g->meshes.body[i];    // poles go up where the wire begins
         draw(v, bm, p, false);
         if (n < 128) items[n++] = {&bm, p, length(p.o - eye)};   // glass sorts in front of ground decals
+    }
+    for (int k = 0; k < CTA_MAX_TRAINS; k++) {                       // the CTA's trains within sight
+        int cars = cta_car_count(g->cta, k);
+        if (!cars || m_abs(g->cta.trains[k].s - t.s) > 3500) continue;
+        for (int c = 0; c < cars; c++) { int type; Placement p = cta_car_placement(g->cta, rd, k, c, &type); draw(v, g->cta.car[type], p, false); }
     }
     // blended pass, far to near (ground decals are offset so they always draw before glass)
     for (int i = 1; i < n; i++) {
@@ -851,6 +920,27 @@ void sim_draw(int w, int h) {
         draw(v, g->headBeam, Placement{f.p, f.r, f.u, f.t * -1.0}, true, DRAW_GLOW);
         if (!inside) draw(v, g->meshes.headGlow, train_body_placement(t, rd, 0), true, DRAW_GLOW | DRAW_FAR);
         draw(v, g->meshes.tailGlow, train_body_placement(t, rd, TRAIN_TRUCKS - 2), true, DRAW_GLOW | DRAW_FAR);
+    }
+    if (inside) {
+        // Seen from inside, the car itself is centimetres away and the country miles: one depth
+        // range cannot serve both (distant windows flicker against their walls). So the world is
+        // drawn first with its near plane out past the car, and the car's interior over it with
+        // a range of its own. Whatever is outside shows through the window openings.
+        float envCar[ENV_FLOATS];
+        memcpy(envCar, env, sizeof(env));
+        const double nearC = 0.10, farC = 300;
+        envCar[10] = (float)((farC + nearC) / (nearC - farC)); envCar[14] = (float)(2 * farC * nearC / (nearC - farC));
+        gfx_layer(envCar);
+        for (int i = 0; i < TRAIN_TRUCKS - 1; i++) {
+            Placement p = train_body_placement(t, rd, i);
+            draw(v, g->meshes.interior[i], p, false, DRAW_INDOOR | DRAW_DIM);
+            if (i == 0) draw(v, g->meshes.cab, p, false, DRAW_DIM);
+        }
+        for (int i = TRAIN_TRUCKS - 2; i >= 0; i--) {
+            Placement p = train_body_placement(t, rd, i);
+            draw(v, g->meshes.interior[i], p, true, DRAW_INDOOR | DRAW_DIM);
+            if (i == 0) draw(v, g->meshes.cab, p, true, DRAW_DIM);
+        }
     }
     gfx_end();
 }

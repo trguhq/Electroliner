@@ -22,9 +22,12 @@ double train_tractive(double v, double lever) {
 }
 
 Frame train_frame(const Train& t, const RouteData& rd, double behind) {
-    Frame f = route_frame(rd, t.s - t.dir * behind);
+    double s = t.s - t.dir * behind;
+    Frame f;
+    if (t.dir < 0 && route_alt_frame(rd, s, f)) { f.t = f.t * -1.0; f.r = f.r * -1.0; return f; }      // southbound round the Loop: its own line
+    f = route_frame(rd, s);
     if (t.dir < 0) { f.t = f.t * -1.0; f.r = f.r * -1.0; }
-    if (t.dir < 0) f.p = f.p + f.r * -route_southbound(rd, t.s - t.dir * behind);     // right-hand running: the other track coming back
+    if (t.dir < 0) f.p = f.p + f.r * -route_southbound(rd, s);     // right-hand running: the other track coming back
     return f;
 }
 void train_step(Train& t, const RouteData& rd, double dt) {

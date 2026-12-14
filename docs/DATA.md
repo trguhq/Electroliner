@@ -245,3 +245,39 @@ placed from the 1949 timetable's list: Madison and Wabash and Randolph and Wabas
 in 2017 by one station between them) and Grand Avenue (closed 1970) at their streets; their
 platforms are generic. The southbound half of the Loop (Wells and Van Buren Streets) is drawn
 as track but trains cannot yet run on it.
+
+## The southbound line round the Loop
+
+Found through the track map like the northbound one: from the Merchandise Mart down Wells
+Street, east along Van Buren Street and south to Roosevelt Road, with the five stations of
+the 1949 timetable placed at their streets. A southbound train follows this line between
+the two junctions (1,699 m against 1,680 m of the northbound side: distances along it are
+scaled by 1 %). Both Loop tracks ran counter-clockwise in 1950.
+
+## Landmark buildings (`data/skyline.json`, `data/demolished.json`)
+
+Each has a model of its own, built from stacked tiers: a plain one for the distant skyline
+and, within 4.5 km, a closer one with a window to every storey, a street front and cornices.
+`data/demolished.json` adds 31 large buildings that stood in June 1950 and are gone (Grand
+Central Station, the Federal Building, LaSalle Street Station, the Stock Exchange, the
+Edgewater Beach Hotel and others), from web research: positions from street corners
+(about +-10 m), sizes from cited figures where found and otherwise estimated; each entry
+carries a confidence rating and its sources. No generic building is generated where one stands.
+
+## Cemeteries and parks
+
+Today's map gives their outlines and their drives and walks; no generic buildings are placed
+inside them. Trees are scattered through them. In the cemeteries, headstones in rows with
+occasional obelisks, pillars and small mausoleums, and a brick wall round the grounds: all
+generic, placed by rule, within 380 m of the track. Lake Willowmere in Graceland Cemetery is
+an oval at an ASSUMED place and size. That each park existed in 1950 is ASSUMED (Millennium
+Park and Maggie Daley Park, railroad yards then, are left out). Across large open land the
+buildings beyond are taken out to 1.5 km.
+
+## Other trains (`src/cta.cpp`)
+
+On scheduled runs the CTA's North-South trains run on the middle pair of tracks between the
+subway incline north of Armitage and Howard Street: 4000-series cars modelled from the
+CTA's car sheet of 23 May 1951, in the brown and orange of 1950. Stations and the A/B
+skip-stop pattern are from the CTA employees' guide of July 1949. Intervals and train
+lengths are ASSUMED (rush 3 min and 8 cars, midday 5 and 6, evening 8 and 4, night 20 and 2).

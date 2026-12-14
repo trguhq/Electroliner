@@ -51,6 +51,11 @@ LOOP_VIA = [(41.8674, -87.6267), (41.8796, -87.6261), (41.8857, -87.6300), (41.8
 MANUAL = {'Roosevelt': (41.8674, -87.6267), 'Adams/Wabash': (41.8796, -87.6261), 'Madison/Wabash': (41.8820, -87.6262),
           'Randolph/Wabash': (41.8846, -87.6262), 'State/Lake': (41.8857, -87.6278), 'Clark/Lake': (41.8857, -87.6312),
           'Merchandise Mart': (41.8888, -87.6340), 'Grand': (41.8916, None)}
+# Southbound they came down Wells Street and east along Van Buren Street: the other half of
+# the Loop, as a second line for trains going that way (the same places in the opposite order).
+LOOP_VIA_SB = [(41.8674, -87.6267), (41.8769, -87.6300), (41.8787, -87.6338), (41.8824, -87.6339), (41.8888, -87.6340)]
+ALT_STATIONS = [('Dearborn-State-Van Buren', (41.8769, -87.6287)), ('LaSalle and Van Buren', (41.8769, -87.6319)), ('Quincy and Wells', (41.8787, -87.6338)),
+                ('Madison and Wells', (41.8820, -87.6339)), ('Randolph and Wells', (41.8843, -87.6339))]
 L_STATIONS = ['Roosevelt', 'Adams/Wabash', 'Madison/Wabash', 'Randolph/Wabash', 'State/Lake', 'Clark/Lake', 'Merchandise Mart', 'Grand', 'Chicago', 'Sedgwick', 'Armitage', 'Fullerton', 'Diversey', 'Wellington', 'Belmont', 'Addison', 'Sheridan', 'Wilson', 'Lawrence', 'Argyle', 'Berwyn', 'Bryn Mawr', 'Thorndale', 'Granville', 'Loyola', 'Morse', 'Jarvis', 'Howard']
 START_BEFORE = 150.0                            # the track built begins this far south of its first station (Belmont)
 SPACING = 3.96                                  # the second track north of Howard (as TRACK_SPACING in src/world.h)
@@ -90,7 +95,7 @@ def load_south():
         return geo, flags
     return chain, stations
 
-def loop_path(g4):
+def loop_path(g4, via=None, east=True):
     """(lat, lon) along the track from Roosevelt Road round the Loop to where it meets g4"""
     import heapq
     ways = {}
@@ -120,9 +125,10 @@ def loop_path(g4):
                 if c + w_ < best.get(m, 1e18): best[m] = c + w_; prev[m] = n; heapq.heappush(heap, (c + w_, m))
         raise SystemExit('no way through the track map to a waypoint')
     running = set(n for w in ways.values() if not w['tags'].get('service') for n in w['nodes'])
-    start = max([n for n in near(LOOP_VIA[0], 150) if n in running], key=lambda n: pos[n][1])       # the east track at Roosevelt Road: northbound
+    via = via or LOOP_VIA
+    start = max([n for n in near(via[0], 150) if n in running], key=lambda n: pos[n][1] * (1 if east else -1))       # the east track at Roosevelt Road northbound, the west track southbound
     path = [start]
-    for v in LOOP_VIA[1:]: path += run(path[-1], near(v, 150))[1:]       # (the map's nodes are far apart on straight track)
+    for v in via[1:]: path += run(path[-1], near(v, 150))[1:]       # (the map's nodes are far apart on straight track)
     g4n = [(la, lo) for la, lo in g4 if 41.8893 < la < 41.8925]
     path += run(path[-1], [n for n, q in pos.items() if any(dist(q, p) < 2.0 for p in g4n)])[1:]
     return [pos[n] for n in path]
@@ -360,6 +366,46 @@ def main():
     trk[:, 2] = np.where(S <= b1, sb, ABSENT)
     trk[S > JOIN, 0] = ABSENT; trk[S > JOIN, 1] = ABSENT
     trk[S > b1, 0] = -SPACING
+    # ---- the southbound way round the Loop ----
+    g1, _ = south_chain(REL_TRACK1)
+    gs = loop_path(g1, LOOP_VIA_SB, east=False)
+    A = np.array([enu(la, lo) for la, lo in gs])
+    sa = np.concatenate([[0], np.cumsum(np.linalg.norm(np.diff(A, axis=0), axis=1))])
+    ta = np.arange(0, sa[-1], 1.0); A = np.stack([np.interp(ta, sa, A[:, 0]), np.interp(ta, sa, A[:, 1])], axis=1)
+    ka = np.exp(-0.5 * (np.arange(-18, 19) / 6.0) ** 2); ka /= ka.sum()
+    A[18:-18] = np.stack([np.convolve(A[:, 0], ka, 'valid'), np.convolve(A[:, 1], ka, 'valid')], axis=1)
+    def nearest(q):                                                    # station of the route nearest each point, and how far
+        k = np.empty(len(q), int); d = np.empty(len(q))
+        for a0 in range(0, len(q), 500):
+            dd = np.linalg.norm(q[a0:a0 + 500, None, :] - line[None, :800, :], axis=2); k[a0:a0 + 500] = dd.argmin(1); d[a0:a0 + 500] = dd.min(1)
+        return k, d
+    kA, dA = nearest(A)
+    far = np.nonzero(dA > 9.0)[0]
+    a0, a1 = max(int(far[0]) - 40, 0), min(int(far[-1]) + 40, len(A) - 1)      # where it leaves our side at Tower 12, and comes back at Tower 18
+    # beside our line (south of Tower 12, north of Tower 18) this is the southbound track: take its real distance from ours
+    for i in list(range(0, kA[a0] + 1)) + list(range(kA[a1], kA[-1] + 1)):
+        d_ = A - line[i]; m = np.abs(d_ @ tan[i]) < 2.0
+        if m.any():
+            l_ = (d_[m] @ right[i]); l_ = l_[(l_ < -2.5) & (l_ > -9)]
+            if len(l_): sb[i] = l_.max()
+    lo_, hi_ = 0, kA[-1] + 1
+    sb[lo_:hi_] = np.convolve(np.concatenate([np.full(6, sb[lo_]), sb[lo_:hi_], np.full(6, sb[hi_ - 1])]), np.exp(-0.5 * (np.arange(-6, 7) / 2.0) ** 2) / np.exp(-0.5 * (np.arange(-6, 7) / 2.0) ** 2).sum(), 'valid')
+    sb = np.minimum(sb, -3.4); trk[:hi_, 2] = sb[:hi_]
+    ALT_S0, ALT_S1 = float(S[kA[a0]]), float(S[kA[a1]])
+    alt = A[a0:a1 + 1].copy()
+    for end, i in ((0, kA[a0]), (-1, kA[a1])):                        # ease its ends onto the southbound track beside our line
+        want = line[i] + right[i] * sb[i]; shift = want - alt[end]
+        u_ = np.clip(1 - (np.arange(len(alt)) if end == 0 else np.arange(len(alt))[::-1]) / 40.0, 0, 1)
+        alt += shift[None, :] * (u_ * u_ * (3 - 2 * u_))[:, None]
+    sal = np.concatenate([[0], np.cumsum(np.linalg.norm(np.diff(alt, axis=0), axis=1))])
+    NALT = int((ALT_S1 - ALT_S0) / STEP) + 1
+    tt = np.linspace(0, sal[-1], NALT); alt = np.stack([np.interp(tt, sal, alt[:, 0]), np.interp(tt, sal, alt[:, 1])], axis=1)
+    alt_len = float(sal[-1])
+    alt_st = []
+    for name, (la, lo) in ALT_STATIONS:
+        j = int(np.argmin(np.linalg.norm(alt - np.array(enu(la, lo)), axis=1)))
+        alt_st.append((name, ALT_S0 + (ALT_S1 - ALT_S0) * j / (NALT - 1), float(alt[j, 0]), float(-alt[j, 1])))
+    print('southbound Loop line: %.0f m for s = %.0f to %.0f (%.0f m of ours)' % (alt_len, ALT_S0, ALT_S1, ALT_S1 - ALT_S0), [(n_, round(s_)) for n_, s_, _, _ in alt_st])
     left = np.minimum(sb, np.where(trk < ABSENT, trk, 0).min(axis=1))   # the leftmost track
     widen = np.maximum(0, -left - SPACING)                              # how much further left the ground offsets start than on double track
     rail = raw.copy()
@@ -438,6 +484,8 @@ def main():
         f.write('static const double pts[] = {\n')
         for i in range(n):
             f.write('  %.3f, %.3f, %.3f,\n' % (line[i, 0], rail[i], -line[i, 1]))
+        yalt = np.interp(np.linspace(0, 1, NALT), [0, 1], [rail[int(ALT_S0 / STEP)], rail[int(ALT_S1 / STEP)]])
+        f.write('};\nstatic const float alt[] = {\n' + ''.join('  %.2f, %.2f, %.2f,\n' % (alt[i, 0], yalt[i], -alt[i, 1]) for i in range(NALT)))
         f.write('};\nstatic const float trk[] = {\n' + ''.join('  %.2f, %.2f, %.2f,\n' % tuple(t) for t in trk))
         f.write('};\nstatic const float sb[] = {\n' + ''.join('  %.2f,\n' % v for v in sb))
         f.write('};\nstatic const float offs[] = {' + ', '.join('%d' % o for o in OFFS) + '};\n')
@@ -455,11 +503,11 @@ def main():
             f.write('  { "%s", %.1f },\n' % (name, s))
         f.write('};\n\nextern const RouteData route_howard_dempster = {\n'
                 '  "Howard Street - Dempster Street", %.9f, %.9f, %.1f, %d, pts,\n'
-                '  %d, offs, ground, %d, spans, %d, stops,\n  %.1f, %.1f, %.1f, %d, %d, %.1f, grid,\n  trk, sb\n};\n'
+                '  %d, offs, ground, %d, spans, %d, stops,\n  %.1f, %.1f, %.1f, %d, %d, %.1f, grid,\n  trk, sb,\n  %d, %.1f, %.1f, alt\n};\n'
                 'extern const double ROUTE_HOWARD = %.1f;\n'
-                % (lat0, lon0, STEP, n, len(OFFS), len(span_s), len(stop_s), gx0, gz0, GRID, gnx, gnz, gbase, HOWARD))
+                % (lat0, lon0, STEP, n, len(OFFS), len(span_s), len(stop_s), gx0, gz0, GRID, gnx, gnz, gbase, NALT, ALT_S0, ALT_S1, HOWARD))
     json.dump({'lat0': lat0, 'lon0': lon0, 'RN': RN, 'RM': RM, 'step': STEP, 'howard': HOWARD, 'join': JOIN,
-               'l_stations': lstat, 'spans': [[k, a, b] for k, a, b in span_s]}, open(os.path.join(ROOT, 'build/route_meta.json'), 'w'))
+               'l_stations': lstat, 'alt_stations': alt_st, 'alt': [ALT_S0, ALT_S1], 'spans': [[k, a, b] for k, a, b in span_s]}, open(os.path.join(ROOT, 'build/route_meta.json'), 'w'))
     np.save(os.path.join(ROOT, 'build/route_tracks.npy'), np.column_stack([trk, sb]))
     print('Howard offset %.1f, join %.1f, widest %.1f m at s=%.0f' % (HOWARD, JOIN, widen.max(), S[widen.argmax()]))
     print('L stations', [(nm, round(v)) for nm, v in lstat])

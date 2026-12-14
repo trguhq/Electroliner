@@ -79,7 +79,10 @@ for w in ways.values():
     for n in (w['nodes'][0], w['nodes'][-1]): ends.setdefault(n, []).append(w['id'])
 used = set(); chains = []
 def is_l(w):       # 2 on the 'L' structure, 0 a steam railroad (it crosses the route on its own bridge), 1 anything else
-    t = w['tags']; return 2 if t.get('railway') == 'subway' and t.get('bridge') not in (None, 'no') else 0 if t.get('railway') == 'rail' else 1
+    t = w['tags']
+    if t.get('service') in ('yard', 'siding', 'spur'): return 3      # a yard track, siding or spur lies on the ground as the ground is (Howard yard stood on fill)
+    if t.get('railway') == 'subway' and t.get('bridge') not in (None, 'no'): return 2
+    return 0 if t.get('railway') == 'rail' else 1
 for wid in sorted(ways):
     if wid in used: continue
     used.add(wid); w = ways[wid]
@@ -136,7 +139,7 @@ for p, br in chains:
                         wgt = np.clip(1 - dist / 150.0, 0, 1); wgt = wgt * wgt * (3 - 2 * wgt)
                         y = y * (1 - wgt) + rail_y[kk[end]] * wgt
                 y = smooth(y, 3.0)
-                runs.append((pts, y, steel | (y - g > 2.5)))
+                runs.append((pts, y, (steel | ((y - g > 2.5) & (code != 3))).astype(int) + 4 * (code == 3)))
         i = j
 # the outer pair from Chicago Avenue to the subway portal
 has_mid = tracks[:, 0] < 900
@@ -147,7 +150,7 @@ if portal > 40:
         p = line[:n_] + right_[:n_] * np.asarray(off)[:, None]
         q, _ = resample(p, np.ones(len(p), int))
         kk, _ = locate(q)
-        runs.append((q, rail_y[kk], np.ones(len(q), bool)))
+        runs.append((q, rail_y[kk], np.ones(len(q), int)))
 rows = []
 for pts, y, steel in runs:
     kk, _ = locate(pts)
@@ -159,4 +162,4 @@ with open(os.path.join(ROOT, 'src/gen/branches.cpp'), 'w') as f:
 print('%d tracks, %.1f km, %d points' % (len(runs), sum(len(r[0]) for r in runs) * PITCH / 1000, len(rows)))
 for pts, y, steel in sorted(runs, key=lambda r: locate(r[0][:1])[0][0]):
     kk, dd = locate(pts)
-    print('  from s=%5.0f (%4.0f m off) to s=%5.0f (%4.0f m off): %5.0f m, steel %3d%%, rail %.1f..%.1f' % (kk[0] * STEP, dd[0], kk[-1] * STEP, dd[-1], len(pts) * PITCH, 100 * steel.mean(), y.min(), y.max()))
+    print('  from s=%5.0f (%4.0f m off) to s=%5.0f (%4.0f m off): %5.0f m, steel %3d%%, rail %.1f..%.1f' % (kk[0] * STEP, dd[0], kk[-1] * STEP, dd[-1], len(pts) * PITCH, 100 * (steel & 1).mean(), y.min(), y.max()))

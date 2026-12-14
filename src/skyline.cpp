@@ -7,10 +7,16 @@ V3 skyline_centre() {
 }
 // Each tier is drawn plain, with rows of windows on the larger faces: dark by day, and
 // after dark some of them lit (an opaque vertex's alpha is a lamp's threshold: see gfx.h).
-Mesh skyline_build(V3 anchor) {
+int skyline_count() { int n = 0; for (int i = 0; i < NSKYLINE; i++) if (SKYLINE[i].building + 1 > n) n = SKYLINE[i].building + 1; return n < SKYLINE_MAX ? n : SKYLINE_MAX; }
+V3 skyline_position(int b) {
+    for (int i = 0; i < NSKYLINE; i++) if (SKYLINE[i].building == b) return V3{SKYLINE[i].x, SKYLINE_GROUND, SKYLINE[i].z};      // its lowest tier comes first
+    return V3{0, SKYLINE_GROUND, 0};
+}
+Mesh skyline_build(V3 anchor, bool close, int building) {
     MeshBuilder mb;
     for (int i = 0; i < NSKYLINE; i++) {
         const SkyTier& t = SKYLINE[i];
+        if (building >= 0 && t.building != building) continue;
         Col wall = {t.wall[0], t.wall[1], t.wall[2], (u8)(t.lit ? 0 : 255)};
         V3 c = V3{t.x, SKYLINE_GROUND, t.z} - anchor;
         double hx = t.ew / 2, hz = t.ns / 2;
@@ -20,10 +26,11 @@ Mesh skyline_build(V3 anchor) {
             double a = 2 * PI * (k + 0.5) / sides, r = sides == 4 ? 1.41421356 : 1.0 / m_cos(PI / sides);
             return c + V3{hx * f * r * m_cos(a), y, hz * f * r * m_sin(a)};
         };
+        double foot = close && t.y0 < 0.5 ? -4.0 : t.y0;               // close to, a building goes down into whatever ground it stands on
         int levels = dome ? 5 : 1;
         for (int l = 0; l < levels; l++) {
             double u0 = (double)l / levels, u1 = (double)(l + 1) / levels;
-            double y0 = t.y0 + (t.y1 - t.y0) * (dome ? m_sin(u0 * PI / 2) : u0), y1 = t.y0 + (t.y1 - t.y0) * (dome ? m_sin(u1 * PI / 2) : u1);
+            double y0 = (l == 0 ? foot : t.y0) + (t.y1 - (l == 0 ? foot : t.y0)) * (dome ? m_sin(u0 * PI / 2) : u0), y1 = t.y0 + (t.y1 - t.y0) * (dome ? m_sin(u1 * PI / 2) : u1);
             double f0 = dome ? m_cos(u0 * PI / 2) : 1, f1 = dome ? m_cos(u1 * PI / 2) : taper ? 0.02 : 1;
             for (int k = 0; k < sides; k++) {
                 V3 a = ring(k, y0, f0), b = ring(k + 1, y0, f0), b1 = ring(k + 1, y1, f1), a1 = ring(k, y1, f1);
@@ -33,8 +40,44 @@ Mesh skyline_build(V3 anchor) {
                 else mb.quad(a, b, b1, a1, scale(wall, 0.86 + 0.14 * hash2(i, k)));
                 // windows: two storeys to a row, on plain upright faces wide and tall enough to show them
                 double w = length(b - a), h = t.y1 - t.y0;
-                if (taper || dome || t.lit || w < 9 || h < 9) continue;
+                if (taper || dome) continue;
                 V3 along = (b - a) * (1 / w);
+                if (close) {
+                    // Close to: a window to every storey and every bay, a darker street front with
+                    // shop windows under a band course, and a cornice at the head of each tier.
+                    // Storey height 3.8 m and bays of about 2.9 m are general for these buildings.
+                    V3 out = n * 0.32, upv = {0, 1, 0};
+                    double base = c.y + t.y0;
+                    if (h > 3) { V3 p = a + out; p.y = base + h - 1.1; mb.quad(p, p + along * w, p + along * w + upv * 1.1, p + upv * 1.1, scale(wall, 1.12)); }
+                    if (t.lit || w < 5 || h < 5) continue;
+                    double first = 0;
+                    if (t.y0 < 0.5 && h > 12) {
+                        first = 6.2;
+                        V3 p = a + out; p.y = base;
+                        mb.quad(p, p + along * w, p + along * w + upv * 5.4, p + upv * 5.4, scale(wall, 0.62));
+                        V3 q = a + out * 1.5; q.y = base + 5.4; mb.quad(q, q + along * w, q + along * w + upv * 0.7, q + upv * 0.7, scale(wall, 1.10));
+                        int bays = (int)(w / 5.2); double bw = w / (bays > 0 ? bays : 1);
+                        for (int q2 = 0; q2 < bays; q2++) {
+                            double hsh = hash2(i * 57 + k, q2 * 13 + t.building);
+                            Col shop = {(u8)(34 + 30 * hsh), (u8)(38 + 30 * hsh), (u8)(42 + 28 * hsh), (u8)(m_clamp(0.02 + 0.9 * hsh, 0, 1) * 255)};
+                            V3 s0 = a + along * (q2 * bw + bw * 0.12) + out * 2.0; s0.y = base + 0.7;
+                            mb.quad(s0, s0 + along * (bw * 0.76), s0 + along * (bw * 0.76) + upv * 3.6, s0 + upv * 3.6, shop);
+                        }
+                    }
+                    int cols = (int)(w / 2.9), rows = (int)((h - first - 1.3) / 3.8);
+                    if (cols < 1 || rows < 1) continue;
+                    double cw = w / cols;
+                    for (int r = 0; r < rows; r++)
+                        for (int q = 0; q < cols; q++) {
+                            double hsh = hash2(i * 131 + k * 17 + r, q * 7 + t.building);
+                            Col pane = {(u8)(t.wall[0] * 0.36), (u8)(t.wall[1] * 0.40), (u8)(t.wall[2] * 0.46), (u8)(m_clamp(0.10 + 1.6 * hsh, 0, 1) * 255)};
+                            V3 p = a + along * (q * cw + cw * 0.24) + out; p.y = base + first + r * 3.8 + 1.0;
+                            V3 e = along * (cw * 0.52);
+                            mb.quad(p, p + e, p + e + upv * 2.1, p + upv * 2.1, pane);
+                        }
+                    continue;
+                }
+                if (t.lit || w < 9 || h < 9) continue;
                 int cols = (int)(w / 4.6), rows = (int)(h / 7.6);
                 double cw = w / cols;
                 for (int r = 0; r < rows; r++)

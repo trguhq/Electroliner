@@ -86,6 +86,42 @@ for f in sorted(glob.glob(os.path.join(ROOT, 'build/scene/osm_*.json'))):
 for w in ways.values():
     w['xz'] = np.array([proj(g['lat'], g['lon']) for g in w['geometry']])
 
+# ---- cemeteries and parks ----
+# Open land with its own look: no generic buildings (a cemetery's mausoleums and chapels are
+# not houses), trees scattered through it, and its own ground colour. From today's map; that
+# each was there in 1950 is ASSUMED, except those known to be later, left out by name.
+AREA_NOT_IN_1950 = ('Millennium Park', 'Maggie Daley Park')       # railroad yards in 1950
+areas = []          # (kind 0 cemetery / 1 park, points)
+def poly_area_(p): return 0.5 * abs(np.dot(p[:, 0], np.roll(p[:, 1], 1)) - np.dot(p[:, 1], np.roll(p[:, 0], 1)))
+def inside(poly, pts):
+    pts = np.asarray(pts, float).reshape(-1, 2); out = np.zeros(len(pts), bool)
+    a = poly; b = np.roll(poly, -1, axis=0)
+    for (x0, z0), (x1, z1) in zip(a, b):
+        if z0 == z1: continue
+        cross_ = ((z0 > pts[:, 1]) != (z1 > pts[:, 1])) & (pts[:, 0] < x0 + (pts[:, 1] - z0) * (x1 - x0) / (z1 - z0))
+        out ^= cross_
+    return out
+for w in ways.values():
+    t = w['tags']
+    kind = 0 if t.get('landuse') == 'cemetery' else 1 if t.get('leisure') == 'park' else None
+    if kind is None or t.get('name') in AREA_NOT_IN_1950 or len(w['xz']) < 4: continue
+    p = w['xz'][:-1] if np.linalg.norm(w['xz'][0] - w['xz'][-1]) < 0.5 else w['xz']
+    if poly_area_(p) < 4000 or locate(p.mean(0))[1][0] > 1100: continue
+    if len(p) > 40: p = p[::max(1, len(p) // 40)]
+    areas.append((kind, p))
+# Lake Willowmere in Graceland Cemetery is not in the map extract: an oval about where it lies,
+# in the north-east of the grounds. ASSUMED place and size (from general descriptions).
+for kind, p in list(areas):
+    lat_, lon_ = unproj(*p.mean(0))
+    if kind == 0 and poly_area_(p) > 3e5 and abs(lat_ - 41.958) < 0.004 and abs(lon_ + 87.663) < 0.006:
+        c_ = np.array(proj(41.9602, -87.6607)); a_ = np.linspace(0, 2 * math.pi, 15)[:-1]
+        areas.append((2, np.stack([c_[0] + 70 * np.cos(a_), c_[1] + 42 * np.sin(a_)], axis=1)))
+def in_area(pts, kinds=(0, 1)):
+    pts = np.asarray(pts, float).reshape(-1, 2); out = np.zeros(len(pts), bool)
+    for k, p in areas:
+        if k in kinds: out |= inside(p, pts)
+    return out
+
 # ---- roads ----
 roads = []          # (section, kind, flags, width, points)
 road_ways = []
@@ -111,6 +147,17 @@ for w in ways.values():
         ps, pd = locate(p.mean(0))
         if pd[0] > ROAD_REACH + 100: continue
         roads.append((sec_of(ps[0]), kind, flags, width, p))
+# the drives and walks of a cemetery or a park: narrow gravel, no kerbs, lamps or traffic
+for w in ways.values():
+    t = w['tags']; hw = t.get('highway')
+    if hw not in ('service', 'footway', 'path', 'track') or len(w['xz']) < 2 or not in_area(w['xz'].mean(0))[0]: continue
+    pts = w['xz']; cur = [pts[0]]; run = 0
+    for k_, (a, b) in enumerate(zip(pts[:-1], pts[1:])):
+        run += np.linalg.norm(b - a); cur.append(b)
+        if run > 120 or k_ == len(pts) - 2:
+            p = np.array(cur); ps, pd = locate(p.mean(0))
+            if pd[0] < ROAD_REACH and len(p) > 1: roads.append((sec_of(ps[0]), 5, 0, 3.6 if hw in ('service', 'track') else 1.7, p))
+            cur = [b]; run = 0
 # watercourses are drawn like roads: the North Shore Channel
 for w in ways.values():
     if w['tags'].get('waterway') not in ('canal', 'river'): continue
@@ -185,6 +232,7 @@ stations += [(YELLOW_END - 10, 2, 'Dempster Street'), (L - 10, 3, 'Harmswoods')]
 LNAME = {'Wilson': 'Wilson Avenue', 'Howard': 'Howard Street', 'Morse': 'Morse Avenue', 'Belmont': 'Belmont Avenue', 'Sheridan': 'Sheridan Road', 'Chicago': 'Chicago Avenue', 'Roosevelt': 'Roosevelt Road', 'Adams/Wabash': 'Adams and Wabash', 'Madison/Wabash': 'Madison and Wabash',
          'Randolph/Wabash': 'Randolph and Wabash', 'State/Lake': 'State and Lake', 'Clark/Lake': 'Clark and Lake', 'Grand': 'Grand Avenue'}
 stations += [(s_, 5 if n_ in ('Roosevelt', 'Adams/Wabash', 'Madison/Wabash', 'Randolph/Wabash', 'Clark/Lake', 'Merchandise Mart', 'Grand', 'Chicago', 'Belmont', 'Wilson', 'Howard') else 4, LNAME.get(n_, n_)) for n_, s_ in meta['l_stations']]
+stations += [(s_, 6, n_) for n_, s_, _, _ in meta.get('alt_stations', [])]       # on the southbound line round the Loop
 stations.sort()
 # odd numbers taken as ours (northbound); placed beside the map's symbols
 signals = [(HOWARD + 170, 89)]
@@ -262,10 +310,29 @@ for w in ways.values():
     cands.append(w)
 cen = np.array([w['xz'][:-1].mean(0) for w in cands])
 bs, bd = locate(cen)
-brail = on_railway(cen, 9.0)                 # today's map has buildings where the tracks and yards of 1950 lay
+brail = on_railway(cen, 9.0) | in_area(cen)   # today's map has buildings where the tracks and yards of 1950 lay; and none of ours belong in a cemetery or a park
+# the tall buildings of the Loop have models of their own (data/skyline.json): nothing generic where one stands
+LANDMARKS = []
+for b_ in [b2 for fn_ in ('data/skyline.json', 'data/demolished.json', 'data/prominent.json') if os.path.exists(os.path.join(ROOT, fn_)) for b2 in json.load(open(os.path.join(ROOT, fn_)))]:
+    x_, z_ = proj(b_['lat'], b_['lon']); t0 = min(b_['tiers'], key=lambda t_: t_['from_m'])
+    LANDMARKS.append((x_ + float(t0.get('offset_east_m', 0) or 0), z_ + float(t0.get('offset_south_m', 0) or 0), float(t0['ew_m']) / 2 + 6, float(t0['ns_m']) / 2 + 6))
+def on_landmark(c): return any(abs(c[0] - x_) < hx and abs(c[1] - z_) < hz for x_, z_, hx, hz in LANDMARKS)
+# Across a cemetery or a large park the view runs on to whatever stands beyond it: there the
+# buildings are taken out to OPEN_REACH on that side of the line.
+OPEN_REACH = 1500.0
+open_spans = []                                # (s0, s1, side) of each large open area
+for kind, p in areas:
+    if kind == 2 or poly_area_(p) < 4e4: continue
+    ps_, pd_ = locate(p); kc = np.clip((ps_ / STEP).astype(int), 0, len(line) - 1)
+    side_ = np.sign(np.median(((p - line[kc]) * np.stack([-tan_[kc, 1], tan_[kc, 0]], axis=1)).sum(1)))
+    if pd_.min() < 600: open_spans.append((ps_.min() - 250, ps_.max() + 250, side_))
+def reach_of(c, s):
+    base = BLD_REACH if s > HOWARD else BLD_REACH_CITY
+    k = min(int(s / STEP), len(line) - 1); side_ = np.sign((c - line[k]) @ np.array([-tan_[k, 1], tan_[k, 0]]))
+    return OPEN_REACH if any(a <= s <= b and sd == side_ for a, b, sd in open_spans) else base
 rows = []; blds = []
 for w, c, s, d, onr in zip(cands, cen, bs, bd, brail):
-    if d > (BLD_REACH if s > HOWARD else BLD_REACH_CITY) or onr: continue
+    if d > reach_of(c, s) or onr or on_landmark(c): continue
     t = w['tags']; bt = t['building']
     p = simplify(w['xz'][:-1])
     if len(p) < 3 or len(p) > 48: continue
@@ -339,7 +406,45 @@ keep = near_line.copy(); keep[near_line] = built_up(cand[near_line, :2], 42)
 # not inside a building: clear of every footprint corner by 2.5 m
 allpts = Near(np.vstack([b[7] for b in blds] + [(b[7] + np.roll(b[7], -1, axis=0)) / 2 for b in blds]), 6.0)
 keep[keep] = allpts.dist(cand[keep, :2]) > 2.5
-trees = sorted((sec_of(s), x, z, int(h * 2), int(rng.integers(0, 256))) for (x, z, h), s, k in zip(cand, ts, keep) if k)
+keep &= ~in_area(cand[:, :2])                                        # the open land has trees of its own
+trees = [(sec_of(s), x, z, int(h * 2), int(rng.integers(0, 256))) for (x, z, h), s, k in zip(cand, ts, keep) if k]
+for kind, p in areas:                                                 # scattered, thicker in a cemetery
+    lo, hi = p.min(0), p.max(0); n_ = int(poly_area_(p) / (420 if kind == 0 else 700))
+    q = rng.uniform(lo, hi, (n_ * 3, 2)); q = q[inside(p, q)][:n_]
+    if not len(q): continue
+    qs, qd = locate(q); ok = (qd < 900) & ~on_railway(q, 9.0)
+    trees += [(sec_of(s_), x_, z_, int(rng.uniform(9, 19) * 2), int(rng.integers(0, 256))) for (x_, z_), s_, k_ in zip(q, qs, ok) if k_]
+trees.sort()
+
+# ---- headstones and monuments ----
+# No map gives the graves. Stones stand in rows on a grid turned a little differently from block
+# to block, with gaps, clear of the drives and the water; here and there an obelisk, a pillar or
+# a small granite mausoleum. Generic, for the look of the place from the train: within 380 m of the track.
+stones = []
+path_pts = [r[4] for r in roads if r[1] == 5]
+path_near = Near(np.vstack([np.vstack([a + (b - a) * t_ for t_ in np.linspace(0, 1, max(2, int(np.linalg.norm(b - a) / 2)))]) for p in path_pts for a, b in zip(p[:-1], p[1:])]), 5.0) if path_pts else None
+for kind, p in areas:
+    if kind != 0: continue
+    lo, hi = p.min(0), p.max(0)
+    for bx_ in np.arange(lo[0], hi[0], 36.0):
+        for bz_ in np.arange(lo[1], hi[1], 36.0):
+            ang = rng.uniform(-0.5, 0.5); ca, sa = math.cos(ang), math.sin(ang)
+            if rng.random() < 0.18: continue                                   # a lawn left open
+            gx, gz = np.meshgrid(np.arange(-16, 16, 3.1), np.arange(-16, 16, 4.6))
+            q = np.stack([bx_ + 18 + gx.ravel() * ca - gz.ravel() * sa, bz_ + 18 + gx.ravel() * sa + gz.ravel() * ca], axis=1)
+            q = q[rng.random(len(q)) < 0.5]
+            if not len(q): continue
+            q = q[inside(p, q) & ~in_area(q, (2,))]
+            if not len(q): continue
+            qs, qd = locate(q); ok = (qd < 380) & (qd > 12) & ~on_railway(q, 8.0)
+            if path_near is not None: ok &= path_near.dist(q) > 3.0
+            for (x_, z_), s_, k_ in zip(q, qs, ok):
+                if not k_: continue
+                r_ = rng.random()
+                ty = 3 if r_ < 0.006 else 1 if r_ < 0.05 else 2 if r_ < 0.12 else 0
+                h_ = rng.uniform(2.6, 5.5) if ty == 1 else rng.uniform(1.3, 2.0) if ty == 2 else rng.uniform(0.6, 1.1) if ty == 0 else 3.4
+                stones.append((sec_of(s_), x_, z_, ty, int(h_ * 20), int((ang + (rng.normal(0, 0.04))) % (2 * math.pi) / (2 * math.pi) * 256) % 256))
+stones.sort()
 
 # ---- parking lots beside the larger shops, works and public buildings, where the ground is clear ----
 def obb(p):
@@ -447,8 +552,15 @@ with open(os.path.join(ROOT, 'src/gen/scene_howard_dempster.cpp'), 'w') as f:
     f.write('static const int lotSec[] = {' + ','.join(map(str, index(lots))) + '};\n')
     f.write('static const SceneOver overs[] = {' + ''.join('{%.1f, %.4ff, %.4ff},' % o[:3] for o in overs) + '};\n')
     f.write('static const SceneTower towers[] = {\n' + ''.join('  {%.1ff, %.1ff, %d, %d},\n' % tuple(t) for t in towers) + '  {0, 0, -1, -1}\n};\n')
+    n_ = 0; recs_ = []
+    f.write('static const float apts[] = {\n')
+    for kind, p in areas:
+        f.write(' ' + ','.join('%.1f,%.1f' % (x_, z_) for x_, z_ in p) + ',\n'); recs_.append((n_, len(p), kind, p[:, 0].min(), p[:, 1].min(), p[:, 0].max(), p[:, 1].max())); n_ += len(p)
+    f.write(' 0};\nstatic const SceneArea areas[] = {' + ''.join('{%d,%d,%d,%.1ff,%.1ff,%.1ff,%.1ff},' % r for r in recs_) + '{0,0,0,0,0,0,0}};\n')
+    f.write('static const SceneStone stones[] = {' + ''.join('{%.1ff,%.1ff,%d,%d,%d},' % st[1:] for st in stones) + '{0,0,0,0,0}};\n')
+    f.write('static const int stoneSec[] = {' + ','.join(map(str, index(stones))) + '};\n')
     f.write('\nextern const SceneData scene_howard_dempster = {\n  %d, roadSec, roads, rpts, bldSec, blds, bpts, treeSec, trees, %d, crossings,\n'
-            '  %d, stations, %d, signals, %d, paths, ppts, %d, overs, lotSec, lots,\n  %d, towers\n};\n' % (NSEC, len(cross), len(stations), len(signals), len(paths), len(overs), len(towers)))
+            '  %d, stations, %d, signals, %d, paths, ppts, %d, overs, lotSec, lots,\n  %d, towers,\n  %d, areas, apts, stoneSec, stones\n};\n' % (NSEC, len(cross), len(stations), len(signals), len(paths), len(overs), len(towers), len(areas)))
 
 import collections
 # what tools/build_maps.py draws the route map from
@@ -460,7 +572,7 @@ json.dump({'line': [[round(float(x), 1), round(float(z), 1)] for x, z in line], 
           open(os.path.join(ROOT, 'build/scene_map.json'), 'w'))
 print('roads: %d pieces, %.0f km' % (len(roads), sum(np.linalg.norm(np.diff(r[4], axis=0), axis=1).sum() for r in roads) / 1000))
 print('crossings:', [(round(c[0]), c[3], c[2]) for c in cross])
-print('trees:', len(trees)); print('towers:', len(towers))
+print('areas:', len(areas), 'cemeteries', sum(1 for a in areas if a[0] == 0)); print('stones:', len(stones)); print('trees:', len(trees)); print('towers:', len(towers))
 print('streets over the track:', [(round(o[0]), o[3]) for o in overs])
 print('parking lots:', len(lots))
 print('stations:', [(round(s), n) for s, k, n in stations])

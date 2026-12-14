@@ -41,10 +41,12 @@ def at(s):
     i = min(int(s / step), len(line) - 2); t = s / step - i
     return px((line[i][0] + (line[i + 1][0] - line[i][0]) * t, line[i][1] + (line[i + 1][1] - line[i][1]) * t))
 L = (len(line) - 1) * step
-opened = [(s + (12 if k == 5 else 0), n) for s, k, n in sm['stations'] if k in (2, 3, 5)]      # the stops, as the simulator numbers them
+ALT = {n_: (x_, z_) for n_, s_, x_, z_ in json.load(open(os.path.join(ROOT, 'build/route_meta.json'))).get('alt_stations', [])}      # stations on the southbound line round the Loop: where they really are
+def spot(s, n): return px(ALT[n]) if n in ALT else at(s)
+opened = [(s + (12 if k in (5, 6) else 0), n) for s, k, n in sm['stations'] if k in (2, 3, 5, 6)]      # the stops, as the simulator numbers them
 route = {'file': 'map_route.png', 'w': W, 'h': H, 'metresPerPixel': M, 'length': L,
          'track': [[round(v, 1) for v in at(s)] + [s] for s in [min(k * 50.0, L) for k in range(int(L / 50) + 2)]],
-         'stations': [{'name': n, 's': s, 'x': round(at(s)[0], 1), 'y': round(at(s)[1], 1)} for s, n in opened],
+         'stations': [{'name': n, 's': s, 'x': round(spot(s, n)[0], 1), 'y': round(spot(s, n)[1], 1)} for s, n in opened],
          'closed': [{'name': n, 'x': round(at(s)[0], 1), 'y': round(at(s)[1], 1)} for s, k, n in sm['stations'] if k < 2],
          'passed': [{'name': n, 'x': round(at(s)[0], 1), 'y': round(at(s)[1], 1)} for s, k, n in sm['stations'] if k == 4],
          'crossings': [{'name': n, 'x': round(at(s)[0], 1), 'y': round(at(s)[1], 1)} for s, n in sm['cross']]}
@@ -66,10 +68,9 @@ MUNDELEIN = [(42.280, -87.850), (42.283, -87.953), (42.263, -88.003)]
 # principal stations about 1950 (the Electroliners' stops among them); built: index among the simulator's open stations
 STATIONS = [('Milwaukee', 43.0375, -87.919, -1), ('Racine', 42.716, -87.826, -1), ('Kenosha', 42.580, -87.852, -1), ('Zion', 42.447, -87.830, -1),
             ('Waukegan', 42.343, -87.847, -1), ('North Chicago Jct.', 42.318, -87.853, -1), ('Lake Bluff', 42.280, -87.850, -1), ('Briergate', 42.170, -87.823, -1),
-            ('Northbrook', 42.128, -87.797, -1), ('Glenayre', 42.079, -87.768, -1),
-            ('Merchandise Mart', 41.8885, -87.6337, -1), ('Adams & Wabash', 41.8795, -87.6260, -1), ('Roosevelt Road', 41.8674, -87.6266, -1)]
+            ('Northbrook', 42.128, -87.797, -1), ('Glenayre', 42.079, -87.768, -1),]
 for i, (s, n) in enumerate(opened):
-    la, lo = ll(*line[min(int(s / step), len(line) - 1)]); STATIONS.append((n, la, lo, i))
+    la, lo = ll(*(ALT[n] if n in ALT else line[min(int(s / step), len(line) - 1)])); STATIONS.append((n, la, lo, i))
 LAT1, LAT0, LON0, LON1 = 43.09, 41.84, -88.03, -87.56
 KM = 0.11                                           # km per pixel
 c = math.cos(math.radians(42.45))

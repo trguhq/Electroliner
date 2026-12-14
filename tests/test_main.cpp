@@ -138,7 +138,7 @@ static void test_drive() {
         if (left < 0.5 && tr.v == 0) break;
     }
     int span = (int)((LOAD_AHEAD + LOAD_BEHIND + 2 * KEEP_MARGIN) / SECTION_LEN) + 2;
-    CHECK(s.stoppedAt == 13 && s.stopsMade == 1, "stop at Harmswoods not noted: at %d, made %d", s.stoppedAt, s.stopsMade);
+    CHECK(s.stoppedAt == 18 && s.stopsMade == 1, "stop at Harmswoods not noted: at %d, made %d", s.stoppedAt, s.stopsMade);
     CHECK(fabs(s.train.s - target) < 3, "stopped %.1f m from the mark", s.train.s - target);
     CHECK(t < 1900, "took %.0f s", t);
     CHECK(vmax > 28 && vmax < 33, "top speed %.1f", vmax);
@@ -193,9 +193,9 @@ static void test_light() {
 static void test_southbound() {
     Sim& s = sim_get();
     const RouteData& rd = *s.world.route;
-    sim_configure(12, 11, 1950, 157, 9 * 3600, 1);
+    sim_configure(17, 16, 1950, 157, 9 * 3600, 1);
     Train& tr = s.train;
-    CHECK(tr.dir == -1 && s.stoppedAt == 13, "southbound start: dir %d at %d", tr.dir, s.stoppedAt);
+    CHECK(tr.dir == -1 && s.stoppedAt == 18, "southbound start: dir %d at %d", tr.dir, s.stoppedAt);
     double start = tr.s, target = 0, t = 0;
     for (int i = 0; i < s.world.scene->nstations; i++) if (s.world.scene->stations[i].kind == STATION_MAIN) target = s.world.scene->stations[i].s - 40;
     int base = soft_live_meshes() - world_mesh_count(s.world), crossed = 0;
@@ -217,7 +217,7 @@ static void test_southbound() {
         if (left < 0.5 && tr.v == 0) break;
     }
     CHECK(tr.s < start - 2000 && fabs(tr.s - target) < 3, "southbound run ended %.0f m from the mark", tr.s - target);
-    CHECK(s.stoppedAt == 12 && crossed > 0, "arrival at Dempster Street not noted: at %d (crossings met %d)", s.stoppedAt, crossed);
+    CHECK(s.stoppedAt == 17 && crossed > 0, "arrival at Dempster Street not noted: at %d (crossings met %d)", s.stoppedAt, crossed);
     printf("southbound: Harmswoods to Dempster Street in %.0f s\n", t);
 }
 
@@ -225,11 +225,11 @@ static void test_southbound() {
 static void test_city_southbound() {
     Sim& s = sim_get();
     const RouteData& rd = *s.world.route;
-    sim_configure(10, 8, 1950, 157, 21 * 3600, 1);                               // Howard to Belmont, after dark, for the lamps
+    sim_configure(15, 13, 1950, 157, 21 * 3600, 1);                               // Howard to Belmont, after dark, for the lamps
     Train& tr = s.train;
     double target = 0, t = 0, start = tr.s; int nth = 0;
     for (int i = 0; i < s.world.scene->nstations; i++) if (s.world.scene->stations[i].kind == STATION_L_STOP && ++nth == 9) { target = s.world.scene->stations[i].s + 12 - 40; break; }      // the ninth 'L' stop: Belmont
-    CHECK(tr.dir == -1 && s.stoppedAt == 11 && fabs(start - ROUTE_HOWARD) < 150, "start at Howard: dir %d at %d, s=%.0f", tr.dir, s.stoppedAt, start);
+    CHECK(tr.dir == -1 && s.stoppedAt == 16 && fabs(start - ROUTE_HOWARD) < 150, "start at Howard: dir %d at %d, s=%.0f", tr.dir, s.stoppedAt, start);
     int base = soft_live_meshes() - world_mesh_count(s.world), maxLoaded = 0;
     while (t < 1000) {
         // not too fast for the sharp curves at Sheridan Road: the train has no speed limits of its own yet
@@ -246,7 +246,7 @@ static void test_city_southbound() {
         if (s.world.loadedCount > maxLoaded) maxLoaded = s.world.loadedCount;
         if (left < 0.5 && tr.v == 0) break;
     }
-    CHECK(fabs(tr.s - target) < 3 && s.stoppedAt == 9, "arrival at Belmont Avenue: %.0f m from the mark, at %d", tr.s - target, s.stoppedAt);
+    CHECK(fabs(tr.s - target) < 3 && s.stoppedAt == 14, "arrival at Belmont Avenue: %.0f m from the mark, at %d", tr.s - target, s.stoppedAt);
     printf("city southbound: Howard to Belmont in %.0f s, at most %d sections loaded\n", t, maxLoaded);
 }
 
@@ -281,7 +281,7 @@ static void test_segment(int from, int to) {
     for (int i = 0; i < s.world.scene->nstations && nm < MAX_STOPS; i++) {
         int k = s.world.scene->stations[i].kind;
         if (k == STATION_MAIN || k == STATION_STOP) marks[nm++] = s.world.scene->stations[i].s;
-        if (k == STATION_L_STOP) marks[nm++] = s.world.scene->stations[i].s + 12;
+        if (k == STATION_L_STOP || k == STATION_ALT_STOP) marks[nm++] = s.world.scene->stations[i].s + 12;
     }
     CHECK(from >= 0 && to >= 0 && from < nm && to < nm && from != to, "stations %d to %d of %d", from, to, nm);
     double target = marks[to] - (tr.dir < 0 ? 40 : 0);
@@ -296,7 +296,7 @@ static void test_segment(int from, int to) {
         CHECK(s.world.sections[(int)(tr.s / SECTION_LEN)].loaded, "section under the train not loaded at %.0f", tr.s);
         double q, lat; V3 nose = train_frame(tr, rd, 0).p;
         route_locate(rd, nose.x, nose.z, q, lat);
-        CHECK(fabs(lat - (tr.dir < 0 ? route_southbound(rd, q) : 0)) < 0.15, "at %.0f the train is %.2f m from our line", q, lat);
+        { Frame af; if (!(tr.dir < 0 && route_alt_frame(rd, tr.s, af))) CHECK(fabs(lat - (tr.dir < 0 ? route_southbound(rd, q) : 0)) < 0.15, "at %.0f the train is %.2f m from our line", q, lat); }      // (round the Loop the southbound train is on its own line)
         // over every street it bridges the rails stand well clear of the road
         if ((int)(t * 30) % 15 == 0 && route_bridge_weight(rd, tr.s, 0) > 0)
             CHECK(route_frame(rd, tr.s).p.y - world_road_ground(s.world, nose.x, nose.z) > 4.6 || tr.s > ROUTE_HOWARD, "at %.0f the rails are only %.1f m over the ground under the bridge", tr.s, route_frame(rd, tr.s).p.y - world_road_ground(s.world, nose.x, nose.z));

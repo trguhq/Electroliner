@@ -179,6 +179,42 @@ Season season_of(int d) {
 static Col blend(Col a, Col b, double t) { return {(u8)(a.r + (b.r - a.r) * t), (u8)(a.g + (b.g - a.g) * t), (u8)(a.b + (b.b - a.b) * t), a.a}; }
 static Col snowc(double h) { return rgb(0.84 + 0.06 * h, 0.86 + 0.06 * h, 0.91 + 0.05 * h); }
 static Col snowed(Col c, double k, double h = 0.5) { return SE.snow ? blend(c, snowc(h), k) : c; }
+// The ground between buildings in the city is mostly not lawn: cinder yards, alleys, paving.
+// How much of it, by where along the line: nearly all downtown, less through the North Side,
+// none past Howard Street. A cemetery or a park is green whatever stands round it. ASSUMED look.
+static const SceneData* AREAS = nullptr;
+static int area_at(double x, double z) {              // 1 a cemetery, 2 a park, 0 neither
+    if (!AREAS) return 0;
+    for (int i = 0; i < AREAS->nareas; i++) {
+        const SceneArea& a = AREAS->areas[i];
+        if (x < a.x0 || x > a.x1 || z < a.z0 || z > a.z1) continue;
+        bool in = false;
+        for (int k = 0, j = a.n - 1; k < a.n; j = k++) {
+            double xk = AREAS->apts[(a.first + k) * 2], zk = AREAS->apts[(a.first + k) * 2 + 1], xj = AREAS->apts[(a.first + j) * 2], zj = AREAS->apts[(a.first + j) * 2 + 1];
+            if ((zk > z) != (zj > z) && x < xk + (z - zk) * (xj - xk) / (zj - zk)) in = !in;
+        }
+        if (in) return a.kind + 1;
+    }
+    return 0;
+}
+static double urban(double s) {
+    if (s < 3500) return 0.92;
+    if (s < 9000) return 0.92 - 0.52 * (s - 3500) / 5500;
+    if (s < ROUTE_HOWARD - 400) return 0.40;
+    return 0.40 * m_clamp((ROUTE_HOWARD + 200 - s) / 600, 0, 1);
+}
+static Col grass(double h, double h2, double steep, double dry);
+// the ground's colour at a place: lawn or prairie, the city's yards and paving, or a cemetery's or a park's green
+static Col ground_colour(double x, double z, double s, double h, double h2, double steep) {
+    Col g = grass(h, h2, steep, prairie(s));
+    if (SE.snow) return g;
+    int a = area_at(x, z);
+    if (a == 3) return rgb(0.17 + 0.02 * h, 0.28, 0.31);                     // a pond
+    if (a == 1) return rgb(g.r / 255.0 * 0.72, g.g / 255.0 * 0.86, g.b / 255.0 * 0.74);
+    if (a == 2) return g;
+    double u = urban(s) * (0.80 + 0.20 * h2);
+    return blend(g, rgb(0.43 + 0.05 * h, 0.42 + 0.05 * h, 0.39 + 0.04 * h), u);
+}
 static Col grass(double h, double h2, double steep, double dry) {
     if (SE.snow) return blend(snowc(h2), rgb(0.47, 0.44, 0.38), steep * 0.35 + 0.05 * h);
     double g = 0.85 + 0.2 * h + 0.15 * h2;
@@ -245,7 +281,7 @@ static void build_terrain(MeshBuilder& mb, const RouteData& rd, V3 anchor, doubl
             double h = hash2(sj, i), h2 = hash2(sj / 4, i / 2 + 40);
             bool form = (src[i] == COL_FORM_L || src[i] == COL_FORM_R) && !under_bridge(rd, rows[j]);
             Col col = form ? snowed(rgb(0.40 + 0.05 * h, 0.37 + 0.05 * h, 0.33 + 0.04 * h), 0.55, h)   // cinders
-                           : grass(h, h2, m_clamp((1 - n.y) * 6, 0, 1), prairie(rows[j]));
+                           : ground_colour(p.x, p.z, rows[j], h, h2, m_clamp((1 - n.y) * 6, 0, 1));
             mb.vert(p - anchor, n, col);
         }
     for (int j = 0; j < R - 3; j++) {
@@ -394,7 +430,7 @@ static bool road_points(const World& w, const SceneRoad& road, Vec<V3>& pts, Vec
     V3 mid = pts[pts.n / 2];
     bridge = road.flags & ROAD_BRIDGE; overTrack = near_over(w, mid.x, mid.z, 80);
     for (int i = 0; i < pts.n; i++) pts[i].y = world_ground(rd, pts[i].x, pts[i].z);
-    if (road.kind == ROAD_WATER) return true;
+    if (road.kind >= ROAD_WATER) return true;
     if (bridge && !overTrack) {                         // any other bridge: level between the ground at its ends
         double h0 = pts[0].y, h1 = pts[pts.n - 1].y;
         for (int i = 0; i < pts.n; i++) { pts[i].y = h0 + (h1 - h0) * i / (pts.n - 1); drop.push(0.9); }
@@ -433,7 +469,7 @@ static void gather_cuts(const World& w, int idx, Vec<RoadCut>& cuts) {
         for (int r = sc.roadSec[k]; r < sc.roadSec[k + 1]; r++) {
             const SceneRoad& road = sc.roads[r];
             bool bridge, over;
-            if (road.kind == ROAD_WATER || !road_points(w, road, pts, drop, bridge, over) || bridge) continue;
+            if (road.kind >= ROAD_WATER || !road_points(w, road, pts, drop, bridge, over) || bridge) continue;
             for (int i = 0; i < pts.n; i++) cuts.push(RoadCut{(float)pts[i].x, (float)pts[i].z, (float)pts[i].y, road.width / 2 + 1.7f + 0.9f});
         }
     }
@@ -508,6 +544,7 @@ static void build_roads(MeshBuilder& mb, MeshBuilder& lt, const World& w, int id
         bool bridge = false, overTrack = false;
         if (!road_points(w, road, pts, drop, bridge, overTrack)) continue;
         if (road.kind == ROAD_WATER) { ribbon(mb, pts.d, pts.n, road.width, 0.06, SE.snow ? rgb(0.66, 0.74, 0.79) : rgb(0.17, 0.27, 0.29), anchor, nullptr, false, Col{}); continue; }
+        if (road.kind == ROAD_PATH) { ribbon(mb, pts.d, pts.n, road.width, 0.07, snowed(rgb(0.55, 0.52, 0.45), 0.6), anchor, nullptr, false, Col{}); continue; }
         double h = hash2(r, 5);
         Col c = road.kind <= 1 ? rgb(0.47 + 0.04 * h, 0.46 + 0.04 * h, 0.44 + 0.04 * h) : rgb(0.36 + 0.05 * h, 0.36 + 0.05 * h, 0.36 + 0.05 * h);
         c = snowed(c, 0.32, h);                                                 // packed and dirty
@@ -616,6 +653,52 @@ static void tree(MeshBuilder& mb, V3 base, double H, int seed) {
         }
     }
 }
+// A cemetery's stones (tools/build_scene.py places them) and the wall round it: grey granite
+// and limestone, a brick wall two metres high. Generic forms.
+static void build_stones(MeshBuilder& mb, const World& w, int idx, V3 anchor) {
+    const SceneData& sc = *w.scene; const RouteData& rd = *w.route;
+    if (idx >= sc.nsec) return;
+    for (int i = sc.stoneSec[idx]; i < sc.stoneSec[idx + 1]; i++) {
+        const SceneStone& st = sc.stones[i];
+        double a = st.rot * (2 * PI / 256), h = st.h / 20.0, hs = hash2(i, 3);
+        V3 o = V3{st.x, world_ground(rd, st.x, st.z) - 0.1, st.z} - anchor, x = {m_cos(a), 0, m_sin(a)}, z = {-m_sin(a), 0, m_cos(a)}, up = {0, 1, 0};
+        Col c = snowed(rgb(0.56 + 0.16 * hs, 0.56 + 0.15 * hs, 0.54 + 0.14 * hs), 0.25, hs);
+        auto block = [&](double hx, double hz, double y0, double y1, double top, Col col) {      // top: how much narrower at the top
+            V3 b[4] = {o - x * hx - z * hz, o + x * hx - z * hz, o + x * hx + z * hz, o - x * hx + z * hz}, t[4];
+            for (int k = 0; k < 4; k++) { V3 d = b[k] - o; t[k] = o + d * top + up * y1; b[k] = b[k] + up * y0; }
+            for (int k = 0; k < 4; k++) mb.quad(b[k], b[(k + 1) % 4], t[(k + 1) % 4], t[k], scale(col, k & 1 ? 0.85 : 1.0));
+            mb.quad(t[1], t[2], t[3], t[0], scale(col, 1.05));
+        };
+        if (st.type == 0) block(0.38, 0.11, 0, h, 1, c);
+        else if (st.type == 1) { block(0.55, 0.55, 0, 0.6, 1, c); block(0.33, 0.33, 0.6, h, 0.25, c); }
+        else if (st.type == 2) { block(0.34, 0.34, 0, 0.35, 1, c); block(0.20, 0.20, 0.35, h, 0.9, c); block(0.30, 0.30, h, h + 0.18, 1, c); }
+        else {
+            block(1.9, 2.5, 0, 2.9, 1, c);
+            V3 r0 = o - z * 2.7 + up * 3.9, r1 = o + z * 2.7 + up * 3.9, e = x * 2.1, d = up * 1.0;           // a gabled roof, and a bronze door
+            mb.quad(r0 - e - d, r1 - e - d, r1, r0, scale(c, 0.8)); mb.quad(r1 + e - d, r0 + e - d, r0, r1, scale(c, 0.8));
+            V3 dr = o - z * 2.52 + up * 0.1; mb.quad(dr + x * 0.5, dr - x * 0.5, dr - x * 0.5 + up * 2.0, dr + x * 0.5 + up * 2.0, rgb(0.20, 0.24, 0.20));
+        }
+    }
+    Col brick = snowed(rgb(0.47, 0.36, 0.30), 0.1);
+    for (int ai = 0; ai < sc.nareas; ai++) {
+        const SceneArea& ar = sc.areas[ai];
+        if (ar.kind != 0) continue;
+        for (int k = 0; k < ar.n; k++) {
+            int j = (k + 1) % ar.n;
+            V3 p = {sc.apts[(ar.first + k) * 2], 0, sc.apts[(ar.first + k) * 2 + 1]}, q = {sc.apts[(ar.first + j) * 2], 0, sc.apts[(ar.first + j) * 2 + 1]};
+            double s, lat; route_locate(rd, (p.x + q.x) / 2, (p.z + q.z) / 2, s, lat);
+            if ((int)(s / SECTION_LEN) != idx || m_abs(lat) < 9) continue;
+            int n = (int)(length(q - p) / 12) + 1;
+            for (int m = 0; m < n; m++) {
+                V3 a0 = p + (q - p) * ((double)m / n), a1 = p + (q - p) * ((double)(m + 1) / n);
+                a0.y = world_ground(rd, a0.x, a0.z) - 0.2; a1.y = world_ground(rd, a1.x, a1.z) - 0.2;
+                a0 = a0 - anchor; a1 = a1 - anchor;
+                V3 up = {0, 2.2, 0};
+                mb.quad(a0, a1, a1 + up, a0 + up, brick); mb.quad(a1, a0, a0 + up, a1 + up, scale(brick, 0.85));
+            }
+        }
+    }
+}
 static void build_trees(MeshBuilder& mb, const World& w, int idx, V3 anchor) {
     const SceneData& sc = *w.scene;
     if (idx >= sc.nsec) return;
@@ -680,6 +763,31 @@ static void build_fixtures(MeshBuilder& mb, const RouteData& rd, V3 anchor, doub
             if (s - span < s0 - 1e-6 && s0 > third_rail_end()) {}                 // wires from the bridge behind belong to this section too
             Frame g = route_frame(rd, s - span);
             if (s - span < third_rail_end() - 1) continue;
+            if (s - 2 * span < third_rail_end() - 1) {
+                // Where the wire begins it is dead-ended: each trolley wire and its messenger run
+                // back and up through strain insulators to a span wire between two anchor poles,
+                // the poles are guyed to the ground, and the feeders come down the first poles to
+                // a switch box and go underground (to the third rail's supply). Generic practice.
+                Frame an = route_frame(rd, s - span - 14), gy = route_frame(rd, s - span - 23);
+                for (double lat : posts) {
+                    V3 b = an.p + an.r * lat - anchor; b.y -= 0.8;
+                    post(mb, b, poleTop + 0.8, 0.16, wood);
+                    V3 top = b + V3{0, poleTop + 0.4, 0}, foot = gy.p + gy.r * (lat + (lat > 0 ? 1.5 : -1.5)) - anchor; foot.y -= 0.9;
+                    wire(mb, top, foot, 0.014, steel);                                           // the guy
+                    V3 fb = g.p + g.r * lat - anchor;                                             // feeders down the first pole of the wire
+                    wire(mb, fb + g.r * (lat > 0 ? 0.2 : -0.2) + V3{0, poleTop - 0.4, 0}, fb + g.r * (lat > 0 ? 0.2 : -0.2) + V3{0, 0.4, 0}, 0.02, copper);
+                    post(mb, fb + g.r * (lat > 0 ? 0.45 : -0.45) + V3{0, -0.6, 0}, 1.9, 0.28, rgb(0.24, 0.27, 0.25));
+                }
+                wire(mb, an.p + an.r * latL - anchor + V3{0, WIRE_HEIGHT + 2.0, 0}, an.p + an.r * latR - anchor + V3{0, WIRE_HEIGHT + 2.0, 0}, 0.014, steel);
+                for (double lat : tracks) {
+                    V3 hold = an.p + an.r * lat - anchor + V3{0, WIRE_HEIGHT + 2.0, 0};
+                    for (int m = 0; m < 2; m++) {
+                        V3 end = g.p + g.r * lat - anchor + V3{0, WIRE_HEIGHT + (m ? 1.0 : 0.0), 0};
+                        wire(mb, end, hold, 0.014, copper);
+                        for (int q = 1; q <= 2; q++) { V3 c = end + (hold - end) * (q / 3.0), e = normalize(hold - end) * 0.25; beam(mb, c - e, c + e, 0.05, 0.05, rgb(0.30, 0.16, 0.10)); }      // strain insulators
+                    }
+                }
+            }
             for (double lat : tracks) {
                 const int N = 6; V3 pm = {}, pc = {};
                 for (int k = 0; k <= N; k++) {
@@ -790,20 +898,28 @@ static void build_fixtures(MeshBuilder& mb, const RouteData& rd, V3 anchor, doub
 // above the ground as the wide grid has it.
 static void build_branches(MeshBuilder& mb, const World& w, int idx, V3 anchor) {
     const RouteData& rd = *w.route;
-    const Col tiec = rgb(0.27, 0.23, 0.20), railc = rgb(0.42, 0.40, 0.39), steel = rgb(0.24, 0.26, 0.27), gravel = rgb(0.50, 0.47, 0.42), bank = rgb(0.36, 0.40, 0.25);
+    const Col railc = rgb(0.46, 0.44, 0.43), steel = rgb(0.24, 0.26, 0.27), gravel = snowed(rgb(0.50, 0.47, 0.42), 0.5), cinder = snowed(rgb(0.36, 0.34, 0.31), 0.5), bank = bankc();
+    const Col tiec = snowed(rgb(0.33, 0.28, 0.24), 0.35);
     V3 up = {0, 1, 0};
     for (int i = 0; i < NBRANCH_RAILS; i++) {
         const SceneRail& p = BRANCH_RAILS[i];
         if (p.sec != idx || p.next < 0) continue;
         const SceneRail& q = BRANCH_RAILS[p.next];
-        bool onSteel = (p.kind & 1) != 0;
+        bool onSteel = (p.kind & 1) != 0, flatA = (p.kind & 4) != 0, flatB = (q.kind & 4) != 0;
         double ga = world_ground(rd, p.x, p.z), gb = world_ground(rd, q.x, q.z);
-        V3 a = V3{p.x, onSteel ? p.y : m_max((double)p.y, ga + 0.35), p.z} - anchor, b = V3{q.x, (q.kind & 1) ? q.y : m_max((double)q.y, gb + 0.35), q.z} - anchor;
-        V3 t = b - a; t.y = 0; if (dot(t, t) < 1e-6) continue; t = normalize(t);
+        V3 a = V3{p.x, onSteel ? p.y : flatA ? ga + 0.40 : m_max((double)p.y, ga + 0.40), p.z} - anchor;
+        V3 b = V3{q.x, (q.kind & 1) ? q.y : flatB ? gb + 0.40 : m_max((double)q.y, gb + 0.40), q.z} - anchor;
+        V3 t = b - a; t.y = 0; double len = m_sqrt(dot(t, t)); if (len < 1e-3) continue; t = t * (1 / len);
         V3 r = cross(t, up);
         auto flat = [&](double drop, double lat, double hw, Col c) { V3 d = up * -drop; mb.quad(a + r * (lat - hw) + d, b + r * (lat - hw) + d, b + r * (lat + hw) + d, a + r * (lat + hw) + d, c); };
-        flat(RAIL_H, 0, 1.3, tiec);
-        flat(0, -0.7175, 0.04, railc); flat(0, 0.7175, 0.04, railc);
+        // the rails stand up as two thin bars, so that they show from the side and from far off
+        for (int sd = -1; sd <= 1; sd += 2) beam(mb, a + r * (sd * 0.7175) - up * 0.07, b + r * (sd * 0.7175) - up * 0.07, 0.07, 0.05, railc);
+        // ties: one in three drawn, each three ties wide, so the bed reads as ties and ballast and not as a dark band
+        int nt = (int)(len / 1.8) + 1;
+        for (int k = 0; k < nt; k++) {
+            V3 c0 = a + (b - a) * ((k + 0.2) / nt) - up * RAIL_H, c1 = a + (b - a) * ((k + 0.55) / nt) - up * RAIL_H;
+            mb.quad(c0 - r * 1.25, c1 - r * 1.25, c1 + r * 1.25, c0 + r * 1.25, tiec);
+        }
         if (onSteel) {
             for (int sd = -1; sd <= 1; sd += 2) beam(mb, a + r * (sd * 0.80) - up * 0.95, b + r * (sd * 0.80) - up * 0.95, 0.60, 0.10, steel);
             if ((p.kind & 2) && a.y + anchor.y - ga > 2.6) {
@@ -816,11 +932,11 @@ static void build_branches(MeshBuilder& mb, const World& w, int idx, V3 anchor) 
             }
             continue;
         }
-        flat(RAIL_H + 0.16, 0, 1.75, gravel);
+        flat(RAIL_H + 0.03, 0, flatA ? 2.3 : 1.75, flatA ? cinder : gravel);        // ballast; a yard is cinders from track to track
         double ha = a.y + anchor.y - ga, hb = b.y + anchor.y - gb;
-        if (ha > 0.7 || hb > 0.7) {                                    // a bank down to the ground either side
+        if (!flatA && !flatB && (ha > 0.9 || hb > 0.9)) {                             // a bank down to the ground either side
             for (int sd = -1; sd <= 1; sd += 2) {
-                V3 ta = a + r * (sd * 1.75) - up * (RAIL_H + 0.16), tb = b + r * (sd * 1.75) - up * (RAIL_H + 0.16);
+                V3 ta = a + r * (sd * 1.75) - up * (RAIL_H + 0.03), tb = b + r * (sd * 1.75) - up * (RAIL_H + 0.03);
                 V3 ba = a + r * (sd * (1.75 + 1.5 * (ha + 0.4))) - up * (ha + 0.4), bb = b + r * (sd * (1.75 + 1.5 * (hb + 0.4))) - up * (hb + 0.4);
                 if (sd < 0) mb.quad(ba, bb, tb, ta, bank); else mb.quad(ta, tb, bb, ba, bank);
             }
@@ -1045,6 +1161,7 @@ static void build_section(World& w, int idx) {
     street_abutments(mb, w, idx, sec.anchor);
     build_roads(mb, lt, w, idx, sec.anchor);
     build_trees(mb, w, idx, sec.anchor);
+    build_stones(mb, w, idx, sec.anchor);
     const SceneData& sc = *w.scene;
     if (idx < sc.nsec) for (int l = sc.lotSec[idx]; l < sc.lotSec[idx + 1]; l++) lot_emit(mb, w, sc.lots[l], sec.anchor);
     if (idx < sc.nsec)
@@ -1081,7 +1198,7 @@ static void build_tile(World& w, int ti, int tj) {
             route_locate(rd, x, z, s, lat);
             // Lake Michigan: the elevation data gives its surface, dead level and lower than any land here
             bool lake = H(gi, gj) + rd.gbase < LAKE_LEVEL;
-            Col gc = lake ? (SE.snow ? rgb(0.70, 0.77, 0.82) : rgb(0.16 + 0.02 * hash2(gi, gj), 0.31, 0.40)) : grass(hash2(gi, gj), hash2(gi / 3, gj / 3 + 9), m_clamp((1 - n.y) * 6, 0, 1), prairie(s));
+            Col gc = lake ? (SE.snow ? rgb(0.70, 0.77, 0.82) : rgb(0.16 + 0.02 * hash2(gi, gj), 0.31, 0.40)) : ground_colour(x, z, s, hash2(gi, gj), hash2(gi / 3, gj / 3 + 9), m_clamp((1 - n.y) * 6, 0, 1));
             mb.vert(V3{x - t.anchor.x, H(gi, gj), z - t.anchor.z}, n, gc);
             bool nr = false;
             if (t.near) { nr = s >= 40 && s <= end - 40 && m_abs(lat) < 55; }      // the strip stops at the ends of the line
@@ -1101,6 +1218,7 @@ static void build_tile(World& w, int ti, int tj) {
 }
 
 void world_init(World& w, const RouteData& rd, const SceneData& sc) {
+    AREAS = &sc;
     w.route = &rd; w.scene = &sc;
     w.nsections = (int)(route_length(rd) / SECTION_LEN) + 1;   // the last one runs past the end
     w.sections = (Section*)el_alloc(sizeof(Section) * (usize)w.nsections);

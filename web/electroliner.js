@@ -157,12 +157,14 @@ const VQ = '?v=' + (new URL(document.currentScript.src).searchParams.get('v') ||
   const seasonOf = (m) => ['winter', 'winter', 'spring', 'spring', 'spring', 'summer', 'summer', 'summer', 'fall', 'fall', 'fall', 'winter'][m - 1];
   let run = null;                                       // the run in progress: its date, for the clock
   // ---- scheduled runs: the Electroliners of the public timetable, over the track built so far ----
-  // Southbound trains left the Loop by Wells and Van Buren Streets: that half is not built yet, so
-  // the stations on the northbound side cannot be reached going south.
-  const NB_ONLY = new Set(['Roosevelt Road', 'Adams and Wabash', 'Madison and Wabash', 'Randolph and Wabash', 'Clark and Lake']);
+  // Trains went round the Loop one way: up Wabash and along Lake northbound, down Wells and along
+  // Van Buren southbound. A station on one side cannot be reached going the other way.
+  const NB_ONLY = new Set(['Adams and Wabash', 'Madison and Wabash', 'Randolph and Wabash', 'Clark and Lake']);
+  const SB_ONLY = new Set(['Randolph and Wells', 'Madison and Wells', 'Quincy and Wells', 'LaSalle and Van Buren', 'Dearborn-State-Van Buren']);
+  const wrongWayRun = (from, to) => { const one = to < from ? NB_ONLY : SB_ONLY; return one.has(STATIONS[from]) || one.has(STATIONS[to]); };
   const secOf = (hhmm) => { const [h, m] = hhmm.split(':').map(Number); return h * 3600 + m * 60; };
   const SCHED = timetable.trains.map((tr) => {
-    const stops = tr.stops.map((st) => ({ i: STATIONS.indexOf(st.station), name: st.station, t: secOf(st.time) })).filter((st) => st.i >= 0 && !(tr.dir === 'S' && NB_ONLY.has(st.name)));
+    const stops = tr.stops.map((st) => ({ i: STATIONS.indexOf(st.station), name: st.station, t: secOf(st.time) })).filter((st) => st.i >= 0);
     return stops.length >= 2 ? { tr, stops } : null;
   }).filter(Boolean).sort((a, b) => a.stops[0].t - b.stops[0].t);
   const runsOn = (sc, t) => {                           // does this train run on that date? if not, why not
@@ -301,12 +303,12 @@ const VQ = '?v=' + (new URL(document.currentScript.src).searchParams.get('v') ||
     $('from').value = menu.from; $('to').value = menu.to;
     const ready = menu.from >= 0 && menu.to >= 0;
     const sc = menu.train, why = sc ? runsOn(sc, when()) : '';
-    const wrongWay = ready && menu.to < menu.from && (NB_ONLY.has(STATIONS[menu.to]) || NB_ONLY.has(STATIONS[menu.from]));
+    const wrongWay = ready && wrongWayRun(menu.from, menu.to);
     $('start').disabled = !ready || !!why || wrongWay;
     $('from').disabled = $('to').disabled = $('time').disabled = !!sc;
     $('whole').textContent = menu.whole ? (ready ? 'Show the run chosen' : 'Show the whole line') : 'Show the whole line';
     $('whole').disabled = !ready;
-    $('hint').textContent = wrongWay ? 'Southbound trains go round the Loop by Wells and Van Buren Streets, which is not built yet: southbound runs start and end at Merchandise Mart or north of it.' : why ? 'No. ' + sc.tr.no + ' ' + why + '.' : menu.from < 0 ? 'Choose where to start.' : menu.to < 0 ? 'Now choose where to run to.' : '';
+    $('hint').textContent = wrongWay ? 'Trains go round the Loop one way only: northbound by Wabash and Lake, southbound by Wells and Van Buren. Choose stations on the side that suits the direction.' : why ? 'No. ' + sc.tr.no + ' ' + why + '.' : menu.from < 0 ? 'Choose where to start.' : menu.to < 0 ? 'Now choose where to run to.' : '';
     const t = when();
     let lines = longDate(t.date) + ', ' + clock12(t.seconds) + '<br>' + seasonOf(t.m) + ' · ' + t.zone.name + '<br>sunrise ' + hm(t.rise) + ' a.m. · sunset ' + hm(t.set - 12) + ' p.m.';
     if (sc) {
@@ -333,6 +335,7 @@ const VQ = '?v=' + (new URL(document.currentScript.src).searchParams.get('v') ||
   const openMenu = (open) => { if (open) openRunMap(false); menu.open = open; $('menu').classList.toggle('hidden', !open); if (open) refresh(); };
   $('start').onclick = () => {
     const t = when();
+    wasm.el_other_trains(menu.train ? 1 : 0);      // other trains keep their service on scheduled runs; a free run has the line to itself
     wasm.el_configure(menu.from, menu.to, t.y, t.doy, t.seconds, t.zone.dst);
     const cfg = [menu.from, menu.to, t.y, t.doy, t.seconds, t.zone.dst];
     run = { date: t.date, seconds: t.seconds, cfg, sched: menu.train ? { no: menu.train.tr.no, stops: menu.train.stops.map((st) => ({ ...st, at: null })) } : null };
@@ -384,7 +387,7 @@ const VQ = '?v=' + (new URL(document.currentScript.src).searchParams.get('v') ||
       $('next').textContent = arrived ? 'run complete — Esc for the menu' : h[11] > 0 ? 'station stops made: ' + (h[11] | 0) : 'for ' + STATIONS[h[12] - 1];
       // At the end of a run the motorman changes ends: after a short stand the train is set for the trip back.
       if (arrived && run && run.cfg && !menu.open) {
-        const back = [run.cfg[1], run.cfg[0]], wrong = back[1] < back[0] && (NB_ONLY.has(STATIONS[back[0]]) || NB_ONLY.has(STATIONS[back[1]]));
+        const back = [run.cfg[1], run.cfg[0]], wrong = wrongWayRun(back[0], back[1]);
         if (!wrong) {
           run.turn = run.turn || performance.now();
           const wait = 12 - (performance.now() - run.turn) / 1000;
