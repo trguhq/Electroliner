@@ -14,7 +14,7 @@ int main(int argc, char** argv) {
     struct Shot { const char* name; double at; int cam; double v; } shots[] = {
         {"c1_wilson_cab", 150 - HW, CAM_CAB, 0}, {"c2_wilson_high", 420 - HW, CAM_HIGH, 15}, {"c3_argyle_cab", 1000 - HW, CAM_CAB, 20}, {"c4_bryn_mawr_high", 2500 - HW, CAM_HIGH, 20},
         {"c5_granville_cab", 3200 - HW, CAM_CAB, 20}, {"c6_loyola_curve_high", 4400 - HW, CAM_HIGH, 20}, {"c7_morse_side", 5200 - HW, CAM_SIDE, 20}, {"c8_jarvis_cab", 5950 - HW, CAM_CAB, 20},
-        {"c9_howard_cab", 6480 - HW, CAM_CAB, 10}, {"c10_howard_high", 6700 - HW, CAM_HIGH, 10}, {"c11_howard_junction_cab", 6640 - HW, CAM_CAB, 10}, {"c12_berwyn_broad", 1700 - HW, CAM_BROAD, 20},
+        {"c9_howard_cab", 6480 - HW, CAM_CAB, 10}, {"c10_howard_high", 6700 - HW, CAM_HIGH, 10}, {"c11_howard_junction_cab", 6640 - HW, CAM_CAB, 10}, {"c12_berwyn_broad", 1700 - HW, CAM_BROAD, 20}, {"k1_skyline_from_wilson_rear", 300 - HW, CAM_FRONT, 10},
         {"01_howard_cab", 60, CAM_CAB, 0},          {"02_evanston_cut_cab", 1200, CAM_CAB, 20},
         {"03_evanston_high", 1900, CAM_HIGH, 25},   {"04_channel_bridge_high", 3150, CAM_HIGH, 25},
         {"05_crawford_crossing_cab", 4540, CAM_CAB, 20}, {"06_kostner_high", 5300, CAM_HIGH, 20},
@@ -129,5 +129,20 @@ int main(int argc, char** argv) {
         if (!png_write(path, soft_pixels(), W, H)) return 1;
     }
     sim_look(0, 0);
+    // the skyline of the Loop, looking south along the 'L' from above the track
+    struct Sk { const char* name; double at; double hour; double h; } sks[] = {
+        {"z1_skyline_from_wilson", 160, 10, 16}, {"z2_skyline_from_bryn_mawr", 2300, 10, 16}, {"z3_skyline_from_howard", 6560, 10, 18},
+        {"z4_skyline_dusk_from_wilson", 160, 20.6, 16}, {"z5_skyline_night_from_wilson", 160, 22, 16}, {"z6_skyline_from_wilson_high", 160, 15, 120},
+    };
+    for (const Sk& k : sks) {
+        sim_configure(0, 3, 1950, 157, k.hour * 3600, 1);
+        s.train.s = k.at; s.camCustom = true; s.camS = 0; s.camR = 0; s.camH = k.h; s.lookS = 400; s.lookH = k.h + 6;
+        world_update(s.world, s.train.s, 0);
+        sim_step(0.001); sim_draw(W, H);
+        char path[512];
+        snprintf(path, sizeof path, "%s/%s.png", dir, k.name);
+        if (!png_write(path, soft_pixels(), W, H)) return 1;
+    }
+    s.camCustom = false;
     return 0;
 }

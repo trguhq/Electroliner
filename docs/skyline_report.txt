@@ -1,0 +1,76 @@
+CHICAGO SKYLINE, END OF 1950 - THE 20 TALLEST BUILDINGS
+Data file: skyline.json (same directory). Compiled from Wikipedia, CTBUH Skyscraper
+Center, Chicagology (period Tribune articles) and National Register nominations.
+
+RANKING (commonly cited architectural height; year completed)
+ 1  Chicago Board of Trade Building            1930  605 ft / 184.4 m (with 31 ft Ceres statue)
+ 2  Chicago Temple Building                    1924  568 ft / 173.1 m (spire; 1924 source says cross at 556 ft)
+ 3  Palmolive Building                         1929  565 ft / 172.2 m (see note A)
+ 4  Pittsfield Building                        1927  557 ft / 169.8 m (tip; 551 ft roof)
+ 5  Civic Opera Building (Kemper Insurance)    1929  555 ft / 169.2 m
+ 6  Field Building                             1934  535 ft / 163.1 m
+ 7  One LaSalle Street Building                1930  530 ft / 161.5 m
+ 8  Morrison Hotel tower (demolished 1965)     1925  526 ft / 160.3 m (unconfirmed figure)
+ 9  Pure Oil (Jewelers) Building, 35 E Wacker  1927  523 ft / 159.4 m
+10  Mather Tower                               1928  521 ft / 158.8 m (519 ft in 1920s press)
+11  LaSalle-Wacker Building                    1930  512 ft / 156.1 m
+12  Carbide and Carbon Building                1929  503 ft / 153.3 m (also quoted 492 and 508 ft)
+13  American National Bank (Foreman) Building  1930  479 ft / 146.0 m
+14  Bankers Building (Clark Adams)             1927  476 ft / 145.1 m
+15  Straus (Continental Companies) Building    1924  475 ft / 144.8 m (with pyramid and beehive)
+16  American Furniture Mart                    1926  474 ft / 144.5 m
+17  Medinah Athletic Club (Sheraton Hotel)     1929  471 ft / 143.6 m
+18  Steuben Club Building (188 W Randolph)     1929  463 ft / 141.1 m
+19  Tribune Tower                              1925  462 ft / 140.8 m
+20  Roanoke Building and Tower                 1925  452 ft / 137.8 m
+
+Just outside: Willoughby Tower (8 S Michigan, 1929, 438 ft per CTBUH; 448 ft in some
+older lists) and the Wrigley Building (1921/24, 438 ft to the top of the clock tower,
+425 ft roof). Both fall below Roanoke on either figure. Nothing else found above 400 ft
+(333 N Michigan is 396 ft). Nothing tall was completed in Chicago between 1934 and 1950.
+
+CONVENTIONS IN skyline.json
+- lat/lon: centre of the base footprint given in "plan" (computed from street-grid
+  positions and Wikipedia coordinates; good to roughly 10-20 m, not surveyed).
+- tiers: offset_east_m / offset_south_m = centre of the tier relative to that
+  footprint centre (east and south positive). Octagon/cylinder/dome: ew_m = diameter.
+  pyramid/spire/dome rise from from_m (base size given) to an apex at to_m.
+- height_m = top of the main roof/masonry; top_m = top of spire, statue, dome or mast;
+  height_ft_cited = the ranking figure. Extra fields: rank, height_ft_cited_m.
+- Each plan and tier note says whether the number is sourced or [estimated].
+  Storey heights are usually estimates (about 3.6-3.9 m per floor; base blocks set at
+  the 264 ft / 80.5 m street-wall limit of the 1923 zoning ordinance).
+- Colours are slightly darkened limestone/terra cotta tones to suit sooty 1950.
+
+MAIN UNCERTAINTIES
+A. Palmolive height. Lists give 565 ft, but the National Register nomination says the
+   37-storey building rises 468 ft with a 150 ft beacon mast above, and the 1930
+   Tribune put the beacon 603 ft up. The model uses 142.6 m masonry + mast to 183.8 m.
+   On masonry height alone it would rank about 18th, not 3rd.
+B. Least sure of massing (confidence 1-2):
+   - Morrison Hotel tower: demolished; no plan dimensions found; brick colour, tower
+     plan, crown and position on the block are from memory of postcards.
+   - American National Bank / Foreman Building (33 N LaSalle): no description found.
+   - One North LaSalle, LaSalle-Wacker (H plan assumed), Bankers Building (U plan from
+     one quoted description), Medinah Athletic Club: lot sizes and setback levels
+     estimated; only heights, storeys and materials are sourced.
+C. Lot sizes recalled from Randall's "Building Construction in Chicago" but not
+   re-verified online: Board of Trade (174 x 240 ft), Chicago Temple (80 x 181 ft),
+   Straus (160 x 171 ft). Orientation of the Chicago Temple and Pure Oil lots assumed.
+D. Roof colours not verified: Board of Trade pyramid, Civic Opera hipped roof, Roanoke
+   tower roof. Sourced: Pittsfield green copper, Carbide gold leaf, Medinah gilded
+   dome, American Furniture Mart blue-and-gold tower.
+E. Night lighting about 1950. Sourced for c.1930 only: floodlighting of Board of
+   Trade, Palmolive, Jewelers/Pure Oil, LaSalle-Wacker (plus beacon), Tribune (amber
+   crown), Medinah, Carbide (gold top). All went dark in 1942. Only the Palmolive
+   (Lindbergh) beacon is documented as working again after the war (until 1981). The
+   Straus beehive got its blue light in 1954; the Roanoke beacon of 1928-30 was
+   probably gone by 1950. Treat other 1950 floodlighting as probable, not proven.
+F. 1950 names: Civic Opera Building was renamed Kemper Insurance Building in 1949;
+   Medinah was a Sheraton hotel; Straus was the Continental Companies Building;
+   35 E Wacker was the Pure Oil Building. These are from memory - check before
+   putting names on screen.
+
+Sources that could not be reached from this session: chicago.gov landmark report
+PDFs (HTTP 403), skyscraperpage.com (403), chicagoarchitecture.info (not reachable).
+No images were downloaded; tier sizes were not measured from drawings or photographs.

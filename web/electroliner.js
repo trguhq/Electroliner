@@ -11,12 +11,13 @@ const VQ = '?v=' + (new URL(document.currentScript.src).searchParams.get('v') ||
   // Per-vertex lighting (hemisphere ambient plus sun), per-pixel fog. No textures.
   const VS = `#version 300 es
     layout(location=0) in vec3 aPos; layout(location=1) in vec3 aNormal; layout(location=2) in vec4 aColor;
-    uniform mat4 uMV, uProj; uniform vec3 uSun, uUp, uSunCol, uSkyAmb, uGndAmb; uniform float uUnlit, uLit;
+    uniform mat4 uMV, uProj; uniform vec3 uSun, uUp, uSunCol, uSkyAmb, uGndAmb; uniform float uUnlit, uLit, uIndoor;
     out vec4 vColor; out vec3 vView; out float vLamp;
     void main() {
       vec4 v = uMV * vec4(aPos, 1.0);
       vec3 light = mix(uGndAmb, uSkyAmb, 0.5 + 0.5 * dot(aNormal, uUp)) + uSunCol * max(dot(aNormal, uSun), 0.0);
       // in opaque geometry alpha is a lamp's threshold: the vertex glows once uLit passes it
+      light = mix(light, max(light, vec3(0.80, 0.71, 0.55)), uIndoor);     // indoors after dark: the car's own lamps
       float lamp = aColor.a + 0.002 < uLit ? 1.0 : 0.0;
       vec3 lit = aColor.rgb * mix(light, vec3(1.0), uUnlit);
       // a lamp glows warm white, unless it is a red one (a tail marker)
@@ -28,9 +29,9 @@ const VQ = '?v=' + (new URL(document.currentScript.src).searchParams.get('v') ||
     }`;
   const FS = `#version 300 es
     precision highp float;
-    in vec4 vColor; in vec3 vView; in float vLamp; uniform vec3 uFogCol; uniform float uFogK, uUnlit, uFade; out vec4 o;
+    in vec4 vColor; in vec3 vView; in float vLamp; uniform vec3 uFogCol; uniform float uFogK, uUnlit, uFade, uHaze; out vec4 o;
     void main() {
-      float d = length(vView) * uFogK * (1.0 - 0.55 * vLamp);
+      float d = length(vView) * uFogK * uHaze * (1.0 - 0.55 * vLamp);
       float f = mix(exp(-d * d), 1.0, uUnlit);
       // pools of lamplight on the ground fade out with distance: far off, only the lamp itself shows
       float fade = mix(1.0, clamp((380.0 - length(vView)) / 240.0, 0.0, 1.0), uFade);
@@ -47,7 +48,7 @@ const VQ = '?v=' + (new URL(document.currentScript.src).searchParams.get('v') ||
   if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) return fail(gl.getProgramInfoLog(prog));
   gl.useProgram(prog);
   const U = {};
-  for (const n of ['uMV', 'uProj', 'uSun', 'uUp', 'uSunCol', 'uSkyAmb', 'uGndAmb', 'uFogCol', 'uFogK', 'uUnlit', 'uLit', 'uFade']) U[n] = gl.getUniformLocation(prog, n);
+  for (const n of ['uMV', 'uProj', 'uSun', 'uUp', 'uSunCol', 'uSkyAmb', 'uGndAmb', 'uFogCol', 'uFogK', 'uUnlit', 'uLit', 'uFade', 'uHaze', 'uIndoor']) U[n] = gl.getUniformLocation(prog, n);
 
   let memory, f32, u8;
   const views = () => { if (!f32 || f32.buffer !== memory.buffer) { f32 = new Float32Array(memory.buffer); u8 = new Uint8Array(memory.buffer); } };
@@ -86,13 +87,17 @@ const VQ = '?v=' + (new URL(document.currentScript.src).searchParams.get('v') ||
       gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA); gl.polygonOffset(-2, -8);
       stats.draws = 0;
     },
+    gfx_layer(p) {                                   // a nearer layer: new projection, depth cleared
+      views(); gl.uniformMatrix4fv(U.uProj, false, f32.subarray(p >> 2, (p >> 2) + 16));
+      gl.depthMask(true); gl.clear(gl.DEPTH_BUFFER_BIT);
+    },
     gfx_draw(id, p, first, count, flags) {
       const m = meshes.get(id); if (!m) return;
       views(); const x = f32.subarray(p >> 2, (p >> 2) + 22);
       const blend = flags & 1, sky = flags & 2;
       gl.uniformMatrix4fv(U.uMV, false, x.subarray(0, 16));
       gl.uniform3fv(U.uSun, x.subarray(16, 19)); gl.uniform3fv(U.uUp, x.subarray(19, 22));
-      gl.uniform1f(U.uUnlit, flags & 6 ? 1 : 0); gl.uniform1f(U.uLit, flags & 7 ? 0 : lit); gl.uniform1f(U.uFade, (flags & 13) === 5 ? 1 : 0);
+      gl.uniform1f(U.uUnlit, flags & 6 ? 1 : 0); gl.uniform1f(U.uLit, flags & 7 ? 0 : lit); gl.uniform1f(U.uFade, (flags & 13) === 5 ? 1 : 0); gl.uniform1f(U.uHaze, flags & 16 ? 0.28 : 1); gl.uniform1f(U.uIndoor, (flags & 32) && lit > 0.002 ? 1 : 0);
       if (sky) gl.disable(gl.DEPTH_TEST); else gl.enable(gl.DEPTH_TEST);
       gl.depthMask(!blend && !sky);
       if (blend) { gl.enable(gl.BLEND); if (flags & 4) gl.disable(gl.POLYGON_OFFSET_FILL); else gl.enable(gl.POLYGON_OFFSET_FILL); }      // lamplight lies clear of the ground and needs no bias, which let it show through a hill crest else { gl.disable(gl.BLEND); gl.disable(gl.POLYGON_OFFSET_FILL); }
@@ -312,7 +317,7 @@ const VQ = '?v=' + (new URL(document.currentScript.src).searchParams.get('v') ||
   canvas.addEventListener('dblclick', () => {});
   addEventListener('keydown', (e) => { if (e.code === 'KeyC' || e.code === 'KeyV') { look.yaw = look.pitch = 0; if (e.code === 'KeyV') wasm.el_look(0, 0); } });
 
-  const CAMS = ['cab', 'behind', 'lineside', 'front', 'broadside', 'overhead', 'coach seat', 'tavern-lounge'];
+  const CAMS = ['cab', 'behind', 'lineside', 'front', 'broadside', 'overhead', 'front seat', 'tavern-lounge'];
   const hud = () => {
     views(); const h = f32.subarray(wasm.el_hud() >> 2, (wasm.el_hud() >> 2) + 16);
     $('mph').textContent = Math.round(Math.abs(h[0]) / 0.44704);

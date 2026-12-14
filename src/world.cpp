@@ -712,43 +712,6 @@ static void build_fixtures(MeshBuilder& mb, const RouteData& rd, V3 anchor, doub
             }
         }
     }
-    // The high-tension line that shared the Skokie Valley right of way: steel lattice towers
-    // on the west side. ASSUMED from Oakton Street north, every 210 m, 30 m tall; their
-    // real places are not known to this model.
-    const double tspan = 210, tStart = ROUTE_HOWARD + 5900;
-    Col galv = rgb(0.52, 0.55, 0.57);
-    auto towerAt = [&](double s, V3& base, V3& right) { Frame f = route_frame(rd, s); base = f.p + f.r * (route_left(rd, s) - 17); base.y = strip_height(rd, s, route_left(rd, s) - 17); right = f.r; return f; };
-    for (int i = (int)m_floor(s0 / tspan) + 1; i * tspan <= s1; i++) {
-        if (i * tspan < tStart) continue;
-        V3 b, r, pb, pr;
-        Frame f = towerAt(i * tspan, b, r); towerAt((i - 1) * tspan, pb, pr);
-        b = b - anchor; pb = pb - anchor;
-        V3 t = f.t;
-        const double H = 30, w0 = 3.2, w1 = 0.55;
-        auto corner = [&](int k, double y) { double w = w0 + (w1 - w0) * y / H; return b + r * ((k & 1 ? 1 : -1) * w) + t * ((k & 2 ? 1 : -1) * w) + V3{0, y, 0}; };
-        for (int k = 0; k < 4; k++) {
-            beam(mb, corner(k, -0.5), corner(k, H), 0.14, 0.14, galv);
-            int k2 = k ^ 1, k3 = k ^ 2;
-            for (int p = 0; p < 5; p++) {                                         // bracing, panel by panel
-                double y0 = H * p / 5.0, y1 = H * (p + 1) / 5.0;
-                if (k < k2) { beam(mb, corner(k, y0), corner(k2, y1), 0.06, 0.06, galv); beam(mb, corner(k2, y0), corner(k, y1), 0.06, 0.06, galv); beam(mb, corner(k, y1), corner(k2, y1), 0.06, 0.06, galv); }
-                if (k < k3) { beam(mb, corner(k, y0), corner(k3, y1), 0.06, 0.06, galv); beam(mb, corner(k3, y0), corner(k, y1), 0.06, 0.06, galv); beam(mb, corner(k, y1), corner(k3, y1), 0.06, 0.06, galv); }
-            }
-        }
-        for (int arm = 0; arm < 3; arm++) {                                       // three crossarms, a conductor at each end
-            double y = H - 1.0 - arm * 4.2, reach = 4.6 + (arm == 1 ? 1.0 : 0);
-            V3 c = b + V3{0, y, 0};
-            beam(mb, c - r * reach, c + r * reach, 0.16, 0.16, galv);
-            beam(mb, c - r * reach, c + V3{0, 1.6, 0}, 0.06, 0.06, galv); beam(mb, c + r * reach, c + V3{0, 1.6, 0}, 0.06, 0.06, galv);
-            if ((i - 1) * tspan < tStart) continue;
-            for (int sd = -1; sd <= 1; sd += 2) {
-                V3 a1 = c + r * (sd * reach) + V3{0, -1.2, 0}, a0 = pb + pr * (sd * reach) + V3{0, y - 1.2, 0};
-                wire(mb, c + r * (sd * reach), a1, 0.05, rgb(0.35, 0.22, 0.16));                 // insulator string
-                V3 prev = a0;
-                for (int q = 1; q <= 6; q++) { double u = q / 6.0; V3 p = a0 + (a1 - a0) * u + V3{0, -9.0 * 4 * u * (1 - u) * 0.25, 0}; wire(mb, prev, p, 0.02, rgb(0.20, 0.20, 0.21)); prev = p; }
-            }
-        }
-    }
     // railway bridges: plate girders outside and between the tracks, on concrete piers and abutments
     Col girder = rgb(0.16, 0.17, 0.18), conc = rgb(0.58, 0.57, 0.53);
     for (int k = 0; k < 2 + ROUTE_TRACKS; k++) {                                  // outside on the right, outside on the left, and between each pair of tracks
@@ -777,6 +740,55 @@ static void build_fixtures(MeshBuilder& mb, const RouteData& rd, V3 anchor, doub
                 V3 a = q[e], b = q[(e + 1) % 4];
                 a.y = b.y = y0 - anchor.y; V3 a1 = a, b1 = b; a1.y = b1.y = y1 - anchor.y;
                 mb.quad(b, a, a1, b1, scale(conc, e & 1 ? 0.85 : 1.0));
+            }
+        }
+    }
+}
+
+// ---- the high-tension line ----
+// Steel lattice towers at the places today's map gives for the line beside the right of
+// way (see tools/build_scene.py), each with three crossarms and six conductors run on to
+// the next. The towers' form and height (30 m) are generic.
+static void build_towers(MeshBuilder& mb, const World& w, int idx, V3 anchor) {
+    const SceneData& sc = *w.scene; const RouteData& rd = *w.route;
+    Col galv = rgb(0.52, 0.55, 0.57);
+    const double H = 30, w0 = 3.2, w1 = 0.55;
+    for (int i = 0; i < sc.ntowers; i++) {
+        const SceneTower& tw = sc.towers[i];
+        if (tw.sec != idx) continue;
+        V3 b = V3{tw.x, world_ground(rd, tw.x, tw.z), tw.z}, nb = b; bool hasNext = tw.next >= 0;
+        // the line's direction here: on to the next tower, or on from the one before
+        V3 t = {0, 0, 1};
+        if (hasNext) { nb = V3{sc.towers[tw.next].x, world_ground(rd, sc.towers[tw.next].x, sc.towers[tw.next].z), sc.towers[tw.next].z}; t = nb - b; }
+        else for (int k = 0; k < sc.ntowers; k++) if (sc.towers[k].next == i) t = b - V3{sc.towers[k].x, b.y, sc.towers[k].z};
+        t.y = 0; t = normalize(t);
+        V3 r = cross(t, V3{0, 1, 0});
+        V3 nt = t;                                                               // and at the next tower, for where its arms' ends are
+        if (hasNext && sc.towers[tw.next].next >= 0) { const SceneTower& n2 = sc.towers[sc.towers[tw.next].next]; nt = normalize(V3{n2.x - nb.x, 0, n2.z - nb.z}); }
+        V3 nr = cross(nt, V3{0, 1, 0});
+        b = b - anchor; nb = nb - anchor;
+        auto corner = [&](int k, double y) { double ww = w0 + (w1 - w0) * y / H; return b + r * ((k & 1 ? 1 : -1) * ww) + t * ((k & 2 ? 1 : -1) * ww) + V3{0, y, 0}; };
+        for (int k = 0; k < 4; k++) {
+            beam(mb, corner(k, -0.5), corner(k, H), 0.14, 0.14, galv);
+            int k2 = k ^ 1, k3 = k ^ 2;
+            for (int p = 0; p < 5; p++) {                                         // bracing, panel by panel
+                double y0 = H * p / 5.0, y1 = H * (p + 1) / 5.0;
+                if (k < k2) { beam(mb, corner(k, y0), corner(k2, y1), 0.06, 0.06, galv); beam(mb, corner(k2, y0), corner(k, y1), 0.06, 0.06, galv); beam(mb, corner(k, y1), corner(k2, y1), 0.06, 0.06, galv); }
+                if (k < k3) { beam(mb, corner(k, y0), corner(k3, y1), 0.06, 0.06, galv); beam(mb, corner(k3, y0), corner(k, y1), 0.06, 0.06, galv); beam(mb, corner(k, y1), corner(k3, y1), 0.06, 0.06, galv); }
+            }
+        }
+        for (int arm = 0; arm < 3; arm++) {
+            double y = H - 1.0 - arm * 4.2, reach = 4.6 + (arm == 1 ? 1.0 : 0);
+            V3 c = b + V3{0, y, 0};
+            beam(mb, c - r * reach, c + r * reach, 0.16, 0.16, galv);
+            beam(mb, c - r * reach, c + V3{0, 1.6, 0}, 0.06, 0.06, galv); beam(mb, c + r * reach, c + V3{0, 1.6, 0}, 0.06, 0.06, galv);
+            for (int sd = -1; sd <= 1; sd += 2) {
+                V3 a0 = c + r * (sd * reach) + V3{0, -1.2, 0};
+                wire(mb, c + r * (sd * reach), a0, 0.05, rgb(0.35, 0.22, 0.16));                    // insulator string
+                if (!hasNext) continue;
+                V3 a1 = nb + V3{0, y - 1.2, 0} + nr * (sd * reach), prev = a0;
+                double sag = length(a1 - a0) * 0.035;
+                for (int q = 1; q <= 6; q++) { double u = q / 6.0; V3 p = a0 + (a1 - a0) * u + V3{0, -sag * 4 * u * (1 - u), 0}; wire(mb, prev, p, 0.02, rgb(0.20, 0.20, 0.21)); prev = p; }
             }
         }
     }
@@ -946,6 +958,7 @@ static void build_section(World& w, int idx) {
     for (int k = 0; k < ROUTE_TRACKS; k++) build_track(mb, rd, sec.anchor, s0, LAT_TRK[k], 2 + k);
     retaining_walls(mb, rd, sec.anchor, s0);
     build_fixtures(mb, rd, sec.anchor, s0);
+    build_towers(mb, w, idx, sec.anchor);
     rail_abutments(mb, rd, sec.anchor, s0);
     street_abutments(mb, w, idx, sec.anchor);
     build_roads(mb, lt, w, idx, sec.anchor);

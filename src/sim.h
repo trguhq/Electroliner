@@ -26,6 +26,7 @@ struct Sim {
     World world;
     Train train;
     TrainMeshes meshes;
+    Mesh skyline; V3 skyAnchor;     // the distant skyline of the Loop
     Mesh sky, sigMast, sigArm, sigLamp, stations, stationLights, headBeam, blockSignal, blockLamp[3];
     // the run: stations by index among those open (0 Howard Street), the day and the clock
     int from, to, year, dayOfYear;

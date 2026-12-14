@@ -15,6 +15,8 @@ Street, on to Dempster Street (today's CTA Yellow Line) and along the abandoned
 right-of-way to Harmswoods, 10.6 miles in all, on the real alignment and gradients,
 through a guess at the country as it stood about 1950.
 
+- The skyline of the Loop: the twenty tallest buildings of 1950 as landmark models, seen
+  in the distance from the 'L'.
 - Inside the train: a seat in the coach and a view down the tavern-lounge to the bar
   (camera key), with free look by dragging with the right button in any view.
 - Map during a run: M opens a map of the stretch between the stops either side of the

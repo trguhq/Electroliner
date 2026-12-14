@@ -252,7 +252,7 @@ static Mesh build_body(int i, bool polesUp) {
     auto M = [&](double d) { return i == 3 ? T - d : d; };           // the rear end section mirrors the front one
 
     // stations along the body, close together where the shape or the colour changes
-    double ds[80]; int NR = 0;
+    double ds[120]; int NR = 0;
     if (endCar) {
         const double e[] = {1e-7, 0.003, 0.01, 0.03, 0.07, 0.13, 0.21, 0.31, 0.43, 0.57, 0.73, 0.91, 1.10, 1.20, 1.30, 1.40, 1.50,
                             1.55, 1.66, 1.76, 1.87, 1.97, 2.3, 3.0, 4.5, 6.0, 7.0, 7.25, 7.7, 8.84, 9.77, 10.7, 12.0, TRUCK_POS[1] - 0.25};
@@ -261,6 +261,26 @@ static Mesh build_body(int i, bool polesUp) {
         if (i != 0) for (int k = 0; k < NR; k++) ds[k] = T - ds[k];
     } else
         for (int k = 0; k <= 16; k++) ds[NR++] = dF + (dB - dF) * k / 16;
+    // The side windows are real openings in the shell, so that the interior shows through
+    // them: each window's edges become stations, and the shell is left out between them at
+    // window height. (The windscreen and the cab's own windows stay painted.)
+    double cutA[16], cutB[16]; int ncut = 0;
+    if (endCar) {
+        for (int k = 0; k < 7; k++) { cutA[ncut] = 2.34 + k * 0.895; cutB[ncut++] = 3.07 + k * 0.895; }
+        const double more[4][2] = {{9.04, 9.56}, {10.25, 11.01}, {11.18, 11.88}, {12.07, 12.77}};
+        for (const double* q : more) { cutA[ncut] = q[0]; cutB[ncut++] = q[1]; }
+        for (int k = 0; k < ncut; k++) { double a = M(cutA[k]), b = M(cutB[k]); cutA[k] = m_min(a, b); cutB[k] = m_max(a, b); }
+    } else if (i == 1) for (int k = 0; k < 10; k++) { cutA[ncut] = 14.27 + k * 0.893; cutB[ncut++] = 14.99 + k * 0.893; }
+    else { const double q[3][2] = {{24.45, 25.46}, {26.65, 27.65}, {28.83, 29.84}}; for (const double* w : q) { cutA[ncut] = w[0]; cutB[ncut++] = w[1]; } }
+    for (int k = 0; k < ncut; k++)
+        for (int side2 = 0; side2 < 2; side2++) {
+            double e = side2 ? cutB[k] : cutA[k];
+            bool have = false;
+            for (int r = 0; r < NR; r++) if (m_abs(ds[r] - e) < 0.02) { ds[r] = e; have = true; }
+            if (!have) ds[NR++] = e;
+        }
+    for (int a = 1; a < NR; a++) for (int b = a; b > 0 && ds[b] < ds[b - 1]; b--) { double t = ds[b]; ds[b] = ds[b - 1]; ds[b - 1] = t; }
+    auto inWindow = [&](double d) { for (int k = 0; k < ncut; k++) if (d > cutA[k] && d < cutB[k]) return true; return false; };
 
     // the half cross-section as bands, each one colour, bottom centre to roof centre
     struct Band { double x0, y0, x1, y1; int kind, n; };    // x < 0: take it from side_x(y); y < 0: the skirt line
@@ -269,7 +289,9 @@ static Mesh build_body(int i, bool polesUp) {
     bands[NB++] = {-1, -1, -1, SILL_Y, 1, 0};
     bands[NB++] = {-1, SILL_Y, -1, BAND_Y, 1, 0};
     for (int k = 0; k < 20; k++) bands[NB++] = {-1, BAND_Y + k * 0.031, -1, BAND_Y + (k + 1) * 0.031, 2, k};
-    bands[NB++] = {-1, BELT_Y, -1, PIN_Y0, 3, 0};
+    bands[NB++] = {-1, BELT_Y, -1, WIN_Y0, 3, 0};
+    bands[NB++] = {-1, WIN_Y0, -1, WIN_Y1, 7, 0};                      // the band the windows are cut from
+    bands[NB++] = {-1, WIN_Y1, -1, PIN_Y0, 3, 0};
     for (int k = 0; k < 5; k++) bands[NB++] = {-1, PIN_Y0 + k * 0.026, -1, PIN_Y0 + (k + 1) * 0.026, 4, k};
     for (int k = 0; k < 12; k++) bands[NB++] = {-1, PIN_Y1 + k * 0.04, -1, PIN_Y1 + (k + 1) * 0.04, 5, k};
     const double rf[][2] = {{0.93, EAVE_Y}, {0.80, 3.47}, {0.55, 3.62}, {0.28, 3.685}, {0, ROOF_Y}};
@@ -305,6 +327,8 @@ static Mesh build_body(int i, bool polesUp) {
     for (int r = 0; r + 1 < NR; r++)
         for (int k = 0; k < RING; k++) {
             u32 a = (u32)(r * RING + k), b = (u32)(r * RING + (k + 1) % RING), c = a + RING, d = b + RING;
+            int j = k >= 2 * NB ? RING - 1 - k : k, j1 = (k + 1) % RING >= 2 * NB ? RING - 1 - (k + 1) % RING : (k + 1) % RING;
+            if (j / 2 == j1 / 2 && bands[j / 2].kind == 7 && inWindow((ds[r] + ds[r + 1]) / 2)) continue;       // a window
             mb.tri(a, d, c); mb.tri(a, b, d);
         }
     mb.smooth(0, 0);
@@ -331,8 +355,13 @@ static Mesh build_body(int i, bool polesUp) {
         auto S = [&](double d, double h) { return V3{side * (HW * side_x(h) * (endCar ? plan(end_dist(d)) : 1) + out), h, d - mid}; };
         auto window = [&](double a, double b, double h0, double h1, Col pane) {
             if (a > b) { double t = a; a = b; b = t; }
+            if (inWindow((a + b) / 2) && h0 == WIN_Y0) {                // an opening: a silver frame round it, and the glass
+                out = 0.010; outline(mb, S, hint, a, b, h0, h1, 0.04, SILVER);
+                out = 0.004; rect(mb, S, hint, a, b, h0, h1, pane, true);
+                return;
+            }
             out = 0.010; rect(mb, S, hint, a - 0.04, b + 0.04, h0 - 0.04, h1 + 0.04, SILVER);
-            // what shows through the glass: ceiling and far wall above, seat backs below
+            // painted: what shows through the glass, ceiling and far wall above, seat backs below
             double hm = h0 + (h1 - h0) * 0.42;
             out = 0.016; rect(mb, S, hint, a, b, hm, h1, rgb(0.66, 0.64, 0.55, 0)); rect(mb, S, hint, a, b, h0, hm, rgb(0.33, 0.27, 0.22, 0));      // alpha 0: lit after dark
             out = 0.024; rect(mb, S, hint, a, b, h0, h1, pane, true);
@@ -391,7 +420,10 @@ static Mesh build_body(int i, bool polesUp) {
         const double pane[3][2] = {{-1.21, -0.46}, {-0.38, 0.38}, {0.46, 1.21}};
         for (const double* pn : pane) {
             out = 0.030; strip(pn[0] - 0.04, pn[1] + 0.04, WIN_Y0 - 0.04, WIN_Y1 + 0.04, SILVER, false);
-            out = 0.038; strip(pn[0], pn[1], WIN_Y0, WIN_Y1, rgb(0.20, 0.22, 0.21), false);     // the dim cab behind
+            // behind the glass: the motorman's half-cab is kept dark, but the middle and the passengers' side
+            // show the lit car after dark (u runs to the train's left as seen from in front; the cab is on the right)
+            bool cabPane = pn[1] < 0;
+            out = 0.038; strip(pn[0], pn[1], WIN_Y0, WIN_Y1, cabPane ? rgb(0.20, 0.22, 0.21) : rgb(0.40, 0.38, 0.33, 0), false);
             out = 0.048; strip(pn[0], pn[1], WIN_Y0, WIN_Y1, glass, true);
         }
         // the ribbed ledge above the pilot
@@ -573,7 +605,7 @@ static Mesh build_interior(int i) {
     auto bx = [&](double x0, double x1, double y0, double y1, double d0, double d1, Col c) {
         box(mb, P(m_min(x0, x1), y0, m_min(d0, d1)), P(m_max(x0, x1), y1, m_max(d0, d1)), c);
     };
-    double d0 = J[i] + 0.10, d1 = J[i + 1] - 0.10;
+    double d0 = J[i] + 0.30, d1 = J[i + 1] - 0.30;                                 // inside the shell's ends
     if (i == 0) d0 = 2.32; if (rear) d1 = T - 2.32;                                // the cab is modelled separately
     V3 room = P(0, 2.3, (d0 + d1) / 2);
     // ---- floor, ceiling ----
@@ -643,11 +675,33 @@ static Mesh build_interior(int i) {
             for (double d = a; d <= b + 0.01; d += 0.9) bx(sd * IN_HW, sd * (IN_HW - 0.42), 2.82, 2.84, d - 0.012, d + 0.012, alu);
         }
     };
-    partition(d0, -IN_HW, IN_HW, true); partition(d1, -IN_HW, IN_HW, true);
+    // The leading section's front: the cab is an enclosure on the right half only (the plan
+    // shows its partitions), and on the left a passenger seat stands right at the front
+    // beside it, looking out through the windscreen. The trailing section's far end is closed off.
+    if (i == 0) {
+        for (int pass = 0; pass < 2; pass++) {
+            double dd = 2.14 + (pass ? 0.03 : -0.03); V3 to = P(0.6, 2.3, dd + (pass ? 1.0 : -1.0));
+            face(P(0.03, IN_FLOOR, dd), P(IN_HW, IN_FLOOR, dd), P(IN_HW, 2.05, dd), P(0.03, 2.05, dd), part, to);            // behind the motorman, with a window
+            face(P(0.03, 2.75, dd), P(IN_HW, 2.75, dd), P(IN_HW, IN_CEIL, dd), P(0.03, IN_CEIL, dd), part, to);
+            face(P(0.03, 2.05, dd), P(0.25, 2.05, dd), P(0.25, 2.75, dd), P(0.03, 2.75, dd), part, to);
+            face(P(1.05, 2.05, dd), P(IN_HW, 2.05, dd), P(IN_HW, 2.75, dd), P(1.05, 2.75, dd), part, to);
+            double xx = 0.03 + (pass ? 0.025 : -0.025); V3 tx = P(xx + (pass ? 1.0 : -1.0), 2.3, 1.4);
+            face(P(xx, IN_FLOOR, 0.62), P(xx, IN_FLOOR, 2.14), P(xx, IN_CEIL, 2.14), P(xx, IN_CEIL, 0.62), part, tx);          // between the cab and the front seat
+        }
+        // the compartment is closed off: solid behind the motorman, and a door in the partition beside the front seat
+        for (int pass = 0; pass < 2; pass++) { double dd = 2.14 + (pass ? 0.03 : -0.03); face(P(0.25, 2.05, dd), P(1.05, 2.05, dd), P(1.05, 2.75, dd), P(0.25, 2.75, dd), part, P(0.6, 2.3, dd + (pass ? 1.0 : -1.0))); }
+        bx(0.03 - 0.035, 0.03 - 0.027, IN_FLOOR + 0.04, IN_FLOOR + 1.95, 1.30, 1.98, scale(part, 0.86));
+        bx(0.03 - 0.05, 0.03 - 0.035, IN_FLOOR + 0.95, IN_FLOOR + 1.02, 1.86, 1.92, chrome);
+    } else partition(d0, -IN_HW, IN_HW, true);
+    partition(d1, -IN_HW, IN_HW, true);
     if (endCar) {
         // coach: seven rows either side, facing the nose; then the vestibule with the side doors; then the smoker with its toilet
         double dir = rear ? -1 : 1;                                                // a seat faces the nose: toward smaller e
-        for (int k = 0; k < 7; k++) for (int sd = -1; sd <= 1; sd += 2) seat(D(3.10 + k * 0.895), sd, dir, seatc);
+        // read from the plan: seven double seats on the cab's side, eight on the other, the
+        // foremost of those beside the cab; the last of each row has its back to the vestibule
+        const double sr[7] = {2.98, 3.87, 4.77, 5.66, 6.56, 7.45, 8.70}, sl[8] = {2.30, 3.20, 4.09, 4.99, 5.88, 6.78, 7.67, 8.70};
+        for (double e : sr) seat(D(e), (int)flip, dir, seatc);
+        for (int k = rear ? 1 : 0; k < 8; k++) seat(D(sl[k]), (int)-flip, dir, seatc);
         partition(D(8.82), -IN_HW, IN_HW, true); partition(D(9.86), -IN_HW, IN_HW, true);
         bx(-0.29, 0.29, IN_FLOOR + 0.004, IN_FLOOR + 0.012, D(8.82), D(9.86), lino);
         // toilet compartment on the left of the smoker, with its door
@@ -739,6 +793,23 @@ void train_build(TrainMeshes& m) {
         MeshBuilder h, t;
         halo(h, V3{0, 3.43, 0.42 - mid0 - 0.06}, 1.15, rgb(1.0, 0.94, 0.72), 0.85); halo(h, V3{0, 3.43, 0.42 - mid0 - 0.07}, 0.30, rgb(1.0, 0.98, 0.88), 1.0);
         for (int sd = -1; sd <= 1; sd += 2) { halo(t, V3{sd * 0.31, 3.40, T - 0.42 - mid3 + 0.10}, 0.34, rgb(1.0, 0.10, 0.05), 0.75); halo(t, V3{sd * 0.31, 3.40, T - 0.42 - mid3 + 0.11}, 0.10, rgb(1.0, 0.25, 0.15), 1.0); }
+        // the beam itself: a cone from the lamp in the forehead, widening and falling to the track some way ahead
+        {
+            const int S = 12, N = 6;
+            V3 apex = {0, 3.43, 0.42 - mid0 - 0.10}, far = {0, 0.9, 0.42 - mid0 - 48};
+            for (int k = 0; k < N; k++) {
+                double u0 = (double)k / N, u1 = (double)(k + 1) / N, r0 = 0.16 + 4.2 * u0, r1 = 0.16 + 4.2 * u1;
+                V3 c0 = apex + (far - apex) * u0, c1 = apex + (far - apex) * u1;
+                Col a0 = rgb(1.0, 0.94, 0.74, 0.040 * (1 - u0) * (1 - u0)), a1 = rgb(1.0, 0.94, 0.74, 0.040 * (1 - u1) * (1 - u1));
+                for (int q = 0; q < S; q++) {
+                    double p0 = 2 * PI * q / S, p1 = 2 * PI * (q + 1) / S;
+                    V3 n = {m_cos(p0), m_sin(p0), 0};
+                    u32 v = h.vert(c0 + V3{r0 * m_cos(p0), r0 * m_sin(p0) * 0.6, 0}, n, a0); h.vert(c0 + V3{r0 * m_cos(p1), r0 * m_sin(p1) * 0.6, 0}, n, a0);
+                    h.vert(c1 + V3{r1 * m_cos(p1), r1 * m_sin(p1) * 0.6, 0}, n, a1); h.vert(c1 + V3{r1 * m_cos(p0), r1 * m_sin(p0) * 0.6, 0}, n, a1);
+                    h.tri(v, v + 1, v + 2, true); h.tri(v, v + 2, v + 3, true);
+                }
+            }
+        }
         m.headGlow = h.finish(); m.tailGlow = t.finish();
     }
     for (int i = 0; i < TRAIN_TRUCKS - 1; i++) { m.body[i] = build_body(i, true); m.bodyDown[i] = build_body(i, false); m.interior[i] = build_interior(i); }

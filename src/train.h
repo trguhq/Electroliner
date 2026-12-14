@@ -38,9 +38,9 @@ struct TrainMeshes { Mesh body[TRAIN_TRUCKS - 1], bodyDown[TRAIN_TRUCKS - 1], in
 const double TRAIN_POLE_TIP = 6.3;     // height of a raised pole's shoe: the contact wire
 // the motorman's eye: metres right of the centre line, above the rail, behind the front
 const double CAB_EYE_X = 0.80, CAB_EYE_Y = 2.36, CAB_EYE_D = 1.30;
-// a passenger's eye in the coach of the first section, and a standing view down the tavern-lounge toward the bar:
+// a passenger's eye in the front seat beside the motorman's cab (left side), and a standing view down the tavern-lounge toward the bar:
 // metres right of the centre line, above the rail, behind the front
-const double COACH_EYE_X = 0.80, COACH_EYE_Y = 2.44, COACH_EYE_D = 5.60;
+const double COACH_EYE_X = -0.78, COACH_EYE_Y = 2.44, COACH_EYE_D = 2.08;
 const double LOUNGE_EYE_X = 0.20, LOUNGE_EYE_Y = 2.80, LOUNGE_EYE_D = 25.6;
 void train_build(TrainMeshes& m);
 struct Placement { V3 o, x, y, z; };                // origin and axes; -z is forward

@@ -171,11 +171,29 @@ abutments, and Dodge Avenue had steel-bent approach spans; these are NOT yet mod
   tavern-lounge's upholstery colour, which side of the train the plan's upper half is,
   all heights and the sizes of fittings. The circus murals of the lounge, the toilets'
   fittings, the steps in the vestibules and the left front seat beside the cab are not
-  modelled. Seen only from the inside cameras; from outside the windows are still painted.
+  modelled. The side windows are real openings, so the interior shows from outside too;
+  the windscreen and the cab's own windows are painted. The cab is a closed compartment
+  on the right half of the front, with the foremost passenger seat beside it (as the plan
+  shows); only the leading end's cab is modelled inside.
 - Headlight and tail markers as the project owner describes them: one headlight in the
   forehead, the two small lamps beside it red markers lit at the trailing end.
 - After two period colour photographs supplied by the project owner: wooden poles with
   crossarms either side of the track carrying the trolley wire on span wires, signals as
   round black targets on a mast, pale gravel ballast, tall grass to the ballast's edge,
-  and a line of steel transmission towers beside the track. The towers' places and the
-  stretch they cover are ASSUMED.
+  and a line of steel transmission towers beside the track. The towers stand where
+  OpenStreetMap (ODbL) maps today's 138 kV line along the right of way, from about the
+  North Shore Channel northward; that each of them stood in 1950 is ASSUMED, and their
+  form and height are generic.
+
+## The skyline of the Loop
+
+`data/skyline.json`: the twenty tallest buildings standing in Chicago at the end of 1950,
+each as a stack of tiers, compiled for this project from Wikipedia's lists and building
+articles, CTBUH figures as quoted there, National Register nominations and similar pages
+(`docs/skyline_report.txt` gives the ranking, the sources' disagreements and what is
+uncertain). Heights, storeys and materials are mostly sourced; most plan sizes of tiers
+and setback levels are ESTIMATES, and each building carries a confidence from 1 to 5.
+Least certain: the Morrison Hotel tower and 33 North LaSalle (confidence 1). The Palmolive
+Building is modelled with its masonry to 142.6 m and the beacon mast above. Night lighting
+about 1950 is not established except for the Palmolive beacon. Positions are good to
+10-20 m. They are drawn in a far layer through thin haze, so they show from the 'L'.

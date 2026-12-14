@@ -383,6 +383,26 @@ for b in blds:
         break
 lots.sort()
 
+# ---- the high-tension line beside the Skokie Valley right of way ----
+# Today's 138 kV line (OpenStreetMap power=line ways; each node is a tower) follows the old
+# right of way from about the North Shore Channel northward. A period colour photograph
+# shows such towers beside the track; that every one of today's stood in 1950 is ASSUMED.
+towers = []
+pf = os.path.join(ROOT, 'build/power/lines.json')
+if os.path.exists(pf):
+    for w in json.load(open(pf))['elements']:
+        if '138000' not in (w['tags'].get('voltage') or '') or len(w['geometry']) < 20: continue
+        p = np.array([proj(g['lat'], g['lon']) for g in w['geometry']])
+        s_, d_ = locate(p)
+        if (d_ < 70).sum() < 10: continue
+        keep_ = (d_ < 90) & ~on_railway(p, 6.5)
+        first = len(towers); prev = -1
+        for k in range(len(p)):
+            if not keep_[k]: prev = -1; continue
+            towers.append([float(p[k][0]), float(p[k][1]), -1, sec_of(s_[k])])
+            if prev >= 0: towers[prev][2] = len(towers) - 1
+            prev = len(towers) - 1
+
 with open(os.path.join(ROOT, 'data/howard_dempster_buildings.csv'), 'w', newline='') as f:
     cw = csv.writer(f); cw.writerow(['osm_way', 'lat', 'lon', 'year_built', 'assessor_class', 'type', 'levels', 'area_m2', 'confidence', 'status'])
     cw.writerows(sorted(rows))
@@ -419,8 +439,9 @@ with open(os.path.join(ROOT, 'src/gen/scene_howard_dempster.cpp'), 'w') as f:
     f.write('static const SceneLot lots[] = {' + ''.join('{%.1ff,%.1ff,%.3ff,%.3ff,%.1ff,%.1ff,%d,%d},' % l[1:] for l in lots) + '{0,0,1,0,0,0,0,0}};\n')
     f.write('static const int lotSec[] = {' + ','.join(map(str, index(lots))) + '};\n')
     f.write('static const SceneOver overs[] = {' + ''.join('{%.1f, %.4ff, %.4ff},' % o[:3] for o in overs) + '};\n')
+    f.write('static const SceneTower towers[] = {\n' + ''.join('  {%.1ff, %.1ff, %d, %d},\n' % tuple(t) for t in towers) + '  {0, 0, -1, -1}\n};\n')
     f.write('\nextern const SceneData scene_howard_dempster = {\n  %d, roadSec, roads, rpts, bldSec, blds, bpts, treeSec, trees, %d, crossings,\n'
-            '  %d, stations, %d, signals, %d, paths, ppts, %d, overs, lotSec, lots\n};\n' % (NSEC, len(cross), len(stations), len(signals), len(paths), len(overs)))
+            '  %d, stations, %d, signals, %d, paths, ppts, %d, overs, lotSec, lots,\n  %d, towers\n};\n' % (NSEC, len(cross), len(stations), len(signals), len(paths), len(overs), len(towers)))
 
 import collections
 # what tools/build_maps.py draws the route map from
@@ -432,7 +453,7 @@ json.dump({'line': [[round(float(x), 1), round(float(z), 1)] for x, z in line], 
           open(os.path.join(ROOT, 'build/scene_map.json'), 'w'))
 print('roads: %d pieces, %.0f km' % (len(roads), sum(np.linalg.norm(np.diff(r[4], axis=0), axis=1).sum() for r in roads) / 1000))
 print('crossings:', [(round(c[0]), c[3], c[2]) for c in cross])
-print('trees:', len(trees))
+print('trees:', len(trees)); print('towers:', len(towers))
 print('streets over the track:', [(round(o[0]), o[3]) for o in overs])
 print('parking lots:', len(lots))
 print('stations:', [(round(s), n) for s, k, n in stations])

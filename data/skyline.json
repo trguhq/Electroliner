@@ -1,0 +1,2145 @@
+[
+ {
+  "rank": 1,
+  "name": "Chicago Board of Trade Building",
+  "name_today": "Chicago Board of Trade Building",
+  "address": "141 W. Jackson Blvd (foot of LaSalle St)",
+  "lat": 41.87762,
+  "lon": -87.6323,
+  "year": 1930,
+  "height_ft_cited": 605,
+  "height_m": 175.0,
+  "top_m": 184.4,
+  "floors": 44,
+  "plan": {
+   "ew_m": 53.0,
+   "ns_m": 73.2,
+   "shape": "rectangle; above the 9-storey base a U open to the north (two wings projecting toward Jackson, tower over the rear/south half)",
+   "note": "Lot about 174 ft on Jackson x 240 ft deep: recalled from Randall, not re-verified online [estimated]. lat/lon = centre of the 1930 footprint (the 1980 annex to the south did not exist)."
+  },
+  "tiers": [
+   {
+    "from_m": 0,
+    "to_m": 40,
+    "ew_m": 53,
+    "ns_m": 73,
+    "offset_east_m": 0,
+    "offset_south_m": 0,
+    "shape": "box",
+    "note": "9-storey base incl. 5-storey-high trading room on the Jackson front; 9 storeys sourced (NR nomination), height [estimated]"
+   },
+   {
+    "from_m": 40,
+    "to_m": 88,
+    "ew_m": 15,
+    "ns_m": 36,
+    "offset_east_m": -19,
+    "offset_south_m": -18.5,
+    "shape": "box",
+    "note": "west front wing, rises 13 storeys above base (sourced NR nomination); plan [estimated]"
+   },
+   {
+    "from_m": 40,
+    "to_m": 88,
+    "ew_m": 15,
+    "ns_m": 36,
+    "offset_east_m": 19,
+    "offset_south_m": -18.5,
+    "shape": "box",
+    "note": "east front wing, mirror of west [estimated]"
+   },
+   {
+    "from_m": 40,
+    "to_m": 52,
+    "ew_m": 23,
+    "ns_m": 10,
+    "offset_east_m": 0,
+    "offset_south_m": -22,
+    "shape": "box",
+    "note": "recessed centre of north front between the wings, carries the 13 ft (4 m) clock facing LaSalle St at its top [estimated]"
+   },
+   {
+    "from_m": 40,
+    "to_m": 88,
+    "ew_m": 53,
+    "ns_m": 37,
+    "offset_east_m": 0,
+    "offset_south_m": 18,
+    "shape": "box",
+    "note": "rear block under the tower [estimated]"
+   },
+   {
+    "from_m": 88,
+    "to_m": 132,
+    "ew_m": 40,
+    "ns_m": 32,
+    "offset_east_m": 0,
+    "offset_south_m": 17,
+    "shape": "box",
+    "note": "tower shaft (tower is 36 storeys above the base, sourced); plan [estimated]"
+   },
+   {
+    "from_m": 132,
+    "to_m": 158,
+    "ew_m": 30,
+    "ns_m": 26,
+    "offset_east_m": 0,
+    "offset_south_m": 17,
+    "shape": "box",
+    "note": "upper tower after shoulder setbacks [estimated]"
+   },
+   {
+    "from_m": 158,
+    "to_m": 175,
+    "ew_m": 30,
+    "ns_m": 26,
+    "offset_east_m": 0,
+    "offset_south_m": 17,
+    "shape": "pyramid",
+    "note": "pyramidal roof; apex = 605 ft minus 31 ft statue (sourced heights), base [estimated]"
+   },
+   {
+    "from_m": 175,
+    "to_m": 184.4,
+    "ew_m": 2.5,
+    "ns_m": 2.5,
+    "offset_east_m": 0,
+    "offset_south_m": 17,
+    "shape": "spire",
+    "note": "aluminium statue of Ceres, 31 ft / 9.4 m (sourced)"
+   }
+  ],
+  "colours": {
+   "walls": [
+    0.66,
+    0.64,
+    0.59
+   ],
+   "crown": [
+    0.52,
+    0.55,
+    0.55
+   ],
+   "note": "Grey Indiana limestone. Pyramid roof colour uncertain (grey metal assumed; could be modelled slightly green-grey). Ceres statue bright aluminium [0.80,0.80,0.80]."
+  },
+  "lit_at_night": "Setbacks upward-floodlit from opening in 1930 (sourced: Wikipedia, Palmolive NR nomination). Dimmed during WWII; state in 1950 not verified - probably floodlit again, with Ceres lit.",
+  "sources": [
+   "https://en.wikipedia.org/wiki/Chicago_Board_of_Trade_Building",
+   "https://en.wikipedia.org/wiki/List_of_tallest_buildings_in_Chicago",
+   "https://archive.org/download/NationalRegisterNominationsForChicago/ChicagoBoardOfTradeNrNom_djvu.txt",
+   "https://chicagology.com/skyscrapers/skyscrapers003/"
+  ],
+  "confidence": 4,
+  "height_ft_cited_m": 184.4
+ },
+ {
+  "rank": 2,
+  "name": "Chicago Temple Building (First Methodist Episcopal Church)",
+  "name_today": "Chicago Temple Building",
+  "address": "77 W. Washington St (SE corner Clark & Washington)",
+  "lat": 41.88284,
+  "lon": -87.63061,
+  "year": 1924,
+  "height_ft_cited": 568,
+  "height_m": 79.0,
+  "top_m": 173.1,
+  "floors": 23,
+  "plan": {
+   "ew_m": 24.4,
+   "ns_m": 55.0,
+   "shape": "rectangle (narrow front on Washington, long side on Clark)",
+   "note": "About 80 ft on Washington x 181 ft on Clark, recalled from Randall [estimated; orientation not verified]. height_m is the main office block; the Gothic tower and spire carry it to 568 ft (a 1924 source gives the cross as 556 ft above the sidewalk)."
+  },
+  "tiers": [
+   {
+    "from_m": 0,
+    "to_m": 79,
+    "ew_m": 24.4,
+    "ns_m": 55,
+    "offset_east_m": 0,
+    "offset_south_m": 0,
+    "shape": "box",
+    "note": "21-22 storey office block built to the old 260 ft cornice limit [estimated]"
+   },
+   {
+    "from_m": 79,
+    "to_m": 100,
+    "ew_m": 18,
+    "ns_m": 18,
+    "offset_east_m": 0,
+    "offset_south_m": -14,
+    "shape": "box",
+    "note": "square tower base with corner pinnacles, toward the Washington front [estimated]"
+   },
+   {
+    "from_m": 100,
+    "to_m": 122,
+    "ew_m": 14,
+    "ns_m": 14,
+    "offset_east_m": 0,
+    "offset_south_m": -14,
+    "shape": "box",
+    "note": "belfry stage; Sky Chapel at 400 ft / 122 m (sourced) is at its top"
+   },
+   {
+    "from_m": 122,
+    "to_m": 136,
+    "ew_m": 10,
+    "ns_m": 10,
+    "offset_east_m": 0,
+    "offset_south_m": -14,
+    "shape": "octagon",
+    "note": "octagonal lantern with flying-buttress pinnacles [estimated]"
+   },
+   {
+    "from_m": 136,
+    "to_m": 173.1,
+    "ew_m": 8,
+    "ns_m": 8,
+    "offset_east_m": 0,
+    "offset_south_m": -14,
+    "shape": "spire",
+    "note": "Gothic stone spire with cross; top 568 ft (sourced)"
+   }
+  ],
+  "colours": {
+   "walls": [
+    0.66,
+    0.64,
+    0.59
+   ],
+   "crown": [
+    0.7,
+    0.68,
+    0.62
+   ],
+   "note": "Grey Indiana limestone throughout; spire is stone-coloured, not copper."
+  },
+  "lit_at_night": "Cross designed to be illuminated at night (1924 source); spire floodlit. 1950 state not verified.",
+  "sources": [
+   "https://en.wikipedia.org/wiki/First_United_Methodist_Church_of_Chicago",
+   "https://en.wikipedia.org/wiki/List_of_tallest_buildings_in_Chicago",
+   "https://chicagology.com/skyscrapers/skyscrapers010/"
+  ],
+  "confidence": 3,
+  "height_ft_cited_m": 173.1
+ },
+ {
+  "rank": 3,
+  "name": "Palmolive Building",
+  "name_today": "Palmolive Building (residential; was Playboy Building 1965-89)",
+  "address": "919 N. Michigan Ave (SE corner Michigan & Walton)",
+  "lat": 41.89978,
+  "lon": -87.62371,
+  "year": 1929,
+  "height_ft_cited": 565,
+  "height_m": 142.6,
+  "top_m": 183.8,
+  "floors": 37,
+  "plan": {
+   "ew_m": 70.4,
+   "ns_m": 52.4,
+   "shape": "rectangle at the 2-storey base; above, a central tower with telescoping east and west wings (six setbacks on all sides)",
+   "note": "172 ft on Michigan x 231 ft on Walton (sourced: NR nomination). HEIGHT CONFLICT: lists give 565 ft, but the NR nomination says the building rises 468 ft (37 storeys) with a 150 ft mast above; the Tribune in 1930 put the beacon 603 ft above the street. height_m here is the 468 ft masonry top; 565 ft evidently includes most of the mast."
+  },
+  "tiers": [
+   {
+    "from_m": 0,
+    "to_m": 9,
+    "ew_m": 70.4,
+    "ns_m": 52.4,
+    "offset_east_m": 0,
+    "offset_south_m": 0,
+    "shape": "box",
+    "note": "2-storey base to lot lines (sourced)"
+   },
+   {
+    "from_m": 9,
+    "to_m": 39.5,
+    "ew_m": 64,
+    "ns_m": 44,
+    "offset_east_m": 0,
+    "offset_south_m": 0,
+    "shape": "box",
+    "note": "floors 3-10; setback at 3rd floor (sourced), plan [estimated]"
+   },
+   {
+    "from_m": 39.5,
+    "to_m": 66,
+    "ew_m": 52,
+    "ns_m": 38,
+    "offset_east_m": 0,
+    "offset_south_m": 0,
+    "shape": "box",
+    "note": "floors 11-17; setback at 11th (sourced), plan [estimated]"
+   },
+   {
+    "from_m": 66,
+    "to_m": 81.5,
+    "ew_m": 40,
+    "ns_m": 32,
+    "offset_east_m": 0,
+    "offset_south_m": 0,
+    "shape": "box",
+    "note": "floors 18-21; setback at 18th (sourced), plan [estimated]"
+   },
+   {
+    "from_m": 81.5,
+    "to_m": 131,
+    "ew_m": 28,
+    "ns_m": 26,
+    "offset_east_m": 0,
+    "offset_south_m": 0,
+    "shape": "box",
+    "note": "tower floors 22-34; setback at 22nd (sourced), plan [estimated]"
+   },
+   {
+    "from_m": 131,
+    "to_m": 138.6,
+    "ew_m": 22,
+    "ns_m": 20,
+    "offset_east_m": 0,
+    "offset_south_m": 0,
+    "shape": "box",
+    "note": "floors 35-36; setback at 35th (sourced) [estimated]"
+   },
+   {
+    "from_m": 138.6,
+    "to_m": 147,
+    "ew_m": 16,
+    "ns_m": 14,
+    "offset_east_m": 0,
+    "offset_south_m": 0,
+    "shape": "box",
+    "note": "37th floor (2,914 sq ft, sourced) and limestone mechanical penthouse, chamfered corners [estimated]"
+   },
+   {
+    "from_m": 147,
+    "to_m": 183.8,
+    "ew_m": 4,
+    "ns_m": 4,
+    "offset_east_m": 0,
+    "offset_south_m": 0,
+    "shape": "spire",
+    "note": "tapering aluminium-clad steel beacon mast, 'more than 100 ft'/150 ft (sources differ); Lindbergh Beacon at the top, 603 ft (sourced)"
+   }
+  ],
+  "colours": {
+   "walls": [
+    0.7,
+    0.68,
+    0.62
+   ],
+   "crown": [
+    0.75,
+    0.76,
+    0.78
+   ],
+   "note": "Smooth Bedford (Indiana) limestone; mast brushed aluminium."
+  },
+  "lit_at_night": "Lindbergh (Palmolive) Beacon: 2-billion-candlepower rotating beam plus a fixed beam toward Municipal Airport, lit 1930, dark from March 1942 for the war, relit afterwards and working until 1981 - so sweeping the sky in 1950. Building floodlit when new; 1950 floodlighting not verified.",
+  "sources": [
+   "https://en.wikipedia.org/wiki/Palmolive_Building",
+   "https://en.wikipedia.org/wiki/List_of_tallest_buildings_in_Chicago",
+   "https://archive.org/download/NationalRegisterNominationsForChicago/PalmoliveBldg.NrNom_djvu.txt",
+   "https://chicagology.com/skyscrapers/skyscrapers037/"
+  ],
+  "confidence": 4,
+  "height_ft_cited_m": 172.2
+ },
+ {
+  "rank": 4,
+  "name": "Pittsfield Building",
+  "name_today": "Pittsfield Building",
+  "address": "55 E. Washington St (SE corner Wabash & Washington)",
+  "lat": 41.88293,
+  "lon": -87.62566,
+  "year": 1927,
+  "height_ft_cited": 557,
+  "height_m": 168.0,
+  "top_m": 169.8,
+  "floors": 38,
+  "plan": {
+   "ew_m": 49.4,
+   "ns_m": 36.6,
+   "shape": "rectangle (interior 5-storey atrium; upper floors U/doughnut round a light court, ignore at distance)",
+   "note": "162 ft on Washington x 120 ft on Wabash (sourced: 1959 Tribune via Chicagology). 557 ft to tip (sourced); Wikipedia infobox gives 551 ft roof."
+  },
+  "tiers": [
+   {
+    "from_m": 0,
+    "to_m": 80.5,
+    "ew_m": 49.4,
+    "ns_m": 36.6,
+    "offset_east_m": 0,
+    "offset_south_m": 0,
+    "shape": "box",
+    "note": "21-storey main block (sourced storeys), to the 264 ft limit [estimated]"
+   },
+   {
+    "from_m": 80.5,
+    "to_m": 135,
+    "ew_m": 22,
+    "ns_m": 22,
+    "offset_east_m": 0,
+    "offset_south_m": -6,
+    "shape": "box",
+    "note": "square tower to about floor 35, centred on the Washington front [estimated]"
+   },
+   {
+    "from_m": 135,
+    "to_m": 150,
+    "ew_m": 17,
+    "ns_m": 17,
+    "offset_east_m": 0,
+    "offset_south_m": -6,
+    "shape": "box",
+    "note": "upper tower setback [estimated]"
+   },
+   {
+    "from_m": 150,
+    "to_m": 158,
+    "ew_m": 12,
+    "ns_m": 12,
+    "offset_east_m": 0,
+    "offset_south_m": -6,
+    "shape": "box",
+    "note": "3-storey machinery superstructure (sourced as 3 storeys) [estimated]"
+   },
+   {
+    "from_m": 158,
+    "to_m": 169.8,
+    "ew_m": 12,
+    "ns_m": 12,
+    "offset_east_m": 0,
+    "offset_south_m": -6,
+    "shape": "pyramid",
+    "note": "green copper pyramid roof (copper sourced); tip 557 ft"
+   }
+  ],
+  "colours": {
+   "walls": [
+    0.74,
+    0.72,
+    0.66
+   ],
+   "crown": [
+    0.36,
+    0.55,
+    0.47
+   ],
+   "note": "Pale grey-cream terra cotta over a dark granite base [material from memory, estimated]; copper roof weathered green."
+  },
+  "lit_at_night": "Not documented; assume unlit apart from windows.",
+  "sources": [
+   "https://en.wikipedia.org/wiki/Pittsfield_Building",
+   "https://en.wikipedia.org/wiki/List_of_tallest_buildings_in_Chicago",
+   "https://chicagology.com/skyscrapers/skyscrapers109/"
+  ],
+  "confidence": 3,
+  "height_ft_cited_m": 169.8
+ },
+ {
+  "rank": 5,
+  "name": "Civic Opera Building (called Kemper Insurance Building from 1949)",
+  "name_today": "Civic Opera Building / Civic Opera House",
+  "address": "20 N. Wacker Drive (Wacker, Madison, Washington and the river)",
+  "lat": 41.8826,
+  "lon": -87.63747,
+  "year": 1929,
+  "height_ft_cited": 555,
+  "height_m": 169.2,
+  "top_m": 169.2,
+  "floors": 45,
+  "plan": {
+   "ew_m": 52.0,
+   "ns_m": 122.0,
+   "shape": "trapezoid along the river (190 ft on Madison, 150 ft on Washington, 400 ft on Wacker); the 'throne': tall slab on Wacker, two wings to the river, low opera house between them facing the river",
+   "note": "Frontages sourced (1928 Tribune via Chicagology); ew_m is the mean depth. Main body 21 storeys / 270 ft and tower base 240 x 70 ft are sourced."
+  },
+  "tiers": [
+   {
+    "from_m": 0,
+    "to_m": 42,
+    "ew_m": 52,
+    "ns_m": 122,
+    "offset_east_m": 0,
+    "offset_south_m": 0,
+    "shape": "box",
+    "note": "full-block lower mass incl. auditorium (7 floors) and stage house (13 storeys) on the river side [estimated]"
+   },
+   {
+    "from_m": 42,
+    "to_m": 82.3,
+    "ew_m": 22,
+    "ns_m": 122,
+    "offset_east_m": 15,
+    "offset_south_m": 0,
+    "shape": "box",
+    "note": "Wacker Drive slab, 21-22 storeys, 270 ft (sourced)"
+   },
+   {
+    "from_m": 42,
+    "to_m": 82.3,
+    "ew_m": 30,
+    "ns_m": 24,
+    "offset_east_m": -11,
+    "offset_south_m": -49,
+    "shape": "box",
+    "note": "north wing toward the river (arm of the throne), 22 storeys (sourced) [estimated]"
+   },
+   {
+    "from_m": 42,
+    "to_m": 82.3,
+    "ew_m": 30,
+    "ns_m": 24,
+    "offset_east_m": -11,
+    "offset_south_m": 49,
+    "shape": "box",
+    "note": "south wing, mirror [estimated]"
+   },
+   {
+    "from_m": 82.3,
+    "to_m": 128,
+    "ew_m": 21.3,
+    "ns_m": 73.2,
+    "offset_east_m": 15,
+    "offset_south_m": 0,
+    "shape": "box",
+    "note": "tower, base 240 x 70 ft (sourced)"
+   },
+   {
+    "from_m": 128,
+    "to_m": 152,
+    "ew_m": 19,
+    "ns_m": 46,
+    "offset_east_m": 15,
+    "offset_south_m": 0,
+    "shape": "box",
+    "note": "upper tower after end setbacks [estimated]"
+   },
+   {
+    "from_m": 152,
+    "to_m": 160,
+    "ew_m": 17,
+    "ns_m": 30,
+    "offset_east_m": 15,
+    "offset_south_m": 0,
+    "shape": "box",
+    "note": "top storeys [estimated]"
+   },
+   {
+    "from_m": 160,
+    "to_m": 169.2,
+    "ew_m": 17,
+    "ns_m": 30,
+    "offset_east_m": 15,
+    "offset_south_m": 0,
+    "shape": "pyramid",
+    "note": "hipped 'peak roof' with three floors under it (sourced); render as a hipped roof with a north-south ridge"
+   }
+  ],
+  "colours": {
+   "walls": [
+    0.66,
+    0.64,
+    0.59
+   ],
+   "crown": [
+    0.45,
+    0.42,
+    0.38
+   ],
+   "note": "Indiana limestone (sourced). Roof covering not verified - dark tile/slate assumed."
+  },
+  "lit_at_night": "Not documented. A television transmitting mast (WENR-TV, from 1948) stood on the roof about 1950 [from memory, unverified]; a 1959 source mentions two TV towers.",
+  "sources": [
+   "https://en.wikipedia.org/wiki/Civic_Opera_House",
+   "https://en.wikipedia.org/wiki/List_of_tallest_buildings_in_Chicago",
+   "https://chicagology.com/skyscrapers/skyscrapers014/",
+   "https://www.skyscrapercenter.com/building/civic-opera-building/2805"
+  ],
+  "confidence": 4,
+  "height_ft_cited_m": 169.2
+ },
+ {
+  "rank": 6,
+  "name": "Field Building",
+  "name_today": "135 South LaSalle (formerly LaSalle National Bank / Bank of America Building)",
+  "address": "135 S. LaSalle St (Adams St between LaSalle and Clark)",
+  "lat": 41.87972,
+  "lon": -87.63165,
+  "year": 1934,
+  "height_ft_cited": 535,
+  "height_m": 163.1,
+  "top_m": 163.1,
+  "floors": 45,
+  "plan": {
+   "ew_m": 99.0,
+   "ns_m": 50.5,
+   "shape": "rectangle, half a city block; 4-storey base, four 22-storey corner towers, 45-storey rectangular tower in the centre",
+   "note": "Half block fronting LaSalle, Adams and Clark (sourced); dimensions ~325 x 166 ft [estimated from the block size]. Massing description sourced from Wikipedia."
+  },
+  "tiers": [
+   {
+    "from_m": 0,
+    "to_m": 16,
+    "ew_m": 99,
+    "ns_m": 50.5,
+    "offset_east_m": 0,
+    "offset_south_m": 0,
+    "shape": "box",
+    "note": "4-storey base, black granite and limestone [estimated]"
+   },
+   {
+    "from_m": 16,
+    "to_m": 85,
+    "ew_m": 24,
+    "ns_m": 18,
+    "offset_east_m": -37.5,
+    "offset_south_m": -16,
+    "shape": "box",
+    "note": "NW corner tower, 22 storeys (sourced) [estimated]"
+   },
+   {
+    "from_m": 16,
+    "to_m": 85,
+    "ew_m": 24,
+    "ns_m": 18,
+    "offset_east_m": 37.5,
+    "offset_south_m": -16,
+    "shape": "box",
+    "note": "NE corner tower [estimated]"
+   },
+   {
+    "from_m": 16,
+    "to_m": 85,
+    "ew_m": 24,
+    "ns_m": 18,
+    "offset_east_m": -37.5,
+    "offset_south_m": 16,
+    "shape": "box",
+    "note": "SW corner tower [estimated]"
+   },
+   {
+    "from_m": 16,
+    "to_m": 85,
+    "ew_m": 24,
+    "ns_m": 18,
+    "offset_east_m": 37.5,
+    "offset_south_m": 16,
+    "shape": "box",
+    "note": "SE corner tower [estimated]"
+   },
+   {
+    "from_m": 16,
+    "to_m": 150,
+    "ew_m": 55,
+    "ns_m": 32,
+    "offset_east_m": 0,
+    "offset_south_m": 0,
+    "shape": "box",
+    "note": "central slab tower, long axis east-west [estimated]"
+   },
+   {
+    "from_m": 150,
+    "to_m": 163.1,
+    "ew_m": 45,
+    "ns_m": 24,
+    "offset_east_m": 0,
+    "offset_south_m": 0,
+    "shape": "box",
+    "note": "top storeys, slight setback, flat roof; 535 ft (sourced)"
+   }
+  ],
+  "colours": {
+   "walls": [
+    0.7,
+    0.68,
+    0.63
+   ],
+   "crown": [
+    0.7,
+    0.68,
+    0.63
+   ],
+   "note": "Limestone above polished black granite first storey (sourced). Flat top, no crown."
+  },
+  "lit_at_night": "Not documented.",
+  "sources": [
+   "https://en.wikipedia.org/wiki/Field_Building_(Chicago)",
+   "https://en.wikipedia.org/wiki/List_of_tallest_buildings_in_Chicago",
+   "https://chicagology.com/skyscrapers/skyscrapers018/",
+   "https://www.skyscrapercenter.com/building/135-south-lasalle-street/3149"
+  ],
+  "confidence": 3,
+  "height_ft_cited_m": 163.1
+ },
+ {
+  "rank": 7,
+  "name": "One LaSalle Street Building",
+  "name_today": "One North LaSalle",
+  "address": "1 N. LaSalle St (NE corner LaSalle & Madison)",
+  "lat": 41.88225,
+  "lon": -87.63195,
+  "year": 1930,
+  "height_ft_cited": 530,
+  "height_m": 161.5,
+  "top_m": 161.5,
+  "floors": 49,
+  "plan": {
+   "ew_m": 55.0,
+   "ns_m": 31.0,
+   "shape": "rectangle, short side on LaSalle, long side on Madison",
+   "note": "About 101 ft on LaSalle x 180-190 ft on Madison [estimated from memory]. 48 or 49 storeys depending on source."
+  },
+  "tiers": [
+   {
+    "from_m": 0,
+    "to_m": 82,
+    "ew_m": 55,
+    "ns_m": 31,
+    "offset_east_m": 0,
+    "offset_south_m": 0,
+    "shape": "box",
+    "note": "main block to the 264 ft limit (about 23-24 storeys) [estimated]"
+   },
+   {
+    "from_m": 82,
+    "to_m": 102,
+    "ew_m": 32,
+    "ns_m": 31,
+    "offset_east_m": -11.5,
+    "offset_south_m": 0,
+    "shape": "box",
+    "note": "first tower stage over the LaSalle end [estimated]"
+   },
+   {
+    "from_m": 102,
+    "to_m": 136,
+    "ew_m": 24,
+    "ns_m": 24,
+    "offset_east_m": -13,
+    "offset_south_m": 0,
+    "shape": "box",
+    "note": "tower shaft [estimated]"
+   },
+   {
+    "from_m": 136,
+    "to_m": 152,
+    "ew_m": 19,
+    "ns_m": 19,
+    "offset_east_m": -13,
+    "offset_south_m": 0,
+    "shape": "box",
+    "note": "upper setback [estimated]"
+   },
+   {
+    "from_m": 152,
+    "to_m": 161.5,
+    "ew_m": 13,
+    "ns_m": 13,
+    "offset_east_m": -13,
+    "offset_south_m": 0,
+    "shape": "box",
+    "note": "top stage, flat; 530 ft (sourced)"
+   }
+  ],
+  "colours": {
+   "walls": [
+    0.7,
+    0.68,
+    0.63
+   ],
+   "crown": [
+    0.7,
+    0.68,
+    0.63
+   ],
+   "note": "Limestone over a granite base [estimated from memory]."
+  },
+  "lit_at_night": "Not documented.",
+  "sources": [
+   "https://en.wikipedia.org/wiki/One_North_LaSalle",
+   "https://en.wikipedia.org/wiki/List_of_tallest_buildings_in_Chicago",
+   "https://www.skyscrapercenter.com/building/one-north-lasalle-street/3231"
+  ],
+  "confidence": 2,
+  "height_ft_cited_m": 161.5
+ },
+ {
+  "rank": 8,
+  "name": "Morrison Hotel (tower)",
+  "name_today": "demolished 1965; site of Chase Tower (10 S. Dearborn)",
+  "address": "15-29 S. Clark St (hotel at SE corner Clark & Madison)",
+  "lat": 41.8814,
+  "lon": -87.63058,
+  "year": 1925,
+  "height_ft_cited": 526,
+  "height_m": 160.3,
+  "top_m": 160.3,
+  "floors": 45,
+  "plan": {
+   "ew_m": 36.0,
+   "ns_m": 40.0,
+   "shape": "rectangle (the 1925 tower section on Clark St); earlier 21-23 storey hotel sections adjoin to the north and east along Madison",
+   "note": "No plan dimensions found; all [estimated]. lat/lon = centre of the 1925 Clark St section. Height 526 ft sourced but marked unconfirmed by SkyscraperPage; 42-46 storeys by source."
+  },
+  "tiers": [
+   {
+    "from_m": 0,
+    "to_m": 82,
+    "ew_m": 36,
+    "ns_m": 40,
+    "offset_east_m": 0,
+    "offset_south_m": 0,
+    "shape": "box",
+    "note": "1925 section, about 23 storeys [estimated]"
+   },
+   {
+    "from_m": 0,
+    "to_m": 76,
+    "ew_m": 58,
+    "ns_m": 26,
+    "offset_east_m": 11,
+    "offset_south_m": -33,
+    "shape": "box",
+    "note": "1915/1918 hotel sections running east along Madison St, about 21 storeys [estimated]"
+   },
+   {
+    "from_m": 82,
+    "to_m": 132,
+    "ew_m": 18,
+    "ns_m": 18,
+    "offset_east_m": -4,
+    "offset_south_m": 0,
+    "shape": "box",
+    "note": "slender square tower toward the Clark St front [estimated]"
+   },
+   {
+    "from_m": 132,
+    "to_m": 148,
+    "ew_m": 13,
+    "ns_m": 13,
+    "offset_east_m": -4,
+    "offset_south_m": 0,
+    "shape": "box",
+    "note": "upper setback [estimated]"
+   },
+   {
+    "from_m": 148,
+    "to_m": 160.3,
+    "ew_m": 8,
+    "ns_m": 8,
+    "offset_east_m": -4,
+    "offset_south_m": 0,
+    "shape": "box",
+    "note": "lantern / top stage with flagpole above [estimated]"
+   }
+  ],
+  "colours": {
+   "walls": [
+    0.52,
+    0.33,
+    0.26
+   ],
+   "crown": [
+    0.78,
+    0.75,
+    0.68
+   ],
+   "note": "Red-brown brick with white terra cotta/stone trim (1913 plan and later descriptions; one source says limestone and terra cotta). Light-coloured top [estimated]."
+  },
+  "lit_at_night": "Not documented; a large rooftop hotel sign is likely. A 'Lindbergh Light' on a 200 ft mast was proposed in 1928 but evidently not built.",
+  "sources": [
+   "https://en.wikipedia.org/wiki/Morrison_Hotel_(Chicago)",
+   "https://en.wikipedia.org/wiki/List_of_tallest_buildings_in_Chicago",
+   "https://chicagology.com/skyscrapers/skyscrapers035/",
+   "https://www.skyscrapercenter.com/building/morrison-hotel/3286"
+  ],
+  "confidence": 1,
+  "height_ft_cited_m": 160.3
+ },
+ {
+  "rank": 9,
+  "name": "Pure Oil Building (built as Jewelers Building)",
+  "name_today": "35 East Wacker",
+  "address": "35 E. Wacker Drive (SW corner Wabash & Wacker)",
+  "lat": 41.88656,
+  "lon": -87.62656,
+  "year": 1927,
+  "height_ft_cited": 523,
+  "height_m": 159.4,
+  "top_m": 159.4,
+  "floors": 40,
+  "plan": {
+   "ew_m": 49.4,
+   "ns_m": 42.7,
+   "shape": "rectangle (full small block)",
+   "note": "Site 162 x 140 ft (sourced); which side is 162 ft is [estimated] as the Wacker front."
+  },
+  "tiers": [
+   {
+    "from_m": 0,
+    "to_m": 82,
+    "ew_m": 49.4,
+    "ns_m": 42.7,
+    "offset_east_m": 0,
+    "offset_south_m": 0,
+    "shape": "box",
+    "note": "24-storey main block (sourced storeys) [estimated]"
+   },
+   {
+    "from_m": 82,
+    "to_m": 90,
+    "ew_m": 7,
+    "ns_m": 7,
+    "offset_east_m": -21,
+    "offset_south_m": -18,
+    "shape": "cylinder",
+    "note": "NW corner tempietto hiding a water tank (four sourced) [estimated]"
+   },
+   {
+    "from_m": 82,
+    "to_m": 90,
+    "ew_m": 7,
+    "ns_m": 7,
+    "offset_east_m": 21,
+    "offset_south_m": -18,
+    "shape": "cylinder",
+    "note": "NE corner tempietto [estimated]"
+   },
+   {
+    "from_m": 82,
+    "to_m": 90,
+    "ew_m": 7,
+    "ns_m": 7,
+    "offset_east_m": -21,
+    "offset_south_m": 18,
+    "shape": "cylinder",
+    "note": "SW corner tempietto [estimated]"
+   },
+   {
+    "from_m": 82,
+    "to_m": 90,
+    "ew_m": 7,
+    "ns_m": 7,
+    "offset_east_m": 21,
+    "offset_south_m": 18,
+    "shape": "cylinder",
+    "note": "SE corner tempietto [estimated]"
+   },
+   {
+    "from_m": 90,
+    "to_m": 94,
+    "ew_m": 7,
+    "ns_m": 7,
+    "offset_east_m": -21,
+    "offset_south_m": -18,
+    "shape": "dome",
+    "note": "dome of NW tempietto [estimated]"
+   },
+   {
+    "from_m": 90,
+    "to_m": 94,
+    "ew_m": 7,
+    "ns_m": 7,
+    "offset_east_m": 21,
+    "offset_south_m": -18,
+    "shape": "dome",
+    "note": "dome of NE tempietto [estimated]"
+   },
+   {
+    "from_m": 90,
+    "to_m": 94,
+    "ew_m": 7,
+    "ns_m": 7,
+    "offset_east_m": -21,
+    "offset_south_m": 18,
+    "shape": "dome",
+    "note": "dome of SW tempietto [estimated]"
+   },
+   {
+    "from_m": 90,
+    "to_m": 94,
+    "ew_m": 7,
+    "ns_m": 7,
+    "offset_east_m": 21,
+    "offset_south_m": 18,
+    "shape": "dome",
+    "note": "dome of SE tempietto [estimated]"
+   },
+   {
+    "from_m": 82,
+    "to_m": 90,
+    "ew_m": 30,
+    "ns_m": 30,
+    "offset_east_m": 0,
+    "offset_south_m": 0,
+    "shape": "box",
+    "note": "wider transitional 25th floor (sourced) [estimated]"
+   },
+   {
+    "from_m": 90,
+    "to_m": 136,
+    "ew_m": 22,
+    "ns_m": 22,
+    "offset_east_m": 0,
+    "offset_south_m": 0,
+    "shape": "box",
+    "note": "17-18 storey square tower with hexagonal corner piers, to the cornice above floor 35 (sourced) [estimated]"
+   },
+   {
+    "from_m": 136,
+    "to_m": 150,
+    "ew_m": 18,
+    "ns_m": 18,
+    "offset_east_m": 0,
+    "offset_south_m": 0,
+    "shape": "cylinder",
+    "note": "circular drum / colonnaded belvedere [estimated]"
+   },
+   {
+    "from_m": 150,
+    "to_m": 159.4,
+    "ew_m": 15,
+    "ns_m": 15,
+    "offset_east_m": 0,
+    "offset_south_m": 0,
+    "shape": "dome",
+    "note": "dome with oculus; 523 ft (sourced)"
+   }
+  ],
+  "colours": {
+   "walls": [
+    0.78,
+    0.7,
+    0.56
+   ],
+   "crown": [
+    0.7,
+    0.66,
+    0.56
+   ],
+   "note": "Tan/cream terra cotta above a grey limestone first floor (sourced). Domes terra cotta-coloured [estimated]."
+  },
+  "lit_at_night": "Peaks/domes lit at night in the late 1920s (sourced). About 1950 a large PURE OIL sign; floodlighting then not verified.",
+  "sources": [
+   "https://en.wikipedia.org/wiki/35_East_Wacker",
+   "https://en.wikipedia.org/wiki/List_of_tallest_buildings_in_Chicago",
+   "https://chicagology.com/skyscrapers/skyscrapers024/",
+   "https://www.skyscrapercenter.com/building/35-east-wacker-drive/3398"
+  ],
+  "confidence": 4,
+  "height_ft_cited_m": 159.4
+ },
+ {
+  "rank": 10,
+  "name": "Mather Tower (later Lincoln Tower)",
+  "name_today": "Mather Tower (Club Quarters / River Hotel), 75 E. Wacker",
+  "address": "75 E. Wacker Drive",
+  "lat": 41.8876,
+  "lon": -87.62546,
+  "year": 1928,
+  "height_ft_cited": 521,
+  "height_m": 158.8,
+  "top_m": 158.8,
+  "floors": 41,
+  "plan": {
+   "ew_m": 19.8,
+   "ns_m": 30.5,
+   "shape": "narrow rectangle, 65 ft front on Wacker",
+   "note": "65 x 100 ft (sourced). 24-storey box with an 18-storey octagonal tower (sourced); octagon tapers from 41 ft to 9.5 ft across (sourced)."
+  },
+  "tiers": [
+   {
+    "from_m": 0,
+    "to_m": 66,
+    "ew_m": 19.8,
+    "ns_m": 30.5,
+    "offset_east_m": 0,
+    "offset_south_m": 0,
+    "shape": "box",
+    "note": "lower box [estimated]"
+   },
+   {
+    "from_m": 66,
+    "to_m": 84,
+    "ew_m": 19.8,
+    "ns_m": 22,
+    "offset_east_m": 0,
+    "offset_south_m": -4,
+    "shape": "box",
+    "note": "upper part of the 24-storey box with rear setbacks (sourced qualitatively) [estimated]"
+   },
+   {
+    "from_m": 84,
+    "to_m": 112,
+    "ew_m": 12.5,
+    "ns_m": 12.5,
+    "offset_east_m": 0,
+    "offset_south_m": -7,
+    "shape": "octagon",
+    "note": "octagonal tower, 41 ft across at its base (sourced)"
+   },
+   {
+    "from_m": 112,
+    "to_m": 130,
+    "ew_m": 10.5,
+    "ns_m": 10.5,
+    "offset_east_m": 0,
+    "offset_south_m": -7,
+    "shape": "octagon",
+    "note": "octagon setback [estimated]"
+   },
+   {
+    "from_m": 130,
+    "to_m": 145,
+    "ew_m": 8.5,
+    "ns_m": 8.5,
+    "offset_east_m": 0,
+    "offset_south_m": -7,
+    "shape": "octagon",
+    "note": "octagon setback [estimated]"
+   },
+   {
+    "from_m": 145,
+    "to_m": 154,
+    "ew_m": 6,
+    "ns_m": 6,
+    "offset_east_m": 0,
+    "offset_south_m": -7,
+    "shape": "octagon",
+    "note": "original 4-storey cupola (standing in 1950; removed 2000, rebuilt 2002) [estimated]"
+   },
+   {
+    "from_m": 154,
+    "to_m": 158.8,
+    "ew_m": 2.9,
+    "ns_m": 2.9,
+    "offset_east_m": 0,
+    "offset_south_m": -7,
+    "shape": "spire",
+    "note": "top of cupola, 9.5 ft across (sourced)"
+   }
+  ],
+  "colours": {
+   "walls": [
+    0.82,
+    0.78,
+    0.66
+   ],
+   "crown": [
+    0.82,
+    0.78,
+    0.66
+   ],
+   "note": "Cream semi-glazed Gothic terra cotta (sourced)."
+  },
+  "lit_at_night": "Not documented.",
+  "sources": [
+   "https://en.wikipedia.org/wiki/Mather_Tower",
+   "https://en.wikipedia.org/wiki/List_of_tallest_buildings_in_Chicago",
+   "https://chicagology.com/skyscrapers/skyscrapers031/",
+   "https://www.skyscrapercenter.com/building/club-quarters-river-hotel/3421"
+  ],
+  "confidence": 4,
+  "height_ft_cited_m": 158.8
+ },
+ {
+  "rank": 11,
+  "name": "LaSalle-Wacker Building",
+  "name_today": "LaSalle-Wacker Building, 221 N. LaSalle",
+  "address": "221 N. LaSalle St (SE corner LaSalle & Wacker)",
+  "lat": 41.8865,
+  "lon": -87.63197,
+  "year": 1930,
+  "height_ft_cited": 512,
+  "height_m": 156.1,
+  "top_m": 156.1,
+  "floors": 41,
+  "plan": {
+   "ew_m": 47.0,
+   "ns_m": 55.0,
+   "shape": "H: two north-south wings joined by a central bar, light courts open to north (river) and south; tower over the centre",
+   "note": "No dimensions found; H-plan and all sizes [estimated from memory of photographs]."
+  },
+  "tiers": [
+   {
+    "from_m": 0,
+    "to_m": 15,
+    "ew_m": 47,
+    "ns_m": 55,
+    "offset_east_m": 0,
+    "offset_south_m": 0,
+    "shape": "box",
+    "note": "4-storey base [estimated]"
+   },
+   {
+    "from_m": 15,
+    "to_m": 88,
+    "ew_m": 14,
+    "ns_m": 55,
+    "offset_east_m": -16.5,
+    "offset_south_m": 0,
+    "shape": "box",
+    "note": "west wing, about 23-24 storeys [estimated]"
+   },
+   {
+    "from_m": 15,
+    "to_m": 88,
+    "ew_m": 14,
+    "ns_m": 55,
+    "offset_east_m": 16.5,
+    "offset_south_m": 0,
+    "shape": "box",
+    "note": "east wing [estimated]"
+   },
+   {
+    "from_m": 15,
+    "to_m": 88,
+    "ew_m": 19,
+    "ns_m": 26,
+    "offset_east_m": 0,
+    "offset_south_m": 0,
+    "shape": "box",
+    "note": "central bar [estimated]"
+   },
+   {
+    "from_m": 88,
+    "to_m": 140,
+    "ew_m": 19,
+    "ns_m": 24,
+    "offset_east_m": 0,
+    "offset_south_m": 0,
+    "shape": "box",
+    "note": "tower [estimated]"
+   },
+   {
+    "from_m": 140,
+    "to_m": 150,
+    "ew_m": 14,
+    "ns_m": 18,
+    "offset_east_m": 0,
+    "offset_south_m": 0,
+    "shape": "box",
+    "note": "upper setback [estimated]"
+   },
+   {
+    "from_m": 150,
+    "to_m": 156.1,
+    "ew_m": 9,
+    "ns_m": 12,
+    "offset_east_m": 0,
+    "offset_south_m": 0,
+    "shape": "box",
+    "note": "top stage carrying the beacon; 512 ft (sourced)"
+   }
+  ],
+  "colours": {
+   "walls": [
+    0.68,
+    0.66,
+    0.61
+   ],
+   "crown": [
+    0.68,
+    0.66,
+    0.61
+   ],
+   "note": "Limestone and granite (sourced)."
+  },
+  "lit_at_night": "Built with a rooftop beacon said to be visible 200 miles, and upward floodlighting (sourced, c.1930). 1950 state not verified.",
+  "sources": [
+   "https://en.wikipedia.org/wiki/LaSalle%E2%80%93Wacker_Building",
+   "https://en.wikipedia.org/wiki/List_of_tallest_buildings_in_Chicago",
+   "https://www.skyscrapercenter.com/building/lasalle-wacker-building/3600"
+  ],
+  "confidence": 2,
+  "height_ft_cited_m": 156.1
+ },
+ {
+  "rank": 12,
+  "name": "Carbide and Carbon Building",
+  "name_today": "Carbide & Carbon Building (Pendry Chicago hotel)",
+  "address": "230 N. Michigan Ave (SW corner Michigan & South Water)",
+  "lat": 41.88657,
+  "lon": -87.62482,
+  "year": 1929,
+  "height_ft_cited": 503,
+  "height_m": 146.0,
+  "top_m": 153.3,
+  "floors": 37,
+  "plan": {
+   "ew_m": 40.1,
+   "ns_m": 25.6,
+   "shape": "rectangle, short side on Michigan Ave",
+   "note": "84 ft on Michigan x 131.5 ft on South Water (sourced). 23-storey base and 15-storey tower (sourced). Height 503 ft (153.3 m); other figures 492 and 508 ft."
+  },
+  "tiers": [
+   {
+    "from_m": 0,
+    "to_m": 82,
+    "ew_m": 40.1,
+    "ns_m": 25.6,
+    "offset_east_m": 0,
+    "offset_south_m": 0,
+    "shape": "box",
+    "note": "23-storey base; lowest 3 storeys polished black granite (sourced) [estimated]"
+   },
+   {
+    "from_m": 82,
+    "to_m": 126,
+    "ew_m": 17,
+    "ns_m": 17,
+    "offset_east_m": 10,
+    "offset_south_m": 0,
+    "shape": "box",
+    "note": "tower shaft toward the Michigan Ave end [estimated]"
+   },
+   {
+    "from_m": 126,
+    "to_m": 138,
+    "ew_m": 13,
+    "ns_m": 13,
+    "offset_east_m": 10,
+    "offset_south_m": 0,
+    "shape": "box",
+    "note": "upper tower, gold-trimmed [estimated]"
+   },
+   {
+    "from_m": 138,
+    "to_m": 146,
+    "ew_m": 8,
+    "ns_m": 8,
+    "offset_east_m": 10,
+    "offset_south_m": 0,
+    "shape": "box",
+    "note": "gold-leafed cap [estimated]"
+   },
+   {
+    "from_m": 146,
+    "to_m": 153.3,
+    "ew_m": 4,
+    "ns_m": 4,
+    "offset_east_m": 10,
+    "offset_south_m": 0,
+    "shape": "spire",
+    "note": "gold finial / beacon stage"
+   }
+  ],
+  "colours": {
+   "walls": [
+    0.1,
+    0.21,
+    0.17
+   ],
+   "crown": [
+    0.8,
+    0.66,
+    0.22
+   ],
+   "note": "Dark green terra cotta shaft, black granite base, gold-leaf (24 kt) terra cotta trim and cap (sourced)."
+  },
+  "lit_at_night": "Gold top floodlit at night when built (sourced, 1929); a tower beacon also existed. 1950 state not verified.",
+  "sources": [
+   "https://en.wikipedia.org/wiki/Carbide_%26_Carbon_Building",
+   "https://en.wikipedia.org/wiki/List_of_tallest_buildings_in_Chicago",
+   "https://chicagology.com/skyscrapers/skyscrapers004/",
+   "https://www.skyscrapercenter.com/building/pendry-chicago/3770"
+  ],
+  "confidence": 3,
+  "height_ft_cited_m": 153.3
+ },
+ {
+  "rank": 13,
+  "name": "American National Bank Building (built as Foreman State National Bank Building)",
+  "name_today": "33 North LaSalle",
+  "address": "33 N. LaSalle St (SE corner LaSalle & Washington)",
+  "lat": 41.88297,
+  "lon": -87.63193,
+  "year": 1930,
+  "height_ft_cited": 479,
+  "height_m": 146.0,
+  "top_m": 146.0,
+  "floors": 38,
+  "plan": {
+   "ew_m": 55.0,
+   "ns_m": 27.0,
+   "shape": "rectangle, short side on LaSalle",
+   "note": "No dimensions or massing description found online; everything [estimated] from the 405,000 sq ft floor area and memory. Completion 1929 or 1930 by source."
+  },
+  "tiers": [
+   {
+    "from_m": 0,
+    "to_m": 80,
+    "ew_m": 55,
+    "ns_m": 27,
+    "offset_east_m": 0,
+    "offset_south_m": 0,
+    "shape": "box",
+    "note": "main block, about 22 storeys [estimated]"
+   },
+   {
+    "from_m": 80,
+    "to_m": 124,
+    "ew_m": 26,
+    "ns_m": 22,
+    "offset_east_m": -10,
+    "offset_south_m": 0,
+    "shape": "box",
+    "note": "tower toward the LaSalle end [estimated]"
+   },
+   {
+    "from_m": 124,
+    "to_m": 138,
+    "ew_m": 20,
+    "ns_m": 17,
+    "offset_east_m": -10,
+    "offset_south_m": 0,
+    "shape": "box",
+    "note": "upper setback [estimated]"
+   },
+   {
+    "from_m": 138,
+    "to_m": 146,
+    "ew_m": 13,
+    "ns_m": 12,
+    "offset_east_m": -10,
+    "offset_south_m": 0,
+    "shape": "box",
+    "note": "top stage; 479 ft (sourced, CTBUH)"
+   }
+  ],
+  "colours": {
+   "walls": [
+    0.69,
+    0.67,
+    0.62
+   ],
+   "crown": [
+    0.69,
+    0.67,
+    0.62
+   ],
+   "note": "Limestone, Art Deco [material from memory, estimated]."
+  },
+  "lit_at_night": "Not documented.",
+  "sources": [
+   "https://www.skyscrapercenter.com/building/id/9863",
+   "https://app.openhousechicago.org/archive/sites/recFYGuuQgAbK2bZe"
+  ],
+  "confidence": 1,
+  "height_ft_cited_m": 146.0
+ },
+ {
+  "rank": 14,
+  "name": "Bankers Building",
+  "name_today": "Clark Adams Building, 105 W. Adams",
+  "address": "105 W. Adams St (SW corner Clark & Adams)",
+  "lat": 41.87913,
+  "lon": -87.63135,
+  "year": 1927,
+  "height_ft_cited": 476,
+  "height_m": 145.1,
+  "top_m": 145.1,
+  "floors": 41,
+  "plan": {
+   "ew_m": 52.0,
+   "ns_m": 40.0,
+   "shape": "U open to the north (Adams): a central tower rising from a low base, flanked by taller wings (description sourced)",
+   "note": "Dimensions [estimated]. Top floor 456 ft, architectural top 476 ft (sourced)."
+  },
+  "tiers": [
+   {
+    "from_m": 0,
+    "to_m": 15,
+    "ew_m": 52,
+    "ns_m": 40,
+    "offset_east_m": 0,
+    "offset_south_m": 0,
+    "shape": "box",
+    "note": "low base [estimated]"
+   },
+   {
+    "from_m": 15,
+    "to_m": 80,
+    "ew_m": 15,
+    "ns_m": 40,
+    "offset_east_m": -18.5,
+    "offset_south_m": 0,
+    "shape": "box",
+    "note": "west wing, about 22-23 storeys [estimated]"
+   },
+   {
+    "from_m": 15,
+    "to_m": 80,
+    "ew_m": 15,
+    "ns_m": 40,
+    "offset_east_m": 18.5,
+    "offset_south_m": 0,
+    "shape": "box",
+    "note": "east wing [estimated]"
+   },
+   {
+    "from_m": 15,
+    "to_m": 80,
+    "ew_m": 22,
+    "ns_m": 24,
+    "offset_east_m": 0,
+    "offset_south_m": 8,
+    "shape": "box",
+    "note": "centre block behind the light court [estimated]"
+   },
+   {
+    "from_m": 80,
+    "to_m": 125,
+    "ew_m": 22,
+    "ns_m": 24,
+    "offset_east_m": 0,
+    "offset_south_m": 6,
+    "shape": "box",
+    "note": "tower [estimated]"
+   },
+   {
+    "from_m": 125,
+    "to_m": 139,
+    "ew_m": 18,
+    "ns_m": 20,
+    "offset_east_m": 0,
+    "offset_south_m": 6,
+    "shape": "box",
+    "note": "upper setback; top floor 456 ft / 139 m (sourced)"
+   },
+   {
+    "from_m": 139,
+    "to_m": 145.1,
+    "ew_m": 13,
+    "ns_m": 14,
+    "offset_east_m": 0,
+    "offset_south_m": 6,
+    "shape": "box",
+    "note": "terra cotta top stage; 476 ft (sourced)"
+   }
+  ],
+  "colours": {
+   "walls": [
+    0.66,
+    0.54,
+    0.42
+   ],
+   "crown": [
+    0.76,
+    0.72,
+    0.64
+   ],
+   "note": "Brick-clad (buff/brown) with cast stone at the base and terra cotta at the top (sourced materials; exact hue estimated)."
+  },
+  "lit_at_night": "Not documented.",
+  "sources": [
+   "https://en.wikipedia.org/wiki/Clark_Adams_Building",
+   "https://www.skyscrapercenter.com/building/id/9864",
+   "https://www.chicago.gov/content/dam/city/depts/zlup/Historic_Preservation/Publications/Bankers_Building_Prelim_Summ.pdf"
+  ],
+  "confidence": 2,
+  "height_ft_cited_m": 145.1
+ },
+ {
+  "rank": 15,
+  "name": "Continental Companies Building (built as Straus Building)",
+  "name_today": "Metropolitan Tower, 310 S. Michigan",
+  "address": "310 S. Michigan Ave (SW corner Michigan & Jackson)",
+  "lat": 41.87789,
+  "lon": -87.62494,
+  "year": 1924,
+  "height_ft_cited": 475,
+  "height_m": 126.5,
+  "top_m": 144.8,
+  "floors": 30,
+  "plan": {
+   "ew_m": 52.1,
+   "ns_m": 48.8,
+   "shape": "near-square block (light court to the rear), tower over the Michigan Ave front",
+   "note": "About 160 ft on Michigan x 171 ft on Jackson, recalled from Randall [estimated]. 21-storey base, 9-storey tower, 40 ft stepped pyramid and 20 ft glass beehive are sourced; height_m is the tower roof below the pyramid."
+  },
+  "tiers": [
+   {
+    "from_m": 0,
+    "to_m": 80.5,
+    "ew_m": 52.1,
+    "ns_m": 48.8,
+    "offset_east_m": 0,
+    "offset_south_m": 0,
+    "shape": "box",
+    "note": "21-storey base to the 264 ft limit (sourced storeys)"
+   },
+   {
+    "from_m": 80.5,
+    "to_m": 118,
+    "ew_m": 22,
+    "ns_m": 22,
+    "offset_east_m": 10,
+    "offset_south_m": 0,
+    "shape": "box",
+    "note": "9-storey tower (sourced), plan [estimated]"
+   },
+   {
+    "from_m": 118,
+    "to_m": 126.5,
+    "ew_m": 18,
+    "ns_m": 18,
+    "offset_east_m": 10,
+    "offset_south_m": 0,
+    "shape": "box",
+    "note": "top of tower [estimated]"
+   },
+   {
+    "from_m": 126.5,
+    "to_m": 138.7,
+    "ew_m": 18,
+    "ns_m": 18,
+    "offset_east_m": 10,
+    "offset_south_m": 0,
+    "shape": "pyramid",
+    "note": "stepped pyramid, 40 ft (sourced); render as a ziggurat if possible"
+   },
+   {
+    "from_m": 138.7,
+    "to_m": 144.8,
+    "ew_m": 3,
+    "ns_m": 3,
+    "offset_east_m": 10,
+    "offset_south_m": 0,
+    "shape": "cylinder",
+    "note": "glass 'beehive' on four stone bison, 20 ft (sourced)"
+   }
+  ],
+  "colours": {
+   "walls": [
+    0.66,
+    0.64,
+    0.59
+   ],
+   "crown": [
+    0.6,
+    0.6,
+    0.56
+   ],
+   "note": "Indiana limestone; pyramid stone/metal grey in 1950 (the present steel sheathing is recent); beehive blue glass [0.2,0.3,0.7]."
+  },
+  "lit_at_night": "Beehive held four directional beacons from 1924; replaced by the steady deep-blue light only in 1954 (sourced). In 1950 show at most a white/blue point of light.",
+  "sources": [
+   "https://en.wikipedia.org/wiki/Metropolitan_Tower_(Chicago)",
+   "https://chicagology.com/skyscrapers/skyscrapers042/"
+  ],
+  "confidence": 3,
+  "height_ft_cited_m": 144.8
+ },
+ {
+  "rank": 16,
+  "name": "American Furniture Mart",
+  "name_today": "680 N. Lake Shore Drive (Lake Shore Place)",
+  "address": "666 N. Lake Shore Drive in 1950 (block Lake Shore Dr, Erie, Huron, McClurg Ct)",
+  "lat": 41.8944,
+  "lon": -87.6169,
+  "year": 1926,
+  "height_ft_cited": 474,
+  "height_m": 128.0,
+  "top_m": 144.5,
+  "floors": 29,
+  "plan": {
+   "ew_m": 152.4,
+   "ns_m": 61.0,
+   "shape": "long rectangle filling the block; 16-storey east half (1924), 20-storey west half with the tower (1926)",
+   "note": "Ground area 500 x 200 ft (sourced); long side east-west [estimated from the block]. lat/lon = centre of the block; the tower is about 50 m west of it. height_m is the eave of the tower roof."
+  },
+  "tiers": [
+   {
+    "from_m": 0,
+    "to_m": 62,
+    "ew_m": 76.2,
+    "ns_m": 61,
+    "offset_east_m": 38.1,
+    "offset_south_m": 0,
+    "shape": "box",
+    "note": "east section, 16 storeys (sourced) [estimated]"
+   },
+   {
+    "from_m": 0,
+    "to_m": 78,
+    "ew_m": 76.2,
+    "ns_m": 61,
+    "offset_east_m": -38.1,
+    "offset_south_m": 0,
+    "shape": "box",
+    "note": "west section, 20 storeys (sourced) [estimated]"
+   },
+   {
+    "from_m": 78,
+    "to_m": 118,
+    "ew_m": 24,
+    "ns_m": 24,
+    "offset_east_m": -50,
+    "offset_south_m": 0,
+    "shape": "box",
+    "note": "Gothic tower over the west section, 9 storeys (sourced), plan and position [estimated]"
+   },
+   {
+    "from_m": 118,
+    "to_m": 128,
+    "ew_m": 18,
+    "ns_m": 18,
+    "offset_east_m": -50,
+    "offset_south_m": 0,
+    "shape": "box",
+    "note": "upper tower stage with corner turrets [estimated]"
+   },
+   {
+    "from_m": 128,
+    "to_m": 144.5,
+    "ew_m": 16,
+    "ns_m": 16,
+    "offset_east_m": -50,
+    "offset_south_m": 0,
+    "shape": "pyramid",
+    "note": "steep blue hipped roof; 474 ft (sourced)"
+   }
+  ],
+  "colours": {
+   "walls": [
+    0.72,
+    0.62,
+    0.48
+   ],
+   "crown": [
+    0.2,
+    0.34,
+    0.58
+   ],
+   "note": "Buff brick with terra cotta trim [estimated]; tower roof blue with gold trim ('blue and gold tower', 1925 Tribune headline)."
+  },
+  "lit_at_night": "Not documented.",
+  "sources": [
+   "https://en.wikipedia.org/wiki/680_North_Lake_Shore_Drive",
+   "https://chicagology.com/skyscrapers/skyscrapers001/",
+   "https://www.skyscrapercenter.com/building/id/9861"
+  ],
+  "confidence": 3,
+  "height_ft_cited_m": 144.5
+ },
+ {
+  "rank": 17,
+  "name": "Sheraton Hotel (built as Medinah Athletic Club; Hotel Continental 1944-47)",
+  "name_today": "InterContinental Chicago Magnificent Mile (south tower)",
+  "address": "505 N. Michigan Ave (NE corner Michigan & Illinois)",
+  "lat": 41.89122,
+  "lon": -87.62379,
+  "year": 1929,
+  "height_ft_cited": 471,
+  "height_m": 130.0,
+  "top_m": 143.6,
+  "floors": 42,
+  "plan": {
+   "ew_m": 55.0,
+   "ns_m": 31.0,
+   "shape": "rectangle, short side on Michigan Ave (the 1961 north tower did not exist)",
+   "note": "Dimensions [estimated]. Setback at the 12th floor sourced. height_m is the base of the dome."
+  },
+  "tiers": [
+   {
+    "from_m": 0,
+    "to_m": 42,
+    "ew_m": 55,
+    "ns_m": 31,
+    "offset_east_m": 0,
+    "offset_south_m": 0,
+    "shape": "box",
+    "note": "lower block to the 12th-floor setback (sourced floor) [estimated]"
+   },
+   {
+    "from_m": 42,
+    "to_m": 86,
+    "ew_m": 50,
+    "ns_m": 27,
+    "offset_east_m": 0,
+    "offset_south_m": 0,
+    "shape": "box",
+    "note": "middle block [estimated]"
+   },
+   {
+    "from_m": 86,
+    "to_m": 118,
+    "ew_m": 26,
+    "ns_m": 24,
+    "offset_east_m": -8,
+    "offset_south_m": 0,
+    "shape": "box",
+    "note": "tower [estimated]"
+   },
+   {
+    "from_m": 118,
+    "to_m": 130,
+    "ew_m": 18,
+    "ns_m": 18,
+    "offset_east_m": -8,
+    "offset_south_m": 0,
+    "shape": "box",
+    "note": "upper tower [estimated]"
+   },
+   {
+    "from_m": 130,
+    "to_m": 143.6,
+    "ew_m": 12,
+    "ns_m": 12,
+    "offset_east_m": -8,
+    "offset_south_m": 0,
+    "shape": "dome",
+    "note": "gold Moorish onion dome; 471 ft (sourced)"
+   },
+   {
+    "from_m": 118,
+    "to_m": 138,
+    "ew_m": 3,
+    "ns_m": 3,
+    "offset_east_m": 3,
+    "offset_south_m": 0,
+    "shape": "cylinder",
+    "note": "minaret-like chimney beside the dome [estimated]"
+   }
+  ],
+  "colours": {
+   "walls": [
+    0.66,
+    0.64,
+    0.59
+   ],
+   "crown": [
+    0.8,
+    0.65,
+    0.2
+   ],
+   "note": "Indiana limestone (sourced); gilded dome (sourced)."
+  },
+  "lit_at_night": "Equipped with floodlights when built (sourced: Palmolive NR nomination). 1950 state not verified; rooftop hotel sign likely.",
+  "sources": [
+   "https://en.wikipedia.org/wiki/InterContinental_Chicago_Magnificent_Mile",
+   "https://chicagology.com/skyscrapers/skyscrapers144/"
+  ],
+  "confidence": 2,
+  "height_ft_cited_m": 143.6
+ },
+ {
+  "rank": 18,
+  "name": "Steuben Club Building (188 West Randolph)",
+  "name_today": "Randolph Tower",
+  "address": "188 W. Randolph St (NE corner Randolph & Wells)",
+  "lat": 41.88486,
+  "lon": -87.63361,
+  "year": 1929,
+  "height_ft_cited": 463,
+  "height_m": 141.1,
+  "top_m": 141.1,
+  "floors": 45,
+  "plan": {
+   "ew_m": 24.4,
+   "ns_m": 55.2,
+   "shape": "narrow rectangle with a small light court on the east side; tower over the southern half",
+   "note": "80 ft on Randolph x 181 ft on Wells (sourced: NR nomination). 27-storey base, 18-storey polygonal tower about 60 ft wide, setbacks at floors 34, 38, 43 and 45, twelve-sided top at 463 ft (all sourced)."
+  },
+  "tiers": [
+   {
+    "from_m": 0,
+    "to_m": 88,
+    "ew_m": 24.4,
+    "ns_m": 55.2,
+    "offset_east_m": 0,
+    "offset_south_m": 0,
+    "shape": "box",
+    "note": "27-storey base (storeys sourced, height estimated)"
+   },
+   {
+    "from_m": 88,
+    "to_m": 108,
+    "ew_m": 18.3,
+    "ns_m": 18.3,
+    "offset_east_m": 0,
+    "offset_south_m": 16,
+    "shape": "octagon",
+    "note": "tower floors 28-33, 60 ft wide (sourced)"
+   },
+   {
+    "from_m": 108,
+    "to_m": 121,
+    "ew_m": 15,
+    "ns_m": 15,
+    "offset_east_m": 0,
+    "offset_south_m": 16,
+    "shape": "octagon",
+    "note": "floors 34-37 [estimated]"
+   },
+   {
+    "from_m": 121,
+    "to_m": 135,
+    "ew_m": 12,
+    "ns_m": 12,
+    "offset_east_m": 0,
+    "offset_south_m": 16,
+    "shape": "octagon",
+    "note": "floors 38-42, with 2-storey flying buttresses at its base (sourced) [estimated]"
+   },
+   {
+    "from_m": 135,
+    "to_m": 138,
+    "ew_m": 8,
+    "ns_m": 8,
+    "offset_east_m": 0,
+    "offset_south_m": 16,
+    "shape": "box",
+    "note": "43rd floor, small square behind a tall parapet (sourced)"
+   },
+   {
+    "from_m": 138,
+    "to_m": 141.1,
+    "ew_m": 6,
+    "ns_m": 6,
+    "offset_east_m": 0,
+    "offset_south_m": 16,
+    "shape": "cylinder",
+    "note": "twelve-sided cap with a pointed tile roof"
+   }
+  ],
+  "colours": {
+   "walls": [
+    0.84,
+    0.81,
+    0.72
+   ],
+   "crown": [
+    0.84,
+    0.81,
+    0.72
+   ],
+   "note": "Off-white Gothic terra cotta on the street fronts and the whole tower (sourced); common brick on the other sides."
+  },
+  "lit_at_night": "Not documented.",
+  "sources": [
+   "https://en.wikipedia.org/wiki/Randolph_Tower",
+   "https://archive.org/download/NationalRegisterNominationsForChicago/SteubenClubBldg.NrNom_djvu.txt"
+  ],
+  "confidence": 4,
+  "height_ft_cited_m": 141.1
+ },
+ {
+  "rank": 19,
+  "name": "Tribune Tower",
+  "name_today": "Tribune Tower (residences)",
+  "address": "435 N. Michigan Ave",
+  "lat": 41.8904,
+  "lon": -87.6237,
+  "year": 1925,
+  "height_ft_cited": 462,
+  "height_m": 140.8,
+  "top_m": 140.8,
+  "floors": 36,
+  "plan": {
+   "ew_m": 41.1,
+   "ns_m": 30.5,
+   "shape": "rectangle; tower shaft with an octagonal Gothic crown ringed by eight flying buttresses",
+   "note": "Lot 100 ft on Michigan x 135 ft deep (sourced). Height 462-463 ft; the 1925 Tribune said 456 ft. A tall flagpole stood on top; Wikipedia gives 496 ft to the tip."
+  },
+  "tiers": [
+   {
+    "from_m": 0,
+    "to_m": 94,
+    "ew_m": 41.1,
+    "ns_m": 30.5,
+    "offset_east_m": 0,
+    "offset_south_m": 0,
+    "shape": "box",
+    "note": "shaft to about the 24th floor; the full lot is assumed to rise to this height [estimated]"
+   },
+   {
+    "from_m": 94,
+    "to_m": 103,
+    "ew_m": 30,
+    "ns_m": 28,
+    "offset_east_m": 0,
+    "offset_south_m": 0,
+    "shape": "box",
+    "note": "transitional stage where the buttresses spring [estimated]"
+   },
+   {
+    "from_m": 103,
+    "to_m": 134,
+    "ew_m": 17,
+    "ns_m": 17,
+    "offset_east_m": 0,
+    "offset_south_m": 0,
+    "shape": "octagon",
+    "note": "octagonal crown inside the buttresses (buttresses 7 storeys high, sourced) [estimated]"
+   },
+   {
+    "from_m": 94,
+    "to_m": 124,
+    "ew_m": 3,
+    "ns_m": 3,
+    "offset_east_m": -13,
+    "offset_south_m": -12,
+    "shape": "box",
+    "note": "NW corner pier/pinnacle carrying flying buttresses [estimated]"
+   },
+   {
+    "from_m": 94,
+    "to_m": 124,
+    "ew_m": 3,
+    "ns_m": 3,
+    "offset_east_m": 13,
+    "offset_south_m": -12,
+    "shape": "box",
+    "note": "NE corner pier [estimated]"
+   },
+   {
+    "from_m": 94,
+    "to_m": 124,
+    "ew_m": 3,
+    "ns_m": 3,
+    "offset_east_m": -13,
+    "offset_south_m": 12,
+    "shape": "box",
+    "note": "SW corner pier [estimated]"
+   },
+   {
+    "from_m": 94,
+    "to_m": 124,
+    "ew_m": 3,
+    "ns_m": 3,
+    "offset_east_m": 13,
+    "offset_south_m": 12,
+    "shape": "box",
+    "note": "SE corner pier [estimated]"
+   },
+   {
+    "from_m": 134,
+    "to_m": 140.8,
+    "ew_m": 13,
+    "ns_m": 13,
+    "offset_east_m": 0,
+    "offset_south_m": 0,
+    "shape": "octagon",
+    "note": "open-work crown with pinnacles; 462 ft (sourced)"
+   }
+  ],
+  "colours": {
+   "walls": [
+    0.66,
+    0.64,
+    0.59
+   ],
+   "crown": [
+    0.7,
+    0.68,
+    0.62
+   ],
+   "note": "Indiana limestone in variegated greys (sourced)."
+  },
+  "lit_at_night": "Crown tracery and buttresses lit with a soft amber light from 1928 (sourced); floodlit crown is the usual night view. 1950 state not verified but likely.",
+  "sources": [
+   "https://en.wikipedia.org/wiki/Tribune_Tower",
+   "https://chicagology.com/skyscrapers/skyscrapers057/"
+  ],
+  "confidence": 3,
+  "height_ft_cited_m": 140.8
+ },
+ {
+  "rank": 20,
+  "name": "Roanoke Building and Tower",
+  "name_today": "11 South LaSalle (Residence Inn Chicago Downtown/Loop)",
+  "address": "11 S. LaSalle St (SE corner LaSalle & Madison); tower at 125-129 W. Madison",
+  "lat": 41.88171,
+  "lon": -87.632,
+  "year": 1925,
+  "height_ft_cited": 452,
+  "height_m": 137.8,
+  "top_m": 137.8,
+  "floors": 36,
+  "plan": {
+   "ew_m": 43.1,
+   "ns_m": 41.1,
+   "shape": "rectangle: 21-storey corner block plus a 36-storey sliver tower on the east end of the Madison front",
+   "note": "135 ft on LaSalle, 141.5 ft on Madison after the 40 x 90 ft tower parcel was added (sourced). 452 ft and 36 storeys sourced (NR nomination); tower dated 1925-27 by source."
+  },
+  "tiers": [
+   {
+    "from_m": 0,
+    "to_m": 80,
+    "ew_m": 30.8,
+    "ns_m": 41.1,
+    "offset_east_m": -6.2,
+    "offset_south_m": 0,
+    "shape": "box",
+    "note": "Lumber Exchange / Roanoke Building, 16 storeys of 1915 plus 5 of 1922 (sourced)"
+   },
+   {
+    "from_m": 0,
+    "to_m": 80,
+    "ew_m": 12.2,
+    "ns_m": 27.4,
+    "offset_east_m": 15.4,
+    "offset_south_m": -6.9,
+    "shape": "box",
+    "note": "lower part of the tower addition on the 40 x 90 ft parcel (sourced)"
+   },
+   {
+    "from_m": 80,
+    "to_m": 118,
+    "ew_m": 12.2,
+    "ns_m": 20,
+    "offset_east_m": 15.4,
+    "offset_south_m": -10.5,
+    "shape": "box",
+    "note": "tower above the 22nd floor, flush with Madison St (sourced), plan [estimated]"
+   },
+   {
+    "from_m": 118,
+    "to_m": 130,
+    "ew_m": 10,
+    "ns_m": 12,
+    "offset_east_m": 15.4,
+    "offset_south_m": -13,
+    "shape": "box",
+    "note": "belfry stage (four chime bells, sourced) [estimated]"
+   },
+   {
+    "from_m": 130,
+    "to_m": 137.8,
+    "ew_m": 9,
+    "ns_m": 10,
+    "offset_east_m": 15.4,
+    "offset_south_m": -13,
+    "shape": "pyramid",
+    "note": "pyramidal roof [estimated]"
+   }
+  ],
+  "colours": {
+   "walls": [
+    0.62,
+    0.54,
+    0.42
+   ],
+   "crown": [
+    0.45,
+    0.5,
+    0.45
+   ],
+   "note": "Buff brick and dark glazed terra cotta (sourced); roof colour estimated."
+  },
+  "lit_at_night": "An aviation beacon (Chicago Central Aerial Beacon: steel frame about 45 ft high, neon tubes and two searchlights, about 500 ft above the street) was added in 1928-30 and 'remained for at least a decade' (sourced); probably gone or dark by 1950.",
+  "sources": [
+   "https://en.wikipedia.org/wiki/Roanoke_Building",
+   "https://archive.org/download/NationalRegisterNominationsForChicago/LumberExchangeBldgTowerAdd.NrNom_djvu.txt",
+   "https://chicagology.com/skyscrapers/skyscrapers103/"
+  ],
+  "confidence": 3,
+  "height_ft_cited_m": 137.8
+ }
+]

@@ -41,6 +41,10 @@ void gfx_begin(int w, int h, const float* e) {
     }
     tris = 0;
 }
+void gfx_layer(const float* e) {
+    memcpy(env, e, sizeof(float) * 16);
+    for (int i = 0; i < W * H; i++) depth[i] = 1e30f;
+}
 void gfx_end() {}
 
 struct SV { float x, y, z, r, g, b, a, d; };     // view space position, lit colour, distance
@@ -63,7 +67,7 @@ static void raster(const SV* p, int flags) {
     if (x0 > x1 || y0 > y1) return;
     tris++;
     bool blend = flags & DRAW_BLEND, sky = flags & DRAW_SKY, glow = flags & (DRAW_SKY | DRAW_GLOW);
-    float inv = 1 / area, k = env[28];
+    float inv = 1 / area, k = env[28] * ((flags & DRAW_HAZE) ? 0.28f : 1.0f);
     for (int y = y0; y <= y1; y++)
         for (int x = x0; x <= x1; x++) {
             float px = x + 0.5f, py = y + 0.5f;
@@ -112,6 +116,7 @@ void gfx_draw(int mesh, const float* xf, int first, int count, int flags) {
             float ndl = v.n[0] * xf[16] + v.n[1] * xf[17] + v.n[2] * xf[18]; if (ndl < 0) ndl = 0;
             float hemi = 0.5f + 0.5f * (v.n[0] * xf[19] + v.n[1] * xf[20] + v.n[2] * xf[21]);
             for (int c = 0; c < 3; c++) L[c] = env[22 + c] + (env[19 + c] - env[22 + c]) * hemi + env[16 + c] * ndl;
+            if ((flags & DRAW_INDOOR) && env[ENV_LIT] > 0.002f) { const float in[3] = {0.80f, 0.71f, 0.55f}; for (int c = 0; c < 3; c++) if (L[c] < in[c]) L[c] = in[c]; }
         }
         float cr = v.c[0] / 255.f, cg = v.c[1] / 255.f, cb = v.c[2] / 255.f;
         if (lamp && cg < cr * 0.35f) { cr *= 1.25f; cg *= 1.25f; cb *= 1.25f; L[0] = L[1] = L[2] = 1; o.d *= 0.45f; }     // a red lamp: a tail marker

@@ -20,6 +20,8 @@ struct ScenePath { int first, n; };                    // a street that carries 
 // a parking lot: centre, direction of its long side, half length and half width, cars standing in it
 struct SceneLot { float x, z, ux, uz, hl, hw; unsigned char ncars, seed; };
 struct SceneCrossing { double s; float ux, uz, width; const char* name; };
+// a tower of the high-tension line beside the track; next: the tower its wires run on to (-1: none)
+struct SceneTower { float x, z; int next, sec; };
 struct SceneData {
     int nsec;
     const int* roadSec; const SceneRoad* roads; const float* rpts;         // roadSec[nsec + 1]: first road of each section
@@ -31,5 +33,6 @@ struct SceneData {
     int npaths; const ScenePath* paths; const float* ppts;
     int novers; const SceneOver* overs;
     const int* lotSec; const SceneLot* lots;
+    int ntowers; const SceneTower* towers;
 };
 extern const SceneData scene_howard_dempster;

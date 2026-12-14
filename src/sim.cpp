@@ -1,5 +1,6 @@
 #include "sim.h"
 #include "sky.h"
+#include "skyline.h"
 
 static Sim* g;
 Sim& sim_get() { return *g; }
@@ -595,6 +596,8 @@ void sim_init() {
     build_signals();
     build_block_signals();
     build_head_beam();
+    g->skyAnchor = skyline_centre();
+    g->skyline = skyline_build(g->skyAnchor);
     g->traffic = traffic_create(g->world);
     train_build(g->meshes);
     sim_configure(0, 99, 1950, 157, 9 * 3600, 1);                                // Wilson Avenue to the end of the line built, 9 a.m. on 6 June
@@ -690,7 +693,7 @@ void sim_draw(int w, int h) {
         bool coach = g->camera == CAM_COACH; int bi = coach ? 0 : 2;
         Placement b = train_body_placement(t, rd, bi);
         double mid = (TRUCK_POS[bi] + TRUCK_POS[bi + 1]) * 0.5;
-        if (coach) { eye = b.o + b.x * COACH_EYE_X + b.y * COACH_EYE_Y + b.z * (COACH_EYE_D - mid); look = b.o + b.x * 0.30 + b.y * 2.28 + b.z * (0.6 - mid); }
+        if (coach) { eye = b.o + b.x * COACH_EYE_X + b.y * COACH_EYE_Y + b.z * (COACH_EYE_D - mid); look = b.o + b.x * -0.55 + b.y * 2.20 + b.z * (-40.0 - mid); }
         else { eye = b.o + b.x * LOUNGE_EYE_X + b.y * LOUNGE_EYE_Y + b.z * (LOUNGE_EYE_D - mid); look = b.o + b.x * -0.30 + b.y * 2.25 + b.z * (31.4 - mid); }
     } else if (g->camera == CAM_CHASE) {
         Frame f = A(-TRAIN_LENGTH - 16);
@@ -729,10 +732,19 @@ void sim_draw(int w, int h) {
     env[11] = -1; env[14] = (float)(2 * farZ * nearZ / (nearZ - farZ));
     for (int i = 0; i < 14; i++) env[16 + i] = g->light[i];
     bool lampsOn = g->light[13] > 0.002f;
-    gfx_begin(w, h, env);
+    // Two layers. The far one holds the sky and the skyline of the Loop, kilometres off
+    // and seen through thin haze; then the depth buffer is cleared and everything near is
+    // drawn over it with a projection that keeps its precision for what is close.
+    float envFar[ENV_FLOATS];
+    memcpy(envFar, env, sizeof(env));
+    const double nearF = 120, farF = 60000;
+    envFar[10] = (float)((farF + nearF) / (nearF - farF)); envFar[14] = (float)(2 * farF * nearF / (nearF - farF));
+    gfx_begin(w, h, envFar);
 
     Placement id = {eye, {1, 0, 0}, {0, 1, 0}, {0, 0, 1}};
     draw(v, g->sky, id, false, DRAW_SKY);
+    if (length(g->skyAnchor - eye) < 32000) draw(v, g->skyline, Placement{g->skyAnchor, {1, 0, 0}, {0, 1, 0}, {0, 0, 1}}, false, DRAW_HAZE);
+    gfx_layer(env);
 
     for (int i = 0; i < g->world.ntx * g->world.ntz; i++) {
         const Tile& tl = g->world.tiles[i];
@@ -783,11 +795,13 @@ void sim_draw(int w, int h) {
     for (int i = 0; i < TRAIN_TRUCKS - 1; i++) {
         Placement p = train_body_placement(t, rd, i);
         if (inside) {                                                // from inside: the interior, and the cab, not the shell
-            draw(v, g->meshes.interior[i], p, false);
+            draw(v, g->meshes.interior[i], p, false, DRAW_INDOOR);
             if (n < 126) items[n++] = {&g->meshes.interior[i], p, length(p.o - eye) * 0.001};
             if (i == 0) { draw(v, g->meshes.cab, p, false); if (n < 126) items[n++] = {&g->meshes.cab, p, 0}; }
             continue;
         }
+        draw(v, g->meshes.interior[i], p, false, DRAW_INDOOR);       // seen through the windows
+        if (n < 126) items[n++] = {&g->meshes.interior[i], p, length(p.o - eye) + 0.05};
         const Mesh& bm = t.s - t.dir * TRAIN_LENGTH / 2 < third_rail_end() ? g->meshes.bodyDown[i] : g->meshes.body[i];    // poles go up where the wire begins
         draw(v, bm, p, false);
         if (n < 128) items[n++] = {&bm, p, length(p.o - eye)};   // glass sorts in front of ground decals
