@@ -709,3 +709,18 @@ traced elm groves and rows.
 - Gates now come down for every North Shore train, not only the one being driven.
 - North Shore trains stop at Roosevelt Road going south: the end of their service. The 'L'
   carries on south of it.
+
+## The Loop about 1950 (December 2026)
+
+Downtown has been rebuilt again and again since 1950, so keeping only buildings of 1950 left the
+Loop full of gaps. `tools/build_loop_blocks.py` fills them from the same 1938 air photograph
+(frame BWQ-8-50, which reaches north over the Loop to the river): it walks every street frontage
+from Congress Street round the Loop to the river (within 520 m of the line), and wherever a free
+run of 10 m or more has no standing building of 1950 (drawn from the map's own outlines) and the
+photograph is built up there, it sets a building on a lot from 10 to 40 m wide and as deep as the
+block allows. In the Loop proper (Wabash to Wells, Lake to Van Buren) these are office and store
+blocks of 8 to 18 storeys (14 to 22 on LaSalle Street); round its edges, lofts and warehouses of 5
+to 9; on narrow lots, half as high. Heights and lots are ASSUMED, from the district's character: they
+are stand-ins, not the buildings that stood. 290 are set (124 in the Loop proper); 117 lots the
+photograph shows open (parking, the river's edge) are left empty. Written to
+`data/reconstructed_chi_loop.json`.
