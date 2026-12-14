@@ -4,7 +4,7 @@
 #include "train.h"
 
 enum { KEY_POWER = 1, KEY_BRAKE = 2, KEY_EMERGENCY = 3, KEY_CAMERA = 4, KEY_RESET = 5 };
-enum { CAM_CAB, CAM_CHASE, CAM_SIDE, CAM_FRONT, CAM_HIGH, CAM_COUNT };
+enum { CAM_CAB, CAM_CHASE, CAM_SIDE, CAM_FRONT, CAM_BROAD, CAM_HIGH, CAM_COUNT };
 enum { HUD_SPEED, HUD_S, HUD_LENGTH, HUD_GRADE, HUD_LEVER, HUD_ACCEL, HUD_SECTIONS, HUD_CAMERA,
        HUD_NEXT_STOP, HUD_EMERGENCY, HUD_COUNT };
 
@@ -15,6 +15,8 @@ struct Sim {
     Mesh sky;
     int camera;
     bool keyPower, keyBrake;
+    bool camCustom;                 // tools: eye and target given along the train, to the right of it, and above the rail
+    double camS, camR, camH, lookS, lookH;
     float hud[HUD_COUNT];
 };
 extern "C" {

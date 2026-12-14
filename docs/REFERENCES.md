@@ -76,6 +76,26 @@ chicago-l.org. The photographs are reference only and are not in this repository
 - No paint reference found; the colours in `src/train.cpp` are by eye.
 - Maps 21-28 have now been seen as well, completing the set.
 
+## Measurements from the coloured side elevation (the master for shape)
+
+A coloured side elevation of the whole train, 2000 px wide (2.49 cm per pixel),
+supplied by the project owner. It sets every position and height in
+`src/train.cpp`; the photographs set the colours and the look. Behind the front, m:
+- Joints 13.5, 23.675, 33.85. End truck centres 3.6 from each end; wheelbase 2.16; wheels 0.71.
+- Heights: pilot bottom 0.34; body bottom 1.04; solid salmon to 1.22; stripes to 1.84;
+  windows 2.00-2.60; three lines 2.64-2.77; lettering 2.86-3.13; eave 3.25;
+  end-car roof 3.70; raised roof 3.84 from 7.25 m back and over both centre sections.
+- Front profile on the centre line: stands back 0.10 m above the pilot ledge, 0.24 at
+  the belt, 0.43 at the top of the windscreen, 0.5 at the headlight. The roof drops
+  0.13 m toward the front over the last 1.3 m.
+- End section: window 1.19-1.86; seven windows from 2.34 at 0.895 pitch, 0.73 wide;
+  door 8.84-9.77 with step well 7.7-10.7 down to 0.40; frosted window 10.25-11.01;
+  windows 11.18-11.88 and 12.07-12.77. Script 2.34-5.06, flash to 8.6, number 9.87-10.30.
+- Section 2: ten windows from 14.27 at 0.893 pitch. Section 3: windows 24.45-25.46,
+  26.65-27.65, 28.83-29.84, the rest blank.
+- Roof: a ventilator on each section (7.75, 18.85, 29.1, 39.15); four trolley poles,
+  bases at 9.3, 17.6, 29.8, 37.8, drawn with the first and third raised.
+
 ## The 'L', Howard Street to Roosevelt Road (from the web, checked 2026-12-14)
 
 - Route about 1950: North Side Main Line elevated (not the subway), normally the

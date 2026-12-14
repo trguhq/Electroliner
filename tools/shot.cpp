@@ -24,5 +24,23 @@ int main(int argc, char** argv) {
         if (!png_write(path, soft_pixels(), W, H)) { fprintf(stderr, "cannot write %s\n", path); return 1; }
         printf("%s  (%ld triangles, %d sections)\n", path, soft_triangles_drawn(), s.world.loadedCount);
     }
+    // the train on level straight track, for comparison with the drawings
+    struct View { const char* name; double camS, camR, camH, lookS, lookH; } views[] = {
+        {"t1_side_front_car", 6.8, -11.5, 2.2, 6.8, 2.2},  {"t2_side_car2", 18.6, -9.5, 2.2, 18.6, 2.2},
+        {"t3_side_car3", 28.8, -9.5, 2.2, 28.8, 2.2},      {"t4_side_rear_car", 40.5, -11.5, 2.2, 40.5, 2.2},
+        {"t5_nose_side", 1.6, -5.2, 2.1, 1.6, 2.1},        {"t6_nose_quarter", -5.0, -4.2, 2.2, 3.0, 2.0},
+        {"t7_nose_front", -7.5, -0.6, 2.0, 0.0, 2.0},      {"t8_nose_high", -4.0, 3.6, 4.6, 2.0, 2.4},
+        {"t9_whole", 23.7, -31.0, 2.4, 23.7, 2.2},         {"t10_right_side_front", 6.8, 11.5, 2.2, 6.8, 2.2},
+    };
+    s.train.s = 5200; s.train.v = 0; s.camCustom = true;
+    world_update(s.world, s.train.s, 0);
+    for (const View& v : views) {
+        s.camS = v.camS; s.camR = v.camR; s.camH = v.camH; s.lookS = v.lookS; s.lookH = v.lookH;
+        sim_draw(W, H);
+        char path[512];
+        snprintf(path, sizeof path, "%s/%s.png", dir, v.name);
+        if (!png_write(path, soft_pixels(), W, H)) return 1;
+        printf("%s\n", path);
+    }
     return 0;
 }

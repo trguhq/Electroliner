@@ -91,7 +91,15 @@ void sim_draw(int w, int h) {
     const Train& t = g->train;
     // camera
     V3 eye, look;
-    if (g->camera == CAM_CAB) {
+    if (g->camCustom) {
+        Frame f = route_frame(rd, t.s - g->camS);
+        eye = f.p + f.r * g->camR + V3{0, g->camH, 0};
+        look = route_frame(rd, t.s - g->lookS).p + V3{0, g->lookH, 0};
+    } else if (g->camera == CAM_BROAD) {
+        Frame f = route_frame(rd, t.s - TRAIN_LENGTH / 2);
+        eye = f.p + f.r * -31.0 + V3{0, 2.4, 0};
+        look = f.p + V3{0, 2.2, 0};
+    } else if (g->camera == CAM_CAB) {
         Frame f = route_frame(rd, t.s - 1.6);
         eye = f.p + f.u * 2.55;
         look = route_frame(rd, t.s + 60).p + V3{0, 1.6, 0};

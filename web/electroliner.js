@@ -106,7 +106,7 @@
   addEventListener('keyup', (e) => { const k = KEYS[e.code]; if (k) wasm.el_key(k, 0); });
 
   const $ = (id) => document.getElementById(id);
-  const CAMS = ['cab', 'behind', 'lineside', 'front', 'overhead'];
+  const CAMS = ['cab', 'behind', 'lineside', 'front', 'broadside', 'overhead'];
   const hud = () => {
     views(); const h = f32.subarray(wasm.el_hud() >> 2, (wasm.el_hud() >> 2) + 10);
     $('mph').textContent = Math.round(Math.abs(h[0]) / 0.44704);

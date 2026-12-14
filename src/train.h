@@ -10,10 +10,9 @@ const double TRAIN_WIDTH = 2.79;            // SOURCE 9 ft 2 in
 const double TRAIN_HEIGHT = 3.84;           // SOURCE 12 ft 7 in
 const double TRAIN_MASS = 97070 + 9000;     // SOURCE 214,000 lb empty; ASSUMED 9 t of passengers (136 seats)
 const int TRAIN_TRUCKS = 5;                 // SOURCE four articulated bodies on five trucks
-// Truck centres behind the nose, m. Measured from a photograph of the CERA fold-out
-// drawing (about 2.5 cm per pixel, paper buckled at the folds): good to about 0.15 m.
-// The three inner trucks sit under the articulation joints.
-const double TRUCK_POS[TRAIN_TRUCKS] = {4.20, 13.60, 23.675, 33.75, 43.15};
+// Truck centres behind the front, m, from the coloured side elevation (2.5 cm per
+// pixel). The three inner trucks sit under the articulation joints.
+const double TRUCK_POS[TRAIN_TRUCKS] = {3.60, 13.50, 23.675, 33.85, 43.75};
 const double BALANCE_SPEED = 78 * 0.44704;  // SOURCE CERA: about 78 mph, full load, level tangent track
 const double ACCEL_MAX = 0.67;              // ASSUMED 1.5 mph/s starting acceleration
 const double BRAKE_SERVICE = 0.90;          // ASSUMED 2.0 mph/s full service

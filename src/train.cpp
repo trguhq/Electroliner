@@ -62,136 +62,219 @@ Placement train_truck_placement(const Train& t, const RouteData& rd, int i) {
     return {f.p, f.r, f.u, f.t * -1.0};
 }
 
-// The body shells. Lengths, window and door positions and the roof line are measured
-// from the CERA side elevation and plan. The ends, the cross-section and the livery
-// are from colour photographs of the trains in service and of the restored 801-802.
-// The far side is assumed to mirror the side drawn. Sections from the front:
-// A-1 coach-smoker, C coach, B tavern-lounge, A coach-smoker. Colours are by eye.
-const double ROOF_Y = 3.61, FAIRING_Y = 3.865;      // main roof; raised roof fairing
-const double SILL_Y = 1.00, BELT_Y = 1.80, EAVE_Y = 2.68;
-const double WIN_Y0 = 1.88, WIN_Y1 = 2.62;
-const double NOSE_LEN = 1.6, NOSE_POW = 2.5;        // plan of the rounded end: a superellipse
-static const Col GREEN = {58, 160, 141, 255}, SALMON = {232, 104, 68, 255}, ROOFC = {52, 146, 129, 255},
-                 UNDER = {34, 34, 36, 255}, SILVER = {214, 216, 210, 255}, WHITE = {240, 238, 228, 255};
+// ---------------------------------------------------------------------------
+// The model. Every position along the train and every height is measured from the
+// coloured side elevation supplied by the project owner (about 2.5 cm per pixel):
+// outline, nose profile, windows, doors, colour bands, lettering, roof equipment,
+// skirts and trucks. The plan of the ends, the far side and the front come from the
+// CERA plan and from photographs. Distances are metres behind the front; heights
+// are above the rail. Colours follow photographs of the restored train, by eye.
+const double T = TRAIN_LENGTH, HW = TRAIN_WIDTH / 2;
+const double ROOF_Y = 3.70, FAIRING_Y = 3.84;       // end-car roof; raised roof (the 12 ft 7 in overall height)
+const double SILL_Y = 1.04, BAND_Y = 1.22, BELT_Y = 1.84;
+const double WIN_Y0 = 2.00, WIN_Y1 = 2.60, PIN_Y0 = 2.64, PIN_Y1 = 2.77, EAVE_Y = 3.25;
+const double NOSE_LEN = 1.5, NOSE_POW = 2.6;        // plan of the rounded end: a superellipse
+static const Col GREEN = {52, 158, 122, 255}, SALMON = {232, 98, 62, 255}, ROOFC = {46, 144, 110, 255},
+                 UNDER = {30, 30, 32, 255}, SILVER = {206, 210, 204, 255}, WHITE = {238, 238, 228, 255},
+                 DARK = {22, 24, 24, 255}, IRON = {44, 44, 46, 255};
 
 static double smooth01(double t) { t = m_clamp(t, 0, 1); return t * t * (3 - 2 * t); }
-// roof height at distance d behind the nose
+static double interp(const double t[][2], int n, double x) {
+    if (x <= t[0][0]) return t[0][1];
+    for (int k = 0; k + 1 < n; k++)
+        if (x <= t[k + 1][0]) return t[k][1] + (t[k + 1][1] - t[k][1]) * (x - t[k][0]) / (t[k + 1][0] - t[k][0]);
+    return t[n - 1][1];
+}
+static double end_dist(double d) { return d < T - d ? d : T - d; }
+// roof height on the centre line
 static double roof_top(double d) {
-    const double span[4][2] = {{7.4, 13.35}, {13.85, 17.0}, {27.8, 33.5}, {34.0, 39.95}};
+    const double span[4][2] = {{7.25, 14}, {13, 24}, {23, 34.4}, {33.4, T - 7.25}};
     double k = 0;
-    for (const double* sp : span) k = m_max(k, smooth01((d - sp[0]) / 0.5 + 1) * smooth01((sp[1] - d) / 0.5 + 1));
-    return ROOF_Y + (FAIRING_Y - ROOF_Y) * k;
+    for (const double* sp : span) k = m_max(k, smooth01((d - sp[0]) / 0.25 + 1) * smooth01((sp[1] - d) / 0.25 + 1));
+    return ROOF_Y + (FAIRING_Y - ROOF_Y) * k - 0.13 * (1 - smooth01(end_dist(d) / 1.3));
 }
-// half-width of the plan, as a fraction, at dn metres from the nearer end
-static double plan(double dn) {
-    if (dn >= NOSE_LEN) return 1;
-    double q = 1 - dn / NOSE_LEN;
-    return m_pow(m_max(1 - m_pow(q, NOSE_POW), 0), 1 / NOSE_POW);
-}
+// plan of the end: half-width fraction at dn metres behind the foremost point
 static double nose_q(double dn) { return dn < NOSE_LEN ? 1 - dn / NOSE_LEN : 0; }
-// how far the end leans back (+) at height y; q is 1 dead ahead, 0 round the corner
-static double lean(double y, double q) {
-    if (y < SILL_Y) return -0.08 * q;                               // the pilot stands a little proud
-    if (y < 1.85) return 0;
-    if (y < EAVE_Y) return 0.22 * (y - 1.85) / (EAVE_Y - 1.85) * q; // the windscreen
-    return (0.22 + (y - EAVE_Y) * 0.9) * q;                         // the roof sweeping back
+static double plan(double dn) {
+    double q = nose_q(dn);
+    return q <= 0 ? 1 : m_pow(m_max(1 - m_pow(q, NOSE_POW), 0), 1 / NOSE_POW);
 }
-// side of the cross-section: half-width fraction at height y (below the roof curve)
+// profile of the front on the centre line: how far it stands back at each height
+static double lean_a(double y) {
+    const double t[][2] = {{0.34, 0.03}, {0.90, 0}, {1.02, 0}, {1.06, 0.10}, {1.84, 0.24}, {2.0, 0.30},
+                           {2.6, 0.43}, {3.05, 0.50}, {3.40, 0.56}, {3.60, 0.70}};
+    return interp(t, 10, y);
+}
+// cross-section of the sides below the eave: half-width fraction at height y
 static double side_x(double y) {
-    const double t[][2] = {{0, 0.965}, {SILL_Y, 0.965}, {1.85, 1.0}, {EAVE_Y, 0.985}, {2.95, 0.955}, {3.22, 0.875}};
-    for (int k = 0; k < 5; k++)
-        if (y <= t[k + 1][0]) return t[k][1] + (t[k + 1][1] - t[k][1]) * (y - t[k][0]) / (t[k + 1][0] - t[k][0]);
-    return 0.875;
+    const double t[][2] = {{0, 0.965}, {SILL_Y, 0.965}, {BELT_Y, 1.0}, {PIN_Y0, 0.99}, {3.0, 0.965}, {EAVE_Y, 0.93}};
+    return interp(t, 6, y);
 }
-// bottom edge of the sides: the pilot at each end sweeping up behind the front truck,
-// and the step wells below the doors
+// bottom edge of the sides: the pilot, and the step wells below the doors
 static double skirt_y(double dn, bool endCar) {
     if (!endCar) return SILL_Y;
-    if (dn < 3.0) return 0.25 + (SILL_Y - 0.25) * smooth01((dn - 2.0) / 1.0);
-    if (dn > 8.2 && dn < 10.3) {
-        double k = dn < 8.85 ? (dn - 8.2) / 0.65 : dn > 9.65 ? (10.3 - dn) / 0.65 : 1;
-        return SILL_Y - 0.55 * k;
-    }
+    if (dn < 2.0) return 0.34 + (SILL_Y - 0.34) * smooth01((dn - 1.55) / 0.42);
+    if (dn > 7.7 && dn < 10.7) return SILL_Y - 0.64 * (dn < 8.84 ? (dn - 7.7) / 1.14 : dn > 9.77 ? (10.7 - dn) / 0.93 : 1);
     return SILL_Y;
-}
-// side windows of body i as [from, to] distances behind the nose
-static int body_windows(int i, double w[][2]) {
-    int n = 0;
-    auto add = [&](double a, double b) { w[n][0] = a; w[n][1] = b; n++; };
-    auto endCar = [&](bool mirror) {
-        double e[12][2] = {{1.75, 2.20}, {9.00, 9.50}, {10.08, 10.94}, {11.04, 11.80}, {11.92, 12.70}};
-        for (int k = 0; k < 7; k++) { e[5 + k][0] = 2.39 + k * 0.873; e[5 + k][1] = e[5 + k][0] + 0.75; }
-        for (auto& x : e) if (mirror) add(TRAIN_LENGTH - x[1], TRAIN_LENGTH - x[0]); else add(x[0], x[1]);
-    };
-    if (i == 0) endCar(false);
-    if (i == 1) for (int k = 0; k < 10; k++) add(14.32 + k * 0.85, 15.07 + k * 0.85);
-    if (i == 2) { add(24.68, 25.81); add(26.50, 27.67); add(28.30, 29.45); }
-    if (i == 3) endCar(true);
-    return n;
 }
 
 static void box(MeshBuilder& mb, V3 lo, V3 hi, Col c);
-// a short cylinder along the train, closed at the z1 end
-static void drum(MeshBuilder& mb, V3 c, double r, double z0, double z1, Col side, Col face) {
-    const int S = 14;
+// a cylinder along axis ax (0 = x, 2 = z) from a to b, capped
+static void cyl(MeshBuilder& mb, int ax, double a, double b, double c0, double c1, double r, Col side, Col capA, Col capB) {
+    const int S = 16;
+    auto P = [&](double along, double u, double v) { return ax == 0 ? V3{along, v, u} : V3{u, v, along}; };
     u32 v0 = (u32)mb.v.n;
     for (int k = 0; k <= S; k++) {
-        double a = 2 * PI * k / S; V3 n = {m_cos(a), m_sin(a), 0};
-        mb.vert(V3{c.x + r * n.x, c.y + r * n.y, z0}, n, side); mb.vert(V3{c.x + r * n.x, c.y + r * n.y, z1}, n, side);
+        double an = 2 * PI * k / S, cu = m_cos(an), sv = m_sin(an);
+        V3 n = ax == 0 ? V3{0, sv, cu} : V3{cu, sv, 0};
+        mb.vert(P(a, c0 + r * cu, c1 + r * sv), n, side); mb.vert(P(b, c0 + r * cu, c1 + r * sv), n, side);
     }
-    for (int k = 0; k < S; k++) { u32 a = v0 + 2 * (u32)k; mb.tri(a, a + 1, a + 3); mb.tri(a, a + 3, a + 2); }
-    V3 n = {0, 0, z1 > z0 ? 1.0 : -1.0};
-    u32 cv = mb.vert(V3{c.x, c.y, z1}, n, face);
-    for (int k = 0; k <= S; k++) { double a = 2 * PI * k / S; mb.vert(V3{c.x + r * 0.86 * m_cos(a), c.y + r * 0.86 * m_sin(a), z1 + (z1 > z0 ? 0.004 : -0.004)}, n, face); }
-    for (int k = 0; k < S; k++) mb.tri(cv, cv + 1 + (u32)k, cv + 2 + (u32)k);
+    for (int k = 0; k < S; k++) { u32 i = v0 + 2 * (u32)k; mb.tri(i, i + 1, i + 3); mb.tri(i, i + 3, i + 2); }
+    for (int e = 0; e < 2; e++) {
+        double along = e ? b : a; Col c = e ? capB : capA;
+        V3 n = ax == 0 ? V3{(e ? b > a : a > b) ? 1.0 : -1.0, 0, 0} : V3{0, 0, (e ? b > a : a > b) ? 1.0 : -1.0};
+        u32 cv = mb.vert(P(along, c0, c1), n, c);
+        for (int k = 0; k <= S; k++) { double an = 2 * PI * k / S; mb.vert(P(along, c0 + r * m_cos(an), c1 + r * m_sin(an)), n, c); }
+        for (int k = 0; k < S; k++) mb.tri(cv, cv + 1 + (u32)k, cv + 2 + (u32)k);
+    }
+}
+// a square bar between two points
+static void stick(MeshBuilder& mb, V3 a, V3 b, double th, Col c) {
+    V3 e = normalize(b - a), s = normalize(cross(e, m_abs(e.y) < 0.9 ? V3{0, 1, 0} : V3{1, 0, 0})), u = cross(s, e);
+    s = s * (th / 2); u = u * (th / 2);
+    mb.quad(a + u - s, b + u - s, b + u + s, a + u + s, c); mb.quad(a - u + s, b - u + s, b - u - s, a - u - s, scale(c, 0.6));
+    mb.quad(a + u + s, b + u + s, b - u + s, a - u + s, scale(c, 0.8)); mb.quad(a - u - s, b - u - s, b + u - s, a + u - s, scale(c, 0.8));
+}
+// a flat strip from (ua,va) to (ub,vb) on a surface given by map(u, v)
+template <class F> static void ribbon(MeshBuilder& mb, F map, V3 hint, double ua, double va, double ub, double vb, double ta, double tb, Col c, bool blend = false) {
+    double eu = ub - ua, ev = vb - va, l = m_sqrt(eu * eu + ev * ev);
+    if (l < 1e-9) return;
+    double nu = -ev / l, nv = eu / l;
+    V3 p0 = map(ua - nu * ta / 2, va - nv * ta / 2), p1 = map(ub - nu * tb / 2, vb - nv * tb / 2),
+       p2 = map(ub + nu * tb / 2, vb + nv * tb / 2), p3 = map(ua + nu * ta / 2, va + nv * ta / 2);
+    V3 n = normalize(cross(p1 - p0, p3 - p0));
+    if (dot(n, hint) < 0) n = n * -1.0;
+    u32 v = mb.vert(p0, n, c); mb.vert(p1, n, c); mb.vert(p2, n, c); mb.vert(p3, n, c);
+    mb.tri(v, v + 1, v + 2, blend); mb.tri(v, v + 2, v + 3, blend);
+}
+template <class F> static void rect(MeshBuilder& mb, F map, V3 hint, double u0, double u1, double v0, double v1, Col c, bool blend = false) {
+    ribbon(mb, map, hint, u0, (v0 + v1) / 2, u1, (v0 + v1) / 2, v1 - v0, v1 - v0, c, blend);
+}
+template <class F> static void outline(MeshBuilder& mb, F map, V3 hint, double u0, double u1, double v0, double v1, double th, Col c) {
+    ribbon(mb, map, hint, u0, v0, u0, v1, th, th, c); ribbon(mb, map, hint, u1, v0, u1, v1, th, th, c);
+    ribbon(mb, map, hint, u0, v0, u1, v0, th, th, c); ribbon(mb, map, hint, u0, v1, u1, v1, th, th, c);
+}
+
+// Lettering is drawn as strokes: there are no textures. Each glyph is a set of
+// polylines on a half-unit grid, 'a' = 0 .. 'm' = 6; block capitals are 4 x 6.
+static const char* glyph(char c, bool script, double& w) {
+    if (script) switch (c) {
+        case 'E': w = 4; return "ikgmcmakcifhcgaeaccagaic";
+        case 'l': w = 2; return "acdmcmcbea";
+        case 'e': w = 2.5; return "adeeegcgaeaccafb";
+        case 'c': w = 2.5; return "efcgaeaccafb";
+        case 't': w = 2.5; return "cmcbea ahfh";
+        case 'r': w = 2; return "aaag aecgeg";
+        case 'o': w = 2; return "caacaecgeeecca";
+        case 'i': w = 1.5; return "bgbbda";
+        case 'n': w = 2; return "aaag aecgefea";
+    }
+    w = 4;
+    switch (c) {
+        case 'N': return "aaamiaim";
+        case 'O': case '0': return "cagaicikgmcmakacca";
+        case 'R': return "aaamgmikiiggag egia";
+        case 'T': return "amim emea";
+        case 'H': return "aaam iaim agig";
+        case 'S': return "ikgmcmakaicgggieicgacaac";
+        case 'E': return "imamaaia aggg";
+        case 'L': return "amaaia";
+        case 'I': w = 0; return "aaam";
+        case '8': return "cgaiakcmgmikiiggcgaeaccagaiciegg";
+        case '1': w = 2; return "ckemea";
+        case '2': return "akcmgmikiiaaia";
+    }
+    w = 2; return "";
+}
+// fit a word between u0 and u1 (u1 < u0 writes it the other way round)
+template <class F> static void strokes(MeshBuilder& mb, F map, V3 hint, const char* word, bool script, double u0, double u1, double v0, double v1, double th, Col c) {
+    double gap = script ? 0.7 : 1.3, W = -gap, w;
+    for (const char* p = word; *p; p++) { glyph(*p, script, w); W += w + gap; }
+    double su = (u1 - u0) / W, sv = (v1 - v0) / 6, sl = (su > 0 ? 1 : -1) * (script ? 0.30 : 0.22) * sv, pen = 0;
+    for (const char* p = word; *p; p++) {
+        const char* g = glyph(*p, script, w);
+        bool have = false; double pu = 0, pv = 0;
+        for (; *g; g += (*g == ' ' ? 1 : 2)) {
+            if (*g == ' ') { have = false; continue; }
+            double gx = (g[0] - 'a') / 2.0, gy = (g[1] - 'a') / 2.0;
+            double u = u0 + su * (pen + gx) + sl * gy, v = v0 + sv * gy;
+            if (have) {                                         // run each stroke a little past its ends so corners join
+                double eu = u - pu, ev = v - pv, l = m_sqrt(eu * eu + ev * ev);
+                if (l > 1e-9) { eu *= th * 0.45 / l; ev *= th * 0.45 / l; ribbon(mb, map, hint, pu - eu, pv - ev, u + eu, v + ev, th, th, c); }
+            }
+            pu = u; pv = v; have = true;
+        }
+        pen += w + gap;
+    }
+}
+// the lightning flash: zigzags next to the lettering, then a tail tapering away
+template <class F> static void flash(MeshBuilder& mb, F map, V3 hint, double uText, double uTail, double v, int nz, Col c) {
+    double s = uTail > uText ? 1 : -1, len = m_abs(uTail - uText), pitch = m_min(0.66, len * 0.8 / (nz + 1)), u = uText, th = 0.05;
+    for (int k = 0; k < nz; k++) {
+        double a = u + s * pitch * 0.80, b = u + s * pitch * 0.64;
+        ribbon(mb, map, hint, u, v - 0.02, a, v + 0.085, k ? th : 0.012, th, c);
+        ribbon(mb, map, hint, a, v + 0.085, b, v - 0.035, th, th, c);
+        u = b;
+    }
+    ribbon(mb, map, hint, u, v - 0.035, uTail, v - 0.05, th, 0.006, c);
 }
 
 static Mesh build_body(int i) {
     MeshBuilder mb;
     const bool endCar = i == 0 || i == TRAIN_TRUCKS - 2;
-    const double mid = (TRUCK_POS[i] + TRUCK_POS[i + 1]) * 0.5, hw = TRAIN_WIDTH / 2;
-    const double dF = i == 0 ? 0 : TRUCK_POS[i] + 0.25, dB = i == TRAIN_TRUCKS - 2 ? TRAIN_LENGTH : TRUCK_POS[i + 1] - 0.25;
+    const double mid = (TRUCK_POS[i] + TRUCK_POS[i + 1]) * 0.5;
+    const double dF = i == 0 ? 0 : TRUCK_POS[i] + 0.25, dB = i == TRAIN_TRUCKS - 2 ? T : TRUCK_POS[i + 1] - 0.25;
+    auto M = [&](double d) { return i == 3 ? T - d : d; };           // the rear end section mirrors the front one
 
     // stations along the body, close together where the shape or the colour changes
     double ds[80]; int NR = 0;
     if (endCar) {
-        const double e[] = {0.0000001, 0.003, 0.01, 0.03, 0.07, 0.13, 0.21, 0.31, 0.43, 0.57, 0.73, 0.91, 1.10, 1.22, 1.28, 1.45, 1.60, 1.88,
-                            1.92, 2.0, 2.2, 2.4, 2.6, 2.8, 3.0, 4.5, 6.0, 6.9, 7.15, 7.4, 7.65, 7.9, 8.2, 8.85, 9.65, 10.3, 11.5, 12.8, 13.1, 13.35};
+        const double e[] = {1e-7, 0.003, 0.01, 0.03, 0.07, 0.13, 0.21, 0.31, 0.43, 0.57, 0.73, 0.91, 1.10, 1.20, 1.30, 1.40, 1.50,
+                            1.55, 1.66, 1.76, 1.87, 1.97, 2.3, 3.0, 4.5, 6.0, 7.0, 7.25, 7.7, 8.84, 9.77, 10.7, 12.0, TRUCK_POS[1] - 0.25};
         for (double x : e) ds[NR++] = x;
         if (i != 0) for (int k = 0; k < NR / 2; k++) { double t = ds[k]; ds[k] = ds[NR - 1 - k]; ds[NR - 1 - k] = t; }
-        if (i != 0) for (int k = 0; k < NR; k++) ds[k] = TRAIN_LENGTH - ds[k];
+        if (i != 0) for (int k = 0; k < NR; k++) ds[k] = T - ds[k];
     } else
-        for (int k = 0; k <= 24; k++) ds[NR++] = dF + (dB - dF) * k / 24;
+        for (int k = 0; k <= 16; k++) ds[NR++] = dF + (dB - dF) * k / 16;
 
     // the half cross-section as bands, each one colour, bottom centre to roof centre
-    struct Band { double x0, y0, x1, y1; int kind, n; };    // x < 0: take it from side_x(y)
-    Band bands[48]; int NB = 0;
-    bands[NB++] = {0, -1, -1, -1, 0, 0};                    // underside; y filled in per station
-    bands[NB++] = {-1, -1, -1, SILL_Y, 1, 0};               // skirt
-    bands[NB++] = {-1, SILL_Y, -1, 1.22, 1, 0};
-    for (int k = 0; k < 20; k++) bands[NB++] = {-1, 1.22 + k * 0.029, -1, 1.22 + (k + 1) * 0.029, 2, k};
-    bands[NB++] = {-1, BELT_Y, -1, EAVE_Y, 3, 0};
-    const double pin[] = {EAVE_Y, 2.705, 2.735, 2.76, 2.79, 2.815};
-    for (int k = 0; k < 5; k++) bands[NB++] = {-1, pin[k], -1, pin[k + 1], 4, k};
-    for (int k = 0; k < 9; k++) bands[NB++] = {-1, 2.815 + k * 0.045, -1, 2.815 + (k + 1) * 0.045, 5, k};
-    const double rf[][2] = {{0.875, 3.22}, {0.74, 3.40}, {0.50, 3.54}, {0.25, 3.60}, {0, ROOF_Y}};
+    struct Band { double x0, y0, x1, y1; int kind, n; };    // x < 0: take it from side_x(y); y < 0: the skirt line
+    Band bands[64]; int NB = 0;
+    bands[NB++] = {0, -1, -1, -1, 0, 0};
+    bands[NB++] = {-1, -1, -1, SILL_Y, 1, 0};
+    bands[NB++] = {-1, SILL_Y, -1, BAND_Y, 1, 0};
+    for (int k = 0; k < 20; k++) bands[NB++] = {-1, BAND_Y + k * 0.031, -1, BAND_Y + (k + 1) * 0.031, 2, k};
+    bands[NB++] = {-1, BELT_Y, -1, PIN_Y0, 3, 0};
+    for (int k = 0; k < 5; k++) bands[NB++] = {-1, PIN_Y0 + k * 0.026, -1, PIN_Y0 + (k + 1) * 0.026, 4, k};
+    for (int k = 0; k < 12; k++) bands[NB++] = {-1, PIN_Y1 + k * 0.04, -1, PIN_Y1 + (k + 1) * 0.04, 5, k};
+    const double rf[][2] = {{0.93, EAVE_Y}, {0.80, 3.47}, {0.55, 3.62}, {0.28, 3.685}, {0, ROOF_Y}};
     for (int k = 0; k < 4; k++) bands[NB++] = {rf[k][0], rf[k][1], rf[k + 1][0], rf[k + 1][1], 6, k};
     auto colour = [](const Band& b, double dn, bool end) -> Col {
+        const double peak[] = {0.30, 0.55, 0.95, 1.35};
         switch (b.kind) {
             case 0: return UNDER;
             case 1: return SALMON;
-            case 2: return b.n & 1 ? SALMON : GREEN;                                 // the fine stripes
-            case 4: return b.n & 1 ? GREEN : SALMON;                                 // three lines above the windows
-            case 5: return end && dn < 1.9 && (b.n & 1) ? SALMON : GREEN;            // striped panel round the end
-            case 6: return end && dn < (b.n ? 1.25 : 0.5) ? SALMON : ROOFC;          // the peak behind the headlight
+            case 2: return b.n & 1 ? SALMON : GREEN;                    // the fine stripes below the windows
+            case 4: return b.n & 1 ? GREEN : SALMON;                    // three lines above the windows
+            case 5: return end && dn < 2.0 - b.n * 0.12 && (b.n & 1) ? SALMON : GREEN;  // stripes round the end above the windscreen
+            case 6: return end && dn < peak[b.n] ? SALMON : ROOFC;      // the peak behind the headlight
             default: return GREEN;
         }
     };
     const int RING = 4 * NB;
     for (int r = 0; r < NR; r++) {
-        double d = ds[r], dn = d < TRAIN_LENGTH - d ? d : TRAIN_LENGTH - d;
-        double q = endCar ? nose_q(dn) : 0, sc = endCar ? plan(dn) : 1;
-        double top = roof_top(d), yb = skirt_y(dn, endCar) - (endCar ? 0 : 0);
+        double d = ds[r], dn = end_dist(d), q = endCar ? nose_q(dn) : 0, sc = endCar ? plan(dn) : 1;
+        double top = roof_top(d), yb = skirt_y(dn, endCar), w = smooth01(q);
         for (int k = 0; k < RING; k++) {
             bool left = k >= 2 * NB;
             int j = left ? RING - 1 - k : k;                             // up the right side, down the left
@@ -199,10 +282,9 @@ static Mesh build_body(int i) {
             double y = j & 1 ? b.y1 : b.y0, px = j & 1 ? b.x1 : b.x0;
             if (y < 0) y = yb;
             if (px < 0) px = side_x(y);
-            if (b.kind == 0 && (j & 1)) px = side_x(yb);
             if (y > EAVE_Y) y = EAVE_Y + (y - EAVE_Y) * (top - EAVE_Y) / (ROOF_Y - EAVE_Y);
-            double l = lean(y, q), dd = d < TRAIN_LENGTH / 2 ? d + l : d - l;
-            mb.vert(V3{px * hw * sc * (left ? -1 : 1), y, dd - mid}, V3{0, 1, 0}, colour(b, dn, endCar));
+            double l = lean_a(y) * w, dd = d < T / 2 ? d + l : d - l;
+            mb.vert(V3{px * HW * sc * (left ? -1 : 1), y, dd - mid}, V3{0, 1, 0}, colour(b, dn, endCar));
         }
     }
     for (int r = 0; r + 1 < NR; r++)
@@ -218,89 +300,136 @@ static Mesh build_body(int i) {
         V3 n = {0, 0, end ? 1.0 : -1.0};
         for (int k = 0; k < RING; k++) {
             Vertex v = mb.v[r0 + k];
-            mb.vert(V3{v.p[0], v.p[1], v.p[2]}, n, nose ? Col{v.c[0], v.c[1], v.c[2], 255} : UNDER);
+            mb.vert(V3{v.p[0], v.p[1], v.p[2]}, n, nose ? Col{v.c[0], v.c[1], v.c[2], 255} : DARK);
         }
         for (int k = 0; k + 1 < 2 * NB; k++) {
             u32 a = (u32)(v0 + k), b = (u32)(v0 + k + 1), c = (u32)(v0 + RING - 2 - k), d = (u32)(v0 + RING - 1 - k);
             mb.tri(a, b, c); mb.tri(a, c, d);
         }
     }
-    // equipment slung under the floor
-    double u0 = TRUCK_POS[i] + (i == 0 ? 1.9 : 1.7) - mid, u1 = TRUCK_POS[i + 1] - (i == TRAIN_TRUCKS - 2 ? 1.9 : 1.7) - mid;
-    box(mb, V3{-1.05, 0.42, u0}, V3{1.05, SILL_Y, u1}, UNDER);
 
-    // side windows: a silver frame with a blended pane just proud of it
-    Col glass = rgb(0.06, 0.09, 0.11, 0.70);
-    double w[16][2];
-    int nw = body_windows(i, w);
-    for (int k = 0; k < nw; k++) {
-        double a = w[k][0] - mid, b = w[k][1] - mid;
-        double dn = m_min(w[k][0], TRAIN_LENGTH - w[k][1]);
-        double x = hw * (endCar ? plan(dn) : 1) * 0.993;
-        for (int side = -1; side <= 1; side += 2)
-            for (int layer = 0; layer < 2; layer++) {
-                double g = layer ? 0 : 0.045, xx = side * (x + (layer ? 0.022 : 0.010));
-                V3 p0 = {xx, WIN_Y0 - g, a - g}, p1 = {xx, WIN_Y0 - g, b + g}, p2 = {xx, WIN_Y1 + g, b + g}, p3 = {xx, WIN_Y1 + g, a - g};
-                if (side > 0) mb.quad(p1, p0, p3, p2, layer ? glass : SILVER, layer);
-                else mb.quad(p0, p1, p2, p3, layer ? glass : SILVER, layer);
-            }
-    }
-    // the rounded ends
-    for (int end = 0; end < 2; end++) {
-        if ((end == 0 && i != 0) || (end == 1 && i != TRAIN_TRUCKS - 2)) continue;
-        double sgn = end ? -1 : 1, d0 = end ? TRAIN_LENGTH : 0;
-        // a point on the end's surface: t = -1 left .. +1 right, height y, pushed out by `out`
-        auto pt = [&](double t, double y, double out) {
-            double a = m_abs(t), qq = m_pow(m_max(1 - m_pow(a, NOSE_POW), 0), 1 / NOSE_POW), dn = NOSE_LEN * (1 - qq);
-            double nx = m_pow(a, NOSE_POW - 1) / hw * (t < 0 ? -1 : 1), nz = m_pow(qq, NOSE_POW - 1) / NOSE_LEN;
-            double nl = m_sqrt(nx * nx + nz * nz);
-            return V3{t * hw * side_x(y) + out * nx / nl, y, d0 + sgn * (dn + lean(y, qq) - out * nz / nl) - mid};
+    // ---- the sides ----
+    Col glass = rgb(0.10, 0.14, 0.17, 0.62), frosted = rgb(0.62, 0.66, 0.68, 0.92);
+    for (int side = -1; side <= 1; side += 2) {
+        V3 hint = {(double)side, 0.15, 0};
+        double out = 0;
+        auto S = [&](double d, double h) { return V3{side * (HW * side_x(h) * (endCar ? plan(end_dist(d)) : 1) + out), h, d - mid}; };
+        auto window = [&](double a, double b, double h0, double h1, Col pane) {
+            out = 0.010; rect(mb, S, hint, a - 0.04, b + 0.04, h0 - 0.04, h1 + 0.04, SILVER);
+            out = 0.020; rect(mb, S, hint, a, b, h0, h1, pane, true);
         };
-        auto panel = [&](double t0, double t1, double y0, double y1, double out, Col c, bool blend) {
-            const int N = 6;
-            for (int k = 0; k < N; k++) {
-                double a = t0 + (t1 - t0) * k / N, b = t0 + (t1 - t0) * (k + 1) / N;
-                V3 p0 = pt(a, y0, out), p1 = pt(b, y0, out), p2 = pt(b, y1, out), p3 = pt(a, y1, out);
-                if (end) mb.quad(p0, p1, p2, p3, c, blend); else mb.quad(p1, p0, p3, p2, c, blend);
-            }
+        // reading direction: front to back on the left side, back to front on the right
+        auto word = [&](const char* w, bool script, double a, double b, double h0, double h1, double th) {
+            out = 0.012;
+            if (a > b) { double t = a; a = b; b = t; }
+            if (side < 0) strokes(mb, S, hint, w, script, a, b, h0, h1, th, WHITE); else strokes(mb, S, hint, w, script, b, a, h0, h1, th, WHITE);
+        };
+        if (endCar) {
+            bool cabDoor = (i == 0) == (side > 0);                       // the motorman's door is on one side only
+            if (cabDoor) {
+                window(M(1.32), M(1.74), 1.95, 2.72, glass);
+                out = 0.008; outline(mb, S, hint, M(1.22), M(1.86), SILL_Y + 0.02, 2.95, 0.022, DARK);
+            } else window(M(1.19), M(1.86), WIN_Y0, WIN_Y1, glass);
+            for (int k = 0; k < 7; k++) window(M(2.34 + k * 0.895), M(3.07 + k * 0.895), WIN_Y0, WIN_Y1, glass);
+            window(M(9.04), M(9.56), WIN_Y0, WIN_Y1, glass);
+            window(M(10.25), M(11.01), WIN_Y0, WIN_Y1, frosted);
+            window(M(11.18), M(11.88), WIN_Y0, WIN_Y1, glass);
+            window(M(12.07), M(12.77), WIN_Y0, WIN_Y1, glass);
+            // passenger door, its louvres, and the steps in the well below
+            out = 0.008; outline(mb, S, hint, M(8.84), M(9.77), SILL_Y, 3.02, 0.04, DARK);
+            for (int k = 0; k < 2; k++) for (int c = 0; c < 2; c++)
+                rect(mb, S, hint, M(9.06 + c * 0.27), M(9.27 + c * 0.27), 2.84 + k * 0.05, 2.87 + k * 0.05, DARK);
+            for (int k = 0; k < 3; k++) rect(mb, S, hint, M(8.86), M(9.75), 0.44 + k * 0.21, 0.52 + k * 0.21, DARK);
+            // lettering
+            word("Electroliner", true, M(2.34), M(5.06), 2.86, 3.13, 0.036);
+            out = 0.012; flash(mb, S, hint, M(5.25), M(8.6), 3.0, 4, WHITE);
+            word(i == 0 ? "802" : "801", false, M(9.87), M(10.30), 2.93, 3.10, 0.022);
+        } else if (i == 1) {
+            for (int k = 0; k < 10; k++) window(14.27 + k * 0.893, 14.99 + k * 0.893, WIN_Y0, WIN_Y1, glass);
+            word("NORTH", false, 16.75, 17.85, 2.89, 3.13, 0.038); word("SHORE", false, 18.30, 19.34, 2.89, 3.13, 0.038);
+            word("LINE", false, 19.82, 20.53, 2.89, 3.13, 0.038);
+            out = 0.012; flash(mb, S, hint, 16.40, 14.16, 3.0, 2, WHITE); flash(mb, S, hint, 20.85, 23.10, 3.0, 2, WHITE);
+        } else {
+            window(24.45, 25.46, WIN_Y0, WIN_Y1, glass); window(26.65, 27.65, WIN_Y0, WIN_Y1, glass); window(28.83, 29.84, WIN_Y0, WIN_Y1, glass);
+            word("NORTH", false, 26.94, 28.04, 2.89, 3.13, 0.038); word("SHORE", false, 28.48, 29.53, 2.89, 3.13, 0.038);
+            word("LINE", false, 30.00, 30.74, 2.89, 3.13, 0.038);
+            out = 0.012; flash(mb, S, hint, 26.60, 24.30, 3.0, 2, WHITE); flash(mb, S, hint, 31.00, 33.30, 3.0, 2, WHITE);
+        }
+    }
+
+    // ---- the rounded ends ----
+    if (endCar) {
+        double sgn = i == 0 ? 1 : -1, d0 = i == 0 ? 0 : T, out = 0;
+        V3 hint = {0, 0.1, -sgn};
+        // a point on the end: u metres to the viewer's right of the centre line, at height y
+        auto F = [&](double u, double y) {
+            double t = m_clamp(-sgn * u / HW, -0.999, 0.999), a = m_abs(t);
+            double qq = m_pow(1 - m_pow(a, NOSE_POW), 1 / NOSE_POW), dn = NOSE_LEN * (1 - qq);
+            double nx = m_pow(a, NOSE_POW - 1) / HW * (t < 0 ? -1 : 1), nz = m_pow(qq, NOSE_POW - 1) / NOSE_LEN, nl = m_sqrt(nx * nx + nz * nz);
+            return V3{t * HW * side_x(y) + out * nx / nl, y, d0 + sgn * (dn + lean_a(y) * smooth01(qq) - out * nz / nl) - mid};
+        };
+        auto strip = [&](double u0, double u1, double y0, double y1, Col c, bool blend) {       // follows the curve
+            for (int k = 0; k < 8; k++)
+                for (int j = 0; j < 3; j++)
+                    rect(mb, F, hint, u0 + (u1 - u0) * k / 8, u0 + (u1 - u0) * (k + 1) / 8, y0 + (y1 - y0) * j / 3, y0 + (y1 - y0) * (j + 1) / 3, c, blend);
         };
         // three windscreen panes
-        const double pane[3][2] = {{-0.80, -0.29}, {-0.23, 0.23}, {0.29, 0.80}};
+        const double pane[3][2] = {{-1.21, -0.46}, {-0.38, 0.38}, {0.46, 1.21}};
         for (const double* pn : pane) {
-            panel(pn[0] - 0.03, pn[1] + 0.03, 1.90, 2.64, 0.012, SILVER, false);
-            panel(pn[0], pn[1], 1.94, 2.60, 0.026, glass, true);
+            out = 0.030; strip(pn[0] - 0.04, pn[1] + 0.04, WIN_Y0 - 0.04, WIN_Y1 + 0.04, SILVER, false);
+            out = 0.045; strip(pn[0], pn[1], WIN_Y0, WIN_Y1, glass, true);
         }
-        // the herald below the windscreen: white edge, salmon field, pointed ends (lettering not modelled)
+        // the ribbed ledge above the pilot
+        out = 0.030; strip(-0.95, 0.95, SILL_Y - 0.03, SILL_Y + 0.02, scale(SALMON, 0.78), false);
+        out = 0.030; strip(-0.95, 0.95, SILL_Y + 0.07, SILL_Y + 0.11, scale(SALMON, 0.78), false);
+        // the access door in the pilot
+        out = 0.012; outline(mb, F, hint, -0.28, 0.28, 0.52, 0.86, 0.02, scale(SALMON, 0.6));
+        // the herald: white edge, salmon field, pointed ends, white lettering
         for (int layer = 0; layer < 2; layer++) {
-            double g = layer ? 0 : 0.025, out = layer ? 0.030 : 0.018, tw = 0.30 + g / hw;
+            double g = layer ? 0 : 0.022, hw2 = 0.47 + g;
             Col c = layer ? SALMON : WHITE;
-            panel(-tw, tw, 1.50 - g, 1.72 + g, out, c, false);
+            out = layer ? 0.024 : 0.016;
+            strip(-hw2, hw2, 1.50 - g, 1.74 + g, c, false);
             for (int sd = -1; sd <= 1; sd += 2) {
-                V3 a = pt(sd * tw, 1.50 - g, out), b = pt(sd * tw, 1.72 + g, out), tip = pt(sd * (tw + 0.085 + g / hw), 1.61, out);
-                V3 n = normalize(cross(b - a, tip - a) * (sd * sgn > 0 ? -1.0 : 1.0));
-                u32 v = mb.vert(a, n, c); mb.vert(b, n, c); mb.vert(tip, n, c);
+                V3 a = F(sd * hw2, 1.50 - g), b = F(sd * hw2, 1.74 + g), tip = F(sd * (hw2 + 0.10 + g), 1.62);
+                u32 v = mb.vert(a, hint, c); mb.vert(b, hint, c); mb.vert(tip, hint, c);
                 mb.tri(v, v + 1, v + 2);
             }
         }
-        // headlight housing standing forward of the roof, with a grille either side
-        double zf = d0 + sgn * 0.42 - mid, zb = d0 + sgn * 1.25 - mid;
-        drum(mb, V3{0, 3.40, 0}, 0.21, zb, zf, SALMON, rgb(1.0, 0.92, 0.60));
+        out = 0.032;
+        strokes(mb, F, hint, "NORTH", false, -0.44, -0.04, 1.635, 1.715, 0.014, WHITE);
+        strokes(mb, F, hint, "SHORE", false, 0.05, 0.45, 1.635, 1.715, 0.014, WHITE);
+        strokes(mb, F, hint, "LINE", false, -0.13, 0.13, 1.530, 1.595, 0.012, WHITE);
+        // headlight in its housing, with a round grille either side
+        double zf = d0 + sgn * 0.42 - mid, zb = d0 + sgn * 1.20 - mid;
+        cyl(mb, 2, zb, zf, 0, 3.43, 0.19, SALMON, SALMON, rgb(0.75, 0.74, 0.70));
+        cyl(mb, 2, zf, zf - sgn * 0.012, 0, 3.43, 0.15, rgb(0.9, 0.86, 0.6), rgb(1.0, 0.95, 0.70), rgb(1.0, 0.95, 0.70));
         for (int sd = -1; sd <= 1; sd += 2)
-            drum(mb, V3{sd * 0.33, 3.35, 0}, 0.115, zb, zf + sgn * 0.10, SALMON, rgb(0.45, 0.16, 0.11));
+            cyl(mb, 2, zb, zf + sgn * 0.14, sd * 0.31, 3.40, 0.105, SALMON, SALMON, rgb(0.42, 0.16, 0.11));
     }
-    // the lightning flash above the windows of the end sections (the script is not modelled)
-    if (endCar) {
-        const double z[][2] = {{8.45, 3.00}, {7.55, 3.06}, {7.72, 2.99}, {6.82, 3.06}, {6.99, 2.99}, {6.09, 3.06}, {6.26, 2.99}, {5.3, 3.07}};
-        for (int k = 0; k + 1 < 8; k++)
-            for (int side = -1; side <= 1; side += 2) {
-                double da = i == 0 ? z[k][0] : TRAIN_LENGTH - z[k][0], db = i == 0 ? z[k + 1][0] : TRAIN_LENGTH - z[k + 1][0];
-                double xa = side * (hw * side_x(z[k][1]) + 0.012), xb = side * (hw * side_x(z[k + 1][1]) + 0.012), t = 0.016;
-                V3 p0 = {xa, z[k][1] - t, da - mid}, p1 = {xb, z[k + 1][1] - t, db - mid}, p2 = {xb, z[k + 1][1] + t, db - mid}, p3 = {xa, z[k][1] + t, da - mid};
-                V3 n = {(double)side, 0.25, 0};
-                u32 v = mb.vert(p0, normalize(n), WHITE); mb.vert(p1, normalize(n), WHITE); mb.vert(p2, normalize(n), WHITE); mb.vert(p3, normalize(n), WHITE);
-                mb.tri(v, v + 1, v + 2); mb.tri(v, v + 2, v + 3);
-            }
+
+    // ---- roof equipment ----
+    const double vent[4][2] = {{7.75, 8.20}, {18.85, 19.30}, {29.10, 29.45}, {39.15, 39.60}};
+    box(mb, V3{-0.26, FAIRING_Y - 0.02, vent[i][0] - mid}, V3{0.26, FAIRING_Y + 0.24, vent[i][1] - mid}, IRON);
+    // trolley poles: the trailing pole of each motor pair is up, the others hooked down
+    const double pole[4][3] = {{9.30, 12.90, 6.9}, {17.60, 13.95, 0}, {29.80, 33.30, 6.9}, {37.80, 34.35, 0}};
+    {
+        double b = pole[i][0], t = pole[i][1], h = pole[i][2] > 0 ? pole[i][2] : FAIRING_Y + 0.14, dir = t > b ? 1 : -1;
+        box(mb, V3{-0.22, FAIRING_Y - 0.02, b - 0.30 - mid}, V3{0.22, FAIRING_Y + 0.10, b + 0.30 - mid}, IRON);
+        stick(mb, V3{0, FAIRING_Y + 0.14, b - dir * 0.25 - mid}, V3{0, FAIRING_Y + 0.22, b + dir * 0.35 - mid}, 0.09, IRON);
+        stick(mb, V3{0, FAIRING_Y + 0.20, b - mid}, V3{0, h, t - mid}, 0.05, IRON);
+        if (pole[i][2] > 0) stick(mb, V3{0, h, t - 0.12 - mid}, V3{0, h, t + 0.12 - mid}, 0.07, IRON);
+        else stick(mb, V3{0, FAIRING_Y, t - mid}, V3{0, FAIRING_Y + 0.26, t - mid}, 0.04, IRON);     // the hook
     }
+
+    // ---- equipment slung under the floor ----
+    const double eq[][5] = {{0, 5.85, 7.45, 0.42, 1.0}, {0, 10.9, 11.9, 0.58, 1.0}, {1, 15.8, 17.7, 0.45, 1.0}, {1, 17.9, 19.6, 0.62, 1.0},
+                            {1, 20.9, 21.8, 0.50, 1.0}, {2, 26.0, 27.9, 0.45, 1.0}, {2, 28.1, 29.8, 0.62, 1.0}, {2, 31.1, 32.0, 0.50, 1.0},
+                            {3, T - 7.45, T - 5.85, 0.42, 1.0}, {3, T - 11.9, T - 10.9, 0.58, 1.0}};
+    for (const double* e : eq)
+        if ((int)e[0] == i) box(mb, V3{-1.12, e[3], e[1] - mid}, V3{1.12, e[4], e[2] - mid}, UNDER);
+    if (i == 1) cyl(mb, 2, 19.9 - mid, 20.6 - mid, 0.75, 0.72, 0.22, IRON, IRON, IRON), cyl(mb, 2, 19.9 - mid, 20.6 - mid, -0.75, 0.72, 0.22, IRON, IRON, IRON);
+    if (i == 2) cyl(mb, 2, 30.1 - mid, 30.8 - mid, 0.75, 0.72, 0.22, IRON, IRON, IRON), cyl(mb, 2, 30.1 - mid, 30.8 - mid, -0.75, 0.72, 0.22, IRON, IRON, IRON);
     return mb.finish();
 }
 
@@ -317,13 +446,29 @@ static void box(MeshBuilder& mb, V3 lo, V3 hi, Col c) {
 
 void train_build(TrainMeshes& m) {
     for (int i = 0; i < TRAIN_TRUCKS - 1; i++) m.body[i] = build_body(i);
+    // a truck: 28 in wheels on a 7 ft 1 in wheelbase, outside frames, motors between the axles
     MeshBuilder mb;
-    Col dark = rgb(0.13, 0.13, 0.14);
-    box(mb, V3{-1.05, 0.25, -1.5}, V3{1.05, 0.80, 1.5}, dark);
-    for (int a = -1; a <= 1; a += 2)                    // wheelsets as slabs
-        box(mb, V3{-0.80, 0.0, a * 1.0 - 0.42}, V3{0.80, 0.84, a * 1.0 + 0.42}, rgb(0.20, 0.19, 0.18));
+    Col steel = rgb(0.30, 0.30, 0.31), tyre = rgb(0.42, 0.42, 0.44);
+    for (int a = -1; a <= 1; a += 2) {
+        double z = a * 1.08;
+        cyl(mb, 0, -0.62, 0.62, z, 0.355, 0.07, steel, steel, steel);
+        for (int sd = -1; sd <= 1; sd += 2) {
+            cyl(mb, 0, sd * 0.66, sd * 0.79, z, 0.355, 0.355, tyre, IRON, IRON);
+            box(mb, V3{sd * 0.96 - 0.11, 0.21, z - 0.17}, V3{sd * 0.96 + 0.11, 0.50, z + 0.17}, IRON);       // journal box
+            box(mb, V3{sd * 0.96 - 0.07, 0.50, z - 0.10}, V3{sd * 0.96 + 0.07, 0.66, z + 0.10}, DARK);       // spring
+        }
+        box(mb, V3{-0.50, 0.16, z - a * 0.75}, V3{0.50, 0.60, z - a * 0.18}, DARK);                           // motor
+    }
+    for (int sd = -1; sd <= 1; sd += 2) {
+        box(mb, V3{sd * 0.96 - 0.06, 0.60, -1.52}, V3{sd * 0.96 + 0.06, 0.74, 1.52}, IRON);                  // side frame
+        box(mb, V3{sd * 0.96 - 0.09, 0.30, -0.34}, V3{sd * 0.96 + 0.09, 0.62, 0.34}, DARK);                  // bolster springs
+        stick(mb, V3{sd * 0.96, 0.60, -0.36}, V3{sd * 0.96, 0.36, -0.90}, 0.07, IRON);                      // equaliser
+        stick(mb, V3{sd * 0.96, 0.60, 0.36}, V3{sd * 0.96, 0.36, 0.90}, 0.07, IRON);
+        box(mb, V3{sd * 1.10 - 0.05, 0.20, -0.85}, V3{sd * 1.10 + 0.05, 0.28, 0.85}, rgb(0.24, 0.18, 0.13)); // third-rail beam
+    }
+    box(mb, V3{-0.92, 0.56, -0.24}, V3{0.92, 0.86, 0.24}, DARK);                                             // bolster
     m.truck = mb.finish();
     MeshBuilder gw;                                     // canvas diaphragm at each articulation
-    box(gw, V3{-0.75, 1.0, -0.27}, V3{0.75, 3.35, 0.27}, rgb(0.20, 0.20, 0.19));
+    box(gw, V3{-1.27, 0.95, -0.27}, V3{1.27, FAIRING_Y - 0.03, 0.27}, DARK);
     m.gangway = gw.finish();
 }
