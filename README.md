@@ -18,9 +18,13 @@ Kenosha and Racine, and up South 5th and 6th Streets and over the 6th Street via
 Milwaukee terminal: 89.2 miles in all, on the real alignment and today's gradients,
 through a guess at the country as it stood about 1950.
 
-- Other trains on a scheduled run: the CTA's 4000-series cars on the North-South route, and
-  north of Howard the North Shore's own steel coaches (with car 420 and a dining car) as
-  hourly limiteds and Mundelein locals; the block signals go red behind them.
+- Two trains to drive: the Electroliner, or a train of the standard steel coaches (700 series)
+  on any limited, express or local of the timetable of 5 June 1949, stopping at the local
+  stations too. The start screen lists the trains with their pictures, the timetable and the map.
+- Other trains on a scheduled run: the CTA's 4000-series cars on the 'L' (at estimated
+  intervals), and every North Shore train of the public timetable of 5 June 1949 over its part
+  of the line (limiteds, expresses, locals, the Mundelein and Shore Line trains, and the other
+  Electroliners); the block signals go red behind them.
 - The skyline of the Loop: the twenty tallest buildings of 1950 as landmark models, seen
   in the distance from the 'L'.
 - Inside the train: a seat in the coach and a view down the tavern-lounge to the bar

@@ -365,7 +365,7 @@ const VQ = '?v=' + (new URL(document.currentScript.src).searchParams.get('v') ||
     if (wasm.el_consist) wasm.el_consist(menu.kind.cars(menu.train && menu.train.tr));      // other trains keep their service on scheduled runs; a free run has the line to itself
     wasm.el_configure(menu.from, menu.to, t.y, t.doy, t.seconds, t.zone.dst);
     const cfg = [menu.from, menu.to, t.y, t.doy, t.seconds, t.zone.dst];
-    run = { date: t.date, seconds: t.seconds, cfg, sched: menu.train ? { no: menu.train.tr.no, stops: menu.train.stops.map((st) => ({ ...st, at: null })) } : null };
+    run = { date: t.date, seconds: t.seconds, cfg, sched: menu.train ? { no: menu.train.tr.no, what: menu.kind.id === 'electroliner' ? 'Electroliner' : menu.train.tr.kind[0].toUpperCase() + menu.train.tr.kind.slice(1), stops: menu.train.stops.map((st) => ({ ...st, at: null })) } : null };
     if (run.sched) { run.sched.stops[0].at = -1; run.sched.tick = 0; }      // starts from here
     openMenu(false);
   };
@@ -447,7 +447,7 @@ const VQ = '?v=' + (new URL(document.currentScript.src).searchParams.get('v') ||
         else { const d = st.t - now; note = d >= 0 ? 'in ' + mmss(d) : mmss(d) + ' overdue'; cls = d >= 0 ? 'dim' : 'late'; }
         return `<div class="r"><span>${st.name}</span><span>${clock12(st.t).replace(' a.m.', 'a').replace(' p.m.', 'p')}</span><span class="${cls}">${note}</span></div>`;
       }).join('');
-      if (++sh.tick % 10 === 1 || !sh.html) { sh.html = '<div class="co">Chicago North Shore and Milwaukee Ry. Co.</div><div class="t">Train No. ' + sh.no + ' — Electroliner</div><div class="h"><span>STATION</span><span>DUE</span><span>ACTUAL</span></div>' + rows + '<div class="f">Timetable G-54 · ' + (run ? longDate(run.date) : '') + '</div>'; $('sheet').innerHTML = sh.html; }
+      if (++sh.tick % 10 === 1 || !sh.html) { sh.html = '<div class="co">Chicago North Shore and Milwaukee Ry. Co.</div><div class="t">Train No. ' + sh.no + ' — ' + (sh.what || 'Electroliner') + '</div><div class="h"><span>STATION</span><span>DUE</span><span>ACTUAL</span></div>' + rows + '<div class="f">Timetable G-54 · ' + (run ? longDate(run.date) : '') + '</div>'; $('sheet').innerHTML = sh.html; }
     }
     $('cam').textContent = CAMS[h[7] | 0] + ' · ' + (h[6] | 0) + ' sections';
     rmap.s = h[1]; rmap.from = menu.from >= 0 ? menu.from : 0; rmap.to = h[12] - 1;
