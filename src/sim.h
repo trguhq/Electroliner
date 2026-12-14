@@ -41,6 +41,7 @@ struct Sim {
     bool wasMoving;
     int camera;
     bool keyPower, keyBrake;
+    double lookYaw, lookPitch;      // free look: the view turned this far right and up from where the camera points
     bool camMoon;                   // tools: look straight at the moon
     bool camCustom;                 // tools: eye and target given along the train, to the right of it, and above the rail
     double camS, camR, camH, lookS, lookH;
@@ -51,6 +52,7 @@ void sim_init();
 // start a run: stations by index, day of the year (1 = 1 January), clock time in seconds, daylight time 0 or 1
 void sim_configure(int from, int to, int year, int dayOfYear, double clockSeconds, double dstHours);
 void sim_key(int key, int down);
+void sim_look(double yaw, double pitch);     // free look, radians; (0, 0) looks where the camera points
 void sim_frame(double dt, int w, int h);
 const float* sim_hud();
 }

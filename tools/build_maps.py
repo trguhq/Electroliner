@@ -41,11 +41,12 @@ def at(s):
     i = min(int(s / step), len(line) - 2); t = s / step - i
     return px((line[i][0] + (line[i + 1][0] - line[i][0]) * t, line[i][1] + (line[i + 1][1] - line[i][1]) * t))
 L = (len(line) - 1) * step
-opened = [(51.4, 'Howard Street')] + [(s, n) for s, k, n in sm['stations'] if k >= 2]      # as the simulator numbers them
+opened = [(s + (12 if k == 5 else 0), n) for s, k, n in sm['stations'] if k in (2, 3, 5)]      # the stops, as the simulator numbers them
 route = {'file': 'map_route.png', 'w': W, 'h': H, 'metresPerPixel': M, 'length': L,
          'track': [[round(v, 1) for v in at(s)] + [s] for s in [min(k * 50.0, L) for k in range(int(L / 50) + 2)]],
          'stations': [{'name': n, 's': s, 'x': round(at(s)[0], 1), 'y': round(at(s)[1], 1)} for s, n in opened],
          'closed': [{'name': n, 'x': round(at(s)[0], 1), 'y': round(at(s)[1], 1)} for s, k, n in sm['stations'] if k < 2],
+         'passed': [{'name': n, 'x': round(at(s)[0], 1), 'y': round(at(s)[1], 1)} for s, k, n in sm['stations'] if k == 4],
          'crossings': [{'name': n, 'x': round(at(s)[0], 1), 'y': round(at(s)[1], 1)} for s, n in sm['cross']]}
 
 # ---------------------------------------------------------------- the whole line (schematic)
@@ -58,14 +59,14 @@ SHORE = [(41.80, -87.58), (41.88, -87.612), (41.925, -87.628), (41.963, -87.634)
 MAINLINE_N = [(42.0628, -87.7585), (42.079, -87.768), (42.128, -87.797), (42.170, -87.823), (42.225, -87.842), (42.280, -87.850), (42.318, -87.853), (42.343, -87.847),
               (42.400, -87.836), (42.447, -87.830), (42.480, -87.826), (42.530, -87.840), (42.580, -87.852), (42.650, -87.842), (42.716, -87.826), (42.800, -87.846),
               (42.880, -87.880), (42.960, -87.910), (43.010, -87.918), (43.0375, -87.919)]
-MAINLINE_S = [(42.0190, -87.6727), (42.008, -87.661), (41.990, -87.6585), (41.9645, -87.6578), (41.9398, -87.6532), (41.918, -87.6527), (41.910, -87.649),
+MAINLINE_S = [(41.9645, -87.6578), (41.9398, -87.6532), (41.918, -87.6527), (41.910, -87.649),
               (41.8968, -87.6359), (41.8885, -87.6337), (41.8857, -87.6260), (41.8795, -87.6260), (41.8674, -87.6266)]
-SHORE_LINE = [(42.0190, -87.6727), (42.045, -87.682), (42.073, -87.6906), (42.105, -87.733), (42.135, -87.758), (42.184, -87.797), (42.252, -87.840), (42.279, -87.846), (42.318, -87.853)]
+SHORE_LINE = [(42.0193, -87.6732), (42.045, -87.682), (42.073, -87.6906), (42.105, -87.733), (42.135, -87.758), (42.184, -87.797), (42.252, -87.840), (42.279, -87.846), (42.318, -87.853)]
 MUNDELEIN = [(42.280, -87.850), (42.283, -87.953), (42.263, -88.003)]
 # principal stations about 1950 (the Electroliners' stops among them); built: index among the simulator's open stations
 STATIONS = [('Milwaukee', 43.0375, -87.919, -1), ('Racine', 42.716, -87.826, -1), ('Kenosha', 42.580, -87.852, -1), ('Zion', 42.447, -87.830, -1),
             ('Waukegan', 42.343, -87.847, -1), ('North Chicago Jct.', 42.318, -87.853, -1), ('Lake Bluff', 42.280, -87.850, -1), ('Briergate', 42.170, -87.823, -1),
-            ('Northbrook', 42.128, -87.797, -1), ('Glenayre', 42.079, -87.768, -1), ('Wilson Avenue', 41.9645, -87.6578, -1), ('Belmont Avenue', 41.9398, -87.6532, -1),
+            ('Northbrook', 42.128, -87.797, -1), ('Glenayre', 42.079, -87.768, -1), ('Belmont Avenue', 41.9398, -87.6532, -1),
             ('Merchandise Mart', 41.8885, -87.6337, -1), ('Adams & Wabash', 41.8795, -87.6260, -1), ('Roosevelt Road', 41.8674, -87.6266, -1)]
 for i, (s, n) in enumerate(opened):
     la, lo = ll(*line[min(int(s / step), len(line) - 1)]); STATIONS.append((n, la, lo, i))
@@ -81,7 +82,7 @@ y = lp(42.4925, 0)[1] * 3                            # the state line
 for x in range(0, LW * 3, 24): d.line([(x, y), (x + 12, y)], fill=FAINT, width=2)
 lpoly(SHORE_LINE, FAINT, 1.0); lpoly(MUNDELEIN, FAINT, 1.0)
 lpoly(MAINLINE_S, RAIL, 1.5); lpoly(MAINLINE_N, RAIL, 1.5)
-lpoly([MAINLINE_S[0]] + built + [MAINLINE_N[0]], (255, 255, 255), 4.0); lpoly([MAINLINE_S[0]] + built + [MAINLINE_N[0]], (200, 60, 30), 2.6)
+lpoly(built + [MAINLINE_N[0]], (255, 255, 255), 4.0); lpoly(built + [MAINLINE_N[0]], (200, 60, 30), 2.6)
 im = im.resize((LW, LH), Image.LANCZOS).quantize(32, dither=Image.Dither.NONE)
 im.save(os.path.join(ROOT, 'web/map_line.png'), optimize=True)
 whole = {'file': 'map_line.png', 'w': LW, 'h': LH, 'kmPerPixel': KM,

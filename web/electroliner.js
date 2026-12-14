@@ -19,18 +19,22 @@ const VQ = '?v=' + (new URL(document.currentScript.src).searchParams.get('v') ||
       // in opaque geometry alpha is a lamp's threshold: the vertex glows once uLit passes it
       float lamp = aColor.a + 0.002 < uLit ? 1.0 : 0.0;
       vec3 lit = aColor.rgb * mix(light, vec3(1.0), uUnlit);
-      vColor = vec4(mix(lit, (aColor.rgb * 0.75 + 0.69) * vec3(1.0, 0.82, 0.55), lamp), aColor.a);
+      // a lamp glows warm white, unless it is a red one (a tail marker)
+      vec3 glow = aColor.g < aColor.r * 0.35 ? aColor.rgb * 1.25 : (aColor.rgb * 0.75 + 0.69) * vec3(1.0, 0.82, 0.55);
+      vColor = vec4(mix(lit, glow, lamp), aColor.a);
       vLamp = lamp;
       vView = v.xyz;
       gl_Position = uProj * v;
     }`;
   const FS = `#version 300 es
     precision highp float;
-    in vec4 vColor; in vec3 vView; in float vLamp; uniform vec3 uFogCol; uniform float uFogK, uUnlit; out vec4 o;
+    in vec4 vColor; in vec3 vView; in float vLamp; uniform vec3 uFogCol; uniform float uFogK, uUnlit, uFade; out vec4 o;
     void main() {
       float d = length(vView) * uFogK * (1.0 - 0.55 * vLamp);
       float f = mix(exp(-d * d), 1.0, uUnlit);
-      o = vec4(mix(uFogCol, vColor.rgb, f), vColor.a);
+      // pools of lamplight on the ground fade out with distance: far off, only the lamp itself shows
+      float fade = mix(1.0, clamp((380.0 - length(vView)) / 240.0, 0.0, 1.0), uFade);
+      o = vec4(mix(uFogCol, vColor.rgb, f), vColor.a * fade);
     }`;
   const compile = (type, src) => {
     const s = gl.createShader(type); gl.shaderSource(s, src); gl.compileShader(s);
@@ -43,7 +47,7 @@ const VQ = '?v=' + (new URL(document.currentScript.src).searchParams.get('v') ||
   if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) return fail(gl.getProgramInfoLog(prog));
   gl.useProgram(prog);
   const U = {};
-  for (const n of ['uMV', 'uProj', 'uSun', 'uUp', 'uSunCol', 'uSkyAmb', 'uGndAmb', 'uFogCol', 'uFogK', 'uUnlit', 'uLit']) U[n] = gl.getUniformLocation(prog, n);
+  for (const n of ['uMV', 'uProj', 'uSun', 'uUp', 'uSunCol', 'uSkyAmb', 'uGndAmb', 'uFogCol', 'uFogK', 'uUnlit', 'uLit', 'uFade']) U[n] = gl.getUniformLocation(prog, n);
 
   let memory, f32, u8;
   const views = () => { if (!f32 || f32.buffer !== memory.buffer) { f32 = new Float32Array(memory.buffer); u8 = new Uint8Array(memory.buffer); } };
@@ -88,10 +92,10 @@ const VQ = '?v=' + (new URL(document.currentScript.src).searchParams.get('v') ||
       const blend = flags & 1, sky = flags & 2;
       gl.uniformMatrix4fv(U.uMV, false, x.subarray(0, 16));
       gl.uniform3fv(U.uSun, x.subarray(16, 19)); gl.uniform3fv(U.uUp, x.subarray(19, 22));
-      gl.uniform1f(U.uUnlit, flags & 6 ? 1 : 0); gl.uniform1f(U.uLit, flags & 7 ? 0 : lit);
+      gl.uniform1f(U.uUnlit, flags & 6 ? 1 : 0); gl.uniform1f(U.uLit, flags & 7 ? 0 : lit); gl.uniform1f(U.uFade, (flags & 5) === 5 ? 1 : 0);
       if (sky) gl.disable(gl.DEPTH_TEST); else gl.enable(gl.DEPTH_TEST);
       gl.depthMask(!blend && !sky);
-      if (blend) { gl.enable(gl.BLEND); gl.enable(gl.POLYGON_OFFSET_FILL); } else { gl.disable(gl.BLEND); gl.disable(gl.POLYGON_OFFSET_FILL); }
+      if (blend) { gl.enable(gl.BLEND); if (flags & 4) gl.disable(gl.POLYGON_OFFSET_FILL); else gl.enable(gl.POLYGON_OFFSET_FILL); }      // lamplight lies clear of the ground and needs no bias, which let it show through a hill crest else { gl.disable(gl.BLEND); gl.disable(gl.POLYGON_OFFSET_FILL); }
       gl.bindVertexArray(m.vao);
       gl.drawElements(gl.TRIANGLES, count, gl.UNSIGNED_INT, first * 4);
       stats.draws++;
@@ -174,6 +178,7 @@ const VQ = '?v=' + (new URL(document.currentScript.src).searchParams.get('v') ||
       taken.push([x, y, wd]); label(c, text, x, y, 'left', 11, '#5a5244', false);
     };
     for (const st of m.closed) { dot(c, X(st.x), Y(st.y), 3, '#efe9da', '#6b5f4a'); small(st.name + ' (closed 1948)', X(st.x) + 8, Y(st.y) + 11); }
+    for (const st of m.passed || []) { dot(c, X(st.x), Y(st.y), 3.5, '#fff', '#6b5f4a'); small(st.name + " ('L')", X(st.x) + 8, Y(st.y) + 11); }
     for (const x of m.crossings) if (!m.closed.some((st) => st.name === x.name)) small(x.name, X(x.x) + 8, Y(x.y) - 9);
     m.stations.forEach((st, i) => {
       const end = i === from || i === to;
@@ -293,6 +298,19 @@ const VQ = '?v=' + (new URL(document.currentScript.src).searchParams.get('v') ||
     const k = KEYS[e.code]; if (k) { if (!e.repeat) wasm.el_key(k, 1); e.preventDefault(); }
   });
   addEventListener('keyup', (e) => { const k = KEYS[e.code]; if (k) wasm.el_key(k, 0); });
+  // free look: drag with the right button to turn the view; changing camera (C) or a right double-click looks ahead again
+  const look = { yaw: 0, pitch: 0, drag: null };
+  canvas.addEventListener('contextmenu', (e) => e.preventDefault());
+  canvas.addEventListener('pointerdown', (e) => { if (e.button === 2) { look.drag = [e.clientX, e.clientY]; canvas.setPointerCapture(e.pointerId); } });
+  canvas.addEventListener('pointermove', (e) => {
+    if (!look.drag) return;
+    look.yaw += (e.clientX - look.drag[0]) * 0.0035; look.pitch = Math.max(-1.45, Math.min(1.45, look.pitch - (e.clientY - look.drag[1]) * 0.0035));
+    look.drag = [e.clientX, e.clientY];
+    wasm.el_look(look.yaw, look.pitch);
+  });
+  canvas.addEventListener('pointerup', (e) => { if (e.button === 2) look.drag = null; });
+  canvas.addEventListener('dblclick', () => {});
+  addEventListener('keydown', (e) => { if (e.code === 'KeyC' || e.code === 'KeyV') { look.yaw = look.pitch = 0; if (e.code === 'KeyV') wasm.el_look(0, 0); } });
 
   const CAMS = ['cab', 'behind', 'lineside', 'front', 'broadside', 'overhead'];
   const hud = () => {

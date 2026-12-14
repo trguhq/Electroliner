@@ -19,7 +19,20 @@ struct RouteData {
     int nstops; const RouteStop* stops;
     // the wide ground: heights on a square grid, decimetres above gbase
     double gx0, gz0, gstep; int gnx, gnz; double gbase; const short* grid;
+    // Other tracks beside ours, as lateral offsets (negative: to the left), three per
+    // station, TRACK_ABSENT where there is none: the second track of the Skokie Valley
+    // line; tracks 3, 2 and 1 of the four-track 'L' south of Howard Street.
+    const float* trk;
+    const float* sb;        // the lateral offset of the line southbound trains take
 };
+const double TRACK_ABSENT = 900.0;
+const int ROUTE_TRACKS = 3;
+double route_track(const RouteData& rd, double s, int k);     // >= TRACK_ABSENT if there is none there
+double route_southbound(const RouteData& rd, double s);
+double route_left(const RouteData& rd, double s);              // the leftmost track
+// Distance along the route of the old zero of the Skokie Valley line at Howard Street:
+// places known by their distance from there are written ROUTE_HOWARD + distance.
+extern const double ROUTE_HOWARD;
 struct Frame { V3 p, t, r, u; };    // position, tangent, right, up
 
 double route_length(const RouteData& rd);

@@ -24,7 +24,7 @@ double train_tractive(double v, double lever) {
 Frame train_frame(const Train& t, const RouteData& rd, double behind) {
     Frame f = route_frame(rd, t.s - t.dir * behind);
     if (t.dir < 0) { f.t = f.t * -1.0; f.r = f.r * -1.0; }
-    f.p = f.p + f.r * t.lat;
+    if (t.dir < 0) f.p = f.p + f.r * -route_southbound(rd, t.s - t.dir * behind);     // right-hand running: the other track coming back
     return f;
 }
 void train_step(Train& t, const RouteData& rd, double dt) {
@@ -418,9 +418,16 @@ static Mesh build_body(int i, bool polesUp) {
         // headlight in its housing, with a round grille either side
         double zf = d0 + sgn * 0.42 - mid, zb = d0 + sgn * 1.20 - mid;
         cyl(mb, 2, zb, zf, 0, 3.43, 0.19, SALMON, SALMON, rgb(0.75, 0.74, 0.70));
-        cyl(mb, 2, zf, zf - sgn * 0.012, 0, 3.43, 0.15, rgb(0.9, 0.86, 0.6), rgb(1.0, 0.95, 0.70, 0), rgb(1.0, 0.95, 0.70, 0));
-        for (int sd = -1; sd <= 1; sd += 2)
-            cyl(mb, 2, zb, zf + sgn * 0.14, sd * 0.31, 3.40, 0.105, SALMON, SALMON, rgb(0.42, 0.16, 0.11));
+        // The first body always leads and the last always trails (the train is the same both
+        // ways round): the headlight burns at the leading end, and the two small lamps beside
+        // it are red tail markers, lit at the trailing end. Alpha 0: on after dark.
+        bool leading = i == 0;
+        Col lens = leading ? rgb(1.0, 0.95, 0.70, 0) : rgb(0.80, 0.78, 0.66), marker = leading ? rgb(0.42, 0.10, 0.07) : rgb(1.0, 0.10, 0.06, 0);
+        cyl(mb, 2, zf, zf - sgn * 0.012, 0, 3.43, 0.15, rgb(0.9, 0.86, 0.6), lens, lens);
+        for (int sd = -1; sd <= 1; sd += 2) {
+            cyl(mb, 2, zb, zf + sgn * 0.14, sd * 0.31, 3.40, 0.105, SALMON, SALMON, SALMON);
+            cyl(mb, 2, zf + sgn * 0.14, zf + sgn * 0.128, sd * 0.31, 3.40, 0.085, marker, marker, marker);
+        }
     }
 
     // ---- roof equipment ----

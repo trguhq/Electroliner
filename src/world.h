@@ -10,7 +10,7 @@ const double LOAD_AHEAD = 4500.0, LOAD_BEHIND = 600.0, KEEP_MARGIN = 200.0;
 const double FAR_RADIUS = 7000.0, FAR_REACH = 1250.0;   // distant ground: how far ahead, and how far from the track
 const int TILE_CELLS = 16;
 const double STRIP_HALF = 95.0;      // the detailed ground follows the track out to here
-const double THIRD_RAIL_END = 4400.0; // ASSUMED: third rail from Howard to about East Prairie Road, overhead wire beyond
+inline double third_rail_end() { return ROUTE_HOWARD + 4400.0; }   // third rail on the 'L' and out to about East Prairie Road (ASSUMED), overhead wire beyond
 const double WIRE_HEIGHT = 6.3;      // ASSUMED contact wire height above the rail
 const double TRACK_SPACING = 3.96;   // ASSUMED 13 ft track centres; second track on the left
 

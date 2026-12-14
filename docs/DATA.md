@@ -137,3 +137,27 @@ specifications as quoted in period texts (vertical or 1:12 faces, sloped monolit
 tops, copings). Bridge inventories (johnmarvigbridges.org) record that Hartrey Avenue and
 both ends of the North Shore Channel viaduct in fact had open concrete "skeleton"
 abutments, and Dodge Avenue had steel-bent approach spans; these are NOT yet modelled.
+
+## Wilson Avenue to Howard Street (the 'L')
+
+- Track: the four tracks of the North Side main line from OpenStreetMap (ODbL): route
+  relations 122552, 124354, 2584584 and 2400824 give tracks 4, 3, 2 and 1. The North Shore
+  Line used the outer pair, so ours is track 4 northbound and track 1 southbound (the track
+  assignment is inferred from chicago-l.org's accounts, not stated there for 1950).
+  This is TODAY'S geometry: Wilson was rebuilt in 2014-17 and Lawrence to Bryn Mawr in
+  2021-25, so track spacing and platform places there are not those of 1950.
+- The 1950 embankment: today's map shows one viaduct from Wilson to north of Bryn Mawr,
+  and the elevation data shows the ground under it. The model keeps the steel structure
+  as far as 60 m north of Lawrence Avenue, restores solid fill from there at the level
+  the line has at either end, and bridges each street that crosses (`tools/build_route.py`).
+- ASSUMED: concrete retaining walls both sides wherever the fill stands 2 m above the
+  ground beside it; the form of every station (island platforms where today's tracks
+  stand apart, canopy, stair enclosure, lamps); no station houses at street level yet.
+- Through Howard the model joins track 4 to the Skokie Valley line with a smooth curve
+  and swings the southbound line across to track 1. That is a guess at the route, not
+  the 1950 track layout; the yard, the loop of 1950 and the Evanston line are not modelled.
+- Stations and their history, track numbering, and where North Shore trains called:
+  chicago-l.org station and operations pages (reference only, nothing copied).
+- Buildings: as elsewhere, OpenStreetMap footprints kept only where Cook County Assessor
+  records date them to 1952 or earlier (or give no date in a district built up by 1950).
+  Elevation: a second USGS 3DEP raster for the area.

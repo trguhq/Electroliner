@@ -51,7 +51,7 @@ void car_emit(MeshBuilder& mb, V3 o, V3 fwd, int colour) {
     for (int i = 0; i < tmp.v.n; i++) {
         const Vertex& v = tmp.v[i];
         V3 p = o + x * v.p[0] + V3{0, v.p[1], 0} + z * v.p[2], n = x * v.n[0] + V3{0, v.n[1], 0} + z * v.n[2];
-        mb.vert(p, n, Col{v.c[0], v.c[1], v.c[2], v.c[3]});
+        mb.vert(p, n, Col{v.c[0], v.c[1], v.c[2], 255});       // a standing car's lamps are off
     }
     for (int i = 0; i + 2 < tmp.io.n; i += 3) mb.tri(base + tmp.io[i], base + tmp.io[i + 1], base + tmp.io[i + 2]);
     tmp.v.release(); tmp.io.release(); tmp.ib.release();

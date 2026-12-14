@@ -34,6 +34,23 @@ double route_ground(const RouteData& rd, double s, int k) {
     return rd.ground[i * rd.noffs + k] * (1 - u) + rd.ground[(i + 1) * rd.noffs + k] * u;
 }
 
+double route_track(const RouteData& rd, double s, int k) {
+    double f = m_clamp(s / rd.step, 0, rd.n - 1);
+    int i = (int)f; if (i > rd.n - 2) i = rd.n - 2;
+    double a = rd.trk[i * ROUTE_TRACKS + k], b = rd.trk[(i + 1) * ROUTE_TRACKS + k], u = f - i;
+    if (a >= TRACK_ABSENT || b >= TRACK_ABSENT) return (u < 0.5 ? a : b);
+    return a + (b - a) * u;
+}
+double route_southbound(const RouteData& rd, double s) {
+    double f = m_clamp(s / rd.step, 0, rd.n - 1);
+    int i = (int)f; if (i > rd.n - 2) i = rd.n - 2;
+    return rd.sb[i] + (rd.sb[i + 1] - rd.sb[i]) * (f - i);
+}
+double route_left(const RouteData& rd, double s) {
+    double l = route_southbound(rd, s);
+    for (int k = 0; k < ROUTE_TRACKS; k++) { double t = route_track(rd, s, k); if (t < l) l = t; }
+    return l;
+}
 double route_bridge_weight(const RouteData& rd, double s, double margin) {
     double w = 0;
     for (int i = 0; i < rd.nspans; i++) {

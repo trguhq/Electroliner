@@ -22,7 +22,6 @@ const double ROT_INERTIA = 1.08;            // ASSUMED rotating mass allowance
 struct Train {
     double s, v;            // nose position along the route (m), speed (m/s) the way it faces
     int dir = 1;            // +1 running up the route (north), -1 down it
-    double lat = 0;         // which track: metres to the right of the route's line, seen the way the train faces
     double lever;           // -1 full service brake .. +1 full power
     bool emergency;
     double accel, grade;    // last step, for display

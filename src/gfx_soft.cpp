@@ -74,7 +74,7 @@ static void raster(const SV* p, int flags) {
             float z = w0 * sz[0] + w1 * sz[1] + w2 * sz[2];
             float* dp = &depth[y * W + x];
             if (!sky) {
-                if (blend) { if (z - 3e-6f > *dp) continue; }      // decals win ties
+                if (blend) { if (z - ((flags & DRAW_GLOW) ? 0 : 3e-6f) > *dp) continue; }      // decals win ties
                 else { if (z >= *dp) continue; *dp = z; }
             }
             float q0 = w0 * iw[0], q1 = w1 * iw[1], q2 = w2 * iw[2], qs = 1 / (q0 + q1 + q2);
@@ -87,6 +87,7 @@ static void raster(const SV* p, int flags) {
             }
             u8* c = &color[(y * W + x) * 4];
             if (!blend) a = 1;
+            else if (flags & DRAW_GLOW) { float dd = q0 * p[0].d + q1 * p[1].d + q2 * p[2].d, fd = (380 - dd) / 240; a *= fd < 0 ? 0 : fd > 1 ? 1 : fd; }     // lamplight on the ground fades with distance
             float o[3] = {r, g, b};
             for (int i = 0; i < 3; i++) {
                 float val = o[i] * a * 255 + c[i] * (1 - a);
@@ -113,7 +114,8 @@ void gfx_draw(int mesh, const float* xf, int first, int count, int flags) {
             for (int c = 0; c < 3; c++) L[c] = env[22 + c] + (env[19 + c] - env[22 + c]) * hemi + env[16 + c] * ndl;
         }
         float cr = v.c[0] / 255.f, cg = v.c[1] / 255.f, cb = v.c[2] / 255.f;
-        if (lamp) { cr = cr * 0.75f + 0.69f; cg = cg * 0.75f + 0.69f; cb = cb * 0.75f + 0.69f; o.d *= 0.45f; }   // lamps carry further through the haze
+        if (lamp && cg < cr * 0.35f) { cr *= 1.25f; cg *= 1.25f; cb *= 1.25f; L[0] = L[1] = L[2] = 1; o.d *= 0.45f; }     // a red lamp: a tail marker
+        else if (lamp) { cr = cr * 0.75f + 0.69f; cg = cg * 0.75f + 0.69f; cb = cb * 0.75f + 0.69f; o.d *= 0.45f; }   // lamps carry further through the haze
         o.r = cr * L[0]; o.g = cg * L[1]; o.b = cb * L[2]; o.a = v.c[3] / 255.f;
     }
     const float nearZ = env[14] / (env[10] - 1) * 1.01f;      // the projection's own near plane

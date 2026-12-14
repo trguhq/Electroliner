@@ -10,7 +10,11 @@ int main(int argc, char** argv) {
     const int W = 1280, H = 720;
     sim_init();
     Sim& s = sim_get();
+    const double HW = ROUTE_HOWARD;          // places north of Howard are given by their distance from it
     struct Shot { const char* name; double at; int cam; double v; } shots[] = {
+        {"c1_wilson_cab", 150 - HW, CAM_CAB, 0}, {"c2_wilson_high", 420 - HW, CAM_HIGH, 15}, {"c3_argyle_cab", 1000 - HW, CAM_CAB, 20}, {"c4_bryn_mawr_high", 2500 - HW, CAM_HIGH, 20},
+        {"c5_granville_cab", 3200 - HW, CAM_CAB, 20}, {"c6_loyola_curve_high", 4400 - HW, CAM_HIGH, 20}, {"c7_morse_side", 5200 - HW, CAM_SIDE, 20}, {"c8_jarvis_cab", 5950 - HW, CAM_CAB, 20},
+        {"c9_howard_cab", 6480 - HW, CAM_CAB, 10}, {"c10_howard_high", 6700 - HW, CAM_HIGH, 10}, {"c11_howard_junction_cab", 6640 - HW, CAM_CAB, 10}, {"c12_berwyn_broad", 1700 - HW, CAM_BROAD, 20},
         {"01_howard_cab", 60, CAM_CAB, 0},          {"02_evanston_cut_cab", 1200, CAM_CAB, 20},
         {"03_evanston_high", 1900, CAM_HIGH, 25},   {"04_channel_bridge_high", 3150, CAM_HIGH, 25},
         {"05_crawford_crossing_cab", 4540, CAM_CAB, 20}, {"06_kostner_high", 5300, CAM_HIGH, 20},
@@ -18,10 +22,11 @@ int main(int argc, char** argv) {
         {"09_dempster_high", 7800, CAM_HIGH, 0}, {"16_church_street_cab", 8800, CAM_CAB, 20}, {"17_golf_road_high", 9500, CAM_HIGH, 20}, {"18_harmswoods_high", 10440, CAM_HIGH, 0}, {"19_harmswoods_cab", 10330, CAM_CAB, 8}, {"10_evanston_street_side", 1650, CAM_SIDE, 15}, {"12_ridge_bridge_cab", 930, CAM_CAB, 12}, {"13_ridge_high", 1150, CAM_HIGH, 12}, {"14_channel_bridge_high", 2850, CAM_HIGH, 15}, {"15_crawford_stopped_cars", 4640, CAM_HIGH, 10}, {"11_skokie_wire_chase", 5600, CAM_CHASE, 25},
     };
     for (const Shot& sh : shots) {
-        s.train.s = sh.at; s.train.v = sh.v; s.camera = sh.cam;
+        double at = sh.at + HW;
+        s.train.s = at; s.train.v = sh.v; s.camera = sh.cam;
         world_update(s.world, s.train.s, 0);
-        s.train.s = sh.at - sh.v * 20; s.train.lever = 0;
-        for (int k = 0; k < 400 && s.train.s < sh.at; k++) sim_step(0.05);   // run up to the spot so the crossing gates are as they would be
+        s.train.s = at - sh.v * 20; s.train.lever = 0;
+        for (int k = 0; k < 400 && s.train.s < at; k++) sim_step(0.05);   // run up to the spot so the crossing gates are as they would be
         world_update(s.world, s.train.s, 0);
         sim_draw(W, H);
         char path[512];
@@ -37,7 +42,7 @@ int main(int argc, char** argv) {
         {"t7_nose_front", -7.5, -0.6, 2.0, 0.0, 2.0},      {"t8_nose_high", -4.0, 3.6, 4.6, 2.0, 2.4},
         {"t9_whole", 23.7, -31.0, 2.4, 23.7, 2.2},         {"t10_right_side_front", 6.8, 11.5, 2.2, 6.8, 2.2},
     };
-    s.train.s = 5200; s.train.v = 0; s.camCustom = true;
+    s.train.s = HW + 5200; s.train.v = 0; s.camCustom = true;
     world_update(s.world, s.train.s, 0);
     for (const View& v : views) {
         s.camS = v.camS; s.camR = v.camR; s.camH = v.camH; s.lookS = v.lookS; s.lookH = v.lookH;
@@ -56,8 +61,8 @@ int main(int argc, char** argv) {
         {"u14_6119_low_right", 6122, 46, 28, 1.6}, {"u19_6119_street_right", 6122, 6, 38, -2.6}, {"u20_6119_street_left", 6122, -6, -42, -2.6}, {"u21_dodge_street_right", 2230, 4, 40, -3.4}, {"u22_2620_street_left", 2621, 0, -40, -3.0}, {"u15_6119_low_left", 6122, 46, -32, 1.6}, {"u16_2620_low", 2620, 42, 27, 1.6}, {"u17_6119_other_end", 6122, -46, 28, 1.6}, {"u18_dodge_low_left", 2229, 60, -36, 1.4},
     };
     for (const Spot& sp : spots) {
-        s.train.s = sp.at + 300; s.train.v = 0;
-        world_update(s.world, sp.at, 0);
+        s.train.s = HW + sp.at + 300; s.train.v = 0;
+        world_update(s.world, HW + sp.at, 0);
         s.camS = sp.camS + 300; s.camR = sp.camR; s.camH = sp.camH; s.lookS = 300; s.lookH = 0;
         sim_draw(W, H);
         char path[512];
@@ -73,15 +78,15 @@ int main(int argc, char** argv) {
         {"w1_winter_evanston_high", 20, 13.0, 1900, CAM_HIGH, 0, 2}, {"w2_winter_evening_side", 20, 17.6, 1650, CAM_SIDE, 0, 2},
         {"w3_winter_skokie_cab", 20, 10.0, 6200, CAM_CAB, 0, 2},     {"f1_fall_evanston_high", 290, 15.0, 1900, CAM_HIGH, 0, 2},
         {"f2_spring_evanston_side", 125, 11.0, 1650, CAM_SIDE, 0, 2}, {"s1_southbound_kostner_chase", 157, 9.0, 5300, CAM_CHASE, 2, 0},
-        {"s2_southbound_cab", 157, 9.0, 4700, CAM_CAB, 2, 0}, {"k1_winter_night_orion_cab", 20, 21.0, 6200, CAM_CAB, 0, 2}, {"k2_moon_evening_cab", 268, 21.5, 5000, CAM_CAB, 2, 0}, {"k3_crescent_dusk_cab", 257, 19.9, 5200, CAM_CAB, 0, 2},        {"n7_dempster_night_cab", 157, 22.0, 7650, CAM_CAB, 0, 2},
+        {"s2_southbound_cab", 157, 9.0, 4700, CAM_CAB, 2, 0}, {"k1_winter_night_orion_cab", 20, 21.0, 6200, CAM_CAB, 0, 2}, {"k2_moon_evening_cab", 268, 21.5, 5000, CAM_CAB, 2, 0}, {"k3_crescent_dusk_cab", 257, 19.9, 5200, CAM_CAB, 0, 2},        {"n7_dempster_night_cab", 157, 22.0, 7650, CAM_CAB, 0, 2}, {"n10_tail_markers_night", 157, 22.0, 5300, CAM_CHASE, 0, 2}, {"n11_headlight_front_night", 157, 22.0, 5300, CAM_FRONT, 0, 2}, {"n8_bryn_mawr_night_cab", 157, 22.0, 2200 - HW, CAM_CAB, 0, 2}, {"n9_city_night_high", 157, 21.0, 3400 - HW, CAM_HIGH, 0, 2}, {"s3_city_southbound_cab", 157, 9.0, 3000 - HW, CAM_CAB, 2, 0}, {"w4_city_winter_high", 20, 13.0, 1500 - HW, CAM_HIGH, 0, 2},
     };
     for (const Hour& h : hours) {
         sim_configure(h.from, h.to, 1950, h.day, h.hour * 3600, h.day > 115 && h.day < 270 ? 1 : 0);
         s.camera = h.cam;
-        int td = s.train.dir;
-        s.train.s = h.at - td * 300; s.train.v = 15; s.train.lever = 0;
-        world_update(s.world, h.at, 0);
-        for (int k = 0; k < 600 && (h.at - s.train.s) * td > 0; k++) sim_step(0.05);
+        int td = s.train.dir; double at = h.at + HW;
+        s.train.s = at - td * 300; s.train.v = 15; s.train.lever = 0;
+        world_update(s.world, at, 0);
+        for (int k = 0; k < 600 && (at - s.train.s) * td > 0; k++) sim_step(0.05);
         s.clock = h.hour * 3600; sim_step(0.001);
         world_update(s.world, s.train.s, 0);
         sim_draw(W, H);
@@ -97,7 +102,7 @@ int main(int argc, char** argv) {
     };
     for (const SkyShot& k : skies) {
         sim_configure(0, 2, 1950, k.day, k.hour * 3600, k.day > 115 && k.day < 270 ? 1 : 0);
-        s.train.s = 5200; s.camCustom = true; s.camS = 0; s.camR = k.camR; s.camH = 2; s.lookS = 0; s.lookH = 42;
+        s.train.s = HW + 5200; s.camCustom = true; s.camS = 0; s.camR = k.camR; s.camH = 2; s.lookS = 0; s.lookH = 42;
         s.camMoon = k.camR == 0;
         if (k.camR == 0) { s.camH = 12; s.lookS = k.day == 257 ? -60 : 60; s.lookH = k.day == 257 ? 22 : 30; }      // the track runs west here: look along it, or back east
         world_update(s.world, s.train.s, 0);

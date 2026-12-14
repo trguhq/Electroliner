@@ -10,9 +10,9 @@ There are no textures: detail comes from geometry.
 
 ## State
 
-You can drive the Electroliner over the first stretch, Howard Street to Dempster
-Street (today's CTA Yellow Line) and on along the abandoned right-of-way to
-Harmswoods, 6.5 miles in all, on the real alignment and gradients,
+You can drive the Electroliner from Wilson Avenue up the four-track 'L' to Howard
+Street, on to Dempster Street (today's CTA Yellow Line) and along the abandoned
+right-of-way to Harmswoods, 10.6 miles in all, on the real alignment and gradients,
 through a guess at the country as it stood about 1950.
 
 - Map during a run: M opens a map of the stretch between the stops either side of the

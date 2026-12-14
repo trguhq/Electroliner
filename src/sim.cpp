@@ -315,14 +315,63 @@ static void build_stations(const World& w) {
         for (int k = 0; k <= 14; k++) { double a = 2 * PI * k / 14; lights.vert(c + f.t * (m_cos(a) * 6.5) + f.r * (m_sin(a) * 1.55), n, rgb(1.0, 0.84, 0.52, 0)); }
         for (int k = 0; k < 14; k++) lights.tri(v, v + 2 + (u32)k, v + 1 + (u32)k, true);
     };
-    // Howard Street: high-level 'L' platforms either side of the two tracks
-    platform(10, 150, 1.65, 5.2, 1.05, timber); platform(10, 150, -TRACK_SPACING - 5.2, -TRACK_SPACING - 1.65, 1.05, timber);
-    canopy(40, 120, 3.4, 1.05); canopy(40, 120, -TRACK_SPACING - 3.4, 1.05);
-    for (int sd = 0; sd < 2; sd++) {
-        double lat = sd ? -TRACK_SPACING - 3.4 : 3.4;
-        for (double q = 45; q < 118; q += 10) lamp(q, lat + (sd ? -0.6 : 0.6), 1.05, false);
-        lamp(20, lat, 1.05, true); lamp(32, lat, 1.05, true); lamp(128, lat, 1.05, true); lamp(141, lat, 1.05, true);
-    }
+    // An 'L' station on the four-track main line: a high-level island platform wherever two
+    // tracks stand far enough apart there (between the middle pair at the local stations;
+    // either side of them at Wilson and Howard), a canopy over its middle with lights under
+    // it, lanterns on the open ends. Their place is from today's map; the rest is generic.
+    auto tracksAt = [&](double s, double* T) {
+        int n = 0; T[n++] = 0;
+        for (int k = 0; k < ROUTE_TRACKS; k++) { double t = route_track(rd, s, k); if (t < TRACK_ABSENT) T[n++] = t; }
+        return n;
+    };
+    auto islands = [&](double at) {
+        double T[4]; int nt = tracksAt(at, T);
+        for (int i = 0; i + 1 < nt; i++) {
+            if (T[i] - T[i + 1] < 5.4) continue;
+            auto gap = [&](double s, double& a, double& b) { double U[4]; if (s < 4 || tracksAt(s, U) != nt) return 0.0; a = U[i]; b = U[i + 1]; return a - b; };
+            double a, b, s0 = at, s1 = at;
+            while (s0 > at - 105 && gap(s0 - 5, a, b) > 4.9) s0 -= 5;
+            while (s1 < at + 105 && gap(s1 + 5, a, b) > 4.9) s1 += 5;
+            if (s1 - s0 < 40) continue;
+            const double h = 1.15, edge = 1.55;
+            V3 up = {0, h, 0}, dn = {0, -0.5, 0};
+            for (double s = s0; s < s1 - 0.01; s += 5) {
+                double a0, b0, a1, b1; gap(s, a0, b0); gap(s + 5, a1, b1);
+                Frame A = route_frame(rd, s), B = route_frame(rd, s + 5);
+                V3 l0 = A.p + A.r * (b0 + edge) - anchor, r0 = A.p + A.r * (a0 - edge) - anchor, l1 = B.p + B.r * (b1 + edge) - anchor, r1 = B.p + B.r * (a1 - edge) - anchor;
+                mb.quad(l0 + up, r0 + up, r1 + up, l1 + up, snow ? rgb(0.80, 0.81, 0.84) : timber);
+                mb.quad(l0 + dn, l0 + up, l1 + up, l1 + dn, scale(timber, 0.7)); mb.quad(r0 + up, r0 + dn, r1 + dn, r1 + up, scale(timber, 0.7));
+                if (s == s0) mb.quad(r0 + dn, l0 + dn, l0 + up, r0 + up, scale(timber, 0.6));
+                if (s + 5 > s1 - 0.01) mb.quad(l1 + dn, r1 + dn, r1 + up, l1 + up, scale(timber, 0.6));
+            }
+            double c0 = s0 + (s1 - s0) * 0.22, c1 = s1 - (s1 - s0) * 0.22;                 // canopy
+            for (double s = c0; s < c1 - 0.1; s += 5) {
+                double a0, b0, a1, b1; gap(s, a0, b0); gap(m_min(s + 5, c1), a1, b1);
+                Frame A = route_frame(rd, s), B = route_frame(rd, m_min(s + 5, c1));
+                double m0 = (a0 + b0) / 2, m1 = (a1 + b1) / 2, w0 = m_min((a0 - b0) / 2 - 1.3, 2.4), w1 = m_min((a1 - b1) / 2 - 1.3, 2.4);
+                V3 top = {0, h + 3.3, 0}, ridge = {0, h + 2.95, 0};                         // gull-wing: lowest along the middle
+                V3 l0 = A.p + A.r * (m0 - w0) - anchor + top, c0p = A.p + A.r * m0 - anchor + ridge, r0 = A.p + A.r * (m0 + w0) - anchor + top;
+                V3 l1 = B.p + B.r * (m1 - w1) - anchor + top, c1p = B.p + B.r * m1 - anchor + ridge, r1 = B.p + B.r * (m1 + w1) - anchor + top;
+                mb.quad(l0, c0p, c1p, l1, roof); mb.quad(c0p, r0, r1, c1p, roof); mb.quad(l0, l1, c1p, c0p, scale(roof, 0.6)); mb.quad(c0p, c1p, r1, r0, scale(roof, 0.6));
+                V3 post = A.p + A.r * m0 - anchor;
+                sbox(mb, post + V3{-0.09, h, -0.09}, post + V3{0.09, h + 2.95, 0.09}, rgb(0.22, 0.27, 0.24));
+            }
+            for (double s = s0 + 4; s < s1 - 2; s += 11) {                                 // lights: under the canopy, or lanterns in the open
+                double a2, b2; gap(s, a2, b2);
+                bool under = s > c0 && s < c1;
+                lamp(s, (a2 + b2) / 2 + (under ? 0.9 : 0), h, !under);
+            }
+            double a2, b2; gap(at, a2, b2);                                                 // the stairs down to the street, in a wooden enclosure
+            Frame F = route_frame(rd, at);
+            V3 o = F.p + F.r * ((a2 + b2) / 2) - anchor + V3{0, h, 0};
+            V3 x = F.r * 0.9, z = F.t * 3.0, y = {0, 2.3, 0};
+            Col board = rgb(0.38, 0.40, 0.34);
+            mb.quad(o - x - z, o - x + z, o - x + z + y, o - x - z + y, board); mb.quad(o + x + z, o + x - z, o + x - z + y, o + x + z + y, board);
+            mb.quad(o + x - z, o - x - z, o - x - z + y, o + x - z + y, scale(board, 0.9)); mb.quad(o - x - z + y, o - x + z + y, o + x + z + y, o + x - z + y, roof);
+        }
+    };
+    for (int i = 0; i < w.scene->nstations; i++)
+        if (w.scene->stations[i].kind == STATION_L || w.scene->stations[i].kind == STATION_L_STOP) islands(w.scene->stations[i].s);
     // Dempster Street: low platforms, a shelter, and the station building on the east side
     double e = route_length(rd);
     for (int i = 0; i < w.scene->nstations; i++) if (w.scene->stations[i].kind == STATION_MAIN) e = w.scene->stations[i].s + 10;
@@ -361,7 +410,7 @@ static void build_stations(const World& w) {
     Col weathered = rgb(0.40, 0.36, 0.30);
     for (int i = 0; i < sc.nstations; i++) {
         const SceneStation& st = sc.stations[i];
-        if (st.kind == STATION_MAIN) continue;
+        if (st.kind == STATION_MAIN || st.kind == STATION_L || st.kind == STATION_L_STOP) continue;
         if (st.kind == STATION_STOP) {                                            // a wayside stop: low platforms, a shelter, a few cars
             platform(st.s - 95, st.s + 8, 1.9, 5.0, 0.22, conc); platform(st.s - 95, st.s + 8, -TRACK_SPACING - 5.0, -TRACK_SPACING - 1.9, 0.22, conc);
             canopy(st.s - 60, st.s - 35, 3.6, 0.22);
@@ -378,6 +427,7 @@ static void build_stations(const World& w) {
         bool cut = st.kind == STATION_CUT;
         double a = cut ? st.s - 38 : st.s + 14, b = a + 76;
         platform(a, b, 1.65, 4.4, 1.05, weathered); platform(a, b, -TRACK_SPACING - 4.4, -TRACK_SPACING - 1.65, 1.05, weathered);
+        for (double q = a + 8; q < b - 4; q += 20) { lamp(q, 3.9, 1.05, true); lamp(q + 10, -TRACK_SPACING - 3.9, 1.05, true); }      // standing lanterns
         Frame fs = route_frame(rd, cut ? st.s : st.s + 30);
         if (cut) {
             // stairs from each platform up to the street bridge, and a small station house on the bridge
@@ -479,8 +529,11 @@ static void crossings_step(double dt) {
 static int station_marks(double* mark) {
     const SceneData& sc = *g->world.scene;
     int n = 0;
-    mark[n++] = TRAIN_LENGTH + 4;                                                 // Howard Street
-    for (int i = 0; i < sc.nstations && n < 8; i++) if (sc.stations[i].kind >= STATION_MAIN) mark[n++] = sc.stations[i].s;
+    for (int i = 0; i < sc.nstations && n < 8; i++) {
+        int k = sc.stations[i].kind;
+        if (k == STATION_MAIN || k == STATION_STOP) mark[n++] = sc.stations[i].s;
+        if (k == STATION_L_STOP) mark[n++] = sc.stations[i].s + 12;                // the 'L' stations are placed by the middle of their platforms
+    }
     if (g->train.dir < 0) for (int i = 0; i < n; i++) mark[i] -= 40;             // the other way, the front is at the platform's other end
     return n;
 }
@@ -500,13 +553,12 @@ static void build_head_beam() {
 
 void sim_configure(int from, int to, int year, int dayOfYear, double clockSeconds, double dstHours) {
     Train& t = g->train;
-    t.dir = 1; t.lat = 0;
+    t.dir = 1;
     double mark[8]; int n = station_marks(mark);
     from = from < 0 ? 0 : from >= n ? n - 1 : from; to = to < 0 ? 0 : to >= n ? n - 1 : to;
     if (to == from) to = from + 1 < n ? from + 1 : from - 1;
     g->from = from; g->to = to; g->year = year; g->dayOfYear = dayOfYear; g->clock = clockSeconds; g->dstHours = dstHours;
     t.dir = to > from ? 1 : -1;
-    t.lat = t.dir > 0 ? 0 : TRACK_SPACING;                                       // right-hand running: the other track coming back
     station_marks(mark);
     t.s = mark[from]; t.v = 0; t.lever = -1; t.emergency = false;
     g->stoppedAt = from + 1; g->stopsMade = 0; g->wasMoving = false;
@@ -532,15 +584,17 @@ void sim_init() {
     build_head_beam();
     g->traffic = traffic_create(g->world);
     train_build(g->meshes);
-    sim_configure(0, 99, 1950, 157, 9 * 3600, 1);                                      // Howard Street to the end of the line built, 9 a.m. on 6 June
+    sim_configure(0, 99, 1950, 157, 9 * 3600, 1);                                // Wilson Avenue to the end of the line built, 9 a.m. on 6 June
 }
+
+void sim_look(double yaw, double pitch) { g->lookYaw = yaw; g->lookPitch = m_clamp(pitch, -1.45, 1.45); }
 
 void sim_key(int key, int down) {
     if (key == KEY_POWER) g->keyPower = down != 0;
     if (key == KEY_BRAKE) g->keyBrake = down != 0;
     if (!down) return;
     if (key == KEY_EMERGENCY) { g->train.emergency = true; g->train.lever = -1; }
-    if (key == KEY_CAMERA) g->camera = (g->camera + 1) % CAM_COUNT;
+    if (key == KEY_CAMERA) { g->camera = (g->camera + 1) % CAM_COUNT; g->lookYaw = g->lookPitch = 0; }
     if (key == KEY_CONFIDENCE) { g->world.showConfidence = !g->world.showConfidence; world_reload(g->world); }
     if (key == KEY_RESET) sim_configure(g->from, g->to, g->year, g->dayOfYear, g->clock, g->dstHours);
 }
@@ -638,6 +692,13 @@ void sim_draw(int w, int h) {
     if (g->camMoon) look = eye + g->moon * 100.0;
     View v;
     V3 fwd = normalize(look - eye);
+    if (g->lookYaw != 0 || g->lookPitch != 0) {                                  // free look: turn about the vertical, then tilt
+        double hl = m_sqrt(fwd.x * fwd.x + fwd.z * fwd.z), c = m_cos(g->lookYaw), sn = m_sin(g->lookYaw);
+        V3 h = hl > 1e-6 ? V3{fwd.x / hl, 0, fwd.z / hl} : V3{0, 0, -1};
+        h = {h.x * c - h.z * sn, 0, h.x * sn + h.z * c};
+        double sp = m_clamp(fwd.y * m_cos(g->lookPitch) + hl * m_sin(g->lookPitch), -0.995, 0.995), cp = m_sqrt(1 - sp * sp);
+        fwd = {h.x * cp, sp, h.z * cp};
+    }
     v.eye = eye; v.r = normalize(cross(fwd, V3{0, 1, 0})); v.u = cross(v.r, fwd); v.b = fwd * -1.0;
 
     float env[ENV_FLOATS];
@@ -677,7 +738,7 @@ void sim_draw(int w, int h) {
         if (m_abs(sc.signals[i].s - t.s) > 2500) continue;
         Frame f = route_frame(rd, sc.signals[i].s);
         Placement p = {f.p + f.r * 2.9, f.r * -1.0, {0, 1, 0}, f.t * -1.0};      // on the right, facing the train
-        if (t.dir < 0) p = Placement{f.p + f.r * (-TRACK_SPACING - 2.9), f.r, {0, 1, 0}, f.t};
+        if (t.dir < 0) p = Placement{f.p + f.r * (route_left(rd, sc.signals[i].s) - 2.9), f.r, {0, 1, 0}, f.t};
         draw(v, g->blockSignal, p, false);
         draw(v, g->blockLamp[block_aspect(sc, i, t)], p, false, DRAW_GLOW);
     }
@@ -705,7 +766,7 @@ void sim_draw(int w, int h) {
             if (n < 128) items[n++] = {&g->meshes.cab, p, 0};
             continue;
         }
-        const Mesh& bm = t.s - t.dir * TRAIN_LENGTH / 2 < THIRD_RAIL_END ? g->meshes.bodyDown[i] : g->meshes.body[i];    // poles go up where the wire begins
+        const Mesh& bm = t.s - t.dir * TRAIN_LENGTH / 2 < third_rail_end() ? g->meshes.bodyDown[i] : g->meshes.body[i];    // poles go up where the wire begins
         draw(v, bm, p, false);
         if (n < 128) items[n++] = {&bm, p, length(p.o - eye)};   // glass sorts in front of ground decals
     }

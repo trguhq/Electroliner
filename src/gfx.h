@@ -5,12 +5,13 @@
 
 struct Vertex { float p[3]; float n[3]; u8 c[4]; };   // 28 bytes
 
-enum { DRAW_BLEND = 1, DRAW_SKY = 2, DRAW_GLOW = 4 };   // sky: unlit, no fog, no depth; glow: unlit, no fog
+enum { DRAW_BLEND = 1, DRAW_SKY = 2, DRAW_GLOW = 4 };   // sky: unlit, no fog, no depth; glow: unlit, no fog; glow and blend: fades out beyond 380 m
 
 // gfx_begin env: proj[16] sunCol[3] skyAmb[3] gndAmb[3] fogCol[3] fogDensity lit spare[2]  (32 floats)
 // lit: how far lamps have come on, 0 by day. In an opaque triangle a vertex's alpha is
 // not transparency but a lamp's threshold: the vertex glows warm once lit exceeds it
 // (0 = on from dusk to dawn, 1 = never). So windows light one by one as it gets dark.
+// A lamp whose colour is strongly red glows red (tail markers); any other glows warm white.
 const int ENV_FLOATS = 32, ENV_LIT = 29;
 // gfx_draw xf:   modelview[16] sunDirModel[3] upDirModel[3]                   (22 floats)
 // The modelview is built in double precision relative to the camera, so the

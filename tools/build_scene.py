@@ -19,11 +19,11 @@ import numpy as np
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SECTION = 200.0
 ROAD_REACH, BLD_REACH = 900.0, 420.0
+BLD_REACH_CITY = 260.0           # in the city the blocks beside the 'L' hide what lies behind them
 CUTOFF_YEAR = 1952
-BUILT_UP_BEFORE_S = 3300.0      # east of the North Shore Channel (Evanston, Chicago) the streets were built up by 1950
+BUILT_UP_BEFORE_HOWARD = 3300.0  # east of the North Shore Channel (Evanston, Chicago) the streets were built up by 1950
 ROADS = {'primary': (0, 15), 'primary_link': (0, 9), 'trunk': (0, 15), 'secondary': (1, 13), 'secondary_link': (1, 8),
          'tertiary': (2, 11), 'tertiary_link': (2, 8), 'residential': (3, 9), 'unclassified': (3, 9), 'living_street': (3, 8)}
-YELLOW_END = 7875.0     # where today's line ends, at Dempster Street: beyond it the track is gone
 NOT_IN_1950 = {'Searle Parkway'}      # no such street on the CERA track map
 HOUSE, FLAT, APARTMENT, STORE, INDUSTRIAL, GARAGE, CIVIC = range(7)
 TYPE_NAMES = ['house', 'flat', 'apartment', 'store', 'industrial', 'garage', 'civic']
@@ -32,6 +32,35 @@ meta = json.load(open(os.path.join(ROOT, 'build/route_meta.json')))
 line = np.load(os.path.join(ROOT, 'build/route_line.npy'))           # x east, z south at each station
 STEP = meta['step']; L = (len(line) - 1) * STEP
 NSEC = int(L / SECTION) + 1
+HOWARD = meta['howard']                 # distances along the Skokie Valley line are counted from here
+YELLOW_END = HOWARD + 7875.0            # where today's line ends, at Dempster Street: beyond it the track is gone
+BUILT_UP_BEFORE_S = HOWARD + BUILT_UP_BEFORE_HOWARD
+tracks = np.load(os.path.join(ROOT, 'build/route_tracks.npy'))      # per station: three other tracks (1000 = none), the southbound line
+tleft = np.minimum(tracks[:, 3], np.where(tracks[:, :3] < 900, tracks[:, :3], 0).min(1))
+tan_ = np.gradient(line, axis=0); tan_ /= np.linalg.norm(tan_, axis=1)[:, None]
+def on_railway(pts, margin):
+    """is each (x, z) within margin of the tracks: between the leftmost track and ours"""
+    pts = np.asarray(pts, float).reshape(-1, 2)
+    s, d = locate(pts)
+    k = np.clip((s / STEP).astype(int), 0, len(line) - 1)
+    rel = pts - line[k]
+    lat = rel[:, 0] * -tan_[k, 1] + rel[:, 1] * tan_[k, 0]             # to the right of the track (x east, z south)
+    return (lat > tleft[k] - margin) & (lat < margin) & (np.abs(rel[:, 0] * tan_[k, 0] + rel[:, 1] * tan_[k, 1]) < 12)
+class Near:
+    """points bucketed on a grid, to ask how close the nearest one is (within one cell)"""
+    def __init__(self, pts, cell):
+        self.c = cell; self.pts = np.asarray(pts, float).reshape(-1, 2); self.d = {}
+        for i, k in enumerate(map(tuple, np.floor(self.pts / cell).astype(np.int64))): self.d.setdefault(k, []).append(i)
+        self.d = {k: np.array(v) for k, v in self.d.items()}
+    def dist(self, q):
+        q = np.asarray(q, float).reshape(-1, 2); out = np.full(len(q), 1e9)
+        kq = np.floor(q / self.c).astype(np.int64)
+        for i in range(len(q)):
+            for dx in (-1, 0, 1):
+                for dz in (-1, 0, 1):
+                    idx = self.d.get((kq[i, 0] + dx, kq[i, 1] + dz))
+                    if idx is not None: out[i] = min(out[i], ((self.pts[idx] - q[i]) ** 2).sum(1).min())
+        return np.sqrt(out)
 coslat = math.cos(math.radians(meta['lat0']))
 def proj(lat, lon):
     return (math.radians(lon - meta['lon0']) * meta['RN'] * coslat, -math.radians(lat - meta['lat0']) * meta['RM'])
@@ -151,11 +180,15 @@ for name, kind in (('Ridge Avenue', 0), ('Asbury Avenue', 0), ('Dodge Avenue', 1
     if s is not None: stations.append((s, kind, name))
 st = {n: s for s, k, n in stations}
 stations += [(YELLOW_END - 10, 2, 'Dempster Street'), (L - 10, 3, 'Harmswoods')]       # open in 1950: kind 2 a principal station, 3 a wayside stop
+# the 'L' stations between Wilson and Howard, all open in 1950: kind 4 one the North Shore trains ran past, 5 one they called at
+LNAME = {'Wilson': 'Wilson Avenue', 'Howard': 'Howard Street', 'Morse': 'Morse Avenue'}
+stations += [(s_, 5 if n_ in ('Wilson', 'Howard') else 4, LNAME.get(n_, n_)) for n_, s_ in meta['l_stations']]
+stations.sort()
 # odd numbers taken as ours (northbound); placed beside the map's symbols
-signals = [(170, 89)]
+signals = [(HOWARD + 170, 89)]
 for name, off, num in (('Ridge Avenue', -70, 93), ('Asbury Avenue', -70, 95), ('Dodge Avenue', -90, 101), (None, 2940, 107), ('Crawford Avenue', 160, 115),
                        ('Kostner Avenue', 130, 121), ('Oakton Street', 130, 127), ('Main Street', 110, 131)):
-    if name is None: signals.append((off, num))
+    if name is None: signals.append((HOWARD + off, num))
     elif name in st: signals.append((st[name] + off, num))
 
 # ---- grade crossings: where a road meets our track on the level ----
@@ -227,12 +260,14 @@ for w in ways.values():
     cands.append(w)
 cen = np.array([w['xz'][:-1].mean(0) for w in cands])
 bs, bd = locate(cen)
+brail = on_railway(cen, 9.0)                 # today's map has buildings where the tracks and yards of 1950 lay
 rows = []; blds = []
-for w, c, s, d in zip(cands, cen, bs, bd):
-    if d > BLD_REACH: continue
+for w, c, s, d, onr in zip(cands, cen, bs, bd, brail):
+    if d > (BLD_REACH if s > HOWARD else BLD_REACH_CITY) or onr: continue
     t = w['tags']; bt = t['building']
     p = simplify(w['xz'][:-1])
     if len(p) < 3 or len(p) > 48: continue
+    if on_railway(p, 5.0).any() or on_railway((p + np.roll(p, -1, axis=0)) / 2, 5.0).any(): continue      # any part of it on the tracks
     area = poly_area(p)
     if area < 14: continue
     k = int(((pxz - c) ** 2).sum(1).argmin()); pdist = float(np.linalg.norm(pxz[k] - c))
@@ -277,13 +312,8 @@ blds.sort(key=lambda b: b[0])
 
 # ---- trees: street trees where the street is built up, and some in the yards ----
 rng = np.random.default_rng(1950)
-bcen = np.array([b[7].mean(0) for b in blds if b[1] != GARAGE])
-def built_up(pts, reach):
-    out = np.zeros(len(pts), bool)
-    for a in range(0, len(pts), 4000):
-        q = pts[a:a + 4000]
-        out[a:a + 4000] = (((q[:, None, :] - bcen[None, :, :]) ** 2).sum(-1).min(1) < reach * reach)
-    return out
+bcen = Near(np.array([b[7].mean(0) for b in blds if b[1] != GARAGE]), 45.0)
+def built_up(pts, reach): return bcen.dist(pts) < reach
 cand = []
 for sec, kind, flags, width, p in roads:
     if kind < 2 or flags: continue
@@ -302,14 +332,11 @@ for b in blds:
         cand.append((c[0] + r * math.cos(ang), c[1] + r * math.sin(ang), rng.uniform(7, 15)))
 cand = np.array(cand)
 ts, td = locate(cand[:, :2])
-keep = built_up(cand[:, :2], 42) & (td > 13) & (td < 430)
+near_line = (td < 430) & ~on_railway(cand[:, :2], 9.0) & ((ts > HOWARD) | (td < BLD_REACH_CITY + 20))
+keep = near_line.copy(); keep[near_line] = built_up(cand[near_line, :2], 42)
 # not inside a building: clear of every footprint corner by 2.5 m
-allpts = np.vstack([b[7] for b in blds])
-clear = np.ones(len(cand), bool)
-for a in range(0, len(cand), 2000):
-    q = cand[a:a + 2000, :2]
-    clear[a:a + 2000] = (((q[:, None, :] - allpts[None, :, :]) ** 2).sum(-1).min(1) > 2.5 ** 2)
-keep &= clear
+allpts = Near(np.vstack([b[7] for b in blds] + [(b[7] + np.roll(b[7], -1, axis=0)) / 2 for b in blds]), 6.0)
+keep[keep] = allpts.dist(cand[keep, :2]) > 2.5
 trees = sorted((sec_of(s), x, z, int(h * 2), int(rng.integers(0, 256))) for (x, z, h), s, k in zip(cand, ts, keep) if k)
 
 # ---- parking lots beside the larger shops, works and public buildings, where the ground is clear ----
@@ -325,7 +352,7 @@ def obb(p):
 fp = []
 for b in blds:
     q = b[7]; fp += [q, (q + np.roll(q, -1, axis=0)) / 2]
-fp = np.vstack(fp)
+fp = Near(np.vstack(fp), 6.0)
 rp = []; rw = []
 for sec, kind, flags, width, p in roads:
     for a, b2 in zip(p[:-1], p[1:]):
@@ -345,12 +372,12 @@ for b in blds:
         c = ax * (lo + hi) / 2 + ay * (edge + sign * (depth / 2 + 1.5))
         us = np.arange(-length / 2, length / 2 + 0.1, 3.5); vs = np.arange(-depth / 2, depth / 2 + 0.1, 3.5)
         g = np.array([c + ax * u + ay * v for u in us for v in vs])
-        if (((g[:, None, :] - fp[None, :, :]) ** 2).sum(-1).min(1) < 2.0 ** 2).any(): continue
+        if (fp.dist(g) < 2.0).any(): continue
         near = rp[(np.abs(rp - c).max(1) < 60)]; nw = rw[(np.abs(rp - c).max(1) < 60)]
         if len(near) and (np.sqrt(((g[:, None, :] - near[None, :, :]) ** 2).sum(-1)) < nw[None, :]).any(): continue
         if len(taken) and (((g[:, None, :] - taken[None, :, :]) ** 2).sum(-1).min(1) < 3.0 ** 2).any(): continue
         ls, ld = locate(g)
-        if ld.min() < 16: continue
+        if ld.min() < 16 or on_railway(g, 10.0).any(): continue
         taken = np.vstack([taken, g])
         lots.append((sec_of(locate(c)[0][0]), c[0], c[1], ax[0], ax[1], length / 2, depth / 2, int(length / 2.9 * rng.uniform(0.2, 0.6)), int(rng.integers(0, 256))))
         break

@@ -5,6 +5,25 @@ struct ProfPt { double x, y; Col c; };
 // Sweep a cross-section along the track. Profile points run left to right across
 // the top, so each segment's normal faces up/outward. mode: 0 everywhere,
 // 1 skip bridges, 2 bridges only.
+// The lateral a sweep is centred on, when it follows a track that is not ours (null: our own line).
+typedef double (*LatFn)(const RouteData&, double);
+static LatFn SWEEP_LAT = nullptr;
+static double lat_trk0(const RouteData& rd, double s) { return route_track(rd, s, 0); }
+static double lat_trk1(const RouteData& rd, double s) { return route_track(rd, s, 1); }
+static double lat_trk2(const RouteData& rd, double s) { return route_track(rd, s, 2); }
+static const LatFn LAT_TRK[ROUTE_TRACKS] = {lat_trk0, lat_trk1, lat_trk2};
+static double lat_left(const RouteData& rd, double s) { return route_left(rd, s); }
+// midway between track k and the one to its right
+static double mid_of(const RouteData& rd, double s, int k) {
+    double a = route_track(rd, s, k), b = 0;
+    if (a >= TRACK_ABSENT) return a;
+    for (int j = k - 1; j >= 0; j--) { double t = route_track(rd, s, j); if (t < TRACK_ABSENT) { b = t; break; } }
+    return (a + b) / 2;
+}
+static double lat_mid0(const RouteData& rd, double s) { return mid_of(rd, s, 0); }
+static double lat_mid1(const RouteData& rd, double s) { return mid_of(rd, s, 1); }
+static double lat_mid2(const RouteData& rd, double s) { return mid_of(rd, s, 2); }
+static const LatFn LAT_MID[ROUTE_TRACKS] = {lat_mid0, lat_mid1, lat_mid2};
 static void sweep(MeshBuilder& mb, const RouteData& rd, V3 anchor, double s0, double s1, double step,
                   double lat, const ProfPt* p, int n, bool blend, double noise, int mode) {
     int steps = (int)((s1 - s0) / step + 0.5);
@@ -14,6 +33,11 @@ static void sweep(MeshBuilder& mb, const RouteData& rd, V3 anchor, double s0, do
         for (int j = 0; j <= steps; j++) {
             double s = s0 + j * step;
             Frame f = route_frame(rd, s);
+            if (SWEEP_LAT) {
+                double off = SWEEP_LAT(rd, s);
+                if (off >= TRACK_ABSENT) { havePrev = false; continue; }
+                f.p = f.p + f.r * off;
+            }
             V3 nrm = normalize(f.r * -dy + f.u * dx);
             int sj = (int)m_floor(s / step + 0.5);
             double k0 = 1 + noise * (hash2(sj, k * 7 + (int)(lat * 10)) - 0.5);
@@ -32,7 +56,16 @@ static void sweep(MeshBuilder& mb, const RouteData& rd, V3 anchor, double s0, do
     }
 }
 
-const double FORM_L = -TRACK_SPACING - 2.7, FORM_R = 2.7;   // formation edges
+const double FORM_R = 2.7;                                  // formation edges: right of our track, and left of the leftmost
+static double form_l(const RouteData& rd, double s) { return route_left(rd, s) - 2.7; }
+// South of Howard the 'L' runs on solid fill between concrete retaining walls (ASSUMED
+// continuous wherever the fill stands two metres or more above the ground beside it).
+const double WALL_OUT = 1.25;                               // wall face beyond the formation edge
+static bool walled(const RouteData& rd, double s, int side) {
+    if (s > ROUTE_HOWARD - 70) return false;
+    int half = rd.noffs / 2;
+    return route_frame(rd, s).p.y - 0.55 - route_ground(rd, s, side > 0 ? half : half - 1) > 2.0;
+}
 const double FORM_DROP = 0.55;                              // top of rail down to formation
 const double RAIL_H = 0.17, TIE_H = 0.18;
 
@@ -40,12 +73,15 @@ const double RAIL_H = 0.17, TIE_H = 0.18;
 // grid's surface at the outer edges (so the two meet), surveyed offsets inside, and
 // the formation under the tracks.
 enum { COL_GRID = -3, COL_FORM_R = -2, COL_FORM_L = -1 };
-static int strip_cols(const RouteData& rd, double* lat, int* src) {
+static int strip_cols(const RouteData& rd, double s, double* lat, int* src) {
     int half = rd.noffs / 2, c = 0;
+    double fl = form_l(rd, s), widen = -route_left(rd, s) - TRACK_SPACING;      // the left side starts further out where there are more tracks
     lat[c] = -STRIP_HALF; src[c++] = COL_GRID; lat[c] = -60; src[c++] = COL_GRID;
-    for (int k = 0; k < half; k++) { lat[c] = rd.offs[k]; src[c++] = k; }
-    lat[c] = FORM_L; src[c++] = COL_FORM_L; lat[c] = FORM_R; src[c++] = COL_FORM_R;
+    for (int k = 0; k < half; k++) { lat[c] = rd.offs[k] - widen; src[c++] = k; }
+    if (walled(rd, s, -1)) lat[c - 1] = fl - WALL_OUT + 0.05;                    // the ground at the foot of the wall
+    lat[c] = fl; src[c++] = COL_FORM_L; lat[c] = FORM_R; src[c++] = COL_FORM_R;
     for (int k = half; k < rd.noffs; k++) { lat[c] = rd.offs[k]; src[c++] = k; }
+    if (walled(rd, s, 1)) lat[c - (rd.noffs - half)] = FORM_R + WALL_OUT - 0.05;
     lat[c] = 60; src[c++] = COL_GRID; lat[c] = STRIP_HALF; src[c++] = COL_GRID;
     return c;
 }
@@ -54,10 +90,10 @@ static int strip_cols(const RouteData& rd, double* lat, int* src) {
 // line, u runs along the wall, and step is where the ground behind steps down, set back
 // far enough that no earth stands in front of the slanted wall.
 struct Abut { double face, step; V3 u; };
-static Abut ABUTS[24][2];
+static Abut ABUTS[64][2];
 static void abut_init(const World& w) {
     const RouteData& rd = *w.route; const SceneData& sc = *w.scene;
-    for (int i = 0; i < rd.nspans && i < 24; i++) {
+    for (int i = 0; i < rd.nspans && i < 64; i++) {
         const RouteSpan& sp = rd.spans[i];
         Frame f0 = route_frame(rd, sp.s0), f1 = route_frame(rd, sp.s1);
         V3 u = route_frame(rd, (sp.s0 + sp.s1) / 2).r; double best = 0;
@@ -80,7 +116,7 @@ static void abut_init(const World& w) {
             if (dot(ue, f.r) < 0) ue = ue * -1.0;
             double ur = dot(ue, f.r), ut = dot(ue, f.t);
             if (ur < 0.64) { ue = f.r; ur = 1; ut = 0; }                          // more than 50 degrees off square: build it square
-            double shift = m_abs(ut / ur) * (TRACK_SPACING + 4.5) + (ut != 0 ? 0.3 : 0);
+            double shift = m_abs(ut / ur) * (-route_left(rd, e ? sp.s1 : sp.s0) + 4.5) + (ut != 0 ? 0.3 : 0);
             ABUTS[i][e] = {e ? sp.s1 : sp.s0, (e ? sp.s1 : sp.s0) + (e ? shift : -shift), ue};
         }
     }
@@ -88,7 +124,7 @@ static void abut_init(const World& w) {
 // 1 inside a railway bridge, where the ground under the track is the ground below; 0 on
 // the embankment. The step between is hidden behind the abutment.
 static double under_bridge(const RouteData& rd, double s) {
-    for (int i = 0; i < rd.nspans && i < 24; i++)
+    for (int i = 0; i < rd.nspans && i < 64; i++)
         if (rd.spans[i].kind == SPAN_BRIDGE && s > ABUTS[i][0].step && s < ABUTS[i][1].step) return 1;
     return 0;
 }
@@ -97,12 +133,12 @@ static double strip_col_height(const RouteData& rd, const Frame& f, double s, do
     if (src >= 0) return route_ground(rd, s, src);
     int half = rd.noffs / 2;
     double gl = route_ground(rd, s, half - 1), gr = route_ground(rd, s, half), w = under_bridge(rd, s);
-    double t = (lat - rd.offs[half - 1]) / (rd.offs[half] - rd.offs[half - 1]);
+    double t = m_clamp((lat - form_l(rd, s)) / (FORM_R - form_l(rd, s)), 0, 1);
     return (f.p.y - FORM_DROP) * (1 - w) + (gl + (gr - gl) * t) * w;
 }
 static double strip_height(const RouteData& rd, double s, double lat) {
     double l[32]; int src[32];
-    int n = strip_cols(rd, l, src);
+    int n = strip_cols(rd, s, l, src);
     Frame f = route_frame(rd, s);
     for (int i = 0; i + 1 < n; i++)
         if (lat <= l[i + 1] || i == n - 2) {
@@ -121,7 +157,7 @@ double world_ground(const RouteData& rd, double x, double z) {
 }
 
 // lawn in the built-up east, drier open prairie west of the channel
-static double prairie(double s) { double t = m_clamp((s - 3300) / 500, 0, 1); return t * t * (3 - 2 * t); }
+static double prairie(double s) { double t = m_clamp((s - ROUTE_HOWARD - 3300) / 500, 0, 1); return t * t * (3 - 2 * t); }
 static Season SE = {LEAF_FULL, false, 1.0};
 // Bare trees to about 20 April, new leaf to the end of May, colour from late September,
 // bare again from early November; snow lying from mid December to early March.
@@ -152,7 +188,7 @@ static double cut_ground(const Vec<RoadCut>& cuts, double x, double z, double y)
 static void build_terrain(MeshBuilder& mb, const RouteData& rd, V3 anchor, double s0, const Vec<RoadCut>& cuts) {
     const int NJ = (int)(SECTION_LEN / 10);
     double lat[32]; int src[32];
-    const int NC = strip_cols(rd, lat, src);
+    const int NC = strip_cols(rd, s0, lat, src);
     // Rows across the strip every 10 m, with one extra each end so normals match across
     // section joins. At an abutment's face the row is doubled, a hair either side, so the
     // ground steps straight down behind the wall instead of sloping out under the bridge.
@@ -177,6 +213,7 @@ static void build_terrain(MeshBuilder& mb, const RouteData& rd, V3 anchor, doubl
         double s = rows[j];
         Frame f = route_frame(rd, s);
         bool under = under_bridge(rd, s) > 0;
+        strip_cols(rd, s, lat, src);
         for (int i = 0; i < NC; i++) {
             V3 p = f.p + f.r * lat[i];
             p.y = strip_col_height(rd, f, s, lat[i], src[i]);
@@ -213,8 +250,10 @@ static void build_terrain(MeshBuilder& mb, const RouteData& rd, V3 anchor, doubl
     el_free(P);
 }
 
-static void build_track(MeshBuilder& mb, const RouteData& rd, V3 anchor, double s0, double lat, int seed) {
-    double s1 = s0 + SECTION_LEN;
+static void build_track(MeshBuilder& mb, const RouteData& rd, V3 anchor, double s0, LatFn latf, int seed) {
+    double s1 = s0 + SECTION_LEN, lat = 0;
+    if (latf && latf(rd, s0) >= TRACK_ABSENT && latf(rd, s1) >= TRACK_ABSENT && latf(rd, (s0 + s1) / 2) >= TRACK_ABSENT) return;
+    SWEEP_LAT = latf;
     Col bal = rgb(0.50, 0.48, 0.45), balLo = rgb(0.43, 0.41, 0.38);
     double top = -RAIL_H - 0.03;
     ProfPt ballast[] = {{-2.35, -FORM_DROP + 0.01, balLo}, {-1.5, top, bal}, {1.5, top, bal}, {2.35, -FORM_DROP + 0.01, balLo}};
@@ -246,6 +285,7 @@ static void build_track(MeshBuilder& mb, const RouteData& rd, V3 anchor, double 
     int i0 = (int)m_floor(s0 / pitch) + 1, i1 = (int)m_floor(s1 / pitch);
     for (int i = i0; i <= i1; i++) {
         Frame f = route_frame(rd, i * pitch);
+        if (latf) { lat = latf(rd, i * pitch); if (lat >= TRACK_ABSENT) continue; }
         double h = hash2(i, seed);
         Col c = rgb(0.25 + 0.08 * h, 0.19 + 0.06 * h, 0.14 + 0.04 * h);
         V3 o = f.p + f.r * lat - anchor + f.u * -RAIL_H;
@@ -255,6 +295,7 @@ static void build_track(MeshBuilder& mb, const RouteData& rd, V3 anchor, double 
         mb.quad(o - l - w + d, o + l - w + d, o + l - w, o - l - w, cs);
         mb.quad(o + l + w + d, o - l + w + d, o - l + w, o + l + w, cs);
     }
+    SWEEP_LAT = nullptr;
 }
 
 // ---- roads ----
@@ -276,7 +317,7 @@ static double road_adjust(const World& w, double x, double z, double g) {
         if ((x - c.x) * (x - c.x) + (z - c.z) * (z - c.z) > 40 * 40) continue;
         double s, lat;
         route_locate(rd, x, z, s, lat);
-        double out = lat > FORM_R + 2 ? lat - FORM_R - 2 : lat < FORM_L - 2 ? FORM_L - 2 - lat : 0;
+        double fl = form_l(rd, s), out = lat > FORM_R + 2 ? lat - FORM_R - 2 : lat < fl - 2 ? fl - 2 - lat : 0;
         double k = 1 - m_clamp(out / 16, 0, 1);
         k = k * k * (3 - 2 * k);
         g = g + (route_frame(rd, s).p.y - 0.13 - g) * k;
@@ -325,7 +366,8 @@ static void ribbon(MeshBuilder& mb, const V3* p, int n, double width, double lif
         prev = a; pl = l; pr = rr;
     }
 }
-const double STREET_ABUT_R = 6.4, STREET_ABUT_L = -TRACK_SPACING - 6.4;     // faces of a street bridge's abutments, clear of the platforms
+const double STREET_ABUT_R = 6.4;     // faces of a street bridge's abutments, clear of the platforms
+static double street_abut_l(const RouteData& rd, double s) { return route_left(rd, s) - 6.4; }
 // A street is graded: its height is the ground's, evened out along its length (the
 // ends of each piece are held so pieces meet), then brought to rails or bridge deck.
 // Fills pts (and drop: how far the sides must close down below the surface).
@@ -367,7 +409,7 @@ static bool road_points(const World& w, const SceneRoad& road, Vec<V3>& pts, Vec
         for (int k = -2; k <= 2; k++) { V3 e = pts[i] + across * (hw * k / 2 + (k == 2 ? 1.5 : k == -2 ? -1.5 : 0)); low = m_min(low, world_ground(rd, e.x, e.z)); }
         double above = pts[i].y - low;
         // over the track the deck is open between the abutments and filled solid outside them
-        bool open = overTrack && ts >= 0 && lat < STREET_ABUT_R && lat > STREET_ABUT_L && above > 2.0;
+        bool open = overTrack && ts >= 0 && lat < STREET_ABUT_R && lat > street_abut_l(rd, ts) && above > 2.0;
         drop.push(open || (bridge && !overTrack) ? 0.9 : above > 0.3 ? above + 1.5 : 0);
     }
     return true;
@@ -434,7 +476,7 @@ static void street_lamps(MeshBuilder& mb, MeshBuilder& lt, const World& w, int i
             V3 c = pts[i - 1] + (pts[i] - pts[i - 1]) * ((next - run) / len);
             if (!populated(w, idx, c.x, c.z)) continue;
             double ts, tlat; route_locate(*w.route, c.x, c.z, ts, tlat);
-            if (tlat > -TRACK_SPACING - 9 && tlat < 9) continue;                 // not on the railway
+            if (tlat > route_left(*w.route, ts) - 9 && tlat < 9) continue;         // not on the railway
             V3 rt = normalize(cross(d, V3{0, 1, 0})) * (double)side, o = c + rt * (road.width / 2 + 0.7) - anchor;
             post(mb, o, 6.4, 0.13, iron);
             V3 head = o + V3{0, 6.3, 0} - rt * 1.5;
@@ -592,13 +634,15 @@ static void beam(MeshBuilder& mb, V3 a, V3 b, double h, double w, Col c) {
 static void build_fixtures(MeshBuilder& mb, const RouteData& rd, V3 anchor, double s0) {
     double s1 = s0 + SECTION_LEN;
     Col steel = rgb(0.30, 0.32, 0.33), copper = rgb(0.24, 0.20, 0.16), wood = rgb(0.30, 0.24, 0.18), rust = rgb(0.36, 0.25, 0.19);
-    if (s0 < THIRD_RAIL_END) {
+    if (s0 < third_rail_end()) {
         // third rail outside each track (CTA practice: uncovered, beside the running rail)
-        for (int k = 0; k < 2; k++) {
-            double x = k ? -1.02 : 1.02, lat = k ? -TRACK_SPACING : 0;
+        for (int k = -1; k < ROUTE_TRACKS; k++) {
+            double x = k < 0 ? 1.02 : -1.02, lat = 0;
+            SWEEP_LAT = k < 0 ? nullptr : LAT_TRK[k];
             ProfPt tr[] = {{x - 0.045, 0.03, rust}, {x - 0.045, 0.17, rust}, {x - 0.045, 0.17, rgb(0.55, 0.55, 0.57)}, {x + 0.045, 0.17, rgb(0.55, 0.55, 0.57)}, {x + 0.045, 0.17, rust}, {x + 0.045, 0.03, rust}};
             sweep(mb, rd, anchor, s0, s1, 5, lat, tr, 2, false, 0, 0); sweep(mb, rd, anchor, s0, s1, 5, lat, tr + 2, 2, false, 0, 0); sweep(mb, rd, anchor, s0, s1, 5, lat, tr + 4, 2, false, 0, 0);
         }
+        SWEEP_LAT = nullptr;
     } else {
         // overhead: a steel bridge across both tracks every 45 m, messenger and contact wire over each track
         const double span = 45, latR = 3.5, latL = -TRACK_SPACING - 3.5;
@@ -611,9 +655,9 @@ static void build_fixtures(MeshBuilder& mb, const RouteData& rd, V3 anchor, doub
                 post(mb, b, WIRE_HEIGHT + 2.2, 0.11, steel);
             }
             beam(mb, f.p + f.r * latL - anchor + V3{0, WIRE_HEIGHT + 1.15, 0}, f.p + f.r * latR - anchor + V3{0, WIRE_HEIGHT + 1.15, 0}, 0.12, 0.08, steel);
-            if (s - span < s0 - 1e-6 && s0 > THIRD_RAIL_END) {}                 // wires from the bridge behind belong to this section too
+            if (s - span < s0 - 1e-6 && s0 > third_rail_end()) {}                 // wires from the bridge behind belong to this section too
             Frame g = route_frame(rd, s - span);
-            if (s - span < THIRD_RAIL_END - 1) continue;
+            if (s - span < third_rail_end() - 1) continue;
             for (double lat : tracks) {
                 const int N = 6; V3 pm = {}, pc = {};
                 for (int k = 0; k <= N; k++) {
@@ -634,8 +678,8 @@ static void build_fixtures(MeshBuilder& mb, const RouteData& rd, V3 anchor, doub
     const double pspan = 40;
     auto poleAt = [&](double s, V3& base, V3& right) {
         Frame f = route_frame(rd, s);
-        bool onBridge = route_bridge_weight(rd, s, 0) > 0;
-        double lat = onBridge ? -TRACK_SPACING - 3.0 : -TRACK_SPACING - 9.5;
+        bool onBridge = route_bridge_weight(rd, s, 0) > 0 || walled(rd, s, -1);       // on a bridge or behind a wall the poles stand at the edge of the tracks
+        double lat = onBridge ? route_left(rd, s) - 3.0 : route_left(rd, s) - 9.5;
         base = f.p + f.r * lat; right = f.r;
         base.y = onBridge ? f.p.y - 1.0 : strip_height(rd, s, lat) - 0.5;
         return onBridge ? f.p.y + 8.0 - base.y : 9.0;
@@ -656,12 +700,13 @@ static void build_fixtures(MeshBuilder& mb, const RouteData& rd, V3 anchor, doub
     }
     // railway bridges: plate girders outside and between the tracks, on concrete piers and abutments
     Col girder = rgb(0.16, 0.17, 0.18), conc = rgb(0.58, 0.57, 0.53);
-    const double gx[3] = {2.3, -TRACK_SPACING / 2, -TRACK_SPACING - 2.3};
-    for (int k = 0; k < 3; k++) {
-        double top = k == 1 ? -0.35 : 1.1;
-        ProfPt g[] = {{gx[k] - 0.13, -2.0, girder}, {gx[k] - 0.13, top, girder}, {gx[k] - 0.13, top, scale(girder, 1.3)}, {gx[k] + 0.13, top, scale(girder, 1.3)}, {gx[k] + 0.13, top, girder}, {gx[k] + 0.13, -2.0, girder}};
+    for (int k = 0; k < 2 + ROUTE_TRACKS; k++) {                                  // outside on the right, outside on the left, and between each pair of tracks
+        double x = k == 0 ? 2.3 : k == 1 ? -2.3 : 0, top = k < 2 ? 1.1 : -0.35;
+        SWEEP_LAT = k == 0 ? nullptr : k == 1 ? lat_left : LAT_MID[k - 2];
+        ProfPt g[] = {{x - 0.13, -2.0, girder}, {x - 0.13, top, girder}, {x - 0.13, top, scale(girder, 1.3)}, {x + 0.13, top, scale(girder, 1.3)}, {x + 0.13, top, girder}, {x + 0.13, -2.0, girder}};
         sweep(mb, rd, anchor, s0, s1, 5, 0, g, 2, false, 0, 2); sweep(mb, rd, anchor, s0, s1, 5, 0, g + 2, 2, false, 0, 2); sweep(mb, rd, anchor, s0, s1, 5, 0, g + 4, 2, false, 0, 2);
     }
+    SWEEP_LAT = nullptr;
     for (int i = 0; i < rd.nspans; i++) {
         const RouteSpan& sp = rd.spans[i];
         if (sp.kind != SPAN_BRIDGE) continue;
@@ -673,9 +718,9 @@ static void build_fixtures(MeshBuilder& mb, const RouteData& rd, V3 anchor, doub
             double s = sp.s0 + (sp.s1 - sp.s0) * k / n;
             if (s <= s0 || s > s1) continue;
             Frame f = route_frame(rd, s);
-            double y1 = f.p.y - (endp ? 0.5 : 2.0), y0 = m_min(m_min(route_ground(rd, s, rd.noffs / 2 - 1), route_ground(rd, s, rd.noffs / 2)), m_min(strip_height(rd, s, -TRACK_SPACING - 8), strip_height(rd, s, 8))) - 1.5;
+            double y1 = f.p.y - (endp ? 0.5 : 2.0), y0 = m_min(m_min(route_ground(rd, s, rd.noffs / 2 - 1), route_ground(rd, s, rd.noffs / 2)), m_min(strip_height(rd, s, route_left(rd, s) - 8), strip_height(rd, s, 8))) - 1.5;
             if (y0 > y1 - 0.5) y0 = y1 - 0.5;
-            V3 c = f.p - anchor, l = f.r * (-TRACK_SPACING - (endp ? 4.2 : 3.0)), r = f.r * (endp ? 4.2 : 3.0), t = f.t * half;
+            V3 c = f.p - anchor, l = f.r * (route_left(rd, s) - (endp ? 4.2 : 3.0)), r = f.r * (endp ? 4.2 : 3.0), t = f.t * half;
             V3 q[4] = {c + l - t, c + r - t, c + r + t, c + l + t};
             for (int e = 0; e < 4; e++) {
                 V3 a = q[e], b = q[(e + 1) % 4];
@@ -684,6 +729,34 @@ static void build_fixtures(MeshBuilder& mb, const RouteData& rd, V3 anchor, doub
             }
         }
     }
+}
+
+// ---- retaining walls ----
+// The walls either side of the 'L' embankment: mass concrete, vertical, with a coping at
+// the level of the tracks and a pipe railing above.
+static void retaining_walls(MeshBuilder& mb, const RouteData& rd, V3 anchor, double s0) {
+    const Col conc = {168, 163, 150, 255}, cope = {186, 182, 170, 255}, iron = {52, 56, 56, 255};
+    int half = rd.noffs / 2;
+    for (int side = -1; side <= 1; side += 2)
+        for (int j = 0; j < (int)(SECTION_LEN / 10); j++) {
+            double a = s0 + j * 10.0, b = a + 10.0;
+            if (!walled(rd, a, side) || !walled(rd, b, side)) continue;
+            if (under_bridge(rd, a + 0.5) > 0 && under_bridge(rd, b - 0.5) > 0) continue;       // open under the bridges
+            Frame fa = route_frame(rd, a), fb = route_frame(rd, b);
+            double la = side > 0 ? FORM_R + WALL_OUT : form_l(rd, a) - WALL_OUT, lb = side > 0 ? FORM_R + WALL_OUT : form_l(rd, b) - WALL_OUT;
+            V3 pa = fa.p + fa.r * la - anchor, pb = fb.p + fb.r * lb - anchor;
+            double ta = fa.p.y - 0.30 - anchor.y, tb = fb.p.y - 0.30 - anchor.y;
+            double ga = m_min(route_ground(rd, a, side > 0 ? half : half - 1), route_ground(rd, b, side > 0 ? half : half - 1)) - 2.5 - anchor.y;
+            V3 a0 = pa, b0 = pb, a1 = pa, b1 = pb; a0.y = b0.y = ga; a1.y = ta; b1.y = tb;
+            double h = 0.92 + 0.12 * hash2((int)(a / 10), side + 5);                             // pour to pour, the concrete weathers differently
+            if (side > 0) mb.quad(b0, a0, a1, b1, scale(conc, h)); else mb.quad(a0, b0, b1, a1, scale(conc, h));
+            V3 in = (side > 0 ? fa.r : fa.r * -1.0) * -0.5, up = {0, 0.28, 0}, out = (side > 0 ? fa.r : fa.r * -1.0) * 0.07;
+            if (side > 0) { mb.quad(b1 + out, a1 + out, a1 + out + up, b1 + out + up, cope); mb.quad(a1 + out + up, a1 + in + up, b1 + in + up, b1 + out + up, cope); }
+            else { mb.quad(a1 + out, b1 + out, b1 + out + up, a1 + out + up, cope); mb.quad(a1 + in + up, a1 + out + up, b1 + out + up, b1 + in + up, cope); }
+            V3 r0 = a1 + up + in * 0.5, r1 = b1 + up + in * 0.5;                                // railing: a post each end, two rails
+            post(mb, r0, 1.0, 0.05, iron);
+            wire(mb, r0 + V3{0, 1.0, 0}, r1 + V3{0, 1.0, 0}, 0.03, iron); wire(mb, r0 + V3{0, 0.55, 0}, r1 + V3{0, 0.55, 0}, 0.025, iron);
+        }
 }
 
 // ---- abutments ----
@@ -712,7 +785,7 @@ static void wall_block(MeshBuilder& mb, V3 a, V3 b, double ya, double yb, double
 // stop about a metre high, the earth wrapping round their ends. Everything stands on
 // footings well below the ground, so nothing can show under it.
 static void rail_abutments(MeshBuilder& mb, const RouteData& rd, V3 anchor, double s0) {
-    for (int i = 0; i < rd.nspans && i < 24; i++) {
+    for (int i = 0; i < rd.nspans && i < 64; i++) {
         const RouteSpan& sp = rd.spans[i];
         if (sp.kind != SPAN_BRIDGE) continue;
         for (int e = 0; e < 2; e++) {
@@ -723,10 +796,10 @@ static void rail_abutments(MeshBuilder& mb, const RouteData& rd, V3 anchor, doub
             V3 u = ab.u, n = normalize(cross(V3{0, 1, 0}, u));                    // along the wall (to the right), and square to it
             if (dot(n, f.t) * bank < 0) n = n * -1.0;                            // into the bank
             double ur = dot(u, f.r);
-            const double RW = 4.5, LW = -TRACK_SPACING - 4.5;
+            const double RW = 4.5, LW = route_left(rd, ab.face) - 4.5;
             V3 cR = f.p + u * (RW / ur), cL = f.p + u * (LW / ur);
             double yF = f.p.y - FORM_DROP + 0.04, yg = 1e30;
-            for (double l = -TRACK_SPACING - 14; l <= 14.01; l += 3.5) {         // the ground in front of the wall
+            for (double l = LW - 9.5; l <= 14.01; l += 3.5) {                     // the ground in front of the wall
                 V3 q = f.p + u * (l / ur) - n * 1.5; double qs, ql;
                 route_locate(rd, q.x, q.z, qs, ql);
                 yg = m_min(yg, strip_height(rd, m_clamp(qs, sp.s0 + 0.5, sp.s1 - 0.5), ql));
@@ -743,13 +816,14 @@ static void rail_abutments(MeshBuilder& mb, const RouteData& rd, V3 anchor, doub
             }
             if (H < 1.6) continue;
             double L = m_max(1.73 * (H - 1.0), 2.5);
-            for (int side = -1; side <= 1; side += 2) {
+            bool inWalls = walled(rd, ab.face + bank * 6, 1) || walled(rd, ab.face + bank * 6, -1);     // the retaining walls take the place of wings
+            for (int side = -1; side <= 1 && !inWalls; side += 2) {
                 V3 c = side > 0 ? cR : cL;
                 V3 dir = u * (0.866 * side) + n * 0.5, end = c + dir * L;
                 bool cornerOnLeft = (side > 0) == (e == 0);                      // seen from the street, is the breast corner on the left?
                 if (cornerOnLeft) wall_block(mb, c, end, yF, yg + 1.0, bottom, 0.6, anchor); else wall_block(mb, end, c, yg + 1.0, yF, bottom, 0.6, anchor);
                 // the bank behind the wing: from the edge of the formation down to the wing's top
-                double edge = side > 0 ? FORM_R : FORM_L, back = m_max(dot(end - f.p, f.t) * bank, m_abs(ab.step - ab.face)) + 4.0;
+                double edge = side > 0 ? FORM_R : form_l(rd, ab.face), back = m_max(dot(end - f.p, f.t) * bank, m_abs(ab.step - ab.face)) + 4.0;
                 V3 fe = f.p + u * (edge / ur), fb = route_frame(rd, ab.face + bank * back).p + f.r * edge, eb = end + f.t * (bank * 4.0);
                 V3 q[5] = {fe, c, end, eb, fb}; double y[5] = {yF, yF - 0.02, yg + 0.98, yg + 0.5, yF};
                 for (int k = 0; k < 5; k++) { q[k] = q[k] - anchor; q[k].y = y[k] - anchor.y; }
@@ -788,7 +862,7 @@ static void street_abutments(MeshBuilder& mb, const World& w, int idx, V3 anchor
         }
         double deck = world_over_level(w, o), half = ((width + 3.6) / 2 + 0.45) / m_abs(ur);
         for (int side = 0; side < 2; side++) {
-            double lat = side ? STREET_ABUT_L : STREET_ABUT_R;
+            double lat = side ? street_abut_l(rd, ov.s) : STREET_ABUT_R;
             V3 c = f.p + u * (lat / ur), a = c - f.t * half, b = c + f.t * half;
             double bottom = f.p.y - 3.0;
             // faced toward the track: seen from the track the right-hand wall runs a -> b reversed
@@ -817,8 +891,9 @@ static void build_section(World& w, int idx) {
     gather_cuts(w, idx, cuts);
     build_terrain(mb, rd, sec.anchor, s0, cuts);
     cuts.release();
-    build_track(mb, rd, sec.anchor, s0, 0, 1);
-    build_track(mb, rd, sec.anchor, s0, -TRACK_SPACING, 2);
+    build_track(mb, rd, sec.anchor, s0, nullptr, 1);
+    for (int k = 0; k < ROUTE_TRACKS; k++) build_track(mb, rd, sec.anchor, s0, LAT_TRK[k], 2 + k);
+    retaining_walls(mb, rd, sec.anchor, s0);
     build_fixtures(mb, rd, sec.anchor, s0);
     rail_abutments(mb, rd, sec.anchor, s0);
     street_abutments(mb, w, idx, sec.anchor);
@@ -836,6 +911,7 @@ static void build_section(World& w, int idx) {
 }
 
 // ---- distant ground ----
+const double LAKE_LEVEL = 176.5;        // m; the lake stands at 175.2 in the data, the lowest land some metres higher
 static double tile_x(const World& w, int i) { return w.route->gx0 + i * TILE_CELLS * w.route->gstep; }
 static double tile_z(const World& w, int j) { return w.route->gz0 + j * TILE_CELLS * w.route->gstep; }
 static void build_tile(World& w, int ti, int tj) {
@@ -857,7 +933,10 @@ static void build_tile(World& w, int ti, int tj) {
             V3 n = normalize(V3{H(gi - 1, gj) - H(gi + 1, gj), 2 * rd.gstep, H(gi, gj - 1) - H(gi, gj + 1)});
             double s, lat;
             route_locate(rd, x, z, s, lat);
-            mb.vert(V3{x - t.anchor.x, H(gi, gj), z - t.anchor.z}, n, grass(hash2(gi, gj), hash2(gi / 3, gj / 3 + 9), m_clamp((1 - n.y) * 6, 0, 1), prairie(s)));
+            // Lake Michigan: the elevation data gives its surface, dead level and lower than any land here
+            bool lake = H(gi, gj) + rd.gbase < LAKE_LEVEL;
+            Col gc = lake ? (SE.snow ? rgb(0.70, 0.77, 0.82) : rgb(0.16 + 0.02 * hash2(gi, gj), 0.31, 0.40)) : grass(hash2(gi, gj), hash2(gi / 3, gj / 3 + 9), m_clamp((1 - n.y) * 6, 0, 1), prairie(s));
+            mb.vert(V3{x - t.anchor.x, H(gi, gj), z - t.anchor.z}, n, gc);
             bool nr = false;
             if (t.near) { nr = s >= 40 && s <= end - 40 && m_abs(lat) < 55; }      // the strip stops at the ends of the line
             nearTrack[j * N + i] = nr;

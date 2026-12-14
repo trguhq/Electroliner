@@ -10,7 +10,7 @@ static int fails, checks;
 static void test_route() {
     const RouteData& rd = route_howard_dempster;
     double L = route_length(rd);
-    CHECK(L > 10200 && L < 10800, "length %.0f", L);
+    CHECK(L > 16800 && L < 17400 && ROUTE_HOWARD > 6400 && ROUTE_HOWARD < 6800, "length %.0f, Howard at %.0f", L, ROUTE_HOWARD);
     double maxGrade = 0, maxStep = 0, minR = 1e9, minRs = 0;
     Frame prev = route_frame(rd, 0);
     for (double s = 1; s <= L; s += 1) {
@@ -30,7 +30,14 @@ static void test_route() {
     // the line heads west then north: Dempster is north-west of Howard
     Frame end = route_frame(rd, L);
     CHECK(end.p.x < -6000 && end.p.z < -2000, "end at x=%.0f z=%.0f", end.p.x, end.p.z);
-    CHECK(rd.nstops == 3, "stops %d", rd.nstops);      // Howard, Dempster, Harmswoods
+    CHECK(rd.nstops == 4, "stops %d", rd.nstops);      // Wilson, Howard, Dempster, Harmswoods
+    // south of Howard: four tracks in order from ours leftward, never closer than 3 m; north of it one other track
+    for (double s = 20; s < ROUTE_HOWARD - 120; s += 5) {
+        double a = route_track(rd, s, 0), b = route_track(rd, s, 1), c = route_track(rd, s, 2);
+        CHECK(a < -2.6 && b < a - 2.6 && c < b - 2.6 && c > -32 && route_southbound(rd, s) == c, "tracks at %.0f: %.1f %.1f %.1f", s, a, b, c);
+    }
+    for (double s = ROUTE_HOWARD + 200; s < L; s += 50) CHECK(route_track(rd, s, 0) == (float)-TRACK_SPACING && route_track(rd, s, 1) >= TRACK_ABSENT && fabs(route_left(rd, s) + TRACK_SPACING) < 1e-5, "double track at %.0f", s);
+    for (double s = 5; s < L - 5; s += 5) CHECK(fabs(route_southbound(rd, s + 5) - route_southbound(rd, s)) < 0.8, "southbound line jumps at %.0f", s);
 }
 
 static void test_dynamics() {
@@ -43,24 +50,24 @@ static void test_dynamics() {
            v / 0.44704, vb / 0.44704, peak / 1e3, train_resistance(v) / 1e3);
     // a full service stop from 30 m/s on the level section near s=6300
     const RouteData& rd = route_howard_dempster;
-    Train t = {}; t.s = 6200; t.v = 30; t.lever = -1;
+    Train t = {}; t.s = ROUTE_HOWARD + 6200; t.v = 30; t.lever = -1;
     double s0 = t.s; int n = 0;
     while (t.v > 0 && n++ < 100000) train_step(t, rd, 1.0 / 120);
     double dist = t.s - s0, ideal = 30 * 30 / (2 * BRAKE_SERVICE) / ROT_INERTIA;
     CHECK(dist > ideal * 0.75 && dist < ideal * 1.15, "stop distance %.0f m, expected about %.0f", dist, ideal);
     // released on the 3% ramp out of Howard, the train rolls downhill; held by the brake, it stays
-    Train r = {}; r.s = 250; r.lever = 0;
+    Train r = {}; r.s = ROUTE_HOWARD + 250; r.lever = 0;
     for (int i = 0; i < 1200; i++) train_step(r, rd, 1.0 / 120);
     CHECK(r.v > 0.5, "should roll down the ramp, v=%.2f grade=%.4f", r.v, r.grade);
-    Train h = {}; h.s = 250; h.lever = -1;
+    Train h = {}; h.s = ROUTE_HOWARD + 250; h.lever = -1;
     for (int i = 0; i < 1200; i++) train_step(h, rd, 1.0 / 120);
-    CHECK(h.v == 0 && h.s == 250, "should hold on the brake");
+    CHECK(h.v == 0 && h.s == ROUTE_HOWARD + 250, "should hold on the brake");
 }
 
 static void test_articulation() {
     const RouteData& rd = route_howard_dempster;
     Train t = {};
-    for (t.s = 60; t.s < 7800; t.s += 37) {
+    for (t.s = 60; t.s < route_length(rd) - 20; t.s += 37) {
         for (int i = 0; i < TRAIN_TRUCKS - 1; i++) {
             Placement a = train_truck_placement(t, rd, i), b = train_truck_placement(t, rd, i + 1);
             double chord = length(a.o - b.o), arc = TRUCK_POS[i + 1] - TRUCK_POS[i];
@@ -95,7 +102,7 @@ static void test_drive() {
     double target = route_length(rd) - 6, t = 0, vmax = 0;
     int maxLoaded = 0, frames = 0, crossed = 0;
     const double dt = 1.0 / 30, vline = 31;
-    while (t < 900) {
+    while (t < 1400) {
         Train& tr = s.train;
         double left = target - tr.s;
         double vt = fmin(vline, sqrt(fmax(2 * 0.55 * (left - 1.0), 0)));
@@ -129,9 +136,9 @@ static void test_drive() {
         if (left < 0.5 && tr.v == 0) break;
     }
     int span = (int)((LOAD_AHEAD + LOAD_BEHIND + 2 * KEEP_MARGIN) / SECTION_LEN) + 2;
-    CHECK(s.stoppedAt == 3 && s.stopsMade == 1, "stop at Harmswoods not noted: at %d, made %d", s.stoppedAt, s.stopsMade);
+    CHECK(s.stoppedAt == 4 && s.stopsMade == 1, "stop at Harmswoods not noted: at %d, made %d", s.stoppedAt, s.stopsMade);
     CHECK(fabs(s.train.s - target) < 3, "stopped %.1f m from the mark", s.train.s - target);
-    CHECK(t < 600, "took %.0f s", t);
+    CHECK(t < 1000, "took %.0f s", t);
     CHECK(vmax > 28 && vmax < 33, "top speed %.1f", vmax);
     CHECK(maxLoaded <= span, "loaded %d sections, window allows %d", maxLoaded, span);
     CHECK(!s.world.sections[0].loaded, "sections behind the train were not released");
@@ -141,7 +148,7 @@ static void test_drive() {
     CHECK(traffic_count(*s.traffic) > 100, "cars: %d", traffic_count(*s.traffic));
     CHECK(s.world.scene->novers >= 2 && world_over_level(s.world, 2) > route_frame(rd, s.world.scene->overs[2].s).p.y + 5.3, "street bridge clears the track");
     CHECK(soft_triangles_drawn() > 1000, "last frame drew %ld triangles", soft_triangles_drawn());
-    printf("drive: Howard to Harmswoods in %.0f s, top speed %.0f mph, at most %d of %d sections loaded, %d built\n",
+    printf("drive: Wilson to Harmswoods in %.0f s, top speed %.0f mph, at most %d of %d sections loaded, %d built\n",
            t, vmax / 0.44704, maxLoaded, s.world.nsections, s.world.buildsTotal);
 }
 
@@ -184,9 +191,9 @@ static void test_light() {
 static void test_southbound() {
     Sim& s = sim_get();
     const RouteData& rd = *s.world.route;
-    sim_configure(2, 1, 1950, 157, 9 * 3600, 1);
+    sim_configure(3, 2, 1950, 157, 9 * 3600, 1);
     Train& tr = s.train;
-    CHECK(tr.dir == -1 && tr.lat == TRACK_SPACING && s.stoppedAt == 3, "southbound start: dir %d lat %.2f at %d", tr.dir, tr.lat, s.stoppedAt);
+    CHECK(tr.dir == -1 && s.stoppedAt == 4, "southbound start: dir %d at %d", tr.dir, s.stoppedAt);
     double start = tr.s, target = 0, t = 0;
     for (int i = 0; i < s.world.scene->nstations; i++) if (s.world.scene->stations[i].kind == STATION_MAIN) target = s.world.scene->stations[i].s - 40;
     int base = soft_live_meshes() - world_mesh_count(s.world), crossed = 0;
@@ -199,7 +206,7 @@ static void test_southbound() {
         double q, lat;
         V3 nose = train_frame(tr, rd, 0).p;
         route_locate(rd, nose.x, nose.z, q, lat);
-        CHECK(fabs(lat + TRACK_SPACING) < 0.05, "southbound train is %.2f m from the route line, not on the second track", lat);
+        CHECK(fabs(lat + TRACK_SPACING) < 0.05 && fabs(route_southbound(rd, q) + TRACK_SPACING) < 1e-5, "southbound train is %.2f m from the route line, not on the second track", lat);
         CHECK(s.world.sections[(int)(tr.s / SECTION_LEN)].loaded, "section under the southbound train not loaded");
         for (int i = 0; i < s.world.scene->ncross; i++) {
             double cs = s.world.scene->cross[i].s;
@@ -208,12 +215,40 @@ static void test_southbound() {
         if (left < 0.5 && tr.v == 0) break;
     }
     CHECK(tr.s < start - 2000 && fabs(tr.s - target) < 3, "southbound run ended %.0f m from the mark", tr.s - target);
-    CHECK(s.stoppedAt == 2 && crossed > 0, "arrival at Dempster Street not noted: at %d (crossings met %d)", s.stoppedAt, crossed);
+    CHECK(s.stoppedAt == 3 && crossed > 0, "arrival at Dempster Street not noted: at %d (crossings met %d)", s.stoppedAt, crossed);
     printf("southbound: Harmswoods to Dempster Street in %.0f s\n", t);
 }
 
+// down the 'L' on track 1: Howard Street to Wilson Avenue
+static void test_city_southbound() {
+    Sim& s = sim_get();
+    const RouteData& rd = *s.world.route;
+    sim_configure(1, 0, 1950, 157, 21 * 3600, 1);                               // after dark, for the lamps
+    Train& tr = s.train;
+    double target = 0, t = 0, start = tr.s;
+    for (int i = 0; i < s.world.scene->nstations; i++) if (s.world.scene->stations[i].kind == STATION_L_STOP) { target = s.world.scene->stations[i].s + 12 - 40; break; }
+    CHECK(tr.dir == -1 && s.stoppedAt == 2 && fabs(start - ROUTE_HOWARD) < 150, "start at Howard: dir %d at %d, s=%.0f", tr.dir, s.stoppedAt, start);
+    int base = soft_live_meshes() - world_mesh_count(s.world), maxLoaded = 0;
+    while (t < 700) {
+        double left = tr.s - target, vt = fmin(27, sqrt(fmax(2 * 0.55 * (left - 1.0), 0)));
+        tr.lever = left < 0.3 && tr.v < 0.3 ? -1 : fmax(-1, fmin(1, (vt - tr.v) * 0.8));
+        if ((int)(t * 30) % 60 == 0) sim_frame(1.0 / 30, 96, 54); else sim_step(1.0 / 30);
+        t += 1.0 / 30;
+        CHECK(soft_live_meshes() == base + world_mesh_count(s.world), "mesh leak in the city");
+        double q, lat;
+        V3 nose = train_frame(tr, rd, 0).p;
+        route_locate(rd, nose.x, nose.z, q, lat);
+        CHECK(fabs(lat - route_southbound(rd, q)) < 0.15, "at %.0f the southbound train is %.2f m from our line, its track is at %.2f", q, lat, route_southbound(rd, q));
+        CHECK(s.world.sections[(int)(tr.s / SECTION_LEN)].loaded, "section under the train not loaded");
+        if (s.world.loadedCount > maxLoaded) maxLoaded = s.world.loadedCount;
+        if (left < 0.5 && tr.v == 0) break;
+    }
+    CHECK(fabs(tr.s - target) < 3 && s.stoppedAt == 1, "arrival at Wilson Avenue: %.0f m from the mark, at %d", tr.s - target, s.stoppedAt);
+    printf("city southbound: Howard to Wilson in %.0f s, at most %d sections loaded\n", t, maxLoaded);
+}
+
 int main() {
-    test_route(); test_dynamics(); test_articulation(); test_crossing_signals(); test_drive(); test_light(); test_southbound();
+    test_route(); test_dynamics(); test_articulation(); test_crossing_signals(); test_drive(); test_light(); test_southbound(); test_city_southbound();
     printf("%d checks, %d failed\n", checks, fails);
     return fails ? 1 : 0;
 }
