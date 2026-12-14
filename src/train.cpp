@@ -83,7 +83,7 @@ const double ROOF_Y = 3.70, FAIRING_Y = 3.84;       // end-car roof; raised roof
 const double SILL_Y = 1.04, BAND_Y = 1.22, BELT_Y = 1.84;
 const double WIN_Y0 = 2.00, WIN_Y1 = 2.60, PIN_Y0 = 2.64, PIN_Y1 = 2.77, EAVE_Y = 3.25;
 const double NOSE_LEN = 1.5, NOSE_POW = 2.6;        // plan of the rounded end: a superellipse
-static const Col GREEN = {52, 158, 122, 255}, SALMON = {232, 98, 62, 255}, ROOFC = {46, 144, 110, 255},
+static const Col GREEN = {44, 152, 124, 255}, SALMON = {228, 92, 52, 255}, ROOFC = {40, 140, 114, 255},
                  UNDER = {30, 30, 32, 255}, SILVER = {206, 210, 204, 255}, WHITE = {238, 238, 228, 255},
                  DARK = {22, 24, 24, 255}, IRON = {44, 44, 46, 255};
 

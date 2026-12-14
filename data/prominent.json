@@ -1,0 +1,3550 @@
+[
+ {
+  "rank": 1,
+  "name": "Merchandise Mart",
+  "name_today": "Merchandise Mart (theMART)",
+  "address": "222 Merchandise Mart Plaza (Wells to Orleans, river to Kinzie)",
+  "lat": 41.88853,
+  "lon": -87.63549,
+  "coord_basis": "bbox centre of the OSM building way named 'Merchandise Mart'; the 'L' station is built into its east side",
+  "year": 1930,
+  "demolished": null,
+  "height_ft_cited": 340,
+  "height_m": 72.0,
+  "top_m": 103.6,
+  "floors": 25,
+  "storeys": 25,
+  "plan": {
+   "ew_m": 222,
+   "ns_m": 102,
+   "shape": "right trapezoid: north (Kinzie) side about 218 m, south (river) front about 175 m, the west side running diagonally along Orleans; 100 m deep",
+   "note": "OSM footprint bbox 222 x 102 m. 18-storey main block, 25-storey central tower on the river front (sourced Wikipedia); roof of tower 340 ft (sourced). Main-block height [estimated] from 18 storeys."
+  },
+  "description": "Enormous Art Deco warehouse-office block (Graham, Anderson, Probst & White) of buff-grey Indiana limestone over a darker base, with bronze-framed shop windows, chamfered corners, corner pavilions slightly taller than the main cornice (the two southern ones taller than the northern) and a 25-storey central tower rising from the middle of the river front. Strong vertical piers, minimal setbacks. In 1950 the tower crown still carried the 56 terra-cotta Indian-chief heads (removed 1961). Described from the Wikipedia article and from well-known views from the river and from Wells Street; photographs were not re-examined for this file. The Electroliner passes its east face at second-floor level on the Wells Street structure.",
+  "tiers": [
+   {
+    "from_m": 0,
+    "to_m": 72,
+    "ew_m": 175,
+    "ns_m": 100,
+    "offset_east_m": 22,
+    "offset_south_m": 0,
+    "shape": "box",
+    "note": "18-storey main block, eastern 175 m (full depth); height [estimated]"
+   },
+   {
+    "from_m": 0,
+    "to_m": 72,
+    "ew_m": 47,
+    "ns_m": 62,
+    "offset_east_m": -88,
+    "offset_south_m": -19,
+    "shape": "box",
+    "note": "north-west part of the block behind the diagonal Orleans St side [estimated split of the trapezoid]"
+   },
+   {
+    "from_m": 72,
+    "to_m": 80,
+    "ew_m": 22,
+    "ns_m": 20,
+    "offset_east_m": 99,
+    "offset_south_m": 39,
+    "shape": "box",
+    "note": "SE corner pavilion (taller southern pair, sourced; size [estimated])"
+   },
+   {
+    "from_m": 72,
+    "to_m": 80,
+    "ew_m": 22,
+    "ns_m": 20,
+    "offset_east_m": -54,
+    "offset_south_m": 39,
+    "shape": "box",
+    "note": "SW corner pavilion [estimated]"
+   },
+   {
+    "from_m": 72,
+    "to_m": 76,
+    "ew_m": 20,
+    "ns_m": 20,
+    "offset_east_m": 99,
+    "offset_south_m": -39,
+    "shape": "box",
+    "note": "NE corner pavilion [estimated]"
+   },
+   {
+    "from_m": 72,
+    "to_m": 76,
+    "ew_m": 20,
+    "ns_m": 20,
+    "offset_east_m": -96,
+    "offset_south_m": -39,
+    "shape": "box",
+    "note": "NW corner pavilion [estimated]"
+   },
+   {
+    "from_m": 72,
+    "to_m": 92,
+    "ew_m": 46,
+    "ns_m": 34,
+    "offset_east_m": 22,
+    "offset_south_m": 32,
+    "shape": "box",
+    "note": "central tower above the main cornice, on the river front [estimated plan]"
+   },
+   {
+    "from_m": 92,
+    "to_m": 103.6,
+    "ew_m": 34,
+    "ns_m": 26,
+    "offset_east_m": 22,
+    "offset_south_m": 32,
+    "shape": "box",
+    "note": "tower crown to 340 ft roof (sourced height); chamfered, ringed by the chief heads [estimated plan]"
+   }
+  ],
+  "colours": {
+   "walls": [
+    0.72,
+    0.69,
+    0.62
+   ],
+   "crown": [
+    0.7,
+    0.68,
+    0.62
+   ],
+   "note": "Indiana limestone (Wikipedia mentions stone, brick and terra cotta without naming limestone; limestone is from general references) with terra-cotta ornament; bronze at street level."
+  },
+  "lit_at_night": "Wikipedia: central and corner towers and setback piers 'traditionally lit nightly with upward-focused white light'; whether that was in use in June 1950 is not verified. Many office windows lit in the evening.",
+  "distance_from_track_m": 125,
+  "side": "west",
+  "route_chainage_m": 3090,
+  "sources": [
+   "https://en.wikipedia.org/wiki/Merchandise_Mart"
+  ],
+  "confidence": 4,
+  "height_ft_cited_m": 103.6,
+  "notes": "Not in data/skyline.json. Closest and largest building on the whole route north of the river."
+ },
+ {
+  "rank": 2,
+  "name": "Reid, Murdoch & Co. Building",
+  "name_today": "Reid Murdoch Center",
+  "address": "325 N. LaSalle St (north bank of the river, LaSalle to Clark)",
+  "lat": 41.88811,
+  "lon": -87.63175,
+  "coord_basis": "OSM way 117996137 bbox centre",
+  "year": 1914,
+  "demolished": null,
+  "height_ft_cited": null,
+  "height_m": 30.0,
+  "top_m": 50.0,
+  "floors": 7,
+  "storeys": 7,
+  "plan": {
+   "ew_m": 93,
+   "ns_m": 45,
+   "shape": "long rectangle along the river",
+   "note": "OSM bbox 93 x 59 m (includes the dock/terrace); about 320 ft along the river. Seven storeys above two lower dock levels (sourced NR nomination); heights [estimated]."
+  },
+  "description": "George C. Nimmons's Prairie/Chicago School grocery warehouse: dark red-brown brick piers and spandrels with cream terra-cotta trim, two lower levels opening to the river dock, and a square clock tower rising three storeys above the roof from the middle of the river front (it originally hid the sprinkler tank), with four clock faces and a low pyramidal cap. One bay (20 ft) was cut off the west end when LaSalle Street was widened (NR text says 1926; Wikipedia says 1930), so in 1950 the tower sits slightly west of centre. Described from the NR nomination text.",
+  "tiers": [
+   {
+    "from_m": 0,
+    "to_m": 30,
+    "ew_m": 93,
+    "ns_m": 45,
+    "offset_east_m": 0,
+    "offset_south_m": 0,
+    "shape": "box",
+    "note": "seven storeys above dock level [estimated height]"
+   },
+   {
+    "from_m": 30,
+    "to_m": 44,
+    "ew_m": 12,
+    "ns_m": 12,
+    "offset_east_m": -3,
+    "offset_south_m": 16,
+    "shape": "box",
+    "note": "clock tower on the river (south) front, three storeys above the roof (sourced), slightly west of centre after 1926-30"
+   },
+   {
+    "from_m": 44,
+    "to_m": 50,
+    "ew_m": 13,
+    "ns_m": 13,
+    "offset_east_m": -3,
+    "offset_south_m": 16,
+    "shape": "pyramid",
+    "note": "low hipped tower roof [estimated]"
+   }
+  ],
+  "colours": {
+   "walls": [
+    0.42,
+    0.27,
+    0.2
+   ],
+   "crown": [
+    0.8,
+    0.74,
+    0.62
+   ],
+   "note": "Red-brown brick, cream terra-cotta accents; tower roof colour not determined."
+  },
+  "lit_at_night": "Clock faces illuminated [not verified for 1950].",
+  "distance_from_track_m": 185,
+  "side": "east",
+  "route_chainage_m": 3035,
+  "sources": [
+   "https://archive.org/download/NationalRegisterNominationsForChicago/ReidMurdochBldg.NrNom_djvu.txt",
+   "https://en.wikipedia.org/wiki/Reid,_Murdoch_%26_Co._Building",
+   "https://www.openstreetmap.org/way/117996137"
+  ],
+  "confidence": 4,
+  "height_ft_cited_m": null,
+  "notes": ""
+ },
+ {
+  "rank": 3,
+  "name": "Holy Name Cathedral",
+  "name_today": "Holy Name Cathedral",
+  "address": "735 N. State St (NE corner State & Superior)",
+  "lat": 41.89599,
+  "lon": -87.62756,
+  "coord_basis": "OSM way 75684994 bbox centre",
+  "year": 1875,
+  "demolished": null,
+  "height_ft_cited": 210,
+  "height_m": 21.3,
+  "top_m": 64.0,
+  "floors": 2,
+  "storeys": 2,
+  "plan": {
+   "ew_m": 72,
+   "ns_m": 40,
+   "shape": "Latin cross, long axis east-west, entrance front on State St (west)",
+   "note": "233 ft long, 126 ft wide (at the transept), 70 ft high, spire 210 ft (all sourced: NR nomination). OSM footprint 72 x 42 m agrees."
+  },
+  "description": "Gothic Revival cathedral (Patrick C. Keely) of rusticated cream-yellow Lemont limestone with a slate gable roof. A single buttressed bell tower with louvred lancets and corner pinnacles carries an octagonal spire to 210 ft; the OSM footprint shows the tower projection at the south-west corner of the State Street front [tower corner inferred from footprint, not from a photograph]. Described from the NR nomination. About 670 m east of the track - beyond the 600 m limit, included because the spire stood clear above the low Near North Side roofs in 1950.",
+  "tiers": [
+   {
+    "from_m": 0,
+    "to_m": 14,
+    "ew_m": 60,
+    "ns_m": 24,
+    "offset_east_m": 6,
+    "offset_south_m": 0,
+    "shape": "box",
+    "note": "nave and aisles to the eaves [estimated eaves height]"
+   },
+   {
+    "from_m": 14,
+    "to_m": 21.3,
+    "ew_m": 60,
+    "ns_m": 14,
+    "offset_east_m": 6,
+    "offset_south_m": 0,
+    "shape": "pyramid",
+    "note": "gable roof, ridge 70 ft (sourced); modelled as a hipped solid"
+   },
+   {
+    "from_m": 0,
+    "to_m": 16,
+    "ew_m": 12,
+    "ns_m": 38,
+    "offset_east_m": 10,
+    "offset_south_m": 0,
+    "shape": "box",
+    "note": "transept, 126 ft wide (sourced)"
+   },
+   {
+    "from_m": 0,
+    "to_m": 38,
+    "ew_m": 8,
+    "ns_m": 8,
+    "offset_east_m": -32,
+    "offset_south_m": -17,
+    "shape": "box",
+    "note": "bell tower at the SW corner of the west front [position inferred]"
+   },
+   {
+    "from_m": 38,
+    "to_m": 64,
+    "ew_m": 8,
+    "ns_m": 8,
+    "offset_east_m": -32,
+    "offset_south_m": -17,
+    "shape": "spire",
+    "note": "octagonal spire to 210 ft (sourced)"
+   }
+  ],
+  "colours": {
+   "walls": [
+    0.8,
+    0.75,
+    0.58
+   ],
+   "crown": [
+    0.3,
+    0.31,
+    0.33
+   ],
+   "note": "Lemont limestone weathers to a warm yellow-cream; slate roof dark grey."
+  },
+  "lit_at_night": "Not floodlit as far as known.",
+  "distance_from_track_m": 670,
+  "side": "east",
+  "route_chainage_m": 3965,
+  "sources": [
+   "https://archive.org/download/NationalRegisterNominationsForChicago/HolyNameCathedralNrNom_djvu.txt",
+   "https://www.openstreetmap.org/way/75684994"
+  ],
+  "confidence": 4,
+  "height_ft_cited_m": 64.0,
+  "notes": ""
+ },
+ {
+  "rank": 4,
+  "name": "Montgomery Ward & Co. Mail Order (Catalog) House",
+  "name_today": "600 West Chicago",
+  "address": "618 W. Chicago Ave (east bank of the North Branch, north of Chicago Ave)",
+  "lat": 41.89819,
+  "lon": -87.64442,
+  "coord_basis": "OSM way 210307773 bbox centre; the building runs NNW-SSE along the river so its near (east) face is about 480-520 m from the track",
+  "year": 1908,
+  "demolished": null,
+  "height_ft_cited": null,
+  "height_m": 35.0,
+  "top_m": 35.0,
+  "floors": 8,
+  "storeys": 8,
+  "plan": {
+   "ew_m": 194,
+   "ns_m": 355,
+   "shape": "long slab bent to follow the river: about 82 m wide and 335 m long, axis running from south-east to north-west",
+   "note": "NR nomination: eight storeys, 270 x 800 ft, west facade almost 1,100 ft following the river (sourced). OSM bbox 194 x 355 m. Height [estimated] from 8 storeys at 12-17 ft."
+  },
+  "description": "Schmidt, Garden & Martin's reinforced-concrete warehouse, the long horizontal bands of windows and spandrels stretching nearly a quarter of a mile along the river; flat roof with rooftop tanks and penthouses. The NR nomination describes it as white-painted concrete; originally the concrete frame was exposed with red-brown brick spandrels, and the date of the white paint is NOT established - for 1950 either pale grey concrete with brick spandrels or white is possible [uncertain]. Seen from the train broadside across the low roofs west of Chicago Avenue station.",
+  "tiers": [
+   {
+    "from_m": 0,
+    "to_m": 35,
+    "ew_m": 70,
+    "ns_m": 90,
+    "offset_east_m": -65,
+    "offset_south_m": -133,
+    "shape": "box",
+    "note": "northern section [estimated split of the bent slab into four boxes]"
+   },
+   {
+    "from_m": 0,
+    "to_m": 35,
+    "ew_m": 80,
+    "ns_m": 90,
+    "offset_east_m": -15,
+    "offset_south_m": -44,
+    "shape": "box",
+    "note": "north-central section"
+   },
+   {
+    "from_m": 0,
+    "to_m": 35,
+    "ew_m": 85,
+    "ns_m": 90,
+    "offset_east_m": 40,
+    "offset_south_m": 45,
+    "shape": "box",
+    "note": "south-central section"
+   },
+   {
+    "from_m": 0,
+    "to_m": 35,
+    "ew_m": 46,
+    "ns_m": 88,
+    "offset_east_m": 74,
+    "offset_south_m": 134,
+    "shape": "box",
+    "note": "southern section toward Chicago Ave"
+   }
+  ],
+  "colours": {
+   "walls": [
+    0.8,
+    0.78,
+    0.72
+   ],
+   "crown": [
+    0.8,
+    0.78,
+    0.72
+   ],
+   "note": "Concrete, possibly already painted white in 1950 (not verified); spandrels red-brown brick if unpainted."
+  },
+  "lit_at_night": "Rows of lit windows on evening shifts; no floodlighting known.",
+  "distance_from_track_m": 650,
+  "side": "west",
+  "route_chainage_m": 4265,
+  "sources": [
+   "https://archive.org/download/NationalRegisterNominationsForChicago/MontgomeryWardCo.ComplexNrNom_djvu.txt",
+   "https://en.wikipedia.org/wiki/Montgomery_Ward_Company_Complex",
+   "https://www.openstreetmap.org/way/210307773"
+  ],
+  "confidence": 3,
+  "height_ft_cited_m": null,
+  "notes": ""
+ },
+ {
+  "rank": 5,
+  "name": "Montgomery Ward & Co. Administration Building (tower with 'The Spirit of Progress')",
+  "name_today": "One River Place (condominiums)",
+  "address": "619 W. Chicago Ave / 758 N. Larrabee St (south side of Chicago Ave at the river)",
+  "lat": 41.8957,
+  "lon": -87.6437,
+  "coord_basis": "estimated from the address and the NR statement that it stands about 40 ft south of the Mail Order House; no OSM footprint in the local extract [estimated]",
+  "year": 1929,
+  "demolished": null,
+  "height_ft_cited": null,
+  "height_m": 36.0,
+  "top_m": 69.0,
+  "floors": 8,
+  "storeys": 8,
+  "plan": {
+   "ew_m": 50,
+   "ns_m": 93,
+   "shape": "rectangle, long axis north-south, tower at the north-east corner",
+   "note": "400,000 sq ft over eight floors (sourced) gives about 4,600 m2 a floor; 50 x 93 m [estimated]. Tower rises four storeys above the eighth floor at the NE corner, pyramid roof, 22.5 ft statue (all sourced); metric heights [estimated]."
+  },
+  "description": "Eight-storey Art Deco office block of white-painted reinforced concrete (tower added 1929) with unbroken vertical piers rising to the parapet and a one-storey base with sword-and-torch ornament. At the north-east corner a slim windowless tower rises four storeys higher, opens in a loggia near the top, and ends in a stepped pyramid carrying the gilded bronze weather-vane figure 'The Spirit of Progress' (a woman on a globe holding a torch and caduceus). The statue is the thing to get right: it was the Ward trade mark and showed above everything west of the 'L' at Chicago Avenue. Described from the NR nomination.",
+  "tiers": [
+   {
+    "from_m": 0,
+    "to_m": 36,
+    "ew_m": 50,
+    "ns_m": 93,
+    "offset_east_m": 0,
+    "offset_south_m": 0,
+    "shape": "box",
+    "note": "eight-storey block [estimated]"
+   },
+   {
+    "from_m": 36,
+    "to_m": 54,
+    "ew_m": 11,
+    "ns_m": 11,
+    "offset_east_m": 19,
+    "offset_south_m": -40,
+    "shape": "box",
+    "note": "tower, four storeys above the roof at the NE corner (sourced)"
+   },
+   {
+    "from_m": 54,
+    "to_m": 62,
+    "ew_m": 11,
+    "ns_m": 11,
+    "offset_east_m": 19,
+    "offset_south_m": -40,
+    "shape": "pyramid",
+    "note": "pyramid roof (sourced), height [estimated]"
+   },
+   {
+    "from_m": 62,
+    "to_m": 69,
+    "ew_m": 1.5,
+    "ns_m": 1.5,
+    "offset_east_m": 19,
+    "offset_south_m": -40,
+    "shape": "spire",
+    "note": "The Spirit of Progress, 22.5 ft with its globe (sourced)"
+   }
+  ],
+  "colours": {
+   "walls": [
+    0.88,
+    0.87,
+    0.83
+   ],
+   "crown": [
+    0.8,
+    0.66,
+    0.25
+   ],
+   "note": "White-painted concrete; statue gilded bronze."
+  },
+  "lit_at_night": "Tower and statue floodlit in the 1930s [not verified for 1950].",
+  "distance_from_track_m": 625,
+  "side": "west",
+  "route_chainage_m": 4150,
+  "sources": [
+   "https://archive.org/download/NationalRegisterNominationsForChicago/MontgomeryWardCo.ComplexNrNom_djvu.txt",
+   "https://en.wikipedia.org/wiki/Montgomery_Ward_Company_Complex"
+  ],
+  "confidence": 3,
+  "height_ft_cited_m": null,
+  "notes": ""
+ },
+ {
+  "rank": 6,
+  "name": "Moody Bible Institute - Crowell Hall (Administration Building)",
+  "name_today": "Crowell Hall, Moody Bible Institute",
+  "address": "820 N. LaSalle St (west side, at Institute Place)",
+  "lat": 41.89734,
+  "lon": -87.63307,
+  "coord_basis": "OSM way 210680464 bbox centre",
+  "year": 1938,
+  "demolished": null,
+  "height_ft_cited": null,
+  "height_m": 48.0,
+  "top_m": 52.0,
+  "floors": 12,
+  "storeys": 12,
+  "plan": {
+   "ew_m": 18,
+   "ns_m": 46,
+   "shape": "narrow slab, long axis north-south, facing LaSalle St",
+   "note": "OSM footprint 18 x 46 m, building:levels 12 (OSM). 1938 from building databases (not a primary source). Height [estimated]."
+  },
+  "description": "Twelve-storey buff-brick and limestone office tower in a restrained collegiate-Gothic/Art Deco manner with a tall arched entrance (the Institute's symbol) on LaSalle Street and a slightly raised central bay at the top. In 1950 it was the only tall building of the Institute; around it stood older four- to seven-storey brick buildings (the 1889 '153 Institute Place' building, dormitories on Chicago Ave and Wells St), which the generic footprints can stand in for. Rooftop sign or radio mast (WMBI) not verified.",
+  "tiers": [
+   {
+    "from_m": 0,
+    "to_m": 48,
+    "ew_m": 18,
+    "ns_m": 46,
+    "offset_east_m": 0,
+    "offset_south_m": 0,
+    "shape": "box",
+    "note": "12 storeys [estimated height]"
+   },
+   {
+    "from_m": 48,
+    "to_m": 52,
+    "ew_m": 10,
+    "ns_m": 14,
+    "offset_east_m": 0,
+    "offset_south_m": 0,
+    "shape": "box",
+    "note": "raised central bay/penthouse [estimated]"
+   }
+  ],
+  "colours": {
+   "walls": [
+    0.74,
+    0.64,
+    0.47
+   ],
+   "crown": [
+    0.72,
+    0.69,
+    0.62
+   ],
+   "note": "Buff brick with limestone base and trim [from general knowledge of the building; not checked against a 1950 photograph]."
+  },
+  "lit_at_night": "Not known.",
+  "distance_from_track_m": 240,
+  "side": "east",
+  "route_chainage_m": 4045,
+  "sources": [
+   "https://www.openstreetmap.org/way/210680464",
+   "https://www.moody.edu/"
+  ],
+  "confidence": 3,
+  "height_ft_cited_m": null,
+  "notes": ""
+ },
+ {
+  "rank": 8,
+  "name": "Marshall Field Garden Apartments",
+  "name_today": "Marshall Field Garden Apartments",
+  "address": "1336-1452 N. Sedgwick St (Sedgwick to Hudson, Evergreen to Blackhawk)",
+  "lat": 41.9079,
+  "lon": -87.6391,
+  "coord_basis": "centre of the two blocks, from OSM ways 210679587, 210684425, 240270181, 210684668 and neighbours",
+  "year": 1929,
+  "demolished": null,
+  "height_ft_cited": null,
+  "height_m": 17.0,
+  "top_m": 17.0,
+  "floors": 5,
+  "storeys": 5,
+  "plan": {
+   "ew_m": 95,
+   "ns_m": 300,
+   "shape": "two city blocks; ten buildings around a long interior garden court",
+   "note": "NR nomination: ten red-brick buildings, eight H-shaped four- and five-storey walk-ups facing Sedgwick and Hudson and two five-storey double-H end buildings on Blackhawk and Evergreen (sourced). Overall extent from OSM."
+  },
+  "description": "The largest moderate-income housing scheme of its day (Andrew J. Thomas with Graham, Anderson, Probst & White): continuous ranges of red brick with limestone and cast-concrete trim, flat parapeted roofs, the H-plans giving a rhythm of projecting pavilions and recessed courts along Sedgwick Street. It is one block west of the 'L' immediately south of Sedgwick station and reads as a long five-storey wall.",
+  "tiers": [
+   {
+    "from_m": 0,
+    "to_m": 17,
+    "ew_m": 16,
+    "ns_m": 300,
+    "offset_east_m": 38,
+    "offset_south_m": 0,
+    "shape": "box",
+    "note": "range along Sedgwick (four H-shaped buildings, simplified to a bar)"
+   },
+   {
+    "from_m": 0,
+    "to_m": 17,
+    "ew_m": 16,
+    "ns_m": 300,
+    "offset_east_m": -38,
+    "offset_south_m": 0,
+    "shape": "box",
+    "note": "range along Hudson"
+   },
+   {
+    "from_m": 0,
+    "to_m": 17,
+    "ew_m": 60,
+    "ns_m": 16,
+    "offset_east_m": 0,
+    "offset_south_m": -142,
+    "shape": "box",
+    "note": "north end building on Blackhawk"
+   },
+   {
+    "from_m": 0,
+    "to_m": 17,
+    "ew_m": 60,
+    "ns_m": 16,
+    "offset_east_m": 0,
+    "offset_south_m": 142,
+    "shape": "box",
+    "note": "south end building on Evergreen"
+   }
+  ],
+  "colours": {
+   "walls": [
+    0.52,
+    0.27,
+    0.2
+   ],
+   "crown": [
+    0.75,
+    0.72,
+    0.66
+   ],
+   "note": "Red brick, pale limestone/concrete bands."
+  },
+  "lit_at_night": "Domestic window lights.",
+  "distance_from_track_m": 155,
+  "side": "west",
+  "route_chainage_m": 5340,
+  "sources": [
+   "https://archive.org/download/NationalRegisterNominationsForChicago/MarshallFieldGardenAptsNrNom_djvu.txt"
+  ],
+  "confidence": 4,
+  "height_ft_cited_m": null,
+  "notes": ""
+ },
+ {
+  "rank": 9,
+  "name": "St. Michael's Church (Old Town)",
+  "name_today": "St. Michael's Church",
+  "address": "1633 N. Cleveland Ave (at Eugenie St)",
+  "lat": 41.91239,
+  "lon": -87.64074,
+  "coord_basis": "OSM way (Saint Michael Roman Catholic Church) bbox centre",
+  "year": 1869,
+  "demolished": null,
+  "height_ft_cited": 290,
+  "height_m": 24.0,
+  "top_m": 88.0,
+  "floors": 1,
+  "storeys": 1,
+  "plan": {
+   "ew_m": 35,
+   "ns_m": 86,
+   "shape": "long basilica, axis north-south; tower over the entrance front",
+   "note": "OSM footprint 35 x 86 m. Timeline in Wikipedia gives 88 m (about 290 ft); other sources say 280 ft or only 200 ft - height CONFLICT; 88 m used. Steeple completed 1888."
+  },
+  "description": "Tall red-brick Romanesque church whose walls survived the 1871 fire, with sandstone/limestone trim, a slate roof and a central front tower carrying four clock faces, an open belfry and a slender copper-clad spire with a cross - by far the tallest thing between the river and Fullerton in 1950 and seen from the train from the Sedgwick curve. The entrance front is assumed to face north onto the small plaza at Eugenie Street [orientation not verified; a 1976 city report speaks of the tower at one end of the front].",
+  "tiers": [
+   {
+    "from_m": 0,
+    "to_m": 17,
+    "ew_m": 26,
+    "ns_m": 70,
+    "offset_east_m": -4,
+    "offset_south_m": 8,
+    "shape": "box",
+    "note": "nave and aisles [estimated eaves]"
+   },
+   {
+    "from_m": 17,
+    "to_m": 24,
+    "ew_m": 26,
+    "ns_m": 70,
+    "offset_east_m": -4,
+    "offset_south_m": 8,
+    "shape": "pyramid",
+    "note": "roof, modelled hipped [estimated]"
+   },
+   {
+    "from_m": 0,
+    "to_m": 14,
+    "ew_m": 10,
+    "ns_m": 40,
+    "offset_east_m": 13,
+    "offset_south_m": 5,
+    "shape": "box",
+    "note": "sacristy/side buildings on the east [from footprint]"
+   },
+   {
+    "from_m": 0,
+    "to_m": 44,
+    "ew_m": 9,
+    "ns_m": 9,
+    "offset_east_m": -4,
+    "offset_south_m": -38,
+    "shape": "box",
+    "note": "tower shaft with clocks and belfry [estimated]"
+   },
+   {
+    "from_m": 44,
+    "to_m": 52,
+    "ew_m": 7,
+    "ns_m": 7,
+    "offset_east_m": -4,
+    "offset_south_m": -38,
+    "shape": "octagon",
+    "note": "lantern stage [estimated]"
+   },
+   {
+    "from_m": 52,
+    "to_m": 88,
+    "ew_m": 7,
+    "ns_m": 7,
+    "offset_east_m": -4,
+    "offset_south_m": -38,
+    "shape": "spire",
+    "note": "spire and cross to about 290 ft (sourced, conflicting)"
+   }
+  ],
+  "colours": {
+   "walls": [
+    0.52,
+    0.27,
+    0.2
+   ],
+   "crown": [
+    0.38,
+    0.58,
+    0.5
+   ],
+   "note": "Red brick, light stone trim; spire green copper [estimated colour for 1950]."
+  },
+  "lit_at_night": "Clock faces lit [not verified].",
+  "distance_from_track_m": 220,
+  "side": "north",
+  "route_chainage_m": 5870,
+  "sources": [
+   "https://en.wikipedia.org/wiki/St._Michael%27s_Church,_Old_Town,_Chicago",
+   "https://archive.org/download/NationalRegisterNominationsForChicago/OldTownTriangleNrNom_djvu.txt",
+   "https://www.chicago.gov/content/dam/city/depts/zlup/Historic_Preservation/Agendas/Old%20Town%20Triangle%20District_Designation%20Report.pdf"
+  ],
+  "confidence": 3,
+  "height_ft_cited_m": 88.4,
+  "notes": ""
+ },
+ {
+  "rank": 10,
+  "name": "The Moody Memorial Church",
+  "name_today": "The Moody Church",
+  "address": "1635 N. LaSalle St (Clark, LaSalle and North Ave)",
+  "lat": 41.912,
+  "lon": -87.63258,
+  "coord_basis": "OSM way (Moody Church) bbox centre",
+  "year": 1925,
+  "demolished": null,
+  "height_ft_cited": null,
+  "height_m": 25.0,
+  "top_m": 27.0,
+  "floors": 2,
+  "storeys": 2,
+  "plan": {
+   "ew_m": 43,
+   "ns_m": 69,
+   "shape": "broad rectangle with a rounded auditorium end",
+   "note": "140 x 225 ft (sourced, Wikipedia); auditorium 68 ft to the acoustic ceiling plus 10-15 ft to the structure (sourced), so about 25 m to the roof."
+  },
+  "description": "Massive Byzantine-Romanesque auditorium church (Fugard & Knapp) of dark red-brown brick with round-arched arcades, a ring of 36 arched windows under the eaves and a low-pitched roof; no tower. It closes the view east along North Avenue from the 'L' curve at Sedgwick, 450 m away.",
+  "tiers": [
+   {
+    "from_m": 0,
+    "to_m": 22,
+    "ew_m": 43,
+    "ns_m": 69,
+    "offset_east_m": 0,
+    "offset_south_m": 0,
+    "shape": "box",
+    "note": "auditorium block [estimated eaves]"
+   },
+   {
+    "from_m": 22,
+    "to_m": 27,
+    "ew_m": 38,
+    "ns_m": 60,
+    "offset_east_m": 0,
+    "offset_south_m": 0,
+    "shape": "pyramid",
+    "note": "low roof [estimated]"
+   }
+  ],
+  "colours": {
+   "walls": [
+    0.42,
+    0.27,
+    0.2
+   ],
+   "crown": [
+    0.55,
+    0.3,
+    0.22
+   ],
+   "note": "Dark red-brown brick, terra-cotta trim [general knowledge; brick colour not stated in the source]."
+  },
+  "lit_at_night": "Not known.",
+  "distance_from_track_m": 455,
+  "side": "east",
+  "route_chainage_m": 5585,
+  "sources": [
+   "https://en.wikipedia.org/wiki/Moody_Church"
+  ],
+  "confidence": 3,
+  "height_ft_cited_m": null,
+  "notes": ""
+ },
+ {
+  "rank": 11,
+  "name": "St. Vincent de Paul Church",
+  "name_today": "St. Vincent de Paul Church",
+  "address": "1010 W. Webster Ave (SW corner Webster & Sheffield)",
+  "lat": 41.9222,
+  "lon": -87.65392,
+  "coord_basis": "OSM way (St. Vincent de Paul Catholic Church) bbox centre",
+  "year": 1897,
+  "demolished": null,
+  "height_ft_cited": 140,
+  "height_m": 24.0,
+  "top_m": 42.7,
+  "floors": 1,
+  "storeys": 1,
+  "plan": {
+   "ew_m": 39,
+   "ns_m": 54,
+   "shape": "cruciform, axis north-south, twin-towered front on Webster Ave (north)",
+   "note": "OSM footprint 39 x 54 m; twin towers 140 ft (sourced, Wikipedia). Other heights [estimated]."
+  },
+  "description": "Romanesque Revival church with Gothic touches (James J. Egan) in grey-buff Indiana limestone: a gabled north front with a rose window between two square towers with open belfries and short pyramidal caps, a broad transept and a slate roof. It stands one short block west of the 'L' between Armitage and Fullerton and is the landmark of the DePaul campus; the DePaul buildings beside it in 1950 were ordinary three- and four-storey brick blocks.",
+  "tiers": [
+   {
+    "from_m": 0,
+    "to_m": 17,
+    "ew_m": 26,
+    "ns_m": 44,
+    "offset_east_m": 0,
+    "offset_south_m": 4,
+    "shape": "box",
+    "note": "nave [estimated]"
+   },
+   {
+    "from_m": 17,
+    "to_m": 24,
+    "ew_m": 26,
+    "ns_m": 44,
+    "offset_east_m": 0,
+    "offset_south_m": 4,
+    "shape": "pyramid",
+    "note": "roof [estimated]"
+   },
+   {
+    "from_m": 0,
+    "to_m": 17,
+    "ew_m": 38,
+    "ns_m": 14,
+    "offset_east_m": 0,
+    "offset_south_m": 2,
+    "shape": "box",
+    "note": "transept [estimated]"
+   },
+   {
+    "from_m": 0,
+    "to_m": 36,
+    "ew_m": 8,
+    "ns_m": 8,
+    "offset_east_m": -11,
+    "offset_south_m": -21,
+    "shape": "box",
+    "note": "NW tower"
+   },
+   {
+    "from_m": 36,
+    "to_m": 42.7,
+    "ew_m": 8,
+    "ns_m": 8,
+    "offset_east_m": -11,
+    "offset_south_m": -21,
+    "shape": "pyramid",
+    "note": "NW tower cap to 140 ft (sourced)"
+   },
+   {
+    "from_m": 0,
+    "to_m": 36,
+    "ew_m": 8,
+    "ns_m": 8,
+    "offset_east_m": 11,
+    "offset_south_m": -21,
+    "shape": "box",
+    "note": "NE tower"
+   },
+   {
+    "from_m": 36,
+    "to_m": 42.7,
+    "ew_m": 8,
+    "ns_m": 8,
+    "offset_east_m": 11,
+    "offset_south_m": -21,
+    "shape": "pyramid",
+    "note": "NE tower cap"
+   }
+  ],
+  "colours": {
+   "walls": [
+    0.7,
+    0.68,
+    0.62
+   ],
+   "crown": [
+    0.3,
+    0.31,
+    0.33
+   ],
+   "note": "Indiana limestone, slate roofs."
+  },
+  "lit_at_night": "Not known.",
+  "distance_from_track_m": 100,
+  "side": "west",
+  "route_chainage_m": 7960,
+  "sources": [
+   "https://en.wikipedia.org/wiki/St._Vincent_de_Paul_Church_(Chicago)",
+   "https://archive.org/download/NationalRegisterNominationsForChicago/SheffieldNrNom1_djvu.txt"
+  ],
+  "confidence": 3,
+  "height_ft_cited_m": 42.7,
+  "notes": ""
+ },
+ {
+  "rank": 12,
+  "name": "Belmont-Sheffield Trust and Savings Bank Building",
+  "name_today": "Belmont-Sheffield Trust and Savings Bank Building (apartments)",
+  "address": "1001 W. Belmont Ave / 3146-3150 N. Sheffield Ave (SW corner)",
+  "lat": 41.93968,
+  "lon": -87.65445,
+  "coord_basis": "OSM way 210326384 bbox centre",
+  "year": 1929,
+  "demolished": null,
+  "height_ft_cited": null,
+  "height_m": 24.0,
+  "top_m": 24.0,
+  "floors": 6,
+  "storeys": 6,
+  "plan": {
+   "ew_m": 38,
+   "ns_m": 31,
+   "shape": "near-square with a central light court",
+   "note": "Six storeys, concrete frame, limestone on the first four storeys and buff brick on the top two, light court of about 1,500 sq ft (all sourced: NR nomination). Height [estimated]."
+  },
+  "description": "Six-storey bank, hotel and office block: a three-storey Renaissance arcade in limestone with a monumental arched entrance and Medusa medallions on the piers, a fourth limestone storey, then two storeys of buff brick with limestone spandrels and a brick parapet with acanthus ornament. It is the tallest building at the Belmont stop, just west of the Vic.",
+  "tiers": [
+   {
+    "from_m": 0,
+    "to_m": 24,
+    "ew_m": 38,
+    "ns_m": 31,
+    "offset_east_m": 0,
+    "offset_south_m": 0,
+    "shape": "box",
+    "note": "six storeys [estimated height]"
+   }
+  ],
+  "colours": {
+   "walls": [
+    0.74,
+    0.71,
+    0.64
+   ],
+   "crown": [
+    0.74,
+    0.64,
+    0.47
+   ],
+   "note": "Limestone below, buff brick above."
+  },
+  "lit_at_night": "Not known.",
+  "distance_from_track_m": 105,
+  "side": "west",
+  "route_chainage_m": 9905,
+  "sources": [
+   "https://archive.org/download/NationalRegisterNominationsForChicago/Belmont-sheffieldBankNrNom_djvu.txt",
+   "https://www.openstreetmap.org/way/210326384"
+  ],
+  "confidence": 4,
+  "height_ft_cited_m": null,
+  "notes": ""
+ },
+ {
+  "rank": 13,
+  "name": "Vic Theatre (Victoria Theatre)",
+  "name_today": "The Vic",
+  "address": "3145 N. Sheffield Ave (just south of Belmont)",
+  "lat": 41.93952,
+  "lon": -87.65375,
+  "coord_basis": "OSM way 210326354 bbox centre",
+  "year": 1912,
+  "demolished": null,
+  "height_ft_cited": null,
+  "height_m": 17.0,
+  "top_m": 23.0,
+  "floors": 3,
+  "storeys": 3,
+  "plan": {
+   "ew_m": 39,
+   "ns_m": 27,
+   "shape": "rectangle; entrance front on Sheffield (east), stage house at the west end",
+   "note": "OSM footprint 39 x 27 m, 3 levels. Heights [estimated]."
+  },
+  "description": "Vaudeville house of 1912 (architect John E. O. Pridmore [recalled, not re-verified]), brick with a cream terra-cotta front on Sheffield Avenue and a plain brick fly tower behind. It faces the 'L' across Sheffield about 45 m from the track at Belmont station. In 1950 it was running as a cinema; marquee details not determined.",
+  "tiers": [
+   {
+    "from_m": 0,
+    "to_m": 17,
+    "ew_m": 27,
+    "ns_m": 27,
+    "offset_east_m": 6,
+    "offset_south_m": 0,
+    "shape": "box",
+    "note": "auditorium and front [estimated]"
+   },
+   {
+    "from_m": 0,
+    "to_m": 23,
+    "ew_m": 12,
+    "ns_m": 27,
+    "offset_east_m": -13.5,
+    "offset_south_m": 0,
+    "shape": "box",
+    "note": "stage house [estimated]"
+   }
+  ],
+  "colours": {
+   "walls": [
+    0.6,
+    0.42,
+    0.3
+   ],
+   "crown": [
+    0.9,
+    0.88,
+    0.82
+   ],
+   "note": "Brown-red common brick; front cream terra cotta."
+  },
+  "lit_at_night": "Marquee lit.",
+  "distance_from_track_m": 45,
+  "side": "west",
+  "route_chainage_m": 9885,
+  "sources": [
+   "https://www.openstreetmap.org/way/210326354",
+   "https://www.cinematreasures.org/"
+  ],
+  "confidence": 2,
+  "height_ft_cited_m": null,
+  "notes": ""
+ },
+ {
+  "rank": 14,
+  "name": "Wrigley Field",
+  "name_today": "Wrigley Field",
+  "address": "1060 W. Addison St (Clark, Addison, Sheffield, Waveland)",
+  "lat": 41.9482,
+  "lon": -87.6555,
+  "coord_basis": "centre of the playing field/park, from OSM roof way 1265638386 (41.94815,-87.65553)",
+  "year": 1914,
+  "demolished": null,
+  "height_ft_cited": null,
+  "height_m": 22.0,
+  "top_m": 36,
+  "floors": 2,
+  "storeys": 2,
+  "plan": {
+   "ew_m": 160,
+   "ns_m": 160,
+   "shape": "ballpark: double-deck grandstand wrapping the south-west (home plate) corner from the left-field corner on Waveland round to the right-field corner on Sheffield; low bleachers along Waveland (north) and Sheffield (east) with the scoreboard at their apex",
+   "note": "OSM bbox 160 x 161 m. Upper deck 1927; bleachers, ivy and scoreboard 1937; clock on the scoreboard 1941; no lights until 1988 (all sourced). Heights [estimated]. Scoreboard 27 ft high x 75 ft wide [recalled, not re-verified]."
+  },
+  "description": "As of June 1950: a steel-and-concrete two-deck grandstand with a flat roof on slender columns, the outside walls a plain cream/white painted concrete and stucco with open ramps (not today's brick and ironwork restoration); a blue (not red - red dates from 1960) art-deco marquee at Clark and Addison; brick outfield wall covered in ivy; curved, stepped bleachers; and behind centre field the big hand-operated scoreboard, painted dark green (repainted from its original reddish-brown in the 1940s [recalled, not re-verified]) with a round clock on top and a flag mast with yardarm. NO light towers. From the train the view is from the east, across Sheffield Avenue: the back of the right-field bleachers and the scoreboard 110-160 m away, with the grandstand beyond. Afternoon games only.",
+  "tiers": [
+   {
+    "from_m": 0,
+    "to_m": 22,
+    "ew_m": 34,
+    "ns_m": 150,
+    "offset_east_m": -63,
+    "offset_south_m": 0,
+    "shape": "box",
+    "note": "third-base/left-field side grandstand, two decks and roof [estimated; real stand is curved]"
+   },
+   {
+    "from_m": 0,
+    "to_m": 22,
+    "ew_m": 150,
+    "ns_m": 34,
+    "offset_east_m": -5,
+    "offset_south_m": 63,
+    "shape": "box",
+    "note": "first-base side grandstand along Addison [estimated]"
+   },
+   {
+    "from_m": 0,
+    "to_m": 9,
+    "ew_m": 26,
+    "ns_m": 90,
+    "offset_east_m": 66,
+    "offset_south_m": -25,
+    "shape": "box",
+    "note": "right-field bleachers along Sheffield [estimated]"
+   },
+   {
+    "from_m": 0,
+    "to_m": 9,
+    "ew_m": 90,
+    "ns_m": 26,
+    "offset_east_m": 10,
+    "offset_south_m": -66,
+    "shape": "box",
+    "note": "left-field bleachers along Waveland [estimated]"
+   },
+   {
+    "from_m": 9,
+    "to_m": 14,
+    "ew_m": 40,
+    "ns_m": 14,
+    "offset_east_m": 45,
+    "offset_south_m": -60,
+    "shape": "box",
+    "note": "raised centre-field bleacher section under the scoreboard [estimated]"
+   },
+   {
+    "from_m": 14,
+    "to_m": 22.5,
+    "ew_m": 23,
+    "ns_m": 3,
+    "offset_east_m": 45,
+    "offset_south_m": -62,
+    "shape": "box",
+    "note": "scoreboard, 27 x 75 ft, facing south-west [size recalled]"
+   },
+   {
+    "from_m": 22.5,
+    "to_m": 24.5,
+    "ew_m": 3,
+    "ns_m": 1,
+    "offset_east_m": 45,
+    "offset_south_m": -62,
+    "shape": "cylinder",
+    "note": "clock (1941)"
+   },
+   {
+    "from_m": 24.5,
+    "to_m": 36,
+    "ew_m": 0.5,
+    "ns_m": 0.5,
+    "offset_east_m": 45,
+    "offset_south_m": -62,
+    "shape": "spire",
+    "note": "flag mast with yardarm [estimated]"
+   }
+  ],
+  "colours": {
+   "walls": [
+    0.86,
+    0.84,
+    0.76
+   ],
+   "crown": [
+    0.16,
+    0.33,
+    0.22
+   ],
+   "note": "Grandstand walls cream/white; steelwork and seats dark green; scoreboard dark green with white lettering; marquee blue in 1950."
+  },
+  "lit_at_night": "Dark - no floodlights in 1950.",
+  "distance_from_track_m": 160,
+  "side": "west",
+  "route_chainage_m": 10850,
+  "sources": [
+   "https://en.wikipedia.org/wiki/Wrigley_Field",
+   "https://www.openstreetmap.org/way/1265638386"
+  ],
+  "confidence": 3,
+  "height_ft_cited_m": null,
+  "notes": ""
+ },
+ {
+  "rank": 15,
+  "name": "Wilson Avenue 'L' station - 'Uptown Union Station' building",
+  "name_today": "Gerber Building (Wilson station)",
+  "address": "4600-4620 N. Broadway (NW corner Wilson & Broadway)",
+  "lat": 41.96585,
+  "lon": -87.65803,
+  "coord_basis": "OSM way 564468086 bbox centre",
+  "year": 1923,
+  "demolished": null,
+  "height_ft_cited": null,
+  "height_m": 9.0,
+  "top_m": 12.5,
+  "floors": 1,
+  "storeys": 1,
+  "plan": {
+   "ew_m": 39,
+   "ns_m": 75,
+   "shape": "long wedge between Broadway (running NNW) and the elevated structure, widest at the Wilson Ave end",
+   "note": "OSM footprint bbox 39 x 75 m; 1922-23 (NR says 1922, chicago-l.org 1923). One tall storey with mezzanine; heights [estimated]."
+  },
+  "description": "Arthur U. Gerber's Beaux-Arts station and shop building for the 'L' and the North Shore Line: brick and tile faced entirely in white glazed terra cotta, a long row of shop fronts on Broadway under a balustraded parapet with urns, and at the Wilson corner a tall arched entrance crowned by an ornate curved terra-cotta parapet lettered UPTOWN STATION (still in place in 1950, removed 1957-59). The elevated platforms and their big central canopy pass directly behind and above it; the galvanised-iron 1900 station house still stood at the south end of the centre platform in 1950.",
+  "tiers": [
+   {
+    "from_m": 0,
+    "to_m": 9,
+    "ew_m": 18,
+    "ns_m": 22,
+    "offset_east_m": 11,
+    "offset_south_m": 27,
+    "shape": "box",
+    "note": "south end with the corner entrance [estimated split of the wedge]"
+   },
+   {
+    "from_m": 9,
+    "to_m": 12.5,
+    "ew_m": 10,
+    "ns_m": 3,
+    "offset_east_m": 13,
+    "offset_south_m": 36,
+    "shape": "box",
+    "note": "arched parapet over the corner entrance (sourced as existing in 1950)"
+   },
+   {
+    "from_m": 0,
+    "to_m": 8,
+    "ew_m": 14,
+    "ns_m": 30,
+    "offset_east_m": 1,
+    "offset_south_m": 1,
+    "shape": "box",
+    "note": "middle shops"
+   },
+   {
+    "from_m": 0,
+    "to_m": 8,
+    "ew_m": 9,
+    "ns_m": 24,
+    "offset_east_m": -12,
+    "offset_south_m": -25,
+    "shape": "box",
+    "note": "north end"
+   }
+  ],
+  "colours": {
+   "walls": [
+    0.9,
+    0.88,
+    0.82
+   ],
+   "crown": [
+    0.9,
+    0.88,
+    0.82
+   ],
+   "note": "White terra cotta."
+  },
+  "lit_at_night": "Shop windows and station signs lit.",
+  "distance_from_track_m": 5,
+  "side": "east",
+  "route_chainage_m": 13015,
+  "sources": [
+   "https://www.chicago-l.org/stations/wilson.html",
+   "https://archive.org/download/NationalRegisterNominationsForChicago/UptownSquareDist.NrNom_djvu.txt",
+   "https://www.openstreetmap.org/way/564468086"
+  ],
+  "confidence": 3,
+  "height_ft_cited_m": null,
+  "notes": ""
+ },
+ {
+  "rank": 16,
+  "name": "McJunkin Building",
+  "name_today": "McJunkin Building",
+  "address": "4520-4570 N. Broadway (SW corner Wilson & Broadway)",
+  "lat": 41.96468,
+  "lon": -87.65734,
+  "coord_basis": "OSM way 210382058 bbox centre",
+  "year": 1923,
+  "demolished": null,
+  "height_ft_cited": null,
+  "height_m": 14.0,
+  "top_m": 14,
+  "floors": 3,
+  "storeys": 3,
+  "plan": {
+   "ew_m": 76,
+   "ns_m": 136,
+   "shape": "very long narrow block following the diagonal of Broadway, curved at the Wilson corner; about 142 m long and 20 m deep",
+   "note": "465 ft long (sourced, chicago-l.org); three storeys, white terra cotta, 1923 (NR) / completed 1924 (chicago-l.org), Marshall & Fox. OSM bbox 76 x 136 m."
+  },
+  "description": "Three-storey Classical Revival shop-and-office block that 'commands a full city block': white terra-cotta front with ten projecting rusticated bays, two-storey Ionic pilasters, dentilled cornice and ornamented parapet, curved at the corner of Wilson. Its rear (west) side backs onto the Wilson yard and the 'L' within 30 m of the track, where the wall is plain common brick.",
+  "tiers": [
+   {
+    "from_m": 0,
+    "to_m": 14,
+    "ew_m": 26,
+    "ns_m": 32,
+    "offset_east_m": 25,
+    "offset_south_m": 52,
+    "shape": "box",
+    "note": "south end [split of the diagonal block into four boxes]"
+   },
+   {
+    "from_m": 0,
+    "to_m": 14,
+    "ew_m": 22,
+    "ns_m": 34,
+    "offset_east_m": 9,
+    "offset_south_m": 18,
+    "shape": "box",
+    "note": ""
+   },
+   {
+    "from_m": 0,
+    "to_m": 14,
+    "ew_m": 22,
+    "ns_m": 34,
+    "offset_east_m": -7,
+    "offset_south_m": -16,
+    "shape": "box",
+    "note": ""
+   },
+   {
+    "from_m": 0,
+    "to_m": 14,
+    "ew_m": 20,
+    "ns_m": 34,
+    "offset_east_m": -22,
+    "offset_south_m": -50,
+    "shape": "box",
+    "note": "north end, curved corner at Wilson"
+   }
+  ],
+  "colours": {
+   "walls": [
+    0.9,
+    0.88,
+    0.82
+   ],
+   "crown": [
+    0.9,
+    0.88,
+    0.82
+   ],
+   "note": "White terra cotta on Broadway and Wilson; common brick at the back toward the tracks."
+  },
+  "lit_at_night": "Shop fronts lit.",
+  "distance_from_track_m": 30,
+  "side": "east",
+  "route_chainage_m": 12875,
+  "sources": [
+   "https://archive.org/download/NationalRegisterNominationsForChicago/UptownSquareDist.NrNom_djvu.txt",
+   "https://www.chicago-l.org/stations/wilson.html",
+   "https://www.openstreetmap.org/way/210382058"
+  ],
+  "confidence": 4,
+  "height_ft_cited_m": null,
+  "notes": ""
+ },
+ {
+  "rank": 17,
+  "name": "Wilson Shops and Lower Wilson yard",
+  "name_today": "(destroyed by fire 26 Oct 1996; site rebuilt)",
+  "address": "west of the main line between Montrose and Wilson (about 4500 N. Clifton/Broadway)",
+  "lat": 41.9635,
+  "lon": -87.6583,
+  "coord_basis": "centre of the former yard site (OSM way 158977070, now parking) [estimated position of the shop within it]",
+  "year": 1900,
+  "demolished": 1996,
+  "height_ft_cited": null,
+  "height_m": 13.0,
+  "top_m": 13.0,
+  "floors": 1,
+  "storeys": 1,
+  "plan": {
+   "ew_m": 24,
+   "ns_m": 100,
+   "shape": "long four-track car shop on the elevated yard deck, with an elevated storage yard beside it and a ground-level yard below reached by two ramps",
+   "note": "c.1900, four-track inspection and repair shop on the elevated level, still in use in 1950, burned 1996 (all sourced, chicago-l.org). Dimensions and materials [estimated]."
+  },
+  "description": "The Northwestern Elevated's main shops: a long shed-like car shop standing on the steel structure at track level (deck about 6 m up) beside the west side of the main line, with fans of storage tracks full of wooden cars, and beneath them the ground-level Lower Wilson yard. The Lower Wilson terminal (stucco Craftsman headhouse on Broadway, closed 1 Aug 1949) was still standing but disused. Materials not established - probably corrugated metal and timber on steel framing.",
+  "tiers": [
+   {
+    "from_m": 0,
+    "to_m": 6,
+    "ew_m": 24,
+    "ns_m": 100,
+    "offset_east_m": 0,
+    "offset_south_m": 0,
+    "shape": "box",
+    "note": "steel supporting structure/lower yard level (open in reality)"
+   },
+   {
+    "from_m": 6,
+    "to_m": 13,
+    "ew_m": 24,
+    "ns_m": 100,
+    "offset_east_m": 0,
+    "offset_south_m": 0,
+    "shape": "box",
+    "note": "four-track shop building on the deck [estimated]"
+   }
+  ],
+  "colours": {
+   "walls": [
+    0.45,
+    0.42,
+    0.38
+   ],
+   "crown": [
+    0.35,
+    0.33,
+    0.31
+   ],
+   "note": "Weathered dark paint/galvanised iron [estimated]."
+  },
+  "lit_at_night": "Yard lights.",
+  "distance_from_track_m": 75,
+  "side": "west",
+  "route_chainage_m": 12765,
+  "sources": [
+   "https://www.chicago-l.org/stations/wilson.html"
+  ],
+  "confidence": 2,
+  "height_ft_cited_m": null,
+  "notes": ""
+ },
+ {
+  "rank": 18,
+  "name": "Sheridan Plaza Hotel",
+  "name_today": "Sheridan Plaza Apartments",
+  "address": "4601-4613 N. Sheridan Rd (NE corner Wilson & Sheridan)",
+  "lat": 41.96573,
+  "lon": -87.65423,
+  "coord_basis": "OSM way 210382115 bbox centre",
+  "year": 1921,
+  "demolished": null,
+  "height_ft_cited": null,
+  "height_m": 44.0,
+  "top_m": 46.0,
+  "floors": 12,
+  "storeys": 12,
+  "plan": {
+   "ew_m": 68,
+   "ns_m": 41,
+   "shape": "rectangle; two-storey base with a ten-storey E/U-shaped block above",
+   "note": "About 225 x 130 ft, two-storey base plus ten floors (sourced: NR nomination). OSM bbox 68 x 41 m, 12 levels. Height [estimated]."
+  },
+  "description": "Twelve-storey apartment hotel (Walter Ahlschlager): face brick with rich monochrome white terra cotta at the base, the corners and the top, the corner bays treated as 'towers' with continuous terra-cotta mouldings. One of the three tall buildings that mark Uptown from the train, 300 m east down Wilson Avenue.",
+  "tiers": [
+   {
+    "from_m": 0,
+    "to_m": 9,
+    "ew_m": 68,
+    "ns_m": 41,
+    "offset_east_m": 0,
+    "offset_south_m": 0,
+    "shape": "box",
+    "note": "two-storey base (sourced)"
+   },
+   {
+    "from_m": 9,
+    "to_m": 44,
+    "ew_m": 68,
+    "ns_m": 16,
+    "offset_east_m": 0,
+    "offset_south_m": 12,
+    "shape": "box",
+    "note": "main range along Wilson [estimated arrangement]"
+   },
+   {
+    "from_m": 9,
+    "to_m": 44,
+    "ew_m": 16,
+    "ns_m": 25,
+    "offset_east_m": -26,
+    "offset_south_m": -8,
+    "shape": "box",
+    "note": "west wing on Sheridan"
+   },
+   {
+    "from_m": 9,
+    "to_m": 44,
+    "ew_m": 16,
+    "ns_m": 25,
+    "offset_east_m": 26,
+    "offset_south_m": -8,
+    "shape": "box",
+    "note": "east wing"
+   },
+   {
+    "from_m": 44,
+    "to_m": 46,
+    "ew_m": 16,
+    "ns_m": 16,
+    "offset_east_m": -26,
+    "offset_south_m": 12,
+    "shape": "box",
+    "note": "corner tower parapet [estimated]"
+   }
+  ],
+  "colours": {
+   "walls": [
+    0.66,
+    0.48,
+    0.36
+   ],
+   "crown": [
+    0.9,
+    0.88,
+    0.82
+   ],
+   "note": "Tan-red face brick, white terra cotta."
+  },
+  "lit_at_night": "Roof sign not verified.",
+  "distance_from_track_m": 310,
+  "side": "east",
+  "route_chainage_m": 12935,
+  "sources": [
+   "https://archive.org/download/NationalRegisterNominationsForChicago/SheridanPlazaHotelNrNom_djvu.txt",
+   "https://www.openstreetmap.org/way/210382115"
+  ],
+  "confidence": 3,
+  "height_ft_cited_m": null,
+  "notes": ""
+ },
+ {
+  "rank": 19,
+  "name": "Uptown National Bank Building (built as Sheridan Trust and Savings Bank)",
+  "name_today": "Sheridan Trust and Savings Bank Building (Bridgeview Bank)",
+  "address": "4753 N. Broadway (SE corner Broadway & Lawrence)",
+  "lat": 41.96869,
+  "lon": -87.65921,
+  "coord_basis": "OSM way 130893974 bbox centre",
+  "year": 1924,
+  "demolished": null,
+  "height_ft_cited": null,
+  "height_m": 50.0,
+  "top_m": 53.0,
+  "floors": 12,
+  "storeys": 12,
+  "plan": {
+   "ew_m": 42,
+   "ns_m": 54,
+   "shape": "trapezoid, the west side following the diagonal of Broadway, rounded at the Lawrence corner",
+   "note": "Eight storeys 1924 (Marshall & Fox), four more 1928 (Huszagh & Hill); 12 storeys, white terra cotta (all sourced). Uptown National Bank from 1937. OSM bbox 46 x 57 m. Height [estimated]."
+  },
+  "description": "The 'commanding landmark' of Broadway and Lawrence: a twelve-storey Classical Revival block completely clad in white/cream glazed terra cotta, with a tall arcaded banking-hall base, plain shaft and a colonnaded top with heavy cornice; the join of the 1928 storeys shows as a second cornice two-thirds of the way up. It is 70 m west of the track just south of Lawrence station and rises well above the elevated.",
+  "tiers": [
+   {
+    "from_m": 0,
+    "to_m": 34,
+    "ew_m": 42,
+    "ns_m": 54,
+    "offset_east_m": 0,
+    "offset_south_m": 0,
+    "shape": "box",
+    "note": "original eight storeys [estimated height]"
+   },
+   {
+    "from_m": 34,
+    "to_m": 50,
+    "ew_m": 42,
+    "ns_m": 54,
+    "offset_east_m": 0,
+    "offset_south_m": 0,
+    "shape": "box",
+    "note": "1928 four-storey addition"
+   },
+   {
+    "from_m": 50,
+    "to_m": 53,
+    "ew_m": 12,
+    "ns_m": 10,
+    "offset_east_m": 6,
+    "offset_south_m": 0,
+    "shape": "box",
+    "note": "penthouse [estimated]"
+   }
+  ],
+  "colours": {
+   "walls": [
+    0.9,
+    0.88,
+    0.82
+   ],
+   "crown": [
+    0.9,
+    0.88,
+    0.82
+   ],
+   "note": "White glazed terra cotta."
+  },
+  "lit_at_night": "Rooftop sign UPTOWN NATIONAL BANK - not verified.",
+  "distance_from_track_m": 70,
+  "side": "west",
+  "route_chainage_m": 13335,
+  "sources": [
+   "https://en.wikipedia.org/wiki/Sheridan_Trust_and_Savings_Bank_Building",
+   "https://archive.org/download/NationalRegisterNominationsForChicago/UptownSquareDist.NrNom_djvu.txt",
+   "https://www.chicago.gov/content/dam/city/depts/zlup/Historic_Preservation/Publications/Uptown_Square_District.pdf"
+  ],
+  "confidence": 4,
+  "height_ft_cited_m": null,
+  "notes": ""
+ },
+ {
+  "rank": 20,
+  "name": "Riviera Theatre",
+  "name_today": "Riviera Theatre",
+  "address": "4746 N. Racine Ave (Racine, Broadway & Lawrence)",
+  "lat": 41.9685,
+  "lon": -87.6599,
+  "coord_basis": "OSM way 210382263 (entrance part) and adjoining parcels; centre of the theatre block [estimated]",
+  "year": 1918,
+  "demolished": null,
+  "height_ft_cited": null,
+  "height_m": 22.0,
+  "top_m": 26.0,
+  "floors": 3,
+  "storeys": 3,
+  "plan": {
+   "ew_m": 36,
+   "ns_m": 50,
+   "shape": "wedge between Racine and the alley; entrance at the Lawrence end",
+   "note": "Rapp & Rapp for Balaban & Katz, 1918, brick with terra-cotta ornament, French Renaissance style (sourced NR). Size and heights [estimated]."
+  },
+  "description": "The first Rapp & Rapp/Balaban & Katz house: red-brown brick with cream terra-cotta swags and cornice, a marquee and vertical sign on Racine, and the adjoining Riviera office building to the south. Seen from the train behind the bank, 130 m west.",
+  "tiers": [
+   {
+    "from_m": 0,
+    "to_m": 22,
+    "ew_m": 36,
+    "ns_m": 50,
+    "offset_east_m": 0,
+    "offset_south_m": 0,
+    "shape": "box",
+    "note": "auditorium and front [estimated]"
+   },
+   {
+    "from_m": 0,
+    "to_m": 26,
+    "ew_m": 30,
+    "ns_m": 14,
+    "offset_east_m": 0,
+    "offset_south_m": 18,
+    "shape": "box",
+    "note": "stage house at the south end [estimated position]"
+   }
+  ],
+  "colours": {
+   "walls": [
+    0.55,
+    0.36,
+    0.26
+   ],
+   "crown": [
+    0.9,
+    0.88,
+    0.82
+   ],
+   "note": "Brick with cream terra cotta."
+  },
+  "lit_at_night": "Marquee and vertical sign lit.",
+  "distance_from_track_m": 130,
+  "side": "west",
+  "route_chainage_m": 13315,
+  "sources": [
+   "https://archive.org/download/NationalRegisterNominationsForChicago/UptownSquareDist.NrNom_djvu.txt"
+  ],
+  "confidence": 2,
+  "height_ft_cited_m": null,
+  "notes": ""
+ },
+ {
+  "rank": 21,
+  "name": "Uptown Theatre",
+  "name_today": "Uptown Theatre (closed)",
+  "address": "4816 N. Broadway (Broadway, Lawrence and Magnolia)",
+  "lat": 41.9696,
+  "lon": -87.6606,
+  "coord_basis": "centre of the L-shaped theatre parcel west of the Broadway entrance (OSM way 210382283 is the entrance block only) [estimated]",
+  "year": 1925,
+  "demolished": null,
+  "height_ft_cited": null,
+  "height_m": 29.6,
+  "top_m": 34,
+  "floors": 7,
+  "storeys": 7,
+  "plan": {
+   "ew_m": 62,
+   "ns_m": 75,
+   "shape": "L-shape: a narrow entrance and grand-lobby block on Broadway, the vast auditorium behind it running south to Lawrence Ave with the stage at the west",
+   "note": "Sourced (NR nomination): Broadway front 104 ft high; Lawrence Ave elevation 170.5 ft long, of which the east 30 ft (lobby front) is 67 ft high and the west 140.5 ft (stage back wall) 97 ft high; 46,000 sq ft site; buff brick and terra cotta, north faces common brick."
+  },
+  "description": "Rapp & Rapp's 4,381-seat 'acre of seats', the largest theatre building in Chicago: a Spanish Baroque terra-cotta frontispiece on Broadway with a great arched window above the marquee, and behind it enormous plain buff-brick boxes of auditorium and stage house, with a rusticated terra-cotta base and a diaper-patterned brick wall on Lawrence. In 1950 a tall vertical UPTOWN sign stood on the Broadway front. From the train it looms over the low Green Mill block 140 m to the west at Lawrence.",
+  "tiers": [
+   {
+    "from_m": 0,
+    "to_m": 31.7,
+    "ew_m": 24,
+    "ns_m": 36,
+    "offset_east_m": 19,
+    "offset_south_m": -18,
+    "shape": "box",
+    "note": "Broadway entrance and grand lobby, front 104 ft (sourced)"
+   },
+   {
+    "from_m": 0,
+    "to_m": 29.6,
+    "ew_m": 43,
+    "ns_m": 58,
+    "offset_east_m": -9,
+    "offset_south_m": 8,
+    "shape": "box",
+    "note": "auditorium and stage house, back wall 97 ft on Lawrence (sourced)"
+   },
+   {
+    "from_m": 0,
+    "to_m": 20.4,
+    "ew_m": 9,
+    "ns_m": 14,
+    "offset_east_m": 26,
+    "offset_south_m": 30,
+    "shape": "box",
+    "note": "Lawrence Ave lobby front, 67 ft (sourced)"
+   },
+   {
+    "from_m": 12,
+    "to_m": 34,
+    "ew_m": 1.5,
+    "ns_m": 4,
+    "offset_east_m": 31,
+    "offset_south_m": -18,
+    "shape": "box",
+    "note": "vertical UPTOWN sign [estimated]"
+   }
+  ],
+  "colours": {
+   "walls": [
+    0.74,
+    0.64,
+    0.47
+   ],
+   "crown": [
+    0.9,
+    0.88,
+    0.82
+   ],
+   "note": "Buff brick and cream terra cotta; common brick on the north."
+  },
+  "lit_at_night": "Marquee and vertical sign blazing in 1950.",
+  "distance_from_track_m": 185,
+  "side": "west",
+  "route_chainage_m": 13440,
+  "sources": [
+   "https://archive.org/download/NationalRegisterNominationsForChicago/Balaban-katzUptownTheatre_djvu.txt",
+   "https://en.wikipedia.org/wiki/Uptown_Theatre_(Chicago)"
+  ],
+  "confidence": 4,
+  "height_ft_cited_m": null,
+  "notes": ""
+ },
+ {
+  "rank": 22,
+  "name": "Aragon Ballroom",
+  "name_today": "Aragon Ballroom",
+  "address": "1100-1110 W. Lawrence Ave (NW corner Lawrence & Winthrop, against the east side of the 'L')",
+  "lat": 41.96943,
+  "lon": -87.65803,
+  "coord_basis": "OSM way (Byline Bank Aragon Ballroom) bbox centre",
+  "year": 1926,
+  "demolished": null,
+  "height_ft_cited": null,
+  "height_m": 20.0,
+  "top_m": 26,
+  "floors": 3,
+  "storeys": 3,
+  "plan": {
+   "ew_m": 46,
+   "ns_m": 63,
+   "shape": "rectangle, long axis north-south, entrance and shops on Lawrence (south), west wall on the alley under the 'L'",
+   "note": "OSM footprint 46 x 63 m; three storeys, brick, terra cotta and stucco (NR); stucco exterior (Wikipedia). Heights [estimated]."
+  },
+  "description": "Huszagh & Hill's Spanish-Moorish dance palace: a Lawrence Avenue front of tan brick laid in raised diamond patterns with terra-cotta scrolls, twisted columns, coats of arms and iron balconettes, shops flanking the entrance, and above and behind it a big plain box holding the 21,000 sq ft ballroom, with a tiled-looking parapet. The train passes its west wall within 25-30 m at Lawrence station - the closest large building on the North Side main line. A vertical ARAGON sign and marquee existed in 1950 (the present vertical marquee is 'not original' per the NR text).",
+  "tiers": [
+   {
+    "from_m": 0,
+    "to_m": 14,
+    "ew_m": 46,
+    "ns_m": 14,
+    "offset_east_m": 0,
+    "offset_south_m": 24,
+    "shape": "box",
+    "note": "Lawrence Ave front with shops [estimated]"
+   },
+   {
+    "from_m": 0,
+    "to_m": 20,
+    "ew_m": 46,
+    "ns_m": 49,
+    "offset_east_m": 0,
+    "offset_south_m": -7,
+    "shape": "box",
+    "note": "ballroom block [estimated]"
+   },
+   {
+    "from_m": 20,
+    "to_m": 24,
+    "ew_m": 8,
+    "ns_m": 8,
+    "offset_east_m": -19,
+    "offset_south_m": 24,
+    "shape": "box",
+    "note": "corner tower/parapet feature at the SW corner [estimated]"
+   },
+   {
+    "from_m": 8,
+    "to_m": 26,
+    "ew_m": 1.5,
+    "ns_m": 4,
+    "offset_east_m": 0,
+    "offset_south_m": 32,
+    "shape": "box",
+    "note": "vertical ARAGON sign [estimated]"
+   }
+  ],
+  "colours": {
+   "walls": [
+    0.76,
+    0.66,
+    0.5
+   ],
+   "crown": [
+    0.62,
+    0.3,
+    0.2
+   ],
+   "note": "Tan brick and cream terra cotta on Lawrence, stucco and common brick elsewhere; red tile trim."
+  },
+  "lit_at_night": "Sign and marquee lit; dances nightly in 1950.",
+  "distance_from_track_m": 30,
+  "side": "east",
+  "route_chainage_m": 13415,
+  "sources": [
+   "https://en.wikipedia.org/wiki/Aragon_Ballroom_(Chicago)",
+   "https://archive.org/download/NationalRegisterNominationsForChicago/UptownSquareDist.NrNom_djvu.txt"
+  ],
+  "confidence": 3,
+  "height_ft_cited_m": null,
+  "notes": ""
+ },
+ {
+  "rank": 23,
+  "name": "New Lawrence Hotel",
+  "name_today": "Lawrence House",
+  "address": "1020 W. Lawrence Ave (north side, Kenmore to Sheridan)",
+  "lat": 41.96933,
+  "lon": -87.65583,
+  "coord_basis": "OSM way 210382278 bbox centre",
+  "year": 1928,
+  "demolished": null,
+  "height_ft_cited": null,
+  "height_m": 42.0,
+  "top_m": 45.0,
+  "floors": 12,
+  "storeys": 12,
+  "plan": {
+   "ew_m": 47,
+   "ns_m": 34,
+   "shape": "U-shape above the first floor, court open to Lawrence Ave (south)",
+   "note": "12 storeys, 1928, Art Deco, brick, stone, metal and terra cotta, U-shaped above the first floor (sourced NR). OSM 47 x 34 m. Height [estimated]."
+  },
+  "description": "Twelve-storey Art Deco apartment hotel of red-brown brick with vertical piers and terra-cotta tops (Indian heads in the court). With the Mutual Insurance Building (8 storeys, 4750 N. Sheridan) and the Wilton Hotel it forms the wall of tall buildings along Lawrence east of the 'L'.",
+  "tiers": [
+   {
+    "from_m": 0,
+    "to_m": 5,
+    "ew_m": 47,
+    "ns_m": 34,
+    "offset_east_m": 0,
+    "offset_south_m": 0,
+    "shape": "box",
+    "note": "ground floor"
+   },
+   {
+    "from_m": 5,
+    "to_m": 42,
+    "ew_m": 14,
+    "ns_m": 34,
+    "offset_east_m": -16.5,
+    "offset_south_m": 0,
+    "shape": "box",
+    "note": "west wing"
+   },
+   {
+    "from_m": 5,
+    "to_m": 42,
+    "ew_m": 14,
+    "ns_m": 34,
+    "offset_east_m": 16.5,
+    "offset_south_m": 0,
+    "shape": "box",
+    "note": "east wing"
+   },
+   {
+    "from_m": 5,
+    "to_m": 42,
+    "ew_m": 19,
+    "ns_m": 14,
+    "offset_east_m": 0,
+    "offset_south_m": -10,
+    "shape": "box",
+    "note": "rear range"
+   },
+   {
+    "from_m": 42,
+    "to_m": 45,
+    "ew_m": 10,
+    "ns_m": 10,
+    "offset_east_m": 0,
+    "offset_south_m": -10,
+    "shape": "box",
+    "note": "penthouse [estimated]"
+   }
+  ],
+  "colours": {
+   "walls": [
+    0.55,
+    0.36,
+    0.27
+   ],
+   "crown": [
+    0.9,
+    0.88,
+    0.82
+   ],
+   "note": "Red-brown brick, pale terra cotta."
+  },
+  "lit_at_night": "Roof sign not verified.",
+  "distance_from_track_m": 210,
+  "side": "east",
+  "route_chainage_m": 13405,
+  "sources": [
+   "https://archive.org/download/NationalRegisterNominationsForChicago/UptownSquareDist.NrNom_djvu.txt",
+   "https://www.openstreetmap.org/way/210382278"
+  ],
+  "confidence": 3,
+  "height_ft_cited_m": null,
+  "notes": ""
+ },
+ {
+  "rank": 24,
+  "name": "St. Ita's Church",
+  "name_today": "St. Ita Church",
+  "address": "5500 N. Broadway (SW corner Broadway & Catalpa)",
+  "lat": 41.982,
+  "lon": -87.66062,
+  "coord_basis": "OSM way 210391916 bbox centre",
+  "year": 1927,
+  "demolished": null,
+  "height_ft_cited": 120,
+  "height_m": 22.0,
+  "top_m": 36.6,
+  "floors": 1,
+  "storeys": 1,
+  "plan": {
+   "ew_m": 57,
+   "ns_m": 25,
+   "shape": "long nave, axis east-west, front and tower on Broadway (east)",
+   "note": "120 ft open bell tower of Bedford limestone (sourced, Open House Chicago); Henry J. Schlacks, French Gothic, completed 1927. OSM footprint 57 x 27 m. Other heights and the tower's corner [estimated]."
+  },
+  "description": "French Gothic church in pale grey Bedford limestone with a steep slate roof, traceried windows and a square open-work bell tower with pinnacles rising 120 ft at the Broadway front. It is 160 m west of the track just south of Bryn Mawr station and is the only tall stone tower on that side.",
+  "tiers": [
+   {
+    "from_m": 0,
+    "to_m": 15,
+    "ew_m": 48,
+    "ns_m": 23,
+    "offset_east_m": -4,
+    "offset_south_m": 0,
+    "shape": "box",
+    "note": "nave [estimated]"
+   },
+   {
+    "from_m": 15,
+    "to_m": 22,
+    "ew_m": 48,
+    "ns_m": 23,
+    "offset_east_m": -4,
+    "offset_south_m": 0,
+    "shape": "pyramid",
+    "note": "steep roof [estimated]"
+   },
+   {
+    "from_m": 0,
+    "to_m": 30,
+    "ew_m": 8,
+    "ns_m": 8,
+    "offset_east_m": 24,
+    "offset_south_m": -8,
+    "shape": "box",
+    "note": "bell tower at the NE (Catalpa) corner of the front [corner estimated]"
+   },
+   {
+    "from_m": 30,
+    "to_m": 36.6,
+    "ew_m": 8,
+    "ns_m": 8,
+    "offset_east_m": 24,
+    "offset_south_m": -8,
+    "shape": "pyramid",
+    "note": "open crown and pinnacles to 120 ft (sourced)"
+   }
+  ],
+  "colours": {
+   "walls": [
+    0.76,
+    0.75,
+    0.7
+   ],
+   "crown": [
+    0.3,
+    0.31,
+    0.33
+   ],
+   "note": "Bedford limestone, slate roof."
+  },
+  "lit_at_night": "Not known.",
+  "distance_from_track_m": 160,
+  "side": "west",
+  "route_chainage_m": 14815,
+  "sources": [
+   "https://en.wikipedia.org/wiki/St._Ita%27s_Church",
+   "https://openhousechicago.org/sites/site/st-ita-roman-catholic-church/",
+   "https://www.openstreetmap.org/way/210391916"
+  ],
+  "confidence": 3,
+  "height_ft_cited_m": 36.6,
+  "notes": ""
+ },
+ {
+  "rank": 27,
+  "name": "Bryn Mawr Apartment Hotel",
+  "name_today": "The Bryn Mawr",
+  "address": "5550 N. Kenmore Ave / 1033-1051 W. Bryn Mawr Ave (SW corner)",
+  "lat": 41.98345,
+  "lon": -87.65701,
+  "coord_basis": "OSM way (The Bryn Mawr) bbox centre",
+  "year": 1928,
+  "demolished": null,
+  "height_ft_cited": null,
+  "height_m": 42.0,
+  "top_m": 44.0,
+  "floors": 12,
+  "storeys": 12,
+  "plan": {
+   "ew_m": 45,
+   "ns_m": 30,
+   "shape": "rectangle",
+   "note": "Twelve-storey building, 100 x 150 ft, by Levy (sourced: Bryn Mawr Avenue NR nomination). OSM 45 x 30 m, 12 levels. Height [estimated]."
+  },
+  "description": "Twelve-storey brick and terra-cotta apartment hotel, the taller of the pair that frame Bryn Mawr Avenue just east of the station (140 m from the track).",
+  "tiers": [
+   {
+    "from_m": 0,
+    "to_m": 42,
+    "ew_m": 45,
+    "ns_m": 30,
+    "offset_east_m": 0,
+    "offset_south_m": 0,
+    "shape": "box",
+    "note": "[estimated height]"
+   },
+   {
+    "from_m": 42,
+    "to_m": 44,
+    "ew_m": 10,
+    "ns_m": 10,
+    "offset_east_m": 0,
+    "offset_south_m": 0,
+    "shape": "box",
+    "note": "penthouse [estimated]"
+   }
+  ],
+  "colours": {
+   "walls": [
+    0.62,
+    0.44,
+    0.32
+   ],
+   "crown": [
+    0.9,
+    0.88,
+    0.82
+   ],
+   "note": "Brown-red brick, cream terra cotta base and top."
+  },
+  "lit_at_night": "Not known.",
+  "distance_from_track_m": 145,
+  "side": "east",
+  "route_chainage_m": 14970,
+  "sources": [
+   "https://archive.org/download/NationalRegisterNominationsForChicago/BrynMawrNrNom_djvu.txt"
+  ],
+  "confidence": 3,
+  "height_ft_cited_m": null,
+  "notes": ""
+ },
+ {
+  "rank": 28,
+  "name": "Belle Shore Apartment Hotel",
+  "name_today": "Belle Shore Apartments",
+  "address": "1062 W. Bryn Mawr Ave (NE corner Bryn Mawr & Winthrop)",
+  "lat": 41.98385,
+  "lon": -87.65763,
+  "coord_basis": "OSM way (The Belle Shore) bbox centre",
+  "year": 1929,
+  "demolished": null,
+  "height_ft_cited": null,
+  "height_m": 28.0,
+  "top_m": 30.0,
+  "floors": 8,
+  "storeys": 8,
+  "plan": {
+   "ew_m": 45,
+   "ns_m": 21,
+   "shape": "rectangle along Bryn Mawr",
+   "note": "Eight storeys (OSM), brick and terra cotta (NR). Height [estimated]."
+  },
+  "description": "Art Deco apartment hotel with a striking front of green and cream terra cotta (Egyptian-flavoured ornament) over buff brick; 90 m east of the track at Bryn Mawr station.",
+  "tiers": [
+   {
+    "from_m": 0,
+    "to_m": 28,
+    "ew_m": 45,
+    "ns_m": 21,
+    "offset_east_m": 0,
+    "offset_south_m": 0,
+    "shape": "box",
+    "note": "[estimated height]"
+   },
+   {
+    "from_m": 28,
+    "to_m": 30,
+    "ew_m": 12,
+    "ns_m": 8,
+    "offset_east_m": 0,
+    "offset_south_m": 0,
+    "shape": "box",
+    "note": "parapet centrepiece [estimated]"
+   }
+  ],
+  "colours": {
+   "walls": [
+    0.74,
+    0.64,
+    0.47
+   ],
+   "crown": [
+    0.35,
+    0.55,
+    0.42
+   ],
+   "note": "Buff brick; green and cream terra cotta."
+  },
+  "lit_at_night": "Not known.",
+  "distance_from_track_m": 90,
+  "side": "east",
+  "route_chainage_m": 15020,
+  "sources": [
+   "https://archive.org/download/NationalRegisterNominationsForChicago/BrynMawrNrNom_djvu.txt"
+  ],
+  "confidence": 3,
+  "height_ft_cited_m": null,
+  "notes": ""
+ },
+ {
+  "rank": 29,
+  "name": "Broadway Armory (built as the Chicago Arena ice rink)",
+  "name_today": "Broadway Armory Park",
+  "address": "5917 N. Broadway (east side, Thorndale to Rosedale)",
+  "lat": 41.98918,
+  "lon": -87.65963,
+  "coord_basis": "OSM way 192993421 bbox centre",
+  "year": 1916,
+  "demolished": null,
+  "height_ft_cited": null,
+  "height_m": 18.0,
+  "top_m": 18.0,
+  "floors": 2,
+  "storeys": 2,
+  "plan": {
+   "ew_m": 73,
+   "ns_m": 111,
+   "shape": "very large rectangle between Broadway and the 'L' embankment",
+   "note": "Opened 1916 as the Chicago Arena ice rink; National Guard armory from 1919-1928 (sources differ). OSM footprint 73 x 111 m. Height [estimated]."
+  },
+  "description": "A plain, huge brick drill hall with a two-storey castellated head-house on Broadway and a long low-pitched arena roof behind. Its rear wall is about 20 m from the embankment between Thorndale and Granville, so from the train it is mostly roof.",
+  "tiers": [
+   {
+    "from_m": 0,
+    "to_m": 12,
+    "ew_m": 73,
+    "ns_m": 111,
+    "offset_east_m": 0,
+    "offset_south_m": 0,
+    "shape": "box",
+    "note": "walls [estimated]"
+   },
+   {
+    "from_m": 12,
+    "to_m": 18,
+    "ew_m": 60,
+    "ns_m": 105,
+    "offset_east_m": 0,
+    "offset_south_m": 0,
+    "shape": "pyramid",
+    "note": "arena roof [estimated]"
+   }
+  ],
+  "colours": {
+   "walls": [
+    0.55,
+    0.36,
+    0.27
+   ],
+   "crown": [
+    0.33,
+    0.33,
+    0.34
+   ],
+   "note": "Red-brown brick; dark roofing."
+  },
+  "lit_at_night": "Not known.",
+  "distance_from_track_m": 55,
+  "side": "west",
+  "route_chainage_m": 15615,
+  "sources": [
+   "https://libblogs.luc.edu/wla/2023/04/11/a-community-dream-the-extended-evolution-of-chicagos-broadway-armory-park/",
+   "https://www.openstreetmap.org/way/192993421"
+  ],
+  "confidence": 2,
+  "height_ft_cited_m": null,
+  "notes": ""
+ },
+ {
+  "rank": 30,
+  "name": "Mundelein College 'Skyscraper'",
+  "name_today": "Mundelein Center, Loyola University Chicago",
+  "address": "6363 N. Sheridan Rd (north side, where Sheridan turns west)",
+  "lat": 41.99872,
+  "lon": -87.6566,
+  "coord_basis": "OSM way (Mundelein Center) bbox centre",
+  "year": 1930,
+  "demolished": null,
+  "height_ft_cited": 198,
+  "height_m": 60.4,
+  "top_m": 60.4,
+  "floors": 14,
+  "storeys": 14,
+  "plan": {
+   "ew_m": 53,
+   "ns_m": 63,
+   "shape": "tall slab facing south with a lower rear wing",
+   "note": "198 ft, 14 storeys (OSM says 15), Indiana limestone, Nairne W. Fisher with Joseph W. McCarthy, 1930 (sourced Wikipedia). OSM footprint 53 x 63 m. Setback levels [estimated]."
+  },
+  "description": "The 'skyscraper college': an Art Deco limestone tower with strong unbroken vertical piers, stepping back near the top to a central crown, the Sheridan Road entrance guarded by two colossal stone angels (Uriel and Jophiel). In 1950 it was the tallest building between Uptown and Evanston and stands 220 m east of the track just before Loyola station, with the Loyola campus beyond.",
+  "tiers": [
+   {
+    "from_m": 0,
+    "to_m": 20,
+    "ew_m": 53,
+    "ns_m": 63,
+    "offset_east_m": 0,
+    "offset_south_m": 0,
+    "shape": "box",
+    "note": "base and rear wing [estimated]"
+   },
+   {
+    "from_m": 20,
+    "to_m": 46,
+    "ew_m": 53,
+    "ns_m": 30,
+    "offset_east_m": 0,
+    "offset_south_m": 16,
+    "shape": "box",
+    "note": "main shaft [estimated]"
+   },
+   {
+    "from_m": 46,
+    "to_m": 54,
+    "ew_m": 34,
+    "ns_m": 24,
+    "offset_east_m": 0,
+    "offset_south_m": 16,
+    "shape": "box",
+    "note": "setback [estimated]"
+   },
+   {
+    "from_m": 54,
+    "to_m": 60.4,
+    "ew_m": 20,
+    "ns_m": 18,
+    "offset_east_m": 0,
+    "offset_south_m": 16,
+    "shape": "box",
+    "note": "crown to 198 ft (sourced)"
+   }
+  ],
+  "colours": {
+   "walls": [
+    0.72,
+    0.69,
+    0.62
+   ],
+   "crown": [
+    0.72,
+    0.69,
+    0.62
+   ],
+   "note": "Indiana limestone."
+  },
+  "lit_at_night": "Not known.",
+  "distance_from_track_m": 225,
+  "side": "east",
+  "route_chainage_m": 16640,
+  "sources": [
+   "https://en.wikipedia.org/wiki/Mundelein_College"
+  ],
+  "confidence": 3,
+  "height_ft_cited_m": 60.4,
+  "notes": ""
+ },
+ {
+  "rank": 31,
+  "name": "Cudahy Science Hall, Loyola University",
+  "name_today": "Cudahy Science Hall",
+  "address": "6460 N. Kenmore Ave (Loyola Lake Shore Campus)",
+  "lat": 41.99979,
+  "lon": -87.65775,
+  "coord_basis": "OSM way 210395462 bbox centre",
+  "year": 1912,
+  "demolished": null,
+  "height_ft_cited": null,
+  "height_m": 20.0,
+  "top_m": 30.0,
+  "floors": 4,
+  "storeys": 4,
+  "plan": {
+   "ew_m": 38,
+   "ns_m": 50,
+   "shape": "rectangle with a central domed tower",
+   "note": "1912 (recalled, not re-verified), OSM footprint 38 x 50 m. Heights [estimated]."
+  },
+  "description": "Loyola's first lake-shore science building: buff brick with limestone trim and red tile roof in a Mission/Renaissance manner, crowned by a green-copper observatory dome on a drum - the nearest of the Loyola buildings to the 'L' (160 m) and visible over the campus trees. Cudahy Library (1930, limestone Art Deco) and Dumbach Hall stand beyond it.",
+  "tiers": [
+   {
+    "from_m": 0,
+    "to_m": 17,
+    "ew_m": 38,
+    "ns_m": 50,
+    "offset_east_m": 0,
+    "offset_south_m": 0,
+    "shape": "box",
+    "note": "[estimated]"
+   },
+   {
+    "from_m": 17,
+    "to_m": 20,
+    "ew_m": 34,
+    "ns_m": 46,
+    "offset_east_m": 0,
+    "offset_south_m": 0,
+    "shape": "pyramid",
+    "note": "tile roof [estimated]"
+   },
+   {
+    "from_m": 20,
+    "to_m": 25,
+    "ew_m": 10,
+    "ns_m": 10,
+    "offset_east_m": 0,
+    "offset_south_m": 0,
+    "shape": "cylinder",
+    "note": "drum [estimated]"
+   },
+   {
+    "from_m": 25,
+    "to_m": 30,
+    "ew_m": 10,
+    "ns_m": 10,
+    "offset_east_m": 0,
+    "offset_south_m": 0,
+    "shape": "dome",
+    "note": "observatory dome [estimated]"
+   }
+  ],
+  "colours": {
+   "walls": [
+    0.74,
+    0.64,
+    0.47
+   ],
+   "crown": [
+    0.38,
+    0.58,
+    0.5
+   ],
+   "note": "Buff brick, limestone trim, red tile, green copper dome."
+  },
+  "lit_at_night": "Not known.",
+  "distance_from_track_m": 160,
+  "side": "east",
+  "route_chainage_m": 16745,
+  "sources": [
+   "https://www.openstreetmap.org/way/210395462",
+   "https://www.luc.edu/"
+  ],
+  "confidence": 2,
+  "height_ft_cited_m": null,
+  "notes": ""
+ },
+ {
+  "rank": 32,
+  "name": "Madonna della Strada Chapel, Loyola University",
+  "name_today": "Madonna della Strada Chapel",
+  "address": "6453 N. Kenmore Ave (on the lake shore)",
+  "lat": 41.99956,
+  "lon": -87.65626,
+  "coord_basis": "OSM way (Madonna Della Strada Chapel) bbox centre",
+  "year": 1939,
+  "demolished": null,
+  "height_ft_cited": null,
+  "height_m": 18.0,
+  "top_m": 34.0,
+  "floors": 1,
+  "storeys": 1,
+  "plan": {
+   "ew_m": 56,
+   "ns_m": 38,
+   "shape": "long nave with rounded apse, axis east-west, the entrance front facing the lake (east); bell tower on the flank",
+   "note": "Andrew Rebori, Art Deco/Moderne, completed 1938-39 (sourced, Loyola). OSM footprint 56 x 38 m. All heights and the tower position [estimated]."
+  },
+  "description": "Streamlined Art Moderne chapel in smooth Indiana limestone with curved corners, tall slit windows and a slim square bell tower (empty of bells in 1950) with a stepped top. It faces the lake, so the train sees its west end and tower across the campus, 270 m away.",
+  "tiers": [
+   {
+    "from_m": 0,
+    "to_m": 18,
+    "ew_m": 50,
+    "ns_m": 20,
+    "offset_east_m": 0,
+    "offset_south_m": 0,
+    "shape": "box",
+    "note": "nave [estimated]"
+   },
+   {
+    "from_m": 0,
+    "to_m": 10,
+    "ew_m": 56,
+    "ns_m": 34,
+    "offset_east_m": 0,
+    "offset_south_m": 0,
+    "shape": "box",
+    "note": "side aisles and chapels [estimated]"
+   },
+   {
+    "from_m": 0,
+    "to_m": 30,
+    "ew_m": 6,
+    "ns_m": 6,
+    "offset_east_m": -12,
+    "offset_south_m": -14,
+    "shape": "box",
+    "note": "bell tower on the north flank [position estimated]"
+   },
+   {
+    "from_m": 30,
+    "to_m": 34,
+    "ew_m": 4,
+    "ns_m": 4,
+    "offset_east_m": -12,
+    "offset_south_m": -14,
+    "shape": "box",
+    "note": "stepped top [estimated]"
+   }
+  ],
+  "colours": {
+   "walls": [
+    0.8,
+    0.78,
+    0.72
+   ],
+   "crown": [
+    0.8,
+    0.78,
+    0.72
+   ],
+   "note": "Indiana limestone, pale."
+  },
+  "lit_at_night": "Not known.",
+  "distance_from_track_m": 270,
+  "side": "east",
+  "route_chainage_m": 16705,
+  "sources": [
+   "https://www.luc.edu/jesuitheritage/madonnadellastradachapel/",
+   "https://en.wikipedia.org/wiki/Madonna_Della_Strada_Chapel"
+  ],
+  "confidence": 2,
+  "height_ft_cited_m": null,
+  "notes": ""
+ },
+ {
+  "rank": 34,
+  "name": "St. Ignatius Church",
+  "name_today": "St. Ignatius Church (closed 2021-22)",
+  "address": "6559 N. Glenwood Ave (SE corner Glenwood & Loyola)",
+  "lat": 42.00169,
+  "lon": -87.66503,
+  "coord_basis": "OSM way 209953443 bbox centre",
+  "year": 1917,
+  "demolished": null,
+  "height_ft_cited": null,
+  "height_m": 22.0,
+  "top_m": 36.0,
+  "floors": 1,
+  "storeys": 1,
+  "plan": {
+   "ew_m": 55,
+   "ns_m": 28,
+   "shape": "basilica, axis east-west, portico on Glenwood (west), campanile at the rear",
+   "note": "Henry J. Schlacks, 1917 (recalled, not re-verified online). OSM footprint 64 x 48 m including the rectory. Heights and campanile position [estimated]."
+  },
+  "description": "Roman-Renaissance basilica in pale limestone with a pedimented Corinthian portico on Glenwood Avenue and a tall square campanile with an open arcaded belfry and low tiled cap. 175 m west of the track north of Loyola station; the campanile shows above the three-storey apartment blocks.",
+  "tiers": [
+   {
+    "from_m": 0,
+    "to_m": 16,
+    "ew_m": 50,
+    "ns_m": 26,
+    "offset_east_m": 0,
+    "offset_south_m": 0,
+    "shape": "box",
+    "note": "nave [estimated]"
+   },
+   {
+    "from_m": 16,
+    "to_m": 22,
+    "ew_m": 50,
+    "ns_m": 26,
+    "offset_east_m": 0,
+    "offset_south_m": 0,
+    "shape": "pyramid",
+    "note": "roof [estimated]"
+   },
+   {
+    "from_m": 0,
+    "to_m": 31,
+    "ew_m": 6,
+    "ns_m": 6,
+    "offset_east_m": 22,
+    "offset_south_m": -14,
+    "shape": "box",
+    "note": "campanile [estimated position NE]"
+   },
+   {
+    "from_m": 31,
+    "to_m": 36,
+    "ew_m": 7,
+    "ns_m": 7,
+    "offset_east_m": 22,
+    "offset_south_m": -14,
+    "shape": "pyramid",
+    "note": "campanile cap [estimated]"
+   }
+  ],
+  "colours": {
+   "walls": [
+    0.8,
+    0.77,
+    0.7
+   ],
+   "crown": [
+    0.62,
+    0.3,
+    0.2
+   ],
+   "note": "Limestone; tile roofs."
+  },
+  "lit_at_night": "Not known.",
+  "distance_from_track_m": 175,
+  "side": "south",
+  "route_chainage_m": 17265,
+  "sources": [
+   "https://www.openstreetmap.org/way/209953443"
+  ],
+  "confidence": 2,
+  "height_ft_cited_m": null,
+  "notes": ""
+ },
+ {
+  "rank": 35,
+  "name": "Howard Street station ('L' and North Shore Line)",
+  "name_today": "Howard station (rebuilt 2006-09)",
+  "address": "1649 W. Howard St (station house under the tracks) and the North Shore Line station on the north side of Howard St",
+  "lat": 42.01915,
+  "lon": -87.6729,
+  "coord_basis": "task coordinate for Howard (42.0191,-87.6729) adjusted to the Howard St frontage",
+  "year": 1921,
+  "demolished": null,
+  "height_ft_cited": null,
+  "height_m": 6.0,
+  "top_m": 10.0,
+  "floors": 1,
+  "storeys": 1,
+  "plan": {
+   "ew_m": 26,
+   "ns_m": 20,
+   "shape": "station house set into the embankment/bridge on the south side of Howard St; separate one-storey North Shore Line station across the street",
+   "note": "c.1921 station house by Charles P. Rawson, brick and cast concrete with Bedford stone base and ornamental cement pilasters carrying globe lamps, 'virtually untouched as late as 1950'; North Shore Line station of 1930 by Arthur U. Gerber, Beaux-Arts with terra cotta; two island platforms with gull-wing canopies; tower at the north end of the southbound platform (all sourced, chicago-l.org). Dimensions [estimated]."
+  },
+  "description": "Not a big building but the most important stop: a low Prairie-flavoured brick-and-concrete entrance on Howard Street beneath four tracks on solid embankment, two long wooden island platforms with steel 'gull-wing' canopies, a transfer bridge at the north end, the interlocking tower and a long low brick trainmen's room north of the southbound platform, and the small cream terra-cotta North Shore Line ticket office and lunch counter on the north side of the street.",
+  "tiers": [
+   {
+    "from_m": 0,
+    "to_m": 6,
+    "ew_m": 26,
+    "ns_m": 20,
+    "offset_east_m": 0,
+    "offset_south_m": 10,
+    "shape": "box",
+    "note": "1921 station house, south side of Howard St [estimated]"
+   },
+   {
+    "from_m": 0,
+    "to_m": 6,
+    "ew_m": 14,
+    "ns_m": 22,
+    "offset_east_m": 6,
+    "offset_south_m": -22,
+    "shape": "box",
+    "note": "1930 North Shore Line station, north side of Howard St [estimated]"
+   },
+   {
+    "from_m": 6,
+    "to_m": 10,
+    "ew_m": 5,
+    "ns_m": 5,
+    "offset_east_m": -8,
+    "offset_south_m": -60,
+    "shape": "box",
+    "note": "interlocking tower at the north end of the southbound platform, on the embankment [estimated]"
+   }
+  ],
+  "colours": {
+   "walls": [
+    0.6,
+    0.42,
+    0.3
+   ],
+   "crown": [
+    0.9,
+    0.88,
+    0.82
+   ],
+   "note": "Brown brick and grey cast concrete; North Shore station cream terra cotta."
+  },
+  "lit_at_night": "Platform lights, lit signs.",
+  "distance_from_track_m": 0,
+  "side": "west",
+  "route_chainage_m": 19325,
+  "sources": [
+   "https://www.chicago-l.org/stations/howard.html"
+  ],
+  "confidence": 3,
+  "height_ft_cited_m": null,
+  "notes": ""
+ },
+ {
+  "rank": 36,
+  "name": "Howard Theatre",
+  "name_today": "Howard Theatre Building (facade block survives; auditorium demolished)",
+  "address": "1621-1631 W. Howard St (north side, just east of the 'L')",
+  "lat": 42.01919,
+  "lon": -87.67242,
+  "coord_basis": "OSM way 209957494 (1615-1647 W. Howard) bbox centre",
+  "year": 1917,
+  "demolished": null,
+  "height_ft_cited": null,
+  "height_m": 15.0,
+  "top_m": 20.0,
+  "floors": 3,
+  "storeys": 3,
+  "plan": {
+   "ew_m": 78,
+   "ns_m": 24,
+   "shape": "long three-storey shop-and-flat block on Howard St with the auditorium behind (north)",
+   "note": "Opened 1917 (Cinema Treasures; some sources say 1918), Henry L. Newhouse. OSM frontage block 78 x 24 m, 3 levels. Auditorium size [estimated]."
+  },
+  "description": "A long white/cream glazed terra-cotta front in a Renaissance manner, three storeys with shops below and apartments above, the theatre entrance and marquee in the centre under a raised ornamental gable; the brick auditorium lay behind. It begins 30 m east of the Howard platforms.",
+  "tiers": [
+   {
+    "from_m": 0,
+    "to_m": 13,
+    "ew_m": 78,
+    "ns_m": 24,
+    "offset_east_m": 0,
+    "offset_south_m": 0,
+    "shape": "box",
+    "note": "frontage block [estimated height]"
+   },
+   {
+    "from_m": 13,
+    "to_m": 15,
+    "ew_m": 16,
+    "ns_m": 6,
+    "offset_east_m": 0,
+    "offset_south_m": 9,
+    "shape": "box",
+    "note": "raised centre gable over the entrance [estimated]"
+   },
+   {
+    "from_m": 0,
+    "to_m": 20,
+    "ew_m": 30,
+    "ns_m": 40,
+    "offset_east_m": 0,
+    "offset_south_m": -32,
+    "shape": "box",
+    "note": "auditorium behind, since demolished [estimated]"
+   }
+  ],
+  "colours": {
+   "walls": [
+    0.9,
+    0.88,
+    0.82
+   ],
+   "crown": [
+    0.9,
+    0.88,
+    0.82
+   ],
+   "note": "Cream terra cotta; common brick behind."
+  },
+  "lit_at_night": "Marquee lit.",
+  "distance_from_track_m": 30,
+  "side": "east",
+  "route_chainage_m": 19305,
+  "sources": [
+   "https://www.cinematreasures.org/theaters/989",
+   "https://www.openstreetmap.org/way/209957494"
+  ],
+  "confidence": 3,
+  "height_ft_cited_m": null,
+  "notes": ""
+ },
+ {
+  "rank": 37,
+  "name": "Norshore Theatre",
+  "name_today": "(demolished December 1960)",
+  "address": "1749 W. Howard St (south side, between Paulina/Hermitage and Clark)",
+  "lat": 42.019,
+  "lon": -87.6748,
+  "coord_basis": "address interpolation along Howard St [estimated]",
+  "year": 1926,
+  "demolished": 1960,
+  "height_ft_cited": null,
+  "height_m": 24.0,
+  "top_m": 28.0,
+  "floors": 4,
+  "storeys": 4,
+  "plan": {
+   "ew_m": 40,
+   "ns_m": 75,
+   "shape": "entrance block on Howard, auditorium behind running south",
+   "note": "Rapp & Rapp for Balaban & Katz, 1926, 3,017 seats, closed 1957, razed Dec 1960 (sourced, Cinema Treasures). Dimensions [estimated]; facade not described in the sources found."
+  },
+  "description": "The big Balaban & Katz house of Howard Street: a terra-cotta entrance front with tall vertical NORSHORE sign and marquee, and a large brick auditorium and stage house behind, 150-200 m west of the 'L'. Seen from Skokie Valley trains as they swing west out of Howard.",
+  "tiers": [
+   {
+    "from_m": 0,
+    "to_m": 20,
+    "ew_m": 24,
+    "ns_m": 20,
+    "offset_east_m": 0,
+    "offset_south_m": -27,
+    "shape": "box",
+    "note": "Howard St entrance block [estimated]"
+   },
+   {
+    "from_m": 0,
+    "to_m": 24,
+    "ew_m": 40,
+    "ns_m": 55,
+    "offset_east_m": 0,
+    "offset_south_m": 10,
+    "shape": "box",
+    "note": "auditorium [estimated]"
+   },
+   {
+    "from_m": 0,
+    "to_m": 28,
+    "ew_m": 40,
+    "ns_m": 12,
+    "offset_east_m": 0,
+    "offset_south_m": 31,
+    "shape": "box",
+    "note": "stage house [estimated]"
+   }
+  ],
+  "colours": {
+   "walls": [
+    0.74,
+    0.64,
+    0.47
+   ],
+   "crown": [
+    0.9,
+    0.88,
+    0.82
+   ],
+   "note": "Buff brick, cream terra cotta [estimated]."
+  },
+  "lit_at_night": "Vertical sign and marquee lit.",
+  "distance_from_track_m": 125,
+  "side": "south",
+  "route_chainage_m": 19440,
+  "sources": [
+   "https://www.cinematreasures.org/theaters/964"
+  ],
+  "confidence": 1,
+  "height_ft_cited_m": null,
+  "notes": ""
+ },
+ {
+  "rank": 38,
+  "name": "North Side Sewage Treatment Works - Pump and Blower House",
+  "name_today": "Terrence J. O'Brien Water Reclamation Plant, Pump and Blower Building",
+  "address": "3500 W. Howard St (NW corner Howard St & McCormick Blvd), Skokie",
+  "lat": 42.01974,
+  "lon": -87.71199,
+  "coord_basis": "OSM way 211797349 bbox centre",
+  "year": 1928,
+  "demolished": null,
+  "height_ft_cited": null,
+  "height_m": 20.0,
+  "top_m": 24.0,
+  "floors": 2,
+  "storeys": 2,
+  "plan": {
+   "ew_m": 101,
+   "ns_m": 70,
+   "shape": "large rectangular hall with lower wings; aeration and settling tanks spread to the west",
+   "note": "Plant opened 1928 (general references); a Sanitary District photograph of the pump and blower house is dated 1931. OSM footprint 101 x 70 m. Heights [estimated]. No chimney confirmed."
+  },
+  "description": "The Sanitary District's showpiece: a monumental brick-and-limestone machinery hall with tall round-arched windows and ornamental stonework, standing at the corner of Howard and McCormick with acres of low concrete tanks behind it. The Skokie Valley line crosses the North Shore Channel and McCormick Boulevard on an embankment and bridges 200-330 m to the north, looking down over the whole plant.",
+  "tiers": [
+   {
+    "from_m": 0,
+    "to_m": 20,
+    "ew_m": 70,
+    "ns_m": 50,
+    "offset_east_m": 10,
+    "offset_south_m": 0,
+    "shape": "box",
+    "note": "main hall [estimated]"
+   },
+   {
+    "from_m": 0,
+    "to_m": 12,
+    "ew_m": 101,
+    "ns_m": 70,
+    "offset_east_m": 0,
+    "offset_south_m": 0,
+    "shape": "box",
+    "note": "lower wings [estimated]"
+   },
+   {
+    "from_m": 20,
+    "to_m": 24,
+    "ew_m": 60,
+    "ns_m": 40,
+    "offset_east_m": 10,
+    "offset_south_m": 0,
+    "shape": "pyramid",
+    "note": "roof [estimated]"
+   }
+  ],
+  "colours": {
+   "walls": [
+    0.62,
+    0.42,
+    0.3
+   ],
+   "crown": [
+    0.74,
+    0.71,
+    0.64
+   ],
+   "note": "Red-brown brick, limestone trim."
+  },
+  "lit_at_night": "Works lights.",
+  "distance_from_track_m": 335,
+  "side": "south",
+  "route_chainage_m": 22655,
+  "sources": [
+   "https://news.wttw.com/2020/12/17/ask-geoffrey-chicago-s-beautiful-utility-buildings",
+   "https://images.chicagohistory.org/asset/121552",
+   "https://www.openstreetmap.org/way/211797349"
+  ],
+  "confidence": 2,
+  "height_ft_cited_m": null,
+  "notes": ""
+ },
+ {
+  "rank": 39,
+  "name": "Gas holder, Public Service Co. of Northern Illinois (Oakton & McCormick)",
+  "name_today": "(dismantled 1961)",
+  "address": "SW corner Oakton St & McCormick Blvd, Skokie (then Niles Center)",
+  "lat": 42.0257,
+  "lon": -87.7128,
+  "coord_basis": "corner position from written descriptions (SW corner of Oakton and McCormick) [estimated to about 100 m]",
+  "year": 1911,
+  "demolished": 1961,
+  "height_ft_cited": null,
+  "height_m": 50.0,
+  "top_m": 50,
+  "floors": null,
+  "storeys": null,
+  "plan": {
+   "ew_m": 55,
+   "ns_m": 55,
+   "shape": "circular",
+   "note": "Skokie Historical Society chronology: holder stood at McCormick and Oakton from 1911, dismantled spring 1961 (sourced). Diameter and height NOT found - [estimated] as a typical 1910s multi-lift water-sealed holder in a steel guide frame."
+  },
+  "description": "A giant telescoping gas holder in an open lattice guide frame beside the North Shore Channel, part of the PSCo gas plant (the plant itself was gone by 1938; the holder remained). In the flat, half-empty prairie of 1950 it was the dominant object north of the line between the channel and Skokie Shops, about 330 m from the track. The height of the tank varied with the gas stored; the frame was constant.",
+  "tiers": [
+   {
+    "from_m": 0,
+    "to_m": 34,
+    "ew_m": 55,
+    "ns_m": 55,
+    "offset_east_m": 0,
+    "offset_south_m": 0,
+    "shape": "cylinder",
+    "note": "holder tank, part-filled [estimated]"
+   },
+   {
+    "from_m": 34,
+    "to_m": 50,
+    "ew_m": 56,
+    "ns_m": 56,
+    "offset_east_m": 0,
+    "offset_south_m": 0,
+    "shape": "cylinder",
+    "note": "open guide frame above the tank (model as lattice/alpha) [estimated]"
+   }
+  ],
+  "colours": {
+   "walls": [
+    0.38,
+    0.36,
+    0.34
+   ],
+   "crown": [
+    0.3,
+    0.29,
+    0.28
+   ],
+   "note": "Dark grey/black painted steel [estimated]."
+  },
+  "lit_at_night": "Unlit.",
+  "distance_from_track_m": 325,
+  "side": "north",
+  "route_chainage_m": 22745,
+  "sources": [
+   "https://skokiehistory.omeka.net/exhibits/show/skokie-historical-society/chronology/chronology-1960-1969",
+   "https://industrialscenery.blogspot.com/2020/05/gas-manufacturing-and-three-holders.html",
+   "https://www.wbez.org/stories/_/f885269a-7430-49cc-b842-8d2619e58ea8"
+  ],
+  "confidence": 1,
+  "height_ft_cited_m": null,
+  "notes": ""
+ },
+ {
+  "rank": 40,
+  "name": "Skokie Shops (Chicago Rapid Transit / CTA)",
+  "name_today": "CTA Skokie Shops (rebuilt; original building razed 2000)",
+  "address": "3701 W. Oakton St, Skokie (north of the main line at Hamlin Ave, reached by a lead track)",
+  "lat": 42.025,
+  "lon": -87.7215,
+  "coord_basis": "OSM way 24888364 (present shops) bbox centre; position of the two 1950 buildings within it [estimated]",
+  "year": 1926,
+  "demolished": 2000,
+  "height_ft_cited": null,
+  "height_m": 11.0,
+  "top_m": 13.0,
+  "floors": 1,
+  "storeys": 1,
+  "plan": {
+   "ew_m": 120,
+   "ns_m": 150,
+   "shape": "two long parallel car-shop buildings with a transfer area between, yard tracks to the east",
+   "note": "Established 1926 (paint and carpentry shop); second building 1930 for general rehabilitation; no further buildings until the 1950s; original building razed 2000 (all sourced, chicago-l.org). Building sizes [estimated]."
+  },
+  "description": "Two big single-storey brick shop buildings with saw-tooth or monitor roofs and rows of car doors, standing alone in open land north of the line - 270 m away, with the yard ladder running down to the main at Hamlin. In June 1950 Niles Center 'L' service had ended (1948) and the only regular trains on the line were the North Shore's, so the shops were reached by non-revenue moves.",
+  "tiers": [
+   {
+    "from_m": 0,
+    "to_m": 11,
+    "ew_m": 50,
+    "ns_m": 150,
+    "offset_east_m": -32,
+    "offset_south_m": 0,
+    "shape": "box",
+    "note": "1926 shop building [estimated]"
+   },
+   {
+    "from_m": 0,
+    "to_m": 11,
+    "ew_m": 50,
+    "ns_m": 150,
+    "offset_east_m": 32,
+    "offset_south_m": 0,
+    "shape": "box",
+    "note": "1930 shop building [estimated]"
+   },
+   {
+    "from_m": 11,
+    "to_m": 13,
+    "ew_m": 20,
+    "ns_m": 140,
+    "offset_east_m": -32,
+    "offset_south_m": 0,
+    "shape": "box",
+    "note": "roof monitor [estimated]"
+   },
+   {
+    "from_m": 11,
+    "to_m": 13,
+    "ew_m": 20,
+    "ns_m": 140,
+    "offset_east_m": 32,
+    "offset_south_m": 0,
+    "shape": "box",
+    "note": "roof monitor [estimated]"
+   }
+  ],
+  "colours": {
+   "walls": [
+    0.58,
+    0.4,
+    0.3
+   ],
+   "crown": [
+    0.33,
+    0.33,
+    0.34
+   ],
+   "note": "Red-brown brick, steel sash [estimated]."
+  },
+  "lit_at_night": "Yard lights.",
+  "distance_from_track_m": 270,
+  "side": "north",
+  "route_chainage_m": 23425,
+  "sources": [
+   "https://www.chicago-l.org/operations/yards/skokieshops.html",
+   "https://www.openstreetmap.org/way/24888364"
+  ],
+  "confidence": 2,
+  "height_ft_cited_m": null,
+  "notes": ""
+ },
+ {
+  "rank": 41,
+  "name": "Niles Township High School",
+  "name_today": "(mostly demolished; Oakton College Skokie campus)",
+  "address": "7701 N. Lincoln Ave, Skokie (Lincoln Ave at Niles Ave; the line passes along its east side)",
+  "lat": 42.02143,
+  "lon": -87.74954,
+  "coord_basis": "OSM way 26202176 (the college that replaced it) bbox centre [school footprint estimated]",
+  "year": 1939,
+  "demolished": "1990s (partly)",
+  "height_ft_cited": null,
+  "height_m": 14.0,
+  "top_m": 20.0,
+  "floors": 3,
+  "storeys": 3,
+  "plan": {
+   "ew_m": 120,
+   "ns_m": 60,
+   "shape": "long three-storey classroom range with a central entrance pavilion and rear gymnasium/auditorium wings",
+   "note": "Opened 1938-39 (sources differ), built with WPA funds at 7701 Lincoln Ave (sourced). Architect, plan and heights NOT found - [estimated]."
+  },
+  "description": "The only high school of the township in 1950 (later Niles East): a WPA-era three-storey brick school with stone trim and a taller central entrance bay, with playing fields between it and the railway. About 440 m west of the track at the Oakton curve.",
+  "tiers": [
+   {
+    "from_m": 0,
+    "to_m": 14,
+    "ew_m": 120,
+    "ns_m": 20,
+    "offset_east_m": 0,
+    "offset_south_m": 10,
+    "shape": "box",
+    "note": "classroom range [estimated]"
+   },
+   {
+    "from_m": 0,
+    "to_m": 20,
+    "ew_m": 16,
+    "ns_m": 22,
+    "offset_east_m": 0,
+    "offset_south_m": 10,
+    "shape": "box",
+    "note": "central entrance pavilion [estimated]"
+   },
+   {
+    "from_m": 0,
+    "to_m": 12,
+    "ew_m": 40,
+    "ns_m": 35,
+    "offset_east_m": -30,
+    "offset_south_m": -20,
+    "shape": "box",
+    "note": "gymnasium wing [estimated]"
+   },
+   {
+    "from_m": 0,
+    "to_m": 12,
+    "ew_m": 40,
+    "ns_m": 35,
+    "offset_east_m": 30,
+    "offset_south_m": -20,
+    "shape": "box",
+    "note": "auditorium wing [estimated]"
+   }
+  ],
+  "colours": {
+   "walls": [
+    0.62,
+    0.44,
+    0.32
+   ],
+   "crown": [
+    0.72,
+    0.69,
+    0.62
+   ],
+   "note": "Red-brown brick with limestone trim [estimated]."
+  },
+  "lit_at_night": "Not lit.",
+  "distance_from_track_m": 445,
+  "side": "west",
+  "route_chainage_m": 25505,
+  "sources": [
+   "https://en.wikipedia.org/wiki/Niles_East_High_School",
+   "https://skokiehistory.omeka.net/exhibits/show/nilehilite"
+  ],
+  "confidence": 1,
+  "height_ft_cited_m": null,
+  "notes": ""
+ },
+ {
+  "rank": 42,
+  "name": "G. D. Searle & Co. headquarters and laboratories",
+  "name_today": "4901 Searle Parkway (Illinois Science + Technology Park)",
+  "address": "4901 Searle Parkway, Skokie (west side of the line between Oakton and Main)",
+  "lat": 42.02883,
+  "lon": -87.7507,
+  "coord_basis": "OSM way 236327868 (present building at 4901 Searle Pkwy) bbox centre [1942 building position estimated]",
+  "year": 1942,
+  "demolished": null,
+  "height_ft_cited": null,
+  "height_m": 12.0,
+  "top_m": 16.0,
+  "floors": 3,
+  "storeys": 3,
+  "plan": {
+   "ew_m": 110,
+   "ns_m": 50,
+   "shape": "long low streamlined block with a cylindrical entrance tower",
+   "note": "Built 1941-42 on a five-acre site; white glazed brick with Indiana limestone trim, horizontal window bands flanking a cylindrical entrance tower (sourced, The Record North Shore). Size and heights [estimated]."
+  },
+  "description": "A crisp Streamline Moderne pharmaceutical works: long white glazed-brick wings with continuous ribbon windows either side of a rounded entrance tower, flat roofs, lawns in front. In 1950 it was the newest and smartest building along the line, 200 m west of the track north of Oakton Street, in what was still largely open land.",
+  "tiers": [
+   {
+    "from_m": 0,
+    "to_m": 12,
+    "ew_m": 110,
+    "ns_m": 30,
+    "offset_east_m": 0,
+    "offset_south_m": 0,
+    "shape": "box",
+    "note": "office/laboratory wings [estimated]"
+   },
+   {
+    "from_m": 0,
+    "to_m": 16,
+    "ew_m": 12,
+    "ns_m": 12,
+    "offset_east_m": 0,
+    "offset_south_m": 12,
+    "shape": "cylinder",
+    "note": "entrance tower (sourced as cylindrical; size estimated)"
+   },
+   {
+    "from_m": 0,
+    "to_m": 9,
+    "ew_m": 60,
+    "ns_m": 25,
+    "offset_east_m": 10,
+    "offset_south_m": -25,
+    "shape": "box",
+    "note": "rear production wing [estimated]"
+   }
+  ],
+  "colours": {
+   "walls": [
+    0.92,
+    0.92,
+    0.89
+   ],
+   "crown": [
+    0.74,
+    0.72,
+    0.66
+   ],
+   "note": "White glazed brick, limestone trim."
+  },
+  "lit_at_night": "Not known.",
+  "distance_from_track_m": 215,
+  "side": "west",
+  "route_chainage_m": 26120,
+  "sources": [
+   "https://www.therecordnorthshore.org/2025/11/19/history-by-design-streamlining-in-skokie/",
+   "https://www.openstreetmap.org/way/236327868"
+  ],
+  "confidence": 2,
+  "height_ft_cited_m": null,
+  "notes": ""
+ },
+ {
+  "rank": 43,
+  "name": "St. Peter's Catholic Church, Skokie (Niles Center)",
+  "name_today": "St. Peter Catholic Church",
+  "address": "8116 Niles Center Rd, Skokie",
+  "lat": 42.02836,
+  "lon": -87.75455,
+  "coord_basis": "OSM way 183535252 bbox centre",
+  "year": 1894,
+  "demolished": null,
+  "height_ft_cited": null,
+  "height_m": 16.0,
+  "top_m": 45.0,
+  "floors": 1,
+  "storeys": 1,
+  "plan": {
+   "ew_m": 20,
+   "ns_m": 42,
+   "shape": "nave about 20 x 36 m, axis north-south, with a square tower projecting at the south (entrance) end",
+   "note": "Parish founded 1868, church rebuilt 1894 (sourced, thin). OSM footprint 19 x 41 m with an 8 x 6 m projection at the south end taken to be the tower. Heights [estimated]."
+  },
+  "description": "The old German parish church of Niles Center: red brick Gothic Revival with a single central front tower and tall slated/shingled broach spire - with the village water tank the tallest thing in downtown Skokie in 1950. About 535 m west of the track, seen across the Searle lawns and the low village roofs.",
+  "tiers": [
+   {
+    "from_m": 0,
+    "to_m": 11,
+    "ew_m": 20,
+    "ns_m": 36,
+    "offset_east_m": 0,
+    "offset_south_m": -3,
+    "shape": "box",
+    "note": "nave [estimated]"
+   },
+   {
+    "from_m": 11,
+    "to_m": 16,
+    "ew_m": 20,
+    "ns_m": 36,
+    "offset_east_m": 0,
+    "offset_south_m": -3,
+    "shape": "pyramid",
+    "note": "roof [estimated]"
+   },
+   {
+    "from_m": 0,
+    "to_m": 25,
+    "ew_m": 7,
+    "ns_m": 7,
+    "offset_east_m": 0,
+    "offset_south_m": 18,
+    "shape": "box",
+    "note": "front tower [estimated]"
+   },
+   {
+    "from_m": 25,
+    "to_m": 45,
+    "ew_m": 7,
+    "ns_m": 7,
+    "offset_east_m": 0,
+    "offset_south_m": 18,
+    "shape": "spire",
+    "note": "spire [estimated height]"
+   }
+  ],
+  "colours": {
+   "walls": [
+    0.52,
+    0.27,
+    0.2
+   ],
+   "crown": [
+    0.3,
+    0.31,
+    0.33
+   ],
+   "note": "Red brick, stone trim, dark spire."
+  },
+  "lit_at_night": "Not known.",
+  "distance_from_track_m": 535,
+  "side": "west",
+  "route_chainage_m": 26150,
+  "sources": [
+   "https://skokieheritagemuseum.omeka.net/exhibits/show/skokie-history-faqs/two-stpeter-churches",
+   "https://www.openstreetmap.org/way/183535252"
+  ],
+  "confidence": 2,
+  "height_ft_cited_m": null,
+  "notes": ""
+ },
+ {
+  "rank": 44,
+  "name": "Dempster Street station (North Shore Line / Niles Center terminal)",
+  "name_today": "Dempster Street Station (moved 130 ft east in 2002-03; shops)",
+  "address": "5001 W. Dempster St, Skokie (south side of Dempster at the tracks)",
+  "lat": 42.03938,
+  "lon": -87.75276,
+  "coord_basis": "present building (OSM way 194785603, 42.03938,-87.75228) shifted 130 ft (40 m) back west to its original site (move sourced, chicago-l.org)",
+  "year": 1925,
+  "demolished": null,
+  "height_ft_cited": null,
+  "height_m": 4.0,
+  "top_m": 7.5,
+  "floors": 1,
+  "storeys": 1,
+  "plan": {
+   "ew_m": 24,
+   "ns_m": 15,
+   "shape": "rectangle with front and rear porches; island platform and canopy projected from the rear (south)",
+   "note": "Arthur U. Gerber, 1924-25; 4,000 sq ft; dark textured brick, light cast-stone foundation, belt course and sills; low hipped roof with wide eaves on exposed rafters and brackets, originally green clay tile; porches on massive tapered cement posts; globe lamps under the eaves (all sourced). Plan dimensions [estimated] from the area; present footprint 17 x 37 m includes the later arcade."
+  },
+  "description": "The Prairie/bungalow-style terminal of the Niles Center 'L' and the North Shore's Skokie station: a broad, low, dark-brick house under a spreading green tile hip roof, with a porch on tapered piers toward Dempster Street and a high-level island platform with canopy running south from its back. In June 1950 'L' service had been gone two years; North Shore trains still called. Dempster Tower (wooden interlocking tower, unused since 1948) stood about 300 ft south of the platforms until 2007.",
+  "tiers": [
+   {
+    "from_m": 0,
+    "to_m": 4,
+    "ew_m": 24,
+    "ns_m": 15,
+    "offset_east_m": 0,
+    "offset_south_m": 0,
+    "shape": "box",
+    "note": "brick station house to the eaves"
+   },
+   {
+    "from_m": 4,
+    "to_m": 7.5,
+    "ew_m": 29,
+    "ns_m": 20,
+    "offset_east_m": 0,
+    "offset_south_m": 0,
+    "shape": "pyramid",
+    "note": "low hipped tile roof with wide eaves"
+   },
+   {
+    "from_m": 0,
+    "to_m": 3.5,
+    "ew_m": 10,
+    "ns_m": 4,
+    "offset_east_m": 0,
+    "offset_south_m": -9.5,
+    "shape": "box",
+    "note": "front porch on tapered posts"
+   },
+   {
+    "from_m": 0,
+    "to_m": 4,
+    "ew_m": 5,
+    "ns_m": 60,
+    "offset_east_m": 0,
+    "offset_south_m": 38,
+    "shape": "box",
+    "note": "island platform canopy to the south [estimated length]"
+   }
+  ],
+  "colours": {
+   "walls": [
+    0.36,
+    0.24,
+    0.18
+   ],
+   "crown": [
+    0.25,
+    0.42,
+    0.3
+   ],
+   "note": "Dark brown textured brick, pale cast stone; green clay tile roof."
+  },
+  "lit_at_night": "Globe lamps under the eaves.",
+  "distance_from_track_m": 50,
+  "side": "west",
+  "route_chainage_m": 27310,
+  "sources": [
+   "https://www.chicago-l.org/stations/dempster-skokie.html",
+   "https://en.wikipedia.org/wiki/Dempster%E2%80%93Skokie_station",
+   "https://www.openstreetmap.org/way/194785603"
+  ],
+  "confidence": 4,
+  "height_ft_cited_m": null,
+  "notes": ""
+ },
+ {
+  "rank": 26,
+  "name": "Edgewater Beach Apartments",
+  "name_today": "Edgewater Beach Apartments",
+  "address": "5555 N. Sheridan Rd (Sheridan Rd at Bryn Mawr Ave)",
+  "lat": 41.9832,
+  "lon": -87.65462,
+  "coord_basis": "OSM way (Edgewater Beach Apartments) bbox centre",
+  "year": 1928,
+  "demolished": null,
+  "height_ft_cited": null,
+  "height_m": 62.0,
+  "top_m": 76.0,
+  "floors": 19,
+  "storeys": 19,
+  "plan": {
+   "ew_m": 70,
+   "ns_m": 93,
+   "shape": "Maltese-cross/pinwheel of four wings on a broad base",
+   "note": "Nineteen storeys, stucco with terra-cotta trim painted pastel ('sunset') pink, limestone lower floors, crowned by a penthouse and a two-part octagonal tower with hipped roof (all sourced: NR nomination). OSM footprint 70 x 93 m, 20 levels. Heights [estimated]."
+  },
+  "description": "The surviving partner of the hotel (Benjamin Marshall, 1928): a cross-shaped apartment tower in pink stucco with warm-grey quoins, limestone base and top storeys, and a pink octagonal belvedere on a penthouse at the centre. 340 m east of the track along Bryn Mawr Avenue.",
+  "tiers": [
+   {
+    "from_m": 0,
+    "to_m": 8,
+    "ew_m": 70,
+    "ns_m": 93,
+    "offset_east_m": 0,
+    "offset_south_m": 0,
+    "shape": "box",
+    "note": "base with shops and pool [estimated]"
+   },
+   {
+    "from_m": 8,
+    "to_m": 62,
+    "ew_m": 26,
+    "ns_m": 93,
+    "offset_east_m": 0,
+    "offset_south_m": 0,
+    "shape": "box",
+    "note": "north-south wings [estimated]"
+   },
+   {
+    "from_m": 8,
+    "to_m": 62,
+    "ew_m": 70,
+    "ns_m": 30,
+    "offset_east_m": 0,
+    "offset_south_m": 0,
+    "shape": "box",
+    "note": "east-west wings [estimated]"
+   },
+   {
+    "from_m": 62,
+    "to_m": 67,
+    "ew_m": 18,
+    "ns_m": 18,
+    "offset_east_m": 0,
+    "offset_south_m": 0,
+    "shape": "box",
+    "note": "penthouse (sourced)"
+   },
+   {
+    "from_m": 67,
+    "to_m": 73,
+    "ew_m": 9,
+    "ns_m": 9,
+    "offset_east_m": 0,
+    "offset_south_m": 0,
+    "shape": "octagon",
+    "note": "octagonal tower, lower stage"
+   },
+   {
+    "from_m": 73,
+    "to_m": 76,
+    "ew_m": 6,
+    "ns_m": 6,
+    "offset_east_m": 0,
+    "offset_south_m": 0,
+    "shape": "pyramid",
+    "note": "upper stage and hipped roof"
+   }
+  ],
+  "colours": {
+   "walls": [
+    0.9,
+    0.7,
+    0.66
+   ],
+   "crown": [
+    0.72,
+    0.7,
+    0.64
+   ],
+   "note": "Sunset-pink stucco, grey quoins, limestone base."
+  },
+  "lit_at_night": "Not known.",
+  "distance_from_track_m": 340,
+  "side": "east",
+  "route_chainage_m": 14940,
+  "sources": [
+   "https://archive.org/download/NationalRegisterNominationsForChicago/EdgewaterBeachApts.NrNom_djvu.txt",
+   "https://en.wikipedia.org/wiki/Edgewater_Beach_Hotel"
+  ],
+  "confidence": 4,
+  "height_ft_cited_m": null,
+  "notes": ""
+ }
+]

@@ -30,4 +30,4 @@ with open(os.path.join(ROOT, 'src/gen/skyline.cpp'), 'w') as f:
     for r in rows: f.write('  {%.1ff, %.1ff, %.1ff, %.1ff, %.1ff, %.1ff, %d, %d, {%d, %d, %d}, %d},\n' % (r[0], r[1], r[2], r[3], r[4], r[5], r[6], r[7], r[8][0], r[8][1], r[8][2], r[9]))
     f.write('};\nextern const int NSKYLINE = %d;\n' % len(rows))
 print('%d buildings, %d tiers' % (len(data), len(rows)))
-for b in data: print('  %-34s %4d  %5.0f m  %d tiers' % (b['name'][:34], b.get('year', 0), b.get('top_m', b.get('height_m', 0)), len(b['tiers'])))
+for b in data: print('  %-34s %4s  %5.0f m  %d tiers' % (b['name'][:34], str(b.get('year', ''))[:4], max(t['to_m'] for t in b['tiers']), len(b['tiers'])))

@@ -281,3 +281,17 @@ subway incline north of Armitage and Howard Street: 4000-series cars modelled fr
 CTA's car sheet of 23 May 1951, in the brown and orange of 1950. Stations and the A/B
 skip-stop pattern are from the CTA employees' guide of July 1949. Intervals and train
 lengths are ASSUMED (rush 3 min and 8 cars, midday 5 and 6, evening 8 and 4, night 20 and 2).
+
+## Schoolyards and playing fields; the power line; switches
+
+School grounds on today's map that hold a building of 1950 or before are cinder and asphalt
+yards (35); pitches on or beside them are mown grass (22) and running tracks cinder ovals.
+That grounds and fields had today's extent in 1950 is ASSUMED. The 138 kV line is followed
+on away from the track out to 1.8 km so that it does not end in mid-air. The map's
+crossovers between running tracks are drawn, so switches show where tracks join.
+
+The steel 'L' structure stands 14 ft clear of the street (an 1897 description of the Union
+Loop, on chicagology.com, gives that figure), which puts the rails about 21 ft (6.4 m) up.
+Its form follows colour photographs supplied by the project owner: brown-painted steel,
+curved knee braces, plank walks and timber railings outside the outer tracks. Street lamps
+likewise: twin pendant lanterns on a post downtown, a curved arm on a taller pole elsewhere.

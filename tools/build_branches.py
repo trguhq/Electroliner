@@ -80,6 +80,7 @@ for w in ways.values():
 used = set(); chains = []
 def is_l(w):       # 2 on the 'L' structure, 0 a steam railroad (it crosses the route on its own bridge), 1 anything else
     t = w['tags']
+    if t.get('service') == 'crossover': return 5 if t.get('bridge') not in (None, 'no') else 4      # the switches between running tracks: kept even among the route's own tracks
     if t.get('service') in ('yard', 'siding', 'spur'): return 3      # a yard track, siding or spur lies on the ground as the ground is (Howard yard stood on fill)
     if t.get('railway') == 'subway' and t.get('bridge') not in (None, 'no'): return 2
     return 0 if t.get('railway') == 'rail' else 1
@@ -117,21 +118,23 @@ for p, br in chains:
     if len(p) < 2: continue
     q, b = resample(p, br)
     k, d = locate(q)
-    keep = ~(on_route(q, 1.2) & (b > 0)) & (d < REACH)
+    keep = (~(on_route(q, 1.2) & (b > 0)) | (b >= 4)) & (d < REACH)
     i = 0
     while i < len(q):
         if not keep[i]: i += 1; continue
         j = i
         while j < len(q) and keep[j]: j += 1
-        if (j - i) * PITCH >= 45:
+        if (j - i) * PITCH >= (12 if b[i] >= 4 else 45):
             a0, a1 = max(i - 1, 0), min(j + 1, len(q))        # one point back onto the route's track, so the turnout closes
             pts = q[a0:a1]; code = b[a0:a1]; g = ground(pts)
             if np.isnan(g).any(): ok = ~np.isnan(g); pts, code, g = pts[ok], code[ok], g[ok]
-            steel = code == 2
+            steel = (code == 2) | (code == 5)
             if len(pts) >= 4:
                 # a structure follows the level of the street, not the ground under each bent
                 lvl = roll(roll(g, 10, 25), 40, 50) + 6.4
-                y = np.where(steel, lvl, roll(g, 6, 75) + 0.45)       # on the ground: the upper quartile over 90 m carries it across the streets it bridges
+                y = np.where(steel, lvl, roll(g, 6, 75) + 0.45)
+                kx, dx = locate(pts); xo = (code >= 4) & (dx < 30)                # a crossover lies in the route's own track bed, at its rail height
+                y = np.where(xo, rail_y[kx], y)       # on the ground: the upper quartile over 90 m carries it across the streets it bridges
                 kk, dd = locate(pts)
                 for end in (0, -1):                               # leaving the route: start at its rail height
                     if dd[end] < 30 and code[end] > 0:
@@ -139,7 +142,7 @@ for p, br in chains:
                         wgt = np.clip(1 - dist / 150.0, 0, 1); wgt = wgt * wgt * (3 - 2 * wgt)
                         y = y * (1 - wgt) + rail_y[kk[end]] * wgt
                 y = smooth(y, 3.0)
-                runs.append((pts, y, (steel | ((y - g > 2.5) & (code != 3))).astype(int) + 4 * (code == 3)))
+                runs.append((pts, y, (steel | ((y - g > 2.5) & (code != 3) & (code != 4))).astype(int) + 4 * (code == 3)))
         i = j
 # the outer pair from Chicago Avenue to the subway portal
 has_mid = tracks[:, 0] < 900

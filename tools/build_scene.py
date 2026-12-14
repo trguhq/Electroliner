@@ -381,6 +381,38 @@ blds.sort(key=lambda b: b[0])
 
 # ---- trees: street trees where the street is built up, and some in the yards ----
 rng = np.random.default_rng(1950)
+# ---- schoolyards and playing fields ----
+# A school's grounds on today's map, where a building of 1950 or before stands in them: a
+# cinder and asphalt yard, no trees. Pitches on or beside such grounds (a high school's
+# athletic field) are mown grass, and a running track is a cinder oval. That the grounds
+# and fields had today's extent in 1950 is ASSUMED.
+bcent_ = np.array([b[7].mean(0) for b in blds]); school_polys = []
+for w in ways.values():
+    t = w['tags']
+    if t.get('amenity') != 'school' or 'building' in t or len(w['xz']) < 4: continue
+    p = w['xz'][:-1] if np.linalg.norm(w['xz'][0] - w['xz'][-1]) < 0.5 else w['xz']
+    if not (1200 < poly_area_(p) < 150000) or locate(p.mean(0))[1][0] > 1000: continue
+    if not inside(p, bcent_).any(): continue                 # no school building of the period in it
+    if len(p) > 30: p = p[::max(1, len(p) // 30)]
+    areas.append((3, p)); school_polys.append(p)
+if school_polys:
+    sv = Near(np.vstack(school_polys), 160.0)
+    for w in ways.values():
+        t = w['tags']
+        if t.get('leisure') not in ('pitch', 'track') or len(w['xz']) < 4: continue
+        p = w['xz'][:-1] if np.linalg.norm(w['xz'][0] - w['xz'][-1]) < 0.5 else w['xz']
+        c_ = p.mean(0)
+        if sv.dist(c_)[0] > 160 and not any(inside(q_, c_)[0] for q_ in school_polys): continue
+        if t['leisure'] == 'track':
+            ring = np.vstack([p, p[:1]])
+            for k_ in range(0, len(ring) - 1, 12):
+                piece = ring[k_:k_ + 13]
+                if len(piece) > 1: roads.append((sec_of(locate(piece.mean(0))[0][0]), 6, 0, 7.5, piece))
+        elif 250 < poly_area_(p) < 25000 and t.get('sport') not in ('basketball', 'tennis', 'volleyball'):
+            if len(p) > 16: p = p[::max(1, len(p) // 16)]
+            areas.append((4, p))
+    roads.sort(key=lambda r: r[0])
+print('schoolyards:', len(school_polys), 'pitches:', sum(1 for a in areas if a[0] == 4))
 bcen = Near(np.array([b[7].mean(0) for b in blds if b[1] != GARAGE]), 45.0)
 def built_up(pts, reach): return bcen.dist(pts) < reach
 cand = []
@@ -406,7 +438,7 @@ keep = near_line.copy(); keep[near_line] = built_up(cand[near_line, :2], 42)
 # not inside a building: clear of every footprint corner by 2.5 m
 allpts = Near(np.vstack([b[7] for b in blds] + [(b[7] + np.roll(b[7], -1, axis=0)) / 2 for b in blds]), 6.0)
 keep[keep] = allpts.dist(cand[keep, :2]) > 2.5
-keep &= ~in_area(cand[:, :2])                                        # the open land has trees of its own
+keep &= ~in_area(cand[:, :2], (0, 1, 3, 4))                          # the open land has trees of its own, a schoolyard and a pitch none
 trees = [(sec_of(s), x, z, int(h * 2), int(rng.integers(0, 256))) for (x, z, h), s, k in zip(cand, ts, keep) if k]
 for kind, p in areas:                                                 # scattered, thicker in a cemetery
     lo, hi = p.min(0), p.max(0); n_ = int(poly_area_(p) / (420 if kind == 0 else 700))
@@ -507,7 +539,7 @@ if os.path.exists(pf):
         # old roadbed itself, which can only have been built after the railway closed
         if np.median(np.linalg.norm(np.diff(p, axis=0), axis=1)) < 100: continue
         if np.median(d_[d_ < 70]) < 15: continue
-        keep_ = (d_ < 90) & ~on_railway(p, 6.5)
+        keep_ = (d_ < 1800) & ~on_railway(p, 6.5)       # followed on away from the track to the edge of the modelled ground: it does not end in mid-air
         first = len(towers); prev = -1
         for k in range(len(p)):
             if not keep_[k]: prev = -1; continue

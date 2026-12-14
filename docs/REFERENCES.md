@@ -166,3 +166,19 @@ irm-cta.org (annual report for 1950, Transit News, employees' guide of July 1949
   roof. "Plushies" (4251-4455): end doors only, 13 windows, canvas roof with a pole each end.
 - **Not found:** headways and scheduled train lengths for 1949-51. Any intervals used will be
   assumed.
+
+## North Shore Line signalling (summary supplied by the project owner, December 2026)
+
+- **Automatic block signals** on double track, the Skokie Valley Route among it (track circuits).
+  [chicagorailfan.com](https://www.chicagorailfan.com/ttcnsm1.html), [Wikipedia](https://en.wikipedia.org/wiki/Chicago_North_Shore_and_Milwaukee_Railroad),
+  [North Shore "Highball", June 1928](http://irm-cta.org/NSL/Highball/NSL_Highball_1928-06-07(p1-16).pdf)
+- **Manual block** on parts of the Milwaukee Division (Kenosha to Ryan Road).
+- **Interlockings:** Union type F electric plants at Skokie Junction and South Upton, and a
+  mechanical plant at Dempster Street.
+  [Railway Signaling, 1926](https://www.jonroma.net/media/signaling/railway-signaling/1926/North%20Shore%20Line%20Installs%20Two%20Electric%20Interlockers.pdf)
+- **Nachod signals** at passing sidings on single track (the North Avenue line).
+- **Wig-wags** at some highway crossings. [abandonedrails.com](https://www.abandonedrails.com/chicago-north-shore-and-milwaukee-railroad)
+
+Not yet used: the model's block signals stand where the CERA track map puts them but their form
+is a guess, the Dempster Street interlocking and its tower are not modelled, and every crossing
+has gates and flashers of one pattern.

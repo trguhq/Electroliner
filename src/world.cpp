@@ -210,6 +210,8 @@ static Col ground_colour(double x, double z, double s, double h, double h2, doub
     if (SE.snow) return g;
     int a = area_at(x, z);
     if (a == 3) return rgb(0.17 + 0.02 * h, 0.28, 0.31);                     // a pond
+    if (a == 4) return rgb(0.44 + 0.04 * h, 0.42 + 0.04 * h, 0.39 + 0.03 * h);  // a schoolyard: cinders and asphalt
+    if (a == 5) return rgb(g.r / 255.0 * 0.95, g.g / 255.0 * 1.10, g.b / 255.0 * 0.90);   // a playing field, mown
     if (a == 1) return rgb(g.r / 255.0 * 0.72, g.g / 255.0 * 0.86, g.b / 255.0 * 0.74);
     if (a == 2) return g;
     double u = urban(s) * (0.80 + 0.20 * h2);
@@ -523,13 +525,28 @@ static void street_lamps(MeshBuilder& mb, MeshBuilder& lt, const World& w, int i
             double ts, tlat; route_locate(*w.route, c.x, c.z, ts, tlat);
             if (tlat > route_left(*w.route, ts) - 9 && tlat < 9) continue;         // not on the railway
             V3 rt = normalize(cross(d, V3{0, 1, 0})) * (double)side, o = c + rt * (road.width / 2 + 0.7) - anchor;
-            post(mb, o, 6.4, 0.13, iron);
-            V3 head = o + V3{0, 6.3, 0} - rt * 1.5;
-            beam(mb, o + V3{0, 6.3, 0}, head, 0.08, 0.08, iron);
-            V3 lo = head + V3{-0.16, -0.22, -0.16}, hi = head + V3{0.16, -0.02, 0.16}; Col bulb = rgb(0.93, 0.90, 0.78, 0);
-            mb.quad(V3{lo.x, lo.y, lo.z}, V3{hi.x, lo.y, lo.z}, V3{hi.x, lo.y, hi.z}, V3{lo.x, lo.y, hi.z}, bulb);
-            mb.quad(V3{lo.x, lo.y, lo.z}, V3{lo.x, hi.y, lo.z}, V3{hi.x, hi.y, lo.z}, V3{hi.x, lo.y, lo.z}, bulb); mb.quad(V3{lo.x, lo.y, hi.z}, V3{hi.x, lo.y, hi.z}, V3{hi.x, hi.y, hi.z}, V3{lo.x, hi.y, hi.z}, bulb);
-            mb.quad(V3{lo.x, lo.y, lo.z}, V3{lo.x, lo.y, hi.z}, V3{lo.x, hi.y, hi.z}, V3{lo.x, hi.y, lo.z}, bulb); mb.quad(V3{hi.x, lo.y, lo.z}, V3{hi.x, hi.y, lo.z}, V3{hi.x, hi.y, hi.z}, V3{hi.x, lo.y, hi.z}, bulb);
+            // After period photographs: downtown, a cast-iron post carrying two pendant lanterns on
+            // a short crossarm; elsewhere a taller pole with a curved arm reaching over the roadway.
+            auto lantern = [&](V3 head) {
+                V3 lo = head + V3{-0.17, -0.30, -0.17}, hi = head + V3{0.17, -0.04, 0.17}; Col bulb = rgb(0.93, 0.90, 0.78, 0);
+                mb.quad(V3{lo.x, lo.y, lo.z}, V3{hi.x, lo.y, lo.z}, V3{hi.x, lo.y, hi.z}, V3{lo.x, lo.y, hi.z}, bulb);
+                mb.quad(V3{lo.x, lo.y, lo.z}, V3{lo.x, hi.y, lo.z}, V3{hi.x, hi.y, lo.z}, V3{hi.x, lo.y, lo.z}, bulb); mb.quad(V3{lo.x, lo.y, hi.z}, V3{hi.x, lo.y, hi.z}, V3{hi.x, hi.y, hi.z}, V3{lo.x, hi.y, hi.z}, bulb);
+                mb.quad(V3{lo.x, lo.y, lo.z}, V3{lo.x, lo.y, hi.z}, V3{lo.x, hi.y, hi.z}, V3{lo.x, hi.y, lo.z}, bulb); mb.quad(V3{hi.x, lo.y, lo.z}, V3{hi.x, hi.y, lo.z}, V3{hi.x, hi.y, hi.z}, V3{hi.x, lo.y, hi.z}, bulb);
+                V3 a0 = head + V3{-0.26, -0.04, -0.26}; post(mb, head + V3{0, -0.04, 0}, 0.10, 0.26, iron); (void)a0;      // the shade over it
+            };
+            if (ts < 4200) {
+                V3 al = normalize(d);
+                post(mb, o, 1.1, 0.20, iron); post(mb, o + V3{0, 1.1, 0}, 4.3, 0.10, iron);
+                V3 top = o + V3{0, 5.2, 0};
+                beam(mb, top - al * 0.75, top + al * 0.75, 0.06, 0.06, iron);
+                post(mb, top, 0.45, 0.06, iron);
+                lantern(top - al * 0.75); lantern(top + al * 0.75);
+            } else {
+                post(mb, o, 7.4, 0.12, iron);
+                V3 p0 = o + V3{0, 7.3, 0}, p1 = p0 - rt * 0.7 + V3{0, 0.55, 0}, p2 = p0 - rt * 1.5 + V3{0, 0.62, 0}, p3 = p0 - rt * 2.1 + V3{0, 0.30, 0};
+                beam(mb, p0, p1, 0.05, 0.05, iron); beam(mb, p1, p2, 0.05, 0.05, iron); beam(mb, p2, p3, 0.05, 0.05, iron);
+                lantern(p3);
+            }
             light_pool(lt, c + rt * (road.width / 2 - 0.8) - anchor + V3{0, 0.24, 0}, 11, 0.24);
         }
         run += len;
@@ -544,6 +561,7 @@ static void build_roads(MeshBuilder& mb, MeshBuilder& lt, const World& w, int id
         bool bridge = false, overTrack = false;
         if (!road_points(w, road, pts, drop, bridge, overTrack)) continue;
         if (road.kind == ROAD_WATER) { ribbon(mb, pts.d, pts.n, road.width, 0.06, SE.snow ? rgb(0.66, 0.74, 0.79) : rgb(0.17, 0.27, 0.29), anchor, nullptr, false, Col{}); continue; }
+        if (road.kind == ROAD_TRACK) { ribbon(mb, pts.d, pts.n, road.width, 0.07, snowed(rgb(0.44, 0.31, 0.26), 0.6), anchor, nullptr, false, Col{}); continue; }
         if (road.kind == ROAD_PATH) { ribbon(mb, pts.d, pts.n, road.width, 0.07, snowed(rgb(0.55, 0.52, 0.45), 0.6), anchor, nullptr, false, Col{}); continue; }
         double h = hash2(r, 5);
         Col c = road.kind <= 1 ? rgb(0.47 + 0.04 * h, 0.46 + 0.04 * h, 0.44 + 0.04 * h) : rgb(0.36 + 0.05 * h, 0.36 + 0.05 * h, 0.36 + 0.05 * h);
@@ -829,14 +847,15 @@ static void build_fixtures(MeshBuilder& mb, const RouteData& rd, V3 anchor, doub
         }
     }
     // railway bridges: plate girders outside and between the tracks, on concrete piers and abutments
-    Col girder = rgb(0.16, 0.17, 0.18), conc = rgb(0.58, 0.57, 0.53);
+    Col girder = rgb(0.16, 0.17, 0.18), lgirder = rgb(0.25, 0.20, 0.16), conc = rgb(0.58, 0.57, 0.53);
     for (int k = 0; k < 2 + ROUTE_TRACKS; k++) {                                  // outside on the right, outside on the left, and between each pair of tracks
         double x = k == 0 ? 2.3 : k == 1 ? -2.3 : 0;
         SWEEP_LAT = k == 0 ? nullptr : k == 1 ? lat_left : LAT_MID[k - 2];
         for (int pass = 1; pass <= 2; pass++) {                                   // ordinary bridges: girders standing above the rails outside; the 'L' structure: all below the deck
             double top = k < 2 && pass == 1 ? 1.1 : -0.35;
             SWEEP_SPANS = pass;
-            ProfPt g[] = {{x - 0.13, -2.0, girder}, {x - 0.13, top, girder}, {x - 0.13, top, scale(girder, 1.3)}, {x + 0.13, top, scale(girder, 1.3)}, {x + 0.13, top, girder}, {x + 0.13, -2.0, girder}};
+            Col gc = pass == 2 ? lgirder : girder;
+            ProfPt g[] = {{x - 0.13, -2.0, gc}, {x - 0.13, top, gc}, {x - 0.13, top, scale(gc, 1.3)}, {x + 0.13, top, scale(gc, 1.3)}, {x + 0.13, top, gc}, {x + 0.13, -2.0, gc}};
             sweep(mb, rd, anchor, s0, s1, 5, 0, g, 2, false, 0, 2); sweep(mb, rd, anchor, s0, s1, 5, 0, g + 2, 2, false, 0, 2); sweep(mb, rd, anchor, s0, s1, 5, 0, g + 4, 2, false, 0, 2);
         }
     }
@@ -849,7 +868,7 @@ static void build_fixtures(MeshBuilder& mb, const RouteData& rd, V3 anchor, doub
             // The steel elevated structure: a bent every 50 ft, its columns standing in the street
             // or alley below, a cross girder over them, knee braces. Generic 'L' practice; the
             // columns' real places are not known.
-            const double bay = 15.24; Col lsteel = rgb(0.17, 0.19, 0.19);
+            const double bay = 15.24; Col lsteel = rgb(0.27, 0.21, 0.17), timberc = snowed(rgb(0.36, 0.30, 0.24), 0.4);      // steel in a dull brown paint, as colour photographs of the 1950s show it
             for (int q = (int)m_floor((sp.s0 + 8) / bay) + 1; q * bay < sp.s1 - 8; q++) {
                 double s = q * bay;
                 if (s <= s0 || s > s1) continue;
@@ -863,8 +882,27 @@ static void build_fixtures(MeshBuilder& mb, const RouteData& rd, V3 anchor, doub
                     post(mb, b - anchor, under - 0.4 - b.y, 0.40, lsteel);
                     for (int sd = -1; sd <= 1; sd += 2) {
                         if ((c == 0 && sd > 0) || (c == nc - 1 && sd < 0)) continue;
-                        V3 a = f.p + f.r * lat - anchor + V3{0, -4.3, 0}, e = f.p + f.r * (lat + sd * 1.5) - anchor + V3{0, -2.9, 0};
-                        beam(mb, a, e, 0.14, 0.14, lsteel);
+                        // a curved knee brace from the column up to the cross girder
+                        V3 k0 = f.p + f.r * (lat + sd * 0.25) - anchor + V3{0, -5.2, 0}, k1 = f.p + f.r * (lat + sd * 0.55) - anchor + V3{0, -4.1, 0};
+                        V3 k2 = f.p + f.r * (lat + sd * 1.15) - anchor + V3{0, -3.35, 0}, k3 = f.p + f.r * (lat + sd * 2.1) - anchor + V3{0, -3.0, 0};
+                        beam(mb, k0, k1, 0.12, 0.13, lsteel); beam(mb, k1, k2, 0.12, 0.13, lsteel); beam(mb, k2, k3, 0.12, 0.13, lsteel);
+                    }
+                }
+                // a plank walk outside the outer track each side, with a timber railing (not through a station's platform)
+                bool station = false;
+                if (AREAS) for (int k = 0; k < AREAS->nstations; k++) if (m_abs(AREAS->stations[k].s - s - bay / 2) < 75 && AREAS->stations[k].kind >= STATION_L) station = true;
+                if (!station && s + bay < sp.s1 - 8) {
+                    for (int sd = -1; sd <= 1; sd += 2) {
+                        for (int m = 0; m < 3; m++) {
+                            double sa = s + bay * m / 3, sb2 = s + bay * (m + 1) / 3;
+                            Frame A = route_frame(rd, sa), B = route_frame(rd, sb2);
+                            double la = sd > 0 ? 2.05 : route_left(rd, sa) - 2.05, lb = sd > 0 ? 2.05 : route_left(rd, sb2) - 2.05;
+                            V3 a0 = A.p + A.r * la - anchor + V3{0, -0.30, 0}, b0 = B.p + B.r * lb - anchor + V3{0, -0.30, 0};
+                            V3 a1 = A.p + A.r * (la + sd * 0.85) - anchor + V3{0, -0.30, 0}, b1 = B.p + B.r * (lb + sd * 0.85) - anchor + V3{0, -0.30, 0};
+                            if (sd > 0) mb.quad(a0, a1, b1, b0, timberc); else mb.quad(a1, a0, b0, b1, timberc);
+                            beam(mb, a1 + V3{0, 1.05, 0}, b1 + V3{0, 1.05, 0}, 0.04, 0.04, timberc); beam(mb, a1 + V3{0, 0.55, 0}, b1 + V3{0, 0.55, 0}, 0.03, 0.03, timberc);
+                            post(mb, a1, 1.08, 0.045, timberc); post(mb, (a1 + b1) * 0.5, 1.08, 0.045, timberc);
+                        }
                     }
                 }
             }
