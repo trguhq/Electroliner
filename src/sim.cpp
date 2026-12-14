@@ -548,6 +548,25 @@ static int station_marks(double* mark) {
     if (g->train.dir < 0) for (int i = 0; i < n; i++) mark[i] -= 40;             // the other way, the front is at the platform's other end
     return n;
 }
+// Beyond the ground that is modelled the land runs on flat to the horizon, and the lake
+// lies to the east: one great disc that follows the camera, and the lake's surface east of
+// its shore (the shore from approximate coordinates, good to a few hundred metres).
+static void build_far_ground() {
+    if (g->farGround.id) { mesh_free(g->farGround); mesh_free(g->farLake); }
+    bool snow = g->world.season.snow;
+    Col land = snow ? rgb(0.84, 0.86, 0.90) : rgb(0.31, 0.40, 0.21), water = snow ? rgb(0.70, 0.77, 0.82) : rgb(0.17, 0.31, 0.40);
+    MeshBuilder mb;
+    u32 v = mb.vert(V3{0, 0, 0}, V3{0, 1, 0}, land);
+    for (int k = 0; k <= 32; k++) { double a = 2 * PI * k / 32; mb.vert(V3{m_cos(a) * 55000, 0, m_sin(a) * 55000}, V3{0, 1, 0}, land); }
+    for (int k = 0; k < 32; k++) mb.tri(v, v + 2 + (u32)k, v + 1 + (u32)k);
+    g->farGround = mb.finish();
+    static const double shore[][2] = {{12713, 35505}, {7744, 24398}, {5093, 15512}, {3768, 10514}, {3106, 6293}, {1946, 3849}, {1449, 1850}, {952, -38}, {290, -3926},
+                                      {-704, -6703}, {-4017, -9702}, {-6502, -12812}, {-9401, -18365}, {-12134, -26140}, {-11720, -37803}};
+    MeshBuilder lk;
+    for (int k = 0; k + 1 < 15; k++)
+        lk.quad(V3{shore[k][0], 0, shore[k][1]}, V3{shore[k][0] + 70000, 0, shore[k][1]}, V3{shore[k + 1][0] + 70000, 0, shore[k + 1][1]}, V3{shore[k + 1][0], 0, shore[k + 1][1]}, water);
+    g->farLake = lk.finish();
+}
 static void build_head_beam() {
     MeshBuilder mb;                                                              // the headlight's reach along the track, -z ahead
     // Where the beam from the headlight (high in the forehead) reaches the track: nothing
@@ -583,6 +602,7 @@ void sim_configure(int from, int to, int year, int dayOfYear, double clockSecond
         world_set_season(g->world, se);
         if (g->stations.id) { mesh_free(g->stations); mesh_free(g->stationLights); }
         build_stations(g->world);
+        build_far_ground();
     }
     if (g->sky.id) mesh_free(g->sky);
     light_update();
@@ -743,6 +763,8 @@ void sim_draw(int w, int h) {
 
     Placement id = {eye, {1, 0, 0}, {0, 1, 0}, {0, 0, 1}};
     draw(v, g->sky, id, false, DRAW_SKY);
+    draw(v, g->farGround, Placement{V3{eye.x, SKYLINE_GROUND - 1.2, eye.z}, {1, 0, 0}, {0, 1, 0}, {0, 0, 1}}, false, DRAW_HAZE);
+    draw(v, g->farLake, Placement{V3{0, 175.4, 0}, {1, 0, 0}, {0, 1, 0}, {0, 0, 1}}, false, DRAW_HAZE);
     if (length(g->skyAnchor - eye) < 32000) draw(v, g->skyline, Placement{g->skyAnchor, {1, 0, 0}, {0, 1, 0}, {0, 0, 1}}, false, DRAW_HAZE);
     gfx_layer(env);
 

@@ -26,6 +26,7 @@ struct Sim {
     World world;
     Train train;
     TrainMeshes meshes;
+    Mesh farGround, farLake;        // the land out to the horizon beyond the ground that is modelled, and Lake Michigan
     Mesh skyline; V3 skyAnchor;     // the distant skyline of the Loop
     Mesh sky, sigMast, sigArm, sigLamp, stations, stationLights, headBeam, blockSignal, blockLamp[3];
     // the run: stations by index among those open (0 Howard Street), the day and the clock
