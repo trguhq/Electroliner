@@ -899,9 +899,10 @@ void sim_draw(int w, int h) {
         int type, car = g->camera == CAM_LOUNGE ? 1 : 0;
         Placement b = nsl_place_car(rd, t.s, t.dir, car, g->coachCars, &type);
         if (g->camera == CAM_CAB) {
-            eye = b.o + b.x * 0.72 + b.y * 2.62 + b.z * -(NSL_CAR_L / 2 - 0.95);
-            Frame fa = A(70);
-            look = fa.p + fa.r * 0.72 + V3{0, 1.75, 0};
+            // (behind the right-hand front window; the view is fixed to the car, looking straight ahead and a
+            // little down, so the window frames do not slide about as the track curves)
+            eye = b.o + b.x * 0.96 + b.y * 2.62 + b.z * -(NSL_CAR_L / 2 - 0.95);
+            look = eye + b.z * -70.0 + b.y * -0.9;
         } else { eye = b.o + b.x * 0.10 + b.y * 2.72 + b.z * 2.4; look = b.o + b.x * -0.10 + b.y * 2.30 + b.z * -40.0; }      // standing in the aisle, looking forward
     } else if (g->camera == CAM_CAB) {
         // from the motorman's seat, looking along the track ahead

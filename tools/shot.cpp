@@ -232,6 +232,15 @@ int main(int argc, char** argv) {
             snprintf(path, sizeof path, "%s/icon_coach_%s.png", dir, CN[cam]); if (!png_write(path, soft_pixels(), W, H)) return 1;
         }
     }
+    if (!skip("cabdrift")) {                                                                   // the coach train's cab view at several places: straight, into a curve, round it
+        sim_consist(3); sim_configure(0, 3, 1950, 157, 10.5 * 3600, 1);
+        static const double AT[6] = {9300, 6280, 6320, 6360, 6400, 6440};                       // HW + ...: open straight; then the curve north of the channel
+        for (int k = 0; k < 6; k++) {
+            s.train.s = HW + AT[k]; s.train.v = 0; s.camCustom = false; s.camera = CAM_CAB;
+            world_update(s.world, s.train.s, 0); sim_step(0.001); sim_draw(W, H);
+            char path[512]; snprintf(path, sizeof path, "%s/cabdrift_%d.png", dir, k); if (!png_write(path, soft_pixels(), W, H)) return 1;
+        }
+    }
     sim_consist(0);
     struct Tw { const char* name; double at, camS, camR, camH, lookS, lookH, hour; } tws[] = {
         {"x11_dodge_right", HW + 2222, -80, 30, 8, 10, 2, 10}, {"x12_dodge_left", HW + 2222, -80, -30, 8, 10, 2, 10}, {"x13_dodge_above", HW + 2222, -120, 4, 30, 30, 0, 10}, {"x14_yard", HW + 380, -150, 60, 45, 60, 0, 10},
