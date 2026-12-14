@@ -32,5 +32,9 @@ jobs:
       - uses: actions/upload-pages-artifact@v3
         with:
           path: web
+      # The deploy step sometimes looks for the artifact before it has registered
+      # ("No artifacts named github-pages were found"); a short pause avoids that.
+      - name: Let the artifact register
+        run: sleep 20
       - id: deploy
         uses: actions/deploy-pages@v4
