@@ -215,6 +215,14 @@ for w in ways.values():
         run += np.linalg.norm(b - a); cur.append(b)
         if run > 120 or b is pts[-1]:
             p = np.array(cur); roads.append((sec_of(locate(p.mean(0))[0][0]), 4, 0, 28.0, p)); cur = [b]; run = 0
+# Milwaukee: the streets the freeways cut, joined again, and (further down) stand-in houses on
+# the ground cleared for them, from data/reconstructed_mke.json (tools/build_freeway_blocks.py).
+RECON = json.load(open(os.path.join(ROOT, 'data/reconstructed_mke.json'))) if os.path.exists(os.path.join(ROOT, 'data/reconstructed_mke.json')) else {'streets': [], 'buildings': []}
+for st_ in RECON['streets']:
+    q_ = np.array([proj(*v) for v in st_['pts']]); n_ = max(1, int(np.linalg.norm(q_[-1] - q_[0]) / 100))
+    for i_ in range(n_):
+        p = np.array([q_[0] + (q_[-1] - q_[0]) * i_ / n_, q_[0] + (q_[-1] - q_[0]) * (i_ + 1) / n_]); ps, pd = locate(p.mean(0))
+        if pd[0] < ROAD_REACH: roads.append((sec_of(ps[0]), 3 if st_['width'] < 11 else 2, 0, st_['width'], p))
 roads.sort(key=lambda r: r[0])
 
 # ---- water: rivers, the channel, harbours, lagoons and lakes as flat surfaces filling their outlines ----
@@ -627,6 +635,16 @@ for w, c, s, d, onr in zip(cands, cen, bs, bd, brail):
     rows.append((w['id'], '%.6f' % lat, '%.6f' % lon, year or '', cls, TYPE_NAMES[typ], levels, int(area), conf,
                  why or ('kept' if conf else ('dropped: built %d' % year if year else 'dropped: no year, district not built up by 1950'))))
     if conf: blds.append((sec_of(s), typ, levels, material, conf, year, zlib.crc32(str(w['id']).encode()) & 0xffff, p))
+_nrec = 0
+for i_, b_ in enumerate(RECON['buildings']):
+    p = np.array([proj(*v) for v in b_['poly']]); c = p.mean(0); s_, d_ = locate(c); s_, d_ = float(s_[0]), float(d_[0])
+    edge_ = np.vstack([p + (np.roll(p, -1, axis=0) - p) * t_ for t_ in (0, 0.25, 0.5, 0.75)])
+    if d_ > reach_of(c, s_) or on_landmark(c) or on_railway(edge_, 7.5).any() or on_other_track(edge_).any(): continue
+    typ = STORE if b_['type'] == 'store' else HOUSE; lat, lon = unproj(c[0], c[1]); _nrec += 1
+    rows.append((-(i_ + 1), '%.6f' % lat, '%.6f' % lon, '', '', TYPE_NAMES[typ], b_['levels'], int(poly_area(p)), 1,
+                 'stand-in: ground cleared for a freeway, built up on the 1951 air photograph'))
+    blds.append((sec_of(s_), typ, b_['levels'], 1 if typ == HOUSE else 0, 1, 1951, zlib.crc32(('recon %d' % i_).encode()) & 0xffff, p))
+print('stand-in buildings on ground cleared for the Milwaukee freeways: %d' % _nrec)
 blds.sort(key=lambda b: b[0])
 # Side streets with nothing of 1950 standing along them are taken to be later than 1950 and are
 # left out (a subdivision's loops and courts on what was open country). Through roads stay.

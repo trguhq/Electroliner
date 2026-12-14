@@ -491,3 +491,27 @@ A street the line stands 2.5 m or more above is bridged, not ramped up to a leve
   the brown and orange paint, "RAPID TRANSIT on the letter board" of some cars and "their early
   red disc herald" on the sides; the placing, sizes, colours and what the disc carried are
   ASSUMED.
+
+## Milwaukee: the ground cleared for the freeways
+
+The North–South Freeway (I-43/94) and the Marquette interchange were cut through the south side
+and the edge of downtown from the late 1950s. Today's map has no streets or buildings there, so
+the scene had a bare strip beside the line from Harrison Avenue to the terminal.
+`tools/build_freeway_blocks.py` fills it from the 1951 county air photograph (build/wis/air1951,
+not committed) and writes `data/reconstructed_mke.json`, which `tools/build_scene.py` reads:
+
+- **Cleared ground:** within 45 m of a freeway carriageway's centre line or 26 m of a ramp's,
+  and the ground enclosed by an interchange's loops.
+- **Streets:** a street broken by the cleared ground is joined across it where its two ends line
+  up (8 streets, 1.8 km).
+- **Lots:** typical lots of the district are set along the streets across the cleared ground:
+  30-foot house lots with a cottage on the alley on three lots in five, store fronts on the
+  main streets, business blocks north of the Menomonee valley. Lots front the streets that the
+  district's standing houses face; on the cross streets only the corner lots are used.
+- **Kept or left empty:** a lot is built on only where the 1951 photograph is as busy as it is
+  over nearly every house standing today (the spread of brightness over 25 m, above the
+  district's 12th percentile). Open ground, yards and rail yards stay empty.
+- **Status:** these are stand-ins, not the buildings that stood. In
+  `data/howard_dempster_buildings.csv` they have negative ids, confidence 1 and the status
+  "stand-in: ground cleared for a freeway, built up on the 1951 air photograph". With the
+  first build: 697 buildings, 163 of them stores.
