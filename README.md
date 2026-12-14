@@ -24,11 +24,13 @@ through a guess at the country as it stood about 1950.
   motorman's seat.
 - Lineside: today's streets; buildings generated from footprints and kept only where
   county records date them to 1952 or earlier, each with a confidence rating; grade
-  crossings with flashing lights and gates that work; guessed stations; street
-  trees; third rail, overhead wire and a pole line.
+  crossings with flashing lights and gates that work, and street traffic that stops
+  for them; street bridges over the cut; guessed stations, including the local
+  stations closed in 1948; block signals; street trees; third rail, overhead wire
+  and a pole line.
 
 Not there yet: the rest of the line; bridges and stations as real structures;
-signals; traffic; curve superelevation; speed limits; sound.
+other trains; curve superelevation; speed limits; sound.
 
 ## Build
 

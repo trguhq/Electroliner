@@ -71,6 +71,22 @@ static void test_articulation() {
     }
 }
 
+// crossing signals must stand clear of the trains: the mast and the tip of the lowered arm
+static void test_crossing_signals() {
+    const RouteData& rd = route_howard_dempster; const SceneData& sc = scene_howard_dempster;
+    for (int i = 0; i < sc.ncross; i++)
+        for (int k = 0; k < 2; k++) {
+            double len, s, lat;
+            Placement p = signal_place(rd, sc.cross[i], k, len);
+            V3 pts[2] = {p.o, p.o + p.x * len};
+            for (V3 q : pts) {
+                route_locate(rd, q.x, q.z, s, lat);
+                CHECK(lat > 2.7 || lat < -(TRACK_SPACING + 2.7), "crossing %d (%s) signal %d is %.1f m from the track centre", i, sc.cross[i].name, k, lat);
+                CHECK(lat < 30 && lat > -34, "crossing %d signal %d is far from the track: %.1f", i, k, lat);
+            }
+        }
+}
+
 static void test_drive() {
     sim_init();
     Sim& s = sim_get();
@@ -96,6 +112,10 @@ static void test_drive() {
         // every grade crossing must have its gates down by the time the train reaches it
         for (int i = 0; i < s.world.scene->ncross; i++) {
             double cs = s.world.scene->cross[i].s;
+            if (tr.s > cs && tr.s - TRAIN_LENGTH < cs) {                         // no car may be on the crossing with the train
+                V3 cp = route_frame(rd, cs).p;
+                for (int k = 0; k < traffic_count(*s.traffic); k++) { V3 fw, p = traffic_car(*s.traffic, *s.world.scene, k, fw); CHECK(length(p - cp) > 6, "car %d on crossing %d under the train", k, i); }
+            }
             if (tr.s > cs - 3 && tr.s - TRAIN_LENGTH < cs) { CHECK(s.crossings[i].gate > 0.95, "gate %d only %.2f down as the train crosses", i, s.crossings[i].gate); crossed |= 1 << i; }
             if (tr.s < cs - 1200) CHECK(s.crossings[i].gate == 0 && !s.crossings[i].active, "gate %d down with the train far away", i);
         }
@@ -111,13 +131,15 @@ static void test_drive() {
     CHECK(s.world.buildsTotal >= s.world.nsections, "built %d of %d sections", s.world.buildsTotal, s.world.nsections);
     CHECK(s.world.scene->ncross >= 5 && crossed == (1 << s.world.scene->ncross) - 1, "crossings passed: %x of %d", crossed, s.world.scene->ncross);
     for (int i = 0; i < s.world.scene->ncross; i++) if (s.world.scene->cross[i].s < s.train.s - 400) CHECK(s.crossings[i].gate == 0, "gate %d still down behind the train", i);
+    CHECK(traffic_count(*s.traffic) > 100, "cars: %d", traffic_count(*s.traffic));
+    CHECK(s.world.scene->novers >= 2 && world_over_level(s.world, 2) > route_frame(rd, s.world.scene->overs[2].s).p.y + 5.3, "street bridge clears the track");
     CHECK(soft_triangles_drawn() > 1000, "last frame drew %ld triangles", soft_triangles_drawn());
     printf("drive: Howard to Dempster in %.0f s, top speed %.0f mph, at most %d of %d sections loaded, %d built\n",
            t, vmax / 0.44704, maxLoaded, s.world.nsections, s.world.buildsTotal);
 }
 
 int main() {
-    test_route(); test_dynamics(); test_articulation(); test_drive();
+    test_route(); test_dynamics(); test_articulation(); test_crossing_signals(); test_drive();
     printf("%d checks, %d failed\n", checks, fails);
     return fails ? 1 : 0;
 }

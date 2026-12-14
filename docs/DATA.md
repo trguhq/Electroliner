@@ -30,10 +30,29 @@ The scene is meant to stand for about 1950.
 - **Streets** are today's, less the expressway (the Edens opened in 1951) and less
   service roads and alleys. Widths are by class, not surveyed. Streets tagged as
   bridges are drawn as level decks between their ends.
-- **Grade crossings** are where today's map has a level crossing on this track:
-  East Prairie, Crawford, Kostner, Oakton, Searle, Main, Niles Center. The signals
-  (flashing lights with gates) are generic for the period; what each crossing
-  really had in 1950 is on the CERA track maps and has not been applied yet.
+- **Grade crossings**: East Prairie, Crawford, Kostner, Oakton, Main, Niles Center.
+  Searle Parkway, a crossing today, is left out: the CERA track map shows no such
+  street. That map shows automatic gates with flashers at Crawford, Oakton and
+  Niles Center Road and gates at Kostner and Main, but as they stood at
+  abandonment in 1963, not in 1950; all six get the same flashers and gates here.
+- **Streets over the track** (Chicago, Custer, Ridge, Asbury) are level decks
+  5.4 m above the rails, or at street level if that is higher, with the street
+  ramped up to them over 45 m either side. Real deck heights are not surveyed.
+- **Railway bridges** have plate girders, piers about every 24 m and abutments,
+  all generic; the real structures have not been looked up.
+- **Closed local stations** (Ridge, Asbury, Dodge, Crawford, Kostner, Oakton, Main;
+  opened 3/28/25, closed 3/27/48): the track map shows high-level platforms at
+  each. Drawn as disused platforms with a small station house, with stairs to the
+  street bridge at Ridge and Asbury. Their exact position along the track,
+  and whether they still stood in 1950, are guesses.
+- **Block signals**: one for our direction where the map shows numbered pairs
+  (89, 93, 95, 101, 107, 115, 121, 127, 131), as of 1963. The type (a three-light
+  colour signal) is a guess. They show red behind the train and yellow one block
+  further back; there are no other trains, so the road ahead is always green.
+- **Traffic**: cars run both ways on the named through streets (52 km of them),
+  keep their distance and stop for a working crossing. One generic late-1940s
+  sedan in six colours.
+- **Water**: the North Shore Channel, from the map, as a flat strip.
 - **Buildings** are today's footprints, each matched to the nearest assessor parcel
   within 32 m. A building is kept if its year built is 1952 or earlier, dropped if
   later. With no year it is kept only east of the North Shore Channel (Evanston and
@@ -54,7 +73,7 @@ The scene is meant to stand for about 1950.
   yards. 3,724 in all.
 - **Power**: third rail from Howard to 4,400 m (about East Prairie Road) and
   overhead wire beyond, with the train's poles down or up to match. The change
-  point is an assumption taken from the later Skokie Swift; the wire's supports are
+  point is as the CERA track map marks it (third rail to about East Prairie Road); the wire's supports are
   plain steel bridges every 45 m, not the real structures. A pole line with two
   crossarms runs along the left of the right of way.
 - **Stations** are guesses: high platforms and canopies at Howard Street, low

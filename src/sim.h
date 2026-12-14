@@ -12,11 +12,20 @@ enum { HUD_SPEED, HUD_S, HUD_LENGTH, HUD_GRADE, HUD_LEVER, HUD_ACCEL, HUD_SECTIO
 struct Crossing { bool active; double since, gate; };     // gate: 0 raised .. 1 lowered
 const int MAX_CROSSINGS = 64;
 
+Placement signal_place(const RouteData& rd, const SceneCrossing& c, int k, double& armLen);
+struct Traffic;
+Traffic* traffic_create(const World& w);
+void traffic_step(Traffic& t, const Crossing* cr, double dt);
+int traffic_count(const Traffic& t);
+const Mesh& traffic_mesh(const Traffic& t, int i);
+V3 traffic_car(const Traffic& t, const SceneData& sc, int i, V3& fwd);
+
 struct Sim {
     World world;
     Train train;
     TrainMeshes meshes;
-    Mesh sky, sigMast, sigArm, sigLamp, stations;
+    Mesh sky, sigMast, sigArm, sigLamp, stations, blockSignal, blockLamp[3];
+    Traffic* traffic;
     Crossing crossings[MAX_CROSSINGS];
     double time;
     int stoppedAt, stopsMade;       // station the train is standing at (index + 1), and good stops so far

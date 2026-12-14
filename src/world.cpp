@@ -167,11 +167,19 @@ static void build_track(MeshBuilder& mb, const RouteData& rd, V3 anchor, double 
 }
 
 // ---- roads ----
-// Ground under a road: at a grade crossing the road is brought up to the rails.
-static double road_ground(const World& w, double x, double z) {
+// Deck level of a street bridge over the track: clear of the trains, and no lower
+// than the ground the street comes from on either side.
+double world_over_level(const World& w, int i) {
+    const RouteData& rd = *w.route;
+    const SceneOver& o = w.scene->overs[i];
+    V3 c = route_frame(rd, o.s).p;
+    double a = grid_height(rd, c.x + o.ux * 60, c.z + o.uz * 60), b = grid_height(rd, c.x - o.ux * 60, c.z - o.uz * 60);
+    return m_max(c.y + 5.4, (a + b) / 2 + 0.2);
+}
+double world_road_ground(const World& w, double x, double z) {
     const RouteData& rd = *w.route;
     double g = world_ground(rd, x, z);
-    for (int i = 0; i < w.scene->ncross; i++) {
+    for (int i = 0; i < w.scene->ncross; i++) {         // grade crossings: up to the rails
         V3 c = route_frame(rd, w.scene->cross[i].s).p;
         if ((x - c.x) * (x - c.x) + (z - c.z) * (z - c.z) > 40 * 40) continue;
         double s, lat;
@@ -181,37 +189,53 @@ static double road_ground(const World& w, double x, double z) {
         k = k * k * (3 - 2 * k);
         g = g + (route_frame(rd, s).p.y - 0.13 - g) * k;
     }
+    for (int i = 0; i < w.scene->novers; i++) {         // bridges over the track: level deck, ramps either side
+        V3 c = route_frame(rd, w.scene->overs[i].s).p;
+        double d = m_sqrt((x - c.x) * (x - c.x) + (z - c.z) * (z - c.z));
+        if (d > 75) continue;
+        double k = 1 - m_clamp((d - 26) / 45, 0, 1);
+        k = k * k * (3 - 2 * k);
+        double deck = world_over_level(w, i);
+        if (deck > g) g = g + (deck - g) * k;
+    }
     return g;
 }
-static void ribbon(MeshBuilder& mb, const V3* p, int n, double off, double width, double lift, Col c, V3 anchor, double fascia) {
-    u32 prev = 0;
+static bool near_over(const World& w, double x, double z, double reach) {
+    for (int i = 0; i < w.scene->novers; i++) {
+        V3 c = route_frame(*w.route, w.scene->overs[i].s).p;
+        if ((x - c.x) * (x - c.x) + (z - c.z) * (z - c.z) < reach * reach) return true;
+    }
+    return false;
+}
+// A strip laid along points p. drop[i] > 0 closes the sides down that far below the
+// surface (a bridge's fascia, or the bank of a ramp); parapet adds a wall above.
+static void ribbon(MeshBuilder& mb, const V3* p, int n, double width, double lift, Col c, V3 anchor, const double* drop, bool parapet, Col sidec) {
+    u32 prev = 0; V3 pl = {}, pr = {};
     for (int i = 0; i < n; i++) {
         V3 d = p[i < n - 1 ? i + 1 : i] - p[i > 0 ? i - 1 : i]; d.y = 0;
         V3 r = normalize(cross(d, V3{0, 1, 0}));
-        V3 l = p[i] + r * (off - width / 2), rr = p[i] + r * (off + width / 2);
+        V3 l = p[i] - r * (width / 2), rr = p[i] + r * (width / 2);
         l.y += lift; rr.y += lift;
         u32 a = mb.vert(l - anchor, V3{0, 1, 0}, c); mb.vert(rr - anchor, V3{0, 1, 0}, c);
         if (i) { mb.tri(prev, a, a + 1); mb.tri(prev, a + 1, prev + 1); }
-        prev = a;
-        if (fascia > 0 && i) {                          // bridge sides and underside
-            V3 q = p[i - 1], dq = p[i] - q;
-            V3 l0 = q + r * (off - width / 2), r0 = q + r * (off + width / 2), l1 = l0 + dq, r1 = r0 + dq;
-            V3 up = {0, 1.0, 0}, dn = {0, -fascia, 0};
-            Col cc = rgb(0.52, 0.51, 0.48);
-            mb.quad(l0 + dn - anchor, l1 + dn - anchor, l1 + up - anchor, l0 + up - anchor, cc);
-            mb.quad(r1 + dn - anchor, r0 + dn - anchor, r0 + up - anchor, r1 + up - anchor, cc);
-            mb.quad(l0 + dn - anchor, r0 + dn - anchor, r1 + dn - anchor, l1 + dn - anchor, scale(cc, 0.6));
+        if (i && drop && (drop[i] > 0 || drop[i - 1] > 0)) {
+            V3 up = {0, parapet ? 1.0 : 0.0, 0}, d0 = {0, -drop[i - 1], 0}, d1 = {0, -drop[i], 0};
+            mb.quad(pl + d0 - anchor, l + d1 - anchor, l + up - anchor, pl + up - anchor, sidec);
+            mb.quad(rr + d1 - anchor, pr + d0 - anchor, pr + up - anchor, rr + up - anchor, sidec);
+            if (parapet) mb.quad(pl + d0 - anchor, pr + d0 - anchor, rr + d1 - anchor, l + d1 - anchor, scale(sidec, 0.6));
         }
+        prev = a; pl = l; pr = rr;
     }
 }
 static void build_roads(MeshBuilder& mb, const World& w, int idx, V3 anchor) {
     const SceneData& sc = *w.scene;
+    const RouteData& rd = *w.route;
     if (idx >= sc.nsec) return;
-    Vec<V3> pts;
+    Vec<V3> pts; Vec<double> drop;
     for (int r = sc.roadSec[idx]; r < sc.roadSec[idx + 1]; r++) {
         const SceneRoad& road = sc.roads[r];
         const float* q = sc.rpts + road.first * 2;
-        pts.n = 0;
+        pts.n = 0; drop.n = 0;
         for (int i = 0; i + 1 < road.n; i++) {
             double ax = q[i * 2], az = q[i * 2 + 1], bx = q[i * 2 + 2], bz = q[i * 2 + 3];
             double len = m_sqrt((bx - ax) * (bx - ax) + (bz - az) * (bz - az));
@@ -219,29 +243,40 @@ static void build_roads(MeshBuilder& mb, const World& w, int idx, V3 anchor) {
             for (int k = i ? 1 : 0; k <= n; k++) pts.push(V3{ax + (bx - ax) * k / n, 0, az + (bz - az) * k / n});
         }
         if (pts.n < 2) continue;
-        bool bridge = road.flags & ROAD_BRIDGE;
-        if (bridge) {                                   // a level deck between the ground at its two ends
-            double h0 = world_ground(*w.route, pts[0].x, pts[0].z), h1 = world_ground(*w.route, pts[pts.n - 1].x, pts[pts.n - 1].z);
-            for (int i = 0; i < pts.n; i++) pts[i].y = h0 + (h1 - h0) * i / (pts.n - 1);
+        if (road.kind == ROAD_WATER) {
+            for (int i = 0; i < pts.n; i++) pts[i].y = world_ground(rd, pts[i].x, pts[i].z);
+            ribbon(mb, pts.d, pts.n, road.width, 0.06, rgb(0.17, 0.27, 0.29), anchor, nullptr, false, Col{});
+            continue;
+        }
+        V3 mid = pts[pts.n / 2];
+        bool bridge = road.flags & ROAD_BRIDGE, overTrack = near_over(w, mid.x, mid.z, 80);
+        if (bridge && !overTrack) {                     // any other bridge: level between the ground at its ends
+            double h0 = world_ground(rd, pts[0].x, pts[0].z), h1 = world_ground(rd, pts[pts.n - 1].x, pts[pts.n - 1].z);
+            for (int i = 0; i < pts.n; i++) { pts[i].y = h0 + (h1 - h0) * i / (pts.n - 1); drop.push(0.9); }
         } else
-            for (int i = 0; i < pts.n; i++) pts[i].y = road_ground(w, pts[i].x, pts[i].z);
+            for (int i = 0; i < pts.n; i++) {
+                pts[i].y = world_road_ground(w, pts[i].x, pts[i].z);
+                double above = pts[i].y - world_ground(rd, pts[i].x, pts[i].z);
+                drop.push(bridge ? 0.9 : above > 0.4 ? above + 0.5 : 0);      // a deck's fascia, or the bank under a ramp
+            }
         double h = hash2(r, 5);
         Col c = road.kind <= 1 ? rgb(0.47 + 0.04 * h, 0.46 + 0.04 * h, 0.44 + 0.04 * h) : rgb(0.36 + 0.05 * h, 0.36 + 0.05 * h, 0.36 + 0.05 * h);
-        ribbon(mb, pts.d, pts.n, 0, road.width, road.kind <= 1 ? 0.15 : 0.13, c, anchor, bridge ? 0.9 : 0);
-        if (!bridge)                                    // sidewalks
+        double full = road.width + (overTrack ? 3.6 : 0);                       // on a bridge and its ramps the walks ride on the same deck
+        ribbon(mb, pts.d, pts.n, full, road.kind <= 1 ? 0.15 : 0.13, c, anchor, drop.d, bridge, bridge ? rgb(0.52, 0.51, 0.48) : rgb(0.34, 0.40, 0.22));
+        if (!bridge && !overTrack)                      // sidewalks
             for (int side = -1; side <= 1; side += 2) {
                 Vec<V3> sw;
                 for (int i = 0; i < pts.n; i++) {
                     V3 d = pts[i < pts.n - 1 ? i + 1 : i] - pts[i > 0 ? i - 1 : i]; d.y = 0;
                     V3 p = pts[i] + normalize(cross(d, V3{0, 1, 0})) * (side * (road.width / 2 + 1.7));
-                    p.y = road_ground(w, p.x, p.z);
+                    p.y = world_road_ground(w, p.x, p.z);
                     sw.push(p);
                 }
-                ribbon(mb, sw.d, sw.n, 0, 1.5, 0.11, rgb(0.62, 0.61, 0.58), anchor, 0);
+                ribbon(mb, sw.d, sw.n, 1.5, 0.11, rgb(0.62, 0.61, 0.58), anchor, nullptr, false, Col{});
                 sw.release();
             }
     }
-    pts.release();
+    pts.release(); drop.release();
 }
 
 // ---- trees ----
@@ -343,22 +378,56 @@ static void build_fixtures(MeshBuilder& mb, const RouteData& rd, V3 anchor, doub
             (void)g;
         }
     }
-    // the pole line along the left of the right of way: two crossarms and their wires
-    const double pspan = 40, plat = -TRACK_SPACING - 9.5;
+    // the pole line along the left of the right of way: two crossarms and their wires.
+    // On a bridge the poles are bracketed to the girder.
+    const double pspan = 40;
+    auto poleAt = [&](double s, V3& base, V3& right) {
+        Frame f = route_frame(rd, s);
+        bool onBridge = route_bridge_weight(rd, s, 0) > 0;
+        double lat = onBridge ? -TRACK_SPACING - 3.0 : -TRACK_SPACING - 9.5;
+        base = f.p + f.r * lat; right = f.r;
+        base.y = onBridge ? f.p.y - 1.0 : strip_height(rd, s, lat) - 0.5;
+        return onBridge ? f.p.y + 8.0 - base.y : 9.0;
+    };
     for (int i = (int)m_floor(s0 / pspan) + 1; i * pspan <= s1; i++) {
-        double s = i * pspan;
-        if (route_bridge_weight(rd, s, 30) > 0 || route_bridge_weight(rd, s - pspan, 30) > 0) continue;
-        Frame f = route_frame(rd, s), g = route_frame(rd, s - pspan);
-        V3 a = f.p + f.r * plat, b = g.p + g.r * plat;
-        a.y = strip_height(rd, s, plat); b.y = strip_height(rd, s - pspan, plat);
-        post(mb, a - anchor + V3{0, -0.5, 0}, 9.0, 0.11, wood);
+        V3 a, b, ra, rb;
+        double ha = poleAt(i * pspan, a, ra), hb = poleAt((i - 1) * pspan, b, rb);
+        post(mb, a - anchor, ha, 0.11, wood);
         for (int arm = 0; arm < 2; arm++) {
-            double y = 8.1 - arm * 0.7;
-            beam(mb, a - anchor + f.r * -1.1 + V3{0, y, 0}, a - anchor + f.r * 1.1 + V3{0, y, 0}, 0.05, 0.05, wood);
+            double ya = ha - 0.9 - arm * 0.7, yb = hb - 0.9 - arm * 0.7;
+            beam(mb, a - anchor + ra * -1.1 + V3{0, ya, 0}, a - anchor + ra * 1.1 + V3{0, ya, 0}, 0.05, 0.05, wood);
             for (int k = -2; k <= 2; k++) {
                 if (!k) continue;
-                V3 pa = a + f.r * (k * 0.45) + V3{0, y + 0.12, 0}, pb = b + g.r * (k * 0.45) + V3{0, y + 0.12, 0}, mid = (pa + pb) * 0.5 + V3{0, -0.35, 0};
+                V3 pa = a + ra * (k * 0.45) + V3{0, ya + 0.12, 0}, pb = b + rb * (k * 0.45) + V3{0, yb + 0.12, 0}, mid = (pa + pb) * 0.5 + V3{0, -0.35, 0};
                 wire(mb, pb - anchor, mid - anchor, 0.010, rgb(0.15, 0.15, 0.16)); wire(mb, mid - anchor, pa - anchor, 0.010, rgb(0.15, 0.15, 0.16));
+            }
+        }
+    }
+    // railway bridges: plate girders outside and between the tracks, on concrete piers and abutments
+    Col girder = rgb(0.16, 0.17, 0.18), conc = rgb(0.58, 0.57, 0.53);
+    const double gx[3] = {2.3, -TRACK_SPACING / 2, -TRACK_SPACING - 2.3};
+    for (int k = 0; k < 3; k++) {
+        double top = k == 1 ? -0.35 : 1.1;
+        ProfPt g[] = {{gx[k] - 0.13, -2.0, girder}, {gx[k] - 0.13, top, girder}, {gx[k] - 0.13, top, scale(girder, 1.3)}, {gx[k] + 0.13, top, scale(girder, 1.3)}, {gx[k] + 0.13, top, girder}, {gx[k] + 0.13, -2.0, girder}};
+        sweep(mb, rd, anchor, s0, s1, 5, 0, g, 2, false, 0, 2); sweep(mb, rd, anchor, s0, s1, 5, 0, g + 2, 2, false, 0, 2); sweep(mb, rd, anchor, s0, s1, 5, 0, g + 4, 2, false, 0, 2);
+    }
+    for (int i = 0; i < rd.nspans; i++) {
+        const RouteSpan& sp = rd.spans[i];
+        if (sp.kind != SPAN_BRIDGE) continue;
+        int n = (int)((sp.s1 - sp.s0) / 24) + 1;
+        for (int k = 0; k <= n; k++) {
+            double s = sp.s0 + (sp.s1 - sp.s0) * k / n;
+            if (s <= s0 || s > s1) continue;
+            bool endp = k == 0 || k == n;
+            Frame f = route_frame(rd, s);
+            double half = endp ? 1.6 : 0.6, y1 = f.p.y - 2.0, y0 = m_min(strip_height(rd, s, -TRACK_SPACING - 8), strip_height(rd, s, 8)) - 1.0;
+            if (y0 > y1 - 0.5) y0 = y1 - 0.5;
+            V3 c = f.p - anchor, l = f.r * (-TRACK_SPACING - 3.0), r = f.r * 3.0, t = f.t * half;
+            V3 q[4] = {c + l - t, c + r - t, c + r + t, c + l + t};
+            for (int e = 0; e < 4; e++) {
+                V3 a = q[e], b = q[(e + 1) % 4];
+                a.y = b.y = y0 - anchor.y; V3 a1 = a, b1 = b; a1.y = b1.y = y1 - anchor.y;
+                mb.quad(b, a, a1, b1, scale(conc, e & 1 ? 0.85 : 1.0));
             }
         }
     }

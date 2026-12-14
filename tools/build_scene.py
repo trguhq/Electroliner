@@ -23,6 +23,7 @@ CUTOFF_YEAR = 1952
 BUILT_UP_BEFORE_S = 3300.0      # east of the North Shore Channel (Evanston, Chicago) the streets were built up by 1950
 ROADS = {'primary': (0, 15), 'primary_link': (0, 9), 'trunk': (0, 15), 'secondary': (1, 13), 'secondary_link': (1, 8),
          'tertiary': (2, 11), 'tertiary_link': (2, 8), 'residential': (3, 9), 'unclassified': (3, 9), 'living_street': (3, 8)}
+NOT_IN_1950 = {'Searle Parkway'}      # no such street on the CERA track map
 HOUSE, FLAT, APARTMENT, STORE, INDUSTRIAL, GARAGE, CIVIC = range(7)
 TYPE_NAMES = ['house', 'flat', 'apartment', 'store', 'industrial', 'garage', 'civic']
 
@@ -61,6 +62,7 @@ road_ways = []
 for w in ways.values():
     t = w['tags']; hw = t.get('highway')
     if hw not in ROADS or t.get('area') == 'yes': continue
+    if t.get('name') in NOT_IN_1950: continue
     s, d = locate(w['xz'])
     if d.min() > ROAD_REACH: continue
     kind, width = ROADS[hw]
@@ -79,7 +81,80 @@ for w in ways.values():
         ps, pd = locate(p.mean(0))
         if pd[0] > ROAD_REACH + 100: continue
         roads.append((sec_of(ps[0]), kind, flags, width, p))
+# watercourses are drawn like roads: the North Shore Channel
+for w in ways.values():
+    if w['tags'].get('waterway') not in ('canal', 'river'): continue
+    s, d = locate(w['xz'])
+    if d.min() > ROAD_REACH: continue
+    pts = w['xz']; cur = [pts[0]]; run = 0
+    for a, b in zip(pts[:-1], pts[1:]):
+        run += np.linalg.norm(b - a); cur.append(b)
+        if run > 120 or b is pts[-1]:
+            p = np.array(cur); roads.append((sec_of(locate(p.mean(0))[0][0]), 4, 0, 28.0, p)); cur = [b]; run = 0
 roads.sort(key=lambda r: r[0])
+
+# ---- streets that carry traffic: the through streets, joined end to end by name ----
+segs = {}
+for w, kind, width in road_ways:
+    name = w['tags'].get('name')
+    if kind > 2 or not name: continue
+    if locate(w['xz'])[1].min() > 650: continue
+    segs.setdefault(name, []).append((w['xz'], w['tags'].get('bridge') not in (None, 'no')))
+paths = []
+for name, lst in segs.items():
+    lst = [(p, b) for p, b in lst]
+    while lst:
+        p, b = lst.pop(0); chain = [(q[0], q[1], b) for q in p]
+        grew = True
+        while grew:
+            grew = False
+            for i, (q, qb) in enumerate(lst):
+                head = np.array(chain[0][:2]); tail = np.array(chain[-1][:2])
+                if np.linalg.norm(q[0] - tail) < 1.5: chain += [(r[0], r[1], qb) for r in q[1:]]
+                elif np.linalg.norm(q[-1] - tail) < 1.5: chain += [(r[0], r[1], qb) for r in q[::-1][1:]]
+                elif np.linalg.norm(q[-1] - head) < 1.5: chain = [(r[0], r[1], qb) for r in q[:-1]] + chain
+                elif np.linalg.norm(q[0] - head) < 1.5: chain = [(r[0], r[1], qb) for r in q[::-1][:-1]] + chain
+                else: continue
+                lst.pop(i); grew = True; break
+        # resample every 8 m
+        out = [chain[0]]
+        for a, b2 in zip(chain[:-1], chain[1:]):
+            l = math.hypot(b2[0] - a[0], b2[1] - a[1]); n = max(1, int(l / 8))
+            for k in range(1, n + 1): out.append((a[0] + (b2[0] - a[0]) * k / n, a[1] + (b2[1] - a[1]) * k / n, b2[2] or a[2]))
+        length = sum(math.hypot(b2[0] - a[0], b2[1] - a[1]) for a, b2 in zip(out[:-1], out[1:]))
+        if length > 250: paths.append(out)
+
+# ---- streets carried over our track ----
+overs = []
+for w, kind, width in road_ways:
+    if w['tags'].get('bridge') in (None, 'no'): continue
+    p = w['xz']
+    dense = np.vstack([p[i] + (p[i + 1] - p[i]) * t for i in range(len(p) - 1) for t in np.linspace(0, 1, 12)[:, None]])
+    s, d = locate(dense); k = int(d.argmin())
+    if d[k] > 6 or any(abs(o[0] - s[k]) < 25 for o in overs): continue
+    u = (p[-1] - p[0]) / np.linalg.norm(p[-1] - p[0])
+    overs.append((float(s[k]), u[0], u[1], w['tags'].get('name', '')))
+overs.sort()
+
+# ---- the local stations closed in 1948, and the block signals (CERA track map 1) ----
+def street_s(name):
+    best = None
+    for w, kind, width in road_ways:
+        if w['tags'].get('name') != name: continue
+        s, d = locate(w['xz']); k = int(d.argmin())
+        if d[k] < 12 and (best is None or d[k] < best[1]): best = (float(s[k]), d[k])
+    return best[0] if best else None
+stations = []
+for name, kind in (('Ridge Avenue', 0), ('Asbury Avenue', 0), ('Dodge Avenue', 0), ('Crawford Avenue', 1), ('Kostner Avenue', 1), ('Oakton Street', 1), ('Main Street', 1)):
+    s = street_s(name)
+    if s is not None: stations.append((s, kind, name))
+st = {n: s for s, k, n in stations}
+# odd numbers taken as ours (northbound); placed beside the map's symbols
+signals = [(170, 89)]
+for name, off, num in (('Ridge Avenue', -70, 93), ('Asbury Avenue', -70, 95), ('Dodge Avenue', -90, 101), (None, 2940, 107), ('Crawford Avenue', 160, 115),
+                       ('Kostner Avenue', 130, 121), ('Oakton Street', 130, 127), ('Main Street', 110, 131)):
+    if name is None: signals.append((off, num))
+    elif name in st: signals.append((st[name] + off, num))
 
 # ---- grade crossings: where a road meets our track on the level ----
 cross = []
@@ -250,12 +325,24 @@ with open(os.path.join(ROOT, 'src/gen/scene_howard_dempster.cpp'), 'w') as f:
     for k in range(0, len(trees), 6): f.write(' ' + ''.join('{%.1ff,%.1ff,%d,%d},' % t[1:] for t in trees[k:k + 6]) + '\n')
     f.write('};\nstatic const int treeSec[] = {' + ','.join(map(str, index(trees))) + '};\nstatic const SceneCrossing crossings[] = {\n')
     for s, u, w, name in cross: f.write(' {%.1f, %.4ff, %.4ff, %.1ff, "%s"},\n' % (s, u[0], u[1], w, name.replace('"', '')))
-    f.write('};\n\nextern const SceneData scene_howard_dempster = {\n  %d, roadSec, roads, rpts, bldSec, blds, bpts, treeSec, trees, %d, crossings\n};\n' % (NSEC, len(cross)))
+    f.write('};\nstatic const SceneStation stations[] = {\n' + ''.join(' {%.1f, %d, "%s"},\n' % s for s in stations) + '};\n')
+    f.write('static const SceneSignal signals[] = {' + ''.join('{%.1f, %d},' % s for s in signals) + '};\nstatic const float ppts[] = {\n')
+    n = 0; recs = []
+    for p in paths:
+        f.write(' ' + ','.join('%.1f,%.1f,%d' % q for q in p) + ',\n'); recs.append((n, len(p))); n += len(p)
+    f.write('};\nstatic const ScenePath paths[] = {' + ''.join('{%d,%d},' % r for r in recs) + '};\n')
+    f.write('static const SceneOver overs[] = {' + ''.join('{%.1f, %.4ff, %.4ff},' % o[:3] for o in overs) + '};\n')
+    f.write('\nextern const SceneData scene_howard_dempster = {\n  %d, roadSec, roads, rpts, bldSec, blds, bpts, treeSec, trees, %d, crossings,\n'
+            '  %d, stations, %d, signals, %d, paths, ppts, %d, overs\n};\n' % (NSEC, len(cross), len(stations), len(signals), len(paths), len(overs)))
 
 import collections
 print('roads: %d pieces, %.0f km' % (len(roads), sum(np.linalg.norm(np.diff(r[4], axis=0), axis=1).sum() for r in roads) / 1000))
 print('crossings:', [(round(c[0]), c[3], c[2]) for c in cross])
 print('trees:', len(trees))
+print('streets over the track:', [(round(o[0]), o[3]) for o in overs])
+print('stations:', [(round(s), n) for s, k, n in stations])
+print('signals:', [(round(s), n) for s, n in signals])
+print('traffic paths: %d, %.1f km' % (len(paths), sum(len(p) for p in paths) * 8 / 1000))
 print('buildings: %d considered, %d kept' % (len(rows), len(blds)))
 print(' kept by type', collections.Counter(TYPE_NAMES[b[1]] for b in blds).most_common())
 print(' kept by confidence', sorted(collections.Counter(b[4] for b in blds).items()))

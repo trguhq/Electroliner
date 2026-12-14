@@ -74,7 +74,8 @@ static void build_signals() {
 
 // Stations, as guesses until photographs or plans are to hand: platforms of the right
 // kind in the right place, and at Dempster Street a plain station building.
-static Mesh build_stations(const RouteData& rd) {
+static Mesh build_stations(const World& w) {
+    const RouteData& rd = *w.route;
     MeshBuilder mb;
     Col conc = rgb(0.60, 0.59, 0.56), timber = rgb(0.42, 0.33, 0.24), brick = rgb(0.56, 0.38, 0.28), roof = rgb(0.24, 0.30, 0.27);
     V3 anchor = route_frame(rd, 0).p;
@@ -119,21 +120,90 @@ static Mesh build_stations(const RouteData& rd) {
     v = mb.vert(e1, V3{0, 1, 0}, scale(roof, 0.9)); mb.vert(e2, V3{0, 1, 0}, scale(roof, 0.9)); mb.vert(r1, V3{0, 1, 0}, scale(roof, 0.9)); mb.tri(v, v + 1, v + 2);
     for (int k = -5; k <= 5; k++)                                                 // windows on the track side
         mb.quad(P(k * 2.6 - 0.6, -hv - 0.05, 1.0), P(k * 2.6 + 0.6, -hv - 0.05, 1.0), P(k * 2.6 + 0.6, -hv - 0.05, 3.2), P(k * 2.6 - 0.6, -hv - 0.05, 3.2), rgb(0.13, 0.15, 0.17));
+    // The local stations closed 3/27/48 (CERA track map 1 shows high-level platforms at
+    // each). Taken as still standing, disused, in 1950; everything but their place is a guess.
+    const SceneData& sc = *w.scene;
+    Col weathered = rgb(0.40, 0.36, 0.30);
+    for (int i = 0; i < sc.nstations; i++) {
+        const SceneStation& st = sc.stations[i];
+        bool cut = st.kind == STATION_CUT;
+        double a = cut ? st.s - 38 : st.s + 14, b = a + 76;
+        platform(a, b, 1.65, 4.4, 1.05, weathered); platform(a, b, -TRACK_SPACING - 4.4, -TRACK_SPACING - 1.65, 1.05, weathered);
+        Frame fs = route_frame(rd, cut ? st.s : st.s + 30);
+        if (cut) {
+            // stairs from each platform up to the street bridge, and a small station house on the bridge
+            double deck = fs.p.y + 5.4;
+            for (int o = 0; o < sc.novers; o++) if (m_abs(sc.overs[o].s - st.s) < 30) deck = world_over_level(w, o);
+            for (int side = -1; side <= 1; side += 2) {
+                double l0 = side > 0 ? 3.0 : -TRACK_SPACING - 4.4, l1 = side > 0 ? 4.4 : -TRACK_SPACING - 3.0;
+                const int N = 12;
+                for (int k = 0; k < N; k++) {
+                    Frame fa = route_frame(rd, st.s + 16 - k * 0.9);
+                    double y0 = fa.p.y + 1.05 + (deck - fa.p.y - 1.05) * k / N, y1 = fa.p.y + 1.05 + (deck - fa.p.y - 1.05) * (k + 1) / N;
+                    V3 p0 = fa.p + fa.r * l0 - anchor, p1 = fa.p + fa.r * l1 - anchor, t = fa.t * -0.9;
+                    p0.y = p1.y = y1 - anchor.y;
+                    mb.quad(p0, p1, p1 + t, p0 + t, weathered);
+                    V3 q0 = p0, q1 = p1; q0.y = q1.y = y0 - anchor.y;
+                    mb.quad(q0, q1, p1, p0, scale(weathered, 0.8));
+                }
+            }
+            V3 o = fs.p + fs.r * 7.5 - anchor; o.y = deck - anchor.y;
+            sbox(mb, o + V3{-2.6, 0, -2.2}, o + V3{2.6, 3.1, 2.2}, brick);
+            sbox(mb, o + V3{-3.0, 3.1, -2.6}, o + V3{3.0, 3.35, 2.6}, roof);
+        } else {
+            V3 o = fs.p + fs.r * 8.5 - anchor;
+            sbox(mb, o + V3{-3.2, -0.5, -4.5}, o + V3{3.2, 3.3, 4.5}, brick);
+            sbox(mb, o + V3{-4.0, 3.3, -5.3}, o + V3{4.0, 3.55, 5.3}, roof);
+            sbox(mb, o + V3{-2.4, 3.55, -3.6}, o + V3{2.4, 4.3, 3.6}, roof);
+        }
+    }
     return mb.finish();
 }
 
-// where the two signals of crossing i stand: k = 0, 1
-static Placement signal_place(const RouteData& rd, const SceneCrossing& c, int k, double& armLen) {
+// Automatic block signals, one for our direction at each place the CERA track map
+// shows a pair. The type is a guess: a three-light colour signal on a mast.
+const double SIG_HEAD_Y = 4.3;
+static void build_block_signals() {
+    MeshBuilder mb;
+    Col alu = rgb(0.60, 0.61, 0.62), black = rgb(0.07, 0.07, 0.08);
+    sbox(mb, V3{-0.07, -0.6, -0.07}, V3{0.07, SIG_HEAD_Y + 0.75, 0.07}, alu);
+    sbox(mb, V3{-0.25, SIG_HEAD_Y - 0.65, 0.06}, V3{0.25, SIG_HEAD_Y + 0.65, 0.16}, black);
+    for (int k = 0; k < 3; k++) disc(mb, V3{0, SIG_HEAD_Y + 0.40 - k * 0.40, 0.165}, 0.10, 1, rgb(0.14, 0.14, 0.14));
+    sbox(mb, V3{-0.18, 2.6, 0.06}, V3{0.18, 2.85, 0.09}, rgb(0.9, 0.9, 0.86));   // number plate
+    g->blockSignal = mb.finish();
+    const Col lit[3] = {rgb(0.25, 1.0, 0.45), rgb(1.0, 0.80, 0.15), rgb(1.0, 0.15, 0.08)};
+    for (int k = 0; k < 3; k++) { MeshBuilder l; disc(l, V3{0, SIG_HEAD_Y + 0.40 - k * 0.40, 0.17}, 0.11, 1, lit[k]); g->blockLamp[k] = l.finish(); }
+}
+// 0 green, 1 yellow, 2 red: red with the train in the block beyond, yellow with it in the block after
+static int block_aspect(const SceneData& sc, int i, const Train& t) {
+    double head = t.s, tail = t.s - TRAIN_LENGTH;
+    double a = sc.signals[i].s, b = i + 1 < sc.nsignals ? sc.signals[i + 1].s : 1e9, c = i + 2 < sc.nsignals ? sc.signals[i + 2].s : 1e9;
+    if (head >= a && tail < b) return 2;
+    if (head >= b && tail < c) return 1;
+    return 0;
+}
+
+// Where the two signals of a crossing stand (k = 0, 1): one on each side of the
+// tracks, on the right of the road as traffic approaches. However the road slants
+// across, the mast and the whole lowered arm are kept clear of the trains.
+const double SIGNAL_CLEAR = 2.9;      // from the nearest track centre
+Placement signal_place(const RouteData& rd, const SceneCrossing& c, int k, double& armLen) {
     Frame f = route_frame(rd, c.s);
     V3 u = normalize(V3{c.ux, 0, c.uz});
-    double side = k ? -1 : 1, rate = dot(u, f.r) * side;                          // how fast we move to the right, going out this way
-    double target = rate > 0 ? 2.7 + 2.8 : -(TRACK_SPACING + 2.7 + 2.8);
-    double dist = m_abs(rate) > 0.2 ? target / rate : 12;
+    double side = k ? -1 : 1;
     V3 toward = u * -side;                                                        // the way traffic approaches
     V3 right = normalize(cross(toward, V3{0, 1, 0}));
-    V3 o = f.p + u * (side * dist) + right * (c.width / 2 + 1.0);
-    o.y = world_ground(rd, o.x, o.z);
     armLen = c.width / 2 + 0.8;
+    double off = c.width / 2 + 1.0, ur = dot(u, f.r), rr = dot(right, f.r);
+    if (m_abs(ur) < 0.15) ur = ur < 0 ? -0.15 : 0.15;                             // a road almost along the track
+    // going out this side of the crossing takes us to the right of the track, or to the left
+    bool toRight = ur * side > 0;
+    double mastLat = off * rr, tipLat = (off - armLen) * rr;                      // lateral position with no shift along the road
+    double need = toRight ? SIGNAL_CLEAR - m_min(mastLat, tipLat) : -(TRACK_SPACING + SIGNAL_CLEAR) - m_max(mastLat, tipLat);
+    double along = need / ur;                                                     // shift along the road to get clear
+    if (along * side < 4) along = side * 4;                                       // and never closer than this to the middle
+    V3 o = f.p + u * along + right * off;
+    o.y = world_ground(rd, o.x, o.z);
     V3 x = right * -1.0;
     return {o, x, {0, 1, 0}, cross(x, V3{0, 1, 0})};
 }
@@ -157,7 +227,9 @@ void sim_init() {
     memset((void*)g, 0, sizeof(Sim));
     world_init(g->world, route_howard_dempster, scene_howard_dempster);
     build_signals();
-    g->stations = build_stations(route_howard_dempster);
+    g->stations = build_stations(g->world);
+    build_block_signals();
+    g->traffic = traffic_create(g->world);
     g->train.s = TRAIN_LENGTH + 4;
     g->train.lever = -1;
     train_build(g->meshes);
@@ -187,6 +259,7 @@ void sim_step(double dt) {
     }
     g->time += dt;
     crossings_step(dt);
+    traffic_step(*g->traffic, g->crossings, dt);
     world_update(g->world, t.s, 1);
     float* H = g->hud;
     H[HUD_SPEED] = (float)t.v; H[HUD_S] = (float)t.s; H[HUD_LENGTH] = (float)route_length(rd);
@@ -296,6 +369,19 @@ void sim_draw(int w, int h) {
             draw(v, g->sigArm, arm, false);
             if (flash) draw(v, g->sigLamp, Placement{p.o + p.y * SIG_LAMP_Y + p.x * (phase ? SIG_LAMP_X : -SIG_LAMP_X), p.x, p.y, p.z}, false, DRAW_GLOW);
         }
+    }
+    for (int i = 0; i < sc.nsignals; i++) {
+        if (m_abs(sc.signals[i].s - t.s) > 2500) continue;
+        Frame f = route_frame(rd, sc.signals[i].s);
+        Placement p = {f.p + f.r * 2.9, f.r * -1.0, {0, 1, 0}, f.t * -1.0};      // on the right, facing the train
+        draw(v, g->blockSignal, p, false);
+        draw(v, g->blockLamp[block_aspect(sc, i, t)], p, false, DRAW_GLOW);
+    }
+    for (int i = 0; i < traffic_count(*g->traffic); i++) {
+        V3 fwd, pos = traffic_car(*g->traffic, sc, i, fwd);
+        if (length(pos - eye) > 1600) continue;
+        V3 right = cross(fwd, V3{0, 1, 0});
+        draw(v, traffic_mesh(*g->traffic, i), Placement{pos, right, {0, 1, 0}, fwd * -1.0}, false);
     }
     struct Item { const Mesh* m; Placement p; double d; };
     Item items[128]; int n = 0;

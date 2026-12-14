@@ -31,5 +31,9 @@ void world_reload(World& w);        // drop every section so it is rebuilt
 void world_free(World& w);
 // ground height at any point: the detailed strip near the track, the wide grid elsewhere
 double world_ground(const RouteData& rd, double x, double z);
+// the surface a street runs on: brought up to the rails at grade crossings, and up to a
+// level deck where the street bridges the track
+double world_road_ground(const World& w, double x, double z);
+double world_over_level(const World& w, int i);       // deck height of the i-th street over the track
 // one building from its footprint (buildings.cpp)
 void building_emit(MeshBuilder& mb, const RouteData& rd, const SceneBuilding& b, const float* pts, V3 anchor, bool showConfidence);

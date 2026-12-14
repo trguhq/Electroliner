@@ -4,13 +4,19 @@
 #include "base.h"
 
 enum { ROAD_BRIDGE = 1, ROAD_TUNNEL = 2 };
-struct SceneRoad { int first, n; float width; unsigned char kind, flags; };      // kind 0 primary .. 3 residential
+enum { ROAD_WATER = 4 };       // kind 0 primary .. 3 residential; 4 is a watercourse, drawn the same way
+struct SceneRoad { int first, n; float width; unsigned char kind, flags; };
 enum { B_HOUSE, B_FLAT, B_APARTMENT, B_STORE, B_INDUSTRIAL, B_GARAGE, B_CIVIC };
 enum { M_MASONRY, M_FRAME, M_STUCCO };
 // confidence 1-5: how sure we are this stands for a real building of about 1950
 // (5 is kept for buildings modelled by hand from photographs or drawings)
 struct SceneBuilding { int first, n; unsigned char type, levels, material, confidence; unsigned short year, seed; };
 struct SceneTree { float x, z; unsigned char size, seed; };                     // size: height in half metres
+enum { STATION_CUT, STATION_GRADE };   // local stations closed 3/27/48: platforms in the cut below a street bridge, or beside a crossing
+struct SceneOver { double s; float ux, uz; };            // a street carried over our track on a bridge
+struct SceneStation { double s; int kind; const char* name; };
+struct SceneSignal { double s; int number; };          // automatic block signals for our direction
+struct ScenePath { int first, n; };                    // a street that carries traffic: points are x, z, bridge flag
 struct SceneCrossing { double s; float ux, uz, width; const char* name; };
 struct SceneData {
     int nsec;
@@ -18,5 +24,9 @@ struct SceneData {
     const int* bldSec; const SceneBuilding* blds; const float* bpts;
     const int* treeSec; const SceneTree* trees;
     int ncross; const SceneCrossing* cross;
+    int nstations; const SceneStation* stations;
+    int nsignals; const SceneSignal* signals;
+    int npaths; const ScenePath* paths; const float* ppts;
+    int novers; const SceneOver* overs;
 };
 extern const SceneData scene_howard_dempster;
