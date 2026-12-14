@@ -126,11 +126,18 @@ const VQ = '?v=' + (new URL(document.currentScript.src).searchParams.get('v') ||
   try { timetable = await (await fetch('timetable.json' + VQ)).json(); } catch (e) { /* free runs only */ }
   const loadImage = (src) => new Promise((ok) => { const im = new Image(); im.onload = () => ok(im); im.onerror = () => ok(null); im.src = src; });
   const imgLine = await loadImage(maps.line.file + VQ), imgRoute = await loadImage(maps.route.file + VQ);
-  const STATIONS = maps.route.stations.map((s) => s.name);
-  const menu = { open: true, from: -1, to: -1, whole: true, hit: [], hover: -1, train: null };
-  $('ver').textContent = 'version ' + version + ' · the track built so far runs ' + STATIONS[0] + ' to ' + STATIONS[STATIONS.length - 1];
+  // The trains there are to drive. Each has its own list of stops, numbered as the simulator numbers them: the
+  // Electroliner's are the stations it called at; a train of coaches may be a local, and has the local stations too.
+  const TRAINS = [
+    { id: 'electroliner', name: 'Electroliner', img: 'train_electroliner.png', about: 'The articulated streamliners of 1941: five trips each way a day, Chicago to Milwaukee.', kinds: ['electroliner'], cars: () => 0 },
+    { id: 'coach', name: 'Steel coaches, 700 series', img: 'train_coach.png', about: 'The standard cars of 1928–30 on every other train: limiteds, expresses and locals.', kinds: ['limited', 'express', 'local'], cars: (tr) => (tr && tr.kind === 'local' ? 2 : 3) },
+  ];
+  const ALLSTOPS = maps.route.stations;
+  let STATIONS = [], ST = [];                           // names, and the stops themselves, for the train chosen
+  const menu = { open: true, from: -1, to: -1, whole: true, hit: [], hover: -1, train: null, kind: TRAINS[0] };
+  $('ver').textContent = 'version ' + version + ' · the track built runs ' + ALLSTOPS[0].name + ' to ' + ALLSTOPS[ALLSTOPS.length - 1].name;
   for (const id of ['from', 'to']) {
-    const sel = $(id); sel.innerHTML = '<option value="-1">— choose on the map or here —</option>' + STATIONS.map((n, i) => `<option value="${i}">${n}</option>`).join('');
+    const sel = $(id);
     sel.onchange = () => { menu[id] = +sel.value; if (menu.from === menu.to) { menu[id === 'from' ? 'to' : 'from'] = -1; } menu.whole = menu.from < 0 || menu.to < 0; refresh(); };
   }
   // Daylight time as Chicago kept it: last Sunday of April to last Sunday of September
@@ -163,30 +170,45 @@ const VQ = '?v=' + (new URL(document.currentScript.src).searchParams.get('v') ||
   const SB_ONLY = new Set(['Randolph and Wells', 'Madison and Wells', 'Quincy and Wells', 'LaSalle and Van Buren', 'Dearborn-State-Van Buren']);
   const wrongWayRun = (from, to) => { const one = to < from ? NB_ONLY : SB_ONLY; return one.has(STATIONS[from]) || one.has(STATIONS[to]); };
   const secOf = (hhmm) => { const [h, m] = hhmm.split(':').map(Number); return h * 3600 + m * 60; };
-  const SCHED = timetable.trains.filter((tr) => !tr.kind || tr.kind === 'electroliner').map((tr) => {
-    const stops = tr.stops.map((st) => ({ i: STATIONS.indexOf(st.station), name: st.station, t: secOf(st.time) })).filter((st) => st.i >= 0);
-    return stops.length >= 2 ? { tr, stops } : null;
-  }).filter(Boolean).sort((a, b) => a.stops[0].t - b.stops[0].t);
+  let SCHED = [];
+  const OFF_LINE = new Set(['North Chicago Junction', 'Tenth Street']);       // a Shore Line train is on this line again there, after going round by Evanston: not part of a run that can be driven here
+  const chooseTrain = (kind) => {
+    menu.kind = kind; menu.train = null; menu.from = menu.to = -1; menu.whole = true;
+    ST = ALLSTOPS.filter((s) => kind.id !== 'electroliner' || !s.local); STATIONS = ST.map((s) => s.name);
+    for (const id of ['from', 'to']) $(id).innerHTML = '<option value="-1">— choose on the map or here —</option>' + STATIONS.map((n, i) => `<option value="${i}">${n}</option>`).join('');
+    SCHED = timetable.trains.filter((tr) => kind.kinds.includes(tr.kind || 'electroliner')).map((tr) => {
+      let t0 = -1;
+      const stops = tr.stops.filter((st) => !(tr.route === 'shore' && OFF_LINE.has(st.station))).map((st) => { let t = secOf(st.time); if (t < t0) t += 86400; t0 = t; return { i: STATIONS.indexOf(st.station), name: st.station, t }; }).filter((st) => st.i >= 0);
+      return stops.length >= 2 ? { tr, stops } : null;
+    }).filter(Boolean).sort((a, b) => a.stops[0].t - b.stops[0].t);
+    $('sched').innerHTML = '<option value="-1">Free run — any stations, any time</option>' + SCHED.map((sc, k) => {
+      const a = sc.stops[0], b = sc.stops[sc.stops.length - 1];
+      return `<option value="${k}">${clock12(a.t)} · No. ${sc.tr.no}${kind.id === 'electroliner' ? '' : ' ' + sc.tr.kind} · ${a.name} to ${b.name}</option>`;
+    }).join('');
+    $('sched').value = -1;
+    for (const b of document.querySelectorAll('.train')) b.classList.toggle('on', b.dataset.id === kind.id);
+  };
   const runsOn = (sc, t) => {                           // does this train run on that date? if not, why not
     const dow = t.date.getUTCDay(), tr = sc.tr;
     if (tr.days === 'sun' && dow !== 0) return 'runs on Sundays only';
     if (tr.days === 'xsun' && dow === 0) return 'does not run on Sundays';
+    if (tr.days === 'xsat_sun' && (dow === 0 || dow === 6)) return 'does not run on Saturdays or Sundays';
+    if (tr.days === 'sat' && dow !== 6) return 'runs on Saturdays only';
+    if (tr.days === 'sat_sun' && dow !== 0 && dow !== 6) return 'runs on Saturdays and Sundays only';
     if (tr.season === 'dst' && !t.zone.dst) return 'runs only while Daylight Saving Time is in force';
     if (tr.season === 'cst' && t.zone.dst) return 'does not run during Daylight Saving Time';
     return '';
   };
-  $('sched').innerHTML = '<option value="-1">Free run — any stations, any time</option>' + SCHED.map((sc, k) => {
-    const a = sc.stops[0], b = sc.stops[sc.stops.length - 1];
-    return `<option value="${k}">No. ${sc.tr.no} ${sc.tr.dir === 'N' ? 'northbound' : 'southbound'} · ${clock12(a.t)} ${a.name}</option>`;
-  }).join('');
-  $('sched').value = -1;
+  $('trainlist').innerHTML = TRAINS.map((k) => `<button class="train" data-id="${k.id}"><img src="${k.img}${VQ}" alt=""><b>${k.name}</b><span>${k.about}</span></button>`).join('');
+  for (const b of document.querySelectorAll('.train')) b.onclick = () => { chooseTrain(TRAINS.find((k) => k.id === b.dataset.id)); refresh(); };
+  chooseTrain(TRAINS[0]);
   $('sched').onchange = () => {
     const k = +$('sched').value; menu.train = k >= 0 ? SCHED[k] : null;
     if (menu.train) {
       const st = menu.train.stops; menu.from = st[0].i; menu.to = st[st.length - 1].i; menu.whole = false;
       const t0 = st[0].t - 60; $('time').value = String(Math.floor(t0 / 3600)).padStart(2, '0') + ':' + String(Math.floor(t0 / 60) % 60).padStart(2, '0');
       // move the date on to the next day the train runs, where a day of the week is all that stands in the way
-      for (let n = 0; n < 7 && /Sunday/.test(runsOn(menu.train, when())); n++) { const d = new Date(when().date.getTime() + 864e5); $('date').value = d.toISOString().slice(0, 10); }
+      for (let n = 0; n < 7 && /Sunday|Saturday/.test(runsOn(menu.train, when())); n++) { const d = new Date(when().date.getTime() + 864e5); $('date').value = d.toISOString().slice(0, 10); }
     }
     refresh();
   };
@@ -208,21 +230,22 @@ const VQ = '?v=' + (new URL(document.currentScript.src).searchParams.get('v') ||
     const m = maps.route, X = (x) => w / 2 + (x - cx) * k, Y = (y) => h / 2 + (y - cy) * k;
     c.fillStyle = '#ece6d6'; c.fillRect(0, 0, w, h);
     if (imgRoute) { c.imageSmoothingQuality = 'high'; c.drawImage(imgRoute, X(0), Y(0), m.w * k, m.h * k); }
-    const lo = Math.min(m.stations[from].s, m.stations[to].s), hi = Math.max(m.stations[from].s, m.stations[to].s);
+    const lo = Math.min(ST[from].s, ST[to].s), hi = Math.max(ST[from].s, ST[to].s);
     const span = m.track.filter((p) => p[2] >= lo - 60 && p[2] <= hi + 60);
     c.beginPath(); span.forEach((p, i) => (i ? c.lineTo(X(p[0]), Y(p[1])) : c.moveTo(X(p[0]), Y(p[1]))));
     c.lineWidth = 9; c.strokeStyle = 'rgba(255,255,255,.9)'; c.stroke(); c.lineWidth = 5; c.strokeStyle = '#d2562c'; c.stroke();
     // small names, each only where it does not run into one already drawn
-    const taken = m.stations.map((st) => [X(st.x) + 13, Y(st.y) - 13, 190]);
+    const taken = ST.map((st) => [X(st.x) + 13, Y(st.y) - 13, 190]);
     const small = (text, x, y) => {
       const wd = text.length * 6.2;
       if (taken.some((t) => Math.abs(t[1] - y) < 13 && x < t[0] + t[2] && t[0] < x + wd)) return;
       taken.push([x, y, wd]); label(c, text, x, y, 'left', 11, '#5a5244', false);
     };
     for (const st of m.closed) { dot(c, X(st.x), Y(st.y), 3, '#efe9da', '#6b5f4a'); small(st.name + ' (closed 1948)', X(st.x) + 8, Y(st.y) + 11); }
-    for (const st of m.passed || []) { dot(c, X(st.x), Y(st.y), 3.5, '#fff', '#6b5f4a'); small(st.name + (st.kind === 'local' ? ' (local stop)' : " ('L')"), X(st.x) + 8, Y(st.y) + 11); }
+    for (const st of m.passed || []) { dot(c, X(st.x), Y(st.y), 3.5, '#fff', '#6b5f4a'); small(st.name + " ('L')", X(st.x) + 8, Y(st.y) + 11); }
+    if (menu.kind.id === 'electroliner') for (const st of ALLSTOPS) if (st.local) { dot(c, X(st.x), Y(st.y), 3.5, '#fff', '#6b5f4a'); small(st.name + ' (local stop)', X(st.x) + 8, Y(st.y) + 11); }
     for (const x of m.crossings) if (!m.closed.some((st) => st.name === x.name)) small(x.name, X(x.x) + 8, Y(x.y) - 9);
-    m.stations.forEach((st, i) => {
+    ST.forEach((st, i) => {
       const end = i === from || i === to;
       dot(c, X(st.x), Y(st.y), end ? 8 : 5, i === from ? '#3f9a55' : i === to ? '#c2532f' : '#fff', i === from ? '#1f5a30' : '#7a2c14');
       label(c, st.name + (i === from ? ' — start' : i === to ? ' — destination' : ''), X(st.x) + 13, Y(st.y) - 13, 'left', 14, '#33200f', true);
@@ -251,14 +274,15 @@ const VQ = '?v=' + (new URL(document.currentScript.src).searchParams.get('v') ||
       label(c, 'LAKE MICHIGAN', ox + m.w * k * 0.80, oy + m.h * k * 0.42, 'center', 12, '#5b7f91', false);
       label(c, 'Wisconsin', ox + 6, oy + m.h * k * 0.478, 'left', 11, '#8a7f68', false); label(c, 'Illinois', ox + 6, oy + m.h * k * 0.496, 'left', 11, '#8a7f68', false);
       for (const st of m.stations) {
-        const x = ox + st.x * k, y = oy + st.y * k, built = st.built >= 0, chosen = built && (st.built === menu.from || st.built === menu.to);
-        if (built) { dot(c, x, y, chosen ? 8 : menu.hover === st.built ? 7 : 5.5, chosen ? '#c2532f' : '#fff', '#c2532f'); menu.hit.push({ x, y, i: st.built }); }
+        const at = st.built >= 0 ? STATIONS.indexOf(st.name) : -1, built = at >= 0, chosen = built && (at === menu.from || at === menu.to);
+        const x = ox + st.x * k, y = oy + st.y * k;
+        if (built) { dot(c, x, y, chosen ? 8 : menu.hover === at ? 7 : 5.5, chosen ? '#c2532f' : '#fff', '#c2532f'); menu.hit.push({ x, y, i: at }); }
         else dot(c, x, y, 3, '#efe9da', '#6b5f4a');
         label(c, st.name, x - 11, y, 'right', built ? 13 : 12, built ? '#7a2c14' : '#4d463a', built);
       }
       label(c, 'Schematic. Stations in red are on the track built so far: click one to start from, another to run to.', w / 2, h - 12, 'center', 12, '#4d463a', false);
     } else {                                            // the run chosen, on the map of the track built
-      const m = maps.route, a = m.stations[menu.from], b = m.stations[menu.to], v = fitSpan(w, h, Math.min(a.s, b.s), Math.max(a.s, b.s), 130);
+      const a = ST[menu.from], b = ST[menu.to], v = fitSpan(w, h, Math.min(a.s, b.s), Math.max(a.s, b.s), 130);
       paintRoute(c, w, h, v.cx, v.cy, v.k, menu.from, menu.to, null);
       const miles = (Math.abs(b.s - a.s) / 1609.344).toFixed(1);
       label(c, a.name + ' to ' + b.name + ', ' + miles + ' miles ' + (b.s > a.s ? 'northbound' : 'southbound') + '. Streets and buildings © OpenStreetMap contributors.', w / 2, h - 12, 'center', 12, '#4d463a', false);
@@ -276,7 +300,7 @@ const VQ = '?v=' + (new URL(document.currentScript.src).searchParams.get('v') ||
   const openRunMap = (open) => {
     rmap.open = open; $('runmap').classList.toggle('hidden', !open);
     if (!open) return;
-    const cv = $('runmapc'), st = maps.route.stations;
+    const cv = $('runmapc'), st = ST;
     let below = st[0].s, above = st[st.length - 1].s;                             // the stops either side of the train
     for (const q of st) if (q.s <= rmap.s + 30 && q.s > below) below = q.s;
     for (const q of st) if (q.s > below + 1 && q.s < above) above = q.s;
@@ -311,11 +335,13 @@ const VQ = '?v=' + (new URL(document.currentScript.src).searchParams.get('v') ||
     $('hint').textContent = wrongWay ? 'Trains go round the Loop one way only: northbound by Wabash and Lake, southbound by Wells and Van Buren. Choose stations on the side that suits the direction.' : why ? 'No. ' + sc.tr.no + ' ' + why + '.' : menu.from < 0 ? 'Choose where to start.' : menu.to < 0 ? 'Now choose where to run to.' : '';
     const t = when();
     let lines = longDate(t.date) + ', ' + clock12(t.seconds) + '<br>' + seasonOf(t.m) + ' · ' + t.zone.name + '<br>sunrise ' + hm(t.rise) + ' a.m. · sunset ' + hm(t.set - 12) + ' p.m.';
+    let card = '';
     if (sc) {
       const all = sc.tr.stops, a = all[0], b = all[all.length - 1];
-      lines = '<b>Electroliner No. ' + sc.tr.no + '</b>: ' + a.station + ' ' + clock12(secOf(a.time)) + ' to ' + b.station + ' ' + clock12(secOf(b.time)) + (sc.tr.note ? ' · ' + sc.tr.note : '') +
-        '<br>' + sc.stops.map((st) => st.name + ' ' + clock12(st.t)).join(' · ') + '<br>' + lines;
+      card = sc.stops.map((st) => '<div class="r"><span>' + st.name + '</span><span>' + clock12(st.t) + '</span></div>').join('') +
+        (a.station !== sc.stops[0].name || b.station !== sc.stops[sc.stops.length - 1].name ? '<div class="r"><span style="color:#9aa3ab">whole run: ' + a.station + ' to ' + b.station + '</span><span></span></div>' : '');
     }
+    $('stops').innerHTML = card;
     $('info').innerHTML = lines;
     drawMap();
   };
@@ -335,7 +361,8 @@ const VQ = '?v=' + (new URL(document.currentScript.src).searchParams.get('v') ||
   const openMenu = (open) => { if (open) openRunMap(false); menu.open = open; $('menu').classList.toggle('hidden', !open); if (open) refresh(); };
   $('start').onclick = () => {
     const t = when();
-    wasm.el_other_trains(menu.train ? 1 : 0); if (wasm.el_player_train) wasm.el_player_train(menu.train ? menu.train.tr.no : 0);      // other trains keep their service on scheduled runs; a free run has the line to itself
+    wasm.el_other_trains(menu.train ? 1 : 0); if (wasm.el_player_train) wasm.el_player_train(menu.train ? menu.train.tr.no : 0);
+    if (wasm.el_consist) wasm.el_consist(menu.kind.cars(menu.train && menu.train.tr));      // other trains keep their service on scheduled runs; a free run has the line to itself
     wasm.el_configure(menu.from, menu.to, t.y, t.doy, t.seconds, t.zone.dst);
     const cfg = [menu.from, menu.to, t.y, t.doy, t.seconds, t.zone.dst];
     run = { date: t.date, seconds: t.seconds, cfg, sched: menu.train ? { no: menu.train.tr.no, stops: menu.train.stops.map((st) => ({ ...st, at: null })) } : null };

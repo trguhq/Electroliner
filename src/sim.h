@@ -8,7 +8,7 @@
 
 enum { KEY_POWER = 1, KEY_BRAKE = 2, KEY_EMERGENCY = 3, KEY_CAMERA = 4, KEY_RESET = 5, KEY_CONFIDENCE = 6, KEY_UNDATED = 7 };
 enum { CAM_CAB, CAM_CHASE, CAM_SIDE, CAM_FRONT, CAM_BROAD, CAM_HIGH, CAM_COACH, CAM_LOUNGE, CAM_COUNT };      // the last two are inside the train
-const int MAX_STOPS = 40;        // stations a run can start from or stop at
+const int MAX_STOPS = 80;        // stations a run can start from or stop at
 enum { HUD_SPEED, HUD_S, HUD_LENGTH, HUD_GRADE, HUD_LEVER, HUD_ACCEL, HUD_SECTIONS, HUD_CAMERA,
        HUD_NEXT_STOP, HUD_EMERGENCY, HUD_STOPPED_AT, HUD_STOPS_MADE, HUD_DEST, HUD_CLOCK, HUD_DIR, HUD_LIT, HUD_SIGNAL, HUD_SIGNAL_DIST, HUD_COUNT };      // SIGNAL: the next block signal ahead (0 green, 1 yellow, 2 red; -1 none within 3 km)
 
@@ -29,6 +29,7 @@ V3 traffic_car(const Traffic& t, const SceneData& sc, int i, V3& fwd);
 struct Sim {
     World world;
     Train train;
+    int coachCars;                  // 0: the player drives the Electroliner; otherwise a train of this many standard steel cars
     TrainMeshes meshes;
     Mesh farGround, farLake;        // the land out to the horizon beyond the ground that is modelled, and Lake Michigan
     Mesh skyFar[SKYLINE_MAX], skyNear[SKYLINE_MAX]; V3 skyPos[SKYLINE_MAX]; int nsky;     // the landmark buildings, each as seen from far off and as it stands close to
@@ -64,6 +65,7 @@ void sim_configure(int from, int to, int year, int dayOfYear, double clockSecond
 void sim_key(int key, int down);
 void sim_other_trains(bool on);
 void sim_player_train(int no);
+void sim_consist(int cars);      // what the player drives: 0 the Electroliner, 2-6 a train of that many steel coaches (set before sim_configure)
 int sim_block_aspect(int i);                 // what block signal i shows the player's train: 0 green, 1 yellow, 2 red              // computer-run trains, from the next sim_configure
 void sim_look(double yaw, double pitch);     // free look, radians; (0, 0) looks where the camera points
 void sim_frame(double dt, int w, int h);

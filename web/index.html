@@ -19,9 +19,15 @@
   kbd { color: #e8eaec; }
   #menu { position: fixed; inset: 0; display: flex; background: rgba(12,14,16,.80); }
   #menu.hidden { display: none; }
-  #panel { width: 340px; flex: none; padding: 26px 26px 18px; box-sizing: border-box; overflow-y: auto; display: flex; flex-direction: column; gap: 14px; background: rgba(16,18,20,.88); }
-  #panel h1 { margin: 0; font-size: 30px; font-weight: 600; letter-spacing: .01em; }
-  #panel .sub { color: #9aa3ab; margin-top: -10px; }
+  #trains { width: 250px; flex: none; padding: 26px 18px 18px 22px; box-sizing: border-box; overflow-y: auto; display: flex; flex-direction: column; gap: 12px; background: rgba(12,14,16,.94); }
+  #trains h1 { margin: 0; font-size: 28px; font-weight: 600; letter-spacing: .01em; }
+  #trains .sub { color: #9aa3ab; margin-top: -8px; }
+  #trains .lab { color: #9aa3ab; font-size: 12px; text-transform: uppercase; letter-spacing: .06em; margin-top: 6px; }
+  .train { display: block; width: 100%; padding: 0 0 8px; text-align: left; font: inherit; color: #e8eaec; background: #1b1f23; border: 2px solid #2c3238; border-radius: 7px; cursor: pointer; overflow: hidden; }
+  .train img { display: block; width: 100%; aspect-ratio: 416 / 230; object-fit: cover; background: #b9c6d2; }
+  .train b { display: block; padding: 7px 10px 0; font-weight: 600; } .train span { display: block; padding: 1px 10px 0; color: #9aa3ab; font-size: 12px; line-height: 1.35; }
+  .train.on { border-color: #c2532f; background: #262019; }
+  #panel { width: 350px; flex: none; padding: 26px 22px 18px; box-sizing: border-box; overflow-y: auto; display: flex; flex-direction: column; gap: 12px; background: rgba(16,18,20,.88); }
   #panel label { display: block; color: #9aa3ab; font-size: 12px; text-transform: uppercase; letter-spacing: .06em; margin-bottom: 4px; }
   #panel select, #panel input { width: 100%; box-sizing: border-box; padding: 8px 10px; font: inherit; color: #e8eaec; background: #23282d; border: 1px solid #3a4148; border-radius: 5px; color-scheme: dark; }
   #panel .pair { display: flex; gap: 10px; } #panel .pair > div { flex: 1; min-width: 0; }
@@ -40,6 +46,8 @@
   #sheet .late { color: #a8321c; font-weight: 700; } #sheet .ok { color: #1f6a34; font-weight: 700; } #sheet .dim { color: #7a6f58; }
   #sheet .f { font-size: 10px; margin-top: 6px; padding-top: 4px; border-top: 1px solid #8a7d62; color: #5c523f; text-align: center; }
   #info { color: #c9d0d6; min-height: 3.9em; } #hint { color: #e0b070; min-height: 1.4em; }
+  #stops { max-height: 26vh; overflow-y: auto; padding: 6px 10px; background: #1b1f23; border: 1px solid #2c3238; border-radius: 5px; font-variant-numeric: tabular-nums; }
+  #stops:empty { display: none; } #stops .r { display: flex; justify-content: space-between; gap: 12px; } #stops .r span:last-child { color: #e0b070; } #stops .t { font-weight: 600; margin-bottom: 3px; }
   #ver { margin-top: auto; color: #6f7880; font-size: 12px; }
   #mapwrap { flex: 1; min-width: 0; position: relative; }
   #map { position: absolute; inset: 0; width: 100%; height: 100%; cursor: default; }
@@ -47,7 +55,7 @@
   #runmap.hidden { display: none; }
   #runmapc { width: 100%; height: 100%; display: block; cursor: grab; touch-action: none; }
   #clock { position: fixed; left: 16px; top: 14px; padding: 6px 12px; background: rgba(16,18,20,.72); border-radius: 6px; font-variant-numeric: tabular-nums; }
-  @media (max-width: 760px) { #menu { flex-direction: column; } #panel { width: 100%; max-height: 62%; } }
+  @media (max-width: 900px) { #menu { flex-direction: column; overflow-y: auto; } #trains, #panel { width: 100%; } #trains { flex-direction: row; flex-wrap: wrap; } #trains .train { width: 46%; } #mapwrap { min-height: 60vh; } }
 </style>
 </head>
 <body>
@@ -64,11 +72,17 @@
 <div id="sheet" class="hidden"></div>
 <div id="runmap" class="hidden"><canvas id="runmapc"></canvas></div>
 <div id="menu">
-  <div id="panel">
+  <div id="trains">
     <h1>Electroliner</h1>
     <div class="sub">Chicago North Shore &amp; Milwaukee Railroad</div>
+    <div class="lab">Train to drive</div>
+    <div id="trainlist"></div>
+    <div id="ver"></div>
+  </div>
+  <div id="panel">
     <div id="hint"></div>
-    <div><label for="sched">Run</label><select id="sched" size="6"></select></div>
+    <div><label for="sched">Timetable of 5 June 1949</label><select id="sched" size="9"></select></div>
+    <div id="stops"></div>
     <div><label for="from">From</label><select id="from"></select></div>
     <div><label for="to">To</label><select id="to"></select></div>
     <div class="pair">
@@ -78,11 +92,10 @@
     <div id="info"></div>
     <button id="start" class="go" disabled>Start the run</button>
     <button id="whole">Show the whole line</button>
-    <div id="ver"></div>
   </div>
   <div id="mapwrap"><canvas id="map"></canvas></div>
 </div>
 <div id="err"></div>
-<script src="electroliner.js?v=0.1.24"></script>
+<script src="electroliner.js?v=0.1.25"></script>
 </body>
 </html>

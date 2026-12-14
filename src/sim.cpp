@@ -641,9 +641,10 @@ static void build_block_signals() {
         g->blockLamp[k] = l.finish();
     }
 }
+static double train_len() { return g->coachCars ? g->coachCars * (NSL_CAR_L + NSL_CAR_GAP) : TRAIN_LENGTH; }      // the player's train
 // 0 green, 1 yellow, 2 red: red with the train in the block beyond, yellow with it in the block after
 static int block_aspect(const SceneData& sc, int i, const Train& t) {
-    double lo = t.dir > 0 ? t.s - TRAIN_LENGTH : t.s, hi = lo + TRAIN_LENGTH;                 // what the train occupies
+    double lo = t.dir > 0 ? t.s - train_len() : t.s, hi = lo + train_len();                 // what the train occupies
     auto at = [&](int k) { return k < 0 ? -1e9 : k >= sc.nsignals ? 1e9 : (double)sc.signals[k].s; };
     double a = at(i), b = at(i + t.dir), c = at(i + 2 * t.dir);                           // this signal, the next, and the one after
     if (t.dir < 0) { a = -a; b = -b; c = -c; double l = -hi; hi = -lo; lo = l; }
@@ -698,7 +699,7 @@ static void crossings_step(double dt) {
     for (int i = 0; i < sc.ncross && i < MAX_CROSSINGS; i++) {
         Crossing& c = g->crossings[i];
         double ahead = (sc.cross[i].s - t.s) * t.dir, warn = m_max(t.v * 25, 120);
-        bool on = (t.v > 0.5 && ahead > 0 && ahead < warn) || (ahead <= 10 && ahead > -(TRAIN_LENGTH + 15));
+        bool on = (t.v > 0.5 && ahead > 0 && ahead < warn) || (ahead <= 10 && ahead > -(train_len() + 15));
         if (on && !c.active) c.since = g->time;
         c.active = on;
         if (on) { if (g->time - c.since > 3) c.gate = m_min(c.gate + dt / 7, 1); }
@@ -714,6 +715,7 @@ static int station_marks(double* mark) {
     for (int i = 0; i < sc.nstations && n < MAX_STOPS; i++) {
         int k = sc.stations[i].kind;
         if (k == STATION_MAIN || k == STATION_STOP || k == STATION_STREET || k == STATION_TERMINAL) mark[n++] = sc.stations[i].s;
+        if (g->coachCars && (k == STATION_LOCAL || k == STATION_HALT)) mark[n++] = sc.stations[i].s;      // a train of coaches may be a local: it has the local stations too
         if (k == STATION_L_STOP || k == STATION_ALT_STOP) mark[n++] = sc.stations[i].s + 12;                // the 'L' stations are placed by the middle of their platforms
     }
     if (g->train.dir < 0) for (int i = 0; i < n; i++) mark[i] -= 40;             // the other way, the front is at the platform's other end
@@ -803,7 +805,8 @@ void sim_init() {
 }
 
 void sim_other_trains(bool on) { g->ctaOn = on; }
-void sim_player_train(int no) { g->nsl.playerNo = no; }      // the timetable train the player drives (0: none), so the computer does not run it too
+void sim_player_train(int no) { g->nsl.playerNo = no; }
+void sim_consist(int cars) { g->coachCars = cars <= 0 ? 0 : cars < 2 ? 2 : cars > NSL_MAX_CARS ? NSL_MAX_CARS : cars; }      // the timetable train the player drives (0: none), so the computer does not run it too
 void sim_look(double yaw, double pitch) { g->lookYaw = yaw; g->lookPitch = m_clamp(pitch, -1.45, 1.45); }
 
 void sim_key(int key, int down) {
@@ -887,9 +890,19 @@ void sim_draw(int w, int h) {
         eye = f.p + f.r * g->camR + V3{0, g->camH, 0};
         look = A(-g->lookS).p + V3{0, g->lookH, 0};
     } else if (g->camera == CAM_BROAD) {
-        Frame f = A(-TRAIN_LENGTH / 2);
-        eye = f.p + f.r * -31.0 + V3{0, 2.4, 0};
+        Frame f = A(-train_len() / 2);
+        eye = f.p + f.r * -(31.0 * m_max(1.0, train_len() / TRAIN_LENGTH)) + V3{0, 2.4, 0};
         look = f.p + V3{0, 2.2, 0};
+    } else if (g->coachCars && (g->camera == CAM_CAB || g->camera == CAM_COACH || g->camera == CAM_LOUNGE)) {
+        // a train of coaches: the motorman's corner at the front of the first car (right side, standing),
+        // or standing in the aisle of the first car or the second. Eye positions ASSUMED.
+        int type, car = g->camera == CAM_LOUNGE ? 1 : 0;
+        Placement b = nsl_place_car(rd, t.s, t.dir, car, g->coachCars, &type);
+        if (g->camera == CAM_CAB) {
+            eye = b.o + b.x * 0.72 + b.y * 2.62 + b.z * -(NSL_CAR_L / 2 - 0.95);
+            Frame fa = A(70);
+            look = fa.p + fa.r * 0.72 + V3{0, 1.75, 0};
+        } else { eye = b.o + b.x * 0.10 + b.y * 2.72 + b.z * 2.4; look = b.o + b.x * -0.10 + b.y * 2.30 + b.z * -40.0; }      // standing in the aisle, looking forward
     } else if (g->camera == CAM_CAB) {
         // from the motorman's seat, looking along the track ahead
         Placement b0 = train_body_placement(t, rd, 0);
@@ -905,7 +918,7 @@ void sim_draw(int w, int h) {
         if (coach) { eye = b.o + b.x * COACH_EYE_X + b.y * COACH_EYE_Y + b.z * (COACH_EYE_D - mid); look = b.o + b.x * -0.55 + b.y * 2.20 + b.z * (-40.0 - mid); }
         else { eye = b.o + b.x * LOUNGE_EYE_X + b.y * LOUNGE_EYE_Y + b.z * (LOUNGE_EYE_D - mid); look = b.o + b.x * -0.30 + b.y * 2.25 + b.z * (31.4 - mid); }
     } else if (g->camera == CAM_CHASE) {
-        Frame f = A(-TRAIN_LENGTH - 16);
+        Frame f = A(-train_len() - 16);
         eye = f.p + f.r * 5.5 + V3{0, 5.2, 0};
         look = A(15).p + V3{0, 1.5, 0};
     } else if (g->camera == CAM_SIDE) {
@@ -1011,9 +1024,16 @@ void sim_draw(int w, int h) {
         draw(v, s.mesh, p, false);
         if (n < 120) items[n++] = {&s.mesh, p, length(route_frame(rd, (i + 0.5) * SECTION_LEN).p - eye) + 1e4};
     }
-    for (int i = 0; i < TRAIN_TRUCKS; i++) draw(v, g->meshes.truck, train_truck_placement(t, rd, i), false);
-    if (!inside) for (int i = 1; i < TRAIN_TRUCKS - 1; i++) draw(v, g->meshes.gangway, train_truck_placement(t, rd, i), false);
-    for (int i = 0; i < TRAIN_TRUCKS - 1; i++) {
+    static Placement coachP[NSL_MAX_CARS]; static int coachT[NSL_MAX_CARS];
+    for (int c = 0; c < g->coachCars; c++) {                         // the player's train of coaches
+        coachP[c] = nsl_place_car(rd, t.s, t.dir, c, g->coachCars, &coachT[c]);
+        if (inside) continue;
+        draw(v, g->nsl.inside[coachT[c]], coachP[c], false, DRAW_INDOOR); draw(v, g->nsl.car[coachT[c]], coachP[c], false);
+        if (n < 128) items[n++] = {&g->nsl.car[coachT[c]], coachP[c], length(coachP[c].o - eye)};
+    }
+    if (!g->coachCars) for (int i = 0; i < TRAIN_TRUCKS; i++) draw(v, g->meshes.truck, train_truck_placement(t, rd, i), false);
+    if (!g->coachCars && !inside) for (int i = 1; i < TRAIN_TRUCKS - 1; i++) draw(v, g->meshes.gangway, train_truck_placement(t, rd, i), false);
+    for (int i = 0; i < TRAIN_TRUCKS - 1 && !g->coachCars; i++) {
         Placement p = train_body_placement(t, rd, i);
         if (inside) continue;                                        // from inside: the interior and the cab, in a pass of their own at the end
         draw(v, g->meshes.interior[i], p, false, DRAW_INDOOR);       // seen through the windows
@@ -1090,8 +1110,13 @@ void sim_draw(int w, int h) {
         }
         Frame f = A(1.0);
         draw(v, g->headBeam, Placement{f.p, f.r, f.u, f.t * -1.0}, true, DRAW_GLOW);
-        if (!inside) draw(v, g->meshes.headGlow, train_body_placement(t, rd, 0), true, DRAW_GLOW | DRAW_FAR);
-        draw(v, g->meshes.tailGlow, train_body_placement(t, rd, TRAIN_TRUCKS - 2), true, DRAW_GLOW | DRAW_FAR);
+        if (g->coachCars) {
+            if (!inside) draw(v, g->nsl.glow[0], coachP[0], true, DRAW_GLOW | DRAW_FAR);
+            draw(v, g->nsl.glow[1], coachP[g->coachCars - 1], true, DRAW_GLOW | DRAW_FAR);
+        } else {
+            if (!inside) draw(v, g->meshes.headGlow, train_body_placement(t, rd, 0), true, DRAW_GLOW | DRAW_FAR);
+            draw(v, g->meshes.tailGlow, train_body_placement(t, rd, TRAIN_TRUCKS - 2), true, DRAW_GLOW | DRAW_FAR);
+        }
     }
     if (inside) {
         // Seen from inside, the car itself is centimetres away and the country miles: one depth
@@ -1103,12 +1128,14 @@ void sim_draw(int w, int h) {
         const double nearC = 0.10, farC = 300;
         envCar[10] = (float)((farC + nearC) / (nearC - farC)); envCar[14] = (float)(2 * farC * nearC / (nearC - farC));
         gfx_layer(envCar);
-        for (int i = 0; i < TRAIN_TRUCKS - 1; i++) {
+        for (int c = 0; c < g->coachCars; c++) { draw(v, g->nsl.inside[coachT[c]], coachP[c], false, DRAW_INDOOR | DRAW_DIM); draw(v, g->nsl.car[coachT[c]], coachP[c], false, DRAW_DIM); }
+        for (int c = g->coachCars - 1; c >= 0; c--) { draw(v, g->nsl.inside[coachT[c]], coachP[c], true, DRAW_INDOOR | DRAW_DIM); draw(v, g->nsl.car[coachT[c]], coachP[c], true, DRAW_DIM); }
+        for (int i = 0; i < TRAIN_TRUCKS - 1 && !g->coachCars; i++) {
             Placement p = train_body_placement(t, rd, i);
             draw(v, g->meshes.interior[i], p, false, DRAW_INDOOR | DRAW_DIM);
             if (i == 0) draw(v, g->meshes.cab, p, false, DRAW_DIM);
         }
-        for (int i = TRAIN_TRUCKS - 2; i >= 0; i--) {
+        for (int i = TRAIN_TRUCKS - 2; i >= 0 && !g->coachCars; i--) {
             Placement p = train_body_placement(t, rd, i);
             draw(v, g->meshes.interior[i], p, true, DRAW_INDOOR | DRAW_DIM);
             if (i == 0) draw(v, g->meshes.cab, p, true, DRAW_DIM);

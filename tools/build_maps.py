@@ -43,12 +43,13 @@ def at(s):
 L = (len(line) - 1) * step
 ALT = {n_: (x_, z_) for n_, s_, x_, z_ in json.load(open(os.path.join(ROOT, 'build/route_meta.json'))).get('alt_stations', [])}      # stations on the southbound line round the Loop: where they really are
 def spot(s, n): return px(ALT[n]) if n in ALT else at(s)
-opened = [(s + (12 if k in (5, 6) else 0), n) for s, k, n in sm['stations'] if k in (2, 3, 5, 6, 9, 10)]      # the stops, as the simulator numbers them
+allstops = [(s + (12 if k in (5, 6) else 0), n, k in (7, 8)) for s, k, n in sm['stations'] if k in (2, 3, 5, 6, 7, 8, 9, 10)]      # every stop, as the simulator numbers them for a train of coaches; the last flag: a local station (the Electroliners ran past it)
+opened = [(s, n) for s, n, loc in allstops if not loc]                                                       # ... and as it numbers them for the Electroliner
 route = {'file': 'map_route.png', 'w': W, 'h': H, 'metresPerPixel': M, 'length': L,
          'track': [[round(v, 1) for v in at(s)] + [s] for s in [min(k * 50.0, L) for k in range(int(L / 50) + 2)]],
-         'stations': [{'name': n, 's': s, 'x': round(spot(s, n)[0], 1), 'y': round(spot(s, n)[1], 1)} for s, n in opened],
+         'stations': [{'name': n, 's': s, 'x': round(spot(s, n)[0], 1), 'y': round(spot(s, n)[1], 1), 'local': loc} for s, n, loc in allstops],
          'closed': [{'name': n, 'x': round(at(s)[0], 1), 'y': round(at(s)[1], 1)} for s, k, n in sm['stations'] if k < 2],
-         'passed': [{'name': n, 'x': round(at(s)[0], 1), 'y': round(at(s)[1], 1), 'kind': 'L' if k == 4 else 'local'} for s, k, n in sm['stations'] if k in (4, 7, 8)],
+         'passed': [{'name': n, 'x': round(at(s)[0], 1), 'y': round(at(s)[1], 1), 'kind': 'L' if k == 4 else 'local'} for s, k, n in sm['stations'] if k == 4],
          'crossings': [{'name': n, 'x': round(at(s)[0], 1), 'y': round(at(s)[1], 1)} for s, n in sm['cross']]}
 
 # ---------------------------------------------------------------- the whole line (schematic)

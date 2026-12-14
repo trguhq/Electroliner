@@ -32,7 +32,7 @@
 const double CAR_L = 16.85, CAR_W = 2.64, CAR_GAP = 0.60, TRUCK_C = 9.96;
 const double SILL = 1.035, FLOOR = 1.19, BELT = 2.10, HEAD = 2.86, EAVE = 3.18, RISE = 0.52;
 const double PLATFORM = 1.686, BAY = 0.8983;
-const double ACCEL = 0.55, BRAKE = 0.80, DWELL = 30.0;
+// (the trains are placed by the timetable: no running constants here)
 
 static void bx(MeshBuilder& mb, V3 lo, V3 hi, Col c) {
     V3 a = {lo.x, lo.y, lo.z}, b = {hi.x, lo.y, lo.z}, cc = {hi.x, lo.y, hi.z}, d = {lo.x, lo.y, hi.z}, up = {0, hi.y - lo.y, 0};
@@ -422,6 +422,20 @@ Placement nsl_car_placement(const Nsl& c, const RouteData& rd, int train, int ca
     V3 fwd = normalize(a - b);
     Placement p; p.o = (a + b) * 0.5; p.x = normalize(cross(fwd, V3{0, 1, 0})); p.y = cross(p.x, fwd); p.z = fwd * -1.0;
     *type = (car == 1 && t.lead) ? 3 + t.lead : ((t.no * 5 + car * 3) & 3);      // the odd car rides second; the coaches carry four different numbers
+    return p;
+}
+Placement nsl_place_car(const RouteData& rd, double frontS, int dir, int car, int cars, int* type) {
+    double mid = frontS - dir * (car * (CAR_L + CAR_GAP) + CAR_L / 2);
+    auto at = [&](double s) {
+        Frame f;
+        if (dir < 0 && route_alt_frame(rd, s, f)) return f.p;
+        f = route_frame(rd, s);
+        return dir > 0 ? f.p : f.p + f.r * route_southbound(rd, s);
+    };
+    V3 a = at(mid + dir * TRUCK_C / 2), b = at(mid - dir * TRUCK_C / 2);
+    V3 fwd = normalize(a - b);
+    Placement p; p.o = (a + b) * 0.5; p.x = normalize(cross(fwd, V3{0, 1, 0})); p.y = cross(p.x, fwd); p.z = fwd * -1.0;
+    *type = cars >= 4 && car == 2 ? 5 : (car * 3 + 1) & 3;                       // a dining car third in a long train; the coaches carry four numbers
     return p;
 }
 bool nsl_occupies(const Nsl& c, int dir, double s0, double s1) {

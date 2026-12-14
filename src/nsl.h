@@ -28,3 +28,6 @@ bool nsl_electroliner(const Nsl& c, int train, double* frontS, int* dir);
 Placement nsl_car_placement(const Nsl& c, const RouteData& rd, int train, int car, int* type);
 // is there one of these trains on the track of direction dir with any part between s0 and s1?
 bool nsl_occupies(const Nsl& c, int dir, double s0, double s1);
+// a train of these cars driven by the player: car `car` (0 leading) of one whose front is at frontS, and which of the car meshes it is
+const double NSL_CAR_L = 16.85, NSL_CAR_GAP = 0.60;
+Placement nsl_place_car(const RouteData& rd, double frontS, int dir, int car, int cars, int* type);
