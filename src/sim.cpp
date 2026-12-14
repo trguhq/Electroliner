@@ -608,6 +608,12 @@ static void build_block_signals() {
     for (int k = 0; k < 3; k++) {
         MeshBuilder l;
         disc(l, V3{0, hy[k], 0.255}, 0.10, 1, lit[k]);
+        // and a soft glow round it, so the aspect can be read from as far off as a motorman could read it
+        Col in = lit[k], out = lit[k]; in.a = 215; out.a = 0;
+        V3 c = {0, hy[k], 0.27}, n = {0, 0, 1};
+        u32 v0 = l.vert(c, n, in);
+        for (int q = 0; q <= 16; q++) { double a = 2 * PI * q / 16; l.vert(c + V3{0.85 * m_cos(a), 0.85 * m_sin(a), 0}, n, out); }
+        for (int q = 0; q < 16; q++) l.tri(v0, v0 + 1 + (u32)q, v0 + 2 + (u32)q, true);
         g->blockLamp[k] = l.finish();
     }
 }
@@ -625,6 +631,8 @@ static int block_aspect(const SceneData& sc, int i, const Train& t) {
     if (nsl_occupies(g->nsl, t.dir, m_min(B, C), m_max(B, C))) return 1;
     return 0;
 }
+
+int sim_block_aspect(int i) { return block_aspect(*g->world.scene, i, g->train); }
 
 // Where the two signals of a crossing stand (k = 0, 1): one on each side of the
 // tracks, on the right of the road as traffic approaches. However the road slants
@@ -818,6 +826,11 @@ void sim_step(double dt) {
     }
     H[HUD_STOPPED_AT] = (float)g->stoppedAt; H[HUD_STOPS_MADE] = (float)g->stopsMade;
     H[HUD_DEST] = (float)(g->to + 1); H[HUD_CLOCK] = (float)g->clock; H[HUD_DIR] = (float)t.dir; H[HUD_LIT] = g->light[13];
+    {   // the next block signal ahead and what it shows
+        const SceneData& scn = *g->world.scene; int best = -1; double bd = 3000;
+        for (int i = 0; i < scn.nsignals; i++) { double ahead = (scn.signals[i].s - t.s) * t.dir; if (ahead > 0 && ahead < bd) { bd = ahead; best = i; } }
+        H[HUD_SIGNAL] = best < 0 ? -1.0f : (float)block_aspect(scn, best, t); H[HUD_SIGNAL_DIST] = (float)bd;
+    }
 }
 
 struct View { V3 eye, r, u, b; };
@@ -946,6 +959,7 @@ void sim_draw(int w, int h) {
             if (flash) draw(v, g->sigLamp, Placement{p.o + p.y * SIG_LAMP_Y + p.x * (phase ? SIG_LAMP_X : -SIG_LAMP_X), p.x, p.y, p.z}, false, DRAW_GLOW);
         }
     }
+    Placement sigGlow[16]; int sigAsp[16], nsigGlow = 0;
     for (int i = 0; i < sc.nsignals; i++) {
         if (m_abs(sc.signals[i].s - t.s) > 2500) continue;
         Frame f = route_frame(rd, sc.signals[i].s);
@@ -953,6 +967,7 @@ void sim_draw(int w, int h) {
         if (t.dir < 0) p = Placement{f.p + f.r * (route_left(rd, sc.signals[i].s) - 2.9), f.r, {0, 1, 0}, f.t};
         draw(v, g->blockSignal, p, false);
         draw(v, g->blockLamp[block_aspect(sc, i, t)], p, false, DRAW_GLOW);
+        if (nsigGlow < 16) { sigGlow[nsigGlow] = p; sigAsp[nsigGlow++] = block_aspect(sc, i, t); }
     }
     for (int i = 0; i < traffic_count(*g->traffic); i++) {
         V3 fwd, pos = traffic_car(*g->traffic, sc, i, fwd);
@@ -997,6 +1012,7 @@ void sim_draw(int w, int h) {
         items[j + 1] = it;
     }
     for (int i = 0; i < n; i++) draw(v, *items[i].m, items[i].p, true);
+    for (int k = 0; k < nsigGlow; k++) draw(v, g->blockLamp[sigAsp[k]], sigGlow[k], true, DRAW_GLOW | DRAW_FAR);       // the signals' glow
     for (int k = 0; k < NSL_MAX_TRAINS; k++) {                       // their glass, and after dark the headlight and markers
         int cars = nsl_car_count(g->nsl, k);
         if (!cars || m_abs(g->nsl.trains[k].s - t.s) > 2500) continue;

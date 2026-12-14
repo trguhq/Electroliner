@@ -43,7 +43,7 @@ int main(int argc, char** argv) {
         {"q1_glenayre_cab", 11150, CAM_CAB, 20}, {"q2_northfield_high", 15000, CAM_HIGH, 20}, {"q3_northbrook_cab", 19350, CAM_CAB, 20}, {"q4_highmoor_bridge_high", 27100, CAM_HIGH, 20},
         {"q5_lake_bluff_curve_high", 37600, CAM_HIGH, 10}, {"q6_ncj_cab", 41600, CAM_CAB, 8}, {"q7_tenth_street_cab", 44400, CAM_CAB, 20}, {"q8_edison_court_high", 46600, CAM_HIGH, 0},
         {"q9_zion_cab", 56600, CAM_CAB, 8}, {"q10_zion_high", 56800, CAM_HIGH, 0}, {"q11_state_line_cab", 61200, CAM_CAB, 0}, {"q12_great_lakes_broad", 40500, CAM_BROAD, 20},
-        {"q14_channel_side", 3100, CAM_SIDE, 15}, {"q15_channel_broad", 3150, CAM_BROAD, 15}, {"q16_south_upton_high", 35500, CAM_HIGH, 20}, {"q17_roosevelt_behind_high", 520 - HW, CAM_HIGH, 0}, {"q18_cnw_beside_cab", 15450, CAM_CAB, 20}, {"q19_cnw_beside_high", 15600, CAM_HIGH, 20}, {"q20_cnw_side", 22000, CAM_SIDE, 20},
+        {"q14_channel_side", 3100, CAM_SIDE, 15}, {"q15_channel_broad", 3150, CAM_BROAD, 15}, {"q16_south_upton_high", 35500, CAM_HIGH, 20}, {"q17_roosevelt_behind_high", 520 - HW, CAM_HIGH, 0}, {"q18_cnw_beside_cab", 15450, CAM_CAB, 20}, {"q21_signal_cab", 28450, CAM_CAB, 20}, {"q22_big_curve_high", 36300, CAM_HIGH, 20}, {"q19_cnw_beside_high", 15600, CAM_HIGH, 20}, {"q20_cnw_side", 22000, CAM_SIDE, 20},
         {"01_howard_cab", 60, CAM_CAB, 0},          {"02_evanston_cut_cab", 1200, CAM_CAB, 20},
         {"03_evanston_high", 1900, CAM_HIGH, 25},   {"04_channel_bridge_high", 3150, CAM_HIGH, 25},
         {"05_crawford_crossing_cab", 4540, CAM_CAB, 20}, {"06_kostner_high", 5300, CAM_HIGH, 20},

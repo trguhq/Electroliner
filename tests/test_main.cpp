@@ -310,6 +310,25 @@ static void test_segment(int from, int to) {
     printf("segment %d to %d: %.0f m in %.0f s, top speed %.0f mph\n", from, to, fabs(tr.s - start), t, vmax / 0.44704);
 }
 
+// Block signals and another train on our track: red at the signal behind it, yellow at the one before that
+static void test_signals_behind_train() {
+    sim_init();
+    Sim& s = sim_get();
+    const SceneData& sc = *s.world.scene;
+    int k = sc.nsignals / 2;
+    CHECK(sc.nsignals > 20 && k + 2 < sc.nsignals, "signals %d", sc.nsignals);
+    s.nsl.on = true;
+    for (int i = 0; i < NSL_MAX_TRAINS; i++) s.nsl.trains[i].live = false;
+    NslTrain& nt = s.nsl.trains[0];
+    nt.live = true; nt.dir = 1; nt.kind = 0; nt.cars = 3; nt.lead = 0; nt.v = 0; nt.dwell = 1e9; nt.next = 99;
+    nt.s = sc.signals[k].s + 300;                                    // standing in the block beyond signal k
+    s.train.dir = 1; s.train.s = sc.signals[k - 1].s - 600;          // the player two blocks back
+    CHECK(sim_block_aspect(k) == 2, "signal %d behind a train shows %d, not red", k, sim_block_aspect(k));
+    CHECK(sim_block_aspect(k - 1) == 1, "signal %d, one further back, shows %d, not yellow", k - 1, sim_block_aspect(k - 1));
+    CHECK(sim_block_aspect(k + 2) == 0, "signal %d beyond the train shows %d", k + 2, sim_block_aspect(k + 2));
+    printf("signals: %d; behind a train at s=%.0f: %d (%.0f) red, %d (%.0f) yellow\n", sc.nsignals, nt.s, k, sc.signals[k].s, k - 1, sc.signals[k - 1].s);
+    s.nsl.on = false; nt.live = false;
+}
 // `test perf`: how long each 200 m section of the world takes to build (the hitch a player
 // feels when one is built during a frame), and how big it is. Native times: the browser is slower.
 #include <time.h>
@@ -345,7 +364,7 @@ int main(int argc, char** argv) {
         return fails ? 1 : 0;
     }
     if (argc > 1) {
-        test_route(); test_dynamics(); test_articulation(); test_crossing_signals(); test_short_run(); test_light();
+        test_route(); test_dynamics(); test_articulation(); test_crossing_signals(); test_signals_behind_train(); test_short_run(); test_light();
         printf("%d checks, %d failed (quick)\n", checks, fails);
         return fails ? 1 : 0;
     }

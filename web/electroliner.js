@@ -371,7 +371,7 @@ const VQ = '?v=' + (new URL(document.currentScript.src).searchParams.get('v') ||
 
   const CAMS = ['cab', 'behind', 'lineside', 'front', 'broadside', 'overhead', 'front seat', 'tavern-lounge'];
   const hud = () => {
-    views(); const h = f32.subarray(wasm.el_hud() >> 2, (wasm.el_hud() >> 2) + 16);
+    views(); const h = f32.subarray(wasm.el_hud() >> 2, (wasm.el_hud() >> 2) + 18);
     $('mph').textContent = Math.round(Math.abs(h[0]) / 0.44704);
     const lever = h[4];
     $('state').textContent = h[9] ? 'EMERGENCY' : lever > 0.01 ? 'power ' + Math.round(lever * 100) + '%' : lever < -0.01 ? 'brake ' + Math.round(-lever * 100) + '%' : 'coasting';
@@ -381,6 +381,11 @@ const VQ = '?v=' + (new URL(document.currentScript.src).searchParams.get('v') ||
     $('pos').textContent = (h[1] / 1609.344).toFixed(2) + ' of ' + (h[2] / 1609.344).toFixed(2) + ' mi';
     $('grade').textContent = 'grade ' + (h[3] * 100 >= 0 ? '+' : '') + (h[3] * 100).toFixed(1) + '%';
     $('next').textContent = h[8] >= 0 ? 'next stop ' + (h[8] / 1609.344).toFixed(2) + ' mi' : 'end of the track built so far';
+    const sig = $('sig');
+    if (h[16] >= 0) {
+      const a = h[16] | 0, name = ['clear', 'caution: train two blocks ahead', 'STOP: train in the block ahead'][a];
+      sig.innerHTML = '<i style="display:inline-block;width:.7em;height:.7em;border-radius:50%;margin-right:.4em;background:' + ['#3ddc6a', '#f2c230', '#ff3b24'][a] + '"></i>signal in ' + (h[17] / 1609.344).toFixed(2) + ' mi: ' + name;
+    } else sig.textContent = '';
     if (h[10]) {
       const arrived = h[10] === h[12] && h[11] > 0;
       $('state').textContent = (arrived ? 'Arrived at ' : 'Stopped at ') + STATIONS[h[10] - 1] + (h[11] > 0 ? ' ✓' : '');

@@ -211,6 +211,53 @@ def main():
     kg = np.exp(-0.5 * (np.arange(-24, 25) * 10.0 / 80.0) ** 2); kg /= kg.sum()
     lo_ = d2[0] + (d2[0] - d2[1])[None, :] * np.arange(24, 0, -1)[:, None]; hi_ = d2[-1] + (d2[-1] - d2[-2])[None, :] * np.arange(1, 25)[:, None]
     q_ = np.vstack([lo_, d2, hi_]); d2 = np.stack([np.convolve(q_[:, 0], kg, 'valid'), np.convolve(q_[:, 1], kg, 'valid')], axis=1)
+    # Each curve there becomes one circular arc between its two tangents (a railway curve is
+    # an arc, not the lumpy thing a rounded-off polyline gives): the arc's radius is chosen so
+    # that it passes as far inside the tangents' meeting point as the map's line does. The
+    # ends of the arc are then eased (Gaussian of 40 m), standing in for the spirals.
+    def arcs(d2):
+        th = np.unwrap(np.arctan2(np.gradient(d2[:, 1]), np.gradient(d2[:, 0])))
+        k = np.gradient(th, 10.0); n = len(d2); out = d2.copy()
+        cur = np.abs(k) > 1.0 / 4000.0
+        i = 0; made = []
+        while i < n:
+            if not cur[i]: i += 1; continue
+            j = i; sg = np.sign(k[i])
+            while j < n and ((cur[j] and np.sign(k[j]) == sg) or (j + 15 < n and (cur[j:j + 15] & (np.sign(k[j:j + 15]) == sg)).any() and not (cur[j:j + 15] & (np.sign(k[j:j + 15]) == -sg)).any())): j += 1
+            a_, b_ = max(i - 12, 1), min(j + 12, n - 2)
+            ta = d2[a_] - d2[a_ - 1]; ta /= np.linalg.norm(ta); tb = d2[b_ + 1] - d2[b_]; tb /= np.linalg.norm(tb)
+            cr_ = ta[0] * tb[1] - ta[1] * tb[0]; delta = math.atan2(cr_, float(ta @ tb))
+            if abs(delta) > math.radians(1.5) and abs(cr_) > 1e-6 and b_ - a_ > 6:
+                A_, B_ = d2[a_], d2[b_]
+                t_ = ((B_[0] - A_[0]) * tb[1] - (B_[1] - A_[1]) * tb[0]) / cr_          # A + ta t = B + tb u
+                PI_ = A_ + ta * t_
+                E_ = np.linalg.norm(d2[a_:b_ + 1] - PI_, axis=1).min()
+                R_ = E_ / (1.0 / math.cos(delta / 2) - 1.0)
+                R_ = min(R_, 0.98 * min(np.linalg.norm(PI_ - A_), np.linalg.norm(B_ - PI_)) / math.tan(abs(delta) / 2))      # the arc must fit between the two ends
+                if R_ < 150.0: i = j + 1; continue                                   # a sharp junction curve keeps the map's own shape
+                T_ = R_ * math.tan(abs(delta) / 2)
+                PC = PI_ - ta * T_; PT = PI_ + tb * T_
+                nrm = np.array([-ta[1], ta[0]]) * np.sign(delta); C_ = PC + nrm * R_
+                a0 = math.atan2(PC[1] - C_[1], PC[0] - C_[0])
+                seg = [A_ + (PC - A_) * u for u in np.linspace(0, 1, max(2, int(np.linalg.norm(PC - A_) / 10) + 1))[:-1]]
+                seg += [C_ + R_ * np.array([math.cos(a0 + delta * u), math.sin(a0 + delta * u)]) for u in np.linspace(0, 1, max(3, int(R_ * abs(delta) / 10) + 1))]
+                seg += [PT + (B_ - PT) * u for u in np.linspace(0, 1, max(2, int(np.linalg.norm(B_ - PT) / 10) + 1))[1:]]
+                made.append((a_, b_, np.array(seg), R_, math.degrees(delta)))
+            i = j + 1
+        parts = []; last = 0
+        for a_, b_, seg, R_, dg in made:
+            if a_ < last: continue
+            parts.append(d2[last:a_]); parts.append(seg); last = b_ + 1
+            print('  curve: radius %.0f m through %.0f degrees' % (R_, dg))
+        parts.append(d2[last:])
+        o = np.vstack(parts)
+        cs_ = np.concatenate([[0], np.cumsum(np.linalg.norm(np.diff(o, axis=0), axis=1))]); tt_ = np.arange(0, cs_[-1], 10.0)
+        o = np.stack([np.interp(tt_, cs_, o[:, 0]), np.interp(tt_, cs_, o[:, 1])], axis=1)
+        kg_ = np.exp(-0.5 * (np.arange(-12, 13) * 10.0 / 40.0) ** 2); kg_ /= kg_.sum()
+        lo2 = o[0] + (o[0] - o[1])[None, :] * np.arange(12, 0, -1)[:, None]; hi2 = o[-1] + (o[-1] - o[-2])[None, :] * np.arange(1, 13)[:, None]
+        q2 = np.vstack([lo2, o, hi2])
+        return np.stack([np.convolve(q2[:, 0], kg_, 'valid'), np.convolve(q2[:, 1], kg_, 'valid')], axis=1)
+    d2 = arcs(d2)
     NEXT0 = len(Y) + len(ext) - 1                                       # node where that stretch begins
     Y = np.array(Y + [enu(la, lo) for la, lo in ext[:-1]] + [tuple(p_) for p_ in d2[d2[:, 1] > enu(*ext[-1])[1] - 1]])                  # on beyond the end of today's line
     ycum = np.concatenate([[0], np.cumsum(np.linalg.norm(np.diff(Y, axis=0), axis=1))])
@@ -271,6 +318,7 @@ def main():
         keep_ = dp(i0, i1) + [i1]
         for a, b in zip(keep_[:-1], keep_[1:]):
             ch = P[b] - P[a]; L2 = float(ch @ ch)
+            if L2 < 200.0 ** 2: continue                 # only true tangents: a curve's nodes stay where they are, or it would become a string of short chords
             for k in range(a + 1, b): P[k] = P[a] + ch * float((P[k] - P[a]) @ ch) / L2
     P = P.astype(float).copy()
     straighten(0, nsouth - 1, 0.6); straighten(nsouth, len(P) - 1, 2.5)
