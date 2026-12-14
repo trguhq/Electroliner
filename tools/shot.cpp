@@ -260,6 +260,8 @@ int main(int argc, char** argv) {
         {"ss1_south_of_roosevelt", 8000, -60, -60, 90, -1800, 80, 0},
         {"ss2_cermak_cab_high", 5700, -60, 25, 25, 300, 0, 8},
         {"ss3_back_from_roosevelt", 7700, 180, 30, 70, 1400, 0, 0},
+        {"ss4_31st_high", 4300, 150, -60, 90, -900, 0, 0},
+        {"ss5_26th_side", 4950, 0, -90, 40, 0, 0, 6},
         {"rb1_ridge_side", 27880, -40, 45, 18, -70, 0, 0},
         {"rb3_ridge_down", 27950, -100, 0, 260, -60, 0, 0},
         {"rb4_custer_down", 27580, -100, 0, 260, -60, 0, 0},

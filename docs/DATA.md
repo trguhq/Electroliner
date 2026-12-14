@@ -591,4 +591,7 @@ BWQ-8-50 of the 1938 Cook County flight (build/chi/, not committed):
 - 972 stand-ins with the first build, in `data/reconstructed_chi_south.json`, flagged in the
   building list like the Milwaukee ones.
 
-Frame BWQ-8-55 (18th to about 33rd Street) is downloaded but not yet placed on the map.
+Further south the tool reads frame BWQ-8-55 (18th to about 43rd Street; fitted to fourteen street
+corners, errors under 6 m: `data/georef/ilhap_1938_bwq08055.json`) and fills the blocks down to about
+39th Street; where both frames cover a lot, frame 55 is read. Each frame's thresholds are set from the
+standing buildings it covers. With both frames: 2,710 stand-ins, 839 of them stores.
