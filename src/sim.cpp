@@ -496,7 +496,31 @@ static void build_stations(const World& w) {
     Col weathered = rgb(0.40, 0.36, 0.30);
     for (int i = 0; i < sc.nstations; i++) {
         const SceneStation& st = sc.stations[i];
-        if (st.kind == STATION_MAIN || st.kind == STATION_L || st.kind == STATION_L_STOP) continue;
+        if (st.kind == STATION_MAIN || st.kind == STATION_L || st.kind == STATION_L_STOP || st.kind == STATION_STREET) continue;      // (a car stop in the street has nothing built)
+        if (st.kind == STATION_TERMINAL) {
+            // The Milwaukee terminal, 6th and Michigan: stub tracks under platform canopies running
+            // south from the head house (which is a landmark model of its own). Two tracks are
+            // modelled of the four or five; platform and canopy sizes are ASSUMED.
+            double e = st.s + 5;
+            platform(e - 115, e, 1.9, 5.6, 0.22, conc); platform(e - 115, e, -TRACK_SPACING - 5.6, -TRACK_SPACING - 1.9, 0.22, conc);
+            canopy(e - 105, e - 2, 3.7, 0.22); canopy(e - 105, e - 2, -TRACK_SPACING - 3.7, 0.22);
+            for (double q = e - 100; q < e - 4; q += 16) { lamp(q, 4.4, 0.22, false); lamp(q + 8, -TRACK_SPACING - 4.4, 0.22, false); }
+            Frame fe = route_frame(rd, e);
+            for (int tr = 0; tr < 2; tr++) {                                      // a bumping post at the end of each track
+                V3 o = fe.p + fe.r * (tr ? -TRACK_SPACING : 0.0) - anchor; Col bc = rgb(0.16, 0.15, 0.14), tc = rgb(0.78, 0.66, 0.14);
+                V3 X = fe.r * 0.95, Z = fe.t * 0.35, Yv = {0, 1.15, 0}, o2 = o + fe.t * 0.6;
+                mb.quad(o2 - X - Z, o2 + X - Z, o2 + X - Z + Yv, o2 - X - Z + Yv, tc); mb.quad(o2 + X + Z, o2 - X + Z, o2 - X + Z + Yv, o2 + X + Z + Yv, bc);
+                mb.quad(o2 - X + Z, o2 - X - Z, o2 - X - Z + Yv, o2 - X + Z + Yv, bc); mb.quad(o2 + X - Z, o2 + X + Z, o2 + X + Z + Yv, o2 + X - Z + Yv, bc);
+                mb.quad(o2 - X - Z + Yv, o2 + X - Z + Yv, o2 + X + Z + Yv, o2 - X + Z + Yv, bc);
+            }
+            continue;
+        }
+        if (st.kind == STATION_HALT) {                                            // a Wisconsin local: low platforms, a small shelter, lamps
+            platform(st.s - 70, st.s + 6, 1.9, 4.6, 0.22, conc); platform(st.s - 70, st.s + 6, -TRACK_SPACING - 4.6, -TRACK_SPACING - 1.9, 0.22, conc);
+            canopy(st.s - 46, st.s - 36, 3.4, 0.22);
+            for (double q = st.s - 60; q < st.s + 2; q += 28) { lamp(q, 4.0, 0.22, q < st.s - 46 || q > st.s - 36); lamp(q + 14, -TRACK_SPACING - 4.0, 0.22, true); }
+            continue;
+        }
         if (st.kind == STATION_STOP || st.kind == STATION_LOCAL) {                // a wayside station: low platforms, a shelter, a few cars
             // (the Skokie Valley stations of 1926 were stucco with red tile roofs: "Insull Spanish")
             bool spanish = st.kind == STATION_LOCAL;
@@ -689,7 +713,7 @@ static int station_marks(double* mark) {
     int n = 0;
     for (int i = 0; i < sc.nstations && n < MAX_STOPS; i++) {
         int k = sc.stations[i].kind;
-        if (k == STATION_MAIN || k == STATION_STOP) mark[n++] = sc.stations[i].s;
+        if (k == STATION_MAIN || k == STATION_STOP || k == STATION_STREET || k == STATION_TERMINAL) mark[n++] = sc.stations[i].s;
         if (k == STATION_L_STOP || k == STATION_ALT_STOP) mark[n++] = sc.stations[i].s + 12;                // the 'L' stations are placed by the middle of their platforms
     }
     if (g->train.dir < 0) for (int i = 0; i < n; i++) mark[i] -= 40;             // the other way, the front is at the platform's other end

@@ -352,13 +352,15 @@ void nsl_init(Nsl& c, const RouteData& rd, const SceneData& sc) {
     c.glow[0] = end_glow(false); c.glow[1] = end_glow(true);
     c.on = false; c.nstops[0] = c.nstops[1] = 0;
     c.s0 = ROUTE_HOWARD - 85; c.s1 = route_length(rd) - 30; c.sJct = c.s1;
-    static const char* const LIMITED[] = {"Dempster Street", "Downey's", "North Chicago Junction", "Edison Court", "Zion"};
+    static const char* const LIMITED[] = {"Dempster Street", "Downey's", "North Chicago Junction", "Edison Court", "Zion", "Kenosha", "Racine",
+                                          "Harrison Street, Milwaukee", "Mitchell Street", "Greenfield Avenue", "National Avenue", "6th and Michigan Streets, Milwaukee"};
     static const char* const LOCAL[] = {"Dempster Street", "Harmswoods", "Glenayre", "Northfield", "Northbrook", "Woodridge", "Briergate", "Highmoor", "Sheridan Elms", "Deerpath"};
     auto same = [](const char* a, const char* b) { while (*a && *a == *b) { a++; b++; } return *a == *b; };
     for (int i = 0; i < sc.nstations; i++) {
         const SceneStation& st = sc.stations[i];
         if (st.s < ROUTE_HOWARD + 200) continue;
-        for (const char* n : LIMITED) if (same(n, st.name) && c.nstops[0] < 24) c.stops[0][c.nstops[0]++] = st.s - 45;
+        bool inStreet = st.kind == STATION_STREET || st.kind == STATION_TERMINAL;       // a car stop or the terminal: placed by where the front of a train stands
+        for (const char* n : LIMITED) if (same(n, st.name) && c.nstops[0] < 24) c.stops[0][c.nstops[0]++] = st.s - (inStreet ? 30 : 45);
         for (const char* n : LOCAL) if (same(n, st.name) && c.nstops[1] < 24) c.stops[1][c.nstops[1]++] = st.s - 45;
         if (same("Deerpath", st.name)) c.sJct = st.s + 2900;         // South Upton Junction, about 1.8 miles on
     }
@@ -378,7 +380,8 @@ static void spawn(Nsl& c, int kind, int dir, double clock, int slot) {
         t.lead = kind == 1 ? (slot % 3 == 0 ? 1 : 0) : (dir > 0 && (int)h == 17 ? 2 : 0);      // car 420 in one local in three; a dining car in the limited of 5:58 p.m.
         double end = kind == 0 ? c.s1 : c.sJct;
         if (dir > 0) { t.s = c.s0 + len_of(t); t.next = 0; t.dwell = 20; }       // standing at Howard Street, about to leave
-        else { t.s = end; t.next = c.nstops[kind] - 1; t.v = cruise(t) * 0.8; }  // coming in from the north (or off the branch), already moving
+        else if (kind == 0) { t.s = end - len_of(t) - 4; t.next = c.nstops[kind] - 2; t.dwell = 20; }      // standing in the Milwaukee terminal, about to leave
+        else { t.s = end; t.next = c.nstops[kind] - 1; t.v = cruise(t) * 0.8; }  // coming in off the Mundelein branch, already moving
         return;
     }
 }
@@ -396,6 +399,7 @@ void nsl_step(Nsl& c, const RouteData&, double clock, double dt, double playerS,
         if (!t.live) continue;
         if (t.dwell > 0) { t.dwell -= dt; continue; }
         int n = c.nstops[t.kind];
+        if (t.dir > 0 && t.kind == 0 && t.next >= n) { t.live = false; continue; }      // a limited that has stood its time in the Milwaukee terminal: gone (to the yard, say)
         bool more = t.next >= 0 && t.next < n;
         double end = t.dir > 0 ? (t.kind == 0 ? c.s1 : c.sJct) : c.s0 + len_of(t);
         double left = more ? (mark(c, t, t.next) - t.s) * t.dir : (end - t.s) * t.dir + (t.dir > 0 ? 400 : 0);      // (northbound they run off the end at speed)
@@ -408,7 +412,8 @@ void nsl_step(Nsl& c, const RouteData&, double clock, double dt, double playerS,
             double gap = (o.s - o.dir * len_of(o) - t.s) * t.dir;
             if (gap > 0) left = m_min(left, gap - 150);
         }
-        double vmax = m_min(cruise(t), m_sqrt(m_max(2 * BRAKE * (left - 0.3), 0.0)));
+        double vc = t.s > ROUTE_STREET0 - 150 ? 9.0 : cruise(t);                      // 20 mph in the streets of Milwaukee
+        double vmax = m_min(vc, m_sqrt(m_max(2 * BRAKE * (left - 0.3), 0.0)));
         if (t.v < vmax) t.v = m_min(vmax, t.v + ACCEL * dt); else t.v = m_max(vmax, t.v - BRAKE * 1.3 * dt);
         t.s += t.dir * t.v * dt;
         if (more && (mark(c, t, t.next) - t.s) * t.dir < 0.5) { t.v = 0; t.dwell = DWELL; t.next += t.dir; }

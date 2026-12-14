@@ -20,7 +20,7 @@ import os, json, math, csv
 import numpy as np
 from PIL import Image
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-DIRS = ['build/south', 'build/south2', 'build/south3', 'build/south4', 'build/north2']
+DIRS = ['build/south', 'build/south2', 'build/south3', 'build/south4', 'build/north2', 'build/wis']
 DEMS = [('build/south/dem_south.tif', (-87.690, 41.955, -87.640, 42.027)),
         ('build/south2/dem_south2.tif', (-87.685, 41.928, -87.635, 41.957)),
         ('build/south3/dem_south3.tif', (-87.672, 41.8885, -87.622, 41.934)),
@@ -50,7 +50,7 @@ def on_route(pts, margin):
     lat = (rel * right_[k]).sum(1)
     return (lat > tleft[k] - margin) & (lat < margin) & (np.abs((rel * tan_[k]).sum(1)) < 12)
 dems = [(np.array(Image.open(os.path.join(ROOT, p))).astype(float), box) for p, box in DEMS]
-ndems = [(np.array(Image.open(os.path.join(ROOT, b_['file']))).astype(float), tuple(b_['box'])) for b_ in json.load(open(os.path.join(ROOT, 'build/north2/dem_bands.json')))]
+ndems = [(np.array(Image.open(os.path.join(ROOT, b_['file']))).astype(float), tuple(b_['box'])) for nb_ in ('build/north2/dem_bands.json', 'build/wis/dem_bands.json') for b_ in json.load(open(os.path.join(ROOT, nb_)))]
 north = np.hstack([np.array(Image.open(os.path.join(ROOT, 'build/dem2_%d.tif' % k))) for k in (0, 1)]).astype(float)
 def sample(d, box, lon, lat):
     H_, W_ = d.shape

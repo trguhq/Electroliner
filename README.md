@@ -13,8 +13,9 @@ There are no textures: detail comes from geometry.
 You can drive the Electroliner from Roosevelt Road round the Loop and up the 'L' (steel
 structure to north of Lawrence Avenue, then solid fill) to Howard Street, on to
 Dempster Street (today's CTA Yellow Line) and along the abandoned right-of-way of the
-Skokie Valley Route, by Lake Bluff, North Chicago Junction, Waukegan and Zion, to the
-Wisconsin line: 50.5 miles in all, on the real alignment and gradients,
+Skokie Valley Route, by Lake Bluff, North Chicago Junction, Waukegan and Zion, through
+Kenosha and Racine, and up South 5th and 6th Streets and over the 6th Street viaduct to the
+Milwaukee terminal: 89.2 miles in all, on the real alignment and today's gradients,
 through a guess at the country as it stood about 1950.
 
 - Other trains on a scheduled run: the CTA's 4000-series cars on the North-South route, and

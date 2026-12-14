@@ -19,7 +19,7 @@ LAND, WATER, STREET, MAIN, BLOCK, RAIL, FAINT = (236, 230, 214), (168, 198, 212)
 # ---------------------------------------------------------------- the stretch built
 line = sm['line']; step = sm['step']
 xs = [p[0] for p in line]; zs = [p[1] for p in line]
-M = 8.0; PAD = 750                                  # metres per pixel; margin round the track
+M = 14.0; PAD = 750                                  # metres per pixel; margin round the track
 x0, z0 = min(xs) - PAD, min(zs) - PAD
 W, H = int((max(xs) + PAD - x0) / M), int((max(zs) + PAD - z0) / M)
 def px(p): return ((p[0] - x0) / M, (p[1] - z0) / M)
@@ -43,12 +43,12 @@ def at(s):
 L = (len(line) - 1) * step
 ALT = {n_: (x_, z_) for n_, s_, x_, z_ in json.load(open(os.path.join(ROOT, 'build/route_meta.json'))).get('alt_stations', [])}      # stations on the southbound line round the Loop: where they really are
 def spot(s, n): return px(ALT[n]) if n in ALT else at(s)
-opened = [(s + (12 if k in (5, 6) else 0), n) for s, k, n in sm['stations'] if k in (2, 3, 5, 6)]      # the stops, as the simulator numbers them
+opened = [(s + (12 if k in (5, 6) else 0), n) for s, k, n in sm['stations'] if k in (2, 3, 5, 6, 9, 10)]      # the stops, as the simulator numbers them
 route = {'file': 'map_route.png', 'w': W, 'h': H, 'metresPerPixel': M, 'length': L,
          'track': [[round(v, 1) for v in at(s)] + [s] for s in [min(k * 50.0, L) for k in range(int(L / 50) + 2)]],
          'stations': [{'name': n, 's': s, 'x': round(spot(s, n)[0], 1), 'y': round(spot(s, n)[1], 1)} for s, n in opened],
          'closed': [{'name': n, 'x': round(at(s)[0], 1), 'y': round(at(s)[1], 1)} for s, k, n in sm['stations'] if k < 2],
-         'passed': [{'name': n, 'x': round(at(s)[0], 1), 'y': round(at(s)[1], 1)} for s, k, n in sm['stations'] if k in (4, 7)],
+         'passed': [{'name': n, 'x': round(at(s)[0], 1), 'y': round(at(s)[1], 1)} for s, k, n in sm['stations'] if k in (4, 7, 8)],
          'crossings': [{'name': n, 'x': round(at(s)[0], 1), 'y': round(at(s)[1], 1)} for s, n in sm['cross']]}
 
 # ---------------------------------------------------------------- the whole line (schematic)
@@ -65,7 +65,7 @@ MAINLINE_S = [(41.9398, -87.6532), (41.918, -87.6527), (41.910, -87.649),
 SHORE_LINE = [(42.0193, -87.6732), (42.045, -87.682), (42.073, -87.6906), (42.105, -87.733), (42.135, -87.758), (42.184, -87.797), (42.252, -87.840), (42.279, -87.846), (42.318, -87.853)]
 MUNDELEIN = [(42.280, -87.850), (42.283, -87.953), (42.263, -88.003)]
 # principal stations about 1950 (the Electroliners' stops among them); built: index among the simulator's open stations
-STATIONS = [('Milwaukee', 43.0375, -87.919, -1), ('Racine', 42.716, -87.826, -1), ('Kenosha', 42.580, -87.852, -1)]
+STATIONS = []
 for i, (s, n) in enumerate(opened):
     la, lo = ll(*(ALT[n] if n in ALT else line[min(int(s / step), len(line) - 1)])); STATIONS.append((n, la, lo, i))
 LAT1, LAT0, LON0, LON1 = 43.09, 41.84, -88.03, -87.56
@@ -79,8 +79,8 @@ d.polygon([(x * 3, y * 3) for x, y in [lp(*p) for p in SHORE] + [lp(43.10, -87.5
 y = lp(42.4925, 0)[1] * 3                            # the state line
 for x in range(0, LW * 3, 24): d.line([(x, y), (x + 12, y)], fill=FAINT, width=2)
 lpoly(SHORE_LINE, FAINT, 1.0); lpoly(MUNDELEIN, FAINT, 1.0)
-lpoly(MAINLINE_S, RAIL, 1.5); lpoly(MAINLINE_N, RAIL, 1.5)
-lpoly(built + [MAINLINE_N[0]], (255, 255, 255), 4.0); lpoly(built + [MAINLINE_N[0]], (200, 60, 30), 2.6)
+lpoly(MAINLINE_S, RAIL, 1.5)
+lpoly(built, (255, 255, 255), 4.0); lpoly(built, (200, 60, 30), 2.6)
 im = im.resize((LW, LH), Image.LANCZOS).quantize(32, dither=Image.Dither.NONE)
 im.save(os.path.join(ROOT, 'web/map_line.png'), optimize=True)
 whole = {'file': 'map_line.png', 'w': LW, 'h': LH, 'kmPerPixel': KM,

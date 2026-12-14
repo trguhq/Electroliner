@@ -1,0 +1,2792 @@
+[
+ {
+  "rank": 1,
+  "name": "Milwaukee City Hall",
+  "name_today": "Milwaukee City Hall",
+  "address": "200 E Wells St, Milwaukee WI",
+  "lat": 43.04171,
+  "lon": -87.90979,
+  "coord_basis": "OSM building way 66709384 (bbox centre); tower is OSM way 593478605 at 43.04135, -87.90965 (south end)",
+  "year": 1895,
+  "demolished": null,
+  "height_m": 38,
+  "top_m": 107.6,
+  "storeys": 8,
+  "plan": {
+   "ew_m": 42,
+   "ns_m": 98,
+   "shape": "long wedge-shaped block, N-S, with the tower at the narrow south end",
+   "note": "plan from OSM bbox (42 x 98 m; tower 20 x 19 m). Top 353 ft / 107.6 m sourced (Wikipedia, OSM tag). Body 8 storeys (Wikipedia); body eaves/ridge heights and the levels of the tower stages ESTIMATED."
+  },
+  "description": "Flemish Renaissance Revival, completed 23 Dec 1895; tallest building in Milwaukee until 1973. Eight-storey body on a granite base with buff-tan pressed brick and terra cotta above (by 1950 soot-darkened), steep gabled roofs. Square tower at the south end with four clock faces flanked by four corner turrets, an open belfry stage and a copper-clad spire; the upper part of the tower was rebuilt after a fire in October 1929, so the 1950 outline is the present one. The dominant skyline object to the north-east from the 6th Street viaduct, 0.9 km from the terminal.",
+  "side_of_track": "east",
+  "distance_m": 880,
+  "confidence": 4,
+  "sources": [
+   "https://en.wikipedia.org/wiki/Milwaukee_City_Hall",
+   "https://en.wikipedia.org/wiki/List_of_tallest_buildings_in_Milwaukee",
+   "https://www.openstreetmap.org/way/66709384",
+   "https://www.openstreetmap.org/way/593478605"
+  ],
+  "tiers": [
+   {
+    "from_m": 0,
+    "to_m": 38,
+    "ew_m": 34,
+    "ns_m": 78,
+    "offset_east_m": 0,
+    "offset_south_m": -10,
+    "shape": "box",
+    "note": "eight-storey body north of the tower (8 storeys sourced; eaves height [estimated])"
+   },
+   {
+    "from_m": 38,
+    "to_m": 46,
+    "ew_m": 34,
+    "ns_m": 78,
+    "offset_east_m": 0,
+    "offset_south_m": -10,
+    "shape": "pyramid",
+    "note": "steep roofs and gables, modelled as a hipped solid [estimated]"
+   },
+   {
+    "from_m": 0,
+    "to_m": 62,
+    "ew_m": 18,
+    "ns_m": 18,
+    "offset_east_m": 0,
+    "offset_south_m": 40,
+    "shape": "box",
+    "note": "tower shaft to the clock stage; 20 x 19 m in OSM; level [estimated]"
+   },
+   {
+    "from_m": 62,
+    "to_m": 78,
+    "ew_m": 14,
+    "ns_m": 14,
+    "offset_east_m": 0,
+    "offset_south_m": 40,
+    "shape": "octagon",
+    "note": "clock/belfry stage with corner turrets [estimated]"
+   },
+   {
+    "from_m": 78,
+    "to_m": 107.6,
+    "ew_m": 12,
+    "ns_m": 12,
+    "offset_east_m": 0,
+    "offset_south_m": 40,
+    "shape": "spire",
+    "note": "copper-clad spire to 353 ft (sourced)"
+   }
+  ],
+  "colours": {
+   "walls": [
+    0.68,
+    0.6,
+    0.47
+   ],
+   "crown": [
+    0.4,
+    0.55,
+    0.48
+   ],
+   "note": "Buff-tan brick and terra cotta over granite (general references; Wikipedia gives only \"copper-clad spire\"); crown = weathered copper. Not from a 1950 photograph."
+  },
+  "lit_at_night": "Not known for 1950. (Wikipedia: the tower once carried lighted sign letters on three sides, removed 1988; dates of use not checked.)"
+ },
+ {
+  "rank": 2,
+  "name": "Basilica of St. Josaphat",
+  "name_today": "Basilica of St. Josaphat",
+  "address": "2333 S 6th St (at W Lincoln Ave), Milwaukee WI",
+  "lat": 43.00239,
+  "lon": -87.91927,
+  "coord_basis": "OSM building way 663419192 (bbox centre)",
+  "year": 1901,
+  "demolished": null,
+  "height_m": 22,
+  "top_m": 76,
+  "storeys": 1,
+  "plan": {
+   "ew_m": 58,
+   "ns_m": 78,
+   "shape": "Latin/Greek cross with a great central dome; portico and two small towers on the south front",
+   "note": "plan from OSM bbox. Dome 250 ft / 76 m in Wikipedia's list of tallest buildings; other sources give 214 ft (Wikipedia article) and 220 ft (Encyclopedia of Milwaukee): top uncertain by about 10 m. Dome diameter about 80 ft (unconfirmed web source; about 27 m across the drum on the 1951 air photo). Wall and drum levels ESTIMATED. Raised to a minor basilica in 1929."
+  },
+  "description": "Erhard Brielmaier, 1896-1901, built of the stone of the demolished Chicago Post Office and Custom House and modelled on St Peter's: a pale stone cruciform church under a copper-covered dome, the largest object on the south side. 200 m west of the 5th Street tracks at Lincoln Avenue; the dome is in sight from the Kinnickinnic River to Mitchell Street.",
+  "side_of_track": "west",
+  "distance_m": 190,
+  "confidence": 4,
+  "sources": [
+   "https://en.wikipedia.org/wiki/Basilica_of_St._Josaphat",
+   "https://en.wikipedia.org/wiki/List_of_tallest_buildings_in_Milwaukee",
+   "https://emke.uwm.edu/entry/basilica-of-saint-josaphat/",
+   "https://www.openstreetmap.org/way/663419192"
+  ],
+  "tiers": [
+   {
+    "from_m": 0,
+    "to_m": 22,
+    "ew_m": 40,
+    "ns_m": 78,
+    "offset_east_m": 0,
+    "offset_south_m": 0,
+    "shape": "box",
+    "note": "nave and chancel arm [height estimated]"
+   },
+   {
+    "from_m": 0,
+    "to_m": 22,
+    "ew_m": 58,
+    "ns_m": 30,
+    "offset_east_m": 0,
+    "offset_south_m": -5,
+    "shape": "box",
+    "note": "transept [estimated]"
+   },
+   {
+    "from_m": 0,
+    "to_m": 32,
+    "ew_m": 7,
+    "ns_m": 7,
+    "offset_east_m": -16,
+    "offset_south_m": 35,
+    "shape": "box",
+    "note": "south-west front tower [estimated]"
+   },
+   {
+    "from_m": 0,
+    "to_m": 32,
+    "ew_m": 7,
+    "ns_m": 7,
+    "offset_east_m": 16,
+    "offset_south_m": 35,
+    "shape": "box",
+    "note": "south-east front tower [estimated]"
+   },
+   {
+    "from_m": 22,
+    "to_m": 42,
+    "ew_m": 26,
+    "ns_m": 26,
+    "offset_east_m": 0,
+    "offset_south_m": -5,
+    "shape": "box",
+    "note": "stone drum under the dome (round in fact; box so that it keeps the wall colour) [estimated]"
+   },
+   {
+    "from_m": 42,
+    "to_m": 67,
+    "ew_m": 26,
+    "ns_m": 26,
+    "offset_east_m": 0,
+    "offset_south_m": -5,
+    "shape": "dome",
+    "note": "copper dome [levels estimated]"
+   },
+   {
+    "from_m": 67,
+    "to_m": 76,
+    "ew_m": 5,
+    "ns_m": 5,
+    "offset_east_m": 0,
+    "offset_south_m": -5,
+    "shape": "spire",
+    "note": "lantern and cross to about 250 ft (sourced, see plan.note)"
+   }
+  ],
+  "colours": {
+   "walls": [
+    0.7,
+    0.67,
+    0.6
+   ],
+   "crown": [
+    0.38,
+    0.52,
+    0.46
+   ],
+   "note": "Pale grey-buff stone (salvaged Chicago Post Office stone, Wikipedia); dome weathered copper."
+  },
+  "lit_at_night": "Not known."
+ },
+ {
+  "rank": 3,
+  "name": "Hotel Schroeder",
+  "name_today": "Hilton Milwaukee City Center",
+  "address": "509 W Wisconsin Ave, Milwaukee WI",
+  "lat": 43.03838,
+  "lon": -87.91795,
+  "coord_basis": "OSM building way 397175677 (centre 43.03831, -87.91818, which includes the west wing of 2000); point moved 20 m east to the 1928 tower [estimated]",
+  "year": 1928,
+  "demolished": null,
+  "height_m": 83.5,
+  "top_m": 83.5,
+  "storeys": 25,
+  "plan": {
+   "ew_m": 60,
+   "ns_m": 60,
+   "shape": "four-storey base filling the east part of the half block, set-back tower above",
+   "note": "height 274 ft / 83.5 m and 25 storeys sourced (Wikipedia, OSM). Base of 4 storeys and setbacks at the 6th and 20th floors sourced (Wisconsin Historical Society via search); footprint of the 1928 building ESTIMATED from the OSM outline less the 2000 wing (the 1951 air photo shows a car park on the 6th Street side)."
+  },
+  "description": "Holabird & Roche, opened 1928: the largest hotel in Milwaukee. Four-storey limestone-clad base, brick tower in three stages with setbacks at the 6th and 20th floors, carved limestone panels at the corners and cornices. One block north-east of the North Shore terminal: the tallest thing beside the train as it came off the viaduct. The 400 ft television mast on the roof dates from 1953 and must NOT be modelled.",
+  "side_of_track": "east",
+  "distance_m": 150,
+  "confidence": 4,
+  "sources": [
+   "https://en.wikipedia.org/wiki/Hilton_Milwaukee_City_Center",
+   "https://wisconsinhistory.org/Records/Property/HI41850",
+   "https://www.openstreetmap.org/way/397175677"
+  ],
+  "tiers": [
+   {
+    "from_m": 0,
+    "to_m": 22,
+    "ew_m": 60,
+    "ns_m": 60,
+    "offset_east_m": 0,
+    "offset_south_m": 0,
+    "shape": "box",
+    "note": "limestone base to the 6th-floor setback [height estimated]"
+   },
+   {
+    "from_m": 22,
+    "to_m": 68,
+    "ew_m": 46,
+    "ns_m": 40,
+    "offset_east_m": 0,
+    "offset_south_m": 0,
+    "shape": "box",
+    "note": "main shaft to the 20th-floor setback [plan estimated]"
+   },
+   {
+    "from_m": 68,
+    "to_m": 83.5,
+    "ew_m": 34,
+    "ns_m": 28,
+    "offset_east_m": 0,
+    "offset_south_m": 0,
+    "shape": "box",
+    "note": "top stage to 274 ft (sourced)"
+   }
+  ],
+  "colours": {
+   "walls": [
+    0.54,
+    0.38,
+    0.3
+   ],
+   "crown": [
+    0.54,
+    0.38,
+    0.3
+   ],
+   "note": "Brick (colour not given in the sources read; red-brown assumed) over a grey limestone base."
+  },
+  "lit_at_night": "Not known. A roof sign is likely but was not verified."
+ },
+ {
+  "rank": 4,
+  "name": "Wisconsin Tower (Mariner Tower until 1939)",
+  "name_today": "Wisconsin Tower (condominiums)",
+  "address": "606 W Wisconsin Ave, Milwaukee WI",
+  "lat": 43.03914,
+  "lon": -87.91929,
+  "coord_basis": "OSM building way 397811675 (bbox centre)",
+  "year": 1930,
+  "demolished": null,
+  "height_m": 74.7,
+  "top_m": 85.4,
+  "storeys": 22,
+  "plan": {
+   "ew_m": 20,
+   "ns_m": 46,
+   "shape": "slender slab, long axis N-S, stepped top with a steel mast",
+   "note": "plan from OSM bbox. 280 ft / 85.4 m to the top of the rooftop steel tower, which is about 35 ft of that (Wikipedia), so roof about 245 ft / 74.7 m. Setback levels ESTIMATED."
+  },
+  "description": "Art Deco office tower of 1929-30 at 6th and Wisconsin, one block north of the terminal, 22 storeys. Light stone-coloured shaft with stepped upper floors and a steel mast on the roof that was built glazed as an aircraft beacon. With the Schroeder it frames the view up 6th Street from the viaduct.",
+  "side_of_track": "west",
+  "distance_m": 220,
+  "confidence": 4,
+  "sources": [
+   "https://en.wikipedia.org/wiki/Wisconsin_Tower",
+   "https://en.wikipedia.org/wiki/List_of_tallest_buildings_in_Milwaukee",
+   "https://www.openstreetmap.org/way/397811675"
+  ],
+  "tiers": [
+   {
+    "from_m": 0,
+    "to_m": 62,
+    "ew_m": 20,
+    "ns_m": 46,
+    "offset_east_m": 0,
+    "offset_south_m": 0,
+    "shape": "box",
+    "note": "shaft [setback level estimated]"
+   },
+   {
+    "from_m": 62,
+    "to_m": 70,
+    "ew_m": 17,
+    "ns_m": 36,
+    "offset_east_m": 0,
+    "offset_south_m": 0,
+    "shape": "box",
+    "note": "first setback [estimated]"
+   },
+   {
+    "from_m": 70,
+    "to_m": 74.7,
+    "ew_m": 12,
+    "ns_m": 20,
+    "offset_east_m": 0,
+    "offset_south_m": 0,
+    "shape": "box",
+    "note": "penthouse to the roof at about 245 ft"
+   },
+   {
+    "from_m": 74.7,
+    "to_m": 85.4,
+    "ew_m": 4,
+    "ns_m": 4,
+    "offset_east_m": 0,
+    "offset_south_m": 0,
+    "shape": "spire",
+    "note": "steel beacon mast, about 35 ft (sourced), to 280 ft"
+   }
+  ],
+  "colours": {
+   "walls": [
+    0.76,
+    0.73,
+    0.66
+   ],
+   "crown": [
+    0.55,
+    0.56,
+    0.56
+   ],
+   "note": "Light grey-buff stone/terra cotta (Wikipedia names Bedford stone only for the architects' similar buildings); mast grey steel."
+  },
+  "lit_at_night": "Not verified for 1950. The rooftop mast was built as a glazed aircraft beacon (Wikipedia)."
+ },
+ {
+  "rank": 5,
+  "name": "St. Stanislaus Church",
+  "name_today": "St. Stanislaus Oratory",
+  "address": "524 W Historic Mitchell St (NW corner S 5th St), Milwaukee WI",
+  "lat": 43.01252,
+  "lon": -87.91725,
+  "coord_basis": "OSM building way 1301083188 (bbox centre)",
+  "year": 1873,
+  "demolished": null,
+  "height_m": 15,
+  "top_m": 47,
+  "storeys": 1,
+  "plan": {
+   "ew_m": 48,
+   "ns_m": 24,
+   "shape": "nave E-W, twin-towered front on South 5th Street (east end)",
+   "note": "plan from OSM bbox; the 1951 air photo shows the two towers at the east end. Tower height NOT FOUND (one unverified web snippet says 135 ft): 47 m ESTIMATED (general proportions only, not measured). The gilded domes date from the remodelling of about 1960-62 (domes rebuilt in aluminium-covered steel and gold leaf): in 1950 the towers carried the ORIGINAL cupolas, modelled as weathered copper."
+  },
+  "description": "Mother church of Milwaukee's Poles (Leonard Schmidtner, 1872-73): a brick church with two tall towers ending in domed cupolas, facing the North Shore tracks across South 5th Street at the Mitchell Street stop. Every train stopped beside it.",
+  "side_of_track": "west",
+  "distance_m": 40,
+  "confidence": 3,
+  "sources": [
+   "https://en.wikipedia.org/wiki/St._Stanislaus_Catholic_Church_(Milwaukee)",
+   "https://www.institute-christ-king.org/milwaukee-about",
+   "https://www.openstreetmap.org/way/1301083188",
+   "https://lio.milwaukeecountywi.gov/imagery/rest/services/aerial/aerial_1951/ImageServer"
+  ],
+  "tiers": [
+   {
+    "from_m": 0,
+    "to_m": 15,
+    "ew_m": 40,
+    "ns_m": 22,
+    "offset_east_m": -4,
+    "offset_south_m": 0,
+    "shape": "box",
+    "note": "nave [height estimated]"
+   },
+   {
+    "from_m": 0,
+    "to_m": 30,
+    "ew_m": 6.5,
+    "ns_m": 6.5,
+    "offset_east_m": 20.5,
+    "offset_south_m": -8,
+    "shape": "box",
+    "note": "north tower [height estimated]"
+   },
+   {
+    "from_m": 0,
+    "to_m": 30,
+    "ew_m": 6.5,
+    "ns_m": 6.5,
+    "offset_east_m": 20.5,
+    "offset_south_m": 8,
+    "shape": "box",
+    "note": "south tower [height estimated]"
+   },
+   {
+    "from_m": 15,
+    "to_m": 21,
+    "ew_m": 40,
+    "ns_m": 22,
+    "offset_east_m": -4,
+    "offset_south_m": 0,
+    "shape": "pyramid",
+    "note": "nave roof [estimated]"
+   },
+   {
+    "from_m": 30,
+    "to_m": 40,
+    "ew_m": 6,
+    "ns_m": 6,
+    "offset_east_m": 20.5,
+    "offset_south_m": -8,
+    "shape": "octagon",
+    "note": "north belfry [estimated]"
+   },
+   {
+    "from_m": 30,
+    "to_m": 40,
+    "ew_m": 6,
+    "ns_m": 6,
+    "offset_east_m": 20.5,
+    "offset_south_m": 8,
+    "shape": "octagon",
+    "note": "south belfry [estimated]"
+   },
+   {
+    "from_m": 40,
+    "to_m": 47,
+    "ew_m": 5.5,
+    "ns_m": 5.5,
+    "offset_east_m": 20.5,
+    "offset_south_m": -8,
+    "shape": "dome",
+    "note": "north cupola [estimated]"
+   },
+   {
+    "from_m": 40,
+    "to_m": 47,
+    "ew_m": 5.5,
+    "ns_m": 5.5,
+    "offset_east_m": 20.5,
+    "offset_south_m": 8,
+    "shape": "dome",
+    "note": "south cupola [estimated]"
+   }
+  ],
+  "colours": {
+   "walls": [
+    0.79,
+    0.72,
+    0.54
+   ],
+   "crown": [
+    0.38,
+    0.5,
+    0.44
+   ],
+   "note": "Cream City brick assumed (Wikipedia says only \"brick\"); cupolas weathered copper in 1950, NOT the present gold."
+  },
+  "lit_at_night": "Not known."
+ },
+ {
+  "rank": 6,
+  "name": "North Shore Line Milwaukee terminal (6th and Michigan)",
+  "name_today": "site of the office building at 501 W Michigan St",
+  "address": "SE corner N 6th St and W Michigan St, Milwaukee WI",
+  "lat": 43.03722,
+  "lon": -87.91862,
+  "coord_basis": "measured on the Milwaukee County 1951 air photo (georeferenced to about 5 m)",
+  "year": 1920,
+  "demolished": 1964,
+  "height_m": 10,
+  "top_m": 10,
+  "storeys": 2,
+  "plan": {
+   "ew_m": 36,
+   "ns_m": 33,
+   "shape": "square head house on the street corner; platform sheds run 90 m south behind it to Clybourn St",
+   "note": "plan measured on the 1951 air photo: head house 36 x 33 m; platform canopies 30 x 88 m south of it (43.03707 to 43.03628) over the stub tracks; a separate building 25 x 47 m (Merchandise Despatch, probable) on the east side at 43.0364, -87.91835. Opened 15 Sept 1920 (sourced in the route research). Storeys, heights, materials and the demolition year are ESTIMATED / not verified. NOTE: the head house stands across the end of the stub tracks (the last centre-line point is inside it), so it must be exempt from the track-clearance push, or the track must end at the back wall; the canopies are not given as tiers for the same reason."
+  },
+  "description": "The railway's own downtown terminal: a low flat-roofed head house on the corner with the main entrance and neon signs on 6th and Michigan, a concourse behind and four or five stub tracks under canopies running south to Clybourn Street, where the trains cross the intersection on to the viaduct. Freight (Merchandise Despatch) house on the east side of the tracks. Described from the 1951 and 1956 air photos and photo captions; no measured drawing found.",
+  "side_of_track": "east",
+  "distance_m": 10,
+  "confidence": 2,
+  "sources": [
+   "https://lio.milwaukeecountywi.gov/imagery/rest/services/aerial/aerial_1951/ImageServer",
+   "https://lio.milwaukeecountywi.gov/imagery/rest/services/aerial/aerial_1956/ImageServer",
+   "https://urbanmilwaukee.com/business/chicago-north-shore-and-milwaukee-railroad/"
+  ],
+  "tiers": [
+   {
+    "from_m": 0,
+    "to_m": 10,
+    "ew_m": 36,
+    "ns_m": 33,
+    "offset_east_m": 0,
+    "offset_south_m": 0,
+    "shape": "box",
+    "note": "head house, two storeys [height estimated]"
+   },
+   {
+    "from_m": 0,
+    "to_m": 8,
+    "ew_m": 25,
+    "ns_m": 47,
+    "offset_east_m": 23,
+    "offset_south_m": 88,
+    "shape": "box",
+    "note": "freight house east of the platform tracks, from the 1951 air photo [height estimated]"
+   }
+  ],
+  "colours": {
+   "walls": [
+    0.7,
+    0.62,
+    0.5
+   ],
+   "crown": [
+    0.7,
+    0.62,
+    0.5
+   ],
+   "note": "ESTIMATED (buff brick / terra cotta); no colour source found."
+  },
+  "lit_at_night": "Neon signs at the main entrance (company photo of 1931 cited in the route research); nothing else known."
+ },
+ {
+  "rank": 7,
+  "name": "Nash Motors (Nash-Kelvinator) main plant",
+  "name_today": "site cleared (later American Motors / Chrysler engine plant, demolished about 1990)",
+  "address": "5626 25th Ave, between 52nd and 60th St, Kenosha WI",
+  "lat": 42.5845,
+  "lon": -87.8422,
+  "coord_basis": "point on the railway in the middle of the works; blocks placed from the 1958 USGS map (Kenosha sheet, scan 500707), good to about 20 m",
+  "year": 1902,
+  "demolished": 1990,
+  "height_m": 16,
+  "top_m": 55,
+  "storeys": 4,
+  "plan": {
+   "ew_m": 760,
+   "ns_m": 1000,
+   "shape": "factory blocks on both sides of the track for 800 m, from 60th St to north of 52nd St",
+   "note": "Block outlines from the hatched areas of the 1958 map: west of the track a north block along 52nd St and an L round a yard along 60th St; east of the track a continuous strip 140 m wide from 60th to 52nd St, a block north of 52nd St and a block running south-east to 26th Ave. \"Low cream and red brick buildings connected by covered arcades, spread over eight square blocks\" (guidebook text via search); a water tower with the Nash name is on an early-1950s air view. Year = first Jeffery plant (1902; Nash from 1916). Building heights, the chimney and the water tank (height AND position) are ESTIMATED. Body-plant extensions announced in 1950 (Building 45, at 52nd St) may be later than June 1950."
+  },
+  "description": "The largest thing the train passed in Wisconsin: the Nash car works, a continuous mass of cream and red brick factory buildings of one to four storeys with saw-tooth and monitor roofs, through the middle of which the double track ran for half a mile between 60th and 52nd streets, with sidings on both sides.",
+  "side_of_track": "both",
+  "distance_m": 0,
+  "confidence": 3,
+  "sources": [
+   "https://prd-tnm.s3.amazonaws.com/StagedProducts/Maps/HistoricalTopo/GeoTIFF/WI/WI_Kenosha_500707_1958_24000_geo.tif",
+   "https://www.waymarking.com/waymarks/wm5G2Y_Nash_Kelvinator_Plant_Kenosha_WI",
+   "https://search.library.wisc.edu/digital/AKenoshaLocHist3"
+  ],
+  "tiers": [
+   {
+    "from_m": 0,
+    "to_m": 16,
+    "ew_m": 245,
+    "ns_m": 130,
+    "offset_east_m": -147,
+    "offset_south_m": -311,
+    "shape": "box",
+    "note": "west side, block along 52nd St [height estimated]"
+   },
+   {
+    "from_m": 0,
+    "to_m": 12,
+    "ew_m": 80,
+    "ns_m": 200,
+    "offset_east_m": -229,
+    "offset_south_m": 145,
+    "shape": "box",
+    "note": "west side, arm on 30th Ave [height estimated]"
+   },
+   {
+    "from_m": 0,
+    "to_m": 16,
+    "ew_m": 240,
+    "ns_m": 100,
+    "offset_east_m": -147,
+    "offset_south_m": 345,
+    "shape": "box",
+    "note": "west side, block along 60th St [height estimated]"
+   },
+   {
+    "from_m": 0,
+    "to_m": 18,
+    "ew_m": 140,
+    "ns_m": 780,
+    "offset_east_m": 92,
+    "offset_south_m": -17,
+    "shape": "box",
+    "note": "east side, strip beside the track from 60th to 52nd St [height estimated]"
+   },
+   {
+    "from_m": 0,
+    "to_m": 12,
+    "ew_m": 110,
+    "ns_m": 200,
+    "offset_east_m": 82,
+    "offset_south_m": -523,
+    "shape": "box",
+    "note": "east side, block north of 52nd St [height estimated]"
+   },
+   {
+    "from_m": 0,
+    "to_m": 14,
+    "ew_m": 240,
+    "ns_m": 200,
+    "offset_east_m": 295,
+    "offset_south_m": 256,
+    "shape": "box",
+    "note": "east side, block towards 26th Ave and 60th St [height estimated]"
+   },
+   {
+    "from_m": 0,
+    "to_m": 30,
+    "ew_m": 3,
+    "ns_m": 3,
+    "offset_east_m": -147,
+    "offset_south_m": -230,
+    "shape": "box",
+    "note": "water-tower legs [position and height estimated]"
+   },
+   {
+    "from_m": 0,
+    "to_m": 55,
+    "ew_m": 4.5,
+    "ns_m": 4.5,
+    "offset_east_m": -180,
+    "offset_south_m": -300,
+    "shape": "cylinder",
+    "note": "power-house chimney [position and height estimated]"
+   },
+   {
+    "from_m": 30,
+    "to_m": 40,
+    "ew_m": 10,
+    "ns_m": 10,
+    "offset_east_m": -147,
+    "offset_south_m": -230,
+    "shape": "cylinder",
+    "note": "water tank with the Nash name [position and height estimated]"
+   }
+  ],
+  "colours": {
+   "walls": [
+    0.72,
+    0.58,
+    0.45
+   ],
+   "crown": [
+    0.66,
+    0.6,
+    0.52
+   ],
+   "note": "Cream and red brick (guidebook text via search): one mixed tone."
+  },
+  "lit_at_night": "Not known."
+ },
+ {
+  "rank": 8,
+  "name": "Allen-Bradley Co. works (1950 state, before the 1962 clock tower)",
+  "name_today": "Rockwell Automation headquarters (older part)",
+  "address": "S 2nd St at W Greenfield Ave, Milwaukee WI",
+  "lat": 43.018,
+  "lon": -87.9121,
+  "coord_basis": "main block located on the Milwaukee County 1951 air photo (about 20 m); the 1962 clock tower (OSM node 1099272485) is 75 m to the north-west and is NOT part of this entry",
+  "year": 1927,
+  "demolished": null,
+  "height_m": 36,
+  "top_m": 49,
+  "storeys": 8,
+  "plan": {
+   "ew_m": 45,
+   "ns_m": 77,
+   "shape": "tall multi-storey factory block north of Greenfield Avenue between S 1st and S 2nd St, lower buildings around it",
+   "note": "First building 1919, additions 1927, 1943, 1948 (EMKE / Wikipedia via search). The 1951 air photo shows one very tall block about 45 x 77 m with a small tower on its north-west corner. Storeys and roof height ESTIMATED. Secondary sources say that before 1962 a lower clock tower stood on another Allen-Bradley building with its clock 160 ft above the street; its date was NOT FOUND, so the corner tower is probable, not certain, for June 1950. The four-faced tower of 1962 must NOT be modelled."
+  },
+  "description": "Electrical-controls works filling the blocks north of Greenfield Avenue 390 m east of the Greenfield Avenue stop: a high flat-roofed daylight factory with rows of large steel windows, by far the largest building on the near south side, with lower shops to the south and east.",
+  "side_of_track": "east",
+  "distance_m": 390,
+  "confidence": 3,
+  "sources": [
+   "https://en.wikipedia.org/wiki/Rockwell_Automation_Headquarters_and_Allen-Bradley_Clock_Tower",
+   "https://emke.uwm.edu/entry/allen-bradley-clock-tower/",
+   "https://lio.milwaukeecountywi.gov/imagery/rest/services/aerial/aerial_1951/ImageServer"
+  ],
+  "tiers": [
+   {
+    "from_m": 0,
+    "to_m": 36,
+    "ew_m": 45,
+    "ns_m": 77,
+    "offset_east_m": 0,
+    "offset_south_m": 0,
+    "shape": "box",
+    "note": "main block [height estimated]"
+   },
+   {
+    "from_m": 0,
+    "to_m": 18,
+    "ew_m": 70,
+    "ns_m": 40,
+    "offset_east_m": 10,
+    "offset_south_m": 58,
+    "shape": "box",
+    "note": "lower buildings towards Greenfield Avenue [estimated]"
+   },
+   {
+    "from_m": 36,
+    "to_m": 49,
+    "ew_m": 9,
+    "ns_m": 9,
+    "offset_east_m": -18,
+    "offset_south_m": -34,
+    "shape": "box",
+    "note": "corner (clock) tower to about 160 ft [probable; see plan.note]"
+   }
+  ],
+  "colours": {
+   "walls": [
+    0.7,
+    0.6,
+    0.46
+   ],
+   "crown": [
+    0.7,
+    0.6,
+    0.46
+   ],
+   "note": "ESTIMATED buff-brown brick and concrete."
+  },
+  "lit_at_night": "Not known."
+ },
+ {
+  "rank": 9,
+  "name": "Milwaukee County Courthouse",
+  "name_today": "Milwaukee County Courthouse",
+  "address": "901 N 9th St, Milwaukee WI",
+  "lat": 43.04157,
+  "lon": -87.92383,
+  "coord_basis": "OSM building way 664446057 (bbox centre)",
+  "year": 1931,
+  "demolished": null,
+  "height_m": 46,
+  "top_m": 53,
+  "storeys": 11,
+  "plan": {
+   "ew_m": 65,
+   "ns_m": 134,
+   "shape": "massive rectangular block, long axis N-S, main front to the east",
+   "note": "plan from OSM bbox; 174 ft / 53 m and 11 storeys sourced (Wikipedia); attic setback ESTIMATED. Stands on the crown of a hill."
+  },
+  "description": "Albert Randolph Ross, built 1929-31: an 11-storey neoclassical mass faced in Bedford limestone with a giant Corinthian colonnade along the upper storeys and a set-back attic. On high ground 640 m north-west of the terminal; from the viaduct it is the broad pale block left of the Wisconsin Tower.",
+  "side_of_track": "west",
+  "distance_m": 640,
+  "confidence": 4,
+  "sources": [
+   "https://en.wikipedia.org/wiki/Milwaukee_County_Courthouse",
+   "https://www.openstreetmap.org/way/664446057"
+  ],
+  "tiers": [
+   {
+    "from_m": 0,
+    "to_m": 46,
+    "ew_m": 65,
+    "ns_m": 134,
+    "offset_east_m": 0,
+    "offset_south_m": 0,
+    "shape": "box",
+    "note": "main block [cornice height estimated]"
+   },
+   {
+    "from_m": 46,
+    "to_m": 53,
+    "ew_m": 50,
+    "ns_m": 118,
+    "offset_east_m": 0,
+    "offset_south_m": 0,
+    "shape": "box",
+    "note": "set-back attic to 174 ft (sourced)"
+   }
+  ],
+  "colours": {
+   "walls": [
+    0.74,
+    0.72,
+    0.66
+   ],
+   "crown": [
+    0.74,
+    0.72,
+    0.66
+   ],
+   "note": "Bedford (Indiana) limestone (Wikipedia)."
+  },
+  "lit_at_night": "Not known."
+ },
+ {
+  "rank": 10,
+  "name": "Wisconsin Gas Building (Milwaukee Gas Light Co.)",
+  "name_today": "Wisconsin Gas Building",
+  "address": "626 E Wisconsin Ave, Milwaukee WI",
+  "lat": 43.03925,
+  "lon": -87.9032,
+  "coord_basis": "OSM building way 51865530 (bbox centre)",
+  "year": 1930,
+  "demolished": null,
+  "height_m": 76.2,
+  "top_m": 76.2,
+  "storeys": 20,
+  "plan": {
+   "ew_m": 39,
+   "ns_m": 39,
+   "shape": "square stepped Art Deco tower",
+   "note": "plan from OSM bbox. 250 ft / 76.2 m and 20 storeys sourced (Wikipedia); the OSM tag of 271 ft includes the 21 ft weather flame, which was added in 1956 and must NOT be modelled. Setback levels ESTIMATED."
+  },
+  "description": "Eschweiler & Eschweiler, 1930: a stepped Art Deco tower whose materials grade from dark at the base (granite, dark brick) to light cream brick at the crown, with copper spandrels. In June 1950 the top was a plain stepped crown without the flame. 1.3 km east of the terminal; seen from the viaduct to the right of City Hall.",
+  "side_of_track": "east",
+  "distance_m": 1280,
+  "confidence": 4,
+  "sources": [
+   "https://en.wikipedia.org/wiki/Wisconsin_Gas_Building",
+   "https://www.openstreetmap.org/way/51865530"
+  ],
+  "tiers": [
+   {
+    "from_m": 0,
+    "to_m": 40,
+    "ew_m": 39,
+    "ns_m": 39,
+    "offset_east_m": 0,
+    "offset_south_m": 0,
+    "shape": "box",
+    "note": "lower block [setback level estimated]"
+   },
+   {
+    "from_m": 40,
+    "to_m": 58,
+    "ew_m": 30,
+    "ns_m": 30,
+    "offset_east_m": 0,
+    "offset_south_m": 0,
+    "shape": "box",
+    "note": "first setback [estimated]"
+   },
+   {
+    "from_m": 58,
+    "to_m": 70,
+    "ew_m": 22,
+    "ns_m": 22,
+    "offset_east_m": 0,
+    "offset_south_m": 0,
+    "shape": "box",
+    "note": "second setback [estimated]"
+   },
+   {
+    "from_m": 70,
+    "to_m": 76.2,
+    "ew_m": 13,
+    "ns_m": 13,
+    "offset_east_m": 0,
+    "offset_south_m": 0,
+    "shape": "box",
+    "note": "crown to 250 ft (sourced); no flame in 1950"
+   }
+  ],
+  "colours": {
+   "walls": [
+    0.62,
+    0.46,
+    0.36
+   ],
+   "crown": [
+    0.8,
+    0.74,
+    0.58
+   ],
+   "note": "Graded dark to light (Wikipedia): mid red-brown brick for the shaft, Cream City brick at the crown."
+  },
+  "lit_at_night": "Not known for 1950; the weather-flame beacon dates from 1956."
+ },
+ {
+  "rank": 11,
+  "name": "Milwaukee Road Union Depot (Everett Street depot) and clock tower",
+  "name_today": "site redeveloped (depot razed 1966)",
+  "address": "W Everett St between N 3rd and N 4th St, Milwaukee WI",
+  "lat": 43.03666,
+  "lon": -87.91533,
+  "coord_basis": "measured on the Milwaukee County 1951 air photo (Wikipedia coordinates 43.03639, -87.91444 are about 75 m east)",
+  "year": 1886,
+  "demolished": 1966,
+  "height_m": 14,
+  "top_m": 42.7,
+  "storeys": 3,
+  "plan": {
+   "ew_m": 100,
+   "ns_m": 27,
+   "shape": "long E-W head house facing a park to the north, central clock tower on the north front, train shed along the south side",
+   "note": "plan from the 1951 air photo: head house 100 x 27 m; train shed about 168 x 30 m south of it (centre 43.03638, -87.91535). Tower 140 ft / 42.7 m (Wikipedia). Wikipedia says the tower was lowered \"in the 1950s\" (year not found); the 1951 photo still shows a tall tower with a pointed top, so the full height is modelled for June 1950. Eaves and ridge heights ESTIMATED."
+  },
+  "description": "E. Townsend Mix, 1886: a three-storey station in a mix of Gothic, Queen Anne and Romanesque, with steep dormered roofs, stone-arched entrances and a 140 ft clock tower rising from the middle of the north front; iron train shed on the south side with the Milwaukee Road tracks curving in from the west under the 6th Street viaduct. 250 m east of the North Shore terminal and directly in view from the north end of the viaduct. Closed 1965, razed 1966.",
+  "side_of_track": "east",
+  "distance_m": 280,
+  "confidence": 3,
+  "sources": [
+   "https://en.wikipedia.org/wiki/Everett_Street_Depot",
+   "https://lio.milwaukeecountywi.gov/imagery/rest/services/aerial/aerial_1951/ImageServer"
+  ],
+  "tiers": [
+   {
+    "from_m": 0,
+    "to_m": 14,
+    "ew_m": 100,
+    "ns_m": 24,
+    "offset_east_m": 0,
+    "offset_south_m": 0,
+    "shape": "box",
+    "note": "head house to the eaves [estimated]"
+   },
+   {
+    "from_m": 0,
+    "to_m": 30,
+    "ew_m": 8,
+    "ns_m": 8,
+    "offset_east_m": 4,
+    "offset_south_m": -12,
+    "shape": "box",
+    "note": "clock tower shaft on the north front [position from the 1951 photo; stage height estimated]"
+   },
+   {
+    "from_m": 0,
+    "to_m": 9,
+    "ew_m": 168,
+    "ns_m": 30,
+    "offset_east_m": 0,
+    "offset_south_m": 31,
+    "shape": "box",
+    "note": "train shed, from the 1951 air photo [height estimated]"
+   },
+   {
+    "from_m": 14,
+    "to_m": 20,
+    "ew_m": 100,
+    "ns_m": 24,
+    "offset_east_m": 0,
+    "offset_south_m": 0,
+    "shape": "pyramid",
+    "note": "steep roofs, modelled as a hipped solid [estimated]"
+   },
+   {
+    "from_m": 30,
+    "to_m": 42.7,
+    "ew_m": 8,
+    "ns_m": 8,
+    "offset_east_m": 4,
+    "offset_south_m": -12,
+    "shape": "spire",
+    "note": "tower roof to 140 ft (sourced)"
+   }
+  ],
+  "colours": {
+   "walls": [
+    0.54,
+    0.45,
+    0.36
+   ],
+   "crown": [
+    0.3,
+    0.31,
+    0.33
+   ],
+   "note": "ESTIMATED: soot-darkened brick with stone trim (the sources read give no colour); roofs dark slate."
+  },
+  "lit_at_night": "Not known."
+ },
+ {
+  "rank": 12,
+  "name": "Town of Lake Water Tower and Municipal Building",
+  "name_today": "Robert A. Anderson Municipal Building",
+  "address": "4001 S 6th St, Milwaukee WI",
+  "lat": 42.97205,
+  "lon": -87.9201,
+  "coord_basis": "OSM building way 663961974 (bbox centre)",
+  "year": 1938,
+  "demolished": null,
+  "height_m": 8,
+  "top_m": 38,
+  "storeys": 9,
+  "plan": {
+   "ew_m": 41,
+   "ns_m": 41,
+   "shape": "low office base with a broad tower rising from it, domed top",
+   "note": "plan from OSM bbox; the tower is about 19-20 m across on the 1951 air photo. Built 1938-40 as a WPA project (Wisconsin Historical Society: 1938); \"nine-storey unpainted concrete tower with domed top\" holding a one-million-gallon steel tank (search summary of SAH Archipedia). Height in metres NOT FOUND: 38 m ESTIMATED."
+  },
+  "description": "Art Deco town hall and water tower in one, of unpainted concrete, built for the Town of Lake (annexed by Milwaukee in 1954): two-storey offices round the foot of a massive tower with a shallow dome. It stands alone on open ground on the west side of 6th Street at Norwich Street, 100 m from the train where the line runs in the 6th Street cut, and was the landmark of the approach to Milwaukee.",
+  "side_of_track": "west",
+  "distance_m": 100,
+  "confidence": 3,
+  "sources": [
+   "https://sah-archipedia.org/buildings/WI-01-MI75",
+   "https://wisconsinhistory.org/Records/Property/HI109581",
+   "https://www.hmdb.org/m.asp?m=49613",
+   "https://www.openstreetmap.org/way/663961974"
+  ],
+  "tiers": [
+   {
+    "from_m": 0,
+    "to_m": 8,
+    "ew_m": 41,
+    "ns_m": 30,
+    "offset_east_m": 0,
+    "offset_south_m": 0,
+    "shape": "box",
+    "note": "office base [height estimated]"
+   },
+   {
+    "from_m": 0,
+    "to_m": 33,
+    "ew_m": 19,
+    "ns_m": 19,
+    "offset_east_m": 0,
+    "offset_south_m": 0,
+    "shape": "octagon",
+    "note": "tower shaft [height estimated]"
+   },
+   {
+    "from_m": 33,
+    "to_m": 38,
+    "ew_m": 19,
+    "ns_m": 19,
+    "offset_east_m": 0,
+    "offset_south_m": 0,
+    "shape": "dome",
+    "note": "domed top [estimated]"
+   }
+  ],
+  "colours": {
+   "walls": [
+    0.72,
+    0.71,
+    0.67
+   ],
+   "crown": [
+    0.72,
+    0.71,
+    0.67
+   ],
+   "note": "Unpainted concrete (SAH Archipedia via search)."
+  },
+  "lit_at_night": "Not known."
+ },
+ {
+  "rank": 13,
+  "name": "Church of the Gesu (Marquette University)",
+  "name_today": "Church of the Gesu",
+  "address": "1145 W Wisconsin Ave, Milwaukee WI",
+  "lat": 43.03805,
+  "lon": -87.92723,
+  "coord_basis": "OSM building way 662655847 (bbox centre); towers are OSM nodes 6203773036 / 6203773037 at the north (Wisconsin Avenue) end",
+  "year": 1894,
+  "demolished": null,
+  "height_m": 24,
+  "top_m": 76.2,
+  "storeys": 1,
+  "plan": {
+   "ew_m": 40,
+   "ns_m": 105,
+   "shape": "long nave N-S, entrance front with two unequal spires at the north end on Wisconsin Avenue",
+   "note": "plan from OSM bbox. West tower 250 ft / 76.2 m (National Register survey, via search); east tower lower, given as 213 to 225 ft in secondary sources (215 ft used). Nave heights ESTIMATED."
+  },
+  "description": "H. C. Koch, 1893-94, French Gothic: a grey stone church with a rose-window front between two spires of unequal height, the taller on the west. 700 m west of the terminal on the south side of Wisconsin Avenue; the twin spires stand clear to the north-west from the viaduct.",
+  "side_of_track": "west",
+  "distance_m": 700,
+  "confidence": 3,
+  "sources": [
+   "https://en.wikipedia.org/wiki/Gesu_Church_(Milwaukee,_Wisconsin)",
+   "https://npgallery.nps.gov/NRHP/GetAsset/NRHP/86000108_text",
+   "https://www.openstreetmap.org/way/662655847"
+  ],
+  "tiers": [
+   {
+    "from_m": 0,
+    "to_m": 24,
+    "ew_m": 34,
+    "ns_m": 95,
+    "offset_east_m": 0,
+    "offset_south_m": 5,
+    "shape": "box",
+    "note": "nave and aisles [height estimated]"
+   },
+   {
+    "from_m": 0,
+    "to_m": 40,
+    "ew_m": 9,
+    "ns_m": 9,
+    "offset_east_m": -11,
+    "offset_south_m": -46,
+    "shape": "box",
+    "note": "west tower [stage height estimated]"
+   },
+   {
+    "from_m": 0,
+    "to_m": 36,
+    "ew_m": 9,
+    "ns_m": 9,
+    "offset_east_m": 11,
+    "offset_south_m": -46,
+    "shape": "box",
+    "note": "east tower [stage height estimated]"
+   },
+   {
+    "from_m": 24,
+    "to_m": 33,
+    "ew_m": 34,
+    "ns_m": 95,
+    "offset_east_m": 0,
+    "offset_south_m": 5,
+    "shape": "pyramid",
+    "note": "nave roof, modelled as a hipped solid [estimated]"
+   },
+   {
+    "from_m": 36,
+    "to_m": 65.5,
+    "ew_m": 9,
+    "ns_m": 9,
+    "offset_east_m": 11,
+    "offset_south_m": -46,
+    "shape": "spire",
+    "note": "east spire, about 215 ft (secondary sources, 213-225 ft)"
+   },
+   {
+    "from_m": 40,
+    "to_m": 76.2,
+    "ew_m": 9,
+    "ns_m": 9,
+    "offset_east_m": -11,
+    "offset_south_m": -46,
+    "shape": "spire",
+    "note": "west spire to 250 ft (sourced)"
+   }
+  ],
+  "colours": {
+   "walls": [
+    0.66,
+    0.65,
+    0.62
+   ],
+   "crown": [
+    0.32,
+    0.34,
+    0.36
+   ],
+   "note": "Grey stone (material not named in the sources read); roofs and spires dark slate/metal [estimated]."
+  },
+  "lit_at_night": "Not known."
+ },
+ {
+  "rank": 14,
+  "name": "North Shore Line Harrison Street shops",
+  "name_today": "site of a school (shops razed about 1968)",
+  "address": "S 5th St at W Harrison Ave, Milwaukee WI",
+  "lat": 42.99656,
+  "lon": -87.91636,
+  "coord_basis": "measured on the Milwaukee County 1951 air photo",
+  "year": null,
+  "demolished": 1968,
+  "height_m": 9,
+  "top_m": 9,
+  "storeys": 1,
+  "plan": {
+   "ew_m": 88,
+   "ns_m": 40,
+   "shape": "long E-W car shop with a parallel annex on its north side; smaller buildings along Harrison Avenue",
+   "note": "plan from the 1951 air photo: main shop 88 x 24 m, annex 63 x 14 m against its north side, a 51 x 16 m building 60 m further north (Merchandise Despatch house, probable). Year built NOT FOUND (year is null; the line reached Milwaukee in 1908; the shops are on the 1951 air photo). \"Shops building torn down around 1968\" (Trolley Dodger, from the route research). Heights and materials ESTIMATED."
+  },
+  "description": "The railway's Milwaukee car shop and yard on the north bank of the Kinnickinnic River, east of the main tracks where they curve off the river bridge into South 5th Street; about ten yard tracks fan out beside it. The Harrison Street stop is at the shop gate.",
+  "side_of_track": "east",
+  "distance_m": 70,
+  "confidence": 3,
+  "sources": [
+   "https://lio.milwaukeecountywi.gov/imagery/rest/services/aerial/aerial_1951/ImageServer",
+   "https://thetrolleydodger.com/"
+  ],
+  "tiers": [
+   {
+    "from_m": 0,
+    "to_m": 9,
+    "ew_m": 88,
+    "ns_m": 24,
+    "offset_east_m": 0,
+    "offset_south_m": 0,
+    "shape": "box",
+    "note": "main shop [height estimated]"
+   },
+   {
+    "from_m": 0,
+    "to_m": 7,
+    "ew_m": 63,
+    "ns_m": 14,
+    "offset_east_m": 9,
+    "offset_south_m": -19,
+    "shape": "box",
+    "note": "north annex [height estimated]"
+   },
+   {
+    "from_m": 0,
+    "to_m": 6,
+    "ew_m": 51,
+    "ns_m": 16,
+    "offset_east_m": -20,
+    "offset_south_m": -65,
+    "shape": "box",
+    "note": "building near Harrison Avenue [height estimated]"
+   }
+  ],
+  "colours": {
+   "walls": [
+    0.6,
+    0.32,
+    0.26
+   ],
+   "crown": [
+    0.6,
+    0.32,
+    0.26
+   ],
+   "note": "ESTIMATED red-brown brick."
+  },
+  "lit_at_night": "Not known."
+ },
+ {
+  "rank": 15,
+  "name": "North Shore Line Kenosha station",
+  "name_today": "former station, 2703 63rd St (commercial / school use)",
+  "address": "2703 63rd St, Kenosha WI",
+  "lat": 42.57725,
+  "lon": -87.8419,
+  "coord_basis": "route research (1958 USGS map \"C NS & M Station\") and OSM building way 676406649 (centre 42.57725, -87.84205, today with additions)",
+  "year": 1922,
+  "demolished": null,
+  "height_m": 4.5,
+  "top_m": 8,
+  "storeys": 1,
+  "plan": {
+   "ew_m": 12,
+   "ns_m": 28,
+   "shape": "single-storey station parallel to the track on its east side, broad hipped roof with deep eaves",
+   "note": "Built 1922, Arthur U. Gerber, \"resembles a Craftsman bungalow\" (Wisconsin Historical Society; SAH Archipedia); survives. Size of the 1922 building, heights, wall material and roof colour ESTIMATED (today's OSM outline of 38 x 59 m includes later additions)."
+  },
+  "description": "The 1922 Kenosha depot on the south side of 63rd Street, east of the tracks, where every train including the Electroliners stopped: a low bungalow-style building under a wide hipped roof, with long platforms. A twin of the Mundelein station.",
+  "side_of_track": "east",
+  "distance_m": 20,
+  "confidence": 3,
+  "sources": [
+   "https://wisconsinhistory.org/Records/Property/HI9656",
+   "https://sah-archipedia.org/buildings/WI-01-KN8",
+   "https://www.openstreetmap.org/way/676406649"
+  ],
+  "tiers": [
+   {
+    "from_m": 0,
+    "to_m": 4.5,
+    "ew_m": 12,
+    "ns_m": 28,
+    "offset_east_m": 0,
+    "offset_south_m": 0,
+    "shape": "box",
+    "note": "station building [size and height estimated]"
+   },
+   {
+    "from_m": 4.5,
+    "to_m": 8,
+    "ew_m": 16,
+    "ns_m": 32,
+    "offset_east_m": 0,
+    "offset_south_m": 0,
+    "shape": "pyramid",
+    "note": "hipped roof with deep eaves [estimated]"
+   }
+  ],
+  "colours": {
+   "walls": [
+    0.66,
+    0.56,
+    0.44
+   ],
+   "crown": [
+    0.36,
+    0.38,
+    0.34
+   ],
+   "note": "ESTIMATED (brick or stucco not established); roof dark tile [estimated]."
+  },
+  "lit_at_night": "Not known."
+ },
+ {
+  "rank": 16,
+  "name": "North Shore Line Racine station",
+  "name_today": "site of a pharmacy at Washington Ave and West Blvd",
+  "address": "Washington Ave (WI 20) at West Blvd, Racine WI",
+  "lat": 42.7195,
+  "lon": -87.8167,
+  "coord_basis": "estimate from the route research (building on the 1958 USGS map west of the track, north of Washington Avenue): probable, not certain",
+  "year": null,
+  "demolished": 1965,
+  "height_m": 5,
+  "top_m": 8,
+  "storeys": 1,
+  "plan": {
+   "ew_m": 12,
+   "ns_m": 30,
+   "shape": "single-storey station parallel to the track, waiting shelter opposite",
+   "note": "Position probable only; building date, style, size and the demolition year were NOT FOUND - all dimensions ESTIMATED. A crossing-gate tower and a Merchandise Despatch building stood at Washington Avenue (company photos cited in the route research)."
+  },
+  "description": "The West Racine station where every train called: a station building on the west side with a shelter on the east platform, beside the Washington Avenue grade crossing and its gate tower.",
+  "side_of_track": "west",
+  "distance_m": 20,
+  "confidence": 2,
+  "sources": [
+   "https://prd-tnm.s3.amazonaws.com/StagedProducts/Maps/HistoricalTopo/GeoTIFF/WI/WI_Racine%20South_800563_1958_24000_geo.tif"
+  ],
+  "tiers": [
+   {
+    "from_m": 0,
+    "to_m": 5,
+    "ew_m": 12,
+    "ns_m": 30,
+    "offset_east_m": 0,
+    "offset_south_m": 0,
+    "shape": "box",
+    "note": "station building [all estimated]"
+   },
+   {
+    "from_m": 5,
+    "to_m": 8,
+    "ew_m": 15,
+    "ns_m": 33,
+    "offset_east_m": 0,
+    "offset_south_m": 0,
+    "shape": "pyramid",
+    "note": "hipped roof [estimated]"
+   }
+  ],
+  "colours": {
+   "walls": [
+    0.66,
+    0.5,
+    0.4
+   ],
+   "crown": [
+    0.34,
+    0.33,
+    0.32
+   ],
+   "note": "ESTIMATED brick."
+  },
+  "lit_at_night": "Not known."
+ },
+ {
+  "rank": 17,
+  "name": "Public Service Building (TMER&L / Wisconsin Electric Power Co.)",
+  "name_today": "Public Service Building (We Energies)",
+  "address": "231 W Michigan St, Milwaukee WI",
+  "lat": 43.03705,
+  "lon": -87.91383,
+  "coord_basis": "OSM building way 396805693 (bbox centre)",
+  "year": 1905,
+  "demolished": null,
+  "height_m": 24,
+  "top_m": 24,
+  "storeys": 4,
+  "plan": {
+   "ew_m": 103,
+   "ns_m": 66,
+   "shape": "rectangular block covering a whole city block, two light courts",
+   "note": "plan from OSM bbox, matching the 1951 air photo; 4 storeys sourced; height ESTIMATED (tall storeys)."
+  },
+  "description": "Opened 1 January 1905 as the offices and interurban/streetcar terminal of The Milwaukee Electric Railway & Light Co.: a four-storey Beaux-Arts block with a limestone front on Michigan Street, corner pavilions and a projecting entrance pavilion; the car tracks entered the ground floor from the south. In 1950 it was still the terminal of the Milwaukee Electric interurbans (to 1951). 380 m east of the North Shore terminal, beyond the Milwaukee Road depot.",
+  "side_of_track": "east",
+  "distance_m": 400,
+  "confidence": 4,
+  "sources": [
+   "https://en.wikipedia.org/wiki/Public_Service_Building_(Milwaukee,_Wisconsin)",
+   "https://npgallery.nps.gov/NRHP/GetAsset/NRHP/98000576_text",
+   "https://www.openstreetmap.org/way/396805693"
+  ],
+  "tiers": [
+   {
+    "from_m": 0,
+    "to_m": 24,
+    "ew_m": 103,
+    "ns_m": 66,
+    "offset_east_m": 0,
+    "offset_south_m": 0,
+    "shape": "box",
+    "note": "four tall storeys [height estimated]"
+   }
+  ],
+  "colours": {
+   "walls": [
+    0.74,
+    0.71,
+    0.64
+   ],
+   "crown": [
+    0.74,
+    0.71,
+    0.64
+   ],
+   "note": "Limestone facade (search summary of the National Register text)."
+  },
+  "lit_at_night": "Not known."
+ },
+ {
+  "rank": 18,
+  "name": "L. Teweles Seed Co. warehouse",
+  "name_today": "Teweles Seed Tower apartments",
+  "address": "222 S 3rd St, Milwaukee WI",
+  "lat": 43.02873,
+  "lon": -87.91361,
+  "coord_basis": "OSM building way 663078318 (bbox centre)",
+  "year": 1918,
+  "demolished": null,
+  "height_m": 50,
+  "top_m": 50,
+  "storeys": 12,
+  "plan": {
+   "ew_m": 43,
+   "ns_m": 57,
+   "shape": "tall concrete warehouse slab with lower wings",
+   "note": "plan from OSM bbox. Built 1918 (city assessor MPROP, Wikipedia); 12 storeys (Wikipedia), 13-14 in other sources (MPROP 14). Height ESTIMATED at about 50 m. On the 1951 air photo it throws the longest shadow in Walker's Point."
+  },
+  "description": "Reinforced-concrete seed warehouse and cleaning plant of 1918, \"the tallest building on the south side\" (Wikipedia), with seed bins built into the upper floors. Stands at the south edge of the Menomonee valley 380 m east of the 6th Street viaduct: the big pale block to the right as the train climbs on to the viaduct northbound.",
+  "side_of_track": "east",
+  "distance_m": 370,
+  "confidence": 3,
+  "sources": [
+   "https://en.wikipedia.org/wiki/L._Teweles_Seed_Co.",
+   "https://www.openstreetmap.org/way/663078318",
+   "https://lio.milwaukeecountywi.gov/imagery/rest/services/aerial/aerial_1951/ImageServer"
+  ],
+  "tiers": [
+   {
+    "from_m": 0,
+    "to_m": 25,
+    "ew_m": 43,
+    "ns_m": 57,
+    "offset_east_m": 0,
+    "offset_south_m": 0,
+    "shape": "box",
+    "note": "lower part [estimated]"
+   },
+   {
+    "from_m": 25,
+    "to_m": 50,
+    "ew_m": 30,
+    "ns_m": 45,
+    "offset_east_m": 4,
+    "offset_south_m": 4,
+    "shape": "box",
+    "note": "upper tower [height and plan estimated]"
+   }
+  ],
+  "colours": {
+   "walls": [
+    0.7,
+    0.66,
+    0.58
+   ],
+   "crown": [
+    0.7,
+    0.66,
+    0.58
+   ],
+   "note": "Concrete frame with brick infill [estimated]."
+  },
+  "lit_at_night": "Not known."
+ },
+ {
+  "rank": 19,
+  "name": "Milwaukee Road Elevator E (grain elevator)",
+  "name_today": "former Cargill Elevator E (disused)",
+  "address": "335 S Muskego Ave, Milwaukee WI",
+  "lat": 43.0279,
+  "lon": -87.9254,
+  "coord_basis": "OSM relation 12179455 (bbox centre), matching the 1951 air photo",
+  "year": null,
+  "demolished": null,
+  "height_m": 30,
+  "top_m": 52,
+  "storeys": 0,
+  "plan": {
+   "ew_m": 244,
+   "ns_m": 36,
+   "shape": "row of concrete silos 250 m long on the south bank of the South Menomonee Canal with a work house near the middle",
+   "note": "plan from OSM bbox (244 x 36 m) and the 1951 air photo (silo rows 43.0280, -87.9270 to -87.9239; work house at -87.9259; smaller house at the west end). Named \"Chicago, Milwaukee, St. Paul & Pacific RR Elevator E\" in the Wisconsin Historical Society record. Year built NOT FOUND (standing on the 1951 photo). All heights ESTIMATED."
+  },
+  "description": "Concrete grain elevator of the Milwaukee Road between the canal and Muskego Yard: two long batteries of cylindrical silos with a tall rectangular work house between them. 600 m west of the 6th Street viaduct, the principal object in the valley on the left going north.",
+  "side_of_track": "west",
+  "distance_m": 590,
+  "confidence": 3,
+  "sources": [
+   "https://wisconsinhistory.org/Records/Property/HI119340",
+   "https://www.openstreetmap.org/relation/12179455",
+   "https://lio.milwaukeecountywi.gov/imagery/rest/services/aerial/aerial_1951/ImageServer"
+  ],
+  "tiers": [
+   {
+    "from_m": 0,
+    "to_m": 30,
+    "ew_m": 244,
+    "ns_m": 16,
+    "offset_east_m": 0,
+    "offset_south_m": 0,
+    "shape": "box",
+    "note": "silo batteries [height estimated]"
+   },
+   {
+    "from_m": 0,
+    "to_m": 52,
+    "ew_m": 36,
+    "ns_m": 28,
+    "offset_east_m": -41,
+    "offset_south_m": -4,
+    "shape": "box",
+    "note": "work house [height estimated]"
+   },
+   {
+    "from_m": 0,
+    "to_m": 38,
+    "ew_m": 16,
+    "ns_m": 16,
+    "offset_east_m": -128,
+    "offset_south_m": -4,
+    "shape": "box",
+    "note": "west house [height estimated]"
+   }
+  ],
+  "colours": {
+   "walls": [
+    0.72,
+    0.71,
+    0.67
+   ],
+   "crown": [
+    0.72,
+    0.71,
+    0.67
+   ],
+   "note": "Unpainted concrete (bright on the 1951 air photo)."
+  },
+  "lit_at_night": "Not known."
+ },
+ {
+  "rank": 20,
+  "name": "Milwaukee Gas Light Co. West Side Works gas holders",
+  "name_today": "site: Menomonee valley industrial land near N 25th St",
+  "address": "W St Paul Ave at N 25th St, Milwaukee WI",
+  "lat": 43.0348,
+  "lon": -87.9436,
+  "coord_basis": "centres measured on the Milwaukee County 1951 air photo",
+  "year": 1903,
+  "demolished": 1970,
+  "height_m": 45,
+  "top_m": 50,
+  "storeys": 0,
+  "plan": {
+   "ew_m": 210,
+   "ns_m": 170,
+   "shape": "four cylindrical gas holders in guide frames, two north and two south of St Paul Avenue",
+   "note": "Positions and diameters from the 1951 air photo: A 43.0352, -87.9442 (about 65 m), B 43.0353, -87.9428 (about 55 m), C 43.0343, -87.9445 (about 65 m), D 43.0344, -87.9427 (about 55 m). The works made gas from 1903 (NPS); holders certain on the 1951 photo. Heights ESTIMATED. Year of removal NOT FOUND (the \"demolished\" year is a placeholder)."
+  },
+  "description": "The four great telescoping gas holders of the West Side gas works, each in a lattice guide frame, at the west end of the valley 2.1 km west of the 6th Street viaduct; with nothing but rail yards between they closed the view up the valley. Two had light-coloured crowns in 1951.",
+  "side_of_track": "west",
+  "distance_m": 2010,
+  "confidence": 3,
+  "sources": [
+   "https://www.nps.gov/articles/milwaukee-gas-light-wi.htm",
+   "https://lio.milwaukeecountywi.gov/imagery/rest/services/aerial/aerial_1951/ImageServer"
+  ],
+  "tiers": [
+   {
+    "from_m": 0,
+    "to_m": 50,
+    "ew_m": 65,
+    "ns_m": 65,
+    "offset_east_m": -49,
+    "offset_south_m": -44,
+    "shape": "cylinder",
+    "note": "holder A [height estimated]"
+   },
+   {
+    "from_m": 0,
+    "to_m": 40,
+    "ew_m": 55,
+    "ns_m": 55,
+    "offset_east_m": 65,
+    "offset_south_m": -56,
+    "shape": "cylinder",
+    "note": "holder B [height estimated]"
+   },
+   {
+    "from_m": 0,
+    "to_m": 50,
+    "ew_m": 65,
+    "ns_m": 65,
+    "offset_east_m": -73,
+    "offset_south_m": 56,
+    "shape": "cylinder",
+    "note": "holder C [height estimated]"
+   },
+   {
+    "from_m": 0,
+    "to_m": 40,
+    "ew_m": 55,
+    "ns_m": 55,
+    "offset_east_m": 73,
+    "offset_south_m": 44,
+    "shape": "cylinder",
+    "note": "holder D [height estimated]"
+   }
+  ],
+  "colours": {
+   "walls": [
+    0.36,
+    0.37,
+    0.38
+   ],
+   "crown": [
+    0.36,
+    0.37,
+    0.38
+   ],
+   "note": "Dark painted steel [estimated]."
+  },
+  "lit_at_night": "Not known."
+ },
+ {
+  "rank": 21,
+  "name": "Wisconsin Telephone Company Building",
+  "name_today": "AT&T Center",
+  "address": "722 N Broadway, Milwaukee WI",
+  "lat": 43.03935,
+  "lon": -87.90748,
+  "coord_basis": "OSM building way 588834826 (bbox centre)",
+  "year": 1924,
+  "demolished": null,
+  "height_m": 65,
+  "top_m": 95.4,
+  "storeys": 19,
+  "plan": {
+   "ew_m": 39,
+   "ns_m": 39,
+   "shape": "square block with a set-back Gothic top",
+   "note": "plan from OSM bbox. 313 ft / 95.4 m and 19 storeys (Wikipedia: begun 1918, completed 1924; other accounts add upper floors to 1930 - not checked). OSM tags the height as 65 (m), taken here as the main roof: the massing of the top is ESTIMATED."
+  },
+  "description": "Eschweiler & Eschweiler, neo-Gothic, steel frame: second tallest building in the city in 1950 after City Hall. 1.0 km east of the terminal among the east-side office blocks.",
+  "side_of_track": "east",
+  "distance_m": 940,
+  "confidence": 3,
+  "sources": [
+   "https://en.wikipedia.org/wiki/AT%26T_Center_(Milwaukee)",
+   "https://en.wikipedia.org/wiki/List_of_tallest_buildings_in_Milwaukee",
+   "https://www.openstreetmap.org/way/588834826"
+  ],
+  "tiers": [
+   {
+    "from_m": 0,
+    "to_m": 65,
+    "ew_m": 39,
+    "ns_m": 39,
+    "offset_east_m": 0,
+    "offset_south_m": 0,
+    "shape": "box",
+    "note": "main block (OSM height tag 65) [estimated]"
+   },
+   {
+    "from_m": 65,
+    "to_m": 85,
+    "ew_m": 22,
+    "ns_m": 22,
+    "offset_east_m": 0,
+    "offset_south_m": 0,
+    "shape": "box",
+    "note": "set-back upper storeys [estimated]"
+   },
+   {
+    "from_m": 85,
+    "to_m": 95.4,
+    "ew_m": 12,
+    "ns_m": 12,
+    "offset_east_m": 0,
+    "offset_south_m": 0,
+    "shape": "pyramid",
+    "note": "Gothic crown to 313 ft (sourced)"
+   }
+  ],
+  "colours": {
+   "walls": [
+    0.74,
+    0.72,
+    0.66
+   ],
+   "crown": [
+    0.62,
+    0.62,
+    0.6
+   ],
+   "note": "ESTIMATED light grey stone / terra cotta; no colour in the sources read."
+  },
+  "lit_at_night": "Not known."
+ },
+ {
+  "rank": 22,
+  "name": "First Wisconsin National Bank Building",
+  "name_today": "CityCenter at 735",
+  "address": "735 N Water St, Milwaukee WI",
+  "lat": 43.03949,
+  "lon": -87.90974,
+  "coord_basis": "OSM relation 8296507 (bbox centre)",
+  "year": 1914,
+  "demolished": null,
+  "height_m": 65.8,
+  "top_m": 65.8,
+  "storeys": 16,
+  "plan": {
+   "ew_m": 70,
+   "ns_m": 60,
+   "shape": "broad office block with light courts",
+   "note": "plan from OSM bbox; 216 ft / 65.8 m and 16 storeys sourced (Wikipedia list of tallest buildings)."
+  },
+  "description": "Daniel Burnham & Co., 1914: a 16-storey classical office block on the Milwaukee River at Water and Mason streets, tallest high-rise in the city 1914-24. Seen from the viaduct below and in front of City Hall.",
+  "side_of_track": "east",
+  "distance_m": 770,
+  "confidence": 4,
+  "sources": [
+   "https://en.wikipedia.org/wiki/List_of_tallest_buildings_in_Milwaukee",
+   "https://www.openstreetmap.org/relation/8296507"
+  ],
+  "tiers": [
+   {
+    "from_m": 0,
+    "to_m": 65.8,
+    "ew_m": 70,
+    "ns_m": 60,
+    "offset_east_m": 0,
+    "offset_south_m": 0,
+    "shape": "box",
+    "note": "whole block to 216 ft (sourced)"
+   }
+  ],
+  "colours": {
+   "walls": [
+    0.76,
+    0.74,
+    0.69
+   ],
+   "crown": [
+    0.76,
+    0.74,
+    0.69
+   ],
+   "note": "ESTIMATED pale grey granite / terra cotta."
+  },
+  "lit_at_night": "Not known."
+ },
+ {
+  "rank": 23,
+  "name": "Pabst Brewery",
+  "name_today": "The Brewery district (Pabst Brewing Company Complex, NRHP)",
+  "address": "W Juneau Ave at N 10th-11th St, Milwaukee WI",
+  "lat": 43.046,
+  "lon": -87.9245,
+  "coord_basis": "centre of the OSM building group (malt house way 458626132, brew house way 89932942, elevator way 89932956, boiler house way 89932939)",
+  "year": 1891,
+  "demolished": null,
+  "height_m": 30,
+  "top_m": 60,
+  "storeys": 7,
+  "plan": {
+   "ew_m": 240,
+   "ns_m": 350,
+   "shape": "dense group of brewery buildings over four blocks on a hill",
+   "note": "footprints and positions of the six largest buildings from OSM; storeys from OSM tags (malt house 7, brew house 5); grain elevator 150 ft from the OSM tag, whose start_date of 1930 was NOT verified (if it is later than 1950 drop that tier). Chimney height and position ESTIMATED (the stack was demolished in the 2000s). Complex dates 1858-1975 (National Register)."
+  },
+  "description": "The largest brewery complex in the city in 1950: cream-brick castellated buildings mostly of 1880-1911 (malt house 1882, brew house 1891, boiler house 1890, bottling house 1911) with a concrete grain elevator and a tall boiler-house chimney, on high ground 1.0 km north-north-west of the terminal. From the viaduct it shows partly behind and to the right of the Courthouse.",
+  "side_of_track": "west",
+  "distance_m": 1090,
+  "confidence": 3,
+  "sources": [
+   "https://en.wikipedia.org/wiki/Pabst_Brewery_Complex",
+   "https://npgallery.nps.gov/AssetDetail/NRIS/03001165",
+   "https://www.openstreetmap.org/way/458626132",
+   "https://www.openstreetmap.org/way/89932956"
+  ],
+  "tiers": [
+   {
+    "from_m": 0,
+    "to_m": 30,
+    "ew_m": 72,
+    "ns_m": 39,
+    "offset_east_m": -36,
+    "offset_south_m": 56,
+    "shape": "box",
+    "note": "malt house, 7 storeys (OSM) [height estimated]"
+   },
+   {
+    "from_m": 0,
+    "to_m": 28,
+    "ew_m": 53,
+    "ns_m": 47,
+    "offset_east_m": -25,
+    "offset_south_m": -8,
+    "shape": "box",
+    "note": "brew house of 1891 [height estimated]"
+   },
+   {
+    "from_m": 0,
+    "to_m": 45.7,
+    "ew_m": 30,
+    "ns_m": 37,
+    "offset_east_m": -76,
+    "offset_south_m": -49,
+    "shape": "box",
+    "note": "grain elevator, 150 ft (OSM tag; date not verified)"
+   },
+   {
+    "from_m": 0,
+    "to_m": 18,
+    "ew_m": 32,
+    "ns_m": 47,
+    "offset_east_m": -13,
+    "offset_south_m": -94,
+    "shape": "box",
+    "note": "boiler house of 1890 [height estimated]"
+   },
+   {
+    "from_m": 0,
+    "to_m": 12,
+    "ew_m": 109,
+    "ns_m": 104,
+    "offset_east_m": 86,
+    "offset_south_m": -120,
+    "shape": "box",
+    "note": "bottling house of 1911, two storeys [height estimated]"
+   },
+   {
+    "from_m": 0,
+    "to_m": 20,
+    "ew_m": 92,
+    "ns_m": 98,
+    "offset_east_m": 67,
+    "offset_south_m": 123,
+    "shape": "box",
+    "note": "stock houses south of Juneau Avenue, four storeys [height estimated]"
+   },
+   {
+    "from_m": 0,
+    "to_m": 60,
+    "ew_m": 5,
+    "ns_m": 5,
+    "offset_east_m": -13,
+    "offset_south_m": -80,
+    "shape": "cylinder",
+    "note": "boiler-house chimney [height and position estimated]"
+   }
+  ],
+  "colours": {
+   "walls": [
+    0.79,
+    0.72,
+    0.54
+   ],
+   "crown": [
+    0.66,
+    0.52,
+    0.4
+   ],
+   "note": "Cream City brick (general references); chimney brick."
+  },
+  "lit_at_night": "Not known."
+ },
+ {
+  "rank": 24,
+  "name": "St. Stephen Evangelical Lutheran Church",
+  "name_today": "St. Stephen Lutheran Church",
+  "address": "1136 S 5th St (corner W Scott St), Milwaukee WI",
+  "lat": 43.0193,
+  "lon": -87.91649,
+  "coord_basis": "OSM building way 663079041 (bbox centre); owner confirmed in the city assessor record for 420 W Scott St",
+  "year": 1902,
+  "demolished": null,
+  "height_m": 14,
+  "top_m": 45,
+  "storeys": 1,
+  "plan": {
+   "ew_m": 38,
+   "ns_m": 19,
+   "shape": "nave E-W with a steeple at the 5th Street (west) end",
+   "note": "plan from OSM bbox. Gothic Revival building of 1901-02 (Otto Uehling) built round an older tower and steeple (1879 per the congregation, 1854 per SAH Archipedia). Steeple height NOT FOUND: 45 m ESTIMATED; which end carries the steeple is inferred."
+  },
+  "description": "Brick Gothic Revival church with a tall clock steeple, on the east side of South 5th Street at Scott Street, exactly where the North Shore tracks leave 5th Street on the diagonal private way to 6th Street: the steeple stands about 100 m from the train.",
+  "side_of_track": "east",
+  "distance_m": 110,
+  "confidence": 3,
+  "sources": [
+   "https://en.wikipedia.org/wiki/Saint_Stephen_Evangelical_Lutheran_Church_of_Milwaukee",
+   "https://saintstephenlc.com/about/history/",
+   "https://www.openstreetmap.org/way/663079041"
+  ],
+  "tiers": [
+   {
+    "from_m": 0,
+    "to_m": 12,
+    "ew_m": 30,
+    "ns_m": 19,
+    "offset_east_m": 4,
+    "offset_south_m": 0,
+    "shape": "box",
+    "note": "nave [height estimated]"
+   },
+   {
+    "from_m": 0,
+    "to_m": 24,
+    "ew_m": 6,
+    "ns_m": 6,
+    "offset_east_m": -16,
+    "offset_south_m": 0,
+    "shape": "box",
+    "note": "tower [height and position estimated]"
+   },
+   {
+    "from_m": 12,
+    "to_m": 18,
+    "ew_m": 30,
+    "ns_m": 19,
+    "offset_east_m": 4,
+    "offset_south_m": 0,
+    "shape": "pyramid",
+    "note": "nave roof [estimated]"
+   },
+   {
+    "from_m": 24,
+    "to_m": 45,
+    "ew_m": 6,
+    "ns_m": 6,
+    "offset_east_m": -16,
+    "offset_south_m": 0,
+    "shape": "spire",
+    "note": "steeple [height estimated]"
+   }
+  ],
+  "colours": {
+   "walls": [
+    0.66,
+    0.5,
+    0.38
+   ],
+   "crown": [
+    0.3,
+    0.31,
+    0.33
+   ],
+   "note": "ESTIMATED: brick, the older tower of lighter brick (congregation history); spire dark."
+  },
+  "lit_at_night": "Not known."
+ },
+ {
+  "rank": 25,
+  "name": "Federal Building and U.S. Courthouse",
+  "name_today": "Federal Building and U.S. Courthouse",
+  "address": "517 E Wisconsin Ave, Milwaukee WI",
+  "lat": 43.03824,
+  "lon": -87.90459,
+  "coord_basis": "OSM building way 69282155 (bbox centre); tower is OSM node 5661605461 at 43.03864, -87.90465",
+  "year": 1899,
+  "demolished": null,
+  "height_m": 24,
+  "top_m": 60,
+  "storeys": 5,
+  "plan": {
+   "ew_m": 77,
+   "ns_m": 114,
+   "shape": "full-block building: five-storey Romanesque block with central tower on Wisconsin Avenue, plain south addition",
+   "note": "plan from OSM bbox. Five storeys, south addition 1929-32 raised to seven storeys in 1940 (Wikipedia). Tower height NOT FOUND: 60 m ESTIMATED."
+  },
+  "description": "Built 1892-99 of pale grey Mount Waldo granite: Richardsonian Romanesque with steep hipped roofs, gabled projections, conical corner pinnacles and a central tower with an arcaded belfry and high pyramidal roof on the Wisconsin Avenue front. 1.2 km east of the terminal.",
+  "side_of_track": "east",
+  "distance_m": 1150,
+  "confidence": 3,
+  "sources": [
+   "https://en.wikipedia.org/wiki/Federal_Building_(Milwaukee,_Wisconsin)",
+   "https://www.openstreetmap.org/way/69282155"
+  ],
+  "tiers": [
+   {
+    "from_m": 0,
+    "to_m": 24,
+    "ew_m": 77,
+    "ns_m": 60,
+    "offset_east_m": 0,
+    "offset_south_m": -27,
+    "shape": "box",
+    "note": "original 1899 block [height estimated]"
+   },
+   {
+    "from_m": 0,
+    "to_m": 30,
+    "ew_m": 70,
+    "ns_m": 50,
+    "offset_east_m": 0,
+    "offset_south_m": 30,
+    "shape": "box",
+    "note": "south addition of 1929-32, seven storeys by 1940 [height estimated]"
+   },
+   {
+    "from_m": 0,
+    "to_m": 48,
+    "ew_m": 11,
+    "ns_m": 11,
+    "offset_east_m": -5,
+    "offset_south_m": -44,
+    "shape": "box",
+    "note": "tower shaft [height estimated]"
+   },
+   {
+    "from_m": 24,
+    "to_m": 32,
+    "ew_m": 77,
+    "ns_m": 60,
+    "offset_east_m": 0,
+    "offset_south_m": -27,
+    "shape": "pyramid",
+    "note": "steep hipped roof [estimated]"
+   },
+   {
+    "from_m": 48,
+    "to_m": 60,
+    "ew_m": 11,
+    "ns_m": 11,
+    "offset_east_m": -5,
+    "offset_south_m": -44,
+    "shape": "pyramid",
+    "note": "pyramidal tower roof [height estimated]"
+   }
+  ],
+  "colours": {
+   "walls": [
+    0.72,
+    0.71,
+    0.69
+   ],
+   "crown": [
+    0.3,
+    0.31,
+    0.33
+   ],
+   "note": "Pale grey Mount Waldo granite (Wikipedia); roofs dark slate [estimated]."
+  },
+  "lit_at_night": "Not known."
+ },
+ {
+  "rank": 26,
+  "name": "Pabst Building (as cut down in the late 1940s)",
+  "name_today": "site of 100 East Wisconsin",
+  "address": "108 E Wisconsin Ave (NW corner Water St), Milwaukee WI",
+  "lat": 43.03889,
+  "lon": -87.90944,
+  "coord_basis": "Wikipedia coordinates",
+  "year": 1891,
+  "demolished": 1981,
+  "height_m": 55,
+  "top_m": 55,
+  "storeys": 14,
+  "plan": {
+   "ew_m": 30,
+   "ns_m": 37,
+   "shape": "narrow office block; flat squared-off roofline",
+   "note": "Built 1891, 14 storeys, originally 235 ft with a copper clock tower and gables. Wikipedia: \"in the late 1940s the copper towers were removed ... and the rooflines were squared off\" - exact year NOT FOUND, so the cut-down form is modelled for June 1950 (probable, not certain). Height after the removal and the footprint are ESTIMATED."
+  },
+  "description": "S. S. Beman, 1891, Milwaukee's first skyscraper: brown brick with terra-cotta ornament on a granite-arched base at the river end of Wisconsin Avenue. By 1950 it had probably lost its copper tower and gables and ended in a flat roofline. Demolished 1980-81.",
+  "side_of_track": "east",
+  "distance_m": 780,
+  "confidence": 2,
+  "sources": [
+   "https://en.wikipedia.org/wiki/Pabst_Building",
+   "https://emke.uwm.edu/entry/missing-milwaukee/"
+  ],
+  "tiers": [
+   {
+    "from_m": 0,
+    "to_m": 55,
+    "ew_m": 30,
+    "ns_m": 37,
+    "offset_east_m": 0,
+    "offset_south_m": 0,
+    "shape": "box",
+    "note": "14 storeys, squared-off roof [height and plan estimated]"
+   }
+  ],
+  "colours": {
+   "walls": [
+    0.5,
+    0.36,
+    0.29
+   ],
+   "crown": [
+    0.5,
+    0.36,
+    0.29
+   ],
+   "note": "Brown brick with terra cotta (Wikipedia)."
+  },
+  "lit_at_night": "Not known."
+ },
+ {
+  "rank": 27,
+  "name": "S.C. Johnson Research Tower (structure complete, opened November 1950)",
+  "name_today": "SC Johnson Research Tower",
+  "address": "1525 Howe St, Racine WI",
+  "lat": 42.71361,
+  "lon": -87.79097,
+  "coord_basis": "OSM building way 670147513 (bbox centre) = Wikipedia coordinates",
+  "year": 1950,
+  "demolished": null,
+  "height_m": 46.6,
+  "top_m": 46.6,
+  "storeys": 15,
+  "plan": {
+   "ew_m": 12.2,
+   "ns_m": 12.2,
+   "shape": "square tower with rounded corners, cantilevered from a central core, in a court of low buildings",
+   "note": "153 ft / 46.6 m and 15 storeys (Architectural Record; local press); OSM and CTBUH give 50.6 m. Floors 40 ft square (figure from memory, not re-verified; OSM outline 15 x 15 m). Ground broken 6 Nov 1947, concrete frame topped out October 1949, glass and equipment installed from April 1950, dedicated 17 Nov 1950 (Wikipedia): in June 1950 the tower stood at full height with its cladding being finished."
+  },
+  "description": "Frank Lloyd Wright: alternating bands of Cherokee-red brick and translucent Pyrex glass tubing round a 13 ft concrete core. 2.1 km east of the line at 16th Street; it clears the houses of south Racine but whether it could be seen from the train over the trees of West Boulevard is doubtful.",
+  "side_of_track": "east",
+  "distance_m": 2070,
+  "confidence": 3,
+  "sources": [
+   "https://en.wikipedia.org/wiki/Johnson_Wax_Headquarters",
+   "https://www.architecturalrecord.com/articles/3122-a-masterpiece-with-shortcomings",
+   "https://www.openstreetmap.org/way/670147513"
+  ],
+  "tiers": [
+   {
+    "from_m": 0,
+    "to_m": 7,
+    "ew_m": 45,
+    "ns_m": 45,
+    "offset_east_m": 0,
+    "offset_south_m": 0,
+    "shape": "box",
+    "note": "court of low laboratory buildings round the tower [estimated]"
+   },
+   {
+    "from_m": 7,
+    "to_m": 46.6,
+    "ew_m": 12.2,
+    "ns_m": 12.2,
+    "offset_east_m": 0,
+    "offset_south_m": 0,
+    "shape": "box",
+    "note": "tower to 153 ft (sourced)"
+   }
+  ],
+  "colours": {
+   "walls": [
+    0.62,
+    0.32,
+    0.25
+   ],
+   "crown": [
+    0.62,
+    0.32,
+    0.25
+   ],
+   "note": "Cherokee-red brick bands alternating with pale glass-tube bands (sourced)."
+  },
+  "lit_at_night": "Not known."
+ },
+ {
+  "rank": 28,
+  "name": "Racine County Courthouse",
+  "name_today": "Racine County Courthouse",
+  "address": "730 Wisconsin Ave, Racine WI",
+  "lat": 42.72521,
+  "lon": -87.78432,
+  "coord_basis": "OSM building way 351202992 (bbox centre)",
+  "year": 1931,
+  "demolished": null,
+  "height_m": 40,
+  "top_m": 47.9,
+  "storeys": 11,
+  "plan": {
+   "ew_m": 37,
+   "ns_m": 55,
+   "shape": "stepped Art Deco block",
+   "note": "plan from OSM bbox; 157 ft / 47.9 m above the street and 11 storeys sourced (Wikipedia). Setback levels ESTIMATED."
+  },
+  "description": "Holabird & Root, 1930-31, with reliefs by Carl Milles: an eleven-storey limestone Art Deco shaft, the tallest building in Racine County, \"dominating the city's skyline\". 2.6 km east of the line; with the Johnson tower it is the only thing in Racine tall enough to count on the skyline, but its visibility from the train is doubtful.",
+  "side_of_track": "east",
+  "distance_m": 2660,
+  "confidence": 3,
+  "sources": [
+   "https://en.wikipedia.org/wiki/Racine_County_Courthouse",
+   "https://www.openstreetmap.org/way/351202992"
+  ],
+  "tiers": [
+   {
+    "from_m": 0,
+    "to_m": 14,
+    "ew_m": 37,
+    "ns_m": 55,
+    "offset_east_m": 0,
+    "offset_south_m": 0,
+    "shape": "box",
+    "note": "base [estimated]"
+   },
+   {
+    "from_m": 14,
+    "to_m": 40,
+    "ew_m": 28,
+    "ns_m": 40,
+    "offset_east_m": 0,
+    "offset_south_m": 0,
+    "shape": "box",
+    "note": "shaft [estimated]"
+   },
+   {
+    "from_m": 40,
+    "to_m": 47.9,
+    "ew_m": 20,
+    "ns_m": 28,
+    "offset_east_m": 0,
+    "offset_south_m": 0,
+    "shape": "box",
+    "note": "top stage to 157 ft (sourced)"
+   }
+  ],
+  "colours": {
+   "walls": [
+    0.76,
+    0.73,
+    0.66
+   ],
+   "crown": [
+    0.76,
+    0.73,
+    0.66
+   ],
+   "note": "Limestone [material from general references; not in the Wikipedia text]."
+  },
+  "lit_at_night": "Not known."
+ },
+ {
+  "rank": 29,
+  "name": "S.C. Johnson Administration Building",
+  "name_today": "SC Johnson Administration Building",
+  "address": "1525 Howe St, Racine WI",
+  "lat": 42.713,
+  "lon": -87.79097,
+  "coord_basis": "OSM relation 7088265 (bbox centre 42.7133, -87.79097, which includes the carport and tower court); point moved 35 m south to the main block [estimated]",
+  "year": 1939,
+  "demolished": null,
+  "height_m": 9,
+  "top_m": 14,
+  "storeys": 3,
+  "plan": {
+   "ew_m": 70,
+   "ns_m": 65,
+   "shape": "low windowless block with rounded corners and a set-back penthouse",
+   "note": "Built 1936-39 on a site 245 ft square (Wikipedia). Plan of the main block and all heights ESTIMATED."
+  },
+  "description": "Frank Lloyd Wright, 1936-39: streamlined, windowless walls of Cherokee-red brick banded with glass tubing. Low, and 2.1 km from the line: not visible from the train; given because the Research Tower rises from its court.",
+  "side_of_track": "east",
+  "distance_m": 2070,
+  "confidence": 2,
+  "sources": [
+   "https://en.wikipedia.org/wiki/Johnson_Wax_Headquarters",
+   "https://www.openstreetmap.org/relation/7088265"
+  ],
+  "tiers": [
+   {
+    "from_m": 0,
+    "to_m": 9,
+    "ew_m": 70,
+    "ns_m": 65,
+    "offset_east_m": 0,
+    "offset_south_m": 0,
+    "shape": "box",
+    "note": "main block [estimated]"
+   },
+   {
+    "from_m": 9,
+    "to_m": 14,
+    "ew_m": 40,
+    "ns_m": 20,
+    "offset_east_m": 0,
+    "offset_south_m": 0,
+    "shape": "box",
+    "note": "penthouse [estimated]"
+   }
+  ],
+  "colours": {
+   "walls": [
+    0.62,
+    0.32,
+    0.25
+   ],
+   "crown": [
+    0.62,
+    0.32,
+    0.25
+   ],
+   "note": "Cherokee-red brick (Wikipedia)."
+  },
+  "lit_at_night": "Not known."
+ },
+ {
+  "rank": 30,
+  "name": "Horlick Malted Milk Co. plant",
+  "name_today": "Belle City Square (Horlick Malted Milk Company Industrial Complex, NRHP)",
+  "address": "2100-2234 Northwestern Ave, Racine WI",
+  "lat": 42.7398,
+  "lon": -87.8068,
+  "coord_basis": "centre of the OSM building group (ways 375311101, 375311109, 375311098); water tower OSM node 3136150154 (also \"WT\" on the 1958 USGS map)",
+  "year": 1902,
+  "demolished": null,
+  "height_m": 18,
+  "top_m": 45,
+  "storeys": 4,
+  "plan": {
+   "ew_m": 300,
+   "ns_m": 250,
+   "shape": "group of three- and four-storey factory buildings with a clock tower, a chimney and an elevated water tank",
+   "note": "Factory No. 1 of 1882 with clock tower and turrets, No. 2 of 1902 in the same Gothic Revival design, engine room of 1910 with a \"prominent smokestack\" (Wikipedia / National Register). Footprints of the three largest blocks from OSM; which of them is No. 1 is not identified; heights of the buildings, clock tower, chimney and water tank ESTIMATED."
+  },
+  "description": "The \"castle\" of Horlick's Malted Milk: battlemented cream-brick factories with corner turrets and a clock tower, an engine-house chimney and a water tank on a steel tower. 1.45 km east of the line across the Root River valley; the chimney, tower and tank are what could show above the trees.",
+  "side_of_track": "east",
+  "distance_m": 1350,
+  "confidence": 3,
+  "sources": [
+   "https://en.wikipedia.org/wiki/Horlick_Malted_Milk_Company_Industrial_Complex",
+   "https://www.openstreetmap.org/way/375311101",
+   "https://prd-tnm.s3.amazonaws.com/StagedProducts/Maps/HistoricalTopo/GeoTIFF/WI/WI_Racine%20South_800563_1958_24000_geo.tif"
+  ],
+  "tiers": [
+   {
+    "from_m": 0,
+    "to_m": 18,
+    "ew_m": 65,
+    "ns_m": 52,
+    "offset_east_m": -1,
+    "offset_south_m": -41,
+    "shape": "box",
+    "note": "factory block (OSM way 375311101) [height estimated]"
+   },
+   {
+    "from_m": 0,
+    "to_m": 18,
+    "ew_m": 67,
+    "ns_m": 68,
+    "offset_east_m": 43,
+    "offset_south_m": 24,
+    "shape": "box",
+    "note": "factory block (OSM way 375311109) [height estimated]"
+   },
+   {
+    "from_m": 0,
+    "to_m": 15,
+    "ew_m": 50,
+    "ns_m": 55,
+    "offset_east_m": -76,
+    "offset_south_m": 22,
+    "shape": "box",
+    "note": "factory block (OSM way 375311098) [height estimated]"
+   },
+   {
+    "from_m": 0,
+    "to_m": 30,
+    "ew_m": 8,
+    "ns_m": 8,
+    "offset_east_m": -1,
+    "offset_south_m": -20,
+    "shape": "box",
+    "note": "clock tower [height and position estimated]"
+   },
+   {
+    "from_m": 0,
+    "to_m": 28,
+    "ew_m": 3,
+    "ns_m": 3,
+    "offset_east_m": 147,
+    "offset_south_m": -99,
+    "shape": "box",
+    "note": "water-tower legs, at the OSM node [estimated]"
+   },
+   {
+    "from_m": 0,
+    "to_m": 45,
+    "ew_m": 4,
+    "ns_m": 4,
+    "offset_east_m": 30,
+    "offset_south_m": -10,
+    "shape": "cylinder",
+    "note": "engine-room chimney [height and position estimated]"
+   },
+   {
+    "from_m": 28,
+    "to_m": 36,
+    "ew_m": 9,
+    "ns_m": 9,
+    "offset_east_m": 147,
+    "offset_south_m": -99,
+    "shape": "cylinder",
+    "note": "water tank [estimated]"
+   }
+  ],
+  "colours": {
+   "walls": [
+    0.79,
+    0.72,
+    0.54
+   ],
+   "crown": [
+    0.62,
+    0.5,
+    0.4
+   ],
+   "note": "Cream brick (Wikipedia, for Factory No. 1)."
+  },
+  "lit_at_night": "Not known."
+ },
+ {
+  "rank": 31,
+  "name": "Kenosha gas holders (\"Gas Tanks\")",
+  "name_today": "site near 65th St and 35th Ave",
+  "address": "south of 63rd St beside the C&NW Harvard branch, Kenosha WI",
+  "lat": 42.5768,
+  "lon": -87.8484,
+  "coord_basis": "read off the 1958 USGS map (three tank symbols by the label \"Gas Tanks\"), good to about 60 m",
+  "year": null,
+  "demolished": null,
+  "height_m": 25,
+  "top_m": 25,
+  "storeys": 0,
+  "plan": {
+   "ew_m": 80,
+   "ns_m": 40,
+   "shape": "two or three cylindrical tanks",
+   "note": "Only source is the 1958 map label; whether the tanks stood in June 1950, their number, size and height are NOT established - all ESTIMATED."
+  },
+  "description": "Gas holders 530 m west of the line opposite the Kenosha station, beside the Chicago & North Western branch that the North Shore crosses at 60th Street.",
+  "side_of_track": "west",
+  "distance_m": 510,
+  "confidence": 1,
+  "sources": [
+   "https://prd-tnm.s3.amazonaws.com/StagedProducts/Maps/HistoricalTopo/GeoTIFF/WI/WI_Kenosha_500707_1958_24000_geo.tif"
+  ],
+  "tiers": [
+   {
+    "from_m": 0,
+    "to_m": 25,
+    "ew_m": 30,
+    "ns_m": 30,
+    "offset_east_m": -22,
+    "offset_south_m": 0,
+    "shape": "cylinder",
+    "note": "holder [all estimated]"
+   },
+   {
+    "from_m": 0,
+    "to_m": 20,
+    "ew_m": 26,
+    "ns_m": 26,
+    "offset_east_m": 22,
+    "offset_south_m": 0,
+    "shape": "cylinder",
+    "note": "holder [all estimated]"
+   }
+  ],
+  "colours": {
+   "walls": [
+    0.36,
+    0.37,
+    0.38
+   ],
+   "crown": [
+    0.36,
+    0.37,
+    0.38
+   ],
+   "note": "ESTIMATED dark painted steel."
+  },
+  "lit_at_night": "Not known."
+ },
+ {
+  "rank": 32,
+  "name": "American Brass Co. (Anaconda) Kenosha works",
+  "name_today": "site redeveloped (Brass neighbourhood)",
+  "address": "63rd St between 18th and 22nd Ave, Kenosha WI",
+  "lat": 42.5766,
+  "lon": -87.8302,
+  "coord_basis": "centre of the hatched factory block on the 1958 USGS map (42.5755-42.5776, -87.8333 to -87.8270); the name is from general knowledge, the map does not label it",
+  "year": null,
+  "demolished": null,
+  "height_m": 14,
+  "top_m": 45,
+  "storeys": 1,
+  "plan": {
+   "ew_m": 510,
+   "ns_m": 230,
+   "shape": "very large group of rolling-mill sheds south of 63rd St, west of the C&NW main line",
+   "note": "Extent from the 1958 map. Identification (American Brass, formerly Chicago Brass, a branch of Anaconda) probable. Year NOT FOUND (null). ALL heights and the chimneys ESTIMATED."
+  },
+  "description": "Brass rolling mills covering four blocks along 63rd Street 0.7 to 1.2 km east of the Kenosha station: long brick and steel sheds with monitor roofs and several chimneys, the industrial skyline to the east as the train stood at Kenosha.",
+  "side_of_track": "east",
+  "distance_m": 980,
+  "confidence": 2,
+  "sources": [
+   "https://prd-tnm.s3.amazonaws.com/StagedProducts/Maps/HistoricalTopo/GeoTIFF/WI/WI_Kenosha_500707_1958_24000_geo.tif"
+  ],
+  "tiers": [
+   {
+    "from_m": 0,
+    "to_m": 14,
+    "ew_m": 510,
+    "ns_m": 230,
+    "offset_east_m": 0,
+    "offset_south_m": 0,
+    "shape": "box",
+    "note": "mill buildings as one mass [all estimated]"
+   },
+   {
+    "from_m": 0,
+    "to_m": 45,
+    "ew_m": 4,
+    "ns_m": 4,
+    "offset_east_m": -120,
+    "offset_south_m": -40,
+    "shape": "cylinder",
+    "note": "chimney [height and position estimated]"
+   },
+   {
+    "from_m": 0,
+    "to_m": 40,
+    "ew_m": 4,
+    "ns_m": 4,
+    "offset_east_m": 110,
+    "offset_south_m": 30,
+    "shape": "cylinder",
+    "note": "chimney [height and position estimated]"
+   }
+  ],
+  "colours": {
+   "walls": [
+    0.6,
+    0.36,
+    0.29
+   ],
+   "crown": [
+    0.6,
+    0.42,
+    0.34
+   ],
+   "note": "ESTIMATED red brick."
+  },
+  "lit_at_night": "Not known."
+ },
+ {
+  "rank": 33,
+  "name": "Simmons Co. plant",
+  "name_today": "HarborPark (plant demolished)",
+  "address": "lake front south of the harbour, about 5th Ave and 55th-57th St, Kenosha WI",
+  "lat": 42.5861,
+  "lon": -87.8152,
+  "coord_basis": "centre of the hatched factory area on the 1958 USGS map (42.5845-42.5877, -87.8187 to -87.8117)",
+  "year": null,
+  "demolished": 1975,
+  "height_m": 22,
+  "top_m": 55,
+  "storeys": 5,
+  "plan": {
+   "ew_m": 570,
+   "ns_m": 350,
+   "shape": "large group of multi-storey factory buildings on the lake shore",
+   "note": "Extent from the 1958 map. Simmons made beds here until about 1959-60 (search). Year built NOT FOUND (null); the demolition year is a placeholder (the plant is gone; date not found); ALL heights ESTIMATED. 2.2 km east of the line behind the whole of Kenosha: probably not visible from the train except for a chimney."
+  },
+  "description": "The Simmons bedding works on the lake front, the biggest factory group in downtown Kenosha: multi-storey brick and concrete buildings with a power-house chimney. Listed because it was asked for; low priority.",
+  "side_of_track": "east",
+  "distance_m": 2210,
+  "confidence": 1,
+  "sources": [
+   "https://prd-tnm.s3.amazonaws.com/StagedProducts/Maps/HistoricalTopo/GeoTIFF/WI/WI_Kenosha_500707_1958_24000_geo.tif",
+   "https://wisconsinhistory.org/Records/Property/HI9464"
+  ],
+  "tiers": [
+   {
+    "from_m": 0,
+    "to_m": 22,
+    "ew_m": 300,
+    "ns_m": 200,
+    "offset_east_m": 0,
+    "offset_south_m": 0,
+    "shape": "box",
+    "note": "main buildings as one mass [all estimated]"
+   },
+   {
+    "from_m": 0,
+    "to_m": 55,
+    "ew_m": 5,
+    "ns_m": 5,
+    "offset_east_m": 60,
+    "offset_south_m": 20,
+    "shape": "cylinder",
+    "note": "chimney [height and position estimated]"
+   }
+  ],
+  "colours": {
+   "walls": [
+    0.62,
+    0.4,
+    0.32
+   ],
+   "crown": [
+    0.62,
+    0.44,
+    0.36
+   ],
+   "note": "ESTIMATED brick."
+  },
+  "lit_at_night": "Not known."
+ },
+ {
+  "rank": 34,
+  "name": "Kenosha County Courthouse",
+  "name_today": "Kenosha County Courthouse",
+  "address": "912 56th St, Kenosha WI",
+  "lat": 42.58493,
+  "lon": -87.82293,
+  "coord_basis": "OSM building way 84723354 (bbox centre)",
+  "year": 1925,
+  "demolished": null,
+  "height_m": 18,
+  "top_m": 18,
+  "storeys": 3,
+  "plan": {
+   "ew_m": 74,
+   "ns_m": 50,
+   "shape": "rectangular neoclassical block",
+   "note": "plan from OSM bbox; three storeys on a raised basement (Wikipedia); height ESTIMATED. Low and 1.6 km from the line: not visible from the train."
+  },
+  "description": "Built 1923-25 of grey Indiana limestone with a colonnade of eighteen Ionic columns across the second and third storeys. On the civic centre square 1.6 km east of the line.",
+  "side_of_track": "east",
+  "distance_m": 1570,
+  "confidence": 3,
+  "sources": [
+   "https://en.wikipedia.org/wiki/Kenosha_County_Courthouse_and_Jail",
+   "https://www.openstreetmap.org/way/84723354"
+  ],
+  "tiers": [
+   {
+    "from_m": 0,
+    "to_m": 18,
+    "ew_m": 74,
+    "ns_m": 50,
+    "offset_east_m": 0,
+    "offset_south_m": 0,
+    "shape": "box",
+    "note": "whole block [height estimated]"
+   }
+  ],
+  "colours": {
+   "walls": [
+    0.72,
+    0.71,
+    0.67
+   ],
+   "crown": [
+    0.72,
+    0.71,
+    0.67
+   ],
+   "note": "Grey Indiana limestone (Wikipedia)."
+  },
+  "lit_at_night": "Not known."
+ },
+ {
+  "rank": 35,
+  "name": "J. I. Case Co. main works",
+  "name_today": "site: Case / CNH headquarters area, State St",
+  "address": "700 State St, Racine WI",
+  "lat": 42.73,
+  "lon": -87.788,
+  "coord_basis": "centre of the hatched factory block north of the Root River on the 1958 USGS map; identification with the Case main works is from the address only",
+  "year": null,
+  "demolished": null,
+  "height_m": 18,
+  "top_m": 50,
+  "storeys": 5,
+  "plan": {
+   "ew_m": 330,
+   "ns_m": 350,
+   "shape": "large group of multi-storey factory buildings in the bend of the Root River",
+   "note": "Extent from the 1958 USGS map (about 42.7284-42.7316, -87.7900 to -87.7859). Year NOT FOUND (null). ALL heights ESTIMATED; nothing about the buildings was verified. 2.3 km east of the line behind the whole city: almost certainly not visible from the train."
+  },
+  "description": "The threshing-machine and tractor works of J. I. Case on the Root River at the north edge of downtown Racine: brick mill buildings of four and five storeys with a power-house chimney. Listed because it was asked for; low priority.",
+  "side_of_track": "east",
+  "distance_m": 2460,
+  "confidence": 1,
+  "sources": [
+   "https://prd-tnm.s3.amazonaws.com/StagedProducts/Maps/HistoricalTopo/GeoTIFF/WI/WI_Racine%20South_800563_1958_24000_geo.tif"
+  ],
+  "tiers": [
+   {
+    "from_m": 0,
+    "to_m": 18,
+    "ew_m": 200,
+    "ns_m": 150,
+    "offset_east_m": 0,
+    "offset_south_m": 0,
+    "shape": "box",
+    "note": "main group of buildings [all estimated]"
+   },
+   {
+    "from_m": 0,
+    "to_m": 50,
+    "ew_m": 4.5,
+    "ns_m": 4.5,
+    "offset_east_m": 40,
+    "offset_south_m": 30,
+    "shape": "cylinder",
+    "note": "power-house chimney [height and position estimated]"
+   }
+  ],
+  "colours": {
+   "walls": [
+    0.62,
+    0.38,
+    0.3
+   ],
+   "crown": [
+    0.62,
+    0.42,
+    0.34
+   ],
+   "note": "ESTIMATED red brick."
+  },
+  "lit_at_night": "Not known."
+ }
+]

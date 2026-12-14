@@ -209,3 +209,17 @@ has gates and flashers of one pattern.
 - 'L' stations (chicago-l.org photographs): notes in the research file used for the Loop
   and North Side side-platform stations' houses, canopies and stairs; sizes scaled from
   photographs, about +/-20%.
+
+## Wisconsin (state line to Milwaukee)
+
+- Centre line and stations: OpenStreetMap ways (ODbL); USGS 1:24,000 sheets of 1958 (Kenosha,
+  Racine South, Racine North, Franksville, Greendale, Milwaukee; public domain), first printings,
+  which still show the line; Milwaukee County Land Information Office air photographs of 1951
+  and 1956; the public timetable of 5 June 1949; Illinois Railway Museum photograph captions
+  (company photographs of 1919-31); chicagorailfan.com mileage list. None of these is committed.
+- Building years: Kenosha County parcel and building tables; City of Racine parcels; City of
+  Milwaukee MPROP; SEWRPC "Historic Urban Growth" outlines.
+- Signalling: automatic block to Kenosha and Ryan Road to Harrison Avenue, manual block between,
+  street operation north of Harrison Avenue (chicagorailfan.com; Wikipedia from ICC reports).
+- Not found: the 1950 local timetable; the Racine station's form and exact place; signal places
+  and aspects; speed limits; trolley-wire support type; the number of terminal tracks.

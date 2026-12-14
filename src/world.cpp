@@ -75,6 +75,10 @@ static bool walled(const RouteData& rd, double s, int side) {
     return route_frame(rd, s).p.y - 0.55 - route_ground(rd, s, side > 0 ? half : half - 1) > 2.0;
 }
 const double FORM_DROP = 0.55;                              // top of rail down to formation
+// In the streets of Milwaukee the rails lie in the paving: the ground is at the rail head
+// (less the 0.10 m the route file allows), not a ballast's depth below it.
+static double street_weight(double s) { return m_clamp((s - ROUTE_STREET0 + 60) / 120, 0, 1); }
+static double form_drop(double s) { double k = street_weight(s); return FORM_DROP * (1 - k) + 0.10 * k; }
 const double RAIL_H = 0.17, TIE_H = 0.18;
 
 // The strip of detailed ground that follows the track. Columns across it: the wide
@@ -98,10 +102,10 @@ static int strip_cols(const RouteData& rd, double s, double* lat, int* src) {
 // line, u runs along the wall, and step is where the ground behind steps down, set back
 // far enough that no earth stands in front of the slanted wall.
 struct Abut { double face, step; V3 u; };
-static Abut ABUTS[64][2];
+static Abut ABUTS[256][2];
 static void abut_init(const World& w) {
     const RouteData& rd = *w.route; const SceneData& sc = *w.scene;
-    for (int i = 0; i < rd.nspans && i < 64; i++) {
+    for (int i = 0; i < rd.nspans && i < 256; i++) {
         const RouteSpan& sp = rd.spans[i];
         Frame f0 = route_frame(rd, sp.s0), f1 = route_frame(rd, sp.s1);
         V3 u = route_frame(rd, (sp.s0 + sp.s1) / 2).r; double best = 0;
@@ -132,7 +136,7 @@ static void abut_init(const World& w) {
 // 1 inside a railway bridge, where the ground under the track is the ground below; 0 on
 // the embankment. The step between is hidden behind the abutment.
 static double under_bridge(const RouteData& rd, double s) {
-    for (int i = 0; i < rd.nspans && i < 64; i++)
+    for (int i = 0; i < rd.nspans && i < 256; i++)
         if (rd.spans[i].kind == SPAN_BRIDGE && s > ABUTS[i][0].step && s < ABUTS[i][1].step) return 1;
     return 0;
 }
@@ -142,7 +146,7 @@ static double strip_col_height(const RouteData& rd, const Frame& f, double s, do
     int half = rd.noffs / 2;
     double gl = route_ground(rd, s, half - 1), gr = route_ground(rd, s, half), w = under_bridge(rd, s);
     double t = m_clamp((lat - form_l(rd, s)) / (FORM_R - form_l(rd, s)), 0, 1);
-    return (f.p.y - FORM_DROP) * (1 - w) + (gl + (gr - gl) * t) * w;
+    return (f.p.y - form_drop(s)) * (1 - w) + (gl + (gr - gl) * t) * w;
 }
 static double strip_height(const RouteData& rd, double s, double lat) {
     double l[32]; int src[32];
@@ -334,6 +338,25 @@ static void build_track(MeshBuilder& mb, const RouteData& rd, V3 anchor, double 
     double s1 = s0 + SECTION_LEN, lat = 0;
     if (latf && latf(rd, s0) >= TRACK_ABSENT && latf(rd, s1) >= TRACK_ABSENT && latf(rd, (s0 + s1) / 2) >= TRACK_ABSENT) return;
     SWEEP_LAT = latf;
+    if (street_weight(s0 + SECTION_LEN / 2) > 0.5) {          // track in the street: paving up to the rail heads, the heads and the flangeways showing
+        Col pave = rgb(0.36, 0.36, 0.37), groove = rgb(0.20, 0.19, 0.18), head = rgb(0.56, 0.57, 0.60);
+        ProfPt slab[] = {{-2.2, -0.11, pave}, {-2.05, -0.015, pave}, {2.05, -0.015, pave}, {2.2, -0.11, pave}};
+        sweep(mb, rd, anchor, s0, s1, 5, lat, slab, 4, false, 0, 0);
+        if (route_bridge_weight(rd, s0 + SECTION_LEN / 2, 0) > 0) {
+            Col steel = rgb(0.20, 0.21, 0.22), steelLo = rgb(0.14, 0.15, 0.16);
+            ProfPt deck[] = {{-2.2, -1.9, steelLo}, {-2.2, -0.12, steel}, {2.2, -0.12, steel}, {2.2, -1.9, steelLo}};
+            sweep(mb, rd, anchor, s0, s1, 5, lat, deck, 4, false, 0.05, 2);
+        }
+        for (int side = -1; side <= 1; side += 2) {
+            double x = side * (1.435 / 2 + 0.035);
+            ProfPt rail[] = {{x - 0.035, 0.0, head}, {x + 0.035, 0.0, head}};
+            ProfPt fl[] = {{x - side * 0.035, -0.005, groove}, {x - side * 0.085, -0.005, groove}};
+            sweep(mb, rd, anchor, s0, s1, 5, lat, rail, 2, false, 0, 0);
+            sweep(mb, rd, anchor, s0, s1, 5, lat, fl, 2, false, 0, 0);
+        }
+        SWEEP_LAT = nullptr;
+        return;
+    }
     bool gravel = s0 >= ROUTE_HOWARD;                         // period colour photographs show pale gravel ballast out on the line
     Col bal = gravel ? rgb(0.68, 0.63, 0.52) : rgb(0.50, 0.48, 0.45), balLo = gravel ? rgb(0.58, 0.54, 0.44) : rgb(0.43, 0.41, 0.38);
     double top = -RAIL_H - 0.03;
@@ -402,6 +425,23 @@ static double road_adjust(const World& w, double x, double z, double g) {
         double k = 1 - m_clamp(out / 16, 0, 1);
         k = k * k * (3 - 2 * k);
         g = g + (route_frame(rd, s).p.y - 0.13 - g) * k;
+    }
+    // Under a railway bridge a street needs headroom: where the ground gives less than 5.0 m
+    // below the rails (4.3 m clear under a 0.7 m girder; ASSUMED figures) the street dips,
+    // as the subways under such bridges did, easing back to the ground within 70 m.
+    for (int i = 0; i < rd.nspans; i++) {
+        const RouteSpan& sp = rd.spans[i];
+        if (sp.kind != SPAN_BRIDGE || sp.s1 - sp.s0 > 80 || sp.s0 < ROUTE_HOWARD) continue;
+        V3 c = route_frame(rd, (sp.s0 + sp.s1) / 2).p;
+        if ((x - c.x) * (x - c.x) + (z - c.z) * (z - c.z) > 90 * 90) continue;
+        double s, lat;
+        route_locate(rd, x, z, s, lat);
+        if (s < sp.s0 - 6 || s > sp.s1 + 6) continue;
+        double fl = form_l(rd, s), out = lat > FORM_R + 4 ? lat - FORM_R - 4 : lat < fl - 4 ? fl - 4 - lat : 0;
+        double k = 1 - m_clamp(out / 60, 0, 1);
+        k = k * k * (3 - 2 * k);
+        double want = c.y - 5.0;
+        if (g > want) g = g + (want - g) * k;
     }
     for (int i = 0; i < w.scene->novers; i++) {
         V3 c = route_frame(rd, w.scene->overs[i].s).p;
@@ -480,7 +520,7 @@ static bool road_points(const World& w, const SceneRoad& road, Vec<V3>& pts, Vec
         double g = world_ground(rd, pts[i].x, pts[i].z), ts, lat;
         // the ground is cut down to the street only near the track; further out the street must not sink below it
         route_locate(rd, pts[i].x, pts[i].z, ts, lat);
-        double hold = ts < 0 || ts > strip_end(rd) ? 1 : m_clamp((m_abs(lat) - 40) / 20, 0, 1);
+        double hold = ts < 0 || ts > strip_end(rd) ? 1 : m_clamp((m_abs(lat) - (route_bridge_weight(rd, ts, 8) > 0 ? 75 : 40)) / 20, 0, 1);
         if (g > pts[i].y) pts[i].y += (g - pts[i].y) * hold;
         pts[i].y = road_adjust(w, pts[i].x, pts[i].z, pts[i].y);
         // how far the street stands above the lowest ground across its width
@@ -1249,7 +1289,7 @@ static void wall_block(MeshBuilder& mb, V3 a, V3 b, double ya, double yb, double
 // stop about a metre high, the earth wrapping round their ends. Everything stands on
 // footings well below the ground, so nothing can show under it.
 static void rail_abutments(MeshBuilder& mb, const RouteData& rd, V3 anchor, double s0) {
-    for (int i = 0; i < rd.nspans && i < 64; i++) {
+    for (int i = 0; i < rd.nspans && i < 256; i++) {
         const RouteSpan& sp = rd.spans[i];
         if (sp.kind != SPAN_BRIDGE) continue;
         for (int e = 0; e < 2; e++) {

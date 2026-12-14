@@ -356,3 +356,82 @@ source was used.
 Bridge spans are placed by projecting the map's bridge nodes onto the finished centre line.
 (An earlier even stretch over the whole line put spans up to 17 m from their streets, so
 streets between Loyola and Howard ran into the abutments.)
+
+## State line to Milwaukee (Wisconsin)
+
+**The line.** `data/raw/extension_stateline_milwaukee.csv`: the centre of the double track from
+Russell Road to the bumpers at 6th and Michigan, 62.3 km. From OpenStreetMap abandoned-railway,
+trail and street ways where they remain; read off the 1958 USGS 1:24,000 sheets where nothing
+remains (Kenosha 42.555-42.606, Racine 42.712-42.728, the 6th Street viaduct of 1908, which was
+replaced on another line in 2002); and from the 1951 Milwaukee County air photograph for the
+one-block diagonal at Scott Street and the terminal lead. About 5 m uncertain where a way or the
+photograph was used, 10-15 m in the map-read parts. Curves on the open line are fitted as single
+arcs as south of the state line; the city line (north of Harrison Avenue, in South 5th and 6th
+Streets) keeps its mapped points.
+
+**Heights** are today's ground (USGS 3DEP), so: the "6th Street cut" (Bolivar to Howard Avenue,
+filled in 1988) is not there, the line runs at today's street level through it; the embankment
+from Holt Avenue to the Kinnickinnic River is as much of it as survives; the viaduct is drawn as
+a steel structure over the Menomonee valley at an even grade, without the street deck it shared.
+In the streets the rail head is at street level and the vertical curves are smoothed (sigma
+80 m), which takes out the dips today's streets make under the freeways.
+
+**Bridges.** A railway bridge over a street or another railway is built only where today's map
+tags one or the ground still drops 2 m or more under the line. Named in the sources but failing
+that test, so drawn on the level: the Pike River bridge, "South Milwaukee Road" (Forest Hill
+Avenue) and the bridge over the Milwaukee Road at Holt Avenue. Where a bridge has less than
+5.0 m from street to rail (Salem Boulevard, Zion: a probable bridge, from one photo caption and
+the ramps the trail makes down to the street today) the street is dipped under it, not the track
+raised. College Avenue is carried over the line (its bridge is gone). Washington Road, Kenosha,
+is a level crossing on the evidence of the 1958 map although the ground drops there today.
+Not modelled: the half mile of single track near Oklahoma Avenue; the road bridges at Rawson,
+Howell and Norwich Avenues (level crossings here); the Belt Line bridge over the cut.
+
+**Stations.** Kenosha, Racine, Harrison Street, Mitchell Street, Greenfield Avenue, National
+Avenue and the terminal are the stops the timetable of 5 June 1949 shows; every train called at
+all seven. The local platforms between are placed from the company's 1919 photograph captions
+and the mileage list; which were still served in 1950 is not known. The street stops have
+nothing built. The terminal has two of its four or five stub tracks.
+
+**Signals.** Automatic blocks to Kenosha and from Ryan Road to Harrison Avenue (one signal
+every 1,200 m, ASSUMED places); a home signal at each of the three towers of the manual-block
+stretch between (Kenosha, Racine, Ryan); none in the streets.
+
+**Which buildings stood in 1950.** Today's OpenStreetMap footprints, kept or dropped on this
+evidence (counts are footprints within reach of the line):
+
+| Stretch | Year on record, 1950 or earlier: kept | On the 1951 air photo: kept | No year: kept, flagged | Dropped |
+|---|---|---|---|---|
+| Kenosha County (state line to County Line Road) | 11,861 | - | 1,872 | 11,144 |
+| Racine County | 11,243 | - | 1,064 | 5,939 |
+| Oak Creek to College Avenue | - | 63 | 334 | 3,246 |
+| City of Milwaukee | 15,200 | 99 | 3,004 | 3,348 |
+
+- *Year on record*: Kenosha County's building table (joined to its parcels), the City of
+  Racine's parcels (`RESYRBLT`; many pre-1900 buildings carry the placeholder 1900), and the
+  City of Milwaukee's MPROP (`YR_BUILT`).
+- *1951 air photo* (Milwaukee County Land Information Office, `aerial_1951`, 0.5 m a pixel):
+  where no year exists, a small classifier judges whether the footprint's site was built on.
+  It was trained on 8,613 Milwaukee footprints whose year is known and, on footprints held
+  back, found 86 % of the old buildings and rejected 74 % of the new ones (83 % overall). It
+  mostly reads how built-up the surroundings look, so treat its yes as "this block was
+  developed by 1951". A footprint it accepts strongly is kept as of 1951; one it is unsure of
+  is kept flagged; the rest are dropped.
+- *No year, kept and flagged* (year 0 in `data/howard_dempster_buildings.csv`; the `U` key
+  hides them): today's footprint with nothing of its own to date it, kept because the regional
+  planning commission's "historic urban growth" outline has its district urban by 1950, or, in
+  country never classed urban, taken as a farmstead. Mount Pleasant, Caledonia and the
+  countryside generally have no better source that a script can read: the 1958 USGS sheets
+  show every rural building, and the 1937 and 1956 air photographs exist, but neither is
+  georeferenced closely enough to test a footprint automatically (not done).
+- A footprint inside an outline that became urban only after 1950 is dropped.
+
+**The map projection** is the flat one used from the start, centred near Howard Street. At
+Milwaukee it stretches east-west distances by 1.6 % (0.8 % at Racine); distances along the
+line, which runs north, are not affected.
+
+**Landmarks** (`data/prominent_wis.json`, 35 buildings): heights are sourced for eleven and
+estimated for the rest; setbacks, colours and all small buildings are estimates. Several have
+been demolished since (the terminal, the Everett Street depot, the Pabst Building, the Nash
+plant, the gas holders, the Harrison Street shops), but no separate search for demolished
+buildings was made for Wisconsin as it was for Chicago.

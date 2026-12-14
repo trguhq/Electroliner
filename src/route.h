@@ -38,6 +38,8 @@ double route_left(const RouteData& rd, double s);              // the leftmost t
 // Distance along the route of the old zero of the Skokie Valley line at Howard Street:
 // places known by their distance from there are written ROUTE_HOWARD + distance.
 extern const double ROUTE_HOWARD;
+extern const double ROUTE_STREET0;       // Milwaukee: from here to the end the track lies in the street (Harrison Avenue)
+extern const double ROUTE_STATE_LINE;    // the Illinois-Wisconsin line
 struct Frame { V3 p, t, r, u; };    // position, tangent, right, up
 
 double route_length(const RouteData& rd);

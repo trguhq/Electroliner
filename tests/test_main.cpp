@@ -11,7 +11,7 @@ static int fails, checks;
 static void test_route() {
     const RouteData& rd = route_howard_dempster;
     double L = route_length(rd);
-    CHECK(L > 80800 && L < 81700 && ROUTE_HOWARD > 19700 && ROUTE_HOWARD < 20100, "length %.0f, Howard at %.0f", L, ROUTE_HOWARD);
+    CHECK(L > 143000 && L < 144100 && ROUTE_HOWARD > 19700 && ROUTE_HOWARD < 20100, "length %.0f, Howard at %.0f", L, ROUTE_HOWARD);
     double maxGrade = 0, maxStep = 0, minR = 1e9, minRs = 0;
     Frame prev = route_frame(rd, 0);
     for (double s = 1; s <= L; s += 1) {
@@ -31,7 +31,7 @@ static void test_route() {
     // the line heads west then north: Dempster is north-west of Howard
     Frame end = route_frame(rd, L);
     CHECK(end.p.x < -6000 && end.p.z < -2000, "end at x=%.0f z=%.0f", end.p.x, end.p.z);
-    CHECK(rd.nstops == 16, "stops %d", rd.nstops);      // Roosevelt Road and seven more to Chicago Avenue, then Belmont, Wilson, Howard, Dempster, North Chicago Junction, Edison Court, Zion, the state line
+    CHECK(rd.nstops == 22, "stops %d", rd.nstops);      // Roosevelt Road and seven more to Chicago Avenue, then Belmont, Wilson, Howard, Dempster, North Chicago Junction, Edison Court, Zion, the state line
     // south of Howard: four tracks in order from ours leftward, never closer than 3 m; north of it one other track
     for (double s = 20; s < ROUTE_HOWARD - 120; s += 5) {
         double prev = 0, c = route_track(rd, s, 2);                 // (the middle pair is missing south of the subway portal)
@@ -138,7 +138,7 @@ static void test_drive() {
         if (left < 0.5 && tr.v == 0) break;
     }
     int span = (int)((LOAD_AHEAD + LOAD_BEHIND + 2 * KEEP_MARGIN) / SECTION_LEN) + 2;
-    CHECK(s.stoppedAt == 21 && s.stopsMade == 1, "stop at the state line not noted: at %d, made %d", s.stoppedAt, s.stopsMade);
+    CHECK(s.stoppedAt == 27 && s.stopsMade == 1, "stop at Milwaukee not noted: at %d, made %d", s.stoppedAt, s.stopsMade);
     CHECK(fabs(s.train.s - target) < 3, "stopped %.1f m from the mark", s.train.s - target);
     CHECK(t < 1900, "took %.0f s", t);
     CHECK(vmax > 28 && vmax < 33, "top speed %.1f", vmax);
@@ -150,7 +150,7 @@ static void test_drive() {
     CHECK(traffic_count(*s.traffic) > 100, "cars: %d", traffic_count(*s.traffic));
     CHECK(s.world.scene->novers >= 2 && world_over_level(s.world, 2) > route_frame(rd, s.world.scene->overs[2].s).p.y + 5.3, "street bridge clears the track");
     CHECK(soft_triangles_drawn() > 1000, "last frame drew %ld triangles", soft_triangles_drawn());
-    printf("drive: Roosevelt Road to the state line in %.0f s, top speed %.0f mph, at most %d of %d sections loaded, %d built\n",
+    printf("drive: Roosevelt Road to Milwaukee in %.0f s, top speed %.0f mph, at most %d of %d sections loaded, %d built\n",
            t, vmax / 0.44704, maxLoaded, s.world.nsections, s.world.buildsTotal);
 }
 
@@ -189,13 +189,13 @@ static void test_light() {
     CHECK(s.world.season.snow && soft_live_meshes() - world_mesh_count(s.world) == before, "winter rebuild leaked meshes");
 }
 
-// back the other way on the other track: the state line to Dempster Street
+// back the other way on the other track: Milwaukee to Dempster Street
 static void test_southbound() {
     Sim& s = sim_get();
     const RouteData& rd = *s.world.route;
     sim_configure(17, 16, 1950, 157, 9 * 3600, 1);
     Train& tr = s.train;
-    CHECK(tr.dir == -1 && s.stoppedAt == 21, "southbound start: dir %d at %d", tr.dir, s.stoppedAt);
+    CHECK(tr.dir == -1 && s.stoppedAt == 27, "southbound start: dir %d at %d", tr.dir, s.stoppedAt);
     double start = tr.s, target = 0, t = 0;
     for (int i = 0; i < s.world.scene->nstations; i++) if (s.world.scene->stations[i].kind == STATION_MAIN) target = s.world.scene->stations[i].s - 40;
     int base = soft_live_meshes() - world_mesh_count(s.world), crossed = 0;
@@ -218,7 +218,7 @@ static void test_southbound() {
     }
     CHECK(tr.s < start - 2000 && fabs(tr.s - target) < 3, "southbound run ended %.0f m from the mark", tr.s - target);
     CHECK(s.stoppedAt == 17 && crossed > 0, "arrival at Dempster Street not noted: at %d (crossings met %d)", s.stoppedAt, crossed);
-    printf("southbound: the state line to Dempster Street in %.0f s\n", t);
+    printf("southbound: Milwaukee to Dempster Street in %.0f s\n", t);
 }
 
 // down the 'L' on track 1: Howard Street to Wilson Avenue
@@ -280,7 +280,7 @@ static void test_segment(int from, int to) {
     double marks[MAX_STOPS]; int nm = 0;
     for (int i = 0; i < s.world.scene->nstations && nm < MAX_STOPS; i++) {
         int k = s.world.scene->stations[i].kind;
-        if (k == STATION_MAIN || k == STATION_STOP) marks[nm++] = s.world.scene->stations[i].s;
+        if (k == STATION_MAIN || k == STATION_STOP || k == STATION_STREET || k == STATION_TERMINAL) marks[nm++] = s.world.scene->stations[i].s;
         if (k == STATION_L_STOP || k == STATION_ALT_STOP) marks[nm++] = s.world.scene->stations[i].s + 12;
     }
     CHECK(from >= 0 && to >= 0 && from < nm && to < nm && from != to, "stations %d to %d of %d", from, to, nm);

@@ -24,12 +24,22 @@ DEM = os.path.join(ROOT, 'build/dem2.tif')
 BBOX = (-87.780, 42.004, -87.650, 42.076)       # lon0, lat0, lon1, lat1
 EXT = os.path.join(ROOT, 'data/raw/extension_dempster_harmswoods.csv')
 EXT2 = os.path.join(ROOT, 'data/raw/extension_harmswoods_stateline.csv')      # on to the Wisconsin line
-NORTH_BANDS = os.path.join(ROOT, 'build/north2/dem_bands.json')              # elevation rasters for that stretch, in bands
+EXT3 = os.path.join(ROOT, 'data/raw/extension_stateline_milwaukee.csv')        # and on to Milwaukee
+CITY_LAT = 42.9973                              # north of this the Milwaukee line is in the street: its points are used as they are
+NORTH_BANDS = [os.path.join(ROOT, 'build/north2/dem_bands.json'), os.path.join(ROOT, 'build/wis/dem_bands.json')]   # elevation rasters for those stretches, in bands
 GRID_MARGIN_E = 3000.0                          # the ground grid reaches further east, to take in the lake shore
 SOUTH_START = (41.8612, -87.6262)               # the South Side 'L' is built from here, so there is track behind a train standing at Roosevelt Road
 # Railway bridges north of Dempster Street that the elevation data shows as a gap: (lat, lon, half length m)
 NORTH_BRIDGES = [(42.08678, -87.76723, 14), (42.19980, -87.83424, 16), (42.2380, -87.8593, 26), (42.24711, -87.86167, 14), (42.45039, -87.84536, 16)]
-NORTH_STOPS = [('North Chicago Junction', (42.3163, -87.8447)), ('Edison Court', (42.35945, -87.84618)), ('Zion', (42.4510, -87.8453))]
+NORTH_STOPS = [('North Chicago Junction', (42.3163, -87.8447)), ('Edison Court', (42.35945, -87.84618)), ('Zion', (42.4510, -87.8453)),
+               ('Kenosha', (42.5772, -87.84215)), ('Racine', (42.7193, -87.81646)), ('Harrison Street', (42.99764, -87.91703)),
+               ('Mitchell Street', (43.0123, -87.9168)), ('Greenfield Avenue', (43.0170, -87.91682)), ('National Avenue', (43.02323, -87.91824))]
+# Wisconsin: bridges over water and over other railways (lat, lon, half length). All but the
+# 6th Street viaduct are used only where today's ground still drops under the line there.
+WIS_BRIDGES = [(42.65516, -87.82715, 12), (42.77873, -87.84377, 25), (42.88089, -87.89367, 10), (42.90104, -87.90351, 12), (42.89370, -87.89996, 12),
+               (42.98281, -87.91868, 22), (42.98824, -87.91861, 14), (42.99227, -87.91856, 18), (42.99529, -87.91796, 28)]
+LEVEL_1950 = ('Washington Road',)
+VIADUCT = (43.0317, -87.91818, 478)             # the 6th Street viaduct, Virginia Street to Clybourn Street
 DEM_W, DEM_H = 5200, 2880                       # about 2.1 m x 2.8 m cells; same shape in degrees as the area, or the server shifts it
 GRID = 25.0                                     # spacing of the wide ground grid, m
 GRID_MARGIN = 1200.0                            # how far the grid reaches beyond the track
@@ -199,7 +209,8 @@ def main():
     # crossing; the railway was straight between its curves (re-lined for 90 mph in 1940-41).
     # So: drop points less than 15 m off the chord, then round the corners that remain
     # (Gaussian of 80 m along the line: a 10 degree corner becomes a curve of about 1.1 km radius).
-    e2 = np.array([enu(la, lo) for la, lo in ext[-2:]] + [enu(*map(float, l.split(','))) for l in open(EXT2) if l[0].isdigit()])
+    ext3 = [tuple(map(float, l.split(','))) for l in open(EXT3) if l[0].isdigit()]
+    e2 = np.array([enu(la, lo) for la, lo in ext[-2:]] + [enu(*map(float, l.split(','))) for l in open(EXT2) if l[0].isdigit()] + [enu(la, lo) for la, lo in ext3[1:] if la < CITY_LAT])
     def dp(a, b):
         if b <= a + 1: return [a]
         ch = e2[b] - e2[a]; nrm = np.array([-ch[1], ch[0]]) / max(np.linalg.norm(ch), 1e-9)
@@ -259,7 +270,8 @@ def main():
         return np.stack([np.convolve(q2[:, 0], kg_, 'valid'), np.convolve(q2[:, 1], kg_, 'valid')], axis=1)
     d2 = arcs(d2)
     NEXT0 = len(Y) + len(ext) - 1                                       # node where that stretch begins
-    Y = np.array(Y + [enu(la, lo) for la, lo in ext[:-1]] + [tuple(p_) for p_ in d2[d2[:, 1] > enu(*ext[-1])[1] - 1]])                  # on beyond the end of today's line
+    Y = np.array(Y + [enu(la, lo) for la, lo in ext[:-1]] + [tuple(p_) for p_ in d2[d2[:, 1] > enu(*ext[-1])[1] - 1]][:-1]
+                 + [enu(la, lo) for la, lo in ext3 if la >= CITY_LAT])   # on beyond the end of today's line, and the Milwaukee city line as mapped
     ycum = np.concatenate([[0], np.cumsum(np.linalg.norm(np.diff(Y, axis=0), axis=1))])
 
     # The 'L' from Wilson to Howard on track 4, then across to the Skokie line. The two do
@@ -380,7 +392,7 @@ def main():
     halves = [DEM.replace('.tif', '_%d.tif' % k) for k in (0, 1)]         # fetched in two halves, west then east
     dem = np.hstack([np.array(Image.open(h)) for h in halves]).astype(np.float64)
     dems = [(np.array(Image.open(p)).astype(np.float64), box) for p, box in SOUTH_DEMS]
-    ndems = [(np.array(Image.open(os.path.join(ROOT, b['file']))).astype(np.float64), tuple(b['box'])) for b in json.load(open(NORTH_BANDS))]
+    ndems = [(np.array(Image.open(os.path.join(ROOT, b['file']))).astype(np.float64), tuple(b['box'])) for nb_ in NORTH_BANDS for b in json.load(open(nb_))]
     def sample(d, box, lon, lat):
         H_, W_ = d.shape
         fx = (lon - box[0]) / (box[2] - box[0]) * W_ - 0.5
@@ -409,8 +421,15 @@ def main():
     # bridges: bare-earth data shows the road or water underneath. Bridge the gap linearly.
     span_s = [(kind, node_f[a], node_f[min(b, len(P) - 1)]) for kind, a, b in spans]
     NORTH_S0 = float(node_f[NEXT0 - ky + nsouth])
-    for la_, lo_, half_ in NORTH_BRIDGES:
-        sc_ = float(S[np.argmin(np.linalg.norm(line - np.array(enu(la_, lo_)), axis=1))]); span_s.append(('bridge', sc_ - half_, sc_ + half_))
+    # A bridge named in a written source is still built only where today's ground drops under
+    # the line there (2 m or more): a caption is not proof, and without the drop there is no
+    # headroom to model. (Salem Boulevard, Zion, fails this: taken as a level crossing.)
+    sc_ = float(S[np.argmin(np.linalg.norm(line - np.array(enu(*VIADUCT[:2])), axis=1))]); span_s.append(('bridge', sc_ - VIADUCT[2], sc_ + VIADUCT[2]))
+    for la_, lo_, half_ in NORTH_BRIDGES + WIS_BRIDGES:
+        kc = int(np.argmin(np.linalg.norm(line - np.array(enu(la_, lo_)), axis=1))); h_ = int(half_ / STEP) + 1
+        drop_ = min(np.median(raw[kc - 40:kc - h_ - 3]), np.median(raw[kc + h_ + 4:kc + 41])) - raw[kc - h_:kc + h_ + 1].min()
+        print('  bridge at %.4f: ground drops %.1f m%s' % (la_, drop_, '' if drop_ >= 2.0 else ' (not bridged)'))
+        if drop_ >= 2.0: span_s.append(('bridge', float(S[kc]) - half_, float(S[kc]) + half_))
     HOWARD = float(node_f[nsouth] - ycum[ky])                  # where distance zero of the Skokie line now lies
     JOIN = float(node_f[nsouth - 1])                           # the last of track 4
     # Today's map shows one long viaduct from Wilson to north of Bryn Mawr: the embankment of
@@ -445,12 +464,13 @@ def main():
     # shows), the railway bridged the street: it was not a crossing on the level with the road
     # ramped up to the rails. A drop of 2.5 m or more below the ground 50 to 200 m either side.
     import glob as _glob
-    found_ = []
-    for fn_ in sorted(_glob.glob(os.path.join(ROOT, 'build/scene/osm_[ACN].json'))) + [os.path.join(ROOT, 'build/north2/osm_roads.json')]:
+    found_ = []; street_x = []                 # street_x: where every street meets the line north of Howard
+    for fn_ in sorted(_glob.glob(os.path.join(ROOT, 'build/scene/osm_[ACN].json'))) + [os.path.join(ROOT, 'build/north2/osm_roads.json'), os.path.join(ROOT, 'build/wis/osm_roads.json')]:
         for e in json.load(open(fn_))['elements']:
             t = e.get('tags', {})
             if e['type'] != 'way' or t.get('highway') not in ('primary', 'secondary', 'tertiary', 'residential', 'unclassified', 'trunk') or 'geometry' not in e: continue
             if t.get('bridge') not in (None, 'no'): continue               # the street itself goes over
+            if t.get('name') in LEVEL_1950: continue                        # a level crossing in 1950 on the evidence of the 1958 map, whatever the ground shows today
             q = np.array([enu(g['lat'], g['lon']) for g in e['geometry']])
             for i in range(len(q) - 1):
                 mid = (q[i] + q[i + 1]) / 2
@@ -461,6 +481,7 @@ def main():
                 if d0 * d1 > 0 or abs((mid - line[k]) @ tan[k]) > np.linalg.norm(q[i + 1] - q[i]): continue
                 sc_ = S[k] + (q[i] + (q[i + 1] - q[i]) * (d0 / (d0 - d1)) - line[k]) @ tan[k]
                 kc = int(round(sc_ / STEP))
+                street_x.append(float(sc_))
                 if kc < 45 or kc > n - 45: continue
                 around = np.concatenate([raw[kc - 40:kc - 10], raw[kc + 11:kc + 41]]); here_ = raw[kc - 2:kc + 3].min()
                 drop = min(np.median(raw[kc - 40:kc - 10]), np.median(raw[kc + 11:kc + 41])) - here_
@@ -602,8 +623,17 @@ def main():
     # expressway lies on part of the roadbed. Longer vertical curves there (sigma 150 m).
     kn = np.exp(-0.5 * (np.arange(-90, 91) * STEP / 150.0) ** 2); kn /= kn.sum()
     rn = np.convolve(np.concatenate([np.full(90, rail[0]), rail, np.full(90, rail[-1])]), kn, 'valid')
-    wn = np.clip((S - NORTH_S0) / 400.0, 0, 1); rail = rail * (1 - wn) + rn * wn
-    rail = rail + 0.55          # ballast, ties and rail above the formation
+    # In the streets of Milwaukee (Harrison Avenue to the terminal) the rails lie in the paving:
+    # the short vertical curves again, and the rail head at street level.
+    CITY_S = float(S[np.argmin(np.linalg.norm(line - np.array(enu(42.99764, -87.91703)), axis=1))])
+    wn = np.clip((S - NORTH_S0) / 400.0, 0, 1) * np.clip((CITY_S - S) / 300.0, 0, 1); rail = rail * (1 - wn) + rn * wn
+    cw_ = np.clip((S - CITY_S + 60) / 120.0, 0, 1)
+    # (Today's streets there dip and hump where a freeway of the 1960s crosses: vertical curves of
+    # sigma 80 m take those out; the paving beside the rails follows the rails.)
+    kc_ = np.exp(-0.5 * (np.arange(-48, 49) * STEP / 80.0) ** 2); kc_ /= kc_.sum()
+    rc_ = np.convolve(np.concatenate([np.full(48, rail[0]), rail, np.full(48, rail[-1])]), kc_, 'valid')
+    rail = rail * (1 - cw_) + rc_ * cw_
+    rail = rail + 0.55 * (1 - cw_) + 0.10 * cw_          # ballast, ties and rail above the formation; in the street the rail head only
     grade = np.gradient(rail, STEP)
 
     # ground either side
@@ -641,7 +671,7 @@ def main():
         if name in ('Howard', 'Oakton-Skokie'): continue                    # Oakton is a station of 2012
         stop_s.append((name, s_of(enu(nodes[ref][0], nodes[ref][1]))))
     for name, (la_, lo_) in NORTH_STOPS: stop_s.append((name, s_of(enu(la_, lo_))))
-    stop_s.append(('State Line', float(S[-1])))
+    stop_s.append(('Milwaukee', float(S[-1]) - 6.0))
 
     os.makedirs(os.path.join(ROOT, 'build'), exist_ok=True)
     with open(os.path.join(ROOT, 'build/route_profile.csv'), 'w') as f:
@@ -678,10 +708,10 @@ def main():
         f.write('};\n\nextern const RouteData route_howard_dempster = {\n'
                 '  "Howard Street - Dempster Street", %.9f, %.9f, %.1f, %d, pts,\n'
                 '  %d, offs, ground, %d, spans, %d, stops,\n  %.1f, %.1f, %.1f, %d, %d, %.1f, grid, growoff, grow0, grown,\n  trk, sb,\n  %d, %.1f, %.1f, alt\n};\n'
-                'extern const double ROUTE_HOWARD = %.1f;\n'
-                % (lat0, lon0, STEP, n, len(OFFS), len(span_s), len(stop_s), gx0, gz0, GRID, gnx, gnz, gbase, NALT, ALT_S0, ALT_S1, HOWARD))
+                'extern const double ROUTE_HOWARD = %.1f;\nextern const double ROUTE_STREET0 = %.1f;\nextern const double ROUTE_STATE_LINE = %.1f;\n'
+                % (lat0, lon0, STEP, n, len(OFFS), len(span_s), len(stop_s), gx0, gz0, GRID, gnx, gnz, gbase, NALT, ALT_S0, ALT_S1, HOWARD, CITY_S, float(S[np.argmin(np.linalg.norm(line - np.array(enu(42.49315, -87.84499)), axis=1))])))
     json.dump({'lat0': lat0, 'lon0': lon0, 'RN': RN, 'RM': RM, 'step': STEP, 'howard': HOWARD, 'join': JOIN,
-               'l_stations': lstat, 'alt_stations': alt_st, 'alt': [ALT_S0, ALT_S1], 'spans': [[k, a, b] for k, a, b in span_s]}, open(os.path.join(ROOT, 'build/route_meta.json'), 'w'))
+               'l_stations': lstat, 'alt_stations': alt_st, 'alt': [ALT_S0, ALT_S1], 'street0': CITY_S, 'north_s0': NORTH_S0, 'spans': [[k, a, b] for k, a, b in span_s]}, open(os.path.join(ROOT, 'build/route_meta.json'), 'w'))
     np.save(os.path.join(ROOT, 'build/route_tracks.npy'), np.column_stack([trk, sb]))
     print('Howard offset %.1f, join %.1f, widest %.1f m at s=%.0f' % (HOWARD, JOIN, widen.max(), S[widen.argmax()]))
     print('L stations', [(nm, round(v)) for nm, v in lstat])

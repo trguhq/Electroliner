@@ -6,7 +6,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 meta = json.load(open(os.path.join(ROOT, 'build/route_meta.json')))
 # the tall buildings of the Loop; large buildings that stood in 1950 and are gone; prominent buildings along the line
 data = []
-for fn in ('data/skyline.json', 'data/demolished.json', 'data/prominent.json', 'data/prominent_north.json'):
+for fn in ('data/skyline.json', 'data/demolished.json', 'data/prominent.json', 'data/prominent_north.json', 'data/prominent_wis.json'):
     if os.path.exists(os.path.join(ROOT, fn)): data += json.load(open(os.path.join(ROOT, fn)))
 coslat = math.cos(math.radians(meta['lat0']))
 SHAPES = {'box': 0, 'octagon': 1, 'cylinder': 2, 'pyramid': 3, 'spire': 4, 'dome': 5}
@@ -50,7 +50,8 @@ rows = []
 for bi, b in enumerate(data):
     x = math.radians(b['lon'] - meta['lon0']) * meta['RN'] * coslat
     z = -math.radians(b['lat'] - meta['lat0']) * meta['RM']
-    x, z, moved = clear_of_tracks(x, z, [t for t in b['tiers'] if t['from_m'] < 9])
+    if 'Milwaukee terminal' in b['name']: z -= 24.0; moved = 0.0      # the head house stands across the end of the stub tracks: set it just beyond the bumpers, and do not push it aside
+    else: x, z, moved = clear_of_tracks(x, z, [t for t in b['tiers'] if t['from_m'] < 9])
     if moved > 0.5: print('  moved %.0f m clear of the tracks: %s' % (moved, b['name'][:50]))
     walls = col(b.get('colours', {}).get('walls', [0.7, 0.68, 0.62])); crown = col(b.get('colours', {}).get('crown', b.get('colours', {}).get('walls', [0.7, 0.68, 0.62])))
     lit = (b.get('lit_at_night') or '').lower()

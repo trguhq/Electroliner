@@ -25,7 +25,8 @@ BUILT_UP_BEFORE_HOWARD = 3300.0  # east of the North Shore Channel (Evanston, Ch
 ROADS = {'primary': (0, 15), 'primary_link': (0, 9), 'trunk': (0, 15), 'secondary': (1, 13), 'secondary_link': (1, 8),
          'tertiary': (2, 11), 'tertiary_link': (2, 8), 'residential': (3, 9), 'unclassified': (3, 9), 'living_street': (3, 8)}
 NOT_IN_1950 = {'Searle Parkway',      # no such street on the CERA track map
-               'Bobby E. Thompson Expressway', 'Amstutz Expressway', 'Edens Spur'}      # expressways of the 1960s and after, one of them laid on the old roadbed itself
+               'Bobby E. Thompson Expressway', 'Amstutz Expressway', 'Edens Spur',      # expressways of the 1960s and after, one of them laid on the old roadbed itself
+               'North-South Freeway', 'East-West Freeway', 'Airport Spur', 'West Air Cargo Way', 'Lake Parkway', 'Airport Freeway'}      # Milwaukee: all after 1950
 HOUSE, FLAT, APARTMENT, STORE, INDUSTRIAL, GARAGE, CIVIC = range(7)
 TYPE_NAMES = ['house', 'flat', 'apartment', 'store', 'industrial', 'garage', 'civic']
 
@@ -286,10 +287,19 @@ for w, kind, width in road_ways:
     p = w['xz']
     dense = np.vstack([p[i] + (p[i + 1] - p[i]) * t for i in range(len(p) - 1) for t in np.linspace(0, 1, 12)[:, None]])
     s, d = locate(dense); k = int(d.argmin())
-    if d[k] > 6 or any(abs(o[0] - s[k]) < 25 for o in overs): continue
+    # it must pass over our line: within 6 m of the centre, or (where our fitted curve lies a
+    # little off the map's path, as at Green Bay Road, Lake Bluff) cross from one side to the other
+    kk_ = np.clip((s / STEP).astype(int), 0, len(line) - 1); lat_ = ((dense - line[kk_]) * np.stack([-tan_[kk_, 1], tan_[kk_, 0]], axis=1)).sum(1)
+    crosses_ = d[k] < 30 and lat_.min() < -2 and lat_.max() > 2 and np.ptp(s) < 120
+    if not (d[k] <= 6 or crosses_) or any(abs(o[0] - s[k]) < 25 for o in overs): continue
     u = (p[-1] - p[0]) / np.linalg.norm(p[-1] - p[0])
     if abs(float(u @ tan_[min(int(s[k] / STEP), len(tan_) - 1)])) > 0.6: continue      # a street running along under the 'L' (the two-deck Wells Street bridge), not one crossing over it
     overs.append((float(s[k]), u[0], u[1], w['tags'].get('name', '')))
+# Wisconsin: College Avenue was carried over the line on a bridge (it was already in 1919); the
+# bridge is gone and today's map shows the avenue on the level.
+for la_, lo_, name_ in ((42.93011, -87.91755, 'West College Avenue'),):
+    s_, d_ = locate(np.array([proj(la_, lo_)])); k_ = min(int(s_[0] / STEP), len(tan_) - 1)
+    overs.append((float(s_[0]), float(-tan_[k_, 1]), float(tan_[k_, 0]), name_))
 overs.sort()
 
 # ---- the local stations closed in 1948, and the block signals (CERA track map 1) ----
@@ -315,7 +325,22 @@ for name, la_, lo_, kind in (('Harmswoods', 42.0552, -87.7572, 7), ('Glenayre', 
                              ('Zion', 42.4510, -87.8453, 3), ('Winthrop Harbor', 42.47887, -87.84510, 7)):
     s_, d_ = locate(np.array([proj(la_, lo_)]))
     stations.append((float(s_[0]) + 45, kind, name))
-stations.append((L - 10, 3, 'State Line'))
+# Wisconsin (docs/DATA.md, "State line to Milwaukee"): Kenosha and Racine, where every train
+# called; the car stops in the streets of Milwaukee (kind 9) and the terminal (kind 10); and the
+# local platforms between (kind 8: low platforms and a shelter), placed from the company's 1919
+# photographs and the mileage list. Which locals were still served in 1950 is not known.
+STREET0 = meta['street0']
+for name, la_, lo_, kind in (('State Line', 42.4932, -87.8450, 8), ('McKeown Road', 42.5223, -87.8446, 8), ('Kenosha', 42.5772, -87.84215, 3), ('Birch', 42.6325, -87.8359, 8),
+                             ('Berryville', 42.6533, -87.8279, 8), ('Piper', 42.6678, -87.8223, 8), ('Klinkert Road', 42.6824, -87.8169, 8), ('Taylor Avenue', 42.6987, -87.8164, 8),
+                             ('Racine', 42.7193, -87.81646, 3), ('Horlicks Road', 42.7484, -87.8288, 8), ('Rapids Road', 42.7537, -87.8316, 8), ('Three Mile Road', 42.7698, -87.8395, 8),
+                             ('Four Mile Road', 42.7844, -87.8466, 8), ('Five Mile Road', 42.7991, -87.8538, 8), ('Six Mile Road', 42.8138, -87.8609, 8), ('Seven Mile Road', 42.8284, -87.8681, 8),
+                             ('Caledonia Road', 42.8426, -87.8750, 8), ('Oakwood', 42.8572, -87.8821, 8), ('Oak Creek', 42.8787, -87.8926, 8), ('South Milwaukee Road', 42.8937, -87.9000, 8),
+                             ('Drexel', 42.9010, -87.9035, 8), ('Rawson', 42.9155, -87.9105, 8), ('College Avenue', 42.9301, -87.9176, 8), ('Grange Avenue', 42.9450, -87.9189, 8),
+                             ('Oklahoma Avenue', 42.9882, -87.9186, 8), ('Harrison Street, Milwaukee', 42.99764, -87.91703, 9), ('Mitchell Street', 43.0123, -87.9168, 9),
+                             ('Greenfield Avenue', 43.0170, -87.91682, 9), ('National Avenue', 43.02323, -87.91824, 9)):
+    s_, d_ = locate(np.array([proj(la_, lo_)]))
+    stations.append((float(s_[0]) + (45 if kind in (3, 8) else 0), kind, name))
+stations.append((L - 6, 10, '6th and Michigan Streets, Milwaukee'))
 # the 'L' stations between Wilson and Howard, all open in 1950: kind 4 one the North Shore trains ran past, 5 one they called at
 LNAME = {'Wilson': 'Wilson Avenue', 'Howard': 'Howard Street', 'Morse': 'Morse Avenue', 'Belmont': 'Belmont Avenue', 'Sheridan': 'Sheridan Road', 'Chicago': 'Chicago Avenue', 'Roosevelt': 'Roosevelt Road', 'Adams/Wabash': 'Adams and Wabash', 'Madison/Wabash': 'Madison and Wabash',
          'Randolph/Wabash': 'Randolph and Wabash', 'State/Lake': 'State and Lake', 'Clark/Lake': 'Clark and Lake', 'Grand': 'Grand Avenue'}
@@ -331,8 +356,17 @@ for name, off, num in (('Ridge Avenue', -70, 93), ('Asbury Avenue', -70, 95), ('
 # On north: the Skokie Valley had 55 automatic signals in the 25 miles from Howard to North
 # Chicago (Railway Signaling, June 1938), blocks of half a mile to two miles, and automatic
 # blocks went on to Kenosha. Their places are not known: one every 1,200 m is ASSUMED.
+# In Wisconsin: automatic blocks to Kenosha, manual block (tower operators at Kenosha, Racine and
+# Ryan) from Kenosha to Ryan Road, automatic again from Ryan Road to Harrison Avenue, and none in
+# the streets of Milwaukee. So: no block signals between Kenosha and Ryan but a home signal at
+# each of the three towers, where another railroad crossed on the level.
+def _s_at(la_, lo_): return float(locate(np.array([proj(la_, lo_)]))[0][0])
+KENOSHA_S, RYAN_S = _s_at(42.5800, -87.84215), _s_at(42.87176, -87.88923)
 _num = 133; _s = max(s_ for s_, n_ in signals) + 1200.0
-while _s < L - 300: signals.append((_s, _num)); _num += 2; _s += 1200.0
+while _s < STREET0 - 300:
+    if _s < KENOSHA_S - 400 or _s > RYAN_S + 400: signals.append((_s, _num)); _num += 2
+    _s += 1200.0
+for la_, lo_ in ((42.5800, -87.84215), (42.7091, -87.8164), (42.87176, -87.88923)): signals.append((_s_at(la_, lo_) - 150.0, _num)); _num += 2
 
 # ---- grade crossings: where a road meets our track on the level ----
 cross = []
@@ -359,9 +393,10 @@ for w, kind, width in road_ways:
     if locate(p)[1].min() > 400: continue
     dense = np.vstack([p[i] + (p[i + 1] - p[i]) * t for i in range(len(p) - 1) for t in np.linspace(0, 1, max(2, int(np.linalg.norm(p[i + 1] - p[i]))))[:, None]])
     s, d = locate(dense); k = int(d.argmin())
-    if d[k] > 6 or s[k] < YELLOW_END + 20 or s[k] > L - 30: continue      # locate() measures to the nearest station, up to 5 m off the line
+    if d[k] > 6 or s[k] < YELLOW_END + 20 or s[k] > STREET0 - 40: continue      # locate() measures to the nearest station, up to 5 m off the line; in the streets of Milwaukee the cross streets have no gates
     if any(abs(c[0] - s[k]) < 40 for c in cross): continue
     if any(kd_ == 'bridge' and a_ - 25 < s[k] < b_ + 25 for kd_, a_, b_ in meta['spans']): continue      # the railway bridges it there
+    if any(abs(o_[0] - s[k]) < 40 for o_ in overs): continue                                              # the street bridges the railway there
     k0_, k1_ = max(k - 12, 0), min(k + 12, len(dense) - 1)
     u = (dense[k1_] - dense[k0_]) / max(np.linalg.norm(dense[k1_] - dense[k0_]), 1e-6)                  # the road's direction where it crosses
     if abs(float(u @ tan_[min(int(s[k] / STEP), len(tan_) - 1)])) > 0.8: continue                        # running along the line, not across it: a road laid on or beside the roadbed since
@@ -382,6 +417,32 @@ _dated_tree = cKDTree(pxz[_dated]); _dated_old = _old[_dated]
 def old_district(c):
     idx = _dated_tree.query_ball_point(c, 180.0)
     return len(idx) >= 6 and _dated_old[idx].mean() >= 0.6
+
+# Wisconsin, where a building has no year on record (the suburbs and the country between the
+# cities): three kinds of evidence, in this order.
+#  1. the Milwaukee County air photograph of 1951, read by a small classifier trained where the
+#     City of Milwaukee's assessor gives the year (it is right about four times in five);
+#  2. the regional planning commission's outlines of the land that was urban by 1950, 1963, ...:
+#     inside the 1950 outline a building is kept, inside a later one it is left out;
+#  3. in country that was never classed urban it is kept (a farmstead, as likely as not).
+# Whatever is kept without a year of its own carries year 0, so it can be switched off.
+STATE_S = float(locate(np.array([proj(42.49315, -87.84499)]))[0][0])
+_ring_file = os.path.join(ROOT, 'build/wis/urban_growth.json'); _rings = []
+if os.path.exists(_ring_file):
+    for r_ in json.load(open(_ring_file)):
+        q_ = np.array([proj(la_, lo_) for lo_, la_ in r_['ring']]); _rings.append((r_['year'], q_, q_.min(0), q_.max(0)))
+def urban_year(c):
+    odd = {}
+    for y_, q_, lo_, hi_ in _rings:
+        if lo_[0] <= c[0] <= hi_[0] and lo_[1] <= c[1] <= hi_[1] and inside(q_, np.array([c]))[0]: odd[y_] = odd.get(y_, 0) + 1
+    ys = sorted(y_ for y_, n_ in odd.items() if n_ % 2)
+    return ys[0] if ys else None
+PHOTO = {}
+_photo_file = os.path.join(ROOT, 'build/wis/photo1951.csv')
+if os.path.exists(_photo_file):
+    for r_ in csv.DictReader(open(_photo_file)):
+        if not r_['assessor_year']: PHOTO[int(r_['osm_id'])] = float(r_['p_stood_1951'])
+wis_count = {}
 
 def simplify(p):
     out = [p[0]]
@@ -418,7 +479,7 @@ bs, bd = locate(cen)
 brail = on_railway(cen, 9.0) | in_area(cen)   # today's map has buildings where the tracks and yards of 1950 lay; and none of ours belong in a cemetery or a park
 # the tall buildings of the Loop have models of their own (data/skyline.json): nothing generic where one stands
 LANDMARKS = []
-for b_ in [b2 for fn_ in ('data/skyline.json', 'data/demolished.json', 'data/prominent.json', 'data/prominent_north.json') if os.path.exists(os.path.join(ROOT, fn_)) for b2 in json.load(open(os.path.join(ROOT, fn_)))]:
+for b_ in [b2 for fn_ in ('data/skyline.json', 'data/demolished.json', 'data/prominent.json', 'data/prominent_north.json', 'data/prominent_wis.json') if os.path.exists(os.path.join(ROOT, fn_)) for b2 in json.load(open(os.path.join(ROOT, fn_)))]:
     x_, z_ = proj(b_['lat'], b_['lon']); t0 = min(b_['tiers'], key=lambda t_: t_['from_m'])
     LANDMARKS.append((x_ + float(t0.get('offset_east_m', 0) or 0), z_ + float(t0.get('offset_south_m', 0) or 0), float(t0['ew_m']) / 2 + 6, float(t0['ns_m']) / 2 + 6))
 def on_landmark(c): return any(abs(c[0] - x_) < hx and abs(c[1] - z_) < hz for x_, z_, hx, hz in LANDMARKS)
@@ -487,14 +548,26 @@ for w, c, s, d, onr in zip(cands, cen, bs, bd, brail):
     if typ == GARAGE: material = 1
     rect = rectness(p)
     # confidence that this stands for a real building of about 1950 (5 is kept for hand-built models)
+    why = ''
     if year and year <= CUTOFF_YEAR: conf = 4 if typeKnown and rect > 0.8 and typ in (HOUSE, FLAT, GARAGE) else 3
     elif year: conf = 0
+    elif s > STATE_S:
+        ph = PHOTO.get(w['id']); uy = None if ph is not None else urban_year(c)
+        if ph is not None:
+            if ph >= 0.65: conf, year, why = 2, 1951, 'kept: shows on the 1951 air photograph'
+            elif ph >= 0.5: conf, why = 1, 'kept, undated: doubtful on the 1951 air photograph'
+            else: conf, why = 0, 'dropped: not on the 1951 air photograph'
+        elif uy is not None and uy <= 1950: conf, why = (2 if area < 1500 else 1), 'kept, undated: district urban by %d' % uy
+        elif uy is not None: conf, why = 0, 'dropped: district became urban by %d' % uy
+        elif area < 1500: conf, why = 1, 'kept, undated: open country, taken as a farmstead'
+        else: conf, why = 0, 'dropped: large, no year, open country'
+        wis_count[why.split(':')[0] + (': ' + why.split(': ')[1].split(' by ')[0] if ': ' in why else '')] = wis_count.get(why.split(':')[0] + (': ' + why.split(': ')[1].split(' by ')[0] if ': ' in why else ''), 0) + 1
     elif s < BUILT_UP_BEFORE_S: conf = 2 if typeKnown or bt != 'yes' else 1
     elif s > NORTH_S0 and area < 1500 and old_district(c): conf = 2 if typeKnown or bt != 'yes' else 1
     else: conf = 0
     lat, lon = unproj(c[0], c[1])
     rows.append((w['id'], '%.6f' % lat, '%.6f' % lon, year or '', cls, TYPE_NAMES[typ], levels, int(area), conf,
-                 'kept' if conf else ('dropped: built %d' % year if year else 'dropped: no year, district not built up by 1950')))
+                 why or ('kept' if conf else ('dropped: built %d' % year if year else 'dropped: no year, district not built up by 1950'))))
     if conf: blds.append((sec_of(s), typ, levels, material, conf, year, zlib.crc32(str(w['id']).encode()) & 0xffff, p))
 blds.sort(key=lambda b: b[0])
 # Side streets with nothing of 1950 standing along them are taken to be later than 1950 and are
@@ -667,7 +740,7 @@ _stage('parking lots')
 # shows such towers beside the track; that every one of today's stood in 1950 is ASSUMED.
 # Where today two lines run side by side, only the one clear of the roadbed is taken.
 towers = []
-for pf in (os.path.join(ROOT, 'build/power/lines.json'), os.path.join(ROOT, 'build/power/lines_north.json')):
+for pf in (os.path.join(ROOT, 'build/power/lines.json'), os.path.join(ROOT, 'build/power/lines_north.json'), os.path.join(ROOT, 'build/power/lines_wis.json')):
     if not os.path.exists(pf): continue
     for w in json.load(open(pf))['elements']:
         if not any(v_ in (w['tags'].get('voltage') or '') for v_ in ('138000', '345000')) or len(w['geometry']) < 20: continue
