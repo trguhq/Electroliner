@@ -171,128 +171,209 @@ def roll(v, half, q):
 def smooth(v, sigma):
     h = int(3 * sigma); k = np.exp(-0.5 * (np.arange(-h, h + 1) / sigma) ** 2); k /= k.sum()
     return np.convolve(np.concatenate([np.full(h, v[0]), v, np.full(h, v[-1])]), k, 'valid')
-runs = []       # (points, y, steel)
-for p, br in chains:
-    if len(p) < 2: continue
-    q, b = resample(p, br)
-    k, d = locate(q)
-    # Points on our own track bed are ours, not a second track, where the track runs along ours; a
-    # track that crosses our line (over it on its own bridge, or under our bridge) keeps them.
-    tq_ = np.gradient(q, axis=0); tq_ /= np.maximum(np.linalg.norm(tq_, axis=1), 1e-9)[:, None]
-    along_ = np.abs((tq_ * tan_[k]).sum(1)) > 0.94
-    keep = (~(on_route(q, 1.2) & (b > 0) & along_) | (b >= 4)) & (d < REACH)
-    # A running track of the 'L' that today's map draws just outside our outermost track, alongside it
-    # (within 6 m), is one of ours as rebuilt since: at Roosevelt Road the tracks were spread about an
-    # island platform in 1993, and the map's southbound track there stood beside ours as a third
-    # track on a deck of its own, joined to nothing. South of Howard only (north of it the Evanston
-    # line really does run beside ours).
-    keep &= ~(on_route(q, 6.0) & (b == 2) & along_ & (k * STEP < meta['join'] - 300))
-    # Through Howard Street our line is a drawn connection from the 'L' to the Skokie line, not the
-    # map's own track: whatever the map has within our two tracks' width there (the real connection,
-    # crossovers, yard leads) would lie across ours, so it is left out.
-    s_here = k * meta['step']
-    keep &= ~(on_route(q, 2.4) & along_ & (s_here > meta['join'] - 250) & (s_here < meta['howard'] + 1500))
-    # North of Old Orchard Road the map's abandoned line IS our route (drawn a little apart from
-    # it, since ours is straightened): not a second track beside it
-    keep &= ~((b == 1) & (k * STEP > NORTH_S0) & (d < 22))
-    # not there in 1950 (CERA track map 1): the North Shore & Western, the golf club line, taken up by 1936
-    la_ = meta['lat0'] + np.degrees(-q[:, 1] / meta['RM']); lo_ = meta['lon0'] + np.degrees(q[:, 0] / (meta['RN'] * coslat))
-    keep &= ~((la_ > 42.0605) & (la_ < 42.0650) & (lo_ < -87.7625) & (b == 1))
-    i = 0
-    while i < len(q):
-        if not keep[i]: i += 1; continue
-        j = i
-        while j < len(q) and keep[j]: j += 1
-        if j - i >= 2:      # short connecting pieces between switches are kept: without them tracks do not join
-            a0, a1 = max(i - 1, 0), min(j + 1, len(q))        # one point back onto the route's track, so the turnout closes
-            pts = q[a0:a1]; code = b[a0:a1]; g = ground(pts)
-            if np.isnan(g).any(): ok = ~np.isnan(g); pts, code, g = pts[ok], code[ok], g[ok]
-            steel = (code == 2) | (code == 5)
-            # Within our own track bed (between our outer tracks, give or take 2.5 m) another track is
-            # a crossover or a later realignment of one of ours: it lies at our rail height on our own
-            # structure or fill, with no structure of its own. An 'L' track wholly inside the bed
-            # duplicates one of ours as rebuilt since (the Red-Purple rebuilding north of Lawrence).
-            if len(pts) >= 2:
-                k0_, _ = locate(pts); rel0_ = pts - line[k0_]; lat0_ = (rel0_ * right_[k0_]).sum(1)
-                along0_ = np.abs((rel0_ * tan_[k0_]).sum(1))
-                tp_ = np.gradient(pts, axis=0); tp_ /= np.maximum(np.linalg.norm(tp_, axis=1), 1e-9)[:, None]
-                inbed = (lat0_ > tleft[k0_] - 2.5) & (lat0_ < 2.5) & (along0_ < 6) & (np.abs((tp_ * tan_[k0_]).sum(1)) > 0.94)
-                if inbed.all() and (code == 2).all(): i = j; continue
-                steel = steel & ~inbed
-            if len(pts) >= 2:
-                # a structure follows the level of the street, not the ground under each bent
-                lvl = roll(roll(g, 10, 25), 40, 50) + 6.4 - 0.55      # as the route's own rule: rail 0.55 m below the 6.4 m line
-                y = np.where(steel, lvl, roll(g, 6, 75) + 0.45)
-                kx, dx = locate(pts); xo = (code >= 4) & (dx < 30)                # a crossover lies in the route's own track bed, at its rail height
-                y = np.where(xo | inbed, rail_y[kx], y)       # on the ground: the upper quartile over 90 m carries it across the streets it bridges
-                kk, dd = locate(pts)
-                for end in (0, -1):                               # leaving the route: start at its rail height
-                    # ... but only a track that is near our level there: one that passes under our
-                    # bridge or viaduct (cut where it crosses beneath) keeps its own level
-                    if dd[end] < 30 and code[end] > 0 and abs(y[end] - rail_y[kk[end]]) < 2.5:
-                        dist = np.arange(len(pts)) * PITCH if end == 0 else np.arange(len(pts))[::-1] * PITCH
-                        wgt = np.clip(1 - dist / 150.0, 0, 1); wgt = wgt * wgt * (3 - 2 * wgt)
-                        y = y * (1 - wgt) + rail_y[kk[end]] * wgt
-                y = smooth(y, 3.0)
-                # beside the route a track stands at the route's own rail height (a yard on the same fill, the
-                # tracks of a junction): full weight within 6 m of the route's tracks, none beyond 56 m.
-                # Not for a steam railroad, nor for an old line that only passes by.
-                rel = pts - line[kk]; latr = (rel * right_[kk]).sum(1)
-                db = np.maximum(0, np.maximum(tleft[kk] - latr, latr)) + np.maximum(0, np.abs((rel * tan_[kk]).sum(1)) - 6)
-                wj = np.clip(1 - (db - 6) / 50.0, 0, 1); wj = wj * wj * (3 - 2 * wj)
-                if code.max() == 0 or (code.max() == 1 and min(dd[0], dd[-1]) > 30): wj = wj * 0
-                # only where the two are at one level anyway: beside the ramp down from Howard the yard stays up on its fill
-                # (a yard track is judged by the ground it lies on; but one that crosses our line, not
-                # running beside it, has our own cut for its ground there: it is judged by its level
-                # either side, or the yard's leads over the cut north of Howard dropped onto our rails)
-                tq_ = np.gradient(pts, axis=0); tq_ /= np.maximum(np.linalg.norm(tq_, axis=1), 1e-9)[:, None]
-                across_ = np.abs((tq_ * tan_[kk]).sum(1)) < 0.8
-                own = np.where((code == 3) & ~across_, g + 0.45, y); dh = np.abs(own - rail_y[kk])
-                wj = wj * np.clip(1 - (dh - 1.0) / 1.5, 0, 1)
-                # A railroad running beside ours in the same strip (the C&NW from the county line north)
-                # was graded with it: within 30 m and parallel it takes our grade, a little lower, and
-                # the ground is cut or filled to it, instead of the track riding over every hump.
-                if len(pts) > 2:
-                    tr_ = np.gradient(pts, axis=0); tr_ /= np.maximum(np.linalg.norm(tr_, axis=1), 1e-9)[:, None]
-                    par = np.abs((tr_ * tan_[kk]).sum(1)) > 0.96
-                    wp = np.clip((45.0 - db) / 15.0, 0, 1) * par * (code == 0) * (dh < 3.0)
-                    wp = smooth(wp, 4.0)
-                    y = np.where(wp > 0, y * (1 - wp) + (rail_y[kk] - 0.15) * wp, y); wj = np.maximum(wj, wp)
-                # Through one of our own bridges a track running beside ours crosses the same street: its
-                # bridge stands at the height of ours, whatever level the map's bridge tag would give it
-                # (it humped 1.5 m over the underpass south of Oakton Street).
-                if len(pts) > 2:
-                    sk_ = kk * STEP; ns_ = np.zeros(len(pts))
-                    for kd_, a_, b_ in meta['spans']:
-                        if kd_ == 'bridge' and b_ - a_ < 150: ns_ = np.maximum(ns_, np.clip((90.0 - np.maximum(0, np.maximum(a_ - sk_, sk_ - b_))) / 60.0, 0, 1))
-                    wb_ = smooth(ns_ * par * (db < 30) * (np.abs(y - rail_y[kk]) < 3.5), 3.0); wb_ = wb_ * wb_ * (3 - 2 * wb_)
-                    wj = np.maximum(wj, wb_)
-                y = y * (1 - wj) + rail_y[kk] * wj
-                # An end that lies among the route's own tracks is a switch out of one of them: it is put
-                # exactly on that track's centre line, and the track eases over to it within 30 m.
-                snapped = [False, False]
-                for end in (0, -1):
-                    ke = kk[end]; rel_ = pts[end] - line[ke]; la_ = float(rel_ @ right_[ke])
-                    if abs(float(rel_ @ tan_[ke])) > 12 or code[end] == 0 or abs(float(y[end]) - float(rail_y[ke])) > 2.5: continue
-                    cands_ = [0.0] + [float(v_) for v_ in tracks[ke] if v_ < 900]
-                    best_ = min(cands_, key=lambda v_: abs(v_ - la_))
-                    if abs(best_ - la_) > 3.0: continue
-                    shift = right_[ke] * (best_ - la_)
-                    dist = (np.arange(len(pts)) if end == 0 else np.arange(len(pts))[::-1]) * PITCH
-                    u_ = np.clip(1 - dist / 30.0, 0, 1); u_ = u_ * u_ * (3 - 2 * u_)
-                    pts = pts + shift[None, :] * u_[:, None]; y = y * (1 - u_) + rail_y[ke] * u_; wj = np.maximum(wj, u_); snapped[end] = True
-                st_ = steel | ((y - g > 2.5) & (code != 3) & (code != 4))
-                # North of Howard the Evanston 'L' and the yard leads stood on fill with concrete walls,
-                # crossing our cut on one span: steel only over our track bed, the rest an embankment.
-                # Nowhere may a bent's columns stand in our track bed (flag 512: a span, no bents).
-                kk_, dd_ = locate(pts); sk_ = kk_ * STEP
-                over_ = np.abs(dd_) < 12.0
-                fill_ = (sk_ > meta['howard'] - 100) & (sk_ < meta['howard'] + 2000) & ~over_
-                st_ = st_ & ~fill_
-                st_ = st_ | (over_ & (y - rail_y[kk_] > 3.5))      # any track well above our rails where it crosses our bed is on a span
-                walled_ = fill_ & (np.abs(dd_) < 30.0)          # beside our cut the fill stands behind concrete walls (flag 1024), not slopes into it
-                runs.append([pts, y, st_.astype(int) + 4 * (code == 3) + 512 * (st_ & over_) + 1024 * walled_, wj, snapped, [int(code[0]), int(code[-1])], [float(d[a0]), float(d[a1 - 1])]])
-        i = j
+# The map's tracks near ours are first moved onto ours. Our own line is not the map's line: it is
+# smoothed, its curves eased, its four tracks spaced out, so beside the map's version of the very
+# same tracks it lies up to 3 m off (at Tower 18, 1 to 3 m). Every track that leaves ours on the
+# map leaves the MAP'S track, so it used to be cut where it crossed our bed and tied to whichever
+# of our tracks lay nearest the cut: the straight track on from our own at Tower 18 was tied to
+# the southbound track, and the map's copy of our own outer curve was drawn as one more track
+# beside it. So the tracks are gone through twice. The first time finds the map's copies of our
+# own tracks (what runs along one of ours within 3.2 m for a whole length between switches) and
+# from them how far the map's track lies from ours at each station (WARP, per track). The second
+# time every point near our line is moved by that much before anything else is done: then the
+# map's copies fall on our tracks and are dropped, and each switch lies on the track it leaves.
+TRK_ALL = np.column_stack([np.zeros(len(tracks)), tracks[:, :3]])           # ours, then tracks 3, 2 and 1 (the southbound): lateral, 1000 where absent
+WARP = None
+def warp_of(kk, lat):
+    # how far to move a point at station kk, lateral lat (the map's): the shift of the nearest of
+    # our tracks as the map has it, between two tracks the mean by distance; fading out to
+    # nothing 25 m beyond our outermost tracks
+    out = np.zeros(len(kk))
+    for n_, (k_, l_) in enumerate(zip(kk, lat)):
+        row = [(TRK_ALL[k_, c_] - WARP[k_, c_], WARP[k_, c_]) for c_ in range(4) if TRK_ALL[k_, c_] < 900]      # (the map's lateral of that track, its shift)
+        row.sort()
+        xs_ = [r_[0] for r_ in row]; ds_ = [r_[1] for r_ in row]
+        if l_ <= xs_[0]: out[n_] = ds_[0] * max(0.0, 1 - max(0.0, xs_[0] - l_ - 4) / 21.0)
+        elif l_ >= xs_[-1]: out[n_] = ds_[-1] * max(0.0, 1 - max(0.0, l_ - xs_[-1] - 4) / 21.0)
+        else: out[n_] = float(np.interp(l_, xs_, ds_))
+    return out
+def build_runs(seen):
+    runs = []       # (points, y, steel)
+    for p, br in chains:
+        if len(p) < 2: continue
+        q, b = resample(p, br)
+        k, d = locate(q)
+        if WARP is not None:                                 # the second time: onto our tracks
+            near_ = (d < 60) & (k * STEP < meta['join'] - 300)
+            if near_.any():
+                lw_ = ((q - line[k]) * right_[k]).sum(1); mv_ = np.zeros(len(q)); mv_[near_] = warp_of(k[near_], lw_[near_])
+                q = q + right_[k] * mv_[:, None]; k, d = locate(q)
+        # Points on our own track bed are ours, not a second track, where the track runs along ours; a
+        # track that crosses our line (over it on its own bridge, or under our bridge) keeps them.
+        tq_ = np.gradient(q, axis=0); tq_ /= np.maximum(np.linalg.norm(tq_, axis=1), 1e-9)[:, None]
+        along_ = np.abs((tq_ * tan_[k]).sum(1)) > 0.94
+        keep = (~(on_route(q, 1.2) & (b > 0) & along_) | (b >= 4)) & (d < REACH)
+        # The map's copy of one of our own tracks: a whole length between switches that runs along
+        # one of ours and never more than 3.2 m from it. Dropped, and (the first time) noted.
+        if (b > 0).all() and (b < 4).all() and along_.all() and (k * STEP < meta['join'] - 300).all() and len(q) >= 2:
+            lq_ = ((q - line[k]) * right_[k]).sum(1)
+            for c_ in range(4):
+                if (TRK_ALL[k, c_] < 900).all() and (np.abs(lq_ - TRK_ALL[k, c_]) < 3.2).all():
+                    if seen is not None: seen.append((c_, k.copy(), (TRK_ALL[k, c_] - lq_)))
+                    keep[:] = False; break
+        # A running track of the 'L' that today's map draws just outside our outermost track, alongside it
+        # (within 6 m), is one of ours as rebuilt since: at Roosevelt Road the tracks were spread about an
+        # island platform in 1993, and the map's southbound track there stood beside ours as a third
+        # track on a deck of its own, joined to nothing. South of Howard only (north of it the Evanston
+        # line really does run beside ours).
+        # ... but only a long stretch that keeps its distance from ours (50 m or more, drifting slowly): a track that is leaving ours at a junction passes through the same band on its way out.
+        m6_ = on_route(q, 6.0) & (b == 2) & along_ & (k * STEP < meta['join'] - 300)
+        lat6_ = ((q - line[k]) * right_[k]).sum(1); i6_ = 0
+        while i6_ < len(q):
+            if not m6_[i6_]: i6_ += 1; continue
+            j6_ = i6_
+            while j6_ < len(q) and m6_[j6_]: j6_ += 1
+            if (j6_ - i6_) * PITCH >= 50 and np.abs(np.diff(lat6_[i6_:j6_])).mean() < 0.2: keep[i6_:j6_] = False      # (it keeps its distance: under 0.2 m in or out per 7.6 m)
+            i6_ = j6_
+        # Through Howard Street our line is a drawn connection from the 'L' to the Skokie line, not the
+        # map's own track: whatever the map has within our two tracks' width there (the real connection,
+        # crossovers, yard leads) would lie across ours, so it is left out.
+        s_here = k * meta['step']
+        keep &= ~(on_route(q, 2.4) & along_ & (s_here > meta['join'] - 250) & (s_here < meta['howard'] + 1500))
+        # North of Old Orchard Road the map's abandoned line IS our route (drawn a little apart from
+        # it, since ours is straightened): not a second track beside it
+        keep &= ~((b == 1) & (k * STEP > NORTH_S0) & (d < 22))
+        # not there in 1950 (CERA track map 1): the North Shore & Western, the golf club line, taken up by 1936
+        la_ = meta['lat0'] + np.degrees(-q[:, 1] / meta['RM']); lo_ = meta['lon0'] + np.degrees(q[:, 0] / (meta['RN'] * coslat))
+        keep &= ~((la_ > 42.0605) & (la_ < 42.0650) & (lo_ < -87.7625) & (b == 1))
+        # A track that leaves ours is kept from the switch itself. What is dropped above is everything in
+        # our own bed that runs along ours, which also cut off the first 10 to 30 m of every track
+        # leaving ours on a curve: while it was still crossing our bed it was dropped, and what was left
+        # was then joined to whichever of our tracks lay nearest the cut (at Tower 18 the straight
+        # track on from our own was joined to the southbound track, so that one track had two ways on
+        # and the other none). From each cut the dropped points are taken back for as long as the
+        # track is still moving across ours (a quarter of a metre or more from point to point): back
+        # to where it runs with one of our tracks, which is the switch.
+        latk_ = ((q - line[k]) * right_[k]).sum(1); kept0_ = keep.copy()
+        for i_ in range(1, len(q)):
+            if kept0_[i_] and not kept0_[i_ - 1]:
+                j_ = i_ - 1
+                while j_ >= 0 and not kept0_[j_] and d[j_] < REACH and abs(latk_[j_] - latk_[j_ + 1]) > 0.25 and i_ - j_ <= 14: keep[j_] = True; j_ -= 1
+            if kept0_[i_ - 1] and not kept0_[i_]:
+                j_ = i_
+                while j_ < len(q) and not kept0_[j_] and d[j_] < REACH and abs(latk_[j_] - latk_[j_ - 1]) > 0.25 and j_ - i_ < 14: keep[j_] = True; j_ += 1
+        i = 0
+        while i < len(q):
+            if not keep[i]: i += 1; continue
+            j = i
+            while j < len(q) and keep[j]: j += 1
+            if j - i >= 2:      # short connecting pieces between switches are kept: without them tracks do not join
+                a0, a1 = max(i - 1, 0), min(j + 1, len(q))        # one point back onto the route's track, so the turnout closes
+                pts = q[a0:a1]; code = b[a0:a1]; g = ground(pts)
+                if np.isnan(g).any(): ok = ~np.isnan(g); pts, code, g = pts[ok], code[ok], g[ok]
+                steel = (code == 2) | (code == 5)
+                # Within our own track bed (between our outer tracks, give or take 2.5 m) another track is
+                # a crossover or a later realignment of one of ours: it lies at our rail height on our own
+                # structure or fill, with no structure of its own. An 'L' track wholly inside the bed
+                # duplicates one of ours as rebuilt since (the Red-Purple rebuilding north of Lawrence).
+                if len(pts) >= 2:
+                    k0_, _ = locate(pts); rel0_ = pts - line[k0_]; lat0_ = (rel0_ * right_[k0_]).sum(1)
+                    along0_ = np.abs((rel0_ * tan_[k0_]).sum(1))
+                    tp_ = np.gradient(pts, axis=0); tp_ /= np.maximum(np.linalg.norm(tp_, axis=1), 1e-9)[:, None]
+                    inbed = (lat0_ > tleft[k0_] - 2.5) & (lat0_ < 2.5) & (along0_ < 6) & (np.abs((tp_ * tan_[k0_]).sum(1)) > 0.94)
+                    if inbed.all() and (code == 2).all(): i = j; continue
+                    steel = steel & ~inbed
+                if len(pts) >= 2:
+                    # a structure follows the level of the street, not the ground under each bent
+                    lvl = roll(roll(g, 10, 25), 40, 50) + 6.4 - 0.55      # as the route's own rule: rail 0.55 m below the 6.4 m line
+                    y = np.where(steel, lvl, roll(g, 6, 75) + 0.45)
+                    kx, dx = locate(pts); xo = (code >= 4) & (dx < 30)                # a crossover lies in the route's own track bed, at its rail height
+                    y = np.where(xo | inbed, rail_y[kx], y)       # on the ground: the upper quartile over 90 m carries it across the streets it bridges
+                    kk, dd = locate(pts)
+                    for end in (0, -1):                               # leaving the route: start at its rail height
+                        # ... but only a track that is near our level there: one that passes under our
+                        # bridge or viaduct (cut where it crosses beneath) keeps its own level
+                        if dd[end] < 30 and code[end] > 0 and abs(y[end] - rail_y[kk[end]]) < 2.5:
+                            dist = np.arange(len(pts)) * PITCH if end == 0 else np.arange(len(pts))[::-1] * PITCH
+                            wgt = np.clip(1 - dist / 150.0, 0, 1); wgt = wgt * wgt * (3 - 2 * wgt)
+                            y = y * (1 - wgt) + rail_y[kk[end]] * wgt
+                    y = smooth(y, 3.0)
+                    # beside the route a track stands at the route's own rail height (a yard on the same fill, the
+                    # tracks of a junction): full weight within 6 m of the route's tracks, none beyond 56 m.
+                    # Not for a steam railroad, nor for an old line that only passes by.
+                    rel = pts - line[kk]; latr = (rel * right_[kk]).sum(1)
+                    db = np.maximum(0, np.maximum(tleft[kk] - latr, latr)) + np.maximum(0, np.abs((rel * tan_[kk]).sum(1)) - 6)
+                    wj = np.clip(1 - (db - 6) / 50.0, 0, 1); wj = wj * wj * (3 - 2 * wj)
+                    if code.max() == 0 or (code.max() == 1 and min(dd[0], dd[-1]) > 30): wj = wj * 0
+                    # only where the two are at one level anyway: beside the ramp down from Howard the yard stays up on its fill
+                    # (a yard track is judged by the ground it lies on; but one that crosses our line, not
+                    # running beside it, has our own cut for its ground there: it is judged by its level
+                    # either side, or the yard's leads over the cut north of Howard dropped onto our rails)
+                    tq_ = np.gradient(pts, axis=0); tq_ /= np.maximum(np.linalg.norm(tq_, axis=1), 1e-9)[:, None]
+                    across_ = np.abs((tq_ * tan_[kk]).sum(1)) < 0.8
+                    own = np.where((code == 3) & ~across_, g + 0.45, y); dh = np.abs(own - rail_y[kk])
+                    wj = wj * np.clip(1 - (dh - 1.0) / 1.5, 0, 1)
+                    # A railroad running beside ours in the same strip (the C&NW from the county line north)
+                    # was graded with it: within 30 m and parallel it takes our grade, a little lower, and
+                    # the ground is cut or filled to it, instead of the track riding over every hump.
+                    if len(pts) > 2:
+                        tr_ = np.gradient(pts, axis=0); tr_ /= np.maximum(np.linalg.norm(tr_, axis=1), 1e-9)[:, None]
+                        par = np.abs((tr_ * tan_[kk]).sum(1)) > 0.96
+                        wp = np.clip((45.0 - db) / 15.0, 0, 1) * par * (code == 0) * (dh < 3.0)
+                        wp = smooth(wp, 4.0)
+                        y = np.where(wp > 0, y * (1 - wp) + (rail_y[kk] - 0.15) * wp, y); wj = np.maximum(wj, wp)
+                    # Through one of our own bridges a track running beside ours crosses the same street: its
+                    # bridge stands at the height of ours, whatever level the map's bridge tag would give it
+                    # (it humped 1.5 m over the underpass south of Oakton Street).
+                    if len(pts) > 2:
+                        sk_ = kk * STEP; ns_ = np.zeros(len(pts))
+                        for kd_, a_, b_ in meta['spans']:
+                            if kd_ == 'bridge' and b_ - a_ < 150: ns_ = np.maximum(ns_, np.clip((90.0 - np.maximum(0, np.maximum(a_ - sk_, sk_ - b_))) / 60.0, 0, 1))
+                        wb_ = smooth(ns_ * par * (db < 30) * (np.abs(y - rail_y[kk]) < 3.5), 3.0); wb_ = wb_ * wb_ * (3 - 2 * wb_)
+                        wj = np.maximum(wj, wb_)
+                    y = y * (1 - wj) + rail_y[kk] * wj
+                    # An end that lies among the route's own tracks is a switch out of one of them: it is put
+                    # exactly on that track's centre line, and the track eases over to it within 30 m.
+                    snapped = [False, False]
+                    for end in (0, -1):
+                        ke = kk[end]; rel_ = pts[end] - line[ke]; la_ = float(rel_ @ right_[ke])
+                        if abs(float(rel_ @ tan_[ke])) > 12 or code[end] == 0 or abs(float(y[end]) - float(rail_y[ke])) > 2.5: continue
+                        cands_ = [0.0] + [float(v_) for v_ in tracks[ke] if v_ < 900]
+                        best_ = min(cands_, key=lambda v_: abs(v_ - la_))
+                        if abs(best_ - la_) > 3.0: continue
+                        shift = right_[ke] * (best_ - la_)
+                        dist = (np.arange(len(pts)) if end == 0 else np.arange(len(pts))[::-1]) * PITCH
+                        u_ = np.clip(1 - dist / 30.0, 0, 1); u_ = u_ * u_ * (3 - 2 * u_)
+                        pts = pts + shift[None, :] * u_[:, None]; y = y * (1 - u_) + rail_y[ke] * u_; wj = np.maximum(wj, u_); snapped[end] = True
+                    st_ = steel | ((y - g > 2.5) & (code != 3) & (code != 4))
+                    # North of Howard the Evanston 'L' and the yard leads stood on fill with concrete walls,
+                    # crossing our cut on one span: steel only over our track bed, the rest an embankment.
+                    # Nowhere may a bent's columns stand in our track bed (flag 512: a span, no bents).
+                    kk_, dd_ = locate(pts); sk_ = kk_ * STEP
+                    over_ = np.abs(dd_) < 12.0
+                    fill_ = (sk_ > meta['howard'] - 100) & (sk_ < meta['howard'] + 2000) & ~over_
+                    st_ = st_ & ~fill_
+                    st_ = st_ | (over_ & (y - rail_y[kk_] > 3.5))      # any track well above our rails where it crosses our bed is on a span
+                    walled_ = fill_ & (np.abs(dd_) < 30.0)          # beside our cut the fill stands behind concrete walls (flag 1024), not slopes into it
+                    runs.append([pts, y, st_.astype(int) + 4 * (code == 3) + 512 * (st_ & over_) + 1024 * walled_, wj, snapped, [int(code[0]), int(code[-1])], [float(d[a0]), float(d[a1 - 1])]])
+            i = j
+    return runs
+_seen = []
+build_runs(_seen)
+WARP = np.zeros((len(line), 4)); _n = np.zeros((len(line), 4))
+for c_, k_, dl_ in _seen:
+    np.add.at(WARP[:, c_], k_, dl_); np.add.at(_n[:, c_], k_, 1)
+for c_ in range(4):
+    have_ = _n[:, c_] > 0
+    if not have_.any(): continue
+    v_ = np.where(have_, WARP[:, c_] / np.maximum(_n[:, c_], 1), 0.0); ix_ = np.nonzero(have_)[0]
+    full_ = np.interp(np.arange(len(line)), ix_, v_[ix_])
+    gap_ = np.abs(np.arange(len(line)) - ix_[np.clip(np.searchsorted(ix_, np.arange(len(line))), 0, len(ix_) - 1)])       # stations to the next one known (one side is enough to fade by)
+    gap2_ = np.abs(np.arange(len(line)) - ix_[np.clip(np.searchsorted(ix_, np.arange(len(line))) - 1, 0, len(ix_) - 1)])
+    full_ = full_ * np.clip(1 - (np.minimum(gap_, gap2_) * STEP - 40) / 60.0, 0, 1)       # carried 40 m past what is known, gone by 100 m
+    WARP[:, c_] = smooth(full_, 2.0)
+print('the map\'s tracks against ours: %d lengths found; shift up to %.1f m (ours), %.1f m (southbound)' % (len(_seen), np.abs(WARP[:, 0]).max(), np.abs(WARP[:, 3]).max()))
+runs = build_runs(None)
 # the outer pair from Chicago Avenue to the subway portal
 has_mid = tracks[:, 0] < 900
 portal = int(np.argmax(has_mid)) if has_mid.any() else 0

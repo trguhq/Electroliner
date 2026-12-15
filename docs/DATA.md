@@ -1166,3 +1166,31 @@ places-and-moments where the ground under a bridge stands less than 4.6 m below 
 bridges between 12.9 and 16.7 mi. Most are the southbound track over the ends of a skew bridge,
 where the abutment's slope lies under it; under our own track at the Howard Street bridge
 (s = 26860) the ground is only 2.4 m down, which is a real fault in the ground there.
+
+### Junctions: the map's tracks moved onto ours (0.1.70)
+
+Our line is not the map's line (it is smoothed, its curves eased, its four tracks spaced out), so
+beside the map's version of the very same tracks it lies up to 2.2 m off; at Tower 18, 1 to 2 m.
+Every track that leaves ours on the map leaves the map's track. Cut where it crossed our bed and
+tied to whichever of our tracks lay nearest the cut, the straight track on from our own at Tower
+18 had been tied to the southbound track (one track with two ways on, the other with none), and the
+map's copy of our own outer curve was drawn as one more track beside it.
+
+tools/build_branches.py now goes through the tracks twice. The first pass finds the map's copies
+of our own tracks: a whole length between switches that runs along one of ours, never more than
+3.2 m from it (40 lengths). From them it takes how far the map's track lies from ours at each
+station, per track. The second pass moves every point near our line by that much (in full between
+and beside our tracks, fading out to nothing 25 m beyond the outermost) before anything else is
+done. The copies then fall on our tracks and are dropped, and each switch lies on the track it
+leaves. A track leaving ours is also kept from the switch itself (back to where it runs with our
+track), not from where it clears our bed.
+
+What Tower 18 has, all of it today's map's: from the Lake Street side, each of the two tracks goes
+straight on to the Lake Street line, left on a double-track curve to Wells Street south, and right
+on the route's own double-track curve to Wells Street north; Wells Street runs straight through;
+and a double-track curve joins Wells Street south to Lake Street west. There is no curve between
+Lake Street west and Wells Street north on today's map; whether there was one in 1950 is not
+known. Tower 12 (Wabash and Van Buren) has both of its curves.
+
+On the 'L' no walk or railing is drawn within 16 m of where a side track runs: a junction is
+track on its deck and nothing else.

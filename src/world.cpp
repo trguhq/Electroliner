@@ -1598,7 +1598,7 @@ static void build_fixtures(MeshBuilder& mb, const RouteData& rd, V3 anchor, doub
                             double sa = s + bay * m / 3, sb2 = s + bay * (m + 1) / 3;
                             Frame A = route_frame(rd, sa), B = route_frame(rd, sb2);
                             double la = sd > 0 ? 2.05 : route_left(rd, sa) - 2.05, lb = sd > 0 ? 2.05 : route_left(rd, sb2) - 2.05;
-                            if (track_within((A.p + A.r * (la + sd * 0.43) + B.p + B.r * (lb + sd * 0.43)) * 0.5, 3.4, -1, true, 0.5)) continue;      // a side track leaves the structure here: no walk or railing across it
+                            if (track_within((A.p + A.r * (la + sd * 0.43) + B.p + B.r * (lb + sd * 0.43)) * 0.5, 16.0, -1, true, 0.5)) continue;     // a junction: nothing but track on the structure there, no walk or railing anywhere near where a side track leaves
                             V3 a0 = A.p + A.r * la - anchor + V3{0, -0.30, 0}, b0 = B.p + B.r * lb - anchor + V3{0, -0.30, 0};
                             V3 a1 = A.p + A.r * (la + sd * 0.85) - anchor + V3{0, -0.30, 0}, b1 = B.p + B.r * (lb + sd * 0.85) - anchor + V3{0, -0.30, 0};
                             if (sd > 0) mb.quad(a0, a1, b1, b0, timberc); else mb.quad(a1, a0, b0, b1, timberc);
@@ -1772,7 +1772,7 @@ static void build_branches(MeshBuilder& mb, const World& w, int idx, V3 anchor) 
                 }
                 // a plank walk beside the track, where no other track runs
                 V3 wk = (Aw + Bw) * 0.5 + ra * 2.9;
-                if (!track_within(wk, 2.6, self, false)) strip(2.45, -0.30, 3.2, -0.30, timberc, timberc);
+                if (!track_within(wk, 16.0, self, false)) strip(2.45, -0.30, 3.2, -0.30, timberc, timberc);        // (none within a junction)
                 continue;
             }
             // ballast, shouldered as on the route; a yard's tracks lie in one bed, track to track
