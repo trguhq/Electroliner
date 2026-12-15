@@ -879,6 +879,14 @@ for i_, sh_ in enumerate(YARDS50['sheds']):                                   # 
     p = np.array([proj(*v) for v in sh_['poly']]); c = p.mean(0); s_ = float(locate(c)[0][0]); lat, lon = unproj(c[0], c[1])
     rows.append((-(90000 + i_), '%.6f' % lat, '%.6f' % lon, '', '', TYPE_NAMES[INDUSTRIAL], 1, int(poly_area(p)), 2, 'stand-in: freight house on the 1938 air photograph', SRC.text(SRC.AIR | SRC.OUTLINE_AIR)))
     blds.append((sec_of(s_), INDUSTRIAL, 1, 0, 2, 1938, zlib.crc32(('shed %d' % i_).encode()) & 0xffff, p, SRC.AIR | SRC.OUTLINE_AIR))
+# plants and lofts west of the bend at North Avenue, traced from the 1938 air photograph (data/bend_1938.json)
+_bend = os.path.join(ROOT, 'data/bend_1938.json')
+for i_, pl_ in enumerate(json.load(open(_bend))['plants'] if os.path.exists(_bend) else []):
+    p = np.array([proj(*v) for v in pl_['poly']]); c = p.mean(0); s_, d_ = locate(c); s_, d_ = float(s_[0]), float(d_[0])
+    if d_ > reach_of(c, s_) or _in_water(c): continue
+    lat, lon = unproj(c[0], c[1])
+    rows.append((-(95000 + i_), '%.6f' % lat, '%.6f' % lon, '', '', TYPE_NAMES[INDUSTRIAL], pl_['levels'], int(poly_area(p)), 2, 'stand-in: %s, outline traced from the 1938 air photograph' % pl_['name'], SRC.text(SRC.AIR | SRC.OUTLINE_AIR)))
+    blds.append((sec_of(s_), INDUSTRIAL, pl_['levels'], 0, 2, 1938, zlib.crc32(('bend %d' % i_).encode()) & 0xffff, p, SRC.AIR | SRC.OUTLINE_AIR))
 _nrec = 0
 # and the South Side 'L' south of Roosevelt Road, from the 1938 Cook County air photograph (tools/build_south_side_blocks.py)
 _chi_s = os.path.join(ROOT, 'data/reconstructed_chi_south.json')

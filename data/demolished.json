@@ -2046,8 +2046,8 @@
   "name": "Peoples Gas Willow Street Station gas holder",
   "name_today": "demolished",
   "address": "Between N. Kingsbury St and the North Branch, just west of W. Willow St",
-  "lat": 41.9137,
-  "lon": -87.6572,
+  "lat": 41.913893,
+  "lon": -87.656024,
   "year": 1900,
   "year_demolished": 1960,
   "height_m": 60.0,
@@ -2059,13 +2059,13 @@
    "shape": "cylinder (guide-frame gas holder)",
    "note": "Sourced only that a Peoples Gas holder stood at the Willow Street Station and was photographed in 1953 (UIC digital collection), and that the site lay between Kingsbury St and the river west of Willow (US EPA). Build and removal years, diameter and height are NOT known: every number here is [estimated], including 'year' and 'year_demolished'."
   },
-  "description": "Dark steel lattice guide frame around a telescoping tank, painted dark red-brown or black.",
+  "description": "Dark steel lattice guide frame around a telescoping tank, painted dark red-brown or black. Its place and diameter (57 m) are now those traced from the 1938 Cook County air photograph (ILHAP mosaic), which shows two holders here; the researched position lay about 100 m west.",
   "tiers": [
    {
     "from_m": 0,
     "to_m": 60,
-    "ew_m": 50,
-    "ns_m": 50,
+    "ew_m": 57,
+    "ns_m": 57,
     "offset_east_m": 0,
     "offset_south_m": 0,
     "shape": "cylinder",
@@ -2090,7 +2090,8 @@
   "sources": [
    "https://digital.library.uic.edu/view/ark:/81984/d3199m",
    "https://www.epa.gov/il/manufactured-gas-plant-sites-peoples-gas-and-north-shore-gas",
-   "https://www.wbez.org/stories/_/f885269a-7430-49cc-b842-8d2619e58ea8"
+   "https://www.wbez.org/stories/_/f885269a-7430-49cc-b842-8d2619e58ea8",
+   "Illinois State Geological Survey, Cook County 1938 air photographs (ILHAP)"
   ],
   "confidence": 1
  },
@@ -2228,5 +2229,59 @@
    "https://chicagology.com/goldenage/goldenage119/"
   ],
   "confidence": 2
+ },
+ {
+  "rank": 32,
+  "name": "Peoples Gas Willow Street Station, second gas holder",
+  "name_today": "demolished",
+  "address": "Between N. Kingsbury St and the North Branch, just west of W. Willow St",
+  "lat": 41.912936,
+  "lon": -87.655253,
+  "year": 1900,
+  "year_demolished": 1960,
+  "height_m": 45.0,
+  "top_m": 45.0,
+  "floors": 1,
+  "plan": {
+   "ew_m": 50.0,
+   "ns_m": 50.0,
+   "shape": "cylinder (guide-frame gas holder)",
+   "note": "Sourced only that a Peoples Gas holder stood at the Willow Street Station and was photographed in 1953 (UIC digital collection), and that the site lay between Kingsbury St and the river west of Willow (US EPA). Build and removal years, diameter and height are NOT known: every number here is [estimated], including 'year' and 'year_demolished'."
+  },
+  "description": "The smaller of the two holders the 1938 air photograph shows at the Willow Street works: place and diameter (51 m) traced from it, height assumed.",
+  "tiers": [
+   {
+    "from_m": 0,
+    "to_m": 45,
+    "ew_m": 51,
+    "ns_m": 51,
+    "offset_east_m": 0,
+    "offset_south_m": 0,
+    "shape": "cylinder",
+    "note": "the second holder on the 1938 air photograph; diameter traced, height [estimated]"
+   }
+  ],
+  "colours": {
+   "walls": [
+    0.25,
+    0.2,
+    0.18
+   ],
+   "crown": [
+    0.25,
+    0.2,
+    0.18
+   ],
+   "note": "Dark painted steel."
+  },
+  "lit_at_night": "None (possibly red obstruction lights).",
+  "distance_from_route_m": 370,
+  "sources": [
+   "https://digital.library.uic.edu/view/ark:/81984/d3199m",
+   "https://www.epa.gov/il/manufactured-gas-plant-sites-peoples-gas-and-north-shore-gas",
+   "https://www.wbez.org/stories/_/f885269a-7430-49cc-b842-8d2619e58ea8",
+   "Illinois State Geological Survey, Cook County 1938 air photographs (ILHAP)"
+  ],
+  "confidence": 1
  }
 ]

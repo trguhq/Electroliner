@@ -249,20 +249,65 @@ has gates and flashers of one pattern.
   quarter-mile points: the later practice). https://archive.org/details/commerce-magazine_1961-09_58_8_0
 - City of Chicago Office of Inspector General, *CDOT Traffic Signal Planning Audit*, 2020 (2,834).
 
-## Speeds (15 December 2026: PROVISIONAL, research in progress)
+## Speeds (15 December 2026)
 
-Each kind of train the player can drive has its own performance (`TrainSpec` in `src/train.h`):
-mass, balancing speed on level tangent track, the speed up to which full starting effort is held,
-starting acceleration, service and emergency braking, and a top speed it is never let exceed.
-The HUD shows the speed limit where the train is and the next lower one ahead; the speed turns
-red more than 3 mph over it. Nothing enforces it.
+Sources: J. Horachek, "The Electroliner Legend-2", *Trains*, November 1982 (the railroad's own
+tests of 1945, the field-shunt test of 21 December 1950 and a stopwatch log of 1960; read through
+full-text search of a lending copy, so as quoted fragments, not whole pages); CERA Bulletin 107,
+*Route of the Electroliners*; Illinois Railway Museum roster pages; *Electric Railway Journal*,
+30 January 1926, and CERA's *Chicago's Rapid Transit* for the 'L' cars; North Shore Line Employee
+Time Table No. 58, 1 January 1956 (the nearest found to 1950) and the public timetable of June
+1949; Shore Line Historical Society, *First & Fastest*, Summer 2011.
 
-- The limit is the lower of the stretch's limit (`ZONES` in `src/sim.cpp`) and a curve
-  restriction worked out from the track's own radius (about 1.3 m/s2 sideways, in steps of
-  5 mph, never under 10). The curve restrictions are computed, not taken from a timetable.
-- PROVISIONAL figures, to be replaced by sourced ones: Electroliner balancing speed 78 mph
-  (CERA, full load, no field shunting), never over 110 mph; steel coaches 75 mph, never over 85;
-  CTA 4000-series 45 mph, never over 50. Limits by stretch: 35 mph south of the Loop, 15 round
-  it, 25 to Chicago Avenue, 45 on the North Side 'L', 25 through Howard, 60 to Dempster Street,
-  90 (Electroliner) or 80 on the Skokie Valley Route, 45 through North Chicago Junction, 80 on
-  to Milwaukee, 45 on the private right-of-way into the city and 25 in its streets.
+**What each train can do** (`TrainSpec`, `src/train.h`)
+
+| | Electroliner | steel coach (per car) | CTA 4000-series (per car) |
+|---|---|---|---|
+| motors | 8 x 125 hp Westinghouse 1443-B | 4 x 140 hp Westinghouse 557 | 2 x 170 hp |
+| weight | 214,000 lb empty | 102,300-104,400 lb | 76,400 lb |
+| starting acceleration | 1.3 mph/s (1.2 measured in 1945; the 1960 log implies 1.4) | 1.8 mph/s (1945 tests) | 1.6 mph/s |
+| balancing speed, level track | 85 mph (78 at 550 V with a full load; "a respectable 85" at 600-650 V) | one car 68.5, four cars 80, six 82 mph (CERA's table at 600-650 V; Horachek says 85) | 45 mph ("tended to max out around 45") |
+| full service braking | 3 mph/s ("practical"; motormen used about 1.7) | 2 mph/s | 1.6 mph/s |
+| emergency | 3.5 mph/s ASSUMED | 3 mph/s ASSUMED | 2.5 mph/s ASSUMED |
+| brakes | Westinghouse HSC electro-pneumatic | Westinghouse AMU automatic air | Westinghouse AMU |
+
+The speed up to which full effort is held (38, 30 and 17 mph) is ASSUMED, set so that the
+Electroliner reaches 60 mph in about 67 s (the 1960 log has 43 mph in 30 s and 60 in a minute, by
+a speedometer it says read high). No speed-time curve, gear ratio or stopping distance was found.
+
+**The 110 mph Electroliner.** Field shunts were designed for but not fitted in 1941. They were
+fitted to 801-802 at an overhaul finished on 21 December 1950; that afternoon the train ran 90 mph
+between North Chicago Junction and Edison Court, 105 over the Kenosha interlocking and
+"free-wheeled at better than 111 mph" downhill from College Avenue. The shunts were disconnected
+at once (the train had nearly overrun crossing protection). So in 1950 service the trains ran as
+built: this is what is modelled; nothing lets one exceed 112 mph. No primary source gives a
+90 mph company limit: the timetable has no maximum speed at all.
+
+**Speed restrictions** (`ZONES` and `SPOTS`, `src/sim.cpp`; shown on the HUD with the next one
+ahead; the speed turns red and "OVER SPEED" shows more than 1 mph over; nothing enforces it)
+
+| where | restriction | source |
+|---|---|---|
+| Roosevelt Road to Wilson Avenue | North Shore trains "not beyond the full series point": taken as 35 mph | Time Table 58; the figure ASSUMED |
+| round the Loop | 15 mph | ASSUMED: no table of the 'L''s curve speeds was found |
+| Wilson Avenue to Howard Street | 45 mph | Time Table 58 |
+| Oakton Street curve, Skokie | 35 | Time Table 58 |
+| Dempster Street to Niles Center Road, southbound | 40 | Time Table 58 |
+| Tower KO (the C&NW's crossing, 37.8 mi) | 40 | Time Table 58 |
+| South Upton Junction to Lake Bluff | 30 | Time Table 58 |
+| North Chicago Junction | 15 | Time Table 58 |
+| Edison Court, Waukegan, across Washington Street | 10 | Horachek, for December 1950 (20 by 1956) |
+| Kenosha, the C&NW's crossing | 40 | Horachek, 1950 (50 for passenger trains by 1956) |
+| Racine, the Milwaukee Road's crossing | 50 | Time Table 58 |
+| Racine, across Lindermann Avenue | 20 | Time Table 58 |
+| Ryan, the C&NW's crossing | 50 | Time Table 58 |
+| Austin | 30 northbound, 20 southbound | Time Table 58 |
+| Oklahoma Avenue to the Milwaukee terminal | restricted speed (15) within yard limits, series only in the street | Time Table 58; the 4 mph at fire crossings and terminal switches is not modelled |
+| elsewhere north of Howard Street | none | Time Table 58: "no speed limits, only speed restrictions" |
+
+Besides these a curve restriction is worked out from the track's own radius wherever it comes to
+55 mph or less (about 1.3 m/s2 sideways, in steps of 5 mph, never under 10): on the 'L' this
+stands in for the Rapid Transit's curve speeds, which were not found. CTA trains are held to
+45 mph on the 'L' and the same curve restrictions. The places are set from the timetable's
+mileposts and today's map (the crossings of the other railroads, the named streets); Austin is
+placed from its milepost alone.

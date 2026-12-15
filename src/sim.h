@@ -6,7 +6,7 @@
 #include "nsl.h"
 #include "skyline.h"
 
-enum { KEY_POWER = 1, KEY_BRAKE = 2, KEY_EMERGENCY = 3, KEY_CAMERA = 4, KEY_RESET = 5, KEY_CONFIDENCE = 6, KEY_UNDATED = 7, KEY_RECONSTRUCTED = 8 };
+enum { KEY_POWER = 1, KEY_BRAKE = 2, KEY_EMERGENCY = 3, KEY_CAMERA = 4, KEY_RESET = 5, KEY_CONFIDENCE = 6, KEY_UNDATED = 7, KEY_RECONSTRUCTED = 8, KEY_ENDS = 9 };      // 9: change ends (the motorman walks to the other cab; only at a stand)
 enum { CAM_CAB, CAM_CHASE, CAM_SIDE, CAM_FRONT, CAM_BROAD, CAM_HIGH, CAM_COACH, CAM_LOUNGE, CAM_COUNT };      // the last two are inside the train
 const int MAX_STOPS = 128;        // stations a run can start from or stop at
 enum { HUD_SPEED, HUD_S, HUD_LENGTH, HUD_GRADE, HUD_LEVER, HUD_ACCEL, HUD_SECTIONS, HUD_CAMERA,

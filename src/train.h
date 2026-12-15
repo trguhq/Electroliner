@@ -13,14 +13,31 @@ const int TRAIN_TRUCKS = 5;                 // SOURCE four articulated bodies on
 // Truck centres behind the front, m, from the coloured side elevation (2.5 cm per
 // pixel). The three inner trucks sit under the articulation joints.
 const double TRUCK_POS[TRAIN_TRUCKS] = {3.60, 13.50, 23.675, 33.85, 43.75};
-const double BALANCE_SPEED = 78 * 0.44704;  // SOURCE CERA: about 78 mph, full load, level tangent track
-const double TOP_SPEED = 110 * 0.44704;     // PROVISIONAL
-const double BASE_SPEED = 30 * 0.44704;     // ASSUMED
-const double COACH_MASS = 51000, COACH_BALANCE = 75 * 0.44704, COACH_BASE = 28 * 0.44704, COACH_ACCEL = 0.60, COACH_TOP = 85 * 0.44704;      // PROVISIONAL
-const double CTA_MASS = 38000, CTA_BALANCE = 45 * 0.44704, CTA_BASE = 18 * 0.44704, CTA_ACCEL = 0.67, CTA_BRAKE = 0.90, CTA_TOP = 50 * 0.44704;   // PROVISIONAL
-const double ACCEL_MAX = 0.67;              // ASSUMED 1.5 mph/s starting acceleration
-const double BRAKE_SERVICE = 0.90;          // ASSUMED 2.0 mph/s full service
-const double BRAKE_EMERGENCY = 1.35;        // ASSUMED 3.0 mph/s
+// Performance: docs/REFERENCES.md, "Speeds". SOURCE figures are from J. Horachek, "The Electroliner
+// Legend" (Trains, November 1982: the railroad's own tests of 1945 and a timed run of 1960), CERA
+// Bulletin 107, and for the 'L' cars Electric Railway Journal (1926) and CERA's "Chicago's Rapid Transit".
+const double BALANCE_SPEED = 85 * 0.44704;  // SOURCE Horachek: 78 mph at 550 V with a full load, "a respectable 85" once the feeders held 600-650 V. No field shunts (fitted and taken off again in December 1950)
+const double TOP_SPEED = 112 * 0.44704;     // SOURCE Horachek: "free-wheeled at better than 111 mph" downhill on the test of 21 December 1950; nothing faster is let happen
+const double BASE_SPEED = 38 * 0.44704;     // ASSUMED: full effort held to here, so that 60 mph comes in about 65 s (the 1960 log: 43 mph in 30 s, 60 in a minute, by a speedometer reading high)
+const double ACCEL_MAX = 0.60;              // SOURCE Horachek: 1.2 mph/s measured in 1945; the 1960 log implies about 1.4. Taken as 1.3
+const double BRAKE_SERVICE = 1.34;          // SOURCE Horachek: "up to 3 mph/s practical" (Westinghouse HSC electro-pneumatic); motormen used about 1.7
+const double BRAKE_EMERGENCY = 1.56;        // ASSUMED 3.5 mph/s: no figure found
+// A standard steel coach (700-series): four Westinghouse 557 motors of 140 hp, 102,300-104,400 lb.
+const double COACH_MASS = 51000;            // SOURCE Illinois Railway Museum rosters (about 47 t empty); ASSUMED 4 t of passengers
+const double COACH_BALANCE[6] = {68.5 * 0.44704, 74 * 0.44704, 77.5 * 0.44704, 80 * 0.44704, 81 * 0.44704, 82 * 0.44704};   // by cars in the train. SOURCE CERA B-107's table at 600-650 V: one car 67-70 mph, four cars 77.5-82 (Horachek: 85); the lengths between are filled in
+const double COACH_BASE = 30 * 0.44704;     // ASSUMED: about a third over the motors' rated power at the starting effort
+const double COACH_ACCEL = 0.80;            // SOURCE Horachek: 1.8 mph/s, the steel cars in limited service (1945 tests)
+const double COACH_BRAKE = 0.89;            // SOURCE Horachek: a 20 lb service reduction gave 2 mph/s (Westinghouse AMU automatic air)
+const double COACH_EMERGENCY = 1.34;        // ASSUMED 3 mph/s
+const double COACH_TOP = 92 * 0.44704;      // ASSUMED
+// A CTA 4000-series car: two motors of 170 hp, 76,400 lb.
+const double CTA_MASS = 38000;              // SOURCE Electric Railway Journal 1926 (34.7 t); ASSUMED 3.3 t of passengers
+const double CTA_BALANCE = 45 * 0.44704;    // SOURCE CTA heritage fleet page: "tended to max out around 45 mph"
+const double CTA_BASE = 17 * 0.44704;       // ASSUMED
+const double CTA_ACCEL = 0.715;             // SOURCE CERA, Chicago's Rapid Transit: about 1.6 mph/s without trailers
+const double CTA_BRAKE = 0.715;             // SOURCE the same: about 1.6 mph/s in service, "a higher rate in emergency"
+const double CTA_EMERGENCY = 1.12;          // ASSUMED 2.5 mph/s
+const double CTA_TOP = 50 * 0.44704;        // ASSUMED: downhill
 const double ROT_INERTIA = 1.08;            // ASSUMED rotating mass allowance
 
 struct Train {

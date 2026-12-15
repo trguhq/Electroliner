@@ -48,10 +48,38 @@ def roof(ll):
         if s is None: continue
         key = (s, ti[k], -(tj[k] + 1))
         if key not in _roof:
-            p = os.path.join(A.AIR, 'roof', s, '%d_%d.npy' % key[1:]); _roof[key] = np.load(p) if os.path.exists(p) else None
+            p = os.path.join(A.AIR, 'roof', s, '%d_%d.npy' % key[1:])
+            _roof[key] = busy_tile(*key) if key in BLIND else np.load(p) if os.path.exists(p) else None
         t = _roof[key]
         if t is not None: out[k] = t[min(int((gy[k] - tj[k] * A.N) / 10), 99), min(int((gx[k] - ti[k] * A.N) / 10), 99)] / 255.0
+    if YARDS:
+        xz = proj(ll)
+        for k in range(len(ll)):
+            if any(_inside(y_, xz[k]) for y_ in YARDS): out[k] = 0.0
     return out
+# Where the trained reading fails. In the inner city (the Near North Side about the river) it scores
+# even buildings known to predate the photograph as open ground: the frames are darker there, the
+# blocks are solid masses of roof, and few dated buildings are left to learn from. In those tiles
+# (BLIND, found below from the dated buildings) a lot counts as built up where the photograph is
+# busy (the spread of brightness over about 25 m is 14 or more, as about nearly every old building
+# still standing there): the district was built up solid, and what was open (a vacant lot, a
+# playground, water) is smooth. Rail yards are busy too: those traced by eye (data/bend_1938.json)
+# are left empty.
+BLIND = set(); BUSY = 14.0
+def busy_tile(src, i, j):
+    a = A.tile(src, i, j)
+    if a is None: return None
+    from scipy.ndimage import uniform_filter
+    mean = uniform_filter(a, 31); spread = np.sqrt(np.maximum(uniform_filter(a * a, 31) - mean * mean, 0))
+    return np.where(spread.reshape(100, 10, 100, 10).mean((1, 3)) >= BUSY, 235, 20).astype(np.uint8)
+def _inside(poly, pt):
+    x, z = pt; n = len(poly); c = False
+    for i in range(n):
+        x1, z1 = poly[i]; x2, z2 = poly[(i + 1) % n]
+        if (z1 > z) != (z2 > z) and x < x1 + (z - z1) * (x2 - x1) / (z2 - z1): c = not c
+    return c
+_bend = os.path.join(ROOT, 'data/bend_1938.json')
+YARDS = [proj(np.array(y_['poly'])) for y_ in json.load(open(_bend))['yards']] if os.path.exists(_bend) else []
 
 class Mask:
     """A sparse picture of the ground at 1 m: what is taken."""
@@ -101,6 +129,21 @@ for fn in ('data/reconstructed_mke.json', 'data/reconstructed_chi_south.json', '
     if os.path.exists(f):
         for b in json.load(open(f))['buildings']: standing.poly(proj(np.array(b['poly'])), grow=1.5); beside.poly(proj(np.array(b['poly'])), grow=4.5)
 kept = np.array(kept); ktree = cKDTree(kept[:, :2])
+# the tiles of the 1938 photograph where the trained reading misses most buildings known to be older
+_old = np.array([(float(r['lat']), float(r['lon'])) for r in rows if r['year_built'] and 1850 < int(r['year_built']) < 1936 and 'stand-in' not in r['status'] and float(r['lat']) < BANDS[0][1]])
+_gx, _gy = A.pixel(_old[:, 0], _old[:, 1]); _ti = np.floor(_gx / A.N).astype(int); _tj = -(np.floor(_gy / A.N).astype(int) + 1)
+_seen = {}
+for k_ in range(len(_old)):
+    f_ = os.path.join(A.AIR, 'roof', 'cook1938', '%d_%d.npy' % (_ti[k_], _tj[k_]))
+    if (_ti[k_], _tj[k_]) not in _seen: _seen[(_ti[k_], _tj[k_])] = [np.load(f_) if os.path.exists(f_) else None, []]
+    t_ = _seen[(_ti[k_], _tj[k_])]
+    if t_[0] is not None: t_[1].append(t_[0][min(int((_gy[k_] - np.floor(_gy[k_] / A.N) * A.N) / 10), 99), min(int((_gx[k_] - _ti[k_] * A.N) / 10), 99)] / 255.0)
+_J_MAX = int(A.merc(41.925, -87.65)[1] // A.T)                      # the inner city only: further out a tile with few old buildings is simply open country
+_bad = {k_ for k_, (t_, v_) in _seen.items() if len(v_) >= 15 and (np.array(v_) > 0.7).mean() < 0.45 and k_[1] <= _J_MAX}
+_few = {(int(os.path.basename(f_)[:-4].rsplit('_', 1)[0]), int(os.path.basename(f_)[:-4].rsplit('_', 1)[1])) for f_ in __import__('glob').glob(os.path.join(A.AIR, 'roof', 'cook1938', '*.npy'))}
+_few = {k_ for k_ in _few if k_[1] <= _J_MAX and len(_seen.get(k_, [None, []])[1]) < 15}
+BLIND = {('cook1938', i_, j_) for i_, j_ in _bad | {k_ for k_ in _few if any((k_[0] + di_, k_[1] + dj_) in _bad for di_ in (-1, 0, 1) for dj_ in (-1, 0, 1))}}
+print('tiles of the 1938 photograph read by busyness, the trained reading failing there: %d' % len(BLIND), flush=True)
 sm = json.load(open(os.path.join(ROOT, 'build/scene_map.json'))); street = Mask(); streets = []
 _all = os.path.join(ROOT, 'build/streets_all.json')              # every street of today's map, also those the scene dropped for want of buildings along them
 for kind, width, p in (json.load(open(_all)) if os.path.exists(_all) else []) + [r for r in sm['roads'] if r[0] > 3 or not os.path.exists(_all)]:
@@ -200,6 +243,7 @@ for a0_, a1_, src in BANDS:
     for f in sorted(_glob.glob(os.path.join(A.AIR, 'roof', src, '*.npy'))):
         i, j = map(int, os.path.basename(f)[:-4].rsplit('_', 1)); la_c = A.unmerc(0.0, (j + 0.5) * A.T)[0]
         if not (a0_ <= la_c < a1_): continue
+        if (src, i, j) in BLIND: continue                       # busyness cannot tell a roofed patch from a yard: only the lots along the streets there
         t = np.load(f).astype(np.float32) / 255.0
         cy, cx = np.mgrid[0:100, 0:100]; X = (i * A.N + (cx + 0.5) * 10) / A.N * A.T; Y = (j + 1) * A.T - (cy + 0.5) * 10 / A.N * A.T
         la, lo = A.unmerc(X, Y); xz = proj(np.column_stack([la.ravel(), lo.ravel()])); dd, kk = ltree.query(xz); ss = kk * STEP

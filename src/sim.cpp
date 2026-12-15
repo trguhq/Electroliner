@@ -644,28 +644,43 @@ static void build_block_signals() {
     }
 }
 static double train_len() { return g->ctaCars ? g->ctaCars * (CTA_CAR_L + CTA_CAR_GAP) : g->coachCars ? g->coachCars * (NSL_CAR_L + NSL_CAR_GAP) : TRAIN_LENGTH; }      // the player's train
-// ---- speed limits ----
-// The most a train may run at each place: the limit of the stretch it is on, and less round a
-// curve. PROVISIONAL figures by stretch (docs/REFERENCES.md, "Speeds"); the curve restrictions are
-// worked out from the track's own radius, not taken from a timetable.
-struct Zone { double to; float fast, coach, cta; };       // up to this place (m from Howard), mph for the Electroliner, steel coaches, 'L' cars
+// ---- speed restrictions ----
+// The North Shore Line had no general speed limit, only restrictions at named places (Employee
+// Time Table No. 58, 1 January 1956, the nearest found to 1950; a few figures of December 1950
+// from J. Horachek in Trains, November 1982). On the 'L' its trains ran under the Rapid Transit's
+// rules. What is shown is the lower of the restriction where the train is and a curve restriction
+// worked out from the track's own radius: the 'L' had curve speeds, but no table of them was found.
+// Sources and what is ASSUMED: docs/REFERENCES.md, "Speeds". 0: no restriction.
+struct Zone { double to; float nsl, cta; };               // up to this place (m beyond Howard), mph for a North Shore train and for 'L' cars
 static const Zone ZONES[] = {
-    {-18250, 35, 35, 35},       // the South Side 'L' and the approach to the Loop
-    {-16650, 15, 15, 15},       // the Loop
-    {-15300, 25, 25, 25},       // Wells Street bridge, Merchandise Mart, to Chicago Avenue
-    {  -150, 45, 45, 45},       // the North Side 'L'
-    {   900, 25, 25, 25},       // Howard Street and its junctions
-    {  7900, 60, 60, 50},       // the Skokie line to Dempster Street
-    { 41400, 90, 80, 50},       // the Skokie Valley Route
-    { 42300, 45, 45, 45},       // North Chicago Junction
-    {118000, 80, 80, 50},       // Waukegan to Milwaukee's city limits
-    {119250, 45, 45, 45},       // private right-of-way into Milwaukee
-    {   1e9, 25, 25, 25},       // in the streets of Milwaukee
+    {-18250, 35, 45},       // Roosevelt Road to the Loop: North Shore trains "not beyond the full series point" (ASSUMED to mean about 35 mph)
+    {-16650, 15, 15},       // round the Loop (ASSUMED: no figure found)
+    { -6500, 35, 45},       // to Wilson Avenue: series running still
+    {  -100, 45, 45},       // Wilson Avenue to Howard Street: 45 mph
+    {118200,  0,  0},       // Howard Street to Oklahoma Avenue, Milwaukee: no restriction but at the places below
+    {   1e9, 15, 15},       // Oklahoma Avenue to the terminal: "restricted speed within yard limits", series only in the street
 };
-static double zone_limit(double s) {
+struct Spot { double a, b; float north, south; };          // from, to (m beyond Howard); mph northbound and southbound, 0 none
+static const Spot SPOTS[] = {
+    {  6070,   6570, 35, 35},       // the curve at Oakton Street, Skokie
+    {  7420,   7870,  0, 40},       // Dempster Street to Niles Center Road, southbound only
+    { 33770,  33970, 40, 40},       // Tower KO: the Chicago & North Western's crossing
+    { 35870,  37820, 30, 30},       // South Upton Junction to Lake Bluff
+    { 41620,  41920, 15, 15},       // North Chicago Junction
+    { 46510,  46710, 10, 10},       // Edison Court, Waukegan, across Washington Street: 10 mph in December 1950 (20 by 1956)
+    { 71000,  71150, 40, 40},       // Kenosha: the Chicago & North Western's crossing (40 in 1950, 50 for passenger trains by 1956)
+    { 85630,  85770, 50, 50},       // Racine: the Milwaukee Road's crossing
+    { 86890,  86990, 20, 20},       // Racine: across Lindermann Avenue
+    {104760, 104900, 50, 50},       // Ryan: the Chicago & North Western's crossing
+    {117170, 117370, 30, 20},       // Austin
+    {118020, 118200,  0, 30},       // approaching Oklahoma Avenue from the north... southbound trains leave the yard limits at 30
+};
+static double zone_limit(double s, int dir) {
     double d = s - ROUTE_HOWARD; int k = 0;
     while (d > ZONES[k].to) k++;
-    return (g->ctaCars ? ZONES[k].cta : g->coachCars ? ZONES[k].coach : ZONES[k].fast) * 0.44704;
+    double mph = g->ctaCars ? ZONES[k].cta : ZONES[k].nsl;
+    for (const Spot& sp : SPOTS) if (d >= sp.a && d <= sp.b) { double m = dir > 0 ? sp.north : sp.south; if (m > 0 && (mph == 0 || m < mph)) mph = m; }
+    return mph > 0 ? mph * 0.44704 : 1e9;
 }
 // round a curve: what gives about 1.3 m/s2 sideways (cant and what a passenger will bear), in steps of 5 mph, never under 10
 static double curve_limit(const RouteData& rd, double s, int dir) {
@@ -674,11 +689,12 @@ static double curve_limit(const RouteData& rd, double s, int dir) {
     double dx = t1.x - t0.x, dz = t1.z - t0.z, k = m_sqrt(dx * dx + dz * dz) / 60;
     if (k < 1.0 / 2500) return 1e9;
     double mph = m_sqrt(1.3 / k) / 0.44704;
+    if (mph > 55) return 1e9;                      // an easy curve: on the open line only the timetable's restrictions count
     return m_max(10.0, 5.0 * (int)(mph / 5)) * 0.44704;
 }
 static double limit_at(const RouteData& rd, double s, int dir) {
     s = m_clamp(s, 20.0, route_length(rd) - 20);
-    return m_min(zone_limit(s), curve_limit(rd, s, dir));
+    return m_min(zone_limit(s, dir), curve_limit(rd, s, dir));
 }
 // the limit over the whole train, and the next lower one ahead within 2 km (0: none) with the distance to it
 static void speed_limits(const RouteData& rd, const Train& t, double len, double& now, double& next, double& dist) {
@@ -912,6 +928,21 @@ void sim_consist(int cars) { g->coachCars = cars <= 0 ? 0 : cars < 2 ? 2 : cars 
 void sim_look(double yaw, double pitch) { g->lookYaw = yaw; g->lookPitch = m_clamp(pitch, -1.45, 1.45); }
 void sim_reset_camera() { g->camera = 0; g->lookYaw = g->lookPitch = 0; }      // a new run starts in the cab, looking ahead
 
+// The motorman walks through to the other cab: at a stand only. What was the rear is now the
+// front, the train faces the other way, and the run is now toward the terminal that way.
+static bool change_ends() {
+    Train& t = g->train; const RouteData& rd = *g->world.route;
+    if (m_abs(t.v) > 0.05 || g->loopTurned) return false;
+    double ns = t.s - t.dir * train_len();
+    if (ns < 40 || ns > route_length(rd) - 40) return false;
+    if (!g->ctaCars && t.dir > 0 && ns < g->southEnd) return false;          // a North Shore train does not go south of Roosevelt Road
+    t.s = ns; t.dir = -t.dir; t.lever = -1; t.emergency = false; g->world.dir = t.dir;
+    double mark[MAX_STOPS]; int n = station_marks(mark);
+    if (n > 0 && (mark[g->to] - t.s) * t.dir < 0) { int far = t.dir > 0 ? n - 1 : 0; g->from = g->to; g->to = far; }
+    g->camera = 0; g->lookYaw = g->lookPitch = 0; g->wasMoving = false;
+    world_update(g->world, t.s, 0);
+    return true;
+}
 void sim_key(int key, int down) {
     if (key == KEY_POWER) g->keyPower = down != 0;
     if (key == KEY_BRAKE) g->keyBrake = down != 0;
@@ -921,6 +952,7 @@ void sim_key(int key, int down) {
     if (key == KEY_CONFIDENCE) { g->world.showConfidence = !g->world.showConfidence; world_reload(g->world); }
     if (key == KEY_UNDATED) { g->world.hideUndated = !g->world.hideUndated; world_reload(g->world); }
     if (key == KEY_RECONSTRUCTED) sim_hide_sources(g->world.hideSrc ^ SRC_INVENTED);
+    if (key == KEY_ENDS) change_ends();
     if (key == KEY_RESET) sim_configure(g->from, g->to, g->year, g->dayOfYear, g->clock, g->dstHours);
 }
 
@@ -973,7 +1005,7 @@ void sim_step(double dt) {
     g->limitClock -= dt;
     if (g->limitClock <= 0) {
         double now, next, dist; speed_limits(rd, t, train_len(), now, next, dist);
-        H[HUD_LIMIT] = (float)now; H[HUD_LIMIT_NEXT] = (float)next; H[HUD_LIMIT_DIST] = (float)dist; g->limitClock = 0.2;
+        H[HUD_LIMIT] = (float)(now > 1e8 ? 0 : now); H[HUD_LIMIT_NEXT] = (float)next; H[HUD_LIMIT_DIST] = (float)dist; g->limitClock = 0.2;
     }
     // A stop counts when the train comes to a stand with its front within 25 m of the mark.
     double mark[MAX_STOPS]; int nmark = station_marks(mark);

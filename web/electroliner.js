@@ -451,7 +451,7 @@ const VQ = '?v=' + (new URL(document.currentScript.src).searchParams.get('v') ||
   };
   refresh();
 
-  const KEYS = { KeyW: 1, ArrowUp: 1, KeyS: 2, ArrowDown: 2, Space: 3, KeyC: 4, KeyR: 5, KeyB: 6, KeyU: 7, KeyN: 8 };
+  const KEYS = { KeyW: 1, ArrowUp: 1, KeyS: 2, ArrowDown: 2, Space: 3, KeyC: 4, KeyR: 5, KeyB: 6, KeyU: 7, KeyN: 8, KeyX: 9 };
   addEventListener('keydown', (e) => {
     if (e.code === 'Escape') { if (rmap.open) openRunMap(false); else openMenu(!menu.open || !run ? true : false); return; }
     if (menu.open) return;
@@ -482,8 +482,10 @@ const VQ = '?v=' + (new URL(document.currentScript.src).searchParams.get('v') ||
     views(); const h = f32.subarray(wasm.el_hud() >> 2, (wasm.el_hud() >> 2) + 21);
     const mph = Math.abs(h[0]) / 0.44704, lim = h[18] / 0.44704;
     $('mph').textContent = Math.round(mph);
-    $('mph').style.color = lim > 0 && mph > lim + 3 ? '#ff5a3c' : '';
-    $('limit').textContent = lim > 0 ? 'limit ' + Math.round(lim) + (h[19] > 0 ? ' · ' + Math.round(h[19] / 0.44704) + ' in ' + (h[20] / 1609.344).toFixed(2) + ' mi' : '') : '';
+    const over = lim > 0 && mph > lim + 1;
+    $('mph').style.color = over ? '#ff5a3c' : '';
+    $('limit').style.color = over ? '#ff5a3c' : '';
+    $('limit').textContent = (over ? 'OVER SPEED: ' : '') + (lim > 0 ? 'restricted to ' + Math.round(lim) + ' mph' : 'no speed restriction') + (h[19] > 0 ? ' · ' + Math.round(h[19] / 0.44704) + ' in ' + (h[20] / 1609.344).toFixed(2) + ' mi' : '');
     const lever = h[4];
     $('state').textContent = h[9] ? 'EMERGENCY' : lever > 0.01 ? 'power ' + Math.round(lever * 100) + '%' : lever < -0.01 ? 'brake ' + Math.round(-lever * 100) + '%' : 'coasting';
     const bar = $('leverbar');

@@ -1,13 +1,13 @@
 #include "train.h"
 
-// The train being driven. PROVISIONAL figures: see docs/REFERENCES.md, "Speeds".
+// The train being driven: figures and their sources in train.h and docs/REFERENCES.md, "Speeds".
 static TrainSpec SPEC = {TRAIN_MASS, 10, 0.55, 3, BALANCE_SPEED, BASE_SPEED, ACCEL_MAX, BRAKE_SERVICE, BRAKE_EMERGENCY, TOP_SPEED};
 const TrainSpec& train_spec() { return SPEC; }
 void train_use(int kind, int cars) {
     if (kind == TRAIN_COACHES)        // standard steel coaches: about 51 t each, loaded
-        SPEC = {COACH_MASS * cars, 4 * cars, 1.0, (double)(cars - 1), COACH_BALANCE, COACH_BASE, COACH_ACCEL, BRAKE_SERVICE, BRAKE_EMERGENCY, COACH_TOP};
+        SPEC = {COACH_MASS * cars, 4 * cars, 1.0, (double)(cars - 1), COACH_BALANCE[cars < 1 ? 0 : cars > 6 ? 5 : cars - 1], COACH_BASE, COACH_ACCEL, COACH_BRAKE, COACH_EMERGENCY, COACH_TOP};
     else if (kind == TRAIN_CTA)       // 4000-series 'L' cars
-        SPEC = {CTA_MASS * cars, 4 * cars, 1.0, (double)(cars - 1), CTA_BALANCE, CTA_BASE, CTA_ACCEL, CTA_BRAKE, BRAKE_EMERGENCY, CTA_TOP};
+        SPEC = {CTA_MASS * cars, 4 * cars, 1.0, (double)(cars - 1), CTA_BALANCE, CTA_BASE, CTA_ACCEL, CTA_BRAKE, CTA_EMERGENCY, CTA_TOP};
     else SPEC = {TRAIN_MASS, 10, 0.55, 3, BALANCE_SPEED, BASE_SPEED, ACCEL_MAX, BRAKE_SERVICE, BRAKE_EMERGENCY, TOP_SPEED};
 }
 

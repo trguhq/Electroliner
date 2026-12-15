@@ -1,0 +1,250 @@
+{
+ "note": "Traced by eye from the Cook County air photograph of 1938 (Illinois State Geological Survey mosaic, tiles in build/air/cook1938, not committed), west of the bend of the North Side main line at North Avenue and Halsted Street: plants and lofts along the North Branch and on Goose Island (outlines good to 10-20 m; storeys guessed from shadows), the rail yard along the canal (no buildings are set there), and the two gas holders of the Peoples Gas works at Willow Street (modelled in data/demolished.json). Names are descriptions, not the firms: none was looked up.",
+ "plants": [
+  {
+   "name": "plant with saw-tooth roofs, Goose Island (north end)",
+   "levels": 2,
+   "poly": [
+    [
+     41.914212,
+     -87.661075
+    ],
+    [
+     41.914786,
+     -87.659449
+    ],
+    [
+     41.913383,
+     -87.658336
+    ],
+    [
+     41.912681,
+     -87.659962
+    ]
+   ]
+  },
+  {
+   "name": "shed beside it, north-west",
+   "levels": 1,
+   "poly": [
+    [
+     41.91476,
+     -87.661812
+    ],
+    [
+     41.915219,
+     -87.660339
+    ],
+    [
+     41.914658,
+     -87.659997
+    ],
+    [
+     41.914199,
+     -87.661469
+    ]
+   ]
+  },
+  {
+   "name": "shed west of the river",
+   "levels": 1,
+   "poly": [
+    [
+     41.914633,
+     -87.664894
+    ],
+    [
+     41.914862,
+     -87.663524
+    ],
+    [
+     41.914276,
+     -87.663216
+    ],
+    [
+     41.91402,
+     -87.66462
+    ]
+   ]
+  },
+  {
+   "name": "tall mill or elevator on the river",
+   "levels": 6,
+   "poly": [
+    [
+     41.912809,
+     -87.658764
+    ],
+    [
+     41.912872,
+     -87.658079
+    ],
+    [
+     41.910857,
+     -87.65736
+    ],
+    [
+     41.910806,
+     -87.658318
+    ]
+   ]
+  },
+  {
+   "name": "works on the east bank",
+   "levels": 2,
+   "poly": [
+    [
+     41.911954,
+     -87.656846
+    ],
+    [
+     41.912005,
+     -87.655818
+    ],
+    [
+     41.91101,
+     -87.65575
+    ],
+    [
+     41.910959,
+     -87.656777
+    ]
+   ]
+  },
+  {
+   "name": "plant with saw-tooth roofs on the canal",
+   "levels": 2,
+   "poly": [
+    [
+     41.905849,
+     -87.657788
+    ],
+    [
+     41.905849,
+     -87.656658
+    ],
+    [
+     41.904574,
+     -87.656658
+    ],
+    [
+     41.904574,
+     -87.657788
+    ]
+   ]
+  },
+  {
+   "name": "plant south of it",
+   "levels": 2,
+   "poly": [
+    [
+     41.904485,
+     -87.657531
+    ],
+    [
+     41.904485,
+     -87.656195
+    ],
+    [
+     41.903681,
+     -87.656195
+    ],
+    [
+     41.903681,
+     -87.657531
+    ]
+   ]
+  },
+  {
+   "name": "sheds east of it",
+   "levels": 1,
+   "poly": [
+    [
+     41.905849,
+     -87.656452
+    ],
+    [
+     41.905849,
+     -87.65551
+    ],
+    [
+     41.905212,
+     -87.65551
+    ],
+    [
+     41.905212,
+     -87.656452
+    ]
+   ]
+  },
+  {
+   "name": "large loft east of the yards",
+   "levels": 6,
+   "poly": [
+    [
+     41.90474,
+     -87.652976
+    ],
+    [
+     41.90502,
+     -87.652
+    ],
+    [
+     41.904319,
+     -87.651658
+    ],
+    [
+     41.904064,
+     -87.652599
+    ]
+   ]
+  }
+ ],
+ "yards": [
+  {
+   "name": "rail yard along the North Branch Canal",
+   "poly": [
+    [
+     41.908974,
+     -87.655425
+    ],
+    [
+     41.908974,
+     -87.653199
+    ],
+    [
+     41.905276,
+     -87.650801
+    ],
+    [
+     41.902597,
+     -87.649003
+    ],
+    [
+     41.902597,
+     -87.654312
+    ],
+    [
+     41.905658,
+     -87.655253
+    ]
+   ]
+  }
+ ],
+ "holders": [
+  {
+   "at": [
+    41.913893,
+    -87.656024
+   ],
+   "diameter_m": 57
+  },
+  {
+   "at": [
+    41.912936,
+    -87.655253
+   ],
+   "diameter_m": 51
+  }
+ ]
+}

@@ -77,11 +77,11 @@ Buildings drawn: 87,575 before, **103,438** after. Of these 28,181 are reconstru
 In Milwaukee County the new reading replaces the first classifier of 1951 (95% and 99% right on
 plain blocks, against 89% and 80%).
 
-**Empty ground filled** (`data/reconstructed_survey.json`, 17,197 stand-ins)
+**Empty ground filled** (`data/reconstructed_survey.json`, 19,003 stand-ins)
 
 | photograph | stand-ins | where they are |
 |---|---|---|
-| Cook 1938 | 5,320 | the North Side beside the 'L' (lots cleared since, alley garages and rear buildings), Evanston, Skokie |
+| Cook 1938 | 7,126 | the North Side beside the 'L' (lots cleared since, alley garages and rear buildings), Evanston, Skokie |
 | Lake 1946 | 6,257 | North Chicago, Waukegan, Zion: whole neighbourhoods today's map has no outlines for |
 | Kenosha 1937 | 312 | east of the line |
 | Milwaukee 1951 | 5,308 | the South Side's rear houses and lots off the freeway ground |

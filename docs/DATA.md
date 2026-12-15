@@ -1003,3 +1003,23 @@ five, the same day and night); the viaduct's structure (the 1908 steel viaduct i
 generic steel bents of the 'L' widened to the roadway, with a plate girder under each edge and a
 concrete parapet: not its real form). Cars moving on these streets follow today's centre line
 and do not yet keep clear of a train in the street.
+
+## The district west of the bend at North Avenue (8.9 mi), and where the photo reading fails (15 December 2026)
+
+- The trained reading of the 1938 photograph (docs/PHOTO_SURVEY.md) fails in the inner city: in 21
+  tiles it scores fewer than 45% of the buildings known to be older than the photograph as roofed
+  (the frames are darker there and the blocks solid masses of roof), and in tiles beside them few
+  dated buildings are left to test it. In those 43 tiles (`BLIND` in `tools/build_photo_blocks.py`)
+  a free lot along a street now counts as built up where the photograph is busy (brightness
+  spread of 14 or more over about 25 m), and the second pass (roofed patches off the streets) is
+  not run. ASSUMED: that the district was built up solid in 1938, which the photograph bears out
+  by eye. This added about 1,800 stand-ins on the Near North Side.
+- West of the bend the photograph shows the North Branch, the canal and Goose Island: plants,
+  lofts, a rail yard and the two gas holders of the Peoples Gas works at Willow Street. Nine
+  plants and lofts are traced by eye (`data/bend_1938.json`: outlines good to 10-20 m, storeys
+  guessed from shadows, described not named), the yard along the canal is kept clear of
+  stand-ins (its tracks are not drawn), and the holders are landmarks (`data/demolished.json`: the
+  researched holder moved about 100 m to its place on the photograph, a second added; diameters
+  traced, heights assumed).
+- Not done: Goose Island's own yards and smaller works; a park of today on ground that was built
+  up in 1938 is still drawn as a park.
