@@ -200,10 +200,12 @@ static Mesh beacon_glow(int kind) {
 }
 
 // ---- how much traffic: by the hour, the kind of street and how built up it is ----
-// ASSUMED shapes: the weekday rush hours, a quieter Saturday, Sunday afternoons out.
-static const float DEMAND_WEEK[24] = {0.12f, 0.08f, 0.06f, 0.05f, 0.06f, 0.15f, 0.40f, 0.85f, 1.00f, 0.75f, 0.60f, 0.62f, 0.70f, 0.66f, 0.62f, 0.70f, 0.90f, 1.00f, 0.80f, 0.55f, 0.42f, 0.33f, 0.25f, 0.18f};
-static const float DEMAND_SAT[24] = {0.15f, 0.10f, 0.07f, 0.05f, 0.05f, 0.08f, 0.18f, 0.32f, 0.45f, 0.58f, 0.68f, 0.72f, 0.74f, 0.72f, 0.70f, 0.68f, 0.66f, 0.62f, 0.55f, 0.50f, 0.45f, 0.38f, 0.30f, 0.22f};
-static const float DEMAND_SUN[24] = {0.15f, 0.10f, 0.07f, 0.05f, 0.04f, 0.05f, 0.08f, 0.14f, 0.24f, 0.34f, 0.42f, 0.48f, 0.55f, 0.60f, 0.62f, 0.62f, 0.60f, 0.55f, 0.48f, 0.40f, 0.32f, 0.26f, 0.20f, 0.15f};
+// ASSUMED shapes: the weekday rush hours, a quieter Saturday, Sunday afternoons out. The evening
+// stays busy, as city counts of the time had it (well over half the peak hour's traffic at 7 and 8
+// p.m.: shopping nights, the pictures, the theatres downtown), with Saturday night the busiest.
+static const float DEMAND_WEEK[24] = {0.16f, 0.10f, 0.07f, 0.06f, 0.07f, 0.16f, 0.42f, 0.85f, 1.00f, 0.78f, 0.66f, 0.68f, 0.74f, 0.72f, 0.70f, 0.76f, 0.92f, 1.00f, 0.86f, 0.72f, 0.64f, 0.54f, 0.42f, 0.28f};
+static const float DEMAND_SAT[24] = {0.22f, 0.14f, 0.09f, 0.06f, 0.06f, 0.09f, 0.20f, 0.34f, 0.48f, 0.62f, 0.72f, 0.76f, 0.78f, 0.76f, 0.74f, 0.74f, 0.72f, 0.70f, 0.68f, 0.70f, 0.70f, 0.64f, 0.52f, 0.36f};
+static const float DEMAND_SUN[24] = {0.18f, 0.12f, 0.08f, 0.06f, 0.05f, 0.06f, 0.09f, 0.15f, 0.26f, 0.38f, 0.46f, 0.52f, 0.58f, 0.62f, 0.64f, 0.64f, 0.62f, 0.58f, 0.54f, 0.50f, 0.44f, 0.36f, 0.28f, 0.22f};
 static double demand(double clock, int weekday) {
     const float* d = weekday == 0 ? DEMAND_SUN : weekday == 6 ? DEMAND_SAT : DEMAND_WEEK;
     double h = clock / 3600; h -= 24 * m_floor(h / 24);
@@ -212,7 +214,7 @@ static double demand(double clock, int weekday) {
 }
 static double share(const TPath& p) {
     double kf = p.kind <= 0 ? 1.0 : p.kind == 1 ? 0.75 : p.kind == 2 ? 0.5 : 0.32;
-    return kf * (0.25 + 0.75 * p.density / 255.0);
+    return kf * (0.35 + 0.75 * p.density / 255.0);       // may pass 1 on a crowded main street: every slot taken
 }
 // what a slot on a street carries: mostly sedans; trucks, buses on the main streets of town
 static int vehicle_kind(const TPath& p, double r, double r2) {
@@ -350,6 +352,7 @@ Traffic* traffic_create(const World& w) {
 // end of its street and coming back on (as time goes by)
 static bool wanted(const Traffic& t, const Car& c, double dem) {
     double w = dem * share(t.paths[c.path]);
+    if (c.kind == V_BUS) w = share(t.paths[c.path]) * (0.45 + 0.55 * dem);      // buses run to their schedules: thinner in the evening and at night, but there
     if (c.kind == V_FIRE) w *= 0.6;
     return c.u < w;
 }

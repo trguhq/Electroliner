@@ -680,6 +680,7 @@ near_alt = Near(_alt, 12.0); near_steel = Near(_bp[(_bp[:, 2].astype(int) & 1) =
 def on_other_track(pts):
     pts = np.asarray(pts, float).reshape(-1, 2)
     return (near_alt.dist(pts) < 8.0) | (near_steel.dist(pts) < 7.0) | (near_track.dist(pts) < 5.5)
+_L_STATION_S = [float(v_[1] if isinstance(v_, (list, tuple)) else v_['s'] if isinstance(v_, dict) else v_) for v_ in meta.get('l_stations', [])] + [float(s_) for s_, k_, n_ in stations]
 rows = []; blds = []
 for w, c, s, d, onr in zip(cands, cen, bs, bd, brail):
     if d > reach_of(c, s) or onr or on_landmark(c): continue
@@ -687,7 +688,21 @@ for w, c, s, d, onr in zip(cands, cen, bs, bd, brail):
     p = simplify(w['xz'][:-1])
     if len(p) < 3 or len(p) > 48: continue
     edge_ = np.vstack([p + (np.roll(p, -1, axis=0) - p) * t_ for t_ in (0, 0.25, 0.5, 0.75)])
-    if on_railway(edge_, 7.5).any() or on_other_track(edge_).any(): continue      # any part of it on the tracks, or where their walks and platforms are
+    # any part of it on the tracks, or where their walks and platforms are. On the 'L' buildings
+    # backed right onto the structure: there only 4 m is kept clear (north of Chicago Avenue the
+    # stations' platforms are islands within the four tracks), 6 m at the side platforms downtown.
+    _onL = 11500 < s < HOWARD - 100
+    _m = 1.5 if _onL else (6.0 if any(abs(s - s2_) < 90 for s2_ in _L_STATION_S) else 4.0) if s < HOWARD - 100 else 7.5
+    if on_railway(edge_, _m).any() or on_other_track(edge_).any(): continue
+    if _onL:
+        # Today's footprints (and our tracks, from the map) are good to a metre or two: a wall that
+        # reaches within 3 m of the outer tracks' centres is set back to that line, against the structure.
+        _k = np.clip((locate(p)[0] / STEP).astype(int), 0, len(line) - 1); _rel = p - line[_k]
+        _lat = _rel[:, 0] * -tan_[_k, 1] + _rel[:, 1] * tan_[_k, 0]; _rg = np.stack([-tan_[_k, 1], tan_[_k, 0]], 1)
+        _east = (_lat > 0) & (_lat < 3.0); _west = (_lat < tleft[_k]) & (_lat > tleft[_k] - 3.0)
+        if _east.any() or _west.any():
+            p = p.copy(); p[_east] += _rg[_east] * (3.0 - _lat[_east])[:, None]
+            if _west.any(): p[_west] += _rg[_west] * ((tleft[_k][_west] - 3.0) - _lat[_west])[:, None]
     area = poly_area(p)
     if area < 14: continue
     pdist, k = _parcel_tree.query(c); k = int(k); pdist = float(pdist)
@@ -722,6 +737,13 @@ for w, c, s, d, onr in zip(cands, cen, bs, bd, brail):
     # confidence that this stands for a real building of about 1950 (5 is kept for hand-built models)
     why = ''
     if year and year <= CUTOFF_YEAR: conf = 4 if typeKnown and rect > 0.8 and typ in (HOUSE, FLAT, GARAGE) else 3
+    elif year and 11000 < s < HOWARD and 40 < area < 2500 and typ != GARAGE and bt not in ('parking', 'garage', 'garages') and old_district(c):
+        # The North Side was built up long before 1950: a lot rebuilt since, among older buildings,
+        # held a building then. A flat or a small apartment block of the period stands on its
+        # footprint (brick, three storeys, four at most), undated so it can be switched off.
+        why = 'stand-in: North Side lot rebuilt in %d, a building of the period in its place' % year
+        conf, year, material = 1, 0, 0
+        typ, levels = (FLAT, 3) if area < 450 else (APARTMENT, max(3, min(levels or 3, 4)))
     elif year: conf = 0
     elif s > STATE_S:
         ph = PHOTO.get(w['id']); uy = None if ph is not None else urban_year(c)

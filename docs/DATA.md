@@ -827,3 +827,19 @@ world to carry a second line with its own ground, scenery and streaming.
   slopes. Within 2 km north of Howard the 'L' and the yard leads now stand on fill, behind
   concrete walls within 30 m of our line, crossing our cut on a single span with no columns in our
   track bed (no side track's bents may stand there anywhere).
+- **Evening traffic**: the streets stay busier into the evening (weekday 8 p.m. at 64% of the rush
+  hour, was 42%; Saturday night the busiest evening), as city counts of the time had it, ASSUMED
+  shape. Buses run to their schedules: thinner in the evening and at night, but there. The busiest
+  streets carry a little more at every hour.
+- **Lamp halos**: street lamps and station lamps have a soft halo about the bulb after dark (crossed
+  discs, so it reads round from any side), as well as the pool of light below.
+- **The North Side's rebuilt lots** (11.3-11.5 mi and all along the 'L'): a lot rebuilt since 1950 among
+  older buildings now carries a period stand-in on its footprint (a flat, or an apartment block of
+  three or four storeys, brick, undated; 1,273 lots). Buildings backing onto the 'L' structure were
+  left out wherever any part came within 7.5 m of our track; north of Chicago Avenue they are
+  kept if they stand 1.5 m clear, and a wall within 3 m of the outer tracks is set back to that line
+  (the map's footprints and tracks are good to a metre or two). Near Addison a whole row east of
+  the tracks had been missing.
+- **The North-South Freeway beside the line south of Harrison Avenue** (88.8 mi): the blocks the
+  freeway took are rebuilt from the 1951 Milwaukee County air photograph as they were north of
+  Harrison Avenue, now from College Avenue (42.930 N) to the terminal.

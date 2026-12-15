@@ -311,6 +311,7 @@ static void build_stations(const World& w) {
         double top = onPost ? 3.7 : 3.05;
         if (onPost) { sbox(mb, o + V3{-0.05, 0, -0.05}, o + V3{0.05, top + 0.1, 0.05}, rgb(0.20, 0.24, 0.22)); sbox(mb, o + V3{-0.22, top + 0.1, -0.22}, o + V3{0.22, top + 0.16, 0.22}, rgb(0.20, 0.24, 0.22)); }
         sbox(mb, o + V3{-0.09, top - 0.14, -0.09}, o + V3{0.09, top + 0.08, 0.09}, rgb(0.92, 0.90, 0.80, 0));
+        lamp_halo(lights, o + V3{0, top - 0.03, 0}, 0.95, 0.50);
         V3 c = o + V3{0, 0.05, 0}, n = {0, 1, 0};
         u32 v = lights.vert(c, n, rgb(1.0, 0.84, 0.52, 0.34));
         for (int k = 0; k <= 14; k++) { double a = 2 * PI * k / 14; lights.vert(c + f.t * (m_cos(a) * 6.5) + f.r * (m_sin(a) * 1.55), n, rgb(1.0, 0.84, 0.52, 0)); }
@@ -402,6 +403,7 @@ static void build_stations(const World& w) {
                 V3 o = (i0 + o0) * 0.5 + up; double tp = under ? 2.95 : 3.6;
                 if (!under) sbox(mb, o + V3{-0.05, 0, -0.05}, o + V3{0.05, tp + 0.1, 0.05}, rgb(0.20, 0.24, 0.22));
                 sbox(mb, o + V3{-0.09, tp - 0.14, -0.09}, o + V3{0.09, tp + 0.08, 0.09}, rgb(0.92, 0.90, 0.80, 0));
+                lamp_halo(lights, o + V3{0, tp - 0.03, 0}, 0.95, 0.50);
                 V3 c = o + V3{0, 0.05, 0}, n = {0, 1, 0};
                 u32 v = lights.vert(c, n, rgb(1.0, 0.84, 0.52, 0.34));
                 for (int k = 0; k <= 14; k++) { double a = 2 * PI * k / 14; lights.vert(c + A.t * (m_cos(a) * 6.5) + A.r * (m_sin(a) * 1.55), n, rgb(1.0, 0.84, 0.52, 0)); }

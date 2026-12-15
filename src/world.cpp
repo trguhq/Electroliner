@@ -627,6 +627,23 @@ static double cut_ground(const Vec<RoadCut>& cuts, double x, double z, double y)
 }
 static void post(MeshBuilder& mb, V3 base, double h, double w, Col c);
 static void beam(MeshBuilder& mb, V3 a, V3 b, double h, double w, Col c);
+// The glow round a lit lamp after dark: soft discs crossed in three upright planes and one level
+// one, so that from any side it reads as a round haze about the bulb, brightest at its middle.
+void lamp_halo(MeshBuilder& lt, V3 c, double radius, double strength) {
+    const int S = 12; const Col in = rgb(1.0, 0.88, 0.64, strength), mid = rgb(1.0, 0.84, 0.56, strength * 0.38), out = rgb(1.0, 0.82, 0.52, 0);
+    for (int pl = 0; pl < 4; pl++) {
+        V3 u, w;                                                     // the disc's two axes
+        if (pl < 3) { double a = PI * pl / 3; u = V3{m_cos(a), 0, m_sin(a)}; w = V3{0, 1, 0}; } else { u = V3{1, 0, 0}; w = V3{0, 0, 1}; }
+        V3 n = normalize(cross(u, w));
+        u32 v = lt.vert(c, n, in);
+        for (int k = 0; k < S; k++) { double a = 2 * PI * k / S; lt.vert(c + (u * m_cos(a) + w * m_sin(a)) * (radius * 0.30), n, mid); }
+        for (int k = 0; k < S; k++) { double a = 2 * PI * k / S; lt.vert(c + (u * m_cos(a) + w * m_sin(a)) * radius, n, out); }
+        for (int k = 0; k < S; k++) {
+            u32 a0 = v + 1 + (u32)k, a1 = v + 1 + (u32)((k + 1) % S), b0 = a0 + S, b1 = a1 + S;
+            lt.tri(v, a0, a1, true); lt.tri(a0, b0, b1, true); lt.tri(a0, b1, a1, true);
+        }
+    }
+}
 void light_pool(MeshBuilder& lt, V3 c, double radius, double strength) {
     V3 n = {0, 1, 0};
     u32 v = lt.vert(c, n, rgb(1.0, 0.84, 0.54, strength));
@@ -659,6 +676,7 @@ static void lamp_post(MeshBuilder& mb, MeshBuilder& lt, V3 o, V3 al, V3 rt, bool
         mb.quad(V3{lo.x, lo.y, lo.z}, V3{lo.x, hi.y, lo.z}, V3{hi.x, hi.y, lo.z}, V3{hi.x, lo.y, lo.z}, bulb); mb.quad(V3{lo.x, lo.y, hi.z}, V3{hi.x, lo.y, hi.z}, V3{hi.x, hi.y, hi.z}, V3{lo.x, hi.y, hi.z}, bulb);
         mb.quad(V3{lo.x, lo.y, lo.z}, V3{lo.x, lo.y, hi.z}, V3{lo.x, hi.y, hi.z}, V3{lo.x, hi.y, lo.z}, bulb); mb.quad(V3{hi.x, lo.y, lo.z}, V3{hi.x, hi.y, lo.z}, V3{hi.x, hi.y, hi.z}, V3{hi.x, lo.y, hi.z}, bulb);
         post(mb, head + V3{0, -0.04, 0}, 0.10, 0.26, iron);      // the shade over it
+        lamp_halo(lt, head + V3{0, -0.17, 0}, 1.35, 0.55);
     };
     if (downtown) {
         post(mb, o, 1.1, 0.20, iron); post(mb, o + V3{0, 1.1, 0}, 4.3, 0.10, iron);

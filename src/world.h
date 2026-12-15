@@ -60,3 +60,4 @@ void lot_emit(MeshBuilder& mb, const World& w, const SceneLot& l, V3 anchor);
 void building_emit(MeshBuilder& mb, const RouteData& rd, const SceneBuilding& b, const float* pts, V3 anchor, bool showConfidence, bool snow, MeshBuilder* lights);
 // a pool of lamplight lying on the ground round c (already relative to the mesh's anchor)
 void light_pool(MeshBuilder& lt, V3 c, double radius, double strength);
+void lamp_halo(MeshBuilder& lt, V3 c, double radius, double strength);      // the glow round a lamp after dark (into a lamplight mesh)

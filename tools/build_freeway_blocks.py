@@ -22,7 +22,7 @@ meta = json.load(open(os.path.join(ROOT, 'build/route_meta.json'))); line = np.l
 cos = math.cos(math.radians(meta['lat0']))
 def proj(lat, lon): return (math.radians(lon - meta['lon0']) * meta['RN'] * cos, -math.radians(lat - meta['lat0']) * meta['RM'])
 def unproj(x, z): return (meta['lat0'] + math.degrees(-z / meta['RM']), meta['lon0'] + math.degrees(x / (meta['RN'] * cos)))
-LA0, LA1 = 42.9985, 43.0405            # Harrison Avenue to the terminal
+LA0, LA1 = 42.9300, 43.0405            # College Avenue to the terminal (south of Harrison Avenue the North-South Freeway runs beside the line)
 REACH = 860.0                           # as far from the line as buildings are drawn
 STREETS = {'primary': 15, 'secondary': 13, 'tertiary': 11, 'residential': 9, 'unclassified': 9}
 W = os.path.join(ROOT, 'build/wis/')
