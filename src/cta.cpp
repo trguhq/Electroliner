@@ -291,25 +291,11 @@ void cta_init(Cta& c, const RouteData& rd, const SceneData& sc) {
         c.stops[c.nstops] = st.s; c.stopKind[c.nstops++] = kind;
     }
     if (c.nstops) c.s1 = c.stops[c.nstops - 1];
-    // Trains on the track beside ours south of Belmont. The Ravenswood ran down the outer tracks to
-    // the Loop, calling everywhere; and round the Loop the inner track carried the trains of the
-    // other routes the same way as the outer (Lake Street, Douglas, Garfield and the rest).
-    // Their intervals and lengths are ASSUMED; the cars are the same 4000-series model (the
-    // Ravenswood still ran many wooden cars in 1950, not modelled).
-    c.nstops1 = c.nstops2 = 0; c.loop0 = rd.altS0 + 30; c.loop1 = rd.altS1 - 20;
-    static const char* const RAV[] = {"Merchandise Mart", "Grand Avenue", "Chicago Avenue", "Sedgwick", "Armitage", "Fullerton", "Diversey", "Wellington", "Belmont Avenue"};
-    static const char* const LOOP[] = {"Adams and Wabash", "Madison and Wabash", "Randolph and Wabash", "State and Lake", "Clark and Lake"};
-    for (int i = 0; i < sc.nstations; i++) {
-        const SceneStation& st = sc.stations[i];
-        if (st.kind != STATION_L && st.kind != STATION_L_STOP) continue;
-        for (const char* n : RAV) if (same(n, st.name) && c.nstops1 < 16) c.stops1[c.nstops1++] = st.s;
-        for (const char* n : LOOP) if (same(n, st.name) && c.nstops2 < 10) c.stops2[c.nstops2++] = st.s;
-    }
+    c.pcol = -1; c.rolling = false;
     for (int i = 0; i < CTA_MAX_TRAINS; i++) c.trains[i].live = false;
 }
-static bool calls(const Cta& c, const CtaTrain& t, int stop) { return t.line || t.pattern == 0 || c.stopKind[stop] == 0 || c.stopKind[stop] == t.pattern; }
-static int nstops_of(const Cta& c, const CtaTrain& t) { return t.line == 0 ? c.nstops : t.line == 1 ? c.nstops1 : c.nstops2; }
-static double stop_of(const Cta& c, const CtaTrain& t, int k) { return t.line == 0 ? c.stops[k] : t.line == 1 ? c.stops1[k] : c.stops2[k]; }
+static bool calls(const Cta& c, const CtaTrain& t, int stop) { return t.pattern == 0 || c.stopKind[stop] == 0 || c.stopKind[stop] == t.pattern; }
+static double stop_of(const Cta& c, const CtaTrain&, int k) { return c.stops[k]; }
 // where the front stands at a stop: the middle of the train at the middle of the platform
 static double mark(const Cta& c, const CtaTrain& t, int stop) { return stop_of(c, t, stop) + t.dir * (t.cars * (CAR_L + CAR_GAP) / 2); }
 static void spawn(Cta& c, int dir, double clock, int weekday) {
@@ -325,54 +311,213 @@ static void spawn(Cta& c, int dir, double clock, int weekday) {
         return;
     }
 }
-// a Ravenswood train standing at Belmont about to go south (line 1), or a train coming onto the inner Loop track at Tower 12 (line 2)
-static void spawn_beside(Cta& c, int line, double clock, int weekday) {
-    if ((line == 1 ? c.nstops1 : c.nstops2) < 2) return;
+// ---- trains on a course over the drawn tracks ----
+static double tlen(const CtaTrain& t) { return t.cars * (CAR_L + CAR_GAP); }
+static V3 path_at(const CtaPath& P, double d) {
+    double f = d / P.step; if (f < 0) f = 0; if (f > P.n - 1.001) f = P.n - 1.001;
+    int i = (int)f; double u = f - i; const CtaPathPt& a = P.pt[i]; const CtaPathPt& b = P.pt[i + 1];
+    return V3{a.x + (b.x - a.x) * u, a.y + (b.y - a.y) * u, a.z + (b.z - a.z) * u};
+}
+// where a train is: `back` metres behind its front
+static V3 train_at(const Cta& c, const RouteData& rd, const CtaTrain& t, double back) {
+    if (t.line) return path_at(CTA_PATHS[t.line - 1], t.s - back);
+    double s = t.s - t.dir * back; int col = t.dir > 0 ? 0 : 1;       // northbound on track 3, next to ours; southbound on track 2
+    Frame f = route_frame(rd, s); double o = route_track(rd, s, col); if (o >= TRACK_ABSENT) o = route_southbound(rd, s);
+    (void)c; return f.p + f.r * o;
+}
+V3 cta_train_point(const Cta& c, const RouteData& rd, int train) { return train_at(c, rd, c.trains[train], 0); }
+void cta_player(Cta& c, int col, double front, int dir, double len, double v, V3 at) { c.pcol = col; c.ps = front; c.pdir = dir; c.plen = len; c.pv = v; c.pat = at; }
+static double flat(V3 a, V3 b) { double dx = a.x - b.x, dz = a.z - b.z; return m_sqrt(dx * dx + dz * dz); }
+// The intervals and lengths on the courses are ASSUMED (the one figure found for 1950 is "every three
+// minutes" by day on the North-South and the Ravenswood): the Ravenswood and Lake Street a little
+// less often than the North-South, the three Metropolitan routes together more often than either.
+static const double PATH_EVERY[] = {1.35, 1.35, 0.60};
+// Where each train is and where it is about to be: points 4 m apart along its length (BODY) and
+// along the 220 m of rails in front of it (LOOK), worked out once a step. From them, for each
+// pair, how far along train i's own course ahead (330 m of it) lie the first rails that train j
+// stands on (SEEB) and the first that j is making for (SEEW); -1 for none.
+const int NBODY = 32, NLOOK = 55;
+static V3 BODY[CTA_MAX_TRAINS][NBODY], LOOK[CTA_MAX_TRAINS][NLOOK];
+static int NB[CTA_MAX_TRAINS];
+static bool OPP[CTA_MAX_TRAINS][CTA_MAX_TRAINS];      // train j stands on i's rails ahead facing it
+static bool FULL[CTA_MAX_TRAINS];      // surveyed in full (a North-South train only when a train on a course is within 600 m of it)
+static float BOX[CTA_MAX_TRAINS][4], SEEB[CTA_MAX_TRAINS][CTA_MAX_TRAINS], SEEW[CTA_MAX_TRAINS][CTA_MAX_TRAINS];
+static void survey(const Cta& c, const RouteData& rd, int i) {
+    const CtaTrain& t = c.trains[i]; double len = tlen(t);
+    int nb = (int)(len / 4) + 2; if (nb > NBODY) nb = NBODY;
+    FULL[i] = true;
+    if (!t.line) {
+        BODY[i][0] = train_at(c, rd, t, 0); NB[i] = 1; FULL[i] = false;
+        for (int j = 0; j < CTA_MAX_TRAINS && !FULL[i]; j++) if (c.trains[j].live && c.trains[j].line && NB[j] && flat(BODY[i][0], BODY[j][0]) < 600) FULL[i] = true;
+        if (!FULL[i]) return;
+    }
+    NB[i] = nb;
+    float* b = BOX[i]; b[0] = b[2] = 1e30f; b[1] = b[3] = -1e30f;
+    auto grow = [&](V3 p) { if (p.x < b[0]) b[0] = (float)p.x; if (p.x > b[1]) b[1] = (float)p.x; if (p.z < b[2]) b[2] = (float)p.z; if (p.z > b[3]) b[3] = (float)p.z; };
+    for (int e = 0; e < nb; e++) { BODY[i][e] = train_at(c, rd, t, len * e / (nb - 1)); grow(BODY[i][e]); }
+    for (int e = 0; e < NLOOK; e++) { LOOK[i][e] = train_at(c, rd, t, -4.0 * (e + 1)); grow(LOOK[i][e]); }
+}
+static void sight(const Cta& c, int i, int j) {
+    SEEB[i][j] = SEEW[i][j] = -1; OPP[i][j] = false;
+    const CtaTrain& t = c.trains[i]; const CtaTrain& o = c.trains[j];
+    if (i == j || !t.live || !o.live || !t.line || !FULL[j]) return;
+    if (t.line == o.line && m_abs(o.s - t.s) < 600) return;          // one behind the other on the same course: kept apart by the distance between them
+    if (flat(BODY[i][0], BODY[j][0]) > 800) return;
+    const CtaPath& P = CTA_PATHS[t.line - 1]; const float* b = BOX[j];
+    int k0 = (int)(t.s / P.step);
+    for (int k = k0; k < k0 + 110 && k < P.n && (SEEB[i][j] < 0 || SEEW[i][j] < 0); k++) {
+        const CtaPathPt& a = P.pt[k];
+        if (a.x < b[0] - 2.3f || a.x > b[1] + 2.3f || a.z < b[2] - 2.3f || a.z > b[3] + 2.3f) continue;
+        if (SEEB[i][j] < 0) for (int e = 0; e < NB[j]; e++) { double dx = a.x - BODY[j][e].x, dz = a.z - BODY[j][e].z; if (dx * dx + dz * dz < 2.3 * 2.3) {
+            SEEB[i][j] = (k - k0) * P.step;
+            const CtaPathPt& n = P.pt[k + 1 < P.n ? k + 1 : k]; const CtaPathPt& m = P.pt[k + 1 < P.n ? k : k - 1];
+            V3 h = BODY[j][0] - BODY[j][NB[j] - 1];
+            OPP[i][j] = (n.x - m.x) * h.x + (n.z - m.z) * h.z < 0;
+            break; } }
+        if (SEEW[i][j] < 0) for (int e = 0; e < NLOOK; e++) { double dx = a.x - LOOK[j][e].x, dz = a.z - LOOK[j][e].z; if (dx * dx + dz * dz < 2.3 * 2.3) { SEEW[i][j] = (k - k0) * P.step; break; } }
+    }
+}
+static void spawn_path(Cta& c, const RouteData& rd, int p, double clock, int weekday, double& again) {
+    const CtaPath& P = CTA_PATHS[p];
+    int cars; double every = headway(clock, weekday, &cars) * (p < 3 ? PATH_EVERY[p] : 1.0);
+    cars = cars > P.cars ? P.cars : cars < 2 ? 2 : cars;
+    double len = cars * (CAR_L + CAR_GAP);
+    again = 20;                                                        // (if it cannot start now)
+    if (P.loop > 0 && !c.rolling && c.pcol >= 0 && flat(c.pat, path_at(P, 0)) < 550) return;      // a circuit's trains come on where no one is looking
+    for (int j = 0; j < CTA_MAX_TRAINS; j++) {                         // nor onto rails that are taken, or about to be
+        const CtaTrain& o = c.trains[j];
+        if (!o.live) continue;
+        if (o.line == p + 1 && o.s - tlen(o) < len + 60) return;
+        if (o.line == p + 1 && P.loop > 0 && o.s > P.loop - 60) return;      // (a circuit's last yards are its first again)
+        for (int k = 0; k * P.step < len + 120 && k < P.n; k++) {
+            const CtaPathPt& a = P.pt[k];
+            for (int e = 0; e < NB[j]; e++) { double dx = a.x - BODY[j][e].x, dz = a.z - BODY[j][e].z; if (dx * dx + dz * dz < 2.3 * 2.3) return; }
+            if (FULL[j]) for (int e = 0; e < NLOOK / 3; e++) { double dx = a.x - LOOK[j][e].x, dz = a.z - LOOK[j][e].z; if (dx * dx + dz * dz < 2.3 * 2.3) return; }
+        }
+    }
     for (int i = 0; i < CTA_MAX_TRAINS; i++) {
         CtaTrain& t = c.trains[i];
         if (t.live) continue;
-        int cars; headway(clock, weekday, &cars);
-        t.live = true; t.line = line; t.pattern = 0; t.cars = cars > 6 ? 6 : cars < 2 ? 2 : cars; t.dwell = 0;
-        if (line == 1) { t.dir = -1; t.next = c.nstops1 - 1; t.s = mark(c, t, t.next); t.next--; t.v = 0; t.dwell = 15; }
-        else { t.dir = 1; t.next = 0; t.s = c.loop0 + t.cars * (CAR_L + CAR_GAP); t.v = 6; }
+        t.live = true; t.line = p + 1; t.dir = 1; t.cars = cars; t.pattern = 0; t.next = 0; t.dwell = 0; t.held = 0;
+        t.s = len + 2; t.v = m_min(CRUISE * 0.6, (double)P.pt[(int)(t.s / P.step)].v);      // already moving, at the far end of the track
+        again = every;
         return;
     }
 }
-void cta_step(Cta& c, const RouteData&, double clock, int weekday, double dt) {
+// One train's move along its course. It stops at the stations, keeps behind whatever is on its
+// rails ahead (another course's train, or the player's), waits rather than turn onto or across
+// the player's track just ahead of the player, and, running ahead of the player on the player's
+// own track, keeps out of the way: no stops, and a little faster than the player, till it turns off.
+static void step_path(Cta& c, const RouteData& rd, int i, double dt) {
+    CtaTrain& t = c.trains[i]; const CtaPath& P = CTA_PATHS[t.line - 1];
+    double len = tlen(t), total = (P.n - 1) * P.step;
+    int k0 = (int)(t.s / P.step); if (k0 > P.n - 1) k0 = P.n - 1;
+    while (t.next < P.nstops && P.stops[t.next] + len / 2 < t.s - 1) t.next++;
+    bool more = t.next < P.nstops; double stopAt = more ? P.stops[t.next] + len / 2 : 0;
+    double left = 1e9; bool hurry = false, blocked = false;
+    V3 head = path_at(P, t.s);
+    for (int j = 0; j < CTA_MAX_TRAINS; j++) {
+        const CtaTrain& o = c.trains[j];
+        if (j == i || !o.live) continue;
+        if (o.line == t.line) {
+            double gap = (o.s - tlen(o)) - t.s;
+            if (P.loop > 0) { while (gap < -P.loop / 2) gap += P.loop; while (gap > P.loop / 2) gap -= P.loop; }
+            if (gap > 0 && gap < 500) left = m_min(left, gap - 25);
+            if (m_abs(o.s - t.s) < 600) continue;
+        }
+        double b = SEEB[i][j], w = SEEW[i][j];
+        if (b >= 0) {                                                 // it stands on my rails ahead
+            if (o.line && SEEB[j][i] >= 0 && i < j) continue;         // (and I on its: one of us must go)
+            // One coming toward me on these rails: not a yard nearer than the first rail it is still to
+            // pass over, or I should stand in its way. One going my way: up behind it.
+            if (OPP[i][j] && w >= 0 && w < b) b = w;
+            left = m_min(left, b - 35); blocked = true;
+            continue;
+        }
+        if (w < 0 || t.held > 90) continue;                           // (waiting a minute and a half on a train that never comes: go)
+        // It is making for rails on my course. A North-South train does not wait; one that will
+        // find me on its rails does; otherwise the nearer goes first.
+        if (o.line) {
+            if (SEEB[j][i] >= 0) continue;
+            double w2 = SEEW[j][i];
+            if (w2 >= 0 && (w < w2 - 1 || (m_abs(w - w2) <= 1 && i < j))) continue;
+        }
+        left = m_min(left, w - 35); blocked = true;
+    }
+    if (c.pcol >= 0 && !c.rolling) {
+        double pr = c.pdir > 0 ? c.ps - c.plen : c.ps, pf = pr + c.plen;                         // what the player's train occupies
+        bool onNow = P.pt[k0].col == c.pcol;
+        for (int k = k0 + 1; k < k0 + 240 && k < P.n; k++) {
+            const CtaPathPt& a = P.pt[k];
+            if (a.col != c.pcol) continue;
+            double ahead = (k - k0) * P.step;
+            if (a.s > pr - 8 && a.s < pf + 8) { left = m_min(left, ahead - 30); break; }           // it is on my rails ahead
+            if (P.pt[k - 1].col != c.pcol && ahead < 230) {                                         // I come onto its track here, or cross it
+                double toIt = (a.s - c.ps) * c.pdir;                                               // how far its front has to come
+                // (As a towerman would for an express: once the player's train is on the move and within a
+                // mile, a local waits at the junction and follows it, rather than lead it from station to station.)
+                if (toIt > -(c.plen + 15) && toIt < (c.pv > 1.0 ? 1600.0 : 350.0)) { left = m_min(left, ahead - 35); break; }
+            }
+        }
+        if (onNow) {                                                  // ahead of it on its own track, and it is coming up behind
+            int kb = (int)((t.s - len) / P.step); if (kb < 0) kb = 0;
+            double tail = P.pt[kb].col == c.pcol ? P.pt[kb].s : P.pt[k0].s - c.pdir * len;
+            double gap = (tail - c.ps) * c.pdir;
+            if (gap > 0 && gap < 450 && c.pv > 1.0) hurry = true;
+        }
+    }
+    if (more && !hurry) left = m_min(left, stopAt - t.s);
+    double cap = P.pt[k0].v;
+    if (hurry) cap = m_min(m_max(cap, c.pv + 2.5), 26.0);
+    double vmax = m_min(cap, m_sqrt(m_max(2 * BRAKE * (left - 0.3), 0.0)));
+    if (t.v < vmax) t.v = m_min(vmax, t.v + ACCEL * (hurry ? 1.6 : 1.0) * dt); else t.v = m_max(vmax, t.v - BRAKE * 1.3 * dt);
+    t.s += t.v * dt;
+    if (blocked && t.v < 0.05) t.held += dt; else if (t.held > 110 || !blocked) t.held = 0;
+    if (more && !hurry && stopAt - t.s < 0.5) { t.v = 0; t.dwell = DWELL; t.next++; }
+    if (P.loop > 0) {
+        if (t.s > P.loop + len + 12) {                                // round again, unless it can go unseen
+            if (c.rolling || c.pcol < 0 || flat(c.pat, head) > 550) t.live = false;
+            else { t.s -= P.loop; t.next = 0; }
+        }
+    } else if (t.s >= total - 1) t.live = false;                     // off the far end of the drawn track
+}
+void cta_step(Cta& c, const RouteData& rd, double clock, int weekday, double dt) {
     if (!c.on || c.nstops < 2) return;
+    for (int i = 0; i < CTA_MAX_TRAINS; i++) { NB[i] = 0; FULL[i] = false; if (c.trains[i].live && c.trains[i].line) survey(c, rd, i); }
+    for (int i = 0; i < CTA_MAX_TRAINS; i++) if (c.trains[i].live && !c.trains[i].line) survey(c, rd, i);
     for (int d = 0; d < 2; d++) {
         if (clock < c.due[d] && c.due[d] - clock < 43200) continue;      // (the clock passing midnight counts as due)
         int cars; spawn(c, d ? 1 : -1, clock, weekday);
         c.due[d] = clock + headway(clock, weekday, &cars);
         if (c.due[d] >= 86400) c.due[d] -= 86400;
     }
-    for (int d = 2; d < 4; d++) {                                         // the Ravenswood (a little less often than the North-South), the inner Loop (twice as often)
+    for (int p = 0; p < CTA_NPATHS && p < CTA_MAX_PATHS; p++) {
+        int d = 2 + p;
         if (clock < c.due[d] && c.due[d] - clock < 43200) continue;
-        int cars; spawn_beside(c, d - 1, clock, weekday);
-        c.due[d] = clock + headway(clock, weekday, &cars) * (d == 2 ? 1.35 : 0.5);
+        double again; spawn_path(c, rd, p, clock, weekday, again);
+        c.due[d] = clock + again;
         if (c.due[d] >= 86400) c.due[d] -= 86400;
     }
+    for (int i = 0; i < CTA_MAX_TRAINS; i++) if (c.trains[i].live && !NB[i]) survey(c, rd, i);      // the ones that have just started
+    for (int i = 0; i < CTA_MAX_TRAINS; i++) for (int j = 0; j < CTA_MAX_TRAINS; j++) sight(c, i, j);
     for (int i = 0; i < CTA_MAX_TRAINS; i++) {
         CtaTrain& t = c.trains[i];
         if (!t.live) continue;
         if (t.dwell > 0) { t.dwell -= dt; continue; }
-        int ns = nstops_of(c, t);
-        if (t.line) {
-            bool more = t.next >= 0 && t.next < ns;
-            double end = t.line == 1 ? c.loop1 : c.loop1 + 30;
-            double left = more ? (mark(c, t, t.next) - t.s) * t.dir : 1e9;
-            // not into the train ahead on the same track
-            for (int j = 0; j < CTA_MAX_TRAINS; j++) { const CtaTrain& o = c.trains[j]; if (j == i || !o.live || o.line != t.line) continue; double gap = (o.s - o.dir * o.cars * (CAR_L + CAR_GAP) - t.s) * t.dir; if (gap > 0) left = m_min(left, gap - 25); }
-            double vmax = m_min(t.line == 2 ? 9.0 : 14.0, m_sqrt(m_max(2 * BRAKE * (left - 0.3), 0.0)));      // slow round the Loop's curves
-            if (t.v < vmax) t.v = m_min(vmax, t.v + ACCEL * dt); else t.v = m_max(vmax, t.v - BRAKE * 1.3 * dt);
-            t.s += t.dir * t.v * dt;
-            if (more && (mark(c, t, t.next) - t.s) * t.dir < 0.5) { t.v = 0; t.dwell = DWELL; t.next += t.dir; }
-            if ((t.line == 1 && t.s < end) || (t.line == 2 && t.s > end)) t.live = false;                      // round the corner at Tower 18 and away
-            continue;
-        }
+        if (t.line) { step_path(c, rd, i, dt); continue; }
         while (t.next >= 0 && t.next < c.nstops && !calls(c, t, t.next)) t.next += t.dir;
         bool more = t.next >= 0 && t.next < c.nstops;
         double left = more ? (mark(c, t, t.next) - t.s) * t.dir : 1e9;
+        for (int j = 0; j < CTA_MAX_TRAINS; j++) {                    // a train of another route crossing these rails just ahead (the Ravenswood at Clark junction)
+            const CtaTrain& o = c.trains[j];
+            if (!o.live || !o.line) continue;
+            if (!FULL[i] || !NB[j] || flat(BODY[i][0], BODY[j][0]) > 260 + tlen(o)) continue;
+            for (int e = 0; e < 38; e++) {                            // 150 m of its own track ahead
+                V3 a = LOOK[i][e]; bool on = false;
+                for (int q = 0; q < NB[j] && !on; q++) if (flat(a, BODY[j][q]) < 2.5) on = true;
+                if (on) { left = m_min(left, 4.0 * (e + 1) - 25); break; }
+            }
+        }
         double vmax = m_min(CRUISE, m_sqrt(m_max(2 * BRAKE * (left - 0.3), 0.0)));
         if (t.v < vmax) t.v = m_min(vmax, t.v + ACCEL * dt); else t.v = m_max(vmax, t.v - BRAKE * 1.3 * dt);
         t.s += t.dir * t.v * dt;
@@ -384,18 +529,32 @@ void cta_reset(Cta& c, const RouteData& rd, double clock, int weekday, bool on) 
     for (int i = 0; i < CTA_MAX_TRAINS; i++) c.trains[i].live = false;
     c.on = on; c.count[0] = c.count[1] = 0;
     if (!on) return;
-    double t = clock - 3000;                              // fifty minutes of service fills the line
+    // Seventy-five minutes of service fills every line, the longest course from end to end: the
+    // trains stand spread out as they would with the service running all day.
+    double t = clock - 4500;
     if (t < 0) t += 86400;
-    c.due[0] = t; c.due[1] = t + 70; c.due[2] = t + 40; c.due[3] = t + 20;
-    for (int k = 0; k < 3000; k++) { cta_step(c, rd, t, weekday, 1.0); t += 1.0; if (t >= 86400) t -= 86400; }
+    c.due[0] = t; c.due[1] = t + 70;
+    for (int p = 0; p < CTA_MAX_PATHS; p++) c.due[2 + p] = t + 20 + 37 * p;
+    c.rolling = true;
+    for (int k = 0; k < 4500; k++) { cta_step(c, rd, t, weekday, 1.0); t += 1.0; if (t >= 86400) t -= 86400; }
+    c.rolling = false;
+    // none where the player's train stands, or just ahead of it or behind it on its own track
+    if (c.pcol >= 0) for (int i = 0; i < CTA_MAX_TRAINS; i++) {
+        CtaTrain& tr = c.trains[i];
+        if (!tr.live || !tr.line) continue;
+        const CtaPath& P = CTA_PATHS[tr.line - 1]; double len = tlen(tr);
+        for (double b = 0; b <= len; b += len / 4) {
+            int k = (int)((tr.s - b) / P.step); if (k < 0) k = 0; if (k > P.n - 1) k = P.n - 1;
+            double ahead = (P.pt[k].s - c.ps) * c.pdir;
+            if (P.pt[k].col == c.pcol && ahead > -(c.plen + 250) && ahead < 700) tr.live = false;
+        }
+    }
 }
 int cta_car_count(const Cta& c, int train) { return c.on && c.trains[train].live ? c.trains[train].cars : 0; }
 Placement cta_car_placement(const Cta& c, const RouteData& rd, int train, int car, int* type) {
     const CtaTrain& t = c.trains[train];
-    int col = t.line ? 2 : t.dir > 0 ? 0 : 1;              // northbound on track 3, next to ours; southbound on track 2; the others on the track beside ours
-    double mid = t.s - t.dir * (car * (CAR_L + CAR_GAP) + CAR_L / 2);
-    auto at = [&](double s) { Frame f = route_frame(rd, s); double o = route_track(rd, s, col); if (o >= TRACK_ABSENT) o = route_southbound(rd, s); return f.p + f.r * o; };
-    V3 a = at(mid + t.dir * TRUCK_C / 2), b = at(mid - t.dir * TRUCK_C / 2);      // leading and trailing truck
+    double mid = car * (CAR_L + CAR_GAP) + CAR_L / 2;                             // behind the front
+    V3 a = train_at(c, rd, t, mid - TRUCK_C / 2), b = train_at(c, rd, t, mid + TRUCK_C / 2);      // leading and trailing truck
     V3 fwd = normalize(a - b);
     Placement p; p.o = (a + b) * 0.5; p.x = normalize(cross(fwd, V3{0, 1, 0})); p.y = cross(p.x, fwd); p.z = fwd * -1.0;
     *type = (train * 7 + car / 2) % 3 == 0 ? 0 : 1;        // pairs of either kind, mixed

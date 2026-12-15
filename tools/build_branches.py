@@ -100,6 +100,7 @@ used = set(); chains = []
 def is_l(w):       # 2 on the 'L' structure, 0 a steam railroad (it crosses the route on its own bridge), 1 anything else
     t = w['tags']
     if t.get('service') == 'crossover': return 5 if t.get('bridge') not in (None, 'no') else 4      # the switches between running tracks: kept even among the route's own tracks
+    if t.get('name') == 'Ravenswood Branch' and t.get('service') == 'siding': return 2      # the Ravenswood's old northbound track at Clark junction: running track until the flyover of 2021, a siding on today's map
     if t.get('service') in ('yard', 'siding', 'spur'): return 3      # a yard track, siding or spur lies on the ground as the ground is (Howard yard stood on fill)
     if t.get('railway') == 'subway' and t.get('bridge') not in (None, 'no'): return 2
     return 0 if t.get('railway') == 'rail' else 1
@@ -121,6 +122,21 @@ for wid in sorted(ways):
                 if vi[0] != n: vi, vg = vi[::-1], vg[::-1]
                 ids += vi[1:]; geo += vg[1:]; br += vb[1:]
     chains.append((np.array([proj(*g) for g in geo]), np.array(br, int)))
+# Clark junction in 1950. Northbound Ravenswood trains came up track 4 (ours), crossed to track 3
+# by the crossovers between Belmont and School Street, and left track 3 across tracks 2 and 1 on
+# the level to the branch (chicago-l.org's page on Clark tower; docs/CTA_ROUTES_1950.md). Since
+# the flyover of 2021 the map keeps only the part beyond track 2. It is carried back across to
+# track 3, on a line from where it leaves track 2 (as crossover track: kept among the route's own).
+_cj = np.array(proj(41.94228, -87.65345)); _cjdone = False
+for _ci, (_cp, _cb) in enumerate(chains):
+    for _end in (0, -1):
+        if np.linalg.norm(_cp[_end] - _cj) > 1.5 or _cjdone: continue
+        if _end == -1: _cp, _cb = _cp[::-1], _cb[::-1]
+        _k = int(locate(_cp[0])[0][0]); _ka = _k - int(45 / STEP)             # 45 m back along track 3: about 1 in 10 across to track 2
+        _a = line[_ka] + right_[_ka] * tracks[_ka, 0]; _n = int(np.linalg.norm(_cp[0] - _a) / 6.0)
+        _add = np.array([_a + (_cp[0] - _a) * i / _n for i in range(_n)])
+        chains[_ci] = (np.concatenate([_add, _cp]), np.concatenate([np.full(_n, 5), _cb])); _cjdone = True
+        print('Clark junction: the northbound Ravenswood track carried back to track 3 at s = %.0f' % (_ka * STEP))
 # The Illinois Central's Randolph Street yard of 1950 (data/grant_park_1950.json, from the 1938 air
 # photograph): a ladder along the parking lot's edge and stub tracks off it. Each lies on the
 # ground (code 3), the ladder starting on the main tracks at Monroe so that the yard joins them.
@@ -330,6 +346,15 @@ def build_runs(seen):
                     tq_ = np.gradient(pts, axis=0); tq_ /= np.maximum(np.linalg.norm(tq_, axis=1), 1e-9)[:, None]
                     across_ = np.abs((tq_ * tan_[kk]).sum(1)) < 0.8
                     own = np.where((code == 3) & ~across_, g + 0.45, y); dh = np.abs(own - rail_y[kk])
+                    # ... and a short hump or dip in a track that runs beside ours is not a difference of level:
+                    # it is something built across both since (the embankment of a road bridge of today,
+                    # 2.3 m high over the sidings at 42.49 mi), which our own profile has had taken out.
+                    if len(pts) > 6:
+                        from scipy.ndimage import minimum_filter1d, maximum_filter1d
+                        w_ = int(260.0 / PITCH) | 1; dv_ = own - rail_y[kk]
+                        op_ = maximum_filter1d(minimum_filter1d(dv_, w_, mode='nearest'), w_, mode='nearest')      # humps narrower than 260 m gone
+                        cl_ = minimum_filter1d(maximum_filter1d(op_, w_, mode='nearest'), w_, mode='nearest')      # and dips
+                        dh = np.where(np.abs((tq_ * tan_[kk]).sum(1)) > 0.96, np.minimum(dh, np.abs(cl_)), dh)
                     wj = wj * np.clip(1 - (dh - 1.0) / 1.5, 0, 1)
                     # A railroad running beside ours in the same strip (the C&NW from the county line north)
                     # was graded with it: within 30 m and parallel it takes our grade, a little lower, and

@@ -184,7 +184,7 @@ int main(int argc, char** argv) {
     for (const Ct& k : cts) { if (skip(k.name)) continue;
         sim_configure(0, 3, 1950, 157, k.hour * 3600, 1);
         double at = HW - 4000;
-        for (int i = 0; i < CTA_MAX_TRAINS; i++) { const CtaTrain& ct = s.cta.trains[i]; if (ct.live && ct.dir == k.which && ct.s > BL + 800 && ct.s < HW - 500) { at = ct.s - ct.dir * 30 + (k.camH ? 0 : -ct.dir * 90); break; } }
+        for (int i = 0; i < CTA_MAX_TRAINS; i++) { const CtaTrain& ct = s.cta.trains[i]; if (ct.live && !ct.line && ct.dir == k.which && ct.s > BL + 800 && ct.s < HW - 500) { at = ct.s - ct.dir * 30 + (k.camH ? 0 : -ct.dir * 90); break; } }
         s.train.s = at; s.train.v = 0;
         if (k.camH) { s.camCustom = true; s.camS = k.camS; s.camR = k.camR; s.camH = k.camH; s.lookS = k.lookS; s.lookH = 2.4; } else { s.camCustom = false; s.camera = CAM_CAB; }
         world_update(s.world, s.train.s, 0);
@@ -478,15 +478,37 @@ int main(int argc, char** argv) {
         }
         return 0;
     }
+    if (getenv("CTALIST")) {     /* the CTA's trains as they stand at an hour, then after running a while: CTALIST=hour[,seconds[,player s]] */
+        double hour = 9, run = 0, ps = 7670; sscanf(getenv("CTALIST"), "%lf,%lf,%lf", &hour, &run, &ps);
+        sim_other_trains(true); sim_configure(0, 3, 1950, 157, hour * 3600, 1); s.train.s = ps; s.train.v = 0;
+        const RouteData& rd = *s.world.route;
+        for (int pass = 0; pass < 2; pass++) {
+            int n[1 + CTA_MAX_PATHS] = {0}; double close = 1e9; int ca = -1, cb = -1;
+            for (int i = 0; i < CTA_MAX_TRAINS; i++) { const CtaTrain& t = s.cta.trains[i]; if (!t.live) continue; n[t.line]++;
+                if (t.line) printf("  %s train %d: %d cars at %.0f m of %.0f, %.1f m/s%s\n", CTA_PATHS[t.line - 1].name, i, t.cars, t.s, (CTA_PATHS[t.line - 1].n - 1) * (double)CTA_PATHS[t.line - 1].step, t.v, t.dwell > 0 ? " (standing)" : "");
+                for (int j = i + 1; j < CTA_MAX_TRAINS; j++) { const CtaTrain& o = s.cta.trains[j]; if (!o.live) continue;
+                    for (int a = 0; a < t.cars; a++) for (int b2 = 0; b2 < o.cars; b2++) { int ty; double d = length(cta_car_placement(s.cta, rd, i, a, &ty).o - cta_car_placement(s.cta, rd, j, b2, &ty).o); if (d < close) { close = d; ca = i; cb = j; } } } }
+            printf("%s: North-South %d", pass ? "after running" : "at the start", n[0]); for (int p2 = 0; p2 < CTA_NPATHS; p2++) printf(", %s %d", CTA_PATHS[p2].name, n[1 + p2]);
+            printf("; nearest two cars of different trains %.1f m apart (trains %d and %d)\n", close, ca, cb);
+            if (pass == 0) { double worst = 1e9; for (double tt = 0; tt < run; tt += 0.1) { sim_step(0.1); s.train.s = ps; s.train.v = 0;
+                for (int i = 0; i < CTA_MAX_TRAINS; i++) { const CtaTrain& t = s.cta.trains[i]; if (!t.live) continue; for (int j = i + 1; j < CTA_MAX_TRAINS; j++) { const CtaTrain& o = s.cta.trains[j]; if (!o.live || (!o.line && !t.line)) continue;
+                    V3 a = cta_train_point(s.cta, rd, i), b2 = cta_train_point(s.cta, rd, j); if (length(a - b2) > 200) continue;
+                    for (int x = 0; x < t.cars; x++) for (int y = 0; y < o.cars; y++) { int ty; double d = length(cta_car_placement(s.cta, rd, i, x, &ty).o - cta_car_placement(s.cta, rd, j, y, &ty).o); if (d < worst) { worst = d; if (d < 2.5) printf("    cars meet: trains %d (%s, at %.0f m, %.1f m/s, held %.0f) and %d (%s, at %.0f m, %.1f m/s, held %.0f) %.1f m apart at t=%.0f\n", i, t.line ? CTA_PATHS[t.line - 1].name : "North-South", t.s, t.v, t.held, j, o.line ? CTA_PATHS[o.line - 1].name : "North-South", o.s, o.v, o.held, d, tt); } } } } }
+                printf("over %.0f s the nearest any two cars came: %.1f m\n", run, worst); }
+        }
+        return 0;
+    }
     if (getenv("SPOTS")) {       /* free views named at run time: "name,at,camS,camR,camH,lookS,lookR,lookH;..." (the train is hidden by standing it 400 m back unless SPOTS_TRAIN is set) */
         const char* q = getenv("SPOTS");
         while (*q) {
             char name[64]; double v[7]; int used = 0;
             if (sscanf(q, "%63[^,],%lf,%lf,%lf,%lf,%lf,%lf,%lf%n", name, v, v + 1, v + 2, v + 3, v + 4, v + 5, v + 6, &used) < 8) break;
+            sim_other_trains(getenv("SPOTS_AI") != nullptr);
             sim_configure(0, 3, 1950, 157, (getenv("SPOTS_HOUR") ? atof(getenv("SPOTS_HOUR")) : 10) * 3600, 1);
-            double back = getenv("SPOTS_TRAIN") ? 0 : 400;
+            double back = getenv("SPOTS_TRAIN") ? 0 : getenv("SPOTS_BACK") ? atof(getenv("SPOTS_BACK")) : 400;
             s.train.s = v[0] - back; s.camCustom = true; s.camS = v[1] - back; s.camR = v[2]; s.camH = v[3]; s.lookS = v[4] - back; s.lookR = v[5]; s.lookH = v[6];
             world_update(s.world, v[0], 0); world_update(s.world, s.train.s, 0); world_update(s.world, v[0], 0);
+            if (getenv("SPOTS_RUN")) { double keep = s.train.s; for (double tt = 0; tt < atof(getenv("SPOTS_RUN")); tt += 0.1) { sim_step(0.1); s.train.s = keep; s.train.v = 0; } world_update(s.world, v[0], 0); }
             sim_step(0.001); sim_draw(W, H);
             char path[512]; snprintf(path, sizeof path, "%s/%s.png", dir, name);
             if (!png_write(path, soft_pixels(), W, H)) return 1;

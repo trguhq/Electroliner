@@ -1249,3 +1249,57 @@ track on its deck and nothing else.
   tools/build_route.py: rails now 6.2-7 m over the railway, a 54 m span.
 - **Gable ends** took their normal from the triangle, which came out facing inward as often as
   not: a gable in shade was lit as if in sun. They take the end wall's own normal.
+
+## CTA trains on their own routes over the branches (0.1.75)
+
+The services, their tracks and their ways round the Loop are from docs/CTA_ROUTES_1950.md (the
+research, with its sources and its open questions).
+
+- **Courses** (tools/build_cta_paths.py -> src/gen/cta_paths.cpp; run after
+  tools/build_branches.py). A course is a line through the tracks as drawn: the route's own tracks
+  and the side tracks, joined wherever one track ends on another. It is the shortest way through
+  that network between a few named places, a train never reversing at a switch. Each point carries
+  the speed allowed there (1.1 m/s2 sideways: 12 mph round the Loop's corners) and, where it lies
+  on one of the route's own tracks, which and how far along.
+  - **Ravenswood**: in from the far end of the branch at Clark junction, down track 1, round the
+    Outer Loop (Wells, Van Buren, Wabash, Lake), back up our own track, over to track 3 by the
+    crossover north of Belmont and across tracks 2 and 1 to the branch (21.2 km, 28 calls).
+  - **Lake Street**: in from the west along Lake Street, round the Inner Loop and straight out
+    west through Tower 18 (5.7 km, 10 calls). Today's map gives no curve from the Lake Street
+    eastbound track to the Inner track on Wells: the course turns onto the Outer track and crosses
+    over at the scissors south of Lake Street, and westbound trains use 130 m of the eastbound
+    track before the first crossover. NOT AS IN 1950, when Tower 18's own layout did both.
+  - **Garfield Park, Douglas Park, Logan Square** ("Metropolitan"): their structure west from
+    Tower 8 is long gone and not drawn. They make a circuit of the Inner Loop from Wells and Van
+    Buren, coming on and going off there only when the player's train is more than 550 m away.
+  - North-South trains are as before (the middle tracks, by distance along the route).
+  - NOT MODELLED: the Evanston Express as a computer-run train; Ravenswood trains on the Inner
+    track late evenings and Sundays; the North-South on the South Side 'L' south of 17th Street;
+    stations on the branches themselves (trains run through to the end of the drawn track).
+  - All trains are 4000-series cars (the Ravenswood ran wooden cars in 1950). Intervals on the
+    courses are ASSUMED: see PATH_EVERY in src/cta.cpp.
+- **Starting.** Seventy-five minutes of service are run before the player sees anything, so every
+  line stands filled, its trains spread out; a train comes on only at the far end of its track.
+- **Keeping apart** (src/cta.cpp, survey/sight/step_path). Each train knows the rails it stands on
+  and the 220 m in front of it. A train stops short of another standing on its course ahead; of
+  two making for the same rails (a switch, a crossing, the shared 130 m at Tower 18) the nearer
+  goes; a train coming the other way is given the whole of the shared rails; North-South trains
+  do not wait, but hold for a Ravenswood train already crossing in front of them at Clark
+  junction. Checked by running 25 minutes at five times of day and measuring the least distance
+  between cars of different trains (3.1 m: trains passing on the next track).
+- **The player's train.** A train on a course stops behind the player's train on its rails, waits
+  at a junction rather than come onto or across the player's track within 350 m ahead of it (a
+  mile, once the player is moving: the local follows the express), and, if it is ahead on the
+  player's own track and the player comes within 450 m, skips its stops and runs on ahead until
+  it turns off. ASSUMED behaviour: see the note on express tracks in docs/CTA_ROUTES_1950.md
+  (Chicago Avenue to Armitage had four tracks in 1950, not modelled).
+- **Clark junction.** The Ravenswood's old northbound track, a siding off track 2 on today's map
+  since the flyover of 2021, is running track again and is carried back to track 3
+  (tools/build_branches.py).
+- **Lake Street west of the Loop.** Buildings and streets are taken in a strip 210 m either side
+  of the Lake Street 'L' for 1.85 km west of Wells Street (VIEW_STRIPS in tools/build_scene.py),
+  beyond the 520 m taken either side of our own line: the view down the structure from a train
+  on the Loop ended in open ground.
+- **42.49 mi.** A siding beside the line humped 2.3 m: the embankment of a road bridge of today in
+  the elevation data. A hump or dip under 260 m long in a track running beside ours no longer
+  takes it off our grade (tools/build_branches.py).

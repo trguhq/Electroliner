@@ -19,6 +19,10 @@ import numpy as np
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SECTION = 200.0
 ROAD_REACH, BLD_REACH = 1000.0, 840.0   # how far from the track streets and buildings are taken
+# The Lake Street 'L' runs straight on west from Tower 18, in full view down its length from a train
+# coming round the Loop (6.38 mi), and its trains run out along it: a strip either side of it is
+# taken as far as its track is drawn and a little beyond, whatever its distance from our line.
+VIEW_STRIPS = [((41.88568, -87.6340), (41.88568, -87.6565), 210.0)]      # (lat, lon) from, to; metres either side
 BLD_REACH_CITY = 520.0           # in the city the blocks beside the 'L' hide much of what lies behind them
 CUTOFF_YEAR = 1952
 BUILT_UP_BEFORE_HOWARD = 3300.0  # east of the North Shore Channel (Evanston, Chicago) the streets were built up by 1950
@@ -250,6 +254,13 @@ for nm_, ws_ in _byname.items():
 print('divided roads made two-lane: %d carriageways kept on the centre line, %d left out' % (len(_dual_mid), len(_dual_drop)))
 for w in ways.values():
     if id(w) in _dual_mid: w['xz'] = _dual_mid[id(w)]; w['tags'] = dict(w['tags'], oneway='no')
+_strips = [(np.array(proj(*a_)), np.array(proj(*b_)), h_) for a_, b_, h_ in VIEW_STRIPS]
+def in_strip(pts):
+    pts = np.asarray(pts, float).reshape(-1, 2); out = np.zeros(len(pts), bool)
+    for a_, b_, h_ in _strips:
+        d_ = b_ - a_; t_ = np.clip(((pts - a_) @ d_) / (d_ @ d_), 0, 1)
+        out |= np.linalg.norm(pts - (a_ + t_[:, None] * d_), axis=1) < h_
+    return out
 roads = []          # (section, kind, flags, width, points)
 road_ways = []; on_roadbed = 0; with_track = 0
 _whole = {}; _way_pts = {}       # each road piece's whole way, and each way's points and name: the pruning below judges a road by its whole length
@@ -267,7 +278,7 @@ for w in ways.values():
     if YARD_BOX[0] < _la < YARD_BOX[2] and YARD_BOX[1] < _lo < YARD_BOX[3] and (not any(k_ in (t.get('name') or '') for k_ in YARD_STREETS)
             or (t.get('name') or '').startswith('Lower') or t.get('tunnel') not in (None, 'no')): continue   # laid over the Illinois Central yard since 1950
     s, d = locate(w['xz'])
-    if d.min() > ROAD_REACH: continue
+    if d.min() > ROAD_REACH and not in_strip(w['xz']).any(): continue
     if (149400 < np.median(s) < 150300 and np.median(np.abs(d)) > 12 and hw in ('primary', 'secondary')
             and ('6th Street' in (t.get('name') or '') or t.get('name') is None)): continue   # the split halves and ramps of the 2002 Sixth Street Viaduct beside the line: the 1908 viaduct, which carried our line in the street, crossed the valley as one straight bridge
     kind, width = ROADS[hw]
@@ -285,7 +296,7 @@ for w in ways.values():
         if len(cur) > 1: pieces.append(np.array(cur))
     for p in pieces:
         ps, pd = locate(p.mean(0))
-        if pd[0] > ROAD_REACH + 100: continue
+        if pd[0] > ROAD_REACH + 100 and not in_strip(p).any(): continue
         # A road lying along our track (not across it) north of Howard and short of the Milwaukee
         # streets was laid on the roadbed after the line closed (30th Avenue, Kenosha): left out.
         if HOWARD + 300 < ps[0] < meta['street0'] - 150 and pd[0] < 40:
@@ -726,6 +737,7 @@ for kind, p in areas:
 # edge showed from the train. There buildings are taken 1000 m out. tools/air_photos.py has the same.
 CORNER_S0, CORNER_S1, CORNER_REACH = 12700.0, 14950.0, 1000.0
 def reach_of(c, s):
+    if in_strip(c)[0]: return 1e9
     base = BLD_REACH if s > HOWARD else CORNER_REACH if CORNER_S0 <= s <= CORNER_S1 else BLD_REACH_CITY
     k = min(int(s / STEP), len(line) - 1); side_ = np.sign((c - line[k]) @ np.array([-tan_[k, 1], tan_[k, 0]]))
     return OPEN_REACH if any(a <= s <= b and sd == side_ for a, b, sd in open_spans) else base

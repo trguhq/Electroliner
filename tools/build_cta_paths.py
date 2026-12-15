@@ -1,0 +1,227 @@
+#!/usr/bin/env python3
+"""The courses the Chicago Transit Authority's trains take over the drawn tracks, 1950
+-> src/gen/cta_paths.cpp
+
+A course is a line through the tracks as drawn: the route's own tracks (build/route_tracks.npy)
+and the side tracks (src/gen/branches.cpp), joined where one track ends on another. It is found
+as the shortest way through that network between a few places given here for each service, a
+train never reversing at a switch. Run after tools/build_branches.py.
+
+Services and their ways round the Loop are from docs/CTA_ROUTES_1950.md: both Loop tracks ran
+counter-clockwise; the Ravenswood used the Outer track, Lake Street (and the Metropolitan
+routes) the Inner.
+"""
+import os, re, json, math, csv, heapq, sys
+import numpy as np
+from scipy.spatial import cKDTree
+
+ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..')
+meta = json.load(open(os.path.join(ROOT, 'build/route_meta.json')))
+line = np.load(os.path.join(ROOT, 'build/route_line.npy'))            # x, z (z = -north)
+trk = np.load(os.path.join(ROOT, 'build/route_tracks.npy'))           # trk0, trk1, trk2, sb: metres right of ours
+rail = np.array([float(r['rail']) for r in csv.DictReader(open(os.path.join(ROOT, 'build/route_profile.csv')))])
+STEP = meta['step']; LAT0, LON0, RN, RM = meta['lat0'], meta['lon0'], meta['RN'], meta['RM']
+def enu(lat, lon): return np.array([math.radians(lon - LON0) * RN * math.cos(math.radians(LAT0)), -math.radians(lat - LAT0) * RM])
+tan = np.gradient(line, axis=0); tan /= np.linalg.norm(tan, axis=1)[:, None]
+right = np.stack([-tan[:, 1], tan[:, 0]], 1)
+S_LO, S_HI = 5600.0, min(float(meta['howard']) + 300, (len(line) - 2) * STEP)
+
+# ---- the tracks as lines of points ----
+polys = []          # (points (n, 3: x, z, y), tag)
+def add(p, tag):
+    if len(p) >= 2: polys.append((np.asarray(p, float), tag))
+k0, k1 = int(S_LO / STEP), int(S_HI / STEP)
+ks = np.arange(k0, k1 + 1)
+add(np.column_stack([line[ks], rail[ks]]), 'ours')
+for c, name in ((3, 'beside'), (0, 'trk0'), (1, 'trk1')):
+    ok = trk[ks, c] < 900
+    if c != 3: ok &= np.abs(trk[ks, c] - trk[ks, 3]) > 0.5            # (south of Howard the third column is the southbound track itself)
+    run = []
+    for i, k in enumerate(ks):
+        if ok[i]: run.append(np.concatenate([line[k] + right[k] * trk[k, c], [rail[k]]]))
+        else:
+            add(run, name); run = []
+    add(run, name)
+rows = [tuple(float(x) for x in g) for g in re.findall(r'\{(-?[\d.]+)f, (-?[\d.]+)f, (-?[\d.]+)f, (-?\d+), (-?\d+), (-?\d+)\}', open(os.path.join(ROOT, 'src/gen/branches.cpp')).read())]
+B = np.array(rows[:-1]); nxt = B[:, 3].astype(int)
+starts = [0] + [i + 1 for i in range(len(B) - 1) if nxt[i] != i + 1] + [len(B)]
+zlo, zhi = enu(42.03, LON0)[1], enu(41.855, LON0)[1]
+for a, b in zip(starts[:-1], starts[1:]):
+    if zlo < B[a, 1] < zhi and b - a >= 2: add(B[a:b, [0, 1, 2]], 'side')
+N = sum(len(p) for p, _ in polys)
+X = np.concatenate([p[:, :2] for p, _ in polys]); Y = np.concatenate([p[:, 2] for p, _ in polys])
+PID = np.concatenate([np.full(len(p), i) for i, (p, _) in enumerate(polys)])
+first = np.cumsum([0] + [len(p) for p, _ in polys])
+T = np.zeros((N, 2))
+for i, (p, _) in enumerate(polys):
+    t = np.gradient(p[:, :2], axis=0); t /= np.maximum(np.linalg.norm(t, axis=1), 1e-9)[:, None]; T[first[i]:first[i + 1]] = t
+tree = cKDTree(X)
+
+# ---- where one track ends on another ----
+links = {}          # (node, dir) -> [(node, dir, cost)]
+def link(a, b, c): links.setdefault(a, []).append((b[0], b[1], c))
+nlink = 0
+for i, (p, _) in enumerate(polys):
+    for E, o in ((first[i], -1), (first[i + 1] - 1, +1)):
+        u = T[E] * o
+        near = [j for j in tree.query_ball_point(X[E], 7.0) if PID[j] != i]
+        for q in sorted(set(PID[near])):
+            js = [j for j in near if PID[j] == q]
+            j = min(js, key=lambda j: np.linalg.norm(X[j] - X[E]))
+            best = None
+            for a in (j - 1, j):
+                b = a + 1
+                if a < first[q] or b >= first[q + 1]: continue
+                d = X[b] - X[a]; L = np.linalg.norm(d)
+                if L < 1e-6: continue
+                d /= L; t = np.dot(X[E] - X[a], d); w_ = X[E] - X[a]; perp = abs(float(d[0] * w_[1] - d[1] * w_[0]))
+                slack = 1.5 if (a == first[q] or b == first[q + 1] - 1) else 0.3
+                if -slack <= t <= L + slack and (best is None or perp < best[0]): best = (perp, a, b, d)
+            if best is None or best[0] > 0.8: continue
+            perp, a, b, d = best
+            cs = float(np.dot(u, d))
+            if abs(cs) < 0.90: continue
+            if cs > 0:      # leaving this track at its end, on along the other the way its points run
+                link((E, o), (b, +1), float(np.linalg.norm(X[b] - X[E])) + 0.5)
+                link((b, -1), (E, -o), float(np.linalg.norm(X[b] - X[E])) + 0.5)
+            else:
+                link((E, o), (a, -1), float(np.linalg.norm(X[a] - X[E])) + 0.5)
+                link((a, +1), (E, -o), float(np.linalg.norm(X[a] - X[E])) + 0.5)
+            nlink += 1
+print('%d tracks, %d points, %d joins' % (len(polys), N, nlink))
+
+def neighbours(n, d):
+    m = n + d
+    if first[PID[n]] <= m < first[PID[n] + 1]: yield m, d, float(np.linalg.norm(X[m] - X[n]))
+    for b in links.get((n, d), ()): yield b
+def shortest(src, dst):
+    dist = {src: 0.0}; prev = {}; pq = [(0.0, src)]
+    while pq:
+        c, st = heapq.heappop(pq)
+        if st == dst: break
+        if c > dist.get(st, 1e18): continue
+        for m, d2, w in neighbours(*st):
+            nc = c + w
+            if nc < dist.get((m, d2), 1e18): dist[(m, d2)] = nc; prev[(m, d2)] = st; heapq.heappush(pq, (nc, (m, d2)))
+    if dst not in dist: return None, dist
+    out = [dst]
+    while out[-1] != src: out.append(prev[out[-1]])
+    return out[::-1], dist
+
+def at_s(s, lateral): k = int(round(s / STEP)); return line[k] + right[k] * lateral, math.degrees(math.atan2(tan[k, 0], -tan[k, 1]))
+def place(pos, heading, side, reach=12.0):
+    """The track at a place: of those running the given way within reach, the right-hand, left-hand or nearest one."""
+    h = np.array([math.sin(math.radians(heading)), -math.cos(math.radians(heading))]); r = np.array([-h[1], h[0]])
+    cand = {}
+    for j in tree.query_ball_point(pos, reach):
+        cs = float(np.dot(T[j], h))
+        if abs(cs) < 0.9: continue
+        along = abs(float(np.dot(X[j] - pos, h)))
+        if PID[j] not in cand or along < cand[PID[j]][0]: cand[PID[j]] = (along, j, 1 if cs > 0 else -1, float(np.dot(X[j] - pos, r)))
+    if not cand: return None
+    v = list(cand.values())
+    # tracks less than 1.2 m apart across are one track drawn twice: take either
+    pick = max(v, key=lambda c: c[3]) if side == 'R' else min(v, key=lambda c: c[3]) if side == 'L' else min(v, key=lambda c: abs(c[3]))
+    return (pick[1], pick[2])
+
+W = lambda lat, lon, heading, side: (enu(lat, lon), heading, side)
+def On(col, s, back=False):          # one of the route's own tracks, at a distance along it
+    i = next(i for i, (p, t) in enumerate(polys) if t == col and first[i + 1] - first[i] > 0 and np.linalg.norm(p[:, :2] - (line[int(s / STEP)] + right[int(s / STEP)] * (0 if col == 'ours' else trk[int(s / STEP), {'beside': 3, 'trk0': 0, 'trk1': 1}[col]])), axis=1).min() < 1.0)
+    j = int(np.argmin(np.linalg.norm(polys[i][0][:, :2] - line[int(s / STEP)], axis=1)))
+    return ('node', first[i] + j, -1 if back else 1)
+RAV_W, LAKE_W = (41.94370, -87.6712), (41.88566, -87.6495)
+SERVICES = [
+    # name, cars at most, the places it passes
+    # down track 1 (the southbound, beside ours) and round the Outer Loop; back up our own track, as the North Shore's trains ran
+    ('Ravenswood', 6, [W(RAV_W[0], RAV_W[1], 90, 'R'), On('beside', 17250, True), On('beside', 16000, True), On('beside', 14000, True), On('beside', 12000, True),
+                       W(41.8820, -87.63388, 180, 'R'), W(41.87688, -87.6320, 90, 'R'),
+                       On('ours', 9265), On('ours', 10035), On('ours', 12000), On('ours', 14000), On('ours', 16000), On('ours', 17600), W(RAV_W[0], RAV_W[1], 270, 'R')]),
+    ('Lake Street', 6, [W(LAKE_W[0], LAKE_W[1], 90, 'R'), W(41.8820, -87.63388, 180, 'L'), W(41.87688, -87.6320, 90, 'L'), On('beside', 9265), On('beside', 10035), W(41.88575, -87.6372, 270, 'R'), W(LAKE_W[0], LAKE_W[1], 270, 'R')]),      # (over to the westbound track by the first crossover west of Tower 18)
+    # Garfield Park, Douglas Park and Logan Square: on and off the Inner Loop at Tower 8 (Wells and Van Buren), where their own
+    # structure to the west is long gone: a circuit of the Inner track from that corner back to it
+    ('Metropolitan', 6, [W(41.87688, -87.6330, 90, 'L'), On('beside', 9265), On('beside', 10035), W(41.8820, -87.63388, 180, 'L'), W(41.87688, -87.6314, 90, 'L')]),
+]
+only = sys.argv[1] if len(sys.argv) > 1 else None
+
+# ---- which of the route's own tracks a point of a course is on (for keeping clear of the player's train) ----
+gen = open(os.path.join(ROOT, 'src/gen/route_howard_dempster.cpp')).read()
+am = re.search(r'static const float alt\[\] = \{(.*?)\};', gen, re.S)
+ALT = np.array([float(x) for x in re.findall(r'-?[\d.]+', am.group(1))]).reshape(-1, 3)[:, [0, 2]] if am else np.zeros((0, 2))
+ALT_S0, ALT_S1 = meta['alt']
+if len(ALT):       # a point every metre or so, so that nearness to the line is nearness to one of its points
+    u_ = np.linspace(0, len(ALT) - 1, len(ALT) * 6); ALT = np.column_stack([np.interp(u_, np.arange(len(ALT)), ALT[:, 0]), np.interp(u_, np.arange(len(ALT)), ALT[:, 1])])
+rtree = cKDTree(line); atree = cKDTree(ALT) if len(ALT) else None
+def on_route(p):
+    """(s, column): 0 our track, 1 the track beside it (the southbound, or the Loop's other track), 2 and 3 the middle pair, 4 the southbound line round the Loop; -1 none."""
+    out_s = np.full(len(p), -1.0); out_c = np.full(len(p), -1, int)
+    d, k = rtree.query(p)
+    rel = p - line[k]; lat = (rel * right[k]).sum(1); s = k * STEP + (rel * tan[k]).sum(1)
+    for c, col in ((0, None), (1, 3), (2, 0), (3, 1)):
+        want = np.zeros(len(p)) if col is None else trk[k, col]
+        hit = (np.abs(lat - want) < 0.7) & (d < 25) & (out_c < 0)
+        out_s[hit] = s[hit]; out_c[hit] = c
+    if atree is not None:
+        d2, j = atree.query(p); hit = (d2 < 1.2) & (out_c < 0)
+        out_s[hit] = ALT_S0 + (ALT_S1 - ALT_S0) * j[hit] / (len(ALT) - 1); out_c[hit] = 4
+    return out_s, out_c
+
+STATIONS = [(n, float(s), line[int(s / STEP)]) for n, s in meta['l_stations'] if S_LO < s < S_HI] + [(a[0], float(a[1]), np.array([a[2], a[3]])) for a in meta['alt_stations']]
+PSTEP = 3.0
+paths = []
+for name, cars, wps in SERVICES:
+    if only and only != name: continue
+    st = [(w[1], w[2]) if isinstance(w[0], str) else place(*w) for w in wps]
+    if any(s is None for s in st): print('%s: no track at place %d' % (name, [i for i, s in enumerate(st) if s is None][0])); continue
+    nodes = [st[0]]; ok = True
+    for i in range(len(st) - 1):
+        leg, dist = shortest(st[i], st[i + 1])
+        if leg is None:
+            far = max(dist.items(), key=lambda kv: kv[1])
+            print('%s: no way from place %d to place %d (%d states reached, furthest %.0f m at %s)' % (name, i, i + 1, len(dist), far[1], np.round(X[far[0][0]], 0))); ok = False; break
+        nodes += leg[1:]
+    if not ok: continue
+    idx = np.array([n for n, _ in nodes]); pts = np.column_stack([X[idx], Y[idx]])
+    hops = int((np.diff(PID[idx]) != 0).sum())
+    # evenly spaced, the small sidesteps at joins smoothed out
+    seg = np.linalg.norm(np.diff(pts[:, :2], axis=0), axis=1); keep = np.concatenate([[True], seg > 0.05]); pts = pts[keep]
+    d = np.concatenate([[0], np.cumsum(np.linalg.norm(np.diff(pts[:, :2], axis=0), axis=1))])
+    dd = np.arange(0, d[-1], PSTEP)
+    P = np.column_stack([np.interp(dd, d, pts[:, 0]), np.interp(dd, d, pts[:, 1]), np.interp(dd, d, pts[:, 2])])
+    ker = np.array([1, 2, 3, 2, 1], float); ker /= ker.sum()
+    for c in range(3):
+        q = np.concatenate([np.full(2, P[0, c]), P[:, c], np.full(2, P[-1, c])]); P[:, c] = np.convolve(q, ker, 'valid')
+    rs, rc = on_route(P[:, :2])
+    dP = np.diff(P[:, :2], axis=0); kink = np.degrees(np.abs(np.diff(np.unwrap(np.arctan2(dP[:, 1], dP[:, 0])))))
+    # where it calls: the stations it passes within 9 m of the track they stand on
+    ptree = cKDTree(P[:, :2]); stops = []
+    for sn, ss, sp in STATIONS:
+        # (a station on the main line is 12 m across its four tracks: there, go by the distance along the line)
+        near = sorted(set(ptree.query_ball_point(sp, 9.0)) | set(np.nonzero((rc >= 0) & (rc < 4) & (np.abs(rs - ss) < 4.0) & (np.linalg.norm(P[:, :2] - sp, axis=1) < 30))[0].tolist()))
+        groups = []
+        for j in near:
+            if groups and j - groups[-1][-1] < 40: groups[-1].append(j)
+            else: groups.append([j])
+        for g in groups:
+            j = min(g, key=lambda j: np.linalg.norm(P[j, :2] - sp)); stops.append((j * PSTEP, sn))
+    stops.sort()
+    print('%s: %.0f m over %d tracks, sharpest turn %.1f deg in %.0f m, on our track for %.0f m, calls at %d: %s' % (
+        name, dd[-1], hops + 1, kink.max() if len(kink) else 0, PSTEP, (rc == 0).sum() * PSTEP, len(stops), ', '.join(n for _, n in stops)))
+    # how fast: by the curve (1.1 m/s2 sideways: 12 mph round the Loop's corners), and slowing for the curves ahead
+    hd = np.unwrap(np.arctan2(dP[:, 1], dP[:, 0])); hs = np.convolve(np.concatenate([np.full(2, hd[0]), hd, np.full(2, hd[-1])]), np.ones(5) / 5, 'valid')
+    kap = np.abs(np.gradient(hs)) / PSTEP; kap = np.concatenate([kap, kap[-1:]])
+    vcap = np.clip(np.sqrt(1.1 / np.maximum(kap, 1e-6)), 4.5, 17.0)
+    for j in range(len(vcap) - 2, -1, -1): vcap[j] = min(vcap[j], math.sqrt(vcap[j + 1] ** 2 + 2 * 0.85 * PSTEP))
+    # a circuit comes back to where it began
+    back = np.linalg.norm(P[len(P) // 2:, :2] - P[0, :2], axis=1); loop = float((len(P) // 2 + int(back.argmin())) * PSTEP) if back.min() < 1.5 else 0.0
+    if loop: print('   a circuit of %.0f m' % loop)
+    paths.append((name, cars, P, rs, rc, stops, vcap, loop))
+
+if not only:
+    with open(os.path.join(ROOT, 'src/gen/cta_paths.cpp'), 'w') as f:
+        f.write('// Generated by tools/build_cta_paths.py: do not edit.\n#include "../cta.h"\n')
+        for i, (name, cars, P, rs, rc, stops, vcap, loop) in enumerate(paths):
+            f.write('static const CtaPathPt pts%d[] = {\n' % i + ''.join('  {%.2ff, %.2ff, %.2ff, %.1ff, %.1ff, %d},\n' % (P[j, 0], P[j, 2], P[j, 1], rs[j], vcap[j], rc[j]) for j in range(len(P))) + '};\n')
+            f.write('static const float stops%d[] = {%s};\n' % (i, ', '.join('%.1ff' % d for d, _ in stops) or '0'))
+        f.write('extern const CtaPath CTA_PATHS[] = {\n' + ''.join('  {"%s", pts%d, %d, %.1ff, stops%d, %d, %d, %.1ff},\n' % (name, i, len(P), PSTEP, i, len(stops), cars, loop) for i, (name, cars, P, rs, rc, stops, vcap, loop) in enumerate(paths)) + '};\n')
+        f.write('extern const int CTA_NPATHS = %d;\n' % len(paths))
+    np.save(os.path.join(ROOT, 'build/cta_paths.npy'), np.array([np.column_stack([p[2], p[3], p[4]]) for p in paths], dtype=object), allow_pickle=True)

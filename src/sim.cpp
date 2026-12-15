@@ -645,6 +645,14 @@ static void build_block_signals() {
         g->blockLamp[k] = l.finish();
     }
 }
+static double train_len();
+// what the CTA's trains need to know of the player's: which of the route's tracks it is on, and where
+static void cta_tell_player() {
+    const Train& t = g->train; const RouteData& rd = *g->world.route;
+    Frame f; bool alt = t.dir < 0 && route_alt_frame(rd, t.s, f);
+    if (!alt) { f = route_frame(rd, t.s); if (t.dir < 0) f.p = f.p + f.r * route_southbound(rd, t.s); }
+    cta_player(g->cta, t.dir > 0 ? 0 : alt ? 4 : 1, t.s, t.dir, train_len(), m_abs(t.v), f.p);
+}
 static double train_len() { return g->ctaCars ? g->ctaCars * (CTA_CAR_L + CTA_CAR_GAP) : g->coachCars ? g->coachCars * (NSL_CAR_L + NSL_CAR_GAP) : TRAIN_LENGTH; }      // the player's train
 // ---- speed restrictions ----
 // The North Shore Line had no general speed limit, only restrictions at named places (Employee
@@ -915,6 +923,7 @@ void sim_configure(int from, int to, int year, int dayOfYear, double clockSecond
     if (g->sky.id) mesh_free(g->sky);
     light_update();
     world_update(g->world, t.s, 0);
+    cta_tell_player();
     cta_reset(g->cta, *g->world.route, clockSeconds, weekday_of(year, dayOfYear), g->ctaOn);
     nsl_reset(g->nsl, *g->world.route, clockSeconds, weekday_of(year, dayOfYear), dstHours > 0, g->ctaOn);
     traffic_reset(*g->traffic, clockSeconds, weekday_of(year, dayOfYear));
@@ -1050,6 +1059,7 @@ void sim_step(double dt) {
         for (int k = 0; k < NSL_MAX_TRAINS; k++) { double f, v, l; int d; if (nsl_train(g->nsl, k, f, d, v, l)) add(f, d, v, l); }
         traffic_step(*g->traffic, g->crossings, spans, ns, g->clock, t.s, dt);
     }
+    cta_tell_player();
     cta_step(g->cta, rd, g->clock, weekday_of(g->year, g->dayOfYear), dt);
     nsl_player(g->nsl, t.s, t.dir, train_len());
     nsl_step(g->nsl, rd, g->clock, weekday_of(g->year, g->dayOfYear), g->dstHours > 0);
@@ -1377,9 +1387,11 @@ void sim_draw(int w, int h) {
     if (electro && !inside && t.s - t.dir * TRAIN_LENGTH / 2 >= third_rail_end()) draw_electro_poles(v, t, rd);
     for (int k = 0; k < CTA_MAX_TRAINS; k++) {                       // the CTA's trains within sight
         int cars = cta_car_count(g->cta, k);
-        if (!cars || m_abs(g->cta.trains[k].s - t.s) > 3500) continue;
+        if (!cars) continue;
+        double away = length(cta_train_point(g->cta, rd, k) - eye);
+        if (away > 3500) continue;
         for (int c = 0; c < cars; c++) { int type; Placement p = cta_car_placement(g->cta, rd, k, c, &type); draw(v, g->cta.inside[type], p, false, DRAW_INDOOR | DRAW_SHADE); draw(v, g->cta.car[type], p, false);
-            if (m_abs(g->cta.trains[k].s - t.s) < 1200) draw_cta_poles(v, p, type, 0, 1, false); }     // on the third rail, both poles down
+            if (away < 1200) draw_cta_poles(v, p, type, 0, 1, false); }     // on the third rail, both poles down
     }
     for (int k = 0; k < NSL_MAX_TRAINS; k++) {                       // other North Shore trains within sight
         int cars = nsl_car_count(g->nsl, k);
@@ -1426,7 +1438,7 @@ void sim_draw(int w, int h) {
     }
     for (int k = 0; k < CTA_MAX_TRAINS; k++) {                       // their glass, and after dark their marker lamps
         int cars = cta_car_count(g->cta, k);
-        if (!cars || m_abs(g->cta.trains[k].s - t.s) > 1200) continue;
+        if (!cars || length(cta_train_point(g->cta, rd, k) - eye) > 1200) continue;
         for (int c = 0; c < cars; c++) {
             int type; Placement p = cta_car_placement(g->cta, rd, k, c, &type);
             draw(v, g->cta.car[type], p, true);
