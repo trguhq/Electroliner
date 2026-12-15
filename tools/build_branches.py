@@ -527,6 +527,11 @@ _seen = []; build_runs(_seen); WARP = make_warp(_seen)
 WARP = WARP * (1 - smooth(SHARP.astype(float), 2.0))[:, None]
 print('the map\'s tracks against ours: %d lengths found; shift up to %.1f m (ours), %.1f m (southbound); none within %d m of sharp curves' % (len(_seen), np.abs(WARP[:, 0]).max(), np.abs(WARP[:, 3]).max(), int(SHARP.sum() * STEP)))
 runs = build_runs(None)
+# Elevated lines of 1950 since taken down (data/old_l_1950.json): built from the tracks they joined
+import old_l
+def _unproj(p): return (meta['lat0'] + math.degrees(-p[1] / meta['RM']), meta['lon0'] + math.degrees(p[0] / (meta['RN'] * coslat)))
+_old = old_l.add(runs, {'proj': proj, 'unproj': _unproj, 'ground': ground, 'roll': roll, 'smooth': smooth, 'PITCH': PITCH, 'ROOT': ROOT, 'line': line, 'tracks': tracks, 'tan': tan_, 'right': right_, 'rail_y': rail_y, 'STEP': STEP})
+runs += _old
 # ---- switches are curves ----
 # A track does not leave another at an angle, as today's map draws it (a straight line off the main
 # at the angle of the frog), nor does a crossover run straight across from track to track. A

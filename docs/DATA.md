@@ -1373,3 +1373,43 @@ ASSUMED: that the Express Station Crossover was still in place in 1950 (the map 
 for its removal), its exact place and length, and which way it lay. Not drawn: the fan of five
 stub tracks, the terminal's own crossover, the Lower Yard. Trains run by the computer still end
 and begin their runs on the two main tracks.
+
+## Elevated lines since taken down (0.1.78)
+
+Where each ran, what stood in June 1950 and what used it is written up in `docs/OLD_L_1950.md`
+(research, with sources and how sure each coordinate is). Drawn so far, by `tools/old_l.py` from
+`data/old_l_1950.json`, called by `tools/build_branches.py`:
+
+- **Metropolitan main line** (Garfield Park, Douglas Park and Logan Square trains, in use until
+  1955-58). Two tracks west from Tower 8 (Wells and Van Buren) over Van Buren Street, north half a
+  block over Market Street (today's Wacker Drive) on an S-bend of 29 m radius, and west as four
+  tracks in the middle of the block between Jackson and Van Buren (41.8775), over the river, to
+  -87.6452, where the model's reach ends just short of the reverse curve at Halsted Street. The
+  north pair runs on east as two stub tracks to the Wells Street Terminal's place (-87.6342).
+- **Tower 8.** The Metropolitan ran right-handed: the south connector track is the inbound one and
+  runs straight into the Outer track of Van Buren Street; the north one runs straight into the
+  Inner track. Inbound trains cross from the south track to the north by a crossover just west of
+  the junction and so reach the Inner track; outbound trains leave the Inner track on Wells by a
+  curve to the west across the Outer track, on to the north connector track. Every track of the
+  old line starts at a point of the track it joined and runs on along that track's own line, so
+  nothing had to be moved to fit.
+- **Congress stub** (the North Shore's baggage station in 1950): one track straight on up Holden
+  Court from the Harrison curve, off the southbound track at 8,345 m, 206 m to a bumping post at
+  Congress Street.
+- **Service:** the Metropolitan trains run by the computer now come in from the west end of the
+  drawn line, go round the Inner Loop and leave by it (5.1 km, ten calls), instead of a circuit
+  from Wells and Van Buren. A strip of buildings is kept along the line as along Lake Street.
+
+ASSUMED or simplified: the main line's latitude (+/- 15 m); the S-bend's radius and Market
+Street's place (-87.6365); one crossover where there was a scissors; the outbound curve's radius
+(23.8 m, set by where it leaves a point of the Inner track); the river crossing drawn as plain
+girder spans, not the two Scherzer rolling-lift bridges; the terminal as two stubs, not four,
+with no head house, platforms or Chicago Aurora & Elgin trains; no stations (Franklin, Canal) on
+the old line; the Congress stub's platform, station house and the crossover south of its switch
+not drawn. West of the river few buildings stand along the line: today's map has little there
+and the 1938 blocks have not been rebuilt.
+
+Not yet drawn: the North Water stub (it stood, unused, until 1963; its turnout lies where the
+model's Merchandise Mart platform begins, the model's station being about 40 m too far south),
+the Kenwood and Stock Yards branches (both ran as shuttles from Indiana Avenue in 1950; the
+side-track builder does not yet reach south of 16th Street).

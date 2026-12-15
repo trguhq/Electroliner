@@ -1,0 +1,161 @@
+"""Elevated lines of 1950 that have since been taken down (data/old_l_1950.json), as track.
+
+Called by tools/build_branches.py once the map's tracks have been made into runs. Each old line is
+built FROM the tracks it joined: a track that ran straight on from one of the Loop's starts at a
+point of that track and continues along its own straight line; a track that curved away starts
+at a point of the track it left, heading the way that track heads, so that every junction is a
+switch on a track already drawn and nothing has to be moved to fit afterwards.
+
+A run is [points (n, 2: x east, z south), rail height, flags, weight, joined at each end, kind at
+each end, distance from the route at each end], as tools/build_branches.py keeps them.
+"""
+import json, math, os
+import numpy as np
+
+def _unit(v):
+    v = np.asarray(v, float); return v / max(float(np.linalg.norm(v)), 1e-9)
+def _tan(p, i):
+    return _unit(p[min(i + 1, len(p) - 1)] - p[max(i - 1, 0)])
+def _fit_dir(p, i, sgn, metres, pitch):
+    """The direction of the straight a run lies on at point i, looking sgn along it."""
+    n = max(2, int(metres / pitch)); j = int(np.clip(i + sgn * n, 0, len(p) - 1))
+    return _unit(p[j] - p[i])
+def _hermite(p0, t0, p1, t1, n):
+    chord = float(np.linalg.norm(p1 - p0)); turn = math.acos(max(-1.0, min(1.0, float(t0 @ t1))))
+    m = chord * (1 + 0.17 * turn / (math.pi / 2))
+    u = np.linspace(0, 1, n)[:, None]; u2 = u * u; u3 = u2 * u
+    return p0 * (2 * u3 - 3 * u2 + 1) + t0 * m * (u3 - 2 * u2 + u) + p1 * (-2 * u3 + 3 * u2) + t1 * m * (u3 - u2)
+def _rounded(verts, radii, step=1.0):
+    """A line through the given corners, each rounded to its radius (a circular arc)."""
+    V = [np.asarray(v, float) for v in verts]; out = [V[0]]
+    for i in range(1, len(V) - 1):
+        a = _unit(V[i] - V[i - 1]); b = _unit(V[i + 1] - V[i]); r = radii[i - 1]
+        cs = max(-1.0, min(1.0, float(a @ b))); th = math.acos(cs)
+        if th < 1e-4 or r <= 0: out.append(V[i]); continue
+        tl = r * math.tan(th / 2); p0 = V[i] - a * tl; p1 = V[i] + b * tl
+        side = 1.0 if (a[0] * b[1] - a[1] * b[0]) > 0 else -1.0
+        nrm = np.array([-a[1], a[0]]) * side; c = p0 + nrm * r
+        a0 = math.atan2(p0[1] - c[1], p0[0] - c[0]); n = max(3, int(r * th / step))
+        for k in range(n + 1):
+            ang = a0 + side * th * k / n; out.append(c + r * np.array([math.cos(ang), math.sin(ang)]))
+    out.append(V[-1])
+    return np.array(out)
+def _resample(p, pitch):
+    s = np.concatenate([[0], np.cumsum(np.linalg.norm(np.diff(p, axis=0), axis=1))])
+    keep = np.concatenate([[True], np.diff(s) > 1e-6]); p = p[keep]; s = s[keep]
+    n = max(2, int(round(s[-1] / pitch)) + 1); t = np.linspace(0, s[-1], n)
+    return np.stack([np.interp(t, s, p[:, 0]), np.interp(t, s, p[:, 1])], axis=1)
+
+def _tracks_at(runs, pos, head, radius=9.0):
+    """The tracks running along `head` near a place: (run, point, metres to the right of the place), leftmost first."""
+    right = np.array([-head[1], head[0]]); out = []
+    for ri, r in enumerate(runs):
+        p = r[0]; d = np.linalg.norm(p - pos, axis=1); i = int(d.argmin())
+        if d[i] > radius or not (r[2][i] & 1): continue
+        if abs(float(_tan(p, i) @ head)) < 0.95: continue
+        out.append((ri, i, float((p[i] - pos) @ right)))
+    return sorted(out, key=lambda t: t[2])
+
+def metropolitan(runs, M, env):
+    proj, ground, roll, smooth, PITCH, unproj = env['proj'], env['ground'], env['roll'], env['smooth'], env['PITCH'], env['unproj']
+    E = np.array([1.0, 0.0]); S = np.array([0.0, 1.0])               # x east, z south
+    vb = _tracks_at(runs, np.array(proj(*M['probe_van_buren'])), E)   # heading east the right is south: Inner (north) first, Outer last
+    wl = _tracks_at(runs, np.array(proj(*M['probe_wells'])), S)       # heading south the right is west: Inner (east) first, Outer last
+    if len(vb) < 2 or len(wl) < 2: print('old L: the Loop tracks at Tower 8 not found (%d, %d)' % (len(vb), len(wl))); return [], {}
+    (ri_in, i_in, _), (ri_out, i_out, _) = vb[0], vb[-1]
+    win = [t for t in wl if t[0] == ri_in]
+    if not win: print('old L: the Inner track on Wells is not the Inner track on Van Buren'); return [], {}
+    w_in = win[0][1]
+    P_out, P_in = runs[ri_out][0], runs[ri_in][0]
+    def west_step(p, i): return 1 if p[min(i + 1, len(p) - 1), 0] < p[max(i - 1, 0), 0] else -1
+    def tangent_point(p, i, d):
+        """Going west along Van Buren from point i: the last point before the track turns up into Wells."""
+        sg = west_step(p, i); j = i
+        while 0 <= j + sg < len(p) and float(_unit(p[j + sg] - p[j]) @ -d) > math.cos(math.radians(1.5)): j += sg
+        return j, sg
+    sg_o = west_step(P_out, i_out)
+    dE_o = _unit(P_out[int(np.clip(i_out - sg_o * 6, 0, len(P_out) - 1))] - P_out[i_out])     # the Outer track's straight, pointing east
+    sg_i = west_step(P_in, i_in); dE_i = _unit(P_in[int(np.clip(i_in - sg_i * 6, 0, len(P_in) - 1))] - P_in[i_in])
+    t_o, _ = tangent_point(P_out, i_out, dE_o); T_o = P_out[t_o]
+    t_i, _ = tangent_point(P_in, i_in, dE_i); T_i = P_in[t_i]
+    gauge_gap = abs(float((T_i - T_o) @ np.array([-dE_o[1], dE_o[0]])))                     # the Loop's two tracks apart
+    g = gauge_gap
+    # the outbound curve: off the Inner track on Wells, round to the west on the line of the Inner track on Van Buren
+    sg_w = 1 if P_in[min(w_in + 1, len(P_in) - 1), 1] > P_in[max(w_in - 1, 0), 1] else -1     # the way south along Wells
+    dS_i = _unit(P_in[w_in] - P_in[int(np.clip(w_in - sg_w * 6, 0, len(P_in) - 1))])          # the Inner track's straight on Wells, pointing south
+    # where the two straights cross
+    A_ = np.column_stack([dS_i, -dE_i]); lam = np.linalg.solve(A_, T_i - P_in[w_in]); C0 = P_in[w_in] + dS_i * lam[0]
+    r0 = M['curve_radius']
+    cand = [(abs(float((C0 - P_in[j]) @ dS_i) - r0), j) for j in range(len(P_in)) if 10 < float((C0 - P_in[j]) @ dS_i) < 45 and abs(float((P_in[j] - C0) @ np.array([-dS_i[1], dS_i[0]]))) < 0.6]
+    if not cand: print('old L: no point on the Inner track on Wells to leave from'); return [], {}
+    a_i = min(cand)[1]; A = P_in[a_i]; r_eff = float((C0 - A) @ dS_i)
+    tA = _tan(P_in, a_i) * (1.0 if float(_tan(P_in, a_i) @ dS_i) > 0 else -1.0)
+    B = C0 - dE_i * r_eff
+    # the two tracks west along Van Buren, up Market Street and west along the main line
+    xm = proj(M['tower8'][0], M['market_street_lon'])[0]
+    zc = proj(M['main_line_lat'], M['tower8'][1])[1]                       # the middle of the four tracks
+    xw = proj(M['tower8'][0], M['west_end_lon'])[0]; xt = proj(M['tower8'][0], M['terminal_end_lon'])[0]
+    def z_on(P0, d, x): return float(P0[1] + d[1] * (x - P0[0]) / d[0])
+    zS_vb = z_on(T_o, dE_o, xm); zN_vb = z_on(T_i, dE_i, xm)
+    zS_m, zN_m = zc + 1.5 * g, zc + 0.5 * g
+    R = min(29.0, ((zS_vb + zN_vb) / 2 - (zS_m + zN_m) / 2) / 2 - 0.4)
+    trS = _rounded([T_o, (xm - g / 2, zS_vb), (xm - g / 2, zS_m), (xw, zS_m)], [R + g / 2, R - g / 2])
+    # (the outbound track too runs straight in to the Loop, to the Inner track: inbound trains come over to it by the crossover west of the junction)
+    trN = _rounded([T_i, (xm + g / 2, zN_vb), (xm + g / 2, zN_m), (xw, zN_m)], [R - g / 2, R + g / 2])
+    qS = _resample(trS, PITCH); qS[0] = T_o; qN = _resample(trN, PITCH); qN[0] = T_i
+    b_n = int(np.linalg.norm(qN - B, axis=1).argmin()); B = qN[b_n]                        # the curve off Wells comes in at a point of that track
+    curve = _hermite(A, tA, B, _unit(qN[b_n + 1] - qN[b_n]), max(8, int(r_eff * 1.6)))
+    stubs = [np.array([(xt, zc - 0.5 * g), (xw, zc - 0.5 * g)]), np.array([(xt, zc - 1.5 * g), (xw, zc - 1.5 * g)])]
+    # the crossover west of the junction, from the inbound track to the outbound: inbound trains reach the Inner track by it
+    a0, a1 = M['crossover_west_of_curve']
+    xo_a = int(np.linalg.norm(qS - (B - dE_o * a1 + (T_o - T_i)), axis=1).argmin()); xo_b = int(np.linalg.norm(qN - (B - dE_i * a0), axis=1).argmin())
+    xo = np.array([qS[xo_a], qN[xo_b]])
+    # heights: the structure follows the level of the street; over the river the banks' level carried across
+    yT = float(runs[ri_out][1][t_o]); yA = float(runs[ri_in][1][a_i])
+    xs = np.arange(xw - 20, xt + 20, PITCH); cl = np.column_stack([xs, np.full(len(xs), zc)])
+    gc = ground(cl); lon = np.array([unproj(p)[1] for p in cl]); wet = (lon > M['river_lon'][0]) & (lon < M['river_lon'][1])
+    ok = ~np.isnan(gc) & ~wet; gc = np.interp(xs, xs[ok], gc[ok])
+    prof = smooth(roll(roll(gc, 10, 25), 40, 50) + 6.4 - 0.55, 4.0)
+    def f_main(x): return np.interp(x, xs, prof)
+    out = []
+    def run_of(p, y, joined, far_end):
+        lonp = np.array([unproj(q)[1] for q in p])
+        flags = np.ones(len(p), int) + 512 * ((lonp > M['river_lon'][0] - 0.00012) & (lonp < M['river_lon'][1] + 0.00012))
+        out.append([p, y, flags, np.zeros(len(p)), joined, [2, 2], [0.0 if not far_end[0] else 9999.0, 0.0 if not far_end[1] else 9999.0]])
+    ys = []
+    for q, y0 in ((qS, yT), (qN, float(runs[ri_in][1][t_i]))):
+        d = np.concatenate([[0], np.cumsum(np.linalg.norm(np.diff(q, axis=0), axis=1))])
+        on_main = (q[:, 0] < xm - R - 2); i_m = int(np.argmax(on_main)) if on_main.any() else len(q) - 1
+        y = np.where(on_main, f_main(q[:, 0]), y0 + (float(f_main(q[i_m, 0])) - y0) * np.clip(d / max(d[i_m], 1e-6), 0, 1))
+        run_of(q, y, [True, False], [False, True]); ys.append(y)
+    qc = _resample(curve, PITCH); qc[0] = A; qc[-1] = B
+    out.append([qc, np.linspace(yA, float(ys[1][b_n]), len(qc)), np.ones(len(qc), int), np.zeros(len(qc)), [True, True], [2, 2], [0.0, 0.0]])
+    for p in stubs:
+        q = _resample(p, PITCH); run_of(q, f_main(q[:, 0]), [False, False], [False, True])
+    qx = _resample(xo, PITCH); qx[0] = xo[0]; qx[-1] = xo[1]
+    yx = np.linspace(float(ys[0][xo_a]), float(ys[1][xo_b]), len(qx))
+    out.append([qx, yx, np.ones(len(qx), int), np.zeros(len(qx)), [True, True], [5, 5], [0.0, 0.0]])
+    info = {'inbound_west': list(unproj(qS[-5])), 'outbound_west': list(unproj(qN[-5])),
+            'inner_east_of_crossover': list(unproj(T_i + dE_i * 20)), 'centre': [M['main_line_lat'], M['west_end_lon'], M['terminal_end_lon']]}
+    print('old L, Metropolitan: Loop tracks %.2f m apart; outbound curve of %.1f m radius off Wells; S-bend of %.1f m radius at Market Street; %d runs, %.0f m of track'
+          % (g, r_eff, R, len(out), sum(len(r[0]) for r in out) * PITCH))
+    return out, info
+
+def congress(C, env):
+    """The Congress stub: straight on up the alley from where the route's two tracks turn east for Wabash, off the southbound (west) track."""
+    line, tracks, tan, right, rail_y, STEP, PITCH, unproj = env['line'], env['tracks'], env['tan'], env['right'], env['rail_y'], env['STEP'], env['PITCH'], env['unproj']
+    lat = np.array([unproj(p)[0] for p in line[:4000]])
+    k = int(np.argmax(lat > C['leaves_at_lat'])); p0 = line[k] + right[k] * tracks[k, 3]; d = tan[k]
+    L = (C['end_lat'] - C['leaves_at_lat']) * 111132.0
+    n = int(L / PITCH) + 1; pts = p0[None, :] + d[None, :] * (np.arange(n) * PITCH)[:, None]
+    # level with the route's rails where it leaves them, and level from there on
+    y = np.full(n, float(rail_y[k]))
+    print('old L, Congress stub: off the southbound track at s = %.0f, %.0f m to the bumpers' % (k * STEP, (n - 1) * PITCH))
+    return [[pts, y, np.ones(n, int), np.ones(n), [True, False], [2, 2], [0.0, 0.0]]], {'leaves_s': k * STEP, 'end': list(unproj(pts[-1]))}
+
+def add(runs, env):
+    D = json.load(open(os.path.join(env['ROOT'], 'data/old_l_1950.json')))
+    new, info = metropolitan(runs, D['metropolitan'], env)
+    new2, info2 = congress(D['congress'], env)
+    json.dump({'metropolitan': info, 'congress': info2}, open(os.path.join(env['ROOT'], 'build/old_l.json'), 'w'), indent=1)
+    return new + new2

@@ -124,7 +124,7 @@ def place(pos, heading, side, reach=12.0):
     pick = max(v, key=lambda c: c[3]) if side == 'R' else min(v, key=lambda c: c[3]) if side == 'L' else min(v, key=lambda c: abs(c[3]))
     return (pick[1], pick[2])
 
-W = lambda lat, lon, heading, side: (enu(lat, lon), heading, side)
+W = lambda lat, lon, heading, side, reach=12.0: (enu(lat, lon), heading, side, reach)
 def On(col, s, back=False):          # one of the route's own tracks, at a distance along it
     i = next(i for i, (p, t) in enumerate(polys) if t == col and first[i + 1] - first[i] > 0 and np.linalg.norm(p[:, :2] - (line[int(s / STEP)] + right[int(s / STEP)] * (0 if col == 'ours' else trk[int(s / STEP), {'beside': 3, 'trk0': 0, 'trk1': 1}[col]])), axis=1).min() < 1.0)
     j = int(np.argmin(np.linalg.norm(polys[i][0][:, :2] - line[int(s / STEP)], axis=1)))
@@ -141,6 +141,13 @@ SERVICES = [
     # structure to the west is long gone: a circuit of the Inner track from that corner back to it
     ('Metropolitan', 6, [W(41.87688, -87.6330, 90, 'L'), On('beside', 9265), On('beside', 10035), W(41.8820, -87.63388, 180, 'L'), W(41.87688, -87.6314, 90, 'L')]),
 ]
+# The Metropolitan main line as drawn (tools/old_l.py): in from the west on its eastbound track, over the crossover east of
+# Tower 8 to the Inner track, round the Loop, and out by the curve off Wells to its westbound track.
+_ol = os.path.join(ROOT, 'build/old_l.json')
+if os.path.exists(_ol) and json.load(open(_ol)).get('metropolitan'):
+    _m = json.load(open(_ol))['metropolitan']
+    SERVICES[2] = ('Metropolitan', 6, [W(_m['inbound_west'][0], _m['inbound_west'][1], 90, 'N', 4.5), W(_m['inner_east_of_crossover'][0], _m['inner_east_of_crossover'][1], 90, 'N', 5.0),
+                                       On('beside', 9265), On('beside', 10035), W(41.8820, -87.63388, 180, 'L'), W(_m['outbound_west'][0], _m['outbound_west'][1], 270, 'N', 4.5)])
 only = sys.argv[1] if len(sys.argv) > 1 else None
 
 # ---- which of the route's own tracks a point of a course is on (for keeping clear of the player's train) ----

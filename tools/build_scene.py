@@ -22,7 +22,8 @@ ROAD_REACH, BLD_REACH = 1000.0, 840.0   # how far from the track streets and bui
 # The Lake Street 'L' runs straight on west from Tower 18, in full view down its length from a train
 # coming round the Loop (6.38 mi), and its trains run out along it: a strip either side of it is
 # taken as far as its track is drawn and a little beyond, whatever its distance from our line.
-VIEW_STRIPS = [((41.88568, -87.6340), (41.88568, -87.6565), 210.0)]      # (lat, lon) from, to; metres either side
+VIEW_STRIPS = [((41.88568, -87.6340), (41.88568, -87.6565), 210.0),
+               ((41.87745, -87.6340), (41.87745, -87.6480), 210.0)]      # and along the Metropolitan main line (tools/old_l.py), which left the Loop at Wells and Van Buren      # (lat, lon) from, to; metres either side
 BLD_REACH_CITY = 520.0           # in the city the blocks beside the 'L' hide much of what lies behind them
 CUTOFF_YEAR = 1952
 BUILT_UP_BEFORE_HOWARD = 3300.0  # east of the North Shore Channel (Evanston, Chicago) the streets were built up by 1950

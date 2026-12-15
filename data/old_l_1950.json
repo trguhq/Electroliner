@@ -1,0 +1,21 @@
+{
+  "about": "Elevated lines that stood in 1950 and have since been taken down, where they came within the model. Places are read off the Illinois Historical Aerial Photography survey's 1938-39 Cook County photographs (data.isgs.illinois.edu, IL_Cook_1938_39) and today's street grid; services and dates are in docs/CTA_ROUTES_1950.md. What is ASSUMED is said in docs/DATA.md. tools/old_l.py turns this into track.",
+  "metropolitan": {
+    "name": "Metropolitan main line and its Loop connection",
+    "tower8": [41.87686, -87.63373],
+    "probe_van_buren": [41.87686, -87.63300],
+    "probe_wells": [41.87760, -87.63373],
+    "curve_radius": 27.4,
+    "market_street_lon": -87.63650,
+    "main_line_lat": 41.87750,
+    "west_end_lon": -87.64520,
+    "terminal_end_lon": -87.63420,
+    "river_lon": [-87.63850, -87.63690],
+    "crossover_west_of_curve": [14.0, 52.0]
+  },
+  "congress": {
+    "name": "Congress stub (the South Side Rapid Transit's first terminal; the North Shore's baggage station in 1950)",
+    "leaves_at_lat": 41.87366,
+    "end_lat": 41.87552
+  }
+}
