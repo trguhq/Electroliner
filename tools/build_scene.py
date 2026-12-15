@@ -546,11 +546,18 @@ for name, off, num in (('Ridge Avenue', -70, 93), ('Asbury Avenue', -70, 95), ('
 # each of the three towers, where another railroad crossed on the level.
 def _s_at(la_, lo_): return float(locate(np.array([proj(la_, lo_)]))[0][0])
 KENOSHA_S, RYAN_S = _s_at(42.5800, -87.84215), _s_at(42.87176, -87.88923)
-_num = 133; _s = max(s_ for s_, n_ in signals) + 1200.0
+# Employee Time Table No. 58 (1956) gives the automatic block territory exactly: Howard Street to
+# 600 ft south of North Chicago Junction; from 142 ft north of 22nd Street, North Chicago, to
+# Kenosha Interlocking; Ryan Interlocking to Harrison Street. The signals carry number plates, and
+# the numbers on CERA's maps run with the miles: about (miles from Roosevelt Road - 3) x 10, odd
+# for ours. Each signal's own place is on CERA Bulletin 107's track maps, not yet scaled off.
+_ncj = next((s_ for s_, k_, n_ in stations if n_ == 'North Chicago Junction'), 0.0); _22nd = _ncj + 325.0          # 22nd Street (today's Martin Luther King Jr. Drive)
+def _plate(s_): n_ = int(round((12.04 + (s_ - (HOWARD - 72.0)) / 1609.344 - 3.0) * 10)); return n_ if n_ % 2 else n_ + 1      # Howard Street station: 12.04 miles from Roosevelt Road
+_s = max(s_ for s_, n_ in signals) + 1200.0
 while _s < STREET0 - 300:
-    if _s < KENOSHA_S - 400 or _s > RYAN_S + 400: signals.append((_s, _num)); _num += 2
+    if (_s < KENOSHA_S - 400 or _s > RYAN_S + 400) and not (_ncj - 183 < _s < _22nd + 43): signals.append((_s, _plate(_s)))
     _s += 1200.0
-for la_, lo_ in ((42.5800, -87.84215), (42.7091, -87.8164), (42.87176, -87.88923)): signals.append((_s_at(la_, lo_) - 150.0, _num)); _num += 2
+for la_, lo_ in ((42.5800, -87.84215), (42.7091, -87.8164), (42.87176, -87.88923)): signals.append((_s_at(la_, lo_) - 150.0, _plate(_s_at(la_, lo_))))
 
 # ---- grade crossings: where a road meets our track on the level ----
 cross = []

@@ -311,3 +311,61 @@ stands in for the Rapid Transit's curve speeds, which were not found. CTA trains
 45 mph on the 'L' and the same curve restrictions. The places are set from the timetable's
 mileposts and today's map (the crossings of the other railroads, the named streets); Austin is
 placed from its milepost alone.
+
+**Speeds deduced from the schedule.** Employee Time Table No. 58 times trains to the whole minute
+at a few points, which bounds what they ran at (averages, +-1 minute of rounding):
+
+| train and section | miles | minutes | average | what it shows |
+|---|---|---|---|---|
+| 804 Electroliner, Tower KO to Northbrook, passing both | 8.96 | 7 | 77 mph | sustained running at about 80-85: the train's balancing speed, no limit below it |
+| 801, Racine to Ryan, from a stand | 11.14 | 9 | 74 mph | the same |
+| 801, Waukegan to Kenosha and Kenosha to Racine, start to stop | 15.0, 10.0 | 15, 10 | 60 mph | |
+| 801, Wilson Avenue to Howard Street, start to stop | 3.97 | 8 | 30 mph | agrees with the 45 mph restriction |
+| 801, Chicago Avenue to Belmont, start to stop | 3.85 | 9 | 26 mph | agrees with series running (about 35 mph) |
+| 801, Roosevelt Road to Adams and Wabash | 0.87 | 4 | 13 mph | the Loop's curves at 10-15 mph |
+| 801, Austin to Harrison, passing Oklahoma | 1.38 | 2 | 41 mph | so not 15 mph through the yard limits: taken as 30 |
+| 804, Milwaukee to Harrison, three stops | 2.80 | 13 | 13 mph | street running at about 25 between stops |
+| 201 (all stops), Skokie to Deerpath, nine stops | 15.44 | 25 | 37 mph | |
+
+Used for: 30 mph from Oklahoma Avenue to Harrison Avenue and 25 mph in Milwaukee's streets (where
+the timetable says only "restricted speed within yard limits" and "series only on the street"),
+and as a check on the trains' performance: the modelled Electroliner covers Racine to Ryan from a
+stand in about nine minutes.
+
+**Speed signs.** The timetable says restrictions "are indicated by diagonal signs, showing letters
+'S.R.' and figures denoting maximum speed in miles per hour"; Horachek's 1960 log notes "SR 30"
+at Lake Bluff and "SR 35" at Oakton Street. A board stands 150 m before each restriction north of
+Howard Street, on the right of the track it governs. ASSUMED: its form (a square on its corner,
+yellow with black letters, on a post): no description or photograph was found. No board marks a
+restriction's end. The 'L' has none (its curve signs of 1950 were not found).
+
+## Signals, blocks and switches: what the timetable says and what is modelled (15 December 2026)
+
+From Employee Time Table No. 58 (rules 3, 7, 11, 13-17, 21-24) and CERA Bulletin 107:
+
+- **Automatic block territory**: Howard Street to 600 ft south of North Chicago Junction; from
+  142 ft north of 22nd Street, North Chicago, to Kenosha Interlocking; Ryan Interlocking to
+  Harrison Street, Milwaukee. Colour-light signals with number plates: green clear, yellow
+  approach (half speed, not over 30), red stop and proceed at restricted speed (15). Modelled:
+  three-aspect block signals in exactly these stretches, numbered as CERA's maps number them
+  (about ten to the mile from 30 at mile 3). ASSUMED: each signal's own place north of Dempster
+  Street (one every 1,200 m). CERA Bulletin 107's track maps (maps 1-28) plot every signal by
+  number; they are not yet scaled off.
+- **Manual block** from Kenosha to Ryan: signals only opposite the towers at Kenosha, Racine and
+  Ryan. Modelled: a signal at each (three-aspect like the others, not the two-light manual
+  block aspect).
+- **Interlockings** (all crossings of a steam railroad on the level): Tower KO (C&NW, Lake
+  Forest), South Upton (C&NW), Kenosha (C&NW, automatic from 1948), Racine (Milwaukee Road), Ryan
+  (C&NW). Their home and approach signals and the towers themselves are not modelled, beyond the
+  three signals above and the speed restrictions.
+- **The 'L'**: trains ran on sight under the Rapid Transit's rule 99, with spacing boards
+  (modelled) and trip stops (not modelled).
+- **Tracks**: double throughout, right-hand running, except single track between Austin and
+  Oklahoma (signalled by absolute signals each end). NOT modelled: our line is double there.
+- **Crossovers and passing tracks**: the timetable names about 35 main-line crossovers and
+  twenty passing or storage tracks with their capacities but not their mileposts; the CERA maps
+  show each switch and whether it was power, spring or hand thrown. NOT modelled: the side
+  tracks drawn come from today's map, and computer-run trains do not use switches.
+- **Crossing protection**: gates, wigwags, flashers by crossing are on the CERA maps; a light
+  on a pole told the motorman the protection was working. Modelled: gates at every crossing
+  (generic), no motorman's indicator.

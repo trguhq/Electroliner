@@ -272,6 +272,7 @@ static void build_signals() {
 
 // Stations, as guesses until photographs or plans are to hand: platforms of the right
 // kind in the right place, and at Dempster Street a plain station building.
+static void speed_boards(MeshBuilder& mb, const RouteData& rd, V3 anchor);
 static void build_stations(const World& w) {
     const RouteData& rd = *w.route;
     MeshBuilder mb, lights;
@@ -602,6 +603,7 @@ static void build_stations(const World& w) {
             sbox(mb, o + V3{-2.4, 3.55, -3.6}, o + V3{2.4, 4.3, 3.6}, roof);
         }
     }
+    speed_boards(mb, rd, anchor);
     g->stations = mb.finish();
     g->stationLights = lights.finish();
 }
@@ -658,7 +660,9 @@ static const Zone ZONES[] = {
     { -6500, 35, 45},       // to Wilson Avenue: series running still
     {  -100, 45, 45},       // Wilson Avenue to Howard Street: 45 mph
     {118200,  0,  0},       // Howard Street to Oklahoma Avenue, Milwaukee: no restriction but at the places below
-    {   1e9, 15, 15},       // Oklahoma Avenue to the terminal: "restricted speed within yard limits", series only in the street
+    {119250, 30, 30},       // Oklahoma Avenue to Harrison Avenue. From the schedule: trains passed Austin, Oklahoma and Harrison a minute apart (1.4 miles in two minutes), so not at the yard limits' 15 mph
+    {123400, 25, 25},       // in the streets of Milwaukee: "series only on the street" (ASSUMED to mean about 25 mph: the Electroliner was given 13 minutes for 2.8 miles with three stops; one was logged at 40 downhill)
+    {   1e9, 10, 10},       // into the terminal: 4 mph over its switches (taken as 10 for the last 300 m)
 };
 struct Spot { double a, b; float north, south; };          // from, to (m beyond Howard); mph northbound and southbound, 0 none
 static const Spot SPOTS[] = {
@@ -673,7 +677,7 @@ static const Spot SPOTS[] = {
     { 86890,  86990, 20, 20},       // Racine: across Lindermann Avenue
     {104760, 104900, 50, 50},       // Ryan: the Chicago & North Western's crossing
     {117170, 117370, 30, 20},       // Austin
-    {118020, 118200,  0, 30},       // approaching Oklahoma Avenue from the north... southbound trains leave the yard limits at 30
+    {118100, 118250, 15, 30},       // Oklahoma: northbound at restricted speed onto the double track, southbound 30
 };
 static double zone_limit(double s, int dir) {
     double d = s - ROUTE_HOWARD; int k = 0;
@@ -681,6 +685,46 @@ static double zone_limit(double s, int dir) {
     double mph = g->ctaCars ? ZONES[k].cta : ZONES[k].nsl;
     for (const Spot& sp : SPOTS) if (d >= sp.a && d <= sp.b) { double m = dir > 0 ? sp.north : sp.south; if (m > 0 && (mph == 0 || m < mph)) mph = m; }
     return mph > 0 ? mph * 0.44704 : 1e9;
+}
+// The restrictions' signs. The timetable: "indicated by diagonal signs, showing letters 'S.R.' and
+// figures denoting maximum speed in miles per hour"; a 1960 log notes "SR 30" and "SR 35" at the
+// permanent ones too. Nothing more was found: the board (a square set on its corner, yellow with
+// black letters, on a post to the right of the track, 150 m before the restriction) is ASSUMED
+// from general practice. No sign marks a restriction's end.
+static void speed_boards(MeshBuilder& mb, const RouteData& rd, V3 anchor) {
+    static const char* const G[12] = {"0020240400", "1014", "042422020020", "04242000 0222", "040222 2420", "240402222000", "240400202202", "042420", "0020240400 0222", "220204242000", "240402222000", "0004242202 1220"};   // 0-9, S, R on a grid 2 wide, 4 high
+    const Col yellow = rgb(0.86, 0.72, 0.16), black = rgb(0.06, 0.06, 0.07), back = rgb(0.30, 0.30, 0.31), postc = rgb(0.22, 0.22, 0.22);
+    auto board = [&](double s, int dir, int mph) {
+        if (s < 60 || s > route_length(rd) - 60) return;
+        Frame f = route_frame(rd, s);
+        V3 x = f.r * (double)dir, n = f.t * (double)-dir, y = {0, 1, 0};
+        V3 foot = f.p + f.r * (dir > 0 ? 3.1 : route_left(rd, s) - 3.1) - anchor + V3{0, -0.6, 0};
+        V3 c = foot + V3{0, 2.9, 0} + n * 0.05; const double h = 0.62;
+        sbox(mb, foot + V3{-0.05, 0, -0.05}, foot + V3{0.05, 2.9, 0.05}, postc);
+        mb.quad(c - x * h, c - y * h, c + x * h, c + y * h, yellow); mb.quad(c + x * h, c - y * h, c - x * h, c + y * h, back);
+        auto word = [&](const char* w, V3 o, double u) {                    // o: the word's lower left; u: the size of a grid unit
+            for (; *w; w++, o = o + x * (3.1 * u)) {
+                const char* gp = G[*w == 'S' ? 10 : *w == 'R' ? 11 : *w - '0']; bool have = false; V3 prev = o;
+                for (; *gp; gp += (*gp == ' ' ? 1 : 2)) {
+                    if (*gp == ' ') { have = false; continue; }
+                    V3 q = o + x * ((gp[0] - '0') * u) + y * ((gp[1] - '0') * u) + n * 0.012;
+                    if (have) { V3 d = normalize(q - prev), e = cross(n, d) * (u * 0.28); mb.quad(prev - d * (u * 0.2) - e, q + d * (u * 0.2) - e, q + d * (u * 0.2) + e, prev - d * (u * 0.2) + e, black); }
+                    prev = q; have = true;
+                }
+            }
+        };
+        char fig[4]; int k = 0; if (mph >= 10) fig[k++] = (char)('0' + mph / 10); fig[k++] = (char)('0' + mph % 10); fig[k] = 0;
+        word("SR", c - x * 0.21 + y * 0.10, 0.058);
+        word(fig, c - x * (k == 2 ? 0.255 : 0.10) - y * 0.36, 0.085);
+    };
+    for (const Spot& sp : SPOTS) {
+        if (sp.north > 0) board(ROUTE_HOWARD + sp.a - 150, 1, (int)sp.north);
+        if (sp.south > 0) board(ROUTE_HOWARD + sp.b + 150, -1, (int)sp.south);
+    }
+    for (int k = 4; ZONES[k].to < 1e8; k++) {                               // and where each of the Milwaukee restrictions begins, each way
+        board(ROUTE_HOWARD + ZONES[k].to - 150, 1, (int)ZONES[k + 1].nsl);
+        if (ZONES[k].nsl > 0) board(ROUTE_HOWARD + ZONES[k].to + 150, -1, (int)ZONES[k].nsl);
+    }
 }
 // round a curve: what gives about 1.3 m/s2 sideways (cant and what a passenger will bear), in steps of 5 mph, never under 10
 static double curve_limit(const RouteData& rd, double s, int dir) {
