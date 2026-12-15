@@ -945,6 +945,7 @@ void sim_init() {
     }
     build_signals();
     build_block_signals();
+    speed_board_list();              // and the speed restrictions' boards: made here, not at the first frame (the tests count the meshes alive)
     {   // a street signal's lit lens, and its glow
         const Col cols[3] = {rgb(0.30, 1.0, 0.55, 0), rgb(1.0, 0.72, 0.14, 0), rgb(1.0, 0.14, 0.08, 0)};
         for (int k = 0; k < 3; k++) {
@@ -1289,7 +1290,6 @@ void sim_draw(int w, int h) {
         draw(v, g->blockLamp[block_aspect(sc, i, t)], p, false, DRAW_GLOW);
         if (nsigGlow < 16) { sigGlow[nsigGlow] = p; sigAsp[nsigGlow++] = block_aspect(sc, i, t); }
     }
-    if (NBOARDS < 0) speed_board_list();
     for (int i = 0; i < NBOARDS; i++) {                                     // the speed restrictions' boards
         const SpeedBoard& b = BOARDS[i];
         if (m_abs(b.s - t.s) > 1500) continue;
