@@ -77,7 +77,7 @@ LOOP_VIA = [(41.8674, -87.6267), (41.8796, -87.6261), (41.8857, -87.6300), (41.8
 # of None means "where our track crosses that latitude"
 MANUAL = {'Roosevelt': (41.8674, -87.6267), 'Adams/Wabash': (41.8796, -87.6261), 'Madison/Wabash': (41.8820, -87.6262),
           'Randolph/Wabash': (41.8846, -87.6262), 'State/Lake': (41.8857, -87.6278), 'Clark/Lake': (41.8857, -87.6312),
-          'Merchandise Mart': (41.8888, -87.6340), 'Grand': (41.8916, None)}
+          'Merchandise Mart': (41.88897, -87.63392), 'Grand': (41.8916, None)}      # (the Mart: the station's own place, north of North Water Street; it stood 40 m too far south, across the old stub's turnout)
 # Southbound they came down Wells Street and east along Van Buren Street: the other half of
 # the Loop, as a second line for trains going that way (the same places in the opposite order).
 LOOP_VIA_SB = [(41.8674, -87.6267), (41.8769, -87.6300), (41.8787, -87.6338), (41.8824, -87.6339), (41.8888, -87.6340)]

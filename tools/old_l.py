@@ -96,13 +96,20 @@ def metropolitan(runs, M, env):
     zc = proj(M['main_line_lat'], M['tower8'][1])[1]                       # the middle of the four tracks
     xw = proj(M['tower8'][0], M['west_end_lon'])[0]; xt = proj(M['tower8'][0], M['terminal_end_lon'])[0]
     def z_on(P0, d, x): return float(P0[1] + d[1] * (x - P0[0]) / d[0])
+    # the main line's own course west of the junction: level to the river bank, then as the atlas has it (a skew over the river,
+    # south a little to Canal Street, back north between Clinton and Jefferson Streets), eased
+    ml = np.array([proj(la, lo) for la, lo in M['main_line']]); ml = ml[np.argsort(ml[:, 0])]
+    gx = np.arange(xw - 60, xm + 60, 2.0); gz = np.interp(gx, np.concatenate([ml[:, 0], [xm - 34, xm + 60]]), np.concatenate([ml[:, 1], [zc, zc]]))
+    kz = np.exp(-0.5 * (np.arange(-30, 31) / 10.0) ** 2); kz /= kz.sum(); gz = np.convolve(np.concatenate([np.full(30, gz[0]), gz, np.full(30, gz[-1])]), kz, 'valid')
+    def bend(q):        # a track laid out along the junction's latitude, moved on to the main line's course
+        q = q.copy(); west = q[:, 0] < xm - 34; q[west, 1] += np.interp(q[west, 0], gx, gz) - zc; return q
     zS_vb = z_on(T_o, dE_o, xm); zN_vb = z_on(T_i, dE_i, xm)
     zS_m, zN_m = zc + 1.5 * g, zc + 0.5 * g
     R = min(29.0, ((zS_vb + zN_vb) / 2 - (zS_m + zN_m) / 2) / 2 - 0.4)
     trS = _rounded([T_o, (xm - g / 2, zS_vb), (xm - g / 2, zS_m), (xw, zS_m)], [R + g / 2, R - g / 2])
     # (the outbound track too runs straight in to the Loop, to the Inner track: inbound trains come over to it by the crossover west of the junction)
     trN = _rounded([T_i, (xm + g / 2, zN_vb), (xm + g / 2, zN_m), (xw, zN_m)], [R - g / 2, R + g / 2])
-    qS = _resample(trS, PITCH); qS[0] = T_o; qN = _resample(trN, PITCH); qN[0] = T_i
+    qS = bend(_resample(trS, PITCH)); qS[0] = T_o; qN = bend(_resample(trN, PITCH)); qN[0] = T_i
     b_n = int(np.linalg.norm(qN - B, axis=1).argmin()); B = qN[b_n]                        # the curve off Wells comes in at a point of that track
     curve = _hermite(A, tA, B, _unit(qN[b_n + 1] - qN[b_n]), max(8, int(r_eff * 1.6)))
     stubs = [np.array([(xt, zc - 0.5 * g), (xw, zc - 0.5 * g)]), np.array([(xt, zc - 1.5 * g), (xw, zc - 1.5 * g)])]
@@ -112,7 +119,7 @@ def metropolitan(runs, M, env):
     xo = np.array([qS[xo_a], qN[xo_b]])
     # heights: the structure follows the level of the street; over the river the banks' level carried across
     yT = float(runs[ri_out][1][t_o]); yA = float(runs[ri_in][1][a_i])
-    xs = np.arange(xw - 20, xt + 20, PITCH); cl = np.column_stack([xs, np.full(len(xs), zc)])
+    xs = np.arange(xw - 20, xt + 20, PITCH); cl = bend(np.column_stack([xs, np.full(len(xs), zc)]))
     gc = ground(cl); lon = np.array([unproj(p)[1] for p in cl]); wet = (lon > M['river_lon'][0]) & (lon < M['river_lon'][1])
     ok = ~np.isnan(gc) & ~wet; gc = np.interp(xs, xs[ok], gc[ok])
     prof = smooth(roll(roll(gc, 10, 25), 40, 50) + 6.4 - 0.55, 4.0)
@@ -131,7 +138,7 @@ def metropolitan(runs, M, env):
     qc = _resample(curve, PITCH); qc[0] = A; qc[-1] = B
     out.append([qc, np.linspace(yA, float(ys[1][b_n]), len(qc)), np.ones(len(qc), int), np.zeros(len(qc)), [True, True], [2, 2], [0.0, 0.0]])
     for p in stubs:
-        q = _resample(p, PITCH); run_of(q, f_main(q[:, 0]), [False, False], [False, True])
+        q = bend(_resample(p, PITCH)); run_of(q, f_main(q[:, 0]), [False, False], [False, True])
     qx = _resample(xo, PITCH); qx[0] = xo[0]; qx[-1] = xo[1]
     yx = np.linspace(float(ys[0][xo_a]), float(ys[1][xo_b]), len(qx))
     out.append([qx, yx, np.ones(len(qx), int), np.zeros(len(qx)), [True, True], [5, 5], [0.0, 0.0]])
@@ -153,9 +160,33 @@ def congress(C, env):
     print('old L, Congress stub: off the southbound track at s = %.0f, %.0f m to the bumpers' % (k * STEP, (n - 1) * PITCH))
     return [[pts, y, np.ones(n, int), np.ones(n), [True, False], [2, 2], [0.0, 0.0]]], {'leaves_s': k * STEP, 'end': list(unproj(pts[-1]))}
 
+def north_water(N, env):
+    """The North Water Street stub: a double-track turnout to the east off the main line on Wells Street, just north of the
+    river and south of the Merchandise Mart platforms, and two tracks over North Water Street (Carroll Avenue) to short of Clark."""
+    line, tracks, tan, right, rail_y, STEP, PITCH, proj, unproj = (env[k] for k in ('line', 'tracks', 'tan', 'right', 'rail_y', 'STEP', 'PITCH', 'proj', 'unproj'))
+    E = np.array([1.0, 0.0]); zc = proj(N['lat'], -87.634)[1]; xe = proj(N['lat'], N['end_lon'])[0]; g = N['tracks_apart']
+    k0 = int(10300 / STEP); k1 = int(10900 / STEP); out = []; where = []
+    # the northbound (east) track turns in to the south track of the stub, the southbound (west) track to the north one, across the northbound
+    for col, zt, r_want in ((None, zc + g / 2, N['radius']), (3, zc - g / 2, N['radius'] + g)):
+        best = None
+        for k in range(k0, k1):
+            p = line[k] + right[k] * (0.0 if col is None else tracks[k, col]); d = tan[k]
+            if abs(d[1]) < 0.5: continue
+            t = (zt - p[1]) / d[1]
+            if t <= 0: continue
+            th = math.acos(max(-1.0, min(1.0, float(d @ E)))); r = t / math.tan(th / 2)
+            if best is None or abs(r - r_want) < best[0]: best = (abs(r - r_want), k, p, p + d * t, r)
+        _, k, p, corner, r = best
+        q = _resample(_rounded([p, corner, (xe, zt)], [r]), PITCH); q[0] = p
+        out.append([q, np.full(len(q), float(rail_y[k])), np.ones(len(q), int), np.ones(len(q)), [True, False], [2, 2], [0.0, 0.0]]); where.append((k * STEP, r))
+    print('old L, North Water stub: off the northbound track at s = %.0f (%.1f m radius) and the southbound at s = %.0f (%.1f m); two tracks, %.0f m each'
+          % (where[0][0], where[0][1], where[1][0], where[1][1], len(out[0][0]) * PITCH))
+    return out, {'leaves_s': where[0][0], 'end': list(unproj(out[0][0][-1]))}
+
 def add(runs, env):
     D = json.load(open(os.path.join(env['ROOT'], 'data/old_l_1950.json')))
     new, info = metropolitan(runs, D['metropolitan'], env)
     new2, info2 = congress(D['congress'], env)
-    json.dump({'metropolitan': info, 'congress': info2}, open(os.path.join(env['ROOT'], 'build/old_l.json'), 'w'), indent=1)
-    return new + new2
+    new3, info3 = north_water(D['north_water'], env)
+    json.dump({'metropolitan': info, 'congress': info2, 'north_water': info3}, open(os.path.join(env['ROOT'], 'build/old_l.json'), 'w'), indent=1)
+    return new + new2 + new3

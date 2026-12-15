@@ -1413,3 +1413,27 @@ Not yet drawn: the North Water stub (it stood, unused, until 1963; its turnout l
 model's Merchandise Mart platform begins, the model's station being about 40 m too far south),
 the Kenwood and Stock Yards branches (both ran as shuttles from Indiana Avenue in 1950; the
 side-track builder does not yet reach south of 16th Street).
+
+## Old 'L' lines, second part (0.1.79)
+
+The research in `docs/OLD_L_1950.md` is now complete; its main source is the Sanborn atlas of
+Chicago corrected to April 1950, which draws the 'L' tracks to scale.
+
+- **North Water stub** drawn: a double-track turnout to the east off both main tracks on Wells
+  Street at 10,580 m (28.8 and 32.8 m radius; the southbound track's curve crosses the northbound
+  track), then two tracks over Carroll Avenue (41.8885) for 244 m to bumping posts at -87.6313,
+  above the North Western's track in the street. No trains use it: it had had none since 31 July
+  1949. Its platforms and North Water Tower are not drawn. The atlas puts the turnout 15-20 m
+  north of where it is drawn (+/- 10 m).
+- **Merchandise Mart station** moved 80 m north, to 10,705 m: it stood across the stub's
+  turnout. The atlas has the platforms ending at a footbridge just north of where the stub turns
+  off.
+- **Metropolitan main line** moved on to the atlas's course: level at 41.87757 from the junction
+  to the river bank, on a skew over the river to 41.87748, south a little to 41.87732 at Canal
+  Street, and back north between Clinton and Jefferson Streets to 41.87750. The Market Street leg
+  is at -87.63672, over the model's Wacker Drive (the atlas gives -87.63704, which in the model
+  is out over the river: today's bank).
+
+Still to draw: the Kenwood and Stock Yards branches (courses are in the research); the Wells
+Street Terminal's other two stubs, its platforms and the Chicago Aurora & Elgin's trains; the
+stations on the old lines; the Market Street stub is not wanted (taken down in 1948).

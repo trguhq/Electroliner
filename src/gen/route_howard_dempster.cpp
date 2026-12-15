@@ -126514,7 +126514,7 @@ static const RouteStop stops[] = {
   { "Madison/Wabash", 9265.0 },
   { "Randolph/Wabash", 9560.0 },
   { "Clark/Lake", 10035.0 },
-  { "Merchandise Mart", 10625.0 },
+  { "Merchandise Mart", 10705.0 },
   { "Grand", 10980.0 },
   { "Chicago", 11495.0 },
   { "Belmont", 17445.0 },

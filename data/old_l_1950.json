@@ -1,15 +1,16 @@
 {
-  "about": "Elevated lines that stood in 1950 and have since been taken down, where they came within the model. Places are read off the Illinois Historical Aerial Photography survey's 1938-39 Cook County photographs (data.isgs.illinois.edu, IL_Cook_1938_39) and today's street grid; services and dates are in docs/CTA_ROUTES_1950.md. What is ASSUMED is said in docs/DATA.md. tools/old_l.py turns this into track.",
+  "about": "Elevated lines that stood in 1950 and have since been taken down, where they came within the model. Places are from docs/OLD_L_1950.md (scaled off the Sanborn atlas of Chicago corrected to April 1950, checked against the 1938-39 Cook County air photographs) and today's street grid; services and dates are in docs/CTA_ROUTES_1950.md. What is ASSUMED is said in docs/DATA.md. tools/old_l.py turns this into track.",
   "metropolitan": {
     "name": "Metropolitan main line and its Loop connection",
     "tower8": [41.87686, -87.63373],
     "probe_van_buren": [41.87686, -87.63300],
     "probe_wells": [41.87760, -87.63373],
     "curve_radius": 27.4,
-    "market_street_lon": -87.63650,
-    "main_line_lat": 41.87750,
+    "market_street_lon": -87.63672,
+    "main_line_lat": 41.87757,
+    "main_line": [[41.87757, -87.63745], [41.87748, -87.63780], [41.87732, -87.63980], [41.87732, -87.64120], [41.87750, -87.64280], [41.87750, -87.64600]],
     "west_end_lon": -87.64520,
-    "terminal_end_lon": -87.63420,
+    "terminal_end_lon": -87.63400,
     "river_lon": [-87.63850, -87.63690],
     "crossover_west_of_curve": [14.0, 52.0]
   },
@@ -17,5 +18,12 @@
     "name": "Congress stub (the South Side Rapid Transit's first terminal; the North Shore's baggage station in 1950)",
     "leaves_at_lat": 41.87366,
     "end_lat": 41.87552
+  },
+  "north_water": {
+    "name": "North Water Street stub (no scheduled trains after 31 July 1949; stood until 1963)",
+    "lat": 41.88850,
+    "end_lon": -87.63130,
+    "radius": 27.4,
+    "tracks_apart": 3.9
   }
 }
