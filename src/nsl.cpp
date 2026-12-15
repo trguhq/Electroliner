@@ -209,7 +209,8 @@ static void car_meshes(int type, const char* number, Mesh& shell, Mesh& inside) 
         for (int k = 0; k < 10; k++) {
             double a0 = 2 * PI * k / 10, a1 = 2 * PI * (k + 1) / 10, r = 0.17, zc = e * (h + 0.02), zf = e * (h + 0.22), yc = BELT - 0.24;
             V3 p0 = {r * m_cos(a0), yc + r * m_sin(a0), zc}, p1 = {r * m_cos(a1), yc + r * m_sin(a1), zc}, q0 = p0, q1 = p1, cf = {0, yc, zf}; q0.z = q1.z = zf;
-            if (e > 0) { mb.quad(p0, p1, q1, q0, rgb(0.20, 0.20, 0.21)); mb.quad(cf, q0, q1, cf, rgb(0.86, 0.86, 0.80)); } else { mb.quad(p1, p0, q0, q1, rgb(0.20, 0.20, 0.21)); mb.quad(cf, q1, q0, cf, rgb(0.86, 0.86, 0.80)); }
+            const Col lens = rgb(0.17, 0.18, 0.20);       // unlit: dark glass over the reflector (the lit one at the head of the train is the glow drawn over it; a pale lens made the rear one look lit too)
+            if (e > 0) { mb.quad(p0, p1, q1, q0, rgb(0.20, 0.20, 0.21)); mb.quad(cf, q0, q1, cf, lens); } else { mb.quad(p1, p0, q0, q1, rgb(0.20, 0.20, 0.21)); mb.quad(cf, q1, q0, cf, lens); }
         }
         // the anticlimber: three ribs across the end below the floor, and the coupler under it
         for (int k = 0; k < 3; k++) bx(mb, V3{-1.12 + k * 0.03, SILL - 0.14 + k * 0.075, e > 0 ? h - 0.10 : -h - 0.12 - k * 0.0}, V3{1.12 - k * 0.03, SILL - 0.09 + k * 0.075, e > 0 ? h + 0.12 : -h + 0.10}, iron);
