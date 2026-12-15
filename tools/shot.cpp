@@ -252,6 +252,12 @@ int main(int argc, char** argv) {
     };
     // Grant Park from above the Wabash 'L': the eye over the station, the target out across the park
     struct Gp { const char* name; double at, camS, camR, camH, lookS, lookR, lookH; } gps[] = {
+        {"sv_wilson", 20510, -420, 0, 230, 260, 0, 0},
+        {"sv_north_chicago", 71440, -420, 0, 230, 260, 0, 0},
+        {"sv_waukegan", 73385, -420, 0, 230, 260, 0, 0},
+        {"sv_kenosha", 96885, -420, 0, 230, 260, 0, 0},
+        {"sv_racine", 114175, -420, 0, 230, 260, 0, 0},
+        {"sv_mke_south", 147780, -420, 0, 230, 260, 0, 0},
         {"gp1_grant_park_from_adams", 9140, -60, -40, 60, -60, 650, 0},
         {"gp2_grant_park_high", 9140, -60, -120, 260, -60, 520, 0},
         {"gp3_museums_from_roosevelt", 7730, -60, -40, 70, -260, 820, 0},

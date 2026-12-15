@@ -53,7 +53,9 @@ through a guess at the country as it stood about 1950.
   from photographs; traction, braking, resistance and gradient. A cab view from the
   motorman's seat.
 - Lineside: today's streets; buildings generated from footprints and kept only where
-  county records date them to 1952 or earlier, each with a confidence rating; grade
+  county records date them to 1952 or earlier, each with a confidence rating and tags
+  for what it rests on; ground that period air photographs show built up and today's
+  map leaves empty is filled with tagged stand-ins (`docs/PHOTO_SURVEY.md`); grade
   crossings with flashing lights and gates that work, and street traffic that stops
   for them; street bridges over the cut; guessed stations, including the local
   stations closed in 1948; block signals; street trees; third rail, overhead wire

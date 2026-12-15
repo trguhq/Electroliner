@@ -609,8 +609,11 @@ def urban_year(c):
     ys = sorted(y_ for y_, n_ in odd.items() if n_ % 2)
     return ys[0] if ys else None
 PHOTO = {}
-_photo_file = os.path.join(ROOT, 'build/wis/photo1951.csv')
-if os.path.exists(_photo_file):
+_photo_file = os.path.join(ROOT, 'build/wis/photo1951.csv'); _photo_new = os.path.join(ROOT, 'build/air/scores/mke1951.csv')
+if os.path.exists(_photo_new):                 # tools/photo_survey.py: the same question, better answered (95% and 99% right on plain blocks, against 89% and 80%)
+    for r_ in csv.DictReader(open(_photo_new)):
+        if not r_['year'] and r_['p_outline']: PHOTO[int(r_['id'])] = float(r_['p_outline'])
+elif os.path.exists(_photo_file):
     for r_ in csv.DictReader(open(_photo_file)):
         if not r_['assessor_year']: PHOTO[int(r_['osm_id'])] = float(r_['p_stood_1951'])
 wis_count = {}
@@ -682,7 +685,24 @@ def on_other_track(pts):
     return (near_alt.dist(pts) < 8.0) | (near_steel.dist(pts) < 7.0) | (near_track.dist(pts) < 5.5)
 _L_STATION_S = [float(v_[1] if isinstance(v_, (list, tuple)) else v_['s'] if isinstance(v_, dict) else v_) for v_ in meta.get('l_stations', [])] + [float(s_) for s_, k_, n_ in stations]
 import sources as SRC
-rows = []; blds = []
+# The photo survey's verdicts (tools/photo_survey.py): for each outline, how sure each period air
+# photograph is that a roof of that outline is on it, and that the ground at its middle is roofed.
+SURVEY = {}
+for _src in ('cook1938', 'lake1946', 'lake1961', 'kenosha1937'):
+    _f = os.path.join(ROOT, 'build/air/scores', _src + '.csv')
+    if os.path.exists(_f):
+        SURVEY[_src] = {int(r_['id']): (float(r_['p_outline']) if r_['p_outline'] else None, float(r_['p_ground']) if r_['p_ground'] else None, float(r_.get('later_share') or 0)) for r_ in csv.DictReader(open(_f))}
+def survey(src, wid):
+    v = SURVEY.get(src, {}).get(wid); return v if v else (None, None, 0.0)
+survey_count = {}
+# Racine from the Sanborn fire-insurance map of 1933 (tools/sanborn_racine.py): every building it colours within reach
+_sb = os.path.join(ROOT, 'data/sanborn_racine_1933.json'); SANBORN = []
+if os.path.exists(_sb):
+    for b_ in json.load(open(_sb))['buildings']: SANBORN.append((np.array([proj(*v) for v in b_['poly']]), b_['material'], b_['area']))
+_sb_c = np.array([q_[0].mean(0) for q_ in SANBORN]) if SANBORN else np.zeros((0, 2)); _sb_tree = cKDTree(_sb_c) if SANBORN else None
+def on_sanborn(c, area):
+    return _sb_tree is not None and len(_sb_tree.query_ball_point(c, max(7.0, math.sqrt(area) / 2 + 3.0))) > 0
+rows = []; blds = []; _cand_dump = []
 for w, c, s, d, onr in zip(cands, cen, bs, bd, brail):
     if d > reach_of(c, s) or onr or on_landmark(c): continue
     t = w['tags']; bt = t['building']
@@ -709,6 +729,7 @@ for w, c, s, d, onr in zip(cands, cen, bs, bd, brail):
     pdist, k = _parcel_tree.query(c); k = int(k); pdist = float(pdist)
     par = parcels[k] if pdist < 32 else None
     year = int(par['year_built']) if par and par['year_built'] else 0
+    pyear = year
     cls = par['class'] if par else ''
     stories = par['type_or_stories'] if par else ''
     typeKnown = False; levels = 0
@@ -737,15 +758,42 @@ for w, c, s, d, onr in zip(cands, cen, bs, bd, brail):
     rect = rectness(p)
     # confidence that this stands for a real building of about 1950 (5 is kept for hand-built models)
     why = ''; tag = SRC.OUTLINE_TODAY | (SRC.RECORD_TYPE if (par and (cls or stories or par.get('ext_wall'))) else 0)
-    if year and year <= CUTOFF_YEAR: conf = 4 if typeKnown and rect > 0.8 and typ in (HOUSE, FLAT, GARAGE) else 3; tag |= SRC.RECORD
+    lat_ = unproj(c[0], c[1])[0]
+    # the period photograph that covers this outline, the year it was flown, and its verdicts
+    ph_src = 'cook1938' if lat_ < 42.1535 else 'lake1946' if lat_ < 42.4925 else 'kenosha1937' if lat_ < 42.5880 else None
+    ph_year = {'cook1938': 1938, 'lake1946': 1946, 'kenosha1937': 1937}.get(ph_src, 0)
+    p_out, p_gnd, later_ = survey(ph_src, w['id']) if ph_src else (None, None, 0.0)
+    big = area > 1500
+    # 'seen' asks more where the outlines about it are nearly all later than the photograph (ground
+    # then open: a postwar subdivision), since one outline in twenty there is passed in error
+    seen = p_out is not None and p_out >= (0.85 if later_ >= 0.7 else 0.6 if big else 0.5) and (p_gnd or 0) >= 0.4; unseen = p_out is not None and p_out < 0.25
+    if ph_src == 'kenosha1937': seen = seen and p_out >= 0.7; unseen = p_out is not None and p_out < 0.15       # coarser photographs, right 87% of the time: asked for more
+    if year and year <= CUTOFF_YEAR:
+        conf = 4 if typeKnown and rect > 0.8 and typ in (HOUSE, FLAT, GARAGE) else 3; tag |= SRC.RECORD
+        if seen and year < ph_year: tag |= SRC.AIR
+        elif unseen and year < ph_year: survey_count['dated before the photograph, not found on it (kept: the record stands)'] = survey_count.get('dated before the photograph, not found on it (kept: the record stands)', 0) + 1
+    elif year and ph_year and p_out is not None and p_out >= (0.9 if later_ >= 0.7 else 0.6) and (p_gnd or 0) >= 0.5 and typ != GARAGE and 40 < area < 2500 and s > 10900:
+        # The record dates today's building after 1950, yet a roof of this very outline is on the
+        # photograph: the lot was built on, and much as now. Today's outline stands in for it.
+        why = 'stand-in: built %d by the record, but a roof of this outline is on the %d air photograph' % (year, ph_year)
+        conf, year, material = 1, 0, 0; levels = min(levels or 2, 4)
+        tag = SRC.OUTLINE_TODAY | SRC.AIR | SRC.INVENTED
+        survey_count['dated after 1950, its outline on the photograph: a stand-in'] = survey_count.get('dated after 1950, its outline on the photograph: a stand-in', 0) + 1
     elif year and 11000 < s < HOWARD and 40 < area < 2500 and typ != GARAGE and bt not in ('parking', 'garage', 'garages') and old_district(c):
         # The North Side was built up long before 1950: a lot rebuilt since, among older buildings,
         # held a building then. A flat or a small apartment block of the period stands on its
         # footprint (brick, three storeys, four at most), undated so it can be switched off.
         why = 'stand-in: North Side lot rebuilt in %d, a building of the period in its place' % year
+        _y = year
         conf, year, material = 1, 0, 0
         typ, levels = (FLAT, 3) if area < 450 else (APARTMENT, max(3, min(levels or 3, 4)))
         tag = SRC.OUTLINE_TODAY | SRC.DISTRICT | SRC.ASSUMED | SRC.INVENTED
+        if p_gnd is not None and (p_gnd >= 0.5 or (p_out or 0) >= 0.5):
+            tag = SRC.OUTLINE_TODAY | SRC.DISTRICT | SRC.AIR | SRC.INVENTED; why += '; the lot is roofed on the 1938 air photograph'
+            survey_count['North Side lot rebuilt since 1950: roofed on the photograph (kept)'] = survey_count.get('North Side lot rebuilt since 1950: roofed on the photograph (kept)', 0) + 1
+        elif p_gnd is not None and p_gnd < 0.3 and (p_out or 0) < 0.3:
+            conf, why = 0, 'dropped: built %d; the lot was open ground on the 1938 air photograph' % _y
+            survey_count['North Side lot rebuilt since 1950: open ground on the photograph (dropped)'] = survey_count.get('North Side lot rebuilt since 1950: open ground on the photograph (dropped)', 0) + 1
     elif year: conf = 0
     elif s > STATE_S:
         ph = PHOTO.get(w['id']); uy = None if ph is not None else urban_year(c)
@@ -753,11 +801,20 @@ for w, c, s, d, onr in zip(cands, cen, bs, bd, brail):
             if ph >= 0.65: conf, year, why = 2, 1951, 'kept: shows on the 1951 air photograph'; tag |= SRC.AIR
             elif ph >= 0.5: conf, why = 1, 'kept, undated: doubtful on the 1951 air photograph'; tag |= SRC.AIR
             else: conf, why = 0, 'dropped: not on the 1951 air photograph'
+        elif seen: conf, why = 2, 'kept: no year, a roof of this outline is on the %d air photograph' % ph_year; tag |= SRC.AIR; survey_count['no year: on the photograph (kept)'] = survey_count.get('no year: on the photograph (kept)', 0) + 1
+        elif on_sanborn(c, area): conf, why = 2, 'kept: no year, a building stands here on the 1933 fire-insurance map'; tag |= SRC.MAP; survey_count['no year: on the 1933 fire-insurance map of Racine (kept)'] = survey_count.get('no year: on the 1933 fire-insurance map of Racine (kept)', 0) + 1
         elif uy is not None and uy <= 1950: conf, why = (2 if area < 1500 else 1), 'kept, undated: district urban by %d' % uy; tag |= SRC.DISTRICT
         elif uy is not None: conf, why = 0, 'dropped: district became urban by %d' % uy
+        elif area < 1500 and unseen: conf, why = 0, 'dropped: no year, open country, not on the %d air photograph' % ph_year; survey_count['no year: not on the photograph (dropped)'] = survey_count.get('no year: not on the photograph (dropped)', 0) + 1
         elif area < 1500: conf, why = 1, 'kept, undated: open country, taken as a farmstead'; tag |= SRC.ASSUMED
         else: conf, why = 0, 'dropped: large, no year, open country'
         wis_count[why.split(':')[0] + (': ' + why.split(': ')[1].split(' by ')[0] if ': ' in why else '')] = wis_count.get(why.split(':')[0] + (': ' + why.split(': ')[1].split(' by ')[0] if ': ' in why else ''), 0) + 1
+    elif seen and s > 10900:
+        conf, why = 2, 'kept: no year, a roof of this outline is on the %d air photograph' % ph_year; tag |= SRC.AIR
+        survey_count['no year: on the photograph (kept)'] = survey_count.get('no year: on the photograph (kept)', 0) + 1
+    elif unseen and s > 10900:
+        conf, why = 0, 'dropped: no year, not on the %d air photograph' % ph_year
+        survey_count['no year: not on the photograph (dropped)'] = survey_count.get('no year: not on the photograph (dropped)', 0) + 1
     elif s < BUILT_UP_BEFORE_S: conf = 2 if typeKnown or bt != 'yes' else 1; tag |= SRC.DISTRICT
     elif s > NORTH_S0 and area < 1500 and old_district(c): conf = 2 if typeKnown or bt != 'yes' else 1; tag |= SRC.DISTRICT
     else: conf = 0
@@ -770,6 +827,7 @@ for w, c, s, d, onr in zip(cands, cen, bs, bd, brail):
     if conf and not year and GRANT_PARK_BOX[0] < lat < GRANT_PARK_BOX[2] and GRANT_PARK_BOX[1] < lon < GRANT_PARK_BOX[3]:
         conf, why = 0, 'dropped: in Grant Park or the Illinois Central yard, no year (park buildings of 1950 are modelled by hand)'
         rows[-1] = rows[-1][:8] + (0, why, '')
+    _cand_dump.append((w['id'], pyear, conf, tag, typ, p))
     if conf: blds.append((sec_of(s), typ, levels, material, conf, year, zlib.crc32(str(w['id']).encode()) & 0xffff, p, tag))
 for i_, sh_ in enumerate(YARDS50['sheds']):                                   # the yards' freight houses
     p = np.array([proj(*v) for v in sh_['poly']]); c = p.mean(0); s_ = float(locate(c)[0][0]); lat, lon = unproj(c[0], c[1])
@@ -782,17 +840,45 @@ RECON_CHI = json.load(open(_chi_s))['buildings'] if os.path.exists(_chi_s) else 
 _chi_l = os.path.join(ROOT, 'data/reconstructed_chi_loop.json')            # and the Loop (tools/build_loop_blocks.py)
 RECON_LOOP = json.load(open(_chi_l))['buildings'] if os.path.exists(_chi_l) else []
 _n_south = len(RECON_CHI); RECON_CHI = RECON_CHI + RECON_LOOP
+_sv = os.path.join(ROOT, 'data/reconstructed_survey.json')                  # and everywhere else a period photograph shows roofed ground the scene left empty (tools/build_photo_blocks.py)
+RECON_SURVEY = json.load(open(_sv))['buildings'] if os.path.exists(_sv) else []
+_n_loop = len(RECON_CHI); RECON_CHI = RECON_CHI + RECON_SURVEY
+_SV_YEAR = {'cook1938': 1938, 'lake1946': 1946, 'kenosha1937': 1937, 'mke1951': 1951}
 for i_, b_ in enumerate(RECON['buildings'] + RECON_CHI):
     p = np.array([proj(*v) for v in b_['poly']]); c = p.mean(0); s_, d_ = locate(c); s_, d_ = float(s_[0]), float(d_[0])
     edge_ = np.vstack([p + (np.roll(p, -1, axis=0) - p) * t_ for t_ in (0, 0.25, 0.5, 0.75)])
     if d_ > reach_of(c, s_) or on_landmark(c) or on_railway(edge_, 7.5).any() or on_other_track(edge_).any(): continue
-    typ = {'store': STORE, 'flat': FLAT, 'office': STORE, 'loft': STORE}.get(b_['type'], HOUSE); lat, lon = unproj(c[0], c[1]); _nrec += 1
+    typ = {'store': STORE, 'flat': FLAT, 'office': STORE, 'loft': STORE, 'apartment': APARTMENT, 'industrial': INDUSTRIAL, 'garage': GARAGE, 'civic': CIVIC}.get(b_['type'], HOUSE); lat, lon = unproj(c[0], c[1]); _nrec += 1
     rows.append((-(i_ + 1), '%.6f' % lat, '%.6f' % lon, '', '', TYPE_NAMES[typ], b_['levels'], int(poly_area(p)), 1,
                  'stand-in: ground cleared for a freeway, built up on the 1951 air photograph' if i_ < len(RECON['buildings']) else
                  ('stand-in: South Side, rebuilt since 1950, built up on the 1938 air photograph' if i_ < len(RECON['buildings']) + _n_south else
-                  'stand-in: the Loop, rebuilt since 1950, built up on the 1938 air photograph'), SRC.text(SRC.AIR | SRC.INVENTED)))
+                  'stand-in: the Loop, rebuilt since 1950, built up on the 1938 air photograph' if i_ < len(RECON['buildings']) + _n_loop else
+                  'stand-in: roofed ground on the %d air photograph, nothing of 1950 standing' % _SV_YEAR.get(b_.get('src'), 0)), SRC.text(SRC.AIR | SRC.INVENTED)))
     blds.append((sec_of(s_), typ, b_['levels'], 1 if typ == HOUSE else 0, 1, 1951, zlib.crc32(('recon %d' % i_).encode()) & 0xffff, p, SRC.AIR | SRC.INVENTED))
-print('stand-in buildings: %d (Milwaukee freeway ground %d, South Side %d offered)' % (_nrec, len(RECON['buildings']), len(RECON_CHI)))
+print('stand-in buildings: %d (Milwaukee freeway ground %d, South Side and Loop %d, photo survey %d offered)' % (_nrec, len(RECON['buildings']), _n_loop, len(RECON_SURVEY)))
+# Racine's buildings of 1933 that nothing kept stands for: gone since, or not on today's map. Their
+# outlines are the surveyors'; storeys are guessed from material and size (the sheets give them in figures not read).
+if SANBORN:
+    _kc = np.array([b[7].mean(0) for b in blds]); _kr = np.array([math.sqrt(poly_area(b[7])) / 2 + 4.0 for b in blds]); _kt = cKDTree(_kc); _nsb = 0
+    for i_, (p, mat_, ar_) in enumerate(SANBORN):
+        c = p.mean(0); s_, d_ = locate(c); s_, d_ = float(s_[0]), float(d_[0])
+        if any(np.linalg.norm(_kc[q_] - c) < _kr[q_] for q_ in _kt.query_ball_point(c, 45.0)): continue        # a kept building stands for it
+        edge_ = np.vstack([p + (np.roll(p, -1, axis=0) - p) * t_ for t_ in (0, 0.25, 0.5, 0.75)])
+        if d_ > reach_of(c, s_) or on_landmark(c) or on_railway(edge_, 7.5).any() or on_other_track(edge_).any(): continue
+        if mat_ == 'frame': typ, lev = (GARAGE, 1) if ar_ < 42 else (HOUSE, 1) if ar_ < 75 else (HOUSE, 2)
+        else: typ, lev = (INDUSTRIAL, 2) if ar_ >= 500 else (STORE, 2) if ar_ >= 120 else (GARAGE, 1) if ar_ < 42 else (HOUSE, 2)
+        lat, lon = unproj(c[0], c[1]); _nsb += 1; tg_ = SRC.MAP | SRC.OUTLINE_AIR
+        rows.append((-(200000 + i_), '%.6f' % lat, '%.6f' % lon, 1933, '', TYPE_NAMES[typ], lev, int(poly_area(p)), 2, 'kept: on the 1933 fire-insurance map of Racine (Sanborn), gone or unmapped today', SRC.text(tg_)))
+        blds.append((sec_of(s_), typ, lev, 1 if mat_ == 'frame' else 0, 2, 1933, zlib.crc32(('sanborn %d' % i_).encode()) & 0xffff, p, tg_))
+    print('Racine, Sanborn 1933: %d buildings on the map within reach, %d added (the rest stand today and are kept)' % (len(SANBORN), _nsb))
+print('photo survey verdicts applied:', sorted(survey_count.items(), key=lambda kv: -kv[1]))
+# every outline today's map offered within reach, kept or dropped, for tools/photo_survey.py: id, the
+# record's year, confidence (0: dropped), source tags, type, and the outline as latitude and longitude
+_n = np.cumsum([0] + [len(c_[5]) for c_ in _cand_dump]); _pts = np.vstack([c_[5] for c_ in _cand_dump])
+_pll = np.array([unproj(x_, z_) for x_, z_ in _pts])
+np.savez_compressed(os.path.join(ROOT, 'build/candidates.npz'), id=np.array([c_[0] for c_ in _cand_dump], np.int64), year=np.array([c_[1] for c_ in _cand_dump], np.int32),
+                    conf=np.array([c_[2] for c_ in _cand_dump], np.int8), tag=np.array([c_[3] for c_ in _cand_dump], np.int32), typ=np.array([c_[4] for c_ in _cand_dump], np.int8),
+                    first=_n.astype(np.int64), latlon=_pll.astype(np.float64))
 blds.sort(key=lambda b: b[0])
 # Side streets with nothing of 1950 standing along them are taken to be later than 1950 and are
 # left out (a subdivision's loops and courts on what was open country). Through roads stay.
@@ -806,6 +892,11 @@ _n0 = len(roads)
 def _runs_on(p):        # a road that simply runs off straight into the distance is likely an old one
     ln = np.linalg.norm(np.diff(p, axis=0), axis=1).sum(); ch = np.linalg.norm(p[-1] - p[0])
     return ch >= 450 and ch > 0.92 * ln
+# cemeteries and parks (kinds 0 and 1), for tools/photo_survey.py: ground known to hold lawns and trees, not roofs
+json.dump([[int(k_), [[round(float(v_), 6) for v_ in unproj(x_, z_)] for x_, z_ in q_]] for k_, q_ in areas if k_ in (0, 1) and len(q_) >= 3], open(os.path.join(ROOT, 'build/open_areas.json'), 'w'))
+# every street before that pruning, for tools/build_photo_blocks.py: a street dropped here for want of
+# buildings may have had them on the period photograph (the map lacks outlines for whole neighbourhoods)
+json.dump([[r[1], r[3], [[round(float(x), 1), round(float(z), 1)] for x, z in r[4]]] for r in roads if r[1] <= 3], open(os.path.join(ROOT, 'build/streets_all.json'), 'w'))
 roads = [r for r in roads if r[1] != 3 or r[0] <= sec_of(BUILT_UP_BEFORE_S) or _served(r[4]) or _runs_on(r[4])]
 print('side streets left out as later than 1950: %d of %d pieces' % (_n0 - len(roads), _n0))
 

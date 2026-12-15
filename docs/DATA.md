@@ -911,21 +911,25 @@ What its outline and look rest on:
 | `described` | massing built by hand from cited heights, storeys and descriptions (the landmarks) |
 | `invented` | a generic building of its period and district stands in: a **reconstruction** |
 
-Counts in this build (87,575 buildings from the map and the records, 193 landmarks):
+Counts after the photo survey (docs/PHOTO_SURVEY.md): 103,438 buildings and 193 landmarks.
 
 | tags | buildings | what they are |
 |---|---|---|
-| `record+outline-today+record-type` | 63,367 | standing today, dated 1950 or before by the assessor |
-| `air-photo+invented` | 10,378 | reconstructions on blocks the 1938 or 1951 air photograph shows built up (Milwaukee's freeway ground, the South Side, the Loop) |
-| `district+outline-today` (some with `record-type`) | 11,459 | standing today, no year on record, in a district built up by 1950 |
-| `district+assumed+outline-today+invented` | 1,291 | North Side lots rebuilt since 1950: a building of the period on today's outline; not checked against any photograph |
-| `assumed+outline-today` | 649 | Wisconsin, open country, no year: taken as farmsteads |
-| `air-photo+outline-today` (some with `record-type`) | 425 | Milwaukee County, no year, checked on the 1951 air photograph |
+| `record+outline-today+record-type` | 47,209 | standing today, dated 1950 or before by the assessor |
+| the same with `air-photo` | 16,158 | and seen on a period air photograph |
+| `air-photo+invented` | 25,280 | reconstructions on ground a period air photograph shows roofed |
+| `air-photo+outline-today+invented` | 2,213 | dated after 1950 by the record, yet a roof of the same outline is on the photograph: today's outline stands in |
+| `district+outline-today` (some with `record-type`) | 8,611 | standing today, no year on record, in a district built up by 1950, where no photograph settles it |
+| `air-photo+outline-today` (some with `record-type`) | 2,299 | no year on record, seen on a period air photograph |
+| `district+...+outline-today+invented` | 688 | North Side lots rebuilt since 1950: a building of the period on today's outline (272 of them roofed on the 1938 photograph) |
+| `assumed+outline-today` | 497 | Wisconsin, open country, no year: taken as farmsteads |
+| `period-map+outline-air-photo` | 457 | Racine, from the Sanborn map of 1933, with the surveyors' outlines |
+| `period-map+outline-today` (some with `record-type`) | 20 | Racine, no year, on the 1933 map |
 | `air-photo+outline-air-photo` | 6 | freight houses traced from the 1938 air photograph |
 
 - **Hiding by tag.** `World::hideSrc` is a mask of tags; a building carrying any of them is left
   out. `sim_hide_sources(mask)` and the page's `el_hide_sources(mask)` set it, ready for a settings
-  menu. For now the `N` key hides and shows the reconstructions (`invented`, 11,669 buildings);
+  menu. For now the `N` key hides and shows the reconstructions (`invented`, 28,181 buildings);
   `U` still hides the buildings with no year. Landmarks carry tags but are not hidden by the mask.
 - **Landmark tags are derived, not hand-entered.** Each landmark's data file lists its sources as
   web addresses and says what its position rests on; `tools/sources.py` reads those and tags by
