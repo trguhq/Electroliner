@@ -644,6 +644,55 @@ static void build_block_signals() {
     }
 }
 static double train_len() { return g->ctaCars ? g->ctaCars * (CTA_CAR_L + CTA_CAR_GAP) : g->coachCars ? g->coachCars * (NSL_CAR_L + NSL_CAR_GAP) : TRAIN_LENGTH; }      // the player's train
+// ---- speed limits ----
+// The most a train may run at each place: the limit of the stretch it is on, and less round a
+// curve. PROVISIONAL figures by stretch (docs/REFERENCES.md, "Speeds"); the curve restrictions are
+// worked out from the track's own radius, not taken from a timetable.
+struct Zone { double to; float fast, coach, cta; };       // up to this place (m from Howard), mph for the Electroliner, steel coaches, 'L' cars
+static const Zone ZONES[] = {
+    {-18250, 35, 35, 35},       // the South Side 'L' and the approach to the Loop
+    {-16650, 15, 15, 15},       // the Loop
+    {-15300, 25, 25, 25},       // Wells Street bridge, Merchandise Mart, to Chicago Avenue
+    {  -150, 45, 45, 45},       // the North Side 'L'
+    {   900, 25, 25, 25},       // Howard Street and its junctions
+    {  7900, 60, 60, 50},       // the Skokie line to Dempster Street
+    { 41400, 90, 80, 50},       // the Skokie Valley Route
+    { 42300, 45, 45, 45},       // North Chicago Junction
+    {118000, 80, 80, 50},       // Waukegan to Milwaukee's city limits
+    {119250, 45, 45, 45},       // private right-of-way into Milwaukee
+    {   1e9, 25, 25, 25},       // in the streets of Milwaukee
+};
+static double zone_limit(double s) {
+    double d = s - ROUTE_HOWARD; int k = 0;
+    while (d > ZONES[k].to) k++;
+    return (g->ctaCars ? ZONES[k].cta : g->coachCars ? ZONES[k].coach : ZONES[k].fast) * 0.44704;
+}
+// round a curve: what gives about 1.3 m/s2 sideways (cant and what a passenger will bear), in steps of 5 mph, never under 10
+static double curve_limit(const RouteData& rd, double s, int dir) {
+    Train a = {}; a.dir = dir; a.s = s;
+    V3 t0 = train_frame(a, rd, -30).t, t1 = train_frame(a, rd, 30).t;         // over 60 m: a kink in the surveyed line is no curve
+    double dx = t1.x - t0.x, dz = t1.z - t0.z, k = m_sqrt(dx * dx + dz * dz) / 60;
+    if (k < 1.0 / 2500) return 1e9;
+    double mph = m_sqrt(1.3 / k) / 0.44704;
+    return m_max(10.0, 5.0 * (int)(mph / 5)) * 0.44704;
+}
+static double limit_at(const RouteData& rd, double s, int dir) {
+    s = m_clamp(s, 20.0, route_length(rd) - 20);
+    return m_min(zone_limit(s), curve_limit(rd, s, dir));
+}
+// the limit over the whole train, and the next lower one ahead within 2 km (0: none) with the distance to it
+static void speed_limits(const RouteData& rd, const Train& t, double len, double& now, double& next, double& dist) {
+    now = 1e9;
+    for (double b = 0; b <= len; b += 8) now = m_min(now, limit_at(rd, t.s - t.dir * b, t.dir));
+    next = 0; dist = 0;
+    for (double a = 20; a < 2000; a += 20) {
+        double l = limit_at(rd, t.s + t.dir * a, t.dir);
+        if (l < now - 0.5) { next = l; dist = a; break; }             // the nearest: a lower one still beyond it is shown once this is reached
+    }
+}
+double sim_speed_limit() { return g->hud[HUD_LIMIT]; }
+double sim_limit_at(double s, int dir) { return limit_at(*g->world.route, s, dir); }
+
 // 0 green, 1 yellow, 2 red: red with the train in the block beyond, yellow with it in the block after
 static int block_aspect(const SceneData& sc, int i, const Train& t) {
     double lo = t.dir > 0 ? t.s - train_len() : t.s, hi = lo + train_len();                 // what the train occupies
@@ -881,6 +930,7 @@ void sim_step(double dt) {
     if (g->keyBrake) t.lever = m_max(t.lever - 0.7 * dt, -1);
     const RouteData& rd = *g->world.route;
     double before = t.s;
+    train_use(g->ctaCars ? TRAIN_CTA : g->coachCars ? TRAIN_COACHES : TRAIN_ELECTROLINER, g->ctaCars ? g->ctaCars : g->coachCars);
     for (double left = dt; left > 1e-9;) {              // fixed small steps keep the physics stable
         double h = left > 1.0 / 120 ? 1.0 / 120 : left;
         train_step(t, rd, h);
@@ -896,7 +946,6 @@ void sim_step(double dt) {
         g->loopTurned = true; g->turnS = g->loopB - Lc; t.s = g->turnS + (g->loopA - t.s); t.dir = 1; g->world.dir = 1;
     }
     if (g->loopTurned && t.dir > 0 && t.s - train_len() - 20 > g->loopB) g->loopTurned = false;
-    if (g->ctaCars && t.v > 22.4) t.v = 22.4;             // the 4000s' top speed: about 50 mph (ASSUMED)
     g->time += dt;
     g->clock += dt;
     if (g->clock >= 86400) { g->clock -= 86400; g->dayOfYear++; }
@@ -921,6 +970,11 @@ void sim_step(double dt) {
     H[HUD_GRADE] = (float)t.grade; H[HUD_LEVER] = (float)t.lever; H[HUD_ACCEL] = (float)t.accel;
     H[HUD_SECTIONS] = (float)g->world.loadedCount; H[HUD_CAMERA] = (float)g->camera;
     H[HUD_EMERGENCY] = t.emergency ? 1 : 0;
+    g->limitClock -= dt;
+    if (g->limitClock <= 0) {
+        double now, next, dist; speed_limits(rd, t, train_len(), now, next, dist);
+        H[HUD_LIMIT] = (float)now; H[HUD_LIMIT_NEXT] = (float)next; H[HUD_LIMIT_DIST] = (float)dist; g->limitClock = 0.2;
+    }
     // A stop counts when the train comes to a stand with its front within 25 m of the mark.
     double mark[MAX_STOPS]; int nmark = station_marks(mark);
     double next = -1;

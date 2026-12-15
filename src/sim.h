@@ -10,7 +10,7 @@ enum { KEY_POWER = 1, KEY_BRAKE = 2, KEY_EMERGENCY = 3, KEY_CAMERA = 4, KEY_RESE
 enum { CAM_CAB, CAM_CHASE, CAM_SIDE, CAM_FRONT, CAM_BROAD, CAM_HIGH, CAM_COACH, CAM_LOUNGE, CAM_COUNT };      // the last two are inside the train
 const int MAX_STOPS = 128;        // stations a run can start from or stop at
 enum { HUD_SPEED, HUD_S, HUD_LENGTH, HUD_GRADE, HUD_LEVER, HUD_ACCEL, HUD_SECTIONS, HUD_CAMERA,
-       HUD_NEXT_STOP, HUD_EMERGENCY, HUD_STOPPED_AT, HUD_STOPS_MADE, HUD_DEST, HUD_CLOCK, HUD_DIR, HUD_LIT, HUD_SIGNAL, HUD_SIGNAL_DIST, HUD_COUNT };      // SIGNAL: the next block signal ahead (0 green, 1 yellow, 2 red; -1 none within 3 km)
+       HUD_NEXT_STOP, HUD_EMERGENCY, HUD_STOPPED_AT, HUD_STOPS_MADE, HUD_DEST, HUD_CLOCK, HUD_DIR, HUD_LIT, HUD_SIGNAL, HUD_SIGNAL_DIST, HUD_LIMIT, HUD_LIMIT_NEXT, HUD_LIMIT_DIST, HUD_COUNT };      // SIGNAL: the next block signal ahead (0 green, 1 yellow, 2 red; -1 none within 3 km)
 
 // A grade crossing's protection: flashing lights, and gates that come down ahead of the train.
 struct Crossing { bool active; double since, gate; };     // gate: 0 raised .. 1 lowered
@@ -67,6 +67,7 @@ struct Sim {
     bool camCustom;                 // tools: eye and target given along the train, to the right of it, and above the rail
     double camS, camR, camH, lookS, lookH, lookR;     // lookR: the target this far to the right of the track
     float hud[HUD_COUNT];
+    double limitClock;              // until the speed limits are worked out again
 };
 extern "C" {
 void sim_init();
@@ -84,6 +85,8 @@ void sim_reset_camera();                     // back to the first camera, lookin
 void sim_look(double yaw, double pitch);     // free look, radians; (0, 0) looks where the camera points
 void sim_frame(double dt, int w, int h);
 const float* sim_hud();
+double sim_limit_at(double s, int dir);       // m/s: the limit at a place, for a train running that way
+double sim_speed_limit();        // m/s: the limit on the player's train where it is (from the last step)
 }
 Sim& sim_get();
 V3 sun_direction(int year, int dayOfYear, double clockSeconds, double dstHours);    // x east, y up, z south

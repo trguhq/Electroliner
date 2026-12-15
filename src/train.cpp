@@ -1,24 +1,37 @@
 #include "train.h"
 
+// The train being driven. PROVISIONAL figures: see docs/REFERENCES.md, "Speeds".
+static TrainSpec SPEC = {TRAIN_MASS, 10, 0.55, 3, BALANCE_SPEED, BASE_SPEED, ACCEL_MAX, BRAKE_SERVICE, BRAKE_EMERGENCY, TOP_SPEED};
+const TrainSpec& train_spec() { return SPEC; }
+void train_use(int kind, int cars) {
+    if (kind == TRAIN_COACHES)        // standard steel coaches: about 51 t each, loaded
+        SPEC = {COACH_MASS * cars, 4 * cars, 1.0, (double)(cars - 1), COACH_BALANCE, COACH_BASE, COACH_ACCEL, BRAKE_SERVICE, BRAKE_EMERGENCY, COACH_TOP};
+    else if (kind == TRAIN_CTA)       // 4000-series 'L' cars
+        SPEC = {CTA_MASS * cars, 4 * cars, 1.0, (double)(cars - 1), CTA_BALANCE, CTA_BASE, CTA_ACCEL, CTA_BRAKE, BRAKE_EMERGENCY, CTA_TOP};
+    else SPEC = {TRAIN_MASS, 10, 0.55, 3, BALANCE_SPEED, BASE_SPEED, ACCEL_MAX, BRAKE_SERVICE, BRAKE_EMERGENCY, TOP_SPEED};
+}
+
 // Davis-type resistance. ASSUMED coefficients: 1.3 lb/ton + 29 lb/axle journal and
-// rolling, 0.03 lb/ton/mph flange, and a streamlined-front air term.
+// rolling, 0.03 lb/ton/mph flange, and an air term for the front (streamlined: 0.55 of a
+// flat one) and for each body trailing it.
 double train_resistance(double v) {
     v = m_abs(v);
-    double tons = TRAIN_MASS / 907.2, mph = v / 0.44704, axles = 10;
-    double lb = 1.3 * tons + 29 * axles + 0.03 * tons * mph + 0.0024 * 100 * mph * mph * 0.55
-              + 0.00034 * 100 * mph * mph * 3 * 0.55;
+    double tons = SPEC.mass / 907.2, mph = v / 0.44704;
+    double lb = 1.3 * tons + 29 * SPEC.axles + 0.03 * tons * mph + 0.0024 * 100 * mph * mph * SPEC.front
+              + 0.00034 * 100 * mph * mph * SPEC.trail * SPEC.front;
     return lb * 4.448;
 }
-// Series motors without field shunting: full effort up to a base speed, then effort
-// falling as 1/v^2 (ASSUMED shape). The base speed is whatever makes effort meet
-// resistance at the published balancing speed.
-static double start_effort() { return TRAIN_MASS * ROT_INERTIA * ACCEL_MAX; }
-double train_base_speed() { return BALANCE_SPEED * m_sqrt(train_resistance(BALANCE_SPEED) / start_effort()); }
+// Series motors: full effort up to the base speed, then effort falling as a power of the
+// speed (ASSUMED shape), the power being whatever makes effort meet resistance at the
+// balancing speed: about 2 for these trains.
+static double start_effort() { return SPEC.mass * ROT_INERTIA * SPEC.accel; }
+double train_base_speed() { return SPEC.base; }
 double train_tractive(double v, double lever) {
     if (lever <= 0) return 0;
-    double vb = train_base_speed();
     v = m_abs(v);
-    return lever * start_effort() * (v > vb ? vb * vb / (v * v) : 1);
+    if (v <= SPEC.base) return lever * start_effort();
+    double n = m_log(start_effort() / train_resistance(SPEC.balance)) / m_log(SPEC.balance / SPEC.base);
+    return lever * start_effort() * m_exp(-n * m_log(v / SPEC.base));
 }
 
 Frame train_frame(const Train& t, const RouteData& rd, double behind) {
@@ -35,9 +48,9 @@ void train_step(Train& t, const RouteData& rd, double dt) {
     for (int i = 0; i < TRAIN_TRUCKS; i++) g += train_frame(t, rd, TRUCK_POS[i]).t.y;
     g /= TRAIN_TRUCKS;
     t.grade = g;
-    double m = TRAIN_MASS * ROT_INERTIA;
-    double drive = train_tractive(t.v, t.lever) - TRAIN_MASS * 9.81 * g;
-    double brake = t.emergency ? TRAIN_MASS * BRAKE_EMERGENCY : t.lever < 0 ? -t.lever * TRAIN_MASS * BRAKE_SERVICE : 0;
+    double m = SPEC.mass * ROT_INERTIA;
+    double drive = train_tractive(t.v, t.lever) - SPEC.mass * 9.81 * g;
+    double brake = t.emergency ? SPEC.mass * SPEC.emergency : t.lever < 0 ? -t.lever * SPEC.mass * SPEC.brake : 0;
     double resist = train_resistance(t.v) + brake;
     double a;
     if (t.v == 0 && m_abs(drive) <= resist) a = 0;                 // held at a stand
@@ -46,6 +59,7 @@ void train_step(Train& t, const RouteData& rd, double dt) {
         a = (drive - dir * resist) / m;
         double nv = t.v + a * dt;
         if (t.v != 0 && nv * t.v < 0) nv = 0;                      // resistance stops, never reverses
+        if (nv > SPEC.top) nv = SPEC.top; if (nv < -SPEC.top) nv = -SPEC.top;      // the motors' limit: no faster, even downhill
         t.v = nv;
     }
     t.accel = a;

@@ -479,8 +479,11 @@ const VQ = '?v=' + (new URL(document.currentScript.src).searchParams.get('v') ||
 
   const CAMS = ['cab', 'behind', 'lineside', 'front', 'broadside', 'overhead', 'front seat', 'tavern-lounge'];
   const hud = () => {
-    views(); const h = f32.subarray(wasm.el_hud() >> 2, (wasm.el_hud() >> 2) + 18);
-    $('mph').textContent = Math.round(Math.abs(h[0]) / 0.44704);
+    views(); const h = f32.subarray(wasm.el_hud() >> 2, (wasm.el_hud() >> 2) + 21);
+    const mph = Math.abs(h[0]) / 0.44704, lim = h[18] / 0.44704;
+    $('mph').textContent = Math.round(mph);
+    $('mph').style.color = lim > 0 && mph > lim + 3 ? '#ff5a3c' : '';
+    $('limit').textContent = lim > 0 ? 'limit ' + Math.round(lim) + (h[19] > 0 ? ' · ' + Math.round(h[19] / 0.44704) + ' in ' + (h[20] / 1609.344).toFixed(2) + ' mi' : '') : '';
     const lever = h[4];
     $('state').textContent = h[9] ? 'EMERGENCY' : lever > 0.01 ? 'power ' + Math.round(lever * 100) + '%' : lever < -0.01 ? 'brake ' + Math.round(-lever * 100) + '%' : 'coasting';
     const bar = $('leverbar');

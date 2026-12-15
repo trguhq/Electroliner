@@ -248,3 +248,21 @@ has gates and flashers of one pattern.
 - W. R. Marston, "Unclogging Chicago's Arterial Streets", *Commerce* 58:8, Sep 1961 (signals at
   quarter-mile points: the later practice). https://archive.org/details/commerce-magazine_1961-09_58_8_0
 - City of Chicago Office of Inspector General, *CDOT Traffic Signal Planning Audit*, 2020 (2,834).
+
+## Speeds (15 December 2026: PROVISIONAL, research in progress)
+
+Each kind of train the player can drive has its own performance (`TrainSpec` in `src/train.h`):
+mass, balancing speed on level tangent track, the speed up to which full starting effort is held,
+starting acceleration, service and emergency braking, and a top speed it is never let exceed.
+The HUD shows the speed limit where the train is and the next lower one ahead; the speed turns
+red more than 3 mph over it. Nothing enforces it.
+
+- The limit is the lower of the stretch's limit (`ZONES` in `src/sim.cpp`) and a curve
+  restriction worked out from the track's own radius (about 1.3 m/s2 sideways, in steps of
+  5 mph, never under 10). The curve restrictions are computed, not taken from a timetable.
+- PROVISIONAL figures, to be replaced by sourced ones: Electroliner balancing speed 78 mph
+  (CERA, full load, no field shunting), never over 110 mph; steel coaches 75 mph, never over 85;
+  CTA 4000-series 45 mph, never over 50. Limits by stretch: 35 mph south of the Loop, 15 round
+  it, 25 to Chicago Avenue, 45 on the North Side 'L', 25 through Howard, 60 to Dempster Street,
+  90 (Electroliner) or 80 on the Skokie Valley Route, 45 through North Chicago Junction, 80 on
+  to Milwaukee, 45 on the private right-of-way into the city and 25 in its streets.

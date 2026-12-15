@@ -289,6 +289,8 @@ int main(int argc, char** argv) {
         {"mk2_downtown_from_viaduct", 150200, -60, -20, 30, 500, 500, 30},
         {"mk3_downtown_from_harrison", 146300, -60, 0, 90, 4200, 300, 40},
         {"mk4_harrison_down", 146300, -200, 0, 320, 100, 0, 0},
+        {"sr1_5th_low", 147000, -40, 9, 7, 60, 0, 0}, {"sr7_mitchell_x", 147810, -45, 12, 14, 10, 0, 0}, {"sr8_harrison_start", 146180, -70, 8, 12, 30, 0, 0}, {"sr9_link_south", 148400, -60, 6, 14, 40, -10, 0}, {"sr10_link_north", 148690, 70, -6, 14, -30, 8, 0}, {"sr11_viaduct_start", 149537, -60, 9, 10, 40, 0, 0}, {"sr12_viaduct_end", 150115, -70, -9, 12, 60, 0, 0}, {"sr2_row_top", 148550, 1, 0, 170, -1, 0, 0}, {"sr3_6th_low", 149100, -40, -9, 7, 60, 0, 0}, {"sr4_viaduct_low", 149900, -50, 10, 9, 60, 0, 1},
+        {"sr5_5th_top", 147000, 1, 0, 60, -1, 0, 0}, {"sr6_viaduct_side", 149900, 0, 120, 25, 0, 0, 0},
         {"mk6_corridor_north_from_lincoln", 147300, 100, 120, 130, -900, 80, 0},
         {"mk7_corridor_at_mitchell_down", 147810, 60, 70, 360, 20, 70, 0},
         {"mk8_corridor_north_from_national", 148900, 100, -60, 140, -800, -150, 0},
@@ -429,6 +431,20 @@ int main(int argc, char** argv) {
                    world_ground(rd, q[0], q[1]), world_ground(rd, q[road.n * 2 - 2], q[road.n * 2 - 1]), lo,
                    world_ground(rd, q[0] - dx * 30, q[1] - dz * 30), world_ground(rd, q[road.n * 2 - 2] + dx * 30, q[road.n * 2 - 1] + dz * 30),
                    world_ground(rd, q[0] - dx * 60, q[1] - dz * 60), world_ground(rd, q[road.n * 2 - 2] + dx * 60, q[road.n * 2 - 1] + dz * 60));
+        }
+        return 0;
+    }
+    if (getenv("LIMITS")) {      // the speed limit along the line, both ways: each change, in miles and mph; then how fast each train gets
+        sim_configure(0, 3, 1950, 157, 9 * 3600, 1);
+        for (int dir = 1; dir >= -1; dir -= 2) {
+            double last = -1, L = route_length(*s.world.route); printf("%s:", dir > 0 ? "north" : "south");
+            for (double x = 40; x < L - 40; x += 20) { double l = sim_limit_at(x, dir); if (l != last) { printf(" %.2f:%.0f", x / 1609.344, l / 0.44704); last = l; } }
+            printf("\n");
+        }
+        for (int kind = 0; kind < 3; kind++) {
+            train_use(kind, kind == 2 ? 6 : 4); Train t = {}; t.lever = 1; double v = 0, tm = 0, t30 = 0, t60 = 0;
+            for (; tm < 900; tm += 0.05) { double a = (train_tractive(v, 1) - train_resistance(v)) / (train_spec().mass * ROT_INERTIA); v += a * 0.05; if (!t30 && v > 30 * 0.44704) t30 = tm; if (!t60 && v > 60 * 0.44704) t60 = tm; }
+            printf("kind %d: level balance %.1f mph (cap %.0f), 0-30 in %.0f s, 0-60 in %.0f s, base speed %.0f mph, peak %.0f kW\n", kind, v / 0.44704, train_spec().top / 0.44704, t30, t60, train_base_speed() / 0.44704, train_tractive(train_base_speed(), 1) * train_base_speed() / 1e3);
         }
         return 0;
     }

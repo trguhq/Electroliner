@@ -251,7 +251,7 @@ print('divided roads made two-lane: %d carriageways kept on the centre line, %d 
 for w in ways.values():
     if id(w) in _dual_mid: w['xz'] = _dual_mid[id(w)]; w['tags'] = dict(w['tags'], oneway='no')
 roads = []          # (section, kind, flags, width, points)
-road_ways = []; on_roadbed = 0
+road_ways = []; on_roadbed = 0; with_track = 0
 _whole = {}; _way_pts = {}       # each road piece's whole way, and each way's points and name: the pruning below judges a road by its whole length
 for w in ways.values():
     t = w['tags']; hw = t.get('highway')
@@ -294,7 +294,15 @@ for w in ways.values():
             # lying along it, not crossing it: the part on the roadbed runs 40 m or more down the line
             # (a street's short bridge over the track is mostly within 8 m of it too, but across it)
             if _on.mean() > 0.6 and _ss[_on].max() - _ss[_on].min() > 40: on_roadbed += 1; continue
-        roads.append((sec_of(ps[0]), kind, flags, width, p)); _whole[id(p)] = id(w)
+        # In Milwaukee the track lies in the street: that street (South 5th, South 6th, the viaduct) is
+        # drawn with the track as one piece (src/world.cpp, build_street). Its pieces stay in the list
+        # for their traffic and junctions, flagged 4 (ROAD_WITH_TRACK), and are not drawn as roads.
+        fl_ = flags
+        if kind <= 3 and meta['street0'] - 60 < ps[0] < meta['street0'] + 4150 and pd[0] < 14:
+            _ss, _dd = locate(np.vstack([p[i_] + (p[i_ + 1] - p[i_]) * t_ for i_ in range(len(p) - 1) for t_ in (0, 0.5)] + [p[-1]]))
+            _on = _dd < 10.0
+            if _on.mean() > 0.6 and _ss[_on].max() - _ss[_on].min() > 0.6 * np.linalg.norm(np.diff(p, axis=0), axis=1).sum() and not (meta['street0'] + 2215 < ps[0] < meta['street0'] + 2500): fl_ |= 4; with_track += 1
+        roads.append((sec_of(ps[0]), kind, fl_, width, p)); _whole[id(p)] = id(w)
     _way_pts[id(w)] = (pts, w['tags'].get('name', ''))
 # the drives and walks of a cemetery or a park: narrow gravel, no kerbs, lamps or traffic
 _pw = [w for w in ways.values() if w['tags'].get('highway') in ('service', 'footway', 'path', 'track') and len(w['xz']) >= 2]
@@ -1323,6 +1331,7 @@ json.dump({'line': [[round(float(x), 1), round(float(z), 1)] for x, z in line], 
            'origin': [meta['lat0'], meta['lon0']]},
           open(os.path.join(ROOT, 'build/scene_map.json'), 'w'))
 print('roads: %d pieces, %.0f km' % (len(roads), sum(np.linalg.norm(np.diff(r[4], axis=0), axis=1).sum() for r in roads) / 1000))
+print('street pieces drawn with the track in Milwaukee: %d' % with_track)
 print('crossings:', [(round(c[0]), c[3], c[2]) for c in cross])
 print('areas:', len(areas), 'cemeteries', sum(1 for a in areas if a[0] == 0)); print('stones:', len(stones)); print('trees:', len(trees)); print('towers:', len(towers))
 print('streets over the track:', [(round(o[0]), o[3]) for o in overs])

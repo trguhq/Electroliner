@@ -14,6 +14,10 @@ const int TRAIN_TRUCKS = 5;                 // SOURCE four articulated bodies on
 // pixel). The three inner trucks sit under the articulation joints.
 const double TRUCK_POS[TRAIN_TRUCKS] = {3.60, 13.50, 23.675, 33.85, 43.75};
 const double BALANCE_SPEED = 78 * 0.44704;  // SOURCE CERA: about 78 mph, full load, level tangent track
+const double TOP_SPEED = 110 * 0.44704;     // PROVISIONAL
+const double BASE_SPEED = 30 * 0.44704;     // ASSUMED
+const double COACH_MASS = 51000, COACH_BALANCE = 75 * 0.44704, COACH_BASE = 28 * 0.44704, COACH_ACCEL = 0.60, COACH_TOP = 85 * 0.44704;      // PROVISIONAL
+const double CTA_MASS = 38000, CTA_BALANCE = 45 * 0.44704, CTA_BASE = 18 * 0.44704, CTA_ACCEL = 0.67, CTA_BRAKE = 0.90, CTA_TOP = 50 * 0.44704;   // PROVISIONAL
 const double ACCEL_MAX = 0.67;              // ASSUMED 1.5 mph/s starting acceleration
 const double BRAKE_SERVICE = 0.90;          // ASSUMED 2.0 mph/s full service
 const double BRAKE_EMERGENCY = 1.35;        // ASSUMED 3.0 mph/s
@@ -26,6 +30,21 @@ struct Train {
     bool emergency;
     double accel, grade;    // last step, for display
 };
+// What the train being driven can do. The Electroliner's is the default; a train of steel coaches
+// or of CTA cars is set with train_use() (figures and their sources: docs/REFERENCES.md, "Speeds").
+enum { TRAIN_ELECTROLINER, TRAIN_COACHES, TRAIN_CTA };
+struct TrainSpec {
+    double mass;            // kg, loaded
+    int axles;
+    double front, trail;    // air resistance: the front's shape factor, and how many bodies trail it
+    double balance;         // m/s: where full power meets resistance on level tangent track
+    double base;            // m/s: full starting effort is held up to here (the last resistance notch), then falls away
+    double accel;           // m/s2 starting
+    double brake, emergency;// m/s2
+    double top;             // m/s: the most it is let run (motors, gearing); downhill it goes no faster
+};
+const TrainSpec& train_spec();
+void train_use(int kind, int cars);
 double train_resistance(double v);                  // N, level tangent track
 double train_base_speed();                          // m/s: full starting effort is held up to here
 double train_tractive(double v, double lever);      // N

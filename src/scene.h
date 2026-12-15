@@ -3,7 +3,7 @@
 #pragma once
 #include "base.h"
 
-enum { ROAD_BRIDGE = 1, ROAD_TUNNEL = 2 };
+enum { ROAD_BRIDGE = 1, ROAD_TUNNEL = 2, ROAD_WITH_TRACK = 4 };     // 4: the street the track lies in (Milwaukee): not drawn as a road, kept for its traffic
 enum { ROAD_WATER = 4, ROAD_PATH = 5, ROAD_TRACK = 6 };       // 6: a cinder running track;       // 5: a gravel drive or walk in a cemetery or a park;       // kind 0 primary .. 3 residential; 4 is a watercourse, drawn the same way
 struct SceneRoad { int first, n; float width; unsigned char kind, flags; };
 enum { B_HOUSE, B_FLAT, B_APARTMENT, B_STORE, B_INDUSTRIAL, B_GARAGE, B_CIVIC };

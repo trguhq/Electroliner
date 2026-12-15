@@ -80,6 +80,21 @@ const double FORM_DROP = 0.55;                              // top of rail down 
 // stands clear of the street's own surface, drawn 0.13-0.15 m up), not a ballast's depth below it.
 static double street_weight(double s) { return m_clamp((s - ROUTE_STREET0 + 60) / 120, 0, 1); }
 static double form_drop(double s) { double k = street_weight(s); return FORM_DROP * (1 - k) + 0.24 * k; }
+// Milwaukee, about 1950: where the two tracks lay in the middle of a street, and how wide it was.
+// From Harrison Avenue up South 5th Street to Greenfield Avenue (brick, about 46 ft kerb to kerb,
+// parking at both kerbs); a block of private right-of-way across to South 6th Street at Scott
+// Street (ballasted: not a street run); 6th Street to the viaduct (asphalt, the tracks in a
+// concrete strip, about 51 ft); and the 6th Street viaduct (concrete, four lanes, the tracks in
+// the inner two). Sources and what is ASSUMED: docs/DATA.md, "Milwaukee: track in the street".
+struct StreetRun { double a, b, half; int pave; };        // metres beyond ROUTE_STREET0; half the width kerb to kerb; 0 brick, 1 asphalt, 2 the viaduct
+static const StreetRun STREET_RUNS[] = {{-20, 2215, 7.0, 0}, {2500, 3355, 7.8, 1}, {3355, 4115, 6.2, 2}};
+static const double STREET_LINK_A = 2215, STREET_LINK_B = 2500;      // the private right-of-way between them
+static const StreetRun* street_run(double s) {
+    double d = s - ROUTE_STREET0;
+    for (const StreetRun& r : STREET_RUNS) if (d >= r.a && d < r.b) return &r;
+    return nullptr;
+}
+static double lat_street(const RouteData& rd, double s) { return route_southbound(rd, s) * 0.5; }      // the street's centre line: midway between the tracks
 const double RAIL_H = 0.17, TIE_H = 0.18;
 
 // The strip of detailed ground that follows the track. Columns across it: the wide
@@ -347,15 +362,24 @@ static void build_terrain(MeshBuilder& mb, const RouteData& rd, V3 anchor, doubl
     el_free(P);
 }
 
+static void build_track_range(MeshBuilder& mb, const RouteData& rd, V3 anchor, double s0, double s1, LatFn latf, int seed);
+// A section's track, in the stretches it falls into: ballasted, or (Milwaukee) laid in the paving.
 static void build_track(MeshBuilder& mb, const RouteData& rd, V3 anchor, double s0, LatFn latf, int seed) {
-    double s1 = s0 + SECTION_LEN, lat = 0;
-    if (latf && latf(rd, s0) >= TRACK_ABSENT && latf(rd, s1) >= TRACK_ABSENT && latf(rd, (s0 + s1) / 2) >= TRACK_ABSENT) return;
+    const double cut[] = {ROUTE_STREET0 - 20, ROUTE_STREET0 + STREET_LINK_A, ROUTE_STREET0 + STREET_LINK_B, ROUTE_STREET0 + STREET_RUNS[2].b};
+    double a = s0, end = s0 + SECTION_LEN;
+    for (double c : cut) if (c > a + 1 && c < end - 1) { build_track_range(mb, rd, anchor, a, c, latf, seed); a = c; }
+    build_track_range(mb, rd, anchor, a, end, latf, seed);
+}
+static void build_track_range(MeshBuilder& mb, const RouteData& rd, V3 anchor, double s0, double s1, LatFn latf, int seed) {
+    double lat = 0, sm = (s0 + s1) / 2;
+    if (latf && latf(rd, s0) >= TRACK_ABSENT && latf(rd, s1) >= TRACK_ABSENT && latf(rd, sm) >= TRACK_ABSENT) return;
     SWEEP_LAT = latf;
-    if (street_weight(s0 + SECTION_LEN / 2) > 0.5) {          // track in the street: paving up to the rail heads, the heads and the flangeways showing
+    bool link = sm > ROUTE_STREET0 + STREET_LINK_A && sm < ROUTE_STREET0 + STREET_LINK_B;
+    if (sm > ROUTE_STREET0 - 20 && !link) {          // track in the street: paving up to the rail heads, the heads and the flangeways showing
         Col pave = rgb(0.36, 0.36, 0.37), groove = rgb(0.20, 0.19, 0.18), head = rgb(0.56, 0.57, 0.60);
         ProfPt slab[] = {{-2.45, -0.26, pave}, {-2.1, -0.015, pave}, {2.1, -0.015, pave}, {2.45, -0.26, pave}};
-        sweep(mb, rd, anchor, s0, s1, 5, lat, slab, 4, false, 0, 0);
-        if (route_bridge_weight(rd, s0 + SECTION_LEN / 2, 0) > 0) {
+        if (!street_run(sm)) sweep(mb, rd, anchor, s0, s1, 5, lat, slab, 4, false, 0, 0);       // in a street run the whole street is one piece (build_street)
+        if (route_bridge_weight(rd, sm, 0) > 0) {
             Col steel = rgb(0.20, 0.21, 0.22), steelLo = rgb(0.14, 0.15, 0.16);
             ProfPt deck[] = {{-2.2, -1.9, steelLo}, {-2.2, -0.12, steel}, {2.2, -0.12, steel}, {2.2, -1.9, steelLo}};
             sweep(mb, rd, anchor, s0, s1, 5, lat, deck, 4, false, 0.05, 2);
@@ -792,6 +816,7 @@ static void build_roads(MeshBuilder& mb, MeshBuilder& lt, const World& w, int id
         bool bridge = false, overTrack = false;
         if (!road_points(w, road, pts, drop, bridge, overTrack)) continue;
         if (road.kind == ROAD_WATER) continue;                              // water is drawn from its outline (build_water)
+        if (road.flags & ROAD_WITH_TRACK) continue;                         // the street the track lies in: drawn with the track (build_street); kept here for its traffic
         if (road.kind == ROAD_TRACK) { ribbon(mb, pts.d, pts.n, road.width, 0.07, snowed(rgb(0.44, 0.31, 0.26), 0.6), anchor, nullptr, false, Col{}); continue; }
         if (road.kind == ROAD_PATH) { ribbon(mb, pts.d, pts.n, road.width, 0.07, snowed(rgb(0.55, 0.52, 0.45), 0.6), anchor, nullptr, false, Col{}); continue; }
         double h = hash2(r, 5);
@@ -1069,7 +1094,7 @@ static void wire_supports(const RouteData& rd) {
         double k = 0;                                                    // the sharpest curve the next span could cover
         for (double d = 0; d <= WIRE_SPAN; d += 7.5) k = m_max(k, route_curvature(rd, s + d));
         double L = k > 1e-6 ? m_sqrt(8 * WIRE_MIDDLE / k) : WIRE_SPAN;
-        s += m_clamp(L, WIRE_SPAN_MIN, WIRE_SPAN);
+        s += m_clamp(L, WIRE_SPAN_MIN, street_run(s) ? 30.0 : WIRE_SPAN);      // in the street the span-wire poles stood about 100 ft apart
     }
 }
 static int wire_index(double s) {          // the first support at or beyond s (NWIRE if none)
@@ -1143,6 +1168,10 @@ static void build_fixtures(MeshBuilder& mb, const RouteData& rd, V3 anchor, doub
         for (int k = wire_index(s0); k < NWIRE && WIRE_S[k] < s1; k++) {
             double s = WIRE_S[k];
             Frame f = route_frame(rd, s);
+            if (street_run(s) && k > 0) {       // in the street: one wire over each track, hung straight from the span wires (no messenger); poles and spans are drawn with the street
+                for (int tr = 0; tr < 2; tr++) wire(mb, wire_at_support(rd, k - 1, tr) - anchor, wire_at_support(rd, k, tr) - anchor, 0.016, copper);
+                continue;
+            }
             double latR = 3.6, latL = route_left(rd, s) - 3.6, sb = route_southbound(rd, s);
             const double posts[2] = {latR, latL};
             int ntr = m_abs(sb) > 0.5 ? 2 : 1;
@@ -1306,10 +1335,12 @@ static void build_fixtures(MeshBuilder& mb, const RouteData& rd, V3 anchor, doub
                 if (sw > 0 && m_abs(s - sw) < 19.0) continue;                      // the truss spans the water: no bents there
                 Frame f = route_frame(rd, s);
                 double left = route_left(rd, s), under = f.p.y - 2.0;
-                int nc = 2 + (int)(-left / 7.5);
-                beam(mb, f.p + f.r * (left - 2.4) - anchor + V3{0, -2.45, 0}, f.p + f.r * 2.4 - anchor + V3{0, -2.45, 0}, 0.9, 0.42, lsteel);
+                const StreetRun* road = street_run(s);                             // Milwaukee's 6th Street viaduct: the bents as wide as the roadway and its walks
+                double bl = road ? lat_street(rd, s) - road->half - 1.6 : left - 2.4, br = road ? lat_street(rd, s) + road->half + 1.6 : 2.4;
+                int nc = road ? 4 : 2 + (int)(-left / 7.5);
+                beam(mb, f.p + f.r * bl - anchor + V3{0, -2.45, 0}, f.p + f.r * br - anchor + V3{0, -2.45, 0}, 0.9, 0.42, lsteel);
                 for (int c = 0; c < nc; c++) {
-                    double lat = 1.7 + (left - 3.4) * c / (nc - 1);
+                    double lat = br - 0.7 + (bl - br + 1.4) * c / (nc - 1);
                     V3 b = f.p + f.r * lat; b.y = strip_height(rd, s, lat) - 0.6;
                     post(mb, b - anchor, under - 0.4 - b.y, 0.40, lsteel);
                     for (int sd = -1; sd <= 1; sd += 2) {
@@ -1323,7 +1354,7 @@ static void build_fixtures(MeshBuilder& mb, const RouteData& rd, V3 anchor, doub
                 // a plank walk outside the outer track each side, with a timber railing (not through a station's platform)
                 bool station = false;
                 if (AREAS) for (int k = 0; k < AREAS->nstations; k++) if (m_abs(AREAS->stations[k].s - s - bay / 2) < 75 && AREAS->stations[k].kind >= STATION_L) station = true;
-                if (!station && s + bay < sp.s1 - 8) {
+                if (!station && !road && s + bay < sp.s1 - 8) {
                     for (int sd = -1; sd <= 1; sd += 2) {
                         for (int m = 0; m < 3; m++) {
                             double sa = s + bay * m / 3, sb2 = s + bay * (m + 1) / 3;
@@ -1762,6 +1793,112 @@ static void street_abutments(MeshBuilder& mb, const World& w, int idx, V3 anchor
     }
 }
 
+// ---- Milwaukee: the street and the track in it, as one piece ----
+// Kerb to kerb with the two tracks in the middle, a kerb and a sidewalk either side (broken where a
+// cross street comes in), and at both kerbs the poles whose span wires carry the trolley wires.
+static void build_street(MeshBuilder& mb, MeshBuilder& lt, const World& w, int idx, V3 anchor) {
+    const RouteData& rd = *w.route; const SceneData& sc = *w.scene;
+    double s0 = idx * SECTION_LEN, s1 = s0 + SECTION_LEN;
+    const Col brick = rgb(0.42, 0.27, 0.22), asphalt = rgb(0.31, 0.31, 0.32), slab = rgb(0.60, 0.59, 0.56), deckc = rgb(0.64, 0.63, 0.60);
+    const Col walk = snowed(rgb(0.62, 0.61, 0.58), 0.6), kerbc = rgb(0.70, 0.69, 0.66), iron = rgb(0.20, 0.25, 0.22), steel = rgb(0.30, 0.32, 0.33), vsteel = rgb(0.27, 0.21, 0.17);
+    for (const StreetRun& R : STREET_RUNS) {
+        double a = m_max(s0, ROUTE_STREET0 + R.a), b = m_min(s1, ROUTE_STREET0 + R.b);
+        if (b - a < 2) continue;
+        const double hw = R.half, strip = TRACK_SPACING / 2 + 1.45;
+        SWEEP_LAT = lat_street;
+        auto run = [&](double u0, double u1, const ProfPt* p, int n, double noise) {
+            if (u1 - u0 < 0.5) return;
+            double step = (u1 - u0) / m_max(1.0, m_floor((u1 - u0) / 5 + 0.5));
+            sweep(mb, rd, anchor, u0, u1, step, 0, p, n, false, noise, 0);
+        };
+        // the roadway
+        Col outer = R.pave == 0 ? brick : R.pave == 1 ? asphalt : deckc, mid = R.pave == 0 ? brick : R.pave == 1 ? slab : deckc;
+        outer = snowed(outer, 0.32); mid = snowed(mid, 0.32);
+        ProfPt road[] = {{-hw, -0.015, outer}, {-strip, -0.015, outer}, {-strip, -0.015, mid}, {strip, -0.015, mid}, {strip, -0.015, outer}, {hw, -0.015, outer}};
+        run(a, b, road, 2, 0.05); run(a, b, road + 2, 2, 0.04); run(a, b, road + 4, 2, 0.05);
+        if (R.pave == 2) {
+            // the viaduct: sidewalks behind a kerb, a concrete parapet, the deck's edge and its underside
+            const double e = hw + 1.6;
+            for (int side = -1; side <= 1; side += 2) {
+                ProfPt r_[] = {{hw, -0.015, kerbc}, {hw, 0.135, kerbc}, {e, 0.135, walk}, {e, 1.15, deckc}, {e + 0.25, 1.15, deckc}, {e + 0.25, -0.35, scale(deckc, 0.8)}};
+                ProfPt l_[] = {{-e - 0.25, -0.35, scale(deckc, 0.8)}, {-e - 0.25, 1.15, deckc}, {-e, 1.15, deckc}, {-e, 0.135, walk}, {-hw, 0.135, kerbc}, {-hw, -0.015, kerbc}};
+                run(a, b, side > 0 ? r_ : l_, 6, 0.03);
+                // and under the deck's edge a plate girder down to the bents (ASSUMED: the viaduct of 1908 was steel; its real form is not drawn)
+                double x = side * (e + 0.1);
+                ProfPt g[] = {{x - 0.12, -2.0, vsteel}, {x - 0.12, -0.35, vsteel}}, g2[] = {{x + 0.12, -0.35, vsteel}, {x + 0.12, -2.0, vsteel}};
+                run(a, b, g, 2, 0.04); run(a, b, g2, 2, 0.04);
+            }
+            ProfPt under[] = {{e + 0.25, -0.35, scale(deckc, 0.5)}, {-e - 0.25, -0.35, scale(deckc, 0.5)}};
+            run(a, b, under, 2, 0);
+        } else {
+            // where cross streets come in: no kerb or sidewalk, the paving running out to meet them
+            double g0[24], g1[24]; int ng = 0;
+            for (int k = idx - 1; k <= idx + 1 && sc.junctionSec; k++) {
+                if (k < 0 || k >= sc.nsec) continue;
+                for (int j = sc.junctionSec[k]; j < sc.junctionSec[k + 1] && ng < 24; j++) {
+                    const SceneJunction& J = sc.junctions[j];
+                    double js, jl; route_locate(rd, J.x, J.z, js, jl);
+                    if (m_abs(jl - lat_street(rd, js)) > hw + 4 || js < a - 30 || js > b + 30) continue;
+                    Frame f = route_frame(rd, js);
+                    double da = m_abs(J.ax * f.t.x + J.az * f.t.z), db = m_abs(J.bx * f.t.x + J.bz * f.t.z);
+                    double half = (da < db ? J.aw : J.bw) + 2.0;                 // the street that crosses, and its kerbs' returns
+                    g0[ng] = js - half; g1[ng] = js + half; ng++;
+                }
+            }
+            for (int i = 1; i < ng; i++) for (int j = i; j > 0 && g0[j] < g0[j - 1]; j--) { double t = g0[j]; g0[j] = g0[j - 1]; g0[j - 1] = t; t = g1[j]; g1[j] = g1[j - 1]; g1[j - 1] = t; }
+            ProfPt kr[] = {{hw, -0.015, kerbc}, {hw, 0.135, kerbc}, {hw + 0.18, 0.135, kerbc}, {hw + 0.18, 0.135, walk}, {hw + 2.7, 0.135, walk}, {hw + 2.7, -0.40, scale(walk, 0.8)}};
+            ProfPt kl[] = {{-hw - 2.7, -0.40, scale(walk, 0.8)}, {-hw - 2.7, 0.135, walk}, {-hw - 0.18, 0.135, walk}, {-hw - 0.18, 0.135, kerbc}, {-hw, 0.135, kerbc}, {-hw, -0.015, kerbc}};
+            ProfPt ar[] = {{hw, -0.015, outer}, {hw + 3.4, -0.11, snowed(asphalt, 0.32)}}, al[] = {{-hw - 3.4, -0.11, snowed(asphalt, 0.32)}, {-hw, -0.015, outer}};
+            double u = a;
+            for (int i = 0; i <= ng; i++) {
+                double e0 = i < ng ? m_clamp(g0[i], a, b) : b, e1 = i < ng ? m_clamp(g1[i], a, b) : b;
+                if (e0 > u) { run(u, e0, kr, 3, 0.03); run(u, e0, kr + 3, 3, 0.03); run(u, e0, kl, 3, 0.03); run(u, e0, kl + 3, 3, 0.03); }
+                if (e1 > m_max(e0, u)) { run(m_max(e0, u), e1, ar, 2, 0.04); run(m_max(e0, u), e1, al, 2, 0.04); }
+                u = m_max(u, e1);
+            }
+            // cars standing at both kerbs, facing the way the traffic runs (ASSUMED how many: about two slots in five)
+            for (int q = (int)m_floor(a / 6.5) + 1; q * 6.5 < b - 3; q++) {
+                double sq = q * 6.5; bool clear = true;
+                for (int i = 0; i < ng; i++) if (sq > g0[i] - 4 && sq < g1[i] + 4) clear = false;
+                if (!clear) continue;
+                Frame f = route_frame(rd, sq);
+                for (int side = -1; side <= 1; side += 2) {
+                    if (hash2(q, 77 + side) > 0.40) continue;
+                    V3 o = f.p + f.r * (lat_street(rd, sq) + side * (hw - 1.05)) + f.u * -0.015 - anchor;
+                    car_emit(mb, o, f.t * (double)side, (int)(hash2(q, 80 + side) * 5.99));
+                }
+            }
+        }
+        SWEEP_LAT = nullptr;
+        // the overhead's poles: one at each kerb, a span wire between them with the two trolley wires
+        // hung from it; a lantern on a bracket at every other pair, on alternate sides (ASSUMED rhythm)
+        for (int k = wire_index(a); k < NWIRE && WIRE_S[k] < b; k++) {
+            double s = WIRE_S[k];
+            Frame f = route_frame(rd, s);
+            double c = lat_street(rd, s), out = hw + (R.pave == 2 ? 1.35 : 0.55), top = WIRE_HEIGHT + 2.3;
+            V3 pl = f.p + f.r * (c - out) - anchor, pr = f.p + f.r * (c + out) - anchor;
+            post(mb, pl + V3{0, -0.3, 0}, top + 0.3, 0.13, iron); post(mb, pr + V3{0, -0.3, 0}, top + 0.3, 0.13, iron);
+            V3 hl = pl + V3{0, top - 0.25, 0}, hr = pr + V3{0, top - 0.25, 0};
+            V3 w0 = wire_at_support(rd, k, 1) - anchor + V3{0, 0.22, 0}, w1 = wire_at_support(rd, k, 0) - anchor + V3{0, 0.22, 0};
+            wire(mb, hl, w0, 0.011, steel); wire(mb, w0, w1, 0.011, steel); wire(mb, w1, hr, 0.011, steel);
+            wire(mb, w0, w0 - V3{0, 0.22, 0}, 0.012, steel); wire(mb, w1, w1 - V3{0, 0.22, 0}, 0.012, steel);
+            if (k % 2 == 0) {
+                int side = (k / 2) % 2 ? 1 : -1;
+                V3 o = side > 0 ? pr : pl, rt = f.r * (double)side, p0 = o + V3{0, 7.0, 0}, p1 = p0 - rt * 1.6 + V3{0, 0.35, 0};
+                beam(mb, p0, p1, 0.05, 0.05, iron);
+                V3 head = p1;
+                V3 lo = head + V3{-0.17, -0.30, -0.17}, hi = head + V3{0.17, -0.04, 0.17}; Col bulb = rgb(0.93, 0.90, 0.78, 0);
+                mb.quad(V3{lo.x, lo.y, lo.z}, V3{hi.x, lo.y, lo.z}, V3{hi.x, lo.y, hi.z}, V3{lo.x, lo.y, hi.z}, bulb);
+                mb.quad(V3{lo.x, lo.y, lo.z}, V3{lo.x, hi.y, lo.z}, V3{hi.x, hi.y, lo.z}, V3{hi.x, lo.y, lo.z}, bulb); mb.quad(V3{lo.x, lo.y, hi.z}, V3{hi.x, lo.y, hi.z}, V3{hi.x, hi.y, hi.z}, V3{lo.x, hi.y, hi.z}, bulb);
+                mb.quad(V3{lo.x, lo.y, lo.z}, V3{lo.x, lo.y, hi.z}, V3{lo.x, hi.y, hi.z}, V3{lo.x, hi.y, lo.z}, bulb); mb.quad(V3{hi.x, lo.y, lo.z}, V3{hi.x, hi.y, lo.z}, V3{hi.x, hi.y, hi.z}, V3{hi.x, lo.y, hi.z}, bulb);
+                post(mb, head + V3{0, -0.04, 0}, 0.10, 0.26, iron);
+                lamp_halo(lt, head + V3{0, -0.17, 0}, 1.35, 0.55);
+                light_pool(lt, o - rt * 2.6 + V3{0, 0.02, 0}, 11, 0.24);
+            }
+        }
+    }
+}
+
 static void build_section(World& w, int idx) {
     const RouteData& rd = *w.route;
     Section& sec = w.sections[idx];
@@ -1781,6 +1918,7 @@ static void build_section(World& w, int idx) {
     rail_abutments(mb, rd, sec.anchor, s0);
     street_abutments(mb, w, idx, sec.anchor);
     build_roads(mb, lt, w, idx, sec.anchor);
+    if (s0 + SECTION_LEN > ROUTE_STREET0 - 20) build_street(mb, lt, w, idx, sec.anchor);
     build_trees(mb, w, idx, sec.anchor);
     build_stones(mb, w, idx, sec.anchor);
     build_water(mb, w, idx, sec.anchor);

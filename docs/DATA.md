@@ -974,3 +974,32 @@ Counts after the photo survey (docs/PHOTO_SURVEY.md): 103,438 buildings and 193 
 - **The bend at 8.9 mi.** Buildings (kept and reconstructed) reach 1,000 m from the line between
   s 12,700 and 14,950, where the track turns and the edge of the strip came into view.
 - **Camera.** The free look and the camera are reset whenever a run is started.
+
+## Milwaukee: track in the street (15 December 2026)
+
+From Harrison Avenue to the north end of the 6th Street viaduct the street and the two tracks in
+it are drawn as one piece (`build_street` in `src/world.cpp`); today's map's South 5th and South
+6th Streets stay in the scene for their traffic and junctions but are not drawn as roads
+(`ROAD_WITH_TRACK`).
+
+| stretch | from Harrison Avenue | kerb to kerb | paving | notes |
+|---|---|---|---|---|
+| South 5th Street, Harrison to Greenfield | 0 - 2,215 m | 14.0 m (46 ft) | brick, red-brown | parking at both kerbs |
+| private right-of-way, 5th at Greenfield to 6th at Scott | 2,215 - 2,500 m | - | ballast | the line's own pole line |
+| South 6th Street, Scott to the viaduct | 2,500 - 3,355 m | 15.6 m (51 ft) | asphalt, the tracks in a concrete strip | parking, a lane outside each track |
+| 6th Street viaduct | 3,355 - 4,115 m | 12.4 m (four lanes) | concrete | tracks in the inner two lanes, a walk and parapet each side |
+
+What is from the research (period photographs by J. Puta and others on Wikimedia Commons, The
+Trolley Dodger, american-rails.com; Middleton; CERA): double track in the centre of the street
+throughout with right-hand running, cars using the track lanes; the widths to within a few feet;
+brick on 5th, a concrete track strip in asphalt on 6th, concrete on the viaduct; rails flush; one
+trolley wire over each track hung from span wires between poles at both kerbs, no poles between
+the tracks, the poles about 28-30 ft high and 100 ft apart, some carrying street lanterns; the
+block of private right-of-way between the two streets; no platforms or islands at the stops.
+
+ASSUMED: the exact widths; the sidewalks' width (2.5 m; 1.6 m on the viaduct); which poles carry
+lanterns (every other pair, alternate sides); how many cars stand at the kerbs (two slots in
+five, the same day and night); the viaduct's structure (the 1908 steel viaduct is drawn as the
+generic steel bents of the 'L' widened to the roadway, with a plate girder under each edge and a
+concrete parapet: not its real form). Cars moving on these streets follow today's centre line
+and do not yet keep clear of a train in the street.
