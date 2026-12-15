@@ -54,7 +54,13 @@ double route_passing_north(const RouteData& rd, double s, double a, double b, do
 double route_player_northbound(const RouteData& rd, double s) {
     return route_aside_north && route_aside_s1 > route_aside_s0 ? route_passing_north(rd, s, route_aside_s0, route_aside_s1, route_aside_x0, route_aside_x1) : 0;
 }
+bool route_turned = false;
+double route_terminal_xo(const RouteData& rd, double s) {
+    double u = m_clamp((s - (ROUTE_STREET0 + TERMINAL_XO_A)) / (TERMINAL_XO_B - TERMINAL_XO_A), 0, 1);
+    return route_southbound(rd, s) * (1 - u * u * (3 - 2 * u));
+}
 double route_player_southbound(const RouteData& rd, double s) {
+    if (route_turned && s > ROUTE_STREET0 + TERMINAL_XO_A) return route_terminal_xo(rd, s);
     if (!route_aside_north && s > route_aside_s0 - 2 && s < route_aside_s1 + 2) { double t = route_track(rd, s, 1); if (t < TRACK_ABSENT) return t; }
     return route_southbound(rd, s);
 }

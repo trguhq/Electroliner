@@ -38,6 +38,13 @@ double route_southbound(const RouteData& rd, double s);
 // ordered into a passing track, on the third track there (src/nsl.cpp sets them; 0, 0: none).
 extern double route_aside_s0, route_aside_s1;
 double route_player_southbound(const RouteData& rd, double s);
+// Milwaukee: the crossover between the two tracks on the north end of the 6th Street viaduct (the
+// "Express Station Crossover" of CERA Bulletin 107's map 27), in metres beyond ROUTE_STREET0. A
+// train that has changed ends at the terminal comes back down the track it went up and crosses
+// here to the southbound track (route_turned, set where the train changes ends).
+const double TERMINAL_XO_A = 4030, TERMINAL_XO_B = 4100;
+extern bool route_turned;
+double route_terminal_xo(const RouteData& rd, double s);      // the crossover's own line: metres right of our track
 // A northbound train using the passing track that lies from a to b: off our track by the crossover
 // south of it (60 to 130 m short of a), along the southbound main and the passing track, and back
 // by the crossover beyond b. Metres right of our track (so 0 or less).

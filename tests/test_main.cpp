@@ -53,6 +53,21 @@ static void test_route() {
         in = true;
     }
     CHECK(passing >= 6 && passing <= 12, "passing tracks: %d", passing);
+    // Milwaukee: a train that has changed ends at the terminal goes back down the track it came up and crosses to the southbound track on the viaduct
+    {
+        double xa = ROUTE_STREET0 + TERMINAL_XO_A, xb = ROUTE_STREET0 + TERMINAL_XO_B, prev = 0;
+        route_turned = true;
+        CHECK(route_player_southbound(rd, xb + 1) == 0 && route_player_southbound(rd, L - 10) == 0, "turned train north of the crossover: %.2f", route_player_southbound(rd, xb + 1));
+        CHECK(fabs(route_player_southbound(rd, xa - 1) - route_southbound(rd, xa - 1)) < 1e-9, "turned train south of the crossover: %.2f", route_player_southbound(rd, xa - 1));
+        for (double s = xb; s >= xa; s -= 1) {
+            double v = route_player_southbound(rd, s);
+            CHECK(v <= prev + 1e-9 && prev - v < 0.2, "crossover at %.0f: %.3f after %.3f", s, v, prev);
+            prev = v;
+        }
+        CHECK(xb < L - 100 && xa > ROUTE_STREET0 + 3355, "crossover on the viaduct: %.0f to %.0f", xa, xb);
+        route_turned = false;
+        CHECK(fabs(route_player_southbound(rd, xb + 1) - route_southbound(rd, xb + 1)) < 1e-9, "a train not turned keeps the southbound track");
+    }
     for (double s = 5; s < L - 5; s += 5) CHECK(fabs(route_southbound(rd, s + 5) - route_southbound(rd, s)) < 1.5, "southbound line jumps at %.0f: %.2f m in 5 m", s, route_southbound(rd, s + 5) - route_southbound(rd, s));   // it swings out quickly into Wilson
 }
 

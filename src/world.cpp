@@ -2178,6 +2178,20 @@ static void build_street(MeshBuilder& mb, MeshBuilder& lt, const World& w, int i
             }
             ProfPt under[] = {{e + 0.25, -0.35, scale(deckc, 0.5)}, {-e - 0.25, -0.35, scale(deckc, 0.5)}};
             run(a, b, under, 2, 0);
+            // the crossover at the viaduct's north end: its two rails and their flangeways in the paving
+            double xa = m_max(a, ROUTE_STREET0 + TERMINAL_XO_A), xb = m_min(b, ROUTE_STREET0 + TERMINAL_XO_B);
+            if (xb - xa > 0.5) {
+                const Col groove = rgb(0.20, 0.19, 0.18), head = rgb(0.56, 0.57, 0.60);
+                SWEEP_LAT = route_terminal_xo;
+                for (int side = -1; side <= 1; side += 2) {
+                    double x = side * (1.435 / 2 + 0.035);
+                    ProfPt rail[] = {{x - 0.035, 0.001, head}, {x + 0.035, 0.001, head}};
+                    ProfPt fl[] = {{x - side * 0.035, -0.004, groove}, {x - side * 0.085, -0.004, groove}};
+                    sweep(mb, rd, anchor, xa, xb, 2.5, 0, rail, 2, false, 0, 0);
+                    sweep(mb, rd, anchor, xa, xb, 2.5, 0, fl, 2, false, 0, 0);
+                }
+                SWEEP_LAT = lat_street;
+            }
         } else {
             // where cross streets come in: no kerb or sidewalk, the paving running out to meet them
             double g0[24], g1[24]; int ng = 0;

@@ -1353,3 +1353,23 @@ research, with its sources and its open questions).
 - **73.83 mi, State Highway 31.** A long skew level crossing in the model. The elevation data shows
   no bridge approaches (the road and the ground beside it are level through the crossing);
   whether the highway was carried over the line in 1950 is NOT KNOWN.
+
+## Milwaukee terminal: changing ends (0.1.77)
+
+CERA Bulletin 107's map 27 shows the end of the line: the two tracks come north over the 6th
+Street viaduct (the viaduct of 1908, which carried the street and both tracks in its paving, so
+the bridge drawn there belongs in 1950; its real structure is still not drawn), pass the
+"Express Station Crossover" (put in 1910, gone before 1963) between the Milwaukee Road's tracks
+and St Paul Avenue, curve at Clybourn Street and fan into five stub tracks east of 6th Street,
+tracks 1 to 4 at platforms and track 5 for coach storage, with a crossover between two of the
+terminal tracks (taken out in 1951) and the team tracks of the Lower Yard to the east.
+
+Drawn of this: the two main tracks to the bumpers, and now a crossover between them on the north
+end of the viaduct (4,030 to 4,100 m beyond Harrison Avenue), its rails in the paving. A train
+that changes ends at the terminal goes back down the track it came up and crosses there to the
+southbound track, instead of being moved sideways onto it (`route_turned`, `route_terminal_xo`).
+
+ASSUMED: that the Express Station Crossover was still in place in 1950 (the map gives no date
+for its removal), its exact place and length, and which way it lay. Not drawn: the fan of five
+stub tracks, the terminal's own crossover, the Lower Yard. Trains run by the computer still end
+and begin their runs on the two main tracks.

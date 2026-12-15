@@ -916,6 +916,7 @@ void sim_configure(int from, int to, int year, int dayOfYear, double clockSecond
     // round by Wabash and Lake before going north), whatever lies beyond
     if (g->ctaCars && MARK_KIND[from] == STATION_ALT_STOP) t.dir = -1;
     g->loopTurned = false;
+    route_turned = false;
     station_marks(mark);
     t.s = mark[from]; t.v = 0; t.lever = -1; t.emergency = false;
     g->stoppedAt = from + 1; g->stopsMade = 0; g->wasMoving = false;
@@ -1011,6 +1012,8 @@ static bool change_ends() {
     if (ns < 40 || ns > route_length(rd) - 40) return false;
     if (!g->ctaCars && t.dir > 0 && ns < g->southEnd) return false;          // a North Shore train does not go south of Roosevelt Road
     t.s = ns; t.dir = -t.dir; t.lever = -1; t.emergency = false; g->world.dir = t.dir;
+    // at the Milwaukee terminal the train stands on the track it came up: it goes back down it to the crossover on the viaduct
+    route_turned = t.dir < 0 && t.s - train_len() > ROUTE_STREET0 + TERMINAL_XO_B;
     double mark[MAX_STOPS]; int n = station_marks(mark);
     if (n > 0 && (mark[g->to] - t.s) * t.dir < 0) { int far = t.dir > 0 ? n - 1 : 0; g->from = g->to; g->to = far; }
     g->camera = 0; g->lookYaw = g->lookPitch = 0; g->wasMoving = false;
