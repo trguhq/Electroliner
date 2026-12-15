@@ -128,7 +128,8 @@ int main(int argc, char** argv) {
     // the sky itself: from beside the track at s = 5200 (which runs west there), looking up to the south and to the north
     struct SkyShot { const char* name; int day; double hour; double camR; } skies[] = {
         {"y1_full_moon_south", 268, 23.3, 40}, {"y2_winter_orion_south", 20, 21.0, 40}, {"y3_dipper_north", 157, 23.0, -40},
-        {"y4_crescent_west_dusk", 257, 19.6, 40}, {"y5_quarter_moon_day", 262, 18.0, 40}, {"y6_crescent_west", 257, 19.75, 0}, {"y7_gibbous_east", 266, 21.0, 0},
+{"y8_dec6_1958_south", 340, 19.967, 40}, {"y9_dec6_1958_north", 340, 19.967, -40},
+                {"y4_crescent_west_dusk", 257, 19.6, 40}, {"y5_quarter_moon_day", 262, 18.0, 40}, {"y6_crescent_west", 257, 19.75, 0}, {"y7_gibbous_east", 266, 21.0, 0},
     };
     for (const SkyShot& k : skies) { if (skip(k.name)) continue;
         sim_configure(0, 2, 1950, k.day, k.hour * 3600, k.day > 115 && k.day < 270 ? 1 : 0);
@@ -328,6 +329,7 @@ int main(int argc, char** argv) {
         {"z1447_low", 23286, 30, -25, 9, -80, -10, 6},
         {"z1422_hi", 22884, 60, -60, 30, -120, -10, 0},
         {"z1696_top", 27294, 1, 0, 220, -1, 0, 0},
+        {"z1699_top", 27343, 1, 0, 160, -1, 0, 0}, {"z1699_l", 27343, 60, -45, 12, -30, 0, 0}, {"z1699_r", 27343, -55, 45, 12, 30, 0, 0},
         {"z1696_l", 27294, 90, -70, 25, -40, 0, 0},
         {"z1696_r", 27294, -80, 70, 25, 40, 0, 0},
         {"z1696_cab", 27154, -5, 0, 5, -120, 0, 2},
@@ -460,6 +462,7 @@ int main(int argc, char** argv) {
     struct Cv { const char* name; double at; int dir, cam; double hour; } cvs[] = {
         {"cv_quincy_wells_cab", 9700, -1, CAM_CAB, 11}, {"cv_quincy_wells_cab2", 9600, -1, CAM_CAB, 11},
         {"cv_randolph_wabash_cab", 9400, 1, CAM_CAB, 11},
+        {"cv_1699_S", 27480, -1, CAM_CAB, 11}, {"cv_1699_N", 27200, 1, CAM_CAB, 11},
         {"cv_9294_S", 149700, -1, CAM_CAB, 11}, {"cv_2492_S", 40230, -1, CAM_CAB, 11}, {"cv_2457_S", 39670, -1, CAM_CAB, 11},
         {"cv_2055_S", 33200, -1, CAM_CAB, 11}, {"cv_586_S", 94460, -1, CAM_CAB, 11},
     };

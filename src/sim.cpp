@@ -1098,7 +1098,9 @@ void sim_draw(int w, int h) {
     gfx_begin(w, h, envFar);
 
     Placement id = {eye, {1, 0, 0}, {0, 1, 0}, {0, 0, 1}};
-    draw(v, g->sky, id, false, DRAW_SKY);
+    // the sky is built 50 m round the eye; this layer's near limit is 120 m, so it is drawn 600
+    // times that size, 30 km off (it has no fog and no depth: only its directions matter)
+    draw(v, g->sky, Placement{eye, {600, 0, 0}, {0, 600, 0}, {0, 0, 600}}, false, DRAW_SKY);
     draw(v, g->farGround, Placement{V3{eye.x, SKYLINE_GROUND - 1.2, eye.z}, {1, 0, 0}, {0, 1, 0}, {0, 0, 1}}, false, DRAW_HAZE);
     draw(v, g->farLake, Placement{V3{0, LAKE_SURFACE, 0}, {1, 0, 0}, {0, 1, 0}, {0, 0, 1}}, false, DRAW_HAZE);
     // The tall buildings: a distant skyline in the far layer; within 5 km they are drawn in

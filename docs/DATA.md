@@ -798,3 +798,19 @@ world to carry a second line with its own ground, scenery and streaming.
   lamps light it). The motorman's compartment wall behind the Electroliner's windscreen no longer
   shows as a bright plate. The start screen's Electroliner picture is rendered afresh from the
   current model (58.6 mi, headlight burning).
+- **The sky was missing** (stars, moon, planets, the blue gradient and the sunset glow) since the
+  near and far drawing layers were split: the sky dome, 50 m round the eye, fell inside the far
+  layer's 120 m near limit and was clipped. It is now drawn 600 times larger (30 km), inside that
+  layer.
+- **Traffic signals**: in built-up places a signal now stands where two main streets cross, where
+  a main street crosses an arterial (today's tertiary class, as many of Chicago's arterials are
+  classed), where two arterials cross among city-density building (25 buildings within 100 m),
+  and at nearly every corner in the downtown cores (45 within 100 m). 705 intersections with
+  signals, against 131 before; elsewhere stop signs on the lesser street. ASSUMED, after the
+  practice of the 1940s (signals at the crossings of through streets); a count of Chicago's
+  signals about 1950 is being sought.
+- **16.99 mi, the Evanston 'L' over our cut north of Howard**: today's map tags those tracks as
+  bridges, so they were drawn as steel elevated with bents, whose columns stood on our cut's
+  slopes. Within 2 km north of Howard the 'L' and the yard leads now stand on fill, behind
+  concrete walls within 30 m of our line, crossing our cut on a single span with no columns in our
+  track bed (no side track's bents may stand there anywhere).

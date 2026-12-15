@@ -256,7 +256,16 @@ for p, br in chains:
                     dist = (np.arange(len(pts)) if end == 0 else np.arange(len(pts))[::-1]) * PITCH
                     u_ = np.clip(1 - dist / 30.0, 0, 1); u_ = u_ * u_ * (3 - 2 * u_)
                     pts = pts + shift[None, :] * u_[:, None]; y = y * (1 - u_) + rail_y[ke] * u_; wj = np.maximum(wj, u_); snapped[end] = True
-                runs.append([pts, y, (steel | ((y - g > 2.5) & (code != 3) & (code != 4))).astype(int) + 4 * (code == 3), wj, snapped, [int(code[0]), int(code[-1])], [float(d[a0]), float(d[a1 - 1])]])
+                st_ = steel | ((y - g > 2.5) & (code != 3) & (code != 4))
+                # North of Howard the Evanston 'L' and the yard leads stood on fill with concrete walls,
+                # crossing our cut on one span: steel only over our track bed, the rest an embankment.
+                # Nowhere may a bent's columns stand in our track bed (flag 512: a span, no bents).
+                kk_, dd_ = locate(pts); sk_ = kk_ * STEP
+                over_ = np.abs(dd_) < 12.0
+                fill_ = (sk_ > meta['howard'] - 100) & (sk_ < meta['howard'] + 2000) & ~over_
+                st_ = st_ & ~fill_
+                walled_ = fill_ & (np.abs(dd_) < 30.0)          # beside our cut the fill stands behind concrete walls (flag 1024), not slopes into it
+                runs.append([pts, y, st_.astype(int) + 4 * (code == 3) + 512 * (st_ & over_) + 1024 * walled_, wj, snapped, [int(code[0]), int(code[-1])], [float(d[a0]), float(d[a1 - 1])]])
         i = j
 # the outer pair from Chicago Avenue to the subway portal
 has_mid = tracks[:, 0] < 900

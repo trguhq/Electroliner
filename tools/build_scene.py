@@ -825,7 +825,8 @@ def built_up(pts, reach): return bcen.dist(pts) < reach
 
 # ---- street intersections, and how they were controlled about 1950 ----
 # Where two streets of the map share a node. In built-up places (a dozen buildings within 100 m):
-# where two main streets (primary or secondary) cross, a traffic signal -- Chicago's of the time
+# where two main streets (primary or secondary) cross, or a main street and an arterial (tertiary),
+# or two arterials among 25 buildings, or any two streets downtown (45), a traffic signal -- Chicago's of the time
 # stood on posts at the corners, with four-way heads; elsewhere stop signs on the lesser street
 # (the yellow octagon of before 1954), on both where two of a class meet without one through.
 # ASSUMED rules, after period practice; none on our track, on bridges or at a grade crossing.
@@ -852,7 +853,10 @@ for (x_, z_), mem in _nodes.items():
     nb = len(_bc_tree.query_ball_point(c_, 100.0)); urban_ = nb >= 12
     ctrl = 0; stopA = stopB = 0
     if urban_:
-        if A[1] <= 1 and B[1] <= 1: ctrl = 2
+        # signals: two main streets; a main street and an arterial (today's tertiary: many of
+        # Chicago's arterials are classed so); two arterials in the city's density; and in the
+        # downtown cores nearly every corner, as the Loop had them about 1950
+        if (A[1] <= 1 and B[1] <= 2) or (A[1] <= 2 and B[1] <= 2 and nb >= 25) or (A[1] <= 3 and B[1] <= 3 and nb >= 45): ctrl = 2
         else:
             ctrl = 1
             if B[1] > A[1]: stopB = 1

@@ -1374,7 +1374,7 @@ static void build_branches(MeshBuilder& mb, const World& w, int idx, V3 anchor) 
             }
             // a plank walk beside the track
             strip(1.45, -RAIL_H, 2.05, -RAIL_H, snowed(rgb(0.36, 0.30, 0.24), 0.4), snowed(rgb(0.36, 0.30, 0.24), 0.4));
-            if ((p.kind & 2) && A.y - ga > 2.6) {
+            if ((p.kind & 2) && !(p.kind & 512) && A.y - ga > 2.6) {          // (512: a span over our own track bed, carried by its abutments)
                 V3 c = a - up * 1.85;
                 beam(mb, c - ra * 2.3, c + ra * 2.3, 0.30, 0.20, lsteel);
                 for (int sd = -1; sd <= 1; sd += 2) {
@@ -1389,7 +1389,13 @@ static void build_branches(MeshBuilder& mb, const World& w, int idx, V3 anchor) 
         strip(-hw, top, hw, top, bal, bal);
         strip(-fw, -FORM_DROP, -hw, top, balLo, bal); strip(hw, top, fw, -FORM_DROP, bal, balLo);
         double ha = A.y - ga, hb = B.y - gb;
-        if (ha > 0.60 || hb > 0.60) {                             // a bank down to the ground either side
+        if ((p.kind & 1024) && (ha > 0.60 || hb > 0.60)) {           // beside our cut: a concrete wall straight down either side
+            Col wallc = snowed(rgb(0.58, 0.57, 0.53), 0.2);
+            for (int sd = -1; sd <= 1; sd += 2) {
+                V3 t0 = at(0, sd * fw, -FORM_DROP), t1 = at(1, sd * fw, -FORM_DROP), b0 = at(0, sd * fw, -(ha + 0.4)), b1 = at(1, sd * fw, -(hb + 0.4));
+                if (sd < 0) mb.quad(b0, b1, t1, t0, wallc); else mb.quad(t0, t1, b1, b0, wallc);
+            }
+        } else if (ha > 0.60 || hb > 0.60) {                             // a bank down to the ground either side
             for (int sd = -1; sd <= 1; sd += 2) {
                 V3 t0 = at(0, sd * fw, -FORM_DROP), t1 = at(1, sd * fw, -FORM_DROP);
                 V3 b0 = at(0, sd * (fw + 1.5 * (ha + 0.4)), -(ha + 0.4)), b1 = at(1, sd * (fw + 1.5 * (hb + 0.4)), -(hb + 0.4));
