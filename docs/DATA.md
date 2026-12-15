@@ -1023,3 +1023,9 @@ and do not yet keep clear of a train in the street.
   traced, heights assumed).
 - Not done: Goose Island's own yards and smaller works; a park of today on ground that was built
   up in 1938 is still drawn as a park.
+- **20.55 mi, the third track over the underpass south of Oakton Street** (15 December 2026): a
+  track running beside ours through one of our own bridge spans (within 30 m, parallel) now
+  holds our rail level for the span and 30 m either side. The map's bridge tag had given it a
+  structure's height of its own, a 1.5 m hump. Checked at every short span north of Howard
+  Street: the two left off our level are a junction track at North Chicago and a track that
+  passes under our bridge at Milwaukee.

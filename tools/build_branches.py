@@ -247,6 +247,15 @@ for p, br in chains:
                     wp = np.clip((45.0 - db) / 15.0, 0, 1) * par * (code == 0) * (dh < 3.0)
                     wp = smooth(wp, 4.0)
                     y = np.where(wp > 0, y * (1 - wp) + (rail_y[kk] - 0.15) * wp, y); wj = np.maximum(wj, wp)
+                # Through one of our own bridges a track running beside ours crosses the same street: its
+                # bridge stands at the height of ours, whatever level the map's bridge tag would give it
+                # (it humped 1.5 m over the underpass south of Oakton Street).
+                if len(pts) > 2:
+                    sk_ = kk * STEP; ns_ = np.zeros(len(pts))
+                    for kd_, a_, b_ in meta['spans']:
+                        if kd_ == 'bridge' and b_ - a_ < 150: ns_ = np.maximum(ns_, np.clip((90.0 - np.maximum(0, np.maximum(a_ - sk_, sk_ - b_))) / 60.0, 0, 1))
+                    wb_ = smooth(ns_ * par * (db < 30) * (np.abs(y - rail_y[kk]) < 3.5), 3.0); wb_ = wb_ * wb_ * (3 - 2 * wb_)
+                    wj = np.maximum(wj, wb_)
                 y = y * (1 - wj) + rail_y[kk] * wj
                 # An end that lies among the route's own tracks is a switch out of one of them: it is put
                 # exactly on that track's centre line, and the track eases over to it within 30 m.
