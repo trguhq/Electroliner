@@ -83,6 +83,10 @@ for fn in [os.path.join(d, 'osm_rail.json') for d in DIRS] + ['build/scene/osm_%
         open_1950 = t.get('railway') == 'rail' and len(e.get('geometry', [])) >= 2 and all(OPEN_1950[1] < g['lat'] < OPEN_1950[3] and OPEN_1950[0] < g['lon'] < OPEN_1950[2] for g in e['geometry'])
         if e['type'] != 'way' or t.get('railway') not in ('subway', 'rail', 'abandoned', 'razed', 'disused') or (t.get('tunnel') not in (None, 'no') and not open_1950) or len(e.get('geometry', [])) < 2: continue
         if t.get('service') in ('parking_aisle',) or 'highway' in t: continue
+        # "Skokie Swift" is today's name for our own line from Howard to Dempster Street: its two tracks
+        # are ours, and its crossovers and spread tracks at the Dempster terminal are of 1964 and after
+        # (drawn, they were a switch off our track at 21.65 mi leading nowhere).
+        if t.get('name') == 'Skokie Swift': continue
         # built since 1950, by the map's own date: the Belmont flyover of 2021 (the Ravenswood's northbound track over the main line), for one
         sd_ = t.get('start_date', '')
         if sd_[:4].isdigit() and int(sd_[:4]) > 1950: continue
@@ -251,6 +255,12 @@ def build_runs(seen):
         # North of Old Orchard Road the map's abandoned line IS our route (drawn a little apart from
         # it, since ours is straightened): not a second track beside it
         keep &= ~((b == 1) & (k * STEP > NORTH_S0) & (d < 22))
+        # ... and south of there today's map brings the Chicago & North Western's track over onto that
+        # roadbed in the last 370 m before Dempster Street (the roadbed is all one now). In 1950 it kept
+        # to the west of ours: drawn as the map has it, it was a switch off our track leading nowhere.
+        # A steam railroad's track is not kept within 6.5 m of our outer tracks about there; the track
+        # put back beside ours (below) starts where the map's turns in.
+        keep &= ~(on_route(q, 6.5) & (b <= 1) & along_ & (k * STEP > NORTH_S0 - 600) & (k * STEP < NORTH_S0 + 400))      # (b 0: a steam railroad; 1: a line since abandoned, which is what the map calls this one)
         # not there in 1950 (CERA track map 1): the North Shore & Western, the golf club line, taken up by 1936
         la_ = meta['lat0'] + np.degrees(-q[:, 1] / meta['RM']); lo_ = meta['lon0'] + np.degrees(q[:, 0] / (meta['RN'] * coslat))
         keep &= ~((la_ > 42.0605) & (la_ < 42.0650) & (lo_ < -87.7625) & (b == 1))
@@ -455,6 +465,60 @@ _seen = []; build_runs(_seen); WARP = make_warp(_seen)
 WARP = WARP * (1 - smooth(SHARP.astype(float), 2.0))[:, None]
 print('the map\'s tracks against ours: %d lengths found; shift up to %.1f m (ours), %.1f m (southbound); none within %d m of sharp curves' % (len(_seen), np.abs(WARP[:, 0]).max(), np.abs(WARP[:, 3]).max(), int(SHARP.sum() * STEP)))
 runs = build_runs(None)
+# ---- switches are curves ----
+# A track does not leave another at an angle, as today's map draws it (a straight line off the main
+# at the angle of the frog), nor does a crossover run straight across from track to track. A
+# turnout leaves along the track it leaves, bends away, and (a crossover) bends back to come in
+# along the other track. So wherever a length of track ends on another track (one of ours, or
+# another length), its first EASE metres are redrawn as a curve that starts along that track and
+# comes round to the length's own direction; a length under 60 m joined at both ends (a crossover,
+# a connecting curve at a junction) is redrawn whole, as one curve from the line of the first
+# track to the line of the second. The curve is a cubic; the points keep their number and order.
+EASE = 24.0
+_allp = np.vstack([r_[0] for r_ in runs]); _own = np.concatenate([np.full(len(r_[0]), i_) for i_, r_ in enumerate(runs)])
+_loc = np.concatenate([np.arange(len(r_[0])) for r_ in runs]); _rtree = cKDTree(_allp)
+def _tan_at(pts_, i_):
+    t_ = pts_[min(i_ + 1, len(pts_) - 1)] - pts_[max(i_ - 1, 0)]
+    return t_ / max(float(np.linalg.norm(t_)), 1e-9)
+def _leaves_along(ri_, end_):
+    # the direction of the track this end lies on, pointing into the length; None if it lies on none
+    r_ = runs[ri_]; pts_ = r_[0]; e_ = 0 if end_ == 0 else len(pts_) - 1
+    own_ = pts_[1] - pts_[0] if end_ == 0 else pts_[-2] - pts_[-1]; own_ = own_ / max(float(np.linalg.norm(own_)), 1e-9)
+    cands_ = []
+    k_, _d = locate(pts_[e_][None]); k_ = int(k_[0]); l_ = float((pts_[e_] - line[k_]) @ right_[k_])
+    if abs(float((pts_[e_] - line[k_]) @ tan_[k_])) < 6 and min(abs(l_ - x_) for x_ in TRK_ALL[k_] if x_ < 900) < 0.35: cands_.append(tan_[k_])
+    for j_ in _rtree.query_ball_point(pts_[e_], 0.6):
+        if _own[j_] != ri_: cands_.append(_tan_at(runs[_own[j_]][0], int(_loc[j_])))
+    best_, bc_ = None, 0.8
+    for c_ in cands_:
+        cs_ = float(c_ @ own_)
+        if abs(cs_) > bc_: bc_ = abs(cs_); best_ = c_ * (1.0 if cs_ > 0 else -1.0)
+    return best_
+def _cubic(p0_, t0_, p1_, t1_, u_):
+    chord_ = float(np.linalg.norm(p1_ - p0_)); turn_ = math.acos(max(-1.0, min(1.0, float(t0_ @ t1_))))
+    m_ = chord_ * (1 + 0.17 * turn_ / (math.pi / 2))                       # (a quarter turn drawn so is close to an arc of a circle)
+    u_ = np.asarray(u_)[:, None]; u2_ = u_ * u_; u3_ = u2_ * u_
+    return p0_ * (2 * u3_ - 3 * u2_ + 1) + t0_ * m_ * (u3_ - 2 * u2_ + u_) + p1_ * (-2 * u3_ + 3 * u2_) + t1_ * m_ * (u3_ - u2_)
+_plans = []
+for ri_, r_ in enumerate(runs):
+    pts_ = r_[0]; n_ = len(pts_)
+    if n_ < 3: continue
+    arc_ = np.concatenate([[0], np.cumsum(np.linalg.norm(np.diff(pts_, axis=0), axis=1))]); L_ = float(arc_[-1])
+    d0_, d1_ = _leaves_along(ri_, 0), _leaves_along(ri_, -1)
+    new_ = pts_.copy()
+    if d0_ is not None and d1_ is not None and L_ <= 60:
+        new_ = _cubic(pts_[0], d0_, pts_[-1], -d1_, arc_ / L_)
+    else:
+        if d0_ is not None:
+            K_ = int(np.clip(np.searchsorted(arc_, min(EASE, L_ * 0.5)), 2, n_ - 1))
+            new_[:K_ + 1] = _cubic(pts_[0], d0_, pts_[K_], _tan_at(pts_, K_), arc_[:K_ + 1] / arc_[K_])
+        if d1_ is not None:
+            K_ = int(np.clip(n_ - 1 - np.searchsorted(L_ - arc_[::-1], min(EASE, L_ * 0.5)), 0, n_ - 3))
+            new_[K_:] = _cubic(pts_[K_], _tan_at(pts_, K_), pts_[-1], -d1_, (arc_[K_:] - arc_[K_]) / max(L_ - arc_[K_], 1e-9))
+    mv_ = float(np.linalg.norm(new_ - pts_, axis=1).max())
+    if 0.02 < mv_ <= 3.5: _plans.append((ri_, new_, mv_))
+for ri_, new_, mv_ in _plans: runs[ri_][0] = new_
+print('switches drawn as curves: %d lengths reshaped, moved up to %.1f m' % (len(_plans), max([m_ for _, _, m_ in _plans] + [0])))
 # the outer pair from Chicago Avenue to the subway portal
 has_mid = tracks[:, 0] < 900
 portal = int(np.argmax(has_mid)) if has_mid.any() else 0
@@ -511,6 +575,14 @@ def _touches(ri, pt): return any(_own[i_] != ri for i_ in _alltree.query_ball_po
 _n0 = len(runs)
 runs = [r_ for ri, r_ in enumerate(runs) if len(r_[0]) * PITCH >= 200 or r_[4][0] or r_[4][1] or _touches(ri, r_[0][0]) or _touches(ri, r_[0][-1])]
 print('stray pieces left out:', _n0 - len(runs))
+# Stubs: a short length (under 200 m) that leaves another track and ends in mid-air, and is not a
+# siding, spur or yard track (those end at a bumping post), is the stump of something the rules
+# above took away (at 21.0 mi the link to today's spread southbound track): a switch to nowhere.
+_allp = np.vstack([r_[0] for r_ in runs]); _own = np.concatenate([np.full(len(r_[0]), i_) for i_, r_ in enumerate(runs)]); _alltree = cKDTree(_allp)
+def _free(ri, e): return not runs[ri][4][e] and not _touches(ri, runs[ri][0][0 if e == 0 else -1])
+_n0 = len(runs)
+runs = [r_ for ri, r_ in enumerate(runs) if not (len(r_[0]) * PITCH < 200 and (_free(ri, 0) != _free(ri, 1)) and 3 not in r_[5] and not (r_[2] & 4).any())]
+print('stubs to nowhere left out:', _n0 - len(runs))
 # Vestiges: a group of tracks joined only to one another, that neither meets the route nor
 # amounts to a railroad in its own right (under 800 m of track in all), leads nowhere: left out.
 _allp = np.vstack([r_[0] for r_ in runs]); _own = np.concatenate([np.full(len(r_[0]), i_) for i_, r_ in enumerate(runs)]); _alltree = cKDTree(_allp)
@@ -539,7 +611,7 @@ print('vestiges left out: %d pieces' % (_n0 - len(runs)))
 # outside the overhead's poles and the pole line.
 # Its distance from ours is ASSUMED.
 CNW_OFF = -19.0      # clear of the pole line, which stands 13.5 m to the left of our northbound track
-_i0 = int(NORTH_S0 / STEP); _la = meta['lat0'] + np.degrees(-line[:, 1] / meta['RM'])
+_i0 = int((NORTH_S0 - 245) / STEP); _la = meta['lat0'] + np.degrees(-line[:, 1] / meta['RM'])      # from where the map's track turns in towards ours, 245 m south of Dempster Street
 _i1 = int(np.argmax(_la > 42.1515)) if (_la > 42.1515).any() else len(line) - 1
 if _i1 > _i0 + 40:
     ar = np.arange(_i0, _i1); tp = np.clip(np.minimum(ar - _i0, 1e9) * STEP / 80.0, 0, 1)

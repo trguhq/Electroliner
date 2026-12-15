@@ -1203,3 +1203,28 @@ left out, to keep the junction simple; whether they were there in 1950 is not kn
 
 On the 'L' no walk or railing is drawn within 16 m of where a side track runs: a junction is
 track on its deck and nothing else.
+
+### Switches as curves; stubs; crossings kept clear (0.1.73)
+
+- **Switches are curves** (tools/build_branches.py, "switches are curves"). Wherever a length of
+  track ends on another track, its first 24 m are redrawn as a cubic that starts along that track
+  and comes round to the length's own direction; a length under 60 m joined at both ends (a
+  crossover, a connecting curve at a junction) is redrawn whole, as one curve out of the line of
+  the first track and into the line of the second. 741 lengths, moved up to 1.8 m. A real
+  crossover is two turnouts back to back with a straight between the frogs; the straight is not
+  modelled.
+- **"Skokie Swift"** is today's name for our own line from Howard to Dempster Street: ways of
+  that name are left out. Its spread tracks and crossovers at the Dempster terminal (1964 and
+  after) had been drawn as a switch off our track at 21.65 mi leading nowhere.
+- **The Chicago & North Western at Dempster Street.** Today's map brings its track over onto our
+  roadbed in the last 370 m before Dempster Street. A steam railroad's or abandoned line's track
+  is not kept within 6.5 m of our outer tracks there, and the track put back beside ours north of
+  Dempster starts 245 m south of it, where the map's turns in.
+- **Stubs.** A length under 200 m that leaves another track and ends in mid-air, and is not a
+  siding, spur or yard track, is left out.
+- **Level crossings are kept clear** (src/traffic.cpp). A vehicle does not start across a
+  crossing unless it can stand clear beyond: a stop line just past the tracks, or the back of a
+  queue, that would leave it standing on the crossing is taken as a line before the crossing.
+- **Lamps under station canopies** hang 0.45 m below the canopy on a rod, with a smaller halo.
+  Reported as vanishing up close in the browser; not reproduced in the reference renderer, so
+  this is a precaution, not a confirmed fix.

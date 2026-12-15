@@ -483,7 +483,7 @@ int main(int argc, char** argv) {
         while (*q) {
             char name[64]; double v[7]; int used = 0;
             if (sscanf(q, "%63[^,],%lf,%lf,%lf,%lf,%lf,%lf,%lf%n", name, v, v + 1, v + 2, v + 3, v + 4, v + 5, v + 6, &used) < 8) break;
-            sim_configure(0, 3, 1950, 157, 10 * 3600, 1);
+            sim_configure(0, 3, 1950, 157, (getenv("SPOTS_HOUR") ? atof(getenv("SPOTS_HOUR")) : 10) * 3600, 1);
             double back = getenv("SPOTS_TRAIN") ? 0 : 400;
             s.train.s = v[0] - back; s.camCustom = true; s.camS = v[1] - back; s.camR = v[2]; s.camH = v[3]; s.lookS = v[4] - back; s.lookR = v[5]; s.lookH = v[6];
             world_update(s.world, v[0], 0); world_update(s.world, s.train.s, 0); world_update(s.world, v[0], 0);

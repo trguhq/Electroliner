@@ -396,6 +396,18 @@ void traffic_step(Traffic& t, const Crossing* cr, const double* spans, int nspan
                 }
                 double limit = c.vmax, half = V_HALF[c.kind];
                 bool hard = false, urgent = c.beacon;
+                // Nobody stops on the tracks. A driver does not start across a crossing unless there is room
+                // to stand clear beyond it: a stop line just past the tracks, or the back of a queue, that
+                // would leave the vehicle standing on the crossing is taken as a line before the crossing
+                // instead. (Vehicles used to pull up on the tracks behind a stop sign or the car in front, and
+                // sit there.) Once committed (within stopping distance of the tracks) it keeps going.
+                double zc[10]; int nz = 0;
+                for (int k = 0; k < p.ncross; k++) zc[nz++] = (p.crossD[k] - c.d) * c.dir;
+                for (int k = 0; k < p.nrail; k++) zc[nz++] = (p.railD[k] - c.d) * c.dir;
+                auto clearOf = [&](double fs) {                      // fs: how far it may go before it must stand; less, if it would stand on a crossing there
+                    for (int z = 0; z < nz; z++) if (zc[z] > 9 + half && fs + half > zc[z] - 8 && fs - half < zc[z] + 8) fs = m_min(fs, zc[z] - 9 - half);
+                    return fs;
+                };
                 for (int k = 0; k < p.ncross; k++) {                 // a working crossing ahead
                     const Crossing& x = cr[p.crossI[k]];
                     if (!x.active && x.gate < 0.05) continue;
@@ -421,6 +433,7 @@ void traffic_step(Traffic& t, const Crossing* cr, const double* spans, int nspan
                     const SceneJunction& J = sc.junctions[tc.junction];
                     double line = ahead - (tc.axis ? J.aw : J.bw) - 3.0 - half;   // to the stop line, before the cross street
                     if (line < -2) continue;                          // already in the junction: carry on through
+                    line = clearOf(line);                             // (a stop line that would stand it on a crossing: wait before the crossing)
                     if (urgent) { limit = m_min(limit, 7.0); break; }
                     if (tc.kind == 1) {                               // stop sign: stop, wait a moment, go
                         if (c.held == p.ctl0 + k) break;
@@ -437,7 +450,7 @@ void traffic_step(Traffic& t, const Crossing* cr, const double* spans, int nspan
                 if (front >= 0) {                                    // the vehicle in front
                     const Car& f = t.cars[front];
                     double gap = (f.d - c.d) * c.dir - V_HALF[f.kind] - half;
-                    if (gap < 70) limit = m_min(limit, m_sqrt(2 * 2.4 * m_max(gap - 3.5, 0)));
+                    if (gap < 70) limit = m_min(limit, m_sqrt(2 * 2.4 * m_max(clearOf(gap - 3.5), 0)));      // behind it, but not on a crossing
                 }
                 c.v = c.v > limit ? m_max(limit, c.v - 6.0 * dt) : m_min(c.v + 1.3 * dt, limit);
                 c.d += c.dir * c.v * dt;
