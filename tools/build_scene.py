@@ -841,6 +841,7 @@ for wi, (w, kind, width) in enumerate(road_ways):
         if l_ < 0.5: continue
         _nodes.setdefault((round(q_[0], 1), round(q_[1], 1)), []).append((wi, kind, width, w['tags'].get('name') or ('#%d' % wi), d_ / l_))
 junctions = []          # (sec, x, z, ax, az, bx, bz, aw, bw, ctrl, stopA, stopB)
+_jdump = []            # for tuning the signal rule: s, the two streets' classes, buildings within 100 m, names
 for (x_, z_), mem in _nodes.items():
     names = {m_[3] for m_ in mem}
     if len(names) < 2: continue
@@ -851,12 +852,23 @@ for (x_, z_), mem in _nodes.items():
     B = max((m_ for m_ in mem if m_[3] != A[3]), key=lambda m_: abs(m_[4][0] * A[4][1] - m_[4][1] * A[4][0]))
     if abs(B[4][0] * A[4][1] - B[4][1] * A[4][0]) < 0.5: continue               # meeting at a shallow angle: a fork, not a crossing
     nb = len(_bc_tree.query_ball_point(c_, 100.0)); urban_ = nb >= 12
+    _la, _lo = unproj(x_, z_)
+    in_loop_ = 41.8745 < _la < 41.8870 and -87.6385 < _lo < -87.6240          # the Loop: the river, Congress Street, Michigan Avenue; every corner signalled, worked from City Hall
+    _jdump.append((round(s_), int(A[1]), int(B[1]), nb, A[3], B[3]))
     ctrl = 0; stopA = stopB = 0
-    if urban_:
-        # signals: two main streets; a main street and an arterial (today's tertiary: many of
-        # Chicago's arterials are classed so); two arterials in the city's density; and in the
-        # downtown cores nearly every corner, as the Loop had them about 1950
-        if (A[1] <= 1 and B[1] <= 2) or (A[1] <= 2 and B[1] <= 2 and nb >= 25) or (A[1] <= 3 and B[1] <= 3 and nb >= 45): ctrl = 2
+    if in_loop_: ctrl = 2
+    elif urban_:
+        # Signals, after the counts of the time: Chicago had about 960 signalized intersections in
+        # 1941, 720 city and 300 park district in 1943, 1,300-1,500 in 1955-56, near 1,900 in 1959
+        # (some 1,100-1,250 in 1950, under half today's 2,800-3,000), every Loop corner among them,
+        # most crossings of two half-mile or mile arterials and the busy diagonals, about two a mile
+        # along an arterial; side streets stopped at through streets by law. The suburbs and the
+        # Wisconsin towns had theirs in their business districts. See docs/DATA.md.
+        if s_ < HOWARD:                                                            # Chicago: the crossings of its main streets and arterials (many classed tertiary today); downtown, a main street at every crossing
+            sig_ = (A[1] <= 2 and B[1] <= 2) or (8000 < s_ < 11500 and A[1] <= 1)
+        else:                                                                      # the suburbs and the Wisconsin towns: their main crossings and business districts
+            sig_ = (A[1] <= 1 and B[1] <= 1) or (A[1] <= 2 and B[1] <= 2 and nb >= 30)
+        if sig_: ctrl = 2
         else:
             ctrl = 1
             if B[1] > A[1]: stopB = 1
@@ -864,7 +876,12 @@ for (x_, z_), mem in _nodes.items():
             else: stopA = 1
     junctions.append((sec_of(s_), x_, z_, A[4][0], A[4][1], B[4][0], B[4][1], A[2] / 2, B[2] / 2, ctrl, stopA, stopB))
 junctions.sort()
+json.dump(_jdump, open(os.path.join(ROOT, 'build/junction_dump.json'), 'w'))
 print('intersections: %d (%d with signals, %d with stop signs)' % (len(junctions), sum(1 for j_ in junctions if j_[9] == 2), sum(1 for j_ in junctions if j_[9] == 1)))
+print('  in the Loop: %d signals' % sum(1 for j_ in junctions if j_[9] == 2 and 41.8745 < unproj(j_[1], j_[2])[0] < 41.8870 and -87.6385 < unproj(j_[1], j_[2])[1] < -87.6240))
+for nm_, a_, b_ in (('Loop and south', 0, 11000), ('North Side', 11000, HOWARD), ('Skokie Valley and North Shore', HOWARD, 85000), ('Kenosha, Racine, Milwaukee', 85000, 1e9)):
+    js_ = [j_ for j_ in junctions if a_ <= j_[0] * SECTION < b_]
+    print('  %s: %d signals, %d stop signs' % (nm_, sum(1 for j_ in js_ if j_[9] == 2), sum(1 for j_ in js_ if j_[9] == 1)))
 _jtree = cKDTree(np.array([(j_[1], j_[2]) for j_ in junctions])) if junctions else None
 # traffic paths: how built-up each is (buildings within 120 m per 100 m of street), and the signals
 # and stop signs along it

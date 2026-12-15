@@ -223,3 +223,28 @@ has gates and flashers of one pattern.
   street operation north of Harrison Avenue (chicagorailfan.com; Wikipedia from ICC reports).
 - Not found: the 1950 local timetable; the Racine station's form and exact place; signal places
   and aspects; speed limits; trolley-wire support type; the number of terminal tracks.
+
+## Traffic signals about 1950
+
+- J. T. Miller, "Chicago's Electric Traffic Signal System", *Electrical World* 87:13, 27 Mar 1926,
+  p. 658 (136 intersections). https://archive.org/details/sim_electrical-world_1926-03-27_87_13
+- H. Foust, "New Neon Lamps Tested for Use in Stop and Go Signals", *Chicago Sunday Tribune*,
+  2 Nov 1941 (about 4,000 signals at 963 intersections). https://archive.org/details/per_chicago-daily-tribune_1941-11-02_100_44
+- "Caution Lights to Supplant 206 Stop-Go Signals", *Chicago Daily Tribune*, 10 Feb 1943, p. 12
+  (720 City intersections, about 300 Park District; the 1,000 vehicles an hour warrant).
+  https://archive.org/details/per_chicago-daily-tribune_1943-02-10_102_35
+- *Chicago's Report to the People, 1933-1946*, City of Chicago, 1947, pp. 215-216 (1,328 signals
+  at 299 newly protected intersections). https://archive.org/details/chicagosreportto00chic
+- Chicago Motor Club on Archer Avenue, *Chicago Daily Tribune*, 8 Dec 1944.
+  https://archive.org/details/per_chicago-daily-tribune_1944-12-08_103_294
+- *Journal of the Proceedings of the City Council*, 22 Dec 1950, Revised Traffic Code (through
+  streets, sec. 27-52). https://archive.org/details/proceedingsofcit146chic
+- "Electronic Traffic Signals in Chicago", *Public Safety* 48:1, Jan 1956 (1,300 intersections; 78
+  Loop intersections on the City Hall system). https://archive.org/details/sim_traffic-safety_1956-01_48_1
+- *Traffic Engineering* 26:5, Feb 1956, pp. 209-210 (1,500 signals).
+  https://archive.org/details/sim_institute-of-transportation-engineers-ite-journal_1956-02_26_5
+- "The Chicago Bureau of Street Traffic", *Traffic Engineering* 30:12, Sep 1960 (close to 1,900 in
+  1959). https://archive.org/details/sim_institute-of-transportation-engineers-ite-journal_1960-09_30_12
+- W. R. Marston, "Unclogging Chicago's Arterial Streets", *Commerce* 58:8, Sep 1961 (signals at
+  quarter-mile points: the later practice). https://archive.org/details/commerce-magazine_1961-09_58_8_0
+- City of Chicago Office of Inspector General, *CDOT Traffic Signal Planning Audit*, 2020 (2,834).

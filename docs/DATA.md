@@ -802,13 +802,26 @@ world to carry a second line with its own ground, scenery and streaming.
   near and far drawing layers were split: the sky dome, 50 m round the eye, fell inside the far
   layer's 120 m near limit and was clipped. It is now drawn 600 times larger (30 km), inside that
   layer.
-- **Traffic signals**: in built-up places a signal now stands where two main streets cross, where
-  a main street crosses an arterial (today's tertiary class, as many of Chicago's arterials are
-  classed), where two arterials cross among city-density building (25 buildings within 100 m),
-  and at nearly every corner in the downtown cores (45 within 100 m). 705 intersections with
-  signals, against 131 before; elsewhere stop signs on the lesser street. ASSUMED, after the
-  practice of the 1940s (signals at the crossings of through streets); a count of Chicago's
-  signals about 1950 is being sought.
+- **Traffic signals, after the counts of the time.** Chicago had about 960 signalized
+  intersections in 1941 (Tribune, 2 Nov 1941: "about 4,000 stop and go signals at 963
+  intersections"), 720 City and about 300 Park District in 1943 (Tribune, 10 Feb 1943), 1,300 in
+  1955 (Public Safety, Jan 1956), 1,500 in 1956 (Traffic Engineering, Feb 1956) and close to 1,900
+  in 1959 (Traffic Engineering, Sep 1960): some 1,100-1,250 in 1950, under half of today's 2,800-3,000
+  (Inspector General's audit, 2020). Every Loop corner was signalled and worked from City Hall
+  (49 in 1926, 78 on the cable system in 1955). Elsewhere signals stood at most crossings of two
+  half-mile or mile arterials and the busy diagonals, about two a mile along an arterial (Archer
+  Avenue, 1944: "more than a score of traffic lights" in some 9-10 miles); the quarter-mile
+  spacing came in the later 1950s. Side streets entering a through street had stop signs by law
+  (Traffic Code of 22 Dec 1950, sec. 27-52). The suburbs and the Wisconsin towns had theirs in
+  their business districts and at main crossings (no count found; Milwaukee today about 770).
+  The rule: every corner in the Loop (between the river, Congress Street and Michigan Avenue);
+  in Chicago, every crossing of two main streets or arterials (primary, secondary or tertiary
+  today: many of Chicago's arterials are classed tertiary), and near the Loop a main street at
+  every crossing; in the suburbs and Wisconsin, crossings of two main streets, or of arterials among
+  30 buildings within 100 m. Elsewhere stop signs on the lesser street. Along the line: 119 signals
+  in the Loop, 231 Roosevelt Road to Chicago Avenue in all, 59 on the North Side (about 2 a square
+  kilometre, the city's average of 1950), 3 Howard to the state line, 41 in Kenosha, Racine and
+  Milwaukee. Sources in docs/REFERENCES.md.
 - **16.99 mi, the Evanston 'L' over our cut north of Howard**: today's map tags those tracks as
   bridges, so they were drawn as steel elevated with bents, whose columns stood on our cut's
   slopes. Within 2 km north of Howard the 'L' and the yard leads now stand on fill, behind
