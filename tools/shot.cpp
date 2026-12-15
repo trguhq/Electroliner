@@ -469,6 +469,32 @@ int main(int argc, char** argv) {
         s.camCustom = false; sim_consist_cta(0);
         return 0;
     }
+    if (getenv("GROUNDDBG")) {      /* the ground and the street's level under our track and the southbound one, along a stretch: "s0,s1" */
+        double a0 = 0, a1 = 0; sscanf(getenv("GROUNDDBG"), "%lf,%lf", &a0, &a1); const RouteData& rd = *s.world.route;
+        for (double q = a0; q <= a1; q += 4) {
+            Frame f = route_frame(rd, q); double sb = route_southbound(rd, q); V3 l = f.p + f.r * sb;
+            printf("s %.0f rail %.2f left %.1f sb %.1f | ours: ground %.2f road %.2f | southbound: ground %.2f road %.2f | bridge %.0f\n", q, f.p.y, route_left(rd, q), sb,
+                   f.p.y - world_ground(rd, f.p.x, f.p.z), f.p.y - world_road_ground(s.world, f.p.x, f.p.z), f.p.y - world_ground(rd, l.x, l.z), f.p.y - world_road_ground(s.world, l.x, l.z), route_bridge_weight(rd, q, 0));
+        }
+        return 0;
+    }
+    if (getenv("SPOTS")) {       /* free views named at run time: "name,at,camS,camR,camH,lookS,lookR,lookH;..." (the train is hidden by standing it 400 m back unless SPOTS_TRAIN is set) */
+        const char* q = getenv("SPOTS");
+        while (*q) {
+            char name[64]; double v[7]; int used = 0;
+            if (sscanf(q, "%63[^,],%lf,%lf,%lf,%lf,%lf,%lf,%lf%n", name, v, v + 1, v + 2, v + 3, v + 4, v + 5, v + 6, &used) < 8) break;
+            sim_configure(0, 3, 1950, 157, 10 * 3600, 1);
+            double back = getenv("SPOTS_TRAIN") ? 0 : 400;
+            s.train.s = v[0] - back; s.camCustom = true; s.camS = v[1] - back; s.camR = v[2]; s.camH = v[3]; s.lookS = v[4] - back; s.lookR = v[5]; s.lookH = v[6];
+            world_update(s.world, v[0], 0); world_update(s.world, s.train.s, 0); world_update(s.world, v[0], 0);
+            sim_step(0.001); sim_draw(W, H);
+            char path[512]; snprintf(path, sizeof path, "%s/%s.png", dir, name);
+            if (!png_write(path, soft_pixels(), W, H)) return 1;
+            printf("%s  (%ld triangles, %d sections)\n", path, soft_triangles_drawn(), s.world.loadedCount);
+            q += used; if (*q == ';') q++;
+        }
+        return 0;
+    }
     for (const Gp& k : gps) { if (skip(k.name)) continue;
         sim_configure(0, 3, 1950, 157, 10 * 3600, 1);
         s.train.s = k.at; s.camCustom = true; s.camS = k.camS; s.camR = k.camR; s.camH = k.camH; s.lookS = k.lookS; s.lookR = k.lookR; s.lookH = k.lookH;

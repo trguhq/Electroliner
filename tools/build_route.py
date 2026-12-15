@@ -728,6 +728,39 @@ def main():
     lo_, hi_ = 0, kA[-1] + 1
     sb[lo_:hi_] = np.convolve(np.concatenate([np.full(6, sb[lo_]), sb[lo_:hi_], np.full(6, sb[hi_ - 1])]), np.exp(-0.5 * (np.arange(-6, 7) / 2.0) ** 2) / np.exp(-0.5 * (np.arange(-6, 7) / 2.0) ** 2).sum(), 'valid')
     sb = np.minimum(sb, -3.4); trk[:hi_, 2] = sb[:hi_]
+    # ---- the middle pair of the four tracks: unbroken, and begun and ended with a switch ----
+    # Where the map's four tracks pinch together on a curve the middle ones had been dropped for want
+    # of room, leaving a gap in a track (at Armitage, north of Sheridan, at Loyola). They are carried
+    # across instead, and the tracks outside them moved out to keep MIN_GAP between centres. And a
+    # track does not begin or end in mid-air: over TURNOUT metres it leaves, or joins, the track
+    # beside it (track 3 ours, track 2 the southbound), so that every track connects.
+    MIN_GAP, TURNOUT = 3.3, 60.0
+    for col in (0, 1):
+        v = trk[:, col]; idx = np.nonzero((v < ABSENT) & isouth)[0]
+        for g_ in np.nonzero(np.diff(idx) > 1)[0]:
+            i0_, i1_ = idx[g_], idx[g_ + 1]
+            if (i1_ - i0_) * STEP < 400: v[i0_:i1_ + 1] = np.interp(np.arange(i0_, i1_ + 1), [i0_, i1_], [v[i0_], v[i1_]])
+    h0, h1 = trk[:, 0] < ABSENT, trk[:, 1] < ABSENT
+    trk[:, 0] = np.where(h0 & isouth, np.minimum(trk[:, 0], -MIN_GAP), trk[:, 0])
+    trk[:, 1] = np.where(h1 & h0 & isouth, np.minimum(trk[:, 1], trk[:, 0] - MIN_GAP), trk[:, 1])
+    push = np.where(h1 & isouth, np.minimum(trk[:, 2], trk[:, 1] - MIN_GAP) - trk[:, 2], 0.0)
+    kp_ = np.exp(-0.5 * (np.arange(-8, 9) / 3.0) ** 2); kp_ /= kp_.sum()
+    push = np.minimum(push, np.convolve(np.concatenate([np.zeros(8), push, np.zeros(8)]), kp_, 'valid'))      # eased in, never less than needed
+    trk[:, 2] = np.where(trk[:, 2] < ABSENT, trk[:, 2] + push, trk[:, 2]); sb = np.where(isouth, np.where(trk[:, 2] < ABSENT, trk[:, 2], sb), sb)
+    nT_ = int(TURNOUT / STEP)
+    for col in (0, 1):
+        v = trk[:, col]; idx = np.nonzero((v < ABSENT) & isouth)[0]
+        if not len(idx): continue
+        for r_ in np.split(idx, np.nonzero(np.diff(idx) > 1)[0] + 1):
+            for end, sign in ((int(r_[0]), -1), (int(r_[-1]), 1)):
+                if end + sign * nT_ < 1 or end + sign * nT_ > n - 2: continue
+                nb_end = 0.0 if col == 0 else sb[end]
+                for j in range(1, nT_ + 1):
+                    i = end + sign * j
+                    if v[i] < ABSENT: break
+                    u_ = 1 - j / nT_; u_ = u_ * u_ * (3 - 2 * u_)
+                    v[i] = (0.0 if col == 0 else sb[i]) + (v[end] - nb_end) * u_
+                print('track %d: a switch at s = %.0f (%.2f mi), %s' % (3 - col, S[end], S[end] / 1609.344, 'begins' if sign < 0 else 'ends'))
     ALT_S0, ALT_S1 = float(S[kA[a0]]), float(S[kA[a1]])
     alt = A[a0:a1 + 1].copy()
     for end, i in ((0, kA[a0]), (-1, kA[a1])):                        # ease its ends onto the southbound track beside our line

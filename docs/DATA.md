@@ -1109,3 +1109,60 @@ level (a roadbed is a level shelf on a bank or in a cutting). Where the bank or 
   Left so: the bank's street bridges are shallow through girders, the structure carries its track
   on deep ones. Six bridges whose reading came out lower (4.7-5.2 m, at 13.2, 14.4-14.9 and
   15.5 miles) are lifted to 5.3 m.
+
+## Switches, junctions and side tracks as one piece of track (15 December 2026)
+
+Until now a side track was a separate thing tacked onto the line: its own narrow trestle on the
+'L', its own ties laid through the main track's ties, a straight line off the main at the angle
+the map draws a switch. From 0.1.69:
+
+- **One way of drawing track.** Side tracks (src/world.cpp, `build_branches`) are drawn by the
+  measures of the route's own: the same ballast and mottle, ties at the same pitch, the same
+  rails; on the 'L' the same solid deck under each track, the same brown girders beside it, bents
+  of the same members (cross girder, 0.4 m columns, curved knee braces). Where decks overlap at a
+  junction they are one floor: Tower 12 (5.42 mi), Tower 18 (6.40 mi), Clark junction (11.0 mi).
+  A side track's bed lies a few millimetres under the route's so that where two overlap one shows.
+- **Curves are curves.** A side track is a cubic through its points (7.62 m apart), cut into as
+  many as eight pieces where it bends sharply (the 90 ft curves of the Loop), instead of a polygon.
+- **Switches.** All the tracks near a section are indexed as it is built (`tracks_near_build`).
+  Where tracks lie within a tie's reach of one another (2.75 m between centres) the senior one
+  (ours, then the route's others, then side tracks in file order) lays long timbers under all of
+  them, square to itself, and the others lay none (`tie_extent`). A track that ends on another
+  leaves along it (`join_dir`): today's map draws a switch as a straight line off the main at the
+  frog's angle, which showed as a kink. Rails are drawn unbroken through a switch; frogs, guard
+  rails and point blades are not modelled.
+- **What gives way.** The third rail is broken where another track comes within 1.75 m of it; the
+  plank walk and railing of the 'L', the coping and railing of a retaining wall, a spacing board
+  and the standing girders of an ordinary bridge are left out where a side track crosses their
+  line; no bent column of a side track stands within 2.2 m of another track or in our own bed.
+- **The route's four tracks** (tools/build_route.py). The middle pair had been dropped wherever
+  the map's tracks pinch together on a curve, leaving gaps in a track at 9.35, 11.8 and 15.3 mi.
+  They are carried across now and the outer tracks moved out to keep 3.3 m between centres. Each
+  middle track begins (9.16 mi) and ends (16.72 mi) with a switch: over 60 m it leaves, or joins,
+  the track beside it. The positions of those switches are where today's map starts the tracks;
+  the real crossovers of 1950 are not known (see "Signals, blocks and switches").
+- **Built since 1950.** Ways carrying a `start_date` after 1950 are left out
+  (tools/build_branches.py): the Belmont flyover of 2021 had been drawn beside Clark junction.
+- **Yards.** A yard's tracks lie on one plane: each point at the middle height of all yard track
+  within 60 m (213 km of yard track), the ground cut to them, and one bed of ballast from track to
+  track where tracks lie within about 9 m of each other. Howard yard's layout is today's map's.
+- **The ground beside a side track** is stained as beside the route's own: beyond the shoulder's
+  foot, cinders and ballast thin out over 3.6 m into the ground's colour (a faded strip laid on
+  the ground).
+
+Known and left: at the south end of Howard station a small gap in the ground and a dithered strip
+beside the east track (both older than this change); switch positions and crossovers remain the
+map's, not 1950's.
+
+Also in 0.1.69: a building keeps its windows if it stands within 150 m of the southbound line
+round the Loop (Van Buren and Wells Streets), not only within 230 m of the line distances are
+measured from: the buildings along those streets had been bare. And a running track of the 'L'
+that today's map draws within 6 m outside our outermost track, alongside it, is taken for ours as
+rebuilt and left out (south of Howard): at Roosevelt Road the map's southbound track, spread about
+the island platform of 1993, had stood beside ours as a third track joined to nothing.
+
+Open, and older than 0.1.69 (the same on 0.1.68): the Wilson to Howard test drive reports 32
+places-and-moments where the ground under a bridge stands less than 4.6 m below the rails, at 14
+bridges between 12.9 and 16.7 mi. Most are the southbound track over the ends of a skew bridge,
+where the abutment's slope lies under it; under our own track at the Howard Street bridge
+(s = 26860) the ground is only 2.4 m down, which is a real fault in the ground there.

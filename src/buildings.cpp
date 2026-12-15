@@ -142,6 +142,10 @@ void building_emit(MeshBuilder& mb, const RouteData& rd, const SceneBuilding& b,
     double ts, tlat;
     route_locate(rd, cx, cz, ts, tlat);
     bool detail = m_abs(tlat) < 230;
+    // Round the Loop southbound trains run another way (Van Buren and Wells Streets), up to 650 m from
+    // the line the distance above is measured from: the buildings along it are passed just as closely.
+    if (!detail && rd.nalt > 1 && ts > rd.altS0 - 400 && ts < rd.altS1 + 400)
+        for (int k = 0; k < rd.nalt && !detail; k++) { double dx = rd.alt[k * 3] - cx, dz = rd.alt[k * 3 + 2] - cz; if (dx * dx + dz * dz < 150.0 * 150.0) detail = true; }
     int seed = b.seed, type = b.type, levels = b.levels;
     bool raised = type == B_HOUSE || type == B_FLAT || type == B_APARTMENT;
     double base = gmin - 0.3, floorY = gmax + (raised ? 0.9 : type == B_GARAGE ? 0.05 : 0.25);

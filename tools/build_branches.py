@@ -15,6 +15,8 @@ src/gen/branches.cpp: points 7.62 m apart along each track, each naming the next
 Heights: steel structure (the map's bridge tag) stands 6.4 m over street level as on the route;
 other track lies on the ground the elevation data shows (which includes surviving embankments).
 Where a track leaves the route it starts at the route's rail height and eases to its own over 150 m.
+A yard's tracks are put on one plane. Ways dated after 1950 are left out. How switches, decks and
+ties are drawn where tracks meet is the world builder's business (src/world.cpp).
 """
 import os, json, math, csv
 import numpy as np
@@ -81,6 +83,9 @@ for fn in [os.path.join(d, 'osm_rail.json') for d in DIRS] + ['build/scene/osm_%
         open_1950 = t.get('railway') == 'rail' and len(e.get('geometry', [])) >= 2 and all(OPEN_1950[1] < g['lat'] < OPEN_1950[3] and OPEN_1950[0] < g['lon'] < OPEN_1950[2] for g in e['geometry'])
         if e['type'] != 'way' or t.get('railway') not in ('subway', 'rail', 'abandoned', 'razed', 'disused') or (t.get('tunnel') not in (None, 'no') and not open_1950) or len(e.get('geometry', [])) < 2: continue
         if t.get('service') in ('parking_aisle',) or 'highway' in t: continue
+        # built since 1950, by the map's own date: the Belmont flyover of 2021 (the Ravenswood's northbound track over the main line), for one
+        sd_ = t.get('start_date', '')
+        if sd_[:4].isdigit() and int(sd_[:4]) > 1950: continue
         e['nodes'] = [(round(g['lat'], 7), round(g['lon'], 7)) for g in e['geometry']]      # nodes by where they are: not every extract names them
         if e['id'] not in ways or len(e['geometry']) > len(ways[e['id']]['geometry']): ways[e['id']] = e
 # join ways end to end where exactly two meet (a third way at a node is a junction: the chains stop there)
@@ -176,6 +181,12 @@ for p, br in chains:
     tq_ = np.gradient(q, axis=0); tq_ /= np.maximum(np.linalg.norm(tq_, axis=1), 1e-9)[:, None]
     along_ = np.abs((tq_ * tan_[k]).sum(1)) > 0.94
     keep = (~(on_route(q, 1.2) & (b > 0) & along_) | (b >= 4)) & (d < REACH)
+    # A running track of the 'L' that today's map draws just outside our outermost track, alongside it
+    # (within 6 m), is one of ours as rebuilt since: at Roosevelt Road the tracks were spread about an
+    # island platform in 1993, and the map's southbound track there stood beside ours as a third
+    # track on a deck of its own, joined to nothing. South of Howard only (north of it the Evanston
+    # line really does run beside ours).
+    keep &= ~(on_route(q, 6.0) & (b == 2) & along_ & (k * STEP < meta['join'] - 300))
     # Through Howard Street our line is a drawn connection from the 'L' to the Skokie line, not the
     # map's own track: whatever the map has within our two tracks' width there (the real connection,
     # crossovers, yard leads) would lie across ours, so it is left out.
@@ -308,6 +319,30 @@ for key, mem in junc.items():
         u = np.clip(1 - dist / 60.0, 0, 1); u = u * u * (3 - 2 * u)
         r_[1] = r_[1] * (1 - u) + Y * u
         if r_[2][e] & 4: r_[3] = np.maximum(r_[3], u)
+# A yard is level: its tracks lie on one plane, not each on the ground under it (which left every
+# track on its own little bank at its own height). Each point of a yard track is set at the middle
+# height of all the yard track within 60 m of it, eased along the track; where a yard track nears
+# the route it still comes to the route's rails, as before. The ground is cut and the bed filled
+# to them when the world is built.
+_yp = []; _ye = []
+for ri_, r_ in enumerate(runs):
+    ym_ = (r_[2] & 4) > 0
+    if not ym_.any(): continue
+    g_ = ground(r_[0]); eff_ = r_[3] * r_[1] + (1 - r_[3]) * (g_ + 0.42)      # where the world would put it: its own height by its weight, else on the ground
+    r_.append(eff_)
+    _yp.append(r_[0][ym_]); _ye.append(eff_[ym_])
+if _yp:
+    _yp = np.vstack(_yp); _ye = np.concatenate(_ye); _yt = cKDTree(_yp)
+    for r_ in runs:
+        ym_ = (r_[2] & 4) > 0
+        if not ym_.any(): continue
+        eff_ = r_.pop()
+        lvl_ = np.array([np.median(_ye[_yt.query_ball_point(q_, 60.0)]) if m_ else e_ for q_, m_, e_ in zip(r_[0], ym_, eff_)])
+        lvl_ = smooth(lvl_, 4.0)
+        w0_ = np.where(ym_, np.clip(r_[3], 0, 1), 0)                             # near the route: its rails' height, by the weight already found
+        r_[1] = np.where(ym_, lvl_ * (1 - w0_) + r_[1] * w0_, r_[1])
+        r_[3] = np.where(ym_, 1.0, r_[3])
+    print('yard track levelled: %.1f km' % (len(_yp) * PITCH / 1000))
 # Stray pieces: a short length of track that touches nothing else is a scrap of the map, not a railway
 _allp = np.vstack([r_[0] for r_ in runs]); _own = np.concatenate([np.full(len(r_[0]), i_) for i_, r_ in enumerate(runs)]); _alltree = cKDTree(_allp)
 def _touches(ri, pt): return any(_own[i_] != ri for i_ in _alltree.query_ball_point(pt, 4.0))

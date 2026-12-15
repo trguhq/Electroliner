@@ -32,10 +32,14 @@ static void test_route() {
     Frame end = route_frame(rd, L);
     CHECK(end.p.x < -6000 && end.p.z < -2000, "end at x=%.0f z=%.0f", end.p.x, end.p.z);
     CHECK(rd.nstops == 22, "stops %d", rd.nstops);      // Roosevelt Road and seven more to Chicago Avenue, then Belmont, Wilson, Howard, Dempster, North Chicago Junction, Edison Court, Zion, the state line
-    // south of Howard: four tracks in order from ours leftward, never closer than 3 m; north of it one other track
+    // south of Howard: four tracks in order from ours leftward, never closer than 2.6 m except through the
+    // switch by which a middle track begins or ends (there it leaves, or joins, the track beside it over
+    // 60 m, so the two run together); north of it one other track
     for (double s = 20; s < ROUTE_HOWARD - 120; s += 5) {
         double prev = 0, c = route_track(rd, s, 2);                 // (the middle pair is missing south of the subway portal)
-        for (int k = 0; k < 3; k++) { double v = route_track(rd, s, k); if (v >= TRACK_ABSENT) continue; CHECK(v < prev - 2.6 && v > -32, "tracks at %.0f: track %d at %.1f after %.1f", s, k, v, prev); prev = v; }
+        bool sw = false;
+        for (int k = 0; k < 2; k++) if (route_track(rd, s, k) < TRACK_ABSENT && (route_track(rd, s - 65, k) >= TRACK_ABSENT || route_track(rd, s + 65, k) >= TRACK_ABSENT)) sw = true;
+        for (int k = 0; k < 3; k++) { double v = route_track(rd, s, k); if (v >= TRACK_ABSENT) continue; CHECK(v < prev - (sw ? -0.01 : 2.6) && v > -32, "tracks at %.0f: track %d at %.1f after %.1f", s, k, v, prev); prev = v; }
         CHECK(c < TRACK_ABSENT && route_southbound(rd, s) == c, "southbound line at %.0f: %.1f", s, c);
     }
     for (double s = ROUTE_HOWARD + 200; s < L; s += 50) CHECK(route_track(rd, s, 0) == (float)-TRACK_SPACING && route_track(rd, s, 1) >= TRACK_ABSENT && fabs(route_left(rd, s) + TRACK_SPACING) < 1e-5, "double track at %.0f", s);
