@@ -79,6 +79,7 @@ static bool ear_ok(const P2* p, const int* idx, int n, int i) {
 // nearly so are dropped first. Where no clean ear is left (an outline that touches or crosses
 // itself), the corner with the fewest other points inside it is cut all the same: a fan from one
 // corner, as before, laid the roof across the outline's notches.
+static inline double u1_span(double a, double b) { return b - a; }
 static void flat_roof(const Ctx& c, const P2* p0, int n0, double y, Col col) {
     P2 p[64]; int n = 0;
     for (int i = 0; i < n0 && n < 64; i++) {
@@ -179,7 +180,11 @@ void building_emit(MeshBuilder& mb, const RouteData& rd, const SceneBuilding& b,
         }
         if ((u1 - u0) * (v1 - v0) < best) { best = (u1 - u0) * (v1 - v0); ax = e; a0 = u0; a1 = u1; b0 = v0; b1 = v1; }
     }
-    bool pitched = (type == B_HOUSE || type == B_GARAGE) && area / best > 0.70;
+    // A pitched roof is a house's or a garage's, and only one of a house's size: across more than about
+    // 13 m, or over more than 330 m2, a building of the time had a flat (or all but flat) roof, whatever
+    // today's map calls it. (A hall 40 m across was getting a ridge 15 m high.)
+    double shortSide = m_min(u1_span(a0, a1), u1_span(b0, b1));
+    bool pitched = (type == B_HOUSE || type == B_GARAGE) && area / best > 0.70 && shortSide <= 13.0 && area <= 330.0;
     P2 q[4];
     if (pitched) {                                          // build on the box, long side first
         if (a1 - a0 < b1 - b0) { P2 t = {-ax.z, ax.x}; double ta0 = a0, ta1 = a1; ax = t; a0 = b0; a1 = b1; b0 = -ta1; b1 = -ta0; }

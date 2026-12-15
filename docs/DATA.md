@@ -1053,3 +1053,42 @@ and do not yet keep clear of a train in the street.
   at each such place whenever a train was near. Such places no longer count as crossings. South
   5th Street is drawn 48 ft wide (the top of the researched 44-48 ft) so that a moving car fits
   between a train and the cars at the kerb.
+
+## The track moved onto the old roadbed (15 December 2026)
+
+Where the track is gone the line follows today's map of the old right-of-way (OpenStreetMap's
+abandoned railway, a trail in places). Play-testing north of Racine found the track riding the
+side of a bank that was plainly the roadbed. Checked against the elevation data (USGS 3DEP, about
+3 m): a cross-section of the ground every 25 m from Dempster Street to Milwaukee, 40 m either
+side of the line, and in each the centre about which the ground is most nearly symmetrical and
+level (a roadbed is a level shelf on a bank or in a cutting). Where the bank or cutting stands
+0.8 m or more above or below the ground beside it the centre can be read.
+
+- For most of the line the reading puts the roadbed's centre 2 m left of our northbound track:
+  midway between our two tracks, as it should be.
+- From 71.9 to 76.7 miles (Horlicks Road to Five Mile Road) it lay 4 to 13 m further west: at
+  75.2 miles the bank's level top, 12 m wide and 5-7 m high, lay 8 to 20 m left of the northbound
+  track, which rode its east slope. After the move the reading there is 2 m left of the northbound
+  track throughout.
+- Low banks (half a metre to a metre, a ditch each side) need a different reading: the centre of a
+  level shelf that stands above both its flanks, or below both. And today's map gives a second
+  witness: the North Shore Trail is laid on the roadbed. From 62.0 to 64.6 miles the trail runs
+  8-9 m west of the mapped line and the low bank agrees; from 77.1 to 83.6 miles the trail runs
+  11-15 m west and the ground agrees at most stations; at 65-69 miles both sit on the line. The
+  mapped "abandoned railway" itself wanders that much against the trail.
+- Applied (`data/roadbed_shift.json`, in `tools/build_route.py`, eased in and out, never more than
+  13 m): 62.0-64.6, 71.9-76.7, 77.1-83.6 and 84.1-86.5 miles, 26.5 km in all, every one to the
+  west. The last rests on the ground alone and on fewer stations: the least sure.
+- NOT applied: the Skokie Valley, where the same readings jump from side to side (the Chicago &
+  North Western's bank beside ours, low ground, the trail not on the roadbed everywhere): nothing
+  consistent to follow. South Upton to Lake Bluff and North Chicago Junction: junctions, where
+  other banks confuse the reading. Racine and Milwaukee: the trails there are on streets.
+- The shift is stored against places on the line as the map gives it. If the mapped line is ever
+  re-derived differently the file must be made again.
+- Checked after the rebuild: the trail now runs 2.3 m left of the northbound track at 62-67 and at
+  79.5-81 miles (it ran 8-15 m left), and the ground's own reading at the places first read by
+  eye is 2 to 4.5 m left. Green Bay Road at Lake Bluff (39.8 mi), which the elevation data shows
+  crossing on a bank 4 m high, is a bridge over the tracks again.
+- Roofs: a pitched roof only on a house or garage up to 13 m across and 330 m2. 262 larger
+  buildings that today's map gives no type for (a mill at Kenosha, a hall at Zion) had been given
+  a house's roof, with a ridge as high as the building was wide.

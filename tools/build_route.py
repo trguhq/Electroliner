@@ -484,6 +484,19 @@ def main():
         print('joints between straights eased into long curves: %d' % done)
         return np.vstack(out)
     line, length = resample(fillet(line, int(np.argmin(np.linalg.norm(line - P[nsouth], axis=1))) + 40))
+    # Where the track is gone the line follows today's map of the old right-of-way, which in places lies
+    # metres to one side of the roadbed that is still there in the ground (north of Racine the line rode
+    # the east slope of its own embankment). data/roadbed_shift.json holds, for places on the line as it
+    # stands here, the sideways shift that the elevation data asks for; it is eased in and out.
+    _rs = os.path.join(ROOT, 'data/roadbed_shift.json')
+    if os.path.exists(_rs):
+        from scipy.spatial import cKDTree as _KD
+        _q = np.array(json.load(open(_rs))['points']); _d, _k = _KD(_q[:, :2]).query(line, k=2)
+        _w = 1.0 / np.maximum(_d, 0.5); _sh = (_q[_k, 2] * _w).sum(1) / _w.sum(1) * (_d[:, 0] < 40)
+        _t = np.gradient(line, axis=0); _t /= np.linalg.norm(_t, axis=1)[:, None]
+        line = line + np.stack([_t[:, 1], -_t[:, 0]], axis=1) * _sh[:, None]
+        print('line moved onto the old roadbed: %.1f km, up to %.1f m' % ((np.abs(_sh) > 0.5).sum() * STEP / 1000.0, np.abs(_sh).max()))
+        line, length = resample(line)
     n = len(line)
     S = np.arange(n) * STEP
     scale = (n - 1) * STEP / node_s[-1]          # map-node distances onto the smoothed line, roughly

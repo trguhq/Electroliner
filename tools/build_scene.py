@@ -472,7 +472,9 @@ for w, kind, width in road_ways:
     overs.append((float(s[k]), u[0], u[1], w['tags'].get('name', '')))
 # Wisconsin: College Avenue was carried over the line on a bridge (it was already in 1919); the
 # bridge is gone and today's map shows the avenue on the level.
-for la_, lo_, name_ in ((42.93011, -87.91755, 'West College Avenue'),):
+# Illinois: Green Bay Road at Lake Bluff (39.8 mi) crosses the old line on a bank 4 m high (the elevation
+# data): a bridge over the tracks in 1950, filled in since, which today's map draws as plain road.
+for la_, lo_, name_ in ((42.93011, -87.91755, 'West College Avenue'), (42.27939, -87.85424, 'Green Bay Road')):
     s_, d_ = locate(np.array([proj(la_, lo_)])); k_ = min(int(s_[0] / STEP), len(tan_) - 1)
     overs.append((float(s_[0]), float(-tan_[k_, 1]), float(tan_[k_, 0]), name_))
 overs.sort()
