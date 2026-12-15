@@ -14,6 +14,8 @@ struct SkyTier {
 };
 extern const SkyTier SKYLINE[];
 extern const int NSKYLINE;
+extern const unsigned short SKYLINE_SRC[];    // per building: what it rests on, the scene's SRC_* tags (scene.h)
+extern const int NSKYLINE_SRC;
 const double SKYLINE_GROUND = 180.6;    // m; the level of the Loop's streets
 const int SKYLINE_MAX = 256;
 int skyline_count();                 // buildings

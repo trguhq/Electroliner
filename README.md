@@ -78,7 +78,8 @@ the repository's Pages source must be set to "GitHub Actions".
 
 Keys: `W`/`Up` power, `S`/`Down` brake, `Space` emergency brake, `C` camera,
 `B` colour buildings by confidence rating, `U` hide the buildings that have no year on
-record (today's footprints kept only because their district was built up by 1950), `R` restart.
+record (today's footprints kept only because their district was built up by 1950), `N` hide the
+reconstructed buildings (generic buildings of the period standing in for ones that are gone), `R` restart.
 
 ## Layout
 

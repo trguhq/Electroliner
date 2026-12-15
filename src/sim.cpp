@@ -856,6 +856,7 @@ void sim_init() {
 }
 
 void sim_other_trains(bool on) { g->ctaOn = on; }
+void sim_hide_sources(int mask) { if (g->world.hideSrc != (unsigned short)mask) { g->world.hideSrc = (unsigned short)mask; world_reload(g->world); } }
 void sim_player_train(int no) { g->nsl.playerNo = no; }
 void sim_consist_cta(int cars) { g->ctaCars = cars <= 0 ? 0 : cars < 2 ? 2 : cars > CTA_MAX_CARS ? CTA_MAX_CARS : cars; if (g->ctaCars) g->coachCars = 0; }
 void sim_consist(int cars) { g->coachCars = cars <= 0 ? 0 : cars < 2 ? 2 : cars > NSL_MAX_CARS ? NSL_MAX_CARS : cars; }      // the timetable train the player drives (0: none), so the computer does not run it too
@@ -869,6 +870,7 @@ void sim_key(int key, int down) {
     if (key == KEY_CAMERA) { g->camera = (g->camera + 1) % CAM_COUNT; g->lookYaw = g->lookPitch = 0; }
     if (key == KEY_CONFIDENCE) { g->world.showConfidence = !g->world.showConfidence; world_reload(g->world); }
     if (key == KEY_UNDATED) { g->world.hideUndated = !g->world.hideUndated; world_reload(g->world); }
+    if (key == KEY_RECONSTRUCTED) sim_hide_sources(g->world.hideSrc ^ SRC_INVENTED);
     if (key == KEY_RESET) sim_configure(g->from, g->to, g->year, g->dayOfYear, g->clock, g->dstHours);
 }
 

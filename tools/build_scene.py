@@ -681,6 +681,7 @@ def on_other_track(pts):
     pts = np.asarray(pts, float).reshape(-1, 2)
     return (near_alt.dist(pts) < 8.0) | (near_steel.dist(pts) < 7.0) | (near_track.dist(pts) < 5.5)
 _L_STATION_S = [float(v_[1] if isinstance(v_, (list, tuple)) else v_['s'] if isinstance(v_, dict) else v_) for v_ in meta.get('l_stations', [])] + [float(s_) for s_, k_, n_ in stations]
+import sources as SRC
 rows = []; blds = []
 for w, c, s, d, onr in zip(cands, cen, bs, bd, brail):
     if d > reach_of(c, s) or onr or on_landmark(c): continue
@@ -735,8 +736,8 @@ for w, c, s, d, onr in zip(cands, cen, bs, bd, brail):
     if typ == GARAGE: material = 1
     rect = rectness(p)
     # confidence that this stands for a real building of about 1950 (5 is kept for hand-built models)
-    why = ''
-    if year and year <= CUTOFF_YEAR: conf = 4 if typeKnown and rect > 0.8 and typ in (HOUSE, FLAT, GARAGE) else 3
+    why = ''; tag = SRC.OUTLINE_TODAY | (SRC.RECORD_TYPE if (par and (cls or stories or par.get('ext_wall'))) else 0)
+    if year and year <= CUTOFF_YEAR: conf = 4 if typeKnown and rect > 0.8 and typ in (HOUSE, FLAT, GARAGE) else 3; tag |= SRC.RECORD
     elif year and 11000 < s < HOWARD and 40 < area < 2500 and typ != GARAGE and bt not in ('parking', 'garage', 'garages') and old_district(c):
         # The North Side was built up long before 1950: a lot rebuilt since, among older buildings,
         # held a building then. A flat or a small apartment block of the period stands on its
@@ -744,35 +745,36 @@ for w, c, s, d, onr in zip(cands, cen, bs, bd, brail):
         why = 'stand-in: North Side lot rebuilt in %d, a building of the period in its place' % year
         conf, year, material = 1, 0, 0
         typ, levels = (FLAT, 3) if area < 450 else (APARTMENT, max(3, min(levels or 3, 4)))
+        tag = SRC.OUTLINE_TODAY | SRC.DISTRICT | SRC.ASSUMED | SRC.INVENTED
     elif year: conf = 0
     elif s > STATE_S:
         ph = PHOTO.get(w['id']); uy = None if ph is not None else urban_year(c)
         if ph is not None:
-            if ph >= 0.65: conf, year, why = 2, 1951, 'kept: shows on the 1951 air photograph'
-            elif ph >= 0.5: conf, why = 1, 'kept, undated: doubtful on the 1951 air photograph'
+            if ph >= 0.65: conf, year, why = 2, 1951, 'kept: shows on the 1951 air photograph'; tag |= SRC.AIR
+            elif ph >= 0.5: conf, why = 1, 'kept, undated: doubtful on the 1951 air photograph'; tag |= SRC.AIR
             else: conf, why = 0, 'dropped: not on the 1951 air photograph'
-        elif uy is not None and uy <= 1950: conf, why = (2 if area < 1500 else 1), 'kept, undated: district urban by %d' % uy
+        elif uy is not None and uy <= 1950: conf, why = (2 if area < 1500 else 1), 'kept, undated: district urban by %d' % uy; tag |= SRC.DISTRICT
         elif uy is not None: conf, why = 0, 'dropped: district became urban by %d' % uy
-        elif area < 1500: conf, why = 1, 'kept, undated: open country, taken as a farmstead'
+        elif area < 1500: conf, why = 1, 'kept, undated: open country, taken as a farmstead'; tag |= SRC.ASSUMED
         else: conf, why = 0, 'dropped: large, no year, open country'
         wis_count[why.split(':')[0] + (': ' + why.split(': ')[1].split(' by ')[0] if ': ' in why else '')] = wis_count.get(why.split(':')[0] + (': ' + why.split(': ')[1].split(' by ')[0] if ': ' in why else ''), 0) + 1
-    elif s < BUILT_UP_BEFORE_S: conf = 2 if typeKnown or bt != 'yes' else 1
-    elif s > NORTH_S0 and area < 1500 and old_district(c): conf = 2 if typeKnown or bt != 'yes' else 1
+    elif s < BUILT_UP_BEFORE_S: conf = 2 if typeKnown or bt != 'yes' else 1; tag |= SRC.DISTRICT
+    elif s > NORTH_S0 and area < 1500 and old_district(c): conf = 2 if typeKnown or bt != 'yes' else 1; tag |= SRC.DISTRICT
     else: conf = 0
     lat, lon = unproj(c[0], c[1])
     rows.append((w['id'], '%.6f' % lat, '%.6f' % lon, year or '', cls, TYPE_NAMES[typ], levels, int(area), conf,
-                 why or ('kept' if conf else ('dropped: built %d' % year if year else 'dropped: no year, district not built up by 1950'))))
+                 why or ('kept' if conf else ('dropped: built %d' % year if year else 'dropped: no year, district not built up by 1950')), SRC.text(tag)))
     if conf and not (year and year <= CUTOFF_YEAR) and any(inside(q_, c)[0] for q_ in YARDS50_XZ):
         conf, why = 0, 'dropped: on the rail yards west of State of 1950, built since'
-        rows[-1] = rows[-1][:8] + (0, why)
+        rows[-1] = rows[-1][:8] + (0, why, '')
     if conf and not year and GRANT_PARK_BOX[0] < lat < GRANT_PARK_BOX[2] and GRANT_PARK_BOX[1] < lon < GRANT_PARK_BOX[3]:
         conf, why = 0, 'dropped: in Grant Park or the Illinois Central yard, no year (park buildings of 1950 are modelled by hand)'
-        rows[-1] = rows[-1][:8] + (0, why)
-    if conf: blds.append((sec_of(s), typ, levels, material, conf, year, zlib.crc32(str(w['id']).encode()) & 0xffff, p))
+        rows[-1] = rows[-1][:8] + (0, why, '')
+    if conf: blds.append((sec_of(s), typ, levels, material, conf, year, zlib.crc32(str(w['id']).encode()) & 0xffff, p, tag))
 for i_, sh_ in enumerate(YARDS50['sheds']):                                   # the yards' freight houses
     p = np.array([proj(*v) for v in sh_['poly']]); c = p.mean(0); s_ = float(locate(c)[0][0]); lat, lon = unproj(c[0], c[1])
-    rows.append((-(90000 + i_), '%.6f' % lat, '%.6f' % lon, '', '', TYPE_NAMES[INDUSTRIAL], 1, int(poly_area(p)), 2, 'stand-in: freight house on the 1938 air photograph'))
-    blds.append((sec_of(s_), INDUSTRIAL, 1, 0, 2, 1938, zlib.crc32(('shed %d' % i_).encode()) & 0xffff, p))
+    rows.append((-(90000 + i_), '%.6f' % lat, '%.6f' % lon, '', '', TYPE_NAMES[INDUSTRIAL], 1, int(poly_area(p)), 2, 'stand-in: freight house on the 1938 air photograph', SRC.text(SRC.AIR | SRC.OUTLINE_AIR)))
+    blds.append((sec_of(s_), INDUSTRIAL, 1, 0, 2, 1938, zlib.crc32(('shed %d' % i_).encode()) & 0xffff, p, SRC.AIR | SRC.OUTLINE_AIR))
 _nrec = 0
 # and the South Side 'L' south of Roosevelt Road, from the 1938 Cook County air photograph (tools/build_south_side_blocks.py)
 _chi_s = os.path.join(ROOT, 'data/reconstructed_chi_south.json')
@@ -788,8 +790,8 @@ for i_, b_ in enumerate(RECON['buildings'] + RECON_CHI):
     rows.append((-(i_ + 1), '%.6f' % lat, '%.6f' % lon, '', '', TYPE_NAMES[typ], b_['levels'], int(poly_area(p)), 1,
                  'stand-in: ground cleared for a freeway, built up on the 1951 air photograph' if i_ < len(RECON['buildings']) else
                  ('stand-in: South Side, rebuilt since 1950, built up on the 1938 air photograph' if i_ < len(RECON['buildings']) + _n_south else
-                  'stand-in: the Loop, rebuilt since 1950, built up on the 1938 air photograph')))
-    blds.append((sec_of(s_), typ, b_['levels'], 1 if typ == HOUSE else 0, 1, 1951, zlib.crc32(('recon %d' % i_).encode()) & 0xffff, p))
+                  'stand-in: the Loop, rebuilt since 1950, built up on the 1938 air photograph'), SRC.text(SRC.AIR | SRC.INVENTED)))
+    blds.append((sec_of(s_), typ, b_['levels'], 1 if typ == HOUSE else 0, 1, 1951, zlib.crc32(('recon %d' % i_).encode()) & 0xffff, p, SRC.AIR | SRC.INVENTED))
 print('stand-in buildings: %d (Milwaukee freeway ground %d, South Side %d offered)' % (_nrec, len(RECON['buildings']), len(RECON_CHI)))
 blds.sort(key=lambda b: b[0])
 # Side streets with nothing of 1950 standing along them are taken to be later than 1950 and are
@@ -1034,7 +1036,7 @@ _rp_tree = cKDTree(rp)
 lots = []
 taken = np.zeros((0, 2))
 for b in blds:
-    sec, typ, levels, material, conf, year, seed, p = b
+    sec, typ, levels, material, conf, year, seed, p = b[:8]
     if typ not in (STORE, INDUSTRIAL, CIVIC) or poly_area(p) < 350: continue
     e, n, a0, a1, b0, b1 = obb(p)
     depth = 15.0
@@ -1086,8 +1088,8 @@ for pf in (os.path.join(ROOT, 'build/power/lines.json'), os.path.join(ROOT, 'bui
             prev = len(towers) - 1
 
 with open(os.path.join(ROOT, 'data/howard_dempster_buildings.csv'), 'w', newline='') as f:
-    cw = csv.writer(f); cw.writerow(['osm_way', 'lat', 'lon', 'year_built', 'assessor_class', 'type', 'levels', 'area_m2', 'confidence', 'status'])
-    cw.writerows(sorted(rows))
+    cw = csv.writer(f); cw.writerow(['osm_way', 'lat', 'lon', 'year_built', 'assessor_class', 'type', 'levels', 'area_m2', 'confidence', 'status', 'sources'])
+    cw.writerows(sorted(r if r[8] else r[:10] + ('',) for r in rows))
 
 def index(items):
     off = [0] * (NSEC + 1)
@@ -1105,9 +1107,9 @@ with open(os.path.join(ROOT, 'src/gen/scene_howard_dempster.cpp'), 'w') as f:
     f.write('};\nstatic const SceneRoad roads[] = {\n' + ''.join(' {%d,%d,%.1ff,%d,%d},\n' % r for r in recs) + '};\n')
     f.write('static const int roadSec[] = {' + ','.join(map(str, index(roads))) + '};\nstatic const float bpts[] = {\n')
     n = 0; recs = []
-    for sec, typ, levels, material, conf, year, seed, p in blds:
-        f.write(' ' + ','.join('%.1f,%.1f' % (x, z) for x, z in p) + ',\n'); recs.append((n, len(p), typ, levels, material, conf, year, seed)); n += len(p)
-    f.write('};\nstatic const SceneBuilding blds[] = {\n' + ''.join(' {%d,%d,%d,%d,%d,%d,%d,%d},\n' % r for r in recs) + '};\n')
+    for sec, typ, levels, material, conf, year, seed, p, tag in blds:
+        f.write(' ' + ','.join('%.1f,%.1f' % (x, z) for x, z in p) + ',\n'); recs.append((n, len(p), typ, levels, material, conf, year, seed, tag)); n += len(p)
+    f.write('};\nstatic const SceneBuilding blds[] = {\n' + ''.join(' {%d,%d,%d,%d,%d,%d,%d,%d,%d},\n' % r for r in recs) + '};\n')
     f.write('static const int bldSec[] = {' + ','.join(map(str, index(blds))) + '};\nstatic const SceneTree trees[] = {\n')
     for k in range(0, len(trees), 6): f.write(' ' + ''.join('{%.1ff,%.1ff,%d,%d},' % t[1:] for t in trees[k:k + 6]) + '\n')
     f.write('};\nstatic const int treeSec[] = {' + ','.join(map(str, index(trees))) + '};\nstatic const SceneCrossing crossings[] = {\n')
@@ -1156,4 +1158,6 @@ print('traffic paths: %d, %.1f km' % (len(paths), sum(len(p) for p in paths) * 8
 print('buildings: %d considered, %d kept' % (len(rows), len(blds)))
 print(' kept by type', collections.Counter(TYPE_NAMES[b[1]] for b in blds).most_common())
 print(' kept by confidence', sorted(collections.Counter(b[4] for b in blds).items()))
+print(' kept by sources', sorted(collections.Counter(SRC.text(b[8]) for b in blds).items(), key=lambda kv: -kv[1]))
+print(' reconstructions (invented): %d' % sum(1 for b in blds if b[8] & SRC.INVENTED))
 print(' dropped', collections.Counter(r[9].split(':')[1].strip()[:5] for r in rows if r[8] == 0).most_common(3))

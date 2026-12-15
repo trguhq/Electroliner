@@ -33,6 +33,7 @@ struct World {
     int loadedCount, tilesLoaded, buildsTotal;
     bool showConfidence;            // colour buildings by their confidence rating
     bool hideUndated;               // leave out buildings with no year on record: today's footprint at a place merely judged to be built up by 1950
+    unsigned short hideSrc;         // leave out buildings carrying any of these source tags (scene.h, SRC_*): SRC_INVENTED hides the reconstructions
     Season season;
     int dir;                        // which way the train is running: sections are kept further ahead than behind
 };

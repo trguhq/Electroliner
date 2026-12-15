@@ -880,3 +880,58 @@ world to carry a second line with its own ground, scenery and streaming.
   of the shell and glowed at night; they now follow the shell's outline. On the coaches the roof's
   hood over each platform draws in further than the corners of the body, and the lit ceiling
   showed through the gap from above; the shell is now closed at the eaves.
+
+## Source tags on every building (15 December 2026)
+
+Every building drawn now carries tags saying what it rests on. Tags do not exclude one another:
+a building has every one that applies. `tools/sources.py` defines them, `src/scene.h` repeats the
+values (`SRC_*`), `data/howard_dempster_buildings.csv` lists them per building in its `sources`
+column, and `data/landmark_sources.csv` lists them for the hand-built landmarks.
+
+Why we take it that a building stood there about 1950:
+
+| tag | meaning |
+|---|---|
+| `record` | a public record (the assessor) dates the building to 1950 or before |
+| `district` | no record for the building itself; its district was built up by 1950 (a deduction from public data) |
+| `air-photo` | a period air photograph shows a building, or a built-up block, here |
+| `period-map` | a period map or plan shows it |
+| `written` | written sources: histories, registers, encyclopedias |
+| `assumed` | assumed from its surroundings, with nothing direct |
+
+What its outline and look rest on:
+
+| tag | meaning |
+|---|---|
+| `outline-today` | outline from today's map: it still stands, or today's building on the lot lends its outline |
+| `record-type` | type, storeys or wall material from a public record |
+| `outline-air-photo` | outline or position measured on a period air photograph or map |
+| `photographs` | modelled with the help of photographs |
+| `drawings` | modelled with the help of architectural drawings or measured surveys |
+| `described` | massing built by hand from cited heights, storeys and descriptions (the landmarks) |
+| `invented` | a generic building of its period and district stands in: a **reconstruction** |
+
+Counts in this build (87,575 buildings from the map and the records, 193 landmarks):
+
+| tags | buildings | what they are |
+|---|---|---|
+| `record+outline-today+record-type` | 63,367 | standing today, dated 1950 or before by the assessor |
+| `air-photo+invented` | 10,378 | reconstructions on blocks the 1938 or 1951 air photograph shows built up (Milwaukee's freeway ground, the South Side, the Loop) |
+| `district+outline-today` (some with `record-type`) | 11,459 | standing today, no year on record, in a district built up by 1950 |
+| `district+assumed+outline-today+invented` | 1,291 | North Side lots rebuilt since 1950: a building of the period on today's outline; not checked against any photograph |
+| `assumed+outline-today` | 649 | Wisconsin, open country, no year: taken as farmsteads |
+| `air-photo+outline-today` (some with `record-type`) | 425 | Milwaukee County, no year, checked on the 1951 air photograph |
+| `air-photo+outline-air-photo` | 6 | freight houses traced from the 1938 air photograph |
+
+- **Hiding by tag.** `World::hideSrc` is a mask of tags; a building carrying any of them is left
+  out. `sim_hide_sources(mask)` and the page's `el_hide_sources(mask)` set it, ready for a settings
+  menu. For now the `N` key hides and shows the reconstructions (`invented`, 11,669 buildings);
+  `U` still hides the buildings with no year. Landmarks carry tags but are not hidden by the mask.
+- **Landmark tags are derived, not hand-entered.** Each landmark's data file lists its sources as
+  web addresses and says what its position rests on; `tools/sources.py` reads those and tags by
+  the kind of page (today's map, an air photograph, a fire-insurance map, a measured survey, a
+  written page). A photograph printed on a written page is not counted as `photographs`, so that
+  tag is under-reported: 17 of 193 carry it, 2 carry `drawings`.
+- **What the tags do not say.** `air-photo` on a reconstruction means the block was built up on
+  the photograph, not that each house was seen. The Illinois photographs are of 1938, twelve
+  years before the model's date.

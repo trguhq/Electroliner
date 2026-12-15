@@ -1646,7 +1646,7 @@ static void build_section(World& w, int idx) {
     if (idx < sc.nsec) for (int l = sc.lotSec[idx]; l < sc.lotSec[idx + 1]; l++) lot_emit(mb, w, sc.lots[l], sec.anchor);
     if (idx < sc.nsec)
         for (int b = sc.bldSec[idx]; b < sc.bldSec[idx + 1]; b++)
-            if (!(w.hideUndated && sc.blds[b].year == 0)) building_emit(mb, rd, sc.blds[b], sc.bpts + sc.blds[b].first * 2, sec.anchor, w.showConfidence, w.season.snow, &lt);
+            if (!(w.hideUndated && sc.blds[b].year == 0) && !(sc.blds[b].src & w.hideSrc)) building_emit(mb, rd, sc.blds[b], sc.bpts + sc.blds[b].first * 2, sec.anchor, w.showConfidence, w.season.snow, &lt);
     sec.mesh = mb.finish();
     sec.lights = lt.finish();
     sec.loaded = true;
@@ -1725,7 +1725,7 @@ void world_init(World& w, const RouteData& rd, const SceneData& sc) {
             if (lat < 0) OVER_L[i] = (float)m_min((double)OVER_L[i], lat - 3.6); else OVER_R[i] = (float)m_max((double)OVER_R[i], lat + 3.6);
         }
     }
-    w.showConfidence = false; w.hideUndated = false;
+    w.showConfidence = false; w.hideUndated = false; w.hideSrc = 0;
     w.season = SE = Season{LEAF_FULL, false, 1.0};
     w.dir = 1;
 }

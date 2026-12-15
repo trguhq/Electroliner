@@ -10,7 +10,12 @@ enum { B_HOUSE, B_FLAT, B_APARTMENT, B_STORE, B_INDUSTRIAL, B_GARAGE, B_CIVIC };
 enum { M_MASONRY, M_FRAME, M_STUCCO };
 // confidence 1-5: how sure we are this stands for a real building of about 1950
 // (5 is kept for buildings modelled by hand from photographs or drawings)
-struct SceneBuilding { int first, n; unsigned char type, levels, material, confidence; unsigned short year, seed; };
+// src: what the building rests on, as tags that do not exclude one another (tools/sources.py has
+// the same values and says what each means). Low byte: why we take it that a building stood here
+// about 1950. High byte: what its outline and look rest on. SRC_INVENTED marks a reconstruction.
+enum { SRC_RECORD = 0x0001, SRC_DISTRICT = 0x0002, SRC_AIR = 0x0004, SRC_MAP = 0x0008, SRC_WRITTEN = 0x0010, SRC_ASSUMED = 0x0020,
+       SRC_OUTLINE_TODAY = 0x0100, SRC_RECORD_TYPE = 0x0200, SRC_OUTLINE_AIR = 0x0400, SRC_PHOTOS = 0x0800, SRC_DRAWINGS = 0x1000, SRC_DESCRIBED = 0x2000, SRC_INVENTED = 0x8000 };
+struct SceneBuilding { int first, n; unsigned char type, levels, material, confidence; unsigned short year, seed, src; };
 struct SceneTree { float x, z; unsigned char size, seed; };                     // size: height in half metres
 enum { STATION_CUT, STATION_GRADE, STATION_MAIN, STATION_STOP, STATION_L, STATION_L_STOP, STATION_ALT_STOP, STATION_LOCAL, STATION_HALT, STATION_STREET, STATION_TERMINAL };   // HALT: low platforms and a shelter (the Wisconsin locals); STREET: a car stop in the street; TERMINAL: the Milwaukee terminal;   // LOCAL: an open local station the Electroliners ran past;   // ALT_STOP: on the southbound line round the Loop (s is its place along that line);   // the last two: an 'L' station on the four-track main line, run past or called at;   // the last two are open: s is where the front of a train stands   // local stations closed 3/27/48: platforms in the cut below a street bridge, or beside a crossing
 struct SceneOver { double s; float ux, uz; };            // a street carried over our track on a bridge
