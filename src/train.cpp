@@ -79,10 +79,16 @@ Placement train_truck_placement(const Train& t, const RouteData& rd, int i) {
 // CERA plan and from photographs. Distances are metres behind the front; heights
 // are above the rail. Colours follow photographs of the restored train, by eye.
 const double T = TRAIN_LENGTH, HW = TRAIN_WIDTH / 2;
-const double ROOF_Y = 3.70, FAIRING_Y = 3.84;       // end-car roof; raised roof (the 12 ft 7 in overall height)
+const double ROOF_Y = 3.70, FAIRING_Y = 3.84;       // the roof, one height from end to end; the top of the narrow board the poles stand on (the 12 ft 7 in overall height)
 const double SILL_Y = 1.04, BAND_Y = 1.22, BELT_Y = 1.84;
 const double WIN_Y0 = 2.00, WIN_Y1 = 2.60, PIN_Y0 = 2.64, PIN_Y1 = 2.77, EAVE_Y = 3.25;
-const double NOSE_LEN = 1.5, NOSE_POW = 2.6;        // plan of the rounded end: a superellipse
+// Plan of the rounded end, measured on the plan in the CERA bulletin's fold-out drawing (the
+// body 344 px wide on the scan = 2.79 m): a circular arc of 1.08 m radius about the centre
+// line, which runs tangent into a straight taper at 17.4 degrees to the side; the taper eases
+// into the full width 2.14 m behind the foremost point. The front leans back (lean_a) across
+// the arc and stands upright along the taper.
+const double NOSE_R = 1.08, NOSE_TAN = 0.313381, NOSE_UT = 1.08 * 0.954240, NOSE_DT = 1.08 * (1 - 0.299041);
+const double NOSE_EASE = 0.22, NOSE_FULL = NOSE_DT + (HW - NOSE_UT) / NOSE_TAN, NOSE_LEN = NOSE_FULL + NOSE_EASE, LEAN_LEN = 1.3;
 static const Col GREEN = {44, 152, 124, 255}, SALMON = {228, 92, 52, 255}, ROOFC = {40, 140, 114, 255},
                  UNDER = {30, 30, 32, 255}, SILVER = {206, 210, 204, 255}, WHITE = {238, 238, 228, 255},
                  DARK = {22, 24, 24, 255}, IRON = {44, 44, 46, 255};
@@ -96,18 +102,37 @@ static double interp(const double t[][2], int n, double x) {
 }
 static double end_dist(double d) { return d < T - d ? d : T - d; }
 // roof height on the centre line
+// The roof is one smooth surface at one height the whole length of the train, rounding down
+// only into the forehead at each end (photographs; a scale model seen from above). What stands
+// higher is a narrow board along the centre line under the trolley poles, built in build_body.
 static double roof_top(double d) {
-    const double span[4][2] = {{7.25, 14}, {13, 24}, {23, 34.4}, {33.4, T - 7.25}};
-    double k = 0;
-    for (const double* sp : span) k = m_max(k, smooth01((d - sp[0]) / 0.25 + 1) * smooth01((sp[1] - d) / 0.25 + 1));
-    return ROOF_Y + (FAIRING_Y - ROOF_Y) * k - 0.13 * (1 - smooth01(end_dist(d) / 1.3));
+    return ROOF_Y - 0.13 * (1 - smooth01(end_dist(d) / 1.3));
 }
 // plan of the end: half-width fraction at dn metres behind the foremost point
-static double nose_q(double dn) { return dn < NOSE_LEN ? 1 - dn / NOSE_LEN : 0; }
-static double plan(double dn) {
-    double q = nose_q(dn);
-    return q <= 0 ? 1 : m_pow(m_max(1 - m_pow(q, NOSE_POW), 0), 1 / NOSE_POW);
+// half-width in metres at dn behind the foremost point, its inverse, and its slope
+static double nose_u(double dn) {
+    if (dn <= 0) return 0;
+    if (dn < NOSE_DT) return m_sqrt(dn * (2 * NOSE_R - dn));
+    if (dn < NOSE_FULL - NOSE_EASE) return NOSE_UT + (dn - NOSE_DT) * NOSE_TAN;
+    if (dn < NOSE_LEN) return HW - NOSE_TAN / (4 * NOSE_EASE) * (NOSE_LEN - dn) * (NOSE_LEN - dn);
+    return HW;
 }
+static double nose_dn(double a) {
+    if (a <= 0) return 0;
+    if (a >= HW) return NOSE_LEN;
+    if (a < NOSE_UT) return NOSE_R - m_sqrt(NOSE_R * NOSE_R - a * a);
+    if (a < HW - NOSE_EASE * NOSE_TAN) return NOSE_DT + (a - NOSE_UT) / NOSE_TAN;
+    return NOSE_LEN - m_sqrt((HW - a) * 4 * NOSE_EASE / NOSE_TAN);
+}
+static double nose_slope(double dn) {
+    if (dn < NOSE_DT) return (NOSE_R - dn) / m_max(nose_u(dn), 1e-9);
+    if (dn < NOSE_FULL - NOSE_EASE) return NOSE_TAN;
+    if (dn < NOSE_LEN) return NOSE_TAN / (2 * NOSE_EASE) * (NOSE_LEN - dn);
+    return 0;
+}
+static double plan(double dn) { return nose_u(dn) / HW; }
+// how much of the front's lean applies dn behind the foremost point
+static double lean_w(double dn) { return dn < LEAN_LEN ? smooth01(1 - dn / LEAN_LEN) : 0; }
 // profile of the front on the centre line: how far it stands back at each height
 static double lean_a(double y) {
     const double t[][2] = {{0.34, 0.03}, {0.90, 0}, {1.02, 0}, {1.06, 0.10}, {1.84, 0.24}, {2.0, 0.30},
@@ -241,10 +266,11 @@ template <class F> static void flash(MeshBuilder& mb, F map, V3 hint, double uTe
 // a point on a rounded end: u metres to the right of the centre line as seen from in
 // front, at height y, pushed outward by `out` (negative = inside the shell)
 static V3 nose_pt(double sgn, double d0, double mid, double u, double y, double out) {
-    double t = m_clamp(-sgn * u / HW, -0.999, 0.999), a = m_abs(t);
-    double qq = m_pow(1 - m_pow(a, NOSE_POW), 1 / NOSE_POW), dn = NOSE_LEN * (1 - qq);
-    double nx = m_pow(a, NOSE_POW - 1) / HW * (t < 0 ? -1 : 1), nz = m_pow(qq, NOSE_POW - 1) / NOSE_LEN, nl = m_sqrt(nx * nx + nz * nz);
-    return V3{t * HW * side_x(y) + out * nx / nl, y, d0 + sgn * (dn + lean_a(y) * smooth01(qq) - out * nz / nl) - mid};
+    double t = m_clamp(-sgn * u / HW, -0.999, 0.999), a = m_abs(t) * HW, dn = nose_dn(a), m = nose_slope(dn);
+    double nx, nf;                                                  // the outward normal in plan: across, and forward
+    if (dn < NOSE_DT) { nx = a / NOSE_R; nf = (NOSE_R - dn) / NOSE_R; } else { double l = m_sqrt(1 + m * m); nx = 1 / l; nf = m / l; }
+    if (t < 0) nx = -nx;
+    return V3{t * HW * side_x(y) + out * nx, y, d0 + sgn * (dn + lean_a(y) * lean_w(dn) - out * nf) - mid};
 }
 
 static Mesh build_body(int i, bool polesUp) {
@@ -257,8 +283,8 @@ static Mesh build_body(int i, bool polesUp) {
     // stations along the body, close together where the shape or the colour changes
     double ds[120]; int NR = 0;
     if (endCar) {
-        const double e[] = {1e-7, 0.003, 0.01, 0.03, 0.07, 0.13, 0.21, 0.31, 0.43, 0.57, 0.73, 0.91, 1.10, 1.20, 1.30, 1.40, 1.50,
-                            1.55, 1.66, 1.76, 1.87, 1.97, 2.3, 3.0, 4.5, 6.0, 7.0, 7.25, 7.7, 8.84, 9.77, 10.7, 12.0, TRUCK_POS[1] - 0.25};
+        const double e[] = {1e-7, 0.003, 0.01, 0.03, 0.07, 0.13, 0.21, 0.31, 0.43, 0.57, 0.757, 0.91, 1.10, 1.20, 1.30, 1.40, 1.50,
+                            1.55, 1.70, 1.80, 1.92, 2.03, 2.14, 2.3, 3.0, 4.5, 6.0, 7.0, 7.7, 8.84, 9.77, 10.7, 12.0, TRUCK_POS[1] - 0.25};
         for (double x : e) ds[NR++] = x;
         if (i != 0) for (int k = 0; k < NR / 2; k++) { double t = ds[k]; ds[k] = ds[NR - 1 - k]; ds[NR - 1 - k] = t; }
         if (i != 0) for (int k = 0; k < NR; k++) ds[k] = T - ds[k];
@@ -322,8 +348,8 @@ static Mesh build_body(int i, bool polesUp) {
     };
     const int RING = 4 * NB;
     for (int r = 0; r < NR; r++) {
-        double d = ds[r], dn = end_dist(d), q = endCar ? nose_q(dn) : 0, sc = endCar ? plan(dn) : 1;
-        double top = roof_top(d), yb = skirt_y(dn, endCar), w = smooth01(q);
+        double d = ds[r], dn = end_dist(d), sc = endCar ? plan(dn) : 1;
+        double top = roof_top(d), yb = skirt_y(dn, endCar), w = endCar ? lean_w(dn) : 0;
         for (int k = 0; k < RING; k++) {
             bool left = k >= 2 * NB;
             int j = left ? RING - 1 - k : k;                             // up the right side, down the left
@@ -368,7 +394,7 @@ static Mesh build_body(int i, bool polesUp) {
         // height, so the width there is that of the ring which the lean carried back to d
         auto S = [&](double d, double h) {
             double sc = 1;
-            if (endCar) { double dn = end_dist(d), dd = dn; for (int it = 0; it < 5; it++) dd = m_max(dn - lean_a(h) * smooth01(nose_q(dd)), 0.0); sc = plan(dd); }
+            if (endCar) { double dn = end_dist(d), dd = dn; for (int it = 0; it < 8; it++) dd = m_max(dn - lean_a(h) * lean_w(dd), 0.0); sc = plan(dd); }
             return V3{side * (HW * side_x(h) * sc + out), h, d - mid};
         };
         auto window = [&](double a, double b, double h0, double h1, Col pane) {
@@ -393,10 +419,16 @@ static Mesh build_body(int i, bool polesUp) {
         if (endCar) {
             bool cabDoor = (i == 0) == (side > 0);                       // the motorman's door is on one side only
             if (cabDoor) {
-                window(M(1.32), M(1.74), 1.95, 2.72, glass);
+                // The motorman's door, in the taper of the nose: its drop window is a real opening (one
+                // sees through the cab from side to side), with the door's panel either side of it. The
+                // sash stands a little taller than the band of windows: those parts are painted on the shell.
+                out = 0.0; rect(mb, S, hint, M(1.22), M(1.32), WIN_Y0, WIN_Y1, GREEN); rect(mb, S, hint, M(1.74), M(1.86), WIN_Y0, WIN_Y1, GREEN);
+                const Col sash = rgb(0.10, 0.13, 0.14);
+                out = 0.006; rect(mb, S, hint, M(1.32), M(1.74), 1.95, WIN_Y0, sash); rect(mb, S, hint, M(1.32), M(1.74), WIN_Y1, 2.72, sash);
+                out = 0.010; outline(mb, S, hint, m_min(M(1.32), M(1.74)), m_max(M(1.32), M(1.74)), 1.95, 2.72, 0.04, SILVER);
+                out = 0.004; rect(mb, S, hint, M(1.32), M(1.74), WIN_Y0, WIN_Y1, glass, true);
                 out = 0.008; outline(mb, S, hint, M(1.22), M(1.86), SILL_Y + 0.02, 2.95, 0.022, DARK);
-            } else window(M(1.19), M(1.86), WIN_Y0, WIN_Y1, glass);
-            out = 0.0; rect(mb, S, hint, M(0.86), M(cabDoor ? 1.86 : 1.19), WIN_Y0, WIN_Y1, GREEN);        // the corner, back to the side window (solid where the motorman's door is)
+            } else window(M(1.19), M(1.86), WIN_Y0, WIN_Y1, glass);            // the big window beside the front seat, in the taper
             for (int k = 0; k < 7; k++) window(M(2.34 + k * 0.895), M(3.07 + k * 0.895), WIN_Y0, WIN_Y1, glass);
             window(M(9.04), M(9.56), WIN_Y0, WIN_Y1, glass);
             window(M(10.25), M(11.01), WIN_Y0, WIN_Y1, frosted);
@@ -435,15 +467,50 @@ static Mesh build_body(int i, bool polesUp) {
                 for (int j = 0; j < 3; j++)
                     rect(mb, F, hint, u0 + (u1 - u0) * k / 8, u0 + (u1 - u0) * (k + 1) / 8, y0 + (y1 - y0) * j / 3, y0 + (y1 - y0) * (j + 1) / 3, c, blend);
         };
-        // three windscreen panes
-        const double pane[3][2] = {{-1.21, -0.46}, {-0.38, 0.38}, {0.46, 1.21}};
-        const double postu[4][2] = {{-1.395, -1.21}, {-0.46, -0.38}, {0.38, 0.46}, {1.21, 1.395}};
-        for (const double* q : postu) { out = 0.0; strip(q[0], q[1], WIN_Y0, WIN_Y1, GREEN, false); }     // the posts between and beside the panes
-        for (const double* pn : pane) {
-            out = 0.012;                                               // a silver frame round each pane, and the glass
-            strip(pn[0] - 0.04, pn[0], WIN_Y0 - 0.04, WIN_Y1 + 0.04, SILVER, false); strip(pn[1], pn[1] + 0.04, WIN_Y0 - 0.04, WIN_Y1 + 0.04, SILVER, false);
-            strip(pn[0], pn[1], WIN_Y0 - 0.04, WIN_Y0, SILVER, false); strip(pn[0], pn[1], WIN_Y1, WIN_Y1 + 0.04, SILVER, false);
-            out = 0.006; strip(pn[0], pn[1], WIN_Y0, WIN_Y1, glass, true);
+        // The windscreen: three flat panes (flat glass, which a wiper can sweep), each standing as a
+        // chord of the rounded front where a curved pane would fit: the centre one square to the
+        // track, the outer two turned back about 37 degrees (the plan draws them as facets). The
+        // shell's curved edge above and below runs on past each pane as a brow and a sill.
+        const double UPANE = 0.98, brk[6] = {-UPANE, -0.42, -0.34, 0.34, 0.42, UPANE};
+        // the corner posts: from the outer panes round to the motorman's door on its side (u < 0), to the big side window on the other
+        out = 0.0; strip(-nose_u(1.22), -UPANE, WIN_Y0, WIN_Y1, GREEN, false); strip(UPANE, nose_u(1.19), WIN_Y0, WIN_Y1, GREEN, false);
+        for (int k = 0; k < 5; k++) {
+            double ua = brk[k], ub = brk[k + 1];
+            out = 0.0;
+            if (k & 1) { rect(mb, F, hint, ua, ub, WIN_Y0, WIN_Y1, GREEN); continue; }       // a post between two panes
+            V3 A0 = F(ua, WIN_Y0), B0 = F(ub, WIN_Y0), A1 = F(ua, WIN_Y1), B1 = F(ub, WIN_Y1);
+            // the pane's plane: through the opening's bottom edge and the middle of its top edge, set 2 cm into the frame
+            V3 n = normalize(cross(B0 - A0, (A1 + B1) * 0.5 - A0));
+            if (dot(n, hint) < 0) n = n * -1.0;
+            auto flat = [&](V3 q) { return q - n * (dot(q - A0, n) + 0.02); };
+            V3 a0 = flat(A0), b0 = flat(B0), a1 = flat(A1), b1 = flat(B1), cen = (a0 + b0 + a1 + b1) * 0.25;
+            // what joins the flat pane to the curved opening: brow, sill and the two sides
+            const Col rev = scale(GREEN, 0.70);
+            for (int e = 0; e < 2; e++) {
+                double y = e ? WIN_Y1 : WIN_Y0; V3 pa = e ? a1 : a0, pb = e ? b1 : b0, nn = {0, e ? -1.0 : 1.0, 0};
+                const int N = 8;
+                for (int q = 0; q < N; q++) {
+                    double t0 = (double)q / N, t1 = (double)(q + 1) / N;
+                    u32 v = mb.vert(F(ua + (ub - ua) * t0, y), nn, rev); mb.vert(F(ua + (ub - ua) * t1, y), nn, rev);
+                    mb.vert(pa + (pb - pa) * t1, nn, rev); mb.vert(pa + (pb - pa) * t0, nn, rev);
+                    mb.tri(v, v + 1, v + 2); mb.tri(v, v + 2, v + 3);
+                }
+            }
+            for (int e = 0; e < 2; e++) {
+                V3 P0 = e ? B0 : A0, P1 = e ? B1 : A1, p0 = e ? b0 : a0, p1 = e ? b1 : a1, nn = normalize(cen - (p0 + p1) * 0.5);
+                u32 v = mb.vert(P0, nn, rev); mb.vert(P1, nn, rev); mb.vert(p1, nn, rev); mb.vert(p0, nn, rev);
+                mb.tri(v, v + 1, v + 2); mb.tri(v, v + 2, v + 3);
+            }
+            // a silver frame round the pane, and the glass
+            V3 c4[4] = {a0, b0, b1, a1};
+            for (int e = 0; e < 4; e++) {
+                V3 P = c4[e] + n * 0.006, Q = c4[(e + 1) % 4] + n * 0.006, along = normalize(Q - P), in = normalize(cross(n, along));
+                if (dot(in, cen - P) < 0) in = in * -1.0;
+                u32 v = mb.vert(P, n, SILVER); mb.vert(Q, n, SILVER); mb.vert(Q + in * 0.04 - along * 0.04, n, SILVER); mb.vert(P + in * 0.04 + along * 0.04, n, SILVER);
+                mb.tri(v, v + 1, v + 2); mb.tri(v, v + 2, v + 3);
+            }
+            u32 v = mb.vert(a0, n, glass); mb.vert(b0, n, glass); mb.vert(b1, n, glass); mb.vert(a1, n, glass);
+            mb.tri(v, v + 1, v + 2, true); mb.tri(v, v + 2, v + 3, true);
         }
         // the ribbed ledge above the pilot
         out = 0.030; strip(-0.95, 0.95, SILL_Y - 0.03, SILL_Y + 0.02, scale(SALMON, 0.78), false);
@@ -482,8 +549,22 @@ static Mesh build_body(int i, bool polesUp) {
     }
 
     // ---- roof equipment ----
-    const double vent[4][2] = {{7.75, 8.20}, {18.85, 19.30}, {29.10, 29.45}, {39.15, 39.60}};
-    box(mb, V3{-0.26, FAIRING_Y - 0.02, vent[i][0] - mid}, V3{0.26, FAIRING_Y + 0.24, vent[i][1] - mid}, IRON);
+    // The raised board under the poles: a little wider than a pole base, from about the passenger
+    // door of each end section back to the joint, and the length of the two middle sections. Its
+    // sides and ends slope. (Width and where it begins: from the model photographed from above.)
+    {
+        double b0 = i == 0 ? 8.45 : dF, b1 = i == TRAIN_TRUCKS - 2 ? T - 8.45 : dB;
+        const double wb = 0.36, wt = 0.29, yb = ROOF_Y - 0.03, yt = FAIRING_Y, run = 0.22;
+        double e0 = i == 0 ? b0 + run : b0, e1 = i == TRAIN_TRUCKS - 2 ? b1 - run : b1;      // the sloped end is the one toward the cab
+        V3 p[8] = {{-wb, yb, b0 - mid}, {wb, yb, b0 - mid}, {wb, yb, b1 - mid}, {-wb, yb, b1 - mid},
+                   {-wt, yt, e0 - mid}, {wt, yt, e0 - mid}, {wt, yt, e1 - mid}, {-wt, yt, e1 - mid}};
+        Col top = scale(ROOFC, 0.96), sidec = scale(ROOFC, 0.82);
+        mb.quad(p[4], p[7], p[6], p[5], top);
+        mb.quad(p[0], p[3], p[7], p[4], sidec); mb.quad(p[1], p[5], p[6], p[2], sidec);
+        mb.quad(p[0], p[4], p[5], p[1], sidec); mb.quad(p[3], p[2], p[6], p[7], sidec);
+    }
+    const double vent[4][2] = {{8.72, 8.98}, {18.85, 19.30}, {29.10, 29.45}, {T - 8.98, T - 8.72}};
+    box(mb, V3{-0.24, FAIRING_Y - 0.02, vent[i][0] - mid}, V3{0.24, FAIRING_Y + 0.22, vent[i][1] - mid}, IRON);
     // trolley poles: the trailing pole of each motor pair is up, the others hooked down
     const double up = polesUp ? TRAIN_POLE_TIP : 0;
     const double pole[4][3] = {{9.30, 12.90, up}, {17.60, 13.95, 0}, {29.80, 33.30, up}, {37.80, 34.35, 0}};
@@ -535,25 +616,26 @@ static Mesh build_cab() {
             for (int j = 0; j < 3; j++)
                 rect(mb, F, hint, u0 + (u1 - u0) * k / 10, u0 + (u1 - u0) * (k + 1) / 10, y0 + (y1 - y0) * j / 3, y0 + (y1 - y0) * (j + 1) / 3, c, blend);
     };
-    strip(-1.38, 1.38, CAB_FLOOR - 0.3, WIN_Y0, trim, false);                 // below the windscreen
-    strip(-1.38, 1.38, WIN_Y1, 3.35, trim, false);                            // header
-    const double post[4][2] = {{-1.38, -1.21}, {-0.46, -0.38}, {0.38, 0.46}, {1.21, 1.38}};
-    for (const double* q : post) strip(q[0], q[1], WIN_Y0, WIN_Y1, dark, false);
-    out = -0.03;
-    strip(-1.21, 1.21, WIN_Y0, WIN_Y1, rgb(0.55, 0.70, 0.72, 0.10), true);    // the glass itself, barely there
-    // side walls back to the bulkhead, each with its window opening; ceiling and floor
-    const double back = 2.35 - mid, front = 1.05 - mid;
-    for (int sd = -1; sd <= 1; sd += 2) {
-        double x = sd * (HW - 0.10), w0 = 1.19 - mid, w1 = 1.86 - mid;
-        auto wq = [&](double z0, double z1, double y0, double y1, Col c) {
-            V3 a = {x, y0, z0}, b = {x, y0, z1}, cc = {x, y1, z1}, d = {x, y1, z0};
-            if (sd > 0) mb.quad(b, a, d, cc, c); else mb.quad(a, b, cc, d, c);
-        };
-        wq(front, back, CAB_FLOOR, WIN_Y0, trim); wq(front, back, WIN_Y1, 3.35, trim);
-        wq(front, w0, WIN_Y0, WIN_Y1, dark); wq(w1, back, WIN_Y0, WIN_Y1, dark);
+    // Round the nose from one side to the other (u runs to the train's left as seen from in front,
+    // so the motorman's side is negative): the lining below and above the band of windows, and in
+    // the band the posts: between the three flat panes, the corner posts, the door's stiles either
+    // side of its window on the motorman's side, and what stands behind the windows on both.
+    const double UE = 1.39, uDa = nose_u(1.22), uDb = nose_u(1.32), uDc = nose_u(1.74), uDd = nose_u(1.86), uW = nose_u(1.19);
+    for (int k = 0; k < 24; k++) {
+        double u0 = -UE + 2 * UE * k / 24, u1 = -UE + 2 * UE * (k + 1) / 24;
+        for (int j = 0; j < 3; j++) {
+            rect(mb, F, hint, u0, u1, CAB_FLOOR - 0.3 + (WIN_Y0 - CAB_FLOOR + 0.3) * j / 3, CAB_FLOOR - 0.3 + (WIN_Y0 - CAB_FLOOR + 0.3) * (j + 1) / 3, trim);
+            rect(mb, F, hint, u0, u1, WIN_Y1 + (3.35 - WIN_Y1) * j / 3, WIN_Y1 + (3.35 - WIN_Y1) * (j + 1) / 3, trim);
+        }
     }
-    mb.quad(V3{-HW, 3.35, front - 1.2}, V3{HW, 3.35, front - 1.2}, V3{HW, 3.35, back}, V3{-HW, 3.35, back}, rgb(0.50, 0.50, 0.44));
-    mb.quad(V3{-HW, CAB_FLOOR, back}, V3{HW, CAB_FLOOR, back}, V3{HW, CAB_FLOOR, front - 1.2}, V3{-HW, CAB_FLOOR, front - 1.2}, rgb(0.20, 0.17, 0.14));
+    const double post[8][2] = {{-UE, -uDd}, {-uDd, -uDc}, {-uDb, -uDa}, {-uDa, -0.98}, {-0.42, -0.34}, {0.34, 0.42}, {0.98, uW}, {uDd, UE}};
+    for (const double* q : post) strip(q[0], q[1], WIN_Y0, WIN_Y1, dark, false);
+    // from where the taper ends back to the first coach window
+    for (int sd = -1; sd <= 1; sd += 2) {
+        double x = sd * (HW - 0.07), z0 = 2.04 - mid, z1 = 2.34 - mid;
+        V3 a = {x, WIN_Y0, z0}, b = {x, WIN_Y0, z1}, cc = {x, WIN_Y1, z1}, d = {x, WIN_Y1, z0};
+        if (sd > 0) mb.quad(b, a, d, cc, dark); else mb.quad(a, b, cc, d, dark);
+    }
     // the motorman sits on the right. Controller cabinet with its deadman handle:
     double cz = 0.62 - mid;
     box(mb, V3{0.22, CAB_FLOOR, cz}, V3{0.56, 1.98, cz + 0.36}, panelc);
@@ -562,21 +644,21 @@ static Mesh build_cab() {
     cyl(mb, 2, cz + 0.32, cz + 0.38, 0.61, 2.07, 0.03, dark, dark, dark);
     // engineer's brake valve on its pedestal, with the handle
     Col cream = rgb(0.82, 0.80, 0.71), cloth = rgb(0.62, 0.52, 0.38);
-    cyl(mb, 2, cz + 0.02, cz + 0.20, 0.98, 1.62, 0.09, cream, cream, cream);
-    box(mb, V3{0.93, CAB_FLOOR, cz + 0.05}, V3{1.03, 1.62, cz + 0.17}, cream);
+    cyl(mb, 2, cz + 0.18, cz + 0.36, 0.80, 1.62, 0.09, cream, cream, cream);
+    box(mb, V3{0.75, CAB_FLOOR, cz + 0.21}, V3{0.85, 1.62, cz + 0.33}, cream);
     // the motorman's seat (photographs of 801): a round cloth cushion on a post, a small padded back
     double sz = 1.62 - mid;
-    box(mb, V3{0.76, CAB_FLOOR, sz - 0.04}, V3{0.84, 1.72, sz + 0.04}, dark);
-    box(mb, V3{0.58, 1.72, sz - 0.22}, V3{1.02, 1.82, sz + 0.22}, cloth);
-    box(mb, V3{0.60, 1.96, sz + 0.20}, V3{1.00, 2.30, sz + 0.28}, cloth);
-    stick(mb, V3{0.80, 1.74, sz + 0.20}, V3{0.80, 2.00, sz + 0.25}, 0.04, dark);
-    stick(mb, V3{0.98, 1.74, cz + 0.11}, V3{0.76, 1.77, cz + 0.30}, 0.03, brass);
+    box(mb, V3{0.66, CAB_FLOOR, sz - 0.04}, V3{0.74, 1.72, sz + 0.04}, dark);
+    box(mb, V3{0.49, 1.72, sz - 0.22}, V3{0.91, 1.82, sz + 0.22}, cloth);
+    box(mb, V3{0.51, 1.96, sz + 0.20}, V3{0.89, 2.30, sz + 0.28}, cloth);
+    stick(mb, V3{0.70, 1.74, sz + 0.20}, V3{0.70, 2.00, sz + 0.25}, 0.04, dark);
+    stick(mb, V3{0.80, 1.74, cz + 0.27}, V3{0.62, 1.77, cz + 0.44}, 0.03, brass);
     // gauge panel above the windscreen: ammeter, speedometer, two air gauges
     out = -0.10;
     strip(-0.92, -0.30, 2.66, 3.12, rgb(0.78, 0.77, 0.70), false);          // u runs to the train's left, so the motorman's side is negative
-    strip(-1.30, -0.96, 2.62, 3.14, rgb(0.10, 0.10, 0.11), false);          // the black switch panel beside the gauges: fuses above, six rotary switches below
+    strip(-1.16, -0.96, 2.62, 3.14, rgb(0.10, 0.10, 0.11), false);          // the black switch panel beside the gauges: fuses above, six rotary switches below
     for (int k = 0; k < 6; k++) {
-        V3 c = nose_pt(1, 0, mid, -1.04 - (k % 3) * 0.095, 2.70 + (k / 3) * 0.13, -0.135); V3 n = {0, 0, 1};
+        V3 c = nose_pt(1, 0, mid, -1.00 - (k % 3) * 0.055, 2.70 + (k / 3) * 0.13, -0.135); V3 n = {0, 0, 1};
         u32 v = mb.vert(c, n, rgb(0.86, 0.84, 0.76));
         for (int j = 0; j <= 10; j++) { double a = 2 * PI * j / 10; mb.vert(c + V3{0.036 * m_cos(a), 0.036 * m_sin(a), 0}, n, rgb(0.86, 0.84, 0.76)); }
         for (int j = 0; j < 10; j++) mb.tri(v, v + 1 + (u32)j, v + 2 + (u32)j);
@@ -702,35 +784,82 @@ static Mesh build_interior(int i) {
         // The motorman's compartment is kept dark (he must see out at night): everything inside
         // it is drawn in deep shade, whatever the car's own lighting is doing.
         const double CABDIM = 0.22;
-        for (int pass = 0; pass < 2; pass++) {
-            double ee = 2.14 + (pass ? 0.03 : -0.03); V3 to = Q(0.6, 2.3, ee + (pass ? 1.0 : -1.0));
-            face(Q(0.03, IN_FLOOR, ee), Q(IN_HW, IN_FLOOR, ee), Q(IN_HW, IN_CEIL, ee), Q(0.03, IN_CEIL, ee), pass ? part : scale(part, CABDIM), to);          // behind the motorman
-            double xx = 0.03 + (pass ? 0.025 : -0.025); V3 tx = Q(xx + (pass ? 1.0 : -1.0), 2.3, 1.4);
-            face(Q(xx, IN_FLOOR, 0.62), Q(xx, IN_FLOOR, 2.14), Q(xx, IN_CEIL, 2.14), Q(xx, IN_CEIL, 0.62), pass ? scale(part, CABDIM) : part, tx);            // between the cab and the front seat
-        }
-        // the compartment's door, in the partition beside the front seat
-        box(mb, Q(-0.005, IN_FLOOR + 0.04, 1.30) + V3{-0.004, 0, 0}, Q(-0.005, IN_FLOOR + 1.95, 1.98) + V3{0.004, 0, 0}, scale(part, 0.86));
-        // floor, ceiling and the walls below and above the windows, out to the nose: the passengers' half, and the cab's
-        const double en[5] = {0.50, 0.90, 1.30, 1.80, 2.34}, wn[5] = {0.78, 1.05, 1.20, 1.26, IN_HW};
-        V3 nroom = Q(0, 2.3, 1.5);
-        for (int half = 0; half < 2; half++) {
-            double dim = half ? CABDIM : 1.0, sd = half ? 1 : -1;                    // half 1: the cab, on the section's right
-            auto X = [&](int k) { return half ? wn[k] : -wn[k]; };
-            double xin = 0.03;
-            for (int k = 0; k < 4; k++) {
-                face(Q(xin, IN_FLOOR, en[k]), Q(X(k), IN_FLOOR, en[k]), Q(X(k + 1), IN_FLOOR, en[k + 1]), Q(xin, IN_FLOOR, en[k + 1]), scale(lino, half ? 0.6 : 1.0), nroom);
-                bool high = en[k] >= 1.29;                                           // the front leans back: above the windows the car begins further in
-                if (high) face(Q(xin, IN_CEIL - 0.03, en[k]), Q(X(k), IN_CEIL - 0.03, en[k]), Q(X(k + 1), IN_CEIL - 0.03, en[k + 1]), Q(xin, IN_CEIL - 0.03, en[k + 1]), scale(ceil, dim), nroom);
-                face(Q(sd * wn[k], IN_FLOOR, en[k]), Q(sd * wn[k + 1], IN_FLOOR, en[k + 1]), Q(sd * wn[k + 1], WIN_Y0, en[k + 1]), Q(sd * wn[k], WIN_Y0, en[k]), scale(wallLo, dim), nroom);
-                if (high) face(Q(sd * wn[k], WIN_Y1, en[k]), Q(sd * wn[k + 1], WIN_Y1, en[k + 1]), Q(sd * wn[k + 1], IN_CEIL - 0.03, en[k + 1]), Q(sd * wn[k], IN_CEIL - 0.03, en[k]), scale(wallHi, dim), nroom);
+        // The nose inside the shell (the lining about 0.12 m in from the outside), at these distances
+        // from the foremost point, and the line that divides the motorman's compartment from the
+        // passengers' space, as the plan in the CERA bulletin draws it: a partition runs diagonally back
+        // from the post between the centre pane and the far outer pane to 0.26 m on the cab's side of
+        // the centre line, goes straight back from there as the compartment's door, and meets a
+        // partition across the car behind the motorman's seat. The cab has the centre pane and its own
+        // outer pane; the front seat on the other side looks out through the third. The partitions are
+        // glazed above the waist (the plan marks glass in the diagonal one; the rest ASSUMED), so that
+        // from the front seat one sees across the cab and out through the window in the motorman's door.
+        const int NE = 6;
+        const double en[NE] = {0.55, 0.68, 0.95, 1.31, 1.90, 2.34}, wn[NE] = {0.64, 0.78, 0.96, 1.10, 1.255, IN_HW};
+        const double xs[NE] = {-0.38, -0.33, -0.077, 0.26, 0.26, 0.26};
+        const double PX = 0.26, CAB_BACK = 1.90, HEAD_E = 0.80, HEAD_X = 0.86, GL0 = 2.05, GL1 = 2.75, CEILY = IN_CEIL - 0.03;
+        const Col pglass = rgb(0.70, 0.84, 0.86, 0.12);
+        V3 nroom = Q(-0.5, 2.3, 1.6), ncab = Q(0.75, 2.3, 1.5);
+        for (int k = 0; k + 1 < NE; k++) {
+            bool cab = en[k] < CAB_BACK - 0.01, high = en[k] >= 1.30;         // the front leans back: above the windows the car begins further in
+            double xa = cab ? xs[k] : wn[k], xb = cab ? xs[k + 1] : wn[k + 1];
+            // floor and ceiling: the passengers' part, then the cab's
+            face(Q(-wn[k], IN_FLOOR, en[k]), Q(xa, IN_FLOOR, en[k]), Q(xb, IN_FLOOR, en[k + 1]), Q(-wn[k + 1], IN_FLOOR, en[k + 1]), lino, nroom);
+            if (high) face(Q(-wn[k], CEILY, en[k]), Q(xa, CEILY, en[k]), Q(xb, CEILY, en[k + 1]), Q(-wn[k + 1], CEILY, en[k + 1]), ceil, nroom);
+            if (cab) {
+                face(Q(xa, IN_FLOOR, en[k]), Q(wn[k], IN_FLOOR, en[k]), Q(wn[k + 1], IN_FLOOR, en[k + 1]), Q(xb, IN_FLOOR, en[k + 1]), scale(lino, 0.6), ncab);
+                if (high) face(Q(xa, CEILY, en[k]), Q(wn[k], CEILY, en[k]), Q(wn[k + 1], CEILY, en[k + 1]), Q(xb, CEILY, en[k + 1]), scale(ceil, CABDIM), ncab);
             }
-            face(Q(xin, IN_FLOOR, en[0]), Q(X(0), IN_FLOOR, en[0]), Q(X(0), WIN_Y0, en[0]), Q(xin, WIN_Y0, en[0]), scale(wallLo, dim), nroom);      // under the windscreen
-            face(Q(xin, WIN_Y1, 0.95), Q(sd * 1.02, WIN_Y1, 0.95), Q(sd * 1.20, IN_CEIL - 0.03, 1.30), Q(xin, IN_CEIL - 0.03, 1.30), scale(wallHi, dim), nroom);     // the header above the windscreen, leaning back with the front
+            // the lining below the windows, and above them behind the header
+            for (int sd = -1; sd <= 1; sd += 2) {
+                double dim = sd > 0 && cab ? CABDIM : 1.0; V3 in = sd > 0 && cab ? ncab : nroom;
+                face(Q(sd * wn[k], IN_FLOOR, en[k]), Q(sd * wn[k + 1], IN_FLOOR, en[k + 1]), Q(sd * wn[k + 1], WIN_Y0, en[k + 1]), Q(sd * wn[k], WIN_Y0, en[k]), scale(wallLo, dim), in);
+                if (high) face(Q(sd * wn[k], WIN_Y1, en[k]), Q(sd * wn[k + 1], WIN_Y1, en[k + 1]), Q(sd * wn[k + 1], CEILY, en[k + 1]), Q(sd * wn[k], CEILY, en[k]), scale(wallHi, dim), in);
+            }
         }
+        // under the windscreen; the header above it, leaning back with the front, and its cheeks
+        face(Q(-wn[0], IN_FLOOR, en[0]), Q(xs[0], IN_FLOOR, en[0]), Q(xs[0], WIN_Y0, en[0]), Q(-wn[0], WIN_Y0, en[0]), wallLo, nroom);
+        face(Q(xs[0], IN_FLOOR, en[0]), Q(wn[0], IN_FLOOR, en[0]), Q(wn[0], WIN_Y0, en[0]), Q(xs[0], WIN_Y0, en[0]), scale(wallLo, CABDIM), ncab);
+        auto divide = [&](double e) { return e <= 0.68 ? -0.33 : e >= 1.31 ? PX : -0.33 + (PX + 0.33) * (e - 0.68) / (1.31 - 0.68); };       // the dividing line's x at e
+        {
+            double xh = divide(HEAD_E);
+            face(Q(-HEAD_X, WIN_Y1, HEAD_E), Q(xh, WIN_Y1, HEAD_E), Q(PX, CEILY, 1.31), Q(-wn[3], CEILY, 1.31), wallHi, nroom);
+            face(Q(xh, WIN_Y1, HEAD_E), Q(HEAD_X, WIN_Y1, HEAD_E), Q(wn[3], CEILY, 1.31), Q(PX, CEILY, 1.31), scale(wallHi, CABDIM), ncab);
+            for (int sd = -1; sd <= 1; sd += 2) {
+                V3 a = Q(sd * HEAD_X, WIN_Y1, HEAD_E), b = Q(sd * wn[3], WIN_Y1, 1.31), c = Q(sd * wn[3], CEILY, 1.31);
+                face(a, b, c, c, scale(wallHi, sd > 0 ? CABDIM : 1.0), sd > 0 ? ncab : nroom);
+            }
+        }
+        // a partition panel from (ea, xa2) to (eb, xb2), drawn with both its faces: solid to the waist,
+        // glass above (or solid all the way), its top at ya and yb
+        auto panel = [&](double ea, double xa2, double eb, double xb2, double ya, double yb, bool glazed, V3 cabSide) {
+            V3 mid2 = (Q(xa2, 2.0, ea) + Q(xb2, 2.0, eb)) * 0.5, nrm = normalize(cross(Q(xb2, 2.0, eb) - Q(xa2, 2.0, ea), V3{0, 1, 0}));
+            if (dot(nrm, cabSide - mid2) < 0) nrm = nrm * -1.0;                 // toward the cab
+            for (int pass = 0; pass < 2; pass++) {
+                V3 off = nrm * (pass ? 0.02 : -0.02), to = mid2 + nrm * (pass ? 1.0 : -1.0);
+                Col c = pass ? scale(part, CABDIM) : part;
+                auto q4 = [&](double y0, double y1a, double y1b, Col col, bool blend) {
+                    face(Q(xa2, y0, ea) + off, Q(xb2, y0, eb) + off, Q(xb2, y1b, eb) + off, Q(xa2, y1a, ea) + off, col, to, blend);
+                };
+                if (!glazed) { q4(IN_FLOOR, ya, yb, c, false); continue; }
+                q4(IN_FLOOR, GL0, GL0, c, false);
+                double ga = m_min(GL1, ya), gb = m_min(GL1, yb);
+                if (pass == 0) q4(GL0, ga, gb, pglass, true);
+                if (ya > ga + 0.01 || yb > gb + 0.01) face(Q(xa2, ga, ea) + off, Q(xb2, gb, eb) + off, Q(xb2, yb, eb) + off, Q(xa2, ya, ea) + off, c, to);
+            }
+        };
+        auto headY = [&](double e) { return e <= HEAD_E ? WIN_Y1 : e >= 1.31 ? CEILY : WIN_Y1 + (CEILY - WIN_Y1) * (e - HEAD_E) / (1.31 - HEAD_E); };
+        panel(CAB_BACK, PX, CAB_BACK, wn[4], CEILY, CEILY, false, ncab);                    // across the car, behind the motorman
+        panel(1.31, PX, CAB_BACK, PX, CEILY, CEILY, true, ncab);                           // the compartment's door, beside the aisle
+        panel(HEAD_E, divide(HEAD_E), 1.31, PX, headY(HEAD_E), CEILY, true, ncab);         // the diagonal partition, under the header
+        panel(0.68, -0.33, HEAD_E, divide(HEAD_E), WIN_Y1, WIN_Y1, true, ncab);
+        panel(en[0], xs[0], 0.68, -0.33, WIN_Y1, WIN_Y1, true, ncab);                      // and on to the windscreen's post
+        // the door's frame and handle
+        bx(flip * (PX - 0.03), flip * (PX + 0.03), IN_FLOOR, CEILY, D(1.31) - 0.025, D(1.31) + 0.025, scale(part, 0.8));
+        bx(flip * (PX - 0.045), flip * (PX - 0.02), IN_FLOOR + 0.95, IN_FLOOR + 1.0, D(1.40) - 0.05, D(1.40) + 0.05, chrome);
         // the motorman's seat and brake stand, so the cab is not empty from outside
-        box(mb, Q(0.58, IN_FLOOR + 0.47, 1.40), Q(1.02, IN_FLOOR + 0.57, 1.84), scale(rgb(0.62, 0.52, 0.38), 0.35));
-        box(mb, Q(0.60, IN_FLOOR + 0.70, 1.80), Q(1.00, IN_FLOOR + 1.05, 1.88), scale(rgb(0.62, 0.52, 0.38), 0.35));
-        box(mb, Q(0.93, IN_FLOOR, 0.70), Q(1.05, IN_FLOOR + 0.42, 0.85), scale(rgb(0.82, 0.80, 0.71), 0.35));
+        box(mb, Q(0.49, IN_FLOOR + 0.47, 1.40), Q(0.91, IN_FLOOR + 0.57, 1.84), scale(rgb(0.62, 0.52, 0.38), 0.35));
+        box(mb, Q(0.51, IN_FLOOR + 0.70, 1.80), Q(0.89, IN_FLOOR + 1.05, 1.88), scale(rgb(0.62, 0.52, 0.38), 0.35));
+        box(mb, Q(0.74, IN_FLOOR, 0.80), Q(0.86, IN_FLOOR + 0.42, 0.95), scale(rgb(0.82, 0.80, 0.71), 0.35));
         if (rear) partition(d0, -IN_HW, IN_HW, true);
     } else partition(d0, -IN_HW, IN_HW, true);
     if (!rear)     partition(d1, -IN_HW, IN_HW, true);

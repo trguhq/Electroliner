@@ -843,3 +843,40 @@ world to carry a second line with its own ground, scenery and streaming.
 - **The North-South Freeway beside the line south of Harrison Avenue** (88.8 mi): the blocks the
   freeway took are rebuilt from the 1951 Milwaukee County air photograph as they were north of
   Harrison Avenue, now from College Avenue (42.930 N) to the terminal.
+
+## The Electroliner's roof, nose and cab; the coaches' ends (15 December 2026)
+
+- **Roof.** One height from end to end (3.70 m above the rail in the model), falling only over the
+  last 1.3 m to the brow of the windscreen. Earlier builds raised the whole width of the roof
+  behind each cab into a "fairing"; a photograph of a scale model from above, supplied by the
+  project owner, shows that the raised part is only a narrow board down the middle, a little
+  wider than the trolley poles and their bases. It is now a board 0.72 m wide at its foot and
+  0.58 m at its top, 0.14 m high (to the 12 ft 7 in overall height), sloped off at the end
+  toward the cab. The board's exact width and length are ASSUMED from that photograph.
+- **Nose in plan**, measured from the plan on the CERA fold-out drawing (123 pixels to the
+  metre): a circular arc of 1.08 m radius about the centre line, then a straight taper of
+  17.4 degrees out to the full width at about 1.9 m behind the tip. The earlier nose was a
+  smooth power curve, which made the front too pointed and gave the sides no flat to carry the
+  windows drawn there.
+- **Windscreen.** Three flat panes, as the photographs show and as wipers need: the centre one
+  across the front (0.68 m wide), and one each side set back at about 36 degrees, from 0.5 to
+  0.93 m behind the tip. Each pane is a plane through its opening in the curved shell, leaning
+  back as the shell does; the shell's curve is made up round it with a reveal and a bright
+  frame. Narrow posts stand between the panes and a broad solid post at each corner.
+- **Motorman's side.** Behind the corner post the drawing has the motorman's door, 1.22 to
+  1.86 m behind the tip, with a window in it. The model had a solid green panel here, which
+  is what blocked the view out of the cab to the right; it is now a door with a window one can
+  see through, from inside and from outside. The other side has the large window on the taper
+  that the photographs show.
+- **Cab.** The motorman's compartment takes the right-hand side of the nose: a partition runs
+  diagonally back from the post between the centre and left-hand panes, then straight back
+  beside the aisle as the cab's door, to a cross partition behind the seat. The partitions'
+  lines are from the plan; that they are glazed above the waist is ASSUMED (the photographs of
+  the interior supplied do not show them squarely). The motorman's eye is 0.70 m right of the
+  centre line and 1.50 m behind the tip, by the door window. The broad corner post does hide
+  part of the view ahead and to the right, as it would have.
+- **Coaches and 'L' cars.** The lit floor and ceiling inside the 700-series coaches and the
+  4000-series 'L' cars were plain rectangles, whose corners stood out through the drawn-in ends
+  of the shell and glowed at night; they now follow the shell's outline. On the coaches the roof's
+  hood over each platform draws in further than the corners of the body, and the lit ceiling
+  showed through the gap from above; the shell is now closed at the eaves.

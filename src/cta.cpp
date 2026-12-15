@@ -193,8 +193,19 @@ static void car_meshes(int type, Mesh& shell, Mesh& inside) {
     const Col floorc = rgb(0.25, 0.20, 0.16), ceilc = rgb(0.78, 0.75, 0.62), enamel = rgb(0.80, 0.80, 0.76), bulb = rgb(0.95, 0.90, 0.72, 0);
     const Col seatc = type == 0 ? rgb(0.66, 0.54, 0.30) : rgb(0.15, 0.30, 0.21), framec = rgb(0.20, 0.22, 0.20);      // rattan in the older cars, green plush in the newer
     double iw = w - 0.07, cy = HEAD + 0.14;
-    in.quad(V3{iw, FLOOR, -h}, V3{iw, FLOOR, h}, V3{-iw, FLOOR, h}, V3{-iw, FLOOR, -h}, floorc);
-    in.quad(V3{iw, cy, -h}, V3{-iw, cy, -h}, V3{-iw, cy, h}, V3{iw, cy, h}, ceilc);
+    // floor and ceiling follow the car's outline in plan, drawn in at the ends as the shell is
+    // (as plain rectangles their corners stood out through the shell, lit, at each end)
+    {
+        const double kx = iw / w, kz = (h - 0.07) / h;
+        for (int pass = 0; pass < 2; pass++) {
+            double y = pass ? cy : FLOOR; Col c = pass ? ceilc : floorc;
+            for (int k = 0; k < 8; k++) {
+                V3 a = {ring[k].x * kx, y, ring[k].z * kz}, b = {ring[k + 1].x * kx, y, ring[k + 1].z * kz}, o = {0, y, 0}, n = {0, pass ? -1.0 : 1.0, 0};
+                u32 v = in.vert(o, n, c); in.vert(a, n, c); in.vert(b, n, c);
+                in.tri(v, v + 1, v + 2);
+            }
+        }
+    }
     for (int e = -1; e <= 1; e += 2) {                      // the bulkhead between vestibule and saloon, with its doorway, and the motorman's cab in the right-hand corner
         double zb = e * (h - 1.46);
         for (int sd = -1; sd <= 1; sd += 2) bx(in, V3{sd > 0 ? 0.40 : -iw, FLOOR, zb - 0.03}, V3{sd > 0 ? iw : -0.40, cy, zb + 0.03}, lining.band);

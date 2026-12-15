@@ -38,7 +38,7 @@ struct TrainMeshes { Mesh body[TRAIN_TRUCKS - 1], bodyDown[TRAIN_TRUCKS - 1], in
 const double TRAIN_POLE_LEN = 4.25;    // ASSUMED: from its base to the shoe, about 14 ft
 const double TRAIN_POLE_TIP = 6.3;     // height of a raised pole's shoe: the contact wire
 // the motorman's eye: metres right of the centre line, above the rail, behind the front
-const double CAB_EYE_X = 0.80, CAB_EYE_Y = 2.36, CAB_EYE_D = 1.30;
+const double CAB_EYE_X = 0.70, CAB_EYE_Y = 2.36, CAB_EYE_D = 1.50;      // the motorman's eye: on his seat beside the door's window (the plan puts the seat 1.4-1.65 m back, 0.5-0.9 m right of centre)
 // a passenger's eye in the front seat beside the motorman's cab (left side), and a standing view down the tavern-lounge toward the bar:
 // metres right of the centre line, above the rail, behind the front
 const double COACH_EYE_X = -0.78, COACH_EYE_Y = 2.44, COACH_EYE_D = 2.08;

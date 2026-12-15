@@ -173,6 +173,13 @@ static void car_meshes(int type, const char* number, Mesh& shell, Mesh& inside) 
         auto fl = [&](V3 p) { return V3{p.x, p.y, -p.z}; };
         mb.quad(fl(a1), fl(b1), fl(b0), fl(a0), scale(roofc, 0.8));
     }
+    // under the roof the shell is closed at the eaves, to the car's outline: the hood draws in further than the
+    // corners of the body do, and through the gap between them the lit ceiling showed from above
+    for (int k = 0; k < 8; k++) {
+        V3 o = {0, EAVE - 0.004, 0}, p = {ring[k].x, EAVE - 0.004, ring[k].z}, q = {ring[k + 1].x, EAVE - 0.004, ring[k + 1].z}, n = {0, 1, 0};
+        u32 v = mb.vert(o, n, scale(roofc, 0.8)); mb.vert(p, n, scale(roofc, 0.8)); mb.vert(q, n, scale(roofc, 0.8));
+        mb.tri(v, v + 1, v + 2);
+    }
     for (int e = 0; e < 2; e++)                             // the mats: ribs across the hood
         for (int j = e ? 5 : 0; j < (e ? 7 : 2); j++)
             for (int q = 0; q < 4; q++) {
@@ -232,8 +239,19 @@ static void car_meshes(int type, const char* number, Mesh& shell, Mesh& inside) 
     // ---- inside: as modernized, a flat lowered ceiling with two rows of bull's-eye lights, luggage racks, walkover seats ----
     const Col floorc = rgb(0.27, 0.24, 0.21), ceilc = rgb(0.84, 0.84, 0.78), bulb = rgb(0.97, 0.94, 0.80, 0), seatc = rgb(0.20, 0.34, 0.27), framec = rgb(0.30, 0.31, 0.30), cloth = rgb(0.90, 0.89, 0.84), rack = rgb(0.62, 0.63, 0.62);
     double iw = w - 0.07, cy = HEAD + 0.20, zf = -h + PLATFORM, zr = h - PLATFORM;
-    in.quad(V3{iw, FLOOR, -h}, V3{iw, FLOOR, h}, V3{-iw, FLOOR, h}, V3{-iw, FLOOR, -h}, floorc);
-    in.quad(V3{iw, cy, -h}, V3{-iw, cy, -h}, V3{-iw, cy, h}, V3{iw, cy, h}, ceilc);
+    // floor and ceiling follow the car's outline in plan, drawn in at the ends as the shell is
+    // (as plain rectangles their corners stood out through the shell, lit, at each end)
+    {
+        const double kx = iw / w, kz = (h - 0.07) / h;
+        for (int pass = 0; pass < 2; pass++) {
+            double y = pass ? cy : FLOOR; Col c = pass ? ceilc : floorc;
+            for (int k = 0; k < 8; k++) {
+                V3 a = {ring[k].x * kx, y, ring[k].z * kz}, b = {ring[k + 1].x * kx, y, ring[k + 1].z * kz}, o = {0, y, 0}, n = {0, pass ? -1.0 : 1.0, 0};
+                u32 v = in.vert(o, n, c); in.vert(a, n, c); in.vert(b, n, c);
+                in.tri(v, v + 1, v + 2);
+            }
+        }
+    }
     bx(in, V3{-0.28, FLOOR, zf + 0.1}, V3{0.28, FLOOR + 0.006, zr - 0.1}, rgb(0.34, 0.30, 0.26));                    // the aisle strip
     for (int sd = -1; sd <= 1; sd += 2) {
         for (double z = zf + 0.7; z < zr - 0.4; z += 1.35) bx(in, V3{sd * 0.52 - 0.09, cy - 0.05, z - 0.09}, V3{sd * 0.52 + 0.09, cy - 0.005, z + 0.09}, bulb);
