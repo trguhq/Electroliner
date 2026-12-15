@@ -483,7 +483,7 @@ const VQ = '?v=' + (new URL(document.currentScript.src).searchParams.get('v') ||
 
   const CAMS = ['cab', 'behind', 'lineside', 'front', 'broadside', 'overhead', 'front seat', 'tavern-lounge'];
   const hud = () => {
-    views(); const h = f32.subarray(wasm.el_hud() >> 2, (wasm.el_hud() >> 2) + 21);
+    views(); const h = f32.subarray(wasm.el_hud() >> 2, (wasm.el_hud() >> 2) + 24);
     const mph = Math.abs(h[0]) / 0.44704, lim = h[18] / 0.44704;
     $('mph').textContent = Math.round(mph);
     const over = lim > 0 && mph > lim + 1;
@@ -499,7 +499,11 @@ const VQ = '?v=' + (new URL(document.currentScript.src).searchParams.get('v') ||
     $('grade').textContent = 'grade ' + (h[3] * 100 >= 0 ? '+' : '') + (h[3] * 100).toFixed(1) + '%';
     $('next').textContent = h[8] >= 0 ? 'next stop ' + (h[8] / 1609.344).toFixed(2) + ' mi' : 'end of the track built so far';
     const sig = $('sig');
-    if (h[16] >= 0) {
+    if (h[21] > 0) {         // a dispatcher's order to an inferior train: into the passing track, and wait
+      const no = 'No. ' + (h[23] | 0);
+      sig.innerHTML = '<b style="color:#f2c230">ORDER</b> ' + (h[21] === 1 ? 'take the passing track in ' + (h[22] / 1609.344).toFixed(2) + ' mi and wait there: ' + no + ' is to pass you'
+        : h[21] === 2 ? 'in the clear: wait on the passing track for ' + no : no + ' has gone by: proceed when the signal clears');
+    } else if (h[16] >= 0) {
       const a = h[16] | 0, name = ['clear', 'caution: train two blocks ahead', 'STOP: train in the block ahead'][a];
       sig.innerHTML = '<i style="display:inline-block;width:.7em;height:.7em;border-radius:50%;margin-right:.4em;background:' + ['#3ddc6a', '#f2c230', '#ff3b24'][a] + '"></i>signal in ' + (h[17] / 1609.344).toFixed(2) + ' mi: ' + name;
     } else sig.textContent = '';

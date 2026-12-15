@@ -42,7 +42,17 @@ static void test_route() {
         for (int k = 0; k < 3; k++) { double v = route_track(rd, s, k); if (v >= TRACK_ABSENT) continue; CHECK(v < prev - (sw ? -0.01 : 2.6) && v > -32, "tracks at %.0f: track %d at %.1f after %.1f", s, k, v, prev); prev = v; }
         CHECK(c < TRACK_ABSENT && route_southbound(rd, s) == c, "southbound line at %.0f: %.1f", s, c);
     }
-    for (double s = ROUTE_HOWARD + 200; s < L; s += 50) CHECK(route_track(rd, s, 0) == (float)-TRACK_SPACING && route_track(rd, s, 1) >= TRACK_ABSENT && fabs(route_left(rd, s) + TRACK_SPACING) < 1e-5, "double track at %.0f", s);
+    // north of Howard: double track, with here and there a passing track beside the southbound main (never more than 4.3 m beyond it, and the leftmost track when it is there)
+    int passing = 0; bool in = false;
+    for (double s = ROUTE_HOWARD + 200; s < L; s += 50) {
+        double p1 = route_track(rd, s, 1);
+        CHECK(route_track(rd, s, 0) == (float)-TRACK_SPACING && route_track(rd, s, 2) >= TRACK_ABSENT, "double track at %.0f", s);
+        if (p1 >= TRACK_ABSENT) { CHECK(fabs(route_left(rd, s) + TRACK_SPACING) < 1e-5, "leftmost track at %.0f", s); in = false; continue; }
+        CHECK(p1 <= -TRACK_SPACING + 1e-4 && p1 >= -TRACK_SPACING - 4.3 && fabs(route_left(rd, s) - p1) < 1e-5, "passing track at %.0f: %.2f", s, p1);
+        if (!in) passing++;
+        in = true;
+    }
+    CHECK(passing >= 6 && passing <= 12, "passing tracks: %d", passing);
     for (double s = 5; s < L - 5; s += 5) CHECK(fabs(route_southbound(rd, s + 5) - route_southbound(rd, s)) < 1.5, "southbound line jumps at %.0f: %.2f m in 5 m", s, route_southbound(rd, s + 5) - route_southbound(rd, s));   // it swings out quickly into Wilson
 }
 

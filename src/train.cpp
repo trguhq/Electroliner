@@ -49,7 +49,8 @@ Frame train_frame(const Train& t, const RouteData& rd, double behind) {
     if (t.dir < 0 && route_alt_frame(rd, s, f)) { f.t = f.t * -1.0; f.r = f.r * -1.0; return f; }      // southbound round the Loop: its own line
     f = route_frame(rd, s);
     if (t.dir < 0) { f.t = f.t * -1.0; f.r = f.r * -1.0; }
-    if (t.dir < 0) f.p = f.p + f.r * -route_southbound(rd, s);     // right-hand running: the other track coming back
+    if (t.dir < 0) f.p = f.p + f.r * -route_player_southbound(rd, s);     // right-hand running: the other track coming back (or a passing track beside it)
+    else f.p = f.p + f.r * route_player_northbound(rd, s);                // (northbound, over to a passing track and back when ordered into one)
     return f;
 }
 void train_step(Train& t, const RouteData& rd, double dt) {

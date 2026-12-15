@@ -41,6 +41,23 @@ double route_track(const RouteData& rd, double s, int k) {
     if (a >= TRACK_ABSENT || b >= TRACK_ABSENT) return (u < 0.5 ? a : b);
     return a + (b - a) * u;
 }
+double route_aside_s0 = 0, route_aside_s1 = 0; bool route_aside_north = false;
+double route_aside_x0 = 0, route_aside_x1 = 0;
+double route_passing_north(const RouteData& rd, double s, double a, double b, double x0, double x1) {
+    if (s <= x0 || s >= x1) return 0;
+    double sb = route_southbound(rd, s);
+    if (s < x0 + 70) { double u = (s - x0) / 70; return sb * u * u * (3 - 2 * u); }
+    if (s > x1 - 70) { double u = (x1 - s) / 70; return sb * u * u * (3 - 2 * u); }
+    if (s > a && s < b) { double t = route_track(rd, s, 1); if (t < TRACK_ABSENT) return t; }
+    return sb;
+}
+double route_player_northbound(const RouteData& rd, double s) {
+    return route_aside_north && route_aside_s1 > route_aside_s0 ? route_passing_north(rd, s, route_aside_s0, route_aside_s1, route_aside_x0, route_aside_x1) : 0;
+}
+double route_player_southbound(const RouteData& rd, double s) {
+    if (!route_aside_north && s > route_aside_s0 - 2 && s < route_aside_s1 + 2) { double t = route_track(rd, s, 1); if (t < TRACK_ABSENT) return t; }
+    return route_southbound(rd, s);
+}
 double route_southbound(const RouteData& rd, double s) {
     double f = m_clamp(s / rd.step, 0, rd.n - 1);
     int i = (int)f; if (i > rd.n - 2) i = rd.n - 2;

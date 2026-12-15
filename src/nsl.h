@@ -12,7 +12,7 @@ const int NSL_MAX_TRAINS = 40, NSL_MAX_CARS = 6, NSL_TYPES = 6;      // 0-3 coac
 struct TtStop { float s; int t; };
 struct TtTrain { short no; unsigned char kind, days, season; signed char dir; int first, n; };     // kind 0 limited, 1 express, 2 local, 3 Electroliner; days: bit 0 Sunday .. bit 6 Saturday; season 1 daylight time only, 2 standard time only
 extern const TtStop TT_STOPS[]; extern const TtTrain TT_TRAINS[]; extern const int TT_NTRAINS;
-struct NslTrain { bool live, electro; int dir, cars, kind, lead, no; double s, v; };      // s: its front
+struct NslTrain { bool live, electro; int dir, cars, kind, lead, no; double s, v; bool aside, clear; };      // s: its front; aside: on the passing track wherever there is one beside it; clear: standing in one, off the main track
 struct Nsl {
     Mesh car[NSL_TYPES], inside[NSL_TYPES];
     Mesh pole;                       // a trolley pole, raised by the simulation onto the wire
@@ -25,7 +25,14 @@ void nsl_init(Nsl& c, const RouteData& rd, const SceneData& sc);
 void nsl_reset(Nsl& c, const RouteData& rd, double clock, int weekday, bool dst, bool on);
 void nsl_step(Nsl& c, const RouteData& rd, double clock, int weekday, bool dst);
 // the player's train, which the others keep behind: front, direction, length (0: none to keep clear of)
-void nsl_player(Nsl& c, double front, int dir, double len);
+void nsl_player(Nsl& c, double front, int dir, double len, double v = 0, bool electroliner = true);
+// An order to the player's train, when it is the inferior one and a better train is coming up
+// behind: stage 1 take the passing track ahead (dist: metres to its switch), 2 in the clear there:
+// wait, 3 the other train has gone by: proceed; 0 none. no: the train to be let by.
+int nsl_order(double* dist, int* no);
+// the passing tracks (from, to along the line), and whether the signal at the leaving end of one is at stop
+int nsl_sidings(const double (**list)[2]);
+bool nsl_siding_held(int k);
 int nsl_car_count(const Nsl& c, int train);              // 0 for an Electroliner, which the simulator draws itself
 bool nsl_electroliner(const Nsl& c, int train, double* frontS, int* dir);
 Placement nsl_car_placement(const Nsl& c, const RouteData& rd, int train, int car, int* type);

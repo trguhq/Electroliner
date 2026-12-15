@@ -34,6 +34,17 @@ const double TRACK_ABSENT = 900.0;
 const int ROUTE_TRACKS = 3;
 double route_track(const RouteData& rd, double s, int k);     // >= TRACK_ABSENT if there is none there
 double route_southbound(const RouteData& rd, double s);
+// The player's southbound train: on the southbound main, or, between these two places while it is
+// ordered into a passing track, on the third track there (src/nsl.cpp sets them; 0, 0: none).
+extern double route_aside_s0, route_aside_s1;
+double route_player_southbound(const RouteData& rd, double s);
+// A northbound train using the passing track that lies from a to b: off our track by the crossover
+// south of it (60 to 130 m short of a), along the southbound main and the passing track, and back
+// by the crossover beyond b. Metres right of our track (so 0 or less).
+double route_passing_north(const RouteData& rd, double s, double a, double b, double x0, double x1);      // x0: where the south crossover leaves our track; x1: where the north one rejoins it (each 70 m)
+extern bool route_aside_north;             // the player's train is the northbound one ordered in
+extern double route_aside_x0, route_aside_x1;
+double route_player_northbound(const RouteData& rd, double s);
 double route_left(const RouteData& rd, double s);              // the leftmost track
 // Distance along the route of the old zero of the Skokie Valley line at Howard Street:
 // places known by their distance from there are written ROUTE_HOWARD + distance.

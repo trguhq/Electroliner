@@ -788,6 +788,14 @@ static int block_aspect(const SceneData& sc, int i, const Train& t) {
 }
 
 int sim_block_aspect(int i) { return block_aspect(*g->world.scene, i, g->train); }
+// the signal at the same place for the other track's direction: it answers to the other trains running that way
+static int block_aspect_other(const SceneData& sc, int i, int dir) {
+    auto at = [&](int k) { return k < 0 ? -1e9 : k >= sc.nsignals ? 1e9 : (double)sc.signals[k].s; };
+    double A = at(i), B = at(i + dir), C = at(i + 2 * dir);
+    if (nsl_occupies(g->nsl, dir, m_min(A, B), m_max(A, B))) return 2;
+    if (nsl_occupies(g->nsl, dir, m_min(B, C), m_max(B, C))) return 1;
+    return 0;
+}
 
 // Where the two signals of a crossing stand (k = 0, 1): one on each side of the
 // tracks, on the right of the road as traffic approaches. However the road slants
@@ -1061,7 +1069,7 @@ void sim_step(double dt) {
     }
     cta_tell_player();
     cta_step(g->cta, rd, g->clock, weekday_of(g->year, g->dayOfYear), dt);
-    nsl_player(g->nsl, t.s, t.dir, train_len());
+    nsl_player(g->nsl, t.s, t.dir, train_len(), m_abs(t.v), !g->coachCars && !g->ctaCars);
     nsl_step(g->nsl, rd, g->clock, weekday_of(g->year, g->dayOfYear), g->dstHours > 0);
     world_update(g->world, t.s, 1);
     float* H = g->hud;
@@ -1090,6 +1098,7 @@ void sim_step(double dt) {
         const SceneData& scn = *g->world.scene; int best = -1; double bd = 3000;
         for (int i = 0; i < scn.nsignals; i++) { double ahead = (scn.signals[i].s - t.s) * t.dir; if (ahead > 0 && ahead < bd) { bd = ahead; best = i; } }
         H[HUD_SIGNAL] = best < 0 ? -1.0f : (float)block_aspect(scn, best, t); H[HUD_SIGNAL_DIST] = (float)bd;
+        { double od; int ono; H[HUD_ORDER] = (float)nsl_order(&od, &ono); H[HUD_ORDER_DIST] = (float)od; H[HUD_ORDER_NO] = (float)ono; }
     }
 }
 
@@ -1297,11 +1306,35 @@ void sim_draw(int w, int h) {
     for (int i = 0; i < sc.nsignals; i++) {
         if (m_abs(sc.signals[i].s - t.s) > 2500) continue;
         Frame f = route_frame(rd, sc.signals[i].s);
-        Placement p = {f.p + f.r * 2.9, f.r * -1.0, {0, 1, 0}, f.t * -1.0};      // on the right, facing the train
-        if (t.dir < 0) p = Placement{f.p + f.r * (route_left(rd, sc.signals[i].s) - 2.9), f.r, {0, 1, 0}, f.t};
-        draw(v, g->blockSignal, p, false);
-        draw(v, g->blockLamp[block_aspect(sc, i, t)], p, false, DRAW_GLOW);
-        if (nsigGlow < 16) { sigGlow[nsigGlow] = p; sigAsp[nsigGlow++] = block_aspect(sc, i, t); }
+        // Each track is signalled for its own direction: a mast on the right of each, facing the trains
+        // that come to it (CERA's maps number them in pairs at a place, 274 and 275). The lamps show
+        // only from in front.
+        for (int d = 1; d >= -1; d -= 2) {
+            Placement p = {f.p + f.r * 2.9, f.r * -1.0, {0, 1, 0}, f.t * -1.0};
+            if (d < 0) p = Placement{f.p + f.r * (route_left(rd, sc.signals[i].s) - 2.9), f.r, {0, 1, 0}, f.t};
+            draw(v, g->blockSignal, p, false);
+            if (dot(eye - p.o, p.z) <= 0) continue;
+            int asp = d == t.dir ? block_aspect(sc, i, t) : block_aspect_other(sc, i, d);
+            draw(v, g->blockLamp[asp], p, false, DRAW_GLOW);
+            if (nsigGlow < 16) { sigGlow[nsigGlow] = p; sigAsp[nsigGlow++] = asp; }
+        }
+    }
+    {   // a signal at the leaving (south) end of each passing track: at stop while a train ordered in there waits for another to go by. ASSUMED: the form and the place
+        const double (*sd)[2]; int nsd = nsl_sidings(&sd);
+        for (int q = 0; q < nsd; q++) {
+            double at = sd[q][0] + 62;
+            if (m_abs(at - t.s) > 2500) continue;
+            Frame f = route_frame(rd, at); double lat = route_track(rd, at, 1); if (lat >= TRACK_ABSENT) continue;
+            Placement p = {f.p + f.r * (lat - 2.9), f.r, {0, 1, 0}, f.t};
+            draw(v, g->blockSignal, p, false);
+            int asp = nsl_siding_held(q) ? 2 : 0;
+            if (dot(eye - p.o, p.z) > 0) { draw(v, g->blockLamp[asp], p, false, DRAW_GLOW); if (nsigGlow < 16) { sigGlow[nsigGlow] = p; sigAsp[nsigGlow++] = asp; } }
+            // and one at the north end, for a northbound train standing there
+            double an = sd[q][1] - 62; Frame fn = route_frame(rd, an); double ln = route_track(rd, an, 1); if (ln >= TRACK_ABSENT) continue;
+            Placement pn = {fn.p + fn.r * (ln - 2.9), fn.r * -1.0, {0, 1, 0}, fn.t * -1.0};
+            draw(v, g->blockSignal, pn, false);
+            if (dot(eye - pn.o, pn.z) > 0) { draw(v, g->blockLamp[asp], pn, false, DRAW_GLOW); if (nsigGlow < 16) { sigGlow[nsigGlow] = pn; sigAsp[nsigGlow++] = asp; } }
+        }
     }
     for (int i = 0; i < NBOARDS; i++) {                                     // the speed restrictions' boards
         const SpeedBoard& b = BOARDS[i];

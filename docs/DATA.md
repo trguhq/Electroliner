@@ -1303,3 +1303,53 @@ research, with its sources and its open questions).
 - **42.49 mi.** A siding beside the line humped 2.3 m: the embankment of a road bridge of today in
   the elevation data. A hump or dip under 260 m long in a track running beside ours no longer
   takes it off our grade (tools/build_branches.py).
+
+## Passing tracks, overtaking, and the signals of both tracks (0.1.76)
+
+- **What the timetable says.** In the public timetable as modelled no train is overtaken on the
+  line north of Howard: a southbound Electroliner is never closer than 18 minutes behind the
+  train ahead, a northbound one never closer than 4 (and that for the last mile and a half into
+  Edison Court). A train is caught only when the player's train gains on its time: driven at the
+  speed limits a southbound Electroliner reaches Howard about 22 minutes early and comes up
+  with No. 708, a local from Lake Bluff, about mile 21 (tools/shot.cpp, NSLLIST).
+- **Passing tracks.** CERA Bulletin 107's track maps name them: "Passing Track" at Six Mile
+  (1917), Four Mile (1931), Racine (1912), Winthrop Harbor (1931), Zion (1931) and Northfield
+  (1929-36), "Siding" at 51st Street in Kenosha (1942-47), Briergate (1926-29), Northbrook
+  (1931-36) and Lake Avenue, Glenview (1926); and a crossover beside each. Employee Time Table
+  No. 58 counts about twenty passing or storage tracks on the whole railroad. Modelled: each as
+  a third track 420 m long beside the southbound main (tools/build_route.py, PASSING), with a
+  crossover between the two mains beyond each end (tools/build_branches.py). ASSUMED: the side,
+  the length, two crossovers rather than one, and the place only to within a mile: each is on
+  the nearest stretch to the place named where a third track overlaps nothing (no station,
+  crossing, bridge, road, building or other railway's track in its strip:
+  tools/place_passing_tracks.py found the stretches once and they are fixed in PASSING), and
+  each crossover on the nearest clear 70 m within a quarter mile of its end.
+- **A train the player is overtaking** (src/nsl.cpp) stops calling ten minutes before it would be
+  caught, runs on to the next passing track ahead (southbound straight in; northbound over the
+  crossover, along the southbound main and in), stands there until the player's train has gone
+  by, and takes up its timetable again from that place, late. With no passing track before the
+  end of its run it runs ahead to its terminus. This is how an inferior train cleared for a
+  superior one under the standard rules; no North Shore document describing an overtaking was
+  found.
+- **The player in an inferior train** (a train of coaches; the Electroliner is never the inferior
+  one) with a better train gaining from behind is given an order on the display: take the passing
+  track so many miles ahead and wait. The switches are set for it: the train goes into the
+  passing track of itself, and a signal at the leaving end stands at stop until the other train
+  has gone by. ASSUMED: the order's form (the railroad used train orders and the dispatcher's
+  telephone) and the leaving signal.
+- **Block signals** are drawn for both tracks now, each on the right of its own track facing the
+  trains that come to it, lamps showing only from in front (CERA's maps number them in pairs at
+  a place). The other track's signals answer to the computer's trains on that track.
+- **Street bridges over the line** stay level over every track under them (the C&NW's beside
+  ours at Deerfield Road, 32.0 mi), not only over our own two, before coming down to the ground.
+- **Lit tops of the Loop's towers** come on when it is properly dark, not at the first of dusk.
+- **Rapid-transit lines built since 1950** that today's map does not date are left out of the side
+  tracks by name: the Dan Ryan line and its connections, the Midway line, the O'Hare extension,
+  the Congress (Forest Park) line. NOT DRAWN, because they are gone from today's map: the
+  Metropolitan main line west of Tower 8 and the Wells Street terminal, the Kenwood and Stock
+  Yards branches at 40th and Indiana, the North Water Street and Congress stubs, and the express
+  pair between Chicago Avenue and Armitage. The Lake Street, Ravenswood and Evanston branches are
+  drawn only for the first mile or so from our line.
+- **73.83 mi, State Highway 31.** A long skew level crossing in the model. The elevation data shows
+  no bridge approaches (the road and the ground beside it are level through the crossing);
+  whether the highway was carried over the line in 1950 is NOT KNOWN.

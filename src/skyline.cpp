@@ -17,7 +17,9 @@ Mesh skyline_build(V3 anchor, bool close, int building) {
     for (int i = 0; i < NSKYLINE; i++) {
         const SkyTier& t = SKYLINE[i];
         if (building >= 0 && t.building != building) continue;
-        Col wall = {t.wall[0], t.wall[1], t.wall[2], (u8)(t.lit ? 0 : 255)};
+        // (a floodlit top or a beacon comes on when it is properly dark, not with the first lamps of dusk:
+        // lit at the first trace of evening, the tops stood out gold against a sky still light)
+        Col wall = {t.wall[0], t.wall[1], t.wall[2], (u8)(t.lit ? 150 : 255)};
         V3 c = V3{t.x, SKYLINE_GROUND, t.z} - anchor;
         double hx = t.ew / 2, hz = t.ns / 2;
         int sides = t.shape == TIER_BOX || t.shape == TIER_PYRAMID || t.shape == TIER_SPIRE ? 4 : t.shape == TIER_OCTAGON ? 8 : 12;

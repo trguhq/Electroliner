@@ -588,13 +588,27 @@ static void build_track_range(MeshBuilder& mb, const RouteData& rd, V3 anchor, d
 }
 
 // ---- roads ----
+static const int MAX_OVERS = 512;
+static float OVER_L[MAX_OVERS], OVER_R[MAX_OVERS];      // how far left and right of our line a street bridge's span reaches: over the other tracks beside ours too (set in world_init)
+// The level length of a street bridge's deck, along the street from where it crosses our line
+// (t0 back, t1 on, in the direction of the bridge's u): 26 m either way, or as far as it takes to
+// carry it over every track under it and 8 m beyond.
+static void over_span(const World& w, int i, double& t0, double& t1) {
+    const SceneOver& o = w.scene->overs[i];
+    Frame f = route_frame(*w.route, o.s);
+    double ur = o.ux * f.r.x + o.uz * f.r.z; if (m_abs(ur) < 0.3) ur = ur < 0 ? -0.3 : 0.3;
+    double lo = i < MAX_OVERS ? OVER_L[i] - 8.0 : 0, hi = i < MAX_OVERS ? OVER_R[i] + 8.0 : 0;
+    double a = lo / ur, b = hi / ur;
+    t0 = m_min(-26.0, m_min(a, b)); t1 = m_max(26.0, m_max(a, b));
+}
 // Deck level of a street bridge over the track: clear of the trains, and no lower
 // than the ground the street comes from on either side.
 double world_over_level(const World& w, int i) {
     const RouteData& rd = *w.route;
     const SceneOver& o = w.scene->overs[i];
     V3 c = route_frame(rd, o.s).p;
-    double a = grid_height(rd, c.x + o.ux * 60, c.z + o.uz * 60), b = grid_height(rd, c.x - o.ux * 60, c.z - o.uz * 60);
+    double t0, t1; over_span(w, i, t0, t1);
+    double a = grid_height(rd, c.x + o.ux * (t1 + 34), c.z + o.uz * (t1 + 34)), b = grid_height(rd, c.x + o.ux * (t0 - 34), c.z + o.uz * (t0 - 34));
     return m_max(c.y + 5.4, (a + b) / 2 + 0.2);
 }
 // bring a street's own grade g up to the rails at a grade crossing, and up to the
@@ -629,8 +643,16 @@ static double road_adjust(const World& w, double x, double z, double g) {
         if (g > want) g = g + (want - g) * k;
     }
     for (int i = 0; i < w.scene->novers; i++) {
-        V3 c = route_frame(rd, w.scene->overs[i].s).p;
+        const SceneOver& o = w.scene->overs[i];
+        V3 c = route_frame(rd, o.s).p;
         double d = m_sqrt((x - c.x) * (x - c.x) + (z - c.z) * (z - c.z));
+        if (d > 200) continue;
+        // level the whole length of the span (over our tracks and any others beside them), then down to the ground within 45 m
+        double t0, t1; over_span(w, i, t0, t1);
+        double ul = m_sqrt(o.ux * o.ux + o.uz * o.uz), ux = o.ux / ul, uz = o.uz / ul;
+        double t = (x - c.x) * ux + (z - c.z) * uz, p = m_abs((x - c.x) * uz - (z - c.z) * ux);
+        double out = t < t0 + 26 ? t0 + 26 - t : t > t1 - 26 ? t - (t1 - 26) : 0;
+        d = m_sqrt(out * out + p * p);
         if (d > 75) continue;
         double k = 1 - m_clamp((d - 26) / 45, 0, 1);
         k = k * k * (3 - 2 * k);
@@ -683,8 +705,14 @@ double world_road_ground(const World& w, double x, double z) {
 }
 static bool near_over(const World& w, double x, double z, double reach) {
     for (int i = 0; i < w.scene->novers; i++) {
-        V3 c = route_frame(*w.route, w.scene->overs[i].s).p;
+        const SceneOver& o = w.scene->overs[i];
+        V3 c = route_frame(*w.route, o.s).p;
         if ((x - c.x) * (x - c.x) + (z - c.z) * (z - c.z) < reach * reach) return true;
+        double t0, t1; over_span(w, i, t0, t1);
+        if (t0 > -27 && t1 < 27) continue;                       // (a longer span: anywhere along it)
+        double ul = m_sqrt(o.ux * o.ux + o.uz * o.uz), t = ((x - c.x) * o.ux + (z - c.z) * o.uz) / ul, p = m_abs((x - c.x) * o.uz - (z - c.z) * o.ux) / ul;
+        double out = t < t0 + 26 ? t0 + 26 - t : t > t1 - 26 ? t - (t1 - 26) : 0;
+        if (out * out + p * p < reach * reach) return true;
     }
     return false;
 }
@@ -790,8 +818,6 @@ const double STREET_ABUT_R = 6.4;     // faces of a street bridge's abutments, c
 // A street bridge spans every track beneath it: ours, and the other railways and sidings that
 // run alongside (the C&NW beside the Skokie Valley line, yard tracks). Per bridge, the extra
 // reach on each side, found once from the other tracks within 50 m of our line.
-static const int MAX_OVERS = 512;
-static float OVER_L[MAX_OVERS], OVER_R[MAX_OVERS];
 static int over_at(const World& w, double s) {
     int best = -1; double bd = 70;
     for (int i = 0; i < w.scene->novers && i < MAX_OVERS; i++) { double d = m_abs(w.scene->overs[i].s - s); if (d < bd) { bd = d; best = i; } }

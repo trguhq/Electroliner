@@ -14,7 +14,7 @@ Outputs
 Coordinates: local tangent plane at the Howard stop node. x = east, z = south
 (so north is -z), y = height above the NAVD88 datum in metres.
 """
-import sys, os, math, json, urllib.request, xml.etree.ElementTree as ET
+import sys, os, re, math, json, urllib.request, xml.etree.ElementTree as ET
 import numpy as np
 from PIL import Image
 
@@ -770,6 +770,30 @@ def main():
                     u_ = 1 - j / nT_; u_ = u_ * u_ * (3 - 2 * u_)
                     v[i] = (0.0 if col == 0 else sb[i]) + (v[end] - nb_end) * u_
                 print('track %d: a switch at s = %.0f (%.2f mi), %s' % (3 - col, S[end], S[end] / 1609.344, 'begins' if sign < 0 else 'ends'))
+    # ---- passing tracks north of Howard ----
+    # CERA Bulletin 107's track maps (maps 1-3, 7, 8, 10, 11) name these on the line in 1950: "Passing
+    # Track" at Six Mile, Four Mile, Racine, Winthrop Harbor, Zion and Northfield, "Siding" at 51st
+    # Street (Kenosha), Briergate, Northbrook and Lake Avenue. Each is drawn as a third track beside
+    # the southbound main, 420 m long with a switch at each end. ASSUMED: the side and the length;
+    # and the place only to within a mile, since each is put on the nearest stretch to the place
+    # named where a third track overlaps nothing: no station, level crossing, bridge, road, building
+    # or other railway's track within its strip (found once, with everything as it stood before any
+    # passing track was drawn, and fixed here by the middle of the stretch). The crossover each had
+    # beside it is not drawn, so only southbound trains can use them.
+    PASSING = [('Six Mile', 42.81672, -87.86247), ('Four Mile', 42.78736, -87.84818), ('Racine', 42.73382, -87.82150), ('51st Street, Kenosha', 42.58574, -87.84210),
+               ('Winthrop Harbor', 42.48221, -87.84510), ('Zion', 42.43310, -87.84559), ('Briergate', 42.16898, -87.81417), ('Northbrook', 42.13586, -87.79303),
+               ('Northfield', 42.09832, -87.77044), ('Lake Avenue, Glenview', 42.08196, -87.76569)]
+    PT_LEN, PT_OFF = 420.0, 4.27
+    sidings = []
+    for nm_, la_, lo_ in PASSING:
+        kc_ = int(np.argmin(np.linalg.norm(line - np.array(enu(la_, lo_)), axis=1)))
+        a_ = float(S[kc_]) - PT_LEN / 2; b_ = a_ + PT_LEN; i0_, i1_ = int(a_ / STEP), int(b_ / STEP)
+        if a_ < HOWARD + 800 or b_ > S[-1] - 500 or any(k_ == 'bridge' and s0_ < b_ + 40 and s1_ > a_ - 40 for k_, s0_, s1_ in span_s):
+            print('passing track at %s: left out (a bridge, or off the line)' % nm_); continue
+        for i in range(i0_, i1_ + 1):
+            u_ = min(1.0, max(0.0, min(S[i] - a_, b_ - S[i]) / TURNOUT)); u_ = u_ * u_ * (3 - 2 * u_)
+            trk[i, 1] = sb[i] - PT_OFF * u_
+        sidings.append((nm_, a_, b_)); print('passing track at %s: s = %.0f to %.0f (%.2f to %.2f mi)' % (nm_, a_, b_, a_ / 1609.344, b_ / 1609.344))
     ALT_S0, ALT_S1 = float(S[kA[a0]]), float(S[kA[a1]])
     alt = A[a0:a1 + 1].copy()
     for end, i in ((0, kA[a0]), (-1, kA[a1])):                        # ease its ends onto the southbound track beside our line

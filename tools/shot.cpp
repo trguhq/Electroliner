@@ -478,6 +478,76 @@ int main(int argc, char** argv) {
         }
         return 0;
     }
+    if (getenv("NSLLIST")) {     /* a scheduled southbound run from Milwaukee driven at the limits: which trains it finds on its track. NSLLIST=train no,hour[,share of the limit] */
+        int no = 800; double hour = 8, share = 0.95; sscanf(getenv("NSLLIST"), "%d,%lf,%lf", &no, &hour, &share);
+        const RouteData& rd = *s.world.route;
+        sim_other_trains(true); sim_player_train(no);
+        int from = 0; for (int f = 40; f > 0; f--) { sim_configure(f, 0, 1950, 157, hour * 3600, 1); if (s.train.s > route_length(rd) - 3000 && s.train.dir < 0) { from = f; break; } }
+        printf("No. %d from stop %d: front at %.1f mi, heading %s, %02d:%02d\n", no, from, s.train.s / 1609.344, s.train.dir < 0 ? "south" : "north", (int)hour, (int)(hour * 60) % 60);
+        double lastNear = -1e9, lastSide = -1e9, lastAhead = -1e9; bool shotDone = false;
+        for (double tt = 0; tt < 7200 && s.train.s > ROUTE_HOWARD; tt += 0.5) {
+            double v = m_min(sim_limit_at(s.train.s, -1), 40.0) * share; if (tt < 20) v *= tt / 20;
+            double keep = s.train.s - v * 0.5; sim_step(0.5); s.train.s = keep; s.train.v = -v; s.train.dir = -1;
+            for (int k = 0; k < NSL_MAX_TRAINS; k++) { double f, ov, l; int d; if (!nsl_train(s.nsl, k, f, d, ov, l)) continue;
+                double gap = (s.train.s - (f + l)) ;      // from my front to its rear, both southbound
+                const NslTrain& nt = s.nsl.trains[k];
+                if (d < 0 && nt.clear && gap > 60 && gap < 190 && !shotDone) { shotDone = true; s.camCustom = false; s.camera = CAM_CAB; world_update(s.world, s.train.s, 0); sim_draw(W, H); char path[512]; snprintf(path, sizeof path, "%s/siding_pass_cab.png", dir); png_write(path, soft_pixels(), W, H);
+                    s.camCustom = true; s.camS = 60; s.camR = 14; s.camH = 7; s.lookS = -70; s.lookR = -6; s.lookH = 1.5; sim_draw(W, H); snprintf(path, sizeof path, "%s/siding_pass_side.png", dir); png_write(path, soft_pixels(), W, H); s.camCustom = false;
+                    printf("  (pictures taken at %.1f mi: No. %d standing in a passing track %.0f m ahead)\n", s.train.s / 1609.344, nt.no, gap); }
+                if (d < 0 && !nt.aside && !nt.clear && gap > 0 && gap < 6000 && tt - lastAhead > 120) { lastAhead = tt; printf("  after %.1f min at %.1f mi: No. %d on the main %.0f m ahead at %.0f mph\n", tt / 60, s.train.s / 1609.344, nt.no, gap, ov * 2.237); }
+                if (d < 0 && (nt.aside || nt.clear) && gap > -3000 && gap < 14000 && tt - lastSide > 45) { lastSide = tt; printf("  after %.1f min at %.1f mi: No. %d %s at %.2f mi, %.0f mph, %.0f m %s\n", tt / 60, s.train.s / 1609.344, nt.no, nt.clear ? "standing in the passing track" : "making for / on a passing track", f / 1609.344, ov * 2.237, m_abs(gap), gap > 0 ? "ahead" : "behind"); }
+                if (d < 0 && !nt.clear && gap > -l - 60 && gap < 400 && tt - lastNear > 60) { lastNear = tt; printf("  after %.0f min at %.1f mi (doing %.0f mph): No. %d %s, %d cars, %.0f m ahead on my track, itself at %.0f mph\n", tt / 60, s.train.s / 1609.344, v * 2.237, s.nsl.trains[k].no, s.nsl.trains[k].electro ? "Electroliner" : "coaches", s.nsl.trains[k].cars, gap, ov * 2.237); } }
+        }
+        printf("reached Howard after %.0f min\n", 0.0 + (s.clock - hour * 3600) / 60);
+        return 0;
+    }
+    if (getenv("NSLNORTH")) {     /* a scheduled southbound run from Milwaukee driven at the limits: which trains it finds on its track. NSLLIST=train no,hour[,share of the limit] */
+        int no = 800; double hour = 8, share = 0.95; sscanf(getenv("NSLNORTH"), "%d,%lf,%lf", &no, &hour, &share);
+        const RouteData& rd = *s.world.route;
+        sim_other_trains(true); sim_player_train(no);
+        int from = 0; sim_configure(0, 40, 1950, 157, hour * 3600, 1); s.train.s = ROUTE_HOWARD + 300; s.train.dir = 1;
+        printf("No. %d from stop %d: front at %.1f mi, heading %s, %02d:%02d\n", no, from, s.train.s / 1609.344, s.train.dir < 0 ? "south" : "north", (int)hour, (int)(hour * 60) % 60);
+        double lastNear = -1e9, lastSide = -1e9, lastAhead = -1e9; bool shotDone = false;
+        for (double tt = 0; tt < 7200 && s.train.s < route_length(rd) - 9000; tt += 0.5) {
+            double v = m_min(sim_limit_at(s.train.s, 1), 40.0) * share; if (tt < 20) v *= tt / 20;
+            double keep = s.train.s + v * 0.5; sim_step(0.5); s.train.s = keep; s.train.v = v; s.train.dir = 1;
+            for (int k = 0; k < NSL_MAX_TRAINS; k++) { double f, ov, l; int d; if (!nsl_train(s.nsl, k, f, d, ov, l)) continue;
+                double gap = ((f - l) - s.train.s);      // from my front to its rear, both northbound
+                const NslTrain& nt = s.nsl.trains[k];
+                if (d > 0 && nt.clear && gap > 60 && gap < 190 && !shotDone) { shotDone = true; s.camCustom = false; s.camera = CAM_CAB; world_update(s.world, s.train.s, 0); sim_draw(W, H); char path[512]; snprintf(path, sizeof path, "%s/siding_passN_cab.png", dir); png_write(path, soft_pixels(), W, H);
+                    s.camCustom = true; s.camS = -60; s.camR = 14; s.camH = 7; s.lookS = 70; s.lookR = -6; s.lookH = 1.5; sim_draw(W, H); snprintf(path, sizeof path, "%s/siding_passN_side.png", dir); png_write(path, soft_pixels(), W, H); s.camCustom = false;
+                    printf("  (pictures taken at %.1f mi: No. %d standing in a passing track %.0f m ahead)\n", s.train.s / 1609.344, nt.no, gap); }
+                if (d > 0 && !nt.aside && !nt.clear && gap > 0 && gap < 6000 && tt - lastAhead > 120) { lastAhead = tt; printf("  after %.1f min at %.1f mi: No. %d on the main %.0f m ahead at %.0f mph\n", tt / 60, s.train.s / 1609.344, nt.no, gap, ov * 2.237); }
+                if (d > 0 && (nt.aside || nt.clear) && gap > -3000 && gap < 14000 && tt - lastSide > 45) { lastSide = tt; printf("  after %.1f min at %.1f mi: No. %d %s at %.2f mi, %.0f mph, %.0f m %s\n", tt / 60, s.train.s / 1609.344, nt.no, nt.clear ? "standing in the passing track" : "making for / on a passing track", f / 1609.344, ov * 2.237, m_abs(gap), gap > 0 ? "ahead" : "behind"); }
+                if (d > 0 && !nt.clear && gap > -l - 60 && gap < 400 && tt - lastNear > 60) { lastNear = tt; printf("  after %.0f min at %.1f mi (doing %.0f mph): No. %d %s, %d cars, %.0f m ahead on my track, itself at %.0f mph\n", tt / 60, s.train.s / 1609.344, v * 2.237, s.nsl.trains[k].no, s.nsl.trains[k].electro ? "Electroliner" : "coaches", s.nsl.trains[k].cars, gap, ov * 2.237); } }
+        }
+        printf("reached Milwaukee's edge after %.0f min\n", 0.0 + (s.clock - hour * 3600) / 60);
+        return 0;
+    }
+    if (getenv("LOCALTEST")) {   /* the player in a slow local from Lake Bluff southbound: is it ordered into a passing track, does the express go by, is it released */
+        const RouteData& rd = *s.world.route;
+        sim_other_trains(true); sim_consist(2); sim_player_train(708);
+        int from = 0; for (int f = 40; f > 0; f--) { sim_configure(f, 0, 1950, 157, 8.9 * 3600, 1); if (s.train.s > route_length(rd) - 3000 && s.train.dir < 0) { from = f; break; } }
+        int pd = atoi(getenv("LOCALTEST")) > 0 ? 1 : -1;
+        if (pd > 0) { sim_player_train(0); sim_configure(0, 40, 1950, 157, 8.0 + 36.5 / 60 > 0 ? (8 * 3600 + 36 * 60 + 30) : 0, 1); }
+        s.train.s = pd > 0 ? 40000 : 59500; s.train.dir = pd; double v = 0; int last = -1; double waited = 0; (void)from;
+        for (double tt = 0; tt < 3600; tt += 0.5) {
+            double od; int ono; int st = nsl_order(&od, &ono);
+            const double (*sd)[2]; nsl_sidings(&sd);
+            double want = m_min(sim_limit_at(s.train.s, pd), 40.0) * 0.30;                    // a slow local
+            if (st == 1 || st == 2) { double stopAt = pd < 0 ? route_aside_s0 + 82 : route_aside_s1 - 82; double left = (stopAt - s.train.s) * pd; want = m_min(want, m_sqrt(m_max(2 * 0.8 * (left - 0.5), 0.0))); }      // obey: stop in the passing track
+            if (st == 2) want = 0;
+            v += m_clamp(want - v, -0.6, 0.35);
+            double keep = s.train.s + pd * v * 0.5; sim_step(0.5); s.train.s = keep; s.train.v = pd * v; s.train.dir = pd;
+            if (st == 2) waited += 0.5;
+            if (st != last) { printf("  %5.1f min at %.2f mi (%.0f mph): order stage %d%s, No. %d, switch %.0f m ahead; my track is %.2f m from our line (southbound main %.2f)\n", tt / 60, s.train.s / 1609.344, v * 2.237, st, st == 1 ? " TAKE THE PASSING TRACK" : st == 2 ? " IN THE CLEAR, WAIT" : st == 3 ? " PROCEED" : "", ono, od, pd < 0 ? route_player_southbound(rd, s.train.s) : route_player_northbound(rd, s.train.s), pd < 0 ? route_southbound(rd, s.train.s) : 0.0); last = st; }
+            for (int k = 0; k < NSL_MAX_TRAINS; k++) { double f, ov, l; int d; if (!nsl_train(s.nsl, k, f, d, ov, l) || d != pd) continue;
+                double gap = m_abs(f - s.train.s); if (gap < 40 && st != 0 && (int)(tt * 2) % 20 == 0) printf("        No. %d alongside at %.2f mi doing %.0f mph (I am %s)\n", s.nsl.trains[k].no, f / 1609.344, ov * 2.237, st == 2 ? "standing in the passing track" : "moving"); }
+            if (last == 0 && tt > 600 && waited > 0) break;
+        }
+        printf("waited %.1f min in the passing track\n", waited / 60);
+        sim_consist(0); return 0;
+    }
     if (getenv("CTALIST")) {     /* the CTA's trains as they stand at an hour, then after running a while: CTALIST=hour[,seconds[,player s]] */
         double hour = 9, run = 0, ps = 7670; sscanf(getenv("CTALIST"), "%lf,%lf,%lf", &hour, &run, &ps);
         sim_other_trains(true); sim_configure(0, 3, 1950, 157, hour * 3600, 1); s.train.s = ps; s.train.v = 0;
