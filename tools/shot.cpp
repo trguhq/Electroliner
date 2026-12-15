@@ -307,6 +307,9 @@ int main(int argc, char** argv) {
         {"z1257_top", 20230, 1, 0, 160, -1, 0, 0},
         {"z123_top", 19795, 1, 0, 160, -1, 0, 0},
         {"z586_top", 94307, 1, 0, 400, -1, 0, 0},
+        {"t9294_top", 149572, 1, 0, 260, -1, 0, 0}, {"t9294_n", 149150, 1, 0, 420, -1, 0, 0}, {"t9294_s", 149950, 1, 0, 420, -1, 0, 0},
+        {"t9294_obl", 149572, 300, -220, 120, -100, 0, 0}, {"t2492_top", 40104, 1, 0, 220, -1, 0, 0}, {"t2492_low", 40104, 0, 30, 3.5, -60, -19, 0}, {"t2492_low2", 40104, 0, -45, 5, 40, -19, 0},
+        {"t2457_top", 39541, 1, 0, 220, -1, 0, 0}, {"t2055_top", 33073, 1, 0, 220, -1, 0, 0},
         {"r8507_top", 136906, 1, 0, 150, -1, 0, 0},
         {"r8507_wide", 137150, 1, 0, 420, -1, 0, 0},
         {"q590_wells_top", 9535, 0, -640, 260, -1, -640, 0},
@@ -397,6 +400,15 @@ int main(int argc, char** argv) {
         s.camCustom = false; sim_consist_cta(0);
         return 0;
     }
+    if (getenv("ELPIC")) {       // the Electroliner's picture for the start menu
+        sim_consist_cta(0); sim_consist(0); sim_configure(0, 3, 1950, 157, 10.5 * 3600, 1);
+        const double at = getenv("ELPIC_S") ? atof(getenv("ELPIC_S")) : 94300; s.train.s = at; s.train.dir = 1; world_update(s.world, s.train.s, 0);
+        s.camCustom = true; s.camS = -11; s.camR = -6.5; s.camH = 3.4; s.lookS = 16; s.lookR = 0.5; s.lookH = 2.5;
+        if (getenv("ELPIC_CLOSE")) { s.camS = -4.5; s.camR = -2.2; s.camH = 3.0; s.lookS = 1.0; s.lookR = 0; s.lookH = 2.7; }
+        sim_step(0.001); sim_draw(W, H); char path[512]; snprintf(path, sizeof path, "%s/el_pic.png", dir); png_write(path, soft_pixels(), W, H);
+        s.camCustom = false;
+        return 0;
+    }
     if (getenv("CTAPIC")) {      // the picture for the start menu
         sim_consist_cta(4); sim_configure(0, 3, 1950, 157, 10.5 * 3600, 1);
         s.train.s = 19560; s.train.dir = 1; world_update(s.world, s.train.s, 0);
@@ -448,6 +460,8 @@ int main(int argc, char** argv) {
     struct Cv { const char* name; double at; int dir, cam; double hour; } cvs[] = {
         {"cv_quincy_wells_cab", 9700, -1, CAM_CAB, 11}, {"cv_quincy_wells_cab2", 9600, -1, CAM_CAB, 11},
         {"cv_randolph_wabash_cab", 9400, 1, CAM_CAB, 11},
+        {"cv_9294_S", 149700, -1, CAM_CAB, 11}, {"cv_2492_S", 40230, -1, CAM_CAB, 11}, {"cv_2457_S", 39670, -1, CAM_CAB, 11},
+        {"cv_2055_S", 33200, -1, CAM_CAB, 11}, {"cv_586_S", 94460, -1, CAM_CAB, 11},
     };
     for (const Cv& k : cvs) { if (skip(k.name)) continue;
         sim_configure(0, 3, 1950, 157, k.hour * 3600, 1);

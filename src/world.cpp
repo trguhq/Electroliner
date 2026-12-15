@@ -605,9 +605,11 @@ static void gather_cuts(const World& w, int idx, Vec<RoadCut>& cuts) {
         const SceneRail& p = BRANCH_RAILS[i];
         if (p.sec < idx - 1 || p.sec > idx + 1 || (p.kind & 1)) continue;
         // level for 2.5 m either side, back up by 9.5 m. A track graded with ours (beside it, at its
-        // level) is cut through a hump as ours is; another only a little, not trenched.
-        float maxd = ((p.kind >> 3) & 15) >= 8 ? 8.0f : 1.5f;
-        cuts.push(RoadCut{p.x, p.z, (float)(branch_height(*w.route, p) - 0.30), -6.5f, maxd});
+        // level) is cut through a hump as ours is, and levelled 8.5 m either side, so that the ground
+        // points of the strip on both sides of it (up to 11 m apart) come down to it; another only a
+        // little, not trenched.
+        bool graded = ((p.kind >> 3) & 15) >= 8;
+        cuts.push(RoadCut{p.x, p.z, (float)(branch_height(*w.route, p) - 0.30), graded ? -0.5f : -6.5f, graded ? 8.0f : 1.5f});
     }
 }
 // lower the ground at p to clear any street passing over or close beside it

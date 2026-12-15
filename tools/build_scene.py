@@ -267,6 +267,8 @@ for w in ways.values():
             or (t.get('name') or '').startswith('Lower') or t.get('tunnel') not in (None, 'no')): continue   # laid over the Illinois Central yard since 1950
     s, d = locate(w['xz'])
     if d.min() > ROAD_REACH: continue
+    if (149400 < np.median(s) < 150300 and np.median(np.abs(d)) > 12 and hw in ('primary', 'secondary')
+            and ('6th Street' in (t.get('name') or '') or t.get('name') is None)): continue   # the split halves and ramps of the 2002 Sixth Street Viaduct beside the line: the 1908 viaduct, which carried our line in the street, crossed the valley as one straight bridge
     kind, width = ROADS[hw]
     if t.get('oneway') == 'yes' and kind <= 1: width *= 0.6          # one carriageway of a divided road
     flags = 1 if t.get('bridge') not in (None, 'no') else 2 if t.get('tunnel') not in (None, 'no') else 0

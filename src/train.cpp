@@ -471,9 +471,9 @@ static Mesh build_body(int i, bool polesUp) {
         cyl(mb, 2, zb, zf, 0, 3.43, 0.19, SALMON, SALMON, rgb(0.75, 0.74, 0.70));
         // The first body always leads and the last always trails (the train is the same both
         // ways round): the headlight burns at the leading end, and the two small lamps beside
-        // it are red tail markers, lit at the trailing end. Alpha 0: on after dark.
+        // it are red tail markers, lit at the trailing end, day and night.
         bool leading = i == 0;
-        Col lens = leading ? rgb(1.0, 0.95, 0.70, 0) : rgb(0.80, 0.78, 0.66), marker = leading ? rgb(0.42, 0.10, 0.07) : rgb(1.0, 0.10, 0.06, 0);
+        Col lens = leading ? lamp_always(rgb(1.0, 0.95, 0.70)) : rgb(0.80, 0.78, 0.66), marker = leading ? rgb(0.42, 0.10, 0.07) : lamp_always(rgb(1.0, 0.10, 0.06));      // burning day and night
         cyl(mb, 2, zf, zf - sgn * 0.012, 0, 3.43, 0.15, rgb(0.9, 0.86, 0.6), lens, lens);
         for (int sd = -1; sd <= 1; sd += 2) {
             cyl(mb, 2, zb, zf + sgn * 0.14, sd * 0.31, 3.40, 0.105, SALMON, SALMON, SALMON);

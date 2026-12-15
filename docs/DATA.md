@@ -771,3 +771,30 @@ world to carry a second line with its own ground, scenery and streaming.
   Where there is overhead wire (north of the third rail's end, and on the Evanston line when it is
   built), the trailing pole of each car goes up to the wire; the other stays on its hook. Pole
   length 4.2 m, base 2.9 m from the car's middle: ASSUMED.
+
+### Play-test corrections, 14 December (third batch)
+
+- **Joints between straights** (58.6 mi heading south, and elsewhere north of Howard): the
+  straightener fits straight pieces to the mapped roadbed (within 0.8 m north of the state line),
+  and where two met at a small angle the joint was eased over only about 50 m, which reads as a
+  bend when one looks down the rails. Where a joint is isolated (under 2 degrees, straight track for
+  200 m either side) it is now eased by a circular curve as long as the straights allow, radius up
+  to 30 km, provided the curve stays within 0.3 m of the line (61 joints; the line moves 0.27 m at most). Not on the 'L', where the
+  structure's angle points are real. Through 57.2-58.4 mi the line is 1-3 m from the old roadbed
+  (today the Kenosha County bike trail).
+- **The C&NW freight track beside ours** (24.57 and 24.92 mi, the Skokie Valley line): it was
+  levelled only 2.5 m either side, and the ground's humps between the strip's survey points (up to
+  11 m apart) covered it in places. Tracks graded with ours are now levelled 8.5 m either side. The
+  C&NW track had no overhead: the C&NW never electrified.
+- **The Sixth Street Viaduct, Milwaukee** (92.94 mi): today's viaduct (2002) splits into two
+  halves with a ramp down to Canal Street, and those pieces ran beside the line. The 1908 viaduct,
+  which carried the North Shore in the street, crossed the valley as one straight bridge: the
+  split halves (6th Street pieces over 12 m from the line, between 92.6 and 93.4 mi) are left out.
+- **Train lamps by day**: lamp lenses are lit by night only; a train's headlight and markers now
+  burn day and night (a lamp alpha of 1/255 in both renderers), so the Electroliner's headlight
+  and markers read as lit in daylight, not only as a faint halo.
+- **Interiors seen from outside**: by day a car's interior lies in its own shadow, so it is drawn at
+  0.42 of the daylight when seen through the windows from outside (full at night, when the car's
+  lamps light it). The motorman's compartment wall behind the Electroliner's windscreen no longer
+  shows as a bright plate. The start screen's Electroliner picture is rendered afresh from the
+  current model (58.6 mi, headlight burning).

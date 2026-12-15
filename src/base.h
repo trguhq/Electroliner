@@ -41,6 +41,10 @@ inline Col rgb(double r, double g, double b, double a = 1) {
     return {(u8)(m_clamp(r, 0, 1) * 255 + 0.5), (u8)(m_clamp(g, 0, 1) * 255 + 0.5),
             (u8)(m_clamp(b, 0, 1) * 255 + 0.5), (u8)(m_clamp(a, 0, 1) * 255 + 0.5)};
 }
+// In opaque geometry alpha is a lamp's threshold: it glows once night (0..1) passes it, so alpha 0
+// lights at dusk. Alpha 1/255 is kept for a lamp that burns day and night, as a train's do.
+const u8 LAMP_ALWAYS = 1;
+inline Col lamp_always(Col c) { c.a = LAMP_ALWAYS; return c; }
 inline Col scale(Col c, double k) {
     return {(u8)m_clamp(c.r * k, 0, 255), (u8)m_clamp(c.g * k, 0, 255), (u8)m_clamp(c.b * k, 0, 255), c.a};
 }

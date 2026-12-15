@@ -110,7 +110,7 @@ void gfx_draw(int mesh, const float* xf, int first, int count, int flags) {
         o.z = xf[2] * v.p[0] + xf[6] * v.p[1] + xf[10] * v.p[2] + xf[14];
         o.d = sqrtf(o.x * o.x + o.y * o.y + o.z * o.z);
         float L[3] = {1, 1, 1};
-        bool lamp = !(flags & (DRAW_SKY | DRAW_GLOW | DRAW_BLEND)) && v.c[3] / 255.f + 0.002f < env[ENV_LIT];
+        bool lamp = !(flags & (DRAW_SKY | DRAW_GLOW | DRAW_BLEND)) && (v.c[3] / 255.f + 0.002f < env[ENV_LIT] || v.c[3] == LAMP_ALWAYS);
         if (lamp) { L[0] = 1; L[1] = 0.82f; L[2] = 0.55f; }
         else if (!(flags & (DRAW_SKY | DRAW_GLOW))) {
             float ndl = v.n[0] * xf[16] + v.n[1] * xf[17] + v.n[2] * xf[18]; if (ndl < 0) ndl = 0;
@@ -122,6 +122,7 @@ void gfx_draw(int mesh, const float* xf, int first, int count, int flags) {
         if (lamp && cg < cr * 0.35f) { cr *= 1.25f; cg *= 1.25f; cb *= 1.25f; L[0] = L[1] = L[2] = 1; o.d *= 0.45f; }     // a red lamp: a tail marker
         else if (lamp) { cr = cr * 0.75f + 0.69f; cg = cg * 0.75f + 0.69f; cb = cb * 0.75f + 0.69f; o.d *= 0.45f; }   // lamps carry further through the haze
         if ((flags & DRAW_DIM) && !lamp) { L[0] *= 0.82f; L[1] *= 0.82f; L[2] *= 0.82f; }
+        if ((flags & DRAW_SHADE) && !lamp) { float k = 0.42f + 0.58f * (env[ENV_LIT] * 4 > 1 ? 1 : env[ENV_LIT] * 4); L[0] *= k; L[1] *= k; L[2] *= k; }
         o.r = cr * L[0]; o.g = cg * L[1]; o.b = cb * L[2]; o.a = v.c[3] / 255.f;
     }
     const float nearZ = env[14] / (env[10] - 1) * 1.01f;      // the projection's own near plane

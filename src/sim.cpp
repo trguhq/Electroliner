@@ -1187,7 +1187,7 @@ void sim_draw(int w, int h) {
     for (int c = 0; c < g->coachCars; c++) {                         // the player's train of coaches
         coachP[c] = nsl_place_car(rd, t.s, t.dir, c, g->coachCars, &coachT[c]);
         if (inside) continue;
-        draw(v, g->nsl.inside[coachT[c]], coachP[c], false, DRAW_INDOOR); draw(v, g->nsl.car[coachT[c]], coachP[c], false);
+        draw(v, g->nsl.inside[coachT[c]], coachP[c], false, DRAW_INDOOR | DRAW_SHADE); draw(v, g->nsl.car[coachT[c]], coachP[c], false);
         draw_nsl_pole(v, coachP[c], coachT[c], nsl_car_mid_at(t.s, t.dir, c), t.dir);
         if (n < 128) items[n++] = {&g->nsl.car[coachT[c]], coachP[c], length(coachP[c].o - eye)};
     }
@@ -1195,7 +1195,7 @@ void sim_draw(int w, int h) {
     for (int c = 0; c < g->ctaCars; c++) {                           // the player's CTA train
         ctaP[c] = cta_player_car(rd, c, &ctaT[c]);
         if (inside) continue;
-        draw(v, g->cta.inside[ctaT[c]], ctaP[c], false, DRAW_INDOOR); draw(v, g->cta.car[ctaT[c]], ctaP[c], false);
+        draw(v, g->cta.inside[ctaT[c]], ctaP[c], false, DRAW_INDOOR | DRAW_SHADE); draw(v, g->cta.car[ctaT[c]], ctaP[c], false);
         draw_cta_poles(v, ctaP[c], ctaT[c], t.s - t.dir * (c * (CTA_CAR_L + CTA_CAR_GAP) + CTA_CAR_L / 2), t.dir, true);
         if (n < 128) items[n++] = {&g->cta.car[ctaT[c]], ctaP[c], length(ctaP[c].o - eye)};
     }
@@ -1205,7 +1205,7 @@ void sim_draw(int w, int h) {
     for (int i = 0; i < TRAIN_TRUCKS - 1 && electro; i++) {
         Placement p = train_body_placement(t, rd, i);
         if (inside) continue;                                        // from inside: the interior and the cab, in a pass of their own at the end
-        draw(v, g->meshes.interior[i], p, false, DRAW_INDOOR);       // seen through the windows
+        draw(v, g->meshes.interior[i], p, false, DRAW_INDOOR | DRAW_SHADE);       // seen through the windows
         if (n < 126) items[n++] = {&g->meshes.interior[i], p, length(p.o - eye) + 0.05};
         const Mesh& bm = t.s - t.dir * TRAIN_LENGTH / 2 < third_rail_end() ? g->meshes.bodyDown[i] : g->meshes.body[i];    // poles go up where the wire begins
         draw(v, bm, p, false);
@@ -1215,14 +1215,14 @@ void sim_draw(int w, int h) {
     for (int k = 0; k < CTA_MAX_TRAINS; k++) {                       // the CTA's trains within sight
         int cars = cta_car_count(g->cta, k);
         if (!cars || m_abs(g->cta.trains[k].s - t.s) > 3500) continue;
-        for (int c = 0; c < cars; c++) { int type; Placement p = cta_car_placement(g->cta, rd, k, c, &type); draw(v, g->cta.inside[type], p, false, DRAW_INDOOR); draw(v, g->cta.car[type], p, false);
+        for (int c = 0; c < cars; c++) { int type; Placement p = cta_car_placement(g->cta, rd, k, c, &type); draw(v, g->cta.inside[type], p, false, DRAW_INDOOR | DRAW_SHADE); draw(v, g->cta.car[type], p, false);
             if (m_abs(g->cta.trains[k].s - t.s) < 1200) draw_cta_poles(v, p, type, 0, 1, false); }     // on the third rail, both poles down
     }
     for (int k = 0; k < NSL_MAX_TRAINS; k++) {                       // other North Shore trains within sight
         int cars = nsl_car_count(g->nsl, k);
         if (!cars || m_abs(g->nsl.trains[k].s - t.s) > 3500) continue;
         for (int c = 0; c < cars; c++) {
-            int type; Placement p = nsl_car_placement(g->nsl, rd, k, c, &type); draw(v, g->nsl.inside[type], p, false, DRAW_INDOOR); draw(v, g->nsl.car[type], p, false);
+            int type; Placement p = nsl_car_placement(g->nsl, rd, k, c, &type); draw(v, g->nsl.inside[type], p, false, DRAW_INDOOR | DRAW_SHADE); draw(v, g->nsl.car[type], p, false);
             if (m_abs(g->nsl.trains[k].s - t.s) < 1500) draw_nsl_pole(v, p, type, nsl_car_mid(g->nsl.trains[k], c), g->nsl.trains[k].dir);
         }
     }
@@ -1232,7 +1232,7 @@ void sim_draw(int w, int h) {
         for (int i = 1; i < TRAIN_TRUCKS - 1; i++) draw(v, g->meshes.gangway, train_truck_placement(o, rd, i), false);
         for (int i = 0; i < TRAIN_TRUCKS - 1; i++) {
             Placement p = train_body_placement(o, rd, i);
-            draw(v, g->meshes.interior[i], p, false, DRAW_INDOOR);
+            draw(v, g->meshes.interior[i], p, false, DRAW_INDOOR | DRAW_SHADE);
             draw(v, o.s - o.dir * TRAIN_LENGTH / 2 < third_rail_end() ? g->meshes.bodyDown[i] : g->meshes.body[i], p, false);
         }
         if (o.s - o.dir * TRAIN_LENGTH / 2 >= third_rail_end() && m_abs(o.s - t.s) < 1500) draw_electro_poles(v, o, rd);

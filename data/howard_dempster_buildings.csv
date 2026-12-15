@@ -5897,6 +5897,7 @@ osm_way,lat,lon,year_built,assessor_class,type,levels,area_m2,confidence,status
 53220090,43.037008,-87.916594,1978,299,apartment,11,2265,0,dropped: built 1978
 53237053,43.029998,-87.906356,2006,203,house,5,4631,0,dropped: built 2006
 53237361,43.030046,-87.903460,,,industrial,2,1252,2,"kept, undated: district urban by 1850"
+53256242,43.037285,-87.905509,2020,663,industrial,6,1250,0,dropped: built 2020
 53256248,43.037175,-87.905942,,,industrial,5,2373,1,"kept, undated: district urban by 1850"
 53256250,43.037071,-87.906638,1957,,industrial,6,2700,0,dropped: built 1957
 53256262,43.037823,-87.916677,1967,663,industrial,6,4427,0,dropped: built 1967
@@ -5991,7 +5992,6 @@ osm_way,lat,lon,year_built,assessor_class,type,levels,area_m2,confidence,status
 68828201,43.044129,-87.920247,,,house,2,113,2,"kept, undated: district urban by 1850"
 68962993,43.037238,-87.908601,1879,,store,5,986,3,kept
 69020632,43.041604,-87.911544,,,store,12,2120,1,"kept, undated: district urban by 1850"
-69020648,43.041825,-87.910769,,,industrial,10,2349,1,"kept, undated: district urban by 1850"
 69020655,43.041333,-87.910606,,,store,3,1331,2,"kept, undated: district urban by 1850"
 69020680,43.041072,-87.911386,,,industrial,4,2314,1,"kept, undated: district urban by 1850"
 69291127,43.039524,-87.911372,1916,203,house,11,1036,4,kept
@@ -6095,7 +6095,6 @@ osm_way,lat,lon,year_built,assessor_class,type,levels,area_m2,confidence,status
 93837651,43.036572,-87.906827,1874,590,store,3,379,3,kept
 94666995,43.040258,-87.909696,1913,590,store,3,189,3,kept
 94666996,43.040377,-87.909750,1913,590,store,3,754,3,kept
-94666997,43.040766,-87.909875,,,store,5,1523,1,"kept, undated: district urban by 1850"
 94666999,43.040022,-87.909593,1900,663,industrial,3,412,3,kept
 94667000,43.040086,-87.909697,1913,590,store,2,164,3,kept
 94667001,43.040139,-87.909681,1913,590,store,3,172,3,kept
@@ -14066,7 +14065,6 @@ osm_way,lat,lon,year_built,assessor_class,type,levels,area_m2,confidence,status
 209940575,41.971044,-87.671772,1896,299,apartment,3,66,3,kept
 209940577,41.967171,-87.673025,1998,278,garage,1,39,0,dropped: built 1998
 209940581,41.967975,-87.665231,1910,211,garage,1,40,4,kept
-209940586,41.966472,-87.666316,1903,206,garage,1,37,4,kept
 209940587,41.968549,-87.663692,1918,315,apartment,3,90,3,kept
 209940591,41.969415,-87.670159,1902,211,garage,1,53,4,kept
 209940599,41.968485,-87.671779,1901,211,garage,1,40,4,kept
@@ -14387,7 +14385,6 @@ osm_way,lat,lon,year_built,assessor_class,type,levels,area_m2,confidence,status
 209941670,41.973551,-87.664906,1915,299,apartment,3,257,3,kept
 209941672,41.974251,-87.665064,1961,314,apartment,2,351,0,dropped: built 1961
 209941673,41.973615,-87.665088,1915,211,flat,2,121,4,kept
-209941675,41.974600,-87.665126,2006,299,apartment,3,152,0,dropped: built 2006
 209941678,41.973615,-87.665205,1911,211,flat,2,128,4,kept
 209941682,41.973577,-87.665317,1910,211,flat,2,126,4,kept
 209941692,41.973599,-87.665439,1909,211,flat,2,146,4,kept
@@ -14417,19 +14414,15 @@ osm_way,lat,lon,year_built,assessor_class,type,levels,area_m2,confidence,status
 209941894,41.974106,-87.667436,1921,315,apartment,3,514,3,kept
 209941915,41.973596,-87.668797,1904,211,flat,2,98,4,kept
 209941916,41.973596,-87.668899,1903,211,flat,2,95,4,kept
-209941922,41.974469,-87.670102,1897,205,house,2,76,4,kept
-209941927,41.974511,-87.670266,1890,203,house,2,87,4,kept
 209941931,41.974141,-87.670256,1903,206,house,1,120,4,kept
 209941940,41.974091,-87.670353,1916,211,flat,3,134,3,kept
 209941946,41.974137,-87.670445,1908,211,flat,3,101,4,kept
 209941962,41.974135,-87.670530,2002,278,house,1,132,0,dropped: built 2002
-209941966,41.974520,-87.670640,1904,211,flat,3,112,4,kept
 209941970,41.974096,-87.670626,2014,278,house,1,148,0,dropped: built 2014
 209941977,41.974105,-87.670717,2014,278,house,2,154,0,dropped: built 2014
 209941997,41.974090,-87.670846,1907,204,house,2,199,4,kept
 209942007,41.974108,-87.670980,1965,203,house,1,125,0,dropped: built 1965
 209942025,41.974128,-87.671116,1898,211,flat,2,188,4,kept
-209942036,41.974511,-87.671222,1908,211,flat,2,127,4,kept
 209942043,41.974123,-87.671212,1894,211,flat,2,134,4,kept
 209942055,41.974125,-87.671329,1905,211,flat,3,133,4,kept
 209942089,41.974097,-87.671474,1893,211,flat,2,180,4,kept
@@ -14437,8 +14430,6 @@ osm_way,lat,lon,year_built,assessor_class,type,levels,area_m2,confidence,status
 209942103,41.974102,-87.671661,1898,205,house,2,100,4,kept
 209942109,41.974088,-87.671736,1898,206,house,2,127,4,kept
 209942114,41.974093,-87.671837,1908,206,house,2,131,4,kept
-209942116,41.974502,-87.671850,1912,211,flat,2,120,4,kept
-209942117,41.974496,-87.671953,,100,house,2,130,1,kept
 209942118,41.974112,-87.671930,1905,203,house,2,123,4,kept
 209942120,41.974115,-87.672015,1910,206,house,2,127,4,kept
 209942126,41.973638,-87.671327,1926,211,flat,3,167,4,kept
@@ -14471,13 +14462,10 @@ osm_way,lat,lon,year_built,assessor_class,type,levels,area_m2,confidence,status
 209942349,41.973573,-87.672660,1908,211,flat,2,140,4,kept
 209942354,41.973587,-87.672777,1911,211,flat,2,143,4,kept
 209942356,41.974092,-87.673642,1905,205,house,2,108,4,kept
-209942359,41.974460,-87.673672,1895,211,flat,2,143,4,kept
 209942362,41.974094,-87.673748,1903,206,house,2,111,4,kept
-209942364,41.974464,-87.673832,1901,205,house,2,93,4,kept
 209942366,41.973584,-87.672890,1912,211,flat,2,133,4,kept
 209942368,41.973645,-87.673061,1923,315,apartment,3,349,3,kept
 209942369,41.974093,-87.673859,1904,205,house,2,99,4,kept
-209942372,41.974462,-87.673982,1906,205,house,2,93,4,kept
 209942374,41.973599,-87.673220,1908,211,flat,2,107,4,kept
 209942379,41.973562,-87.673295,1900,211,flat,2,109,4,kept
 209942380,41.973560,-87.673382,1900,211,flat,2,113,4,kept
@@ -14532,11 +14520,6 @@ osm_way,lat,lon,year_built,assessor_class,type,levels,area_m2,confidence,status
 209942811,41.974284,-87.675253,2011,278,house,2,154,0,dropped: built 2011
 209942812,41.974235,-87.676015,1923,211,flat,2,144,4,kept
 209942814,41.974283,-87.676040,1903,211,flat,2,169,4,kept
-209942815,41.974410,-87.675226,1905,202,house,2,123,4,kept
-209942818,41.974383,-87.676019,1898,205,house,2,155,4,kept
-209942826,41.974479,-87.669875,1903,299,apartment,2,169,3,kept
-209942833,41.974545,-87.667932,1915,299,apartment,3,516,3,kept
-209942835,41.974531,-87.669225,1916,315,apartment,3,571,3,kept
 209942842,41.974774,-87.664481,1913,315,apartment,3,484,3,kept
 209942901,41.975576,-87.664555,1914,211,flat,3,209,4,kept
 209942916,41.976000,-87.664563,,592,store,2,310,2,kept
@@ -14860,7 +14843,6 @@ osm_way,lat,lon,year_built,assessor_class,type,levels,area_m2,confidence,status
 209943947,41.978791,-87.664304,1910,206,garage,1,34,4,kept
 209943950,41.977855,-87.661713,1898,210,garage,1,40,4,kept
 209943954,41.975884,-87.663055,1899,211,garage,1,37,4,kept
-209943958,41.974380,-87.675697,1898,205,garage,1,47,4,kept
 209943960,41.975877,-87.663349,1899,211,garage,1,34,4,kept
 209943961,41.975870,-87.663695,1901,211,flat,2,57,4,kept
 209943969,41.973625,-87.675498,2006,295,garage,1,53,0,dropped: built 2006
@@ -15012,7 +14994,6 @@ osm_way,lat,lon,year_built,assessor_class,type,levels,area_m2,confidence,status
 209944517,41.973913,-87.672142,1911,206,garage,1,44,4,kept
 209944520,41.977029,-87.664259,1910,211,garage,1,37,4,kept
 209944522,41.978665,-87.664133,1912,206,garage,1,30,4,kept
-209944523,41.974422,-87.675528,1905,202,garage,1,34,4,kept
 209944524,41.978545,-87.661731,1910,210,garage,1,42,4,kept
 209944542,41.977391,-87.664115,1905,206,garage,1,34,4,kept
 209944549,41.977039,-87.664098,1911,205,garage,1,47,4,kept
@@ -41401,6 +41382,7 @@ osm_way,lat,lon,year_built,assessor_class,type,levels,area_m2,confidence,status
 363388823,42.272121,-87.869620,,663,industrial,2,5671,0,"dropped: no year, district not built up by 1950"
 363388825,42.277468,-87.873396,,663,industrial,2,2430,0,"dropped: no year, district not built up by 1950"
 363413705,42.448355,-87.862592,,,house,1,195,0,"dropped: no year, district not built up by 1950"
+363413706,42.448458,-87.863098,,,garage,1,44,0,"dropped: no year, district not built up by 1950"
 363427663,42.347396,-87.856766,,,civic,2,8787,0,"dropped: no year, district not built up by 1950"
 363427810,42.348408,-87.837434,,EX,civic,2,3197,0,"dropped: no year, district not built up by 1950"
 364585533,42.469187,-87.853781,,,house,1,185,0,"dropped: no year, district not built up by 1950"
@@ -42966,6 +42948,7 @@ osm_way,lat,lon,year_built,assessor_class,type,levels,area_m2,confidence,status
 543950619,42.935905,-87.910437,2007,590,garage,1,51,0,dropped: built 2007
 543953579,41.914409,-87.643319,,,house,2,218,1,kept
 543953580,41.913607,-87.643111,,,house,2,205,1,kept
+544386059,42.029509,-87.681961,1929,315,apartment,3,769,3,kept
 544468948,42.955171,-87.908767,,,garage,1,34,0,dropped: district became urban by 1963
 544795029,41.891475,-87.625010,1999,529,store,1,4443,0,dropped: built 1999
 545307965,42.191832,-87.825251,,590,store,1,12508,0,"dropped: no year, district not built up by 1950"
@@ -43410,7 +43393,6 @@ osm_way,lat,lon,year_built,assessor_class,type,levels,area_m2,confidence,status
 561284192,41.852582,-87.622841,2019,748,industrial,3,2579,0,dropped: built 2019
 561571930,41.924457,-87.649378,,,civic,2,4675,2,kept
 561571931,41.925100,-87.649421,,,civic,2,1549,2,kept
-561687550,43.044153,-87.915154,,,garage,1,20,2,"kept, undated: district urban by 1850"
 562379221,41.921353,-87.653143,2002,299,garage,1,51,0,dropped: built 2002
 562538854,41.936674,-87.655473,1899,211,garage,1,37,4,kept
 562538855,41.936674,-87.655388,2016,278,garage,1,37,0,dropped: built 2016
@@ -44894,7 +44876,6 @@ osm_way,lat,lon,year_built,assessor_class,type,levels,area_m2,confidence,status
 652911897,42.743235,-87.814649,,,industrial,1,1734,0,dropped: district became urban by 1963
 652911899,42.745896,-87.817403,,,store,1,352,0,dropped: district became urban by 1963
 652911900,42.745354,-87.815308,1912,590,store,2,229,3,kept
-652911902,42.745439,-87.813689,1914,203,house,2,56,4,kept
 652911904,42.747006,-87.813951,1955,203,house,2,97,0,dropped: built 1955
 652911905,42.746719,-87.814479,1952,203,house,2,219,4,kept
 652911906,42.747001,-87.815636,1959,203,house,2,117,0,dropped: built 1959
@@ -47003,6 +46984,7 @@ osm_way,lat,lon,year_built,assessor_class,type,levels,area_m2,confidence,status
 658873483,42.624878,-87.828954,1972,203,house,1,66,0,dropped: built 1972
 658873486,42.623019,-87.828930,1965,203,house,1,70,0,dropped: built 1965
 658873487,42.625131,-87.830264,1973,203,house,1,115,0,dropped: built 1973
+658873488,42.627551,-87.820349,,,house,2,61,2,"kept, undated: district urban by 1950"
 658873489,42.628906,-87.827817,1976,203,garage,1,48,0,dropped: built 1976
 658873492,42.628813,-87.828825,1967,203,house,1,182,0,dropped: built 1967
 658873493,42.627858,-87.820425,,,garage,1,26,2,"kept, undated: district urban by 1950"
@@ -47031,6 +47013,7 @@ osm_way,lat,lon,year_built,assessor_class,type,levels,area_m2,confidence,status
 658873536,42.622894,-87.829657,1964,203,house,1,133,0,dropped: built 1964
 658873541,42.629660,-87.828647,1967,203,garage,1,49,0,dropped: built 1967
 658873543,42.627989,-87.818797,,,store,1,255,2,"kept, undated: district urban by 1950"
+658873553,42.627453,-87.819849,,,house,2,154,2,"kept, undated: district urban by 1950"
 658873561,42.625146,-87.830472,1971,203,house,1,57,0,dropped: built 1971
 658873562,42.623568,-87.828788,1971,203,house,1,132,0,dropped: built 1971
 658873564,42.630014,-87.828847,1977,203,house,1,218,0,dropped: built 1977
@@ -47138,6 +47121,7 @@ osm_way,lat,lon,year_built,assessor_class,type,levels,area_m2,confidence,status
 658873892,42.624720,-87.830359,1968,203,house,1,167,0,dropped: built 1968
 658873894,42.620547,-87.829842,1967,203,house,1,90,0,dropped: built 1967
 658873895,42.629753,-87.820746,1945,203,garage,1,27,4,kept
+658873896,42.627633,-87.820733,,,house,2,58,2,"kept, undated: district urban by 1950"
 658873897,42.621763,-87.829877,1964,203,house,1,69,0,dropped: built 1964
 658873899,42.627389,-87.827724,1979,203,garage,1,48,0,dropped: built 1979
 658873900,42.624782,-87.830241,1972,203,garage,1,15,0,dropped: built 1972
@@ -50061,6 +50045,7 @@ osm_way,lat,lon,year_built,assessor_class,type,levels,area_m2,confidence,status
 658896253,42.602780,-87.830160,1953,203,garage,1,41,0,dropped: built 1953
 658896254,42.604784,-87.832138,1956,203,garage,1,39,0,dropped: built 1956
 658896255,42.601402,-87.829089,1952,203,garage,1,30,4,kept
+658896257,42.603567,-87.831789,1953,203,house,1,72,0,dropped: built 1953
 658896259,42.600479,-87.830274,1952,203,house,1,136,4,kept
 658896262,42.601026,-87.829515,1948,203,house,2,80,4,kept
 658896264,42.601197,-87.830654,1926,211,garage,1,34,4,kept
@@ -50321,6 +50306,7 @@ osm_way,lat,lon,year_built,assessor_class,type,levels,area_m2,confidence,status
 658896760,42.601304,-87.831650,1950,203,garage,1,24,4,kept
 658896767,42.602909,-87.827181,,,house,2,150,2,"kept, undated: district urban by 1920"
 658896771,42.601788,-87.830523,1953,203,house,2,85,0,dropped: built 1953
+658896773,42.603544,-87.826452,,,house,2,121,2,"kept, undated: district urban by 1920"
 658896779,42.600861,-87.830262,1953,203,garage,1,40,0,dropped: built 1953
 658896783,42.602776,-87.827975,1951,203,house,1,63,4,kept
 658896786,42.600812,-87.832361,1936,211,flat,2,56,4,kept
@@ -50351,6 +50337,7 @@ osm_way,lat,lon,year_built,assessor_class,type,levels,area_m2,confidence,status
 658896879,42.602735,-87.828347,1951,203,house,1,103,4,kept
 658896881,42.600497,-87.826193,,,garage,1,43,2,"kept, undated: district urban by 1940"
 658896883,42.602671,-87.830156,1953,203,garage,1,39,0,dropped: built 1953
+658896887,42.603559,-87.830878,1952,203,house,1,167,4,kept
 658896891,42.599356,-87.826814,,,house,2,176,2,"kept, undated: district urban by 1940"
 658896893,42.601327,-87.829208,1951,203,house,2,79,4,kept
 658896895,42.600354,-87.828306,1967,203,house,1,160,0,dropped: built 1967
@@ -52342,7 +52329,6 @@ osm_way,lat,lon,year_built,assessor_class,type,levels,area_m2,confidence,status
 662656150,43.038075,-87.936000,,,civic,2,5490,1,"kept, undated: district urban by 1880"
 662656156,43.036819,-87.935810,,,store,1,310,2,"kept, undated: district urban by 1880"
 662656158,43.036482,-87.936208,,,industrial,1,1175,2,"kept, undated: district urban by 1880"
-662656288,43.040011,-87.936404,,,store,1,517,2,"kept, undated: district urban by 1880"
 662656294,43.039440,-87.936014,,,apartment,3,1797,1,"kept, undated: district urban by 1880"
 662656298,43.039015,-87.935821,,,apartment,8,1282,2,"kept, undated: district urban by 1880"
 662656299,43.038992,-87.936471,,,store,1,455,2,"kept, undated: district urban by 1880"
@@ -54528,6 +54514,7 @@ osm_way,lat,lon,year_built,assessor_class,type,levels,area_m2,confidence,status
 663207775,43.005409,-87.903839,1900,203,house,1,106,4,kept
 663207776,43.005396,-87.903530,1900,203,garage,1,47,4,kept
 663207777,43.005382,-87.903359,1900,203,garage,1,25,4,kept
+663207778,43.005397,-87.906487,1880,590,store,2,118,3,kept
 663207782,43.005329,-87.903009,1900,203,house,2,101,4,kept
 663207785,43.005327,-87.903352,1900,203,garage,1,45,4,kept
 663207786,43.005322,-87.903535,1900,203,house,1,55,4,kept
@@ -56429,6 +56416,7 @@ osm_way,lat,lon,year_built,assessor_class,type,levels,area_m2,confidence,status
 663229189,43.008178,-87.928731,1894,211,flat,2,87,4,kept
 663229190,43.008096,-87.925479,1908,590,store,2,141,3,kept
 663229191,43.008089,-87.926292,1900,203,house,1,61,4,kept
+663229539,43.009448,-87.930587,2007,590,store,1,1413,0,dropped: built 2007
 663229543,43.009399,-87.931863,,,store,1,301,2,"kept, undated: district urban by 1900"
 663229544,43.009455,-87.931211,,,house,2,87,2,"kept, undated: district urban by 1900"
 663229545,43.009378,-87.931207,,,house,2,104,2,"kept, undated: district urban by 1900"
@@ -58341,7 +58329,6 @@ osm_way,lat,lon,year_built,assessor_class,type,levels,area_m2,confidence,status
 663417191,43.000824,-87.932879,,,house,2,134,2,"kept, undated: district urban by 1900"
 663417192,43.000827,-87.931002,1900,299,apartment,3,120,3,kept
 663417193,43.000785,-87.932991,,,house,2,124,2,"kept, undated: district urban by 1900"
-663417195,43.000737,-87.931040,1902,211,flat,2,88,4,kept
 663417461,43.002675,-87.927117,1910,663,industrial,1,148,3,kept
 663417463,43.002747,-87.930177,1905,663,industrial,1,202,3,kept
 663417464,43.002661,-87.930016,1894,299,apartment,3,186,3,kept
@@ -58518,7 +58505,6 @@ osm_way,lat,lon,year_built,assessor_class,type,levels,area_m2,confidence,status
 663417645,43.000808,-87.929626,1911,203,house,1,101,4,kept
 663417646,43.000737,-87.927576,1907,211,flat,2,123,4,kept
 663417647,43.000737,-87.928215,1895,211,flat,2,68,3,kept
-663417651,43.000737,-87.930697,1902,211,garage,1,42,4,kept
 663418014,42.997023,-87.927576,1900,211,flat,2,93,4,kept
 663418016,42.996944,-87.927604,1920,203,house,2,88,4,kept
 663418044,42.996829,-87.927651,1920,203,house,1,96,4,kept
@@ -62669,7 +62655,6 @@ osm_way,lat,lon,year_built,assessor_class,type,levels,area_m2,confidence,status
 663525720,42.993316,-87.907014,1923,211,flat,2,129,4,kept
 663525721,42.993301,-87.907393,1922,211,garage,1,54,4,kept
 663525722,42.993311,-87.907595,1915,203,garage,1,50,4,kept
-663525723,42.993305,-87.907926,1910,203,house,1,78,4,kept
 663525724,42.993238,-87.907587,1915,203,garage,1,42,4,kept
 663525726,42.993214,-87.907013,1923,211,flat,2,114,4,kept
 663525729,42.993083,-87.904585,1920,203,house,2,125,4,kept
@@ -68918,6 +68903,8 @@ osm_way,lat,lon,year_built,assessor_class,type,levels,area_m2,confidence,status
 663643401,42.981224,-87.933306,1921,590,garage,1,44,4,kept
 663643402,42.981248,-87.934543,,,garage,1,40,2,"kept, undated: district urban by 1920"
 663643403,42.981243,-87.934833,,,house,2,167,2,"kept, undated: district urban by 1920"
+663643445,42.983739,-87.929191,1945,203,house,1,96,4,kept
+663643448,42.983747,-87.929959,1928,211,flat,2,164,4,kept
 663643452,42.983681,-87.931321,1929,211,flat,2,155,4,kept
 663643453,42.983684,-87.931015,1929,211,garage,1,43,4,kept
 663643454,42.983662,-87.930471,1952,203,house,1,102,4,kept
@@ -71747,11 +71734,6 @@ osm_way,lat,lon,year_built,assessor_class,type,levels,area_m2,confidence,status
 663975406,42.959944,-87.909251,1900,211,flat,2,116,4,kept
 663975422,42.959803,-87.909240,1900,211,flat,2,451,4,kept
 663975434,42.959598,-87.908833,2008,590,store,2,300,0,dropped: built 2008
-664010117,42.954346,-87.935789,,,house,2,187,0,dropped: district became urban by 1970
-664010118,42.954291,-87.932226,1958,203,house,1,111,0,dropped: built 1958
-664010120,42.954296,-87.932844,1958,203,house,1,107,0,dropped: built 1958
-664010123,42.954298,-87.933351,,,house,2,104,0,dropped: district became urban by 1963
-664010124,42.954301,-87.933952,,,house,2,124,0,dropped: district became urban by 1963
 664010128,42.954247,-87.932438,1958,203,garage,1,53,0,dropped: built 1958
 664010129,42.954265,-87.933722,,,house,2,56,0,dropped: district became urban by 1963
 664010130,42.954249,-87.932600,1958,203,garage,1,46,0,dropped: built 1958
@@ -72108,11 +72090,7 @@ osm_way,lat,lon,year_built,assessor_class,type,levels,area_m2,confidence,status
 664010901,42.954412,-87.928793,1984,,store,1,598,0,dropped: built 1984
 664010904,42.954328,-87.923521,,,garage,1,26,0,dropped: district became urban by 1975
 664010906,42.953983,-87.922841,,,industrial,1,3755,0,dropped: district became urban by 1975
-664010911,42.954288,-87.929618,1960,211,flat,2,123,0,dropped: built 1960
 664010912,42.954066,-87.923669,,,store,1,280,0,dropped: not on the 1951 air photograph
-664010913,42.954293,-87.930039,1961,299,apartment,3,60,0,dropped: built 1961
-664010914,42.954297,-87.930317,1959,299,garage,1,43,0,dropped: built 1959
-664010917,42.954292,-87.931171,1960,211,flat,2,121,0,dropped: built 1960
 664010918,42.954275,-87.931770,1958,203,house,1,112,0,dropped: built 1958
 664010919,42.953702,-87.910345,,,industrial,1,1902,0,dropped: district became urban by 1975
 664010920,42.954248,-87.931493,1958,203,house,1,66,0,dropped: built 1958
@@ -72460,7 +72438,6 @@ osm_way,lat,lon,year_built,assessor_class,type,levels,area_m2,confidence,status
 664011344,42.947911,-87.930842,1971,203,garage,1,15,0,dropped: built 1971
 664011345,42.947713,-87.921732,1955,203,house,1,106,0,dropped: built 1955
 664011347,42.947688,-87.919939,1946,203,house,1,93,4,kept
-664011349,42.947882,-87.930156,1971,203,house,2,85,0,dropped: built 1971
 664011350,42.947798,-87.927913,,,house,2,186,0,dropped: not on the 1951 air photograph
 664011351,42.947712,-87.923099,1977,203,garage,1,54,0,dropped: built 1977
 664011356,42.947670,-87.922256,1977,203,house,1,160,0,dropped: built 1977
@@ -75674,6 +75651,8 @@ osm_way,lat,lon,year_built,assessor_class,type,levels,area_m2,confidence,status
 664509444,42.881392,-87.899812,,,store,1,244,0,dropped: not on the 1951 air photograph
 664509445,42.881357,-87.898523,,,house,2,224,0,dropped: not on the 1951 air photograph
 664509446,42.881412,-87.899452,,,store,1,296,0,dropped: not on the 1951 air photograph
+664513186,42.899384,-87.919263,,,apartment,4,5018,0,dropped: district became urban by 1970
+664513187,42.899585,-87.918585,,,house,2,160,0,dropped: district became urban by 1970
 664513196,42.900862,-87.908971,,,garage,1,20,0,dropped: district became urban by 1970
 664513199,42.900811,-87.905690,,,garage,1,15,0,dropped: district became urban by 2000
 664513214,42.900581,-87.904746,,,house,2,158,0,dropped: not on the 1951 air photograph
@@ -78171,7 +78150,6 @@ osm_way,lat,lon,year_built,assessor_class,type,levels,area_m2,confidence,status
 668690163,42.742722,-87.811001,1923,203,house,2,102,4,kept
 668690164,42.742687,-87.813663,,,house,2,184,0,dropped: district became urban by 1963
 668690165,42.743541,-87.810707,1956,203,garage,1,35,0,dropped: built 1956
-668690167,42.745496,-87.813381,1959,203,house,2,157,0,dropped: built 1959
 668690169,42.743621,-87.809009,,,house,2,185,0,dropped: district became urban by 1963
 668690170,42.744679,-87.809616,,,house,2,113,0,dropped: district became urban by 1963
 668690172,42.742990,-87.811940,1959,203,garage,1,50,0,dropped: built 1959
@@ -78286,7 +78264,6 @@ osm_way,lat,lon,year_built,assessor_class,type,levels,area_m2,confidence,status
 668690418,42.743661,-87.812188,1958,203,house,2,140,0,dropped: built 1958
 668690422,42.743626,-87.813504,1960,203,house,2,140,0,dropped: built 1960
 668690427,42.742866,-87.810452,1958,203,house,2,59,0,dropped: built 1958
-668690428,42.745648,-87.812823,1957,203,house,2,168,0,dropped: built 1957
 668690430,42.744254,-87.811459,1958,203,house,2,148,0,dropped: built 1958
 668690432,42.743590,-87.812030,1959,203,house,2,195,0,dropped: built 1959
 668691418,42.737663,-87.804368,,,house,2,132,2,"kept, undated: district urban by 1920"
@@ -84064,11 +84041,13 @@ osm_way,lat,lon,year_built,assessor_class,type,levels,area_m2,confidence,status
 668756325,42.700054,-87.828181,1970,203,house,2,102,0,dropped: built 1970
 668756326,42.701717,-87.827696,,203,house,2,180,2,"kept, undated: district urban by 1950"
 668756327,42.701087,-87.826901,1952,203,house,2,137,4,kept
+668756328,42.698155,-87.829404,1963,203,house,2,131,0,dropped: built 1963
 668756329,42.697556,-87.829141,1978,203,house,2,85,0,dropped: built 1978
 668756330,42.700961,-87.826903,1953,203,house,2,101,0,dropped: built 1953
 668756331,42.703131,-87.828906,1933,203,house,2,73,4,kept
 668756332,42.698439,-87.829384,1963,203,house,2,134,0,dropped: built 1963
 668756333,42.703403,-87.830215,1962,203,house,2,55,0,dropped: built 1962
+668756334,42.698118,-87.829195,1963,203,house,2,60,0,dropped: built 1963
 668756335,42.703411,-87.827891,1941,203,garage,1,29,4,kept
 668756336,42.702337,-87.828844,1951,203,house,2,90,4,kept
 668756337,42.703588,-87.827881,1941,203,garage,1,46,4,kept
@@ -84142,6 +84121,7 @@ osm_way,lat,lon,year_built,assessor_class,type,levels,area_m2,confidence,status
 668756409,42.697577,-87.829922,1963,203,house,2,158,0,dropped: built 1963
 668756410,42.701856,-87.828900,1950,203,house,2,59,4,kept
 668756412,42.699767,-87.827942,1926,203,garage,1,40,4,kept
+668756413,42.697744,-87.829332,1978,203,house,2,123,0,dropped: built 1978
 668756414,42.702737,-87.830010,1960,203,house,2,117,0,dropped: built 1960
 668756415,42.703267,-87.827877,1941,203,garage,1,48,4,kept
 668756416,42.702899,-87.827579,1930,203,garage,1,37,4,kept
@@ -84164,6 +84144,7 @@ osm_way,lat,lon,year_built,assessor_class,type,levels,area_m2,confidence,status
 668756436,42.700028,-87.826632,1955,203,house,2,61,0,dropped: built 1955
 668756437,42.701423,-87.826245,1960,590,store,2,149,0,dropped: built 1960
 668756438,42.701977,-87.827523,1929,203,house,2,140,4,kept
+668756439,42.698166,-87.829934,1963,203,house,2,134,0,dropped: built 1963
 668756440,42.702332,-87.828260,1970,203,house,2,92,0,dropped: built 1970
 668756441,42.699433,-87.829408,1956,203,house,2,148,0,dropped: built 1956
 668756442,42.700948,-87.826232,1964,590,store,2,166,0,dropped: built 1964
@@ -84274,6 +84255,7 @@ osm_way,lat,lon,year_built,assessor_class,type,levels,area_m2,confidence,status
 668756553,42.703154,-87.829242,1942,203,house,2,63,4,kept
 668756554,42.699395,-87.829178,1956,203,house,2,57,0,dropped: built 1956
 668756555,42.702320,-87.826757,1955,590,store,2,429,0,dropped: built 1955
+668756556,42.698157,-87.828659,1963,203,house,2,131,0,dropped: built 1963
 668756557,42.702930,-87.828763,1930,203,garage,1,43,4,kept
 668756558,42.698718,-87.829363,1964,203,house,2,143,0,dropped: built 1964
 668756559,42.703894,-87.827792,1952,203,house,2,96,4,kept
@@ -84348,6 +84330,8 @@ osm_way,lat,lon,year_built,assessor_class,type,levels,area_m2,confidence,status
 668756633,42.701348,-87.828194,1954,203,house,2,121,0,dropped: built 1954
 668756634,42.698582,-87.828685,1962,203,house,2,137,0,dropped: built 1962
 668756635,42.697277,-87.830298,1970,203,house,2,66,0,dropped: built 1970
+668756637,42.698133,-87.830601,1963,203,house,2,116,0,dropped: built 1963
+668756638,42.698156,-87.828117,1965,203,house,2,137,0,dropped: built 1965
 668756639,42.701213,-87.828142,1955,203,house,2,120,0,dropped: built 1955
 668756640,42.699184,-87.828150,1955,203,house,2,130,0,dropped: built 1955
 668756641,42.702385,-87.827684,1940,203,house,2,87,4,kept
@@ -84358,6 +84342,7 @@ osm_way,lat,lon,year_built,assessor_class,type,levels,area_m2,confidence,status
 668756646,42.703541,-87.827451,1959,203,house,2,105,0,dropped: built 1959
 668756647,42.701881,-87.830644,1948,203,house,2,155,4,kept
 668756649,42.697445,-87.830597,1963,203,house,2,119,0,dropped: built 1963
+668756650,42.698118,-87.828944,1963,203,house,2,59,0,dropped: built 1963
 668756651,42.699213,-87.828740,1956,203,house,2,143,0,dropped: built 1956
 668756652,42.697682,-87.831122,,,house,2,182,0,dropped: district became urban by 1963
 668756653,42.699633,-87.829177,1954,203,garage,1,39,0,dropped: built 1954
@@ -84462,6 +84447,7 @@ osm_way,lat,lon,year_built,assessor_class,type,levels,area_m2,confidence,status
 668756773,42.703014,-87.829297,1930,203,house,2,59,4,kept
 668756774,42.702074,-87.827751,1928,203,garage,1,52,4,kept
 668756775,42.699813,-87.828144,1926,203,house,2,81,4,kept
+668756776,42.698123,-87.830123,1963,203,house,2,63,0,dropped: built 1963
 668756777,42.700720,-87.826622,1957,203,garage,1,37,0,dropped: built 1957
 668756778,42.703774,-87.828815,1958,203,garage,1,32,0,dropped: built 1958
 668756779,42.700366,-87.828800,1948,203,house,2,223,3,kept
@@ -84588,6 +84574,7 @@ osm_way,lat,lon,year_built,assessor_class,type,levels,area_m2,confidence,status
 668756998,42.700718,-87.833015,,,house,2,192,0,dropped: district became urban by 1963
 668756999,42.702163,-87.832436,,,house,2,76,2,"kept, undated: district urban by 1950"
 668757001,42.703418,-87.834272,,,house,2,137,2,"kept, undated: district urban by 1950"
+668757002,42.697706,-87.832997,,,house,2,205,0,dropped: district became urban by 1963
 668757004,42.703804,-87.833986,,,house,2,75,2,"kept, undated: district urban by 1950"
 668757006,42.700717,-87.832463,,,house,2,152,0,dropped: district became urban by 1963
 668757008,42.703448,-87.833082,,,house,2,131,2,"kept, undated: district urban by 1950"
@@ -84660,6 +84647,7 @@ osm_way,lat,lon,year_built,assessor_class,type,levels,area_m2,confidence,status
 668757109,42.703272,-87.834144,,,garage,1,36,2,"kept, undated: district urban by 1950"
 668757110,42.702816,-87.831868,,,house,2,108,2,"kept, undated: district urban by 1950"
 668757111,42.697326,-87.834061,,,garage,1,53,0,dropped: district became urban by 1963
+668757112,42.698111,-87.832863,,,garage,1,43,0,dropped: district became urban by 1963
 668757113,42.702260,-87.833848,,,house,2,108,2,"kept, undated: district urban by 1950"
 668757114,42.702317,-87.834063,,,house,2,122,2,"kept, undated: district urban by 1950"
 668757115,42.703301,-87.833628,,,house,2,103,2,"kept, undated: district urban by 1950"
@@ -86643,7 +86631,6 @@ osm_way,lat,lon,year_built,assessor_class,type,levels,area_m2,confidence,status
 668764594,42.710596,-87.826332,1950,203,house,2,93,3,kept
 668764654,42.707821,-87.826279,1920,203,house,2,135,4,kept
 668764729,42.711481,-87.826338,1953,203,house,2,217,0,dropped: built 1953
-668764741,42.709888,-87.826459,1947,203,garage,1,32,4,kept
 668764742,42.709213,-87.826325,1946,203,house,2,113,4,kept
 668764745,42.709587,-87.826420,1947,203,garage,1,31,4,kept
 668764777,42.710784,-87.826385,,EX,civic,2,622,2,"kept, undated: district urban by 1950"
@@ -92396,15 +92383,12 @@ osm_way,lat,lon,year_built,assessor_class,type,levels,area_m2,confidence,status
 670562286,42.730381,-87.834525,1964,203,house,2,130,0,dropped: built 1964
 670562288,42.730195,-87.835291,1962,203,house,2,61,0,dropped: built 1962
 670562289,42.730159,-87.835773,1965,203,house,2,133,0,dropped: built 1965
-670562293,42.729791,-87.837589,1976,203,house,2,143,0,dropped: built 1976
 670562295,42.730336,-87.834302,1964,203,house,2,65,0,dropped: built 1964
-670562301,42.731139,-87.832823,1967,203,house,2,147,0,dropped: built 1967
 670562303,42.729707,-87.835745,1964,203,house,2,183,0,dropped: built 1964
 670562325,42.734735,-87.832801,1971,203,house,2,143,0,dropped: built 1971
 670562330,42.729888,-87.836728,1974,203,house,2,69,0,dropped: built 1974
 670562332,42.728785,-87.837188,,,store,1,247,0,dropped: district became urban by 1970
 670562341,42.734349,-87.832320,1971,203,house,2,115,0,dropped: built 1971
-670562349,42.730658,-87.834305,1963,203,house,2,60,0,dropped: built 1963
 670562360,42.730680,-87.832838,1965,203,house,2,152,0,dropped: built 1965
 670562364,42.734089,-87.832103,1971,203,house,2,78,0,dropped: built 1971
 670562370,42.729176,-87.835764,,,house,2,215,0,dropped: district became urban by 1970
@@ -92412,8 +92396,6 @@ osm_way,lat,lon,year_built,assessor_class,type,levels,area_m2,confidence,status
 670562376,42.729294,-87.835530,,,house,2,74,0,dropped: district became urban by 1970
 670562381,42.728695,-87.836565,,,garage,1,49,0,dropped: district became urban by 1970
 670562384,42.729579,-87.835597,,,house,2,77,0,dropped: district became urban by 1970
-670562398,42.729962,-87.837101,1971,203,house,2,113,0,dropped: built 1971
-670562400,42.730532,-87.835045,1964,203,house,2,117,0,dropped: built 1964
 670562402,42.729626,-87.837065,,,house,2,133,0,dropped: district became urban by 1970
 670562403,42.734861,-87.832814,1971,203,house,2,118,0,dropped: built 1971
 670562405,42.729686,-87.836759,,,house,2,64,0,dropped: district became urban by 1970
@@ -92429,7 +92411,6 @@ osm_way,lat,lon,year_built,assessor_class,type,levels,area_m2,confidence,status
 670562442,42.730910,-87.832834,1973,203,house,2,234,0,dropped: built 1973
 670562447,42.729605,-87.833322,1975,203,house,2,239,0,dropped: built 1975
 670562448,42.729491,-87.833907,,,house,2,174,0,dropped: district became urban by 1970
-670562451,42.730956,-87.833394,1971,203,house,2,180,0,dropped: built 1971
 670562454,42.729142,-87.836559,,,house,2,174,0,dropped: district became urban by 1970
 670562462,42.728834,-87.837625,,,house,2,221,0,dropped: district became urban by 1970
 670562476,42.728802,-87.835571,,,store,1,233,0,dropped: district became urban by 1970
@@ -92501,7 +92482,6 @@ osm_way,lat,lon,year_built,assessor_class,type,levels,area_m2,confidence,status
 670562664,42.729522,-87.836518,,,house,2,137,0,dropped: district became urban by 1970
 670562665,42.728964,-87.832752,1968,203,house,2,152,0,dropped: built 1968
 670562669,42.729195,-87.836767,,,house,2,57,0,dropped: district became urban by 1970
-670562677,42.730341,-87.835733,1963,203,house,2,144,0,dropped: built 1963
 670562680,42.728700,-87.832910,1973,203,garage,1,24,0,dropped: built 1973
 670562687,42.728809,-87.836403,,,house,2,194,0,dropped: district became urban by 1970
 670562689,42.731041,-87.832785,1967,203,garage,1,34,0,dropped: built 1967
@@ -96381,6 +96361,7 @@ osm_way,lat,lon,year_built,assessor_class,type,levels,area_m2,confidence,status
 675206519,42.547821,-87.828234,,,house,2,84,0,dropped: district became urban by 1963
 675206521,42.547811,-87.831154,1966,203,house,1,169,0,dropped: built 1966
 675206522,42.549028,-87.833376,1965,203,garage,1,32,0,dropped: built 1965
+675206524,42.549079,-87.834208,1965,203,house,1,64,0,dropped: built 1965
 675206525,42.548243,-87.831616,1961,203,house,1,111,0,dropped: built 1961
 675206531,42.548787,-87.827495,,,house,2,94,0,dropped: district became urban by 1963
 675206532,42.547596,-87.833414,1962,203,garage,1,50,0,dropped: built 1962
@@ -107503,7 +107484,6 @@ osm_way,lat,lon,year_built,assessor_class,type,levels,area_m2,confidence,status
 676556447,42.589096,-87.832016,1909,203,house,2,137,4,kept
 676556448,42.593154,-87.832602,1923,203,house,1,187,4,kept
 676556449,42.589877,-87.835448,1916,203,house,2,124,4,kept
-676556450,42.588552,-87.831634,1910,211,flat,2,64,4,kept
 676556451,42.590445,-87.833918,1910,211,garage,1,32,4,kept
 676556452,42.591848,-87.837201,1960,203,house,1,121,0,dropped: built 1960
 676556453,42.589753,-87.834838,1909,203,house,2,108,4,kept
@@ -110564,7 +110544,6 @@ osm_way,lat,lon,year_built,assessor_class,type,levels,area_m2,confidence,status
 676586649,42.573324,-87.824854,,,house,2,123,2,"kept, undated: district urban by 1940"
 676586722,42.575776,-87.824252,,,garage,1,26,2,"kept, undated: district urban by 1900"
 676586743,42.575696,-87.824741,,,house,2,77,2,"kept, undated: district urban by 1900"
-676586745,42.575906,-87.824601,,,house,2,63,2,"kept, undated: district urban by 1900"
 676586754,42.575724,-87.825556,,,garage,1,44,2,"kept, undated: district urban by 1900"
 676586763,42.573471,-87.824591,,,garage,1,41,2,"kept, undated: district urban by 1940"
 676586764,42.575603,-87.824227,,,garage,1,24,2,"kept, undated: district urban by 1900"
@@ -117346,6 +117325,7 @@ osm_way,lat,lon,year_built,assessor_class,type,levels,area_m2,confidence,status
 1174777339,42.181823,-87.803542,,,house,2,116,0,"dropped: no year, district not built up by 1950"
 1174777341,42.175934,-87.807650,1963,203,house,2,195,0,dropped: built 1963
 1174777342,42.181900,-87.802239,,,house,2,147,0,"dropped: no year, district not built up by 1950"
+1174777344,42.176759,-87.807460,1955,203,house,1,230,0,dropped: built 1955
 1174777345,42.182828,-87.804003,,,house,2,155,0,"dropped: no year, district not built up by 1950"
 1174777346,42.182156,-87.802633,,,garage,1,41,0,"dropped: no year, district not built up by 1950"
 1174777348,42.178046,-87.806839,1950,203,house,2,60,4,kept
@@ -117367,6 +117347,7 @@ osm_way,lat,lon,year_built,assessor_class,type,levels,area_m2,confidence,status
 1174777381,42.181947,-87.803440,,,house,2,87,0,"dropped: no year, district not built up by 1950"
 1174777382,42.180458,-87.804361,2004,203,house,2,272,0,dropped: built 2004
 1174777388,42.181094,-87.805635,,,house,2,63,0,"dropped: no year, district not built up by 1950"
+1174777389,42.177977,-87.803970,1964,203,house,2,255,0,dropped: built 1964
 1174777390,42.183202,-87.805205,,,house,2,101,0,"dropped: no year, district not built up by 1950"
 1174777391,42.181918,-87.804188,,,garage,1,38,0,"dropped: no year, district not built up by 1950"
 1174777394,42.182206,-87.806546,,,house,2,88,0,"dropped: no year, district not built up by 1950"
@@ -117609,6 +117590,7 @@ osm_way,lat,lon,year_built,assessor_class,type,levels,area_m2,confidence,status
 1174777820,42.181134,-87.804732,,,garage,1,52,2,kept
 1174777823,42.178568,-87.807675,1953,203,house,2,167,0,dropped: built 1953
 1174777825,42.183219,-87.803547,,,house,2,61,0,"dropped: no year, district not built up by 1950"
+1174777826,42.178852,-87.801694,2003,203,house,2,348,0,dropped: built 2003
 1174777832,42.182277,-87.807122,2006,203,house,2,275,0,dropped: built 2006
 1174777833,42.181746,-87.803077,,,house,2,146,0,"dropped: no year, district not built up by 1950"
 1174777836,42.181743,-87.806583,,,house,2,121,0,"dropped: no year, district not built up by 1950"
@@ -123780,7 +123762,6 @@ osm_way,lat,lon,year_built,assessor_class,type,levels,area_m2,confidence,status
 1408558573,43.048320,-87.927344,,,store,1,472,2,"kept, undated: district urban by 1850"
 1408558574,43.048308,-87.928228,,,store,1,479,2,"kept, undated: district urban by 1850"
 1408558575,43.048253,-87.928400,,,store,1,829,2,"kept, undated: district urban by 1850"
-1408558577,43.048260,-87.928875,,,store,1,637,2,"kept, undated: district urban by 1850"
 1409301349,42.020993,-87.731134,1951,203,house,1,218,4,kept
 1409301350,42.021643,-87.731051,1956,203,house,1,148,0,dropped: built 1956
 1409301351,42.021781,-87.731043,1956,203,house,1,146,0,dropped: built 1956
@@ -127980,9 +127961,6 @@ osm_way,lat,lon,year_built,assessor_class,type,levels,area_m2,confidence,status
 1510042543,42.232102,-87.860544,2009,203,house,2,438,0,dropped: built 2009
 1510042545,42.232061,-87.861418,1988,203,house,1,475,0,dropped: built 1988
 1510188854,41.953164,-87.674569,1923,299,garage,1,27,4,kept
-1510389481,42.142916,-87.798169,,,industrial,1,1043,0,"dropped: no year, district not built up by 1950"
-1510389482,42.142562,-87.797952,,,store,1,523,0,"dropped: no year, district not built up by 1950"
-1510389483,42.142398,-87.797838,,,store,1,523,0,"dropped: no year, district not built up by 1950"
 1510389484,42.142554,-87.798435,,,store,1,708,0,"dropped: no year, district not built up by 1950"
 1510389485,42.142160,-87.798296,,,store,1,529,0,"dropped: no year, district not built up by 1950"
 1510389486,42.141998,-87.797897,1989,599,store,1,1034,0,dropped: built 1989

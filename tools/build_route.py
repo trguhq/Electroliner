@@ -441,6 +441,49 @@ def main():
         q = np.vstack([lo, line, hi])
         line = np.stack([np.convolve(q[:, 0], k, 'valid'), np.convolve(q[:, 1], k, 'valid')], axis=1)
     line, length = resample(line)
+    # Where two straights meet at a small angle (a joint the straightener left: under 2 degrees,
+    # with straight track for 200 m on both sides), lay a long curve between them. A joint eased
+    # over only some 50 m reads as a bend when one looks down the rails. The curve's radius is as
+    # long as the straights allow, up to 30 km, and short enough that it lies within 0.3 m of the
+    # joint (R (sec(d/2) - 1)), so the line stays on its bank; a joint that cannot be eased so is
+    # left. Only north of Howard: on the 'L' the structure's angle points are real.
+    def fillet(line, i_from):
+        t_ = np.diff(line, axis=0); th = np.unwrap(np.arctan2(t_[:, 0], -t_[:, 1]))
+        W, F = 8, 40
+        def turn(a, b): return th[min(len(th) - 1, b)] - th[max(0, a)]
+        joints = []; i = max(F, i_from)
+        while i < len(th) - F:
+            core = turn(i - W, i + W)
+            if 0.0009 < abs(core) < np.radians(2.0) and abs(turn(i - F, i - W)) < abs(core) * 0.25 and abs(turn(i + W, i + F)) < abs(core) * 0.25:
+                joints.append(i); i += 2 * W
+            else: i += 1
+        out = []; last = 0; done = 0
+        for j_, i in enumerate(joints):
+            dl = line[i - W] - line[i - F]; dl /= np.linalg.norm(dl); dr = line[i + F] - line[i + W]; dr /= np.linalg.norm(dr)
+            pl, pr = line[i - W], line[i + W]
+            M_ = np.array([dl, -dr]).T
+            if abs(np.linalg.det(M_)) < 1e-9: continue
+            a_, b_ = np.linalg.solve(M_, pr - pl); V = pl + dl * a_
+            d_ = math.atan2(dl[0] * dr[1] - dl[1] * dr[0], float(dl @ dr))
+            gap = min([abs(i - k) for k in joints if k != i] + [10 ** 6]) * STEP
+            Tmax = min(190.0, 0.45 * gap, float(np.linalg.norm(V - line[i - F])) * 0.95, float(np.linalg.norm(line[i + F] - V)) * 0.95)
+            R_ = min(30000.0, Tmax / math.tan(abs(d_) / 2), 0.3 / (1 / math.cos(abs(d_) / 2) - 1)); T_ = R_ * math.tan(abs(d_) / 2)
+            A_ = V - dl * T_; B_ = V + dr * T_
+            nl = np.array([-dl[1], dl[0]]) * (1 if d_ > 0 else -1); C_ = A_ + nl * R_
+            ia = int(np.argmin(np.linalg.norm(line - A_, axis=1))); ib = int(np.argmin(np.linalg.norm(line - B_, axis=1)))
+            if ia <= last or ib <= ia: continue
+            a0 = math.atan2(*(A_ - C_)[::-1]); a1 = a0 + d_
+            m_ = max(4, int(abs(d_) * R_ / 1.0))
+            arc = np.array([C_ + R_ * np.array([math.cos(a0 + (a1 - a0) * q), math.sin(a0 + (a1 - a0) * q)]) for q in np.linspace(0, 1, m_)])
+            seg_ = line[max(ia - 1, 0):ib + 2]; q0 = seg_[:-1]; q1 = seg_[1:]; dq = q1 - q0       # each arc point's distance from the old line (to its segments, not its points)
+            tq = np.clip((((arc[:, None, :] - q0[None]) * dq[None]).sum(-1)) / np.maximum((dq * dq).sum(-1), 1e-9)[None], 0, 1)
+            dev = np.sqrt(((arc[:, None, :] - (q0[None] + tq[..., None] * dq[None])) ** 2).sum(-1)).min(1).max()
+            if dev > 0.5: continue
+            out.append(line[last:ia]); out.append(arc); last = ib + 1; done += 1
+        out.append(line[last:])
+        print('joints between straights eased into long curves: %d' % done)
+        return np.vstack(out)
+    line, length = resample(fillet(line, int(np.argmin(np.linalg.norm(line - P[nsouth], axis=1))) + 40))
     n = len(line)
     S = np.arange(n) * STEP
     scale = (n - 1) * STEP / node_s[-1]          # map-node distances onto the smoothed line, roughly
