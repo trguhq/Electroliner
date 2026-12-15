@@ -39,6 +39,12 @@ NORTH_STOPS = [('North Chicago Junction', (42.3163, -87.8447)), ('Edison Court',
 # 6th Street viaduct are used only where today's ground still drops under the line there.
 WIS_BRIDGES = [(42.65516, -87.82715, 12), (42.77873, -87.84377, 25), (42.88089, -87.89367, 10), (42.90104, -87.90351, 12), (42.89370, -87.89996, 12),
                (42.98281, -87.91868, 22), (42.98824, -87.91861, 14), (42.99227, -87.91856, 18), (42.99529, -87.91796, 28)]
+# Bridges over another railway that still runs under the line's course on today's map: built
+# whatever the ground shows, since the two cannot cross on the level. (lat, lon, half length m)
+RAIL_UNDER = [(42.98279, -87.91875, 27)]        # the Chicago & North Western's two tracks, on the skew, south of Oklahoma Avenue, Milwaukee
+# Fills that are no longer there: the elevation data shows the ground they stood on, so the
+# line is carried level from one surviving end to the other. ((lat, lon) south end, north end)
+GONE_FILLS = [((42.98075, -87.91877), (42.98362, -87.91873))]      # either side of the C&NW bridge: the bank from Howard Avenue's bridge to the far side of the railway
 LEVEL_1950 = ()      # (Washington Road, Kenosha, was listed here from a crossing symbol read off the 1958 map; the ground shows a 3 m bank with a gap for the road, so it is bridged)
 FLATTEN_NAMES = ('Bobby E. Thompson Expressway', 'Amstutz Expressway', 'Edens Spur', 'North-South Freeway', 'East-West Freeway', 'Airport Spur', 'West Air Cargo Way',
                  'Lake Parkway', 'Airport Freeway', 'West Ryan Road')      # roads that were not there in 1950 (tools/build_scene.py leaves the same ones out)
@@ -593,6 +599,9 @@ def main():
         drop_ = min(np.median(raw[kc - 40:kc - h_ - 3]), np.median(raw[kc + h_ + 4:kc + 41])) - raw[kc - h_:kc + h_ + 1].min()
         print('  bridge at %.4f: ground drops %.1f m%s' % (la_, drop_, '' if drop_ >= 2.0 else ' (not bridged)'))
         if drop_ >= 2.0: span_s.append(('bridge', float(S[kc]) - half_, float(S[kc]) + half_))
+    for la_, lo_, half_ in RAIL_UNDER:
+        sc_ = float(S[np.argmin(np.linalg.norm(line - np.array(enu(la_, lo_)), axis=1))]); span_s.append(('bridge', sc_ - half_, sc_ + half_))
+    gone_s = [tuple(float(S[np.argmin(np.linalg.norm(line - np.array(enu(*e_)), axis=1))]) for e_ in g_) for g_ in GONE_FILLS]
     HOWARD = float(node_f[nsouth] - ycum[ky])                  # where distance zero of the Skokie line now lies
     JOIN = float(node_f[nsouth - 1])                           # the last of track 4
     # Today's map shows one long viaduct from Wilson to north of Bryn Mawr: the embankment of
@@ -786,6 +795,7 @@ def main():
         m = (S > s0 - 20) & (S < s1 + 20)
         masked |= m
     masked |= (S > refill[0] - 20) & (S < refill[1] + 20)                  # the fill that is no longer there
+    for a_, b_ in gone_s: masked |= (S > a_) & (S < b_)
     masked |= (S > JOIN - 80) & (S < HOWARD + 120)                         # the connection through Howard: an even grade
     idx = np.arange(n)
     rail[masked] = np.interp(idx[masked], idx[~masked], raw[~masked])

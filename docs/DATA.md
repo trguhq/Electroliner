@@ -1228,3 +1228,24 @@ track on its deck and nothing else.
 - **Lamps under station canopies** hang 0.45 m below the canopy on a rod, with a smaller halo.
   Reported as vanishing up close in the browser; not reproduced in the reference renderer, so
   this is a precaution, not a confirmed fix.
+
+### 0.1.74: the page's blend state; the C&NW bridge in Milwaukee; gable ends
+
+- **The page never switched blending or the depth bias off** (web/electroliner.js, gfx_draw).
+  Since 0.1.2 the line that turned them off for an opaque draw had ended up inside a comment on
+  the line above. After the first see-through draw of a session everything opaque was drawn
+  blended (so a lit window, whose alpha holds the hour its lamp comes on, was mixed with the wall
+  behind it) and with whatever depth bias the last see-through draw had left: with the bias on, a
+  station canopy seen from below at a shallow angle came a few decimetres nearer and covered the
+  lamps hung under it and their halos. The reference renderer (tools/shot.cpp) never had the
+  fault, which is why renders did not show it. Checked in a browser (software GL) before and
+  after: lamps and lit windows brighter, nothing else changed by day.
+- **89.80 mi, the Chicago & North Western under the line.** The railway's two tracks cross under
+  the line on the skew south of Oklahoma Avenue. The line's bank there is gone and the bridge was
+  listed but failed the "ground drops 2 m" test (the ground is low for 270 m, not just at the
+  bridge), so the line sagged to 3 m over the railway and its tracks were drawn up and over ours.
+  `RAIL_UNDER` (a railway that still runs under the line is bridged whatever the ground shows) and
+  `GONE_FILLS` (the line carried level between the surviving ends of a bank) in
+  tools/build_route.py: rails now 6.2-7 m over the railway, a 54 m span.
+- **Gable ends** took their normal from the triangle, which came out facing inward as often as
+  not: a gable in shade was lit as if in sun. They take the end wall's own normal.

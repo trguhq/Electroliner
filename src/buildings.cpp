@@ -221,8 +221,14 @@ void building_emit(MeshBuilder& mb, const RouteData& rd, const SceneBuilding& b,
         face(e1, ey, r0, ry, r1, ry, roofc); face(e1, ey, r1, ry, e2, ey, roofc);
         if (hip) { face(e0, ey, r0, ry, e1, ey, scale(roofc, 0.92)); face(e3, ey, e2, ey, r1, ry, scale(roofc, 0.92)); }
         else {                                              // gable ends in the wall colour
-            face(q[0], eave, q[1], eave, C(a0, (b0 + b1) / 2), ry, wallc); face(q[3], eave, C(a1, (b0 + b1) / 2), ry, q[2], eave, wallc);
-            mb.v[mb.v.n - 1].n[1] = 0;
+            // (with the wall's own outward normal: worked out from the triangle it came out facing
+            // inward as often as not, and a gable in shade was lit as if the sun were on it)
+            auto gable = [&](P2 u0, P2 u1, P2 top, P2 nn2) {
+                V3 nn = {nn2.x, 0, nn2.z};
+                u32 v = mb.vert(at(c, u0, eave), nn, wallc); mb.vert(at(c, u1, eave), nn, wallc); mb.vert(at(c, top, ry), nn, wallc);
+                mb.tri(v, v + 1, v + 2);
+            };
+            gable(q[0], q[1], C(a0, (b0 + b1) / 2), nrm[0]); gable(q[3], q[2], C(a1, (b0 + b1) / 2), nrm[2]);
         }
         if (type == B_HOUSE && detail) {                    // chimney
             double u = a0 + (a1 - a0) * (0.3 + 0.4 * hash2(seed, 12)), v = (b0 + b1) / 2 + W * 0.22;

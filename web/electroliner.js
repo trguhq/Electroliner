@@ -101,7 +101,9 @@ const VQ = '?v=' + (new URL(document.currentScript.src).searchParams.get('v') ||
       gl.uniform1f(U.uUnlit, flags & 6 ? 1 : 0); gl.uniform1f(U.uLit, flags & 7 ? 0 : lit); gl.uniform1f(U.uFade, (flags & 13) === 5 ? 1 : 0); gl.uniform1f(U.uHaze, flags & 16 ? 0.28 : 1); gl.uniform1f(U.uIndoor, (flags & 32) && lit > 0.002 ? 1 : 0); gl.uniform1f(U.uDim, flags & 64 ? 0.82 : flags & 128 ? 0.42 + 0.58 * Math.min(1, lit * 4) : 1);
       if (sky) gl.disable(gl.DEPTH_TEST); else gl.enable(gl.DEPTH_TEST);
       gl.depthMask(!blend && !sky);
-      if (blend) { gl.enable(gl.BLEND); if (flags & 4) gl.disable(gl.POLYGON_OFFSET_FILL); else gl.enable(gl.POLYGON_OFFSET_FILL); }      // lamplight lies clear of the ground and needs no bias, which let it show through a hill crest else { gl.disable(gl.BLEND); gl.disable(gl.POLYGON_OFFSET_FILL); }
+      // lamplight lies clear of the ground and needs no bias, which let it show through a hill crest
+      if (blend) { gl.enable(gl.BLEND); if (flags & 4) gl.disable(gl.POLYGON_OFFSET_FILL); else gl.enable(gl.POLYGON_OFFSET_FILL); }
+      else { gl.disable(gl.BLEND); gl.disable(gl.POLYGON_OFFSET_FILL); }
       gl.bindVertexArray(m.vao);
       gl.drawElements(gl.TRIANGLES, count, gl.UNSIGNED_INT, first * 4);
       stats.draws++;
