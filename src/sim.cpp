@@ -272,7 +272,6 @@ static void build_signals() {
 
 // Stations, as guesses until photographs or plans are to hand: platforms of the right
 // kind in the right place, and at Dempster Street a plain station building.
-static void speed_boards(MeshBuilder& mb, const RouteData& rd, V3 anchor);
 static void build_stations(const World& w) {
     const RouteData& rd = *w.route;
     MeshBuilder mb, lights;
@@ -603,7 +602,6 @@ static void build_stations(const World& w) {
             sbox(mb, o + V3{-2.4, 3.55, -3.6}, o + V3{2.4, 4.3, 3.6}, roof);
         }
     }
-    speed_boards(mb, rd, anchor);
     g->stations = mb.finish();
     g->stationLights = lights.finish();
 }
@@ -691,39 +689,50 @@ static double zone_limit(double s, int dir) {
 // permanent ones too. Nothing more was found: the board (a square set on its corner, yellow with
 // black letters, on a post to the right of the track, 150 m before the restriction) is ASSUMED
 // from general practice. No sign marks a restriction's end.
-static void speed_boards(MeshBuilder& mb, const RouteData& rd, V3 anchor) {
+// Each board is a small model of its own, set where it stands (built into one mesh for the whole
+// line, 150 km from that mesh's origin the lettering fought the board: the coordinates were good
+// to a centimetre and a half there). Its local frame is the block signals': the face to +z.
+struct SpeedBoard { double s; int dir, mph; };
+static SpeedBoard BOARDS[64]; static int NBOARDS = -1;
+static void speed_board_mesh(int mph) {
     static const char* const G[12] = {"0020240400", "1014", "042422020020", "04242000 0222", "040222 2420", "240402222000", "240400202202", "042420", "0020240400 0222", "220204242000", "240402222000", "0004242202 1220"};   // 0-9, S, R on a grid 2 wide, 4 high
     const Col yellow = rgb(0.86, 0.72, 0.16), black = rgb(0.06, 0.06, 0.07), back = rgb(0.30, 0.30, 0.31), postc = rgb(0.22, 0.22, 0.22);
-    auto board = [&](double s, int dir, int mph) {
-        if (s < 60 || s > route_length(rd) - 60) return;
-        Frame f = route_frame(rd, s);
-        V3 x = f.r * (double)dir, n = f.t * (double)-dir, y = {0, 1, 0};
-        V3 foot = f.p + f.r * (dir > 0 ? 3.1 : route_left(rd, s) - 3.1) - anchor + V3{0, -0.6, 0};
-        V3 c = foot + V3{0, 2.9, 0} + n * 0.05; const double h = 0.62;
-        sbox(mb, foot + V3{-0.05, 0, -0.05}, foot + V3{0.05, 2.9, 0.05}, postc);
-        mb.quad(c - x * h, c - y * h, c + x * h, c + y * h, yellow); mb.quad(c + x * h, c - y * h, c - x * h, c + y * h, back);
-        auto word = [&](const char* w, V3 o, double u) {                    // o: the word's lower left; u: the size of a grid unit
-            for (; *w; w++, o = o + x * (3.1 * u)) {
-                const char* gp = G[*w == 'S' ? 10 : *w == 'R' ? 11 : *w - '0']; bool have = false; V3 prev = o;
-                for (; *gp; gp += (*gp == ' ' ? 1 : 2)) {
-                    if (*gp == ' ') { have = false; continue; }
-                    V3 q = o + x * ((gp[0] - '0') * u) + y * ((gp[1] - '0') * u) + n * 0.012;
-                    if (have) { V3 d = normalize(q - prev), e = cross(n, d) * (u * 0.28); mb.quad(prev - d * (u * 0.2) - e, q + d * (u * 0.2) - e, q + d * (u * 0.2) + e, prev - d * (u * 0.2) + e, black); }
-                    prev = q; have = true;
-                }
+    MeshBuilder mb;
+    const V3 x = {-1, 0, 0}, y = {0, 1, 0}, n = {0, 0, 1};                 // x: to the right as the motorman sees it
+    const V3 c = {0, 2.9, 0.06}; const double h = 0.62;
+    sbox(mb, V3{-0.05, 0, -0.05}, V3{0.05, 2.9, 0.05}, postc);
+    mb.quad(c - x * h, c - y * h, c + x * h, c + y * h, yellow);
+    V3 cb = c - n * 0.05; mb.quad(cb + x * h, cb - y * h, cb - x * h, cb + y * h, back);
+    auto word = [&](const char* w, V3 o, double u) {                        // o: the word's lower left; u: the size of a grid unit
+        for (; *w; w++, o = o + x * (3.1 * u)) {
+            const char* gp = G[*w == 'S' ? 10 : *w == 'R' ? 11 : *w - '0']; bool have = false; V3 prev = o;
+            for (; *gp; gp += (*gp == ' ' ? 1 : 2)) {
+                if (*gp == ' ') { have = false; continue; }
+                V3 q = o + x * ((gp[0] - '0') * u) + y * ((gp[1] - '0') * u) + n * 0.02;
+                if (have) { V3 d = normalize(q - prev), e = cross(n, d) * (u * 0.28); mb.quad(prev - d * (u * 0.2) - e, q + d * (u * 0.2) - e, q + d * (u * 0.2) + e, prev - d * (u * 0.2) + e, black); }
+                prev = q; have = true;
             }
-        };
-        char fig[4]; int k = 0; if (mph >= 10) fig[k++] = (char)('0' + mph / 10); fig[k++] = (char)('0' + mph % 10); fig[k] = 0;
-        word("SR", c - x * 0.21 + y * 0.10, 0.058);
-        word(fig, c - x * (k == 2 ? 0.255 : 0.10) - y * 0.36, 0.085);
+        }
+    };
+    char fig[4]; int k = 0; if (mph >= 10) fig[k++] = (char)('0' + mph / 10); fig[k++] = (char)('0' + mph % 10); fig[k] = 0;
+    word("SR", c - x * 0.21 + y * 0.10, 0.058);
+    word(fig, c - x * (k == 2 ? 0.255 : 0.10) - y * 0.36, 0.085);
+    g->srBoard[mph / 5] = mb.finish();
+}
+static void speed_board_list() {
+    NBOARDS = 0;
+    auto add = [&](double s, int dir, int mph) {
+        if (s < 60 || s > route_length(*g->world.route) - 60 || NBOARDS >= 64 || mph < 5 || mph > 75) return;
+        BOARDS[NBOARDS++] = {s, dir, mph};
+        if (!g->srBoard[mph / 5].id) speed_board_mesh(mph);
     };
     for (const Spot& sp : SPOTS) {
-        if (sp.north > 0) board(ROUTE_HOWARD + sp.a - 150, 1, (int)sp.north);
-        if (sp.south > 0) board(ROUTE_HOWARD + sp.b + 150, -1, (int)sp.south);
+        if (sp.north > 0) add(ROUTE_HOWARD + sp.a - 150, 1, (int)sp.north);
+        if (sp.south > 0) add(ROUTE_HOWARD + sp.b + 150, -1, (int)sp.south);
     }
     for (int k = 4; ZONES[k].to < 1e8; k++) {                               // and where each of the Milwaukee restrictions begins, each way
-        board(ROUTE_HOWARD + ZONES[k].to - 150, 1, (int)ZONES[k + 1].nsl);
-        if (ZONES[k].nsl > 0) board(ROUTE_HOWARD + ZONES[k].to + 150, -1, (int)ZONES[k].nsl);
+        add(ROUTE_HOWARD + ZONES[k].to - 150, 1, (int)ZONES[k + 1].nsl);
+        if (ZONES[k].nsl > 0) add(ROUTE_HOWARD + ZONES[k].to + 150, -1, (int)ZONES[k].nsl);
     }
 }
 // round a curve: what gives about 1.3 m/s2 sideways (cant and what a passenger will bear), in steps of 5 mph, never under 10
@@ -1279,6 +1288,20 @@ void sim_draw(int w, int h) {
         draw(v, g->blockSignal, p, false);
         draw(v, g->blockLamp[block_aspect(sc, i, t)], p, false, DRAW_GLOW);
         if (nsigGlow < 16) { sigGlow[nsigGlow] = p; sigAsp[nsigGlow++] = block_aspect(sc, i, t); }
+    }
+    if (NBOARDS < 0) speed_board_list();
+    for (int i = 0; i < NBOARDS; i++) {                                     // the speed restrictions' boards
+        const SpeedBoard& b = BOARDS[i];
+        if (m_abs(b.s - t.s) > 1500) continue;
+        Frame f = route_frame(rd, b.s);
+        double lat = b.dir > 0 ? 3.1 : route_left(rd, b.s) - 3.1, drop = -0.6;
+        double ds = b.s - ROUTE_STREET0;
+        if (ds > -20 && !(ds > 2215 && ds < 2500)) {            // in the streets of Milwaukee: on the sidewalk at the kerb, not in the roadway (the widths are build_street's, src/world.cpp)
+            double half = ds < 2215 ? 7.0 : ds < 3355 ? 7.8 : 6.2;
+            lat = route_southbound(rd, b.s) * 0.5 + b.dir * (half + 0.7); drop = 0.1;
+        }
+        V3 foot = f.p + f.r * lat + V3{0, drop, 0};
+        draw(v, g->srBoard[b.mph / 5], b.dir > 0 ? Placement{foot, f.r * -1.0, {0, 1, 0}, f.t * -1.0} : Placement{foot, f.r, {0, 1, 0}, f.t}, false);
     }
     // the street signals' lit lamps: each face of each corner's head shows its street's colour
     static Placement lampP[640]; static int lampK[640]; int nlamp = 0;

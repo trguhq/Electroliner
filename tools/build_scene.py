@@ -301,7 +301,10 @@ for w in ways.values():
         if kind <= 3 and meta['street0'] - 60 < ps[0] < meta['street0'] + 4150 and pd[0] < 14:
             _ss, _dd = locate(np.vstack([p[i_] + (p[i_ + 1] - p[i_]) * t_ for i_ in range(len(p) - 1) for t_ in (0, 0.5)] + [p[-1]]))
             _on = _dd < 10.0
-            if _on.mean() > 0.6 and _ss[_on].max() - _ss[_on].min() > 0.6 * np.linalg.norm(np.diff(p, axis=0), axis=1).sum() and not (meta['street0'] + 2215 < ps[0] < meta['street0'] + 2500): fl_ |= 4; with_track += 1
+            # only a piece lying wholly within a stretch that is drawn with the track: one that reaches past its
+            # end (5th Street going on north of Greenfield Avenue, 6th Street south of Scott Street) is still a road
+            _in = any(meta['street0'] + a_ - 5 <= _ss.min() and _ss.max() <= meta['street0'] + b_ + 5 for a_, b_ in ((-20, 2215), (2500, 4115)))
+            if _in and _on.mean() > 0.8 and _ss[_on].max() - _ss[_on].min() > 0.6 * np.linalg.norm(np.diff(p, axis=0), axis=1).sum(): fl_ |= 4; with_track += 1
         roads.append((sec_of(ps[0]), kind, fl_, width, p)); _whole[id(p)] = id(w)
     _way_pts[id(w)] = (pts, w['tags'].get('name', ''))
 # the drives and walks of a cemetery or a park: narrow gravel, no kerbs, lamps or traffic

@@ -53,6 +53,7 @@ double world_ground(const RouteData& rd, double x, double z);
 // the surface a street runs on: brought up to the rails at grade crossings, and up to a
 // level deck where the street bridges the track
 double world_road_ground(const World& w, double x, double z);
+bool world_street_lane(const RouteData& rd, V3& pos, V3 fwd, double halfWidth);      // Milwaukee: put a vehicle going along a street the track lies in into its proper lane (false: not on one)
 double world_over_level(const World& w, int i);       // deck height of the i-th street over the track
 void car_emit(MeshBuilder& mb, V3 o, V3 fwd, int colour);      // a standing car (traffic.cpp)
 // a parking lot laid on the ground with cars standing in it

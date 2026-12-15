@@ -466,5 +466,9 @@ V3 traffic_car(const Traffic& t, const SceneData& sc, int i, V3& fwd) {
     fwd = normalize(V3{(q[3] - q[0]) * c.dir, 0, (q[4] - q[1]) * c.dir});
     V3 right = cross(fwd, V3{0, 1, 0});
     V3 pos = {q[0] + (q[3] - q[0]) * u, t.h[p.first + lo] + (t.h[p.first + hi] - t.h[p.first + lo]) * u + 0.15, q[1] + (q[4] - q[1]) * u};
+    if (t.s[p.first + lo] > ROUTE_STREET0 - 200) {                               // Milwaukee, where the track lies in the street: its own lanes
+        V3 q2 = pos;
+        if (world_street_lane(route_howard_dempster, q2, fwd, c.kind == V_BUS || c.kind == V_SEMI ? 1.25 : 0.95)) return q2;
+    }
     return pos + right * (c.kind == V_BUS || c.kind == V_SEMI ? 2.0 : 1.7);      // keep to the right
 }

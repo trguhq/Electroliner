@@ -682,6 +682,15 @@ static void gather_cuts(const World& w, int idx, Vec<RoadCut>& cuts) {
         }
     }
     pts.release(); drop.release();
+    // Milwaukee: under the street the track lies in, kerb to kerb and its walks. (The formation is cut
+    // only about the tracks, and where the natural ground stood above the rails beside them it showed
+    // through the roadway: at the south end of the 6th Street viaduct, for one.)
+    for (double q = m_floor(((idx - 1) * SECTION_LEN) / 10) * 10; q < (idx + 2) * SECTION_LEN; q += 10) {
+        const StreetRun* sr = street_run(q);
+        if (!sr) continue;
+        Frame f = route_frame(*w.route, q); V3 c = f.p + f.r * lat_street(*w.route, q);
+        cuts.push(RoadCut{(float)c.x, (float)c.z, (float)(c.y - 0.10), (float)(sr->half + 3.2 - 9.0), 1e9f});
+    }
     // and under the other tracks that lie on the ground (a yard, a siding): the ground is levelled to them
     for (int i = 0; i < NBRANCH_RAILS; i++) {
         const SceneRail& p = BRANCH_RAILS[i];
@@ -1793,6 +1802,21 @@ static void street_abutments(MeshBuilder& mb, const World& w, int idx, V3 anchor
     }
 }
 
+// A vehicle driving along a street the track lies in keeps to its own side of the tracks: on South
+// 5th Street in the track lane (there was no other: the kerbs were parked up), as far out of it as
+// the parked cars allow; on South 6th Street and the viaduct in the lane outside the track.
+// pos: where the street's map centre line would put it; fwd: the way it is going.
+bool world_street_lane(const RouteData& rd, V3& pos, V3 fwd, double halfWidth) {
+    double s, lat; route_locate(rd, pos.x, pos.z, s, lat);
+    const StreetRun* sr = street_run(s);
+    if (!sr) return false;
+    Frame f = route_frame(rd, s);
+    double along = fwd.x * f.t.x + fwd.z * f.t.z, c = lat_street(rd, s);
+    if (m_abs(along) < 0.9 || m_abs(lat - c) > sr->half + 1.5) return false;          // crossing it, or on another street
+    double off = sr->pave == 0 ? sr->half - 2.25 - halfWidth : TRACK_SPACING / 2 + 1.55 + halfWidth;
+    pos = f.p + f.r * (c + (along > 0 ? off : -off)) + f.u * -0.015;
+    return true;
+}
 // ---- Milwaukee: the street and the track in it, as one piece ----
 // Kerb to kerb with the two tracks in the middle, a kerb and a sidewalk either side (broken where a
 // cross street comes in), and at both kerbs the poles whose span wires carry the trolley wires.

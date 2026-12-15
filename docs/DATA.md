@@ -1029,3 +1029,22 @@ and do not yet keep clear of a train in the street.
   structure's height of its own, a 1.5 m hump. Checked at every short span north of Howard
   Street: the two left off our level are a junction track at North Chicago and a track that
   passes under our bridge at Milwaukee.
+
+### Milwaukee's streets: corrections after play-testing (15 December 2026)
+
+- The speed boards are small models set where they stand, like the block signals. Built into the
+  one mesh that holds the stations, 150 km from its origin, their lettering fought the board (the
+  coordinates are good to about 1.6 cm there). In the streets a board stands on the sidewalk at
+  the kerb.
+- The ground is cut down under the whole street (kerb to kerb and the walks), not only about the
+  tracks: at the south end of the viaduct the natural ground stood up to 0.8 m above the rails and
+  showed through the roadway (92.93 mi).
+- A street piece of today's map is left undrawn only if it lies wholly within a stretch drawn
+  with the track. One that reaches past its end is drawn as a road still: 6th Street south of
+  Scott Street had vanished where the track leaves it for the private block (92.38 mi).
+- Vehicles going along these streets keep to their own side of the tracks (`world_street_lane`):
+  in the lane outside the track on 6th Street and the viaduct; on 5th Street, where the kerbs were
+  parked up and traffic used the track lanes, as far out of the track as the parked cars allow.
+  They followed the map's centre line before, which put some in the oncoming track's lane. They
+  still do not wait for a train or get out of its way.
+- On 6th Street there are two strips outside each track: the lane, and the kerb's parking.
