@@ -939,3 +939,38 @@ Counts after the photo survey (docs/PHOTO_SURVEY.md): 103,438 buildings and 193 
 - **What the tags do not say.** `air-photo` on a reconstruction means the block was built up on
   the photograph, not that each house was seen. The Illinois photographs are of 1938, twelve
   years before the model's date.
+
+## Corrections from play-testing, second list (15 December 2026)
+
+- **Road bridges over the river.** A bridge's two ends took the height of the ground under them,
+  which beside a river is the blurred bank (the ground grid is 25 m): both ends fell to the water.
+  Each end of a bridge over lake-level water now takes the highest ground within 60 m beyond it
+  (the street's level), and the streets within 90 m of such a landing are held up to it, falling
+  away at 2%. ASSUMED levels: the real bridges' deck heights are not looked up.
+- **Water.** Every water body is at the lake's level (175.4 m) with one flat surface; the ground
+  under it is a bed 1.5 m down in ground colour, so a bank is ground-coloured down to the water
+  line everywhere. Trees, stand-in buildings and later riverwalk paths that fell in the water are
+  left out. The banks are still as blurred as the 25 m grid: no quay walls are built.
+- **Howard yard leads (16.97 mi).** A yard track crossing our cut is judged by its own level, not
+  ours, and is carried over on a span where it is 3.5 m or more above the rail.
+- **Side tracks.** Their shoulders run from ballast through cinders to the ground's own colour at
+  a foot set on the ground, as the main line's do (no brown bank). North of Howard a track beside
+  ours stands on fill, not on steel bents. Where it lies inside one of the main line's bridge
+  spans it gets the same plate-girder bridge and abutments. A piece that duplicates one of our own
+  tracks (within 0.9 m and 0.6 m of level) is not drawn: it fought the main track's bed.
+- **Stations and streets.** A station's platforms are moved clear of every street drawn across
+  the line, gated crossing or not (Taylor Avenue, Racine, slants across and had been missed), and
+  55 m clear of a railway bridge span (Dodge Avenue, Highmoor, Deerpath, Downey's, Drexel,
+  Oklahoma Avenue). ASSUMED side, as before. A street that slants across the line in a run of
+  under 55 m is a grade crossing; only one lying along the roadbed is left out.
+- **Roads kept.** The pruning of side streets "later than 1950" judged a road in the 120 m pieces
+  it is drawn in, so the mile roads of Racine County went and two stations had no road. A road is
+  now judged by its whole length (ways of one name joined end to end: straight for 800 m or more
+  is an old road); any street reaching within 140 m of a station is kept; and so is any street
+  with a reconstructed building on it.
+- **Flat roofs.** The roof's corners were taken in the wrong order, so every notch of an L- or
+  U-shaped building was roofed over. Fixed; where no clean ear is left the corner with fewest
+  points inside is cut.
+- **The bend at 8.9 mi.** Buildings (kept and reconstructed) reach 1,000 m from the line between
+  s 12,700 and 14,950, where the track turns and the edge of the strip came into view.
+- **Camera.** The free look and the camera are reset whenever a run is started.

@@ -77,20 +77,22 @@ Buildings drawn: 87,575 before, **103,438** after. Of these 28,181 are reconstru
 In Milwaukee County the new reading replaces the first classifier of 1951 (95% and 99% right on
 plain blocks, against 89% and 80%).
 
-**Empty ground filled** (`data/reconstructed_survey.json`, 15,075 stand-ins)
+**Empty ground filled** (`data/reconstructed_survey.json`, 17,197 stand-ins)
 
 | photograph | stand-ins | where they are |
 |---|---|---|
-| Cook 1938 | 4,806 | the North Side beside the 'L' (lots cleared since, alley garages and rear buildings), Evanston, Skokie |
-| Lake 1946 | 5,800 | North Chicago, Waukegan, Zion: whole neighbourhoods today's map has no outlines for |
-| Kenosha 1937 | 308 | east of the line |
-| Milwaukee 1951 | 4,161 | the South Side's rear houses and lots off the freeway ground |
+| Cook 1938 | 5,320 | the North Side beside the 'L' (lots cleared since, alley garages and rear buildings), Evanston, Skokie |
+| Lake 1946 | 6,257 | North Chicago, Waukegan, Zion: whole neighbourhoods today's map has no outlines for |
+| Kenosha 1937 | 312 | east of the line |
+| Milwaukee 1951 | 5,308 | the South Side's rear houses and lots off the freeway ground |
 
 Lots are set along both sides of every street of today's map (also streets the scene had dropped
 for want of buildings; with stand-ins along them they are drawn again), fitted into the gaps
 between standing buildings, and built on where the roofed-ground map averages 0.70 over the lot
 (0.78 on the 1938 photographs, 0.80 on Kenosha's; 0.88 where fewer than three dated buildings
-stand within 150 m). A second pass takes roofed patches the lots did not reach. The kind, width
+stand within 150 m). A second pass takes roofed patches the lots did not reach and covers each
+with rows of buildings of the neighbourhood's size (also in districts of Chicago cleared since,
+where no dated building is left to copy: about the bend at 8.9 miles the reach is 1,000 m). The kind, width
 and storeys of each stand-in are those of the dated buildings nearest.
 
 **Racine.** The 1933 map colours every building by material. 3,063 lie within reach of the line.
@@ -102,10 +104,10 @@ and size: the sheets give them in figures this tool does not read.
 ## How far to trust the fill
 
 - **Self-test.** One dated building in ten was hidden and the tool run. Of the hidden buildings
-  older than the photograph it set a stand-in within 15 m of 47% (Cook), 58% (Lake), 51% (Kenosha)
-  and 68% (Milwaukee). The roof map itself finds 80%, 68%, 75% and 91% of them: the loss is in
+  older than the photograph it set a stand-in within 15 m of 47% (Cook), 67% (Lake), 54% (Kenosha)
+  and 66% (Milwaukee). The roof map itself finds 80%, 68%, 75% and 91% of them: the loss is in
   fitting lots, not in reading the photograph. Of sites known to have been open, a stand-in
-  covered 0.7%, 0.2%, 1.0% and 0.1%.
+  covered 0.8%, 0.2%, 0.7% and 0.1%.
 - **By eye.** Random stand-ins were looked at over the photograph. Lake County, twelve: about
   ten on real houses. Cook County, twenty-four in two rounds, before its thresholds were raised:
   about eight and then nine of twelve right; the misses were slivers between buildings, a

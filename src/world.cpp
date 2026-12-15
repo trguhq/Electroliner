@@ -467,12 +467,68 @@ static double road_adjust(const World& w, double x, double z, double g) {
     }
     return g;
 }
-double world_road_ground(const World& w, double x, double z) { return road_adjust(w, x, z, world_ground(*w.route, x, z)); }
+static double landing_hold(const World& w, double x, double z);
+double world_road_ground(const World& w, double x, double z) { return m_max(road_adjust(w, x, z, world_ground(*w.route, x, z)), landing_hold(w, x, z)); }
 static bool near_over(const World& w, double x, double z, double reach) {
     for (int i = 0; i < w.scene->novers; i++) {
         V3 c = route_frame(*w.route, w.scene->overs[i].s).p;
         if ((x - c.x) * (x - c.x) + (z - c.z) * (z - c.z) < reach * reach) return true;
     }
+    return false;
+}
+// Road bridges over the river and the harbours. The elevation data's banks are blurred: at a bridge's
+// own ends the ground is already on its way down to the water, and a deck drawn level between them
+// lay on the water. A bridge over water that stands at the lake's level lands instead on the highest
+// ground within 60 m beyond each end (the street it carries), and the streets that meet it there are
+// held up to that level on fill, easing off at 1 in 50 over 90 m.
+struct Landing { float x, z, y; };
+const int LAND_MAX = 1024;
+static Landing LAND[LAND_MAX]; static int NLAND = 0; static const SceneData* LAND_FOR = nullptr;
+static void landings(const World& w) {
+    const SceneData& sc = *w.scene; const RouteData& rd = *w.route;
+    LAND_FOR = &sc; NLAND = 0;
+    int n = sc.roadSec[sc.nsec];
+    for (int r = 0; r < n; r++) {
+        const SceneRoad& road = sc.roads[r];
+        if (!(road.flags & ROAD_BRIDGE) || road.kind > 3 || road.n < 2) continue;
+        const float* q = sc.rpts + road.first * 2;
+        int m = road.n / 2;
+        if (near_over(w, q[m * 2], q[m * 2 + 1], 80)) continue;                 // over our track: its deck is set from the rails
+        bool wet = false;
+        for (int i = 0; i + 1 < road.n && !wet; i++)
+            for (int k = 0; k <= 8 && !wet; k++) {
+                double x = q[i * 2] + (q[i * 2 + 2] - q[i * 2]) * k / 8, z = q[i * 2 + 1] + (q[i * 2 + 3] - q[i * 2 + 1]) * k / 8;
+                wet = in_water(x, z) || grid_height(rd, x, z) < LAKE_LEVEL + 0.8;
+            }
+        if (!wet) continue;
+        for (int e = 0; e < 2 && NLAND < LAND_MAX; e++) {
+            int a = e ? road.n - 1 : 0, b = e ? road.n - 2 : 1;
+            double dx = q[a * 2] - q[b * 2], dz = q[a * 2 + 1] - q[b * 2 + 1], L = m_sqrt(dx * dx + dz * dz);
+            if (L < 0.01) continue;
+            dx /= L; dz /= L;
+            double h = world_ground(rd, q[a * 2], q[a * 2 + 1]);
+            for (double d = 10; d <= 60; d += 10) h = m_max(h, world_ground(rd, q[a * 2] + dx * d, q[a * 2 + 1] + dz * d));
+            LAND[NLAND++] = {q[a * 2], q[a * 2 + 1], (float)h};
+        }
+    }
+}
+// the level a street is held up to near a bridge's landing; far from any, a level below all ground
+static double landing_hold(const World& w, double x, double z) {
+    if (LAND_FOR != w.scene) landings(w);
+    double y = -1e9;
+    for (int i = 0; i < NLAND; i++) {
+        double dx = x - LAND[i].x, dz = z - LAND[i].z;
+        if (dx > 90 || dx < -90 || dz > 90 || dz < -90) continue;
+        double d = m_sqrt(dx * dx + dz * dz);
+        if (d < 90) y = m_max(y, LAND[i].y - 0.02 * d);
+    }
+    return y;
+}
+// a bridge's own end: the landing there, if it has one
+static bool landing_at(const World& w, double x, double z, double& y) {
+    if (LAND_FOR != w.scene) landings(w);
+    for (int i = 0; i < NLAND; i++)
+        if (m_abs(x - LAND[i].x) < 1.0 && m_abs(z - LAND[i].z) < 1.0) { y = LAND[i].y; return true; }
     return false;
 }
 // A strip laid along points p. drop[i] > 0 closes the sides down that far below the
@@ -550,8 +606,9 @@ static bool road_points(const World& w, const SceneRoad& road, Vec<V3>& pts, Vec
     for (int i = 0; i < pts.n && !overTrack; i += 2) overTrack = near_over(w, pts[i].x, pts[i].z, 25);     // a long street: wherever it passes over
     for (int i = 0; i < pts.n; i++) pts[i].y = world_ground(rd, pts[i].x, pts[i].z);
     if (road.kind >= ROAD_WATER) return true;
-    if (bridge && !overTrack) {                         // any other bridge: level between the ground at its ends
+    if (bridge && !overTrack) {                         // any other bridge: level between the ground at its ends, or between its landings over the river
         double h0 = pts[0].y, h1 = pts[pts.n - 1].y;
+        landing_at(w, pts[0].x, pts[0].z, h0); landing_at(w, pts[pts.n - 1].x, pts[pts.n - 1].z, h1);
         for (int i = 0; i < pts.n; i++) { pts[i].y = h0 + (h1 - h0) * i / (pts.n - 1); drop.push(0.9); }
         return true;
     }
@@ -566,6 +623,7 @@ static bool road_points(const World& w, const SceneRoad& road, Vec<V3>& pts, Vec
         double hold = ts < 0 || ts > strip_end(rd) ? 1 : m_clamp((m_abs(lat) - (route_bridge_weight(rd, ts, 8) > 0 ? 75 : 40)) / 20, 0, 1);
         if (g > pts[i].y) pts[i].y += (g - pts[i].y) * hold;
         pts[i].y = road_adjust(w, pts[i].x, pts[i].z, pts[i].y);
+        if (road.kind <= 3) pts[i].y = m_max(pts[i].y, landing_hold(w, pts[i].x, pts[i].z));      // held up to a river bridge's landing
         // how far the street stands above the lowest ground across its width
         V3 dd = pts[i < pts.n - 1 ? i + 1 : i] - pts[i > 0 ? i - 1 : i]; dd.y = 0;
         V3 across = normalize(cross(dd, V3{0, 1, 0}));
@@ -1316,7 +1374,7 @@ static void build_branches(MeshBuilder& mb, const World& w, int idx, V3 anchor) 
     const RouteData& rd = *w.route;
     bool gravelB = idx * SECTION_LEN >= ROUTE_HOWARD;
     const Col bal = snowed(gravelB ? rgb(0.68, 0.63, 0.52) : rgb(0.50, 0.48, 0.45), 0.5), balLo = snowed(gravelB ? rgb(0.58, 0.54, 0.44) : rgb(0.43, 0.41, 0.38), 0.5);
-    const Col head = rgb(0.62, 0.63, 0.66), web = rgb(0.33, 0.22, 0.16), lsteel = rgb(0.27, 0.21, 0.17), bank = bankc();
+    const Col head = rgb(0.62, 0.63, 0.66), web = rgb(0.33, 0.22, 0.16), lsteel = rgb(0.27, 0.21, 0.17);
     V3 up = {0, 1, 0};
     auto height = [&](const SceneRail& p) { return branch_height(rd, p); };
     auto pos = [&](const SceneRail& p) { return V3{p.x, height(p), p.z}; };
@@ -1328,6 +1386,21 @@ static void build_branches(MeshBuilder& mb, const World& w, int idx, V3 anchor) 
         bool onSteel = (p.kind & 1) != 0, yard = (p.kind & 4) != 0;
         V3 A = pos(p), B = pos(q), t = flatdir(B - A);
         if (dot(t, t) < 0.5) continue;
+        // North of Howard a railroad running beside ours stood on fill and crossed the streets on girder
+        // bridges as ours does, not on a steel trestle (which is what a track well above the ground is
+        // otherwise drawn on): only the 'L' structure, and the spans over our own track, are steel there.
+        double sA, lA, sB, lB;
+        route_locate(rd, p.x, p.z, sA, lA); route_locate(rd, q.x, q.z, sB, lB);
+        Frame rf = route_frame(rd, (sA + sB) * 0.5);
+        bool beside = m_abs(lA) < 45 && m_abs(dot(t, rf.r)) < 0.3;
+        if (onSteel && beside && sA > ROUTE_HOWARD + 400 && !(p.kind & 512)) onSteel = false;
+        // A piece of side track that lies on one of the route's own tracks (today's map draws some of our
+        // tracks twice, as rebuilt) is not drawn: two track beds at one place flickered through each other.
+        if (beside && m_abs(A.y - rf.p.y) < 0.6) {
+            double sm = (sA + sB) * 0.5, lm = (lA + lB) * 0.5; bool dup = m_abs(lm) < 0.9;
+            for (int k = 0; k < ROUTE_TRACKS && !dup; k++) { double x = LAT_TRK[k](rd, sm); if (x < 900 && m_abs(lm - x) < 0.9) dup = true; }
+            if (dup) continue;
+        }
         V3 ta = t, tb = t;
         if (i > 0 && BRANCH_RAILS[i - 1].next == i) ta = flatdir(t + flatdir(A - pos(BRANCH_RAILS[i - 1])));
         if (q.next >= 0) tb = flatdir(t + flatdir(pos(BRANCH_RAILS[q.next]) - B));
@@ -1405,19 +1478,88 @@ static void build_branches(MeshBuilder& mb, const World& w, int idx, V3 anchor) 
         // ballast, shouldered as on the route; in a yard the bed runs wider, track to track
         double top = -RAIL_H - 0.03, hw = yard ? 2.1 : 1.5, fw = hw + 0.85;
         strip(-hw, top, hw, top, bal, bal);
-        strip(-fw, -FORM_DROP, -hw, top, balLo, bal); strip(hw, top, fw, -FORM_DROP, bal, balLo);
         double ha = A.y - ga, hb = B.y - gb;
+        auto lerpAt = [&](double u, double lat, double y) { V3 r = normalize(ra + (rb - ra) * u); return a + (b - a) * u + r * lat + up * y; };
+        auto stripU = [&](double ua, double ub, double l0, double y0, double l1, double y1, Col c0, Col c1) {
+            V3 n = normalize(ra * -(y1 - y0) + up * (l1 - l0));
+            u32 v = mb.vert(lerpAt(ua, l0, y0), n, c0); mb.vert(lerpAt(ua, l1, y1), n, c1); mb.vert(lerpAt(ub, l1, y1), n, c1); mb.vert(lerpAt(ub, l0, y0), n, c0);
+            mb.tri(v, v + 2, v + 1); mb.tri(v, v + 3, v + 2);
+        };
+        // Where the route crosses a street on a girder bridge, a track running beside it crosses on one
+        // like it: plate girders standing above the rails either side, a floor between, and a concrete
+        // abutment at each end, in the place of its shoulders and banks (which ran down into the street).
+        double u0 = 0, u1 = 0; bool bridged = false; int face0 = 0, face1 = 0;
+        if (!(p.kind & 1024) && beside && m_abs(sB - sA) > 0.5)
+            for (int k = 0; k < rd.nspans && !bridged; k++) {
+                const RouteSpan& sp = rd.spans[k];
+                if (sp.kind != SPAN_BRIDGE || sp.s1 - sp.s0 > LONG_SPAN || m_max(sA, sB) <= sp.s0 || m_min(sA, sB) >= sp.s1) continue;
+                double f0 = (sp.s0 - sA) / (sB - sA), f1 = (sp.s1 - sA) / (sB - sA);
+                if (f0 > f1) { double tt = f0; f0 = f1; f1 = tt; }
+                face0 = f0 >= 0 && f0 < 1; face1 = f1 > 0 && f1 <= 1;                  // the span's ends that fall within this piece of track
+                u0 = m_clamp(f0, 0, 1); u1 = m_clamp(f1, 0, 1); bridged = u1 - u0 > 0.01;
+            }
+        // Either side the shoulder runs out onto the ground as the route's own does: from the ballast
+        // through cinders to the colour of the ground it meets, its foot set on the ground there (not at
+        // the level under the rails, which left a dark crack or a brown bank standing clear of the grass).
+        auto run_out = [&](double ua, double ub) {
+            if (ub - ua < 0.01) return;
+            stripU(ua, ub, -fw, -FORM_DROP, -hw, top, balLo, bal); stripU(ua, ub, hw, top, fw, -FORM_DROP, bal, balLo);
+            if (p.kind & 1024) return;
+            for (int sd = -1; sd <= 1; sd += 2) {
+                V3 tp[2], mid[2], foot[2]; Col gc[2]; bool ok = true;
+                for (int e = 0; e < 2 && ok; e++) {
+                    double u = e ? ub : ua; V3 rr = normalize(ra + (rb - ra) * u), c0 = A + (B - A) * u;      // world coordinates
+                    double sh = c0.y - FORM_DROP;                                           // the shoulder's edge
+                    V3 probe = c0 + rr * (sd * (fw + 1.0));
+                    double d = sh - world_ground(rd, probe.x, probe.z);
+                    if (d < -0.6) { ok = false; break; }                                    // the ground stands above the shoulder here: nothing to run out
+                    double wdt = m_clamp(1.5 * (d + 0.15), 0.9, 14.0);
+                    V3 f = c0 + rr * (sd * (fw + wdt)); f.y = world_ground(rd, f.x, f.z) - 0.06;
+                    if (f.y > sh) f.y = sh;
+                    double ts, tl; route_locate(rd, f.x, f.z, ts, tl);
+                    gc[e] = ground_colour(f.x, f.z, ts, 0.5, 0.5, 0.15);
+                    tp[e] = lerpAt(u, sd * fw, -FORM_DROP); foot[e] = f - anchor;
+                    mid[e] = tp[e] + (foot[e] - tp[e]) * 0.45;
+                }
+                if (!ok) continue;
+                Col cin0 = blend(balLo, gc[0], 0.55), cin1 = blend(balLo, gc[1], 0.55);
+                V3 n = normalize(cross(tp[1] - tp[0], foot[0] - tp[0])); if (n.y < 0) n = n * -1.0;
+                u32 v = mb.vert(tp[0], n, balLo); mb.vert(tp[1], n, balLo); mb.vert(mid[0], n, cin0); mb.vert(mid[1], n, cin1); mb.vert(foot[0], n, gc[0]); mb.vert(foot[1], n, gc[1]);
+                if (sd < 0) { mb.tri(v, v + 1, v + 3); mb.tri(v, v + 3, v + 2); mb.tri(v + 2, v + 3, v + 5); mb.tri(v + 2, v + 5, v + 4); }
+                else { mb.tri(v, v + 3, v + 1); mb.tri(v, v + 2, v + 3); mb.tri(v + 2, v + 5, v + 3); mb.tri(v + 2, v + 4, v + 5); }
+            }
+        };
         if ((p.kind & 1024) && (ha > 0.60 || hb > 0.60)) {           // beside our cut: a concrete wall straight down either side
             Col wallc = snowed(rgb(0.58, 0.57, 0.53), 0.2);
             for (int sd = -1; sd <= 1; sd += 2) {
                 V3 t0 = at(0, sd * fw, -FORM_DROP), t1 = at(1, sd * fw, -FORM_DROP), b0 = at(0, sd * fw, -(ha + 0.4)), b1 = at(1, sd * fw, -(hb + 0.4));
                 if (sd < 0) mb.quad(b0, b1, t1, t0, wallc); else mb.quad(t0, t1, b1, b0, wallc);
             }
-        } else if (ha > 0.60 || hb > 0.60) {                             // a bank down to the ground either side
+        }
+        if (!bridged) { run_out(0, 1); continue; }
+        run_out(0, u0); run_out(u1, 1);
+        {
+            const Col girder = rgb(0.16, 0.17, 0.18), gtop = scale(girder, 1.3), conc = snowed(rgb(0.58, 0.57, 0.53), 0.2);
+            double left = route_left(rd, (sA + sB) * 0.5), fromOurs = lA > 0 ? lA : lA < left ? left - lA : 0;      // how far from the nearest of our own tracks
+            int inner = (lA > 0 ? -1 : 1) * (dot(ra, rf.r) > 0 ? 1 : -1);                   // the side of this track that faces ours
+            stripU(u0, u1, -2.17, top, -hw, top, bal, bal); stripU(u0, u1, hw, top, 2.17, top, bal, bal);          // the floor's ballast, girder to girder
+            stripU(u0, u1, 2.17, -2.0, -2.17, -2.0, scale(girder, 0.8), scale(girder, 0.8));                       // and its underside
             for (int sd = -1; sd <= 1; sd += 2) {
-                V3 t0 = at(0, sd * fw, -FORM_DROP), t1 = at(1, sd * fw, -FORM_DROP);
-                V3 b0 = at(0, sd * (fw + 1.5 * (ha + 0.4)), -(ha + 0.4)), b1 = at(1, sd * (fw + 1.5 * (hb + 0.4)), -(hb + 0.4));
-                if (sd < 0) mb.quad(b0, b1, t1, t0, bank); else mb.quad(t0, t1, b1, b0, bank);
+                if (sd == inner && fromOurs < 5.5) continue;                                // there our own bridge's outside girder stands between the two
+                double x = sd * 2.3;
+                stripU(u0, u1, x - 0.13, -2.0, x - 0.13, 1.1, girder, girder); stripU(u0, u1, x - 0.13, 1.1, x + 0.13, 1.1, gtop, gtop); stripU(u0, u1, x + 0.13, 1.1, x + 0.13, -2.0, girder, girder);
+            }
+            for (int e = 0; e < 2; e++) {
+                if (!(e ? face1 : face0)) continue;
+                double u = e ? u1 : u0; V3 back = t * (e ? 1.0 : -1.0);                     // behind the face: into the fill
+                V3 c0 = A + (B - A) * u, in = c0 - back * 3.0;
+                double yb = m_min(world_ground(rd, in.x, in.z), world_ground(rd, c0.x, c0.z)) - 0.6 - c0.y;      // down to the street
+                if (yb > -2.2) yb = -2.2;
+                V3 l0 = lerpAt(u, -2.75, -0.30), r0 = lerpAt(u, 2.75, -0.30), l1 = lerpAt(u, -2.75, yb), r1 = lerpAt(u, 2.75, yb);
+                V3 bk = back * 1.6;
+                if (e) { mb.quad(l1, r1, r0, l0, conc); } else { mb.quad(r1, l1, l0, r0, conc); }
+                mb.quad(l1 + bk, l1, l0, l0 + bk, scale(conc, 0.9)); mb.quad(r1, r1 + bk, r0 + bk, r0, scale(conc, 0.9));
+                mb.quad(l0, r0, r0 + bk, l0 + bk, scale(conc, 1.05));
             }
         }
     }
@@ -1662,7 +1804,7 @@ static void build_tile(World& w, int ti, int tj) {
     const int N = TILE_CELLS + 1, i0 = ti * TILE_CELLS, j0 = tj * TILE_CELLS;
     t.anchor = {tile_x(w, ti), rd.gbase, tile_z(w, tj)};
     MeshBuilder mb;
-    bool nearTrack[N * N];
+    bool nearTrack[N * N], wetNode[N * N];
     auto H = [&](int i, int j) {
         double y = grid_at(rd, i, j) * 0.1;
         if (in_water(rd.gx0 + i * rd.gstep, rd.gz0 + j * rd.gstep)) y -= 3.0;      // the bed under a water body
@@ -1677,9 +1819,14 @@ static void build_tile(World& w, int ti, int tj) {
             double s, lat;
             route_locate(rd, x, z, s, lat);
             // Lake Michigan: the elevation data gives its surface, dead level and lower than any land here
-            bool lake = H(gi, gj) + rd.gbase < LAKE_LEVEL;
-            Col gc = lake ? world_water_colour(hash2(gi, gj)) : ground_colour(x, z, s, hash2(gi, gj), hash2(gi / 3, gj / 3 + 9), m_clamp((1 - n.y) * 6, 0, 1));
-            mb.vert(V3{x - t.anchor.x, lake ? LAKE_SURFACE + 0.05 - rd.gbase : H(gi, gj), z - t.anchor.z}, lake ? V3{0, 1, 0} : n, gc);
+            // Under water the ground is the bed, drawn below the surface and in the ground's own colour, so
+            // that every bank is ground-coloured down to the water's edge. The water is a flat sheet laid
+            // over it (below for the lake and all that stands at its level; build_water for mapped bodies).
+            bool lake = H(gi, gj) + rd.gbase < LAKE_LEVEL, wet = lake || in_water(x, z);
+            wetNode[j * N + i] = lake;
+            double steep = m_clamp((1 - n.y) * 6, 0, 1);
+            Col gc = wet ? grass(hash2(gi, gj), hash2(gi / 3, gj / 3 + 9), steep, prairie(s)) : ground_colour(x, z, s, hash2(gi, gj), hash2(gi / 3, gj / 3 + 9), steep);
+            mb.vert(V3{x - t.anchor.x, lake ? m_min(H(gi, gj), LAKE_SURFACE - 1.5 - rd.gbase) : H(gi, gj), z - t.anchor.z}, n, gc);
             bool nr = false;
             if (t.near) { nr = s >= 40 && s <= end - 40 && m_abs(lat) < 55; }      // the strip stops at the ends of the line
             nearTrack[j * N + i] = nr;
@@ -1691,6 +1838,18 @@ static void build_tile(World& w, int ti, int tj) {
             // the same diagonal as grid_height(); leave out what the track's own strip covers
             if (!nearTrack[a] && !nearTrack[b] && !nearTrack[e]) mb.tri((u32)a, (u32)e, (u32)b);
             if (!nearTrack[a] && !nearTrack[e] && !nearTrack[d]) mb.tri((u32)a, (u32)d, (u32)e);
+        }
+    // the lake's surface, and that of every river and harbour at its level: one flat sheet over each cell
+    // of ground that has a corner under water; where the bank rises through it is the water's edge
+    for (int j = 0; j < TILE_CELLS; j++)
+        for (int i = 0; i < TILE_CELLS; i++) {
+            if (i0 + i >= rd.gnx - 1 || j0 + j >= rd.gnz - 1) continue;
+            int a = j * N + i, b = a + 1, d = a + N, e = d + 1;
+            if (!(wetNode[a] || wetNode[b] || wetNode[d] || wetNode[e])) continue;
+            double x0 = rd.gx0 + (i0 + i) * rd.gstep - t.anchor.x, z0 = rd.gz0 + (j0 + j) * rd.gstep - t.anchor.z, y = LAKE_SURFACE + 0.05 - rd.gbase;
+            Col c = world_water_colour(hash2(i0 + i, j0 + j)); V3 up = {0, 1, 0};
+            u32 v = mb.vert(V3{x0, y, z0}, up, c); mb.vert(V3{x0 + rd.gstep, y, z0}, up, c); mb.vert(V3{x0 + rd.gstep, y, z0 + rd.gstep}, up, c); mb.vert(V3{x0, y, z0 + rd.gstep}, up, c);
+            mb.tri(v, v + 2, v + 1); mb.tri(v, v + 3, v + 2);
         }
     t.mesh = mb.finish();
     t.loaded = true;

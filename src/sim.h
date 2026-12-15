@@ -80,6 +80,7 @@ void sim_consist_cta(int cars);  // what the player drives: a CTA train of that 
 Placement cta_player_car(const RouteData& rd, int car, int* type);       // the player's CTA car `car`, counted from the front
 void sim_consist(int cars);      // what the player drives: 0 the Electroliner, 2-6 a train of that many steel coaches (set before sim_configure)
 int sim_block_aspect(int i);                 // what block signal i shows the player's train: 0 green, 1 yellow, 2 red              // computer-run trains, from the next sim_configure
+void sim_reset_camera();                     // back to the first camera, looking where it points
 void sim_look(double yaw, double pitch);     // free look, radians; (0, 0) looks where the camera points
 void sim_frame(double dt, int w, int h);
 const float* sim_hud();

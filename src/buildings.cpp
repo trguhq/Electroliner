@@ -75,24 +75,52 @@ static bool ear_ok(const P2* p, const int* idx, int n, int i) {
     }
     return true;
 }
-// flat roof over any footprint (ear clipping); p is counter-clockwise in (x, z)
-static void flat_roof(const Ctx& c, const P2* p, int n, double y, Col col) {
+// flat roof over any footprint (ear clipping); p is counter-clockwise in (x, z). Points doubled or
+// nearly so are dropped first. Where no clean ear is left (an outline that touches or crosses
+// itself), the corner with the fewest other points inside it is cut all the same: a fan from one
+// corner, as before, laid the roof across the outline's notches.
+static void flat_roof(const Ctx& c, const P2* p0, int n0, double y, Col col) {
+    P2 p[64]; int n = 0;
+    for (int i = 0; i < n0 && n < 64; i++) {
+        if (n && m_abs(p0[i].x - p[n - 1].x) + m_abs(p0[i].z - p[n - 1].z) < 0.06) continue;
+        p[n++] = p0[i];
+    }
+    while (n > 3 && m_abs(p[0].x - p[n - 1].x) + m_abs(p[0].z - p[n - 1].z) < 0.06) n--;
+    if (n < 3) return;
+    // The corners must run the way ear_ok() counts as convex. They used to arrive the other way round:
+    // every notch of an L- or U-shaped building was then taken for an ear and roofed over.
+    double sa = 0;
+    for (int i = 0; i < n; i++) sa += p[i].x * p[(i + 1) % n].z - p[(i + 1) % n].x * p[i].z;
+    if (sa < 0) for (int i = 0; i < n / 2; i++) { P2 t = p[i]; p[i] = p[n - 1 - i]; p[n - 1 - i] = t; }
     int idx[64];
     for (int i = 0; i < n; i++) idx[i] = i;
     u32 v0 = (u32)c.mb->v.n;
     for (int i = 0; i < n; i++) c.mb->vert(at(c, p[i], y), V3{0, 1, 0}, col);
     int m = n, guard = 0;
     while (m > 3 && guard++ < 4000) {
-        bool cut = false;
-        for (int i = 0; i < m; i++)
-            if (ear_ok(p, idx, m, i)) {
-                c.mb->tri(v0 + (u32)idx[(i + m - 1) % m], v0 + (u32)idx[i], v0 + (u32)idx[(i + 1) % m]);
-                for (int k = i; k < m - 1; k++) idx[k] = idx[k + 1];
-                m--; cut = true; break;
+        int cut = -1;
+        for (int i = 0; i < m && cut < 0; i++) if (ear_ok(p, idx, m, i)) cut = i;
+        if (cut < 0) {
+            int fewest = 1 << 30;
+            for (int i = 0; i < m; i++) {
+                P2 a = p[idx[(i + m - 1) % m]], b = p[idx[i]], d = p[idx[(i + 1) % m]];
+                if ((b.x - a.x) * (d.z - a.z) - (b.z - a.z) * (d.x - a.x) <= 1e-9) continue;
+                int in = 0;
+                for (int q2 = 0; q2 < m; q2++) {
+                    if (q2 == i || q2 == (i + 1) % m || q2 == (i + m - 1) % m) continue;
+                    P2 q = p[idx[q2]];
+                    double d0 = (b.x - a.x) * (q.z - a.z) - (b.z - a.z) * (q.x - a.x), d1 = (d.x - b.x) * (q.z - b.z) - (d.z - b.z) * (q.x - b.x), d2 = (a.x - d.x) * (q.z - d.z) - (a.z - d.z) * (q.x - d.x);
+                    if (d0 > 0 && d1 > 0 && d2 > 0) in++;
+                }
+                if (in < fewest) { fewest = in; cut = i; }
             }
-        if (!cut) break;
+            if (cut < 0) cut = 0;                               // nothing convex left: a sliver; any corner will do
+        }
+        c.mb->tri(v0 + (u32)idx[(cut + m - 1) % m], v0 + (u32)idx[cut], v0 + (u32)idx[(cut + 1) % m]);
+        for (int q2 = cut; q2 < m - 1; q2++) idx[q2] = idx[q2 + 1];
+        m--;
     }
-    for (int i = 1; i + 1 < m; i++) c.mb->tri(v0 + (u32)idx[0], v0 + (u32)idx[i], v0 + (u32)idx[i + 1]);
+    if (m == 3) c.mb->tri(v0 + (u32)idx[0], v0 + (u32)idx[1], v0 + (u32)idx[2]);
 }
 
 void building_emit(MeshBuilder& mb, const RouteData& rd, const SceneBuilding& b, const float* pts, V3 anchor, bool showConfidence, bool snow, MeshBuilder* lights) {

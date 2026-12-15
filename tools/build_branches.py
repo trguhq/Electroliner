@@ -231,7 +231,12 @@ for p, br in chains:
                 wj = np.clip(1 - (db - 6) / 50.0, 0, 1); wj = wj * wj * (3 - 2 * wj)
                 if code.max() == 0 or (code.max() == 1 and min(dd[0], dd[-1]) > 30): wj = wj * 0
                 # only where the two are at one level anyway: beside the ramp down from Howard the yard stays up on its fill
-                own = np.where(code == 3, g + 0.45, y); dh = np.abs(own - rail_y[kk])
+                # (a yard track is judged by the ground it lies on; but one that crosses our line, not
+                # running beside it, has our own cut for its ground there: it is judged by its level
+                # either side, or the yard's leads over the cut north of Howard dropped onto our rails)
+                tq_ = np.gradient(pts, axis=0); tq_ /= np.maximum(np.linalg.norm(tq_, axis=1), 1e-9)[:, None]
+                across_ = np.abs((tq_ * tan_[kk]).sum(1)) < 0.8
+                own = np.where((code == 3) & ~across_, g + 0.45, y); dh = np.abs(own - rail_y[kk])
                 wj = wj * np.clip(1 - (dh - 1.0) / 1.5, 0, 1)
                 # A railroad running beside ours in the same strip (the C&NW from the county line north)
                 # was graded with it: within 30 m and parallel it takes our grade, a little lower, and
@@ -264,6 +269,7 @@ for p, br in chains:
                 over_ = np.abs(dd_) < 12.0
                 fill_ = (sk_ > meta['howard'] - 100) & (sk_ < meta['howard'] + 2000) & ~over_
                 st_ = st_ & ~fill_
+                st_ = st_ | (over_ & (y - rail_y[kk_] > 3.5))      # any track well above our rails where it crosses our bed is on a span
                 walled_ = fill_ & (np.abs(dd_) < 30.0)          # beside our cut the fill stands behind concrete walls (flag 1024), not slopes into it
                 runs.append([pts, y, st_.astype(int) + 4 * (code == 3) + 512 * (st_ & over_) + 1024 * walled_, wj, snapped, [int(code[0]), int(code[-1])], [float(d[a0]), float(d[a1 - 1])]])
         i = j

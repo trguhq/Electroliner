@@ -163,6 +163,7 @@ const VQ = '?v=' + (new URL(document.currentScript.src).searchParams.get('v') ||
   const clock12 = (sec) => { const t = Math.floor(sec / 60) % 1440, h = Math.floor(t / 60), m = t % 60; return ((h + 11) % 12 + 1) + ':' + String(m).padStart(2, '0') + (h < 12 ? ' a.m.' : ' p.m.'); };
   const longDate = (date) => date.toLocaleDateString('en-US', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' });
   const seasonOf = (m) => ['winter', 'winter', 'spring', 'spring', 'spring', 'summer', 'summer', 'summer', 'fall', 'fall', 'fall', 'winter'][m - 1];
+  let resetLook = null;                                 // set where the free look lives
   let run = null;                                       // the run in progress: its date, for the clock
   // ---- scheduled runs: the Electroliners of the public timetable, over the track built so far ----
   // Trains went round the Loop one way: up Wabash and along Lake northbound, down Wells and along
@@ -442,7 +443,7 @@ const VQ = '?v=' + (new URL(document.currentScript.src).searchParams.get('v') ||
     wasm.el_other_trains(menu.train ? 1 : 0); if (wasm.el_player_train) wasm.el_player_train(menu.train ? menu.train.tr.no : 0);
     if (wasm.el_consist_cta) wasm.el_consist_cta(menu.kind.ctaCars ? menu.kind.ctaCars(menu.train && menu.train.tr) : 0);
     if (wasm.el_consist) wasm.el_consist(menu.kind.cars(menu.train && menu.train.tr));      // other trains keep their service on scheduled runs; a free run has the line to itself
-    wasm.el_configure(menu.from, menu.to, t.y, t.doy, t.seconds, t.zone.dst);
+    wasm.el_configure(menu.from, menu.to, t.y, t.doy, t.seconds, t.zone.dst); if (resetLook) resetLook();
     const cfg = [menu.from, menu.to, t.y, t.doy, t.seconds, t.zone.dst];
     run = { date: t.date, seconds: t.seconds, cfg, sched: menu.train ? { no: menu.train.tr.no, what: menu.kind.id === 'electroliner' ? 'Electroliner' : menu.train.tr.kind[0].toUpperCase() + menu.train.tr.kind.slice(1), stops: menu.train.stops.map((st) => ({ ...st, at: null })) } : null };
     if (run.sched) { run.sched.stops[0].at = -1; run.sched.tick = 0; }      // starts from here
@@ -456,13 +457,14 @@ const VQ = '?v=' + (new URL(document.currentScript.src).searchParams.get('v') ||
     if (menu.open) return;
     if (e.code === 'KeyM') { openRunMap(!rmap.open); return; }
     if (e.code === 'KeyR' && run && run.sched) {       // a scheduled run starts again from its own time
-      wasm.el_configure(...run.cfg); run.sched.stops.forEach((st, k) => { st.at = k ? null : -1; }); return;
+      wasm.el_configure(...run.cfg); if (resetLook) resetLook(); run.sched.stops.forEach((st, k) => { st.at = k ? null : -1; }); return;
     }
     const k = KEYS[e.code]; if (k) { if (!e.repeat) wasm.el_key(k, 1); e.preventDefault(); }
   });
   addEventListener('keyup', (e) => { const k = KEYS[e.code]; if (k) wasm.el_key(k, 0); });
   // free look: drag with the right button to turn the view; changing camera (C) or a right double-click looks ahead again
   const look = { yaw: 0, pitch: 0, drag: null };
+  resetLook = () => { look.yaw = look.pitch = 0; };      // a new run starts looking ahead (the simulator resets its own camera in el_configure)
   canvas.addEventListener('contextmenu', (e) => e.preventDefault());
   canvas.addEventListener('pointerdown', (e) => { if (e.button === 2) { look.drag = [e.clientX, e.clientY]; canvas.setPointerCapture(e.pointerId); } });
   canvas.addEventListener('pointermove', (e) => {
@@ -505,7 +507,7 @@ const VQ = '?v=' + (new URL(document.currentScript.src).searchParams.get('v') ||
           $('next').textContent = 'run complete — changing ends in ' + Math.max(0, Math.ceil(wait)) + ' s for ' + STATIONS[back[1]];
           if (wait <= 0) {
             run.cfg = [back[0], back[1], run.cfg[2], run.cfg[3], h[13], run.cfg[5]];
-            wasm.el_configure(...run.cfg); menu.from = back[0]; menu.to = back[1]; menu.train = null; $('sched').value = -1; run.sched = null; run.turn = 0;
+            wasm.el_configure(...run.cfg); if (resetLook) resetLook(); menu.from = back[0]; menu.to = back[1]; menu.train = null; $('sched').value = -1; run.sched = null; run.turn = 0;
             look.yaw = look.pitch = 0;
           }
         }

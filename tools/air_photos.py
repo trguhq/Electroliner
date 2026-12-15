@@ -68,6 +68,10 @@ def window(src, lat, lon, hw):
             if a1 > a0 and b1 > b0: out[b0 - y0:b1 - y0, a0 - x0:a1 - x0] = t[b0 - jj * N:b1 - jj * N, a0 - i * N:a1 - i * N]
     return out, x0, y0
 
+def reach_at(s, howard):
+    """How far from the line the scene takes buildings (tools/build_scene.py: 520 m in the city,
+    1000 m where the 'L' turns its right angles at 7.9 to 9.3 miles, 840 m north of Howard Street)."""
+    return 840.0 if s >= howard else 1000.0 if 12700.0 <= s <= 14950.0 else 520.0
 def wanted():
     """Tiles the scene's strip needs: any holding a building today's map or the records offer
     (kept or dropped), and their neighbours, within the scene's reach of the line."""
@@ -84,7 +88,7 @@ def wanted():
             for dj in (-1, 0, 1):
                 la, lo = unmerc((i + di + 0.5) * T, (j + dj + 0.5) * T)
                 d, k = tree.query(proj(np.array([la]), np.array([lo]))[0])
-                reach = 520.0 if k * meta['step'] < meta['howard'] else 840.0
+                reach = reach_at(k * meta['step'], meta['howard'])
                 if d < reach + 380: out.add((i + di, j + dj))
     return sorted(out)
 

@@ -861,6 +861,7 @@ void sim_player_train(int no) { g->nsl.playerNo = no; }
 void sim_consist_cta(int cars) { g->ctaCars = cars <= 0 ? 0 : cars < 2 ? 2 : cars > CTA_MAX_CARS ? CTA_MAX_CARS : cars; if (g->ctaCars) g->coachCars = 0; }
 void sim_consist(int cars) { g->coachCars = cars <= 0 ? 0 : cars < 2 ? 2 : cars > NSL_MAX_CARS ? NSL_MAX_CARS : cars; }      // the timetable train the player drives (0: none), so the computer does not run it too
 void sim_look(double yaw, double pitch) { g->lookYaw = yaw; g->lookPitch = m_clamp(pitch, -1.45, 1.45); }
+void sim_reset_camera() { g->camera = 0; g->lookYaw = g->lookPitch = 0; }      // a new run starts in the cab, looking ahead
 
 void sim_key(int key, int down) {
     if (key == KEY_POWER) g->keyPower = down != 0;

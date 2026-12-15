@@ -258,6 +258,13 @@ int main(int argc, char** argv) {
         {"sv_kenosha", 96885, -420, 0, 230, 260, 0, 0},
         {"sv_racine", 114175, -420, 0, 230, 260, 0, 0},
         {"sv_mke_south", 147780, -420, 0, 230, 260, 0, 0},
+        {"wt1_lakeshore", 20500, -200, 500, 90, 200, 1400, 0}, {"wt2_lakeshore_low", 23000, 0, 700, 15, 100, 1300, 0}, {"wt3_mke_river", 149300, -150, 150, 120, 150, 350, 0}, {"wt4_channel", 3465 + 26931, -80, 60, 25, 60, -40, 0}, {"hj1_howard_yard_leads", 27250, -90, 60, 22, 10, 0, 4}, {"hj2_howard_yard_leads_w", 27250, 80, -60, 22, -10, 0, 4},
+        {"sk0_side_track", 50613, -35, -14, 5, 40, -7, 1}, {"sk1_side_track", 50613, -35, 14, 5, 40, 7, 1}, {"sk2_side_track", 48779, -35, -14, 5, 40, -7, 1}, {"sk3_side_track", 38962, -35, -14, 5, 40, -7, 1}, {"sk4_side_track", 38962, -35, 14, 5, 40, 7, 1}, {"sk5_side_track", 31430, -35, -14, 5, 40, -7, 1}, {"sk6_side_track", 31430, -35, 14, 5, 40, 7, 1}, {"sk7_side_track", 30851, -35, -14, 5, 40, -7, 1}, 
+        {"sb1_1809", 29163, -55, 28, 9, 10, 4, 1}, {"sb2_1809_low", 29163, -40, 40, 2, 20, 0, 1}, {"sb3_2045", 33057, -55, 28, 9, 10, 4, 1}, {"sb4_2045_other", 33057, -55, -28, 9, 10, -4, 1}, {"sb5_365", 58730, -60, 30, 10, 10, 4, 1}, {"sb6_365_other", 58730, -60, -30, 10, 10, -4, 1}, {"zf1_1545", 24890, -45, 22, 9, 10, 0, 1}, {"zf2_1545_other", 24890, -45, -22, 9, 10, 0, 1}, {"rd1_3778", 60801, -70, 30, 14, 10, 0, 1}, {"rd2_3778_other", 60801, -70, -30, 14, 10, 0, 1}, {"st1_8396", 135121, -70, 30, 14, 40, 0, 1}, {"st2_8396_other", 135121, -70, -30, 14, 40, 0, 1},
+        {"zf3_r_low", 24890, -22, 16, -2.5, 6, 0, -1.5}, {"zf4_l_low", 24890, -22, -30, -2.5, 6, -14, -1.5}, {"zf5_top", 24890, -14, 2, 9, 10, -6, 0}, {"zf6_far", 24890, -90, 40, 6, 0, 0, 0},
+        {"cn1_corner_west", 14320, -60, 60, 70, 60, -900, 0}, {"cn2_corner_cab", 13900, -5, 0, 6, 300, 0, 4},
+        {"rf1_616", 99135, -40, 20, 22, 30, 60, 3}, {"rf2_616_l", 99135, -40, -20, 22, 30, -60, 3}, {"rf3_618", 99457, -40, 20, 22, 30, 60, 3}, {"rf4_618_l", 99457, -40, -20, 22, 30, -60, 3},
+        {"rb1_river_east", 10525, 10525-10525-40, 20, 40, 0, 500, 0}, {"rb2_river_west", 10525, -40, -20, 40, 0, -500, 0}, {"rb3_river_east_low", 10525, 0, 120, 12, 0, 500, 2}, {"rb4_river_down", 10525, -150, 200, 220, 60, 260, 0},
         {"gp1_grant_park_from_adams", 9140, -60, -40, 60, -60, 650, 0},
         {"gp2_grant_park_high", 9140, -60, -120, 260, -60, 520, 0},
         {"gp3_museums_from_roosevelt", 7730, -60, -40, 70, -260, 820, 0},
@@ -409,6 +416,22 @@ int main(int argc, char** argv) {
         s.camCustom = false; sim_consist_cta(0);
         return 0;
     }
+    if (getenv("BRIDGEDBG")) {      // road bridges near a chainage: the ground at their ends and the lowest along them
+        double at = atof(getenv("BRIDGEDBG")); const SceneData& sc = *s.world.scene; const RouteData& rd = *s.world.route;
+        int n = sc.roadSec[sc.nsec];
+        for (int r = 0; r < n; r++) {
+            const SceneRoad& road = sc.roads[r]; if (!(road.flags & ROAD_BRIDGE)) continue;
+            const float* q = sc.rpts + road.first * 2; double ts, lat; route_locate(rd, q[0], q[1], ts, lat);
+            if (m_abs(ts - at) > 450 || m_abs(lat) > 600) continue;
+            double lo = 1e9; for (int i = 0; i < road.n; i++) lo = m_min(lo, world_ground(rd, q[i * 2], q[i * 2 + 1]));
+            double dx = q[road.n * 2 - 2] - q[0], dz = q[road.n * 2 - 1] - q[1], L = m_sqrt(dx * dx + dz * dz); dx /= L; dz /= L;
+            printf("bridge kind %d w %.0f n %d len %.0f at s=%.0f lat=%.0f: ends %.1f %.1f lowest %.1f; 30 m beyond the ends %.1f %.1f; 60 m beyond %.1f %.1f\n", road.kind, road.width, road.n, L, ts, lat,
+                   world_ground(rd, q[0], q[1]), world_ground(rd, q[road.n * 2 - 2], q[road.n * 2 - 1]), lo,
+                   world_ground(rd, q[0] - dx * 30, q[1] - dz * 30), world_ground(rd, q[road.n * 2 - 2] + dx * 30, q[road.n * 2 - 1] + dz * 30),
+                   world_ground(rd, q[0] - dx * 60, q[1] - dz * 60), world_ground(rd, q[road.n * 2 - 2] + dx * 60, q[road.n * 2 - 1] + dz * 60));
+        }
+        return 0;
+    }
     if (getenv("HIDE_SRC")) sim_hide_sources(atoi(getenv("HIDE_SRC")));      // leave out buildings by source tag (32768: the reconstructions)
     if (getenv("ELPIC")) {       // the Electroliner's picture for the start menu
         sim_consist(getenv("ELPIC_COACH") ? atoi(getenv("ELPIC_COACH")) : 0); sim_consist_cta(getenv("ELPIC_CTA") ? atoi(getenv("ELPIC_CTA")) : 0); sim_configure(0, 3, 1950, 157, 10.5 * 3600, 1);
@@ -472,7 +495,8 @@ int main(int argc, char** argv) {
     }
     s.lookR = 0;
     struct Cv { const char* name; double at; int dir, cam; double hour; } cvs[] = {
-        {"cv_quincy_wells_cab", 9700, -1, CAM_CAB, 11}, {"cv_quincy_wells_cab2", 9600, -1, CAM_CAB, 11},
+        {"cv_quincy_wells_cab", 9700, -1, CAM_CAB, 11}, {"cv_3778_N", 60801, 1, CAM_CAB, 11}, {"cv_3778_S", 60801, -1, CAM_CAB, 11}, {"cv_3760_N", 60500, 1, CAM_CAB, 11}, {"cv_3800_S", 61150, -1, CAM_CAB, 11},
+        {"cv_7443_N", 119700, 1, CAM_CAB, 11}, {"cv_7659_N", 123170, 1, CAM_CAB, 11}, {"cv_6925_N", 111420, 1, CAM_CAB, 11}, {"cv_quincy_wells_cab2", 9600, -1, CAM_CAB, 11},
         {"cv_randolph_wabash_cab", 9400, 1, CAM_CAB, 11},
         {"cv_888_S", 143050, -1, CAM_CAB, 11},
         {"cv_113_N", 18190, 1, CAM_CAB, 11}, {"cv_114_N", 18350, 1, CAM_CAB, 11},

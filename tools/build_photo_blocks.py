@@ -147,7 +147,7 @@ for p, w, arterial in order:
         if L < 8: continue
         mid = (a_ + b_) / 2; d_, k_ = ltree.query(mid); s_ = k_ * STEP; city = s_ < HOWARD
         d3, k3 = ltree.query(np.array([a_, mid, b_]))                      # a long piece of street may reach into the strip at one end only
-        if (k3 * STEP < S_FROM).all() or (d3 > np.where(k3 * STEP < HOWARD, 520.0, 840.0) + 60).all(): continue
+        if (k3 * STEP < S_FROM).all() or (d3 > np.array([A.reach_at(v, HOWARD) for v in k3 * STEP]) + 60).all(): continue
         if source_of(unproj(mid)[0, 0]) is None: continue
         u = (b_ - a_) / L; n = np.array([-u[1], u[0]])
         for side in (-1, 1):
@@ -170,7 +170,7 @@ for p, w, arterial in order:
                     dp = deep + ((h >> 4) % 3 - 1) * (2.0 if typ != 'house' else 1.0)
                     c = at + n * side * (front + dp / 2)
                     dd, kk = ltree.query(c)
-                    if kk * STEP < S_FROM or dd > (520.0 if kk * STEP < HOWARD else 840.0): continue
+                    if kk * STEP < S_FROM or dd > A.reach_at(kk * STEP, HOWARD): continue
                     poly = np.array([c + u * sx * wd / 2 + n * sz * dp / 2 for sx, sz in ((-1, -1), (1, -1), (1, 1), (-1, 1))]); q = samples(poly)
                     if standing.any(q) or street.any(q) or taken.any(q) or (ttree.query(q)[0] < 9.0).any(): continue
                     r = roof(unproj(q))
@@ -203,47 +203,58 @@ for a0_, a1_, src in BANDS:
         t = np.load(f).astype(np.float32) / 255.0
         cy, cx = np.mgrid[0:100, 0:100]; X = (i * A.N + (cx + 0.5) * 10) / A.N * A.T; Y = (j + 1) * A.T - (cy + 0.5) * 10 / A.N * A.T
         la, lo = A.unmerc(X, Y); xz = proj(np.column_stack([la.ravel(), lo.ravel()])); dd, kk = ltree.query(xz); ss = kk * STEP
-        ok = (t.ravel() >= 0.80 + ASK.get(src, 0.0)) & (ss >= S_FROM) & (dd <= np.where(ss < HOWARD, 520.0, 840.0)) & (ttree.query(xz)[0] >= 9.0)
+        ok = (t.ravel() >= 0.80 + ASK.get(src, 0.0)) & (ss >= S_FROM) & (dd <= np.where(ss >= HOWARD, 840.0, np.where((ss >= 12700.0) & (ss <= 14950.0), 1000.0, 520.0))) & (ttree.query(xz)[0] >= 9.0)
         idx = np.nonzero(ok)[0]
         ok[idx] = [not (beside.any([xz[q]]) or street.any([xz[q]]) or taken.any([xz[q]])) for q in idx]
         lab, nl = label(ok.reshape(100, 100))
         for b in range(1, nl + 1):
             m = (lab.ravel() == b); nc = int(m.sum())
             if nc < 3: continue
-            pts = xz[m]; c = pts.mean(0)
-            if neighbours(c) < 3: continue
+            pts = xz[m]; c = pts.mean(0); city = ss[m].mean() < HOWARD
+            # In open country a roofed patch with no dated building near is more likely trees or a yard than a
+            # house; in Chicago, built up solid by 1938, whole districts have been cleared since and have none.
+            if neighbours(c) < 3 and not (city and src == 'cook1938'): continue
             u = _su[stree.query(c)[1]]
             dk, ik = ktree.query(c)
             if dk < 90.0:                                       # square to the nearest dated building rather than to a street that may be later
                 th = kept[ik, 5]; cand_ = [np.array([math.cos(th + q_ * math.pi / 2), math.sin(th + q_ * math.pi / 2)]) for q_ in range(4)]
                 u = max(cand_, key=lambda v: float(v @ u))
             n = np.array([-u[1], u[0]]); a = (pts - c) @ u; bb = (pts - c) @ n
-            lu, ln = a.max() - a.min() + 5.9, bb.max() - bb.min() + 5.9; city = ss[m].mean() < HOWARD
+            lu, ln = a.max() - a.min() + 5.9, bb.max() - bb.min() + 5.9
             if nc * 35.0 >= 1200 and min(lu, ln) >= 26 and nc * 35.0 >= 0.6 * lu * ln:
                 cen = c + u * (a.max() + a.min()) / 2 + n * (bb.max() + bb.min()) / 2
                 large.append({'src': src, 'area': nc * 35, 'lu': round(float(lu), 1), 'ln': round(float(ln), 1), 'at': [round(float(v), 6) for v in unproj(cen)[0]],
                               'poly': [[round(float(v), 6) for v in ll] for ll in unproj(np.array([cen + u * sx * lu / 2 + n * sz * ln / 2 for sx, sz in ((-1, -1), (1, -1), (1, 1), (-1, 1))]))]})
-                continue
             typ, lev, wide, deep, gap, setback = kind_here(c, False, city)
             if ln > lu * 1.6: u, n, a, bb, lu, ln = n, -u, bb, -a, ln, lu                      # a row running away from the street: split it that way
-            nlots = max(1, int(round(lu / (wide + gap)))); slot = lu / nlots
-            for q_ in range(nlots):
-                sub = (a >= a.min() - 3 + q_ * slot) & (a < a.min() - 3 + (q_ + 1) * slot + 0.01)
-                if sub.sum() < 2 and nlots > 1: continue
-                cc = c + u * a[sub].mean() + n * bb[sub].mean()
-                wd0 = float(min(wide, slot - min(gap, 1.0), a[sub].max() - a[sub].min() + 5.0)); dp0 = float(np.clip(bb[sub].max() - bb[sub].min() + 5.0, 6.0, deep + 4.0))
-                for k_ in (1.0, 0.8, 0.62):
-                    wd, dp = max(5.5, wd0 * k_), max(6.0, dp0 * k_)
-                    if max(wd, dp) > 4.0 * min(wd, dp): continue             # no slivers
-                    poly = np.array([cc + u * sx * wd / 2 + n * sz * dp / 2 for sx, sz in ((-1, -1), (1, -1), (1, 1), (-1, 1))]); q = samples(poly)
-                    if standing.any(q) or street.any(q) or taken.any(q) or (ttree.query(q)[0] < 9.0).any(): continue
-                    r = roof(unproj(q))
-                    if np.isnan(r).any() or r.mean() < ROOFED + 0.04 + ASK.get(src, 0.0): continue
-                    taken.poly(poly, grow=0.5); ar = wd * dp
-                    # small patches off the street are the alley's garages and sheds; middling ones rear cottages
-                    t2, l2 = ('garage', 1) if ar < 60 else ('house', 1 if ar < 85 else 2) if ar < 120 else (typ if typ != 'store' else 'flat', int(min(lev, 3)))
-                    out.append({'type': t2, 'levels': l2, 'src': src, 'pass': 2, 'poly': [[round(float(v), 6) for v in ll] for ll in unproj(poly)]})
-                    break
+            # The patch is covered with buildings of the neighbourhood's kind, side by side along it and in
+            # rows across it (a block's interior of rear houses; a cleared district's rows), each kept only
+            # where the photograph shows roof under it and nothing else stands.
+            pu = wide + gap; pn = deep + 5.0; small = nc < 8
+            nu = max(1, int(round(lu / pu))); nn_ = 1 if small else max(1, int(round(ln / pn)))
+            for qn in range(nn_):
+                for q_ in range(nu):
+                    if small:
+                        slot = lu / nu; sub = (a >= a.min() - 3 + q_ * slot) & (a < a.min() - 3 + (q_ + 1) * slot + 0.01)
+                        if sub.sum() < 2 and nu > 1: continue
+                        cc = c + u * a[sub].mean() + n * bb[sub].mean()
+                        wd0 = float(min(wide, slot - min(gap, 1.0), a[sub].max() - a[sub].min() + 5.0)); dp0 = float(np.clip(bb[sub].max() - bb[sub].min() + 5.0, 6.0, deep + 4.0))
+                    else:
+                        cc = c + u * (a.min() - 2.9 + (q_ + 0.5) * lu / nu) + n * (bb.min() - 2.9 + (qn + 0.5) * ln / nn_)
+                        if np.abs(pts - cc).max(1).min() > 6.0: continue                      # no roofed cell under this place
+                        wd0 = float(min(wide, lu / nu - min(gap, 1.0))); dp0 = float(min(deep, ln / nn_ - 3.0))
+                    for k_ in (1.0, 0.8, 0.62):
+                        wd, dp = max(5.5, wd0 * k_), max(6.0, dp0 * k_)
+                        if max(wd, dp) > 4.0 * min(wd, dp): continue             # no slivers
+                        poly = np.array([cc + u * sx * wd / 2 + n * sz * dp / 2 for sx, sz in ((-1, -1), (1, -1), (1, 1), (-1, 1))]); q = samples(poly)
+                        if standing.any(q) or street.any(q) or taken.any(q) or (ttree.query(q)[0] < 9.0).any(): continue
+                        r = roof(unproj(q))
+                        if np.isnan(r).any() or r.mean() < ROOFED + 0.04 + ASK.get(src, 0.0): continue
+                        taken.poly(poly, grow=0.5); ar = wd * dp
+                        # small patches off the street are the alley's garages and sheds; middling ones rear cottages
+                        t2, l2 = ('garage', 1) if ar < 60 else ('house', 1 if ar < 85 else 2) if ar < 120 else (typ if typ != 'store' else 'flat', int(min(lev, 3)))
+                        out.append({'type': t2, 'levels': l2, 'src': src, 'pass': 2, 'poly': [[round(float(v), 6) for v in ll] for ll in unproj(poly)]})
+                        break
 print('second pass, roofed patches off the street lots: %d more stand-ins; patches the size of a factory or school, listed for the eye: %d' % (len(out) - n_street, len(large)), flush=True)
 json.dump(large, open(os.path.join(A.AIR, 'large_roofs.json'), 'w'))
 
