@@ -16,7 +16,8 @@ struct CtaTrain { bool live; int dir, cars, pattern, next, line; double s, v, dw
 // distance along the route and which track (0 ours, 1 the one beside it, 2 and 3 the middle
 // pair, 4 the southbound line round the Loop; -1 none of them).
 struct CtaPathPt { float x, y, z, s, v; signed char col; };
-struct CtaPath { const char* name; const CtaPathPt* pt; int n; float step; const float* stops; int nstops, cars; float loop; };     // stops: the middle of each platform, along the course; loop: a circuit's length (0: not one)
+struct CtaPath { const char* name; const CtaPathPt* pt; int n; float step; const float* stops; int nstops, cars; float loop, turn; };     // turn: where a shuttle's train reverses in its pocket track, along the course (0: nowhere)
+//     // stops: the middle of each platform, along the course; loop: a circuit's length (0: not one)
 extern const CtaPath CTA_PATHS[]; extern const int CTA_NPATHS;
 const int CTA_MAX_PATHS = 8;
 struct Cta {

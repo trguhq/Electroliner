@@ -183,10 +183,39 @@ def north_water(N, env):
           % (where[0][0], where[0][1], where[1][0], where[1][1], len(out[0][0]) * PITCH))
     return out, {'leaves_s': where[0][0], 'end': list(unproj(out[0][0][-1]))}
 
+def shuttle_branch(B, env, name):
+    """A branch worked as a shuttle from a pocket track beside the main line at Indiana Avenue: the pocket track runs beside
+    ours to where our tracks turn away, and on along the branch as its north track; the south track leaves it beyond."""
+    line, tracks, tan, right, rail_y, STEP, PITCH, proj, unproj, ground = (env[k] for k in ('line', 'tracks', 'tan', 'right', 'rail_y', 'STEP', 'PITCH', 'proj', 'unproj', 'ground'))
+    from scipy.spatial import cKDTree
+    n4 = int(4500 / STEP); lon = np.array([unproj(p)[1] for p in line[:n4]]); lat = np.array([unproj(p)[0] for p in line[:n4]])
+    on40 = (lat > 41.8215) & (lat < 41.8221)                                     # along 40th Street
+    k = int(np.argmin(np.where(on40, np.abs(lon - B['pocket_lon']), 1e9)))
+    off = 3.9 if B['pocket_side'].startswith('north') else float(tracks[k, 3]) - 3.9
+    P0 = line[k] + right[k] * off
+    verts = [P0] + [np.array(proj(la, lo)) + np.array([0.0, -1.95]) for la, lo in B['centre']]      # the north track: 1.95 m north of the middle of the two
+    A = _resample(_rounded(verts, [120.0] * (len(verts) - 2)), PITCH); A[0] = P0
+    d, _ = cKDTree(line).query(A); far = np.nonzero(d > 1480)[0]
+    if len(far): A = A[:far[0]]
+    level = float(rail_y[k]); g = ground(A); g = np.where(np.isnan(g), level - 6.0, g)
+    def run(q, gq, joined, edist):
+        steel = ((level - gq) > 2.5).astype(int)
+        return [q, np.full(len(q), level), steel, np.ones(len(q)), joined, [2, 2], edist]
+    out = [run(A, g, [False, False], [0.0, 9999.0])]
+    i0 = int(110 / PITCH); i1 = i0 + 5
+    t = np.gradient(A, axis=0); t /= np.maximum(np.linalg.norm(t, axis=1), 1e-9)[:, None]
+    nrm = np.stack([-t[:, 1], t[:, 0]], 1); nrm *= np.sign(nrm[:, 1:2] + 1e-12)      # towards the south
+    Bq = np.vstack([A[i0:i0 + 1], A[i1:] + nrm[i1:] * 3.9])
+    out.append(run(Bq, np.concatenate([g[i0:i0 + 1], g[i1:]]), [True, False], [0.0, 9999.0]))
+    print('old L, %s: pocket beside the main line at s = %.0f, %.0f m of double track to the edge of the model, %d%% on steel' % (name, k * STEP, len(A) * PITCH, 100 * out[0][2].mean()))
+    east = B['towards'] == 'east'
+    return out, {'pocket': list(unproj(A[0])), 'north_far': list(unproj(A[-6])), 'south_far': list(unproj(Bq[-6])), 'towards': B['towards']}
+
 def add(runs, env):
     D = json.load(open(os.path.join(env['ROOT'], 'data/old_l_1950.json')))
     new, info = metropolitan(runs, D['metropolitan'], env)
     new2, info2 = congress(D['congress'], env)
     new3, info3 = north_water(D['north_water'], env)
-    json.dump({'metropolitan': info, 'congress': info2, 'north_water': info3}, open(os.path.join(env['ROOT'], 'build/old_l.json'), 'w'), indent=1)
-    return new + new2 + new3
+    new4, info4 = shuttle_branch(D['kenwood'], env, 'Kenwood'); new5, info5 = shuttle_branch(D['stock_yards'], env, 'Stock Yards')
+    json.dump({'metropolitan': info, 'congress': info2, 'north_water': info3, 'kenwood': info4, 'stock_yards': info5}, open(os.path.join(env['ROOT'], 'build/old_l.json'), 'w'), indent=1)
+    return new + new2 + new3 + new4 + new5

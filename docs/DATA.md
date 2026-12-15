@@ -1437,3 +1437,30 @@ Chicago corrected to April 1950, which draws the 'L' tracks to scale.
 Still to draw: the Kenwood and Stock Yards branches (courses are in the research); the Wells
 Street Terminal's other two stubs, its platforms and the Chicago Aurora & Elgin's trains; the
 stations on the old lines; the Market Street stub is not wanted (taken down in 1948).
+
+## Old 'L' lines, third part: the Kenwood and Stock Yards shuttles (0.1.80)
+
+Both branches left the South Side main line at Indiana Avenue, where it runs east and west along
+40th Street, and both were worked as shuttles from pocket tracks there in 1950
+(`docs/OLD_L_1950.md`, sections 2 and 3).
+
+- **Kenwood:** a pocket track 3.9 m north of our northbound track from 2,200 m, straight on east
+  where our tracks turn south, then the branch's north track along the course traced in the
+  research; the south track leaves it 110 m out. Drawn for 1.7 km, to the edge of the model
+  near Lake Park Avenue.
+- **Stock Yards:** a pocket track 3.9 m south of our southbound track from 2,325 m, straight on
+  west where our tracks turn north, then along the line of 40th Street to about Union Avenue
+  (1.7 km), where the model ends; the turn south into the yards and the loop are beyond it.
+- **Trains:** one two-car train on each, running in along the branch, standing 45 s in the pocket
+  while the motorman changes ends, and out again (`turn` in a course, `src/cta.h`; the cars stay
+  where they stand and the course leads back out over the same rails).
+- Ground heights for the side-track builder now reach south of 16th Street (`dem_south5`), so
+  about 6 km of railroad track that the map extracts already held between 16th and 18th Streets
+  is drawn as well.
+
+ASSUMED or simplified: both branches at the main line's rail level throughout, on steel where
+that is more than 2.5 m above today's ground and otherwise on the ground as it now is (the
+Kenwood's embankment survives and is in the elevation data; its concrete walls, street bridges
+and the freight track beside it are not drawn); the pocket tracks' places beside the platforms;
+no connection from either pocket to the main line; no stations on the branches (there is no
+Indiana station in the model either); one train per shuttle and how often it runs.

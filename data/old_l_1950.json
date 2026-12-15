@@ -2,17 +2,57 @@
   "about": "Elevated lines that stood in 1950 and have since been taken down, where they came within the model. Places are from docs/OLD_L_1950.md (scaled off the Sanborn atlas of Chicago corrected to April 1950, checked against the 1938-39 Cook County air photographs) and today's street grid; services and dates are in docs/CTA_ROUTES_1950.md. What is ASSUMED is said in docs/DATA.md. tools/old_l.py turns this into track.",
   "metropolitan": {
     "name": "Metropolitan main line and its Loop connection",
-    "tower8": [41.87686, -87.63373],
-    "probe_van_buren": [41.87686, -87.63300],
-    "probe_wells": [41.87760, -87.63373],
+    "tower8": [
+      41.87686,
+      -87.63373
+    ],
+    "probe_van_buren": [
+      41.87686,
+      -87.633
+    ],
+    "probe_wells": [
+      41.8776,
+      -87.63373
+    ],
     "curve_radius": 27.4,
     "market_street_lon": -87.63672,
     "main_line_lat": 41.87757,
-    "main_line": [[41.87757, -87.63745], [41.87748, -87.63780], [41.87732, -87.63980], [41.87732, -87.64120], [41.87750, -87.64280], [41.87750, -87.64600]],
-    "west_end_lon": -87.64520,
-    "terminal_end_lon": -87.63400,
-    "river_lon": [-87.63850, -87.63690],
-    "crossover_west_of_curve": [14.0, 52.0]
+    "main_line": [
+      [
+        41.87757,
+        -87.63745
+      ],
+      [
+        41.87748,
+        -87.6378
+      ],
+      [
+        41.87732,
+        -87.6398
+      ],
+      [
+        41.87732,
+        -87.6412
+      ],
+      [
+        41.8775,
+        -87.6428
+      ],
+      [
+        41.8775,
+        -87.646
+      ]
+    ],
+    "west_end_lon": -87.6452,
+    "terminal_end_lon": -87.634,
+    "river_lon": [
+      -87.6385,
+      -87.6369
+    ],
+    "crossover_west_of_curve": [
+      14.0,
+      52.0
+    ]
   },
   "congress": {
     "name": "Congress stub (the South Side Rapid Transit's first terminal; the North Shore's baggage station in 1950)",
@@ -21,9 +61,141 @@
   },
   "north_water": {
     "name": "North Water Street stub (no scheduled trains after 31 July 1949; stood until 1963)",
-    "lat": 41.88850,
-    "end_lon": -87.63130,
+    "lat": 41.8885,
+    "end_lon": -87.6313,
     "radius": 27.4,
     "tracks_apart": 3.9
+  },
+  "kenwood": {
+    "name": "Kenwood branch: a shuttle between Indiana Avenue and 42nd Place in 1950",
+    "pocket_lon": -87.6207,
+    "pocket_side": "north of our track",
+    "towards": "east",
+    "centre": [
+      [
+        41.82192,
+        -87.6191
+      ],
+      [
+        41.82197,
+        -87.61838
+      ],
+      [
+        41.82199,
+        -87.61731
+      ],
+      [
+        41.822,
+        -87.61658
+      ],
+      [
+        41.82203,
+        -87.6156
+      ],
+      [
+        41.82206,
+        -87.61317
+      ],
+      [
+        41.82206,
+        -87.61178
+      ],
+      [
+        41.82197,
+        -87.61108
+      ],
+      [
+        41.8218,
+        -87.61055
+      ],
+      [
+        41.82156,
+        -87.6101
+      ],
+      [
+        41.82123,
+        -87.60966
+      ],
+      [
+        41.82083,
+        -87.60927
+      ],
+      [
+        41.82046,
+        -87.60882
+      ],
+      [
+        41.82016,
+        -87.60826
+      ],
+      [
+        41.82,
+        -87.60774
+      ],
+      [
+        41.81994,
+        -87.60736
+      ],
+      [
+        41.81991,
+        -87.60692
+      ],
+      [
+        41.81991,
+        -87.60502
+      ],
+      [
+        41.81992,
+        -87.60428
+      ],
+      [
+        41.81996,
+        -87.60271
+      ],
+      [
+        41.81996,
+        -87.60095
+      ]
+    ]
+  },
+  "stock_yards": {
+    "name": "Stock Yards branch: a shuttle between Indiana Avenue and the Packingtown loop in 1950",
+    "pocket_lon": -87.6222,
+    "pocket_side": "south of the southbound track",
+    "towards": "west",
+    "centre": [
+      [
+        41.82176,
+        -87.6264
+      ],
+      [
+        41.82187,
+        -87.6281
+      ],
+      [
+        41.82188,
+        -87.6295
+      ],
+      [
+        41.82182,
+        -87.6345
+      ],
+      [
+        41.8218,
+        -87.6385
+      ],
+      [
+        41.82167,
+        -87.64003
+      ],
+      [
+        41.82166,
+        -87.64199
+      ],
+      [
+        41.82164,
+        -87.64321
+      ]
+    ]
   }
 }

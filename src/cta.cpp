@@ -388,6 +388,7 @@ static void spawn_path(Cta& c, const RouteData& rd, int p, double clock, int wee
         const CtaTrain& o = c.trains[j];
         if (!o.live) continue;
         if (o.line == p + 1 && o.s - tlen(o) < len + 60) return;
+        if (o.line == p + 1 && P.turn > 0) return;                    // a shuttle is one train, out and back
         if (o.line == p + 1 && P.loop > 0 && o.s > P.loop - 60) return;      // (a circuit's last yards are its first again)
         for (int k = 0; k * P.step < len + 120 && k < P.n; k++) {
             const CtaPathPt& a = P.pt[k];
@@ -414,6 +415,9 @@ static void step_path(Cta& c, const RouteData& rd, int i, double dt) {
     int k0 = (int)(t.s / P.step); if (k0 > P.n - 1) k0 = P.n - 1;
     while (t.next < P.nstops && P.stops[t.next] + len / 2 < t.s - 1) t.next++;
     bool more = t.next < P.nstops; double stopAt = more ? P.stops[t.next] + len / 2 : 0;
+    // a shuttle runs to the end of its pocket track and comes back: there the motorman changes ends
+    bool turning = P.turn > 0 && t.s <= P.turn + 0.5 && (!more || P.turn < stopAt);
+    if (turning) { more = true; stopAt = P.turn; }
     double left = 1e9; bool hurry = false, blocked = false;
     V3 head = path_at(P, t.s);
     for (int j = 0; j < CTA_MAX_TRAINS; j++) {
@@ -473,7 +477,11 @@ static void step_path(Cta& c, const RouteData& rd, int i, double dt) {
     if (t.v < vmax) t.v = m_min(vmax, t.v + ACCEL * (hurry ? 1.6 : 1.0) * dt); else t.v = m_max(vmax, t.v - BRAKE * 1.3 * dt);
     t.s += t.v * dt;
     if (blocked && t.v < 0.05) t.held += dt; else if (t.held > 110 || !blocked) t.held = 0;
-    if (more && !hurry && stopAt - t.s < 0.5) { t.v = 0; t.dwell = DWELL; t.next++; }
+    if (more && !hurry && stopAt - t.s < 0.5) {
+        t.v = 0; t.dwell = DWELL;
+        if (turning) { t.s = P.turn + len + 0.6; t.dwell = 45; }      // (what was its rear is its front: the same cars on the same rails, the course now leading back out)
+        else t.next++;
+    }
     if (P.loop > 0) {
         if (t.s > P.loop + len + 12) {                                // round again, unless it can go unseen
             if (c.rolling || c.pcol < 0 || flat(c.pat, head) > 550) t.live = false;
