@@ -81,13 +81,13 @@ const double FORM_DROP = 0.55;                              // top of rail down 
 static double street_weight(double s) { return m_clamp((s - ROUTE_STREET0 + 60) / 120, 0, 1); }
 static double form_drop(double s) { double k = street_weight(s); return FORM_DROP * (1 - k) + 0.24 * k; }
 // Milwaukee, about 1950: where the two tracks lay in the middle of a street, and how wide it was.
-// From Harrison Avenue up South 5th Street to Greenfield Avenue (brick, about 46 ft kerb to kerb,
+// From Harrison Avenue up South 5th Street to Greenfield Avenue (brick, about 48 ft kerb to kerb,
 // parking at both kerbs); a block of private right-of-way across to South 6th Street at Scott
 // Street (ballasted: not a street run); 6th Street to the viaduct (asphalt, the tracks in a
 // concrete strip, about 51 ft); and the 6th Street viaduct (concrete, four lanes, the tracks in
 // the inner two). Sources and what is ASSUMED: docs/DATA.md, "Milwaukee: track in the street".
 struct StreetRun { double a, b, half; int pave; };        // metres beyond ROUTE_STREET0; half the width kerb to kerb; 0 brick, 1 asphalt, 2 the viaduct
-static const StreetRun STREET_RUNS[] = {{-20, 2215, 7.0, 0}, {2500, 3355, 7.8, 1}, {3355, 4115, 6.2, 2}};
+static const StreetRun STREET_RUNS[] = {{-20, 2215, 7.3, 0}, {2500, 3355, 7.8, 1}, {3355, 4115, 6.2, 2}};
 static const double STREET_LINK_A = 2215, STREET_LINK_B = 2500;      // the private right-of-way between them
 static const StreetRun* street_run(double s) {
     double d = s - ROUTE_STREET0;
@@ -1802,9 +1802,9 @@ static void street_abutments(MeshBuilder& mb, const World& w, int idx, V3 anchor
     }
 }
 
-// A vehicle driving along a street the track lies in keeps to its own side of the tracks: on South
-// 5th Street in the track lane (there was no other: the kerbs were parked up), as far out of it as
-// the parked cars allow; on South 6th Street and the viaduct in the lane outside the track.
+// A vehicle driving along a street the track lies in keeps to its own side of the tracks, between
+// the track and the cars at the kerb (on South 5th Street there was barely room: traffic really
+// used the track lane and gave way to the trains; here it keeps just clear of them).
 // pos: where the street's map centre line would put it; fwd: the way it is going.
 bool world_street_lane(const RouteData& rd, V3& pos, V3 fwd, double halfWidth) {
     double s, lat; route_locate(rd, pos.x, pos.z, s, lat);
@@ -1813,7 +1813,8 @@ bool world_street_lane(const RouteData& rd, V3& pos, V3 fwd, double halfWidth) {
     Frame f = route_frame(rd, s);
     double along = fwd.x * f.t.x + fwd.z * f.t.z, c = lat_street(rd, s);
     if (m_abs(along) < 0.9 || m_abs(lat - c) > sr->half + 1.5) return false;          // crossing it, or on another street
-    double off = sr->pave == 0 ? sr->half - 2.25 - halfWidth : TRACK_SPACING / 2 + 1.55 + halfWidth;
+    // clear of a train on the track (its side is 1.4 m from the track's centre) and of the cars at the kerb
+    double off = TRACK_SPACING / 2 + (sr->pave == 0 ? 1.42 : 1.55) + halfWidth;
     pos = f.p + f.r * (c + (along > 0 ? off : -off)) + f.u * -0.015;
     return true;
 }

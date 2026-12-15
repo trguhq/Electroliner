@@ -305,6 +305,9 @@ Traffic* traffic_create(const World& w) {
             int a = p.first + k - 1, b = p.first + k;
             double sm = (t->s[a] + t->s[b]) * 0.5, mid = (route_left(rd, sm)) * 0.5;
             if ((lat[a] - mid) * (lat[b] - mid) > 0 || m_abs(t->s[a] - t->s[b]) > 40) continue;
+            // a street that runs along the track (Milwaukee: the track lies in it) and whose mapped line
+            // wanders across the middle of the tracks does not cross them: nobody waits there
+            if (m_abs(t->s[a] - t->s[b]) > 0.6 * (t->cum[b] - t->cum[a])) continue;
             double rail = route_frame(rd, sm).p.y;
             if (m_abs((t->h[a] + t->h[b]) * 0.5 - rail) > 1.5) continue;              // over or under it on a bridge
             bool gated = false;

@@ -984,7 +984,7 @@ it are drawn as one piece (`build_street` in `src/world.cpp`); today's map's Sou
 
 | stretch | from Harrison Avenue | kerb to kerb | paving | notes |
 |---|---|---|---|---|
-| South 5th Street, Harrison to Greenfield | 0 - 2,215 m | 14.0 m (46 ft) | brick, red-brown | parking at both kerbs |
+| South 5th Street, Harrison to Greenfield | 0 - 2,215 m | 14.6 m (48 ft) | brick, red-brown | parking at both kerbs |
 | private right-of-way, 5th at Greenfield to 6th at Scott | 2,215 - 2,500 m | - | ballast | the line's own pole line |
 | South 6th Street, Scott to the viaduct | 2,500 - 3,355 m | 15.6 m (51 ft) | asphalt, the tracks in a concrete strip | parking, a lane outside each track |
 | 6th Street viaduct | 3,355 - 4,115 m | 12.4 m (four lanes) | concrete | tracks in the inner two lanes, a walk and parapet each side |
@@ -1048,3 +1048,8 @@ and do not yet keep clear of a train in the street.
   They followed the map's centre line before, which put some in the oncoming track's lane. They
   still do not wait for a train or get out of its way.
 - On 6th Street there are two strips outside each track: the lane, and the kerb's parking.
+- Vehicles "stuck on the tracks": a street running along the track whose mapped centre line
+  wanders across the middle of the tracks was taken to cross them there, and its traffic halted
+  at each such place whenever a train was near. Such places no longer count as crossings. South
+  5th Street is drawn 48 ft wide (the top of the researched 44-48 ft) so that a moving car fits
+  between a train and the cars at the kerb.
