@@ -1,14 +1,14 @@
 #include "train.h"
 
 // The train being driven: figures and their sources in train.h and docs/REFERENCES.md, "Speeds".
-static TrainSpec SPEC = {TRAIN_MASS, 10, 0.55, 3, BALANCE_SPEED, BASE_SPEED, ACCEL_MAX, BRAKE_SERVICE, BRAKE_EMERGENCY, TOP_SPEED};
+static TrainSpec SPEC = {TRAIN_MASS, 10, 0.55, 3, BALANCE_SPEED, BASE_SPEED, ACCEL_MAX, BRAKE_SERVICE, BRAKE_EMERGENCY, TOP_SPEED, 0};
 const TrainSpec& train_spec() { return SPEC; }
-void train_use(int kind, int cars) {
+void train_use(int kind, int cars, bool fieldShunts) {
     if (kind == TRAIN_COACHES)        // standard steel coaches: about 51 t each, loaded
-        SPEC = {COACH_MASS * cars, 4 * cars, 1.0, (double)(cars - 1), COACH_BALANCE[cars < 1 ? 0 : cars > 6 ? 5 : cars - 1], COACH_BASE, COACH_ACCEL, COACH_BRAKE, COACH_EMERGENCY, COACH_TOP};
+        SPEC = {COACH_MASS * cars, 4 * cars, 1.0, (double)(cars - 1), COACH_BALANCE[cars < 1 ? 0 : cars > 6 ? 5 : cars - 1], COACH_BASE, COACH_ACCEL, COACH_BRAKE, COACH_EMERGENCY, COACH_TOP, 0};
     else if (kind == TRAIN_CTA)       // 4000-series 'L' cars
-        SPEC = {CTA_MASS * cars, 4 * cars, 1.0, (double)(cars - 1), CTA_BALANCE, CTA_BASE, CTA_ACCEL, CTA_BRAKE, CTA_EMERGENCY, CTA_TOP};
-    else SPEC = {TRAIN_MASS, 10, 0.55, 3, BALANCE_SPEED, BASE_SPEED, ACCEL_MAX, BRAKE_SERVICE, BRAKE_EMERGENCY, TOP_SPEED};
+        SPEC = {CTA_MASS * cars, 4 * cars, 1.0, (double)(cars - 1), CTA_BALANCE, CTA_BASE, CTA_ACCEL, CTA_BRAKE, CTA_EMERGENCY, CTA_TOP, 0};
+    else SPEC = {TRAIN_MASS, 10, 0.55, 3, BALANCE_SPEED, BASE_SPEED, ACCEL_MAX, BRAKE_SERVICE, BRAKE_EMERGENCY, TOP_SPEED, fieldShunts ? SHUNT_BALANCE : 0};
 }
 
 // Davis-type resistance. ASSUMED coefficients: 1.3 lb/ton + 29 lb/axle journal and
@@ -31,7 +31,16 @@ double train_tractive(double v, double lever) {
     v = m_abs(v);
     if (v <= SPEC.base) return lever * start_effort();
     double n = m_log(start_effort() / train_resistance(SPEC.balance)) / m_log(SPEC.balance / SPEC.base);
-    return lever * start_effort() * m_exp(-n * m_log(v / SPEC.base));
+    double e = start_effort() * m_exp(-n * m_log(v / SPEC.base));
+    if (SPEC.shunted > 0) {
+        // Field shunting weakens the motors' fields on the last notch: nothing changes at low speed,
+        // and from about 45 mph the effort falls away more slowly, to meet resistance at the higher
+        // balancing speed (ASSUMED where it comes in: by 60 mph it is fully in).
+        double n2 = m_log(start_effort() / train_resistance(SPEC.shunted)) / m_log(SPEC.shunted / SPEC.base);
+        double e2 = start_effort() * m_exp(-n2 * m_log(v / SPEC.base)), w = m_clamp((v - 45 * 0.44704) / (15 * 0.44704), 0, 1);
+        e += (e2 - e) * w;
+    }
+    return lever * e;
 }
 
 Frame train_frame(const Train& t, const RouteData& rd, double behind) {

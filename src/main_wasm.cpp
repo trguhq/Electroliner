@@ -5,6 +5,7 @@ extern "C" {
 EXPORT(el_init) void el_init() { sim_init(); }
 EXPORT(el_configure) void el_configure(int from, int to, int year, int day, double clock, double dst) { sim_configure(from, to, year, day, clock, dst); sim_reset_camera(); }
 EXPORT(el_other_trains) void el_other_trains(int on) { sim_other_trains(on != 0); }
+EXPORT(el_field_shunts) void el_field_shunts(int on) { sim_field_shunts(on != 0); }
 EXPORT(el_hide_sources) void el_hide_sources(int mask) { sim_hide_sources(mask); }
 EXPORT(el_player_train) void el_player_train(int no) { sim_player_train(no); }
 EXPORT(el_consist) void el_consist(int cars) { sim_consist(cars); }

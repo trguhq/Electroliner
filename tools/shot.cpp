@@ -441,8 +441,8 @@ int main(int argc, char** argv) {
             for (double x = 40; x < L - 40; x += 20) { double l = sim_limit_at(x, dir); if (l != last) { if (l > 1e8) printf(" %.2f:none", x / 1609.344); else printf(" %.2f:%.0f", x / 1609.344, l / 0.44704); last = l; } }
             printf("\n");
         }
-        for (int kind = 0; kind < 3; kind++) {
-            train_use(kind, kind == 2 ? 6 : 4); Train t = {}; t.lever = 1; double v = 0, tm = 0, t30 = 0, t60 = 0;
+        for (int kind = 0; kind < 4; kind++) {
+            if (kind < 3) train_use(kind, kind == 2 ? 6 : 4); else train_use(0, 0, true);      /* 3: the Electroliner with its field shunts */ Train t = {}; t.lever = 1; double v = 0, tm = 0, t30 = 0, t60 = 0;
             for (; tm < 900; tm += 0.05) { double a = (train_tractive(v, 1) - train_resistance(v)) / (train_spec().mass * ROT_INERTIA); v += a * 0.05; if (!t30 && v > 30 * 0.44704) t30 = tm; if (!t60 && v > 60 * 0.44704) t60 = tm; }
             printf("kind %d: level balance %.1f mph (cap %.0f), 0-30 in %.0f s, 0-60 in %.0f s, base speed %.0f mph, peak %.0f kW\n", kind, v / 0.44704, train_spec().top / 0.44704, t30, t60, train_base_speed() / 0.44704, train_tractive(train_base_speed(), 1) * train_base_speed() / 1e3);
         }

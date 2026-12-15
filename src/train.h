@@ -17,6 +17,7 @@ const double TRUCK_POS[TRAIN_TRUCKS] = {3.60, 13.50, 23.675, 33.85, 43.75};
 // Legend" (Trains, November 1982: the railroad's own tests of 1945 and a timed run of 1960), CERA
 // Bulletin 107, and for the 'L' cars Electric Railway Journal (1926) and CERA's "Chicago's Rapid Transit".
 const double BALANCE_SPEED = 85 * 0.44704;  // SOURCE Horachek: 78 mph at 550 V with a full load, "a respectable 85" once the feeders held 600-650 V. No field shunts (fitted and taken off again in December 1950)
+const double SHUNT_BALANCE = 105 * 0.44704; // SOURCE CERA B-107: "about 105 mph was expected with field shunts" (Horachek: 95); on the test of 21 December 1950 the train ran 105 over the Kenosha interlocking
 const double TOP_SPEED = 112 * 0.44704;     // SOURCE Horachek: "free-wheeled at better than 111 mph" downhill on the test of 21 December 1950; nothing faster is let happen
 const double BASE_SPEED = 38 * 0.44704;     // ASSUMED: full effort held to here, so that 60 mph comes in about 65 s (the 1960 log: 43 mph in 30 s, 60 in a minute, by a speedometer reading high)
 const double ACCEL_MAX = 0.60;              // SOURCE Horachek: 1.2 mph/s measured in 1945; the 1960 log implies about 1.4. Taken as 1.3
@@ -59,9 +60,10 @@ struct TrainSpec {
     double accel;           // m/s2 starting
     double brake, emergency;// m/s2
     double top;             // m/s: the most it is let run (motors, gearing); downhill it goes no faster
+    double shunted;         // m/s, or 0: the balancing speed with the motors' fields shunted (weak field at speed)
 };
 const TrainSpec& train_spec();
-void train_use(int kind, int cars);
+void train_use(int kind, int cars, bool fieldShunts = false);      // fieldShunts: the Electroliner as on the test of 21 December 1950
 double train_resistance(double v);                  // N, level tangent track
 double train_base_speed();                          // m/s: full starting effort is held up to here
 double train_tractive(double v, double lever);      // N

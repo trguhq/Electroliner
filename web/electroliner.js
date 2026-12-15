@@ -403,6 +403,7 @@ const VQ = '?v=' + (new URL(document.currentScript.src).searchParams.get('v') ||
   $('runmapc').addEventListener('pointerup', () => { rmap.drag = null; });
   addEventListener('resize', drawRunMap);
   const refresh = () => {
+    $('shuntrow').style.display = menu.kind && menu.kind.id === 'electroliner' ? '' : 'none';      // only the Electroliner had them
     $('from').value = menu.from; $('to').value = menu.to;
     const ready = menu.from >= 0 && menu.to >= 0;
     const sc = menu.train, why = sc ? runsOn(sc, when()) : '';
@@ -442,6 +443,7 @@ const VQ = '?v=' + (new URL(document.currentScript.src).searchParams.get('v') ||
     const t = when();
     wasm.el_other_trains(menu.train ? 1 : 0); if (wasm.el_player_train) wasm.el_player_train(menu.train ? menu.train.tr.no : 0);
     if (wasm.el_consist_cta) wasm.el_consist_cta(menu.kind.ctaCars ? menu.kind.ctaCars(menu.train && menu.train.tr) : 0);
+    if (wasm.el_field_shunts) wasm.el_field_shunts(menu.kind.id === 'electroliner' && $('shunts').checked ? 1 : 0);
     if (wasm.el_consist) wasm.el_consist(menu.kind.cars(menu.train && menu.train.tr));      // other trains keep their service on scheduled runs; a free run has the line to itself
     wasm.el_configure(menu.from, menu.to, t.y, t.doy, t.seconds, t.zone.dst); if (resetLook) resetLook();
     const cfg = [menu.from, menu.to, t.y, t.doy, t.seconds, t.zone.dst];

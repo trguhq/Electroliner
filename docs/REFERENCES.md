@@ -283,6 +283,12 @@ at once (the train had nearly overrun crossing protection). So in 1950 service t
 built: this is what is modelled; nothing lets one exceed 112 mph. No primary source gives a
 90 mph company limit: the timetable has no maximum speed at all.
 
+**Field shunts, as an option.** The start screen has a switch for the Electroliner, off by
+default: with it the train balances at 105 mph on the level (CERA's expected figure, which the
+test's 105 mph over the Kenosha interlocking bears out; Horachek gives 95 as the expectation).
+Nothing changes below about 45 mph; from there the effort falls away more slowly (ASSUMED: where
+the shunting comes in, and the curve's shape). The cap of 112 mph still holds.
+
 **Speed restrictions** (`ZONES` and `SPOTS`, `src/sim.cpp`; shown on the HUD with the next one
 ahead; the speed turns red and "OVER SPEED" shows more than 1 mph over; nothing enforces it)
 

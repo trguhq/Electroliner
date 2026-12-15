@@ -67,6 +67,7 @@ struct Sim {
     bool camCustom;                 // tools: eye and target given along the train, to the right of it, and above the rail
     double camS, camR, camH, lookS, lookH, lookR;     // lookR: the target this far to the right of the track
     float hud[HUD_COUNT];
+    bool fieldShunts;               // the Electroliner's field shunts connected
     double limitClock;              // until the speed limits are worked out again
 };
 extern "C" {
@@ -77,6 +78,7 @@ void sim_key(int key, int down);
 void sim_other_trains(bool on);
 void sim_hide_sources(int mask);            // leave out buildings carrying any of these source tags (scene.h, SRC_*); 0 shows all
 void sim_player_train(int no);
+void sim_field_shunts(bool on);  // the Electroliner as on the test of 21 December 1950: field shunts connected (105 mph on the level)
 void sim_consist_cta(int cars);  // what the player drives: a CTA train of that many 4000-series cars (0: not)
 Placement cta_player_car(const RouteData& rd, int car, int* type);       // the player's CTA car `car`, counted from the front
 void sim_consist(int cars);      // what the player drives: 0 the Electroliner, 2-6 a train of that many steel coaches (set before sim_configure)
