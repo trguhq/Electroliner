@@ -1167,30 +1167,39 @@ bridges between 12.9 and 16.7 mi. Most are the southbound track over the ends of
 where the abutment's slope lies under it; under our own track at the Howard Street bridge
 (s = 26860) the ground is only 2.4 m down, which is a real fault in the ground there.
 
-### Junctions: the map's tracks moved onto ours (0.1.70)
+### Junctions: straight tracks run straight (0.1.70, corrected in 0.1.71)
 
-Our line is not the map's line (it is smoothed, its curves eased, its four tracks spaced out), so
-beside the map's version of the very same tracks it lies up to 2.2 m off; at Tower 18, 1 to 2 m.
-Every track that leaves ours on the map leaves the map's track. Cut where it crossed our bed and
-tied to whichever of our tracks lay nearest the cut, the straight track on from our own at Tower
-18 had been tied to the southbound track (one track with two ways on, the other with none), and the
-map's copy of our own outer curve was drawn as one more track beside it.
+Every track that leaves ours on the map leaves the MAP'S version of our track, and our line is
+not the map's line. Two different things were hiding in that:
 
-tools/build_branches.py now goes through the tracks twice. The first pass finds the map's copies
-of our own tracks: a whole length between switches that runs along one of ours, never more than
-3.2 m from it (40 lengths). From them it takes how far the map's track lies from ours at each
-station, per track. The second pass moves every point near our line by that much (in full between
-and beside our tracks, fading out to nothing 25 m beyond the outermost) before anything else is
-done. The copies then fall on our tracks and are dropped, and each switch lies on the track it
-leaves. A track leaving ours is also kept from the switch itself (back to where it runs with our
-track), not from where it clears our bed.
+- **Along plain track** ours is smoothed and its four tracks spaced out, so it lies up to 0.8 m
+  (the southbound track up to 2 m) from the map's. tools/build_branches.py goes through the
+  tracks twice: first to find the map's copies of our own tracks (a whole length between
+  switches that runs along one of ours within 3.2 m: 40 lengths) and from them how far the
+  map's track lies from ours at each station; then with every point near our line moved by that
+  much. The copies fall on our tracks and are dropped, and each switch lies on the track it
+  leaves.
+- **Where our line turns a sharp corner** (Tower 18: a 90 ft curve) the map and ours agree
+  outside the curve; through it ours is a longer, eased curve that leaves the straight some
+  metres before the map's switch. Nothing is shifted within 30 m of a curve of ours sharper
+  than 80 m radius: the map's straight track there IS the straight track, and moved over to
+  our curve (0.1.70) it had a jog in it. Instead a track that runs straight on from ours is
+  carried back along its own line to where it meets our track and runs with it. The map's copy
+  of our own curve (a short length, both ends by the same track of ours, never 6 m from it) is
+  dropped.
 
-What Tower 18 has, all of it today's map's: from the Lake Street side, each of the two tracks goes
-straight on to the Lake Street line, left on a double-track curve to Wells Street south, and right
-on the route's own double-track curve to Wells Street north; Wells Street runs straight through;
-and a double-track curve joins Wells Street south to Lake Street west. There is no curve between
-Lake Street west and Wells Street north on today's map; whether there was one in 1950 is not
-known. Tower 12 (Wabash and Van Buren) has both of its curves.
+Where several of the map's tracks end at one point, only the one most nearly along our line is
+joined to our track; the others leave it at that point. A track leaving ours is kept from the
+switch itself, not from where it clears our bed.
+
+What Tower 18 has, all of it today's map's: from the Lake Street side each of the two tracks
+goes straight on to the Lake Street line, left on a double-track curve to Wells Street south,
+and right on the route's own double-track curve to Wells Street north; Wells Street runs
+straight through; and a double-track curve joins Wells Street south to Lake Street west. There
+is no curve between Lake Street west and Wells Street north on today's map (no service ran that
+way). The scissors crossovers the map has between our two tracks within 130 m of Tower 18 are
+left out, to keep the junction simple; whether they were there in 1950 is not known. Tower 12
+(Wabash and Van Buren) has both of its curves.
 
 On the 'L' no walk or railing is drawn within 16 m of where a side track runs: a junction is
 track on its deck and nothing else.

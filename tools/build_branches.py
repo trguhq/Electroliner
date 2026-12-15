@@ -199,7 +199,7 @@ def warp_of(kk, lat):
     return out
 def build_runs(seen):
     runs = []       # (points, y, steel)
-    for p, br in chains:
+    for ci, (p, br) in enumerate(chains):
         if len(p) < 2: continue
         q, b = resample(p, br)
         k, d = locate(q)
@@ -215,7 +215,15 @@ def build_runs(seen):
         keep = (~(on_route(q, 1.2) & (b > 0) & along_) | (b >= 4)) & (d < REACH)
         # The map's copy of one of our own tracks: a whole length between switches that runs along
         # one of ours and never more than 3.2 m from it. Dropped, and (the first time) noted.
-        if (b > 0).all() and (b < 4).all() and along_.all() and (k * STEP < meta['join'] - 300).all() and len(q) >= 2:
+        # ... or, through a curve of ours (where the map's curve and ours bend at different places and stand
+        # further apart in the middle): a length under 90 m whose two ends both lie within 3.2 m of the same
+        # track of ours and which is never 6 m from it.
+        if (b > 0).all() and (b < 4).all() and (k * STEP < meta['join'] - 300).all() and 2 <= len(q) and len(q) * PITCH < 90:
+            lq_ = ((q - line[k]) * right_[k]).sum(1)
+            for c_ in range(4):
+                if (TRK_ALL[k, c_] < 900).all() and abs(lq_[0] - TRK_ALL[k[0], c_]) < 3.2 and abs(lq_[-1] - TRK_ALL[k[-1], c_]) < 3.2 and (np.abs(lq_ - TRK_ALL[k, c_]) < 6.0).all() and SHARP[k].any():
+                    keep[:] = False; break
+        if (b > 0).all() and (b < 4).all() and along_.mean() >= 0.6 and (k * STEP < meta['join'] - 300).all() and len(q) >= 2:      # (along ours for most of it: through a curve the two bend at different places)
             lq_ = ((q - line[k]) * right_[k]).sum(1)
             for c_ in range(4):
                 if (TRK_ALL[k, c_] < 900).all() and (np.abs(lq_ - TRK_ALL[k, c_]) < 3.2).all():
@@ -341,6 +349,31 @@ def build_runs(seen):
                         cands_ = [0.0] + [float(v_) for v_ in tracks[ke] if v_ < 900]
                         best_ = min(cands_, key=lambda v_: abs(v_ - la_))
                         if abs(best_ - la_) > 3.0: continue
+                        # At a point where several tracks end, only the through track is joined to ours.
+                        at_node = (a0 == 0) if end == 0 else (a1 == len(q))
+                        if at_node and (ci, 0 if end == 0 else 1) not in THROUGH: continue
+                        # A track that runs straight on from ours is carried back along its own straight line to
+                        # where it meets our track and runs with it (within 10 degrees there), up to 60 m: no bend
+                        # is put in it. (Our curve leaves the straight before the map's switch does, so where the
+                        # map's track ends our line has already turned away from it.)
+                        t_ = pts[end] - pts[1 if end == 0 else -2]; t_ = t_ / max(float(np.linalg.norm(t_)), 1e-9)
+                        if len(pts) >= 2 and abs(best_ - la_) > 0.2:
+                            ext_ = []; met_ = False
+                            for j_ in range(1, 9):
+                                pe_ = pts[end] + t_ * (PITCH * j_); k2_, _d2 = locate(pe_[None]); k2_ = int(k2_[0]); l2_ = float((pe_ - line[k2_]) @ right_[k2_])
+                                b2_ = min([0.0] + [float(v_) for v_ in tracks[k2_] if v_ < 900], key=lambda v_: abs(v_ - l2_))
+                                ext_.append((pe_, k2_, b2_, l2_))
+                                if abs(b2_ - l2_) < 0.2: met_ = abs(float(t_ @ tan_[k2_])) > 0.985; break
+                                if len(ext_) > 1 and abs(b2_ - l2_) > abs(ext_[-2][2] - ext_[-2][3]) + 0.05: break      # drawing away again: it does not meet
+                            if met_:
+                                pe_, k2_, b2_, l2_ = ext_[-1]
+                                ep_ = np.array([e_[0] for e_ in ext_]); ep_[-1] = ep_[-1] + right_[k2_] * (b2_ - l2_)          # the last point exactly on our track
+                                ey_ = np.array([rail_y[e_[1]] for e_ in ext_]); eg_ = ground(ep_); n_ = len(ext_)
+                                def grow_(arr_, vals_): return np.concatenate([np.asarray(vals_)[::-1], arr_]) if end == 0 else np.concatenate([arr_, np.asarray(vals_)])
+                                pts = np.vstack([ep_[::-1], pts]) if end == 0 else np.vstack([pts, ep_])
+                                y = grow_(y, ey_); g = grow_(g, np.where(np.isnan(eg_), g[end], eg_)); code = grow_(code, np.full(n_, code[end])); steel = grow_(steel, np.full(n_, steel[end])); wj = grow_(wj, np.ones(n_))
+                                kk, dd = locate(pts); snapped[end] = True
+                                continue
                         shift = right_[ke] * (best_ - la_)
                         dist = (np.arange(len(pts)) if end == 0 else np.arange(len(pts))[::-1]) * PITCH
                         u_ = np.clip(1 - dist / 30.0, 0, 1); u_ = u_ * u_ * (3 - 2 * u_)
@@ -358,21 +391,69 @@ def build_runs(seen):
                     runs.append([pts, y, st_.astype(int) + 4 * (code == 3) + 512 * (st_ & over_) + 1024 * walled_, wj, snapped, [int(code[0]), int(code[-1])], [float(d[a0]), float(d[a1 - 1])]])
             i = j
     return runs
-_seen = []
-build_runs(_seen)
-WARP = np.zeros((len(line), 4)); _n = np.zeros((len(line), 4))
-for c_, k_, dl_ in _seen:
-    np.add.at(WARP[:, c_], k_, dl_); np.add.at(_n[:, c_], k_, 1)
-for c_ in range(4):
-    have_ = _n[:, c_] > 0
-    if not have_.any(): continue
-    v_ = np.where(have_, WARP[:, c_] / np.maximum(_n[:, c_], 1), 0.0); ix_ = np.nonzero(have_)[0]
-    full_ = np.interp(np.arange(len(line)), ix_, v_[ix_])
-    gap_ = np.abs(np.arange(len(line)) - ix_[np.clip(np.searchsorted(ix_, np.arange(len(line))), 0, len(ix_) - 1)])       # stations to the next one known (one side is enough to fade by)
-    gap2_ = np.abs(np.arange(len(line)) - ix_[np.clip(np.searchsorted(ix_, np.arange(len(line))) - 1, 0, len(ix_) - 1)])
-    full_ = full_ * np.clip(1 - (np.minimum(gap_, gap2_) * STEP - 40) / 60.0, 0, 1)       # carried 40 m past what is known, gone by 100 m
-    WARP[:, c_] = smooth(full_, 2.0)
-print('the map\'s tracks against ours: %d lengths found; shift up to %.1f m (ours), %.1f m (southbound)' % (len(_seen), np.abs(WARP[:, 0]).max(), np.abs(WARP[:, 3]).max()))
+def make_warp(seen):
+    W_ = np.zeros((len(line), 4)); n_ = np.zeros((len(line), 4))
+    for c_, k_, dl_ in seen:
+        np.add.at(W_[:, c_], k_, dl_); np.add.at(n_[:, c_], k_, 1)
+    for c_ in range(4):
+        have_ = n_[:, c_] > 0
+        if not have_.any(): continue
+        v_ = np.where(have_, W_[:, c_] / np.maximum(n_[:, c_], 1), 0.0); ix_ = np.nonzero(have_)[0]
+        full_ = np.interp(np.arange(len(line)), ix_, v_[ix_])
+        gap_ = np.abs(np.arange(len(line)) - ix_[np.clip(np.searchsorted(ix_, np.arange(len(line))), 0, len(ix_) - 1)])       # stations to the next one known
+        gap2_ = np.abs(np.arange(len(line)) - ix_[np.clip(np.searchsorted(ix_, np.arange(len(line))) - 1, 0, len(ix_) - 1)])
+        full_ = full_ * np.clip(1 - (np.minimum(gap_, gap2_) * STEP - 40) / 60.0, 0, 1)       # carried 40 m past what is known, gone by 100 m
+        W_[:, c_] = smooth(full_, 2.0)
+    return W_
+# Where our line turns a sharp corner (Tower 18, Lake and Wells Streets: a 90 ft curve) the map's
+# tracks are NOT moved onto ours. Outside the curve the map's track and ours are the same line;
+# through it ours is a longer, eased curve, which leaves the straight some metres before the
+# map's switch and so lies a metre or two inside the map's straight track at the switch. That is
+# not an error to correct: the map's straight track there is the straight track. Moved over to
+# our curve it got a jog just where it should run dead straight across the junction. So within
+# 30 m of any curve of ours sharper than 80 m radius nothing is shifted, and a track that runs
+# straight on from ours is carried back along its own line to where it meets our track (below).
+_hd = np.unwrap(np.arctan2(tan_[:, 0], -tan_[:, 1]))
+SHARP = np.abs(np.gradient(_hd)) / STEP > 1 / 80.0
+SHARP = np.convolve(SHARP.astype(float), np.ones(13), 'same') > 0                               # and 30 m either side
+_kc = int(10300 / STEP); T18_J = line[_kc]
+_ch = []
+for p_, br_ in chains:
+    # Simplified: the scissors crossovers the map has beside Tower 18 (between our own two tracks,
+    # within 130 m of the junction) are left out. Whether they were there in 1950 is not known.
+    if len(p_) >= 2 and (br_ >= 4).all() and np.linalg.norm(p_.mean(0) - T18_J) < 130:
+        ke_, _ = locate(p_[[0, -1]]); le_ = ((p_[[0, -1]] - line[ke_]) * right_[ke_]).sum(1)
+        if all(min(abs(l_ - x_) for x_ in TRK_ALL[k_] if x_ < 900) < 2.6 for l_, k_ in zip(le_, ke_)): continue
+    _ch.append((p_, br_))
+chains = _ch
+# Which track at a switch is the straight one. Where several of the map's tracks end at one point,
+# the one that runs most nearly along our line there is the through track: it alone is joined to
+# our track (carried back along its own line); the others leave IT, at the point where they end.
+# Tracks that will be dropped as the map's copies of ours are not counted.
+def _gone(p_, br_):
+    q_, b_ = resample(p_, br_); k_, d_ = locate(q_)
+    t_ = np.gradient(q_, axis=0); t_ /= np.maximum(np.linalg.norm(t_, axis=1), 1e-9)[:, None]
+    al_ = np.abs((t_ * tan_[k_]).sum(1)) > 0.94
+    if (on_route(q_, 1.2) & (b_ > 0) & al_ & (b_ < 4)).all(): return True
+    if (b_ > 0).all() and (b_ < 4).all() and 2 <= len(q_) and len(q_) * PITCH < 90 and SHARP[k_].any():
+        lq_ = ((q_ - line[k_]) * right_[k_]).sum(1)
+        if any((TRK_ALL[k_, c_] < 900).all() and abs(lq_[0] - TRK_ALL[k_[0], c_]) < 3.2 and abs(lq_[-1] - TRK_ALL[k_[-1], c_]) < 3.2 and (np.abs(lq_ - TRK_ALL[k_, c_]) < 6.0).all() for c_ in range(4)): return True
+    if (b_ > 0).all() and (b_ < 4).all() and al_.mean() >= 0.6:
+        lq_ = ((q_ - line[k_]) * right_[k_]).sum(1)
+        return any((TRK_ALL[k_, c_] < 900).all() and (np.abs(lq_ - TRK_ALL[k_, c_]) < 3.2).all() for c_ in range(4))
+    return False
+_node = {}
+for ci_, (p_, br_) in enumerate(chains):
+    if len(p_) < 2 or _gone(p_, br_): continue
+    for e_, (a_, b_) in enumerate(((0, 1), (-1, -2))):
+        t_ = p_[a_] - p_[b_]; t_ /= max(np.linalg.norm(t_), 1e-9); k_, _ = locate(p_[a_][None])
+        _node.setdefault((round(float(p_[a_, 0]), 1), round(float(p_[a_, 1]), 1)), []).append((-abs(float(t_ @ tan_[int(k_[0])])), ci_, e_))
+THROUGH = set()
+for mem_ in _node.values():
+    mem_.sort(); THROUGH.add((mem_[0][1], mem_[0][2]))
+_seen = []; build_runs(_seen); WARP = make_warp(_seen)
+WARP = WARP * (1 - smooth(SHARP.astype(float), 2.0))[:, None]
+print('the map\'s tracks against ours: %d lengths found; shift up to %.1f m (ours), %.1f m (southbound); none within %d m of sharp curves' % (len(_seen), np.abs(WARP[:, 0]).max(), np.abs(WARP[:, 3]).max(), int(SHARP.sum() * STEP)))
 runs = build_runs(None)
 # the outer pair from Chicago Avenue to the subway portal
 has_mid = tracks[:, 0] < 900
@@ -409,7 +490,7 @@ _yp = []; _ye = []
 for ri_, r_ in enumerate(runs):
     ym_ = (r_[2] & 4) > 0
     if not ym_.any(): continue
-    g_ = ground(r_[0]); eff_ = r_[3] * r_[1] + (1 - r_[3]) * (g_ + 0.42)      # where the world would put it: its own height by its weight, else on the ground
+    g_ = ground(r_[0]); g_ = np.where(np.isnan(g_), r_[1] - 0.42, g_); eff_ = r_[3] * r_[1] + (1 - r_[3]) * (g_ + 0.42)      # where the world would put it: its own height by its weight, else on the ground
     r_.append(eff_)
     _yp.append(r_[0][ym_]); _ye.append(eff_[ym_])
 if _yp:
