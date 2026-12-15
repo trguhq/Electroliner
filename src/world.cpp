@@ -492,7 +492,47 @@ static double road_adjust(const World& w, double x, double z, double g) {
     return g;
 }
 static double landing_hold(const World& w, double x, double z);
-double world_road_ground(const World& w, double x, double z) { return m_max(road_adjust(w, x, z, world_ground(*w.route, x, z)), landing_hold(w, x, z)); }
+static double road_base(const World& w, double x, double z) { return m_max(road_adjust(w, x, z, world_ground(*w.route, x, z)), landing_hold(w, x, z)); }
+// Streets meet on the level. Each street takes its height from the ground under its own centre line, so
+// where one came down a slope to another it reached the other's level only at the other's middle: it
+// stood proud of the roadway, or sank under it, across half the street. A street is at the level of
+// the junction all across it and for a metre beyond its edge, and eases to its own grade from there.
+// Where the track lies in the street (Milwaukee) the level is that street's, out to beyond its walks.
+static const SceneData* JLEVEL_FOR = nullptr; static float* JLEVEL = nullptr;
+double world_road_ground(const World& w, double x, double z) {
+    double h = road_base(w, x, z);
+    const SceneData& sc = *w.scene; const RouteData& rd = *w.route;
+    if (!sc.junctionSec) return h;
+    if (JLEVEL_FOR != &sc) {
+        int n = sc.junctionSec[sc.nsec];
+        JLEVEL = (float*)el_alloc(sizeof(float) * (usize)(n + 1));
+        for (int j = 0; j < n; j++) JLEVEL[j] = -1e30f;
+        JLEVEL_FOR = &sc;
+    }
+    double s, lat; route_locate(rd, x, z, s, lat);
+    int idx = (int)(s / SECTION_LEN); double best = 0, level = h;
+    if (const StreetRun* sr = street_run(s)) {          // beside a street the track lies in: at that street's level from the edge of its walks inward, whatever junction the map records
+        double hs = route_frame(rd, s).p.y - 0.165, d = m_abs(lat - lat_street(rd, s)) - (sr->half + 3.0), L = m_clamp(m_abs(h - hs) / 0.08, 12, 45);
+        double u = m_clamp(d / L, 0, 1); best = 1 - u * u * (3 - 2 * u); level = hs;
+        if (best >= 1) return hs;
+    }
+    for (int k = idx - 1; k <= idx + 1; k++) {
+        if (k < 0 || k >= sc.nsec) continue;
+        for (int j = sc.junctionSec[k]; j < sc.junctionSec[k + 1]; j++) {
+            const SceneJunction& J = sc.junctions[j];
+            double dx = x - J.x, dz = z - J.z, d2 = dx * dx + dz * dz;
+            if (d2 > 70.0 * 70.0) continue;
+            double js, jl; route_locate(rd, J.x, J.z, js, jl);
+            const StreetRun* sr = street_run(js);
+            if (sr && m_abs(jl - lat_street(rd, js)) < sr->half + 4) continue;           // on a track street: done above
+            if (JLEVEL[j] < -1e29f) JLEVEL[j] = (float)road_base(w, J.x, J.z);
+            double hj = JLEVEL[j], d = m_sqrt(d2) - (m_max(J.aw, J.bw) + 1.0), L = m_clamp(m_abs(h - hj) / 0.08, 10, 30);
+            double u = m_clamp(d / L, 0, 1), wgt = 1 - u * u * (3 - 2 * u);
+            if (wgt > best) { best = wgt; level = hj; }
+        }
+    }
+    return level + (h - level) * (1 - best);
+}
 static bool near_over(const World& w, double x, double z, double reach) {
     for (int i = 0; i < w.scene->novers; i++) {
         V3 c = route_frame(*w.route, w.scene->overs[i].s).p;
@@ -832,19 +872,46 @@ static void build_roads(MeshBuilder& mb, MeshBuilder& lt, const World& w, int id
         Col c = road.kind <= 1 ? rgb(0.47 + 0.04 * h, 0.46 + 0.04 * h, 0.44 + 0.04 * h) : rgb(0.36 + 0.05 * h, 0.36 + 0.05 * h, 0.36 + 0.05 * h);
         c = snowed(c, 0.32, h);                                                 // packed and dirty
         double full = road.width + (overTrack ? 3.6 : 0);                       // on a bridge and its ramps the walks ride on the same deck
-        ribbon(mb, pts.d, pts.n, full, road.kind <= 1 ? 0.15 : 0.13, c, anchor, drop.d, bridge || overTrack, bridge || overTrack ? CONCRETE : bankc());
-        if (!bridge && !overTrack && road.kind <= 3) street_lamps(mb, lt, w, idx, r, road, pts, anchor);
-        if (!bridge && !overTrack)                      // sidewalks, on the street's own grade
-            for (int side = -1; side <= 1; side += 2) {
-                Vec<V3> sw;
-                for (int i = 0; i < pts.n; i++) {
-                    V3 d = pts[i < pts.n - 1 ? i + 1 : i] - pts[i > 0 ? i - 1 : i]; d.y = 0;
-                    V3 p = pts[i] + normalize(cross(d, V3{0, 1, 0})) * (side * (road.width / 2 + 1.7));
-                    sw.push(p);
+        auto emit = [&](const V3* P, int n, const double* D) {
+            if (n < 2) return;
+            ribbon(mb, P, n, full, road.kind <= 1 ? 0.15 : 0.13, c, anchor, D, bridge || overTrack, bridge || overTrack ? CONCRETE : bankc());
+            if (!bridge && !overTrack)                  // sidewalks, on the street's own grade
+                for (int side = -1; side <= 1; side += 2) {
+                    Vec<V3> sw;
+                    for (int i = 0; i < n; i++) {
+                        V3 d = P[i < n - 1 ? i + 1 : i] - P[i > 0 ? i - 1 : i]; d.y = 0;
+                        V3 p = P[i] + normalize(cross(d, V3{0, 1, 0})) * (side * (road.width / 2 + 1.7));
+                        sw.push(p);
+                    }
+                    ribbon(mb, sw.d, sw.n, 1.5, 0.16, snowed(rgb(0.62, 0.61, 0.58), 0.6), anchor, D, false, bankc());
+                    sw.release();
                 }
-                ribbon(mb, sw.d, sw.n, 1.5, 0.16, snowed(rgb(0.62, 0.61, 0.58), 0.6), anchor, drop.d, false, bankc());
-                sw.release();
+        };
+        // A street that meets one the track lies in (Milwaukee) ends at that street's kerb: the through
+        // street is drawn whole with its track (build_street), and nothing is drawn across it.
+        bool cut = false;
+        if (!bridge && idx * SECTION_LEN > ROUTE_STREET0 - 400) {
+            const RouteData& rd = *w.route;
+            auto in = [&](V3 p) { double s_, l_; route_locate(rd, p.x, p.z, s_, l_); const StreetRun* sr = street_run(s_); return sr && m_abs(l_ - lat_street(rd, s_)) < sr->half + 0.1; };
+            Vec<V3> run; Vec<double> rdrop; bool was = in(pts[0]);
+            if (!was) { run.push(pts[0]); rdrop.push(drop[0]); }
+            for (int i = 1; i < pts.n; i++) {
+                bool now = in(pts[i]);
+                if (now != was) {                       // the kerb line lies on this piece: found by halving
+                    V3 a = pts[i - 1], b = pts[i]; double da = drop[i - 1], db = drop[i];
+                    for (int q = 0; q < 12; q++) { V3 m = (a + b) * 0.5; if (in(m) == was) { a = m; da = (da + db) / 2; } else { b = m; db = (da + db) / 2; } }
+                    V3 e = was ? b : a;                 // the end just outside
+                    run.push(e); rdrop.push(was ? db : da); cut = true;
+                    if (now) { emit(run.d, run.n, rdrop.d); run.n = 0; rdrop.n = 0; }
+                }
+                if (!now) { run.push(pts[i]); rdrop.push(drop[i]); }
+                was = now;
             }
+            if (cut) emit(run.d, run.n, rdrop.d);
+            run.release(); rdrop.release();
+        }
+        if (!cut) emit(pts.d, pts.n, drop.d);
+        if (!bridge && !overTrack && road.kind <= 3) street_lamps(mb, lt, w, idx, r, road, pts, anchor);
     }
     pts.release(); drop.release();
     build_junctions(mb, lt, w, idx, anchor);
@@ -1868,6 +1935,25 @@ static void build_street(MeshBuilder& mb, MeshBuilder& lt, const World& w, int i
                     double da = m_abs(J.ax * f.t.x + J.az * f.t.z), db = m_abs(J.bx * f.t.x + J.bz * f.t.z);
                     double half = (da < db ? J.aw : J.bw) + 2.0;                 // the street that crosses, and its kerbs' returns
                     g0[ng] = js - half; g1[ng] = js + half; ng++;
+                }
+            }
+            for (int k = idx - 1; k <= idx + 1; k++) {         // and any other street that comes in, whether or not the map's junctions have it
+                if (k < 0 || k >= sc.nsec) continue;
+                for (int r = sc.roadSec[k]; r < sc.roadSec[k + 1] && ng < 24; r++) {
+                    const SceneRoad& road = sc.roads[r];
+                    if (road.kind > 3 || (road.flags & (ROAD_WITH_TRACK | ROAD_BRIDGE))) continue;
+                    const float* q = sc.rpts + road.first * 2;
+                    for (int i = 0; i + 1 < road.n && ng < 24; i++) {
+                        double len = m_sqrt((q[i * 2 + 2] - q[i * 2]) * (q[i * 2 + 2] - q[i * 2]) + (q[i * 2 + 3] - q[i * 2 + 1]) * (q[i * 2 + 3] - q[i * 2 + 1]));
+                        int nq = (int)(len / 4) + 1; double sa = 1e30, sb2 = -1e30; bool hit = false;
+                        for (int u = 0; u <= nq; u++) {
+                            double x = q[i * 2] + (q[i * 2 + 2] - q[i * 2]) * u / nq, z = q[i * 2 + 1] + (q[i * 2 + 3] - q[i * 2 + 1]) * u / nq, ss, ll;
+                            route_locate(rd, x, z, ss, ll);
+                            if (ss < a - 20 || ss > b + 20 || m_abs(ll - lat_street(rd, ss)) > hw + 2.5) continue;
+                            hit = true; sa = m_min(sa, ss); sb2 = m_max(sb2, ss);
+                        }
+                        if (hit && sb2 - sa < road.width + 12) { g0[ng] = sa - road.width / 2 - 1.5; g1[ng] = sb2 + road.width / 2 + 1.5; ng++; }
+                    }
                 }
             }
             for (int i = 1; i < ng; i++) for (int j = i; j > 0 && g0[j] < g0[j - 1]; j--) { double t = g0[j]; g0[j] = g0[j - 1]; g0[j - 1] = t; t = g1[j]; g1[j] = g1[j - 1]; g1[j - 1] = t; }

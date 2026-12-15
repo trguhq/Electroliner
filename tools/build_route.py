@@ -778,6 +778,22 @@ def main():
     rail[steel] = np.maximum(rail[steel], np.maximum(np.maximum(level[steel] + 6.4, street[steel] + 5.6), here[steel] + 5.6) - 0.55)      # and never less than 5.6 m over the street right there (raised streets by the river)
     fill = (S >= lawrence + 60) & (S < refill[1])
     if fill.any(): rail[fill] = np.maximum(rail[fill], np.minimum(street[fill], np.percentile(street[fill], 30)) + 5.3 - 0.55)      # (near its north end the 'street' is the surviving bank)
+    # On the embankment that still stands (north of Bryn Mawr to Howard Street) the rails are where the
+    # elevation data puts the bank's top: about 5.4 m over the streets it bridges. That is a metre
+    # lower than the steel structure, and rightly: the bank's bridges are shallow through girders, the
+    # structure carries its track on top of deep ones. But at a few streets the reading comes out lower
+    # (4.7-4.9 m: the bank's crest worn down or misread), which left too little under the bridge. No
+    # street bridge on the bank has its rails less than 5.3 m over the street.
+    _low = []
+    for kind_, a_, b_ in span_s:
+        if kind_ != 'bridge' or b_ - a_ > 150 or a_ < lawrence + 60 or b_ > S[-1]: continue
+        q_ = (S >= a_) & (S <= b_)
+        if not q_.any() or S[q_][0] > float(S[np.argmin(np.linalg.norm(line - lst['Howard'], axis=1))]) - 300: continue
+        st_ = float(raw[q_].min()); need_ = st_ + 5.3 - 0.55
+        if rail[q_].mean() - st_ < 1.5: continue                 # not a street under the bank: the map's bridge over something at the bank's own level
+        if rail[q_].mean() < need_ - 0.05:
+            w_ = (S >= a_ - 70) & (S <= b_ + 70); _low.append((round(float(a_)), round(need_ + 0.55 - (rail[q_].mean() + 0.55), 2))); rail[w_] = np.maximum(rail[w_], need_)
+    if _low: print('bridges on the embankment lifted to 5.3 m over their streets (place, by how much):', _low)
     # vertical curves: Gaussian, sigma 40 m
     kv = np.exp(-0.5 * (np.arange(-24, 25) * STEP / 40.0) ** 2); kv /= kv.sum()
     q = np.concatenate([np.full(24, rail[0]), rail, np.full(24, rail[-1])])

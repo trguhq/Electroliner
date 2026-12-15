@@ -1092,3 +1092,20 @@ level (a roadbed is a level shelf on a bank or in a cutting). Where the bank or 
 - Roofs: a pitched roof only on a house or garage up to 13 m across and 330 m2. 262 larger
   buildings that today's map gives no type for (a mill at Kenosha, a hall at Zion) had been given
   a house's roof, with a ridge as high as the building was wide.
+
+## Streets meeting streets; the 'L' embankment's bridges (16 December 2026)
+
+- **Streets meet on the level.** A street took its height from the ground under its own centre
+  line alone, so one coming down a slope to another reached the other's level only at the other's
+  middle. A street is now at the junction's level all across it and a metre beyond its edge, and
+  eases to its own grade from there at 8% or less (`world_road_ground`, every mapped junction).
+- **Where the track lies in the street (Milwaukee)** a street that meets it is brought to that
+  street's level by the edge of its walks and is cut off at its kerb: nothing is drawn across the
+  through street, which is one piece with its track. The kerb and walk are opened for every
+  street that comes in, whether or not the map's junction list has it. Before, a crossing street
+  was drawn straight through, raised to the rails like a level crossing, over the paving.
+- **The North Side embankment.** Its height is the surviving bank's own (the elevation data):
+  rails about 5.4 m over the streets it bridges, a metre lower than the steel structure's 6.3 m.
+  Left so: the bank's street bridges are shallow through girders, the structure carries its track
+  on deep ones. Six bridges whose reading came out lower (4.7-5.2 m, at 13.2, 14.4-14.9 and
+  15.5 miles) are lifted to 5.3 m.
