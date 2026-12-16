@@ -8,7 +8,7 @@
 
 const int CTA_MAX_TRAINS = 72, CTA_MAX_CARS = 8;
 const double CTA_CAR_L = 14.63, CTA_CAR_GAP = 0.55, CTA_TRUCK_C = 10.26;     // a 4000-series car: length over the body, gap between cars, truck centres
-struct CtaTrain { bool live; int dir, cars, pattern, next, line; double s, v, dwell, held; };      // pattern: 0 every station, 1 "A" stations, 2 "B"
+struct CtaTrain { bool live, go; int dir, cars, pattern, next, line; double s, v, dwell, held; };      // go: committed to a junction ahead of the player's train (on the switch, or let across)      // pattern: 0 every station, 1 "A" stations, 2 "B"
 // line: 0 the North-South route on the middle tracks, s along the route; otherwise a train on course
 // line - 1 of CTA_PATHS, s the distance its front has come along that course
 // A course over the drawn tracks (tools/build_cta_paths.py): points a fixed step apart, each with

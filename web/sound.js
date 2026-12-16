@@ -47,9 +47,9 @@ window.ElSound = (() => {
     return { set(level, steel, v, hard = 0) {             // hard: rails laid in a paved street (a harder, fuller rumble)
       tgt(g.gain, level, 0.25); tgt(mg.gain, level * 16, 0.25);
       tgt(lp1.frequency, 150 + 2.2 * v + 70 * hard, 0.3); tgt(lp2.frequency, 150 + 2.2 * v + 70 * hard, 0.3); tgt(pk.frequency, 70 + 0.7 * v + 20 * hard, 0.3);
-      const bl = level * (0.42 + 0.15 * hard); tgt(bg.gain, bl, 0.25); tgt(mg3.gain, bl * 12, 0.25); tgt(b1.frequency, 200 + 2 * v + 40 * hard, 0.3); tgt(b2.frequency, 380 + 3 * v + 120 * steel, 0.3);
-      const ul = level * (1 - steel) * 0.85; tgt(ug.gain, ul, 0.2); tgt(mg4.gain, ul * 12, 0.2); tgt(u1.frequency, 105 + 0.9 * v + 25 * hard, 0.3);
-      const dl = level * steel * 2.3; tgt(dg.gain, dl, 0.12); tgt(mg2.gain, dl * 14, 0.12); tgt(d1.frequency, 60 + 0.45 * v, 0.3); tgt(d2.frequency, 120 + 0.9 * v, 0.3);
+      const bl = level * (0.42 + 0.15 * hard); tgt(bg.gain, bl, 0.25); tgt(mg3.gain, bl * 12, 0.25); tgt(b1.frequency, 200 + 2 * v + 40 * hard, 0.3); tgt(b2.frequency, 430 + 3 * v + 70 * steel, 0.3);
+      const ul = level * (1 - steel) * 0.72; tgt(ug.gain, ul, 0.2); tgt(mg4.gain, ul * 12, 0.2); tgt(u1.frequency, 105 + 0.9 * v + 25 * hard, 0.3);
+      const dl = level * (0.24 + 0.76 * steel) * 2.3; tgt(dg.gain, dl, 0.12);      // (0.2.8: a quarter of the span's drumming off it too: the two were close, the open track a little too plain) tgt(mg2.gain, dl * 14, 0.12); tgt(d1.frequency, 60 + 0.45 * v, 0.3); tgt(d2.frequency, 120 + 0.9 * v, 0.3);
     } };
   }
   // a sustained FM voice
@@ -149,9 +149,13 @@ window.ElSound = (() => {
     tgt(own.deck.flt.frequency, 95 + 1.2 * v); tgt(own.deck.g.gain, steel * (inside ? 0.10 : 0.26) * clamp(v / 22, 0, 1));
     tgt(own.wind.g.gain, 0);                 // (no wind noise: a steady hiss, and unwanted)
     // rail joints under the truck beneath the listener: one knock a joint
+    // (0.2.8: the rails are not all one length. Nearly all are the standard 39 ft, give or take a few inches; about one
+    // in twelve is a shorter rail, 24 to 36 ft, cut to fit at a switch, a crossing or on a curve. So the beat is even, with
+    // a quicker pair of knocks now and then.)
     own.run += v * dt;
-    if (own.run > RAIL) {
-      own.run %= RAIL;
+    if (own.run > (own.rail || RAIL)) {
+      own.run -= (own.rail || RAIL);
+      own.rail = RAIL * (Math.random() < 0.085 ? 0.62 + 0.30 * Math.random() : 0.992 + 0.016 * Math.random());
       // (0.2.2: one beat for each joint, as the joints come, and quieter: four knocks a rail ran together at speed.  The
       // other axles are not heard apart: one knock, and only as often as the joints come.)
       if (v > 0.6) { const g = 0.15 * clamp(v / 7, 0.35, 1) * (1 - 0.5 * clamp((v - 14) / 18, 0, 1));      // (softer again at full speed, where they come three a second)

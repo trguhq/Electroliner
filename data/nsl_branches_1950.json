@@ -478,12 +478,13 @@
   },
   "north_leg": {
    "leaves": 62890,
-   "apart": 63000,
+   "apart": 62898,
    "radius": 125,
    "join_lon": [
     -87.8671,
     -87.8661
-   ]
+   ],
+   "note": "the leg is our line's own tangent at `leaves`, carried straight on while our line curves away to the east: its tracks start as ours and need no easing onto them (eased over 110 m, they followed our curve and swung back)"
   },
   "single": {
    "turnout": 63690,

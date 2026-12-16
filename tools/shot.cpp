@@ -576,7 +576,8 @@ int main(int argc, char** argv) {
         return 0;
     }
     if (getenv("CTALIST")) {     /* the CTA's trains as they stand at an hour, then after running a while: CTALIST=hour[,seconds[,player s]] */
-        double hour = 9, run = 0, ps = 7670; sscanf(getenv("CTALIST"), "%lf,%lf,%lf", &hour, &run, &ps);
+        double hour = 9, run = 0, ps = 7670, pv = 0; sscanf(getenv("CTALIST"), "%lf,%lf,%lf,%lf", &hour, &run, &ps, &pv);       /* a fourth figure: the player's train runs north at that speed (m/s) from ps */
+        static double onSwitch[CTA_MAX_TRAINS]; double worstSwitch = 0; int worstTrain = -1; double worstAt = 0;
         sim_other_trains(true); sim_configure(0, 3, 1950, 157, hour * 3600, 1); s.train.s = ps; s.train.v = 0;
         const RouteData& rd = *s.world.route;
         for (int pass = 0; pass < 2; pass++) {
@@ -587,11 +588,26 @@ int main(int argc, char** argv) {
                     for (int a = 0; a < t.cars; a++) for (int b2 = 0; b2 < o.cars; b2++) { int ty; double d = length(cta_car_placement(s.cta, rd, i, a, &ty).o - cta_car_placement(s.cta, rd, j, b2, &ty).o); if (d < close) { close = d; ca = i; cb = j; } } } }
             printf("%s: North-South %d", pass ? "after running" : "at the start", n[0]); for (int p2 = 0; p2 < CTA_NPATHS; p2++) printf(", %s %d", CTA_PATHS[p2].name, n[1 + p2]);
             printf("; nearest two cars of different trains %.1f m apart (trains %d and %d)\n", close, ca, cb);
-            if (pass == 0) { double worst = 1e9; for (double tt = 0; tt < run; tt += 0.1) { sim_step(0.1); s.train.s = ps; s.train.v = 0;
+            if (pass == 0) { double worst = 1e9; for (double tt = 0; tt < run; tt += 0.1) { sim_step(0.1); s.train.s = ps + pv * tt; s.train.v = pv;
+                for (int i = 0; i < CTA_MAX_TRAINS; i++) { const CtaTrain& t = s.cta.trains[i];        /* how long any train stands on a switch (a place on none of the line's own tracks) */
+                    if (!t.live || !t.line) { onSwitch[i] = 0; continue; }
+                    const CtaPath& P = CTA_PATHS[t.line - 1]; int k = (int)(t.s / P.step); if (k > P.n - 1) k = P.n - 1;
+                    /* (on a switch, or anywhere within 500 m ahead of the player's train on the line: standing there, not at a station) */
+                    bool sw = (P.pt[k].col < 0 && P.pt[k].s > 0 && k > 8 && k < P.n - 8 && (P.pt[k - 8].col >= 0 || P.pt[k + 8].col >= 0)) || (pv > 0 && P.pt[k].col >= 0 && P.pt[k].s > s.train.s - 30 && P.pt[k].s < s.train.s + 500);
+                    if (sw && t.v < 0.05 && t.dwell <= 0) { onSwitch[i] += 0.1; if (onSwitch[i] > worstSwitch) { worstSwitch = onSwitch[i]; worstTrain = i; worstAt = P.pt[k].s; }
+                        if (getenv("CTAWHY") && m_abs(onSwitch[i] - 60.0) < 0.05) {          /* a minute standing: who is about */
+                            printf("  train %d (%s) has stood a minute at course %.0f m: line s %.0f, track %d, held %.0f; the player's front at %.0f\n", i, P.name, t.s, P.pt[k].s, P.pt[k].col, t.held, s.train.s);
+                            for (int kk = k - 12; kk <= k + 40 && kk < P.n; kk += 4) if (kk >= 0) printf("      course point %+4.0f m: line s %.0f track %d\n", (kk - k) * (double)P.step, P.pt[kk].s, P.pt[kk].col);
+                            V3 me = cta_train_point(s.cta, rd, i);
+                            for (int j = 0; j < CTA_MAX_TRAINS; j++) { const CtaTrain& o = s.cta.trains[j]; if (j == i || !o.live) continue; V3 q = cta_train_point(s.cta, rd, j); if (length(q - me) > 400) continue;
+                                if (o.line) { const CtaPath& Q = CTA_PATHS[o.line - 1]; int kq = (int)(o.s / Q.step); if (kq > Q.n - 1) kq = Q.n - 1; printf("      near: train %d (%s) %.0f m off, course %.0f m, line s %.0f track %d, %.1f m/s, held %.0f, dwell %.0f\n", j, Q.name, length(q - me), o.s, Q.pt[kq].s, Q.pt[kq].col, o.v, o.held, o.dwell); }
+                                else printf("      near: train %d (North-South, dir %d) %.0f m off, at s %.0f, %.1f m/s, dwell %.0f\n", j, o.dir, length(q - me), o.s, o.v, o.dwell); } } }
+                    else onSwitch[i] = 0; }
                 for (int i = 0; i < CTA_MAX_TRAINS; i++) { const CtaTrain& t = s.cta.trains[i]; if (!t.live) continue; for (int j = i + 1; j < CTA_MAX_TRAINS; j++) { const CtaTrain& o = s.cta.trains[j]; if (!o.live || (!o.line && !t.line)) continue;
                     V3 a = cta_train_point(s.cta, rd, i), b2 = cta_train_point(s.cta, rd, j); if (length(a - b2) > 200) continue;
                     for (int x = 0; x < t.cars; x++) for (int y = 0; y < o.cars; y++) { int ty; double d = length(cta_car_placement(s.cta, rd, i, x, &ty).o - cta_car_placement(s.cta, rd, j, y, &ty).o); if (d < worst) { worst = d; if (d < 2.5) printf("    cars meet: trains %d (%s, at %.0f m, %.1f m/s, held %.0f) and %d (%s, at %.0f m, %.1f m/s, held %.0f) %.1f m apart at t=%.0f\n", i, t.line ? CTA_PATHS[t.line - 1].name : "North-South", t.s, t.v, t.held, j, o.line ? CTA_PATHS[o.line - 1].name : "North-South", o.s, o.v, o.held, d, tt); } } } } }
-                printf("over %.0f s the nearest any two cars came: %.1f m\n", run, worst); }
+                printf("over %.0f s the nearest any two cars came: %.1f m\n", run, worst);
+                printf("the longest any train stood on a switch: %.0f s (train %d, about %.0f m along the line)\n", worstSwitch, worstTrain, worstAt); }
         }
         return 0;
     }

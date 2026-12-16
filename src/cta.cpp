@@ -305,7 +305,7 @@ static void spawn(Cta& c, int dir, double clock, int weekday) {
         CtaTrain& t = c.trains[i];
         if (t.live) continue;
         int cars; headway(clock, weekday, &cars);
-        t.live = true; t.line = 0; t.dir = dir; t.cars = cars; t.v = 0; t.dwell = DWELL;
+        t.live = true; t.go = false; t.line = 0; t.dir = dir; t.cars = cars; t.v = 0; t.dwell = DWELL;
         t.pattern = skipStop(clock, weekday) ? 1 + (c.count[dir > 0] & 1) : 0;
         c.count[dir > 0]++;
         if (dir > 0) { t.s = c.s0 + t.cars * (CAR_L + CAR_GAP); t.next = 0; t.v = CRUISE * 0.6; t.dwell = 0; }     // up from the subway, already moving
@@ -408,7 +408,7 @@ static void spawn_path(Cta& c, const RouteData& rd, int p, double clock, int wee
     for (int i = 0; i < CTA_MAX_TRAINS; i++) {
         CtaTrain& t = c.trains[i];
         if (t.live) continue;
-        t.live = true; t.line = p + 1; t.dir = 1; t.cars = cars; t.pattern = 0; t.next = 0; t.dwell = 0; t.held = 0;
+        t.live = true; t.go = false; t.line = p + 1; t.dir = 1; t.cars = cars; t.pattern = 0; t.next = 0; t.dwell = 0; t.held = 0;
         t.s = len + 2; t.v = m_min(CRUISE * 0.6, (double)P.pt[(int)(t.s / P.step)].v);      // already moving, at the far end of the track
         again = every;
         return;
@@ -429,6 +429,18 @@ static void step_path(Cta& c, const RouteData& rd, int i, double dt) {
     if (turning) { more = true; stopAt = P.turn; }
     double left = 1e9; bool hurry = false, blocked = false;
     V3 head = path_at(P, t.s);
+    // Where to stand for a conflict `dist` metres ahead on my course: short of the switch that takes me off the track I am
+    // on, if there is one before it and I can still stop there (12 m before its points), so that my train does not stand
+    // on the crossover with its tail across the track it is leaving; otherwise, as before, 35 m short of the other's rails.
+    const double stopIn = t.v * t.v / (2 * BRAKE);     // the least I can stop in
+    auto holdAt = [&](double dist) {
+        int kc = k0 + (int)(dist / P.step); if (kc > P.n - 1) kc = P.n - 1;
+        const int c0 = P.pt[k0].col;
+        if (c0 >= 0)
+            for (int k = k0 + 1; k <= kc; k++)
+                if (P.pt[k].col != c0) { double h = (k - k0) * P.step - 12.0; return h < stopIn - 3.0 ? dist - 35 : m_min(h, dist - 35); }
+        return dist - 35;
+    };
     for (int j = 0; j < CTA_MAX_TRAINS; j++) {
         const CtaTrain& o = c.trains[j];
         if (j == i || !o.live) continue;
@@ -450,16 +462,35 @@ static void step_path(Cta& c, const RouteData& rd, int i, double dt) {
         if (w < 0 || t.held > 90) continue;                           // (waiting a minute and a half on a train that never comes: go)
         // It is making for rails on my course. A North-South train does not wait; one that will
         // find me on its rails does; otherwise the nearer goes first.
+        if (!o.line) {
+            // A North-South train that will find my train on its own track ahead (it brakes for me: see cta_step) is
+            // behind me there: I do not wait for it. (I used to: with my head just onto the middle track from the
+            // crossover and a North-South train standing at Belmont behind it, I stopped to give it the road and it
+            // could not come on for my train in its way: both stood a minute and a half, and everything behind them.
+            // That was the pile-up on the switch at 10.99 mi.)
+            bool findsMe = false;
+            for (int e = 0; e < 38 && !findsMe; e++) for (int q = 0; q < NB[i] && !findsMe; q++) if (flat(LOOK[j][e], BODY[i][q]) < 2.5) findsMe = true;
+            if (findsMe) continue;
+        }
         if (o.line) {
             if (SEEB[j][i] >= 0) continue;
             double w2 = SEEW[j][i];
             if (w2 >= 0 && (w < w2 - 1 || (m_abs(w - w2) <= 1 && i < j))) continue;
         }
-        left = m_min(left, w - 35); blocked = true;
+        left = m_min(left, holdAt(w)); blocked = true;
     }
+    bool waitP = false, meets = false;
     if (c.pcol >= 0 && !c.rolling) {
         double pr = c.pdir > 0 ? c.ps - c.plen : c.ps, pf = pr + c.plen;                         // what the player's train occupies
         bool onNow = P.pt[k0].col == c.pcol;
+        // Am I ahead of the player's train on its own track (my head, or any of my train back to its tail)? Then I am not
+        // a train that will come onto its track and should wait for it to pass: I am the train in front of it. (Crossing
+        // from its track to another, the points of my course on the switch count now as on its track and now as off it;
+        // each return to it looked like "coming onto its track", and I stopped there on the switch to let pass a train
+        // that was held behind my own tail. That was the standing pile-up at 10.99 mi.)
+        bool inFront = false;
+        { int kb = (int)((t.s - len) / P.step); if (kb < 0) kb = 0;
+          for (int k = kb; k <= k0 && !inFront; k++) inFront = P.pt[k].col == c.pcol && (P.pt[k].s - c.ps) * c.pdir > 0; }
         for (int k = k0 + 1; k < k0 + 240 && k < P.n; k++) {
             const CtaPathPt& a = P.pt[k];
             if (a.col != c.pcol) continue;
@@ -469,7 +500,14 @@ static void step_path(Cta& c, const RouteData& rd, int i, double dt) {
                 double toIt = (a.s - c.ps) * c.pdir;                                               // how far its front has to come
                 // (As a towerman would for an express: once the player's train is on the move and within a
                 // mile, a local waits at the junction and follows it, rather than lead it from station to station.)
-                if (toIt > -(c.plen + 15) && toIt < (c.pv > 1.0 ? 1600.0 : 350.0)) { left = m_min(left, ahead - 35); break; }
+                // Not if I am the train in front of it (above). Nor do I wait for ever on a train that is standing:
+                // after half a minute the towerman lets me across.
+                if (!inFront && toIt > -(c.plen + 15) && toIt < (c.pv > 1.0 ? 1600.0 : 350.0)) {
+                    meets = true;
+                    if (c.pv < 0.3 && t.held > 30) t.go = true;
+                    if (!t.go) { left = m_min(left, holdAt(ahead)); waitP = true; }
+                    break;
+                }
             }
         }
         if (onNow) {                                                  // ahead of it on its own track, and it is coming up behind
@@ -479,6 +517,7 @@ static void step_path(Cta& c, const RouteData& rd, int i, double dt) {
             if (gap > 0 && gap < 450 && c.pv > 1.0) hurry = true;
         }
     }
+    if (!meets) t.go = false;
     if (more && !hurry) left = m_min(left, stopAt - t.s);
     double cap = P.pt[k0].v;
     // The posted limits of our line (15 mph round the Loop, 45 beyond: src/sim.cpp) hold for these trains
@@ -498,7 +537,7 @@ static void step_path(Cta& c, const RouteData& rd, int i, double dt) {
     double vmax = m_min(cap, m_sqrt(m_max(2 * BRAKE * (left - 0.3), 0.0)));
     if (t.v < vmax) t.v = m_min(vmax, t.v + ACCEL * (hurry ? 1.6 : 1.0) * dt); else t.v = m_max(vmax, t.v - BRAKE * 1.3 * dt);
     t.s += t.v * dt;
-    if (blocked && t.v < 0.05) t.held += dt; else if (t.held > 110 || !blocked) t.held = 0;
+    if ((blocked || waitP) && t.v < 0.05) t.held += dt; else if (t.held > 110 || !(blocked || waitP)) t.held = 0;
     if (more && !hurry && stopAt - t.s < 0.5) {
         t.v = 0; t.dwell = DWELL;
         if (turning) { t.s = P.turn + len + 0.6; t.dwell = 45; }      // (what was its rear is its front: the same cars on the same rails, the course now leading back out)

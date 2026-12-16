@@ -1971,3 +1971,30 @@ Generator: `tools/nsl_branches.py`, called by `tools/build_branches.py`.
   0.11 on a steel span (-31, -32, -43, -55); at 25 mph 0.053 on ballast, 0.071 in the street, 0.066 on a span.
 - **Sirens.** Fire engines on a call are half as common everywhere (one vehicle in 500). Out of town (streets with few
   buildings) half as many police cars have their sirens going; in town the police are as they were.
+
+## CTA trains at junctions; the open-track rumble; rail lengths (0.2.8)
+
+- **Junctions.** The pile-up at 10.99 mi (Clark Junction, north of Belmont), found with the listing tool at 5:30 p.m.
+  (`CTAWHY=1 CTALIST=17.5,300,16300,5 build/shot ...`, which drives the player's train north through it and prints any
+  train that stands a minute off a station): a northbound Ravenswood train crossing from the outside track came with
+  its head onto the middle track and there stopped to give the road to a North-South train, which has the right of
+  way over it. But that train was behind it on the same track, standing at Belmont, and could not come on for the
+  Ravenswood's own train in its way. Each waited for the other for a minute and a half (the time after which a train
+  goes regardless), with an Evanston Express and the player's train held behind. A train no longer waits for a
+  North-South train that will find it on its own track ahead. In that drive the longest any train stood there fell
+  from 106 s to none; the nearest approach of any two trains is unchanged at six times of day.
+  Also: a train ahead of the player's train on the player's own track does not yield to it; a train that must wait at
+  a junction waits 12 m short of the switch that takes it off its track when it can still stop there; and one held for
+  the player's train goes after half a minute if that train is standing.
+  NOT FIXED: an Evanston shuttle runs through an Evanston Express standing near Howard (`CTALIST=9,900`: two cars
+  0.5 m apart); it was there before this change.
+- **Rumble.** A quarter of the steel span's drumming is in the open-track rumble too, and its body reaches a little
+  higher: the two sounds were close, the open track a little too plain.
+- **Rail lengths.** The knock of the joints comes at the length of each rail: nearly all the standard 39 ft give or take
+  a few inches, about one in twelve a shorter rail of 24 to 36 ft (closure rails at switches and crossings, short rails
+  on curves). ASSUMED proportions. (American track also had its joints staggered, one rail's opposite the middle of the
+  other's; that lighter knock between is not made.)
+- **The leg of the wye at Lake Bluff.** It is our line's own tangent carried straight on where our line begins its curve
+  to the east, so its tracks start as ours. They were nevertheless eased onto ours over 110 m, by which they followed
+  our curve for some way and swung back (2 degrees each way): the branch that should run dead straight ahead had a
+  wobble in it. Now straight from the points (every piece on one heading, 8.6 degrees).
