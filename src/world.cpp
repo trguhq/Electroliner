@@ -386,6 +386,13 @@ static int* CHAIN_OF = nullptr;                                  // which chain 
 static double branch_height(const RouteData& rd, const SceneRail& p);
 static V3 level(V3 d) { d.y = 0; double l = m_sqrt(d.x * d.x + d.z * d.z); return l < 1e-6 ? V3{0, 0, 0} : d * (1 / l); }
 static int chain_prev(int i) { return i > 0 && BRANCH_RAILS[i - 1].next == i ? i - 1 : -1; }
+// Along a side track, how many pieces from this point to the nearest one under a bridge (flag 65536); 99 if none within ten.
+static int under_bridge_steps(int at) {
+    int n = 99;
+    for (int k = at, st = 0; k >= 0 && st <= 10; st++) { if (BRANCH_RAILS[k].kind & 65536) { n = st; break; } k = BRANCH_RAILS[k].next; }
+    for (int k = at, st = 0; k >= 0 && st <= 10 && st < n; st++) { if (BRANCH_RAILS[k].kind & 65536) { n = st; break; } k = chain_prev(k); }
+    return n;
+}
 // One piece of side track, from point i to the next: its ends (top of rail), where they lie by the
 // route, whether it runs beside the route, and whether it is left out. A piece that lies on one
 // of the route's own tracks (today's map draws some of our tracks twice, as rebuilt) is left
@@ -951,7 +958,10 @@ static void gather_cuts(const World& w, int idx, Vec<RoadCut>& cuts) {
         // an open cut (flag 4096: the subway's incline below the street): dug as deep as the track lies, its banks 7 m wide
         // (the ground's own points stand 10 to 20 m apart, so a cut any depth is dug 12 m wide either side and its banks
         // run up over 7 m more: an earth cutting; where the track is only just in the ground, the width of its bed)
-        if (p.kind & 4096) { double dp = world_ground(*w.route, p.x, p.z) - p.y; cuts.push(RoadCut{p.x, p.z, (float)(p.y - 0.30), (float)m_clamp(-6.5 + 9.5 * dp / 1.5, -6.5, 3.0), 1e9f}); continue; }
+        // (One of the North Shore's own lines dipping under a railroad lies in a hollow, not a trench: dug level for up to
+        // 23 m either side, so that the bank of the line above runs down to its shoulder and nothing steps between.)
+        if (p.kind & 4096) { double dp = world_ground(*w.route, p.x, p.z) - p.y; bool wide = (p.kind & 16384) != 0;
+            cuts.push(RoadCut{p.x, p.z, (float)(p.y - 0.30), (float)m_clamp(-6.5 + (wide ? 20.5 : 9.5) * dp / 1.5, -6.5, wide ? 14.0 : 3.0), 1e9f}); continue; }
         // level for 2.5 m either side, back up by 9.5 m. A track graded with ours (beside it, at its
         // level) is cut through a hump as ours is, and levelled 8.5 m either side, so that the ground
         // points of the strip on both sides of it (up to 11 m apart) come down to it; another only a
@@ -1481,6 +1491,16 @@ static void build_fixtures(MeshBuilder& mb, const RouteData& rd, V3 anchor, doub
         // the pair from which the trolley wires hang. Wire and messenger run straight from
         // support to support; the messenger sags between them and hangers carry the wire.
         const double poleTop = WIRE_HEIGHT + 4.2;
+        // No pole stands in a track: where one of the other tracks (a branch drawing away from ours) runs through a
+        // pole's place, the pole is set farther out, beyond it, and the span wire is that much longer.
+        auto clearLat = [&](const Frame& fr, double lat, double dir) {
+            for (int st = 0; st < 18; st++) {
+                V3 q = fr.p + fr.r * lat; q.y += 2.0;
+                if (!track_within(q, 2.7, -1, true, 6.0)) break;
+                lat += dir * 1.0;
+            }
+            return lat;
+        };
         for (int k = wire_index(s0); k < NWIRE && WIRE_S[k] < s1; k++) {
             double s = WIRE_S[k];
             Frame f = route_frame(rd, s);
@@ -1488,7 +1508,7 @@ static void build_fixtures(MeshBuilder& mb, const RouteData& rd, V3 anchor, doub
                 for (int tr = 0; tr < 2; tr++) wire(mb, wire_at_support(rd, k - 1, tr) - anchor, wire_at_support(rd, k, tr) - anchor, 0.016, copper);
                 continue;
             }
-            double latR = right_pole(s), latL = route_left(rd, s) - 3.6, sb = route_southbound(rd, s);
+            double latR = clearLat(f, right_pole(s), 1), latL = clearLat(f, route_left(rd, s) - 3.6, -1), sb = route_southbound(rd, s);
             const double posts[2] = {latR, latL};
             int ntr = m_abs(sb) > 0.5 ? 2 : 1;
             for (double lat : posts) {
@@ -1499,7 +1519,7 @@ static void build_fixtures(MeshBuilder& mb, const RouteData& rd, V3 anchor, doub
                     beam(mb, c - f.r * 1.15, c + f.r * 1.15, 0.07, 0.07, wood);
                     if (k == 0) continue;
                     Frame fp = route_frame(rd, WIRE_S[k - 1]);
-                    double latp = lat > 0 ? right_pole(WIRE_S[k - 1]) : route_left(rd, WIRE_S[k - 1]) - 3.6;
+                    double latp = lat > 0 ? clearLat(fp, right_pole(WIRE_S[k - 1]), 1) : clearLat(fp, route_left(rd, WIRE_S[k - 1]) - 3.6, -1);
                     V3 pb = fp.p + fp.r * latp - anchor; pb.y -= 0.8; pb = pb + V3{0, poleTop + 0.3 - arm * 0.75, 0};
                     for (int q = -1; q <= 1; q += 2) {                           // feeders, sagging from pole to pole
                         V3 a0 = pb + fp.r * (q * 0.95) + V3{0, 0.1, 0}, a1 = c + f.r * (q * 0.95) + V3{0, 0.1, 0}, mid = (a0 + a1) * 0.5 + V3{0, -0.4, 0};
@@ -1572,6 +1592,8 @@ static void build_fixtures(MeshBuilder& mb, const RouteData& rd, V3 anchor, doub
         double left = leftAt(s);
         if (!onSteel) for (double d = -120; d <= 120; d += 20) left = m_min(left, leftAt(s + d));
         double lat = onSteel ? left - 2.3 : onBridge ? left - 2.25 : left - 9.5;
+        if (!onSteel && !onBridge)                                   // not in a track that draws away from ours on this side: beyond it
+            for (int st = 0; st < 18; st++) { V3 q = f.p + f.r * lat; q.y += 2.0; if (!track_within(q, 2.7, -1, true, 6.0)) break; lat -= 1.0; }
         base = f.p + f.r * lat; right = f.r;
         base.y = onSteel ? f.p.y - 0.40 : onBridge ? f.p.y - 1.9 : strip_height(rd, s, lat) - 0.5;
         return onBridge ? f.p.y + 8.0 - base.y : 9.0;
@@ -1874,25 +1896,84 @@ static void build_branches(MeshBuilder& mb, const World& w, int idx, V3 anchor) 
         if (p.sec != idx || p.next < 0) continue;
         const SceneRail& q = BRANCH_RAILS[p.next];
         BPiece bp = branch_piece(rd, i);
-        if ((p.kind & 16384) && !bp.hidden) {
+        if (p.kind & 16384) {
             // The North Shore's own overhead on its other lines: one trolley wire over each track, hung from bracket arms on
             // wooden poles beside it (flag 32768: on its left). ASSUMED: the form of the supports (the wire is certain).
             const Col wood = rgb(0.30, 0.24, 0.18), copper = rgb(0.24, 0.20, 0.16);
             double ya = branch_height(rd, p), yb = branch_height(rd, q);
             V3 pa = V3{p.x, ya, p.z} - anchor, pb = V3{q.x, yb, q.z} - anchor;
-            wire(mb, pa + V3{0, WIRE_HEIGHT, 0}, pb + V3{0, WIRE_HEIGHT, 0}, 0.016, copper);
+            // (Over the switch that joins it to ours the wire runs on to meet our own: it stopped in the air where the
+            // switch began. Under a bridge - flag 65536 - it comes down to 4.7 m, eased over ten pieces each way.)
+            auto wireH = [&](int at) {
+                int n = under_bridge_steps(at);
+                if (n > 10) return WIRE_HEIGHT;
+                double t = 1.0 - n / 10.0; t = t * t * (3 - 2 * t);
+                return WIRE_HEIGHT - (WIRE_HEIGHT - 4.7) * t;
+            };
+            double ha = wireH(i), hb = wireH(p.next);
+            wire(mb, pa + V3{0, ha, 0}, pb + V3{0, hb, 0}, 0.016, copper);
             double ps, plat; route_locate(rd, p.x, p.z, ps, plat);
             bool byOurs = plat < right_pole(ps) + 4.5 && plat > route_left(rd, ps) - 8.1;      // among our own line's poles and wires
-            if (i % 6 == 0 && !(p.kind & 4096) && !byOurs) {
-                V3 dir = normalize(V3{q.x - p.x, 0, q.z - p.z}), r = cross(dir, up) * ((p.kind & 32768) ? -1.0 : 1.0);
-                V3 base = pa + r * 2.75; double gy = world_ground(rd, p.x + r.x * 2.75, p.z + r.z * 2.75) - anchor.y;
-                base.y = m_min(gy, pa.y) - 0.6;
-                double top = pa.y + WIRE_HEIGHT + 1.5;
-                post(mb, base, top - base.y, 0.13, wood);
-                V3 arm0 = V3{base.x, pa.y + WIRE_HEIGHT + 0.55, base.z}, arm1 = pa + V3{0, WIRE_HEIGHT + 0.55, 0} - r * 0.5;
-                beam(mb, arm0, arm1, 0.06, 0.06, wood);
-                wire(mb, V3{base.x, top - 0.1, base.z}, arm1, 0.012, copper);            // the stay from the pole's top to the arm's end
-                wire(mb, pa + V3{0, WIRE_HEIGHT + 0.52, 0}, pa + V3{0, WIRE_HEIGHT, 0}, 0.012, copper);
+            if (i % 6 == 0 && !(p.kind & 4096) && !byOurs && !bp.hidden && ha > WIRE_HEIGHT - 0.01) {
+                const int selfId = 10 + CHAIN_OF[i];
+                const bool leftSide = (p.kind & 32768) != 0;
+                V3 dir = normalize(V3{q.x - p.x, 0, q.z - p.z}), rt = cross(dir, up);          // the track's own right
+                V3 pw = V3{p.x, ya, p.z};
+                // Double track (the other track of the pair lies 4 m off on the inner side): supported as our main line is,
+                // by a wooden pole either side of the two tracks with crossarms for the feeders near its top and a span wire
+                // between the pair from which the two trolley wires hang (no messenger: these lines had plain trolley wire).
+                // The right-hand track of the pair draws it. A single track has a pole and bracket arm on its outer side.
+                const bool paired = track_within(pw + rt * (leftSide ? 3.96 : -3.96), 1.3, selfId, true, 1.5);
+                if (paired) {
+                    if (!leftSide) {
+                        const double poleTop = WIRE_HEIGHT + 4.2, lats[2] = {3.6, -(3.96 + 3.6)};
+                        auto support = [&](V3 cw, V3 r, V3* foot) {                                 // the two poles' feet at a place, or false if one would stand in a track
+                            for (int e = 0; e < 2; e++) {
+                                V3 bw = cw + r * lats[e];
+                                if (track_within(bw + V3{0, 2.0, 0}, 2.5, selfId, false, 6.0)) return false;
+                                bw.y = m_min(world_ground(rd, bw.x, bw.z), cw.y) - 0.8; foot[e] = bw;
+                            }
+                            return true;
+                        };
+                        V3 foot[2];
+                        if (support(pw, rt, foot)) {
+                            for (int e = 0; e < 2; e++) {
+                                V3 b = foot[e] - anchor;
+                                post(mb, b, pa.y + poleTop - b.y, 0.14, wood);
+                                for (int arm = 0; arm < 2; arm++) { V3 c = V3{b.x, pa.y + poleTop - 0.5 - arm * 0.75, b.z}; beam(mb, c - rt * 1.15, c + rt * 1.15, 0.07, 0.07, wood); }
+                            }
+                            V3 t0 = V3{foot[0].x - anchor.x, pa.y + WIRE_HEIGHT + 1.3, foot[0].z - anchor.z}, t1 = V3{foot[1].x - anchor.x, pa.y + WIRE_HEIGHT + 1.3, foot[1].z - anchor.z};
+                            V3 w0 = pa + V3{0, WIRE_HEIGHT + 0.30, 0}, w1 = pa - rt * 3.96 + V3{0, WIRE_HEIGHT + 0.30, 0};
+                            wire(mb, t0, w0, 0.011, copper); wire(mb, w0, w1, 0.011, copper); wire(mb, w1, t1, 0.011, copper);
+                            wire(mb, w0, w0 - V3{0, 0.30, 0}, 0.012, copper); wire(mb, w1, w1 - V3{0, 0.30, 0}, 0.012, copper);
+                            // the feeders on to the next pair of poles, sagging
+                            int kn = i; for (int st = 0; st < 6 && kn >= 0; st++) kn = BRANCH_RAILS[kn].next;
+                            if (kn >= 0 && BRANCH_RAILS[kn].next >= 0 && !(BRANCH_RAILS[kn].kind & 4096) && wireH(kn) > WIRE_HEIGHT - 0.01) {
+                                const SceneRail& pn = BRANCH_RAILS[kn]; const SceneRail& qn = BRANCH_RAILS[pn.next];
+                                V3 dn = normalize(V3{qn.x - pn.x, 0, qn.z - pn.z}), rn = cross(dn, up), nw = V3{pn.x, branch_height(rd, pn), pn.z}, fn[2];
+                                double ns, nlat; route_locate(rd, pn.x, pn.z, ns, nlat);
+                                bool nOurs = nlat < right_pole(ns) + 4.5 && nlat > route_left(rd, ns) - 8.1;
+                                if (!nOurs && !branch_piece(rd, kn).hidden && support(nw, rn, fn))
+                                    for (int e = 0; e < 2; e++) for (int arm = 0; arm < 2; arm++) for (int sg = -1; sg <= 1; sg += 2) {
+                                        V3 a0 = V3{foot[e].x, pw.y + poleTop - 0.4 - arm * 0.75, foot[e].z} + rt * (sg * 0.95) - anchor, a1 = V3{fn[e].x, nw.y + poleTop - 0.4 - arm * 0.75, fn[e].z} + rn * (sg * 0.95) - anchor, mid = (a0 + a1) * 0.5 + V3{0, -0.4, 0};
+                                        wire(mb, a0, mid, 0.012, copper); wire(mb, mid, a1, 0.012, copper);
+                                    }
+                            }
+                        }
+                    }
+                } else {
+                    V3 r = rt * (leftSide ? -1.0 : 1.0);
+                    V3 base = pa + r * 2.75; double gy = world_ground(rd, p.x + r.x * 2.75, p.z + r.z * 2.75) - anchor.y;
+                    if (!track_within(V3{p.x + r.x * 2.75, ya + 2.0, p.z + r.z * 2.75}, 2.2, selfId, false, 6.0)) {      // (no pole in another track)
+                        base.y = m_min(gy, pa.y) - 0.6;
+                        double top = pa.y + WIRE_HEIGHT + 1.5;
+                        post(mb, base, top - base.y, 0.13, wood);
+                        V3 arm0 = V3{base.x, pa.y + WIRE_HEIGHT + 0.55, base.z}, arm1 = pa + V3{0, WIRE_HEIGHT + 0.55, 0} - r * 0.5;
+                        beam(mb, arm0, arm1, 0.06, 0.06, wood);
+                        wire(mb, V3{base.x, top - 0.1, base.z}, arm1, 0.012, copper);            // the stay from the pole's top to the arm's end
+                        wire(mb, pa + V3{0, WIRE_HEIGHT + 0.52, 0}, pa + V3{0, WIRE_HEIGHT, 0}, 0.012, copper);
+                    }
+                }
             }
         }
         // The first pieces of a switch off one of our own tracks lie on that track, and are left out as
@@ -2018,6 +2099,17 @@ static void build_branches(MeshBuilder& mb, const World& w, int idx, V3 anchor) 
                 // the deck under the track and a girder either side of it, as under each of the route's own
                 // tracks. Where two tracks' decks overlap (a junction) they are one floor.
                 double dk = -RAIL_H - TIE_H - lower;
+                if (p.kind & 65536) {
+                    // a railroad's span over one of the North Shore's lines: through plate girders standing either side of
+                    // the track and a shallow floor between (0.75 m from rail to the underside), for the height beneath
+                    strip(-2.15, dk, 2.15, dk, dsteel, dsteel); strip(-2.15, -0.75, 2.15, -0.75, dsteelLo, dsteelLo);
+                    for (int sd = -1; sd <= 1; sd += 2) {
+                        double x = sd * 2.3;
+                        strip(x - 0.15, -0.75, x - 0.15, 1.15, lgirder, lgirder); strip(x - 0.15, 1.15, x + 0.15, 1.15, scale(lgirder, 1.3), scale(lgirder, 1.3)); strip(x + 0.15, 1.15, x + 0.15, -0.75, lgirder, lgirder);
+                        strip(x - 0.15, -0.75, x + 0.15, -0.75, dsteelLo, dsteelLo);
+                    }
+                    continue;
+                }
                 strip(-1.9, dk, 1.9, dk, dsteel, dsteel); strip(-1.9, -1.9, -1.9, dk, dsteelLo, dsteel); strip(1.9, dk, 1.9, -1.9, dsteel, dsteelLo);
                 for (int sd = -1; sd <= 1; sd += 2) {
                     double x = sd * 2.3;
@@ -2113,6 +2205,29 @@ static void build_branches(MeshBuilder& mb, const World& w, int idx, V3 anchor) 
                     }
                 }
             };
+            // Where this bank ends at a span over one of the North Shore's lines (flags 512 and 65536 on the span): a concrete
+            // abutment across it, the full section of the bank, from the bridge seat down to the ground under the bridge.
+            for (int e = 0; e < 2; e++) {
+                if (e ? j != n - 1 : j != 0) continue;
+                int nk = e ? (q.next >= 0 ? q.kind : 0) : (prev >= 0 ? BRANCH_RAILS[prev].kind : 0);
+                if (!((nk & 512) && (nk & 65536)) || (p.kind & 512)) continue;
+                Col conc = snowed(rgb(0.70, 0.69, 0.65), 0.2), concLo = scale(conc, 0.92);
+                V3 c0 = e ? Bw : Aw, rr = e ? rb : ra, out = t * (e ? 0.30 : -0.30);
+                V3 foot[2];
+                for (int sd = -1; sd <= 1; sd += 2) {
+                    double sh = c0.y - FORM_DROP; V3 probe = c0 + rr * (sd * (edge + 1.0));
+                    double d = sh - world_ground(rd, probe.x, probe.z), wdt = m_clamp(1.5 * (d + 0.15), 0.9, 14.0);
+                    V3 f = c0 + rr * (sd * (edge + wdt + 0.6)); f.y = m_min(world_ground(rd, f.x, f.z), c0.y - FORM_DROP) - 0.5;
+                    foot[sd > 0] = f - anchor + out;
+                }
+                V3 tl = at(e, -(edge + 0.7), -0.10) + out, tr = at(e, edge + 0.7, -0.10) + out, sl = at(e, -(edge + 0.7), -1.0) + out, sr = at(e, edge + 0.7, -1.0) + out;
+                V3 nm = normalize(t * (e ? 1.0 : -1.0) + up * 0.9);          // (lit as open concrete is, whichever way it faces: under a bridge it is seen against the sky beyond)
+                auto face = [&](V3 a0, V3 a1, V3 a2, V3 a3, Col c) { u32 v = mb.vert(a0, nm, c); mb.vert(a1, nm, c); mb.vert(a2, nm, c); mb.vert(a3, nm, c); mb.tri(v, v + 1, v + 2); mb.tri(v, v + 2, v + 3); mb.tri(v, v + 2, v + 1); mb.tri(v, v + 3, v + 2); };
+                face(tl, tr, sr, sl, conc);                                   // the backwall and seat
+                face(sl, sr, foot[1], foot[0], concLo);                      // the body and its wings, the bank's own section
+                V3 back = t * (e ? -0.9 : 0.9);                               // its top, back into the bank
+                mb.quad(tl, tr, tr + back, tl + back, conc); mb.quad(tr, tl, tl + back, tr + back, conc);
+            }
             if (p.kind & 2048) {                                         // an embankment between concrete walls, on level ground
                 Col wallc = snowed(rgb(0.60, 0.59, 0.55), 0.2), wallLo = scale(wallc, 0.88), cop = snowed(rgb(0.70, 0.69, 0.65), 0.3);
                 const double wtop = 0.55, wx = fw + 0.25;                 // a parapet standing a little above the rails
@@ -2131,7 +2246,9 @@ static void build_branches(MeshBuilder& mb, const World& w, int idx, V3 anchor) 
                     mb.quad(l1, r1, r0, l0, wallLo); mb.quad(r1, l1, l0, r0, wallLo);
                 }
             }
-            if ((p.kind & 4096) && (ha < 0.25 || hb < 0.25)) {                               // in an open cut: a concrete wall either side, up to a parapet above the street
+            // (Not on the North Shore's own lines where they dip under a railroad: there the hollow is dug wide and the bank
+            // of the line above comes down to the track's own shoulder, with no kerb between.)
+            if ((p.kind & 4096) && !(p.kind & 16384) && (ha < 0.25 || hb < 0.25)) {            // in an open cut: a concrete wall either side, up to a parapet above the street
                 Col wallc = snowed(rgb(0.58, 0.57, 0.53), 0.2), wallLo = scale(wallc, 0.86), cop = snowed(rgb(0.68, 0.67, 0.63), 0.3);
                 const double wx = fw + 0.30;
                 for (int sd = -1; sd <= 1; sd += 2) {

@@ -1880,3 +1880,33 @@ Generator: `tools/nsl_branches.py`, called by `tools/build_branches.py`.
   (pressures ASSUMED, they follow the brake handle). The dials' faces are drawn with the car's lamps after dark.
 - **Rail joints.** One knock for each 39 ft rail, as the joints come (it was four: two trucks of two axles), quieter,
   and half as loud again at full speed. A little of the rolling rumble is back inside the train (low-passed; no hiss).
+
+## North Chicago Junction: the Shore Line under the Chicago & North Western (0.2.3)
+
+- **What was wrong.** The Shore Line as laid here crosses the C&NW about 160 m south of the researched place of the
+  underpass ("the tunnel"), because our own main line is drawn on a broader curve than the real one through the junction
+  and the East Line leaves it where the headings match (s = 68,540). The C&NW was being raised only round the researched
+  place, so where the tracks actually cross it stood about a metre above the Shore Line on a black span: neither a level
+  crossing nor a bridge. (The Shore Line did pass under the C&NW here: CERA Bulletin 107, map 21.)
+- **Now.** The crossing is taken where the tracks as laid meet. Within 260 m of it the C&NW keeps the level of its own
+  bank from the elevation data (beside our line it is otherwise drawn at our rails' height), the Shore Line falls toward
+  the bridge at up to 3% from the switch that takes it off our line, and the C&NW's bank is raised by what is still
+  wanting (1.8 m here, none at Lake Bluff) to give 5.8 m from rail to rail. The span has through girders with a floor
+  0.75 m deep, on a concrete abutment at each end that closes the bank's whole section; the trolley wire comes down to
+  4.7 m under the steel (flag 65536 on the track's points), eased over ten pieces each way.
+- **The hollow.** A North Shore track dipping under a railroad is dug level for up to 23 m either side (it was a trench
+  with kerb walls), so the bank of the line above runs straight down to the track's shoulder. The span covers the C&NW's
+  points within 12 m of our tracks, so that the bank either side of it meets the shoulder and does not lie on the track.
+- **Map tracks left out.** Today's map draws the old roadbeds as abandoned railway: a run lying along one of the tracks
+  laid here for more than 60 m is that track again and is left out or cut back, and at the junction the map's 'West
+  Line' and 'North Shore Line' (our main line on its true, sharper curve, up to 30 m inside ours) are not drawn as a
+  second track. STILL WRONG: our main line's curve through the junction is broader than the real one (110-150 m
+  radius), which puts the junction about 130 m south of its place.
+- **Branch wire.** It runs on over the switch to meet our own wire (it stopped where the switch began).
+- **Cab.** The fan stands below the windscreen, not in the glass.
+- **Poles.** No pole of our own line stands in a track: where a branch draws away through a pole's place (the wire
+  supports either side, the pole line on the left) the pole is set farther out, beyond it, a metre at a time.
+- **Branch overhead.** The double-track branches have the main line's kind of support: a wooden pole either side of the
+  two tracks with two crossarms for feeders, a span wire between the pair and the two trolley wires hung from it (no
+  messenger: plain trolley wire; the research's photographs show side poles with span wires on the Shore Line). ASSUMED:
+  the feeders. A single track keeps a pole with a bracket arm.

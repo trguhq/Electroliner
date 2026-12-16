@@ -91,6 +91,9 @@ for fn in [os.path.join(d, 'osm_rail.json') for d in DIRS] + ['build/scene/osm_%
         # The North Shore's own other lines are laid by tools/nsl_branches.py as they were (two tracks, joined to ours): the map's
         # single line of each is not drawn as well.
         if t.get('railway') == 'abandoned' and t.get('name') in ('East Line', 'Libertyville Branch', 'Shore Line Division'): continue
+        # ... and at North Chicago Junction the map's 'West Line' and 'North Shore Line' are our own main line on its true,
+        # sharper curve (ours is drawn broader, up to 30 m outside it): drawn as well, they were a second track inside ours.
+        if t.get('railway') == 'abandoned' and t.get('name') in ('West Line', 'North Shore Line') and all(42.3130 < g['lat'] < 42.3215 and -87.8500 < g['lon'] < -87.8400 for g in e['geometry']): continue
         # The junction at 17th Street and the subway's 13th Street incline are laid out as they were in 1950 by tools/old_l.py
         # (today's map has the incline, but with the crossovers of the Orange Line's junction of 1993 about it).
         if t.get('name') in ('13th Street Incline', 'State Street Subway - 13th Street Incline', '14th Middle Track'): continue

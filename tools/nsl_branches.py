@@ -176,37 +176,68 @@ def add(runs, env):
     T['xover10'] = through_ref.at(xs2, (G / 2) * (1 - 2 * xw2)); joined['xover10'] = (True, True)
     for key in T: emit(T[key], joined[key], key.endswith('against'))
     _S.update({'nc': nc_final, 'leaves': leaves, 'T': T, 'ours': ours, 'sb': sb, 'D': D, 'G': G, 'branch_ref': branch_ref, 'through_ref': through_ref, 'wbk': wbk, 'ebk': ebk, 'east_last': east_last, 'sgn': sgn, 'aj': aj, 'emitted': out})
-    # ---- where these pass under the Chicago & North Western: its tracks go over on a girder span (lifted a little on their
-    # bank where the ground as it is today would not give the height), ours dip under in a cutting ----
+    # Today's map also draws, as abandoned railway, the roadbeds these lines lay on (and ours): a run of it lying along one of
+    # the tracks laid here is that track over again and is left out. (A railroad that crosses them is on them for a few
+    # metres only.)
+    mine_tree = cKDTree(np.vstack([r_[0] for r_ in out])); n_dup = 0
+    for ri_ in range(len(runs) - 1, -1, -1):
+        r_ = runs[ri_]
+        if (np.asarray(r_[2]) & 4).any(): continue
+        on_ = mine_tree.query(r_[0])[0] < 5.0; n_ = len(on_)
+        if on_.sum() * PITCH > 60 and on_.mean() > 0.5: del runs[ri_]; n_dup += 1; continue
+        lead_ = n_ if on_.all() else int(np.argmin(on_)); trail_ = n_ if on_.all() else int(np.argmin(on_[::-1]))
+        a_, b_ = (lead_ if lead_ * PITCH > 60 else 0), (n_ - trail_ if trail_ * PITCH > 60 else n_)
+        if a_ == 0 and b_ == n_: continue
+        if b_ - a_ < 4: del runs[ri_]; n_dup += 1; continue
+        for f_ in range(4): r_[f_] = np.asarray(r_[f_])[a_:b_]
+        if a_ > 0: r_[4][0] = False; r_[6][0] = 9999.0
+        if b_ < n_: r_[4][1] = False; r_[6][1] = 9999.0
+        n_dup += 1
+    print('map tracks lying along the lines laid here, left out or cut back:', n_dup)
+    # ---- where these pass under the Chicago & North Western: its tracks go over on a girder span, ours under. The
+    # crossing is where the tracks as laid here meet theirs. Their line keeps the level of its own bank there (beside ours
+    # it is otherwise drawn at our rails' height), ours fall toward the bridge as fast as the grade allows from the switch
+    # that takes them off our line, the wire comes down under the steel (flag 65536), and their bank is raised by what
+    # is still wanting, if anything, eased over 260 m each way. ----
+    from scipy.ndimage import maximum_filter1d, uniform_filter1d
+    LOW = 65536
     for u in D.get('under', []):
-        c0 = np.array(proj(*u['at'])); top = None; mine_pts = np.vstack([r_[0] for r_ in out]); mt = cKDTree(mine_pts)
-        # (the place given is where it was; as laid here the crossing is where our tracks meet theirs, near by)
-        hit_ = [p_ for r_ in runs if (np.linalg.norm(r_[0] - c0, axis=1).min() < 150 and not (np.asarray(r_[2]) & 4).any()) for p_, d_ in zip(r_[0], mt.query(r_[0])[0]) if d_ < 4.0 and np.linalg.norm(p_ - c0) < 220]
+        c0 = np.array(proj(*u['at'])); mine_pts = np.vstack([r_[0] for r_ in out]); mt = cKDTree(mine_pts)
+        hit_ = [p_ for r_ in runs if (np.linalg.norm(r_[0] - c0, axis=1).min() < 250 and not (np.asarray(r_[2]) & 4).any()) for p_, d_ in zip(r_[0], mt.query(r_[0])[0]) if d_ < 4.0 and np.linalg.norm(p_ - c0) < 320]
         if hit_: c0 = np.mean(hit_, axis=0)
-        for r_ in runs:
-            d_ = np.linalg.norm(r_[0] - c0, axis=1)
-            if d_.min() > 30: continue
-            arc_ = np.concatenate([[0], np.cumsum(np.linalg.norm(np.diff(r_[0], axis=0), axis=1))]); i_ = int(d_.argmin())
-            lift_ = u['lift'] * _smoothstep(1 - np.abs(arc_ - arc_[i_]) / 260.0)
-            r_[1] = np.asarray(r_[1], float) + lift_; r_[3] = np.maximum(np.asarray(r_[3], float), (lift_ > 0.02).astype(float))
-            dm_, _ = mt.query(r_[0]); over_ = dm_ < 9.0
-            r_[2] = np.where(over_, np.asarray(r_[2]) | 1 | 512, r_[2])
-            top = float(r_[1][i_]) if top is None else min(top, float(r_[1][i_]))
-        if top is None: print('nsl branches: no track found to pass under at', u['name']); continue
-        yu = top - u['clear']; n_ = 0
+        under_ = []; low_here = -1e9
         for r_ in out:
             d_ = np.linalg.norm(r_[0] - c0, axis=1)
             if d_.min() > 40: continue
             arc_ = np.concatenate([[0], np.cumsum(np.linalg.norm(np.diff(r_[0], axis=0), axis=1))]); i_ = int(d_.argmin())
-            cap_ = yu + u['grade'] * np.maximum(np.abs(arc_ - arc_[i_]) - 12.0, 0)
-            low_ = cap_ < r_[1]; r_[1] = np.minimum(r_[1], cap_); n_ += int(low_.sum())
+            floor_ = np.full(len(arc_), -1e9)                  # from an end on our track: level through the switch (35 m), then no steeper than the grade
+            for e_, jn_ in ((0, r_[4][0]), (-1, r_[4][1])):
+                if jn_: floor_ = np.maximum(floor_, r_[1][e_] - u['grade'] * np.maximum(np.abs(arc_ - arc_[e_]) - 35.0, 0))
+            under_.append((r_, arc_, i_, floor_)); low_here = max(low_here, float(floor_[i_]))
+        over_runs = []; top0 = None
+        for r_ in runs:
+            d_ = np.linalg.norm(r_[0] - c0, axis=1)
+            if d_.min() > 30 or (np.asarray(r_[2]) & 4).any(): continue
+            arc_ = np.concatenate([[0], np.cumsum(np.linalg.norm(np.diff(r_[0], axis=0), axis=1))]); i_ = int(d_.argmin())
+            g_ = ground(r_[0]); g_ = np.where(np.isnan(g_), np.nanmedian(g_) if np.isfinite(g_).any() else 190.0, g_)
+            n_ = max(3, int(60 / PITCH)); bank_ = uniform_filter1d(maximum_filter1d(g_, n_, mode='nearest'), n_, mode='nearest') + 0.5      # its own bank (a creek under one of its bridges is not a dip in it)
+            own_ = np.maximum(bank_, np.asarray(r_[1], float))
+            over_runs.append((r_, arc_, i_, own_)); top0 = float(own_[i_]) if top0 is None else min(top0, float(own_[i_]))
+        if top0 is None or not under_: print('nsl branches: no track found to pass under at', u['name']); continue
+        lift_ = float(np.clip(max(low_here, -1e8) + u['clear'] - top0, 0, u.get('lift', 0.0))) if low_here > -1e8 else 0.0
+        top = None
+        for r_, arc_, i_, own_ in over_runs:
+            w_ = _smoothstep(1 - np.abs(arc_ - arc_[i_]) / 260.0)
+            r_[1] = np.asarray(r_[1], float) * (1 - w_) + (own_ + lift_) * w_; r_[3] = np.maximum(np.asarray(r_[3], float), w_)
+            dm_, _ = mt.query(r_[0]); r_[2] = np.where(dm_ < 12.0, np.asarray(r_[2]) | 1 | 512 | LOW, r_[2])      # (12 m: so that the bank either side of the span comes down to our track's shoulder and not onto it)
+            top = float(r_[1][i_]) if top is None else min(top, float(r_[1][i_]))
+        yu = top - u['clear']; n_ = 0; got_ = 1e9
+        for r_, arc_, i_, floor_ in under_:
+            cap_ = np.maximum(yu + u['grade'] * np.maximum(np.abs(arc_ - arc_[i_]) - 12.0, 0), floor_)
+            low_ = cap_ < r_[1]; r_[1] = np.minimum(r_[1], cap_); n_ += int(low_.sum()); got_ = min(got_, top - float(r_[1][i_]))
             g_ = ground(r_[0]); r_[2] = np.where(low_ & (r_[1] < np.where(np.isnan(g_), 1e9, g_) - 0.2), r_[2] | 4096, r_[2])
-            for e_, jn_ in ((0, r_[4][0]), (-1, r_[4][1])):          # an end that is on our track is at our rails, whatever the dip asks
-                if jn_:
-                    dk_, kk_ = ltree.query(r_[0]); near_ = np.abs(arc_ - arc_[e_]) < 70.0
-                    w_ = _smoothstep(1 - np.abs(arc_ - arc_[e_]) / 70.0) * (dk_ < 30)
-                    r_[1] = np.where(near_, r_[1] * (1 - w_) + rail_y[kk_] * w_, r_[1])
-        print('under: %s: its rails at %.1f, ours %.1f under them; %d points of ours lowered' % (u['name'][:60], top, yu, n_))
+            r_[2] = np.where(np.abs(arc_ - arc_[i_]) < 30.0, np.asarray(r_[2]) | LOW, r_[2])
+        print('under: %s: its rails at %.1f (its bank raised %.1f), ours %.1f under them%s; %d points of ours lowered' % (u['name'][:60], top, lift_, got_, '' if got_ > u['clear'] - 0.05 else ' (WANTED %.1f)' % u['clear'], n_))
     info['tracks'] = {key: len(T[key]) for key in T}
     json.dump(info, open(os.path.join(ROOT, 'build/nsl_branches.json'), 'w'), indent=1)
     print('the East Line leaves our tracks at s = %.0f (northbound) and %.0f (southbound)' % (leaves['with'], leaves['against']))

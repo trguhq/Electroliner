@@ -498,7 +498,7 @@
     42.3159,
     -87.8444
    ],
-   "clear": 4.9,
+   "clear": 5.8,
    "lift": 3.5,
    "grade": 0.03
   },
@@ -508,8 +508,8 @@
     42.2794,
     -87.8469
    ],
-   "clear": 4.9,
-   "lift": 0.0,
+   "clear": 5.8,
+   "lift": 3.5,
    "grade": 0.03
   }
  ],
@@ -662,5 +662,6 @@
     "18:18"
    ]
   }
- }
+ },
+ "under_note": "clear: rail to rail, metres (the trolley wire comes down to 4.7 m under the steel); lift: the most their bank may be raised to get it; grade: of ours falling to the bridge"
 }
