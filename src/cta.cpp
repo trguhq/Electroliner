@@ -10,7 +10,7 @@
 // up the incline north of Armitage onto the middle pair of the four tracks. Its stations and
 // the "A" and "B" skip-stop pattern of 1 August 1949 are from the CTA employees' guide; the
 // intervals between trains and their lengths are ASSUMED (no timetable has been found):
-// rush hours 3 minutes and 8 cars, midday 5 and 6, evening 8 and 4, night 20 and 2.
+// rush hours 3 minutes and 8 cars, midday 5 and 6, evening 6 and 4 (8 after midnight), night 20 and 2.
 #include "cta.h"
 #include "lettering.h"
 #include "train.h"
@@ -257,7 +257,8 @@ static double headway(double clock, int weekday, int* cars) {
     double h = clock / 3600; bool work = weekday != 0;
     if (work && ((h >= 7 && h < 9) || (h >= 16.5 && h < 18.5))) { *cars = 8; return 180; }
     if (h >= 6 && h < 19.5) { *cars = 6; return 300; }
-    if (h >= 19.5 || h < 1) { *cars = 4; return 480; }
+    if (h >= 19.5) { *cars = 4; return 360; }             // (the evening: every six minutes; it had been eight, and the lines looked empty at 8 p.m.)
+    if (h < 1) { *cars = 4; return 480; }
     *cars = 2; return 1200;
 }
 static bool skipStop(double clock, int weekday) { double h = clock / 3600; return weekday != 0 && h >= 6 && h < 19.5; }

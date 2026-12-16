@@ -1640,3 +1640,24 @@ timetable, and the two kinds do not yet keep clear of each other.
   checks, 32 failed, all "rails only 2.5 to 3.0 m over the ground under the bridge" at Howard
   Street, and the same 32 on the version before this one (the older fault noted for the
   bridges from Wilson to Howard).
+
+## Shop interiors; lamps at dusk; evening CTA trains; more spots (0.1.88)
+
+- **Shop interiors** (`src/buildings.cpp`). A store within 110 m of the track (1,255 of them) has
+  the wall that most faces the track opened: its ground-floor windows are glass, and behind them
+  are its shops, each one to three windows wide and 4 m to four fifths of the building deep,
+  furnished from plain boxes as one of six trades (grocery, diner, clothing, drug or hardware,
+  barber, tavern; which, by chance). Nothing is swapped with distance: far off, a room is a few
+  dark pixels behind its glass. Everything in a room carries the room's lamp, so it lights at
+  dusk; diners and taverns stay lit all night, about half the shops go dark in the small hours.
+  All generic: no shop is a real one.
+- **Lamps** begin to come on with the sun nine degrees up (it was six), and shop windows are the
+  first of them.
+- **Evening CTA trains** every six minutes from 7:30 p.m. to midnight (it was eight, and at 8 p.m.
+  the lines looked empty). ASSUMED like the other intervals: no 1950 timetable has been found.
+- **Ties under crossovers between our own tracks.** A crossover's or turnout's ties were left out
+  wherever one of our own tracks lay beside it, as under a senior side track's long timbers; but
+  our tracks' ties are plain, so on the steel 'L' the crossover's rails lay on bare deck (12.46
+  mi). Its timbers now fill from one track's tie ends to the next's.
+- **Speed boards** no longer stand on a station's platform: one that would is set before the
+  platform's near end.

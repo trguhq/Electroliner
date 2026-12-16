@@ -217,7 +217,7 @@ static void light_update() {
     L[9] += (float)((0.95 - L[9]) * glow); L[10] += (float)((0.60 - L[10]) * glow * 0.6f);
     L[12] = (float)FOG_K;
     double hour = g->clock / 3600;
-    L[13] = (float)((1 - smooth(-0.07, 0.10, sun.y)) * lamps_at(hour - 24 * m_floor(hour / 24)));
+    L[13] = (float)((1 - smooth(-0.05, 0.16, sun.y)) * lamps_at(hour - 24 * m_floor(hour / 24)));      // (lamps begin to come on with the sun nine degrees up, a little before they did)
     g->lightDir = direct > 0 ? normalize(V3{sun.x, m_max(sun.y, 0.04), sun.z}) : moonUp > 0.02 ? normalize(V3{moonDir.x, m_max(moonDir.y, 0.08), moonDir.z}) : V3{0, 1, 0};
     if (!g->sky.id || length(sun - g->skySun) > 0.004) {
         if (g->sky.id) mesh_free(g->sky);
@@ -736,6 +736,9 @@ static void speed_board_list() {
     NBOARDS = 0;
     auto add = [&](double s, int dir, int mph) {
         if (s < 60 || s > route_length(*g->world.route) - 60 || NBOARDS >= 64 || mph < 5 || mph > 75) return;
+        // not on a station's platform (its post stood in the middle of one): before the platform's near end instead
+        const SceneData& sc_ = *g->world.scene;
+        for (int i = 0; i < sc_.nstations; i++) { double half = sc_.stations[i].kind >= STATION_L && sc_.stations[i].kind <= STATION_ALT_STOP ? 108 : 64; if (m_abs(s - sc_.stations[i].s) < half) s = sc_.stations[i].s - dir * (half + 4); }      // (an 'L' station's island platforms run up to 105 m either way)
         BOARDS[NBOARDS++] = {s, dir, mph};
         if (!g->srBoard[mph / 5].id) speed_board_mesh(mph);
     };

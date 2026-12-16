@@ -485,7 +485,22 @@ static bool tie_extent(V3 p, V3 r, int self, double& lo, double& hi) {
     double h = 0, l = 0;
     for (int k = first; k < n && a[k].lat - h <= TIE_REACH; k++) { h = a[k].lat; if (a[k].id < senior) senior = a[k].id; }
     for (int k = first - 1; k >= 0 && l - a[k].lat <= TIE_REACH; k--) { l = a[k].lat; if (a[k].id < senior) senior = a[k].id; }
-    if (senior != self) return false;
+    if (senior != self) {
+        // Under a senior side track's long timbers: none of its own. But the route's own tracks have plain
+        // ties (they are not lengthened through a switch), so a crossover between two of them, or a turnout
+        // off one, lay on bare deck between their tie ends: its timber fills from one track's ties to the next.
+        if (senior >= 10) return false;
+        double L = -1e9, R = 1e9;
+        for (int k = 0; k < n; k++) {
+            if (a[k].id >= 10 && a[k].id < self) return false;
+            if (a[k].id >= 10) continue;
+            if (a[k].lat <= 0) L = m_max(L, a[k].lat + TIE_HALF); else R = m_min(R, a[k].lat - TIE_HALF);
+        }
+        lo = m_max(-TIE_HALF, L); hi = m_min(TIE_HALF, R);
+        if (L > -1e8 && lo - L < 1.2) lo = L;
+        if (R < 1e8 && R - hi < 1.2) hi = R;
+        return hi - lo > 0.12;
+    }
     lo = l - TIE_HALF; hi = h + TIE_HALF;
     return true;
 }

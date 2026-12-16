@@ -34,17 +34,17 @@ static void panel(const Ctx& c, P2 a, P2 d, P2 n, double u0, double u1, double y
 // rows of windows along a wall
 // When a window's lamp comes on, as a threshold on how far lamps have come on (see
 // gfx.h): homes light up through dusk and nearly all are dark by the small hours, shop
-// windows are lit through the evening only, a works keeps a few lights for the night shift.
+// windows are the first lights of the evening and many burn all night, a works keeps a few lights for the night shift.
 static Col pane_lamp(Col c, int type, bool shop, double h) {
-    double k = shop ? 0.22 + 0.25 * h : type == B_INDUSTRIAL ? 0.10 + 1.2 * h : type == B_STORE ? 0.30 + 1.4 * h : 0.05 + 1.5 * h;
+    double k = shop ? 0.03 + 0.12 * h : type == B_INDUSTRIAL ? 0.10 + 1.2 * h : type == B_STORE ? 0.30 + 1.4 * h : 0.05 + 1.5 * h;
     c.a = (u8)(m_clamp(k, 0, 1) * 255);
     return c;
 }
-static void windows(const Ctx& c, P2 a, P2 b, P2 n, double floorY, int levels, int type, int seed) {
+static void windows(const Ctx& c, P2 a, P2 b, P2 n, double floorY, int levels, int type, int seed, int k0 = 0) {
     double len = m_sqrt((b.x - a.x) * (b.x - a.x) + (b.z - a.z) * (b.z - a.z));
     if (len < 2.6) return;
     P2 d = {(b.x - a.x) / len, (b.z - a.z) / len};
-    for (int k = 0; k < levels; k++) {
+    for (int k = k0; k < levels; k++) {
         double y = floorY + k * STOREY;
         bool shop = type == B_STORE && k == 0, works = type == B_INDUSTRIAL;
         double pitch = shop ? 4.2 : works ? 3.6 : type == B_HOUSE ? 2.9 : 2.5;
@@ -60,6 +60,136 @@ static void windows(const Ctx& c, P2 a, P2 b, P2 n, double floorY, int levels, i
         }
         if (shop) panel(c, a, d, n, 0.1, len - 0.1, y + 2.95, y + 3.55, 0.10, rgb(0.20 + 0.3 * hash2(seed, 3), 0.22, 0.20 + 0.2 * hash2(seed, 4)));   // sign board
     }
+}
+
+// ---- shop interiors ----
+// A store's front toward the track is open: its windows are glass, and behind each shop (one to
+// three windows wide, a few metres to most of the building deep) is its room, furnished as one of
+// six trades from plain boxes. Everything in a room carries the room's lamp (the alpha of an
+// opaque vertex: see gfx.h), so it lights of an evening and goes dark again when that trade shuts:
+// a diner or a tavern late, a shop early. By day it is seen by daylight through the glass. From
+// far off a room is a few dark pixels behind its glass: nothing is swapped, so nothing pops.
+struct Room { const Ctx* c; P2 o, d, in; double y; u8 lamp; double dim; };      // o: the front corner (u = 0, w = 0); d along the front, in into the building
+static V3 rp(const Room& r, double u, double w, double y) { return at(*r.c, P2{r.o.x + r.d.x * u + r.in.x * w, r.o.z + r.d.z * u + r.in.z * w}, r.y + y); }
+static void rq(const Room& r, V3 a, V3 b, V3 cc, V3 dd, V3 want, Col col) {     // a face, turned to face `want`
+    col = scale(col, r.dim); col.a = r.lamp;
+    if (dot(cross(b - a, cc - a), want) < 0) r.c->mb->quad(dd, cc, b, a, col); else r.c->mb->quad(a, b, cc, dd, col);
+}
+static void rbox(const Room& r, double u0, double u1, double w0, double w1, double y0, double y1, Col col) {
+    V3 D = {r.d.x, 0, r.d.z}, I = {r.in.x, 0, r.in.z}, up = {0, 1, 0};
+    rq(r, rp(r, u0, w0, y1), rp(r, u1, w0, y1), rp(r, u1, w1, y1), rp(r, u0, w1, y1), up, col);
+    rq(r, rp(r, u0, w0, y0), rp(r, u1, w0, y0), rp(r, u1, w0, y1), rp(r, u0, w0, y1), I * -1.0, scale(col, 0.86));
+    rq(r, rp(r, u0, w1, y0), rp(r, u1, w1, y0), rp(r, u1, w1, y1), rp(r, u0, w1, y1), I, scale(col, 0.78));
+    rq(r, rp(r, u0, w0, y0), rp(r, u0, w1, y0), rp(r, u0, w1, y1), rp(r, u0, w0, y1), D * -1.0, scale(col, 0.82));
+    rq(r, rp(r, u1, w0, y0), rp(r, u1, w1, y0), rp(r, u1, w1, y1), rp(r, u1, w0, y1), D, scale(col, 0.82));
+}
+enum { SHOP_GROCERY, SHOP_DINER, SHOP_CLOTHING, SHOP_DRUG, SHOP_BARBER, SHOP_TAVERN };
+static void shop_room(const Ctx& c, P2 o, P2 d, P2 in, double y, double W, double D, int kind, int seed) {
+    const double H = 2.95;
+    static const Col WALLS[] = {{206, 196, 160, 255}, {178, 198, 174, 255}, {214, 190, 178, 255}, {198, 204, 196, 255}, {186, 204, 214, 255}, {96, 70, 52, 255}};
+    static const Col FLOORS[] = {{112, 100, 84, 255}, {128, 116, 104, 255}, {120, 96, 86, 255}, {132, 128, 118, 255}, {150, 150, 144, 255}, {70, 56, 46, 255}};
+    static const Col GOODS[] = {{178, 52, 44, 255}, {214, 178, 60, 255}, {64, 120, 72, 255}, {58, 86, 150, 255}, {224, 220, 206, 255}, {196, 112, 48, 255}};
+    const Col wood = {112, 80, 54, 255}, dark = {62, 46, 36, 255}, steel = {168, 172, 174, 255}, white = {226, 224, 214, 255}, red = {150, 44, 40, 255};
+    // when the lamps come on and go out (a low threshold: early on, late off): all are lit from the first of the dusk; a
+    // diner and a tavern all night, about half the shops until the small hours. By day a diner is bright, a shop dimmer
+    double thr = kind == SHOP_TAVERN ? 0.05 : kind == SHOP_DINER ? 0.04 : 0.02 + 0.13 * hash2(seed, 71);
+    Room r = {&c, o, d, in, y, (u8)(thr * 255), kind == SHOP_DINER ? 1.0 : kind == SHOP_TAVERN ? 0.8 : 0.85};
+    V3 Dv = {d.x, 0, d.z}, I = {in.x, 0, in.z}, up = {0, 1, 0};
+    Col wc = WALLS[kind], fc = FLOORS[kind];
+    rq(r, rp(r, 0, 0, 0), rp(r, W, 0, 0), rp(r, W, D, 0), rp(r, 0, D, 0), up, fc);
+    rq(r, rp(r, 0, 0, H), rp(r, W, 0, H), rp(r, W, D, H), rp(r, 0, D, H), up * -1.0, scale(white, 0.9));
+    rq(r, rp(r, 0, D, 0), rp(r, W, D, 0), rp(r, W, D, H), rp(r, 0, D, H), I * -1.0, wc);
+    rq(r, rp(r, 0, 0, 0), rp(r, 0, D, 0), rp(r, 0, D, H), rp(r, 0, 0, H), Dv, scale(wc, 0.93));
+    rq(r, rp(r, W, 0, 0), rp(r, W, D, 0), rp(r, W, D, H), rp(r, W, 0, H), Dv * -1.0, scale(wc, 0.93));
+    rbox(r, W * 0.5 - 0.45, W * 0.5 + 0.45, D - 0.06, D, 0, 2.05, dark);                     // the door to the back room
+    auto goods = [&](double u0, double u1, double w0, double w1, double y0, int rows, int salt) {      // shelves of goods: a board and a band of colour to each
+        for (int k = 0; k < rows; k++) {
+            double yy = y0 + k * 0.48;
+            rbox(r, u0, u1, w0, w1, yy, yy + 0.04, wood);
+            rbox(r, u0 + 0.04, u1 - 0.04, w0 + 0.04, w1 - 0.04, yy + 0.04, yy + 0.34, GOODS[(int)(hash2(seed + k * 7, salt) * 5.99)]);
+        }
+    };
+    bool wide = W > 5.2;
+    if (kind == SHOP_GROCERY) {
+        goods(0.03, 0.48, 1.3, D - 0.4, 0.25, 4, 1); goods(W - 0.48, W - 0.03, 1.3, D - 0.4, 0.25, 4, 2);
+        rbox(r, W * 0.28, W * 0.72, D - 2.1, D - 1.5, 0, 0.95, wood); rbox(r, W * 0.6, W * 0.6 + 0.35, D - 2.0, D - 1.65, 0.95, 1.3, steel);      // the counter, its scale
+        for (int k = 0; k < (wide ? 3 : 2); k++) {                                             // bins of produce inside the window
+            double u = 0.8 + (W - 1.6) * (k + 0.5) / (wide ? 3 : 2);
+            rbox(r, u - 0.55, u + 0.55, 0.35, 1.05, 0, 0.6, wood); rbox(r, u - 0.5, u + 0.5, 0.4, 1.0, 0.6, 0.72, GOODS[(seed + k * 2) % 6]);
+        }
+    } else if (kind == SHOP_DINER) {
+        rbox(r, 0.03, 0.5, 1.0, D - 0.8, 0, 1.85, steel);                                      // the back bar: urns and pie cases
+        rbox(r, 0.06, 0.5, 1.2, D - 1.0, 1.85, 2.2, white);
+        rbox(r, 1.35, 1.95, 0.9, D - 0.8, 0, 1.05, Col{176, 60, 50, 255}); rbox(r, 1.3, 2.0, 0.85, D - 0.75, 1.05, 1.09, white);      // the counter
+        for (double w = 1.3; w < D - 1.2; w += 1.0) { rbox(r, 2.42, 2.48, w + 0.12, w + 0.18, 0, 0.6, steel); rbox(r, 2.28, 2.62, w, w + 0.3, 0.6, 0.68, red); }      // stools
+        if (W > 4.4) for (double w = 1.1; w < D - 1.6; w += 2.0) {                             // tables for four along the other wall
+            rbox(r, W - 1.65, W - 0.15, w, w + 0.8, 0.70, 0.75, white); rbox(r, W - 0.95, W - 0.85, w + 0.35, w + 0.45, 0, 0.70, dark);
+            for (int sd = 0; sd < 2; sd++) { double ww = sd ? w + 0.95 : w - 0.5; rbox(r, W - 1.5, W - 0.3, ww, ww + 0.35, 0, 0.45, red); rbox(r, W - 1.5, W - 0.3, sd ? ww + 0.29 : ww, sd ? ww + 0.35 : ww + 0.06, 0.45, 0.95, red); }
+        }
+    } else if (kind == SHOP_CLOTHING) {
+        rbox(r, 0.3, W - 0.3, 0.25, 1.0, 0, 0.35, white);                                      // the window's platform, and figures on it
+        for (int k = 0; k < (wide ? 3 : 2); k++) {
+            double u = 0.9 + (W - 1.8) * (k + 0.5) / (wide ? 3 : 2); Col g = GOODS[(int)(hash2(seed, 80 + k) * 5.99)];
+            rbox(r, u - 0.2, u + 0.2, 0.5, 0.75, 0.35, 1.25, scale(g, 0.9)); rbox(r, u - 0.17, u + 0.17, 0.52, 0.73, 1.25, 1.7, g); rbox(r, u - 0.09, u + 0.09, 0.56, 0.7, 1.7, 1.95, Col{214, 184, 160, 255});
+        }
+        for (double w = 2.0; w < D - 2.2; w += 1.7)                                            // racks of garments
+            for (int sd = 0; sd < (wide ? 2 : 1); sd++) {
+                double u0 = sd ? W * 0.55 : 0.5, u1 = sd ? W - 0.5 : (wide ? W * 0.45 : W - 0.5);
+                rbox(r, u0, u1, w + 0.2, w + 0.25, 1.5, 1.55, steel);
+                for (double u = u0 + 0.05; u < u1 - 0.3; u += 0.34) rbox(r, u, u + 0.28, w, w + 0.45, 0.6, 1.5, GOODS[(int)(hash2(seed + (int)(u * 9), (int)(w * 5) + sd) * 5.99)]);
+            }
+        rbox(r, W * 0.3, W * 0.7, D - 1.5, D - 0.95, 0, 0.95, wood);
+    } else if (kind == SHOP_DRUG) {
+        goods(0.03, 0.45, 1.0, D - 0.3, 0.2, 5, 3); goods(W - 0.45, W - 0.03, 1.0, D - 0.3, 0.2, 5, 4);
+        int aisles = W > 7.5 ? 2 : 1;
+        for (int k = 0; k < aisles; k++) { double u = W * (k + 1) / (aisles + 1); rbox(r, u - 0.32, u + 0.32, 1.6, D - 2.4, 0, 0.2, wood); goods(u - 0.3, u + 0.3, 1.6, D - 2.4, 0.2, 3, 5 + k); }
+        rbox(r, 0.8, W - 0.8, D - 1.6, D - 1.05, 0, 1.0, white); rbox(r, 0.8, W - 0.8, D - 0.5, D - 0.08, 0, 2.3, wood); goods(0.85, W - 0.85, D - 0.5, D - 0.12, 1.05, 3, 9);      // the prescription counter and the shelves behind it
+    } else if (kind == SHOP_BARBER) {
+        rbox(r, 0.02, 0.06, 0.9, D - 0.9, 1.0, 1.95, Col{196, 214, 224, 255}); rbox(r, 0.02, 0.4, 0.9, D - 0.9, 0.82, 0.9, white);      // the mirror and its shelf
+        for (double w = 1.3; w < D - 1.6; w += 1.7) {                                          // the chairs
+            rbox(r, 1.05, 1.15, w + 0.25, w + 0.35, 0, 0.5, steel); rbox(r, 0.8, 1.4, w, w + 0.6, 0.5, 0.64, red); rbox(r, 1.32, 1.4, w, w + 0.6, 0.64, 1.25, red);
+        }
+        rbox(r, W - 0.5, W - 0.05, 1.0, D - 1.4, 0, 0.45, wood); rbox(r, W - 0.12, W - 0.05, 1.0, D - 1.4, 0.45, 0.9, wood);      // the bench for those waiting
+    } else {
+        rbox(r, W - 0.45, W - 0.03, 0.8, D - 0.6, 0, 2.2, dark); goods(W - 0.42, W - 0.06, 0.9, D - 0.7, 1.1, 2, 11);      // the back bar and its bottles
+        rbox(r, W - 1.9, W - 1.3, 0.8, D - 0.6, 0, 1.1, wood); rbox(r, W - 1.95, W - 1.25, 0.75, D - 0.55, 1.1, 1.14, dark);
+        for (double w = 1.1; w < D - 1.0; w += 0.95) { rbox(r, W - 2.4, W - 2.34, w + 0.12, w + 0.18, 0, 0.7, steel); rbox(r, W - 2.54, W - 2.2, w, w + 0.3, 0.7, 0.78, dark); }
+        if (W > 4.6) for (double w = 1.6; w < D - 1.5; w += 2.1) { rbox(r, 0.5, 1.3, w, w + 0.8, 0.70, 0.75, dark); rbox(r, 0.85, 0.95, w + 0.35, w + 0.45, 0, 0.70, dark); rbox(r, 0.15, 0.45, w + 0.2, w + 0.6, 0, 0.45, wood); rbox(r, 1.35, 1.65, w + 0.2, w + 0.6, 0, 0.45, wood); }
+    }
+}
+// The open front of a store: the wall about its windows, their frames and glass, the shops behind
+// and a sign board over each. False (and nothing drawn) if the wall is too short or the building too shallow.
+static bool shopfront(const Ctx& c, P2 a, P2 b, P2 n, double base, double floorY, double wallTop, Col wallc, int seed, double depthMax) {
+    double len = m_sqrt((b.x - a.x) * (b.x - a.x) + (b.z - a.z) * (b.z - a.z));
+    int nw = (int)((len - 0.6) / 4.2);
+    if (nw < 1 || depthMax < 4.2) return false;
+    P2 d = {(b.x - a.x) / len, (b.z - a.z) / len}, in = {-n.x, -n.z};
+    auto P = [&](double u) { return P2{a.x + d.x * u, a.z + d.z * u}; };
+    const double sp = len / nw, ww = sp - 0.7, wh = 2.2, y0 = floorY + 0.55, y1 = y0 + wh;
+    wall(c, a, b, n, base, y0, wallc); wall(c, a, b, n, y1, wallTop, wallc);
+    for (int i = 0; i < nw; i++) {
+        double u = (i + 0.5) * sp, l = u - ww / 2, r = u + ww / 2;
+        wall(c, P(i * sp), P(l), n, y0, y1, wallc); wall(c, P(r), P((i + 1) * sp), n, y0, y1, wallc);
+        panel(c, a, d, n, l - 0.07, l + 0.03, y0 - 0.12, y1 + 0.10, 0.03, TRIM); panel(c, a, d, n, r - 0.03, r + 0.07, y0 - 0.12, y1 + 0.10, 0.03, TRIM);      // the frame
+        panel(c, a, d, n, l, r, y0 - 0.12, y0 + 0.02, 0.03, TRIM); panel(c, a, d, n, l, r, y1 - 0.02, y1 + 0.10, 0.03, TRIM);
+        V3 nn = {n.x, 0, n.z}; Col glass = {150, 172, 174, 44};                                // the glass
+        P2 gl = {P(l).x + n.x * 0.04, P(l).z + n.z * 0.04}, gr = {P(r).x + n.x * 0.04, P(r).z + n.z * 0.04};
+        u32 v = c.mb->vert(at(c, gl, y0), nn, glass); c.mb->vert(at(c, gr, y0), nn, glass); c.mb->vert(at(c, gr, y1), nn, glass); c.mb->vert(at(c, gl, y1), nn, glass);
+        c.mb->tri(v, v + 1, v + 2, true); c.mb->tri(v, v + 2, v + 3, true);
+    }
+    for (int i0 = 0, unit = 0; i0 < nw; unit++) {                                              // the shops: one to three windows each
+        int span = 1 + (int)(hash2(seed * 13 + unit, 61) * 2.999); if (span > nw - i0) span = nw - i0;
+        double u0 = i0 * sp + 0.12, u1 = (i0 + span) * sp - 0.12, W = u1 - u0;
+        double D = m_clamp(4.0 + (span + 1) * 4.5 * hash2(seed * 17 + unit, 62), 4.0, depthMax * 0.8);
+        double h = hash2(seed * 19 + unit, 63);
+        int kind = h < 0.24 ? SHOP_GROCERY : h < 0.46 ? SHOP_DINER : h < 0.62 ? SHOP_CLOTHING : h < 0.80 ? SHOP_DRUG : h < 0.90 ? (W < 6.5 ? SHOP_BARBER : SHOP_CLOTHING) : SHOP_TAVERN;
+        P2 o = {P(u0).x + in.x * 0.05, P(u0).z + in.z * 0.05};
+        shop_room(c, o, d, in, floorY, W, D, kind, seed * 23 + unit);
+        static const Col SIGNS[] = {{58, 92, 64, 255}, {150, 52, 44, 255}, {44, 60, 104, 255}, {206, 196, 150, 255}, {52, 50, 50, 255}, {96, 60, 40, 255}};
+        panel(c, a, d, n, i0 * sp + 0.1, (i0 + span) * sp - 0.1, floorY + 2.95, floorY + 3.55, 0.10, SIGNS[(kind + (int)(hash2(seed + unit, 64) * 3)) % 6]);
+        i0 += span;
+    }
+    return true;
 }
 
 static bool ear_ok(const P2* p, const int* idx, int n, int i) {
@@ -142,10 +272,17 @@ void building_emit(MeshBuilder& mb, const RouteData& rd, const SceneBuilding& b,
     double ts, tlat;
     route_locate(rd, cx, cz, ts, tlat);
     bool detail = m_abs(tlat) < 230;
+    // (and whether it stands near enough for its shops to be seen into, and which way the track lies from it)
+    bool shopNear = m_abs(tlat) < 110; P2 toTrack = {0, 0};
+    { Frame tf = route_frame(rd, ts); double sg = tlat > 0 ? -1.0 : 1.0; toTrack = P2{tf.r.x * sg, tf.r.z * sg}; }
     // Round the Loop southbound trains run another way (Van Buren and Wells Streets), up to 650 m from
     // the line the distance above is measured from: the buildings along it are passed just as closely.
     if (!detail && rd.nalt > 1 && ts > rd.altS0 - 400 && ts < rd.altS1 + 400)
         for (int k = 0; k < rd.nalt && !detail; k++) { double dx = rd.alt[k * 3] - cx, dz = rd.alt[k * 3 + 2] - cz; if (dx * dx + dz * dz < 150.0 * 150.0) detail = true; }
+    if (rd.nalt > 1 && ts > rd.altS0 - 400 && ts < rd.altS1 + 400) {                // (round the Loop: the nearer of the two lines)
+        double bd = m_abs(tlat) < 110 ? tlat * tlat : 1e18;
+        for (int k = 0; k < rd.nalt; k++) { double dx = rd.alt[k * 3] - cx, dz = rd.alt[k * 3 + 2] - cz, d2 = dx * dx + dz * dz; if (d2 < 110.0 * 110.0 && d2 < bd) { bd = d2; shopNear = true; double dl = m_sqrt(d2) + 1e-9; toTrack = P2{dx / dl, dz / dl}; } }
+    }
     int seed = b.seed, type = b.type, levels = b.levels;
     bool raised = type == B_HOUSE || type == B_FLAT || type == B_APARTMENT;
     double base = gmin - 0.3, floorY = gmax + (raised ? 0.9 : type == B_GARAGE ? 0.05 : 0.25);
@@ -240,16 +377,36 @@ void building_emit(MeshBuilder& mb, const RouteData& rd, const SceneBuilding& b,
     }
     // flat roof behind a parapet with a stone coping
     double parapet = type == B_GARAGE ? 0.15 : 0.75, top = eave + parapet;
+    // A store near the track shows its shops through the windows of one front: the wall that most faces the track
+    int frontEdge = -1; double frontDepth = 0;
+    if (type == B_STORE && detail && !showConfidence && shopNear) {
+        double bestF = 0.35;
+        for (int i = 0; i < n; i++) {
+            P2 a = p[i], bb = p[(i + 1) % n];
+            double l = m_sqrt((bb.x - a.x) * (bb.x - a.x) + (bb.z - a.z) * (bb.z - a.z));
+            if (l < 4.9) continue;
+            P2 nn = {(bb.z - a.z) / l, -(bb.x - a.x) / l};
+            double f = (nn.x * toTrack.x + nn.z * toTrack.z) * (0.6 + 0.4 * m_min(l / 12, 1.0));
+            if (f > bestF) { bestF = f; frontEdge = i; }
+        }
+        if (frontEdge >= 0) {
+            P2 a = p[frontEdge], bb = p[(frontEdge + 1) % n];
+            double l = m_sqrt((bb.x - a.x) * (bb.x - a.x) + (bb.z - a.z) * (bb.z - a.z));
+            P2 nn = {(bb.z - a.z) / l, -(bb.x - a.x) / l};
+            for (int k = 0; k < n; k++) frontDepth = m_max(frontDepth, (a.x - p[k].x) * nn.x + (a.z - p[k].z) * nn.z);
+        }
+    }
     for (int i = 0; i < n; i++) {
         P2 a = p[i], bb = p[(i + 1) % n];
         double l = m_sqrt((bb.x - a.x) * (bb.x - a.x) + (bb.z - a.z) * (bb.z - a.z));
         if (l < 0.05) continue;
         P2 nn = {(bb.z - a.z) / l, -(bb.x - a.x) / l};
-        wall(c, a, bb, nn, base, top - 0.22, wallc);
+        bool open = i == frontEdge && shopfront(c, a, bb, nn, base, floorY, top - 0.22, wallc, seed + i, frontDepth);
+        if (!open) wall(c, a, bb, nn, base, top - 0.22, wallc);
         wall(c, a, bb, nn, top - 0.22, top, showConfidence ? wallc : STONE);
         if (!detail) farLamps(a, bb, nn, i);
         if (detail && type != B_GARAGE) {
-            windows(c, a, bb, nn, floorY, levels, type, seed + i);
+            windows(c, a, bb, nn, floorY, levels, type, seed + i, open ? 1 : 0);
             if (type != B_INDUSTRIAL && l > 3)              // a band course under the parapet
                 panel(c, a, P2{(bb.x - a.x) / l, (bb.z - a.z) / l}, nn, 0, l, eave - 0.05, eave + 0.18, 0.07, showConfidence ? wallc : STONE);
         }
