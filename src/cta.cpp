@@ -275,7 +275,7 @@ void cta_init(Cta& c, const RouteData& rd, const SceneData& sc) {
     c.glow[0] = end_glow(false); c.glow[1] = end_glow(true);
     c.on = false; c.nstops = 0;
     c.s0 = 0; c.s1 = ROUTE_HOWARD - 60;
-    for (double s = 0; s < ROUTE_HOWARD; s += 5) if (route_track(rd, s, 0) < TRACK_ABSENT && route_track(rd, s, 1) < TRACK_ABSENT) { c.s0 = s + 40; break; }
+    for (double s = ROUTE_SUBWAY_PORTAL; s < ROUTE_HOWARD; s += 5) if (route_track(rd, s, 0) < TRACK_ABSENT && route_track(rd, s, 1) < TRACK_ABSENT) { c.s0 = s + 40; break; }      // (the middle pair runs on south of the portal to Chicago Avenue: the subway's trains come up at the portal)
     // the route's stations north of the incline, and which trains call (the Ravenswood's own stations are on the outer tracks)
     static const char* const ALL[] = {"Fullerton", "Belmont Avenue", "Wilson Avenue", "Bryn Mawr", "Loyola", "Morse Avenue", "Howard Street"};
     static const char* const A[] = {"Sheridan Road", "Argyle", "Thorndale", "Jarvis"};

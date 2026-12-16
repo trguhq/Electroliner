@@ -34,7 +34,7 @@ extern const ScenePlat OLD_PLATS[] = {
 };
 extern const int NOLD_PLATS = 29;
 // where the outer pair of tracks stands its full distance outside ours (from, to along the line; the distance): the platforms there are theirs
-extern const float OUTER_PAIR[3] = {11705.0f, 14595.0f, 3.90f};
+extern const float OUTER_PAIR[3] = {0.0f, 0.0f, 0.00f};
 // Roosevelt Road's centre track: its switches from the southbound track and to our northbound (from, to along the line), its distance from ours, and how far it runs between the tracks (from, to)
 extern const float ROOSEVELT_POCKET[5] = {7545.0f, 7595.0f, -3.65f, 7315.0f, 7685.0f};
 // the subway portal at 13th Street: where (x, z), top of rail, the way in (x, z), half the distance between its two tracks, section

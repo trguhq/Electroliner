@@ -306,9 +306,11 @@ def extra_tracks(D, env):
     # the outer pair: track 4 outside ours, track 1 outside the southbound
     O = D['outer_pair']; chi = dict((n_, s_) for n_, s_ in meta['l_stations'])[O['from_station']] + O['after_station_m']
     has_mid = tracks[:, 0] < 900; portal = int(np.argmax(has_mid)); k0, k1 = int(chi / STEP), portal - 4; sp = O['spacing']
-    beside(k0, k1, lambda k, w: sp * w, 60.0); out[-1][2] = out[-1][2] + 512          # (flag 512: on the one structure with ours, whose bents are widened to carry them: src/world.cpp, outer_w)
-    beside(k0, k1, lambda k, w: float(tracks[k, 3]) - sp * w, 60.0); out[-1][2] = out[-1][2] + 512
-    info['outer'] = [k0 * STEP + 60.0, k1 * STEP - 60.0, sp]
+    if portal > k0 + 40:        # (only where the route itself has two tracks there: since 0.1.92 it has four, its own, from Chicago Avenue, and this is not used)
+        beside(k0, k1, lambda k, w: sp * w, 60.0); out[-1][2] = out[-1][2] + 512          # (flag 512: on the one structure with ours, whose bents are widened to carry them: src/world.cpp, outer_w)
+        beside(k0, k1, lambda k, w: float(tracks[k, 3]) - sp * w, 60.0); out[-1][2] = out[-1][2] + 512
+        info['outer'] = [k0 * STEP + 60.0, k1 * STEP - 60.0, sp]
+    else: info['outer'] = [0.0, 0.0, 0.0]
     # the South Side's centre track, midway between ours and the southbound
     lat = np.array([unproj(p)[0] for p in line[:int(9000 / STEP)]]); n_c = 0
     csp = D['incline']['spacing']

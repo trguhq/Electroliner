@@ -690,6 +690,13 @@ def main():
         if col < 2 and ok.any(): v[:np.nonzero(ok)[0][0]] = ABSENT
     trk[:, 2] = np.where(isouth, np.minimum(trk[:, 2], -3.4), trk[:, 2])      # the map's pair pinches together on the sharpest curves
     for col in (0, 1): trk[:, col] = np.where((trk[:, col] < ABSENT) & ((trk[:, col] < trk[:, 2] + 3.0) | (trk[:, col] > -3.0)), ABSENT, trk[:, col])      # no room for it beside track 1
+    # In 1950 the structure carried four tracks from Chicago Avenue north, as it does beyond Armitage; today's map has two
+    # south of the subway portal. The middle pair is carried on south from where the map has it begin (the portal) to 150 m
+    # north of Chicago Avenue station, at the distances it has there; the southbound track is moved out to make room for it
+    # further down, and the pair begins with a switch off each outer track, as every track does.
+    _p0 = int(np.nonzero((trk[:, 0] < ABSENT) & (trk[:, 1] < ABSENT) & isouth)[0][0]); SUBWAY_PORTAL = float(S[_p0])
+    _chi = int(np.argmin(np.linalg.norm(line[:int(16000 / STEP)] - np.array(enu(41.89681, -87.63565)), axis=1))) + int(150 / STEP)
+    if _chi < _p0: trk[_chi:_p0, 0] = trk[_p0, 0]; trk[_chi + int(40 / STEP):_p0, 1] = trk[_p0, 1]      # (track 2 leaves the southbound 40 m on, once that has begun to swing out)
     # through Howard the southbound line swings from the second track of the Skokie line to track 1
     b0, b1 = JOIN - 40, JOIN + 140
     w = np.clip((S - b0) / (b1 - b0), 0, 1); w = w * w * (3 - 2 * w)
@@ -765,6 +772,12 @@ def main():
     push = np.where(h1 & isouth, np.minimum(trk[:, 2], trk[:, 1] - MIN_GAP) - trk[:, 2], 0.0)
     kp_ = np.exp(-0.5 * (np.arange(-8, 9) / 3.0) ** 2); kp_ /= kp_.sum()
     push = np.minimum(push, np.convolve(np.concatenate([np.zeros(8), push, np.zeros(8)]), kp_, 'valid'))      # eased in, never less than needed
+    # at Chicago Avenue the southbound track swings out by two tracks' width over 100 m, not all at once where track 2 begins
+    if _chi < _p0:
+        # (a track's switch is laid over the 60 m before the first place it is given: so the swing ends where track 2 is first given)
+        _e1 = _chi + int(40 / STEP); _n = int(100 / STEP); _full = float(push[_e1])
+        push[_e1 - _n - 20:_e1 - _n] = 0.0
+        for k_ in range(_n): u_ = k_ / _n; push[_e1 - _n + k_] = _full * u_ * u_ * (3 - 2 * u_)
     trk[:, 2] = np.where(trk[:, 2] < ABSENT, trk[:, 2] + push, trk[:, 2]); sb = np.where(isouth, np.where(trk[:, 2] < ABSENT, trk[:, 2], sb), sb)
     nT_ = int(TURNOUT / STEP)
     for col in (0, 1):
@@ -976,10 +989,10 @@ def main():
         f.write('};\n\nextern const RouteData route_howard_dempster = {\n'
                 '  "Howard Street - Dempster Street", %.9f, %.9f, %.1f, %d, pts,\n'
                 '  %d, offs, ground, %d, spans, %d, stops,\n  %.1f, %.1f, %.1f, %d, %d, %.1f, grid, growoff, grow0, grown,\n  trk, sb,\n  %d, %.1f, %.1f, alt\n};\n'
-                'extern const double ROUTE_HOWARD = %.1f;\nextern const double ROUTE_STREET0 = %.1f;\nextern const double ROUTE_STATE_LINE = %.1f;\nextern const double ROUTE_SOUTH0 = %.1f;\n'
-                % (lat0, lon0, STEP, n, len(OFFS), len(span_s), len(stop_s), gx0, gz0, GRID, gnx, gnz, gbase, NALT, ALT_S0, ALT_S1, HOWARD, CITY_S, float(S[np.argmin(np.linalg.norm(line - np.array(enu(42.49315, -87.84499)), axis=1))]), float(S[np.argmin(np.linalg.norm(line - np.array(enu(*OLD_SOUTH_START)), axis=1))])))
+                'extern const double ROUTE_HOWARD = %.1f;\nextern const double ROUTE_STREET0 = %.1f;\nextern const double ROUTE_STATE_LINE = %.1f;\nextern const double ROUTE_SOUTH0 = %.1f;\nextern const double ROUTE_SUBWAY_PORTAL = %.1f;\n'
+                % (lat0, lon0, STEP, n, len(OFFS), len(span_s), len(stop_s), gx0, gz0, GRID, gnx, gnz, gbase, NALT, ALT_S0, ALT_S1, HOWARD, CITY_S, float(S[np.argmin(np.linalg.norm(line - np.array(enu(42.49315, -87.84499)), axis=1))]), float(S[np.argmin(np.linalg.norm(line - np.array(enu(*OLD_SOUTH_START)), axis=1))]), SUBWAY_PORTAL))
     json.dump({'lat0': lat0, 'lon0': lon0, 'RN': RN, 'RM': RM, 'step': STEP, 'howard': HOWARD, 'join': JOIN,
-               'l_stations': lstat, 'alt_stations': alt_st, 'alt': [ALT_S0, ALT_S1], 'street0': CITY_S, 'north_s0': NORTH_S0, 'spans': [[k, a, b] for k, a, b in span_s]}, open(os.path.join(ROOT, 'build/route_meta.json'), 'w'))
+               'l_stations': lstat, 'alt_stations': alt_st, 'alt': [ALT_S0, ALT_S1], 'subway_portal': SUBWAY_PORTAL, 'street0': CITY_S, 'north_s0': NORTH_S0, 'spans': [[k, a, b] for k, a, b in span_s]}, open(os.path.join(ROOT, 'build/route_meta.json'), 'w'))
     np.save(os.path.join(ROOT, 'build/route_tracks.npy'), np.column_stack([trk, sb]))
     print('Howard offset %.1f, join %.1f, widest %.1f m at s=%.0f' % (HOWARD, JOIN, widen.max(), S[widen.argmax()]))
     print('L stations', [(nm, round(v)) for nm, v in lstat])

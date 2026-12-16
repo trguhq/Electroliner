@@ -1694,3 +1694,27 @@ timetable, and the two kinds do not yet keep clear of each other.
   of the line: along the streets the track lies in, and past their end beside the terminal's
   platforms, which a commercial building next to them fronts on. (The building beside the
   platform had plain wall there.)
+
+## Four of the line's own tracks from Chicago Avenue; more spots from play (0.1.92)
+
+- **Chicago Avenue to Armitage.** The outer pair added in 0.1.84 was side track beside ours, drawn
+  by other code than the line's own (no third rail, another deck) and pinched to two tracks short
+  of the subway portal. It is gone: `tools/build_route.py` now carries the route's own middle pair
+  south from the portal to just north of Chicago Avenue station (first switch about s = 11,690),
+  so the four tracks are one structure, drawn as north of Armitage. Ravenswood trains keep the
+  outer pair, the Evanston Express the inner one. `ROUTE_SUBWAY_PORTAL` says where the
+  North-South trains come up.
+- **The Loop at one level.** Today's map has the tracks on Wells and Van Buren about a metre below
+  the height the route gives its southbound line there; a train on one stood clear of the other's
+  rails. Steel track within 70 m of that line now takes its height (602 points).
+  `CTAHEIGHT=1 build/shot` lists each course's height against the track as drawn (worst 0.52 m).
+- **32.0 mi, Briergate.** A station named for a road that bridges the track stands under that
+  bridge, as the stations in the cut do, not 45 m along from it.
+- **42.76 mi.** Today's map has a 320 m spur curving across both of our tracks at North Chicago
+  Junction, ending at nothing either way; it was drawn on its own girder span over dug-out
+  ground. A track under 500 m long that crosses our line at rail height north of Howard, reaching
+  10 m to both sides, is left out as laid across the roadbed since (2 pieces).
+- **54.94 mi, State Line.** The platform stands on the embankment 75 m north of Russell Road with
+  nothing between. A station whose nearest road passes 28 to 450 m off gets a cinder path from
+  the platform along the foot of the bank to that road (34 stations).
+- **Road vehicles' wheels** have a tread's width, an inner face and a hub cap; they were discs.

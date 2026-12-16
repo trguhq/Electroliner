@@ -513,7 +513,11 @@ for name, la_, lo_, kind in (('Harmswoods', 42.0552, -87.7572, 7), ('Glenayre', 
                              ('Tenth Street', 42.34134, -87.84648, 7), ('Edison Court', 42.35945, -87.84618, 3), ('Glen Flora', 42.37750, -87.84593, 7), ('Beach', 42.42098, -87.84570, 7),
                              ('Zion', 42.4510, -87.8453, 3), ('Winthrop Harbor', 42.47887, -87.84510, 7)):
     s_, d_ = locate(np.array([proj(la_, lo_)]))
-    stations.append((float(s_[0]) + 45, kind, name))
+    # (a station stands 45 m beyond the road it is named for, its platforms beginning at the crossing; but where that road
+    # goes over the track on a bridge the station is under the bridge, its platforms either side of it: Briergate, 32.0 mi)
+    _ov = [o_[0] for o_ in overs if abs(o_[0] - float(s_[0])) < 60]
+    stations.append((min(_ov, key=lambda v_: abs(v_ - float(s_[0]))) if _ov else float(s_[0]) + 45, kind, name))
+    if _ov: print('station under the street bridge it is named for: %s at s = %.0f' % (name, stations[-1][0]))
 # Wisconsin (docs/DATA.md, "State line to Milwaukee"): Kenosha and Racine, where every train
 # called; the car stops in the streets of Milwaukee (kind 9) and the terminal (kind 10); and the
 # local platforms between (kind 8: low platforms and a shelter), placed from the company's 1919
@@ -1111,6 +1115,39 @@ if school_polys:
     roads.sort(key=lambda r: r[0])
 print('schoolyards:', len(school_polys), 'pitches:', sum(1 for a in areas if a[0] == 4))
 bcen = Near(np.array([b[7].mean(0) for b in blds if b[1] != GARAGE]), 45.0)
+# A station nobody could walk to: a stop out in the country (State Line stands on the embankment 75 m north of Russell Road)
+# whose nearest road passes at a distance gets a cinder path from the platform down to that road.
+_rp = [(np.asarray(r[4], float), r[1]) for r in roads if r[1] <= 3 or r[1] == 5]
+_rd = np.vstack([_dense(p_) for p_, _ in _rp if len(p_) >= 2]); _rdt = cKDTree(_rd)
+_npath = []
+for s_, k_, n_ in stations:
+    if k_ not in (2, 3, 7, 8) or s_ < HOWARD: continue
+    i_ = int(min(max(s_ / STEP, 1), len(line) - 2)); t_ = line[i_ + 1] - line[i_ - 1]; t_ /= np.linalg.norm(t_); rt_ = np.array([-t_[1], t_[0]])
+    best_ = None
+    for sg_ in (-1.0, 1.0):
+        a_ = line[i_] + rt_ * sg_ * 7.0
+        d_, j_ = _rdt.query(a_)
+        if best_ is None or d_ < best_[0]: best_ = (float(d_), sg_, a_, _rd[j_])
+    d_, sg_, a_, q_ = best_
+    if not (28.0 < d_ < 450.0): continue
+    # beside the track at the platform, out to the foot of the bank, along it, and across to the road
+    sq_, lq_ = locate(np.array([q_])); out_ = 15.0
+    b_ = line[i_] + rt_ * sg_ * out_
+    kq_ = int(min(max(float(sq_[0]) / STEP, 1), len(line) - 2)); tq_ = line[kq_ + 1] - line[kq_ - 1]; tq_ /= np.linalg.norm(tq_); rq_ = np.array([-tq_[1], tq_[0]])
+    side_ = float((q_ - line[kq_]) @ rq_)
+    pts_ = [a_, b_]
+    if abs(side_) < out_ + 4.0 or side_ * sg_ < 0:
+        ks_ = np.linspace(i_, kq_, max(2, int(abs(kq_ - i_) * STEP / 12.0) + 1)).astype(int)[1:]
+        for kk_ in ks_:
+            tt_ = line[min(kk_ + 1, len(line) - 1)] - line[max(kk_ - 1, 0)]; tt_ /= np.linalg.norm(tt_)
+            pts_.append(line[kk_] + np.array([-tt_[1], tt_[0]]) * sg_ * out_)
+        q_ = _rd[_rdt.query(pts_[-1])[1]]
+    pts_.append(q_)
+    pts_ = np.array(pts_)
+    if _wet(pts_).any(): continue
+    roads.append((sec_of(s_), 5, 0, 2.2, pts_)); _npath.append((n_, round(d_)))
+roads.sort(key=lambda r: r[0])
+print('paths laid from a station to the nearest road: %d %s' % (len(_npath), _npath))
 def built_up(pts, reach): return bcen.dist(pts) < reach
 
 # ---- street intersections, and how they were controlled about 1950 ----

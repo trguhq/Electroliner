@@ -548,6 +548,33 @@ int main(int argc, char** argv) {
         printf("waited %.1f min in the passing track\n", waited / 60);
         sim_consist(0); return 0;
     }
+    if (getenv("CTAHEIGHT")) {   /* each course's own height against the track as drawn under it: where a train would float or sink */
+        sim_other_trains(true); sim_configure(0, 3, 1950, 157, 9 * 3600, 1);
+        const RouteData& rd = *s.world.route;
+        for (int pi = 0; pi < CTA_NPATHS; pi++) {
+            const CtaPath& P = CTA_PATHS[pi]; double worst = 0; int nbad = 0, none = 0, run0 = -1; double runMax = 0;
+            printf("%s:\n", P.name);
+            for (int k = 0; k <= P.n; k += 2) {
+                double diff = 0; bool have = false;
+                if (k < P.n) {
+                    const CtaPathPt& a = P.pt[k]; double y;
+                    if (a.col >= 0 && a.col < 4) { y = route_frame(rd, a.s).p.y; have = true; }
+                    else if (a.col == 4) { Frame f; if (route_alt_frame(rd, a.s, f)) { y = f.p.y; have = true; } }
+                    else if (world_side_track_height(rd, a.x, a.z, y)) have = true; else none++;
+                    if (have) diff = a.y - y;
+                }
+                bool bad = have && (diff > 0.25 || diff < -0.25);
+                if (bad) { nbad++; if (run0 < 0) { run0 = k; runMax = 0; } if (m_abs(diff) > m_abs(runMax)) runMax = diff; if (m_abs(diff) > m_abs(worst)) worst = diff; }
+                else if (run0 >= 0) {
+                    double sc, lat; route_locate(rd, P.pt[run0].x, P.pt[run0].z, sc, lat);
+                    printf("   %4.0f m of course from %5.0f m along it: train %+.1f m from the rails (near %.2f mi of our line, %+.0f m to the side)\n", (k - run0) * P.step, run0 * P.step, runMax, sc / 1609.344, lat);
+                    run0 = -1;
+                }
+            }
+            printf("   worst %+.2f m; %d of %d points off by more than 0.25 m; %d on no drawn track\n", worst, nbad, P.n / 2, none);
+        }
+        return 0;
+    }
     if (getenv("CTALIST")) {     /* the CTA's trains as they stand at an hour, then after running a while: CTALIST=hour[,seconds[,player s]] */
         double hour = 9, run = 0, ps = 7670; sscanf(getenv("CTALIST"), "%lf,%lf,%lf", &hour, &run, &ps);
         sim_other_trains(true); sim_configure(0, 3, 1950, 157, hour * 3600, 1); s.train.s = ps; s.train.v = 0;

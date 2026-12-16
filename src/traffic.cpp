@@ -30,6 +30,29 @@ static void box(MeshBuilder& mb, V3 lo, V3 hi, Col c) {
     mb.quad(p[4], p[5], p[7], p[6], scale(c, 0.75)); mb.quad(p[0], p[2], p[3], p[1], scale(c, 0.75));
 }
 // A sedan of the late 1940s in outline: long bonnet, rounded cabin set back, boot. -z is forward.
+// A wheel with its tyre: the outer face (xo: where it stands across the vehicle; sx: which side), the tread `width` wide
+// running in under the body, the inner face, and a hub cap. (They were flat discs.)
+static void tyre_wheel(MeshBuilder& mb, double xo, double cz, double r, int sx, double width, Col hub) {
+    const int S = 12; const Col tyre = rgb(0.07, 0.07, 0.07), tread = rgb(0.10, 0.10, 0.10);
+    double xi = xo - sx * width;
+    for (int f = 0; f < 2; f++) {
+        double x = f ? xi : xo; V3 n = {(double)(f ? -sx : sx), 0, 0};
+        u32 v = mb.vert(V3{x, r, cz}, n, tyre);
+        for (int k = 0; k <= S; k++) { double a = 2 * PI * k / S; mb.vert(V3{x, r + r * m_sin(a), cz + r * m_cos(a)}, n, tyre); }
+        for (int k = 0; k < S; k++) mb.tri(v, v + 1 + (u32)k, v + 2 + (u32)k);
+    }
+    for (int k = 0; k < S; k++) {
+        double a0 = 2 * PI * k / S, a1 = 2 * PI * (k + 1) / S;
+        V3 p0 = {xo, r + r * m_sin(a0), cz + r * m_cos(a0)}, p1 = {xo, r + r * m_sin(a1), cz + r * m_cos(a1)}, q0 = p0, q1 = p1; q0.x = q1.x = xi;
+        V3 n0 = {0, m_sin(a0), m_cos(a0)}, n1 = {0, m_sin(a1), m_cos(a1)};
+        u32 v = mb.vert(p0, n0, tread); mb.vert(p1, n1, tread); mb.vert(q1, n1, tread); mb.vert(q0, n0, tread);
+        mb.tri(v, v + 1, v + 2); mb.tri(v, v + 2, v + 3);
+    }
+    double h = r * 0.48, x = xo + sx * 0.012; V3 n = {(double)sx, 0, 0};
+    u32 v = mb.vert(V3{x, r, cz}, n, hub);
+    for (int k = 0; k <= S; k++) { double a = 2 * PI * k / S; mb.vert(V3{x, r + h * m_sin(a), cz + h * m_cos(a)}, n, scale(hub, 0.85)); }
+    for (int k = 0; k < S; k++) mb.tri(v, v + 1 + (u32)k, v + 2 + (u32)k);
+}
 static void car_shape(MeshBuilder& mb, Col c) {
     Col glass = rgb(0.10, 0.13, 0.15), tyre = rgb(0.07, 0.07, 0.07), chrome = rgb(0.75, 0.76, 0.78);
     box(mb, V3{-0.88, 0.32, -2.35}, V3{0.88, 0.92, 2.35}, c);                   // body
@@ -49,9 +72,7 @@ static void car_shape(MeshBuilder& mb, Col c) {
     for (int sx = -1; sx <= 1; sx += 2)
         for (int sz = -1; sz <= 1; sz += 2) {                                    // wheels
             const int S = 10; double cx = sx * 0.80, cz = sz * 1.45, r = 0.36;
-            u32 v = mb.vert(V3{cx + sx * 0.10, r, cz}, V3{(double)sx, 0, 0}, tyre);
-            for (int k = 0; k <= S; k++) { double a = 2 * PI * k / S; mb.vert(V3{cx + sx * 0.10, r + r * m_sin(a), cz + r * m_cos(a)}, V3{(double)sx, 0, 0}, tyre); }
-            for (int k = 0; k < S; k++) mb.tri(v, v + 1 + (u32)k, v + 2 + (u32)k);
+            (void)S; tyre_wheel(mb, cx + sx * 0.10, cz, r, sx, 0.19, chrome);
         }
     box(mb, V3{-0.90, 0.40, -2.42}, V3{0.90, 0.52, -2.35}, chrome); box(mb, V3{-0.90, 0.40, 2.35}, V3{0.90, 0.52, 2.42}, chrome);   // bumpers
     for (int sx = -1; sx <= 1; sx += 2) box(mb, V3{sx * 0.62 - 0.09, 0.66, -2.38}, V3{sx * 0.62 + 0.09, 0.84, -2.34}, rgb(0.95, 0.93, 0.80, 0));  // headlamps, lit after dark
@@ -73,13 +94,7 @@ void car_emit(MeshBuilder& mb, V3 o, V3 fwd, int colour) {
 }
 
 // ---- the other vehicles, in outline ----
-static void wheel(MeshBuilder& mb, double cx, double cz, double r, int sx, double halfW) {
-    const int S = 10; Col tyre = rgb(0.07, 0.07, 0.07);
-    u32 v = mb.vert(V3{sx * halfW, r, cz}, V3{(double)sx, 0, 0}, tyre);
-    for (int k = 0; k <= S; k++) { double a = 2 * PI * k / S; mb.vert(V3{sx * halfW, r + r * m_sin(a), cz + r * m_cos(a)}, V3{(double)sx, 0, 0}, tyre); }
-    for (int k = 0; k < S; k++) mb.tri(v, v + 1 + (u32)k, v + 2 + (u32)k);
-    (void)cx;
-}
+static void wheel(MeshBuilder& mb, double cx, double cz, double r, int sx, double halfW) { (void)cx; tyre_wheel(mb, sx * halfW, cz, r, sx, r > 0.45 ? 0.27 : 0.19, r > 0.45 ? rgb(0.30, 0.30, 0.31) : rgb(0.62, 0.63, 0.65)); }
 static void lamps(MeshBuilder& mb, double halfW, double y, double front) {
     for (int sx = -1; sx <= 1; sx += 2) box(mb, V3{sx * (halfW - 0.26) - 0.09, y - 0.09, front - 0.04}, V3{sx * (halfW - 0.26) + 0.09, y + 0.09, front}, rgb(0.95, 0.93, 0.80, 0));
 }

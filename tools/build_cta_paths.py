@@ -130,15 +130,16 @@ def On(col, s, back=False):          # one of the route's own tracks, at a dista
     j = int(np.argmin(np.linalg.norm(polys[i][0][:, :2] - line[int(s / STEP)], axis=1)))
     return ('node', first[i] + j, -1 if back else 1)
 RAV_W, LAKE_W = (41.94370, -87.6712), (41.88566, -87.6495)
-# Between Chicago Avenue and Armitage the Ravenswood (a local) takes the outer pair, tracks 1 and 4 (tools/old_l.py): a place on each
+# Between Chicago Avenue and Armitage the route has four tracks of its own (tools/build_route.py): the Ravenswood, a local, keeps to
+# the outer pair as it does further north; the Evanston Express takes the inner pair if the switches as drawn let it over.
 _k13 = int(13000 / STEP); _hd13 = math.degrees(math.atan2(tan[_k13, 0], -tan[_k13, 1]))
 OUT_S = (line[_k13] + right[_k13] * (trk[_k13, 3] - 3.9), _hd13 + 180, 'N', 5.0); OUT_N = (line[_k13] + right[_k13] * 3.9, _hd13, 'N', 5.0)
 SERVICES = [
     # name, cars at most, the places it passes
     # down track 1 (the southbound, beside ours) and round the Outer Loop; back up our own track, as the North Shore's trains ran
-    ('Ravenswood', 6, [W(RAV_W[0], RAV_W[1], 90, 'R'), On('beside', 17250, True), On('beside', 16000, True), OUT_S,
+    ('Ravenswood', 6, [W(RAV_W[0], RAV_W[1], 90, 'R'), On('beside', 17250, True), On('beside', 16000, True), On('beside', 13000, True),
                        W(41.8820, -87.63388, 180, 'R'), W(41.87688, -87.6320, 90, 'R'),
-                       On('ours', 9265), On('ours', 10035), OUT_N, On('ours', 16000), On('ours', 17600), W(RAV_W[0], RAV_W[1], 270, 'R')]),
+                       On('ours', 9265), On('ours', 10035), On('ours', 13000), On('ours', 16000), On('ours', 17600), W(RAV_W[0], RAV_W[1], 270, 'R')]),
     ('Lake Street', 6, [W(LAKE_W[0], LAKE_W[1], 90, 'R'), W(41.8820, -87.63388, 180, 'L'), W(41.87688, -87.6320, 90, 'L'), On('beside', 9265), On('beside', 10035), W(41.88575, -87.6372, 270, 'R'), W(LAKE_W[0], LAKE_W[1], 270, 'R')]),      # (over to the westbound track by the first crossover west of Tower 18)
     # Garfield Park, Douglas Park and Logan Square: on and off the Inner Loop at Tower 8 (Wells and Van Buren), where their own
     # structure to the west is long gone: a circuit of the Inner track from that corner back to it
@@ -169,9 +170,22 @@ if os.path.exists(_ol):
 EV = (42.0310, -87.6792)
 _exp_stops = ['Howard', 'Morse', 'Loyola', 'Wilson', 'Chicago', 'Merchandise Mart', 'Clark/Lake', 'State/Lake', 'Randolph/Wabash', 'Madison/Wabash', 'Adams/Wabash',
               'Dearborn-State-Van Buren', 'LaSalle and Van Buren', 'Quincy and Wells', 'Madison and Wells', 'Randolph and Wells']
-SERVICES.append(('Evanston Express', 6, [W(EV[0], EV[1], 180, 'R', 9.0)] + [On('beside', s_, True) for s_ in (26700, 24000, 21000, 20430, 18500, 17250, 16000, 14000, 12000)] +
-                 [W(41.8820, -87.63388, 180, 'R'), W(41.87688, -87.6320, 90, 'R')] + [On('ours', s_) for s_ in (9265, 10035, 12000, 14000, 16000, 17600, 19000, 21000, 24000, 26700)] +
-                 [W(EV[0], EV[1], 0, 'R', 9.0)], {'only': _exp_stops, 'when': 1}))
+def _routable(wps):
+    try: st = [(w[1], w[2]) if isinstance(w[0], str) else place(*w) for w in wps]
+    except StopIteration: return False
+    return all(s_ is not None for s_ in st) and all(shortest(st[i_], st[i_ + 1])[0] is not None for i_ in range(len(st) - 1))
+def _express(inner):
+    try:
+        sbm = [On('trk1', 13000, True)] if inner else [On('beside', 14000, True), On('beside', 12000, True)]
+        nbm = [On('trk0', 13000)] if inner else [On('ours', 12000), On('ours', 14000)]
+    except StopIteration: return None
+    return ([W(EV[0], EV[1], 180, 'R', 9.0)] + [On('beside', s_, True) for s_ in (26700, 24000, 21000, 20430, 18500, 17250, 16000)] + sbm +
+            [W(41.8820, -87.63388, 180, 'R'), W(41.87688, -87.6320, 90, 'R')] + [On('ours', s_) for s_ in (9265, 10035)] + nbm + [On('ours', s_) for s_ in (16000, 17600, 19000, 21000, 24000, 26700)] +
+            [W(EV[0], EV[1], 0, 'R', 9.0)])
+_ex = _express(True)
+if _ex is None or not _routable(_ex): _ex = _express(False); print('Evanston Express: no way over to the inner pair between Chicago Avenue and Armitage as the switches are drawn: on the outer tracks')
+else: print('Evanston Express: on the inner pair between Chicago Avenue and Armitage')
+SERVICES.append(('Evanston Express', 6, _ex, {'only': _exp_stops, 'when': 1}))
 for _c in ('trk1', 'trk0', 'beside', 'ours'):          # the shuttle turns on the first of Howard's tracks it can reach and leave again
     try:
         _h = On(_c, 26880, True); _a = place(enu(*EV), 180, 'R', 9.0); _b = place(enu(*EV), 0, 'R', 9.0)
@@ -207,7 +221,7 @@ ALT_S0, ALT_S1 = meta['alt']
 if len(ALT):       # a point every metre or so, so that nearness to the line is nearness to one of its points
     u_ = np.linspace(0, len(ALT) - 1, len(ALT) * 6); ALT = np.column_stack([np.interp(u_, np.arange(len(ALT)), ALT[:, 0]), np.interp(u_, np.arange(len(ALT)), ALT[:, 1])])
 rtree = cKDTree(line); atree = cKDTree(ALT) if len(ALT) else None
-def on_route(p):
+def on_route(p, y=None):
     """(s, column): 0 our track, 1 the track beside it (the southbound, or the Loop's other track), 2 and 3 the middle pair, 4 the southbound line round the Loop; -1 none."""
     out_s = np.full(len(p), -1.0); out_c = np.full(len(p), -1, int)
     d, k = rtree.query(p)
@@ -215,6 +229,7 @@ def on_route(p):
     for c, col in ((0, None), (1, 3), (2, 0), (3, 1)):
         want = np.zeros(len(p)) if col is None else trk[k, col]
         hit = (np.abs(lat - want) < 0.7) & (d < 32) & (out_c < 0)      # (at Wilson the southbound track swings 25 m out from ours)
+        if y is not None: hit &= np.abs(y - rail[np.minimum(k, len(rail) - 1)]) < 1.5      # (not a track that crosses over or under ours: the Evanston line's bridge, the subway incline)
         out_s[hit] = s[hit]; out_c[hit] = c
     if atree is not None:
         d2, j = atree.query(p); hit = (d2 < 1.2) & (out_c < 0)
@@ -259,7 +274,9 @@ for svc in SERVICES:
     ker = np.array([1, 2, 3, 2, 1], float); ker /= ker.sum()
     for c in range(3):
         q = np.concatenate([np.full(2, P[0, c]), P[:, c], np.full(2, P[-1, c])]); P[:, c] = np.convolve(q, ker, 'valid')
-    rs, rc = on_route(P[:, :2])
+    rs, rc = on_route(P[:, :2], P[:, 2])
+    m4 = rc == 4          # on our southbound line round the Loop: at its own height
+    if m4.any(): P[m4, 2] = rail[int(ALT_S0 / STEP)] + (rail[int(ALT_S1 / STEP)] - rail[int(ALT_S0 / STEP)]) * (rs[m4] - ALT_S0) / (ALT_S1 - ALT_S0)
     dP = np.diff(P[:, :2], axis=0); kink = np.degrees(np.abs(np.diff(np.unwrap(np.arctan2(dP[:, 1], dP[:, 0])))))
     # where it calls: the stations it passes within 9 m of the track they stand on
     ptree = cKDTree(P[:, :2]); stops = []

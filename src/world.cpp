@@ -908,6 +908,20 @@ static double branch_height(const RouteData& rd, const SceneRail& p) {
     double base = (p.kind & 1) ? p.y : (p.kind & 4) ? gy : m_max((double)p.y, gy);
     return base + (p.y - base) * wj;
 }
+// (for checking the courses of the computer-run trains) the height at which the side track nearest a place is
+// drawn, if one lies within 1.2 m of it: false if none
+bool world_side_track_height(const RouteData& rd, double x, double z, double& y) {
+    double best = 1.2 * 1.2; bool hit = false;
+    for (int i = 0; i < NBRANCH_RAILS; i++) {
+        const SceneRail& p = BRANCH_RAILS[i];
+        if (p.next < 0 || m_abs(p.x - x) > 12 || m_abs(p.z - z) > 12) continue;
+        const SceneRail& q = BRANCH_RAILS[p.next];
+        double dx = q.x - p.x, dz = q.z - p.z, l2 = dx * dx + dz * dz, u = l2 > 1e-9 ? m_clamp(((x - p.x) * dx + (z - p.z) * dz) / l2, 0, 1) : 0;
+        double ex = p.x + dx * u - x, ez = p.z + dz * u - z, d2 = ex * ex + ez * ez;
+        if (d2 < best) { best = d2; hit = true; double a = branch_height(rd, p), b = branch_height(rd, q); y = a + (b - a) * u; }
+    }
+    return hit;
+}
 static void gather_cuts(const World& w, int idx, Vec<RoadCut>& cuts) {
     const SceneData& sc = *w.scene;
     Vec<V3> pts; Vec<double> drop;

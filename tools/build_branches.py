@@ -18,7 +18,7 @@ Where a track leaves the route it starts at the route's rail height and eases to
 A yard's tracks are put on one plane. Ways dated after 1950 are left out. How switches, decks and
 ties are drawn where tracks meet is the world builder's business (src/world.cpp).
 """
-import os, json, math, csv
+import os, json, math, csv, re
 import numpy as np
 from PIL import Image
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -552,6 +552,23 @@ with open(os.path.join(ROOT, 'src/gen/old_stations.cpp'), 'w') as _f:
     _f.write('// the subway portal at 13th Street: where (x, z), top of rail, the way in (x, z), half the distance between its two tracks, section\nextern const float SUBWAY_PORTAL[7] = {%.2ff, %.2ff, %.2ff, %.4ff, %.4ff, %.3ff, %d};\n' % (tuple(_pp) + (int(min(_kp[0] * STEP / SECTION, NSEC - 1)) if _inc else -1,)))
     _f.write('// along our line, where the incline comes down between our two tracks: each stands on bents of its own there\nextern const float SPLIT_BENTS[2] = {%.1ff, %.1ff};\n' % tuple(_inc.get('split', [0, 0])))
 print('old L: %d platforms, trains call at %d stations' % (len(_ol.get('platforms', [])), len(_ol.get('stations', []))))
+# ---- the Loop is one structure at one level ----
+# Our own southbound track round the Loop (the route's `alt` line, down Wells and along Van Buren) is drawn at our rails'
+# height; the map's tracks beside it stood at theirs by the elevation data, about a metre lower, so the Inner track lay a
+# step below the Outer and the trains on them at two levels. Steel track within 20 m of that line takes its height, easing
+# to its own by 70 m off.
+_gen = open(os.path.join(ROOT, 'src/gen/route_howard_dempster.cpp')).read()
+_am = re.search(r'static const float alt\[\] = \{(.*?)\};', _gen, re.S)
+if _am:
+    _A = np.array([float(x_) for x_ in re.findall(r'-?[\d.]+', _am.group(1))]).reshape(-1, 3)
+    _u = np.linspace(0, len(_A) - 1, len(_A) * 6); _A = np.column_stack([np.interp(_u, np.arange(len(_A)), _A[:, c_]) for c_ in range(3)])
+    _at = cKDTree(_A[:, [0, 2]]); _nl = 0
+    for r_ in runs:
+        d_, j_ = _at.query(r_[0])
+        if d_.min() > 70: continue
+        w_ = np.clip((70.0 - d_) / 50.0, 0, 1); w_ = w_ * w_ * (3 - 2 * w_) * ((np.asarray(r_[2]) & 1) > 0)
+        r_[1] = np.asarray(r_[1], float) * (1 - w_) + _A[j_, 1] * w_; _nl += int((w_ > 0).sum())
+    print('Loop tracks brought to the level of our southbound line: %d points' % _nl)
 # ---- at a switch, the straighter pair is the through track ----
 # Today's map often draws a siding and the stub beyond its switch as one line, bent where the lead from the main track
 # comes in (19.3 mi: lead and siding in line, the stub off at an angle, drawn as a bent siding with the lead butting into the
@@ -698,6 +715,24 @@ if _yp:
         r_[1] = np.where(ym_, lvl_ * (1 - w0_) + r_[1] * w0_, r_[1])
         r_[3] = np.where(ym_, 1.0, r_[3])
     print('yard track levelled: %.1f km' % (len(_yp) * PITCH / 1000))
+# Laid across the roadbed since: north of Howard our line is today a path or nothing, and here and there today's map has a
+# short connecting track curving right across where our two tracks lay (42.76 mi, at North Chicago Junction: 320 m of spur
+# from one side of the line to the other, at our rail height, ending at nothing either way). No such track could have lain
+# across a double-track main line in 1950 without an interlocking, and the railroads that did cross us are long lines.
+def _laid_across(r_):
+    q_ = r_[0]
+    if len(q_) * PITCH >= 500 or len(q_) < 3: return False
+    k_, d_ = locate(q_)
+    if (k_ * STEP).min() < meta['howard'] + 1500: return False
+    lat_ = ((q_ - line[k_]) * right_[k_]).sum(1) + 1.8
+    x_ = np.nonzero((lat_[:-1] * lat_[1:] < 0) & (d_[:-1] < 12))[0]
+    # (a crossover between two of our own tracks, or ours and a passing track, reaches only from one track to the next)
+    return len(x_) > 0 and lat_.min() < -10.0 and lat_.max() > 10.0 and bool((np.abs(r_[1][x_] - rail_y[k_[x_]]) < 1.2).all())
+_n0 = len(runs)
+for r_ in runs:
+    if _laid_across(r_): k_, d_ = locate(r_[0]); print('  laid across: s %d..%d, %d m, %.1f m from our line at nearest, flags %s' % (k_.min() * STEP, k_.max() * STEP, len(r_[0]) * PITCH, d_.min(), sorted(set(int(f_) for f_ in r_[2]))))
+runs = [r_ for r_ in runs if not _laid_across(r_)]
+print('short tracks laid across our roadbed since, left out:', _n0 - len(runs))
 # Stray pieces: a short length of track that touches nothing else is a scrap of the map, not a railway
 _allp = np.vstack([r_[0] for r_ in runs]); _own = np.concatenate([np.full(len(r_[0]), i_) for i_, r_ in enumerate(runs)]); _alltree = cKDTree(_allp)
 def _touches(ri, pt): return any(_own[i_] != ri for i_ in _alltree.query_ball_point(pt, 4.0))
