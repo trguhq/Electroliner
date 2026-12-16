@@ -293,6 +293,7 @@ void cta_init(Cta& c, const RouteData& rd, const SceneData& sc) {
     }
     if (c.nstops) c.s1 = c.stops[c.nstops - 1];
     c.pcol = -1; c.rolling = false;
+    c.limit = nullptr; for (int i = 0; i < CTA_MAX_PATHS; i++) c.plim[i] = nullptr;
     for (int i = 0; i < CTA_MAX_TRAINS; i++) c.trains[i].live = false;
 }
 static bool calls(const Cta& c, const CtaTrain& t, int stop) { return t.pattern == 0 || c.stopKind[stop] == 0 || c.stopKind[stop] == t.pattern; }
@@ -480,6 +481,19 @@ static void step_path(Cta& c, const RouteData& rd, int i, double dt) {
     }
     if (more && !hurry) left = m_min(left, stopAt - t.s);
     double cap = P.pt[k0].v;
+    // The posted limits of our line (15 mph round the Loop, 45 beyond: src/sim.cpp) hold for these trains
+    // too wherever a course runs on one of its tracks, and they brake for a lower one ahead.
+    if (c.limit) {
+        float*& L = c.plim[t.line - 1];
+        if (!L) {
+            L = (float*)el_alloc(sizeof(float) * (usize)P.n);
+            for (int k = 0; k < P.n; k++) {
+                const CtaPathPt& a = P.pt[k]; const CtaPathPt& b = P.pt[k + 1 < P.n ? k + 1 : k]; const CtaPathPt& z = P.pt[k > 0 ? k - 1 : k];
+                L[k] = a.col < 0 ? 1e9f : (float)c.limit(a.s, a.col == 4 ? -1 : (b.col == a.col ? b.s : a.s) >= (z.col == a.col ? z.s : a.s) ? 1 : -1);
+            }
+        }
+        for (int k = k0; k < k0 + 70 && k < P.n; k++) { double l = L[k]; if (l < 1e8) cap = m_min(cap, m_sqrt(l * l + 2 * BRAKE * 0.8 * (k - k0) * P.step)); }
+    }
     if (hurry) cap = m_min(m_max(cap, c.pv + 2.5), 26.0);
     double vmax = m_min(cap, m_sqrt(m_max(2 * BRAKE * (left - 0.3), 0.0)));
     if (t.v < vmax) t.v = m_min(vmax, t.v + ACCEL * (hurry ? 1.6 : 1.0) * dt); else t.v = m_max(vmax, t.v - BRAKE * 1.3 * dt);
@@ -535,6 +549,7 @@ void cta_step(Cta& c, const RouteData& rd, double clock, int weekday, double dt)
             }
         }
         double vmax = m_min(CRUISE, m_sqrt(m_max(2 * BRAKE * (left - 0.3), 0.0)));
+        if (c.limit) for (double d = 0; d <= 160; d += 40) { double l = c.limit(t.s + t.dir * d, t.dir); vmax = m_min(vmax, m_sqrt(l * l + 2 * BRAKE * 0.8 * d)); }      // (the line's posted limits)
         if (t.v < vmax) t.v = m_min(vmax, t.v + ACCEL * dt); else t.v = m_max(vmax, t.v - BRAKE * 1.3 * dt);
         t.s += t.dir * t.v * dt;
         if (more && left < 0.5) { t.v = 0; t.dwell = DWELL; t.next += t.dir; if (t.dir > 0 && t.next >= c.nstops) t.live = false; }     // at Howard the run is over

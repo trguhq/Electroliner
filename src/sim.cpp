@@ -777,6 +777,13 @@ static void speed_limits(const RouteData& rd, const Train& t, double len, double
 }
 double sim_speed_limit() { return g->hud[HUD_LIMIT]; }
 double sim_limit_at(double s, int dir) { return limit_at(*g->world.route, s, dir); }
+// the same for a train of 'L' cars, whatever the player drives: what the computer-run CTA trains keep to
+static double cta_limit_at(double s, int dir) {
+    int keep = g->ctaCars; g->ctaCars = 4;
+    double v = limit_at(*g->world.route, s, dir);
+    g->ctaCars = keep;
+    return v;
+}
 
 // 0 green, 1 yellow, 2 red: red with the train in the block beyond, yellow with it in the block after
 static int block_aspect(const SceneData& sc, int i, const Train& t) {
@@ -993,7 +1000,7 @@ void sim_init() {
     g->skyAnchor = skyline_centre();
     g->nsky = skyline_count();
     for (int b = 0; b < g->nsky; b++) { g->skyPos[b] = skyline_position(b); g->skyFar[b] = skyline_build(g->skyPos[b], false, b); g->skyNear[b] = skyline_build(g->skyPos[b], true, b); }
-    cta_init(g->cta, route_howard_dempster, scene_howard_dempster);
+    cta_init(g->cta, route_howard_dempster, scene_howard_dempster); g->cta.limit = cta_limit_at;
     nsl_init(g->nsl, route_howard_dempster, scene_howard_dempster);
     g->traffic = traffic_create(g->world);
     train_build(g->meshes);

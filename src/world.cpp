@@ -1831,7 +1831,19 @@ static void build_branches(MeshBuilder& mb, const World& w, int idx, V3 anchor) 
         if (p.sec != idx || p.next < 0) continue;
         const SceneRail& q = BRANCH_RAILS[p.next];
         BPiece bp = branch_piece(rd, i);
-        if (bp.hidden) continue;
+        // The first pieces of a switch off one of our own tracks lie on that track, and are left out as
+        // a second bed on the same ground. Their rails are drawn all the same, so that the turnout's
+        // rails begin at the track's own rails and draw away from them (they began a hand's breadth
+        // off, square-ended, two or three rail lengths along, where the first piece clear of the track started).
+        bool railsOnly = false;
+        if (bp.hidden) {
+            if (p.kind & 8192) continue;
+            bool leaves = false;
+            for (int k = p.next, st = 0; k >= 0 && st < 5 && !leaves; st++) { if (BRANCH_RAILS[k].next < 0) break; if (!branch_piece(rd, k).hidden) leaves = true; k = BRANCH_RAILS[k].next; }
+            for (int k = chain_prev(i), st = 0; k >= 0 && st < 5 && !leaves; st++) { if (!branch_piece(rd, k).hidden) leaves = true; k = chain_prev(k); }
+            if (!leaves) continue;
+            railsOnly = true;
+        }
         const int self = 10 + CHAIN_OF[i], prev = chain_prev(i);
         bool onSteel = (p.kind & 1) != 0, yard = (p.kind & 4) != 0;
         // North of Howard a railroad running beside ours stood on fill and crossed the streets on girder
@@ -1864,7 +1876,7 @@ static void build_branches(MeshBuilder& mb, const World& w, int idx, V3 anchor) 
         // an end that meets nothing: the ballast tapers off beyond it, and where flagged a bumping post stands across the rails
         for (int end = 0; end < 2; end++) {
             const SceneRail& ep = end ? q : p;
-            if (!(ep.kind & 256) || (end ? q.next >= 0 : prev >= 0)) continue;
+            if (railsOnly || !(ep.kind & 256) || (end ? q.next >= 0 : prev >= 0)) continue;
             V3 rr = end ? F[n].r : F[0].r, e = (end ? F[n].p : F[0].p) - anchor, out = cross(up, rr) * (end ? 1.0 : -1.0);
             if (!onSteel) {
                 double hw2 = 1.5, top2 = -RAIL_H - 0.03 - lower;
@@ -1888,7 +1900,7 @@ static void build_branches(MeshBuilder& mb, const World& w, int idx, V3 anchor) 
             }
         }
         // ties, at the pitch of the route's own and square to the track; through a switch the senior track's run under both
-        {
+        if (!railsOnly) {
             double len = F[n].d; int nt = (int)(len / 0.55 + 0.5); if (nt < 1) nt = 1;
             for (int k = 0, j = 0; k < nt; k++) {
                 double dd = (k + 0.5) / nt * len;
@@ -1903,7 +1915,7 @@ static void build_branches(MeshBuilder& mb, const World& w, int idx, V3 anchor) 
                 if (onSteel) { V3 d = up * -TIE_H; Col cs = scale(c, 0.8); mb.quad(o + l0 - wd + d, o + l0 - wd, o + l1 - wd, o + l1 - wd + d, cs); mb.quad(o + l1 + wd + d, o + l1 + wd, o + l0 + wd, o + l0 + wd + d, cs); }
             }
         }
-        if (onSteel && (p.kind & 2) && !(p.kind & 512) && A.y - world_ground(rd, p.x, p.z) > 2.6) {
+        if (!railsOnly && onSteel && (p.kind & 2) && !(p.kind & 512) && A.y - world_ground(rd, p.x, p.z) > 2.6) {
             // a bent, of the members of the route's own: a cross girder on two columns with curved knee
             // braces. No column stands where another track runs, nor in our own track bed.
             V3 c = F[0].p - anchor, r = F[0].r;
@@ -1937,6 +1949,7 @@ static void build_branches(MeshBuilder& mb, const World& w, int idx, V3 anchor) 
                 double x = sd * (1.435 / 2 + 0.035);
                 strip(x - 0.06, -RAIL_H, x - 0.035, 0, web, web); strip(x - 0.035, 0, x + 0.035, 0, head, head); strip(x + 0.035, 0, x + 0.06, -RAIL_H, web, web);
             }
+            if (railsOnly) continue;
             if (onSteel) {
                 // the deck under the track and a girder either side of it, as under each of the route's own
                 // tracks. Where two tracks' decks overlap (a junction) they are one floor.

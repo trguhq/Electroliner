@@ -27,6 +27,8 @@ struct Cta {
     CtaTrain trains[CTA_MAX_TRAINS];
     double stops[24]; int stopKind[24], nstops;          // along the line; kind 0 all trains, 1 "A", 2 "B"
     double s0, s1;                  // where they come up from the subway, and Howard Street
+    double (*limit)(double s, int dir);      // the posted limit for 'L' cars at a place on our line, m/s (set by the sim); and what it gives along each course
+    float* plim[CTA_MAX_PATHS];
     double due[2 + CTA_MAX_PATHS];  // when the next train starts: North-South south, north; then each course (seconds by the clock)
     // the player's train, which the others keep clear of: which of the route's tracks it is on (-1: none), its front, direction, length, speed, and where it is
     int pcol, pdir; double ps, plen, pv; V3 pat; bool rolling;

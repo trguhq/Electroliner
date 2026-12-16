@@ -1661,3 +1661,17 @@ timetable, and the two kinds do not yet keep clear of each other.
   mi). Its timbers now fill from one track's tie ends to the next's.
 - **Speed boards** no longer stand on a station's platform: one that would is set before the
   platform's near end.
+
+## CTA trains keep the posted limits; a turnout's rails begin at the track's own (0.1.89)
+
+- **Speed limits for the computer-run CTA trains.** They slowed for curves and for one another
+  and never passed 38 mph, but took no notice of the posted limits the player's train is held to.
+  Now wherever a course runs on one of our tracks, and on the North-South's own run, the limit
+  for 'L' cars at that place applies (15 mph round the Loop, 45 beyond: `ZONES` in `src/sim.cpp`),
+  and a train brakes for a lower limit ahead. On track of their own (Lake Street, the
+  Metropolitan, the branches) only the curves limit them: no figures are to hand for those lines.
+- **Turnouts off our own tracks.** The first pieces of a turnout lie on the track it leaves and
+  were left out whole (a second bed on the same ground), so its rails began two or three rail
+  lengths along, square-ended, a hand's breadth from the main rails (19.26 mi, the lead to the
+  Skokie shops). Their rails are drawn now: a turnout's rails begin at the track's own rails and
+  draw away from them.
