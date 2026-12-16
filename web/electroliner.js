@@ -15,7 +15,9 @@ const VQ = '?v=' + (new URL(document.currentScript.src).searchParams.get('v') ||
     out vec4 vColor; out vec3 vView; out float vLamp;
     void main() {
       vec4 v = uMV * vec4(aPos, 1.0);
-      vec3 light = mix(uGndAmb, uSkyAmb, 0.5 + 0.5 * dot(aNormal, uUp)) + uSunCol * max(dot(aNormal, uSun), 0.0);
+      // a normal of length 2 marks a surface that a lamp lights (a room's wall or floor), not a lamp: see below
+      float nlen = length(aNormal); vec3 nrm = aNormal / max(nlen, 0.0001); bool surf = nlen > 1.5;
+      vec3 light = mix(uGndAmb, uSkyAmb, 0.5 + 0.5 * dot(nrm, uUp)) + uSunCol * max(dot(nrm, uSun), 0.0);
       // in opaque geometry alpha is a lamp's threshold: the vertex glows once uLit passes it (1/255: always)
       light = mix(light, max(light, vec3(0.60, 0.52, 0.40)), uIndoor);     // indoors after dark: the car's own lamps
       light *= uDim;     // seen from inside the car
@@ -23,8 +25,10 @@ const VQ = '?v=' + (new URL(document.currentScript.src).searchParams.get('v') ||
       vec3 lit = aColor.rgb * mix(light, vec3(1.0), uUnlit);
       // a lamp glows warm white, unless it is a red one (a tail marker)
       vec3 glow = aColor.g < aColor.r * 0.35 ? aColor.rgb * 1.25 : (aColor.rgb * 0.75 + 0.69) * vec3(1.0, 0.82, 0.55);
+      // ... and a lamplit surface shows its own colour in that warm light, no brighter
+      if (surf) glow = (aColor.rgb * 1.25 + 0.10) * vec3(1.0, 0.86, 0.62);
       vColor = vec4(mix(lit, glow, lamp), aColor.a);
-      vLamp = lamp;
+      vLamp = surf ? 0.0 : lamp;
       vView = v.xyz;
       gl_Position = uProj * v;
     }`;

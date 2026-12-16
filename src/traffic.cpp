@@ -311,9 +311,16 @@ Traffic* traffic_create(const World& w) {
         }
         for (int c = 0; c < sc.ncross && p.ncross < 6; c++) {
             V3 cp = route_frame(rd, sc.cross[c].s).p;
-            double best = 1e30; int bk = 0;
-            for (int k = 0; k < p.n; k++) { double d = (q[k * 3] - cp.x) * (q[k * 3] - cp.x) + (q[k * 3 + 1] - cp.z) * (q[k * 3 + 1] - cp.z); if (d < best) { best = d; bk = k; } }
-            if (best < 12 * 12) { p.crossD[p.ncross] = t->cum[p.first + bk]; p.crossI[p.ncross++] = c; }
+            // (measured to the street's line, not to its mapped points: a street whose points lie 30 m apart crossed with
+            // none of them within reach, knew nothing of the gates, and its cars drove through them)
+            double best = 1e30, bd = 0;
+            for (int k = 0; k + 1 < p.n; k++) {
+                double ax = q[k * 3], az = q[k * 3 + 1], dx = q[k * 3 + 3] - ax, dz = q[k * 3 + 4] - az, l2 = dx * dx + dz * dz;
+                double u = l2 > 1e-9 ? m_clamp(((cp.x - ax) * dx + (cp.z - az) * dz) / l2, 0.0, 1.0) : 0;
+                double ex = ax + dx * u - cp.x, ez = az + dz * u - cp.z, d = ex * ex + ez * ez;
+                if (d < best) { best = d; bd = t->cum[p.first + k] + (t->cum[p.first + k + 1] - t->cum[p.first + k]) * u; }
+            }
+            if (best < 12 * 12) { p.crossD[p.ncross] = bd; p.crossI[p.ncross++] = c; }
         }
         // Where else the street crosses our tracks at their level (no gates: a city street across
         // the line, a crossing in Milwaukee): cars wait there while a train is near.
@@ -410,7 +417,7 @@ void traffic_step(Traffic& t, const Crossing* cr, const double* spans, int nspan
                     if (c.d > p.len || c.d < 0) { c.d = c.d > p.len ? c.d - p.len : c.d + p.len; c.on = wanted(t, c, dem); c.held = -1; }
                     continue;
                 }
-                double limit = c.vmax, half = V_HALF[c.kind];
+                double limit = c.vmax, half = V_HALF[c.kind], rails = 1e9;      // rails: what a crossing's gates or a train on it allow, which nothing overrides
                 bool hard = false, urgent = c.beacon;
                 // Nobody stops on the tracks. A driver does not start across a crossing unless there is room
                 // to stand clear beyond it: a stop line just past the tracks, or the back of a queue, that
@@ -437,7 +444,7 @@ void traffic_step(Traffic& t, const Crossing* cr, const double* spans, int nspan
                     if (toTrack < 7) continue;                       // on the tracks already, or past: clear off
                     double dist = toTrack - 13 - half;               // to the stop line
                     double v = m_sqrt(2 * 2.4 * m_max(dist, 0));
-                    if (c.v <= v + 1.5) limit = m_min(limit, v);     // stop at the line if we still can
+                    if (c.v <= v + 1.5) { limit = m_min(limit, v); rails = m_min(rails, v); }     // stop at the line if we still can
                     else if (x.gate > 0.15) hard = true;             // too late for the line, but the gate is coming down: stop short of it anyway
                 }
                 for (int k = 0; k < p.nrail; k++) {                  // a train near an ungated crossing of our tracks
@@ -445,7 +452,7 @@ void traffic_step(Traffic& t, const Crossing* cr, const double* spans, int nspan
                     if (toTrack < 6 || toTrack > 120) continue;
                     bool train = false;
                     for (int j = 0; j < nspans; j++) if (p.railS[k] > spans[j * 2] && p.railS[k] < spans[j * 2 + 1]) train = true;
-                    if (train) limit = m_min(limit, m_sqrt(2 * 2.6 * m_max(toTrack - 9 - half, 0)));
+                    if (train) { double v = m_sqrt(2 * 2.6 * m_max(toTrack - 9 - half, 0)); limit = m_min(limit, v); rails = m_min(rails, v); }
                 }
                 for (int k = 0; k < p.nctl; k++) {                   // the next signal or stop sign
                     const SceneTCtl& tc = sc.tctls[p.ctl0 + k];
@@ -468,8 +475,11 @@ void traffic_step(Traffic& t, const Crossing* cr, const double* spans, int nspan
                     }
                     break;
                 }
+                // (Clearing one crossing never means entering another against its gates or under a train: a vehicle
+                // standing at the gates of ours with a second track just behind it counted as on the tracks, and went
+                // through; and one shoved on from behind went through with it. From 0.1.87 to 0.1.99.)
+                if (clearing) limit = m_min(m_max(limit, m_min(c.vmax, 4.5)), rails);
                 if (hard) limit = m_max(c.v - 7.0 * dt, 0);
-                if (clearing) limit = m_max(limit, m_min(c.vmax, 4.5));
                 if (front >= 0) {                                    // the vehicle in front
                     Car& f = t.cars[front];
                     double gap = (f.d - c.d) * c.dir - V_HALF[f.kind] - half;

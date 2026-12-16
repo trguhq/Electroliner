@@ -152,12 +152,13 @@ static void test_drive() {
             double cs = s.world.scene->cross[i].s;
             if (tr.s > cs && tr.s - TRAIN_LENGTH < cs) {                         // no car may be on the crossing with the train
                 V3 cp = route_frame(rd, cs).p;
-                for (int k = 0; k < traffic_count(*s.traffic); k++) { V3 fw, p = traffic_car(*s.traffic, *s.world.scene, k, fw); CHECK(length(p - cp) > 6, "car %d on crossing %d under the train", k, i); }
+                for (int k = 0; k < traffic_count(*s.traffic); k++) { if (!traffic_active(*s.traffic, k)) continue; V3 fw, p = traffic_car(*s.traffic, *s.world.scene, k, fw); CHECK(length(p - cp) > 6, "car %d on crossing %d under the train", k, i); }
             }
             if (s.crossings[i].gate > 0.99) {                                    // gates fully down: nothing may be driving over
                 V3 cp = route_frame(rd, cs).p;
                 for (int k = 0; k < traffic_count(*s.traffic); k++) {
                     V3 fw, p = traffic_car(*s.traffic, *s.world.scene, k, fw);
+                    if (!traffic_active(*s.traffic, k)) continue;      // (a slot with no vehicle out at this hour rides along unseen, and is not a vehicle)
                     CHECK(length(p - cp) > 9 || traffic_car_speed(*s.traffic, k) < 0.3, "car %d driving through the lowered gates of crossing %d", k, i);
                 }
             }

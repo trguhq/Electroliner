@@ -1757,6 +1757,9 @@ it runs on, and the sixteen nearest other sources with distance, side and Dopple
 - From 0.1.97, inside the car the rolling noise is a low murmur (a ninth of the first version),
   with wind, hum and whine down again; other trains are as they were in 0.1.93 to 0.1.95.
 - From 0.1.98 the clack of the rail joints is about three times as loud, with a ring to it.
+- From 0.2.0 nothing high and steady is left while running: the tick of noise on each rail joint
+  (a dozen a second ran together into a hiss) and the wind are gone, the rolling noise is cut off
+  lower, and flange squeal is lower, quieter and only at a crawl on a sharp curve.
 - Inside a car what is outside is heard muffled. `Q` turns sound off and on (remembered).
   A browser lets sound begin only after a key or a click.
 - Checked: each voice played in a headless browser and its level and strongest pitch measured
@@ -1776,3 +1779,29 @@ it runs on, and the sixteen nearest other sources with distance, side and Dopple
 - **Distant buildings had no windows** (9.33 mi, looking east from the 'L'): beyond 230 m from
   the track a wall had one to three panes for the night's lamps. A wall turned toward the track
   now has its rows of panes, where a near building's windows stand, at two triangles each.
+
+## The full test and the crossing gates (0.2.0)
+
+- The full test (`make test`), not run for many versions, reported 3,421 checks of vehicles
+  driving through lowered gates and 232 of a vehicle on a crossing under the train. They were
+  the test's own: it counted every traffic slot, and a slot with no vehicle out at that hour
+  rides along its street unseen at full speed. The checks now look only at vehicles that are out.
+  With that corrected the first 12 km of crossings give none on a crossing under the train and
+  79 checks (a few vehicles) still moving within 9 m of a crossing as its gates come fully down:
+  NOT YET LOOKED INTO.
+- Two things tightened on the way: a street is tied to a crossing by the distance to its line,
+  not to its mapped points (one with points 30 m apart could cross with none in reach); and
+  clearing one crossing (0.1.87) never overrides the gates of another or a train on it.
+- The full test's long drive stops after 1,400 s of running, which the line outgrew long ago (it
+  reaches about 31 mi): its checks of the arrival at Milwaukee and of the run back have failed
+  since. NOT FIXED here; the segment drives (`make segment`) cover the line piece by piece.
+
+## Lit shops are rooms, not lamps (0.2.0)
+
+- A lit vertex glows warm white whatever its colour (gfx.h), which is right for a lamp or a
+  window pane and wrong for the inside of a shop: every wall, the back wall most of all, shone
+  like a lit panel, and at night the shops were far too bright. A vertex whose normal has length
+  2 is now a surface that a lamp lights: once its lamp is on it shows its own colour in warm
+  lamplight (colour times 1.25 plus 0.10, tinted 1.0, 0.86, 0.62): about three-quarters as
+  bright as a shop was, with dark things left dark. A shop's walls, floor, ceiling and
+  furniture are such surfaces; bowls on the ceiling are its lamps. Both renderers.

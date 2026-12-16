@@ -71,11 +71,13 @@ bool (*building_faces_street)(double x, double z, double nx, double nz, double l
 // opaque vertex: see gfx.h), so it lights of an evening and goes dark again when that trade shuts:
 // a diner or a tavern late, a shop early. By day it is seen by daylight through the glass. From
 // far off a room is a few dark pixels behind its glass: nothing is swapped, so nothing pops.
-struct Room { const Ctx* c; P2 o, d, in; double y; u8 lamp; double dim; };      // o: the front corner (u = 0, w = 0); d along the front, in into the building
+struct Room { const Ctx* c; P2 o, d, in; double y; u8 lamp; double dim; bool surf; };      // surf: its faces are lamplit surfaces (normals of length 2, gfx.h), not lamps      // o: the front corner (u = 0, w = 0); d along the front, in into the building
 static V3 rp(const Room& r, double u, double w, double y) { return at(*r.c, P2{r.o.x + r.d.x * u + r.in.x * w, r.o.z + r.d.z * u + r.in.z * w}, r.y + y); }
 static void rq(const Room& r, V3 a, V3 b, V3 cc, V3 dd, V3 want, Col col) {     // a face, turned to face `want`
     col = scale(col, r.dim); col.a = r.lamp;
+    int v0 = r.c->mb->v.n;
     if (dot(cross(b - a, cc - a), want) < 0) r.c->mb->quad(dd, cc, b, a, col); else r.c->mb->quad(a, b, cc, dd, col);
+    if (r.surf) for (int i = v0; i < r.c->mb->v.n; i++) for (int k = 0; k < 3; k++) r.c->mb->v[i].n[k] *= 2;
 }
 static void rbox(const Room& r, double u0, double u1, double w0, double w1, double y0, double y1, Col col) {
     V3 D = {r.d.x, 0, r.d.z}, I = {r.in.x, 0, r.in.z}, up = {0, 1, 0};
@@ -95,12 +97,18 @@ static void shop_room(const Ctx& c, P2 o, P2 d, P2 in, double y, double W, doubl
     // when the lamps come on and go out (a low threshold: early on, late off): all are lit from the first of the dusk; a
     // diner and a tavern all night, about half the shops until the small hours. By day a diner is bright, a shop dimmer
     double thr = kind == SHOP_TAVERN ? 0.05 : kind == SHOP_DINER ? 0.04 : 0.02 + 0.13 * hash2(seed, 71);
-    Room r = {&c, o, d, in, y, (u8)(thr * 255), kind == SHOP_DINER ? 1.0 : kind == SHOP_TAVERN ? 0.8 : 0.85};
+    // A lit surface is drawn at its own colour, so that colour is what the room's lamps make of it: a wall by lamplight,
+    // not a lamp. (At the surfaces' full colours the back wall of every shop shone like a lit panel.) The lamps themselves
+    // are the only bright things: bowls on the ceiling.
+    Room r = {&c, o, d, in, y, (u8)(thr * 255), kind == SHOP_DINER ? 0.90 : kind == SHOP_TAVERN ? 0.50 : 0.76, true};
     V3 Dv = {d.x, 0, d.z}, I = {in.x, 0, in.z}, up = {0, 1, 0};
     Col wc = WALLS[kind], fc = FLOORS[kind];
     rq(r, rp(r, 0, 0, 0), rp(r, W, 0, 0), rp(r, W, D, 0), rp(r, 0, D, 0), up, fc);
-    rq(r, rp(r, 0, 0, H), rp(r, W, 0, H), rp(r, W, D, H), rp(r, 0, D, H), up * -1.0, scale(white, 0.9));
-    rq(r, rp(r, 0, D, 0), rp(r, W, D, 0), rp(r, W, D, H), rp(r, 0, D, H), I * -1.0, wc);
+    rq(r, rp(r, 0, 0, H), rp(r, W, 0, H), rp(r, W, D, H), rp(r, 0, D, H), up * -1.0, scale(white, 0.8));
+    rq(r, rp(r, 0, D, 0), rp(r, W, D, 0), rp(r, W, D, H), rp(r, 0, D, H), I * -1.0, scale(wc, 0.84));      // the back wall, furthest from the window and the lamps' pools
+    { Room lampR = r; lampR.dim = 1.0; lampR.surf = false;                                                         // the lamps: a bowl every three metres or so, down the middle
+      int nl = (int)(D / 3.2) + 1;
+      for (int k = 0; k < nl; k++) { double w = D * (k + 0.5) / nl; rbox(lampR, W * 0.5 - 0.22, W * 0.5 + 0.22, w - 0.22, w + 0.22, H - 0.16, H - 0.04, Col{255, 244, 214, 255}); } }
     if (!(openSides & 1)) rq(r, rp(r, 0, 0, 0), rp(r, 0, D, 0), rp(r, 0, D, H), rp(r, 0, 0, H), Dv, scale(wc, 0.93));
     if (!(openSides & 2)) rq(r, rp(r, W, 0, 0), rp(r, W, D, 0), rp(r, W, D, H), rp(r, W, 0, H), Dv * -1.0, scale(wc, 0.93));
     rbox(r, W * 0.5 - 0.45, W * 0.5 + 0.45, D - 0.06, D, 0, 2.05, dark);                     // the door to the back room

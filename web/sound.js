@@ -40,10 +40,7 @@ window.ElSound = (() => {
     if (gain < 0.002) return;
     const t = Math.max(at, ctx.currentTime);
     strike(dest, 82 * pitch, 2.4, 2.5, gain, 0.07, t); strike(dest, 410 * pitch, 3.1, 1.6, gain * 0.35, 0.035, t);       // the knock, and the ring of the rail end
-    const s = ctx.createBufferSource(), bp = ctx.createBiquadFilter(), g = ctx.createGain();
-    s.buffer = noiseBuf; bp.type = 'bandpass'; bp.frequency.value = 2100 * pitch; bp.Q.value = 1.0;
-    g.gain.setValueAtTime(gain * 0.9, t); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.035);
-    s.connect(bp); bp.connect(g); g.connect(dest); s.start(t, Math.random() * 1.9, 0.05); s.onended = () => g.disconnect();
+    // (Until 0.1.99 each knock had a tick of noise at 2 kHz with it; a dozen a second ran together into a hiss.)
   }
   function noiseVoice(dest, type, f, q) {
     const s = noiseSrc(), flt = ctx.createBiquadFilter(), g = ctx.createGain();
@@ -104,9 +101,9 @@ window.ElSound = (() => {
     own.whine.set(GEAR * v + 8, 2, 0.25 + 1.1 * pw, (0.006 + 0.05 * pw) * roll * thin * (inside ? 0.3 : 1) * (kind === 2 ? 1.25 : 1));
     own.hum.set(6.1 * v + 34, 0.5, 1 + 3.5 * pw, (inside ? 0.6 : 1) * (0.095 * pw * clamp(v / 1.2 + 0.25, 0, 1) + 0.012 * roll));
     // wheels on rail: a rumble that rises with speed, and a hollow roar on a steel span
-    tgt(own.roll.flt.frequency, inside ? 70 + 4.5 * v : 90 + 9 * v); tgt(own.roll.g.gain, (inside ? 0.06 : 0.26) * Math.pow(v / 30, 1.25) * (1 + 0.9 * steel));      // (0.1.97: inside, a low murmur only)      // (0.1.96: a third of what it was, and duller: it drowned everything)
+    tgt(own.roll.flt.frequency, inside ? 70 + 3 * v : 80 + 5 * v); own.roll.flt.Q.value = 0.2; tgt(own.roll.g.gain, (inside ? 0.06 : 0.26) * Math.pow(v / 30, 1.25) * (1 + 0.9 * steel));      // (0.1.97: inside, a low murmur only)      // (0.1.96: a third of what it was, and duller: it drowned everything)
     tgt(own.deck.flt.frequency, 95 + 1.2 * v); tgt(own.deck.g.gain, steel * (inside ? 0.12 : 0.3) * clamp(v / 22, 0, 1));
-    tgt(own.wind.g.gain, (inside ? 0.004 : 0.018) * Math.pow(v / 36, 2));
+    tgt(own.wind.g.gain, 0);                 // (no wind noise: a steady hiss, and unwanted)
     // rail joints under the two trucks of the nearest car: axle, axle ... axle, axle
     own.run += v * dt;
     if (own.run > RAIL) {
@@ -121,7 +118,7 @@ window.ElSound = (() => {
     tgt(own.grind.g.gain, 0.05 * br * clamp(v / 9, 0, 1));
     const sq = br * clamp((7 - v) / 4.5, 0, 1) * clamp(v / 0.7, 0, 1);
     own.squeal.set(2380 + 260 * Math.sin(now * 2.3) * sq, 0.5013, 1.3, 0.035 * sq);
-    own.flange.set(3150 + 40 * Math.sin(now * 7), 1.41, 0.5, 0.022 * h[CURVE] * clamp(v / 4, 0, 1));
+    own.flange.set(1650 + 30 * Math.sin(now * 7), 1.41, 0.5, 0.012 * h[CURVE] * clamp(v / 4, 0, 1) * clamp((9 - v) / 4, 0, 1));      // (lower, quieter, and only at a crawl on a sharp curve)
     // the air compressor under the floor, cutting in for a quarter of a minute now and then: mostly noticed at a stand
     if ((now % 47) < 13 && now >= own.pumpAt) { own.pumpAt = now + 0.115; strike(ownBus, 61, 1.5, 2.2, 0.045 * (inside ? 1 : 0.6), 0.1, now); }
     own.horn.set(h[HORN] > 0.5, kind, 1, 0.3);
@@ -143,7 +140,7 @@ window.ElSound = (() => {
       tgt(e.pan.pan, pan * 0.9, 0.08);
       if (k === 1) {                  // another train
         const g = distGain(d, 16, 800), tv = a;
-        tgt(e.roll.flt.frequency, (150 + 9 * tv) * dop); tgt(e.roll.g.gain, g * 1.3 * Math.pow(tv / 28, 1.1));
+        tgt(e.roll.flt.frequency, (150 + 6 * tv) * dop); tgt(e.roll.g.gain, g * 1.3 * Math.pow(tv / 28, 1.1));
         e.whine.set((GEAR * tv + 8) * dop, 2, 1.4, g * 0.11 * clamp(tv / 4, 0, 1));
         e.run += tv * dt;
         if (e.run > RAIL / 2) { e.run %= RAIL / 2; if (tv > 0.6) { click(e.pan, g * 0.28, now, dop); click(e.pan, g * 0.24, now + 2 / tv, dop); } }
