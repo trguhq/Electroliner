@@ -815,10 +815,9 @@ CORNER_S0, CORNER_S1, CORNER_REACH = 12700.0, 14950.0, 1000.0
 # lot under 2500 m2. From the train coming down to Loyola that ground, to the south-east, stood nearly empty. There
 # every later building on the east side stands for a building of the period, whatever stands round it and up to 6000 m2,
 # unless the 1938 air photograph shows its lot open. ASSUMED: what stood on each lot; three and four storeys.
-# And the university's own ground beside the station: the 1938 photograph shows most of it open (its fields), and of
-# today's buildings on it only the few with a roof on the photograph were kept, so the view from the station to the
-# lake was an empty field. At the owner's request buildings stand on today's undated outlines there too, three storeys,
-# although the photograph shows no roof: INVENTED, not what stood there in 1950, and switched off with the rest (N).
+# The university's own ground beside the station is left as the 1938 photograph shows it, mostly open (its fields):
+# only today's buildings with a roof on the photograph stand there. (0.2.22 put invented buildings on it; the owner
+# had them taken out in 0.2.23: it should be left open.)
 LOYOLA_S0, LOYOLA_S1 = 23000.0, 24520.0
 def east_at_loyola(c, s):
     if not LOYOLA_S0 <= s <= LOYOLA_S1: return False
@@ -989,11 +988,6 @@ for w, c, s, d, onr in zip(cands, cen, bs, bd, brail):
     elif seen and s > 10900:
         conf, why = 2, 'kept: no year, a roof of this outline is on the %d air photograph' % ph_year; tag |= SRC.AIR
         survey_count['no year: on the photograph (kept)'] = survey_count.get('no year: on the photograph (kept)', 0) + 1
-    elif unseen and 150 < area < 6000 and typ != GARAGE and bt not in ('parking', 'garage', 'garages') and east_at_loyola(c, s):
-        why = 'stand-in: east of the L at Loyola, no roof here on the 1938 air photograph; put in so the view is not empty (invented)'
-        conf, material = 1, 0; levels = 3
-        tag = SRC.OUTLINE_TODAY | SRC.ASSUMED | SRC.INVENTED
-        survey_count['east of the L at Loyola, not on the photograph: an invented stand-in'] = survey_count.get('east of the L at Loyola, not on the photograph: an invented stand-in', 0) + 1
     elif unseen and s > 10900:
         conf, why = 0, 'dropped: no year, not on the %d air photograph' % ph_year
         survey_count['no year: not on the photograph (dropped)'] = survey_count.get('no year: not on the photograph (dropped)', 0) + 1

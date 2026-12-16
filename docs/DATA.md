@@ -2274,3 +2274,14 @@ platform's end out of the cross street; traffic on the longer street (South 5th)
   Street driven both ways (`make segment FROM=14 TO=15`; the test numbers only the North Shore trains' own
   stops): 69,900 checks, 32 failed, every one the bridge-clearance check between Wilson and Howard that has
   failed since before 0.1.69 (32 then too). Views to the south-east from the cab rendered before and after.
+
+## Loyola: the university's ground left open (0.2.23)
+
+- The 20 invented buildings that 0.2.22 put on the university's ground beside the station are taken out: the owner
+  had not asked for them and the 1938 photograph shows that ground open. It is as it was before 0.2.22: the few
+  buildings with a roof on the photograph, and open ground. The 66 stand-ins on rebuilt lots further south (each
+  unless the photograph shows its lot open) stay. Read 0.2.22's note on the university's ground with this.
+- **Checks.** 108,458 buildings (the 66 stand-ins stay; the 20 are gone). Quick tests 242,313/0. Wilson Avenue to
+  Howard Street both ways: 69,900 checks, 32 failed, all the old bridge-clearance check. Landmarks on the
+  university's ground (data/prominent.json) are untouched: Mundelein College's tower, Cudahy Science Hall, the
+  Madonna della Strada chapel.

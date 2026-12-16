@@ -57452,7 +57452,7 @@ osm_way,lat,lon,year_built,assessor_class,type,levels,area_m2,confidence,status,
 210392106,41.988190,-87.657075,1905,211,flat,3,224,4,kept,record+outline-today+record-type
 210392107,41.988185,-87.656451,1905,211,flat,2,202,4,kept,record+air-photo+outline-today+record-type
 210392108,41.988307,-87.657183,1927,315,apartment,3,514,3,kept,record+air-photo+outline-today+record-type
-210392109,41.988599,-87.658593,,EX,civic,3,1714,1,"stand-in: east of the L at Loyola, no roof here on the 1938 air photograph; put in so the view is not empty (invented)",assumed+outline-today+invented
+210392109,41.988599,-87.658593,,EX,civic,3,1714,0,"dropped: no year, not on the 1938 air photograph",
 210392110,41.988236,-87.657829,1907,211,flat,2,172,4,kept,record+air-photo+outline-today+record-type
 210392111,41.988462,-87.654784,1990,295,house,2,747,0,dropped: built 1990; the lot was open ground on the 1938 air photograph,
 210392112,41.988411,-87.657085,1908,205,house,3,80,4,kept,record+air-photo+outline-today+record-type
@@ -57728,7 +57728,7 @@ osm_way,lat,lon,year_built,assessor_class,type,levels,area_m2,confidence,status,
 210395455,42.001199,-87.659597,,EX,civic,12,2131,2,"kept: no year, a roof of this outline is on the 1938 air photograph",air-photo+outline-today+record-type
 210395457,41.998968,-87.655702,,,civic,2,1129,2,"kept: no year, a roof of this outline is on the 1938 air photograph",air-photo+outline-today
 210395460,42.001211,-87.656667,,EX,civic,2,1986,2,kept,district+outline-today+record-type
-210395461,42.000743,-87.656820,,,civic,3,3330,1,"stand-in: east of the L at Loyola, no roof here on the 1938 air photograph; put in so the view is not empty (invented)",assumed+outline-today+invented
+210395461,42.000743,-87.656820,,,civic,2,3330,0,"dropped: no year, not on the 1938 air photograph",
 210395464,42.001821,-87.658209,,EX,civic,3,374,2,"kept: no year, a roof of this outline is on the 1938 air photograph",air-photo+outline-today+record-type
 210395465,42.000452,-87.657868,,,civic,2,947,2,kept,district+outline-today
 210395466,41.992654,-87.654440,1967,299,apartment,12,2776,0,dropped: built 1967; the lot was open ground on the 1938 air photograph,
@@ -57736,7 +57736,7 @@ osm_way,lat,lon,year_built,assessor_class,type,levels,area_m2,confidence,status,
 210395470,41.999552,-87.660210,1991,517,store,12,3636,0,dropped: built 1991,
 210395471,41.994374,-87.654799,,299,apartment,4,1579,1,"stand-in: lot east of the L at Loyola rebuilt in 1971, a building of the period in its place",district+assumed+outline-today+invented
 210395472,41.994375,-87.655855,,391,apartment,4,1554,1,"stand-in: lot east of the L at Loyola rebuilt in 1968, a building of the period in its place",district+assumed+outline-today+invented
-210395473,41.999670,-87.659150,,,civic,3,3924,1,"stand-in: east of the L at Loyola, no roof here on the 1938 air photograph; put in so the view is not empty (invented)",assumed+outline-today+invented
+210395473,41.999670,-87.659150,,,civic,2,3924,0,"dropped: no year, not on the 1938 air photograph",
 210395475,42.001870,-87.656963,1925,315,apartment,3,1054,3,kept,record+air-photo+outline-today+record-type
 210395476,41.990264,-87.656343,,991,apartment,3,756,1,"stand-in: lot east of the L at Loyola rebuilt in 1980, a building of the period in its place",district+assumed+outline-today+invented
 210395477,42.003379,-87.657511,1925,315,apartment,3,2103,3,kept,record+outline-today+record-type
@@ -57871,9 +57871,9 @@ osm_way,lat,lon,year_built,assessor_class,type,levels,area_m2,confidence,status,
 210395638,41.990708,-87.658556,,315,apartment,3,492,1,"stand-in: lot east of the L at Loyola rebuilt in 1962, a building of the period in its place",district+assumed+outline-today+invented
 210395639,41.990671,-87.656489,,299,apartment,3,472,1,"stand-in: lot east of the L at Loyola rebuilt in 1969, a building of the period in its place",district+assumed+outline-today+invented
 210395640,41.990638,-87.657839,1923,299,apartment,3,442,3,kept,record+air-photo+outline-today+record-type
-210395641,41.990770,-87.657939,,EX,civic,3,220,1,"stand-in: east of the L at Loyola, no roof here on the 1938 air photograph; put in so the view is not empty (invented)",assumed+outline-today+invented
+210395641,41.990770,-87.657939,,EX,civic,3,220,0,"dropped: no year, not on the 1938 air photograph",
 210395642,41.990796,-87.656411,1929,391,apartment,7,495,3,kept,record+outline-today+record-type
-210395643,41.990371,-87.654645,,EX,civic,3,2662,1,"stand-in: east of the L at Loyola, no roof here on the 1938 air photograph; put in so the view is not empty (invented)",assumed+outline-today+invented
+210395643,41.990371,-87.654645,,EX,civic,2,2662,0,"dropped: no year, not on the 1938 air photograph",
 210395644,41.990892,-87.658629,,315,flat,3,414,1,"stand-in: lot east of the L at Loyola rebuilt in 1967, a building of the period in its place",district+assumed+outline-today+invented
 210395645,41.990908,-87.657943,,EX,civic,3,227,1,kept,district+outline-today+record-type
 210395646,41.990963,-87.654708,1916,203,house,1,207,4,kept,record+outline-today+record-type
@@ -57981,7 +57981,7 @@ osm_way,lat,lon,year_built,assessor_class,type,levels,area_m2,confidence,status,
 210395762,41.995811,-87.660860,1931,522,store,2,555,3,kept,record+air-photo+outline-today+record-type
 210395763,41.995872,-87.659949,1919,212,flat,1,641,4,kept,record+air-photo+outline-today+record-type
 210395764,41.995815,-87.657984,,391,apartment,3,500,1,"stand-in: lot east of the L at Loyola rebuilt in 1979, a building of the period in its place",district+assumed+outline-today+invented
-210395765,41.995904,-87.656689,,EX,civic,3,840,1,"stand-in: east of the L at Loyola, no roof here on the 1938 air photograph; put in so the view is not empty (invented)",assumed+outline-today+invented
+210395765,41.995904,-87.656689,,EX,civic,4,840,0,"dropped: no year, not on the 1938 air photograph",
 210395766,41.995838,-87.657445,,210,flat,3,73,1,"stand-in: lot east of the L at Loyola rebuilt in 1958, a building of the period in its place",district+assumed+outline-today+invented
 210395767,41.995836,-87.657531,,210,flat,3,78,1,"stand-in: lot east of the L at Loyola rebuilt in 1960, a building of the period in its place",district+assumed+outline-today+invented
 210395768,41.995840,-87.657292,,210,flat,3,64,1,"stand-in: lot east of the L at Loyola rebuilt in 1958, a building of the period in its place",district+assumed+outline-today+invented
@@ -57991,7 +57991,7 @@ osm_way,lat,lon,year_built,assessor_class,type,levels,area_m2,confidence,status,
 210395773,41.996157,-87.660050,,EX,civic,2,1064,2,"kept: no year, a roof of this outline is on the 1938 air photograph",air-photo+outline-today+record-type
 210395774,41.996145,-87.655082,1920,299,apartment,3,1648,3,kept,record+air-photo+outline-today+record-type
 210395775,41.996223,-87.657377,,391,apartment,4,918,1,"stand-in: lot east of the L at Loyola rebuilt in 1966, a building of the period in its place",district+assumed+outline-today+invented
-210395776,41.995924,-87.656083,,EX,civic,3,3822,1,"stand-in: east of the L at Loyola, no roof here on the 1938 air photograph; put in so the view is not empty (invented)",assumed+outline-today+invented
+210395776,41.995924,-87.656083,,EX,civic,2,3822,0,"dropped: no year, not on the 1938 air photograph",
 210395777,41.996086,-87.658805,1927,315,apartment,3,493,3,kept,record+air-photo+outline-today+record-type
 210395778,41.996185,-87.656700,,EX,civic,4,865,2,kept,district+outline-today+record-type
 210395779,41.996232,-87.658731,,EX,civic,2,291,2,kept,district+outline-today+record-type
@@ -58012,7 +58012,7 @@ osm_way,lat,lon,year_built,assessor_class,type,levels,area_m2,confidence,status,
 210395801,41.997354,-87.655165,,EX,civic,2,380,2,"kept: no year, a roof of this outline is on the 1938 air photograph",air-photo+outline-today+record-type
 210395802,41.997608,-87.656024,1925,299,apartment,8,810,3,kept,record+outline-today+record-type
 210395803,41.997473,-87.659849,,EX,civic,2,1041,2,kept,district+outline-today+record-type
-210395804,41.997778,-87.658826,,EX,civic,3,1834,1,"stand-in: east of the L at Loyola, no roof here on the 1938 air photograph; put in so the view is not empty (invented)",assumed+outline-today+invented
+210395804,41.997778,-87.658826,,EX,civic,2,1834,0,"dropped: no year, not on the 1938 air photograph",
 210395805,41.997650,-87.660839,,517,store,1,158,1,"stand-in: built 1983 by the record, but a roof of this outline is on the 1938 air photograph",air-photo+outline-today+invented
 210395806,41.997605,-87.660020,1900,212,flat,2,574,4,kept,record+air-photo+outline-today+record-type
 210395807,41.997746,-87.660006,1918,581,industrial,6,701,3,kept,record+air-photo+outline-today+record-type
@@ -58034,7 +58034,7 @@ osm_way,lat,lon,year_built,assessor_class,type,levels,area_m2,confidence,status,
 210395824,42.005892,-87.660600,1924,391,apartment,9,1754,3,kept,record+air-photo+outline-today+record-type
 210395825,42.006098,-87.660592,,391,apartment,4,493,0,dropped: built 1973; the lot was open ground on the 1938 air photograph,
 210395826,42.006215,-87.660770,,391,flat,3,302,0,dropped: built 1963; the lot was open ground on the 1938 air photograph,
-210395827,42.000730,-87.659158,,,civic,3,5094,1,"stand-in: east of the L at Loyola, no roof here on the 1938 air photograph; put in so the view is not empty (invented)",assumed+outline-today+invented
+210395827,42.000730,-87.659158,,,civic,2,5094,0,"dropped: no year, not on the 1938 air photograph",
 210395828,42.001835,-87.659156,,EX,civic,3,332,2,"kept: no year, a roof of this outline is on the 1938 air photograph",air-photo+outline-today+record-type
 210395829,42.001823,-87.658985,1914,299,apartment,3,245,3,kept,record+air-photo+outline-today+record-type
 210395831,41.991225,-87.654867,1968,299,apartment,12,3262,0,dropped: built 1968; the lot was open ground on the 1938 air photograph,
@@ -58046,13 +58046,13 @@ osm_way,lat,lon,year_built,assessor_class,type,levels,area_m2,confidence,status,
 210395838,41.997174,-87.655107,,299,apartment,3,776,1,"stand-in: lot east of the L at Loyola rebuilt in 1970, a building of the period in its place",district+assumed+outline-today+invented
 210395841,41.992126,-87.655846,,391,apartment,3,851,1,"stand-in: lot east of the L at Loyola rebuilt in 1971, a building of the period in its place",district+assumed+outline-today+invented
 210395843,41.996630,-87.654959,1967,299,apartment,12,1718,0,dropped: built 1967; the lot was open ground on the 1938 air photograph,
-210395847,41.997807,-87.658056,,EX,civic,3,3228,1,"stand-in: east of the L at Loyola, no roof here on the 1938 air photograph; put in so the view is not empty (invented)",assumed+outline-today+invented
+210395847,41.997807,-87.658056,,EX,civic,2,3228,0,"dropped: no year, not on the 1938 air photograph",
 210395854,42.000959,-87.657925,,,civic,2,993,2,kept,district+outline-today
-210395857,41.997799,-87.655274,,EX,civic,3,4413,1,"stand-in: east of the L at Loyola, no roof here on the 1938 air photograph; put in so the view is not empty (invented)",assumed+outline-today+invented
-210395860,41.993560,-87.655139,,EX,civic,3,1570,1,"stand-in: east of the L at Loyola, no roof here on the 1938 air photograph; put in so the view is not empty (invented)",assumed+outline-today+invented
+210395857,41.997799,-87.655274,,EX,civic,2,4413,0,"dropped: no year, not on the 1938 air photograph",
+210395860,41.993560,-87.655139,,EX,civic,12,1570,0,"dropped: no year, not on the 1938 air photograph",
 210395867,41.995150,-87.658794,,391,apartment,3,608,1,"stand-in: built 1968 by the record, but a roof of this outline is on the 1938 air photograph",air-photo+outline-today+invented
 210395868,41.997972,-87.656689,,EX,civic,12,1384,2,kept,district+outline-today+record-type
-210395869,41.996725,-87.658055,,EX,civic,3,503,1,"stand-in: east of the L at Loyola, no roof here on the 1938 air photograph; put in so the view is not empty (invented)",assumed+outline-today+invented
+210395869,41.996725,-87.658055,,EX,civic,5,503,0,"dropped: no year, not on the 1938 air photograph",
 210395870,42.003215,-87.658914,1910,211,flat,2,137,3,kept,record+air-photo+outline-today+record-type
 210395871,42.003068,-87.658198,1911,206,garage,1,37,4,kept,record+air-photo+outline-today+record-type
 210395872,42.004247,-87.659313,1899,206,garage,1,32,4,kept,record+air-photo+outline-today+record-type
@@ -58163,7 +58163,7 @@ osm_way,lat,lon,year_built,assessor_class,type,levels,area_m2,confidence,status,
 210396327,42.007466,-87.660155,1911,205,garage,1,53,3,kept,record+air-photo+outline-today+record-type
 210396328,42.007478,-87.660024,1899,206,house,2,85,3,kept,record+air-photo+outline-today+record-type
 210469059,41.962461,-87.656309,2008,991,apartment,3,15274,0,dropped: built 2008,
-210523681,42.000381,-87.656315,,,civic,3,2050,1,"stand-in: east of the L at Loyola, no roof here on the 1938 air photograph; put in so the view is not empty (invented)",assumed+outline-today+invented
+210523681,42.000381,-87.656315,,,civic,2,2050,0,"dropped: no year, not on the 1938 air photograph",
 210523791,41.807195,-87.622290,,EX,civic,1,791,2,kept,district+outline-today+record-type
 210523793,41.802219,-87.622192,,592,store,2,853,2,kept,district+outline-today+record-type
 210523796,41.803993,-87.622017,,299,apartment,3,283,2,kept,district+outline-today+record-type
@@ -58951,7 +58951,7 @@ osm_way,lat,lon,year_built,assessor_class,type,levels,area_m2,confidence,status,
 210529273,41.821368,-87.622232,,206,house,2,77,2,kept,district+outline-today+record-type
 210529301,41.819593,-87.623808,,597,store,2,59,2,kept,district+outline-today+record-type
 210532243,41.997372,-87.657451,,EX,civic,2,1052,2,kept,district+outline-today+record-type
-210532916,42.000716,-87.658644,,,civic,3,1844,1,"stand-in: east of the L at Loyola, no roof here on the 1938 air photograph; put in so the view is not empty (invented)",assumed+outline-today+invented
+210532916,42.000716,-87.658644,,,civic,2,1844,0,"dropped: no year, not on the 1938 air photograph",
 210533136,41.837806,-87.631959,,,apartment,8,642,2,kept,district+outline-today
 210533138,41.828584,-87.622259,1983,315,apartment,3,379,0,dropped: built 1983,
 210533139,41.831720,-87.623949,,EX,civic,2,9626,2,kept,district+outline-today+record-type
@@ -66220,7 +66220,7 @@ osm_way,lat,lon,year_built,assessor_class,type,levels,area_m2,confidence,status,
 269402316,41.970026,-87.668467,2011,295,house,2,2205,0,dropped: built 2011,
 269402317,41.971634,-87.674020,,278,flat,3,132,1,"stand-in: North Side lot rebuilt in 2008, a building of the period in its place",district+assumed+outline-today+invented
 269402318,41.971520,-87.674016,,278,flat,3,113,1,"stand-in: North Side lot rebuilt in 2008, a building of the period in its place",district+assumed+outline-today+invented
-269628455,41.999194,-87.657261,,,civic,3,1371,1,"stand-in: east of the L at Loyola, no roof here on the 1938 air photograph; put in so the view is not empty (invented)",assumed+outline-today+invented
+269628455,41.999194,-87.657261,,,civic,2,1371,0,"dropped: no year, not on the 1938 air photograph",
 273873247,41.885374,-87.617186,,,house,3,116,0,"dropped: in Grant Park or the Illinois Central yard, no year (park buildings of 1950 are modelled by hand)",
 273873248,41.885362,-87.617082,,,house,3,117,0,"dropped: in Grant Park or the Illinois Central yard, no year (park buildings of 1950 are modelled by hand)",
 273873249,41.885364,-87.616975,,,house,3,114,0,"dropped: in Grant Park or the Illinois Central yard, no year (park buildings of 1950 are modelled by hand)",
@@ -66379,7 +66379,7 @@ osm_way,lat,lon,year_built,assessor_class,type,levels,area_m2,confidence,status,
 317693515,41.881728,-87.619723,,,house,2,113,0,"dropped: in Grant Park or the Illinois Central yard, no year (park buildings of 1950 are modelled by hand)",
 319054986,41.854451,-87.625828,1913,299,apartment,3,341,3,kept,record+outline-today+record-type
 319054987,41.857524,-87.626128,2011,522,store,1,571,0,dropped: built 2011,
-319921873,41.997756,-87.657410,,EX,civic,3,2140,1,"stand-in: east of the L at Loyola, no roof here on the 1938 air photograph; put in so the view is not empty (invented)",assumed+outline-today+invented
+319921873,41.997756,-87.657410,,EX,civic,5,2140,0,"dropped: no year, not on the 1938 air photograph",
 320170467,41.991166,-87.660797,,EX,civic,2,1112,2,"kept: no year, a roof of this outline is on the 1938 air photograph",air-photo+outline-today+record-type
 320871923,42.563745,-87.848574,1955,203,house,1,118,0,dropped: built 1955,
 321370183,41.885436,-87.643584,2002,597,store,1,2600,0,dropped: built 2002,
@@ -67931,7 +67931,7 @@ osm_way,lat,lon,year_built,assessor_class,type,levels,area_m2,confidence,status,
 459677478,41.947602,-87.647736,,EX,civic,2,673,2,kept,district+outline-today+record-type
 460266541,42.028476,-87.670154,1952,315,apartment,3,920,3,kept,record+outline-today+record-type
 462437011,41.997177,-87.656730,,EX,civic,2,1390,2,kept,district+outline-today+record-type
-462437012,42.000534,-87.659675,,,civic,3,4212,1,"stand-in: east of the L at Loyola, no roof here on the 1938 air photograph; put in so the view is not empty (invented)",assumed+outline-today+invented
+462437012,42.000534,-87.659675,,,civic,2,4212,0,"dropped: no year, not on the 1938 air photograph",
 463503948,42.916193,-87.911466,,,store,1,269,0,dropped: not on the 1951 air photograph,
 463503963,42.916915,-87.909692,,,house,2,66,0,dropped: not on the 1951 air photograph,
 463503965,42.916462,-87.910380,1951,,house,2,78,2,kept: shows on the 1951 air photograph,air-photo+outline-today
@@ -136643,11 +136643,11 @@ osm_way,lat,lon,year_built,assessor_class,type,levels,area_m2,confidence,status,
 812880834,41.981301,-87.655546,2023,391,apartment,5,1953,0,dropped: built 2023,
 814168527,41.999822,-87.656077,,,house,2,73,0,"dropped: no year, not on the 1938 air photograph",
 814509637,41.998359,-87.662479,,318,apartment,3,613,0,dropped: built 2014; the lot was open ground on the 1938 air photograph,
-814716255,41.998619,-87.658365,,EX,civic,3,1369,1,"stand-in: east of the L at Loyola, no roof here on the 1938 air photograph; put in so the view is not empty (invented)",assumed+outline-today+invented
+814716255,41.998619,-87.658365,,EX,civic,4,1369,0,"dropped: no year, not on the 1938 air photograph",
 814716256,41.998586,-87.657721,,EX,civic,5,2597,2,kept,district+outline-today+record-type
 814899338,42.001175,-87.659052,,EX,civic,2,1444,2,"kept: no year, a roof of this outline is on the 1938 air photograph",air-photo+outline-today+record-type
 814899339,42.001005,-87.658879,,EX,garage,1,39,0,"dropped: no year, not on the 1938 air photograph",
-815460564,42.001886,-87.659719,,EX,civic,3,1030,1,"stand-in: east of the L at Loyola, no roof here on the 1938 air photograph; put in so the view is not empty (invented)",assumed+outline-today+invented
+815460564,42.001886,-87.659719,,EX,civic,2,1030,0,"dropped: no year, not on the 1938 air photograph",
 815766952,41.997420,-87.656259,,EX,civic,2,64,2,"kept: no year, a roof of this outline is on the 1938 air photograph",air-photo+outline-today+record-type
 817873300,43.002384,-87.917180,1920,590,garage,1,115,4,kept,record+outline-today+record-type
 817873301,43.002514,-87.917660,2011,299,apartment,3,830,0,dropped: built 2011,
