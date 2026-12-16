@@ -6,11 +6,19 @@
 #include "nsl.h"
 #include "skyline.h"
 
-enum { KEY_POWER = 1, KEY_BRAKE = 2, KEY_EMERGENCY = 3, KEY_CAMERA = 4, KEY_RESET = 5, KEY_CONFIDENCE = 6, KEY_UNDATED = 7, KEY_RECONSTRUCTED = 8, KEY_ENDS = 9 };      // 9: change ends (the motorman walks to the other cab; only at a stand)
+enum { KEY_POWER = 1, KEY_BRAKE = 2, KEY_EMERGENCY = 3, KEY_CAMERA = 4, KEY_RESET = 5, KEY_CONFIDENCE = 6, KEY_UNDATED = 7, KEY_RECONSTRUCTED = 8, KEY_ENDS = 9, KEY_HORN = 10, KEY_BELL = 11 };      // 9: change ends (the motorman walks to the other cab; only at a stand)
 enum { CAM_CAB, CAM_CHASE, CAM_SIDE, CAM_FRONT, CAM_BROAD, CAM_HIGH, CAM_COACH, CAM_LOUNGE, CAM_COUNT };      // the last two are inside the train
 const int MAX_STOPS = 128;        // stations a run can start from or stop at
 enum { HUD_SPEED, HUD_S, HUD_LENGTH, HUD_GRADE, HUD_LEVER, HUD_ACCEL, HUD_SECTIONS, HUD_CAMERA,
        HUD_NEXT_STOP, HUD_EMERGENCY, HUD_STOPPED_AT, HUD_STOPS_MADE, HUD_DEST, HUD_CLOCK, HUD_DIR, HUD_LIT, HUD_SIGNAL, HUD_SIGNAL_DIST, HUD_LIMIT, HUD_LIMIT_NEXT, HUD_LIMIT_DIST, HUD_ORDER, HUD_ORDER_DIST, HUD_ORDER_NO, HUD_TURN, HUD_COUNT };      // SIGNAL: the next block signal ahead (0 green, 1 yellow, 2 red; -1 none within 3 km)
+
+// What is heard (sound.cpp fills it each frame, web/sound.js plays it): the player's train, then up to SND_MAX other sources,
+// each SND_W floats: id, kind, metres from the ear, -1 left .. +1 right, Doppler factor, a (a train's speed, m/s; a siren's
+// kind: 1 police, 2 fire), flags.
+enum { SND_N, SND_SPEED, SND_POWER, SND_BRAKE, SND_INSIDE, SND_HORN, SND_BELL, SND_KIND, SND_OWN_DIST, SND_OWN_PAN, SND_BRIDGE, SND_CURVE, SND_CARS, SND_ACCEL, SND_EMERGENCY, SND_SPARE, SND_HEAD };
+enum { SND_TRAIN = 1, SND_CROSSING = 2, SND_SIREN = 3 };
+enum { SND_F_HORN = 1, SND_F_BELL = 2, SND_F_HORN_TYPE = 4, SND_F_CTA = 8 };      // HORN_TYPE: an Electroliner's air horn, not a whistle
+const int SND_MAX = 16, SND_W = 7, SND_FLOATS = SND_HEAD + SND_MAX * SND_W;
 
 // A grade crossing's protection: flashing lights, and gates that come down ahead of the train.
 struct Crossing { bool active; double since, gate; };     // gate: 0 raised .. 1 lowered
@@ -25,6 +33,7 @@ bool traffic_active(const Traffic& t, int i);
 int traffic_signal(int junction, int axis, double clock);          // 0 green, 1 amber, 2 red for the street along axis (0: a, 1: b)
 const Mesh* traffic_beacon(const Traffic& t, int i, double clock);  // a police car's or fire engine's lamp while it flashes on
 int traffic_count(const Traffic& t);
+int traffic_siren(const Traffic& t, int i);              // 0, or a vehicle out with its siren going: 1 a police car, 2 a fire engine
 double traffic_car_speed(const Traffic& t, int i);
 const Mesh& traffic_mesh(const Traffic& t, int i);
 double traffic_car_s(const Traffic& t, int i);          // where along the line a car is (to draw only where the world is loaded)
@@ -63,6 +72,8 @@ struct Sim {
     bool wasMoving;
     int camera;
     bool keyPower, keyBrake;
+    bool keyHorn, bell;             // the horn or whistle held open; the bell ringing
+    float snd[SND_FLOATS]; double frameDt;
     double lookYaw, lookPitch;      // free look: the view turned this far right and up from where the camera points
     bool camMoon;                   // tools: look straight at the moon
     bool camCustom;                 // tools: eye and target given along the train, to the right of it, and above the rail
@@ -88,10 +99,12 @@ void sim_reset_camera();                     // back to the first camera, lookin
 void sim_look(double yaw, double pitch);     // free look, radians; (0, 0) looks where the camera points
 void sim_frame(double dt, int w, int h);
 const float* sim_hud();
+const float* sim_sound();          // what is heard this frame (SND_*)
 double sim_limit_at(double s, int dir);       // m/s: the limit at a place, for a train running that way
 double sim_speed_limit();        // m/s: the limit on the player's train where it is (from the last step)
 }
 Sim& sim_get();
+void sound_update(Sim& s, V3 ear, V3 right, double dt);
 V3 sun_direction(int year, int dayOfYear, double clockSeconds, double dstHours);    // x east, y up, z south
 // planet k: 0 Mercury, 1 Venus, 2 Mars, 3 Jupiter, 4 Saturn
 V3 planet_direction(int k, int year, int dayOfYear, double clockSeconds, double dstHours, double* magnitude);

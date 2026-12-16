@@ -33,6 +33,7 @@ int nsl_order(double* dist, int* no);
 // the passing tracks (from, to along the line), and whether the signal at the leaving end of one is at stop
 int nsl_sidings(const double (**list)[2]);
 bool nsl_siding_held(int k);
+bool nsl_siding_waiting(const Nsl& c, int k);       // a computer-run train stands in passing track k, waiting for the player's to go by
 int nsl_car_count(const Nsl& c, int train);              // 0 for an Electroliner, which the simulator draws itself
 bool nsl_electroliner(const Nsl& c, int train, double* frontS, int* dir);
 Placement nsl_car_placement(const Nsl& c, const RouteData& rd, int train, int car, int* type);

@@ -10,7 +10,8 @@ static const double STOREY = 3.1;
 
 static Col pick(const Col* pal, int n, int seed, int salt) { return pal[(int)(hash2(seed, salt) * n * 0.999)]; }
 static const Col BRICK[] = {{142, 78, 58, 255}, {118, 66, 52, 255}, {160, 122, 92, 255}, {178, 152, 114, 255}, {128, 92, 72, 255}, {150, 96, 70, 255}};
-static const Col FRAME[] = {{220, 216, 204, 255}, {198, 200, 196, 255}, {212, 200, 154, 255}, {150, 164, 140, 255}, {196, 178, 160, 255}};
+// (white lead paint on clapboard first, as most frame houses of 1950 were: four of the nine)
+static const Col FRAME[] = {{232, 230, 222, 255}, {224, 222, 212, 255}, {236, 234, 228, 255}, {228, 226, 214, 255}, {222, 212, 178, 255}, {198, 200, 196, 255}, {212, 200, 154, 255}, {150, 164, 140, 255}, {196, 178, 160, 255}};
 static const Col STUCCO[] = {{214, 204, 180, 255}, {196, 188, 170, 255}};
 static const Col SHINGLE[] = {{64, 64, 66, 255}, {82, 70, 58, 255}, {58, 72, 62, 255}, {98, 58, 48, 255}, {74, 76, 82, 255}};
 static const Col RATING[] = {{200, 40, 40, 255}, {230, 130, 40, 255}, {230, 210, 60, 255}, {150, 200, 80, 255}, {60, 170, 80, 255}};
@@ -331,8 +332,8 @@ void building_emit(MeshBuilder& mb, const RouteData& rd, const SceneBuilding& b,
     double base = gmin - 0.3, floorY = gmax + (raised ? 0.9 : type == B_GARAGE ? 0.05 : 0.25);
     double storey = type == B_INDUSTRIAL ? 5.5 : type == B_GARAGE ? 2.5 : STOREY;
     double eave = floorY + levels * storey;
-    Col wallc = b.material == M_FRAME ? pick(FRAME, 5, seed, 1) : b.material == M_STUCCO ? pick(STUCCO, 2, seed, 1) : pick(BRICK, 6, seed, 1);
-    if (type == B_GARAGE) wallc = hash2(seed, 2) < 0.5 ? pick(FRAME, 5, seed, 1) : pick(BRICK, 6, seed, 1);
+    Col wallc = b.material == M_FRAME ? pick(FRAME, 9, seed, 1) : b.material == M_STUCCO ? pick(STUCCO, 2, seed, 1) : pick(BRICK, 6, seed, 1);
+    if (type == B_GARAGE) wallc = hash2(seed, 2) < 0.5 ? pick(FRAME, 9, seed, 1) : pick(BRICK, 6, seed, 1);
     Col roofc = pick(SHINGLE, 5, seed, 6);
     if (showConfidence) wallc = RATING[b.confidence - 1];
     const Col SNOW = {224, 228, 238, 255};
@@ -343,6 +344,26 @@ void building_emit(MeshBuilder& mb, const RouteData& rd, const SceneBuilding& b,
         double l = m_sqrt((bb.x - a.x) * (bb.x - a.x) + (bb.z - a.z) * (bb.z - a.z));
         if (l < 3 || type == B_GARAGE) return;
         P2 d = {(bb.x - a.x) / l, (bb.z - a.z) / l};
+        // A wall turned toward the track is seen from it, however far off (from the 'L' whole districts are): it gets its
+        // rows of windows as panes alone, where the near buildings' windows stand (no frames or sash bars: two triangles each).
+        if (nn.x * toTrack.x + nn.z * toTrack.z > 0.25) {
+            bool works = type == B_INDUSTRIAL;
+            double pitch = type == B_STORE ? 4.2 : works ? 3.6 : type == B_HOUSE ? 2.9 : 2.5;
+            int nw = (int)((l - 0.6) / pitch);
+            if (nw >= 1) {
+                double sp = l / nw;
+                for (int k = 0; k < levels; k++) {
+                    bool shop = type == B_STORE && k == 0;
+                    double y = floorY + k * STOREY, ww = shop ? sp - 0.7 : works ? 2.2 : 0.95, wh = shop ? 2.2 : works ? 2.0 : 1.55, sill = shop ? 0.55 : works ? 1.6 : 0.85;
+                    for (int i = 0; i < nw; i++) {
+                        if (!shop && hash2(seed + salt + k * 31, i * 7 + (int)(a.x * 3)) < 0.12) continue;
+                        double u = (i + 0.5) * sp;
+                        panel(c, a, d, nn, u - ww / 2, u + ww / 2, y + sill, y + sill + wh, 0.06, pane_lamp(PANE, type, shop, hash2((seed + salt) * 7 + k * 131 + i, (int)(a.z * 5))));
+                    }
+                }
+                return;
+            }
+        }
         int nl = l > 14 ? 3 : l > 7 ? 2 : 1;
         for (int k = 0; k < nl; k++) {
             double u = l * (k + 0.3 + 0.4 * hash2(seed, salt * 9 + k)) / nl, y = floorY + 0.9 + STOREY * (int)(hash2(seed + k, salt) * levels * 0.999);

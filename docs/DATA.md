@@ -1718,3 +1718,50 @@ timetable, and the two kinds do not yet keep clear of each other.
   nothing between. A station whose nearest road passes 28 to 450 m off gets a cinder path from
   the platform along the foot of the bank to that road (34 stations).
 - **Road vehicles' wheels** have a tread's width, an inner face and a hub cap; they were discs.
+
+## Sound (0.1.93)
+
+Nothing is recorded: `web/sound.js` synthesizes everything in the browser, tones as FM voices (a
+sine carrier whose frequency a second sine swings) and the rest as filtered noise. The simulator
+plays nothing; `src/sound.cpp` reports each frame what there is to hear (`SND_*` in `src/sim.h`,
+read by the page through `el_sound`): the driven train's speed, power, brake, horn and bell, what
+it runs on, and the sixteen nearest other sources with distance, side and Doppler factor.
+
+- **The driven train.** Gear whine at the gears' mesh frequency (21.7 Hz per m/s: 36 in wheels,
+  about 62 teeth, ASSUMED), so its pitch is the speed; its loudness and edge are the power taken.
+  A lower motor hum under power; a rumble that rises with speed, with a hollow roar added on a
+  bridge or the steel 'L' structure; wind at speed; the wheels of the nearest car over the joints
+  of 39 ft rail (axle, axle ... axle, axle); air let in and out of the brake cylinders, shoes
+  grinding, and the squeal of the last few miles an hour; flange squeal on curves under 220 m
+  radius; the air compressor now and then. Heard from outside the train it fades with distance.
+- **Horn, whistle and bell.** `H` held blows the Electroliner's two-note air horn, or a steel
+  coach's or an 'L' car's air whistle; `G` starts and stops the bell (none on a CTA train).
+  ASSUMED throughout: which trains carried what, and every pitch; no recording was measured.
+- **Other trains** are heard rolling, by their own speed. A computer-run North Shore train
+  whistles for a grade crossing (two longs, a short and a long, the last held onto the crossing)
+  and keeps its bell going in Milwaukee's streets. CTA trains meet no crossings and do neither.
+- **Crossing bells** ring while a crossing's signals are working; **police cars and fire
+  engines** out with their lamps flashing sound a wound siren (the fire engine's deeper, with its
+  bell).
+- **Doppler.** The simulator remembers each source's distance from the ear from frame to frame;
+  the rate it closes or opens gives the factor c / (c + rate) every pitch of that source is
+  multiplied by (a crossing bell passed at 22 m/s: up 6.9%, then down 6.0%).
+- Inside a car what is outside is heard muffled. `Q` turns sound off and on (remembered).
+  A browser lets sound begin only after a key or a click.
+- Checked: each voice played in a headless browser and its level and strongest pitch measured
+  (motors 441 Hz at 20 m/s, 770 Hz at 35 m/s, 2.4 times as loud under full power as coasting);
+  `tests/test_main.cpp` checks the report itself. Not heard by ear by anyone yet.
+
+## Spots from play, 16 December, evening (0.1.93)
+
+- **Signal at the end of a passing track.** It showed stop only for the player's train ordered
+  in. It now shows stop too while a computer-run train stands in that passing track waiting for
+  the player's to go by.
+- **Houses outside Cook County were all brick.** The wall material came from the Cook County
+  assessor's record; with none (Lake County, Wisconsin) it fell to brick. A house with no record
+  is now given wood four times in five, stucco 8%, brick 12% (the proportions recalled from the
+  1940 Census of Housing for these states outside Chicago: NOT CHECKED against the tables), and
+  white is the commonest paint (four of the nine frame colours).
+- **Distant buildings had no windows** (9.33 mi, looking east from the 'L'): beyond 230 m from
+  the track a wall had one to three panes for the night's lamps. A wall turned toward the track
+  now has its rows of panes, where a near building's windows stand, at two triangles each.

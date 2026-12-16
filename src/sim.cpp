@@ -928,7 +928,7 @@ void sim_configure(int from, int to, int year, int dayOfYear, double clockSecond
     // A CTA train round the Loop: one that starts on Wells or Van Buren goes down them first (and
     // round by Wabash and Lake before going north), whatever lies beyond
     if (g->ctaCars && MARK_KIND[from] == STATION_ALT_STOP) t.dir = -1;
-    g->loopTurned = false; g->turn = 0;
+    g->loopTurned = false; g->turn = 0; g->keyHorn = g->bell = false;
     route_turned = false; route_pocket = 0;
     station_marks(mark);
     t.s = mark[from]; t.v = 0; t.lever = -1; t.emergency = false;
@@ -1077,6 +1077,7 @@ static bool change_ends(bool walked) {
 void sim_key(int key, int down) {
     if (key == KEY_POWER) g->keyPower = down != 0;
     if (key == KEY_BRAKE) g->keyBrake = down != 0;
+    if (key == KEY_HORN) g->keyHorn = down != 0;
     if (!down) return;
     if (key == KEY_EMERGENCY && !g->turn) { g->train.emergency = true; g->train.lever = -1; }
     if (key == KEY_CAMERA) { g->camera = (g->camera + 1) % CAM_COUNT; g->lookYaw = g->lookPitch = 0; }
@@ -1084,6 +1085,7 @@ void sim_key(int key, int down) {
     if (key == KEY_UNDATED) { g->world.hideUndated = !g->world.hideUndated; world_reload(g->world); }
     if (key == KEY_RECONSTRUCTED) sim_hide_sources(g->world.hideSrc ^ SRC_INVENTED);
     if (key == KEY_ENDS) change_ends();
+    if (key == KEY_BELL) g->bell = !g->bell;
     if (key == KEY_RESET) sim_configure(g->from, g->to, g->year, g->dayOfYear, g->clock, g->dstHours);
 }
 
@@ -1307,6 +1309,7 @@ void sim_draw(int w, int h) {
         fwd = {h.x * cp, sp, h.z * cp};
     }
     v.eye = eye; v.r = normalize(cross(fwd, V3{0, 1, 0})); v.u = cross(v.r, fwd); v.b = fwd * -1.0;
+    sound_update(*g, v.eye, v.r, g->frameDt);
 
     float env[ENV_FLOATS];
     memset(env, 0, sizeof(env));
@@ -1388,7 +1391,7 @@ void sim_draw(int w, int h) {
             Frame f = route_frame(rd, at); double lat = route_track(rd, at, 1); if (lat >= TRACK_ABSENT) continue;
             Placement p = {f.p + f.r * (lat - 2.9), f.r, {0, 1, 0}, f.t};
             draw(v, g->blockSignal, p, false);
-            int asp = nsl_siding_held(q) ? 2 : 0;
+            int asp = nsl_siding_held(q) || nsl_siding_waiting(g->nsl, q) ? 2 : 0;
             if (dot(eye - p.o, p.z) > 0) { draw(v, g->blockLamp[asp], p, false, DRAW_GLOW); if (nsigGlow < 16) { sigGlow[nsigGlow] = p; sigAsp[nsigGlow++] = asp; } }
             // and one at the north end, for a northbound train standing there
             double an = sd[q][1] - 62; Frame fn = route_frame(rd, an); double ln = route_track(rd, an, 1); if (ln >= TRACK_ABSENT) continue;
@@ -1606,7 +1609,9 @@ void sim_draw(int w, int h) {
 
 void sim_frame(double dt, int w, int h) {
     if (dt > 0.1) dt = 0.1;
+    g->frameDt = dt;
     sim_step(dt);
     sim_draw(w, h);
 }
 const float* sim_hud() { return g->hud; }
+const float* sim_sound() { return g->snd; }

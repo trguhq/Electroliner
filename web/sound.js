@@ -1,0 +1,161 @@
+// Sound, synthesized: nothing here is a recording. Tones are FM voices (a sine carrier whose
+// frequency a second sine swings: the ratio of the two frequencies sets the timbre, the depth
+// of the swing its brightness), the rest filtered noise. The simulator says each frame what
+// there is to hear (src/sound.cpp, SND_*): the driven train's speed, power and brake, and the
+// other sources near by with distance, side and Doppler factor, by which every pitch here is
+// multiplied.
+'use strict';
+window.ElSound = (() => {
+  const HEAD = 16, W = 7;
+  const N = 0, SPEED = 1, POWER = 2, BRAKE = 3, INSIDE = 4, HORN = 5, BELL = 6, KIND = 7, OWN_DIST = 8, OWN_PAN = 9, BRIDGE = 10, CURVE = 11, CARS = 12, EMERGENCY = 14;
+  const RAIL = 11.89;            // m: a 39 ft rail, joint to joint
+  const GEAR = 21.7;             // Hz per m/s: the gears' mesh (36 in wheels, about 62 teeth on the gear)
+  let ctx = null, master, outBus, cabin, ownBus, ownPan, noiseBuf, on = true, own = null, lastT = 0;
+  const ext = new Map();
+  try { on = localStorage.getItem('el-sound') !== '0'; } catch (e) {}
+
+  const tgt = (p, v, tc = 0.06) => p.setTargetAtTime(v, ctx.currentTime, tc);
+  const clamp = (x, a, b) => Math.max(a, Math.min(b, x));
+  function noiseSrc() { const s = ctx.createBufferSource(); s.buffer = noiseBuf; s.loop = true; s.loopStart = Math.random() * 1.5; s.start(0, Math.random() * 1.9); return s; }
+  // a sustained FM voice
+  function fm(dest) {
+    const car = ctx.createOscillator(), mod = ctx.createOscillator(), dev = ctx.createGain(), amp = ctx.createGain();
+    amp.gain.value = 0; dev.gain.value = 0; mod.connect(dev); dev.connect(car.frequency); car.connect(amp); amp.connect(dest); car.start(); mod.start();
+    return { car, mod, dev, amp,
+      set(f, ratio, index, gain, tc) { f = Math.max(f, 1); tgt(car.frequency, f, tc); tgt(mod.frequency, f * ratio, tc); tgt(dev.gain, f * ratio * index, tc); tgt(amp.gain, gain, tc); },
+      kill() { const t = ctx.currentTime; amp.gain.setTargetAtTime(0, t, 0.05); car.stop(t + 0.4); mod.stop(t + 0.4); setTimeout(() => amp.disconnect(), 600); } };
+  }
+  // a struck FM voice: bright at the blow, the swing dying away faster than the tone (a bell, a gong, a wheel on a rail joint)
+  function strike(dest, f, ratio, index, gain, decay, at) {
+    if (gain < 0.0015) return;
+    const t = Math.max(at || 0, ctx.currentTime), car = ctx.createOscillator(), mod = ctx.createOscillator(), dev = ctx.createGain(), amp = ctx.createGain();
+    car.frequency.value = f; mod.frequency.value = f * ratio;
+    dev.gain.setValueAtTime(f * ratio * index, t); dev.gain.exponentialRampToValueAtTime(Math.max(f * ratio * index * 0.04, 0.01), t + decay * 0.6);
+    amp.gain.setValueAtTime(0, t); amp.gain.linearRampToValueAtTime(gain, t + 0.003); amp.gain.exponentialRampToValueAtTime(0.0001, t + decay);
+    mod.connect(dev); dev.connect(car.frequency); car.connect(amp); amp.connect(dest);
+    car.start(t); mod.start(t); car.stop(t + decay + 0.05); mod.stop(t + decay + 0.05); car.onended = () => amp.disconnect();
+  }
+  // a wheel over a rail joint: a low knock and a tick of noise
+  function click(dest, gain, at, pitch = 1) {
+    if (gain < 0.002) return;
+    const t = Math.max(at, ctx.currentTime);
+    strike(dest, 82 * pitch, 2.4, 2.5, gain, 0.07, t);
+    const s = ctx.createBufferSource(), bp = ctx.createBiquadFilter(), g = ctx.createGain();
+    s.buffer = noiseBuf; bp.type = 'bandpass'; bp.frequency.value = 1700 * pitch; bp.Q.value = 1.2;
+    g.gain.setValueAtTime(gain * 0.9, t); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.035);
+    s.connect(bp); bp.connect(g); g.connect(dest); s.start(t, Math.random() * 1.9, 0.05); s.onended = () => g.disconnect();
+  }
+  function noiseVoice(dest, type, f, q) {
+    const s = noiseSrc(), flt = ctx.createBiquadFilter(), g = ctx.createGain();
+    flt.type = type; flt.frequency.value = f; flt.Q.value = q; g.gain.value = 0; s.connect(flt); flt.connect(g); g.connect(dest);
+    return { s, flt, g, kill() { g.gain.setTargetAtTime(0, ctx.currentTime, 0.05); s.stop(ctx.currentTime + 0.4); setTimeout(() => g.disconnect(), 600); } };
+  }
+  // A horn or a whistle, held while it is blown. kind 0: the Electroliner's air horn, two brassy notes; 1: a steel
+  // coach's air whistle; 2: an 'L' car's, shriller. (ASSUMED pitches: none was measured from a recording.)
+  function hornVoice(dest) {
+    return { a: fm(dest), b: fm(dest), air: noiseVoice(dest, 'bandpass', 600, 2.5), on: false,
+      set(blow, kind, dop, gain) {
+        const f = (kind === 0 ? 311 : kind === 1 ? 587 : 784) * dop, g = blow ? gain : 0;
+        if (blow && !this.on) { this.a.car.frequency.setValueAtTime(f * 0.93, ctx.currentTime); this.b.car.frequency.setValueAtTime(f * 1.1, ctx.currentTime); }      // the note comes up as the air does
+        this.on = blow;
+        if (kind === 0) { this.a.set(f, 1, 2.4, g * 0.5, 0.04); this.b.set(f * 1.189, 1, 2.0, g * 0.45, 0.04); tgt(this.air.g.gain, g * 0.05, 0.04); }
+        else { this.a.set(f, 1, 0.35, g * 0.42, 0.035); this.b.set(f * 1.498, 2, 0.2, g * 0.16, 0.035); tgt(this.air.g.gain, g * 0.5, 0.04); }
+        tgt(this.air.flt.frequency, f * (kind === 0 ? 3 : 1.02), 0.05);
+      },
+      kill() { this.a.kill(); this.b.kill(); this.air.kill(); } };
+  }
+  const distGain = (d, ref, reach) => Math.pow(ref / (ref + d), 1.25) * clamp((reach - d) / (reach * 0.3), 0, 1);
+
+  function start() {
+    if (ctx) { if (ctx.state === 'suspended') ctx.resume(); return; }
+    const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return;
+    ctx = new AC();
+    const len = ctx.sampleRate * 2; noiseBuf = ctx.createBuffer(1, len, ctx.sampleRate);
+    const d = noiseBuf.getChannelData(0); for (let i = 0; i < len; i++) d[i] = Math.random() * 2 - 1;
+    const comp = ctx.createDynamicsCompressor(); comp.threshold.value = -14; comp.ratio.value = 6;
+    master = ctx.createGain(); master.gain.value = 0; master.connect(comp); comp.connect(ctx.destination);
+    cabin = ctx.createBiquadFilter(); cabin.type = 'lowpass'; cabin.frequency.value = 18000; cabin.connect(master);     // what is outside, heard through the car's body when the ear is inside
+    outBus = ctx.createGain(); outBus.connect(cabin);
+    ownPan = ctx.createStereoPanner(); ownPan.connect(master); ownBus = ctx.createGain(); ownBus.connect(ownPan);
+    own = { whine: fm(ownBus), hum: fm(ownBus), squeal: fm(ownBus), flange: fm(ownBus),
+            roll: noiseVoice(ownBus, 'lowpass', 200, 0.5), deck: noiseVoice(ownBus, 'bandpass', 110, 3), wind: noiseVoice(ownBus, 'highpass', 1800, 0.5),
+            grind: noiseVoice(ownBus, 'bandpass', 620, 1.2), hiss: noiseVoice(ownBus, 'bandpass', 3400, 0.8),
+            horn: hornVoice(ownBus), run: 0, brake: 0, bellAt: 0, pumpAt: 0 };
+    ElSound.ctx = ctx; ElSound.master = master;
+  }
+
+  // one frame: h is the simulator's SND_* floats
+  function update(h, paused) {
+    if (!ctx || ctx.state !== 'running') return;
+    const now = ctx.currentTime, dt = clamp(now - lastT, 0, 0.1); lastT = now;
+    tgt(master.gain, on && !paused ? 0.8 : 0, 0.08);
+    if (paused) return;
+    const v = h[SPEED], pw = h[POWER], br = h[BRAKE], inside = h[INSIDE] > 0.5, kind = h[KIND] | 0, steel = h[BRIDGE];
+    const og = inside ? 1 : distGain(h[OWN_DIST], 14, 900);
+    tgt(ownBus.gain, og, 0.1); tgt(ownPan.pan, h[OWN_PAN] * 0.8, 0.1);
+    tgt(cabin.frequency, inside ? 1500 : 18000, 0.15); tgt(outBus.gain, inside ? 0.55 : 1, 0.15);
+    // traction motors and gears: the pitch is the speed, the loudness and the edge are the power taken
+    const roll = clamp(v / 3, 0, 1);
+    own.whine.set(GEAR * v + 8, 2, 0.5 + 2.6 * pw, (0.012 + 0.085 * pw) * roll * (kind === 2 ? 1.25 : 1));
+    own.hum.set(6.1 * v + 34, 0.5, 1 + 3.5 * pw, 0.075 * pw * clamp(v / 1.2 + 0.25, 0, 1) + 0.01 * roll);
+    // wheels on rail: a rumble that rises with speed, and a hollow roar on a steel span
+    tgt(own.roll.flt.frequency, 110 + 17 * v); tgt(own.roll.g.gain, 0.55 * Math.pow(v / 30, 1.25) * (1 + 0.9 * steel));
+    tgt(own.deck.flt.frequency, 95 + 1.2 * v); tgt(own.deck.g.gain, steel * 0.7 * clamp(v / 22, 0, 1));
+    tgt(own.wind.g.gain, 0.05 * Math.pow(v / 36, 2));
+    // rail joints under the two trucks of the nearest car: axle, axle ... axle, axle
+    own.run += v * dt;
+    if (own.run > RAIL) {
+      own.run %= RAIL;
+      if (v > 0.6) { const g = 0.10 * clamp(v / 7, 0.25, 1), wb = (kind === 0 ? 2.0 : 1.98) / v, tc = (kind === 2 ? 10.26 : 10.4) / v;
+        click(ownBus, g, now); click(ownBus, g * 0.9, now + wb); click(ownBus, g * 0.6, now + tc); click(ownBus, g * 0.55, now + tc + wb); }
+    }
+    // brakes: air let into or out of the cylinders, shoes grinding on the wheels, and the squeal of the last few yards
+    const dbr = Math.abs(br - own.brake) / Math.max(dt, 0.004); own.brake = br;
+    if (dbr > 0.05) own.hiss.g.gain.setTargetAtTime(clamp(dbr * 0.09, 0, 0.11), now, 0.03); else tgt(own.hiss.g.gain, 0, 0.25);
+    tgt(own.grind.g.gain, 0.10 * br * clamp(v / 9, 0, 1));
+    const sq = br * clamp((7 - v) / 4.5, 0, 1) * clamp(v / 0.7, 0, 1);
+    own.squeal.set(2380 + 260 * Math.sin(now * 2.3) * sq, 0.5013, 1.3, 0.035 * sq);
+    own.flange.set(3150 + 40 * Math.sin(now * 7), 1.41, 0.5, 0.022 * h[CURVE] * clamp(v / 4, 0, 1));
+    // the air compressor under the floor, cutting in for a quarter of a minute now and then: mostly noticed at a stand
+    if ((now % 47) < 13 && now >= own.pumpAt) { own.pumpAt = now + 0.115; strike(ownBus, 61, 1.5, 2.2, 0.045 * (inside ? 1 : 0.6), 0.1, now); }
+    own.horn.set(h[HORN] > 0.5, kind, 1, 0.3);
+    if (h[BELL] > 0.5 && now >= own.bellAt) { own.bellAt = now + 0.46; strike(ownBus, 520, 1.41, 5, 0.32, 0.95, now); strike(ownBus, 1297, 1.19, 2, 0.08, 0.5, now); }
+
+    // everything else, by id
+    const n = h[N] | 0; const live = new Set();
+    for (let i = 0; i < n; i++) {
+      const q = HEAD + i * W, id = h[q] | 0, k = h[q + 1] | 0, d = h[q + 2], pan = h[q + 3], dop = h[q + 4], a = h[q + 5], fl = h[q + 6] | 0;
+      live.add(id);
+      let e = ext.get(id);
+      if (!e) {
+        e = { k, pan: ctx.createStereoPanner(), run: Math.random() * RAIL, at: 0, ph: Math.random() * 6 };
+        e.pan.connect(outBus);
+        if (k === 1) { e.roll = noiseVoice(e.pan, 'bandpass', 200, 0.6); e.whine = fm(e.pan); e.horn = hornVoice(e.pan); }
+        if (k === 3) { e.tone = fm(e.pan); }
+        ext.set(id, e);
+      }
+      tgt(e.pan.pan, pan * 0.9, 0.08);
+      if (k === 1) {                  // another train
+        const g = distGain(d, 16, 800), tv = a;
+        tgt(e.roll.flt.frequency, (150 + 9 * tv) * dop); tgt(e.roll.g.gain, g * 1.5 * Math.pow(tv / 28, 1.1));
+        e.whine.set((GEAR * tv + 8) * dop, 2, 1.4, g * 0.11 * clamp(tv / 4, 0, 1));
+        e.run += tv * dt;
+        if (e.run > RAIL / 2) { e.run %= RAIL / 2; if (tv > 0.6) { click(e.pan, g * 0.28, now, dop); click(e.pan, g * 0.24, now + 2 / tv, dop); } }
+        e.horn.set((fl & 1) !== 0, (fl & 8) ? 2 : (fl & 4) ? 0 : 1, dop, g * 0.9);
+        if ((fl & 2) && now >= e.at) { e.at = now + 0.46; strike(e.pan, 520 * dop, 1.41, 5, g * 0.6, 0.95, now); }
+      } else if (k === 2) {           // a crossing's bell: a gong struck three times a second
+        if (now >= e.at) { e.at = now + 0.31; strike(e.pan, 930 * dop, 1.41, 3.2, 0.7 * distGain(d, 25, 560), 0.34, now); }
+      } else if (k === 3) {           // a siren: a rotor wound up and let run down, over and over; a fire engine's is deeper and it rings its bell
+        const fire = a > 1.5, w = 0.5 - 0.5 * Math.cos((now + e.ph) * 2 * Math.PI / (fire ? 7.5 : 5.5)), g = distGain(d, 18, 650);
+        e.tone.set((fire ? 330 + 420 * w : 430 + 640 * w) * dop, 1, 1.5 + 0.6 * w, g * 0.5 * (0.55 + 0.45 * w), 0.05);
+        if (fire && now >= e.at) { e.at = now + 0.52; strike(e.pan, 700 * dop, 1.41, 4, g * 0.3, 0.6, now); }
+      }
+    }
+    for (const [id, e] of ext) if (!live.has(id)) {
+      for (const key of ['roll', 'whine', 'horn', 'tone']) if (e[key]) e[key].kill();
+      setTimeout(() => e.pan.disconnect(), 700); ext.delete(id);
+    }
+  }
+  const toggle = () => { on = !on; try { localStorage.setItem('el-sound', on ? '1' : '0'); } catch (e) {} return on; };
+  return { start, update, toggle, isOn: () => on, ctx: null, master: null };
+})();

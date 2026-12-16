@@ -255,6 +255,7 @@ int traffic_signal(int junction, int axis, double clock) {
 }
 
 const Mesh& traffic_glow(const Traffic& t, int i) { return t.glow[t.cars[i].kind]; }
+int traffic_siren(const Traffic& t, int i) { const Car& c = t.cars[i]; return c.on && c.beacon ? (c.kind == V_FIRE ? 2 : 1) : 0; }
 const Mesh* traffic_beacon(const Traffic& t, int i, double clock) {
     const Car& c = t.cars[i];
     if (!c.beacon) return nullptr;

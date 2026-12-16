@@ -455,11 +455,14 @@ const VQ = '?v=' + (new URL(document.currentScript.src).searchParams.get('v') ||
   };
   refresh();
 
-  const KEYS = { KeyW: 1, ArrowUp: 1, KeyS: 2, ArrowDown: 2, Space: 3, KeyC: 4, KeyR: 5, KeyB: 6, KeyU: 7, KeyN: 8, KeyX: 9 };
+  const KEYS = { KeyW: 1, ArrowUp: 1, KeyS: 2, ArrowDown: 2, Space: 3, KeyC: 4, KeyR: 5, KeyB: 6, KeyU: 7, KeyN: 8, KeyX: 9, KeyH: 10, KeyG: 11 };      // 10: horn or whistle, while held; 11: the bell, on and off
+  const sound = window.ElSound;
+  if (sound) { addEventListener('keydown', () => sound.start()); addEventListener('pointerdown', () => sound.start()); }      // a browser lets sound begin only on a key or a click
   addEventListener('keydown', (e) => {
     if (e.code === 'Escape') { if (rmap.open) openRunMap(false); else openMenu(!menu.open || !run ? true : false); return; }
     if (menu.open) return;
     if (e.code === 'KeyM') { openRunMap(!rmap.open); return; }
+    if (e.code === 'KeyQ' && sound && !e.repeat) { sound.toggle(); return; }
     if (e.code === 'KeyR' && run && run.sched) {       // a scheduled run starts again from its own time
       wasm.el_configure(...run.cfg); if (resetLook) resetLook(); run.sched.stops.forEach((st, k) => { st.at = k ? null : -1; }); return;
     }
@@ -556,6 +559,7 @@ const VQ = '?v=' + (new URL(document.currentScript.src).searchParams.get('v') ||
     const w = Math.round(canvas.clientWidth * dpr), h = Math.round(canvas.clientHeight * dpr);
     if (canvas.width !== w || canvas.height !== h) { canvas.width = w; canvas.height = h; }
     wasm.el_frame(menu.open ? 0 : (now - last) / 1000, w, h); last = now;
+    if (sound) { views(); const sp = wasm.el_sound() >> 2; sound.update(f32.subarray(sp, sp + 128), menu.open || document.hidden); }
     hud();
     requestAnimationFrame(frame);
   };

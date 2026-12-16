@@ -328,6 +328,40 @@ static void test_cta_loop() {
 // computer when its motorman changes ends: south over the switch into the centre track, a pause, the
 // other cab, and north over the other switch to the northbound platform, where it is the player's
 // again. The train moves along the rails all the way: no car ever steps sideways.
+// What is heard: the driven train's own state, and a crossing's bell with the Doppler shift of going by it
+static void test_sound() {
+    sim_init();
+    Sim& s = sim_get();
+    sim_other_trains(false); sim_consist(0); sim_configure(0, 1, 1950, 157, 9 * 3600, 1);
+    const RouteData& rd = *s.world.route; const SceneData& sc = *s.world.scene;
+    double xs = sc.cross[0].s;
+    s.train.s = xs - 500; s.train.dir = 1; s.train.v = 22; s.train.lever = 0.6; s.camera = CAM_CAB;
+    double up = 0, down = 0, nearest = 1e9; int heardFor = 0; bool wrong = false;
+    for (int i = 0; i < 900; i++) {
+        s.train.lever = 0.6; sim_step(0.05);
+        Frame f = train_frame(s.train, rd, 2.0);
+        sound_update(s, f.p + V3{0, 2.5, 0}, f.r, 0.05);
+        const float* h = sim_sound();
+        if (m_abs(h[SND_SPEED] - m_abs(s.train.v)) > 0.01 || m_abs(h[SND_POWER] - 0.6) > 0.01 || h[SND_BRAKE] != 0 || h[SND_INSIDE] != 1) wrong = true;
+        for (int k = 0; k < (int)h[SND_N]; k++) {
+            const float* q = h + SND_HEAD + k * SND_W;
+            if ((int)q[0] != 1000 || (int)q[1] != SND_CROSSING) continue;
+            heardFor++; nearest = m_min(nearest, (double)q[2]);
+            if (s.train.s < xs - 60) up = m_max(up, (double)q[4]);
+            if (s.train.s > xs + 60 && down == 0) down = q[4];
+        }
+        if (s.train.s > xs + 200) break;
+    }
+    CHECK(!wrong, "the driven train's speed, power and brake are reported as they are");
+    CHECK(heardFor > 100 && nearest < 12, "the crossing's bell is heard on the way to it and past it: %d frames, nearest %.0f m", heardFor, nearest);
+    CHECK(up > 1.04 && up < 1.12 && down > 0.88 && down < 0.96, "its pitch is raised coming up to it and lowered going away (%.3f, %.3f at %.0f m/s)", up, down, m_abs(s.train.v));
+    sim_key(KEY_HORN, 1); sim_key(KEY_BELL, 1); sim_key(KEY_BELL, 0);
+    sound_update(s, train_frame(s.train, rd, 2.0).p, V3{1, 0, 0}, 0.05);
+    CHECK(sim_sound()[SND_HORN] == 1 && sim_sound()[SND_BELL] == 1, "the horn sounds while its key is held, and the bell rings once its key is struck");
+    sim_key(KEY_HORN, 0); sim_key(KEY_BELL, 1);
+    sound_update(s, train_frame(s.train, rd, 2.0).p, V3{1, 0, 0}, 0.05);
+    CHECK(sim_sound()[SND_HORN] == 0 && sim_sound()[SND_BELL] == 0, "and both stop");
+}
 static void test_roosevelt_turn() {
     sim_init();
     Sim& s = sim_get();
@@ -453,7 +487,7 @@ int main(int argc, char** argv) {
         return fails ? 1 : 0;
     }
     if (argc > 1) {
-        test_route(); test_dynamics(); test_articulation(); test_crossing_signals(); test_signals_behind_train(); test_roosevelt_turn(); test_short_run(); test_cta_loop(); test_light();
+        test_route(); test_dynamics(); test_articulation(); test_crossing_signals(); test_signals_behind_train(); test_roosevelt_turn(); test_sound(); test_short_run(); test_cta_loop(); test_light();
         printf("%d checks, %d failed (quick)\n", checks, fails);
         return fails ? 1 : 0;
     }

@@ -833,6 +833,13 @@ for w, c, s, d, onr in zip(cands, cen, bs, bd, brail):
     try: levels = max(1, min(12, int(float(t['building:levels'])))) if 'building:levels' in t and not garage else levels
     except ValueError: pass
     material = {'Frame': 1, 'Stucco': 2}.get(par['ext_wall'] if par else '', 0)
+    # No assessor's record (everything outside Cook County: Lake County and Wisconsin), so no wall material: every house came
+    # out brick. The 1940 Census of Housing, the one that asked, found wood the exterior of about four dwellings in five in
+    # these states outside the big city (brick about one in eight, stucco the rest): a house with no record is given a wall
+    # in those proportions.
+    if par is None and typ == HOUSE and unproj(*p.mean(0))[0] > 42.1525:
+        h_ = (zlib.crc32(('wall %d' % w['id']).encode()) & 0xffff) / 65536.0
+        material = 1 if h_ < 0.80 else 2 if h_ < 0.88 else 0
     if typ == GARAGE: material = 1
     rect = rectness(p)
     # confidence that this stands for a real building of about 1950 (5 is kept for hand-built models)

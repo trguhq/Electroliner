@@ -358,6 +358,12 @@ int nsl_order(double* dist, int* no) {
 }
 int nsl_sidings(const double (**list)[2]) { *list = SIDING; return NSIDING < 0 ? 0 : NSIDING; }
 bool nsl_siding_held(int k) { return (ORD_STAGE == 1 || ORD_STAGE == 2) && k == ORD_SID; }
+// ... or while one of the computer's own trains stands in it, put there to let the player's train by
+bool nsl_siding_waiting(const Nsl& c, int k) {
+    if (k < 0 || k >= NSIDING) return false;
+    for (const NslTrain& t : c.trains) if (t.live && t.clear && t.aside && t.s > SIDING[k][0] - 120 && t.s < SIDING[k][1] + 120) return true;
+    return false;
+}
 void nsl_player(Nsl& c, double front, int dir, double len, double v, bool electroliner) {
     PL_FRONT = front; PL_DIR = dir; PL_LEN = len; PL_V = v;
     PL_RANK = electroliner ? 3 : 0;
