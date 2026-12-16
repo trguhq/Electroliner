@@ -841,7 +841,27 @@ static void ribbon(MeshBuilder& mb, const V3* p, int n, double width, double lif
     // Where a street stands well up on fill (drop over 1.2 m: the approach to a bridge, a ramp up to
     // the rails) its sides are earth banks sloping out at 1 in 1.5, not walls; the fascia of a
     // bridge deck (0.9) stays upright. Where the two meet, the abutment's face takes in the banks.
-    auto out = [&](int k) { return drop && drop[k] > 1.2 ? (drop[k] - 0.3) * 1.5 : 0.0; };
+    // (0.2.19) The depths are evened out along the street first. Each point had its own, measured from the lowest ground
+    // across the street there, nothing under 0.3 m and then 1.8 m at once, and a wall where it was small but a bank where
+    // large: the bank's foot zig-zagged, began and ended in a fin, and changed shape from piece to piece. Now one bank,
+    // sloping throughout, that grows from nothing and dies away to nothing. (A deck's own points, and the points next to
+    // a deck, are left as they are: the abutment is built from them.)
+    static Vec<double> SD; SD.n = 0;
+    if (drop) {
+        auto deck = [&](int k) { return k >= 0 && k < n && m_abs(drop[k] - 0.9) < 1e-6; };
+        for (int i = 0; i < n; i++) SD.push(drop[i]);
+        for (int pass = 0; pass < 4; pass++) {
+            double before = SD[0];
+            for (int i = 1; i + 1 < n; i++) {
+                double cur = SD[i];
+                if (!deck(i) && !deck(i - 1) && !deck(i + 1)) SD[i] = (before + 2 * cur + SD[i + 1]) / 4;
+                before = cur;
+            }
+        }
+        drop = SD.d;
+    }
+    auto isDeck = [&](int k) { return drop && m_abs(drop[k] - 0.9) < 1e-6; };
+    auto out = [&](int k) { return drop && !isDeck(k) && drop[k] > 0.3 ? (drop[k] - 0.3) * 1.5 : 0.0; };
     Col bank = bankc();
     u32 prev = 0; V3 pl = {}, pr = {}, prv = {};
     for (int i = 0; i < n; i++) {
@@ -851,9 +871,9 @@ static void ribbon(MeshBuilder& mb, const V3* p, int n, double width, double lif
         l.y += lift; rr.y += lift;
         u32 a = mb.vert(l - anchor, V3{0, 1, 0}, c); mb.vert(rr - anchor, V3{0, 1, 0}, c);
         if (i) { mb.tri(prev, a, a + 1); mb.tri(prev, a + 1, prev + 1); }
-        if (i && drop && (drop[i] > 0 || drop[i - 1] > 0)) {
+        if (i && drop && (drop[i] > 0.02 || drop[i - 1] > 0.02)) {
             double o0 = out(i - 1), o1 = out(i);
-            bool sloped = o0 > 0 && o1 > 0;
+            bool sloped = !isDeck(i) && !isDeck(i - 1);
             V3 up = {0, parapet && !sloped ? 1.0 : 0.0, 0}, d0 = {0, -drop[i - 1], 0}, d1 = {0, -drop[i], 0};
             if (sloped) {
                 mb.quad(pl - anchor, l - anchor, l + d1 - r * o1 - anchor, pl + d0 - prv * o0 - anchor, bank);
@@ -1000,6 +1020,87 @@ template <class F> static int xclip(const XV* in, int n, XV* out, F fn, double t
 }
 static bool near_over(const World& w, double x, double z, double r);
 static void post(MeshBuilder& mb, V3 base, double h, double w, Col c);
+// How near a place is to the centre line of the nearest of the route's own tracks (1e9 off the line's ends)
+static double track_clear(const RouteData& rd, double x, double z, double* sOut = nullptr) {
+    double s, lat; route_locate(rd, x, z, s, lat);
+    if (sOut) *sOut = s;
+    if (s < 0 || s > route_length(rd)) return 1e9;
+    double d = m_abs(lat);
+    for (int k = 0; k < ROUTE_TRACKS; k++) { double t = route_track(rd, s, k); if (t < TRACK_ABSENT) d = m_min(d, m_abs(lat - t)); }
+    return d;
+}
+// (0.2.19) The bank down one side of a street that stands above the ground: from the street's outer edge E (at the level
+// of its surface there) out along R, 1 in 1.5, to the ground. How far the edge stands above the ground is evened out
+// along the street and the bank comes in from nothing (none under 8 cm, full from 38 cm), so its foot is one smooth line
+// and it begins and ends without a step. Its colour is the ground's where it lands: grass, the city's paving, or the
+// line's gravel within 3.4 m of a track. paved (if given): where the street lies across the tracks, level with the rails:
+// there its edge has a low apron of its own paving (pavec) down to the ballast, so the surface has a made edge across
+// the track too. left: which way round its face goes. rise (if given): what it used, for the verge inside it.
+static Col bank_colour(const RouteData& rd, double x, double z) {
+    double fs, clear = track_clear(rd, x, z, &fs);
+    return snowed(clear < 3.4 ? (fs >= ROUTE_HOWARD ? rgb(0.58, 0.54, 0.44) : rgb(0.43, 0.41, 0.38)) : ground_colour(x, z, fs, 0.5, 0.5, 0.3), 0.5);
+}
+// skim: how far the edge stands above the street's own base (a walk's 16 cm): not counted as standing above the ground
+// given (if any): how far the street stands above the ground at each point, already known (it is not measured again)
+static void side_bank(MeshBuilder& mb, const RouteData& rd, const V3* E, const V3* R, int n, bool left, V3 anchor, const bool* paved, Col pavec, double* rise, double skim = 0.16, const double* given = nullptr) {
+    // (the apron goes down past the tops of the ties and the ballast to the foot of the bed's shoulder, so nothing is seen
+    // under the paving's edge anywhere across the tracks)
+    const double APRON = FORM_DROP + 0.12;
+    static Vec<double> H; H.n = 0;
+    for (int i = 0; i < n; i++) H.push(paved && paved[i] ? APRON : given ? m_max(0.0, given[i]) : m_max(0.0, E[i].y - skim - world_ground(rd, E[i].x, E[i].z)));
+    for (int pass = 0; pass < 3; pass++) {
+        double before = H[0];
+        for (int i = 1; i + 1 < n; i++) { double cur = H[i]; H[i] = (before + 2 * cur + H[i + 1]) / 4; before = cur; }
+    }
+    static Vec<V3> F; static Vec<Col> FC; F.n = 0; FC.n = 0;
+    for (int i = 0; i < n; i++) {
+        const bool pv = paved && paved[i];
+        double t = pv ? 1.0 : m_clamp((H[i] - 0.08) / 0.30, 0, 1); t = t * t * (3 - 2 * t);
+        double h = pv ? m_max(H[i], APRON) : (H[i] + skim) * t;
+        if (rise) rise[i] = t;
+        V3 f = E[i] + R[i] * (1.5 * h); f.y = E[i].y - h - (pv ? 0.0 : 0.22 * t);
+        if (t > 0 && !pv) {                                      // the ground at its foot may lie lower than at the edge: down to it
+            double g = world_ground(rd, f.x, f.z), h2 = m_min((E[i].y - g) * t, h + 1.5);
+            if (h2 > h) { f = E[i] + R[i] * (1.5 * h2); f.y = E[i].y - h2 - 0.22 * t; }
+        }
+        F.push(f);
+        FC.push(pv ? pavec : t > 0 ? bank_colour(rd, f.x, f.z) : pavec);
+    }
+    for (int i = 0; i + 1 < n; i++) {
+        if (E[i].y - F[i].y < 0.01 && E[i + 1].y - F[i + 1].y < 0.01) continue;
+        V3 nrm = normalize(R[i] * 0.55 + V3{0, 0.83, 0});
+        u32 a = mb.vert(E[i] - anchor, nrm, FC[i]); mb.vert(E[i + 1] - anchor, nrm, FC[i + 1]); mb.vert(F[i + 1] - anchor, nrm, FC[i + 1]); mb.vert(F[i] - anchor, nrm, FC[i]);
+        if (left) { mb.tri(a, a + 1, a + 2); mb.tri(a, a + 2, a + 3); } else { mb.tri(a + 1, a, a + 3); mb.tri(a + 1, a + 3, a + 2); }
+    }
+}
+// An ordinary street's edges where it stands above the ground: the verge between the roadway and each walk brought up to
+// them, and one bank outside each walk. (The roadway and both walks each had a skirt of their own, a wall or a bank by
+// turns, with the ground showing in the gaps between.)
+// lat, ts, above: each point's distance out from our track, its place along it and how far it stands above the ground, if known
+static void street_banks(MeshBuilder& mb, const RouteData& rd, const V3* P, const double* lat, const double* ts, const double* above, int n, double width, double lift, V3 anchor) {
+    if (n < 2) return;
+    static Vec<V3> E, R; static Vec<double> T, A;
+    const Col vergec = bankc();
+    for (int side = -1; side <= 1; side += 2) {
+        E.n = 0; R.n = 0; T.n = 0; A.n = 0;
+        for (int i = 0; i < n; i++) {
+            V3 d = P[i < n - 1 ? i + 1 : i] - P[i > 0 ? i - 1 : i]; d.y = 0;
+            V3 r = normalize(cross(d, V3{0, 1, 0})) * (double)side;
+            V3 e = P[i] + r * (width / 2 + X_WALKS); e.y = P[i].y + 0.16;
+            bool onBed = (!lat || (m_abs(lat[i]) < 24 + width && ts[i] > ROUTE_HOWARD + 150 && ts[i] < ROUTE_STREET0 - 40)) && track_clear(rd, e.x, e.z) < 3.3;      // on a track's bed: no bank or verge there
+            if (onBed && !above) e.y = m_min(e.y, world_ground(rd, e.x, e.z));
+            E.push(e); R.push(r); T.push(0); if (above) A.push(onBed ? 0.0 : above[i]);
+        }
+        side_bank(mb, rd, E.d, R.d, n, side < 0, anchor, nullptr, vergec, T.d, 0.16, above ? A.d : nullptr);
+        for (int i = 0; i + 1 < n; i++) {                        // the verge: at the ground where the street is, up to the roadway and the walk where it is raised
+            if (T[i] < 0.02 && T[i + 1] < 0.02) continue;
+            V3 a0 = P[i] + R[i] * (width / 2), b0 = P[i] + R[i] * (width / 2 + 0.95), a1 = P[i + 1] + R[i + 1] * (width / 2), b1 = P[i + 1] + R[i + 1] * (width / 2 + 0.95);
+            a0.y += lift * T[i] - 0.004; b0.y += 0.16 * T[i] - 0.004; a1.y += lift * T[i + 1] - 0.004; b1.y += 0.16 * T[i + 1] - 0.004;
+            Col vc = bank_colour(rd, (a0.x + b1.x) / 2, (a0.z + b1.z) / 2);
+            if (side < 0) mb.quad(b0 - anchor, b1 - anchor, a1 - anchor, a0 - anchor, vc); else mb.quad(a0 - anchor, a1 - anchor, b1 - anchor, b0 - anchor, vc);
+        }
+    }
+}
 // Where more than one street crosses at a place (the two roadways of a divided street; streets that meet on the track)
 // each would lay its own surface over the other's. They give way to one another instead: the wider street (of equal
 // ones, the first listed) keeps its roadway and, at the rails, its whole width; the other's pieces stop at its edge;
@@ -1131,23 +1232,24 @@ static void build_crossing(MeshBuilder& mb, const World& w, const SceneRoad& roa
             XV q[28]; int n = xclip(P, 4, q, dist, X_HALF, true); clear.go(q, n, 0, true, roadway, st.col);
             n = xclip(P, 4, q, dist, X_HALF, false); clear.go(q, n, 0, false, roadway, st.col);
         }
-        // where the street and its walks stand above the ground: banks down to it, 1 in 1.5
-        for (int side = -1; side <= 1; side += 2) {
-            V3 e0 = C[m] + r0 * (side * (hw + X_WALKS)), e1 = C[m + 1] + r1 * (side * (hw + X_WALKS));
-            XAt a0 = xing_at(X, e0.x, e0.z), a1 = xing_at(X, e1.x, e1.z);
-            if (a0.d <= X_HALF + 0.3 && a1.d <= X_HALF + 0.3) continue;
-            double k0 = xing_k(a0.d), k1 = xing_k(a1.d);
-            e0.y = (G[m] + WALK) * (1 - k0) + a0.T * k0; e1.y = (G[m + 1] + WALK) * (1 - k1) + a1.T * k1;
-            double h0 = e0.y - world_ground(rd, e0.x, e0.z), h1 = e1.y - world_ground(rd, e1.x, e1.z);
-            if (h0 < 0.22 && h1 < 0.22) continue;
-            h0 = m_max(h0, 0.0); h1 = m_max(h1, 0.0);
-            V3 b0 = e0 + r0 * (side * (1.5 * h0 + 0.3)) - V3{0, h0 + 0.2, 0}, b1 = e1 + r1 * (side * (1.5 * h1 + 0.3)) - V3{0, h1 + 0.2, 0};
-            if (side < 0) mb.quad(e0 - anchor, e1 - anchor, b1 - anchor, b0 - anchor, vergec); else mb.quad(e1 - anchor, e0 - anchor, b0 - anchor, b1 - anchor, vergec);
-        }
         r0 = r1;
     }
+    // where the street and its walks stand above the ground: a bank down each side (side_bank); across the tracks, where
+    // the surface is level with the rails, a low apron of the street's own paving down to the ballast
+    {   static Vec<V3> E, R; static Vec<bool> hold;
+        for (int side = -1; side <= 1; side += 2) {
+            E.n = 0; R.n = 0; hold.n = 0;
+            for (int m = 0; m < M; m++) {
+                V3 r = across(m) * (double)side, e = C[m] + r * (hw + X_WALKS);
+                XAt a = xing_at(X, e.x, e.z); double k = xing_k(a.d);
+                e.y = (G[m] + WALK) * (1 - k) + a.T * k;
+                E.push(e); R.push(r); hold.push(a.d <= X_HALF + 0.3);
+            }
+            side_bank(mb, rd, E.d, R.d, M, side < 0, anchor, hold.d, roadc, nullptr);
+        }
+    }
 }
-static Vec<double> RP_LAT, RP_TS;      // each point of the street last asked for: how far out from our track, and where along it
+static Vec<double> RP_LAT, RP_TS, RP_ABOVE;      // each point of the street last asked for: how far out from our track, where along it, and how far it stands above the lowest ground across its width
 // Is a point of a street on a track's bed: within a metre of where a crossing would be level with the rails, the street
 // near the rails' height, and the line not on a bridge there? A street is not drawn there unless it is a level crossing:
 // a road laid along the old roadbed since (it lay over or under the track for as far as it ran there), or one that
@@ -1162,7 +1264,7 @@ static bool road_points(const World& w, const SceneRoad& road, Vec<V3>& pts, Vec
     const RouteData& rd = *w.route;
     const float* q = w.scene->rpts + road.first * 2;
     pts.n = 0; drop.n = 0;
-    Vec<double>& LAT = RP_LAT; Vec<double>& TS = RP_TS; static Vec<double> RAW; LAT.n = 0; TS.n = 0; RAW.n = 0;
+    Vec<double>& LAT = RP_LAT; Vec<double>& TS = RP_TS; static Vec<double> RAW; LAT.n = 0; TS.n = 0; RAW.n = 0; RP_ABOVE.n = 0;
     if (runs) runs->n = 0;
     if (rawOut) rawOut->n = 0;
     for (int i = 0; i + 1 < road.n; i++) {
@@ -1205,6 +1307,7 @@ static bool road_points(const World& w, const SceneRoad& road, Vec<V3>& pts, Vec
         // over the track the deck is open between the abutments and filled solid outside them
         bool open = overTrack && ts >= 0 && lat < street_abut_r(w, ts) && lat > street_abut_l(w, ts) && above > 2.0;
         drop.push(open || (bridge && !overTrack) ? 0.9 : above > 0.3 ? above + 1.5 : 0);
+        RP_ABOVE.push(above);
     }
     // where this street crosses the line on the level (see "level crossings" above): its middle line through the crossing
     if (!WORLD_NO_XING && !bridge && !overTrack && road.kind <= 3 && !(road.flags & (ROAD_TUNNEL | ROAD_WITH_TRACK))) {
@@ -1478,16 +1581,32 @@ static void build_roads(MeshBuilder& mb, MeshBuilder& lt, const World& w, int id
         double full = road.width + (overTrack ? 3.6 : 0);                       // on a bridge and its ramps the walks ride on the same deck
         auto emit = [&](const V3* P, int n, const double* D) {
             if (n < 2) return;
-            ribbon(mb, P, n, full, road.kind <= 1 ? 0.15 : 0.13, c, anchor, D, bridge || overTrack, bridge || overTrack ? CONCRETE : bankc());
+            const bool deck = bridge || overTrack;
+            ribbon(mb, P, n, full, road.kind <= 1 ? 0.15 : 0.13, c, anchor, deck ? D : nullptr, deck, deck ? CONCRETE : bankc());
+            // (P is a stretch of pts, whose places by the line road_points noted, or in Milwaukee a piece cut at a kerb, with none)
+            const bool own = P >= pts.d && P < pts.d + pts.n;
+            const double* plat = own ? RP_LAT.d + (P - pts.d) : nullptr; const double* pts_s = own ? RP_TS.d + (P - pts.d) : nullptr;
+            if (!deck) street_banks(mb, *w.route, P, plat, pts_s, own ? RP_ABOVE.d + (P - pts.d) : nullptr, n, road.width, road.kind <= 1 ? 0.15 : 0.13, anchor);
             if (!bridge && !overTrack)                  // sidewalks, on the street's own grade
                 for (int side = -1; side <= 1; side += 2) {
+                    // (0.2.19) A walk gives way where it would lie on a track's bed: a street running beside the line within
+                    // some 11 m had its near walk over the ties (42.9 mi), in sight once the street was raised to the rails
+                    // by a crossing just beyond.
                     Vec<V3> sw;
-                    for (int i = 0; i < n; i++) {
-                        V3 d = P[i < n - 1 ? i + 1 : i] - P[i > 0 ? i - 1 : i]; d.y = 0;
-                        V3 p = P[i] + normalize(cross(d, V3{0, 1, 0})) * (side * (road.width / 2 + 1.7));
-                        sw.push(p);
+                    for (int i = 0; i <= n; i++) {
+                        bool ok = i < n;
+                        V3 p = {0, 0, 0};
+                        if (ok) {
+                            V3 d = P[i < n - 1 ? i + 1 : i] - P[i > 0 ? i - 1 : i]; d.y = 0;
+                            p = P[i] + normalize(cross(d, V3{0, 1, 0})) * (side * (road.width / 2 + 1.7));
+                            double ps = 0, pl = 1e9;
+                            if (!plat || (m_abs(plat[i]) < 24 + road.width && pts_s[i] > ROUTE_HOWARD + 150)) route_locate(*w.route, p.x, p.z, ps, pl);
+                            ok = !(ps > ROUTE_HOWARD + 150 && ps < ROUTE_STREET0 - 40 && m_abs(pl) < 40 && track_clear(*w.route, p.x, p.z) < 2.9 && m_abs(route_frame(*w.route, ps).p.y - p.y) < 2.5 && route_bridge_weight(*w.route, ps, 8) <= 0);
+                        }
+                        if (ok) { sw.push(p); continue; }
+                        if (sw.n >= 2) ribbon(mb, sw.d, sw.n, 1.5, 0.16, snowed(rgb(0.62, 0.61, 0.58), 0.6), anchor, nullptr, false, bankc());
+                        sw.n = 0;
                     }
-                    ribbon(mb, sw.d, sw.n, 1.5, 0.16, snowed(rgb(0.62, 0.61, 0.58), 0.6), anchor, D, false, bankc());
                     sw.release();
                 }
         };

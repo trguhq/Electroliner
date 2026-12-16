@@ -2179,3 +2179,25 @@ platform's end out of the cross street; traffic on the longer street (South 5th)
 - **Checks.** Quick tests 242,313/0. Whole line driven both ways with the rebuilt scene: 53,756,018 checks, 7 failed
   (the end-of-line ones known before). Sections build in 22.9 ms on average. The cars were followed by `CARTRACE`,
   the crossings looked at in renders from above; nothing was driven by hand.
+
+## Banks at a street's edges; the paving's edge across a crossing; walks on a track's bed (0.2.19)
+
+- **What was wrong.** Where a street stood above the ground its roadway and each sidewalk had a skirt of their own,
+  each a wall or a slope by turns as the height passed 0.3 m, with heights taken point by point: so the edge was
+  jagged, the pieces overlapped or left gaps, and at bridge approaches it changed shape every few metres.
+- **Now.** One bank each side, outside the walk (`side_bank`, `street_banks` in `src/world.cpp`). Its height along
+  the street is smoothed (three passes), it fades in between 8 and 38 cm so a street lying on the ground has none,
+  it slopes at 1 in 1.5 and its foot is sunk into the ground. The strip between roadway and walk is brought up
+  to them where the street is raised. A deck's approach keeps its sloped sides but their depth is smoothed too.
+- **Colour.** Each point of a bank takes the colour of what it meets (`bank_colour`): the track's gravel within
+  3.4 m of a track, otherwise the ground's own colour there (grass, or the city's paving).
+- **Across a crossing.** The paving's two edges carry an apron in the road's colour down past the ties and ballast
+  to the foot of the track bed's shoulder (the bed's depth plus 12 cm), so nothing is seen under the paving's edge
+  and the road reads as banked through the crossing.
+- **42.9 mi.** A road lying alongside the line drew its sidewalk over the southbound track once the track no longer
+  hid it. Sidewalks, verges and banks now give way within about 3 m of any track (main line or side track).
+- **Checks.** Quick tests 242,313/0. Sections build in the same time as 0.2.18 (22.5 and 23.7 ms against 21.9 and
+  24.7, timed back to back; a first figure of 27 ms was the machine's load). `XINGAUDIT`: the same four streets as
+  before. Looked at in renders: crossings at 21.3, 28.3, 42.9, 45.7, 66.4 and 72.8 mi, bridge approaches at 32.0
+  and 86.2 mi, ordinary streets at 5.8, 45.7, 60.5, 70.4 and 92.0 mi. Not driven by hand. Only the drawing
+  of streets changed, so the whole-line drive was not repeated.
