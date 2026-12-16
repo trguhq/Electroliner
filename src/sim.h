@@ -36,6 +36,7 @@ const Mesh* traffic_beacon(const Traffic& t, int i, double clock);  // a police 
 int traffic_count(const Traffic& t);
 int traffic_siren(const Traffic& t, int i);              // 0, or a vehicle out with its siren going: 1 a police car, 2 a fire engine
 double traffic_car_speed(const Traffic& t, int i);
+void traffic_car_state(const Traffic& t, int i, double clock, double* out);      // for the tools: what a vehicle is doing and what is ahead of it
 const Mesh& traffic_mesh(const Traffic& t, int i);
 double traffic_car_s(const Traffic& t, int i);          // where along the line a car is (to draw only where the world is loaded)
 const Mesh& traffic_glow(const Traffic& t, int i);      // a moving vehicle's lamps after dark

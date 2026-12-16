@@ -33,12 +33,14 @@ static double lat_mid2(const RouteData& rd, double s) { return mid_of(rd, s, 2);
 static const LatFn LAT_MID[ROUTE_TRACKS] = {lat_mid0, lat_mid1, lat_mid2};
 static void sweep(MeshBuilder& mb, const RouteData& rd, V3 anchor, double s0, double s1, double step,
                   double lat, const ProfPt* p, int n, bool blend, double noise, int mode) {
-    int steps = (int)((s1 - s0) / step + 0.5);
+    // (to s1 exactly: a range that is not a whole number of steps long, as between two of the Milwaukee street's
+    // ends, was rounded to one, leaving a metre unlaid or laying two metres twice)
+    int steps = (int)(-m_floor(-((s1 - s0) / step - 1e-6)));
     for (int k = 0; k + 1 < n; k++) {
         double dx = p[k + 1].x - p[k].x, dy = p[k + 1].y - p[k].y;
         u32 prev = 0; bool havePrev = false;
         for (int j = 0; j <= steps; j++) {
-            double s = s0 + j * step;
+            double s = m_min(s0 + j * step, s1);
             Frame f = route_frame(rd, s);
             if (SWEEP_LAT) {
                 double off = SWEEP_LAT(rd, s);
@@ -2353,6 +2355,9 @@ static void build_fixtures(MeshBuilder& mb, const RouteData& rd, V3 anchor, doub
                     double lat = br - 0.7 + (bl - br + 1.4) * c / (nc - 1);
                     V3 b = f.p + f.r * lat; b.y = strip_height(rd, s, lat) - (split ? 3.4 : 0.6);
                     if (split && track_within(V3{b.x, f.p.y - 6.0, b.z}, 1.75, -1, true, 9.0)) continue;      // (none in the incline's own track as it curves away beneath)
+                    // (no column where the ground comes up to the girder, as at a viaduct's end: one of less than no height was
+                    // drawn all the same, its foot standing up through the roadway of the 6th Street viaduct at 92.95 mi)
+                    if (under - 0.4 - b.y < 0.5) continue;
                     post(mb, b - anchor, under - 0.4 - b.y, 0.40, lsteel);
                     for (int sd = -1; sd <= 1; sd += 2) {
                         if ((c == 0 && sd > 0) || (c == nc - 1 && sd < 0)) continue;

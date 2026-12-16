@@ -587,6 +587,26 @@ int main(int argc, char** argv) {
         for (int k = 0; k < n; k++) printf("  %.2f mi (s = %.0f)  %.1f m out  kind %d\n", o[k * 3] / 1609.344, o[k * 3], o[k * 3 + 1], (int)o[k * 3 + 2]);
         return 0;
     }
+    if (getenv("STANDING")) {     /* vehicles that stand a long time near a place: STANDING=hour,seconds,s[,within]. Every 30 s: each vehicle within
+                                     that distance of s along the line (and 120 m out) that has not moved for 40 s, and what is ahead of it. */
+        double hour = 10, run = 240, at = 146676, within = 120, toff = -300, tv = 0, least = 40; sscanf(getenv("STANDING"), "%lf,%lf,%lf,%lf,%lf,%lf,%lf", &hour, &run, &at, &within, &toff, &tv, &least);      /* then: where the train starts from s, its speed, and how long counts as standing */
+        sim_configure(0, 3, 1950, 157, hour * 3600, 1); const RouteData& rd = *s.world.route; const SceneData& sc = *s.world.scene;
+        s.train.s = at + toff; s.train.v = tv; s.train.lever = -1;
+        static double stood[20000]; double next = 30;
+        for (double tt = 0; tt < run; tt += 0.05) {
+            sim_step(0.05); s.train.s = at + toff + tv * tt; s.train.v = tv;
+            int n = traffic_count(*s.traffic); if (n > 20000) n = 20000;
+            for (int i = 0; i < n; i++) stood[i] = traffic_active(*s.traffic, i) && traffic_car_speed(*s.traffic, i) < 0.05 ? stood[i] + 0.05 : 0;
+            if (tt >= next) { next += 30; printf("t = %.0f s, train at %+.0f:\n", tt, s.train.s - at);
+                for (int i = 0; i < n; i++) { if (stood[i] < least) continue;
+                    V3 fw, p = traffic_car(*s.traffic, sc, i, fw); double cs, cl; route_locate(rd, p.x, p.z, cs, cl);
+                    if (m_abs(cs - at) > within || m_abs(cl) > 120) continue;
+                    double o[14]; traffic_car_state(*s.traffic, i, s.clock, o);
+                    printf("  car %d stood %.0f s at s %.0f, %.1f out; street %d (class %.0f%s, %.0f m) at %.0f going %+.0f; held %.0f; next %s in %.1f m (junction %.0f, state %.0f); front car %.0f, %.1f m; tracks in %.1f m\n",
+                           i, stood[i], cs, cl, (int)o[0], o[13], o[4] ? ", track street" : "", o[3], o[1], o[2], o[5], o[7] == 1 ? "stop sign" : o[7] == 2 ? "signal" : "none", o[6], o[8], o[9], o[11], o[10], o[12]); } }
+        }
+        return 0;
+    }
     if (getenv("CARTRACE")) {     /* a car followed along the Milwaukee track streets: CARTRACE=hour,seconds,from,to (metres beyond ROUTE_STREET0 it must lie between at the start).
                                      Each 2 s: where along the line, how far out from our track, its height over the rail, its speed, and the most it moved sideways in one step. */
         double hour = 10, run = 200, a0 = 4334, a1 = 4500; sscanf(getenv("CARTRACE"), "%lf,%lf,%lf,%lf", &hour, &run, &a0, &a1);

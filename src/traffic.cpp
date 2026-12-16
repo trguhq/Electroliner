@@ -526,6 +526,29 @@ void traffic_step(Traffic& t, const Crossing* cr, const double* spans, int nspan
 }
 
 int traffic_count(const Traffic& t) { return t.ncars; }
+// For the tools. out: 0 its street, 1 how far along it, 2 its way, 3 the street's length, 4 whether the street lies in a
+// track street, 5 the stop sign or signal it is held at (-1), 6 how far to its next signal or sign (-1: none), 7 that
+// one's kind (1 sign, 2 signal), 8 its junction, 9 the signal's state (0 green, 1 amber, 2 red), 10 to the vehicle in
+// front (bumper to bumper; 1e9: none), 11 that vehicle, 12 to the next crossing of our tracks ahead (1e9: none),
+// 13 the street's class
+void traffic_car_state(const Traffic& t, int i, double clock, double* out) {
+    const Car& c = t.cars[i]; const TPath& p = t.paths[c.path]; const SceneData& sc = *t.sc;
+    out[0] = c.path; out[1] = c.d; out[2] = c.dir; out[3] = p.len; out[4] = p.street; out[5] = c.held; out[6] = -1; out[7] = 0; out[8] = -1; out[9] = -1; out[10] = 1e9; out[11] = -1; out[12] = 1e9; out[13] = p.kind;
+    for (int k = 0; k < p.nctl; k++) {
+        const SceneTCtl& tc = sc.tctls[p.ctl0 + k]; double ahead = (tc.d - c.d) * c.dir;
+        if (ahead < 0) continue;
+        if (out[6] >= 0 && ahead > out[6]) continue;
+        out[6] = ahead; out[7] = tc.kind; out[8] = tc.junction; out[9] = tc.kind == 2 ? traffic_signal(tc.junction, tc.axis, clock) : -1;
+    }
+    for (int side = 0; side < 2; side++) for (int m = 0; m < p.ncar[side]; m++) {
+        int j = t.order[p.car0[side] + m]; const Car& f = t.cars[j];
+        if (j == i || !f.on || f.dir != c.dir) continue;
+        double gap = (f.d - c.d) * c.dir; if (gap <= 0) continue;
+        gap -= V_HALF[f.kind] + V_HALF[c.kind]; if (gap < out[10]) { out[10] = gap; out[11] = j; }
+    }
+    for (int k = 0; k < p.ncross; k++) { double a = (p.crossD[k] - c.d) * c.dir; if (a > -8 && a < out[12]) out[12] = a; }
+    for (int k = 0; k < p.nrail; k++) { double a = (p.railD[k] - c.d) * c.dir; if (a > -8 && a < out[12]) out[12] = a; }
+}
 double traffic_car_speed(const Traffic& t, int i) { return t.cars[i].v; }
 const Mesh& traffic_mesh(const Traffic& t, int i) { return t.mesh[t.cars[i].kind]; }
 // where car i is: its position on the road, and the way it faces

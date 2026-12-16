@@ -2201,3 +2201,21 @@ platform's end out of the cross street; traffic on the longer street (South 5th)
   before. Looked at in renders: crossings at 21.3, 28.3, 42.9, 45.7, 66.4 and 72.8 mi, bridge approaches at 32.0
   and 86.2 mi, ordinary streets at 5.8, 45.7, 60.5, 70.4 and 92.0 mi. Not driven by hand. Only the drawing
   of streets changed, so the whole-line drive was not repeated.
+
+## Milwaukee: a gap across the terminal's paving; column feet in the viaduct's roadway (0.2.20)
+
+- **Gap at the terminal (93.6 mi).** A swept piece of track (`sweep` in `src/world.cpp`) was laid in whole 5 m
+  steps, its length rounded to the nearest. Since 0.2.18 the paved track is cut at the street's two new ends
+  (4308 and 4334 m beyond `ROUTE_STREET0`), so the pieces between them and the next section's start are 133, 26
+  and 41 m long: one was laid 2 m too long and two 1 m short, the last leaving a strip of ground across the
+  terminal's paving at 150,599 m. A piece now ends exactly where its range does (the last step is shortened).
+  Ranges a whole number of steps long, which is all the others, come out as before.
+- **Black boxes at 92.95 mi.** The first bent of the 6th Street viaduct stands where the ground is almost up to
+  the deck; its four columns, of less than no height, were drawn anyway and their feet stood up through the
+  roadway. A column is left out where there is less than half a metre for it.
+- **91.14 mi (an intersection "always blocked").** Not found. A new tool lists vehicles that stand a long time
+  near a place and what is ahead of each (`STANDING=hour,seconds,s[,within,train from,train speed,least]` on
+  `build/shot`, using `traffic_car_state`). At 9 a.m. and noon, with the train away, standing 60 m short and
+  coming through at 6 and 8 m/s, nothing within 120 m of the line stood longer than a red light lasts. The owner
+  said to leave it if it was not obvious.
+- **Checks.** Quick tests; renders of the terminal from both ways and of the viaduct's south end. Not driven by hand.
