@@ -16,7 +16,7 @@ enum { HUD_SPEED, HUD_S, HUD_LENGTH, HUD_GRADE, HUD_LEVER, HUD_ACCEL, HUD_SECTIO
 // What is heard (sound.cpp fills it each frame, web/sound.js plays it): the player's train, then up to SND_MAX other sources,
 // each SND_W floats: id, kind, metres from the ear, -1 left .. +1 right, Doppler factor, a (a train's speed, m/s; a siren's
 // kind: 1 police, 2 fire), flags.
-enum { SND_N, SND_SPEED, SND_POWER, SND_BRAKE, SND_INSIDE, SND_HORN, SND_BELL, SND_KIND, SND_OWN_DIST, SND_OWN_PAN, SND_BRIDGE, SND_CURVE, SND_CARS, SND_ACCEL, SND_EMERGENCY, SND_SPARE, SND_HEAD };
+enum { SND_N, SND_SPEED, SND_POWER, SND_BRAKE, SND_INSIDE, SND_HORN, SND_BELL, SND_KIND, SND_OWN_DIST, SND_OWN_PAN, SND_BRIDGE, SND_CURVE, SND_CARS, SND_ACCEL, SND_EMERGENCY, SND_STREET, SND_HEAD };      // STREET: on track laid in a paved street (Milwaukee)
 enum { SND_TRAIN = 1, SND_CROSSING = 2, SND_SIREN = 3 };
 enum { SND_F_HORN = 1, SND_F_BELL = 2, SND_F_HORN_TYPE = 4, SND_F_CTA = 8 };      // HORN_TYPE: an Electroliner's air horn, not a whistle
 const int SND_MAX = 16, SND_W = 7, SND_FLOATS = SND_HEAD + SND_MAX * SND_W;

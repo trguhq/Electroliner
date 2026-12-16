@@ -54,6 +54,7 @@ void sound_update(Sim& S, V3 ear, V3 right, double dt) {
     o[SND_INSIDE] = inside ? 1 : 0; o[SND_HORN] = S.keyHorn ? 1 : 0; o[SND_BELL] = S.bell && !S.ctaCars ? 1 : 0;
     o[SND_KIND] = S.ctaCars ? 2 : S.coachCars ? 1 : 0;
     o[SND_OWN_DIST] = (float)(inside ? 0 : od); o[SND_OWN_PAN] = (float)(inside || od < 1 ? 0 : m_clamp(dot(normalize(op - ear), right), -1.0, 1.0));
+    o[SND_STREET] = mid > ROUTE_STREET0 - 10 ? 1.0f : 0.0f;
     o[SND_BRIDGE] = (float)bridge; o[SND_CURVE] = (float)m_clamp((220.0 - radius) / 160.0, 0.0, 1.0);
     o[SND_CARS] = (float)(S.ctaCars ? S.ctaCars : S.coachCars ? S.coachCars : 4); o[SND_ACCEL] = (float)t.accel; o[SND_EMERGENCY] = t.emergency ? 1 : 0;
 

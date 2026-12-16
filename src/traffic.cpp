@@ -234,7 +234,7 @@ static double share(const TPath& p) {
 // what a slot on a street carries: mostly sedans; trucks, buses on the main streets of town
 static int vehicle_kind(const TPath& p, double r, double r2) {
     bool main = p.kind <= 1, town = p.density > 90;
-    double bus = main && town ? 0.07 : 0, semi = main ? (town ? 0.04 : 0.08) : 0.0, dump = 0.025, pickup = town ? 0.07 : 0.18, police = 0.015, fire = 0.004;
+    double bus = main && town ? 0.07 : 0, semi = main ? (town ? 0.04 : 0.08) : 0.0, dump = 0.025, pickup = town ? 0.07 : 0.18, police = 0.015, fire = 0.002;      // (0.2.7: fire engines on a call were twice as common, in town and out)
     double x = r;
     if ((x -= fire) < 0) return V_FIRE;
     if ((x -= police) < 0) return V_POLICE;
@@ -358,7 +358,7 @@ Traffic* traffic_create(const World& w) {
                 memset((void*)&c, 0, sizeof(Car));
                 c.path = i; c.dir = dir; c.u = (float)hash2(i * 13 + k, dir + 41);
                 c.kind = vehicle_kind(p, hash2(i * 7 + k, dir + 5), hash2(i * 3 + k, dir + 9));
-                c.beacon = (c.kind == V_FIRE) || (c.kind == V_POLICE && hash2(i, k * 5 + dir) < 0.35);      // most police cars about their rounds; a fire engine is answering a call
+                c.beacon = (c.kind == V_FIRE) || (c.kind == V_POLICE && hash2(i, k * 5 + dir) < (p.density > 90 ? 0.35 : 0.17));      // most police cars about their rounds (out of town, half as many on a call as in it); a fire engine is answering a call
                 c.d = p.len * (k + 0.5 * hash2(i + 100, k * 3 + dir)) / n;
                 if (dir < 0) c.d = p.len - c.d;                                                           // in order along their way
                 double v = c.kind == V_SEMI || c.kind == V_DUMP || c.kind == V_BUS ? 9.0 : 11.0;

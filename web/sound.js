@@ -7,7 +7,7 @@
 'use strict';
 window.ElSound = (() => {
   const HEAD = 16, W = 7;
-  const N = 0, SPEED = 1, POWER = 2, BRAKE = 3, INSIDE = 4, HORN = 5, BELL = 6, KIND = 7, OWN_DIST = 8, OWN_PAN = 9, BRIDGE = 10, CURVE = 11, CARS = 12, EMERGENCY = 14;
+  const N = 0, SPEED = 1, POWER = 2, BRAKE = 3, INSIDE = 4, HORN = 5, BELL = 6, KIND = 7, OWN_DIST = 8, OWN_PAN = 9, BRIDGE = 10, CURVE = 11, CARS = 12, EMERGENCY = 14, STREET = 15;
   const RAIL = 11.89;            // m: a 39 ft rail, joint to joint
   const GEAR = 21.7;             // Hz per m/s: the gears' mesh (36 in wheels, about 62 teeth on the gear)
   let ctx = null, master, outBus, cabin, ownBus, ownPan, noiseBuf, on = true, own = null, lastT = 0;
@@ -32,10 +32,24 @@ window.ElSound = (() => {
     d1.type = d2.type = 'bandpass'; d1.frequency.value = 68; d1.Q.value = 5; d2.frequency.value = 136; d2.Q.value = 6; dg.gain.value = 0;
     d.connect(d1); d.connect(d2); d1.connect(dg); const d2g = ctx.createGain(); d2g.gain.value = 0.5; d2.connect(d2g); d2g.connect(dg); dg.connect(dest);
     const mg2 = ctx.createGain(); mg2.gain.value = 0; mlp.connect(mg2); mg2.connect(dg.gain);
-    return { set(level, steel, v) {
+    // ... and the body of it, an octave or two up (about 200-600 Hz): what is heard of the rumble on small loudspeakers, which
+    // give little below 150 Hz. (Without it there was "basically no sound" off the bridges, whose drumming has this in it.)
+    const b = noiseSrc(), b1 = ctx.createBiquadFilter(), b2 = ctx.createBiquadFilter(), bg = ctx.createGain();
+    b1.type = 'bandpass'; b1.frequency.value = 230; b1.Q.value = 0.9; b2.type = 'lowpass'; b2.frequency.value = 420; b2.Q.value = 0.7; bg.gain.value = 0;
+    b.connect(b1); b1.connect(b2); b2.connect(bg); bg.connect(dest);
+    const mg3 = ctx.createGain(); mg3.gain.value = 0; mlp.connect(mg3); mg3.connect(bg.gain);
+    // Off the steel the same rumble goes on, as strong, without the ring of the span: in place of the two sharp resonances
+    // one broad dull band about 120 Hz.
+    const u = noiseSrc(), u1 = ctx.createBiquadFilter(), u2 = ctx.createBiquadFilter(), ug = ctx.createGain();
+    u1.type = 'bandpass'; u1.frequency.value = 120; u1.Q.value = 0.9; u2.type = 'lowpass'; u2.frequency.value = 300; u2.Q.value = 0.7; ug.gain.value = 0;
+    u.connect(u1); u1.connect(u2); u2.connect(ug); ug.connect(dest);
+    const mg4 = ctx.createGain(); mg4.gain.value = 0; mlp.connect(mg4); mg4.connect(ug.gain);
+    return { set(level, steel, v, hard = 0) {             // hard: rails laid in a paved street (a harder, fuller rumble)
       tgt(g.gain, level, 0.25); tgt(mg.gain, level * 16, 0.25);
-      tgt(lp1.frequency, 150 + 2.2 * v, 0.3); tgt(lp2.frequency, 150 + 2.2 * v, 0.3); tgt(pk.frequency, 70 + 0.7 * v, 0.3);
-      const dl = level * steel * 2.2; tgt(dg.gain, dl, 0.12); tgt(mg2.gain, dl * 14, 0.12); tgt(d1.frequency, 60 + 0.45 * v, 0.3); tgt(d2.frequency, 120 + 0.9 * v, 0.3);
+      tgt(lp1.frequency, 150 + 2.2 * v + 70 * hard, 0.3); tgt(lp2.frequency, 150 + 2.2 * v + 70 * hard, 0.3); tgt(pk.frequency, 70 + 0.7 * v + 20 * hard, 0.3);
+      const bl = level * (0.42 + 0.15 * hard); tgt(bg.gain, bl, 0.25); tgt(mg3.gain, bl * 12, 0.25); tgt(b1.frequency, 200 + 2 * v + 40 * hard, 0.3); tgt(b2.frequency, 380 + 3 * v + 120 * steel, 0.3);
+      const ul = level * (1 - steel) * 0.85; tgt(ug.gain, ul, 0.2); tgt(mg4.gain, ul * 12, 0.2); tgt(u1.frequency, 105 + 0.9 * v + 25 * hard, 0.3);
+      const dl = level * steel * 2.3; tgt(dg.gain, dl, 0.12); tgt(mg2.gain, dl * 14, 0.12); tgt(d1.frequency, 60 + 0.45 * v, 0.3); tgt(d2.frequency, 120 + 0.9 * v, 0.3);
     } };
   }
   // a sustained FM voice
@@ -127,7 +141,11 @@ window.ElSound = (() => {
     tgt(own.roll.flt.frequency, inside ? 110 + 5 * v : 80 + 5 * v); own.roll.flt.Q.value = 0.2; tgt(own.roll.g.gain, (inside ? 0.105 : 0.26) * Math.pow(v / 30, 1.25) * (1 + 0.9 * steel));      // (0.1.97: inside, a low murmur only)      // (0.1.96: a third of what it was, and duller: it drowned everything)
     // (0.2.6: the low rumble is a voice of its own, rumbleVoice: on any track, more and hollower on a steel span. The old
     // band of noise for the span is kept under it, quieter.)
-    own.rumble.set((inside ? 0.62 : 0.8) * Math.pow(clamp(v / 26, 0, 1.6), 0.85) * (1 + 0.7 * steel), steel, v);
+    // (0.2.7: it fell away too fast with speed: at the 25 mph of Milwaukee's streets there was next to none. Now half of
+    // full by 5 m/s; and on rails laid in a paved street it is a third louder and fuller.)
+    { const street = h[STREET] || 0, sp = clamp(v / 2.5, 0, 1) * Math.pow(clamp(v / 26, 0.02, 1.6), 0.42);
+      // (0.2.7, later: as strong on any track as on a steel span, where it was 1.7 times: the span differs by its ring, not its loudness)
+      own.rumble.set((inside ? 0.6 : 0.78) * sp * (1.75 + 0.45 * steel + 0.3 * street), steel, v, street); }
     tgt(own.deck.flt.frequency, 95 + 1.2 * v); tgt(own.deck.g.gain, steel * (inside ? 0.10 : 0.26) * clamp(v / 22, 0, 1));
     tgt(own.wind.g.gain, 0);                 // (no wind noise: a steady hiss, and unwanted)
     // rail joints under the truck beneath the listener: one knock a joint

@@ -1960,3 +1960,14 @@ Generator: `tools/nsl_branches.py`, called by `tools/build_branches.py`.
   track whenever the train moves and rising with speed; on a steel span it is louder and a hollow drumming is added
   (resonances near 70 and 140 Hz). Measured at 30 m/s inside the car: about 0.05 rms on ballast and 0.10 on a span,
   against 0.09 for the horn; nearly all of it below 400 Hz. Not listened to: set by these measurements.
+- **Rumble at low speed and in the street (0.2.7).** The rumble fell away too fast with speed: at the 25 mph of
+  Milwaukee's streets there was next to none. It is now half of full by 5 m/s, and the simulator says when the train is on
+  rails laid in a paved street (SND_STREET), where it is a third louder and fuller. Measured inside the car at 25 mph:
+  0.026 rms on ballast, 0.040 in the street, 0.047 on a steel span (0.044 at 30 m/s on ballast).
+- **Rumble on every track (0.2.7).** Off the steel the rumble is the bridge's own, nearly as strong, without its ring: one
+  broad dull band about 120 Hz in place of the span's two sharp resonances, and a body an octave up (about 200-400 Hz)
+  that small loudspeakers can give (below 150 Hz they give little, which is why there was "no sound" off the bridges).
+  Measured inside at 30 m/s: 0.090 rms on ballast (80-160 Hz -33 dB, 160-400 Hz -33, 400-1500 Hz -46, above -72) and
+  0.11 on a steel span (-31, -32, -43, -55); at 25 mph 0.053 on ballast, 0.071 in the street, 0.066 on a span.
+- **Sirens.** Fire engines on a call are half as common everywhere (one vehicle in 500). Out of town (streets with few
+  buildings) half as many police cars have their sirens going; in town the police are as they were.
