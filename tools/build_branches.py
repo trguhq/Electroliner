@@ -715,24 +715,6 @@ if _yp:
         r_[1] = np.where(ym_, lvl_ * (1 - w0_) + r_[1] * w0_, r_[1])
         r_[3] = np.where(ym_, 1.0, r_[3])
     print('yard track levelled: %.1f km' % (len(_yp) * PITCH / 1000))
-# Laid across the roadbed since: north of Howard our line is today a path or nothing, and here and there today's map has a
-# short connecting track curving right across where our two tracks lay (42.76 mi, at North Chicago Junction: 320 m of spur
-# from one side of the line to the other, at our rail height, ending at nothing either way). No such track could have lain
-# across a double-track main line in 1950 without an interlocking, and the railroads that did cross us are long lines.
-def _laid_across(r_):
-    q_ = r_[0]
-    if len(q_) * PITCH >= 500 or len(q_) < 3: return False
-    k_, d_ = locate(q_)
-    if (k_ * STEP).min() < meta['howard'] + 1500: return False
-    lat_ = ((q_ - line[k_]) * right_[k_]).sum(1) + 1.8
-    x_ = np.nonzero((lat_[:-1] * lat_[1:] < 0) & (d_[:-1] < 12))[0]
-    # (a crossover between two of our own tracks, or ours and a passing track, reaches only from one track to the next)
-    return len(x_) > 0 and lat_.min() < -10.0 and lat_.max() > 10.0 and bool((np.abs(r_[1][x_] - rail_y[k_[x_]]) < 1.2).all())
-_n0 = len(runs)
-for r_ in runs:
-    if _laid_across(r_): k_, d_ = locate(r_[0]); print('  laid across: s %d..%d, %d m, %.1f m from our line at nearest, flags %s' % (k_.min() * STEP, k_.max() * STEP, len(r_[0]) * PITCH, d_.min(), sorted(set(int(f_) for f_ in r_[2]))))
-runs = [r_ for r_ in runs if not _laid_across(r_)]
-print('short tracks laid across our roadbed since, left out:', _n0 - len(runs))
 # Stray pieces: a short length of track that touches nothing else is a scrap of the map, not a railway
 _allp = np.vstack([r_[0] for r_ in runs]); _own = np.concatenate([np.full(len(r_[0]), i_) for i_, r_ in enumerate(runs)]); _alltree = cKDTree(_allp)
 def _touches(ri, pt): return any(_own[i_] != ri for i_ in _alltree.query_ball_point(pt, 4.0))
@@ -765,6 +747,30 @@ for ri, r_ in enumerate(runs):
 _n0 = len(runs)
 runs = [r_ for ri, r_ in enumerate(runs) if _meets[_find(ri)] or _len[_find(ri)] >= 800]
 print('vestiges left out: %d pieces' % (_n0 - len(runs)))
+# Laid across the roadbed since: north of Howard our line is today a path or nothing, and here and there today's map has a
+# short connecting track curving right across where our two tracks lay (42.76 mi, at North Chicago Junction: 320 m of spur
+# from one side of the line to the other, at our rail height, ending at nothing either way). No such track could have lain
+# across a double-track main line in 1950 without an interlocking, and the railroads that did cross us are long lines.
+def _laid_across(r_):
+    q_ = r_[0]
+    if len(q_) * PITCH >= 500 or len(q_) < 3: return False
+    k_, d_ = locate(q_)
+    if (k_ * STEP).min() < meta['howard'] + 1500: return False
+    lat_ = ((q_ - line[k_]) * right_[k_]).sum(1) + 1.8
+    x_ = np.nonzero((lat_[:-1] * lat_[1:] < 0) & (d_[:-1] < 12))[0]
+    # (a crossover between two of our own tracks, or ours and a passing track, reaches only from one track to the next)
+    return len(x_) > 0 and lat_.min() < -10.0 and lat_.max() > 10.0 and bool((np.abs(r_[1][x_] - rail_y[k_[x_]]) < 1.2).all())
+# (Only a piece that joins no other track at either end: at South Upton the Chicago & North Western did cross us at grade,
+# under the interlocking there, and the map's piece of it across our bed runs on into its own tracks both ways.)
+_ap0 = np.vstack([r_[0] for r_ in runs]); _ow0 = np.concatenate([np.full(len(r_[0]), i_) for i_, r_ in enumerate(runs)]); _at0 = cKDTree(_ap0)
+def _alone(ri, r_): return not (r_[4][0] or r_[4][1]) and not any(_ow0[i_] != ri for e_ in (0, -1) for i_ in _at0.query_ball_point(r_[0][e_], 4.0))
+_n0 = len(runs)
+_gone = [ri for ri, r_ in enumerate(runs) if _laid_across(r_) and _alone(ri, r_)]
+for ri in _gone:
+    r_ = runs[ri]
+    if True: k_, d_ = locate(r_[0]); print('  laid across: s %d..%d, %d m, %.1f m from our line at nearest, flags %s' % (k_.min() * STEP, k_.max() * STEP, len(r_[0]) * PITCH, d_.min(), sorted(set(int(f_) for f_ in r_[2]))))
+runs = [r_ for ri, r_ in enumerate(runs) if ri not in set(_gone)]
+print('short tracks laid across our roadbed since, left out:', _n0 - len(runs))
 # Ends that meet nothing: flag 256, drawn with the ballast tapered off; and of those, the ends of
 # yard tracks, sidings, spurs and 'L' stubs near the route get a bumping post (flag 128). A
 # through line that simply reaches the edge of the map data gets no post.

@@ -1713,7 +1713,10 @@ timetable, and the two kinds do not yet keep clear of each other.
 - **42.76 mi.** Today's map has a 320 m spur curving across both of our tracks at North Chicago
   Junction, ending at nothing either way; it was drawn on its own girder span over dug-out
   ground. A track under 500 m long that crosses our line at rail height north of Howard, reaching
-  10 m to both sides, is left out as laid across the roadbed since (2 pieces).
+  10 m to both sides, and joins no other track at either end, is left out as laid across the
+  roadbed since (1 piece). (0.1.92 and 0.1.93 also dropped the piece of the Chicago & North
+  Western that crosses us at South Upton, a real crossing of 1950 under the interlocking there:
+  it runs on into the C&NW's own tracks both ways, and is kept from 0.1.94.)
 - **54.94 mi, State Line.** The platform stands on the embankment 75 m north of Russell Road with
   nothing between. A station whose nearest road passes 28 to 450 m off gets a cinder path from
   the platform along the foot of the bank to that road (34 stations).
