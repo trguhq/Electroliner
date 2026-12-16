@@ -2235,3 +2235,42 @@ platform's end out of the cross street; traffic on the longer street (South 5th)
   Measured at 30 m/s under power from 14 m: 900-1500 Hz down from -55.2 to -62.5 dB, 1500-3000 Hz from -63.9 to -75.7 dB
   (which is the level with the power off: nothing of the motors is left there). Measured, not listened to. ASSUMED as
   before: the pitch (21.7 Hz per m/s, about 62 teeth on 36 in wheels); no recording was used.
+
+## Vehicles stop at the gate arm; railings across the channel viaduct; buildings east of the track at Loyola (0.2.22)
+
+- **Gates.** A vehicle coming to lowered gates stopped 13 m short of the crossing's middle, whatever the crossing.
+  The arms stand where `signal_place` puts them: each clear of the nearest track, so at a street that crosses on
+  a slant they are well out from the middle (27.6 m along the street at Foley Road, 38.5 m at South Howell
+  Avenue). There a vehicle drove through its arm and stood beyond it; at a square crossing it stopped well short
+  of the arm. Now each street knows where the two arms stand along it (`TPath.gate`, measured when traffic is set
+  up), a vehicle draws up with its front 1.5 m short of the arm across its lane, and "on the crossing" (where
+  nobody stands, and what a vehicle caught there clears) is the ground between the two arms, never less than the
+  8 m each way it was.
+  Checked at every gated crossing (`GATES=first,last,hour` on `build/shot`: a train brought through at 15 m/s at
+  noon; `OLD_STOP=1` gives the rule as it was). Old rule: at 9 crossings a vehicle stood with its front through
+  its arm (by 14.6 and 25.5 m at the two named above), and the first vehicle waiting stood from 17.9 m through
+  to 9.1 m short. New rule: none through; at all 45 crossings where a vehicle waited its front was 1.5 m short.
+  At two crossings (34.96 and 64.59 mi) a vehicle already past its arm when the gates came down took 1 to 2 s
+  more than the 4 s allowed to get clear; the same under both rules. Not looked at in a render or by driving.
+- **18.68 mi, no railings in the middle of the bridge.** On the North Shore Channel viaduct the bay over the
+  water has a truss and no bent; the walk and its railing were skipped along with the bent. Only the bent is
+  left out now. Seen in renders.
+- **Loyola (15.2 mi), the ground to the south-east.** Coming down to the station the view to the lake was a
+  bare field with little behind it. Two causes, neither the width of the strip (the lake is 450 to 550 m east
+  of the track here, inside the 520 m the city's buildings are taken to; widening it added nothing and was
+  taken out again).
+  1. The blocks between the track and the lake from Granville north were rebuilt in the 1960s. The rule for a
+     rebuilt North Side lot passed most of them over (it wants older buildings round about, and a lot under
+     2500 m2). East of the track from 23,000 to 24,520 m every later building up to 6000 m2 now stands for a
+     flat or apartment block of the period, three or four storeys, unless the 1938 photograph shows its lot
+     open. ASSUMED: what stood on each lot.
+  2. The university's own ground beside the station. The 1938 photograph shows most of it open, and only the
+     buildings with a roof on the photograph were kept. **At the owner's request** today's undated outlines
+     there (150 to 6000 m2) carry three-storey buildings as well, though the photograph shows no roof on
+     them: INVENTED, not what stood there in 1950. They are tagged as invented and go with the N key.
+  Counts are in `build/scene_report.txt` under "photo survey verdicts applied".
+- **Loyola, counts and checks.** 66 buildings stand in on rebuilt lots and 20 are the invented ones on the
+  university's ground (108,392 buildings before, 108,478 now). Quick tests 242,313/0. Wilson Avenue to Howard
+  Street driven both ways (`make segment FROM=14 TO=15`; the test numbers only the North Shore trains' own
+  stops): 69,900 checks, 32 failed, every one the bridge-clearance check between Wilson and Howard that has
+  failed since before 0.1.69 (32 then too). Views to the south-east from the cab rendered before and after.

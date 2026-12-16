@@ -587,6 +587,43 @@ int main(int argc, char** argv) {
         for (int k = 0; k < n; k++) printf("  %.2f mi (s = %.0f)  %.1f m out  kind %d\n", o[k * 3] / 1609.344, o[k * 3], o[k * 3 + 1], (int)o[k * 3 + 2]);
         return 0;
     }
+    { extern bool TRAFFIC_OLD_STOP; if (getenv("OLD_STOP")) TRAFFIC_OLD_STOP = true; }
+    if (getenv("GATES")) {     /* every gated crossing in turn (or GATES=first,last[,hour]): a train stands 400 m off, then comes through at 15 m/s. While the gates are
+                                  fully down: how far short of its arm the front of each standing vehicle is, and any vehicle whose front is past its arm and
+                                  which is still short of the far side of the crossing more than 4 s after the gates came down. */
+        int first = 0, last = 100000; double hour = 12; sscanf(getenv("GATES"), "%d,%d,%lf", &first, &last, &hour);
+        const SceneData& sc = *s.world.scene; int bad = 0, stood = 0, through = 0; double nearest = 1e9, furthest = -1e9, sum = 0;
+        for (int ci = first; ci < sc.ncross && ci < MAX_CROSSINGS && ci <= last; ci++) {
+            sim_other_trains(false); sim_configure(0, 3, 1950, 157, hour * 3600, 1);
+            double at = sc.cross[ci].s; s.train.s = at - 900; s.train.v = 0; s.train.lever = -1;
+            for (double tt = 0; tt < 25; tt += 0.05) { sim_step(0.05); s.train.s = at - 900; s.train.v = 0; }
+            double down = -1; static double inside[20000]; int worst = -1; double worstT = 0, worstArm = 0, first = 1e9, deepest = 1e9;
+            for (int i = 0; i < 20000; i++) inside[i] = 0;
+            for (double tt = 0; tt < 75; tt += 0.05) {
+                sim_step(0.05); s.train.s = at - 900 + 15 * tt; s.train.v = 15;
+                if (s.crossings[ci].gate < 0.99) { down = -1; continue; }
+                if (down < 0) down = tt;
+                int n = traffic_count(*s.traffic); if (n > 20000) n = 20000;
+                for (int i = 0; i < n; i++) {
+                    if (!traffic_active(*s.traffic, i)) continue;
+                    double o[18]; traffic_car_state(*s.traffic, i, s.clock, o);
+                    if ((int)o[14] != ci) { inside[i] = 0; continue; }
+                    V3 fw; traffic_car(*s.traffic, sc, i, fw);
+                    double front = o[16] - o[17] - o[15];                  /* its front, short of the arm */
+                    if (front < -0.5 && tt - down > 4) { inside[i] += 0.05; if (inside[i] > worstT) { worstT = inside[i]; worst = i; worstArm = o[15]; } }
+                    if (o[16] > 0 && traffic_car_speed(*s.traffic, i) < 0.05 && tt - down > 6) deepest = m_min(deepest, front);      /* standing short of the tracks: how far its front is from its arm (negative: through it) */
+                    if (front > -30 && front < 40 && o[16] > 0 && traffic_car_speed(*s.traffic, i) < 0.05 && m_abs(tt - down - 8) < 0.026) first = m_min(first, front);
+                }
+            }
+            if (worstT > 1.0) { bad++; printf("  crossing %d (%.2f mi, %s): car %d was past its arm for %.1f s with the gates down (arm %.1f m out)\n", ci, at / 1609.344, sc.cross[ci].name ? sc.cross[ci].name : "", worst, worstT, worstArm); }
+            if (first < 1e8) { stood++; sum += first; nearest = m_min(nearest, first); furthest = m_max(furthest, first); }
+            if (deepest < -0.5) { through++; printf("  crossing %d (%.2f mi, %s): a vehicle stood with its front %.1f m through its arm\n", ci, at / 1609.344, sc.cross[ci].name ? sc.cross[ci].name : "", -deepest); }
+        }
+        printf("gated crossings with a vehicle past its arm while the gates were down: %d\n", bad);
+        printf("gated crossings where a vehicle stood with its front through its arm: %d\n", through);
+        if (stood) printf("crossings with a vehicle waiting 8 s after the gates came down: %d; the first one's front %.1f to %.1f m short of its arm, %.1f on average\n", stood, nearest, furthest, sum / stood);
+        return 0;
+    }
     if (getenv("STANDING")) {     /* vehicles that stand a long time near a place: STANDING=hour,seconds,s[,within]. Every 30 s: each vehicle within
                                      that distance of s along the line (and 120 m out) that has not moved for 40 s, and what is ahead of it. */
         double hour = 10, run = 240, at = 146676, within = 120, toff = -300, tv = 0, least = 40; sscanf(getenv("STANDING"), "%lf,%lf,%lf,%lf,%lf,%lf,%lf", &hour, &run, &at, &within, &toff, &tv, &least);      /* then: where the train starts from s, its speed, and how long counts as standing */
@@ -601,7 +638,7 @@ int main(int argc, char** argv) {
                 for (int i = 0; i < n; i++) { if (stood[i] < least) continue;
                     V3 fw, p = traffic_car(*s.traffic, sc, i, fw); double cs, cl; route_locate(rd, p.x, p.z, cs, cl);
                     if (m_abs(cs - at) > within || m_abs(cl) > 120) continue;
-                    double o[14]; traffic_car_state(*s.traffic, i, s.clock, o);
+                    double o[18]; traffic_car_state(*s.traffic, i, s.clock, o);
                     printf("  car %d stood %.0f s at s %.0f, %.1f out; street %d (class %.0f%s, %.0f m) at %.0f going %+.0f; held %.0f; next %s in %.1f m (junction %.0f, state %.0f); front car %.0f, %.1f m; tracks in %.1f m\n",
                            i, stood[i], cs, cl, (int)o[0], o[13], o[4] ? ", track street" : "", o[3], o[1], o[2], o[5], o[7] == 1 ? "stop sign" : o[7] == 2 ? "signal" : "none", o[6], o[8], o[9], o[11], o[10], o[12]); } }
         }

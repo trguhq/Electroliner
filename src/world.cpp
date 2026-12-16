@@ -2337,7 +2337,9 @@ static void build_fixtures(MeshBuilder& mb, const RouteData& rd, V3 anchor, doub
             for (int q = (int)m_floor((sp.s0 + 8) / bay) + 1; q * bay < sp.s1 - 8; q++) {
                 double s = q * bay;
                 if (s <= s0 || s > s1) continue;
-                if (sw > 0 && m_abs(s - sw) < 19.0) continue;                      // the truss spans the water: no bents there
+                // (0.2.22: only the bent is left out there. The walk and its railing were left out with it, so the viaduct had
+                // no railings across its middle, 18.68 mi.)
+                const bool truss = sw > 0 && m_abs(s - sw) < 19.0;                 // the truss spans the water: no bents there
                 Frame f = route_frame(rd, s);
                 double left = route_left(rd, s), under = f.p.y - 2.0;
                 const StreetRun* road = street_run(s);                             // Milwaukee's 6th Street viaduct: the bents as wide as the roadway and its walks
@@ -2348,7 +2350,7 @@ static void build_fixtures(MeshBuilder& mb, const RouteData& rd, V3 anchor, doub
                 const bool split = !road && s > SPLIT_BENTS[0] && s < SPLIT_BENTS[1];
                 const double ow = road ? 0 : outer_w(s);                           // (the outer pair, Chicago Avenue to Armitage: the bents carry all four tracks)
                 if (ow > 0) { bl -= ow; br += ow; nc = 2 + (int)((br - bl - 4.8) / 7.5); }
-                for (int half = 0; half < (split ? 2 : 1); half++) {
+                for (int half = 0; !truss && half < (split ? 2 : 1); half++) {
                 if (split) { nc = 2; bl = half ? left - 2.55 : -2.2; br = half ? left + 2.55 : 2.4; }
                 beam(mb, f.p + f.r * bl - anchor + V3{0, -2.45, 0}, f.p + f.r * br - anchor + V3{0, -2.45, 0}, 0.9, 0.42, lsteel);
                 for (int c = 0; c < nc; c++) {

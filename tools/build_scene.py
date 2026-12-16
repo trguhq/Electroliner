@@ -809,10 +809,24 @@ for kind, p in areas:
 # Sheffield: 7.9 to 9.3 miles) the view ahead runs straight out of a strip only 520 m wide, and its
 # edge showed from the train. There buildings are taken 1000 m out. tools/air_photos.py has the same.
 CORNER_S0, CORNER_S1, CORNER_REACH = 12700.0, 14950.0, 1000.0
+# East of the 'L' from Granville to Loyola (14.3 to 15.2 mi) the blocks between the track and the lake were built up
+# with apartment buildings by the 1920s and largely rebuilt in the 1960s (four-plus-ones, towers on Sheridan Road).
+# The rule for a rebuilt North Side lot passes over most of them: it asks for older buildings round about, and for a
+# lot under 2500 m2. From the train coming down to Loyola that ground, to the south-east, stood nearly empty. There
+# every later building on the east side stands for a building of the period, whatever stands round it and up to 6000 m2,
+# unless the 1938 air photograph shows its lot open. ASSUMED: what stood on each lot; three and four storeys.
+# And the university's own ground beside the station: the 1938 photograph shows most of it open (its fields), and of
+# today's buildings on it only the few with a roof on the photograph were kept, so the view from the station to the
+# lake was an empty field. At the owner's request buildings stand on today's undated outlines there too, three storeys,
+# although the photograph shows no roof: INVENTED, not what stood there in 1950, and switched off with the rest (N).
+LOYOLA_S0, LOYOLA_S1 = 23000.0, 24520.0
+def east_at_loyola(c, s):
+    if not LOYOLA_S0 <= s <= LOYOLA_S1: return False
+    k = min(int(s / STEP), len(line) - 1); return bool((c - line[k]) @ np.array([-tan_[k, 1], tan_[k, 0]]) > 0)
 def reach_of(c, s):
     if in_strip(c)[0]: return 1e9
-    base = BLD_REACH if s > HOWARD else CORNER_REACH if CORNER_S0 <= s <= CORNER_S1 else BLD_REACH_CITY
     k = min(int(s / STEP), len(line) - 1); side_ = np.sign((c - line[k]) @ np.array([-tan_[k, 1], tan_[k, 0]]))
+    base = BLD_REACH if s > HOWARD else CORNER_REACH if CORNER_S0 <= s <= CORNER_S1 else BLD_REACH_CITY
     return OPEN_REACH if any(a <= s <= b and sd == side_ for a, b, sd in open_spans) else base
 # Other track a building must stand clear of: the southbound line round the Loop and every
 # branch, yard and railroad track drawn (src/gen/branches.cpp, made before this by
@@ -948,6 +962,15 @@ for w, c, s, d, onr in zip(cands, cen, bs, bd, brail):
         elif p_gnd is not None and p_gnd < 0.3 and (p_out or 0) < 0.3:
             conf, why = 0, 'dropped: built %d; the lot was open ground on the 1938 air photograph' % _y
             survey_count['North Side lot rebuilt since 1950: open ground on the photograph (dropped)'] = survey_count.get('North Side lot rebuilt since 1950: open ground on the photograph (dropped)', 0) + 1
+    elif year and 40 < area < 6000 and typ != GARAGE and bt not in ('parking', 'garage', 'garages') and east_at_loyola(c, s):
+        if p_gnd is not None and p_gnd < 0.3 and (p_out or 0) < 0.3:
+            conf, why = 0, 'dropped: built %d; the lot was open ground on the 1938 air photograph' % year
+        else:
+            why = 'stand-in: lot east of the L at Loyola rebuilt in %d, a building of the period in its place' % year
+            conf, year, material = 1, 0, 0
+            typ, levels = (FLAT, 3) if area < 450 else (APARTMENT, 3 if area < 900 else 4)
+            tag = SRC.OUTLINE_TODAY | SRC.DISTRICT | SRC.ASSUMED | SRC.INVENTED
+            survey_count['east of the L at Loyola, rebuilt since 1950: a stand-in'] = survey_count.get('east of the L at Loyola, rebuilt since 1950: a stand-in', 0) + 1
     elif year: conf = 0
     elif s > STATE_S:
         ph = PHOTO.get(w['id']); uy = None if ph is not None else urban_year(c)
@@ -966,6 +989,11 @@ for w, c, s, d, onr in zip(cands, cen, bs, bd, brail):
     elif seen and s > 10900:
         conf, why = 2, 'kept: no year, a roof of this outline is on the %d air photograph' % ph_year; tag |= SRC.AIR
         survey_count['no year: on the photograph (kept)'] = survey_count.get('no year: on the photograph (kept)', 0) + 1
+    elif unseen and 150 < area < 6000 and typ != GARAGE and bt not in ('parking', 'garage', 'garages') and east_at_loyola(c, s):
+        why = 'stand-in: east of the L at Loyola, no roof here on the 1938 air photograph; put in so the view is not empty (invented)'
+        conf, material = 1, 0; levels = 3
+        tag = SRC.OUTLINE_TODAY | SRC.ASSUMED | SRC.INVENTED
+        survey_count['east of the L at Loyola, not on the photograph: an invented stand-in'] = survey_count.get('east of the L at Loyola, not on the photograph: an invented stand-in', 0) + 1
     elif unseen and s > 10900:
         conf, why = 0, 'dropped: no year, not on the %d air photograph' % ph_year
         survey_count['no year: not on the photograph (dropped)'] = survey_count.get('no year: not on the photograph (dropped)', 0) + 1

@@ -10,6 +10,7 @@ static const double V_LAMP_Y[V_KINDS] = {0.75, 0.75, 0.75, 0.75, 0.75, 0.75, 0.8
 struct TPath {
     int first, n; double len; int kind, density;
     int ncross; double crossD[6]; int crossI[6];                  // gated crossings of our line
+    float gate[6][2];                                             // how far before the crossing's middle the gate arm stands across this street, for a vehicle going up it (0) and down it (1)
     int nrail; double railD[4], railS[4];                         // other places it crosses our tracks at grade
     int ctl0, nctl;                                               // its traffic signals and stop signs, in order along it
     int car0[2], ncar[2];                                         // its cars, each way
@@ -338,7 +339,26 @@ Traffic* traffic_create(const World& w) {
                 double ex = ax + dx * u - cp.x, ez = az + dz * u - cp.z, d = ex * ex + ez * ez;
                 if (d < best) { best = d; bd = t->cum[p.first + k] + (t->cum[p.first + k + 1] - t->cum[p.first + k]) * u; }
             }
-            if (best < 12 * 12) { p.crossD[p.ncross] = bd; p.crossI[p.ncross++] = c; }
+            if (best < 12 * 12) {
+                // Where the two gate arms stand along this street, measured as the signals are placed (signal_place): one each
+                // side of the tracks, each across the lane that comes to it. On a street that crosses at a slant, or where the
+                // arms are set back to clear more tracks, that is well out from the middle of the crossing.
+                p.gate[p.ncross][0] = p.gate[p.ncross][1] = 11;
+                for (int k2 = 0; k2 < 2; k2++) {
+                    double len; Placement sp = signal_place(rd, sc.cross[c], k2, len);
+                    V3 mid = sp.o + sp.x * (len * 0.5);
+                    double gb = 1e30, gd = 0;
+                    for (int k = 0; k + 1 < p.n; k++) {
+                        double ax = q[k * 3], az = q[k * 3 + 1], dx = q[k * 3 + 3] - ax, dz = q[k * 3 + 4] - az, l2 = dx * dx + dz * dz;
+                        double u = l2 > 1e-9 ? m_clamp(((mid.x - ax) * dx + (mid.z - az) * dz) / l2, 0.0, 1.0) : 0;
+                        double ex = ax + dx * u - mid.x, ez = az + dz * u - mid.z, d = ex * ex + ez * ez;
+                        if (d < gb) { gb = d; gd = t->cum[p.first + k] + (t->cum[p.first + k + 1] - t->cum[p.first + k]) * u; }
+                    }
+                    if (gb > 15 * 15) continue;
+                    if (gd < bd) p.gate[p.ncross][0] = (float)m_clamp(bd - gd, 3.0, 45.0); else p.gate[p.ncross][1] = (float)m_clamp(gd - bd, 3.0, 45.0);
+                }
+                p.crossD[p.ncross] = bd; p.crossI[p.ncross++] = c;
+            }
         }
         // Where else the street crosses our tracks at their level (no gates: a city street across
         // the line, a crossing in Milwaukee): cars wait there while a train is near.
@@ -406,6 +426,7 @@ void traffic_reset(Traffic& t, double clock, int weekday) {
     for (int i = 0; i < t.ncars; i++) { Car& c = t.cars[i]; c.on = wanted(t, c, dem); c.v = c.vmax; c.held = -1; c.wait = 0; c.shove = false; }
 }
 
+bool TRAFFIC_OLD_STOP = false;      // for the tools: the stopping place as it was before 0.2.22 (13 m from the crossing's middle)
 void traffic_step(Traffic& t, const Crossing* cr, const double* spans, int nspans, double clock, double trainS, double dt) {
     if (t.lastClock < 0) traffic_reset(t, clock, t.weekday);
     t.lastClock = clock;
@@ -452,25 +473,33 @@ void traffic_step(Traffic& t, const Crossing* cr, const double* spans, int nspan
                 // would leave the vehicle standing on the crossing is taken as a line before the crossing
                 // instead. (Vehicles used to pull up on the tracks behind a stop sign or the car in front, and
                 // sit there.) Once committed (within stopping distance of the tracks) it keeps going.
-                double zc[10]; int nz = 0;
-                for (int k = 0; k < p.ncross; k++) zc[nz++] = (p.crossD[k] - c.d) * c.dir;
-                for (int k = 0; k < p.nrail; k++) zc[nz++] = (p.railD[k] - c.d) * c.dir;
+                // (0.2.22: "on the crossing" is between its two gates, wherever they stand, and at least the 8 m each way from
+                // its middle that it was for every crossing: at a slanting one the arms are further out than that)
+                double zc[10], zin[10], zout[10], gin[10]; int nz = 0;
+                const int di = c.dir > 0 ? 0 : 1;
+                for (int k = 0; k < p.ncross; k++) { zc[nz] = (p.crossD[k] - c.d) * c.dir; gin[nz] = p.gate[k][di]; zin[nz] = m_max(8.0, p.gate[k][di] + 0.5); zout[nz++] = m_max(8.0, p.gate[k][1 - di] + 0.5); }
+                for (int k = 0; k < p.nrail; k++) { zc[nz] = (p.railD[k] - c.d) * c.dir; gin[nz] = 8; zin[nz] = 8; zout[nz++] = 8; }
                 auto clearOf = [&](double fs) {                      // fs: how far it may go before it must stand; less, if it would stand on a crossing there
-                    for (int z = 0; z < nz; z++) if (zc[z] > 9 + half && fs + half > zc[z] - 8 && fs - half < zc[z] + 8) fs = m_min(fs, zc[z] - 9 - half);
+                    for (int z = 0; z < nz; z++) if (zc[z] > zin[z] + 1 + half && fs + half > zc[z] - zin[z] && fs - half < zc[z] + zout[z]) fs = m_min(fs, zc[z] - zin[z] - 1 - half);
                     return fs;
                 };
                 // And a vehicle that is on the tracks all the same gets off them, whatever the signal, sign or
                 // queue ahead says: there is no signal not to clear a crossing. It keeps moving, closes right up
                 // to the vehicle in front, and that one is made to move on too (`shove`, taken up on its next step).
                 bool onTracks = false;
-                for (int z = 0; z < nz; z++) if (m_abs(zc[z]) < 6.5 + half) onTracks = true;
+                for (int z = 0; z < nz; z++) if (zc[z] < m_min(zin[z] - 1.5, gin[z] - 0.5) + half && zc[z] > -(zout[z] - 1.5 + half)) onTracks = true;
                 const bool clearing = onTracks || c.shove; c.shove = false;
                 for (int k = 0; k < p.ncross; k++) {                 // a working crossing ahead
                     const Crossing& x = cr[p.crossI[k]];
                     if (!x.active && x.gate < 0.05) continue;
                     double toTrack = (p.crossD[k] - c.d) * c.dir;    // to the middle of the crossing
-                    if (toTrack < 7) continue;                       // on the tracks already, or past: clear off
-                    double dist = toTrack - 13 - half;               // to the stop line
+                    // (0.2.22: it is the gate arm that stops a vehicle: it draws up with its front a metre and a half short of
+                    // the arm across its lane, wherever that stands. It had stopped 13 m from the crossing's middle at every
+                    // crossing, well short of most arms; and at a slanting crossing, where the arms stand further out than
+                    // that, drove through the arm and stood beyond it.)
+                    const double arm = p.gate[k][di];
+                    if (TRAFFIC_OLD_STOP ? toTrack < 7 : toTrack - half < arm - 0.5) continue;        // its front past the arm already: on the tracks, or past them: clear off
+                    double dist = TRAFFIC_OLD_STOP ? toTrack - 13 - half : toTrack - arm - 1.5 - half;        // to where it stands
                     double v = m_sqrt(2 * 2.4 * m_max(dist, 0));
                     if (c.v <= v + 1.5) { limit = m_min(limit, v); rails = m_min(rails, v); }     // stop at the line if we still can
                     else if (x.gate > 0.15) hard = true;             // too late for the line, but the gate is coming down: stop short of it anyway
@@ -530,10 +559,11 @@ int traffic_count(const Traffic& t) { return t.ncars; }
 // track street, 5 the stop sign or signal it is held at (-1), 6 how far to its next signal or sign (-1: none), 7 that
 // one's kind (1 sign, 2 signal), 8 its junction, 9 the signal's state (0 green, 1 amber, 2 red), 10 to the vehicle in
 // front (bumper to bumper; 1e9: none), 11 that vehicle, 12 to the next crossing of our tracks ahead (1e9: none),
-// 13 the street's class
+// 13 the street's class, 14 the gated crossing ahead or under it (-1), 15 how far before that one's middle its gate arm stands,
+// 16 how far to that crossing's middle, 17 half the vehicle's length
 void traffic_car_state(const Traffic& t, int i, double clock, double* out) {
     const Car& c = t.cars[i]; const TPath& p = t.paths[c.path]; const SceneData& sc = *t.sc;
-    out[0] = c.path; out[1] = c.d; out[2] = c.dir; out[3] = p.len; out[4] = p.street; out[5] = c.held; out[6] = -1; out[7] = 0; out[8] = -1; out[9] = -1; out[10] = 1e9; out[11] = -1; out[12] = 1e9; out[13] = p.kind;
+    out[0] = c.path; out[1] = c.d; out[2] = c.dir; out[3] = p.len; out[4] = p.street; out[5] = c.held; out[6] = -1; out[7] = 0; out[8] = -1; out[9] = -1; out[10] = 1e9; out[11] = -1; out[12] = 1e9; out[13] = p.kind; out[14] = -1; out[15] = 0; out[16] = 1e9; out[17] = V_HALF[c.kind];
     for (int k = 0; k < p.nctl; k++) {
         const SceneTCtl& tc = sc.tctls[p.ctl0 + k]; double ahead = (tc.d - c.d) * c.dir;
         if (ahead < 0) continue;
@@ -546,7 +576,8 @@ void traffic_car_state(const Traffic& t, int i, double clock, double* out) {
         double gap = (f.d - c.d) * c.dir; if (gap <= 0) continue;
         gap -= V_HALF[f.kind] + V_HALF[c.kind]; if (gap < out[10]) { out[10] = gap; out[11] = j; }
     }
-    for (int k = 0; k < p.ncross; k++) { double a = (p.crossD[k] - c.d) * c.dir; if (a > -8 && a < out[12]) out[12] = a; }
+    for (int k = 0; k < p.ncross; k++) { double a = (p.crossD[k] - c.d) * c.dir; if (a > -8 && a < out[12]) out[12] = a;
+        if (a > -p.gate[k][c.dir > 0 ? 1 : 0] && a < out[16]) { out[16] = a; out[14] = p.crossI[k]; out[15] = p.gate[k][c.dir > 0 ? 0 : 1]; } }
     for (int k = 0; k < p.nrail; k++) { double a = (p.railD[k] - c.d) * c.dir; if (a > -8 && a < out[12]) out[12] = a; }
 }
 double traffic_car_speed(const Traffic& t, int i) { return t.cars[i].v; }
