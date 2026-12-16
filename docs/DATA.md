@@ -2080,3 +2080,11 @@ train make what the driven one makes. `motorVoice` in `web/sound.js` (its commen
 Between power and brake the handle has a dead band of 0.12 of its travel each side of off (`LEVER_DEAD`): coming back
 from power with the brake key held, the lever rests at off ("coasting") for about a third of a second before the brake
 begins, and the same the other way. Keys and the touch pad alike (both move the same handle).
+
+## Shops not all lit alike (0.2.16)
+
+A shop's room had one of three brightnesses (diner 0.90, store 0.76, tavern 0.50 of its surfaces' colours by lamplight).
+Now each has its own, from its seed: stores 0.56 to 0.86 (a drug store or a grocery 0.07 brighter, a barber's 0.04
+dimmer, none above 0.92); of eating places four in ten are dim dining rooms (0.50-0.68) and the rest bright lunch
+counters (0.80-0.92); taverns 0.36-0.58. The lamp bowls on the ceiling follow (0.55 + half the room's level).
+Checked by a night render of the shops on Wabash Avenue under the 'L' (s = 9,385 and 9,470).

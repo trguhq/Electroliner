@@ -105,13 +105,19 @@ static void shop_room(const Ctx& c, P2 o, P2 d, P2 in, double y, double W, doubl
     // A lit surface is drawn at its own colour, so that colour is what the room's lamps make of it: a wall by lamplight,
     // not a lamp. (At the surfaces' full colours the back wall of every shop shone like a lit panel.) The lamps themselves
     // are the only bright things: bowls on the ceiling.
-    Room r = {&c, o, d, in, y, (u8)(thr * 255), kind == SHOP_DINER ? 0.90 : kind == SHOP_TAVERN ? 0.50 : 0.76, true};
+    // (0.2.16) Not every room is lit alike: stores from rather dim to bright (a drug store or a grocery brighter than a
+    // barber's), four eating places in ten a dim dining room where the rest are bright lunch counters, taverns dim and
+    // dimmer. (They were three fixed levels: 0.90 a diner, 0.76 a store, 0.50 a tavern.)
+    const double hb = hash2(seed, 83);
+    const double lit = kind == SHOP_DINER ? (hb < 0.4 ? 0.50 + 0.45 * hb : 0.72 + 0.20 * hb) : kind == SHOP_TAVERN ? 0.36 + 0.22 * hb
+                     : m_min(0.92, 0.56 + 0.30 * hb + (kind == SHOP_DRUG || kind == SHOP_GROCERY ? 0.07 : kind == SHOP_BARBER ? -0.04 : 0));
+    Room r = {&c, o, d, in, y, (u8)(thr * 255), lit, true};
     V3 Dv = {d.x, 0, d.z}, I = {in.x, 0, in.z}, up = {0, 1, 0};
     Col wc = WALLS[kind], fc = FLOORS[kind];
     rq(r, rp(r, 0, 0, 0), rp(r, W, 0, 0), rp(r, W, D, 0), rp(r, 0, D, 0), up, fc);
     rq(r, rp(r, 0, 0, H), rp(r, W, 0, H), rp(r, W, D, H), rp(r, 0, D, H), up * -1.0, scale(white, 0.8));
     rq(r, rp(r, 0, D, 0), rp(r, W, D, 0), rp(r, W, D, H), rp(r, 0, D, H), I * -1.0, scale(wc, 0.84));      // the back wall, furthest from the window and the lamps' pools
-    { Room lampR = r; lampR.dim = 1.0; lampR.surf = false;                                                         // the lamps: a bowl every three metres or so, down the middle
+    { Room lampR = r; lampR.dim = 0.55 + 0.5 * lit; lampR.surf = false;                                                         // the lamps: a bowl every three metres or so, down the middle
       int nl = (int)(D / 3.2) + 1;
       for (int k = 0; k < nl; k++) { double w = D * (k + 0.5) / nl; rbox(lampR, W * 0.5 - 0.22, W * 0.5 + 0.22, w - 0.22, w + 0.22, H - 0.16, H - 0.04, Col{255, 244, 214, 255}); } }
     if (!(openSides & 1)) rq(r, rp(r, 0, 0, 0), rp(r, 0, D, 0), rp(r, 0, D, H), rp(r, 0, 0, H), Dv, scale(wc, 0.93));
