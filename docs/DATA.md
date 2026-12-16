@@ -2017,3 +2017,10 @@ Generator: `tools/nsl_branches.py`, called by `tools/build_branches.py`.
   neither wandered in loudness nor rose in pitch with speed.
 - Measured inside (rms): 30 m/s ballast 0.086, steel 0.142; 25 mph ballast 0.052, street 0.070, steel 0.090. Not
   listened to.
+- **0.2.10: 0.2.9's additions taken out.** On the steel spans 0.2.9 was "terrible, like hiss" where 0.2.8 had been
+  "almost perfect". The rattle band (300-800 Hz) and the third resonance are silent on any track, the span's level and
+  the deck's noise are as in 0.2.8, and the span is louder only by its low drumming (1.3 times). Kept from 0.2.9: the
+  900 Hz low-pass on the drumming and the deck noise, the drumming's wander and rise with speed (the 0.2.8 fault), and
+  a fifth of the deck's noise off the steel. Measured inside at 30 m/s on a span, 0.2.8 / 0.2.9 / now, dB: 400-1500 Hz
+  -43.3 / -35.3 / -42.6; above 1500 Hz -55.8 / -54.1 / -65.6; rms 0.103 / 0.142 / 0.102. LESSON: "more steely" is not
+  more noise in the middle of the band; ask before adding a voice to a sound the owner has said is right.
