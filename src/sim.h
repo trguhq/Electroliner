@@ -10,7 +10,7 @@ enum { KEY_POWER = 1, KEY_BRAKE = 2, KEY_EMERGENCY = 3, KEY_CAMERA = 4, KEY_RESE
 enum { CAM_CAB, CAM_CHASE, CAM_SIDE, CAM_FRONT, CAM_BROAD, CAM_HIGH, CAM_COACH, CAM_LOUNGE, CAM_COUNT };      // the last two are inside the train
 const int MAX_STOPS = 128;        // stations a run can start from or stop at
 enum { HUD_SPEED, HUD_S, HUD_LENGTH, HUD_GRADE, HUD_LEVER, HUD_ACCEL, HUD_SECTIONS, HUD_CAMERA,
-       HUD_NEXT_STOP, HUD_EMERGENCY, HUD_STOPPED_AT, HUD_STOPS_MADE, HUD_DEST, HUD_CLOCK, HUD_DIR, HUD_LIT, HUD_SIGNAL, HUD_SIGNAL_DIST, HUD_LIMIT, HUD_LIMIT_NEXT, HUD_LIMIT_DIST, HUD_ORDER, HUD_ORDER_DIST, HUD_ORDER_NO, HUD_COUNT };      // SIGNAL: the next block signal ahead (0 green, 1 yellow, 2 red; -1 none within 3 km)
+       HUD_NEXT_STOP, HUD_EMERGENCY, HUD_STOPPED_AT, HUD_STOPS_MADE, HUD_DEST, HUD_CLOCK, HUD_DIR, HUD_LIT, HUD_SIGNAL, HUD_SIGNAL_DIST, HUD_LIMIT, HUD_LIMIT_NEXT, HUD_LIMIT_DIST, HUD_ORDER, HUD_ORDER_DIST, HUD_ORDER_NO, HUD_TURN, HUD_COUNT };      // SIGNAL: the next block signal ahead (0 green, 1 yellow, 2 red; -1 none within 3 km)
 
 // A grade crossing's protection: flashing lights, and gates that come down ahead of the train.
 struct Crossing { bool active; double since, gate; };     // gate: 0 raised .. 1 lowered
@@ -36,6 +36,7 @@ struct Sim {
     Train train;
     int coachCars;                  // 0: the player drives the Electroliner; otherwise a train of this many standard steel cars
     int ctaCars;                    // or, if not 0, a CTA train of this many 4000-series cars (the Evanston Express)
+    int turn; double turnT;         // the train being turned on Roosevelt Road's centre track by the computer: the stage, and how long in it
     bool loopTurned; double turnS;  // a CTA train going round the Loop: it has come along Van Buren and turned up Wabash
     double loopA, loopB, loopR; V3 loopC, loopH, loopM;     // the curve at Tower 12: from the southbound line at loopA (heading loopH) round a quarter circle (centre loopC, radius loopR) to ours at loopB (heading loopM)
     Mesh trafficLamp[3]; float* signalY;   // a street signal's lit lamp (green, amber, red), and the ground at each signal post (lazily)

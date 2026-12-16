@@ -306,7 +306,8 @@ def extra_tracks(D, env):
     # the outer pair: track 4 outside ours, track 1 outside the southbound
     O = D['outer_pair']; chi = dict((n_, s_) for n_, s_ in meta['l_stations'])[O['from_station']] + O['after_station_m']
     has_mid = tracks[:, 0] < 900; portal = int(np.argmax(has_mid)); k0, k1 = int(chi / STEP), portal - 4; sp = O['spacing']
-    beside(k0, k1, lambda k, w: sp * w, 60.0); beside(k0, k1, lambda k, w: float(tracks[k, 3]) - sp * w, 60.0)
+    beside(k0, k1, lambda k, w: sp * w, 60.0); out[-1][2] = out[-1][2] + 512          # (flag 512: on the one structure with ours, whose bents are widened to carry them: src/world.cpp, outer_w)
+    beside(k0, k1, lambda k, w: float(tracks[k, 3]) - sp * w, 60.0); out[-1][2] = out[-1][2] + 512
     info['outer'] = [k0 * STEP + 60.0, k1 * STEP - 60.0, sp]
     # the South Side's centre track, midway between ours and the southbound
     lat = np.array([unproj(p)[0] for p in line[:int(9000 / STEP)]]); n_c = 0
@@ -318,6 +319,17 @@ def extra_tracks(D, env):
         else:
             wide = np.nonzero(tracks[a + 20:len(lat), 3] > -7.0)[0]; b = a + 20 + int(wide[0]) - int(r['to_s_before_narrowing_m'] / STEP)
         beside(a, b, lambda k, w: -csp * w, 45.0, not thru); n_c += (b - a) * STEP
+        if not thru:
+            # Roosevelt Road's centre track, where North Shore trains were turned: south of the platforms a switch to it from
+            # the southbound track and one from it to our northbound track (ASSUMED: their places; the notes say only that
+            # trains were turned and held on this track)
+            xb = dict((n_, s_) for n_, s_ in meta['l_stations'])['Roosevelt'] - 75.0; xa = xb - 50.0
+            ks = np.arange(int(xa / STEP), int(xb / STEP) + 1); u = (ks * STEP - xa) / (xb - xa); u = u * u * (3 - 2 * u)
+            for tgt in (np.zeros(len(ks)), tracks[ks, 3].astype(float)):
+                p = line[ks] + right[ks] * (-csp + (tgt + csp) * u)[:, None]; q = _resample(p, PITCH); q[0] = p[0]; q[-1] = p[-1]
+                kk = np.clip(ks[0] + np.round(np.linspace(0, len(ks) - 1, len(q))).astype(int), 0, len(line) - 1)
+                out.append([q, rail_y[kk].astype(float), np.ones(len(q), int) + 512, np.ones(len(q)), [True, True], [5, 5], [0.0, 0.0]])
+            info['pocket'] = [float(ks[0] * STEP), float(ks[-1] * STEP), -csp, a * STEP + 45.0, b * STEP - 45.0]
         out[-1][2] = out[-1][2] + 512                      # between our two tracks on their structure: no bents of its own
     print('our own line: outer pair from s = %.0f to %.0f; centre track, %.0f m in %d lengths' % (k0 * STEP, k1 * STEP, n_c, len(D['centre_track']['runs'])))
     return out, info

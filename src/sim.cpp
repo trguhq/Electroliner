@@ -460,7 +460,7 @@ static void build_stations(const World& w) {
     for (int i = 0; i < w.scene->nstations; i++) {
         const SceneStation& st = w.scene->stations[i];
         if (st.kind == STATION_ALT_STOP) sidePlatform(st.s, -1, true);
-        else if ((st.kind == STATION_L || st.kind == STATION_L_STOP) && !islands(st.s)) {
+        else if ((st.kind == STATION_L || st.kind == STATION_L_STOP) && ((st.s > ROOSEVELT_POCKET[3] && st.s < ROOSEVELT_POCKET[4] + 60) || !islands(st.s))) {      // (Roosevelt Road: side platforms, its centre track between the running tracks)
             double out = st.s > OUTER_PAIR[0] && st.s < OUTER_PAIR[1] ? OUTER_PAIR[2] : 0;      // between Chicago Avenue and Armitage the platforms stand on the outer (local) tracks
             sidePlatform(st.s, 1, false, false, out); sidePlatform(st.s, -1, false, true, out);
         }      // two tracks: a platform outside each
@@ -918,8 +918,8 @@ void sim_configure(int from, int to, int year, int dayOfYear, double clockSecond
     // A CTA train round the Loop: one that starts on Wells or Van Buren goes down them first (and
     // round by Wabash and Lake before going north), whatever lies beyond
     if (g->ctaCars && MARK_KIND[from] == STATION_ALT_STOP) t.dir = -1;
-    g->loopTurned = false;
-    route_turned = false;
+    g->loopTurned = false; g->turn = 0;
+    route_turned = false; route_pocket = 0;
     station_marks(mark);
     t.s = mark[from]; t.v = 0; t.lever = -1; t.emergency = false;
     g->stoppedAt = from + 1; g->stopsMade = 0; g->wasMoving = false;
@@ -1008,9 +1008,46 @@ void sim_reset_camera() { g->camera = 0; g->lookYaw = g->lookPitch = 0; }      /
 
 // The motorman walks through to the other cab: at a stand only. What was the rear is now the
 // front, the train faces the other way, and the run is now toward the terminal that way.
+// At Roosevelt Road, the end of a North Shore train's run south, the train is turned on the centre
+// track: the computer takes it south over the switch into that track, the motorman walks through
+// to the other cab, and it comes north over the other switch to the northbound platform, where it
+// is the player's again. (Before, it changed ends where it stood and was at once on the other track.)
+static bool change_ends();
+static bool at_south_terminal() {
+    const Train& t = g->train;
+    return !g->ctaCars && t.dir < 0 && ROOSEVELT_POCKET[1] > 0 && g->southEnd > ROOSEVELT_POCKET[1] && m_abs(t.s - g->southEnd) < 20;
+}
+static void turn_drive(double target) {              // bring the front to a stand at `target`
+    Train& t = g->train; double left = (target - t.s) * t.dir;
+    double want = m_min(6.5, m_sqrt(m_max(2 * 0.40 * (left - 0.3), 0.0)));
+    t.emergency = false; t.lever = left < 0.5 ? -1 : m_clamp((want - t.v) * 0.9, -1.0, 0.55);
+}
+static void turn_step(double dt) {
+    Train& t = g->train; double len = train_len();
+    g->turnT += dt;
+    if (g->turn == 1) {                               // south into the centre track, clear of the switch
+        double stop = m_max(ROOSEVELT_POCKET[0] - len - 6, ROOSEVELT_POCKET[3] + 4);
+        turn_drive(stop);
+        if (t.s - stop < 0.6 && t.v < 0.05) { t.v = 0; g->turn = 2; g->turnT = 0; }
+    } else if (g->turn == 2) {                        // at a stand: the motorman walks through the train
+        t.lever = -1;
+        if (g->turnT > 6) { g->turn = 0; bool ok = change_ends(); g->turn = ok ? 3 : 0; g->turnT = 0; route_pocket = ok ? 2 : 0; }
+    } else if (g->turn == 3) {                        // in the other cab; not out onto the northbound track while a train stands at its platform
+        t.lever = -1;
+        bool busy = false;
+        for (int k = 0; k < NSL_MAX_TRAINS; k++) { double f, v, l; int d; if (nsl_train(g->nsl, k, f, d, v, l) && d > 0 && f > ROOSEVELT_POCKET[0] && f - l < ROOSEVELT_POCKET[4] + 120) busy = true; }
+        if (g->turnT > 5 && !busy) { g->turn = 4; g->turnT = 0; }
+    } else if (g->turn == 4) {                        // north over the switch to the northbound platform
+        double mark[MAX_STOPS]; int n = station_marks(mark); double stop = g->southEnd + 72;
+        for (int i = 0; i < n; i++) if (m_abs(mark[i] - (g->southEnd + 60)) < 30) stop = mark[i];
+        turn_drive(stop);
+        if (stop - t.s < 0.6 && t.v < 0.05) { t.v = 0; t.lever = -1; g->turn = 0; }
+    }
+}
 static bool change_ends() {
     Train& t = g->train; const RouteData& rd = *g->world.route;
-    if (m_abs(t.v) > 0.05 || g->loopTurned) return false;
+    if (m_abs(t.v) > 0.05 || g->loopTurned || g->turn) return false;
+    if (at_south_terminal()) { g->turn = 1; g->turnT = 0; route_pocket = 1; return true; }
     double ns = t.s - t.dir * train_len();
     if (ns < 40 || ns > route_length(rd) - 40) return false;
     if (!g->ctaCars && t.dir > 0 && ns < g->southEnd) return false;          // a North Shore train does not go south of Roosevelt Road
@@ -1027,7 +1064,7 @@ void sim_key(int key, int down) {
     if (key == KEY_POWER) g->keyPower = down != 0;
     if (key == KEY_BRAKE) g->keyBrake = down != 0;
     if (!down) return;
-    if (key == KEY_EMERGENCY) { g->train.emergency = true; g->train.lever = -1; }
+    if (key == KEY_EMERGENCY && !g->turn) { g->train.emergency = true; g->train.lever = -1; }
     if (key == KEY_CAMERA) { g->camera = (g->camera + 1) % CAM_COUNT; g->lookYaw = g->lookPitch = 0; }
     if (key == KEY_CONFIDENCE) { g->world.showConfidence = !g->world.showConfidence; world_reload(g->world); }
     if (key == KEY_UNDATED) { g->world.hideUndated = !g->world.hideUndated; world_reload(g->world); }
@@ -1038,8 +1075,11 @@ void sim_key(int key, int down) {
 
 void sim_step(double dt) {
     Train& t = g->train;
-    if (g->keyPower) t.lever = m_min(t.lever + 0.7 * dt, 1);
-    if (g->keyBrake) t.lever = m_max(t.lever - 0.7 * dt, -1);
+    if (g->turn) turn_step(dt);                         // (the computer has the train: Roosevelt Road's centre track)
+    else {
+        if (g->keyPower) t.lever = m_min(t.lever + 0.7 * dt, 1);
+        if (g->keyBrake) t.lever = m_max(t.lever - 0.7 * dt, -1);
+    }
     const RouteData& rd = *g->world.route;
     double before = t.s;
     train_use(g->ctaCars ? TRAIN_CTA : g->coachCars ? TRAIN_COACHES : TRAIN_ELECTROLINER, g->ctaCars ? g->ctaCars : g->coachCars, g->fieldShunts);
@@ -1050,7 +1090,8 @@ void sim_step(double dt) {
     }
     // The end of North Shore service going south: a train that comes down from the north stops
     // short of the 'L' tracks beyond Roosevelt Road (one that starts south of it may go on).
-    if (!g->ctaCars && t.dir < 0 && before >= g->southEnd && t.s < g->southEnd) { t.s = g->southEnd; t.v = 0; if (t.lever > 0) t.lever = 0; }
+    if (route_pocket == 2 && !g->turn && (t.dir < 0 || t.s - train_len() > ROOSEVELT_POCKET[1] + 2)) route_pocket = 0;      // (out of the centre track and clear of its switch)
+    if (!g->ctaCars && !g->turn && route_pocket != 1 && t.dir < 0 && before >= g->southEnd && t.s < g->southEnd) { t.s = g->southEnd; t.v = 0; if (t.lever > 0) t.lever = 0; }
     // A CTA train goes round the Loop the other way about (counterclockwise, on the outer track): having
     // come down Wells and along Van Buren, at Tower 12 it turns north up Wabash instead of going on south.
     if (g->ctaCars && g->loopR > 0 && t.dir < 0 && before >= g->loopA && t.s < g->loopA) {
@@ -1082,7 +1123,7 @@ void sim_step(double dt) {
     H[HUD_SPEED] = (float)t.v; H[HUD_S] = (float)t.s; H[HUD_LENGTH] = (float)route_length(rd);
     H[HUD_GRADE] = (float)t.grade; H[HUD_LEVER] = (float)t.lever; H[HUD_ACCEL] = (float)t.accel;
     H[HUD_SECTIONS] = (float)g->world.loadedCount; H[HUD_CAMERA] = (float)g->camera;
-    H[HUD_EMERGENCY] = t.emergency ? 1 : 0;
+    H[HUD_EMERGENCY] = t.emergency ? 1 : 0; H[HUD_TURN] = (float)g->turn;
     g->limitClock -= dt;
     if (g->limitClock <= 0) {
         double now, next, dist; speed_limits(rd, t, train_len(), now, next, dist);

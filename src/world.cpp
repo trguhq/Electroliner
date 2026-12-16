@@ -294,6 +294,14 @@ static Col grass(double h, double h2, double steep, double dry) {
 static Col bankc() { return grass(0.5, 0.5, 0.3, 0); }
 static const Col CONCRETE = {168, 163, 150, 255}, COPING = {186, 182, 170, 255};      // weathered mass concrete, warm grey
 
+// Between Chicago Avenue and Armitage the outer pair of the four tracks is drawn as side tracks
+// (tools/old_l.py), one outside ours and one outside the southbound: how far outside, at s (0 elsewhere).
+// The structure there is one structure: its bents, walks and pole line take in the outer pair.
+static double outer_w(double s) {
+    if (OUTER_PAIR[1] <= OUTER_PAIR[0]) return 0;
+    double a = m_clamp((s - (OUTER_PAIR[0] - 60)) / 60, 0, 1), b = m_clamp((OUTER_PAIR[1] + 60 - s) / 60, 0, 1), w = m_min(a, b);
+    return OUTER_PAIR[2] * w * w * (3 - 2 * w);
+}
 struct RoadCut;
 static double cut_ground(const Vec<RoadCut>& cuts, double x, double z, double y);
 static void build_terrain(MeshBuilder& mb, const RouteData& rd, V3 anchor, double s0, const Vec<RoadCut>& cuts) {
@@ -1519,11 +1527,18 @@ static void build_fixtures(MeshBuilder& mb, const RouteData& rd, V3 anchor, doub
         // number of tracks changes, the line keeps outside the widest of them nearby.
         bool onBridge = false;
         for (double d = -240; d <= 240 && !onBridge; d += 20) onBridge = route_bridge_weight(rd, s + d, 0) > 0 || walled(rd, s + d, -1);
-        double left = route_left(rd, s);
-        for (double d = -120; d <= 120; d += 20) left = m_min(left, route_left(rd, s + d));
-        double lat = onBridge ? left - 2.25 : left - 9.5;
+        // (Between Chicago Avenue and Armitage the outer pair of tracks, drawn as side tracks, stands
+        // outside the southbound: the pole line is outside that, not between the two.)
+        auto leftAt = [&](double q) { return route_left(rd, q) - outer_w(q); };
+        // On the steel structure itself a pole stands on the outside girder where the structure's edge
+        // is at that place (it had been set out as far as the widest tracks within 120 m, and hung in
+        // the air beside the structure wherever that was narrower, its foot below the deck).
+        const bool onSteel = route_bridge_weight(rd, s, 0) > 0;
+        double left = leftAt(s);
+        if (!onSteel) for (double d = -120; d <= 120; d += 20) left = m_min(left, leftAt(s + d));
+        double lat = onSteel ? left - 2.3 : onBridge ? left - 2.25 : left - 9.5;
         base = f.p + f.r * lat; right = f.r;
-        base.y = onBridge ? f.p.y - 1.9 : strip_height(rd, s, lat) - 0.5;
+        base.y = onSteel ? f.p.y - 0.40 : onBridge ? f.p.y - 1.9 : strip_height(rd, s, lat) - 0.5;
         return onBridge ? f.p.y + 8.0 - base.y : 9.0;
     };
     for (int i = (int)m_floor(s0 / pspan) + 1; i * pspan <= s1 && s0 < third_rail_end(); i++) {
@@ -1614,6 +1629,8 @@ static void build_fixtures(MeshBuilder& mb, const RouteData& rd, V3 anchor, doub
                 // Where the subway's incline comes down between our two tracks (17th to 14th Street) each
                 // stands on a bent of its own, clear of the incline; their columns go down into its cut.
                 const bool split = !road && s > SPLIT_BENTS[0] && s < SPLIT_BENTS[1];
+                const double ow = road ? 0 : outer_w(s);                           // (the outer pair, Chicago Avenue to Armitage: the bents carry all four tracks)
+                if (ow > 0) { bl -= ow; br += ow; nc = 2 + (int)((br - bl - 4.8) / 7.5); }
                 for (int half = 0; half < (split ? 2 : 1); half++) {
                 if (split) { nc = 2; bl = half ? left - 2.55 : -2.2; br = half ? left + 2.55 : 2.4; }
                 beam(mb, f.p + f.r * bl - anchor + V3{0, -2.45, 0}, f.p + f.r * br - anchor + V3{0, -2.45, 0}, 0.9, 0.42, lsteel);
@@ -1639,8 +1656,8 @@ static void build_fixtures(MeshBuilder& mb, const RouteData& rd, V3 anchor, doub
                         for (int m = 0; m < 3; m++) {
                             double sa = s + bay * m / 3, sb2 = s + bay * (m + 1) / 3;
                             Frame A = route_frame(rd, sa), B = route_frame(rd, sb2);
-                            double la = sd > 0 ? 2.05 : route_left(rd, sa) - 2.05, lb = sd > 0 ? 2.05 : route_left(rd, sb2) - 2.05;
-                            if (track_within((A.p + A.r * (la + sd * 0.43) + B.p + B.r * (lb + sd * 0.43)) * 0.5, 16.0, -1, true, 0.5)) continue;     // a junction: nothing but track on the structure there, no walk or railing anywhere near where a side track leaves
+                            double la = sd > 0 ? 2.05 + outer_w(sa) : route_left(rd, sa) - 2.05 - outer_w(sa), lb = sd > 0 ? 2.05 + outer_w(sb2) : route_left(rd, sb2) - 2.05 - outer_w(sb2);
+                            if (!(outer_w(sa) > OUTER_PAIR[2] - 0.05 && outer_w(sb2) > OUTER_PAIR[2] - 0.05) && track_within((A.p + A.r * (la + sd * 0.43) + B.p + B.r * (lb + sd * 0.43)) * 0.5, 16.0, -1, true, 0.5)) continue;     // a junction: nothing but track on the structure there, no walk or railing anywhere near where a side track leaves
                             V3 a0 = A.p + A.r * la - anchor + V3{0, -0.30, 0}, b0 = B.p + B.r * lb - anchor + V3{0, -0.30, 0};
                             V3 a1 = A.p + A.r * (la + sd * 0.85) - anchor + V3{0, -0.30, 0}, b1 = B.p + B.r * (lb + sd * 0.85) - anchor + V3{0, -0.30, 0};
                             if (sd > 0) mb.quad(a0, a1, b1, b0, timberc); else mb.quad(a1, a0, b0, b1, timberc);

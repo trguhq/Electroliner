@@ -546,6 +546,7 @@ with open(os.path.join(ROOT, 'src/gen/old_stations.cpp'), 'w') as _f:
     _f.write('extern const ScenePlat OLD_PLATS[] = {\n' + ''.join(_rows) + '  {0, 0, 0, 0, 0, 0, -1, 0}\n};\nextern const int NOLD_PLATS = %d;\n' % len(_rows))
     _o = _ol.get('own', {}).get('outer', [0, 0, 0])
     _f.write('// where the outer pair of tracks stands its full distance outside ours (from, to along the line; the distance): the platforms there are theirs\nextern const float OUTER_PAIR[3] = {%.1ff, %.1ff, %.2ff};\n' % tuple(_o))
+    _f.write('// Roosevelt Road\'s centre track: its switches from the southbound track and to our northbound (from, to along the line), its distance from ours, and how far it runs between the tracks (from, to)\nextern const float ROOSEVELT_POCKET[5] = {%.1ff, %.1ff, %.2ff, %.1ff, %.1ff};\n' % tuple(_ol.get('own', {}).get('pocket', [0, 0, 0, 0, 0])))
     _inc = _ol.get('incline', {}); _pp = _inc.get('portal', [0, 0, 0, 0, -1, 0])
     _kp, _ = locate(np.array([_pp[:2]]))
     _f.write('// the subway portal at 13th Street: where (x, z), top of rail, the way in (x, z), half the distance between its two tracks, section\nextern const float SUBWAY_PORTAL[7] = {%.2ff, %.2ff, %.2ff, %.4ff, %.4ff, %.3ff, %d};\n' % (tuple(_pp) + (int(min(_kp[0] * STEP / SECTION, NSEC - 1)) if _inc else -1,)))

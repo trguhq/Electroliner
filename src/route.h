@@ -44,6 +44,11 @@ double route_player_southbound(const RouteData& rd, double s);
 // here to the southbound track (route_turned, set where the train changes ends).
 const double TERMINAL_XO_A = 4030, TERMINAL_XO_B = 4100;
 extern bool route_turned;
+// At Roosevelt Road a train is turned on the centre track: 1 while it runs south into it from the southbound
+// track, 2 while it comes north out of it to our northbound track (set by the sim's turning routine).
+extern int route_pocket;
+extern const float ROOSEVELT_POCKET[5];      // (tools/old_l.py: switches from, to; the centre track's distance from ours; the track from, to)
+double route_pocket_lat(const RouteData& rd, double s, double running);
 double route_terminal_xo(const RouteData& rd, double s);      // the crossover's own line: metres right of our track
 // A northbound train using the passing track that lies from a to b: off our track by the crossover
 // south of it (60 to 130 m short of a), along the southbound main and the passing track, and back

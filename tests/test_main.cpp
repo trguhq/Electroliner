@@ -324,6 +324,41 @@ static void test_cta_loop() {
 
 // One segment, driven in full between two stops (by their index along the line), either way:
 // `test segment FROM TO`. The same watch as the long drive, without driving the rest.
+// Roosevelt Road: a North Shore train at the end of its run south is turned on the centre track by the
+// computer when its motorman changes ends: south over the switch into the centre track, a pause, the
+// other cab, and north over the other switch to the northbound platform, where it is the player's
+// again. The train moves along the rails all the way: no car ever steps sideways.
+static void test_roosevelt_turn() {
+    sim_init();
+    Sim& s = sim_get();
+    sim_other_trains(false); sim_consist(0); sim_configure(1, 0, 1950, 157, 9 * 3600, 1);
+    const RouteData& rd = *s.world.route;
+    CHECK(ROOSEVELT_POCKET[1] > ROOSEVELT_POCKET[0] + 30 && s.southEnd > ROOSEVELT_POCKET[1], "the centre track's switches lie south of where the train stands: %.0f to %.0f, train at %.0f", ROOSEVELT_POCKET[0], ROOSEVELT_POCKET[1], s.southEnd);
+    s.train.s = s.southEnd; s.train.dir = -1; s.train.v = 0; s.train.lever = -1; sim_step(0.05);
+    sim_key(KEY_ENDS, 1);
+    CHECK(s.turn == 1 && s.train.dir < 0, "changing ends at Roosevelt Road starts the turn: stage %d", s.turn);
+    double jump = 0, far = 1e9, time = 0, vmax = 0; int flips = 0, dir = s.train.dir;
+    V3 pa = train_frame(s.train, rd, 0).p, pb = train_frame(s.train, rd, TRAIN_LENGTH).p;
+    while (s.turn && time < 600) {
+        sim_key(KEY_POWER, 1);                       // (the player's keys do nothing while the computer has the train)
+        sim_step(0.05); time += 0.05;
+        V3 a = train_frame(s.train, rd, 0).p, b = train_frame(s.train, rd, TRAIN_LENGTH).p;
+        if (s.train.dir != dir) { dir = s.train.dir; flips++; }
+        // the two ends of the train, whichever is called the front: neither moves further than the train ran
+        double same = m_max(length(a - pa), length(b - pb)), swapped = m_max(length(a - pb), length(b - pa));
+        jump = m_max(jump, m_min(same, swapped) - s.train.v * 0.05);
+        pa = a; pb = b; far = m_min(far, s.train.s); vmax = m_max(vmax, s.train.v);
+    }
+    sim_key(KEY_POWER, 0);
+    double sc, lat; V3 f = train_frame(s.train, rd, 0).p; route_locate(rd, f.x, f.z, sc, lat);
+    CHECK(!s.turn && flips == 1 && s.train.dir > 0 && s.train.v == 0, "turned and at a stand: stage %d, %d changes of end, dir %d, %.2f m/s", s.turn, flips, s.train.dir, s.train.v);
+    CHECK(time < 300, "the turn takes %.0f s", time);
+    CHECK(m_abs(lat) < 0.05 && sc > s.southEnd + 40 && sc < s.southEnd + 110, "it ends at the northbound platform on our track: s %.0f, %.2f m off", sc, lat);
+    CHECK(far < ROOSEVELT_POCKET[0] - TRAIN_LENGTH && far > ROOSEVELT_POCKET[3], "it ran clear of the switch into the centre track: to %.0f", far);
+    CHECK(jump < 0.08, "no car steps sideways: %.3f m", jump);
+    CHECK(vmax < 8 && vmax > 3, "at yard speed: %.1f m/s", vmax);
+    sim_other_trains(true);
+}
 static void test_segment(int from, int to) {
     sim_init();
     Sim& s = sim_get();
@@ -418,7 +453,7 @@ int main(int argc, char** argv) {
         return fails ? 1 : 0;
     }
     if (argc > 1) {
-        test_route(); test_dynamics(); test_articulation(); test_crossing_signals(); test_signals_behind_train(); test_short_run(); test_cta_loop(); test_light();
+        test_route(); test_dynamics(); test_articulation(); test_crossing_signals(); test_signals_behind_train(); test_roosevelt_turn(); test_short_run(); test_cta_loop(); test_light();
         printf("%d checks, %d failed (quick)\n", checks, fails);
         return fails ? 1 : 0;
     }

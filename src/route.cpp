@@ -52,15 +52,23 @@ double route_passing_north(const RouteData& rd, double s, double a, double b, do
     return sb;
 }
 double route_player_northbound(const RouteData& rd, double s) {
+    if (route_pocket == 2 && s < ROOSEVELT_POCKET[1]) return route_pocket_lat(rd, s, 0);
     return route_aside_north && route_aside_s1 > route_aside_s0 ? route_passing_north(rd, s, route_aside_s0, route_aside_s1, route_aside_x0, route_aside_x1) : 0;
 }
 bool route_turned = false;
+int route_pocket = 0;
+// between the centre track (south of the switch) and the running track at `running` (north of it)
+double route_pocket_lat(const RouteData&, double s, double running) {
+    double u = m_clamp((s - ROOSEVELT_POCKET[0]) / m_max(1.0, (double)(ROOSEVELT_POCKET[1] - ROOSEVELT_POCKET[0])), 0, 1); u = u * u * (3 - 2 * u);
+    return ROOSEVELT_POCKET[2] + (running - ROOSEVELT_POCKET[2]) * u;
+}
 double route_terminal_xo(const RouteData& rd, double s) {
     double u = m_clamp((s - (ROUTE_STREET0 + TERMINAL_XO_A)) / (TERMINAL_XO_B - TERMINAL_XO_A), 0, 1);
     return route_southbound(rd, s) * (1 - u * u * (3 - 2 * u));
 }
 double route_player_southbound(const RouteData& rd, double s) {
     if (route_turned && s > ROUTE_STREET0 + TERMINAL_XO_A) return route_terminal_xo(rd, s);
+    if (route_pocket == 1 && s < ROOSEVELT_POCKET[1]) return route_pocket_lat(rd, s, route_southbound(rd, s));
     if (!route_aside_north && s > route_aside_s0 - 2 && s < route_aside_s1 + 2) { double t = route_track(rd, s, 1); if (t < TRACK_ABSENT) return t; }
     return route_southbound(rd, s);
 }

@@ -499,7 +499,8 @@ const VQ = '?v=' + (new URL(document.currentScript.src).searchParams.get('v') ||
     $('grade').textContent = 'grade ' + (h[3] * 100 >= 0 ? '+' : '') + (h[3] * 100).toFixed(1) + '%';
     $('next').textContent = h[8] >= 0 ? 'next stop ' + (h[8] / 1609.344).toFixed(2) + ' mi' : 'end of the track built so far';
     const sig = $('sig');
-    if (h[21] > 0) {         // a dispatcher's order to an inferior train: into the passing track, and wait
+    if (h[24] > 0) sig.innerHTML = '<b style="color:#f2c230">TURNING THE TRAIN</b> ' + (h[24] === 1 ? 'running south into the centre track' : h[24] === 2 ? 'the motorman is walking through to the other cab' : h[24] === 3 ? 'in the other cab; waiting for the road to the northbound platform' : 'coming up to the northbound platform: the train is yours when it stops');
+    else if (h[21] > 0) {         // a dispatcher's order to an inferior train: into the passing track, and wait
       const no = 'No. ' + (h[23] | 0);
       sig.innerHTML = '<b style="color:#f2c230">ORDER</b> ' + (h[21] === 1 ? 'take the passing track in ' + (h[22] / 1609.344).toFixed(2) + ' mi and wait there: ' + no + ' is to pass you'
         : h[21] === 2 ? 'in the clear: wait on the passing track for ' + no : no + ' has gone by: proceed when the signal clears');

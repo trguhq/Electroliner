@@ -51,7 +51,8 @@ struct ScenePlat { float ax, az, bx, bz, y, half; int sec, flags; };
 extern const ScenePlat OLD_PLATS[]; extern const int NOLD_PLATS;
 extern const float OUTER_PAIR[3];
 extern const float SUBWAY_PORTAL[7];      // the subway's portal at 13th Street (tools/old_l.py)
-extern const float SPLIT_BENTS[2];      // Chicago Avenue to Armitage: where the outer (local) tracks stand outside ours, and how far
+extern const float SPLIT_BENTS[2];
+extern const float ROOSEVELT_POCKET[5];   // Roosevelt Road's centre track (tools/old_l.py): switches from, to; distance from ours; the track from, to      // Chicago Avenue to Armitage: where the outer (local) tracks stand outside ours, and how far
 struct SceneData {
     int nsec;
     const int* roadSec; const SceneRoad* roads; const float* rpts;         // roadSec[nsec + 1]: first road of each section

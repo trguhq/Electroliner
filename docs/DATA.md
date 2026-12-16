@@ -1589,3 +1589,24 @@ timetable, and the two kinds do not yet keep clear of each other.
   the North Water and Congress stubs and Roosevelt Road's centre track carry no trains.
 - Tested: quick tests 241,025 checks, none failed; Roosevelt Road to Chicago Avenue driven both
   ways, 44,625 checks, none failed.
+
+## Roosevelt Road: the train is turned on the centre track; one structure for the four tracks (0.1.86)
+
+- **Roosevelt Road.** Side platforms, with the centre track between the two running tracks (as the
+  notes have it; a platform between the tracks had been drawn, and the centre track ran through
+  it). South of the platforms a switch leads from the southbound track into the centre track and
+  another from it to our northbound track (`ROOSEVELT_POCKET`; their places ASSUMED).
+- **Turning the train.** When the motorman of a North Shore train at the end of its run south
+  changes ends (X), the computer takes the train: south over the switch into the centre track,
+  six seconds for the walk through the train, the other cab, then north over the other switch to
+  the northbound platform, where it is the player's again (`turn_step` in `src/sim.cpp`; a line
+  on the screen says what is happening). It waits in the centre track while a computer-run North
+  Shore train stands at the northbound platform. Computer-run trains themselves still end and
+  begin at the platforms. Tested in the quick tests (`test_roosevelt_turn`): no car steps
+  sideways at any moment, and the train ends at a stand on our track at the platform.
+- **Four tracks, Chicago Avenue to Armitage.** The outer pair no longer stands on bents of its
+  own beside ours: the structure's bents, walks and railings are widened to carry all four
+  (`outer_w` in `src/world.cpp`).
+- **Pole line on the steel structure.** A pole stands on the outside girder at the structure's
+  edge where it is; it had hung beside the structure wherever the tracks were closer together
+  than within 120 m either way, and between the southbound and the outer track.
