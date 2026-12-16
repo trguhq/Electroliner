@@ -14,7 +14,7 @@
   #lever { height: 6px; background: #2b3035; border-radius: 3px; margin: 8px 0 6px; position: relative; }
   #lever i { position: absolute; top: 0; bottom: 0; border-radius: 3px; }
   #lever u { position: absolute; left: 50%; top: -3px; bottom: -3px; width: 1px; background: #9aa3ab; }
-  #help { position: fixed; right: 16px; bottom: 16px; padding: 8px 12px; background: rgba(16,18,20,.72); border-radius: 6px; color: #9aa3ab; }
+  #help { position: fixed; right: 16px; bottom: 16px; padding: 8px 12px; background: rgba(16,18,20,.72); border-radius: 6px; color: #9aa3ab; line-height: 1.7; max-width: 30em; }
   #err { position: fixed; inset: 0; display: none; align-items: center; justify-content: center; padding: 24px; text-align: center; }
   kbd { color: #e8eaec; }
   #menu { position: fixed; inset: 0; display: flex; background: rgba(12,14,16,.80); }
@@ -67,7 +67,10 @@
   <div class="row dim"><span id="next"></span><span id="cam"></span></div>
   <div class="row dim"><span id="sig"></span><span id="limit"></span></div>
 </div>
-<div id="help"><kbd>W</kbd>/<kbd>&uarr;</kbd> power &nbsp; <kbd>S</kbd>/<kbd>&darr;</kbd> brake &nbsp; <kbd>Space</kbd> emergency &nbsp; <kbd>H</kbd> horn or whistle &nbsp; <kbd>G</kbd> bell &nbsp; <kbd>X</kbd> change ends (at a stand) &nbsp; <kbd>C</kbd> camera &nbsp; right-drag look (<kbd>V</kbd> ahead) &nbsp; <kbd>B</kbd> building ratings &nbsp; <kbd>M</kbd> map &nbsp; <kbd>Q</kbd> sound &nbsp; <kbd>R</kbd> restart &nbsp; <kbd>Esc</kbd> menu</div>
+<div id="help"><kbd>W</kbd>/<kbd>&uarr;</kbd> power &nbsp; <kbd>S</kbd>/<kbd>&darr;</kbd> brake &nbsp; <kbd>Space</kbd> emergency<br>
+<kbd>H</kbd> horn or whistle &nbsp; <kbd>G</kbd> bell &nbsp; <kbd>X</kbd> change ends (at a stand)<br>
+<kbd>C</kbd> camera &nbsp; right-drag look (<kbd>V</kbd> ahead)<br>
+<kbd>M</kbd> map &nbsp; <kbd>Q</kbd> sound &nbsp; <kbd>R</kbd> restart &nbsp; <kbd>Esc</kbd> menu</div>
 <div id="clock"></div>
 <div id="sheet" class="hidden"></div>
 <div id="runmap" class="hidden"><canvas id="runmapc"></canvas></div>
@@ -97,7 +100,7 @@
   <div id="mapwrap"><canvas id="map"></canvas></div>
 </div>
 <div id="err"></div>
-<script src="sound.js?v=0.1.98"></script>
-<script src="electroliner.js?v=0.1.98"></script>
+<script src="sound.js?v=0.1.99"></script>
+<script src="electroliner.js?v=0.1.99"></script>
 </body>
 </html>

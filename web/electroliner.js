@@ -455,7 +455,7 @@ const VQ = '?v=' + (new URL(document.currentScript.src).searchParams.get('v') ||
   };
   refresh();
 
-  const KEYS = { KeyW: 1, ArrowUp: 1, KeyS: 2, ArrowDown: 2, Space: 3, KeyC: 4, KeyR: 5, KeyB: 6, KeyU: 7, KeyN: 8, KeyX: 9, KeyH: 10, KeyG: 11 };      // 10: horn or whistle, while held; 11: the bell, on and off
+  const KEYS = { KeyW: 1, ArrowUp: 1, KeyS: 2, ArrowDown: 2, Space: 3, KeyC: 4, KeyR: 5, KeyU: 7, KeyN: 8, KeyX: 9, KeyH: 10, KeyG: 11 };      // 10: horn or whistle, while held; 11: the bell, on and off
   const sound = window.ElSound;
   if (sound) { addEventListener('keydown', () => sound.start()); addEventListener('pointerdown', () => sound.start()); }      // a browser lets sound begin only on a key or a click
   addEventListener('keydown', (e) => {
