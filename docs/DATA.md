@@ -1910,3 +1910,12 @@ Generator: `tools/nsl_branches.py`, called by `tools/build_branches.py`.
   two tracks with two crossarms for feeders, a span wire between the pair and the two trolley wires hung from it (no
   messenger: plain trolley wire; the research's photographs show side poles with span wires on the Shore Line). ASSUMED:
   the feeders. A single track keeps a pole with a bracket arm.
+
+## Railings and poles at switches on the 'L' (0.2.4)
+
+- The plank walk and timber railing along the steel structure are left out wherever one of the other tracks comes within
+  3 m of the railing's line (a switch drawing away, a junction). The test for this had not been made at all since the
+  outer pair between Chicago Avenue and Armitage became tracks of the line itself (0.1.92), so every switch off the
+  structure ran through a fence.
+- A pole of the pole line that stands on the structure's girder is left out where a track leaves across its place, and
+  the wires span on to the next pole.

@@ -1595,18 +1595,22 @@ static void build_fixtures(MeshBuilder& mb, const RouteData& rd, V3 anchor, doub
         if (!onSteel && !onBridge)                                   // not in a track that draws away from ours on this side: beyond it
             for (int st = 0; st < 18; st++) { V3 q = f.p + f.r * lat; q.y += 2.0; if (!track_within(q, 2.7, -1, true, 6.0)) break; lat -= 1.0; }
         base = f.p + f.r * lat; right = f.r;
+        // (on the structure it cannot step out: where a track leaves across its place there is no pole, and the wires span on to the next)
+        if (onSteel || onBridge) { V3 q = base; q.y += 2.0; if (track_within(q, 2.6, -1, true, 6.0)) return -1.0; }
         base.y = onSteel ? f.p.y - 0.40 : onBridge ? f.p.y - 1.9 : strip_height(rd, s, lat) - 0.5;
         return onBridge ? f.p.y + 8.0 - base.y : 9.0;
     };
     for (int i = (int)m_floor(s0 / pspan) + 1; i * pspan <= s1 && s0 < third_rail_end(); i++) {
         V3 a, b, ra, rb;
-        double ha = poleAt(i * pspan, a, ra), hb = poleAt((i - 1) * pspan, b, rb);
+        double ha = poleAt(i * pspan, a, ra); if (ha < 0) continue;
+        double hb = poleAt((i - 1) * pspan, b, rb);
+        for (int back = 2; hb < 0 && back <= 4; back++) hb = poleAt((i - back) * pspan, b, rb);
         post(mb, a - anchor, ha, 0.11, wood);
         for (int arm = 0; arm < 2; arm++) {
             double ya = ha - 0.9 - arm * 0.7, yb = hb - 0.9 - arm * 0.7;
             beam(mb, a - anchor + ra * -1.1 + V3{0, ya, 0}, a - anchor + ra * 1.1 + V3{0, ya, 0}, 0.05, 0.05, wood);
             for (int k = -2; k <= 2; k++) {
-                if (!k) continue;
+                if (!k || hb < 0) continue;
                 V3 pa = a + ra * (k * 0.45) + V3{0, ya + 0.12, 0}, pb = b + rb * (k * 0.45) + V3{0, yb + 0.12, 0}, mid = (pa + pb) * 0.5 + V3{0, -0.35, 0};
                 wire(mb, pb - anchor, mid - anchor, 0.010, rgb(0.15, 0.15, 0.16)); wire(mb, mid - anchor, pa - anchor, 0.010, rgb(0.15, 0.15, 0.16));
             }
@@ -1714,7 +1718,13 @@ static void build_fixtures(MeshBuilder& mb, const RouteData& rd, V3 anchor, doub
                             double sa = s + bay * m / 3, sb2 = s + bay * (m + 1) / 3;
                             Frame A = route_frame(rd, sa), B = route_frame(rd, sb2);
                             double la = sd > 0 ? 2.05 + outer_w(sa) : route_left(rd, sa) - 2.05 - outer_w(sa), lb = sd > 0 ? 2.05 + outer_w(sb2) : route_left(rd, sb2) - 2.05 - outer_w(sb2);
-                            if (!(outer_w(sa) > OUTER_PAIR[2] - 0.05 && outer_w(sb2) > OUTER_PAIR[2] - 0.05) && track_within((A.p + A.r * (la + sd * 0.43) + B.p + B.r * (lb + sd * 0.43)) * 0.5, 16.0, -1, true, 0.5)) continue;     // a junction: nothing but track on the structure there, no walk or railing anywhere near where a side track leaves
+                            // No walk or railing across a track that leaves the structure on this side: where one of the other
+                            // tracks comes within 3 m of the railing's line (a switch drawing away, a junction) the piece is left out.
+                            // (0.2.4: the test for this was never made once the outer pair became tracks of the line itself, and
+                            // every switch off the 'L' ran through a fence.)
+                            { bool across = false;
+                              for (int e = 0; e <= 2 && !across; e++) { V3 q = (A.p + A.r * (la + sd * 0.85)) * (1 - e * 0.5) + (B.p + B.r * (lb + sd * 0.85)) * (e * 0.5); across = track_within(q, 3.0, -1, true, 1.5); }
+                              if (across) continue; }
                             V3 a0 = A.p + A.r * la - anchor + V3{0, -0.30, 0}, b0 = B.p + B.r * lb - anchor + V3{0, -0.30, 0};
                             V3 a1 = A.p + A.r * (la + sd * 0.85) - anchor + V3{0, -0.30, 0}, b1 = B.p + B.r * (lb + sd * 0.85) - anchor + V3{0, -0.30, 0};
                             if (sd > 0) mb.quad(a0, a1, b1, b0, timberc); else mb.quad(a1, a0, b0, b1, timberc);
