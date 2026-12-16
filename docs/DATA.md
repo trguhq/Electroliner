@@ -2024,3 +2024,13 @@ Generator: `tools/nsl_branches.py`, called by `tools/build_branches.py`.
   a fifth of the deck's noise off the steel. Measured inside at 30 m/s on a span, 0.2.8 / 0.2.9 / now, dB: 400-1500 Hz
   -43.3 / -35.3 / -42.6; above 1500 Hz -55.8 / -54.1 / -65.6; rms 0.103 / 0.142 / 0.102. LESSON: "more steely" is not
   more noise in the middle of the band; ask before adding a voice to a sound the owner has said is right.
+
+## The joint, wheel by wheel (0.2.11)
+
+- Each joint is struck by the two axles of the truck under the listener in turn: two knocks one wheelbase apart (2 m,
+  ASSUMED: the Electroliner's truck wheelbase was not looked up), so 0.2 s apart at 20 mph and 0.055 s at 80. The second is
+  a little lower and softer; loudness and pitch vary a little from joint to joint. Still one beat for each joint.
+- NOT MADE: the neighbouring trucks (on the articulated Electroliner about 11 m apart, nearly a rail length, so they strike
+  almost in step with the one underfoot), and the staggered joint in the other rail.
+- The knock itself is still the synthesized one (a low knock at 82 Hz and a short ring at 410 Hz), not taken from a
+  recording. No recording has been analysed.

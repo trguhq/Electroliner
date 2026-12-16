@@ -9,6 +9,7 @@ window.ElSound = (() => {
   const HEAD = 16, W = 7;
   const N = 0, SPEED = 1, POWER = 2, BRAKE = 3, INSIDE = 4, HORN = 5, BELL = 6, KIND = 7, OWN_DIST = 8, OWN_PAN = 9, BRIDGE = 10, CURVE = 11, CARS = 12, EMERGENCY = 14, STREET = 15;
   const RAIL = 11.89;            // m: a 39 ft rail, joint to joint
+  const WHEELBASE = 2.0;         // m: between the two axles of a truck (ASSUMED)
   const GEAR = 21.7;             // Hz per m/s: the gears' mesh (36 in wheels, about 62 teeth on the gear)
   let ctx = null, master, outBus, cabin, ownBus, ownPan, noiseBuf, on = true, own = null, lastT = 0;
   const ext = new Map();
@@ -161,7 +162,7 @@ window.ElSound = (() => {
       own.rumble.set((inside ? 0.6 : 0.78) * sp * (1.75 + 0.45 * steel + 0.3 * street), steel, v, street); }      // (0.2.10: as in 0.2.8; the span is louder by its low drumming only)
     tgt(own.deck.flt.frequency, 95 + 1.2 * v); tgt(own.deck.g.gain, (0.18 + 0.82 * steel) * (inside ? 0.10 : 0.26) * clamp(v / 22, 0, 1));      // (0.2.9: a little of it off the steel too)
     tgt(own.wind.g.gain, 0);                 // (no wind noise: a steady hiss, and unwanted)
-    // rail joints under the truck beneath the listener: one knock a joint
+    // rail joints under the truck beneath the listener: one beat a joint, of two knocks (the truck's two axles)
     // (0.2.8: the rails are not all one length. Nearly all are the standard 39 ft, give or take a few inches; about one
     // in twelve is a shorter rail, 24 to 36 ft, cut to fit at a switch, a crossing or on a curve. So the beat is even, with
     // a quicker pair of knocks now and then.)
@@ -171,8 +172,12 @@ window.ElSound = (() => {
       own.rail = RAIL * (Math.random() < 0.085 ? 0.62 + 0.30 * Math.random() : 0.992 + 0.016 * Math.random());
       // (0.2.2: one beat for each joint, as the joints come, and quieter: four knocks a rail ran together at speed.  The
       // other axles are not heard apart: one knock, and only as often as the joints come.)
-      if (v > 0.6) { const g = 0.15 * clamp(v / 7, 0.35, 1) * (1 - 0.5 * clamp((v - 14) / 18, 0, 1));      // (softer again at full speed, where they come three a second)
-        click(ownBus, g, now); }
+      // (0.2.11: each joint is struck by the two axles of the truck in turn, the second one wheelbase behind the first:
+      // "ka-thunk", the two drawing together as the train gathers speed, and no two joints quite alike. Still one beat
+      // a joint. WHEELBASE ASSUMED 2 m (6 ft 6 in); the other trucks, a rail length away, strike in step and are not made.)
+      if (v > 0.6) { const g = 0.13 * clamp(v / 7, 0.35, 1) * (1 - 0.5 * clamp((v - 14) / 18, 0, 1));      // (softer again at full speed, where they come three a second)
+        const p1 = 0.95 + 0.1 * Math.random(), g1 = g * (0.85 + 0.3 * Math.random());
+        click(ownBus, g1, now, p1); click(ownBus, g1 * (0.72 + 0.2 * Math.random()), now + WHEELBASE / v, p1 * 0.93); }
     }
     // brakes: air let into or out of the cylinders, shoes grinding on the wheels, and the squeal of the last few yards
     const dbr = Math.abs(br - own.brake) / Math.max(dt, 0.004); own.brake = br;
