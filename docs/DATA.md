@@ -1756,6 +1756,7 @@ it runs on, and the sixteen nearest other sources with distance, side and Dopple
   third of what it was and duller; wind and brake grind are down too.
 - From 0.1.97, inside the car the rolling noise is a low murmur (a ninth of the first version),
   with wind, hum and whine down again; other trains are as they were in 0.1.93 to 0.1.95.
+- From 0.1.98 the clack of the rail joints is about three times as loud, with a ring to it.
 - Inside a car what is outside is heard muffled. `Q` turns sound off and on (remembered).
   A browser lets sound begin only after a key or a click.
 - Checked: each voice played in a headless browser and its level and strongest pitch measured

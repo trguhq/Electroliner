@@ -39,9 +39,9 @@ window.ElSound = (() => {
   function click(dest, gain, at, pitch = 1) {
     if (gain < 0.002) return;
     const t = Math.max(at, ctx.currentTime);
-    strike(dest, 82 * pitch, 2.4, 2.5, gain, 0.07, t);
+    strike(dest, 82 * pitch, 2.4, 2.5, gain, 0.07, t); strike(dest, 410 * pitch, 3.1, 1.6, gain * 0.35, 0.035, t);       // the knock, and the ring of the rail end
     const s = ctx.createBufferSource(), bp = ctx.createBiquadFilter(), g = ctx.createGain();
-    s.buffer = noiseBuf; bp.type = 'bandpass'; bp.frequency.value = 1700 * pitch; bp.Q.value = 1.2;
+    s.buffer = noiseBuf; bp.type = 'bandpass'; bp.frequency.value = 2100 * pitch; bp.Q.value = 1.0;
     g.gain.setValueAtTime(gain * 0.9, t); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.035);
     s.connect(bp); bp.connect(g); g.connect(dest); s.start(t, Math.random() * 1.9, 0.05); s.onended = () => g.disconnect();
   }
@@ -111,7 +111,8 @@ window.ElSound = (() => {
     own.run += v * dt;
     if (own.run > RAIL) {
       own.run %= RAIL;
-      if (v > 0.6) { const g = (inside ? 0.07 : 0.10) * clamp(v / 7, 0.25, 1), wb = (kind === 0 ? 2.0 : 1.98) / v, tc = (kind === 2 ? 10.26 : 10.4) / v;
+      if (v > 0.6) { const g = (inside ? 0.26 : 0.24) * clamp(v / 7, 0.35, 1), wb      // (0.1.98: the clack of the joints is what should stand out)
+        = (kind === 0 ? 2.0 : 1.98) / v, tc = (kind === 2 ? 10.26 : 10.4) / v;
         click(ownBus, g, now); click(ownBus, g * 0.9, now + wb); click(ownBus, g * 0.6, now + tc); click(ownBus, g * 0.55, now + tc + wb); }
     }
     // brakes: air let into or out of the cylinders, shoes grinding on the wheels, and the squeal of the last few yards
