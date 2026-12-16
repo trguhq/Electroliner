@@ -722,8 +722,8 @@ int main(int argc, char** argv) {
             char name[64]; double v[5]; int used = 0;
             if (sscanf(q, "%63[^,],%lf,%lf,%lf,%lf,%lf%n", name, v, v + 1, v + 2, v + 3, v + 4, &used) < 6) break;
             sim_other_trains(false); sim_consist(0); sim_consist_cta(0);
-            sim_configure(0, 3, 1950, 157, (getenv("SPOTS_HOUR") ? atof(getenv("SPOTS_HOUR")) : 10) * 3600, 1);
-            s.train.s = v[0]; s.train.dir = 1; s.camCustom = false; s.camera = CAM_CAB; world_update(s.world, v[0], 0);
+            if (getenv("CABSOUTH")) sim_configure(13, 0, 1950, 157, 10 * 3600, 1); else sim_configure(0, 3, 1950, 157, (getenv("SPOTS_HOUR") ? atof(getenv("SPOTS_HOUR")) : 10) * 3600, 1);      /* CABSOUTH: a southbound train (through the Loop by Wells and Van Buren Streets) */
+            s.train.s = v[0]; s.train.dir = getenv("CABSOUTH") ? -1 : 1; s.camCustom = false; s.camera = CAM_CAB; world_update(s.world, v[0], 0);
             sim_step(0.001); s.train.v = v[3] * 0.44704; s.train.lever = v[4]; sim_look(v[1] * 3.14159265 / 180, v[2] * 3.14159265 / 180);
             sim_draw(W, H);
             char path[512]; snprintf(path, sizeof path, "%s/%s.png", dir, name);

@@ -31003,7 +31003,7 @@ osm_way,lat,lon,year_built,assessor_class,type,levels,area_m2,confidence,status,
 158622322,41.948664,-87.658209,1893,212,flat,3,270,4,kept,record+air-photo+outline-today+record-type
 158622330,41.901824,-87.635837,,EX,civic,2,1438,0,"dropped: no year, not on the 1938 air photograph",
 158977040,41.928670,-87.653520,,318,apartment,1,132,1,"stand-in: built 2015 by the record, but a roof of this outline is on the 1938 air photograph",air-photo+outline-today+invented
-158977044,41.926104,-87.653263,,EX,civic,2,1460,2,kept,district+outline-today+record-type
+158977044,41.926104,-87.653263,,EX,civic,2,1461,2,kept,district+outline-today+record-type
 158977049,41.974262,-87.659256,1979,597,store,6,3239,0,dropped: built 1979,
 158977066,41.912552,-87.651371,1995,522,store,1,444,0,dropped: built 1995,
 158977070,41.963276,-87.658540,,,industrial,1,7922,0,"dropped: no year, not on the 1938 air photograph",
@@ -56055,7 +56055,7 @@ osm_way,lat,lon,year_built,assessor_class,type,levels,area_m2,confidence,status,
 210382181,41.967061,-87.655918,,299,apartment,3,144,1,"stand-in: built 1992 by the record, but a roof of this outline is on the 1938 air photograph",air-photo+outline-today+invented
 210382182,41.966967,-87.656474,,EX,civic,2,149,2,"kept: no year, a roof of this outline is on the 1938 air photograph",air-photo+outline-today+record-type
 210382183,41.966971,-87.655245,1900,212,flat,3,661,4,kept,record+outline-today+record-type
-210382184,41.966582,-87.658649,1908,517,store,1,840,3,kept,record+air-photo+outline-today+record-type
+210382184,41.966582,-87.658649,1908,517,store,1,839,3,kept,record+air-photo+outline-today+record-type
 210382185,41.966879,-87.658082,1901,517,store,2,143,3,kept,record+air-photo+outline-today+record-type
 210382186,41.967064,-87.655730,,299,apartment,3,148,1,"stand-in: built 1992 by the record, but a roof of this outline is on the 1938 air photograph",air-photo+outline-today+invented
 210382187,41.967028,-87.660813,,299,apartment,4,285,1,"stand-in: built 1997 by the record, but a roof of this outline is on the 1938 air photograph",air-photo+outline-today+invented
@@ -75639,6 +75639,7 @@ osm_way,lat,lon,year_built,assessor_class,type,levels,area_m2,confidence,status,
 658894617,42.606891,-87.841644,1950,203,house,2,98,4,kept,record+outline-today+record-type
 658894618,42.604847,-87.833807,1956,203,garage,1,49,0,dropped: built 1956,
 658894620,42.603928,-87.836298,1942,203,house,2,104,4,kept,record+outline-today+record-type
+658895952,42.603480,-87.826691,,,garage,1,38,2,"kept, undated: district urban by 1920",district+outline-today
 658895954,42.600585,-87.832025,1927,203,house,2,239,3,kept,record+outline-today+record-type
 658895955,42.602166,-87.831773,1953,203,house,1,63,0,dropped: built 1953,
 658895956,42.602892,-87.828324,1950,203,house,1,85,4,kept,record+outline-today+record-type
@@ -110166,6 +110167,7 @@ osm_way,lat,lon,year_built,assessor_class,type,levels,area_m2,confidence,status,
 668756998,42.700718,-87.833015,,,house,2,192,0,dropped: district became urban by 1963,
 668756999,42.702163,-87.832436,,,house,2,76,2,"kept, undated: district urban by 1950",district+outline-today
 668757001,42.703418,-87.834272,,,house,2,137,2,"kept, undated: district urban by 1950",district+outline-today
+668757002,42.697706,-87.832997,,,house,2,205,0,dropped: district became urban by 1963,
 668757004,42.703804,-87.833986,,,house,2,75,2,"kept, undated: district urban by 1950",district+outline-today
 668757006,42.700717,-87.832463,,,house,2,152,0,dropped: district became urban by 1963,
 668757008,42.703448,-87.833082,,,house,2,131,2,"kept, undated: district urban by 1950",district+outline-today
@@ -121770,6 +121772,7 @@ osm_way,lat,lon,year_built,assessor_class,type,levels,area_m2,confidence,status,
 675205875,42.547859,-87.831422,1961,203,house,1,116,0,dropped: built 1961,
 675205877,42.548374,-87.827313,,,garage,1,48,0,dropped: district became urban by 1963,
 675205878,42.548900,-87.828006,,,house,2,118,0,dropped: district became urban by 1963,
+675205882,42.549002,-87.830614,1961,203,house,1,121,0,dropped: built 1961,
 675205884,42.548362,-87.828531,,,house,2,91,0,dropped: district became urban by 1963,
 675205887,42.551053,-87.834290,1960,203,garage,1,46,0,dropped: built 1960,
 675205891,42.547595,-87.833651,1968,203,garage,1,38,0,dropped: built 1968,
@@ -136134,6 +136137,7 @@ osm_way,lat,lon,year_built,assessor_class,type,levels,area_m2,confidence,status,
 676586649,42.573324,-87.824854,,,house,2,123,2,"kept, undated: district urban by 1940",district+outline-today
 676586722,42.575776,-87.824252,,,garage,1,26,2,"kept, undated: district urban by 1900",district+outline-today
 676586743,42.575696,-87.824741,,,house,2,77,2,"kept, undated: district urban by 1900",district+outline-today
+676586745,42.575906,-87.824601,,,house,2,63,2,"kept, undated: district urban by 1900",district+outline-today
 676586754,42.575724,-87.825556,,,garage,1,44,2,"kept, undated: district urban by 1900",district+outline-today
 676586763,42.573471,-87.824591,,,garage,1,41,2,"kept, undated: district urban by 1940",district+outline-today
 676586764,42.575603,-87.824227,,,garage,1,24,2,"kept, undated: district urban by 1900",district+outline-today

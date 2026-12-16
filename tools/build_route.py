@@ -436,6 +436,29 @@ def main():
     P = P.astype(float).copy()
     iw_ = int(np.argmin(np.linalg.norm(P - np.array(enu(42.49315, -87.84499)), axis=1)))      # the state line: north of it the line has been set by the bank, and is not pulled far off it
     straighten(0, nsouth - 1, 0.6); straighten(nsouth, iw_, 2.5); straighten(iw_, len(P) - 1, 0.8)
+    # Wells Street from Tower 18 over the river to the curve at the Merchandise Mart (6.43 to 6.65 mi) is one straight.
+    # The map has the two tracks swing apart across the Wells Street bridge, ours by nearly 3 m and the other the other
+    # way, to 7.3 m between them, and close again: seen from the cab as a bulge. The owner: straight ahead, no space
+    # between the tracks. The nodes between the two curves are laid on the chord between them (they lay up to 1.8 m off).
+    _w0 = int(np.argmin(np.linalg.norm(P - np.array(enu(41.886144, -87.633936)), axis=1))); _w1 = int(np.argmin(np.linalg.norm(P - np.array(enu(41.889204, -87.634001)), axis=1)))
+    # It is the same straight as the Wells Street tracks south of Tower 18 (the southbound line and the track beside it,
+    # which run on from ours): laid on the chord between its own end nodes it stood a quarter of a degree off their line,
+    # 1.5 m in 320 m. So the nodes are laid on a line through the first of them in the direction of the map's Wells
+    # Street track between Van Buren and Lake Streets.
+    # (read straight from the map's ways: every point of the elevated tracks in Wells Street between those streets, both
+    # tracks together. Not through south_chain and loop_path: calling those here changed what the southbound track was
+    # later taken to be, and with it the tracks' distance apart all down the South Side.)
+    _Aw = []
+    for _d in LOOP_DIRS:
+        for _e in json.load(open(os.path.join(_d, 'osm_rail.json')))['elements']:
+            _t = _e.get('tags', {})
+            if _e['type'] == 'way' and _t.get('railway') == 'subway' and _t.get('tunnel') in (None, 'no') and not _t.get('service'):
+                _Aw += [enu(g_['lat'], g_['lon']) for g_ in _e['geometry'] if 41.8776 < g_['lat'] < 41.8851 and -87.6347 < g_['lon'] < -87.6331]
+    _Aw = np.unique(np.round(np.array(_Aw), 2), axis=0); _uw = np.linalg.svd(_Aw - _Aw.mean(0))[2][0]
+    if _uw[1] < 0: _uw = -_uw                                              # northwards
+    _pw = P[_w0:_w1 + 1].copy()
+    for _k in range(_w0 + 1, _w1 + 1): P[_k] = P[_w0] + _uw * float((P[_k] - P[_w0]) @ _uw)
+    print('Wells Street, Tower 18 to the Merchandise Mart: %d nodes over %.0f m laid straight on the line of Wells Street (%d of the map\'s points; moved by up to %.2f m)' % (_w1 - _w0 + 1, np.linalg.norm(P[_w1] - P[_w0]), len(_Aw), np.linalg.norm(P[_w0:_w1 + 1] - _pw, axis=1).max()))
     # centripetal Catmull-Rom through the map nodes, sampled densely
     def cr(p0, p1, p2, p3, n):
         def tj(ti, pa, pb): return ti + max(np.linalg.norm(pb - pa), 1e-6) ** 0.5
@@ -710,6 +733,14 @@ def main():
     for col in range(3):
         v = trk[:, col]; ok = (v < ABSENT) & isouth
         if ok.any(): v[isouth] = np.interp(np.nonzero(isouth)[0], np.nonzero(ok)[0], v[ok])
+        # (The map's track 1 is first found square across from ours on the Wells Street bridge, north of the Loop; south
+        # of that the distance was simply carried on from the first station that has one. That station's distance was the
+        # 7.3 m of the tracks' swing apart over the bridge, so 7.3 m is what the southbound track has stood from ours all
+        # down the South Side, and the incline at 17th Street, the South Side's other tracks and the CTA's courses are
+        # laid out on it. The bridge's swing is gone (0.2.25); the South Side keeps the 7.3 m. ASSUMED there, as before.)
+        if col == 2 and ok.any():
+            _f1 = int(np.nonzero(ok)[0][0]); v[:_f1] = -7.2985
+            print('track 1 is first on the map at s = %.0f; south of it the southbound track is kept %.2f m from ours' % (S[_f1], 7.2985))
         kk = np.exp(-0.5 * (np.arange(-6, 7) * STEP / 10.0) ** 2); kk /= kk.sum()
         sm = np.convolve(np.concatenate([np.full(6, v[0]), v[isouth], np.full(6, v[isouth][-1])]), kk, 'valid')
         v[isouth] = sm
@@ -854,6 +885,16 @@ def main():
         _w = max(0.0, min(1.0, (i - (_k12 - 12)) / 8.0, ((_k12 + 30) - i) / 8.0)); _w = _w * _w * (3 - 2 * _w)
         sb[i] += (_D12 - sb[i]) * _w
         if trk[i, 2] < ABSENT: trk[i, 2] += (_D12 - trk[i, 2]) * _w
+    # ... and across the Wells Street bridge the track beside ours keeps its distance: from 4.0 m north of Tower 18 in a
+    # straight line to what it is at the Merchandise Mart, 300 m on (it had gone out to 7.3 m over the river and back).
+    # (0.2.25: at one distance all the way, the distance it has where the southbound line leaves it at Tower 18, so that it
+    # is the same straight line as that line down Wells Street; it comes back to the map's distance over the 40 m beyond,
+    # in the curve at the Merchandise Mart.)
+    _ka = int(kA[a1]); _kb = _ka + 64; _va = float(sb[_ka]); _vb = _va; _mx = float(np.abs(sb[_ka:_kb + 1]).max()); _sb0 = sb.copy()
+    for i in range(_ka, _kb + 9):
+        _w = 1.0 if i <= _kb else 1 - (i - _kb) / 8.0; _w = _w * _w * (3 - 2 * _w); _v = _sb0[i] + (_va - _sb0[i]) * _w; sb[i] = _v
+        if trk[i, 2] < ABSENT: trk[i, 2] = _v
+    print('Wells Street bridge: the track beside ours held from %.2f to %.2f m over s = %.0f to %.0f (it stood up to %.2f m off)' % (_va, _vb, S[_ka], S[_kb], _mx))
     ALT_S0, ALT_S1 = float(S[kA[a0]]), float(S[kA[a1]])
     alt = A[a0:a1 + 1].copy()
     for end, i in ((0, kA[a0]), (-1, kA[a1])):                        # ease its ends onto the southbound track beside our line
@@ -903,6 +944,29 @@ def main():
         _tail[_m] += (_c1 + _d1 * float((_tail[_m] - _c1) @ _d1) - _tail[_m]) * _w
     print('Tower 12: southbound curve of %.1f m radius, turning %.1f degrees; it leaves the Wabash track %.1f m north of s = %.0f and the Van Buren track %.1f m from the tracks\' crossing; the track beside ours held at %.2f m; the old line lay up to %.2f m off' % (_R12, math.degrees(math.pi - _phi), (_iA - _k12) * STEP, S[_k12], _T, _D12, max(np.linalg.norm(alt[:_jb, None, :] - np.vstack([_south, _arc])[None, :, :], axis=2).min(1).max(), 0)))
     alt = np.vstack([_south, _arc[:-1], _tail])
+    # ---- Tower 8 (Wells and Van Buren Streets, 5.8 mi) ----
+    # The same for the corner where the line turns out of Wells Street into Van Buren Street: one curve, tangent to the
+    # Wells Street line and to the Van Buren track's line east of the corner. It is the outer of the two curves there,
+    # 34 m radius; the track inside it turns on 30 m (tools/build_branches.py).
+    _pW = alt[-1].copy(); _dW = alt[-1] - alt[-300]; _dW /= np.linalg.norm(_dW); _nW = np.array([-_dW[1], _dW[0]])
+    _jc = int(np.nonzero(np.abs((alt - _pW) @ _nW) > 0.5)[0][-1])
+    _ds = np.linalg.norm(alt - alt[_jc], axis=1); _sv = np.nonzero((_ds > 55) & (_ds < 125) & (np.arange(len(alt)) < _jc))[0]
+    _cV = alt[_sv].mean(0); _dV = np.linalg.svd(alt[_sv] - _cV)[2][0]
+    if _dV @ (_cV - alt[_jc]) < 0: _dV = -_dV                             # along Van Buren Street, eastwards from the corner
+    _ab = np.linalg.solve(np.array([[_dW[0], -_dV[0]], [_dW[1], -_dV[1]]]), _cV - _pW); _I8 = _pW + _dW * _ab[0]
+    _ph8 = math.acos(float(np.clip(_dW @ _dV, -1, 1))); _R8 = 34.0; _T8 = _R8 / math.tan(_ph8 / 2)
+    _b8 = _dW + _dV; _b8 /= np.linalg.norm(_b8); _C8 = _I8 + _b8 * (_R8 / math.sin(_ph8 / 2)); _qa = _I8 + _dV * _T8; _qb = _I8 + _dW * _T8
+    _a0 = math.atan2(_qa[1] - _C8[1], _qa[0] - _C8[0]); _a1 = math.atan2(_qb[1] - _C8[1], _qb[0] - _C8[0]); _da = (_a1 - _a0 + math.pi) % (2 * math.pi) - math.pi
+    _na = int(abs(_da) * _R8) + 1
+    _arc8 = np.array([_C8 + _R8 * np.array([math.cos(_a0 + _da * j / _na), math.sin(_a0 + _da * j / _na)]) for j in range(_na + 1)])
+    _iA = int(np.nonzero(((alt - _I8) @ _dV > _T8) & (np.arange(len(alt)) < _jc))[0][-1]); _iB = _jc - 80 + int(np.argmax((alt[_jc - 80:] - _I8) @ _dW > _T8))
+    _head = alt[:_iA + 1].copy(); _tl8 = alt[_iB:].copy(); _old8 = alt[_iA:_iB + 1].copy()
+    for _m in range(min(45, len(_head))):
+        _w = 1 - max(0.0, _m - 20) / 25.0; _w = _w * _w * (3 - 2 * _w); _k = len(_head) - 1 - _m
+        _head[_k] += (_cV + _dV * float((_head[_k] - _cV) @ _dV) - _head[_k]) * _w
+    for _m in range(min(80, len(_tl8))): _tl8[_m] = _pW + _dW * float((_tl8[_m] - _pW) @ _dW)
+    print('Tower 8: southbound curve of %.1f m radius, turning %.1f degrees, %.1f m from the tracks\' crossing each way; the old line lay up to %.2f m off' % (_R8, math.degrees(math.pi - _ph8), _T8, np.linalg.norm(_old8[:, None, :] - _arc8[None, :, :], axis=2).min(1).max()))
+    alt = np.vstack([_head, _arc8[1:-1], _tl8])
     sal = np.concatenate([[0], np.cumsum(np.linalg.norm(np.diff(alt, axis=0), axis=1))])
     NALT = int((ALT_S1 - ALT_S0) / STEP) + 1
     tt = np.linspace(0, sal[-1], NALT); alt = np.stack([np.interp(tt, sal, alt[:, 0]), np.interp(tt, sal, alt[:, 1])], axis=1)

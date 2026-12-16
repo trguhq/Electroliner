@@ -2318,3 +2318,50 @@ platform's end out of the cross street; traffic on the longer street (South 5th)
   Wabash through Tower 12 and round by Tower 18, southbound down Wells and round the new curve
   (`make segment FROM=0 TO=13`): 98,983 checks, 0 failed. Both junctions rendered from the cab and from above,
   and Tower 12 drawn in plan before and after. Not driven by hand.
+
+## The Loop's junctions gone over together (0.2.25)
+
+The owner, driving southbound round the Loop on 0.2.24, found each junction still wrong from the cab (5.45, 5.81,
+6.41, 6.61 mi) and asked for all of them to be put right before anything more was published. What 0.2.24 had
+changed was real (the published program was rebuilt from its sources and compared: identical) but not enough.
+
+- **Wells Street over the river (6.61 mi).** 0.2.24 left our track north of Tower 18 as the map has it, taking
+  the tracks' spread across the Wells Street bridge (7.3 m between them, ours 3 m aside) for real. The owner: no
+  bulge, straight ahead. Our track from the end of the Tower 18 curve to the Merchandise Mart curve is laid on
+  the line of Wells Street itself (the direction of the map's Wells Street track between Van Buren and Lake;
+  the nodes moved by up to 2.9 m), and the track beside it keeps the 3.9 m it has at Tower 18 all the way.
+  ASSUMED straight: no source was consulted for the bridge.
+- **Wells Street through Tower 18 (6.41 mi).** Three faults in what was drawn beside and along the southbound
+  line: the map's own copy of the west track lay on top of the southbound line, a quarter of a metre to either
+  side of it once that line had been straightened (doubled rails); the east track wandered 0.3 m; and its last
+  55 m swung 2 m out and back to meet our track while ours was still curving. Now (`tools/build_branches.py`):
+  every stretch of track that is a copy of the southbound line (within a metre of it on the whole) is put on it,
+  round its curves too; the east track is one line parallel to it at 3.90 m from the Van Buren curve to where
+  our own track comes onto that line; the crossovers between them move with them. Measured: west track within
+  2 cm of the line for 927 m, east track 3.90 to 3.91 m from it.
+- **Tower 8, Wells and Van Buren (5.81 mi).** The southbound line's curve is one arc of 34 m (it was the map's
+  line smoothed, up to 1.4 m off that); the track inside it turns on 30 m; the two Van Buren tracks run straight
+  across the junction on two lines 4.0 m apart; the curve the other way, to the Metropolitan's tracks west of
+  the junction, is a 30 m arc leaving the Wells Street track at the same point as the inner curve. The streets
+  meet at 90.0 degrees. Only the connections that were drawn before are drawn (one curve westwards): no track
+  plan of Tower 8 was consulted, and none was added to make it symmetrical.
+- **Tower 12 (5.45 mi).** The four crossovers the map has in the junction's approaches are left out, as those
+  beside Tower 18 already were: from the cab the one in Van Buren Street cut across the track just where the
+  curves begin, and read as the junction being wrong. Whether they were there in 1950 is not known.
+- **Found on the way: where the South Side's 7.3 m came from.** With the bridge straightened, the CTA's South Side
+  southbound service could no longer be routed (9 services where there were 10). The map's track 1 is first
+  found square across from ours at s = 10,555, on the Wells Street bridge; south of that the builder carried
+  the first distance it had all the way to s = 0. That first distance was the 7.3 m of the bulge. So the
+  southbound track has stood 7.3 m from ours all down the South Side because of the Wells Street bridge, and
+  the 17th Street incline, the South Side's other tracks and the CTA's courses are laid out on it. The South
+  Side is pinned to 7.30 m explicitly now (`tools/build_route.py`), so nothing south of the Loop moved: the
+  spacing differs from 0.2.24's only between s = 10,320 and 10,715. ASSUMED there, as it always was.
+  (An earlier try at reading the Wells Street direction through `south_chain` and `loop_path` was dropped for
+  a direct reading of the map's ways.)
+- **Checks (0.2.25).** All ten CTA services find their courses. Quick tests 242,313/0. Roosevelt Road to Belmont
+  Avenue driven both ways (`make segment FROM=0 TO=13`): 98,983 checks, 0 failed. Measured: the southbound line
+  within 2 cm of one straight for 990 m down Wells Street; the track beside ours north of Tower 18 at 3.93 m
+  from s = 10,360 to 10,680. Plans drawn of the three junctions; cab views rendered southbound at 6.61, 6.41,
+  5.81 and 5.45 mi with the new `CABSOUTH=1` option of `CABVIEW` (its camera stands some 30 m from where the
+  game's does at the same reading, so the places are near, not exact). The published 0.2.24 program was rebuilt
+  from its sources in a separate checkout and found identical, byte for byte. Not driven by hand.
