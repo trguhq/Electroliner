@@ -144,6 +144,13 @@ const VQ = '?v=' + (new URL(document.currentScript.src).searchParams.get('v') ||
   ];
   const ALLSTOPS = maps.route.stations;
   let STATIONS = [], ST = [];                           // names, and the stops themselves, for the train chosen
+  // A phone or tablet: the page may be turned on its side and the menu scaled (see "phones and tablets" below), so a
+  // pointer's place in an element is worked out from that, not read straight off the screen.
+  const touchy = matchMedia('(pointer: coarse)').matches || navigator.maxTouchPoints > 0;
+  let turned = false, mscale = 1;
+  const toStage = (X, Y) => turned ? [Y, innerWidth - X] : [X, Y];
+  const elPos = (e, el) => { const r = el.getBoundingClientRect(), [px, py] = toStage(e.clientX, e.clientY), [lx, ly] = turned ? [r.top, innerWidth - r.right] : [r.left, r.top]; return [(px - lx) / mscale, (py - ly) / mscale]; };
+  const elDelta = (dx, dy) => { if (turned) [dx, dy] = [dy, -dx]; return [dx / mscale, dy / mscale]; };
   const menu = { open: true, from: -1, to: -1, whole: true, hit: [], hover: -1, train: null, kind: TRAINS[0] };
   $('ver').textContent = 'version ' + version + ' · the track built runs ' + ALLSTOPS[0].name + ' to ' + ALLSTOPS[ALLSTOPS.length - 1].name;
   for (const id of ['from', 'to']) {
@@ -262,6 +269,9 @@ const VQ = '?v=' + (new URL(document.currentScript.src).searchParams.get('v') ||
     // the simulator numbers stations for each kind of train: the Electroliner's, a coach train's (with the
     // locals), a CTA train's (every station, the 'L' ones too; it runs only as far as Howard Street)
     ST = ALLSTOPS.filter((s) => kind.id === 'cta' || (!s.l && (kind.id !== 'electroliner' || !s.local))); STATIONS = ST.map((s) => s.name);
+    // On a phone or tablet the whole run is chosen to begin with, so that Start is live at once (it stood grey until
+    // two stations had been picked, which is fiddly with a finger); either end can still be changed.
+    if (touchy && ST.length > 1) { menu.from = 0; menu.to = ST.length - 1; menu.whole = false; }
     const howardS = (ALLSTOPS.find((s) => s.name === 'Howard Street') || { s: 1e9 }).s;
     for (const id of ['from', 'to']) $(id).innerHTML = '<option value="-1">— choose on the map or here —</option>' + STATIONS.map((n, i) => (kind.id === 'cta' && ST[i].s > howardS + 100 ? '' : `<option value="${i}">${n}</option>`)).join('');
     SCHED = timetable.trains.concat(kind.id === 'cta' ? ctaTrains() : []).filter((tr) => kind.kinds.includes(tr.kind || 'electroliner')).map((tr) => {
@@ -398,7 +408,7 @@ const VQ = '?v=' + (new URL(document.currentScript.src).searchParams.get('v') ||
   };
   $('runmapc').addEventListener('wheel', (e) => {
     e.preventDefault();
-    const r = $('runmapc').getBoundingClientRect(), px = e.clientX - r.left - r.width / 2, py = e.clientY - r.top - r.height / 2;
+    const [ex, ey] = elPos(e, $('runmapc')), px = ex - $('runmapc').clientWidth / 2, py = ey - $('runmapc').clientHeight / 2;
     const k2 = Math.max(0.15, Math.min(8, rmap.k * Math.exp(-e.deltaY * 0.0015)));
     rmap.cx += px / rmap.k - px / k2; rmap.cy += py / rmap.k - py / k2; rmap.k = k2;      // the point under the pointer stays put
     drawRunMap();
@@ -406,7 +416,8 @@ const VQ = '?v=' + (new URL(document.currentScript.src).searchParams.get('v') ||
   $('runmapc').addEventListener('pointerdown', (e) => { rmap.drag = [e.clientX, e.clientY]; $('runmapc').setPointerCapture(e.pointerId); });
   $('runmapc').addEventListener('pointermove', (e) => {
     if (!rmap.drag) return;
-    rmap.cx -= (e.clientX - rmap.drag[0]) / rmap.k; rmap.cy -= (e.clientY - rmap.drag[1]) / rmap.k; rmap.drag = [e.clientX, e.clientY];
+    const [ddx, ddy] = elDelta(e.clientX - rmap.drag[0], e.clientY - rmap.drag[1]);
+    rmap.cx -= ddx / rmap.k; rmap.cy -= ddy / rmap.k; rmap.drag = [e.clientX, e.clientY];
     drawRunMap();
   });
   $('runmapc').addEventListener('pointerup', () => { rmap.drag = null; });
@@ -436,8 +447,8 @@ const VQ = '?v=' + (new URL(document.currentScript.src).searchParams.get('v') ||
   };
   $('date').onchange = $('time').onchange = refresh;
   $('whole').onclick = () => { menu.whole = !menu.whole; refresh(); };
-  const mapPos = (e) => { const r = $('map').getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top]; };
-  const hitAt = (e) => { const [x, y] = mapPos(e); let best = -1, bd = 15 * 15; for (const p of menu.hit) { const d = (p.x - x) ** 2 + (p.y - y) ** 2; if (d < bd) { bd = d; best = p.i; } } return best; };
+  const mapPos = (e) => elPos(e, $('map'));
+  const hitAt = (e) => { const [x, y] = mapPos(e); const reach = touchy ? 26 / mscale : 15; let best = -1, bd = reach * reach; for (const p of menu.hit) { const d = (p.x - x) ** 2 + (p.y - y) ** 2; if (d < bd) { bd = d; best = p.i; } } return best; };
   $('map').onmousemove = (e) => { const i = hitAt(e); if (i !== menu.hover) { menu.hover = i; $('map').style.cursor = i >= 0 ? 'pointer' : 'default'; drawMap(); } };
   $('map').onclick = (e) => {
     const i = hitAt(e);
@@ -480,11 +491,16 @@ const VQ = '?v=' + (new URL(document.currentScript.src).searchParams.get('v') ||
   // A control pad of icons stands in for the keys (each button sends its key, so everything else is as on a keyboard), a
   // finger on the picture turns the view, and a phone held upright has the whole page turned on its side: the picture is
   // always wider than it is tall, and the user turns the phone.
-  const touchy = matchMedia('(pointer: coarse)').matches || navigator.maxTouchPoints > 0;
-  const stage = $('stage'); let turned = false;
+  const stage = $('stage');
   const layout = () => {
     turned = touchy && innerHeight > innerWidth * 1.05;
     stage.style.cssText = turned ? `inset:auto;left:0;top:0;width:${innerHeight}px;height:${innerWidth}px;transform-origin:0 0;transform:translateX(${innerWidth}px) rotate(90deg)` : '';
+    // The menu is always laid out as on a desktop, side by side (trains, timetable, map): drawn at least 1040 px wide and
+    // 560 high and scaled down to the screen's long side, never stacked for a narrow screen.
+    const W = turned ? innerHeight : innerWidth, H = turned ? innerWidth : innerHeight;
+    mscale = touchy ? Math.min(1, W / 1040, H / 560) : 1;
+    $('menu').style.cssText = mscale < 1 ? `inset:auto;left:0;top:0;width:${W / mscale}px;height:${H / mscale}px;transform-origin:0 0;transform:scale(${mscale})` : '';
+    if (menu.open) refresh();                       // the maps are drawn to the menu's new size
   };
   if (touchy) {
     document.body.classList.add('touch'); layout();

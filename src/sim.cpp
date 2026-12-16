@@ -670,9 +670,9 @@ static const Zone ZONES[] = {
     {-16650, 15, 15},       // round the Loop (ASSUMED: no figure found)
     { -6500, 35, 45},       // to Wilson Avenue: series running still
     {  -100, 45, 45},       // Wilson Avenue to Howard Street: 45 mph
-    {118200,  0,  0},       // Howard Street to Oklahoma Avenue, Milwaukee: no restriction but at the places below
-    {119250, 30, 30},       // Oklahoma Avenue to Harrison Avenue. From the schedule: trains passed Austin, Oklahoma and Harrison a minute apart (1.4 miles in two minutes), so not at the yard limits' 15 mph
-    {123400, 25, 25},       // in the streets of Milwaukee: "series only on the street" (ASSUMED to mean about 25 mph: the Electroliner was given 13 minutes for 2.8 miles with three stops; one was logged at 40 downhill)
+    {118240,  0,  0},       // Howard Street to Oklahoma Avenue, Milwaukee: no restriction but at the places below
+    {119290, 30, 30},       // Oklahoma Avenue to Harrison Avenue. From the schedule: trains passed Austin, Oklahoma and Harrison a minute apart (1.4 miles in two minutes), so not at the yard limits' 15 mph
+    {123440, 25, 25},       // in the streets of Milwaukee: "series only on the street" (ASSUMED to mean about 25 mph: the Electroliner was given 13 minutes for 2.8 miles with three stops; one was logged at 40 downhill)
     {   1e9, 10, 10},       // into the terminal: 4 mph over its switches (taken as 10 for the last 300 m)
 };
 struct Spot { double a, b; float north, south; };          // from, to (m beyond Howard); mph northbound and southbound, 0 none
@@ -681,14 +681,14 @@ static const Spot SPOTS[] = {
     {  7420,   7870,  0, 40},       // Dempster Street to Niles Center Road, southbound only
     { 33770,  33970, 40, 40},       // Tower KO: the Chicago & North Western's crossing
     { 35870,  37820, 30, 30},       // South Upton Junction to Lake Bluff
-    { 41620,  41920, 15, 15},       // North Chicago Junction
-    { 46510,  46710, 10, 10},       // Edison Court, Waukegan, across Washington Street: 10 mph in December 1950 (20 by 1956)
-    { 71000,  71150, 40, 40},       // Kenosha: the Chicago & North Western's crossing (40 in 1950, 50 for passenger trains by 1956)
-    { 85630,  85770, 50, 50},       // Racine: the Milwaukee Road's crossing
-    { 86890,  86990, 20, 20},       // Racine: across Lindermann Avenue
-    {104760, 104900, 50, 50},       // Ryan: the Chicago & North Western's crossing
-    {117170, 117370, 30, 20},       // Austin
-    {118100, 118250, 15, 30},       // Oklahoma: northbound at restricted speed onto the double track, southbound 30
+    { 41710,  42110, 15, 15},       // North Chicago Junction: through the switches and both curves (0.2.5: the line is laid on its true curves here, and is 40 m longer from here north)
+    { 46550,  46750, 10, 10},       // Edison Court, Waukegan, across Washington Street: 10 mph in December 1950 (20 by 1956)
+    { 71040,  71190, 40, 40},       // Kenosha: the Chicago & North Western's crossing (40 in 1950, 50 for passenger trains by 1956)
+    { 85670,  85810, 50, 50},       // Racine: the Milwaukee Road's crossing
+    { 86930,  87030, 20, 20},       // Racine: across Lindermann Avenue
+    {104800, 104940, 50, 50},       // Ryan: the Chicago & North Western's crossing
+    {117210, 117410, 30, 20},       // Austin
+    {118140, 118290, 15, 30},       // Oklahoma: northbound at restricted speed onto the double track, southbound 30
 };
 static double zone_limit(double s, int dir) {
     double d = s - ROUTE_HOWARD; int k = 0;

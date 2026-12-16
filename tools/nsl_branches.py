@@ -98,7 +98,11 @@ def add(runs, env):
         # ... and the East Line straight on from our track to its own mapped place nc['ahead'] metres on, past where the map has the junction
         m_ = thr[way]; am_, _ = ours.locate(m_)
         P0, i0, e_, _ = leave_at(m_, am_, near, s_star, lat_to)
-        lead = P0[None, :] + (m_[i0] - P0)[None, :] * np.linspace(0, 1, max(3, int(nc['ahead'] / 6.0)))[:-1, None]
+        # (0.2.5: with our line on its true curves the East Line no longer lies straight ahead of our track at the junction:
+        # it leaves along our track and curves to its own mapped line, a cubic from one heading to the other.)
+        t0_ = np.asarray(ours.t[int(s_star)], float); t1_ = m_[min(i0 + 2, len(m_) - 1)] - m_[max(i0 - 2, 0)]; t1_ = t1_ / np.linalg.norm(t1_)
+        L_ = float(np.linalg.norm(m_[i0] - P0)); u_ = np.linspace(0, 1, max(3, int(nc['ahead'] / 6.0)))[:-1, None]
+        lead = (2 * u_**3 - 3 * u_**2 + 1) * P0[None, :] + (u_**3 - 2 * u_**2 + u_) * L_ * t0_[None, :] + (-2 * u_**3 + 3 * u_**2) * m_[i0][None, :] + (u_**3 - u_**2) * L_ * t1_[None, :]
         east = np.vstack([lead, m_[i0:]])
         sm = _smooth_line(east, 50, PITCH); keep_ = int(30 / PITCH)                         # eased where the straight meets the mapped line; its first 30 m left dead straight off our track
         T['east_' + way] = np.vstack([_resample(east, PITCH)[:keep_], sm[keep_:]]); joined['east_' + way] = (True, False)
@@ -350,6 +354,7 @@ def finish(runs, env):
     print('branch runs: %d' % len(rows))
     # ---- platforms ----
     plats = []
+    _sr = np.arange(58000.0, 73000.0, 2.0); ours_pts = ours.at(_sr, np.zeros(len(_sr))); sb_pts = ours.at(_sr, np.full(len(_sr), sb))      # our own two tracks, where these lines run near them
     for x in D['stations']['list']:
         c0 = np.array(proj(*x['at'])); keys = {'through': ['shore_with', 'shore_against', 'east_with', 'east_against'], 'branch_west': ['branch_with', 'branch_against'], 'branch_single': ['single']}[x['line']]
         near = []
@@ -358,14 +363,41 @@ def finish(runs, env):
             if d_.min() < 40: near.append((k_, int(d_.argmin())))
         mid = np.mean([T[k_][i_] for k_, i_ in near], axis=0) if near else c0
         for k_, i_ in near:
-            t_ = T[k_]; i0 = max(i_ - 2, 0); i1 = min(i_ + 2, len(t_) - 1); d_ = t_[i1] - t_[i0]; d_ /= np.linalg.norm(d_)
-            n_ = np.array([-d_[1], d_[0]]); pt = t_[i_]
-            side = 1.0 if (len(near) == 1 or float((pt - mid) @ n_) > 0) else -1.0        # away from the other track; a single track's on its right as laid (the east side at Lake Bluff)
-            if len(near) == 1 and 'branch platform' in x['name']: side = 1.0 if float(n_[0]) > 0 else -1.0     # east
-            half = 1.5; c_ = pt + n_ * side * (1.6 + half); L_ = x['length'] / 2
+            t_ = T[k_]
+            # No platform, and no station building behind one, stands within reach of another track (ours, or another of
+            # these): where the place given would put it across a turnout, it is moved along its own track, as little as
+            # will clear, and a building that cannot be cleared within 250 m is left out.
+            other_ = cKDTree(np.vstack([T[k2] for k2 in T if k2 != k_] + [ours_pts, sb_pts]))
+            def lay(i_at, with_building):
+                i0 = max(i_at - 2, 0); i1 = min(i_at + 2, len(t_) - 1); d_ = t_[i1] - t_[i0]; d_ /= np.linalg.norm(d_)
+                n_ = np.array([-d_[1], d_[0]]); pt = t_[i_at]
+                side = 1.0 if (len(near) == 1 or float((pt - mid) @ n_) > 0) else -1.0        # away from the other track; a single track's on its right as laid (the east side at Lake Bluff)
+                if len(near) == 1 and 'branch platform' in x['name']: side = 1.0 if float(n_[0]) > 0 else -1.0     # east
+                half = 1.5; c_ = pt + n_ * side * (1.6 + half); L_ = x['length'] / 2
+                u_ = np.arange(-L_, L_ + 0.1, 4.0)[:, None]
+                ok_ = other_.query(c_[None, :] + d_[None, :] * u_)[0].min() > half + 2.0
+                if ok_ and with_building:
+                    bl_ = min(11.0, 2 * L_ * 0.3); bc_ = c_ + d_ * (2 * L_ * 0.72 - L_) + n_ * side * (half + 3.4 + 0.4)
+                    ok_ = other_.query(bc_[None, :] + d_[None, :] * np.arange(-bl_, bl_ + 0.1, 3.0)[:, None])[0].min() > 3.4 + 2.4
+                return ok_, d_, n_, pt, side, half, c_, L_
+            b_side = x.get('building'); want_b = False; moved_ = 0
+            if b_side:
+                _, d0_, n0_, _, side0_, _, _, _ = lay(i_, False); want_b = (b_side == 'east') == (float((n0_ * side0_)[0]) > 0)
+            got = None
+            for wb_ in ((True, False) if want_b else (False,)):
+                for k_try in range(0, int(250 / PITCH) + 1):
+                    for sg_ in ((1, -1) if k_try else (1,)):
+                        i_try = i_ + sg_ * k_try
+                        if i_try < 2 or i_try > len(t_) - 3: continue
+                        r_ = lay(i_try, wb_)
+                        if r_[0]: got = (r_, wb_, sg_ * k_try); break
+                    if got: break
+                if got: break
+            if not got: print('  platform left out (no place clear of the other tracks): %s on %s' % (x['name'], k_)); continue
+            (_, d_, n_, pt, side, half, c_, L_), has_b, moved_ = got
+            if moved_ or (want_b and not has_b): print('  platform of %s on %s: moved %d m along its track to clear the other tracks%s' % (x['name'], k_, moved_ * PITCH, '' if has_b or not want_b else '; no room for its building'))
             dj, jj = dtree.query(pt); fl = 32 | (1 if x.get('shelter') else 0)
-            b_side = x.get('building')
-            if b_side and ((b_side == 'east') == (float((n_ * side)[0]) > 0)): fl |= 64
+            if has_b: fl |= 64
             a0 = c_ - d_ * L_; b0 = c_ + d_ * L_
             # flag 2 / 4: which side is away from the track (the platform's own left is (dz, -dx))
             nl_ = np.array([d_[1], -d_[0]]); fl |= 2 if float((n_ * side) @ nl_) > 0 else 4

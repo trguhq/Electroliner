@@ -62,6 +62,8 @@ window.ElSound = (() => {
       kill() { this.a.kill(); this.b.kill(); this.air.kill(); } };
   }
   const distGain = (d, ref, reach) => Math.pow(ref / (ref + d), 1.25) * clamp((reach - d) / (reach * 0.3), 0, 1);
+  // a crossing's bell, a siren: as loud near by, but dying away faster with distance (they carried half a mile)
+  const farGain = (d, ref, reach, fall) => distGain(d, ref, reach) * Math.exp(-Math.max(d - 25, 0) / fall);
 
   function start() {
     if (ctx) { if (ctx.state === 'suspended') ctx.resume(); return; }
@@ -102,7 +104,8 @@ window.ElSound = (() => {
     own.hum.set(6.1 * v + 34, 0.5, 1 + 3.5 * pw, (inside ? 0.6 : 1) * (0.095 * pw * clamp(v / 1.2 + 0.25, 0, 1) + 0.012 * roll));
     // wheels on rail: a rumble that rises with speed, and a hollow roar on a steel span
     tgt(own.roll.flt.frequency, inside ? 110 + 5 * v : 80 + 5 * v); own.roll.flt.Q.value = 0.2; tgt(own.roll.g.gain, (inside ? 0.105 : 0.26) * Math.pow(v / 30, 1.25) * (1 + 0.9 * steel));      // (0.1.97: inside, a low murmur only)      // (0.1.96: a third of what it was, and duller: it drowned everything)
-    tgt(own.deck.flt.frequency, 95 + 1.2 * v); tgt(own.deck.g.gain, steel * (inside ? 0.12 : 0.3) * clamp(v / 22, 0, 1));
+    // (0.2.5: a little louder on steel, and a fifth of it on ordinary ballasted track too: the hollow rumble of the car on the road)
+    tgt(own.deck.flt.frequency, 78 + 17 * steel + 1.2 * v); tgt(own.deck.g.gain, (steel + 0.2 * (1 - steel)) * (inside ? 0.15 : 0.36) * clamp(v / 22, 0, 1));
     tgt(own.wind.g.gain, 0);                 // (no wind noise: a steady hiss, and unwanted)
     // rail joints under the truck beneath the listener: one knock a joint
     own.run += v * dt;
@@ -148,9 +151,9 @@ window.ElSound = (() => {
         e.horn.set((fl & 1) !== 0, (fl & 8) ? 2 : (fl & 4) ? 0 : 1, dop, g * 0.9);
         if ((fl & 2) && now >= e.at) { e.at = now + 0.46; strike(e.pan, 520 * dop, 1.41, 5, g * 0.6, 0.95, now); }
       } else if (k === 2) {           // a crossing's bell: a gong struck three times a second
-        if (now >= e.at) { e.at = now + 0.31; strike(e.pan, 930 * dop, 1.41, 3.2, 0.7 * distGain(d, 25, 560), 0.34, now); }
+        if (now >= e.at) { e.at = now + 0.31; strike(e.pan, 930 * dop, 1.41, 3.2, 0.7 * farGain(d, 25, 560, 110), 0.34, now); }
       } else if (k === 3) {           // a siren: a rotor wound up and let run down, over and over; a fire engine's is deeper and it rings its bell
-        const fire = a > 1.5, w = 0.5 - 0.5 * Math.cos((now + e.ph) * 2 * Math.PI / (fire ? 7.5 : 5.5)), g = distGain(d, 18, 650);
+        const fire = a > 1.5, w = 0.5 - 0.5 * Math.cos((now + e.ph) * 2 * Math.PI / (fire ? 7.5 : 5.5)), g = farGain(d, 18, 650, 140);
         e.tone.set((fire ? 330 + 420 * w : 430 + 640 * w) * dop, 1, 1.5 + 0.6 * w, g * 0.5 * (0.55 + 0.45 * w), 0.05);
         if (fire && now >= e.at) { e.at = now + 0.52; strike(e.pan, 700 * dop, 1.41, 4, g * 0.3, 0.6, now); }
       }

@@ -280,7 +280,7 @@ for w in ways.values():
             or (t.get('name') or '').startswith('Lower') or t.get('tunnel') not in (None, 'no')): continue   # laid over the Illinois Central yard since 1950
     s, d = locate(w['xz'])
     if d.min() > ROAD_REACH and not in_strip(w['xz']).any(): continue
-    if (149400 < np.median(s) < 150300 and np.median(np.abs(d)) > 12 and hw in ('primary', 'secondary')
+    if (149440 < np.median(s) < 150340 and np.median(np.abs(d)) > 12 and hw in ('primary', 'secondary')
             and ('6th Street' in (t.get('name') or '') or t.get('name') is None)): continue   # the split halves and ramps of the 2002 Sixth Street Viaduct beside the line: the 1908 viaduct, which carried our line in the street, crossed the valley as one straight bridge
     kind, width = ROADS[hw]
     if t.get('oneway') == 'yes' and kind <= 1: width *= 0.6          # one carriageway of a divided road
@@ -509,7 +509,7 @@ stations += [(YELLOW_END - 10, 2, 'Dempster Street')]       # open in 1950: kind
 # timetable of 5 June 1949 and the places worked out in docs/north_research.md.
 for name, la_, lo_, kind in (('Harmswoods', 42.0552, -87.7572, 7), ('Glenayre', 42.06870, -87.76146, 7), ('Northfield', 42.10147, -87.77135, 7), ('Northbrook', 42.13794, -87.79434, 7),
                              ('Woodridge', 42.15986, -87.80853, 7), ('Briergate', 42.17975, -87.82113, 7), ('Highmoor', 42.19980, -87.83424, 7), ('Sheridan Elms', 42.21805, -87.84631, 7),
-                             ('Deerpath', 42.2465, -87.8617, 7), ('Lake Bluff', 42.2800, -87.8474, 7), ("Downey's", 42.30767, -87.84701, 7), ('North Chicago Junction', 42.3163, -87.8447, 3),
+                             ('Deerpath', 42.2465, -87.8617, 7), ('Lake Bluff', 42.2800, -87.8474, 7), ("Downey's", 42.30767, -87.84701, 7), ('North Chicago Junction', 42.31737, -87.84492, 3),
                              ('Tenth Street', 42.34134, -87.84648, 7), ('Edison Court', 42.35945, -87.84618, 3), ('Glen Flora', 42.37750, -87.84593, 7), ('Beach', 42.42098, -87.84570, 7),
                              ('Zion', 42.4510, -87.8453, 3), ('Winthrop Harbor', 42.47887, -87.84510, 7)):
     s_, d_ = locate(np.array([proj(la_, lo_)]))

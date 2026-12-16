@@ -60,6 +60,7 @@
   #pad { display: none; }
   body.touch #pad:not(.hidden) { display: block; }
   body.touch #help { display: none; }
+  body.touch #panel #start { position: sticky; bottom: 0; z-index: 2; box-shadow: 0 -12px 14px rgba(16,18,20,.96); }      /* always in reach, however short the screen */
   body.touch { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; overscroll-behavior: none; }
   body.touch #hud { left: 50%; bottom: 8px; transform: translateX(-50%) scale(.82); transform-origin: 50% 100%; }
   body.touch #sheet { transform: scale(.8); transform-origin: 100% 0; right: 8px; top: 8px; }
@@ -71,7 +72,8 @@
   #pad .sm svg { width: 54%; height: 54%; }
   #pad .go { border-color: rgba(120,200,130,.8); } #pad .stop { border-color: rgba(230,170,80,.85); } #pad .emg { border-color: #d0452f; color: #f08a70; }
   #pad .lit { background: rgba(224,176,112,.34); border-color: #e0b070; }
-  @media (max-width: 900px) { #menu { flex-direction: column; overflow-y: auto; } #trains, #panel { width: 100%; } #trains { flex-direction: row; flex-wrap: wrap; } #trains .train { width: 46%; } #mapwrap { min-height: 60vh; } }
+  /* a narrow desktop window stacks the menu; a phone or tablet never does: its menu is laid out as on a desktop, on its side if need be, and scaled to fit (electroliner.js) */
+  @media (max-width: 900px) { body:not(.touch) #menu { flex-direction: column; overflow-y: auto; } body:not(.touch) #trains, body:not(.touch) #panel { width: 100%; } body:not(.touch) #trains { flex-direction: row; flex-wrap: wrap; } body:not(.touch) #trains .train { width: 46%; } body:not(.touch) #mapwrap { min-height: 60vh; } }
 </style>
 </head>
 <body>
@@ -133,7 +135,7 @@
   <button class="sm" data-key="Escape" style="left:118px;bottom:140px" aria-label="Menu"><svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
 </div>
 </div>
-<script src="sound.js?v=0.2.4"></script>
-<script src="electroliner.js?v=0.2.4"></script>
+<script src="sound.js?v=0.2.5"></script>
+<script src="electroliner.js?v=0.2.5"></script>
 </body>
 </html>

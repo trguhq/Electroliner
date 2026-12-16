@@ -25,6 +25,7 @@ BBOX = (-87.780, 42.004, -87.650, 42.076)       # lon0, lat0, lon1, lat1
 EXT = os.path.join(ROOT, 'data/raw/extension_dempster_harmswoods.csv')
 EXT2 = os.path.join(ROOT, 'data/raw/extension_harmswoods_stateline.csv')      # on to the Wisconsin line
 EXT3 = os.path.join(ROOT, 'data/raw/extension_stateline_milwaukee.csv')        # and on to Milwaukee
+NCJ = os.path.join(ROOT, 'data/raw/north_chicago_junction.csv')                 # the main line through North Chicago Junction, node by node
 CITY_LAT = 42.9973                              # north of this the Milwaukee line is in the street: its points are used as they are
 NORTH_BANDS = [os.path.join(ROOT, 'build/north2/dem_bands.json'), os.path.join(ROOT, 'build/wis/dem_bands.json')]   # elevation rasters for those stretches, in bands
 GRID_MARGIN_E = 3000.0                          # the ground grid reaches further east, to take in the lake shore
@@ -32,7 +33,7 @@ SOUTH_START = (41.8035, -87.6188)               # (was 41.8612, -87.6262, 650 m 
 OLD_SOUTH_START = (41.8612, -87.6262)               # the South Side 'L' is built from here, so there is track behind a train standing at Roosevelt Road
 # Railway bridges north of Dempster Street that the elevation data shows as a gap: (lat, lon, half length m)
 NORTH_BRIDGES = [(42.08678, -87.76723, 14), (42.19980, -87.83424, 16), (42.2380, -87.8593, 26), (42.24711, -87.86167, 14), (42.45039, -87.84536, 16)]
-NORTH_STOPS = [('North Chicago Junction', (42.3163, -87.8447)), ('Edison Court', (42.35945, -87.84618)), ('Zion', (42.4510, -87.8453)),
+NORTH_STOPS = [('North Chicago Junction', (42.31725, -87.84480)), ('Edison Court', (42.35945, -87.84618)), ('Zion', (42.4510, -87.8453)),
                ('Kenosha', (42.5772, -87.84215)), ('Racine', (42.7193, -87.81646)), ('Harrison Street', (42.99764, -87.91703)),
                ('Mitchell Street', (43.0123, -87.9168)), ('Greenfield Avenue', (43.0170, -87.91682)), ('National Avenue', (43.02323, -87.91824))]
 # Wisconsin: bridges over water and over other railways (lat, lon, half length). All but the
@@ -329,6 +330,33 @@ def main():
         q2 = np.vstack([lo2, o, hi2])
         return np.stack([np.convolve(q2[:, 0], kg_, 'valid'), np.convolve(q2[:, 1], kg_, 'valid')], axis=1)
     d2 = arcs(d2)
+    # North Chicago Junction. The main line goes through it on two sharp curves, left past the station and right again to
+    # due north at Valley Junction (about 105 m radius each, 15 mph by the timetable): rounded over 80 m like the rest they
+    # came out as one broad curve up to 30 m outside the real ones, which put the junction with the Shore Line and the East
+    # Line 130 m south of its place. Here the line is laid on the map's own points (NCJ), rounded over 22 m only, and eased
+    # into the line either side over 150 m of the tangents.
+    if os.path.exists(NCJ):
+        from scipy.spatial import cKDTree as _KD
+        J_ = np.array([enu(*map(float, l.split(','))) for l in open(NCJ) if l[0].isdigit()])
+        cj_ = np.concatenate([[0], np.cumsum(np.linalg.norm(np.diff(J_, axis=0), axis=1))]); tj_ = np.arange(0, cj_[-1], 2.0)
+        B_ = np.stack([np.interp(tj_, cj_, J_[:, 0]), np.interp(tj_, cj_, J_[:, 1])], axis=1)
+        kj_ = np.exp(-0.5 * (np.arange(-33, 34) * 2.0 / 22.0) ** 2); kj_ /= kj_.sum()
+        lo_ = B_[0] + (B_[0] - B_[1])[None, :] * np.arange(33, 0, -1)[:, None]; hi_ = B_[-1] + (B_[-1] - B_[-2])[None, :] * np.arange(1, 34)[:, None]
+        qb_ = np.vstack([lo_, B_, hi_]); B_ = np.stack([np.convolve(qb_[:, 0], kj_, 'valid'), np.convolve(qb_[:, 1], kj_, 'valid')], axis=1)
+        y0_, y1_ = enu(42.31500, -87.845)[1], enu(42.31930, -87.8465)[1]              # wholly on the map's points between these northings
+        def w_of(y): u = np.clip(np.minimum((y - (y0_ - 150.0)) / 150.0, ((y1_ + 150.0) - y) / 150.0), 0, 1); return u * u * (3 - 2 * u)
+        dq_, iq_ = _KD(B_).query(d2); w_ = w_of(d2[:, 1])
+        south_ = d2[d2[:, 1] < y0_]; north_ = d2[d2[:, 1] > y1_]
+        wS_ = w_[d2[:, 1] < y0_][:, None]; wN_ = w_[d2[:, 1] > y1_][:, None]
+        south_ = south_ * (1 - wS_) + B_[iq_[d2[:, 1] < y0_]] * wS_; north_ = north_ * (1 - wN_) + B_[iq_[d2[:, 1] > y1_]] * wN_
+        core_ = B_[(B_[:, 1] >= y0_) & (B_[:, 1] <= y1_)]
+        o_ = np.vstack([south_, core_, north_])
+        keep_ = np.concatenate([[True], np.linalg.norm(np.diff(o_, axis=0), axis=1) > 0.05]); o_ = o_[keep_]
+        co_ = np.concatenate([[0], np.cumsum(np.linalg.norm(np.diff(o_, axis=0), axis=1))]); to_ = np.arange(0, co_[-1], 10.0)
+        off_ = float(dq_[w_ > 0.99].max()) if (w_ > 0.99).any() else 0.0
+        d2 = np.stack([np.interp(to_, co_, o_[:, 0]), np.interp(to_, co_, o_[:, 1])], axis=1)
+        th_ = np.unwrap(np.arctan2(np.gradient(core_[:, 1]), np.gradient(core_[:, 0]))); kk_ = np.abs(np.gradient(th_, 2.0))
+        print('North Chicago Junction: laid on the map\'s points; the line was up to %.1f m off them; tightest radius there %.0f m' % (off_, 1.0 / max(float(kk_.max()), 1e-9)))
     # The rounding of corners and the fitting of arcs move the line a little again: so once more,
     # on the finished line north of the state line, the track is put where the bank says (our
     # track half the track spacing right of the bank's middle), and this time it stays.

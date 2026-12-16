@@ -1900,8 +1900,7 @@ Generator: `tools/nsl_branches.py`, called by `tools/build_branches.py`.
 - **Map tracks left out.** Today's map draws the old roadbeds as abandoned railway: a run lying along one of the tracks
   laid here for more than 60 m is that track again and is left out or cut back, and at the junction the map's 'West
   Line' and 'North Shore Line' (our main line on its true, sharper curve, up to 30 m inside ours) are not drawn as a
-  second track. STILL WRONG: our main line's curve through the junction is broader than the real one (110-150 m
-  radius), which puts the junction about 130 m south of its place.
+  second track. (Put right in 0.2.5, below: the main line re-laid on its true curves.)
 - **Branch wire.** It runs on over the switch to meet our own wire (it stopped where the switch began).
 - **Cab.** The fan stands below the windscreen, not in the glass.
 - **Poles.** No pole of our own line stands in a track: where a branch draws away through a pole's place (the wire
@@ -1919,3 +1918,32 @@ Generator: `tools/nsl_branches.py`, called by `tools/build_branches.py`.
   structure ran through a fence.
 - A pole of the pole line that stands on the structure's girder is left out where a track leaves across its place, and
   the wires span on to the next pole.
+
+## North Chicago Junction re-laid on its true curves (0.2.5)
+
+- **The line.** `data/raw/north_chicago_junction.csv` holds the main line through the junction node by node (the map's
+  abandoned 'West Line' and 'North Shore Line' ways and the path on the roadbed north of them). tools/build_route.py
+  lays the route on it between 42.3150 and 42.3193 N, rounded over 22 m only and eased into the line over 150 m either
+  side: a left curve past the station and a right curve back to due north at Valley Junction, each about 85-105 m radius
+  as the map has them (the research's estimate from the 1946 air photograph was 110-150 m). Before, rounded over 80 m like
+  the rest, they were one broad curve up to 28 m off. The line is 40 m longer from here north: the places in src/sim.cpp
+  that are given in metres beyond Howard (speed restrictions from Edison Court on) are moved by that.
+- **Speed.** 15 mph through the junction is the timetable's own figure; the restriction now covers the switches and both
+  curves (41,710 to 42,110 m beyond Howard).
+- **The junction.** The East Line's tracks leave ours at s = 68,676 (42.3164 N, where CERA's map 21 and the map have
+  the junction), along our track and curving to their own mapped line 150 m on (a cubic from one heading to the other);
+  the Shore Line's come on 12 m short of that, having crossed under the Chicago & North Western about 60 m south, within
+  20 m of the researched place of the underpass. One unnamed abandoned way of the map, which runs the West Line straight
+  into the East Line past the junction, is left out. The station's stopping place is on the curve (42.31725 N).
+- **Sound.** A crossing's bell and a siren die away faster with distance (their loudness near by is as it was); the hollow
+  rumble on a steel span is a little louder and a fifth of it is heard on ordinary track.
+- **Station at the junction.** The main line's platforms stand on the curve north of the split (centre s = 68,790), clear of
+  the East Line's turnout; the East Line's own platforms and the station building stand in the wedge between the two
+  routes, where it is wide enough. tools/nsl_branches.py now moves any branch platform (and its building) along its own
+  track until it is clear of every other track, or leaves the building out (10th Street's moved 30 m off a crossover).
+- **Phones and tablets.** The menu is laid out as on a desktop, side by side, at not less than 1040 by 560 px and scaled
+  to the screen (it used to stack under 900 px of width, which on a phone is always); taps and drags on its maps are
+  worked out through the page's turn and scale; the whole run is chosen to begin with, so Start is live at once, and the
+  Start button stays at the foot of the panel however short the screen. Tried in emulation only (an upright phone, a
+  phone on its side, a tablet), not on a device.
+- **Cab.** The fan stands 0.35 m back from the wall under the windscreen (it was half in it).

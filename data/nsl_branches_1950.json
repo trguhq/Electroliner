@@ -461,11 +461,12 @@
   "note": "metres along our line unless said",
   "north_chicago": {
    "search": [
-    68540,
-    68740
+    68676,
+    68686
    ],
    "shore_over": 110,
-   "ahead": 280
+   "ahead": 150,
+   "note": "the junction itself (the Shore Line's tracks on to ours 12 m short of where the East Line's leave), at the place the map and CERA map 21 give: about 42.3164 N"
   },
   "tenth_street_end": [
    42.3418,
@@ -558,12 +559,13 @@
    {
     "name": "North Chicago Junction",
     "at": [
-     42.31715,
-     -87.8446
+     42.31745,
+     -87.8442
     ],
     "line": "through",
     "length": 50,
-    "building": "west"
+    "building": "west",
+    "note": "the East Line's own platforms just north of the split, the station building in the wedge between the two routes (CERA map 21); placed where the wedge is wide enough for it"
    },
    {
     "name": "North Chicago, 22nd Street",

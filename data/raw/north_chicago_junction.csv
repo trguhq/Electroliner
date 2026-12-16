@@ -1,0 +1,32 @@
+# The North Shore Line's own main line through North Chicago Junction: the West Line coming up from Lake Bluff, the
+# sharp curve to the north-west past the station (the Milwaukee Division) and the curve back to due north at Valley
+# Junction. The centre line of the OpenStreetMap (ODbL) abandoned-railway ways 'West Line' and 'North Shore Line' and of
+# the path laid on the roadbed north of them, node by node. tools/build_route.py lays the route on this through the
+# junction with only light rounding (the rest of the line north of Dempster Street is rounded over 80 m, which drew
+# these curves, of about 105 m radius, as one broad one up to 30 m outside them).
+# lat,lon
+42.31250,-87.84639
+42.31345,-87.84605
+42.31414,-87.84573
+42.31474,-87.84541
+42.31570,-87.84486
+42.31597,-87.84478
+42.31631,-87.84471
+42.31652,-87.84469
+42.31682,-87.84465
+42.31708,-87.84468
+42.31721,-87.84474
+42.31733,-87.84484
+42.31751,-87.84508
+42.31765,-87.84537
+42.31781,-87.84592
+42.31792,-87.84613
+42.31805,-87.84630
+42.31822,-87.84642
+42.31851,-87.84652
+42.31878,-87.84652
+42.31911,-87.84653
+42.31950,-87.84651
+42.32052,-87.84652
+42.32168,-87.84654
+42.32687,-87.84670
