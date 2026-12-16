@@ -499,6 +499,7 @@ const VQ = '?v=' + (new URL(document.currentScript.src).searchParams.get('v') ||
     // 560 high and scaled down to the screen's long side, never stacked for a narrow screen.
     const W = turned ? innerHeight : innerWidth, H = turned ? innerWidth : innerHeight;
     mscale = touchy ? Math.min(1, W / 1040, H / 560) : 1;
+    document.body.classList.toggle('phone', touchy && Math.min(W, H) < 600);       // (a phone: no timetable card over the picture)
     $('menu').style.cssText = mscale < 1 ? `inset:auto;left:0;top:0;width:${W / mscale}px;height:${H / mscale}px;transform-origin:0 0;transform:scale(${mscale})` : '';
     if (menu.open) refresh();                       // the maps are drawn to the menu's new size
   };
@@ -516,6 +517,65 @@ const VQ = '?v=' + (new URL(document.currentScript.src).searchParams.get('v') ||
     $('padbell').addEventListener('pointerdown', () => $('padbell').classList.toggle('lit'));
     const soundLit = () => $('padsound').classList.toggle('lit', !!sound && sound.isOn()); soundLit();
     $('padsound').addEventListener('pointerup', () => setTimeout(soundLit, 0));
+    // The lists, the date and the time are chosen from a panel of the page's own (#pick), which is turned with the page: the
+    // browser's own pickers for a select or a date open upright whichever way the page is turned.
+    const pick = $('pick'), pcols = pick.querySelector('.cols'); let pickDone = null;
+    const closePick = () => { pick.classList.remove('on'); pickDone = null; };
+    const openPick = (title, cols, done) => {
+      pick.querySelector('.ttl').textContent = title; pcols.innerHTML = '';
+      const state = cols.map((c) => c.value), single = cols.length === 1;
+      cols.forEach((c, ci) => {
+        const col = document.createElement('div'); col.className = 'col';
+        for (const it of c.items) {
+          const d = document.createElement('div'); d.className = 'it' + (String(it.value) === String(c.value) ? ' on' : ''); d.textContent = it.label;
+          d.onclick = () => {
+            state[ci] = it.value;
+            if (single) { closePick(); done(state); return; }
+            col.querySelectorAll('.it.on').forEach((x) => x.classList.remove('on')); d.classList.add('on');
+          };
+          col.appendChild(d);
+        }
+        pcols.appendChild(col);
+      });
+      pick.querySelector('.ok').style.display = single ? 'none' : '';
+      pickDone = () => done(state);
+      pick.classList.add('on');
+      pcols.querySelectorAll('.col').forEach((col) => { const on = col.querySelector('.it.on'); if (on) col.scrollTop = on.offsetTop - col.offsetTop - col.clientHeight / 2 + on.clientHeight / 2; });
+    };
+    pick.querySelector('.cancel').onclick = closePick;
+    pick.querySelector('.ok').onclick = () => { const f = pickDone; closePick(); if (f) f(); };
+    pick.addEventListener('click', (e) => { if (e.target === pick) closePick(); });
+    const fire = (el) => el.dispatchEvent(new Event('change'));
+    for (const id of ['sched', 'from', 'to']) {
+      const sel = $(id); sel.tabIndex = -1;
+      sel.parentElement.addEventListener('click', () => {
+        if (sel.disabled) return;
+        const items = [...sel.options].filter((o) => !o.disabled).map((o) => ({ label: o.textContent, value: o.value }));
+        openPick(sel.parentElement.querySelector('label').textContent, [{ items, value: sel.value }], ([v]) => { sel.value = v; fire(sel); });
+      });
+    }
+    const two = (n) => String(n).padStart(2, '0'), MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+    $('date').tabIndex = $('time').tabIndex = -1;
+    $('date').parentElement.addEventListener('click', () => {
+      const el = $('date'); if (el.disabled) return;
+      const [y, m, d] = (el.value || '1950-06-06').split('-').map(Number);
+      openPick('Date', [
+        { items: MONTHS.map((n, i) => ({ label: n, value: i + 1 })), value: m },
+        { items: Array.from({ length: 31 }, (x, i) => ({ label: String(i + 1), value: i + 1 })), value: d },
+        { items: Array.from({ length: 23 }, (x, i) => ({ label: String(1941 + i), value: 1941 + i })), value: y }], ([mm, dd, yy]) => {
+        dd = Math.min(+dd, new Date(Date.UTC(+yy, +mm, 0)).getUTCDate());                       // (the 31st of a short month: its last day)
+        let v = `${yy}-${two(mm)}-${two(dd)}`; if (v < el.min) v = el.min; if (v > el.max) v = el.max;
+        el.value = v; fire(el);
+      });
+    });
+    $('time').parentElement.addEventListener('click', () => {
+      const el = $('time'); if (el.disabled) return;
+      const [hh, mi] = (el.value || '09:00').split(':').map(Number);
+      const mins = Array.from({ length: 12 }, (x, i) => i * 5); if (mi % 5) { mins.push(mi); mins.sort((a, b) => a - b); }
+      openPick('Time', [
+        { items: Array.from({ length: 24 }, (x, i) => ({ label: (i % 12 || 12) + (i < 12 ? ' a.m.' : ' p.m.'), value: i })), value: hh },
+        { items: mins.map((n) => ({ label: ':' + two(n), value: n })), value: mi }], ([h2, m2]) => { el.value = two(h2) + ':' + two(m2); fire(el); });
+    });
     // going full screen and asking for a level picture, where the browser allows either (it may not: the turn above covers that)
     $('start').addEventListener('click', () => {
       const el = document.documentElement, fs = el.requestFullscreen || el.webkitRequestFullscreen;

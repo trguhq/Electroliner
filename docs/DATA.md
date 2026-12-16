@@ -1947,3 +1947,16 @@ Generator: `tools/nsl_branches.py`, called by `tools/build_branches.py`.
   Start button stays at the foot of the panel however short the screen. Tried in emulation only (an upright phone, a
   phone on its side, a tablet), not on a device.
 - **Cab.** The fan stands 0.35 m back from the wall under the windscreen (it was half in it).
+
+## Phones and tablets: the page's own chooser (0.2.6)
+
+- The timetable list, From, To, the date and the time are chosen from a panel of the page's own on a phone or tablet,
+  which turns with the page. The browser's own pickers for a list or a date open upright whichever way the page is
+  turned, so on a phone held upright (where the page is turned on its side) they came up sideways to everything else.
+- On a phone (shorter side under 600 px) the timetable card is not shown over the picture during a run; a tablet keeps it.
+- Tried in emulation only, not on a device.
+- **The rumble of the train (0.2.6).** A voice of its own in web/sound.js (`rumbleVoice`): noise below about 150-230 Hz
+  (two low-pass stages, a lift near 85 Hz), its loudness wandering slowly as the running of a train does, heard on any
+  track whenever the train moves and rising with speed; on a steel span it is louder and a hollow drumming is added
+  (resonances near 70 and 140 Hz). Measured at 30 m/s inside the car: about 0.05 rms on ballast and 0.10 on a span,
+  against 0.09 for the horn; nearly all of it below 400 Hz. Not listened to: set by these measurements.

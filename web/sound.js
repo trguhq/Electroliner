@@ -17,6 +17,27 @@ window.ElSound = (() => {
   const tgt = (p, v, tc = 0.06) => p.setTargetAtTime(v, ctx.currentTime, tc);
   const clamp = (x, a, b) => Math.max(a, Math.min(b, x));
   function noiseSrc() { const s = ctx.createBufferSource(); s.buffer = noiseBuf; s.loop = true; s.loopStart = Math.random() * 1.5; s.start(0, Math.random() * 1.9); return s; }
+  // The rumble of wheels on rail: the deep end of noise only (two low-pass stages at 150 Hz and a lift about 85 Hz), its
+  // loudness wandering slowly and unevenly as the running of a train does, with a hollow drumming added on a steel span
+  // (a resonance near 60-75 Hz and its octave). This is the ongoing sound of a train under way; the broader "roll" above
+  // it is kept quiet (louder, it was a hiss).
+  function rumbleVoice(dest) {
+    const s = noiseSrc(), lp1 = ctx.createBiquadFilter(), lp2 = ctx.createBiquadFilter(), pk = ctx.createBiquadFilter(), g = ctx.createGain();
+    lp1.type = lp2.type = 'lowpass'; lp1.frequency.value = lp2.frequency.value = 150; lp1.Q.value = lp2.Q.value = 0.7;
+    pk.type = 'peaking'; pk.frequency.value = 85; pk.Q.value = 1.0; pk.gain.value = 7;
+    g.gain.value = 0; s.connect(lp1); lp1.connect(lp2); lp2.connect(pk); pk.connect(g); g.connect(dest);
+    const m = noiseSrc(), mlp = ctx.createBiquadFilter(), mg = ctx.createGain();           // the wander: noise below 5 Hz, added to the gain
+    mlp.type = 'lowpass'; mlp.frequency.value = 5; mlp.Q.value = 0.5; mg.gain.value = 0; m.connect(mlp); mlp.connect(mg); mg.connect(g.gain);
+    const d = noiseSrc(), d1 = ctx.createBiquadFilter(), d2 = ctx.createBiquadFilter(), dg = ctx.createGain();      // the drumming of a steel span
+    d1.type = d2.type = 'bandpass'; d1.frequency.value = 68; d1.Q.value = 5; d2.frequency.value = 136; d2.Q.value = 6; dg.gain.value = 0;
+    d.connect(d1); d.connect(d2); d1.connect(dg); const d2g = ctx.createGain(); d2g.gain.value = 0.5; d2.connect(d2g); d2g.connect(dg); dg.connect(dest);
+    const mg2 = ctx.createGain(); mg2.gain.value = 0; mlp.connect(mg2); mg2.connect(dg.gain);
+    return { set(level, steel, v) {
+      tgt(g.gain, level, 0.25); tgt(mg.gain, level * 16, 0.25);
+      tgt(lp1.frequency, 150 + 2.2 * v, 0.3); tgt(lp2.frequency, 150 + 2.2 * v, 0.3); tgt(pk.frequency, 70 + 0.7 * v, 0.3);
+      const dl = level * steel * 2.2; tgt(dg.gain, dl, 0.12); tgt(mg2.gain, dl * 14, 0.12); tgt(d1.frequency, 60 + 0.45 * v, 0.3); tgt(d2.frequency, 120 + 0.9 * v, 0.3);
+    } };
+  }
   // a sustained FM voice
   function fm(dest) {
     const car = ctx.createOscillator(), mod = ctx.createOscillator(), dev = ctx.createGain(), amp = ctx.createGain();
@@ -78,7 +99,7 @@ window.ElSound = (() => {
     ownPan = ctx.createStereoPanner(); ownPan.connect(master); ownBus = ctx.createGain(); ownBus.connect(ownPan);
     const whineLp = ctx.createBiquadFilter(); whineLp.type = 'lowpass'; whineLp.frequency.value = 2400; whineLp.Q.value = 0.3; whineLp.connect(ownBus);
     own = { whineLp, whine: fm(whineLp), hum: fm(ownBus), squeal: fm(ownBus), flange: fm(ownBus),
-            roll: noiseVoice(ownBus, 'lowpass', 200, 0.5), deck: noiseVoice(ownBus, 'bandpass', 110, 3), wind: noiseVoice(ownBus, 'highpass', 1800, 0.5),
+            rumble: rumbleVoice(ownBus), roll: noiseVoice(ownBus, 'lowpass', 200, 0.5), deck: noiseVoice(ownBus, 'bandpass', 110, 3), wind: noiseVoice(ownBus, 'highpass', 1800, 0.5),
             grind: noiseVoice(ownBus, 'bandpass', 620, 1.2), hiss: noiseVoice(ownBus, 'bandpass', 3400, 0.8),
             horn: hornVoice(ownBus), run: 0, brake: 0, bellAt: 0, pumpAt: 0 };
     ElSound.ctx = ctx; ElSound.master = master;
@@ -104,8 +125,10 @@ window.ElSound = (() => {
     own.hum.set(6.1 * v + 34, 0.5, 1 + 3.5 * pw, (inside ? 0.6 : 1) * (0.095 * pw * clamp(v / 1.2 + 0.25, 0, 1) + 0.012 * roll));
     // wheels on rail: a rumble that rises with speed, and a hollow roar on a steel span
     tgt(own.roll.flt.frequency, inside ? 110 + 5 * v : 80 + 5 * v); own.roll.flt.Q.value = 0.2; tgt(own.roll.g.gain, (inside ? 0.105 : 0.26) * Math.pow(v / 30, 1.25) * (1 + 0.9 * steel));      // (0.1.97: inside, a low murmur only)      // (0.1.96: a third of what it was, and duller: it drowned everything)
-    // (0.2.5: a little louder on steel, and a fifth of it on ordinary ballasted track too: the hollow rumble of the car on the road)
-    tgt(own.deck.flt.frequency, 78 + 17 * steel + 1.2 * v); tgt(own.deck.g.gain, (steel + 0.2 * (1 - steel)) * (inside ? 0.15 : 0.36) * clamp(v / 22, 0, 1));
+    // (0.2.6: the low rumble is a voice of its own, rumbleVoice: on any track, more and hollower on a steel span. The old
+    // band of noise for the span is kept under it, quieter.)
+    own.rumble.set((inside ? 0.62 : 0.8) * Math.pow(clamp(v / 26, 0, 1.6), 0.85) * (1 + 0.7 * steel), steel, v);
+    tgt(own.deck.flt.frequency, 95 + 1.2 * v); tgt(own.deck.g.gain, steel * (inside ? 0.10 : 0.26) * clamp(v / 22, 0, 1));
     tgt(own.wind.g.gain, 0);                 // (no wind noise: a steady hiss, and unwanted)
     // rail joints under the truck beneath the listener: one knock a joint
     own.run += v * dt;
