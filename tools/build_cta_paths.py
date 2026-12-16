@@ -183,6 +183,8 @@ def on_route(p):
     return out_s, out_c
 
 STATIONS = [(n, float(s), line[int(s / STEP)]) for n, s in meta['l_stations'] if S_LO < s < S_HI] + [(a[0], float(a[1]), np.array([a[2], a[3]])) for a in meta['alt_stations']]
+# and the stations of the old lines (tools/old_l.py): a train calls where its course passes within 9 m of one
+if os.path.exists(_ol): STATIONS += [(n_, -1e9, enu(la_, lo_)) for n_, la_, lo_ in json.load(open(_ol)).get('stations', [])]
 PSTEP = 3.0
 paths = []
 for name, cars, wps in SERVICES:

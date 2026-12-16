@@ -46,6 +46,14 @@ def _resample(p, pitch):
     n = max(2, int(round(s[-1] / pitch)) + 1); t = np.linspace(0, s[-1], n)
     return np.stack([np.interp(t, s, p[:, 0]), np.interp(t, s, p[:, 1])], axis=1)
 
+PLATS = []; STATS = []          # platforms (ends of the middle line, rail height, half width, flags) and where trains call
+def _plat(a, b, y, half, away=None, canopy=True, posts=True, stair=False):
+    """A platform: flags 1 a canopy, 2 or 4 a railing along its left or right edge (the side away from the track), 8 on posts, 16 a stair."""
+    a = np.asarray(a, float); b = np.asarray(b, float); d = _unit(b - a); nl = np.array([d[1], -d[0]])
+    f = (1 if canopy else 0) | (8 if posts else 0) | (16 if stair else 0)
+    if away is not None: f |= 2 if float(np.asarray(away, float) @ nl) > 0 else 4
+    PLATS.append([float(a[0]), float(a[1]), float(b[0]), float(b[1]), float(y), float(half), f])
+
 def _tracks_at(runs, pos, head, radius=9.0):
     """The tracks running along `head` near a place: (run, point, metres to the right of the place), leftmost first."""
     right = np.array([-head[1], head[0]]); out = []
@@ -101,15 +109,19 @@ def metropolitan(runs, M, env):
     ml = np.array([proj(la, lo) for la, lo in M['main_line']]); ml = ml[np.argsort(ml[:, 0])]
     gx = np.arange(xw - 60, xm + 60, 2.0); gz = np.interp(gx, np.concatenate([ml[:, 0], [xm - 34, xm + 60]]), np.concatenate([ml[:, 1], [zc, zc]]))
     kz = np.exp(-0.5 * (np.arange(-30, 31) / 10.0) ** 2); kz /= kz.sum(); gz = np.convolve(np.concatenate([np.full(30, gz[0]), gz, np.full(30, gz[-1])]), kz, 'valid')
-    def bend(q):        # a track laid out along the junction's latitude, moved on to the main line's course
-        q = q.copy(); west = q[:, 0] < xm - 34; q[west, 1] += np.interp(q[west, 0], gx, gz) - zc; return q
+    xcan = proj(M['tower8'][0], M['canal_lon'])[0]
+    def bend(q, extra=0.0):        # a track laid out along the junction's latitude, moved on to the main line's course
+        q = q.copy(); west = q[:, 0] < xm - 34; q[west, 1] += np.interp(q[west, 0], gx, gz) - zc
+        if extra:                  # (the outer track of each pair stands off at Canal station, for the island platform between)
+            w_ = np.clip((45.0 + 40.0 - np.abs(q[:, 0] - xcan)) / 40.0, 0, 1); q[:, 1] += extra * w_ * w_ * (3 - 2 * w_)
+        return q
     zS_vb = z_on(T_o, dE_o, xm); zN_vb = z_on(T_i, dE_i, xm)
     zS_m, zN_m = zc + 1.5 * g, zc + 0.5 * g
     R = min(29.0, ((zS_vb + zN_vb) / 2 - (zS_m + zN_m) / 2) / 2 - 0.4)
     trS = _rounded([T_o, (xm - g / 2, zS_vb), (xm - g / 2, zS_m), (xw, zS_m)], [R + g / 2, R - g / 2])
     # (the outbound track too runs straight in to the Loop, to the Inner track: inbound trains come over to it by the crossover west of the junction)
     trN = _rounded([T_i, (xm + g / 2, zN_vb), (xm + g / 2, zN_m), (xw, zN_m)], [R - g / 2, R + g / 2])
-    qS = bend(_resample(trS, PITCH)); qS[0] = T_o; qN = bend(_resample(trN, PITCH)); qN[0] = T_i
+    qS = bend(_resample(trS, PITCH), 3.4); qS[0] = T_o; qN = bend(_resample(trN, PITCH)); qN[0] = T_i
     b_n = int(np.linalg.norm(qN - B, axis=1).argmin()); B = qN[b_n]                        # the curve off Wells comes in at a point of that track
     curve = _hermite(A, tA, B, _unit(qN[b_n + 1] - qN[b_n]), max(8, int(r_eff * 1.6)))
     stubs = [np.array([(xt, zc - 0.5 * g), (xw, zc - 0.5 * g)]), np.array([(xt, zc - 1.5 * g), (xw, zc - 1.5 * g)])]
@@ -137,8 +149,8 @@ def metropolitan(runs, M, env):
         run_of(q, y, [True, False], [False, True]); ys.append(y)
     qc = _resample(curve, PITCH); qc[0] = A; qc[-1] = B
     out.append([qc, np.linspace(yA, float(ys[1][b_n]), len(qc)), np.ones(len(qc), int), np.zeros(len(qc)), [True, True], [2, 2], [0.0, 0.0]])
-    for p in stubs:
-        q = bend(_resample(p, PITCH)); run_of(q, f_main(q[:, 0]), [False, False], [False, True])
+    for p, ex in zip(stubs, (0.0, -3.4)):
+        q = bend(_resample(p, PITCH), ex); run_of(q, f_main(q[:, 0]), [False, False], [False, True])
     qx = _resample(xo, PITCH); qx[0] = xo[0]; qx[-1] = xo[1]
     yx = np.linspace(float(ys[0][xo_a]), float(ys[1][xo_b]), len(qx))
     out.append([qx, yx, np.ones(len(qx), int), np.zeros(len(qx)), [True, True], [5, 5], [0.0, 0.0]])
@@ -154,6 +166,21 @@ def metropolitan(runs, M, env):
         iv = int(np.abs(parent[:, 0] - x_sw).argmin()); xs_ = np.arange(parent[iv, 0] + 40.0, xt, PITCH)
         q3 = np.vstack([parent[iv:iv + 1], np.column_stack([xs_, np.full(len(xs_), zc - n_ * g)]), [[xt, zc - n_ * g]]])
         out.append([q3, f_main(q3[:, 0]), np.ones(len(q3), int), np.zeros(len(q3)), [True, False], [2, 3], [0.0, 0.0]]); parent = q3      # (ends as a terminal track does, at a bumping post: not a stray stub)
+    # Stations: Franklin and Van Buren (a side platform outside each track, west of the crossover), Canal (an island platform
+    # in each pair of tracks), and the terminal (a platform along each outer track and a concourse across the ends)
+    xf = proj(M['tower8'][0], M['franklin_lon'])[0]; iS = int(np.abs(qS[:60, 0] - xf).argmin()); iN = int(np.abs(qN[:60, 0] - xf).argmin())
+    Wd = np.array([-1.0, 0.0]); So = np.array([0.0, 1.0])
+    for p_, o_, y_ in ((qS[iS], So, ys[0][iS]), (qN[iN], -So, ys[1][iN])):
+        c_ = p_ + o_ * (1.55 + 1.6); _plat(c_ - Wd * 35, c_ + Wd * 35, y_, 1.6, o_, stair=True)
+    STATS.append(['Franklin and Van Buren'] + list(unproj((qS[iS] + qN[iN]) / 2)))
+    for ta, tb in ((qN, qS), (sA, sB)):
+        ia_ = int(np.abs(ta[:, 0] - xcan).argmin()); ib_ = int(np.abs(tb[:, 0] - xcan).argmin()); c_ = (ta[ia_] + tb[ib_]) / 2
+        t_ = _unit(ta[min(ia_ + 3, len(ta) - 1)] - ta[max(ia_ - 3, 0)]); hw_ = float(np.linalg.norm(ta[ia_] - tb[ib_])) / 2 - 1.55
+        _plat(c_ - t_ * 35, c_ + t_ * 35, float(f_main(c_[0])), hw_, None, stair=False)
+    STATS.append(['Canal'] + list(unproj((qN[int(np.abs(qN[:, 0] - xcan).argmin())] + qS[int(np.abs(qS[:, 0] - xcan).argmin())]) / 2)))
+    yt = float(f_main(xt)); zn = zc - 3.5 * g - 3.15; zs = zc - 0.5 * g + 3.15
+    _plat((xt - 95, zn), (xt, zn), yt, 1.6, -So); _plat((xt - 95, zs), (xt, zs), yt, 1.6, So)
+    _plat((xt + 3.4, zn - 1.6), (xt + 3.4, zs + 1.6), yt, 3.0, np.array([1.0, 0.0]), canopy=False, stair=True)
     info = {'inbound_west': list(unproj(qS[-5])), 'outbound_west': list(unproj(qN[-5])),
             'inner_east_of_crossover': list(unproj(T_i + dE_i * 20)), 'centre': [M['main_line_lat'], M['west_end_lon'], M['terminal_end_lon']]}
     print('old L, Metropolitan: Loop tracks %.2f m apart; outbound curve of %.1f m radius off Wells; S-bend of %.1f m radius at Market Street; %d runs, %.0f m of track'
@@ -174,6 +201,7 @@ def congress(C, env):
     k1, k2 = k - int(75 / STEP), k - int(30 / STEP)
     xo = _resample(np.array([line[k1], line[k2] + right[k2] * tracks[k2, 3]]), PITCH); xo[0] = line[k1]; xo[-1] = line[k2] + right[k2] * tracks[k2, 3]
     xrun = [xo, np.linspace(float(rail_y[k1]), float(rail_y[k2]), len(xo)), np.ones(len(xo), int), np.ones(len(xo)), [True, True], [5, 5], [0.0, 0.0]]
+    _plat(pts[-9] + right[k] * 3.15, pts[-1] + right[k] * 3.15, y[0], 1.6, right[k], stair=True)        # the platform: on the east half of the structure
     return [[pts, y, np.ones(n, int), np.ones(n), [True, False], [2, 2], [0.0, 0.0]], xrun], {'leaves_s': k * STEP, 'end': list(unproj(pts[-1]))}
 
 def north_water(N, env):
@@ -198,6 +226,8 @@ def north_water(N, env):
     xa = out[0][0][0, 0] + 75.0; i0_ = int(np.abs(out[0][0][:, 0] - xa).argmin()); i1_ = int(np.abs(out[1][0][:, 0] - (xa + 45.0)).argmin())
     xo = _resample(np.array([out[0][0][i0_], out[1][0][i1_]]), PITCH); xo[0] = out[0][0][i0_]; xo[-1] = out[1][0][i1_]
     out.append([xo, np.full(len(xo), float(out[0][1][0])), np.ones(len(xo), int), np.ones(len(xo)), [True, True], [5, 5], [0.0, 0.0]])
+    for tr_, o_ in ((out[0][0], 1.0), (out[1][0], -1.0)):           # a side platform outside each track, to the end of track
+        _plat((xe - 85, tr_[-1, 1] + o_ * 3.15), (xe, tr_[-1, 1] + o_ * 3.15), float(out[0][1][0]), 1.6, np.array([0.0, o_]), stair=o_ > 0)
     print('old L, North Water stub: off the northbound track at s = %.0f (%.1f m radius) and the southbound at s = %.0f (%.1f m); two tracks, %.0f m each'
           % (where[0][0], where[0][1], where[1][0], where[1][1], len(out[0][0]) * PITCH))
     return out, {'leaves_s': where[0][0], 'end': list(unproj(out[0][0][-1]))}
@@ -219,27 +249,54 @@ def shuttle_branch(B, env, name):
     level = float(rail_y[k]); g = ground(A); g = np.where(np.isnan(g), level - 6.0, g)
     def run(q, gq, joined, edist):
         steel = ((level - gq) > 2.5).astype(int)
+        if 'embankment' in B:
+            # The Kenwood's embankment: earth between concrete walls (1024 + 2048) from Prairie Avenue to Lake Park Avenue, a
+            # girder span (1 + 512) at each street; steel structure west and east of it
+            lo_ = np.array([unproj(p_)[1] for p_ in q]); e0_, e1_ = B['embankment']; onb = np.zeros(len(q), bool)
+            for b0_, b1_ in B['bridges']: onb |= (lo_ > b0_ - 0.00005) & (lo_ < b1_ + 0.00005)
+            inside = (lo_ > e0_) & (lo_ < e1_)
+            steel = np.where(inside & ~onb, 1024 + 2048, np.where(inside, 1 + 512, 1))
         return [q, np.full(len(q), level), steel, np.ones(len(q)), joined, [2, 2], edist]
     out = [run(A, g, [False, False], [0.0, 9999.0])]
     i0 = int(110 / PITCH); i1 = i0 + 5
     t = np.gradient(A, axis=0); t /= np.maximum(np.linalg.norm(t, axis=1), 1e-9)[:, None]
     nrm = np.stack([-t[:, 1], t[:, 0]], 1); nrm *= np.sign(nrm[:, 1:2] + 1e-12)      # towards the south
-    Bq = np.vstack([A[i0:i0 + 1], A[i1:] + nrm[i1:] * 3.9])
+    # the south track stands 3.9 m off; about a station with an island platform, 7.3 m
+    arc = np.arange(len(A)) * PITCH; spread = np.zeros(len(A)); st_idx = []
+    for nm_, la_, lo_ in B.get('stations', []):
+        j_ = int(np.linalg.norm(A - np.array(proj(la_, lo_)), axis=1).argmin())
+        if j_ < i1 + 12 or j_ > len(A) - 8: continue
+        st_idx.append((nm_, j_))
+        if B.get('platforms') == 'island':
+            w_ = np.clip((30.0 + 35.0 - np.abs(arc - arc[j_])) / 35.0, 0, 1); spread = np.maximum(spread, w_ * w_ * (3 - 2 * w_))
+    Bq = np.vstack([A[i0:i0 + 1], A[i1:] + nrm[i1:] * (3.9 + 3.4 * spread[i1:])[:, None]])
+    for nm_, j_ in st_idx:
+        pa_, pb_ = A[j_], Bq[j_ - i1 + 1]; t_ = t[j_]
+        if B.get('platforms') == 'island': _plat((pa_ + pb_) / 2 - t_ * 30, (pa_ + pb_) / 2 + t_ * 30, level, float(np.linalg.norm(pa_ - pb_)) / 2 - 1.55, None, posts=False)
+        else:
+            for p_, o_ in ((pa_, -nrm[j_]), (pb_, nrm[j_])): c_ = p_ + o_ * 3.15; _plat(c_ - t_ * 28, c_ + t_ * 28, level, 1.6, o_, stair=True)
+        STATS.append([nm_] + list(unproj((pa_ + pb_) / 2)))
     out.append(run(Bq, np.concatenate([g[i0:i0 + 1], g[i1:]]), [True, False], [0.0, 9999.0]))
     # the pocket track is joined to the main-line track beside it by a crossover beyond the pocket (a train's length of pocket is left clear)
     sg = -1 if B['towards'] == 'east' else 1
     kb = k + sg * int(round((6 * PITCH + 42.0) / STEP)); pb = line[kb] + right[kb] * (0.0 if B['pocket_side'].startswith('north') else float(tracks[kb, 3]))
     xo = _resample(np.array([A[6], pb]), PITCH); xo[0] = A[6]; xo[-1] = pb
     out.append([xo, np.full(len(xo), level), np.ones(len(xo), int), np.ones(len(xo)), [True, True], [5, 5], [0.0, 0.0]])
-    print('old L, %s: pocket beside the main line at s = %.0f, %.0f m of double track to the edge of the model, %d%% on steel' % (name, k * STEP, len(A) * PITCH, 100 * out[0][2].mean()))
+    # Indiana Avenue's platform on this side: beside the main-line track, and round the far side of the pocket track at its end
+    north = B['pocket_side'].startswith('north'); side = 1.0 if north else -1.0
+    def onroute(s_, lat_): kk_ = int(round(s_ / STEP)); return line[kk_] + right[kk_] * ((0.0 if north else float(tracks[kk_, 3])) + side * lat_)
+    _plat(onroute(k * STEP - sg * 80, 3.45), onroute(k * STEP - sg * 8, 3.45), level, 1.9, right[k] * side, stair=True)
+    _plat(onroute(k * STEP - sg * 12, 7.05), onroute(k * STEP + sg * 50, 7.05), level, 1.6, right[k] * side, canopy=False)
+    print('old L, %s: pocket beside the main line at s = %.0f, %.0f m of double track to the edge of the model, %d%% on steel' % (name, k * STEP, len(A) * PITCH, 100 * (out[0][2] & 1).mean()))
     east = B['towards'] == 'east'
     return out, {'pocket': list(unproj(A[0])), 'north_far': list(unproj(A[-6])), 'south_far': list(unproj(Bq[-6])), 'towards': B['towards']}
 
 def add(runs, env):
+    del PLATS[:]; del STATS[:]
     D = json.load(open(os.path.join(env['ROOT'], 'data/old_l_1950.json')))
     new, info = metropolitan(runs, D['metropolitan'], env)
     new2, info2 = congress(D['congress'], env)
     new3, info3 = north_water(D['north_water'], env)
     new4, info4 = shuttle_branch(D['kenwood'], env, 'Kenwood'); new5, info5 = shuttle_branch(D['stock_yards'], env, 'Stock Yards')
-    json.dump({'metropolitan': info, 'congress': info2, 'north_water': info3, 'kenwood': info4, 'stock_yards': info5}, open(os.path.join(env['ROOT'], 'build/old_l.json'), 'w'), indent=1)
+    json.dump({'metropolitan': info, 'congress': info2, 'north_water': info3, 'kenwood': info4, 'stock_yards': info5, 'platforms': PLATS, 'stations': STATS}, open(os.path.join(env['ROOT'], 'build/old_l.json'), 'w'), indent=1)
     return new + new2 + new3 + new4 + new5

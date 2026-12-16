@@ -45,6 +45,10 @@ struct SceneWaterTri { float x0, z0, x1, z1, x2, z2; int area; };
 // kind: 1 on the steel 'L' structure, 2 a bent stands here, 4 a yard track lying on the ground as it is.
 struct SceneRail { float x, z, y; int next, sec, kind; };
 extern const SceneRail BRANCH_RAILS[]; extern const int NBRANCH_RAILS;
+// A platform of one of the old elevated lines (tools/old_l.py): the ends of its middle line, rail height there, half its
+// width, the section that draws it, and flags: 1 a canopy, 2 or 4 a railing along its left or right edge, 8 on posts, 16 a stair
+struct ScenePlat { float ax, az, bx, bz, y, half; int sec, flags; };
+extern const ScenePlat OLD_PLATS[]; extern const int NOLD_PLATS;
 struct SceneData {
     int nsec;
     const int* roadSec; const SceneRoad* roads; const float* rpts;         // roadSec[nsec + 1]: first road of each section

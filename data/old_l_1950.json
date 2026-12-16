@@ -52,7 +52,9 @@
     "crossover_west_of_curve": [
       14.0,
       52.0
-    ]
+    ],
+    "canal_lon": -87.6398,
+    "franklin_lon": -87.6352
   },
   "congress": {
     "name": "Congress stub (the South Side Rapid Transit's first terminal; the North Shore's baggage station in 1950)",
@@ -156,6 +158,62 @@
         41.81996,
         -87.60095
       ]
+    ],
+    "platforms": "island",
+    "stations": [
+      [
+        "South Park",
+        41.82202,
+        -87.61611
+      ],
+      [
+        "Vincennes",
+        41.82206,
+        -87.61245
+      ],
+      [
+        "Cottage Grove",
+        41.81992,
+        -87.60601
+      ]
+    ],
+    "embankment": [
+      -87.61838,
+      -87.60095
+    ],
+    "bridges": [
+      [
+        -87.61794,
+        -87.61786
+      ],
+      [
+        -87.61731,
+        -87.61658
+      ],
+      [
+        -87.61317,
+        -87.61291
+      ],
+      [
+        -87.61015,
+        -87.60966
+      ],
+      [
+        -87.60886,
+        -87.60847
+      ],
+      [
+        -87.60692,
+        -87.60668
+      ],
+      [
+        -87.60504,
+        -87.60428
+      ],
+      [
+        -87.60272,
+        -87.60246
+      ]
     ]
   },
   "stock_yards": {
@@ -195,6 +253,14 @@
       [
         41.82164,
         -87.64321
+      ]
+    ],
+    "platforms": "side",
+    "stations": [
+      [
+        "Wallace",
+        41.82167,
+        -87.641
       ]
     ]
   }

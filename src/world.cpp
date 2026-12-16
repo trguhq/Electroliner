@@ -876,6 +876,7 @@ static bool road_points(const World& w, const SceneRoad& road, Vec<V3>& pts, Vec
 }
 // where the streets run near a section, for cutting the ground down to them
 struct RoadCut { float x, z, y, reach, maxd; };      // maxd: the deepest it may cut
+const double EMBANK_DROP = 6.2;                      // a walled embankment's rails above the street (flag 2048 of a side track)
 // top of rail of one point of the other tracks: on steel as given; a yard track on the ground as
 // it lies; otherwise as given but never in the ground; and beside the route, the route's height
 static double branch_height(const RouteData& rd, const SceneRail& p) {
@@ -914,6 +915,9 @@ static void gather_cuts(const World& w, int idx, Vec<RoadCut>& cuts) {
         // points of the strip on both sides of it (up to 11 m apart) come down to it; another only a
         // little, not trenched.
         bool graded = ((p.kind >> 3) & 15) >= 8;
+        // An embankment between concrete walls (the Kenwood branch's, which survives and so stands in the elevation data as a
+        // grassy ridge): the ground about it is the street's, 6.2 m below the rails; the walls stand on it.
+        if (p.kind & 2048) { cuts.push(RoadCut{p.x, p.z, (float)(branch_height(*w.route, p) - EMBANK_DROP + 0.25), 4.0f, 1e9f}); continue; }
         cuts.push(RoadCut{p.x, p.z, (float)(branch_height(*w.route, p) - 0.30), graded ? -0.5f : -6.5f, graded ? 8.0f : 1.5f});
     }
 }
@@ -1662,6 +1666,69 @@ static void build_fixtures(MeshBuilder& mb, const RouteData& rd, V3 anchor, doub
 // Plain track, drawn simply: a bed of ties, two rails, and under it either the steel
 // structure (girders, a bent every 50 ft) or ballast, with a bank where the track stands
 // above the ground as the wide grid has it.
+// ---- platforms of the old elevated lines (src/gen/old_stations.cpp) ----
+// A wooden deck at car-floor height on steel posts, a railing along the side away from the track,
+// a peaked canopy on a row of posts down the middle, and a stair to the street. Generic forms.
+static void build_old_platforms(MeshBuilder& mb, const World& w, int idx, V3 anchor) {
+    const RouteData& rd = *w.route;
+    const Col wood = snowed(rgb(0.44, 0.38, 0.31), 0.5), woodLo = rgb(0.33, 0.28, 0.23), iron = rgb(0.20, 0.25, 0.22), roofc = snowed(rgb(0.30, 0.31, 0.31), 0.6), under = rgb(0.24, 0.25, 0.24);
+    auto face = [&](V3 a, V3 b, V3 c, V3 d, V3 n, Col col) {
+        if (dot(cross(b - a, c - a), n) < 0) mb.quad(d - anchor, c - anchor, b - anchor, a - anchor, col); else mb.quad(a - anchor, b - anchor, c - anchor, d - anchor, col);
+    };
+    auto box = [&](V3 c, V3 U, V3 V, double y0, double y1, Col top, Col sidec) {      // c: middle (y ignored); U, V: half extents along and across
+        V3 p[8]; int k = 0;
+        for (int yy = 0; yy < 2; yy++) for (int vv = -1; vv <= 1; vv += 2) for (int uu = -1; uu <= 1; uu += 2) { p[k] = c + U * uu + V * vv; p[k].y = yy ? y1 : y0; k++; }
+        V3 up = {0, 1, 0}, nu = normalize(U), nv = normalize(V);
+        face(p[4], p[5], p[7], p[6], up, top); face(p[0], p[1], p[3], p[2], up * -1.0, scale(sidec, 0.7));
+        face(p[0], p[1], p[5], p[4], nv * -1.0, sidec); face(p[2], p[3], p[7], p[6], nv, sidec);
+        face(p[0], p[2], p[6], p[4], nu * -1.0, scale(sidec, 0.9)); face(p[1], p[3], p[7], p[5], nu, scale(sidec, 0.9));
+    };
+    for (int i = 0; i < NOLD_PLATS; i++) {
+        const ScenePlat& s = OLD_PLATS[i];
+        if (s.sec != idx) continue;
+        const double deck = s.y + 1.15;                                  // car-floor height above the rails
+        V3 a = {s.ax, 0, s.az}, b = {s.bx, 0, s.bz}, c = (a + b) * 0.5, d = normalize(b - a), nl = {d.z, 0, -d.x};
+        double L = length(b - a), hw = s.half;
+        box(c, d * (L / 2), nl * hw, deck - 0.22, deck, wood, woodLo);
+        if (s.flags & 8)                                                 // on posts down to the street, a pair every 9 m or so
+            for (int k = 0, n = (int)(L / 9) + 1; k <= n; k++)
+                for (int sd = -1; sd <= 1; sd += 2) {
+                    V3 q = a + d * (L * k / n) + nl * (sd * (hw - 0.35)); double g = world_ground(rd, q.x, q.z);
+                    if (deck - 0.22 - g > 0.6) box(q, d * 0.13, nl * 0.13, g - 0.3, deck - 0.22, iron, iron);
+                }
+        for (int sd = -1; sd <= 1; sd += 2) {                            // the railing: left (flag 2) is +nl
+            if (!(s.flags & (sd > 0 ? 2 : 4))) continue;
+            V3 e = c + nl * (sd * (hw - 0.06));
+            box(e, d * (L / 2), nl * 0.03, deck + 1.02, deck + 1.08, iron, iron); box(e, d * (L / 2), nl * 0.02, deck + 0.52, deck + 0.56, iron, iron);
+            for (int k = 0, n = (int)(L / 2.4) + 1; k <= n; k++) box(a + d * (L * k / n) + nl * (sd * (hw - 0.06)), d * 0.03, nl * 0.03, deck, deck + 1.05, iron, iron);
+        }
+        if (s.flags & 1) {                                               // the canopy over the middle three-fifths
+            double c0 = L * 0.2, c1 = L * 0.8, eave = deck + 3.0, ridge = deck + 3.7, ow = m_min(hw * 0.92, 2.6);
+            for (int k = 0, n = (int)((c1 - c0) / 7.5) + 1; k <= n; k++) box(a + d * (c0 + (c1 - c0) * k / n), d * 0.09, nl * 0.09, deck, ridge - 0.05, iron, iron);
+            V3 r0 = a + d * (c0 - 0.6), r1 = a + d * (c1 + 0.6); r0.y = r1.y = ridge;
+            for (int sd = -1; sd <= 1; sd += 2) {
+                V3 e0 = r0 + nl * (sd * ow), e1 = r1 + nl * (sd * ow); e0.y = e1.y = eave;
+                V3 n = normalize(cross(r1 - r0, e0 - r0)); if (n.y < 0) n = n * -1.0;
+                face(r0, r1, e1, e0, n, roofc); face(r0, r1, e1, e0, n * -1.0, under);
+            }
+        }
+        if (s.flags & 16) {                                              // a stair down to the street from the end, behind the platform
+            int sd = (s.flags & 2) ? 1 : (s.flags & 4) ? -1 : 0;
+            V3 top = a + d * 3.0 + nl * (sd * hw); double g = world_ground(rd, top.x, top.z), h = deck - g;
+            if (sd && h > 1.0) {
+                V3 out = nl * (double)sd, foot = top + out * (h * 1.6);
+                V3 t0 = top - d * 0.9, t1 = top + d * 0.9, f0 = foot - d * 0.9, f1 = foot + d * 0.9; t0.y = t1.y = deck; f0.y = f1.y = g + 0.05;
+                V3 n = normalize(cross(t1 - t0, f0 - t0)); if (n.y < 0) n = n * -1.0;
+                face(t0, t1, f1, f0, n, wood); face(t0, t1, f1, f0, n * -1.0, woodLo);
+                for (int e = -1; e <= 1; e += 2) {                       // a stringer and a handrail each side
+                    V3 ta = top + d * (e * 0.9), fa = foot + d * (e * 0.9); ta.y = deck; fa.y = g + 0.05;
+                    V3 tb = ta, fb = fa; tb.y += 0.95; fb.y += 0.95;
+                    face(ta, fa, fb, tb, d * (double)e, iron); face(ta, fa, fb, tb, d * (double)-e, iron);
+                }
+            }
+        }
+    }
+}
 static void build_branches(MeshBuilder& mb, const World& w, int idx, V3 anchor) {
     // Drawn as the route's own tracks are, by the same measures: the same ballast and its mottle,
     // ties at the same pitch, rails with a bright head; on the 'L' the same solid deck under each
@@ -1886,7 +1953,25 @@ static void build_branches(MeshBuilder& mb, const World& w, int idx, V3 anchor) 
                     }
                 }
             };
-            if ((p.kind & 1024) && (ha > 0.60 || hb > 0.60)) {           // beside our cut: a concrete wall straight down either side
+            if (p.kind & 2048) {                                         // an embankment between concrete walls, on level ground
+                Col wallc = snowed(rgb(0.60, 0.59, 0.55), 0.2), wallLo = scale(wallc, 0.88), cop = snowed(rgb(0.70, 0.69, 0.65), 0.3);
+                const double wtop = 0.55, wx = fw + 0.25;                 // a parapet standing a little above the rails
+                for (int sd = -1; sd <= 1; sd += 2) {
+                    if (track_within((Aw + Bw) * 0.5 + ra * (sd * 4.6), 4.0, self, false, 0.5)) continue;      // (not between the tracks on the same fill)
+                    V3 t0 = at(0, sd * wx, wtop), t1 = at(1, sd * wx, wtop), b0 = at(0, sd * wx, -EMBANK_DROP - 0.5), b1 = at(1, sd * wx, -EMBANK_DROP - 0.5);
+                    V3 i0 = at(0, sd * (wx - 0.4), wtop), i1 = at(1, sd * (wx - 0.4), wtop), j0 = at(0, sd * (wx - 0.4), -FORM_DROP), j1 = at(1, sd * (wx - 0.4), -FORM_DROP);
+                    if (sd < 0) { mb.quad(b0, b1, t1, t0, wallc); mb.quad(t0, t1, i1, i0, cop); mb.quad(i0, i1, j1, j0, wallLo); }
+                    else { mb.quad(t0, t1, b1, b0, wallc); mb.quad(i0, i1, t1, t0, cop); mb.quad(j0, j1, i1, i0, wallLo); }
+                }
+                // where it ends at a street's girder span: the abutment's face across the fill
+                int pv = chain_prev(i); bool e0 = pv < 0 || !(BRANCH_RAILS[pv].kind & 2048), e1 = !(BRANCH_RAILS[p.next].kind & 2048);
+                for (int e = 0; e < 2; e++) {
+                    if (!(e ? e1 : e0)) continue;
+                    V3 l0 = at(e, -wx, -FORM_DROP), r0 = at(e, wx, -FORM_DROP), l1 = at(e, -wx, -EMBANK_DROP - 0.5), r1 = at(e, wx, -EMBANK_DROP - 0.5);
+                    mb.quad(l1, r1, r0, l0, wallLo); mb.quad(r1, l1, l0, r0, wallLo);
+                }
+            }
+            if ((p.kind & 1024) && !(p.kind & 2048) && (ha > 0.60 || hb > 0.60)) {           // beside our cut: a concrete wall straight down either side
                 Col wallc = snowed(rgb(0.58, 0.57, 0.53), 0.2);
                 for (int sd = -1; sd <= 1; sd += 2) {
                     if (track_within((Aw + Bw) * 0.5 + ra * (sd * 4.0), 3.4, self, false, 0.5)) continue;      // (not between tracks that stand on the same fill)
@@ -2297,6 +2382,7 @@ static void build_section(World& w, int idx) {
     build_fixtures(mb, rd, sec.anchor, s0);
     build_towers(mb, w, idx, sec.anchor);
     build_branches(mb, w, idx, sec.anchor);
+    build_old_platforms(mb, w, idx, sec.anchor);
     rail_abutments(mb, rd, sec.anchor, s0);
     street_abutments(mb, w, idx, sec.anchor);
     build_roads(mb, lt, w, idx, sec.anchor);

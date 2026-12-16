@@ -1485,3 +1485,29 @@ unattached (`tools/old_l.py`):
 ASSUMED: each crossover's exact place, length and hand, and one crossover where the Congress
 junction and the terminal's throat had more. Still not drawn: stations and platforms on the old
 lines; the Kenwood embankment's walls and street bridges.
+
+## Old 'L' lines: stations and the Kenwood embankment (0.1.82)
+
+- **Platforms** (`OLD_PLATS`, `src/gen/old_stations.cpp`, drawn by `build_old_platforms` in
+  `src/world.cpp`): a wooden deck at car-floor height, a railing along the side away from the
+  track, a peaked canopy on posts, posts and a stair down to the street. Franklin and Van Buren
+  (a side platform outside each track); Canal (an island platform in each pair, the outer track
+  of each pair standing 3.4 m off for it); Wells Street Terminal (a platform along each outer
+  track and a concourse across the ends); Indiana Avenue (a platform each side of our line, each
+  running round the far side of its pocket track); South Park, Vincennes and Cottage Grove on
+  the Kenwood branch (island platforms, the south track standing off); Wallace on the Stock
+  Yards branch; the Congress stub's platform; the North Water stub's two.
+- **Trains call** wherever a course passes one of these stations (`build/old_l.json`,
+  `tools/build_cta_paths.py`): Metropolitan trains at Canal and at Franklin and Van Buren both
+  ways, the Kenwood shuttle at its three stations, the Stock Yards shuttle at Wallace.
+- **Kenwood embankment** (Prairie Avenue to Lake Park Avenue): drawn as fill between concrete
+  walls with a parapet (side-track flag 2048), on ground taken down to street level 6.2 m below
+  the rails, with a girder span at each of the eight streets the map marks as bridged and an
+  abutment face at each end of each span. West and east of it the branch is on steel.
+
+ASSUMED or simplified: every platform's length, width and form (generic; none is the real
+station building); two side platforms at the terminal where it had two islands and one side
+platform; side platforms at North Water where it had three; the Indiana platforms' exact
+places; the embankment's height and the walls' form; no freight track beside the Kenwood's
+two; Ellis-Lake Park station, at the very edge of the model, is left out. The player's train
+cannot run on these lines, so these stations are for the trains the computer runs.
