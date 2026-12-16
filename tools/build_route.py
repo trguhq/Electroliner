@@ -845,12 +845,64 @@ def main():
             u_ = min(1.0, max(0.0, min(S[i] - a_, b_ - S[i]) / TURNOUT)); u_ = u_ * u_ * (3 - 2 * u_)
             trk[i, 1] = sb[i] - PT_OFF * u_
         sidings.append((nm_, a_, b_)); print('passing track at %s: s = %.0f to %.0f (%.2f to %.2f mi)' % (nm_, a_, b_, a_ / 1609.344, b_ / 1609.344))
+    # ---- Tower 12 (Wabash Avenue and Van Buren Street, 5.4 mi) ----
+    # The Wabash tracks run dead straight across the junction: the track beside ours took its distance from the map on
+    # either side of the place where the southbound line comes in, 3.6 m south of it and 4.25 m north, and so bent in
+    # the middle of the junction. It is held at one distance for 130 m through it, eased over 40 m at either end.
+    _k12 = int(kA[a0]); _D12 = float(np.median(sb[_k12 + 6:_k12 + 20]))
+    for i in range(_k12 - 12, _k12 + 31):
+        _w = max(0.0, min(1.0, (i - (_k12 - 12)) / 8.0, ((_k12 + 30) - i) / 8.0)); _w = _w * _w * (3 - 2 * _w)
+        sb[i] += (_D12 - sb[i]) * _w
+        if trk[i, 2] < ABSENT: trk[i, 2] += (_D12 - trk[i, 2]) * _w
     ALT_S0, ALT_S1 = float(S[kA[a0]]), float(S[kA[a1]])
     alt = A[a0:a1 + 1].copy()
     for end, i in ((0, kA[a0]), (-1, kA[a1])):                        # ease its ends onto the southbound track beside our line
         want = line[i] + right[i] * sb[i]; shift = want - alt[end]
         u_ = np.clip(1 - (np.arange(len(alt)) if end == 0 else np.arange(len(alt))[::-1]) / 40.0, 0, 1)
         alt += shift[None, :] * (u_ * u_ * (3 - 2 * u_))[:, None]
+    # Down Wells Street, from Tower 18 to the curve into Van Buren Street, the track is dead straight. As taken from the
+    # map and eased onto ours it wandered half a metre out and back within 250 m of the junction, where it is seen end on
+    # beside the other straight track (6.43 mi). The longest run back from its north end that lies within 0.8 m of one
+    # line is laid on that line, eased in over 40 m at the curve's end.
+    _e = len(alt) - 1; _j = _e - 200
+    while _j > 40:
+        _c = alt[_e] - alt[_j - 20]; _l = np.linalg.norm(_c)
+        if np.abs((alt[_j - 20:_e] - alt[_e]) @ (np.array([-_c[1], _c[0]]) / _l)).max() > 0.8: break
+        _j -= 20
+    _c = alt[_e] - alt[_j]; _l2 = float(_c @ _c); _was = alt.copy()
+    for _k in range(_j + 1, _e):
+        _w = min(1.0, (_k - _j) / 40.0); _w = _w * _w * (3 - 2 * _w)
+        alt[_k] += (alt[_j] + _c * float((alt[_k] - alt[_j]) @ _c) / _l2 - alt[_k]) * _w
+    print('southbound Loop line, Wells Street: %.0f m laid straight (moved by up to %.2f m)' % (math.sqrt(_l2), np.linalg.norm(alt - _was, axis=1).max()))
+    # At Tower 12 the southbound line turns off the south track in Van Buren Street onto the track beside ours on one
+    # circular curve of 30 m radius (98 ft; the map's own curves there are of about that), tangent to both. (It was the
+    # map's line, smoothed and then pulled over to our track: a curve of no one radius, and the curve beside it for the
+    # other track ran on top of it for part of the way.) tools/build_branches.py lays the junction's other three curves
+    # to match, from where this one leaves the Van Buren track.
+    _kc = _k12 + 9; _Pw = line[_kc] + right[_kc] * _D12; _t2 = tan[_kc]
+    # (The Van Buren tracks jog some 4 m sideways 90 to 170 m west of the junction, by the State Street station. The
+    # street's direction is taken from the straight beyond that, 185 to 265 m off, and the track's place from where it
+    # is 60 m off, on the junction's side of the jog.)
+    _ds = np.linalg.norm(alt - _Pw, axis=1); _far = np.nonzero((_ds > 185) & (_ds < 265) & (np.arange(len(alt)) < 400))[0]
+    _d1 = np.linalg.svd(alt[_far] - alt[_far].mean(0))[2][0]
+    if _d1 @ (alt[_far].mean(0) - _Pw) < 0: _d1 = -_d1                    # along Van Buren Street, away from the junction
+    _c1 = alt[int(np.argmin(np.abs(_ds[:400] - 60.0) + 1e9 * (np.arange(min(400, len(alt))) < int(np.argmin(_ds[:400])))))].copy()
+    _ab = np.linalg.solve(np.array([[_t2[0], -_d1[0]], [_t2[1], -_d1[1]]]), _c1 - _Pw); _I = _Pw + _t2 * _ab[0]
+    _r1 = -_t2; _phi = math.acos(float(np.clip(_r1 @ _d1, -1, 1))); _R12 = 30.0; _T = _R12 / math.tan(_phi / 2)
+    _bis = _r1 + _d1; _bis /= np.linalg.norm(_bis); _C = _I + _bis * (_R12 / math.sin(_phi / 2))
+    _pa = _I + _r1 * _T; _pb = _I + _d1 * _T
+    _a0 = math.atan2(_pa[1] - _C[1], _pa[0] - _C[0]); _a1 = math.atan2(_pb[1] - _C[1], _pb[0] - _C[0]); _da = (_a1 - _a0 + math.pi) % (2 * math.pi) - math.pi
+    _na = int(abs(_da) * _R12) + 1
+    _arc = np.array([_C + _R12 * np.array([math.cos(_a0 + _da * j / _na), math.sin(_a0 + _da * j / _na)]) for j in range(_na + 1)])
+    _iA = _k12 + float((_pa - line[_k12]) @ tan[_k12]) / STEP; _W = line + right * sb[:, None]
+    _u = np.arange(_k12, _iA, 1.0 / STEP); _south = np.stack([np.interp(_u, np.arange(len(_W)), _W[:, 0]), np.interp(_u, np.arange(len(_W)), _W[:, 1])], axis=1)
+    _jn = int(np.argmin(np.linalg.norm(alt[:400] - _I, axis=1))); _jb = _jn + int(np.argmax((alt[_jn:400] - _I) @ _d1 > _T))
+    _tail = alt[_jb:].copy()
+    for _m in range(min(45, len(_tail))):
+        _w = 1 - max(0.0, _m - 20) / 25.0; _w = _w * _w * (3 - 2 * _w)
+        _tail[_m] += (_c1 + _d1 * float((_tail[_m] - _c1) @ _d1) - _tail[_m]) * _w
+    print('Tower 12: southbound curve of %.1f m radius, turning %.1f degrees; it leaves the Wabash track %.1f m north of s = %.0f and the Van Buren track %.1f m from the tracks\' crossing; the track beside ours held at %.2f m; the old line lay up to %.2f m off' % (_R12, math.degrees(math.pi - _phi), (_iA - _k12) * STEP, S[_k12], _T, _D12, max(np.linalg.norm(alt[:_jb, None, :] - np.vstack([_south, _arc])[None, :, :], axis=2).min(1).max(), 0)))
+    alt = np.vstack([_south, _arc[:-1], _tail])
     sal = np.concatenate([[0], np.cumsum(np.linalg.norm(np.diff(alt, axis=0), axis=1))])
     NALT = int((ALT_S1 - ALT_S0) / STEP) + 1
     tt = np.linspace(0, sal[-1], NALT); alt = np.stack([np.interp(tt, sal, alt[:, 0]), np.interp(tt, sal, alt[:, 1])], axis=1)

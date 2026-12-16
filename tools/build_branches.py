@@ -801,6 +801,79 @@ if _i1 > _i0 + 40:
     p_ = line[_i0:_i1] + right_[_i0:_i1] * (CNW_OFF * (0.55 + 0.45 * tp))[:, None]
     q_, _f = resample(p_, np.zeros(len(p_), int)); kk_, _d = locate(q_)
     runs.append([q_, rail_y[kk_] - 0.15, np.zeros(len(q_), int), np.ones(len(q_)), [True, True], [0, 0], [0.0, 0.0]])
+# ---- Tower 12 (Wabash Avenue and Van Buren Street): the junction's curves ----
+# Each Van Buren track turns onto its own Wabash track both ways: four curves, two leaving each track at one point. The
+# southbound line's is laid by tools/build_route.py as a true curve; the other three came through here as the map's
+# lines cut and tied to our tracks, of few points and no one radius, and the two that turn south ran on top of one
+# another for part of the way. Each is laid again as one circular curve, from the end of its Van Buren track (where it
+# has always left it) to the Wabash track it joins, tangent to both: so the inner and outer curves stand a track's
+# width apart all the way round, and the two pairs mirror one another about Van Buren Street.
+_k12 = int(meta['alt'][0] / STEP) + 9; _J12 = line[_k12]; _R12 = 30.0          # (the inner curves' radius, as in tools/build_route.py)
+def _unit(v_): return v_ / max(np.linalg.norm(v_), 1e-9)
+def _sm(u_): u_ = min(1.0, max(0.0, u_)); return u_ * u_ * (3 - 2 * u_)
+# First the two Van Buren tracks themselves: each runs dead straight up to the point where its curves leave it, on the
+# street's own direction from where it is 60 m short of the Wabash tracks (the map bends each about a metre aside as it comes to its curve), and both end
+# the same distance short of the Wabash track beside ours: where a 30 m curve onto that track begins.
+_tw = tan_[_k12]; _Pw = line[_k12] + right_[_k12] * float(tracks[_k12, 3]); _vb = []      # (run, end, line point, direction, new end, the old points)
+for ri_, r_ in enumerate(runs):
+    if len(r_[0]) * PITCH <= 150: continue
+    for e_ in (0, -1):
+        if np.linalg.norm(r_[0][e_] - _J12) > 70: continue
+        q_ = r_[0] if e_ == -1 else r_[0][::-1]
+        if abs(_unit(q_[-1] - q_[-9]) @ _tw) > 0.5: continue                    # a Wabash track
+        # (the street's direction from beyond the tracks' jog by the State Street station, the track's place from this side of it)
+        back_ = np.linalg.norm(q_ - q_[-1], axis=1); far_ = (back_ > 150) & (back_ < 230)
+        d_ = np.linalg.svd(q_[far_] - q_[far_].mean(0))[2][0]
+        if d_ @ (q_[-1] - q_[far_].mean(0)) < 0: d_ = -d_
+        c_ = q_[int(np.argmin(np.abs(back_ - 28.0)))].copy()
+        ab_ = np.linalg.solve(np.array([[d_[0], -_tw[0]], [d_[1], -_tw[1]]]), _Pw - c_); I_ = c_ + d_ * ab_[0]
+        T_ = _R12 / math.tan(math.acos(float(np.clip(abs(d_ @ _tw), 0, 1))) / 2); E_ = I_ - d_ * T_
+        a_ = (I_ - q_) @ d_; old_ = q_.copy()
+        new_ = np.array([p_ + (c_ + d_ * float((p_ - c_) @ d_) - p_) * _sm((85.0 - x_) / 25.0) for p_, x_ in zip(q_, a_)])
+        keep_ = a_ > T_ + 0.4 * PITCH; n_ = int(keep_.sum())
+        new_ = np.vstack([new_[keep_], E_])
+        def _fit(v_): v_ = np.asarray(v_); v_ = v_ if e_ == -1 else v_[::-1]; v_ = np.concatenate([v_[keep_], v_[keep_][-1:]]); return v_ if e_ == -1 else v_[::-1]
+        r_[1] = _fit(r_[1]); r_[2] = _fit(r_[2]); r_[3] = _fit(r_[3]); r_[0] = new_ if e_ == -1 else new_[::-1]
+        _vb.append((ri_, e_, c_, d_, E_, old_, I_))
+        print('Tower 12: a Van Buren track laid straight to its curves (its end moved %.2f m); they leave it %.1f m from the Wabash track beside ours' % (np.linalg.norm(old_[-1] - E_), T_))
+# what joined those tracks near their ends (a crossover between them) goes with them
+for ri_, r_ in enumerate(runs):
+    if any(ri_ == v_[0] for v_ in _vb) or len(r_[0]) * PITCH > 150 or np.linalg.norm(r_[0][0] - _J12) > 130: continue
+    if abs(_unit(r_[0][1] - r_[0][0]) @ _unit(r_[0][-1] - r_[0][-2])) < 0.5: continue        # one of the curves: laid again below
+    dv_ = []
+    for e_ in (0, -1):
+        p_ = r_[0][e_]; mv_ = np.zeros(2)
+        for _, _, c_, d_, _, old_, I_ in _vb:
+            if np.linalg.norm(old_ - p_, axis=1).min() < 3.0: mv_ = (c_ + d_ * float((p_ - c_) @ d_) - p_) * _sm((85.0 - float((I_ - p_) @ d_)) / 25.0)
+        dv_.append(mv_)
+    if np.linalg.norm(dv_[0]) + np.linalg.norm(dv_[1]) > 0.02:
+        u_ = np.linspace(0, 1, len(r_[0]))[:, None]; r_[0] = r_[0] + dv_[0][None, :] * (1 - u_) + dv_[1][None, :] * u_
+        print('Tower 12: a track between the Van Buren tracks moved with them (%.2f and %.2f m at its ends)' % (np.linalg.norm(dv_[0]), np.linalg.norm(dv_[1])))
+for ri_, r_ in enumerate(runs):
+    pts_ = r_[0]
+    if len(pts_) < 4 or len(pts_) * PITCH > 90 or np.linalg.norm(pts_[0] - _J12) > 70 or np.linalg.norm(pts_[-1] - _J12) > 70: continue
+    if abs(_unit(pts_[1] - pts_[0]) @ _unit(pts_[-1] - pts_[-2])) > 0.5: continue                       # not a curve from one street into the other
+    al_ = [abs(_unit(pts_[1] - pts_[0]) @ tan_[_k12]), abs(_unit(pts_[-1] - pts_[-2]) @ tan_[_k12])]
+    wab_ = 0 if al_[0] > al_[1] else -1; vb_ = -1 - wab_                                                 # which end lies on a Wabash track, which on a Van Buren track
+    near_ = sorted((float(np.linalg.norm(v_[5][-1] - pts_[vb_])), i_) for i_, v_ in enumerate(_vb))
+    if not near_ or near_[0][0] > 4.0: print('Tower 12: a curve whose Van Buren track was not found, left as it was'); continue
+    _, _, _, d_, S_, _, _ = _vb[near_[0][1]]
+    kw_, _ = locate(pts_[[wab_]]); kw_ = int(kw_[0]); lw_ = float((pts_[wab_] - line[kw_]) @ right_[kw_])
+    wl_ = 0.0 if abs(lw_) < 2.1 else float(tracks[_k12, 3])
+    Pw_ = line[_k12] + right_[_k12] * wl_; t_ = tan_[_k12]
+    ab_ = np.linalg.solve(np.array([[d_[0], -t_[0]], [d_[1], -t_[1]]]), Pw_ - S_); I_ = S_ + d_ * ab_[0]
+    r2_ = t_ * (1.0 if kw_ > _k12 else -1.0); r1_ = -d_; T_ = float(ab_[0])
+    phi_ = math.acos(float(np.clip(r1_ @ r2_, -1, 1))); R_ = T_ * math.tan(phi_ / 2)
+    if not (T_ > 5 and 18 < R_ < 50): print('Tower 12: a curve that would be of %.1f m radius, left as it was' % R_); continue
+    C_ = I_ + _unit(r1_ + r2_) * (R_ / math.sin(phi_ / 2)); B_ = I_ + r2_ * T_
+    a0_ = math.atan2(S_[1] - C_[1], S_[0] - C_[0]); a1_ = math.atan2(B_[1] - C_[1], B_[0] - C_[0]); da_ = (a1_ - a0_ + math.pi) % (2 * math.pi) - math.pi
+    n_ = max(4, int(round(abs(da_) * R_ / PITCH)))
+    arc_ = np.array([C_ + R_ * np.array([math.cos(a0_ + da_ * j_ / n_), math.sin(a0_ + da_ * j_ / n_)]) for j_ in range(n_ + 1)])
+    if vb_ == 0: arc_ = arc_; 
+    else: arc_ = arc_[::-1]
+    y_ = r_[1]; st_ = np.asarray(r_[2]).astype(int); wj_ = np.asarray(r_[3], float)
+    r_[0] = arc_; r_[1] = np.linspace(float(y_[0]), float(y_[-1]), len(arc_)); r_[2] = np.full(len(arc_), int(np.bincount(st_ & ~(128 | 256)).argmax()), int); r_[3] = np.full(len(arc_), float(np.median(wj_)))
+    print('Tower 12: curve of %.1f m radius from the Van Buren track %.1f m from the tracks\' crossing to our %s track, %s' % (R_, T_, 'own' if wl_ == 0 else 'other', 'northwards' if kw_ > _k12 else 'southwards'))
 rows = []
 _allp = np.vstack([r_[0] for r_ in runs]); _own = np.concatenate([np.full(len(r_[0]), i_) for i_, r_ in enumerate(runs)]); _alltree = cKDTree(_allp)
 nsl_branches.finish(runs, {'proj': proj, 'ground': ground, 'PITCH': PITCH, 'ROOT': ROOT, 'line': line, 'rail_y': rail_y, 'STEP': STEP, 'section_of': lambda x_, z_: int(min(locate(np.array([[x_, z_]]))[0][0] * STEP / SECTION, NSEC - 1))})

@@ -2285,3 +2285,36 @@ platform's end out of the cross street; traffic on the longer street (South 5th)
   Howard Street both ways: 69,900 checks, 32 failed, all the old bridge-clearance check. Landmarks on the
   university's ground (data/prominent.json) are untouched: Mundelein College's tower, Cudahy Science Hall, the
   Madonna della Strada chapel.
+
+## The Loop's two corners: Wells Street dead straight (6.43 mi), Tower 12's curves (5.44 mi) (0.2.24)
+
+- **Wells Street, the tracks straight on south from Tower 18.** The southbound Loop line (`alt`, from
+  `tools/build_route.py`) is the map's track, smoothed, with its north end pulled over 40 m onto the track beside
+  ours. Measured against the street's line it wandered half a metre out and back within 250 m of the junction, so
+  its distance from the other straight track went 3.55, 4.21, 3.9 m: seen end on from 6.43 mi, a bend. The whole
+  run from Tower 18 to the curve into Van Buren Street (999 m) is now laid on one line (moved by up to 0.25 m).
+  Our own track north of the junction is left as the map has it: the two tracks really spread to 7.3 m apart
+  across the Wells Street bridge and close again at the Merchandise Mart (ASSUMED real: the map shows it for both
+  tracks, mirrored).
+- **Tower 12 (Wabash and Van Buren), as the owner asked: each Van Buren track curving to its own Wabash track both
+  ways, symmetric, and the Wabash tracks dead straight across.** The four curves were there, but three were the
+  map's lines cut and tied to our tracks (five to seven points, no one radius; the two turning south ran on top
+  of one another part of the way), and the track beside ours took a different distance from the map on each side
+  of the junction (3.6 and 4.25 m), bending in the middle of it.
+  - `build_route.py`: the track beside ours is held at one distance (4.28 m) for 130 m through the junction; the
+    southbound line's curve is one arc of 30 m radius tangent to its Van Buren track and to that track.
+  - `build_branches.py`: the two Van Buren tracks run straight for their last 60 m on the street's direction
+    (taken from 180 to 260 m back, beyond the 4 m jog the tracks make by the State Street station) and both end
+    30.0 m short of the Wabash track beside ours; the crossover between them moves with them; the other three
+    curves are arcs from those ends, tangent at both ends.
+  - As built: the streets meet at 90.1 degrees; inner curves 30.0 m radius both ways, outer curves 34.3 and
+    34.4 m; all four leave the Van Buren tracks 30.0 m from the nearer Wabash track. Our track through the
+    junction is straight to 14 mm over 130 m and the track beside it parallel to 14 mm.
+  - ASSUMED: the radius (the map's own curves there are of about 30 m; 98 ft) and that the junction was laid
+    out symmetrically; no track plan of Tower 12 was consulted.
+- **Rebuilt:** route, side tracks, CTA courses, scene, maps. The CTA services all still find their courses
+  (`build/cta_paths_report.txt`).
+- **Checks (0.2.24).** Quick tests 242,313/0. Roosevelt Road to Belmont Avenue driven both ways, northbound up
+  Wabash through Tower 12 and round by Tower 18, southbound down Wells and round the new curve
+  (`make segment FROM=0 TO=13`): 98,983 checks, 0 failed. Both junctions rendered from the cab and from above,
+  and Tower 12 drawn in plan before and after. Not driven by hand.
