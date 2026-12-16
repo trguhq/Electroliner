@@ -1,288 +1,335 @@
 {
-  "about": "Elevated lines that stood in 1950 and have since been taken down, where they came within the model. Places are from docs/OLD_L_1950.md (scaled off the Sanborn atlas of Chicago corrected to April 1950, checked against the 1938-39 Cook County air photographs) and today's street grid; services and dates are in docs/CTA_ROUTES_1950.md. What is ASSUMED is said in docs/DATA.md. tools/old_l.py turns this into track.",
-  "metropolitan": {
-    "name": "Metropolitan main line and its Loop connection",
-    "tower8": [
-      41.87686,
-      -87.63373
-    ],
-    "probe_van_buren": [
-      41.87686,
-      -87.633
-    ],
-    "probe_wells": [
-      41.8776,
-      -87.63373
-    ],
-    "curve_radius": 27.4,
-    "market_street_lon": -87.63672,
-    "main_line_lat": 41.87757,
-    "main_line": [
-      [
-        41.87757,
-        -87.63745
-      ],
-      [
-        41.87748,
-        -87.6378
-      ],
-      [
-        41.87732,
-        -87.6398
-      ],
-      [
-        41.87732,
-        -87.6412
-      ],
-      [
-        41.8775,
-        -87.6428
-      ],
-      [
-        41.8775,
-        -87.646
-      ]
-    ],
-    "west_end_lon": -87.6452,
-    "terminal_end_lon": -87.634,
-    "river_lon": [
-      -87.6385,
-      -87.6369
-    ],
-    "crossover_west_of_curve": [
-      14.0,
-      52.0
-    ],
-    "canal_lon": -87.6398,
-    "franklin_lon": -87.6352
-  },
-  "congress": {
-    "name": "Congress stub (the South Side Rapid Transit's first terminal; the North Shore's baggage station in 1950)",
-    "leaves_at_lat": 41.87366,
-    "end_lat": 41.87552
-  },
-  "north_water": {
-    "name": "North Water Street stub (no scheduled trains after 31 July 1949; stood until 1963)",
-    "lat": 41.8885,
-    "end_lon": -87.6313,
-    "radius": 27.4,
-    "tracks_apart": 3.9
-  },
-  "kenwood": {
-    "name": "Kenwood branch: a shuttle between Indiana Avenue and 42nd Place in 1950",
-    "pocket_lon": -87.6213,
-    "pocket_side": "north of our track",
-    "towards": "east",
-    "centre": [
-      [
-        41.82192,
-        -87.6191
-      ],
-      [
-        41.82197,
-        -87.61838
-      ],
-      [
-        41.82199,
-        -87.61731
-      ],
-      [
-        41.822,
-        -87.61658
-      ],
-      [
-        41.82203,
-        -87.6156
-      ],
-      [
-        41.82206,
-        -87.61317
-      ],
-      [
-        41.82206,
-        -87.61178
-      ],
-      [
-        41.82197,
-        -87.61108
-      ],
-      [
-        41.8218,
-        -87.61055
-      ],
-      [
-        41.82156,
-        -87.6101
-      ],
-      [
-        41.82123,
-        -87.60966
-      ],
-      [
-        41.82083,
-        -87.60927
-      ],
-      [
-        41.82046,
-        -87.60882
-      ],
-      [
-        41.82016,
-        -87.60826
-      ],
-      [
-        41.82,
-        -87.60774
-      ],
-      [
-        41.81994,
-        -87.60736
-      ],
-      [
-        41.81991,
-        -87.60692
-      ],
-      [
-        41.81991,
-        -87.60502
-      ],
-      [
-        41.81992,
-        -87.60428
-      ],
-      [
-        41.81996,
-        -87.60271
-      ],
-      [
-        41.81996,
-        -87.60095
-      ]
-    ],
-    "platforms": "island",
-    "stations": [
-      [
-        "South Park",
-        41.82202,
-        -87.61611
-      ],
-      [
-        "Vincennes",
-        41.82206,
-        -87.61245
-      ],
-      [
-        "Cottage Grove",
-        41.81992,
-        -87.60601
-      ]
-    ],
-    "embankment": [
-      -87.61838,
-      -87.60095
-    ],
-    "bridges": [
-      [
-        -87.61794,
-        -87.61786
-      ],
-      [
-        -87.61731,
-        -87.61658
-      ],
-      [
-        -87.61317,
-        -87.61291
-      ],
-      [
-        -87.61015,
-        -87.60966
-      ],
-      [
-        -87.60886,
-        -87.60847
-      ],
-      [
-        -87.60692,
-        -87.60668
-      ],
-      [
-        -87.60504,
-        -87.60428
-      ],
-      [
-        -87.60272,
-        -87.60246
-      ]
-    ]
-  },
-  "stock_yards": {
-    "name": "Stock Yards branch: a shuttle between Indiana Avenue and the Packingtown loop in 1950",
-    "pocket_lon": -87.6222,
-    "pocket_side": "south of the southbound track",
-    "towards": "west",
-    "centre": [
-      [
-        41.82176,
-        -87.6264
-      ],
-      [
-        41.82187,
-        -87.6281
-      ],
-      [
-        41.82188,
-        -87.6295
-      ],
-      [
-        41.82182,
-        -87.6345
-      ],
-      [
-        41.8218,
-        -87.6385
-      ],
-      [
-        41.82167,
-        -87.64003
-      ],
-      [
-        41.82166,
-        -87.64199
-      ],
-      [
-        41.82164,
-        -87.64321
-      ]
-    ],
-    "platforms": "side",
-    "stations": [
-      [
-        "Wallace",
-        41.82167,
-        -87.641
-      ]
-    ]
-  },
-  "outer_pair": {
-    "name": "Tracks 1 and 4, Chicago Avenue to Armitage (the local pair; taken out of service 1976)",
-    "from_station": "Chicago",
-    "after_station_m": 150,
-    "spacing": 3.9
-  },
-  "centre_track": {
-    "name": "South Side main line's centre (third) track, Roosevelt Road to 43rd Street",
-    "runs": [
-      {
-        "from_lat": 41.8166,
-        "to_lat": 41.8575,
-        "what": "43rd Street to 18th Street"
-      },
-      {
-        "from_lat": 41.864,
-        "to_s_before_narrowing_m": 25,
-        "what": "Roosevelt Road's centre track, south to 14th Street"
-      }
-    ]
-  }
+ "about": "Elevated lines that stood in 1950 and have since been taken down, where they came within the model. Places are from docs/OLD_L_1950.md (scaled off the Sanborn atlas of Chicago corrected to April 1950, checked against the 1938-39 Cook County air photographs) and today's street grid; services and dates are in docs/CTA_ROUTES_1950.md. What is ASSUMED is said in docs/DATA.md. tools/old_l.py turns this into track.",
+ "metropolitan": {
+  "name": "Metropolitan main line and its Loop connection",
+  "tower8": [
+   41.87686,
+   -87.63373
+  ],
+  "probe_van_buren": [
+   41.87686,
+   -87.633
+  ],
+  "probe_wells": [
+   41.8776,
+   -87.63373
+  ],
+  "curve_radius": 27.4,
+  "market_street_lon": -87.63672,
+  "main_line_lat": 41.87757,
+  "main_line": [
+   [
+    41.87757,
+    -87.63745
+   ],
+   [
+    41.87748,
+    -87.6378
+   ],
+   [
+    41.87732,
+    -87.6398
+   ],
+   [
+    41.87732,
+    -87.6412
+   ],
+   [
+    41.8775,
+    -87.6428
+   ],
+   [
+    41.8775,
+    -87.646
+   ]
+  ],
+  "west_end_lon": -87.6452,
+  "terminal_end_lon": -87.634,
+  "river_lon": [
+   -87.6385,
+   -87.6369
+  ],
+  "crossover_west_of_curve": [
+   14.0,
+   52.0
+  ],
+  "canal_lon": -87.6398,
+  "franklin_lon": -87.6352
+ },
+ "congress": {
+  "name": "Congress stub (the South Side Rapid Transit's first terminal; the North Shore's baggage station in 1950)",
+  "leaves_at_lat": 41.87366,
+  "end_lat": 41.87552
+ },
+ "north_water": {
+  "name": "North Water Street stub (no scheduled trains after 31 July 1949; stood until 1963)",
+  "lat": 41.8885,
+  "end_lon": -87.6313,
+  "radius": 27.4,
+  "tracks_apart": 3.9
+ },
+ "kenwood": {
+  "name": "Kenwood branch: a shuttle between Indiana Avenue and 42nd Place in 1950",
+  "pocket_lon": -87.6213,
+  "pocket_side": "north of our track",
+  "towards": "east",
+  "centre": [
+   [
+    41.82192,
+    -87.6191
+   ],
+   [
+    41.82197,
+    -87.61838
+   ],
+   [
+    41.82199,
+    -87.61731
+   ],
+   [
+    41.822,
+    -87.61658
+   ],
+   [
+    41.82203,
+    -87.6156
+   ],
+   [
+    41.82206,
+    -87.61317
+   ],
+   [
+    41.82206,
+    -87.61178
+   ],
+   [
+    41.82197,
+    -87.61108
+   ],
+   [
+    41.8218,
+    -87.61055
+   ],
+   [
+    41.82156,
+    -87.6101
+   ],
+   [
+    41.82123,
+    -87.60966
+   ],
+   [
+    41.82083,
+    -87.60927
+   ],
+   [
+    41.82046,
+    -87.60882
+   ],
+   [
+    41.82016,
+    -87.60826
+   ],
+   [
+    41.82,
+    -87.60774
+   ],
+   [
+    41.81994,
+    -87.60736
+   ],
+   [
+    41.81991,
+    -87.60692
+   ],
+   [
+    41.81991,
+    -87.60502
+   ],
+   [
+    41.81992,
+    -87.60428
+   ],
+   [
+    41.81996,
+    -87.60271
+   ],
+   [
+    41.81996,
+    -87.60095
+   ]
+  ],
+  "platforms": "island",
+  "stations": [
+   [
+    "South Park",
+    41.82202,
+    -87.61611
+   ],
+   [
+    "Vincennes",
+    41.82206,
+    -87.61245
+   ],
+   [
+    "Cottage Grove",
+    41.81992,
+    -87.60601
+   ]
+  ],
+  "embankment": [
+   -87.61838,
+   -87.60095
+  ],
+  "bridges": [
+   [
+    -87.61794,
+    -87.61786
+   ],
+   [
+    -87.61731,
+    -87.61658
+   ],
+   [
+    -87.61317,
+    -87.61291
+   ],
+   [
+    -87.61015,
+    -87.60966
+   ],
+   [
+    -87.60886,
+    -87.60847
+   ],
+   [
+    -87.60692,
+    -87.60668
+   ],
+   [
+    -87.60504,
+    -87.60428
+   ],
+   [
+    -87.60272,
+    -87.60246
+   ]
+  ]
+ },
+ "stock_yards": {
+  "name": "Stock Yards branch: a shuttle between Indiana Avenue and the Packingtown loop in 1950",
+  "pocket_lon": -87.6222,
+  "pocket_side": "south of the southbound track",
+  "towards": "west",
+  "centre": [
+   [
+    41.82176,
+    -87.6264
+   ],
+   [
+    41.82187,
+    -87.6281
+   ],
+   [
+    41.82188,
+    -87.6295
+   ],
+   [
+    41.82182,
+    -87.6345
+   ],
+   [
+    41.8218,
+    -87.6385
+   ],
+   [
+    41.82167,
+    -87.64003
+   ],
+   [
+    41.82166,
+    -87.64199
+   ],
+   [
+    41.82164,
+    -87.64321
+   ]
+  ],
+  "platforms": "side",
+  "stations": [
+   [
+    "Wallace",
+    41.82167,
+    -87.641
+   ]
+  ]
+ },
+ "outer_pair": {
+  "name": "Tracks 1 and 4, Chicago Avenue to Armitage (the local pair; taken out of service 1976)",
+  "from_station": "Chicago",
+  "after_station_m": 150,
+  "spacing": 3.9
+ },
+ "centre_track": {
+  "name": "South Side main line's centre (third) track, Roosevelt Road to 43rd Street",
+  "runs": [
+   {
+    "from_lat": 41.8166,
+    "to": "incline",
+    "what": "43rd Street to the junction at 17th Street, where it runs on down the incline"
+   },
+   {
+    "from_lat": 41.864,
+    "to_s_before_narrowing_m": 25,
+    "what": "Roosevelt Road's centre track, south to 14th Street"
+   }
+  ]
+ },
+ "incline": {
+  "name": "13th Street incline of the State Street subway (opened 17 October 1943), with the junction at 17th Street",
+  "what": "Two tracks 3.65 and 7.3 m left of our northbound track: the east one continues the South Side's centre track, the west one its southbound track. The southbound 'L' track from Roosevelt Road swings out round them (tools/build_route.py). Positions from today's map, which still has the incline; grades ASSUMED.",
+  "spacing": 3.65,
+  "southbound_begins_lat": 41.85952,
+  "turnout_lats": [
+   41.85988,
+   41.86042
+  ],
+  "top_lat": 41.861,
+  "grade_1": 0.032,
+  "grade_change_lat": 41.86312,
+  "grade_2": 0.022,
+  "curve_lat": 41.86488,
+  "under_state_lat": 41.86614,
+  "under_state_off": -70.0,
+  "end_lat": 41.8678,
+  "curve_radius": 120.0,
+  "portal_lat": 41.86544
+ },
+ "south_side": {
+  "name": "South Side main line stations open in June 1950 between Roosevelt Road and 51st Street",
+  "what": "18th, 26th, 29th, 31st and Pershing (39th) closed 1 August 1949; 33rd stayed until 1961. Side platforms outside the outer tracks; lengths ASSUMED.",
+  "stations": [
+   [
+    "Cermak",
+    41.85313
+   ],
+   [
+    "33rd",
+    41.8349
+   ],
+   [
+    "35th",
+    41.8312
+   ],
+   [
+    "43rd",
+    41.8166
+   ],
+   [
+    "47th",
+    41.8093
+   ]
+  ],
+  "platform_half_length": 61.0
+ }
 }

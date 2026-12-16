@@ -296,8 +296,8 @@ def extra_tracks(D, env):
     South Side's centre track. Each lies beside ours at a set distance and comes in to one of our tracks at each end."""
     line, tracks, right, rail_y, STEP, PITCH, unproj, meta = (env[k] for k in ('line', 'tracks', 'right', 'rail_y', 'STEP', 'PITCH', 'unproj', 'meta'))
     out = []; info = {}
-    def beside(k0, k1, lat_fn, ease):
-        ks = np.arange(k0, k1 + 1); d = np.minimum(ks - k0, k1 - ks) * STEP
+    def beside(k0, k1, lat_fn, ease, both=True):
+        ks = np.arange(k0, k1 + 1); d = (np.minimum(ks - k0, k1 - ks) if both else (ks - k0)) * STEP
         w = np.clip(d / ease, 0, 1); w = w * w * (3 - 2 * w)
         p = line[ks] + right[ks] * np.array([lat_fn(k, w_) for k, w_ in zip(ks, w)])[:, None]
         q = _resample(p, PITCH); q[0] = p[0]; q[-1] = p[-1]
@@ -310,14 +310,81 @@ def extra_tracks(D, env):
     info['outer'] = [k0 * STEP + 60.0, k1 * STEP - 60.0, sp]
     # the South Side's centre track, midway between ours and the southbound
     lat = np.array([unproj(p)[0] for p in line[:int(9000 / STEP)]]); n_c = 0
+    csp = D['incline']['spacing']
     for r in D['centre_track']['runs']:
-        a = int(np.argmax(lat > r['from_lat']))
-        if 'to_lat' in r: b = int(np.argmax(lat > r['to_lat']))
+        a = int(np.argmax(lat > r['from_lat'])); thru = r.get('to') == 'incline'
+        if thru: b = int(np.argmax(lat > D['incline']['top_lat']))      # (it runs on as the incline's northbound track: tools/old_l.py, subway_incline)
+        elif 'to_lat' in r: b = int(np.argmax(lat > r['to_lat']))
         else:
-            wide = np.nonzero(tracks[a:len(lat), 3] > -7.0)[0]; b = a + int(wide[0]) - int(r['to_s_before_narrowing_m'] / STEP)
-        beside(a, b, lambda k, w: float(tracks[k, 3]) / 2 * w, 45.0); n_c += (b - a) * STEP
+            wide = np.nonzero(tracks[a + 20:len(lat), 3] > -7.0)[0]; b = a + 20 + int(wide[0]) - int(r['to_s_before_narrowing_m'] / STEP)
+        beside(a, b, lambda k, w: -csp * w, 45.0, not thru); n_c += (b - a) * STEP
         out[-1][2] = out[-1][2] + 512                      # between our two tracks on their structure: no bents of its own
     print('our own line: outer pair from s = %.0f to %.0f; centre track, %.0f m in %d lengths' % (k0 * STEP, k1 * STEP, n_c, len(D['centre_track']['runs'])))
+    return out, info
+
+def subway_incline(D, env):
+    """The State Street subway's south incline (1943). From the junction at 17th Street its two tracks run down between the
+    'L' tracks, the east one straight on from the centre track (and reached from our northbound track by a switch), the west
+    one straight on from the southbound track; steel structure to the ground, an open cut from there, a curve west under the
+    southbound 'L' track to the portal at 13th Street, and on under State Street out of sight (flag 8192: not drawn)."""
+    line, tracks, tan, right, rail_y, STEP, PITCH, unproj, ground = (env[k] for k in ('line', 'tracks', 'tan', 'right', 'rail_y', 'STEP', 'PITCH', 'unproj', 'ground'))
+    from scipy.spatial import cKDTree
+    I = D['incline']; n9 = int(9000 / STEP); lat = np.array([unproj(p)[0] for p in line[:n9]]); leg = lat > 41.83
+    def s_at(la): return float(np.argmin(np.where(leg, np.abs(lat - la), 1e9))) * STEP
+    def pt(s, off):
+        f = s / STEP; k = int(f); u = f - k
+        return line[k] + (line[k + 1] - line[k]) * u + (right[k] + (right[k + 1] - right[k]) * u) * off
+    sp = I['spacing']; c = -1.5 * sp
+    s_sb, s_top, s_g, s_cv, s_st, s_end = (s_at(I[k]) for k in ('southbound_begins_lat', 'top_lat', 'grade_change_lat', 'curve_lat', 'under_state_lat', 'end_lat'))
+    s_t0, s_t1 = s_at(I['turnout_lats'][0]), s_at(I['turnout_lats'][1])
+    C = _resample(_rounded([pt(s_top, c), pt(s_cv, c), pt(s_st, I['under_state_off']), pt(s_end, I['under_state_off'])], [I['curve_radius']] * 2), 1.0)
+    t = np.gradient(C, axis=0); t /= np.maximum(np.linalg.norm(t, axis=1), 1e-9)[:, None]; nr = np.stack([-t[:, 1], t[:, 0]], 1)
+    arc = np.concatenate([[0], np.cumsum(np.linalg.norm(np.diff(C, axis=0), axis=1))])
+    ip = int(np.argmax(np.array([unproj(p)[0] for p in C]) > I['portal_lat']))
+    tree = cKDTree(line[:n9])
+    def drop(d):
+        g1, g2, ve, d1 = I['grade_1'], I['grade_2'], 30.0, s_g - s_top
+        a = np.where(d < ve, g1 * np.maximum(d, 0) ** 2 / (2 * ve), g1 * (d - ve / 2))
+        return np.where(d > d1, g1 * (d1 - ve / 2) + g2 * (d - d1), a)
+    def track(side, lead):
+        p = C + nr * (side * sp / 2); d = arc.copy()
+        if len(lead): p = np.vstack([lead, p]); d = np.concatenate([np.full(len(lead), 0.0), arc])
+        cum = np.concatenate([[0], np.cumsum(np.linalg.norm(np.diff(p, axis=0), axis=1))])
+        q = _resample(p, PITCH); q[0] = p[0]; dq = np.interp(np.linspace(0, cum[-1], len(q)), cum, d)
+        _, kk = tree.query(q); y = rail_y[kk].astype(float) - drop(dq)
+        g = ground(q); g = np.where(np.isnan(g), rail_y[kk] - 6.2, g)
+        fl = np.where(y - g > 0.9, 1, 4096); fl = np.where(dq > arc[ip], 4096 + 8192, fl)
+        low = np.nonzero(fl != 1)[0]
+        if len(low): fl[low[0]:] = np.where(fl[low[0]:] == 1, 4096, fl[low[0]:])          # once down, down
+        # where no street can pass: under the incline once it is too low to drive under, across it on the ground, and about its cut
+        for p_, h_, f_ in zip(q, y - g, fl):
+            if not (f_ & 8192) and h_ < 4.9: NOST.append([float(p_[0]), float(p_[1]), 4.5 if h_ > -0.3 else 15.0])
+        return q, y, fl.astype(int)
+    NOST = []
+    qe, ye, fe = track(+1, np.zeros((0, 2)))
+    lead = np.array([pt(s_, -2 * sp) for s_ in np.arange(s_sb, s_top - 0.5, 2.5)])
+    qw, yw, fw = track(-1, lead)
+    out = [[qe, ye, fe, np.ones(len(qe)), [False, False], [2, 2], [0.0, 9999.0]], [qw, yw, fw, np.ones(len(qw)), [True, False], [2, 2], [0.0, 9999.0]]]
+    # our northbound track's switch to the incline: over to the centre track's line south of the top
+    ss = np.arange(s_t0, s_t1 + 0.1, 2.5); u = (ss - s_t0) / (s_t1 - s_t0); u = u * u * (3 - 2 * u)
+    xo = _resample(np.array([pt(s_, -sp * u_) for s_, u_ in zip(ss, u)]), PITCH); xo[0] = pt(s_t0, 0.0); xo[-1] = pt(s_t1, -sp)
+    _, kx = tree.query(xo)
+    out.append([xo, rail_y[kx].astype(float), np.ones(len(xo), int) + 512, np.ones(len(xo)), [True, True], [5, 5], [0.0, 0.0]])
+    kp = int(tree.query(C[ip])[1]); yp = float(rail_y[kp] - drop(arc[ip])); gp = ground(C[ip:ip + 1])[0]
+    print('subway incline: top at s = %.0f, on the ground %.0f m on, portal %.0f m on at s = %.0f, %.0f m left of ours, rails %.1f m below the street; %.0f m of tunnel beyond' % (
+        s_top, float(np.argmax(fe != 1) * PITCH), arc[ip], kp * STEP, -float((C[ip] - line[kp]) @ right[kp]), (gp if not np.isnan(gp) else rail_y[kp] - 6.2) - yp, arc[-1] - arc[ip]))
+    info = {'portal': [float(C[ip, 0]), float(C[ip, 1]), yp, float(t[ip, 0]), float(t[ip, 1]), sp / 2], 'split': [s_top - 20.0, s_cv + 45.0],
+            'north_far': list(unproj(qe[-5])), 'south_far': list(unproj(qw[-5])), 'far_heading': float(math.degrees(math.atan2(t[-5, 0], -t[-5, 1]))), 'no_street': NOST}
+    # the South Side's stations of 1950: a platform outside each outer track
+    SS = D['south_side']; hl = SS['platform_half_length']; both = (lat > 41.8225) | (lat < 41.8212)
+    for nm, la in SS['stations']:
+        k = int(np.argmin(np.where(both, np.abs(lat - la), 1e9))); sbl = float(tracks[k, 3]); y = float(rail_y[k])
+        for off, away in ((3.15, right[k]), (sbl - 3.15, -right[k])):
+            cc = line[k] + right[k] * off; _plat(cc - tan[k] * hl, cc + tan[k] * hl, y, 1.6, away, stair=True)
+        STATS.append([nm] + list(unproj(line[k] + right[k] * (sbl / 2))))
+    lon = np.array([unproj(p)[1] for p in line[:n9]]); on40 = (lat > 41.8215) & (lat < 41.8221)
+    k = int(np.argmin(np.where(on40, np.abs(lon - D['kenwood']['pocket_lon']), 1e9))) + int(38 / STEP)
+    STATS.append(['Indiana'] + list(unproj(line[k] + right[k] * (float(tracks[k, 3]) / 2))))
     return out, info
 
 def add(runs, env):
@@ -328,5 +395,6 @@ def add(runs, env):
     new3, info3 = north_water(D['north_water'], env)
     new4, info4 = shuttle_branch(D['kenwood'], env, 'Kenwood'); new5, info5 = shuttle_branch(D['stock_yards'], env, 'Stock Yards')
     new6, info6 = extra_tracks(D, env)
-    json.dump({'metropolitan': info, 'congress': info2, 'north_water': info3, 'kenwood': info4, 'stock_yards': info5, 'platforms': PLATS, 'stations': STATS, 'own': info6}, open(os.path.join(env['ROOT'], 'build/old_l.json'), 'w'), indent=1)
-    return new + new2 + new3 + new4 + new5 + new6
+    new7, info7 = subway_incline(D, env)
+    json.dump({'metropolitan': info, 'congress': info2, 'north_water': info3, 'kenwood': info4, 'stock_yards': info5, 'platforms': PLATS, 'stations': STATS, 'own': info6, 'incline': info7}, open(os.path.join(env['ROOT'], 'build/old_l.json'), 'w'), indent=1)
+    return new + new2 + new3 + new4 + new5 + new6 + new7

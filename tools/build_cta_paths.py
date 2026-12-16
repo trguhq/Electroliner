@@ -24,7 +24,7 @@ STEP = meta['step']; LAT0, LON0, RN, RM = meta['lat0'], meta['lon0'], meta['RN']
 def enu(lat, lon): return np.array([math.radians(lon - LON0) * RN * math.cos(math.radians(LAT0)), -math.radians(lat - LAT0) * RM])
 tan = np.gradient(line, axis=0); tan /= np.linalg.norm(tan, axis=1)[:, None]
 right = np.stack([-tan[:, 1], tan[:, 0]], 1)
-S_LO, S_HI = 5600.0, min(float(meta['howard']) + 300, (len(line) - 2) * STEP)
+S_LO, S_HI = 20.0, min(float(meta['howard']) + 300, (len(line) - 2) * STEP)
 
 # ---- the tracks as lines of points ----
 polys = []          # (points (n, 3: x, z, y), tag)
@@ -45,7 +45,7 @@ for c, name in ((3, 'beside'), (0, 'trk0'), (1, 'trk1')):
 rows = [tuple(float(x) for x in g) for g in re.findall(r'\{(-?[\d.]+)f, (-?[\d.]+)f, (-?[\d.]+)f, (-?\d+), (-?\d+), (-?\d+)\}', open(os.path.join(ROOT, 'src/gen/branches.cpp')).read())]
 B = np.array(rows[:-1]); nxt = B[:, 3].astype(int)
 starts = [0] + [i + 1 for i in range(len(B) - 1) if nxt[i] != i + 1] + [len(B)]
-zlo, zhi = enu(42.04, LON0)[1], enu(41.815, LON0)[1]      # (a track is taken by where its first point lies: north to Main Street, Evanston)
+zlo, zhi = enu(42.04, LON0)[1], enu(41.80, LON0)[1]      # (a track is taken by where its first point lies: north to Main Street, Evanston)
 for a, b in zip(starts[:-1], starts[1:]):
     if zlo < B[a, 1] < zhi and b - a >= 2: add(B[a:b, [0, 1, 2]], 'side')
 N = sum(len(p) for p, _ in polys)
@@ -165,10 +165,11 @@ if os.path.exists(_ol):
 # (the North Shore's own, track 1 southbound and track 4 northbound), round the Outer Loop and back, calling only at Howard,
 # Morse, Loyola, Wilson, Chicago, Merchandise Mart and the Loop stations. At other times a shuttle between Evanston and Howard,
 # which reverses at Howard. Both come on and go off at the north edge of the drawn track, about Main Street.
+# (Southbound it is held to the southbound track through Wilson, s = 20430: the shortest way took a short track past the platform.)
 EV = (42.0310, -87.6792)
 _exp_stops = ['Howard', 'Morse', 'Loyola', 'Wilson', 'Chicago', 'Merchandise Mart', 'Clark/Lake', 'State/Lake', 'Randolph/Wabash', 'Madison/Wabash', 'Adams/Wabash',
               'Dearborn-State-Van Buren', 'LaSalle and Van Buren', 'Quincy and Wells', 'Madison and Wells', 'Randolph and Wells']
-SERVICES.append(('Evanston Express', 6, [W(EV[0], EV[1], 180, 'R', 9.0)] + [On('beside', s_, True) for s_ in (26700, 24000, 21000, 18500, 17250, 16000, 14000, 12000)] +
+SERVICES.append(('Evanston Express', 6, [W(EV[0], EV[1], 180, 'R', 9.0)] + [On('beside', s_, True) for s_ in (26700, 24000, 21000, 20430, 18500, 17250, 16000, 14000, 12000)] +
                  [W(41.8820, -87.63388, 180, 'R'), W(41.87688, -87.6320, 90, 'R')] + [On('ours', s_) for s_ in (9265, 10035, 12000, 14000, 16000, 17600, 19000, 21000, 24000, 26700)] +
                  [W(EV[0], EV[1], 0, 'R', 9.0)], {'only': _exp_stops, 'when': 1}))
 for _c in ('trk1', 'trk0', 'beside', 'ours'):          # the shuttle turns on the first of Howard's tracks it can reach and leave again
@@ -177,6 +178,25 @@ for _c in ('trk1', 'trk0', 'beside', 'ours'):          # the shuttle turns on th
         if shortest(_a, (_h[1], _h[2]))[0] and shortest((_h[1], -_h[2]), _b)[0]:
             SERVICES.append(('Evanston shuttle', 2, [W(EV[0], EV[1], 180, 'R', 9.0), _h, 'turnhere', W(EV[0], EV[1], 0, 'R', 9.0)], {'only': [], 'when': 2})); print('Evanston shuttle turns at Howard on', _c); break
     except StopIteration: pass
+# The North-South route on the South Side (docs/CTA_ROUTES_1950.md): out of the subway by the 13th Street incline, onto the
+# southbound track at 17th Street and south to the edge of the drawn line; and back up our northbound track, over the switch
+# at 17th Street and down the incline. Each comes on and goes off out of sight: in the tunnel, or at the south end.
+if os.path.exists(_ol) and json.load(open(_ol)).get('incline'):
+    _i = json.load(open(_ol))['incline']; _hf = _i['far_heading']
+    SERVICES.append(('North-South, South Side southbound', 8, [W(_i['south_far'][0], _i['south_far'][1], _hf + 180, 'N', 2.5)] + [On('beside', s_, True) for s_ in (6400, 4500, 3000, 1200, 60)]))
+    SERVICES.append(('North-South, South Side northbound', 8, [On('ours', s_) for s_ in (60, 1200, 3000, 4500, 6400)] + [W(_i['north_far'][0], _i['north_far'][1], _hf, 'N', 2.5)]))
+# Wells Street Terminal (docs/OLD_L_1950.md): in rush hours some Metropolitan trains ran into the stub terminal instead of round
+# the Loop. One at a time here, on the terminal's own south track (as drawn it has no switch to the others): in from the west
+# edge of the drawn line to the bumping post, where it reverses, and out again the way it came.
+if os.path.exists(_ol) and json.load(open(_ol)).get('metropolitan'):
+    _c = json.load(open(_ol))['metropolitan']['centre']; _te = enu(_c[0], _c[2]); _best = None
+    for _i, (_p, _tag) in enumerate(polys):
+        if _tag != 'side' or len(_p) < 60: continue
+        for _E, _W, _d in ((first[_i], first[_i + 1] - 1, -1), (first[_i + 1] - 1, first[_i], 1)):      # (the end at the bumpers, the far end, the way along it to the bumpers)
+            _dd = float(np.linalg.norm(X[_E] - _te))
+            if _dd < 4.0 and (_best is None or _dd < _best[0]): _best = (_dd, _E, _W, _d)
+    if _best: SERVICES.append(('Wells Street Terminal', 6, [('node', _best[2] + 4 * _best[3], _best[3]), ('node', _best[1] - 12 * _best[3], _best[3]), 'turn', ('node', _best[2] + 4 * _best[3], -_best[3])], {'when': 1}))
+    else: print('Wells Street Terminal: no stub track found at the terminal')
 only = sys.argv[1] if len(sys.argv) > 1 else None
 
 # ---- which of the route's own tracks a point of a course is on (for keeping clear of the player's train) ----
@@ -194,7 +214,7 @@ def on_route(p):
     rel = p - line[k]; lat = (rel * right[k]).sum(1); s = k * STEP + (rel * tan[k]).sum(1)
     for c, col in ((0, None), (1, 3), (2, 0), (3, 1)):
         want = np.zeros(len(p)) if col is None else trk[k, col]
-        hit = (np.abs(lat - want) < 0.7) & (d < 25) & (out_c < 0)
+        hit = (np.abs(lat - want) < 0.7) & (d < 32) & (out_c < 0)      # (at Wilson the southbound track swings 25 m out from ours)
         out_s[hit] = s[hit]; out_c[hit] = c
     if atree is not None:
         d2, j = atree.query(p); hit = (d2 < 1.2) & (out_c < 0)

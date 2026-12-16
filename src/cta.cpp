@@ -331,7 +331,7 @@ static double flat(V3 a, V3 b) { double dx = a.x - b.x, dz = a.z - b.z; return m
 // The intervals and lengths on the courses are ASSUMED (the one figure found for 1950 is "every three
 // minutes" by day on the North-South and the Ravenswood): the Ravenswood and Lake Street a little
 // less often than the North-South, the three Metropolitan routes together more often than either.
-static const double PATH_EVERY[CTA_MAX_PATHS] = {1.35, 1.35, 0.60, 1.0, 1.0, 2.2, 1.0, 1.0};
+static const double PATH_EVERY[CTA_MAX_PATHS] = {1.35, 1.35, 0.60, 1.0, 1.0, 2.2, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0};      // (the North-South's own interval on its South Side courses)
 // Rush hours, as the Evanston Express ran: mornings Monday to Saturday 6 to 9, afternoons Monday to Friday 3:30 to 6:30 (Saturdays to 5:50)
 static bool rush_hours(double clock, int weekday) {
     double h = clock / 3600;

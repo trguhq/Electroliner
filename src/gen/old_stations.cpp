@@ -20,8 +20,22 @@ extern const ScenePlat OLD_PLATS[] = {
   {2719.66f, 21996.55f, 2663.66f, 21996.94f, 188.47f, 1.60f, 13, 27},
   {4327.44f, 21982.59f, 4257.45f, 21983.72f, 188.47f, 1.90f, 11, 27},
   {4257.50f, 21987.32f, 4197.51f, 21988.28f, 188.47f, 1.60f, 11, 10},
+  {3905.87f, 18558.09f, 3903.68f, 18436.11f, 187.00f, 1.60f, 30, 29},
+  {3892.28f, 18558.34f, 3890.08f, 18436.36f, 187.00f, 1.60f, 30, 27},
+  {3945.84f, 20582.53f, 3943.69f, 20460.55f, 187.61f, 1.60f, 20, 29},
+  {3932.24f, 20582.77f, 3930.10f, 20460.79f, 187.61f, 1.60f, 20, 27},
+  {3952.87f, 20992.48f, 3951.07f, 20870.49f, 187.66f, 1.60f, 18, 29},
+  {3939.27f, 20992.68f, 3937.47f, 20870.69f, 187.66f, 1.60f, 18, 27},
+  {4514.52f, 22614.86f, 4512.21f, 22492.89f, 188.39f, 1.60f, 7, 29},
+  {4500.93f, 22615.12f, 4498.62f, 22493.14f, 188.39f, 1.60f, 7, 27},
+  {4531.38f, 23424.68f, 4528.80f, 23302.71f, 188.55f, 1.60f, 3, 29},
+  {4517.79f, 23424.97f, 4515.21f, 23303.00f, 188.55f, 1.60f, 3, 27},
   {0, 0, 0, 0, 0, 0, -1, 0}
 };
-extern const int NOLD_PLATS = 19;
+extern const int NOLD_PLATS = 29;
 // where the outer pair of tracks stands its full distance outside ours (from, to along the line; the distance): the platforms there are theirs
 extern const float OUTER_PAIR[3] = {11705.0f, 14595.0f, 3.90f};
+// the subway portal at 13th Street: where (x, z), top of rail, the way in (x, z), half the distance between its two tracks, section
+extern const float SUBWAY_PORTAL[7] = {3853.31f, 17129.05f, 174.01f, -0.4293f, -0.9032f, 1.825f, 37};
+// along our line, where the incline comes down between our two tracks: each stands on bents of its own there
+extern const float SPLIT_BENTS[2] = {6915.0f, 7410.0f};

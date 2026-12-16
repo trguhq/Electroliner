@@ -750,10 +750,14 @@ _src = open(os.path.join(ROOT, 'src/gen/route_howard_dempster.cpp')).read(); _i 
 _alt = np.array(_re.findall(r'-?\d+\.\d+', _src[_i:_src.index('};', _i)]), float).reshape(-1, 3)[:, [0, 2]]
 _alt = np.vstack([_alt[:-1] + (_alt[1:] - _alt[:-1]) * t_ for t_ in (0, 0.5)])
 _bp = np.array([[float(a_), float(b_), int(k_)] for a_, b_, k_ in _re.findall(r'\{(-?\d+\.\d+)f, (-?\d+\.\d+)f, -?\d+\.\d+f, -?\d+, -?\d+, (\d+)\}', open(os.path.join(ROOT, 'src/gen/branches.cpp')).read())])
-near_alt = Near(_alt, 12.0); near_steel = Near(_bp[(_bp[:, 2].astype(int) & 1) == 1][:, :2], 12.0); near_track = Near(_bp[:, :2], 12.0)
+_bk = _bp[:, 2].astype(int); _bp = _bp[(_bk & 8192) == 0]; _bk = _bk[(_bk & 8192) == 0]      # (track in tunnel, flag 8192, is under the ground: nothing stands clear of it)
+near_alt = Near(_alt, 12.0); near_steel = Near(_bp[(_bk & 1) == 1][:, :2], 12.0); near_track = Near(_bp[:, :2], 12.0)
+near_cut = Near(_bp[(_bk & 4096) != 0][:, :2], 22.0) if (_bk & 4096).any() else None      # an open cut (the subway incline): its banks are 10 m wide
 def on_other_track(pts):
     pts = np.asarray(pts, float).reshape(-1, 2)
-    return (near_alt.dist(pts) < 8.0) | (near_steel.dist(pts) < 7.0) | (near_track.dist(pts) < 5.5)
+    out = (near_alt.dist(pts) < 8.0) | (near_steel.dist(pts) < 7.0) | (near_track.dist(pts) < 5.5)
+    if near_cut is not None: out |= near_cut.dist(pts) < 20.0
+    return out
 _L_STATION_S = [float(v_[1] if isinstance(v_, (list, tuple)) else v_['s'] if isinstance(v_, dict) else v_) for v_ in meta.get('l_stations', [])] + [float(s_) for s_, k_, n_ in stations]
 import sources as SRC
 # The photo survey's verdicts (tools/photo_survey.py): for each outline, how sure each period air
@@ -1008,6 +1012,25 @@ def _to_station(p):
     return bool((_stn.query(seg)[0] < 140).any())
 # cemeteries and parks (kinds 0 and 1), for tools/photo_survey.py: ground known to hold lawns and trees, not roofs
 json.dump([[int(k_), [[round(float(v_), 6) for v_ in unproj(x_, z_)] for x_, z_ in q_]] for k_, q_ in areas if k_ in (0, 1) and len(q_) >= 3], open(os.path.join(ROOT, 'build/open_areas.json'), 'w'))
+# No street runs through the subway's incline (tools/old_l.py): under it once it is too low to drive under, or across its
+# cut. A street that did is stopped short either side.
+_olp = os.path.join(ROOT, 'build/old_l.json')
+_ns = np.array(json.load(open(_olp)).get('incline', {}).get('no_street', [])) if os.path.exists(_olp) else np.zeros((0, 3))
+if len(_ns):
+    _nst = cKDTree(_ns[:, :2]); _new = []; _nsplit = 0
+    for r in roads:
+        p_ = np.asarray(r[4], float)
+        if r[3] > 20 or len(p_) < 2 or _nst.query(p_.mean(0))[0] > 600: _new.append(r); continue
+        q_ = np.vstack([p_[i] + (p_[i + 1] - p_[i]) * np.linspace(0, 1, max(2, int(np.linalg.norm(p_[i + 1] - p_[i]) / 3.0) + 1))[:-1, None] for i in range(len(p_) - 1)] + [p_[-1:]])
+        d_, j_ = _nst.query(q_); bad = d_ < _ns[j_, 2] + r[3] / 2
+        if not bad.any(): _new.append(r); continue
+        _nsplit += 1; cur = []
+        for pt_, b_ in zip(q_, bad):
+            if not b_: cur.append(pt_); continue
+            if len(cur) > 1 and np.linalg.norm(cur[-1] - cur[0]) > 12: pc = np.array(cur); _new.append((sec_of(locate(pc.mean(0))[0][0]), r[1], r[2], r[3], pc))
+            cur = []
+        if len(cur) > 1 and np.linalg.norm(cur[-1] - cur[0]) > 12: pc = np.array(cur); _new.append((sec_of(locate(pc.mean(0))[0][0]), r[1], r[2], r[3], pc))
+    roads = _new; print('streets stopped at the subway incline: %d' % _nsplit)
 _n5 = len(roads)
 roads = [r for r in roads if not (r[1] == 5 and len(r[4]) >= 2 and _wet(np.array([r[4][0], r[4][len(r[4]) // 2], r[4][-1]])).sum() >= 2)]
 print('paths and service ways on the water (riverwalks of later years) left out: %d' % (_n5 - len(roads)))

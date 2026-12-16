@@ -393,7 +393,7 @@ static BPiece branch_piece(const RouteData& rd, int i) {
     double sm = (o.sA + o.sB) * 0.5;
     Frame rf = route_frame(rd, sm);
     o.beside = m_abs(o.lA) < 45 && m_abs(dot(t, rf.r)) < 0.3;
-    o.hidden = dot(t, t) < 0.5;
+    o.hidden = dot(t, t) < 0.5 || (p.kind & 8192);              // (flag 8192: in tunnel)
     if (o.beside && m_abs(o.A.y - rf.p.y) < 0.6 && m_abs(o.lA - o.lB) < 0.25) {
         bool dup = m_abs(o.lA) < 0.9 && m_abs(o.lB) < 0.9;
         for (int k = 0; k < ROUTE_TRACKS && !dup; k++) { double x = route_track(rd, sm, k); if (x < 900 && m_abs(o.lA - x) < 0.9 && m_abs(o.lB - x) < 0.9) dup = true; }
@@ -880,6 +880,7 @@ const double EMBANK_DROP = 6.2;                      // a walled embankment's ra
 // top of rail of one point of the other tracks: on steel as given; a yard track on the ground as
 // it lies; otherwise as given but never in the ground; and beside the route, the route's height
 static double branch_height(const RouteData& rd, const SceneRail& p) {
+    if (p.kind & 4096) return p.y;                    // in an open cut, or in tunnel: as given, below the ground
     double gy = world_ground(rd, p.x, p.z) + 0.40, wj = ((p.kind >> 3) & 15) / 15.0;
     double base = (p.kind & 1) ? p.y : (p.kind & 4) ? gy : m_max((double)p.y, gy);
     return base + (p.y - base) * wj;
@@ -909,7 +910,11 @@ static void gather_cuts(const World& w, int idx, Vec<RoadCut>& cuts) {
     // and under the other tracks that lie on the ground (a yard, a siding): the ground is levelled to them
     for (int i = 0; i < NBRANCH_RAILS; i++) {
         const SceneRail& p = BRANCH_RAILS[i];
-        if (p.sec < idx - 1 || p.sec > idx + 1 || (p.kind & 1)) continue;
+        if (p.sec < idx - 1 || p.sec > idx + 1 || (p.kind & 1) || (p.kind & 8192)) continue;
+        // an open cut (flag 4096: the subway's incline below the street): dug as deep as the track lies, its banks 7 m wide
+        // (the ground's own points stand 10 to 20 m apart, so a cut any depth is dug 12 m wide either side and its banks
+        // run up over 7 m more: an earth cutting; where the track is only just in the ground, the width of its bed)
+        if (p.kind & 4096) { double dp = world_ground(*w.route, p.x, p.z) - p.y; cuts.push(RoadCut{p.x, p.z, (float)(p.y - 0.30), (float)m_clamp(-6.5 + 9.5 * dp / 1.5, -6.5, 3.0), 1e9f}); continue; }
         // level for 2.5 m either side, back up by 9.5 m. A track graded with ours (beside it, at its
         // level) is cut through a hump as ours is, and levelled 8.5 m either side, so that the ground
         // points of the strip on both sides of it (up to 11 m apart) come down to it; another only a
@@ -1606,10 +1611,16 @@ static void build_fixtures(MeshBuilder& mb, const RouteData& rd, V3 anchor, doub
                 const StreetRun* road = street_run(s);                             // Milwaukee's 6th Street viaduct: the bents as wide as the roadway and its walks
                 double bl = road ? lat_street(rd, s) - road->half - 1.6 : left - 2.4, br = road ? lat_street(rd, s) + road->half + 1.6 : 2.4;
                 int nc = road ? 4 : 2 + (int)(-left / 7.5);
+                // Where the subway's incline comes down between our two tracks (17th to 14th Street) each
+                // stands on a bent of its own, clear of the incline; their columns go down into its cut.
+                const bool split = !road && s > SPLIT_BENTS[0] && s < SPLIT_BENTS[1];
+                for (int half = 0; half < (split ? 2 : 1); half++) {
+                if (split) { nc = 2; bl = half ? left - 2.55 : -2.2; br = half ? left + 2.55 : 2.4; }
                 beam(mb, f.p + f.r * bl - anchor + V3{0, -2.45, 0}, f.p + f.r * br - anchor + V3{0, -2.45, 0}, 0.9, 0.42, lsteel);
                 for (int c = 0; c < nc; c++) {
                     double lat = br - 0.7 + (bl - br + 1.4) * c / (nc - 1);
-                    V3 b = f.p + f.r * lat; b.y = strip_height(rd, s, lat) - 0.6;
+                    V3 b = f.p + f.r * lat; b.y = strip_height(rd, s, lat) - (split ? 3.4 : 0.6);
+                    if (split && track_within(V3{b.x, f.p.y - 6.0, b.z}, 1.75, -1, true, 9.0)) continue;      // (none in the incline's own track as it curves away beneath)
                     post(mb, b - anchor, under - 0.4 - b.y, 0.40, lsteel);
                     for (int sd = -1; sd <= 1; sd += 2) {
                         if ((c == 0 && sd > 0) || (c == nc - 1 && sd < 0)) continue;
@@ -1618,6 +1629,7 @@ static void build_fixtures(MeshBuilder& mb, const RouteData& rd, V3 anchor, doub
                         V3 k2 = f.p + f.r * (lat + sd * 1.15) - anchor + V3{0, -3.35, 0}, k3 = f.p + f.r * (lat + sd * 2.1) - anchor + V3{0, -3.0, 0};
                         beam(mb, k0, k1, 0.12, 0.13, lsteel); beam(mb, k1, k2, 0.12, 0.13, lsteel); beam(mb, k2, k3, 0.12, 0.13, lsteel);
                     }
+                }
                 }
                 // a plank walk outside the outer track each side, with a timber railing (not through a station's platform)
                 bool station = false;
@@ -1728,6 +1740,45 @@ static void build_old_platforms(MeshBuilder& mb, const World& w, int idx, V3 anc
             }
         }
     }
+}
+// The subway's portal at 13th Street (SUBWAY_PORTAL, from tools/old_l.py): a concrete headwall across the
+// cut with an opening for each track, dark within, and behind it the box of the tunnel's roof, as far in
+// as the ground about the cut lies low. Its form is generic.
+static void build_portal(MeshBuilder& mb, const World& w, int idx, V3 anchor) {
+    if ((int)SUBWAY_PORTAL[6] != idx) return;
+    const RouteData& rd = *w.route;
+    V3 P = {SUBWAY_PORTAL[0], SUBWAY_PORTAL[2], SUBWAY_PORTAL[1]}, T = normalize(V3{SUBWAY_PORTAL[3], 0, SUBWAY_PORTAL[4]}), up = {0, 1, 0}, R = cross(T, up);
+    double hs = SUBWAY_PORTAL[5], G = -1e9;
+    for (double a = -14; a <= 14; a += 7) for (double b = -4; b <= 16; b += 5) { V3 q = P + R * a + T * b; G = m_max(G, world_ground(rd, q.x, q.z)); }
+    const double W2 = 21.0, open = hs + 1.75, hgt = 4.45, topY = m_max(G + 1.0 - P.y, hgt + 0.6), lidY = topY - 0.97, lowY = -0.7, deep = 19.5, in = 0.9;
+    Col conc = snowed(rgb(0.60, 0.59, 0.55), 0.2), concLo = scale(conc, 0.85), dark = rgb(0.03, 0.03, 0.035);
+    V3 o = P - anchor;
+    auto pt = [&](double lat, double y, double d) { return o + R * lat + up * y + T * d; };
+    auto face = [&](double l0, double y0, double l1, double y1, double d, Col c) { mb.quad(pt(l0, y0, d), pt(l1, y0, d), pt(l1, y1, d), pt(l0, y1, d), c); };
+    face(-W2, lowY, -open, topY, 0, conc); face(open, lowY, W2, topY, 0, conc);          // either side of the openings
+    face(-open, hgt, open, topY, 0, conc);                                             // over them
+    face(-0.14, lowY, 0.14, hgt, 0, concLo);                                           // the pier between the two
+    face(-open, lowY, open, hgt, in, dark);                                            // the dark within
+    mb.quad(pt(-W2, topY, 0), pt(W2, topY, 0), pt(W2, topY, 0.5), pt(-W2, topY, 0.5), scale(conc, 1.05));        // the parapet's top and back
+    mb.quad(pt(W2, lidY, 0.5), pt(-W2, lidY, 0.5), pt(-W2, topY, 0.5), pt(W2, topY, 0.5), concLo);
+    // Behind it the ground lies as it did before the cut was dug (the cutting's banks reach round the
+    // headwall, the ground's points being far apart): a lid of ground over the tunnel, 5 m apart in squares
+    const int NA = 8, NB = 4;
+    for (int i = 0; i < NA; i++) for (int j = 0; j < NB; j++) {
+        V3 q[4];
+        for (int e = 0; e < 4; e++) {
+            double la = -W2 + 2 * W2 * (i + (e == 1 || e == 2)) / NA, d = 0.5 + (deep - 0.5) * (j + (e >= 2)) / NB;
+            V3 wq = P + R * la + T * d; double ts, tl; route_locate(rd, wq.x, wq.z, ts, tl);
+            q[e] = pt(la, world_ground(rd, wq.x, wq.z) + 0.04 - P.y, d);
+        }
+        V3 wm = P + R * (-W2 + 2 * W2 * (i + 0.5) / NA) + T * (0.5 + (deep - 0.5) * (j + 0.5) / NB); double ts, tl; route_locate(rd, wm.x, wm.z, ts, tl);
+        mb.quad(q[0], q[1], q[2], q[3], ground_colour(wm.x, wm.z, ts, 0.5, 0.5, 0.15));
+    }
+    mb.quad(pt(-W2, lowY - 6, deep), pt(-W2, lowY - 6, 0), pt(-W2, lidY, 0), pt(-W2, lidY, deep), concLo);       // its sides and back, down into the ground
+    mb.quad(pt(W2, lowY - 6, 0), pt(W2, lowY - 6, deep), pt(W2, lidY, deep), pt(W2, lidY, 0), concLo);
+    mb.quad(pt(W2, lowY - 6, deep), pt(-W2, lowY - 6, deep), pt(-W2, lidY, deep), pt(W2, lidY, deep), concLo);
+    for (int sd = -1; sd <= 1; sd += 2) mb.quad(pt(sd * open, lowY, 0), pt(sd * open, lowY, in), pt(sd * open, hgt, in), pt(sd * open, hgt, 0), concLo);      // the jambs
+    mb.quad(pt(-open, hgt, 0), pt(open, hgt, 0), pt(open, hgt, in), pt(-open, hgt, in), scale(conc, 0.6));       // the soffit
 }
 static void build_branches(MeshBuilder& mb, const World& w, int idx, V3 anchor) {
     // Drawn as the route's own tracks are, by the same measures: the same ballast and its mottle,
@@ -1969,6 +2020,18 @@ static void build_branches(MeshBuilder& mb, const World& w, int idx, V3 anchor) 
                     if (!(e ? e1 : e0)) continue;
                     V3 l0 = at(e, -wx, -FORM_DROP), r0 = at(e, wx, -FORM_DROP), l1 = at(e, -wx, -EMBANK_DROP - 0.5), r1 = at(e, wx, -EMBANK_DROP - 0.5);
                     mb.quad(l1, r1, r0, l0, wallLo); mb.quad(r1, l1, l0, r0, wallLo);
+                }
+            }
+            if ((p.kind & 4096) && (ha < 0.25 || hb < 0.25)) {                               // in an open cut: a concrete wall either side, up to a parapet above the street
+                Col wallc = snowed(rgb(0.58, 0.57, 0.53), 0.2), wallLo = scale(wallc, 0.86), cop = snowed(rgb(0.68, 0.67, 0.63), 0.3);
+                const double wx = fw + 0.30;
+                for (int sd = -1; sd <= 1; sd += 2) {
+                    if (track_within((Aw + Bw) * 0.5 + ra * (sd * 4.0), 3.4, self, false, 0.5)) continue;      // (not between the two tracks)
+                    double ya = m_clamp(0.9 - ha, 0.45, 1.1), yb = m_clamp(0.9 - hb, 0.45, 1.1);      // (a kerb wall: beyond it the earth banks)
+                    V3 t0 = at(0, sd * wx, ya), t1 = at(1, sd * wx, yb), b0 = at(0, sd * wx, -FORM_DROP - 0.1), b1 = at(1, sd * wx, -FORM_DROP - 0.1);
+                    V3 o0 = at(0, sd * (wx + 0.4), ya), o1 = at(1, sd * (wx + 0.4), yb), p0 = at(0, sd * (wx + 0.4), -FORM_DROP - 0.1), p1 = at(1, sd * (wx + 0.4), -FORM_DROP - 0.1);
+                    if (sd < 0) { mb.quad(t0, t1, b1, b0, wallc); mb.quad(o0, o1, t1, t0, cop); mb.quad(p0, p1, o1, o0, wallLo); }
+                    else { mb.quad(b0, b1, t1, t0, wallc); mb.quad(t0, t1, o1, o0, cop); mb.quad(o0, o1, p1, p0, wallLo); }
                 }
             }
             if ((p.kind & 1024) && !(p.kind & 2048) && (ha > 0.60 || hb > 0.60)) {           // beside our cut: a concrete wall straight down either side
@@ -2383,6 +2446,7 @@ static void build_section(World& w, int idx) {
     build_towers(mb, w, idx, sec.anchor);
     build_branches(mb, w, idx, sec.anchor);
     build_old_platforms(mb, w, idx, sec.anchor);
+    build_portal(mb, w, idx, sec.anchor);
     rail_abutments(mb, rd, sec.anchor, s0);
     street_abutments(mb, w, idx, sec.anchor);
     build_roads(mb, lt, w, idx, sec.anchor);

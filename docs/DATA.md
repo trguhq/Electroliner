@@ -1554,3 +1554,38 @@ timetable, and the two kinds do not yet keep clear of each other.
 - Tested: quick tests 241,025 checks, none failed; Roosevelt Road to Belmont driven both ways,
   98,983 checks, none failed; trains run for 25 minutes at 8, 13 and 17.5 h, nearest approach of
   any two cars 3.2 m.
+
+## The subway incline, North-South trains on the South Side, and a review of the CTA courses (0.1.85)
+
+- **13th Street incline (1943).** Two tracks come up between ours from the subway portal at 13th
+  Street to the junction at 17th Street: the east one runs on as the South Side's centre track
+  and is reached from our northbound track by a switch; the west one runs on as the southbound
+  track. The southbound 'L' track from Roosevelt Road swings out to 11.2 m from ours round the
+  incline, as today's map still has it (`tools/build_route.py`). Positions from today's map;
+  grades (3.2 % then 2.2 %) ASSUMED. Steel structure down to the ground, then an earth cutting
+  (the ground's own points are too far apart for a walled cut), a headwall with two openings, and
+  240 m of track under the ground beyond it that is not drawn (flag 8192) where trains come on and
+  go off. Each of our two tracks stands on bents of its own where the incline passes between
+  (`SPLIT_BENTS`). Streets are stopped short at the incline (15th Street, for one): ASSUMED.
+  Today's map tracks of the junction (the Orange Line's of 1993) are left out.
+- **North-South trains, South Side.** Two courses: out of the portal, up the incline, south on the
+  southbound track to the edge of the drawn line; and north on our track, over the switch at 17th
+  Street and down into the portal. Stations open in June 1950: Cermak, 33rd, 35th, Indiana, 43rd,
+  47th (18th, 26th, 29th, 31st and Pershing closed 1 August 1949), side platforms, lengths
+  ASSUMED. They are not tied to the North-South trains north of the Armitage portal: each end
+  keeps its own interval.
+- **Wells Street Terminal.** In rush hours one train at a time runs in on the terminal's south
+  track to the bumping post and out again. As drawn that track has no switch to the others.
+- **Review of every course against the tracks as drawn** (`tools/build_cta_paths.py`):
+  Ravenswood: southbound track from Belmont, outer pair Armitage to Chicago Avenue, Outer Loop,
+  back by our track and the outer pair. Evanston Express: outer tracks from Howard, inner pair
+  Armitage to Chicago Avenue, Outer Loop; it now calls at Wilson southbound (the southbound track
+  there stands 25 m from ours and was not being taken for part of our line). Lake Street and
+  Metropolitan: Inner Loop. Kenwood, Stock Yards: shuttles from their pockets at Indiana.
+  Evanston shuttle: turns at Howard. All run together at 8, 13, 17.5 and 22 h with no two cars
+  nearer than 3.2 m (trains on tracks side by side).
+- **Left as they are, by the owner's choice:** the driven Evanston Express still ends at Howard
+  (taking the player's train off our own line is a large change); the South Side centre track,
+  the North Water and Congress stubs and Roosevelt Road's centre track carry no trains.
+- Tested: quick tests 241,025 checks, none failed; Roosevelt Road to Chicago Avenue driven both
+  ways, 44,625 checks, none failed.

@@ -88,6 +88,10 @@ for fn in [os.path.join(d, 'osm_rail.json') for d in DIRS] + ['build/scene/osm_%
         # are ours, and its crossovers and spread tracks at the Dempster terminal are of 1964 and after
         # (drawn, they were a switch off our track at 21.65 mi leading nowhere).
         if t.get('name') == 'Skokie Swift': continue
+        # The junction at 17th Street and the subway's 13th Street incline are laid out as they were in 1950 by tools/old_l.py
+        # (today's map has the incline, but with the crossovers of the Orange Line's junction of 1993 about it).
+        if t.get('name') in ('13th Street Incline', 'State Street Subway - 13th Street Incline', '14th Middle Track'): continue
+        if t.get('service') == 'crossover' and all(41.8588 < g['lat'] < 41.8662 and -87.6285 < g['lon'] < -87.6255 for g in e['geometry']): continue
         # Rapid-transit lines built since 1950 that the map does not date: the Dan Ryan line (1969) and its
         # connections, the Midway line (1993), the O'Hare extension (1970-84), the Congress (Forest Park) line (1958).
         if t.get('name') in ('Midway Branch', 'Dan Ryan Branch', 'State Street Subway Extension - Dan Ryan Branch', 'Midway - Dan Ryan Connector', "O'Hare Branch", 'Forest Park Branch', '15th Interlocking'): continue
@@ -542,6 +546,10 @@ with open(os.path.join(ROOT, 'src/gen/old_stations.cpp'), 'w') as _f:
     _f.write('extern const ScenePlat OLD_PLATS[] = {\n' + ''.join(_rows) + '  {0, 0, 0, 0, 0, 0, -1, 0}\n};\nextern const int NOLD_PLATS = %d;\n' % len(_rows))
     _o = _ol.get('own', {}).get('outer', [0, 0, 0])
     _f.write('// where the outer pair of tracks stands its full distance outside ours (from, to along the line; the distance): the platforms there are theirs\nextern const float OUTER_PAIR[3] = {%.1ff, %.1ff, %.2ff};\n' % tuple(_o))
+    _inc = _ol.get('incline', {}); _pp = _inc.get('portal', [0, 0, 0, 0, -1, 0])
+    _kp, _ = locate(np.array([_pp[:2]]))
+    _f.write('// the subway portal at 13th Street: where (x, z), top of rail, the way in (x, z), half the distance between its two tracks, section\nextern const float SUBWAY_PORTAL[7] = {%.2ff, %.2ff, %.2ff, %.4ff, %.4ff, %.3ff, %d};\n' % (tuple(_pp) + (int(min(_kp[0] * STEP / SECTION, NSEC - 1)) if _inc else -1,)))
+    _f.write('// along our line, where the incline comes down between our two tracks: each stands on bents of its own there\nextern const float SPLIT_BENTS[2] = {%.1ff, %.1ff};\n' % tuple(_inc.get('split', [0, 0])))
 print('old L: %d platforms, trains call at %d stations' % (len(_ol.get('platforms', [])), len(_ol.get('stations', []))))
 # ---- switches are curves ----
 # A track does not leave another at an angle, as today's map draws it (a straight line off the main

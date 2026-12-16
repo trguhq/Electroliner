@@ -734,6 +734,16 @@ def main():
         d_ = lw - line[i]; m = (np.abs(d_ @ tan[i]) < 2.0)
         l_ = (d_[m] @ right[i]) if m.any() else np.array([]); l_ = l_[(l_ < -2.5) & (l_ > -7.5)]
         sb[i] = l_.max() if len(l_) else -3.8
+    # 17th Street junction (State Street subway, 1943). The subway's two tracks came up between the 'L' tracks: its southbound
+    # track runs straight on into the South Side's southbound track, and the southbound 'L' track from Roosevelt Road was moved
+    # out round the incline, coming in to it by a switch about 17th Street (as today's map still has it, 11.2 m from ours).
+    # Today's map gave the incline's own track here (the nearer one); the swing is put back. The incline itself: tools/old_l.py.
+    def _k_lat(la_): return int(np.argmin(np.linalg.norm(line[:int(9000 / STEP)] - np.array(enu(la_, -87.6265)), axis=1)))
+    for (la0_, la1_, v0_, v1_) in ((41.85970, 41.86042, 0.0, 1.0), (41.86042, 41.86294, 1.0, 1.0), (41.86294, 41.86375, 1.0, 0.0)):
+        i0_, i1_ = _k_lat(la0_), _k_lat(la1_)
+        for i in range(i0_, i1_ + 1):
+            u_ = (i - i0_) / max(i1_ - i0_, 1); u_ = u_ * u_ * (3 - 2 * u_)
+            sb[i] = -7.3 - 3.9 * (v0_ + (v1_ - v0_) * u_)
     lo_, hi_ = 0, kA[-1] + 1
     sb[lo_:hi_] = np.convolve(np.concatenate([np.full(6, sb[lo_]), sb[lo_:hi_], np.full(6, sb[hi_ - 1])]), np.exp(-0.5 * (np.arange(-6, 7) / 2.0) ** 2) / np.exp(-0.5 * (np.arange(-6, 7) / 2.0) ** 2).sum(), 'valid')
     sb = np.minimum(sb, -3.4); trk[:hi_, 2] = sb[:hi_]
