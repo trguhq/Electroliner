@@ -398,6 +398,13 @@ static void spawn_path(Cta& c, const RouteData& rd, int p, double clock, int wee
         if (!o.live) continue;
         if (o.line == p + 1 && o.s - tlen(o) < len + 60) return;
         if (o.line == p + 1 && P.turn > 0) return;                    // a shuttle is one train, out and back
+        if (P.when && o.line && o.line != p + 1) {                    // a service of other hours still has a train near this course (the last
+            const CtaPath& Q = CTA_PATHS[o.line - 1];                 // Evanston Express of the rush, the shuttle when the rush begins): the two
+            if (Q.when && Q.when != P.when) {                         // are never out together, the shuttle turning back at Howard on the express's track
+                const V3 at = path_at(Q, o.s);
+                for (int k = 0; k < P.n; k += 100) if (flat(at, path_at(P, k * P.step)) < 5000) { again = 30; return; }
+            }
+        }
         if (o.line == p + 1 && P.loop > 0 && o.s > P.loop - 60) return;      // (a circuit's last yards are its first again)
         for (int k = 0; k * P.step < len + 120 && k < P.n; k++) {
             const CtaPathPt& a = P.pt[k];

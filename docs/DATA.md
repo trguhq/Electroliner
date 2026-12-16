@@ -1986,8 +1986,14 @@ Generator: `tools/nsl_branches.py`, called by `tools/build_branches.py`.
   Also: a train ahead of the player's train on the player's own track does not yield to it; a train that must wait at
   a junction waits 12 m short of the switch that takes it off its track when it can still stop there; and one held for
   the player's train goes after half a minute if that train is standing.
-  NOT FIXED: an Evanston shuttle runs through an Evanston Express standing near Howard (`CTALIST=9,900`: two cars
-  0.5 m apart); it was there before this change.
+  (0.2.9) The Evanston shuttle ran through an Evanston Express standing near Howard (`CTALIST=9,900`: two cars 0.5 m
+  apart). Cause: the shuttle turns back at Howard on the northbound Evanston track, running some 660 m against the
+  traffic to get there (no turning place on the drawn track avoids it), and at 9 a.m. the last expresses of the rush
+  are still out when the off-peak shuttle begins; the two meet head-on inside each other's sighting distance. Now a
+  service of certain hours does not start while a train of a service of the other hours is within 5 km of its course
+  (`spawn_path`), so the shuttle begins some minutes after the last express has gone, and the first express of the
+  afternoon waits for the shuttle to finish. Nearest approach at 9:00, 9:12, 12:00, 15:54, 16:06 and 17:30: 3.1-3.4 m
+  (trains standing one behind another), no cars meeting; the shuttle is out at noon and the express in the rush.
 - **Rumble.** A quarter of the steel span's drumming is in the open-track rumble too, and its body reaches a little
   higher: the two sounds were close, the open track a little too plain.
 - **Rail lengths.** The knock of the joints comes at the length of each rail: nearly all the standard 39 ft give or take
@@ -1998,3 +2004,16 @@ Generator: `tools/nsl_branches.py`, called by `tools/build_branches.py`.
   to the east, so its tracks start as ours. They were nevertheless eased onto ours over 110 m, by which they followed
   our curve for some way and swung back (2 degrees each way): the branch that should run dead straight ahead had a
   wobble in it. Now straight from the points (every piece on one heading, 8.6 degrees).
+
+## Rumble, again (0.2.9)
+
+- **Open track.** A little of the rattle of the track and of the trucks over it: a band of noise about 300-800 Hz at a
+  tenth of the rumble's level, wandering with it, and a fifth of the steel deck's noise. Nothing above 900 Hz (that was
+  the hiss).
+- **Steel spans.** Louder (the rumble's level on a span 2.7 against 1.75 off it; it was 2.2) and more of steel: a third,
+  sharper resonance above the two of the drumming (185 Hz rising with speed), more of the rattle and of the deck's
+  noise. The drumming and the deck noise now pass a 900 Hz low-pass: their resonators' skirts reached well up.
+- **A fault put right.** In 0.2.8 the line setting the drumming had its second half inside a comment, so the drumming
+  neither wandered in loudness nor rose in pitch with speed.
+- Measured inside (rms): 30 m/s ballast 0.086, steel 0.142; 25 mph ballast 0.052, street 0.070, steel 0.090. Not
+  listened to.

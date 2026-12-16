@@ -30,8 +30,17 @@ window.ElSound = (() => {
     mlp.type = 'lowpass'; mlp.frequency.value = 5; mlp.Q.value = 0.5; mg.gain.value = 0; m.connect(mlp); mlp.connect(mg); mg.connect(g.gain);
     const d = noiseSrc(), d1 = ctx.createBiquadFilter(), d2 = ctx.createBiquadFilter(), dg = ctx.createGain();      // the drumming of a steel span
     d1.type = d2.type = 'bandpass'; d1.frequency.value = 68; d1.Q.value = 5; d2.frequency.value = 136; d2.Q.value = 6; dg.gain.value = 0;
-    d.connect(d1); d.connect(d2); d1.connect(dg); const d2g = ctx.createGain(); d2g.gain.value = 0.5; d2.connect(d2g); d2g.connect(dg); dg.connect(dest);
+    d.connect(d1); d.connect(d2); d1.connect(dg); const d2g = ctx.createGain(); d2g.gain.value = 0.5; d2.connect(d2g); d2g.connect(dg);
+    const dlp = ctx.createBiquadFilter(); dlp.type = 'lowpass'; dlp.frequency.value = 900; dlp.Q.value = 0.6; dg.connect(dlp); dlp.connect(dest);      // (no hiss from the resonators' skirts)
     const mg2 = ctx.createGain(); mg2.gain.value = 0; mlp.connect(mg2); mg2.connect(dg.gain);
+    const d3 = ctx.createBiquadFilter(), d3g = ctx.createGain();       // (0.2.9) the ring of the steel above the drumming: on a span only
+    d3.type = 'bandpass'; d3.frequency.value = 215; d3.Q.value = 8; d3g.gain.value = 0; d.connect(d3); d3.connect(d3g); d3g.connect(dg);
+    // (0.2.9) The rattle of the track itself and of the trucks and gear over it: a band of noise about 300-800 Hz (no higher:
+    // higher is the hiss that was taken out), a little on any track and more on steel.
+    const r = noiseSrc(), r1 = ctx.createBiquadFilter(), r2 = ctx.createBiquadFilter(), rg = ctx.createGain();
+    r1.type = 'bandpass'; r1.frequency.value = 420; r1.Q.value = 1.1; r2.type = 'lowpass'; r2.frequency.value = 850; r2.Q.value = 0.7; rg.gain.value = 0;
+    r.connect(r1); r1.connect(r2); r2.connect(rg); rg.connect(dest);
+    const mg5 = ctx.createGain(); mg5.gain.value = 0; mlp.connect(mg5); mg5.connect(rg.gain);
     // ... and the body of it, an octave or two up (about 200-600 Hz): what is heard of the rumble on small loudspeakers, which
     // give little below 150 Hz. (Without it there was "basically no sound" off the bridges, whose drumming has this in it.)
     const b = noiseSrc(), b1 = ctx.createBiquadFilter(), b2 = ctx.createBiquadFilter(), bg = ctx.createGain();
@@ -49,7 +58,11 @@ window.ElSound = (() => {
       tgt(lp1.frequency, 150 + 2.2 * v + 70 * hard, 0.3); tgt(lp2.frequency, 150 + 2.2 * v + 70 * hard, 0.3); tgt(pk.frequency, 70 + 0.7 * v + 20 * hard, 0.3);
       const bl = level * (0.42 + 0.15 * hard); tgt(bg.gain, bl, 0.25); tgt(mg3.gain, bl * 12, 0.25); tgt(b1.frequency, 200 + 2 * v + 40 * hard, 0.3); tgt(b2.frequency, 430 + 3 * v + 70 * steel, 0.3);
       const ul = level * (1 - steel) * 0.72; tgt(ug.gain, ul, 0.2); tgt(mg4.gain, ul * 12, 0.2); tgt(u1.frequency, 105 + 0.9 * v + 25 * hard, 0.3);
-      const dl = level * (0.24 + 0.76 * steel) * 2.3; tgt(dg.gain, dl, 0.12);      // (0.2.8: a quarter of the span's drumming off it too: the two were close, the open track a little too plain) tgt(mg2.gain, dl * 14, 0.12); tgt(d1.frequency, 60 + 0.45 * v, 0.3); tgt(d2.frequency, 120 + 0.9 * v, 0.3);
+      // (0.2.8: a quarter of the span's drumming off it too: the two were close, the open track a little too plain. That
+      // edit left the rest of this line inside its comment, so the drumming neither wandered nor rose with speed: put right in 0.2.9.)
+      const dl = level * (0.24 + 0.76 * steel) * 2.3; tgt(dg.gain, dl, 0.12); tgt(mg2.gain, dl * 14, 0.12); tgt(d1.frequency, 60 + 0.45 * v, 0.3); tgt(d2.frequency, 120 + 0.9 * v, 0.3);
+      tgt(d3.frequency, 185 + 1.35 * v, 0.3); tgt(d3g.gain, 0.6 * steel, 0.15);
+      const rl = level * (0.10 + 0.24 * steel); tgt(rg.gain, rl, 0.2); tgt(mg5.gain, rl * 14, 0.2); tgt(r1.frequency, 360 + 3 * v + 120 * steel, 0.3); tgt(r2.frequency, 800 + 250 * steel, 0.3);
     } };
   }
   // a sustained FM voice
@@ -113,7 +126,7 @@ window.ElSound = (() => {
     ownPan = ctx.createStereoPanner(); ownPan.connect(master); ownBus = ctx.createGain(); ownBus.connect(ownPan);
     const whineLp = ctx.createBiquadFilter(); whineLp.type = 'lowpass'; whineLp.frequency.value = 2400; whineLp.Q.value = 0.3; whineLp.connect(ownBus);
     own = { whineLp, whine: fm(whineLp), hum: fm(ownBus), squeal: fm(ownBus), flange: fm(ownBus),
-            rumble: rumbleVoice(ownBus), roll: noiseVoice(ownBus, 'lowpass', 200, 0.5), deck: noiseVoice(ownBus, 'bandpass', 110, 3), wind: noiseVoice(ownBus, 'highpass', 1800, 0.5),
+            rumble: rumbleVoice(ownBus), roll: noiseVoice(ownBus, 'lowpass', 200, 0.5), deck: noiseVoice((() => { const l = ctx.createBiquadFilter(); l.type = 'lowpass'; l.frequency.value = 900; l.Q.value = 0.6; l.connect(ownBus); return l; })(), 'bandpass', 110, 3), wind: noiseVoice(ownBus, 'highpass', 1800, 0.5),
             grind: noiseVoice(ownBus, 'bandpass', 620, 1.2), hiss: noiseVoice(ownBus, 'bandpass', 3400, 0.8),
             horn: hornVoice(ownBus), run: 0, brake: 0, bellAt: 0, pumpAt: 0 };
     ElSound.ctx = ctx; ElSound.master = master;
@@ -145,8 +158,8 @@ window.ElSound = (() => {
     // full by 5 m/s; and on rails laid in a paved street it is a third louder and fuller.)
     { const street = h[STREET] || 0, sp = clamp(v / 2.5, 0, 1) * Math.pow(clamp(v / 26, 0.02, 1.6), 0.42);
       // (0.2.7, later: as strong on any track as on a steel span, where it was 1.7 times: the span differs by its ring, not its loudness)
-      own.rumble.set((inside ? 0.6 : 0.78) * sp * (1.75 + 0.45 * steel + 0.3 * street), steel, v, street); }
-    tgt(own.deck.flt.frequency, 95 + 1.2 * v); tgt(own.deck.g.gain, steel * (inside ? 0.10 : 0.26) * clamp(v / 22, 0, 1));
+      own.rumble.set((inside ? 0.6 : 0.78) * sp * (1.75 + 0.95 * steel + 0.3 * street), steel, v, street); }      // (0.2.9: the span louder than it was)
+    tgt(own.deck.flt.frequency, 95 + 1.2 * v); tgt(own.deck.g.gain, (0.18 + 0.82 * steel) * (inside ? 0.15 : 0.36) * clamp(v / 22, 0, 1));      // (0.2.9: a little of it off the steel too, and more on it)
     tgt(own.wind.g.gain, 0);                 // (no wind noise: a steady hiss, and unwanted)
     // rail joints under the truck beneath the listener: one knock a joint
     // (0.2.8: the rails are not all one length. Nearly all are the standard 39 ft, give or take a few inches; about one
