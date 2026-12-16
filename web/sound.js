@@ -77,7 +77,8 @@ window.ElSound = (() => {
     cabin = ctx.createBiquadFilter(); cabin.type = 'lowpass'; cabin.frequency.value = 18000; cabin.connect(master);     // what is outside, heard through the car's body when the ear is inside
     outBus = ctx.createGain(); outBus.connect(cabin);
     ownPan = ctx.createStereoPanner(); ownPan.connect(master); ownBus = ctx.createGain(); ownBus.connect(ownPan);
-    own = { whine: fm(ownBus), hum: fm(ownBus), squeal: fm(ownBus), flange: fm(ownBus),
+    const whineLp = ctx.createBiquadFilter(); whineLp.type = 'lowpass'; whineLp.frequency.value = 2400; whineLp.Q.value = 0.3; whineLp.connect(ownBus);
+    own = { whineLp, whine: fm(whineLp), hum: fm(ownBus), squeal: fm(ownBus), flange: fm(ownBus),
             roll: noiseVoice(ownBus, 'lowpass', 200, 0.5), deck: noiseVoice(ownBus, 'bandpass', 110, 3), wind: noiseVoice(ownBus, 'highpass', 1800, 0.5),
             grind: noiseVoice(ownBus, 'bandpass', 620, 1.2), hiss: noiseVoice(ownBus, 'bandpass', 3400, 0.8),
             horn: hornVoice(ownBus), run: 0, brake: 0, bellAt: 0, pumpAt: 0 };
@@ -96,8 +97,12 @@ window.ElSound = (() => {
     tgt(cabin.frequency, inside ? 1500 : 18000, 0.15); tgt(outBus.gain, inside ? 0.55 : 1, 0.15);
     // traction motors and gears: the pitch is the speed, the loudness and the edge are the power taken
     const roll = clamp(v / 3, 0, 1);
-    own.whine.set(GEAR * v + 8, 2, 0.5 + 2.6 * pw, (0.012 + 0.085 * pw) * roll * (kind === 2 ? 1.25 : 1));
-    own.hum.set(6.1 * v + 34, 0.5, 1 + 3.5 * pw, 0.075 * pw * clamp(v / 1.2 + 0.25, 0, 1) + 0.01 * roll);
+    // (Inside the car the gears are under the floor: their whine comes through it dulled and well below the rumble, and it
+    // is kept from growing shrill as it climbs; the low hum of the motors carries the sense of power.)
+    const thin = 1 / (1 + v / 14);
+    tgt(own.whineLp.frequency, inside ? 520 : 2400, 0.2);
+    own.whine.set(GEAR * v + 8, 2, 0.25 + 1.1 * pw, (0.006 + 0.05 * pw) * roll * thin * (inside ? 0.45 : 1) * (kind === 2 ? 1.25 : 1));
+    own.hum.set(6.1 * v + 34, 0.5, 1 + 3.5 * pw, 0.095 * pw * clamp(v / 1.2 + 0.25, 0, 1) + 0.012 * roll);
     // wheels on rail: a rumble that rises with speed, and a hollow roar on a steel span
     tgt(own.roll.flt.frequency, 110 + 17 * v); tgt(own.roll.g.gain, 0.55 * Math.pow(v / 30, 1.25) * (1 + 0.9 * steel));
     tgt(own.deck.flt.frequency, 95 + 1.2 * v); tgt(own.deck.g.gain, steel * 0.7 * clamp(v / 22, 0, 1));

@@ -1749,6 +1749,9 @@ it runs on, and the sixteen nearest other sources with distance, side and Dopple
 - **Doppler.** The simulator remembers each source's distance from the ear from frame to frame;
   the rate it closes or opens gives the factor c / (c + rate) every pitch of that source is
   multiplied by (a crossing bell passed at 22 m/s: up 6.9%, then down 6.0%).
+- From 0.1.95 the gear whine is much quieter inside the car (it was the loudest thing there and
+  shrill at speed): under half the level, through a low-pass at 520 Hz, and thinned as its pitch
+  climbs; the low motor hum carries the sense of power instead.
 - Inside a car what is outside is heard muffled. `Q` turns sound off and on (remembered).
   A browser lets sound begin only after a key or a click.
 - Checked: each voice played in a headless browser and its level and strongest pitch measured
