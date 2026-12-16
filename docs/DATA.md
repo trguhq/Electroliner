@@ -1687,3 +1687,10 @@ timetable, and the two kinds do not yet keep clear of each other.
   on the other walls are made as deep as those already there allow, and where a window opens on
   a room that is there already it is simply glazed, so the shop on a corner is one room seen from
   both streets. One shop in eight is shut: dark panes that never light.
+
+## The Milwaukee terminal's platforms count as a street (0.1.91)
+
+- For a store's shop windows the track's line counts as a street from Harrison Avenue to the end
+  of the line: along the streets the track lies in, and past their end beside the terminal's
+  platforms, which a commercial building next to them fronts on. (The building beside the
+  platform had plain wall there.)

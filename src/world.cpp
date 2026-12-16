@@ -2499,8 +2499,9 @@ static void street_segs_gather(const World& w, int idx) {
             STREET_SEGS.push(StreetSeg{L.x + L.uz * L.hw, L.z - L.ux * L.hw, L.x - L.uz * L.hw, L.z + L.ux * L.hw});
         }
     }
-    const StreetRun* sr = street_run((idx + 0.5) * SECTION_LEN);      // Milwaukee: the street the track lies in
-    if (sr) for (double s = (idx - 1) * SECTION_LEN; s < (idx + 2) * SECTION_LEN; s += 20) {
+    // Milwaukee: the street the track lies in, and on past its end the terminal's platforms, which a building
+    // beside them fronts on as it would a street
+    for (double s = m_max((idx - 1) * SECTION_LEN, ROUTE_STREET0 - 20); s < (idx + 2) * SECTION_LEN && s + 20 < route_length(*w.route); s += 20) {
         Frame f0 = route_frame(*w.route, s), f1 = route_frame(*w.route, s + 20); double l0 = lat_street(*w.route, s), l1 = lat_street(*w.route, s + 20);
         V3 a = f0.p + f0.r * l0, b = f1.p + f1.r * l1; STREET_SEGS.push(StreetSeg{(float)a.x, (float)a.z, (float)b.x, (float)b.z});
     }
