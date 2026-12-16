@@ -2050,3 +2050,27 @@ Generator: `tools/nsl_branches.py`, called by `tools/build_branches.py`.
   right and ballasted track's "too low": it now has 0.65 of the street's hardness (fuller in the 160-400 Hz body, a
   little louder, its filters a little higher). Spans and streets unchanged. Inside at 25 mph, 160-400 Hz: ballast -37.4
   dB (was -40.9), street -36.1.
+
+## Motors, gears and contactors (0.2.14)
+
+Asked: "do your best to make a realistic motor sound for this kind of motor... just avoid any hiss", and that every
+train make what the driven one makes. `motorVoice` in `web/sound.js` (its comment has the reasoning):
+
+- **Gears.** Three tones at the rate the gear teeth meet (21.7 Hz for each m/s), 1.2 per cent apart so that they beat
+  slowly as the gears of several axles do, with harmonics by FM at ratio 1. Under load a growl rich in harmonics;
+  coasting, a thin singing. Inside the car low-passed at 560 Hz and thinned as speed rises (the high note inside was
+  disliked earlier); outside brighter and now clearly louder under power than coasting.
+- **Notching.** Ten resistance steps from rest to full parallel (13 m/s Electroliner, 11.5 steel coaches, 9 'L' cars),
+  one for each tenth of that speed, each a clack under the floor and a surge in the growl and hum that eases over 0.7 s;
+  the lever's position limits them (off, 3, 5, all ten; with slack so a lever near a position does not chatter); the
+  line switch closing and the change from series to parallel are heavier; power put on at speed runs the steps up at
+  three a second; shut off, one heavier clunk.
+- **Above full parallel** the gears' loaded note falls off gently with speed (as the 0.6 power).
+- **The low hum** is as it was, following the steps' surges.
+- **Other trains** have the same voice and the low rumble (they had one plain tone and a band of noise). What their
+  motorman is doing is told from their speed: gaining, power on; losing, off; holding above 4 m/s, the series position.
+- ASSUMED throughout: the number of steps, the speeds, the wheelbase; no recording was analysed; not listened to.
+  NOT MADE: the motors' ventilating fans and the brushes on the commutators (both are noise: hiss), dynamic braking.
+- Measured (old / new, rms): inside under power 3 m/s 0.052/0.045, 8 m/s 0.063/0.064, 15 m/s 0.078/0.081, 30 m/s
+  0.108/0.108; above 1500 Hz never higher than before (inside -69 dB or below; a passing train -50.3 against -44.9).
+  A passing train at 20 m is louder than it was (0.043 against 0.029), by the rumble and the hum it did not have.
