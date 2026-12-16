@@ -531,7 +531,7 @@ runs = build_runs(None)
 # Elevated lines of 1950 since taken down (data/old_l_1950.json): built from the tracks they joined
 import old_l
 def _unproj(p): return (meta['lat0'] + math.degrees(-p[1] / meta['RM']), meta['lon0'] + math.degrees(p[0] / (meta['RN'] * coslat)))
-_old = old_l.add(runs, {'proj': proj, 'unproj': _unproj, 'ground': ground, 'roll': roll, 'smooth': smooth, 'PITCH': PITCH, 'ROOT': ROOT, 'line': line, 'tracks': tracks, 'tan': tan_, 'right': right_, 'rail_y': rail_y, 'STEP': STEP})
+_old = old_l.add(runs, {'proj': proj, 'unproj': _unproj, 'ground': ground, 'roll': roll, 'smooth': smooth, 'PITCH': PITCH, 'ROOT': ROOT, 'line': line, 'tracks': tracks, 'tan': tan_, 'right': right_, 'rail_y': rail_y, 'STEP': STEP, 'meta': meta})
 runs += _old
 _ol = json.load(open(os.path.join(ROOT, 'build/old_l.json')))
 with open(os.path.join(ROOT, 'src/gen/old_stations.cpp'), 'w') as _f:
@@ -540,6 +540,8 @@ with open(os.path.join(ROOT, 'src/gen/old_stations.cpp'), 'w') as _f:
     for ax_, az_, bx_, bz_, y_, hw_, fl_ in _ol.get('platforms', []):
         kk_, _d = locate(np.array([[(ax_ + bx_) / 2, (az_ + bz_) / 2]])); _rows.append('  {%.2ff, %.2ff, %.2ff, %.2ff, %.2ff, %.2ff, %d, %d},\n' % (ax_, az_, bx_, bz_, y_, hw_, int(min(kk_[0] * STEP / SECTION, NSEC - 1)), fl_))
     _f.write('extern const ScenePlat OLD_PLATS[] = {\n' + ''.join(_rows) + '  {0, 0, 0, 0, 0, 0, -1, 0}\n};\nextern const int NOLD_PLATS = %d;\n' % len(_rows))
+    _o = _ol.get('own', {}).get('outer', [0, 0, 0])
+    _f.write('// where the outer pair of tracks stands its full distance outside ours (from, to along the line; the distance): the platforms there are theirs\nextern const float OUTER_PAIR[3] = {%.1ff, %.1ff, %.2ff};\n' % tuple(_o))
 print('old L: %d platforms, trains call at %d stations' % (len(_ol.get('platforms', [])), len(_ol.get('stations', []))))
 # ---- switches are curves ----
 # A track does not leave another at an angle, as today's map draws it (a straight line off the main

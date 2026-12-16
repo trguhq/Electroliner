@@ -49,6 +49,7 @@ extern const SceneRail BRANCH_RAILS[]; extern const int NBRANCH_RAILS;
 // width, the section that draws it, and flags: 1 a canopy, 2 or 4 a railing along its left or right edge, 8 on posts, 16 a stair
 struct ScenePlat { float ax, az, bx, bz, y, half; int sec, flags; };
 extern const ScenePlat OLD_PLATS[]; extern const int NOLD_PLATS;
+extern const float OUTER_PAIR[3];      // Chicago Avenue to Armitage: where the outer (local) tracks stand outside ours, and how far
 struct SceneData {
     int nsec;
     const int* roadSec; const SceneRoad* roads; const float* rpts;         // roadSec[nsec + 1]: first road of each section

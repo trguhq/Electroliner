@@ -291,6 +291,35 @@ def shuttle_branch(B, env, name):
     east = B['towards'] == 'east'
     return out, {'pocket': list(unproj(A[0])), 'north_far': list(unproj(A[-6])), 'south_far': list(unproj(Bq[-6])), 'towards': B['towards']}
 
+def extra_tracks(D, env):
+    """Tracks of our own line that today's map no longer has: the outer (local) pair from Chicago Avenue to Armitage, and the
+    South Side's centre track. Each lies beside ours at a set distance and comes in to one of our tracks at each end."""
+    line, tracks, right, rail_y, STEP, PITCH, unproj, meta = (env[k] for k in ('line', 'tracks', 'right', 'rail_y', 'STEP', 'PITCH', 'unproj', 'meta'))
+    out = []; info = {}
+    def beside(k0, k1, lat_fn, ease):
+        ks = np.arange(k0, k1 + 1); d = np.minimum(ks - k0, k1 - ks) * STEP
+        w = np.clip(d / ease, 0, 1); w = w * w * (3 - 2 * w)
+        p = line[ks] + right[ks] * np.array([lat_fn(k, w_) for k, w_ in zip(ks, w)])[:, None]
+        q = _resample(p, PITCH); q[0] = p[0]; q[-1] = p[-1]
+        kk = np.clip(k0 + np.round(np.linspace(0, k1 - k0, len(q))).astype(int), 0, len(line) - 1)
+        out.append([q, rail_y[kk].astype(float), np.ones(len(q), int), np.ones(len(q)), [True, True], [2, 2], [0.0, 0.0]])
+    # the outer pair: track 4 outside ours, track 1 outside the southbound
+    O = D['outer_pair']; chi = dict((n_, s_) for n_, s_ in meta['l_stations'])[O['from_station']] + O['after_station_m']
+    has_mid = tracks[:, 0] < 900; portal = int(np.argmax(has_mid)); k0, k1 = int(chi / STEP), portal - 4; sp = O['spacing']
+    beside(k0, k1, lambda k, w: sp * w, 60.0); beside(k0, k1, lambda k, w: float(tracks[k, 3]) - sp * w, 60.0)
+    info['outer'] = [k0 * STEP + 60.0, k1 * STEP - 60.0, sp]
+    # the South Side's centre track, midway between ours and the southbound
+    lat = np.array([unproj(p)[0] for p in line[:int(9000 / STEP)]]); n_c = 0
+    for r in D['centre_track']['runs']:
+        a = int(np.argmax(lat > r['from_lat']))
+        if 'to_lat' in r: b = int(np.argmax(lat > r['to_lat']))
+        else:
+            wide = np.nonzero(tracks[a:len(lat), 3] > -7.0)[0]; b = a + int(wide[0]) - int(r['to_s_before_narrowing_m'] / STEP)
+        beside(a, b, lambda k, w: float(tracks[k, 3]) / 2 * w, 45.0); n_c += (b - a) * STEP
+        out[-1][2] = out[-1][2] + 512                      # between our two tracks on their structure: no bents of its own
+    print('our own line: outer pair from s = %.0f to %.0f; centre track, %.0f m in %d lengths' % (k0 * STEP, k1 * STEP, n_c, len(D['centre_track']['runs'])))
+    return out, info
+
 def add(runs, env):
     del PLATS[:]; del STATS[:]
     D = json.load(open(os.path.join(env['ROOT'], 'data/old_l_1950.json')))
@@ -298,5 +327,6 @@ def add(runs, env):
     new2, info2 = congress(D['congress'], env)
     new3, info3 = north_water(D['north_water'], env)
     new4, info4 = shuttle_branch(D['kenwood'], env, 'Kenwood'); new5, info5 = shuttle_branch(D['stock_yards'], env, 'Stock Yards')
-    json.dump({'metropolitan': info, 'congress': info2, 'north_water': info3, 'kenwood': info4, 'stock_yards': info5, 'platforms': PLATS, 'stations': STATS}, open(os.path.join(env['ROOT'], 'build/old_l.json'), 'w'), indent=1)
-    return new + new2 + new3 + new4 + new5
+    new6, info6 = extra_tracks(D, env)
+    json.dump({'metropolitan': info, 'congress': info2, 'north_water': info3, 'kenwood': info4, 'stock_yards': info5, 'platforms': PLATS, 'stations': STATS, 'own': info6}, open(os.path.join(env['ROOT'], 'build/old_l.json'), 'w'), indent=1)
+    return new + new2 + new3 + new4 + new5 + new6

@@ -379,10 +379,10 @@ static void build_stations(const World& w) {
     // the way s grows), a canopy over its middle with lights under it, lanterns at the ends.
     // On the southbound line round the Loop where alt is set. Place from the 1949 timetable's
     // station list; the structure is generic.
-    auto sidePlatform = [&](double at, double side, bool alt, bool leftmost = false) {
+    auto sidePlatform = [&](double at, double side, bool alt, bool leftmost = false, double out = 0) {      // out: further out by this much (the platform of an outer track)
         // (leftmost: measured from the leftmost track, for the platform on the far side of a two-track station)
         auto fr = [&](double s) { Frame f; if (alt && route_alt_frame(rd, s, f)) return f; f = route_frame(rd, s); if (leftmost) f.p = f.p + f.r * route_left(rd, s); return f; };
-        const double h = 1.15, e0 = 1.55, e1 = 4.7, half = 50;
+        const double h = 1.15, e0 = 1.55 + out, e1 = 4.7 + out, half = 50;
         V3 up = {0, h, 0}, dn = {0, -0.5, 0}, top = {0, h + 3.2, 0};
         for (double s = at - half; s < at + half - 0.01; s += 4) {
             Frame A = fr(s), B = fr(s + 4);
@@ -460,7 +460,10 @@ static void build_stations(const World& w) {
     for (int i = 0; i < w.scene->nstations; i++) {
         const SceneStation& st = w.scene->stations[i];
         if (st.kind == STATION_ALT_STOP) sidePlatform(st.s, -1, true);
-        else if ((st.kind == STATION_L || st.kind == STATION_L_STOP) && !islands(st.s)) { sidePlatform(st.s, 1, false); sidePlatform(st.s, -1, false, true); }      // two tracks: a platform outside each
+        else if ((st.kind == STATION_L || st.kind == STATION_L_STOP) && !islands(st.s)) {
+            double out = st.s > OUTER_PAIR[0] && st.s < OUTER_PAIR[1] ? OUTER_PAIR[2] : 0;      // between Chicago Avenue and Armitage the platforms stand on the outer (local) tracks
+            sidePlatform(st.s, 1, false, false, out); sidePlatform(st.s, -1, false, true, out);
+        }      // two tracks: a platform outside each
     }
     // Dempster Street: low platforms, a shelter, and the station building on the east side
     double e = route_length(rd);

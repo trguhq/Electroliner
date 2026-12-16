@@ -263,5 +263,26 @@
         -87.641
       ]
     ]
+  },
+  "outer_pair": {
+    "name": "Tracks 1 and 4, Chicago Avenue to Armitage (the local pair; taken out of service 1976)",
+    "from_station": "Chicago",
+    "after_station_m": 150,
+    "spacing": 3.9
+  },
+  "centre_track": {
+    "name": "South Side main line's centre (third) track, Roosevelt Road to 43rd Street",
+    "runs": [
+      {
+        "from_lat": 41.8166,
+        "to_lat": 41.8575,
+        "what": "43rd Street to 18th Street"
+      },
+      {
+        "from_lat": 41.864,
+        "to_s_before_narrowing_m": 25,
+        "what": "Roosevelt Road's centre track, south to 14th Street"
+      }
+    ]
   }
 }

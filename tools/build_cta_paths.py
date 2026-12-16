@@ -130,12 +130,15 @@ def On(col, s, back=False):          # one of the route's own tracks, at a dista
     j = int(np.argmin(np.linalg.norm(polys[i][0][:, :2] - line[int(s / STEP)], axis=1)))
     return ('node', first[i] + j, -1 if back else 1)
 RAV_W, LAKE_W = (41.94370, -87.6712), (41.88566, -87.6495)
+# Between Chicago Avenue and Armitage the Ravenswood (a local) takes the outer pair, tracks 1 and 4 (tools/old_l.py): a place on each
+_k13 = int(13000 / STEP); _hd13 = math.degrees(math.atan2(tan[_k13, 0], -tan[_k13, 1]))
+OUT_S = (line[_k13] + right[_k13] * (trk[_k13, 3] - 3.9), _hd13 + 180, 'N', 5.0); OUT_N = (line[_k13] + right[_k13] * 3.9, _hd13, 'N', 5.0)
 SERVICES = [
     # name, cars at most, the places it passes
     # down track 1 (the southbound, beside ours) and round the Outer Loop; back up our own track, as the North Shore's trains ran
-    ('Ravenswood', 6, [W(RAV_W[0], RAV_W[1], 90, 'R'), On('beside', 17250, True), On('beside', 16000, True), On('beside', 14000, True), On('beside', 12000, True),
+    ('Ravenswood', 6, [W(RAV_W[0], RAV_W[1], 90, 'R'), On('beside', 17250, True), On('beside', 16000, True), OUT_S,
                        W(41.8820, -87.63388, 180, 'R'), W(41.87688, -87.6320, 90, 'R'),
-                       On('ours', 9265), On('ours', 10035), On('ours', 12000), On('ours', 14000), On('ours', 16000), On('ours', 17600), W(RAV_W[0], RAV_W[1], 270, 'R')]),
+                       On('ours', 9265), On('ours', 10035), OUT_N, On('ours', 16000), On('ours', 17600), W(RAV_W[0], RAV_W[1], 270, 'R')]),
     ('Lake Street', 6, [W(LAKE_W[0], LAKE_W[1], 90, 'R'), W(41.8820, -87.63388, 180, 'L'), W(41.87688, -87.6320, 90, 'L'), On('beside', 9265), On('beside', 10035), W(41.88575, -87.6372, 270, 'R'), W(LAKE_W[0], LAKE_W[1], 270, 'R')]),      # (over to the westbound track by the first crossover west of Tower 18)
     # Garfield Park, Douglas Park and Logan Square: on and off the Inner Loop at Tower 8 (Wells and Van Buren), where their own
     # structure to the west is long gone: a circuit of the Inner track from that corner back to it

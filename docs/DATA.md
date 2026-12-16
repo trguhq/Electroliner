@@ -1535,3 +1535,22 @@ Morse, Loyola and Wilson in whichever direction its course passes their platform
 morning and evening rule of 1950; its cars are the same 4000s as every other train's. The
 computer's Express trains share tracks 1 and 4 with the North Shore's trains run by the
 timetable, and the two kinds do not yet keep clear of each other.
+
+## Four tracks Chicago Avenue to Armitage; the South Side centre track (0.1.84)
+
+- **Outer pair, Chicago Avenue to Armitage.** Tracks 1 and 4 are drawn 3.9 m outside our two
+  tracks from 150 m north of Chicago Avenue station to the portal south of Armitage, on the same
+  steel structure and at our rail height, running onto our tracks over 60 m at each end.
+  Sedgwick's platforms are moved out to the outer tracks. The Ravenswood trains run on the outer
+  pair and still call at Sedgwick. ASSUMED: North Shore trains and the Evanston Express use the
+  inner pair; the places of the switches at each end.
+- **South Side centre track.** A third track lies between our two from 43rd Street to 18th
+  Street, and again from 14th Street through Roosevelt Road station, on our deck (no supports of
+  its own), eased onto our northbound track over 45 m at each end. No train is scheduled on it.
+  The gap from 18th to 14th Street is where the subway incline stood; the incline itself is not
+  drawn yet, so North-South trains still do not run south of it.
+- Parameters are in `data/old_l_1950.json` (`outer_pair`, `centre_track`); the tracks are laid
+  by `extra_tracks()` in `tools/old_l.py`.
+- Tested: quick tests 241,025 checks, none failed; Roosevelt Road to Belmont driven both ways,
+  98,983 checks, none failed; trains run for 25 minutes at 8, 13 and 17.5 h, nearest approach of
+  any two cars 3.2 m.

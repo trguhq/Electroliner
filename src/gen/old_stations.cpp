@@ -23,3 +23,5 @@ extern const ScenePlat OLD_PLATS[] = {
   {0, 0, 0, 0, 0, 0, -1, 0}
 };
 extern const int NOLD_PLATS = 19;
+// where the outer pair of tracks stands its full distance outside ours (from, to along the line; the distance): the platforms there are theirs
+extern const float OUTER_PAIR[3] = {11705.0f, 14595.0f, 3.90f};
