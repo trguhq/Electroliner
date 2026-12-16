@@ -159,7 +159,10 @@ window.ElSound = (() => {
     // full by 5 m/s; and on rails laid in a paved street it is a third louder and fuller.)
     { const street = h[STREET] || 0, sp = clamp(v / 2.5, 0, 1) * Math.pow(clamp(v / 26, 0.02, 1.6), 0.42);
       // (0.2.7, later: as strong on any track as on a steel span, where it was 1.7 times: the span differs by its ring, not its loudness)
-      own.rumble.set((inside ? 0.6 : 0.78) * sp * (1.75 + 0.45 * steel + 0.3 * street), steel, v, street); }      // (0.2.10: as in 0.2.8; the span is louder by its low drumming only)
+      // (0.2.13: ordinary ballasted track was "too low of a rumble" beside the paved street's, which with the span's is right:
+      // it is now two thirds of the way to the street's, fuller and a little louder. Spans and streets are as they were.)
+      const hard = street + 0.65 * (1 - street) * (1 - steel);
+      own.rumble.set((inside ? 0.6 : 0.78) * sp * (1.75 + 0.45 * steel + 0.3 * hard), steel, v, hard); }      // (0.2.10: as in 0.2.8; the span is louder by its low drumming only)
     tgt(own.deck.flt.frequency, 95 + 1.2 * v); tgt(own.deck.g.gain, (0.18 + 0.82 * steel) * (inside ? 0.10 : 0.26) * clamp(v / 22, 0, 1));      // (0.2.9: a little of it off the steel too)
     tgt(own.wind.g.gain, 0);                 // (no wind noise: a steady hiss, and unwanted)
     // rail joints under the truck beneath the listener: one beat a joint, of two knocks (the truck's two axles)

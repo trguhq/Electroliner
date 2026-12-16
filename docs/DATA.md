@@ -2046,3 +2046,7 @@ Generator: `tools/nsl_branches.py`, called by `tools/build_branches.py`.
   the floor as the control notches up through its resistance steps, and the line switch dropping out when power is
   shut off; the gears' note changing between power and coasting. 600 V DC series motors with resistance control have
   no electronic whine and no mains hum.
+- **0.2.13: ordinary track nearer the street's rumble.** Of the three rumbles the span's and the paved street's were
+  right and ballasted track's "too low": it now has 0.65 of the street's hardness (fuller in the 160-400 Hz body, a
+  little louder, its filters a little higher). Spans and streets unchanged. Inside at 25 mph, 160-400 Hz: ballast -37.4
+  dB (was -40.9), street -36.1.
