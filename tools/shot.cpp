@@ -227,6 +227,11 @@ int main(int argc, char** argv) {
         sim_consist(kind ? 3 : 0);
         sim_configure(0, 3, 1950, 157, 10.5 * 3600, 1);
         s.train.s = HW + 9300; s.train.v = 0; s.camCustom = true; s.camS = -10; s.camR = -7.0; s.camH = 3.0; s.lookS = 13; s.lookH = 2.0;
+        if (const char* ic = getenv("ICONCAM")) {                                              // ICONCAM="camS,camR,camH,lookS,lookR,lookH[,hour[,metres on]]": another view
+            double q[8] = {-10, -7, 3, 13, 0, 2, 10.5, 0}; sscanf(ic, "%lf,%lf,%lf,%lf,%lf,%lf,%lf,%lf", q, q + 1, q + 2, q + 3, q + 4, q + 5, q + 6, q + 7);
+            sim_configure(0, 3, 1950, 157, q[6] * 3600, 1); s.train.s = HW + 9300 + q[7]; s.train.v = 0; world_update(s.world, s.train.s, 0);
+            s.camS = q[0]; s.camR = q[1]; s.camH = q[2]; s.lookS = q[3]; s.lookR = q[4]; s.lookH = q[5];
+        }
         world_update(s.world, s.train.s, 0); sim_step(0.001); sim_draw(W, H);
         char path[512]; snprintf(path, sizeof path, "%s/%s.png", dir, nm); if (!png_write(path, soft_pixels(), W, H)) return 1;
         for (int cam = 0; cam < 3 && kind; cam++) {                                              // and the coach train's own views, to check them

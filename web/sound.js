@@ -149,8 +149,8 @@ window.ElSound = (() => {
     // is kept from growing shrill as it climbs; the low hum of the motors carries the sense of power.)
     const thin = 1 / (1 + v / 14);
     tgt(own.whineLp.frequency, inside ? 520 : 2400, 0.2);
-    own.whine.set(GEAR * v + 8, 2, 0.25 + 1.1 * pw, (0.006 + 0.05 * pw) * roll * thin * (inside ? 0.3 : 1) * (kind === 2 ? 1.25 : 1));
-    own.hum.set(6.1 * v + 34, 0.5, 1 + 3.5 * pw, (inside ? 0.6 : 1) * (0.095 * pw * clamp(v / 1.2 + 0.25, 0, 1) + 0.012 * roll));
+    own.whine.set(GEAR * v + 8, 2, 0.25 + 1.1 * pw, (0.006 + 0.06 * pw) * roll * thin * (inside ? 0.3 : 1) * (kind === 2 ? 1.25 : 1));
+    own.hum.set(6.1 * v + 34, 0.5, 1 + 3.5 * pw, (inside ? 0.6 : 1) * (0.13 * pw * clamp(v / 1.2 + 0.25, 0, 1) + 0.012 * roll));      // (0.2.12: under power a little louder: the hum by a third, the gears by a fifth)
     // wheels on rail: a rumble that rises with speed, and a hollow roar on a steel span
     tgt(own.roll.flt.frequency, inside ? 110 + 5 * v : 80 + 5 * v); own.roll.flt.Q.value = 0.2; tgt(own.roll.g.gain, (inside ? 0.105 : 0.26) * Math.pow(v / 30, 1.25) * (1 + 0.9 * steel));      // (0.1.97: inside, a low murmur only)      // (0.1.96: a third of what it was, and duller: it drowned everything)
     // (0.2.6: the low rumble is a voice of its own, rumbleVoice: on any track, more and hollower on a steel span. The old

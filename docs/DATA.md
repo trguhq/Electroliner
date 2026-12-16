@@ -2034,3 +2034,15 @@ Generator: `tools/nsl_branches.py`, called by `tools/build_branches.py`.
   almost in step with the one underfoot), and the staggered joint in the other rail.
 - The knock itself is still the synthesized one (a low knock at 82 Hz and a short ring at 410 Hz), not taken from a
   recording. No recording has been analysed.
+
+## The Electroliner's picture on the start screen, and the motors (0.2.12)
+
+- **Picture.** `web/train_electroliner.png` is a new render from close before the nose, low, in evening light:
+  `ICONCAM="-4,-4,1.6,5,0,2.3,18.9,200" ./build/shot build/sw icon_electroliner` (the eye 4 m ahead of the nose and 4 m
+  to the west, 1.6 m up, 6:54 p.m., 200 m north of the old place), cropped (130,95)-(1130,648) and reduced to 416 x 230.
+  The other two pictures are as they were (daylight).
+- **Motors.** Under power the hum is a third louder and the gears a fifth (asked: "a little louder"). Nothing else in
+  the motor sound was changed. NOT MADE, and what this kind of equipment would add: the clack of the contactors under
+  the floor as the control notches up through its resistance steps, and the line switch dropping out when power is
+  shut off; the gears' note changing between power and coasting. 600 V DC series motors with resistance control have
+  no electronic whine and no mains hum.
