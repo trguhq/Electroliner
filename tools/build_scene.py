@@ -310,13 +310,20 @@ for w in ways.values():
         # drawn with the track as one piece (src/world.cpp, build_street). Its pieces stay in the list
         # for their traffic and junctions, flagged 4 (ROAD_WITH_TRACK), and are not drawn as roads.
         fl_ = flags
-        if kind <= 3 and meta['street0'] - 60 < ps[0] < meta['street0'] + 4150 and pd[0] < 14:
+        if kind <= 3 and meta['street0'] - 60 < ps[0] < meta['street0'] + 4400 and pd[0] < 14:
             _ss, _dd = locate(np.vstack([p[i_] + (p[i_ + 1] - p[i_]) * t_ for i_ in range(len(p) - 1) for t_ in (0, 0.5)] + [p[-1]]))
             _on = _dd < 10.0
             # only a piece lying wholly within a stretch that is drawn with the track: one that reaches past its
             # end (5th Street going on north of Greenfield Avenue, 6th Street south of Scott Street) is still a road
-            _in = any(meta['street0'] + a_ - 5 <= _ss.min() and _ss.max() <= meta['street0'] + b_ + 5 for a_, b_ in ((-20, 2215), (2500, 4115)))
+            _in = any(meta['street0'] + a_ - 5 <= _ss.min() and _ss.max() <= meta['street0'] + b_ + 5 for a_, b_ in ((-20, 2215), (2500, 4335)))
             if _in and _on.mean() > 0.8 and _ss[_on].max() - _ss[_on].min() > 0.6 * np.linalg.norm(np.diff(p, axis=0), axis=1).sum(): fl_ |= 4; with_track += 1
+        # (0.2.18) From the south end of the viaduct to Clybourn Street, 6th Street is the street the track lies in, on the
+        # viaduct of 1908 and off its north end. What today's map has of 6th Street there (a stub of the 2002 viaduct's
+        # south approach, which hung over the old one's end; the street at the foot of its north approach, some 10 m
+        # west of our track) is not drawn: main-street pieces running along within 18 m of the track.
+        if kind <= 1 and not (fl_ & 4) and meta['street0'] + 3340 < ps[0] < meta['street0'] + 4333 and pd[0] < 18 and len(p) > 1:
+            _u = (p[-1] - p[0]) / max(np.linalg.norm(p[-1] - p[0]), 1e-6)
+            if abs(float(_u @ tan_[min(int(ps[0] / STEP), len(tan_) - 1)])) > 0.8: fl_ |= 4; with_track += 1
         roads.append((sec_of(ps[0]), kind, fl_, width, p)); _whole[id(p)] = id(w)
     _way_pts[id(w)] = (pts, w['tags'].get('name', ''))
 # the drives and walks of a cemetery or a park: narrow gravel, no kerbs, lamps or traffic
@@ -462,9 +469,70 @@ for name, lst in segs.items():
             l = math.hypot(b2[0] - a[0], b2[1] - a[1]); n = max(1, int(l / 8))
             for k in range(1, n + 1): out.append((a[0] + (b2[0] - a[0]) * k / n, a[1] + (b2[1] - a[1]) * k / n, b2[2] or a[2]))
         length = sum(math.hypot(b2[0] - a[0], b2[1] - a[1]) for a, b2 in zip(out[:-1], out[1:]))
-        # (no traffic is run along a street our track lies in: the cars do not know to keep clear of trains)
-        _od = locate(np.array([(q_[0], q_[1]) for q_ in out]))[1]
-        if length > 250 and (_od < 7.0).mean() < 0.25: paths.append(out); path_kind.append(pk)
+        # No traffic is run along a road lying on our track. But in Milwaukee, where the track lies in the street, the cars
+        # have their own lanes beside it (world_street_lane): South 5th and South 6th Streets carry their traffic (0.2.18;
+        # before, a street was dropped if a quarter of it lay on the track, and those two had none).
+        _os, _od = locate(np.array([(q_[0], q_[1]) for q_ in out]))
+        _on = (_od < 7.0) & ~((_os > meta['street0'] - 20) & (_os < meta['street0'] + 4340))
+        if length > 250 and _on.mean() < 0.25: paths.append(out); path_kind.append(pk)
+
+# ---- Milwaukee: one way for traffic from Clybourn Street down 6th Street (0.2.18) ----
+# Today's map has no 6th Street from the old viaduct's south end to Clybourn Street (its viaduct of 2002 is left out), so
+# the street's traffic stopped at the bridge. The way is made whole: along Clybourn Street from the west to the tracks
+# at the foot of the terminal's platforms, round the corner, down the middle of the street the track lies in (the cars
+# keep to their lanes beside it), over the viaduct, and on down South 6th Street as the map has it.
+_S0 = meta['street0']
+_ftree = cKDTree(line)
+def _slat(P):
+    P = np.asarray(P, float).reshape(-1, 2); _d, _k = _ftree.query(P)
+    return _k * STEP, ((P - line[_k]) * np.stack([-tan_[_k, 1], tan_[_k, 0]], 1)).sum(1)      # distance along; out to the right of a northbound train
+def _centre(s_):
+    k_ = min(max(int(round(s_ / STEP)), 0), len(line) - 1)
+    return line[k_] + np.array([-tan_[k_, 1], tan_[k_, 0]]) * -1.98                            # midway between the two tracks
+_i6 = None; _cut = []
+for i_, pth in enumerate(paths):
+    q_ = np.array([(a_[0], a_[1]) for a_ in pth]); ss_, ll_ = _slat(q_)
+    m_ = (ss_ > _S0 + 2600) & (ss_ < _S0 + 3300) & (np.abs(ll_ + 1.98) < 9)
+    if m_.sum() > 20 and _i6 is None: _i6 = i_
+    elif ((ss_ > _S0 + 4300) & (ss_ < _S0 + 4345) & (np.abs(ll_) < 150)).sum() > 3 and not m_.any(): _cut.append(i_)      # Clybourn Street; 6th Street north of the viaduct
+_cly = [r_[4] for r_ in roads if r_[1] == 2 and len(r_[4]) > 1 and ((_slat(r_[4])[0] > _S0 + 4305) & (_slat(r_[4])[0] < _S0 + 4345)).mean() > 0.7]
+if _i6 is not None and _cly:
+    _cp = np.vstack(_cly); _cs, _cl = _slat(_cp)
+    _sc = float(np.median(_cs[np.abs(_cl) < 30])) if (np.abs(_cl) < 30).any() else float(np.median(_cs))      # where Clybourn Street crosses the line
+    # its own line west of the tracks, no further than 130 m out: the pieces that cross the line give its place and
+    # direction (everything beyond the end of our line lies "at" the line's end, so other streets' pieces come in too)
+    _near = _cp[(np.abs(_cl) < 60) & (np.abs(_cs - _sc) < 12)]
+    _c0 = _near.mean(0); _u0 = np.linalg.svd(_near - _c0)[2][0]
+    _off = np.abs((_cp - _c0) @ np.array([-_u0[1], _u0[0]]))
+    _m = (_cl < -14) & (_cl > -132) & (_off < 8)
+    _west = _cp[_m]; _wl = _cl[_m]
+    _west = _west[np.argsort(_wl)]                                                             # from its west end towards the tracks
+    k_ = min(int(round(_sc / STEP)), len(line) - 1); t_ = tan_[k_]; w_ = -np.array([-t_[1], t_[0]])      # along the line northwards; westwards
+    J_ = _centre(_sc); R_ = 9.0
+    new = [(float(x_), float(z_), False) for x_, z_ in _west]
+    new.append(tuple((J_ + w_ * R_).tolist()) + (False,))
+    for a_ in np.linspace(0, math.pi / 2, 8)[1:]:                                              # the corner, on a 9 m radius
+        c_ = J_ + w_ * R_ - t_ * R_ + R_ * (math.cos(a_) * t_ - math.sin(a_) * w_); new.append((float(c_[0]), float(c_[1]), False))
+    old = paths[_i6]; _os6, _ol6 = _slat(np.array([(a_[0], a_[1]) for a_ in old]))
+    if _os6[0] > _os6[-1]: old = old[::-1]; _os6 = _os6[::-1]                                  # south to north
+    _top = float(_os6.max())
+    for s_ in np.arange(_sc - R_ - 8, _top + 4, -8.0):                                         # down the middle of the street, over the viaduct
+        c_ = _centre(s_); new.append((float(c_[0]), float(c_[1]), False))
+    new += [(a_[0], a_[1], a_[2]) for a_ in old[::-1]]                                         # and on down South 6th Street
+    out = [new[0]]
+    for a_, b_ in zip(new[:-1], new[1:]):
+        l_ = math.hypot(b_[0] - a_[0], b_[1] - a_[1]); n_ = max(1, int(l_ / 8))
+        for k2_ in range(1, n_ + 1): out.append((a_[0] + (b_[0] - a_[0]) * k2_ / n_, a_[1] + (b_[1] - a_[1]) * k2_ / n_, b_[2] or a_[2]))
+    paths[_i6] = out; path_kind[_i6] = 0
+    # the map's own Clybourn Street and 6th Street north of the viaduct end at Clybourn Street, north or east of the junction
+    for i_ in sorted(_cut, reverse=True):
+        q_ = paths[i_]; ss_, ll_ = _slat(np.array([(a_[0], a_[1]) for a_ in q_]))
+        keep = [a_ for a_, s_, l_ in zip(q_, ss_, ll_) if s_ > _sc + 9 and abs(l_) < 150] if (np.abs(ll_[ss_ > _sc + 12]) < 60).sum() > 5 else []
+        if len(keep) > 20: paths[i_] = keep
+        else: del paths[i_]; del path_kind[i_]
+    print('6th Street, Milwaukee: one way for traffic, %.0f m, from Clybourn Street (s = %.0f); %d other paths cut there' % (sum(math.hypot(b_[0] - a_[0], b_[1] - a_[1]) for a_, b_ in zip(out[:-1], out[1:])), _sc, len(_cut)))
+else:
+    print('6th Street, Milwaukee: NOT joined up (path %s, Clybourn pieces %d)' % (_i6, len(_cly)))
 
 _stage('areas, roads, paths')
 # ---- streets carried over our track ----

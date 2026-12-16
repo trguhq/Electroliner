@@ -43,6 +43,7 @@ double route_player_southbound(const RouteData& rd, double s);
 // train that has changed ends at the terminal comes back down the track it went up and crosses
 // here to the southbound track (route_turned, set where the train changes ends).
 const double TERMINAL_XO_A = 4030, TERMINAL_XO_B = 4100;
+const double TERMINAL_PLATFORM_A = 4338;      // m beyond ROUTE_STREET0: where the Milwaukee terminal's platforms begin, clear of Clybourn Street's north walk
 extern bool route_turned;
 // At Roosevelt Road a train is turned on the centre track: 1 while it runs south into it from the southbound
 // track, 2 while it comes north out of it to our northbound track (set by the sim's turning routine).

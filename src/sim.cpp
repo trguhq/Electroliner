@@ -508,10 +508,12 @@ static void build_stations(const World& w) {
             // The Milwaukee terminal, 6th and Michigan: stub tracks under platform canopies running
             // south from the head house (which is a landmark model of its own). Two tracks are
             // modelled of the four or five; platform and canopy sizes are ASSUMED.
-            double e = st.s + 5;
-            platform(e - 115, e, 1.9, 5.6, 0.22, conc); platform(e - 115, e, -TRACK_SPACING - 5.6, -TRACK_SPACING - 1.9, 0.22, conc);
-            canopy(e - 105, e - 2, 3.7, 0.22); canopy(e - 105, e - 2, -TRACK_SPACING - 3.7, 0.22);
-            for (double q = e - 100; q < e - 4; q += 16) { lamp(q, 4.4, 0.22, false); lamp(q + 8, -TRACK_SPACING - 4.4, 0.22, false); }
+            // (0.2.18) The platforms begin north of Clybourn Street, which crosses the tracks at their foot: they were 115 m
+            // long and their south end stood out into that street. Now from the street's far walk.
+            double e = st.s + 5, a0 = m_max(e - 115, ROUTE_STREET0 + TERMINAL_PLATFORM_A);
+            platform(a0, e, 1.9, 5.6, 0.22, conc); platform(a0, e, -TRACK_SPACING - 5.6, -TRACK_SPACING - 1.9, 0.22, conc);
+            canopy(a0 + 10, e - 2, 3.7, 0.22); canopy(a0 + 10, e - 2, -TRACK_SPACING - 3.7, 0.22);
+            for (double q = a0 + 15; q < e - 4; q += 16) { lamp(q, 4.4, 0.22, false); lamp(q + 8, -TRACK_SPACING - 4.4, 0.22, false); }
             Frame fe = route_frame(rd, e);
             for (int tr = 0; tr < 2; tr++) {                                      // a bumping post at the end of each track
                 V3 o = fe.p + fe.r * (tr ? -TRACK_SPACING : 0.0) - anchor; Col bc = rgb(0.16, 0.15, 0.14), tc = rgb(0.78, 0.66, 0.14);

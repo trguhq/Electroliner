@@ -2128,3 +2128,54 @@ the road; several roads crossing at one place allowed for. Two sets of pictures:
 - **For comparing:** `NO_XING=1` with `build/shot` or `build/test p` draws the streets as before.
 - NOT DONE: streets crossing only a branch (the Shore Line, the Mundelein branch) are as they were; ties and ballast
   still lie hidden under the surface; the poles of the branches' own overhead are not moved; no planking is drawn.
+
+## Milwaukee: one street from the terminal over the viaduct; traffic on the track streets; crossings split by the map (0.2.18)
+
+Asked: the street the two tracks lie in to run on as one from the cross street at the foot of the terminal, over the
+bridge and down the street beyond, a car able to turn in from that cross street and keep its lane beside the track lane
+the whole way; no stray pieces (a fragment of street hung over the bridge's south end); no parking on the bridge; the
+platform's end out of the cross street; traffic on the longer street (South 5th) too.
+
+- **The viaduct's roadway runs the bridge's whole length** (`STREET_RUNS`, `src/world.cpp`): to 4,308 m beyond Harrison
+  Avenue, where the span ends. It stopped at 4,115 m; the last 190 m of the bridge carried the tracks on a deck of their
+  own width with no roadway. From the bridge's north end the street runs on (asphalt, ASSUMED) across Clybourn Street
+  (4,327 m), the cross street at the foot of the terminal's platforms, to 4,334 m.
+- **The hanging fragment** was a stub of today's 6th Street (the 2002 viaduct's south approach) that the map still had
+  beside the old viaduct's south end; with what the map has of 6th Street at the foot of the 2002 viaduct's north
+  approach it is no longer drawn (`tools/build_scene.py`: main-street pieces running along within 18 m of the track
+  between 3,340 and 4,333 m).
+- **The terminal's platforms** begin at 4,338 m (`TERMINAL_PLATFORM_A`), north of Clybourn Street's far walk: they were
+  115 m long and began in the middle of that street; now about 101 m. A six-car train (106 m) standing at the bumpers
+  still overhangs the street's north edge by a few metres.
+- **Traffic.** The scene builder dropped any traffic route a quarter of which lay on our track, so South 5th and South
+  6th Streets had none. Routes in the Milwaukee track streets are kept (the cars have lanes beside the track,
+  `world_street_lane`). 6th Street's route is made whole: along Clybourn Street from the west to the tracks, round the
+  corner on a 9 m radius, down the middle of the street and over the viaduct (where today's map has no street), and on
+  down South 6th Street as mapped (13.7 km in all). Clybourn Street's own route and 6th Street's north of it end at
+  that junction. So a car turns in from the cross street at the terminal and runs the whole way; no car turns anywhere
+  else (a route is one street).
+- **How cars move** (`src/traffic.cpp`): a vehicle's heading turns smoothly along each piece of its street (it turned at
+  a jump at every point); it slows for a sharp bend (2 m/s2 sideways, no less than 3.5 m/s: it took the corner at 30
+  mph); it is eased into its lane as it turns into a track street, and over 60 m where such a street begins or ends
+  ahead of it (it jumped sideways there by up to the width of both tracks); its lane stands clear of trains where the
+  tracks are wider apart than 3.96 m. Followed with `CARTRACE=hour,seconds,from,to` (`build/shot`): a car from Clybourn
+  Street holds 6.5 m left of our track at rail level from the corner to Scott Street, 1,830 m, with no sideways step over
+  0.3 m; one coming up holds 2.5 m right of it. KNOWN: at 2,558 m a kink in the mapped line of 6th Street brings a
+  southbound car 0.5 m nearer the track for a moment; cars queue at Clybourn Street's west end.
+- **No parking on the viaduct**: none was drawn there, and none is on the new part.
+- **Level crossings the map splits** (0.2.17 left them broken at 66.42, 67.11, 68.16, 70.14, 70.24, 70.9, 78.71, 80.83
+  and 81.04 mi): where the map ends one piece of a street on the crossing or its approaches and begins the next there,
+  only the piece that crossed the middle of our track was made a crossing; the other was ordinary street, cut off where
+  it lay on the tracks' bed, so a strip of the surface was missing beside the rails; where the two pieces met on the
+  track itself there was no crossing at all. Now the piece that carries the street on is part of the crossing, and two
+  pieces meeting on the track make one (`crossings_scan_joints`). A street crosses at 13 degrees or more (it was 20:
+  the one at 66.42 mi meets the line at 15.5 degrees and was cut off either side).
+- **Streets across the line's low bank** (48.19 and 88.83 mi, the rails 2.0 and 2.2 m above the ground) are crossings:
+  "on the level" is now within 3.0 m (`X_LEVEL`; it was 2.2), and every crossing's approaches are 22 m long (`X_RAMP`;
+  16).
+- **A check for these** (`XINGAUDIT=1 build/shot build/sw x`): every street cut off at the tracks' bed without a
+  crossing. Four remain, each as it should be: three short stubs the map has lying along the track at a crossing
+  (58.45, 58.63, 69.29 mi) and a road that ends at the track (59.22 mi).
+- **Checks.** Quick tests 242,313/0. Whole line driven both ways with the rebuilt scene: 53,756,018 checks, 7 failed
+  (the end-of-line ones known before). Sections build in 22.9 ms on average. The cars were followed by `CARTRACE`,
+  the crossings looked at in renders from above; nothing was driven by hand.

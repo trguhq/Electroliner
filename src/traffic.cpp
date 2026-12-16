@@ -14,10 +14,12 @@ struct TPath {
     int ctl0, nctl;                                               // its traffic signals and stop signs, in order along it
     int car0[2], ncar[2];                                         // its cars, each way
     double s0, s1;                                                // the stretch of our line it runs beside
+    bool street;                                                  // some of it lies along a street our track lies in (Milwaukee)
 };
 struct Car { int path, dir, kind; float u; bool on, beacon, shove; int held; double d, v, vmax, wait; };      // shove: the vehicle behind is on the tracks and must get off: move on
 struct Traffic {
     int npaths; TPath* paths; float* cum; float* h; float* s;     // s: each point's distance along the line
+    float* bend;                                                  // the speed each point of a street can be taken at (m/s; 99: no bend there)
     int ncars; Car* cars; int* order; Mesh mesh[V_KINDS], glow[V_KINDS], beacon[V_KINDS];      // order: each street's cars, each way, sorted along their way
     const SceneData* sc; double lastClock; int weekday;
 };
@@ -274,7 +276,7 @@ Traffic* traffic_create(const World& w) {
     int total = 0;
     for (int i = 0; i < sc.npaths; i++) total += sc.paths[i].n;
     t->cum = (float*)el_alloc(sizeof(float) * (usize)(total + 1)); t->h = (float*)el_alloc(sizeof(float) * (usize)(total + 1));
-    t->s = (float*)el_alloc(sizeof(float) * (usize)(total + 1));
+    t->s = (float*)el_alloc(sizeof(float) * (usize)(total + 1)); t->bend = (float*)el_alloc(sizeof(float) * (usize)(total + 1));
     float* lat = (float*)el_alloc(sizeof(float) * (usize)(total + 1));
     for (int i = 0; i < sc.npaths; i++)
         for (int k = 0; k < sc.paths[i].n; k++) {
@@ -295,6 +297,22 @@ Traffic* traffic_create(const World& w) {
             p.s0 = m_min(p.s0, (double)t->s[p.first + k]); p.s1 = m_max(p.s1, (double)t->s[p.first + k]);
         }
         p.len = len;
+        // (0.2.18) Bends: a vehicle slows for a sharp one (it took a street corner at full speed). From the turn at each point
+        // and the pieces either side, the radius; the speed that gives 2 m/s2 sideways, no less than 3.5 m/s.
+        int onStreet = 0;
+        for (int k = 0; k < p.n; k++) {
+            t->bend[p.first + k] = 99;
+            if (t->s[p.first + k] > ROUTE_STREET0 - 30 && m_abs(lat[p.first + k] + TRACK_SPACING / 2) < 9) onStreet++;
+            if (k == 0 || k + 1 >= p.n) continue;
+            double ax = q[k * 3] - q[k * 3 - 3], az = q[k * 3 + 1] - q[k * 3 - 2], bx = q[k * 3 + 3] - q[k * 3], bz = q[k * 3 + 4] - q[k * 3 + 1];
+            double la = m_sqrt(ax * ax + az * az), lb = m_sqrt(bx * bx + bz * bz);
+            if (la < 0.5 || lb < 0.5) continue;
+            double cs = m_clamp((ax * bx + az * bz) / (la * lb), -1, 1), turn = m_sqrt(m_max(0.0, 2 - 2 * cs));      // (the chord between the two unit ways: the angle, closely)
+            if (turn < 0.12) continue;
+            double radius = (la + lb) / 2 / turn;
+            t->bend[p.first + k] = (float)m_clamp(m_sqrt(2.0 * radius), 3.5, 99.0);
+        }
+        p.street = onStreet >= 10;
         // a bridge that is not over our track: level between its ends
         for (int k = 0; k < p.n; k++) {
             if (q[k * 3 + 2] < 0.5) continue;
@@ -418,6 +436,16 @@ void traffic_step(Traffic& t, const Crossing* cr, const double* spans, int nspan
                     continue;
                 }
                 double limit = c.vmax, half = V_HALF[c.kind], rails = 1e9;      // rails: what a crossing's gates or a train on it allow, which nothing overrides
+                {   // a bend within 45 m: down to its speed by the time it is reached
+                    int lo = 0, hi = p.n - 1;
+                    while (hi - lo > 1) { int mid = (lo + hi) / 2; if (t.cum[p.first + mid] <= c.d) lo = mid; else hi = mid; }
+                    for (int k = c.dir > 0 ? hi : lo, nb = 0; k >= 0 && k < p.n && nb < 10; k += c.dir, nb++) {
+                        double ahead = (t.cum[p.first + k] - c.d) * c.dir;
+                        if (ahead > 45) break;
+                        double vb = t.bend[p.first + k];
+                        if (vb < 90) limit = m_min(limit, m_sqrt(vb * vb + 2 * 1.8 * m_max(ahead, 0.0)));
+                    }
+                }
                 bool hard = false, urgent = c.beacon;
                 // Nobody stops on the tracks. A driver does not start across a crossing unless there is room
                 // to stand clear beyond it: a stop line just past the tracks, or the back of a queue, that
@@ -515,18 +543,48 @@ double traffic_car_slope(const Traffic& t, int i) {
     double seg = t.cum[p.first + hi] - t.cum[p.first + lo];
     return seg > 1e-6 ? m_clamp((t.h[p.first + hi] - t.h[p.first + lo]) / seg * c.dir, -0.16, 0.16) : 0;
 }
+// a place on a street: d along it, and the way a vehicle going `dir` along it faces there
+static V3 path_point(const Traffic& t, const SceneData& sc, const TPath& p, double d, int dir, V3& fwd) {
+    d = m_clamp(d, 0.0, p.len);
+    int lo = 0, hi = p.n - 1;
+    while (hi - lo > 1) { int m = (lo + hi) / 2; if (t.cum[p.first + m] <= d) lo = m; else hi = m; }
+    const float* q = sc.ppts + (p.first + lo) * 3;
+    double seg = t.cum[p.first + hi] - t.cum[p.first + lo], u = seg > 1e-6 ? (d - t.cum[p.first + lo]) / seg : 0;
+    fwd = normalize(V3{(q[3] - q[0]) * dir, 0, (q[4] - q[1]) * dir});
+    // (0.2.18) Round a bend the heading turns as the vehicle goes along each piece, from that piece's own way to the next
+    // one's (or the last one's, going the other way): it had turned at a jump at every point of its street, and in
+    // Milwaukee, where its lane depends on its heading, jumped sideways with it.
+    if (dir > 0 ? hi + 1 < p.n : lo > 0) {
+        V3 nx = dir > 0 ? V3{(double)q[6] - q[3], 0, (double)q[7] - q[4]} : V3{(double)q[-3] - q[0], 0, (double)q[-2] - q[1]};
+        if (dot(nx, nx) > 1e-6) { nx = normalize(nx); if (dot(nx, fwd) > 0.3) fwd = normalize(fwd + (nx - fwd) * (dir > 0 ? u : 1 - u)); }
+    }
+    return V3{q[0] + (q[3] - q[0]) * u, t.h[p.first + lo] + (t.h[p.first + hi] - t.h[p.first + lo]) * u + 0.15, q[1] + (q[4] - q[1]) * u};
+}
 V3 traffic_car(const Traffic& t, const SceneData& sc, int i, V3& fwd) {
     const Car& c = t.cars[i]; const TPath& p = t.paths[c.path];
-    int lo = 0, hi = p.n - 1;
-    while (hi - lo > 1) { int m = (lo + hi) / 2; if (t.cum[p.first + m] <= c.d) lo = m; else hi = m; }
-    const float* q = sc.ppts + (p.first + lo) * 3;
-    double seg = t.cum[p.first + hi] - t.cum[p.first + lo], u = seg > 1e-6 ? (c.d - t.cum[p.first + lo]) / seg : 0;
-    fwd = normalize(V3{(q[3] - q[0]) * c.dir, 0, (q[4] - q[1]) * c.dir});
-    V3 right = cross(fwd, V3{0, 1, 0});
-    V3 pos = {q[0] + (q[3] - q[0]) * u, t.h[p.first + lo] + (t.h[p.first + hi] - t.h[p.first + lo]) * u + 0.15, q[1] + (q[4] - q[1]) * u};
-    if (t.s[p.first + lo] > ROUTE_STREET0 - 200) {                               // Milwaukee, where the track lies in the street: its own lanes
-        V3 q2 = pos;
-        if (world_street_lane(route_howard_dempster, q2, fwd, c.kind == V_BUS || c.kind == V_SEMI ? 1.25 : 0.95)) return q2;
+    V3 pos = path_point(t, sc, p, c.d, c.dir, fwd), right = cross(fwd, V3{0, 1, 0});
+    const double keep = c.kind == V_BUS || c.kind == V_SEMI ? 2.0 : 1.7, hw = c.kind == V_BUS || c.kind == V_SEMI ? 1.25 : 0.95;
+    V3 own = pos + right * keep;                                                   // keep to the right
+    if (!p.street) return own;
+    // Milwaukee, where the track lies in the street: the street's own lanes, beside the tracks
+    V3 q2 = pos; double wgt = 1;
+    if (world_street_lane(route_howard_dempster, q2, fwd, hw, &wgt)) return own + (q2 - own) * wgt;      // (eased into its lane as it turns into the street)
+    if (world_street_on(route_howard_dempster, pos.x, pos.z)) return own;         // on it, but crossing it or still turning: its heading eases it in, above
+    // Within 60 m of where that street begins or ends straight ahead of it or behind: eased across between its place on
+    // an ordinary street and its lane (it jumped there, by as much as the width of both tracks).
+    for (int sg = -1; sg <= 1; sg += 2) {
+        const double L = 60; V3 f2, P2 = path_point(t, sc, p, c.d + c.dir * sg * L, c.dir, f2), qa = P2; double w2 = 0;
+        if (!world_street_lane(route_howard_dempster, qa, f2, hw, &w2) || w2 < 0.6) continue;
+        double lo = 0, hi = L;
+        for (int it = 0; it < 6; it++) {
+            double m = (lo + hi) / 2; V3 fm, qm = path_point(t, sc, p, c.d + c.dir * sg * m, c.dir, fm); double wm = 0;
+            (void)wm; if (world_street_on(route_howard_dempster, qm.x, qm.z)) hi = m; else lo = m;
+        }
+        V3 fe, Pe = path_point(t, sc, p, c.d + c.dir * sg * hi, c.dir, fe), qe = Pe; double we = 0;
+        if (!world_street_lane(route_howard_dempster, qe, fe, hw, &we) || dot(fe, fwd) < 0.9) continue;
+        double offE = dot(qe - Pe, cross(fe, V3{0, 1, 0})), k = 1 - hi / L;
+        k = k * k * (3 - 2 * k);
+        return pos + right * (keep + (offE - keep) * k);
     }
-    return pos + right * (c.kind == V_BUS || c.kind == V_SEMI ? 2.0 : 1.7);      // keep to the right
+    return own;
 }

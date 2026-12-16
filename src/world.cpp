@@ -87,7 +87,10 @@ static double form_drop(double s) { double k = street_weight(s); return FORM_DRO
 // concrete strip, about 51 ft); and the 6th Street viaduct (concrete, four lanes, the tracks in
 // the inner two). Sources and what is ASSUMED: docs/DATA.md, "Milwaukee: track in the street".
 struct StreetRun { double a, b, half; int pave; };        // metres beyond ROUTE_STREET0; half the width kerb to kerb; 0 brick, 1 asphalt, 2 the viaduct
-static const StreetRun STREET_RUNS[] = {{-20, 2215, 7.3, 0}, {2500, 3355, 7.8, 1}, {3355, 4115, 6.2, 2}};
+// (0.2.18) The viaduct's street runs the whole length of the bridge (to 4,308 m: it stopped at 4,115 and the last 190 m
+// of the bridge carried the two tracks on a deck of their own width, with no roadway), and the street goes on from its
+// north end across Clybourn Street, the cross street at the foot of the terminal's platforms. ASSUMED: asphalt there.
+static const StreetRun STREET_RUNS[] = {{-20, 2215, 7.3, 0}, {2500, 3355, 7.8, 1}, {3355, 4308, 6.2, 2}, {4308, 4334, 7.8, 1}};
 static const double STREET_LINK_A = 2215, STREET_LINK_B = 2500;      // the private right-of-way between them
 static const StreetRun* street_run(double s) {
     double d = s - ROUTE_STREET0;
@@ -541,7 +544,7 @@ static V3 join_dir(V3 p, V3 dir, int self) {
 static void build_track_range(MeshBuilder& mb, const RouteData& rd, V3 anchor, double s0, double s1, LatFn latf, int seed);
 // A section's track, in the stretches it falls into: ballasted, or (Milwaukee) laid in the paving.
 static void build_track(MeshBuilder& mb, const RouteData& rd, V3 anchor, double s0, LatFn latf, int seed) {
-    const double cut[] = {ROUTE_STREET0 - 20, ROUTE_STREET0 + STREET_LINK_A, ROUTE_STREET0 + STREET_LINK_B, ROUTE_STREET0 + STREET_RUNS[2].b};
+    const double cut[] = {ROUTE_STREET0 - 20, ROUTE_STREET0 + STREET_LINK_A, ROUTE_STREET0 + STREET_LINK_B, ROUTE_STREET0 + STREET_RUNS[2].b, ROUTE_STREET0 + STREET_RUNS[3].b};
     double a = s0, end = s0 + SECTION_LEN;
     for (double c : cut) if (c > a + 1 && c < end - 1) { build_track_range(mb, rd, anchor, a, c, latf, seed); a = c; }
     build_track_range(mb, rd, anchor, a, end, latf, seed);
@@ -644,8 +647,14 @@ double world_over_level(const World& w, int i) {
 bool WORLD_NO_XING = false;      // (for comparing: streets as they were before 0.2.17)
 // level crossings (see further on): level with the rails to X_HALF from a track's centre line; the approaches' length;
 // half the gauge, the flangeway's and the rail head's width; a street's walks beyond its edge
-const double X_HALF = 2.6, X_RAMP = 16.0, X_GAUGE = 1.435 / 2, X_FLANGE = 0.07, X_HEAD = 0.07, X_WALKS = 2.45;
-struct XSpot { double s, slope, half; float cx, cz; int road; };
+const double X_HALF = 2.6, X_RAMP = 22.0, X_GAUGE = 1.435 / 2, X_FLANGE = 0.07, X_HEAD = 0.07, X_WALKS = 2.45;
+// A street crosses if it meets the line at 13 degrees or more (0.2.18; it was 20, and a street at 15.5 degrees at 66.42 mi
+// was cut off either side of the tracks). What lies along the roadbed for more than 45 m is still not a crossing.
+const double X_ALONG = 0.975;
+// "On the level": the ground 22 m out either side within this of the rails (0.2.18: 3 m, and the approaches 22 m long; it was
+// 2.2 m and 16 m, and streets that cross the line on its low bank at 48.19 and 88.83 mi, 2 m and 2.2 m up, stopped either side).
+const double X_LEVEL = 3.0;
+struct XSpot { double s, slope, half; float cx, cz; int road; float ux, uz; };      // road: the piece of street that crosses (-1: two pieces that meet on the track); ux, uz: the street's way there
 static Vec<XSpot> XSPOTS;
 // bring a street's own grade g up to the rails at a grade crossing, and up to the
 // deck where it bridges the track
@@ -895,7 +904,7 @@ static double street_abut_l(const World& w, double s) { int i = over_at(w, s); d
 // under the ballast.)
 struct XSeg { float ax, az, ay, bx, bz, by; int ci; };
 struct Xing { Vec<XSeg> seg; int nchain = 0; int id[12]; };
-struct XRun { int j0, j1; double sc; V3 c; bool gated; double ct; };
+struct XRun { int j0, j1; double sc; V3 c; bool gated; double ct; int spot; };      // spot: which of XSPOTS it belongs to
 struct XAt { double d, T; };              // metres from the nearest track's centre line; the level of the rails' tops there
 struct XV { double x, z, own; };          // a corner of a piece of the surface: where, and its height on the street's own grade
 static void chains_init() {
@@ -996,7 +1005,7 @@ static void post(MeshBuilder& mb, V3 base, double h, double w, Col c);
 // ones, the first listed) keeps its roadway and, at the rails, its whole width; the other's pieces stop at its edge;
 // and no street's walks or verges are laid across another's roadway. For that the middle line of every street through
 // a crossing is kept while a section is built (gather_cuts).
-struct XOther { int road; double hw, sc; int first, n; };
+struct XOther { int road; double hw, sc; int first, n, spot; };
 static Vec<XOther> SEC_XR; static Vec<V3> SEC_XP;
 static double xother_f(const XOther& o, double x, double z) {              // signed distance from that street's middle line
     double best = 1e18, f = 1e9;
@@ -1059,7 +1068,7 @@ static void build_crossing(MeshBuilder& mb, const World& w, const SceneRoad& roa
     const XOther* oth[6]; bool yield[6]; int noth = 0;
     for (int i = 0; i < SEC_XR.n && noth < 6; i++) {
         const XOther& o = SEC_XR[i];
-        if (o.road == roadIndex || m_abs(o.sc - run.sc) > 120) continue;
+        if (o.road == roadIndex || o.spot == run.spot || m_abs(o.sc - run.sc) > 120) continue;      // (not itself, nor another piece of the same street)
         oth[noth] = &o; yield[noth] = o.hw > hw + 0.01 || (m_abs(o.hw - hw) <= 0.01 && o.road < roadIndex); noth++;
     }
     struct Clear { const XOther** oth; const bool* yield; int noth; decltype(split)& split; decltype(emit)& emit;
@@ -1199,7 +1208,7 @@ static bool road_points(const World& w, const SceneRoad& road, Vec<V3>& pts, Vec
     }
     // where this street crosses the line on the level (see "level crossings" above): its middle line through the crossing
     if (!WORLD_NO_XING && !bridge && !overTrack && road.kind <= 3 && !(road.flags & (ROAD_TUNNEL | ROAD_WITH_TRACK))) {
-        static Xing X;
+        static Xing X; bool startDone = false, endDone = false;
         for (int i = 0; i + 1 < pts.n; i++) {
             double la = LAT[i], lb = LAT[i + 1];
             if (!((la <= 0 && lb > 0) || (la >= 0 && lb < 0)) || m_abs(la) > 40 || m_abs(lb) > 40 || m_abs(TS[i] - TS[i + 1]) > 80) continue;
@@ -1208,11 +1217,11 @@ static bool road_points(const World& w, const SceneRoad& road, Vec<V3>& pts, Vec
             Frame f = route_frame(rd, sc);
             V3 u = pts[i + 1] - pts[i]; u.y = 0; u = normalize(u);
             double ct = m_abs(dot(u, f.t));
-            if (ct > 0.94) continue;                                                           // lying along the line, not across it
+            if (ct > X_ALONG) continue;                                                        // lying along the line, not across it
             V3 c = pts[i] + (pts[i + 1] - pts[i]) * t; c.y = f.p.y;
-            bool known = false;                                                                // one of the places found on the level (crossings_scan)
-            for (int k = 0; k < XSPOTS.n && !known; k++) known = XSPOTS[k].road == (int)(&road - w.scene->roads) && m_abs(XSPOTS[k].s - sc) < 8 && (XSPOTS[k].cx - c.x) * (XSPOTS[k].cx - c.x) + (XSPOTS[k].cz - c.z) * (XSPOTS[k].cz - c.z) < 12 * 12;
-            if (!known) continue;
+            int spot = -1;                                                                     // one of the places found on the level (crossings_scan)
+            for (int k = 0; k < XSPOTS.n && spot < 0; k++) if (XSPOTS[k].road == (int)(&road - w.scene->roads) && m_abs(XSPOTS[k].s - sc) < 8 && (XSPOTS[k].cx - c.x) * (XSPOTS[k].cx - c.x) + (XSPOTS[k].cz - c.z) * (XSPOTS[k].cz - c.z) < 12 * 12) spot = k;
+            if (spot < 0) continue;
             bool gated = false;
             for (int k = 0; k < w.scene->ncross; k++) if (m_abs(w.scene->cross[k].s - sc) < 40) gated = true;
             xing_gather(w, X, sc, c, xing_reach(road.width / 2, ct));
@@ -1222,8 +1231,43 @@ static bool road_points(const World& w, const SceneRoad& road, Vec<V3>& pts, Vec
             while (j1 < pts.n - 1 && xing_at(X, pts[j1].x, pts[j1].z).d < thr) j1++;
             const double lift = road.kind <= 1 ? 0.15 : 0.13;
             for (int j = j0; j <= j1; j++) { XAt a = xing_at(X, pts[j].x, pts[j].z); double k = xing_k(a.d); pts[j].y = (RAW[j] + lift) * (1 - k) + a.T * k - lift; drop[j] = 0; }
-            if (runs) runs->push(XRun{j0, j1, sc, c, gated, ct});
+            if (runs) runs->push(XRun{j0, j1, sc, c, gated, ct, spot});
+            if (j0 == 0) startDone = true;
+            if (j1 == pts.n - 1) endDone = true;
             i = j1 - 1;
+        }
+        // (0.2.18) A piece that carries a crossing street on: the map breaks a street into pieces, and where one ends on the
+        // crossing or within its approaches the next begins there. That next piece is part of the crossing too, from its end
+        // out to where the approach ends. (It was drawn as ordinary street, and cut off where it lay on the tracks' bed:
+        // a strip of the crossing's surface was missing beside the rails, or all of it where two pieces met on the track.)
+        for (int end = 0; end < 2 && pts.n >= 2; end++) {
+            if (end == 0 ? startDone : endDone) continue;
+            const int e = end ? pts.n - 1 : 0, nb = end ? pts.n - 2 : 1;
+            for (int k = 0; k < XSPOTS.n; k++) {
+                const XSpot& xs = XSPOTS[k];
+                if (xs.road == (int)(&road - w.scene->roads)) continue;
+                double dx = pts[e].x - xs.cx, dz = pts[e].z - xs.cz;
+                if (dx * dx + dz * dz > 70 * 70 || m_abs(TS[e] - (xs.s + LAT[e] * xs.slope)) > xs.half - 1.0) continue;      // not on that street's line
+                V3 u = pts[nb] - pts[e]; u.y = 0; u = normalize(u);
+                if (m_abs(u.x * xs.ux + u.z * xs.uz) < 0.85) continue;                                                     // nor going its way
+                Frame f = route_frame(rd, xs.s); V3 c = {xs.cx, f.p.y, xs.cz};
+                double ct = m_abs(xs.ux * f.t.x + xs.uz * f.t.z);
+                xing_gather(w, X, xs.s, c, xing_reach(road.width / 2, ct));
+                const double thr = X_HALF + X_RAMP + 2 + road.width / 2 + X_WALKS;
+                if (xing_at(X, pts[e].x, pts[e].z).d >= thr) continue;                                                     // ends short of the approaches
+                int j0 = e, j1 = e;
+                if (end) { while (j0 > 0 && xing_at(X, pts[j0].x, pts[j0].z).d < thr) j0--; }
+                else { while (j1 < pts.n - 1 && xing_at(X, pts[j1].x, pts[j1].z).d < thr) j1++; }
+                bool taken = false;                                                                                        // (not into a stretch already made a crossing)
+                if (runs) for (int q2 = 0; q2 < runs->n; q2++) if (j0 < (*runs)[q2].j1 && j1 > (*runs)[q2].j0) taken = true;
+                if (taken || j1 <= j0) continue;
+                bool gated = false;
+                for (int q2 = 0; q2 < w.scene->ncross; q2++) if (m_abs(w.scene->cross[q2].s - xs.s) < 40) gated = true;
+                const double lift = road.kind <= 1 ? 0.15 : 0.13;
+                for (int j = j0; j <= j1; j++) { XAt a = xing_at(X, pts[j].x, pts[j].z); double kk = xing_k(a.d); pts[j].y = (RAW[j] + lift) * (1 - kk) + a.T * kk - lift; drop[j] = 0; }
+                if (runs) runs->push(XRun{j0, j1, xs.s, c, gated, ct, k});
+                break;
+            }
         }
     }
     if (rawOut) for (int i = 0; i < RAW.n; i++) rawOut->push(RAW[i]);
@@ -1265,7 +1309,7 @@ static void gather_cuts(const World& w, int idx, Vec<RoadCut>& cuts) {
             bool bridge, over;
             if (road.kind >= ROAD_WATER || !road_points(w, road, pts, drop, bridge, over, &runs) || bridge) continue;
             for (int q = 0; q < runs.n; q++) {                         // (for build_crossing: the streets that share a crossing)
-                SEC_XR.push(XOther{r, road.width / 2, runs[q].sc, SEC_XP.n, runs[q].j1 - runs[q].j0 + 1});
+                SEC_XR.push(XOther{r, road.width / 2, runs[q].sc, SEC_XP.n, runs[q].j1 - runs[q].j0 + 1, runs[q].spot});
                 for (int i = runs[q].j0; i <= runs[q].j1; i++) SEC_XP.push(pts[i]);
             }
             for (int i = 0; i < pts.n; i++) cuts.push(RoadCut{(float)pts[i].x, (float)pts[i].z, (float)pts[i].y, road.width / 2 + 1.7f + 0.9f, 1e9f});
@@ -1461,6 +1505,7 @@ static void build_roads(MeshBuilder& mb, MeshBuilder& lt, const World& w, int id
             }
         };
         if ((runs.n || onbed) && road.kind <= 3) {                          // level crossings: the street up to each, the crossing, and on
+            for (int a = 1; a < runs.n; a++) for (int b = a; b > 0 && runs[b].j0 < runs[b - 1].j0; b--) { XRun tmp = runs[b]; runs[b] = runs[b - 1]; runs[b - 1] = tmp; }
             int from = 0;
             for (int k = 0; k < runs.n; k++) {
                 emit_clear(from, runs[k].j0);
@@ -1471,7 +1516,7 @@ static void build_roads(MeshBuilder& mb, MeshBuilder& lt, const World& w, int id
             cut = true;
         } else if (!bridge && idx * SECTION_LEN > ROUTE_STREET0 - 400) {
             const RouteData& rd = *w.route;
-            auto in = [&](V3 p) { double s_, l_; route_locate(rd, p.x, p.z, s_, l_); const StreetRun* sr = street_run(s_); return sr && m_abs(l_ - lat_street(rd, s_)) < sr->half + 0.1; };
+            auto in = [&](V3 p) { double s_, l_; route_locate(rd, p.x, p.z, s_, l_); const StreetRun* sr = street_run(s_); return sr && sr->pave != 2 && m_abs(l_ - lat_street(rd, s_)) < sr->half + 0.1; };      // (not the viaduct: a street down in the valley passes under it)
             Vec<V3> run; Vec<double> rdrop; bool was = in(pts[0]);
             if (!was) { run.push(pts[0]); rdrop.push(drop[0]); }
             for (int i = 1; i < pts.n; i++) {
@@ -1496,6 +1541,32 @@ static void build_roads(MeshBuilder& mb, MeshBuilder& lt, const World& w, int id
     build_junctions(mb, lt, w, idx, anchor);
 }
 
+// (for checking) every street that is cut off where it lies on the tracks' bed without being a level crossing there:
+// where along the line, how far out, and the street's kind; up to cap of them. Each should be a road laid along the
+// roadbed, or one that meets the line where the two are not on the level.
+int world_trackbed_cuts(const World& w, double* out, int cap) {
+    const SceneData& sc = *w.scene; int n = 0;
+    Vec<V3> pts; Vec<double> drop; Vec<XRun> runs;
+    for (int r = 0; r < sc.roadSec[sc.nsec] && n < cap; r++) {
+        const SceneRoad& road = sc.roads[r];
+        bool bridge = false, over = false;
+        if (road.kind > 3 || (road.flags & (ROAD_TUNNEL | ROAD_WITH_TRACK))) continue;
+        {   const float* q = sc.rpts + road.first * 2; bool nearLine = false;       // (only those that come near the line)
+            for (int i = 0; i < road.n && !nearLine; i++) { double s_, l_; route_locate(*w.route, q[i * 2], q[i * 2 + 1], s_, l_); nearLine = m_abs(l_) < 60; }
+            if (!nearLine) continue; }
+        if (!road_points(w, road, pts, drop, bridge, over, &runs) || bridge || over) continue;
+        for (int i = 0; i < pts.n; i++) {
+            if (!on_trackbed(*w.route, RP_TS[i], RP_LAT[i], pts[i].y)) continue;
+            bool in = false;
+            for (int k = 0; k < runs.n; k++) if (i >= runs[k].j0 && i <= runs[k].j1) in = true;
+            if (in) continue;
+            out[n * 3] = RP_TS[i]; out[n * 3 + 1] = RP_LAT[i]; out[n * 3 + 2] = road.kind; n++;
+            break;
+        }
+    }
+    pts.release(); drop.release(); runs.release();
+    return n;
+}
 // ---- intersections: traffic signals, stop signs, a lamp at the corner ----
 // Chicago's signals of the time stood on posts at the corners, each with a head showing all four
 // ways (ASSUMED colours: the posts dark green, the heads olive). The lit lamps are drawn by the
@@ -1769,7 +1840,7 @@ static void crossings_scan(const RouteData& rd, const SceneData& sc) {
                     double t = l0 / (l0 - l1), at = s0 + (s1 - s0) * t;
                     Frame f = route_frame(rd, at);
                     double ux = (bx - ax) / m_max(len, 1e-6), uz = (bz - az) / m_max(len, 1e-6), ut = ux * f.t.x + uz * f.t.z, ur = ux * f.r.x + uz * f.r.z;
-                    if (at > ROUTE_HOWARD + 150 && at < ROUTE_STREET0 - 40 && m_abs(ut) < 0.94 && m_abs(ur) > 0.05 && route_bridge_weight(rd, at, 8) <= 0) {
+                    if (at > ROUTE_HOWARD + 150 && at < ROUTE_STREET0 - 40 && m_abs(ut) < X_ALONG && m_abs(ur) > 0.05 && route_bridge_weight(rd, at, 8) <= 0) {
                         // on the level? Not where the railway bridges the street or the street the railway; and, unless it is one
                         // of the gated crossings, not where the ground 22 m out either side is far from the rails' height
                         // (the line on a bank or in a cutting, with no bridge drawn)
@@ -1778,7 +1849,7 @@ static void crossings_scan(const RouteData& rd, const SceneData& sc) {
                         for (int j = 0; j < sc.novers && ok; j++) if (m_abs(sc.overs[j].s - at) < 40) ok = false;
                         for (int j = 0; j < sc.ncross; j++) if (m_abs(sc.cross[j].s - at) < 40) gated = true;
                         double cx = ax + (bx - ax) * (k - 1 + t) / n, cz = az + (bz - az) * (k - 1 + t) / n, o = 22 / m_abs(ur);
-                        if (ok && !gated && (m_abs(world_ground(rd, cx + ux * o, cz + uz * o) - f.p.y) > 2.2 || m_abs(world_ground(rd, cx - ux * o, cz - uz * o) - f.p.y) > 2.2)) ok = false;
+                        if (ok && !gated && (m_abs(world_ground(rd, cx + ux * o, cz + uz * o) - f.p.y) > X_LEVEL || m_abs(world_ground(rd, cx - ux * o, cz - uz * o) - f.p.y) > X_LEVEL)) ok = false;
                         // nor a road that lies along the line: on the tracks' bed for more than 45 m of its length within 90 m either way
                         // (a square crossing of two tracks is on it for 9 m, one at 20 degrees for 27)
                         if (ok) {
@@ -1797,13 +1868,53 @@ static void crossings_scan(const RouteData& rd, const SceneData& sc) {
                             }
                             if (on > 45) ok = false;
                         }
-                        if (ok) XSPOTS.push(XSpot{at, ut / ur, (road.width / 2 + X_WALKS + 1.2) / m_abs(ur), (float)cx, (float)cz, r});
+                        if (ok) XSPOTS.push(XSpot{at, ut / ur, (road.width / 2 + X_WALKS + 1.2) / m_abs(ur), (float)cx, (float)cz, r, (float)ux, (float)uz});
                     }
                 }
                 s0 = s1; l0 = l1;
             }
         }
     }
+}
+// (0.2.18) Two pieces of one street that meet on the track itself, neither of them crossing it: a crossing all the same.
+static void crossings_scan_joints(const RouteData& rd, const SceneData& sc) {
+    struct End { int road, at; double x, z, s, lat, ox, oz, olat; };      // an end of a piece near the track; o: the next point in from it
+    Vec<End> ends;
+    for (int r = 0; r < sc.roadSec[sc.nsec]; r++) {
+        const SceneRoad& road = sc.roads[r];
+        if (road.kind > 3 || (road.flags & (ROAD_BRIDGE | ROAD_TUNNEL | ROAD_WITH_TRACK)) || road.n < 2) continue;
+        const float* q = sc.rpts + road.first * 2;
+        for (int end = 0; end < 2; end++) {
+            int e = end ? road.n - 1 : 0, nb = end ? road.n - 2 : 1; double s, lat, os, olat;
+            route_locate(rd, q[e * 2], q[e * 2 + 1], s, lat);
+            if (m_abs(lat) > 12 || s < ROUTE_HOWARD + 150 || s > ROUTE_STREET0 - 40) continue;
+            route_locate(rd, q[nb * 2], q[nb * 2 + 1], os, olat);
+            ends.push(End{r, e, q[e * 2], q[e * 2 + 1], s, lat, q[nb * 2], q[nb * 2 + 1], olat});
+        }
+    }
+    for (int a = 0; a < ends.n; a++) for (int b = a + 1; b < ends.n; b++) {
+        const End& A = ends[a]; const End& B = ends[b];
+        if (A.road == B.road || (A.x - B.x) * (A.x - B.x) + (A.z - B.z) * (A.z - B.z) > 2.0 * 2.0) continue;
+        if ((A.olat > A.lat) == (B.olat > B.lat) || (A.olat > 0) == (B.olat > 0)) continue;                 // the two go off to opposite sides of the line
+        bool have = false;
+        for (int k = 0; k < XSPOTS.n && !have; k++) have = m_abs(XSPOTS[k].s - A.s) < 25 && (XSPOTS[k].cx - A.x) * (XSPOTS[k].cx - A.x) + (XSPOTS[k].cz - A.z) * (XSPOTS[k].cz - A.z) < 25 * 25;
+        if (have) continue;
+        double ux = B.ox - A.ox, uz = B.oz - A.oz, ul = m_sqrt(ux * ux + uz * uz);
+        if (ul < 1) continue;
+        ux /= ul; uz /= ul;
+        Frame f = route_frame(rd, A.s);
+        double ut = ux * f.t.x + uz * f.t.z, ur = ux * f.r.x + uz * f.r.z;
+        if (m_abs(ut) >= X_ALONG || m_abs(ur) < 0.05 || route_bridge_weight(rd, A.s, 8) > 0) continue;
+        bool ok = true, gated = false;
+        for (int j = 0; j < rd.nspans && ok; j++) if (rd.spans[j].kind == SPAN_BRIDGE && A.s > rd.spans[j].s0 - 25 && A.s < rd.spans[j].s1 + 25) ok = false;
+        for (int j = 0; j < sc.novers && ok; j++) if (m_abs(sc.overs[j].s - A.s) < 40) ok = false;
+        for (int j = 0; j < sc.ncross; j++) if (m_abs(sc.cross[j].s - A.s) < 40) gated = true;
+        double o = 22 / m_abs(ur), at = A.s - A.lat * (ut / ur);                                             // where the street's line meets ours
+        if (ok && !gated && (m_abs(world_ground(rd, A.x + ux * o, A.z + uz * o) - f.p.y) > X_LEVEL || m_abs(world_ground(rd, A.x - ux * o, A.z - uz * o) - f.p.y) > X_LEVEL)) ok = false;
+        const double width = m_max(sc.roads[A.road].width, sc.roads[B.road].width);
+        if (ok) XSPOTS.push(XSpot{at, ut / ur, (width / 2 + X_WALKS + 1.2) / m_abs(ur), (float)(A.x - ux * A.lat / ur), (float)(A.z - uz * A.lat / ur), -1, (float)ux, (float)uz});
+    }
+    ends.release();
 }
 // the stretch of the line (lo to hi) that a street takes up at s for anything standing between latA and latB out from our track
 static bool street_across(double s, double latA, double latB, double& lo, double& hi) {
@@ -2939,15 +3050,29 @@ static void street_abutments(MeshBuilder& mb, const World& w, int idx, V3 anchor
 // the track and the cars at the kerb (on South 5th Street there was barely room: traffic really
 // used the track lane and gave way to the trains; here it keeps just clear of them).
 // pos: where the street's map centre line would put it; fwd: the way it is going.
-bool world_street_lane(const RouteData& rd, V3& pos, V3 fwd, double halfWidth) {
+// Is a place on a street the track lies in, kerb to kerb (and a little over)?
+bool world_street_on(const RouteData& rd, double x, double z) {
+    double s, lat; route_locate(rd, x, z, s, lat);
+    const StreetRun* sr = street_run(s);
+    return sr && m_abs(lat - lat_street(rd, s)) <= sr->half + 1.5;
+}
+// weight (if asked for): how far the vehicle has turned into the street, 0 to 1: one turning in from a cross street (0.2.18:
+// Clybourn Street, at the terminal) is eased into its lane as it comes round, not set there at a jump.
+bool world_street_lane(const RouteData& rd, V3& pos, V3 fwd, double halfWidth, double* weight) {
     double s, lat; route_locate(rd, pos.x, pos.z, s, lat);
     const StreetRun* sr = street_run(s);
     if (!sr) return false;
     Frame f = route_frame(rd, s);
     double along = fwd.x * f.t.x + fwd.z * f.t.z, c = lat_street(rd, s);
-    if (m_abs(along) < 0.9 || m_abs(lat - c) > sr->half + 1.5) return false;          // crossing it, or on another street
+    if (m_abs(along) < (weight ? 0.5 : 0.9) || m_abs(lat - c) > sr->half + 1.5) return false;          // crossing it, or on another street
+    if (weight) {
+        double k = m_clamp((m_abs(along) - 0.5) / 0.45, 0, 1);
+        *weight = k * k * (3 - 2 * k);
+    }
     // clear of a train on the track (its side is 1.4 m from the track's centre) and of the cars at the kerb
-    double off = TRACK_SPACING / 2 + (sr->pave == 0 ? 1.42 : 1.55) + halfWidth;
+    // (half the tracks' own distance apart there: where they stand wider than 3.96 m, coming into 6th Street off the
+    // private right-of-way, a car in its lane was 0.36 m inside the side of a train)
+    double off = m_max(TRACK_SPACING, m_abs(route_southbound(rd, s))) / 2 + (sr->pave == 0 ? 1.42 : 1.55) + halfWidth;
     pos = f.p + f.r * (c + (along > 0 ? off : -off)) + f.u * -0.015;
     return true;
 }
@@ -3233,6 +3358,7 @@ static void build_tile(World& w, int ti, int tj) {
 void world_init(World& w, const RouteData& rd, const SceneData& sc) {
     AREAS = &sc;
     crossings_scan(rd, sc);
+    crossings_scan_joints(rd, sc);
     wire_supports(rd);
     for (int i = 0; i < rd.nstops; i++) {
         if (!rd.stops[i].name) continue;

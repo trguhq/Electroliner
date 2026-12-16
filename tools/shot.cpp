@@ -580,6 +580,49 @@ int main(int argc, char** argv) {
         }
         return 0;
     }
+    if (getenv("XINGAUDIT")) {    /* streets cut off at the tracks' bed without a crossing: miles, metres out from our track, kind */
+        extern int world_trackbed_cuts(const World& w, double* out, int cap);
+        static double o[3 * 400]; int n = world_trackbed_cuts(s.world, o, 400);
+        printf("%d streets cut off at the tracks' bed:\n", n);
+        for (int k = 0; k < n; k++) printf("  %.2f mi (s = %.0f)  %.1f m out  kind %d\n", o[k * 3] / 1609.344, o[k * 3], o[k * 3 + 1], (int)o[k * 3 + 2]);
+        return 0;
+    }
+    if (getenv("CARTRACE")) {     /* a car followed along the Milwaukee track streets: CARTRACE=hour,seconds,from,to (metres beyond ROUTE_STREET0 it must lie between at the start).
+                                     Each 2 s: where along the line, how far out from our track, its height over the rail, its speed, and the most it moved sideways in one step. */
+        double hour = 10, run = 200, a0 = 4334, a1 = 4500; sscanf(getenv("CARTRACE"), "%lf,%lf,%lf,%lf", &hour, &run, &a0, &a1);
+        sim_configure(0, 3, 1950, 157, hour * 3600, 1); const RouteData& rd = *s.world.route; const SceneData& sc = *s.world.scene;
+        s.train.s = ROUTE_STREET0 + 4400; s.train.v = 0; s.train.lever = -1;
+        for (int k = 0; k < 40; k++) sim_step(0.05);
+        for (int want = -1; want <= 1; want += 2) {
+            int pick = -1; double best = 1e9;
+            for (int i = 0; i < traffic_count(*s.traffic); i++) {
+                if (!traffic_active(*s.traffic, i)) continue;
+                V3 fw, p = traffic_car(*s.traffic, sc, i, fw); double cs, cl; route_locate(rd, p.x, p.z, cs, cl);
+                Frame f = route_frame(rd, cs); double al = fw.x * f.t.x + fw.z * f.t.z;
+                double d = cs - ROUTE_STREET0;
+                if (m_abs(cl) > 160 || (want < 0 ? (d < a0 || d > a1) : (d < 2600 || d > 4200))) continue;
+                bool south = want < 0;                                       /* one heading for the street southwards, then one coming up it */
+                double score = south ? m_abs(cl + 60) : m_abs(d - 3600);
+                double tor = fw.x * f.r.x + fw.z * f.r.z;                    /* towards the tracks from the west */
+                if (south ? (tor > 0.5 && cl < -12 && cl > -140) : (al > 0.5 && d < a0 - 200)) if (score < best) { best = score; pick = i; }
+            }
+            if (pick < 0) { printf("no car found (%s)\n", want < 0 ? "southbound" : "northbound"); continue; }
+            printf("car %d, %s:\n", pick, want < 0 ? "turning in from Clybourn Street and down the street" : "up the street");
+            V3 fw, prev = traffic_car(*s.traffic, sc, pick, fw); double worst = 0, next = 0, minTrack = 1e9, maxOff = 0, minAt = 0;
+            for (double tt = 0; tt < run && traffic_active(*s.traffic, pick); tt += 0.05) {
+                sim_step(0.05);
+                V3 p = traffic_car(*s.traffic, sc, pick, fw); double cs, cl; route_locate(rd, p.x, p.z, cs, cl);
+                Frame f = route_frame(rd, cs); V3 dd = p - prev; dd.y = 0;
+                double side = m_abs(dd.x * fw.z - dd.z * fw.x); if (side > worst) worst = side;
+                double d = cs - ROUTE_STREET0;
+                if (d > 2500 && d < 4300) { double mt = m_min(m_abs(cl), m_abs(cl - route_southbound(rd, cs))); if (mt < minTrack) { minTrack = mt; minAt = d; } maxOff = m_max(maxOff, m_abs(cl - route_southbound(rd, cs) * 0.5)); }
+                if (tt >= next) { printf("  t=%5.1f  %6.0f m  out %6.1f  over rail %5.2f  %4.1f m/s  sideways/step max %.3f\n", tt, d, cl, p.y - f.p.y, traffic_car_speed(*s.traffic, pick), worst); next += getenv("CARTRACE_EVERY") ? atof(getenv("CARTRACE_EVERY")) : 4; worst = 0; }
+                prev = p;
+            }
+            printf("  on the street run: nearest to a track's centre %.2f m (at %.0f m); furthest from the street's middle %.2f m\n", minTrack, minAt, maxOff);
+        }
+        return 0;
+    }
     if (getenv("CTALIST")) {     /* the CTA's trains as they stand at an hour, then after running a while: CTALIST=hour[,seconds[,player s]] */
         double hour = 9, run = 0, ps = 7670, pv = 0; sscanf(getenv("CTALIST"), "%lf,%lf,%lf,%lf", &hour, &run, &ps, &pv);       /* a fourth figure: the player's train runs north at that speed (m/s) from ps */
         static double onSwitch[CTA_MAX_TRAINS]; double worstSwitch = 0; int worstTrain = -1; double worstAt = 0;
