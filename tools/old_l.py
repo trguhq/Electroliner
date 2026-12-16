@@ -142,6 +142,18 @@ def metropolitan(runs, M, env):
     qx = _resample(xo, PITCH); qx[0] = xo[0]; qx[-1] = xo[1]
     yx = np.linspace(float(ys[0][xo_a]), float(ys[1][xo_b]), len(qx))
     out.append([qx, yx, np.ones(len(qx), int), np.zeros(len(qx)), [True, True], [5, 5], [0.0, 0.0]])
+    # The terminal's tracks are joined to the Loop's pair by a crossover west of the river, and two more stub tracks leave the
+    # north one east of Market Street, one after the other (the terminal had four)
+    sA, sB = out[-3][0], out[-2][0]                                        # the two stub tracks: 0.5 and 1.5 track spacings north of the middle
+    xc0, xc1 = proj(M['tower8'][0], -87.63880)[0], proj(M['tower8'][0], -87.63940)[0]
+    ia = int(np.abs(qN[:, 0] - xc0).argmin()); ib = int(np.abs(sA[:, 0] - xc1).argmin())
+    qt = _resample(np.array([qN[ia], sA[ib]]), PITCH); qt[0] = qN[ia]; qt[-1] = sA[ib]
+    out.append([qt, f_main(qt[:, 0]), np.ones(len(qt), int), np.zeros(len(qt)), [True, True], [5, 5], [0.0, 0.0]])
+    parent = sB
+    for n_, x_sw in ((2.5, xm + 25.0), (3.5, xm + 80.0)):
+        iv = int(np.abs(parent[:, 0] - x_sw).argmin()); xs_ = np.arange(parent[iv, 0] + 40.0, xt, PITCH)
+        q3 = np.vstack([parent[iv:iv + 1], np.column_stack([xs_, np.full(len(xs_), zc - n_ * g)]), [[xt, zc - n_ * g]]])
+        out.append([q3, f_main(q3[:, 0]), np.ones(len(q3), int), np.zeros(len(q3)), [True, False], [2, 3], [0.0, 0.0]]); parent = q3      # (ends as a terminal track does, at a bumping post: not a stray stub)
     info = {'inbound_west': list(unproj(qS[-5])), 'outbound_west': list(unproj(qN[-5])),
             'inner_east_of_crossover': list(unproj(T_i + dE_i * 20)), 'centre': [M['main_line_lat'], M['west_end_lon'], M['terminal_end_lon']]}
     print('old L, Metropolitan: Loop tracks %.2f m apart; outbound curve of %.1f m radius off Wells; S-bend of %.1f m radius at Market Street; %d runs, %.0f m of track'
@@ -158,7 +170,11 @@ def congress(C, env):
     # level with the route's rails where it leaves them, and level from there on
     y = np.full(n, float(rail_y[k]))
     print('old L, Congress stub: off the southbound track at s = %.0f, %.0f m to the bumpers' % (k * STEP, (n - 1) * PITCH))
-    return [[pts, y, np.ones(n, int), np.ones(n), [True, False], [2, 2], [0.0, 0.0]]], {'leaves_s': k * STEP, 'end': list(unproj(pts[-1]))}
+    # a northbound train for the stub crossed to the southbound track just south of the switch
+    k1, k2 = k - int(75 / STEP), k - int(30 / STEP)
+    xo = _resample(np.array([line[k1], line[k2] + right[k2] * tracks[k2, 3]]), PITCH); xo[0] = line[k1]; xo[-1] = line[k2] + right[k2] * tracks[k2, 3]
+    xrun = [xo, np.linspace(float(rail_y[k1]), float(rail_y[k2]), len(xo)), np.ones(len(xo), int), np.ones(len(xo)), [True, True], [5, 5], [0.0, 0.0]]
+    return [[pts, y, np.ones(n, int), np.ones(n), [True, False], [2, 2], [0.0, 0.0]], xrun], {'leaves_s': k * STEP, 'end': list(unproj(pts[-1]))}
 
 def north_water(N, env):
     """The North Water Street stub: a double-track turnout to the east off the main line on Wells Street, just north of the
@@ -179,6 +195,9 @@ def north_water(N, env):
         _, k, p, corner, r = best
         q = _resample(_rounded([p, corner, (xe, zt)], [r]), PITCH); q[0] = p
         out.append([q, np.full(len(q), float(rail_y[k])), np.ones(len(q), int), np.ones(len(q)), [True, False], [2, 2], [0.0, 0.0]]); where.append((k * STEP, r))
+    xa = out[0][0][0, 0] + 75.0; i0_ = int(np.abs(out[0][0][:, 0] - xa).argmin()); i1_ = int(np.abs(out[1][0][:, 0] - (xa + 45.0)).argmin())
+    xo = _resample(np.array([out[0][0][i0_], out[1][0][i1_]]), PITCH); xo[0] = out[0][0][i0_]; xo[-1] = out[1][0][i1_]
+    out.append([xo, np.full(len(xo), float(out[0][1][0])), np.ones(len(xo), int), np.ones(len(xo)), [True, True], [5, 5], [0.0, 0.0]])
     print('old L, North Water stub: off the northbound track at s = %.0f (%.1f m radius) and the southbound at s = %.0f (%.1f m); two tracks, %.0f m each'
           % (where[0][0], where[0][1], where[1][0], where[1][1], len(out[0][0]) * PITCH))
     return out, {'leaves_s': where[0][0], 'end': list(unproj(out[0][0][-1]))}
@@ -207,6 +226,11 @@ def shuttle_branch(B, env, name):
     nrm = np.stack([-t[:, 1], t[:, 0]], 1); nrm *= np.sign(nrm[:, 1:2] + 1e-12)      # towards the south
     Bq = np.vstack([A[i0:i0 + 1], A[i1:] + nrm[i1:] * 3.9])
     out.append(run(Bq, np.concatenate([g[i0:i0 + 1], g[i1:]]), [True, False], [0.0, 9999.0]))
+    # the pocket track is joined to the main-line track beside it by a crossover beyond the pocket (a train's length of pocket is left clear)
+    sg = -1 if B['towards'] == 'east' else 1
+    kb = k + sg * int(round((6 * PITCH + 42.0) / STEP)); pb = line[kb] + right[kb] * (0.0 if B['pocket_side'].startswith('north') else float(tracks[kb, 3]))
+    xo = _resample(np.array([A[6], pb]), PITCH); xo[0] = A[6]; xo[-1] = pb
+    out.append([xo, np.full(len(xo), level), np.ones(len(xo), int), np.ones(len(xo)), [True, True], [5, 5], [0.0, 0.0]])
     print('old L, %s: pocket beside the main line at s = %.0f, %.0f m of double track to the edge of the model, %d%% on steel' % (name, k * STEP, len(A) * PITCH, 100 * out[0][2].mean()))
     east = B['towards'] == 'east'
     return out, {'pocket': list(unproj(A[0])), 'north_far': list(unproj(A[-6])), 'south_far': list(unproj(Bq[-6])), 'towards': B['towards']}

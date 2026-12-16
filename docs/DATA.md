@@ -1464,3 +1464,24 @@ Kenwood's embankment survives and is in the elevation data; its concrete walls, 
 and the freight track beside it are not drawn); the pocket tracks' places beside the platforms;
 no connection from either pocket to the main line; no stations on the branches (there is no
 Indiana station in the model either); one train per shuttle and how often it runs.
+
+## Old 'L' lines: connections (0.1.81)
+
+Nothing is extended beyond the model's existing limits: the Metropolitan, Kenwood and Stock
+Yards lines still end where the model does. Added inside it, so that no piece of track stands
+unattached (`tools/old_l.py`):
+
+- **Indiana Avenue:** each shuttle's pocket track is joined to the main-line track beside it by
+  a crossover beyond the pocket (Kenwood's to our northbound track, the Stock Yards' to our
+  southbound). The Kenwood pocket starts 50 m further west (2,250 m) to leave a train's length
+  clear of the crossover.
+- **Wells Street Terminal:** four stub tracks, as it had (two more leave the north track east of
+  Market Street, one after the other), and a crossover west of the river joining the terminal's
+  tracks to the pair that runs to the Loop.
+- **Congress stub:** the crossover between our two tracks just south of its switch, by which a
+  northbound train reached it.
+- **North Water stub:** a crossover between its two tracks ahead of the station.
+
+ASSUMED: each crossover's exact place, length and hand, and one crossover where the Congress
+junction and the terminal's throat had more. Still not drawn: stations and platforms on the old
+lines; the Kenwood embankment's walls and street bridges.
