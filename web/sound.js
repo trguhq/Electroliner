@@ -104,9 +104,9 @@ window.ElSound = (() => {
     own.whine.set(GEAR * v + 8, 2, 0.25 + 1.1 * pw, (0.006 + 0.05 * pw) * roll * thin * (inside ? 0.45 : 1) * (kind === 2 ? 1.25 : 1));
     own.hum.set(6.1 * v + 34, 0.5, 1 + 3.5 * pw, 0.095 * pw * clamp(v / 1.2 + 0.25, 0, 1) + 0.012 * roll);
     // wheels on rail: a rumble that rises with speed, and a hollow roar on a steel span
-    tgt(own.roll.flt.frequency, 110 + 17 * v); tgt(own.roll.g.gain, 0.55 * Math.pow(v / 30, 1.25) * (1 + 0.9 * steel));
-    tgt(own.deck.flt.frequency, 95 + 1.2 * v); tgt(own.deck.g.gain, steel * 0.7 * clamp(v / 22, 0, 1));
-    tgt(own.wind.g.gain, 0.05 * Math.pow(v / 36, 2));
+    tgt(own.roll.flt.frequency, 90 + 9 * v); tgt(own.roll.g.gain, (inside ? 0.16 : 0.26) * Math.pow(v / 30, 1.25) * (1 + 0.9 * steel));      // (0.1.96: a third of what it was, and duller: it drowned everything)
+    tgt(own.deck.flt.frequency, 95 + 1.2 * v); tgt(own.deck.g.gain, steel * 0.3 * clamp(v / 22, 0, 1));
+    tgt(own.wind.g.gain, 0.018 * Math.pow(v / 36, 2));
     // rail joints under the two trucks of the nearest car: axle, axle ... axle, axle
     own.run += v * dt;
     if (own.run > RAIL) {
@@ -117,7 +117,7 @@ window.ElSound = (() => {
     // brakes: air let into or out of the cylinders, shoes grinding on the wheels, and the squeal of the last few yards
     const dbr = Math.abs(br - own.brake) / Math.max(dt, 0.004); own.brake = br;
     if (dbr > 0.05) own.hiss.g.gain.setTargetAtTime(clamp(dbr * 0.09, 0, 0.11), now, 0.03); else tgt(own.hiss.g.gain, 0, 0.25);
-    tgt(own.grind.g.gain, 0.10 * br * clamp(v / 9, 0, 1));
+    tgt(own.grind.g.gain, 0.05 * br * clamp(v / 9, 0, 1));
     const sq = br * clamp((7 - v) / 4.5, 0, 1) * clamp(v / 0.7, 0, 1);
     own.squeal.set(2380 + 260 * Math.sin(now * 2.3) * sq, 0.5013, 1.3, 0.035 * sq);
     own.flange.set(3150 + 40 * Math.sin(now * 7), 1.41, 0.5, 0.022 * h[CURVE] * clamp(v / 4, 0, 1));
@@ -142,7 +142,7 @@ window.ElSound = (() => {
       tgt(e.pan.pan, pan * 0.9, 0.08);
       if (k === 1) {                  // another train
         const g = distGain(d, 16, 800), tv = a;
-        tgt(e.roll.flt.frequency, (150 + 9 * tv) * dop); tgt(e.roll.g.gain, g * 1.5 * Math.pow(tv / 28, 1.1));
+        tgt(e.roll.flt.frequency, (150 + 9 * tv) * dop); tgt(e.roll.g.gain, g * 0.8 * Math.pow(tv / 28, 1.1));
         e.whine.set((GEAR * tv + 8) * dop, 2, 1.4, g * 0.11 * clamp(tv / 4, 0, 1));
         e.run += tv * dt;
         if (e.run > RAIL / 2) { e.run %= RAIL / 2; if (tv > 0.6) { click(e.pan, g * 0.28, now, dop); click(e.pan, g * 0.24, now + 2 / tv, dop); } }

@@ -1752,6 +1752,8 @@ it runs on, and the sixteen nearest other sources with distance, side and Dopple
 - From 0.1.95 the gear whine is much quieter inside the car (it was the loudest thing there and
   shrill at speed): under half the level, through a low-pass at 520 Hz, and thinned as its pitch
   climbs; the low motor hum carries the sense of power instead.
+- From 0.1.96 the rolling noise (the hiss of wheels on rail, and the roar on steel) is about a
+  third of what it was and duller; wind and brake grind are down too.
 - Inside a car what is outside is heard muffled. `Q` turns sound off and on (remembered).
   A browser lets sound begin only after a key or a click.
 - Checked: each voice played in a headless browser and its level and strongest pitch measured
