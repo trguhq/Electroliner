@@ -1511,3 +1511,27 @@ platform; side platforms at North Water where it had three; the Indiana platform
 places; the embankment's height and the walls' form; no freight track beside the Kenwood's
 two; Ellis-Lake Park station, at the very edge of the model, is left out. The player's train
 cannot run on these lines, so these stations are for the trains the computer runs.
+
+## Evanston services run by the computer (0.1.83)
+
+The Evanston line is drawn from Howard to about Main Street, Evanston (the model's limit), and
+its two tracks do join ours at Howard. Two services now use it (`tools/build_cta_paths.py`):
+
+- **Evanston Express**, rush hours only (mornings Monday to Saturday 6 to 9, afternoons Monday
+  to Friday 3:30 to 6:30, Saturdays to 5:50; `when` in a course, `rush_hours` in `src/cta.cpp`):
+  in from the north edge on the southbound Evanston track, down track 1, round the Outer Loop
+  and back up track 4, and out at the north edge; 39 km. It calls at Howard, Morse, Loyola,
+  Wilson (northbound), Chicago, Merchandise Mart and the Loop stations.
+- **Evanston shuttle**, at all other times: one two-car train from the north edge to Howard,
+  where it reverses on one of the middle tracks, and back.
+
+A fault found on the way: the course builder took a side track by where its first point lay and
+so left out the Evanston's southbound track (it begins north of 42.03); courses over the Evanston
+line would have used one track both ways.
+
+ASSUMED: how often each runs (the Express at 2.2 times the North-South interval, about every
+6 or 7 minutes at the peak; no 1950 timetable has been found). Simplified: the Express calls at
+Morse, Loyola and Wilson in whichever direction its course passes their platforms, not by the
+morning and evening rule of 1950; its cars are the same 4000s as every other train's. The
+computer's Express trains share tracks 1 and 4 with the North Shore's trains run by the
+timetable, and the two kinds do not yet keep clear of each other.

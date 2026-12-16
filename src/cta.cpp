@@ -331,7 +331,13 @@ static double flat(V3 a, V3 b) { double dx = a.x - b.x, dz = a.z - b.z; return m
 // The intervals and lengths on the courses are ASSUMED (the one figure found for 1950 is "every three
 // minutes" by day on the North-South and the Ravenswood): the Ravenswood and Lake Street a little
 // less often than the North-South, the three Metropolitan routes together more often than either.
-static const double PATH_EVERY[] = {1.35, 1.35, 0.60};
+static const double PATH_EVERY[CTA_MAX_PATHS] = {1.35, 1.35, 0.60, 1.0, 1.0, 2.2, 1.0, 1.0};
+// Rush hours, as the Evanston Express ran: mornings Monday to Saturday 6 to 9, afternoons Monday to Friday 3:30 to 6:30 (Saturdays to 5:50)
+static bool rush_hours(double clock, int weekday) {
+    double h = clock / 3600;
+    if (weekday == 0) return false;
+    return (h >= 6 && h < 9) || (h >= 15.5 && h < (weekday == 6 ? 17.83 : 18.5));
+}
 // Where each train is and where it is about to be: points 4 m apart along its length (BODY) and
 // along the 220 m of rails in front of it (LOOK), worked out once a step. From them, for each
 // pair, how far along train i's own course ahead (330 m of it) lie the first rails that train j
@@ -379,10 +385,11 @@ static void sight(const Cta& c, int i, int j) {
 }
 static void spawn_path(Cta& c, const RouteData& rd, int p, double clock, int weekday, double& again) {
     const CtaPath& P = CTA_PATHS[p];
-    int cars; double every = headway(clock, weekday, &cars) * (p < 3 ? PATH_EVERY[p] : 1.0);
+    int cars; double every = headway(clock, weekday, &cars) * PATH_EVERY[p];
     cars = cars > P.cars ? P.cars : cars < 2 ? 2 : cars;
     double len = cars * (CAR_L + CAR_GAP);
     again = 20;                                                        // (if it cannot start now)
+    if (P.when && (P.when == 1) != rush_hours(clock, weekday)) { again = 60; return; }      // a service of certain hours only
     if (P.loop > 0 && !c.rolling && c.pcol >= 0 && flat(c.pat, path_at(P, 0)) < 550) return;      // a circuit's trains come on where no one is looking
     for (int j = 0; j < CTA_MAX_TRAINS; j++) {                         // nor onto rails that are taken, or about to be
         const CtaTrain& o = c.trains[j];

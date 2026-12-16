@@ -45,7 +45,7 @@ for c, name in ((3, 'beside'), (0, 'trk0'), (1, 'trk1')):
 rows = [tuple(float(x) for x in g) for g in re.findall(r'\{(-?[\d.]+)f, (-?[\d.]+)f, (-?[\d.]+)f, (-?\d+), (-?\d+), (-?\d+)\}', open(os.path.join(ROOT, 'src/gen/branches.cpp')).read())]
 B = np.array(rows[:-1]); nxt = B[:, 3].astype(int)
 starts = [0] + [i + 1 for i in range(len(B) - 1) if nxt[i] != i + 1] + [len(B)]
-zlo, zhi = enu(42.03, LON0)[1], enu(41.815, LON0)[1]
+zlo, zhi = enu(42.04, LON0)[1], enu(41.815, LON0)[1]      # (a track is taken by where its first point lies: north to Main Street, Evanston)
 for a, b in zip(starts[:-1], starts[1:]):
     if zlo < B[a, 1] < zhi and b - a >= 2: add(B[a:b, [0, 1, 2]], 'side')
 N = sum(len(p) for p, _ in polys)
@@ -158,6 +158,22 @@ if os.path.exists(_ol):
         _in, _out = (_b['north_far'], _b['south_far']) if _east else (_b['south_far'], _b['north_far'])      # towards Indiana: westbound on the Kenwood's north track, eastbound on the Stock Yards' south
         _hi, _ho = (270, 90) if _east else (90, 270)
         SERVICES.append((_nm, 2, [W(_in[0], _in[1], _hi, 'N', 2.5), W(_b['pocket'][0], _b['pocket'][1], _hi, 'N', 2.5), 'turn', W(_out[0], _out[1], _ho, 'N', 2.5)]))
+# The Evanston line (docs/CTA_ROUTES_1950.md). In rush hours the Evanston Express: down from Evanston over the outer tracks
+# (the North Shore's own, track 1 southbound and track 4 northbound), round the Outer Loop and back, calling only at Howard,
+# Morse, Loyola, Wilson, Chicago, Merchandise Mart and the Loop stations. At other times a shuttle between Evanston and Howard,
+# which reverses at Howard. Both come on and go off at the north edge of the drawn track, about Main Street.
+EV = (42.0310, -87.6792)
+_exp_stops = ['Howard', 'Morse', 'Loyola', 'Wilson', 'Chicago', 'Merchandise Mart', 'Clark/Lake', 'State/Lake', 'Randolph/Wabash', 'Madison/Wabash', 'Adams/Wabash',
+              'Dearborn-State-Van Buren', 'LaSalle and Van Buren', 'Quincy and Wells', 'Madison and Wells', 'Randolph and Wells']
+SERVICES.append(('Evanston Express', 6, [W(EV[0], EV[1], 180, 'R', 9.0)] + [On('beside', s_, True) for s_ in (26700, 24000, 21000, 18500, 17250, 16000, 14000, 12000)] +
+                 [W(41.8820, -87.63388, 180, 'R'), W(41.87688, -87.6320, 90, 'R')] + [On('ours', s_) for s_ in (9265, 10035, 12000, 14000, 16000, 17600, 19000, 21000, 24000, 26700)] +
+                 [W(EV[0], EV[1], 0, 'R', 9.0)], {'only': _exp_stops, 'when': 1}))
+for _c in ('trk1', 'trk0', 'beside', 'ours'):          # the shuttle turns on the first of Howard's tracks it can reach and leave again
+    try:
+        _h = On(_c, 26880, True); _a = place(enu(*EV), 180, 'R', 9.0); _b = place(enu(*EV), 0, 'R', 9.0)
+        if shortest(_a, (_h[1], _h[2]))[0] and shortest((_h[1], -_h[2]), _b)[0]:
+            SERVICES.append(('Evanston shuttle', 2, [W(EV[0], EV[1], 180, 'R', 9.0), _h, 'turnhere', W(EV[0], EV[1], 0, 'R', 9.0)], {'only': [], 'when': 2})); print('Evanston shuttle turns at Howard on', _c); break
+    except StopIteration: pass
 only = sys.argv[1] if len(sys.argv) > 1 else None
 
 # ---- which of the route's own tracks a point of a course is on (for keeping clear of the player's train) ----
@@ -187,10 +203,12 @@ STATIONS = [(n, float(s), line[int(s / STEP)]) for n, s in meta['l_stations'] if
 if os.path.exists(_ol): STATIONS += [(n_, -1e9, enu(la_, lo_)) for n_, la_, lo_ in json.load(open(_ol)).get('stations', [])]
 PSTEP = 3.0
 paths = []
-for name, cars, wps in SERVICES:
+for svc in SERVICES:
+    name, cars, wps = svc[:3]; opts = svc[3] if len(svc) > 3 else {}
     if only and only != name: continue
-    turns = [i - 1 - wps[:i].count('turn') for i, w in enumerate(wps) if w == 'turn']      # after which place the train reverses
-    wps = [w for w in wps if w != 'turn']
+    marks = [w for w in wps if w in ('turn', 'turnhere')]
+    turns = [i - 1 - sum(1 for w in wps[:i] if w in ('turn', 'turnhere')) for i, w in enumerate(wps) if w in ('turn', 'turnhere')]      # after which place the train reverses
+    wps = [w for w in wps if w not in ('turn', 'turnhere')]
     st = [(w[1], w[2]) if isinstance(w[0], str) else place(*w) for w in wps]
     if any(s is None for s in st): print('%s: no track at place %d' % (name, [i for i, s in enumerate(st) if s is None][0])); continue
     nodes = [st[0]]; ok = True; turn_at = None
@@ -199,7 +217,7 @@ for name, cars, wps in SERVICES:
         if i in turns:
             # to the very end of the pocket track, then back the other way
             n_, d_ = a_
-            while first[PID[n_]] <= n_ + d_ < first[PID[n_] + 1]: n_ += d_; nodes.append((n_, d_))
+            while marks[turns.index(i)] == 'turn' and first[PID[n_]] <= n_ + d_ < first[PID[n_] + 1]: n_ += d_; nodes.append((n_, d_))
             turn_at = len(nodes) - 1; a_ = (n_, -d_)
         leg, dist = shortest(a_, st[i + 1])
         if leg is None:
@@ -232,6 +250,8 @@ for name, cars, wps in SERVICES:
         for g in groups:
             j = min(g, key=lambda j: np.linalg.norm(P[j, :2] - sp)); stops.append((j * PSTEP, sn))
     stops.sort()
+    if 'only' in opts: stops = [st_ for st_ in stops if st_[1] in opts['only']]
+    if turn: stops = [st_ for st_ in stops if abs(st_[0] - turn) > 80]              # (where it reverses it stands anyway)
     print('%s: %.0f m over %d tracks, sharpest turn %.1f deg in %.0f m, on our track for %.0f m, calls at %d: %s' % (
         name, dd[-1], hops + 1, kink.max() if len(kink) else 0, PSTEP, (rc == 0).sum() * PSTEP, len(stops), ', '.join(n for _, n in stops)))
     # how fast: by the curve (1.1 m/s2 sideways: 12 mph round the Loop's corners), and slowing for the curves ahead
@@ -243,14 +263,14 @@ for name, cars, wps in SERVICES:
     back = np.linalg.norm(P[len(P) // 2:, :2] - P[0, :2], axis=1); loop = float((len(P) // 2 + int(back.argmin())) * PSTEP) if back.min() < 1.5 else 0.0
     if loop: print('   a circuit of %.0f m' % loop)
     if turn: print('   reverses %.0f m along' % turn)
-    paths.append((name, cars, P, rs, rc, stops, vcap, loop, turn))
+    paths.append((name, cars, P, rs, rc, stops, vcap, loop, turn, int(opts.get('when', 0))))
 
 if not only:
     with open(os.path.join(ROOT, 'src/gen/cta_paths.cpp'), 'w') as f:
         f.write('// Generated by tools/build_cta_paths.py: do not edit.\n#include "../cta.h"\n')
-        for i, (name, cars, P, rs, rc, stops, vcap, loop, turn) in enumerate(paths):
+        for i, (name, cars, P, rs, rc, stops, vcap, loop, turn, when) in enumerate(paths):
             f.write('static const CtaPathPt pts%d[] = {\n' % i + ''.join('  {%.2ff, %.2ff, %.2ff, %.1ff, %.1ff, %d},\n' % (P[j, 0], P[j, 2], P[j, 1], rs[j], vcap[j], rc[j]) for j in range(len(P))) + '};\n')
             f.write('static const float stops%d[] = {%s};\n' % (i, ', '.join('%.1ff' % d for d, _ in stops) or '0'))
-        f.write('extern const CtaPath CTA_PATHS[] = {\n' + ''.join('  {"%s", pts%d, %d, %.1ff, stops%d, %d, %d, %.1ff, %.1ff},\n' % (name, i, len(P), PSTEP, i, len(stops), cars, loop, turn) for i, (name, cars, P, rs, rc, stops, vcap, loop, turn) in enumerate(paths)) + '};\n')
+        f.write('extern const CtaPath CTA_PATHS[] = {\n' + ''.join('  {"%s", pts%d, %d, %.1ff, stops%d, %d, %d, %.1ff, %.1ff, %d},\n' % (name, i, len(P), PSTEP, i, len(stops), cars, loop, turn, when) for i, (name, cars, P, rs, rc, stops, vcap, loop, turn, when) in enumerate(paths)) + '};\n')
         f.write('extern const int CTA_NPATHS = %d;\n' % len(paths))
     np.save(os.path.join(ROOT, 'build/cta_paths.npy'), np.array([np.column_stack([p[2], p[3], p[4]]) for p in paths], dtype=object), allow_pickle=True)
