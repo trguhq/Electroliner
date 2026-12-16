@@ -1094,8 +1094,14 @@ void sim_step(double dt) {
     Train& t = g->train;
     if (g->turn) turn_step(dt);                         // (the computer has the train: Roosevelt Road's centre track)
     else {
-        if (g->keyPower) t.lever = m_min(t.lever + 0.7 * dt, 1);
-        if (g->keyBrake) t.lever = m_max(t.lever - 0.7 * dt, -1);
+        // (0.2.15) A dead band between power and brake: the handle's travel is the lever's and LEVER_DEAD more each side of
+        // off, so that coming back from power it rests at off for a third of a second of the key before the brake comes on
+        // (and the other way), instead of passing straight through.
+        const double Z = LEVER_DEAD;
+        double r = t.lever > 0 ? t.lever + Z : t.lever < 0 ? t.lever - Z : m_clamp(g->leverDead, -Z, Z);
+        if (g->keyPower) r = m_min(r + 0.7 * dt, 1 + Z);
+        if (g->keyBrake) r = m_max(r - 0.7 * dt, -1 - Z);
+        t.lever = r > Z ? r - Z : r < -Z ? r + Z : 0; g->leverDead = m_clamp(r, -Z, Z);
     }
     const RouteData& rd = *g->world.route;
     double before = t.s;

@@ -42,6 +42,7 @@ const Mesh& traffic_glow(const Traffic& t, int i);      // a moving vehicle's la
 V3 traffic_car(const Traffic& t, const SceneData& sc, int i, V3& fwd);
 double traffic_car_slope(const Traffic& t, int i);      // rise over run of the street under it, the way it goes
 
+const double LEVER_DEAD = 0.12;    // of the lever's travel, each side of off: no power and no brake
 struct Sim {
     World world;
     Train train;
@@ -75,6 +76,7 @@ struct Sim {
     bool wasMoving;
     int camera;
     bool keyPower, keyBrake;
+    double leverDead;               // where the handle rests inside the dead band at off, -LEVER_DEAD .. +LEVER_DEAD
     bool keyHorn, bell;             // the horn or whistle held open; the bell ringing
     float snd[SND_FLOATS]; double frameDt;
     double lookYaw, lookPitch;      // free look: the view turned this far right and up from where the camera points

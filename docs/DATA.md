@@ -2074,3 +2074,9 @@ train make what the driven one makes. `motorVoice` in `web/sound.js` (its commen
 - Measured (old / new, rms): inside under power 3 m/s 0.052/0.045, 8 m/s 0.063/0.064, 15 m/s 0.078/0.081, 30 m/s
   0.108/0.108; above 1500 Hz never higher than before (inside -69 dB or below; a passing train -50.3 against -44.9).
   A passing train at 20 m is louder than it was (0.043 against 0.029), by the rumble and the hum it did not have.
+
+## A dead band at the lever's off position (0.2.15)
+
+Between power and brake the handle has a dead band of 0.12 of its travel each side of off (`LEVER_DEAD`): coming back
+from power with the brake key held, the lever rests at off ("coasting") for about a third of a second before the brake
+begins, and the same the other way. Keys and the touch pad alike (both move the same handle).
