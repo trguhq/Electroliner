@@ -1610,3 +1610,33 @@ timetable, and the two kinds do not yet keep clear of each other.
 - **Pole line on the steel structure.** A pole stands on the outside girder at the structure's
   edge where it is; it had hung beside the structure wherever the tracks were closer together
   than within 120 m either way, and between the southbound and the outer track.
+
+## Spots from play, 16 December (0.1.87)
+
+- **Bridge abutments flickering (13.61 mi, 36.54 mi and every other bridge).** The strip of
+  cinders from where the ground steps down out to the abutment's wall was drawn twice on one
+  plane, back to back, a centimetre under the coping's top. Drawn once now, facing up, 7 cm down.
+- **A bridge of ours over nothing (18.36 mi).** A bridge over a street is evidence of the street.
+  A side street passing under one is kept whatever the pruning of later streets says, and where
+  today's map has no street through such a bridge the nearest street running up to it (within
+  110 m, in line) is carried through and 45 m beyond (`tools/build_scene.py`). Two bridges gained
+  a street; six more stand over no street the map knows of (rivers, railways or paths).
+- **Switches.** A length of track ending on another between two of its points (they stand 7.6 m
+  apart) is now curved in along it like one ending on a point: 1,022 lengths reshaped, from 776.
+  And where today's map draws a siding and the stub beyond its switch as one bent line with the
+  lead butting into the bend, the lead and the half it is in line with are made the through
+  track and the other half curves off it: 22 places. The yard leads at 19.3 mi (the Skokie
+  shops) are otherwise as the map draws them, tracks crossing one another included.
+- **Road vehicles on the tracks.** A vehicle standing on a crossing moves off it whatever the
+  signal, stop sign or queue ahead says: it closes right up to the vehicle in front, which is
+  made to move on in its turn (`shove` in `src/traffic.cpp`).
+- **Changing ends** anywhere now takes six seconds at a stand (the walk through the train) before
+  the other cab is the player's; the screen says so. At Milwaukee, as before, the train then goes
+  back down the track it came up to the crossover on the viaduct.
+- **46.15 mi (checked, not changed).** The Waukegan River crosses the line at 46.09 mi; today's
+  map has it in a culvert there, and the rails stand 0.5 to 0.9 m above the ground about them, so
+  there was no room for a bridge. What carried the stream in 1950 has not been found.
+- Tested: quick tests 241,033 checks, none failed. Howard to Dempster driven both ways: 82,704
+  checks, 32 failed, all "rails only 2.5 to 3.0 m over the ground under the bridge" at Howard
+  Street, and the same 32 on the version before this one (the older fault noted for the
+  bridges from Wilson to Howard).

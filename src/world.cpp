@@ -2219,9 +2219,11 @@ static void rail_abutments(MeshBuilder& mb, const RouteData& rd, V3 anchor, doub
             // the formation carried from where the ground steps down, out to the slanted wall
             {
                 V3 sR = fs.p + fs.r * RW, sL = fs.p + fs.r * LW, q[4] = {cL, cR, sR, sL};
-                for (V3& p : q) { p = p - anchor; p.y = yF - 0.01 - anchor.y; }
+                // (once, facing up, and clear below the coping of the wall it runs out to: it was drawn twice on one
+                // plane, back to back, a centimetre under the coping's top, and the three flickered through one another)
+                for (V3& p : q) { p = p - anchor; p.y = yF - 0.07 - anchor.y; }
                 Col cinder = snowed(rgb(0.42, 0.39, 0.35), 0.55);
-                mb.quad(q[0], q[1], q[2], q[3], cinder); mb.quad(q[3], q[2], q[1], q[0], cinder);
+                if (cross(q[1] - q[0], q[2] - q[0]).y > 0) mb.quad(q[0], q[1], q[2], q[3], cinder); else mb.quad(q[3], q[2], q[1], q[0], cinder);
             }
             if (H < 1.6) continue;
             double L = m_max(1.73 * (H - 1.0), 2.5);

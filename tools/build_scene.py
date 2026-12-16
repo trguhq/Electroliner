@@ -1040,7 +1040,39 @@ json.dump([[r[1], r[3], [[round(float(x), 1), round(float(z), 1)] for x, z in r[
 _cut = [r for r in roads if not (r[1] != 3 or r[0] <= sec_of(BUILT_UP_BEFORE_S) or _served(r[4]))]
 print('side streets that would have gone, kept as long straight roads: %d, for the reconstructed buildings on them: %d, for reaching a station: %d' % (
     sum(1 for r in _cut if _runs_on(r[4])), sum(1 for r in _cut if _rebuilt(r[4])), sum(1 for r in _cut if _to_station(r[4]))))
-roads = [r for r in roads if r[1] != 3 or r[0] <= sec_of(BUILT_UP_BEFORE_S) or _served(r[4]) or _runs_on(r[4]) or _rebuilt(r[4]) or _to_station(r[4])]
+# A bridge of ours over a street is evidence of the street: the railroad built it for one. A side street that passes under
+# one is kept whatever else; and where today's map has no street through such a bridge (closed since, or stopped short of the
+# embankment: the bridge at 18.36 mi stood over grass), the nearest street that runs up to it is carried on through.
+_bsp = [(float(a_), float(b_)) for k_, a_, b_ in meta['spans'] if k_ == 'bridge' and b_ - a_ < 120]
+_bmid = np.array([line[int((a_ + b_) / 2 / STEP)] for a_, b_ in _bsp]) if _bsp else np.zeros((0, 2)); _btree = cKDTree(_bmid) if len(_bmid) else None
+def _dense(p_, step_=4.0):
+    p_ = np.asarray(p_, float)
+    return np.vstack([p_[i] + (p_[i + 1] - p_[i]) * np.linspace(0, 1, max(2, int(np.linalg.norm(p_[i + 1] - p_[i]) / step_) + 1))[:-1, None] for i in range(len(p_) - 1)] + [p_[-1:]])
+def _under_bridge(p_):
+    return _btree is not None and len(p_) >= 2 and bool((_btree.query(_dense(p_))[0] < 9.0).any())
+roads = [r for r in roads if r[1] != 3 or r[0] <= sec_of(BUILT_UP_BEFORE_S) or _served(r[4]) or _runs_on(r[4]) or _rebuilt(r[4]) or _to_station(r[4]) or _under_bridge(r[4])]
+if _btree is not None:
+    _has = np.zeros(len(_bmid), bool)
+    for r in roads:
+        if len(r[4]) >= 2 and r[3] < 20:
+            d_, j_ = _btree.query(_dense(r[4])); _has[j_[d_ < 12.0]] = True
+    _nthru = 0
+    for bi_ in np.nonzero(~_has)[0]:
+        m_ = _bmid[bi_]
+        if _in_water(m_): continue
+        best_ = None
+        for ri_, r in enumerate(roads):
+            p_ = np.asarray(r[4], float)
+            if r[1] > 3 or len(p_) < 2: continue
+            for e_, o_ in ((0, 1), (len(p_) - 1, len(p_) - 2)):
+                v_ = m_ - p_[e_]; dist_ = float(np.linalg.norm(v_)); h_ = p_[e_] - p_[o_]; hl_ = float(np.linalg.norm(h_))
+                if not (8.0 < dist_ < 110.0) or hl_ < 1e-6: continue
+                if float(v_ @ h_) / (dist_ * hl_) > 0.94 and (best_ is None or dist_ < best_[0]): best_ = (dist_, ri_, e_)
+        if best_ is None: continue
+        _, ri_, e_ = best_; r = roads[ri_]; p_ = np.asarray(r[4], float); u_ = (m_ - p_[e_]) / np.linalg.norm(m_ - p_[e_])
+        ext_ = np.array([m_, m_ + u_ * 45.0])
+        roads[ri_] = (r[0], r[1], r[2], r[3], np.vstack([ext_[::-1], p_]) if e_ == 0 else np.vstack([p_, ext_])); _nthru += 1
+    print('bridges of ours with no street under them: %d; a street carried on through: %d' % (int((~_has).sum()), _nthru))
 print('side streets left out as later than 1950: %d of %d pieces' % (_n0 - len(roads), _n0))
 
 _stage('buildings')

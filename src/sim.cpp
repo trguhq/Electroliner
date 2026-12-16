@@ -1012,7 +1012,7 @@ void sim_reset_camera() { g->camera = 0; g->lookYaw = g->lookPitch = 0; }      /
 // track: the computer takes it south over the switch into that track, the motorman walks through
 // to the other cab, and it comes north over the other switch to the northbound platform, where it
 // is the player's again. (Before, it changed ends where it stood and was at once on the other track.)
-static bool change_ends();
+static bool change_ends(bool walked = false);
 static bool at_south_terminal() {
     const Train& t = g->train;
     return !g->ctaCars && t.dir < 0 && ROOSEVELT_POCKET[1] > 0 && g->southEnd > ROOSEVELT_POCKET[1] && m_abs(t.s - g->southEnd) < 20;
@@ -1031,12 +1031,15 @@ static void turn_step(double dt) {
         if (t.s - stop < 0.6 && t.v < 0.05) { t.v = 0; g->turn = 2; g->turnT = 0; }
     } else if (g->turn == 2) {                        // at a stand: the motorman walks through the train
         t.lever = -1;
-        if (g->turnT > 6) { g->turn = 0; bool ok = change_ends(); g->turn = ok ? 3 : 0; g->turnT = 0; route_pocket = ok ? 2 : 0; }
+        if (g->turnT > 6) { g->turn = 0; bool ok = change_ends(true); g->turn = ok ? 3 : 0; g->turnT = 0; route_pocket = ok ? 2 : 0; }
     } else if (g->turn == 3) {                        // in the other cab; not out onto the northbound track while a train stands at its platform
         t.lever = -1;
         bool busy = false;
         for (int k = 0; k < NSL_MAX_TRAINS; k++) { double f, v, l; int d; if (nsl_train(g->nsl, k, f, d, v, l) && d > 0 && f > ROOSEVELT_POCKET[0] && f - l < ROOSEVELT_POCKET[4] + 120) busy = true; }
         if (g->turnT > 5 && !busy) { g->turn = 4; g->turnT = 0; }
+    } else if (g->turn == 5) {                        // anywhere else: the walk through the train, and the other cab
+        t.lever = -1;
+        if (g->turnT > 6) { g->turn = 0; change_ends(true); }
     } else if (g->turn == 4) {                        // north over the switch to the northbound platform
         double mark[MAX_STOPS]; int n = station_marks(mark); double stop = g->southEnd + 72;
         for (int i = 0; i < n; i++) if (m_abs(mark[i] - (g->southEnd + 60)) < 30) stop = mark[i];
@@ -1044,13 +1047,14 @@ static void turn_step(double dt) {
         if (stop - t.s < 0.6 && t.v < 0.05) { t.v = 0; t.lever = -1; g->turn = 0; }
     }
 }
-static bool change_ends() {
+static bool change_ends(bool walked) {
     Train& t = g->train; const RouteData& rd = *g->world.route;
     if (m_abs(t.v) > 0.05 || g->loopTurned || g->turn) return false;
-    if (at_south_terminal()) { g->turn = 1; g->turnT = 0; route_pocket = 1; return true; }
+    if (!walked && at_south_terminal()) { g->turn = 1; g->turnT = 0; route_pocket = 1; return true; }
     double ns = t.s - t.dir * train_len();
     if (ns < 40 || ns > route_length(rd) - 40) return false;
     if (!g->ctaCars && t.dir > 0 && ns < g->southEnd) return false;          // a North Shore train does not go south of Roosevelt Road
+    if (!walked) { g->turn = 5; g->turnT = 0; return true; }                 // (first the motorman walks through the train: six seconds at a stand)
     t.s = ns; t.dir = -t.dir; t.lever = -1; t.emergency = false; g->world.dir = t.dir;
     // at the Milwaukee terminal the train stands on the track it came up: it goes back down it to the crossover on the viaduct
     route_turned = t.dir < 0 && t.s - train_len() > ROUTE_STREET0 + TERMINAL_XO_B;

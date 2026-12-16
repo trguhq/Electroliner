@@ -552,6 +552,39 @@ with open(os.path.join(ROOT, 'src/gen/old_stations.cpp'), 'w') as _f:
     _f.write('// the subway portal at 13th Street: where (x, z), top of rail, the way in (x, z), half the distance between its two tracks, section\nextern const float SUBWAY_PORTAL[7] = {%.2ff, %.2ff, %.2ff, %.4ff, %.4ff, %.3ff, %d};\n' % (tuple(_pp) + (int(min(_kp[0] * STEP / SECTION, NSEC - 1)) if _inc else -1,)))
     _f.write('// along our line, where the incline comes down between our two tracks: each stands on bents of its own there\nextern const float SPLIT_BENTS[2] = {%.1ff, %.1ff};\n' % tuple(_inc.get('split', [0, 0])))
 print('old L: %d platforms, trains call at %d stations' % (len(_ol.get('platforms', [])), len(_ol.get('stations', []))))
+# ---- at a switch, the straighter pair is the through track ----
+# Today's map often draws a siding and the stub beyond its switch as one line, bent where the lead from the main track
+# comes in (19.3 mi: lead and siding in line, the stub off at an angle, drawn as a bent siding with the lead butting into the
+# bend). Where a length ends at a bend of another, and is more nearly in line with one half of it than the two halves
+# are with each other, it is joined to that half as the through track, and the other half ends on it (to be curved in below).
+def _dirv(p_, i_, j_):
+    v_ = p_[j_] - p_[i_]; return v_ / max(float(np.linalg.norm(v_)), 1e-9)
+def _cut(r_, sl_, rev_=False):
+    a_ = [np.asarray(r_[q_])[sl_] for q_ in (0, 1, 2, 3)]
+    return [x_[::-1] for x_ in a_] if rev_ else a_
+_vp = np.vstack([r_[0] for r_ in runs]); _vo = np.concatenate([np.full(len(r_[0]), i_) for i_, r_ in enumerate(runs)])
+_vl = np.concatenate([np.arange(len(r_[0])) for r_ in runs]); _vt = cKDTree(_vp); _done = set(); _nrep = 0
+for ri_ in range(len(runs)):
+    R_ = runs[ri_]
+    if ri_ in _done or len(R_[0]) < 5: continue
+    for end_ in (0, 1):
+        if ri_ in _done: break
+        nR_ = len(R_[0]); e_ = 0 if end_ == 0 else nR_ - 1
+        hit_ = [j_ for j_ in _vt.query_ball_point(R_[0][e_], 0.6) if _vo[j_] != ri_ and int(_vo[j_]) not in _done]
+        if not hit_: continue
+        hi_ = int(_vo[hit_[0]]); H_ = runs[hi_]; k_ = int(_vl[hit_[0]]); nH_ = len(H_[0])
+        if k_ < 3 or k_ > nH_ - 4: continue
+        rin_ = _dirv(R_[0], 3 if end_ == 0 else nR_ - 4, e_)
+        fwd_ = _dirv(H_[0], k_, k_ + 3); back_ = _dirv(H_[0], k_, k_ - 3)
+        thru_ = float(-back_ @ fwd_); ca_ = float(rin_ @ fwd_); cb_ = float(rin_ @ back_)
+        if thru_ > math.cos(math.radians(2.5)) or max(ca_, cb_) < thru_ + 0.0008 or max(ca_, cb_) < 0.9: continue
+        Ra_ = _cut(R_, slice(None), end_ == 0); fR_ = 1 - end_                 # R with the junction last; fR_: which of its ends is the far one
+        if ca_ >= cb_: Ka_ = _cut(H_, slice(k_, None)); fK_ = 1; Oa_ = _cut(H_, slice(None, k_ + 1)); fO_ = 0; o_far_first = True
+        else: Ka_ = _cut(H_, slice(None, k_ + 1), True); fK_ = 0; Oa_ = _cut(H_, slice(k_, None)); fO_ = 1; o_far_first = False
+        T_ = [np.concatenate([Ra_[q_][:-1], Ka_[q_]]) for q_ in range(4)] + [[R_[4][fR_], H_[4][fK_]], [R_[5][fR_], H_[5][fK_]], [R_[6][fR_], H_[6][fK_]]]
+        O_ = Oa_ + ([[H_[4][fO_], False], [H_[5][fO_], H_[5][fO_]], [H_[6][fO_], H_[6][fO_]]] if o_far_first else [[False, H_[4][fO_]], [H_[5][fO_], H_[5][fO_]], [H_[6][fO_], H_[6][fO_]]])
+        runs[ri_] = T_; runs[hi_] = O_; _done.add(ri_); _done.add(hi_); _nrep += 1
+print('switches where the straighter pair was made the through track: %d' % _nrep)
 # ---- switches are curves ----
 # A track does not leave another at an angle, as today's map draws it (a straight line off the main
 # at the angle of the frog), nor does a crossover run straight across from track to track. A
@@ -576,6 +609,15 @@ def _leaves_along(ri_, end_):
     if abs(float((pts_[e_] - line[k_]) @ tan_[k_])) < 6 and min(abs(l_ - x_) for x_ in TRK_ALL[k_] if x_ < 900) < 0.35: cands_.append(tan_[k_])
     for j_ in _rtree.query_ball_point(pts_[e_], 0.6):
         if _own[j_] != ri_: cands_.append(_tan_at(runs[_own[j_]][0], int(_loc[j_])))
+    # and where it ends on another track between two of that track's points (they stand 7.6 m apart): along that piece
+    for j_ in _rtree.query_ball_point(pts_[e_], PITCH + 1.0):
+        if _own[j_] == ri_: continue
+        q_ = runs[_own[j_]][0]; i_ = int(_loc[j_])
+        for a_, b_ in ((i_ - 1, i_), (i_, i_ + 1)):
+            if a_ < 0 or b_ >= len(q_): continue
+            d_ = q_[b_] - q_[a_]; L2_ = float(d_ @ d_); w_ = pts_[e_] - q_[a_]
+            if L2_ < 1e-9: continue
+            if -0.05 <= float(w_ @ d_) / L2_ <= 1.05 and abs(float(d_[0] * w_[1] - d_[1] * w_[0])) / math.sqrt(L2_) < 0.6: cands_.append(d_ / math.sqrt(L2_))
     best_, bc_ = None, 0.8
     for c_ in cands_:
         cs_ = float(c_ @ own_)

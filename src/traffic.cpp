@@ -15,7 +15,7 @@ struct TPath {
     int car0[2], ncar[2];                                         // its cars, each way
     double s0, s1;                                                // the stretch of our line it runs beside
 };
-struct Car { int path, dir, kind; float u; bool on, beacon; int held; double d, v, vmax, wait; };
+struct Car { int path, dir, kind; float u; bool on, beacon, shove; int held; double d, v, vmax, wait; };      // shove: the vehicle behind is on the tracks and must get off: move on
 struct Traffic {
     int npaths; TPath* paths; float* cum; float* h; float* s;     // s: each point's distance along the line
     int ncars; Car* cars; int* order; Mesh mesh[V_KINDS], glow[V_KINDS], beacon[V_KINDS];      // order: each street's cars, each way, sorted along their way
@@ -340,7 +340,7 @@ Traffic* traffic_create(const World& w) {
                 if (dir < 0) c.d = p.len - c.d;                                                           // in order along their way
                 double v = c.kind == V_SEMI || c.kind == V_DUMP || c.kind == V_BUS ? 9.0 : 11.0;
                 if (p.kind >= 3) v *= 0.75;
-                c.vmax = v + 3 * hash2(i + 300, k + dir * 17); c.v = c.vmax; c.held = -1;
+                c.vmax = v + 3 * hash2(i + 300, k + dir * 17); c.v = c.vmax; c.held = -1; c.shove = false;
                 t->ncars++;
             }
         }
@@ -362,7 +362,7 @@ static bool wanted(const Traffic& t, const Car& c, double dem) {
 void traffic_reset(Traffic& t, double clock, int weekday) {
     t.weekday = weekday; t.lastClock = clock;
     double dem = demand(clock, weekday);
-    for (int i = 0; i < t.ncars; i++) { Car& c = t.cars[i]; c.on = wanted(t, c, dem); c.v = c.vmax; c.held = -1; c.wait = 0; }
+    for (int i = 0; i < t.ncars; i++) { Car& c = t.cars[i]; c.on = wanted(t, c, dem); c.v = c.vmax; c.held = -1; c.wait = 0; c.shove = false; }
 }
 
 void traffic_step(Traffic& t, const Crossing* cr, const double* spans, int nspans, double clock, double trainS, double dt) {
@@ -408,6 +408,12 @@ void traffic_step(Traffic& t, const Crossing* cr, const double* spans, int nspan
                     for (int z = 0; z < nz; z++) if (zc[z] > 9 + half && fs + half > zc[z] - 8 && fs - half < zc[z] + 8) fs = m_min(fs, zc[z] - 9 - half);
                     return fs;
                 };
+                // And a vehicle that is on the tracks all the same gets off them, whatever the signal, sign or
+                // queue ahead says: there is no signal not to clear a crossing. It keeps moving, closes right up
+                // to the vehicle in front, and that one is made to move on too (`shove`, taken up on its next step).
+                bool onTracks = false;
+                for (int z = 0; z < nz; z++) if (m_abs(zc[z]) < 6.5 + half) onTracks = true;
+                const bool clearing = onTracks || c.shove; c.shove = false;
                 for (int k = 0; k < p.ncross; k++) {                 // a working crossing ahead
                     const Crossing& x = cr[p.crossI[k]];
                     if (!x.active && x.gate < 0.05) continue;
@@ -447,10 +453,12 @@ void traffic_step(Traffic& t, const Crossing* cr, const double* spans, int nspan
                     break;
                 }
                 if (hard) limit = m_max(c.v - 7.0 * dt, 0);
+                if (clearing) limit = m_max(limit, m_min(c.vmax, 4.5));
                 if (front >= 0) {                                    // the vehicle in front
-                    const Car& f = t.cars[front];
+                    Car& f = t.cars[front];
                     double gap = (f.d - c.d) * c.dir - V_HALF[f.kind] - half;
-                    if (gap < 70) limit = m_min(limit, m_sqrt(2 * 2.4 * m_max(clearOf(gap - 3.5), 0)));      // behind it, but not on a crossing
+                    if (clearing) { if (gap < 70) limit = m_min(limit, m_sqrt(2 * 2.4 * m_max(gap - 0.8, 0))); if (gap < 8 && f.dir == c.dir) f.shove = true; }
+                    else if (gap < 70) limit = m_min(limit, m_sqrt(2 * 2.4 * m_max(clearOf(gap - 3.5), 0)));      // behind it, but not on a crossing
                 }
                 c.v = c.v > limit ? m_max(limit, c.v - 6.0 * dt) : m_min(c.v + 1.3 * dt, limit);
                 c.d += c.dir * c.v * dt;
