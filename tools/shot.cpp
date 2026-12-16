@@ -633,6 +633,7 @@ int main(int argc, char** argv) {
         }
         return 0;
     }
+    { extern bool WORLD_NO_XING; if (getenv("NO_XING")) WORLD_NO_XING = true; }
     if (getenv("SPOTS")) {       /* free views named at run time: "name,at,camS,camR,camH,lookS,lookR,lookH;..." (the train is hidden by standing it 400 m back unless SPOTS_TRAIN is set) */
         const char* q = getenv("SPOTS");
         while (*q) {

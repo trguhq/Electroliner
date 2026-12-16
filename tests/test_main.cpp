@@ -531,6 +531,7 @@ static void perf_sections() {
     for (int k = 0; k < 12; k++) printf("  section %3d (s = %5.0f m): %6.1f ms, %d triangles\n", top[k].idx, top[k].idx * SECTION_LEN, top[k].ms, top[k].tris);
 }
 int main(int argc, char** argv) {
+    { extern bool WORLD_NO_XING; if (getenv("NO_XING")) WORLD_NO_XING = true; }      // (for comparing section build times with the streets as before 0.2.17)
     // `test quick`: everything but the long drives (a minute or so). The full run drives the
     // whole line both ways and is for changes to the track, the scene data or the streaming.
     if (argc > 1 && argv[1][0] == 'p') { perf_sections(); return 0; }

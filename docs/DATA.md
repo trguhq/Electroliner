@@ -2088,3 +2088,43 @@ Now each has its own, from its seed: stores 0.56 to 0.86 (a drug store or a groc
 dimmer, none above 0.92); of eating places four in ten are dim dining rooms (0.50-0.68) and the rest bright lunch
 counters (0.80-0.92); taverns 0.36-0.58. The lamp bowls on the ceiling follow (0.55 + half the room's level).
 Checked by a night render of the shops on Wabash Avenue under the 'L' (s = 9,385 and 9,470).
+
+## Level crossings (0.2.17)
+
+Asked: a crossing "rendered in a single piece without road sections being laid over the track", the road pieces joining
+"at the edges of the crossing section at the level of the tracks", the road surface carried through "at the angle of the
+road", "level with top of tracks, but tracks cut through road surface", no z-fighting or overlaps; power poles not in
+the road; several roads crossing at one place allowed for. Two sets of pictures: streets running under the ballast
+(residential streets, never raised to the rails) and streets standing as a slab over the rails (the gated crossings).
+
+- **What a crossing is now** (`build_crossing`, `src/world.cpp`). Within 2.6 m of the centre line of any track the
+  street, its verges and its walks are one surface exactly at the top of the rails, in the street's colour, bounded by
+  the street's own edges (so at its angle) and by lines 2.6 m outside the outer tracks. It is cut open along every
+  rail: a slot for the head (7 cm) which the rail itself fills flush, and a flangeway inside it (7 cm) whose floor
+  shows dark 4.5 cm down. Nothing lies over or under anything at the same height. From the edge the roadway, verges and
+  walks ease to their own grade over 16 m, with earth banks where they stand more than 0.22 m above the ground. The
+  ordinary street begins where that ends. Ours, the route's other tracks and side tracks are all taken in, each at its
+  own height (between two tracks the level runs from one to the other).
+- **Which streets** (`crossings_scan`, run once at start). Every drawn street (primary to residential, not a bridge
+  or tunnel) whose middle line crosses ours between Howard Street and the streets of Milwaukee, at more than 20 degrees
+  to the line, away from the railway's bridges and the streets' bridges over it, and on the level: either one of the
+  84 gated crossings, or the ground 22 m out each side within 2.2 m of the rails. A road that lies on the tracks' bed
+  for more than 45 m is not one. ASSUMED: that the residential streets found this way (some 60) crossed in 1950; they
+  come from today's map. They have a crossbuck each side and no gates, lights or bell; road traffic runs only on the
+  through streets, so none crosses them.
+- **Streets not on the level** and not crossings are no longer drawn where they lie on the tracks' bed (`on_trackbed`).
+- **Several streets at one crossing** (five places: 43.2, 43.3, 64.6, 70.9 and 85.1 mi) give way to one another: the
+  wider keeps its roadway and, at the rails, its whole width; the other stops at its edge; no walk or verge is laid
+  across another street's roadway. At 64.6 and 85.1 mi a wide street crosses at about 22 degrees and so covers some
+  60 m of track: that is the geometry, not a fault.
+- **Heights of other streets** (`road_adjust`). A street is brought to the rails only where it lies on a crossing
+  street's own line (the piece that carries it on, or one that joins it beside the track); before, every street within
+  40 m of a gated crossing was.
+- **Poles.** No pole of the overhead stands in a street across the line: it is set at the street's near side (or its
+  far side if that would leave a span under 11 m).
+- **Checks.** Quick tests 242,313/0. Whole line driven both ways on the finished code: 53,205,221 checks, 7 failed (the
+  end-of-line ones known before; the 79 of one car at one crossing are gone). Section building: mean 26.4 to about
+  28 ms; no crossing section among the slowest twelve.
+- **For comparing:** `NO_XING=1` with `build/shot` or `build/test p` draws the streets as before.
+- NOT DONE: streets crossing only a branch (the Shore Line, the Mundelein branch) are as they were; ties and ballast
+  still lie hidden under the surface; the poles of the branches' own overhead are not moved; no planking is drawn.
