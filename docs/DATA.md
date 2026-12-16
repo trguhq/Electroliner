@@ -1805,3 +1805,65 @@ it runs on, and the sixteen nearest other sources with distance, side and Dopple
   lamplight (colour times 1.25 plus 0.10, tinted 1.0, 0.86, 0.62): about three-quarters as
   bright as a shop was, with dark things left dark. A shop's walls, floor, ceiling and
   furniture are such surfaces; bowls on the ceiling are its lamps. Both renderers.
+
+## The Shore Line and the Mundelein branch (0.2.1)
+
+Research and sources: `docs/NSL_BRANCHES_1950.md` (the timetable of 5 June 1949, the 1946 air
+photograph of Lake County, CERA Bulletin 107's track maps). Data: `data/nsl_branches_1950.json`.
+Generator: `tools/nsl_branches.py`, called by `tools/build_branches.py`.
+
+- **Why they were missing.** Today's map has the old roadbeds as abandoned railway of the CNS&M,
+  but mostly as the bike paths on them, and the track builder skips anything tagged a highway.
+  The centre lines are now taken from those ways (named in the data file), eased where a path
+  wanders, and two tracks laid 3.96 m apart either side.
+- **What is laid, inside 1,480 m of our line:**
+  the Shore Line Route from where it comes into the strip south of Lake Bluff, east of the
+  Chicago & North Western, to North Chicago Junction; the East Line on to the Tenth Street
+  terminal; the Libertyville-Mundelein branch from Green Bay Junction west past Knollwood to the
+  edge; the north leg of the wye from South Upton Junction; and the branch's single track from
+  Green Bay Junction beside our main (a third track for 690 m), under the C&NW, past the shuttle
+  platform and down the west side of the Shore Line to Lake Bluff Junction. 24.2 km of track.
+- **Junctions.** Each line's tracks come onto ours (or one another's) track for the same way:
+  a turnout on each and one crossing. North Chicago Junction: as drawn, our own line begins its
+  sharp curve to the north-west a little south of where the map has the two routes part, so the
+  junction is laid where our tracks still point the way the East Line runs (s = 68,540): the
+  Shore Line comes onto ours just short of that, the East Line goes straight on. ASSUMED: this
+  placing, about 130 m south of the true one.
+- **Under the North Western.** At North Chicago Junction and at Lake Bluff the C&NW's tracks go
+  over on a girder span (lifted 3.5 m on its bank at the junction, where today's ground would not
+  give the height) and ours dip under, 4.9 m rail to rail, at no more than 3%.
+- **Overhead.** One trolley wire over each track from bracket arms on wooden poles (flags 16384
+  and 32768 of a side track). The wire is as it was; the form of the supports is ASSUMED, and the
+  wye and the West Line side had catenary on steel bridges, not drawn. Our own right-hand poles
+  stand clear of the third track.
+- **Stations**, low side platforms (flag 32; 64 a station building): Lake Bluff, Arden Shore,
+  Downey's (East), Main Gate, North Chicago Junction, 22nd Street, Second Avenue, 18th Street,
+  14th Street, Tenth Street; Knollwood; the branch platform at Lake Bluff. Platform lengths from
+  the air photograph; the buildings are a generic frame station.
+- **Trains** (`src/branch.cpp`, courses and runs in `src/gen/nsl_courses.cpp`): 91 runs by the
+  clock. Shore Line locals between the map's edge, the junction and Tenth Street (timed from
+  their junction time in the timetable; two cars). Mundelein trains, which used to vanish at
+  Deerpath, take over there from the main-line train, run up our line to South Upton, round the
+  north leg and west past Knollwood to the edge (and back). The Lake Bluff - Mundelein car: six
+  weekday trips; its returns are ASSUMED. A branch train waits for the player's train where
+  their paths meet. Between stops a train gains speed at 0.55 m/s2, runs at up to 20 m/s and
+  brakes at 0.7: Lake Bluff to the junction in 6 min 45 s (timetable 6 min).
+- **Not done:** signals, gates and crossing protection on these lines; trolley poles raised on
+  these trains; the passing and storage tracks at Downey's and Main Gate; Pettibone yard.
+- The map's own single "East Line" and "Libertyville Branch" tracks are no longer drawn as well.
+  (The 320 m "spur" at 42.76 mi left out in 0.1.92 was the map's copy of our own main line
+  through the junction, not a modern spur.)
+
+## Phones and tablets; windows; vehicles on slopes (0.2.1)
+
+- **Touch.** On a device with a coarse pointer the key list gives way to a control pad of icons:
+  Power and Brake large at the right thumb, the emergency brake beside them; horn and bell at the
+  left, with camera, change ends, map, sound, restart and menu above. Each button sends its key.
+  A finger on the picture turns the view (two taps: ahead again). A phone held upright has the
+  whole page turned on its side, so the picture is always the wide way: the user turns the phone.
+  Starting a run asks for full screen and a landscape lock where the browser allows.
+  Checked in an emulated phone and tablet only, not on a device.
+- **Lit windows** were all one brightness and a little too bright. A window pane (a lamp of a
+  dark colour) is now 0.46 + 2.3 x red of what a bulb is, and each pane's shade varies: about
+  three-quarters of the old brightness on average, one window in seven much dimmer.
+- **Road vehicles** tilt to the slope of the street under them.

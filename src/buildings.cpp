@@ -39,6 +39,11 @@ static void panel(const Ctx& c, P2 a, P2 d, P2 n, double u0, double u1, double y
 static Col pane_lamp(Col c, int type, bool shop, double h) {
     double k = shop ? 0.03 + 0.12 * h : type == B_INDUSTRIAL ? 0.10 + 1.2 * h : type == B_STORE ? 0.30 + 1.4 * h : 0.05 + 1.5 * h;
     c.a = (u8)(m_clamp(k, 0, 1) * 255);
+    // no two rooms are lit alike: the pane's shade, which the renderer takes its brightness from when lit (gfx.h), runs from
+    // half to a third over; one window in seven has only a small lamp on somewhere
+    double f = h * 9.73; f -= m_floor(f); double g2 = h * 23.1; g2 -= m_floor(g2);
+    double v = g2 < 0.14 ? 0.22 + 0.25 * f : 0.55 + 0.80 * f;
+    c.r = (u8)m_clamp(c.r * v, 0, 62); c.g = (u8)m_clamp(c.g * v, 0, 62); c.b = (u8)m_clamp(c.b * v, 0, 62);
     return c;
 }
 static void windows(const Ctx& c, P2 a, P2 b, P2 n, double floorY, int levels, int type, int seed, int k0 = 0) {

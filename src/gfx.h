@@ -13,6 +13,8 @@ enum { DRAW_BLEND = 1, DRAW_SKY = 2, DRAW_GLOW = 4, DRAW_FAR = 8, DRAW_HAZE = 16
 // not transparency but a lamp's threshold: the vertex glows warm once lit exceeds it
 // (0 = on from dusk to dawn, 1 = never). So windows light one by one as it gets dark.
 // A lamp whose colour is strongly red glows red (tail markers); any other glows warm white.
+// A lamp of a dark colour (every channel under a quarter) is a window pane: a lit room behind glass, dimmer than a bulb,
+// and dimmer or brighter by its own shade (times 0.46 + 2.3 red).
 // A vertex whose normal has length 2 is not a lamp but a surface a lamp lights (the walls and floor of a lit room): once
 // its lamp is on it shows its own colour in warm lamplight, and no brighter.
 const int ENV_FLOATS = 32, ENV_LIT = 29;

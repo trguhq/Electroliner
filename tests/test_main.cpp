@@ -363,6 +363,58 @@ static void test_sound() {
     sound_update(s, train_frame(s.train, rd, 2.0).p, V3{1, 0, 0}, 0.05);
     CHECK(sim_sound()[SND_HORN] == 0 && sim_sound()[SND_BELL] == 0, "and both stop");
 }
+// The North Shore's other lines: each course lies on rails that are drawn, at their height, without steps or kinks; and
+// the trains keep to them by the clock
+static void test_branches() {
+    sim_init();
+    Sim& s = sim_get();
+    const RouteData& rd = *s.world.route;
+    CHECK(BRANCH_NCOURSES == 6 && BRANCH_NRUNS > 60, "courses %d, runs %d", BRANCH_NCOURSES, BRANCH_NRUNS);
+    for (int c = 0; c < BRANCH_NCOURSES; c++) {
+        const BranchCourse& C = BRANCH_COURSES[c];
+        double worstStep = 0, worstGrade = 0, worstTurn = 0, worstOff = 0; int off = 0, none = 0, checked = 0;
+        for (int i = 0; i + 1 < C.n; i++) {
+            V3 a = {C.pt[i].x, C.pt[i].y, C.pt[i].z}, b = {C.pt[i + 1].x, C.pt[i + 1].y, C.pt[i + 1].z};
+            double h = m_sqrt((b.x - a.x) * (b.x - a.x) + (b.z - a.z) * (b.z - a.z));
+            worstStep = m_max(worstStep, m_abs(h - C.step)); worstGrade = m_max(worstGrade, m_abs(b.y - a.y) / C.step);
+            if (i > 0) { V3 p = {C.pt[i - 1].x, 0, C.pt[i - 1].z}; V3 u = normalize(V3{a.x - p.x, 0, a.z - p.z}), w = normalize(V3{b.x - a.x, 0, b.z - a.z}); worstTurn = m_max(worstTurn, length(cross(u, w))); }
+            if (i % 6) continue;
+            double qs, lat; route_locate(rd, a.x, a.z, qs, lat);
+            double y; bool side = world_side_track_height(rd, a.x, a.z, y);
+            bool ours = m_abs(lat) < 0.6 || m_abs(lat - route_southbound(rd, qs)) < 0.6;
+            if (ours && !side) y = route_frame(rd, qs).p.y;
+            checked++;
+            if (!ours && !side) { none++; continue; }
+            if (m_abs(y - a.y) > 0.3) { off++; worstOff = m_max(worstOff, m_abs(y - a.y)); }
+        }
+        CHECK(worstStep < 0.6 && worstTurn < 0.16, "%s: points %.2f m off their spacing at worst, sharpest turn %.3f between points (a 60 m curve is 0.083; a switch of 1 in 8, 0.125)", C.name, worstStep, worstTurn);
+        CHECK(worstGrade < 0.045, "%s: steepest %.1f%%", C.name, worstGrade * 100);
+        CHECK(none <= checked / 100 && off <= checked / 50, "%s: of %d places checked %d lie on no drawn track and %d are off the rails' height (worst %.2f m)", C.name, checked, none, off, worstOff);
+        const BranchStop& last = C.stops[C.nstops - 1];
+        CHECK(C.nstops >= 3 && last.arrive > 150 && last.arrive < 1200, "%s: %d stops, %0.f s from end to end", C.name, C.nstops, last.arrive);
+    }
+    // a weekday morning: the 7.15 Shore Line local from North Chicago Junction (train 513) is out, and nothing jumps as the clock runs
+    Branches b = {}; b.on = true; b.lastClock = -1;
+    V3 far = {1e7, 0, 1e7};
+    double jump = 0; int most = 0; bool sawShore = false, sawMundelein = false, sawCar = false; double carGap = 0;
+    double prev[BRANCH_MAX_TRAINS]; int prun[BRANCH_MAX_TRAINS]; for (int k = 0; k < BRANCH_MAX_TRAINS; k++) prun[k] = -1;
+    for (double clock = 6.5 * 3600; clock < 8.5 * 3600; clock += 1.0) {
+        branch_step(b, clock, 2, true, far, far);
+        most = b.n > most ? b.n : most;
+        for (int k = 0; k < BRANCH_MAX_TRAINS; k++) {
+            const BranchTrain& t = b.trains[k];
+            if (!t.live) { prun[k] = -1; continue; }
+            int course = BRANCH_RUNS[t.run].course;
+            if (course <= 1) sawShore = true; if (course == 2 || course == 3) sawMundelein = true; if (course >= 4) sawCar = true;
+            if (prun[k] == t.run) jump = m_max(jump, m_abs(t.s - prev[k]));
+            prev[k] = t.s; prun[k] = t.run;
+            if (branch_car_count(b, k) == 2) { int ty; Placement p0 = branch_car_placement(b, k, 0, &ty), p1 = branch_car_placement(b, k, 1, &ty); carGap = m_max(carGap, m_abs(length(p0.o - p1.o) - (NSL_CAR_L + NSL_CAR_GAP))); }
+        }
+    }
+    CHECK(sawShore && sawMundelein && sawCar && most >= 2 && most <= BRANCH_MAX_TRAINS, "between 6.30 and 8.30 on a weekday: Shore Line trains %d, Mundelein trains %d, the Lake Bluff car %d; most out at once %d", sawShore, sawMundelein, sawCar, most);
+    CHECK(jump < 24 && carGap < 0.8, "no train moves more than %.1f m in a second; cars keep their spacing within %.2f m", jump, carGap);
+    printf("branch trains: most out at once %d, fastest %.1f m/s\n", most, jump);
+}
 static void test_roosevelt_turn() {
     sim_init();
     Sim& s = sim_get();
@@ -488,7 +540,7 @@ int main(int argc, char** argv) {
         return fails ? 1 : 0;
     }
     if (argc > 1) {
-        test_route(); test_dynamics(); test_articulation(); test_crossing_signals(); test_signals_behind_train(); test_roosevelt_turn(); test_sound(); test_short_run(); test_cta_loop(); test_light();
+        test_route(); test_dynamics(); test_articulation(); test_crossing_signals(); test_signals_behind_train(); test_roosevelt_turn(); test_sound(); test_branches(); test_short_run(); test_cta_loop(); test_light();
         printf("%d checks, %d failed (quick)\n", checks, fails);
         return fails ? 1 : 0;
     }

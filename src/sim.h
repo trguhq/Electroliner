@@ -4,6 +4,7 @@
 #include "train.h"
 #include "cta.h"
 #include "nsl.h"
+#include "branch.h"
 #include "skyline.h"
 
 enum { KEY_POWER = 1, KEY_BRAKE = 2, KEY_EMERGENCY = 3, KEY_CAMERA = 4, KEY_RESET = 5, KEY_CONFIDENCE = 6, KEY_UNDATED = 7, KEY_RECONSTRUCTED = 8, KEY_ENDS = 9, KEY_HORN = 10, KEY_BELL = 11 };      // 9: change ends (the motorman walks to the other cab; only at a stand)
@@ -39,6 +40,7 @@ const Mesh& traffic_mesh(const Traffic& t, int i);
 double traffic_car_s(const Traffic& t, int i);          // where along the line a car is (to draw only where the world is loaded)
 const Mesh& traffic_glow(const Traffic& t, int i);      // a moving vehicle's lamps after dark
 V3 traffic_car(const Traffic& t, const SceneData& sc, int i, V3& fwd);
+double traffic_car_slope(const Traffic& t, int i);      // rise over run of the street under it, the way it goes
 
 struct Sim {
     World world;
@@ -55,6 +57,7 @@ struct Sim {
     Mesh skyFar[SKYLINE_MAX], skyNear[SKYLINE_MAX]; V3 skyPos[SKYLINE_MAX]; int nsky;     // the landmark buildings, each as seen from far off and as it stands close to
     V3 skyAnchor;
     Nsl nsl;                        // other North Shore trains north of Howard Street (scheduled runs only)
+    Branches branches;              // North Shore trains on the Shore Line and the Mundelein branch
     Cta cta; bool ctaOn;            // the CTA's trains on the middle tracks (scheduled runs only)
     Mesh sky, sigMast, sigArm, sigLamp, stations, stationLights, headBeam, blockSignal, blockLamp[3], srBoard[16];      // srBoard: a speed restriction's board, by its figure / 5
     // the run: stations by index among those open (0 Howard Street), the day and the clock

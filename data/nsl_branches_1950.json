@@ -1,0 +1,666 @@
+{
+ "note": "The North Shore Line's other lines where they lie inside the model: centre lines taken from today's map, where the old roadbeds are recorded as abandoned railway of the CNS&M (mostly as the bike paths now on them; OpenStreetMap ways named in each 'ways'), simplified to 2 m. tools/nsl_branches.py lays the tracks, wire and stations from this file. Latitude, longitude.",
+ "spacing": 3.96,
+ "lines": {
+  "through": {
+   "name": "Shore Line Route from the south, under the Chicago & North Western to North Chicago Junction, and the East Line on to the Tenth Street terminal (one line: the main line of 1899)",
+   "ways": [
+    59527773,
+    34319732,
+    59309730,
+    59309722,
+    1067728942,
+    565234450,
+    565234454,
+    565234456,
+    1067659754,
+    1067659753,
+    59309715,
+    1067728937,
+    1067728938,
+    59309714,
+    59309720,
+    59309719,
+    59309511
+   ],
+   "tracks": 2,
+   "smooth_m": 40,
+   "parts": [
+    [
+     [
+      42.258077,
+      -87.841179
+     ],
+     [
+      42.258322,
+      -87.841288
+     ],
+     [
+      42.259177,
+      -87.841485
+     ],
+     [
+      42.259681,
+      -87.841672
+     ],
+     [
+      42.261093,
+      -87.842039
+     ],
+     [
+      42.264485,
+      -87.843115
+     ],
+     [
+      42.267168,
+      -87.843868
+     ],
+     [
+      42.268445,
+      -87.84429
+     ],
+     [
+      42.273919,
+      -87.845901
+     ],
+     [
+      42.274746,
+      -87.846107
+     ],
+     [
+      42.275305,
+      -87.846193
+     ],
+     [
+      42.277203,
+      -87.846325
+     ],
+     [
+      42.277612,
+      -87.846314
+     ],
+     [
+      42.277793,
+      -87.846232
+     ],
+     [
+      42.27879,
+      -87.846187
+     ],
+     [
+      42.279795,
+      -87.846174
+     ],
+     [
+      42.281825,
+      -87.846249
+     ],
+     [
+      42.282708,
+      -87.846212
+     ],
+     [
+      42.282822,
+      -87.846238
+     ],
+     [
+      42.283214,
+      -87.846446
+     ],
+     [
+      42.283319,
+      -87.846416
+     ],
+     [
+      42.2836,
+      -87.846457
+     ],
+     [
+      42.284858,
+      -87.846467
+     ],
+     [
+      42.285327,
+      -87.846365
+     ],
+     [
+      42.286878,
+      -87.846387
+     ],
+     [
+      42.287212,
+      -87.846446
+     ],
+     [
+      42.287509,
+      -87.846414
+     ],
+     [
+      42.289605,
+      -87.846381
+     ],
+     [
+      42.302727,
+      -87.846328
+     ],
+     [
+      42.306111,
+      -87.846231
+     ],
+     [
+      42.307972,
+      -87.846218
+     ],
+     [
+      42.308823,
+      -87.846249
+     ],
+     [
+      42.309733,
+      -87.846215
+     ],
+     [
+      42.310352,
+      -87.84614
+     ],
+     [
+      42.311661,
+      -87.845893
+     ],
+     [
+      42.312415,
+      -87.845684
+     ],
+     [
+      42.313771,
+      -87.845158
+     ],
+     [
+      42.315339,
+      -87.844341
+     ]
+    ],
+    [
+     [
+      42.3159,
+      -87.8444
+     ],
+     [
+      42.3165,
+      -87.8447
+     ]
+    ],
+    [
+     [
+      42.316524,
+      -87.844686
+     ],
+     [
+      42.317238,
+      -87.844311
+     ],
+     [
+      42.319138,
+      -87.842868
+     ],
+     [
+      42.319535,
+      -87.842616
+     ],
+     [
+      42.325809,
+      -87.839011
+     ],
+     [
+      42.326309,
+      -87.83878
+     ],
+     [
+      42.326757,
+      -87.838614
+     ],
+     [
+      42.327285,
+      -87.838512
+     ],
+     [
+      42.327697,
+      -87.83849
+     ],
+     [
+      42.328141,
+      -87.838533
+     ],
+     [
+      42.330279,
+      -87.838936
+     ],
+     [
+      42.330759,
+      -87.838973
+     ],
+     [
+      42.3315,
+      -87.838952
+     ],
+     [
+      42.332123,
+      -87.838882
+     ],
+     [
+      42.332734,
+      -87.838662
+     ],
+     [
+      42.333674,
+      -87.838244
+     ],
+     [
+      42.334304,
+      -87.837879
+     ],
+     [
+      42.33495,
+      -87.837455
+     ],
+     [
+      42.33999,
+      -87.833877
+     ],
+     [
+      42.340692,
+      -87.833426
+     ],
+     [
+      42.341394,
+      -87.833158
+     ],
+     [
+      42.342307,
+      -87.833023
+     ]
+    ]
+   ]
+  },
+  "branch_west": {
+   "name": "Libertyville-Mundelein branch west of Green Bay Junction",
+   "ways": [
+    59304414,
+    1017316888,
+    1017316887,
+    1412953269,
+    1412953268,
+    59304410,
+    59304412,
+    230891297,
+    230891292
+   ],
+   "tracks": 2,
+   "smooth_m": 80,
+   "parts": [
+    [
+     [
+      42.279766,
+      -87.893378
+     ],
+     [
+      42.279693,
+      -87.887107
+     ],
+     [
+      42.279578,
+      -87.885477
+     ],
+     [
+      42.279623,
+      -87.882714
+     ],
+     [
+      42.279585,
+      -87.879752
+     ],
+     [
+      42.279604,
+      -87.878937
+     ],
+     [
+      42.279534,
+      -87.876929
+     ],
+     [
+      42.279585,
+      -87.876499
+     ],
+     [
+      42.279572,
+      -87.874955
+     ],
+     [
+      42.27949,
+      -87.874285
+     ],
+     [
+      42.279502,
+      -87.873873
+     ],
+     [
+      42.279464,
+      -87.873487
+     ],
+     [
+      42.279526,
+      -87.87271
+     ],
+     [
+      42.279487,
+      -87.871622
+     ],
+     [
+      42.279448,
+      -87.871388
+     ],
+     [
+      42.279401,
+      -87.869453
+     ],
+     [
+      42.279413,
+      -87.868526
+     ],
+     [
+      42.279385,
+      -87.867994
+     ],
+     [
+      42.279368,
+      -87.866395
+     ],
+     [
+      42.279403,
+      -87.864259
+     ],
+     [
+      42.27942,
+      -87.859565
+     ],
+     [
+      42.279382,
+      -87.857188
+     ]
+    ]
+   ]
+  },
+  "branch_single": {
+   "name": "The branch's single track from Green Bay Junction beside our main, under the C&NW, past the shuttle platform and down the west side of the Shore Line to Lake Bluff Junction",
+   "ways": [
+    59309779,
+    59309787,
+    230779748
+   ],
+   "tracks": 1,
+   "smooth_m": 90,
+   "parts": [
+    [
+     [
+      42.279421,
+      -87.851005
+     ],
+     [
+      42.279382,
+      -87.848931
+     ],
+     [
+      42.279242,
+      -87.848467
+     ],
+     [
+      42.279187,
+      -87.847764
+     ],
+     [
+      42.279193,
+      -87.847549
+     ],
+     [
+      42.279313,
+      -87.847044
+     ],
+     [
+      42.279306,
+      -87.846944
+     ],
+     [
+      42.279137,
+      -87.846588
+     ],
+     [
+      42.278964,
+      -87.846496
+     ],
+     [
+      42.277496,
+      -87.846483
+     ],
+     [
+      42.276032,
+      -87.84636
+     ],
+     [
+      42.275313,
+      -87.846247
+     ],
+     [
+      42.274746,
+      -87.846107
+     ]
+    ]
+   ]
+  }
+ },
+ "joins": {
+  "note": "metres along our line unless said",
+  "north_chicago": {
+   "search": [
+    68540,
+    68740
+   ],
+   "shore_over": 110,
+   "ahead": 280
+  },
+  "tenth_street_end": [
+   42.3418,
+   -87.8331
+  ],
+  "green_bay": {
+   "free": 63330,
+   "on": 63660
+  },
+  "north_leg": {
+   "leaves": 62890,
+   "apart": 63000,
+   "radius": 125,
+   "join_lon": [
+    -87.8671,
+    -87.8661
+   ]
+  },
+  "single": {
+   "turnout": 63690,
+   "beside_to": 64380,
+   "free": 64540,
+   "shore_over": 160
+  }
+ },
+ "under": [
+  {
+   "name": "the Shore Line under the Chicago & North Western at North Chicago Junction ('the tunnel')",
+   "at": [
+    42.3159,
+    -87.8444
+   ],
+   "clear": 4.9,
+   "lift": 3.5,
+   "grade": 0.03
+  },
+  {
+   "name": "the branch under the Chicago & North Western at Lake Bluff",
+   "at": [
+    42.2794,
+    -87.8469
+   ],
+   "clear": 4.9,
+   "lift": 0.0,
+   "grade": 0.03
+  }
+ ],
+ "stations": {
+  "note": "Low side platforms (docs/NSL_BRANCHES_1950.md, from the 1946 air photo and CERA Bulletin 107's maps): where, on which line, platform length in metres, and 'shelter' or 'building' (the side the building stands: east or west). Positions good to about 15 m; Arden Shore 100 m; Second Avenue a guess.",
+  "list": [
+   {
+    "name": "Lake Bluff",
+    "at": [
+     42.27845,
+     -87.8462
+    ],
+    "line": "through",
+    "length": 70,
+    "building": "east"
+   },
+   {
+    "name": "Arden Shore",
+    "at": [
+     42.294,
+     -87.8464
+    ],
+    "line": "through",
+    "length": 30
+   },
+   {
+    "name": "Great Lakes, Downey's (East)",
+    "at": [
+     42.3084,
+     -87.8462
+    ],
+    "line": "through",
+    "length": 60,
+    "shelter": true
+   },
+   {
+    "name": "Great Lakes, Main Gate",
+    "at": [
+     42.3121,
+     -87.8458
+    ],
+    "line": "through",
+    "length": 100,
+    "building": "west"
+   },
+   {
+    "name": "North Chicago Junction",
+    "at": [
+     42.31715,
+     -87.8446
+    ],
+    "line": "through",
+    "length": 50,
+    "building": "west"
+   },
+   {
+    "name": "North Chicago, 22nd Street",
+    "at": [
+     42.3196,
+     -87.8426
+    ],
+    "line": "through",
+    "length": 40
+   },
+   {
+    "name": "North Chicago, Second Avenue",
+    "at": [
+     42.3235,
+     -87.8403
+    ],
+    "line": "through",
+    "length": 30
+   },
+   {
+    "name": "North Chicago, 18th Street",
+    "at": [
+     42.3268,
+     -87.8387
+    ],
+    "line": "through",
+    "length": 30
+   },
+   {
+    "name": "North Chicago, 14th Street",
+    "at": [
+     42.3341,
+     -87.838
+    ],
+    "line": "through",
+    "length": 30
+   },
+   {
+    "name": "Waukegan, 10th Street",
+    "at": [
+     42.3411,
+     -87.8335
+    ],
+    "line": "through",
+    "length": 60,
+    "building": "east"
+   },
+   {
+    "name": "Knollwood",
+    "at": [
+     42.2796,
+     -87.878
+    ],
+    "line": "branch_west",
+    "length": 40,
+    "shelter": true
+   },
+   {
+    "name": "Lake Bluff (branch platform)",
+    "at": [
+     42.2791,
+     -87.8466
+    ],
+    "line": "branch_single",
+    "length": 35
+   }
+  ]
+ },
+ "trains": {
+  "note": "Running: a stop takes 'dwell' seconds; between stops a train gains speed at 'accel', runs at up to 'speed' and brakes at 'brake' (m/s2, m/s): by these the Shore Line local takes six minutes from Lake Bluff to North Chicago Junction and six more to 10th Street, as the timetable of 5 June 1949 has it. Cars per train from photographs (docs/NSL_BRANCHES_1950.md). The Lake Bluff - Mundelein locals (300 series) are not in data/timetable_1949.json: the six weekday departures from Lake Bluff are from the folder; their return times are ASSUMED (each back eight minutes before the next leaves; train 304 at 6.50).",
+  "dwell": 15,
+  "accel": 0.55,
+  "brake": 0.7,
+  "speed": 20.0,
+  "cars": {
+   "shore": 2,
+   "mundelein": 2,
+   "shuttle": 1
+  },
+  "shuttle": {
+   "days": "xsat_sun... weekdays",
+   "leave_lake_bluff": [
+    "06:58",
+    "07:54",
+    "15:26",
+    "16:26",
+    "17:26",
+    "18:26"
+   ],
+   "arrive_lake_bluff": [
+    "06:50",
+    "07:46",
+    "15:18",
+    "16:18",
+    "17:18",
+    "18:18"
+   ]
+  }
+ }
+}

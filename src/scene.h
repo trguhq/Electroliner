@@ -49,6 +49,8 @@ extern const SceneRail BRANCH_RAILS[]; extern const int NBRANCH_RAILS;
 // width, the section that draws it, and flags: 1 a canopy, 2 or 4 a railing along its left or right edge, 8 on posts, 16 a stair
 struct ScenePlat { float ax, az, bx, bz, y, half; int sec, flags; };
 extern const ScenePlat OLD_PLATS[]; extern const int NOLD_PLATS;
+extern const ScenePlat NSL_PLATS[]; extern const int NNSL_PLATS;      // the North Shore's branch stations (tools/nsl_branches.py): flag 32 a low platform, 64 a station building behind it
+extern const float NSL_THIRD_TRACK[2];
 extern const float OUTER_PAIR[3];
 extern const float SUBWAY_PORTAL[7];      // the subway's portal at 13th Street (tools/old_l.py)
 extern const float SPLIT_BENTS[2];

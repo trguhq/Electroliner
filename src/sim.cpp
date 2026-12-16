@@ -948,6 +948,7 @@ void sim_configure(int from, int to, int year, int dayOfYear, double clockSecond
     cta_tell_player();
     cta_reset(g->cta, *g->world.route, clockSeconds, weekday_of(year, dayOfYear), g->ctaOn);
     nsl_reset(g->nsl, *g->world.route, clockSeconds, weekday_of(year, dayOfYear), dstHours > 0, g->ctaOn);
+    g->branches = Branches{}; g->branches.lastClock = -1;
     traffic_reset(*g->traffic, clockSeconds, weekday_of(year, dayOfYear));
 }
 
@@ -1134,6 +1135,7 @@ void sim_step(double dt) {
     cta_step(g->cta, rd, g->clock, weekday_of(g->year, g->dayOfYear), dt);
     nsl_player(g->nsl, t.s, t.dir, train_len(), m_abs(t.v), !g->coachCars && !g->ctaCars);
     nsl_step(g->nsl, rd, g->clock, weekday_of(g->year, g->dayOfYear), g->dstHours > 0);
+    { Frame pf = train_frame(t, rd, 0), pb = train_frame(t, rd, train_len()); g->branches.on = g->nsl.on; branch_step(g->branches, g->clock, weekday_of(g->year, g->dayOfYear), g->dstHours > 0, pf.p, pb.p); }
     world_update(g->world, t.s, 1);
     float* H = g->hud;
     H[HUD_SPEED] = (float)t.v; H[HUD_S] = (float)t.s; H[HUD_LENGTH] = (float)route_length(rd);
@@ -1442,7 +1444,8 @@ void sim_draw(int w, int h) {
         V3 fwd, pos = traffic_car(*g->traffic, sc, i, fwd);
         if (length(pos - eye) > 1600 || !world_loaded_at(g->world, traffic_car_s(*g->traffic, i))) continue;      // not on streets that are not drawn
         V3 right = cross(fwd, V3{0, 1, 0});
-        draw(v, traffic_mesh(*g->traffic, i), Placement{pos, right, {0, 1, 0}, fwd * -1.0}, false);
+        V3 tilt = normalize(fwd + V3{0, traffic_car_slope(*g->traffic, i), 0});      // nose up or down with the street
+        draw(v, traffic_mesh(*g->traffic, i), Placement{pos, right, cross(right, tilt), tilt * -1.0}, false);
     }
     struct Item { const Mesh* m; Placement p; double d; };
     Item items[128]; int n = 0;
@@ -1498,6 +1501,11 @@ void sim_draw(int w, int h) {
             if (m_abs(g->nsl.trains[k].s - t.s) < 1500) draw_nsl_pole(v, p, type, nsl_car_mid(g->nsl.trains[k], c), g->nsl.trains[k].dir);
         }
     }
+    for (int k = 0; k < BRANCH_MAX_TRAINS; k++) {                    // North Shore trains on the Shore Line and the Mundelein branch
+        int cars = branch_car_count(g->branches, k);
+        if (!cars || length(branch_train_point(g->branches, k) - eye) > 3500) continue;
+        for (int c = 0; c < cars; c++) { int type; Placement p = branch_car_placement(g->branches, k, c, &type); draw(v, g->nsl.inside[type], p, false, DRAW_INDOOR | DRAW_SHADE); draw(v, g->nsl.car[type], p, false); }
+    }
     for (int k = 0; k < NSL_MAX_TRAINS; k++) {                       // the other Electroliners, on their own schedules
         Train o = {}; if (!nsl_electroliner(g->nsl, k, &o.s, &o.dir) || m_abs(o.s - t.s) > 3500) continue;
         for (int i = 0; i < TRAIN_TRUCKS; i++) draw(v, g->meshes.truck, train_truck_placement(o, rd, i), false);
@@ -1523,6 +1531,16 @@ void sim_draw(int w, int h) {
         for (int c = 0; c < cars; c++) {
             int type; Placement p = nsl_car_placement(g->nsl, rd, k, c, &type);
             if (m_abs(g->nsl.trains[k].s - t.s) < 1200) draw(v, g->nsl.car[type], p, true);
+            if (c == 0) draw(v, g->nsl.glow[0], p, true, DRAW_GLOW | DRAW_FAR);
+            if (c == cars - 1) draw(v, g->nsl.glow[1], p, true, DRAW_GLOW | DRAW_FAR);
+        }
+    }
+    for (int k = 0; k < BRANCH_MAX_TRAINS; k++) {
+        int cars = branch_car_count(g->branches, k); double away = cars ? length(branch_train_point(g->branches, k) - eye) : 1e9;
+        if (!cars || away > 2500) continue;
+        for (int c = 0; c < cars; c++) {
+            int type; Placement p = branch_car_placement(g->branches, k, c, &type);
+            if (away < 1200) draw(v, g->nsl.car[type], p, true);
             if (c == 0) draw(v, g->nsl.glow[0], p, true, DRAW_GLOW | DRAW_FAR);
             if (c == cars - 1) draw(v, g->nsl.glow[1], p, true, DRAW_GLOW | DRAW_FAR);
         }

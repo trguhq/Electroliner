@@ -1382,6 +1382,12 @@ static double route_curvature(const RouteData& rd, double s) {        // 1/radiu
     double dx = ax / la - bx / lb, dz = az / la - bz / lb;
     return m_sqrt(dx * dx + dz * dz) / 24;                               // the chord between unit tangents: the turn, closely
 }
+// where the pole on the right of our line stands: 3.6 m out, and beyond the branch's single track where that lies beside ours
+static double right_pole(double s) {
+    double u = m_min((s - (NSL_THIRD_TRACK[0] - 30)) / 60.0, (NSL_THIRD_TRACK[1] + 40 - s) / 60.0);
+    u = m_clamp(u, 0.0, 1.0);
+    return 3.6 + 3.96 * u * u * (3 - 2 * u);
+}
 static void wire_supports(const RouteData& rd) {
     double end = (rd.n - 1) * rd.step - 10, s = (m_floor(third_rail_end() / SECTION_LEN) + 1) * SECTION_LEN + 25;
     NWIRE = 0;
@@ -1482,7 +1488,7 @@ static void build_fixtures(MeshBuilder& mb, const RouteData& rd, V3 anchor, doub
                 for (int tr = 0; tr < 2; tr++) wire(mb, wire_at_support(rd, k - 1, tr) - anchor, wire_at_support(rd, k, tr) - anchor, 0.016, copper);
                 continue;
             }
-            double latR = 3.6, latL = route_left(rd, s) - 3.6, sb = route_southbound(rd, s);
+            double latR = right_pole(s), latL = route_left(rd, s) - 3.6, sb = route_southbound(rd, s);
             const double posts[2] = {latR, latL};
             int ntr = m_abs(sb) > 0.5 ? 2 : 1;
             for (double lat : posts) {
@@ -1493,7 +1499,7 @@ static void build_fixtures(MeshBuilder& mb, const RouteData& rd, V3 anchor, doub
                     beam(mb, c - f.r * 1.15, c + f.r * 1.15, 0.07, 0.07, wood);
                     if (k == 0) continue;
                     Frame fp = route_frame(rd, WIRE_S[k - 1]);
-                    double latp = lat > 0 ? 3.6 : route_left(rd, WIRE_S[k - 1]) - 3.6;
+                    double latp = lat > 0 ? right_pole(WIRE_S[k - 1]) : route_left(rd, WIRE_S[k - 1]) - 3.6;
                     V3 pb = fp.p + fp.r * latp - anchor; pb.y -= 0.8; pb = pb + V3{0, poleTop + 0.3 - arm * 0.75, 0};
                     for (int q = -1; q <= 1; q += 2) {                           // feeders, sagging from pole to pole
                         V3 a0 = pb + fp.r * (q * 0.95) + V3{0, 0.1, 0}, a1 = c + f.r * (q * 0.95) + V3{0, 0.1, 0}, mid = (a0 + a1) * 0.5 + V3{0, -0.4, 0};
@@ -1741,12 +1747,35 @@ static void build_old_platforms(MeshBuilder& mb, const World& w, int idx, V3 anc
         face(p[0], p[1], p[5], p[4], nv * -1.0, sidec); face(p[2], p[3], p[7], p[6], nv, sidec);
         face(p[0], p[2], p[6], p[4], nu * -1.0, scale(sidec, 0.9)); face(p[1], p[3], p[7], p[5], nu, scale(sidec, 0.9));
     };
-    for (int i = 0; i < NOLD_PLATS; i++) {
-        const ScenePlat& s = OLD_PLATS[i];
+    for (int i = 0; i < NOLD_PLATS + NNSL_PLATS; i++) {
+        const ScenePlat& s = i < NOLD_PLATS ? OLD_PLATS[i] : NSL_PLATS[i - NOLD_PLATS];
         if (s.sec != idx) continue;
-        const double deck = s.y + 1.15;                                  // car-floor height above the rails
+        const bool low = (s.flags & 32) != 0;                           // a North Shore country platform: a low one of cinders and planks, a step up from the rail
+        const double deck = s.y + (low ? 0.22 : 1.15);                   // (else car-floor height above the rails)
         V3 a = {s.ax, 0, s.az}, b = {s.bx, 0, s.bz}, c = (a + b) * 0.5, d = normalize(b - a), nl = {d.z, 0, -d.x};
         double L = length(b - a), hw = s.half;
+        if (low) {
+            double g0 = m_min(m_min(world_ground(rd, a.x, a.z), world_ground(rd, b.x, b.z)), world_ground(rd, c.x, c.z));
+            box(c, d * (L / 2), nl * hw, m_min(g0, deck - 0.5) - 0.3, deck, rgb(0.52, 0.50, 0.46), rgb(0.40, 0.38, 0.35));
+            if (s.flags & 64) {                                          // the station: a small frame building behind the platform, hipped roof
+                double sd = (s.flags & 2) ? 1 : -1, bw = 3.4, bl = m_min(11.0, L * 0.3);
+                V3 bc = a + d * (L * 0.72) + nl * (sd * (hw + bw + 0.4));
+                box(bc, d * bl, nl * bw, deck - 0.6, deck + 3.3, rgb(0.78, 0.74, 0.62), rgb(0.62, 0.58, 0.48));
+                V3 r0 = bc - d * (bl - bw * 0.8), r1 = bc + d * (bl - bw * 0.8); r0.y = r1.y = deck + 5.0;
+                Col rc = rgb(0.36, 0.20, 0.16);
+                for (int sg = -1; sg <= 1; sg += 2) {
+                    V3 e0 = bc - d * (bl + 0.6) + nl * (sg * (bw + 0.6)), e1 = bc + d * (bl + 0.6) + nl * (sg * (bw + 0.6)); e0.y = e1.y = deck + 3.3;
+                    V3 n = normalize(cross(r1 - r0, e0 - r0)); if (n.y < 0) n = n * -1.0;
+                    face(r0, r1, e1, e0, n, rc);
+                }
+                for (int en = 0; en < 2; en++) {                         // the hips
+                    V3 rr = en ? r1 : r0, dd = d * (en ? 1.0 : -1.0);
+                    V3 e0 = bc + dd * (bl + 0.6) + nl * (bw + 0.6), e1 = bc + dd * (bl + 0.6) - nl * (bw + 0.6); e0.y = e1.y = deck + 3.3;
+                    V3 n = normalize(cross(e1 - rr, e0 - rr)); if (n.y < 0) n = n * -1.0;
+                    face(rr, rr, e1, e0, n, scale(rc, 0.92));
+                }
+            }
+        } else
         box(c, d * (L / 2), nl * hw, deck - 0.22, deck, wood, woodLo);
         if (s.flags & 8)                                                 // on posts down to the street, a pair every 9 m or so
             for (int k = 0, n = (int)(L / 9) + 1; k <= n; k++)
@@ -1755,7 +1784,7 @@ static void build_old_platforms(MeshBuilder& mb, const World& w, int idx, V3 anc
                     if (deck - 0.22 - g > 0.6) box(q, d * 0.13, nl * 0.13, g - 0.3, deck - 0.22, iron, iron);
                 }
         for (int sd = -1; sd <= 1; sd += 2) {                            // the railing: left (flag 2) is +nl
-            if (!(s.flags & (sd > 0 ? 2 : 4))) continue;
+            if (low || !(s.flags & (sd > 0 ? 2 : 4))) continue;
             V3 e = c + nl * (sd * (hw - 0.06));
             box(e, d * (L / 2), nl * 0.03, deck + 1.02, deck + 1.08, iron, iron); box(e, d * (L / 2), nl * 0.02, deck + 0.52, deck + 0.56, iron, iron);
             for (int k = 0, n = (int)(L / 2.4) + 1; k <= n; k++) box(a + d * (L * k / n) + nl * (sd * (hw - 0.06)), d * 0.03, nl * 0.03, deck, deck + 1.05, iron, iron);
@@ -1845,6 +1874,27 @@ static void build_branches(MeshBuilder& mb, const World& w, int idx, V3 anchor) 
         if (p.sec != idx || p.next < 0) continue;
         const SceneRail& q = BRANCH_RAILS[p.next];
         BPiece bp = branch_piece(rd, i);
+        if ((p.kind & 16384) && !bp.hidden) {
+            // The North Shore's own overhead on its other lines: one trolley wire over each track, hung from bracket arms on
+            // wooden poles beside it (flag 32768: on its left). ASSUMED: the form of the supports (the wire is certain).
+            const Col wood = rgb(0.30, 0.24, 0.18), copper = rgb(0.24, 0.20, 0.16);
+            double ya = branch_height(rd, p), yb = branch_height(rd, q);
+            V3 pa = V3{p.x, ya, p.z} - anchor, pb = V3{q.x, yb, q.z} - anchor;
+            wire(mb, pa + V3{0, WIRE_HEIGHT, 0}, pb + V3{0, WIRE_HEIGHT, 0}, 0.016, copper);
+            double ps, plat; route_locate(rd, p.x, p.z, ps, plat);
+            bool byOurs = plat < right_pole(ps) + 4.5 && plat > route_left(rd, ps) - 8.1;      // among our own line's poles and wires
+            if (i % 6 == 0 && !(p.kind & 4096) && !byOurs) {
+                V3 dir = normalize(V3{q.x - p.x, 0, q.z - p.z}), r = cross(dir, up) * ((p.kind & 32768) ? -1.0 : 1.0);
+                V3 base = pa + r * 2.75; double gy = world_ground(rd, p.x + r.x * 2.75, p.z + r.z * 2.75) - anchor.y;
+                base.y = m_min(gy, pa.y) - 0.6;
+                double top = pa.y + WIRE_HEIGHT + 1.5;
+                post(mb, base, top - base.y, 0.13, wood);
+                V3 arm0 = V3{base.x, pa.y + WIRE_HEIGHT + 0.55, base.z}, arm1 = pa + V3{0, WIRE_HEIGHT + 0.55, 0} - r * 0.5;
+                beam(mb, arm0, arm1, 0.06, 0.06, wood);
+                wire(mb, V3{base.x, top - 0.1, base.z}, arm1, 0.012, copper);            // the stay from the pole's top to the arm's end
+                wire(mb, pa + V3{0, WIRE_HEIGHT + 0.52, 0}, pa + V3{0, WIRE_HEIGHT, 0}, 0.012, copper);
+            }
+        }
         // The first pieces of a switch off one of our own tracks lie on that track, and are left out as
         // a second bed on the same ground. Their rails are drawn all the same, so that the turnout's
         // rails begin at the track's own rails and draw away from them (they began a hand's breadth

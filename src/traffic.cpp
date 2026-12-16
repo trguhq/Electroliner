@@ -507,6 +507,14 @@ double traffic_car_s(const Traffic& t, int i) {
     while (hi - lo > 1) { int m = (lo + hi) / 2; if (t.cum[p.first + m] <= c.d) lo = m; else hi = m; }
     return t.s[p.first + lo];
 }
+// the slope of the street under a vehicle, the way it is going (rise over run): it is drawn tilted to it
+double traffic_car_slope(const Traffic& t, int i) {
+    const Car& c = t.cars[i]; const TPath& p = t.paths[c.path];
+    int lo = 0, hi = p.n - 1;
+    while (hi - lo > 1) { int m = (lo + hi) / 2; if (t.cum[p.first + m] <= c.d) lo = m; else hi = m; }
+    double seg = t.cum[p.first + hi] - t.cum[p.first + lo];
+    return seg > 1e-6 ? m_clamp((t.h[p.first + hi] - t.h[p.first + lo]) / seg * c.dir, -0.16, 0.16) : 0;
+}
 V3 traffic_car(const Traffic& t, const SceneData& sc, int i, V3& fwd) {
     const Car& c = t.cars[i]; const TPath& p = t.paths[c.path];
     int lo = 0, hi = p.n - 1;

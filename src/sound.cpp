@@ -76,6 +76,10 @@ void sound_update(Sim& S, V3 ear, V3 right, double dt) {
         if (f > ROUTE_STREET0 - 60 && m_abs(tv) > 0.5) fl |= SND_F_BELL;                 // in Milwaukee's streets the gong is kept going
         add(100 + k, SND_TRAIN, fr.p + fr.r * lat + V3{0, 1.5, 0}, 900, m_abs(tv), fl);
     }
+    for (int k = 0; k < BRANCH_MAX_TRAINS; k++) {
+        if (!branch_car_count(S.branches, k)) continue;
+        add(200 + k, SND_TRAIN, branch_train_point(S.branches, k) + V3{0, 1.5, 0}, 900, m_abs(S.branches.trains[k].v), 0);
+    }
     for (int k = 0; k < CTA_MAX_TRAINS && S.ctaOn; k++) {
         const CtaTrain& c = S.cta.trains[k];
         if (!c.live) continue;

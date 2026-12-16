@@ -2,11 +2,12 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <title>Electroliner</title>
 <style>
   html, body { margin: 0; height: 100%; background: #101214; overflow: hidden; font: 14px/1.4 system-ui, sans-serif; color: #e8eaec; }
-  canvas { display: block; width: 100vw; height: 100vh; }
+  #stage { position: fixed; inset: 0; overflow: hidden; }      /* everything; on a phone held upright it is turned on its side (electroliner.js) */
+  canvas { display: block; width: 100%; height: 100%; touch-action: none; }
   #hud { position: fixed; left: 16px; bottom: 16px; padding: 10px 14px; background: rgba(16,18,20,.72); border-radius: 6px; min-width: 250px; font-variant-numeric: tabular-nums; }
   #hud b { font-size: 30px; font-weight: 600; }
   #hud .row { display: flex; justify-content: space-between; gap: 16px; }
@@ -55,10 +56,26 @@
   #runmap.hidden { display: none; }
   #runmapc { width: 100%; height: 100%; display: block; cursor: grab; touch-action: none; }
   #clock { position: fixed; left: 16px; top: 14px; padding: 6px 12px; background: rgba(16,18,20,.72); border-radius: 6px; font-variant-numeric: tabular-nums; }
+  /* phones and tablets: a control pad of icons in place of the keys */
+  #pad { display: none; }
+  body.touch #pad:not(.hidden) { display: block; }
+  body.touch #help { display: none; }
+  body.touch { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; overscroll-behavior: none; }
+  body.touch #hud { left: 50%; bottom: 8px; transform: translateX(-50%) scale(.82); transform-origin: 50% 100%; }
+  body.touch #sheet { transform: scale(.8); transform-origin: 100% 0; right: 8px; top: 8px; }
+  body.touch #clock { left: 8px; top: 8px; }
+  #pad button { position: absolute; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px; padding: 0; border: 1.5px solid rgba(232,234,236,.38); border-radius: 50%; background: rgba(16,18,20,.55); color: #e8eaec; font: 600 10px/1 system-ui, sans-serif; letter-spacing: .04em; text-transform: uppercase; touch-action: none; -webkit-tap-highlight-color: transparent; }
+  #pad button svg { width: 46%; height: 46%; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; pointer-events: none; }
+  #pad button.on { background: rgba(232,234,236,.30); border-color: #e8eaec; }
+  #pad .big { width: 86px; height: 86px; } #pad .mid { width: 62px; height: 62px; } #pad .sm { width: 44px; height: 44px; }
+  #pad .sm svg { width: 54%; height: 54%; }
+  #pad .go { border-color: rgba(120,200,130,.8); } #pad .stop { border-color: rgba(230,170,80,.85); } #pad .emg { border-color: #d0452f; color: #f08a70; }
+  #pad .lit { background: rgba(224,176,112,.34); border-color: #e0b070; }
   @media (max-width: 900px) { #menu { flex-direction: column; overflow-y: auto; } #trains, #panel { width: 100%; } #trains { flex-direction: row; flex-wrap: wrap; } #trains .train { width: 46%; } #mapwrap { min-height: 60vh; } }
 </style>
 </head>
 <body>
+<div id="stage">
 <canvas id="view"></canvas>
 <div id="hud">
   <div class="row"><span><b id="mph">0</b> mph</span><span id="state" class="dim"></span></div>
@@ -100,7 +117,23 @@
   <div id="mapwrap"><canvas id="map"></canvas></div>
 </div>
 <div id="err"></div>
-<script src="sound.js?v=0.2.0"></script>
-<script src="electroliner.js?v=0.2.0"></script>
+<div id="pad" class="hidden">
+  <!-- right hand: the controller. Power above brake, large; the emergency brake beside them -->
+  <button class="big go" data-key="KeyW" data-hold style="right:14px;bottom:112px" aria-label="Power"><svg viewBox="0 0 24 24"><path d="M12 19V5M5 12l7-7 7 7"/></svg>power</button>
+  <button class="big stop" data-key="KeyS" data-hold style="right:14px;bottom:14px" aria-label="Brake"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12l7 7 7-7"/></svg>brake</button>
+  <button class="mid emg" data-key="Space" style="right:112px;bottom:14px" aria-label="Emergency brake"><svg viewBox="0 0 24 24"><path d="M8 3h8l5 5v8l-5 5H8l-5-5V8z"/><path d="M12 7.5v5.5M12 16.5v.2"/></svg></button>
+  <!-- left hand: horn or whistle (held) and bell; above them the lesser things -->
+  <button class="mid" data-key="KeyH" data-hold style="left:14px;bottom:14px" aria-label="Horn or whistle"><svg viewBox="0 0 24 24"><path d="M3 10.5v3M3 12h6l9-5.5v11L9 12M9 12v5.5h2.6V13.6"/><path d="M21 9.5v5"/></svg></button>
+  <button class="mid" id="padbell" data-key="KeyG" style="left:86px;bottom:14px" aria-label="Bell"><svg viewBox="0 0 24 24"><path d="M6 17h12l-1.5-2.5V10a4.5 4.5 0 0 0-9 0v4.5z"/><path d="M10.5 20a1.6 1.6 0 0 0 3 0M12 3.5v2"/></svg></button>
+  <button class="sm" data-key="KeyC" style="left:14px;bottom:88px" aria-label="Camera"><svg viewBox="0 0 24 24"><path d="M3 8h4l1.5-2.5h7L17 8h4v11H3z"/><circle cx="12" cy="13" r="3.4"/></svg></button>
+  <button class="sm" data-key="KeyX" style="left:66px;bottom:88px" aria-label="Change ends"><svg viewBox="0 0 24 24"><path d="M4 8h14M14 4l4 4-4 4M20 16H6M10 12l-4 4 4 4"/></svg></button>
+  <button class="sm" data-key="KeyM" style="left:118px;bottom:88px" aria-label="Map"><svg viewBox="0 0 24 24"><path d="M3 6l6-2 6 2 6-2v14l-6 2-6-2-6 2zM9 4v14M15 6v14"/></svg></button>
+  <button class="sm" id="padsound" data-key="KeyQ" style="left:14px;bottom:140px" aria-label="Sound"><svg viewBox="0 0 24 24"><path d="M4 10v4h3l5 4V6l-5 4z"/><path d="M16 9.5a3.5 3.5 0 0 1 0 5"/></svg></button>
+  <button class="sm" data-key="KeyR" style="left:66px;bottom:140px" aria-label="Restart"><svg viewBox="0 0 24 24"><path d="M20 12a8 8 0 1 1-2.6-5.9M20 4v4.5h-4.5"/></svg></button>
+  <button class="sm" data-key="Escape" style="left:118px;bottom:140px" aria-label="Menu"><svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+</div>
+</div>
+<script src="sound.js?v=0.2.1"></script>
+<script src="electroliner.js?v=0.2.1"></script>
 </body>
 </html>

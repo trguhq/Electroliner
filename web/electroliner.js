@@ -26,6 +26,9 @@ const VQ = '?v=' + (new URL(document.currentScript.src).searchParams.get('v') ||
       // a lamp glows warm white, unless it is a red one (a tail marker)
       vec3 glow = aColor.g < aColor.r * 0.35 ? aColor.rgb * 1.25 : (aColor.rgb * 0.75 + 0.69) * vec3(1.0, 0.82, 0.55);
       // ... and a lamplit surface shows its own colour in that warm light, no brighter
+      // a window pane (a lamp of a dark colour) is a lit room seen through glass, not a bulb: dimmer, and by how much goes by
+      // the pane's own shade, which varies from window to window
+      if (max(aColor.r, max(aColor.g, aColor.b)) < 0.25 && aColor.g >= aColor.r * 0.35) glow *= 0.46 + 2.3 * aColor.r;
       if (surf) glow = (aColor.rgb * 1.25 + 0.10) * vec3(1.0, 0.86, 0.62);
       vColor = vec4(mix(lit, glow, lamp), aColor.a);
       vLamp = surf ? 0.0 : lamp;
@@ -444,7 +447,7 @@ const VQ = '?v=' + (new URL(document.currentScript.src).searchParams.get('v') ||
     refresh();
   };
   addEventListener('resize', drawMap);
-  const openMenu = (open) => { if (open) openRunMap(false); menu.open = open; $('menu').classList.toggle('hidden', !open); if (open) refresh(); };
+  const openMenu = (open) => { if (open) openRunMap(false); menu.open = open; $('menu').classList.toggle('hidden', !open); $('pad').classList.toggle('hidden', open); if (open) refresh(); };
   $('start').onclick = () => {
     const t = when();
     wasm.el_other_trains(menu.train ? 1 : 0); if (wasm.el_player_train) wasm.el_player_train(menu.train ? menu.train.tr.no : 0);
@@ -473,19 +476,51 @@ const VQ = '?v=' + (new URL(document.currentScript.src).searchParams.get('v') ||
     const k = KEYS[e.code]; if (k) { if (!e.repeat) wasm.el_key(k, 1); e.preventDefault(); }
   });
   addEventListener('keyup', (e) => { const k = KEYS[e.code]; if (k) wasm.el_key(k, 0); });
+  // ---- phones and tablets ----
+  // A control pad of icons stands in for the keys (each button sends its key, so everything else is as on a keyboard), a
+  // finger on the picture turns the view, and a phone held upright has the whole page turned on its side: the picture is
+  // always wider than it is tall, and the user turns the phone.
+  const touchy = matchMedia('(pointer: coarse)').matches || navigator.maxTouchPoints > 0;
+  const stage = $('stage'); let turned = false;
+  const layout = () => {
+    turned = touchy && innerHeight > innerWidth * 1.05;
+    stage.style.cssText = turned ? `inset:auto;left:0;top:0;width:${innerHeight}px;height:${innerWidth}px;transform-origin:0 0;transform:translateX(${innerWidth}px) rotate(90deg)` : '';
+  };
+  if (touchy) {
+    document.body.classList.add('touch'); layout();
+    addEventListener('resize', layout); addEventListener('orientationchange', () => setTimeout(layout, 250));
+    const send = (code, type) => dispatchEvent(new KeyboardEvent(type, { code, bubbles: true, cancelable: true }));
+    document.querySelectorAll('#pad [data-key]').forEach((b) => {
+      const code = b.dataset.key, hold = 'hold' in b.dataset;
+      b.addEventListener('pointerdown', (e) => { e.preventDefault(); try { b.setPointerCapture(e.pointerId); } catch (x) {} b.classList.add('on'); send(code, 'keydown'); if (!hold) send(code, 'keyup'); });
+      const up = () => { if (!b.classList.contains('on')) return; b.classList.remove('on'); if (hold) send(code, 'keyup'); };
+      b.addEventListener('pointerup', up); b.addEventListener('pointercancel', up); b.addEventListener('lostpointercapture', up);
+      b.addEventListener('contextmenu', (e) => e.preventDefault());
+    });
+    $('padbell').addEventListener('pointerdown', () => $('padbell').classList.toggle('lit'));
+    const soundLit = () => $('padsound').classList.toggle('lit', !!sound && sound.isOn()); soundLit();
+    $('padsound').addEventListener('pointerup', () => setTimeout(soundLit, 0));
+    // going full screen and asking for a level picture, where the browser allows either (it may not: the turn above covers that)
+    $('start').addEventListener('click', () => {
+      const el = document.documentElement, fs = el.requestFullscreen || el.webkitRequestFullscreen;
+      try { const pr = fs && fs.call(el); if (pr && pr.then) pr.then(() => screen.orientation && screen.orientation.lock && screen.orientation.lock('landscape').catch(() => {})).catch(() => {}); } catch (x) {}
+    });
+  }
   // free look: drag with the right button to turn the view; changing camera (C) or a right double-click looks ahead again
   const look = { yaw: 0, pitch: 0, drag: null };
   resetLook = () => { look.yaw = look.pitch = 0; };      // a new run starts looking ahead (the simulator resets its own camera in el_configure)
   canvas.addEventListener('contextmenu', (e) => e.preventDefault());
-  canvas.addEventListener('pointerdown', (e) => { if (e.button === 2) { look.drag = [e.clientX, e.clientY]; canvas.setPointerCapture(e.pointerId); } });
+  canvas.addEventListener('pointerdown', (e) => { if (e.button === 2 || e.pointerType === 'touch') { look.drag = [e.clientX, e.clientY]; canvas.setPointerCapture(e.pointerId); } });
   canvas.addEventListener('pointermove', (e) => {
     if (!look.drag) return;
-    look.yaw += (e.clientX - look.drag[0]) * 0.0035; look.pitch = Math.max(-1.45, Math.min(1.45, look.pitch - (e.clientY - look.drag[1]) * 0.0035));
+    let mx = e.clientX - look.drag[0], my = e.clientY - look.drag[1]; if (turned) [mx, my] = [my, -mx];       // (the page turned on its side: so is the finger's path)
+    look.yaw += mx * 0.0035; look.pitch = Math.max(-1.45, Math.min(1.45, look.pitch - my * 0.0035));
     look.drag = [e.clientX, e.clientY];
     wasm.el_look(look.yaw, look.pitch);
   });
-  canvas.addEventListener('pointerup', (e) => { if (e.button === 2) look.drag = null; });
-  canvas.addEventListener('dblclick', () => {});
+  canvas.addEventListener('pointerup', (e) => { if (e.button === 2 || e.pointerType === 'touch') look.drag = null; });
+  canvas.addEventListener('pointercancel', () => { look.drag = null; });
+  canvas.addEventListener('dblclick', () => { if (touchy) { look.yaw = look.pitch = 0; wasm.el_look(0, 0); } });       // two taps: look ahead again
   addEventListener('keydown', (e) => { if (e.code === 'KeyC' || e.code === 'KeyV') { look.yaw = look.pitch = 0; if (e.code === 'KeyV') wasm.el_look(0, 0); } });
 
   const CAMS = ['cab', 'behind', 'lineside', 'front', 'broadside', 'overhead', 'front seat', 'tavern-lounge'];
