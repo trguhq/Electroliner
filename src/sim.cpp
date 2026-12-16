@@ -1614,7 +1614,22 @@ void sim_draw(int w, int h) {
         for (int i = 0; i < TRAIN_TRUCKS - 1 && !g->coachCars && !g->ctaCars; i++) {
             Placement p = train_body_placement(t, rd, i);
             draw(v, g->meshes.interior[i], p, false, DRAW_INDOOR | DRAW_DIM);
-            if (i == 0) draw(v, g->meshes.cab, p, false, DRAW_DIM);
+            if (i == 0) { draw(v, g->meshes.cab, p, false, DRAW_DIM); draw(v, g->meshes.dials, p, false, DRAW_INDOOR | DRAW_DIM); }       // the dials have a lamp over them
+            if (i == 0) {      // the gauges' needles: amperes by the power taken, miles an hour, the air
+                double mph = m_abs(t.v) / 0.44704, pw = t.emergency ? 0 : m_max(t.lever, 0.0), br = t.emergency ? 1 : m_max(-t.lever, 0.0);
+                double amps = pw * 520 * m_min(1.0, 17.0 / m_max(m_abs(t.v), 17.0)) + (pw > 0.02 ? 40 : 0);      // ASSUMED scale: full series-parallel current to the base speed, falling away above it
+                const double DEG = PI / 180;
+                // each: which gauge, the angle from straight up (clockwise), which pointer
+                const double hand[5][3] = {{0, (-52 + 104 * m_min(amps, 640.0) / 600) * DEG, 2}, {1, (-135 + 270 * m_min(mph, 130.0) / 130) * DEG, 1},
+                                           {2, (-135 + 270 * 95.0 / 200) * DEG, 2}, {2, (-135 + 270 * (70.0 - 22 * br) / 200) * DEG, 0}, {3, (-135 + 270 * (55.0 * br) / 160) * DEG, 0}};
+                for (const double* h : hand) {
+                    V3 c, r, u; double rad; if (!train_cab_gauge((int)h[0], c, r, u, rad)) continue;
+                    V3 n = cross(r, u), d = u * m_cos(h[1]) + r * m_sin(h[1]), s2 = r * m_cos(h[1]) - u * m_sin(h[1]);
+                    auto W = [&](V3 q) { return p.x * q.x + p.y * q.y + p.z * q.z; };
+                    Placement np = {p.o + W(c + n * (h[2] == 2 ? 0.002 : 0.004)), W(s2) * rad, W(d) * rad, W(n) * rad};
+                    draw(v, g->meshes.needle[(int)h[2]], np, false, DRAW_INDOOR | DRAW_DIM);
+                }
+            }
         }
         for (int i = TRAIN_TRUCKS - 2; i >= 0 && !g->coachCars && !g->ctaCars; i--) {
             Placement p = train_body_placement(t, rd, i);

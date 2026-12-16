@@ -72,7 +72,7 @@ void train_step(Train& t, const RouteData& rd, double dt);
 // the track under the train, `behind` metres back from its front, facing the way it runs
 Frame train_frame(const Train& t, const RouteData& rd, double behind);
 
-struct TrainMeshes { Mesh body[TRAIN_TRUCKS - 1], bodyDown[TRAIN_TRUCKS - 1], interior[TRAIN_TRUCKS - 1], truck, gangway, cab, headGlow, tailGlow, pole; };   // the glows: round the headlight (first body), round the two red markers (last body)     // bodyDown: trolley poles hooked down
+struct TrainMeshes { Mesh body[TRAIN_TRUCKS - 1], bodyDown[TRAIN_TRUCKS - 1], interior[TRAIN_TRUCKS - 1], truck, gangway, cab, dials, needle[3], headGlow, tailGlow, pole; };   // the glows: round the headlight (first body), round the two red markers (last body)     // bodyDown: trolley poles hooked down
 const double TRAIN_POLE_LEN = 4.25;    // ASSUMED: from its base to the shoe, about 14 ft
 const double TRAIN_POLE_TIP = 6.3;     // height of a raised pole's shoe: the contact wire
 // the motorman's eye: metres right of the centre line, above the rail, behind the front
@@ -87,3 +87,7 @@ Placement train_body_placement(const Train& t, const RouteData& rd, int i);
 Placement train_truck_placement(const Train& t, const RouteData& rd, int i);
 Mesh train_pole_mesh(double L, Col c);
 bool train_pole(int i, V3& base, V3& rest, double& behind);
+
+// The cab's gauges (0 ammeter, 1 speedometer, 2 duplex air, 3 brake cylinder): its centre, the board's right and up, and
+// its dial's radius, in the front section's own coordinates. needle[]: a dark pointer, a white one, a red one.
+bool train_cab_gauge(int k, V3& c, V3& right, V3& up, double& r);

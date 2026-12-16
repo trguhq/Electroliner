@@ -101,16 +101,17 @@ window.ElSound = (() => {
     own.whine.set(GEAR * v + 8, 2, 0.25 + 1.1 * pw, (0.006 + 0.05 * pw) * roll * thin * (inside ? 0.3 : 1) * (kind === 2 ? 1.25 : 1));
     own.hum.set(6.1 * v + 34, 0.5, 1 + 3.5 * pw, (inside ? 0.6 : 1) * (0.095 * pw * clamp(v / 1.2 + 0.25, 0, 1) + 0.012 * roll));
     // wheels on rail: a rumble that rises with speed, and a hollow roar on a steel span
-    tgt(own.roll.flt.frequency, inside ? 70 + 3 * v : 80 + 5 * v); own.roll.flt.Q.value = 0.2; tgt(own.roll.g.gain, (inside ? 0.06 : 0.26) * Math.pow(v / 30, 1.25) * (1 + 0.9 * steel));      // (0.1.97: inside, a low murmur only)      // (0.1.96: a third of what it was, and duller: it drowned everything)
+    tgt(own.roll.flt.frequency, inside ? 110 + 5 * v : 80 + 5 * v); own.roll.flt.Q.value = 0.2; tgt(own.roll.g.gain, (inside ? 0.105 : 0.26) * Math.pow(v / 30, 1.25) * (1 + 0.9 * steel));      // (0.1.97: inside, a low murmur only)      // (0.1.96: a third of what it was, and duller: it drowned everything)
     tgt(own.deck.flt.frequency, 95 + 1.2 * v); tgt(own.deck.g.gain, steel * (inside ? 0.12 : 0.3) * clamp(v / 22, 0, 1));
     tgt(own.wind.g.gain, 0);                 // (no wind noise: a steady hiss, and unwanted)
-    // rail joints under the two trucks of the nearest car: axle, axle ... axle, axle
+    // rail joints under the truck beneath the listener: one knock a joint
     own.run += v * dt;
     if (own.run > RAIL) {
       own.run %= RAIL;
-      if (v > 0.6) { const g = (inside ? 0.26 : 0.24) * clamp(v / 7, 0.35, 1), wb      // (0.1.98: the clack of the joints is what should stand out)
-        = (kind === 0 ? 2.0 : 1.98) / v, tc = (kind === 2 ? 10.26 : 10.4) / v;
-        click(ownBus, g, now); click(ownBus, g * 0.9, now + wb); click(ownBus, g * 0.6, now + tc); click(ownBus, g * 0.55, now + tc + wb); }
+      // (0.2.2: one beat for each joint, as the joints come, and quieter: four knocks a rail ran together at speed.  The
+      // other axles are not heard apart: one knock, and only as often as the joints come.)
+      if (v > 0.6) { const g = 0.15 * clamp(v / 7, 0.35, 1) * (1 - 0.5 * clamp((v - 14) / 18, 0, 1));      // (softer again at full speed, where they come three a second)
+        click(ownBus, g, now); }
     }
     // brakes: air let into or out of the cylinders, shoes grinding on the wheels, and the squeal of the last few yards
     const dbr = Math.abs(br - own.brake) / Math.max(dt, 0.004); own.brake = br;

@@ -622,16 +622,49 @@ static void box(MeshBuilder& mb, V3 lo, V3 hi, Col c) {
     mb.quad(p[0], p[2], p[3], p[1], scale(c, 0.75));    // -z
 }
 
-// What the motorman sees of his own train: the windscreen surround, corner posts and
-// side windows as a dark outline, and the main items of the cab after the simplified
-// cab diagram in the CERA bulletin (controller to the left of the seat, brake stand
-// to the right, gauges above the windscreen). Drawn in place of the front section in
-// the cab view. Sizes and positions of the fittings are estimates.
+// What the motorman sees of his own train, after photographs of the cabs of 801 and 802 at the
+// Illinois Railway Museum supplied by the project owner: the lining and posts painted cream; over
+// the windscreen a board of four gauges (ammeter, speedometer to 130 mph, two air gauges) tilted
+// toward him, and beside it over the corner panel a black panel of five rotary snap switches with
+// fuse boxes above; a red-framed notice between them; switch boxes for the fan and the markers on
+// the post to his left; under the window the Westinghouse controller, a tall cream cabinet with
+// its handle and black knob, and to its right the brake valve, black, on a cream pedestal with its
+// pipes; a pedal casting on the floor by the door; a fan. Drawn in place of the front section in
+// the cab view. Positions and sizes are read off the photographs, not measured; the lettering on
+// the panels is left out.
 const double CAB_FLOOR = 1.25;
-static Mesh build_cab() {
-    MeshBuilder mb;
+// The gauges, for their needles (drawn by the simulator): centre, the board's own right and up, in the
+// front section's coordinates. 0 ammeter, 1 speedometer, 2 the duplex air gauge, 3 brake cylinder.
+static V3 GAUGE_C[4], GAUGE_R, GAUGE_U; static const double GAUGE_RAD = 0.078;
+bool train_cab_gauge(int k, V3& c, V3& right, V3& up, double& r) {
+    if (k < 0 || k > 3) return false;
+    c = GAUGE_C[k]; right = GAUGE_R; up = GAUGE_U; r = GAUGE_RAD; return true;
+}
+// a flat disc of n sides facing nrm, in the plane of (ax, ay)
+static void cab_disc(MeshBuilder& mb, V3 c, V3 ax, V3 ay, double r, Col col, int n = 16) {
+    V3 nrm = cross(ax, ay);
+    u32 v = mb.vert(c, nrm, col);
+    for (int j = 0; j <= n; j++) { double a = 2 * PI * j / n; mb.vert(c + ax * (r * m_cos(a)) + ay * (r * m_sin(a)), nrm, col); }
+    for (int j = 0; j < n; j++) mb.tri(v, v + 1 + (u32)j, v + 2 + (u32)j);
+}
+// a flat rectangle in that plane, from (u0, v0) to (u1, v1) about c
+static void cab_plate(MeshBuilder& mb, V3 c, V3 ax, V3 ay, double u0, double u1, double v0, double v1, Col col) {
+    mb.quad(c + ax * u0 + ay * v0, c + ax * u1 + ay * v0, c + ax * u1 + ay * v1, c + ax * u0 + ay * v1, col);
+}
+// The cab is glass on three sides: by day it is full of light from the sky, whichever way a surface faces. Each normal is
+// turned most of the way up, keeping a little of its own lean so that faces still tell apart. (Lit by its own facing, a
+// cream wall turned toward the motorman, away from the sun, came out near black.)
+static void cab_daylight(MeshBuilder& mb) {
+    for (int i = 0; i < mb.v.n; i++) {
+        V3 n = {mb.v[i].n[0], mb.v[i].n[1], mb.v[i].n[2]}; n = normalize(n * 0.38 + V3{0, 0.86, 0});
+        mb.v[i].n[0] = (float)n.x; mb.v[i].n[1] = (float)n.y; mb.v[i].n[2] = (float)n.z;
+    }
+}
+static Mesh build_cab(Mesh* dials) {
+    MeshBuilder mb, gb;          // gb: the dials' faces, which have a lamp over them after dark
     const double mid = (TRUCK_POS[0] + TRUCK_POS[1]) * 0.5;
-    Col trim = rgb(0.34, 0.40, 0.37), dark = rgb(0.16, 0.18, 0.18), panelc = rgb(0.42, 0.46, 0.43), brass = rgb(0.62, 0.52, 0.28);
+    const Col cream = rgb(0.80, 0.78, 0.66), creamLo = rgb(0.68, 0.66, 0.56), creamHi = rgb(0.86, 0.84, 0.73), dark = rgb(0.10, 0.10, 0.11), black = rgb(0.05, 0.05, 0.06);
+    const Col alu = rgb(0.72, 0.73, 0.74), white = rgb(0.90, 0.89, 0.84), porcelain = rgb(0.88, 0.86, 0.78), red = rgb(0.62, 0.12, 0.10), floorc = rgb(0.20, 0.19, 0.18);
     double out = -0.06;
     V3 hint = {0, 0, 1};
     auto F = [&](double u, double y) { return nose_pt(1, 0, mid, u, y, out); };
@@ -640,6 +673,7 @@ static Mesh build_cab() {
             for (int j = 0; j < 3; j++)
                 rect(mb, F, hint, u0 + (u1 - u0) * k / 10, u0 + (u1 - u0) * (k + 1) / 10, y0 + (y1 - y0) * j / 3, y0 + (y1 - y0) * (j + 1) / 3, c, blend);
     };
+    auto E = [&](double x, double y, double e) { return V3{x, y, e - mid}; };       // x to the right, y above the rail, e metres back from the nose
     // Round the nose from one side to the other (u runs to the train's left as seen from in front,
     // so the motorman's side is negative): the lining below and above the band of windows, and in
     // the band the posts: between the three flat panes, the corner posts, the door's stiles either
@@ -648,52 +682,191 @@ static Mesh build_cab() {
     for (int k = 0; k < 24; k++) {
         double u0 = -UE + 2 * UE * k / 24, u1 = -UE + 2 * UE * (k + 1) / 24;
         for (int j = 0; j < 3; j++) {
-            rect(mb, F, hint, u0, u1, CAB_FLOOR - 0.3 + (WIN_Y0 - CAB_FLOOR + 0.3) * j / 3, CAB_FLOOR - 0.3 + (WIN_Y0 - CAB_FLOOR + 0.3) * (j + 1) / 3, trim);
-            rect(mb, F, hint, u0, u1, WIN_Y1 + (3.35 - WIN_Y1) * j / 3, WIN_Y1 + (3.35 - WIN_Y1) * (j + 1) / 3, trim);
+            rect(mb, F, hint, u0, u1, CAB_FLOOR - 0.3 + (WIN_Y0 - CAB_FLOOR + 0.3) * j / 3, CAB_FLOOR - 0.3 + (WIN_Y0 - CAB_FLOOR + 0.3) * (j + 1) / 3, j == 2 ? cream : creamLo);
+            rect(mb, F, hint, u0, u1, WIN_Y1 + (3.35 - WIN_Y1) * j / 3, WIN_Y1 + (3.35 - WIN_Y1) * (j + 1) / 3, j == 0 ? cream : creamLo);
         }
     }
     const double post[8][2] = {{-UE, -uDd}, {-uDd, -uDc}, {-uDb, -uDa}, {-uDa, -0.98}, {-0.42, -0.34}, {0.34, 0.42}, {0.98, uW}, {uDd, UE}};
-    for (const double* q : post) strip(q[0], q[1], WIN_Y0, WIN_Y1, dark, false);
+    for (const double* q : post) strip(q[0], q[1], WIN_Y0, WIN_Y1, cream, false);
+    // a dark rubber round each of the motorman's panes, and the sill under them
+    out = -0.075;
+    const double rub[4] = {-0.98, -0.42, -0.34, 0.34};
+    for (double u : rub) strip(u - 0.012, u + 0.012, WIN_Y0, WIN_Y1, dark, false);
+    strip(-0.98, 0.34, WIN_Y0 - 0.025, WIN_Y0 + 0.004, creamHi, false); strip(-0.98, 0.34, WIN_Y1 - 0.004, WIN_Y1 + 0.02, creamLo, false);
+    out = -0.06;
     // from where the taper ends back to the first coach window
     for (int sd = -1; sd <= 1; sd += 2) {
         double x = sd * (HW - 0.07), z0 = 2.04 - mid, z1 = 2.34 - mid;
         V3 a = {x, WIN_Y0, z0}, b = {x, WIN_Y0, z1}, cc = {x, WIN_Y1, z1}, d = {x, WIN_Y1, z0};
-        if (sd > 0) mb.quad(b, a, d, cc, dark); else mb.quad(a, b, cc, d, dark);
+        if (sd > 0) mb.quad(b, a, d, cc, creamLo); else mb.quad(a, b, cc, d, creamLo);
     }
-    // the motorman sits on the right. Controller cabinet with its deadman handle:
-    double cz = 0.62 - mid;
-    box(mb, V3{0.22, CAB_FLOOR, cz}, V3{0.56, 1.98, cz + 0.36}, panelc);
-    stick(mb, V3{0.39, 1.98, cz + 0.18}, V3{0.39, 2.05, cz + 0.18}, 0.05, dark);
-    stick(mb, V3{0.39, 2.05, cz + 0.18}, V3{0.60, 2.07, cz + 0.34}, 0.035, dark);
-    cyl(mb, 2, cz + 0.32, cz + 0.38, 0.61, 2.07, 0.03, dark, dark, dark);
-    // engineer's brake valve on its pedestal, with the handle
-    Col cream = rgb(0.82, 0.80, 0.71), cloth = rgb(0.62, 0.52, 0.38);
-    cyl(mb, 2, cz + 0.18, cz + 0.36, 0.80, 1.62, 0.09, cream, cream, cream);
-    box(mb, V3{0.75, CAB_FLOOR, cz + 0.21}, V3{0.85, 1.62, cz + 0.33}, cream);
+    // the floor
+    mb.quad(E(0.20, CAB_FLOOR + 0.005, 0.50), E(1.25, CAB_FLOOR + 0.005, 0.50), E(1.25, CAB_FLOOR + 0.005, 1.95), E(0.20, CAB_FLOOR + 0.005, 1.95), floorc);
+
+    // ---- the controller: Westinghouse's cabinet, tall and narrow with a rounded top, under the left of the window ----
+    const double cx0 = 0.36, cx1 = 0.62, ce0 = 0.66, ce1 = 0.98, ctop = 2.02;
+    box(mb, E(cx0, CAB_FLOOR, ce0), E(cx1, ctop - 0.05, ce1), cream);
+    box(mb, E(cx0 + 0.02, ctop - 0.05, ce0 + 0.02), E(cx1 - 0.02, ctop, ce1 - 0.02), creamHi);       // the cap
+    box(mb, E(cx0 + 0.05, 1.56, ce1), E(cx1 - 0.05, 1.63, ce1 + 0.006), alu);                          // the maker's plate, on the side toward the seat
+    cyl(mb, 2, ce0 + 0.07 - mid, ce0 + 0.13 - mid, cx0 + 0.07, ctop + 0.015, 0.022, dark, dark, dark);   // the reverser's key socket
+    // its handle: a cast arm on a boss at the cap's middle, reaching back and to the right, with a black ball for the hand
+    V3 boss = E((cx0 + cx1) / 2, ctop, (ce0 + ce1) / 2 - 0.02), grip = E(cx1 + 0.10, ctop + 0.085, ce1 + 0.02);
+    box(mb, boss + V3{-0.045, 0, -0.045}, boss + V3{0.045, 0.05, 0.045}, creamHi);
+    stick(mb, boss + V3{0, 0.05, 0}, grip + V3{0, -0.025, 0}, 0.045, creamHi);
+    stick(mb, grip + V3{0, -0.04, 0}, grip + V3{0, 0.03, 0}, 0.022, dark);
+    box(mb, grip + V3{-0.028, 0.025, -0.028}, grip + V3{0.028, 0.08, 0.028}, black);                  // the knob
+    // ---- the brake valve: black, on a cream pedestal, pipes down to the floor ----
+    const double bx = 0.83, be = 0.80;
+    stick(mb, E(bx, CAB_FLOOR, be), E(bx, 1.84, be), 0.12, cream);
+    box(mb, E(bx - 0.09, 1.84, be - 0.09), E(bx + 0.09, 1.90, be + 0.09), cream);                      // the pipe bracket
+    box(mb, E(bx - 0.085, 1.90, be - 0.10), E(bx + 0.085, 2.02, be + 0.07), black);                    // the valve
+    box(mb, E(bx + 0.085, 1.93, be - 0.06), E(bx + 0.17, 2.00, be + 0.02), black);                     // its side portion
+    stick(mb, E(bx, 2.02, be - 0.01), E(bx, 2.10, be - 0.01), 0.07, black);                           // the handle's socket (the handle is the motorman's own, and off)
+    box(mb, E(bx - 0.045, 2.10, be - 0.055), E(bx + 0.045, 2.125, be + 0.035), black);
+    stick(mb, E(bx - 0.07, CAB_FLOOR, be + 0.05), E(bx - 0.07, 1.86, be + 0.05), 0.035, cream);       // pipes
+    stick(mb, E(bx + 0.06, CAB_FLOOR, be + 0.07), E(bx + 0.06, 1.86, be + 0.07), 0.03, cream);
+    stick(mb, E(bx + 0.06, 1.70, be + 0.07), E(bx + 0.20, 1.78, be - 0.05), 0.03, cream);
+    // ---- by the door: the pedal casting on the floor, and the grab handle on the panel's edge ----
+    box(mb, E(1.00, CAB_FLOOR, 0.80), E(1.17, 1.62, 1.04), cream);
+    mb.quad(E(0.99, 1.30, 1.05), E(1.16, 1.30, 1.05), E(1.16, 1.56, 1.14), E(0.99, 1.56, 1.14), creamHi);   // the pedal
+    stick(mb, E(1.20, 1.55, 1.20), E(1.20, 2.05, 1.20), 0.022, creamHi);
+    stick(mb, E(1.20, 1.55, 1.20), E(1.235, 1.55, 1.20), 0.02, creamHi); stick(mb, E(1.20, 2.05, 1.20), E(1.235, 2.05, 1.20), 0.02, creamHi);
     // the motorman's seat (photographs of 801): a round cloth cushion on a post, a small padded back
+    const Col cloth = rgb(0.62, 0.52, 0.38);
     double sz = 1.62 - mid;
-    box(mb, V3{0.66, CAB_FLOOR, sz - 0.04}, V3{0.74, 1.72, sz + 0.04}, dark);
+    box(mb, V3{0.66, CAB_FLOOR, sz - 0.04}, V3{0.74, 1.72, sz + 0.04}, creamLo);
     box(mb, V3{0.49, 1.72, sz - 0.22}, V3{0.91, 1.82, sz + 0.22}, cloth);
     box(mb, V3{0.51, 1.96, sz + 0.20}, V3{0.89, 2.30, sz + 0.28}, cloth);
-    stick(mb, V3{0.70, 1.74, sz + 0.20}, V3{0.70, 2.00, sz + 0.25}, 0.04, dark);
-    stick(mb, V3{0.80, 1.74, cz + 0.27}, V3{0.62, 1.77, cz + 0.44}, 0.03, brass);
-    // gauge panel above the windscreen: ammeter, speedometer, two air gauges
-    out = -0.10;
-    strip(-0.92, -0.30, 2.66, 3.12, rgb(0.78, 0.77, 0.70), false);          // u runs to the train's left, so the motorman's side is negative
-    strip(-1.16, -0.96, 2.62, 3.14, rgb(0.10, 0.10, 0.11), false);          // the black switch panel beside the gauges: fuses above, six rotary switches below
-    for (int k = 0; k < 6; k++) {
-        V3 c = nose_pt(1, 0, mid, -1.00 - (k % 3) * 0.055, 2.70 + (k / 3) * 0.13, -0.135); V3 n = {0, 0, 1};
-        u32 v = mb.vert(c, n, rgb(0.86, 0.84, 0.76));
-        for (int j = 0; j <= 10; j++) { double a = 2 * PI * j / 10; mb.vert(c + V3{0.036 * m_cos(a), 0.036 * m_sin(a), 0}, n, rgb(0.86, 0.84, 0.76)); }
-        for (int j = 0; j < 10; j++) mb.tri(v, v + 1 + (u32)j, v + 2 + (u32)j);
+    stick(mb, V3{0.70, 1.74, sz + 0.20}, V3{0.70, 2.00, sz + 0.25}, 0.04, creamLo);
+
+    // ---- over the windscreen: the gauge board, tilted down toward the motorman's eye ----
+    V3 eye = E(CAB_EYE_X, CAB_EYE_Y, CAB_EYE_D);
+    auto N = [&](double x, double y, double in) { return nose_pt(1, 0, mid, -x, y, -in); };       // a point `in` metres inside the lining, x to the right (the front leans back above the windows, so what hangs there hangs from the lining)
+    // The header over the windscreen leans back with the front, from the window's top up to the ceiling (the interior model
+    // has it, in the deep shade it keeps the compartment in): here it is in the cab's own cream, with the ceiling behind it,
+    // and the gauge board and the switch panel are mounted on it, as they are.
+    const double HE0 = 0.80, HE1 = 1.31, HY0 = WIN_Y1, HY1 = 3.31;
+    V3 hA = E(-0.218, HY0, HE0), hB = E(0.86, HY0, HE0), hC = E(1.10, HY1, HE1), hD = E(0.26, HY1, HE1);
+    V3 gn = normalize(cross(hB - hA, hD - hA)); if (gn.z < 0) gn = gn * -1.0;                    // toward the motorman, and down
+    V3 gr = normalize(cross(V3{0, 1, 0}, gn)), gu = cross(gn, gr);
+    { V3 o = gn * 0.02; mb.quad(hA + o, hB + o, hC + o, hD + o, cream);
+      V3 hE = E(1.27, HY0, HE0 + 0.10), hF = E(1.27, HY1, HE1); mb.quad(hB + o, hE + o, hF + o, hC + o, creamLo);      // its cheek over the corner panel and the door
+      mb.quad(E(0.26, HY1 - 0.02, HE1), E(1.27, HY1 - 0.02, HE1), E(1.27, HY1 - 0.02, 1.90), E(0.26, HY1 - 0.02, 1.90), creamLo); }      // the ceiling
+    // The interior model keeps the compartment's own walls in deep shade (it is drawn by the car's lamps, and the cab has
+    // none burning): here they are again in the cab's cream, just inside those faces, in the daylight the rest of the cab has.
+    {
+        const V3 ctr = E(0.75, 2.3, 1.5);
+        auto cover = [&](V3 a, V3 b, V3 c, V3 d, Col col) {
+            V3 n = normalize(cross(b - a, c - a) + cross(c - a, d - a));
+            if (dot(n, ctr - a) < 0) { V3 t = b; b = d; d = t; n = n * -1.0; }
+            V3 o = n * 0.03; mb.quad(a + o, b + o, c + o, d + o, col);
+        };
+        const double en[5] = {0.55, 0.68, 0.95, 1.31, 1.90}, wn[5] = {0.64, 0.78, 0.96, 1.10, 1.255}, CY = 3.31, PX = 0.26, G0 = 2.05, G1 = 2.75;
+        cover(E(-0.38, CAB_FLOOR, en[0]), E(wn[0], CAB_FLOOR, en[0]), E(wn[0], WIN_Y0, en[0]), E(-0.38, WIN_Y0, en[0]), creamLo);      // under the windscreen
+        for (int k = 0; k < 4; k++)                                                                                                // below the side windows, and the door's lower panel
+            cover(E(wn[k], CAB_FLOOR, en[k]), E(wn[k + 1], CAB_FLOOR, en[k + 1]), E(wn[k + 1], WIN_Y0, en[k + 1]), E(wn[k], WIN_Y0, en[k]), creamLo);
+        cover(E(wn[3], WIN_Y1, en[3]), E(wn[4], WIN_Y1, en[4]), E(wn[4], CY, en[4]), E(wn[3], CY, en[3]), cream);                  // over the door
+        cover(E(0.86, WIN_Y1, 0.80), E(wn[3], WIN_Y1, 1.31), E(wn[3], CY, 1.31), E(wn[3], CY, 1.31), creamLo);                     // the header's cheek
+        cover(E(PX, CAB_FLOOR, 1.90), E(wn[4], CAB_FLOOR, 1.90), E(wn[4], CY, 1.90), E(PX, CY, 1.90), creamLo);                      // the partition behind the seat
+        cover(E(PX, CAB_FLOOR, 1.31), E(PX, CAB_FLOOR, 1.90), E(PX, G0, 1.90), E(PX, G0, 1.31), creamLo);                            // the compartment's door, below its glass
+        cover(E(PX, G1, 1.31), E(PX, G1, 1.90), E(PX, CY, 1.90), E(PX, CY, 1.31), cream);                                          // and above it
+        const double de[4] = {0.55, 0.68, 0.80, 1.31}, dx[4] = {-0.38, -0.33, -0.2176, 0.26};                                      // the glazed partition running forward to the post
+        for (int k = 0; k < 3; k++) cover(E(dx[k], CAB_FLOOR, de[k]), E(dx[k + 1], CAB_FLOOR, de[k + 1]), E(dx[k + 1], G0, de[k + 1]), E(dx[k], G0, de[k]), creamLo);
+        cover(E(dx[2], WIN_Y1, de[2]), E(PX, G1, 1.31), E(PX, CY, 1.31), E(PX, CY, 1.31), cream);                                  // its top, up under the header
+    }
+    auto onHeader = [&](double x, double y) { return E(x, y, HE0 + (y - HY0) / (HY1 - HY0) * (HE1 - HE0)) + gn * 0.035; };
+    V3 gc = onHeader(0.585, 2.865);                                                          // the board's middle
+    GAUGE_R = gr; GAUGE_U = gu;
+    const double bw = 0.215, bh = 0.205, cut = 0.05;
+    {   // the plate, corners rounded off: an octagon
+        V3 n = gn; u32 v = mb.vert(gc, n, cream);
+        const double oc[8][2] = {{-bw + cut, -bh}, {bw - cut, -bh}, {bw, -bh + cut}, {bw, bh - cut}, {bw - cut, bh}, {-bw + cut, bh}, {-bw, bh - cut}, {-bw, -bh + cut}};
+        for (int k = 0; k <= 8; k++) mb.vert(gc + gr * oc[k % 8][0] + gu * oc[k % 8][1], n, k < 2 || k > 6 ? creamLo : cream);
+        for (int k = 0; k < 8; k++) mb.tri(v, v + 1 + (u32)k, v + 2 + (u32)k);
     }
     for (int k = 0; k < 4; k++) {
-        V3 c = nose_pt(1, 0, mid, -0.47 - (k & 1) * 0.28, 2.78 + (k >> 1) * 0.22, -0.13);
-        const int S = 12; V3 n = {0, 0, 1};
-        u32 v = mb.vert(c, n, rgb(0.86, 0.86, 0.80));
-        for (int j = 0; j <= S; j++) { double a = 2 * PI * j / S; mb.vert(c + V3{0.085 * m_cos(a), 0.085 * m_sin(a), 0}, n, rgb(0.86, 0.86, 0.80)); }
-        for (int j = 0; j < S; j++) mb.tri(v, v + 1 + (u32)j, v + 2 + (u32)j);
+        V3 c = gc + gr * ((k & 1) ? 0.107 : -0.107) + gu * ((k >> 1) ? -0.100 : 0.102) + gn * 0.004;
+        GAUGE_C[k] = c + gn * 0.006;
+        bool speedo = k == 1;
+        cab_disc(mb, c, gr, gu, GAUGE_RAD + 0.016, alu, 20);                                   // the bezel
+        cab_disc(gb, c + gn * 0.002, gr, gu, GAUGE_RAD, speedo ? rgb(0.07, 0.07, 0.08) : white, 20);
+        // the graduations: a ring of marks round the dial (the ammeter's along its upper arc only)
+        int marks = k == 0 ? 7 : speedo ? 14 : 11; double a0 = k == 0 ? -0.90 : -2.36, a1 = k == 0 ? 0.90 : 2.36;
+        for (int q = 0; q < marks; q++) {
+            double a = a0 + (a1 - a0) * q / (marks - 1); V3 d = gu * m_cos(a) + gr * m_sin(a), t = gr * m_cos(a) - gu * m_sin(a);
+            double r0 = GAUGE_RAD * (q % 2 ? 0.80 : 0.72), r1 = GAUGE_RAD * 0.93, w = q % 2 ? 0.0022 : 0.0036;
+            V3 o = c + gn * 0.003; Col mc = speedo ? white : dark;
+            gb.quad(o + d * r0 - t * w, o + d * r0 + t * w, o + d * r1 + t * w, o + d * r1 - t * w, mc);
+        }
+        if (k == 0) { cab_disc(gb, c - gu * (GAUGE_RAD * 0.52) + gn * 0.003, gr, gu, GAUGE_RAD * 0.36, dark, 12); cab_disc(gb, c - gu * (GAUGE_RAD * 0.52) + gn * 0.004, gr, gu, GAUGE_RAD * 0.12, alu, 8); }   // the ammeter's movement, behind its black cover
+        else cab_disc(gb, c + gn * 0.0035, gr, gu, GAUGE_RAD * 0.13, speedo ? rgb(0.25, 0.25, 0.26) : dark, 10);           // the hub
     }
+    // ---- beside it, over the corner panel: the black panel of five rotary snap switches, fuse boxes above ----
+    V3 sc = onHeader(1.04, 2.83) + gn * 0.05;
+    V3 sn = gn, sr = gr, su = gu;
+    cab_plate(mb, sc, sr, su, -0.165, 0.165, -0.155, 0.125, black);
+    box(mb, sc - sr * 0.165 - su * 0.155 - sn * 0.05, sc + sr * 0.165 + su * 0.125 - sn * 0.002, rgb(0.08, 0.08, 0.09));
+    const double sw[5][2] = {{-0.105, 0.045}, {0, 0.045}, {0.105, 0.045}, {-0.085, -0.080}, {0.085, -0.080}};
+    for (int k = 0; k < 5; k++) {
+        V3 c = sc + sr * sw[k][0] + su * sw[k][1] + sn * 0.004;
+        cab_disc(mb, c, sr, su, 0.047, k == 3 ? rgb(0.62, 0.56, 0.42) : porcelain, 16);          // the base (one is of brass)
+        cab_disc(mb, c + sn * 0.012, sr, su, 0.030, k == 3 ? rgb(0.52, 0.46, 0.34) : rgb(0.80, 0.78, 0.70), 12);
+        double a = (k * 37 % 5) * 0.31 - 0.5; V3 d = su * m_cos(a) + sr * m_sin(a), t = sr * m_cos(a) - su * m_sin(a);      // the wing knob, each left as it was last turned
+        V3 o = c + sn * 0.026;
+        mb.quad(o - d * 0.026 - t * 0.008, o - d * 0.026 + t * 0.008, o + d * 0.026 + t * 0.008, o + d * 0.026 - t * 0.008, k == 3 ? white : porcelain);
+        box(mb, o - sr * 0.008 - su * 0.008 - sn * 0.014, o + sr * 0.008 + su * 0.008, rgb(0.74, 0.72, 0.64));
+    }
+    cab_disc(mb, sc - su * 0.082 + sn * 0.004, sr, su * 1.5, 0.017, rgb(0.16, 0.16, 0.17), 10);    // the signal lamp between the lower two
+    cab_disc(mb, sc - su * 0.082 + sn * 0.006, sr, su, 0.008, rgb(0.05, 0.05, 0.05), 8);
+    // the fuse boxes over the switches, and a glass fuse in its clips on top
+    V3 fb = sc + su * 0.205 - sn * 0.02;
+    box(mb, fb - sr * 0.16 - su * 0.065 - sn * 0.03, fb - sr * 0.01 + su * 0.065 + sn * 0.03, rgb(0.07, 0.07, 0.08));
+    box(mb, fb + sr * 0.01 - su * 0.065 - sn * 0.03, fb + sr * 0.165 + su * 0.065 + sn * 0.03, rgb(0.09, 0.09, 0.10));
+    box(mb, fb - sr * 0.165 + su * 0.085 - sn * 0.03, fb + sr * 0.165 + su * 0.165 + sn * 0.04, rgb(0.07, 0.07, 0.08));
+    stick(mb, fb - sr * 0.11 + su * 0.20 + sn * 0.0, fb + sr * 0.11 + su * 0.20 + sn * 0.0, 0.028, rgb(0.30, 0.24, 0.55));
+    const double clip[2] = {-0.12, 0.12};
+    for (double q : clip) box(mb, fb + sr * (q - 0.012) + su * 0.165 - sn * 0.02, fb + sr * (q + 0.012) + su * 0.215 + sn * 0.02, rgb(0.55, 0.45, 0.22));
+    // the yellow-labelled box over the gauge board (the train telephone's), with its conduit
+    V3 tb = gc + gu * 0.31;
+    box(mb, tb - gr * 0.13 - gu * 0.075 - gn * 0.03, tb + gr * 0.13 + gu * 0.075 + gn * 0.03, rgb(0.08, 0.08, 0.09));
+    cab_plate(mb, tb + gn * 0.032, gr, gu, -0.10, 0.10, -0.055, 0.055, rgb(0.80, 0.68, 0.16));
+    cab_plate(mb, tb + gn * 0.034, gr, gu, -0.09, 0.09, -0.018, -0.004, rgb(0.86, 0.84, 0.78));
+    stick(mb, tb - gr * 0.13, tb - gr * 0.40 + gu * 0.02, 0.035, creamLo);
+    // the red-framed notice between the two
+    V3 nc = gc + gr * 0.30 - gu * 0.19 - gn * 0.01;
+    cab_plate(mb, nc, gr, gu, -0.075, 0.075, -0.07, 0.07, red); cab_plate(mb, nc + gn * 0.003, gr, gu, -0.058, 0.058, -0.053, 0.053, rgb(0.78, 0.68, 0.48));
+    // conduit along the header over the window, and down the post
+    for (int k = 0; k < 6; k++) stick(mb, N(0.30 + 0.12 * k, WIN_Y1 + 0.05, 0.075), N(0.30 + 0.12 * (k + 1), WIN_Y1 + 0.05, 0.075), 0.03, creamLo);
+    stick(mb, N(0.345, WIN_Y1 + 0.05, 0.075), N(0.345, 2.02, 0.075), 0.022, creamLo);
+    // ---- on the post to his left: the boxes for the fan's switch and the markers', a small meter below; and the fan ----
+    for (int k = 0; k < 2; k++) {
+        V3 o = N(0.38, 2.47 - 0.15 * k, 0.07);
+        box(mb, o + V3{-0.055, -0.04, 0}, o + V3{0.055, 0.04, 0.05}, creamHi);
+        box(mb, o + V3{-0.006, -0.02, 0.05}, o + V3{0.006, 0.012, 0.068}, alu);                        // its toggle
+        mb.quad(o + V3{-0.04, 0.012, 0.051}, o + V3{0.04, 0.012, 0.051}, o + V3{0.04, 0.03, 0.051}, o + V3{-0.04, 0.03, 0.051}, dark);   // the name on it, as a dark bar
+    }
+    { V3 o = N(0.365, 2.125, 0.07); box(mb, o + V3{-0.055, -0.045, 0}, o + V3{0.055, 0.045, 0.06}, creamHi);
+      mb.quad(o + V3{-0.04, -0.03, 0.061}, o + V3{0.04, -0.03, 0.061}, o + V3{0.04, 0.03, 0.061}, o + V3{-0.04, 0.03, 0.061}, white); }
+    {   // the fan, in its wire guard, on a bracket at the left of the cab by the centre pane
+        V3 fc = N(0.10, 2.30, 0.30), fnn = normalize(eye - fc), fr = normalize(cross(V3{0, 1, 0}, fnn)), fu = cross(fnn, fr);
+        for (int k = 0; k < 14; k++) { double a0 = 2 * PI * k / 14, a1 = 2 * PI * (k + 1) / 14; stick(mb, fc + fr * (0.13 * m_cos(a0)) + fu * (0.13 * m_sin(a0)), fc + fr * (0.13 * m_cos(a1)) + fu * (0.13 * m_sin(a1)), 0.008, dark); }
+        for (int k = 0; k < 8; k++) { double a = 2 * PI * k / 8; stick(mb, fc + fnn * 0.03, fc + fr * (0.13 * m_cos(a)) + fu * (0.13 * m_sin(a)), 0.004, dark); }
+        for (int k = 0; k < 4; k++) { double a = 2 * PI * k / 4 + 0.4; V3 d = fr * m_cos(a) + fu * m_sin(a), t = fu * m_cos(a) - fr * m_sin(a); mb.quad(fc - fnn * 0.01, fc + d * 0.10 - t * 0.035 - fnn * 0.02, fc + d * 0.115, fc + d * 0.10 + t * 0.035, rgb(0.14, 0.14, 0.15)); }
+        cab_disc(mb, fc + fnn * 0.032, fr, fu, 0.03, rgb(0.55, 0.47, 0.25), 10);
+        stick(mb, fc - fnn * 0.02, fc - fnn * 0.10 - fu * 0.10, 0.03, dark); stick(mb, fc - fnn * 0.10 - fu * 0.10, N(0.10, 2.02, 0.10), 0.025, dark);
+    }
+    // a fire extinguisher on the floor at the left, as in the photographs
+    stick(mb, E(0.30, CAB_FLOOR, 1.30), E(0.30, 1.70, 1.30), 0.10, rgb(0.55, 0.10, 0.08));
+    stick(mb, E(0.30, 1.70, 1.30), E(0.30, 1.78, 1.30), 0.04, alu);
+    cab_daylight(mb); cab_daylight(gb);
+    *dials = gb.finish();
+    return mb.finish();
+}
+// a gauge's needle: a thin pointer of length 1 up its own y from a short tail, to be scaled by the gauge's radius
+static Mesh build_needle(Col c) {
+    MeshBuilder mb;
+    mb.quad(V3{-0.045, -0.22, 0}, V3{0.045, -0.22, 0}, V3{0.012, 0.86, 0}, V3{-0.012, 0.86, 0}, c);
+    cab_daylight(mb);
     return mb.finish();
 }
 
@@ -1030,7 +1203,8 @@ void train_build(TrainMeshes& m) {
     }
     m.pole = train_pole_mesh(TRAIN_POLE_LEN, IRON);
     for (int i = 0; i < TRAIN_TRUCKS - 1; i++) { m.body[i] = build_body(i, true); m.bodyDown[i] = build_body(i, false); m.interior[i] = build_interior(i); }
-    m.cab = build_cab();
+    m.cab = build_cab(&m.dials);
+    m.needle[0] = build_needle(rgb(0.06, 0.06, 0.07)); m.needle[1] = build_needle(rgb(0.92, 0.92, 0.88)); m.needle[2] = build_needle(rgb(0.72, 0.10, 0.08));
     // a truck: 28 in wheels on a 7 ft 1 in wheelbase, outside frames, motors between the axles
     MeshBuilder mb;
     Col steel = rgb(0.30, 0.30, 0.31), tyre = rgb(0.42, 0.42, 0.44);

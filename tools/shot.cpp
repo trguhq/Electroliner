@@ -595,6 +595,23 @@ int main(int argc, char** argv) {
         }
         return 0;
     }
+    if (getenv("CABVIEW")) {     /* the motorman's view, turned: "name,at,yaw,pitch,mph,lever;..." (degrees right and up; the speed and the controller's place it is shown at) */
+        const char* q = getenv("CABVIEW");
+        while (*q) {
+            char name[64]; double v[5]; int used = 0;
+            if (sscanf(q, "%63[^,],%lf,%lf,%lf,%lf,%lf%n", name, v, v + 1, v + 2, v + 3, v + 4, &used) < 6) break;
+            sim_other_trains(false); sim_consist(0); sim_consist_cta(0);
+            sim_configure(0, 3, 1950, 157, (getenv("SPOTS_HOUR") ? atof(getenv("SPOTS_HOUR")) : 10) * 3600, 1);
+            s.train.s = v[0]; s.train.dir = 1; s.camCustom = false; s.camera = CAM_CAB; world_update(s.world, v[0], 0);
+            sim_step(0.001); s.train.v = v[3] * 0.44704; s.train.lever = v[4]; sim_look(v[1] * 3.14159265 / 180, v[2] * 3.14159265 / 180);
+            sim_draw(W, H);
+            char path[512]; snprintf(path, sizeof path, "%s/%s.png", dir, name);
+            if (!png_write(path, soft_pixels(), W, H)) return 1;
+            printf("%s\n", path);
+            q += used; if (*q == ';') q++;
+        }
+        return 0;
+    }
     if (getenv("SPOTS")) {       /* free views named at run time: "name,at,camS,camR,camH,lookS,lookR,lookH;..." (the train is hidden by standing it 400 m back unless SPOTS_TRAIN is set) */
         const char* q = getenv("SPOTS");
         while (*q) {

@@ -1867,3 +1867,16 @@ Generator: `tools/nsl_branches.py`, called by `tools/build_branches.py`.
   dark colour) is now 0.46 + 2.3 x red of what a bulb is, and each pane's shade varies: about
   three-quarters of the old brightness on average, one window in seven much dimmer.
 - **Road vehicles** tilt to the slope of the street under them.
+
+## The Electroliner's cab, and the joints (0.2.2)
+
+- **Cab.** Rebuilt from photographs of the cabs of 801 and 802 (not committed): cream lining, the controller cabinet with
+  its handle, the brake valve on its pedestal, the fan in its guard, the boxes and meter on the centre post, the gauge
+  board and the black switch panel on the header over the windscreen, fuse boxes, the telephone's box, the red notice,
+  seat and extinguisher. Lettering is left out. The interior model keeps the compartment in deep shade for the car's
+  lamps; the cab model lays cream faces just inside those walls, lit by the day only, so the cab is still dark at night.
+- **Dials.** The four dials work: amperes (ASSUMED scale: about 520 A at full power, falling above 17 m/s), miles an
+  hour (0 to 130, a mark every 10), the duplex air gauge (main reservoir and brake pipe) and the brake cylinder
+  (pressures ASSUMED, they follow the brake handle). The dials' faces are drawn with the car's lamps after dark.
+- **Rail joints.** One knock for each 39 ft rail, as the joints come (it was four: two trucks of two axles), quieter,
+  and half as loud again at full speed. A little of the rolling rumble is back inside the train (low-passed; no hiss).
