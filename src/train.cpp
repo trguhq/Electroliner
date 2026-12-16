@@ -847,13 +847,13 @@ static Mesh build_cab(Mesh* dials) {
     }
     { V3 o = N(0.365, 2.125, 0.07); box(mb, o + V3{-0.055, -0.045, 0}, o + V3{0.055, 0.045, 0.06}, creamHi);
       mb.quad(o + V3{-0.04, -0.03, 0.061}, o + V3{0.04, -0.03, 0.061}, o + V3{0.04, 0.03, 0.061}, o + V3{-0.04, 0.03, 0.061}, white); }
-    {   // the fan, in its wire guard, on a bracket at the left of the cab below the centre pane, 0.35 m clear of the wall under the windscreen (0.2.3: it stood in the glass; 0.2.4: in that wall)
-        V3 fc = E(0.06, 1.87, 0.90), fnn = normalize(eye - fc), fr = normalize(cross(V3{0, 1, 0}, fnn)), fu = cross(fnn, fr);
+    {   // the fan, in its wire guard, on a bracket at the left of the cab below the centre pane, 0.35 m clear of the wall under the windscreen (0.2.3: it stood in the glass; 0.2.4: in that wall; 0.2.21: 7 cm to the right, its guard's left edge stood in the glazed partition)
+        V3 fc = E(0.13, 1.87, 0.90), fnn = normalize(eye - fc), fr = normalize(cross(V3{0, 1, 0}, fnn)), fu = cross(fnn, fr);
         for (int k = 0; k < 14; k++) { double a0 = 2 * PI * k / 14, a1 = 2 * PI * (k + 1) / 14; stick(mb, fc + fr * (0.13 * m_cos(a0)) + fu * (0.13 * m_sin(a0)), fc + fr * (0.13 * m_cos(a1)) + fu * (0.13 * m_sin(a1)), 0.008, dark); }
         for (int k = 0; k < 8; k++) { double a = 2 * PI * k / 8; stick(mb, fc + fnn * 0.03, fc + fr * (0.13 * m_cos(a)) + fu * (0.13 * m_sin(a)), 0.004, dark); }
         for (int k = 0; k < 4; k++) { double a = 2 * PI * k / 4 + 0.4; V3 d = fr * m_cos(a) + fu * m_sin(a), t = fu * m_cos(a) - fr * m_sin(a); mb.quad(fc - fnn * 0.01, fc + d * 0.10 - t * 0.035 - fnn * 0.02, fc + d * 0.115, fc + d * 0.10 + t * 0.035, rgb(0.14, 0.14, 0.15)); }
         cab_disc(mb, fc + fnn * 0.032, fr, fu, 0.03, rgb(0.55, 0.47, 0.25), 10);
-        stick(mb, fc - fnn * 0.02, fc - fnn * 0.10 - fu * 0.10, 0.03, dark); stick(mb, fc - fnn * 0.10 - fu * 0.10, E(0.06, 1.70, 0.60), 0.025, dark);
+        stick(mb, fc - fnn * 0.02, fc - fnn * 0.10 - fu * 0.10, 0.03, dark); stick(mb, fc - fnn * 0.10 - fu * 0.10, E(0.13, 1.70, 0.60), 0.025, dark);
     }
     // a fire extinguisher on the floor at the left, as in the photographs
     stick(mb, E(0.30, CAB_FLOOR, 1.30), E(0.30, 1.70, 1.30), 0.10, rgb(0.55, 0.10, 0.08));

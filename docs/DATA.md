@@ -2219,3 +2219,19 @@ platform's end out of the cross street; traffic on the longer street (South 5th)
   coming through at 6 and 8 m/s, nothing within 120 m of the line stood longer than a red light lasts. The owner
   said to leave it if it was not obvious.
 - **Checks.** Quick tests; renders of the terminal from both ways and of the viaduct's south end. Not driven by hand.
+
+## The Electroliner's cab fan; the gears' note heard from outside (0.2.21)
+
+- Moved 7 cm to the right (to 0.13 m from the cab's centre line, at the same height and distance back): the left edge
+  of its guard stood in the glazed partition at the motorman's left. It now stands clear of the partition and of the
+  controller stand. Checked in two cab renders.
+- **A high note outside the train that is not there inside.** It was the gears' tone (`motorVoice` in `web/sound.js`):
+  from outside it was let through up to 2.4 kHz (560 Hz inside) and kept a steady level with the power off, so at 30 m/s
+  it sang at about 650 Hz with harmonics at 1.3, 1.95 and 2.6 kHz, coasting or not. What spur gears give at the lineside
+  is a growl as the train pulls away, at low speed and under load; running free at speed they are lost in the wheels'
+  roar. From outside it is now: a seventh of its old level with the power off; nothing above about 1 kHz and fewer
+  harmonics; and falling away with speed (at 30 m/s a fifth of its level at a walk, where it was over half). The same
+  voice serves every kind of train and the other trains that pass, so all are changed alike. Inside is unchanged.
+  Measured at 30 m/s under power from 14 m: 900-1500 Hz down from -55.2 to -62.5 dB, 1500-3000 Hz from -63.9 to -75.7 dB
+  (which is the level with the power off: nothing of the motors is left there). Measured, not listened to. ASSUMED as
+  before: the pitch (21.7 Hz per m/s, about 62 teeth on 36 in wheels); no recording was used.

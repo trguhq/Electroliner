@@ -137,12 +137,17 @@ window.ElSound = (() => {
         }
         surge *= Math.exp(-dt / 0.7);
         const drive = notch > 0 ? pw * (0.85 + 0.3 * surge) : 0, eff = drive * (v < base ? 1 : Math.pow(base / v, 0.6));
-        const roll = clamp(v / 3, 0, 1), thin = 1 / (1 + v / (inside ? 14 : 40)), make = kind === 2 ? 1.25 : kind === 1 ? 1.1 : 1;
+        const roll = clamp(v / 3, 0, 1), thin = 1 / (1 + (inside ? v / 14 : Math.pow(v / 12, 1.5))), make = kind === 2 ? 1.25 : kind === 1 ? 1.1 : 1;
         // (Inside the car the gears are under the floor: their note comes through it dulled and well below the rumble, and
         // is kept from growing shrill as it climbs; the low hum of the motors carries the sense of power.)
-        tgt(lp.frequency, inside ? 560 : 2400, 0.2);
-        const gg = ((inside ? 0.007 + 0.01 * clamp(v / 30, 0, 1) : 0.03) + 0.066 * eff) * roll * thin * (inside ? 0.3 : 1) * make * gain / 1.6;
-        for (let i = 0; i < 3; i++) gears[i].set((GEAR * v * DET[i] + 6) * dop, 1, 0.25 + 1.5 * eff, gg, 0.08);
+        // (0.2.21: from outside the gears sang on at speed, power on or off: a clear high note, 650 Hz and its harmonics at
+        // 30 m/s, that was not there inside. What is heard of spur gears from the lineside is their growl as the train pulls
+        // away, at low speed and under load; running free at speed they are lost in the roar of the wheels. So outside: next
+        // to nothing with the power off (a seventh of what it was), duller (nothing above about 1 kHz, where it was 2.4 kHz,
+        // and fewer harmonics), and falling away with speed much faster: at 30 m/s a fifth of its level at a walk, where it was more than half.)
+        tgt(lp.frequency, inside ? 560 : 1000, 0.2);
+        const gg = ((inside ? 0.007 + 0.01 * clamp(v / 30, 0, 1) : 0.004) + 0.066 * eff) * roll * thin * (inside ? 0.3 : 1) * make * gain / 1.6;
+        for (let i = 0; i < 3; i++) gears[i].set((GEAR * v * DET[i] + 6) * dop, 1, inside ? 0.25 + 1.5 * eff : 0.2 + 0.9 * eff, gg, 0.08);
         hum.set((6.1 * v + 34) * dop, 0.5, 1 + 3.5 * drive, (inside ? 0.6 : 1) * (0.13 * drive * clamp(v / 1.2 + 0.25, 0, 1) + 0.012 * roll) * gain, 0.08);
       },
       kill() { for (const g of gears) g.kill(); hum.kill(); setTimeout(() => lp.disconnect(), 700); } };
