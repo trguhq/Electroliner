@@ -59,6 +59,7 @@ void car_emit(MeshBuilder& mb, V3 o, V3 fwd, int colour);      // a standing car
 // a parking lot laid on the ground with cars standing in it
 void lot_emit(MeshBuilder& mb, const World& w, const SceneLot& l, V3 anchor);
 // one building from its footprint (buildings.cpp)
+extern bool (*building_faces_street)(double x, double z, double nx, double nz, double len);      // set by the world builder: does a wall (its middle, its outward normal, its length) face a street?
 void building_emit(MeshBuilder& mb, const RouteData& rd, const SceneBuilding& b, const float* pts, V3 anchor, bool showConfidence, bool snow, MeshBuilder* lights);
 // a pool of lamplight lying on the ground round c (already relative to the mesh's anchor)
 void light_pool(MeshBuilder& lt, V3 c, double radius, double strength);

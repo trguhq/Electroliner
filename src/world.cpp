@@ -2475,6 +2475,46 @@ static void build_street(MeshBuilder& mb, MeshBuilder& lt, const World& w, int i
     }
 }
 
+// Does a wall face a street or a parking lot? (For src/buildings.cpp: a store has its shop windows on
+// those sides and plain wall on the others.) The streets of the section being built and its neighbours,
+// as short pieces; a wall faces one if a street's line passes 3 to 30 m out from its middle part.
+struct StreetSeg { float ax, az, bx, bz; };
+static Vec<StreetSeg> STREET_SEGS;
+static void street_segs_gather(const World& w, int idx) {
+    const SceneData& sc = *w.scene; STREET_SEGS.n = 0;
+    for (int k = idx - 1; k <= idx + 1; k++) {
+        if (k < 0 || k >= sc.nsec) continue;
+        for (int r = sc.roadSec[k]; r < sc.roadSec[k + 1]; r++) {
+            const SceneRoad& road = sc.roads[r];
+            if (road.kind > 3) continue;
+            const float* q = sc.rpts + road.first * 2;
+            for (int i = 0; i + 1 < road.n; i++) STREET_SEGS.push(StreetSeg{q[i * 2], q[i * 2 + 1], q[i * 2 + 2], q[i * 2 + 3]});
+        }
+    }
+    for (int k = idx - 1; k <= idx + 1; k++) {                       // a parking lot counts as a street does: its two middle lines
+        if (k < 0 || k >= sc.nsec) continue;
+        for (int l = sc.lotSec[k]; l < sc.lotSec[k + 1]; l++) {
+            const SceneLot& L = sc.lots[l];
+            STREET_SEGS.push(StreetSeg{L.x - L.ux * L.hl, L.z - L.uz * L.hl, L.x + L.ux * L.hl, L.z + L.uz * L.hl});
+            STREET_SEGS.push(StreetSeg{L.x + L.uz * L.hw, L.z - L.ux * L.hw, L.x - L.uz * L.hw, L.z + L.ux * L.hw});
+        }
+    }
+    const StreetRun* sr = street_run((idx + 0.5) * SECTION_LEN);      // Milwaukee: the street the track lies in
+    if (sr) for (double s = (idx - 1) * SECTION_LEN; s < (idx + 2) * SECTION_LEN; s += 20) {
+        Frame f0 = route_frame(*w.route, s), f1 = route_frame(*w.route, s + 20); double l0 = lat_street(*w.route, s), l1 = lat_street(*w.route, s + 20);
+        V3 a = f0.p + f0.r * l0, b = f1.p + f1.r * l1; STREET_SEGS.push(StreetSeg{(float)a.x, (float)a.z, (float)b.x, (float)b.z});
+    }
+}
+static bool faces_street(double x, double z, double nx, double nz, double len) {
+    double half = m_max(len * 0.5 - 1.0, 1.0);
+    for (int i = 0; i < STREET_SEGS.n; i++) {
+        const StreetSeg& g = STREET_SEGS[i];
+        // the street's piece in the wall's own frame: u along the wall from its middle, v out from it
+        double au = -(g.ax - x) * nz + (g.az - z) * nx, av = (g.ax - x) * nx + (g.az - z) * nz, bu = -(g.bx - x) * nz + (g.bz - z) * nx, bv = (g.bx - x) * nx + (g.bz - z) * nz;
+        for (int k = 0; k <= 4; k++) { double u = au + (bu - au) * k / 4, v = av + (bv - av) * k / 4; if (v > 3 && v < 30 && m_abs(u) < half) return true; }
+    }
+    return false;
+}
 static void build_section(World& w, int idx) {
     const RouteData& rd = *w.route;
     Section& sec = w.sections[idx];
@@ -2483,6 +2523,7 @@ static void build_section(World& w, int idx) {
     MeshBuilder mb, lt;
     Vec<RoadCut> cuts;
     tracks_near_build(w, idx);
+    street_segs_gather(w, idx); building_faces_street = faces_street;
     gather_cuts(w, idx, cuts);
     build_terrain(mb, rd, sec.anchor, s0, cuts);
     cuts.release();

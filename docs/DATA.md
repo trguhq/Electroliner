@@ -1675,3 +1675,15 @@ timetable, and the two kinds do not yet keep clear of each other.
   lengths along, square-ended, a hand's breadth from the main rails (19.26 mi, the lead to the
   Skokie shops). Their rails are drawn now: a turnout's rails begin at the track's own rails and
   draw away from them.
+
+## Shops on the street sides only, and round the corner (0.1.90)
+
+- A store has its shop windows on the walls that face a street or a parking lot (a street's line,
+  or a lot's middle lines, passing 3 to 30 m out from the wall: `faces_street` in `src/world.cpp`)
+  and plain wall in its own colour at that height on the others: a party wall, the back on the
+  alley. One that faces no street the map knows of is given a front toward the track.
+- Every such wall of a store within 230 m of the track (it was the one wall most facing the
+  track, within 110 m) shows its shops. The wall most facing the track is laid out first; rooms
+  on the other walls are made as deep as those already there allow, and where a window opens on
+  a room that is there already it is simply glazed, so the shop on a corner is one room seen from
+  both streets. One shop in eight is shut: dark panes that never light.

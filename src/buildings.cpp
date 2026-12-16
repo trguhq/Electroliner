@@ -62,6 +62,7 @@ static void windows(const Ctx& c, P2 a, P2 b, P2 n, double floorY, int levels, i
     }
 }
 
+bool (*building_faces_street)(double x, double z, double nx, double nz, double len) = nullptr;
 // ---- shop interiors ----
 // A store's front toward the track is open: its windows are glass, and behind each shop (one to
 // three windows wide, a few metres to most of the building deep) is its room, furnished as one of
@@ -84,7 +85,7 @@ static void rbox(const Room& r, double u0, double u1, double w0, double w1, doub
     rq(r, rp(r, u1, w0, y0), rp(r, u1, w1, y0), rp(r, u1, w1, y1), rp(r, u1, w0, y1), D, scale(col, 0.82));
 }
 enum { SHOP_GROCERY, SHOP_DINER, SHOP_CLOTHING, SHOP_DRUG, SHOP_BARBER, SHOP_TAVERN };
-static void shop_room(const Ctx& c, P2 o, P2 d, P2 in, double y, double W, double D, int kind, int seed) {
+static void shop_room(const Ctx& c, P2 o, P2 d, P2 in, double y, double W, double D, int kind, int seed, int openSides = 0) {      // openSides: 1 no left wall, 2 no right wall (the building's own wall, with its windows, stands there)
     const double H = 2.95;
     static const Col WALLS[] = {{206, 196, 160, 255}, {178, 198, 174, 255}, {214, 190, 178, 255}, {198, 204, 196, 255}, {186, 204, 214, 255}, {96, 70, 52, 255}};
     static const Col FLOORS[] = {{112, 100, 84, 255}, {128, 116, 104, 255}, {120, 96, 86, 255}, {132, 128, 118, 255}, {150, 150, 144, 255}, {70, 56, 46, 255}};
@@ -99,8 +100,8 @@ static void shop_room(const Ctx& c, P2 o, P2 d, P2 in, double y, double W, doubl
     rq(r, rp(r, 0, 0, 0), rp(r, W, 0, 0), rp(r, W, D, 0), rp(r, 0, D, 0), up, fc);
     rq(r, rp(r, 0, 0, H), rp(r, W, 0, H), rp(r, W, D, H), rp(r, 0, D, H), up * -1.0, scale(white, 0.9));
     rq(r, rp(r, 0, D, 0), rp(r, W, D, 0), rp(r, W, D, H), rp(r, 0, D, H), I * -1.0, wc);
-    rq(r, rp(r, 0, 0, 0), rp(r, 0, D, 0), rp(r, 0, D, H), rp(r, 0, 0, H), Dv, scale(wc, 0.93));
-    rq(r, rp(r, W, 0, 0), rp(r, W, D, 0), rp(r, W, D, H), rp(r, W, 0, H), Dv * -1.0, scale(wc, 0.93));
+    if (!(openSides & 1)) rq(r, rp(r, 0, 0, 0), rp(r, 0, D, 0), rp(r, 0, D, H), rp(r, 0, 0, H), Dv, scale(wc, 0.93));
+    if (!(openSides & 2)) rq(r, rp(r, W, 0, 0), rp(r, W, D, 0), rp(r, W, D, H), rp(r, W, 0, H), Dv * -1.0, scale(wc, 0.93));
     rbox(r, W * 0.5 - 0.45, W * 0.5 + 0.45, D - 0.06, D, 0, 2.05, dark);                     // the door to the back room
     auto goods = [&](double u0, double u1, double w0, double w1, double y0, int rows, int salt) {      // shelves of goods: a board and a band of colour to each
         for (int k = 0; k < rows; k++) {
@@ -157,37 +158,79 @@ static void shop_room(const Ctx& c, P2 o, P2 d, P2 in, double y, double W, doubl
         if (W > 4.6) for (double w = 1.6; w < D - 1.5; w += 2.1) { rbox(r, 0.5, 1.3, w, w + 0.8, 0.70, 0.75, dark); rbox(r, 0.85, 0.95, w + 0.35, w + 0.45, 0, 0.70, dark); rbox(r, 0.15, 0.45, w + 0.2, w + 0.6, 0, 0.45, wood); rbox(r, 1.35, 1.65, w + 0.2, w + 0.6, 0, 0.45, wood); }
     }
 }
-// The open front of a store: the wall about its windows, their frames and glass, the shops behind
-// and a sign board over each. False (and nothing drawn) if the wall is too short or the building too shallow.
-static bool shopfront(const Ctx& c, P2 a, P2 b, P2 n, double base, double floorY, double wallTop, Col wallc, int seed, double depthMax) {
+// The rooms already laid out in a building, so that the next does not run into them: each a box in plan.
+struct Placed { P2 o, d, in; double W, D; };
+static bool in_poly(const P2* p, int n, P2 q) {
+    bool in = false;
+    for (int i = 0, j = n - 1; i < n; j = i++) if ((p[i].z > q.z) != (p[j].z > q.z) && q.x < (p[j].x - p[i].x) * (q.z - p[i].z) / (p[j].z - p[i].z) + p[i].x) in = !in;
+    return in;
+}
+// 0: the box is free; 1: it runs into a room already there; 2: it runs out of the building
+static int room_fit(const P2* poly, int np, const Placed* pl, int npl, P2 o, P2 d, P2 in, double W, double D) {
+    int hit = 0;
+    for (int a = 0; a <= 4; a++) for (int b = 0; b <= 4; b++) {
+        double u = 0.25 + (W - 0.5) * a / 4, w = 0.3 + (D - 0.5) * b / 4;
+        P2 q = {o.x + d.x * u + in.x * w, o.z + d.z * u + in.z * w};
+        if (!in_poly(poly, np, q)) return 2;
+        for (int k = 0; k < npl; k++) {
+            double rx = q.x - pl[k].o.x, rz = q.z - pl[k].o.z, uu = rx * pl[k].d.x + rz * pl[k].d.z, ww = rx * pl[k].in.x + rz * pl[k].in.z;
+            if (uu > -0.15 && uu < pl[k].W + 0.15 && ww > -0.15 && ww < pl[k].D + 0.15) hit = 1;
+        }
+    }
+    return hit;
+}
+// A store's wall on a street: the wall about its windows, their frames and glass, the shops behind
+// and a sign board over each. A shop's room is as deep as the rooms already in the building allow;
+// where a window opens on a room that is there already (round the corner from that shop's own
+// front) it is simply glazed, and shows that room; a shop in eight is shut, its windows dark.
+// False (and nothing drawn) if the wall is too short.
+static bool shopfront(const Ctx& c, P2 a, P2 b, P2 n, double base, double floorY, double wallTop, Col wallc, int seed, double depthMax, const P2* poly, int np, Placed* pl, int& npl) {
     double len = m_sqrt((b.x - a.x) * (b.x - a.x) + (b.z - a.z) * (b.z - a.z));
     int nw = (int)((len - 0.6) / 4.2);
-    if (nw < 1 || depthMax < 4.2) return false;
+    if (nw < 1 || nw > 40) return false;
     P2 d = {(b.x - a.x) / len, (b.z - a.z) / len}, in = {-n.x, -n.z};
     auto P = [&](double u) { return P2{a.x + d.x * u, a.z + d.z * u}; };
     const double sp = len / nw, ww = sp - 0.7, wh = 2.2, y0 = floorY + 0.55, y1 = y0 + wh;
     wall(c, a, b, n, base, y0, wallc); wall(c, a, b, n, y1, wallTop, wallc);
+    signed char state[40];                                                                     // of each window: 0 glazed, 1 shut
+    static const Col SIGNS[] = {{58, 92, 64, 255}, {150, 52, 44, 255}, {44, 60, 104, 255}, {206, 196, 150, 255}, {52, 50, 50, 255}, {96, 60, 40, 255}};
+    for (int i0 = 0, unit = 0; i0 < nw; unit++) {                                              // the shops: one to three windows each
+        int span = 1 + (int)(hash2(seed * 13 + unit, 61) * 2.999); if (span > nw - i0) span = nw - i0;
+        bool first = i0 == 0, last = i0 + span == nw;
+        double u0 = i0 * sp + (first ? 0.04 : 0.12), u1 = (i0 + span) * sp - (last ? 0.04 : 0.12), W = u1 - u0;
+        double h = hash2(seed * 19 + unit, 63);
+        int kind = h < 0.24 ? SHOP_GROCERY : h < 0.46 ? SHOP_DINER : h < 0.62 ? SHOP_CLOTHING : h < 0.80 ? SHOP_DRUG : h < 0.90 ? (W < 6.5 ? SHOP_BARBER : SHOP_CLOTHING) : SHOP_TAVERN;
+        P2 o = {P(u0).x + in.x * 0.05, P(u0).z + in.z * 0.05};
+        int st = hash2(seed * 29 + unit, 65) < 0.12 ? 1 : 0;
+        if (!st) {
+            double D = m_clamp(4.0 + (span + 1) * 4.5 * hash2(seed * 17 + unit, 62), 4.0, m_max(depthMax * 0.8, 4.0));
+            int fit = room_fit(poly, np, pl, npl, o, d, in, W, D);
+            while (fit && D > 2.7) { D = m_max(D * 0.72, 2.6); fit = room_fit(poly, np, pl, npl, o, d, in, W, D); }
+            if (!fit) {
+                shop_room(c, o, d, in, floorY, W, D, kind, seed * 23 + unit, (first ? 1 : 0) | (last ? 2 : 0));
+                if (npl < 24) pl[npl++] = Placed{o, d, in, W, D};
+            } else if (fit == 2) st = 1;                                                       // (no room for one: shut)
+            // (fit 1: another shop's room lies behind these windows, the corner shop seen from its other street)
+        }
+        for (int i = i0; i < i0 + span; i++) state[i] = (signed char)st;
+        if (!st) panel(c, a, d, n, i0 * sp + 0.1, (i0 + span) * sp - 0.1, floorY + 2.95, floorY + 3.55, 0.10, SIGNS[(kind + (int)(hash2(seed + unit, 64) * 3)) % 6]);
+        i0 += span;
+    }
     for (int i = 0; i < nw; i++) {
         double u = (i + 0.5) * sp, l = u - ww / 2, r = u + ww / 2;
         wall(c, P(i * sp), P(l), n, y0, y1, wallc); wall(c, P(r), P((i + 1) * sp), n, y0, y1, wallc);
+        if (state[i]) {                                                                        // shut: a dark pane that never lights
+            wall(c, P(l), P(r), n, y0, y1, wallc);
+            panel(c, a, d, n, l - 0.07, r + 0.07, y0 - 0.12, y1 + 0.10, 0.03, TRIM);
+            Col dk = PANE; dk.a = 255; panel(c, a, d, n, l, r, y0, y1, 0.06, dk);
+            continue;
+        }
         panel(c, a, d, n, l - 0.07, l + 0.03, y0 - 0.12, y1 + 0.10, 0.03, TRIM); panel(c, a, d, n, r - 0.03, r + 0.07, y0 - 0.12, y1 + 0.10, 0.03, TRIM);      // the frame
         panel(c, a, d, n, l, r, y0 - 0.12, y0 + 0.02, 0.03, TRIM); panel(c, a, d, n, l, r, y1 - 0.02, y1 + 0.10, 0.03, TRIM);
         V3 nn = {n.x, 0, n.z}; Col glass = {150, 172, 174, 44};                                // the glass
         P2 gl = {P(l).x + n.x * 0.04, P(l).z + n.z * 0.04}, gr = {P(r).x + n.x * 0.04, P(r).z + n.z * 0.04};
         u32 v = c.mb->vert(at(c, gl, y0), nn, glass); c.mb->vert(at(c, gr, y0), nn, glass); c.mb->vert(at(c, gr, y1), nn, glass); c.mb->vert(at(c, gl, y1), nn, glass);
         c.mb->tri(v, v + 1, v + 2, true); c.mb->tri(v, v + 2, v + 3, true);
-    }
-    for (int i0 = 0, unit = 0; i0 < nw; unit++) {                                              // the shops: one to three windows each
-        int span = 1 + (int)(hash2(seed * 13 + unit, 61) * 2.999); if (span > nw - i0) span = nw - i0;
-        double u0 = i0 * sp + 0.12, u1 = (i0 + span) * sp - 0.12, W = u1 - u0;
-        double D = m_clamp(4.0 + (span + 1) * 4.5 * hash2(seed * 17 + unit, 62), 4.0, depthMax * 0.8);
-        double h = hash2(seed * 19 + unit, 63);
-        int kind = h < 0.24 ? SHOP_GROCERY : h < 0.46 ? SHOP_DINER : h < 0.62 ? SHOP_CLOTHING : h < 0.80 ? SHOP_DRUG : h < 0.90 ? (W < 6.5 ? SHOP_BARBER : SHOP_CLOTHING) : SHOP_TAVERN;
-        P2 o = {P(u0).x + in.x * 0.05, P(u0).z + in.z * 0.05};
-        shop_room(c, o, d, in, floorY, W, D, kind, seed * 23 + unit);
-        static const Col SIGNS[] = {{58, 92, 64, 255}, {150, 52, 44, 255}, {44, 60, 104, 255}, {206, 196, 150, 255}, {52, 50, 50, 255}, {96, 60, 40, 255}};
-        panel(c, a, d, n, i0 * sp + 0.1, (i0 + span) * sp - 0.1, floorY + 2.95, floorY + 3.55, 0.10, SIGNS[(kind + (int)(hash2(seed + unit, 64) * 3)) % 6]);
-        i0 += span;
     }
     return true;
 }
@@ -273,7 +316,7 @@ void building_emit(MeshBuilder& mb, const RouteData& rd, const SceneBuilding& b,
     route_locate(rd, cx, cz, ts, tlat);
     bool detail = m_abs(tlat) < 230;
     // (and whether it stands near enough for its shops to be seen into, and which way the track lies from it)
-    bool shopNear = m_abs(tlat) < 110; P2 toTrack = {0, 0};
+    bool shopNear = m_abs(tlat) < 230; P2 toTrack = {0, 0};
     { Frame tf = route_frame(rd, ts); double sg = tlat > 0 ? -1.0 : 1.0; toTrack = P2{tf.r.x * sg, tf.r.z * sg}; }
     // Round the Loop southbound trains run another way (Van Buren and Wells Streets), up to 650 m from
     // the line the distance above is measured from: the buildings along it are passed just as closely.
@@ -377,23 +420,50 @@ void building_emit(MeshBuilder& mb, const RouteData& rd, const SceneBuilding& b,
     }
     // flat roof behind a parapet with a stone coping
     double parapet = type == B_GARAGE ? 0.15 : 0.75, top = eave + parapet;
-    // A store near the track shows its shops through the windows of one front: the wall that most faces the track
-    int frontEdge = -1; double frontDepth = 0;
-    if (type == B_STORE && detail && !showConfidence && shopNear) {
-        double bestF = 0.35;
+    // A store has its shop windows on the walls that face a street, and plain wall at that height on the others (a party
+    // wall, the back on the alley). Near the track the shops themselves are seen through the windows. The wall that most
+    // faces the track is laid out first, so its shops are the deepest; the others fit about them. A store that faces no
+    // street the map knows of is given a front toward the track.
+    bool shopEdge[64], street[64]; Placed placed[24]; int nplaced = 0, nstreet = 0;
+    for (int i = 0; i < n && i < 64; i++) {
+        shopEdge[i] = false; street[i] = false;
+        if (type != B_STORE) continue;
+        P2 a = p[i], bb = p[(i + 1) % n];
+        double l = m_sqrt((bb.x - a.x) * (bb.x - a.x) + (bb.z - a.z) * (bb.z - a.z));
+        if (l < 4.9) continue;
+        P2 nn = {(bb.z - a.z) / l, -(bb.x - a.x) / l};
+        street[i] = !building_faces_street || building_faces_street((a.x + bb.x) / 2, (a.z + bb.z) / 2, nn.x, nn.z, l);
+        if (street[i]) nstreet++;
+    }
+    if (type == B_STORE && !nstreet && n <= 64) {
+        int bi = -1; double bf = 0.2;
         for (int i = 0; i < n; i++) {
             P2 a = p[i], bb = p[(i + 1) % n];
             double l = m_sqrt((bb.x - a.x) * (bb.x - a.x) + (bb.z - a.z) * (bb.z - a.z));
             if (l < 4.9) continue;
-            P2 nn = {(bb.z - a.z) / l, -(bb.x - a.x) / l};
-            double f = (nn.x * toTrack.x + nn.z * toTrack.z) * (0.6 + 0.4 * m_min(l / 12, 1.0));
-            if (f > bestF) { bestF = f; frontEdge = i; }
+            double f = ((bb.z - a.z) * toTrack.x - (bb.x - a.x) * toTrack.z) / l * (0.6 + 0.4 * m_min(l / 12, 1.0));
+            if (f > bf) { bf = f; bi = i; }
         }
-        if (frontEdge >= 0) {
-            P2 a = p[frontEdge], bb = p[(frontEdge + 1) % n];
+        if (bi >= 0) street[bi] = true;
+    }
+    if (type == B_STORE && detail && !showConfidence && shopNear && n <= 64) {
+        int order[64]; double score[64]; int ne = 0;
+        for (int i = 0; i < n; i++) {
+            P2 a = p[i], bb = p[(i + 1) % n];
+            double l = m_sqrt((bb.x - a.x) * (bb.x - a.x) + (bb.z - a.z) * (bb.z - a.z));
+            if (l < 4.9 || !street[i]) continue;
+            P2 nn = {(bb.z - a.z) / l, -(bb.x - a.x) / l};
+            double f = nn.x * toTrack.x + nn.z * toTrack.z;
+            int k = ne++; score[k] = f * (0.6 + 0.4 * m_min(l / 12, 1.0)); order[k] = i;
+            while (k > 0 && score[k - 1] < score[k]) { double ts_ = score[k]; score[k] = score[k - 1]; score[k - 1] = ts_; int to = order[k]; order[k] = order[k - 1]; order[k - 1] = to; k--; }
+        }
+        for (int e = 0; e < ne; e++) {
+            int i = order[e]; P2 a = p[i], bb = p[(i + 1) % n];
             double l = m_sqrt((bb.x - a.x) * (bb.x - a.x) + (bb.z - a.z) * (bb.z - a.z));
             P2 nn = {(bb.z - a.z) / l, -(bb.x - a.x) / l};
-            for (int k = 0; k < n; k++) frontDepth = m_max(frontDepth, (a.x - p[k].x) * nn.x + (a.z - p[k].z) * nn.z);
+            double depth = 0;
+            for (int k = 0; k < n; k++) depth = m_max(depth, (a.x - p[k].x) * nn.x + (a.z - p[k].z) * nn.z);
+            shopEdge[i] = shopfront(c, a, bb, nn, base, floorY, top - 0.22, wallc, seed + i, depth, p, n, placed, nplaced);
         }
     }
     for (int i = 0; i < n; i++) {
@@ -401,12 +471,12 @@ void building_emit(MeshBuilder& mb, const RouteData& rd, const SceneBuilding& b,
         double l = m_sqrt((bb.x - a.x) * (bb.x - a.x) + (bb.z - a.z) * (bb.z - a.z));
         if (l < 0.05) continue;
         P2 nn = {(bb.z - a.z) / l, -(bb.x - a.x) / l};
-        bool open = i == frontEdge && shopfront(c, a, bb, nn, base, floorY, top - 0.22, wallc, seed + i, frontDepth);
+        bool open = i < 64 && shopEdge[i];
         if (!open) wall(c, a, bb, nn, base, top - 0.22, wallc);
         wall(c, a, bb, nn, top - 0.22, top, showConfidence ? wallc : STONE);
         if (!detail) farLamps(a, bb, nn, i);
         if (detail && type != B_GARAGE) {
-            windows(c, a, bb, nn, floorY, levels, type, seed + i, open ? 1 : 0);
+            windows(c, a, bb, nn, floorY, levels, type, seed + i, open || (type == B_STORE && i < 64 && !street[i]) ? 1 : 0);      // (no shop windows on a wall that faces no street)
             if (type != B_INDUSTRIAL && l > 3)              // a band course under the parapet
                 panel(c, a, P2{(bb.x - a.x) / l, (bb.z - a.z) / l}, nn, 0, l, eave - 0.05, eave + 0.18, 0.07, showConfidence ? wallc : STONE);
         }
