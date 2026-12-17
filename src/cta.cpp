@@ -388,6 +388,10 @@ static void sight(const Cta& c, int i, int j) {
 static void spawn_path(Cta& c, const RouteData& rd, int p, double clock, int weekday, double& again) {
     const CtaPath& P = CTA_PATHS[p];
     int cars; double every = headway(clock, weekday, &cars) * PATH_EVERY[p];
+    // No course sends a train out more often than every five minutes (0.2.29). In the rush the Metropolitan's came every
+    // 108 s and the Ravenswood's and Lake Street's every four minutes, all onto the same Loop tracks: they stood nose to
+    // tail, took the whole pool of trains, and left none for the North-South line. ASSUMED interval, chosen so they move.
+    if (every < 300) every = 300;
     cars = cars > P.cars ? P.cars : cars < 2 ? 2 : cars;
     double len = cars * (CAR_L + CAR_GAP);
     again = 20;                                                        // (if it cannot start now)

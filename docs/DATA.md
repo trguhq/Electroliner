@@ -2396,3 +2396,14 @@ changed was real (the published program was rebuilt from its sources and compare
   north of the platforms. Our track moved up to 2.9 m. ASSUMED: no track plan of the 1950 station was consulted.
 - Route, side tracks, CTA courses (10 found), scene and maps rebuilt. Checked only by renders from the cab and from
   above; published at the owner's word without the quick tests or the segment drive.
+
+## CTA: too many trains in the Loop, none left for the line north (0.2.29)
+
+- At 8 a.m. the pool of 72 CTA trains was used up: 22 of them Metropolitan trains, sent out every 108 s in the rush,
+  with the Ravenswood's and Lake Street's every four minutes onto the same Loop tracks. They stood nose to tail, and
+  the North-South line could not start trains (11 at the start of a run, 8 ten minutes later).
+- No course now sends a train out more often than every five minutes (src/cta.cpp, spawn_path). ASSUMED interval,
+  chosen so the trains move; it is less frequent than the real rush-hour service.
+- Counted with CTALIST at 8 a.m. and 5:30 p.m.: Metropolitan 6, Ravenswood 9-10, Lake Street 3, Evanston Express 9-10,
+  North-South 12-13 and holding; 47 of 72 trains in use. Noon: North-South 7, 30 in all. Not checked: whether the
+  driven Electroliner now gets through the Loop without being held behind a local. Published without the tests.
