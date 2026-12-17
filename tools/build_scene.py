@@ -918,7 +918,7 @@ for w, c, s, d, onr in zip(cands, cen, bs, bd, brail):
     # out brick. The 1940 Census of Housing, the one that asked, found wood the exterior of about four dwellings in five in
     # these states outside the big city (brick about one in eight, stucco the rest): a house with no record is given a wall
     # in those proportions.
-    if par is None and typ == HOUSE and unproj(*p.mean(0))[0] > 42.1525:
+    if (par is None or not par.get('ext_wall')) and typ == HOUSE and unproj(*p.mean(0))[0] > 42.1525:      # (0.2.32: Wisconsin's parcel records give no wall either)
         h_ = (zlib.crc32(('wall %d' % w['id']).encode()) & 0xffff) / 65536.0
         material = 1 if h_ < 0.80 else 2 if h_ < 0.88 else 0
     if typ == GARAGE: material = 1
@@ -1007,7 +1007,7 @@ for w, c, s, d, onr in zip(cands, cen, bs, bd, brail):
     # (0.2.31) A house kept as a stand-in (dated later by the record, or undated, but roofed on the air photograph) had its
     # wall set back to brick above, which outside Cook County undid the rule for houses with no assessor's record: around
     # Racine 1,066 houses of 1,112 came out brick. The rule is applied again here.
-    if par is None and typ == HOUSE and unproj(*p.mean(0))[0] > 42.1525:
+    if (par is None or not par.get('ext_wall')) and typ == HOUSE and unproj(*p.mean(0))[0] > 42.1525:      # (0.2.32: Wisconsin's parcel records give no wall either)
         h_ = (zlib.crc32(('wall %d' % w['id']).encode()) & 0xffff) / 65536.0
         material = 1 if h_ < 0.80 else 2 if h_ < 0.88 else 0
     if conf: blds.append((sec_of(s), typ, levels, material, conf, year, zlib.crc32(str(w['id']).encode()) & 0xffff, p, tag))

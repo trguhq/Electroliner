@@ -2418,3 +2418,5 @@ changed was real (the published program was rebuilt from its sources and compare
   Census of Housing) was undone for every house kept as a stand-in from the air photograph, whose wall was reset to
   brick: around Racine (70.5 mi) 1,066 houses of 1,112 were brick. The rule is applied again after that step.
 - Checked by the quick tests and one render each of a crossing and of Racine; the full line was not driven.
+- (0.2.32) The rule still missed Racine: Wisconsin's houses do have a parcel record, but one that gives no wall, and the
+  rule asked for no record at all. It now applies wherever the record gives no wall material, north of Cook County.
