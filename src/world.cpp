@@ -1206,7 +1206,8 @@ static void build_crossing(MeshBuilder& mb, const World& w, const SceneRoad& roa
             auto nearTrack = [&](int q) { V3 r2 = across(q), b2 = C[q] + r2 * (-dir * (hw + 0.5)); return xing_at(X, b2.x, b2.z).d < X_HALF + 3.2 || track_clear(*w.route, b2.x, b2.z) < X_HALF + 3.2; };
             int last = -1;
             for (int q = mc; q >= 0 && q < M; q += dir) { double ex = C[q].x - C[mc].x, ez = C[q].z - C[mc].z; if (ex * ex + ez * ez > 45.0 * 45.0) break; if (nearTrack(q)) last = q; }
-            for (int m = last < 0 ? mc : last + dir; m >= 0 && m < M; ) {
+            if (last < 0) continue;                                       // (0.2.31) this piece of the street does not reach a track: the sign is not its to set
+            for (int m = last + dir; m >= 0 && m < M; ) {
                 V3 r = across(m), b = C[m] + r * (-dir * (hw + 0.5));
                 XAt a = xing_at(X, b.x, b.z);
                 bool dup = false;
