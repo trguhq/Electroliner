@@ -2365,3 +2365,15 @@ changed was real (the published program was rebuilt from its sources and compare
   5.81 and 5.45 mi with the new `CABSOUTH=1` option of `CABVIEW` (its camera stands some 30 m from where the
   game's does at the same reading, so the places are near, not exact). The published 0.2.24 program was rebuilt
   from its sources in a separate checkout and found identical, byte for byte. Not driven by hand.
+
+## Tower 8: two curves each way (0.2.26)
+
+- 0.2.25 kept the one curve westwards that the map has at Wells and Van Buren (from the left-hand Wells Street track
+  to the north Van Buren track) and would not add another without a track plan. The owner, on seeing it: "two left,
+  two right, right to right left to left". The junction is laid out so, as Tower 12 is: going south and turning
+  west, the southbound line's track turns onto the north Van Buren track on 30.0 m and the track beside it onto
+  the south track on 34.0 m; turning east the track beside turns inside on 30.0 m and the southbound line outside on
+  34.0 m. Each track's two curves leave it at one point, 30 m north of the north Van Buren track, and the two pairs
+  mirror one another about Wells Street. The map's one curve westwards is replaced.
+- ASSUMED: all of it. No track plan of Tower 8 in 1950 was consulted; the fourth curve is there because the owner
+  asked for the junction laid out this way. All ten CTA services still find their courses.

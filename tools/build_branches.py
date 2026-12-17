@@ -1009,21 +1009,30 @@ if _am2:
                 v_ = np.asarray(r_[c_]); r_[c_] = np.concatenate([v_[:i0_ + 1], np.full(len(arc_), v_[max(i0_, 0)]), v_[i1_:]])
             r_[0] = np.vstack([pts_[:i0_ + 1], arc_, pts_[i1_:]])
             print('Tower 8: the inner curve laid as a curve of %.1f m radius (%d points of the old one replaced)' % (_R12, i1_ - i0_ - 1))
-        for r_ in runs:                                                                                     # curves the other way, to the tracks west of the junction
-            pts_ = r_[0]
-            if len(pts_) < 4 or len(pts_) * PITCH > 90 or np.linalg.norm(pts_[0] - _Iin) > 75 or np.linalg.norm(pts_[-1] - _Iin) > 75: continue
-            if abs(_unit(pts_[1] - pts_[0]) @ _unit(pts_[-1] - pts_[-2])) > 0.5: continue
-            ew_ = 0 if abs(_unit(pts_[1] - pts_[0]) @ _u18) > abs(_unit(pts_[-1] - pts_[-2]) @ _u18) else -1; ev_ = -1 - ew_
-            if (pts_[ev_] - _Iin) @ _dV8 > 0: continue                                                     # (those that turn east are parts of the long tracks, done above)
-            pw_ = _pE8 if abs((pts_[ew_] - _pE8) @ _n18) < abs((pts_[ew_] - _E) @ _n18) else _E
-            pv_ = _pN8 if abs((pts_[ev_] - _pN8) @ _nV8) < abs((pts_[ev_] - _cS8) @ _nV8) else _cS8
-            I_ = _x2(pw_, _u18, pv_, _dV8); T_ = float((_Iin + _u18 * _Tin - I_) @ _u18) if pw_ is _pE8 else 34.0 / math.tan(math.acos(float(np.clip(_u18 @ -_dV8, -1, 1))) / 2)
-            if T_ < 8: continue
-            arc_, R_ = _arc2(I_, _u18, -_dV8, T_)
-            if ew_ == -1: arc_ = arc_[::-1]
-            y_ = r_[1]; st_ = np.asarray(r_[2]).astype(int); wj_ = np.asarray(r_[3], float)
-            r_[0] = arc_; r_[1] = np.linspace(float(y_[0]), float(y_[-1]), len(arc_)); r_[2] = np.full(len(arc_), int(np.bincount(st_ & ~(128 | 256)).argmax()), int); r_[3] = np.full(len(arc_), float(np.median(wj_)))
-            print('Tower 8: curve of %.1f m radius from the Wells Street track %s the southbound line to the %s Van Buren track, westwards' % (R_, 'beside' if pw_ is _pE8 else 'of', 'north' if pv_ is _pN8 else 'south'))
+        # The curves the other way, to the tracks west of the junction: two, as there are two to the east, each Wells Street
+        # track onto its own Van Buren track (the owner: "two left, two right, right to right, left to left"). Going south
+        # and turning west the right-hand track is the southbound line's and its Van Buren track the north one: the inner
+        # curve, 30 m; the track beside it turns outside that onto the south track. Each leaves its Wells Street track where
+        # that track's curve to the east leaves it, so the two pairs mirror one another about Wells Street. The map had one
+        # curve here, from the left-hand track to the north track; it is replaced. ASSUMED: no track plan of Tower 8 was
+        # consulted; the second curve is drawn because the owner asked for the junction to be laid out so.
+        _tm = None; _kp = []
+        for r_ in runs:
+            pts_ = r_[0]; west_ = False
+            if 4 <= len(pts_) and len(pts_) * PITCH <= 90 and np.linalg.norm(pts_[0] - _Iin) <= 75 and np.linalg.norm(pts_[-1] - _Iin) <= 75 and abs(_unit(pts_[1] - pts_[0]) @ _unit(pts_[-1] - pts_[-2])) <= 0.5:
+                ew_ = 0 if abs(_unit(pts_[1] - pts_[0]) @ _u18) > abs(_unit(pts_[-1] - pts_[-2]) @ _u18) else -1
+                west_ = (pts_[-1 - ew_] - _Iin) @ _dV8 <= 0
+            if west_: _tm = _tm or r_
+            else: _kp.append(r_)
+        if _tm is None:                                                                                     # (nothing there to take the rails' height and kind from: from the track beside the southbound line)
+            _sp = _Iin + _u18 * _Tin; _tm = min((r_ for r_ in _kp if len(r_[0]) >= 2), key=lambda r_: float(np.linalg.norm(r_[0] - _sp, axis=1).min()))
+        runs = _kp
+        _y8 = float(np.median(np.asarray(_tm[1], float))); _st8 = int(np.bincount(np.asarray(_tm[2]).astype(int) & ~(128 | 256)).argmax()); _wj8 = float(np.median(np.asarray(_tm[3], float)))
+        _T8o = 34.0 / math.tan(math.acos(float(np.clip(_u18 @ _dV8, -1, 1))) / 2); _Iws = _x2(_E, _u18, _cS8, _dV8)
+        for nm_, pw_, pv_, sp_ in (('the southbound line\'s track onto the north Van Buren track (inner)', _E, _pN8, _Iws + _u18 * _T8o), ('the track beside it onto the south Van Buren track (outer)', _pE8, _cS8, _Iin + _u18 * _Tin)):
+            I_ = _x2(pw_, _u18, pv_, _dV8); T_ = float((sp_ - I_) @ _u18); arc_, R_ = _arc2(I_, _u18, -_dV8, T_)
+            runs.append([arc_, np.full(len(arc_), _y8), np.full(len(arc_), _st8, int), np.full(len(arc_), _wj8), [True, True], [2, 2], [0.0, 0.0]])
+            print('Tower 8: curve westwards, %s: %.1f m radius, leaving Wells Street %.1f m from the tracks\' crossing' % (nm_, R_, T_))
         print('Tower 8: %d tracks laid straight across the junction on the two Van Buren lines (%.2f m apart); the streets meet at %.1f degrees' % (_nt, _sN8, math.degrees(math.acos(float(np.clip(_u18 @ _dV8, -1, 1))))))
     else: print('Tower 8: the north Van Buren track was not found; the junction left as it was')
 rows = []
