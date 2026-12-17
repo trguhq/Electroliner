@@ -688,6 +688,8 @@ int main(int argc, char** argv) {
         for (int pass = 0; pass < 2; pass++) {
             int n[1 + CTA_MAX_PATHS] = {0}; double close = 1e9; int ca = -1, cb = -1;
             for (int i = 0; i < CTA_MAX_TRAINS; i++) { const CtaTrain& t = s.cta.trains[i]; if (!t.live) continue; n[t.line]++;
+                if (!t.line) printf("  North-South train %d: %d cars at line s %.0f, heading %s, %.1f m/s\n", i, t.cars, t.s, t.dir > 0 ? "north" : "south", t.v);
+                if (t.line) { const CtaPath& PP = CTA_PATHS[t.line - 1]; int kk = (int)(t.s / PP.step); if (kk > PP.n - 1) kk = PP.n - 1; printf("  AT line s %.0f track %d held %.0f v %.1f : %s train %d course %.0f\n", PP.pt[kk].s, PP.pt[kk].col, t.held, t.v, PP.name, i, t.s); }
                 if (t.line) printf("  %s train %d: %d cars at %.0f m of %.0f, %.1f m/s%s\n", CTA_PATHS[t.line - 1].name, i, t.cars, t.s, (CTA_PATHS[t.line - 1].n - 1) * (double)CTA_PATHS[t.line - 1].step, t.v, t.dwell > 0 ? " (standing)" : "");
                 for (int j = i + 1; j < CTA_MAX_TRAINS; j++) { const CtaTrain& o = s.cta.trains[j]; if (!o.live) continue;
                     for (int a = 0; a < t.cars; a++) for (int b2 = 0; b2 < o.cars; b2++) { int ty; double d = length(cta_car_placement(s.cta, rd, i, a, &ty).o - cta_car_placement(s.cta, rd, j, b2, &ty).o); if (d < close) { close = d; ca = i; cb = j; } } } }

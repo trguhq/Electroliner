@@ -2420,3 +2420,19 @@ changed was real (the published program was rebuilt from its sources and compare
 - Checked by the quick tests and one render each of a crossing and of Racine; the full line was not driven.
 - (0.2.32) The rule still missed Racine: Wisconsin's houses do have a parcel record, but one that gives no wall, and the
   rule asked for no record at all. It now applies wherever the record gives no wall material, north of Cook County.
+
+## CTA: trains head-on north of the Merchandise Mart (0.2.33)
+
+- Since 0.2.25 the Ravenswood's and the Evanston Express's inbound courses ran down our own northbound track from
+  Chicago Avenue to Tower 18 (about a kilometre), against the outbound trains: at 8 a.m. trains stood nose to nose
+  46 m apart north of the Mart, with a line of others behind them, some for six minutes and more. Two ways into Wells
+  Street were within a metre of the same length and the course builder took the wrong one; the short lead joining the
+  track beside ours to the Wells Street southbound track had been left out in 0.2.25 as a duplicate.
+- tools/build_branches.py: the southbound line's Wells Street track is carried 13 m further, to its junction with the
+  track beside ours. tools/build_cta_paths.py: against the current of traffic a course pays four times the distance.
+  No course now runs south on our track (the Evanston shuttle's turn-back at Howard apart).
+- src/cta.cpp: the two directions of the North-South line start half an interval apart (they had all met at once on
+  the hour); a local waits for the express only if it will be there within 45 s, and 40 s at most; the least interval
+  for a course is the figure now in spawn_path (300 s in 0.2.29, which was an over-correction: the Loop stood because
+  of the head-on trains, not their number).
+- Measured with CTALIST/CTAWHY at 8 a.m. and 5:30 p.m.; published with the quick tests only.

@@ -90,9 +90,19 @@ for i, (p, _) in enumerate(polys):
             nlink += 1
 print('%d tracks, %d points, %d joins' % (len(polys), N, nlink))
 
+# (0.2.33) Against the current of traffic a course pays four times the distance: southwards on our own (northbound) track, and
+# northwards on the track beside it north of Tower 18 (s > 10400; round the Loop that track is the Inner Loop's, run both ways
+# by these courses). Two ways into Wells Street came within a metre of the same length, and the Ravenswood's and the Evanston
+# Express's inbound courses took the one that ran a kilometre down our northbound track from Chicago Avenue: trains met head
+# on north of the Merchandise Mart and stood.
+_OURS = [i for i, (p, t) in enumerate(polys) if t == 'ours']; _BES = [i for i, (p, t) in enumerate(polys) if t == 'beside']
+_AGAINST = np.zeros((N, 2), bool)          # [node, 0: travelling -1, 1: travelling +1]
+for i in _OURS: _AGAINST[first[i]:first[i + 1], 0] = True
+_lt = cKDTree(line)
+for i in _BES: _AGAINST[first[i]:first[i + 1], 1] = _lt.query(X[first[i]:first[i + 1]])[1] * STEP > 10400
 def neighbours(n, d):
     m = n + d
-    if first[PID[n]] <= m < first[PID[n] + 1]: yield m, d, float(np.linalg.norm(X[m] - X[n]))
+    if first[PID[n]] <= m < first[PID[n] + 1]: yield m, d, float(np.linalg.norm(X[m] - X[n])) * (4.0 if _AGAINST[n, 1 if d > 0 else 0] else 1.0)
     for b in links.get((n, d), ()): yield b
 def shortest(src, dst):
     dist = {src: 0.0}; prev = {}; pq = [(0.0, src)]

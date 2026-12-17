@@ -988,6 +988,26 @@ if _am2:
             if np.linalg.norm(dv_[0]) + np.linalg.norm(dv_[1]) > 0.02:
                 u_ = np.linspace(0, 1, len(r_[0]))[:, None]; r_[0] = r_[0] + dv_[0][None, :] * (1 - u_) + dv_[1][None, :] * u_; _n3 += 1
         print('Wells Street and the southbound line: %d tracks put on the southbound line where they ran along it, %d laid on the line beside it (%.2f m from it, from %.0f m south of Tower 18 to %.0f m north), %d tracks that join them moved with them; moved by up to %.2f m' % (_n1, _n2, _Dw, -_as, _atan, _n3, np.linalg.norm(_np2 - _op, axis=1).max()))
+    # (0.2.33) The southbound line's Wells Street track is carried up to the line's north end, where it leaves the track
+    # beside ours at Tower 18. It stopped 13 m short; the short lead that had joined the two was left out in 0.2.25 as a
+    # duplicate, and with no way from the track beside ours into Wells Street the CTA's inbound courses were laid down
+    # our own northbound track instead: trains met head-on north of the Merchandise Mart and stood.
+    _eN = _ap[-1]
+    for r_ in runs:
+        if len(r_[0]) < 2: continue
+        for e_ in (0, -1):
+            p_ = np.asarray(r_[0][e_], float); q_ = np.asarray(r_[0][1 if e_ == 0 else -2], float); g_ = float(np.linalg.norm(p_ - _eN))
+            if not (2.0 < g_ < 30.0): continue
+            dd_ = np.linalg.norm(_ap - p_, axis=1); ia_ = int(np.argmin(dd_))
+            if dd_[ia_] > 0.4 or np.linalg.norm(_ap - q_, axis=1).min() > 0.4 or np.linalg.norm(q_ - _eN) < g_: continue
+            n_ = max(1, int(round(g_ / PITCH))); idx_ = np.linspace(ia_, len(_ap) - 1, n_ + 1)[1:]
+            new_ = np.column_stack([np.interp(idx_, np.arange(len(_ap)), _ap[:, c_]) for c_ in range(2)]); new_[-1] = _eN
+            def _grow(v_, k_): v_ = np.asarray(v_); return np.concatenate([np.repeat(v_[:1], k_), v_]) if e_ == 0 else np.concatenate([v_, np.repeat(v_[-1:], k_)])
+            r_[0] = np.vstack([new_[::-1], r_[0]]) if e_ == 0 else np.vstack([r_[0], new_])
+            r_[1] = _grow(r_[1], n_); r_[2] = _grow(r_[2], n_); r_[3] = _grow(r_[3], n_)
+            r_[4] = list(r_[4]); r_[4][e_] = True; r_[6] = list(r_[6]); r_[6][e_] = 0.0
+            print('Tower 18: the southbound line\'s Wells Street track carried %.1f m further (%d points) to the line\'s north end on the track beside ours' % (g_, n_))
+            break
     # ---- Tower 8 (Wells and Van Buren Streets) ----
     # The southbound line turns out of Wells Street into Van Buren Street on the outer curve (34 m, tools/build_route.py).
     # Here: the two Van Buren tracks run dead straight across the junction; the track beside the southbound line turns

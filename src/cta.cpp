@@ -391,7 +391,7 @@ static void spawn_path(Cta& c, const RouteData& rd, int p, double clock, int wee
     // No course sends a train out more often than every five minutes (0.2.29). In the rush the Metropolitan's came every
     // 108 s and the Ravenswood's and Lake Street's every four minutes, all onto the same Loop tracks: they stood nose to
     // tail, took the whole pool of trains, and left none for the North-South line. ASSUMED interval, chosen so they move.
-    if (every < 300) every = 300;
+    if (every < 200) every = 200;
     cars = cars > P.cars ? P.cars : cars < 2 ? 2 : cars;
     double len = cars * (CAR_L + CAR_GAP);
     again = 20;                                                        // (if it cannot start now)
@@ -513,9 +513,13 @@ static void step_path(Cta& c, const RouteData& rd, int i, double dt) {
                 // mile, a local waits at the junction and follows it, rather than lead it from station to station.)
                 // Not if I am the train in front of it (above). Nor do I wait for ever on a train that is standing:
                 // after half a minute the towerman lets me across.
-                if (!inFront && toIt > -(c.plen + 15) && toIt < (c.pv > 1.0 ? 1600.0 : 350.0)) {
+                // (0.2.33) It waits only for a train that will be there within three quarters of a minute at the speed it
+                // is making (it had waited for any moving train within a mile: for one coming at the Loop's 15 mph that was
+                // four minutes and more, and the trains behind stood in a line from the Wells Street bridge to Chicago
+                // Avenue), and never more than 40 s in all.
+                if (!inFront && toIt > -(c.plen + 15) && toIt < (c.pv > 1.0 ? m_min(1600.0, 60.0 + c.pv * 45.0) : 350.0)) {
                     meets = true;
-                    if (c.pv < 0.3 && t.held > 30) t.go = true;
+                    if ((c.pv < 0.3 && t.held > 30) || t.held > 40) t.go = true;
                     if (!t.go) { left = m_min(left, holdAt(ahead)); waitP = true; }
                     break;
                 }
@@ -614,7 +618,10 @@ void cta_reset(Cta& c, const RouteData& rd, double clock, int weekday, bool on) 
     // trains stand spread out as they would with the service running all day.
     double t = clock - 4500;
     if (t < 0) t += 86400;
-    c.due[0] = t; c.due[1] = t + 70;
+    // (0.2.33) The two directions start half an interval apart. Started together (70 s apart), every northbound train of
+    // the North-South line was passing a southbound one at the moment the game began, on the hour: six pairs with 2 km
+    // of empty track between them.
+    { int cars0; c.due[0] = t; c.due[1] = t + 70 + headway(clock, weekday, &cars0) / 2; }
     for (int p = 0; p < CTA_MAX_PATHS; p++) c.due[2 + p] = t + 20 + 37 * p;
     c.rolling = true;
     for (int k = 0; k < 4500; k++) { cta_step(c, rd, t, weekday, 1.0); t += 1.0; if (t >= 86400) t -= 86400; }
