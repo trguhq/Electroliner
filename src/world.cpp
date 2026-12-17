@@ -1120,6 +1120,7 @@ static double xother_f(const XOther& o, double x, double z) {              // si
     }
     return f;
 }
+static V3 XBUCK[64]; static int XBUCK_N = 0;      // crossbucks set up in the section being built (so none is set twice)
 static void build_crossing(MeshBuilder& mb, const World& w, const SceneRoad& road, int roadIndex, const Vec<V3>& pts, const Vec<double>& raw, const XRun& run, Col roadc, V3 anchor) {
     const RouteData& rd = *w.route;
     static Xing X; static Vec<V3> C; static Vec<double> G;
@@ -1198,10 +1199,20 @@ static void build_crossing(MeshBuilder& mb, const World& w, const SceneRoad& roa
         int mc = 0; double best = 1e18;
         for (int m = 0; m < M; m++) { double d = dist(C[m].x, C[m].z); if (d < best) { best = d; mc = m; } }
         for (int dir = -1; dir <= 1; dir += 2) {
-            for (int m = mc; m >= 0 && m < M; m += dir) {
+            // (0.2.30) One sign each way, outside every track: it stands just beyond the last point of the street (within
+            // 45 m of the crossing) that is near a track of the crossing or of the line. It had stood at the first point
+            // clear of the nearest track, which between two tracks well apart put a sign in the middle; where the street's
+            // piece ends on the track there is none this side (the next piece has its own), and none where one stands.
+            auto nearTrack = [&](int q) { V3 r2 = across(q), b2 = C[q] + r2 * (-dir * (hw + 0.5)); return xing_at(X, b2.x, b2.z).d < X_HALF + 3.2 || track_clear(*w.route, b2.x, b2.z) < X_HALF + 3.2; };
+            int last = -1;
+            for (int q = mc; q >= 0 && q < M; q += dir) { double ex = C[q].x - C[mc].x, ez = C[q].z - C[mc].z; if (ex * ex + ez * ez > 45.0 * 45.0) break; if (nearTrack(q)) last = q; }
+            for (int m = last < 0 ? mc : last + dir; m >= 0 && m < M; ) {
                 V3 r = across(m), b = C[m] + r * (-dir * (hw + 0.5));
                 XAt a = xing_at(X, b.x, b.z);
-                if (a.d < X_HALF + 3.2 && m + dir >= 0 && m + dir < M) continue;
+                bool dup = false;
+                for (int q = 0; q < XBUCK_N; q++) { double ex = XBUCK[q].x - b.x, ez = XBUCK[q].z - b.z; if (ex * ex + ez * ez < 8.0 * 8.0) dup = true; }
+                if (dup) break;
+                if (XBUCK_N < 64) XBUCK[XBUCK_N++] = b;
                 double k = xing_k(a.d); b.y = G[m] * (1 - k) + a.T * k;
                 const Col white = snowed(rgb(0.90, 0.90, 0.87), 0.2), grey = rgb(0.45, 0.45, 0.44);
                 post(mb, b - anchor, 3.0, 0.05, grey);
@@ -1566,6 +1577,7 @@ static void street_lamps(MeshBuilder& mb, MeshBuilder& lt, const World& w, int i
 }
 static void build_junctions(MeshBuilder& mb, MeshBuilder& lt, const World& w, int idx, V3 anchor);
 static void build_roads(MeshBuilder& mb, MeshBuilder& lt, const World& w, int idx, V3 anchor) {
+    XBUCK_N = 0;
     const SceneData& sc = *w.scene;
     if (idx >= sc.nsec) return;
     Vec<V3> pts; Vec<double> drop; Vec<XRun> runs; Vec<double> raw;

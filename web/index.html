@@ -8,7 +8,7 @@
   html, body { margin: 0; height: 100%; background: #101214; overflow: hidden; font: 14px/1.4 system-ui, sans-serif; color: #e8eaec; }
   #stage { position: fixed; inset: 0; overflow: hidden; }      /* everything; on a phone held upright it is turned on its side (electroliner.js) */
   canvas { display: block; width: 100%; height: 100%; touch-action: none; }
-  #hud { position: fixed; left: 16px; bottom: 16px; padding: 10px 14px; background: rgba(16,18,20,.72); border-radius: 6px; min-width: 250px; font-variant-numeric: tabular-nums; }
+  #hud { position: fixed; z-index: 5; left: 16px; bottom: 16px; padding: 10px 14px; background: rgba(16,18,20,.72); border-radius: 6px; min-width: 250px; font-variant-numeric: tabular-nums; }
   #hud b { font-size: 30px; font-weight: 600; }
   #hud .row { display: flex; justify-content: space-between; gap: 16px; }
   #hud .dim { color: #9aa3ab; }
@@ -18,7 +18,7 @@
   #help { position: fixed; right: 16px; bottom: 16px; padding: 8px 12px; background: rgba(16,18,20,.72); border-radius: 6px; color: #9aa3ab; line-height: 1.7; max-width: 30em; }
   #err { position: fixed; inset: 0; display: none; align-items: center; justify-content: center; padding: 24px; text-align: center; }
   kbd { color: #e8eaec; }
-  #menu { position: fixed; inset: 0; display: flex; background: rgba(12,14,16,.80); }
+  #menu { position: fixed; z-index: 10; inset: 0; display: flex; background: rgba(12,14,16,.80); }
   #menu.hidden { display: none; }
   #trains { width: 250px; flex: none; padding: 26px 18px 18px 22px; box-sizing: border-box; overflow-y: auto; display: flex; flex-direction: column; gap: 12px; background: rgba(12,14,16,.94); }
   #trains h1 { margin: 0; font-size: 28px; font-weight: 600; letter-spacing: .01em; }
