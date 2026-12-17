@@ -877,6 +877,30 @@ def main():
             trk[i, 1] = sb[i] - PT_OFF * u_
         sidings.append((nm_, a_, b_)); print('passing track at %s: s = %.0f to %.0f (%.2f to %.2f mi)' % (nm_, a_, b_, a_ / 1609.344, b_ / 1609.344))
     # ---- Tower 12 (Wabash Avenue and Van Buren Street, 5.4 mi) ----
+    # ---- Roosevelt Road: one straight centre line, three tracks narrowing evenly to two (0.2.28) ----
+    # Today's map swings both tracks about 8 m sideways here round the island platform of 1993, and the third (centre)
+    # track's room was all taken on the west side, so our track made a wide S through the station and nothing was
+    # symmetrical. The station is re-laid on one straight line from the centre track 350 m south of it to the middle of
+    # the two tracks 380 m north; the outer tracks stand 3.65 m either side of it and close evenly to the two-track
+    # spacing over 60 m north of the platforms. ASSUMED: no track plan of the 1950 station was consulted.
+    _kR = int(np.argmin(np.linalg.norm(line[:int(9000 / STEP)] - np.array(enu(*MANUAL['Roosevelt'])), axis=1)))
+    _k0r, _k1r, _kn0, _kn1 = _kR - 70, _kR + 76, _kR + 14, _kR + 26
+    _sbS = -7.3; _sbN = float(np.median(sb[_k1r:_k1r + 10]))
+    _A0 = line[_k0r] + right[_k0r] * (_sbS / 2); _A1 = line[_k1r] + right[_k1r] * (_sbN / 2)
+    _ua = (_A1 - _A0) / np.linalg.norm(_A1 - _A0); _na = np.array([_ua[1], -_ua[0]])
+    if _na @ right[_k0r] < 0: _na = -_na
+    _mv = 0.0
+    for i in range(_k0r, _k1r + 1):
+        un_ = min(1.0, max(0.0, (i - _kn0) / float(_kn1 - _kn0))); un_ = un_ * un_ * (3 - 2 * un_)
+        half_ = -_sbS / 2 + (-_sbN / 2 + _sbS / 2) * un_
+        tgt_ = _A0 + _ua * float((line[i] - _A0) @ _ua) + _na * half_
+        w_ = min(1.0, (i - _k0r) / 12.0, (_k1r - i) / 12.0); w_ = w_ * w_ * (3 - 2 * w_)
+        _mv = max(_mv, float(np.linalg.norm(tgt_ - line[i])) * w_)
+        line[i] = line[i] + (tgt_ - line[i]) * w_
+        sb[i] += (-2 * half_ - sb[i]) * w_
+        if trk[i, 2] < ABSENT: trk[i, 2] += (-2 * half_ - trk[i, 2]) * w_
+    tan = np.gradient(line, axis=0); tan /= np.linalg.norm(tan, axis=1)[:, None]; right = np.stack([tan[:, 1], -tan[:, 0]], axis=1)
+    print('Roosevelt Road: laid straight from s = %.0f to %.0f about one centre line; our track moved up to %.2f m; tracks %.2f m apart south of the platforms, %.2f m north' % (S[_k0r], S[_k1r], _mv, -_sbS, -_sbN))
     # The Wabash tracks run dead straight across the junction: the track beside ours took its distance from the map on
     # either side of the place where the southbound line comes in, 3.6 m south of it and 4.25 m north, and so bent in
     # the middle of the junction. It is held at one distance for 130 m through it, eased over 40 m at either end.

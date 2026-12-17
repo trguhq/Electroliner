@@ -30819,8 +30819,6 @@ osm_way,lat,lon,year_built,assessor_class,type,levels,area_m2,confidence,status,
 153273206,41.866538,-87.624553,1950,592,store,1,833,3,kept,record+outline-today+record-type
 153273207,41.865981,-87.624583,2006,597,store,12,1363,0,dropped: built 2006,
 153273209,41.865654,-87.623567,1949,212,flat,2,535,4,kept,record+outline-today+record-type
-153273210,41.866051,-87.626951,2007,597,store,12,2706,0,dropped: built 2007,
-153273214,41.866556,-87.626892,,EX,civic,1,533,2,kept,district+outline-today+record-type
 153273215,41.867008,-87.625177,2002,523,store,2,459,0,dropped: built 2002,
 153275538,41.864607,-87.621066,2005,295,house,2,754,0,dropped: built 2005,
 153291613,41.890623,-87.630136,,EX,civic,12,1324,2,kept,district+outline-today+record-type
@@ -60592,6 +60590,7 @@ osm_way,lat,lon,year_built,assessor_class,type,levels,area_m2,confidence,status,
 210541985,41.858066,-87.622647,2005,295,garage,1,51,0,dropped: built 2005,
 210541986,41.865580,-87.630183,1994,295,garage,1,36,0,dropped: built 1994,
 210541987,41.865580,-87.630093,1994,295,garage,1,39,0,dropped: built 1994,
+210541988,41.865593,-87.626259,1942,592,store,2,927,3,kept,record+outline-today+record-type
 210541990,41.865650,-87.625456,1937,212,flat,2,913,4,kept,record+outline-today+record-type
 210541991,41.865512,-87.630092,1994,295,garage,1,50,0,dropped: built 1994,
 210541992,41.865513,-87.630181,1994,295,garage,1,44,0,dropped: built 1994,
@@ -60622,6 +60621,7 @@ osm_way,lat,lon,year_built,assessor_class,type,levels,area_m2,confidence,status,
 210542021,41.865268,-87.629940,1994,295,garage,1,53,0,dropped: built 1994,
 210542022,41.865331,-87.629935,1993,295,garage,1,46,0,dropped: built 1993,
 210542023,41.865408,-87.629943,1994,295,garage,1,44,0,dropped: built 1994,
+210542025,41.865297,-87.626266,1889,318,apartment,3,379,3,kept,record+outline-today+record-type
 210542026,41.865895,-87.627722,1993,295,garage,1,53,0,dropped: built 1993,
 210542027,41.865864,-87.627684,1993,295,garage,1,41,0,dropped: built 1993,
 210542028,41.865785,-87.627726,1993,295,garage,1,54,0,dropped: built 1993,
@@ -69545,6 +69545,7 @@ osm_way,lat,lon,year_built,assessor_class,type,levels,area_m2,confidence,status,
 612354950,41.858467,-87.620990,2014,295,house,4,801,0,dropped: built 2014,
 612354952,41.858508,-87.621418,2017,295,house,4,397,0,dropped: built 2017,
 612360679,41.864301,-87.624461,2014,528,store,1,761,0,dropped: built 2014,
+612360680,41.865388,-87.626378,2012,517,store,2,195,0,dropped: built 2012,
 612360682,41.861401,-87.629200,,100,garage,1,38,0,"dropped: on the rail yards west of State of 1950, built since",
 612360683,41.861308,-87.629204,,100,garage,1,70,0,"dropped: on the rail yards west of State of 1950, built since",
 612360684,41.861190,-87.629197,1999,299,garage,1,70,0,dropped: built 1999,

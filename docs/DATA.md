@@ -2386,3 +2386,13 @@ changed was real (the published program was rebuilt from its sources and compare
   points (30 m radius), with the rails' height and kind taken from the curve beside it.
 - Checked only by one render of each Van Buren corner from above (two tracks each way at both). Published at the
   owner's word without the quick tests or the segment drive; the scene data was not rebuilt.
+
+## Roosevelt Road: one straight centre line (0.2.28)
+
+- Our track followed today's map, which swings both tracks about 8 m sideways round the island platform of 1993, and
+  the third (centre) track's room was all taken on the west side: a wide S through the station, nothing symmetrical.
+- The station is re-laid (tools/build_route.py) on one straight line from 350 m south of it to 380 m north. The outer
+  tracks stand 3.65 m either side of the centre track and close evenly to the two-track spacing (3.63 m) over 60 m
+  north of the platforms. Our track moved up to 2.9 m. ASSUMED: no track plan of the 1950 station was consulted.
+- Route, side tracks, CTA courses (10 found), scene and maps rebuilt. Checked only by renders from the cab and from
+  above; published at the owner's word without the quick tests or the segment drive.

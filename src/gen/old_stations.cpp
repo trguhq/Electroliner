@@ -36,8 +36,8 @@ extern const int NOLD_PLATS = 29;
 // where the outer pair of tracks stands its full distance outside ours (from, to along the line; the distance): the platforms there are theirs
 extern const float OUTER_PAIR[3] = {0.0f, 0.0f, 0.00f};
 // Roosevelt Road's centre track: its switches from the southbound track and to our northbound (from, to along the line), its distance from ours, and how far it runs between the tracks (from, to)
-extern const float ROOSEVELT_POCKET[5] = {7545.0f, 7595.0f, -3.65f, 7315.0f, 7685.0f};
+extern const float ROOSEVELT_POCKET[5] = {7545.0f, 7595.0f, -3.65f, 7315.0f, 7660.0f};
 // the subway portal at 13th Street: where (x, z), top of rail, the way in (x, z), half the distance between its two tracks, section
-extern const float SUBWAY_PORTAL[7] = {3853.31f, 17129.05f, 174.01f, -0.4293f, -0.9032f, 1.825f, 37};
+extern const float SUBWAY_PORTAL[7] = {3851.40f, 17128.55f, 173.99f, -0.4386f, -0.8987f, 1.825f, 37};
 // along our line, where the incline comes down between our two tracks: each stands on bents of its own there
 extern const float SPLIT_BENTS[2] = {6915.0f, 7410.0f};
