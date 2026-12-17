@@ -2407,3 +2407,14 @@ changed was real (the published program was rebuilt from its sources and compare
 - Counted with CTALIST at 8 a.m. and 5:30 p.m.: Metropolitan 6, Ravenswood 9-10, Lake Street 3, Evanston Express 9-10,
   North-South 12-13 and holding; 47 of 72 trains in use. Noon: North-South 7, 30 in all. Not checked: whether the
   driven Electroliner now gets through the Loop without being held behind a local. Published without the tests.
+
+## Crossbucks, the HUD, and Wisconsin's houses (0.2.30, 0.2.31)
+
+- Crossings without gates: one crossbuck each way, just outside the outermost track; none between tracks, none where a
+  piece of the street ends on the track, none set twice, and (0.2.31) none from a piece of street that does not reach
+  the track (four extra stood where a side street met the crossing street 20 m off).
+- The HUD is layered above the timetable card.
+- Houses outside Cook County: the rule of 0.1.x (wood four in five, stucco 8 in 100, brick the rest, from the 1940
+  Census of Housing) was undone for every house kept as a stand-in from the air photograph, whose wall was reset to
+  brick: around Racine (70.5 mi) 1,066 houses of 1,112 were brick. The rule is applied again after that step.
+- Checked by the quick tests and one render each of a crossing and of Racine; the full line was not driven.

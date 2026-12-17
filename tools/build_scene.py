@@ -1004,6 +1004,12 @@ for w, c, s, d, onr in zip(cands, cen, bs, bd, brail):
         conf, why = 0, 'dropped: in Grant Park or the Illinois Central yard, no year (park buildings of 1950 are modelled by hand)'
         rows[-1] = rows[-1][:8] + (0, why, '')
     _cand_dump.append((w['id'], pyear, conf, tag, typ, p))
+    # (0.2.31) A house kept as a stand-in (dated later by the record, or undated, but roofed on the air photograph) had its
+    # wall set back to brick above, which outside Cook County undid the rule for houses with no assessor's record: around
+    # Racine 1,066 houses of 1,112 came out brick. The rule is applied again here.
+    if par is None and typ == HOUSE and unproj(*p.mean(0))[0] > 42.1525:
+        h_ = (zlib.crc32(('wall %d' % w['id']).encode()) & 0xffff) / 65536.0
+        material = 1 if h_ < 0.80 else 2 if h_ < 0.88 else 0
     if conf: blds.append((sec_of(s), typ, levels, material, conf, year, zlib.crc32(str(w['id']).encode()) & 0xffff, p, tag))
 for i_, sh_ in enumerate(YARDS50['sheds']):                                   # the yards' freight houses
     p = np.array([proj(*v) for v in sh_['poly']]); c = p.mean(0); s_ = float(locate(c)[0][0]); lat, lon = unproj(c[0], c[1])
