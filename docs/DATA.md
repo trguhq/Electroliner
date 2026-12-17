@@ -2377,3 +2377,12 @@ changed was real (the published program was rebuilt from its sources and compare
   mirror one another about Wells Street. The map's one curve westwards is replaced.
 - ASSUMED: all of it. No track plan of Tower 8 in 1950 was consulted; the fourth curve is there because the owner
   asked for the junction laid out this way. All ten CTA services still find their courses.
+
+## Tower 12: the fourth curve (0.2.27)
+
+- The southbound line's own curve at Wabash and Van Buren (south Van Buren track to the Wabash track beside ours) had
+  no rails under it: the line there is only the path trains follow, and the side-track data held three curves. Seen
+  from the southbound cab the corner showed two curves north and one south. The curve is now laid on the line's own
+  points (30 m radius), with the rails' height and kind taken from the curve beside it.
+- Checked only by one render of each Van Buren corner from above (two tracks each way at both). Published at the
+  owner's word without the quick tests or the segment drive; the scene data was not rebuilt.

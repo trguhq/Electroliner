@@ -874,6 +874,39 @@ for ri_, r_ in enumerate(runs):
     y_ = r_[1]; st_ = np.asarray(r_[2]).astype(int); wj_ = np.asarray(r_[3], float)
     r_[0] = arc_; r_[1] = np.linspace(float(y_[0]), float(y_[-1]), len(arc_)); r_[2] = np.full(len(arc_), int(np.bincount(st_ & ~(128 | 256)).argmax()), int); r_[3] = np.full(len(arc_), float(np.median(wj_)))
     print('Tower 12: curve of %.1f m radius from the Van Buren track %.1f m from the tracks\' crossing to our %s track, %s' % (R_, T_, 'own' if wl_ == 0 else 'other', 'northwards' if kw_ > _k12 else 'southwards'))
+# The fourth curve: the southbound line's own, from the south Van Buren track to the Wabash track beside ours, southwards.
+# Trains followed it but no rails lay under it, so the corner showed two curves north and one south. (0.2.27)
+_a12 = re.search(r'static const float alt\[\] = \{(.*?)\};', open(os.path.join(ROOT, 'src/gen/route_howard_dempster.cpp')).read(), re.S)
+if _a12 and _vb:
+    _al = np.array([float(x_) for x_ in re.findall(r'-?[\d.]+', _a12.group(1))]).reshape(-1, 3)[:, [0, 2]]
+    _uu12 = np.linspace(0, 79, 80 * 8); _ad = np.column_stack([np.interp(_uu12, np.arange(80), _al[:80, c_]) for c_ in range(2)])
+    _vs = min(_vb, key=lambda v_: float(np.linalg.norm(_ad - v_[4], axis=1).min()))
+    d_, S_ = _vs[3], _vs[4]
+    Pw_ = line[_k12] + right_[_k12] * float(tracks[_k12, 3]); t_ = tan_[_k12]
+    ab_ = np.linalg.solve(np.array([[d_[0], -t_[0]], [d_[1], -t_[1]]]), Pw_ - S_); I_ = S_ + d_ * ab_[0]
+    r2_ = -t_; r1_ = -d_; T_ = float(ab_[0])
+    phi_ = math.acos(float(np.clip(r1_ @ r2_, -1, 1))); R_ = T_ * math.tan(phi_ / 2)
+    C_ = I_ + _unit(r1_ + r2_) * (R_ / math.sin(phi_ / 2)); B_ = I_ + r2_ * T_
+    a0_ = math.atan2(S_[1] - C_[1], S_[0] - C_[0]); a1_ = math.atan2(B_[1] - C_[1], B_[0] - C_[0]); da_ = (a1_ - a0_ + math.pi) % (2 * math.pi) - math.pi
+    n_ = max(4, int(round(abs(da_) * R_ / PITCH)))
+    arc_ = np.array([C_ + R_ * np.array([math.cos(a0_ + da_ * j_ / n_), math.sin(a0_ + da_ * j_ / n_)]) for j_ in range(n_ + 1)])
+    dev_ = max(float(np.linalg.norm(_ad - q_, axis=1).min()) for q_ in arc_)
+    if dev_ > 0.12:                                                                                      # (not the arc the line was laid on: take the line's own points)
+        i0_ = int(np.argmin(np.linalg.norm(_ad - S_, axis=1))); i1_ = int(np.argmin(np.linalg.norm(_ad - B_, axis=1))); lo_, hi_ = min(i0_, i1_), max(i0_, i1_)
+        seg_ = _ad[lo_:hi_ + 1]; cl_ = np.concatenate([[0], np.cumsum(np.linalg.norm(np.diff(seg_, axis=0), axis=1))]); m_ = max(4, int(round(cl_[-1] / PITCH)))
+        arc_ = np.column_stack([np.interp(np.linspace(0, cl_[-1], m_ + 1), cl_, seg_[:, c_]) for c_ in range(2)])
+        if np.linalg.norm(arc_[0] - S_) > np.linalg.norm(arc_[-1] - S_): arc_ = arc_[::-1]
+    tm_ = None
+    for r_ in runs:                                                                                      # (rails' height and kind from the curve next to it)
+        q_ = r_[0]
+        if len(q_) < 4 or len(q_) * PITCH > 90 or np.linalg.norm(q_[0] - _J12) > 70 or np.linalg.norm(q_[-1] - _J12) > 70: continue
+        if abs(_unit(q_[1] - q_[0]) @ _unit(q_[-1] - q_[-2])) > 0.5: continue
+        tm_ = r_; break
+    if tm_ is not None:
+        y12_ = float(np.median(np.asarray(tm_[1], float))); st12_ = int(np.bincount(np.asarray(tm_[2]).astype(int) & ~(128 | 256)).argmax()); wj12_ = float(np.median(np.asarray(tm_[3], float)))
+        runs.append([arc_, np.full(len(arc_), y12_), np.full(len(arc_), st12_, int), np.full(len(arc_), wj12_), [True, True], [2, 2], [0.0, 0.0]])
+        print('Tower 12: the fourth curve, the southbound line\'s own, laid: %.1f m radius, %.1f m from the tracks\' crossing, within %.2f m of the line (%d points)' % (R_, T_, dev_, len(arc_)))
+    else: print('Tower 12: no curve found to take the rails from; the fourth curve NOT laid')
 # The crossovers the map has in the junction's three approaches (between the two Van Buren tracks 35 to 70 m from the
 # curves, and between the Wabash tracks either side) are left out, as those beside Tower 18 are: seen from the cab the one
 # in Van Buren Street cut across the track just where the curves begin. Whether they were there in 1950 is not known.
