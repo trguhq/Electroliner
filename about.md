@@ -1,4 +1,4 @@
-Electroliner Chicago North Shore & Milawukee Railroad simulator. A work in progress so any
+Chicago North Shore & Milwuakee Railroad simulator featuring the Electroliner. A work in progress so any
 particular version may have issues. Refresh page if you're having a problem and haven't
 loaded it in a while. Buildings reconstructed from public records, photographs and aerial 
 photos to varying degrees of accuracy. Suggestions/fixes may be submitted to 
