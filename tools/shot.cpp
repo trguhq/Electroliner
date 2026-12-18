@@ -624,6 +624,37 @@ int main(int argc, char** argv) {
         if (stood) printf("crossings with a vehicle waiting 8 s after the gates came down: %d; the first one's front %.1f to %.1f m short of its arm, %.1f on average\n", stood, nearest, furthest, sum / stood);
         return 0;
     }
+    if (getenv("GHOSTPIC")) {     /* GHOSTPIC=hour,s[,doy]: from the hour on, the first time someone is out in a cemetery within 500 m of s; renders
+                                     ghost_track (from the track, cab height), ghost_near (14 m) and ghost_close (4.6 m) */
+        double hour = 22, at = 18500, doy = 157; sscanf(getenv("GHOSTPIC"), "%lf,%lf,%lf", &hour, &at, &doy);
+        sim_other_trains(false);
+        sim_configure(0, 3, 1950, (int)doy, hour * 3600, 1); const RouteData& rd = *s.world.route;
+        s.train.s = at - 400; s.train.v = 0; s.train.lever = -1;
+        world_update(s.world, at, 0); world_update(s.world, s.train.s, 0); world_update(s.world, at, 0);
+        sim_step(0.05);
+        const V3 c = route_frame(rd, at).p; V3 gp[4]; double gf[4]; double t = hour * 3600; int n = 0;
+        for (int k = 0; k < 7200 && !n; k++, t += 1.0) { n = sim_ghosts(t, c, 500, gp, gf, 4); if (n && gf[0] < 0.97) n = 0; }
+        if (!n) { printf("no one out near s %.0f\n", at); return 1; }
+        s.clock = t - 1.001; sim_step(0.001); s.train.s = at - 400; s.train.v = 0;
+        n = sim_ghosts(s.clock, c, 500, gp, gf, 4);
+        if (!n) { printf("lost her\n"); return 1; }
+        double gs, gl; route_locate(rd, gp[0].x, gp[0].z, gs, gl);
+        printf("out at clock %.0f s (%02d:%02d), %.0f m along, %.0f m off the track, ground %.1f, rail %.1f\n", s.clock, (int)(s.clock / 3600) % 24, (int)(s.clock / 60) % 60, gs, gl, gp[0].y, route_frame(rd, gs).p.y);
+        const char* names[3] = {"ghost_track", "ghost_near", "ghost_close"};
+        for (int view = 0; view < 3; view++) {
+            V3 E;
+            if (view == 0) { const Frame f = route_frame(rd, gs - 60); E = f.p + V3{0, 3.6, 0}; }
+            else { V3 d = gp[0] - route_frame(rd, gs).p; d.y = 0; d = normalize(d); E = gp[0] + d * (view == 1 ? 14.0 : 4.6) + V3{0, view == 1 ? 1.7 : 1.45, 0}; }      // (from the far side, the track behind her)
+            const V3 L = gp[0] + V3{0, view == 2 ? 1.05 : 1.1, 0};
+            double es, el, ls, ll; route_locate(rd, E.x, E.z, es, el); route_locate(rd, L.x, L.z, ls, ll);
+            s.camCustom = true; s.camS = s.train.s - es; s.camR = el; s.camH = E.y - route_frame(rd, es).p.y; s.lookS = s.train.s - ls; s.lookR = ll; s.lookH = L.y - route_frame(rd, ls).p.y;
+            sim_draw(W, H);
+            char path[512]; snprintf(path, sizeof path, "%s/%s.png", dir, names[view]);
+            if (!png_write(path, soft_pixels(), W, H)) return 1;
+            printf("%s\n", path);
+        }
+        return 0;
+    }
     if (getenv("BUSPIC")) {       /* the bus nearest s along the line, in the paint of the company there: BUSPIC=hour,s. Renders bus_side and
                                      bus_front. */
         double hour = 12, at = 8000; sscanf(getenv("BUSPIC"), "%lf,%lf", &hour, &at);

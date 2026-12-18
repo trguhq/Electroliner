@@ -901,6 +901,164 @@ static void build_far_ground() {
         lk.quad(V3{shore[k][0], 0, shore[k][1]}, V3{shore[k][0] + 70000, 0, shore[k][1]}, V3{shore[k + 1][0] + 70000, 0, shore[k + 1][1]}, V3{shore[k + 1][0], 0, shore[k + 1][1]}, water);
     g->farLake = lk.finish();
 }
+// After dark, now and then, a woman in a long white dress in one of the cemeteries: pale and see-through, with a faint
+// blue-green light about her. Five strengths of each mesh, for fading her in and out.
+static u8 ghost_alpha(double a) { int b = (int)(m_clamp(a, 0, 1) * 255 + 0.5); return (u8)(b == 1 ? 2 : b); }     // (1/255 would read as a lamp)
+static void ghost_figure(MeshBuilder& mb, double k) {        // x across, y up, z to her back: she looks along -z
+    const double TAU = 6.2831853;
+    auto col = [&](double a) { Col c = rgb(0.84, 0.96, 1.0); c.a = ghost_alpha(a * k); return c; };
+    // rings joined into a band: each ring's height, half widths across and front to back, its centre's offset back, and its
+    // strength; th0..th1 the part of the round drawn (0 at her back); folds, and a train trailing behind
+    auto band = [&](int nr, const double* y, const double* rx, const double* rz, const double* zc, const double* a, int nseg,
+                    double th0, double th1, double folds, const double* fold, const double* trail) {
+        const bool closed = th1 - th0 > 6.28; const int cols = closed ? nseg : nseg + 1;
+        u32 first = 0;
+        for (int r = 0; r < nr; r++)
+            for (int j = 0; j < cols; j++) {
+                const double th = th0 + (th1 - th0) * j / nseg, c = m_cos(th), s = m_sin(th);
+                const double f = 1 + (fold ? fold[r] * m_sin(folds * th) : 0), tb = trail && c > 0 ? trail[r] * c * c : 0;
+                const double shade = fold ? 0.80 + 0.20 * (0.5 + 0.5 * m_sin(folds * th)) : 1.0;
+                const u32 v = mb.vert(V3{rx[r] * f * s, y[r], zc[r] + rz[r] * f * c + tb}, V3{s, 0, c}, col(a[r] * shade));
+                if (r == 0 && j == 0) first = v;
+            }
+        for (int r = 0; r + 1 < nr; r++)
+            for (int j = 0; j < nseg; j++) {
+                const u32 a0 = first + (u32)(r * cols + j), a1 = first + (u32)(r * cols + (closed ? (j + 1) % nseg : j + 1)), b0 = a0 + (u32)cols, b1 = a1 + (u32)cols;
+                mb.tri(a0, a1, b1, true); mb.tri(a0, b1, b0, true);
+            }
+    };
+    {   // the skirt, from the waist to a hem that thins away to nothing just above the ground: its folds deeper below, its train behind
+        const double y[8] = {1.03, 0.95, 0.81, 0.63, 0.43, 0.24, 0.09, 0.02}, rx[8] = {0.135, 0.17, 0.21, 0.265, 0.325, 0.385, 0.43, 0.45};
+        double rz[8], zc[8];
+        for (int i = 0; i < 8; i++) { rz[i] = rx[i] * (i ? 0.86 : 0.78); zc[i] = 0; }
+        const double a[8] = {0.36, 0.35, 0.33, 0.30, 0.26, 0.19, 0.09, 0.0};
+        const double fold[8] = {0, 0.012, 0.025, 0.04, 0.055, 0.07, 0.08, 0.085}, trail[8] = {0, 0, 0, 0.02, 0.05, 0.09, 0.13, 0.16};
+        band(8, y, rx, rz, zc, a, 28, 0, TAU + 0.01, 9, fold, trail);
+    }
+    {   // the bodice: waist, bust, shoulders, closing in to the neck
+        const double y[7] = {1.03, 1.12, 1.22, 1.29, 1.355, 1.40, 1.445}, rx[7] = {0.135, 0.14, 0.158, 0.163, 0.185, 0.165, 0.055};
+        const double rz[7] = {0.105, 0.105, 0.122, 0.125, 0.105, 0.09, 0.048}, zc[7] = {0, 0, -0.008, -0.01, 0, 0.005, 0}, a[7] = {0.36, 0.36, 0.37, 0.37, 0.36, 0.35, 0.36};
+        band(7, y, rx, rz, zc, a, 20, 0, TAU + 0.01, 0, nullptr, nullptr);
+    }
+    {   // the neck
+        const double y[2] = {1.43, 1.53}, rx[2] = {0.045, 0.04}, rz[2] = {0.045, 0.042}, zc[2] = {0.005, 0.01}, a[2] = {0.38, 0.38};
+        band(2, y, rx, rz, zc, a, 10, 0, TAU + 0.01, 0, nullptr, nullptr);
+    }
+    {   // the head
+        double y[9], rx[9], rz[9], zc[9], a[9];
+        for (int i = 0; i < 9; i++) { const double ph = -1.5707963 + 3.1415927 * i / 8; y[i] = 1.615 + 0.108 * m_sin(ph); rx[i] = 0.078 * m_cos(ph) + 0.001; rz[i] = 0.094 * m_cos(ph) + 0.001; zc[i] = -0.008; a[i] = 0.42; }
+        band(9, y, rx, rz, zc, a, 14, 0, TAU + 0.01, 0, nullptr, nullptr);
+    }
+    {   // her hair, long, falling down her back from the crown
+        const double y[7] = {1.725, 1.68, 1.60, 1.51, 1.41, 1.28, 1.14}, rx[7] = {0.05, 0.088, 0.098, 0.096, 0.12, 0.13, 0.12};
+        const double rz[7] = {0.06, 0.10, 0.108, 0.10, 0.10, 0.10, 0.09}, zc[7] = {0.0, 0.0, 0.006, 0.03, 0.07, 0.09, 0.10}, a[7] = {0.34, 0.36, 0.36, 0.34, 0.30, 0.22, 0.0};
+        band(7, y, rx, rz, zc, a, 12, -1.95, 1.95, 0, nullptr, nullptr);
+    }
+    for (int sd = -1; sd <= 1; sd += 2) {     // her arms in long sleeves, full at the wrists; her hands clasped before her waist
+        const V3 pt[5] = {{sd * 0.172, 1.385, 0.0}, {sd * 0.205, 1.26, 0.01}, {sd * 0.215, 1.14, 0.0}, {sd * 0.10, 1.00, -0.12}, {sd * 0.035, 0.975, -0.165}};
+        const double rad[5] = {0.048, 0.042, 0.037, 0.055, 0.026}, al[5] = {0.36, 0.36, 0.36, 0.30, 0.42};
+        const int S = 9; u32 first = 0;
+        for (int i = 0; i < 5; i++) {
+            const V3 d = normalize(pt[i < 4 ? i + 1 : 4] - pt[i > 0 ? i - 1 : 0]), u = normalize(cross(d, V3{0, 0, 1})), w = cross(d, u);
+            for (int j = 0; j < S; j++) {
+                const double th = TAU * j / S; const V3 o = u * m_cos(th) + w * m_sin(th);
+                const u32 v = mb.vert(pt[i] + o * rad[i], o, col(al[i]));
+                if (i == 0 && j == 0) first = v;
+            }
+        }
+        for (int i = 0; i < 4; i++)
+            for (int j = 0; j < S; j++) {
+                const u32 a0 = first + (u32)(i * S + j), a1 = first + (u32)(i * S + (j + 1) % S), b0 = a0 + (u32)S, b1 = a1 + (u32)S;
+                mb.tri(a0, a1, b1, true); mb.tri(a0, b1, b0, true);
+            }
+    }
+}
+static void ghost_glow(MeshBuilder& mb, double k, bool ground) {     // the light about her (upright, facing +z) or on the ground at her feet
+    const int S = 16; const double TAU = 6.2831853;
+    Col c0 = rgb(0.52, 1.0, 0.92), c1 = rgb(0.45, 0.95, 0.90), c2 = c1;
+    c0.a = ghost_alpha((ground ? 0.13 : 0.20) * k); c1.a = ghost_alpha((ground ? 0.06 : 0.09) * k); c2.a = 0;
+    const V3 c = ground ? V3{0, 0.04, 0} : V3{0, 1.0, 0}, n = ground ? V3{0, 1, 0} : V3{0, 0, 1};
+    auto at = [&](double a, double r1, double r2) { return ground ? c + V3{r1 * m_cos(a), 0, r1 * m_sin(a)} : c + V3{r1 * m_cos(a), r2 * m_sin(a), 0}; };
+    const u32 v = mb.vert(c, n, c0);
+    for (int j = 0; j < S; j++) mb.vert(at(TAU * j / S, ground ? 0.8 : 0.32, 0.62), n, c1);
+    for (int j = 0; j < S; j++) mb.vert(at(TAU * j / S, ground ? 1.7 : 0.75, 1.25), n, c2);
+    for (int j = 0; j < S; j++) {
+        const u32 a0 = v + 1 + (u32)j, a1 = v + 1 + (u32)((j + 1) % S), b0 = a0 + (u32)S, b1 = a1 + (u32)S;
+        mb.tri(v, a0, a1, true); mb.tri(a0, b0, b1, true); mb.tri(a0, b1, a1, true);
+    }
+}
+static void build_ghost() {
+    for (int lv = 0; lv < 5; lv++) {
+        const double k = (lv + 1) / 5.0;
+        MeshBuilder a, b, c; ghost_figure(a, k); ghost_glow(b, k, false); ghost_glow(c, k, true);
+        g->ghost[lv] = a.finish(); g->ghostHalo[lv] = b.finish(); g->ghostPool[lv] = c.finish();
+    }
+}
+static int weekday_of(int year, int doy);
+static bool ghost_night(int year, int doy) {          // Halloween, or a Friday the 13th: then she is out far more often, nearly everywhere
+    const bool leap = (year % 4 == 0 && year % 100 != 0) || year % 400 == 0;
+    static const int mdays[12] = {31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31};
+    int d = doy, m = 0;
+    while (m < 11 && d > mdays[m] + (m == 1 && leap ? 1 : 0)) { d -= mdays[m] + (m == 1 && leap ? 1 : 0); m++; }
+    return (m == 9 && d == 31) || (d == 13 && weekday_of(year, doy) == 5);
+}
+static bool in_area(const SceneData& sc, const SceneArea& a, double x, double z) {
+    bool in = false;
+    for (int k = 0, j = a.n - 1; k < a.n; j = k++) {
+        const double xk = sc.apts[(a.first + k) * 2], zk = sc.apts[(a.first + k) * 2 + 1], xj = sc.apts[(a.first + j) * 2], zj = sc.apts[(a.first + j) * 2 + 1];
+        if ((zk > z) != (zj > z) && x < xk + (z - zk) * (xj - xk) / (zj - zk)) in = !in;
+    }
+    return in;
+}
+// Whether she is out in cemetery i at `clock`, and where. Each 40 s she comes to any cemetery, large or small, seven times
+// in ten, at a place picked at random within 380 m of the track and clear of its ponds, and stays 20 to 27 s, drifting
+// slowly, fading in and out over 3 s. On Halloween and a Friday the 13th she nearly always comes and stays most of the
+// time, and a second (slot 1) is often out in the same ground.
+static bool ghost_in(const RouteData& rd, const SceneData& sc, int i, double clock, bool night, int slot, V3& at, double& fade) {
+    const SceneArea& a = sc.areas[i];
+    if (a.kind != 0 || a.n < 3 || (slot && !night)) return false;
+    const double T = 40; const int w = (int)m_floor(clock / T); const double tw = clock - w * T;
+    const int seed = i * 7919 + (w & 65535) * 104729 + slot * 7777;
+    if (hash2(seed, 1) >= (night && !slot ? 0.97 : 0.7)) return false;
+    const double t0 = night ? 1 + 3 * hash2(seed, 2) : 2 + 10 * hash2(seed, 2), dur = m_min(night ? 30 + 6 * hash2(seed, 3) : 20 + 7 * hash2(seed, 3), T - 1 - t0);
+    if (tw < t0 || tw > t0 + dur) return false;
+    // where: found once for each coming (kept, so the search is not made again every frame)
+    struct Spot { int i, w, slot; double x, z; bool valid, found; };
+    static Spot cache[64];
+    Spot& sp = cache[(i * 2 + slot) & 63];
+    if (!sp.valid || sp.i != i || sp.w != w || sp.slot != slot) {
+        sp.valid = true; sp.i = i; sp.w = w; sp.slot = slot; sp.found = false;
+        for (int k = 0; k < 24 && !sp.found; k++) {
+            const double x = a.x0 + (a.x1 - a.x0) * hash2(seed, 10 + 2 * k), z = a.z0 + (a.z1 - a.z0) * hash2(seed, 11 + 2 * k);
+            if (!in_area(sc, a, x, z)) continue;
+            bool pond = false;
+            for (int j = 0; j < sc.nareas && !pond; j++) { const SceneArea& b = sc.areas[j]; pond = b.kind == 2 && x > b.x0 && x < b.x1 && z > b.z0 && z < b.z1 && in_area(sc, b, x, z); }
+            if (pond) continue;
+            double s_, lat_; route_locate(rd, x, z, s_, lat_);
+            if (m_abs(lat_) > 380) continue;
+            sp.x = x; sp.z = z; sp.found = true;
+        }
+    }
+    if (!sp.found) return false;
+    const double u = tw - t0, e0 = m_clamp(u / 3, 0, 1), e1 = m_clamp((dur - u) / 3, 0, 1), h = 6.2831853 * hash2(seed, 5);
+    fade = e0 * e0 * (3 - 2 * e0) * e1 * e1 * (3 - 2 * e1);
+    const double px = sp.x + m_cos(h) * 0.22 * u, pz = sp.z + m_sin(h) * 0.22 * u;
+    at = V3{px, world_ground(rd, px, pz), pz};
+    return true;
+}
+int sim_ghosts(double clock, V3 near, double reach, V3* at, double* fade, int max) {
+    const SceneData& sc = *g->world.scene; const RouteData& rd = *g->world.route; int n = 0;
+    const bool night = ghost_night(g->year, g->dayOfYear);
+    for (int i = 0; i < sc.nareas && n < max; i++) {
+        const SceneArea& a = sc.areas[i];
+        if (a.kind != 0 || near.x < a.x0 - reach || near.x > a.x1 + reach || near.z < a.z0 - reach || near.z > a.z1 + reach) continue;
+        for (int slot = 0; slot < 2 && n < max; slot++) {
+            V3 p; double f;
+            if (ghost_in(rd, sc, i, clock, night, slot, p, f) && length(V3{p.x - near.x, 0, p.z - near.z}) < reach) { at[n] = p; fade[n] = f; n++; }
+        }
+    }
+    return n;
+}
 static void build_head_beam() {
     MeshBuilder mb;                                                              // the headlight's reach along the track, -z ahead
     // Where the beam from the headlight (high in the forehead) reaches the track: nothing
@@ -1000,6 +1158,7 @@ void sim_init() {
         for (int i = 0; i < nj; i++) g->signalY[i] = -1e30f;
     }
     build_head_beam();
+    build_ghost();
     g->skyAnchor = skyline_centre();
     g->nsky = skyline_count();
     for (int b = 0; b < g->nsky; b++) { g->skyPos[b] = skyline_position(b); g->skyFar[b] = skyline_build(g->skyPos[b], false, b); g->skyNear[b] = skyline_build(g->skyPos[b], true, b); }
@@ -1587,6 +1746,21 @@ void sim_draw(int w, int h) {
         n = n * (1.0 / dn);
         V3 bx = cross(V3{0, 1, 0}, n); bx = length(bx) < 1e-3 ? V3{1, 0, 0} : normalize(bx);
         draw(v, *bm, Placement{lamp + n * m_min(1.3, dn * 0.5), bx, cross(n, bx), n}, true, DRAW_GLOW | DRAW_FAR);
+    }
+    if (lampsOn) {
+        V3 gat[4]; double gfade[4];
+        const int ng = sim_ghosts(g->clock, eye, 900, gat, gfade, 4);
+        for (int k = 0; k < ng; k++) {
+            const double flick = 0.86 + 0.14 * m_sin(g->clock * 6.1 + k * 1.7) * m_sin(g->clock * 1.9 + k);
+            const int lv = (int)m_clamp(gfade[k] * flick * 5 + 0.5, 0, 5);
+            V3 n = eye - gat[k]; n.y = 0; const double dn = length(n);
+            if (!lv || dn < 1.0) continue;
+            n = n * (1.0 / dn);
+            const V3 up = {0, 1, 0}, bx = normalize(cross(up, n)), base = gat[k] + V3{0, 0.12 + 0.05 * m_sin(g->clock * 0.8 + k * 2.0), 0};
+            draw(v, g->ghostPool[lv - 1], Placement{gat[k], bx, up, n}, true, DRAW_GLOW | DRAW_FAR);
+            draw(v, g->ghostHalo[lv - 1], Placement{base, bx, up, n}, true, DRAW_GLOW | DRAW_FAR);
+            draw(v, g->ghost[lv - 1], Placement{base, cross(n, up), up, n * -1.0}, true, DRAW_GLOW | DRAW_FAR);
+        }
     }
     if (lampsOn) {                                                               // pools of lamplight, and the headlight's reach
         for (int i = 0; i < g->world.nsections; i++) {

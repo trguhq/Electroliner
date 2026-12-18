@@ -40,6 +40,7 @@ double traffic_car_speed(const Traffic& t, int i);
 void traffic_car_state(const Traffic& t, int i, double clock, double* out);      // for the tools: what a vehicle is doing and what is ahead of it
 const Mesh& traffic_mesh(const Traffic& t, int i);
 bool traffic_is_bus(const Traffic& t, int i);
+int sim_ghosts(double clock, V3 near, double reach, V3* at, double* fade, int max);
 double traffic_car_s(const Traffic& t, int i);          // where along the line a car is (to draw only where the world is loaded)
 const Mesh& traffic_glow(const Traffic& t, int i);      // a moving vehicle's lamps after dark
 V3 traffic_car(const Traffic& t, const SceneData& sc, int i, V3& fwd);
@@ -63,7 +64,8 @@ struct Sim {
     Nsl nsl;                        // other North Shore trains north of Howard Street (scheduled runs only)
     Branches branches;              // North Shore trains on the Shore Line and the Mundelein branch
     Cta cta; bool ctaOn;            // the CTA's trains on the middle tracks (scheduled runs only)
-    Mesh sky, sigMast, sigArm, sigLamp, stations, stationLights, headBeam, blockSignal, blockLamp[3], srBoard[16];      // srBoard: a speed restriction's board, by its figure / 5
+    Mesh sky, sigMast, sigArm, sigLamp, stations, stationLights, headBeam, blockSignal, blockLamp[3], srBoard[16];
+    Mesh ghost[5], ghostHalo[5], ghostPool[5];      // srBoard: a speed restriction's board, by its figure / 5
     // the run: stations by index among those open (0 Howard Street), the day and the clock
     int from, to, year, dayOfYear;
     double clock, dstHours;         // seconds since local midnight by the clock; 1 while daylight time is in force
