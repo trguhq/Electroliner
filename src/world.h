@@ -23,7 +23,10 @@ const double LAKE_SURFACE = 175.4;      // where its surface is drawn, and that 
 Col world_water_colour(double h);       // one colour for all water (ice in snow); h in 0..1 varies it a little
 Season season_of(int dayOfYear);                            // ASSUMED typical dates for the Chicago area
 
-struct Section { Mesh mesh, lights; V3 anchor; bool loaded; };     // lights: pools of lamplight, drawn after dark
+struct Section { Mesh mesh, lights, lodNear, lodFar; V3 anchor; bool loaded; };     // lights: pools of lamplight, drawn after dark; lodNear and lodFar:
+// the open lattice of steel towers and catenary bridges, drawn while the section is within LOD_NEAR of the eye, and the
+// same members as plain solid ones, drawn beyond it
+const double LOD_NEAR = 330.0;
 struct Tile { Mesh mesh; V3 anchor; bool loaded, near; signed char reach; };      // reach: 0 not yet measured, 1 within reach of the track, 2 too far ever to be drawn
 struct World {
     const RouteData* route;
@@ -42,6 +45,7 @@ void world_init(World& w, const RouteData& rd, const SceneData& sc);
 // Load what is needed around distance s. maxBuilds limits work per call (0 = no limit).
 bool world_loaded_at(const World& w, double s);       // is the section at s built
 bool world_wire_point(const World& w, double s, int dir, V3& p);            // the trolley wire over the track a train running dir uses, at s
+int world_supports(double s0, double s1, double* s, int* kind, int max);     // the overhead's supports between s0 and s1 and their kinds (0 poles, 1-3 catenary bridges: 2 on a tower)
 bool world_pole_tip(const World& w, V3 base, double sBase, int dir, double L, V3& tip);   // where a trailing pole of length L from base meets the wire
 V3 world_signal_corner(const SceneJunction& J, int k);  // corner k (0..3) of a traffic signal's posts (y left 0)
 void world_update(World& w, double s, int maxBuilds);

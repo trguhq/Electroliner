@@ -32,8 +32,12 @@ struct SceneTCtl { int path; float d; int junction; unsigned char axis, kind; };
 // a parking lot: centre, direction of its long side, half length and half width, cars standing in it
 struct SceneLot { float x, z, ux, uz, hl, hw; unsigned char ncars, seed; };
 struct SceneCrossing { double s; float ux, uz, width; const char* name; };
-// a tower of the high-tension line beside the track; next: the tower its wires run on to (-1: none)
-struct SceneTower { float x, z; int next, sec; };
+// a tower of a high-tension line beside the track; next: the tower its wires run on to (-1: none); flags: 1 it carries a
+// catenary bridge (the power company's line on the Skokie Valley strip, beside the east track), 2 its place is ASSUMED
+struct SceneTower { float x, z; int next, sec, flags; };
+// one of the railway's substations: a brick converter house and a fenced transformer yard, centred at x, z; ux, uz the
+// line's direction there; side +1 to the right of our track, -1 to the left; flags 2 its place is ASSUMED
+struct SceneSub { float x, z, ux, uz; int sec, side, flags; const char* name; };
 // open land with its own look: a cemetery (kind 0) or a park (1), as a polygon of n points (x, z) from first, and its bounds
 struct SceneArea { int first, n, kind; float x0, z0, x1, z1; };     // (kind 2: a pond, 3 a schoolyard, 4 a playing field)
 // a grave marker: 0 a headstone, 1 an obelisk, 2 a pillar, 3 a small mausoleum; h in twentieths of a metre, rot in 256ths of a turn
@@ -72,5 +76,6 @@ struct SceneData {
     const int* wtriSec; const SceneWaterTri* wtris;                       // wtriSec[nsec + 1]
     int njunctions; const SceneJunction* junctions; const int* junctionSec;
     int ntctls; const SceneTCtl* tctls;
+    int nsubs; const SceneSub* subs;
 };
 extern const SceneData scene_howard_dempster;

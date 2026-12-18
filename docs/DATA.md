@@ -2436,3 +2436,66 @@ changed was real (the published program was rebuilt from its sources and compare
   for a course is the figure now in spawn_path (300 s in 0.2.29, which was an over-correction: the Loop stood because
   of the head-on trains, not their number).
 - Measured with CTALIST/CTAWHY at 8 a.m. and 5:30 p.m.; published with the quick tests only.
+
+## The Skokie Valley Route's catenary bridges, the power company's line, and the substations (0.2.34)
+
+Sources: the company's "Cross Section of Skokie Valley Route"; company photographs of 1926 (IRM Strahorn Library: "View
+north of Skokie", and a P.S.Co. view of bridges numbered "9" with crossarms on their masts); later photographs of the same
+structures (a Skokie Valley station, a gated crossing with a train of standard cars, the Skokie Swift's bridges before
+2004), all supplied by the owner and not committed; CERA Bulletin 23 (1941): compound catenary, "primary and secondary
+messengers and 4/0 grooved trolley", bridges about every 200 ft on the similar Winnetka overhead; the railway's General
+Description of 1958 through Wikipedia: catenary to "the north end of Waukegan", plain trolley wire beyond; the IRM captions'
+structure numbers (docs/north_research.md, B3); OpenStreetMap power lines (ODbL).
+
+- **Where:** from where the overhead begins (about East Prairie Road) to 100 m beyond Glen Flora's station (Glen Flora
+  Avenue, Waukegan) the main line has compound catenary on steel bridges in place of the wooden span-wire poles. North of
+  there the wooden poles are as they were. (They still carry a messenger, where the 1958 description says plain trolley
+  wire: left as it was, a separate question.)
+- **A bridge:** a square lattice mast either side (0.54 m), a Warren truss girder (underside 8.35 m above the rail, the
+  cross-section's 27 ft 6 in; top 9.05 m), quarter-circle knee braces (1.7 m), and over each track a hanger with
+  insulators from which the primary messenger hangs, 1.0 m above the contact wire. Where no tower carries the line (the
+  Niles Center branch to Dempster, and wherever no tower stands) the masts run up past the girder to two crossarms
+  carrying the feeders, as in the "9" photograph. Sizes not on the drawing are ASSUMED.
+- **Spacing:** 76.2 m (250 ft) on straight track; closer on curves by the same rule as the poles (the straight wire's
+  middle at most 0.18 m off the track). On the sharpest curves (spans under 30 m, at Lake Bluff and on the Niles Center
+  branch) every other support is lighter: two slim lattice poles, an upper steel cross-span from which the messengers
+  hang and a lower one with pull-off insulators (form ASSUMED).
+- **Wires:** the primary messenger sags 0.62 m in a full span; the secondary messenger runs 0.22 m above the contact
+  wire; hangers about every 9.5 m (drawn near only).
+- **The power company's line on the strip:** today's 345 kV line stands 5 to 6 m east of our northbound track, a tower
+  about every 150 m (500 ft), from the Skokie substation (22.5 mi) to South Upton Junction (39.1 mi), the rhythm of the
+  company's structure numbers (292 at Golf Road, 272 at Lake Avenue...: one number about every 500 ft, the bridges
+  between with suffixes -1, -2). It is taken as the 1926 line, each tower set at the drawing's place (centre 5.6 m east
+  of our track, base about 19 ft square); the scene had left it out as a line on the old roadbed. Each tower carries a
+  bridge's east end; on straight track every second bridge is on a tower, as the photographs of a station and of the
+  gated crossing show. 165 towers from today's map; 87 ASSUMED at the same rhythm where it has none: Dempster Street to
+  the Skokie substation, and South Upton Junction through Lake Bluff, North Chicago and Waukegan to Glen Flora (today's
+  line leaves ours at South Upton, and the 1926 one probably did too: beyond it the line is the owner's wish, "most of the
+  line", not a record).
+- **The second line:** today's 138 kV line, 22 to 29 m east of our track (the cross-section's second tower line, in the
+  39 ft 1 in strip; the colour photograph of the crossing shows it beside the line), is kept as it was. It had been
+  listed twice from two map files and drawn twice; now once.
+- **North of the catenary:** a line of towers on open ground east of the track (10 to 18 m out, spans about 180 m), all
+  ASSUMED (251 towers), to the edge of Milwaukee's built-up south side by College Avenue, except where a line of today's
+  already runs beside the track. Nowhere in Milwaukee.
+- **Clear of everything:** no tower stands on a road, a building, a track, within 80 m of a station's platforms, on or
+  beside a railway bridge, under a street bridge, or in water: it is moved up to 12 m (from today's map) or 40 m
+  (ASSUMED) along the line to a clear spot, or left out and the wires carried on to the next; a run of fewer than four
+  ASSUMED towers is left out. The catenary bridges keep out of streets and off railway bridges, as the poles kept out of
+  streets.
+- **Level of detail:** the open lattice of bridges and towers (lacing, truss diagonals, tower bracing panel by panel) is
+  drawn while a section is within 330 m of the eye; beyond it the same members are plain solid ones, and towers have two
+  panels of bracing (world.h, LOD_NEAR: each section has a near and a far mesh).
+- **Substations:** the five built for the Skokie Valley line in 1925-26 (Lake Avenue, Kotz Road, Briergate, Old Mill Road,
+  Laurel Avenue) at the places in docs/north_research.md, B4; Winthrop Harbor (1924), Kenosha and College Avenue, on
+  record without a place, ASSUMED beside their stations. Each a brick house 9 m by 7 m and 6.5 m high, with tall steel
+  sash windows, and a fenced yard with three transformers and a 9 m lattice frame bringing down the 33 kV lines (sizes
+  and layout ASSUMED). Bose Road (on record, place unknown) is not drawn.
+- **ComEd's Skokie substation** (today south of Golf Road, both sides of the line): open fields on the 1938 air
+  photograph, so not drawn; whether it was built between 1938 and 1950 is not known.
+- **The 1932 route maps** ("The Road of Service") show no tower lines or substations. Against the model's stations they
+  add four stops of 1932: North Chicago (18th Street), Holdridge's Crossing, South Kenosha, and Austin Avenue in
+  Milwaukee. Not added: whether they were served in 1950 is not known (the 1950 timetable does not list them).
+- **Checked:** renders from the cab and from beside the line at a straight stretch, a tower bridge, a gated crossing, a
+  station, the sharpest curve, the catenary's two ends, a substation and the line in Wisconsin. Not run, at the owner's
+  word: the quick tests and the full line; the browser build compiled for syntax only.

@@ -1940,6 +1940,23 @@ static void sbox_w(MeshBuilder& mb, V3 lo, V3 hi, Col c) {
 static const double WIRE_MIDDLE = 0.18, WIRE_SPAN = 45, WIRE_SPAN_MIN = 11;
 static const int WIRE_MAX = 24000;
 static double WIRE_S[WIRE_MAX]; static int NWIRE = 0;
+// (0.2.34) From where the overhead begins, in Skokie, to just beyond Glen Flora Avenue in Waukegan the line had a
+// compound catenary ("primary and secondary messengers and 4/0 grooved trolley": CERA Bulletin 23) hung from steel
+// bridges across both tracks; north of there plain wire from wooden poles ("the transition made on the north end of
+// Waukegan": the company's General Description of 1958, through Wikipedia). The bridges stood about every 250 ft on
+// straight track (the company's structure numbers: one number about every 500 ft, the bridges between with suffixes
+// -1 and -2), closer on curves; on the Skokie Valley strip every second one had a tower of the power company's line
+// for its east end (the company's cross-section and its photographs of 1926 and later). docs/DATA.md has the sources.
+static const double CAT_SPAN = 76.2;
+static double CAT_S1 = -1;                     // where the catenary ends (100 m beyond Glen Flora's station); -1: nowhere
+static unsigned char SUP_KIND[WIRE_MAX];       // 0 wooden poles; 1 a bridge on two masts; 2 a bridge whose east end is a tower; 3 a bridge on two masts with crossarms for the feeders above;
+                                               // 4 on the sharpest curves, every other support: two light lattice poles and steel cross-spans (pull-offs; ASSUMED)
+static float SUP_TLAT[WIRE_MAX], SUP_TGND[WIRE_MAX];      // kind 2: the tower's centre, out from our track, and the ground at its foot
+static const int ITOWER_MAX = 4096;
+static double ITS[ITOWER_MAX]; static float ITL[ITOWER_MAX], ITG[ITOWER_MAX]; static int NIT = 0;     // the towers that carry bridges: along the line, out from it, ground
+// a tower: its height, half its base (the strip's towers: about 19 ft square, from the cross-section), half its top
+static const double TOWER_H = 30, TOWER_W0 = 3.2, TOWER_W0_STRIP = 2.9, TOWER_W1 = 0.55;
+static double tower_half(double above, bool strip) { double w0 = strip ? TOWER_W0_STRIP : TOWER_W0; return w0 + (TOWER_W1 - w0) * above / TOWER_H; }
 static double route_curvature(const RouteData& rd, double s) {        // 1/radius, in plan
     Frame a = route_frame(rd, s - 12), b = route_frame(rd, s + 12);
     double ax = a.t.x, az = a.t.z, bx = b.t.x, bz = b.t.z, la = m_sqrt(ax * ax + az * az), lb = m_sqrt(bx * bx + bz * bz);
@@ -2062,21 +2079,68 @@ static bool street_across(double s, double latA, double latB, double& lo, double
     }
     return hit;
 }
-static void wire_supports(const RouteData& rd) {
+static void wire_supports(const RouteData& rd, const SceneData& sc) {
     double end = (rd.n - 1) * rd.step - 10, s = (m_floor(third_rail_end() / SECTION_LEN) + 1) * SECTION_LEN + 25;
     NWIRE = 0;
-    while (s < end && NWIRE < WIRE_MAX) {
-        // not in a street: at its near side if that leaves a span worth having, else at its far side
-        { double lo, hi;
-          for (int pass = 0; pass < 3 && street_across(s, route_left(rd, s) - 4.6, right_pole(s) + 1.0, lo, hi); pass++)
-              s = (NWIRE == 0 || lo - WIRE_S[NWIRE - 1] >= WIRE_SPAN_MIN) && pass == 0 ? lo : hi; }
-        if (s >= end) break;
-        WIRE_S[NWIRE++] = s;
-        double k = 0;                                                    // the sharpest curve the next span could cover
-        for (double d = 0; d <= WIRE_SPAN; d += 7.5) k = m_max(k, route_curvature(rd, s + d));
-        double L = k > 1e-6 ? m_sqrt(8 * WIRE_MIDDLE / k) : WIRE_SPAN;
-        s += m_clamp(L, WIRE_SPAN_MIN, street_run(s) ? 30.0 : WIRE_SPAN);      // in the street the span-wire poles stood about 100 ft apart
+    // where the catenary ends, and the towers that carry its bridges, in order along the line (not one whose bridge
+    // would stand in a street or on a railway bridge: that tower stands on its own, and a bridge on two masts is nearby)
+    CAT_S1 = -1; NIT = 0;
+    for (int i = 0; i < sc.nstations; i++) if (sc.stations[i].name && same_name(sc.stations[i].name, "Glen Flora")) CAT_S1 = sc.stations[i].s + 100;
+    for (int i = 0; i < sc.ntowers && NIT < ITOWER_MAX; i++) {
+        const SceneTower& tw = sc.towers[i];
+        if (!(tw.flags & 1)) continue;
+        double ts, tl; route_locate(rd, tw.x, tw.z, ts, tl);
+        if (ts < s || ts >= CAT_S1) continue;
+        double lo, hi; bool clear = !street_across(ts, route_left(rd, ts) - 4.6, right_pole(ts) + 1.0, lo, hi);
+        for (int j = 0; j < rd.nspans && clear; j++) if (rd.spans[j].kind == SPAN_BRIDGE && ts > rd.spans[j].s0 - 4 && ts < rd.spans[j].s1 + 4) clear = false;
+        if (!clear) continue;
+        int j = NIT++;
+        while (j > 0 && ITS[j - 1] > ts) { ITS[j] = ITS[j - 1]; ITL[j] = ITL[j - 1]; ITG[j] = ITG[j - 1]; j--; }
+        ITS[j] = ts; ITL[j] = (float)tl; ITG[j] = (float)world_ground(rd, tw.x, tw.z);
     }
+    int it = 0;
+    while (s < end && NWIRE < WIRE_MAX) {
+        const bool cat = s < CAT_S1;
+        while (it < NIT && ITS[it] < s - 0.5) it++;
+        bool onTower = cat && it < NIT && ITS[it] - s <= 0.5;
+        if (!onTower) {
+            // not in a street: at its near side if that leaves a span worth having, else at its far side
+            { double lo, hi;
+              for (int pass = 0; pass < 3 && street_across(s, route_left(rd, s) - 4.6, right_pole(s) + 1.0, lo, hi); pass++)
+                  s = (NWIRE == 0 || lo - WIRE_S[NWIRE - 1] >= WIRE_SPAN_MIN) && pass == 0 ? lo : hi; }
+            if (cat) {
+                // nor on a railway bridge: a catenary bridge's masts stand on the ground before or after it
+                for (int j = 0; j < rd.nspans; j++)
+                    if (rd.spans[j].kind == SPAN_BRIDGE && s > rd.spans[j].s0 - 4 && s < rd.spans[j].s1 + 4)
+                        s = (NWIRE == 0 || rd.spans[j].s0 - 4 - WIRE_S[NWIRE - 1] >= WIRE_SPAN_MIN) ? rd.spans[j].s0 - 4 : rd.spans[j].s1 + 4;
+                if (it < NIT && s > ITS[it] - 8) { s = ITS[it]; onTower = true; }       // brought up to (or past) a tower: the bridge is the tower's
+            }
+        }
+        if (s >= end) break;
+        WIRE_S[NWIRE] = s;
+        if (!cat) SUP_KIND[NWIRE] = 0;
+        else if (onTower) { SUP_KIND[NWIRE] = 2; SUP_TLAT[NWIRE] = ITL[it]; SUP_TGND[NWIRE] = ITG[it]; }
+        else SUP_KIND[NWIRE] = it < NIT && ITS[it] - s < 340 && it > 0 && s - ITS[it - 1] < 340 ? 1 : 3;     // between two towers (one may be missing); else the feeders ride on its masts
+        if (cat && !onTower && NWIRE > 0 && s - WIRE_S[NWIRE - 1] < 30 && SUP_KIND[NWIRE - 1] >= 1 && SUP_KIND[NWIRE - 1] <= 3) SUP_KIND[NWIRE] = 4;     // a sharp curve: not a bridge every few metres
+        NWIRE++;
+        double k = 0;                                                    // the sharpest curve the next span could cover
+        if (cat) {
+            for (double d = 0; d <= CAT_SPAN; d += 7.5) k = m_max(k, route_curvature(rd, s + d));
+            double L = m_clamp(k > 1e-6 ? m_sqrt(8 * WIRE_MIDDLE / k) : CAT_SPAN, WIRE_SPAN_MIN, CAT_SPAN);
+            int nx = it + (onTower ? 1 : 0);                             // the next tower ahead: the spans to it divide the way to it evenly
+            if (nx < NIT && ITS[nx] - s <= 4.5 * CAT_SPAN && ITS[nx] - s > WIRE_SPAN_MIN) { double D = ITS[nx] - s; int n = (int)(-m_floor(-(D / L - 0.02))); if (n < 1) n = 1; s += D / n; }
+            else s += L;
+        } else {
+            for (double d = 0; d <= WIRE_SPAN; d += 7.5) k = m_max(k, route_curvature(rd, s + d));
+            double L = k > 1e-6 ? m_sqrt(8 * WIRE_MIDDLE / k) : WIRE_SPAN;
+            s += m_clamp(L, WIRE_SPAN_MIN, street_run(s) ? 30.0 : WIRE_SPAN);      // in the street the span-wire poles stood about 100 ft apart
+        }
+    }
+}
+int world_supports(double s0, double s1, double* s, int* kind, int max) {
+    int n = 0;
+    for (int k = 0; k < NWIRE && n < max; k++) if (WIRE_S[k] >= s0 && WIRE_S[k] < s1) { s[n] = WIRE_S[k]; kind[n++] = SUP_KIND[k]; }
+    return n;
 }
 static int wire_index(double s) {          // the first support at or beyond s (NWIRE if none)
     int lo = 0, hi = NWIRE;
@@ -2126,7 +2190,233 @@ static double lat_third(const RouteData& rd, double s) {
 // The outside girders of an ordinary bridge stand above the rails: none where a side track crosses their line.
 static double lat_girder_r(const RouteData& rd, double s) { Frame f = route_frame(rd, s); return SWEEP_SPANS == 1 && track_within(f.p + f.r * 2.3, 2.0, -1, true, 0.5) ? TRACK_ABSENT : 0; }
 static double lat_girder_l(const RouteData& rd, double s) { Frame f = route_frame(rd, s); double l = route_left(rd, s); return SWEEP_SPANS == 1 && track_within(f.p + f.r * (l - 2.3), 2.0, -1, true, 0.5) ? TRACK_ABSENT : l; }
-static void build_fixtures(MeshBuilder& mb, const RouteData& rd, V3 anchor, double s0) {
+// ---- the catenary's bridges (0.2.34) ----
+// One bridge across the tracks, as the company's cross-section of the Skokie Valley Route and its photographs of 1926
+// show it, and a photograph of the same bridges on the Skokie Swift before 2004: a square lattice mast either side
+// (or, kind 2, the power company's tower for its east end), a Warren truss girder whose underside stands 27 ft 6 in
+// above the rail, curved knee braces in its top corners, and under the girder over each track a hanger with
+// insulators from which the primary messenger hangs. Where no tower carries the line the masts run up past the girder
+// to crossarms for the feeders (kind 3, as in a company photograph of the line). The open lattice is drawn to nb
+// (drawn near), the same members as plain solid ones to fb (drawn far), footings, insulators and wires to mb.
+static const double GIRDER_LO = 8.35, GIRDER_HI = 9.05, KNEE_R = 1.7, MAST_W = 0.27, GIRDER_W = 0.26;
+static double clear_lat(const Frame& fr, double lat, double dir) {      // (as the wooden poles: never in a track that draws away from ours)
+    for (int st = 0; st < 18; st++) {
+        V3 q = fr.p + fr.r * lat; q.y += 2.0;
+        if (!track_within(q, 2.7, -1, true, 6.0)) break;
+        lat += dir * 1.0;
+    }
+    return lat;
+}
+// a box whose sides run along t and r (horizontal unit vectors), half sizes ht and hr, from y0 to y1 about c (c.y ignored)
+static void tbox(MeshBuilder& mb, V3 c, V3 t, V3 r, double ht, double hr, double y0, double y1, Col col) {
+    V3 b = {c.x, y0, c.z}, up = {0, y1 - y0, 0};
+    V3 p[4] = {b - t * ht - r * hr, b + t * ht - r * hr, b + t * ht + r * hr, b - t * ht + r * hr};
+    for (int i = 0; i < 4; i++) mb.quad(p[i], p[(i + 1) & 3], p[(i + 1) & 3] + up, p[i] + up, scale(col, i & 1 ? 0.85 : 1.0));
+    mb.quad(p[1] + up, p[2] + up, p[3] + up, p[0] + up, col);
+}
+// a flat bar from a to b, half width w, lying in the plane whose normal is n
+static void flatbar(MeshBuilder& mb, V3 a, V3 b, V3 n, double w, Col c) {
+    V3 sd = normalize(cross(b - a, n)) * w;
+    mb.quad(a - sd, b - sd, b + sd, a + sd, c);
+}
+// where a bridge's masts stand, out from our track (west and east); kind 2: the east "mast" is the tower's face
+static void bridge_masts(const RouteData& rd, double s, int kind, double tlat, double tgnd, double& latL, double& latR) {
+    Frame f = route_frame(rd, s);
+    latL = clear_lat(f, route_left(rd, s) - 3.6, -1);
+    latR = kind == 2 ? tlat - tower_half(f.p.y + 0.5 * (GIRDER_LO + GIRDER_HI) - tgnd, true) : clear_lat(f, right_pole(s), 1);
+}
+static const double FEED_X[6] = {-1.2, -0.45, 0.45, 1.2, -0.6, 0.6}, FEED_Y[6] = {1.95, 1.95, 1.95, 1.95, 2.75, 2.75};      // a mast's feeder insulators: across, and up from the girder's top
+static void catenary_bridge(MeshBuilder& mb, MeshBuilder& nb, MeshBuilder& fb, const RouteData& rd, double s, int kind, double tlat, double tgnd, V3 anchor) {
+    Frame f = route_frame(rd, s);
+    const V3 t = normalize(V3{f.t.x, 0, f.t.z}), r = normalize(V3{f.r.x, 0, f.r.z}), up = {0, 1, 0};
+    const Col steel = rgb(0.30, 0.32, 0.33), conc = rgb(0.58, 0.57, 0.53), ins = rgb(0.35, 0.22, 0.16);
+    const double yr = f.p.y, ay = anchor.y;
+    auto P = [&](double lat, double y) { return V3{f.p.x + r.x * lat - anchor.x, y - ay, f.p.z + r.z * lat - anchor.z}; };
+    double latL, latR; bridge_masts(rd, s, kind, tlat, tgnd, latL, latR);
+    const double gLo = yr + GIRDER_LO, gHi = yr + GIRDER_HI, ytop = gHi + (kind == 3 ? 3.0 : 0.45);
+    for (int side = 0; side < 2; side++) {
+        if (side && kind == 2) continue;
+        const double lat = side ? latR : latL;
+        const double yb = m_max(m_min(yr - 0.8, strip_height(rd, s, lat) - 0.3), yr - 7.0), y0 = yb + 0.45, h = ytop - y0;
+        const V3 c = P(lat, 0);
+        tbox(mb, c, t, r, 0.42, 0.42, yb - 0.3 - ay, y0 - ay, conc);                       // the footing
+        tbox(fb, c, t, r, MAST_W, MAST_W, y0 - ay, ytop - ay, steel);                      // far: a plain column
+        const double e = MAST_W - 0.03;                                                    // near: four corner angles, laced on every face
+        const V3 cn[4] = {c - t * e - r * e, c + t * e - r * e, c + t * e + r * e, c - t * e + r * e};
+        for (int q = 0; q < 4; q++) post(nb, V3{cn[q].x, y0 - ay, cn[q].z}, h, 0.03, steel);
+        const int np = m_max(2.0, (double)(int)(h / 0.55));
+        for (int q = 0; q < 4; q++) {
+            const V3 a = cn[q], b = cn[(q + 1) & 3], n = normalize(cross(b - a, up));
+            for (int j = 0; j < np; j++) {
+                double ya = y0 + h * j / np, yc = y0 + h * (j + 1) / np;
+                const V3 u0 = j & 1 ? b : a, u1 = j & 1 ? a : b;
+                flatbar(nb, V3{u0.x, ya - ay, u0.z}, V3{u1.x, yc - ay, u1.z}, n, 0.022, steel);
+                if (j % 3 == 0) flatbar(nb, V3{a.x, ya - ay, a.z}, V3{b.x, ya - ay, b.z}, n, 0.04, steel);
+            }
+        }
+        tbox(nb, c, t, r, MAST_W + 0.02, MAST_W + 0.02, ytop - ay, ytop + 0.05 - ay, steel);   // the cap
+        if (kind == 3)                                                                     // crossarms for the feeders, braced
+            for (int arm = 0; arm < 2; arm++) {
+                const double y = gHi + (arm ? 2.75 : 1.95), half = arm ? 0.75 : 1.35;
+                beam(mb, P(lat - half, y), P(lat + half, y), 0.06, 0.05, steel);
+                for (int q = 0; q < 6; q++) if ((q >= 4) == (arm == 1)) tbox(mb, P(lat + FEED_X[q], 0), t, r, 0.07, 0.07, y + 0.06 - ay, y + 0.24 - ay, ins);
+                if (!arm) for (int sd = -1; sd <= 1; sd += 2) {
+                    V3 pv = P(lat + sd * MAST_W, y - 0.9);
+                    for (int q = 1; q <= 4; q++) { double th = q / 4.0 * 1.5707963; V3 pq = P(lat + sd * (MAST_W + 0.9 * (1 - m_cos(th))), y - 0.9 + 0.9 * m_sin(th)); flatbar(nb, pv, pq, t, 0.025, steel); pv = pq; }
+                }
+            }
+    }
+    // the girder: two Warren trusses, laced together top and bottom (far: one plain beam)
+    const double gA = latL - MAST_W, gB = kind == 2 ? latR + 0.25 : latR + MAST_W;
+    tbox(fb, P(0.5 * (gA + gB), 0), t, r, GIRDER_W, 0.5 * (gB - gA), gLo - ay, gHi - ay, steel);
+    const int npn = m_max(4.0, (double)(int)((gB - gA) / 0.7 + 0.5));
+    for (int fc = -1; fc <= 1; fc += 2) {
+        const V3 o = t * (fc * (GIRDER_W - 0.03));
+        beam(nb, P(gA, gHi - 0.05) + o, P(gB, gHi - 0.05) + o, 0.05, 0.035, steel);
+        beam(nb, P(gA, gLo + 0.05) + o, P(gB, gLo + 0.05) + o, 0.05, 0.035, steel);
+        for (int j = 0; j < npn; j++) {
+            double l0 = gA + (gB - gA) * j / npn, l1 = gA + (gB - gA) * (j + 1) / npn;
+            flatbar(nb, P(l0, j & 1 ? gHi - 0.05 : gLo + 0.05) + o, P(l1, j & 1 ? gLo + 0.05 : gHi - 0.05) + o, t, 0.03, steel);
+        }
+    }
+    for (int j = 0; j < npn; j++) {
+        double l0 = gA + (gB - gA) * j / npn, l1 = gA + (gB - gA) * (j + 1) / npn, w = GIRDER_W - 0.03;
+        for (int tb = 0; tb < 2; tb++) {
+            double y = tb ? gHi - 0.03 : gLo + 0.03;
+            flatbar(nb, P(l0, y) + t * (j & 1 ? w : -w), P(l1, y) + t * (j & 1 ? -w : w), up, 0.022, steel);
+        }
+    }
+    // knee braces in the top corners: a quarter circle from the mast's (or the tower's) face to the girder's underside,
+    // two curved angles with struts to the corner (far: one curved bar)
+    for (int side = 0; side < 2; side++) {
+        const double face = side ? (kind == 2 ? latR : latR - MAST_W) : latL + MAST_W, dir = side ? -1 : 1;
+        const double cx = face + dir * KNEE_R, cy = gLo - KNEE_R;
+        V3 pv = P(face, cy);
+        for (int q = 1; q <= 6; q++) {
+            double th = q / 6.0 * 1.5707963;
+            V3 pq = P(cx - dir * KNEE_R * m_cos(th), cy + KNEE_R * m_sin(th));
+            flatbar(fb, pv, pq, t, 0.06, steel);
+            for (int fc = -1; fc <= 1; fc += 2) { V3 o = t * (fc * (GIRDER_W - 0.03)); flatbar(nb, pv + o, pq + o, t, 0.035, steel); }
+            if (q == 2 || q == 4) flatbar(nb, pq, P(face, gLo), t, 0.022, steel);
+            pv = pq;
+        }
+    }
+    // the messengers' hangers over each track, with their insulators
+    const int ntr = m_abs(route_southbound(rd, s)) > 0.5 ? 2 : 1;
+    for (int tr = 0; tr < ntr; tr++) {
+        const double lt = tr == 0 ? 0.0 : route_southbound(rd, s), yb = gLo - 0.75;
+        flatbar(nb, P(lt - 0.35, gLo), P(lt - 0.08, yb), t, 0.025, steel); flatbar(nb, P(lt + 0.35, gLo), P(lt + 0.08, yb), t, 0.025, steel);
+        beam(nb, P(lt - 0.34, yb), P(lt + 0.34, yb), 0.03, 0.05, steel);
+        for (int q = -1; q <= 1; q += 2) tbox(nb, P(lt + q * 0.2, 0), t, r, 0.09, 0.05, yb - 0.09 - ay, yb + 0.09 - ay, ins);
+        flatbar(fb, P(lt, gLo), P(lt, yb), t, 0.06, steel);
+        wire(mb, P(lt, yb), P(lt, yr + WIRE_HEIGHT + 1.0), 0.02, ins);                     // the insulator string down to the messenger
+    }
+}
+// Between two bridges, over each track: the grooved contact wire and the secondary messenger close above it run straight;
+// the primary messenger sags between the bridges, and hangers (drawn near) carry the one from the other.
+static void catenary_span(MeshBuilder& mb, MeshBuilder& nb, const RouteData& rd, int k, V3 anchor) {
+    const Col copper = rgb(0.24, 0.20, 0.16);
+    const int ntr = m_abs(route_southbound(rd, WIRE_S[k])) > 0.5 ? 2 : 1;
+    for (int tr = 0; tr < ntr; tr++) {
+        V3 c0 = wire_at_support(rd, k - 1, tr) - anchor, c1 = wire_at_support(rd, k, tr) - anchor;
+        double len = length(c1 - c0), dip = 0.62 * m_min(1.0, len / CAT_SPAN);
+        wire(mb, c0, c1, 0.016, copper);
+        wire(mb, c0 + V3{0, 0.22, 0}, c1 + V3{0, 0.22, 0}, 0.011, copper);
+        int N = m_max(2.0, (double)(int)(len / 9.5 + 0.5)); V3 pm = c0 + V3{0, 1.0, 0};
+        for (int q = 1; q <= N; q++) {
+            double u = q / (double)N;
+            V3 c = c0 + (c1 - c0) * u, m = c + V3{0, 1.0 - dip * 4 * u * (1 - u), 0};
+            wire(mb, pm, m, 0.013, copper);
+            if (q < N) wire(nb, m, c + V3{0, 0.22, 0}, 0.007, copper);
+            pm = m;
+        }
+    }
+}
+// On the sharpest curves every other support is lighter (ASSUMED): a slim lattice pole either side, an upper steel
+// cross-span from which the messengers hang, and a lower one with pull-off insulators holding the contact wires to the curve.
+static void catenary_pulloff(MeshBuilder& mb, MeshBuilder& nb, MeshBuilder& fb, const RouteData& rd, double s, V3 anchor) {
+    Frame f = route_frame(rd, s);
+    const V3 t = normalize(V3{f.t.x, 0, f.t.z}), r = normalize(V3{f.r.x, 0, f.r.z}), up = {0, 1, 0};
+    const Col steel = rgb(0.30, 0.32, 0.33), conc = rgb(0.58, 0.57, 0.53), ins = rgb(0.35, 0.22, 0.16);
+    const double yr = f.p.y, ay = anchor.y, ytop = yr + GIRDER_LO + 0.5, pw = 0.16;
+    auto P = [&](double lat, double y) { return V3{f.p.x + r.x * lat - anchor.x, y - ay, f.p.z + r.z * lat - anchor.z}; };
+    double latL, latR; bridge_masts(rd, s, 1, 0, 0, latL, latR);
+    for (int side = 0; side < 2; side++) {
+        const double lat = side ? latR : latL;
+        const double yb = m_max(m_min(yr - 0.8, strip_height(rd, s, lat) - 0.3), yr - 7.0), y0 = yb + 0.35, h = ytop - y0;
+        const V3 c = P(lat, 0);
+        tbox(mb, c, t, r, 0.3, 0.3, yb - 0.3 - ay, y0 - ay, conc);
+        tbox(fb, c, t, r, pw, pw, y0 - ay, ytop - ay, steel);
+        const double e = pw - 0.02;
+        const V3 cn[4] = {c - t * e - r * e, c + t * e - r * e, c + t * e + r * e, c - t * e + r * e};
+        for (int q = 0; q < 4; q++) post(nb, V3{cn[q].x, y0 - ay, cn[q].z}, h, 0.022, steel);
+        const int np = m_max(2.0, (double)(int)(h / 0.5));
+        for (int q = 0; q < 4; q++) {
+            const V3 a = cn[q], b = cn[(q + 1) & 3], n = normalize(cross(b - a, up));
+            for (int j = 0; j < np; j++) {
+                double ya = y0 + h * j / np, yc = y0 + h * (j + 1) / np; const V3 u0 = j & 1 ? b : a, u1 = j & 1 ? a : b;
+                flatbar(nb, V3{u0.x, ya - ay, u0.z}, V3{u1.x, yc - ay, u1.z}, n, 0.018, steel);
+            }
+        }
+        tbox(nb, c, t, r, pw + 0.02, pw + 0.02, ytop - ay, ytop + 0.04 - ay, steel);
+    }
+    wire(mb, P(latL, yr + GIRDER_LO), P(latR, yr + GIRDER_LO), 0.016, steel);                          // the upper cross-span
+    wire(mb, P(latL, yr + WIRE_HEIGHT + 0.35), P(latR, yr + WIRE_HEIGHT + 0.35), 0.012, steel);        // the lower, with the pull-offs
+    const int ntr = m_abs(route_southbound(rd, s)) > 0.5 ? 2 : 1;
+    for (int tr = 0; tr < ntr; tr++) {
+        const double lt = tr == 0 ? 0.0 : route_southbound(rd, s);
+        wire(mb, P(lt, yr + GIRDER_LO), P(lt, yr + WIRE_HEIGHT + 1.0), 0.012, steel);
+        for (int q = -1; q <= 1; q += 2) tbox(mb, P(lt + q * 0.35, 0), t, r, 0.05, 0.09, yr + WIRE_HEIGHT + 0.30 - ay, yr + WIRE_HEIGHT + 0.40 - ay, ins);
+        wire(mb, P(lt, yr + WIRE_HEIGHT + 0.35), P(lt, yr + WIRE_HEIGHT), 0.01, steel);
+    }
+}
+static void catenary_support(MeshBuilder& mb, MeshBuilder& nb, MeshBuilder& fb, const RouteData& rd, int k, V3 anchor) {
+    const double s = WIRE_S[k]; const int kind = SUP_KIND[k];
+    const Col steel = rgb(0.30, 0.32, 0.33), copper = rgb(0.24, 0.20, 0.16);
+    if (kind == 4) catenary_pulloff(mb, nb, fb, rd, s, anchor);
+    else catenary_bridge(mb, nb, fb, rd, s, kind, SUP_TLAT[k], SUP_TGND[k], anchor);
+    if (k > 0 && SUP_KIND[k - 1]) catenary_span(mb, nb, rd, k, anchor);
+    int kp = k - 1; if (kp > 0 && SUP_KIND[kp] == 4) kp--;                     // (the feeders pass a pull-off by)
+    if (k > 0 && kind == 3 && SUP_KIND[kp] == 3) {                     // the feeders, sagging from bridge to bridge
+        Frame f = route_frame(rd, s), fp = route_frame(rd, WIRE_S[kp]);
+        double aL, aR, pL, pR; bridge_masts(rd, s, 3, 0, 0, aL, aR); bridge_masts(rd, WIRE_S[kp], 3, 0, 0, pL, pR);
+        for (int side = 0; side < 2; side++)
+            for (int q = 0; q < 6; q++) {
+                V3 a0 = fp.p + fp.r * ((side ? pR : pL) + FEED_X[q]) + V3{0, GIRDER_HI + FEED_Y[q] + 0.25, 0} - anchor;
+                V3 a1 = f.p + f.r * ((side ? aR : aL) + FEED_X[q]) + V3{0, GIRDER_HI + FEED_Y[q] + 0.25, 0} - anchor;
+                V3 prev = a0;
+                for (int j = 1; j <= 3; j++) { double u = j / 3.0; V3 pj = a0 + (a1 - a0) * u + V3{0, -0.55 * 4 * u * (1 - u), 0}; wire(mb, prev, pj, 0.012, copper); prev = pj; }
+            }
+    }
+    if (k == 0) {
+        // Where the wire begins: an anchor bridge 14 m back, its masts guyed to the ground, the wires dead-ended on it through
+        // strain insulators, and the feeders down the first bridge's masts to switch boxes (generic practice, as at the poles).
+        Frame f = route_frame(rd, s), an = route_frame(rd, s - 14), gy = route_frame(rd, s - 23);
+        catenary_bridge(mb, nb, fb, rd, s - 14, 1, 0, 0, anchor);
+        double aL, aR, bL, bR; bridge_masts(rd, s - 14, 1, 0, 0, aL, aR); bridge_masts(rd, s, kind, SUP_TLAT[k], SUP_TGND[k], bL, bR);
+        for (int side = 0; side < 2; side++) {
+            double lat = side ? aR : aL, out = side ? 1.5 : -1.5;
+            V3 top = an.p + an.r * lat + V3{0, GIRDER_HI + 0.3, 0} - anchor, foot = gy.p + gy.r * (lat + out) - anchor; foot.y -= 0.9;
+            wire(mb, top, foot, 0.014, steel);
+            if (side && kind == 2) continue;
+            double ml = side ? bR : bL, o = side ? MAST_W + 0.08 : -(MAST_W + 0.08);
+            V3 fb0 = f.p + f.r * (ml + o) - anchor;
+            wire(mb, fb0 + V3{0, GIRDER_HI - 0.4, 0}, fb0 + V3{0, 0.4, 0}, 0.02, copper);
+            post(mb, f.p + f.r * (ml + o * 2.2) - anchor + V3{0, -0.6, 0}, 1.9, 0.28, rgb(0.24, 0.27, 0.25));
+        }
+        const int ntr = m_abs(route_southbound(rd, s)) > 0.5 ? 2 : 1;
+        for (int tr = 0; tr < ntr; tr++) {
+            double lt = wire_lat(rd, s, tr);
+            V3 hold = an.p + an.r * lt + V3{0, GIRDER_LO - 0.8, 0} - anchor;
+            for (int m = 0; m < 2; m++) {
+                V3 endp = f.p + f.r * lt + V3{0, WIRE_HEIGHT + (m ? 1.0 : 0.0), 0} - anchor;
+                wire(mb, endp, hold, 0.014, copper);
+                for (int q = 1; q <= 2; q++) { V3 c = endp + (hold - endp) * (q / 3.0), e = normalize(hold - endp) * 0.25; beam(mb, c - e, c + e, 0.05, 0.05, rgb(0.30, 0.16, 0.10)); }
+            }
+        }
+    }
+}
+static void build_fixtures(MeshBuilder& mb, MeshBuilder& nb, MeshBuilder& fb, const RouteData& rd, V3 anchor, double s0) {
     double s1 = s0 + SECTION_LEN;
     Col steel = rgb(0.30, 0.32, 0.33), copper = rgb(0.24, 0.20, 0.16), wood = rgb(0.30, 0.24, 0.18), rust = rgb(0.36, 0.25, 0.19);
     // The 'L' had no block signals in 1950: trains ran on sight, spaced by "spacing boards" (a
@@ -2177,6 +2467,7 @@ static void build_fixtures(MeshBuilder& mb, const RouteData& rd, V3 anchor, doub
                 for (int tr = 0; tr < 2; tr++) wire(mb, wire_at_support(rd, k - 1, tr) - anchor, wire_at_support(rd, k, tr) - anchor, 0.016, copper);
                 continue;
             }
+            if (SUP_KIND[k]) { catenary_support(mb, nb, fb, rd, k, anchor); continue; }      // the catenary's stretch: a steel bridge (0.2.34)
             double latR = clearLat(f, right_pole(s), 1), latL = clearLat(f, route_left(rd, s) - 3.6, -1), sb = route_southbound(rd, s);
             const double posts[2] = {latR, latL};
             int ntr = m_abs(sb) > 0.5 ? 2 : 1;
@@ -2186,7 +2477,7 @@ static void build_fixtures(MeshBuilder& mb, const RouteData& rd, V3 anchor, doub
                 for (int arm = 0; arm < 2; arm++) {
                     V3 c = b + V3{0, poleTop + 0.3 - arm * 0.75, 0};
                     beam(mb, c - f.r * 1.15, c + f.r * 1.15, 0.07, 0.07, wood);
-                    if (k == 0) continue;
+                    if (k == 0 || SUP_KIND[k - 1]) continue;                    // (none back to the last of the catenary's bridges)
                     Frame fp = route_frame(rd, WIRE_S[k - 1]);
                     double latp = lat > 0 ? clearLat(fp, right_pole(WIRE_S[k - 1]), 1) : clearLat(fp, route_left(rd, WIRE_S[k - 1]) - 3.6, -1);
                     V3 pb = fp.p + fp.r * latp - anchor; pb.y -= 0.8; pb = pb + V3{0, poleTop + 0.3 - arm * 0.75, 0};
@@ -2984,33 +3275,48 @@ static void build_branches(MeshBuilder& mb, const World& w, int idx, V3 anchor) 
 }
 // Steel lattice towers at the places today's map gives for the line beside the right of
 // way (see tools/build_scene.py), each with three crossarms and six conductors run on to
-// the next. The towers' form and height (30 m) are generic.
-static void build_towers(MeshBuilder& mb, const World& w, int idx, V3 anchor) {
+// the next. The towers' form and height (30 m) are generic. (0.2.34) A tower of the power company's line on the Skokie
+// Valley strip (flag 1) stands square to the track beside it, its base a little narrower (about 19 ft, from the
+// company's cross-section), and carries a catenary bridge; the bracing of every tower is drawn panel by panel near
+// (nb) and in two panels far (fb).
+static void build_substations(MeshBuilder& mb, const World& w, int idx, V3 anchor);
+static V3 track_square(const RouteData& rd, double x, double z, V3 ref) {       // the track's direction at a point, the same way as ref
+    double ts, tl; route_locate(rd, x, z, ts, tl);
+    Frame f = route_frame(rd, ts); V3 t = normalize(V3{f.t.x, 0, f.t.z});
+    return dot(t, ref) < 0 ? t * -1.0 : t;
+}
+static void build_towers(MeshBuilder& mb, MeshBuilder& nbm, MeshBuilder& fbm, const World& w, int idx, V3 anchor) {
     const SceneData& sc = *w.scene; const RouteData& rd = *w.route;
     Col galv = rgb(0.52, 0.55, 0.57);
-    const double H = 30, w0 = 3.2, w1 = 0.55;
+    const double H = TOWER_H, w1 = TOWER_W1;
     for (int i = 0; i < sc.ntowers; i++) {
         const SceneTower& tw = sc.towers[i];
         if (tw.sec != idx) continue;
+        const bool strip = (tw.flags & 1) != 0; const double w0 = strip ? TOWER_W0_STRIP : TOWER_W0;
         V3 b = V3{tw.x, world_ground(rd, tw.x, tw.z), tw.z}, nb = b; bool hasNext = tw.next >= 0;
         // the line's direction here: on to the next tower, or on from the one before
         V3 t = {0, 0, 1};
         if (hasNext) { nb = V3{sc.towers[tw.next].x, world_ground(rd, sc.towers[tw.next].x, sc.towers[tw.next].z), sc.towers[tw.next].z}; t = nb - b; }
         else for (int k = 0; k < sc.ntowers; k++) if (sc.towers[k].next == i) t = b - V3{sc.towers[k].x, b.y, sc.towers[k].z};
         t.y = 0; t = normalize(t);
+        if (strip) t = track_square(rd, tw.x, tw.z, t);
         V3 r = cross(t, V3{0, 1, 0});
         V3 nt = t;                                                               // and at the next tower, for where its arms' ends are
         if (hasNext && sc.towers[tw.next].next >= 0) { const SceneTower& n2 = sc.towers[sc.towers[tw.next].next]; nt = normalize(V3{n2.x - nb.x, 0, n2.z - nb.z}); }
+        if (hasNext && (sc.towers[tw.next].flags & 1)) nt = track_square(rd, sc.towers[tw.next].x, sc.towers[tw.next].z, nt);
         V3 nr = cross(nt, V3{0, 1, 0});
         b = b - anchor; nb = nb - anchor;
         auto corner = [&](int k, double y) { double ww = w0 + (w1 - w0) * y / H; return b + r * ((k & 1 ? 1 : -1) * ww) + t * ((k & 2 ? 1 : -1) * ww) + V3{0, y, 0}; };
         for (int k = 0; k < 4; k++) {
             beam(mb, corner(k, -0.5), corner(k, H), 0.14, 0.14, galv);
             int k2 = k ^ 1, k3 = k ^ 2;
-            for (int p = 0; p < 5; p++) {                                         // bracing, panel by panel
-                double y0 = H * p / 5.0, y1 = H * (p + 1) / 5.0;
-                if (k < k2) { beam(mb, corner(k, y0), corner(k2, y1), 0.06, 0.06, galv); beam(mb, corner(k2, y0), corner(k, y1), 0.06, 0.06, galv); beam(mb, corner(k, y1), corner(k2, y1), 0.06, 0.06, galv); }
-                if (k < k3) { beam(mb, corner(k, y0), corner(k3, y1), 0.06, 0.06, galv); beam(mb, corner(k3, y0), corner(k, y1), 0.06, 0.06, galv); beam(mb, corner(k, y1), corner(k3, y1), 0.06, 0.06, galv); }
+            for (int lod = 0; lod < 2; lod++) {
+                MeshBuilder& m = lod ? fbm : nbm; const int np = lod ? 2 : 5;
+                for (int p = 0; p < np; p++) {                                       // bracing, panel by panel
+                    double y0 = H * p / np, y1 = H * (p + 1) / np;
+                    if (k < k2) { beam(m, corner(k, y0), corner(k2, y1), 0.06, 0.06, galv); beam(m, corner(k2, y0), corner(k, y1), 0.06, 0.06, galv); beam(m, corner(k, y1), corner(k2, y1), 0.06, 0.06, galv); }
+                    if (k < k3) { beam(m, corner(k, y0), corner(k3, y1), 0.06, 0.06, galv); beam(m, corner(k3, y0), corner(k, y1), 0.06, 0.06, galv); beam(m, corner(k, y1), corner(k3, y1), 0.06, 0.06, galv); }
+                }
             }
         }
         for (int arm = 0; arm < 3; arm++) {
@@ -3026,6 +3332,67 @@ static void build_towers(MeshBuilder& mb, const World& w, int idx, V3 anchor) {
                 double sag = length(a1 - a0) * 0.035;
                 for (int q = 1; q <= 6; q++) { double u = q / 6.0; V3 p = a0 + (a1 - a0) * u + V3{0, -sag * 4 * u * (1 - u), 0}; wire(mb, prev, p, 0.02, rgb(0.20, 0.20, 0.21)); prev = p; }
             }
+        }
+    }
+    build_substations(mb, w, idx, anchor);
+}
+// ---- the railway's substations (0.2.34) ----
+// The automatic substations built for the Skokie Valley line in 1925-26 were all to one pattern (company photographs,
+// IRM): a small single-room brick building beside the track, a fenced outdoor yard of transformers, and a steel
+// structure bringing down the 33 kV lines. Here: the house 9 m along the track by 7 m and 6.5 m high, with tall steel
+// sash windows and a parapet; the yard beside it, 9 m by 10 m, with three transformers and a lattice frame 9 m high.
+// Sizes and the layout on the lot are ASSUMED; where each stood is tools/build_scene.py's.
+static void build_substations(MeshBuilder& mb, const World& w, int idx, V3 anchor) {
+    const SceneData& sc = *w.scene; const RouteData& rd = *w.route;
+    const Col brick = rgb(0.62, 0.36, 0.26), roof = rgb(0.25, 0.24, 0.23), stone = rgb(0.74, 0.70, 0.62), glass = rgb(0.10, 0.12, 0.13), steel = rgb(0.30, 0.32, 0.33);
+    const Col tank = rgb(0.30, 0.34, 0.31), gravel = rgb(0.52, 0.50, 0.46), fence = rgb(0.55, 0.57, 0.58, 0.45), ins = rgb(0.35, 0.22, 0.16);
+    const V3 up = {0, 1, 0};
+    for (int i = 0; i < sc.nsubs; i++) {
+        const SceneSub& sb = sc.subs[i];
+        if (sb.sec != idx) continue;
+        const V3 t = normalize(V3{sb.ux, 0, sb.uz}), r = cross(t, up) * (double)sb.side;       // r: away from the track
+        const double g = world_ground(rd, sb.x, sb.z), ay = anchor.y;
+        auto P = [&](double along, double out, double y) { return V3{sb.x + t.x * along + r.x * out - anchor.x, g + y - ay, sb.z + t.z * along + r.z * out - anchor.z}; };
+        // the house: south of the middle
+        const V3 hc = P(-4.5, 0, 0);
+        tbox(mb, hc, t, r, 4.5, 3.5, g - 0.4 - ay, g + 6.5 - ay, brick);
+        tbox(mb, hc, t, r, 4.6, 3.6, g + 6.5 - ay, g + 6.9 - ay, stone);                       // the coping of the parapet
+        tbox(mb, hc, t, r, 4.3, 3.3, g + 6.5 - ay, g + 6.6 - ay, roof);
+        for (int sd = -1; sd <= 1; sd += 2)                                                  // tall windows on the long sides
+            for (int q = 0; q < 3; q++) {
+                double a = -4.5 - 2.8 + q * 2.8;
+                V3 o = r * (sd * 3.52);
+                V3 w0 = P(a - 0.7, 0, 1.4) + o, w1 = P(a + 0.7, 0, 1.4) + o, w2 = P(a + 0.7, 0, 5.2) + o, w3 = P(a - 0.7, 0, 5.2) + o;
+                mb.quad(w0, w1, w2, w3, glass);
+            }
+        { V3 o = r * -3.52; mb.quad(P(-4.5 - 0.6, 0, 0) + o, P(-4.5 + 0.6, 0, 0) + o, P(-4.5 + 0.6, 0, 2.4) + o, P(-4.5 - 0.6, 0, 2.4) + o, rgb(0.20, 0.17, 0.14)); }   // the door, toward the track
+        // the yard: north of the middle, gravelled and fenced
+        const V3 yc = P(4.5, 0, 0);
+        tbox(mb, yc, t, r, 4.5, 5.0, g - 0.2 - ay, g + 0.05 - ay, gravel);
+        const double fa[5] = {0, 4.5, 9.0, 9.0, 0}, fo[5] = {-5.0, -5.0, -5.0, 5.0, 5.0};
+        for (int q = 0; q < 4; q++) {                                                         // fence: posts, rail, mesh
+            V3 a = P(fa[q], fo[q], 0), b2 = P(fa[q + 1], fo[q + 1], 0);
+            for (int j = 0; j <= 3; j++) { V3 pp = a + (b2 - a) * (j / 3.0); post(mb, pp, 2.2, 0.03, steel); }
+            beam(mb, a + V3{0, 2.15, 0}, b2 + V3{0, 2.15, 0}, 0.025, 0.025, steel);
+            mb.quad(a, b2, b2 + V3{0, 2.1, 0}, a + V3{0, 2.1, 0}, fence, true);
+        }
+        for (int q = 0; q < 3; q++) {                                                         // three transformers
+            V3 c = P(2.0 + q * 2.6, 1.6, 0);
+            tbox(mb, c, t, r, 0.7, 0.6, g - ay, g + 2.0 - ay, tank);
+            tbox(mb, c + r * 0.75, t, r, 0.55, 0.12, g + 0.2 - ay, g + 1.7 - ay, scale(tank, 0.8));    // its radiators
+            for (int b3 = -1; b3 <= 1; b3++) { V3 bc = c + t * (b3 * 0.35); wire(mb, bc + V3{0, 2.0, 0}, bc + V3{0, 2.6, 0}, 0.05, ins); }   // bushings
+        }
+        // the frame that brings down the 33 kV lines: two lattice posts and a beam, insulators, and the drops to the transformers
+        for (int sd = -1; sd <= 1; sd += 2) {
+            V3 pb = P(4.5 + sd * 3.6, -2.8, 0);
+            for (int q = 0; q < 4; q++) post(mb, pb + t * ((q & 1 ? 1 : -1) * 0.22) + r * ((q & 2 ? 1 : -1) * 0.22), 9.0, 0.025, steel);
+            for (int j = 0; j < 9; j++) flatbar(mb, pb + t * -0.22 + V3{0, (double)j, 0}, pb + t * 0.22 + V3{0, j + 1.0, 0}, r, 0.02, steel);
+        }
+        beam(mb, P(4.5 - 3.8, -2.8, 9.0), P(4.5 + 3.8, -2.8, 9.0), 0.12, 0.12, steel);
+        for (int q = 0; q < 3; q++) {
+            V3 a = P(2.0 + q * 2.6, -2.8, 9.0 - 0.12);
+            wire(mb, a, a - V3{0, 0.9, 0}, 0.06, ins);
+            wire(mb, a - V3{0, 0.9, 0}, P(2.0 + q * 2.6, 1.6, 2.6), 0.015, rgb(0.24, 0.20, 0.16));
         }
     }
 }
@@ -3400,7 +3767,7 @@ static void build_section(World& w, int idx) {
     Section& sec = w.sections[idx];
     double s0 = idx * SECTION_LEN;
     sec.anchor = route_frame(rd, s0).p;
-    MeshBuilder mb, lt;
+    MeshBuilder mb, lt, nb, fb;
     Vec<RoadCut> cuts;
     tracks_near_build(w, idx);
     street_segs_gather(w, idx); building_faces_street = faces_street;
@@ -3410,8 +3777,8 @@ static void build_section(World& w, int idx) {
     build_track(mb, rd, sec.anchor, s0, nullptr, 1);
     for (int k = 0; k < ROUTE_TRACKS; k++) build_track(mb, rd, sec.anchor, s0, LAT_TRK[k], 2 + k);
     retaining_walls(mb, rd, sec.anchor, s0);
-    build_fixtures(mb, rd, sec.anchor, s0);
-    build_towers(mb, w, idx, sec.anchor);
+    build_fixtures(mb, nb, fb, rd, sec.anchor, s0);
+    build_towers(mb, nb, fb, w, idx, sec.anchor);
     build_branches(mb, w, idx, sec.anchor);
     build_old_platforms(mb, w, idx, sec.anchor);
     build_portal(mb, w, idx, sec.anchor);
@@ -3429,6 +3796,8 @@ static void build_section(World& w, int idx) {
             if (!(w.hideUndated && sc.blds[b].year == 0) && !(sc.blds[b].src & w.hideSrc)) building_emit(mb, rd, sc.blds[b], sc.bpts + sc.blds[b].first * 2, sec.anchor, w.showConfidence, w.season.snow, &lt);
     sec.mesh = mb.finish();
     sec.lights = lt.finish();
+    sec.lodNear = nb.finish();
+    sec.lodFar = fb.finish();
     sec.loaded = true;
     w.loadedCount++; w.buildsTotal++;
 }
@@ -3498,7 +3867,7 @@ void world_init(World& w, const RouteData& rd, const SceneData& sc) {
     AREAS = &sc;
     crossings_scan(rd, sc);
     crossings_scan_joints(rd, sc);
-    wire_supports(rd);
+    wire_supports(rd, sc);
     for (int i = 0; i < rd.nstops; i++) {
         if (!rd.stops[i].name) continue;
         if (same_name(rd.stops[i].name, "Kenosha")) CITY_S[0] = rd.stops[i].s;
@@ -3545,7 +3914,7 @@ void world_update(World& w, double s, int maxBuilds) {
         double back = w.dir > 0 ? LOAD_BEHIND : LOAD_AHEAD, fore = w.dir > 0 ? LOAD_AHEAD : LOAD_BEHIND;
         bool want = b > s - back && a < s + fore;
         bool keep = b > s - back - KEEP_MARGIN && a < s + fore + KEEP_MARGIN;
-        if (sec.loaded && !keep) { mesh_free(sec.mesh); mesh_free(sec.lights); sec.loaded = false; w.loadedCount--; }
+        if (sec.loaded && !keep) { mesh_free(sec.mesh); mesh_free(sec.lights); mesh_free(sec.lodNear); mesh_free(sec.lodFar); sec.loaded = false; w.loadedCount--; }
         else if (!sec.loaded && want && (maxBuilds == 0 || builds < maxBuilds)) { build_section(w, i); builds++; }
     }
     // distant ground: tiles within reach of the track and within sight of the train
@@ -3573,7 +3942,7 @@ void world_update(World& w, double s, int maxBuilds) {
 
 void world_reload(World& w) {
     for (int i = 0; i < w.nsections; i++)
-        if (w.sections[i].loaded) { mesh_free(w.sections[i].mesh); mesh_free(w.sections[i].lights); w.sections[i].loaded = false; w.loadedCount--; }
+        if (w.sections[i].loaded) { mesh_free(w.sections[i].mesh); mesh_free(w.sections[i].lights); mesh_free(w.sections[i].lodNear); mesh_free(w.sections[i].lodFar); w.sections[i].loaded = false; w.loadedCount--; }
 }
 
 void world_set_season(World& w, Season s) {
@@ -3584,7 +3953,7 @@ void world_set_season(World& w, Season s) {
 }
 int world_mesh_count(const World& w) {
     int n = 0;
-    for (int i = 0; i < w.nsections; i++) if (w.sections[i].loaded) n += (w.sections[i].mesh.id != 0) + (w.sections[i].lights.id != 0);
+    for (int i = 0; i < w.nsections; i++) if (w.sections[i].loaded) n += (w.sections[i].mesh.id != 0) + (w.sections[i].lights.id != 0) + (w.sections[i].lodNear.id != 0) + (w.sections[i].lodFar.id != 0);
     for (int i = 0; i < w.ntx * w.ntz; i++) if (w.tiles[i].loaded) n += w.tiles[i].mesh.id != 0;
     return n;
 }

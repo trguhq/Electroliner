@@ -1478,11 +1478,14 @@ _stage('parking lots')
 # right of way from about the North Shore Channel northward. A period colour photograph
 # shows such towers beside the track; that every one of today's stood in 1950 is ASSUMED.
 # Where today two lines run side by side, only the one clear of the roadbed is taken.
-towers = []
+towers = []          # [x, z, next, sec, flags]: flags 1 the tower carries a catenary bridge, 2 its place is ASSUMED (no record)
+_seen_ways = set()      # (0.2.34: the same way is in more than one of the files; it was drawn twice)
 for pf in (os.path.join(ROOT, 'build/power/lines.json'), os.path.join(ROOT, 'build/power/lines_north.json'), os.path.join(ROOT, 'build/power/lines_wis.json')):
     if not os.path.exists(pf): continue
     for w in json.load(open(pf))['elements']:
         if not any(v_ in (w['tags'].get('voltage') or '') for v_ in ('138000', '345000')) or len(w['geometry']) < 20: continue
+        if w['id'] in _seen_ways: continue
+        _seen_ways.add(w['id'])
         p = np.array([proj(g['lat'], g['lon']) for g in w['geometry']])
         s_, d_ = locate(p)
         if (d_ < 70).sum() < 10: continue
@@ -1494,9 +1497,184 @@ for pf in (os.path.join(ROOT, 'build/power/lines.json'), os.path.join(ROOT, 'bui
         first = len(towers); prev = -1
         for k in range(len(p)):
             if not keep_[k]: prev = -1; continue
-            towers.append([float(p[k][0]), float(p[k][1]), -1, sec_of(s_[k])])
+            towers.append([float(p[k][0]), float(p[k][1]), -1, sec_of(s_[k]), 0])
             if prev >= 0: towers[prev][2] = len(towers) - 1
             prev = len(towers) - 1
+
+# ---- the power company's line on the Skokie Valley strip, and the catenary bridges it carried ----
+# The Skokie Valley Route was laid out on one right of way with the Public Service Company of Northern Illinois (the
+# company's "Cross Section of Skokie Valley Route": from the C&NW's line eastward a 12 ft 3 in P.S. Co. strip, the
+# North Shore's 33 ft 6 in strip with its two tracks, a 10 ft P.S. Co. strip for the steel towers, 31 ft 6 in kept
+# for two more tracks, and a 39 ft 1 in P.S. Co. strip for a second tower line). The towers in the 10 ft strip
+# carried the far (east) end of catenary bridges, as the drawing and the company's photographs of 1926 show; the
+# bridges between them stood on two masts of their own. Today's map still has a line on that strip: a tower about
+# every 150 m (500 ft) standing 5 to 6 m east of the northbound track (today's 345 kV line), from the Skokie
+# substation (22.5 mi) to South Upton Junction (39.1 mi); the company's numbers for the catenary structures (292 at
+# Golf Road, 272 at Lake Avenue, 257 at Willow Road...) step about 150 m too, so those are taken as the 1926 towers,
+# each set at the drawing's place: its centre 5.6 m east of our track (8 ft 9 in from the east track's centre to its
+# near legs, a base about 19 ft square). The scene had left this line out as one standing on the old roadbed.
+# Where the record stops, the line is ASSUMED to go on at the same rhythm along the catenary (Dempster Street to
+# the Skokie substation, and South Upton Junction through Lake Bluff, North Chicago and Waukegan to just beyond
+# Glen Flora Avenue, where the catenary ended), and from there on as a line of its own beside the track, on open
+# ground east of it, to Milwaukee, except where a line of today's already runs beside the track. No tower
+# stands on a road, a building, a track, a platform, a bridge or in water: each is moved along the line to the
+# nearest clear spot, or left out and the wires carried on to the next.
+import collections
+TOWER_LAT, TOWER_HALF, TOWER_SPACING = 5.6, 2.9, 152.4
+CAT_S1 = [s_ for s_, k_, n_ in stations if n_ == 'Glen Flora'][0] + 100.0       # where the catenary ended: src/world.cpp takes the same place
+S_DEM = [s_ for s_, k_, n_ in stations if n_ == 'Dempster Street'][0]
+_rt = np.stack([-tan_[:, 1], tan_[:, 0]], axis=1)          # to the right of the track at each station
+def _frame(s):
+    u = min(max(s / STEP, 0.0), len(line) - 1.001); k = int(u); f = u - k
+    p = line[k] * (1 - f) + line[k + 1] * f; t = tan_[k] * (1 - f) + tan_[k + 1] * f; t = t / np.linalg.norm(t)
+    return p, t, np.array([-t[1], t[0]])
+def _s_lat(q):
+    """a point's exact distance along our track and to the right of it"""
+    s0_, d0_ = locate(np.array([q])); k0 = int(round(s0_[0] / STEP)); best = None
+    for k in range(max(k0 - 3, 0), min(k0 + 4, len(line) - 1)):
+        a, b = line[k], line[k + 1]; e = b - a; u = float(np.clip(np.dot(q - a, e) / np.dot(e, e), 0, 1)); c = a + e * u; dd = float(np.linalg.norm(q - c))
+        if best is None or dd < best[0]: best = (dd, (k + u) * STEP, float(np.dot(q - c, np.array([-e[1], e[0]]) / np.linalg.norm(e))))
+    return best[1], best[2]
+# what a tower must keep clear of
+_rp, _rh = [], []
+for sec_, kind_, flags_, width_, p_ in roads:
+    if kind_ == 4: continue                                   # waterways: the water test
+    for a_, b_ in zip(p_[:-1], p_[1:]):
+        n_ = max(1, int(np.linalg.norm(b_ - a_) / 2.0))
+        for t_ in range(n_ + 1): _rp.append(a_ + (b_ - a_) * t_ / n_); _rh.append(width_ / 2)
+_rtree = cKDTree(np.array(_rp)) if _rp else None; _rh = np.array(_rh)
+_bc = np.array([b_[7].mean(0) for b_ in blds]); _br = np.array([np.linalg.norm(b_[7] - b_[7].mean(0), axis=1).max() for b_ in blds])
+_btree = cKDTree(_bc)
+_rail_bridges = [(a_, b_) for k_, a_, b_ in meta['spans'] if k_ == 'bridge']
+_station_s = [s_ for s_, k_, n_ in stations]
+def _blocked(c, t, r, half, s, why=None):
+    """is a footprint of half-width `half` centred at c (sides along t and r) on anything it must keep clear of"""
+    h = half + 1.0
+    fp = np.array([c + t * a_ * h + r * b_ * h for a_ in (-1, 0, 1) for b_ in (-1, 0, 1)])
+    if any(abs(s - ss_) < 80 for ss_ in _station_s): return 'platform'
+    if any(a_ - 12 < s < b_ + 12 for a_, b_ in _rail_bridges): return 'railway bridge'
+    if any(abs(s - o_[0]) < 30 for o_ in overs): return 'street bridge'
+    if on_railway(fp, 1.0).any() or on_other_track(fp).any(): return 'track'
+    if _wet(fp).any(): return 'water'
+    if _rtree is not None:
+        for q_ in fp:
+            for j_ in _rtree.query_ball_point(q_, 16.0):
+                if np.linalg.norm(_rp[j_] - q_) < _rh[j_] + 1.0: return 'road'
+    for j_ in _btree.query_ball_point(c, 40.0):
+        poly = blds[j_][7]
+        if np.linalg.norm(c - _bc[j_]) > _br[j_] + h * 1.5 + 2: continue
+        if inside(poly, fp).any(): return 'building'
+        loc = poly - c
+        if ((np.abs(loc @ t) < h) & (np.abs(loc @ r) < h)).any(): return 'building'
+    return None
+def _place(s, lat, half, offsets, lats=None):
+    """the nearest clear place to (s, lat), moving along the line (and out from it, if lats are given)"""
+    for ds in offsets:
+        for la in (lats or (lat,)):
+            p_, t_, r_ = _frame(s + ds); c = p_ + r_ * la
+            if not _blocked(c, t_, r_, half, s + ds): return s + ds, la, c
+    return None
+_offs_rec = [0, 3, -3, 6, -6, 9, -9, 12, -12]
+_offs_ass = [0] + [d_ * sg_ for d_ in range(4, 44, 4) for sg_ in (1, -1)]
+# today's towers on the strip beside the east track, within the catenary's reach
+_inner = []
+for pf in (os.path.join(ROOT, 'build/power/lines.json'), os.path.join(ROOT, 'build/power/lines_north.json'), os.path.join(ROOT, 'build/power/lines_wis.json')):
+    if not os.path.exists(pf): continue
+    for w in json.load(open(pf))['elements']:
+        if not any(v_ in (w['tags'].get('voltage') or '') for v_ in ('138000', '345000')) or len(w['geometry']) < 5: continue
+        p = np.array([proj(g['lat'], g['lon']) for g in w['geometry']])
+        if np.median(np.linalg.norm(np.diff(p, axis=0), axis=1)) < 100: continue          # a substation's bus work
+        sl = np.array([_s_lat(q) for q in p])
+        sel = (sl[:, 0] > S_DEM) & (sl[:, 0] < CAT_S1) & (np.abs(sl[:, 1]) < 20)
+        if sel.sum() < 4 or not (2.0 < np.median(sl[sel, 1]) < 12.0): continue
+        _inner += [float(v_) for v_ in sl[sel & (sl[:, 1] > -4) & (sl[:, 1] < 20), 0]]
+_inner.sort(); _ded = []
+for v_ in _inner:
+    if not _ded or v_ - _ded[-1] > 40: _ded.append(v_)
+_inner = _ded
+_want = []                     # (s, assumed)
+if _inner:
+    v_ = _inner[0] - TOWER_SPACING
+    while v_ > S_DEM + 40: _want.append((v_, True)); v_ -= TOWER_SPACING
+    for i_, a_ in enumerate(_inner):
+        _want.append((a_, False))
+        if i_ + 1 < len(_inner):
+            g_ = _inner[i_ + 1] - a_; n_ = int(round(g_ / TOWER_SPACING))
+            for j_ in range(1, n_): _want.append((a_ + g_ * j_ / n_, True))
+    v_ = _inner[-1] + TOWER_SPACING
+    while v_ < CAT_S1 - 30: _want.append((v_, True)); v_ += TOWER_SPACING
+_want.sort()
+_why = collections.Counter(); prev = -1; prev_s = -1e9; n_rec = n_ass = 0
+for v_, ass_ in _want:
+    pl_ = _place(v_, TOWER_LAT, TOWER_HALF, _offs_ass if ass_ else _offs_rec)
+    if pl_ is None:
+        p_, t_, r_ = _frame(v_); _why[_blocked(p_ + r_ * TOWER_LAT, t_, r_, TOWER_HALF, v_)] += 1; continue
+    s1_, la_, c_ = pl_
+    if prev >= 0 and s1_ - prev_s < 60: continue
+    towers.append([float(c_[0]), float(c_[1]), -1, sec_of(s1_), 1 | (2 if ass_ else 0)])
+    if prev >= 0 and s1_ - prev_s <= 420: towers[prev][2] = len(towers) - 1
+    prev = len(towers) - 1; prev_s = s1_
+    if ass_: n_ass += 1
+    else: n_rec += 1
+print('the power company\'s line on the catenary strip: %d towers where today\'s map has them, %d ASSUMED; left out (no clear spot within reach): %s' % (n_rec, n_ass, dict(_why)))
+# On from the catenary's end: a line of its own beside the track, on open ground east of it (ASSUMED), spans about
+# 180 m, wherever no line of today's runs within 80 m of the track (those already drawn are kept).
+_have = np.array([_s_lat(np.array(t_[:2])) for t_ in towers if not (t_[4] & 1)]) if any(not (t_[4] & 1) for t_ in towers) else np.zeros((0, 2))
+_covered = [(a_ - 150, a_ + 150) for a_, l_ in _have if abs(l_) < 80]
+v_ = prev_s + 180.0 if prev >= 0 else CAT_S1; n_north = 0; _whyn = collections.Counter()
+# (it ends at the edge of Milwaukee's built-up south side, by College Avenue: there was no open ground beside the track
+# in the city for a line of towers, and none is put there)
+_mke_edge = min([meta['street0'] - 2500] + [s_ - 200.0 for s_, k_, n_ in stations if n_ == 'College Avenue'])
+while v_ < _mke_edge:
+    if any(a_ <= v_ <= b_ for a_, b_ in _covered): prev = -1; v_ += 180.0; continue
+    pl_ = _place(v_, 10.0, 3.2, _offs_ass, lats=(10.0, 12.0, 14.0, 16.0, 18.0))
+    if pl_ is None:
+        p_, t_, r_ = _frame(v_); _whyn[_blocked(p_ + r_ * 10.0, t_, r_, 3.2, v_)] += 1; v_ += 180.0; continue
+    s1_, la_, c_ = pl_
+    towers.append([float(c_[0]), float(c_[1]), -1, sec_of(s1_), 2])
+    if prev >= 0 and s1_ - prev_s <= 420: towers[prev][2] = len(towers) - 1
+    prev = len(towers) - 1; prev_s = s1_; n_north += 1; v_ = s1_ + 180.0
+print('north of the catenary, ASSUMED line beside the track: %d towers; places left out: %s' % (n_north, dict(_whyn)))
+# A short run of ASSUMED towers with nothing on either side (a crowded stretch where most places were blocked) is
+# left out altogether: fewer than four in a row.
+_pointed = {t_[2] for t_ in towers if t_[2] >= 0}; _drop = set()
+for h_ in range(len(towers)):
+    if h_ in _pointed: continue
+    ch_ = [h_]
+    while towers[ch_[-1]][2] >= 0: ch_.append(towers[ch_[-1]][2])
+    if len(ch_) < 4 and all(towers[c_][4] & 2 for c_ in ch_): _drop.update(ch_)
+if _drop:
+    _map = {}; _kept = []
+    for i_, t_ in enumerate(towers):
+        if i_ not in _drop: _map[i_] = len(_kept); _kept.append(list(t_))
+    for t_ in _kept: t_[2] = _map.get(t_[2], -1) if t_[2] >= 0 else -1
+    towers = _kept
+print('short runs of ASSUMED towers left out: %d towers' % len(_drop))
+# ---- the railway's substations ----
+# Five automatic substations built for the Skokie Valley line in the winter of 1925-26 (company photographs, IRM; see
+# docs/north_research.md, B4), all to one pattern: a small brick converter house beside the track, a fenced yard of
+# transformers and a steel structure bringing down the 33 kV lines. Places from the captions (the road each stood
+# at, and the side where stated); the exact spot on the lot is ASSUMED. Winthrop Harbor (1924), Kenosha and College
+# Avenue are on record without a place: set beside the track by their stations, ASSUMED (flag 2).
+SUB_REC = [('Lake Avenue', 42.0806, -87.7652, 1, 0), ('Kotz Road', 42.1310, -87.7898, 1, 0), ('Briergate', 42.1790, -87.8207, -1, 0),
+           ('Old Mill Road', 42.2118, -87.8422, 1, 0), ('Laurel Avenue', 42.2593, -87.8616, 1, 0)]
+SUB_ASS = [('Winthrop Harbor', 'Winthrop Harbor'), ('Kenosha', 'Kenosha'), ('College Avenue', 'College Avenue')]
+subs = []          # (section, x, z, ux, uz, side, flags, name)
+_tw_xz = np.array([t_[:2] for t_ in towers]) if towers else np.zeros((0, 2))
+def _place_sub(name, s, side, flags, reach):
+    for ds in [0] + [d_ * sg_ for d_ in range(6, reach, 6) for sg_ in (1, -1)]:
+        p_, t_, r_ = _frame(s + ds)
+        for la in ((15.0, 17.0, 19.0) if side > 0 else (-19.0, -21.0, -23.0)):
+            c = p_ + r_ * (la if side > 0 else la + float(tracks[int((s + ds) / STEP), 3]))
+            if len(_tw_xz) and np.linalg.norm(_tw_xz - c, axis=1).min() < 14: continue
+            if _blocked(c, t_, r_, 7.5, s + ds): continue
+            subs.append((sec_of(s + ds), float(c[0]), float(c[1]), float(t_[0]), float(t_[1]), side, flags, name)); return True
+    print('substation %s: no clear spot within %d m' % (name, reach)); return False
+for name, la_, lo_, side, fl_ in SUB_REC: _place_sub(name, _s_lat(np.array(proj(la_, lo_)))[0], side, fl_, 90)
+for name, st_ in SUB_ASS:
+    ss_ = [s_ for s_, k_, n_ in stations if n_ == st_]
+    if ss_: _place_sub(name, ss_[0] + 160.0, 1, 2, 300)
+print('substations:', [(n_, round(_s_lat(np.array([x_, z_]))[0])) for sec_, x_, z_, ux_, uz_, sd_, fl_, n_ in subs])
 
 with open(os.path.join(ROOT, 'data/howard_dempster_buildings.csv'), 'w', newline='') as f:
     cw = csv.writer(f); cw.writerow(['osm_way', 'lat', 'lon', 'year_built', 'assessor_class', 'type', 'levels', 'area_m2', 'confidence', 'status', 'sources'])
@@ -1537,7 +1715,8 @@ with open(os.path.join(ROOT, 'src/gen/scene_howard_dempster.cpp'), 'w') as f:
     f.write('static const SceneLot lots[] = {' + ''.join('{%.1ff,%.1ff,%.3ff,%.3ff,%.1ff,%.1ff,%d,%d},' % l[1:] for l in lots) + '{0,0,1,0,0,0,0,0}};\n')
     f.write('static const int lotSec[] = {' + ','.join(map(str, index(lots))) + '};\n')
     f.write('static const SceneOver overs[] = {' + ''.join('{%.1f, %.4ff, %.4ff},' % o[:3] for o in overs) + '};\n')
-    f.write('static const SceneTower towers[] = {\n' + ''.join('  {%.1ff, %.1ff, %d, %d},\n' % tuple(t) for t in towers) + '  {0, 0, -1, -1}\n};\n')
+    f.write('static const SceneTower towers[] = {\n' + ''.join('  {%.1ff, %.1ff, %d, %d, %d},\n' % tuple(t) for t in towers) + '  {0, 0, -1, -1, 0}\n};\n')
+    f.write('static const SceneSub subs[] = {\n' + ''.join('  {%.1ff, %.1ff, %.4ff, %.4ff, %d, %d, %d, "%s"},\n' % (x_, z_, ux_, uz_, sec_, sd_, fl_, n_) for sec_, x_, z_, ux_, uz_, sd_, fl_, n_ in subs) + '  {0, 0, 1, 0, -1, 0, 0, ""}\n};\n')
     n_ = 0; recs_ = []
     f.write('static const float apts[] = {\n')
     for kind, p in areas:
@@ -1548,7 +1727,7 @@ with open(os.path.join(ROOT, 'src/gen/scene_howard_dempster.cpp'), 'w') as f:
     f.write('static const SceneWaterTri wtris[] = {' + ''.join('{%.1ff,%.1ff,%.1ff,%.1ff,%.1ff,%.1ff,%d},' % t_[1:] for t_ in wtris) + '{0,0,0,0,0,0,0}};\n')
     f.write('static const int wtriSec[] = {' + ','.join(map(str, index(wtris))) + '};\n')
     f.write('\nextern const SceneData scene_howard_dempster = {\n  %d, roadSec, roads, rpts, bldSec, blds, bpts, treeSec, trees, %d, crossings,\n'
-            '  %d, stations, %d, signals, %d, paths, ppts, %d, overs, lotSec, lots,\n  %d, towers,\n  %d, areas, apts, stoneSec, stones,\n  wtriSec, wtris,\n  %d, junctions, junctionSec, %d, tctls\n};\n' % (NSEC, len(cross), len(stations), len(signals), len(paths), len(overs), len(towers), len(areas), len(junctions), len(tctl)))
+            '  %d, stations, %d, signals, %d, paths, ppts, %d, overs, lotSec, lots,\n  %d, towers,\n  %d, areas, apts, stoneSec, stones,\n  wtriSec, wtris,\n  %d, junctions, junctionSec, %d, tctls,\n  %d, subs\n};\n' % (NSEC, len(cross), len(stations), len(signals), len(paths), len(overs), len(towers), len(areas), len(junctions), len(tctl), len(subs)))
 
 import collections
 # what tools/build_maps.py draws the route map from

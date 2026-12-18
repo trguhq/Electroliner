@@ -1462,6 +1462,9 @@ void sim_draw(int w, int h) {
         if (!s.loaded) continue;
         Placement p = {s.anchor, {1, 0, 0}, {0, 1, 0}, {0, 0, 1}};
         draw(v, s.mesh, p, false);
+        // steel towers and catenary bridges: their open lattice near the eye, plain solid members beyond (world.h, LOD_NEAR)
+        V3 mid = route_frame(rd, (i + 0.5) * SECTION_LEN).p;
+        draw(v, length(V3{mid.x - eye.x, 0, mid.z - eye.z}) < LOD_NEAR ? s.lodNear : s.lodFar, p, false);
         if (n < 120) items[n++] = {&s.mesh, p, length(route_frame(rd, (i + 0.5) * SECTION_LEN).p - eye) + 1e4};
     }
     static Placement coachP[NSL_MAX_CARS]; static int coachT[NSL_MAX_CARS];

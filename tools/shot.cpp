@@ -736,6 +736,12 @@ int main(int argc, char** argv) {
         return 0;
     }
     { extern bool WORLD_NO_XING; if (getenv("NO_XING")) WORLD_NO_XING = true; }
+    if (getenv("SUPPORTS")) {     /* the overhead's supports between two places: SUPPORTS=s0,s1 */
+        double a = 0, b = 0; sscanf(getenv("SUPPORTS"), "%lf,%lf", &a, &b); double sv[4096]; int kv[4096];
+        int n = world_supports(a, b, sv, kv, 4096);
+        for (int i = 0; i < n; i++) printf("support %.1f kind %d%s\n", sv[i], kv[i], i ? "" : "");
+        return 0;
+    }
     if (getenv("SPOTS")) {       /* free views named at run time: "name,at,camS,camR,camH,lookS,lookR,lookH;..." (the train is hidden by standing it 400 m back unless SPOTS_TRAIN is set) */
         const char* q = getenv("SPOTS");
         while (*q) {
