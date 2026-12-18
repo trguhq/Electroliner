@@ -200,20 +200,20 @@ static Mesh vehicle_glow(int kind) {
     }
     return mb.finish();
 }
-// the flashing red lamp on a police car or a fire engine, when it is lit
-static Mesh beacon_glow(int kind) {
+// the flashing red lamp on a police car or a fire engine, when it is lit: a soft disc about the origin, facing +z, which
+// the drawing turns to face the eye wherever it is seen from (0.2.36: two discs fixed facing ahead and astern were seen
+// edge-on, a thin red line, from the side). Where the lamp stands on each, in the vehicle's frame (-z forward):
+static const V3 BEACON_AT_POLICE = {0, 1.66, 0.42}, BEACON_AT_FIRE = {0, 2.62, -2.25};
+static Mesh beacon_glow() {
     MeshBuilder mb;
-    V3 c = kind == V_FIRE ? V3{0, 2.62, -2.25} : V3{0, 1.66, 0.42};
-    for (int f = -1; f <= 1; f += 2) {
-        auto halo = [&](double r, double strength) {
-            Col in = rgb(1.0, 0.12, 0.06), out = in; in.a = (u8)(strength * 255); out.a = 0;
-            V3 n = {0, 0, (double)f};
-            u32 v = mb.vert(c, n, in);
-            for (int k = 0; k <= 12; k++) { double a = 2 * PI * k / 12; mb.vert(c + V3{r * m_cos(a), r * m_sin(a), 0}, n, out); }
-            for (int k = 0; k < 12; k++) mb.tri(v, v + 1 + (u32)k, v + 2 + (u32)k, true);
-        };
-        halo(0.9, 0.75); halo(0.25, 1.0);
-    }
+    auto halo = [&](double r, double strength) {
+        Col in = rgb(1.0, 0.12, 0.06), out = in; in.a = (u8)(strength * 255); out.a = 0;
+        V3 n = {0, 0, 1};
+        u32 v = mb.vert(V3{0, 0, 0}, n, in);
+        for (int k = 0; k <= 12; k++) { double a = 2 * PI * k / 12; mb.vert(V3{r * m_cos(a), r * m_sin(a), 0}, n, out); }
+        for (int k = 0; k < 12; k++) mb.tri(v, v + 1 + (u32)k, v + 2 + (u32)k, true);
+    };
+    halo(0.9, 0.75); halo(0.25, 1.0);
     return mb.finish();
 }
 
@@ -265,6 +265,7 @@ const Mesh* traffic_beacon(const Traffic& t, int i, double clock) {
     double ph = clock * 1.6 + c.u * 7; ph -= m_floor(ph);
     return ph < 0.5 ? &t.beacon[c.kind] : nullptr;
 }
+V3 traffic_beacon_at(const Traffic& t, int i) { return t.cars[i].kind == V_FIRE ? BEACON_AT_FIRE : BEACON_AT_POLICE; }
 bool traffic_active(const Traffic& t, int i) { return t.cars[i].on; }
 
 Traffic* traffic_create(const World& w) {
@@ -408,7 +409,7 @@ Traffic* traffic_create(const World& w) {
     }
     t->order = (int*)el_alloc(sizeof(int) * (usize)(t->ncars + 1));
     for (int i = 0; i < t->ncars; i++) t->order[i] = i;
-    for (int k = 0; k < V_KINDS; k++) { t->mesh[k] = vehicle_mesh(k); t->glow[k] = vehicle_glow(k); t->beacon[k] = k == V_POLICE || k == V_FIRE ? beacon_glow(k) : Mesh{}; }
+    for (int k = 0; k < V_KINDS; k++) { t->mesh[k] = vehicle_mesh(k); t->glow[k] = vehicle_glow(k); t->beacon[k] = k == V_POLICE || k == V_FIRE ? beacon_glow() : Mesh{}; }
     t->lastClock = -1;
     return t;
 }

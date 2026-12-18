@@ -1579,7 +1579,14 @@ void sim_draw(int w, int h) {
         if (!bm) continue;
         V3 cf, pos = traffic_car(*g->traffic, sc, i, cf);
         if (length(pos - eye) > 900 || !world_loaded_at(g->world, traffic_car_s(*g->traffic, i))) continue;
-        draw(v, *bm, Placement{pos, cross(cf, V3{0, 1, 0}), {0, 1, 0}, cf * -1.0}, true, DRAW_GLOW | DRAW_FAR);
+        // the glow faces the eye from wherever it is seen, brought 1.3 m towards it (clear of the body's side) so that the
+        // roof does not cut it (0.2.36)
+        const V3 at = traffic_beacon_at(*g->traffic, i), lamp = pos + cross(cf, V3{0, 1, 0}) * at.x + V3{0, at.y, 0} - cf * at.z;
+        V3 n = eye - lamp; const double dn = length(n);
+        if (dn < 1.0) continue;
+        n = n * (1.0 / dn);
+        V3 bx = cross(V3{0, 1, 0}, n); bx = length(bx) < 1e-3 ? V3{1, 0, 0} : normalize(bx);
+        draw(v, *bm, Placement{lamp + n * m_min(1.3, dn * 0.5), bx, cross(n, bx), n}, true, DRAW_GLOW | DRAW_FAR);
     }
     if (lampsOn) {                                                               // pools of lamplight, and the headlight's reach
         for (int i = 0; i < g->world.nsections; i++) {

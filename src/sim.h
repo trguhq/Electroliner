@@ -33,6 +33,7 @@ void traffic_reset(Traffic& t, double clock, int weekday);         // which slot
 bool traffic_active(const Traffic& t, int i);
 int traffic_signal(int junction, int axis, double clock);          // 0 green, 1 amber, 2 red for the street along axis (0: a, 1: b)
 const Mesh* traffic_beacon(const Traffic& t, int i, double clock);  // a police car's or fire engine's lamp while it flashes on
+V3 traffic_beacon_at(const Traffic& t, int i);                     // where that lamp stands, in the vehicle's frame (-z forward)
 int traffic_count(const Traffic& t);
 int traffic_siren(const Traffic& t, int i);              // 0, or a vehicle out with its siren going: 1 a police car, 2 a fire engine
 double traffic_car_speed(const Traffic& t, int i);

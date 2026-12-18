@@ -2520,3 +2520,11 @@ structure numbers (docs/north_research.md, B3); OpenStreetMap power lines (ODbL)
 - The main line's bridge drawing was split into catenary_bridge_at (any frame) and catenary_bridge (our line's frame); six
   renders of main-line bridges and the junction were byte-identical before and after the split.
 - The open lattice of bridges and towers is now drawn out to 495 m (was 330 m), as asked.
+
+## Police and fire lamps face the eye (0.2.36)
+
+- The flashing lamp's glow on a police car or fire engine was two discs fixed in the vehicle's frame, facing ahead and
+  astern: from the side it was seen edge-on, a thin red line. It is now one disc drawn each frame at the lamp, turned to
+  face the eye (a billboard), and brought 1.3 m towards the eye (at most half the distance) so the body does not cut it.
+- tools/shot.cpp: BEACONPIC=hour,s,kind renders the police car or fire engine nearest s with its lamp lit, from the side,
+  the front and above.
