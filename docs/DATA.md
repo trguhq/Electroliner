@@ -2528,3 +2528,12 @@ structure numbers (docs/north_research.md, B3); OpenStreetMap power lines (ODbL)
   face the eye (a billboard), and brought 1.3 m towards the eye (at most half the distance) so the body does not cut it.
 - tools/shot.cpp: BEACONPIC=hour,s,kind renders the police car or fire engine nearest s with its lamp lit, from the side,
   the front and above.
+- The ASSUMED power line north of the catenary (0.2.34: towers beside the track from Glen Flora to Milwaukee's edge) is
+  taken out: 249 towers, all of them guesses. The power company's line most likely ended at Waukegan, where it had opened
+  its lakefront generating station in 1923 (Waukegan Generating Station; Lake County history blog, GEM wiki), the same
+  stretch as the steel catenary; nothing records towers beside the track north of there, and Wisconsin was most likely
+  served by other companies (not confirmed). Zion and the line north keep their wooden poles with plain trolley wire. The
+  three Wisconsin substations stay (the railway needed them either way). The last tower at Glen Flora now ends the line,
+  so the three bridges north of it carry the wires on their masts (no power line beside them). The rebuilt
+  scene differs from the one before only by those towers and the one link to them.
+- The open lattice of bridges and towers is now drawn out to 740 m (495 m in 0.2.35, 330 m before), as asked.

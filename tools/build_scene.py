@@ -1617,24 +1617,9 @@ for v_, ass_ in _want:
     if ass_: n_ass += 1
     else: n_rec += 1
 print('the power company\'s line on the catenary strip: %d towers where today\'s map has them, %d ASSUMED; left out (no clear spot within reach): %s' % (n_rec, n_ass, dict(_why)))
-# On from the catenary's end: a line of its own beside the track, on open ground east of it (ASSUMED), spans about
-# 180 m, wherever no line of today's runs within 80 m of the track (those already drawn are kept).
-_have = np.array([_s_lat(np.array(t_[:2])) for t_ in towers if not (t_[4] & 1)]) if any(not (t_[4] & 1) for t_ in towers) else np.zeros((0, 2))
-_covered = [(a_ - 150, a_ + 150) for a_, l_ in _have if abs(l_) < 80]
-v_ = prev_s + 180.0 if prev >= 0 else CAT_S1; n_north = 0; _whyn = collections.Counter()
-# (it ends at the edge of Milwaukee's built-up south side, by College Avenue: there was no open ground beside the track
-# in the city for a line of towers, and none is put there)
-_mke_edge = min([meta['street0'] - 2500] + [s_ - 200.0 for s_, k_, n_ in stations if n_ == 'College Avenue'])
-while v_ < _mke_edge:
-    if any(a_ <= v_ <= b_ for a_, b_ in _covered): prev = -1; v_ += 180.0; continue
-    pl_ = _place(v_, 10.0, 3.2, _offs_ass, lats=(10.0, 12.0, 14.0, 16.0, 18.0))
-    if pl_ is None:
-        p_, t_, r_ = _frame(v_); _whyn[_blocked(p_ + r_ * 10.0, t_, r_, 3.2, v_)] += 1; v_ += 180.0; continue
-    s1_, la_, c_ = pl_
-    towers.append([float(c_[0]), float(c_[1]), -1, sec_of(s1_), 2])
-    if prev >= 0 and s1_ - prev_s <= 420: towers[prev][2] = len(towers) - 1
-    prev = len(towers) - 1; prev_s = s1_; n_north += 1; v_ = s1_ + 180.0
-print('north of the catenary, ASSUMED line beside the track: %d towers; places left out: %s' % (n_north, dict(_whyn)))
+# (0.2.36) No line is drawn on from the catenary's end. The power company's line most likely ended at Waukegan, where it
+# had opened its lakefront generating station in 1923, over the same stretch as the steel catenary; nothing records a
+# line of towers beside the track north of there (0.2.34 drew an ASSUMED one to Milwaukee's edge, 251 towers).
 # A short run of ASSUMED towers with nothing on either side (a crowded stretch where most places were blocked) is
 # left out altogether: fewer than four in a row.
 _pointed = {t_[2] for t_ in towers if t_[2] >= 0}; _drop = set()
