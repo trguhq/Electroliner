@@ -16,12 +16,14 @@ struct TPath {
     int car0[2], ncar[2];                                         // its cars, each way
     double s0, s1;                                                // the stretch of our line it runs beside
     bool street;                                                  // some of it lies along a street our track lies in (Milwaukee)
+    unsigned char livery;                                         // its buses' paint: the company that ran the buses where it lies (0.2.37)
 };
 struct Car { int path, dir, kind; float u; bool on, beacon, shove; int held; double d, v, vmax, wait; };      // shove: the vehicle behind is on the tracks and must get off: move on
 struct Traffic {
     int npaths; TPath* paths; float* cum; float* h; float* s;     // s: each point's distance along the line
     float* bend;                                                  // the speed each point of a street can be taken at (m/s; 99: no bend there)
     int ncars; Car* cars; int* order; Mesh mesh[V_KINDS], glow[V_KINDS], beacon[V_KINDS];      // order: each street's cars, each way, sorted along their way
+    Mesh bus[6];                                                  // a bus in each company's paint (BL_ below)
     const SceneData* sc; double lastClock; int weekday;
 };
 
@@ -106,6 +108,58 @@ static void glass_band(MeshBuilder& mb, double x0, double x1, double y0, double 
     mb.quad(V3{x1 + 0.01, y0, z1}, V3{x1 + 0.01, y0, z0}, V3{x1 + 0.01, y1, z0}, V3{x1 + 0.01, y1, z1}, g);
     mb.quad(V3{x0 - 0.01, y0, z0}, V3{x0 - 0.01, y0, z1}, V3{x0 - 0.01, y1, z1}, V3{x0 - 0.01, y1, z0}, g);
 }
+// A city bus, in the paint of the company that ran the buses where it runs (0.2.37; docs/DATA.md). Bands from the
+// ground up: a skirt, below the windows, a belt line at the sills, through the windows, above them, and the roof.
+//   BL_CTA        Chicago Transit Authority: its standard green and cream, the Mercury green, Croydon cream and Swamp Holly
+//                 orange of its 1950 'L' cars and the Surface Lines' postwar streetcars (chosen to make bus and rail one
+//                 system); laid out as on those cars (ASSUMED on a bus): green below, an orange line, cream through the
+//                 windows, green above
+//   BL_CSL        a Chicago bus not yet repainted from the Surface Lines' red and cream with black trim (layout ASSUMED)
+//   BL_KENOSHA    Kenosha Motor Coach Lines: orange, as its trolley buses are remembered (the cream window band ASSUMED)
+//   BL_RACINE     Racine Motor Coach Lines, Brooks Stevens's scheme of 1940, still worn in 1968: silver roof, an orange line
+//                 at the roof, maroon through the windows, cream sides, maroon skirt
+//   BL_MILWAUKEE  The Milwaukee Electric Railway & Transport Co. ("The Transport Co."): orange, with the ivory of its one-man
+//                 streetcars above (layout ASSUMED)
+//   BL_PLAIN      where the company's colours are not known (Evanston, Waukegan and North Chicago): green and cream, as before
+enum { BL_PLAIN, BL_CTA, BL_CSL, BL_KENOSHA, BL_RACINE, BL_MILWAUKEE, BL_N };
+static_assert(BL_N == 6, "Traffic::bus holds one bus for each paint");
+static void bus_paint(int l, Col* c) {                                              // skirt, lower, belt, windows, above, roof
+    const Col cream = rgb(0.87, 0.83, 0.67), ivory = rgb(0.91, 0.88, 0.77);
+    if (l == BL_CTA) { const Col g = rgb(0.22, 0.40, 0.27), o = rgb(0.87, 0.45, 0.16); c[0] = g; c[1] = g; c[2] = o; c[3] = cream; c[4] = g; c[5] = g; }
+    else if (l == BL_CSL) { const Col r = rgb(0.60, 0.13, 0.10), k = rgb(0.08, 0.08, 0.08); c[0] = k; c[1] = r; c[2] = k; c[3] = cream; c[4] = cream; c[5] = cream; }
+    else if (l == BL_KENOSHA) { const Col o = rgb(0.86, 0.43, 0.13); c[0] = o; c[1] = o; c[2] = o; c[3] = cream; c[4] = o; c[5] = o; }
+    else if (l == BL_RACINE) { const Col m = rgb(0.42, 0.12, 0.13), o = rgb(0.88, 0.47, 0.15); c[0] = m; c[1] = cream; c[2] = cream; c[3] = m; c[4] = o; c[5] = rgb(0.74, 0.75, 0.77); }
+    else { const Col o = rgb(0.88, 0.45, 0.14); c[0] = o; c[1] = o; c[2] = o; c[3] = ivory; c[4] = ivory; c[5] = ivory; }
+}
+static void bus_body(MeshBuilder& mb, int l) {
+    if (l == BL_PLAIN) {                                                            // ASSUMED livery: green below the windows, cream above
+        Col lo = rgb(0.18, 0.36, 0.22), hi = rgb(0.86, 0.82, 0.66);
+        box(mb, V3{-1.26, 0.45, -5.40}, V3{1.26, 1.45, 5.40}, lo);
+        box(mb, V3{-1.26, 1.45, -5.40}, V3{1.26, 3.00, 5.40}, hi);
+        box(mb, V3{-1.10, 3.00, -5.10}, V3{1.10, 3.12, 5.10}, hi);
+    } else {
+        Col c[6]; bus_paint(l, c);
+        const double y[6] = {0.45, 0.70, 1.45, 1.58, 2.55, 3.00};
+        for (int b = 0; b < 5; b++) box(mb, V3{-1.26, y[b], -5.40}, V3{1.26, y[b + 1], 5.40}, c[b]);
+        box(mb, V3{-1.10, 3.00, -5.10}, V3{1.10, 3.12, 5.10}, c[5]);
+    }
+    glass_band(mb, -1.26, 1.26, 1.65, 2.45, -4.60, 4.90);
+    box(mb, V3{-1.10, 1.50, -5.42}, V3{1.10, 2.55, -5.40}, rgb(0.10, 0.13, 0.15));   // windscreen
+    box(mb, V3{-0.80, 2.70, -5.43}, V3{0.80, 2.92, -5.40}, rgb(0.92, 0.90, 0.80, 0)); // destination sign, lit
+    for (int sx = -1; sx <= 1; sx += 2) { wheel(mb, 0, -3.6, 0.50, sx, 1.27); wheel(mb, 0, 3.4, 0.50, sx, 1.27); }
+    lamps(mb, 1.26, 0.95, -5.40);
+}
+static Mesh bus_mesh(int l) { MeshBuilder mb; bus_body(mb, l); return mb.finish(); }
+// Which company's buses run on a street, by where its middle lies: its latitude from the route's origin (6,364 km, the
+// meridian's radius of curvature here, as tools/build_route.py projects; good to a few metres along the whole line).
+static int bus_livery_of(const RouteData& rd, double z) {
+    const double lat = rd.lat0 - z / 6364052.2 * (180.0 / PI);
+    if (lat < 42.0195) return BL_CTA;                                               // Chicago, south of Howard Street
+    if (lat > 42.4919 && lat < 42.66) return BL_KENOSHA;                            // from the state line
+    if (lat >= 42.66 && lat < 42.84) return BL_RACINE;
+    if (lat > 42.92) return BL_MILWAUKEE;
+    return BL_PLAIN;
+}
 static Mesh vehicle_mesh(int kind) {
     MeshBuilder mb;
     Col tyre = rgb(0.07, 0.07, 0.07); (void)tyre;
@@ -146,16 +200,8 @@ static Mesh vehicle_mesh(int kind) {
         box(mb, V3{-1.10, 0.60, -0.90}, V3{1.10, 1.10, 3.40}, rgb(0.15, 0.15, 0.15));
         for (int sx = -1; sx <= 1; sx += 2) { wheel(mb, 0, -2.7, 0.52, sx, 1.12); wheel(mb, 0, 1.6, 0.52, sx, 1.16); wheel(mb, 0, 2.8, 0.52, sx, 1.16); }
         lamps(mb, 1.10, 1.05, -3.50);
-    } else if (kind == V_BUS) {                                                     // ASSUMED livery: green below the windows, cream above
-        Col lo = rgb(0.18, 0.36, 0.22), hi = rgb(0.86, 0.82, 0.66);
-        box(mb, V3{-1.26, 0.45, -5.40}, V3{1.26, 1.45, 5.40}, lo);
-        box(mb, V3{-1.26, 1.45, -5.40}, V3{1.26, 3.00, 5.40}, hi);
-        box(mb, V3{-1.10, 3.00, -5.10}, V3{1.10, 3.12, 5.10}, hi);
-        glass_band(mb, -1.26, 1.26, 1.65, 2.45, -4.60, 4.90);
-        box(mb, V3{-1.10, 1.50, -5.42}, V3{1.10, 2.55, -5.40}, rgb(0.10, 0.13, 0.15));   // windscreen
-        box(mb, V3{-0.80, 2.70, -5.43}, V3{0.80, 2.92, -5.40}, rgb(0.92, 0.90, 0.80, 0)); // destination sign, lit
-        for (int sx = -1; sx <= 1; sx += 2) { wheel(mb, 0, -3.6, 0.50, sx, 1.27); wheel(mb, 0, 3.4, 0.50, sx, 1.27); }
-        lamps(mb, 1.26, 0.95, -5.40);
+    } else if (kind == V_BUS) {
+        bus_body(mb, BL_PLAIN);
     } else {                                                                        // a fire engine: a red pumper with a ladder
         Col c = rgb(0.72, 0.08, 0.06), chrome = rgb(0.75, 0.76, 0.78);
         box(mb, V3{-1.10, 0.60, -4.30}, V3{1.10, 1.70, -2.90}, c);
@@ -298,6 +344,7 @@ Traffic* traffic_create(const World& w) {
             t->h[p.first + k] = (float)world_road_ground(w, q[k * 3], q[k * 3 + 1]);
             p.s0 = m_min(p.s0, (double)t->s[p.first + k]); p.s1 = m_max(p.s1, (double)t->s[p.first + k]);
         }
+        p.livery = (unsigned char)bus_livery_of(rd, q[(p.n / 2) * 3 + 1]);
         p.len = len;
         // (0.2.18) Bends: a vehicle slows for a sharp one (it took a street corner at full speed). From the turn at each point
         // and the pieces either side, the radius; the speed that gives 2 m/s2 sideways, no less than 3.5 m/s.
@@ -410,6 +457,7 @@ Traffic* traffic_create(const World& w) {
     t->order = (int*)el_alloc(sizeof(int) * (usize)(t->ncars + 1));
     for (int i = 0; i < t->ncars; i++) t->order[i] = i;
     for (int k = 0; k < V_KINDS; k++) { t->mesh[k] = vehicle_mesh(k); t->glow[k] = vehicle_glow(k); t->beacon[k] = k == V_POLICE || k == V_FIRE ? beacon_glow() : Mesh{}; }
+    for (int l = 0; l < BL_N; l++) t->bus[l] = bus_mesh(l);
     t->lastClock = -1;
     return t;
 }
@@ -582,7 +630,14 @@ void traffic_car_state(const Traffic& t, int i, double clock, double* out) {
     for (int k = 0; k < p.nrail; k++) { double a = (p.railD[k] - c.d) * c.dir; if (a > -8 && a < out[12]) out[12] = a; }
 }
 double traffic_car_speed(const Traffic& t, int i) { return t.cars[i].v; }
-const Mesh& traffic_mesh(const Traffic& t, int i) { return t.mesh[t.cars[i].kind]; }
+const Mesh& traffic_mesh(const Traffic& t, int i) {
+    const Car& c = t.cars[i];
+    if (c.kind != V_BUS) return t.mesh[c.kind];
+    int l = t.paths[c.path].livery;
+    if (l == BL_CTA && hash2(i, 1950) < 0.3) l = BL_CSL;                            // ASSUMED: three in ten of Chicago's buses still in the Surface Lines' red
+    return t.bus[l];
+}
+bool traffic_is_bus(const Traffic& t, int i) { return t.cars[i].kind == V_BUS; }
 // where car i is: its position on the road, and the way it faces
 double traffic_car_s(const Traffic& t, int i) {
     const Car& c = t.cars[i]; const TPath& p = t.paths[c.path];

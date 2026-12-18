@@ -2537,3 +2537,25 @@ structure numbers (docs/north_research.md, B3); OpenStreetMap power lines (ODbL)
   so the three bridges north of it carry the wires on their masts (no power line beside them). The rebuilt
   scene differs from the one before only by those towers and the one link to them.
 - The open lattice of bridges and towers is now drawn out to 740 m (495 m in 0.2.35, 330 m before), as asked.
+
+## Buses in their companies' colours; the lattice drawn to 1110 m (0.2.37)
+
+- Each street's buses wear the paint of the company that ran the buses in the town where the street's middle lies (by
+  latitude: Chicago south of Howard Street; Kenosha from the state line to 42.66 N; Racine to 42.84 N; Milwaukee north
+  of 42.92 N). Only the buses' paint changed; how many vehicles there are, of what kinds, and how they move is as before.
+  - Chicago: the CTA's standard green and cream, the Mercury green, Croydon cream and Swamp Holly orange of its 1950 'L'
+    cars and of the Surface Lines' postwar streetcars, chosen to make bus and rail one system (CTA historical calendars;
+    chicago-l.org liveries). Laid out as on those cars (green below, an orange line, cream through the windows, green
+    above): ASSUMED on a bus. Three in ten still wear the Surface Lines' red and cream with black trim, from before the
+    CTA repainted them (CTA calendar); the share and the layout are ASSUMED. The Chicago Motor Coach Co. also ran its
+    boulevard routes until 1952 (two-tone green with yellow striping, by one railfan's recollection): not drawn.
+  - Kenosha (Kenosha Motor Coach Lines): orange, the colour Kenosha's trolley buses are remembered by (Visit Kenosha);
+    the cream window band ASSUMED.
+  - Racine (Racine Motor Coach Lines): Brooks Stevens's scheme of 1940, still worn in 1968 (RYDE Racine transit
+    archive): silver roof, an orange line at the roof, maroon through the windows, cream sides, maroon skirt.
+  - Milwaukee (The Milwaukee Electric Railway & Transport Co., "The Transport Co."): orange (a bus of the company in
+    orange, Wikipedia), with ivory above as on its one-man streetcars' orange and ivory; the layout ASSUMED.
+  - Evanston (Evanston Bus Co.) and Waukegan and North Chicago (Waukegan-North Chicago Transit Co., a North Shore Line
+    company from 1947): no colours found; their buses keep the plain green and cream drawn before.
+- tools/shot.cpp: BUSPIC=hour,s renders the bus nearest s from the side and the front.
+- The open lattice of bridges and towers is now drawn out to 1110 m (740 m in 0.2.36), as asked.

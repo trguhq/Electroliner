@@ -624,6 +624,35 @@ int main(int argc, char** argv) {
         if (stood) printf("crossings with a vehicle waiting 8 s after the gates came down: %d; the first one's front %.1f to %.1f m short of its arm, %.1f on average\n", stood, nearest, furthest, sum / stood);
         return 0;
     }
+    if (getenv("BUSPIC")) {       /* the bus nearest s along the line, in the paint of the company there: BUSPIC=hour,s. Renders bus_side and
+                                     bus_front. */
+        double hour = 12, at = 8000; sscanf(getenv("BUSPIC"), "%lf,%lf", &hour, &at);
+        sim_other_trains(false);
+        sim_configure(0, 3, 1950, 157, hour * 3600, 1); const RouteData& rd = *s.world.route; const SceneData& sc = *s.world.scene;
+        s.train.s = at - 400; s.train.v = 0; s.train.lever = -1;
+        world_update(s.world, at, 0); world_update(s.world, s.train.s, 0); world_update(s.world, at, 0);
+        for (int k = 0; k < 40; k++) { sim_step(0.05); s.train.s = at - 400; s.train.v = 0; }
+        int pick = -1; double best = 1e9;
+        for (int i = 0; i < traffic_count(*s.traffic); i++) {
+            if (!traffic_active(*s.traffic, i) || !traffic_is_bus(*s.traffic, i)) continue;
+            V3 fw, p = traffic_car(*s.traffic, sc, i, fw); double cs, cl; route_locate(rd, p.x, p.z, cs, cl);
+            if (m_abs(cs - at) < best) { best = m_abs(cs - at); pick = i; }
+        }
+        if (pick < 0) { printf("no bus on the streets\n"); return 1; }
+        const char* names[2] = {"bus_side", "bus_front"};
+        for (int view = 0; view < 2; view++) {
+            V3 fw, p = traffic_car(*s.traffic, sc, pick, fw); fw.y = 0; fw = normalize(fw); V3 rt = normalize(cross(fw, V3{0, 1, 0}));
+            V3 E = view == 0 ? p + rt * 10.0 + V3{0, 1.9, 0} : p + fw * 14.0 + rt * 5.0 + V3{0, 2.6, 0};
+            V3 L = p + V3{0, 1.7, 0};
+            double es, el, ls, ll; route_locate(rd, E.x, E.z, es, el); route_locate(rd, L.x, L.z, ls, ll);
+            s.camCustom = true; s.camS = s.train.s - es; s.camR = el; s.camH = E.y - route_frame(rd, es).p.y; s.lookS = s.train.s - ls; s.lookR = ll; s.lookH = L.y - route_frame(rd, ls).p.y;
+            sim_draw(W, H);
+            char path[512]; snprintf(path, sizeof path, "%s/%s.png", dir, names[view]);
+            if (!png_write(path, soft_pixels(), W, H)) return 1;
+            printf("%s: bus %d, %.0f m from s %.0f\n", path, pick, best, at);
+        }
+        return 0;
+    }
     if (getenv("BEACONPIC")) {    /* a police car or fire engine with its lamp lit, the one nearest s along the line: BEACONPIC=hour,s,kind (1 police,
                                      2 fire, 0 either). Renders beacon_side, beacon_front and beacon_above, the lamp lit in each. */
         double hour = 21.5, at = 8000, want = 0; sscanf(getenv("BEACONPIC"), "%lf,%lf,%lf", &hour, &at, &want);
