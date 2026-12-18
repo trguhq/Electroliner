@@ -906,7 +906,7 @@ static void build_far_ground() {
 static u8 ghost_alpha(double a) { int b = (int)(m_clamp(a, 0, 1) * 255 + 0.5); return (u8)(b == 1 ? 2 : b); }     // (1/255 would read as a lamp)
 static void ghost_figure(MeshBuilder& mb, double k) {        // x across, y up, z to her back: she looks along -z
     const double TAU = 6.2831853;
-    auto col = [&](double a) { Col c = rgb(0.84, 0.96, 1.0); c.a = ghost_alpha(a * k); return c; };
+    auto col = [&](double a) { Col c = rgb(0.72, 0.86, 1.0); c.a = ghost_alpha(a * k * 0.75); return c; };
     // rings joined into a band: each ring's height, half widths across and front to back, its centre's offset back, and its
     // strength; th0..th1 the part of the round drawn (0 at her back); folds, and a train trailing behind
     auto band = [&](int nr, const double* y, const double* rx, const double* rz, const double* zc, const double* a, int nseg,
@@ -975,8 +975,8 @@ static void ghost_figure(MeshBuilder& mb, double k) {        // x across, y up, 
 }
 static void ghost_glow(MeshBuilder& mb, double k, bool ground) {     // the light about her (upright, facing +z) or on the ground at her feet
     const int S = 16; const double TAU = 6.2831853;
-    Col c0 = rgb(0.52, 1.0, 0.92), c1 = rgb(0.45, 0.95, 0.90), c2 = c1;
-    c0.a = ghost_alpha((ground ? 0.13 : 0.20) * k); c1.a = ghost_alpha((ground ? 0.06 : 0.09) * k); c2.a = 0;
+    Col c0 = rgb(0.42, 0.78, 1.0), c1 = rgb(0.36, 0.70, 1.0), c2 = c1;
+    c0.a = ghost_alpha((ground ? 0.10 : 0.15) * k); c1.a = ghost_alpha((ground ? 0.045 : 0.07) * k); c2.a = 0;
     const V3 c = ground ? V3{0, 0.04, 0} : V3{0, 1.0, 0}, n = ground ? V3{0, 1, 0} : V3{0, 0, 1};
     auto at = [&](double a, double r1, double r2) { return ground ? c + V3{r1 * m_cos(a), 0, r1 * m_sin(a)} : c + V3{r1 * m_cos(a), r2 * m_sin(a), 0}; };
     const u32 v = mb.vert(c, n, c0);
