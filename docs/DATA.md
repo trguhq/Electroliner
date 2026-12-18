@@ -2558,11 +2558,14 @@ structure numbers (docs/north_research.md, B3); OpenStreetMap power lines (ODbL)
   - Evanston (Evanston Bus Co.) and Waukegan and North Chicago (Waukegan-North Chicago Transit Co., a North Shore Line
     company from 1947): no colours found; their buses keep the plain green and cream drawn before.
 - tools/shot.cpp: BUSPIC=hour,s renders the bus nearest s from the side and the front.
-- The open lattice of bridges and towers is now drawn out to 1110 m (740 m in 0.2.36), as asked.
+- The open lattice of bridges and towers is now drawn out to 1665 m (740 m in 0.2.36; 1110 m was tried first), as asked:
+  half as far again rather than twice, since beyond about 1.5 km its bars are thinner than a pixel and the extra
+  distance would mostly cost frame rate, on phones above all.
 
 ## Settings, About, the High-vis HUD, stop areas and name boards (0.2.37)
 
-- Menus: Settings (O, or the sliders button) and About (I, or the info button, showing web/about.md), in the start
+- Menus: Settings (O, or the sliders button) and About (I, or the info button, showing about.md: the one at the top of
+  the repository, which make copies into web/, the folder the site is served from), in the start
   menu and on the phone pad; the timetable card has an × (T or the card button bring it back) and starts put away on a
   phone. Settings' choices are kept in the browser (localStorage): which buildings are drawn by source tag (as N did
   for the reconstructions), and what is shown over the picture.

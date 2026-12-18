@@ -16,11 +16,15 @@ NATIVE   := $(CORE) src/platform_native.cpp src/gfx_soft.cpp
 WASM     := $(CORE) src/platform_wasm.cpp src/main_wasm.cpp
 WASMOBJ  := $(patsubst %.cpp,build/wasm/%.o,$(WASM))
 
-all: web/electroliner.wasm web/version.txt
+all: web/electroliner.wasm web/version.txt web/about.md
 
 # the version shown on the start screen; `make bump` before every push
 web/version.txt: VERSION
 	cp VERSION $@
+
+# the About page shows the about.md at the top of the repository; the site is served from web/
+web/about.md: about.md
+	cp about.md $@
 
 bump:
 	python3 tools/bump_version.py

@@ -26,7 +26,7 @@ Season season_of(int dayOfYear);                            // ASSUMED typical d
 struct Section { Mesh mesh, lights, lodNear, lodFar; V3 anchor; bool loaded; };     // lights: pools of lamplight, drawn after dark; lodNear and lodFar:
 // the open lattice of steel towers and catenary bridges, drawn while the section is within LOD_NEAR of the eye, and the
 // same members as plain solid ones, drawn beyond it
-const double LOD_NEAR = 1110.0;      // (330 m to 0.2.34, 495 m in 0.2.35, 740 m in 0.2.36)
+const double LOD_NEAR = 1665.0;      // (330 m to 0.2.34, 495 m in 0.2.35, 740 m in 0.2.36, 1110 m before the last change of 0.2.37)
 struct Tile { Mesh mesh; V3 anchor; bool loaded, near; signed char reach; };      // reach: 0 not yet measured, 1 within reach of the track, 2 too far ever to be drawn
 struct World {
     const RouteData* route;
