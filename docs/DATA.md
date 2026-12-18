@@ -2501,3 +2501,22 @@ structure numbers (docs/north_research.md, B3); OpenStreetMap power lines (ODbL)
 - **Checked:** renders from the cab and from beside the line at a straight stretch, a tower bridge, a gated crossing, a
   station, the sharpest curve, the catenary's two ends, a substation and the line in Wisconsin. Not run, at the owner's
   word: the quick tests and the full line; the browser build compiled for syntax only.
+
+## The Mundelein branch's connections at South Upton on steel bridges; the lattice drawn farther (0.2.35)
+
+- The wye's north leg and the branch from South Upton Tower to Green Bay Junction now have the Skokie Valley's compound
+  catenary on steel bridges spanning both tracks, on every tenth piece of track (about 76 m), as docs/NSL_BRANCHES_1950.md
+  section 5 gives them (probable: a line in CERA's history and cross structures on the 1946 air photograph). West of the
+  Tower the branch keeps its wooden poles, as do the Shore Line, the East Line and the single track east of Green Bay
+  Junction (plain trolley wire there is certain).
+- Data: data/nsl_branches_1950.json records the Tower (42.2794, -87.8674), where the branch crosses the C&NW on the level;
+  tools/nsl_branches.py marks the two connections' tracks east of it with flag 131072. The regenerated
+  src/gen/branches.cpp differs from the one before only by that flag, on 383 points.
+- Drawing (src/world.cpp, side_bridge_at): the right-hand track of each pair draws the bridges and both tracks' messengers.
+  No bridge among our own line's bridges, where another of these tracks lies on the track (the crossover, or the north
+  leg's end on the branch), or where a mast would stand in a track; a span without a bridge at one end keeps the plain
+  contact wire. As on the main line, a bridge has crossarms for the feeders unless a power line runs within 45 m: those
+  near South Upton Junction, where today's line runs beside the north leg, are plain.
+- The main line's bridge drawing was split into catenary_bridge_at (any frame) and catenary_bridge (our line's frame); six
+  renders of main-line bridges and the junction were byte-identical before and after the split.
+- The open lattice of bridges and towers is now drawn out to 495 m (was 330 m), as asked.

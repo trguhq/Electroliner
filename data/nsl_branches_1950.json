@@ -491,6 +491,13 @@
    "beside_to": 64380,
    "free": 64540,
    "shore_over": 160
+  },
+  "south_upton_tower": {
+   "at": [
+    42.2794,
+    -87.8674
+   ],
+   "note": "where the branch crosses the C&NW on the level (AIR46). East of it the branch to Green Bay Junction and the wye's north leg had the Skokie Valley's compound catenary on steel bridges; west of it trolley wire on wooden poles (docs/NSL_BRANCHES_1950.md, section 5)"
   }
  },
  "under": [

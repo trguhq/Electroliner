@@ -11,6 +11,7 @@ import numpy as np
 from scipy.spatial import cKDTree
 
 WIRED = 16384; POLE_LEFT = 32768          # a track with the North Shore's overhead; its poles stand on its left (else its right)
+CATENARY = 131072                         # (0.2.35) its overhead the Skokie Valley's compound catenary on steel bridges, not poles
 _S = {}
 
 def _smoothstep(u): u = np.clip(u, 0, 1); return u * u * (3 - 2 * u)
@@ -153,7 +154,7 @@ def add(runs, env):
     q, e = _join(q, through_ref, -G / 2, a_on - dirn * sg['shore_over'], a_on - dirn * 6.0)
     T['single'] = q; joined['single'] = (True, True)
     out = []
-    def emit(q, jn, left=False):
+    def emit(q, jn, left=False, cat_east=None):
         q = _resample(q, PITCH)
         g = ground(q); g = np.where(np.isnan(g), np.nanmedian(g) if np.isfinite(g).any() else 190.0, g)
         y = smooth(g, 8.0) + 0.50                             # on the roadbed as the ground has it, eased over 60 m
@@ -167,7 +168,9 @@ def add(runs, env):
             for i_ in range(len(y) - 2, -1, -1): y[i_] = max(y[i_], y[i_ + 1] - ds[i_ + 1])
             for i_ in range(1, len(y)): y[i_] = min(y[i_], y[i_ - 1] + ds[i_])
             for i_ in range(len(y) - 2, -1, -1): y[i_] = min(y[i_], y[i_ + 1] + ds[i_ + 1])
-        out.append([q, y, np.full(len(q), WIRED | (POLE_LEFT if left else 0), int), np.ones(len(q)), list(jn), [2, 2], [0.0 if jn[0] else 9999.0, 0.0 if jn[1] else 9999.0]])
+        fl = np.full(len(q), WIRED | (POLE_LEFT if left else 0), int)
+        if cat_east is not None: fl = np.where(q[:, 0] > cat_east, fl | CATENARY, fl)      # east of South Upton Tower
+        out.append([q, y, fl, np.ones(len(q)), list(jn), [2, 2], [0.0 if jn[0] else 9999.0, 0.0 if jn[1] else 9999.0]])
     # a crossover between the branch's two tracks just west of Green Bay Junction (the X of single-slip switches there, in
     # effect): the car from Lake Bluff comes off the single track onto the eastward track and crosses to the westward one
     wbk = 'branch_' + ('against' if east_last else 'with'); ebk = 'branch_' + ('with' if east_last else 'against')
@@ -178,7 +181,10 @@ def add(runs, env):
     # ... and one at the terminal, south of the Tenth Street platforms
     ae, _ = through_ref.locate(T['east_with'][-1:]); xs2 = float(ae[0]) - np.arange(160.0, 85.0, -6.0); xw2 = _smoothstep(np.arange(len(xs2)) / (len(xs2) - 1.0))
     T['xover10'] = through_ref.at(xs2, (G / 2) * (1 - 2 * xw2)); joined['xover10'] = (True, True)
-    for key in T: emit(T[key], joined[key], key.endswith('against'))
+    # (0.2.35) the branch from South Upton Tower to Green Bay Junction and the wye's north leg had the Skokie Valley's
+    # overhead, on steel bridges (the crossover there with them); the branch west of the Tower had wooden poles
+    tower_x = env['proj'](*J['south_upton_tower']['at'])[0]
+    for key in T: emit(T[key], joined[key], key.endswith('against'), tower_x if key.startswith(('leg_', 'branch_')) or key == 'xover' else None)
     _S.update({'nc': nc_final, 'leaves': leaves, 'T': T, 'ours': ours, 'sb': sb, 'D': D, 'G': G, 'branch_ref': branch_ref, 'through_ref': through_ref, 'wbk': wbk, 'ebk': ebk, 'east_last': east_last, 'sgn': sgn, 'aj': aj, 'emitted': out})
     # Today's map also draws, as abandoned railway, the roadbeds these lines lay on (and ours): a run of it lying along one of
     # the tracks laid here is that track over again and is left out. (A railroad that crosses them is on them for a few
