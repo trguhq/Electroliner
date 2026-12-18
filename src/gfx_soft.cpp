@@ -77,7 +77,7 @@ static void raster(const SV* p, int flags) {
             if (w0 < 0 || w1 < 0 || w2 < 0) continue;
             float z = w0 * sz[0] + w1 * sz[1] + w2 * sz[2];
             float* dp = &depth[y * W + x];
-            if (!sky) {
+            if (!sky && !(flags & DRAW_TOP)) {
                 if (blend) { if (z - ((flags & DRAW_GLOW) ? 0 : 3e-6f) > *dp) continue; }      // decals win ties
                 else { if (z >= *dp) continue; *dp = z; }
             }

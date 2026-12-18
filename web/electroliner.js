@@ -106,7 +106,7 @@ const VQ = '?v=' + (new URL(document.currentScript.src).searchParams.get('v') ||
       gl.uniformMatrix4fv(U.uMV, false, x.subarray(0, 16));
       gl.uniform3fv(U.uSun, x.subarray(16, 19)); gl.uniform3fv(U.uUp, x.subarray(19, 22));
       gl.uniform1f(U.uUnlit, flags & 6 ? 1 : 0); gl.uniform1f(U.uLit, flags & 7 ? 0 : lit); gl.uniform1f(U.uFade, (flags & 13) === 5 ? 1 : 0); gl.uniform1f(U.uHaze, flags & 16 ? 0.28 : 1); gl.uniform1f(U.uIndoor, (flags & 32) && lit > 0.002 ? 1 : 0); gl.uniform1f(U.uDim, flags & 64 ? 0.82 : flags & 128 ? 0.42 + 0.58 * Math.min(1, lit * 4) : 1);
-      if (sky) gl.disable(gl.DEPTH_TEST); else gl.enable(gl.DEPTH_TEST);
+      if (sky || (flags & 256)) gl.disable(gl.DEPTH_TEST); else gl.enable(gl.DEPTH_TEST);      // 256: drawn over everything (the name boards)
       gl.depthMask(!blend && !sky);
       // lamplight lies clear of the ground and needs no bias, which let it show through a hill crest
       if (blend) { gl.enable(gl.BLEND); if (flags & 4) gl.disable(gl.POLYGON_OFFSET_FILL); else gl.enable(gl.POLYGON_OFFSET_FILL); }
@@ -560,8 +560,8 @@ const VQ = '?v=' + (new URL(document.currentScript.src).searchParams.get('v') ||
     view.stops = localStorage.getItem('electroliner.stops') === '1';
   } catch (x) {}
   const VIEWS = [
-    ['hv', 'High-vis HUD', 'the time, the next stop, the next signal and what it shows, and the next speed restriction, in large figures at the upper right'],
-    ['clock', 'Time and date', 'the bar at the upper left with the time, the day and where the train is bound (not shown with the High-vis HUD, which leaves room for the timetable card)'],
+    ['hv', 'High-vis HUD', 'the time, the next stop, the next signal and what it shows, and the next speed restriction, in large figures at the upper left'],
+    ['clock', 'Time and date', 'the bar at the upper left with the time, the day and where the train is bound (not shown with the High-vis HUD, which takes its place)'],
     ['stops', 'Stop areas', "a translucent green strip on the track at each stop of the train's timetable: where the front of the train must come to a stand for the stop to count"],
     ['st', 'Station names', 'a name board over the track at each station'],
     ['lm', 'Landmark names', 'the names of the landmark buildings in view, over their roofs'],
@@ -751,7 +751,7 @@ const VQ = '?v=' + (new URL(document.currentScript.src).searchParams.get('v') ||
   const hvPanel = (h, over) => {
     const on = view.hv && !!run && !menu.open && !dlg.open, hv = $('hv');
     hv.classList.toggle('hidden', !on);
-    cardUnder(on ? hv : null);
+    placeCard(on ? hv : null);
     if (!on) return;
     if (!hvEl.lens) { hvEl.lens = hv.querySelectorAll('.lens'); hvEl.halo = hv.querySelectorAll('.halo'); }
     const dist = (m) => (m < 304.8 ? [String(Math.max(0, Math.round(m / 0.3048 / 10) * 10)), 'ft'] : [(m / 1609.344).toFixed(2), 'mi']);
@@ -786,28 +786,36 @@ const VQ = '?v=' + (new URL(document.currentScript.src).searchParams.get('v') ||
       else { $('hvlmd').textContent = Math.round(h[18] / 0.44704); $('hvlmu').textContent = 'mph'; $('hvlmt').textContent = 'in force now'; }
       $('hvlmt').style.color = over ? '#ff5a3c' : '';
     }
+    // on a phone or tablet the panel is scaled to stand clear above the pad's buttons: on a tablet (upper left) above the
+    // buttons on the left, the highest of which stand 192 px off the foot and are 44 px tall; on a phone (upper right)
+    // above the power button. From .8 on a tablet and .6 on a phone down to .4 at the least.
+    if (document.body.classList.contains('touch')) {
+      const phone = document.body.classList.contains('phone'), stageH = $('stage').clientHeight || innerHeight, go = document.querySelector('#pad .go');
+      const below = phone && go && go.offsetParent !== null ? stageTop(go) : stageH - 192 - 44;
+      const s = Math.max(0.4, Math.min(phone ? 0.6 : 0.8, (below - 16) / Math.max(1, hv.offsetHeight)));
+      hv.style.transform = 'scale(' + s.toFixed(3) + ')';
+    } else hv.style.transform = '';
   };
-  // The timetable card (or its tab) stands under the High-vis HUD when that is shown, and stops short of the help box at
-  // the foot of the screen, its list scrolling within it if it is longer. On a phone there is no room under the panel above
-  // the pad's power and brake buttons: the card stands beside them instead (below).
+  // The timetable card (or its tab) stands at the upper right and stops short of the help box at the foot of the screen,
+  // its list scrolling within it if it is longer. On a phone there is little room above the pad's power and brake
+  // buttons, and the High-vis HUD stands over them: the card stands at the top beside them instead, right of the pad's
+  // buttons on the left, down to the speed box.
   const scaleOf = (el) => { const m = getComputedStyle(el).transform; return m && m !== 'none' ? Math.hypot(...new DOMMatrixReadOnly(m).toFloat64Array().slice(0, 2)) : 1; };
   const stageLeft = (el) => { const r = el.getBoundingClientRect(); return Math.min(toStage(r.left, r.top)[0], toStage(r.right, r.bottom)[0]); };
-  const cardUnder = (hv) => {
-    const sheet = $('sheet'), tab = $('sheettab'), list = $('sheetbody'), help = $('help'), stage = $('stage');
-    const touch = document.body.classList.contains('touch'), edge = touch ? 8 : 16, top0 = touch ? 8 : 14;
+  const stageTop = (el) => { const r = el.getBoundingClientRect(); return Math.min(toStage(r.left, r.top)[1], toStage(r.right, r.bottom)[1]); };
+  const placeCard = (hv) => {
+    const sheet = $('sheet'), list = $('sheetbody'), help = $('help'), stage = $('stage');
+    const touch = document.body.classList.contains('touch'), edge = touch ? 8 : 16, top = touch ? 8 : 14;      // (as the page's style sets them)
     const stageH = stage.clientHeight || innerHeight, stageW = stage.clientWidth || innerWidth;
     const helpOn = getComputedStyle(help).display !== 'none';
-    const foot = helpOn ? stageH - 16 - help.offsetHeight - 14 : stageH - (touch ? 250 : 16);
-    let top = hv ? top0 + hv.offsetHeight * scaleOf(hv) + 10 : top0, right = edge, limit = foot;
+    let right = edge, limit = helpOn ? stageH - 16 - help.offsetHeight - 14 : stageH - (touch ? 250 : 16);      // the help box stands 16 px off the foot
     const go = touch && document.querySelector('#pad .go');
-    if (go && go.offsetParent !== null && foot - top < 120) {
-      // a phone: the card stands at the top instead, where the time-and-date bar would be (it is not shown with the
-      // panel), left of the panel and of the power button, down to the speed box
+    const phoneHv = hv && document.body.classList.contains('phone');
+    if (go && go.offsetParent !== null && (limit - top < 120 || phoneHv)) {
       const hud = $('hud');
-      right = Math.max(edge, stageW - stageLeft(go) + 8, hv ? edge + hv.offsetWidth * scaleOf(hv) + 10 : 0);
-      top = top0; limit = stageH - 8 - hud.offsetHeight * scaleOf(hud) - 8;
+      right = Math.max(edge, stageW - stageLeft(go) + 8, phoneHv ? edge + hv.offsetWidth * scaleOf(hv) + 8 : 0);
+      limit = stageH - 8 - hud.offsetHeight * scaleOf(hud) - 8;
     }
-    sheet.style.top = tab.style.top = top !== top0 ? top + 'px' : '';
     sheet.style.right = right !== edge ? right + 'px' : '';
     if (sheet.classList.contains('hidden')) return;
     const cs = getComputedStyle(sheet), pad = parseFloat(cs.paddingTop) + parseFloat(cs.paddingBottom);

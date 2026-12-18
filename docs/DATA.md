@@ -2569,17 +2569,19 @@ structure numbers (docs/north_research.md, B3); OpenStreetMap power lines (ODbL)
   menu and on the phone pad; the timetable card has an × (T or the card button bring it back) and starts put away on a
   phone. Settings' choices are kept in the browser (localStorage): which buildings are drawn by source tag (as N did
   for the reconstructions), and what is shown over the picture.
-- High-vis HUD (on by default everywhere): at the upper right, in large figures, the time (with the date), the next stop
+- High-vis HUD (on by default everywhere): at the upper left, in large figures, the time (with the date), the next stop
   of the train's list and its distance, the next block signal drawn showing its aspect and its distance (only where the
   model has block signals: north of Howard Street), and the next lower speed restriction drawn as its SR board with its
-  distance (or the one in force, when none lower is ahead). Feet within 1000 ft, miles beyond. While it is on, the
-  time-and-date bar is not shown. The program hands the page the next stop's number as a new HUD value
-  (HUD_NEXT_STOP_NO); the page now reads all 26 HUD values (it read 24, so the turning-the-train messages, HUD_TURN,
-  had never shown).
-- The timetable card stands under the panel and stops 14 px short of the help box, its list scrolling within it; on a
-  phone, where there is no room under the panel above the pad's power and brake buttons, it stands at the top beside
-  them, down to the speed box. (The card itself no longer scrolls: a scrolling box that is itself scaled, as on a
-  phone, was drawn with a black block below it.)
+  distance (or the one in force, when none lower is ahead). Feet within 1000 ft, miles beyond. It takes the place of
+  the time-and-date bar, which is not shown while it is on. On a phone it stands at the upper right instead, clear of the
+  pad's buttons on the left, scaled (from .6 down to .4 at the least) to stand above the power button; on a tablet at
+  the upper left, above the buttons there. The program hands the page the next stop's
+  number as a new HUD value (HUD_NEXT_STOP_NO); the page now reads all 26 HUD values (it read 24, so the
+  turning-the-train messages, HUD_TURN, had never shown).
+- The timetable card stands at the upper right and stops 14 px short of the help box, its list scrolling within it; on
+  a phone, where there is little room above the pad's power and brake buttons and the High-vis HUD stands over them, it
+  stands at the top beside them, right of the pad's buttons on the left, down to the speed box. (The card itself no longer scrolls: a scrolling box that is itself scaled, as on a phone, was drawn with a black
+  block below it.)
 - A tap on a pad button no longer also counts as a tap on what lies under the finger once it has opened a dialog
   (it switched the first setting).
 - Time and date: the bar at the upper left; on at first on a computer, off on a phone (touch, shorter side under 600

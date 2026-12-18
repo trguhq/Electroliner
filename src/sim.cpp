@@ -1917,54 +1917,6 @@ void sim_draw(int w, int h) {
         }
     }
     stop_areas_draw(v);                                                          // the stop areas (Settings)
-    if (g->placards) {                                                           // names in the picture (Settings)
-        pl_gather(rd, *g->world.scene);
-        const double tanH = 1 / fl, tanW = tanH * w / h, alpha = 0.016 * fovy;
-        struct Pick { int i; double d; } pk[12]; int npk = 0;
-        for (int pass = 0; pass < 2; pass++) {
-            const bool lm = pass == 1;
-            if (!(g->placards & (lm ? 2 : 1))) continue;
-            for (int i = 0; i < plN; i++) {
-                const PlName& p = plNames[i];
-                if (p.landmark != lm) continue;
-                const double d = length(p.at - eye);
-                if (d > p.reach || d < (lm ? 60 : 8)) continue;
-                // nearest first, at most two stations and three landmarks considered past the frustum test
-                int at = npk; while (at > 0 && pk[at - 1].d > d && (plNames[pk[at - 1].i].landmark == lm)) at--;
-                if (npk < 12) { for (int k = npk; k > at; k--) pk[k] = pk[k - 1]; pk[at] = Pick{i, d}; npk++; }
-                else if (at < 12) { for (int k = 11; k > at; k--) pk[k] = pk[k - 1]; pk[at] = Pick{i, d}; }
-            }
-        }
-        double rx0[6], rx1[6], ry0[6], ry1[6]; int nrect = 0, nst = 0, nlm = 0;
-        for (int k = 0; k < npk; k++) {
-            const PlName& p = plNames[pk[k].i];
-            if (p.landmark ? nlm >= 3 : nst >= 2) continue;
-            // a station's board hangs over the middle of its track, its foot 6.4 m over the rail, clear of the platforms'
-            // roofs and above the signals; a landmark's line stands on its roof. Either is brought towards the eye along
-            // the line it is seen on, so that it is drawn where it is seen but smaller and nearer: a station's to no more
-            // than 80 m off (grown to its picture size where it stands it would reach into the buildings by the track), a
-            // landmark's a third of the way (so that its neighbours do not cut the board)
-            V3 o = p.landmark ? p.at : p.at + V3{0, 6.4, 0};
-            if (p.landmark) o = o + (eye - o) * m_min(0.33, 300 / m_max(pk[k].d, 1.0));
-            else if (length(o - eye) > 80) o = eye + (o - eye) * (80 / length(o - eye));
-            V3 dir = o - eye; const double dz = dot(dir, v.b * -1.0);
-            if (dz < 4) continue;
-            const double tx = dot(dir, v.r) / dz, ty = dot(dir, v.u) / dz, S = m_max(1.0, dz * alpha / PL_LETTER);
-            const double W = (pl_text_w(p.text) + 2 * PL_PAD) * S / dz, H = (PL_LETTER + 2 * PL_PAD) * S / dz, y0 = (p.landmark ? PL_LEAD : 0) * S / dz;
-            if (tx + W / 2 < -tanW || tx - W / 2 > tanW || ty + y0 + H < -tanH || ty > tanH) continue;
-            bool over = false;
-            for (int q = 0; q < nrect; q++) if (tx - W / 2 < rx1[q] && tx + W / 2 > rx0[q] && ty + y0 < ry1[q] && ty + y0 + H > ry0[q]) over = true;
-            if (over) continue;
-            rx0[nrect] = tx - W / 2 - 0.01; rx1[nrect] = tx + W / 2 + 0.01; ry0[nrect] = ty + y0 - 0.01; ry1[nrect] = ty + y0 + H + 0.01; nrect++;
-            if (p.landmark) nlm++; else nst++;
-            const double f = m_clamp((p.reach - pk[k].d) / (0.22 * p.reach), 0, 1);
-            const int lv = (int)m_clamp(f * 4 + 0.999, 0, 4);
-            if (!lv) continue;
-            V3 n = eye - o; n.y = 0; if (length(n) < 1e-3) continue;
-            n = normalize(n); const V3 up = {0, 1, 0}, bx = normalize(cross(up, n));
-            draw(v, pl_get(pk[k].i, lv, g->clock), Placement{o, bx * S, up * S, n * S}, true, DRAW_GLOW | DRAW_FAR);
-        }
-    }
     if (lampsOn) {                                                               // pools of lamplight, and the headlight's reach
         for (int i = 0; i < g->world.nsections; i++) {
             const Section& s = g->world.sections[i];
@@ -2030,6 +1982,54 @@ void sim_draw(int w, int h) {
             Placement p = train_body_placement(t, rd, i);
             draw(v, g->meshes.interior[i], p, true, DRAW_INDOOR | DRAW_DIM);
             if (i == 0) draw(v, g->meshes.cab, p, true, DRAW_DIM);
+        }
+    }
+    if (g->placards) {           // names in the picture (Settings): drawn last and over everything, the cab too; only the page's panels lie over them
+        pl_gather(rd, *g->world.scene);
+        const double tanH = 1 / fl, tanW = tanH * w / h, alpha = 0.016 * fovy;
+        struct Pick { int i; double d; } pk[12]; int npk = 0;
+        for (int pass = 0; pass < 2; pass++) {
+            const bool lm = pass == 1;
+            if (!(g->placards & (lm ? 2 : 1))) continue;
+            for (int i = 0; i < plN; i++) {
+                const PlName& p = plNames[i];
+                if (p.landmark != lm) continue;
+                const double d = length(p.at - eye);
+                if (d > p.reach || d < (lm ? 60 : 8)) continue;
+                // nearest first, at most two stations and three landmarks considered past the frustum test
+                int at = npk; while (at > 0 && pk[at - 1].d > d && (plNames[pk[at - 1].i].landmark == lm)) at--;
+                if (npk < 12) { for (int k = npk; k > at; k--) pk[k] = pk[k - 1]; pk[at] = Pick{i, d}; npk++; }
+                else if (at < 12) { for (int k = 11; k > at; k--) pk[k] = pk[k - 1]; pk[at] = Pick{i, d}; }
+            }
+        }
+        double rx0[6], rx1[6], ry0[6], ry1[6]; int nrect = 0, nst = 0, nlm = 0;
+        for (int k = 0; k < npk; k++) {
+            const PlName& p = plNames[pk[k].i];
+            if (p.landmark ? nlm >= 3 : nst >= 2) continue;
+            // a station's board hangs over the middle of its track, its foot 6.4 m over the rail, clear of the platforms'
+            // roofs and above the signals; a landmark's line stands on its roof. Either is brought towards the eye along
+            // the line it is seen on, so that it is drawn where it is seen but smaller and nearer: a station's to no more
+            // than 80 m off (grown to its picture size where it stands it would reach into the buildings by the track), a
+            // landmark's a third of the way (so that its neighbours do not cut the board)
+            V3 o = p.landmark ? p.at : p.at + V3{0, 6.4, 0};
+            if (p.landmark) o = o + (eye - o) * m_min(0.33, 300 / m_max(pk[k].d, 1.0));
+            else if (length(o - eye) > 80) o = eye + (o - eye) * (80 / length(o - eye));
+            V3 dir = o - eye; const double dz = dot(dir, v.b * -1.0);
+            if (dz < 4) continue;
+            const double tx = dot(dir, v.r) / dz, ty = dot(dir, v.u) / dz, S = m_max(1.0, dz * alpha / PL_LETTER);
+            const double W = (pl_text_w(p.text) + 2 * PL_PAD) * S / dz, H = (PL_LETTER + 2 * PL_PAD) * S / dz, y0 = (p.landmark ? PL_LEAD : 0) * S / dz;
+            if (tx + W / 2 < -tanW || tx - W / 2 > tanW || ty + y0 + H < -tanH || ty > tanH) continue;
+            bool over = false;
+            for (int q = 0; q < nrect; q++) if (tx - W / 2 < rx1[q] && tx + W / 2 > rx0[q] && ty + y0 < ry1[q] && ty + y0 + H > ry0[q]) over = true;
+            if (over) continue;
+            rx0[nrect] = tx - W / 2 - 0.01; rx1[nrect] = tx + W / 2 + 0.01; ry0[nrect] = ty + y0 - 0.01; ry1[nrect] = ty + y0 + H + 0.01; nrect++;
+            if (p.landmark) nlm++; else nst++;
+            const double f = m_clamp((p.reach - pk[k].d) / (0.22 * p.reach), 0, 1);
+            const int lv = (int)m_clamp(f * 4 + 0.999, 0, 4);
+            if (!lv) continue;
+            V3 n = eye - o; n.y = 0; if (length(n) < 1e-3) continue;
+            n = normalize(n); const V3 up = {0, 1, 0}, bx = normalize(cross(up, n));
+            draw(v, pl_get(pk[k].i, lv, g->clock), Placement{o, bx * S, up * S, n * S}, true, DRAW_GLOW | DRAW_FAR | DRAW_TOP);
         }
     }
     gfx_end();
