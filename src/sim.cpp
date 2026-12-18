@@ -992,8 +992,8 @@ static void ghost_glow(MeshBuilder& mb, double k, bool ground) {     // the ligh
 }
 // ---- names in the picture (0.2.37) ----
 // Settings can put up the names of the stations and of the landmarks: a dark board with cream letters, one over the
-// track at each station and one over each landmark, its top a little above its roof on a thin line. Each faces the
-// eye and keeps the size it has 30 m off until it is nearer than that (letters 1.6 % of the picture's height), so it
+// track at each station and one over each landmark, its top a little above its roof on a thin line. Each stands square
+// to the camera (in the plane of the picture) and keeps the size it has 30 m off until it is nearer than that (letters 1.6 % of the picture's height), so it
 // stays a small label far off and is a board of real size close by; at most two stations and three landmarks show at
 // once, the nearest first, none over another, and each fades in at the edge of its reach (a station's 520 m, a
 // landmark's twelve times its height, 600 m to 2.5 km).
@@ -2027,9 +2027,8 @@ void sim_draw(int w, int h) {
             const double f = m_clamp((p.reach - pk[k].d) / (0.22 * p.reach), 0, 1);
             const int lv = (int)m_clamp(f * 4 + 0.999, 0, 4);
             if (!lv) continue;
-            V3 n = eye - o; n.y = 0; if (length(n) < 1e-3) continue;
-            n = normalize(n); const V3 up = {0, 1, 0}, bx = normalize(cross(up, n));
-            draw(v, pl_get(pk[k].i, lv, g->clock), Placement{o, bx * S, up * S, n * S}, true, DRAW_GLOW | DRAW_FAR | DRAW_TOP);
+            // square to the camera: in the plane of the picture, upright in it, wherever it stands in the picture
+            draw(v, pl_get(pk[k].i, lv, g->clock), Placement{o, v.r * S, v.u * S, v.b * S}, true, DRAW_GLOW | DRAW_FAR | DRAW_TOP);
         }
     }
     gfx_end();
