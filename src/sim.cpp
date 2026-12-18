@@ -1,6 +1,9 @@
 #include "sim.h"
 #include "sky.h"
 #include "skyline.h"
+#include "lettering.h"
+#include "placards.h"
+#include "branch.h"
 
 static Sim* g;
 Sim& sim_get() { return *g; }
@@ -987,6 +990,117 @@ static void ghost_glow(MeshBuilder& mb, double k, bool ground) {     // the ligh
         mb.tri(v, a0, a1, true); mb.tri(a0, b0, b1, true); mb.tri(a0, b1, a1, true);
     }
 }
+// ---- names in the picture (0.2.37) ----
+// Settings can put up the names of the stations and of the landmarks: a dark board with cream letters, one over the
+// track at each station and one over each landmark, its top a little above its roof on a thin line. Each faces the
+// eye and keeps the size it has 30 m off until it is nearer than that (letters 1.6 % of the picture's height), so it
+// stays a small label far off and is a board of real size close by; at most two stations and three landmarks show at
+// once, the nearest first, none over another, and each fades in at the edge of its reach (a station's 520 m, a
+// landmark's twelve times its height, 600 m to 2.5 km).
+struct PlName { char text[40]; V3 at, r; double reach; bool landmark; };
+static PlName* plNames; static int plN;
+static bool pl_same(const char* a, const char* b) { while (*a && *a == *b) { a++; b++; } return *a == *b; }
+static void pl_upper(char* out, const char* in, bool toComma) {
+    int n = 0;
+    for (; *in && n < 39; in++) {
+        if (toComma && *in == ',') break;
+        char c = *in; if (c >= 'a' && c <= 'z') c = (char)(c - 32);
+        out[n++] = c;
+    }
+    while (n && out[n - 1] == ' ') n--;
+    out[n] = 0;
+}
+static void pl_gather(const RouteData& rd, const SceneData& sc) {
+    if (plNames) return;
+    int cap = sc.nstations + NPLACARDS + 64; plNames = (PlName*)el_alloc(sizeof(PlName) * (usize)cap); plN = 0;
+    for (int i = 0; i < sc.nstations && plN < cap; i++) {
+        const SceneStation& st = sc.stations[i];
+        if (!st.name || !*st.name) continue;
+        PlName& p = plNames[plN]; pl_upper(p.text, st.name, true);
+        bool dup = false;
+        for (int j = 0; j < plN; j++) if (!plNames[j].landmark && pl_same(plNames[j].text, p.text) && length(plNames[j].at - route_frame(rd, st.s).p) < 300) dup = true;
+        if (dup) continue;
+        Frame f = route_frame(rd, st.s + 12);                          // (the 'L' stations' s is the near end of the platform)
+        if (st.kind == STATION_ALT_STOP && !route_alt_frame(rd, st.s + 12, f)) continue;     // on the southbound line round the Loop
+        p.at = f.p; p.r = f.r; p.reach = 520; p.landmark = false; plN++;
+    }
+    for (int c = 0; c < BRANCH_NCOURSES; c++) {                    // the Shore Line's and the Mundelein branch's own stations
+        const BranchCourse& bc = BRANCH_COURSES[c];
+        for (int k = 0; k < bc.nstops && plN < cap; k++) {
+            const BranchStop& bs = bc.stops[k];
+            if (!bs.name || !*bs.name) continue;
+            double fi = bs.at / bc.step; int i0 = (int)m_clamp(fi, 0, bc.n - 2);
+            const BranchPt &a = bc.pt[i0], &b = bc.pt[i0 + 1]; double t = m_clamp(fi - i0, 0, 1);
+            V3 at = {a.x + (b.x - a.x) * t, a.y + (b.y - a.y) * t, a.z + (b.z - a.z) * t}, d = {b.x - a.x, 0, b.z - a.z};
+            PlName& p = plNames[plN]; pl_upper(p.text, bs.name, true);
+            bool dup = false;
+            for (int j = 0; j < plN; j++) if (!plNames[j].landmark && length(plNames[j].at - at) < 300 && pl_same(plNames[j].text, p.text)) dup = true;
+            if (dup || length(d) < 1e-6) continue;
+            d = normalize(d); p.at = at; p.r = V3{-d.z, 0, d.x}; p.reach = 520; p.landmark = false; plN++;
+        }
+    }
+    for (int i = 0; i < NPLACARDS && plN < cap; i++) {
+        const Placard& L = PLACARDS[i];
+        PlName& p = plNames[plN]; pl_upper(p.text, L.name, false);
+        p.at = V3{L.x, world_ground(rd, L.x, L.z) + L.top, L.z}; p.r = V3{1, 0, 0};
+        p.reach = m_clamp(L.top * 12, 600, 2500); p.landmark = true; plN++;
+    }
+}
+static const double PL_LETTER = 0.5, PL_PAD = 0.2, PL_GAP = 1.7, PL_LEAD = 1.3;
+static double pl_text_w(const char* t) {
+    double u = PL_LETTER / 6, W = -PL_GAP * u, w;
+    for (const char* p = t; *p; p++) { glyph(*p, w); W += (w + PL_GAP) * u; }
+    return W > 0 ? W : 0;
+}
+// the board for name i at fade level lv (1..4): its foot at the origin (a landmark's on its line, a station's at the
+// board's lower edge), x to the right as it is read, y up, z towards the eye
+static Mesh pl_mesh(int i, int lv) {
+    const PlName& p = plNames[i];
+    MeshBuilder mb; const double k = lv / 4.0, W = pl_text_w(p.text) + 2 * PL_PAD, H = PL_LETTER + 2 * PL_PAD, y0 = p.landmark ? PL_LEAD : 0;
+    Col board = p.landmark ? rgb(0.10, 0.12, 0.15) : rgb(0.07, 0.20, 0.14), ink = rgb(0.96, 0.92, 0.80);
+    board.a = ghost_alpha(0.82 * k); ink.a = ghost_alpha(k);
+    auto Q = [&](double x0, double ya, double x1, double yb, double z, Col c) { mb.quad(V3{x0, ya, z}, V3{x1, ya, z}, V3{x1, yb, z}, V3{x0, yb, z}, c, true); };
+    Q(-W / 2, y0, W / 2, y0 + H, 0, board);
+    if (p.landmark) { Col l = ink; l.a = ghost_alpha(0.7 * k); Q(-0.03, 0, 0.03, y0, 0, l); }
+    else {                                                               // a station's board has a thin cream border
+        const double b = 0.035, e = 0.07;
+        Q(-W / 2 + e, y0 + e, W / 2 - e, y0 + e + b, 0.01, ink); Q(-W / 2 + e, y0 + H - e - b, W / 2 - e, y0 + H - e, 0.01, ink);
+        Q(-W / 2 + e, y0 + e, -W / 2 + e + b, y0 + H - e, 0.01, ink); Q(W / 2 - e - b, y0 + e, W / 2 - e, y0 + H - e, 0.01, ink);
+    }
+    double u = PL_LETTER / 6, pen = -W / 2 + PL_PAD, w, th = 0.072, base = y0 + PL_PAD;
+    for (const char* c = p.text; *c; c++) {
+        const char* gl = glyph(*c, w);
+        bool have = false; double pu = 0, pv = 0;
+        for (; *gl; gl += (*gl == ' ' ? 1 : 2)) {
+            if (*gl == ' ') { have = false; continue; }
+            double gu = pen + (gl[0] - 'a') / 2.0 * u, gv = base + (gl[1] - 'a') / 2.0 * u;
+            if (have) {
+                double du = gu - pu, dv = gv - pv, l = m_sqrt(du * du + dv * dv);
+                if (l > 1e-6) {
+                    du /= l; dv /= l; const double hu = -dv * th / 2, hv = du * th / 2, eu = du * th / 2, ev = dv * th / 2;
+                    mb.quad(V3{pu - eu - hu, pv - ev - hv, 0.02}, V3{gu + eu - hu, gv + ev - hv, 0.02}, V3{gu + eu + hu, gv + ev + hv, 0.02}, V3{pu - eu + hu, pv - ev + hv, 0.02}, ink, true);
+                }
+            }
+            pu = gu; pv = gv; have = true;
+        }
+        pen += (w + PL_GAP) * u;
+    }
+    return mb.finish();
+}
+struct PlCached { int i, lv; double used; Mesh m; };
+static PlCached plCache[40];
+static const Mesh& pl_get(int i, int lv, double now) {
+    int free_ = 0;
+    for (int k = 0; k < 40; k++) {
+        if (plCache[k].m.id && plCache[k].i == i && plCache[k].lv == lv) { plCache[k].used = now; return plCache[k].m; }
+        if (!plCache[k].m.id) free_ = k; else if (plCache[free_].m.id && plCache[k].used < plCache[free_].used) free_ = k;
+    }
+    PlCached& c = plCache[free_];
+    if (c.m.id) mesh_free(c.m);
+    c.i = i; c.lv = lv; c.used = now; c.m = pl_mesh(i, lv);
+    return c.m;
+}
+void sim_placards(int mask) { g->placards = mask & 3; }
 static void build_ghost() {
     for (int lv = 0; lv < 5; lv++) {
         const double k = (lv + 1) / 5.0;
@@ -1316,9 +1430,9 @@ void sim_step(double dt) {
     }
     // A stop counts when the train comes to a stand with its front within 25 m of the mark.
     double mark[MAX_STOPS]; int nmark = station_marks(mark);
-    double next = -1;
-    for (int i = 0; i < nmark; i++) { double ahead = (mark[i] - t.s) * t.dir; if (ahead > 26 && (next < 0 || ahead < next)) next = ahead; }
-    H[HUD_NEXT_STOP] = (float)next;
+    double next = -1; int nexti = -1;
+    for (int i = 0; i < nmark; i++) { double ahead = (mark[i] - t.s) * t.dir; if (ahead > 26 && (next < 0 || ahead < next)) { next = ahead; nexti = i; } }
+    H[HUD_NEXT_STOP] = (float)next; H[HUD_NEXT_STOP_NO] = (float)(nexti + 1);       // which: 1 the first of the stops the page lists for this train
     if (t.v != 0) { g->wasMoving = true; g->stoppedAt = 0; }
     else if (g->wasMoving) {
         g->wasMoving = false;
@@ -1406,6 +1520,46 @@ static void draw(const View& v, const Mesh& m, const Placement& p, bool blend, i
     gfx_draw(m.id, xf, blend ? m.nOpaque : 0, count, flags | (blend ? DRAW_BLEND : 0));
 }
 
+// ---- stop areas (0.2.37) ----
+// Settings can lay a translucent green strip on the track at each stop of the run's timetable: where the front of the
+// train must come to a stand for the stop to count (within 25 m of the mark, as sim_frame takes it), just above the ties
+// so that the rails show over it, with a brighter bar across at the mark itself. Seen from 380 m off, it is clear from 140.
+static bool saOn, saFlag[MAX_STOPS]; static int saSig = -1; static Mesh saMesh[MAX_STOPS]; static V3 saAt[MAX_STOPS];
+void sim_stop_areas(int on) { saOn = on != 0; for (bool& f : saFlag) f = false; saSig = -1; }
+void sim_stop_area(int i) { if (i >= 0 && i < MAX_STOPS) { saFlag[i] = true; saSig = -1; } }
+static Frame player_track(const RouteData& rd, double s, int dir) {          // the track the player's train runs on at s, as cta_tell_player has it
+    Frame f; if (dir < 0 && route_alt_frame(rd, s, f)) return f;
+    f = route_frame(rd, s); if (dir < 0) f.p = f.p + f.r * route_southbound(rd, s);
+    return f;
+}
+static void stop_areas_draw(const View& v) {
+    if (!saOn) return;
+    const Train& t = g->train; const RouteData& rd = *g->world.route;
+    const int sig = (t.dir > 0 ? 1 : 2) * 1000000 + g->coachCars * 1000 + g->ctaCars;       // what the marks depend on
+    if (sig != saSig) {
+        saSig = sig;
+        for (Mesh& m : saMesh) if (m.id) mesh_free(m);
+        double mark[MAX_STOPS]; const int n = station_marks(mark);
+        for (int i = 0; i < n; i++) {
+            if (!saFlag[i]) continue;
+            const Frame c = player_track(rd, mark[i], t.dir); saAt[i] = c.p;
+            MeshBuilder mb; Col body = rgb(0.28, 0.95, 0.45), edge = body, bar = rgb(0.55, 1.0, 0.65);
+            body.a = 92; edge.a = 170; bar.a = 200;
+            const double hw = 1.25, lift = -0.17 + 0.03, step = 2.5;             // (the ties' tops lie 0.17 m under the rails' heads: RAIL_H, world.cpp)
+            auto P = [&](double s, double lat) { Frame f = player_track(rd, s, t.dir); return f.p + f.r * lat + f.u * lift - c.p; };
+            for (double s = mark[i] - 25; s < mark[i] + 25 - 1e-6; s += step) {
+                const double s2 = m_min(s + step, mark[i] + 25);
+                mb.quad(P(s, -hw), P(s2, -hw), P(s2, hw), P(s, hw), body, true);
+                mb.quad(P(s, -hw), P(s2, -hw), P(s2, -hw + 0.12), P(s, -hw + 0.12), edge, true);
+                mb.quad(P(s, hw - 0.12), P(s2, hw - 0.12), P(s2, hw), P(s, hw), edge, true);
+            }
+            mb.quad(P(mark[i] - 0.25, -hw), P(mark[i] + 0.25, -hw), P(mark[i] + 0.25, hw), P(mark[i] - 0.25, hw), bar, true);
+            saMesh[i] = mb.finish();
+        }
+    }
+    for (int i = 0; i < MAX_STOPS; i++)
+        if (saMesh[i].id && length(saAt[i] - v.eye) < 420) draw(v, saMesh[i], Placement{saAt[i], {1, 0, 0}, {0, 1, 0}, {0, 0, 1}}, true, DRAW_GLOW);
+}
 void sim_draw(int w, int h) {
     const RouteData& rd = *g->world.route;
     const Train& t = g->train;
@@ -1760,6 +1914,55 @@ void sim_draw(int w, int h) {
             draw(v, g->ghostPool[lv - 1], Placement{gat[k], bx, up, n}, true, DRAW_GLOW | DRAW_FAR);
             draw(v, g->ghostHalo[lv - 1], Placement{base, bx, up, n}, true, DRAW_GLOW | DRAW_FAR);
             draw(v, g->ghost[lv - 1], Placement{base, cross(n, up), up, n * -1.0}, true, DRAW_GLOW | DRAW_FAR);
+        }
+    }
+    stop_areas_draw(v);                                                          // the stop areas (Settings)
+    if (g->placards) {                                                           // names in the picture (Settings)
+        pl_gather(rd, *g->world.scene);
+        const double tanH = 1 / fl, tanW = tanH * w / h, alpha = 0.016 * fovy;
+        struct Pick { int i; double d; } pk[12]; int npk = 0;
+        for (int pass = 0; pass < 2; pass++) {
+            const bool lm = pass == 1;
+            if (!(g->placards & (lm ? 2 : 1))) continue;
+            for (int i = 0; i < plN; i++) {
+                const PlName& p = plNames[i];
+                if (p.landmark != lm) continue;
+                const double d = length(p.at - eye);
+                if (d > p.reach || d < (lm ? 60 : 8)) continue;
+                // nearest first, at most two stations and three landmarks considered past the frustum test
+                int at = npk; while (at > 0 && pk[at - 1].d > d && (plNames[pk[at - 1].i].landmark == lm)) at--;
+                if (npk < 12) { for (int k = npk; k > at; k--) pk[k] = pk[k - 1]; pk[at] = Pick{i, d}; npk++; }
+                else if (at < 12) { for (int k = 11; k > at; k--) pk[k] = pk[k - 1]; pk[at] = Pick{i, d}; }
+            }
+        }
+        double rx0[6], rx1[6], ry0[6], ry1[6]; int nrect = 0, nst = 0, nlm = 0;
+        for (int k = 0; k < npk; k++) {
+            const PlName& p = plNames[pk[k].i];
+            if (p.landmark ? nlm >= 3 : nst >= 2) continue;
+            // a station's board hangs over the middle of its track, its foot 6.4 m over the rail, clear of the platforms'
+            // roofs and above the signals; a landmark's line stands on its roof. Either is brought towards the eye along
+            // the line it is seen on, so that it is drawn where it is seen but smaller and nearer: a station's to no more
+            // than 80 m off (grown to its picture size where it stands it would reach into the buildings by the track), a
+            // landmark's a third of the way (so that its neighbours do not cut the board)
+            V3 o = p.landmark ? p.at : p.at + V3{0, 6.4, 0};
+            if (p.landmark) o = o + (eye - o) * m_min(0.33, 300 / m_max(pk[k].d, 1.0));
+            else if (length(o - eye) > 80) o = eye + (o - eye) * (80 / length(o - eye));
+            V3 dir = o - eye; const double dz = dot(dir, v.b * -1.0);
+            if (dz < 4) continue;
+            const double tx = dot(dir, v.r) / dz, ty = dot(dir, v.u) / dz, S = m_max(1.0, dz * alpha / PL_LETTER);
+            const double W = (pl_text_w(p.text) + 2 * PL_PAD) * S / dz, H = (PL_LETTER + 2 * PL_PAD) * S / dz, y0 = (p.landmark ? PL_LEAD : 0) * S / dz;
+            if (tx + W / 2 < -tanW || tx - W / 2 > tanW || ty + y0 + H < -tanH || ty > tanH) continue;
+            bool over = false;
+            for (int q = 0; q < nrect; q++) if (tx - W / 2 < rx1[q] && tx + W / 2 > rx0[q] && ty + y0 < ry1[q] && ty + y0 + H > ry0[q]) over = true;
+            if (over) continue;
+            rx0[nrect] = tx - W / 2 - 0.01; rx1[nrect] = tx + W / 2 + 0.01; ry0[nrect] = ty + y0 - 0.01; ry1[nrect] = ty + y0 + H + 0.01; nrect++;
+            if (p.landmark) nlm++; else nst++;
+            const double f = m_clamp((p.reach - pk[k].d) / (0.22 * p.reach), 0, 1);
+            const int lv = (int)m_clamp(f * 4 + 0.999, 0, 4);
+            if (!lv) continue;
+            V3 n = eye - o; n.y = 0; if (length(n) < 1e-3) continue;
+            n = normalize(n); const V3 up = {0, 1, 0}, bx = normalize(cross(up, n));
+            draw(v, pl_get(pk[k].i, lv, g->clock), Placement{o, bx * S, up * S, n * S}, true, DRAW_GLOW | DRAW_FAR);
         }
     }
     if (lampsOn) {                                                               // pools of lamplight, and the headlight's reach

@@ -38,7 +38,28 @@
   #panel select[size] { padding: 4px; } #panel select[size] option { padding: 4px 6px; border-radius: 3px; }
   /* the motorman's card: a layout of our own in the manner of a typed run card, not a copy of a North Shore form */
   #sheet { position: fixed; right: 16px; top: 14px; padding: 12px 16px 10px; background: #efe6cf; color: #2a2318; border-radius: 3px; box-shadow: 0 3px 14px rgba(0,0,0,.45); font: 13px/1.5 "Courier New", Courier, monospace; font-variant-numeric: tabular-nums; min-width: 300px; transform: rotate(.4deg); }
+  #sheetbody { overflow-y: auto; overscroll-behavior: contain; }       /* (the list scrolls, not the card: a scrolling box that is itself scaled is drawn wrongly) */
   #sheet.hidden { display: none; }
+  #sheet .x { position: absolute; right: 3px; top: 1px; padding: 3px 7px; border: 0; background: none; color: #5c523f; font: 700 17px/1 Georgia, serif; cursor: pointer; }
+  #sheet .x:hover { color: #2a2318; }
+  #sheettab { position: fixed; right: 16px; top: 14px; display: flex; align-items: center; gap: 7px; padding: 6px 12px; border: 0; border-radius: 6px; background: rgba(16,18,20,.72); color: #e8eaec; font: inherit; cursor: pointer; }
+  #sheettab.hidden, body.touch #sheettab { display: none; }
+  /* High-vis HUD (Settings): the next stop, the next signal and what it shows, the next speed restriction, in large figures */
+  #hv { position: fixed; z-index: 6; right: 16px; top: 14px; display: flex; flex-direction: column; gap: 9px; padding: 10px 16px 10px 10px; background: rgba(16,18,20,.74); border-radius: 8px; font-variant-numeric: tabular-nums; pointer-events: none; transform-origin: 100% 0; }
+  #hv.hidden, #hv .hvr.hidden { display: none; }
+  #hv .hvr { display: flex; align-items: center; gap: 12px; }
+  #hv .hvi { width: 46px; flex: none; display: flex; justify-content: center; }
+  #hv .hvi svg { display: block; }
+  #hv .sig { width: 25px; height: 55px; } #hv .sr { width: 46px; height: 46px; } #hv .stb { width: 46px; height: 28px; } #hv .clk { width: 38px; height: 38px; }
+  #hv .sig .lens { fill: #2b2525; } #hv .sig .halo { opacity: 0; }
+  #hv .hvn { display: grid; grid-template-columns: auto 1fr; align-items: baseline; column-gap: 6px; min-width: 120px; }
+  #hv .hvn b { font-size: 40px; line-height: 1.02; font-weight: 700; }
+  #hv .hvn small { font-size: 16px; color: #c9cfd4; }
+  #hv .hvn span { grid-column: 1 / 3; font-size: 13px; color: #9aa3ab; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 220px; }
+  #hv .hvn span.nm { font-size: 16px; font-weight: 600; color: #e8eaec; letter-spacing: .02em; }
+  body.touch #hv { right: 8px; top: 8px; transform: scale(.8); }
+  body.phone #hv { transform: scale(.6); }
+  #sheettab svg, .mbtns svg { width: 17px; height: 17px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; flex: none; }
   #sheet .co { font: 600 10px/1.3 Georgia, serif; letter-spacing: .12em; text-transform: uppercase; text-align: center; }
   #sheet .t { font: 700 15px/1.4 Georgia, serif; text-align: center; margin: 2px 0 6px; padding-bottom: 5px; border-bottom: 1.5px solid #2a2318; }
   #sheet .h, #sheet .r { display: grid; grid-template-columns: 1fr 58px 86px; gap: 8px; }
@@ -50,12 +71,36 @@
   #stops { max-height: 26vh; overflow-y: auto; padding: 6px 10px; background: #1b1f23; border: 1px solid #2c3238; border-radius: 5px; font-variant-numeric: tabular-nums; }
   #stops:empty { display: none; } #stops .r { display: flex; justify-content: space-between; gap: 12px; } #stops .r span:last-child { color: #e0b070; } #stops .t { font-weight: 600; margin-bottom: 3px; }
   #ver { margin-top: auto; color: #6f7880; font-size: 12px; }
+  .mbtns { display: flex; gap: 8px; }
+  .mbtns button { flex: 1; display: flex; align-items: center; justify-content: center; gap: 7px; padding: 6px 10px; font: inherit; color: #e8eaec; background: #23282d; border: 1px solid #3a4148; border-radius: 5px; cursor: pointer; }
+  /* About and Settings: a panel over the page, as the pickers are, turned with the page on a phone held upright */
+  .dlg { position: absolute; inset: 0; display: none; align-items: center; justify-content: center; background: rgba(8,9,10,.74); z-index: 40; }
+  .dlg.on { display: flex; }
+  .dlg .box { width: min(620px, calc(100% - 28px)); max-height: calc(100% - 24px); display: flex; flex-direction: column; overflow: hidden; background: #1b1f23; border: 1px solid #3a4148; border-radius: 10px; }
+  .dlg .ttl { display: flex; align-items: center; justify-content: space-between; padding: 7px 8px 7px 16px; color: #9aa3ab; font-size: 12px; text-transform: uppercase; letter-spacing: .06em; border-bottom: 1px solid #2c3238; }
+  .dlg .x { width: 32px; height: 32px; padding: 0; border: 1.5px solid rgba(232,234,236,.38); border-radius: 50%; background: rgba(16,18,20,.55); color: #e8eaec; font: 400 20px/1 system-ui, sans-serif; cursor: pointer; }
+  .dlg .body { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; padding: 4px 18px 14px; }
+  .dlg .bar { display: flex; gap: 10px; padding: 9px 12px; border-top: 1px solid #2c3238; }
+  .dlg .bar button { flex: 1; padding: 10px; font: inherit; color: #e8eaec; background: #23282d; border: 1px solid #3a4148; border-radius: 6px; cursor: pointer; }
+  .dlg .bar .ok { color: #fff; background: #c2532f; border-color: #c2532f; }
+  .md h1 { margin: 12px 0 2px; font-size: 22px; font-weight: 600; } .md h2 { margin: 16px 0 4px; color: #9aa3ab; font-size: 12px; font-weight: 600; text-transform: uppercase; letter-spacing: .06em; }
+  .md h3 { margin: 12px 0 2px; font-size: 15px; font-weight: 600; } .md p { margin: 6px 0; color: #c9d0d6; } .md ul, .md ol { margin: 6px 0; padding-left: 20px; color: #c9d0d6; } .md li { margin: 3px 0; }
+  .md a, .md code { color: #e0b070; } .md b { color: #e8eaec; font-weight: 600; } .md hr { border: 0; border-top: 1px solid #2c3238; margin: 12px 0; }
+  #settings .note { margin: 8px 0 2px; color: #9aa3ab; font-size: 13px; }
+  #settings .grp { margin: 14px 0 2px; color: #9aa3ab; font-size: 12px; text-transform: uppercase; letter-spacing: .06em; }
+  #settings .opt { display: flex; align-items: center; gap: 14px; padding: 8px 0; border-bottom: 1px solid #23282d; cursor: pointer; }
+  #settings .opt span { flex: 1; min-width: 0; } #settings .opt small { display: block; color: #9aa3ab; font-size: 12px; line-height: 1.35; }
+  #settings .sw { position: relative; flex: none; width: 40px; height: 22px; border-radius: 11px; background: #2b3035; border: 1px solid #3a4148; transition: background .15s; }
+  #settings .sw::after { content: ''; position: absolute; left: 2px; top: 2px; width: 16px; height: 16px; border-radius: 50%; background: #9aa3ab; transition: left .15s, background .15s; }
+  #settings .opt.dis { opacity: .45; cursor: default; }
+  #settings .opt.on .sw { background: #c2532f; border-color: #c2532f; } #settings .opt.on .sw::after { left: 20px; background: #fff; }
   #mapwrap { flex: 1; min-width: 0; position: relative; }
   #map { position: absolute; inset: 0; width: 100%; height: 100%; cursor: default; }
   #runmap { position: fixed; inset: 60px 60px 110px 60px; border-radius: 8px; overflow: hidden; box-shadow: 0 6px 40px rgba(0,0,0,.6); background: #ece6d6; }
   #runmap.hidden { display: none; }
   #runmapc { width: 100%; height: 100%; display: block; cursor: grab; touch-action: none; }
   #clock { position: fixed; left: 16px; top: 14px; padding: 6px 12px; background: rgba(16,18,20,.72); border-radius: 6px; font-variant-numeric: tabular-nums; }
+  #clock.hidden { display: none; }
   /* phones and tablets: a control pad of icons in place of the keys */
   #pad { display: none; }
   body.touch #pad:not(.hidden) { display: block; }
@@ -78,7 +123,7 @@
   body.touch { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; overscroll-behavior: none; }
   body.touch #hud { left: 50%; bottom: 8px; transform: translateX(-50%) scale(.82); transform-origin: 50% 100%; }
   body.touch #sheet { transform: scale(.8); transform-origin: 100% 0; right: 8px; top: 8px; }
-  body.phone #sheet { display: none !important; }       /* a phone has no room for the timetable card over the picture (a tablet keeps it) */
+  body.phone #sheet { transform: scale(.62); }       /* on a phone the card is small, and starts put away: the pad's card button shows it */
   body.touch #clock { left: 8px; top: 8px; }
   #pad button { position: absolute; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px; padding: 0; border: 1.5px solid rgba(232,234,236,.38); border-radius: 50%; background: rgba(16,18,20,.55); color: #e8eaec; font: 600 10px/1 system-ui, sans-serif; letter-spacing: .04em; text-transform: uppercase; touch-action: none; -webkit-tap-highlight-color: transparent; }
   #pad button svg { width: 46%; height: 46%; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; pointer-events: none; }
@@ -104,14 +149,23 @@
 <div id="help"><kbd>W</kbd>/<kbd>&uarr;</kbd> power &nbsp; <kbd>S</kbd>/<kbd>&darr;</kbd> brake &nbsp; <kbd>Space</kbd> emergency<br>
 <kbd>H</kbd> horn or whistle &nbsp; <kbd>G</kbd> bell &nbsp; <kbd>X</kbd> change ends (at a stand)<br>
 <kbd>C</kbd> camera &nbsp; right-drag look (<kbd>V</kbd> ahead)<br>
-<kbd>M</kbd> map &nbsp; <kbd>Q</kbd> sound &nbsp; <kbd>R</kbd> restart &nbsp; <kbd>Esc</kbd> menu</div>
+<kbd>M</kbd> map &nbsp; <kbd>Q</kbd> sound &nbsp; <kbd>R</kbd> restart &nbsp; <kbd>Esc</kbd> menu<br>
+<kbd>T</kbd> timetable card &nbsp; <kbd>O</kbd> settings &nbsp; <kbd>I</kbd> about</div>
 <div id="clock"></div>
-<div id="sheet" class="hidden"></div>
+<div id="sheet" class="hidden"><button class="x" id="sheetx" aria-label="Put the timetable card away">&times;</button><div id="sheetbody"></div></div>
+<div id="hv" class="hidden" aria-live="off">
+  <div class="hvr" id="hvtm"><div class="hvi"><svg class="clk" viewBox="0 0 40 40"><circle cx="20" cy="20" r="17.5" fill="#efe6cf" stroke="#141414" stroke-width="2"/><path d="M20 4.5v3M35.5 20h-3M20 35.5v-3M4.5 20h3" stroke="#141414" stroke-width="1.6"/><path id="hvhands" d="M20 20V9M20 20V11" stroke="#141414" stroke-width="2.6" stroke-linecap="round" fill="none"/></svg></div><div class="hvn"><b id="hvtmd"></b><small id="hvtmu"></small><span id="hvtmt"></span></div></div>
+  <div class="hvr hidden" id="hvst"><div class="hvi"><svg class="stb" viewBox="0 0 46 28"><rect x="1" y="1.5" width="44" height="25" rx="1.5" fill="#12382a"/><rect x="3.5" y="4" width="39" height="20" fill="none" stroke="#efe6cf" stroke-width="1.3"/><path d="M9 14h6M18 14h6M27 14h4M34 14h4" stroke="#efe6cf" stroke-width="3"/></svg></div><div class="hvn"><span class="nm" id="hvstn"></span><b id="hvstd"></b><small id="hvstu"></small></div></div>
+  <div class="hvr hidden" id="hvsg"><div class="hvi"><svg class="sig" viewBox="0 0 30 66"><rect x="13.5" y="47" width="3" height="19" fill="#a9abae"/><rect x="2" y="1" width="26" height="47" rx="3" fill="#0b0b0d" stroke="#43474d" stroke-width="1.2"/><circle class="halo" cx="15" cy="10.5" r="11" fill="#3ddc6a"/><circle class="halo" cx="15" cy="24.5" r="11" fill="#f2c230"/><circle class="halo" cx="15" cy="38.5" r="11" fill="#ff3b24"/><circle class="lens" cx="15" cy="10.5" r="6"/><circle class="lens" cx="15" cy="24.5" r="6"/><circle class="lens" cx="15" cy="38.5" r="6"/></svg></div><div class="hvn"><b id="hvsgd"></b><small id="hvsgu"></small><span id="hvsgt"></span></div></div>
+  <div class="hvr hidden" id="hvlm"><div class="hvi"><svg class="sr" viewBox="0 0 50 50"><polygon points="25,1.5 48.5,25 25,48.5 1.5,25" fill="#dbb829" stroke="#141414" stroke-width="1.6"/><text x="25" y="20.5" text-anchor="middle" font-size="9.5" font-weight="700" fill="#111" font-family="Arial, Helvetica, sans-serif">SR</text><text id="hvlmf" x="25" y="37.5" text-anchor="middle" font-size="15.5" font-weight="700" fill="#111" font-family="Arial, Helvetica, sans-serif"></text></svg></div><div class="hvn"><b id="hvlmd"></b><small id="hvlmu"></small><span id="hvlmt"></span></div></div>
+</div>
+<button id="sheettab" class="hidden" aria-label="Show the timetable card"><svg viewBox="0 0 24 24"><path d="M6 3h12v18H6z"/><path d="M9 8h6M9 12h6M9 16h4"/></svg>Timetable</button>
 <div id="runmap" class="hidden"><canvas id="runmapc"></canvas></div>
 <div id="menu">
   <div id="trains">
     <h1>Electroliner</h1>
     <div class="sub">Chicago North Shore &amp; Milwaukee Railroad</div>
+    <div class="mbtns"><button id="setbtn"><svg viewBox="0 0 24 24"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/></svg>Settings</button><button id="aboutbtn"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.2"/></svg>About</button></div>
     <div class="lab">Train to drive</div>
     <div id="trainlist"></div>
     <div id="ver"></div>
@@ -134,6 +188,8 @@
   <div id="mapwrap"><canvas id="map"></canvas></div>
 </div>
 <div id="pick"><div class="box"><div class="ttl"></div><div class="cols"></div><div class="bar"><button class="cancel">Cancel</button><button class="ok">Done</button></div></div></div>
+<div id="about" class="dlg"><div class="box"><div class="ttl"><span>About</span><button class="x" aria-label="Close">&times;</button></div><div class="body md"></div></div></div>
+<div id="settings" class="dlg"><div class="box"><div class="ttl"><span>Settings</span><button class="x" aria-label="Close">&times;</button></div><div class="body"></div><div class="bar"><button class="all">Show every building</button><button class="ok">Done</button></div></div></div>
 <div id="err"></div>
 <div id="pad" class="hidden">
   <!-- right hand: the controller. Power above brake, large; the emergency brake beside them -->
@@ -149,6 +205,10 @@
   <button class="sm" id="padsound" data-key="KeyQ" style="left:14px;bottom:140px" aria-label="Sound"><svg viewBox="0 0 24 24"><path d="M4 10v4h3l5 4V6l-5 4z"/><path d="M16 9.5a3.5 3.5 0 0 1 0 5"/></svg></button>
   <button class="sm" data-key="KeyR" style="left:66px;bottom:140px" aria-label="Restart"><svg viewBox="0 0 24 24"><path d="M20 12a8 8 0 1 1-2.6-5.9M20 4v4.5h-4.5"/></svg></button>
   <button class="sm" data-key="Escape" style="left:118px;bottom:140px" aria-label="Menu"><svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+  <!-- and above them: the timetable card, settings, about -->
+  <button class="sm" id="padcard" data-key="KeyT" style="left:14px;bottom:192px" aria-label="Timetable card"><svg viewBox="0 0 24 24"><path d="M6 3h12v18H6z"/><path d="M9 8h6M9 12h6M9 16h4"/></svg></button>
+  <button class="sm" data-key="KeyO" style="left:66px;bottom:192px" aria-label="Settings"><svg viewBox="0 0 24 24"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/></svg></button>
+  <button class="sm" data-key="KeyI" style="left:118px;bottom:192px" aria-label="About"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.2"/></svg></button>
 </div>
 </div>
 <script src="sound.js?v=0.2.36"></script>

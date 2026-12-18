@@ -2559,3 +2559,40 @@ structure numbers (docs/north_research.md, B3); OpenStreetMap power lines (ODbL)
     company from 1947): no colours found; their buses keep the plain green and cream drawn before.
 - tools/shot.cpp: BUSPIC=hour,s renders the bus nearest s from the side and the front.
 - The open lattice of bridges and towers is now drawn out to 1110 m (740 m in 0.2.36), as asked.
+
+## Settings, About, the High-vis HUD, stop areas and name boards (0.2.37)
+
+- Menus: Settings (O, or the sliders button) and About (I, or the info button, showing web/about.md), in the start
+  menu and on the phone pad; the timetable card has an × (T or the card button bring it back) and starts put away on a
+  phone. Settings' choices are kept in the browser (localStorage): which buildings are drawn by source tag (as N did
+  for the reconstructions), and what is shown over the picture.
+- High-vis HUD (on by default everywhere): at the upper right, in large figures, the time (with the date), the next stop
+  of the train's list and its distance, the next block signal drawn showing its aspect and its distance (only where the
+  model has block signals: north of Howard Street), and the next lower speed restriction drawn as its SR board with its
+  distance (or the one in force, when none lower is ahead). Feet within 1000 ft, miles beyond. While it is on, the
+  time-and-date bar is not shown. The program hands the page the next stop's number as a new HUD value
+  (HUD_NEXT_STOP_NO); the page now reads all 26 HUD values (it read 24, so the turning-the-train messages, HUD_TURN,
+  had never shown).
+- The timetable card stands under the panel and stops 14 px short of the help box, its list scrolling within it; on a
+  phone, where there is no room under the panel above the pad's power and brake buttons, it stands at the top beside
+  them, down to the speed box. (The card itself no longer scrolls: a scrolling box that is itself scaled, as on a
+  phone, was drawn with a black block below it.)
+- A tap on a pad button no longer also counts as a tap on what lies under the finger once it has opened a dialog
+  (it switched the first setting).
+- Time and date: the bar at the upper left; on at first on a computer, off on a phone (touch, shorter side under 600
+  px), as asked.
+- Stop areas (off by default): a translucent green strip just above the ties (the rails show over it), 2.5 m wide,
+  from 25 m short of each stop's mark to 25 m past it on the train's own track, with a brighter bar at the mark: where
+  the front of the train must come to a stand for the stop to count. Drawn for the stops of the run's timetable, or for
+  a run without one every stop from its start to where it is bound. Seen from 380 m, clear from 140 m.
+- Station names and Landmark names (off by default): a dark board with cream stroke lettering facing the eye, letters
+  1.6 % of the picture's height, at most two stations and three landmarks at once, the nearest first and none over
+  another, fading in at the edge of reach (a station's 520 m; a landmark's twelve times its height, 600 m to 2.5 km).
+  A station's board hangs over the middle of its track 6.4 m above the rail (green, with a cream border); a landmark's
+  stands on a thin line over its roof (slate). Each is drawn on its line of sight nearer the eye (a station's within
+  80 m, a landmark's a third of the way), so that it keeps its size in the picture without reaching into the buildings
+  by the track. The landmarks are the research's lists (data/skyline*.json, prominent*.json, demolished*.json: 160
+  names, made into src/gen/placards.cpp by tools/build_placards.py); the stations are the scene's, the southbound
+  Loop's on that line, and the Shore Line's and Mundelein branch's own. The stroke font gained B F J Q V X Y Z and
+  . , ' - / ( ) : (the cars' lettering uses none of them, so it is unchanged).
+- tools/shot.cpp: PLACARDS=mask (1 stations, 2 landmarks) and STOPAREAS=list of stops render them.

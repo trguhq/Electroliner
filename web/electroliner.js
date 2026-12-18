@@ -473,13 +473,146 @@ const VQ = '?v=' + (new URL(document.currentScript.src).searchParams.get('v') ||
   };
   refresh();
 
-  const KEYS = { KeyW: 1, ArrowUp: 1, KeyS: 2, ArrowDown: 2, Space: 3, KeyC: 4, KeyR: 5, KeyU: 7, KeyN: 8, KeyX: 9, KeyH: 10, KeyG: 11 };      // 10: horn or whistle, while held; 11: the bell, on and off
+  // ---- About, Settings, and the timetable card put away or shown ----
+  // A dialog over the page (paused while it is open): About shows about.md; Settings chooses which buildings are drawn, by
+  // what they rest on (the source tags of src/scene.h: a building carrying any tag switched off is left out).
+  const dlg = { open: null, since: 0 };
+  const showDlg = (id) => { if (dlg.open) $(dlg.open).classList.remove('on'); dlg.open = id; dlg.since = performance.now(); if (id) $(id).classList.add('on'); };
+  const settled = () => performance.now() - dlg.since > 400;      // (a tap that opened a dialog from the pad is not also taken as a tap on what then lies under the finger)
+  // A pad button acts on its pointerdown; the click the same tap makes afterwards lands on whatever then lies under the
+  // finger (a dialog the button has just opened), so it is dropped, whenever it comes. A new touch forgets it.
+  let padTap = false;
+  addEventListener('pointerdown', (e) => { padTap = !!(e.target && e.target.closest && e.target.closest('#pad')); }, true);
+  addEventListener('click', (e) => {
+    if (!padTap) return;
+    padTap = false;
+    if (!(e.target && e.target.closest && e.target.closest('#pad'))) { e.stopPropagation(); e.preventDefault(); }
+  }, true);
+  for (const id of ['about', 'settings']) { $(id).querySelector('.x').onclick = () => { if (settled()) showDlg(null); }; $(id).addEventListener('pointerdown', (e) => { if (e.target.id === id && settled()) showDlg(null); }); }
+  const md = (src) => {        // the little Markdown about.md uses: headings, paragraphs, lists, rules, bold, italic, code, links
+    const esc = (s) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+    const inl = (s) => esc(s).replace(/`([^`]+)`/g, '<code>$1</code>').replace(/\*\*([^*]+)\*\*/g, '<b>$1</b>').replace(/(^|[^*\w])\*([^*\s][^*]*)\*/g, '$1<i>$2</i>')
+      .replace(/\[([^\]]+)\]\((https?:[^)\s]+)\)/g, '<a href="$2" target="_blank" rel="noopener">$1</a>');
+    const out = []; let list = null, para = [];
+    const flush = () => {
+      if (para.length) { out.push('<p>' + inl(para.join(' ')) + '</p>'); para = []; }
+      if (list) { out.push(`<${list.t}>` + list.items.map((x) => '<li>' + inl(x) + '</li>').join('') + `</${list.t}>`); list = null; }
+    };
+    for (const raw of src.replace(/\r/g, '').split('\n')) {
+      const line = raw.trim(); let m;
+      if (!line) { flush(); continue; }
+      if ((m = line.match(/^(#{1,4})\s+(.*)$/))) { flush(); out.push(`<h${m[1].length}>${inl(m[2])}</h${m[1].length}>`); continue; }
+      if (/^(-{3,}|\*{3,})$/.test(line)) { flush(); out.push('<hr>'); continue; }
+      if ((m = raw.match(/^\s*[-*]\s+(.*)$/)) || (m = raw.match(/^\s*\d+[.)]\s+(.*)$/))) {
+        const t = /^\s*\d/.test(raw) ? 'ol' : 'ul';
+        if (para.length || (list && list.t !== t)) flush();
+        if (!list) list = { t, items: [] }; list.items.push(m[1]); continue;
+      }
+      if (list && /^\s{2,}\S/.test(raw)) { list.items[list.items.length - 1] += ' ' + line; continue; }      // a list item carried on
+      if (list) flush();
+      para.push(line);
+    }
+    flush(); return out.join('');
+  };
+  let aboutLoaded = false;
+  const openAbout = () => {
+    showDlg('about');
+    if (aboutLoaded) return;
+    const body = $('about').querySelector('.body'); body.innerHTML = '<p>Loading…</p>';
+    fetch('about.md' + VQ).then((r) => { if (!r.ok) throw new Error(r.status); return r.text(); })
+      .then((t) => { body.innerHTML = md(t); aboutLoaded = true; }).catch(() => { body.innerHTML = '<p>about.md could not be loaded.</p>'; });
+  };
+  const SOURCES = [
+    ['Why we take it that a building stood there', [
+      [0x0001, 'Dated by public records', 'the assessor dates it to 1950 or before'],
+      [0x0002, 'Its district was built up', 'no record of its own: its district was built up by 1950'],
+      [0x0004, 'Seen on period air photographs', 'a building, or a built-up block, shows on a photograph of the time'],
+      [0x0008, 'On a period map', 'a period map or plan shows it'],
+      [0x0010, 'Written sources', 'histories, registers, encyclopedias'],
+      [0x0020, 'Assumed', 'from its surroundings, with nothing direct'],
+    ]],
+    ['What its shape rests on', [
+      [0x0100, "Today's outline", "it still stands, or today's building on the lot lends its outline"],
+      [0x0200, 'Type from public records', 'kind, storeys or walls from a record'],
+      [0x0400, 'Measured on air photographs', 'outline or place measured on a period air photograph or map'],
+      [0x0800, 'Photographs', 'modelled with the help of photographs'],
+      [0x1000, 'Drawings', 'modelled from architectural drawings or surveys'],
+      [0x2000, 'Descriptions', 'built by hand from cited heights, storeys and descriptions'],
+      [0x8000, 'Reconstructions', 'a stand-in of its period and district for a building that is gone'],
+    ]],
+  ];
+  let hideSrc = 0;
+  try { hideSrc = (+localStorage.getItem('electroliner.hideSrc') || 0) & 0xffff; } catch (x) {}
+  const setHide = (mask) => {
+    hideSrc = mask & 0xffff;
+    try { localStorage.setItem('electroliner.hideSrc', String(hideSrc)); } catch (x) {}
+    if (wasm.el_hide_sources) wasm.el_hide_sources(hideSrc);
+    $('settings').querySelectorAll('.opt[data-bit]').forEach((o) => o.classList.toggle('on', !(hideSrc & +o.dataset.bit)));
+  };
+  // What is shown over the picture: the High-vis HUD (on unless it is switched off), the bar with the time and date (on,
+  // but off to begin with on a phone, where there is little room) and the name boards in the scene (off unless switched
+  // on), kept in the browser like the buildings' sources.
+  const view = { hv: true, clock: !(touchy && Math.min(innerWidth, innerHeight) < 600), names: 0, stops: false };
+  try {
+    const v = localStorage.getItem('electroliner.hv'); if (v != null) view.hv = v !== '0';
+    const c = localStorage.getItem('electroliner.clock'); if (c != null) view.clock = c !== '0';
+    view.names = (+localStorage.getItem('electroliner.placards') || 0) & 3;
+    view.stops = localStorage.getItem('electroliner.stops') === '1';
+  } catch (x) {}
+  const VIEWS = [
+    ['hv', 'High-vis HUD', 'the time, the next stop, the next signal and what it shows, and the next speed restriction, in large figures at the upper right'],
+    ['clock', 'Time and date', 'the bar at the upper left with the time, the day and where the train is bound (not shown with the High-vis HUD, which leaves room for the timetable card)'],
+    ['stops', 'Stop areas', "a translucent green strip on the track at each stop of the train's timetable: where the front of the train must come to a stand for the stop to count"],
+    ['st', 'Station names', 'a name board over the track at each station'],
+    ['lm', 'Landmark names', 'the names of the landmark buildings in view, over their roofs'],
+  ];
+  const viewOn = (k) => (k === 'hv' ? view.hv : k === 'clock' ? view.clock && !view.hv : k === 'stops' ? view.stops : !!(view.names & (k === 'st' ? 1 : 2)));
+  const setView = (k) => {
+    if (k === 'clock' && view.hv) return;      // (the High-vis HUD keeps the bar off)
+    if (k === 'hv') view.hv = !view.hv; else if (k === 'clock') view.clock = !view.clock; else if (k === 'stops') view.stops = !view.stops; else if (k) view.names ^= k === 'st' ? 1 : 2;
+    try {
+      localStorage.setItem('electroliner.hv', view.hv ? '1' : '0'); localStorage.setItem('electroliner.placards', String(view.names)); localStorage.setItem('electroliner.stops', view.stops ? '1' : '0');
+      if (k === 'clock') localStorage.setItem('electroliner.clock', view.clock ? '1' : '0');      // (kept only once chosen: until then each screen has its own default)
+    } catch (x) {}
+    $('clock').classList.toggle('hidden', !view.clock || view.hv);
+    $('settings').querySelectorAll('.opt[data-view="clock"]').forEach((o) => o.classList.toggle('dis', view.hv));
+    if (wasm.el_placards) wasm.el_placards(view.names);
+    $('settings').querySelectorAll('.opt[data-view]').forEach((o) => o.classList.toggle('on', viewOn(o.dataset.view)));
+  };
+  {
+    const body = $('settings').querySelector('.body');
+    let h = '<div class="grp">On the screen</div>';
+    for (const [k, name, what] of VIEWS) h += `<div class="opt" data-view="${k}"><span>${name}<small>${what}</small></span><i class="sw"></i></div>`;
+    h += '<div class="grp">Buildings</div><div class="note">Which buildings are drawn, by what each rests on. A building usually rests on more than one source; switching one off leaves out every building that rests on it.</div>';
+    for (const [grp, opts] of SOURCES) {
+      h += `<div class="grp">${grp}</div>`;
+      for (const [bit, name, what] of opts) h += `<div class="opt" data-bit="${bit}"><span>${name}<small>${what}</small></span><i class="sw"></i></div>`;
+    }
+    body.innerHTML = h;
+    body.querySelectorAll('.opt[data-bit]').forEach((o) => { o.onclick = () => { if (settled()) setHide(hideSrc ^ +o.dataset.bit); }; });
+    body.querySelectorAll('.opt[data-view]').forEach((o) => { o.onclick = () => { if (settled()) setView(o.dataset.view); }; });
+    $('settings').querySelector('.all').onclick = () => { if (settled()) setHide(0); };
+    $('settings').querySelector('.ok').onclick = () => { if (settled()) showDlg(null); };
+    setHide(hideSrc); setView(null);
+  }
+  $('setbtn').onclick = () => showDlg('settings'); $('aboutbtn').onclick = openAbout;
+  // The timetable card of a scheduled run: its x puts it away; T, the tab in its place, or the pad's card button bring it
+  // back. A phone starts with it put away (there is little room over the picture).
+  const card = { open: !(touchy && Math.min(innerWidth, innerHeight) < 600) };
+  $('sheetx').onclick = () => { card.open = false; }; $('sheettab').onclick = () => { card.open = true; };
+
+  const KEYS = { KeyW: 1, ArrowUp: 1, KeyS: 2, ArrowDown: 2, Space: 3, KeyC: 4, KeyR: 5, KeyU: 7, KeyX: 9, KeyH: 10, KeyG: 11 };      // 10: horn or whistle, while held; 11: the bell, on and off
   const sound = window.ElSound;
   if (sound) { addEventListener('keydown', () => sound.start()); addEventListener('pointerdown', () => sound.start()); }      // a browser lets sound begin only on a key or a click
   addEventListener('keydown', (e) => {
+    if (dlg.open) { if (!e.repeat && (e.code === 'Escape' || (e.code === 'KeyO' && dlg.open === 'settings') || (e.code === 'KeyI' && dlg.open === 'about'))) showDlg(null); return; }
+    if (e.code === 'KeyO' && !e.repeat) { showDlg('settings'); return; }
+    if (e.code === 'KeyI' && !e.repeat) { openAbout(); return; }
     if (e.code === 'Escape') { if (rmap.open) openRunMap(false); else openMenu(!menu.open || !run ? true : false); return; }
     if (menu.open) return;
     if (e.code === 'KeyM') { openRunMap(!rmap.open); return; }
+    if (e.code === 'KeyT' && !e.repeat) { card.open = !card.open; return; }
+    if (e.code === 'KeyN' && !e.repeat) { setHide(hideSrc ^ 0x8000); return; }      // the reconstructions, as in Settings
     if (e.code === 'KeyQ' && sound && !e.repeat) { sound.toggle(); return; }
     if (e.code === 'KeyR' && run && run.sched) {       // a scheduled run starts again from its own time
       wasm.el_configure(...run.cfg); if (resetLook) resetLook(); run.sched.stops.forEach((st, k) => { st.at = k ? null : -1; }); return;
@@ -599,9 +732,90 @@ const VQ = '?v=' + (new URL(document.currentScript.src).searchParams.get('v') ||
   canvas.addEventListener('dblclick', () => { if (touchy) { look.yaw = look.pitch = 0; wasm.el_look(0, 0); } });       // two taps: look ahead again
   addEventListener('keydown', (e) => { if (e.code === 'KeyC' || e.code === 'KeyV') { look.yaw = look.pitch = 0; if (e.code === 'KeyV') wasm.el_look(0, 0); } });
 
+  // The stop areas (Settings): the program is told which stops to mark whenever that changes: those of the run's
+  // timetable, or for a run without one every stop from where it starts to where it is bound.
+  let saKey = null;
+  const stopAreas = () => {
+    let list = [];
+    if (view.stops && run && run.cfg) {
+      if (run.sched) list = run.sched.stops.map((st) => st.i).filter((i) => i >= 0);
+      else { const a = Math.min(run.cfg[0], run.cfg[1]), b = Math.max(run.cfg[0], run.cfg[1]); for (let i = a; i <= b; i++) list.push(i); }
+    }
+    const key = (view.stops ? '1:' : '0:') + list.join(',');
+    if (key === saKey || !wasm.el_stop_areas) return;
+    saKey = key; wasm.el_stop_areas(view.stops ? 1 : 0); for (const i of list) wasm.el_stop_area(i);
+  };
+  // The High-vis HUD: the next stop, the next signal (drawn showing its aspect) and the next speed restriction (its
+  // board), each with how far off it is in large figures; feet within 1000 ft, miles beyond.
+  const hvEl = { lens: null, halo: null, mins: -1 };
+  const hvPanel = (h, over) => {
+    const on = view.hv && !!run && !menu.open && !dlg.open, hv = $('hv');
+    hv.classList.toggle('hidden', !on);
+    cardUnder(on ? hv : null);
+    if (!on) return;
+    if (!hvEl.lens) { hvEl.lens = hv.querySelectorAll('.lens'); hvEl.halo = hv.querySelectorAll('.halo'); }
+    const dist = (m) => (m < 304.8 ? [String(Math.max(0, Math.round(m / 0.3048 / 10) * 10)), 'ft'] : [(m / 1609.344).toFixed(2), 'mi']);
+    {   // the time, and the day under it (the time-and-date bar is not shown with the panel)
+      const t = clock12(h[13]), sp = t.lastIndexOf(' '), mins = Math.floor(h[13] / 60);
+      $('hvtmd').textContent = sp > 0 ? t.slice(0, sp) : t; $('hvtmu').textContent = sp > 0 ? t.slice(sp + 1) : '';
+      $('hvtmt').textContent = run && run.date ? longDate(run.date) : '';
+      if (mins !== hvEl.mins) {
+        hvEl.mins = mins;
+        const hand = (a, r) => (20 + r * Math.sin(a)).toFixed(2) + ' ' + (20 - r * Math.cos(a)).toFixed(2);
+        const m = mins % 60, hr = (mins / 60) % 12;
+        $('hvhands').setAttribute('d', 'M20 20L' + hand(hr / 12 * 2 * Math.PI, 9) + 'M20 20L' + hand(m / 60 * 2 * Math.PI, 13.5));
+      }
+    }
+    const ns = h[25] | 0, stOk = h[8] >= 0 && ns > 0 && !!STATIONS[ns - 1];
+    $('hvst').classList.toggle('hidden', !stOk);
+    if (stOk) { const [n, u] = dist(h[8]); $('hvstn').textContent = STATIONS[ns - 1]; $('hvstd').textContent = n; $('hvstu').textContent = u; }
+    const a = h[16] | 0, sgOk = h[16] >= 0;
+    $('hvsg').classList.toggle('hidden', !sgOk);
+    if (sgOk) {
+      const [n, u] = dist(h[17]), col = ['#3ddc6a', '#f2c230', '#ff3b24'];
+      $('hvsgd').textContent = n; $('hvsgu').textContent = u;
+      const t = $('hvsgt'); t.textContent = ['clear', 'caution: train two blocks ahead', 'stop: train in the block ahead'][a]; t.style.color = col[a];
+      hvEl.lens.forEach((c, k) => { c.style.fill = k === a ? col[k] : ''; });
+      hvEl.halo.forEach((c, k) => { c.style.opacity = k === a ? '.38' : ''; });
+    }
+    const nxt = h[19] > 0, cur = h[18] > 0, lmOk = nxt || cur;      // the next restriction; else the one in force, if any
+    $('hvlm').classList.toggle('hidden', !lmOk);
+    if (lmOk) {
+      $('hvlmf').textContent = Math.round((nxt ? h[19] : h[18]) / 0.44704);
+      if (nxt) { const [n, u] = dist(h[20]); $('hvlmd').textContent = n; $('hvlmu').textContent = u; $('hvlmt').textContent = 'restricted to ' + Math.round(h[19] / 0.44704) + ' mph ahead'; }
+      else { $('hvlmd').textContent = Math.round(h[18] / 0.44704); $('hvlmu').textContent = 'mph'; $('hvlmt').textContent = 'in force now'; }
+      $('hvlmt').style.color = over ? '#ff5a3c' : '';
+    }
+  };
+  // The timetable card (or its tab) stands under the High-vis HUD when that is shown, and stops short of the help box at
+  // the foot of the screen, its list scrolling within it if it is longer. On a phone there is no room under the panel above
+  // the pad's power and brake buttons: the card stands beside them instead (below).
+  const scaleOf = (el) => { const m = getComputedStyle(el).transform; return m && m !== 'none' ? Math.hypot(...new DOMMatrixReadOnly(m).toFloat64Array().slice(0, 2)) : 1; };
+  const stageLeft = (el) => { const r = el.getBoundingClientRect(); return Math.min(toStage(r.left, r.top)[0], toStage(r.right, r.bottom)[0]); };
+  const cardUnder = (hv) => {
+    const sheet = $('sheet'), tab = $('sheettab'), list = $('sheetbody'), help = $('help'), stage = $('stage');
+    const touch = document.body.classList.contains('touch'), edge = touch ? 8 : 16, top0 = touch ? 8 : 14;
+    const stageH = stage.clientHeight || innerHeight, stageW = stage.clientWidth || innerWidth;
+    const helpOn = getComputedStyle(help).display !== 'none';
+    const foot = helpOn ? stageH - 16 - help.offsetHeight - 14 : stageH - (touch ? 250 : 16);
+    let top = hv ? top0 + hv.offsetHeight * scaleOf(hv) + 10 : top0, right = edge, limit = foot;
+    const go = touch && document.querySelector('#pad .go');
+    if (go && go.offsetParent !== null && foot - top < 120) {
+      // a phone: the card stands at the top instead, where the time-and-date bar would be (it is not shown with the
+      // panel), left of the panel and of the power button, down to the speed box
+      const hud = $('hud');
+      right = Math.max(edge, stageW - stageLeft(go) + 8, hv ? edge + hv.offsetWidth * scaleOf(hv) + 10 : 0);
+      top = top0; limit = stageH - 8 - hud.offsetHeight * scaleOf(hud) - 8;
+    }
+    sheet.style.top = tab.style.top = top !== top0 ? top + 'px' : '';
+    sheet.style.right = right !== edge ? right + 'px' : '';
+    if (sheet.classList.contains('hidden')) return;
+    const cs = getComputedStyle(sheet), pad = parseFloat(cs.paddingTop) + parseFloat(cs.paddingBottom);
+    list.style.maxHeight = Math.max(60, Math.floor((limit - top) / scaleOf(sheet) - pad)) + 'px';
+  };
   const CAMS = ['cab', 'behind', 'lineside', 'front', 'broadside', 'overhead', 'front seat', 'tavern-lounge'];
   const hud = () => {
-    views(); const h = f32.subarray(wasm.el_hud() >> 2, (wasm.el_hud() >> 2) + 24);
+    views(); const h = f32.subarray(wasm.el_hud() >> 2, (wasm.el_hud() >> 2) + 26);       // HUD_COUNT (src/sim.h)
     const mph = Math.abs(h[0]) / 0.44704, lim = h[18] / 0.44704;
     $('mph').textContent = Math.round(mph);
     const over = lim > 0 && mph > lim + 1;
@@ -646,7 +860,9 @@ const VQ = '?v=' + (new URL(document.currentScript.src).searchParams.get('v') ||
       } else if (run) run.turn = 0;
     }
     const sh = run && run.sched;
-    $('sheet').classList.toggle('hidden', !sh || menu.open);
+    $('sheet').classList.toggle('hidden', !sh || menu.open || !card.open);
+    $('sheettab').classList.toggle('hidden', !sh || menu.open || card.open); $('padcard').classList.toggle('lit', !!sh && card.open);
+    hvPanel(h, over); stopAreas();
     if (sh) {
       const now = h[13], mmss = (d) => { d = Math.abs(Math.round(d)); return Math.floor(d / 60) + ':' + String(d % 60).padStart(2, '0'); };
       // standing at a scheduled stop: note when the train came to rest there
@@ -660,7 +876,7 @@ const VQ = '?v=' + (new URL(document.currentScript.src).searchParams.get('v') ||
         else { const d = st.t - now; note = d >= 0 ? 'in ' + mmss(d) : mmss(d) + ' overdue'; cls = d >= 0 ? 'dim' : 'late'; }
         return `<div class="r"><span>${st.name}</span><span>${clock12(st.t).replace(' a.m.', 'a').replace(' p.m.', 'p')}</span><span class="${cls}">${note}</span></div>`;
       }).join('');
-      if (++sh.tick % 10 === 1 || !sh.html) { sh.html = '<div class="co">' + (sh.what === 'Evanston Express' ? 'Chicago Transit Authority' : 'Chicago North Shore and Milwaukee Ry. Co.') + '</div><div class="t">Train No. ' + sh.no + ' — ' + (sh.what || 'Electroliner') + '</div><div class="h"><span>STATION</span><span>DUE</span><span>ACTUAL</span></div>' + rows + '<div class="f">' + (sh.what === 'Evanston Express' ? 'North-South service, Aug. 1, 1949' : 'Timetable G-54') + ' · ' + (run ? longDate(run.date) : '') + '</div>'; $('sheet').innerHTML = sh.html; }
+      if (++sh.tick % 10 === 1 || !sh.html) { sh.html = '<div class="co">' + (sh.what === 'Evanston Express' ? 'Chicago Transit Authority' : 'Chicago North Shore and Milwaukee Ry. Co.') + '</div><div class="t">Train No. ' + sh.no + ' — ' + (sh.what || 'Electroliner') + '</div><div class="h"><span>STATION</span><span>DUE</span><span>ACTUAL</span></div>' + rows + '<div class="f">' + (sh.what === 'Evanston Express' ? 'North-South service, Aug. 1, 1949' : 'Timetable G-54') + ' · ' + (run ? longDate(run.date) : '') + '</div>'; $('sheetbody').innerHTML = sh.html; }
     }
     $('cam').textContent = CAMS[h[7] | 0] + ' · ' + (h[6] | 0) + ' sections';
     rmap.s = h[1]; rmap.from = menu.from >= 0 ? menu.from : 0; rmap.to = h[12] - 1;
@@ -673,8 +889,8 @@ const VQ = '?v=' + (new URL(document.currentScript.src).searchParams.get('v') ||
     const dpr = Math.min(devicePixelRatio || 1, 2);
     const w = Math.round(canvas.clientWidth * dpr), h = Math.round(canvas.clientHeight * dpr);
     if (canvas.width !== w || canvas.height !== h) { canvas.width = w; canvas.height = h; }
-    wasm.el_frame(menu.open ? 0 : (now - last) / 1000, w, h); last = now;
-    if (sound) { views(); const sp = wasm.el_sound() >> 2; sound.update(f32.subarray(sp, sp + 128), menu.open || document.hidden); }
+    wasm.el_frame(menu.open || dlg.open ? 0 : (now - last) / 1000, w, h); last = now;
+    if (sound) { views(); const sp = wasm.el_sound() >> 2; sound.update(f32.subarray(sp, sp + 128), menu.open || !!dlg.open || document.hidden); }
     hud();
     requestAnimationFrame(frame);
   };

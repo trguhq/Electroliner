@@ -454,6 +454,8 @@ int main(int argc, char** argv) {
         return 0;
     }
     if (getenv("HIDE_SRC")) sim_hide_sources(atoi(getenv("HIDE_SRC")));      // leave out buildings by source tag (32768: the reconstructions)
+    if (getenv("PLACARDS")) sim_placards(atoi(getenv("PLACARDS")));          // name boards: 1 stations, 2 landmarks, 3 both
+    if (getenv("STOPAREAS")) { sim_stop_areas(1); for (const char* q = getenv("STOPAREAS"); *q; ) { sim_stop_area(atoi(q)); while (*q && *q != ',') q++; if (*q) q++; } }      // the stop areas at these stops (from 0), as Settings shows them
     if (getenv("ELPIC")) {       // the Electroliner's picture for the start menu
         sim_consist(getenv("ELPIC_COACH") ? atoi(getenv("ELPIC_COACH")) : 0); sim_consist_cta(getenv("ELPIC_CTA") ? atoi(getenv("ELPIC_CTA")) : 0); sim_configure(0, 3, 1950, 157, 10.5 * 3600, 1);
         const double at = getenv("ELPIC_S") ? atof(getenv("ELPIC_S")) : 94300; s.train.s = at; s.train.dir = 1; world_update(s.world, s.train.s, 0);

@@ -7,6 +7,9 @@ EXPORT(el_configure) void el_configure(int from, int to, int year, int day, doub
 EXPORT(el_other_trains) void el_other_trains(int on) { sim_other_trains(on != 0); }
 EXPORT(el_field_shunts) void el_field_shunts(int on) { sim_field_shunts(on != 0); }
 EXPORT(el_hide_sources) void el_hide_sources(int mask) { sim_hide_sources(mask); }
+EXPORT(el_placards) void el_placards(int mask) { sim_placards(mask); }
+EXPORT(el_stop_areas) void el_stop_areas(int on) { sim_stop_areas(on); }
+EXPORT(el_stop_area) void el_stop_area(int i) { sim_stop_area(i); }
 EXPORT(el_player_train) void el_player_train(int no) { sim_player_train(no); }
 EXPORT(el_consist) void el_consist(int cars) { sim_consist(cars); }
 EXPORT(el_consist_cta) void el_consist_cta(int cars) { sim_consist_cta(cars); }
