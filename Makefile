@@ -22,8 +22,9 @@ all: web/electroliner.wasm web/version.txt web/about.md
 web/version.txt: VERSION
 	cp VERSION $@
 
-# the About page shows the about.md at the top of the repository; the site is served from web/
-web/about.md: about.md
+# the About page shows the about.md at the top of the repository; the site is served from web/. Copied every time
+# (it is edited on GitHub, and on a fresh checkout both files bear the same time, so make could take the copy as current)
+web/about.md:
 	cp about.md $@
 
 bump:
@@ -73,4 +74,4 @@ clean:
 	rm -rf build/wasm build/test build/shot build/shots
 
 .PHONY: check
-.PHONY: all test shots serve route clean bump maps
+.PHONY: all test shots serve route clean bump maps web/about.md
