@@ -2453,9 +2453,11 @@ structure numbers (docs/north_research.md, B3); OpenStreetMap power lines (ODbL)
   wire: left as it was, a separate question.)
 - **A bridge:** a square lattice mast either side (0.54 m), a Warren truss girder (underside 8.35 m above the rail, the
   cross-section's 27 ft 6 in; top 9.05 m), quarter-circle knee braces (1.7 m), and over each track a hanger with
-  insulators from which the primary messenger hangs, 1.0 m above the contact wire. Where no tower carries the line (the
-  Niles Center branch to Dempster, and wherever no tower stands) the masts run up past the girder to two crossarms
-  carrying the feeders, as in the "9" photograph. Sizes not on the drawing are ASSUMED.
+  insulators from which the primary messenger hangs, 1.0 m above the contact wire. Where no power line runs beside the track
+  (a span of any tower line within 45 m of it; the masts' wires are for where none is at hand) the masts run up past
+  the girder to two crossarms carrying the feeders, as in the "9" photograph: on the Niles Center branch until
+  today's line comes alongside at 20.7 mi, and on the Lake Bluff curve (39.5-40.1 mi), where no tower of the
+  assumed line could stand clear of the Shore Line's tracks and the roads. Sizes not on the drawing are ASSUMED.
 - **Spacing:** 76.2 m (250 ft) on straight track; closer on curves by the same rule as the poles (the straight wire's
   middle at most 0.18 m off the track). On the sharpest curves (spans under 30 m, at Lake Bluff and on the Niles Center
   branch) every other support is lighter: two slim lattice poles, an upper steel cross-span from which the messengers

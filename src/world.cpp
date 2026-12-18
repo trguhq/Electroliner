@@ -1954,6 +1954,7 @@ static unsigned char SUP_KIND[WIRE_MAX];       // 0 wooden poles; 1 a bridge on 
 static float SUP_TLAT[WIRE_MAX], SUP_TGND[WIRE_MAX];      // kind 2: the tower's centre, out from our track, and the ground at its foot
 static const int ITOWER_MAX = 4096;
 static double ITS[ITOWER_MAX]; static float ITL[ITOWER_MAX], ITG[ITOWER_MAX]; static int NIT = 0;     // the towers that carry bridges: along the line, out from it, ground
+static double BSA[ITOWER_MAX], BSB[ITOWER_MAX]; static int NBS = 0;     // the stretches along the line where one of the power company's lines runs beside the track
 // a tower: its height, half its base (the strip's towers: about 19 ft square, from the cross-section), half its top
 static const double TOWER_H = 30, TOWER_W0 = 3.2, TOWER_W0_STRIP = 2.9, TOWER_W1 = 0.55;
 static double tower_half(double above, bool strip) { double w0 = strip ? TOWER_W0_STRIP : TOWER_W0; return w0 + (TOWER_W1 - w0) * above / TOWER_H; }
@@ -2098,6 +2099,18 @@ static void wire_supports(const RouteData& rd, const SceneData& sc) {
         while (j > 0 && ITS[j - 1] > ts) { ITS[j] = ITS[j - 1]; ITL[j] = ITL[j - 1]; ITG[j] = ITG[j - 1]; j--; }
         ITS[j] = ts; ITL[j] = (float)tl; ITG[j] = (float)world_ground(rd, tw.x, tw.z);
     }
+    // and where any of the power company's lines runs beside the track (a span between two of its towers, both within
+    // 45 m of the track), whether or not its towers carry bridges: a bridge there has no crossarms of its own. Those
+    // (bridge "9" in the company's photograph) are for where no such line is at hand.
+    NBS = 0;
+    for (int i = 0; i < sc.ntowers && NBS < ITOWER_MAX; i++) {
+        const SceneTower& ta = sc.towers[i];
+        if (ta.next < 0 || ta.next >= sc.ntowers) continue;
+        const SceneTower& tb = sc.towers[ta.next];
+        double sa, la, sb, lb; route_locate(rd, ta.x, ta.z, sa, la); route_locate(rd, tb.x, tb.z, sb, lb);
+        if (m_abs(la) > 45 || m_abs(lb) > 45) continue;
+        BSA[NBS] = m_min(sa, sb) - 25; BSB[NBS] = m_max(sa, sb) + 25; NBS++;
+    }
     int it = 0;
     while (s < end && NWIRE < WIRE_MAX) {
         const bool cat = s < CAT_S1;
@@ -2120,7 +2133,11 @@ static void wire_supports(const RouteData& rd, const SceneData& sc) {
         WIRE_S[NWIRE] = s;
         if (!cat) SUP_KIND[NWIRE] = 0;
         else if (onTower) { SUP_KIND[NWIRE] = 2; SUP_TLAT[NWIRE] = ITL[it]; SUP_TGND[NWIRE] = ITG[it]; }
-        else SUP_KIND[NWIRE] = it < NIT && ITS[it] - s < 340 && it > 0 && s - ITS[it - 1] < 340 ? 1 : 3;     // between two towers (one may be missing); else the feeders ride on its masts
+        else {
+            bool beside = it < NIT && ITS[it] - s < 340 && it > 0 && s - ITS[it - 1] < 340;     // between two towers (one may be missing)
+            for (int q = 0; q < NBS && !beside; q++) beside = s > BSA[q] && s < BSB[q];       // or beside another of the lines
+            SUP_KIND[NWIRE] = beside ? 1 : 3;                                                 // else the feeders ride on its masts
+        }
         if (cat && !onTower && NWIRE > 0 && s - WIRE_S[NWIRE - 1] < 30 && SUP_KIND[NWIRE - 1] >= 1 && SUP_KIND[NWIRE - 1] <= 3) SUP_KIND[NWIRE] = 4;     // a sharp curve: not a bridge every few metres
         NWIRE++;
         double k = 0;                                                    // the sharpest curve the next span could cover
@@ -2195,8 +2212,8 @@ static double lat_girder_l(const RouteData& rd, double s) { Frame f = route_fram
 // show it, and a photograph of the same bridges on the Skokie Swift before 2004: a square lattice mast either side
 // (or, kind 2, the power company's tower for its east end), a Warren truss girder whose underside stands 27 ft 6 in
 // above the rail, curved knee braces in its top corners, and under the girder over each track a hanger with
-// insulators from which the primary messenger hangs. Where no tower carries the line the masts run up past the girder
-// to crossarms for the feeders (kind 3, as in a company photograph of the line). The open lattice is drawn to nb
+// insulators from which the primary messenger hangs. Where no power line runs beside the track the masts run up past
+// the girder to crossarms for the feeders (kind 3, as in a company photograph of the line). The open lattice is drawn to nb
 // (drawn near), the same members as plain solid ones to fb (drawn far), footings, insulators and wires to mb.
 static const double GIRDER_LO = 8.35, GIRDER_HI = 9.05, KNEE_R = 1.7, MAST_W = 0.27, GIRDER_W = 0.26;
 static double clear_lat(const Frame& fr, double lat, double dir) {      // (as the wooden poles: never in a track that draws away from ours)
