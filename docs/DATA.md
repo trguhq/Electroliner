@@ -2815,15 +2815,14 @@ structure numbers (docs/north_research.md, B3); OpenStreetMap power lines (ODbL)
     music and setting the Open Hymnal states to be in the public domain, music written before 1900 (some settings are
     from hymnals of 1900-1922). The choir sings them with the organ after the organ has played the introduction the
     score marks, two or three verses, the middle one softer, the last broadening at its close.
-  - *The orchestral and other pieces* (17, `web/music_orch.js`, made by `tools/build_music.py` with `tools/midi.py`
-    from the Mutopia Project's MIDI files, each track given its instrument or voice): Handel's Hallelujah Chorus
-    (public domain) and eight numbers of Messiah (the Sinfony, And the glory of the Lord, For unto us a Child is born,
-    the Pifa, Glory to God, Rejoice greatly, He shall feed His flock, His yoke is easy: the Mutopia Project's edition
-    from Chrysander's, typeset by Nicolas Sceaux, licensed under Creative Commons Attribution 3.0); the opening of
-    Corelli's Christmas Concerto; Adam's Minuit, chretiens for a soloist and organ; Bach's In dulci jubilo, BWV 751,
-    for organ; Bortniansky's Kontakion of Christmas; the Polish carol Nuz my dzis krzescijani (1586); Jarman's Lyngham;
-    the Ave Marias of Gounod and of Schubert (its first verse). The rest public domain. Not found in a public-domain
-    machine-readable score: the Nutcracker.
+  - *The orchestral and other pieces* (9, `web/music_orch.js`, made by `tools/build_music.py` with `tools/midi.py`
+    from the Mutopia Project's MIDI files, each track given its instrument or voice; every one in the public domain,
+    the music and the edition alike): Handel's Hallelujah Chorus; the opening of Corelli's Christmas Concerto; Adam's
+    Minuit, chretiens for a soloist and organ; Bach's In dulci jubilo, BWV 751, for organ; Bortniansky's Kontakion of
+    Christmas; the Polish carol Nuz my dzis krzescijani (1586); Jarman's Lyngham; the Ave Marias of Gounod and of
+    Schubert (its first verse). Left out because their editions are not in the public domain (Creative Commons
+    Attribution): the rest of Messiah (Mutopia), and the Nutcracker arrangements on IMSLP; the Nutcracker waits for a
+    public-domain score (`tools/musicxml.py` reads a MusicXML one).
   - *The voices* are all FM, like the train's: a choir (two singers to a part, a little apart in pitch and time, the
     vowel "ah" made by filters over a buzz rich in harmonics, and a carrier near the third formant for a trained voice's
     ring), the organ (8 ft and 4 ft, the bass with a 16 ft pedal), and strings, woodwinds, brass, celesta, harp and
