@@ -870,6 +870,28 @@ int main(int argc, char** argv) {
         for (int i = 0; i < n; i++) printf("support %.1f kind %d%s\n", sv[i], kv[i], i ? "" : "");
         return 0;
     }
+    if (getenv("DRIVEDBG")) {    // the drive test's run, watching one crossing: every road vehicle moving near it while its gates are down
+        int ci = atoi(getenv("DRIVEDBG")); const RouteData& rd = *s.world.route; const SceneData& sc = *s.world.scene;
+        double cs = sc.cross[ci].s, target = route_length(rd) - 6, t = 0; const double dt = 1.0 / 30, vline = 31; int frames = 0;
+        printf("crossing %d (%s) at s %.0f\n", ci, sc.cross[ci].name, cs);
+        while (t < 1400 && s.train.s < cs + 200) {
+            Train& tr = s.train; double left = target - tr.s, vt = m_min(vline, m_sqrt(m_max(2 * 0.55 * (left - 1.0), 0.0)));
+            tr.lever = left < 0.3 && tr.v < 0.3 ? -1 : m_max(-1.0, m_min(1.0, (vt - tr.v) * 0.8));
+            if (frames % 30 == 0) sim_frame(dt, 96, 54); else sim_step(dt);
+            t += dt; frames++;
+            if (s.crossings[ci].gate > 0.99) {
+                V3 cp = route_frame(rd, cs).p;
+                for (int k = 0; k < traffic_count(*s.traffic); k++) {
+                    if (!traffic_active(*s.traffic, k)) continue;
+                    V3 fw, p = traffic_car(*s.traffic, sc, k, fw);
+                    if (length(p - cp) <= 9 && traffic_car_speed(*s.traffic, k) >= 0.3)
+                        printf("t %.2f train s %.1f gate %.2f: car %d at %.1f m, %.2f m/s, along the line at s %.1f, bus %d, pos %.1f %.1f, fwd %.2f %.2f\n", t, tr.s, s.crossings[ci].gate, k,
+                               length(p - cp), traffic_car_speed(*s.traffic, k), traffic_car_s(*s.traffic, k), (int)traffic_is_bus(*s.traffic, k), p.x, p.z, fw.x, fw.z);
+                }
+            }
+        }
+        return 0;
+    }
     if (getenv("SPOTW")) {       /* views placed in the world: "name,x,z,h,lookX,lookZ,lookH;..." (heights over the ground there) */
         const char* q = getenv("SPOTW");
         while (*q) {

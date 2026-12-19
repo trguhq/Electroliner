@@ -2692,5 +2692,12 @@ structure numbers (docs/north_research.md, B3); OpenStreetMap power lines (ODbL)
   what follows "and", and "North Shore Line" becomes "North Shore", before it is cut at a word: the Harrison Street
   shops read "NORTH SHORE HARRISON STREET SHOPS" (cut, "shops" was lost and they read as a second station), the
   Milwaukee terminal "NORTH SHORE MILWAUKEE TERMINAL".
+- **Phones.** The pad's horn and bell now stand on the right, over the emergency brake (bell highest), and the nine
+  small buttons have come down into the bottom left corner in their place; the High-vis HUD is scaled to clear the
+  highest button under it (the bell on a phone), and the timetable card stands clear of every button on the right.
+- **A free run has a card too.** The card belonged only to a scheduled run, and a phone's menu starts with a free run
+  chosen (so that Start works at once): the pad's card button showed nothing. A free run's card lists its stations in
+  the order it reaches them, how far ahead each lies, and where the train has stopped; it follows the run back when the
+  train changes ends at the end of a run, and starts again with R.
 - Tools: `build/shot` takes SPOTW (views placed by map coordinates, for places beyond the end of the track) and
   SKYGROUND (each landmark's ground, slope and nearness to the track, and scene buildings running into it).

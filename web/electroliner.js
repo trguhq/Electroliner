@@ -467,7 +467,7 @@ const VQ = '?v=' + (new URL(document.currentScript.src).searchParams.get('v') ||
     if (wasm.el_consist) wasm.el_consist(menu.kind.cars(menu.train && menu.train.tr));      // other trains keep their service on scheduled runs; a free run has the line to itself
     wasm.el_configure(menu.from, menu.to, t.y, t.doy, t.seconds, t.zone.dst); if (resetLook) resetLook();
     const cfg = [menu.from, menu.to, t.y, t.doy, t.seconds, t.zone.dst];
-    run = { date: t.date, seconds: t.seconds, cfg, sched: menu.train ? { no: menu.train.tr.no, what: menu.kind.id === 'electroliner' ? 'Electroliner' : menu.train.tr.kind[0].toUpperCase() + menu.train.tr.kind.slice(1), stops: menu.train.stops.map((st) => ({ ...st, at: null })) } : null };
+    run = { date: t.date, seconds: t.seconds, cfg, free: menu.train ? null : freeCard(cfg), sched: menu.train ? { no: menu.train.tr.no, what: menu.kind.id === 'electroliner' ? 'Electroliner' : menu.train.tr.kind[0].toUpperCase() + menu.train.tr.kind.slice(1), stops: menu.train.stops.map((st) => ({ ...st, at: null })) } : null };
     if (run.sched) { run.sched.stops[0].at = -1; run.sched.tick = 0; }      // starts from here
     openMenu(false);
   };
@@ -620,6 +620,7 @@ const VQ = '?v=' + (new URL(document.currentScript.src).searchParams.get('v') ||
     if (e.code === 'KeyR' && run && run.sched) {       // a scheduled run starts again from its own time
       wasm.el_configure(...run.cfg); if (resetLook) resetLook(); run.sched.stops.forEach((st, k) => { st.at = k ? null : -1; }); return;
     }
+    if (e.code === 'KeyR' && run && run.free && !e.repeat) run.free = freeCard(run.cfg);      // (and the simulator starts the free run again)
     const k = KEYS[e.code]; if (k) { if (!e.repeat) wasm.el_key(k, 1); e.preventDefault(); }
   });
   addEventListener('keyup', (e) => { const k = KEYS[e.code]; if (k) wasm.el_key(k, 0); });
@@ -791,11 +792,12 @@ const VQ = '?v=' + (new URL(document.currentScript.src).searchParams.get('v') ||
       $('hvlmt').style.color = over ? '#ff5a3c' : '';
     }
     // on a phone or tablet the panel is scaled to stand clear above the pad's buttons: on a tablet (upper left) above the
-    // buttons on the left, the highest of which stand 192 px off the foot and are 44 px tall; on a phone (upper right)
-    // above the power button. From .8 on a tablet and .6 on a phone down to .4 at the least.
+    // buttons on the left; on a phone (upper right) above those on the right, the bell the highest of them since the horn
+    // and bell moved over (0.2.40). From .8 on a tablet and .6 on a phone down to .4 at the least.
     if (document.body.classList.contains('touch')) {
-      const phone = document.body.classList.contains('phone'), stageH = $('stage').clientHeight || innerHeight, go = document.querySelector('#pad .go');
-      const below = phone && go && go.offsetParent !== null ? stageTop(go) : stageH - 192 - 44;
+      const phone = document.body.classList.contains('phone'), stageH = $('stage').clientHeight || innerHeight, stageW = $('stage').clientWidth || innerWidth;
+      const tops = [...document.querySelectorAll('#pad button')].filter((b) => b.offsetParent !== null && (stageLeft(b) > stageW / 2) === phone).map(stageTop);
+      const below = tops.length ? Math.min(...tops) : stageH - 192 - 44;
       const s = Math.max(0.4, Math.min(phone ? 0.6 : 0.8, (below - 16) / Math.max(1, hv.offsetHeight)));
       hv.style.transform = 'scale(' + s.toFixed(3) + ')';
     } else hv.style.transform = '';
@@ -817,7 +819,8 @@ const VQ = '?v=' + (new URL(document.currentScript.src).searchParams.get('v') ||
     const phoneHv = hv && document.body.classList.contains('phone');
     if (go && go.offsetParent !== null && (limit - top < 120 || phoneHv)) {
       const hud = $('hud');
-      right = Math.max(edge, stageW - stageLeft(go) + 8, phoneHv ? edge + hv.offsetWidth * scaleOf(hv) + 8 : 0);
+      const leftmost = Math.min(...[...document.querySelectorAll('#pad .go, #pad .emg, #pad [data-key="KeyH"], #padbell')].filter((b) => b.offsetParent !== null).map(stageLeft));
+      right = Math.max(edge, stageW - leftmost + 8, phoneHv ? edge + hv.offsetWidth * scaleOf(hv) + 8 : 0);
       limit = stageH - 8 - hud.offsetHeight * scaleOf(hud) - 8;
     }
     sheet.style.right = right !== edge ? right + 'px' : '';
@@ -826,6 +829,13 @@ const VQ = '?v=' + (new URL(document.currentScript.src).searchParams.get('v') ||
     list.style.maxHeight = Math.max(60, Math.floor((limit - top) / scaleOf(sheet) - pad)) + 'px';
   };
   const CAMS = ['cab', 'behind', 'lineside', 'front', 'broadside', 'overhead', 'front seat', 'tavern-lounge'];
+  // A free run has no timetable, but its card too: the run's stations in the order it reaches them, how far ahead each
+  // lies, and where it stopped (a phone's menu starts with a free run, and the pad's card button showed nothing)
+  function freeCard(cfg) {
+    const a = cfg[0], b = cfg[1], d = b >= a ? 1 : -1, stops = [];
+    for (let i = a; d > 0 ? i <= b : i >= b; i += d) if (STATIONS[i] && ST[i]) stops.push({ i, name: STATIONS[i], s: ST[i].s, stopped: false });
+    return { dir: d, stops, tick: 0, html: '', what: menu.kind ? menu.kind.name : '' };
+  }
   const hud = () => {
     views(); const h = f32.subarray(wasm.el_hud() >> 2, (wasm.el_hud() >> 2) + 26);       // HUD_COUNT (src/sim.h)
     const mph = Math.abs(h[0]) / 0.44704, lim = h[18] / 0.44704;
@@ -867,15 +877,15 @@ const VQ = '?v=' + (new URL(document.currentScript.src).searchParams.get('v') ||
           $('next').textContent = 'run complete — changing ends in ' + Math.max(0, Math.ceil(wait)) + ' s for ' + STATIONS[back[1]];
           if (wait <= 0) {
             run.cfg = [back[0], back[1], run.cfg[2], run.cfg[3], h[13], run.cfg[5]];
-            wasm.el_configure(...run.cfg); if (resetLook) resetLook(); menu.from = back[0]; menu.to = back[1]; menu.train = null; $('sched').value = -1; run.sched = null; run.turn = 0;
+            wasm.el_configure(...run.cfg); if (resetLook) resetLook(); menu.from = back[0]; menu.to = back[1]; menu.train = null; $('sched').value = -1; run.sched = null; run.free = freeCard(run.cfg); run.turn = 0;
             look.yaw = look.pitch = 0;
           }
         }
       } else if (run) run.turn = 0;
     }
-    const sh = run && run.sched;
-    $('sheet').classList.toggle('hidden', !sh || menu.open || !card.open);
-    $('sheettab').classList.toggle('hidden', !sh || menu.open || card.open); $('padcard').classList.toggle('lit', !!sh && card.open);
+    const sh = run && run.sched, fr = run && !run.sched && run.free, any = !!(sh || fr);
+    $('sheet').classList.toggle('hidden', !any || menu.open || !card.open);
+    $('sheettab').classList.toggle('hidden', !any || menu.open || card.open); $('padcard').classList.toggle('lit', any && card.open);
     hvPanel(h, over); stopAreas();
     if (sh) {
       const now = h[13], mmss = (d) => { d = Math.abs(Math.round(d)); return Math.floor(d / 60) + ':' + String(d % 60).padStart(2, '0'); };
@@ -891,6 +901,19 @@ const VQ = '?v=' + (new URL(document.currentScript.src).searchParams.get('v') ||
         return `<div class="r"><span>${st.name}</span><span>${clock12(st.t).replace(' a.m.', 'a').replace(' p.m.', 'p')}</span><span class="${cls}">${note}</span></div>`;
       }).join('');
       if (++sh.tick % 10 === 1 || !sh.html) { sh.html = '<div class="co">' + (sh.what === 'Evanston Express' ? 'Chicago Transit Authority' : 'Chicago North Shore and Milwaukee Ry. Co.') + '</div><div class="t">Train No. ' + sh.no + ' — ' + (sh.what || 'Electroliner') + '</div><div class="h"><span>STATION</span><span>DUE</span><span>ACTUAL</span></div>' + rows + '<div class="f">' + (sh.what === 'Evanston Express' ? 'North-South service, Aug. 1, 1949' : 'Timetable G-54') + ' · ' + (run ? longDate(run.date) : '') + '</div>'; $('sheetbody').innerHTML = sh.html; }
+    }
+    if (fr) {
+      if (h[10]) { const st = fr.stops.find((x) => x.i === h[10] - 1); if (st) st.stopped = true; }
+      if (++fr.tick % 10 === 1 || !fr.html) {
+        const rows = fr.stops.map((st) => {
+          const ahead = (st.s - h[1]) * fr.dir; let note = (Math.max(0, ahead) / 1609.344).toFixed(2) + ' mi', cls = 'dim';
+          if (h[10] && st.i === h[10] - 1) { note = 'here'; cls = 'ok'; } else if (st.stopped) { note = 'stopped'; cls = 'ok'; } else if (ahead < -30) note = 'passed';
+          return `<div class="r"><span>${st.name}</span><span></span><span class="${cls}">${note}</span></div>`;
+        }).join('');
+        fr.html = '<div class="co">' + (fr.what === 'CTA Evanston Express' ? 'Chicago Transit Authority' : 'Chicago North Shore and Milwaukee Ry. Co.') + '</div><div class="t">Free run — ' + (fr.what || 'Electroliner') +
+          '</div><div class="h"><span>STATION</span><span></span><span>AHEAD</span></div>' + rows + '<div class="f">No timetable · ' + (run ? longDate(run.date) : '') + '</div>';
+        $('sheetbody').innerHTML = fr.html;
+      }
     }
     $('cam').textContent = CAMS[h[7] | 0] + ' · ' + (h[6] | 0) + ' sections';
     rmap.s = h[1]; rmap.from = menu.from >= 0 ? menu.from : 0; rmap.to = h[12] - 1;
