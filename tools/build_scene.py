@@ -154,6 +154,29 @@ def inside(poly, pts):
         cross_ = ((z0 > pts[:, 1]) != (z1 > pts[:, 1])) & (pts[:, 0] < x0 + (pts[:, 1] - z0) * (x1 - x0) / (z1 - z0))
         out ^= cross_
     return out
+# The lake's edge of June 1950 from Hollywood Avenue to the fill at Foster Avenue (src/shore1950.h; the simulator lays the
+# beach and the lake of 1950 there, src/route.cpp): east of the edge of the land of 1950 lay the beach and the lake, filled
+# for Lake Shore Drive from 1951. Nothing of today's that stands there goes into the scene: its roads and paths (the Drive,
+# its ramps, Bryn Mawr Avenue east of Sheridan Road, the Lakefront Trail), buildings, trees, lots and fields.
+def _shore50_poly():
+    src_ = open(os.path.join(ROOT, 'src/shore1950.h')).read()
+    num_ = lambda n_: float(_re.search(r'\b%s = (-?[\d.]+)' % n_, src_).group(1))
+    tab_ = src_[src_.index('SHORE50[][3] = {'):]; tab_ = tab_[:tab_.index('};')]
+    rows_ = [tuple(float(v_) for v_ in m_.groups()) for m_ in _re.finditer(r'\{(-?[\d.]+), (-?[\d.]+), (-?[\d.]+)\}', tab_)]
+    c_, s_ = num_('SHORE50_COS'), num_('SHORE50_SIN'); v0_, v1_ = num_('SHORE50_V0'), num_('SHORE50_V1'); east_ = num_('SHORE50_EAST')
+    fv_, fu_, fk_ = num_('SHORE50_FILL_V'), num_('SHORE50_FILL_U'), num_('SHORE50_FILL_K')
+    o_ = np.array(proj(41.979, -87.6544))          # the frame's origin, the Edgewater Beach Hotel's record point (data/demolished.json)
+    land_ = [(r_[1], r_[0]) for r_ in rows_ if v0_ <= r_[0] <= v1_]
+    uv_ = land_ + [(fu_ - fk_ * (v1_ - fv_), v1_), (fu_, fv_), (east_, fv_), (east_, v0_)]
+    return np.array([[o_[0] + u_ * c_ + v_ * s_, o_[1] - u_ * s_ + v_ * c_] for u_, v_ in uv_])
+SHORE50_XZ = _shore50_poly()
+_s50_lo, _s50_hi = SHORE50_XZ.min(0), SHORE50_XZ.max(0)
+def on_shore50(pts):
+    """is each (x, z) on the beach or the lake of 1950 from Hollywood Avenue to Foster Avenue (land made since 1950)"""
+    pts = np.asarray(pts, float).reshape(-1, 2); out = np.zeros(len(pts), bool)
+    sel_ = (pts[:, 0] >= _s50_lo[0]) & (pts[:, 0] <= _s50_hi[0]) & (pts[:, 1] >= _s50_lo[1]) & (pts[:, 1] <= _s50_hi[1])
+    if sel_.any(): out[sel_] = inside(SHORE50_XZ, pts[sel_])
+    return out
 for w in ways.values():
     t = w['tags']
     kind = 0 if t.get('landuse') == 'cemetery' else 1 if t.get('leisure') == 'park' else None
@@ -327,6 +350,7 @@ for w in ways.values():
     for p in pieces:
         ps, pd = locate(p.mean(0))
         if pd[0] > ROAD_REACH + 100 and not in_strip(p).any(): continue
+        if on_shore50(p.mean(0))[0]: continue                                  # on the lake or the beach of 1950
         # A road lying along our track (not across it) north of Howard and short of the Milwaukee
         # streets was laid on the roadbed after the line closed (30th Avenue, Kenosha): left out.
         # (and beyond a line's 'L', on the North Shore's own right of way north of Linden: Poplar Drive, Wilmette)
@@ -368,7 +392,7 @@ for w, _in in zip(_pw, _pin):
         run += np.linalg.norm(b - a); cur.append(b)
         if run > 120 or k_ == len(pts) - 2:
             p = np.array(cur); ps, pd = locate(p.mean(0))
-            if pd[0] < ROAD_REACH and len(p) > 1: roads.append((sec_of(ps[0]), 5, 0, 3.6 if hw in ('service', 'track') else 1.7, p))
+            if pd[0] < ROAD_REACH and len(p) > 1 and not on_shore50(p.mean(0))[0]: roads.append((sec_of(ps[0]), 5, 0, 3.6 if hw in ('service', 'track') else 1.7, p))
             cur = [b]; run = 0
 # watercourses are drawn like roads: the North Shore Channel
 for w in ways.values():
@@ -940,8 +964,9 @@ _sb_c = np.array([q_[0].mean(0) for q_ in SANBORN]) if SANBORN else np.zeros((0,
 def on_sanborn(c, area):
     return _sb_tree is not None and len(_sb_tree.query_ball_point(c, max(7.0, math.sqrt(area) / 2 + 3.0))) > 0
 rows = []; blds = []; _cand_dump = []
-for w, c, s, d, onr in zip(cands, cen, bs, bd, brail):
-    if d > reach_of(c, s) or onr or on_landmark(c): continue
+_s50b = on_shore50(np.array(cen)) if len(cen) else np.zeros(0, bool)
+for w, c, s, d, onr, s50_ in zip(cands, cen, bs, bd, brail, _s50b):
+    if d > reach_of(c, s) or onr or on_landmark(c) or s50_: continue
     if overlaps_landmark(w['xz'][:-1]): _n_overlap += 1; continue
     t = w['tags']; bt = t['building']
     p = simplify(w['xz'][:-1])
@@ -1117,7 +1142,7 @@ _SV_YEAR = {'cook1938': 1938, 'lake1946': 1946, 'kenosha1937': 1937, 'mke1951': 
 for i_, b_ in enumerate(RECON['buildings'] + RECON_CHI):
     p = np.array([proj(*v) for v in b_['poly']]); c = p.mean(0); s_, d_ = locate(c); s_, d_ = float(s_[0]), float(d_[0])
     edge_ = np.vstack([p + (np.roll(p, -1, axis=0) - p) * t_ for t_ in (0, 0.25, 0.5, 0.75)])
-    if d_ > reach_of(c, s_) or on_landmark(c) or overlaps_landmark(p) or on_railway(edge_, 7.5).any() or on_other_track(edge_).any() or _in_water(c): continue
+    if d_ > reach_of(c, s_) or on_landmark(c) or overlaps_landmark(p) or on_railway(edge_, 7.5).any() or on_other_track(edge_).any() or _in_water(c) or on_shore50(c)[0]: continue
     typ = {'store': STORE, 'flat': FLAT, 'office': STORE, 'loft': STORE, 'apartment': APARTMENT, 'industrial': INDUSTRIAL, 'garage': GARAGE, 'civic': CIVIC}.get(b_['type'], HOUSE); lat, lon = unproj(c[0], c[1]); _nrec += 1
     rows.append((-(i_ + 1), '%.6f' % lat, '%.6f' % lon, '', '', TYPE_NAMES[typ], b_['levels'], int(poly_area(p)), 1,
                  'stand-in: ground cleared for a freeway, built up on the 1951 air photograph' if i_ < len(RECON['buildings']) else
@@ -1288,6 +1313,7 @@ if school_polys:
         p = w['xz'][:-1] if np.linalg.norm(w['xz'][0] - w['xz'][-1]) < 0.5 else w['xz']
         c_ = p.mean(0)
         if sv.dist(c_)[0] > 160 and not any(inside(q_, c_)[0] for q_ in school_polys): continue
+        if on_shore50(c_)[0]: continue
         if t['leisure'] == 'track':
             ring = np.vstack([p, p[:1]])
             for k_ in range(0, len(ring) - 1, 12):
@@ -1470,6 +1496,9 @@ print('trees left off the 1950 yards and the tracks: %d' % (_n0 - len(trees)))
 if trees:
     _tw = _wet(np.array([[t_[1], t_[2]] for t_ in trees])); trees = [t_ for t_, w_ in zip(trees, _tw) if not w_]
     print('trees left out of the water: %d' % int(_tw.sum()))
+if trees:                                  # nor on the beach or the lake of 1950 at Edgewater
+    _ts = on_shore50(np.array([[t_[1], t_[2]] for t_ in trees])); trees = [t_ for t_, w_ in zip(trees, _ts) if not w_]
+    print('trees left off the shore of 1950 at Edgewater: %d' % int(_ts.sum()))
 if trees and GROUNDS:
     _tg = in_grounds(np.array([[t_[1], t_[2]] for t_ in trees])); trees = [t_ for t_, g_ in zip(trees, _tg) if not g_]
     _bg = in_grounds(np.array([b_[7].mean(0) for b_ in blds])); blds = [b_ for b_, g_ in zip(blds, _bg) if not g_]
@@ -1550,7 +1579,7 @@ for b in blds:
         if len(near) and (np.sqrt(((g[:, None, :] - near[None, :, :]) ** 2).sum(-1)) < nw[None, :]).any(): continue
         if len(taken) and (((g[:, None, :] - taken[None, -4000:, :]) ** 2).sum(-1).min(1) < 3.0 ** 2).any(): continue      # (lots are made in order along the line: only the latest can be near)
         ls, ld = locate(g)
-        if ld.min() < 16 or on_railway(g, 10.0).any(): continue
+        if ld.min() < 16 or on_railway(g, 10.0).any() or on_shore50(g).any(): continue
         taken = np.vstack([taken, g])
         lots.append((sec_of(locate(c)[0][0]), c[0], c[1], ax[0], ax[1], length / 2, depth / 2, int(length / 2.9 * rng.uniform(0.2, 0.6)), int(rng.integers(0, 256))))
         break

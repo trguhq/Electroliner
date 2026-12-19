@@ -3476,7 +3476,8 @@ Both are modelled as they stood in June 1950 by `src/edgewater_nash.cpp`. **Nash
 model kind `nash`; its record in `data/prominent_wis.json` has its `"model"`, its `"grounds"` and tiers for the blocks of
 1950): triangles close to 35,900, far off 1,310. **The Edgewater Beach Hotel** (`edgewater`, model kind `edgewater`; its
 record in `data/demolished.json` has its `"model"`, tiers for its buildings and gardens and `"grounds"` for its lawns and
-its beach): triangles close to 40,900, far off 1,790, the beach and the lake of 1950 among them.
+its lawns): triangles close to 38,900, far off 1,600. Its beach and the lake in front of it are the world's own ground of
+1950 (the last section below).
 
 - **Nash Motors' main plant** (the Thomas B. Jeffery Company's from 1902; Nash Motors' from 1916; Nash-Kelvinator from
   1937), 52nd to 60th Street, the North Shore's double track running through it for half a mile. Sources:
@@ -3571,14 +3572,7 @@ its beach): triangles close to 40,900, far off 1,790, the beach and the lake of 
   - **Not drawn**: the giant neon sign on the roof (the record's "big rooftop EDGEWATER BEACH HOTEL sign"): it went up in
     April-May 1956. The painted lettering on one wing's roof on the aerial of about 1951 (seen from the north it reads
     upside down, as an air marker's letters do; illegible, perhaps "LOOP ... MILES") is not drawn either.
-  - **The beach and the lake**: the Drive's extension past the hotel was built on fill from 1951 (Wikipedia: 1951-54; the
-    Drive reached Bryn Mawr Avenue and, in 1957, Hollywood Avenue); in June 1950 the beach of the 1938 photograph is
-    ASSUMED. (The EHS puts the beach's closing in 1950, as an estimate; the convention's plan of September 1950 still
-    draws the Beach Walk on the shore.) The scene's ground there is today's, the fill's, and its lake starts at today's shore 200-350 m
-    further out, so the model lays the beach and the lake over the ground's own 25 m triangles (`world_ground`), 0.2 m
-    above them, from Hollywood Avenue to the edge of the 1933 fill at Foster Avenue: seen from above the lake is flat and
-    meets the scene's lake at today's shore, but it rises with today's ground, up to 3 m over the Drive's embankment
-    (seen only from the beach itself). Far off the same over squares of 100 m.
+  - **The beach and the lake** in front of the hotel are the world's ground of June 1950: see the next section.
   - Placed (ESTIMATED, the street grid's frame, 1.2 degrees off the route's): the record's point is in the garden between
     the buildings; the cross's centre 1.5 m west and 69.5 m north of it; the tower building's south face on Berwyn
     Avenue (OpenStreetMap: Berwyn east of Sheridan Road 46 m south of the point; Sheridan Road's centre line 55 m west).
@@ -3596,8 +3590,50 @@ its beach): triangles close to 40,900, far off 1,790, the beach and the lake of 
     211426694) and Edgewater Plaza (210391883, 210391903) on the hotel's grounds are dropped by their years already. The
     `"grounds"` (the lawns, gardens and courts east of a strip along Sheridan Road, and the beach and the lake, from the
     Apartments' south side to Berwyn Avenue) clear today's trees there: some stand on the courts and on the beach now.
-    Today's roads and paths on the fill (the Drive and its ramps, Bryn Mawr Avenue east of Sheridan Road, the Lakefront
-    Trail and the access paths, service roads) lie on the beach and the lake of 1950: the scene drops roads on land
-    made since 1950 only round Grant Park, and a piece of the Drive near Hollywood Avenue shows on the lake (a car stands
-    on a service road on the beach north of the Apartments). The previews were rendered with the photo survey's
-    stand-ins hidden.
+    Today's roads, paths, buildings, trees, lots and fields on the fill go too (next section). The previews were rendered
+    with the photo survey's stand-ins hidden.
+
+## The lake shore of June 1950 at Edgewater (not yet published)
+
+From Hollywood Avenue to the fill at Foster Avenue (about a mile) the lake's edge of today is the fill for Lake Shore Drive's
+extension north of Foster, made after June 1950; in 1950 the lake came up to a beach in front of the Edgewater Beach Hotel,
+its Apartments and the houses north of them. The world now lays that shore instead of today's.
+
+- **Source**: the Cook County air photograph of 1938-39 (the Illinois State Geological Survey's mosaic, `cook1938` in
+  `tools/air_photos.py`), read in the Edgewater Beach Hotel model's frame (u east along the street grid, 1.2 degrees north of
+  true east; v south; from the hotel's record point): at every 20-40 m of v the edge of the land (lawns and trees) and the
+  water's edge (where the bright sand gives way to the water), traced by the photograph's brightness across the beach and
+  checked by eye (`src/shore1950.h`, `SHORE50`). The beach is some 20 m wide by the Edgewater Beach Apartments, widening
+  southward to about 150 m in front of the hotel and 170 m by the fill at Foster Avenue (the sand gathered against that
+  fill, made in 1933). The fill of 1933 itself, south of v = 137 and east of a line running back south-west from u = 440,
+  stays; the lake reached into a pocket between it and the beach. ESTIMATED: the lines to about 5 m (the photograph's
+  0.6 m pixels, a shore that moves with the waves); the fill's edge to about 20-30 m.
+- **Whether the fill had begun by June 1950**: ASSUMED not. Wikipedia (the hotel) dates the extension's fill 1951-54, and
+  Lake Shore Drive's article has the Drive "extended — first briefly to Bryn Mawr ... and then in 1957 to Hollywood Avenue";
+  the Edgewater Historical Society's chronology puts the "closing of beach prior to land fill for the drive" in 1950, but
+  marks the date an estimate; chicagology captions its aerial of the fill under way "1950" (the leaves are out: summer
+  1950 or 1951). The convention's plan of September 1950 still draws the hotel's Beach Walk on the shore. So in June 1950
+  the beach of 1938-39 is ASSUMED, its width then unknown (it may have grown).
+- **How it is laid** (`src/route.cpp`, `src/route.h`, `src/world.cpp`): the route's ground data is not changed. The wide
+  grid's nodes within the shore's box are made 1950's as they are read (`grid_at` calls `shore1950_node`): east of the edge
+  of the land, the beach; east of the water's edge, the lake's bed. The beach [ASSUMED profile]: from the water's edge, level
+  with the lake's surface as the world draws it, up 1 in 20 to a berm 1.2 m over the water, level across the beach's
+  middle, then up to today's ground at the edge of the land (more steeply where the beach is narrow). The bed falls 1 in 20
+  from the water's edge to the depth the world lays the lake's bed at elsewhere, so that the water's edge falls just on the
+  traced line, not on the grid's 25 m squares; the fill of 1933 meets the water with a bank of 1 in 5 [ASSUMED] for the
+  same reason. Within the shore the lake is what lies below the drawn surface (elsewhere, below LAKE_LEVEL); the beach is
+  coloured sand, wet and darker at the water's edge. Everything that stands on the ground follows it (`world_ground` reads
+  the same nodes). Beyond the stretch's ends the shore of 1950 goes over into today's: over 160 m north of v = -1060
+  (Hollywood Avenue, where today's shore comes back to 1950's), over 60 m south of v = 220 (the beach by the fill).
+- **The far ground** (`src/sim.cpp`, `build_far_ground`): the far lake's shore is a rough line, good to a few hundred metres,
+  that runs 600-700 m east of the hotel and lies under the near ground there; it is left as it is.
+- **What goes** (`tools/build_scene.py`, `on_shore50`, from the same table): roads and paths whose pieces lie east of the
+  edge of the land of 1950 (the Drive and its ramps are not drawn as roads anyway; Bryn Mawr Avenue east of Sheridan Road,
+  OSM 51761770, 90700105, 1002631538; the Lakefront Trail and the access paths of Berwyn, Bryn Mawr, Hollywood and Foster
+  Avenues; service drives 211424573, 1007421427; footways and steps), today's buildings there (the Kathy Osterman Beach
+  House 211424761 and comfort station 210392456, the Hollywood Avenue breakwater light 950111567, the beach cafe
+  1202940582 and 1202940583, a garage 1007421428; Horizon House 210390908 goes by its year already), stand-ins, trees, lots
+  and fields. The Foster Beach House (210392211) stands on the fill of 1933 and stays. Until the scene is built again what
+  stands on the fill sinks with the ground: a road there runs along the lake's bed under the water or across the beach (a
+  piece of Bryn Mawr Avenue east of Sheridan Road shows on the sand), and trees in the blend at Hollywood Avenue stand on
+  today's ground there.

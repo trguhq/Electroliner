@@ -5,8 +5,8 @@
 //    No. 2 of 1924 along Berwyn Avenue, its middle sixteen storeys and its centre nineteen under a crown; between them the
 //    Passaggio, the East and West Lounges and the shops on Sheridan Road; the Marine Dining Room and its porch facing the
 //    lake, the Beach Walk's marble dance floor and band shell on the shore, the walk along the top of the beach with its
-//    strings of lights, the pier, the tennis courts in the gardens; and the wide beach and the lake of June 1950, before the
-//    fill for Lake Shore Drive (from 1951), laid over today's ground from Hollywood Avenue to the fill at Foster Avenue. From
+//    strings of lights, the pier, the tennis courts in the gardens. The beach and the lake in front of it are the world's own
+//    ground (the shore of June 1950, before the fill for Lake Shore Drive: src/shore1950.h, src/route.cpp). From
 //    the main floor plan printed for a convention held there in September 1950, the 1924 building's floor plans, the air
 //    photograph of 1938-39, photographs of 1924-1950s and colour postcards (docs/DATA.md). Its giant neon sign on the roof
 //    went up only in 1956, so it is not here.
@@ -20,12 +20,12 @@
 // Close to, every window, sawtooth and stack; far off the masses only (a phone keeps every landmark's far mesh). Detail is
 // geometry and vertex colour only. After dark rooms and shops light one by one (an opaque vertex's alpha is a lamp's
 // threshold, gfx.h), the hotel's crown and cupola are floodlit red and yellow and the Beach Walk's, the walk's and the
-// pier's lamps burn. The hotel's beach and lake lie on the ground's own triangles (world_ground), so they follow today's
-// ground wherever the line's ground is mapped; where it is not, they are left out.
+// pier's lamps burn.
 #include "skyline.h"
 #include "lettering.h"
 #include "world.h"
 #include "line.h"
+#include "shore1950.h"
 
 namespace {
 const V3 UP = {0, 1, 0};
@@ -34,7 +34,7 @@ double FY = -3;                 // the footings' depth (below the ground at the 
 bool CLOSE = true;              // close to: every window, tooth and stack; far off: the masses
 int SEED = 1;
 double WX = 0, WZ = 0, WG = 0;  // where the mesh's origin (the landmark's anchor) stands in the world, and the ground's height there
-bool HAVEG = false;             // whether the line's ground is mapped there (the hotel's beach is laid over it)
+bool HAVEG = false;             // whether the line's ground is mapped there (the hotel's walks, courts and pier stand on it)
 // the ground's height at (u, v) of the frame over the ground at the anchor (0 where the ground is not mapped)
 double gy(double u, double v) {
     if (!HAVEG) return 0;
@@ -399,135 +399,6 @@ void e_block(MeshBuilder& mb, const P2* p, int n, const Storey* st, int ns, doub
     }
     lid(mb, p, n, top + (eave ? 0.72 : 0.6), EROOF);
 }
-// ---- the beach and the lake of June 1950 ----
-// Lake Shore Drive was carried north past the hotel on fill from 1951: in June 1950 the hotel still had the wide beach that
-// the fill to Foster Avenue (1933) had gathered, and the lake beyond it. The scene's ground is today's, the fill's, so the
-// beach and the lake are laid over it here, from Hollywood Avenue to the fill at Foster Avenue and out to today's shore: the
-// edge of the land (lawns and trees) and the water's edge as the Cook County air photograph of 1938-39 shows them, u at
-// each v [read off the photograph to about 5 m; June 1950's beach ASSUMED the same]
-struct Shore { double v, land, water; };
-const Shore SHORE[] = {
-    {-1060, 0, 22}, {-1000, 0, 27}, {-960, 2, 29}, {-900, 10, 28}, {-840, 13, 25}, {-800, 15, 30}, {-760, 12, 34}, {-720, 17, 37},
-    {-680, 15, 39}, {-640, 21, 45}, {-600, 27, 49}, {-560, 37, 58}, {-520, 40, 62}, {-480, 38, 67}, {-440, 37, 69}, {-400, 36, 79},
-    {-360, 35, 82}, {-320, 36, 91}, {-300, 38, 100}, {-260, 37, 120}, {-220, 38, 131}, {-180, 41, 151}, {-140, 45, 167},
-    {-100, 49, 174}, {-80, 53, 186}, {-60, 55, 192}, {-40, 62, 207}, {-20, 70, 217}, {0, 77, 229}, {20, 90, 241}, {40, 102, 251},
-    {60, 115, 255}, {80, 127, 260}, {120, 145, 280}, {160, 165, 305}, {200, 185, 345}, {220, 190, 360}};
-const int NSHORE = (int)(sizeof(SHORE) / sizeof(SHORE[0]));
-const double SHORE_N = -1060, SHORE_S = 220;            // the stretch laid: Hollywood Avenue to the fill at Foster Avenue
-// The fill of 1933 at Foster Avenue (land in 1950, and today): its north edge at v = 137 east of u = 440, its west edge running
-// back from there to the south-west; the lake lay north and west of it [the 1938 photograph]
-const double FILL_V = 137, FILL_U = 440, FILL_K = 0.64;
-void shore_at(double v, double& land, double& water) {
-    int i = 0;
-    while (i + 2 < NSHORE && SHORE[i + 1].v < v) i++;
-    const Shore &a = SHORE[i], &b = SHORE[i + 1]; const double t = m_clamp((v - a.v) / (b.v - a.v), 0, 1);
-    land = a.land + (b.land - a.land) * t; water = a.water + (b.water - a.water) * t;
-}
-const Col SAND = K(0.85, 0.79, 0.64), WET_SAND = K(0.70, 0.64, 0.51), FOAM = K(0.86, 0.88, 0.86), LAKE = rgb(0.17, 0.31, 0.40);   // (the scene's water)
-struct WP { double x, z, u, v; };                       // a point of the beach: the world's x and z, the frame's u and v
-// the part of a convex polygon where a u + b v + c >= 0
-int keep(const WP* p, int n, double a, double b, double c, WP* out) {
-    int m = 0;
-    for (int i = 0; i < n; i++) {
-        const WP &s = p[i], &e = p[(i + 1) % n]; const double fs = a * s.u + b * s.v + c, fe = a * e.u + b * e.v + c;
-        if (fs >= 0) out[m++] = s;
-        if ((fs >= 0) != (fe >= 0)) { const double t = fs / (fs - fe); out[m++] = WP{s.x + (e.x - s.x) * t, s.z + (e.z - s.z) * t, s.u + (e.u - s.u) * t, s.v + (e.v - s.v) * t}; }
-    }
-    return m;
-}
-// One triangle of the ground (world x, z and its height at three corners): the beach and the lake over it, cut along the edge
-// of the land, the wet sand, the water's edge and the foam (each straight across the triangle), `lift` over it
-void shore_tri(MeshBuilder& mb, const double* X, const double* Z, const double* Y, double lift) {
-    WP p[16], q[16], r[16]; double vmin = 1e9, vmax = -1e9;
-    for (int k = 0; k < 3; k++) {
-        const double dx = X[k] - (WX + C.x), dz = Z[k] - (WZ + C.z);
-        p[k] = WP{X[k], Z[k], dx * E.x + dz * E.z, dx * S.x + dz * S.z};
-        vmin = m_min(vmin, p[k].v); vmax = m_max(vmax, p[k].v);
-    }
-    if (vmax < SHORE_N || vmin > SHORE_S) return;
-    int n = keep(p, 3, 0, 1, -SHORE_N, q); n = keep(q, n, 0, -1, SHORE_S, p);
-    if (n < 3) return;
-    double l0, w0, l1, w1; shore_at(vmin, l0, w0); shore_at(vmax, l1, w1);
-    const double dv = m_max(vmax - vmin, 1e-6), kl = (l1 - l0) / dv, kw = (w1 - w0) / dv;
-    // the lines u = base + k (v - vmin): f = u - k v - (base - k vmin)
-    const double d = (Z[1] - Z[2]) * (X[0] - X[2]) + (X[2] - X[1]) * (Z[0] - Z[2]);
-    auto height = [&](const WP& w, bool water) {
-        const double a = ((Z[1] - Z[2]) * (w.x - X[2]) + (X[2] - X[1]) * (w.z - Z[2])) / d, b = ((Z[2] - Z[0]) * (w.x - X[2]) + (X[0] - X[2]) * (w.z - Z[2])) / d;
-        double y = a * Y[0] + b * Y[1] + (1 - a - b) * Y[2];
-        if (water) y = m_max(y, LAKE_SURFACE + 0.05);
-        return y - WG + lift;
-    };
-    auto emit = [&](const WP* s, int m, Col c, bool water) {
-        if (m < 3) return;
-        const u32 i0 = mb.vert(V3{s[0].x - WX, height(s[0], water), s[0].z - WZ}, UP, c);
-        for (int i = 1; i < m; i++) mb.vert(V3{s[i].x - WX, height(s[i], water), s[i].z - WZ}, UP, c);
-        for (int i = 1; i + 1 < m; i++) mb.tri(i0, i0 + (u32)i, i0 + (u32)i + 1);
-    };
-    // bands east of the land, each from its west line to the next one's: the dry sand, from 5 m short of the water's edge the wet
-    // sand, from the water's edge a line of foam 1.5 m wide, the lake; far off the sand and the lake only
-    const int nbands = CLOSE ? 4 : 2;
-    const double offC[4] = {0, -5.0, 0, 1.5}, offF[2] = {0, 0};
-    const Col colC[4] = {SAND, WET_SAND, FOAM, LAKE}, colF[2] = {SAND, LAKE};
-    const double* off = CLOSE ? offC : offF; const Col* col = CLOSE ? colC : colF;
-    WP h[16], t[16];
-    for (int half = 0; half < 2; half++) {                           // north of the fill's edge, and south of it (where the lake stops at the fill)
-        const int nh = half ? keep(p, n, 0, 1, -FILL_V, h) : keep(p, n, 0, -1, FILL_V, h);
-        if (nh < 3) continue;
-        for (int band = 0; band < nbands; band++) {
-            const bool water = band >= nbands - 2 && band > 0;
-            const double b0 = band == 0 ? l0 : w0 + off[band], k0 = band == 0 ? kl : kw;
-            int m = keep(h, nh, 1, -k0, -(b0 - k0 * vmin), q);           // east of the band's west line
-            if (band + 1 < nbands) { const double b1 = w0 + off[band + 1]; m = keep(q, m, -1, kw, b1 - kw * vmin, r); }
-            else { for (int i = 0; i < m; i++) r[i] = q[i]; }
-            if (half && water) { m = keep(r, m, -1, -FILL_K, FILL_U + FILL_K * FILL_V, t); emit(t, m, col[band], water); }
-            else emit(r, m, col[band], water);
-        }
-    }
-}
-// The beach and the lake over the ground's own triangles (25 m squares cut on the same diagonal), so that they lie on it
-// everywhere; far off over squares four times as large, raised clear of the ground's rises within them
-void lake1950(MeshBuilder& mb) {
-    if (!HAVEG) return;
-    const RouteData& rd = line_route();
-    const int st = CLOSE ? 1 : 4;
-    double x0 = 1e18, x1 = -1e18, z0 = 1e18, z1 = -1e18;
-    const double cu[4] = {-20, 560, 560, -20}, cv[4] = {SHORE_N, SHORE_N, SHORE_S, SHORE_S};
-    for (int k = 0; k < 4; k++) { const V3 q = C + E * cu[k] + S * cv[k]; x0 = m_min(x0, WX + q.x); x1 = m_max(x1, WX + q.x); z0 = m_min(z0, WZ + q.z); z1 = m_max(z1, WZ + q.z); }
-    const int i0 = (int)m_floor((x0 - rd.gx0) / rd.gstep), i1 = (int)m_floor((x1 - rd.gx0) / rd.gstep) + 1;
-    const int j0 = (int)m_floor((z0 - rd.gz0) / rd.gstep), j1 = (int)m_floor((z1 - rd.gz0) / rd.gstep) + 1;
-    for (int j = j0 - (j0 % st + st) % st; j < j1; j += st)
-        for (int i = i0 - (i0 % st + st) % st; i < i1; i += st) {
-            const double xa = rd.gx0 + i * rd.gstep, za = rd.gz0 + j * rd.gstep, sz = st * rd.gstep;
-            const double cx[4] = {xa, xa + sz, xa + sz, xa}, cz[4] = {za, za, za + sz, za + sz};
-            double cy[4]; bool ok = true, wet[4];
-            for (int k = 0; k < 4; k++) {
-                if (!world_has_ground(rd, cx[k], cz[k])) { ok = false; break; }
-                cy[k] = world_ground(rd, cx[k], cz[k]); wet[k] = cy[k] < LAKE_LEVEL;
-            }
-            if (!ok) continue;
-            // the ground's diagonal runs from the cell's first corner to its third (route.cpp's grid_height)
-            const int tri_k[2][3] = {{0, 1, 2}, {0, 2, 3}};
-            for (int h = 0; h < 2; h++) {
-                const int* t = tri_k[h];
-                if (wet[t[0]] && wet[t[1]] && wet[t[2]]) continue;    // the scene's own lake
-                const double X[3] = {cx[t[0]], cx[t[1]], cx[t[2]]}, Z[3] = {cz[t[0]], cz[t[1]], cz[t[2]]}, Y[3] = {cy[t[0]], cy[t[1]], cy[t[2]]};
-                double lift = 0.2;
-                if (st > 1) {                                          // far off: clear of the ground under the large triangle
-                    double over = 0;
-                    for (int a = 0; a <= st; a++) for (int b = 0; b <= st; b++) {
-                        const double fu = (double)a / st, fv = (double)b / st;
-                        if ((h == 0) != (fu >= fv)) continue;
-                        const double x = xa + a * rd.gstep, z = za + b * rd.gstep;
-                        const double plane = h == 0 ? cy[0] + fu * (cy[1] - cy[0]) + fv * (cy[2] - cy[1]) : cy[0] + fv * (cy[3] - cy[0]) + fu * (cy[2] - cy[3]);
-                        over = m_max(over, world_ground(rd, x, z) - plane);
-                    }
-                    lift = 0.4 + over;
-                }
-                shore_tri(mb, X, Z, Y, lift);
-            }
-        }
-}
-
 // a tower's top storey of arches (a belvedere) on a square plan, centred at (u, v), hw half its width, from y0 to y1; floodlit
 // after dark (yellow faces, red openings) as the night postcard shows the hotel's
 void belvedere(MeshBuilder& mb, double u, double v, double hw, double y0, double y1, bool lit) {
@@ -805,13 +676,13 @@ void edgewater(MeshBuilder& mb) {
         const int n = 36; const double va = -50.0, vb = -334.0;
         V3 wa[37], wb[37];
         for (int i = 0; i <= n; i++) {
-            const double v = va + (vb - va) * i / n; double l, w; shore_at(v, l, w);
+            const double v = va + (vb - va) * i / n; double l, w; shore1950_lines(v, l, w);
             wa[i] = P(l - 4.8, v, gy(l - 4.8, v) + 0.15); wb[i] = P(l - 1.2, v, gy(l - 1.2, v) + 0.15);
         }
         for (int i = 0; i < n; i++) face(mb, wa[i], wb[i], wb[i + 1], wa[i + 1], scale(ESTONE, 0.93), UP);
         V3 top[10]; int nt = 0;
         for (int i = 0; i <= n; i += 4) {                                                          // the posts, every 32 m, on its lake side
-            const double v = va + (vb - va) * i / n; double l, w; shore_at(v, l, w);
+            const double v = va + (vb - va) * i / n; double l, w; shore1950_lines(v, l, w);
             const double g = gy(l - 0.9, v);
             post(mb, l - 0.9, v, 0.12, g - 0.3, g + 3.4, EIRON);
             box(mb, l - 1.08, l - 0.72, v - 0.18, v + 0.18, g + 3.4, g + 3.75, BULB, BULB);
@@ -829,13 +700,14 @@ void edgewater(MeshBuilder& mb) {
     // ---- the pier, out from the beach into the lake, and its lamps [the air photograph of 1938 and the night postcard; ASSUMED
     // still standing in June 1950; its width and height ESTIMATED] ----
     {
-        // (its deck kept 1.5 m over the beach and the lake as they are laid here, on today's ground: so it rises with them)
+        // (its deck level, 2.1 m over the lake's surface: 0.9 m over the beach's berm where it starts)
         const P2 a{95.0, -86.0}, b{214.0, -121.5};
         const double du = b.u - a.u, dv = b.v - a.v, L = m_sqrt(du * du + dv * dv); const P2 d{du / L, dv / L}, m{-d.v, d.u};
         const double hw = 1.6; const int ns = CLOSE ? 20 : 4;
         const Col WOOD = K(0.56, 0.51, 0.44), PILE = K(0.36, 0.33, 0.29);
         auto at = [&](double s, double t) { return P2{a.u + d.u * s + m.u * t, a.v + d.v * s + m.v * t}; };
-        auto dy = [&](double s) { const P2 q = at(m_clamp(s, 0, L), 0); return gy(q.u, q.v) + 1.7; };
+        const double deckY = HAVEG ? SHORE50_SURFACE + 2.1 - WG : -1.8;
+        auto dy = [&](double) { return deckY; };
         auto deck = [&](double s0, double s1, double t0, double t1, double y0, double y1) {
             const P2 c0 = at(s0, t0), c1 = at(s1, t0), c2 = at(s1, t1), c3 = at(s0, t1);
             face(mb, P(c0.u, c0.v, y0), P(c1.u, c1.v, y1), P(c2.u, c2.v, y1), P(c3.u, c3.v, y0), WOOD, UP);
@@ -865,8 +737,6 @@ void edgewater(MeshBuilder& mb) {
             }
         }
     }
-    // ---- the beach and the lake of 1950 ----
-    lake1950(mb);
 }
 }   // namespace
 

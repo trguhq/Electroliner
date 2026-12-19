@@ -75,11 +75,24 @@ double route_ground(const RouteData& rd, double s, int k);
 // 1 on a bridge, falling to 0 over `margin` metres beyond its ends
 double route_bridge_weight(const RouteData& rd, double s, double margin);
 
+// The lake's edge of June 1950 where the fill for Lake Shore Drive has moved it since, Foster to Hollywood Avenue
+// (src/shore1950.h): within this box of the world (x0, z0, x1, z1) the wide grid's nodes are the beach and the lake's bed of
+// 1950 in place of today's fill.
+extern const double SHORE50_BOX[4];
+int shore1950_node(const RouteData& rd, double x, double z, int stored);      // a node there, decimetres above gbase
+// What the shore of 1950 makes of (x, z): 0 nothing (or not there), 1 the land behind it (today's), 2 its beach, 3 its lake;
+// *w how fully (1 along the stretch, falling to 0 beyond its ends)
+int shore1950_zone(double x, double z, double* w = nullptr);
+// the edge of the land and the water's edge at v of the shore's frame (src/shore1950.h), as u
+void shore1950_lines(double v, double& land, double& water);
 // one node of the wide grid (decimetres above gbase), clamped to what is stored
 inline int grid_at(const RouteData& rd, int i, int j) {
+    const double x = rd.gx0 + i * rd.gstep, z = rd.gz0 + j * rd.gstep;
     j = j < 0 ? 0 : j > rd.gnz - 1 ? rd.gnz - 1 : j;
     int k = i - rd.grow0[j]; k = k < 0 ? 0 : k > rd.grown[j] - 1 ? rd.grown[j] - 1 : k;
-    return rd.grid[rd.growoff[j] + k];
+    const int h = rd.grid[rd.growoff[j] + k];
+    if (x < SHORE50_BOX[0] || z < SHORE50_BOX[1] || x > SHORE50_BOX[2] || z > SHORE50_BOX[3]) return h;
+    return shore1950_node(rd, x, z, h);
 }
 // ground height from the wide grid at world (x, z)
 double grid_height(const RouteData& rd, double x, double z);

@@ -337,6 +337,11 @@ static Col grass(double h, double h2, double steep, double dry) {
     return c;
 }
 static Col bankc() { return grass(0.5, 0.5, 0.3, 0); }
+// a beach's sand, `above` metres over the lake's drawn surface: wet and darker at the water's edge and under the water
+static Col beach_sand(double h, double above) {
+    const double dry = m_clamp((above - 0.15) / 0.5, 0, 1), g = 0.94 + 0.1 * h;
+    return rgb((0.64 + 0.18 * dry) * g, (0.58 + 0.17 * dry) * g, (0.46 + 0.14 * dry) * g);
+}
 static const Col CONCRETE = {168, 163, 150, 255}, COPING = {186, 182, 170, 255};      // weathered mass concrete, warm grey
 
 // Between Chicago Avenue and Armitage the outer pair of the four tracks is drawn as side tracks
@@ -4149,11 +4154,16 @@ static void build_tile(World& w, int ti, int tj) {
             // Under water the ground is the bed, drawn below the surface and in the ground's own colour, so
             // that every bank is ground-coloured down to the water's edge. The water is a flat sheet laid
             // over it (below for the lake and all that stands at its level; build_water for mapped bodies).
-            bool lake = H(gi, gj) + rd.gbase < LAKE_LEVEL, wet = lake || in_water(x, z);
+            // On the lake's edge of 1950 (route.h: shore1950_zone) the bed rises to the water's edge where the lake is to end
+            // and the beach on from there: the lake there is all that lies below the surface as it is drawn, and the beach is sand
+            // (beyond its ends, where it goes over into today's shore, the lake there is what lies below a level going over to LAKE_LEVEL)
+            double sw; const int sz = shore1950_zone(x, z, &sw);
+            bool lake = H(gi, gj) + rd.gbase < LAKE_LEVEL + (LAKE_SURFACE + 0.02 - LAKE_LEVEL) * sw, wet = lake || in_water(x, z);
             wetNode[j * N + i] = lake;
             double steep = m_clamp((1 - n.y) * 6, 0, 1);
             Col gc = wet ? grass(hash2(gi, gj), hash2(gi / 3, gj / 3 + 9), steep, prairie(s)) : ground_colour(x, z, s, hash2(gi, gj), hash2(gi / 3, gj / 3 + 9), steep);
-            mb.vert(V3{x - t.anchor.x, lake ? m_min(H(gi, gj), LAKE_SURFACE - 1.5 - rd.gbase) : H(gi, gj), z - t.anchor.z}, n, gc);
+            if (sz >= 2 && !SE.snow) gc = blend(gc, beach_sand(hash2(gi, gj), H(gi, gj) + rd.gbase - LAKE_SURFACE), sw);
+            mb.vert(V3{x - t.anchor.x, lake ? m_min(H(gi, gj), LAKE_SURFACE + 0.02 - 1.52 * (1 - sw) - rd.gbase) : H(gi, gj), z - t.anchor.z}, n, gc);
             bool nr = false;
             if (t.near) { nr = s >= 40 && s <= end - 40 && m_abs(lat) < 55; }      // the strip stops at the ends of the line
             nearTrack[j * N + i] = nr;

@@ -1728,7 +1728,7 @@
    "shape": "the 1916 building a forked cross of four wings at 45 degrees round the lobby; the 1924 building (Unit No. 2) a slab along Berwyn Avenue with forked ends and a centre bay on both faces; between them the Passaggio and the East and West Lounges; the Marine Dining Room in the angle facing the lake; the Beach Walk along the shore",
    "note": "From the main floor plan printed for Lambda Chi Alpha's General Assembly at the hotel, 3-6 September 1950, and the 1924 building's floor plans (Edgewater Historical Society), set on Berwyn Avenue and Sheridan Road (OpenStreetMap) and checked on the Cook County air photograph of 1938-39. The model's frame is the street grid, 1.2 degrees off true. Positions to about 3-5 m; all heights ESTIMATED (docs/DATA.md)."
   },
-  "description": "Marshall & Fox, 1916 and 1924. The 1916 building a forked cross of eight storeys round the lobby with a cupola over the crossing; the 1924 building along Berwyn Avenue, its middle sixteen storeys and its centre nineteen under a floodlit crown. Stucco on tile in 'sunrise yellow', cream trim, red tile roofs. The Marine Dining Room facing the lake, the Beach Walk's marble dance floor and band shell on the shore. In June 1950 Lake Shore Drive did not yet pass here (the fill for it was made from 1951): the hotel had its wide beach, its pier and the lake. Modelled by src/edgewater_nash.cpp.",
+  "description": "Marshall & Fox, 1916 and 1924. The 1916 building a forked cross of eight storeys round the lobby with a cupola over the crossing; the 1924 building along Berwyn Avenue, its middle sixteen storeys and its centre nineteen under a floodlit crown. Stucco on tile in 'sunrise yellow', cream trim, red tile roofs. The Marine Dining Room facing the lake, the Beach Walk's marble dance floor and band shell on the shore. In June 1950 Lake Shore Drive did not yet pass here (the fill for it was made from 1951): the hotel had its wide beach, its pier and the lake (the shore of 1950 is laid from Hollywood to Foster Avenue: src/shore1950.h). Modelled by src/edgewater_nash.cpp.",
   "tiers": [
    {
     "from_m": 0,
@@ -1844,7 +1844,7 @@
    "ns_m": 495.0,
    "offset_east_m": 267.5,
    "offset_south_m": -162.5,
-   "note": "the hotel's lawns, gardens and tennis courts east of the strip along Sheridan Road, and the beach and the lake of June 1950 east of them, from the Edgewater Beach Apartments' south side to Berwyn Avenue: the fill for Lake Shore Drive was made from 1951 (the model lays the beach and the lake over today's ground); no other building stood there, and today's trees go"
+   "note": "the hotel's lawns, gardens and tennis courts east of a strip along Sheridan Road, and the beach and the lake of June 1950 east of them, from the Edgewater Beach Apartments' south side to Berwyn Avenue: no other building stood there, and today's trees go (the beach and the lake themselves are the world's ground of 1950 there: src/shore1950.h)"
   },
   "model": {
    "kind": "edgewater",
