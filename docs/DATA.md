@@ -2707,8 +2707,10 @@ structure numbers (docs/north_research.md, B3); OpenStreetMap power lines (ODbL)
 - **Loading screen.** From the first paint until the first picture is drawn the page shows the start screen's title over
   a bar and a line saying what is happening: the simulator coming down (megabytes so far, of 19.9), the simulator
   starting and building the landmarks and the line, the maps and timetable coming, the first view being drawn. The
-  server sends the simulator compressed, and the size it then gives is the compressed one, so the file's own size is
-  written into the page when it is built (`tools/stamp_wasm_size.py`, from the Makefile: `data-wasm-bytes`).
+  figures are what comes over the wire: the site sends the simulator gzipped (19.9 MB of it as 8.8 MB), and the size it
+  gives is then the compressed one, while the browser hands the page only the unpacked bytes as they come. So the
+  file's own size is written into the page when it is built (`tools/stamp_wasm_size.py`, from the Makefile:
+  `data-wasm-bytes`); the bar goes by it, and what has come over the wire is scaled from the bytes unpacked.
 - **Stop areas in the streets.** In Milwaukee, where the track lies in the paving (from Harrison Avenue north), the
   street comes up to the rail heads, and the green strip, drawn at the ties' tops, lay under it unseen: National Avenue,
   Greenfield Avenue, Mitchell Street, Harrison Street and the terminal had none. There it now lies on the paving

@@ -132,15 +132,19 @@ const VQ = '?v=' + (new URL(document.currentScript.src).searchParams.get('v') ||
   try {
     const res = await fetch('electroliner.wasm' + VQ);
     if (!res.ok) throw new Error('HTTP ' + res.status);
-    const enc = res.headers.get('Content-Encoding'), len = +res.headers.get('Content-Length') || 0;
-    const total = (loadEl && +loadEl.dataset.wasmBytes) || (!enc || enc === 'identity' ? len : 0);
+    // The bar goes by the file's own size; the figures give what comes over the wire. Sent compressed (the site gzips it,
+    // 19.9 MB to 8.8), the size the server gives is the compressed one, and the browser hands over only the unpacked
+    // bytes as they come: what has come over the wire is then scaled from them.
+    const enc = res.headers.get('Content-Encoding'), len = +res.headers.get('Content-Length') || 0, packed = enc && enc !== 'identity';
+    const data = (loadEl && +loadEl.dataset.wasmBytes) || 0, total = data || (!packed ? len : 0);
     let bytes;
     if (res.body && res.body.getReader) {
       const reader = res.body.getReader(), parts = []; let got = 0;
       for (;;) {
         const { done, value } = await reader.read(); if (done) break;
         parts.push(value); got += value.length;
-        loading(0.8 * (total ? Math.min(got / total, 1) : 0), 'Downloading the simulator: ' + (got / 1e6).toFixed(1) + (total ? ' of ' + (total / 1e6).toFixed(1) : '') + ' MB');
+        const f = total ? Math.min(got / total, 1) : 0, wire = packed ? (data && len ? len : 0) : (len || total), sofar = packed ? (wire ? f * wire : 0) : got;
+        loading(0.8 * f, 'Downloading the simulator: ' + (wire || !packed ? (sofar / 1e6).toFixed(1) + (wire ? ' of ' + (wire / 1e6).toFixed(1) : '') + ' MB' : Math.round(100 * f) + '%'));
       }
       bytes = new Uint8Array(got); let o = 0; for (const p of parts) { bytes.set(p, o); o += p.length; }
     } else bytes = await res.arrayBuffer();
