@@ -2795,8 +2795,24 @@ structure numbers (docs/north_research.md, B3); OpenStreetMap power lines (ODbL)
   speed, the power or brake and the lines under it; the controls, the phone's pad and the help stay. It is on unless
   switched off, and kept in the browser once chosen.
 
-## The churches' bells, and their music in December; 3D sound; the help's keys as buttons; full screen (not yet published)
+## Seven churches modelled; the churches' bells, and their music in December; 3D sound; the help's keys as buttons; full screen (not yet published)
 
+- **The seven landmark churches nearest the line** (St. Stanislaus, St. Vincent de Paul, St. Stephen Lutheran, St. Ita's,
+  St. Ignatius, the Basilica of St. Josaphat, and St. Michael's in Old Town) are modelled in full by `src/church.cpp`
+  from `data/churches.json`. Their windows are stained glass that glows after dark, and within 750 m you can see in to
+  the vaults, pews, altars and lamps. Sources: St. Michael's: Wikipedia, and Commons photographs of 2014 and 2018 (red
+  brick and white stone, central clock tower, copper spire, blue vaulted hall interior). St. Vincent de Paul: Wikipedia
+  (Egan 1897, Indiana limestone, 140 ft towers, four crossing columns, Mayer of Munich glass, south rose window lost in
+  1955) and a Commons photograph. St. Stephen Lutheran: Wikipedia and the congregation's history (Uehling and Griswold
+  1901-02, red brick with limestone, tower of 1879 with an E. Howard clock). St. Ita's: Wikipedia, Open House Chicago
+  (Schlacks 1927, Bedford limestone, 120 ft open bell tower) and a Commons photograph. St. Ignatius: The Catholic New
+  World, 2000 (Schlacks 1917 after the Gesu; six monolithic columns; a six-storey bell tower; a baldachin; no columns
+  inside). St. Josaphat: Wikipedia (Brielmaier 1901, stone of Chicago's old Post Office, after St Peter's, decoration of
+  1928) and Commons photographs of the exterior and interior. St. Stanislaus: Wikipedia and a Commons photograph
+  (Schmidtner 1873, cream brick twin towers with clock stages and onion domes, shown in their pre-1962 copper).
+  Positions and footprints come from the OpenStreetMap-based records. ASSUMED: heights, plans and the insides' layouts
+  (no measured drawings were found); St. Ita's tower at the south-east corner from a photograph; St. Ignatius's
+  campanile's place and form, and no dome; St. Stephen's 45 m steeple; St. Josaphat's dome as weathered green copper.
 - **Bells at every landmark church** (the 18 records in `data/*.json` whose names say church, cathedral, basilica,
   chapel or seminary; listed by `tools/build_skyline.py` as `SKYLINE_CHURCH`, heard to 3 km through `src/sound.cpp`
   and rung by `web/music.js`): the Westminster quarters on four bells and the hour struck on a fifth, at every quarter

@@ -18,6 +18,9 @@ enum { DRAW_BLEND = 1, DRAW_SKY = 2, DRAW_GLOW = 4, DRAW_FAR = 8, DRAW_HAZE = 16
 // and dimmer or brighter by its own shade (times 0.46 + 2.3 red).
 // A vertex whose normal has length 2 is not a lamp but a surface a lamp lights (the walls and floor of a lit room): once
 // its lamp is on it shows its own colour in warm lamplight, and no brighter.
+// A vertex whose normal has length 3 is stained glass: lit as any surface by day (dark jewel colours), and as night falls
+// (whatever its alpha, opaque or blended) glowing in its own colour, lit from within; blended, a little more see-through,
+// so that the lit inside shows through it.
 const int ENV_FLOATS = 32, ENV_LIT = 29;
 // gfx_draw xf:   modelview[16] sunDirModel[3] upDirModel[3]                   (22 floats)
 // The modelview is built in double precision relative to the camera, so the

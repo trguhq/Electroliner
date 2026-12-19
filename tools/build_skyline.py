@@ -9,7 +9,7 @@ import sys; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import landmarks
 data = landmarks.load(ROOT)
 coslat = math.cos(math.radians(meta['lat0']))
-SHAPES = {'box': 0, 'octagon': 1, 'cylinder': 2, 'pyramid': 3, 'spire': 4, 'dome': 5, 'ballpark': 6, 'depot': 7, 'terminal': 8, 'gasholder': 9, 'watertower': 10}      # ballpark: Wrigley Field, a model of its own (src/wrigley.cpp); depot: a North Shore Line station building (src/depot.cpp)
+SHAPES = {'box': 0, 'octagon': 1, 'cylinder': 2, 'pyramid': 3, 'spire': 4, 'dome': 5, 'ballpark': 6, 'depot': 7, 'terminal': 8, 'gasholder': 9, 'watertower': 10, 'church': 11}      # ballpark: Wrigley Field, a model of its own (src/wrigley.cpp); depot: a North Shore Line station building (src/depot.cpp)
 def col(c): return [max(0, min(255, int(round(float(v) * 255)))) for v in c[:3]]
 # Researched positions are good to ten metres or so, and several of these buildings stood hard
 # against the 'L'. None may stand on the tracks: one that overlaps them is moved straight away
@@ -46,10 +46,40 @@ def clear_of_tracks(x, z, tiers):
         if push is None or worst < 0.05: break
         x += push[0] * (worst + 0.3); z += push[1] * (worst + 0.3); moved += worst + 0.3
     return x, z, moved
+# The landmark churches modelled in full (data/churches.json, src/church.cpp): one tier of shape "church" in place of the
+# record's tiers, at the body's centre and as large as its plan, which the model fills from its particulars
+CHMODEL = {c['name']: c for c in json.load(open(os.path.join(ROOT, 'data/churches.json')))['churches']}
+def church_plan(m):
+    # the plan's extent east and south of the body's centre (the body, apse, transept, towers and portico)
+    fb = math.radians(m['front']); a = (math.sin(fb), -math.cos(fb)); n = (-a[1], a[0])      # (n: to the right looking out of the front, x east and z south)
+    bd = m['body']; pts = []
+    def at(u, v): pts.append((a[0] * u + n[0] * v, a[1] * u + n[1] * v))
+    for su in (-1, 1):
+        for sv in (-1, 1): at(su * bd['L'] / 2, sv * bd['W'] / 2)
+    if m.get('apse'): at(-bd['L'] / 2 - m['apse']['r'], 0)
+    if m.get('transept'):
+        t = m['transept']
+        for su in (-1, 1):
+            for sv in (-1, 1): at(t['u'] + su * t['depth'] / 2, sv * t['span'] / 2)
+    for u, v in (m.get('towers') or {}).get('at', []):
+        w = m['towers']['w'] / 2
+        for su in (-1, 1):
+            for sv in (-1, 1): at(u + su * w, v + sv * w)
+    if (m.get('facade') or {}).get('portico'): at(bd['L'] / 2 + m['facade']['portico_d'] + 1.5, 0)
+    xs = [p[0] for p in pts]; zs = [p[1] for p in pts]
+    return (max(xs) + min(xs)) / 2, (max(zs) + min(zs)) / 2, max(xs) - min(xs), max(zs) - min(zs)
 rows = []
 for bi, b in enumerate(data):
     x = math.radians(b['lon'] - meta['lon0']) * meta['RN'] * coslat
     z = -math.radians(b['lat'] - meta['lat0']) * meta['RM']
+    if b['name'] in CHMODEL:
+        m = CHMODEL[b['name']]; ox, oz = m.get('centre_offset_m', [0, 0])
+        top = max(float(t['to_m']) for t in b['tiers'])
+        walls = col(m['colours']['walls'])
+        rows.append((x + ox, z + oz, 0.0, top, 0, 0, SHAPES['church'], bi, walls, 0))      # (its plan's size below, from the model)
+        cx, cz, ew, ns = church_plan(m)
+        rows[-1] = (x + ox, z + oz, 0.0, top, ew, ns, SHAPES['church'], bi, walls, 0)
+        continue
     if 'Milwaukee terminal' in b['name']: moved = 0.0      # the head house stands across the end of the stub tracks, at the bumpers (the 1951 air photograph): not pushed aside
     elif (b.get('depot') or {}).get('style'): moved = 0.0  # a station placed against its platform (its canopy reaches to the platform's edge): not pushed aside
     else: x, z, moved = clear_of_tracks(x, z, [t for t in b['tiers'] if t['from_m'] < 9])
@@ -102,9 +132,36 @@ with open(os.path.join(ROOT, 'src/gen/skyline.cpp'), 'w') as f:
     for bi, b in enumerate(data):
         if not CHURCH.search(b.get('name', '')): continue
         top = max(float(t['to_m']) for t in b['tiers'])
+        bel = float(CHMODEL[b['name']]['belfry_m']) if b['name'] in CHMODEL and CHMODEL[b['name']].get('belfry_m') else top * 0.6
         cath = 0 if PROTESTANT.search(b['name']) else 1
-        chs.append('  {%d, %.1ff, %d, %d},  // %s\n' % (bi, top * 0.6, max(0, min(31, int(round((top - 15) / 3)))), cath, b['name'][:60].replace('*/', '')))
+        chs.append('  {%d, %.1ff, %d, %d},  // %s\n' % (bi, bel, max(0, min(31, int(round((top - 15) / 3)))), cath, b['name'][:60].replace('*/', '')))
     f.write('extern const SkyChurch SKYLINE_CHURCH[] = {\n' + ''.join(chs) + ('' if chs else '  {-1, 0, 0, 0},\n') + '};\nextern const int NSKYLINE_CHURCH = %d;\n' % len(chs))
+    # a modelled church's particulars (data/churches.json): its front's bearing, body, apse, transept, towers, dome, front,
+    # windows, annex, clocks, colours, and the kind of its interior, altar and glass
+    STYLE_C = {'gothic': 0, 'romanesque': 1, 'classical': 2}; TOP_C = {'spire': 0, 'onion': 1, 'pyramid': 2, 'crown': 3, 'cap': 4, 'tile': 5, 'cupola': 6}
+    INT_C = {'hall': 0, 'basilica': 1, 'open': 2}; ALT_C = {'gothic': 0, 'baroque': 1, 'baldachin': 2}; GL_C = {'rich': 0, 'munich': 1, 'light': 2}
+    cms = []
+    for bi, b in enumerate(data):
+        m = CHMODEL.get(b['name'])
+        if not m: continue
+        fb = math.radians(m['front']); bd = m['body']; ap = m.get('apse') or {}; tr = m.get('transept') or {}; tw = m.get('towers') or {}; dm = m.get('dome') or {}
+        fc = m.get('facade') or {}; rr = m.get('rear') or {}; wn = m['windows']; ax = m.get('annex') or {}; cl = m['colours']
+        at = (tw.get('at') or []) + [[0, 0], [0, 0]]
+        c3 = lambda k: '{%d, %d, %d}' % tuple(col(cl[k]))
+        cms.append('  {%d, %.4ff, %.4ff, %d,  %.2ff, %.2ff, %.2ff, %.2ff, %.2ff, %.2ff,  %.2ff, %.2ff,  %.2ff, %.2ff, %.2ff,  %d, {%.2ff, %.2ff}, {%.2ff, %.2ff}, %.2ff, %.2ff, %.2ff, %.2ff, %.2ff, %d,'
+                   '  %.2ff, %.2ff, %.2ff, %.2ff, %.2ff,  %.2ff, %.2ff, %.2ff, %.2ff, %.2ff, %.2ff, %d, %d, %.2ff, %.2ff,  %d, %.2ff, %.2ff, %.2ff, %d, %d,  {%.2ff, %.2ff, %.2ff, %.2ff, %.2ff}, %d,'
+                   '  %s, %s, %s, %s, %s, %s, %s,  %d, %d, %d},  // %s\n' % (
+            bi, math.sin(fb), -math.cos(fb), STYLE_C[m['style']], bd['L'], bd['W'], bd['eave'], bd['rise'], bd['nave_w'], bd['clerestory'],
+            ap.get('r', 0), ap.get('h', 0), tr.get('u', 0), tr.get('span', 0), tr.get('depth', 0),
+            len(tw.get('at') or []), at[0][0], at[1][0], at[0][1], at[1][1], tw.get('w', 0), tw.get('shaft', 0), tw.get('belfry', 0), tw.get('octagon', 0), tw.get('top_h', 0), TOP_C[tw.get('top', 'spire')],
+            dm.get('u', 0), dm.get('r', 0), dm.get('drum', 0), dm.get('h', 0), dm.get('lantern', 0),
+            fc.get('h', bd['eave']), fc.get('gable', bd['rise']), fc.get('rose_r', 0), fc.get('rose_y', 0), rr.get('rose_r', 0), rr.get('rose_y', 0), fc.get('portals', 1), fc.get('portico', 0), fc.get('portico_d', 0), fc.get('column_h', 0),
+            wn['bays'], wn['w'], wn['h'], wn['sill'], wn.get('lights', 2), 1 if wn.get('arch') == 'round' else 0,
+            (ax.get('u') or [0, 0])[0], (ax.get('u') or [0, 0])[1], (ax.get('v') or [0, 0])[0], (ax.get('v') or [0, 0])[1], ax.get('h', 0), 1 if m.get('clock') else 0,
+            c3('walls'), c3('trim'), c3('roof'), c3('top'), c3('inside_walls'), c3('ceiling'), c3('floor'), INT_C[m['interior']], ALT_C[m['altar']], GL_C[m['glass']], b['name'][:50]))
+    missing = set(CHMODEL) - {b['name'] for b in data}
+    assert not missing, 'church models without a landmark record: %s' % missing
+    f.write('extern const SkyChurchModel SKYLINE_CHMODEL[] = {\n' + ''.join(cms) + '};\nextern const int NSKYLINE_CHMODEL = %d;\n' % len(cms))
     # what each landmark rests on (tools/sources.py; the same tags as the scene's buildings carry)
     import sources as SRC, csv
     tags = [SRC.landmark(b) for b in data]

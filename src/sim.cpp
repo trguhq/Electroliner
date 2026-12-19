@@ -1453,6 +1453,11 @@ void sim_init() {
             g->skyPos[b].y = skyline_water(b)->ground;
         else if (skyline_ballpark(b) || world_has_ground(rd, g->skyPos[b].x, g->skyPos[b].z)) {
             g->skyPos[b].y = world_ground(rd, g->skyPos[b].x, g->skyPos[b].z);
+            if (skyline_church_model(b))        // a church seen into: its floor clear of the ground anywhere under it, its walls going down where it falls away
+                for (int i = 0; i < NSKYLINE; i++) {
+                    const SkyTier& t = SKYLINE[i]; if (t.building != b) continue;
+                    for (int c = 0; c < 25; c++) g->skyPos[b].y = m_max(g->skyPos[b].y, world_ground(rd, t.x + (c % 5 - 2) * 0.22 * t.ew, t.z + (c / 5 - 2) * 0.22 * t.ns));
+                }
             const SkyDepot* dp = skyline_depot(b);
             if (dp && dp->style > 0) {          // a station: its floor at its platform's level, and clear of the ground under it (its rooms are seen into)
                 double ss, ll, hi = -1e9; route_locate(rd, g->skyPos[b].x, g->skyPos[b].z, ss, ll);
@@ -1477,7 +1482,7 @@ void sim_init() {
             toTrack = V3{q.x - g->skyPos[b].x, 0, q.z - g->skyPos[b].z};
         }
         g->skyFar[b] = skyline_build(g->skyPos[b], false, b, sink, toTrack); g->skyNear[b] = skyline_build(g->skyPos[b], true, b, sink, toTrack);
-        if (skyline_depot(b)) g->skySee[b] = skyline_build(g->skyPos[b], true, b, sink, toTrack, &g->skyIn[b]);
+        if (skyline_depot(b) || skyline_church_model(b)) g->skySee[b] = skyline_build(g->skyPos[b], true, b, sink, toTrack, &g->skyIn[b]);      // (seen into close to)
     }
     cta_init(g->cta, route_howard_dempster, scene_howard_dempster); g->cta.limit = cta_limit_at;
     nsl_init(g->nsl, route_howard_dempster, scene_howard_dempster);
