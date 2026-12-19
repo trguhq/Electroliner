@@ -3348,3 +3348,80 @@ stadium (McGaw Hall of 1952, the fieldhouse, the football building of 1997 and t
   Building) for want of sources for their form in 1950 (they stay generic buildings); St. Mary's, the First Presbyterian
   Church and St. Nicholas (for the church model, later); Northwestern's Technological Institute and Deering Library,
   630 and 770 m east of the line beyond the campus's trees (not examined further).
+
+## No pole line along the 'L' south of Howard (not yet published)
+
+The wooden pole line drawn along the left of every third-rail stretch (poles every 40 m, two crossarms, eight wires) is
+taken off the 'L' south of Howard Street, on both lines (`poleAt` in `build_fixtures`, src/world.cpp: none where
+s < `ROUTE_HOWARD`). Period photographs show none on the steel structure, and on the embankment what stood along the
+west side was something else. HAER IL-1197 was not read (loc.gov refuses automated fetches).
+
+- **The steel structure: none.** Between stations the structure carries its tracks and signals and nothing at its edges;
+  the only poles in view stand in the alleys and yards beside it. North Side: south of Armitage, mid-1950s
+  (https://www.chicago-l.org/operations/lines/images/NorthMain/ROW%40Armitage01.jpg); Armitage, 1 June 1956
+  (https://www.chicago-l.org/trains/gallery/images/6000/cta6000s%26wood%40Armitage.jpg); North Shore Silverliners near
+  Webster, 1962 (https://www.chicago-l.org/trains/gallery/images/interurbans/northshore/cnsm251.jpg); nearing Belmont,
+  August 1966, a utility pole beside the structure (https://www.chicago-l.org/trains/gallery/images/6000/cta6056.jpg);
+  north from Wellington, 1967, poles behind the structure on the west
+  (https://www.chicago-l.org/operations/lines/images/NorthMain/ROW%40Wellington01.jpg); Chicago Avenue, May 1964
+  (https://www.chicago-l.org/trains/gallery/images/5000/cta5001d.jpg); the Wells Street bridge, April 1965
+  (https://www.chicago-l.org/trains/gallery/images/6000/cta6000s_4000s.jpg). South Side: 30th Street, October 1968, the
+  structure side on (https://www.chicago-l.org/trains/gallery/images/6000/cta6000s10.jpg); 16th Street, June 1968
+  (https://www.chicago-l.org/trains/gallery/images/6000/cta6000s%4016th.jpg). The Loop: Tower 18, 16 August 1950
+  (https://www.chicago-l.org/operations/towers/images/tower18b.jpg); Tower 12, June 1964
+  (https://www.chicago-l.org/trains/gallery/images/4000/cta4365.jpg); Randolph/Wabash from the street, 1967
+  (https://www.chicago-l.org/stations/images/Loop/randolph-wabash08.jpg).
+- **The embankment, Leland Avenue to Howard: the freight wire's poles, not a pole line.** The 'L' carried freight,
+  in cars handed over by the Milwaukee Road at the Buena interchange yard (whose lead joined the main line at Leland
+  Avenue), to customers such as the Lill Coal Company at Berwyn, behind electric locomotives under a trolley wire over
+  Track 1, the west, southbound express track, still live in June 1968
+  (https://www.chicago-l.org/stations/wilson.html, the freight lead and cta4427@Wilson.jpg;
+  https://www.chicago-l.org/stations/lawrence.html, cta1743.jpg: "The overhead wires are used by freight-carrying 'L'
+  trains"). Photographs show it on lattice steel poles along the west edge of the fill, each with a bracket arm
+  reaching over Track 1 to a messenger and contact wire, and a short crossarm near its top with a feeder or two: north
+  of Loyola, 21 June 1953, a line car "servicing the overhead wire on Track 1"
+  (https://www.chicago-l.org/stations/images/Howard/loyola08.jpg); Loyola Avenue, about 1952-53
+  (https://www.chicago-l.org/stations/images/Howard/loyola07.jpg); Lawrence, June 1957
+  (https://www.chicago-l.org/trains/gallery/images/wood/cta1743.jpg); near Touhy, 14 April 1957
+  (https://chicago-l.org/trains/gallery/images/interurbans/northshore/cnsm711.jpg); Berwyn, 15 September 1969
+  (https://www.chicago-l.org/trains/gallery/images/4000/cta4271d.jpg). Over a street a single slim pole stands on the
+  viaduct's west face: Argyle, 1940s, "the catenary pole on the viaduct and wire over Track 1"
+  (https://www.chicago-l.org/stations/images/Howard/argyle02.jpg); Berwyn (then Edgewater Beach)
+  (https://www.chicago-l.org/stations/images/Howard/berwyn01.jpg). None of them shows a wooden pole line with two
+  crossarms; the one such pole in these views (Berwyn, 1969) stands at the coal yard beside the embankment.
+  **Not drawn yet:** the freight wire over Track 1, Leland to Howard, on its steel poles (spacing, arm and the wire's
+  two ends ASSUMED when it is made); nor the overhead over the Evanston tracks at Howard station
+  (https://www.chicago-l.org/stations/howard.html, howard15.jpg: "poles sticking out of the platform canopies supported
+  overhead catenary").
+- **Kept: the Evanston 'L' north of Howard, and the North Shore's own line.** In 1950 the Evanston line's trolley wire
+  ran all the way to Howard; third rail replaced it between Howard and South Boulevard only on 6 July 1963
+  (https://www.chicago-l.org/stations/south_blvd.html). The wire hung from span wires between wooden poles with
+  crossarms either side of the embankment (north from South Boulevard, 10 September 1963:
+  https://www.chicago-l.org/operations/lines/images/Evanston/ROW@SouthBlvdTeamTrk01.jpg; Dempster, early 1950s:
+  https://www.chicago-l.org/trains/gallery/images/wood/cta1029.jpg; Main, 1973:
+  https://www.chicago-l.org/trains/gallery/images/4000/cta4000s09.jpg), so the pole line stays there, on the left, as
+  a stand-in. **To be put right separately:** the line's power data (`power` in tools/build_line.py) gives third rail
+  from Howard to South Boulevard, the arrangement of 1963-73; with the wire from Howard, as in 1950, the wire's own
+  poles replace the pole line there. North of Isabella (Wilmette, at grade, third rail from 1913 to about 1957:
+  https://www.chicago-l.org/stations/isabella.html) no photograph of those years was found; the pole line is left as
+  it was. The North Shore's own third-rail stretch from Howard to East Prairie Road is left as it was (below).
+- **Nothing hangs on it:** no feeder, signal or telephone wire of the model ends at the pole line; the third rail's
+  feeders at the change to the trolley wire come down the wire's own first poles.
+- **The Skokie Valley Route, Howard to East Prairie Road (looked at, not changed).** The line runs in an open cut from
+  Howard, rises onto fill at Dodge Avenue, crosses the C&NW, the North Shore Channel and McCormick Boulevard on bridges
+  and comes down to the ground before East Prairie Road, where the overhead began
+  (https://www.chicago-l.org/operations/lines/yellow.html). Few photographs of 1925-63 show the right of way: at Dodge
+  in 1928 a wooden pole stands at the station's east end south of the tracks, with about five wires running east down
+  the bank (https://www.chicago-l.org/stations/images/Skokie/dodge01.jpg; perhaps the line along Mulford Street rather
+  than the railway's); at East Prairie Road on 26 March 1964, a year after the North Shore closed, wooden poles with
+  crossarms stand beside the line (https://www.chicago-l.org/stations/images/Skokie/crawford05.jpg); the cut at Asbury,
+  newly dug in February 1925, has none yet (https://www.chicago-l.org/stations/images/Skokie/asbury03.jpg). Later
+  photographs show wooden poles with crossarms at the top of the cut (Florence Avenue, about 1975:
+  https://www.chicago-l.org/trains/gallery/images/5000/cta75.jpg) and at the west end of the Channel viaduct (1978:
+  https://www.chicago-l.org/trains/gallery/images/5000/cta53i.jpg). A pole line along the south side, as drawn, agrees
+  with the one photograph of the North Shore's years that shows the line itself; whether it ran on the Channel viaduct's
+  girder, as drawn, no photograph shows.
+- **Checked:** the quick tests (`make check`) and the Evanston line driven both ways (`LINE=1 ./build/test segment 15
+  24`), 0 failed; renders before and after of the steel structure at Fullerton, the Loop on Wabash, the Foster Avenue
+  bridge, the embankment at Loyola, Granville and Morse, the Evanston line at Howard, south of South Boulevard and in
+  Wilmette, and the North Shore's line from Ridge Avenue to East Prairie Road (unchanged there, pixel for pixel).
