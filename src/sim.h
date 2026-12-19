@@ -59,7 +59,7 @@ struct Sim {
     double southEnd;                // North Shore trains go no further south than this (the front, southbound): Roosevelt Road
     TrainMeshes meshes;
     Mesh farGround, farLake;        // the land out to the horizon beyond the ground that is modelled, and Lake Michigan
-    Mesh skyFar[SKYLINE_MAX], skyNear[SKYLINE_MAX], skyIn[SKYLINE_MAX]; V3 skyPos[SKYLINE_MAX]; int nsky;     // (skyIn: a depot's rooms)
+    Mesh skyFar[SKYLINE_MAX], skyNear[SKYLINE_MAX], skySee[SKYLINE_MAX], skyIn[SKYLINE_MAX]; V3 skyPos[SKYLINE_MAX]; int nsky;     // (skySee: a depot within a few hundred metres, its windows cut through; skyIn: its rooms)
         // the landmark buildings, each as seen from far off and as it stands close to
     V3 skyAnchor;
     Nsl nsl;                        // other North Shore trains north of Howard Street (scheduled runs only)

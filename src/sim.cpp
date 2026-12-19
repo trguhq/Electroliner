@@ -1367,7 +1367,8 @@ void sim_init() {
             Frame df = route_frame(rd, ds); V3 q = df.p + df.r * (dl > 0 ? 5.0 : -TRACK_SPACING - 5.0);
             toTrack = V3{q.x - g->skyPos[b].x, 0, q.z - g->skyPos[b].z};
         }
-        g->skyFar[b] = skyline_build(g->skyPos[b], false, b, sink, toTrack); g->skyNear[b] = skyline_build(g->skyPos[b], true, b, sink, toTrack, &g->skyIn[b]);
+        g->skyFar[b] = skyline_build(g->skyPos[b], false, b, sink, toTrack); g->skyNear[b] = skyline_build(g->skyPos[b], true, b, sink, toTrack);
+        if (skyline_depot(b)) g->skySee[b] = skyline_build(g->skyPos[b], true, b, sink, toTrack, &g->skyIn[b]);
     }
     cta_init(g->cta, route_howard_dempster, scene_howard_dempster); g->cta.limit = cta_limit_at;
     nsl_init(g->nsl, route_howard_dempster, scene_howard_dempster);
@@ -1759,19 +1760,21 @@ void sim_draw(int w, int h) {
     draw(v, g->farLake, Placement{V3{0, LAKE_SURFACE, 0}, {1, 0, 0}, {0, 1, 0}, {0, 0, 1}}, false, DRAW_HAZE);
     // The tall buildings: a distant skyline in the far layer; within 5 km they are drawn in
     // the near one instead, with the rest of the scene, as buildings standing on the ground.
-    const double TOWER_NEAR = 4500;
+    const double TOWER_NEAR = 4500, SEE_NEAR = 300;      // (SEE_NEAR: as close as a depot's rooms are drawn, as for the shops' windows)
     for (int b = 0; b < g->nsky; b++) {
         double d = length(V3{g->skyPos[b].x - eye.x, 0, g->skyPos[b].z - eye.z});
         if (d >= TOWER_NEAR && d < 32000) draw(v, g->skyFar[b], Placement{g->skyPos[b], {1, 0, 0}, {0, 1, 0}, {0, 0, 1}}, false, DRAW_HAZE);
     }
     gfx_layer(env);
-    for (int b = 0; b < g->nsky; b++)
-        if (length(V3{g->skyPos[b].x - eye.x, 0, g->skyPos[b].z - eye.z}) < TOWER_NEAR) {
-            const Placement sp = {g->skyPos[b], {1, 0, 0}, {0, 1, 0}, {0, 0, 1}};
+    for (int b = 0; b < g->nsky; b++) {
+        const double d = length(V3{g->skyPos[b].x - eye.x, 0, g->skyPos[b].z - eye.z});
+        if (d >= TOWER_NEAR) continue;
+        const Placement sp = {g->skyPos[b], {1, 0, 0}, {0, 1, 0}, {0, 0, 1}};
+        if (g->skySee[b].id && d < SEE_NEAR) {
             draw(v, g->skyIn[b], sp, false, DRAW_INDOOR | DRAW_DIM);        // a depot's rooms, seen through its windows (their glass in the blended pass): by day a
-                                                                            // little dimmer than out of doors, after dark in their own lamplight
-            draw(v, g->skyNear[b], sp, false);
-        }
+            draw(v, g->skySee[b], sp, false);                               // little dimmer than out of doors, after dark in their own lamplight
+        } else draw(v, g->skyNear[b], sp, false);                           // farther off, solid walls and dark panes that light at dusk
+    }
 
     for (int i = 0; i < g->world.ntx * g->world.ntz; i++) {
         const Tile& tl = g->world.tiles[i];
@@ -1877,7 +1880,7 @@ void sim_draw(int w, int h) {
     Item items[128]; int n = 0;
     for (int b = 0; b < g->nsky && n < 100; b++) {                    // the depots' window glass
         double d = length(g->skyPos[b] - eye);
-        if (g->skyNear[b].nBlend && d < 4500) items[n++] = {&g->skyNear[b], Placement{g->skyPos[b], {1, 0, 0}, {0, 1, 0}, {0, 0, 1}}, d};
+        if (g->skySee[b].nBlend && d < 300) items[n++] = {&g->skySee[b], Placement{g->skyPos[b], {1, 0, 0}, {0, 1, 0}, {0, 0, 1}}, d};      // (SEE_NEAR)
     }
     for (int i = 0; i < g->world.nsections; i++) {
         const Section& s = g->world.sections[i];
