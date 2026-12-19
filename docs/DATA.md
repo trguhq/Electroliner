@@ -4866,3 +4866,14 @@ block of rooms) and its lit top; no pinnacles, tracery or ornament.
   front or side walls (St. Vincent de Paul's pair), they showed outside as pale faces, glowing at night (St. Michael's above
   the nave's roof, St. Vincent de Paul's down its towers' sides). Now each is cut to the stretch within the body's walls and
   to under the roof, 0.35 m below its slope (`tower` in `src/church.cpp`), for every modelled church.
+
+## Floodlit faces: lit, not glowing (not yet published)
+
+- A floodlit face (the floodlit tops' threshold, 150/255, on a face that is not dark) was drawn by one of the lamp rules:
+  the detailed models' as a lamplit room's wall (its colour times 1.25 plus a tenth), the plain skyline tops' as a lamp (warm
+  white). On white or pale stone both came to nearly white: the Wrigley Building, the Merchandise Mart's top and the other
+  floodlit towers stood out as glowing cut-outs, brighter than any lit window. Now such a face shows its own colour in the
+  floodlights' warm light, at about two thirds of it (times 0.66, warmed to 1.00 : 0.90 : 0.74), a little under a lit
+  window, and the night's haze softens it half as much as a lamp's (the page's shader in `web/electroliner.js`, and
+  `src/gfx_soft.cpp`). The brightness is a judgment, ASSUMED: the photographs of the period, long exposures, show these
+  buildings blazing white.

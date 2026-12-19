@@ -120,7 +120,10 @@ void gfx_draw(int mesh, const float* xf, int first, int count, int flags) {
         float L[3] = {1, 1, 1};
         float nl2 = v.n[0] * v.n[0] + v.n[1] * v.n[1] + v.n[2] * v.n[2]; bool glass = nl2 > 6.25f, surf = nl2 > 2.25f && !glass; float ninv = glass ? 1 / 3.0f : surf ? 0.5f : 1.0f;      // a normal of length 2: a surface a lamp lights, not a lamp; of length 3: stained glass (gfx.h)
         bool lamp = !(flags & (DRAW_SKY | DRAW_GLOW | DRAW_BLEND)) && (v.c[3] / 255.f + 0.002f < env[ENV_LIT] || v.c[3] == LAMP_ALWAYS);
-        if (lamp) { L[0] = 1; L[1] = surf ? 0.86f : 0.82f; L[2] = surf ? 0.62f : 0.55f; }
+        // a floodlit face (the floodlit tops' threshold, 150/255, on a face not dark): its own colour in warm floodlight (the shader's)
+        const bool flood = lamp && v.c[3] == 150 && (v.c[0] >= 64 || v.c[1] >= 64 || v.c[2] >= 64);
+        if (flood) { L[0] = 1; L[1] = 0.90f; L[2] = 0.74f; }
+        else if (lamp) { L[0] = 1; L[1] = surf ? 0.86f : 0.82f; L[2] = surf ? 0.62f : 0.55f; }
         else if (!(flags & (DRAW_SKY | DRAW_GLOW))) {
             float ndl = (v.n[0] * xf[16] + v.n[1] * xf[17] + v.n[2] * xf[18]) * ninv; if (ndl < 0) ndl = 0;
             float hemi = 0.5f + 0.5f * (v.n[0] * xf[19] + v.n[1] * xf[20] + v.n[2] * xf[21]) * ninv;
@@ -128,7 +131,8 @@ void gfx_draw(int mesh, const float* xf, int first, int count, int flags) {
             if ((flags & DRAW_INDOOR) && env[ENV_LIT] > 0.002f) { const float in[3] = {0.60f, 0.52f, 0.40f}; for (int c = 0; c < 3; c++) if (L[c] < in[c]) L[c] = in[c]; }
         }
         float cr = v.c[0] / 255.f, cg = v.c[1] / 255.f, cb = v.c[2] / 255.f;
-        if (lamp && cg < cr * 0.35f) { cr *= 1.25f; cg *= 1.25f; cb *= 1.25f; L[0] = L[1] = L[2] = 1; o.d *= 0.45f; }     // a red lamp: a tail marker
+        if (flood) { const float k = 0.66f; cr = cr * k + 0.03f; cg = cg * k + 0.025f / 0.90f; cb = cb * k + 0.015f / 0.74f; o.d *= 0.725f; }
+        else if (lamp && cg < cr * 0.35f) { cr *= 1.25f; cg *= 1.25f; cb *= 1.25f; L[0] = L[1] = L[2] = 1; o.d *= 0.45f; }     // a red lamp: a tail marker
         else if (lamp && surf) { cr = cr * 1.25f + 0.10f; cg = cg * 1.25f + 0.10f; cb = cb * 1.25f + 0.10f; }
         else if (lamp) { float pane = (cr < 0.25f && cg < 0.25f && cb < 0.25f) ? 0.46f + 2.3f * cr : 1.0f; cr = (cr * 0.75f + 0.69f) * pane; cg = (cg * 0.75f + 0.69f) * pane; cb = (cb * 0.75f + 0.69f) * pane; o.d *= 0.45f; }      // (a window pane: dimmer, by its own shade)   // lamps carry further through the haze
         if ((flags & DRAW_DIM) && !lamp) { L[0] *= 0.82f; L[1] *= 0.82f; L[2] *= 0.82f; }

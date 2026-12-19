@@ -41,8 +41,12 @@ const VQ = '?v=' + (new URL(document.currentScript.src).searchParams.get('v') ||
       // the pane's own shade, which varies from window to window
       if (max(aColor.r, max(aColor.g, aColor.b)) < 0.25 && aColor.g >= aColor.r * 0.35) glow *= 0.46 + 2.3 * aColor.r;
       if (surf) glow = (aColor.rgb * 1.25 + 0.10) * vec3(1.0, 0.86, 0.62);
+      // a floodlit face (the floodlit tops' threshold, 150/255, on a face not dark): lit from outside, by floodlights, so its own
+      // colour in their warm light, a little under a lit window; not a lamp's glare, which turned white stone to a glowing cut-out
+      bool flood = abs(aColor.a - 150.0 / 255.0) < 0.5 / 255.0 && max(aColor.r, max(aColor.g, aColor.b)) >= 0.25;
+      if (flood) glow = aColor.rgb * 0.66 * vec3(1.0, 0.90, 0.74) + vec3(0.03, 0.025, 0.015);
       vColor = vec4(mix(lit, glow, lamp), aColor.a);
-      vLamp = surf ? 0.0 : lamp;
+      vLamp = surf ? 0.0 : flood ? 0.5 * lamp : lamp;
       // stained glass (a normal of length 3): dark and jewel-coloured by day; after dark lit from within, glowing in its own colours
       if (glass) { float on = clamp((uNight - 0.10) * 2.5, 0.0, 1.0); vColor = vec4(mix(lit, aColor.rgb * 2.9 + vec3(0.03, 0.025, 0.012), on), aColor.a * (1.0 - 0.34 * on)); vLamp = on; }
       vView = v.xyz;
