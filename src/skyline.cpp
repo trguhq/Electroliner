@@ -51,8 +51,13 @@ Mesh skyline_build(V3 anchor, bool close, int building, double sink, V3 toTrack,
         }
         if (t.shape == TIER_MODEL && skyline_model(t.building)) {
             const SkyModel& md = *skyline_model(t.building); const double ft = t.y0 < 0.5 && (close || sink > 0.5) ? m_max(close ? 3.0 : 0.0, sink + 0.5) : 0;
-            if (md.kind >= MODEL_DYCHE) evanston_model(mb, t, md, V3{t.x, anchor.y, t.z} - anchor, close, ft);
-            else uptown_model(mb, t, md, V3{t.x, anchor.y, t.z} - anchor, close, ft);
+            const V3 mc = V3{t.x, anchor.y, t.z} - anchor;
+            if (md.kind == MODEL_MART || md.kind == MODEL_AUDITORIUM) mart_auditorium_model(mb, t, md, mc, close, ft);
+            else if (md.kind == MODEL_PITTSFIELD || md.kind == MODEL_CARBIDE) loop_towers_model(mb, t, md, mc, close, ft);
+            else if (md.kind == MODEL_GRANADA || md.kind == MODEL_UPTOWN_THEATRE) theatres_model(mb, t, md, mc, close, ft);
+            else if (md.kind == MODEL_EDGEWATER || md.kind == MODEL_NASH) edgewater_nash_model(mb, t, md, mc, close, ft);
+            else if (md.kind >= MODEL_DYCHE) evanston_model(mb, t, md, mc, close, ft);
+            else uptown_model(mb, t, md, mc, close, ft);
             continue;
         }
         if (t.shape == TIER_CHURCH && skyline_church_model(t.building)) {

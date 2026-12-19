@@ -3506,3 +3506,111 @@ Kenilworth: 2.7 km beyond the CTA's end of the line (`tools/build_line.py`, "nor
   Route (into Chicago over the Evanston 'L', to Linden Avenue and on into Wilmette), with each route's ends under it. It
   lists the routes the train chosen can run on: the free camera either; the Electroliner and the steel coaches the
   Skokie Valley; the CTA Evanston Express the Shore Line. Choosing the other route starts the simulator afresh on it.
+
+## The Pittsfield and Carbide and Carbon Buildings (not yet published)
+
+Two towers of the Loop's north-east quarter, until now stacks of boxes, are modelled as they stood in June 1950 by
+`src/loop_towers.cpp` (`loop_towers_model`; the kinds `pittsfield` and `carbide` in `tools/build_skyline.py`). Their
+records in `data/skyline.json` now stand on OpenStreetMap's outlines and carry a `"model"` block; their tiers follow the
+models (what their ground clears, where their name boards stand). Triangles close to and far off: the Pittsfield Building
+26,163 and 1,678; the Carbide and Carbon Building 16,022 and 2,220. Far off (beyond the near skyline's 4.5 km) each is its
+masses, its piers and window strips, a pane of glass to every three storeys of a strip (lit or dark after dusk as a block of
+rooms), and its top; no pinnacles or ornament. The Carbide's crown and campanile are floodlit after dark, as the skyline's
+other towers are by their records (the old record's top was too).
+
+- **The Pittsfield Building** (Graham, Anderson, Probst & White, Alfred Shaw designing; foundations begun 1 November 1926,
+  ready for tenants 1 October 1927, for the estate of Marshall Field), 55 E. Washington Street at the south-east corner of
+  Wabash Avenue, its west face about 12 m from the 'L''s northbound track. Sources: the Commission on Chicago Landmarks'
+  report (2001-02; on archive.org, CityOfChicagoLandmarkDesignationReports), with the firm's typical, tower and first floor
+  plans of 1933 and photographs of 1927; the National Register's Loop Retail Historic District (1998, building 59); the
+  Chicago Tribune of 28 May 1926, 20 November 1927 and 7 February 1959 as quoted by Chicagology; photographs of 2005 to 2024
+  (Wikimedia Commons); OpenStreetMap's outline (way 124865459, 50.2 x 36.2 m).
+  - "a 38-story steel-frame skyscraper with a rectangular 21-story base that covers the entire building lot -
+    approximately 162 feet on Washington Street and 120 feet on Wabash Avenue ... with a central light court ... The
+    17-story tower atop the base rises to 557 feet above the ground out as part of the sheer north face along the Washington
+    Street facade. The east and west sides of the tower are set back at the 35th and 38th floors" (the landmark report).
+    "The roof will be of copper, weathered green" (Tribune, 1926); "38 tenant floors plus a three story superstructure
+    containing its elevator machinery", and on top the boiler's "steel furnace stack" (Tribune, 1959).
+  - *The base*: the ground storey of polished black granite, its shop fronts in bronze with transoms of hard-edged Gothic
+    tracery, the main entrance in the two middle bays of Washington Street and the second in the sixth bay of Wabash Avenue
+    (the first floor plan), their vestibules lined in red Verona marble, bronze lanterns on the piers; the arcade over the
+    sidewalk at the head of the ground storey, a pointed arch to every 1.25 m and a pendant lamp at each arch's foot (the
+    report's photographs); four shop storeys over it with ribbed Gothic spandrels and tracery shafts on the piers rising to
+    a band at the sixth floor; sixteen office storeys of gray terra cotta, the double-hung windows in pairs in recessed strips
+    between projecting piers, ten bays on Washington Street and seven on Wabash Avenue (16-ft column centres, the report);
+    the Gothic parapet with a pinnacle over each pier and taller ones at the corners; on the south wall, over the five storeys
+    next door, PITTSFIELD BUILDING in the terra cotta (the report's photograph); the light court over the rotunda.
+  - *The tower*: four bays of the Washington Street front (21.3 m) by 16.8 m, its east and west faces standing out 2.1 m over
+    their middle 10.7 m up to the 35th floor (the tower floor plan: 74 by 55 ft, the projections 7 by 35 ft); parapets with
+    pinnacles at the setbacks; the 38th floor and the gabled attic set in on all sides, three gables to north and south and
+    one to east and west, each over a column of windows with a lancet in the gable, pinnacles at the corners; the pyramid of
+    copper weathered green, its hips crocketed, two dormers on its long faces and one on its short, pinnacles about its top
+    and the lantern round the boiler stack, open at the top, its four pinnacles 169.8 m (557 ft) over the sidewalk.
+  - *After dark* the offices light one by one (about a fifth of them), the shops, the lobbies and the arcade's lamps at dusk.
+    No floodlighting was found ("Not documented", the old record).
+  - ESTIMATED: every height but the top's (the ground storey 5.5 m, the shop storeys 3.9 m, the office storeys 3.7 m: the
+    base's roof 80.3 m, the 35th floor 128.4 m, the 38th 139.5 m, the eaves 146.9 m, the pyramid's top 161.6 m); the tower's
+    width as four of the base's bays (21.3 m; the plan scales to about 74 ft); the top stage's plan (17.7 by 12.5 m) and the
+    pyramid's and the lantern's proportions, from photographs; the windows' sizes; the light court's size (the typical floor
+    plan, 21.2 by 12.8 m). ASSUMED: the shop fronts' detail and their signs left blank (their names in 1950 unknown); the
+    alley side (Garland Court) plain above a bay of granite at the corner, a freight door near its south end; the party
+    wall's height (the neighbour's five storeys); the dark panels between the top stage's gables (blind panels or louvres in
+    the photographs); the copper's shade in 1950.
+- **The Carbide and Carbon Building** (Burnham Brothers, 1929; built by Paschen Brothers), 230 N. Michigan Avenue at the
+  south-west corner of South Water Street (today East Wacker Place), about 150 m from the 'L' at Lake and Wabash. Sources:
+  the Commission's report (1989, reprinted 1996; archive.org); the Chicago Tribune of 30 January 1927 and 13 May 1928, the
+  architects' elevations of the tower and the entrance (1928) and photographs of 1929 and 1934 (Chicagology); a photograph of
+  the 1930s (Chicago Architectural Photographing Co., P-5023), photographs of about 1950 (the Archie family's slides), 1951,
+  1989 and 2004-2020 (Wikimedia Commons, the report); OpenStreetMap's outline (way 147400407, the 1929 building's part of
+  the Pendry hotel's outline, 39.5 x 25.5 m).
+  - "The first three stories will be of highly polished black granite; the balance of the building will be faced with dark
+    green terra cotta, with various lighter shades worked into the design. Gold faced terra cotta will be interpolated with
+    the green to emphasize certain decorative features. These will be flood-lighted." (Tribune, 13 May 1928). "dark green
+    mottled terra cotta interspersed with lighter shades of green on floors four through twenty-six. This scheme is carried
+    through to the top of the fifty-foot mast or campanile. Gold terra cotta trims the pilasters and piers and noticeably
+    accents the campanile. A band of gold terra-cotta flower medallions marks the break between the black granite base and
+    the varigated green terra-cotta" (the landmark report). The site "will front eighty-four feet on the boulevard ... a
+    north frontage on East South Water street of 131 1/2 feet" (Tribune, 1927).
+  - *The base*: three storeys of black granite, the shops' windows and the 2nd and 3rd floors' windows over bronze
+    spandrels; on Michigan Avenue the entrance two storeys high in the middle two bays, its bronze grille over the doors,
+    CARBIDE AND CARBON BUILDING on the doors' head, the frieze of black and gold tiles over it, a bronze lantern either side
+    (the elevation of 1928); CARBIDE AND CARBON BUILDING in gold letters along the granite's head on both fronts; the band of
+    gold medallions; twenty storeys of green terra cotta, thirteen bays on South Water Street and eight on Michigan Avenue,
+    a window to each between the piers, some piers of the lighter greens, gold strips on the piers and gold bosses in the
+    spandrels of the 4th to 6th floors; the parapet's gold coping and crests.
+  - *The tower*: at the north-east corner, flush with both fronts, five bays square (15.9 m), fourteen storeys more; the
+    crown: its corners stepped back at the 38th floor with gold on the steps' edges, the middle of each face carried up a
+    storey with three windows under a gold band; over that, set in, the last storey, a band of gold, the frieze of
+    gold-rimmed medallions and the parapet; the four corner piers rising free with gold fins and caps; the campanile, a
+    stepped plinth and a chamfered shaft of gold terra cotta with a stack of green panels up each face and near the top a
+    round boss of green in a gold ring, its crest of gold at 153.3 m (503 ft).
+  - *The mast*: a slender mast on the campanile, about as tall again, in the Archie family's photograph of about 1950
+    (Commons, 1950+A003030) and the photograph of 1951 ("Foot of Magnificent Mile in 1951"), not in those of 1929, 1934 and
+    1989. Chicagology notes that "The tower has a beacon which no longer is used". Drawn to 168 m.
+  - *After dark*: the offices' windows (about a quarter of them), the shops, the lobby behind the grille, the lanterns; and the
+    crown's top storey, the corner piers and the campanile floodlit once it is properly dark, each in its own colour (the gold
+    bright), by the rule the skyline's other towers follow in `tools/build_skyline.py`: floodlit if the research says it was
+    floodlit or carried a beacon at some point, 1950 not verified. Floodlit when built: "The building is left dark until the
+    twenty-fourth story is reached, which is the start of the tower. The flood lighting starts here and gradually tapers off
+    until, at the thirty-fifth floor, the tower is dark. The brilliantly lighted tower corners rise from this darkness, as
+    does also the foot of the campanile which tops the building." (The American Architect, December 1929); "Visible by day
+    from most parts of mid-town Chicago and flood lighted at night" (the company's brochure of 1932, quoted by the report);
+    the Tribune's night photograph of 11 February 1934 shows the crown and the campanile lit. Nothing found shows whether it
+    was lit in 1950; the gold top has been lit every night since 16 November 2007 (Wikipedia; the Chicago Architecture
+    Center). Drawn: the top only; the shaft's wash from the 24th floor (fading out by the 35th) and the gold low on the
+    building are left dark. `FLOODLIT` in `src/loop_towers.cpp` turns it off.
+  - ESTIMATED: the tower's size (five bays, 15.9 m square; about the quarter of the lot the zoning of 1923 allowed above
+    264 ft) and the storeys' heights (the ground storey 5.4 m, the granite to 12.6 m, storeys of 3.4 m: the base's roof
+    80.6 m, the shaft 128.2 m, the crown 136.4 m), the crown's steps and the corner piers' size, the campanile's width
+    (4.3 m), the window counts (from photographs), the mast's height (about the campanile's again, from the photographs of
+    1950 and 1951). ASSUMED: the red lamp on the mast's top (no photograph or text shows a lamp; its purpose, a flagstaff or
+    an antenna, was not found); the floodlighting in use in 1950 (the skyline's rule, above); the entrance centred on the
+    Michigan Avenue front; the shop fronts' detail; the south wall plain to the neighbour's five storeys (222 N. Michigan,
+    today part of the hotel) and windowed above; the granite carried round to Garland Court; the green's and the gold's
+    shades under the soot of 1950.
+- **Positions.** The Pittsfield's record stood about 6 m east and 2 m south of the building's outline, the Carbide's 16 m
+  east and 4 m south of its own; both now stand on OpenStreetMap's outlines (41.8829527, -87.6257356 and 41.8866087,
+  -87.6250094), the street grid turned 0.52 and 0.68 degrees. Neither is moved off the tracks by `tools/build_skyline.py`.
+- **The scene.** No building of today's scene stands on the two landmarks' new grounds, so none needs taking out. One comes
+  back when the main line's scene is built again: 17-25 N. Wabash Avenue (way 147476145, the Wabash Jewelers Mall, five
+  storeys, the Pittsfield's southern neighbour), left out until now because the old record's ground overlapped it.
