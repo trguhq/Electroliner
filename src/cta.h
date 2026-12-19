@@ -18,7 +18,8 @@ struct CtaTrain { bool live, go; int dir, cars, pattern, next, line; double s, v
 struct CtaPathPt { float x, y, z, s, v; signed char col; };
 struct CtaPath { const char* name; const CtaPathPt* pt; int n; float step; const float* stops; int nstops, cars; float loop, turn; int when; };     // when: 0 all day, 1 in rush hours only, 2 outside them only     // turn: where a shuttle's train reverses in its pocket track, along the course (0: nowhere)
 //     // stops: the middle of each platform, along the course; loop: a circuit's length (0: not one)
-extern const CtaPath CTA_PATHS[]; extern const int CTA_NPATHS;
+extern const CtaPath* CTA_PATHS; extern int CTA_NPATHS;          // the courses on the line in use (src/line.cpp): the main line's, or a line's own
+extern const CtaPath CTA_PATHS_MAIN[]; extern const int CTA_NPATHS_MAIN;
 const int CTA_MAX_PATHS = 12;
 struct Cta {
     Mesh car[2], inside[2];         // 4001-4250 with the centre door, 4251-4455 without: the shell (with its glass) and what is inside
@@ -47,3 +48,4 @@ void cta_player(Cta& c, int col, double front, int dir, double len, double v, V3
 V3 cta_train_point(const Cta& c, const RouteData& rd, int train);                          // where a train's front is
 int cta_car_count(const Cta& c, int train);
 Placement cta_car_placement(const Cta& c, const RouteData& rd, int train, int car, int* type);
+bool cta_car_route(const Cta& c, int train, int car, double& s, int& dir);

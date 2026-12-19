@@ -1391,7 +1391,9 @@ void sim_configure(int from, int to, int year, int dayOfYear, double clockSecond
     world_update(g->world, t.s, 0);
     cta_tell_player();
     cta_reset(g->cta, *g->world.route, clockSeconds, weekday_of(year, dayOfYear), g->ctaOn);
-    nsl_reset(g->nsl, *g->world.route, clockSeconds, weekday_of(year, dayOfYear), dstHours > 0, g->ctaOn);
+    // (the North Shore's own timetable trains run the Skokie Valley route north of Howard: on the main line only; on the
+    // Evanston line their Shore Line trains are still to come, with the Shore Line itself)
+    nsl_reset(g->nsl, *g->world.route, clockSeconds, weekday_of(year, dayOfYear), dstHours > 0, g->ctaOn && LINE == LINE_MAIN);
     g->branches = Branches{}; g->branches.lastClock = -1;
     traffic_reset(*g->traffic, clockSeconds, weekday_of(year, dayOfYear));
 }
@@ -2051,7 +2053,8 @@ void sim_draw(int w, int h) {
         double away = length(cta_train_point(g->cta, rd, k) - eye);
         if (away > 3500) continue;
         for (int c = 0; c < cars; c++) { int type; Placement p = cta_car_placement(g->cta, rd, k, c, &type); draw(v, g->cta.inside[type], p, false, DRAW_INDOOR | DRAW_SHADE); draw(v, g->cta.car[type], p, false);
-            if (away < 1200) draw_cta_poles(v, p, type, 0, 1, false); }     // on the third rail, both poles down
+            // the trailing pole up where there is wire over the track (the Evanston line), both down on the third rail
+            if (away < 1200) { double ms = 0; int md = 1; bool on = cta_car_route(g->cta, k, c, ms, md); draw_cta_poles(v, p, type, ms, md, on); } }
     }
     for (int k = 0; k < NSL_MAX_TRAINS; k++) {                       // other North Shore trains within sight
         int cars = nsl_car_count(g->nsl, k);

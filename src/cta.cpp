@@ -12,6 +12,7 @@
 // intervals between trains and their lengths are ASSUMED (no timetable has been found):
 // rush hours 3 minutes and 8 cars, midday 5 and 6, evening 6 and 4 (8 after midnight), night 20 and 2.
 #include "cta.h"
+#include "line.h"
 #include "lettering.h"
 #include "train.h"
 
@@ -333,7 +334,14 @@ static double flat(V3 a, V3 b) { double dx = a.x - b.x, dz = a.z - b.z; return m
 // The intervals and lengths on the courses are ASSUMED (the one figure found for 1950 is "every three
 // minutes" by day on the North-South and the Ravenswood): the Ravenswood and Lake Street a little
 // less often than the North-South, the three Metropolitan routes together more often than either.
-static const double PATH_EVERY[CTA_MAX_PATHS] = {1.35, 1.35, 0.60, 1.0, 1.0, 2.2, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0};      // (the North-South's own interval on its South Side courses)
+// each course's interval as a share of the line's (the North-South's own interval on its South Side courses), by its name
+static double path_every(const CtaPath& P) {
+    auto same = [](const char* a, const char* b) { while (*a && *a == *b) { a++; b++; } return *a == *b; };
+    static const char* const NAME[] = {"Ravenswood", "Lake Street", "Metropolitan", "Evanston Express"};
+    static const double EVERY[] = {1.35, 1.35, 0.60, 2.2};
+    for (int i = 0; i < 4; i++) if (same(NAME[i], P.name)) return EVERY[i];
+    return 1.0;
+}
 // Rush hours, as the Evanston Express ran: mornings Monday to Saturday 6 to 9, afternoons Monday to Friday 3:30 to 6:30 (Saturdays to 5:50)
 static bool rush_hours(double clock, int weekday) {
     double h = clock / 3600;
@@ -387,7 +395,7 @@ static void sight(const Cta& c, int i, int j) {
 }
 static void spawn_path(Cta& c, const RouteData& rd, int p, double clock, int weekday, double& again) {
     const CtaPath& P = CTA_PATHS[p];
-    int cars; double every = headway(clock, weekday, &cars) * PATH_EVERY[p];
+    int cars; double every = headway(clock, weekday, &cars) * path_every(P);
     // No course sends a train out more often than every five minutes (0.2.29). In the rush the Metropolitan's came every
     // 108 s and the Ravenswood's and Lake Street's every four minutes, all onto the same Loop tracks: they stood nose to
     // tail, took the whole pool of trains, and left none for the North-South line. ASSUMED interval, chosen so they move.
@@ -401,7 +409,8 @@ static void spawn_path(Cta& c, const RouteData& rd, int p, double clock, int wee
         const CtaTrain& o = c.trains[j];
         if (!o.live) continue;
         if (o.line == p + 1 && o.s - tlen(o) < len + 60) return;
-        if (o.line == p + 1 && P.turn > 0) return;                    // a shuttle is one train, out and back
+        // a shuttle is one train, out and back; on a line's own terminal (Linden) the next sets out once the last has turned
+        if (o.line == p + 1 && P.turn > 0 && (LINE == LINE_MAIN || o.s < P.turn + tlen(o) + 30)) return;
         if (P.when && o.line && o.line != p + 1) {                    // a service of other hours still has a train near this course (the last
             const CtaPath& Q = CTA_PATHS[o.line - 1];                 // Evanston Express of the rush, the shuttle when the rush begins): the two
             if (Q.when && Q.when != P.when) {                         // are never out together, the shuttle turning back at Howard on the express's track
@@ -647,4 +656,17 @@ Placement cta_car_placement(const Cta& c, const RouteData& rd, int train, int ca
     Placement p; p.o = (a + b) * 0.5; p.x = normalize(cross(fwd, V3{0, 1, 0})); p.y = cross(p.x, fwd); p.z = fwd * -1.0;
     *type = (train * 7 + car / 2) % 3 == 0 ? 0 : 1;        // pairs of either kind, mixed
     return p;
+}
+// Where a car's middle lies along the route and which way it runs there, for its trolley pole: false where it is not on
+// ours or the track beside it (the two the wire hangs over, where there is wire)
+bool cta_car_route(const Cta& c, int train, int car, double& s, int& dir) {
+    const CtaTrain& t = c.trains[train];
+    double mid = car * (CAR_L + CAR_GAP) + CAR_L / 2;
+    if (!t.line) { s = t.s - t.dir * mid; dir = t.dir; return true; }
+    const CtaPath& P = CTA_PATHS[t.line - 1];
+    double f = (t.s - mid) / P.step; if (f < 0) f = 0; if (f > P.n - 2.001) f = P.n - 2.001;
+    int i = (int)f; const CtaPathPt& a = P.pt[i]; const CtaPathPt& b = P.pt[i + 1];
+    if (a.col < 0 || a.col > 1 || b.col != a.col) return false;
+    s = a.s + (b.s - a.s) * (f - i); dir = b.s >= a.s ? 1 : -1;
+    return true;
 }

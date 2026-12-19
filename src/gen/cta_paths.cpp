@@ -33773,7 +33773,7 @@ static const CtaPathPt pts9[] = {
   {2375.92f, 186.65f, 15787.71f, -1.0f, 17.0f, -1},
 };
 static const float stops9[] = {420.0f, 1383.0f};
-extern const CtaPath CTA_PATHS[] = {
+extern const CtaPath CTA_PATHS_MAIN[] = {
   {"Ravenswood", pts0, 7059, 3.0f, stops0, 28, 6, 0.0f, 0.0f, 0},
   {"Lake Street", pts1, 1916, 3.0f, stops1, 10, 6, 0.0f, 0.0f, 0},
   {"Metropolitan", pts2, 2763, 3.0f, stops2, 24, 6, 0.0f, 0.0f, 0},
@@ -33785,4 +33785,4 @@ extern const CtaPath CTA_PATHS[] = {
   {"North-South, South Side northbound", pts8, 2538, 3.0f, stops8, 6, 8, 0.0f, 0.0f, 0},
   {"Wells Street Terminal", pts9, 601, 3.0f, stops9, 2, 6, 1800.0f, 900.3f, 1},
 };
-extern const int CTA_NPATHS = 10;
+extern const int CTA_NPATHS_MAIN = 10;

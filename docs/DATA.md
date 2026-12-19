@@ -2958,10 +2958,28 @@ is built twice.
   with 5.3 m over the streets the embankment bridges and no grade over 1.8 per cent (`tools/build_line.py`).
 - Stations: South Boulevard, Main, Dempster, Davis, Foster, Noyes, Central, Isabella and Linden, as 'L' stops; island
   platforms where the tracks part (South Boulevard, Foster, Noyes, Central, Linden).
-- Power: third rail to just north of South Boulevard, then overhead wire to Isabella, taken by the 'L' cars' trolley
-  poles (the Evanston line kept its wire until 1973), and third rail again into Linden (ASSUMED where each change
-  stood).
+- Power: third rail to just north of South Boulevard ("trolley poles were raised and lowered at the South Blvd. stop",
+  chicago-l.org, Evanston route; the wire stayed until 1973), then overhead wire to Isabella, and third rail again into
+  Linden: Wilmette "began to use third rail in 1913 and trains made the transition at Isabella", changing to wire about
+  1957 (chicago-l.org, Isabella station). Each change 30 to 60 m past its station is ASSUMED.
 - Buildings: OpenStreetMap's outlines, and Microsoft's where OpenStreetMap has none (31,471 added within the
   corridor's box; `tools/msbf_fill.py`), both dated by the Cook County assessor's records (46,091 parcels from
   Rogers Park to Wilmette) and kept or dropped as on the main line: 8,214 kept within 650 m of the track.
-- Not yet done: the page's choice of line, the timetable trains on it, the stations' own buildings and the landmarks.
+- Bridges: the rails at least 5.6 m over the lowest point of the street under each (5.3 m on the main line's embankment;
+  the street as drawn stands up to a metre above the data's lowest point).
+- The start screen: choosing the CTA Evanston Express starts the simulator on this line (the page loads the program afresh
+  on it), with its own maps (`web/map_route_evanston.png`, `web/map_line_evanston.png`, `"lines"` in `web/maps.json`,
+  `tools/build_maps.py` with LINE=evanston).
+- The CTA's services on it, as from 31 July 1949: "Linden-Howard during non-rush hours, Linden-Loop during rush"
+  (chicago-l.org, Evanston route). The Evanston Express runs in the rush hours from Linden, calling at every station to
+  Howard (ASSUMED: its stops north of Howard are not listed) and then as on the main line; outside them a shuttle runs
+  Linden to Howard and back, turning at Howard on the southbound track (`tools/build_cta_paths.py` with LINE=evanston,
+  `src/gen/cta_paths_evanston.cpp`). Two crossovers between the line's own tracks, 70 m long, are ASSUMED (as at any
+  terminal; no plan of 1950 found): north of Howard, by which the shuttle crosses back to its own track, and south of
+  Linden.
+- Cars: in 1950 the line was worked by wooden cars, the articulated 5001-5004 on the shuttle from July 1949; the
+  4000-series came about 1957 (chicago-l.org). The model's CTA trains are 4000s here as on the main line: a stand-in.
+  Under the wire each car's trailing trolley pole is up.
+- The North Shore's own trains (its Shore Line trains through Evanston) are not run on this line yet: they come with the
+  Shore Line north of Linden.
+- Not yet done: the stations' own buildings, the landmarks, the Shore Line beyond Linden.

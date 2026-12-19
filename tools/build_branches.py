@@ -148,6 +148,7 @@ for wid in sorted(ways):
 # On a line that leaves the main line, the main line's own track beyond the place it leaves it (the Skokie Valley line,
 # turning west out of Howard) is two side tracks: laid on the main line's centre line and its southbound line as far as
 # REACH. Along the stretch the two share they fall on this line's own tracks and are dropped as copies of them.
+OWN_GEOM = set()          # chains laid on our own line's geometry, not the map's (by their points' id(): the list is filtered later): not shifted to fit the map's tracks to ours
 if LINE:
     _m = np.load(os.path.join(ROOT, 'build/route_line.npy')); _mt = np.load(os.path.join(ROOT, 'build/route_tracks.npy'))
     _k0 = int(SPLIT / STEP); _k1 = min(len(_m), _k0 + int(2200 / STEP))
@@ -155,6 +156,15 @@ if LINE:
     chains.append((_q.copy(), np.full(len(_q), 1)))
     chains.append((_q + _rq * _mt[_k0:_k1, 3][:, None], np.full(len(_q), 1)))
     print('the main line beyond s=%.0f carried as two side tracks, %.0f m' % (SPLIT, (_k1 - _k0) * STEP))
+if LINE == 'evanston':
+    # Two crossovers between the line's own tracks, each 70 m long from the southbound track at its south end to ours at its
+    # north end (ASSUMED, as at any terminal; not found on a plan of 1950): north of Howard, past the curve onto the Evanston
+    # tracks and short of the first bridge, by which the shuttle that turns back at Howard on the southbound track crosses to
+    # its own; and south of Linden, between Maple Avenue's crossing and the platforms.
+    for _s0 in (27150.0, 32975.0):
+        _ss = np.arange(_s0, _s0 + 70.0 + 0.1, 5.0); _u = (_ss - _s0) / 70.0; _u = _u * _u * (3 - 2 * _u); _k = (_ss / STEP).astype(int)
+        _xp = line[_k] + right_[_k] * (tracks[_k, 3] * (1 - _u))[:, None]; OWN_GEOM.add(id(_xp)); chains.append((_xp, np.full(len(_ss), 4)))
+    print('the Evanston line: crossovers from s = 27150 and 32975')
 # Clark junction in 1950. Northbound Ravenswood trains came up track 4 (ours), crossed to track 3
 # by the crossovers between Belmont and School Street, and left track 3 across tracks 2 and 1 on
 # the level to the branch (chicago-l.org's page on Clark tower; docs/CTA_ROUTES_1950.md). Since
@@ -290,7 +300,7 @@ def build_runs(seen):
         if len(p) < 2: continue
         q, b = resample(p, br)
         k, d = locate(q)
-        if WARP is not None:                                 # the second time: onto our tracks
+        if WARP is not None and id(p) not in OWN_GEOM:        # the second time: onto our tracks
             near_ = (d < 60) & (k * STEP < meta['join'] - 300)
             if near_.any():
                 lw_ = ((q - line[k]) * right_[k]).sum(1); mv_ = np.zeros(len(q)); mv_[near_] = warp_of(k[near_], lw_[near_])
@@ -334,7 +344,8 @@ def build_runs(seen):
         # map's own track: whatever the map has within our two tracks' width there (the real connection,
         # crossovers, yard leads) would lie across ours, so it is left out.
         s_here = k * meta['step']
-        keep &= ~(on_route(q, 2.4) & along_ & (s_here > meta['join'] - 250) & (s_here < meta['howard'] + 1500))
+        # (A crossover laid on our own geometry, OWN_GEOM, is one of ours there.)
+        if id(p) not in OWN_GEOM: keep &= ~(on_route(q, 2.4) & along_ & (s_here > meta['join'] - 250) & (s_here < meta['howard'] + 1500))
         # North of Old Orchard Road the map's abandoned line IS our route (drawn a little apart from
         # it, since ours is straightened): not a second track beside it
         keep &= ~((b == 1) & (k * STEP > NORTH_S0) & (d < 22))

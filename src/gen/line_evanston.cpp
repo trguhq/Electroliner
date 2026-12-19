@@ -5,6 +5,7 @@ extern const RouteData route_evanston; extern const SceneData scene_evanston;
 extern const SceneRail BRANCH_RAILS_EVANSTON[]; extern const int NBRANCH_RAILS_EVANSTON;
 extern const int AREA_OF_MAIN_EVANSTON[]; extern const int NAREA_OF_MAIN_EVANSTON;
 extern const float LINE_POWER_EVANSTON[]; extern const int NLINE_POWER_EVANSTON;
+struct CtaPath; extern const CtaPath CTA_PATHS_EVANSTON[]; extern const int CTA_NPATHS_EVANSTON;
 static const ScenePlat plats[] = {{0, 0, 0, 0, 0, 0, -1, 0}}; static const int nplats = 0;
 extern const LineData line_evanston = {"Howard Street - Linden Avenue", 26800.0, &route_evanston, &scene_evanston, BRANCH_RAILS_EVANSTON, &NBRANCH_RAILS_EVANSTON, plats, &nplats,
-  AREA_OF_MAIN_EVANSTON, &NAREA_OF_MAIN_EVANSTON, LINE_POWER_EVANSTON, &NLINE_POWER_EVANSTON};
+  AREA_OF_MAIN_EVANSTON, &NAREA_OF_MAIN_EVANSTON, LINE_POWER_EVANSTON, &NLINE_POWER_EVANSTON, CTA_PATHS_EVANSTON, &CTA_NPATHS_EVANSTON};

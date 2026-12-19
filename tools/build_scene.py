@@ -617,7 +617,8 @@ stations += [(s_, 5 if n_ in ('Roosevelt', 'Adams/Wabash', 'Madison/Wabash', 'Ra
 stations += [(s_, 6, n_) for n_, s_, _, _ in meta.get('alt_stations', [])]       # on the southbound line round the Loop
 stations.sort()
 if LINE:      # a line's own stops beyond where it leaves the main line ('L' stations: kind 5), and none of the main line's there
-    stations = [st_ for st_ in stations if st_[0] < SPLIT] + [(float(s_), 5, n_) for n_, s_ in meta.get('stops', [])]
+    # but those on the main line's own track kept past the split (Howard's platforms, to their north end)
+    stations = [st_ for st_ in stations if st_[0] < SPLIT + meta.get('keep', 100.0)] + [(float(s_), 5, n_) for n_, s_ in meta.get('stops', [])]
     stations.sort()
 # A local station's platforms run some 45 m either way from its mark. Where that reaches onto a
 # railway bridge (Drexel stood beside its avenue, not over it) the station is moved along, the way it

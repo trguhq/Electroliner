@@ -130,7 +130,7 @@ const VQ = '?v=' + (new URL(document.currentScript.src).searchParams.get('v') ||
     gfx_end() { gl.bindVertexArray(null); },
   };
 
-  let wasm;
+  let wasm, wasmBytes = null;
   try {
     const res = await fetch('electroliner.wasm' + VQ);
     if (!res.ok) throw new Error('HTTP ' + res.status);
@@ -151,11 +151,24 @@ const VQ = '?v=' + (new URL(document.currentScript.src).searchParams.get('v') ||
       bytes = new Uint8Array(got); let o = 0; for (const p of parts) { bytes.set(p, o); o += p.length; }
     } else bytes = await res.arrayBuffer();
     loading(0.82, 'Starting the simulator…'); await painted();
-    wasm = (await WebAssembly.instantiate(bytes, { env })).instance.exports;
+    wasm = (await WebAssembly.instantiate(bytes, { env })).instance.exports; wasmBytes = bytes;
   } catch (e) { return fail('Could not load electroliner.wasm: ' + e.message); }
   memory = wasm.memory;
   loading(0.86, 'Building the landmarks and the line…'); await painted();
   wasm.el_init();
+  // The lines (src/line.h): 0 the main line, Chicago to Milwaukee; 1 the Evanston line, the 'L' from the Loop to Howard and
+  // the Evanston branch on to Linden Avenue, Wilmette. The simulator holds one line at a time: to change, the program is
+  // started afresh on the other (the old one's meshes let go first).
+  let lineNow = 0;
+  const restartOn = async (id) => {
+    for (const m of meshes.values()) { gl.deleteVertexArray(m.vao); gl.deleteBuffer(m.vbo); gl.deleteBuffer(m.ibo); }
+    meshes.clear(); stats.meshes = 0;
+    const fresh = (await WebAssembly.instantiate(wasmBytes, { env })).instance.exports;
+    wasm = fresh; memory = wasm.memory; f32 = u8 = null;
+    if (id && wasm.el_line) wasm.el_line(id);
+    wasm.el_init(); lineNow = id;
+    if (window.electroliner) { window.electroliner.wasm = wasm; window.electroliner.memory = memory; }
+  };
   loading(0.92, 'Loading the maps and the timetable…');
 
   // ---- the start screen: where from, where to, and when ----
@@ -166,16 +179,19 @@ const VQ = '?v=' + (new URL(document.currentScript.src).searchParams.get('v') ||
   let timetable = { trains: [] };
   try { timetable = await (await fetch('timetable.json' + VQ)).json(); } catch (e) { /* free runs only */ }
   const loadImage = (src) => new Promise((ok) => { const im = new Image(); im.onload = () => ok(im); im.onerror = () => ok(null); im.src = src; });
-  const imgLine = await loadImage(maps.line.file + VQ), imgRoute = await loadImage(maps.route.file + VQ);
+  let M = maps;                                         // the maps of the line in use
+  const IMGS = {};
+  const imagesOf = async (m) => IMGS[m.route.file] || (IMGS[m.route.file] = { line: await loadImage(m.line.file + VQ), route: await loadImage(m.route.file + VQ) });
+  let { line: imgLine, route: imgRoute } = await imagesOf(M);
   loading(0.97, 'Drawing the first view…');
   // The trains there are to drive. Each has its own list of stops, numbered as the simulator numbers them: the
   // Electroliner's are the stations it called at; a train of coaches may be a local, and has the local stations too.
   const TRAINS = [
     { id: 'electroliner', name: 'Electroliner', img: 'train_electroliner.png', about: 'The articulated streamliners of 1941: five trips each way a day, Chicago to Milwaukee.', kinds: ['electroliner'], cars: () => 0 },
     { id: 'coach', name: 'Steel coaches, 700 series', img: 'train_coach.png', about: 'The standard cars of 1928–30 on every other train: limiteds, expresses and locals.', kinds: ['limited', 'express', 'local'], cars: (tr) => (tr && tr.kind === 'local' ? 2 : 3) },
-    { id: 'cta', name: 'CTA Evanston Express', img: 'train_cta.png', about: 'Rush hours on weekdays: Howard Street to the Loop and round it, in a train of 4000-series cars.', kinds: ['Evanston Express'], cars: () => 0, ctaCars: () => 4 },
+    { id: 'cta', name: 'CTA Evanston Express', img: 'train_cta.png', about: 'Rush hours on weekdays: Linden Avenue, Wilmette, through Evanston to Howard, then express to the Loop and round it, in a train of 4000-series cars.', kinds: ['Evanston Express'], cars: () => 0, ctaCars: () => 4, line: maps.lines && maps.lines.evanston ? 1 : 0 },
   ];
-  const ALLSTOPS = maps.route.stations;
+  let ALLSTOPS = M.route.stations;
   let STATIONS = [], ST = [];                           // names, and the stops themselves, for the train chosen
   // A phone or tablet: the page may be turned on its side and the menu scaled (see "phones and tablets" below), so a
   // pointer's place in an element is worked out from that, not read straight off the screen.
@@ -185,7 +201,8 @@ const VQ = '?v=' + (new URL(document.currentScript.src).searchParams.get('v') ||
   const elPos = (e, el) => { const r = el.getBoundingClientRect(), [px, py] = toStage(e.clientX, e.clientY), [lx, ly] = turned ? [r.top, innerWidth - r.right] : [r.left, r.top]; return [(px - lx) / mscale, (py - ly) / mscale]; };
   const elDelta = (dx, dy) => { if (turned) [dx, dy] = [dy, -dx]; return [dx / mscale, dy / mscale]; };
   const menu = { open: true, from: -1, to: -1, whole: true, hit: [], hover: -1, train: null, kind: TRAINS[0] };
-  $('ver').textContent = 'version ' + version + ' · the track built runs ' + ALLSTOPS[0].name + ' to ' + ALLSTOPS[ALLSTOPS.length - 1].name;
+  const showVersion = () => { $('ver').textContent = 'version ' + version + ' · the track built runs ' + ALLSTOPS[0].name + ' to ' + ALLSTOPS[ALLSTOPS.length - 1].name; };
+  showVersion();
   for (const id of ['from', 'to']) {
     const sel = $(id);
     sel.onchange = () => { menu[id] = +sel.value; if (menu.from === menu.to) { menu[id === 'from' ? 'to' : 'from'] = -1; } menu.whole = menu.from < 0 || menu.to < 0; refresh(); };
@@ -213,6 +230,7 @@ const VQ = '?v=' + (new URL(document.currentScript.src).searchParams.get('v') ||
   const longDate = (date) => date.toLocaleDateString('en-US', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' });
   const seasonOf = (m) => ['winter', 'winter', 'spring', 'spring', 'spring', 'summer', 'summer', 'summer', 'fall', 'fall', 'fall', 'winter'][m - 1];
   let resetLook = null;                                 // set where the free look lives
+  let afterRestart = () => {};                          // what is put to the simulator again once it is started afresh on another line
   let run = null;                                       // the run in progress: its date, for the clock
   // ---- scheduled runs: the Electroliners of the public timetable, over the track built so far ----
   // Trains went round the Loop one way: up Wabash and along Lake northbound, down Wells and along
@@ -228,7 +246,7 @@ const VQ = '?v=' + (new URL(document.currentScript.src).searchParams.get('v') ||
   // direction, 12 the other way), the hours and the running times are ASSUMED.
   const LOOP_CCW = ['Randolph and Wells', 'Madison and Wells', 'Quincy and Wells', 'LaSalle and Van Buren', 'Dearborn-State-Van Buren', 'Adams and Wabash', 'Madison and Wabash', 'Randolph and Wabash', 'State and Lake', 'Clark and Lake'];
   const ctaTrains = () => {
-    const sOf = (n) => (ALLSTOPS.find((s) => s.name === n) || {}).s, turn = maps.route.loopTurn || 8680, out = [];
+    const sOf = (n) => (ALLSTOPS.find((s) => s.name === n) || {}).s, turn = M.route.loopTurn || 8680, out = [];
     const dist = (a, b) => { const A = sOf(a), B = sOf(b); const alt = (n) => LOOP_CCW.indexOf(n) >= 0 && LOOP_CCW.indexOf(n) < 5;
       return alt(a) && !alt(b) && LOOP_CCW.indexOf(b) >= 5 ? (A - turn) + (B - turn) : Math.abs(A - B); };
     const hhmm = (t) => { t = Math.round(t / 60); return String(Math.floor(t / 60) % 24).padStart(2, '0') + ':' + String(t % 60).padStart(2, '0'); };
@@ -238,12 +256,15 @@ const VQ = '?v=' + (new URL(document.currentScript.src).searchParams.get('v') ||
       // 23 minutes, 1949 timetable); round the Loop it ran at the 'L''s
       names.forEach((n, k) => { if (k) { const d = dist(names[k - 1], n), loop = LOOP_CCW.includes(n) && LOOP_CCW.includes(names[k - 1]);
         t += Math.max(60, d / (loop ? 10.5 : 13.0)) + 20; } stops.push({ station: n, time: hhmm(t) }); });
-      out.push({ no, dir: names[0] === 'Howard Street' ? 'S' : 'N', days: 'xsat_sun', season: '', kind: 'Evanston Express', route: 'evanston', stops });
+      out.push({ no, dir: names[0] === 'Howard Street' || names[0] === 'Linden Avenue' ? 'S' : 'N', days: 'xsat_sun', season: '', kind: 'Evanston Express', route: 'evanston', stops });
     };
-    const sbAM = ['Howard Street', 'Morse Avenue', 'Loyola', 'Wilson Avenue', 'Chicago Avenue', 'Merchandise Mart'].concat(LOOP_CCW);
-    const sbPM = ['Howard Street', 'Wilson Avenue', 'Chicago Avenue', 'Merchandise Mart'].concat(LOOP_CCW);
-    const nbPM = LOOP_CCW.concat(['Merchandise Mart', 'Chicago Avenue', 'Loyola', 'Morse Avenue', 'Howard Street']);
-    const nbAM = LOOP_CCW.concat(['Merchandise Mart', 'Chicago Avenue', 'Wilson Avenue', 'Howard Street']);
+    // On the Evanston line it ran from Linden Avenue ("Linden-Loop during rush", chicago-l.org), calling at every station
+    // from Linden to Howard (ASSUMED: its stops there are not listed; it was an express south of Howard)
+    const EVN = lineNow === 1 ? ['Linden Avenue', 'Isabella Street', 'Central Street', 'Noyes Street', 'Foster Street', 'Davis Street', 'Dempster Street', 'Main Street', 'South Boulevard'].filter((n) => sOf(n) != null) : [];
+    const sbAM = EVN.concat(['Howard Street', 'Morse Avenue', 'Loyola', 'Wilson Avenue', 'Chicago Avenue', 'Merchandise Mart']).concat(LOOP_CCW);
+    const sbPM = EVN.concat(['Howard Street', 'Wilson Avenue', 'Chicago Avenue', 'Merchandise Mart']).concat(LOOP_CCW);
+    const nbPM = LOOP_CCW.concat(['Merchandise Mart', 'Chicago Avenue', 'Loyola', 'Morse Avenue', 'Howard Street']).concat(EVN.slice().reverse());
+    const nbAM = LOOP_CCW.concat(['Merchandise Mart', 'Chicago Avenue', 'Wilson Avenue', 'Howard Street']).concat(EVN.slice().reverse());
     // The Evanston Express shared the track from Howard to the Loop with the North Shore's own trains.
     // A made-up departure must not run up behind one of them or have one run up behind it: between
     // Howard and the Merchandise Mart each keeps at least 3 minutes from every weekday North Shore train
@@ -306,7 +327,7 @@ const VQ = '?v=' + (new URL(document.currentScript.src).searchParams.get('v') ||
     // two stations had been picked, which is fiddly with a finger); either end can still be changed.
     if (touchy && ST.length > 1) { menu.from = 0; menu.to = ST.length - 1; menu.whole = false; }
     const howardS = (ALLSTOPS.find((s) => s.name === 'Howard Street') || { s: 1e9 }).s;
-    for (const id of ['from', 'to']) $(id).innerHTML = '<option value="-1">— choose on the map or here —</option>' + STATIONS.map((n, i) => (kind.id === 'cta' && ST[i].s > howardS + 100 ? '' : `<option value="${i}">${n}</option>`)).join('');
+    for (const id of ['from', 'to']) $(id).innerHTML = '<option value="-1">— choose on the map or here —</option>' + STATIONS.map((n, i) => (kind.id === 'cta' && lineNow === 0 && ST[i].s > howardS + 100 ? '' : `<option value="${i}">${n}</option>`)).join('');
     SCHED = timetable.trains.concat(kind.id === 'cta' ? ctaTrains() : []).filter((tr) => kind.kinds.includes(tr.kind || 'electroliner')).map((tr) => {
       let t0 = -1;
       const stops = tr.stops.filter((st) => !(tr.route === 'shore' && OFF_LINE.has(st.station))).map((st) => { let t = secOf(st.time); if (t < t0) t += 86400; t0 = t; return { i: STATIONS.indexOf(st.station), name: st.station, t }; }).filter((st) => st.i >= 0);
@@ -331,7 +352,24 @@ const VQ = '?v=' + (new URL(document.currentScript.src).searchParams.get('v') ||
     return '';
   };
   $('trainlist').innerHTML = TRAINS.map((k) => `<button class="train" data-id="${k.id}"><img src="${k.img}${VQ}" alt=""><b>${k.name}</b><span>${k.about}</span></button>`).join('');
-  for (const b of document.querySelectorAll('.train')) b.onclick = () => { chooseTrain(TRAINS.find((k) => k.id === b.dataset.id)); refresh(); };
+  let switching = false;
+  const useLine = async (id) => {
+    await restartOn(id);
+    M = id && maps.lines && maps.lines.evanston ? maps.lines.evanston : maps;
+    ({ line: imgLine, route: imgRoute } = await imagesOf(M));
+    ALLSTOPS = M.route.stations; run = null; showVersion(); afterRestart();
+  };
+  for (const b of document.querySelectorAll('.train')) b.onclick = async () => {
+    const k = TRAINS.find((t) => t.id === b.dataset.id);
+    if ((k.line || 0) !== lineNow) {
+      if (switching) return;
+      switching = true; document.body.style.cursor = 'progress';
+      $('ver').textContent = 'Starting the simulator on the ' + (k.line ? 'Evanston line' : 'main line') + '…'; await painted();
+      try { await useLine(k.line || 0); } catch (e) { console.error(e); showVersion(); switching = false; document.body.style.cursor = ''; return; }
+      switching = false; document.body.style.cursor = '';
+    }
+    chooseTrain(k); refresh();
+  };
   chooseTrain(TRAINS[0]);
   $('sched').onchange = () => {
     const k = +$('sched').value; menu.train = k >= 0 ? SCHED[k] : null;
@@ -358,7 +396,7 @@ const VQ = '?v=' + (new URL(document.currentScript.src).searchParams.get('v') ||
   const dot = (c, x, y, r, fill, ring) => { c.beginPath(); c.arc(x, y, r, 0, 7); c.fillStyle = fill; c.fill(); c.lineWidth = 2; c.strokeStyle = ring; c.stroke(); };
   // the map of the track built, with (cx, cy) of the bitmap at the middle of the canvas and k canvas pixels to one of its own
   const paintRoute = (c, w, h, cx, cy, k, from, to, trainS) => {
-    const m = maps.route, X = (x) => w / 2 + (x - cx) * k, Y = (y) => h / 2 + (y - cy) * k;
+    const m = M.route, X = (x) => w / 2 + (x - cx) * k, Y = (y) => h / 2 + (y - cy) * k;
     c.fillStyle = '#ece6d6'; c.fillRect(0, 0, w, h);
     if (imgRoute) { c.imageSmoothingQuality = 'high'; c.drawImage(imgRoute, X(0), Y(0), m.w * k, m.h * k); }
     const lo = Math.min(ST[from].s, ST[to].s), hi = Math.max(ST[from].s, ST[to].s);
@@ -384,7 +422,7 @@ const VQ = '?v=' + (new URL(document.currentScript.src).searchParams.get('v') ||
     if (trainS != null) { const p = trackAt(trainS); dot(c, X(p[0]), Y(p[1]), 7, '#1d8f7c', '#fff'); label(c, 'train', X(p[0]) + 12, Y(p[1]) + 13, 'left', 12, '#0f5a4e', true); }
   };
   const trackAt = (s) => {
-    const t = maps.route.track; let i = 0;
+    const t = M.route.track; let i = 0;
     while (i < t.length - 2 && t[i + 1][2] < s) i++;
     const a = t[i], b = t[i + 1], u = Math.max(0, Math.min(1, (s - a[2]) / Math.max(b[2] - a[2], 1e-6)));
     return [a[0] + (b[0] - a[0]) * u, a[1] + (b[1] - a[1]) * u];
@@ -392,7 +430,7 @@ const VQ = '?v=' + (new URL(document.currentScript.src).searchParams.get('v') ||
   // a view of the bitmap that takes in the track between two distances along it
   const fitSpan = (w, h, lo, hi, margin) => {
     let x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9;
-    for (const p of maps.route.track) if (p[2] >= lo - 60 && p[2] <= hi + 60) { x0 = Math.min(x0, p[0]); y0 = Math.min(y0, p[1]); x1 = Math.max(x1, p[0]); y1 = Math.max(y1, p[1]); }
+    for (const p of M.route.track) if (p[2] >= lo - 60 && p[2] <= hi + 60) { x0 = Math.min(x0, p[0]); y0 = Math.min(y0, p[1]); x1 = Math.max(x1, p[0]); y1 = Math.max(y1, p[1]); }
     return { cx: (x0 + x1) / 2, cy: (y0 + y1) / 2, k: Math.min((w - 44) / (x1 - x0 + 2 * margin), (h - 44) / (y1 - y0 + 2 * margin)) };
   };
   const drawMap = () => {
@@ -400,23 +438,27 @@ const VQ = '?v=' + (new URL(document.currentScript.src).searchParams.get('v') ||
     const { c, w, h } = pr; menu.hit = [];
     const pad = 22;
     if (menu.whole) {                                   // the whole line, Chicago to Milwaukee
-      const m = maps.line, k = Math.min((w - 2 * pad) / m.w, (h - 2 * pad) / m.h), ox = (w - m.w * k) / 2, oy = (h - m.h * k) / 2;
+      const m = M.line, k = Math.min((w - 2 * pad) / m.w, (h - 2 * pad) / m.h), ox = (w - m.w * k) / 2, oy = (h - m.h * k) / 2;
       if (imgLine) c.drawImage(imgLine, ox, oy, m.w * k, m.h * k);
-      label(c, 'LAKE MICHIGAN', ox + m.w * k * 0.80, oy + m.h * k * 0.42, 'center', 12, '#5b7f91', false);
-      label(c, 'Wisconsin', ox + 6, oy + m.h * k * 0.478, 'left', 11, '#8a7f68', false); label(c, 'Illinois', ox + 6, oy + m.h * k * 0.496, 'left', 11, '#8a7f68', false);
+      if (m.labels) for (const lb of m.labels) label(c, lb.text, ox + lb.x * k, oy + lb.y * k, 'center', lb.kind === 'water' ? 12 : 13, lb.kind === 'water' ? '#5b7f91' : '#8a7f68', false);
+      else {
+        label(c, 'LAKE MICHIGAN', ox + m.w * k * 0.80, oy + m.h * k * 0.42, 'center', 12, '#5b7f91', false);
+        label(c, 'Wisconsin', ox + 6, oy + m.h * k * 0.478, 'left', 11, '#8a7f68', false); label(c, 'Illinois', ox + 6, oy + m.h * k * 0.496, 'left', 11, '#8a7f68', false);
+      }
+      const named = [];                                 // (a name that would run into one already drawn is left off: its dot stays)
       for (const st of m.stations) {
         const at = st.built >= 0 ? STATIONS.indexOf(st.name) : -1, built = at >= 0, chosen = built && (at === menu.from || at === menu.to);
         const x = ox + st.x * k, y = oy + st.y * k;
         if (built) { dot(c, x, y, chosen ? 8 : menu.hover === at ? 7 : 5.5, chosen ? '#c2532f' : '#fff', '#c2532f'); menu.hit.push({ x, y, i: at }); }
         else dot(c, x, y, 3, '#efe9da', '#6b5f4a');
-        label(c, st.name, x - 11, y, 'right', built ? 13 : 12, built ? '#7a2c14' : '#4d463a', built);
+        if (!named.some((q) => Math.abs(q[1] - y) < 13 && Math.abs(q[0] - x) < 150)) { named.push([x, y]); label(c, st.name, x - 11, y, 'right', built ? 13 : 12, built ? '#7a2c14' : '#4d463a', built); }
       }
       label(c, 'Schematic. Stations in red are on the track built so far: click one to start from, another to run to.', w / 2, h - 12, 'center', 12, '#4d463a', false);
     } else {                                            // the run chosen, on the map of the track built
       const a = ST[menu.from], b = ST[menu.to], v = fitSpan(w, h, Math.min(a.s, b.s), Math.max(a.s, b.s), 130);
       paintRoute(c, w, h, v.cx, v.cy, v.k, menu.from, menu.to, null);
       const miles = (Math.abs(b.s - a.s) / 1609.344).toFixed(1);
-      label(c, a.name + ' to ' + b.name + ', ' + miles + ' miles ' + (b.s > a.s ? 'northbound' : 'southbound') + '. Streets and buildings © OpenStreetMap contributors.', w / 2, h - 12, 'center', 12, '#4d463a', false);
+      label(c, a.name + ' to ' + b.name + ', ' + miles + ' miles ' + (b.s > a.s ? 'northbound' : 'southbound') + '. Streets and buildings © OpenStreetMap contributors' + (lineNow ? ' and Microsoft.' : '.'), w / 2, h - 12, 'center', 12, '#4d463a', false);
     }
   };
   // ---- the map during a run (M): opens on the stretch between the stops either side of
@@ -800,6 +842,7 @@ const VQ = '?v=' + (new URL(document.currentScript.src).searchParams.get('v') ||
   // The stop areas (Settings): the program is told which stops to mark whenever that changes: those of the run's
   // timetable, or for a run without one every stop from where it starts to where it is bound.
   let saKey = null;
+  afterRestart = () => { setHide(hideSrc); if (wasm.el_placards) wasm.el_placards(view.names); saKey = null; };
   // The run's stops go to the simulator whether or not their areas are shown: its next stop (both HUDs) is the next of them
   const stopAreas = () => {
     let list = [];

@@ -21692,6 +21692,7 @@ static const SceneStation stations[] = {
  {24510.0, 4, "Loyola"},
  {25450.0, 4, "Morse Avenue"},
  {26380.0, 4, "Jarvis"},
+ {26860.0, 5, "Howard Street"},
  {27984.2, 5, "South Boulevard"},
  {28615.4, 5, "Main Street"},
  {29600.4, 5, "Dempster Street"},
@@ -22270,7 +22271,7 @@ extern const int NAREA_OF_MAIN_EVANSTON = 924;
 
 extern const SceneData scene_evanston = {
   167, roadSec, roads, rpts, bldSec, blds, bpts, treeSec, trees, 2, crossings,
-  41, stations, 0, signals, 221, paths, ppts, 0, overs, lotSec, lots,
+  42, stations, 0, signals, 221, paths, ppts, 0, overs, lotSec, lots,
   0, towers,
   315, areas, apts, stoneSec, stones,
   wtriSec, wtris,

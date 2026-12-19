@@ -1,12 +1,14 @@
 // Lines joined from the main line's data and their own (see line.h).
 #include "line.h"
 #include "world.h"
+#include "cta.h"
 
 extern const SceneRail BRANCH_RAILS_MAIN[]; extern const int NBRANCH_RAILS_MAIN;      // src/gen/branches.cpp
 extern const ScenePlat NSL_PLATS_MAIN[]; extern const int NNSL_PLATS_MAIN;            // src/gen/nsl_courses.cpp
 
 const SceneRail* BRANCH_RAILS = BRANCH_RAILS_MAIN; int NBRANCH_RAILS = 0;
 const ScenePlat* NSL_PLATS = NSL_PLATS_MAIN; int NNSL_PLATS = 0;
+const CtaPath* CTA_PATHS = CTA_PATHS_MAIN; int CTA_NPATHS = 0;      // (the count set by line_use, before anything runs)
 int LINE = LINE_MAIN;
 int LINE_GEN = 0;
 
@@ -140,11 +142,13 @@ void line_use(int id) {
     LINE = id; LINE_GEN++;
     BRANCH_RAILS = BRANCH_RAILS_MAIN; NBRANCH_RAILS = NBRANCH_RAILS_MAIN;
     NSL_PLATS = NSL_PLATS_MAIN; NNSL_PLATS = NNSL_PLATS_MAIN;
+    CTA_PATHS = CTA_PATHS_MAIN; CTA_NPATHS = CTA_NPATHS_MAIN;
     if (id == LINE_EVANSTON) CUR = &line_evanston;
     if (!CUR) { LINE = LINE_MAIN; return; }
     join(*CUR);
     BRANCH_RAILS = CUR->rails; NBRANCH_RAILS = *CUR->nrails;
     NSL_PLATS = CUR->plats; NNSL_PLATS = *CUR->nplats;
+    if (CUR->cta) { CTA_PATHS = CUR->cta; CTA_NPATHS = *CUR->ncta; }
 }
 const RouteData& line_route() { return CUR ? CRD : route_howard_dempster; }
 const SceneData& line_scene() { return CUR ? CSC : scene_howard_dempster; }

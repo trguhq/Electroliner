@@ -201,7 +201,8 @@ def stop_s(nm): return next(s_ for n_, s_ in stops if n_ == nm)
 # data keeps the fill and shows what passes under it as dips below the fill on both sides: the streets, the longer
 # steel viaducts of 1928-31 over the streets and station houses at Foster, Noyes and Central, and the channel. Each is
 # bridged. A street bridge has its rails at least 5.3 m over the street (as on the main line's embankment south of
-# Howard), the fill ramping up to that at no more than 1.8 per cent.
+# Howard), the fill ramping up to that at no more than 1.8 per cent: 5.6 m over the lowest point the data finds under
+# the span, since the street as drawn (its crown, and the ground about it) stands up to a metre above that.
 isab = stop_s('Isabella Street')
 fillzone = (S > S0 + KEEP) & (S < isab - 40)
 WIN = 16                                                             # 80 m either way
@@ -224,7 +225,7 @@ req = np.full(n, -1e9)
 for _, a_, b_ in spans:
     q_ = (S >= a_) & (S <= b_)
     if not q_.any(): continue
-    need = float(raw[q_].min()) + 5.3 - 0.55
+    need = float(raw[q_].min()) + 5.6 - 0.55
     if b_ - a_ > 60 and need > form[q_].max() + 1.0: continue          # (the channel: its bed is no street)
     d_ = np.maximum(0, np.maximum(a_ - S, S - b_))
     req = np.maximum(req, need - 0.018 * d_)
@@ -328,7 +329,7 @@ with open(os.path.join(out, 'route_profile.csv'), 'w') as f:
     f.write('s,east,north,rail,raw_ground,masked,grade_permille\n')
     for i in range(len(jline)): f.write('%.1f,%.3f,%.3f,%.3f,%.3f,%d,%.2f\n' % (JS[i], jline[i, 0], -jline[i, 1], jrail[i], jraw[i], 0, jgrade[i] * 1000))
 jm = dict(meta)
-jm.update({'line': LINE, 's0': S0, 'ground_s0': isab - 60, 'street0': 1e9, 'north_s0': 1e9, 'spans': [sp for sp in meta['spans'] if sp[2] <= S0] + spans,
+jm.update({'line': LINE, 's0': S0, 'keep': KEEP, 'ground_s0': isab - 60, 'street0': 1e9, 'north_s0': 1e9, 'spans': [sp for sp in meta['spans'] if sp[2] <= S0] + spans,
            'stops': stops, 'power': power})
 json.dump(jm, open(os.path.join(out, 'route_meta.json'), 'w'))
 U = LINE.upper()
@@ -339,8 +340,9 @@ with open(os.path.join(ROOT, 'src/gen/line_%s.cpp' % LINE), 'w') as f:
             'extern const SceneRail BRANCH_RAILS_%s[]; extern const int NBRANCH_RAILS_%s;\n'
             'extern const int AREA_OF_MAIN_%s[]; extern const int NAREA_OF_MAIN_%s;\n'
             'extern const float LINE_POWER_%s[]; extern const int NLINE_POWER_%s;\n'
+            'struct CtaPath; extern const CtaPath CTA_PATHS_%s[]; extern const int CTA_NPATHS_%s;\n'
             'static const ScenePlat plats[] = {{0, 0, 0, 0, 0, 0, -1, 0}}; static const int nplats = 0;\n'
             'extern const LineData line_%s = {"%s", %.1f, &route_%s, &scene_%s, BRANCH_RAILS_%s, &NBRANCH_RAILS_%s, plats, &nplats,\n'
-            '  AREA_OF_MAIN_%s, &NAREA_OF_MAIN_%s, LINE_POWER_%s, &NLINE_POWER_%s};\n'
-            % (LINE, LINE, LINE, LINE, U, U, U, U, U, U, LINE, 'Howard Street - Linden Avenue', S0, LINE, LINE, U, U, U, U, U, U))
+            '  AREA_OF_MAIN_%s, &NAREA_OF_MAIN_%s, LINE_POWER_%s, &NLINE_POWER_%s, CTA_PATHS_%s, &CTA_NPATHS_%s};\n'
+            % (LINE, LINE, LINE, LINE, U, U, U, U, U, U, U, U, LINE, 'Howard Street - Linden Avenue', S0, LINE, LINE, U, U, U, U, U, U, U, U))
 print('wrote src/gen/route_%s.cpp, src/gen/line_%s.cpp and build/line_%s/' % (LINE, LINE, LINE))

@@ -8,12 +8,26 @@
                       footprints the scene uses (build/scene_map.json, written by build_scene.py)
   web/maps.json       where things are on the two bitmaps, for the start screen to draw
                       stations, names and the chosen run over them
+
+With LINE=evanston, the same for a line that leaves the main line (tools/build_line.py): web/map_route_evanston.png (the
+main line's streets and buildings before it leaves, the line's own beyond), web/map_line_evanston.png (a schematic of
+Chicago's North Side and Evanston) and their entry in maps.json under "lines".
 """
 import os, json, math
 from PIL import Image, ImageDraw
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-sm = json.load(open(os.path.join(ROOT, 'build/scene_map.json')))
+LINE = os.environ.get('LINE', '')
+LDIR = os.path.join(ROOT, 'build', 'line_' + LINE) if LINE else os.path.join(ROOT, 'build')
+SUF = '_' + LINE if LINE else ''
+sm = json.load(open(os.path.join(LDIR, 'scene_map.json')))
+if LINE:      # the main line's streets and buildings before the line leaves it (the line's own scene has only those beyond)
+    import numpy as np
+    from scipy.spatial import cKDTree
+    msm = json.load(open(os.path.join(ROOT, 'build/scene_map.json'))); SPLIT_S = json.load(open(os.path.join(LDIR, 'route_meta.json')))['s0']
+    _mt = cKDTree(np.array(msm['line'])); _before = lambda pts: _mt.query(np.mean(np.array(pts, float), axis=0))[1] * msm['step'] < SPLIT_S
+    sm['blds'] = [b for b in msm['blds'] if _before(b)] + sm['blds']
+    sm['roads'] = [r for r in msm['roads'] if _before(r[2])] + sm['roads']
 LAND, WATER, STREET, MAIN, BLOCK, RAIL, FAINT = (236, 230, 214), (168, 198, 212), (252, 250, 244), (214, 204, 180), (196, 184, 160), (120, 40, 30), (150, 140, 120)
 
 # ---------------------------------------------------------------- the stretch built
@@ -35,22 +49,22 @@ for kind, width, pts in sm['roads']:
     if kind in (0, 1): poly(pts, MAIN, max(width / M, 1.6) + 0.4)
 poly(line, (255, 255, 255), 3.4); poly(line, RAIL, 1.8)
 im = im.resize((W, H), Image.LANCZOS).quantize(64, dither=Image.Dither.NONE)
-im.save(os.path.join(ROOT, 'web/map_route.png'), optimize=True)
+im.save(os.path.join(ROOT, 'web/map_route%s.png' % SUF), optimize=True)
 
 def at(s):
     i = min(int(s / step), len(line) - 2); t = s / step - i
     return px((line[i][0] + (line[i + 1][0] - line[i][0]) * t, line[i][1] + (line[i + 1][1] - line[i][1]) * t))
 L = (len(line) - 1) * step
-ALT = {n_: (x_, z_) for n_, s_, x_, z_ in json.load(open(os.path.join(ROOT, 'build/route_meta.json'))).get('alt_stations', [])}      # stations on the southbound line round the Loop: where they really are
+ALT = {n_: (x_, z_) for n_, s_, x_, z_ in json.load(open(os.path.join(LDIR, 'route_meta.json'))).get('alt_stations', [])}      # stations on the southbound line round the Loop: where they really are
 def spot(s, n): return px(ALT[n]) if n in ALT else at(s)
 # every stop, as the simulator numbers them for a CTA train (it has every 'L' station); the flags: a local
 # station (the Electroliners ran past it), and an 'L' station no North Shore train called at
 allstops = [(s + (12 if k in (4, 5, 6) else 0), n, k in (7, 8), k == 4) for s, k, n in sm['stations'] if k in (2, 3, 4, 5, 6, 7, 8, 9, 10)]
 opened = [(s, n) for s, n, loc, l_ in allstops if not loc and not l_]                                       # ... and as it numbers them for the Electroliner
-route = {'file': 'map_route.png', 'w': W, 'h': H, 'metresPerPixel': M, 'length': L,
+route = {'file': 'map_route%s.png' % SUF, 'w': W, 'h': H, 'metresPerPixel': M, 'length': L,
          'track': [[round(v, 1) for v in at(s)] + [s] for s in [min(k * 50.0, L) for k in range(int(L / 50) + 2)]],
          'stations': [dict({'name': n, 's': s, 'x': round(spot(s, n)[0], 1), 'y': round(spot(s, n)[1], 1), 'local': loc}, **({'l': True} if l_ else {})) for s, n, loc, l_ in allstops],
-         'loopTurn': json.load(open(os.path.join(ROOT, 'build/route_meta.json')))['alt'][0],          # Tower 12: where a train round the Loop turns up Wabash
+         'loopTurn': json.load(open(os.path.join(LDIR, 'route_meta.json')))['alt'][0],          # Tower 12: where a train round the Loop turns up Wabash
          'closed': [{'name': n, 'x': round(at(s)[0], 1), 'y': round(at(s)[1], 1)} for s, k, n in sm['stations'] if k < 2],
          'passed': [{'name': n, 'x': round(at(s)[0], 1), 'y': round(at(s)[1], 1), 'kind': 'L' if k == 4 else 'local'} for s, k, n in sm['stations'] if k == 4],
          'crossings': [{'name': n, 'x': round(at(s)[0], 1), 'y': round(at(s)[1], 1)} for s, n in sm['cross']]}
@@ -74,20 +88,35 @@ for i, (s, n) in enumerate(opened):
     la, lo = ll(*(ALT[n] if n in ALT else line[min(int(s / step), len(line) - 1)])); STATIONS.append((n, la, lo, i))
 LAT1, LAT0, LON0, LON1 = 43.09, 41.84, -88.03, -87.56
 KM = 0.11                                           # km per pixel
-c = math.cos(math.radians(42.45))
+if LINE: LAT1, LAT0, LON0, LON1, KM = 42.105, 41.855, -87.80, -87.57, 0.034       # the North Side and Evanston
+c = math.cos(math.radians(42.45 if not LINE else 41.98))
 def lp(la, lo): return ((lo - LON0) * 111.32 * c / KM, (LAT1 - la) * 111.2 / KM)
 LW, LH = int(lp(LAT0, LON1)[0]), int(lp(LAT0, LON1)[1])
 im = Image.new('RGB', (LW * 3, LH * 3), LAND); d = ImageDraw.Draw(im)
 def lpoly(pts, col, width): d.line([(x * 3, y * 3) for x, y in (lp(*p) for p in pts)], fill=col, width=max(1, int(width * 3)), joint='curve')
 d.polygon([(x * 3, y * 3) for x, y in [lp(*p) for p in SHORE] + [lp(43.10, -87.50), lp(41.80, -87.50)]], fill=WATER)
 y = lp(42.4925, 0)[1] * 3                            # the state line
-for x in range(0, LW * 3, 24): d.line([(x, y), (x + 12, y)], fill=FAINT, width=2)
+if not LINE:
+    for x in range(0, LW * 3, 24): d.line([(x, y), (x + 12, y)], fill=FAINT, width=2)
 lpoly(SHORE_LINE, FAINT, 1.0); lpoly(MUNDELEIN, FAINT, 1.0)
+if LINE: lpoly([ll(*p) for p in msm['line'][int(SPLIT_S / msm['step'])::20]], FAINT, 1.2)      # the North Shore's own line on, out of Howard
 lpoly(MAINLINE_S, RAIL, 1.5)
 lpoly(built, (255, 255, 255), 4.0); lpoly(built, (200, 60, 30), 2.6)
 im = im.resize((LW, LH), Image.LANCZOS).quantize(32, dither=Image.Dither.NONE)
-im.save(os.path.join(ROOT, 'web/map_line.png'), optimize=True)
-whole = {'file': 'map_line.png', 'w': LW, 'h': LH, 'kmPerPixel': KM,
+im.save(os.path.join(ROOT, 'web/map_line%s.png' % SUF), optimize=True)
+whole = {'file': 'map_line%s.png' % SUF, 'w': LW, 'h': LH, 'kmPerPixel': KM,
          'stations': [{'name': n, 'x': round(lp(la, lo)[0], 1), 'y': round(lp(la, lo)[1], 1), 'built': b} for n, la, lo, b in STATIONS]}
-json.dump({'line': whole, 'route': route}, open(os.path.join(ROOT, 'web/maps.json'), 'w'), separators=(',', ':'))
-print('map_route.png %dx%d, map_line.png %dx%d, %d open stations' % (W, H, LW, LH, len(opened)))
+if LINE:      # where the schematic's names go (the main line's map has its own, in the page)
+    whole['labels'] = [{'text': 'LAKE MICHIGAN', 'x': round(lp(41.99, -87.615)[0], 1), 'y': round(lp(41.99, -87.615)[1], 1), 'kind': 'water'},
+                       {'text': 'Evanston', 'x': round(lp(42.047, -87.715)[0], 1), 'y': round(lp(42.047, -87.715)[1], 1), 'kind': 'place'},
+                       {'text': 'Wilmette', 'x': round(lp(42.077, -87.735)[0], 1), 'y': round(lp(42.077, -87.735)[1], 1), 'kind': 'place'},
+                       {'text': 'Chicago', 'x': round(lp(41.93, -87.735)[0], 1), 'y': round(lp(41.93, -87.735)[1], 1), 'kind': 'place'}]
+_mp = os.path.join(ROOT, 'web/maps.json')
+if LINE:
+    _all = json.load(open(_mp)); _all.setdefault('lines', {})[LINE] = {'line': whole, 'route': route}
+else:
+    _all = {'line': whole, 'route': route}
+    try: _all['lines'] = json.load(open(_mp)).get('lines', {})          # (the lines' own maps, kept)
+    except (OSError, ValueError): pass
+json.dump(_all, open(_mp, 'w'), separators=(',', ':'))
+print('map_route%s.png %dx%d, map_line%s.png %dx%d, %d open stations' % (SUF, W, H, SUF, LW, LH, len(opened)))

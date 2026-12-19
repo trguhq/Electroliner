@@ -3,6 +3,7 @@
 #include <stdlib.h>
 #include <math.h>
 #include "../src/sim.h"
+#include "../src/line.h"
 #include "../src/gfx_soft.h"
 
 static int fails, checks;
@@ -492,7 +493,7 @@ static void test_segment(int from, int to) {
         { Frame af; if (!(tr.dir < 0 && route_alt_frame(rd, tr.s, af))) CHECK(fabs(lat - (tr.dir < 0 ? route_southbound(rd, q) : 0)) < 0.15, "at %.0f the train is %.2f m from our line", q, lat); }      // (round the Loop the southbound train is on its own line)
         // over every street it bridges the rails stand well clear of the road
         if ((int)(t * 30) % 15 == 0 && route_bridge_weight(rd, tr.s, 0) > 0)
-            CHECK(route_frame(rd, tr.s).p.y - world_road_ground(s.world, nose.x, nose.z) > 4.6 || tr.s > ROUTE_HOWARD, "at %.0f the rails are only %.1f m over the ground under the bridge", tr.s, route_frame(rd, tr.s).p.y - world_road_ground(s.world, nose.x, nose.z));
+            CHECK(route_frame(rd, tr.s).p.y - world_road_ground(s.world, nose.x, nose.z) > 4.6 || (tr.s > ROUTE_HOWARD && line_on_main(tr.s)), "at %.0f the rails are only %.1f m over the ground under the bridge", tr.s, route_frame(rd, tr.s).p.y - world_road_ground(s.world, nose.x, nose.z));
         for (int i = 0; i < s.world.scene->ncross; i++) {
             double cs = s.world.scene->cross[i].s, lo = tr.dir > 0 ? tr.s - TRAIN_LENGTH : tr.s, hi = lo + TRAIN_LENGTH;
             if (cs > lo + 3 && cs < hi - 3) CHECK(s.crossings[i].gate > 0.95, "gate %d only %.2f down as the train crosses", i, s.crossings[i].gate);
@@ -548,7 +549,8 @@ static void perf_sections() {
     for (int k = 0; k < 12; k++) printf("  section %3d (s = %5.0f m): %6.1f ms, %d triangles\n", top[k].idx, top[k].idx * SECTION_LEN, top[k].ms, top[k].tris);
 }
 int main(int argc, char** argv) {
-    { extern bool WORLD_NO_XING; if (getenv("NO_XING")) WORLD_NO_XING = true; }      // (for comparing section build times with the streets as before 0.2.17)
+    { extern bool WORLD_NO_XING; if (getenv("NO_XING")) WORLD_NO_XING = true; }
+    if (getenv("LINE")) sim_line(atoi(getenv("LINE")));      // (LINE=1: the Evanston line, src/line.h)      // (for comparing section build times with the streets as before 0.2.17)
     // `test quick`: everything but the long drives (a minute or so). The full run drives the
     // whole line both ways and is for changes to the track, the scene data or the streaming.
     if (argc > 1 && argv[1][0] == 'p') { perf_sections(); return 0; }
