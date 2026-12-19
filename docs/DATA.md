@@ -3166,7 +3166,7 @@ is built twice.
   Central) come with the Shore Line north of Linden, so that they have their own way on past the CTA's terminal.
 - Not yet done: the stations' own buildings, the landmarks, the Shore Line beyond Linden.
 
-## The Evanston line's stations (not yet published)
+## The Evanston line's stations (0.2.46)
 
 The station buildings of the Evanston 'L', Howard to Linden, as they stood in June 1950, modelled by `src/ev_stations.cpp` in
 place of the stand-in 'L' station houses and canopies of `build_stations` (sim.cpp), on the Evanston line only. Each house is
@@ -3254,7 +3254,7 @@ Central's booths in 1958, of Davis, Foster and Noyes in 1957-59, of Linden in 19
   wings still flat-roofed in 1950 (the roof was later carried over them; no date found), Central's auxiliary exit drawn in the
   bridge's north abutment (it stood under steel north of the street, which the model's bridge does not reach).
 
-## Landmarks along the Evanston line (not yet published)
+## Landmarks along the Evanston line (0.2.46)
 
 Five landmarks seen from the Evanston 'L', modelled as they stood in June 1950 by `src/evanston.cpp`
 (`evanston_model`, which `skyline_build` calls for the model kinds from `MODEL_DYCHE` on: `dyche`, `bahai`,
@@ -3349,7 +3349,7 @@ stadium (McGaw Hall of 1952, the fieldhouse, the football building of 1997 and t
   Church and St. Nicholas (for the church model, later); Northwestern's Technological Institute and Deering Library,
   630 and 770 m east of the line beyond the campus's trees (not examined further).
 
-## No pole line along the 'L' south of Howard (not yet published)
+## No pole line along the 'L' south of Howard (0.2.46)
 
 The wooden pole line drawn along the left of every third-rail stretch (poles every 40 m, two crossarms, eight wires) is
 taken off the 'L' south of Howard Street, on both lines (`poleAt` in `build_fixtures`, src/world.cpp: none where
@@ -3426,7 +3426,7 @@ west side was something else. HAER IL-1197 was not read (loc.gov refuses automat
   bridge, the embankment at Loyola, Granville and Morse, the Evanston line at Howard, south of South Boulevard and in
   Wilmette, and the North Shore's line from Ridge Avenue to East Prairie Road (unchanged there, pixel for pixel).
 
-## The Shore Line north of Linden, first two miles (not yet published)
+## The Shore Line north of Linden, first two miles (0.2.46)
 
 The Evanston line runs on beyond Linden as the North Shore's own line, the Shore Line, through Wilmette to short of
 Kenilworth: 2.7 km beyond the CTA's end of the line (`tools/build_line.py`, "north of Linden").
