@@ -1,0 +1,176 @@
+[
+ {
+  "name": "Northfield water tower (Tower Road)",
+  "lat": 42.11963,
+  "lon": -87.78049,
+  "year": 1938,
+  "confidence": 2,
+  "confidence_note": "Stood in 1938 and 1953; owner, date and size not found. Sized from its shadow in the 1938 air photograph.",
+  "coord_basis": "OpenStreetMap way 1305267406, the round outline of the tank standing there today, which falls on the tower's base in the 1938 air photograph",
+  "sources": [
+   "ILHAP Cook County 1938-39 air photograph (ISGS), the tower and its shadow",
+   "USGS 1:24,000 Park Ridge sheet, 1953: 'Water Tower' between the tracks and US 41",
+   "https://www.openstreetmap.org/way/1305267406",
+   "https://www.winnetkahistory.org/gazette/tower-roads-original-tower/"
+  ],
+  "description": "An elevated steel tank of the Chicago Bridge & Iron kind at the west end of Tower Road, between the Skokie Valley Route and US 41, 150 m east of the track. From its shadow in the 1938 air photograph: a tank about 13.5 m (44 ft) across with a hemispherical bottom, on four battered legs (their shadows and the riser's: five lines), some 46 m (150 ft) to the top, roughly 400,000 gallons; its roof shows bright white from above, as aluminium paint does. ASSUMED: the height (the sun's elevation that day is not known; a winter sun about 27 degrees up makes the shadow fit a standard tank), the roof's pitch, no name painted (the owner is not known), a red obstruction lamp on the finial (Glenview naval air station 3 km west).",
+  "tiers": [
+   {
+    "shape": "watertower",
+    "from_m": 0,
+    "to_m": 46.2,
+    "ew_m": 18.6,
+    "ns_m": 18.6
+   }
+  ],
+  "colours": {
+   "walls": [
+    0.78,
+    0.79,
+    0.8
+   ]
+  },
+  "water": {
+   "style": "elevated",
+   "tank_d_m": 13.5,
+   "tank_h_m": 6.4,
+   "roof_h_m": 2.3,
+   "legs": 4,
+   "batter": 0.07,
+   "bottom": "hemispherical",
+   "lamp": true
+  },
+  "height_m": 48.5
+ },
+ {
+  "name": "Highland Park Water Tower",
+  "lat": 42.185305,
+  "lon": -87.803763,
+  "year": 1930,
+  "architect": "Coffin, Pearse, Greeley & Hansen",
+  "confidence": 4,
+  "confidence_note": "Stands today (NRHP 82002564); its plan from OpenStreetMap, its look from a photograph of 2012.",
+  "coord_basis": "OpenStreetMap way 548220402: a regular octagon 17.5 m across the flats, its faces to the points of the compass",
+  "sources": [
+   "https://en.wikipedia.org/wiki/Highland_Park_Water_Tower",
+   "https://npgallery.nps.gov/AssetDetail/NRIS/82002564",
+   "https://commons.wikimedia.org/wiki/File:Highland_Park_Water_Tower3.jpg",
+   "https://www.openstreetmap.org/way/548220402"
+  ],
+  "description": "Brick water tower of 1929-30 on the west side of Green Bay Road north of Central Avenue, 38 m (125 ft) high, holding 500,000 gallons; the tallest thing in Highland Park, seen across the Skokie valley 1.55 km east of the line. An octagon of dark red-brown brick on a limestone base, its walls battered a little; on every face a tall round-arched recess framed in stone, holding a column of small arched louvres, staggered from face to face; stone roundels beside the arches' crowns; a stone belt course; a top stage with an arcade of three small arches to a face; a stone cornice and coping on a flat roof. The door, on the side towards Green Bay Road, stands under a stone pediment with a bronze tablet over it. ASSUMED: the door's side, the batter and the top stage's details where the photograph does not show them.",
+  "tiers": [
+   {
+    "shape": "watertower",
+    "from_m": 0,
+    "to_m": 38.1,
+    "ew_m": 17.5,
+    "ns_m": 17.5
+   }
+  ],
+  "colours": {
+   "walls": [
+    0.5,
+    0.25,
+    0.2
+   ]
+  },
+  "water": {
+   "style": "octagon",
+   "tank_d_m": 17.5,
+   "trim": [
+    0.8,
+    0.78,
+    0.72
+   ],
+   "front": "east"
+  },
+  "height_m": 38.1
+ },
+ {
+  "name": "Fort Sheridan Water Tower",
+  "lat": 42.21656,
+  "lon": -87.81197,
+  "year": 1891,
+  "architect": "Holabird & Roche",
+  "confidence": 3,
+  "confidence_note": "Stands today; its height in 1950 from the 1949 lowering, its top from a photograph of 2020. The plan's size is estimated from that photograph.",
+  "coord_basis": "OpenStreetMap node 4817437871",
+  "sources": [
+   "https://en.wikipedia.org/wiki/Fort_Sheridan_Water_Tower",
+   "https://commons.wikimedia.org/wiki/File:Fort_Sheridan_Water_Tower_2020-2392.jpg",
+   "https://commons.wikimedia.org/wiki/File:Sheridan_Water_Tower.jpg"
+  ],
+  "description": "The Army post's water tower of 1889-91 by Holabird & Roche, after St Mark's campanile in Venice, in the middle of the barracks row; a steel tank of 90,000 gallons inside, a road arch through its foot. Built 227 ft high; in 1949 it was lowered 58 ft, losing its red terra-cotta roof, to the 169 ft (51.5 m) it has had since. A square shaft of creamy yellow Lake Bluff brick with a round turret at each corner under stone caps, a line of narrow stair windows up each face; at the top a belvedere with its corners cut, three round-arched windows to a face, a frieze of little brick arches and a copper cornice. 2.5 km east of the line. ASSUMED: its plan's size (about 9.8 m across) and which way it faces.",
+  "tiers": [
+   {
+    "shape": "watertower",
+    "from_m": 0,
+    "to_m": 51.5,
+    "ew_m": 9.8,
+    "ns_m": 9.8
+   }
+  ],
+  "colours": {
+   "walls": [
+    0.75,
+    0.72,
+    0.61
+   ]
+  },
+  "water": {
+   "style": "campanile",
+   "tank_d_m": 9.8,
+   "trim": [
+    0.8,
+    0.79,
+    0.75
+   ],
+   "roof_colour": [
+    0.34,
+    0.5,
+    0.42
+   ],
+   "front": "east"
+  },
+  "height_m": 51.5
+ },
+ {
+  "name": "Racine water works standpipe (Perry Avenue)",
+  "lat": 42.71366,
+  "lon": -87.84019,
+  "year": 1930,
+  "confidence": 1,
+  "confidence_note": "Probable: Racine 'erected west of the city' a standpipe of 2.75 million gallons in 1930; its place from the 1958 USGS map and the tank there today, its size from its capacity and today's outline.",
+  "coord_basis": "OpenStreetMap way 670511387, a storage tank 27 m across at the 'WT' of the 1958 USGS Racine South sheet; its ground (off the model's mapped ground) from the USGS elevation there",
+  "sources": [
+   "https://cityofracinewi.gov/water/history/",
+   "USGS 1:24,000 Racine South sheet, 1958",
+   "https://www.openstreetmap.org/way/670511387",
+   "USGS 3DEP elevation at the site, 219.3 m (Elevation Point Query Service)"
+  ],
+  "description": "A broad riveted steel standpipe on the ground near Perry Avenue on Racine's west side, 2 km west of the line: about 27 m across and 18 m to the eaves under a low cone with a hooded vent, a handrail round the roof's edge and a hooped ladder up its side. ASSUMED: that the tank there now is the 1930 one, its height (from its capacity), its paint (aluminium), the ladder and handrail.",
+  "tiers": [
+   {
+    "shape": "watertower",
+    "from_m": 0,
+    "to_m": 20.6,
+    "ew_m": 27.0,
+    "ns_m": 27.0
+   }
+  ],
+  "colours": {
+   "walls": [
+    0.72,
+    0.73,
+    0.74
+   ]
+  },
+  "water": {
+   "style": "steel_standpipe",
+   "tank_d_m": 27.0,
+   "roof_h_m": 2.4,
+   "ground_m": 219.3
+  },
+  "height_m": 21.7
+ }
+]

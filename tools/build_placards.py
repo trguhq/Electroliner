@@ -22,7 +22,7 @@ def short(name):
         cut = n[:34].rsplit(' ', 1)[0]; n = cut.rstrip(',;:-')
     return n
 out = []
-for f in ('skyline.json', 'skyline_mke.json', 'prominent.json', 'prominent_north.json', 'prominent_wis.json', 'demolished.json', 'demolished_wis.json'):
+for f in ('skyline.json', 'skyline_mke.json', 'prominent.json', 'prominent_north.json', 'prominent_wis.json', 'demolished.json', 'demolished_wis.json', 'water_towers.json'):
     for b in json.load(open(os.path.join(ROOT, 'data', f))):
         if b.get('lat') is None or b.get('lon') is None or not b.get('name'): continue
         x, z = proj(float(b['lat']), float(b['lon']))

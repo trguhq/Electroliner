@@ -1337,10 +1337,13 @@ void sim_init() {
         g->skyPos[b] = skyline_position(b);
         // Each stands on its own ground where the map has it (Kenosha's depot is 10 m above the Loop's streets, Racine's 17 m),
         // its walls going down as far as the ground falls away under it (7 m under Pabst's brewhouses); beyond the mapped
-        // ground, on the Loop's streets
+        // ground, on the Loop's streets, unless its record gives its ground's surveyed height (Racine's standpipe, 2 km out on ground
+        // 39 m above the Loop's)
         const RouteData& rd = *g->world.route;
         double sink = 0;
-        if (skyline_ballpark(b) || world_has_ground(rd, g->skyPos[b].x, g->skyPos[b].z)) {
+        if (!world_has_ground(rd, g->skyPos[b].x, g->skyPos[b].z) && !skyline_ballpark(b) && skyline_water(b) && skyline_water(b)->ground > 0)
+            g->skyPos[b].y = skyline_water(b)->ground;
+        else if (skyline_ballpark(b) || world_has_ground(rd, g->skyPos[b].x, g->skyPos[b].z)) {
             g->skyPos[b].y = world_ground(rd, g->skyPos[b].x, g->skyPos[b].z);
             for (int i = 0; i < NSKYLINE; i++) {
                 const SkyTier& t = SKYLINE[i];

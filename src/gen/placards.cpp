@@ -161,6 +161,10 @@ extern const Placard PLACARDS[] = {
   {"Davidson Theatre and Hotel", -20010.9f, -113083.4f, 24.0f},
   {"Republican House", -19996.0f, -113552.1f, 22.0f},
   {"Gilbert Knapp School", -11463.4f, -76693.4f, 16.0f},
+  {"Northfield water tower", -8861.8f, -11104.4f, 48.5f},
+  {"Highland Park Water Tower", -10789.4f, -18399.2f, 38.1f},
+  {"Fort Sheridan Water Tower", -11469.2f, -21870.8f, 51.5f},
+  {"Racine water works standpipe", -13806.5f, -77085.5f, 21.7f},
   {"", 0, 0, 0}
 };
-extern const int NPLACARDS = 160;
+extern const int NPLACARDS = 164;

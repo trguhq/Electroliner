@@ -3,7 +3,7 @@
 // data/skyline.json).
 #pragma once
 #include "gfx.h"
-enum { TIER_BOX, TIER_OCTAGON, TIER_CYLINDER, TIER_PYRAMID, TIER_SPIRE, TIER_DOME, TIER_BALLPARK, TIER_DEPOT, TIER_TERMINAL, TIER_GASHOLDER };     // ballpark: Wrigley Field, src/wrigley.cpp; depot: a North Shore Line station building, src/depot.cpp; terminal: its Milwaukee head house, the same; gasholder: src/gasholder.cpp
+enum { TIER_BOX, TIER_OCTAGON, TIER_CYLINDER, TIER_PYRAMID, TIER_SPIRE, TIER_DOME, TIER_BALLPARK, TIER_DEPOT, TIER_TERMINAL, TIER_GASHOLDER, TIER_WATERTOWER };     // ballpark: Wrigley Field, src/wrigley.cpp; depot: a North Shore Line station building, src/depot.cpp; terminal: its Milwaukee head house, the same; gasholder: src/gasholder.cpp
 struct SkyTier {
     float x, z;             // centre: metres east and south of the route's origin
     float y0, y1;           // above the ground
@@ -36,3 +36,18 @@ void depot_model(MeshBuilder& mb, const SkyTier& t, const SkyDepot& d, V3 c, boo
 void gasholder_model(MeshBuilder& mb, const SkyTier& t, V3 c, bool close, double foot, int seed);
 // src/depot.cpp: the Milwaukee terminal's head house, c its centre on its ground
 void terminal_model(MeshBuilder& mb, const SkyTier& t, V3 c, bool close, double foot);
+// A water tower's particulars ("water" in its record): its kind (an elevated steel tank, a round masonry standpipe, a
+// masonry octagon, a steel standpipe on the ground, a campanile), the tank's or the tower's width, the tank's height,
+// its roof and bottom, how many legs and how far they spread, a red lamp on top; its paint or brick, its trim (the
+// lettering on a steel tank, the stone dressings on a masonry one), its roof's colour; the name painted on it, and the
+// bearing its front faces (x east, z south: towards the line, or the door's side); its ground's surveyed height above
+// the sea, for one standing off the mapped ground (0: the map's)
+enum { WT_ELEVATED, WT_STANDPIPE, WT_OCTAGON, WT_STEELPIPE, WT_CAMPANILE };
+enum { WT_BOTTOM_HEMI, WT_BOTTOM_ELLIPSE };
+enum { WT_ROOF_CONE, WT_ROOF_PARAPET };
+struct SkyWater { int building, style, legs, bottom, roof, lamp; float tankD, tankH, roofH, batter, front, ground; u8 colour[3], trim[3], roofCol[3]; const char* text; };
+extern const SkyWater SKYLINE_WATER[];
+extern const int NSKYLINE_WATER;
+const SkyWater* skyline_water(int building);                 // null if it is not a water tower
+// src/watertower.cpp: c its centre on its ground; foot how far its footings go down
+void watertower_model(MeshBuilder& mb, const SkyTier& t, const SkyWater& w, V3 c, bool close, double foot);

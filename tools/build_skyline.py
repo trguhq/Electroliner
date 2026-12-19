@@ -9,7 +9,7 @@ import sys; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import landmarks
 data = landmarks.load(ROOT)
 coslat = math.cos(math.radians(meta['lat0']))
-SHAPES = {'box': 0, 'octagon': 1, 'cylinder': 2, 'pyramid': 3, 'spire': 4, 'dome': 5, 'ballpark': 6, 'depot': 7, 'terminal': 8, 'gasholder': 9}      # ballpark: Wrigley Field, a model of its own (src/wrigley.cpp); depot: a North Shore Line station building (src/depot.cpp)
+SHAPES = {'box': 0, 'octagon': 1, 'cylinder': 2, 'pyramid': 3, 'spire': 4, 'dome': 5, 'ballpark': 6, 'depot': 7, 'terminal': 8, 'gasholder': 9, 'watertower': 10}      # ballpark: Wrigley Field, a model of its own (src/wrigley.cpp); depot: a North Shore Line station building (src/depot.cpp)
 def col(c): return [max(0, min(255, int(round(float(v) * 255)))) for v in c[:3]]
 # Researched positions are good to ten metres or so, and several of these buildings stood hard
 # against the 'L'. None may stand on the tracks: one that overlaps them is moved straight away
@@ -60,7 +60,7 @@ for bi, b in enumerate(data):
     for ti, t in enumerate(tiers):
         shape = SHAPES.get(t.get('shape', 'box'), 0)
         top = ti >= len(tiers) - 2 and (shape != 0 or ti == len(tiers) - 1) and len(tiers) > 1
-        c = walls if shape in (SHAPES['depot'], SHAPES['terminal'], SHAPES['gasholder']) else crown if (shape != 0 or (top and t['to_m'] - t['from_m'] < 25)) else walls     # (a depot's roof colour goes with its particulars)
+        c = walls if shape in (SHAPES['depot'], SHAPES['terminal'], SHAPES['gasholder'], SHAPES['watertower']) else crown if (shape != 0 or (top and t['to_m'] - t['from_m'] < 25)) else walls     # (a depot's roof colour goes with its particulars)
         rows.append((x + float(t.get('offset_east_m', 0) or 0), z + float(t.get('offset_south_m', 0) or 0), float(t['from_m']), float(t['to_m']),
                      float(t['ew_m']), float(t['ns_m']), shape, bi, c, 1 if (floodlit and top and shape != 0) else 0))
 with open(os.path.join(ROOT, 'src/gen/skyline.cpp'), 'w') as f:
@@ -74,6 +74,22 @@ with open(os.path.join(ROOT, 'src/gen/skyline.cpp'), 'w') as f:
             for bi, b in enumerate(data) if b.get('depot')]
     f.write('extern const SkyDepot SKYLINE_DEPOT[] = {\n' + ''.join('  {%d, %d, %d, %.1ff, {%d, %d, %d}, "%s"},\n' % (bi, fr[0], fr[1], v, r[0], r[1], r[2], bd) for bi, fr, v, r, bd in deps)
             + ('' if deps else '  {-1, 0, 0, 0, {0, 0, 0}, ""},\n') + '};\nextern const int NSKYLINE_DEPOT = %d;\n' % len(deps))
+    # a water tower's particulars ("water" in its record); its name faces the nearest point of the line
+    STYLE = {'elevated': 0, 'standpipe': 1, 'octagon': 2, 'steel_standpipe': 3, 'campanile': 4}; BOTTOM = {'hemispherical': 0, 'ellipsoidal': 1}; ROOF = {'cone': 0, 'parapet': 1}
+    FACING = {'east': 0.0, 'south': math.pi / 2, 'west': math.pi, 'north': -math.pi / 2}
+    wts = []
+    for bi, b in enumerate(data):
+        w = b.get('water')
+        if not w: continue
+        x = math.radians(b['lon'] - meta['lon0']) * meta['RN'] * coslat; z = -math.radians(b['lat'] - meta['lat0']) * meta['RM']
+        k = int(((line - np.array([x, z])) ** 2).sum(1).argmin()); at = FACING[w['front']] if w.get('front') in FACING else math.atan2(line[k][1] - z, line[k][0] - x)
+        paint = col(b.get('colours', {}).get('walls', [0.72, 0.73, 0.74])); trim = col(w.get('trim', [0.13, 0.15, 0.17])); roof = col(w.get('roof_colour', b.get('colours', {}).get('walls', [0.72, 0.73, 0.74])))
+        wts.append('  {%d, %d, %d, %d, %d, %d, %.2ff, %.2ff, %.2ff, %.3ff, %.3ff, %.2ff, {%d, %d, %d}, {%d, %d, %d}, {%d, %d, %d}, "%s"},\n' % (
+            bi, STYLE[w.get('style', 'elevated')], int(w.get('legs', 4)), BOTTOM[w.get('bottom', 'hemispherical')], ROOF[w.get('roof', 'cone')], 1 if w.get('lamp') else 0,
+            float(w['tank_d_m']), float(w.get('tank_h_m', 0)), float(w.get('roof_h_m', 0)), float(w.get('batter', 0.05)), at, float(w.get('ground_m', 0)),
+            paint[0], paint[1], paint[2], trim[0], trim[1], trim[2], roof[0], roof[1], roof[2], (w.get('text') or '').replace('"', '')))
+    f.write('extern const SkyWater SKYLINE_WATER[] = {\n' + ''.join(wts) + ('' if wts else '  {-1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, {0, 0, 0}, {0, 0, 0}, {0, 0, 0}, ""},\n')
+            + '};\nextern const int NSKYLINE_WATER = %d;\n' % len(wts))
     # what each landmark rests on (tools/sources.py; the same tags as the scene's buildings carry)
     import sources as SRC, csv
     tags = [SRC.landmark(b) for b in data]

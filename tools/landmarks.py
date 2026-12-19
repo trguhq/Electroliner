@@ -4,7 +4,8 @@ Each is a JSON list of buildings, or an object whose "buildings" is that list (a
 describes grounds, as data/grantpark.json does)."""
 import os, json
 FILES = ('data/skyline.json', 'data/demolished.json', 'data/prominent.json', 'data/prominent_north.json',
-         'data/prominent_wis.json', 'data/grantpark.json', 'data/skyline_mke.json', 'data/demolished_wis.json')
+         'data/prominent_wis.json', 'data/grantpark.json', 'data/skyline_mke.json', 'data/demolished_wis.json',
+         'data/water_towers.json')
 def load(root):
     out = []
     for fn in FILES:

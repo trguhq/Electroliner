@@ -2716,3 +2716,45 @@ structure numbers (docs/north_research.md, B3); OpenStreetMap power lines (ODbL)
   street comes up to the rail heads, and the green strip, drawn at the ties' tops, lay under it unseen: National Avenue,
   Greenfield Avenue, Mitchell Street, Harrison Street and the terminal had none. There it now lies on the paving
   (`world_track_paved`).
+
+## Water towers; a switch for the standard HUD (not yet published)
+
+- **Which towers.** The towns' towers that stood in June 1950 within sight of the line, as far as research could
+  establish them (`data/water_towers.json`, a new landmark file; shape `watertower`, `src/watertower.cpp`):
+  - *Northfield, at the west end of Tower Road*, 150 m east of the track at mile 27.4: an elevated steel tank on
+    four legs. It is in the 1938 Cook County air photograph and on the 1953 USGS Park Ridge sheet ("Water Tower",
+    between the tracks and US 41); its owner, date and size were not found. Sized from its 1938 shadow: tank 13.5 m
+    across with a hemispherical bottom; the legs' shadows and the riser's make five lines, so four legs, spreading to
+    about 9.3 m from the centre at the ground; roughly 400,000 gallons and 46 m to the roof's top. The height rests
+    on the sun's elevation that day, which is not known: a winter sun about 27 degrees up makes the shadow fit a
+    standard tank (a summer sun would make it impossibly tall). Its roof shows bright white from above, as aluminium
+    paint does. ASSUMED: no name painted on it (the owner is not known); a red obstruction lamp on the finial
+    (Glenview naval air station lay 3 km west).
+  - *Highland Park Water Tower* (1929-30, Coffin, Pearse, Greeley & Hansen; NRHP), 1.55 km east at mile 31.9: a
+    brick octagon 38 m high, 17.5 m across the flats (OpenStreetMap), modelled from a 2012 photograph: dark red-brown
+    brick on a limestone base, the walls battered a little, a tall stone-framed arched recess on every face with a
+    column of small arched louvres (staggered face to face), stone roundels by the crowns, a stone belt course, a top
+    stage of three small arches to a face, a stone cornice; the door under a stone pediment with a bronze tablet,
+    towards Green Bay Road.
+  - *Fort Sheridan Water Tower* (1889-91, Holabird & Roche), the Army post's, 2.5 km east at mile 34.1: built 227 ft
+    high, lowered 58 ft in 1949 (losing its red tile roof) to the 169 ft (51.5 m) it had in 1950 and has today.
+    Modelled from a 2020 photograph of the top: a square shaft of creamy yellow brick with a round turret at each
+    corner under stone caps, a line of stair windows up each face, the road arch through its foot, a belvedere with
+    cut corners, three arched windows to a face, a frieze of little brick arches, a copper cornice. ASSUMED: its
+    plan's size (9.8 m) and which way it faces.
+  - *Racine's west-side standpipe* (1930, 2.75 million gallons), 2 km west at mile 70.4: probable. The city "erected
+    west of the city" a standpipe of that size in 1930; the 1958 USGS Racine South sheet has a water tank at Perry
+    Avenue, where a storage tank 27 m across stands today (OpenStreetMap). Drawn as a broad riveted drum 18 m to the
+    eaves under a low cone, with a handrail round the roof's edge and a hooped ladder. It stands off the model's
+    mapped ground, so its record gives its ground's height from the USGS elevation there (219.3 m); off-map
+    landmarks otherwise stand at the Loop's street level, 39 m lower.
+- **Not placed.** Zion's 1925 tower (100,000 gallons, 100 ft): its site was not found. Lake Forest's 1928 tank: on
+  the Shore Line south of Lake Bluff, which the model does not have. The "Wilmette Water Tower" mapped 70 m from the
+  line was built after 1953 (in 1938 the place had small round fuel tanks). No evidence was found of a water tank in
+  downtown Skokie in 1950, nor near the line in Waukegan or Kenosha. Highwood's tank (1 million gallons) is likely
+  later. Already in the model: the clock tower of Great Lakes' Building 1, which holds a tank, and Milwaukee's
+  Town of Lake tower.
+- The towers carry name boards like the other landmarks.
+- **Standard HUD switch.** Settings has a "Standard HUD" switch above "High-vis HUD": off, it hides the box with the
+  speed, the power or brake and the lines under it; the controls, the phone's pad and the help stay. It is on unless
+  switched off, and kept in the browser once chosen.

@@ -14,6 +14,7 @@ V3 skyline_position(int b) {
     return V3{0, SKYLINE_GROUND, 0};
 }
 const SkyDepot* skyline_depot(int b) { for (int i = 0; i < NSKYLINE_DEPOT; i++) if (SKYLINE_DEPOT[i].building == b) return &SKYLINE_DEPOT[i]; return nullptr; }
+const SkyWater* skyline_water(int b) { for (int i = 0; i < NSKYLINE_WATER; i++) if (SKYLINE_WATER[i].building == b) return &SKYLINE_WATER[i]; return nullptr; }
 bool skyline_depot_near(double x, double z, double r) {
     for (int i = 0; i < NSKYLINE; i++) {
         const SkyTier& t = SKYLINE[i];
@@ -33,6 +34,10 @@ Mesh skyline_build(V3 anchor, bool close, int building, double sink, V3 toTrack)
         }
         if (t.shape == TIER_GASHOLDER) {
             gasholder_model(mb, t, V3{t.x, anchor.y, t.z} - anchor, close, t.y0 < 0.5 && (close || sink > 0.5) ? m_max(close ? 4.0 : 0.0, sink + 0.5) : 0, i);
+            continue;
+        }
+        if (t.shape == TIER_WATERTOWER && skyline_water(t.building)) {
+            watertower_model(mb, t, *skyline_water(t.building), V3{t.x, anchor.y, t.z} - anchor, close, t.y0 < 0.5 && (close || sink > 0.5) ? m_max(close ? 2.0 : 0.0, sink + 0.5) : 0);
             continue;
         }
         if (t.shape == TIER_DEPOT && skyline_depot(t.building)) {

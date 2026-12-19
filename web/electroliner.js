@@ -581,35 +581,41 @@ const VQ = '?v=' + (new URL(document.currentScript.src).searchParams.get('v') ||
     if (wasm.el_hide_sources) wasm.el_hide_sources(hideSrc);
     $('settings').querySelectorAll('.opt[data-bit]').forEach((o) => o.classList.toggle('on', !(hideSrc & +o.dataset.bit)));
   };
-  // What is shown over the picture: the High-vis HUD, the stop areas and the name boards in the scene (all on unless
+  // What is shown over the picture: the standard HUD (the speed, the power or brake and the lines under them; switching
+  // it off leaves the controls, the phone's pad and the help where they are), the High-vis HUD, the stop areas and the
+  // name boards in the scene (all on unless
   // switched off), and the bar with the time and date (on, but off to begin with on a phone, where there is little room).
   // A choice made in Settings is kept in the browser, and only a choice: what 0.2.37-38 kept under 'electroliner.placards'
   // and 'electroliner.stops' was written whether chosen or not, so it is not read.
-  const view = { hv: true, clock: !(touchy && Math.min(innerWidth, innerHeight) < 600), names: 3, stops: true };
+  const view = { hud: true, hv: true, clock: !(touchy && Math.min(innerWidth, innerHeight) < 600), names: 3, stops: true };
   try {
     const v = localStorage.getItem('electroliner.hv'); if (v != null) view.hv = v !== '0';
+    const sh = localStorage.getItem('electroliner.hud'); if (sh != null) view.hud = sh !== '0';
     const c = localStorage.getItem('electroliner.clock'); if (c != null) view.clock = c !== '0';
     const nm = localStorage.getItem('electroliner.names'); if (nm != null) view.names = (+nm || 0) & 3;
     const sa = localStorage.getItem('electroliner.stopAreas'); if (sa != null) view.stops = sa === '1';
   } catch (x) {}
   const VIEWS = [
+    ['hud', 'Standard HUD', 'the box at the foot of the screen with the speed in mph, the power or brake setting and the lines under them (the controls, the phone\'s pad and the help stay)'],
     ['hv', 'High-vis HUD', 'the time, the next stop, the next signal and what it shows, and the next speed restriction, in large figures at the upper left'],
     ['clock', 'Time and date', 'the bar at the upper left with the time, the day and where the train is bound (not shown with the High-vis HUD, which takes its place)'],
     ['stops', 'Stop areas', "a translucent green strip on the track at each stop of the train's timetable: where the front of the train must come to a stand for the stop to count"],
     ['st', 'Station names', 'a name board over the track at each station'],
     ['lm', 'Landmark names', 'the names of the landmark buildings in view, over their roofs'],
   ];
-  const viewOn = (k) => (k === 'hv' ? view.hv : k === 'clock' ? view.clock && !view.hv : k === 'stops' ? view.stops : !!(view.names & (k === 'st' ? 1 : 2)));
+  const viewOn = (k) => (k === 'hud' ? view.hud : k === 'hv' ? view.hv : k === 'clock' ? view.clock && !view.hv : k === 'stops' ? view.stops : !!(view.names & (k === 'st' ? 1 : 2)));
   const setView = (k) => {
     if (k === 'clock' && view.hv) return;      // (the High-vis HUD keeps the bar off)
-    if (k === 'hv') view.hv = !view.hv; else if (k === 'clock') view.clock = !view.clock; else if (k === 'stops') view.stops = !view.stops; else if (k) view.names ^= k === 'st' ? 1 : 2;
+    if (k === 'hud') view.hud = !view.hud; else if (k === 'hv') view.hv = !view.hv; else if (k === 'clock') view.clock = !view.clock; else if (k === 'stops') view.stops = !view.stops; else if (k) view.names ^= k === 'st' ? 1 : 2;
     try {                                                     // (kept only once chosen: until then the defaults hold, and a phone has its own)
+      if (k === 'hud') localStorage.setItem('electroliner.hud', view.hud ? '1' : '0');
       if (k === 'hv') localStorage.setItem('electroliner.hv', view.hv ? '1' : '0');
       if (k === 'clock') localStorage.setItem('electroliner.clock', view.clock ? '1' : '0');
       if (k === 'st' || k === 'lm') localStorage.setItem('electroliner.names', String(view.names));
       if (k === 'stops') localStorage.setItem('electroliner.stopAreas', view.stops ? '1' : '0');
     } catch (x) {}
     $('clock').classList.toggle('hidden', !view.clock || view.hv);
+    $('hud').classList.toggle('hidden', !view.hud);
     $('settings').querySelectorAll('.opt[data-view="clock"]').forEach((o) => o.classList.toggle('dis', view.hv));
     if (wasm.el_placards) wasm.el_placards(view.names);
     $('settings').querySelectorAll('.opt[data-view]').forEach((o) => o.classList.toggle('on', viewOn(o.dataset.view)));
