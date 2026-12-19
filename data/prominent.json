@@ -2192,10 +2192,10 @@
   "name": "Mundelein College 'Skyscraper'",
   "name_today": "Mundelein Center, Loyola University Chicago",
   "address": "6363 N. Sheridan Rd (north side, where Sheridan turns west)",
-  "lat": 41.99872,
-  "lon": -87.6566,
-  "coord_basis": "OSM way (Mundelein Center) bbox centre",
-  "year": 1930,
+  "lat": 41.998718,
+  "lon": -87.656602,
+  "coord_basis": "centre of the OSM outline (way 210395833) in its own turned frame",
+  "year": 1931,
   "demolished": null,
   "height_ft_cited": 198,
   "height_m": 60.4,
@@ -2205,253 +2205,738 @@
   "plan": {
    "ew_m": 53,
    "ns_m": 63,
-   "shape": "tall slab facing south with a lower rear wing",
-   "note": "198 ft, 14 storeys (OSM says 15), Indiana limestone, Nairne W. Fisher with Joseph W. McCarthy, 1930 (sourced Wikipedia). OSM footprint 53 x 63 m. Setback levels [estimated]."
+   "shape": "a slab of seven storeys along Sheridan Road (53 x 19 m) stepping back above the seventh and tenth floors to a top of 21 x 13 m under a metal hip roof; a wing of four storeys behind it",
+   "note": "T-shaped at the ground, a simple rectangle at the roofline, setbacks above the seventh and tenth floors, 198 ft, 14 storeys, grey Indiana limestone (sourced: the Landmarks Commission's report, 2006). Outline OpenStreetMap. The setbacks' plans and the floor heights [estimated] from photographs."
   },
-  "description": "The 'skyscraper college': an Art Deco limestone tower with strong unbroken vertical piers, stepping back near the top to a central crown, the Sheridan Road entrance guarded by two colossal stone angels (Uriel and Jophiel). In 1950 it was the tallest building between Uptown and Evanston and stands 220 m east of the track just before Loyola station, with the Loyola campus beyond.",
+  "description": "The 'skyscraper college' (Nairne W. Fisher, with Joseph W. McCarthy, 1930-31): fourteen storeys of grey Indiana limestone in the Art Deco manner, its south front on Sheridan Road sunk in the middle between slender piers and rising highest there, stepping back above the seventh and tenth floors to a notched parapet and a metal hip roof 198 ft up. Two colossal archangels, Jophiel with a torch and the world and Uriel pointing up with a book, stand on fluted columns either side of the doors. Behind, a wing of four storeys held the gymnasium and pool and the auditorium under an exercise deck. In 1950 it was the tallest building between Uptown and Evanston; the B.V.M. sisters lived on its top six floors.",
   "tiers": [
    {
     "from_m": 0,
-    "to_m": 20,
-    "ew_m": 53,
-    "ns_m": 63,
-    "offset_east_m": 0,
-    "offset_south_m": 0,
+    "to_m": 16.6,
+    "ew_m": 53.5,
+    "ns_m": 44.0,
+    "offset_east_m": 0.0,
+    "offset_south_m": -9.6,
     "shape": "box",
-    "note": "base and rear wing [estimated]"
+    "note": "the wing behind: gymnasium, pool, auditorium (four storeys) [heights estimated]"
    },
    {
-    "from_m": 20,
-    "to_m": 46,
-    "ew_m": 53,
-    "ns_m": 30,
-    "offset_east_m": 0,
-    "offset_south_m": 16,
+    "from_m": 0,
+    "to_m": 29.0,
+    "ew_m": 53.1,
+    "ns_m": 21.8,
+    "offset_east_m": 0.6,
+    "offset_south_m": 22.5,
     "shape": "box",
-    "note": "main shaft [estimated]"
+    "note": "the slab of seven storeys, the archangels before it"
    },
    {
-    "from_m": 46,
-    "to_m": 54,
-    "ew_m": 34,
-    "ns_m": 24,
-    "offset_east_m": 0,
-    "offset_south_m": 16,
+    "from_m": 29.0,
+    "to_m": 40.2,
+    "ew_m": 33.6,
+    "ns_m": 16.2,
+    "offset_east_m": 0.6,
+    "offset_south_m": 23.3,
     "shape": "box",
-    "note": "setback [estimated]"
+    "note": "to the tenth floor"
    },
    {
-    "from_m": 54,
+    "from_m": 40.2,
+    "to_m": 55.3,
+    "ew_m": 21.0,
+    "ns_m": 13.0,
+    "offset_east_m": 0.6,
+    "offset_south_m": 24.8,
+    "shape": "box",
+    "note": "to the fourteenth floor, its notched parapet"
+   },
+   {
+    "from_m": 55.3,
     "to_m": 60.4,
-    "ew_m": 20,
-    "ns_m": 18,
-    "offset_east_m": 0,
-    "offset_south_m": 16,
+    "ew_m": 19.8,
+    "ns_m": 11.8,
+    "offset_east_m": 0.6,
+    "offset_south_m": 24.8,
     "shape": "box",
-    "note": "crown to 198 ft (sourced)"
+    "note": "the metal hip roof, to 198 ft (sourced)"
    }
   ],
   "colours": {
    "walls": [
+    0.74,
     0.72,
-    0.69,
-    0.62
+    0.66
    ],
-   "crown": [
-    0.72,
-    0.69,
-    0.62
+   "trim": [
+    0.81,
+    0.79,
+    0.73
    ],
-   "note": "Indiana limestone."
+   "roof": [
+    0.31,
+    0.34,
+    0.36
+   ],
+   "note": "Grey Indiana limestone; green-painted window frames; a dark metal roof."
   },
-  "lit_at_night": "Not known.",
+  "lit_at_night": "Not floodlit; the sisters' rooms on the top floors lit.",
   "distance_from_track_m": 225,
   "side": "east",
   "route_chainage_m": 16640,
   "sources": [
-   "https://en.wikipedia.org/wiki/Mundelein_College"
+   "https://en.wikipedia.org/wiki/Mundelein_College",
+   "https://archive.org/download/CityOfChicagoLandmarkDesignationReports/MundeleinCollegeSkyscraper_djvu.txt",
+   "https://www.openstreetmap.org/way/210395833",
+   "https://commons.wikimedia.org/wiki/Category:Mundelein_College_Skyscraper"
   ],
-  "confidence": 3,
+  "confidence": 4,
   "height_ft_cited_m": 60.4,
-  "notes": ""
+  "notes": "",
+  "campus": {
+   "style": "mundelein",
+   "rot_deg": -0.9,
+   "centre_offset_m": [
+    0,
+    0
+   ]
+  },
+  "grounds": {
+   "ew_m": 55,
+   "ns_m": 78,
+   "offset_east_m": 0.4,
+   "offset_south_m": 6.5,
+   "note": "the building and its lawn before it to Sheridan Road, where the doors and the archangels stand"
+  }
  },
  {
   "rank": 31,
   "name": "Cudahy Science Hall, Loyola University",
   "name_today": "Cudahy Science Hall",
   "address": "6460 N. Kenmore Ave (Loyola Lake Shore Campus)",
-  "lat": 41.99979,
-  "lon": -87.65775,
-  "coord_basis": "OSM way 210395462 bbox centre",
+  "lat": 41.999792,
+  "lon": -87.657742,
+  "coord_basis": "centre of the OSM outline (way 210395462) in its own turned frame",
   "year": 1912,
   "demolished": null,
   "height_ft_cited": null,
-  "height_m": 20.0,
-  "top_m": 30.0,
-  "floors": 4,
-  "storeys": 4,
+  "height_m": 15.5,
+  "top_m": 31.0,
+  "floors": 3,
+  "storeys": 3,
   "plan": {
-   "ew_m": 38,
-   "ns_m": 50,
-   "shape": "rectangle with a central domed tower",
-   "note": "1912 (recalled, not re-verified), OSM footprint 38 x 50 m. Heights [estimated]."
+   "ew_m": 26,
+   "ns_m": 44,
+   "shape": "a middle block with wings across its ends, a pavilion at the back and the observatory tower over the door in the middle of the front (east)",
+   "note": "OSM outline, turned 19 degrees with the campus. Paul V. Hyland, 1910-12 (sourced: Loyola's archives). All heights [estimated] from photographs."
   },
-  "description": "Loyola's first lake-shore science building: buff brick with limestone trim and red tile roof in a Mission/Renaissance manner, crowned by a green-copper observatory dome on a drum - the nearest of the Loyola buildings to the 'L' (160 m) and visible over the campus trees. Cudahy Library (1930, limestone Art Deco) and Dumbach Hall stand beyond it.",
+  "description": "Loyola's first college building on the lake shore (Paul V. Hyland, 1910-12, given by Michael and Catherine Cudahy): three storeys of dark red-brown brick on a rusticated grey stone basement, buff stone trim, red tile roofs, wings across the ends with shaped Mission gables east and west. Over the round-arched door in the middle of its east front rises the observatory tower: a square stage with three arched windows a face under curved parapets, a round drum and a green copper dome (the telescope was never installed). The 'L' passes 160 m to the west and sees its back, the dome over the roofs.",
   "tiers": [
    {
     "from_m": 0,
-    "to_m": 17,
-    "ew_m": 38,
-    "ns_m": 50,
-    "offset_east_m": 0,
-    "offset_south_m": 0,
+    "to_m": 20.7,
+    "ew_m": 39.7,
+    "ns_m": 50.7,
+    "offset_east_m": 0.0,
+    "offset_south_m": 0.0,
     "shape": "box",
-    "note": "[estimated]"
+    "note": "the middle block and the wings to their ridges [heights estimated]"
    },
    {
-    "from_m": 17,
-    "to_m": 20,
-    "ew_m": 34,
-    "ns_m": 46,
-    "offset_east_m": 0,
-    "offset_south_m": 0,
-    "shape": "pyramid",
-    "note": "tile roof [estimated]"
-   },
-   {
-    "from_m": 20,
-    "to_m": 25,
-    "ew_m": 10,
-    "ns_m": 10,
-    "offset_east_m": 0,
-    "offset_south_m": 0,
-    "shape": "cylinder",
-    "note": "drum [estimated]"
-   },
-   {
-    "from_m": 25,
-    "to_m": 30,
-    "ew_m": 10,
-    "ns_m": 10,
-    "offset_east_m": 0,
-    "offset_south_m": 0,
-    "shape": "dome",
-    "note": "observatory dome [estimated]"
+    "from_m": 20.7,
+    "to_m": 31.0,
+    "ew_m": 12.9,
+    "ns_m": 12.9,
+    "offset_east_m": 7.6,
+    "offset_south_m": -3.0,
+    "shape": "box",
+    "note": "the tower's top stage, drum and dome [estimated]"
    }
   ],
   "colours": {
    "walls": [
-    0.74,
+    0.5,
+    0.26,
+    0.19
+   ],
+   "trim": [
+    0.82,
+    0.78,
+    0.67
+   ],
+   "roof": [
     0.64,
-    0.47
+    0.3,
+    0.2
    ],
    "crown": [
     0.38,
-    0.58,
-    0.5
+    0.57,
+    0.49
    ],
-   "note": "Buff brick, limestone trim, red tile, green copper dome."
+   "note": "Dark red-brown brick, buff stone trim, grey stone basement, red tile, a green copper dome (bronze-coloured since its renewal)."
   },
   "lit_at_night": "Not known.",
   "distance_from_track_m": 160,
   "side": "east",
   "route_chainage_m": 16745,
   "sources": [
+   "https://www.luc.edu/archives/lakeshorecampus/lscacademicbuildings",
+   "https://www.luc.edu/jesuitheritage/michaelcudahysciencehall/",
    "https://www.openstreetmap.org/way/210395462",
-   "https://www.luc.edu/"
+   "https://commons.wikimedia.org/wiki/Category:Cudahy_Science_Hall"
   ],
-  "confidence": 2,
+  "confidence": 3,
   "height_ft_cited_m": null,
-  "notes": ""
+  "notes": "",
+  "campus": {
+   "style": "cudahy_science",
+   "rot_deg": -19.45,
+   "centre_offset_m": [
+    0,
+    0
+   ]
+  }
  },
  {
   "rank": 32,
   "name": "Madonna della Strada Chapel, Loyola University",
   "name_today": "Madonna della Strada Chapel",
   "address": "6453 N. Kenmore Ave (on the lake shore)",
-  "lat": 41.99956,
-  "lon": -87.65626,
-  "coord_basis": "OSM way (Madonna Della Strada Chapel) bbox centre",
+  "lat": 41.999576,
+  "lon": -87.65625,
+  "coord_basis": "centre of the OSM outline (way 210395830) in its own turned frame; the model's centre 1.5 m east and 0.8 m south of it",
   "year": 1939,
   "demolished": null,
   "height_ft_cited": null,
-  "height_m": 18.0,
-  "top_m": 34.0,
+  "height_m": 16.6,
+  "top_m": 36.0,
   "floors": 1,
   "storeys": 1,
   "plan": {
    "ew_m": 56,
-   "ns_m": 38,
-   "shape": "long nave with rounded apse, axis east-west, the entrance front facing the lake (east); bell tower on the flank",
-   "note": "Andrew Rebori, Art Deco/Moderne, completed 1938-39 (sourced, Loyola). OSM footprint 56 x 38 m. All heights and the tower position [estimated]."
+   "ns_m": 29,
+   "shape": "a basilica on a wide one-storey podium, its axis 70 degrees east of north: the front block and its steps to the lake (east), the nave, an apse of telescoping arches closed by a screen wall (west), the podium wider behind with a lower zig-zag terrace beyond the screen; the bell tower off the north side",
+   "note": "OSM outline (way 210395830): 55.7 m from the terrace's teeth to the steps, the podium 21.8 m wide, 26.2 m behind; the tower's foot (4.2 x 5.2 m) on the north side. The bays and heights [estimated] from photographs (1964 and later), proportioned to the outline."
   },
-  "description": "Streamlined Art Moderne chapel in smooth Indiana limestone with curved corners, tall slit windows and a slim square bell tower (empty of bells in 1950) with a stepped top. It faces the lake, so the train sees its west end and tower across the campus, 270 m away.",
+  "description": "Andrew Rebori's chapel (1938-39, its inside finished in the 1940s): grey Indiana limestone over concrete in a modern classical manner between Art Deco and Expressionism. A one-storey podium carries the nave, seven tall round-arched windows of English stained glass a side between fluted pilasters under a frieze of the names of Jesuits, and a low red-tiled roof. The front block faces the lake: a great rose window deep in a round recess ringed with MADONNA DELLA STRADA and the symbols of the Evangelists over a portal of pink granite with bronze doors, a bellcote on top. The west end, which the train sees across the campus 270 m away, is an apse of concentric round-arched stone ribs stepping down with strips of glass block between them, closed by a sheer screen wall bearing a raised Latin cross between rows of glass block; the slim bell tower beside it is fluted east and west, pierced with chevrons north and south and topped by a stone cross. No bells were hung in it until 2014.",
   "tiers": [
    {
     "from_m": 0,
-    "to_m": 18,
-    "ew_m": 50,
-    "ns_m": 20,
-    "offset_east_m": 0,
-    "offset_south_m": 0,
+    "to_m": 4.1,
+    "ew_m": 23.3,
+    "ns_m": 29.9,
+    "offset_east_m": -18.5,
+    "offset_south_m": 8.0,
     "shape": "box",
-    "note": "nave [estimated]"
+    "note": "the podium behind, under the apse and the screen, and the lower terrace with its zig-zag edge"
    },
    {
     "from_m": 0,
-    "to_m": 10,
-    "ew_m": 56,
-    "ns_m": 34,
-    "offset_east_m": 0,
-    "offset_south_m": 0,
+    "to_m": 4.1,
+    "ew_m": 37.3,
+    "ns_m": 33.5,
+    "offset_east_m": 3.3,
+    "offset_south_m": 0.2,
     "shape": "box",
-    "note": "side aisles and chapels [estimated]"
+    "note": "the podium along the nave, its bastions"
    },
    {
     "from_m": 0,
-    "to_m": 30,
-    "ew_m": 6,
-    "ns_m": 6,
-    "offset_east_m": -12,
-    "offset_south_m": -14,
+    "to_m": 16.6,
+    "ew_m": 16.2,
+    "ns_m": 23.7,
+    "offset_east_m": 22.2,
+    "offset_south_m": -6.5,
     "shape": "box",
-    "note": "bell tower on the north flank [position estimated]"
+    "note": "the front block and its steps"
    },
    {
-    "from_m": 30,
-    "to_m": 34,
-    "ew_m": 4,
-    "ns_m": 4,
-    "offset_east_m": -12,
-    "offset_south_m": -14,
+    "from_m": 4.1,
+    "to_m": 14.7,
+    "ew_m": 43.6,
+    "ns_m": 28.9,
+    "offset_east_m": -1.3,
+    "offset_south_m": 1.8,
     "shape": "box",
-    "note": "stepped top [estimated]"
+    "note": "the nave, the apse of telescoping arches and the screen wall"
+   },
+   {
+    "from_m": 0,
+    "to_m": 36.0,
+    "ew_m": 5.7,
+    "ns_m": 6.3,
+    "offset_east_m": -9.0,
+    "offset_south_m": -9.4,
+    "shape": "box",
+    "note": "the bell tower and its cross [height estimated]"
    }
   ],
   "colours": {
    "walls": [
-    0.8,
-    0.78,
-    0.72
+    0.79,
+    0.75,
+    0.66
    ],
    "crown": [
-    0.8,
-    0.78,
+    0.84,
+    0.81,
     0.72
    ],
-   "note": "Indiana limestone, pale."
+   "roof": [
+    0.48,
+    0.26,
+    0.19
+   ],
+   "note": "Grey Indiana limestone (warm in the sun); pink granite at the doors; red tile roofs."
   },
-  "lit_at_night": "Not known.",
+  "lit_at_night": "Not floodlit; the windows lit for evening services.",
   "distance_from_track_m": 270,
   "side": "east",
   "route_chainage_m": 16705,
   "sources": [
    "https://www.luc.edu/jesuitheritage/madonnadellastradachapel/",
-   "https://en.wikipedia.org/wiki/Madonna_Della_Strada_Chapel"
+   "https://en.wikipedia.org/wiki/Madonna_Della_Strada_Chapel",
+   "https://archive.org/download/CityOfChicagoLandmarkDesignationReports/MadonnaDellaStradaChapel_djvu.txt",
+   "https://www.openstreetmap.org/way/210395830",
+   "https://commons.wikimedia.org/wiki/Category:Madonna_della_Strada_Chapel",
+   "The Loyolan (Loyola University yearbook), 1964: the chapel from the south-west, from Mundelein College"
+  ],
+  "confidence": 3,
+  "height_ft_cited_m": null,
+  "notes": ""
+ },
+ {
+  "rank": 31.1,
+  "name": "Loyola Academy (Dumbach Hall), Loyola University",
+  "name_today": "Dumbach Hall, Loyola University Chicago",
+  "address": "6474 N. Kenmore Ave (Loyola Lake Shore Campus)",
+  "lat": 42.000462,
+  "lon": -87.657855,
+  "coord_basis": "centre of the OSM outline (way 210395465) in its own frame",
+  "year": 1909,
+  "demolished": null,
+  "height_ft_cited": null,
+  "height_m": 14.7,
+  "top_m": 21.0,
+  "floors": 3,
+  "storeys": 3,
+  "plan": {
+   "ew_m": 25,
+   "ns_m": 47,
+   "shape": "a long block with end pavilions standing out to the east, porches at both ends",
+   "note": "OSM outline. 1908-09, Paul V. Hyland (archives) or James J. Egan (Loyola's Jesuit heritage pages credit him with the sketch), Mission style. Heights [estimated] from photographs."
+  },
+  "description": "The first building on the lake-shore campus (1908-09), built for Loyola Academy, the Jesuits' high school, which it housed until 1957: three storeys of red-brown brick on a rusticated stone basement with buff stone trim, in the Mission style, red tile hip roofs on wide eaves, shaped gables over its end pavilions and in the middle of its front on Kenmore Avenue, round-arched paired windows in its top storey, a squarer pavilion with a hipped roof at its north end. 200 m east of the 'L', north of Cudahy Science Hall.",
+  "tiers": [
+   {
+    "from_m": 0,
+    "to_m": 21.0,
+    "ew_m": 25.2,
+    "ns_m": 46.9,
+    "offset_east_m": 0.0,
+    "offset_south_m": 0.0,
+    "shape": "box",
+    "note": "the whole, to its gables and roofs [heights estimated]"
+   }
+  ],
+  "colours": {
+   "walls": [
+    0.53,
+    0.29,
+    0.21
+   ],
+   "trim": [
+    0.84,
+    0.8,
+    0.7
+   ],
+   "roof": [
+    0.64,
+    0.31,
+    0.21
+   ],
+   "note": "Red-brown brick, buff stone, red tile."
+  },
+  "lit_at_night": "Classrooms: few windows lit.",
+  "distance_from_track_m": 200,
+  "side": "east",
+  "route_chainage_m": 24400,
+  "sources": [
+   "https://www.luc.edu/archives/lakeshorecampus/lscacademicbuildings",
+   "https://www.luc.edu/jesuitheritage/dumbachhall/",
+   "https://www.openstreetmap.org/way/210395465",
+   "https://commons.wikimedia.org/wiki/Category:Loyola_University_Chicago"
+  ],
+  "confidence": 3,
+  "height_ft_cited_m": null,
+  "notes": "Named for Fr. Henry Dumbach, S.J., who bought the land in 1906; in 1950 still Loyola Academy's.",
+  "campus": {
+   "style": "dumbach",
+   "rot_deg": -0.68,
+   "centre_offset_m": [
+    0,
+    0
+   ]
+  }
+ },
+ {
+  "rank": 31.2,
+  "name": "Cudahy Memorial Library, Loyola University",
+  "name_today": "Elizabeth M. Cudahy Memorial Library (with its additions of 1969 and 2008)",
+  "address": "6525 N. Sheridan Rd (Loyola Lake Shore Campus)",
+  "lat": 42.000789,
+  "lon": -87.656865,
+  "coord_basis": "centre of today's OSM outline (way 210395461, with the addition of 1969 round it) in its own turned frame; the building of 1930 placed in it from photographs",
+  "year": 1930,
+  "demolished": null,
+  "height_ft_cited": null,
+  "height_m": 13.8,
+  "top_m": 24.6,
+  "floors": 2,
+  "storeys": 2,
+  "plan": {
+   "ew_m": 62,
+   "ns_m": 36,
+   "shape": "the reading room (101 x 44 ft inside) facing south over a one-storey podium, the tower at its west end, a wing west of that, the periodical room at the east end facing the lake",
+   "note": "Reading room 101 ft long, 44 ft wide, 40 ft high (sourced: Loyola's archives). The plan of 1930 inside today's outline, the west wing, the stack wing and the east end [estimated]; the wrap-around addition of 1969 is left out."
+  },
+  "description": "The Elizabeth M. Cudahy Memorial Library (Andrew N. Rebori, 1930), given by Edward A. Cudahy: a classical-moderne reading room of Mankato stone, tall round-arched leaded windows between fluted pilasters, the disciplines' names in Latin round its frieze, a red-brown tile hip roof; a one-storey podium in front with the bronze door under a broken pediment and a great round window; at its west end a square tower inscribed A.M.D.G. with a sundial, an open arched belfry and a stepped pyramid top.",
+  "tiers": [
+   {
+    "from_m": 0,
+    "to_m": 24.6,
+    "ew_m": 24.6,
+    "ns_m": 25.2,
+    "offset_east_m": -12.7,
+    "offset_south_m": 23.7,
+    "shape": "box",
+    "note": "the west wing and the tower [estimated]"
+   },
+   {
+    "from_m": 0,
+    "to_m": 18.0,
+    "ew_m": 52.2,
+    "ns_m": 47.7,
+    "offset_east_m": 14.2,
+    "offset_south_m": 7.3,
+    "shape": "box",
+    "note": "the reading room, its podium and portal, the stack wing, the east end [estimated]"
+   }
+  ],
+  "colours": {
+   "walls": [
+    0.79,
+    0.74,
+    0.65
+   ],
+   "trim": [
+    0.85,
+    0.81,
+    0.73
+   ],
+   "roof": [
+    0.45,
+    0.26,
+    0.21
+   ],
+   "note": "Buff-grey Mankato stone, red-brown tile, green copper and bronze."
+  },
+  "lit_at_night": "The reading room lit in the evening.",
+  "distance_from_track_m": 330,
+  "side": "east",
+  "route_chainage_m": 24420,
+  "sources": [
+   "https://www.luc.edu/archives/elizabethmcudahymemoriallibrary/",
+   "https://www.luc.edu/archives/lakeshorecampus/lscacademicbuildings",
+   "https://www.openstreetmap.org/way/210395461",
+   "https://commons.wikimedia.org/wiki/Category:Loyola_University_Chicago",
+   "https://www.luc.edu/media/lucedu/archives/images/008_kane_collection_library_construction1930.jpg"
   ],
   "confidence": 2,
   "height_ft_cited_m": null,
-  "notes": ""
+  "notes": "",
+  "campus": {
+   "style": "library",
+   "rot_deg": -19.75,
+   "centre_offset_m": [
+    0,
+    0
+   ]
+  }
+ },
+ {
+  "rank": 31.3,
+  "name": "Alumni Gymnasium, Loyola University",
+  "name_today": "demolished (the Damen Student Center, 2013, stands on its site)",
+  "address": "on the campus by the 'L', south of Loyola Avenue (6511 N. Winthrop Ave today)",
+  "lat": 42.000412,
+  "lon": -87.659762,
+  "coord_basis": "measured on the 1938-39 air photograph (a hall 81 x 29 m beside the 'L', its front block at the south-south-east end)",
+  "year": 1924,
+  "demolished": 2011,
+  "year_demolished": 2011,
+  "height_ft_cited": null,
+  "height_m": 13.5,
+  "top_m": 19.5,
+  "floors": 3,
+  "storeys": 3,
+  "plan": {
+   "ew_m": 31,
+   "ns_m": 81,
+   "shape": "a long gymnasium hall under a low gabled roof with a front block of three storeys at its south-south-east end",
+   "note": "Outline and bearing measured on the 1938-39 air photograph. Paul V. Hyland, 1923-24 (sourced). Heights [estimated] from the architect's rendering and a photograph of 1963."
+  },
+  "description": "The Alumni Gymnasium (Paul V. Hyland, 1923-24, partly paid for by alumni; home of the National Catholic Interscholastic Basketball Tournament to 1941 and of the champions of 1963): a long hall of dark red-brown brick beside the 'L', its sides in bays of tall round-arched windows between piers over a stone base, under a low gabled roof; at its south-south-east end a front block of three storeys with shaped parapets, the doors in a two-storey frontispiece of cream terra cotta under a pediment with a shield, a great round-arched double window over it, panels of herringbone brick. The 'L' runs 20 m from its west side.",
+  "tiers": [
+   {
+    "from_m": 0,
+    "to_m": 15.5,
+    "ew_m": 37.0,
+    "ns_m": 33.0,
+    "offset_east_m": -15.1,
+    "offset_south_m": -26.3,
+    "shape": "box",
+    "note": "the hall's north end [estimated]"
+   },
+   {
+    "from_m": 0,
+    "to_m": 15.5,
+    "ew_m": 36.9,
+    "ns_m": 32.9,
+    "offset_east_m": -5.0,
+    "offset_south_m": -8.8,
+    "shape": "box",
+    "note": "the hall"
+   },
+   {
+    "from_m": 0,
+    "to_m": 15.5,
+    "ew_m": 36.9,
+    "ns_m": 32.9,
+    "offset_east_m": 5.0,
+    "offset_south_m": 8.8,
+    "shape": "box",
+    "note": "the hall"
+   },
+   {
+    "from_m": 0,
+    "to_m": 19.5,
+    "ew_m": 37.0,
+    "ns_m": 33.0,
+    "offset_east_m": 15.1,
+    "offset_south_m": 26.3,
+    "shape": "box",
+    "note": "the front block, its parapets [estimated]"
+   }
+  ],
+  "colours": {
+   "walls": [
+    0.46,
+    0.24,
+    0.18
+   ],
+   "trim": [
+    0.86,
+    0.83,
+    0.74
+   ],
+   "roof": [
+    0.3,
+    0.29,
+    0.28
+   ],
+   "note": "Dark red-brown brick, cream terra cotta, a dark roof."
+  },
+  "lit_at_night": "Its hall's windows lit for games and practice.",
+  "distance_from_track_m": 20,
+  "side": "east",
+  "route_chainage_m": 24410,
+  "sources": [
+   "https://www.luc.edu/archives/lakeshorecampus/lscformerbuildings",
+   "https://specialcollections.luc.edu/exhibits/show/hidden-loyola/west_quad/alumni_gym",
+   "https://en.wikipedia.org/wiki/Alumni_Gym_(Loyola_University_Chicago)",
+   "ISGS Cook County air photographs 1938-39 (data.isgs.illinois.edu, IL_Cook_1938_39)"
+  ],
+  "confidence": 2,
+  "height_ft_cited_m": null,
+  "notes": "Gone today; its outline measured on the 1938-39 air photograph.",
+  "campus": {
+   "style": "gym",
+   "rot_deg": -29.8,
+   "centre_offset_m": [
+    0,
+    0
+   ]
+  }
+ },
+ {
+  "rank": 31.4,
+  "name": "Loyola Administration Building (Jesuit Residence)",
+  "name_today": "demolished (the Information Commons, 2008, stands on its site)",
+  "address": "on the lake shore north of Madonna della Strada (Loyola Lake Shore Campus)",
+  "lat": 42.0,
+  "lon": -87.65667,
+  "coord_basis": "measured on the 1938-39 air photograph (a range of 58 x 16 m facing the lake, wings to the west)",
+  "year": 1922,
+  "demolished": 2008,
+  "year_demolished": 2008,
+  "height_ft_cited": null,
+  "height_m": 17.8,
+  "top_m": 23.5,
+  "floors": 5,
+  "storeys": 5,
+  "plan": {
+   "ew_m": 30,
+   "ns_m": 62,
+   "shape": "a long range facing the lake (east) with wings back to the west at its ends",
+   "note": "Range measured on the 1938-39 air photograph; the wings' depth from the architect's rendering (eight bays across the ends). Paul V. Hyland, 1922 (sourced). Heights [estimated]."
+  },
+  "description": "The Administration Building and Jesuit Residence (Paul V. Hyland, 1922), with whose building the university moved to the lake shore: a long range of dark red brick and cream terra cotta facing the lake, a raised basement and four storeys of paired windows, a pavilion at each end and one in the middle under shaped Spanish gables with crosses, the door in the middle up a double stair under a frontispiece and balconies. The administrative offices, classrooms, the first library and the Jesuit community's rooms.",
+  "tiers": [
+   {
+    "from_m": 0,
+    "to_m": 23.5,
+    "ew_m": 32.7,
+    "ns_m": 27.3,
+    "offset_east_m": -9.3,
+    "offset_south_m": -17.4,
+    "shape": "box",
+    "note": "the north end [estimated]"
+   },
+   {
+    "from_m": 0,
+    "to_m": 21.0,
+    "ew_m": 24.6,
+    "ns_m": 25.2,
+    "offset_east_m": 1.4,
+    "offset_south_m": -0.5,
+    "shape": "box",
+    "note": "the middle of the range"
+   },
+   {
+    "from_m": 0,
+    "to_m": 23.5,
+    "ew_m": 32.7,
+    "ns_m": 27.3,
+    "offset_east_m": 3.7,
+    "offset_south_m": 19.4,
+    "shape": "box",
+    "note": "the south end [estimated]"
+   }
+  ],
+  "colours": {
+   "walls": [
+    0.48,
+    0.26,
+    0.2
+   ],
+   "trim": [
+    0.86,
+    0.83,
+    0.75
+   ],
+   "roof": [
+    0.28,
+    0.28,
+    0.28
+   ],
+   "note": "Dark red brick, cream terra cotta and stone."
+  },
+  "lit_at_night": "The Jesuits' rooms lit.",
+  "distance_from_track_m": 400,
+  "side": "east",
+  "route_chainage_m": 24380,
+  "sources": [
+   "https://specialcollections.luc.edu/exhibits/show/hidden-loyola/east_quad/jesres",
+   "https://www.luc.edu/archives/lakeshorecampus/lscformerbuildings",
+   "ISGS Cook County air photographs 1938-39 (data.isgs.illinois.edu, IL_Cook_1938_39)"
+  ],
+  "confidence": 2,
+  "height_ft_cited_m": null,
+  "notes": "Gone today; its range measured on the 1938-39 air photograph.",
+  "campus": {
+   "style": "jesuit_residence",
+   "rot_deg": -19.5,
+   "centre_offset_m": [
+    0,
+    0
+   ]
+  }
+ },
+ {
+  "rank": 31.5,
+  "name": "Mundelein College Library (the Wheeler house, Piper Hall)",
+  "name_today": "Piper Hall, Loyola University Chicago",
+  "address": "970 W. Sheridan Rd",
+  "lat": 41.998665,
+  "lon": -87.655551,
+  "coord_basis": "centre of the OSM outline (way 210395835) in its own frame",
+  "year": 1909,
+  "demolished": null,
+  "height_ft_cited": null,
+  "height_m": 9.4,
+  "top_m": 16.0,
+  "floors": 2,
+  "storeys": 2,
+  "plan": {
+   "ew_m": 26,
+   "ns_m": 33,
+   "shape": "a square house of two storeys and an attic facing Sheridan Road (south), a service wing behind, a bay towards the lake",
+   "note": "OSM outline. William Carbys Zimmerman, 1909, for Albert and Cassie Wheeler; bought by Mundelein College in 1934 for its library (sourced). Heights [estimated]."
+  },
+  "description": "The Wheeler house (William Carbys Zimmerman, 1909), a Prairie-box mansion of rough white marble under a low green tile hip roof on wide eaves, its door under a portico of two columns, tall marble chimneys, terraces with balustrades; Mundelein College's library from 1934 to 1967, next to the skyscraper on the lake.",
+  "tiers": [
+   {
+    "from_m": 0,
+    "to_m": 16.0,
+    "ew_m": 26.1,
+    "ns_m": 32.9,
+    "offset_east_m": 0.0,
+    "offset_south_m": -0.0,
+    "shape": "box",
+    "note": "the house, its wing and terrace [heights estimated]"
+   }
+  ],
+  "colours": {
+   "walls": [
+    0.86,
+    0.85,
+    0.8
+   ],
+   "trim": [
+    0.78,
+    0.77,
+    0.72
+   ],
+   "roof": [
+    0.28,
+    0.45,
+    0.33
+   ],
+   "note": "White marble, green glazed tile."
+  },
+  "lit_at_night": "The library's windows lit in the evening.",
+  "distance_from_track_m": 450,
+  "side": "east",
+  "route_chainage_m": 24250,
+  "sources": [
+   "https://luc.edu/gannon/piperhallpastandpresent",
+   "https://en.wikipedia.org/wiki/Mundelein_College",
+   "https://www.luc.edu/archives/lakeshorecampus/lscacademicbuildings",
+   "https://www.openstreetmap.org/way/210395835",
+   "https://commons.wikimedia.org/wiki/Category:Piper_Hall_(Loyola_University)"
+  ],
+  "confidence": 3,
+  "height_ft_cited_m": null,
+  "notes": "The record's earlier name, the Wackerle mansion, is not borne out: the house was built for Albert and Cassie Wheeler.",
+  "campus": {
+   "style": "piper",
+   "rot_deg": -0.33,
+   "centre_offset_m": [
+    0,
+    0
+   ]
+  }
  },
  {
   "rank": 34,

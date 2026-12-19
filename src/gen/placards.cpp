@@ -60,9 +60,13 @@ extern const Placard PLACARDS[] = {
   {"Bryn Mawr Apartment Hotel", 1365.4f, 4021.6f, 44.0f},
   {"Belle Shore Apartment Hotel", 1314.1f, 3977.2f, 30.0f},
   {"Broadway Armory", 1148.4f, 3385.1f, 18.0f},
-  {"Mundelein College 'Skyscraper'", 1399.4f, 2325.5f, 60.4f},
-  {"Cudahy Science Hall", 1304.1f, 2206.7f, 30.0f},
-  {"Madonna della Strada Chapel", 1427.6f, 2232.2f, 34.0f},
+  {"Mundelein College 'Skyscraper'", 1399.2f, 2325.7f, 60.4f},
+  {"Cudahy Science Hall", 1304.8f, 2206.4f, 31.0f},
+  {"Madonna della Strada Chapel", 1428.4f, 2230.4f, 36.0f},
+  {"Loyola Academy, Loyola University", 1295.5f, 2132.0f, 21.0f},
+  {"Cudahy Memorial Library", 1377.5f, 2095.7f, 24.6f},
+  {"Alumni Gymnasium", 1137.5f, 2137.6f, 19.5f},
+  {"Mundelein College Library", 1486.3f, 2331.6f, 16.0f},
   {"St. Ignatius Church", 701.2f, 1995.6f, 36.0f},
   {"Howard Theatre", 89.1f, 51.8f, 20.0f},
   {"Norshore Theatre", -108.0f, 72.9f, 28.0f},
@@ -167,4 +171,4 @@ extern const Placard PLACARDS[] = {
   {"Racine water works standpipe", -13806.5f, -77085.5f, 21.7f},
   {"", 0, 0, 0}
 };
-extern const int NPLACARDS = 164;
+extern const int NPLACARDS = 168;

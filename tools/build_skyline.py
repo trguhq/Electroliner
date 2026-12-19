@@ -9,7 +9,7 @@ import sys; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import landmarks
 data = landmarks.load(ROOT)
 coslat = math.cos(math.radians(meta['lat0']))
-SHAPES = {'box': 0, 'octagon': 1, 'cylinder': 2, 'pyramid': 3, 'spire': 4, 'dome': 5, 'ballpark': 6, 'depot': 7, 'terminal': 8, 'gasholder': 9, 'watertower': 10, 'church': 11, 'model': 12}      # ballpark: Wrigley Field, a model of its own (src/wrigley.cpp); depot: a North Shore Line station building (src/depot.cpp); model: a landmark modelled in its own right ("model" in its record, src/uptown.cpp)
+SHAPES = {'box': 0, 'octagon': 1, 'cylinder': 2, 'pyramid': 3, 'spire': 4, 'dome': 5, 'ballpark': 6, 'depot': 7, 'terminal': 8, 'gasholder': 9, 'watertower': 10, 'church': 11, 'model': 12, 'campus': 13}      # ballpark: Wrigley Field, a model of its own (src/wrigley.cpp); depot: a North Shore Line station building (src/depot.cpp); model: a landmark modelled in its own right ("model" in its record, src/uptown.cpp)
 MODEL_KIND = {'aragon': 0, 'bank': 1, 'riviera': 2}      # (MODEL_* in src/skyline.h)
 def col(c): return [max(0, min(255, int(round(float(v) * 255)))) for v in c[:3]]
 # Researched positions are good to ten metres or so, and several of these buildings stood hard
@@ -57,15 +57,17 @@ def church_plan(m):
     def at(u, v): pts.append((a[0] * u + n[0] * v, a[1] * u + n[1] * v))
     for su in (-1, 1):
         for sv in (-1, 1): at(su * bd['L'] / 2, sv * bd['W'] / 2)
-    if m.get('apse'): at(-bd['L'] / 2 - m['apse']['r'], 0)
+    if m.get('apse') and m['style'] != 'deco': at(-bd['L'] / 2 - m['apse']['r'], 0)
+    if m.get('podium_back'):
+        for sv in (-1, 1): at(-bd['L'] / 2 - m['podium_back'], sv * bd['W'] / 2)
     if m.get('transept'):
         t = m['transept']
         for su in (-1, 1):
             for sv in (-1, 1): at(t['u'] + su * t['depth'] / 2, sv * t['span'] / 2)
     for u, v in (m.get('towers') or {}).get('at', []):
-        w = m['towers']['w'] / 2
+        w = m['towers']['w'] / 2; dd = m['towers'].get('d', m['towers']['w']) / 2
         for su in (-1, 1):
-            for sv in (-1, 1): at(u + su * w, v + sv * w)
+            for sv in (-1, 1): at(u + su * w, v + sv * dd)
     if (m.get('facade') or {}).get('portico'): at(bd['L'] / 2 + m['facade']['portico_d'] + 1.5, 0)
     xs = [p[0] for p in pts]; zs = [p[1] for p in pts]
     return (max(xs) + min(xs)) / 2, (max(zs) + min(zs)) / 2, max(xs) - min(xs), max(zs) - min(zs)
@@ -92,6 +94,16 @@ for bi, b in enumerate(data):
         rows.append((x + ox, z + oz, 0.0, top, 0, 0, SHAPES['church'], bi, walls, 0))      # (its plan's size below, from the model)
         cx, cz, ew, ns = church_plan(m)
         rows[-1] = (x + ox, z + oz, 0.0, top, ew, ns, SHAPES['church'], bi, walls, 0)
+        continue
+    if b.get('campus'):
+        # a building of the Loyola campus or of Mundelein College modelled in full (src/loyola.cpp): one tier of shape "campus" at
+        # its plan's centre, as large as its ground tiers' boxes together; the record's tiers stay for the scene (what they clear)
+        cp = b['campus']; ox, oz = cp.get('centre_offset_m', [0, 0])
+        g = [t for t in b['tiers'] if float(t['from_m']) <= 0.5]
+        e0 = min(float(t.get('offset_east_m', 0) or 0) - float(t['ew_m']) / 2 for t in g); e1 = max(float(t.get('offset_east_m', 0) or 0) + float(t['ew_m']) / 2 for t in g)
+        s0 = min(float(t.get('offset_south_m', 0) or 0) - float(t['ns_m']) / 2 for t in g); s1 = max(float(t.get('offset_south_m', 0) or 0) + float(t['ns_m']) / 2 for t in g)
+        top = float(b.get('top_m') or max(float(t['to_m']) for t in b['tiers']))
+        rows.append((x + ox, z + oz, 0.0, top, e1 - e0, s1 - s0, SHAPES['campus'], bi, col(b.get('colours', {}).get('walls', [0.7, 0.68, 0.62])), 0))
         continue
     if 'Milwaukee terminal' in b['name']: moved = 0.0      # the head house stands across the end of the stub tracks, at the bumpers (the 1951 air photograph): not pushed aside
     elif (b.get('depot') or {}).get('style'): moved = 0.0  # a station placed against its platform (its canopy reaches to the platform's edge): not pushed aside
@@ -136,6 +148,15 @@ with open(os.path.join(ROOT, 'src/gen/skyline.cpp'), 'w') as f:
             paint[0], paint[1], paint[2], trim[0], trim[1], trim[2], roof[0], roof[1], roof[2], (w.get('text') or '').replace('"', '')))
     f.write('extern const SkyWater SKYLINE_WATER[] = {\n' + ''.join(wts) + ('' if wts else '  {-1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, {0, 0, 0}, {0, 0, 0}, {0, 0, 0}, ""},\n')
             + '};\nextern const int NSKYLINE_WATER = %d;\n' % len(wts))
+    # the Loyola campus and Mundelein College ("campus" in the record; src/loyola.cpp): which building, its plan's turn, its colours
+    CAMPUS_STYLE = {'mundelein': 0, 'cudahy_science': 1, 'dumbach': 2, 'library': 3, 'gym': 4, 'jesuit_residence': 5, 'piper': 6}
+    cps = []
+    for bi, b in enumerate(data):
+        cp = b.get('campus')
+        if not cp: continue
+        cl = b.get('colours', {}); wl = col(cl.get('walls', [0.7, 0.68, 0.62])); tr = col(cl.get('trim', cl.get('crown', cl.get('walls', [0.8, 0.78, 0.72])))); rf = col(cl.get('roof', [0.3, 0.3, 0.3]))
+        cps.append('  {%d, %d, %.2ff, {%d, %d, %d}, {%d, %d, %d}, {%d, %d, %d}},  // %s\n' % (bi, CAMPUS_STYLE[cp['style']], float(cp['rot_deg']), wl[0], wl[1], wl[2], tr[0], tr[1], tr[2], rf[0], rf[1], rf[2], b['name'][:50]))
+    f.write('extern const SkyCampus SKYLINE_CAMPUS[] = {\n' + ''.join(cps) + ('' if cps else '  {-1, 0, 0, {0, 0, 0}, {0, 0, 0}, {0, 0, 0}},\n') + '};\nextern const int NSKYLINE_CAMPUS = %d;\n' % len(cps))
     # the landmark churches, for their bells (src/sound.cpp, web/music.js): where the bells hang (six tenths of the way up
     # the tallest part), how big the church is, 0-31 from its height (the bigger, the deeper its bells), and whether it is
     # Catholic (and rings the Angelus): all of them but those of the Protestant churches named here
@@ -144,6 +165,7 @@ with open(os.path.join(ROOT, 'src/gen/skyline.cpp'), 'w') as f:
     chs = []
     for bi, b in enumerate(data):
         if not CHURCH.search(b.get('name', '')): continue
+        if b['name'] in CHMODEL and CHMODEL[b['name']].get('bells') is False: continue      # (a tower that stood empty)
         top = max(float(t['to_m']) for t in b['tiers'])
         bel = float(CHMODEL[b['name']]['belfry_m']) if b['name'] in CHMODEL and CHMODEL[b['name']].get('belfry_m') else top * 0.6
         cath = 0 if PROTESTANT.search(b['name']) else 1
@@ -151,8 +173,8 @@ with open(os.path.join(ROOT, 'src/gen/skyline.cpp'), 'w') as f:
     f.write('extern const SkyChurch SKYLINE_CHURCH[] = {\n' + ''.join(chs) + ('' if chs else '  {-1, 0, 0, 0},\n') + '};\nextern const int NSKYLINE_CHURCH = %d;\n' % len(chs))
     # a modelled church's particulars (data/churches.json): its front's bearing, body, apse, transept, towers, dome, front,
     # windows, annex, clocks, colours, and the kind of its interior, altar and glass
-    STYLE_C = {'gothic': 0, 'romanesque': 1, 'classical': 2}; TOP_C = {'spire': 0, 'onion': 1, 'pyramid': 2, 'crown': 3, 'cap': 4, 'tile': 5, 'cupola': 6}
-    INT_C = {'hall': 0, 'basilica': 1, 'open': 2}; ALT_C = {'gothic': 0, 'baroque': 1, 'baldachin': 2}; GL_C = {'rich': 0, 'munich': 1, 'light': 2}
+    STYLE_C = {'gothic': 0, 'romanesque': 1, 'classical': 2, 'deco': 3}; TOP_C = {'spire': 0, 'onion': 1, 'pyramid': 2, 'crown': 3, 'cap': 4, 'tile': 5, 'cupola': 6, 'cross': 7}
+    INT_C = {'hall': 0, 'basilica': 1, 'open': 2}; ALT_C = {'gothic': 0, 'baroque': 1, 'baldachin': 2, 'fresco': 3}; GL_C = {'rich': 0, 'munich': 1, 'light': 2}
     cms = []
     for bi, b in enumerate(data):
         m = CHMODEL.get(b['name'])
@@ -163,7 +185,7 @@ with open(os.path.join(ROOT, 'src/gen/skyline.cpp'), 'w') as f:
         c3 = lambda k: '{%d, %d, %d}' % tuple(col(cl[k]))
         cms.append('  {%d, %.4ff, %.4ff, %d,  %.2ff, %.2ff, %.2ff, %.2ff, %.2ff, %.2ff,  %.2ff, %.2ff,  %.2ff, %.2ff, %.2ff,  %d, {%.2ff, %.2ff}, {%.2ff, %.2ff}, %.2ff, %.2ff, %.2ff, %.2ff, %.2ff, %d,'
                    '  %.2ff, %.2ff, %.2ff, %.2ff, %.2ff,  %.2ff, %.2ff, %.2ff, %.2ff, %.2ff, %.2ff, %d, %d, %.2ff, %.2ff,  %d, %.2ff, %.2ff, %.2ff, %d, %d,  {%.2ff, %.2ff, %.2ff, %.2ff, %.2ff}, %d,'
-                   '  %s, %s, %s, %s, %s, %s, %s,  %d, %d, %d},  // %s\n' % (
+                   '  %s, %s, %s, %s, %s, %s, %s,  %d, %d, %d,  %.2ff, %.2ff, %.2ff, %.2ff, %.2ff},  // %s\n' % (
             bi, math.sin(fb), -math.cos(fb), STYLE_C[m['style']], bd['L'], bd['W'], bd['eave'], bd['rise'], bd['nave_w'], bd['clerestory'],
             ap.get('r', 0), ap.get('h', 0), tr.get('u', 0), tr.get('span', 0), tr.get('depth', 0),
             len(tw.get('at') or []), at[0][0], at[1][0], at[0][1], at[1][1], tw.get('w', 0), tw.get('shaft', 0), tw.get('belfry', 0), tw.get('octagon', 0), tw.get('top_h', 0), TOP_C[tw.get('top', 'spire')],
@@ -171,7 +193,8 @@ with open(os.path.join(ROOT, 'src/gen/skyline.cpp'), 'w') as f:
             fc.get('h', bd['eave']), fc.get('gable', bd['rise']), fc.get('rose_r', 0), fc.get('rose_y', 0), rr.get('rose_r', 0), rr.get('rose_y', 0), fc.get('portals', 1), fc.get('portico', 0), fc.get('portico_d', 0), fc.get('column_h', 0),
             wn['bays'], wn['w'], wn['h'], wn['sill'], wn.get('lights', 2), 1 if wn.get('arch') == 'round' else 0,
             (ax.get('u') or [0, 0])[0], (ax.get('u') or [0, 0])[1], (ax.get('v') or [0, 0])[0], (ax.get('v') or [0, 0])[1], ax.get('h', 0), 1 if m.get('clock') else 0,
-            c3('walls'), c3('trim'), c3('roof'), c3('top'), c3('inside_walls'), c3('ceiling'), c3('floor'), INT_C[m['interior']], ALT_C[m['altar']], GL_C[m['glass']], b['name'][:50]))
+            c3('walls'), c3('trim'), c3('roof'), c3('top'), c3('inside_walls'), c3('ceiling'), c3('floor'), INT_C[m['interior']], ALT_C[m['altar']], GL_C[m['glass']],
+            tw.get('d', 0), fc.get('depth', 0), fc.get('width', 0), rr.get('h', 0), m.get('podium_back', 0), b['name'][:50]))
     missing = set(CHMODEL) - {b['name'] for b in data}
     assert not missing, 'church models without a landmark record: %s' % missing
     f.write('extern const SkyChurchModel SKYLINE_CHMODEL[] = {\n' + ''.join(cms) + '};\nextern const int NSKYLINE_CHMODEL = %d;\n' % len(cms))

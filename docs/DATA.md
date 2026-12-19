@@ -3028,3 +3028,77 @@ its masses beyond (triangles close and far: the Aragon 28,800 and 60, the bank 2
     the auditorium's gabled roof and its west wall; the fire escapes; the marquee's texts in 1950.
 - The bank's and the Riviera's name boards move to their new tops (53.5 m and 29 m, the Riviera's over its new middle),
   the Aragon's down to 24.7 m.
+
+## The Loyola campus modelled (not yet published)
+
+- **Eight buildings of the Loyola University campus and of Mundelein College beside it**, as they stood about 1950,
+  modelled in full in place of their stacks of boxes: the four that were landmarks already (Mundelein College's
+  'Skyscraper', Cudahy Science Hall, Madonna della Strada Chapel) and five new records (`data/prominent.json`): Dumbach
+  Hall (Loyola Academy), the Elizabeth M. Cudahy Memorial Library, the Alumni Gymnasium, the Administration Building and
+  Jesuit Residence, and the Wheeler house (Mundelein College's library, today Piper Hall). Nothing in them is later than
+  1950: the library's wrap-around addition of 1969 is left out; the gymnasium (gone 2011) and the Jesuit residence (gone
+  2008) stand as they were.
+  - A record's `campus` particulars (`style`, `rot_deg` the plan's turn from the map's east, `centre_offset_m`) make it one
+    tier of the new shape `campus` (`TIER_CAMPUS`; `tools/build_skyline.py`, `SKYLINE_CAMPUS`), which `src/loyola.cpp`
+    fills with that building's model; the record's own tiers stay for the scene (what they clear) and the name boards.
+  - **Mundelein College 'Skyscraper'** (Nairne W. Fisher, 1930-31): fourteen storeys of grey Indiana limestone on its
+    T-shaped plan, the slab of seven storeys on Sheridan Road stepping back above the seventh and tenth floors to a
+    notched parapet and a metal hip roof at 198 ft; the front sunk between slender piers, the doors between the two
+    archangels on fluted columns, the four-storey wing behind with the gymnasium and the auditorium; its lawn to Sheridan
+    Road as its grounds. Sourced: the Landmarks Commission's report (heights, storeys, setbacks, materials, the angels).
+  - **Cudahy Science Hall** (Paul V. Hyland, 1910-12): three storeys of red-brown brick on a rusticated stone basement,
+    buff trim, red tile roofs, shaped Mission gables on the wings, the observatory tower over the east door with its
+    arched windows, curved parapets, drum and green copper dome; SCIENTIAE ET RELIGIONI over the door.
+  - **Dumbach Hall** (1908-09): Mission style in red-brown brick and buff stone, shaped gables on the south pavilion and
+    in the middle of the Kenmore Avenue front, round-arched paired windows in the top storey, the hipped north pavilion,
+    porches with tiled roofs.
+  - **The Cudahy Memorial Library** (Andrew N. Rebori, 1929-30): the reading room's tall round-arched windows between
+    fluted pilasters, the disciplines' names round its frieze (PHILOSOPHIA, RELIGIO, LITTERAE, SCIENTIA), the podium in
+    front with the bronze door and the great round window, the tower at the west end inscribed A.M.D.G. with its sundial
+    and open belfry; the reading room's size (101 x 44 x 40 ft) is Loyola's archives'.
+  - **The Alumni Gymnasium** (Hyland, 1923-24): the long hall beside the 'L' in bays of tall arched windows, its front
+    block with shaped parapets, a terra cotta frontispiece and herringbone panels (the architect's rendering of 1923 and
+    a photograph of 1963); outline and bearing measured on the 1938-39 air photograph.
+  - **The Administration Building and Jesuit Residence** (Hyland, 1922): a range of dark red brick and cream terra cotta
+    facing the lake, end and middle pavilions under shaped Spanish gables with crosses, the door up a double stair.
+  - **The Wheeler house** (William Carbys Zimmerman, 1909): a Prairie box of rough white marble under a green tile hip roof
+    on wide eaves, a portico of two columns, tall chimneys; Mundelein College's library from 1934.
+  - Lit at night: a share of the windows, more where people lived (the Jesuits' rooms, the sisters' floors at the top of
+    Mundelein) than in the classrooms.
+- **Madonna della Strada Chapel** (Andrew Rebori, 1938-39) in the church model (`src/church.cpp`) as a style of its own,
+  `deco` (`CH_DECO`, with the top `cross` and the altar `fresco`; `data/churches.json`, five new particulars at the end
+  of `SkyChurchModel`): the podium round it, wider behind and ending in a lower terrace with the zig-zag edge of the
+  Landmarks report, rounded bastions where it narrows; the nave of seven bays of tall round-arched stained-glass windows
+  between fluted pilasters under a frieze of Jesuits' names and a parapet, a low red tile roof; a wider bay at the front
+  with a roundel over the side doors; the front block towards the lake with its rose window deep in a round recess,
+  MADONNA DELLA STRADA round the ring and the Evangelists' symbols on it, the portal of pink granite and bronze doors
+  under a stepped canopy, diamonds up the front, a bellcote; the apse of eight round arches telescoping down to the
+  screen wall with glass block between them; the screen with its raised cross, a ring behind its head and three rows of
+  glass block either side, fluted piers with little tiled caps; the bell tower off the north side, fluted east and west,
+  chevrons pierced north and south, a stone cross. Inside, seen through the windows within 1 km: low aisles behind
+  square arcades, a Station under each window, the barrel vault, the telescoping arches, Melville Steinfels's painting of
+  the Coronation of the Virgin over the altar (1947; as blocks of colour), the altar, pews, the gallery. The stained glass
+  and the glass block glow after dark. It rang no bells until 2014 (`"bells": false` keeps it out of the bells' list).
+  - Its plan was redrawn from the OpenStreetMap outline (way 210395830, 55.7 m from the terrace's teeth to the front
+    steps) and The Loyolan's photograph of 1964 from the top of Mundelein College: the screen stands at the west end on the
+    zig-zag podium, the apse is 7.4 m deep, the nave 31 m, the front block 6 m; the tower's foot is the outline's bay on
+    the north side, three-fifths of the way back from the front (the Landmarks report says three-quarters).
+- Sources: Loyola University Chicago's archives (the Lake Shore campus's academic and former buildings, the Cudahy
+  Library's history and its 1930 construction photographs) and its special collections (the gymnasium's and the Jesuit
+  residence's rendering and photographs); Loyola's Jesuit heritage and campus ministry pages (Dumbach Hall, Cudahy Science
+  Hall, the chapel, its mural); the Commission on Chicago Landmarks' designation reports for the Mundelein College
+  Skyscraper and Madonna della Strada Chapel (archive.org); Wikipedia (Mundelein College, the chapel, the Alumni Gym);
+  Wikimedia Commons photographs; The Loyolan of 1964; the ISGS air photographs of Cook County, 1938-39; OpenStreetMap
+  outlines.
+- ESTIMATED from photographs, proportioned to the outlines (no drawings were found): every height but Mundelein's 198 ft
+  and the library's reading room (for the chapel: the podium 4.1 m, the windows 4.3-10.1 m, the walls 12.3 m, the ridge
+  14.7 m, the screen 13.6 m, the front 16.6 m, the tower 31.5 m and its cross to 36 m), the bays' spacing, the windows'
+  sizes, the setbacks' plans. ASSUMED: the faces no photograph shows (the backs of the Jesuit residence and the
+  gymnasium, the library's west and stack wings and its east end as they were in 1930, the Wheeler house's service wing);
+  the chapel's frieze names other than LOYOLA and XAVIER, the Evangelists' figures (blocks in outline) and its inside;
+  Dumbach Hall's architect (Hyland in the archives, James J. Egan in the Jesuit heritage pages).
+- The scene is to be made again for these records: their ground tiers clear the generic houses that stood in for them
+  (two apartments under the Jesuit residence, the generic Dumbach Hall) and Mundelein's grounds clear the stand-ins on its
+  lawn. Still in the scene and probably later than 1950 (no year in their records; kept for a roof on the 1938 photograph,
+  or with no reason given): the twelve-storey Mertz Hall north of the gymnasium and the five-storey Quinlan Life Sciences
+  Center beside Mundelein, worth a look when the scene is made again.
