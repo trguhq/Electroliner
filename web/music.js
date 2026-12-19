@@ -28,7 +28,7 @@ window.ElMusic = (() => {
       const parts = h.p.map((str) => { const out = []; let t = 0; for (const tok of str.split(' ')) { if (!tok) continue; const q = tok.split('.'); t += parseInt(q[0], 36); out.push([t, parseInt(q[1], 36), parseInt(q[2], 36)]); } return out; });
       pieces.push({ kind: 'hymn', title: h.t, w: h.w || 1, bpm: h.bpm, verses: h.v, len: h.len, intro: h.intro, ferm: h.f || [], parts });
     }
-    for (const o of (window.ElOrch || [])) pieces.push(o);
+    for (const o of (window.ElOrch || [])) pieces.push({ kind: 'orch', title: o.t, by: o.by, w: o.w || 1, len: o.len, tracks: o.tr });
     return pieces;
   }
 
@@ -38,7 +38,7 @@ window.ElMusic = (() => {
   function perform(k, seed, nv) {
     const key = k + ':' + seed + ':' + nv; if (perfCache.has(key)) return perfCache.get(key);
     const pc = catalog()[k], r = rng(seed); let res;
-    if (pc.kind === 'hymn') res = performHymn(pc, r, nv); else res = window.ElOrchPerform ? window.ElOrchPerform(pc, r) : { ev: [], len: 0 };
+    res = pc.kind === 'hymn' ? performHymn(pc, r, nv) : performOrch(pc);
     res.ev.sort((a, b) => a.t - b.t);
     if (perfCache.size > 40) perfCache.clear();
     perfCache.set(key, res); return res;
@@ -78,6 +78,22 @@ window.ElMusic = (() => {
       at += rit(verseLen) + (last ? 1.4 : 0.9);
     }
     return { ev, len: at + 3 };
+  }
+
+  // An orchestral or other piece as its score has it (web/music_orch.js: each track's notes in hundredths of a second, with
+  // their loudness and, for the voices, their part)
+  function performOrch(pc) {
+    const ev = [];
+    for (const tr of pc.tracks) {
+      let t = 0;
+      for (const tok of tr.n.split(' ')) {
+        if (!tok) continue;
+        const q = tok.split('.'); t += parseInt(q[0], 36);
+        const vel = parseInt(q[3], 36) / 127;
+        ev.push({ t: t / 100, d: parseInt(q[1], 36) / 100, m: parseInt(q[2], 36), i: tr.i, v: 0.45 + 0.75 * vel, p: +q[4] });
+      }
+    }
+    return { ev, len: pc.len };
   }
 
   // ---- the cathedral's reverberation ----
@@ -146,6 +162,8 @@ window.ElMusic = (() => {
     organ: [[1, { ratio: 1, index: 1.1, index2: 0.7, iTau: 0.04, attack: 0.035, release: 0.07, gain: 0.15 }],
             [2, { ratio: 1, index: 0.3, attack: 0.03, release: 0.06, gain: 0.06 }]],
     pedal: [[0.5, { ratio: 1, index: 0.6, attack: 0.05, release: 0.1, gain: 0.15 }]],
+    // a soloist: one voice, a fuller vibrato
+    solo: [[1, { ratio: 1, index: 3.3, index2: 2.7, iTau: 0.2, attack: 0.1, decay: 0.5, sustain: 0.85, release: 0.15, gain: 0.34, vib: 26, vibIn: 0.3, vibRate: 5.6 }]],
     strings: [[1, { ratio: 1, index: 2.1, index2: 1.6, iTau: 0.2, attack: 0.16, release: 0.22, gain: 0.11, vib: 11, vibIn: 0.25, vibRate: 5.6, detune: -5 }],
               [1, { ratio: 1, index: 2.0, index2: 1.6, iTau: 0.2, attack: 0.2, release: 0.25, gain: 0.11, vib: 9, vibIn: 0.3, vibRate: 6.1, detune: 6 }]],
     cellos: [[1, { ratio: 1, index: 1.9, index2: 1.4, iTau: 0.2, attack: 0.14, release: 0.22, gain: 0.14, vib: 9, vibIn: 0.3, vibRate: 5.4 }],
@@ -167,13 +185,13 @@ window.ElMusic = (() => {
     const spec = INST[n.i] || INST.organ;
     const f = hz(n.m);
     for (const [mul, o] of spec) {
-      const jitter = n.i === 'choir' ? (r() - 0.5) * 0.04 : 0;
+      const jitter = n.i === 'choir' || n.i === 'strings' ? (r() - 0.5) * 0.04 : 0;
       fm(ctx, dest, f * mul, at + Math.max(0, jitter), n.d, n.v === 1 ? o : Object.assign({}, o, { gain: o.gain * n.v }));
     }
     if (n.i === 'organ' && n.p === 3) for (const [mul, o] of INST.pedal) fm(ctx, dest, f * mul, at, n.d, Object.assign({}, o, { gain: o.gain * n.v }));
     // the ring of trained voices: a carrier on the harmonic nearest the third formant, swung by the note itself (as
     // Chowning made FM sing), so that there is something there for the vowel's third formant to shape
-    if (n.i === 'choir') {
+    if (n.i === 'choir' || n.i === 'solo') {
       const h = Math.max(2, Math.round((n.p >= 2 ? 2600 : 2850) / f));
       fm(ctx, dest, f * h, at, n.d, { ratio: 1 / h, index: 1.2, attack: 0.14, decay: 0.5, sustain: 0.8, release: 0.17, gain: 0.05 * n.v, vib: 16, vibIn: 0.45, vibRate: 5.5 });
     }
@@ -306,7 +324,7 @@ window.ElMusic = (() => {
             while (lo < hi) { const m = (lo + hi) >> 1; if (p0 + ev[m].t <= from) lo = m + 1; else hi = m; }
             for (let k = lo; k < ev.length && p0 + ev[k].t <= to; k++) {
               const n = ev[k];
-              const dest = n.i === 'choir' ? vowels[n.p >= 2 ? 1 : 0] : musIn;
+              const dest = n.i === 'choir' || n.i === 'solo' ? vowels[n.p >= 2 ? 1 : 0] : musIn;
               play(ctx, dest, n, base + p0 + n.t, rr);
             }
           }
