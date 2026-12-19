@@ -7528,7 +7528,6 @@ osm_way,lat,lon,year_built,assessor_class,type,levels,area_m2,confidence,status,
 -22888,41.978867,-87.657103,,,flat,2,145,1,"stand-in: roofed ground on the 1938 air photograph, nothing of 1950 standing",air-photo+invented
 -22887,41.978866,-87.657200,,,house,2,94,1,"stand-in: roofed ground on the 1938 air photograph, nothing of 1950 standing",air-photo+invented
 -22886,41.978865,-87.657297,,,house,2,94,1,"stand-in: roofed ground on the 1938 air photograph, nothing of 1950 standing",air-photo+invented
--22885,41.978945,-87.654893,,,house,2,119,1,"stand-in: roofed ground on the 1938 air photograph, nothing of 1950 standing",air-photo+invented
 -22884,41.979179,-87.655825,,,apartment,3,226,1,"stand-in: roofed ground on the 1938 air photograph, nothing of 1950 standing",air-photo+invented
 -22883,41.979523,-87.660815,,,house,1,74,1,"stand-in: roofed ground on the 1938 air photograph, nothing of 1950 standing",air-photo+invented
 -22882,41.978863,-87.660587,,,garage,1,45,1,"stand-in: roofed ground on the 1938 air photograph, nothing of 1950 standing",air-photo+invented
@@ -18610,14 +18609,9 @@ osm_way,lat,lon,year_built,assessor_class,type,levels,area_m2,confidence,status,
 -11624,41.982170,-87.655446,,,store,2,192,1,"stand-in: roofed ground on the 1938 air photograph, nothing of 1950 standing",air-photo+invented
 -11623,41.981674,-87.655409,,,store,2,161,1,"stand-in: roofed ground on the 1938 air photograph, nothing of 1950 standing",air-photo+invented
 -11622,41.981601,-87.655419,,,store,2,177,1,"stand-in: roofed ground on the 1938 air photograph, nothing of 1950 standing",air-photo+invented
--11621,41.979871,-87.654783,,,store,1,205,1,"stand-in: roofed ground on the 1938 air photograph, nothing of 1950 standing",air-photo+invented
--11620,41.979787,-87.654781,,,store,1,208,1,"stand-in: roofed ground on the 1938 air photograph, nothing of 1950 standing",air-photo+invented
--11619,41.979709,-87.654754,,,store,1,237,1,"stand-in: roofed ground on the 1938 air photograph, nothing of 1950 standing",air-photo+invented
--11617,41.979359,-87.654758,,,store,1,221,1,"stand-in: roofed ground on the 1938 air photograph, nothing of 1950 standing",air-photo+invented
 -11616,41.979652,-87.655393,,,store,1,206,1,"stand-in: roofed ground on the 1938 air photograph, nothing of 1950 standing",air-photo+invented
 -11615,41.979578,-87.655404,,,store,1,221,1,"stand-in: roofed ground on the 1938 air photograph, nothing of 1950 standing",air-photo+invented
 -11614,41.979503,-87.655402,,,store,1,221,1,"stand-in: roofed ground on the 1938 air photograph, nothing of 1950 standing",air-photo+invented
--11613,41.978848,-87.654758,,,store,1,206,1,"stand-in: roofed ground on the 1938 air photograph, nothing of 1950 standing",air-photo+invented
 -11612,41.979062,-87.655379,,,store,1,208,1,"stand-in: roofed ground on the 1938 air photograph, nothing of 1950 standing",air-photo+invented
 -11611,41.978989,-87.655401,,,store,1,236,1,"stand-in: roofed ground on the 1938 air photograph, nothing of 1950 standing",air-photo+invented
 -11610,41.978845,-87.655397,,,store,1,236,1,"stand-in: roofed ground on the 1938 air photograph, nothing of 1950 standing",air-photo+invented
@@ -18634,8 +18628,6 @@ osm_way,lat,lon,year_built,assessor_class,type,levels,area_m2,confidence,status,
 -11599,41.980921,-87.655401,,,store,3,178,1,"stand-in: roofed ground on the 1938 air photograph, nothing of 1950 standing",air-photo+invented
 -11598,41.980843,-87.655387,,,store,3,163,1,"stand-in: roofed ground on the 1938 air photograph, nothing of 1950 standing",air-photo+invented
 -11597,41.980767,-87.655397,,,store,3,178,1,"stand-in: roofed ground on the 1938 air photograph, nothing of 1950 standing",air-photo+invented
--11596,41.980543,-87.654824,,,store,3,178,1,"stand-in: roofed ground on the 1938 air photograph, nothing of 1950 standing",air-photo+invented
--11595,41.980470,-87.654810,,,store,2,192,1,"stand-in: roofed ground on the 1938 air photograph, nothing of 1950 standing",air-photo+invented
 -11594,41.980683,-87.655395,,,store,2,178,1,"stand-in: roofed ground on the 1938 air photograph, nothing of 1950 standing",air-photo+invented
 -11593,41.980609,-87.655406,,,store,3,190,1,"stand-in: roofed ground on the 1938 air photograph, nothing of 1950 standing",air-photo+invented
 -11592,41.980463,-87.655390,,,store,2,178,1,"stand-in: roofed ground on the 1938 air photograph, nothing of 1950 standing",air-photo+invented
@@ -30168,6 +30160,7 @@ osm_way,lat,lon,year_built,assessor_class,type,levels,area_m2,confidence,status,
 124865497,41.880437,-87.629803,1979,591,store,1,2141,0,dropped: built 1979,
 124873919,41.885358,-87.627389,1919,527,store,6,2845,3,kept,record+outline-today+record-type
 124873921,41.886601,-87.634232,1927,591,store,12,1385,3,kept,record+outline-today+record-type
+124873922,41.876472,-87.624760,1896,591,store,12,1396,3,kept,record+outline-today+record-type
 124873923,41.885428,-87.632989,1976,591,store,12,2916,0,dropped: built 1976,
 124873925,41.882313,-87.634362,1982,591,store,12,2417,0,dropped: built 1982,
 124873928,41.884947,-87.629276,1924,527,store,7,613,3,kept,record+outline-today+record-type
@@ -30365,6 +30358,7 @@ osm_way,lat,lon,year_built,assessor_class,type,levels,area_m2,confidence,status,
 147476136,41.882419,-87.625786,1939,591,store,6,691,3,kept,record+outline-today+record-type
 147476140,41.882539,-87.625787,1929,591,store,7,635,3,kept,record+outline-today+record-type
 147476141,41.885023,-87.637351,1916,591,store,6,303,3,kept,record+outline-today+record-type
+147476145,41.882691,-87.625791,1888,591,store,5,1076,3,kept,record+air-photo+outline-today+record-type
 147476151,41.884769,-87.637381,1967,591,store,12,865,0,dropped: built 1967,
 147476152,41.881701,-87.624975,1910,748A,industrial,12,1221,3,kept,record+air-photo+outline-today+record-type
 147476156,41.881886,-87.625218,1910,748A,store,12,347,3,kept,record+outline-today+record-type
@@ -55584,7 +55578,9 @@ osm_way,lat,lon,year_built,assessor_class,type,levels,area_m2,confidence,status,
 210381708,41.969198,-87.659187,1917,212,flat,1,150,4,kept,record+outline-today+record-type
 210381709,41.969201,-87.659441,1917,212,flat,3,320,4,kept,record+outline-today+record-type
 210381710,41.967008,-87.659317,,EX,civic,1,685,2,kept,district+outline-today+record-type
+210381712,41.970021,-87.660360,1914,211,flat,4,307,4,kept,record+air-photo+outline-today+record-type
 210381713,41.972848,-87.660619,1908,211,flat,3,142,4,kept,record+air-photo+outline-today+record-type
+210381714,41.970027,-87.660538,1914,211,flat,2,175,4,kept,record+air-photo+outline-today+record-type
 210381715,41.973428,-87.660585,1904,211,flat,2,111,4,kept,record+air-photo+outline-today+record-type
 210381716,41.965525,-87.660701,1920,318,apartment,2,492,3,kept,record+air-photo+outline-today+record-type
 210381717,41.973426,-87.660699,1905,211,flat,2,127,4,kept,record+air-photo+outline-today+record-type
@@ -55977,6 +55973,7 @@ osm_way,lat,lon,year_built,assessor_class,type,levels,area_m2,confidence,status,
 210382270,41.968803,-87.656436,1950,517,store,1,248,3,kept,record+outline-today+record-type
 210382271,41.969626,-87.650210,,EX,civic,3,1700,0,"dropped: no year, not on the 1938 air photograph",
 210382272,41.969249,-87.656533,1889,299,apartment,3,979,3,kept,record+air-photo+outline-today+record-type
+210382274,41.969288,-87.660065,1913,592,store,2,1307,3,kept,record+outline-today+record-type
 210382275,41.969666,-87.655257,1987,531,store,1,1851,0,dropped: built 1987,
 210382276,41.969352,-87.653992,,EX,civic,12,1550,2,kept,district+outline-today+record-type
 210382277,41.969223,-87.657432,,299,apartment,3,400,1,"stand-in: built 2006 by the record, but a roof of this outline is on the 1938 air photograph",air-photo+outline-today+invented
@@ -55986,6 +55983,8 @@ osm_way,lat,lon,year_built,assessor_class,type,levels,area_m2,confidence,status,
 210382285,41.969646,-87.657346,1898,299,apartment,3,146,3,kept,record+air-photo+outline-today+record-type
 210382286,41.969705,-87.657330,1898,211,flat,3,140,4,kept,record+air-photo+outline-today+record-type
 210382287,41.969871,-87.659134,1908,592,store,5,1720,3,kept,record+air-photo+outline-today+record-type
+210382288,41.969726,-87.660843,1898,211,flat,2,108,4,kept,record+outline-today+record-type
+210382289,41.969858,-87.660245,,517,apartment,3,701,1,"stand-in: North Side lot rebuilt in 1956, a building of the period in its place",district+assumed+outline-today+invented
 210382290,41.969787,-87.657331,1898,299,apartment,3,130,3,kept,record+air-photo+outline-today+record-type
 210382291,41.969942,-87.656669,1908,299,apartment,3,358,3,kept,record+air-photo+outline-today+record-type
 210382292,41.969949,-87.655279,1927,397,apartment,6,593,3,kept,record+air-photo+outline-today+record-type
@@ -55993,6 +55992,7 @@ osm_way,lat,lon,year_built,assessor_class,type,levels,area_m2,confidence,status,
 210382294,41.969965,-87.655850,,EX,civic,2,299,1,kept,district+outline-today+record-type
 210382295,41.969869,-87.657330,1898,211,flat,3,143,4,kept,record+air-photo+outline-today+record-type
 210382296,41.969961,-87.657254,,299,apartment,3,186,1,"stand-in: built 2005 by the record, but a roof of this outline is on the 1938 air photograph",air-photo+outline-today+invented
+210382297,41.970026,-87.660086,1935,599,store,4,864,3,kept,record+outline-today+record-type
 210382298,41.970072,-87.657330,2005,299,apartment,3,290,0,dropped: built 2005,
 210382299,41.970050,-87.656615,1909,211,flat,3,147,3,kept,record+air-photo+outline-today+record-type
 210382300,41.970045,-87.657983,1901,211,flat,3,154,4,kept,record+air-photo+outline-today+record-type
@@ -56531,6 +56531,7 @@ osm_way,lat,lon,year_built,assessor_class,type,levels,area_m2,confidence,status,
 210383144,41.972310,-87.660605,1904,205,garage,1,39,4,kept,record+air-photo+outline-today+record-type
 210383145,41.959120,-87.655630,1914,206,garage,1,38,4,kept,record+air-photo+outline-today+record-type
 210383146,41.967796,-87.653911,1903,206,house,2,57,4,kept,record+air-photo+outline-today+record-type
+210383147,41.969837,-87.660709,1898,211,garage,1,32,4,kept,record+outline-today+record-type
 210383150,41.967692,-87.653823,2002,211,garage,1,46,0,dropped: built 2002,
 210383151,41.971176,-87.653478,1903,206,garage,1,35,4,kept,record+air-photo+outline-today+record-type
 210383152,41.968242,-87.655618,1906,299,apartment,3,75,3,kept,record+air-photo+outline-today+record-type
@@ -56551,6 +56552,7 @@ osm_way,lat,lon,year_built,assessor_class,type,levels,area_m2,confidence,status,
 210383171,41.972844,-87.656942,1884,211,garage,1,47,4,kept,record+air-photo+outline-today+record-type
 210383173,41.967991,-87.655614,1903,211,garage,1,36,4,kept,record+air-photo+outline-today+record-type
 210383174,41.962905,-87.659962,,295,house,2,55,1,"stand-in: built 2002 by the record, but a roof of this outline is on the 1938 air photograph",air-photo+outline-today+invented
+210383175,41.969793,-87.660901,1898,211,garage,1,35,4,kept,record+outline-today+record-type
 210383176,41.966114,-87.660417,1920,299,apartment,3,93,3,kept,record+air-photo+outline-today+record-type
 210383177,41.967804,-87.653756,1903,211,garage,1,35,4,kept,record+air-photo+outline-today+record-type
 210383178,41.972471,-87.660603,1904,205,garage,1,49,4,kept,record+air-photo+outline-today+record-type
@@ -56692,6 +56694,7 @@ osm_way,lat,lon,year_built,assessor_class,type,levels,area_m2,confidence,status,
 210383346,41.968389,-87.656845,1898,211,garage,1,50,4,kept,record+air-photo+outline-today+record-type
 210383347,41.957155,-87.656707,1999,299,apartment,3,158,0,dropped: built 1999,
 210383348,41.960113,-87.655670,1911,299,apartment,3,83,3,kept,record+air-photo+outline-today+record-type
+210383351,41.969839,-87.660809,1898,202,house,2,61,4,kept,record+outline-today+record-type
 210383353,41.959631,-87.650568,,241,garage,1,44,0,"dropped: no year, not on the 1938 air photograph",
 210383354,41.968792,-87.653082,,211,flat,2,93,1,"stand-in: built 1993 by the record, but a roof of this outline is on the 1938 air photograph",air-photo+outline-today+invented
 210383355,41.963146,-87.651031,1919,299,garage,1,73,4,kept,record+air-photo+outline-today+record-type
@@ -56741,7 +56744,6 @@ osm_way,lat,lon,year_built,assessor_class,type,levels,area_m2,confidence,status,
 210390905,41.985167,-87.654455,,EX,civic,2,95,2,kept,district+outline-today+record-type
 210390906,41.985821,-87.655648,1952,991,apartment,12,1056,3,kept,record+outline-today+record-type
 210390907,41.986033,-87.654768,1963,299,apartment,12,4420,0,dropped: built 1963,
-210390908,41.986658,-87.654388,1966,299,apartment,12,747,0,dropped: built 1966,
 210390909,41.980359,-87.656173,1965,391,apartment,4,1239,0,dropped: built 1965,
 210390910,41.985715,-87.656401,,391,apartment,4,1113,1,"stand-in: built 1969 by the record, but a roof of this outline is on the 1938 air photograph",air-photo+outline-today+invented
 210390911,41.973519,-87.655829,1907,517,store,1,752,3,kept,record+air-photo+outline-today+record-type
@@ -57099,7 +57101,6 @@ osm_way,lat,lon,year_built,assessor_class,type,levels,area_m2,confidence,status,
 210391878,41.981395,-87.658326,1906,299,apartment,3,354,3,kept,record+air-photo+outline-today+record-type
 210391879,41.981271,-87.660948,1899,205,house,2,136,4,kept,record+air-photo+outline-today+record-type
 210391880,41.981405,-87.656259,1909,299,apartment,3,443,3,kept,record+outline-today+record-type
-210391883,41.981064,-87.654650,1975,299,apartment,2,3884,0,dropped: built 1975,
 210391887,41.981325,-87.659558,1934,212,flat,2,333,4,kept,record+air-photo+outline-today+record-type
 210391892,41.981435,-87.660398,1905,597,store,4,884,3,kept,record+air-photo+outline-today+record-type
 210391893,41.981397,-87.659460,1938,212,flat,2,380,4,kept,record+outline-today+record-type
@@ -57112,7 +57113,6 @@ osm_way,lat,lon,year_built,assessor_class,type,levels,area_m2,confidence,status,
 210391900,41.981693,-87.656263,1908,299,apartment,3,396,3,kept,record+air-photo+outline-today+record-type
 210391901,41.981659,-87.660335,1908,318,apartment,3,539,3,kept,record+air-photo+outline-today+record-type
 210391902,41.981639,-87.660951,1908,211,flat,2,218,3,kept,record+air-photo+outline-today+record-type
-210391903,41.981670,-87.654552,1969,299,apartment,2,3007,0,dropped: built 1969,
 210391904,41.981652,-87.659683,1909,212,flat,2,276,4,kept,record+air-photo+outline-today+record-type
 210391905,41.981980,-87.659575,,299,apartment,3,689,1,"stand-in: built 2003 by the record, but a roof of this outline is on the 1938 air photograph",air-photo+outline-today+invented
 210391906,41.982088,-87.657611,,213,house,3,1575,2,"kept: no year, a roof of this outline is on the 1938 air photograph",air-photo+outline-today+record-type
@@ -61125,6 +61125,7 @@ osm_way,lat,lon,year_built,assessor_class,type,levels,area_m2,confidence,status,
 210679340,41.903977,-87.634753,1873,299,apartment,4,139,3,kept,record+outline-today+record-type
 210679344,41.904165,-87.631077,2019,391,apartment,4,1218,0,dropped: built 2019,
 210679348,41.904060,-87.637351,,590,store,2,235,2,kept,district+outline-today+record-type
+210679351,41.904538,-87.638167,2004,295,house,2,726,0,dropped: built 2004,
 210679363,41.904059,-87.634788,1880,212,flat,3,292,4,kept,record+outline-today+record-type
 210679371,41.904202,-87.634754,1881,212,flat,3,132,4,kept,record+outline-today+record-type
 210679372,41.899106,-87.632200,1890,210,house,2,97,4,kept,record+air-photo+outline-today+record-type
@@ -61146,12 +61147,10 @@ osm_way,lat,lon,year_built,assessor_class,type,levels,area_m2,confidence,status,
 210679408,41.905210,-87.632391,1932,299,apartment,3,2358,3,kept,record+outline-today+record-type
 210679419,41.904877,-87.638764,1996,531,store,3,347,0,dropped: built 1996,
 210679421,41.905073,-87.634888,1876,212,flat,3,224,4,kept,record+outline-today+record-type
-210679425,41.904903,-87.637373,,EX,civic,2,250,0,"dropped: no year, not on the 1938 air photograph",
 210679428,41.905173,-87.634860,1907,212,flat,2,392,4,kept,record+outline-today+record-type
 210679437,41.905266,-87.634835,1885,212,flat,3,123,4,kept,record+outline-today+record-type
 210679440,41.905331,-87.634806,1878,212,flat,3,153,4,kept,record+outline-today+record-type
 210679443,41.905325,-87.633486,2004,597,store,12,2627,0,dropped: built 2004,
-210679447,41.905092,-87.637385,2005,278,house,2,237,0,dropped: built 2005,
 210679449,41.905398,-87.634854,1993,212,flat,3,250,0,dropped: built 1993,
 210679450,41.905488,-87.633270,1885,210,house,2,100,4,kept,record+air-photo+outline-today+record-type
 210679453,41.905484,-87.634803,1876,318,apartment,4,181,3,kept,record+outline-today+record-type
@@ -61411,7 +61410,6 @@ osm_way,lat,lon,year_built,assessor_class,type,levels,area_m2,confidence,status,
 210679831,41.895840,-87.636591,1908,591,store,6,1482,3,kept,record+outline-today+record-type
 210679832,41.893763,-87.636491,1897,299,apartment,3,775,3,kept,record+outline-today+record-type
 210679834,41.891801,-87.636364,1964,318,apartment,6,457,0,dropped: built 1964,
-210679838,41.905538,-87.637389,1996,278,house,2,111,0,dropped: built 1996,
 210679839,41.892855,-87.636509,1888,591,store,7,692,3,kept,record+air-photo+outline-today+record-type
 210679842,41.906419,-87.631327,1979,295,house,2,71,0,dropped: built 1979,
 210679843,41.906818,-87.637418,2005,299,apartment,3,123,0,dropped: built 2005,
@@ -61419,10 +61417,8 @@ osm_way,lat,lon,year_built,assessor_class,type,levels,area_m2,confidence,status,
 210679846,41.906844,-87.637505,1929,211,flat,2,100,4,kept,record+outline-today+record-type
 210679848,41.896848,-87.636817,1888,212,flat,2,451,4,kept,record+outline-today+record-type
 210679849,41.906459,-87.637513,2005,EX,civic,2,114,0,dropped: built 2005,
-210679850,41.905529,-87.637478,1996,278,house,2,92,0,dropped: built 1996,
 210679851,41.906879,-87.637654,2002,299,apartment,3,305,0,dropped: built 2002,
 210679852,41.905834,-87.637393,1997,278,house,2,112,0,dropped: built 1997,
-210679853,41.905526,-87.637574,1996,278,house,2,108,0,dropped: built 1996,
 210679855,41.905825,-87.637495,1996,278,house,2,108,0,dropped: built 1996,
 210679857,41.906474,-87.637635,2005,EX,civic,2,108,0,dropped: built 2005,
 210679863,41.896268,-87.630314,1987,391,apartment,3,2465,0,dropped: built 1987,
@@ -61435,13 +61431,16 @@ osm_way,lat,lon,year_built,assessor_class,type,levels,area_m2,confidence,status,
 210679875,41.906466,-87.637912,1996,278,house,2,106,0,dropped: built 1996,
 210679876,41.905823,-87.637870,1996,278,house,2,91,0,dropped: built 1996,
 210679878,41.906474,-87.638010,1996,278,house,2,110,0,dropped: built 1996,
+210679879,41.905517,-87.638050,1996,278,house,2,97,0,dropped: built 1996,
 210679880,41.905822,-87.637965,1997,278,house,2,105,0,dropped: built 1997,
 210679883,41.906466,-87.638099,1996,278,house,2,95,0,dropped: built 1996,
+210679885,41.905515,-87.638146,1996,278,house,2,103,0,dropped: built 1996,
 210679890,41.905811,-87.638067,1996,278,house,2,110,0,dropped: built 1996,
 210679892,41.896232,-87.637584,1915,591,store,6,1193,3,kept,record+outline-today+record-type
 210679893,41.900364,-87.637754,1893,318,apartment,3,227,3,kept,record+outline-today+record-type
 210679894,41.905818,-87.638156,1996,278,house,2,97,0,dropped: built 1996,
 210679896,41.906467,-87.638203,1996,278,house,2,110,0,dropped: built 1996,
+210679897,41.905522,-87.638247,1996,278,house,2,109,0,dropped: built 1996,
 210679898,41.904041,-87.637890,,,apartment,7,1303,2,kept,district+outline-today
 210679899,41.905812,-87.638251,1996,278,house,2,106,0,dropped: built 1996,
 210679901,41.906469,-87.638295,1997,278,house,2,113,0,dropped: built 1997,
@@ -61806,13 +61805,13 @@ osm_way,lat,lon,year_built,assessor_class,type,levels,area_m2,confidence,status,
 210680558,41.907087,-87.636811,1884,211,flat,3,279,3,kept,record+outline-today+record-type
 210680559,41.898530,-87.633123,,EX,civic,2,226,2,kept,district+outline-today+record-type
 210680561,41.897687,-87.633423,,EX,civic,2,1689,0,"dropped: no year, not on the 1938 air photograph",
+210680562,41.904551,-87.637790,,100,industrial,1,955,1,kept,district+outline-today+record-type
 210680568,41.892748,-87.633602,1879,592,garage,1,44,4,kept,record+outline-today+record-type
 210680569,41.906318,-87.633702,1888,209,house,2,60,4,kept,record+outline-today+record-type
 210680572,41.906203,-87.637635,,100,garage,1,39,2,kept,district+outline-today+record-type
 210680575,41.893451,-87.637546,1881,212,flat,3,132,4,kept,record+air-photo+outline-today+record-type
 210680576,41.906085,-87.637511,,100,garage,1,39,2,kept,district+outline-today+record-type
 210680577,41.901773,-87.637812,1887,299,garage,1,40,4,kept,record+outline-today+record-type
-210680578,41.905318,-87.637385,1996,278,garage,1,38,0,dropped: built 1996,
 210680579,41.906082,-87.637702,1996,278,garage,1,39,0,dropped: built 1996,
 210680581,41.907001,-87.637501,1929,211,garage,1,49,4,kept,record+air-photo+outline-today+record-type
 210680582,41.907102,-87.637690,,201,garage,1,38,2,kept,district+outline-today+record-type
@@ -61827,7 +61826,6 @@ osm_way,lat,lon,year_built,assessor_class,type,levels,area_m2,confidence,status,
 210680609,41.906150,-87.631701,1965,295,garage,1,25,0,dropped: built 1965,
 210680610,41.906084,-87.637608,,100,garage,1,38,2,kept,district+outline-today+record-type
 210680616,41.904288,-87.636876,,EX,civic,2,55,0,"dropped: no year, not on the 1938 air photograph",
-210680617,41.905317,-87.637483,1996,278,garage,1,38,0,dropped: built 1996,
 210680621,41.898439,-87.632120,1886,209,house,2,56,4,kept,record+outline-today+record-type
 210680622,41.906195,-87.638188,,100,garage,1,39,2,"kept: no year, a roof of this outline is on the 1938 air photograph",air-photo+outline-today+record-type
 210680624,41.906041,-87.637414,1996,278,garage,1,39,0,dropped: built 1996,
@@ -65251,8 +65249,6 @@ osm_way,lat,lon,year_built,assessor_class,type,levels,area_m2,confidence,status,
 211064232,41.892305,-87.615214,,,apartment,3,3657,2,kept,district+outline-today
 211307364,42.030322,-87.678015,1987,517,store,1,1452,0,dropped: built 1987,
 211325513,41.977025,-87.654346,2010,530,store,2,7387,0,dropped: built 2010,
-211424761,41.986220,-87.652958,,,civic,1,404,0,"dropped: no year, not on the 1938 air photograph",
-211426693,41.980175,-87.654615,1974,299,apartment,12,601,0,dropped: built 1974,
 211450613,41.884686,-87.621524,,,house,2,69,0,"dropped: in Grant Park or the Illinois Central yard, no year (park buildings of 1950 are modelled by hand)",
 211797342,42.020099,-87.714321,,,industrial,1,3104,0,"dropped: no year, not on the 1938 air photograph",
 211797343,42.020051,-87.718135,,,industrial,1,577,0,"dropped: no year, not on the 1938 air photograph",
@@ -67520,6 +67516,7 @@ osm_way,lat,lon,year_built,assessor_class,type,levels,area_m2,confidence,status,
 435220610,42.029128,-87.682562,1921,211,flat,3,828,3,kept,record+air-photo+outline-today+record-type
 435220611,42.029137,-87.682928,1921,315,apartment,3,717,3,kept,record+air-photo+outline-today+record-type
 435489674,43.030253,-87.911403,1855,EX,civic,2,580,3,kept,record+outline-today+record-type
+435677610,42.581321,-87.837277,,,store,1,5466,1,"kept, undated: district urban by 1920",district+outline-today
 435759467,42.885055,-87.909815,,,store,1,9081,0,dropped: not on the 1951 air photograph,
 435890955,42.882548,-87.909530,,,industrial,1,985,0,dropped: not on the 1951 air photograph,
 435929299,42.885104,-87.911732,,,store,1,397,0,dropped: not on the 1951 air photograph,
@@ -126664,6 +126661,7 @@ osm_way,lat,lon,year_built,assessor_class,type,levels,area_m2,confidence,status,
 676364537,42.590692,-87.843947,1926,203,garage,1,34,4,kept,record+outline-today+record-type
 676364538,42.590760,-87.842463,1924,203,house,2,65,4,kept,record+outline-today+record-type
 676364539,42.590404,-87.839749,1927,203,garage,1,46,4,kept,record+outline-today+record-type
+676364540,42.589556,-87.841201,,,industrial,1,19035,0,dropped: in the grounds of a landmark (on the air photograph its lawns),
 676364542,42.593704,-87.842813,1921,203,garage,1,42,4,kept,record+outline-today+record-type
 676364543,42.590456,-87.843502,1924,211,flat,2,131,4,kept,record+outline-today+record-type
 676364544,42.592428,-87.840035,1908,211,flat,2,59,4,kept,record+outline-today+record-type
@@ -134515,6 +134513,7 @@ osm_way,lat,lon,year_built,assessor_class,type,levels,area_m2,confidence,status,
 676572364,42.587220,-87.836475,1908,211,flat,2,110,4,kept,record+outline-today+record-type
 676572367,42.584817,-87.837627,1893,211,flat,2,87,4,kept,record+outline-today+record-type
 676573999,42.580465,-87.836368,1920,203,house,2,135,4,kept,record+outline-today+record-type
+676574000,42.582101,-87.837346,1902,203,house,2,70,4,kept,record+outline-today+record-type
 676574001,42.577052,-87.836363,1989,203,house,1,412,0,dropped: built 1989,
 676574002,42.577447,-87.835975,1915,203,house,2,737,3,kept,record+outline-today+record-type
 676574003,42.576975,-87.841219,1917,203,garage,1,28,4,kept,record+outline-today+record-type
@@ -139655,7 +139654,6 @@ osm_way,lat,lon,year_built,assessor_class,type,levels,area_m2,confidence,status,
 1006031002,41.884961,-87.650289,,,apartment,4,2649,2,kept,district+outline-today
 1006040739,41.893782,-87.630491,,529,store,2,451,1,"stand-in: built 2022 by the record, but a roof of this outline is on the 1938 air photograph",air-photo+outline-today+invented
 1007421415,41.987705,-87.654625,1955,299,apartment,3,418,0,dropped: built 1955,
-1007421428,41.987262,-87.654341,,,garage,1,37,0,"dropped: no year, not on the 1938 air photograph",
 1007423270,41.871199,-87.634064,1983,597,store,3,150,0,dropped: built 1983,
 1007472246,41.974350,-87.675254,,278,flat,3,154,1,"stand-in: North Side lot rebuilt in 2013, a building of the period in its place",district+assumed+outline-today+invented
 1007472247,41.974277,-87.675534,2011,278,garage,1,49,0,dropped: built 2011,

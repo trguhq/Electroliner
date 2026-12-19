@@ -3488,7 +3488,7 @@ Kenilworth: 2.7 km beyond the CTA's end of the line (`tools/build_line.py`, "nor
 - The timetable is fetched again, up to three times, when the first fetch fails; if it never comes, the list's first entry
   says so (free runs only) instead of showing an empty list.
 
-## The free camera, and the route at the top of the menu (not yet published)
+## The free camera, and the route at the top of the menu (0.2.48)
 
 - A fourth choice beside the three trains, the Free camera (web/camera.svg): no train of the player's. It starts over the
   track 45 m short of any station of either route, 10 m up, looking along the line the way it runs north with the
@@ -3507,7 +3507,7 @@ Kenilworth: 2.7 km beyond the CTA's end of the line (`tools/build_line.py`, "nor
   lists the routes the train chosen can run on: the free camera either; the Electroliner and the steel coaches the
   Skokie Valley; the CTA Evanston Express the Shore Line. Choosing the other route starts the simulator afresh on it.
 
-## The Pittsfield and Carbide and Carbon Buildings (not yet published)
+## The Pittsfield and Carbide and Carbon Buildings (0.2.48)
 
 Two towers of the Loop's north-east quarter, until now stacks of boxes, are modelled as they stood in June 1950 by
 `src/loop_towers.cpp` (`loop_towers_model`; the kinds `pittsfield` and `carbide` in `tools/build_skyline.py`). Their
@@ -3615,7 +3615,7 @@ other towers are by their records (the old record's top was too).
   back when the main line's scene is built again: 17-25 N. Wabash Avenue (way 147476145, the Wabash Jewelers Mall, five
   storeys, the Pittsfield's southern neighbour), left out until now because the old record's ground overlapped it.
 
-## The Granada and Uptown Theatres (not yet published)
+## The Granada and Uptown Theatres (0.2.48)
 
 Two movie palaces near the line, until now stacks of boxes, are modelled as they stood in June 1950 by `src/theatres.cpp`
 (`MODEL_GRANADA`, `MODEL_UPTOWN_THEATRE`), each drawn whole within the near skyline's 4.5 km and as its masses beyond
@@ -3725,7 +3725,7 @@ centres, with `"model"` blocks (the street grid 1.6 and 0.8 degrees off the fram
   tiers' boxes, which did not follow the theatre's plan, had cleared them. The Uptown's main ground tier stops 0.3 m short of
   its east wall and the Grande Lobby's 0.6 m short of its north wall, where those buildings share its walls.
 
-## The Merchandise Mart and the Auditorium Building (not yet published)
+## The Merchandise Mart and the Auditorium Building (0.2.48)
 
 Two landmarks of the Loop's ends modelled as they stood in June 1950 by `src/mart.cpp` (`mart_auditorium_model`, for the
 model kinds `mart` and `auditorium`): their records (`data/prominent.json`, `data/grantpark.json`) now say `"model"`, and
@@ -3842,7 +3842,7 @@ to and far off: the Merchandise Mart 45,800 and 870, the Auditorium Building 22,
   floor, a transfer bridge at the south end to North Water terminal's platform (closed 1 August 1949, still standing in
   1950). Not changed here (src/sim.cpp places it).
 
-## The Edgewater Beach Hotel and Nash Motors' Kenosha plant (not yet published)
+## The Edgewater Beach Hotel and Nash Motors' Kenosha plant (0.2.48)
 
 Both are modelled as they stood in June 1950 by `src/edgewater_nash.cpp`. **Nash Motors' main plant, Kenosha** (`nash`,
 model kind `nash`; its record in `data/prominent_wis.json` has its `"model"`, its `"grounds"` and tiers for the blocks of
@@ -3965,7 +3965,7 @@ its lawns): triangles close to 38,900, far off 1,600. Its beach and the lake in 
     Today's roads, paths, buildings, trees, lots and fields on the fill go too (next section). The previews were rendered
     with the photo survey's stand-ins hidden.
 
-## The lake shore of June 1950 at Edgewater (not yet published)
+## The lake shore of June 1950 at Edgewater (0.2.48)
 
 From Hollywood Avenue to the fill at Foster Avenue (about a mile) the lake's edge of today is the fill for Lake Shore Drive's
 extension north of Foster, made after June 1950; in 1950 the lake came up to a beach in front of the Edgewater Beach Hotel,
@@ -4010,7 +4010,7 @@ its Apartments and the houses north of them. The world now lays that shore inste
   piece of Bryn Mawr Avenue east of Sheridan Road shows on the sand), and trees in the blend at Hollywood Avenue stand on
   today's ground there.
 
-## Oscar Mayer & Co.'s packing plant (not yet published)
+## Oscar Mayer & Co.'s packing plant (0.2.48)
 
 Oscar Mayer & Co.'s Chicago plant at 1241-1263 N. Sedgwick Street, beside the North Side 'L' a block north of the closed
 Division station, is modelled as it stood in June 1950 by `src/oscar_mayer.cpp` (`oscar_mayer_model`, kind `oscar_mayer`).
@@ -4089,7 +4089,7 @@ chimneys and the windows two storeys to a pane).
   the scene. Scott Street between Sedgwick Street and the 'L' is not among the scene's streets (it is a private drive today),
   so the plant's south front faces open ground.
 
-## The Marshall Field Garden Apartments (not yet published)
+## The Marshall Field Garden Apartments (0.2.48)
 
 The Marshall Field Garden Apartments (1928-29), 150 m west of the 'L' south of Sedgwick station, were a stack of four boxes. They
 are now modelled as they stood in June 1950 by `src/field_gardens.cpp`: the record's `model` block (`kind` `field_gardens`,
@@ -4180,7 +4180,7 @@ Apartments from 1942.
   - The pierced walls on the Hudson courts only.
   - The trees: some 45, 11-14.5 m tall after twenty years, in leaf whatever the date (the landmark is built once).
 
-## The Bryn Mawr and Belle Shore Apartment Hotels (not yet published)
+## The Bryn Mawr and Belle Shore Apartment Hotels (0.2.48)
 
 The pair of apartment hotels that face each other across Bryn Mawr Avenue a block east of the 'L''s Bryn Mawr station, until now
 boxes, are modelled as they stood in June 1950 by `src/bryn_mawr.cpp` (MODEL_BRYN_MAWR, MODEL_BELLE_SHORE; the records'
