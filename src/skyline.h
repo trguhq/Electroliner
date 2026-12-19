@@ -3,7 +3,7 @@
 // data/skyline.json).
 #pragma once
 #include "gfx.h"
-enum { TIER_BOX, TIER_OCTAGON, TIER_CYLINDER, TIER_PYRAMID, TIER_SPIRE, TIER_DOME, TIER_BALLPARK, TIER_DEPOT, TIER_TERMINAL, TIER_GASHOLDER, TIER_WATERTOWER, TIER_CHURCH };     // ballpark: Wrigley Field, src/wrigley.cpp; depot: a North Shore Line station building, src/depot.cpp; terminal: its Milwaukee head house, the same; gasholder: src/gasholder.cpp
+enum { TIER_BOX, TIER_OCTAGON, TIER_CYLINDER, TIER_PYRAMID, TIER_SPIRE, TIER_DOME, TIER_BALLPARK, TIER_DEPOT, TIER_TERMINAL, TIER_GASHOLDER, TIER_WATERTOWER, TIER_CHURCH, TIER_MODEL, TIER_CAMPUS };     // ballpark: Wrigley Field, src/wrigley.cpp; depot: a North Shore Line station building, src/depot.cpp; terminal: its Milwaukee head house, the same; gasholder: src/gasholder.cpp; model: a landmark modelled in its own right (src/uptown.cpp)
 struct SkyTier {
     float x, z;             // centre: metres east and south of the route's origin
     float y0, y1;           // above the ground
@@ -71,8 +71,8 @@ extern const int NSKYLINE_CHURCH;
 // portals, the columns of a portico, its depth and the columns' height); the side windows (bays, width, height, sill, lights,
 // round or pointed); a low annex (u0, u1, v0, v1, height); clock faces; colours outside and in; the interior (a hall church with
 // two rows of columns, a basilica with arcades, one open room), its altar (Gothic, Baroque, a baldachin) and its glass
-enum { CH_GOTHIC, CH_ROMANESQUE, CH_CLASSICAL };
-enum { CH_SPIRE, CH_ONION, CH_PYRAMID, CH_CROWN, CH_CAP, CH_TILE, CH_CUPOLA };
+enum { CH_GOTHIC, CH_ROMANESQUE, CH_CLASSICAL, CH_DECO };        // deco: a modern chapel of the 1930s (Madonna della Strada)
+enum { CH_SPIRE, CH_ONION, CH_PYRAMID, CH_CROWN, CH_CAP, CH_TILE, CH_CUPOLA, CH_CROSS };     // cross: a flat top and a stone cross
 enum { CH_HALL, CH_BASILICA, CH_OPEN };
 struct SkyChurchModel {
     int building; float fx, fz; int style;
@@ -87,6 +87,9 @@ struct SkyChurchModel {
     int clock;
     u8 wall[3], trim[3], roof[3], top[3], inWall[3], ceil[3], floor[3];
     int interior, altar, glass;
+    // a deco chapel's own: its tower's depth across the axis, its front block's depth and width, the screen wall's height at its
+    // back, how far its podium runs on behind that (its apse, apseR deep and apseH high, is the ribbed vault between screen and nave)
+    float tD, frontD, frontW, rearH, podBack;
 };
 extern const SkyChurchModel SKYLINE_CHMODEL[];
 extern const int NSKYLINE_CHMODEL;
@@ -94,6 +97,26 @@ const SkyChurchModel* skyline_church_model(int building);    // null if it is no
 // src/church.cpp: c the body's centre on its ground; foot how far its footings go down; `in` (close to only): the inside, seen
 // through the windows (stained glass, drawn blended); without it the glass is opaque, and after dark lit from within
 void church_model(MeshBuilder& mb, const SkyTier& t, const SkyChurchModel& s, V3 c, bool close, double foot, MeshBuilder* in = nullptr);
+// A landmark modelled in its own right (a tier of shape "model"; "model" in its record): which one, and the east axis of the
+// street grid it is laid out on (x east, z south). Uptown's at Broadway and Lawrence (src/uptown.cpp): the Aragon Ballroom, the
+// Uptown National Bank building, the Riviera Theatre with its shops and flats
+enum { MODEL_ARAGON, MODEL_BANK, MODEL_RIVIERA };
+struct SkyModel { int building, kind; float ex, ez; };
+extern const SkyModel SKYLINE_MODEL[];
+extern const int NSKYLINE_MODEL;
+const SkyModel* skyline_model(int building);                 // null if it is not modelled so
+// src/uptown.cpp: c the plan's centre on its ground; foot how far its footings go down
+void uptown_model(MeshBuilder& mb, const SkyTier& t, const SkyModel& m, V3 c, bool close, double foot);
+// A building of the Loyola University campus or of Mundelein College beside it modelled in full (a tier of shape "campus"; src/loyola.cpp,
+// from its record's "campus" particulars): which of them it is, how its plan is turned (the angle in degrees from the map's east to
+// its own, x east and z south), the colours of its walls, its trim and its roofs. Madonna della Strada Chapel is a church (CH_DECO).
+enum { CAMPUS_MUNDELEIN, CAMPUS_CUDAHY_SCIENCE, CAMPUS_DUMBACH, CAMPUS_LIBRARY, CAMPUS_GYM, CAMPUS_JESUIT_RESIDENCE, CAMPUS_PIPER };
+struct SkyCampus { int building, style; float rot; u8 wall[3], trim[3], roof[3]; };
+extern const SkyCampus SKYLINE_CAMPUS[];
+extern const int NSKYLINE_CAMPUS;
+const SkyCampus* skyline_campus(int building);               // null if it is not one of them
+// src/loyola.cpp: c the plan's centre on its ground; foot how far its walls go down
+void campus_model(MeshBuilder& mb, const SkyTier& t, const SkyCampus& s, V3 c, bool close, double foot);
 extern const SkyWater SKYLINE_WATER[];
 extern const int NSKYLINE_WATER;
 const SkyWater* skyline_water(int building);                 // null if it is not a water tower

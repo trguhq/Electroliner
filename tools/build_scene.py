@@ -140,6 +140,10 @@ def _stage(name):
 # not houses), trees scattered through it, and its own ground colour. From today's map; that
 # each was there in 1950 is ASSUMED, except those known to be later, left out by name.
 AREA_NOT_IN_1950 = ('Millennium Park', 'Maggie Daley Park')       # railroad yards in 1950
+# Buildings known to be later than 1950 that no record dates (a university's own, not on the assessor's roll) and that the
+# rules below would keep: Loyola's Mertz Hall (a residence hall of 1968, taken for a roof of the 1938 photograph) and its
+# Quinlan Life Sciences Center (2012), both on the campus by the 'L' that the Loyola landmarks now model as it stood.
+BUILDINGS_NOT_IN_1950 = {'Mertz Hall': 1968, 'Quinlan Life Sciences Center': 2012}
 areas = []          # (kind 0 cemetery / 1 park, points)
 def poly_area_(p): return 0.5 * abs(np.dot(p[:, 0], np.roll(p[:, 1], 1)) - np.dot(p[:, 1], np.roll(p[:, 0], 1)))
 def inside(poly, pts):
@@ -988,7 +992,9 @@ for w, c, s, d, onr in zip(cands, cen, bs, bd, brail):
     # then open: a postwar subdivision), since one outline in twenty there is passed in error
     seen = p_out is not None and p_out >= (0.85 if later_ >= 0.7 else 0.6 if big else 0.5) and (p_gnd or 0) >= 0.4; unseen = p_out is not None and p_out < 0.25
     if ph_src == 'kenosha1937': seen = seen and p_out >= 0.7; unseen = p_out is not None and p_out < 0.15       # coarser photographs, right 87% of the time: asked for more
-    if year and year <= CUTOFF_YEAR:
+    if t.get('name') in BUILDINGS_NOT_IN_1950:
+        conf, why = 0, 'dropped: built %d (known), not on the record' % BUILDINGS_NOT_IN_1950[t['name']]
+    elif year and year <= CUTOFF_YEAR:
         conf = 4 if typeKnown and rect > 0.8 and typ in (HOUSE, FLAT, GARAGE) else 3; tag |= SRC.RECORD
         if seen and year < ph_year: tag |= SRC.AIR
         elif unseen and year < ph_year: survey_count['dated before the photograph, not found on it (kept: the record stands)'] = survey_count.get('dated before the photograph, not found on it (kept: the record stands)', 0) + 1

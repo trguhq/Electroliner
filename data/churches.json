@@ -1,5 +1,5 @@
 {
- "about": "The landmark churches modelled in full (src/church.cpp), the seven nearest the line: each one's form, as tools/build_skyline.py hands it to the model. Positions and footprints are the landmark records' (data/prominent.json, data/prominent_wis.json: OpenStreetMap footprints); u runs along the axis from the body's centre towards the front, v across it (positive to the right of one walking out of the front door), heights in metres above the ground. ASSUMED where marked: no measured drawings were found for any of them, so plans, wall heights and the parts of towers no source gives are proportioned from photographs.",
+ "about": "The landmark churches modelled in full (src/church.cpp), the seven nearest the line and Madonna della Strada on the Loyola campus (a chapel of the 1930s, a style of its own): each one's form, as tools/build_skyline.py hands it to the model. Positions and footprints are the landmark records' (data/prominent.json, data/prominent_wis.json: OpenStreetMap footprints); u runs along the axis from the body's centre towards the front, v across it (positive to the right of one walking out of the front door), heights in metres above the ground. ASSUMED where marked: no measured drawings were found for any of them, so plans, wall heights and the parts of towers no source gives are proportioned from photographs.",
  "churches": [
   {
    "name": "St. Michael's Church (Old Town)",
@@ -132,6 +132,29 @@
    "sources": ["https://en.wikipedia.org/wiki/St._Stanislaus_Catholic_Church_(Milwaukee)", "https://commons.wikimedia.org/wiki/File:St._Stanislaus_Church_in_Milwaukee.jpg",
                "data/prominent_wis.json (OSM footprint; the towers' cupolas before their gilding of about 1962)"],
    "notes": "Leonard Schmidtner, 1872-73: cream brick with stone dressings; a rose window and three round-arched portals between twin towers, whose square shafts carry octagonal belfries with clock faces and onion domes with lanterns; a small bellcote on the gable. ASSUMED: the heights (the tower to about 48 m), the apse, the hall interior; the domes as weathered copper, as before their gilding."
+  },
+  {
+   "name": "Madonna della Strada Chapel, Loyola University",
+   "centre_offset_m": [1.52, 0.84],
+   "front": 70.35,
+   "style": "deco",
+   "body": {"L": 46.5, "W": 21.8, "eave": 4.1, "rise": 2.4, "nave_w": 16.2, "clerestory": 8.2},
+   "apse": {"r": 7.4, "h": 14.7},
+   "towers": {"at": [[-6.45, -13.2]], "w": 4.2, "d": 5.15, "shaft": 31.5, "belfry": 0, "octagon": 0, "top": "cross", "top_h": 4.5},
+   "facade": {"h": 16.6, "gable": 0, "rose_r": 2.3, "rose_y": 11.2, "portals": 1, "portico": 0, "depth": 6.0, "width": 21.8},
+   "rear": {"h": 13.6},
+   "podium_back": 5.7,
+   "windows": {"bays": 7, "w": 1.4, "h": 5.8, "sill": 4.3, "lights": 1, "arch": "round"},
+   "clock": false,
+   "bells": false,
+   "colours": {"walls": [0.82, 0.78, 0.68], "trim": [0.86, 0.83, 0.74], "roof": [0.48, 0.26, 0.19], "top": [0.86, 0.83, 0.74],
+               "inside_walls": [0.9, 0.87, 0.79], "ceiling": [0.93, 0.91, 0.85], "floor": [0.5, 0.46, 0.42]},
+   "interior": "basilica", "altar": "fresco", "glass": "rich",
+   "sources": ["https://archive.org/download/CityOfChicagoLandmarkDesignationReports/MadonnaDellaStradaChapel_djvu.txt (the Landmarks Commission's report)",
+               "https://www.luc.edu/campusministry/mdschapel/artandarchitecture/chapelmural/ (Steinfels's mural over the altar, 1947)", "https://en.wikipedia.org/wiki/Madonna_Della_Strada_Chapel",
+               "https://commons.wikimedia.org/wiki/Category:Madonna_della_Strada_Chapel", "The Loyolan, 1964 (the chapel from the south-west, from the top of Mundelein College)",
+               "data/prominent.json (OSM footprint)"],
+   "notes": "Andrew Rebori, 1938-39, its inside finished in the 1940s; a style of its own in the model (deco). Along the axis from the back: the screen wall with its piers (1.9 m), the apse of eight telescoping arches (apse r its depth, h the outermost arch's crown at the nave's ridge), the nave in seven bays and a wider bay at the front with a roundel over the side door, the front block (facade depth and h); the podium eave high and W wide, 2.2 m wider a side behind and running podium_back past the screen, the last 3.3 m of that a lower terrace with four teeth (the report's zig-zag); the tower d deep across the axis. Sourced: the limestone, the podium, the rose window deep in its recess ringed with lettering and the Evangelists, the pink granite and bronze doors, the fluted pilasters and the frieze of Jesuits' names, the ribs and glass block, the raised cross on the screen between rows of glass block, the tower fluted east and west with chevrons north and south and a stone cross, the mural over the altar (1947), no bells until 2014. ASSUMED: every height (the podium 4.1 m, the windows 4.3 to 10.1 m, the walls 12.3 m, the ridge 14.7 m, the screen 13.6 m, the front 16.6 m, the tower to 31.5 m and its cross to 36 m), the bays' spacing and the windows' width (proportioned from photographs to the OSM outline), the screen's width, the number of arches and their steps, the tower's stepped top, the names on the frieze other than LOYOLA and XAVIER, the Evangelists' figures (blocks in outline), the inside (low aisles behind square arcades, a barrel vault, the painting as blocks of colour, the altar, pews, the gallery)."
   }
  ]
 }

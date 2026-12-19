@@ -2915,7 +2915,7 @@ structure numbers (docs/north_research.md, B3); OpenStreetMap power lines (ODbL)
   1,000 m (it was 750 m), so that the change to solid walls and dark panes comes farther off, where a window is a pixel
   or two across.
 
-## The high-tension lines followed whole; the power company's substations (not yet published)
+## The high-tension lines followed whole; the power company's substations (0.2.44)
 
 - **The lines run on unbroken.** Today's 138 kV lines (OpenStreetMap) were taken a way at a time, each only where it ran
   beside the track and only within the modelled ground, so a line stopped wherever the map happened to split it into
@@ -2945,6 +2945,186 @@ structure numbers (docs/north_research.md, B3); OpenStreetMap power lines (ODbL)
   outline (which of the two stood there in 1950 is not known). ASSUMED: that each yard stood in 1950 as the lines did;
   its equipment and their layout (after the pattern of yards of the 1920s to 1950s).
 - Towers more than 1.5 km from the track draw their bracing plain even when near, to keep the far lines cheap.
+
+## The Aragon, the Uptown National Bank and the Riviera modelled (0.2.44)
+
+Uptown's three landmarks at Broadway and Lawrence, where the North Shore's trains ran through on the 'L' past Lawrence
+station, until now stacks of boxes, are modelled as they stood about 1950 by `src/uptown.cpp`. A landmark's record may
+now say `"model"` (its `kind`, `plan_m` and the street grid's angle, `grid_deg`): `tools/build_skyline.py` then writes one
+tier of shape `model` for it and a row of `SKYLINE_MODEL` (its kind and the grid's direction, 1.1 degrees off the frame's
+axes here), and `skyline_build` hands it to `uptown_model`. Each is drawn whole within the near skyline's 4.5 km and as
+its masses beyond (triangles close and far: the Aragon 28,800 and 60, the bank 28,600 and 750, the Riviera 6,500 and
+210). The Uptown Theatre beside them is unchanged.
+
+- **The Aragon Ballroom** (1926, Huszagh & Hill; interior John Eberson), 1100-1110 W. Lawrence, a few metres east of the
+  track at Lawrence station, from the exterior photograph of about 1935 (Chicago History Museum, via photos.com),
+  photographs of 2020 (Wikimedia Commons) and OpenStreetMap's outline (way 31293839, 45.6 x 63 m):
+  - *The street fronts* on Lawrence and Winthrop: red-brown brick in a raised diamond pattern (diamonds 1.2 m across and
+    2.1 m high, a cross of headers in each), a band of headers, a table of stepped corbels and a red tile coping at 15 m;
+    the shops all along the ground floor, 4.3 m high, in dark terra cotta with spiral colonnettes and a frieze of tiles;
+    tall frames of cream terra cotta (aediculae) from the shops up to 12.3 m, each a tall window of art glass between
+    pilasters with a border of green glaze, a band with a mask, consoles and urns under a shelf, and over it a round-headed
+    window between scrolls under a shell: two on Lawrence either side of the entrance, five on Winthrop; small windows.
+  - *The corner pavilions* (south-east, south-west, north-east): stucco from the shops' band up, a little higher than the
+    walls (the cornices 15.7 m, the crests to about 17.5 m); each street face three bays between twisted columns on lion
+    heads under capitals, a tall window with an iron balconette under a coat of arms (a quartered shield in a scrolled
+    cartouche), a window either side and one under it; shells under a frieze of herms and green-glazed palmettes, the
+    cornice, urns over the columns and a shell crest over the middle.
+  - *The entrance* on Lawrence, 4.2 m west of the front's middle: the marquee of the c. 1935 photograph (BEST DANCE MUSIC
+    IN AMERICA, DANCING on its ends, an ARAGON crest in lights) and over it the blade sign, ARAGON down both faces in
+    bulbs inside a line of red neon, 6.1 m to 24.7 m with its scrolled crown.
+  - *The west wall* on the alley against the 'L' and *the north wall*: common brick between piers, the ballroom's exits
+    with fire escapes, small windows. *The roof*: a low vault behind the parapets.
+  - *After dark* the sign, the marquee and the shops light at dusk, and the art glass of the pavilions and the aediculae
+    glows in its own colours, amber with cream, rose and a little blue (stained glass to the renderer, gfx.h).
+  - ESTIMATED from the photographs, their scale taken from the pavilions' widths on the plan and from the brick's
+    diamonds on frontal photographs of 2020: every height (the shops' band 4.3 m, the coping 15 m, the pavilions'
+    cornices 15.7 m, the sign 6.1 to 24.7 m; the record's height is now 15 m and its top 24.7 m, where they were 20 m and
+    26 m), the entrance's place, the aediculae's and the windows' sizes, the marquee's size. ASSUMED: the west and north
+    walls, which no photograph found shows; the marquee's texts and the sign's colours in 1950 (those of about 1935);
+    the art glass lit every night (there were dances most nights); the roof's form.
+- **The Uptown National Bank building** (built 1924 for the Sheridan Trust and Savings Bank, Marshall & Fox, eight
+  storeys; raised to twelve in 1928, Huszagh & Hill; the Uptown National Bank's from 1937), Broadway at Lawrence, 70 m
+  west of the track, from photographs of 1926 and 1942, the view from the 'L' of about 1959 (Cinema Treasures, on the
+  Riviera's page), photographs of 2025 (Wikimedia Commons) and OpenStreetMap's outline (way
+  130893974):
+  - *The base* over the whole lot (a trapezoid: Lawrence on the north, Clifton on the east, Broadway's diagonal on the
+    west, the corner a quarter round): rusticated white terra cotta on a granite plinth, the banking room's two-storey
+    windows over bronze spandrels with shops and doors under them, the third storey, a frieze with UPTOWN NATIONAL BANK,
+    the Greek-key band and a cornice at 14.6 m.
+  - *The tower*, L-shaped round a court open to the south-east (wings 17 m deep along Lawrence and Broadway): two orders of
+    fluted Ionic pilasters four storeys high with paired windows and reliefs between them, the frieze storey of 1924 and
+    the band of its old cornice between them, the deep crowning cornice of 1928 with modillions and dentils; the quarter
+    round with pilasters of its own; the court's faces and the south wall in tan brick with their windows, a fire escape
+    on the Lawrence wing's east end; the elevator penthouse and a flagpole.
+  - *The south wall's painted sign* as the c. 1959 photograph shows it: UPTOWN NATIONAL BANK in white on green, OFFERS
+    LOANS FOR AUTO PERSONAL HOME in a cream oval, RESOURCES OVER 70 MILLION.
+  - *After dark* the banking room and the shops light, and the offices one by one; no lit sign was found.
+  - ESTIMATED: the storeys' heights (the base 14.6 m, storeys of 3.65 m, the frieze storey 3.95 m; 50.65 m to the roof,
+    53.5 m to the penthouse's top), the wings' depth and the court, the penthouse. ASSUMED: the painted sign of about
+    1959 there in 1950 (in 1926 the wall carried the Sheridan Trust's name); the court's walls.
+- **The Riviera Theatre** (1918, Rapp & Rapp, Balaban & Katz's first) and the Riviera Building, its shops and flats, at
+  Racine, Broadway and Lawrence, from photographs of 1923 (Chicago Architectural Photographing Co.), 1924, 1925, 1942
+  and February 1951 (Cinema Treasures) and 2025 (Wikimedia Commons), and OpenStreetMap's outlines (ways 210383429,
+  210382267 and 210382263):
+  - *The stage house* on Lawrence, a tall brick block with pilaster strips and its water tank on the roof (1923), the
+    blank north wall with a door and the Uptown Theater's billboard (February 1951); *the auditorium* behind it running
+    south under a gable, the balcony's exits with fire escapes on the west.
+  - *The Riviera Building* at the corner: three storeys of red brick with cream bands, Chicago windows, shops under
+    signboards (PETER PAN on one, from the photographs of 1942 and 1957), a cornice with modillions and a parapet with
+    finials, its Racine front bending out where Racine meets Broadway.
+  - *The entrance* on Racine south of it: the frontispiece of brick and cream terra cotta, the great arched window, quoins
+    and a curved parapet with urns, and under it the marquee of about 1940 with the B&K crest and RIVIERA in lights (TWO
+    FIRST RUN FEATURES and B AND K AIR CONDITIONED, the slogans of the 1942 photograph; 2 BIG FEATURES on its ends), the
+    doors and poster cases.
+  - *After dark* the marquee's bulbs and boards, the lobby's arched window and the shops light, and the flats one by one.
+    No vertical sign: the one of the 1920s is gone in the 1942 photograph.
+  - The record now stands on the theatre's own plan (4746-4760 N. Racine, 41.96873, -87.66010; it was 41.9685, -87.6599):
+    its ground is four boxes over about 50 x 46 m (the stage house, the auditorium, the Riviera Building, the entrance)
+    where it was one of 36 x 50 m and the stage's 30 x 14 m about 25 m farther south-east. The scene is to be built
+    again for the buildings it clears: those on the old ground south of the theatre (the Keane building on
+    OpenStreetMap) come back; none stands on the new.
+  - ESTIMATED: the heights (the stage house 22 m, the tank to 29 m, the auditorium 17.5 m to its eaves and 21 m to its
+    ridge, the frontispiece about 20 m, the Riviera Building 13.6 m), the stage's depth (11.5 m), the tank's size. ASSUMED:
+    the auditorium's gabled roof and its west wall; the fire escapes; the marquee's texts in 1950.
+- The bank's and the Riviera's name boards move to their new tops (53.5 m and 29 m, the Riviera's over its new middle),
+  the Aragon's down to 24.7 m.
+
+## The Loyola campus modelled (0.2.44)
+
+- **Eight buildings of the Loyola University campus and of Mundelein College beside it**, as they stood about 1950,
+  modelled in full in place of their stacks of boxes: the four that were landmarks already (Mundelein College's
+  'Skyscraper', Cudahy Science Hall, Madonna della Strada Chapel) and five new records (`data/prominent.json`): Dumbach
+  Hall (Loyola Academy), the Elizabeth M. Cudahy Memorial Library, the Alumni Gymnasium, the Administration Building and
+  Jesuit Residence, and the Wheeler house (Mundelein College's library, today Piper Hall). Nothing in them is later than
+  1950: the library's wrap-around addition of 1969 is left out; the gymnasium (gone 2011) and the Jesuit residence (gone
+  2008) stand as they were.
+  - A record's `campus` particulars (`style`, `rot_deg` the plan's turn from the map's east, `centre_offset_m`) make it one
+    tier of the new shape `campus` (`TIER_CAMPUS`; `tools/build_skyline.py`, `SKYLINE_CAMPUS`), which `src/loyola.cpp`
+    fills with that building's model; the record's own tiers stay for the scene (what they clear) and the name boards.
+  - **Mundelein College 'Skyscraper'** (Nairne W. Fisher, 1930-31): fourteen storeys of grey Indiana limestone on its
+    T-shaped plan, the slab of seven storeys on Sheridan Road stepping back above the seventh and tenth floors to a
+    notched parapet and a metal hip roof at 198 ft; the front sunk between slender piers, the doors between the two
+    archangels on fluted columns, the four-storey wing behind with the gymnasium and the auditorium; its lawn to Sheridan
+    Road as its grounds. Sourced: the Landmarks Commission's report (heights, storeys, setbacks, materials, the angels).
+  - **Cudahy Science Hall** (Paul V. Hyland, 1910-12): three storeys of red-brown brick on a rusticated stone basement,
+    buff trim, red tile roofs, shaped Mission gables on the wings, the observatory tower over the east door with its
+    arched windows, curved parapets, drum and green copper dome; SCIENTIAE ET RELIGIONI over the door.
+  - **Dumbach Hall** (1908-09): Mission style in red-brown brick and buff stone, shaped gables on the south pavilion and
+    in the middle of the Kenmore Avenue front, round-arched paired windows in the top storey, the hipped north pavilion,
+    porches with tiled roofs.
+  - **The Cudahy Memorial Library** (Andrew N. Rebori, 1929-30): the reading room's tall round-arched windows between
+    fluted pilasters, the disciplines' names round its frieze (PHILOSOPHIA, RELIGIO, LITTERAE, SCIENTIA), the podium in
+    front with the bronze door and the great round window, the tower at the west end inscribed A.M.D.G. with its sundial
+    and open belfry; the reading room's size (101 x 44 x 40 ft) is Loyola's archives'.
+  - **The Alumni Gymnasium** (Hyland, 1923-24): the long hall beside the 'L' in bays of tall arched windows, its front
+    block with shaped parapets, a terra cotta frontispiece and herringbone panels (the architect's rendering of 1923 and
+    a photograph of 1963); outline and bearing measured on the 1938-39 air photograph.
+  - **The Administration Building and Jesuit Residence** (Hyland, 1922): a range of dark red brick and cream terra cotta
+    facing the lake, end and middle pavilions under shaped Spanish gables with crosses, the door up a double stair.
+  - **The Wheeler house** (William Carbys Zimmerman, 1909): a Prairie box of rough white marble under a green tile hip roof
+    on wide eaves, a portico of two columns, tall chimneys; Mundelein College's library from 1934.
+  - Lit at night: a share of the windows, more where people lived (the Jesuits' rooms, the sisters' floors at the top of
+    Mundelein) than in the classrooms.
+- **Madonna della Strada Chapel** (Andrew Rebori, 1938-39) in the church model (`src/church.cpp`) as a style of its own,
+  `deco` (`CH_DECO`, with the top `cross` and the altar `fresco`; `data/churches.json`, five new particulars at the end
+  of `SkyChurchModel`): the podium round it, wider behind and ending in a lower terrace with the zig-zag edge of the
+  Landmarks report, rounded bastions where it narrows; the nave of seven bays of tall round-arched stained-glass windows
+  between fluted pilasters under a frieze of Jesuits' names and a parapet, a low red tile roof; a wider bay at the front
+  with a roundel over the side doors; the front block towards the lake with its rose window deep in a round recess,
+  MADONNA DELLA STRADA round the ring and the Evangelists' symbols on it, the portal of pink granite and bronze doors
+  under a stepped canopy, diamonds up the front, a bellcote; the apse of eight round arches telescoping down to the
+  screen wall with glass block between them; the screen with its raised cross, a ring behind its head and three rows of
+  glass block either side, fluted piers with little tiled caps; the bell tower off the north side, fluted east and west,
+  chevrons pierced north and south, a stone cross. Inside, seen through the windows within 1 km: low aisles behind
+  square arcades, a Station under each window, the barrel vault, the telescoping arches, Melville Steinfels's painting of
+  the Coronation of the Virgin over the altar (1947; as blocks of colour), the altar, pews, the gallery. The stained glass
+  and the glass block glow after dark. It rang no bells until 2014 (`"bells": false` keeps it out of the bells' list).
+  - Its plan was redrawn from the OpenStreetMap outline (way 210395830, 55.7 m from the terrace's teeth to the front
+    steps) and The Loyolan's photograph of 1964 from the top of Mundelein College: the screen stands at the west end on the
+    zig-zag podium, the apse is 7.4 m deep, the nave 31 m, the front block 6 m; the tower's foot is the outline's bay on
+    the north side, three-fifths of the way back from the front (the Landmarks report says three-quarters).
+- Sources: Loyola University Chicago's archives (the Lake Shore campus's academic and former buildings, the Cudahy
+  Library's history and its 1930 construction photographs) and its special collections (the gymnasium's and the Jesuit
+  residence's rendering and photographs); Loyola's Jesuit heritage and campus ministry pages (Dumbach Hall, Cudahy Science
+  Hall, the chapel, its mural); the Commission on Chicago Landmarks' designation reports for the Mundelein College
+  Skyscraper and Madonna della Strada Chapel (archive.org); Wikipedia (Mundelein College, the chapel, the Alumni Gym);
+  Wikimedia Commons photographs; The Loyolan of 1964; the ISGS air photographs of Cook County, 1938-39; OpenStreetMap
+  outlines.
+- ESTIMATED from photographs, proportioned to the outlines (no drawings were found): every height but Mundelein's 198 ft
+  and the library's reading room (for the chapel: the podium 4.1 m, the windows 4.3-10.1 m, the walls 12.3 m, the ridge
+  14.7 m, the screen 13.6 m, the front 16.6 m, the tower 31.5 m and its cross to 36 m), the bays' spacing, the windows'
+  sizes, the setbacks' plans. ASSUMED: the faces no photograph shows (the backs of the Jesuit residence and the
+  gymnasium, the library's west and stack wings and its east end as they were in 1930, the Wheeler house's service wing);
+  the chapel's frieze names other than LOYOLA and XAVIER, the Evangelists' figures (blocks in outline) and its inside;
+  Dumbach Hall's architect (Hyland in the archives, James J. Egan in the Jesuit heritage pages).
+- The scene is to be made again for these records: their ground tiers clear the generic houses that stood in for them
+  (two apartments under the Jesuit residence, the generic Dumbach Hall) and Mundelein's grounds clear the stand-ins on its
+  lawn. Still in the scene and probably later than 1950 (no year in their records; kept for a roof on the 1938 photograph,
+  or with no reason given): the twelve-storey Mertz Hall north of the gymnasium and the five-storey Quinlan Life Sciences
+  Center beside Mundelein, worth a look when the scene is made again.
+- **Two later buildings left out.** Loyola's Mertz Hall (a residence hall of 1968) and its Quinlan Life Sciences Center (2012)
+  carry no assessor's year (a university's own buildings are not on the roll); the first was taken for a roof on the 1938
+  photograph and the second for the built-up district, so both stood in the scene. They are now left out by name
+  (`BUILDINGS_NOT_IN_1950` in tools/build_scene.py). The scene is rebuilt for the new landmarks' grounds, so every tree's
+  variant and the parks' trees are shuffled again.
+
+## No railing along the 'L' (0.2.44)
+
+- **No railing or walk along the 'L'.** The project owner saw from photographs that the 'L' had no railing and no walk
+  along its tracks where the model drew them, and period photographs bear it out: between stations the four-track
+  North Side structure ends a little past the outer rail with nothing at its edge (looking north from Wellington, 1967:
+  https://www.chicago-l.org/operations/lines/images/NorthMain/ROW%40Wellington01.jpg), and the embankment's walls stop at
+  a bare coping at track height (north from Loyola's platform, 21 June 1953:
+  https://www.chicago-l.org/stations/images/Howard/loyola08.jpg; the walls "extend up to track height", HAER IL-1197-B).
+  Taken out: the pipe railing on the retaining walls' coping (`retaining_walls`), the plank walk and timber railing outside
+  the outer tracks of the 'L''s steel structure (the Loop, the North and South Side 'L'; `build_fixtures`), and the plank
+  walk beside side tracks on steel (`build_branches`). The North Shore's own steel north of Howard (the Skokie Valley
+  Route's viaduct over the North Shore Channel, 18.68 mi) keeps its walk and railing, as before. Kept, because photographs do show
+  one there: the walk and railing outside the west track about the subway's two inclines (south of Armitage, mid-1950s:
+  https://www.chicago-l.org/operations/lines/images/NorthMain/ROW%40Armitage01.jpg; 16th Street, 1968:
+  https://www.chicago-l.org/trains/gallery/images/6000/cta6000s%4016th.jpg); how far it ran is ASSUMED (`incline_walk`).
+  Station platforms keep their railings.
 
 ## The Evanston line, Howard to Linden (in progress, not yet published)
 
