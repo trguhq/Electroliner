@@ -35,7 +35,7 @@ extern const Placard PLACARDS[] = {
   {"Empire Building", -19672.2f, -113240.0f, 48.0f},
   {"Railway Exchange Building", -19427.8f, -113157.8f, 47.0f},
   {"Brumder Building", -19803.9f, -113320.0f, 46.0f},
-  {"Merchandise Mart", 3147.8f, 14564.7f, 103.6f},
+  {"Merchandise Mart", 3147.8f, 14564.7f, 112.0f},
   {"Reid, Murdoch & Co. Building", 3457.6f, 14611.4f, 50.0f},
   {"Holy Name Cathedral", 3804.6f, 13736.1f, 64.0f},
   {"Montgomery Ward & Co. Mail Order", 2408.2f, 13491.7f, 35.0f},

@@ -13,9 +13,6 @@
 // masses, banded, with a few lit windows. docs/DATA.md says what is ESTIMATED and what is ASSUMED.
 #include "skyline.h"
 
-// WORK IN PROGRESS: the two models below are drafted but not yet compiled or rendered. Until they are, MART_DRAFT stays
-// undefined and the stub at the end of the file stands in for them (the landmarks keep their tiers' boxes).
-#ifdef MART_DRAFT
 namespace {
 const V3 UP = {0, 1, 0};
 V3 C, E, S;                     // the frame: the plan's centre on its ground; east and south along the street grid
@@ -230,7 +227,7 @@ void parapet_in(MeshBuilder& mb, const P2* p, int n, double y0, double y1, doubl
 namespace {
 // Buff Indiana limestone over a plinth of dark granite; display windows framed in bronze; the pavilions' and the tower's
 // hipped roofs green (the postcards of 1941: ASSUMED copper).
-const Col M_STONE = K(0.73, 0.70, 0.62), M_PIER = K(0.76, 0.73, 0.65), M_SPAN = K(0.63, 0.60, 0.53), M_GRAN = K(0.30, 0.30, 0.29),
+const Col M_STONE = K(0.79, 0.76, 0.67), M_PIER = K(0.82, 0.79, 0.70), M_SPAN = K(0.70, 0.67, 0.59), M_GRAN = K(0.30, 0.30, 0.29),
           M_BRONZE = K(0.31, 0.25, 0.16), M_ROOF = K(0.38, 0.49, 0.41), M_TAR = K(0.27, 0.26, 0.25), M_TERRA = K(0.72, 0.56, 0.38),
           M_FEATHER = K(0.55, 0.30, 0.20), M_SASH = K(0.22, 0.22, 0.21), M_BRICK = K(0.62, 0.55, 0.47);
 // The storeys [ESTIMATED from the postcards' proportions, scaled by the tower's cited 340 ft]: the ground floor's display
@@ -273,6 +270,12 @@ const Pav M_PAVS[5] = {
 const double MTW = 8.6, MTE = 30.7, MTS = 50.45, MTN = 28.35;
 
 Wall m_wall(int i) { const P2 a = M_PTS[i], b = M_PTS[i + 1]; return wall_out(a.u, a.v, b.u, b.v, b.v - a.v, -(b.u - a.u)); }
+// Floodlit after dark, by the skyline's rule (a tower the research says was floodlit at some time is lit, 1950 not verified):
+// the record's note, from Wikipedia, "the central and corner towers, along with the columns between each window on the
+// setbacks, bathed nightly in an upwardly focused white light" (the postcard of 1941 by night shows the upper band, the
+// pavilions and the tower so). Those faces come on as the skyline's floodlit tops do, once it is properly dark (a lamp's
+// threshold of 150: src/skyline.cpp, gfx.h); the windows in them keep their own.
+Col FL(Col c) { c.a = 150; return c; }
 
 // between two piers (s from a to b), from y0 to y1: the glass of each opening (ys[2k] to ys[2k + 1]) GIN behind the spandrels'
 // face, the spandrels between them PR behind the piers' fronts, the sills and heads; a sash bar up the middle of each window
@@ -300,11 +303,11 @@ void m_piers(MeshBuilder& mb, const Wall& w, double s0, double s1, int nb, doubl
 }
 // the base of a run in nb bays: the granite plinth, the ground floor's display windows framed in bronze between the piers,
 // the second floor's windows (lit from dusk: the shops and showrooms), up to the belt
-void m_base(MeshBuilder& mb, const Wall& w, double s0, double s1, int nb, int id) {
+void m_base(MeshBuilder& mb, const Wall& w, double s0, double s1, int nb, int id, double ptop = MG2) {
     const double bw = (s1 - s0) / nb;
     block(mb, w, s0, s1, FY, MB_PL, -PR, 0.06, M_GRAN, false);
     if (!CLOSE) { rect(mb, w, s0, s1, MB_PL, MG2, 0, scale(M_STONE, 0.72)); return; }
-    m_piers(mb, w, s0, s1, nb, MB_PL, MG2, M_PIER);
+    m_piers(mb, w, s0, s1, nb, MB_PL, ptop, M_PIER);
     for (int i = 0; i < nb; i++) {
         const double a = s0 + i * bw + (i == 0 ? PW / 2 : PW / 2), b = s0 + (i + 1) * bw - PW / 2;
         const double dg = -PR - GIN - 0.1;
@@ -321,52 +324,55 @@ void m_base(MeshBuilder& mb, const Wall& w, double s0, double s1, int nb, int id
     }
 }
 // a ribbon front from s0 to s1: its piers and, between them, the shaft's storeys from y0 (nfl of them), up to y1
-void m_shaft(MeshBuilder& mb, const Wall& w, double s0, double s1, int nb, double y0, int nfl, double y1, int id) {
+void m_shaft(MeshBuilder& mb, const Wall& w, double s0, double s1, int nb, double y0, int nfl, double y1, int id, bool bars = false, bool piers = true, bool lit = false) {
     const double bw = (s1 - s0) / nb;
     if (!CLOSE) {
-        rect(mb, w, s0, s1, y0, y1, 0, scale(M_STONE, 0.80));
-        for (int i = 0; i < nb; i += 4) for (int k = 0; k + 3 < nfl; k += 4)
+        rect(mb, w, s0, s1, y0, y1, 0, lit ? FL(scale(M_STONE, 0.80)) : scale(M_STONE, 0.80));
+        for (int i = 1; i < nb; i += 6) for (int k = 1; k + 3 < nfl; k += 5)
             rect(mb, w, s0 + (i + 1.2) * bw, s0 + (i + 1.8) * bw, y0 + (k + 1.2) * MFL, y0 + (k + 1.8) * MFL, 0.05, glass(id * 5 + i, k, M_SHARE * 1.6));
         return;
     }
-    m_piers(mb, w, s0, s1, nb, y0, y1, M_PIER);
+    if (piers) m_piers(mb, w, s0, s1, nb, y0, y1, lit ? FL(M_PIER) : M_PIER);
     double ys[2 * 24]; const int n = nfl < 24 ? nfl : 24;
     for (int k = 0; k < n; k++) { ys[2 * k] = y0 + k * MFL + 0.85; ys[2 * k + 1] = y0 + k * MFL + 3.35; }
-    for (int i = 0; i < nb; i++) m_column(mb, w, s0 + i * bw + PW / 2, s0 + (i + 1) * bw - PW / 2, y0, y1, ys, n, id * 101 + i, M_SHARE, M_SPAN);
+    for (int i = 0; i < nb; i++) m_column(mb, w, s0 + i * bw + PW / 2, s0 + (i + 1) * bw - PW / 2, y0, y1, ys, n, id * 101 + i, M_SHARE, lit ? FL(M_SPAN) : M_SPAN, bars);
 }
 // the upper band of a ribbon front: a storey, the two storeys of tall openings, the attic storey, between the piers
 void m_upper(MeshBuilder& mb, const Wall& w, double s0, double s1, int nb, int id) {
     const double bw = (s1 - s0) / nb;
-    if (!CLOSE) { rect(mb, w, s0, s1, MU0, MU5, 0, M_STONE); rect(mb, w, s0, s1, MU2 + 0.4, MU3 - 0.4, 0.05, scale(M_STONE, 0.55)); return; }
-    m_piers(mb, w, s0, s1, nb, MU0, MU1, M_PIER); m_piers(mb, w, s0, s1, nb, MU2, MU3, M_PIER); m_piers(mb, w, s0, s1, nb, MU4, MU5, M_PIER);
+    if (!CLOSE) { rect(mb, w, s0, s1, MU0, MU5, 0, FL(M_STONE)); rect(mb, w, s0, s1, MU2 + 0.4, MU3 - 0.4, 0.05, scale(M_STONE, 0.55)); return; }
+    m_piers(mb, w, s0, s1, nb, MU0, MU5, FL(M_PIER));
     const double y15[2] = {MU0 + 0.7, MU1 - 0.35}, y1617[4] = {MU2 + 0.35, MU2 + 3.55, MU2 + 4.25, MU3 - 0.45}, y18[2] = {MU4 + 0.55, MU5 - 0.5};
     for (int i = 0; i < nb; i++) {
         const double a = s0 + i * bw + PW / 2, b = s0 + (i + 1) * bw - PW / 2;
-        m_column(mb, w, a, b, MU0, MU1, y15, 1, id * 103 + i, M_SHARE, M_STONE);
-        m_column(mb, w, a, b, MU2, MU3, y1617, 2, id * 107 + i, M_SHARE, scale(M_SPAN, 0.8), false);
+        m_column(mb, w, a, b, MU0, MU1, y15, 1, id * 103 + i, M_SHARE, FL(M_STONE));
+        m_column(mb, w, a, b, MU1, MU2, y15, 0, 0, 0, FL(M_STONE));                                    // (behind the belt)
+        m_column(mb, w, a, b, MU2, MU3, y1617, 2, id * 107 + i, M_SHARE, FL(scale(M_SPAN, 0.8)), false);
         rect(mb, w, a + 0.15, b - 0.15, MU2 + 3.6, MU2 + 4.2, -PR + 0.03, scale(M_BRONZE, 1.4));    // a panel between the storeys
-        m_column(mb, w, a, b, MU4, MU5, y18, 1, id * 109 + i, M_SHARE, M_STONE);
+        m_column(mb, w, a, b, MU3, MU4, y15, 0, 0, 0, FL(M_STONE));                                    // (behind the belt)
+        m_column(mb, w, a, b, MU4, MU5, y18, 1, id * 109 + i, M_SHARE, FL(M_STONE));
     }
 }
 // the parapet of a run over the attic: its face, small square openings over each bay, and the cornice under it
 void m_parapet(MeshBuilder& mb, const Wall& w, double s0, double s1, int nb) {
-    rect(mb, w, s0, s1, MU5, MTOP, 0, M_STONE);
+    rect(mb, w, s0, s1, MU5, MTOP, 0, FL(M_STONE));
     if (!CLOSE || nb <= 0) return;
     const double bw = (s1 - s0) / nb;
     for (int i = 0; i < nb; i++) { const double s = s0 + (i + 0.5) * bw; rect(mb, w, s - 0.22, s + 0.22, MU5 + 0.75, MU5 + 1.2, 0.02, scale(M_STONE, 0.45)); }
 }
 // a corner pavilion's face on the outline: plain stone from the base's belt to the parapet, ncol columns of windows in it
 void m_plain(MeshBuilder& mb, const Wall& w, double s0, double s1, int ncol, int id) {
-    if (!CLOSE) { rect(mb, w, s0, s1, MBELT, MTOP, 0, M_STONE); return; }
+    if (!CLOSE) { rect(mb, w, s0, s1, MBELT, MU0, 0, M_STONE); rect(mb, w, s0, s1, MU0, MTOP, 0, FL(M_STONE)); return; }
     double ws[4]; for (int c = 0; c < ncol && c < 4; c++) ws[c] = s0 + (s1 - s0) * (c + 0.5) / ncol;
     const double hw = 0.62;
     Hole h[96]; int nh = 0;
     for (int k = 0; k < MNSH; k++) for (int c = 0; c < ncol; c++) h[nh++] = Hole{ws[c] - hw, ws[c] + hw, MBELT + k * MFL + 0.85, MBELT + k * MFL + 3.35};
     const double up[8] = {MU0 + 0.7, MU1 - 0.35, MU2 + 0.35, MU2 + 3.55, MU2 + 4.25, MU3 - 0.45, MU4 + 0.55, MU5 - 0.5};
     for (int k = 0; k < 4; k++) for (int c = 0; c < ncol; c++) h[nh++] = Hole{ws[c] - hw, ws[c] + hw, up[2 * k], up[2 * k + 1]};
-    holed(mb, w, s0, s1, MBELT, MU5, h, nh, M_STONE);
-    for (int i = 0; i < nh; i++) window(mb, w, h[i], 0.28, 1, 1, glass(id * 211 + i, i / 7, M_SHARE), M_STONE, M_SASH, 0.05);
-    rect(mb, w, s0, s1, MU5, MTOP, 0, M_STONE);
+    holed(mb, w, s0, s1, MBELT, MU0, h, nh, M_STONE);
+    holed(mb, w, s0, s1, MU0, MU5, h, nh, FL(M_STONE));
+    for (int i = 0; i < nh; i++) window(mb, w, h[i], 0.28, 1, 1, glass(id * 211 + i, i / 7, M_SHARE), h[i].y0 > MU0 ? FL(M_STONE) : M_STONE, M_SASH, 0.05);
+    rect(mb, w, s0, s1, MU5, MTOP, 0, FL(M_STONE));
 }
 // The main entrance in the middle of the river front, at the tower's foot: a deep portal two storeys high, its glass screen over
 // bronze doors, between raised panels with the Mart's medallions (Wikipedia: "Deeply recessed portals occur between raised
@@ -404,13 +410,13 @@ void m_portal(MeshBuilder& mb, const Wall& w, double s0, double s1) {
 // seven feet tall"; removed 1961): a face under a war bonnet, its feathers fanned out, in relief on the frieze
 void m_chief(MeshBuilder& mb, const Wall& w, double s, double y0) {
     const double fw = 0.5, fy = y0 + 0.2;
-    block(mb, w, s - 0.32, s + 0.32, y0, y0 + 0.55, 0, 0.22, scale(M_TERRA, 0.9), false);           // the shoulders
-    block(mb, w, s - fw / 2, s + fw / 2, fy + 0.35, fy + 1.15, 0, 0.30, M_TERRA, false);             // the face
-    rect(mb, w, s - 0.17, s + 0.17, fy + 0.78, fy + 0.86, 0.31, scale(M_TERRA, 0.55));               // brows
+    block(mb, w, s - 0.32, s + 0.32, y0, y0 + 0.55, 0, 0.22, FL(scale(M_TERRA, 0.9)), false);       // the shoulders
+    block(mb, w, s - fw / 2, s + fw / 2, fy + 0.35, fy + 1.15, 0, 0.30, FL(M_TERRA), false);         // the face
+    rect(mb, w, s - 0.17, s + 0.17, fy + 0.78, fy + 0.86, 0.31, FL(scale(M_TERRA, 0.55)));           // brows
     const int nf = 7; const double R = 0.62, cy = fy + 1.05;
     for (int k = 0; k < nf; k++) {
         const double a0 = PI * (0.08 + 0.84 * k / nf), a1 = PI * (0.08 + 0.84 * (k + 1) / nf);
-        tri(mb, w.W(s, cy, 0.2), w.W(s + R * m_cos(a0), cy + R * m_sin(a0) * 1.25, 0.2), w.W(s + R * m_cos(a1), cy + R * m_sin(a1) * 1.25, 0.2), k % 2 ? M_FEATHER : scale(M_TERRA, 1.08), w.n);
+        tri(mb, w.W(s, cy, 0.2), w.W(s + R * m_cos(a0), cy + R * m_sin(a0) * 1.25, 0.2), w.W(s + R * m_cos(a1), cy + R * m_sin(a1) * 1.25, 0.2), k % 2 ? FL(M_FEATHER) : FL(scale(M_TERRA, 1.08)), w.n);
     }
 }
 
@@ -428,9 +434,10 @@ void mart(MeshBuilder& mb) {
             continue;
         }
         const int nb = (int)m_max(1.0, m_floor(L / 3.0 + 0.5)), id = 17 + i * 13;
-        m_base(mb, w, 0, L, kind == MV ? (int)m_max(2.0, m_floor(L / 3.0 + 0.5)) : nb, id);
+        m_base(mb, w, 0, L, kind == MV ? (int)m_max(2.0, m_floor(L / 3.0 + 0.5)) : nb, id, kind == MR ? MSH1 : MG2);
+        if (CLOSE) { rect(mb, w, 0, L, MG2, MBELT, -0.05, M_STONE); rect(mb, w, 0, L, MSH1, MU0, -0.05, M_STONE); }     // (behind the belts)
         if (kind == MR) {
-            m_shaft(mb, w, 0, L, nb, MBELT, MNSH, MSH1, id);
+            m_shaft(mb, w, 0, L, nb, MBELT, MNSH, MSH1, id, i == 5 || i == 10 || i == 14, false);      // (sash bars on Wells Street and the river)
             m_upper(mb, w, 0, L, nb, id);
             m_parapet(mb, w, 0, L, nb);
         } else {
@@ -442,12 +449,14 @@ void mart(MeshBuilder& mb) {
     bool skipT[MN] = {false};
     for (int i = 0; i < MNP; i++) skipT[i] = M_KIND[i] == MT;
     band(mb, M_PTS, MNP, nullptr, MG2, MBELT, 0.28, M_STONE);                          // the base's belt
-    band(mb, M_PTS, MNP, skipT, MSH1, MU0, 0.22, M_STONE);
-    band(mb, M_PTS, MNP, skipT, MU1, MU2, 0.18, M_STONE);
-    band(mb, M_PTS, MNP, skipT, MU3, MU4, 0.18, M_STONE);
-    band(mb, M_PTS, MNP, skipT, MU5, MU5 + 0.55, 0.5, M_STONE);                         // the cornice under the parapet
-    band(mb, M_PTS, MNP, skipT, MTOP - 0.25, MTOP, 0.12, scale(M_STONE, 1.04));         // the coping
-    parapet_in(mb, M_PTS, MNP, MU5 - 0.4, MTOP, 0.45, 0.12, M_STONE);
+    if (CLOSE) {
+        band(mb, M_PTS, MNP, skipT, MSH1, MU0, 0.22, M_STONE);
+        band(mb, M_PTS, MNP, skipT, MU1, MU2, 0.18, FL(M_STONE));
+        band(mb, M_PTS, MNP, skipT, MU3, MU4, 0.18, FL(M_STONE));
+        band(mb, M_PTS, MNP, skipT, MTOP - 0.25, MTOP, 0.12, FL(scale(M_STONE, 1.04)));     // the coping
+        parapet_in(mb, M_PTS, MNP, MU5 - 0.4, MTOP, 0.45, 0.12, M_STONE);
+    }
+    band(mb, M_PTS, MNP, skipT, MU5, MU5 + 0.55, 0.5, FL(M_STONE));                     // the cornice under the parapet
     poly(mb, M_PTS, MNP, MU5 - 0.4, M_TAR);
     // a long penthouse over the middle of the roof [ASSUMED: a raised roof there casts a long shadow on the air photograph of
     // 1938, and one shows over the roof beside the tower on the postcards], and the elevators' penthouses
@@ -467,9 +476,9 @@ void mart(MeshBuilder& mb) {
             const int nw = w.len > 7.5 ? 2 : 1;
             Hole h[8]; int nh = 0;
             for (int f = 0; f < 2; f++) for (int c = 0; c < nw; c++) { const double s = w.len * (c + 0.5) / nw; h[nh++] = Hole{s - 0.55, s + 0.55, MTOP + 0.6 + f * 3.9, MTOP + 2.8 + f * 3.9}; }
-            holed(mb, w, 0, w.len, y0, top, h, nh, M_STONE);
-            for (int j = 0; j < nh; j++) window(mb, w, h[j], 0.25, 1, 1, glass(800 + k * 31 + i * 5 + j, j, 0.3), M_STONE, M_SASH, 0.04);
-            if (CLOSE) block(mb, w, -0.3, w.len + 0.3, top - 0.6, top, 0, 0.45, M_STONE);
+            holed(mb, w, 0, w.len, y0, top, h, nh, FL(M_STONE));
+            if (CLOSE) for (int j = 0; j < nh; j++) window(mb, w, h[j], 0.25, 1, 1, glass(800 + k * 31 + i * 5 + j, j, 0.3), FL(M_STONE), M_SASH, 0.04);
+            if (CLOSE) block(mb, w, -0.3, w.len + 0.3, top - 0.6, top, 0, 0.45, FL(M_STONE));
         }
         pyramid(mb, pv.p, pv.n, top, top + rise, 0.55, M_ROOF);
     }
@@ -481,35 +490,37 @@ void mart(MeshBuilder& mb) {
             const Wall w = wall_out(a.u, a.v, b.u, b.v, (a.u + b.u) / 2 - (MTW + MTE) / 2, (a.v + b.v) / 2 - (MTN + MTS) / 2);
             const bool front = i == 2;
             const int nb = 8, id = 600 + i * 7;
-            if (front) m_shaft(mb, w, 0, w.len, nb, MBELT, 21, MT_CR, id);           // from the base's belt up the whole front
-            else {
+            if (front) {                                                              // from the base's belt up the whole front: lit from the setback
+                m_shaft(mb, w, 0, w.len, nb, MBELT, MNSH, MSH1, id, true);
+                m_shaft(mb, w, 0, w.len, nb, MSH1, 21 - MNSH, MT_CR, id + 3, true, true, true);
+            } else {
                 const double y0 = MU5 - 0.4, f0 = MBELT + 17 * MFL;                  // the storeys over the roof: 79.8 on
-                rect(mb, w, 0, w.len, y0, f0, -PR, M_STONE);
-                m_shaft(mb, w, 0, w.len, nb, f0, 4, MT_CR, id);
-                if (CLOSE) m_piers(mb, w, 0, w.len, nb, y0, f0, M_PIER);
+                rect(mb, w, 0, w.len, y0, f0, -PR, FL(M_STONE));
+                m_shaft(mb, w, 0, w.len, nb, f0, 4, MT_CR, id, false, true, true);
+                if (CLOSE) m_piers(mb, w, 0, w.len, nb, y0, f0, FL(M_PIER));
             }
             // the crown: a belt, a storey of windows, the frieze of the chiefs' heads, the parapet
             const double cs = 1.6;                                                     // the crown stands back from the corners
-            if (CLOSE) block(mb, w, -0.4, w.len + 0.4, MT_CR, MT_CR + 0.7, 0, 0.35, M_STONE);
-            else rect(mb, w, 0, w.len, MT_CR, MT_CR + 0.7, 0.2, M_STONE);
+            if (CLOSE) block(mb, w, -0.4, w.len + 0.4, MT_CR, MT_CR + 0.7, 0, 0.35, FL(M_STONE));
+            else rect(mb, w, 0, w.len, MT_CR, MT_CR + 0.7, 0.2, FL(M_STONE));
             const Wall wc{w.W(0, 0, -0.6), w.t, w.n, w.len};
             Hole h[12]; int nh = 0;
             for (int j = 0; j < 7; j++) { const double s = cs + (w.len - 2 * cs) * (j + 0.5) / 7; h[nh++] = Hole{s - 0.6, s + 0.6, MT_CR + 1.3, MT_CR + 3.4}; }
-            holed(mb, wc, cs, w.len - cs, MT_CR + 0.7, MT_TOP, h, nh, M_STONE);
-            for (int j = 0; j < nh; j++) window(mb, wc, h[j], 0.3, 1, 1, glass(700 + i * 11 + j, j, 0.35), M_STONE, M_SASH, 0.05);
+            holed(mb, wc, cs, w.len - cs, MT_CR + 0.7, MT_TOP, h, nh, FL(M_STONE));
+            if (CLOSE) for (int j = 0; j < nh; j++) window(mb, wc, h[j], 0.3, 1, 1, glass(700 + i * 11 + j, j, 0.35), FL(M_STONE), M_SASH, 0.05);
             if (CLOSE) {
-                block(mb, wc, cs, w.len - cs, MT_CR + 4.0, MT_CR + 4.35, 0, 0.2, M_STONE);
+                block(mb, wc, cs, w.len - cs, MT_CR + 4.0, MT_CR + 4.35, 0, 0.2, FL(M_STONE));
                 for (int j = 0; j < 14; j++) m_chief(mb, wc, cs + 0.3 + (w.len - 2 * cs - 0.6) * (j + 0.5) / 14, MT_CR + 4.5);
-                block(mb, wc, cs - 0.2, w.len - cs + 0.2, MT_TOP - 0.2, MT_PAR, 0, 0.4, M_STONE);
-            } else rect(mb, wc, cs, w.len - cs, MT_TOP - 0.2, MT_PAR, 0.3, M_STONE);
+                block(mb, wc, cs - 0.2, w.len - cs + 0.2, MT_TOP - 0.2, MT_PAR, 0, 0.4, FL(M_STONE));
+            } else rect(mb, wc, cs, w.len - cs, MT_TOP - 0.2, MT_PAR, 0.3, FL(M_STONE));
             // the chamfer at the corner after this face, from the crown's belt up
             const P2 c0 = {b.u + (a.u - b.u) / w.len * cs, b.v + (a.v - b.v) / w.len * cs};
             const P2 nxt = T[(i + 2) % 4]; const double l2 = m_sqrt((nxt.u - b.u) * (nxt.u - b.u) + (nxt.v - b.v) * (nxt.v - b.v));
             const P2 c1 = {b.u + (nxt.u - b.u) / l2 * cs, b.v + (nxt.v - b.v) / l2 * cs};
             const V3 out = H((c0.u + c1.u) / 2 - (MTW + MTE) / 2, (c0.v + c1.v) / 2 - (MTN + MTS) / 2);
-            face(mb, P(c0.u, c0.v, MT_CR + 0.7) + w.n * -0.6, P(c1.u, c1.v, MT_CR + 0.7) + w.n * -0.6 * 0, P(c1.u, c1.v, MT_PAR), P(c0.u, c0.v, MT_PAR), scale(M_STONE, 0.92), out);
+            face(mb, P(c0.u, c0.v, MT_CR + 0.7) + w.n * -0.6, P(c1.u, c1.v, MT_CR + 0.7) + w.n * -0.6 * 0, P(c1.u, c1.v, MT_PAR), P(c0.u, c0.v, MT_PAR), FL(scale(M_STONE, 0.92)), out);
             // the corner below the crown: the tower's edge from the roof to the crown's belt
-            if (CLOSE && !front) block(mb, w, -0.6, 0.6, MU5 - 0.4, MT_CR, 0, 0.25, M_PIER, false);
+            if (CLOSE && !front) block(mb, w, -0.6, 0.6, MU5 - 0.4, MT_CR, 0, 0.25, FL(M_PIER), false);
         }
         // the crown's roof: a hipped roof of eight sides over the chamfered plan [ASSUMED copper, as the pavilions']
         const double cs = 1.6, in = 0.6;
@@ -520,8 +531,8 @@ void mart(MeshBuilder& mb) {
         // the front's corner piers, the portal's frame of the tower's base up past the roof
         if (CLOSE) {
             const Wall wf = m_wall(12);
-            block(mb, wf, -0.2, 1.4, MB_PL, MT_CR, 0, 0.3, M_PIER, false);
-            block(mb, wf, wf.len - 1.4, wf.len + 0.2, MB_PL, MT_CR, 0, 0.3, M_PIER, false);
+            block(mb, wf, -0.2, 1.4, MB_PL, MSH1, 0, 0.3, M_PIER, false); block(mb, wf, -0.2, 1.4, MSH1, MT_CR, 0, 0.3, FL(M_PIER), false);
+            block(mb, wf, wf.len - 1.4, wf.len + 0.2, MB_PL, MSH1, 0, 0.3, M_PIER, false); block(mb, wf, wf.len - 1.4, wf.len + 0.2, MSH1, MT_CR, 0, 0.3, FL(M_PIER), false);
         }
     }
 }
@@ -556,6 +567,10 @@ void a_arcade(MeshBuilder& mb, const Wall& w, double sc, double ow, int id) {
     const double r = ow / 2, y0 = A_G3 + 0.4, ys = A_AR - 0.45 - r;
     arch_in(mb, w, sc, r, y0, ys, A_IN, A_LIME, A_DARK, 10);
     const double fl = (ys + r * 0.3 - y0) / 4, d = -A_IN + 0.03;
+    if (!CLOSE) {
+        for (int f = 1; f < 3; f++) rect(mb, w, sc - r + 0.2, sc - 0.2, y0 + f * fl + 0.55, y0 + (f + 1) * fl - 0.25, 0.06, glass(id * 4 + f, f, A_SHARE));
+        return;
+    }
     for (int f = 0; f < 4; f++) {
         const double g0 = y0 + f * fl + 0.55, g1 = f == 3 ? ys : y0 + (f + 1) * fl - 0.25;
         for (int e = 0; e < 2; e++) {
@@ -577,6 +592,7 @@ void a_arcade(MeshBuilder& mb, const Wall& w, double sc, double ow, int id) {
 // one bay of the eighth and ninth storeys: two arches, each two storeys high
 void a_double(MeshBuilder& mb, const Wall& w, double sc, double bw, int id) {
     const double r = m_min(0.8, bw * 0.16), y0 = A_AR + 0.75, ys = A_CAP - 0.55 - r;
+    if (!CLOSE) { rect(mb, w, sc - bw * 0.36, sc + bw * 0.36, y0, ys + r * 0.7, 0.04, glass(id * 2, 8, A_SHARE)); return; }
     for (int e = -1; e <= 1; e += 2) {
         const double c = sc + e * bw * 0.235;
         arch_in(mb, w, c, r, y0, ys, 0.32, A_LIME, A_DARK, 8);
@@ -589,6 +605,7 @@ void a_double(MeshBuilder& mb, const Wall& w, double sc, double bw, int id) {
 // lintels repeated "on a lighter scale, in the last story")
 void a_tenth(MeshBuilder& mb, const Wall& w, double sc, double bw, int id) {
     const double hw = bw * 0.36, y0 = A_CAP + 0.75, y1 = A_COR - 0.75;
+    if (!CLOSE) { rect(mb, w, sc - hw, sc + hw, y0, y1, 0.04, glass(id, 10, A_SHARE)); return; }
     for (int k = 0; k < 3; k++) {
         const double a = sc - hw + 2 * hw * k / 3 + (k ? 0.12 : 0), b = sc - hw + 2 * hw * (k + 1) / 3 - (k < 2 ? 0.12 : 0);
         rect(mb, w, a, b, y0, y1, -0.3, glass(id, 10 + k, A_SHARE));
@@ -651,8 +668,8 @@ void a_front(MeshBuilder& mb, const Wall& w, double sb, int nb, double bw, int g
         if (CLOSE) block(mb, w, hg[i].s0 - 0.25, hg[i].s1 + 0.25, hg[i].y1, hg[i].y1 + 0.75, 0, 0.12, scale(A_GRAN, 1.12), false);     // the lintel
         if (CLOSE && !dr) rect(mb, w, hg[i].s0, hg[i].s1, hg[i].y1 - 0.75, hg[i].y1 - 0.68, -0.4, A_FRAME);                            // the transom bar
     }
-    for (int i = 0; i < n2; i++) window(mb, w, h2[i], 0.4, 2, 1, glass(id * 3 + 1, i, A_SHARE), A_GRAN, A_FRAME, 0.05);
-    for (int i = 0; i < n3; i++) window(mb, w, h3[i], 0.35, 2, 1, glass(id * 3 + 2, i, A_SHARE), A_GRAN3, A_FRAME, 0.05);
+    if (CLOSE) for (int i = 0; i < n2; i++) window(mb, w, h2[i], 0.4, 2, 1, glass(id * 3 + 1, i, A_SHARE), A_GRAN, A_FRAME, 0.05);
+    if (CLOSE) for (int i = 0; i < n3; i++) window(mb, w, h3[i], 0.35, 2, 1, glass(id * 3 + 2, i, A_SHARE), A_GRAN3, A_FRAME, 0.05);
     a_courses(mb, w, 0, L, 0.0, A_G2, hg, ng, A_GRAN);
     if (CLOSE) {
         Hole hb[48]; int nbh = 0; for (int i = 0; i < n2; i++) hb[nbh++] = h2[i];
@@ -755,7 +772,7 @@ void a_tower_base(MeshBuilder& mb, const Wall& w, double s0, double s1, int id) 
     Hole he[8]; int ne = 0;
     for (int k = 0; k < 8; k++) { const double s = s0 + L * (k + 0.5) / 8; he[ne++] = Hole{s - 0.7, s + 0.7, A_G2 + 0.7, A_G3 - 0.9}; }
     holed(mb, w, s0, s1, A_G2, A_G3, he, ne, A_GRAN);
-    for (int k = 0; k < ne; k++) window(mb, w, he[k], 0.35, 2, 1, glass(id + 3, k, 0.15), A_GRAN, A_FRAME, 0.05);
+    if (CLOSE) for (int k = 0; k < ne; k++) window(mb, w, he[k], 0.35, 2, 1, glass(id + 3, k, 0.15), A_GRAN, A_FRAME, 0.05);
     block(mb, w, s0 - 0.35, s1 + 0.35, A_G3, A_G3 + 0.45, 0, 0.35, A_LIME);
 }
 // the tower over the roof: on each face its arches (three on the long faces, one on the short), a belt, the attic colonnade (a
@@ -775,7 +792,7 @@ void a_tower(MeshBuilder& mb) {
         holed(mb, w, 0, L, base, yb1, h, na, A_LIME);
         for (int k = 0; k < na; k++) {
             arch_in(mb, w, ac[k], r, ya, ysp, 0.5, A_LIME, A_DARK, 10);
-            for (int f = 0; f < 3; f++) {
+            if (CLOSE) for (int f = 0; f < 3; f++) {
                 const double g0 = ya + 0.5 + f * 3.7, g1 = f == 2 ? ysp : g0 + 2.6;
                 for (int e = 0; e < 2; e++) rect(mb, w, e ? ac[k] + 0.12 : ac[k] - r + 0.12, e ? ac[k] + r - 0.12 : ac[k] - 0.12, g0, g1, -0.47, glass(9000 + i * 31 + k * 7 + f, e, 0.45));
             }
@@ -809,7 +826,7 @@ void a_tower(MeshBuilder& mb) {
         Hole hs[12]; int nsw = 0;
         for (int k = 0; k < (longf ? 9 : 5); k++) { const double s = 1.2 + (L - 2.4) * (k + 0.5) / (longf ? 9 : 5); hs[nsw++] = Hole{s - 0.45, s + 0.45, yl1 + 0.75, A_TCOR - 0.35}; }
         holed(mb, w, 0, L, yl1, A_TCOR, hs, nsw, A_LIME);
-        for (int k = 0; k < nsw; k++) window(mb, w, hs[k], 0.25, 1, 1, glass(9300 + i * 13 + k, 1, 0.3), A_LIME, A_FRAME, 0.04);
+        if (CLOSE) for (int k = 0; k < nsw; k++) window(mb, w, hs[k], 0.25, 1, 1, glass(9300 + i * 13 + k, 1, 0.3), A_LIME, A_FRAME, 0.04);
         if (CLOSE) {
             for (int k = 0; k <= (int)(L / 0.9); k++) { const double s = 0.2 + (L - 0.4) * k / (int)(L / 0.9); block(mb, w, s - 0.16, s + 0.16, A_TCOR, A_TCOR + 0.9, 0, 0.55, A_LIME2); }
             block(mb, w, -1.0, L + 1.0, A_TCOR + 0.9, A_TCOR + 1.9, 0, 1.0, A_LIME);
@@ -878,7 +895,7 @@ void auditorium(MeshBuilder& mb) {
             const int nc = (int)(w.len / 4.2);
             for (int f = 0; f < 4 && nc > 0; f++) for (int c = 0; c < nc && nh < 64; c++) { const double s = w.len * (c + 0.5) / nc, y = A_CAP - f * 3.6; h[nh++] = Hole{s - 0.6, s + 0.6, y - 2.6, y - 0.4}; }
             holed(mb, w, 0, w.len, FY, A_TOP + 0.6, h, nh, A_BRICK);
-            for (int k = 0; k < nh; k++) window(mb, w, h[k], 0.2, 1, 2, glass(7000 + i * 97 + k, k, A_SHARE * 0.7), A_BRICK, A_FRAME, 0.04);
+            if (CLOSE) for (int k = 0; k < nh; k++) window(mb, w, h[k], 0.2, 1, 2, glass(7000 + i * 97 + k, k, A_SHARE * 0.7), A_BRICK, A_FRAME, 0.04);
         }
     }
     // ---- the roofs: the ranges round the theatre at the main roof; the theatre's lower roof, the stage house, the banquet hall
@@ -903,7 +920,7 @@ void auditorium(MeshBuilder& mb) {
             Hole h[24]; int nh = 0; const int nc = (int)(w.len / 3.6);
             for (int c = 0; c < nc && nh < 24; c++) { const double s = w.len * (c + 0.5) / nc; h[nh++] = Hole{s - 0.55, s + 0.55, yt + 2.0, yt + 4.1}; }
             holed(mb, w, 0, w.len, yt, yr, h, nh, A_BRICK);
-            for (int k = 0; k < nh; k++) window(mb, w, h[k], 0.15, 1, 1, glass(7500 + i * 31 + k, 2, 0.3), A_BRICK, A_FRAME, 0);
+            if (CLOSE) for (int k = 0; k < nh; k++) window(mb, w, h[k], 0.15, 1, 1, glass(7500 + i * 31 + k, 2, 0.3), A_BRICK, A_FRAME, 0);
         }
         P2 th[6] = {{rw, tn}, {ANX, tn}, {ANX, tnh}, {re, tnh}, {re, rs}, {rw, rs}}; poly(mb, th, 6, yt, scale(A_TAR, 1.1));
         box(mb, rw, rw + 13, tn, rs, yt, A_TOP + 0.4, A_BRICK, A_TAR);                                   // the stage house
@@ -930,8 +947,3 @@ void mart_auditorium_model(MeshBuilder& mb, const SkyTier& t, const SkyModel& m,
         default: break;
     }
 }
-#else
-void mart_auditorium_model(MeshBuilder& mb, const SkyTier& t, const SkyModel& m, V3 c, bool close, double foot) {
-    (void)mb; (void)t; (void)m; (void)c; (void)close; (void)foot;          // (to be modelled: the draft above, under MART_DRAFT)
-}
-#endif
