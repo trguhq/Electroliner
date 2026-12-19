@@ -8,6 +8,7 @@ V3 skyline_centre() {
 // Each tier is drawn plain, with rows of windows on the larger faces: dark by day, and
 // after dark some of them lit (an opaque vertex's alpha is a lamp's threshold: see gfx.h).
 int skyline_count() { int n = 0; for (int i = 0; i < NSKYLINE; i++) if (SKYLINE[i].building + 1 > n) n = SKYLINE[i].building + 1; return n < SKYLINE_MAX ? n : SKYLINE_MAX; }
+bool skyline_ballpark(int b) { for (int i = 0; i < NSKYLINE; i++) if (SKYLINE[i].building == b && SKYLINE[i].shape == TIER_BALLPARK) return true; return false; }
 V3 skyline_position(int b) {
     for (int i = 0; i < NSKYLINE; i++) if (SKYLINE[i].building == b) return V3{SKYLINE[i].x, SKYLINE_GROUND, SKYLINE[i].z};      // its lowest tier comes first
     return V3{0, SKYLINE_GROUND, 0};
@@ -17,6 +18,7 @@ Mesh skyline_build(V3 anchor, bool close, int building) {
     for (int i = 0; i < NSKYLINE; i++) {
         const SkyTier& t = SKYLINE[i];
         if (building >= 0 && t.building != building) continue;
+        if (t.shape == TIER_BALLPARK) { wrigley_model(mb, anchor, close); continue; }
         // (a floodlit top or a beacon comes on when it is properly dark, not with the first lamps of dusk:
         // lit at the first trace of evening, the tops stood out gold against a sky still light)
         Col wall = {t.wall[0], t.wall[1], t.wall[2], (u8)(t.lit ? 150 : 255)};

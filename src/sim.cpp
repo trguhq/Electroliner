@@ -774,10 +774,14 @@ static double limit_at(const RouteData& rd, double s, int dir) {
 static void speed_limits(const RouteData& rd, const Train& t, double len, double& now, double& next, double& dist) {
     now = 1e9;
     for (double b = 0; b <= len; b += 8) now = m_min(now, limit_at(rd, t.s - t.dir * b, t.dir));
+    // The nearest restriction ahead lower than the one the train is under: where it begins, and the lowest figure over the
+    // whole of it. A curve's limit comes in graded steps (25, 20, 15, 20, 30 within a tenth of a mile): they are one
+    // restriction to warn of, not one after another (0.2.39). A further one beyond it is shown once this is reached.
     next = 0; dist = 0;
     for (double a = 20; a < 2000; a += 20) {
         double l = limit_at(rd, t.s + t.dir * a, t.dir);
-        if (l < now - 0.5) { next = l; dist = a; break; }             // the nearest: a lower one still beyond it is shown once this is reached
+        if (l < now - 0.5) { if (!dist) dist = a; next = next > 0 ? m_min(next, l) : l; }
+        else if (dist > 0) break;
     }
 }
 double sim_speed_limit() { return g->hud[HUD_LIMIT]; }
@@ -1275,7 +1279,11 @@ void sim_init() {
     build_ghost();
     g->skyAnchor = skyline_centre();
     g->nsky = skyline_count();
-    for (int b = 0; b < g->nsky; b++) { g->skyPos[b] = skyline_position(b); g->skyFar[b] = skyline_build(g->skyPos[b], false, b); g->skyNear[b] = skyline_build(g->skyPos[b], true, b); }
+    for (int b = 0; b < g->nsky; b++) {
+        g->skyPos[b] = skyline_position(b);
+        if (skyline_ballpark(b)) g->skyPos[b].y = world_ground(*g->world.route, g->skyPos[b].x, g->skyPos[b].z);     // the ballpark stands on its own ground, not the Loop's streets
+        g->skyFar[b] = skyline_build(g->skyPos[b], false, b); g->skyNear[b] = skyline_build(g->skyPos[b], true, b);
+    }
     cta_init(g->cta, route_howard_dempster, scene_howard_dempster); g->cta.limit = cta_limit_at;
     nsl_init(g->nsl, route_howard_dempster, scene_howard_dempster);
     g->traffic = traffic_create(g->world);

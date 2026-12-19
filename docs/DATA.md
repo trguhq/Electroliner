@@ -2601,3 +2601,34 @@ structure numbers (docs/north_research.md, B3); OpenStreetMap power lines (ODbL)
   Loop's on that line, and the Shore Line's and Mundelein branch's own. The stroke font gained B F J Q V X Y Z and
   . , ' - / ( ) : (the cars' lettering uses none of them, so it is unchanged).
 - tools/shot.cpp: PLACARDS=mask (1 stations, 2 landmarks) and STOPAREAS=list of stops render them.
+
+## Wrigley Field as it stood in 1950; the speed warning for a curve (0.2.39, not yet published)
+
+- Wrigley Field has a model of its own (src/wrigley.cpp), in place of the eight boxes it was: the double-deck grandstand
+  of 1914 and 1927-28 round the home-plate corner (lower deck from the field wall, upper deck under the roof on its
+  columns, ramps and concourses behind out to Clark Street and Addison, cream walls, green seats and steel); the
+  bleachers of 1937 along Waveland and Sheffield, shallow in the corners and deep in centre field, behind the brick
+  outfield wall under its ivy (11.5 ft high, 15 ft in the corners); the hand-worked scoreboard (75 by 27 ft, its top 60
+  ft over the street) at the back of the centre-field bleachers facing home plate, with the clock of 1941 on top and a
+  mast with a yardarm and pennants; the field with its skinned infield, mound, bases, plate and foul lines to the
+  poles; and the marquee of 1934 at Clark and Addison, blue in 1950 ("WRIGLEY FIELD / HOME OF CHICAGO CUBS"). No light
+  towers (1988).
+- The plan is today's, which is that of 1950: today's streets fit the 1938 Cook County air photograph to a few metres,
+  and its grandstand to today's roof. From OpenStreetMap: the field to its walls (relation 2083717), the pitcher's mound
+  (way 98236771), the grandstand roof (way 1265638386), the flagpole over the scoreboard (node 1136462937). Home plate
+  is fitted so that the foul lines clear both corners and the line to second base passes within a metre of the mound:
+  left-field line almost due north (353 ft to the corner), right-field line almost due east, centre field 38 degrees
+  east of north (400 ft lands on the wall). ASSUMED: the decks' and roof's heights (roof 22-23 m), the seats' rake, the
+  bleachers' height (to 10 m) and their brick backs, the foul poles' colour and height, the colours of the stands.
+- The park's record in data/prominent.json is now one block-wide tier of shape "ballpark", so the scene keeps the whole
+  block clear: the five buildings the scene had put there went (today's two video boards of 2015, one of them dated
+  1890 from the parcel's record, and three small stand-ins at the right-field corner), and the trees in the block.
+  Rebuilding the scene also reshuffled the cemeteries' headstones and the street-density figures (both are laid out
+  in sequence); nothing else changed.
+- The landmark stands on its own ground (world_ground at its centre), not on the Loop's street level that the skyline
+  uses.
+- The speed warning (High-vis HUD and the HUD's line) now gives the nearest restriction ahead as one: where it begins
+  and the lowest figure anywhere in it. On the 'L' a curve's limit comes in graded steps from its radius (25, 20, 15,
+  20, 30 mph within a tenth of a mile), and the warning had run through them one after another.
+- The name boards now stand square to the camera (in the plane of the picture), and are drawn over everything but the
+  page's panels (a new draw flag, DRAW_TOP: no depth test; drawn last of all, after the cab).

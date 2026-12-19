@@ -9,7 +9,7 @@ import sys; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import landmarks
 data = landmarks.load(ROOT)
 coslat = math.cos(math.radians(meta['lat0']))
-SHAPES = {'box': 0, 'octagon': 1, 'cylinder': 2, 'pyramid': 3, 'spire': 4, 'dome': 5}
+SHAPES = {'box': 0, 'octagon': 1, 'cylinder': 2, 'pyramid': 3, 'spire': 4, 'dome': 5, 'ballpark': 6}      # ballpark: Wrigley Field, a model of its own (src/wrigley.cpp)
 def col(c): return [max(0, min(255, int(round(float(v) * 255)))) for v in c[:3]]
 # Researched positions are good to ten metres or so, and several of these buildings stood hard
 # against the 'L'. None may stand on the tracks: one that overlaps them is moved straight away

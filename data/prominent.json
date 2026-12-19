@@ -1078,97 +1078,27 @@
   "year": 1914,
   "demolished": null,
   "height_ft_cited": null,
-  "height_m": 22.0,
-  "top_m": 36,
+  "height_m": 23.0,
+  "top_m": 24,
   "floors": 2,
   "storeys": 2,
   "plan": {
    "ew_m": 160,
    "ns_m": 160,
    "shape": "ballpark: double-deck grandstand wrapping the south-west (home plate) corner from the left-field corner on Waveland round to the right-field corner on Sheffield; low bleachers along Waveland (north) and Sheffield (east) with the scoreboard at their apex",
-   "note": "OSM bbox 160 x 161 m. Upper deck 1927; bleachers, ivy and scoreboard 1937; clock on the scoreboard 1941; no lights until 1988 (all sourced). Heights [estimated]. Scoreboard 27 ft high x 75 ft wide [recalled, not re-verified]."
+   "note": "The park's plan is today's, which is that of 1950 (checked against the 1938 Cook County air photograph, which today's streets fit to a few metres): the playing field to its walls and the pitcher's mound from OpenStreetMap (pitch relation 2083717, way 98236771), the grandstand roof from way 1265638386; home plate placed 59 ft from the mound's centre towards the backstop, on the line to centre field, which the published 355/400/353 ft then fit to within 2 m (left-field line almost due north, right-field line almost due east, centre field 42 degrees east of north). Outfield wall 11.5 ft, 15 ft in the corners; scoreboard 27 x 75 ft, its top 60 ft over the street (MLB, NPR, Chicago landmark report). Grandstand heights, the decks' rake and the bleachers' height [estimated]. Upper deck 1927-28; bleachers, ivy and scoreboard 1937; clock on the scoreboard 1941; no lights until 1988 (all sourced)."
   },
   "description": "As of June 1950: a steel-and-concrete two-deck grandstand with a flat roof on slender columns, the outside walls a plain cream/white painted concrete and stucco with open ramps (not today's brick and ironwork restoration); a blue (not red - red dates from 1960) art-deco marquee at Clark and Addison; brick outfield wall covered in ivy; curved, stepped bleachers; and behind centre field the big hand-operated scoreboard, painted dark green (repainted from its original reddish-brown in the 1940s [recalled, not re-verified]) with a round clock on top and a flag mast with yardarm. NO light towers. From the train the view is from the east, across Sheffield Avenue: the back of the right-field bleachers and the scoreboard 110-160 m away, with the grandstand beyond. Afternoon games only.",
   "tiers": [
    {
     "from_m": 0,
-    "to_m": 22,
-    "ew_m": 34,
-    "ns_m": 150,
-    "offset_east_m": -63,
-    "offset_south_m": 0,
-    "shape": "box",
-    "note": "third-base/left-field side grandstand, two decks and roof [estimated; real stand is curved]"
-   },
-   {
-    "from_m": 0,
-    "to_m": 22,
-    "ew_m": 150,
-    "ns_m": 34,
-    "offset_east_m": -5,
-    "offset_south_m": 63,
-    "shape": "box",
-    "note": "first-base side grandstand along Addison [estimated]"
-   },
-   {
-    "from_m": 0,
-    "to_m": 9,
-    "ew_m": 26,
-    "ns_m": 90,
-    "offset_east_m": 66,
-    "offset_south_m": -25,
-    "shape": "box",
-    "note": "right-field bleachers along Sheffield [estimated]"
-   },
-   {
-    "from_m": 0,
-    "to_m": 9,
-    "ew_m": 90,
-    "ns_m": 26,
-    "offset_east_m": 10,
-    "offset_south_m": -66,
-    "shape": "box",
-    "note": "left-field bleachers along Waveland [estimated]"
-   },
-   {
-    "from_m": 9,
-    "to_m": 14,
-    "ew_m": 40,
-    "ns_m": 14,
-    "offset_east_m": 45,
-    "offset_south_m": -60,
-    "shape": "box",
-    "note": "raised centre-field bleacher section under the scoreboard [estimated]"
-   },
-   {
-    "from_m": 14,
-    "to_m": 22.5,
-    "ew_m": 23,
-    "ns_m": 3,
-    "offset_east_m": 45,
-    "offset_south_m": -62,
-    "shape": "box",
-    "note": "scoreboard, 27 x 75 ft, facing south-west [size recalled]"
-   },
-   {
-    "from_m": 22.5,
-    "to_m": 24.5,
-    "ew_m": 3,
-    "ns_m": 1,
-    "offset_east_m": 45,
-    "offset_south_m": -62,
-    "shape": "cylinder",
-    "note": "clock (1941)"
-   },
-   {
-    "from_m": 24.5,
-    "to_m": 36,
-    "ew_m": 0.5,
-    "ns_m": 0.5,
-    "offset_east_m": 45,
-    "offset_south_m": -62,
-    "shape": "spire",
-    "note": "flag mast with yardarm [estimated]"
+    "to_m": 24,
+    "ew_m": 188,
+    "ns_m": 185,
+    "offset_east_m": -4.5,
+    "offset_south_m": 7.6,
+    "shape": "ballpark",
+    "note": "the whole park, block-wide, drawn by its own model (src/wrigley.cpp): grandstand, bleachers, ivy, scoreboard, field, marquee"
    }
   ],
   "colours": {
@@ -1190,7 +1120,13 @@
   "route_chainage_m": 10850,
   "sources": [
    "https://en.wikipedia.org/wiki/Wrigley_Field",
-   "https://www.openstreetmap.org/way/1265638386"
+   "https://www.openstreetmap.org/way/1265638386",
+   "https://www.openstreetmap.org/relation/2083717",
+   "https://www.mlb.com/cubs/ballpark/information/history",
+   "https://www.npr.org/2017/08/12/542585335/inside-wrigley-field-the-scorekeepers-stay-true-to-baseballs-beginnings",
+   "https://www.chicago.gov/dam/city/depts/zlup/Historic_Preservation/Publications/Wrigley_Field.pdf",
+   "https://sabr.org/bioproj/park/wrigley-field-chicago",
+   "ISGS 1938 Cook County air photograph"
   ],
   "confidence": 3,
   "height_ft_cited_m": null,

@@ -47,7 +47,7 @@ extern const Placard PLACARDS[] = {
   {"St. Vincent de Paul Church", 1621.4f, 10824.9f, 42.7f},
   {"Belmont-Sheffield Trust", 1577.5f, 8883.3f, 24.0f},
   {"Vic Theatre", 1635.5f, 8901.1f, 23.0f},
-  {"Wrigley Field", 1490.5f, 7936.9f, 36.0f},
+  {"Wrigley Field", 1490.5f, 7936.9f, 24.0f},
   {"McJunkin Building", 1338.1f, 6106.5f, 14.0f},
   {"Wilson Shops and Lower Wilson yard", 1258.6f, 6237.5f, 13.0f},
   {"Sheridan Plaza Hotel", 1595.7f, 5989.8f, 46.0f},
