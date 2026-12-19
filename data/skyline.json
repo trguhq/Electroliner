@@ -1549,91 +1549,109 @@
   "name": "Continental Companies Building (built as Straus Building)",
   "name_today": "Metropolitan Tower, 310 S. Michigan",
   "address": "310 S. Michigan Ave (SW corner Michigan & Jackson)",
-  "lat": 41.87789,
-  "lon": -87.62494,
+  "lat": 41.8779652,
+  "lon": -87.624897,
   "year": 1924,
   "height_ft_cited": 475,
-  "height_m": 126.5,
-  "top_m": 144.8,
-  "floors": 30,
+  "height_m": 110.1,
+  "top_m": 132.7,
+  "floors": 32,
   "plan": {
-   "ew_m": 52.1,
-   "ns_m": 48.8,
-   "shape": "near-square block (light court to the rear), tower over the Michigan Ave front",
-   "note": "About 160 ft on Michigan x 171 ft on Jackson, recalled from Randall [estimated]. 21-storey base, 9-storey tower, 40 ft stepped pyramid and 20 ft glass beehive are sourced; height_m is the tower roof below the pyramid."
+   "ew_m": 52.8,
+   "ns_m": 48.26,
+   "shape": "a hollow square of 22 storeys over the whole lot round a light court in its middle; a tower of 10 storeys more over the middle of the Michigan Avenue front, its east face that front's, set back from Jackson Boulevard and from the south side; over its colonnade an attic storey, the set-in attic, the stepped pyramid, the bison's pedestal and the glass beehive",
+   "note": "OpenStreetMap's outline (relation 17414022) 52.8 m on Jackson Boulevard by 48.3 m on Michigan Avenue (171 by 160 ft), its light court 17 by 15 m. 'The main shaft of building is twenty-two stories high and carries a ten-story tower on the Michigan Avenue side' (Stone, July 1925); the hollow square round 'an inside light and air court entirely surrounded by offices' (the same; the Architectural Forum's typical floor plan, September 1924). The tower 23.2 m (eight of the front's sixteen bays) by 19 m [estimated from photographs and the orthophotographs of 2016 and 2018]. Heights from the photographs of 1924 and 1928 (their verticals parallel), scaled on the main cornice at 260 ft beside the McCormick Building's: the main cornice's soffit 78.2 m, its top 80.5 m (264 ft), the belt course under the colonnade 88.8 m, the set-in attic's cornice 110.1 m, the stepped pyramid of 40 ft (sourced) to 123.5 m, the beehive of 20 ft (sourced) to 132.7 m (435 ft; the Commission gives 430 ft). The 475 ft of Stone (1925) and the references since would put the main cornice at about 283 ft, above the zoning's 264 ft and the McCormick Building's 260 ft beside it; not used [estimated]."
   },
   "tiers": [
    {
     "from_m": 0,
     "to_m": 80.5,
-    "ew_m": 52.1,
-    "ns_m": 48.8,
+    "ew_m": 52.8,
+    "ns_m": 48.26,
     "offset_east_m": 0,
     "offset_south_m": 0,
     "shape": "box",
-    "note": "21-storey base to the 264 ft limit (sourced storeys)"
+    "note": "the base: 21 storeys to the main cornice (264 ft) round the light court, the attic storey over it [estimated heights]"
    },
    {
     "from_m": 80.5,
-    "to_m": 118,
-    "ew_m": 22,
-    "ns_m": 22,
-    "offset_east_m": 10,
+    "to_m": 99.2,
+    "ew_m": 19.0,
+    "ns_m": 23.2,
+    "offset_east_m": 16.9,
     "offset_south_m": 0,
     "shape": "box",
-    "note": "9-storey tower (sourced), plan [estimated]"
+    "note": "the tower over the middle of the Michigan Avenue front, its east face the front's: three storeys, the colonnade's two and the entablature [estimated plan and heights]"
    },
    {
-    "from_m": 118,
-    "to_m": 126.5,
-    "ew_m": 18,
-    "ns_m": 18,
-    "offset_east_m": 10,
+    "from_m": 99.2,
+    "to_m": 110.1,
+    "ew_m": 14.6,
+    "ns_m": 18.2,
+    "offset_east_m": 16.9,
     "offset_south_m": 0,
     "shape": "box",
-    "note": "top of tower [estimated]"
+    "note": "the attic storey with the urns at its corners and the set-in attic of two storeys [estimated]"
    },
    {
-    "from_m": 126.5,
-    "to_m": 138.7,
-    "ew_m": 18,
-    "ns_m": 18,
-    "offset_east_m": 10,
+    "from_m": 110.1,
+    "to_m": 123.5,
+    "ew_m": 12.6,
+    "ns_m": 15.1,
+    "offset_east_m": 16.9,
     "offset_south_m": 0,
     "shape": "pyramid",
-    "note": "stepped pyramid, 40 ft (sourced); render as a ziggurat if possible"
+    "note": "the stepped pyramid of limestone, 40 ft (sourced), and its base; floodlit"
    },
    {
-    "from_m": 138.7,
-    "to_m": 144.8,
-    "ew_m": 3,
-    "ns_m": 3,
-    "offset_east_m": 10,
+    "from_m": 123.5,
+    "to_m": 132.7,
+    "ew_m": 4.4,
+    "ns_m": 4.4,
+    "offset_east_m": 16.9,
     "offset_south_m": 0,
     "shape": "cylinder",
-    "note": "glass 'beehive' on four stone bison, 20 ft (sourced)"
+    "note": "the four bison, the drum of the bells and the glass beehive of 20 ft (sourced) that held the four beacons"
    }
   ],
   "colours": {
    "walls": [
-    0.66,
-    0.64,
-    0.59
-   ],
-   "crown": [
-    0.6,
-    0.6,
+    0.63,
+    0.61,
     0.56
    ],
-   "note": "Indiana limestone; pyramid stone/metal grey in 1950 (the present steel sheathing is recent); beehive blue glass [0.2,0.3,0.7]."
+   "crown": [
+    0.67,
+    0.65,
+    0.6
+   ],
+   "note": "Indiana limestone: 'The first five stories are faced in Select Buff Indiana Oolitic Limestone and the balance, including the tower in Variegated Indiana Limestone' (Stone, July 1925); the stepped pyramid limestone (its stainless steel sheathing is of the 2000s); the alley's wall and the light court brick [assumed]; darkened for the Loop's soot of 1950. The beehive's glass in a bronze frame; the blue glass box in it dates only from 1954."
   },
-  "lit_at_night": "Beehive held four directional beacons from 1924; replaced by the steady deep-blue light only in 1954 (sourced). In 1950 show at most a white/blue point of light.",
+  "lit_at_night": "The stepped pyramid floodlit and the beehive lit, a beacon in it shining to each point of the compass, by the skyline's rule (lit if the research says it ever was): 'the stepped lantern of the Straus Building was bathed in colored light and its ornamental glass beehive included a flashing beacon', part of the original design; 'Searchlights, which beamed in all directions from the beehive, were replaced in 1954 by a blue light. The stepped pyramid remains floodlit.' (the Commission on Chicago Landmarks, 2002); 'Originally there were four beacons sending streams of light on the four compass points, but since 1954 a more sedate blue light has been used' (Danzer, 2002). Their use in 1950 not verified [assumed]; the colour of the floodlights of 1924 not found (white assumed). The offices' windows light one by one.",
   "sources": [
    "https://en.wikipedia.org/wiki/Metropolitan_Tower_(Chicago)",
-   "https://chicagology.com/skyscrapers/skyscrapers042/"
+   "https://chicagology.com/skyscrapers/skyscrapers042/ (Chicago Tribune 30 November 1922, 22 November 1924; photographs of 1924 and 1928; the Ross & Browne map of 1928)",
+   "https://archive.org/details/CityOfChicagoLandmarkDesignationReports (HistoricMichiganBoulevardDistrict: the Commission on Chicago Landmarks' report, 2002, building 28)",
+   "https://archive.org/details/usmodernist-AF-1924-09 (The Architectural Forum, September 1924, plate 44: the photograph, the typical, ground and basement floor plans)",
+   "http://www.quarriesandbeyond.org/states/in/pdf/new_towers_of_stone_in_chicago-stone-july_1925.docx.pdf (Stone, July 1925)",
+   "https://www.historians.org/perspectives-article/history-between-the-hotels-a-self-guided-tour-december-2002/ (G. A. Danzer, Perspectives, December 2002)",
+   "https://commons.wikimedia.org/wiki/Category:Metropolitan_Tower_(Chicago) (photographs of 2008 to 2016)",
+   "https://data.isgs.illinois.edu/arcgis/rest/services/Imagery (IL_Cook_2016, IL_Cook_2018: orthophotographs)",
+   "https://www.openstreetmap.org/relation/17414022"
   ],
-  "confidence": 3,
-  "height_ft_cited_m": 144.8
+  "confidence": 4,
+  "height_ft_cited_m": 144.8,
+  "coord_basis": "the middle of the building's outline on OpenStreetMap (relation 17414022), 52.8 m on Jackson Boulevard by 48.3 m on Michigan Avenue, the street grid turned 1.22 degrees from the frame's east",
+  "notes": "Standing (Metropolitan Tower, flats since 2005-07). Modelled in full (src/straus.cpp); the tower's plan, the storeys' heights and the base as the 1940s left it estimated or assumed (docs/DATA.md).",
+  "model": {
+   "kind": "straus",
+   "plan_m": [
+    52.8,
+    48.26
+   ],
+   "grid_deg": 1.22,
+   "note": "src/straus.cpp: the Commission's district report (2002), the Architectural Forum (September 1924), Stone (July 1925), photographs of 1924, 1928 and 2008-2016, the orthophotographs of 2016 and 2018, OpenStreetMap's outline"
+  }
  },
  {
   "rank": 16,

@@ -15,7 +15,7 @@ extern const Placard PLACARDS[] = {
   {"Carbide and Carbon Building", 4031.6f, 14782.4f, 153.3f},
   {"American National Bank Building", 3442.7f, 15182.3f, 146.0f},
   {"Bankers Building", 3490.7f, 15608.8f, 145.1f},
-  {"Continental Companies Building", 4021.6f, 15746.5f, 144.8f},
+  {"Continental Companies Building", 4025.2f, 15738.2f, 132.7f},
   {"American Furniture Mart", 4687.6f, 13912.7f, 144.5f},
   {"Sheraton Hotel", 4116.9f, 14265.9f, 143.6f},
   {"Steuben Club Building", 3303.6f, 14972.4f, 141.1f},
