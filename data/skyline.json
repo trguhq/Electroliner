@@ -864,174 +864,159 @@
   "rank": 9,
   "name": "Pure Oil Building (built as Jewelers Building)",
   "name_today": "35 East Wacker",
-  "address": "35 E. Wacker Drive (SW corner Wabash & Wacker)",
-  "lat": 41.88656,
-  "lon": -87.62656,
+  "address": "35 E. Wacker Drive (SW corner Wabash Ave & Wacker Drive; South Water St until 1926), Haddock Place behind, Holden Court to the west",
+  "lat": 41.8865278,
+  "lon": -87.6267919,
   "year": 1927,
   "height_ft_cited": 523,
   "height_m": 159.4,
   "top_m": 159.4,
-  "floors": 40,
+  "floors": 41,
   "plan": {
-   "ew_m": 49.4,
-   "ns_m": 42.7,
-   "shape": "rectangle (full small block)",
-   "note": "Site 162 x 140 ft (sourced); which side is 162 ft is [estimated] as the Wacker front."
+   "ew_m": 50.75,
+   "ns_m": 43.96,
+   "shape": "a main block of 23 storeys over the whole lot (its middle a garage of car lifts until 1940), the four corner temples on its roof; a tower of 18 storeys more on the middle: its rusticated base of the 24th and 25th floors, the shaft of the 26th to the 35th, the round belvedere between four corner piers and the dome",
+   "note": "162 x 140 ft site (Tribune 16 April 1924), the 162 ft on Wacker Drive (the 1925 elevation and second floor plan); OpenStreetMap's outline 50.75 x 43.96 m (way 124865488), the street grid turned 0.33 degrees. Heights from the architects' elevation of 22 May 1925 scaled to its 523 ft: the main block's 24th floor 80.9 m (265 ft), the tower 258 ft more."
   },
   "tiers": [
    {
     "from_m": 0,
-    "to_m": 82,
-    "ew_m": 49.4,
-    "ns_m": 42.7,
+    "to_m": 83.4,
+    "ew_m": 50.75,
+    "ns_m": 43.96,
     "offset_east_m": 0,
     "offset_south_m": 0,
     "shape": "box",
-    "note": "24-storey main block (sourced storeys) [estimated]"
+    "note": "the main block, 23 storeys and its balustrade (sourced), heights from the 1925 elevation"
    },
    {
-    "from_m": 82,
-    "to_m": 90,
-    "ew_m": 7,
-    "ns_m": 7,
-    "offset_east_m": -21,
-    "offset_south_m": -18,
-    "shape": "cylinder",
-    "note": "NW corner tempietto hiding a water tank (four sourced) [estimated]"
-   },
-   {
-    "from_m": 82,
-    "to_m": 90,
-    "ew_m": 7,
-    "ns_m": 7,
-    "offset_east_m": 21,
-    "offset_south_m": -18,
-    "shape": "cylinder",
-    "note": "NE corner tempietto [estimated]"
-   },
-   {
-    "from_m": 82,
-    "to_m": 90,
-    "ew_m": 7,
-    "ns_m": 7,
-    "offset_east_m": -21,
-    "offset_south_m": 18,
-    "shape": "cylinder",
-    "note": "SW corner tempietto [estimated]"
-   },
-   {
-    "from_m": 82,
-    "to_m": 90,
-    "ew_m": 7,
-    "ns_m": 7,
-    "offset_east_m": 21,
-    "offset_south_m": 18,
-    "shape": "cylinder",
-    "note": "SE corner tempietto [estimated]"
-   },
-   {
-    "from_m": 90,
-    "to_m": 94,
-    "ew_m": 7,
-    "ns_m": 7,
-    "offset_east_m": -21,
-    "offset_south_m": -18,
-    "shape": "dome",
-    "note": "dome of NW tempietto [estimated]"
-   },
-   {
-    "from_m": 90,
-    "to_m": 94,
-    "ew_m": 7,
-    "ns_m": 7,
-    "offset_east_m": 21,
-    "offset_south_m": -18,
-    "shape": "dome",
-    "note": "dome of NE tempietto [estimated]"
-   },
-   {
-    "from_m": 90,
-    "to_m": 94,
-    "ew_m": 7,
-    "ns_m": 7,
-    "offset_east_m": -21,
-    "offset_south_m": 18,
-    "shape": "dome",
-    "note": "dome of SW tempietto [estimated]"
-   },
-   {
-    "from_m": 90,
-    "to_m": 94,
-    "ew_m": 7,
-    "ns_m": 7,
-    "offset_east_m": 21,
-    "offset_south_m": 18,
-    "shape": "dome",
-    "note": "dome of SE tempietto [estimated]"
-   },
-   {
-    "from_m": 82,
-    "to_m": 90,
-    "ew_m": 30,
-    "ns_m": 30,
+    "from_m": 80.9,
+    "to_m": 90.5,
+    "ew_m": 28.7,
+    "ns_m": 28.7,
     "offset_east_m": 0,
     "offset_south_m": 0,
     "shape": "box",
-    "note": "wider transitional 25th floor (sourced) [estimated]"
+    "note": "the tower's base, the 24th and 25th floors, rusticated, its balustrade round the 26th floor's promenade [estimated plan]"
    },
    {
-    "from_m": 90,
-    "to_m": 136,
-    "ew_m": 22,
-    "ns_m": 22,
+    "from_m": 90.5,
+    "to_m": 126.3,
+    "ew_m": 21.9,
+    "ns_m": 21.9,
     "offset_east_m": 0,
     "offset_south_m": 0,
     "shape": "box",
-    "note": "17-18 storey square tower with hexagonal corner piers, to the cornice above floor 35 (sourced) [estimated]"
+    "note": "the tower's shaft, the 26th to 35th floors, hexagonal corner piers (sourced) [estimated size]"
    },
    {
-    "from_m": 136,
-    "to_m": 150,
-    "ew_m": 18,
-    "ns_m": 18,
+    "from_m": 126.3,
+    "to_m": 132.7,
+    "ew_m": 21.9,
+    "ns_m": 21.9,
+    "offset_east_m": 0,
+    "offset_south_m": 0,
+    "shape": "box",
+    "note": "the attic and the balustrade over the shaft's cornice"
+   },
+   {
+    "from_m": 132.7,
+    "to_m": 147.6,
+    "ew_m": 17.7,
+    "ns_m": 17.7,
     "offset_east_m": 0,
     "offset_south_m": 0,
     "shape": "cylinder",
-    "note": "circular drum / colonnaded belvedere [estimated]"
+    "note": "the round belvedere, the 38th to 40th floors, between four corner piers"
    },
    {
-    "from_m": 150,
+    "from_m": 147.6,
     "to_m": 159.4,
-    "ew_m": 15,
-    "ns_m": 15,
+    "ew_m": 13.4,
+    "ns_m": 13.4,
     "offset_east_m": 0,
     "offset_south_m": 0,
     "shape": "dome",
-    "note": "dome with oculus; 523 ft (sourced)"
+    "note": "the dome with its oculus; 523 ft (sourced)"
+   },
+   {
+    "from_m": 83.4,
+    "to_m": 99.1,
+    "ew_m": 6.1,
+    "ns_m": 6.1,
+    "offset_east_m": -21.45,
+    "offset_south_m": -18.05,
+    "shape": "box",
+    "note": "a corner temple, screen of a water tank (Tribune 4 July 1926) [estimated size]"
+   },
+   {
+    "from_m": 83.4,
+    "to_m": 99.1,
+    "ew_m": 6.1,
+    "ns_m": 6.1,
+    "offset_east_m": -21.45,
+    "offset_south_m": 18.05,
+    "shape": "box",
+    "note": "a corner temple, screen of a water tank (Tribune 4 July 1926) [estimated size]"
+   },
+   {
+    "from_m": 83.4,
+    "to_m": 99.1,
+    "ew_m": 6.1,
+    "ns_m": 6.1,
+    "offset_east_m": 21.45,
+    "offset_south_m": -18.05,
+    "shape": "box",
+    "note": "a corner temple, screen of a water tank (Tribune 4 July 1926) [estimated size]"
+   },
+   {
+    "from_m": 83.4,
+    "to_m": 99.1,
+    "ew_m": 6.1,
+    "ns_m": 6.1,
+    "offset_east_m": 21.45,
+    "offset_south_m": 18.05,
+    "shape": "box",
+    "note": "a corner temple, screen of a water tank (Tribune 4 July 1926) [estimated size]"
    }
   ],
   "colours": {
    "walls": [
-    0.78,
-    0.7,
-    0.56
+    0.6,
+    0.54,
+    0.45
    ],
    "crown": [
-    0.7,
-    0.66,
-    0.56
+    0.58,
+    0.53,
+    0.45
    ],
-   "note": "Tan/cream terra cotta above a grey limestone first floor (sourced). Domes terra cotta-coloured [estimated]."
+   "note": "Gray limestone on the ground storey, tan terra cotta over it, dark green spandrels at the 20th to 22nd floors (the landmark report); darkened for the Loop's soot (C. W. Cushman's colour photograph of 1944)."
   },
-  "lit_at_night": "Peaks/domes lit at night in the late 1920s (sourced). About 1950 a large PURE OIL sign; floodlighting then not verified.",
+  "lit_at_night": "The tower floodlit: its shaft and the round belvedere lit, the restaurant's arched windows lit (the Tribune's colour photograph of 3 November 1929, 'the lighted peaks of ... the Pure Oil building'; a photograph of about 1935; a postcard of about 1930); in 1950 by the skyline's rule, ASSUMED. A PURE OIL sign on the roof facing the river (the old record's note; its form and place ASSUMED). The offices' windows.",
   "sources": [
    "https://en.wikipedia.org/wiki/35_East_Wacker",
-   "https://en.wikipedia.org/wiki/List_of_tallest_buildings_in_Chicago",
-   "https://chicagology.com/skyscrapers/skyscrapers024/",
-   "https://www.skyscrapercenter.com/building/35-east-wacker-drive/3398"
+   "https://www.chicagolandmarkreports.org/landmark/35-east-wacker-building-l195/ (the Commission's report, December 1992, with the 1925 elevation and second floor plan)",
+   "https://archive.org/download/NationalRegisterNominationsForChicago/Michigan-wackerNrNom_djvu.txt (Michigan-Wacker Historic District, 1978, no. 9)",
+   "https://chicagology.com/skyscrapers/skyscrapers024/ (Chicago Tribune 16 April 1924, 4 July 1926, 3 November 1929; photographs of 1926-29)",
+   "https://purl.dlib.indiana.edu/iudl/archives/cushman/P02887 (C. W. Cushman, North State Street, 1 October 1944, the building behind)",
+   "https://www.alamy.com/stock-photo-chicago-by-night-1935-48335929.html (the river at night, about 1935)",
+   "https://commons.wikimedia.org/wiki/File:Wacker_Drive_At_Night,_Chicago,_Illinois_(NBY_415585).jpg (Curt Teich postcard, about 1930)",
+   "https://www.openstreetmap.org/way/124865488"
   ],
   "confidence": 4,
-  "height_ft_cited_m": 159.4
+  "height_ft_cited_m": 159.4,
+  "coord_basis": "the middle of the building's outline on OpenStreetMap (way 124865488), 50.75 m on Wacker Drive by 43.96 m on Wabash Avenue, the street grid turned 0.33 degrees from the frame's east",
+  "notes": "Standing. Modelled in full (src/river_towers.cpp); the tower's base, the belvedere's piers and the temples' size estimated from the 1925 elevation and photographs; the sign ASSUMED.",
+  "model": {
+   "kind": "jewelers",
+   "plan_m": [
+    50.75,
+    43.96
+   ],
+   "grid_deg": 0.33,
+   "note": "src/river_towers.cpp: the landmark report (1992) with the 1925 elevation and plan, photographs of 1927-44, OpenStreetMap's outline"
+  }
  },
  {
   "rank": 10,
@@ -2141,5 +2126,105 @@
   ],
   "confidence": 3,
   "height_ft_cited_m": 137.8
+ },
+ {
+  "rank": 21,
+  "name": "Wrigley Building",
+  "name_today": "Wrigley Building",
+  "address": "400-410 N. Michigan Ave (NW corner of Michigan Avenue and the river): the south building on the river, the north annex across North Water Street to Hubbard Street",
+  "lat": 41.889661,
+  "lon": -87.6247811,
+  "year": 1921,
+  "year_annex": 1924,
+  "height_ft_cited": 438,
+  "height_m": 121.3,
+  "top_m": 131.0,
+  "floors": 30,
+  "plan": {
+   "ew_m": 68.62,
+   "ns_m": 80.93,
+   "shape": "the south building on a trapezoidal lot, 16 storeys and the clock tower centred on its front to the bridge plaza; the north annex of 16 storeys over the block to Hubbard Street with a pavilion on its Michigan Avenue front; North Water Street between them, crossed by walkways at the 3rd and 14th floors",
+   "note": "The south building: 135 ft on the bridge plaza, 75 ft on the river, 88 ft on Rush Street, 155 ft on North Water Street, 11,494 sq ft, a tower 42 ft square (Tribune, 4 April 1920); OpenStreetMap's outlines (relation 17460539) 41.0, 23.1, 27.2 and 47.2 m, the tower's 12.3 m. The main body 210 ft and the tower 188 ft over it, 398 ft (the landmark report), the 32 ft spike over that; 438 ft to the tip from the lower level (CTBUH)."
+  },
+  "tiers": [
+   {
+    "from_m": 0,
+    "to_m": 66.7,
+    "ew_m": 47.0,
+    "ns_m": 36.8,
+    "offset_east_m": -10.12,
+    "offset_south_m": 22.42,
+    "shape": "box",
+    "note": "the south building (1921), 16 storeys to 210 ft (sourced) and its parapet; trapezoidal, its front to the bridge plaza at 35 degrees"
+   },
+   {
+    "from_m": 0,
+    "to_m": 66.7,
+    "ew_m": 68.6,
+    "ns_m": 37.0,
+    "offset_east_m": -0.67,
+    "offset_south_m": -21.94,
+    "shape": "box",
+    "note": "the north annex (1924), 16 storeys (sourced) over the block from North Water Street to Hubbard Street; its front on Michigan Avenue slanting"
+   },
+   {
+    "from_m": 64.0,
+    "to_m": 131.0,
+    "ew_m": 12.2,
+    "ns_m": 12.2,
+    "offset_east_m": -3.43,
+    "offset_south_m": 17.68,
+    "shape": "box",
+    "note": "the clock tower after the Giralda (sourced), 188 ft over the main body, the ring colonnade, the cupola and the 32 ft spike (sourced) [stage heights estimated from the elevation drawing]"
+   },
+   {
+    "from_m": 64.0,
+    "to_m": 86.4,
+    "ew_m": 10.4,
+    "ns_m": 7.0,
+    "offset_east_m": 24.82,
+    "offset_south_m": -26.07,
+    "shape": "box",
+    "note": "the annex's pavilion over its front [estimated size from photographs]"
+   }
+  ],
+  "colours": {
+   "walls": [
+    0.8,
+    0.8,
+    0.79
+   ],
+   "crown": [
+    0.88,
+    0.89,
+    0.9
+   ],
+   "note": "Glazed terra cotta in six shades of white, a muted light gray at the foot to a blue-white at the top (the landmark report), kept washed; bronze shop fronts."
+  },
+  "lit_at_night": "Floodlit white every night since 1921 but for the war and two spells in the 1970s, the strongest light on the tower, with a revolving beacon at its top (the landmark report); reflectors on the annex's roof light the tower (photograph, 1950). The faces over North Water Street left dark (night photographs). The clock faces lit; the offices' windows.",
+  "sources": [
+   "https://en.wikipedia.org/wiki/Wrigley_Building",
+   "https://www.chicagolandmarkreports.org/landmark/wrigley-building-l318/ (the Commission's report, 2012, with the tower's elevation and photographs of 1921-2011)",
+   "https://archive.org/download/NationalRegisterNominationsForChicago/Michigan-wackerNrNom_djvu.txt (Michigan-Wacker Historic District, 1978, no. 3)",
+   "https://elibaum.com/2024/08/04/wrigley-walkway.html (Chicago Tribune 30 and 31 August 1931: the 14th-floor bridge)",
+   "https://commons.wikimedia.org/wiki/File:1950%2BA003005_(3551932959).jpg (from the tower, 1950: the reflectors on the annex's roof)",
+   "https://commons.wikimedia.org/wiki/File:Wrigley_Building_At_Night,_Chicago,_Illinois_(NBY_416590).jpg (Curt Teich postcard, 1920s)",
+   "https://commons.wikimedia.org/wiki/File:Wrigley_Building_and_Tribune_Tower,_1950s,_Chicago_-_Postcard.png",
+   "https://commons.wikimedia.org/wiki/Category:Wrigley_Building (photographs of 2006-2023)",
+   "https://www.openstreetmap.org/relation/17460539"
+  ],
+  "confidence": 4,
+  "height_ft_cited_m": 133.5,
+  "coord_basis": "the middle of the two buildings' outlines on OpenStreetMap (relation 17460539: ways 1271821350, the south building, and 68831071, the annex), 68.6 by 80.9 m, the street grid turned 1.75 degrees from the frame's east",
+  "notes": "Standing. Modelled in full (src/river_towers.cpp); storey heights, the setback section's pavilions, the annex's pavilion and the walkways' form estimated from photographs.",
+  "model": {
+   "kind": "wrigley",
+   "plan_m": [
+    68.62,
+    80.93
+   ],
+   "grid_deg": 1.75,
+   "note": "src/river_towers.cpp: the landmark report (2012) with the tower's elevation, photographs of 1921-2023, OpenStreetMap's outlines"
+  }
  }
 ]
