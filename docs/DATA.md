@@ -2758,7 +2758,8 @@ structure numbers (docs/north_research.md, B3); OpenStreetMap power lines (ODbL)
 - **The Kenosha depot's rooms, through its windows.** Close to (inside the landmarks' near distance), the depot's windows
   and doors are cut through its walls, glazed with clear glass set back in the brick, and the rooms behind are drawn,
   by day a little dimmer than out of doors and after dark in their own lamplight (`depot_rooms`, drawn with indoor
-  light like the trains' interiors). No plan or photograph of Kenosha's inside has been found. Its sister station at
+  light like the trains' interiors). Within 750 m only: farther off the depot has solid walls and dark panes that light
+  at dusk. No plan or photograph of Kenosha's inside has been found. Its sister station at
   Mundelein, of the same plan, was photographed inside when new (IRM, NSL negative 997, 15 July 1926): one long
   waiting room walled in face brick on a light plinth up past the windows, a plaster frieze, a dark wooden cornice, a
   flat plaster ceiling, a terrazzo floor with dark bands, white opal globes hanging on stems, cast-iron radiators under

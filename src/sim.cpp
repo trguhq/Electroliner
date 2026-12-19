@@ -1760,7 +1760,7 @@ void sim_draw(int w, int h) {
     draw(v, g->farLake, Placement{V3{0, LAKE_SURFACE, 0}, {1, 0, 0}, {0, 1, 0}, {0, 0, 1}}, false, DRAW_HAZE);
     // The tall buildings: a distant skyline in the far layer; within 5 km they are drawn in
     // the near one instead, with the rest of the scene, as buildings standing on the ground.
-    const double TOWER_NEAR = 4500, SEE_NEAR = 300;      // (SEE_NEAR: as close as a depot's rooms are drawn, as for the shops' windows)
+    const double TOWER_NEAR = 4500, SEE_NEAR = 750;      // (SEE_NEAR: as close as a depot's rooms are drawn, as for the shops' windows)
     for (int b = 0; b < g->nsky; b++) {
         double d = length(V3{g->skyPos[b].x - eye.x, 0, g->skyPos[b].z - eye.z});
         if (d >= TOWER_NEAR && d < 32000) draw(v, g->skyFar[b], Placement{g->skyPos[b], {1, 0, 0}, {0, 1, 0}, {0, 0, 1}}, false, DRAW_HAZE);
@@ -1880,7 +1880,7 @@ void sim_draw(int w, int h) {
     Item items[128]; int n = 0;
     for (int b = 0; b < g->nsky && n < 100; b++) {                    // the depots' window glass
         double d = length(g->skyPos[b] - eye);
-        if (g->skySee[b].nBlend && d < 300) items[n++] = {&g->skySee[b], Placement{g->skyPos[b], {1, 0, 0}, {0, 1, 0}, {0, 0, 1}}, d};      // (SEE_NEAR)
+        if (g->skySee[b].nBlend && d < 750) items[n++] = {&g->skySee[b], Placement{g->skyPos[b], {1, 0, 0}, {0, 1, 0}, {0, 0, 1}}, d};      // (SEE_NEAR)
     }
     for (int i = 0; i < g->world.nsections; i++) {
         const Section& s = g->world.sections[i];
