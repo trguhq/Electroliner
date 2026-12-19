@@ -102,7 +102,8 @@ void church_model(MeshBuilder& mb, const SkyTier& t, const SkyChurchModel& s, V3
 // Uptown National Bank building, the Riviera Theatre with its shops and flats
 // The landmarks seen from the Evanston line (src/evanston.cpp): Dyche Stadium, the Baha'i House of Worship, the Calvary Cemetery
 // gate and the boarded Calvary station house across Chicago Avenue from it, and downtown Evanston's Hotel Orrington
-enum { MODEL_ARAGON, MODEL_BANK, MODEL_RIVIERA, MODEL_DYCHE, MODEL_BAHAI, MODEL_CALVARY_GATE, MODEL_CALVARY_STATION, MODEL_ORRINGTON };
+enum { MODEL_ARAGON, MODEL_BANK, MODEL_RIVIERA, MODEL_DYCHE, MODEL_BAHAI, MODEL_CALVARY_GATE, MODEL_CALVARY_STATION, MODEL_ORRINGTON,
+       MODEL_MART, MODEL_AUDITORIUM, MODEL_PITTSFIELD, MODEL_CARBIDE, MODEL_GRANADA, MODEL_UPTOWN_THEATRE, MODEL_EDGEWATER, MODEL_NASH };
 struct SkyModel { int building, kind; float ex, ez; };
 extern const SkyModel SKYLINE_MODEL[];
 extern const int NSKYLINE_MODEL;
@@ -111,6 +112,13 @@ const SkyModel* skyline_model(int building);                 // null if it is no
 void uptown_model(MeshBuilder& mb, const SkyTier& t, const SkyModel& m, V3 c, bool close, double foot);
 // src/evanston.cpp: the same for the Evanston line's landmarks (MODEL_DYCHE and after)
 void evanston_model(MeshBuilder& mb, const SkyTier& t, const SkyModel& m, V3 c, bool close, double foot);
+// The same for the main line's landmarks modelled in full since: src/mart.cpp (the Merchandise Mart, the Auditorium Building),
+// src/loop_towers.cpp (the Pittsfield and Carbide and Carbon Buildings), src/theatres.cpp (the Granada and Uptown Theatres),
+// src/edgewater_nash.cpp (the Edgewater Beach Hotel; Nash Motors' main plant, Kenosha)
+void mart_auditorium_model(MeshBuilder& mb, const SkyTier& t, const SkyModel& m, V3 c, bool close, double foot);
+void loop_towers_model(MeshBuilder& mb, const SkyTier& t, const SkyModel& m, V3 c, bool close, double foot);
+void theatres_model(MeshBuilder& mb, const SkyTier& t, const SkyModel& m, V3 c, bool close, double foot);
+void edgewater_nash_model(MeshBuilder& mb, const SkyTier& t, const SkyModel& m, V3 c, bool close, double foot);
 // A building of the Loyola University campus or of Mundelein College beside it modelled in full (a tier of shape "campus"; src/loyola.cpp,
 // from its record's "campus" particulars): which of them it is, how its plan is turned (the angle in degrees from the map's east to
 // its own, x east and z south), the colours of its walls, its trim and its roofs. Madonna della Strada Chapel is a church (CH_DECO).
