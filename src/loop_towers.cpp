@@ -20,8 +20,9 @@
 //    Architectural Photographing Co., Wikimedia Commons) and OpenStreetMap's outline (way 147400407). In about 1950 a slender
 //    mast stood on the campanile (photographs of the Archie family, 1950, and of 1951).
 // Night: the rooms' windows light one by one, the shops and lobbies at dusk, the Pittsfield's arcade lamps over the sidewalk.
-// The Carbide's floodlighting of 1929 (The American Architect, December 1929) is not drawn: nothing found shows it in use
-// after the war (FLOODLIT below). docs/DATA.md says what is ESTIMATED and what is ASSUMED.
+// The Carbide's crown and campanile floodlit, by the rule the skyline's towers follow (floodlit if it ever was): lit when new
+// (The American Architect, December 1929), its use in 1950 not verified (FLOODLIT below). docs/DATA.md says what is ESTIMATED
+// and what is ASSUMED.
 #include "skyline.h"
 #include "lettering.h"
 
@@ -656,13 +657,18 @@ const double TW = 15.9, CTU0 = CU - TW, CTV1 = -CV + TW, CTU = CU - TW / 2, CTV 
 const double NC = 3.4, KI = 1.6, CW = 2.15;
 // The floodlighting of 1929 (The American Architect, December 1929): the tower's shaft lit from the setback at the 24th floor,
 // fading out by the 35th, "the brilliantly lighted tower corners" and the campanile's foot rising from the dark. The company's
-// brochure of 1932 still has it "flood lighted at night". Nothing found shows it lit after the war; the gold top has been lit
-// every night since November 2007. Set this to light the crown and the campanile after dark.
-const bool FLOODLIT = false;
+// brochure of 1932 still has it "flood lighted at night"; nothing found shows whether it was lit in 1950 (the gold top has
+// been lit every night since November 2007). Drawn by the rule the skyline's other towers follow (tools/build_skyline.py:
+// floodlit if the research says it ever was, 1950 not verified): the crown's top storey, the corner piers and the campanile
+// lit once it is properly dark, each in its own colour (surfaces a lamp lights, gfx.h); the shaft and the base's gold dark.
+const bool FLOODLIT = true;
 const Col CGRAN = K(0.09, 0.09, 0.10), CGRN = K(0.18, 0.265, 0.215), CGRN2 = K(0.23, 0.32, 0.26), CSPAN = K(0.14, 0.20, 0.17),
           CGOLD = K(0.74, 0.59, 0.27), CBRZ = K(0.28, 0.22, 0.13), CTAR = K(0.22, 0.22, 0.21), CSTEEL = K(0.30, 0.31, 0.31);
 const double CFL = FLOODLIT ? 2 : 1;                       // (a normal of length 2: a surface a lamp lights, gfx.h)
-Col gold(double k = 1) { Col c = scale(CGOLD, k); if (FLOODLIT) c.a = 150; return c; }
+Col gold(double k = 1) { return scale(CGOLD, k); }
+// a colour of the floodlit top: on with the skyline's floodlit tops, once it is properly dark (skyline.cpp's threshold)
+Col flood(Col c) { if (FLOODLIT) c.a = 150; return c; }
+Col goldf(double k = 1) { return flood(gold(k)); }
 int CSEQ = 0;
 
 // the granite storeys of a front, from s0 along nb bays of bw: the piers, the shop windows of the ground storey under their
@@ -706,8 +712,8 @@ void c_granite(MeshBuilder& mb, const Wall& w, double L, double s0, int nb, doub
     }
     if (L > s) rect(mb, w, s, L, FY, C_GR, 0, CGRAN);
     // the band of gold flower medallions over the granite (the landmark report)
-    block(mb, w, 0, L, C_GR, C_GR + 0.55, 0, 0.1, gold(0.92), true, CFL);
-    if (CLOSE) for (double x = 0.5; x < L - 0.3; x += 0.95) block(mb, w, x - 0.17, x + 0.17, C_GR + 0.1, C_GR + 0.45, 0.1, 0.17, gold(1.05), false, CFL);
+    block(mb, w, 0, L, C_GR, C_GR + 0.55, 0, 0.1, gold(0.92), true);
+    if (CLOSE) for (double x = 0.5; x < L - 0.3; x += 0.95) block(mb, w, x - 0.17, x + 0.17, C_GR + 0.1, C_GR + 0.45, 0.1, 0.17, gold(1.05), false);
 }
 // the green storeys of a face: the piers in two shades of the green, gold strips on them and gold bosses in the spandrels
 // over the first `low` storeys
@@ -726,7 +732,7 @@ void c_green(MeshBuilder& mb, const Wall& w, double s0, double s1, double y0, in
         if (e - s > 0.4) {
             const double m = (s + e) / 2;
             if (hash2(id * 7 + i, 3) < 0.4) rect(mb, w, s + 0.12, e - 0.12, y0, y0 + n * C_FH, 0.02, CGRN2);
-            if (low > 0) block(mb, w, m - 0.09, m + 0.09, y0 + 0.4, y0 + low * C_FH - 0.3, 0, 0.07, gold(), false, CFL);
+            if (low > 0) block(mb, w, m - 0.09, m + 0.09, y0 + 0.4, y0 + low * C_FH - 0.3, 0, 0.07, gold(), false);
         }
         if (last) break;
         s = cl.c[i] + cl.w / 2;
@@ -739,7 +745,7 @@ void c_parapet(MeshBuilder& mb, const Wall& w, double s0, double s1, double y, c
     for (int i = 0; i + 1 < cl.n; i++) {
         const double m = (cl.c[i] + cl.c[i + 1]) / 2;
         if (m <= s0 + 0.3 || m >= s1 - 0.3) continue;
-        block(mb, w, m - 0.2, m + 0.2, y - 0.5, y + 1.6, 0, 0.12, gold(), false, CFL);
+        block(mb, w, m - 0.2, m + 0.2, y - 0.5, y + 1.6, 0, 0.12, gold(), false);
     }
 }
 void carbide(MeshBuilder& mb) {
@@ -768,9 +774,9 @@ void carbide(MeshBuilder& mb) {
         opening(mb, we, ea, eb, 0, 9.4, 0.9, CGRAN, A(K(0.15, 0.135, 0.11), 0.02));
         block(mb, we, ea - 0.3, eb + 0.3, 9.4, 10.5, 0, 0.12, CGRAN, true);
         if (CLOSE) {
-            for (int i = 0; i < 5; i++) { const double x = ea + 0.4 + i * (eb - ea - 0.8) / 4; block(mb, we, x - 0.32, x + 0.32, 9.55, 10.35, 0.12, 0.17, gold(), false, CFL); }
+            for (int i = 0; i < 5; i++) { const double x = ea + 0.4 + i * (eb - ea - 0.8) / 4; block(mb, we, x - 0.32, x + 0.32, 9.55, 10.35, 0.12, 0.17, gold(), false); }
             block(mb, we, ea, eb, 3.3, 3.85, -0.9, -0.75, CBRZ, true);                                    // the doors' head
-            letters(mb, we, LE / 2, 3.575, "CARBIDE AND CARBON BUILDING", 0.32, 0.05, 1.1, gold(1.1), -0.74, CFL);
+            letters(mb, we, LE / 2, 3.575, "CARBIDE AND CARBON BUILDING", 0.32, 0.05, 1.1, gold(1.1), -0.74);
             for (double x = ea + 0.22; x < eb - 0.1; x += 0.22) rect(mb, we, x - 0.02, x + 0.02, 3.85, 9.4, -0.62, CBRZ);   // the grille
             for (int r = 0; r < 6; r++) { const double y = 4.3 + r * 0.85; rect(mb, we, ea, eb, y - 0.03, y + 0.03, -0.6, CBRZ); }
             for (int q = 0; q < 3; q++) { const double x = ea + 0.75 + q * (eb - ea - 1.5) / 2; block(mb, we, x - 0.8, x + 0.8, 0, 2.6, -0.9, -0.84, A(K(0.15, 0.14, 0.12), 0.02), false); }
@@ -782,8 +788,8 @@ void carbide(MeshBuilder& mb) {
         }
     }
     // the name in the granite over the 3rd floor's windows on the two fronts
-    letters(mb, wn, LN / 2, C_GR - 0.62, "CARBIDE AND CARBON BUILDING", 0.75, 0.11, 1.3, gold(0.95), 0.02, CFL);
-    letters(mb, we, LE / 2, C_GR - 0.62, "CARBIDE AND CARBON BUILDING", 0.6, 0.09, 1.2, gold(0.95), 0.02, CFL);
+    letters(mb, wn, LN / 2, C_GR - 0.62, "CARBIDE AND CARBON BUILDING", 0.75, 0.11, 1.3, gold(0.95), 0.02);
+    letters(mb, we, LE / 2, C_GR - 0.62, "CARBIDE AND CARBON BUILDING", 0.6, 0.09, 1.2, gold(0.95), 0.02);
     // ---- the green storeys of the base, 4 to 23; on the two fronts the tower's run on to the 37th ----
     c_green(mb, wn, 0, sTn, C_GR, 20, cn, 3, sh);
     c_green(mb, wn, sTn, LN, C_GR, 34, cn, 3, sh);
@@ -814,10 +820,10 @@ void carbide(MeshBuilder& mb) {
         Cols c3; c3.n = 0; c3.w = BN - PW;
         for (int i = 1; i < 4; i++) c3.c[c3.n++] = (i + 0.5) * (TW / 5);
         storeys(mb, w, NC, TW - NC, C_SH, 1, C_KA - C_SH, c3, 0.85, 2.95, 0.36, CGRN, CSPAN, 600 + k, sh, 0, 1);
-        block(mb, w, NC, TW - NC, C_KA - 0.55, C_KA, 0, 0.14, gold(), true, CFL);                    // the gold band and its fans
+        block(mb, w, NC, TW - NC, C_KA - 0.55, C_KA, 0, 0.14, goldf(), true, CFL);                    // the gold band and its fans
         if (CLOSE) for (int e = 0; e < 2; e++) {
             const double x = e ? TW - NC - 0.5 : NC + 0.5;
-            block(mb, w, x - 0.42, x + 0.42, C_KA - 1.6, C_KA - 0.55, 0, 0.18, gold(), true, CFL);
+            block(mb, w, x - 0.42, x + 0.42, C_KA - 1.6, C_KA - 0.55, 0, 0.18, goldf(), true, CFL);
         }
         // the notch at this face's far corner: its two faces, its level top, gold along its edges
         const double ca = TW - NC;
@@ -830,8 +836,8 @@ void carbide(MeshBuilder& mb) {
         rect(mb, n1, 0, NC, C_SH, C_KA, 0, CGRN);
         rect(mb, n2, 0, NC, C_SH, C_KA, 0, CGRN);
         face(mb, P(cu0, cv0, C_SH), P(au, av, C_SH), P(cu2, cv2, C_SH), P(cu1, cv1, C_SH), CTAR, UP);
-        block(mb, w, ca, TW, C_SH - 0.5, C_SH + 0.25, 0, 0.12, gold(), false, CFL);
-        if (CLOSE) { const Wall& wr = kf[(k + 1) % 4]; block(mb, wr, 0, NC, C_SH - 0.5, C_SH + 0.25, 0, 0.12, gold(), false, CFL); }
+        block(mb, w, ca, TW, C_SH - 0.5, C_SH + 0.25, 0, 0.12, goldf(), false, CFL);
+        if (CLOSE) { const Wall& wr = kf[(k + 1) % 4]; block(mb, wr, 0, NC, C_SH - 0.5, C_SH + 0.25, 0, 0.12, goldf(), false, CFL); }
     }
     {   // the inset last storey, the zigzag band, the medallions, the parapet
         const double a0 = u0 + KI, a1 = u1 - KI, b0 = v0 + KI, b1 = v1 - KI, L = TW - 2 * KI;
@@ -844,17 +850,17 @@ void carbide(MeshBuilder& mb) {
             for (int i = 0; i < 4; i++) c2.c[c2.n++] = L / 2 + (i - 1.5) * 2.0;
             storeys(mb, w, 0, L, C_KA, 1, 3.0, c2, 0.5, 2.5, 0.3, CGRN, CSPAN, 700 + k, sh * 0.5, 0, 0);
             if (CLOSE) { rect(mb, w, c2.c[0] - 0.7, c2.c[0] + 0.7, C_KA + 0.5, C_KA + 2.5, -0.25, CGRN); rect(mb, w, c2.c[3] - 0.7, c2.c[3] + 0.7, C_KA + 0.5, C_KA + 2.5, -0.25, CGRN); }
-            block(mb, w, 0, L, C_KA + 3.0, C_KA + 3.4, 0, 0.1, gold(0.95), true, CFL);              // the zigzag band
-            rect(mb, w, 0, L, C_KA + 3.4, C_KB, 0, CGRN);
+            block(mb, w, 0, L, C_KA + 3.0, C_KA + 3.4, 0, 0.1, goldf(0.95), true, CFL);              // the zigzag band
+            rect(mb, w, 0, L, C_KA + 3.4, C_KB, 0, flood(CGRN), CFL);
             if (CLOSE) for (int i = 0; i < 12; i++) {                                               // the medallions
                 const double x = (i + 0.5) * L / 12, y = C_KA + 3.4 + 0.55, r = 0.36;
                 double xs[9], ys[9]; xs[0] = x; ys[0] = y;
                 for (int q = 0; q < 8; q++) { const double an = PI / 8 + q * PI / 4; xs[q + 1] = x + r * m_cos(an); ys[q + 1] = y + r * m_sin(an); }
-                for (int q = 0; q < 8; q++) tri(mb, w.W(xs[0], ys[0], 0.08), w.W(xs[q + 1], ys[q + 1], 0.08), w.W(xs[(q + 1) % 8 + 1], ys[(q + 1) % 8 + 1], 0.08), gold(1.05), w.n, CFL);
-                rect(mb, w, x - 0.16, x + 0.16, y - 0.16, y + 0.16, 0.1, CGRN2);
+                for (int q = 0; q < 8; q++) tri(mb, w.W(xs[0], ys[0], 0.08), w.W(xs[q + 1], ys[q + 1], 0.08), w.W(xs[(q + 1) % 8 + 1], ys[(q + 1) % 8 + 1], 0.08), goldf(1.05), w.n, CFL);
+                rect(mb, w, x - 0.16, x + 0.16, y - 0.16, y + 0.16, 0.1, flood(CGRN2), CFL);
             }
-            block(mb, w, -0.1, L + 0.1, C_KB - 0.3, C_KB, 0, 0.16, gold(0.9), true, CFL);
-            if (!CLOSE) rect(mb, w, 0, L, C_KA + 3.6, C_KA + 4.2, 0.05, gold(0.9));
+            block(mb, w, -0.1, L + 0.1, C_KB - 0.3, C_KB, 0, 0.16, goldf(0.9), true, CFL);
+            if (!CLOSE) rect(mb, w, 0, L, C_KA + 3.6, C_KA + 4.2, 0.05, goldf(0.9), CFL);
         }
         flat(mb, a0, b0, a1, b1, C_KB, CTAR);
     }
@@ -863,19 +869,19 @@ void carbide(MeshBuilder& mb) {
         const double su = k == 1 || k == 2 ? 1 : -1, sv = k >= 2 ? 1 : -1;
         const double cu = CTU + su * (TW / 2 - NC + CW / 2 - 0.15), cv = CTV + sv * (TW / 2 - NC + CW / 2 - 0.15);
         const double top = C_KB + 2.4;
-        box(mb, cu - CW / 2, cu + CW / 2, cv - CW / 2, cv + CW / 2, C_SH, top, CGRN, gold(), 1);
-        box(mb, cu - CW / 2 + 0.25, cu + CW / 2 - 0.25, cv - CW / 2 + 0.25, cv + CW / 2 - 0.25, top, top + 0.7, gold(), gold(1.1), CFL);
+        box(mb, cu - CW / 2, cu + CW / 2, cv - CW / 2, cv + CW / 2, C_SH, top, flood(CGRN), goldf(), CFL);
+        box(mb, cu - CW / 2 + 0.25, cu + CW / 2 - 0.25, cv - CW / 2 + 0.25, cv + CW / 2 - 0.25, top, top + 0.7, goldf(), goldf(1.1), CFL);
         if (CLOSE) for (int q = -1; q <= 1; q += 2) {                                   // two gold fins down each outer face
-            box(mb, cu + q * 0.45 - 0.06, cu + q * 0.45 + 0.06, sv > 0 ? cv + CW / 2 : cv - CW / 2 - 0.12, sv > 0 ? cv + CW / 2 + 0.12 : cv - CW / 2, C_KB - 3.0, top + 0.3, gold(1.08), gold(1.1), CFL);
-            box(mb, su > 0 ? cu + CW / 2 : cu - CW / 2 - 0.12, su > 0 ? cu + CW / 2 + 0.12 : cu - CW / 2, cv + q * 0.45 - 0.06, cv + q * 0.45 + 0.06, C_KB - 3.0, top + 0.3, gold(1.08), gold(1.1), CFL);
+            box(mb, cu + q * 0.45 - 0.06, cu + q * 0.45 + 0.06, sv > 0 ? cv + CW / 2 : cv - CW / 2 - 0.12, sv > 0 ? cv + CW / 2 + 0.12 : cv - CW / 2, C_KB - 3.0, top + 0.3, goldf(1.08), goldf(1.1), CFL);
+            box(mb, su > 0 ? cu + CW / 2 : cu - CW / 2 - 0.12, su > 0 ? cu + CW / 2 + 0.12 : cu - CW / 2, cv + q * 0.45 - 0.06, cv + q * 0.45 + 0.06, C_KB - 3.0, top + 0.3, goldf(1.08), goldf(1.1), CFL);
         }
     }
     // ---- the campanile: a stepped plinth, the shaft of gold terra cotta with its corners chamfered, a stack of panels up each
     // face and near the top a round boss of green and gold, a crest of gold; in about 1950 a slender mast on it ----
     {
         const double y0 = C_KB, y1 = y0 + 0.9, y2 = y1 + 0.8, y3 = C_CTOP - 1.9, hw = 2.15, ch = 0.55;
-        box(mb, CTU - 3.2, CTU + 3.2, CTV - 3.2, CTV + 3.2, y0, y1, CGRN, gold(0.9), 1);
-        box(mb, CTU - 2.7, CTU + 2.7, CTV - 2.7, CTV + 2.7, y1, y2, gold(0.95), gold(0.9), CFL);
+        box(mb, CTU - 3.2, CTU + 3.2, CTV - 3.2, CTV + 3.2, y0, y1, flood(CGRN), goldf(0.9), CFL);
+        box(mb, CTU - 2.7, CTU + 2.7, CTV - 2.7, CTV + 2.7, y1, y2, goldf(0.95), goldf(0.9), CFL);
         // the shaft: an octagon of four broad faces and four narrow chamfers, round from the north face's west end
         const double ou[8] = {CTU - hw + ch, CTU + hw - ch, CTU + hw, CTU + hw, CTU + hw - ch, CTU - hw + ch, CTU - hw, CTU - hw};
         const double ov[8] = {CTV - hw, CTV - hw, CTV - hw + ch, CTV + hw - ch, CTV + hw, CTV + hw, CTV + hw - ch, CTV - hw + ch};
@@ -883,24 +889,24 @@ void carbide(MeshBuilder& mb) {
             const int j = (i + 1) % 8;
             const double mu = (ou[i] + ou[j]) / 2 - CTU, mv = (ov[i] + ov[j]) / 2 - CTV;
             const bool broad = i % 2 == 0;
-            face(mb, P(ou[i], ov[i], y2), P(ou[j], ov[j], y2), P(ou[j], ov[j], y3), P(ou[i], ov[i], y3), broad ? gold() : gold(1.12), H(mu, mv), CFL);
+            face(mb, P(ou[i], ov[i], y2), P(ou[j], ov[j], y2), P(ou[j], ov[j], y3), P(ou[i], ov[i], y3), broad ? goldf() : goldf(1.12), H(mu, mv), CFL);
             if (!broad) continue;
             const double du = ou[j] - ou[i], dv = ov[j] - ov[i], L = m_sqrt(du * du + dv * dv), m = L / 2;
             const Wall bw{P(ou[i], ov[i], 0), H(du / L, dv / L), normalize(H(mu, mv)), L};
-            rect(mb, bw, m - 0.8, m + 0.8, y2 + 0.8, y3 - 3.6, 0.03, CGRN);                       // the panels up the middle
-            if (CLOSE) for (int r = 0; r < 9; r++) { const double y = y2 + 0.8 + r * (y3 - 4.4 - y2) / 9 + 0.12; rect(mb, bw, m - 0.7, m + 0.7, y, y + 0.75, 0.05, K(0.10, 0.15, 0.13)); }
+            rect(mb, bw, m - 0.8, m + 0.8, y2 + 0.8, y3 - 3.6, 0.03, flood(CGRN), CFL);                       // the panels up the middle
+            if (CLOSE) for (int r = 0; r < 9; r++) { const double y = y2 + 0.8 + r * (y3 - 4.4 - y2) / 9 + 0.12; rect(mb, bw, m - 0.7, m + 0.7, y, y + 0.75, 0.05, flood(K(0.10, 0.15, 0.13)), CFL); }
             const double by = y3 - 1.9, r1 = 0.78, r0 = 0.55; const int nq = CLOSE ? 12 : 6;       // the round boss: green in a gold ring
             for (int q = 0; q < nq; q++) {
                 const double a0 = 2 * PI * q / nq, a1 = 2 * PI * (q + 1) / nq;
                 face(mb, bw.W(m + r0 * m_cos(a0), by + r0 * m_sin(a0), 0.06), bw.W(m + r1 * m_cos(a0), by + r1 * m_sin(a0), 0.06),
-                     bw.W(m + r1 * m_cos(a1), by + r1 * m_sin(a1), 0.06), bw.W(m + r0 * m_cos(a1), by + r0 * m_sin(a1), 0.06), gold(1.08), bw.n, CFL);
-                tri(mb, bw.W(m, by, 0.07), bw.W(m + r0 * m_cos(a0), by + r0 * m_sin(a0), 0.07), bw.W(m + r0 * m_cos(a1), by + r0 * m_sin(a1), 0.07), K(0.16, 0.26, 0.22), bw.n);
+                     bw.W(m + r1 * m_cos(a1), by + r1 * m_sin(a1), 0.06), bw.W(m + r0 * m_cos(a1), by + r0 * m_sin(a1), 0.06), goldf(1.08), bw.n, CFL);
+                tri(mb, bw.W(m, by, 0.07), bw.W(m + r0 * m_cos(a0), by + r0 * m_sin(a0), 0.07), bw.W(m + r0 * m_cos(a1), by + r0 * m_sin(a1), 0.07), flood(K(0.16, 0.26, 0.22)), bw.n, CFL);
             }
         }
         // the crest: two stepped stages of gold, a little ridge of ornament on top
-        box(mb, CTU - hw + 0.2, CTU + hw - 0.2, CTV - hw + 0.2, CTV + hw - 0.2, y3, y3 + 0.9, gold(1.05), gold(), CFL);
-        box(mb, CTU - hw + 0.6, CTU + hw - 0.6, CTV - hw + 0.6, CTV + hw - 0.6, y3 + 0.9, C_CTOP - 0.4, gold(1.08), gold(), CFL);
-        box(mb, CTU - 0.9, CTU + 0.9, CTV - 0.35, CTV + 0.35, C_CTOP - 0.4, C_CTOP, gold(1.1), gold(1.1), CFL);
+        box(mb, CTU - hw + 0.2, CTU + hw - 0.2, CTV - hw + 0.2, CTV + hw - 0.2, y3, y3 + 0.9, goldf(1.05), goldf(), CFL);
+        box(mb, CTU - hw + 0.6, CTU + hw - 0.6, CTV - hw + 0.6, CTV + hw - 0.6, y3 + 0.9, C_CTOP - 0.4, goldf(1.08), goldf(), CFL);
+        box(mb, CTU - 0.9, CTU + 0.9, CTV - 0.35, CTV + 0.35, C_CTOP - 0.4, C_CTOP, goldf(1.1), goldf(1.1), CFL);
         // the mast of about 1950 [its purpose not found: a flagstaff or an antenna], a red lamp at its top [assumed]
         box(mb, CTU - 0.17, CTU + 0.17, CTV - 0.17, CTV + 0.17, C_CTOP, C_CTOP + 6.0, CSTEEL, CSTEEL);
         box(mb, CTU - 0.11, CTU + 0.11, CTV - 0.11, CTV + 0.11, C_CTOP + 6.0, C_MAST - 0.3, CSTEEL, CSTEEL);

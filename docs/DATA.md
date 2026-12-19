@@ -3478,7 +3478,8 @@ records in `data/skyline.json` now stand on OpenStreetMap's outlines and carry a
 models (what their ground clears, where their name boards stand). Triangles close to and far off: the Pittsfield Building
 26,163 and 1,678; the Carbide and Carbon Building 16,022 and 2,220. Far off (beyond the near skyline's 4.5 km) each is its
 masses, its piers and window strips, a pane of glass to every three storeys of a strip (lit or dark after dusk as a block of
-rooms), and its top; no pinnacles or ornament.
+rooms), and its top; no pinnacles or ornament. The Carbide's crown and campanile are floodlit after dark, as the skyline's
+other towers are by their records (the old record's top was too).
 
 - **The Pittsfield Building** (Graham, Anderson, Probst & White, Alfred Shaw designing; foundations begun 1 November 1926,
   ready for tenants 1 October 1927, for the estate of Marshall Field), 55 E. Washington Street at the south-east corner of
@@ -3549,27 +3550,30 @@ rooms), and its top; no pinnacles or ornament.
   - *The mast*: a slender mast on the campanile, about as tall again, in the Archie family's photograph of about 1950
     (Commons, 1950+A003030) and the photograph of 1951 ("Foot of Magnificent Mile in 1951"), not in those of 1929, 1934 and
     1989. Chicagology notes that "The tower has a beacon which no longer is used". Drawn to 168 m.
-  - *After dark*: windows only (about a quarter of the offices, the shops, the lobby behind the grille, the lanterns).
-    **The floodlighting is not drawn.** It was designed with the building and used in its first years: "The building is left
-    dark until the twenty-fourth story is reached, which is the start of the tower. The flood lighting starts here and
-    gradually tapers off until, at the thirty-fifth floor, the tower is dark. The brilliantly lighted tower corners rise from
-    this darkness, as does also the foot of the campanile which tops the building." (The American Architect, December 1929);
-    "Visible by day from most parts of mid-town Chicago and flood lighted at night" (the company's brochure of 1932, quoted
-    by the report); the Tribune's night photograph of 11 February 1934 shows the crown and the campanile lit. Nothing found
-    shows it lit after the war, and the gold top has been lit every night only since 16 November 2007 (Wikipedia; the
-    Chicago Architecture Center). `FLOODLIT` in `src/loop_towers.cpp` lights the crown and the campanile if evidence for
-    1950 is found. (The old record's top was drawn floodlit; now it is dark.)
+  - *After dark*: the offices' windows (about a quarter of them), the shops, the lobby behind the grille, the lanterns; and the
+    crown's top storey, the corner piers and the campanile floodlit once it is properly dark, each in its own colour (the gold
+    bright), by the rule the skyline's other towers follow in `tools/build_skyline.py`: floodlit if the research says it was
+    floodlit or carried a beacon at some point, 1950 not verified. Floodlit when built: "The building is left dark until the
+    twenty-fourth story is reached, which is the start of the tower. The flood lighting starts here and gradually tapers off
+    until, at the thirty-fifth floor, the tower is dark. The brilliantly lighted tower corners rise from this darkness, as
+    does also the foot of the campanile which tops the building." (The American Architect, December 1929); "Visible by day
+    from most parts of mid-town Chicago and flood lighted at night" (the company's brochure of 1932, quoted by the report);
+    the Tribune's night photograph of 11 February 1934 shows the crown and the campanile lit. Nothing found shows whether it
+    was lit in 1950; the gold top has been lit every night since 16 November 2007 (Wikipedia; the Chicago Architecture
+    Center). Drawn: the top only; the shaft's wash from the 24th floor (fading out by the 35th) and the gold low on the
+    building are left dark. `FLOODLIT` in `src/loop_towers.cpp` turns it off.
   - ESTIMATED: the tower's size (five bays, 15.9 m square; about the quarter of the lot the zoning of 1923 allowed above
     264 ft) and the storeys' heights (the ground storey 5.4 m, the granite to 12.6 m, storeys of 3.4 m: the base's roof
     80.6 m, the shaft 128.2 m, the crown 136.4 m), the crown's steps and the corner piers' size, the campanile's width
     (4.3 m), the window counts (from photographs), the mast's height (about the campanile's again, from the photographs of
     1950 and 1951). ASSUMED: the red lamp on the mast's top (no photograph or text shows a lamp; its purpose, a flagstaff or
-    an antenna, was not found); the entrance centred on the Michigan Avenue front; the shop fronts' detail; the south wall
-    plain to the neighbour's five storeys (222 N. Michigan, today part of the hotel) and windowed above; the granite carried
-    round to Garland Court; the green's and the gold's shades under the soot of 1950.
+    an antenna, was not found); the floodlighting in use in 1950 (the skyline's rule, above); the entrance centred on the
+    Michigan Avenue front; the shop fronts' detail; the south wall plain to the neighbour's five storeys (222 N. Michigan,
+    today part of the hotel) and windowed above; the granite carried round to Garland Court; the green's and the gold's
+    shades under the soot of 1950.
 - **Positions.** The Pittsfield's record stood about 6 m east and 2 m south of the building's outline, the Carbide's 16 m
-  east and 4 m south of its own; both now stand on OpenStreetMap's outlines (41.8829527, -87.6257356 and 41.8866087, -87.6250094), the street
-  grid turned 0.52 and 0.68 degrees. Neither is moved off the tracks by `tools/build_skyline.py`.
+  east and 4 m south of its own; both now stand on OpenStreetMap's outlines (41.8829527, -87.6257356 and 41.8866087,
+  -87.6250094), the street grid turned 0.52 and 0.68 degrees. Neither is moved off the tracks by `tools/build_skyline.py`.
 - **The scene.** No building of today's scene stands on the two landmarks' new grounds, so none needs taking out. One comes
   back when the main line's scene is built again: 17-25 N. Wabash Avenue (way 147476145, the Wabash Jewelers Mall, five
   storeys, the Pittsfield's southern neighbour), left out until now because the old record's ground overlapped it.
