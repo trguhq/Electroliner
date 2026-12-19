@@ -155,11 +155,24 @@ static void test_drive() {
                 for (int k = 0; k < traffic_count(*s.traffic); k++) { if (!traffic_active(*s.traffic, k)) continue; V3 fw, p = traffic_car(*s.traffic, *s.world.scene, k, fw); CHECK(length(p - cp) > 6, "car %d on crossing %d under the train", k, i); }
             }
             if (s.crossings[i].gate > 0.99) {                                    // gates fully down: nothing may be driving over
-                V3 cp = route_frame(rd, cs).p;
+                // Over means past an arm, onto the tracks' side of it. (A vehicle draws up with its front 1.5 m short of the arm
+                // across its lane, wherever that stands (0.2.22): where an arm stands close to the tracks, as at West Dempster
+                // Street, a car still braking to its stand there is within 9 m of the crossing's middle. The test had been a
+                // 9 m circle, and failed it.)
+                V3 cp = route_frame(rd, cs).p; double alen; Placement arm[2];
+                for (int a = 0; a < 2; a++) arm[a] = signal_place(rd, s.world.scene->cross[i], a, alen);
+                auto between = [&](V3 q) {                                       // on the tracks' side of both arms
+                    for (int a = 0; a < 2; a++) {
+                        const V3 o = arm[a].o, x = arm[a].x;
+                        double sq = x.x * (q.z - o.z) - x.z * (q.x - o.x), sc = x.x * (cp.z - o.z) - x.z * (cp.x - o.x);
+                        if (sq * sc <= 0) return false;
+                    }
+                    return true;
+                };
                 for (int k = 0; k < traffic_count(*s.traffic); k++) {
                     V3 fw, p = traffic_car(*s.traffic, *s.world.scene, k, fw);
                     if (!traffic_active(*s.traffic, k)) continue;      // (a slot with no vehicle out at this hour rides along unseen, and is not a vehicle)
-                    CHECK(length(p - cp) > 9 || traffic_car_speed(*s.traffic, k) < 0.3, "car %d driving through the lowered gates of crossing %d", k, i);
+                    CHECK(length(p - cp) > 25 || !between(p) || traffic_car_speed(*s.traffic, k) < 0.3, "car %d driving through the lowered gates of crossing %d", k, i);
                 }
             }
             if (tr.s > cs - 3 && tr.s - TRAIN_LENGTH < cs) { CHECK(s.crossings[i].gate > 0.95, "gate %d only %.2f down as the train crosses", i, s.crossings[i].gate); if (i < MAX_CROSSINGS && !met[i]) { met[i] = true; crossed++; } }
