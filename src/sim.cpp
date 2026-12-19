@@ -1630,8 +1630,10 @@ static void stop_areas_draw(const View& v) {
             const Frame c = player_track(rd, mark[i], t.dir); saAt[i] = c.p;
             MeshBuilder mb; Col body = rgb(0.28, 0.95, 0.45), edge = body, bar = rgb(0.55, 1.0, 0.65);
             body.a = 92; edge.a = 170; bar.a = 200;
-            const double hw = 1.25, lift = -0.17 + 0.03, step = 2.5;             // (the ties' tops lie 0.17 m under the rails' heads: RAIL_H, world.cpp)
-            auto P = [&](double s, double lat) { Frame f = player_track(rd, s, t.dir); return f.p + f.r * lat + f.u * lift - c.p; };
+            // (the ties' tops lie 0.17 m under the rails' heads: RAIL_H, world.cpp; in Milwaukee's streets the paving comes
+            // up to the heads, and a strip down at the ties lay under it, unseen: there it lies on the paving)
+            const double hw = 1.25, step = 2.5;
+            auto P = [&](double s, double lat) { Frame f = player_track(rd, s, t.dir); return f.p + f.r * lat + f.u * (world_track_paved(s) ? 0.02 : -0.17 + 0.03) - c.p; };
             for (double s = mark[i] - 25; s < mark[i] + 25 - 1e-6; s += step) {
                 const double s2 = m_min(s + step, mark[i] + 25);
                 mb.quad(P(s, -hw), P(s2, -hw), P(s2, hw), P(s, hw), body, true);

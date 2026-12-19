@@ -100,6 +100,9 @@ static const StreetRun* street_run(double s) {
     return nullptr;
 }
 static double lat_street(const RouteData& rd, double s) { return route_southbound(rd, s) * 0.5; }      // the street's centre line: midway between the tracks
+bool world_track_paved(double s) {
+    return s > ROUTE_STREET0 - 20 && !(s > ROUTE_STREET0 + STREET_LINK_A && s < ROUTE_STREET0 + STREET_LINK_B);
+}
 const double RAIL_H = 0.17, TIE_H = 0.18;
 
 // The strip of detailed ground that follows the track. Columns across it: the wide
