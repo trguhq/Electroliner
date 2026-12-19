@@ -882,12 +882,12 @@
    {
     "from_m": 0,
     "to_m": 83.4,
-    "ew_m": 50.75,
-    "ns_m": 43.96,
+    "ew_m": 51.1,
+    "ns_m": 44.3,
     "offset_east_m": 0,
     "offset_south_m": 0,
     "shape": "box",
-    "note": "the main block, 23 storeys and its balustrade (sourced), heights from the 1925 elevation"
+    "note": "the main block, 23 storeys and its balustrade (sourced), heights from the 1925 elevation (the box round its outline)"
    },
    {
     "from_m": 80.9,
@@ -2150,22 +2150,22 @@
    {
     "from_m": 0,
     "to_m": 66.7,
-    "ew_m": 47.0,
-    "ns_m": 36.8,
-    "offset_east_m": -10.12,
+    "ew_m": 46.8,
+    "ns_m": 38.3,
+    "offset_east_m": -10.53,
     "offset_south_m": 22.42,
     "shape": "box",
-    "note": "the south building (1921), 16 storeys to 210 ft (sourced) and its parapet; trapezoidal, its front to the bridge plaza at 35 degrees"
+    "note": "the south building (1921), 16 storeys to 210 ft (sourced) and its parapet; trapezoidal, its front to the bridge plaza at 35 degrees (the box round its outline)"
    },
    {
     "from_m": 0,
     "to_m": 66.7,
-    "ew_m": 68.6,
-    "ns_m": 37.0,
-    "offset_east_m": -0.67,
-    "offset_south_m": -21.94,
+    "ew_m": 68.8,
+    "ns_m": 39.2,
+    "offset_east_m": -1.21,
+    "offset_south_m": -21.92,
     "shape": "box",
-    "note": "the north annex (1924), 16 storeys (sourced) over the block from North Water Street to Hubbard Street; its front on Michigan Avenue slanting"
+    "note": "the north annex (1924), 16 storeys (sourced) over the block from North Water Street to Hubbard Street, its front on Michigan Avenue slanting (the box round its outline)"
    },
    {
     "from_m": 64.0,
