@@ -331,14 +331,14 @@ static void build_stations(const World& w) {
         for (int k = 0; k < ROUTE_TRACKS; k++) { double t = route_track(rd, s, k); if (t < TRACK_ABSENT) T[n++] = t; }
         return n;
     };
-    auto islands = [&](double at) {
+    auto islands = [&](double at, const EvPlan* plan) {      // plan: a station modelled in src/ev_stations.cpp (its canopy and stairs its own)
         double T[4]; int nt = tracksAt(at, T), built = 0;
         for (int i = 0; i + 1 < nt; i++) {
             if (T[i] - T[i + 1] < 5.4) continue;
             auto gap = [&](double s, double& a, double& b) { double U[4]; if (s < 4 || tracksAt(s, U) != nt) return 0.0; a = U[i]; b = U[i + 1]; return a - b; };
             double a, b, s0 = at, s1 = at;
             while (s0 > at - 105 && gap(s0 - 5, a, b) > 4.9) s0 -= 5;
-            while (s1 < at + 105 && gap(s1 + 5, a, b) > 4.9) s1 += 5;
+            while (s1 < at + 105 && s1 + 5 <= route_length(rd) - 3 && gap(s1 + 5, a, b) > 4.9) s1 += 5;      // (not past the end of the track, at a terminal)
             if (s1 - s0 < 40) continue;
             built++;
             const double h = 1.15, edge = 1.55;
@@ -353,7 +353,8 @@ static void build_stations(const World& w) {
                 if (s + 5 > s1 - 0.01) mb.quad(l1 + dn, r1 + dn, r1 + up, l1 + up, scale(timber, 0.6));
             }
             double c0 = s0 + (s1 - s0) * 0.22, c1 = s1 - (s1 - s0) * 0.22;                 // canopy
-            for (double s = c0; s < c1 - 0.1; s += 5) {
+            if (plan) { c0 = m_max(s0, at + plan->c0); c1 = m_min(s1, at + plan->c1); }
+            for (double s = c0; s < c1 - 0.1 && !(plan && plan->ownCanopy); s += 5) {
                 double a0, b0, a1, b1; gap(s, a0, b0); gap(m_min(s + 5, c1), a1, b1);
                 Frame A = route_frame(rd, s), B = route_frame(rd, m_min(s + 5, c1));
                 double m0 = (a0 + b0) / 2, m1 = (a1 + b1) / 2, w0 = m_min((a0 - b0) / 2 - 1.3, 2.4), w1 = m_min((a1 - b1) / 2 - 1.3, 2.4);
@@ -369,6 +370,7 @@ static void build_stations(const World& w) {
                 bool under = s > c0 && s < c1;
                 lamp(s, (a2 + b2) / 2 + (under ? 0.9 : 0), h, !under);
             }
+            if (plan && plan->ownStairs) continue;
             double a2, b2; gap(at, a2, b2);                                                 // the stairs down to the street, in a wooden enclosure
             Frame F = route_frame(rd, at);
             V3 o = F.p + F.r * ((a2 + b2) / 2) - anchor + V3{0, h, 0};
@@ -383,7 +385,7 @@ static void build_stations(const World& w) {
     // the way s grows), a canopy over its middle with lights under it, lanterns at the ends.
     // On the southbound line round the Loop where alt is set. Place from the 1949 timetable's
     // station list; the structure is generic.
-    auto sidePlatform = [&](double at, double side, bool alt, bool leftmost = false, double out = 0) {      // out: further out by this much (the platform of an outer track)
+    auto sidePlatform = [&](double at, double side, bool alt, bool leftmost = false, double out = 0, bool ownHouse = false) {      // out: further out by this much (the platform of an outer track); ownHouse: modelled in src/ev_stations.cpp
         // (leftmost: measured from the leftmost track, for the platform on the far side of a two-track station)
         auto fr = [&](double s) { Frame f; if (alt && route_alt_frame(rd, s, f)) return f; f = route_frame(rd, s); if (leftmost) f.p = f.p + f.r * route_left(rd, s); return f; };
         const double h = 1.15, e0 = 1.55 + out, e1 = 4.7 + out, half = 50;
@@ -416,6 +418,7 @@ static void build_stations(const World& w) {
                 for (int k = 0; k < 14; k++) lights.tri(v, v + 2 + (u32)k, v + 1 + (u32)k, true);
             }
         }
+        if (ownHouse) return;
         // The station house and the stairs, after photographs of the Loop and North Side stations
         // (chicago-l.org): a sheet-metal house at platform level behind the middle of the platform,
         // five window bays between pilasters under a low hipped roof, standing out over the walk on
@@ -463,12 +466,16 @@ static void build_stations(const World& w) {
     };
     for (int i = 0; i < w.scene->nstations; i++) {
         const SceneStation& st = w.scene->stations[i];
+        EvPlan plan; const int ev = ev_station(st.name, st.s); const bool own = ev >= 0 && ev_plan(ev, plan);      // the Evanston line's modelled stations
         if (st.kind == STATION_ALT_STOP) sidePlatform(st.s, -1, true);
-        else if ((st.kind == STATION_L || st.kind == STATION_L_STOP) && ((st.s > ROOSEVELT_POCKET[3] && st.s < ROOSEVELT_POCKET[4] + 60) || !islands(st.s))) {      // (Roosevelt Road: side platforms, its centre track between the running tracks)
+        else if ((st.kind == STATION_L || st.kind == STATION_L_STOP) && ((st.s > ROOSEVELT_POCKET[3] && st.s < ROOSEVELT_POCKET[4] + 60) || !islands(st.s, own ? &plan : nullptr))) {      // (Roosevelt Road: side platforms, its centre track between the running tracks)
             double out = st.s > OUTER_PAIR[0] && st.s < OUTER_PAIR[1] ? OUTER_PAIR[2] : 0;      // between Chicago Avenue and Armitage the platforms stand on the outer (local) tracks
-            sidePlatform(st.s, 1, false, false, out); sidePlatform(st.s, -1, false, true, out);
+            sidePlatform(st.s, 1, false, false, out, own && plan.ownHouse); sidePlatform(st.s, -1, false, true, out, own && plan.ownHouse);
         }      // two tracks: a platform outside each
     }
+    // The Evanston line's station buildings, canopies and stairs as they stood in 1950 (src/ev_stations.cpp): the fixtures on
+    // the platforms into this mesh, each building into meshes of its own (drawn by distance, sim_draw)
+    g->nev = ev_stations_build(w, mb, lights, anchor, g->ev, EV_MAX);
     // Dempster Street: low platforms, a shelter, and the station building on the east side
     double e = route_length(rd);
     for (int i = 0; i < w.scene->nstations; i++) if (w.scene->stations[i].kind == STATION_MAIN) e = w.scene->stations[i].s + 10;
@@ -1383,6 +1390,8 @@ void sim_configure(int from, int to, int year, int dayOfYear, double clockSecond
     if (!g->stations.id || se.snow != g->world.season.snow || se.leaves != g->world.season.leaves || se.green != g->world.season.green) {
         world_set_season(g->world, se);
         if (g->stations.id) { mesh_free(g->stations); mesh_free(g->stationLights); }
+        for (int i = 0; i < g->nev; i++) { mesh_free(g->ev[i].nearM); mesh_free(g->ev[i].farM); mesh_free(g->ev[i].inM); }
+        g->nev = 0;
         build_stations(g->world);
         build_far_ground();
     }
@@ -1907,6 +1916,13 @@ void sim_draw(int w, int h) {
         if (tl.loaded) draw(v, tl.mesh, Placement{tl.anchor, {1, 0, 0}, {0, 1, 0}, {0, 0, 1}}, false);
     }
     draw(v, g->stations, Placement{route_frame(rd, 0).p, {1, 0, 0}, {0, 1, 0}, {0, 0, 1}}, false);
+    const double EV_NEAR = 1200;          // the Evanston line's station buildings: whole, with their rooms seen through the glass, within this
+    for (int i = 0; i < g->nev; i++) {
+        const EvBuilt& e = g->ev[i]; const double d = length(V3{e.at.x - eye.x, 0, e.at.z - eye.z});
+        const Placement ep = {e.at, {1, 0, 0}, {0, 1, 0}, {0, 0, 1}};
+        if (d < EV_NEAR) { draw(v, e.inM, ep, false, DRAW_INDOOR | DRAW_DIM); draw(v, e.nearM, ep, false); }
+        else if (d < 9000) draw(v, e.farM, ep, false);
+    }
     const SceneData& sc = *g->world.scene;
     for (int i = 0; i < sc.ncross && i < MAX_CROSSINGS; i++) {
         if (m_abs(sc.cross[i].s - t.s) > 2500) continue;
@@ -2007,6 +2023,10 @@ void sim_draw(int w, int h) {
     for (int b = 0; b < g->nsky && n < 100; b++) {                    // the depots' window glass
         double d = length(g->skyPos[b] - eye);
         if (g->skySee[b].nBlend && d < 1000) items[n++] = {&g->skySee[b], Placement{g->skyPos[b], {1, 0, 0}, {0, 1, 0}, {0, 0, 1}}, d};     // (SEE_NEAR)
+    }
+    for (int i = 0; i < g->nev && n < 110; i++) {                      // the Evanston line's station buildings' glass (EV_NEAR)
+        double d = length(g->ev[i].at - eye);
+        if (g->ev[i].nearM.nBlend && d < 1200) items[n++] = {&g->ev[i].nearM, Placement{g->ev[i].at, {1, 0, 0}, {0, 1, 0}, {0, 0, 1}}, d};
     }
     for (int i = 0; i < g->world.nsections; i++) {
         const Section& s = g->world.sections[i];

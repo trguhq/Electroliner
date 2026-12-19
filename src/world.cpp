@@ -1,4 +1,5 @@
 #include "world.h"
+#include "ev_stations.h"
 #include "line.h"
 
 struct ProfPt { double x, y; Col c; };
@@ -575,6 +576,8 @@ static void build_track_range(MeshBuilder& mb, const RouteData& rd, V3 anchor, d
 static void build_track(MeshBuilder& mb, const RouteData& rd, V3 anchor, double s0, LatFn latf, int seed) {
     const double cut[] = {ROUTE_STREET0 - 20, ROUTE_STREET0 + STREET_LINK_A, ROUTE_STREET0 + STREET_LINK_B, ROUTE_STREET0 + STREET_RUNS[2].b, ROUTE_STREET0 + STREET_RUNS[3].b};
     double a = s0, end = s0 + SECTION_LEN;
+    if (!line_on_main(s0) && end > route_length(rd)) end = route_length(rd);       // a line of its own ends at its terminal's bumpers (Linden), not at the section's end
+    if (end <= a) return;
     for (double c : cut) if (c > a + 1 && c < end - 1) { build_track_range(mb, rd, anchor, a, c, latf, seed); a = c; }
     build_track_range(mb, rd, anchor, a, end, latf, seed);
 }
@@ -2474,6 +2477,7 @@ static void catenary_support(MeshBuilder& mb, MeshBuilder& nb, MeshBuilder& fb, 
 }
 static void build_fixtures(MeshBuilder& mb, MeshBuilder& nb, MeshBuilder& fb, const RouteData& rd, V3 anchor, double s0) {
     double s1 = s0 + SECTION_LEN;
+    if (!line_on_main(s0) && s1 > route_length(rd)) s1 = m_max(s0, route_length(rd));      // (a line of its own: nothing past the end of its track)
     Col steel = rgb(0.30, 0.32, 0.33), copper = rgb(0.24, 0.20, 0.16), wood = rgb(0.30, 0.24, 0.18), rust = rgb(0.36, 0.25, 0.19);
     // The 'L' had no block signals in 1950: trains ran on sight, spaced by "spacing boards" (a
     // 4 ft post with a white diamond and a black disc at its centre, a lamp below). Their
@@ -2767,6 +2771,7 @@ static void build_fixtures(MeshBuilder& mb, MeshBuilder& nb, MeshBuilder& fb, co
             double half = 0.6;
             double s = sp.s0 + (sp.s1 - sp.s0) * k / n;
             if (s <= s0 || s > s1) continue;
+            if (AREAS && ev_no_pier(*AREAS, s)) continue;                         // a station house under the deck carries it (src/ev_stations.cpp)
             Frame f = route_frame(rd, s);
             double y1 = f.p.y - (endp ? 0.5 : 2.0), y0 = m_min(m_min(route_ground(rd, s, rd.noffs / 2 - 1), route_ground(rd, s, rd.noffs / 2)), m_min(strip_height(rd, s, route_left(rd, s) - 8), strip_height(rd, s, 8))) - 1.5;
             if (y0 > y1 - 0.5) y0 = y1 - 0.5;
@@ -4030,6 +4035,12 @@ static bool faces_street(double x, double z, double nx, double nz, double len) {
     }
     return false;
 }
+// a building of the scene standing where one of the Evanston line's modelled station houses does (src/ev_stations.cpp)
+static bool ev_cleared(const World& w, const SceneBuilding& b, const float* pts) {
+    if (LINE != LINE_EVANSTON || b.n <= 0) return false;
+    double x = 0, z = 0; for (int i = 0; i < b.n; i++) { x += pts[i * 2]; z += pts[i * 2 + 1]; }
+    return ev_clears(*w.route, *w.scene, x / b.n, z / b.n);
+}
 static void build_section(World& w, int idx) {
     const RouteData& rd = *w.route;
     Section& sec = w.sections[idx];
@@ -4061,7 +4072,7 @@ static void build_section(World& w, int idx) {
     if (idx < sc.nsec) for (int l = sc.lotSec[idx]; l < sc.lotSec[idx + 1]; l++) lot_emit(mb, w, sc.lots[l], sec.anchor);
     if (idx < sc.nsec)
         for (int b = sc.bldSec[idx]; b < sc.bldSec[idx + 1]; b++)
-            if (!(w.hideUndated && sc.blds[b].year == 0) && !(sc.blds[b].src & w.hideSrc)) building_emit(mb, rd, sc.blds[b], sc.bpts + sc.blds[b].first * 2, sec.anchor, w.showConfidence, w.season.snow, &lt);
+            if (!(w.hideUndated && sc.blds[b].year == 0) && !(sc.blds[b].src & w.hideSrc) && !ev_cleared(w, sc.blds[b], sc.bpts + sc.blds[b].first * 2)) building_emit(mb, rd, sc.blds[b], sc.bpts + sc.blds[b].first * 2, sec.anchor, w.showConfidence, w.season.snow, &lt);
     sec.mesh = mb.finish();
     sec.lights = lt.finish();
     sec.lodNear = nb.finish();

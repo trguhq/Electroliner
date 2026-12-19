@@ -3163,3 +3163,87 @@ is built twice.
 - The North Shore's own trains (its Shore Line trains through Evanston) are not run on this line yet: they come with the
   Shore Line north of Linden.
 - Not yet done: the stations' own buildings, the landmarks, the Shore Line beyond Linden.
+
+## The Evanston line's stations (not yet published)
+
+The station buildings of the Evanston 'L', Howard to Linden, as they stood in June 1950, modelled by `src/ev_stations.cpp` in
+place of the stand-in 'L' station houses and canopies of `build_stations` (sim.cpp), on the Evanston line only. Each house is
+a mesh of its own: whole within 1.2 km, with its rooms seen through its glass (drawn with indoor light), as its masses beyond;
+the canopies, stairs and stair houses on the platforms go into the stations' mesh with the rest. Sources: each station's page and
+its photographs on chicago-l.org (Graham Garfield; the CTA's photographs of 29 May and 1 July 1931 at South Boulevard, of
+Central's booths in 1958, of Davis, Foster and Noyes in 1957-59, of Linden in 1917, 1974, 1985 and 1993; photographs of
+2001-05), OpenStreetMap's outlines, platforms and bridges (fetched 2026-12-19), and the ISGS air photograph of Cook County of
+1938-39. No plan or drawing of any of them was found: every size not on the map is ESTIMATED from the photographs.
+
+- **South Boulevard** (opened 1 July 1931; Arthur U. Gerber). "The front elevation combines elements of Doric and Beaux-Arts
+  designs, executed in off-white terra cotta. Trademark Gerber details include the laurel-framed cartouches, a pair of Greek
+  Revival Doric columns framing the entrance, gloved lights and the words "Rapid Transit" above the door"; inside "terrazzo
+  flooring and "art marble" and plaster walls ... a decorative Prairie School-influenced wooden ticket agent's booth in the
+  middle ... a few railings for fare control"; "The platform is of the island variety ... metal columns down the center line
+  which split into gently-curving gull wing-shaped roof supports, supporting a wooden canopy roof. The stairs are sheltered by
+  wooden enclosures with swinging doors" (chicago-l.org). The house stands under the tracks north of South Boulevard, its
+  front on the street, its sides "brick and glass paneled" (photographs of 1931 and 2002). Its place: the bridge OpenStreetMap
+  draws over street and house (way 149598124, 50 m), between the embankment's walls: 29 m from the street's north walk to the
+  north abutment, 14.4 m across. The front: corner piers in courses on a dark granite base, the blank shields in their frames
+  with laurel garlands slung beneath and drops either side, two fluted Doric columns before a recessed entrance of brass-framed
+  glass doors under transoms, RAPID TRANSIT in dark letters in the frieze, dentils and a cornice; a globe on an arm on each pier
+  and two hanging in the entrance, lit after dark. Within: the hall with the booth, the railings, a newsstand, globes on stems,
+  the stairs' doorways at the back. On the platform: the 1931 canopy over 84 m, two stair houses (dark green boards, windows,
+  a lamp over the door), the name on boards hung from the canopy's edges.
+- **Central Street** (rebuilt 1931; Gerber): "On the street elevation, two retail spaces were provided on either side of the
+  entrance. Inside, these flanked the corridor that led to the fare controls ... multiple agent's booths to serve the large
+  crowds ... at Northwestern University's nearby Dyche Stadium"; "an auxiliary exit on the north side of Central Street ... a
+  line of small ticket agent's booths"; "one island between the two tracks and an additional side platform to the west of the
+  inbound track" for southbound North Shore riders, its "supports lined the back of the platform and simply arched out over the
+  platform" (chicago-l.org; the booths lettered FARE TO CITY, 1958; the side platform's footings, 2004; its form at Noyes,
+  1957). The house on OpenStreetMap's outline (way 1461906172), its front at a slant along Central Street; buff terra cotta, red
+  brick sides; the corridor between the shops to the four booths and the passage TO TRAINS; shops with counters and shelves.
+  The canopy on OpenStreetMap's roof (way 1461906167, 134 m); stair houses over the stairs from the house and at the north end;
+  the North Shore's side platform with its windbreak of boards and windows.
+- **Linden Avenue**, Wilmette (1913, the wings 1917; Gerber): "a small, box-shaped Bungaloid/Prairie School structure with
+  stucco walls and exposed half-timbering and heavy angled brackets. The brackets featured globed light fixtures ... tall,
+  narrow windows in bands ... the low-pitched "wings" were added to each side ... The "wings" originally had flat roofs ...
+  The rear of the station house emptied onto an island platform ... a canopy with wooden center posts and angled brackets"
+  (chicago-l.org). Its plan from OpenStreetMap (way 182569314, the house as it stands: 16.6 m long, 11.6 m across the wings):
+  the main block under a low hipped roof on brackets with globes, the wings either side, the passage to the platform behind;
+  a potbelly stove within ("into the 1960s"); USE RAPID TRANSIT over the doors (photographs of 1985 and 1993). The canopy on
+  cream posts with braces (photographs of 1974). A bumping post at the end of each track.
+  - *Where it stands.* The model's track at Linden is today's, laid in 1993 east of the terminal of 1950: in the 1938 air
+    photograph the yard's tracks run up to the house at the corner of Linden Avenue and 4th Street, which stands there still,
+    turned 45 degrees to the streets. The house is drawn at the head of the model's island platform, as it stood to its own,
+    turned to the model's line: about 70 m east-south-east of its true place. The scene's building at the true place (the house
+    itself, a store in the scene) is left out (below).
+  - The track and its third rail now stop at the end of the line (they ran on to the end of the last section, 200 m past
+    Linden), and an island platform stops 3 m short of the end of its tracks (Linden's ran 80 m past them).
+- **Main Street, Dempster Street** (1909-10) and **Davis Street** (1910, pulled down in 1978): "a ground level station house
+  constructed of dark brick ... quoins on the corners, hipped roof, formal five bay symmetry, 6/1 double-hung multipaned
+  windows, and multipaned transoms over the doors ... The rear of the station house opens onto a small open area which leads to
+  a concrete tunnel beneath the tracks ... Stairs to the each of the side platforms are on either side of the embankment";
+  Davis's "closely resembled the stations at Main and Dempster, but with a flat roof and slightly recessed into the embankment"
+  (chicago-l.org; Main and Dempster as they stand; Davis in 1957, with gooseneck lamps over its cornice and open steel stairs
+  along the wall). Main and Dempster on their OpenStreetMap outlines (ways 156572215, 199233854); Davis's place is ESTIMATED
+  where today's stairs come down. The tunnels' portals in the walls and a stair up each side: ASSUMED in place and form. The
+  model's track has a 55 m bridge at Davis (today's passage under the tracks, 1994); its walls are drawn across it, the
+  embankment of 1910 being solid there.
+- **Foster and Noyes Streets** (1931): "temporary" wooden station houses under the tracks, "a very rudimentary wood-frame
+  structure clad in wood panelling, with an enclosed corridor leading from the rear to the stairs up to the platform" (Foster,
+  1957); Noyes's under the viaduct north of the street (1959). Each with its name over the door, a lamp, a telephone booth
+  before it; the 1931 island canopy, a stair house, the North Shore's side platform.
+- **Isabella Street** is not modelled: the stand-in platforms there straddle the street's grade crossing, and the frame house
+  of about 1926 stood "atop of the south end of the southbound platform near the street", which needs the station's place in
+  the scene settled first.
+- **The bridges.** The model's bridges over the streets on the Evanston embankment carry the rails about 4.9 m over the street
+  as drawn (5.7 m or so in fact: Central's girder is posted 13 ft 9 in), so the houses under them are lower than they were; their
+  walls rise to a metre under the rails, the girders bearing on them, and no pier stands under a house or on the walk before its
+  door (`ev_no_pier`, world.cpp). The fronts are 4.5 m high at South Boulevard and 3.8 m at Central (about 4.5 m in fact).
+- **The scene.** Two buildings of the scene stand where a house is drawn and are left out at run time (`ev_clears`): Microsoft's
+  footprint 9000020674 (today's Main Street station house, as a two-storey house) and OpenStreetMap way 182569314 (Linden's
+  house at its true place, as a store). They should go from `data/evanston_buildings.csv` when the scene is next made, with
+  anything else whose middle falls in a house's ground.
+- ESTIMATED from the photographs: every size and height, the piers' and bays' widths, the cartouches, the columns, the windows'
+  and doors' sizes, the canopies' lengths and heights (3.0 m in the valley, 3.4 m at the eaves; columns 20 ft apart), the stair
+  houses' size, the wooden houses' size. ASSUMED: the colours (the 1931 steel dark green, the canopies' boards weathered wood,
+  Linden's stucco ochre and its roof red-brown shingle, the frame houses' boards dark), the rooms within and their furniture, the
+  side windows' number, the stair houses' and stairs' places, the name boards (dark with cream letters) and their places, Linden's
+  wings still flat-roofed in 1950 (the roof was later carried over them; no date found), Central's auxiliary exit drawn in the
+  bridge's north abutment (it stood under steel north of the street, which the model's bridge does not reach).
