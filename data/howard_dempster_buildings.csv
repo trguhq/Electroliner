@@ -19195,7 +19195,6 @@ osm_way,lat,lon,year_built,assessor_class,type,levels,area_m2,confidence,status,
 -11007,41.889828,-87.625681,,,store,6,1320,1,"stand-in: the Loop, rebuilt since 1950, built up on the 1938 air photograph",air-photo+invented
 -11006,41.889876,-87.626154,,,store,5,1035,1,"stand-in: the Loop, rebuilt since 1950, built up on the 1938 air photograph",air-photo+invented
 -11005,41.890377,-87.625709,,,store,6,1481,1,"stand-in: the Loop, rebuilt since 1950, built up on the 1938 air photograph",air-photo+invented
--11004,41.889854,-87.625112,,,store,7,592,1,"stand-in: the Loop, rebuilt since 1950, built up on the 1938 air photograph",air-photo+invented
 -11003,41.889931,-87.625668,,,store,4,441,1,"stand-in: the Loop, rebuilt since 1950, built up on the 1938 air photograph",air-photo+invented
 -11002,41.890297,-87.626885,,,store,4,236,1,"stand-in: the Loop, rebuilt since 1950, built up on the 1938 air photograph",air-photo+invented
 -11001,41.890326,-87.627212,,,store,9,1257,1,"stand-in: the Loop, rebuilt since 1950, built up on the 1938 air photograph",air-photo+invented
@@ -19392,6 +19391,7 @@ osm_way,lat,lon,year_built,assessor_class,type,levels,area_m2,confidence,status,
 -10763,41.877033,-87.633233,,,store,7,208,1,"stand-in: the Loop, rebuilt since 1950, built up on the 1938 air photograph",air-photo+invented
 -10762,41.876541,-87.632904,,,store,7,624,1,"stand-in: the Loop, rebuilt since 1950, built up on the 1938 air photograph",air-photo+invented
 -10760,41.877132,-87.632395,,,store,18,611,1,"stand-in: the Loop, rebuilt since 1950, built up on the 1938 air photograph",air-photo+invented
+-10758,41.877136,-87.632078,,,store,20,756,1,"stand-in: the Loop, rebuilt since 1950, built up on the 1938 air photograph",air-photo+invented
 -10756,41.877168,-87.631565,,,store,14,881,1,"stand-in: the Loop, rebuilt since 1950, built up on the 1938 air photograph",air-photo+invented
 -10755,41.876424,-87.636753,,,store,4,306,1,"stand-in: the Loop, rebuilt since 1950, built up on the 1938 air photograph",air-photo+invented
 -10754,41.875894,-87.634118,,,store,13,1008,1,"stand-in: the Loop, rebuilt since 1950, built up on the 1938 air photograph",air-photo+invented
@@ -19457,8 +19457,6 @@ osm_way,lat,lon,year_built,assessor_class,type,levels,area_m2,confidence,status,
 -10681,41.890603,-87.629305,,,store,5,811,1,"stand-in: the Loop, rebuilt since 1950, built up on the 1938 air photograph",air-photo+invented
 -10680,41.888793,-87.628389,,,store,8,679,1,"stand-in: the Loop, rebuilt since 1950, built up on the 1938 air photograph",air-photo+invented
 -10679,41.888827,-87.627701,,,store,4,251,1,"stand-in: the Loop, rebuilt since 1950, built up on the 1938 air photograph",air-photo+invented
--10678,41.890066,-87.624556,,,store,4,442,1,"stand-in: the Loop, rebuilt since 1950, built up on the 1938 air photograph",air-photo+invented
--10677,41.889660,-87.624645,,,store,7,841,1,"stand-in: the Loop, rebuilt since 1950, built up on the 1938 air photograph",air-photo+invented
 -10676,41.889867,-87.628816,,,store,4,239,1,"stand-in: the Loop, rebuilt since 1950, built up on the 1938 air photograph",air-photo+invented
 -10675,41.888976,-87.630209,,,store,9,1122,1,"stand-in: the Loop, rebuilt since 1950, built up on the 1938 air photograph",air-photo+invented
 -10674,41.888979,-87.626563,,,store,4,363,1,"stand-in: the Loop, rebuilt since 1950, built up on the 1938 air photograph",air-photo+invented
@@ -19533,7 +19531,6 @@ osm_way,lat,lon,year_built,assessor_class,type,levels,area_m2,confidence,status,
 -10573,41.886510,-87.629175,,,store,5,1257,1,"stand-in: the Loop, rebuilt since 1950, built up on the 1938 air photograph",air-photo+invented
 -10572,41.886430,-87.629897,,,store,8,840,1,"stand-in: the Loop, rebuilt since 1950, built up on the 1938 air photograph",air-photo+invented
 -10571,41.886080,-87.629130,,,store,9,1319,1,"stand-in: the Loop, rebuilt since 1950, built up on the 1938 air photograph",air-photo+invented
--10570,41.886547,-87.627116,,,store,8,986,1,"stand-in: the Loop, rebuilt since 1950, built up on the 1938 air photograph",air-photo+invented
 -10566,41.876702,-87.629016,,,store,11,337,1,"stand-in: the Loop, rebuilt since 1950, built up on the 1938 air photograph",air-photo+invented
 -10565,41.876497,-87.629011,,,store,6,207,1,"stand-in: the Loop, rebuilt since 1950, built up on the 1938 air photograph",air-photo+invented
 -10564,41.875071,-87.628976,,,store,4,207,1,"stand-in: the Loop, rebuilt since 1950, built up on the 1938 air photograph",air-photo+invented
@@ -21151,6 +21148,7 @@ osm_way,lat,lon,year_built,assessor_class,type,levels,area_m2,confidence,status,
 -8938,41.873517,-87.631430,,,flat,3,144,1,"stand-in: South Side, rebuilt since 1950, built up on the 1938 air photograph",air-photo+invented
 -8937,41.873654,-87.631422,,,flat,3,158,1,"stand-in: South Side, rebuilt since 1950, built up on the 1938 air photograph",air-photo+invented
 -8931,41.876421,-87.631494,,,flat,3,144,1,"stand-in: South Side, rebuilt since 1950, built up on the 1938 air photograph",air-photo+invented
+-8930,41.877414,-87.632215,,,house,2,45,1,"stand-in: South Side, rebuilt since 1950, built up on the 1938 air photograph",air-photo+invented
 -8926,41.872785,-87.630135,,,house,2,45,1,"stand-in: South Side, rebuilt since 1950, built up on the 1938 air photograph",air-photo+invented
 -8925,41.872790,-87.629860,,,flat,3,129,1,"stand-in: South Side, rebuilt since 1950, built up on the 1938 air photograph",air-photo+invented
 -8924,41.872853,-87.630138,,,house,2,45,1,"stand-in: South Side, rebuilt since 1950, built up on the 1938 air photograph",air-photo+invented
@@ -22156,6 +22154,7 @@ osm_way,lat,lon,year_built,assessor_class,type,levels,area_m2,confidence,status,
 -7840,41.873641,-87.627230,,,store,3,176,1,"stand-in: South Side, rebuilt since 1950, built up on the 1938 air photograph",air-photo+invented
 -7839,41.873504,-87.627203,,,store,3,208,1,"stand-in: South Side, rebuilt since 1950, built up on the 1938 air photograph",air-photo+invented
 -7838,41.875940,-87.626934,,,store,4,235,1,"stand-in: South Side, rebuilt since 1950, built up on the 1938 air photograph",air-photo+invented
+-7835,41.877679,-87.624684,,,store,3,175,1,"stand-in: South Side, rebuilt since 1950, built up on the 1938 air photograph",air-photo+invented
 -7828,41.869429,-87.626226,,,store,3,238,1,"stand-in: South Side, rebuilt since 1950, built up on the 1938 air photograph",air-photo+invented
 -7827,41.869634,-87.626205,,,store,3,206,1,"stand-in: South Side, rebuilt since 1950, built up on the 1938 air photograph",air-photo+invented
 -7826,41.869570,-87.625613,,,store,3,178,1,"stand-in: South Side, rebuilt since 1950, built up on the 1938 air photograph",air-photo+invented
@@ -30142,6 +30141,7 @@ osm_way,lat,lon,year_built,assessor_class,type,levels,area_m2,confidence,status,
 124865458,41.881569,-87.633359,1987,591,store,12,2383,0,dropped: built 1987,
 124865461,41.883028,-87.628204,1888,529,store,12,466,3,kept,record+outline-today+record-type
 124865462,41.881261,-87.631145,1971,591,store,12,1285,0,dropped: built 1971,
+124865463,41.886544,-87.631454,2013,391,apartment,12,2118,0,dropped: built 2013,
 124865466,41.886019,-87.633103,1971,591,store,12,2473,0,dropped: built 1971,
 124865468,41.880290,-87.632779,1929,591,store,1,3280,3,kept,record+outline-today+record-type
 124865472,41.880342,-87.631913,,EX,civic,12,1777,2,kept,district+outline-today+record-type
@@ -30266,6 +30266,7 @@ osm_way,lat,lon,year_built,assessor_class,type,levels,area_m2,confidence,status,
 145208573,41.885505,-87.628412,1920,591,store,12,1725,3,kept,record+outline-today+record-type
 145208574,41.884742,-87.628369,2000,597,store,12,959,0,dropped: built 2000,
 145208576,41.884966,-87.628306,2000,597,store,12,553,0,dropped: built 2000,
+145208577,41.886018,-87.631635,1985,591,store,12,4152,0,dropped: built 1985,
 145219392,41.987070,-87.656361,,EX,civic,2,707,2,kept,district+outline-today+record-type
 145220179,41.965133,-87.663380,1928,391,apartment,12,481,3,kept,record+air-photo+outline-today+record-type
 145365212,41.801594,-87.617090,,391,apartment,12,594,2,kept,district+outline-today+record-type

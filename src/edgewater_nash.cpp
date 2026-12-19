@@ -930,6 +930,10 @@ void nash(MeshBuilder& mb) {
     storeyed(mb, 118.0, 128.0, -331.0, 100.0, 2, 4.8, 4.2, NBRICK, 6.1, share, 0x02u);
     // the south-east block, widening to the C&NW's tracks: sawtooth roofs stepped along that line
     shop(mb, NE_U, 220.0, 100.0, 215.0, 7.5, 11.0, share, 0x0Au, 6, 0);
+    {   // its north wall east of the range along 26th Avenue, where the assembly building no longer covers it
+        const P2 in{(NE_U + 220.0) / 2, 157.5}; Wall w = wall_ab(P2{128.0, 100.0}, P2{220.0, 100.0}, in);
+        f_wall(mb, w, 0, w.len, 7.5, 7.62, 1.8, 6.3, 0, share, NBRICK);
+    }
     shop(mb, 66.0, 200.0, 215.0, 262.0, 7.5, 11.0, share, 0x0Au, 0, 0);
     shop(mb, 66.0, 290.0, 262.0, 300.0, 7.5, 11.0, share, 0x0Fu, 0, 0);
     shop(mb, 66.0, 215.0, 300.0, 340.0, 7.5, 11.0, share, 0x06u, 0, 0);
@@ -1005,11 +1009,12 @@ void nash(MeshBuilder& mb) {
     }
     // the wartime plant on 30th Avenue (bought by Nash in 1946): sawtooth roofs
     shop(mb, -272.0, -187.0, -36.0, 248.0, 7.5, 11.0, share, 0x0Fu, 0, 6);
-    // the ranges along 60th Street: brick, monitor roofs, their gable ends to the tracks
-    ranged(mb, -272.0, -70.0, 252.0, 284.0, 9.0, 11.0, share, 0x0Bu);
-    ranged(mb, -272.0, -70.0, 288.0, 320.0, 9.0, 11.0, share, 0x0Au);
-    ranged(mb, -272.0, -25.0, 324.0, 356.0, 9.0, 11.0, share, 0x0Au);
-    ranged(mb, -272.0, NW_U, 360.0, 404.0, 10.0, 12.5, share, 0x0Eu);
+    // the ranges along 60th Street: brick, monitor roofs, their gable ends to the tracks; the alleys between them 4 m wide,
+    // so every range has its four walls
+    ranged(mb, -272.0, -70.0, 252.0, 284.0, 9.0, 11.0, share, 0x0Fu);
+    ranged(mb, -272.0, -70.0, 288.0, 320.0, 9.0, 11.0, share, 0x0Fu);
+    ranged(mb, -272.0, -25.0, 324.0, 356.0, 9.0, 11.0, share, 0x0Fu);
+    ranged(mb, -272.0, NW_U, 360.0, 404.0, 10.0, 12.5, share, 0x0Fu);
     stack(mb, -150.0, 306.0, 1.6, 13.0, 41.0, K(0.42, 0.26, 0.20), true);                          // its boiler's stack [ESTIMATED]
     // a shed by the yard, and the water tower beside it: four legs, the tank with the Nash name towards the tracks
     box(mb, -79.0, -40.0, 196.0, 246.0, FY, 6.5, NBRICK, NROOF);

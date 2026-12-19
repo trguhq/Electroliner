@@ -4283,7 +4283,7 @@ Sources:
   210391950 and 210390940, are already left out under the records' tiers, and stay out under the new ones); nothing more needs
   clearing when the main line's scene is built again.
 
-## The Board of Trade, the Chicago Temple and the LaSalle-Wacker Building (not yet published)
+## The Board of Trade, the Chicago Temple and the LaSalle-Wacker Building (0.2.49)
 
 Three towers of the Loop, until now stacks of boxes, are modelled as they stood in June 1950 by `src/lasalle_towers.cpp`
 (`lasalle_towers_model`; the kinds `board_of_trade`, `chicago_temple` and `lasalle_wacker` in `tools/build_skyline.py`). Their
@@ -4420,7 +4420,7 @@ brighter just over the setbacks the lamps stood on.
   (way 145208577, 203 N. LaSalle Street); `tools/build_scene.py` treats them as it treats any later building on its own
   (dropped, or a stand-in where the 1938 air photograph shows the lot built up).
 
-## The Straus Building (not yet published)
+## The Straus Building (0.2.49)
 
 The Continental Companies Building, built as the Straus Building (1924), 310 S. Michigan Avenue at the south-west corner of
 Jackson Boulevard, until now a stack of boxes, is modelled as it stood in June 1950 by `src/straus.cpp` (`straus_model`; the
@@ -4527,7 +4527,7 @@ at Jackson Boulevard); from the trains its west wall and the tower's crown show 
   when the main line's scene is built again: the Karpen Building, 316-318 S. Michigan Avenue (way 145493037, seven storeys,
   1885 and 1899), left out until now because the old record's ground overlapped it.
 
-## The Wrigley Building and the Jewelers (Pure Oil) Building (not yet published)
+## The Wrigley Building and the Jewelers (Pure Oil) Building (0.2.49)
 
 Two landmarks by the river, a block and three blocks north-east of the 'L''s turn from Wabash Avenue into Lake Street, are
 modelled as they stood in June 1950 by `src/river_towers.cpp` (`river_towers_model`; the kinds `wrigley` and `jewelers` in
@@ -4670,7 +4670,7 @@ temples as boxes and domes), lit after dark as close to.
   also takes out stand-in -10570 (eight storeys, which reached 14 m into the building's outline from Holden Court); way
   124865488 (35 East Wacker), way 1177936142 and stand-in -10652 stay out. No way of today's map is newly taken out.
 
-## The Tribune Tower and the Palmolive Building, with the Lindbergh Beacon (not yet published)
+## The Tribune Tower and the Palmolive Building, with the Lindbergh Beacon (0.2.49)
 
 Two towers of North Michigan Avenue, until now stacks of boxes, are modelled as they stood in June 1950 by
 `src/michigan_towers.cpp` (`michigan_towers_model`; the kinds `tribune` and `palmolive` in `tools/build_skyline.py`), and
@@ -4848,3 +4848,12 @@ block of rooms) and its lit top; no pinnacles, tracery or ornament.
   block (way 150407241: the tower, the printing plant of 1920 and its enlargement of 1948, the WGN building of 1935 and the
   court). All three were left out with the old records as well, so the scene needs nothing new taken out; but the plant and
   the WGN building, which stood in 1950, are missing with the Tribune's block (a model of them later).
+
+## Nash Motors' ranges along 60th Street: their walls (0.2.49)
+
+- The four brick ranges with monitor roofs on 60th Street, west of the tracks, stand 4 m apart, but the model had treated
+  them as built against one another: the second (the one with the boiler's stack), the third and the fourth had no walls
+  on those alleys, and the first none on its south side, so the buildings stood open there. Every range now has its four
+  walls, with their windows (`src/edgewater_nash.cpp`).
+- The south-east block's north wall, east of the two-storey range along 26th Avenue (where the assembly building no
+  longer stands against it), is drawn as well.
