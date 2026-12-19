@@ -1613,90 +1613,150 @@
   "rank": 21,
   "name": "Uptown Theatre",
   "name_today": "Uptown Theatre (closed)",
-  "address": "4816 N. Broadway (Broadway, Lawrence and Magnolia)",
-  "lat": 41.9696,
-  "lon": -87.6606,
-  "coord_basis": "centre of the L-shaped theatre parcel west of the Broadway entrance (OSM way 210382283 is the entrance block only) [estimated]",
+  "address": "4814-16 N. Broadway (Broadway, Lawrence Avenue and Magnolia Avenue)",
+  "lat": 41.969401,
+  "lon": -87.660403,
+  "coord_basis": "the plan's centre: OpenStreetMap ways 210382282 (the auditorium, the stage and the Lawrence Avenue exit lobby) and 210382283 (the Grande Lobby block to Broadway)",
   "year": 1925,
   "demolished": null,
   "height_ft_cited": null,
-  "height_m": 29.6,
-  "top_m": 34,
+  "height_m": 31.7,
+  "top_m": 33.2,
   "floors": 7,
   "storeys": 7,
   "plan": {
-   "ew_m": 62,
-   "ns_m": 75,
-   "shape": "L-shape: a narrow entrance and grand-lobby block on Broadway, the vast auditorium behind it running south to Lawrence Ave with the stage at the west",
-   "note": "Sourced (NR nomination): Broadway front 104 ft high; Lawrence Ave elevation 170.5 ft long, of which the east 30 ft (lobby front) is 67 ft high and the west 140.5 ft (stage back wall) 97 ft high; 46,000 sq ft site; buff brick and terra cotta, north faces common brick."
+   "ew_m": 88.6,
+   "ns_m": 65.2,
+   "shape": "L-shaped: the Grande Lobby block from Broadway west to the big block of the auditorium and the stage (the stage on Lawrence Avenue), the Lawrence Avenue exit lobby wing along the auditorium's east side",
+   "note": "OpenStreetMap ways 210382282 (55.6 x 57.8 m, two stair towers 7.4 m out on the north) and 210382283 (33 x 18.4 m to Broadway), laid on the street grid 0.8 degrees off the frame's axes. Sourced (NR nomination): the Broadway front 60 ft wide and 104 ft high; the Grande Lobby block 107 ft west from Broadway to the exit lobby wing, which runs 183 ft south to Lawrence; the Lawrence Avenue elevation 170.5 ft long, of which the east 30 ft (the exit lobby's front) 67 ft high and the west 140.5 ft (the stage's back wall) 97 ft high; the Magnolia front 212.5 ft. [estimated]: the auditorium's walls 27.5 m, the Grande Lobby block 23.5 m, the stage 15.6 m deep, the stair towers 10 m, the roof sign's frame to 32.6 m, the vertical letters' frame to 33.2 m."
   },
-  "description": "Rapp & Rapp's 4,381-seat 'acre of seats', the largest theatre building in Chicago: a Spanish Baroque terra-cotta frontispiece on Broadway with a great arched window above the marquee, and behind it enormous plain buff-brick boxes of auditorium and stage house, with a rusticated terra-cotta base and a diaper-patterned brick wall on Lawrence. In 1950 a tall vertical UPTOWN sign stood on the Broadway front. From the train it looms over the low Green Mill block 140 m to the west at Lawrence.",
+  "description": "Rapp & Rapp's 4,381-seat 'acre of seats' for Balaban & Katz (1925), the largest theatre building in Chicago: on Broadway the frontispiece of cream terra cotta, 104 ft, its towers ending in open lanterns, the great arched window over the marquee with its arcade of four columns rising to a pierced entablature, an arched and pinnacled crest; behind it the Grande Lobby block with a lattice of terra cotta on its south side over the shops, and the huge buff-brick block of the auditorium and the stage, a brick diaper over a rusticated terra-cotta base on Lawrence and Magnolia, common brick on the north. In 1950 the marquee of 1925 with its UPTOWN crest, the vertical UPTOWN of cut-out letters lit by bulbs on a steel frame at the front's north corner (never a blade sign; neon from the early 1950s), and the UPTOWN THEATRE roof sign facing south over the Grande Lobby; on Lawrence the exit lobby's front with the radio studio's windows in a terra-cotta arch and a small marquee. From the train it looms over the shops of Broadway and Lawrence west of the 'L'.",
   "tiers": [
    {
     "from_m": 0,
-    "to_m": 31.7,
-    "ew_m": 24,
-    "ns_m": 36,
-    "offset_east_m": 19,
-    "offset_south_m": -18,
+    "to_m": 27.5,
+    "ew_m": 55.3,
+    "ns_m": 57.8,
+    "offset_east_m": -16.65,
+    "offset_south_m": 3.7,
     "shape": "box",
-    "note": "Broadway entrance and grand lobby, front 104 ft (sourced)"
+    "note": "the auditorium, the stage and the Lawrence Avenue exit lobby: OSM way 210382282 (its east side, against the shops on Broadway, 0.3 m in) [heights estimated, the stage sourced]"
    },
    {
     "from_m": 0,
+    "to_m": 10.0,
+    "ew_m": 10.6,
+    "ns_m": 7.4,
+    "offset_east_m": -20.8,
+    "offset_south_m": -28.9,
+    "shape": "box",
+    "note": "a stair tower on the north [estimated]"
+   },
+   {
+    "from_m": 0,
+    "to_m": 10.0,
+    "ew_m": 3.8,
+    "ns_m": 7.4,
+    "offset_east_m": -8.4,
+    "offset_south_m": -28.9,
+    "shape": "box",
+    "note": "a stair tower on the north [estimated]"
+   },
+   {
+    "from_m": 0,
+    "to_m": 23.5,
+    "ew_m": 33.3,
+    "ns_m": 18.4,
+    "offset_east_m": 27.65,
+    "offset_south_m": -16.0,
+    "shape": "box",
+    "note": "the Grande Lobby block to Broadway: OSM way 210382283 [height estimated]"
+   },
+   {
+    "from_m": 27.5,
     "to_m": 29.6,
-    "ew_m": 43,
-    "ns_m": 58,
-    "offset_east_m": -9,
-    "offset_south_m": 8,
+    "ew_m": 45.8,
+    "ns_m": 15.6,
+    "offset_east_m": -21.4,
+    "offset_south_m": 24.8,
     "shape": "box",
-    "note": "auditorium and stage house, back wall 97 ft on Lawrence (sourced)"
+    "note": "the stage house: its back wall on Lawrence 97 ft (sourced)"
    },
    {
-    "from_m": 0,
-    "to_m": 20.4,
-    "ew_m": 9,
-    "ns_m": 14,
-    "offset_east_m": 26,
-    "offset_south_m": 30,
+    "from_m": 23.5,
+    "to_m": 31.7,
+    "ew_m": 0.8,
+    "ns_m": 18.4,
+    "offset_east_m": 43.9,
+    "offset_south_m": -16.0,
     "shape": "box",
-    "note": "Lawrence Ave lobby front, 67 ft (sourced)"
+    "note": "the Broadway front, 104 ft (sourced)"
    },
    {
-    "from_m": 12,
-    "to_m": 34,
-    "ew_m": 1.5,
-    "ns_m": 4,
-    "offset_east_m": 31,
-    "offset_south_m": -18,
+    "from_m": 23.5,
+    "to_m": 32.6,
+    "ew_m": 26.0,
+    "ns_m": 0.8,
+    "offset_east_m": 28.0,
+    "offset_south_m": -8.2,
     "shape": "box",
-    "note": "vertical UPTOWN sign [estimated]"
+    "note": "the UPTOWN THEATRE roof sign (the photographs of 1925 and 1942) [estimated size]"
+   },
+   {
+    "from_m": 10.5,
+    "to_m": 33.2,
+    "ew_m": 3.0,
+    "ns_m": 0.4,
+    "offset_east_m": 46.2,
+    "offset_south_m": -24.3,
+    "shape": "box",
+    "note": "the vertical UPTOWN letters on their frame [estimated size]"
    }
   ],
   "colours": {
    "walls": [
-    0.74,
-    0.64,
-    0.47
+    0.76,
+    0.66,
+    0.48
    ],
    "crown": [
-    0.9,
     0.88,
-    0.82
+    0.85,
+    0.76
    ],
-   "note": "Buff brick and cream terra cotta; common brick on the north."
+   "note": "Buff brick and cream terra cotta (NR); common brick on the north faces."
   },
-  "lit_at_night": "Marquee and vertical sign blazing in 1950.",
-  "distance_from_track_m": 185,
+  "lit_at_night": "The marquee's bulbs, boards and UPTOWN crest, the vertical UPTOWN's letters and the roof sign's in bulbs, the Grande Lobby glowing through the great window, the small marquee on Lawrence; the offices one by one.",
+  "distance_from_track_m": 169,
   "side": "west",
   "route_chainage_m": 13440,
   "sources": [
    "https://archive.org/download/NationalRegisterNominationsForChicago/Balaban-katzUptownTheatre_djvu.txt",
-   "https://en.wikipedia.org/wiki/Uptown_Theatre_(Chicago)"
+   "https://en.wikipedia.org/wiki/Uptown_Theatre_(Chicago)",
+   "https://historictheatres.org/vertical-theatre-signs-1997/ (no blade sign: cut-out letters; neon in the early 1950s)",
+   "https://cinematreasures.org/theaters/69/photos/225660 (1925)",
+   "https://cinematreasures.org/theaters/69/photos/269321 (1925)",
+   "https://cinematreasures.org/theaters/69/photos/410231 (1942, from the north)",
+   "https://cinematreasures.org/theaters/69/photos/410232 (1942, from the south)",
+   "https://cinematreasures.org/theaters/69/photos/166233 (October 1951, the marquee's soffit)",
+   "https://cinematreasures.org/theaters/69/photos/248600 (1957)",
+   "https://cinematreasures.org/theaters/69/photos/335539 (February 1957)",
+   "https://cinematreasures.org/theaters/69/photos/263777 (March 1958, from the 'L')",
+   "https://www.openstreetmap.org/way/210382282",
+   "https://www.openstreetmap.org/way/210382283"
   ],
   "confidence": 4,
   "height_ft_cited_m": null,
-  "notes": ""
+  "notes": "",
+  "model": {
+   "kind": "uptown_theatre",
+   "plan_m": [
+    88.6,
+    65.2
+   ],
+   "grid_deg": 0.8,
+   "note": "src/theatres.cpp: the National Register nomination's dimensions, photographs of 1925, 1942, 1951, 1957 and 1958 (Cinema Treasures), OpenStreetMap's outlines"
+  }
  },
  {
   "rank": 22,

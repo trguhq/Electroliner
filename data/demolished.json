@@ -1826,76 +1826,147 @@
   "rank": 26,
   "name": "Granada Theatre",
   "name_today": "demolished",
-  "address": "6427 N. Sheridan Rd, east side, just north of Devon",
-  "lat": 41.99947,
-  "lon": -87.66017,
+  "address": "6427-41 N. Sheridan Rd (the HABS record: 6425-6441), east side, a little north of Devon; the North Side 'L' behind it",
+  "lat": 41.999222,
+  "lon": -87.660153,
   "year": 1926,
   "year_demolished": 1990,
   "height_ft_cited": 92,
   "height_m": 28.0,
-  "top_m": 28.0,
+  "top_m": 34.7,
   "floors": 3,
   "plan": {
-   "ew_m": 60.0,
-   "ns_m": 45.0,
-   "shape": "tall narrow front block on Sheridan with the auditorium behind (east)",
-   "note": "Sourced: opened 1926, Levy & Klein (E. Eichenbaum), 3,400 seats, demolished 1989-90, coordinate (Wikipedia); 92 ft high with a 93 ft marquee (legendsofamerica). Plan [estimated]. HABS record at loc.gov/item/il0581 has drawings/photos."
+   "ew_m": 50.4,
+   "ns_m": 49.2,
+   "shape": "along Sheridan Road (west) the frontispiece at the south corner and the three-storey north wing of shops and offices; behind them the lobby block, the auditorium and at the east end the stage under its fly loft, the 'L' close behind",
+   "note": "Sourced: opened 1926, Levy & Klein (Edward E. Eichenbaum), 3,448 seats, demolished 1989-90, 6427-41 N. Sheridan (Wikipedia, Cinema Treasures); 92 ft high, the first marquee 93 ft wide, reduced in 1940 to a smaller trapezoidal one, the first vertical sign nearly 130 ft and removed (legendsofamerica); the proscenium 60 ft, the stage 32 ft deep (Cinema Treasures). The plan [estimated] from the 1938-39 air photograph and the lot's lines Granada Center keeps (its south wall and east wall): 50.4 m from the building line back to the lot's east line, 49.2 m north to south, laid on the street grid 1.6 degrees off the frame's axes; the frontispiece 26.8 m wide, the north wing 22.4 m, the lobby block 11 m deep, the auditorium 29.1 m, the stage 10.3 m. Heights [estimated] from the photographs: the auditorium's walls 24.5 m and its ridge 28.6 m, the lobby block 22 m, the north wing 13.3 m, the fly loft 29.4 m, the water tank's top 36.3 m, the vertical sign 8.7 to 34.7 m; the frontispiece's finial at 28 m (the 92 ft)."
   },
-  "description": "Cream terracotta front dominated by one enormous round-arched window five storeys high between two pylons, Spanish Baroque ornament; plain brick auditorium box behind with a higher stage house at the east end. The 'L' embankment curves past on the west side of Sheridan Rd.",
+  "description": "Levy & Klein's movie palace of 1926 (Edward E. Eichenbaum designing) for the Marks Brothers, Balaban & Katz's from 1934, 3,448 seats. On Sheridan Road the frontispiece of cream terra cotta in the Spanish Baroque: the great arched window with a stained-glass rose over the marquee, in a broad archivolt between twisted columns, an arched window either side between twisted columns, pinnacles along its shoulders and over the middle a crest pierced by three arches; the marquee of 1940 (a trapezoid, GRANADA in lights between two boards, the Balaban & Katz plaque on top) and the vertical sign of the 1940s and 1950s, GRANADA a letter to a maroon box edged in red neon, at the frontispiece's north corner; north of it the three-storey wing of shops and offices in cream terra cotta, the driveway under its north bay. Behind, the auditorium's red-brown brick walls between cream pilaster strips under a cream band of large lozenges, its gabled roof, the fly loft over the stage at the east end and the water tank on its trestle, GRANADA THEATRE on it; the North Side 'L' passes close behind the stage. Demolished 1989-90; Granada Center (1991) stands on the lot.",
   "tiers": [
    {
     "from_m": 0,
-    "to_m": 28,
-    "ew_m": 15,
-    "ns_m": 30,
-    "offset_east_m": -22,
-    "offset_south_m": 0,
+    "to_m": 13.3,
+    "ew_m": 11.0,
+    "ns_m": 22.4,
+    "offset_east_m": -19.7,
+    "offset_south_m": -13.4,
     "shape": "box",
-    "note": "terracotta front block, 92 ft (sourced)"
+    "note": "the north wing: shops and two storeys of offices, the driveway under its north bay [estimated]"
    },
    {
     "from_m": 0,
-    "to_m": 23,
-    "ew_m": 45,
-    "ns_m": 45,
-    "offset_east_m": 8,
-    "offset_south_m": 0,
+    "to_m": 22.0,
+    "ew_m": 11.0,
+    "ns_m": 26.8,
+    "offset_east_m": -19.7,
+    "offset_south_m": 11.2,
     "shape": "box",
-    "note": "auditorium [estimated]"
+    "note": "the lobby block behind the frontispiece [estimated]"
    },
    {
     "from_m": 0,
-    "to_m": 28,
-    "ew_m": 10,
-    "ns_m": 40,
-    "offset_east_m": 25,
-    "offset_south_m": 0,
+    "to_m": 24.5,
+    "ew_m": 29.1,
+    "ns_m": 49.2,
+    "offset_east_m": 0.35,
+    "offset_south_m": 0.0,
     "shape": "box",
-    "note": "stage house [estimated]"
+    "note": "the auditorium, to its walls' coping (its ridge 28.6 m) [estimated]"
+   },
+   {
+    "from_m": 0,
+    "to_m": 24.5,
+    "ew_m": 10.3,
+    "ns_m": 43.2,
+    "offset_east_m": 20.05,
+    "offset_south_m": 3.0,
+    "shape": "box",
+    "note": "the stage (its north-east corner, under the 'L', left out here so that the record is not moved off the tracks) [estimated]"
+   },
+   {
+    "from_m": 22.0,
+    "to_m": 28.0,
+    "ew_m": 0.7,
+    "ns_m": 26.8,
+    "offset_east_m": -24.85,
+    "offset_south_m": 11.2,
+    "shape": "box",
+    "note": "the frontispiece's crest, its finial at 92 ft (sourced)"
+   },
+   {
+    "from_m": 24.5,
+    "to_m": 29.4,
+    "ew_m": 9.0,
+    "ns_m": 31.0,
+    "offset_east_m": 19.9,
+    "offset_south_m": 0.0,
+    "shape": "box",
+    "note": "the fly loft over the stage [estimated]"
+   },
+   {
+    "from_m": 23.9,
+    "to_m": 36.3,
+    "ew_m": 4.8,
+    "ns_m": 4.8,
+    "offset_east_m": 20.6,
+    "offset_south_m": 19.0,
+    "shape": "box",
+    "note": "the water tank on its trestle [estimated]"
+   },
+   {
+    "from_m": 8.7,
+    "to_m": 34.7,
+    "ew_m": 2.4,
+    "ns_m": 0.9,
+    "offset_east_m": -26.95,
+    "offset_south_m": -1.25,
+    "shape": "box",
+    "note": "the vertical sign of the 1940s and 1950s (the photographs) [estimated size]"
    }
   ],
   "colours": {
    "walls": [
-    0.84,
-    0.8,
-    0.7
+    0.45,
+    0.28,
+    0.22
    ],
    "crown": [
-    0.55,
-    0.4,
-    0.32
+    0.87,
+    0.83,
+    0.72
    ],
-   "note": "Cream terracotta front; side and rear walls common brick [0.55,0.40,0.32]."
+   "note": "Cream terra cotta on the frontispiece and the north wing (a commentator on Cinema Treasures: cream-colored terra cotta); red-brown brick on the auditorium and the stage with cream pilaster strips and a cream band at the top (the photograph of January 1957); cream brick on the lobby block's side; the vertical sign's boxes maroon, the letters white (1957)."
   },
-  "lit_at_night": "Marquee and vertical GRANADA sign.",
-  "distance_from_route_m": 80,
+  "lit_at_night": "The marquee's bulbs, boards and GRANADA, the vertical sign's letters and its boxes' red neon edges, the grand lobby glowing through the great window and its rose, the shops of the north wing, the lamps along the south wall; the offices one by one.",
+  "distance_from_route_m": 50,
   "sources": [
    "https://en.wikipedia.org/wiki/Granada_Theatre_(Chicago)",
    "https://cinematreasures.org/theaters/362",
    "https://www.loc.gov/item/il0581/",
-   "https://www.legendsofamerica.com/granada-theater-lost-in-chicago/"
+   "https://www.legendsofamerica.com/granada-theater-lost-in-chicago/",
+   "https://cinematreasures.org/theaters/362/photos/194135 (1929, Sheridan Road from the north)",
+   "https://cinematreasures.org/theaters/362/photos/160922 (about 1943, from the south; captioned 1938)",
+   "https://cinematreasures.org/theaters/362/photos/306489 (about 1947)",
+   "https://cinematreasures.org/theaters/362/photos/277561 (the 1940s, from the south-west)",
+   "https://cinematreasures.org/theaters/362/photos/489065 (about 1950)",
+   "https://cinematreasures.org/theaters/362/photos/356919 (1953, from the 'L')",
+   "https://cinematreasures.org/theaters/362/photos/296463 (1956, the front)",
+   "https://cinematreasures.org/theaters/362/photos/484330 (January 1957, in colour)",
+   "https://cinematreasures.org/theaters/362/photos/115153 (1960)",
+   "https://cinematreasures.org/theaters/362/photos/230844 (the back, from the 'L')",
+   "https://cinematreasures.org/theaters/362/photos/255093 (the Historic American Buildings Survey, late 1980s)"
   ],
-  "confidence": 2
+  "confidence": 3,
+  "coord_basis": "the plan's centre: the lot between the building line on Sheridan Road and the 'L', as the 1938-39 air photograph shows the theatre on it and Granada Center (1991) keeps its south and east lines (OpenStreetMap ways 210395470, 1287446032) [estimated]",
+  "model": {
+   "kind": "granada",
+   "plan_m": [
+    50.4,
+    49.2
+   ],
+   "grid_deg": 1.6,
+   "note": "src/theatres.cpp: the photographs of 1929 to 1960 (Cinema Treasures), the Historic American Buildings Survey's of the 1980s, and the 1938-39 air photograph for its plan"
+  }
  },
  {
   "rank": 27,
