@@ -1901,73 +1901,123 @@
   "rank": 27,
   "name": "Oscar Mayer & Co. packing plant",
   "name_today": "demolished",
-  "address": "1241 N. Sedgwick St, east side north of Division",
-  "lat": 41.905,
-  "lon": -87.638,
+  "address": "1241-1263 N. Sedgwick St: the east side of Sedgwick from Scott Street north toward Goethe Street, back to the North Side 'L'",
+  "lat": 41.905283,
+  "lon": -87.63778,
+  "coord_basis": "the centre of the plan modelled (src/oscar_mayer.cpp): Sedgwick Street's line to the 'L''s right of way, Scott Street's line to Goethe Street's, on the street grid of today's OpenStreetMap",
   "year": 1888,
   "year_demolished": 1993,
-  "height_m": 36.0,
-  "top_m": 50,
-  "floors": 8,
+  "height_m": 24.5,
+  "top_m": 34.0,
+  "floors": 6,
   "plan": {
-   "ew_m": 80.0,
-   "ns_m": 120.0,
-   "shape": "irregular group of loft buildings filling most of a block",
-   "note": "Sourced: on this site from 1887-88 to 1993; 'eight-story, 650,000-square-foot factory at 1241 N. Sedgwick' (Tribune via chicagology); UIC has a 1980 photograph. How much of the eight-storey bulk existed in 1950, the footprint and heights are [estimated]."
+   "ew_m": 81.6,
+   "ns_m": 66.0,
+   "shape": "a block of buildings of one to six storeys filling the ground from Sedgwick Street to the 'L' and from Scott Street to Goethe Street, less the corner on Sedgwick by Goethe (houses)",
+   "note": "1241-1263 Sedgwick St. (the Bureau of Animal Industry's directories, 1929-1938); the building of 1888 at the corner of Sedgwick and Beethoven (Scott) on the Robinson map of 1886. As it stood in 1950: before the expansion of 1957 (the cooler block east of the 'L' and the building spanning its tracks, part of the 'eight-story, 650,000-square-foot factory' of 1992). Every size [estimated] from the 1938-39 air photograph and the photographs of about 1943 and 1980 (docs/DATA.md)."
   },
-  "description": "Red and brown brick industrial lofts of several dates with concrete-framed additions, rooftop tanks, a tall brick chimney and large painted OSCAR MAYER signs.",
+  "description": "Oscar Mayer & Co.'s Chicago plant, the company's oldest, making sausage, wieners, luncheon meats and bacon (no killing). Along Scott Street, west to east: a three-storey corner building on Sedgwick (its front's ground storey painted dark and lettered OSCAR MAYER & CO. in white under gooseneck lamps, buff brick and oriels over it), a four-storey building with a stone cornice, a five-storey building of the 1890s with round-arched windows in its top storey and a fire escape, and the six-storey main block of about 1914 against the 'L', OSCAR MAYER & CO. in raised letters across its front, its face to the 'L' a concrete frame with brick panels and small windows over a one-storey shipping dock, an enclosed chute down it from the fifth floor to the dock's roof, a stair tower and a flagpole on its roof. Behind: the boiler house and two brick chimneys, a five-storey building, and a four-storey wing of concrete frame and steel sash out to the 'L', a board OSCAR MAYER & CO. on its end and a tall dark box (a tank house) on its roof behind the stair tower.",
   "tiers": [
    {
     "from_m": 0,
-    "to_m": 36,
-    "ew_m": 60,
-    "ns_m": 70,
-    "offset_east_m": 0,
-    "offset_south_m": -15,
+    "to_m": 24.5,
+    "ew_m": 76.3,
+    "ns_m": 27.0,
+    "offset_east_m": -2.2,
+    "offset_south_m": 19.6,
     "shape": "box",
-    "note": "main 8-storey block [estimated]"
+    "note": "the range on Scott Street: the corner building, the four- and five-storey buildings, the six-storey main block (the dock beyond it, against the 'L', is left to the model) [estimated]"
    },
    {
     "from_m": 0,
-    "to_m": 18,
-    "ew_m": 80,
-    "ns_m": 45,
-    "offset_east_m": 0,
-    "offset_south_m": 37,
+    "to_m": 20.2,
+    "ew_m": 48.3,
+    "ns_m": 39.0,
+    "offset_east_m": 11.0,
+    "offset_south_m": -13.8,
     "shape": "box",
-    "note": "lower wings [estimated]"
+    "note": "behind it: the boiler house, the five-storey building, the four-storey wing to the 'L' [estimated]"
    },
    {
     "from_m": 0,
-    "to_m": 50,
-    "ew_m": 3.5,
-    "ns_m": 3.5,
-    "offset_east_m": 25,
-    "offset_south_m": 30,
+    "to_m": 9.2,
+    "ew_m": 28.0,
+    "ns_m": 19.0,
+    "offset_east_m": -26.8,
+    "offset_south_m": -0.9,
+    "shape": "box",
+    "note": "the two-storey building on Sedgwick north of the corner [estimated]"
+   },
+   {
+    "from_m": 24.5,
+    "to_m": 27.6,
+    "ew_m": 7.5,
+    "ns_m": 7.0,
+    "offset_east_m": 29.9,
+    "offset_south_m": -4.2,
+    "shape": "box",
+    "note": "the stair tower over the main block's roof [estimated]"
+   },
+   {
+    "from_m": 15.9,
+    "to_m": 28.0,
+    "ew_m": 8.0,
+    "ns_m": 11.0,
+    "offset_east_m": 29.6,
+    "offset_south_m": -16.2,
+    "shape": "box",
+    "note": "the dark box on the wing's roof behind the stair tower (ASSUMED a tank house) [estimated]"
+   },
+   {
+    "from_m": 0,
+    "to_m": 34.0,
+    "ew_m": 3.2,
+    "ns_m": 3.2,
+    "offset_east_m": -0.8,
+    "offset_south_m": 0.0,
     "shape": "cylinder",
-    "note": "chimney [estimated]"
+    "note": "the taller chimney [estimated from the 1980 photograph]"
    }
   ],
   "colours": {
    "walls": [
-    0.48,
-    0.3,
-    0.24
+    0.47,
+    0.29,
+    0.22
    ],
    "crown": [
-    0.4,
-    0.38,
-    0.36
+    0.21,
+    0.2,
+    0.19
    ],
-   "note": "Red-brown brick."
+   "note": "Red-brown common brick, darker on the older buildings; the main block's and the wing's concrete frames light grey; the corner building's front on Sedgwick buff brick over a dark-painted ground storey (the 1930 photograph); tar roofs."
   },
-  "lit_at_night": "Roof sign.",
-  "distance_from_route_m": 80,
+  "lit_at_night": "No lit sign. Rooms lit behind the windows on the second shift; the gooseneck lamps over the painted name on Sedgwick and the shipping dock's lamps.",
+  "distance_from_route_m": 55,
   "sources": [
    "https://chicagology.com/goldenage/goldenage255/",
-   "https://digital.library.uic.edu/view/ark:/81984/d3qq3p"
+   "https://www.flickr.com/photos/uicdigital/6145037296",
+   "https://archive.org/details/sim_national-provisioner_1944-01-08_110_2",
+   "https://archive.org/details/sim_national-provisioner_1938-11-12_99_20",
+   "https://archive.org/details/sim_national-provisioner_1936-09-19_95_12",
+   "https://archive.org/details/sim_national-provisioner_1958-01-11_138_2",
+   "https://archive.org/details/sim_industrial-refrigeration_1958-11_135_5",
+   "https://archive.org/details/CAT11088375063",
+   "https://calumet412.tumblr.com/post/35855376981",
+   "https://www.flickr.com/photos/paulfortini/31869569588",
+   "https://www.chicago-l.org/operations/lines/northmain-brown.html",
+   "https://data.isgs.illinois.edu/arcgis/rest/services/Imagery/IL_Cook_1938_39/ImageServer"
   ],
-  "confidence": 1
+  "confidence": 2,
+  "model": {
+   "kind": "oscar_mayer",
+   "plan_m": [
+    81.6,
+    66.0
+   ],
+   "grid_deg": 1.3,
+   "note": "src/oscar_mayer.cpp: the photograph from the 'L' of about 1943 (The National Provisioner, 8 January 1944), the south front in 1980 (C. William Brubaker, UIC), the corner building's front in 1930, the 1938-39 air photograph (ISGS)"
+  }
  },
  {
   "rank": 28,

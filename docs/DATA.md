@@ -3472,47 +3472,79 @@ Kenilworth: 2.7 km beyond the CTA's end of the line (`tools/build_line.py`, "nor
 
 ## Oscar Mayer & Co.'s packing plant (not yet published)
 
-Work in progress (paused before modelling): the research so far, and the plan of the plant as it stood in June 1950 that
-`src/oscar_mayer.cpp` is to draw. Nothing of it is in the code yet; the record in `data/demolished.json` is unchanged.
+Oscar Mayer & Co.'s Chicago plant at 1241-1263 N. Sedgwick Street, beside the North Side 'L' a block north of the closed
+Division station, is modelled as it stood in June 1950 by `src/oscar_mayer.cpp` (`oscar_mayer_model`, kind `oscar_mayer`).
+Its record in `data/demolished.json` now says `"model"` (plan 81.6 x 66 m, the street grid 1.3 degrees off the frame's
+axes) and stands on the plan's centre (41.905283, -87.637780; it was 41.905, -87.638, a guess), its tiers the plant's ground
+as modelled, its top the taller chimney's 34 m (it was 50 m), its height the main block's 24.5 m (it was 36 m, the
+eight-storey block of the 1950s). Triangles close to and far off: 14,565 and 668 (the far version draws the masses, the
+chimneys and the windows two storeys to a pane).
 
-- **Where it stood.** "Oscar Mayer & Co. (Inc.), 1241-1263 Sedgwick St., Chicago" (the Bureau of Animal Industry's
-  directories, 1929-1938 and later): the east side of Sedgwick Street from Scott Street (Beethoven Place until about 1909)
-  north toward Goethe Street, back to the 'L'. The Robinson fire-insurance map of 1886 (on chicagology.com) puts "285
-  Sedgwick", the building of 1888, at the corner of Sedgwick and Beethoven, and the Franklin School at the corner of
-  Division and Sedgwick: the courtyard building of the 1938-39 air photograph (ISGS, `IL_Cook_1938_39`) south of Scott
-  Street is the school, not the plant. A help-wanted advertisement of 1943 gives "1241 N. Sedgwick [1 Blk. North of
-  Division-st. L Stat'n.]" (Chicago Daily Tribune, 20 April 1943, on archive.org).
-- **What stood in 1950.** "Oscar Mayer & Brother, Chicago, planned erection of a $150,000 addition to their plant, including
-  up-to-date canning, sausage making and other departments, together with additional cold storage space" (The National
-  Provisioner, 15 November 1913, as recalled 12 November 1938); in 1896 "a new building and another ice machine" (recalled
-  19 September 1936). The $11,000,000 remodelling was "virtually completed" in December 1955 (NP, 25 February 1956) and "a
-  major expansion of the Chicago plant ... was completed late in 1957" (Industrial Refrigeration, November 1958): the
-  windowless cold-storage block east of the 'L' and the building that spanned the four tracks (a 1985 photograph from a
-  Ravenswood train, Paul Fortini on Flickr: "several buildings built between 1885 and 1955 ... one of only a few building
-  complexes that spanned over the 'L'") came after 1950 and are left out.
-- **Photographs.** The plant from the 'L', about 1943 ("Present size of Oscar Mayer & Co. Chicago plant", The National
-  Provisioner, 8 January 1944, p. 10): a main block of six storeys, its face to the 'L' a concrete frame with brick panels
-  and small windows, its face to Scott Street brick piers with OSCAR MAYER & CO. in raised letters across the third floor's
-  head, a flagpole at its south-west corner, a stair tower rising a storey above its north-east corner; an enclosed chute
-  down its 'L' face from the fifth floor to the roof of a one-storey shipping dock between it and the 'L', the dock's
-  canopy at its south end; north of it a four-storey wing out to the 'L', a board OSCAR MAYER & CO. on its south end; behind
-  them a five-storey building and a tall dark windowless box on its roof. The south front from Division Street across the
-  cleared ground, 1980 (C. William Brubaker, UIC Library): west to east a three-storey corner building, a four-storey one
-  with a stone cornice, a five-storey one with round-arched windows in its top storey and a fire escape, the six-storey main
-  block; a round brick chimney behind. The corner building's Sedgwick front, 1930 (the 1930 truck lettered 1241 Sedgwick
-  St.; on calumet412.tumblr.com): OSCAR MAYER & CO. in white on its dark-painted ground storey under four gooseneck
-  lamps, oriel windows over it. The Wienermobile at the plant, 1936: a tall building with round-arched windows, a fire
-  escape and a painted wall sign (OSCAR MAYER'S Approved Brand), two chimneys.
-- **No railway siding**: the 'L' carried no freight here; nothing on the air photograph.
-- **The plan to be modelled** (metres; u east along the street grid, 1.3 degrees off the frame's axes, v south; from the
-  plan's centre at 41.905283, -87.637780): the plant fills Sedgwick's line (u -40.8) to the 'L''s (u 40.8, 1 m clear of the
-  structure) and Scott Street's line (v 33) to Goethe Street's (v -33), less the corner on Sedgwick by Goethe (houses).
-  Along Scott Street the corner building (3 storeys, 13.2 m), the four-storey one (15.6 m), the five-storey one (20.3 m), the
-  main block (u 10.2 to 33.7, v 33 to -7; 6 storeys, 24.5 m; its tower to 27.6 m) and the dock (u 33.7 to 40.8, 4.6 m); north
-  of them the boiler house with the chimney (34 m), the five-storey building (20.2 m) with its box (to 27 m), the four-storey
-  wing (u 17.2 to 40.8, v -7 to -33; 16.6 m) and on Sedgwick a two-storey building (u -40.8 to -12.8, v 8 to -11).
-  ESTIMATED: every position and size (from the 1938-39 air photograph, the 1943 and 1980 photographs' proportions and the
-  addresses), Scott Street's line (v 33 is its north side; 15 m wide), the storey heights, the chimney's height (from the
-  1980 photograph, 30 to 35 m; the record's 50 m is too tall). ASSUMED: the box on the five-storey building a tank house,
-  the two-storey building on Sedgwick (the 1936 photograph's), the second chimney (1936), the flag in 1950, the smokehouse
-  flues on the roofs (14 smokehouses in 1952, Chicago Tribune, 29 May 1952).
+- **Where it stood.** "Oscar Mayer & Co. (Inc.), 1241-1263 Sedgwick St., Chicago, Ill." (the Bureau of Animal Industry's
+  directories of 1929 to 1938, on archive.org): the east side of Sedgwick Street from Scott Street north toward Goethe Street,
+  back to the 'L'. On the Robinson fire-insurance map of 1886 (chicagology.com) "285 Sedgwick", the shop of 1888, stands at
+  the corner of Sedgwick and Beethoven Place (later Scott Street), and the Franklin School at the corner of Division:
+  the school is the courtyard building just north of Division on the 1938-39 air photograph of Cook County (ISGS,
+  `IL_Cook_1938_39`), not the plant. A help-wanted advertisement gives "1241 N. Sedgwick [1 Blk. North of Division-st. L
+  Stat'n.]" (Chicago Daily Tribune, 20 April 1943).
+- **What stood in 1950, and what came later.** "Oscar Mayer & Brother, Chicago, planned erection of a $150,000 addition to
+  their plant, including up-to-date canning, sausage making and other departments, together with additional cold storage
+  space" (The National Provisioner, 15 November 1913, recalled on 12 November 1938): taken as the main block. In 1896 they
+  "added a new building and another ice machine to their plant on Sedgwick street" (recalled 19 September 1936). In the
+  fiscal year 1957 "a new assembly cooler, beef cooler and loading dock at the Chicago plant" (NP, 11 January 1958): "a major
+  expansion of the Chicago plant of Oscar Mayer was completed late in 1957" (Industrial Refrigeration, November 1958). That
+  is the windowless cold-storage block east of the 'L' and the building that spanned its four tracks (a train passing
+  under it in 1985, Paul Fortini on Flickr: "several buildings built between 1885 and 1955 ... one of only a few building
+  complexes that spanned over the 'L'"), the "eight-story, 650,000-square-foot factory" of 1992 (Chicago Tribune, 22 May
+  1992). None of that is modelled.
+- **The photographs.** (1) The plant from the 'L' about 1943 ("Present size of Oscar Mayer & Co. Chicago plant", The
+  National Provisioner, 8 January 1944, p. 10, on archive.org): the main block of six storeys, its face to the 'L' a concrete
+  frame with brick panels and small windows, its face to Scott Street brick piers with OSCAR MAYER & CO. in raised letters,
+  a flagpole and flag at its south-west corner, a stair tower over its north-east corner; an enclosed chute down its 'L' face
+  from the fifth floor to the roof of a one-storey shipping dock between it and the 'L', the dock's canopy at its south end;
+  north of it a four-storey wing of concrete frame and wide windows out to the 'L', a board OSCAR MAYER & CO. on its end over
+  the dock (and a poster SERVING AMERICA 60 YEARS, of 1943, left out); behind them a five-storey building and a tall dark box
+  without windows on its roof. (2) The south front from Division Street, 1980 (C. William Brubaker, UIC Library, on Flickr),
+  west to east: a three-storey corner building, a four-storey one under a stone cornice, a five-storey one with round-arched
+  windows in its top storey, stone blocks over the piers and a fire escape, the six-storey main block with light panels at
+  its piers' heads; a round brick chimney behind. (3) The corner building's front in 1930 (a truck lettered 1241 Sedgwick
+  St.; calumet412.tumblr.com): OSCAR / MAYER / & CO. in white on the dark-painted ground storey under four gooseneck lamps,
+  oriel windows over it. (4) The Wienermobile at the plant, 1936: a two-storey building with white trim and a fire escape, a
+  tall building with round-arched windows and a painted sign, two chimneys.
+- **Modelled** (metres from the plan's centre, u east along the street grid, v south): the plant from Sedgwick Street's
+  line (u -40.8) to the 'L''s right of way (u 40.8, a metre clear of its structure) and from Scott Street's line (v 33) to
+  Goethe Street's (v -33), less the corner on Sedgwick by Goethe, where houses stood (left to the scene).
+  - *Along Scott Street*: the corner building (three storeys, 13.2 m; its front on Sedgwick buff brick with two oriels over
+    the painted name and the lamps, a pressed-metal cornice on brackets; its side on Scott common brick); the four-storey
+    building (15.6 m, a stone cornice band); the five-storey building (20.3 m; dark brick, pairs of windows, three
+    round-arched windows with keystones in its top storey, a corbelled cornice with stone blocks over the piers, the fire
+    escape down its east bay, a penthouse on its roof); the main block (six storeys, 24.5 m: five bays of brick piers with
+    light heads, a window of 2.3 by 1.9 m to each (as in 1943; larger in 1980), and the raised letters across the third
+    floor's head on Scott Street; the concrete frame of six bays, brick
+    panels and small windows on the 'L' side; the stair tower to 27.6 m; a chimney pot, a ventilator, the flagpole and the
+    flag on its roof) and the shipping dock (one storey, 5.1 m; its overhead door and canopy on Scott Street, small windows
+    to the 'L', the chute's box on its roof); the chute down the main block's face.
+  - *Behind*: the boiler house (two storeys) with a monitor and its chimneys, 34 m and 28.5 m; the five-storey building on
+    Goethe Street (20.2 m), six flues on its roof; the four-storey wing on Goethe Street and the 'L' (16.6 m), its piers capped
+    white, the board on its end, and on its roof behind the stair tower a storey of brick with the dark box over its south end
+    (to 28 m, a railing and a ladder; where the 1943 photograph shows it, just right of the tower); on Sedgwick a two-storey
+    building with white-framed windows over a white band.
+  - *After dark* rooms light behind the windows one by one (a second shift at work: about half of the main block's, the
+    wing's and the five-storey buildings', fewer of the offices on Sedgwick); the four gooseneck lamps over the name on
+    Sedgwick and two lamps under the dock's canopy come on at dusk. No sign was lit.
+- ESTIMATED: every position and size, from the 1938-39 air photograph, the photographs of about 1943 and 1980 and the
+  addresses (Scott Street's line, v 33, is its north side, the street taken as 15 m wide; the plant's east line a metre clear
+  of the 'L''s structure); every storey's height (the main block's ground storey 4.3 m and five storeys of 3.85 m); the
+  chimneys' heights (the taller from the 1980 photograph, 30 to 35 m; the record's 50 m was too tall); the chute's slope and
+  size; the main block of 1913-14 (the addition then planned). ASSUMED: a second shift at work in the evening (the report of
+  the plant's closing in 1992 speaks of its first shift); the five-storey building on Scott Street the building of 1896; the dark box a tank house; the two-storey building on Sedgwick the one of the 1936 photograph; the second, shorter
+  chimney (seen in 1936); the flag flying in 1950 (it flew in 1943); the six flues on the roof (the plant had 14 smokehouses
+  in 1952, Chicago Tribune, 29 May 1952); the dock's lamps; the painted name on the corner building in 1950 (photographed in
+  1930); the colours (the corner building's front buff brick; the 1930 photograph shows it light). Left out: the painted wall
+  sign of 1936 (OSCAR MAYER'S Approved Brand), whose wall is not known; the lettering on the corner building's side seen in
+  1980. No railway siding: the 'L' carried no freight here and the air photograph shows none.
+- **The scene.** The record's tiers now cover the plant's ground north of Scott Street, where its old ones (a guess) took in
+  much of the Franklin School's block south of it too. No building the scene draws now stands on the new ground, so nothing
+  is to be cleared; the next main-line scene build (`tools/build_scene.py`) gives the old ground south of Scott Street back to
+  the scene. Scott Street between Sedgwick Street and the 'L' is not among the scene's streets (it is a private drive today),
+  so the plant's south front faces open ground.
