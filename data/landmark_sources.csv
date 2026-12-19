@@ -2,7 +2,7 @@ name,year,gone_today,confidence,sources
 Chicago Board of Trade Building,1930,,4,written+described
 Chicago Temple Building (First Methodist Episcopal Church),1924,,3,written+described
 Palmolive Building,1929,,4,written+described
-Pittsfield Building,1927,,3,written+described
+Pittsfield Building,1927,,4,written+outline-today+photographs+described
 Civic Opera Building (called Kemper Insurance Building from 1949),1929,,4,written+described
 Field Building,1934,,3,written+described
 One LaSalle Street Building,1930,,2,written+described
@@ -10,7 +10,7 @@ Morrison Hotel (tower),1925,,1,written+described
 Pure Oil Building (built as Jewelers Building),1927,,4,written+described
 Mather Tower (later Lincoln Tower),1928,,4,written+described
 LaSalle-Wacker Building,1930,,2,written+described
-Carbide and Carbon Building,1929,,3,written+described
+Carbide and Carbon Building,1929,,4,written+outline-today+photographs+described
 American National Bank Building (built as Foreman State National Bank Building),1930,,1,written+described
 Bankers Building,1927,,2,written+described
 Continental Companies Building (built as Straus Building),1924,,3,written+described
@@ -44,7 +44,7 @@ Tribune Building (1902; 7 South Dearborn),1902,yes,2,written+described
 Wirt Dexter Building,1887,yes,2,written+described
 Dearborn Station train shed,1885,yes,1,written+described
 Edgewater Beach Hotel (1916 main building and 1924 tower building),1916,yes,3,air-photo+written+photographs+drawings+described
-Granada Theatre,1926,yes,2,written+photographs+described
+Granada Theatre,1926,yes,3,air-photo+written+photographs+described
 Oscar Mayer & Co. packing plant,1888,yes,2,written+photographs+described
 Peter Hand Brewery (Meister Brau),1891,yes,1,written+described
 Peoples Gas Willow Street Station gas holder,1900,yes,1,air-photo+written+outline-air-photo+described
@@ -69,7 +69,7 @@ Wilson Shops and Lower Wilson yard,1900,yes,2,written+outline-today+described
 Sheridan Plaza Hotel,1921,,3,written+outline-today+described
 Uptown National Bank Building (built as Sheridan Trust and Savings Bank),1924,,4,written+outline-today+photographs+described
 Riviera Theatre,1918,,3,written+outline-today+photographs+described
-Uptown Theatre,1925,,4,written+outline-today+described
+Uptown Theatre,1925,,4,written+outline-today+photographs+described
 Aragon Ballroom,1926,,4,written+outline-today+photographs+described
 New Lawrence Hotel,1928,,3,written+outline-today+described
 St. Ita's Church,1927,,3,written+outline-today+described
@@ -164,7 +164,7 @@ Adler Planetarium and Astronomical Museum,1930,,3,air-photo+written+described
 Congress Drive bridge pylons (pair),1929,,2,air-photo+written+described
 Stevens Hotel,1927,,3,written+outline-today+described
 Blackstone Hotel,1910,,4,written+outline-today+described
-Auditorium Building (Roosevelt College),1889,,4,written+outline-today+described
+Auditorium Building (Roosevelt College),1889,,4,written+outline-today+photographs+described
 "Congress Hotel (Auditorium Annex 1893, south additions 1902-07)",1893,,2,written+outline-today+described
 Willoughby Tower,1929,,3,written+outline-today+described
 Michigan Boulevard Building,1914,,2,written+outline-today+described
