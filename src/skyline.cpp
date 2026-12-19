@@ -22,8 +22,8 @@ bool skyline_depot_near(double x, double z, double r) {
     }
     return false;
 }
-Mesh skyline_build(V3 anchor, bool close, int building, double sink, V3 toTrack) {
-    MeshBuilder mb;
+Mesh skyline_build(V3 anchor, bool close, int building, double sink, V3 toTrack, Mesh* interior) {
+    MeshBuilder mb, mi;
     for (int i = 0; i < NSKYLINE; i++) {
         const SkyTier& t = SKYLINE[i];
         if (building >= 0 && t.building != building) continue;
@@ -41,7 +41,7 @@ Mesh skyline_build(V3 anchor, bool close, int building, double sink, V3 toTrack)
             continue;
         }
         if (t.shape == TIER_DEPOT && skyline_depot(t.building)) {
-            depot_model(mb, t, *skyline_depot(t.building), V3{t.x, anchor.y, t.z} - anchor, close, toTrack, t.y0 < 0.5 && (close || sink > 0.5) ? m_max(close ? 4.0 : 0.0, sink + 0.5) : 0);
+            depot_model(mb, t, *skyline_depot(t.building), V3{t.x, anchor.y, t.z} - anchor, close, toTrack, t.y0 < 0.5 && (close || sink > 0.5) ? m_max(close ? 4.0 : 0.0, sink + 0.5) : 0, close && interior ? &mi : nullptr);
             continue;
         }
         // (a floodlit top or a beacon comes on when it is properly dark, not with the first lamps of dusk:
@@ -127,5 +127,6 @@ Mesh skyline_build(V3 anchor, bool close, int building, double sink, V3 toTrack)
             for (int k = 0; k < sides; k++) mb.tri(v, v + 2 + (u32)k, v + 1 + (u32)k);
         }
     }
+    if (interior) *interior = mi.finish();
     return mb.finish();
 }

@@ -1167,13 +1167,22 @@ static void build_ghost() {
     }
 }
 static int weekday_of(int year, int doy);
-static bool ghost_night(int year, int doy) {          // Halloween, or a Friday the 13th: then she is out far more often, nearly everywhere
+static bool ghost_date(int year, int doy) {          // 30 October to 2 November, or a Friday the 13th
     const bool leap = (year % 4 == 0 && year % 100 != 0) || year % 400 == 0;
     static const int mdays[12] = {31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31};
     int d = doy, m = 0;
     while (m < 11 && d > mdays[m] + (m == 1 && leap ? 1 : 0)) { d -= mdays[m] + (m == 1 && leap ? 1 : 0); m++; }
-    return (m == 9 && d == 31) || (d == 13 && weekday_of(year, doy) == 5);
+    return (m == 9 && d >= 30) || (m == 10 && d <= 2) || (d == 13 && weekday_of(year, doy) == 5);
 }
+static bool ghost_after(int year, int doy, double clock) {          // the morning after such a day, until noon
+    if (clock >= 12 * 3600) return false;
+    if (doy > 1) return ghost_date(year, doy - 1);
+    const int py = year - 1; const bool leap = (py % 4 == 0 && py % 100 != 0) || py % 400 == 0;
+    return ghost_date(py, leap ? 366 : 365);
+}
+// On those days and on into the next morning she is out far more often, nearly everywhere; and that morning she lingers
+// after daybreak
+static bool ghost_night(int year, int doy, double clock) { return ghost_date(year, doy) || ghost_after(year, doy, clock); }
 static bool in_area(const SceneData& sc, const SceneArea& a, double x, double z) {
     bool in = false;
     for (int k = 0, j = a.n - 1; k < a.n; j = k++) {
@@ -1220,7 +1229,7 @@ static bool ghost_in(const RouteData& rd, const SceneData& sc, int i, double clo
 }
 int sim_ghosts(double clock, V3 near, double reach, V3* at, double* fade, int max) {
     const SceneData& sc = *g->world.scene; const RouteData& rd = *g->world.route; int n = 0;
-    const bool night = ghost_night(g->year, g->dayOfYear);
+    const bool night = ghost_night(g->year, g->dayOfYear, clock);
     for (int i = 0; i < sc.nareas && n < max; i++) {
         const SceneArea& a = sc.areas[i];
         if (a.kind != 0 || near.x < a.x0 - reach || near.x > a.x1 + reach || near.z < a.z0 - reach || near.z > a.z1 + reach) continue;
@@ -1358,7 +1367,7 @@ void sim_init() {
             Frame df = route_frame(rd, ds); V3 q = df.p + df.r * (dl > 0 ? 5.0 : -TRACK_SPACING - 5.0);
             toTrack = V3{q.x - g->skyPos[b].x, 0, q.z - g->skyPos[b].z};
         }
-        g->skyFar[b] = skyline_build(g->skyPos[b], false, b, sink, toTrack); g->skyNear[b] = skyline_build(g->skyPos[b], true, b, sink, toTrack);
+        g->skyFar[b] = skyline_build(g->skyPos[b], false, b, sink, toTrack); g->skyNear[b] = skyline_build(g->skyPos[b], true, b, sink, toTrack, &g->skyIn[b]);
     }
     cta_init(g->cta, route_howard_dempster, scene_howard_dempster); g->cta.limit = cta_limit_at;
     nsl_init(g->nsl, route_howard_dempster, scene_howard_dempster);
@@ -1757,7 +1766,12 @@ void sim_draw(int w, int h) {
     }
     gfx_layer(env);
     for (int b = 0; b < g->nsky; b++)
-        if (length(V3{g->skyPos[b].x - eye.x, 0, g->skyPos[b].z - eye.z}) < TOWER_NEAR) draw(v, g->skyNear[b], Placement{g->skyPos[b], {1, 0, 0}, {0, 1, 0}, {0, 0, 1}}, false);
+        if (length(V3{g->skyPos[b].x - eye.x, 0, g->skyPos[b].z - eye.z}) < TOWER_NEAR) {
+            const Placement sp = {g->skyPos[b], {1, 0, 0}, {0, 1, 0}, {0, 0, 1}};
+            draw(v, g->skyIn[b], sp, false, DRAW_INDOOR | DRAW_DIM);        // a depot's rooms, seen through its windows (their glass in the blended pass): by day a
+                                                                            // little dimmer than out of doors, after dark in their own lamplight
+            draw(v, g->skyNear[b], sp, false);
+        }
 
     for (int i = 0; i < g->world.ntx * g->world.ntz; i++) {
         const Tile& tl = g->world.tiles[i];
@@ -1861,6 +1875,10 @@ void sim_draw(int w, int h) {
     }
     struct Item { const Mesh* m; Placement p; double d; };
     Item items[128]; int n = 0;
+    for (int b = 0; b < g->nsky && n < 100; b++) {                    // the depots' window glass
+        double d = length(g->skyPos[b] - eye);
+        if (g->skyNear[b].nBlend && d < 4500) items[n++] = {&g->skyNear[b], Placement{g->skyPos[b], {1, 0, 0}, {0, 1, 0}, {0, 0, 1}}, d};
+    }
     for (int i = 0; i < g->world.nsections; i++) {
         const Section& s = g->world.sections[i];
         if (!s.loaded) continue;
@@ -1992,7 +2010,7 @@ void sim_draw(int w, int h) {
         V3 bx = cross(V3{0, 1, 0}, n); bx = length(bx) < 1e-3 ? V3{1, 0, 0} : normalize(bx);
         draw(v, *bm, Placement{lamp + n * m_min(1.3, dn * 0.5), bx, cross(n, bx), n}, true, DRAW_GLOW | DRAW_FAR);
     }
-    if (lampsOn) {
+    if (lampsOn || ghost_after(g->year, g->dayOfYear, g->clock)) {
         V3 gat[4]; double gfade[4];
         const int ng = sim_ghosts(g->clock, eye, 900, gat, gfade, 4);
         for (int k = 0; k < ng; k++) {

@@ -2755,6 +2755,21 @@ structure numbers (docs/north_research.md, B3); OpenStreetMap power lines (ODbL)
   later. Already in the model: the clock tower of Great Lakes' Building 1, which holds a tank, and Milwaukee's
   Town of Lake tower.
 - The towers carry name boards like the other landmarks.
+- **The Kenosha depot's rooms, through its windows.** Close to (inside the landmarks' near distance), the depot's windows
+  and doors are cut through its walls, glazed with clear glass set back in the brick, and the rooms behind are drawn,
+  by day a little dimmer than out of doors and after dark in their own lamplight (`depot_rooms`, drawn with indoor
+  light like the trains' interiors). No plan or photograph of Kenosha's inside has been found. Its sister station at
+  Mundelein, of the same plan, was photographed inside when new (IRM, NSL negative 997, 15 July 1926): one long
+  waiting room walled in face brick on a light plinth up past the windows, a plaster frieze, a dark wooden cornice, a
+  flat plaster ceiling, a terrazzo floor with dark bands, white opal globes hanging on stems, cast-iron radiators under
+  the windows, glazed doors to the trains. The line's 1925 waiting rooms at Dempster Street and Oakton Street add heavy
+  oak benches with arms, back to back, and the agent's ticket window. ASSUMED: the plan (the baggage room at the rear,
+  the agent's office in the middle on the track side with its bay), the benches' places, the clock over the ticket
+  window, the drinking fountain, the office's desk, ticket case and safe, the baggage room's truck and trunks.
+- **Racine's station was not Kenosha's twin.** The line's own photographs (1923, and the city's of 1956 and 1963)
+  show a wooden building with horizontal siding under a hipped roof, a deep canopy on square timber posts along the
+  track, and beside it a flat-roofed glazed waiting shelter of 1923. The model still stands Kenosha's brick depot there;
+  it is to be replaced with that wooden station.
 - **Standard HUD switch.** Settings has a "Standard HUD" switch above "High-vis HUD": off, it hides the box with the
   speed, the power or brake and the lines under it; the controls, the phone's pad and the help stay. It is on unless
   switched off, and kept in the browser once chosen.

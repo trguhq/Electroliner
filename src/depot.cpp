@@ -82,7 +82,242 @@ void opening(MeshBuilder& mb, V3 at, V3 h, V3 o, double w, double y0, double y1,
 }
 }
 
-void depot_model(MeshBuilder& mb, const SkyTier& t, const SkyDepot& d, V3 c, bool close, V3 toTrack, double foot) {
+// ---- walls with their windows cut through, for the depot seen close to: glass one can see the rooms through ----
+const Col CLEAR = rgb(0.34, 0.42, 0.46, 0.30);            // window glass, lightly tinted (drawn blended)
+const double WALL_T = 0.32;                                // the walls' thickness
+void bface(MeshBuilder& mb, V3 a, V3 b, V3 c, V3 d, Col col, V3 want) {     // a blended (see-through) face
+    V3 n = cross(b - a, d - a);
+    if (dot(n, want) < 0) { V3 t = a; a = d; d = t; t = b; b = c; c = t; n = n * -1.0; }
+    n = normalize(n);
+    u32 i = mb.vert(a, n, col); mb.vert(b, n, col); mb.vert(c, n, col); mb.vert(d, n, col);
+    mb.tri(i, i + 1, i + 2, true); mb.tri(i, i + 2, i + 3, true);
+}
+struct Hole { double a, b, y0, y1; bool door; int lights; };      // along a wall from a to b, from y0 up to y1
+// A wall's face over [0, len] x [ya, yb] in the plane at o, along h, facing n, with the holes cut out of it
+void holed(MeshBuilder& mb, V3 o, V3 h, V3 n, double len, double ya, double yb, const Hole* hs, int nh, Col col) {
+    double us[64]; int nu = 0;
+    us[nu++] = 0; us[nu++] = len;
+    for (int i = 0; i < nh && nu < 62; i++) { us[nu++] = m_clamp(hs[i].a, 0.0, len); us[nu++] = m_clamp(hs[i].b, 0.0, len); }
+    for (int i = 1; i < nu; i++) { double x = us[i]; int j = i - 1; while (j >= 0 && us[j] > x) { us[j + 1] = us[j]; j--; } us[j + 1] = x; }
+    auto Q = [&](double u, double y) { return o + h * u + UP * y; };
+    for (int i = 0; i + 1 < nu; i++) {
+        double u0 = us[i], u1 = us[i + 1]; if (u1 - u0 < 1e-4) continue;
+        const Hole* in = nullptr;
+        for (int k = 0; k < nh; k++) if (hs[k].a <= u0 + 1e-6 && hs[k].b >= u1 - 1e-6 && hs[k].y1 > ya && hs[k].y0 < yb) in = &hs[k];
+        if (!in) { face(mb, Q(u0, ya), Q(u1, ya), Q(u1, yb), Q(u0, yb), col, n); continue; }
+        double lo = m_min(in->y0, yb), hi = m_max(in->y1, ya);
+        if (lo > ya + 1e-4) face(mb, Q(u0, ya), Q(u1, ya), Q(u1, lo), Q(u0, lo), col, n);
+        if (hi < yb - 1e-4) face(mb, Q(u0, hi), Q(u1, hi), Q(u1, yb), Q(u0, yb), col, n);
+    }
+}
+// the four faces lining a hole through a wall tk thick: the sill (or threshold), the head and the jambs
+void reveals(MeshBuilder& mb, V3 o, V3 h, V3 n, double tk, const Hole& e, Col side, Col sill) {
+    auto Q = [&](double u, double y, double in) { return o + h * u + UP * y - n * in; };
+    face(mb, Q(e.a, e.y0, 0), Q(e.b, e.y0, 0), Q(e.b, e.y0, tk), Q(e.a, e.y0, tk), sill, UP);
+    face(mb, Q(e.a, e.y1, 0), Q(e.b, e.y1, 0), Q(e.b, e.y1, tk), Q(e.a, e.y1, tk), side, UP * -1.0);
+    face(mb, Q(e.a, e.y0, 0), Q(e.a, e.y1, 0), Q(e.a, e.y1, tk), Q(e.a, e.y0, tk), side, h);
+    face(mb, Q(e.b, e.y0, 0), Q(e.b, e.y1, 0), Q(e.b, e.y1, tk), Q(e.b, e.y0, tk), side, h * -1.0);
+}
+// A window or a door in its hole: the frame round it on the wall's face, a stone sill under a window; the sashes set back
+// `back` into the wall, each light in its own frame, a window's meeting rail and its upper sash's muntins (three lights
+// over one), a door's panelled lower half; the glass see-through
+void glazed(MeshBuilder& mb, V3 o, V3 h, V3 n, const Hole& e, Col FR, double back) {
+    const double f = 0.10, a = e.a, b = e.b, y0 = e.y0, y1 = e.y1;
+    auto Q = [&](double u, double y, double out) { return o + h * u + UP * y + n * out; };
+    face(mb, Q(a - f, y1, 0.03), Q(b + f, y1, 0.03), Q(b + f, y1 + f, 0.03), Q(a - f, y1 + f, 0.03), FR, n);
+    face(mb, Q(a - f, e.door ? y0 : y0 - f, 0.03), Q(a, e.door ? y0 : y0 - f, 0.03), Q(a, y1, 0.03), Q(a - f, y1, 0.03), FR, n);
+    face(mb, Q(b, e.door ? y0 : y0 - f, 0.03), Q(b + f, e.door ? y0 : y0 - f, 0.03), Q(b + f, y1, 0.03), Q(b, y1, 0.03), FR, n);
+    if (!e.door) {
+        face(mb, Q(a, y0 - f, 0.03), Q(b, y0 - f, 0.03), Q(b, y0, 0.03), Q(a, y0, 0.03), FR, n);
+        face(mb, Q(a - f * 1.6, y0 - f - 0.08, 0.07), Q(b + f * 1.6, y0 - f - 0.08, 0.07), Q(b + f * 1.6, y0 - f, 0.07), Q(a - f * 1.6, y0 - f, 0.07), TRIM, n);   // the sill
+        face(mb, Q(a - f * 1.6, y0 - f, 0.07), Q(b + f * 1.6, y0 - f, 0.07), Q(b + f * 1.6, y0 - f, 0.0), Q(a - f * 1.6, y0 - f, 0.0), TRIM, UP);
+    }
+    const double z = -back, w = b - a, g0 = e.door ? y0 + (y1 - y0) * 0.45 : y0;
+    if (e.door) {                                             // the door's lower half: two panels in its stiles and rails
+        face(mb, Q(a, y0, z), Q(b, y0, z), Q(b, g0, z), Q(a, g0, z), DOOR, n);
+        for (int k = 0; k < 2; k++) {
+            double pa = a + 0.12 + k * (w - 0.24) / 2 + 0.05, pb = a + 0.12 + (k + 1) * (w - 0.24) / 2 - 0.05;
+            face(mb, Q(pa, y0 + 0.2, z + 0.02), Q(pb, y0 + 0.2, z + 0.02), Q(pb, g0 - 0.12, z + 0.02), Q(pa, g0 - 0.12, z + 0.02), scale(DOOR, 1.25), n);
+        }
+    }
+    const int L = m_max(1, e.lights); const double pw = (w - 0.08 * (L - 1)) / L, s = 0.055;
+    for (int k = 0; k < L; k++) {
+        double x0 = a + k * (pw + 0.08), x1 = x0 + pw;
+        bface(mb, Q(x0, g0, z), Q(x1, g0, z), Q(x1, y1, z), Q(x0, y1, z), CLEAR, n);
+        face(mb, Q(x0, g0, z + 0.02), Q(x1, g0, z + 0.02), Q(x1, g0 + s, z + 0.02), Q(x0, g0 + s, z + 0.02), FR, n);       // the sash's frame
+        face(mb, Q(x0, y1 - s, z + 0.02), Q(x1, y1 - s, z + 0.02), Q(x1, y1, z + 0.02), Q(x0, y1, z + 0.02), FR, n);
+        face(mb, Q(x0, g0, z + 0.02), Q(x0 + s, g0, z + 0.02), Q(x0 + s, y1, z + 0.02), Q(x0, y1, z + 0.02), FR, n);
+        face(mb, Q(x1 - s, g0, z + 0.02), Q(x1, g0, z + 0.02), Q(x1, y1, z + 0.02), Q(x1 - s, y1, z + 0.02), FR, n);
+        if (k + 1 < L) face(mb, Q(x1, y0, z + 0.01), Q(x1 + 0.08, y0, z + 0.01), Q(x1 + 0.08, y1, z + 0.01), Q(x1, y1, z + 0.01), FR, n);   // the mullion
+        if (!e.door) {
+            double ym = y0 + (y1 - y0) * 0.58;
+            face(mb, Q(x0, ym - 0.04, z + 0.03), Q(x1, ym - 0.04, z + 0.03), Q(x1, ym + 0.04, z + 0.03), Q(x0, ym + 0.04, z + 0.03), FR, n);
+            for (int m = 1; m < 3; m++) { double xm = x0 + pw * m / 3; face(mb, Q(xm - 0.025, ym, z + 0.03), Q(xm + 0.025, ym, z + 0.03), Q(xm + 0.025, y1, z + 0.03), Q(xm - 0.025, y1, z + 0.03), FR, n); }
+        }
+    }
+}
+// One wall for the depot seen close to: its outer face with the holes cut, the reveals, the windows and doors in them; its
+// inner face in the rooms' mesh, as the waiting room of the sister station at Mundelein shows (1926): face brick on a
+// light plinth up past the windows' heads, a band of stone, a plaster frieze, a dark wooden cornice at the ceiling
+const Col IBRICK = rgb(0.52, 0.27, 0.20), PLINTH = rgb(0.74, 0.71, 0.64), FRIEZE = rgb(0.86, 0.83, 0.73), CORNICE = rgb(0.27, 0.19, 0.13);
+void inner_face(MeshBuilder& in, V3 oi, V3 h, V3 n, double len, double ya, double yc, const Hole* hs, int nh) {
+    const double yb = ya + 2.62;
+    holed(in, oi, h, n, len, ya, ya + 0.28, hs, nh, PLINTH);
+    holed(in, oi, h, n, len, ya + 0.28, yb, hs, nh, IBRICK);
+    holed(in, oi + n * 0.02, h, n, len, yb, yb + 0.14, hs, nh, PLINTH);
+    holed(in, oi, h, n, len, yb + 0.14, yc - 0.22, hs, nh, FRIEZE);
+    holed(in, oi + n * 0.04, h, n, len, yc - 0.22, yc, hs, nh, CORNICE);
+}
+void wall(MeshBuilder& mb, MeshBuilder& in, V3 o, V3 h, V3 n, double len, double ya, double yb, double yc, const Hole* hs, int nh, Col brick) {
+    holed(mb, o, h, n, len, ya, yb, hs, nh, brick);
+    for (int i = 0; i < nh; i++) { reveals(mb, o, h, n, WALL_T, hs[i], scale(brick, 0.85), hs[i].door || !hs[i].lights ? CONC : TRIM); if (hs[i].lights) glazed(mb, o, h, n, hs[i], TRIM, 0.12); }
+    inner_face(in, o - n * WALL_T, h, n * -1.0, len, ya, yc, hs, nh);
+    (void)yb;
+}
+
+// The rooms, seen through the windows (the frame and its P() as the depot's). No plan or photograph of Kenosha's inside
+// has been found; its sister station at Mundelein, of the same plan, was photographed inside when new (1926), and the
+// line's other waiting rooms of 1925 (Dempster Street, Oakton Street) bear it out: a long waiting room walled in face
+// brick, a plaster frieze and a dark cornice, a terrazzo floor with dark bands, white globes hanging on stems,
+// radiators under the windows, heavy oak benches with arms, the agent's ticket window. ASSUMED: the plan (the baggage
+// room at the rear, the agent's office in the middle on the track side, its bay looking up and down the line), the
+// benches' places, the office's and the baggage room's furniture, the clock.
+const Col TERRAZZO = rgb(0.80, 0.77, 0.69), BANDS = rgb(0.42, 0.37, 0.32), OAK = rgb(0.40, 0.29, 0.19), OAK_DK = rgb(0.30, 0.21, 0.14), CEIL = rgb(0.90, 0.88, 0.80);
+const Col LAMP = rgb(0.96, 0.94, 0.86, 0.0), IRON = rgb(0.58, 0.58, 0.56), BRASS = rgb(0.70, 0.56, 0.28);       // (LAMP: on from dusk, gfx.h)
+// a partition across (at u = at) or along (at v = at) the rooms, finished as the outer walls are inside, with doorways
+// [d0, d1] (none if d1 <= d0) up to dh, and in each doorway a panelled door standing shut
+void partition(MeshBuilder& in, bool alongU, double at, double s0, double s1, double d0, double d1, double y0, double yc, double dh) {
+    const double t = 0.07;
+    auto bx = [&](double a0, double a1, double ya, double yb, Col c) {
+        if (a1 - a0 < 0.01 || yb - ya < 0.005) return;
+        if (alongU) box(in, a0, a1, at - t, at + t, ya, yb, c, c); else box(in, at - t, at + t, a0, a1, ya, yb, c, c);
+    };
+    auto run = [&](double a0, double a1, double ya) {
+        double yb = y0 + 2.62;
+        bx(a0, a1, ya, m_max(ya, y0 + 0.28), PLINTH); bx(a0, a1, m_max(ya, y0 + 0.28), yb, IBRICK);
+        bx(a0, a1, m_max(ya, yb), yb + 0.14, PLINTH); bx(a0, a1, m_max(ya, yb + 0.14), yc - 0.22, FRIEZE); bx(a0, a1, yc - 0.22, yc, CORNICE);
+    };
+    if (d1 <= d0) { run(s0, s1, y0); return; }
+    run(s0, d0, y0); run(d1, s1, y0); run(d0, d1, dh);
+    bx(d0, d1, y0, dh, OAK_DK);                                         // the door, shut, in the wall's middle
+    const double m = (d0 + d1) / 2;                                     // and its panels, a little proud each side
+    for (int k = 0; k < 2; k++) {
+        double ya = y0 + 0.25 + k * (dh - y0 - 0.4) / 2 + 0.05, yb = y0 + 0.25 + (k + 1) * (dh - y0 - 0.4) / 2 - 0.05;
+        if (alongU) box(in, m - (d1 - d0) / 2 + 0.12, m + (d1 - d0) / 2 - 0.12, at - t - 0.015, at + t + 0.015, ya, yb, OAK, OAK);
+        else box(in, at - t - 0.015, at + t + 0.015, m - (d1 - d0) / 2 + 0.12, m + (d1 - d0) / 2 - 0.12, ya, yb, OAK, OAK);
+    }
+}
+// a white opal globe hanging on a stem from the ceiling at yc, its bottom at yb
+void globe(MeshBuilder& in, double u, double v, double yc, double yb) {
+    const double r = 0.19; V3 c0 = P(u, yb + r, v);
+    box(in, u - 0.012, u + 0.012, v - 0.012, v + 0.012, yb + 2 * r - 0.02, yc, CORNICE, CORNICE);
+    box(in, u - 0.06, u + 0.06, v - 0.06, v + 0.06, yb + 2 * r - 0.05, yb + 2 * r + 0.02, BRASS, BRASS);
+    const int S = 8;
+    for (int i = 0; i < 4; i++) {
+        double a0 = PI * i / 4, a1 = PI * (i + 1) / 4;
+        for (int k = 0; k < S; k++) {
+            double b0 = 2 * PI * k / S, b1 = 2 * PI * (k + 1) / S;
+            auto Q = [&](double a, double b) { return c0 + A * (r * m_sin(a) * m_cos(b)) + N * (r * m_sin(a) * m_sin(b)) + UP * (-r * m_cos(a)); };
+            V3 o = Q((a0 + a1) / 2, (b0 + b1) / 2) - c0;
+            face(in, Q(a0, b0), Q(a0, b1), Q(a1, b1), Q(a1, b0), LAMP, o);
+        }
+    }
+}
+// a bench of heavy oak, with arms: its seat from u0 to u1, its back at v; it faces -sd (sd +1: the back towards +v)
+void bench(MeshBuilder& in, double u0, double u1, double v, double sd, double fl, bool back2back = false) {
+    const double sy = fl + 0.45, dpt = 0.48, by = fl + 0.95;
+    double vb = v, vf = v - sd * dpt, va = m_min(vb, vf), vz = m_max(vb, vf);
+    box(in, u0, u1, va, vz, sy - 0.06, sy, OAK, OAK);
+    box(in, u0, u1, sd > 0 ? vb - 0.07 : vb, sd > 0 ? vb : vb + 0.07, sy, by, OAK_DK, OAK_DK);
+    if (back2back) bench(in, u0, u1, v + sd * 0.07, -sd, fl);
+    const double ends[2] = {u0, u1};
+    for (double u : ends) box(in, u - 0.05, u + 0.05, va, vz, fl, sy + 0.25, OAK_DK, OAK_DK);          // the ends, as arms
+    const int legs = (int)((u1 - u0) / 1.6);
+    for (int k = 1; k < legs; k++) { double u = u0 + (u1 - u0) * k / legs; box(in, u - 0.04, u + 0.04, va + 0.05, vz - 0.05, fl, sy - 0.06, OAK_DK, OAK_DK); box(in, u - 0.04, u + 0.04, va, vz, sy, sy + 0.22, OAK_DK, OAK_DK); }
+}
+// a cast-iron column radiator against a wall: from u0 to u1, its back at v, standing out towards -sd
+void radiator(MeshBuilder& in, double u0, double u1, double v, double sd, double fl) {
+    const double d = 0.2, h = 0.68; double va = m_min(v, v - sd * d), vz = m_max(v, v - sd * d);
+    for (double u = u0; u < u1 - 0.02; u += 0.065) box(in, u, u + 0.045, va, vz, fl + 0.08, fl + h, IRON, IRON);
+    box(in, u0, u1, va + 0.03, vz - 0.03, fl + 0.12, fl + 0.2, scale(IRON, 0.8), scale(IRON, 0.8));
+}
+void depot_rooms(MeshBuilder& in, double uR, double uF, double hw, double BASE, double YC, double len, double mid, const double* wins, const double* doors) {
+    const double it = WALL_T, ui0 = uR + it, ui1 = uF - it, vi0 = -hw + it, vi1 = hw - it, fl = BASE + 0.005;
+    const double uB = uR + len * 0.30, uO = mid + 2.3, vO = 0.6;       // the baggage room's end; the office's end and its street-side wall
+    (void)doors;
+    // the floors: the baggage room's boards, the office's linoleum, the waiting room's terrazzo with its dark bands
+    face(in, P(ui0, fl, vi0), P(uB, fl, vi0), P(uB, fl, vi1), P(ui0, fl, vi1), rgb(0.46, 0.36, 0.25), UP);
+    face(in, P(uB, fl, vO), P(uO, fl, vO), P(uO, fl, vi1), P(uB, fl, vi1), rgb(0.36, 0.33, 0.26), UP);
+    face(in, P(uB, fl, vi0), P(uO, fl, vi0), P(uO, fl, vO), P(uB, fl, vO), TERRAZZO, UP);
+    face(in, P(uO, fl, vi0), P(ui1, fl, vi0), P(ui1, fl, vi1), P(uO, fl, vi1), TERRAZZO, UP);
+    auto band = [&](double u0, double u1, double v0, double v1) { face(in, P(u0, fl + 0.004, v0), P(u1, fl + 0.004, v0), P(u1, fl + 0.004, v1), P(u0, fl + 0.004, v1), BANDS, UP); };
+    const double bi = 0.35, bw = 0.14;                                  // a band round the waiting room, its width in from the walls
+    band(uO + bi, ui1 - bi, vi0 + bi, vi0 + bi + bw); band(uO + bi, ui1 - bi, vi1 - bi - bw, vi1 - bi);
+    band(uO + bi, uO + bi + bw, vi0 + bi, vi1 - bi); band(ui1 - bi - bw, ui1 - bi, vi0 + bi, vi1 - bi);
+    band(uB + bi, uO + bi, vi0 + bi, vi0 + bi + bw); band(uB + bi, uB + bi + bw, vi0 + bi, vO - bi);
+    band(uO + bi + 0.5, ui1 - bi - 0.5, -0.07, 0.07);                    // and one down the middle
+    face(in, P(ui0, YC, vi0), P(ui1, YC, vi0), P(ui1, YC, vi1), P(ui0, YC, vi1), CEIL, UP * -1.0);
+    // the partitions: across at the baggage room's end (its door on the street side); the office's two walls (its door
+    // onto the waiting room's street-side end)
+    partition(in, false, uB, vi0, vi1, -hw * 0.55 - 0.5, -hw * 0.55 + 0.5, fl, YC, fl + 2.2);
+    partition(in, false, uO, vO, vi1, 0, 0, fl, YC, 0);
+    partition(in, true, vO, uB, uO, uB + 0.6, uB + 1.5, fl, YC, fl + 2.2);
+    // the ticket window in the office's wall onto the waiting room: a brass grille over an oak counter, the clock above
+    const double tu = (uB + uO) / 2 + 1.0;
+    {
+        const double tw = 0.75, y0 = fl + 1.05, y1 = fl + 1.75;
+        box(in, tu - tw / 2 - 0.25, tu + tw / 2 + 0.25, vO - 0.36, vO - 0.07, y0 - 0.06, y0, OAK_DK, OAK_DK);
+        box(in, tu - tw / 2 - 0.25, tu + tw / 2 + 0.25, vO - 0.12, vO - 0.07, fl, y0 - 0.06, OAK, OAK);
+        face(in, P(tu - tw / 2, y0, vO - 0.075), P(tu + tw / 2, y0, vO - 0.075), P(tu + tw / 2, y1, vO - 0.075), P(tu - tw / 2, y1, vO - 0.075), rgb(0.16, 0.14, 0.11), N * -1.0);
+        for (int k = 0; k <= 6; k++) { double u = tu - tw / 2 + tw * k / 6;
+            face(in, P(u - 0.012, y0, vO - 0.085), P(u + 0.012, y0, vO - 0.085), P(u + 0.012, y1, vO - 0.085), P(u - 0.012, y1, vO - 0.085), BRASS, N * -1.0); }
+        box(in, tu - tw / 2 - 0.12, tu + tw / 2 + 0.12, vO - 0.1, vO - 0.07, y1, y1 + 0.12, OAK_DK, OAK_DK);
+        // the clock: a round white dial in a dark rim, its hands at a quarter past ten
+        const double cy = fl + 2.35, cr = 0.3;
+        for (int k = 0; k < 16; k++) {
+            double a0 = 2 * PI * k / 16, a1 = 2 * PI * (k + 1) / 16;
+            V3 c0 = P(tu, cy, vO - 0.09);
+            auto R = [&](double r, double a) { return c0 + A * (r * m_cos(a)) + UP * (r * m_sin(a)); };
+            face(in, R(cr * 0.86, a0), R(cr, a0), R(cr, a1), R(cr * 0.86, a1), CORNICE, N * -1.0);
+            face(in, c0, R(cr * 0.86, a0), R(cr * 0.86, a1), R(cr * 0.86, a1), rgb(0.93, 0.92, 0.86), N * -1.0);
+        }
+        auto hand = [&](double a, double l, double w) { V3 c0 = P(tu, cy, vO - 0.10), d = A * m_cos(a) + UP * m_sin(a), s2 = A * -m_sin(a) + UP * m_cos(a);
+            face(in, c0 - s2 * w, c0 + s2 * w, c0 + s2 * w + d * l, c0 - s2 * w + d * l, rgb(0.08, 0.08, 0.08), N * -1.0); };
+        hand(PI / 2 - 2 * PI * 10.25 / 12, cr * 0.5, 0.018); hand(PI / 2 - 2 * PI * 0.25, cr * 0.75, 0.012);
+    }
+    // the waiting room's benches: two rows back to back down the middle, more against the walls
+    bench(in, uO + 1.6, ui1 - 1.4, -0.9, 1, fl, true);
+    bench(in, uO + 0.6, ui1 - 0.6, vi0 + 0.02, -1, fl);
+    bench(in, uB + 2.0, uO - 0.4, vi0 + 0.02, -1, fl);
+    bench(in, uO + 0.9, wins[2] - 1.1, vi1 - 0.02, 1, fl);
+    bench(in, wins[2] + 1.1, doors[1] - 1.0, vi1 - 0.02, 1, fl);
+    // radiators under the windows of the waiting room's street side and front
+    for (int k = 0; k < 5; k++) { double u = uR + len * (0.1 + 0.2 * k); if (u > uB + 0.5) radiator(in, u - 0.6, u + 0.6, vi0 + 0.62, -1, fl); }
+    radiator(in, ui1 - 0.62, ui1 - 0.42, -hw * 0.6 - 0.6, 1, fl);
+    // a drinking fountain on its white pedestal by the office's door
+    box(in, uB + 1.9, uB + 2.25, vO - 0.42, vO - 0.08, fl, fl + 0.95, rgb(0.90, 0.89, 0.85), rgb(0.86, 0.85, 0.80));
+    // the agent's office: his desk in the bay, the ticket case on the wall, the safe
+    box(in, mid - 0.9, mid + 0.9, hw - 0.05, hw + 0.45, fl + 0.72, fl + 0.77, OAK, OAK);
+    box(in, mid - 0.85, mid - 0.45, hw - 0.02, hw + 0.42, fl, fl + 0.72, OAK_DK, OAK_DK); box(in, mid + 0.45, mid + 0.85, hw - 0.02, hw + 0.42, fl, fl + 0.72, OAK_DK, OAK_DK);
+    box(in, mid - 0.15, mid + 0.15, hw - 0.62, hw - 0.32, fl + 0.45, fl + 0.5, OAK, OAK);                     // his chair
+    box(in, mid - 0.15, mid + 0.15, hw - 0.64, hw - 0.6, fl + 0.5, fl + 0.95, OAK, OAK);
+    box(in, uB + 0.12, uB + 0.5, vO + 0.9, vO + 2.4, fl, fl + 2.0, OAK_DK, OAK_DK);                        // the ticket case
+    box(in, uB + 0.12, uB + 0.75, vi1 - 1.7, vi1 - 0.9, fl, fl + 1.1, rgb(0.20, 0.27, 0.22), rgb(0.20, 0.27, 0.22));   // the safe
+    // the baggage room: a four-wheeled baggage truck, trunks and crates
+    box(in, ui0 + 1.0, ui0 + 3.4, vi1 - 1.9, vi1 - 0.9, fl + 0.45, fl + 0.55, OAK, OAK);
+    const double wu[2] = {ui0 + 1.3, ui0 + 3.1}, wv[2] = {vi1 - 1.85, vi1 - 0.95};
+    for (double u : wu) for (double v : wv) box(in, u - 0.18, u + 0.18, v - 0.04, v + 0.04, fl, fl + 0.42, rgb(0.15, 0.15, 0.15), rgb(0.15, 0.15, 0.15));
+    box(in, ui0 + 1.2, ui0 + 2.0, vi1 - 1.8, vi1 - 1.1, fl + 0.55, fl + 1.05, rgb(0.33, 0.24, 0.16), rgb(0.40, 0.30, 0.20));
+    box(in, ui0 + 2.2, ui0 + 3.2, vi1 - 1.75, vi1 - 1.15, fl + 0.55, fl + 0.85, rgb(0.55, 0.45, 0.30), rgb(0.60, 0.50, 0.34));
+    box(in, ui0 + 0.3, ui0 + 1.1, vi0 + 0.4, vi0 + 1.2, fl, fl + 0.6, rgb(0.55, 0.45, 0.30), rgb(0.60, 0.50, 0.34));
+    // the lamps: white globes on stems
+    const double gy = YC - 1.35;
+    for (int k = 0; k < 3; k++) globe(in, uO + (ui1 - uO) * (k + 0.5) / 3, -0.9, YC, gy);
+    for (int k = 0; k < 2; k++) globe(in, uO + (ui1 - uO) * (k + 0.5) / 2 + 0.6, hw * 0.55, YC, gy);
+    globe(in, (uB + uO) / 2, -hw * 0.5, YC, gy); globe(in, (uB + uO) / 2, (vO + vi1) / 2, YC, gy); globe(in, (ui0 + uB) / 2, 0, YC, gy);
+}
+
+void depot_model(MeshBuilder& mb, const SkyTier& t, const SkyDepot& d, V3 c, bool close, V3 toTrack, double foot, MeshBuilder* in) {
     // the frame: along the longer side; towards the veranda; across towards the track
     bool alongZ = t.ns >= t.ew;
     double L = alongZ ? t.ns : t.ew, W = alongZ ? t.ew : t.ns, V = d.veranda;
@@ -101,11 +336,14 @@ void depot_model(MeshBuilder& mb, const SkyTier& t, const SkyDepot& d, V3 c, boo
     // the plinth and the veranda floor, down into whatever ground the building stands on
     double fy = -m_max(foot, 0.3);
     box(mb, uR - 0.08, uV + 0.1, -hw - 0.08, hw + 0.08, fy, BASE, CONC, CONC);
-    // the walls
-    face(mb, P(uR, BASE, -hw), P(uR, BASE, hw), P(uR, EAVE, hw), P(uR, EAVE, -hw), brick, A * -1.0);
-    face(mb, P(uF, BASE, -hw), P(uF, BASE, hw), P(uF, EAVE, hw), P(uF, EAVE, -hw), brick, A);
-    face(mb, P(uR, BASE, -hw), P(uF, BASE, -hw), P(uF, EAVE, -hw), P(uR, EAVE, -hw), scale(brick, 0.93), N * -1.0);
-    face(mb, P(uR, BASE, hw), P(uF, BASE, hw), P(uF, EAVE, hw), P(uR, EAVE, hw), scale(brick, 0.93), N);
+    // the walls (seen close to, with their windows and doors cut through, further on)
+    const bool see = close && in;
+    if (!see) {
+        face(mb, P(uR, BASE, -hw), P(uR, BASE, hw), P(uR, EAVE, hw), P(uR, EAVE, -hw), brick, A * -1.0);
+        face(mb, P(uF, BASE, -hw), P(uF, BASE, hw), P(uF, EAVE, hw), P(uF, EAVE, -hw), brick, A);
+        face(mb, P(uR, BASE, -hw), P(uF, BASE, -hw), P(uF, EAVE, -hw), P(uR, EAVE, -hw), scale(brick, 0.93), N * -1.0);
+        face(mb, P(uR, BASE, hw), P(uF, BASE, hw), P(uF, EAVE, hw), P(uR, EAVE, hw), scale(brick, 0.93), N);
+    }
 
     // the roof: hipped over the whole, the veranda too, its eaves O beyond the walls
     double r0 = uR - O, r1 = uV + O, s = hw + O, ye = EAVE - O * K, yr = ye + s * K, q0 = r0 + s, q1 = r1 - s;
@@ -167,35 +405,69 @@ void depot_model(MeshBuilder& mb, const SkyTier& t, const SkyDepot& d, V3 c, boo
         face(mb, P(uR - 0.03, y0, -hw - 0.03), P(uR - 0.03, y0, hw + 0.03), P(uR - 0.03, y1, hw + 0.03), P(uR - 0.03, y1, -hw - 0.03), TRIM, A * -1.0);
         face(mb, P(uF + 0.03, y0, -hw - 0.03), P(uF + 0.03, y0, hw + 0.03), P(uF + 0.03, y1, hw + 0.03), P(uF + 0.03, y1, -hw - 0.03), TRIM, A);
     };
-    band(1.02, 1.16);
-
     // Openings. The track side: a door near each end of the waiting room, pairs of windows, and in the middle
     // the agent's bay, from which he saw the line both ways. The street side: pairs of windows. The front,
     // under the veranda: double doors between two pairs of windows. The rear: a baggage door and a window.
     double len = uF - uR, mid = uR + len * 0.5;
-    auto onSide = [&](double u, double sd) { return P(u, 0, sd * hw); };
     double wins[4] = {uR + len * 0.10, uR + len * 0.36, uR + len * 0.64, uR + len * 0.90}, doors[2] = {uR + len * 0.22, uR + len * 0.78};
-    for (double u : wins) opening(mb, onSide(u, 1), A, N, 1.75, 1.2, 2.95, 2, false);
-    for (double u : doors) opening(mb, onSide(u, 1), A, N, 1.6, BASE, 3.05, 2, true);
-    for (int k = 0; k < 5; k++) opening(mb, onSide(uR + len * (0.1 + 0.2 * k), -1), A, N * -1.0, 1.75, 1.2, 2.95, 2, false);
-    opening(mb, P(uF, 0, 0), N, A, 1.9, BASE, 3.05, 2, true);
-    opening(mb, P(uF, 0, -hw * 0.6), N, A, 1.6, 1.2, 2.95, 2, false); opening(mb, P(uF, 0, hw * 0.6), N, A, 1.6, 1.2, 2.95, 2, false);
-    opening(mb, P(uR, 0, hw * 0.45), N, A * -1.0, 2.2, BASE, 2.85, 1, true); opening(mb, P(uR, 0, -hw * 0.5), N, A * -1.0, 1.6, 1.2, 2.95, 2, false);
+    const double bd = 0.95, bw = 1.5, bh = 3.45, ua = mid - 1.7, ub = mid + 1.7;      // the agent's bay: its depth, its front's width, its height
+    const V3 bp[4] = {P(ua, 0, hw), P(mid - bw / 2, 0, hw + bd), P(mid + bw / 2, 0, hw + bd), P(ub, 0, hw)};
+    if (!see) {
+        band(1.02, 1.16);
+        auto onSide = [&](double u, double sd) { return P(u, 0, sd * hw); };
+        for (double u : wins) opening(mb, onSide(u, 1), A, N, 1.75, 1.2, 2.95, 2, false);
+        for (double u : doors) opening(mb, onSide(u, 1), A, N, 1.6, BASE, 3.05, 2, true);
+        for (int k = 0; k < 5; k++) opening(mb, onSide(uR + len * (0.1 + 0.2 * k), -1), A, N * -1.0, 1.75, 1.2, 2.95, 2, false);
+        opening(mb, P(uF, 0, 0), N, A, 1.9, BASE, 3.05, 2, true);
+        opening(mb, P(uF, 0, -hw * 0.6), N, A, 1.6, 1.2, 2.95, 2, false); opening(mb, P(uF, 0, hw * 0.6), N, A, 1.6, 1.2, 2.95, 2, false);
+        opening(mb, P(uR, 0, hw * 0.45), N, A * -1.0, 2.2, BASE, 2.85, 1, true); opening(mb, P(uR, 0, -hw * 0.5), N, A * -1.0, 1.6, 1.2, 2.95, 2, false);
+    } else {
+        // each wall from its corner: the track side and the street side along A, the front and the rear along N
+        Hole trk[7], st[5], fr[3], rr[2]; int nt = 0;
+        for (double u : wins) trk[nt++] = {u - uR - 0.875, u - uR + 0.875, 1.2, 2.95, false, 2};
+        for (double u : doors) trk[nt++] = {u - uR - 0.8, u - uR + 0.8, BASE, 3.05, true, 2};
+        trk[nt++] = {ua - uR, ub - uR, BASE, bh - 0.3, false, 0};          // into the bay: open
+        for (int k = 0; k < 5; k++) { double u = len * (0.1 + 0.2 * k); st[k] = {u - 0.875, u + 0.875, 1.2, 2.95, false, 2}; }
+        fr[0] = {hw - 0.95, hw + 0.95, BASE, 3.05, true, 2}; fr[1] = {0.4 * hw - 0.8, 0.4 * hw + 0.8, 1.2, 2.95, false, 2}; fr[2] = {1.6 * hw - 0.8, 1.6 * hw + 0.8, 1.2, 2.95, false, 2};
+        rr[0] = {1.45 * hw - 1.1, 1.45 * hw + 1.1, BASE, 2.85, true, 1}; rr[1] = {0.5 * hw - 0.8, 0.5 * hw + 0.8, 1.2, 2.95, false, 2};
+        const double YC = 4.0;                                              // the rooms' ceiling, up into the roof's space
+        wall(mb, *in, P(uR, 0, hw), A, N, len, BASE, EAVE, YC, trk, nt, scale(brick, 0.93));
+        wall(mb, *in, P(uR, 0, -hw), A, N * -1.0, len, BASE, EAVE, YC, st, 5, scale(brick, 0.93));
+        wall(mb, *in, P(uF, 0, -hw), N, A, 2 * hw, BASE, EAVE, YC, fr, 3, brick);
+        wall(mb, *in, P(uR, 0, -hw), N, A * -1.0, 2 * hw, BASE, EAVE, YC, rr, 2, brick);
+        // the buff stone band at the sills, broken at the doors
+        holed(mb, P(uR, 0, hw) + N * 0.03, A, N, len, 1.02, 1.16, trk, nt, TRIM);
+        holed(mb, P(uR, 0, -hw) - N * 0.03, A, N * -1.0, len, 1.02, 1.16, st, 5, TRIM);
+        holed(mb, P(uF, 0, -hw) + A * 0.03, N, A, 2 * hw, 1.02, 1.16, fr, 3, TRIM);
+        holed(mb, P(uR, 0, -hw) - A * 0.03, N, A * -1.0, 2 * hw, 1.02, 1.16, rr, 2, TRIM);
+        depot_rooms(*in, uR, uF, hw, BASE, YC, len, mid, wins, doors);
+    }
     // the agent's bay: three faces of brick on the plinth, a window in each, under the eave
     {
-        const double bd = 0.95, bw = 1.5, bh = 3.45;
-        double ua = mid - 1.7, ub = mid + 1.7;
-        V3 p0 = P(ua, 0, hw), p1 = P(mid - bw / 2, 0, hw + bd), p2 = P(mid + bw / 2, 0, hw + bd), p3 = P(ub, 0, hw);
-        V3 fs[3][2] = {{p0, p1}, {p1, p2}, {p2, p3}};
+        V3 fs[3][2] = {{bp[0], bp[1]}, {bp[1], bp[2]}, {bp[2], bp[3]}};
         for (auto& f : fs) {
             V3 a = f[0], b = f[1], o = normalize(cross(b - a, UP)) * -1.0; if (dot(o, N) < 0) o = o * -1.0;
             face(mb, a + UP * fy, b + UP * fy, b + UP * BASE, a + UP * BASE, CONC, o);
-            face(mb, a + UP * BASE, b + UP * BASE, b + UP * bh, a + UP * bh, brick, o);
             V3 m = (a + b) * 0.5, h = normalize(b - a); double w = length(b - a);
-            opening(mb, m, h, o, w - 0.45, 1.2, 2.95, w > 1.3 ? 2 : 1, false);
+            if (!see) {
+                face(mb, a + UP * BASE, b + UP * BASE, b + UP * bh, a + UP * bh, brick, o);
+                opening(mb, m, h, o, w - 0.45, 1.2, 2.95, w > 1.3 ? 2 : 1, false);
+            } else {
+                Hole hb = {0.225, w - 0.225, 1.2, 2.95, false, w > 1.3 ? 2 : 1};
+                holed(mb, a, h, o, w, BASE, bh, &hb, 1, brick);
+                reveals(mb, a, h, o, 0.2, hb, scale(brick, 0.85), TRIM); glazed(mb, a, h, o, hb, TRIM, 0.1);
+                holed(mb, a + o * 0.03, h, o, w, 1.02, 1.16, &hb, 1, TRIM);
+                V3 ai = a - o * 0.2 - h * 0.1, bi = b - o * 0.2 + h * 0.1;                   // its inner face, a little long at the ends to close the corners
+                inner_face(*in, ai, h, o * -1.0, w + 0.2, BASE, bh - 0.12, &hb, 1);
+                (void)bi;
+            }
         }
-        face(mb, p0 + UP * bh, p1 + UP * bh, p2 + UP * bh, p3 + UP * bh, WOOD, UP);
-        face(mb, p0 + UP * (bh - 0.25), p1 + UP * (bh - 0.25), p1 + UP * bh, p0 + UP * bh, WOOD, N);
+        face(mb, bp[0] + UP * bh, bp[1] + UP * bh, bp[2] + UP * bh, bp[3] + UP * bh, WOOD, UP);
+        face(mb, bp[0] + UP * (bh - 0.25), bp[1] + UP * (bh - 0.25), bp[1] + UP * bh, bp[0] + UP * bh, WOOD, N);
+        if (see) {                                                          // its floor and ceiling, with the rooms
+            face(*in, bp[0] + UP * (BASE + 0.005), bp[1] + UP * (BASE + 0.005), bp[2] + UP * (BASE + 0.005), bp[3] + UP * (BASE + 0.005), rgb(0.47, 0.36, 0.25), UP);
+            face(*in, bp[0] + UP * (bh - 0.12), bp[1] + UP * (bh - 0.12), bp[2] + UP * (bh - 0.12), bp[3] + UP * (bh - 0.12), rgb(0.88, 0.86, 0.78), UP * -1.0);
+        }
     }
     // name boards on the track side, hung from the eave over the window pairs either side of the bay (above
     // the windows the deep eave hides a board from the platform): dark green letters on cream
@@ -238,7 +510,7 @@ void depot_model(MeshBuilder& mb, const SkyTier& t, const SkyDepot& d, V3 c, boo
     }
     // the chimney, through the roof on the street side of the ridge
     double cu2 = uR + len * 0.32, cv2 = -hw * 0.45;
-    box(mb, cu2 - 0.45, cu2 + 0.45, cv2 - 0.35, cv2 + 0.35, EAVE - 0.6, yr + 1.0, brick, CONC);
+    box(mb, cu2 - 0.45, cu2 + 0.45, cv2 - 0.35, cv2 + 0.35, see ? EAVE : EAVE - 0.6, yr + 1.0, brick, CONC);      // (from the roof's space: not down into the rooms)
     box(mb, cu2 - 0.53, cu2 + 0.53, cv2 - 0.43, cv2 + 0.43, yr + 1.0, yr + 1.15, CONC, CONC);
     // paving between the building and the platform
     if (reach > hw + 0.6) {

@@ -433,7 +433,6 @@ void campanile(MeshBuilder& mb, const SkyTier& t, const SkyWater& w, V3 c, bool 
     const Col brick = C3(w.colour), stone = C3(w.trim), copper = C3(w.roofCol), dark = rgb(0.12, 0.13, 0.15);
     const int S = close ? 16 : 8, seg = close ? 8 : 3;
     const V3 ax = V3{m_cos(w.front), 0, m_sin(w.front)}, az = V3{-m_sin(w.front), 0, m_cos(w.front)};
-    auto P = [&](double x, double y, double z) { return c + ax * x + UP * y + az * z; };
     // the four faces of the core between the turrets, each with its frame: n out, r along it to the right as one faces it
     for (int f = 0; f < 4; f++) {
         const double a = f * PI / 2;
