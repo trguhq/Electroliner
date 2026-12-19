@@ -17,9 +17,9 @@ enum { HUD_SPEED, HUD_S, HUD_LENGTH, HUD_GRADE, HUD_LEVER, HUD_ACCEL, HUD_SECTIO
 // each SND_W floats: id, kind, metres from the ear, -1 left .. +1 right, Doppler factor, a (a train's speed, m/s; a siren's
 // kind: 1 police, 2 fire), flags.
 enum { SND_N, SND_SPEED, SND_POWER, SND_BRAKE, SND_INSIDE, SND_HORN, SND_BELL, SND_KIND, SND_OWN_DIST, SND_OWN_PAN, SND_BRIDGE, SND_CURVE, SND_CARS, SND_ACCEL, SND_EMERGENCY, SND_STREET, SND_HEAD };      // STREET: on track laid in a paved street (Milwaukee)
-enum { SND_TRAIN = 1, SND_CROSSING = 2, SND_SIREN = 3 };
+enum { SND_TRAIN = 1, SND_CROSSING = 2, SND_SIREN = 3, SND_CHURCH = 4 };      // CHURCH: a = the clock; flags: 1 December, size << 1, day of the year << 6
 enum { SND_F_HORN = 1, SND_F_BELL = 2, SND_F_HORN_TYPE = 4, SND_F_CTA = 8 };      // HORN_TYPE: an Electroliner's air horn, not a whistle
-const int SND_MAX = 16, SND_W = 7, SND_FLOATS = SND_HEAD + SND_MAX * SND_W;
+const int SND_MAX = 24, SND_W = 7, SND_FLOATS = SND_HEAD + SND_MAX * SND_W;
 
 // A grade crossing's protection: flashing lights, and gates that come down ahead of the train.
 struct Crossing { bool active; double since, gate; };     // gate: 0 raised .. 1 lowered
@@ -41,6 +41,8 @@ void traffic_car_state(const Traffic& t, int i, double clock, double* out);     
 const Mesh& traffic_mesh(const Traffic& t, int i);
 bool traffic_is_bus(const Traffic& t, int i);
 int sim_ghosts(double clock, V3 near, double reach, V3* at, double* fade, int max);
+double sim_ghost_expect(int area, bool night, double* m2);
+int ghost_season_day(int year, int k);
 double traffic_car_s(const Traffic& t, int i);          // where along the line a car is (to draw only where the world is loaded)
 const Mesh& traffic_glow(const Traffic& t, int i);      // a moving vehicle's lamps after dark
 V3 traffic_car(const Traffic& t, const SceneData& sc, int i, V3& fwd);
@@ -89,6 +91,7 @@ struct Sim {
     double lookYaw, lookPitch;      // free look: the view turned this far right and up from where the camera points
     bool camMoon;                   // tools: look straight at the moon
     bool camCustom;                 // tools: eye and target given along the train, to the right of it, and above the rail
+    double fovTool;                 // tools: the field of view top to bottom, degrees (0: the usual)
     double camS, camR, camH, lookS, lookH, lookR;     // lookR: the target this far to the right of the track
     bool camWorld; V3 camEye, camLook;                // tools: eye and target where they are in the world
     float hud[HUD_COUNT];

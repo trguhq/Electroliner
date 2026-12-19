@@ -1183,22 +1183,45 @@ static void build_ghost() {
     }
 }
 static int weekday_of(int year, int doy);
-static bool ghost_date(int year, int doy) {          // 30 October to 2 November, or a Friday the 13th
+// The days whose nights are nearest the year's equinoxes and solstices, by the game's own sun (the Almanac's formula, as
+// sun_equatorial): the instant its longitude is 0, 90, 180 and 270 degrees, then the night whose midnight is nearer it
+// (by standard time), named by the day of its evening
+int ghost_season_day(int year, int k) {
+    static int cachedYear = -1, days[4];
+    if (cachedYear != year) {
+        cachedYear = year;
+        const int back = 2000 - year; const double jan1 = -(365.0 * back + back / 4);
+        for (int q = 0; q < 4; q++) {
+            double D = jan1 + 79 + 91.3 * q;
+            for (int it = 0; it < 8; it++) {
+                const double g = (357.528 + 0.9856003 * D) * PI / 180;
+                double e = 280.460 + 0.9856474 * D + 1.915 * m_sin(g) + 0.020 * m_sin(2 * g) - 90.0 * q;
+                e -= 360.0 * m_floor((e + 180.0) / 360.0);
+                D -= e / (0.9856474 + 0.0334 * m_cos(g));
+            }
+            const double local = D - jan1 + 0.5 - 6.0 / 24;                     // days since local midnight, 1 January (standard time)
+            const int day = (int)m_floor(local) + 1;
+            days[q] = local - m_floor(local) < 0.5 ? day - 1 : day;
+        }
+    }
+    return days[k & 3];
+}
+static bool ghost_date(int year, int doy) {          // 30 October to 2 November, a Friday the 13th, or a night nearest an equinox or solstice
+    for (int k = 0; k < 4; k++) if (ghost_season_day(year, k) == doy) return true;
     const bool leap = (year % 4 == 0 && year % 100 != 0) || year % 400 == 0;
     static const int mdays[12] = {31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31};
     int d = doy, m = 0;
     while (m < 11 && d > mdays[m] + (m == 1 && leap ? 1 : 0)) { d -= mdays[m] + (m == 1 && leap ? 1 : 0); m++; }
     return (m == 9 && d >= 30) || (m == 10 && d <= 2) || (d == 13 && weekday_of(year, doy) == 5);
 }
-static bool ghost_after(int year, int doy, double clock) {          // the morning after such a day, until noon
-    if (clock >= 12 * 3600) return false;
+// One of her nights: from noon on such a day to noon the next. She is out far more often then, from its sundown; and the
+// morning after she lingers in daylight, till noon.
+static bool ghost_night(int year, int doy, double clock) {
+    if (clock >= 12 * 3600) return ghost_date(year, doy);
     if (doy > 1) return ghost_date(year, doy - 1);
     const int py = year - 1; const bool leap = (py % 4 == 0 && py % 100 != 0) || py % 400 == 0;
     return ghost_date(py, leap ? 366 : 365);
 }
-// On those days and on into the next morning she is out far more often, nearly everywhere; and that morning she lingers
-// after daybreak
-static bool ghost_night(int year, int doy, double clock) { return ghost_date(year, doy) || ghost_after(year, doy, clock); }
 static bool in_area(const SceneData& sc, const SceneArea& a, double x, double z) {
     bool in = false;
     for (int k = 0, j = a.n - 1; k < a.n; j = k++) {
@@ -1207,33 +1230,84 @@ static bool in_area(const SceneData& sc, const SceneArea& a, double x, double z)
     }
     return in;
 }
-// Whether she is out in cemetery i at `clock`, and where. Each 40 s she comes to any cemetery, large or small, seven times
-// in ten, at a place picked at random within 380 m of the track and clear of its ponds, and stays 20 to 27 s, drifting
-// slowly, fading in and out over 3 s. On Halloween and a Friday the 13th she nearly always comes and stays most of the
-// time, and a second (slot 1) is often out in the same ground.
-static bool ghost_in(const RouteData& rd, const SceneData& sc, int i, double clock, bool night, int slot, V3& at, double& fade) {
+static bool in_pond(const SceneData& sc, double x, double z) {
+    for (int j = 0; j < sc.nareas; j++) { const SceneArea& b = sc.areas[j]; if (b.kind == 2 && x > b.x0 && x < b.x1 && z > b.z0 && z < b.z1 && in_area(sc, b, x, z)) return true; }
+    return false;
+}
+// The ground of cemetery i where she may come, in square metres: within 380 m of the track and clear of its ponds. Found
+// once for each, the first time it is near, by testing it at some 600 points on a grid.
+static double ghost_ground(const RouteData& rd, const SceneData& sc, int i) {
+    struct G { int i; float m2; };
+    static G tab[1024]; static const SceneData* tabFor = nullptr;
+    if (tabFor != &sc) { for (G& e : tab) e.i = -1; tabFor = &sc; }
+    for (unsigned k = 0, h = (unsigned)i * 2654435761u; k < 1024; k++) {
+        G& e = tab[(h + k) & 1023];
+        if (e.i == i) return e.m2;
+        if (e.i >= 0) continue;
+        const SceneArea& a = sc.areas[i];
+        int ponds[32], np = 0;
+        for (int j = 0; j < sc.nareas && np < 32; j++) { const SceneArea& b = sc.areas[j]; if (b.kind == 2 && b.x1 > a.x0 && b.x0 < a.x1 && b.z1 > a.z0 && b.z0 < a.z1) ponds[np++] = j; }
+        const double step = m_max(3.0, m_sqrt((a.x1 - a.x0) * (a.z1 - a.z0) / 600)); int c = 0;
+        for (double z = a.z0 + step * 0.5; z < a.z1; z += step)
+            for (double x = a.x0 + step * 0.5; x < a.x1; x += step) {
+                if (!in_area(sc, a, x, z)) continue;
+                bool pond = false;
+                for (int j = 0; j < np && !pond; j++) { const SceneArea& b = sc.areas[ponds[j]]; pond = x > b.x0 && x < b.x1 && z > b.z0 && z < b.z1 && in_area(sc, b, x, z); }
+                if (pond) continue;
+                double s_, lat_; route_locate(rd, x, z, s_, lat_);
+                if (m_abs(lat_) <= 380) c++;
+            }
+        e.i = i; e.m2 = (float)(c * step * step);
+        return e.m2;
+    }
+    return 0;
+}
+// How many are out at once, on average, to the hectare of that ground: the same for every cemetery, large or small. In
+// Graceland, the largest by the line, one or two at any moment of an ordinary night, somewhere in all its ground (much of
+// it out of sight over its rises), and in a churchyard of a hectare or two hardly ever one; on her nights four times as
+// many. Her hours: from sundown (the sun's top edge on the horizon, as the almanac has it) to sunrise, and on into the
+// morning after one of her nights, till noon.
+static const double GHOST_PER_HA = 0.05, GHOST_HER_NIGHTS = 4, SUNDOWN = -0.01454;
+static bool ghost_hours(double clock) {
+    if (clock < 12 * 3600 && ghost_night(g->year, g->dayOfYear, clock)) return true;
+    return sun_direction(g->year, g->dayOfYear, clock, g->dstHours).y <= SUNDOWN;
+}
+// Each cemetery has turns enough that so many are out on average: each turn comes round every 40 s, and in it she comes
+// with chance p and stays on average 0.59 of it (0.82 on her nights). At most 12 turns.
+static int ghost_turns(const RouteData& rd, const SceneData& sc, int i, bool night, double& p) {
+    const double spell = night ? 0.82 : 0.5875, expect = ghost_ground(rd, sc, i) * 1e-4 * GHOST_PER_HA * (night ? GHOST_HER_NIGHTS : 1);
+    const int n = (int)m_min(12.0, m_floor(expect / (0.95 * spell)) + 1);
+    p = m_min(1.0, expect / (n * spell));
+    return n;
+}
+// Whether she is out in cemetery i at `clock` in its turn `slot`, and where. The turns of one cemetery are out of step with
+// each other. In each she comes with chance p, at a place picked at random within 380 m of the track and clear of its
+// ponds, and stays 20 to 27 s (on her nights 30 to 36 s), drifting slowly, fading in and out over 3 s; but only if all
+// of her stay is within her hours (so that at sundown they come out one by one, and are gone by sunrise).
+static bool ghost_in(const RouteData& rd, const SceneData& sc, int i, double clock, bool night, int slot, double p, V3& at, double& fade) {
     const SceneArea& a = sc.areas[i];
-    if (a.kind != 0 || a.n < 3 || (slot && !night)) return false;
-    const double T = 40; const int w = (int)m_floor(clock / T); const double tw = clock - w * T;
+    const double T = 40, c = clock + T * hash2(i * 131 + slot, 7); const int w = (int)m_floor(c / T); const double tw = c - w * T;
     const int seed = i * 7919 + (w & 65535) * 104729 + slot * 7777;
-    if (hash2(seed, 1) >= (night && !slot ? 0.97 : 0.7)) return false;
+    if (hash2(seed, 1) >= p) return false;
     const double t0 = night ? 1 + 3 * hash2(seed, 2) : 2 + 10 * hash2(seed, 2), dur = m_min(night ? 30 + 6 * hash2(seed, 3) : 20 + 7 * hash2(seed, 3), T - 1 - t0);
     if (tw < t0 || tw > t0 + dur) return false;
+    const double began = clock - tw + t0;
+    if (!ghost_hours(began) || !ghost_hours(began + dur)) return false;
     // where: found once for each coming (kept, so the search is not made again every frame)
     struct Spot { int i, w, slot; double x, z; bool valid, found; };
-    static Spot cache[64];
-    Spot& sp = cache[(i * 2 + slot) & 63];
+    static Spot cache[256];
+    Spot& sp = cache[((unsigned)(i * 16 + slot) * 2654435761u) >> 24];
     if (!sp.valid || sp.i != i || sp.w != w || sp.slot != slot) {
         sp.valid = true; sp.i = i; sp.w = w; sp.slot = slot; sp.found = false;
-        for (int k = 0; k < 24 && !sp.found; k++) {
+        // (of the first two places found, the nearer the track: she is more often where she can be seen from a train)
+        double best = 1e9; int got = 0;
+        for (int k = 0; k < 32 && got < 2; k++) {
             const double x = a.x0 + (a.x1 - a.x0) * hash2(seed, 10 + 2 * k), z = a.z0 + (a.z1 - a.z0) * hash2(seed, 11 + 2 * k);
-            if (!in_area(sc, a, x, z)) continue;
-            bool pond = false;
-            for (int j = 0; j < sc.nareas && !pond; j++) { const SceneArea& b = sc.areas[j]; pond = b.kind == 2 && x > b.x0 && x < b.x1 && z > b.z0 && z < b.z1 && in_area(sc, b, x, z); }
-            if (pond) continue;
+            if (!in_area(sc, a, x, z) || in_pond(sc, x, z)) continue;
             double s_, lat_; route_locate(rd, x, z, s_, lat_);
             if (m_abs(lat_) > 380) continue;
-            sp.x = x; sp.z = z; sp.found = true;
+            got++;
+            if (m_abs(lat_) < best) { best = m_abs(lat_); sp.x = x; sp.z = z; sp.found = true; }
         }
     }
     if (!sp.found) return false;
@@ -1246,15 +1320,24 @@ static bool ghost_in(const RouteData& rd, const SceneData& sc, int i, double clo
 int sim_ghosts(double clock, V3 near, double reach, V3* at, double* fade, int max) {
     const SceneData& sc = *g->world.scene; const RouteData& rd = *g->world.route; int n = 0;
     const bool night = ghost_night(g->year, g->dayOfYear, clock);
+    if (!ghost_hours(clock)) return 0;
     for (int i = 0; i < sc.nareas && n < max; i++) {
         const SceneArea& a = sc.areas[i];
-        if (a.kind != 0 || near.x < a.x0 - reach || near.x > a.x1 + reach || near.z < a.z0 - reach || near.z > a.z1 + reach) continue;
-        for (int slot = 0; slot < 2 && n < max; slot++) {
-            V3 p; double f;
-            if (ghost_in(rd, sc, i, clock, night, slot, p, f) && length(V3{p.x - near.x, 0, p.z - near.z}) < reach) { at[n] = p; fade[n] = f; n++; }
+        if (a.kind != 0 || a.n < 3 || near.x < a.x0 - reach || near.x > a.x1 + reach || near.z < a.z0 - reach || near.z > a.z1 + reach) continue;
+        double p; const int turns = ghost_turns(rd, sc, i, night, p);
+        for (int slot = 0; slot < turns && n < max; slot++) {
+            V3 q; double f;
+            if (ghost_in(rd, sc, i, clock, night, slot, p, q, f) && length(V3{q.x - near.x, 0, q.z - near.z}) < reach) { at[n] = q; fade[n] = f; n++; }
         }
     }
     return n;
+}
+double sim_ghost_expect(int i, bool night, double* m2) {
+    const SceneData& sc = *g->world.scene; const RouteData& rd = *g->world.route;
+    if (i < 0 || i >= sc.nareas || sc.areas[i].kind != 0 || sc.areas[i].n < 3) return 0;
+    double p; const int turns = ghost_turns(rd, sc, i, night, p);
+    if (m2) *m2 = ghost_ground(rd, sc, i);
+    return turns * p * (night ? 0.82 : 0.5875);
 }
 static void build_head_beam() {
     MeshBuilder mb;                                                              // the headlight's reach along the track, -z ahead
@@ -1764,7 +1847,7 @@ void sim_draw(int w, int h) {
     float env[ENV_FLOATS];
     memset(env, 0, sizeof(env));
     bool inside = !g->camCustom && (g->camera == CAM_CAB || g->camera == CAM_COACH || g->camera == CAM_LOUNGE);
-    double fovy = (inside && g->camera != CAM_CAB ? 68 : 55) * PI / 180, nearZ = inside ? 1.6 : 2.0, farZ = 16000, fl = 1 / m_tan(fovy / 2);
+    double fovy = (g->fovTool > 0 ? g->fovTool : inside && g->camera != CAM_CAB ? 68 : 55) * PI / 180, nearZ = inside ? 1.6 : 2.0, farZ = 16000, fl = 1 / m_tan(fovy / 2);
     env[0] = (float)(fl * h / w); env[5] = (float)fl; env[10] = (float)((farZ + nearZ) / (nearZ - farZ));
     env[11] = -1; env[14] = (float)(2 * farZ * nearZ / (nearZ - farZ));
     for (int i = 0; i < 14; i++) env[16 + i] = g->light[i];
@@ -2039,9 +2122,9 @@ void sim_draw(int w, int h) {
         V3 bx = cross(V3{0, 1, 0}, n); bx = length(bx) < 1e-3 ? V3{1, 0, 0} : normalize(bx);
         draw(v, *bm, Placement{lamp + n * m_min(1.3, dn * 0.5), bx, cross(n, bx), n}, true, DRAW_GLOW | DRAW_FAR);
     }
-    if (lampsOn || ghost_after(g->year, g->dayOfYear, g->clock)) {
-        V3 gat[4]; double gfade[4];
-        const int ng = sim_ghosts(g->clock, eye, 900, gat, gfade, 4);
+    {                                                                            // (sim_ghosts keeps to her hours)
+        V3 gat[12]; double gfade[12];
+        const int ng = sim_ghosts(g->clock, eye, 900, gat, gfade, 12);
         for (int k = 0; k < ng; k++) {
             const double flick = 0.86 + 0.14 * m_sin(g->clock * 6.1 + k * 1.7) * m_sin(g->clock * 1.9 + k);
             const int lv = (int)m_clamp(gfade[k] * flick * 5 + 0.5, 0, 5);

@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <title>Electroliner</title>
 <style>
   html, body { margin: 0; height: 100%; background: #101214; overflow: hidden; font: 14px/1.4 system-ui, sans-serif; color: #e8eaec; }
@@ -29,6 +30,9 @@
   #loading .bar i { display: block; height: 100%; width: 0; background: #c2532f; border-radius: 3px; transition: width .2s; }
   #loading .what { color: #9aa3ab; font-size: 12px; font-variant-numeric: tabular-nums; min-height: 1.4em; }
   kbd { color: #e8eaec; }
+  #help kbd { display: inline-block; min-width: 1.15em; padding: 0 .3em; border: 1px solid rgba(232,234,236,.28); border-radius: 4px; text-align: center; line-height: 1.45; cursor: pointer; user-select: none; -webkit-user-select: none; }
+  #help kbd:hover { background: rgba(232,234,236,.14); border-color: rgba(232,234,236,.55); } #help kbd.on { background: rgba(232,234,236,.32); border-color: #e8eaec; }
+  .nofs .fsk, .nofs #padfull { display: none !important; }
   #menu { position: fixed; z-index: 10; inset: 0; display: flex; background: rgba(12,14,16,.80); }
   #menu.hidden { display: none; }
   #trains { width: 250px; flex: none; padding: 26px 18px 18px 22px; box-sizing: border-box; overflow-y: auto; display: flex; flex-direction: column; gap: 12px; background: rgba(12,14,16,.94); }
@@ -150,7 +154,7 @@
 </style>
 </head>
 <body>
-<div id="loading" data-wasm-bytes="19925288"><div class="box"><h1>Electroliner</h1><div class="sub">Chicago North Shore &amp; Milwaukee Railroad</div><div class="bar"><i id="loadbar"></i></div><div class="what" id="loadwhat">Loading…</div></div></div>
+<div id="loading" data-wasm-bytes="20157083"><div class="box"><h1>Electroliner</h1><div class="sub">Chicago North Shore &amp; Milwaukee Railroad</div><div class="bar"><i id="loadbar"></i></div><div class="what" id="loadwhat">Loading…</div></div></div>
 <div id="stage">
 <canvas id="view"></canvas>
 <div id="hud">
@@ -160,11 +164,11 @@
   <div class="row dim"><span id="next"></span><span id="cam"></span></div>
   <div class="row dim"><span id="sig"></span><span id="limit"></span></div>
 </div>
-<div id="help"><kbd>W</kbd>/<kbd>&uarr;</kbd> power &nbsp; <kbd>S</kbd>/<kbd>&darr;</kbd> brake &nbsp; <kbd>Space</kbd> emergency<br>
-<kbd>H</kbd> horn or whistle &nbsp; <kbd>G</kbd> bell &nbsp; <kbd>X</kbd> change ends (at a stand)<br>
-<kbd>C</kbd> camera &nbsp; right-drag look (<kbd>V</kbd> ahead)<br>
-<kbd>M</kbd> map &nbsp; <kbd>Q</kbd> sound &nbsp; <kbd>R</kbd> restart &nbsp; <kbd>Esc</kbd> menu<br>
-<kbd>T</kbd> timetable card &nbsp; <kbd>O</kbd> settings &nbsp; <kbd>I</kbd> about</div>
+<div id="help"><kbd data-key="KeyW" data-hold>W</kbd>/<kbd data-key="ArrowUp" data-hold>&uarr;</kbd> power &nbsp; <kbd data-key="KeyS" data-hold>S</kbd>/<kbd data-key="ArrowDown" data-hold>&darr;</kbd> brake &nbsp; <kbd data-key="Space">Space</kbd> emergency<br>
+<kbd data-key="KeyH" data-hold>H</kbd> horn or whistle &nbsp; <kbd data-key="KeyG">G</kbd> bell &nbsp; <kbd data-key="KeyX">X</kbd> change ends (at a stand)<br>
+<kbd data-key="KeyC">C</kbd> camera &nbsp; right-drag look (<kbd data-key="KeyV">V</kbd> ahead)<br>
+<kbd data-key="KeyM">M</kbd> map &nbsp; <kbd data-key="KeyQ">Q</kbd> sound &nbsp; <kbd data-key="KeyR">R</kbd> restart &nbsp; <kbd data-key="Escape">Esc</kbd> menu<br>
+<kbd data-key="KeyT">T</kbd> timetable card &nbsp; <kbd data-key="KeyO">O</kbd> settings &nbsp; <kbd data-key="KeyI">I</kbd> about<span class="fsk"> &nbsp; <kbd id="helpfull">F</kbd> full screen</span></div>
 <div id="clock"></div>
 <div id="sheet" class="hidden"><button class="x" id="sheetx" aria-label="Put the timetable card away">&times;</button><div id="sheetbody"></div></div>
 <div id="hv" class="hidden" aria-live="off">
@@ -179,7 +183,7 @@
   <div id="trains">
     <h1>Electroliner</h1>
     <div class="sub">Chicago North Shore &amp; Milwaukee Railroad</div>
-    <div class="mbtns"><button id="setbtn"><svg viewBox="0 0 24 24"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/></svg>Settings</button><button id="aboutbtn"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.2"/></svg>About</button></div>
+    <div class="mbtns"><button id="setbtn"><svg viewBox="0 0 24 24"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/></svg>Settings</button><button id="aboutbtn"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.2"/></svg>About</button><button id="fullbtn" class="fsk"><svg viewBox="0 0 24 24"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/></svg>Full screen</button></div>
     <div class="lab">Train to drive</div>
     <div id="trainlist"></div>
     <div id="ver"></div>
@@ -213,7 +217,7 @@
   <!-- left hand: horn or whistle (held) and bell; above them the lesser things -->
   <button class="mid" data-key="KeyH" data-hold style="right:112px;bottom:86px" aria-label="Horn or whistle"><svg viewBox="0 0 24 24"><path d="M3 10.5v3M3 12h6l9-5.5v11L9 12M9 12v5.5h2.6V13.6"/><path d="M21 9.5v5"/></svg></button>
   <button class="mid" id="padbell" data-key="KeyG" style="right:112px;bottom:158px" aria-label="Bell"><svg viewBox="0 0 24 24"><path d="M6 17h12l-1.5-2.5V10a4.5 4.5 0 0 0-9 0v4.5z"/><path d="M10.5 20a1.6 1.6 0 0 0 3 0M12 3.5v2"/></svg></button>
-  <button class="sm" data-key="KeyC" style="left:14px;bottom:14px" aria-label="Camera"><svg viewBox="0 0 24 24"><path d="M3 8h4l1.5-2.5h7L17 8h4v11H3z"/><circle cx="12" cy="13" r="3.4"/></svg></button>
+  <button class="sm" id="padfull" style="left:14px;bottom:170px" aria-label="Full screen"><svg viewBox="0 0 24 24"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/></svg></button><button class="sm" data-key="KeyC" style="left:14px;bottom:14px" aria-label="Camera"><svg viewBox="0 0 24 24"><path d="M3 8h4l1.5-2.5h7L17 8h4v11H3z"/><circle cx="12" cy="13" r="3.4"/></svg></button>
   <button class="sm" data-key="KeyX" style="left:66px;bottom:14px" aria-label="Change ends"><svg viewBox="0 0 24 24"><path d="M4 8h14M14 4l4 4-4 4M20 16H6M10 12l-4 4 4 4"/></svg></button>
   <button class="sm" data-key="KeyM" style="left:118px;bottom:14px" aria-label="Map"><svg viewBox="0 0 24 24"><path d="M3 6l6-2 6 2 6-2v14l-6 2-6-2-6 2zM9 4v14M15 6v14"/></svg></button>
   <button class="sm" id="padsound" data-key="KeyQ" style="left:14px;bottom:66px" aria-label="Sound"><svg viewBox="0 0 24 24"><path d="M4 10v4h3l5 4V6l-5 4z"/><path d="M16 9.5a3.5 3.5 0 0 1 0 5"/></svg></button>
@@ -225,6 +229,8 @@
   <button class="sm" data-key="KeyI" style="left:118px;bottom:118px" aria-label="About"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.2"/></svg></button>
 </div>
 </div>
+<script src="music_hymns.js?v=0.2.41"></script>
+<script src="music.js?v=0.2.41"></script>
 <script src="sound.js?v=0.2.41"></script>
 <script src="electroliner.js?v=0.2.41"></script>
 </body>

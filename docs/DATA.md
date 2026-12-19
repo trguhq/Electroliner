@@ -2794,3 +2794,37 @@ structure numbers (docs/north_research.md, B3); OpenStreetMap power lines (ODbL)
 - **Standard HUD switch.** Settings has a "Standard HUD" switch above "High-vis HUD": off, it hides the box with the
   speed, the power or brake and the lines under it; the controls, the phone's pad and the help stay. It is on unless
   switched off, and kept in the browser once chosen.
+
+## The churches' bells, and their music in December; the help's keys as buttons; full screen (not yet published)
+
+- **Bells at every landmark church** (the 18 records in `data/*.json` whose names say church, cathedral, basilica,
+  chapel or seminary; listed by `tools/build_skyline.py` as `SKYLINE_CHURCH`, heard to 3 km through `src/sound.cpp`
+  and rung by `web/music.js`): the Westminster quarters on four bells and the hour struck on a fifth, at every hour
+  and half hour, day and night (the half hour: the two changes of the half; the hour: four changes, then the strokes,
+  the first on the hour). Each bell is its partials as a church bell has them, each dying away at its own rate (hum,
+  prime, tierce, quint, nominal and above, the hum and prime doubled a little apart for a bell's slow beat), with the
+  clang of the clapper. The bigger the church (by its height), the deeper its bells; no two church clocks agree, up to
+  20 s apart. The air takes the high partials off with distance. ASSUMED: that every one of them had a ring of bells
+  and a clock that struck (many had bells; few had the Westminster quarters), the pitches, the pace.
+- **Music in December, 10 a.m. to 10 p.m.** (game time): from each church a steady stream of pieces chosen at random,
+  3 to 5 s apart, stopping only while the bells ring (a carol is sung to fewer verses where that is what fits in before
+  them), heard through the walls in a cathedral's reverberation (made, not recorded: about 4.6 s in the low notes and
+  2 s in the high, after early echoes off the walls). The best-known carols come up three times as often as the rest.
+  - *The carols and hymns* (53, `web/music_hymns.js`, made by `tools/build_music.py`) are the four-part settings of the
+    Open Hymnal Project (openhymnal.org), read from its ABC sources: those of Christmas, Advent and Epiphany whose
+    music and setting the Open Hymnal states to be in the public domain, music written before 1900 (some settings are
+    from hymnals of 1900-1922). The choir sings them with the organ after the organ has played the introduction the
+    score marks, two or three verses, the middle one softer, the last broadening at its close.
+  - *The orchestral pieces* (to come: the Corelli Christmas Concerto and Handel's Hallelujah Chorus and others from the
+    Mutopia Project's public-domain scores).
+  - *The voices* are all FM, like the train's: a choir (two singers to a part, a little apart in pitch and time, the
+    vowel "ah" made by filters over a buzz rich in harmonics, and a carrier near the third formant for a trained voice's
+    ring), the organ (8 ft and 4 ft, the bass with a 16 ft pedal), and strings, woodwinds, brass, celesta, harp and
+    timpani for the orchestral pieces.
+  - `tools/render_sound.js` renders what the synthesizer makes of a church at a given game time, ahead of real time,
+    to a WAV file (for checking by ear).
+- **The help's keys are buttons** (desktop): each does what pressing the key does, the power, brake and horn for as
+  long as it is held.
+- **Full screen**: F, the help's F, a button on the start menu beside Settings and About, and one on a phone's pad.
+  Not offered where the browser has none (Safari on an iPhone): there the page added to the Home Screen opens without
+  the browser's bars (`apple-mobile-web-app-capable`).

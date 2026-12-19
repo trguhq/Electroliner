@@ -5,6 +5,7 @@
 // where it lies left to right, and its Doppler factor: the pitch a source is heard at, from how
 // fast the distance between it and the ear is closing or opening.
 #include "sim.h"
+#include "skyline.h"
 
 const double SOUND_C = 343.0;                   // m/s, the speed of sound
 struct Heard { int id; float d, rate; int seen; };
@@ -97,6 +98,13 @@ void sound_update(Sim& S, V3 ear, V3 right, double dt) {
         if (!k || m_abs(traffic_car_s(*S.traffic, i) - t.s) > 900) continue;
         V3 fw; V3 p = traffic_car(*S.traffic, sc, i, fw);
         add(4000 + i, SND_SIREN, p + V3{0, 1.5, 0}, 700, k, 0);
+    }
+    // the landmark churches, as far as their bells carry (web/music.js rings them, and in December plays their music)
+    const bool leap = (S.year % 4 == 0 && S.year % 100 != 0) || S.year % 400 == 0, december = S.dayOfYear >= 335 + (leap ? 1 : 0);
+    for (int k = 0; k < NSKYLINE_CHURCH; k++) {
+        const SkyChurch& c = SKYLINE_CHURCH[k]; V3 p = skyline_position(c.building);
+        p.y = world_ground(rd, p.x, p.z) + c.belfry;
+        add(5000 + k, SND_CHURCH, p, 3000, S.clock, (december ? 1 : 0) | (c.size << 1) | (S.dayOfYear << 6));
     }
     int m = 0;
     for (; m < SND_MAX && m < n; m++) {

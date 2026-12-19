@@ -175,10 +175,11 @@ window.ElSound = (() => {
   // a crossing's bell, a siren: as loud near by, but dying away faster with distance (they carried half a mile)
   const farGain = (d, ref, reach, fall) => distGain(d, ref, reach) * Math.exp(-Math.max(d - 25, 0) / fall);
 
-  function start() {
-    if (ctx) { if (ctx.state === 'suspended') ctx.resume(); return; }
-    const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return;
-    ctx = new AC();
+  let offline = false;
+  function start(given) {
+    if (ctx) { if (ctx.state === 'suspended' && !offline) ctx.resume(); return; }
+    const AC = window.AudioContext || window.webkitAudioContext; if (!AC && !given) return;
+    ctx = given || new AC(); offline = !!given;
     const len = ctx.sampleRate * 2; noiseBuf = ctx.createBuffer(1, len, ctx.sampleRate);
     const d = noiseBuf.getChannelData(0); for (let i = 0; i < len; i++) d[i] = Math.random() * 2 - 1;
     const comp = ctx.createDynamicsCompressor(); comp.threshold.value = -14; comp.ratio.value = 6;
@@ -195,7 +196,7 @@ window.ElSound = (() => {
 
   // one frame: h is the simulator's SND_* floats
   function update(h, paused) {
-    if (!ctx || ctx.state !== 'running') return;
+    if (!ctx || (ctx.state !== 'running' && !offline)) return;
     const now = ctx.currentTime, dt = clamp(now - lastT, 0, 0.1); lastT = now;
     tgt(master.gain, on && !paused ? 0.8 : 0, 0.08);
     if (paused) return;
@@ -260,6 +261,7 @@ window.ElSound = (() => {
         e.pan.connect(outBus);
         if (k === 1) { e.roll = noiseVoice(e.pan, 'bandpass', 200, 0.6); e.motor = motorVoice(e.pan); e.rumble = rumbleVoice(e.pan); e.horn = hornVoice(e.pan); e.pv = a; e.acc = 0; }
         if (k === 3) { e.tone = fm(e.pan); }
+        if (k === 4 && window.ElMusic) e.church = window.ElMusic.church(ctx, outBus, id);
         ext.set(id, e);
       }
       tgt(e.pan.pan, pan * 0.9, 0.08);
@@ -279,6 +281,8 @@ window.ElSound = (() => {
         if ((fl & 2) && now >= e.at) { e.at = now + 0.46; strike(e.pan, 520 * dop, 1.41, 5, g * 0.6, 0.95, now); }
       } else if (k === 2) {           // a crossing's bell: a gong struck three times a second
         if (now >= e.at) { e.at = now + 0.31; strike(e.pan, 930 * dop, 1.41, 3.2, 0.7 * farGain(d, 25, 560, 110), 0.34, now); }
+      } else if (k === 4) {           // a landmark church: its bells on the hour and half hour, and in December its music (music.js)
+        if (e.church) e.church.update(d, pan, dop, a, fl >> 6, (fl & 1) !== 0, (fl >> 1) & 31, now);
       } else if (k === 3) {           // a siren: a rotor wound up and let run down, over and over; a fire engine's is deeper and it rings its bell
         const fire = a > 1.5, w = 0.5 - 0.5 * Math.cos((now + e.ph) * 2 * Math.PI / (fire ? 7.5 : 5.5)), g = farGain(d, 18, 650, 140);
         e.tone.set((fire ? 330 + 420 * w : 430 + 640 * w) * dop, 1, 1.5 + 0.6 * w, g * 0.5 * (0.55 + 0.45 * w), 0.05);
@@ -286,7 +290,7 @@ window.ElSound = (() => {
       }
     }
     for (const [id, e] of ext) if (!live.has(id)) {
-      for (const key of ['roll', 'motor', 'rumble', 'horn', 'tone']) if (e[key]) e[key].kill();
+      for (const key of ['roll', 'motor', 'rumble', 'horn', 'tone', 'church']) if (e[key]) e[key].kill();
       setTimeout(() => e.pan.disconnect(), 1400); ext.delete(id);
     }
   }

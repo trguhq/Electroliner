@@ -662,6 +662,27 @@ const VQ = '?v=' + (new URL(document.currentScript.src).searchParams.get('v') ||
     const k = KEYS[e.code]; if (k) { if (!e.repeat) wasm.el_key(k, 1); e.preventDefault(); }
   });
   addEventListener('keyup', (e) => { const k = KEYS[e.code]; if (k) wasm.el_key(k, 0); });
+  // Full screen: F, the help's F or the pad's button. Not offered where the browser has none (Safari on an iPhone: there the
+  // page added to the Home Screen opens without the browser's bars). Asked for on a click, as a browser requires.
+  const fsEl = document.documentElement;
+  const fsCan = !!(fsEl.requestFullscreen || fsEl.webkitRequestFullscreen) && !!(document.fullscreenEnabled || document.webkitFullscreenEnabled);
+  const toggleFull = () => {
+    try {
+      if (document.fullscreenElement || document.webkitFullscreenElement) (document.exitFullscreen || document.webkitExitFullscreen).call(document);
+      else { const r = (fsEl.requestFullscreen || fsEl.webkitRequestFullscreen).call(fsEl, { navigationUI: 'hide' }); if (r && r.catch) r.catch(() => {}); }
+    } catch (x) {}
+  };
+  if (!fsCan) document.body.classList.add('nofs');
+  addEventListener('keydown', (e) => { if (e.code === 'KeyF' && !e.repeat && fsCan && !dlg.open && !(e.target && /^(INPUT|SELECT|TEXTAREA)$/.test(e.target.tagName))) toggleFull(); });
+  $('helpfull').addEventListener('click', toggleFull); $('padfull').addEventListener('click', toggleFull); $('fullbtn').addEventListener('click', toggleFull);
+  // The keys in the help are buttons too: each sends its key, a held one (power, brake, horn) for as long as it is held
+  const sendKey = (code, type) => dispatchEvent(new KeyboardEvent(type, { code, bubbles: true, cancelable: true }));
+  document.querySelectorAll('#help kbd[data-key]').forEach((b) => {
+    const code = b.dataset.key, hold = 'hold' in b.dataset;
+    b.addEventListener('pointerdown', (e) => { if (e.button > 0) return; e.preventDefault(); try { b.setPointerCapture(e.pointerId); } catch (x) {} b.classList.add('on'); sendKey(code, 'keydown'); if (!hold) sendKey(code, 'keyup'); });
+    const up = () => { if (!b.classList.contains('on')) return; b.classList.remove('on'); if (hold) sendKey(code, 'keyup'); };
+    b.addEventListener('pointerup', up); b.addEventListener('pointercancel', up); b.addEventListener('lostpointercapture', up);
+  });
   // ---- phones and tablets ----
   // A control pad of icons stands in for the keys (each button sends its key, so everything else is as on a keyboard), a
   // finger on the picture turns the view, and a phone held upright has the whole page turned on its side: the picture is
@@ -966,7 +987,7 @@ const VQ = '?v=' + (new URL(document.currentScript.src).searchParams.get('v') ||
     if (canvas.width !== w || canvas.height !== h) { canvas.width = w; canvas.height = h; }
     wasm.el_frame(menu.open || dlg.open ? 0 : (now - last) / 1000, w, h); last = now;
     if (loadEl && loadEl.isConnected && !loadEl.classList.contains('done')) { loading(1); loadEl.classList.add('done'); setTimeout(() => loadEl.remove(), 400); }
-    if (sound) { views(); const sp = wasm.el_sound() >> 2; sound.update(f32.subarray(sp, sp + 128), menu.open || !!dlg.open || document.hidden); }
+    if (sound) { views(); const sp = wasm.el_sound() >> 2; sound.update(f32.subarray(sp, sp + 184), menu.open || !!dlg.open || document.hidden); }
     hud();
     requestAnimationFrame(frame);
   };

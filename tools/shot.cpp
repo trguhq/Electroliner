@@ -16,6 +16,9 @@ static bool skip(const char* name) {
     }
     return true;
 }
+static double m_asin_deg(double y) { double a = 0; for (int k = 0; k < 40; k++) a -= (m_sin(a) - y) / m_cos(a); return a * 180 / PI; }      // (no maths library here)
+static int spots_doy() { return getenv("SPOTS_DOY") ? atoi(getenv("SPOTS_DOY")) : 157; }
+static double spots_dst(int doy) { return doy >= 120 && doy < 267 ? 1 : 0; }          // daylight time in 1950: 30 April to 24 September
 int main(int argc, char** argv) {
     const char* dir = argc > 1 ? argv[1] : "build/shots";
     ONLY = argc > 2 ? argv[2] : nullptr;
@@ -667,11 +670,70 @@ int main(int argc, char** argv) {
         if (stood) printf("crossings with a vehicle waiting 8 s after the gates came down: %d; the first one's front %.1f to %.1f m short of its arm, %.1f on average\n", stood, nearest, furthest, sum / stood);
         return 0;
     }
+    if (getenv("GHOSTSCENE")) {   /* GHOSTSCENE=hour,doy,s,eyeS,eyeLat,eyeH,lookS,lookLat: who is out near s then; a wide view from the eye given
+                                     (along the line, off it, over the rail) toward the look point (ghost_wide.png, with each one's place printed as
+                                     pixels), then each of the first four seen close from the track (ghost_zoom_k.png: 9 degrees, from 4 m over the
+                                     rail at the nearest point of the line) */
+        double hour = 20, doy = 304, at = 19700, es = 19400, el = -8, eh = 5, ls = 19800, ll = -250; sscanf(getenv("GHOSTSCENE"), "%lf,%lf,%lf,%lf,%lf,%lf,%lf,%lf", &hour, &doy, &at, &es, &el, &eh, &ls, &ll);
+        sim_other_trains(false);
+        sim_configure(0, 3, 1950, (int)doy, hour * 3600, spots_dst((int)doy)); const RouteData& rd = *s.world.route;
+        s.train.s = at - 600; s.train.v = 0; s.train.lever = -1;
+        world_update(s.world, at, 0); world_update(s.world, s.train.s, 0); world_update(s.world, at, 0);
+        sim_step(0.05); s.clock = hour * 3600; s.train.s = at - 600;
+        V3 gp[16]; double gf[16]; const int n = sim_ghosts(s.clock, route_frame(rd, at).p, 900, gp, gf, 16);
+        printf("%d out at %02d:%02d\n", n, (int)hour, (int)((hour - (int)hour) * 60 + 0.5));
+        s.camCustom = true; s.camS = s.train.s - es; s.camR = el; s.camH = eh; s.lookS = s.train.s - ls; s.lookR = ll; s.lookH = -6;
+        sim_draw(W, H);
+        char path[512]; snprintf(path, sizeof path, "%s/ghost_wide.png", dir); if (!png_write(path, soft_pixels(), W, H)) return 1;
+        const Frame fe = route_frame(rd, es), fl2 = route_frame(rd, ls);
+        const V3 E = fe.p + fe.r * el + V3{0, eh, 0}, L = fl2.p + fl2.r * ll + V3{0, -6, 0};
+        printf("wide eye %.1f %.1f %.1f look %.1f %.1f %.1f fov 55 size %d %d\n", E.x, E.y, E.z, L.x, L.y, L.z, W, H);
+        for (int k = 0; k < n; k++) printf("figure %d at %.1f %.1f %.1f fade %.2f\n", k, gp[k].x, gp[k].y + 0.9, gp[k].z, gf[k]);
+        for (int k = 0; k < n && k < 4; k++) {
+            double gs, gl; route_locate(rd, gp[k].x, gp[k].z, gs, gl);
+            s.fovTool = 9; s.camS = s.train.s - gs; s.camR = gl < 0 ? -2 : 2; s.camH = 4;
+            s.lookS = s.train.s - gs; s.lookR = gl; s.lookH = gp[k].y + 1.0 - route_frame(rd, gs).p.y;
+            sim_draw(W, H); s.fovTool = 0;
+            snprintf(path, sizeof path, "%s/ghost_zoom_%d.png", dir, k); if (!png_write(path, soft_pixels(), W, H)) return 1;
+            printf("zoom %d: %.0f m off the track, %.0f m along\n", k, m_abs(gl), gs);
+        }
+        return 0;
+    }
+    if (getenv("GHOSTLIST")) {    /* GHOSTLIST=hour,doy,s[,minutes]: who is out within 700 m of s, each minute from the hour on: where (along and off the track) and how far faded in */
+        double hour = 20, doy = 304, at = 19680, mins = 1; sscanf(getenv("GHOSTLIST"), "%lf,%lf,%lf,%lf", &hour, &doy, &at, &mins);
+        sim_other_trains(false);
+        sim_configure(0, 3, 1950, (int)doy, hour * 3600, spots_dst((int)doy)); const RouteData& rd = *s.world.route;
+        s.train.s = at - 400; world_update(s.world, at, 0); sim_step(0.001);
+        const V3 c = route_frame(rd, at).p;
+        for (int m = 0; m < (int)mins; m++) {
+            const double t = hour * 3600 + m * 60; V3 gp[16]; double gf[16];
+            const int n = sim_ghosts(t, c, 700, gp, gf, 16);
+            const V3 sun = sun_direction(1950, (int)doy, t, spots_dst((int)doy));
+            printf("%02d:%02d  sun %+.1f deg  %d out:", (int)(t / 3600) % 24, (int)(t / 60) % 60, m_asin_deg(sun.y), n);
+            for (int k = 0; k < n; k++) { double gs, gl; route_locate(rd, gp[k].x, gp[k].z, gs, gl); printf("  [%.0f %.0f %.0f %.0f %.2f]", gs, gl, gp[k].x, gp[k].z, gf[k]); }
+            printf("\n");
+        }
+        return 0;
+    }
+    if (getenv("GHOSTAREAS")) {   /* GHOSTAREAS=1: each cemetery's ground near the track and how many are out there at once on average */
+        sim_other_trains(false);
+        sim_configure(0, 3, 1950, 157, 22 * 3600, 1); const RouteData& rd = *s.world.route; const SceneData& sc = *s.world.scene;
+        for (int i = 0; i < sc.nareas; i++) {
+            const SceneArea& a = sc.areas[i];
+            if (a.kind != 0 || a.n < 3) continue;
+            double m2 = 0, e0 = sim_ghost_expect(i, false, &m2), e1 = sim_ghost_expect(i, true, nullptr), cs, cl;
+            route_locate(rd, (a.x0 + a.x1) / 2, (a.z0 + a.z1) / 2, cs, cl);
+            printf("cemetery %5d  at %7.0f m (%.2f mi) %6.0f m off  ground %6.2f ha  out at once %.3f, on her nights %.3f  box x %.0f..%.0f z %.0f..%.0f\n", i, cs, cs / 1609.344, cl, m2 * 1e-4, e0, e1, a.x0, a.x1, a.z0, a.z1);
+        }
+        for (int y = 1949; y <= 1951; y++) printf("%d: nights nearest the equinoxes and solstices begin on days %d %d %d %d\n", y, ghost_season_day(y, 0), ghost_season_day(y, 1), ghost_season_day(y, 2), ghost_season_day(y, 3));
+        if (getenv("GHOSTAREAS")[0] == '2') { double es, el; route_locate(rd, 1440, 7560, es, el); printf("camera (1440, 7560): s %.0f lat %.0f\n", es, el); }
+        return 0;
+    }
     if (getenv("GHOSTPIC")) {     /* GHOSTPIC=hour,s[,doy]: from the hour on, the first time someone is out in a cemetery within 500 m of s; renders
                                      ghost_track (from the track, cab height), ghost_near (14 m) and ghost_close (4.6 m) */
         double hour = 22, at = 18500, doy = 157; sscanf(getenv("GHOSTPIC"), "%lf,%lf,%lf", &hour, &at, &doy);
         sim_other_trains(false);
-        sim_configure(0, 3, 1950, (int)doy, hour * 3600, 1); const RouteData& rd = *s.world.route;
+        sim_configure(0, 3, 1950, (int)doy, hour * 3600, spots_dst((int)doy)); const RouteData& rd = *s.world.route;
         s.train.s = at - 400; s.train.v = 0; s.train.lever = -1;
         world_update(s.world, at, 0); world_update(s.world, s.train.s, 0); world_update(s.world, at, 0);
         sim_step(0.05);
@@ -702,7 +764,7 @@ int main(int argc, char** argv) {
                                      every half second from her 40 s spell's start: ghost_f000.png and on (made into an animation elsewhere) */
         double hour = 22, at = 18500, doy = 157; sscanf(getenv("GHOSTGIF"), "%lf,%lf,%lf", &hour, &at, &doy);
         sim_other_trains(false);
-        sim_configure(0, 3, 1950, (int)doy, hour * 3600, 1); const RouteData& rd = *s.world.route;
+        sim_configure(0, 3, 1950, (int)doy, hour * 3600, spots_dst((int)doy)); const RouteData& rd = *s.world.route;
         s.train.s = at - 400; s.train.v = 0; s.train.lever = -1;
         world_update(s.world, at, 0); world_update(s.world, s.train.s, 0); world_update(s.world, at, 0);
         sim_step(0.05);
@@ -885,7 +947,7 @@ int main(int argc, char** argv) {
             char name[64]; double v[5]; int used = 0;
             if (sscanf(q, "%63[^,],%lf,%lf,%lf,%lf,%lf%n", name, v, v + 1, v + 2, v + 3, v + 4, &used) < 6) break;
             sim_other_trains(false); sim_consist(0); sim_consist_cta(0);
-            if (getenv("CABSOUTH")) sim_configure(13, 0, 1950, 157, 10 * 3600, 1); else sim_configure(0, 3, 1950, 157, (getenv("SPOTS_HOUR") ? atof(getenv("SPOTS_HOUR")) : 10) * 3600, 1);      /* CABSOUTH: a southbound train (through the Loop by Wells and Van Buren Streets) */
+            if (getenv("CABSOUTH")) sim_configure(13, 0, 1950, 157, 10 * 3600, 1); else sim_configure(0, 3, 1950, spots_doy(), (getenv("SPOTS_HOUR") ? atof(getenv("SPOTS_HOUR")) : 10) * 3600, spots_dst(spots_doy()));      /* CABSOUTH: a southbound train (through the Loop by Wells and Van Buren Streets) */
             s.train.s = v[0]; s.train.dir = getenv("CABSOUTH") ? -1 : 1; s.camCustom = false; s.camera = CAM_CAB; world_update(s.world, v[0], 0);
             sim_step(0.001); s.train.v = v[3] * 0.44704; s.train.lever = v[4]; sim_look(v[1] * 3.14159265 / 180, v[2] * 3.14159265 / 180);
             sim_draw(W, H);
@@ -931,7 +993,7 @@ int main(int argc, char** argv) {
             char name[64]; double v[6]; int used = 0;
             if (sscanf(q, "%63[^,],%lf,%lf,%lf,%lf,%lf,%lf%n", name, v, v + 1, v + 2, v + 3, v + 4, v + 5, &used) < 7) break;
             sim_other_trains(getenv("SPOTS_AI") != nullptr);
-            sim_configure(0, 3, 1950, 157, (getenv("SPOTS_HOUR") ? atof(getenv("SPOTS_HOUR")) : 10) * 3600, 1);
+            sim_configure(0, 3, 1950, spots_doy(), (getenv("SPOTS_HOUR") ? atof(getenv("SPOTS_HOUR")) : 10) * 3600, spots_dst(spots_doy()));
             const RouteData& rd = *s.world.route; double ss, ll; route_locate(rd, v[0], v[1], ss, ll);
             if (ss > route_length(rd)) ss = route_length(rd);
             s.train.s = ss - 400; s.camWorld = true;
@@ -951,7 +1013,7 @@ int main(int argc, char** argv) {
             char name[64]; double v[7]; int used = 0;
             if (sscanf(q, "%63[^,],%lf,%lf,%lf,%lf,%lf,%lf,%lf%n", name, v, v + 1, v + 2, v + 3, v + 4, v + 5, v + 6, &used) < 8) break;
             sim_other_trains(getenv("SPOTS_AI") != nullptr);
-            sim_configure(0, 3, 1950, 157, (getenv("SPOTS_HOUR") ? atof(getenv("SPOTS_HOUR")) : 10) * 3600, 1);
+            sim_configure(0, 3, 1950, spots_doy(), (getenv("SPOTS_HOUR") ? atof(getenv("SPOTS_HOUR")) : 10) * 3600, spots_dst(spots_doy()));
             double back = getenv("SPOTS_TRAIN") ? 0 : getenv("SPOTS_BACK") ? atof(getenv("SPOTS_BACK")) : 400;
             s.train.s = v[0] - back; s.camCustom = true; s.camS = v[1] - back; s.camR = v[2]; s.camH = v[3]; s.lookS = v[4] - back; s.lookR = v[5]; s.lookH = v[6];
             world_update(s.world, v[0], 0); world_update(s.world, s.train.s, 0); world_update(s.world, v[0], 0);

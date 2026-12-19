@@ -11,5 +11,5 @@ open(p, 'w').write('%d.%d.%d\n' % (a, b, c))
 import re
 h = os.path.join(os.path.dirname(p), 'web/index.html')
 s = open(h).read()
-open(h, 'w').write(re.sub(r'(electroliner|sound)\.js\?v=[0-9.]+', lambda m_: '%s.js?v=%d.%d.%d' % (m_.group(1), a, b, c), s))
+open(h, 'w').write(re.sub(r'(electroliner|sound|music|music_hymns|music_orch)\.js\?v=[0-9.]+', lambda m_: '%s.js?v=%d.%d.%d' % (m_.group(1), a, b, c), s))
 print('%d.%d.%d' % (a, b, c))

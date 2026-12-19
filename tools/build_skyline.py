@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Make src/gen/skyline.cpp from data/skyline.json: the tall buildings of Chicago about
 1950 as stacks of tiers, placed in the route's local frame (build/route_meta.json)."""
-import os, json, math
+import os, re, json, math
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 meta = json.load(open(os.path.join(ROOT, 'build/route_meta.json')))
 # the tall buildings of the Loop; large buildings that stood in 1950 and are gone; prominent buildings along the line
@@ -93,6 +93,15 @@ with open(os.path.join(ROOT, 'src/gen/skyline.cpp'), 'w') as f:
             paint[0], paint[1], paint[2], trim[0], trim[1], trim[2], roof[0], roof[1], roof[2], (w.get('text') or '').replace('"', '')))
     f.write('extern const SkyWater SKYLINE_WATER[] = {\n' + ''.join(wts) + ('' if wts else '  {-1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, {0, 0, 0}, {0, 0, 0}, {0, 0, 0}, ""},\n')
             + '};\nextern const int NSKYLINE_WATER = %d;\n' % len(wts))
+    # the landmark churches, for their bells (src/sound.cpp, web/music.js): where the bells hang (six tenths of the way up
+    # the tallest part) and how big the church is, 0-31 from its height (the bigger, the deeper its bells)
+    CHURCH = re.compile(r'(?i)church|cathedral|basilica|chapel|seminary')
+    chs = []
+    for bi, b in enumerate(data):
+        if not CHURCH.search(b.get('name', '')): continue
+        top = max(float(t['to_m']) for t in b['tiers'])
+        chs.append('  {%d, %.1ff, %d},  // %s\n' % (bi, top * 0.6, max(0, min(31, int(round((top - 15) / 3)))), b['name'][:60].replace('*/', '')))
+    f.write('extern const SkyChurch SKYLINE_CHURCH[] = {\n' + ''.join(chs) + ('' if chs else '  {-1, 0, 0},\n') + '};\nextern const int NSKYLINE_CHURCH = %d;\n' % len(chs))
     # what each landmark rests on (tools/sources.py; the same tags as the scene's buildings carry)
     import sources as SRC, csv
     tags = [SRC.landmark(b) for b in data]

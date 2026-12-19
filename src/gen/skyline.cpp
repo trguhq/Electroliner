@@ -709,5 +709,26 @@ extern const SkyWater SKYLINE_WATER[] = {
   {197, 3, 4, 0, 0, 0, 27.00f, 0.00f, 2.40f, 0.050f, -0.021f, 219.30f, {184, 186, 189}, {33, 38, 43}, {184, 186, 189}, ""},
 };
 extern const int NSKYLINE_WATER = 4;
+extern const SkyChurch SKYLINE_CHURCH[] = {
+  {1, 103.9f, 31},  // Chicago Temple Building (First Methodist Episcopal Church)
+  {54, 38.4f, 16},  // Holy Name Cathedral
+  {59, 52.8f, 24},  // St. Michael's Church (Old Town)
+  {60, 16.2f, 4},  // The Moody Memorial Church
+  {61, 25.6f, 9},  // St. Vincent de Paul Church
+  {73, 22.0f, 7},  // St. Ita's Church
+  {79, 20.4f, 6},  // Madonna della Strada Chapel, Loyola University
+  {80, 21.6f, 7},  // St. Ignatius Church
+  {88, 27.0f, 10},  // St. Peter's Catholic Church, Skokie (Niles Center)
+  {102, 27.0f, 10},  // St. Mary's Mission Seminary, Techny (Society of the Divine W
+  {108, 45.6f, 20},  // Basilica of St. Josaphat
+  {111, 28.2f, 11},  // St. Stanislaus Church
+  {119, 45.7f, 20},  // Church of the Gesu (Marquette University)
+  {130, 27.0f, 10},  // St. Stephen Evangelical Lutheran Church
+  {173, 37.0f, 16},  // Calvary Presbyterian Church
+  {174, 36.6f, 15},  // Trinity Evangelical Lutheran Church
+  {175, 36.0f, 15},  // St. John's Evangelical Lutheran Church
+  {176, 35.6f, 15},  // Cathedral of St. John the Evangelist
+};
+extern const int NSKYLINE_CHURCH = 18;
 extern const unsigned short SKYLINE_SRC[] = {8208,8208,8208,8208,8208,8208,8208,8208,8208,8208,8208,8208,8208,8208,8208,8208,8208,8208,8208,8208,10256,8208,8208,8208,8208,8208,10256,8208,8208,12304,8208,8208,8208,8208,10256,8208,8208,8208,10256,8208,8208,8208,8208,8208,8208,10256,8208,8208,9236,8208,8208,9236,10512,8464,10512,8464,8464,8464,8464,8464,8464,8464,8464,8464,8468,8464,8464,8464,8464,8464,8464,8464,8464,8464,8464,8464,8464,8464,8464,8464,8464,8464,8208,10512,8208,8464,8464,8464,8464,8464,8464,8464,10512,8464,8208,8464,8208,8464,8208,8464,8208,8464,8208,8208,8464,8464,8464,8464,8464,8464,8464,8468,11284,8208,8468,8464,8464,9236,8464,8464,9236,8464,10256,8464,8468,8468,9236,8464,8464,8464,8464,8464,8208,8464,8464,8464,8464,8208,8208,8208,8464,8208,9492,9492,8468,8468,9492,9492,8464,9236,8212,8212,8212,8464,8464,8464,8464,8464,8464,8464,8464,8464,8464,8464,8464,8464,8464,8464,8464,8464,9244,8464,10520,8464,10520,10520,11544,10520,8464,8464,10520,8464,8468,8464,10520,9236,8468,9236,8212,8464,8464,9492,9236,8464,9492,10512,10256,8464,10256,10260,10256};
 extern const int NSKYLINE_SRC = 201;

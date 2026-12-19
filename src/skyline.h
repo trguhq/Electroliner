@@ -57,6 +57,10 @@ enum { WT_ELEVATED, WT_STANDPIPE, WT_OCTAGON, WT_STEELPIPE, WT_CAMPANILE };
 enum { WT_BOTTOM_HEMI, WT_BOTTOM_ELLIPSE };
 enum { WT_ROOF_CONE, WT_ROOF_PARAPET };
 struct SkyWater { int building, style, legs, bottom, roof, lamp; float tankD, tankH, roofH, batter, front, ground; u8 colour[3], trim[3], roofCol[3]; const char* text; };
+// A landmark church: its bells hang belfry metres up; size 0-31 from its height (src/sound.cpp, web/music.js)
+struct SkyChurch { int building; float belfry; int size; };
+extern const SkyChurch SKYLINE_CHURCH[];
+extern const int NSKYLINE_CHURCH;
 extern const SkyWater SKYLINE_WATER[];
 extern const int NSKYLINE_WATER;
 const SkyWater* skyline_water(int building);                 // null if it is not a water tower
