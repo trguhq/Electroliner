@@ -1993,62 +1993,96 @@
   "year": 1928,
   "demolished": null,
   "height_ft_cited": null,
-  "height_m": 42.0,
-  "top_m": 44.0,
+  "height_m": 39.8,
+  "top_m": 43.8,
   "floors": 12,
   "storeys": 12,
   "plan": {
-   "ew_m": 45,
-   "ns_m": 30,
-   "shape": "rectangle",
-   "note": "Twelve-storey building, 100 x 150 ft, by Levy (sourced: Bryn Mawr Avenue NR nomination). OSM 45 x 30 m, 12 levels. Height [estimated]."
+   "ew_m": 45.1,
+   "ns_m": 30.05,
+   "shape": "a U: the front block along Bryn Mawr Avenue (north), wings along Kenmore Avenue (east) and the alley (west) round a court open to the south",
+   "note": "Twelve storeys, 100 by 150 ft, by Levy & Klein (the Bryn Mawr Avenue Historic District's National Register nomination). The plan is OpenStreetMap's (way 210391950): the front block 45.1 m by 13.6 m, the wings 13.5 m (Kenmore) and 11.4 m (the alley, stepping in 2.9 m 16.1 m back from the avenue) wide, the court 17.3 m wide. Heights [estimated] from the view from the 'L' platform (storeys of 3.0 m against the alley front's 16.1 m): the shops and their cornice 5.3 m, the roof 38.2 m, the street fronts' coping 39.8 m, the crown's panels to 41.2 m, the screen over the Kenmore front to 42.4 m and its domes to 43.8 m."
   },
-  "description": "Twelve-storey brick and terra-cotta apartment hotel, the taller of the pair that frame Bryn Mawr Avenue just east of the station (140 m from the track).",
+  "description": "Levy & Klein's apartment hotel of 1927-28, twelve storeys of buff brick and white terra cotta in a 'Late Gothic Revival': nine shops along Bryn Mawr Avenue under a prominent cornice, the lobby on Kenmore; above them piers running up between recessed bays of paired windows, their spandrels patterned in brick, corner bays edged in white quoins, Gothic niches on the piers and shields under the second storey's windows; a crenellated crown of raised panels with blind lancets and pinnacles, and over the middle of the Kenmore front a screen of tall arched openings with domed caps. A vertical BRYN MAWR HOTEL sign at the corner of Kenmore. The taller of the pair framing Bryn Mawr Avenue a block east of the station; its alley front faces the 'L' 120 m off over the one-storey shops between.",
   "tiers": [
    {
     "from_m": 0,
-    "to_m": 42,
-    "ew_m": 45,
-    "ns_m": 30,
+    "to_m": 39.8,
+    "ew_m": 45.1,
+    "ns_m": 13.6,
     "offset_east_m": 0,
-    "offset_south_m": 0,
+    "offset_south_m": -8.1,
     "shape": "box",
-    "note": "[estimated height]"
+    "note": "the front block along Bryn Mawr Avenue, to the coping [estimated]"
    },
    {
-    "from_m": 42,
-    "to_m": 44,
-    "ew_m": 10,
-    "ns_m": 10,
-    "offset_east_m": 0,
-    "offset_south_m": 0,
+    "from_m": 0,
+    "to_m": 38.8,
+    "ew_m": 11.4,
+    "ns_m": 16.25,
+    "offset_east_m": -13.9,
+    "offset_south_m": 6.8,
     "shape": "box",
-    "note": "penthouse [estimated]"
+    "note": "the wing along the alley [estimated]"
+   },
+   {
+    "from_m": 0,
+    "to_m": 38.8,
+    "ew_m": 13.5,
+    "ns_m": 16.5,
+    "offset_east_m": 15.8,
+    "offset_south_m": 6.9,
+    "shape": "box",
+    "note": "the wing along Kenmore [estimated]"
+   },
+   {
+    "from_m": 39.8,
+    "to_m": 43.8,
+    "ew_m": 0.6,
+    "ns_m": 10.3,
+    "offset_east_m": 22.3,
+    "offset_south_m": 0.6,
+    "shape": "box",
+    "note": "the screen over the Kenmore front's middle, its domes [estimated]"
    }
   ],
   "colours": {
    "walls": [
-    0.62,
-    0.44,
-    0.32
+    0.76,
+    0.69,
+    0.54
    ],
    "crown": [
-    0.9,
-    0.88,
-    0.82
+    0.86,
+    0.85,
+    0.8
    ],
-   "note": "Brown-red brick, cream terra cotta base and top."
+   "note": "Buff brick and white terra cotta (the photographs; the Curt Teich postcard of the 1940s paints the brick red); grey-brown common brick on the alley wing, the court and the wings' ends."
   },
-  "lit_at_night": "Not known.",
-  "distance_from_track_m": 145,
+  "lit_at_night": "The rooms one by one, the shops at dusk, the canopy's lamps over the Kenmore entrance; the vertical BRYN MAWR HOTEL sign at the corner of Kenmore in lamps (the postcard of the 1940s) [assumed lit].",
+  "distance_from_track_m": 140,
   "side": "east",
   "route_chainage_m": 14970,
   "sources": [
-   "https://archive.org/download/NationalRegisterNominationsForChicago/BrynMawrNrNom_djvu.txt"
+   "https://archive.org/download/NationalRegisterNominationsForChicago/BrynMawrNrNom_djvu.txt",
+   "https://archive.org/details/nby_0BH717",
+   "https://raddoc1947.com/2019/06/16/bryn-mawr-apartment-hotel",
+   "https://chicago-architecture-jyoti.blogspot.com/2009/11/belle-shore-and-bryn-mawr-apartment.html",
+   "https://www.flickr.com/photos/teemu08/10118453744/",
+   "https://www.openstreetmap.org/way/210391950"
   ],
   "confidence": 3,
   "height_ft_cited_m": null,
-  "notes": ""
+  "notes": "",
+  "model": {
+   "kind": "bryn_mawr",
+   "plan_m": [
+    45.1,
+    30.05
+   ],
+   "grid_deg": 1.5,
+   "note": "src/bryn_mawr.cpp: the National Register nomination (1994), the Curt Teich postcard of the 1940s (Newberry Library), photographs of 2009-2019 including the view from the 'L' platform, OpenStreetMap way 210391950"
+  }
  },
  {
   "rank": 28,
@@ -2061,62 +2095,77 @@
   "year": 1929,
   "demolished": null,
   "height_ft_cited": null,
-  "height_m": 28.0,
-  "top_m": 30.0,
+  "height_m": 27.7,
+  "top_m": 30.4,
   "floors": 8,
   "storeys": 8,
   "plan": {
-   "ew_m": 45,
-   "ns_m": 21,
-   "shape": "rectangle along Bryn Mawr",
-   "note": "Eight storeys (OSM), brick and terra cotta (NR). Height [estimated]."
+   "ew_m": 44.7,
+   "ns_m": 20.2,
+   "shape": "rectangle along Bryn Mawr Avenue, a shallow light court in its north wall",
+   "note": "Eight storeys, brick and terra cotta, by Koenigsberg & Weisfeld (the National Register nomination). The plan is OpenStreetMap's (way 210390940): 44.7 m on Bryn Mawr Avenue by 20.2 m on Winthrop. Heights [estimated] from the views from the 'L' platform (storeys of 2.95 m against the Winthrop front's 20.3 m): the shops to 4.9 m, the green second storey to 8.3 m, the stringcourse 23.05 m, the coping 27.7 m, the elevators' penthouse 30.4 m."
   },
-  "description": "Art Deco apartment hotel with a striking front of green and cream terra cotta (Egyptian-flavoured ornament) over buff brick; 90 m east of the track at Bryn Mawr station.",
+  "description": "Koenigsberg & Weisfeld's Art Deco apartment hotel of 1928-29, eight storeys of cream brick over a ground and second storey of mottled green terra cotta: shops under an Egyptian frieze of gold terra cotta, the entrance at 1062 in an arch of green, black and salmon rings round a gold sunburst, figures between the second storey's windows; above, bands of green terra cotta round triple (Winthrop) and paired (Bryn Mawr) windows with fluted spandrels, single windows under papyrus hoods, a green stringcourse, a frieze with roundels and a winged panel. BELLE SHORE APT HOTEL in red along the parapet over Winthrop, facing the 'L', and a vertical sign at the corner (the postcard of 1942). Its Winthrop front faces the 'L' 70 m off at Bryn Mawr station.",
   "tiers": [
    {
     "from_m": 0,
-    "to_m": 28,
-    "ew_m": 45,
-    "ns_m": 21,
+    "to_m": 27.7,
+    "ew_m": 44.7,
+    "ns_m": 20.2,
     "offset_east_m": 0,
     "offset_south_m": 0,
     "shape": "box",
-    "note": "[estimated height]"
+    "note": "the hotel, to its coping [estimated]"
    },
    {
-    "from_m": 28,
-    "to_m": 30,
-    "ew_m": 12,
-    "ns_m": 8,
-    "offset_east_m": 0,
-    "offset_south_m": 0,
+    "from_m": 26.2,
+    "to_m": 30.4,
+    "ew_m": 7.0,
+    "ns_m": 5.5,
+    "offset_east_m": -9.0,
+    "offset_south_m": -0.25,
     "shape": "box",
-    "note": "parapet centrepiece [estimated]"
+    "note": "the elevators' penthouse [estimated]"
    }
   ],
   "colours": {
    "walls": [
-    0.74,
-    0.64,
-    0.47
+    0.8,
+    0.75,
+    0.59
    ],
    "crown": [
-    0.35,
-    0.55,
+    0.3,
+    0.56,
     0.42
    ],
-   "note": "Buff brick; green and cream terra cotta."
+   "note": "Cream brick; green, cream, gold and black terra cotta (the National Register nomination; photographs of 2004-2019); green and cream in the postcard of 1942."
   },
-  "lit_at_night": "Not known.",
-  "distance_from_track_m": 90,
+  "lit_at_night": "BELLE SHORE APT HOTEL in red along the parapet over Winthrop and the vertical sign at the corner (the postcard of 1942) [assumed still up in 1950, and lit]; the rooms one by one, the shops at dusk.",
+  "distance_from_track_m": 92,
   "side": "east",
   "route_chainage_m": 15020,
   "sources": [
-   "https://archive.org/download/NationalRegisterNominationsForChicago/BrynMawrNrNom_djvu.txt"
+   "https://archive.org/download/NationalRegisterNominationsForChicago/BrynMawrNrNom_djvu.txt",
+   "https://archive.org/details/nby_2BH239",
+   "https://raddoc1947.com/2019/06/04/belle-shore/",
+   "https://commons.wikimedia.org/wiki/Category:Belle_Shore_Apartment_Hotel",
+   "https://chicago-architecture-jyoti.blogspot.com/2009/11/belle-shore-and-bryn-mawr-apartment.html",
+   "https://www.edgewaterhistory.org/ehs/tours/040502/1",
+   "https://www.openstreetmap.org/way/210390940"
   ],
   "confidence": 3,
   "height_ft_cited_m": null,
-  "notes": ""
+  "notes": "",
+  "model": {
+   "kind": "belle_shore",
+   "plan_m": [
+    44.7,
+    20.2
+   ],
+   "grid_deg": 1.3,
+   "note": "src/bryn_mawr.cpp: the National Register nomination (1994), the Curt Teich postcard of 1942 (Newberry Library), photographs of 2004-2019 including the views from the 'L' platform, OpenStreetMap way 210390940"
+  }
  },
  {
   "rank": 29,

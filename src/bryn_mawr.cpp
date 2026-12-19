@@ -163,6 +163,12 @@ void text3(MeshBuilder& mb, V3 o, V3 r, V3 u, V3 n, const char* s, double height
         pen += (w + gap) * un;
     }
 }
+// how wide a line of lettering comes out at a height
+double text_width(const char* s, double height, double gap) {
+    double un = height / 6, W = -gap * un, w;
+    for (const char* p = s; *p; p++) { glyph(*p, w); W += (w + gap) * un; }
+    return W;
+}
 // lettering on a wall, centred at (s, y), d out of it, reading the right way from outside
 void letters(MeshBuilder& mb, const Wall& w, double s, double y, const char* str, double height, double th, double gap, Col c, double d) {
     text3(mb, w.W(s, y, d), cross(UP, w.n), UP, w.n, str, height, th, gap, c);
@@ -290,8 +296,9 @@ void blade(MeshBuilder& mb, V3 at, V3 dir, double reach, double y0, double y1, c
             char ch[2] = {down[i], 0};
             text3(mb, Q(0, sg * (th + 0.02), top - step * (i + 0.5)), r, UP, n, ch, lh, lh * 0.16, 1.4, lamp);
         }
-        if (foot2) text3(mb, Q(0, sg * (th + 0.02), y0 + 0.82), r, UP, n, foot2, 0.3, 0.05, 1.4, lamp);
-        text3(mb, Q(0, sg * (th + 0.02), y0 + 0.36), r, UP, n, foot, 0.36, 0.06, 1.4, lamp);
+        const double fh = m_min(0.36, 0.36 * fw * 1.7 / text_width(foot, 0.36, 1.4));          // (the words kept within the panel)
+        if (foot2) text3(mb, Q(0, sg * (th + 0.02), y0 + 0.82), r, UP, n, foot2, m_min(0.3, fh), 0.05, 1.4, lamp);
+        text3(mb, Q(0, sg * (th + 0.02), y0 + 0.36), r, UP, n, foot, fh, fh / 6, 1.4, lamp);
     }
     face(mb, Q(-hw, -th, y1), Q(hw, -th, y1), Q(hw, th, y1), Q(-hw, th, y1), edge, UP);                                       // its top, its edges
     face(mb, Q(hw, -th, fy), Q(hw, th, fy), Q(hw, th, y1), Q(hw, -th, y1), edge, dir);
@@ -322,7 +329,7 @@ const double BB = 5.3, BFL = 2.99, BROOF = BB + 11 * BFL, BPAR = 39.5, BCOP = 39
 double bfl(int k) { return BB + (k - 2) * BFL; }                       // the floor of storey k (2 to 12)
 double bsill(int k) { return bfl(k) + (k == 2 ? 0.95 : 0.85); }
 double bhead(int k) { return bfl(k) + 2.45; }
-const Col BBRICK = K(0.70, 0.62, 0.48), BTC = K(0.86, 0.85, 0.80), BCOMMON = K(0.47, 0.41, 0.36), BSASH = K(0.80, 0.78, 0.72),
+const Col BBRICK = K(0.76, 0.69, 0.54), BTC = K(0.86, 0.85, 0.80), BCOMMON = K(0.47, 0.41, 0.36), BSASH = K(0.80, 0.78, 0.72),
           BTAR = K(0.27, 0.26, 0.25), BGRANITE = K(0.24, 0.24, 0.25), BBRONZE = K(0.28, 0.23, 0.16);
 // The fronts' bays: a corner bay at each corner of the street fronts, edged in white quoins; bays of paired (or on Kenmore triple)
 // windows recessed between the piers, their spandrels patterned in brick; bays of single windows; on Kenmore the entrance's bay
@@ -670,7 +677,7 @@ const double LG = 4.9, L2 = 8.3, LFL = 2.95, LSC = L2 + 5 * LFL, L8 = LSC + 0.22
 double lfl(int k) { return k == 2 ? LG : k == 8 ? L8 : L2 + (k - 3) * LFL; }
 double lsill(int k) { return k == 2 ? LG + 0.75 : lfl(k) + 0.72; }
 double lhead(int k) { return k == 2 ? L2 - 0.72 : k == 8 ? LBAND - 0.5 : lfl(k) + 2.22; }
-const Col LBRICK = K(0.73, 0.67, 0.52), LBRICK2 = K(0.66, 0.61, 0.48), LGREEN = K(0.25, 0.50, 0.37), LGREEN2 = K(0.34, 0.59, 0.45), LGREEN3 = K(0.19, 0.42, 0.31),
+const Col LBRICK = K(0.80, 0.75, 0.59), LBRICK2 = K(0.71, 0.66, 0.52), LGREEN = K(0.30, 0.56, 0.42), LGREEN2 = K(0.38, 0.63, 0.48), LGREEN3 = K(0.26, 0.50, 0.37),
           LCREAM = K(0.82, 0.80, 0.64), LGOLD = K(0.74, 0.56, 0.32), LGOLD2 = K(0.86, 0.71, 0.40), LBLACK = K(0.06, 0.06, 0.06), LSALMON = K(0.76, 0.45, 0.36),
           LRED = K(0.55, 0.19, 0.13), LBLUE = K(0.45, 0.66, 0.74), LSASH = K(0.80, 0.78, 0.70), LTAR = K(0.27, 0.26, 0.25), LWOOD = K(0.40, 0.25, 0.15);
 // The fronts' columns of windows, s from Winthrop's north end (Winthrop) and from Winthrop (Bryn Mawr). Frames: bands of green terra
@@ -705,7 +712,7 @@ void l_frame(MeshBuilder& mb, const Wall& w, const Frame& f) {
         if (yt - y0 < 0.1) continue;
         rect(mb, w, a + sw, b - sw, y0, yt, 0.03, LGREEN2);
         if (yt - y0 > 0.4) {
-            for (double x = a + sw + 0.12; x < b - sw - 0.08; x += 0.16) rect(mb, w, x - 0.025, x + 0.025, y0 + 0.06, yt - 0.06, 0.035, LGREEN3);
+            for (double x = a + sw + 0.12; x < b - sw - 0.08; x += 0.16) rect(mb, w, x - 0.025, x + 0.025, y0 + 0.06, yt - 0.06, 0.035, scale(LGREEN2, 0.86));
             rect(mb, w, f.c - 0.14, f.c + 0.14, (y0 + yt) / 2 - 0.1, (y0 + yt) / 2 + 0.1, 0.045, LGOLD2);
         }
     }
