@@ -364,9 +364,13 @@ const VQ = '?v=' + (new URL(document.currentScript.src).searchParams.get('v') ||
     if ((k.line || 0) !== lineNow) {
       if (switching) return;
       switching = true; document.body.style.cursor = 'progress';
-      $('ver').textContent = 'Starting the simulator on the ' + (k.line ? 'Evanston line' : 'main line') + '…'; await painted();
-      try { await useLine(k.line || 0); } catch (e) { console.error(e); showVersion(); switching = false; document.body.style.cursor = ''; return; }
-      switching = false; document.body.style.cursor = '';
+      menu.switching = k.line ? 'the Evanston line' : 'the main line';
+      for (const id of ['from', 'to', 'sched', 'start']) $(id).disabled = true;
+      for (const t of document.querySelectorAll('.train')) t.classList.toggle('on', t.dataset.id === k.id);
+      $('ver').textContent = 'Starting the simulator on ' + menu.switching + '…'; drawMap(); await painted();
+      const done = () => { switching = false; menu.switching = null; document.body.style.cursor = ''; for (const id of ['from', 'to', 'sched']) $(id).disabled = false; };
+      try { await useLine(k.line || 0); } catch (e) { console.error(e); showVersion(); done(); refresh(); return; }
+      done();
     }
     chooseTrain(k); refresh();
   };
@@ -437,6 +441,12 @@ const VQ = '?v=' + (new URL(document.currentScript.src).searchParams.get('v') ||
     const pr = prepare($('map')); if (!pr) return;
     const { c, w, h } = pr; menu.hit = [];
     const pad = 22;
+    if (menu.switching) {                               // the simulator being started afresh on another line
+      c.fillStyle = '#ece6d6'; c.fillRect(0, 0, w, h);
+      label(c, 'Starting the simulator on ' + menu.switching + '…', w / 2, h / 2 - 10, 'center', 16, '#33200f', true);
+      label(c, 'the stations, maps and timetable follow in a moment', w / 2, h / 2 + 14, 'center', 12, '#5a5244', false);
+      return;
+    }
     if (menu.whole) {                                   // the whole line, Chicago to Milwaukee
       const m = M.line, k = Math.min((w - 2 * pad) / m.w, (h - 2 * pad) / m.h), ox = (w - m.w * k) / 2, oy = (h - m.h * k) / 2;
       if (imgLine) c.drawImage(imgLine, ox, oy, m.w * k, m.h * k);
