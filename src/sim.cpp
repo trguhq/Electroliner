@@ -2188,6 +2188,8 @@ void sim_draw(int w, int h) {
         items[j + 1] = it;
     }
     for (int i = 0; i < n; i++) draw(v, *items[i].m, items[i].p, true);
+    { BeaconPart bp[BEACON_PARTS]; const int nb = lindbergh_beacon(g->skyPos, g->nsky, g->clock, g->light[13], g->night, eye, bp);      // the Lindbergh Beacon (src/michigan_towers.cpp)
+      for (int k = 0; k < nb; k++) draw(v, *bp[k].m, Placement{bp[k].o, bp[k].x, bp[k].y, bp[k].z}, bp[k].blend, bp[k].flags); }
     for (int k = 0; k < nsigGlow; k++) draw(v, g->blockLamp[sigAsp[k]], sigGlow[k], true, DRAW_GLOW | DRAW_FAR);       // the signals' glow
     for (int k = 0; k < NSL_MAX_TRAINS; k++) {                       // their glass, and after dark the headlight and markers
         int cars = nsl_car_count(g->nsl, k);
