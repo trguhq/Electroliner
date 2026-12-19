@@ -3469,3 +3469,53 @@ Kenilworth: 2.7 km beyond the CTA's end of the line (`tools/build_line.py`, "nor
   A photograph of the hall in 1949 is in the library's collection, for a model later.
 - **Ends** short of Kenilworth, where the line left its right of way to run round the C&NW's station grounds along Richmond
   Road ("Kenilworth—Fifteen (15) miles per hour on the streets"): the next stretch.
+
+## The Merchandise Mart and the Auditorium Building (not yet published)
+
+Work in progress (src/mart.cpp is still the stub): the sources found so far and what they give, for the models to come.
+
+- **The Merchandise Mart** (Graham, Anderson, Probst & White, Alfred P. Shaw; opened 5 May 1930), Wells Street to Orleans
+  Street, the river to Kinzie Street. Sources: Wikipedia (Merchandise Mart; Merchandise Mart station); chicago-l.org
+  (Merchandise Mart station); the Curt Teich postcards of 1941, by day and by night (Newberry Library, archive.org
+  nby_1BH2117 and nby_1BH2118); OpenStreetMap's outline (way 28293211).
+  - "A warehouse block stands as the 18-story bulk of the building. Ribbon piers define the windows, and the building's
+    chamfered corners, minimal setbacks, and corner pavilions disguise the edges of the mass"; "The south corner pavilions
+    are of greater height than the north corner pavilions"; "bronzed framed display windows ... on the south, west and
+    east"; "The 25-story central tower ... rests in the southern half of the building"; "Fifty-six American Indian chiefs
+    circled the tower's crown ... Three and a half feet wide by seven feet tall" (removed 1961); roof 340 ft (Wikipedia).
+    Not there in June 1950: the busts of the Merchants Hall of Fame (1953), the canopy over the south entrance (1962),
+    the CTA's offices (1952).
+  - The plan on the street grid (1.15 degrees north of the frame's east), from the record's place: Kinzie front at v =
+    -49.2, Wells front at u = +110.7, river front at v = +49.2 (a 22 m entrance bay standing 1.3 m out at u = 8.6 to 30.7,
+    the tower centred over it at u = 19.7), the Orleans front a diagonal from (-64.2, 49.5) to (-109.6, -36.7) with a
+    jog at v = 16; chamfered corners at the north-east, south-east and north-west.
+  - The postcards: piers every 3 m or so with a window between them on each floor; a base of display windows under a
+    mezzanine row and a belt; the shaft; an upper band (a storey, two storeys of tall openings, an attic storey) under
+    the parapet; corner pavilions two storeys over it with low hipped green roofs (two near the south-west corner);
+    the tower 7 storeys over the main roof with a hipped green roof. By night (1941) the upper band, the pavilions and
+    the tower floodlit: whether lit in June 1950 is not known (ASSUMED if drawn).
+  - The 'L' (route frame): the Mart's east wall is 12.7-13.1 m left of our track, 8.8 m beyond the southbound track; the
+    stand-in 'L' station (s = 10,705, platforms 10,655 to 10,755) is mostly north of Kinzie Street, where the 1930
+    platforms stood between the river and Kinzie along the Mart's east wall, the fare control on the Mart's second
+    floor. The rails are 7.5 m over Wells Street there: the second floor's level.
+- **The Auditorium Building** (Adler & Sullivan, 1887-89; Roosevelt College from 1946-47), Michigan Avenue, Congress
+  Street and Wabash Avenue. Sources: the National Register nominations (1969, 1975); Industrial Chicago (1891), vol. 1,
+  pp. 194-196; Wikipedia (Auditorium Building (Chicago)); HABS IL-1007 (1963-65: sheet 3 of 7, the east elevation by
+  photogrammetry, June 1965, with heights; sheets 2, 4 and 5; photographs of July 1963); OpenStreetMap (way 124873917).
+  - "362' on Congress, 187 1/2' on Michigan and 162' on Wabash"; "On the first three stories, the walls are of
+    resticated grey granite. The upper seven are of dressed Indiana Buff (Bedford) limestone" (NR 1969); "The main
+    structure is 145 feet above the sidewalk; the tower ... 240"; "The tower is in the center of the Congress street
+    front ... 70x41"; "the union of the fourth, fifth, sixth and seventh in one architectural story by means of piers,
+    pilasters and arches, and the extension of this system to the eighth and ninth stories"; "The grand balcony on the
+    east front; the tower, with its attic colonnade" (Industrial Chicago). Bays 16 ft wide; base, midsection and capital
+    in 1-2-4-2-1 storeys; three arches under the tower to the theatre, three on Michigan to the hotel with the loggia over
+    them; the tower's arches, loggia and a small windowless penthouse; the 30-foot lantern of 1889 (Wikipedia). HABS
+    1965: the main cornice at 141-144 ft, the tower's top at 222.8 and 238.3 ft, the lantern "reconstructed from
+    photographs" (gone by 1965; its state in 1950 not yet settled); six hipped skylights over the hotel dining room
+    along Congress Street (175 ft).
+  - "With the widening of Congress Street, the entire south bay of the ground story of the building was opened into an
+    arcade to accommodate the sidewalk. This cut out shops, a bar and some of the theater lobby" (NR 1969; 1952): in June
+    1950 the Congress front's ground storey stood on the street line, closed.
+  - The plan on the grid (1.6 degrees): Michigan front u = +54 to +55.8, Wabash u = -55.2, Congress v = +28, the north
+    line v = -20.4 (west part) and -28.8 (the hotel's, east of u = +2.8). Our track runs 12.7-13.3 m west of the Wabash
+    front.
