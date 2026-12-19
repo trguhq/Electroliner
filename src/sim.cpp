@@ -1842,7 +1842,7 @@ void sim_draw(int w, int h) {
         fwd = {h.x * cp, sp, h.z * cp};
     }
     v.eye = eye; v.r = normalize(cross(fwd, V3{0, 1, 0})); v.u = cross(v.r, fwd); v.b = fwd * -1.0;
-    sound_update(*g, v.eye, v.r, g->frameDt);
+    sound_update(*g, v.eye, v.r, v.u, g->frameDt);
 
     float env[ENV_FLOATS];
     memset(env, 0, sizeof(env));

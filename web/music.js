@@ -259,11 +259,12 @@ window.ElMusic = (() => {
   }
   const MUSIC_FROM = 10 * 3600, MUSIC_TO = 22 * 3600;
 
-  // church(): one church's sound, made when it first comes within earshot. Each frame: update(...) with its distance, its
-  // side (pan -1..1), Doppler factor, the game's clock (seconds since midnight), the day of the year, whether it is
-  // December, its size (0-31) and the ctx time now; kill() when it is out of earshot.
+  // church(): one church's sound, made when it first comes within earshot, into `outBus`: the node that places it round
+  // the listener (web/sound.js). Each frame: update(...) with its distance, its side (unused here), Doppler factor, the
+  // game's clock (seconds since midnight), the day of the year, whether it is December, its size (0-31) and the ctx time
+  // now; kill() when it is out of earshot.
   function church(ctx, outBus, id) {
-    const pan = ctx.createStereoPanner(); pan.connect(outBus);
+    const pan = ctx.createGain(); pan.connect(outBus);
     const verb = ctx.createConvolver(); verb.buffer = cathedralIR(ctx);
     const verbOut = ctx.createGain(); verbOut.gain.value = 1; verb.connect(verbOut); verbOut.connect(pan);
     // the bells, in the open belfry: the air takes the highs off with distance
@@ -292,7 +293,6 @@ window.ElMusic = (() => {
         const b = now - gt;
         if (base === null || Math.abs(b - base) > 0.5) { base = b; done = gt; }
         else base += (b - base) * 0.02;
-        pan.pan.setTargetAtTime(clamp(p, -1, 1) * 0.9, now, 0.1);
         const gb = Math.pow(70 / (70 + d), 1.15), gm = Math.pow(30 / (30 + d), 1.3) * Math.exp(-d / 420);
         bellG.gain.setTargetAtTime(gb * 1.3, now, 0.1); bellSend.gain.setTargetAtTime(0.2 * gb, now, 0.1);
         air.frequency.setTargetAtTime(clamp(10000 / (1 + d / 350), 1200, 10000), now, 0.2);

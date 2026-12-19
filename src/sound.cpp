@@ -1,9 +1,10 @@
 // What can be heard: the simulator's account of every sound source for the page to synthesize
 // (web/sound.js: FM voices and filtered noise). Nothing is played here. Each frame it fills
 // g->snd: the player's own train (speed, power, brake, horn, bell, what it runs on), then the
-// nearest other sources (trains, crossing bells, sirens), each with its distance from the ear,
-// where it lies left to right, and its Doppler factor: the pitch a source is heard at, from how
-// fast the distance between it and the ear is closing or opening.
+// nearest other sources (trains, crossing bells, sirens, church bells), each with its distance
+// from the ear, the way to it in the camera's frame (right, up, behind: the page places each
+// sound around the listener by it), and its Doppler factor: the pitch a source is heard at, from
+// how fast the distance between it and the ear is closing or opening.
 #include "sim.h"
 #include "skyline.h"
 
@@ -36,9 +37,17 @@ static bool crossing_whistle(const SceneData& sc, double front, int dir, double 
     return ph < 2.6 || (ph > 3.6 && ph < 6.2) || (ph > 7.2 && ph < 8.0) || ph > 9.0;
 }
 
-void sound_update(Sim& S, V3 ear, V3 right, double dt) {
+// the way from the ear to p in the camera's frame: x right, y up, z behind; nothing at the ear itself
+static void bearing(V3 p, V3 ear, V3 right, V3 up, V3 back, double out[3]) {
+    V3 w = p - ear; double d = length(w);
+    if (d < 0.5) { out[0] = out[1] = out[2] = 0; return; }
+    w = w * (1.0 / d); out[0] = m_clamp(dot(w, right), -1.0, 1.0); out[1] = m_clamp(dot(w, up), -1.0, 1.0); out[2] = m_clamp(dot(w, back), -1.0, 1.0);
+}
+
+void sound_update(Sim& S, V3 ear, V3 right, V3 up, double dt) {
     const RouteData& rd = *S.world.route; const SceneData& sc = *S.world.scene; const Train& t = S.train;
     float* o = S.snd; stamp++;
+    const V3 back = cross(right, up);
     for (int i = 0; i < SND_FLOATS; i++) o[i] = 0;
     double v = m_abs(t.v), len = S.ctaCars ? S.ctaCars * (CTA_CAR_L + CTA_CAR_GAP) : S.coachCars ? S.coachCars * (NSL_CAR_L + NSL_CAR_GAP) : TRAIN_LENGTH;
     bool inside = S.camera == CAM_CAB || S.camera == CAM_COACH || S.camera == CAM_LOUNGE;
@@ -54,18 +63,20 @@ void sound_update(Sim& S, V3 ear, V3 right, double dt) {
     o[SND_POWER] = (float)(t.emergency ? 0 : m_max(t.lever, 0.0)); o[SND_BRAKE] = (float)(t.emergency ? 1 : m_max(-t.lever, 0.0));
     o[SND_INSIDE] = inside ? 1 : 0; o[SND_HORN] = S.keyHorn ? 1 : 0; o[SND_BELL] = S.bell && !S.ctaCars ? 1 : 0;
     o[SND_KIND] = S.ctaCars ? 2 : S.coachCars ? 1 : 0;
-    o[SND_OWN_DIST] = (float)(inside ? 0 : od); o[SND_OWN_PAN] = (float)(inside || od < 1 ? 0 : m_clamp(dot(normalize(op - ear), right), -1.0, 1.0));
+    o[SND_OWN_DIST] = (float)(inside ? 0 : od);
+    if (!inside && od >= 1) { double b[3]; bearing(op, ear, right, up, back, b); o[SND_OWN_PAN] = (float)b[0]; o[SND_OWN_UP] = (float)b[1]; o[SND_OWN_BACK] = (float)b[2]; }      // (inside: heard all round)
     o[SND_STREET] = mid > ROUTE_STREET0 - 10 ? 1.0f : 0.0f;
     o[SND_BRIDGE] = (float)bridge; o[SND_CURVE] = (float)m_clamp((220.0 - radius) / 160.0, 0.0, 1.0);
     o[SND_CARS] = (float)(S.ctaCars ? S.ctaCars : S.coachCars ? S.coachCars : 4); o[SND_ACCEL] = (float)t.accel; o[SND_EMERGENCY] = t.emergency ? 1 : 0;
 
     // the others: gathered, then the nearest kept
-    struct Src { int id, kind; double d, pan, a; int flags; };
+    struct Src { int id, kind; double d, dir[3], a; int flags; };
     Src all[96]; int n = 0;
     auto add = [&](int id, int kind, V3 p, double reach, double a, int flags) {
         double d = length(p - ear);
         if (d > reach || n >= 96) return;
-        all[n++] = {id, kind, d, d < 0.5 ? 0 : m_clamp(dot(normalize(p - ear), right), -1.0, 1.0), a, flags};
+        Src& s = all[n++]; s.id = id; s.kind = kind; s.d = d; s.a = a; s.flags = flags;
+        bearing(p, ear, right, up, back, s.dir);
     };
     for (int k = 0; k < NSL_MAX_TRAINS && S.nsl.on; k++) {
         double f, tv, tl; int d;
@@ -112,7 +123,8 @@ void sound_update(Sim& S, V3 ear, V3 right, double dt) {
         for (int j = m + 1; j < n; j++) if (all[j].d < all[b].d) b = j;
         Src s = all[b]; all[b] = all[m]; all[m] = s;
         float* q = o + SND_HEAD + m * SND_W;
-        q[0] = (float)s.id; q[1] = (float)s.kind; q[2] = (float)s.d; q[3] = (float)s.pan; q[4] = (float)doppler(s.id, s.d, dt); q[5] = (float)s.a; q[6] = (float)s.flags;
+        q[0] = (float)s.id; q[1] = (float)s.kind; q[2] = (float)s.d; q[3] = (float)s.dir[0]; q[4] = (float)doppler(s.id, s.d, dt); q[5] = (float)s.a; q[6] = (float)s.flags;
+        q[7] = (float)s.dir[1]; q[8] = (float)s.dir[2];
     }
     o[SND_N] = (float)m;
 }

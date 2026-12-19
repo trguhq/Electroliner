@@ -14,12 +14,13 @@ enum { HUD_SPEED, HUD_S, HUD_LENGTH, HUD_GRADE, HUD_LEVER, HUD_ACCEL, HUD_SECTIO
        HUD_NEXT_STOP, HUD_EMERGENCY, HUD_STOPPED_AT, HUD_STOPS_MADE, HUD_DEST, HUD_CLOCK, HUD_DIR, HUD_LIT, HUD_SIGNAL, HUD_SIGNAL_DIST, HUD_LIMIT, HUD_LIMIT_NEXT, HUD_LIMIT_DIST, HUD_ORDER, HUD_ORDER_DIST, HUD_ORDER_NO, HUD_TURN, HUD_NEXT_STOP_NO, HUD_COUNT };      // SIGNAL: the next block signal ahead (0 green, 1 yellow, 2 red; -1 none within 3 km)
 
 // What is heard (sound.cpp fills it each frame, web/sound.js plays it): the player's train, then up to SND_MAX other sources,
-// each SND_W floats: id, kind, metres from the ear, -1 left .. +1 right, Doppler factor, a (a train's speed, m/s; a siren's
-// kind: 1 police, 2 fire), flags.
-enum { SND_N, SND_SPEED, SND_POWER, SND_BRAKE, SND_INSIDE, SND_HORN, SND_BELL, SND_KIND, SND_OWN_DIST, SND_OWN_PAN, SND_BRIDGE, SND_CURVE, SND_CARS, SND_ACCEL, SND_EMERGENCY, SND_STREET, SND_HEAD };      // STREET: on track laid in a paved street (Milwaukee)
+// each SND_W floats: id, kind, metres from the ear, x, Doppler factor, a (a train's speed, m/s; a siren's kind: 1 police,
+// 2 fire), flags, y, z. (x, y, z) is the way to it from the ear, a unit vector in the camera's frame: x -1 left .. +1 right,
+// y -1 below .. +1 above, z -1 ahead .. +1 behind (0, 0, 0 at the ear). The player's own train the same: OWN_PAN, OWN_UP, OWN_BACK.
+enum { SND_N, SND_SPEED, SND_POWER, SND_BRAKE, SND_INSIDE, SND_HORN, SND_BELL, SND_KIND, SND_OWN_DIST, SND_OWN_PAN, SND_BRIDGE, SND_CURVE, SND_CARS, SND_ACCEL, SND_EMERGENCY, SND_STREET, SND_OWN_UP, SND_OWN_BACK, SND_HEAD };      // STREET: on track laid in a paved street (Milwaukee)
 enum { SND_TRAIN = 1, SND_CROSSING = 2, SND_SIREN = 3, SND_CHURCH = 4 };      // CHURCH: a = the clock; flags: 1 December, size << 1, day of the year << 6
 enum { SND_F_HORN = 1, SND_F_BELL = 2, SND_F_HORN_TYPE = 4, SND_F_CTA = 8 };      // HORN_TYPE: an Electroliner's air horn, not a whistle
-const int SND_MAX = 24, SND_W = 7, SND_FLOATS = SND_HEAD + SND_MAX * SND_W;
+const int SND_MAX = 24, SND_W = 9, SND_FLOATS = SND_HEAD + SND_MAX * SND_W;
 
 // A grade crossing's protection: flashing lights, and gates that come down ahead of the train.
 struct Crossing { bool active; double since, gate; };     // gate: 0 raised .. 1 lowered
@@ -123,7 +124,7 @@ double sim_limit_at(double s, int dir);       // m/s: the limit at a place, for 
 double sim_speed_limit();        // m/s: the limit on the player's train where it is (from the last step)
 }
 Sim& sim_get();
-void sound_update(Sim& s, V3 ear, V3 right, double dt);
+void sound_update(Sim& s, V3 ear, V3 right, V3 up, double dt);      // right, up: the camera's
 V3 sun_direction(int year, int dayOfYear, double clockSeconds, double dstHours);    // x east, y up, z south
 // planet k: 0 Mercury, 1 Venus, 2 Mars, 3 Jupiter, 4 Saturn
 V3 planet_direction(int k, int year, int dayOfYear, double clockSeconds, double dstHours, double* magnitude);

@@ -350,30 +350,34 @@ static void test_sound() {
     const RouteData& rd = *s.world.route; const SceneData& sc = *s.world.scene;
     double xs = sc.cross[0].s;
     s.train.s = xs - 500; s.train.dir = 1; s.train.v = 22; s.train.lever = 0.6; s.camera = CAM_CAB;
-    double up = 0, down = 0, nearest = 1e9; int heardFor = 0; bool wrong = false;
+    double up = 0, down = 0, nearest = 1e9, sideAt = 0; int heardFor = 0, ahead = 0, behind = 0, notUnit = 0; bool wrong = false;
     for (int i = 0; i < 900; i++) {
         s.train.lever = 0.6; sim_step(0.05);
         Frame f = train_frame(s.train, rd, 2.0);
-        sound_update(s, f.p + V3{0, 2.5, 0}, f.r, 0.05);
+        sound_update(s, f.p + V3{0, 2.5, 0}, f.r, V3{0, 1, 0}, 0.05);
         const float* h = sim_sound();
         if (m_abs(h[SND_SPEED] - m_abs(s.train.v)) > 0.01 || m_abs(h[SND_POWER] - 0.6) > 0.01 || h[SND_BRAKE] != 0 || h[SND_INSIDE] != 1) wrong = true;
         for (int k = 0; k < (int)h[SND_N]; k++) {
             const float* q = h + SND_HEAD + k * SND_W;
             if ((int)q[0] != 1000 || (int)q[1] != SND_CROSSING) continue;
+            if (q[2] < nearest) sideAt = q[3];
             heardFor++; nearest = m_min(nearest, (double)q[2]);
-            if (s.train.s < xs - 60) up = m_max(up, (double)q[4]);
+            if (m_abs(q[3] * q[3] + q[7] * q[7] + q[8] * q[8] - 1) > 0.02) notUnit++;
+            if (s.train.s < xs - 60) { up = m_max(up, (double)q[4]); if (q[8] < -0.7) ahead++; }
             if (s.train.s > xs + 60 && down == 0) down = q[4];
+            if (s.train.s > xs + 20 && q[8] > 0.7) behind++;
         }
         if (s.train.s > xs + 200) break;
     }
     CHECK(!wrong, "the driven train's speed, power and brake are reported as they are");
     CHECK(heardFor > 100 && nearest < 12, "the crossing's bell is heard on the way to it and past it: %d frames, nearest %.0f m", heardFor, nearest);
     CHECK(up > 1.04 && up < 1.12 && down > 0.88 && down < 0.96, "its pitch is raised coming up to it and lowered going away (%.3f, %.3f at %.0f m/s)", up, down, m_abs(s.train.v));
+    CHECK(ahead > 20 && behind > 5 && sideAt > 0.5 && notUnit == 0, "it is heard ahead coming up to it, from the right going by and behind going away (%d frames ahead, %d behind, %.2f to the right at the nearest, %d off a unit vector)", ahead, behind, sideAt, notUnit);
     sim_key(KEY_HORN, 1); sim_key(KEY_BELL, 1); sim_key(KEY_BELL, 0);
-    sound_update(s, train_frame(s.train, rd, 2.0).p, V3{1, 0, 0}, 0.05);
+    sound_update(s, train_frame(s.train, rd, 2.0).p, V3{1, 0, 0}, V3{0, 1, 0}, 0.05);
     CHECK(sim_sound()[SND_HORN] == 1 && sim_sound()[SND_BELL] == 1, "the horn sounds while its key is held, and the bell rings once its key is struck");
     sim_key(KEY_HORN, 0); sim_key(KEY_BELL, 1);
-    sound_update(s, train_frame(s.train, rd, 2.0).p, V3{1, 0, 0}, 0.05);
+    sound_update(s, train_frame(s.train, rd, 2.0).p, V3{1, 0, 0}, V3{0, 1, 0}, 0.05);
     CHECK(sim_sound()[SND_HORN] == 0 && sim_sound()[SND_BELL] == 0, "and both stop");
 }
 // The North Shore's other lines: each course lies on rails that are drawn, at their height, without steps or kinks; and

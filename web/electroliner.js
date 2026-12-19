@@ -987,7 +987,7 @@ const VQ = '?v=' + (new URL(document.currentScript.src).searchParams.get('v') ||
     if (canvas.width !== w || canvas.height !== h) { canvas.width = w; canvas.height = h; }
     wasm.el_frame(menu.open || dlg.open ? 0 : (now - last) / 1000, w, h); last = now;
     if (loadEl && loadEl.isConnected && !loadEl.classList.contains('done')) { loading(1); loadEl.classList.add('done'); setTimeout(() => loadEl.remove(), 400); }
-    if (sound) { views(); const sp = wasm.el_sound() >> 2; sound.update(f32.subarray(sp, sp + 184), menu.open || !!dlg.open || document.hidden); }
+    if (sound) { views(); const sp = wasm.el_sound() >> 2; sound.update(f32.subarray(sp, sp + 234),      /* SND_FLOATS: 18 + 24 x 9 */ menu.open || !!dlg.open || document.hidden); }
     hud();
     requestAnimationFrame(frame);
   };

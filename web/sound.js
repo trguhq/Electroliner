@@ -2,21 +2,45 @@
 // frequency a second sine swings: the ratio of the two frequencies sets the timbre, the depth
 // of the swing its brightness), the rest filtered noise. The simulator says each frame what
 // there is to hear (src/sound.cpp, SND_*): the driven train's speed, power and brake, and the
-// other sources near by with distance, side and Doppler factor, by which every pitch here is
-// multiplied.
+// other sources near by with distance, Doppler factor (by which every pitch here is multiplied)
+// and the way to each from the camera: each is placed round the listener by a PannerNode, so that
+// it is heard from its side, from ahead or behind and from above or below as the view turns. The
+// panner only places a sound: its loudness with distance is set here, as before. HRTF (a head's
+// own filtering, which tells ahead from behind and above from below) on a computer; on a phone or
+// tablet, where it costs too much and is mostly heard through a loudspeaker, left and right only
+// (a StereoPanner, as before).
 'use strict';
 window.ElSound = (() => {
-  const HEAD = 16, W = 7;
-  const N = 0, SPEED = 1, POWER = 2, BRAKE = 3, INSIDE = 4, HORN = 5, BELL = 6, KIND = 7, OWN_DIST = 8, OWN_PAN = 9, BRIDGE = 10, CURVE = 11, CARS = 12, EMERGENCY = 14, STREET = 15;
+  const HEAD = 18, W = 9;          // (SND_HEAD, SND_W in src/sim.h)
+  const N = 0, SPEED = 1, POWER = 2, BRAKE = 3, INSIDE = 4, HORN = 5, BELL = 6, KIND = 7, OWN_DIST = 8, OWN_PAN = 9, BRIDGE = 10, CURVE = 11, CARS = 12, EMERGENCY = 14, STREET = 15, OWN_UP = 16, OWN_BACK = 17;
   const RAIL = 11.89;            // m: a 39 ft rail, joint to joint
   const WHEELBASE = 2.0;         // m: between the two axles of a truck (ASSUMED)
   const GEAR = 21.7;             // Hz per m/s: the gears' mesh (36 in wheels, about 62 teeth on the gear)
-  let ctx = null, master, outBus, cabin, ownBus, ownPan, noiseBuf, on = true, own = null, lastT = 0;
+  let ctx = null, master, outBus, cabin, ownBus, ownPan, ownNear, ownFar, noiseBuf, on = true, own = null, lastT = 0, panning = 'HRTF';
   const ext = new Map();
   try { on = localStorage.getItem('el-sound') !== '0'; } catch (e) {}
 
   const tgt = (p, v, tc = 0.06) => p.setTargetAtTime(v, ctx.currentTime, tc);
   const clamp = (x, a, b) => Math.max(a, Math.min(b, x));
+  // A node that places what goes into it round the listener: aim(x, y, z[, at once]) with the way to the source in the camera's frame
+  // (x right, y up, z behind). The listener stays at the origin facing -z, up +y, as Web Audio has it. No fall with
+  // distance (rolloff 0: the gains here do that). Without PannerNode (or ElSound.panning = 'stereo'), left and right only,
+  // `width` of the way to each side, as before 3D sound.
+  function placer(width) {
+    if (panning === 'stereo' || !ctx.createPanner) {
+      const s = ctx.createStereoPanner();
+      s.aim = (x, y, z, at) => { const v = clamp(x, -1, 1) * width; if (at) s.pan.setValueAtTime(v, ctx.currentTime); else tgt(s.pan, v, 0.08); }; return s;
+    }
+    const p = ctx.createPanner();
+    p.panningModel = panning; p.distanceModel = 'linear'; p.refDistance = 1; p.maxDistance = 10000; p.rolloffFactor = 0;
+    p.coneInnerAngle = 360; p.coneOuterAngle = 360; p.coneOuterGain = 1;
+    if (p.positionX) {
+      p.positionX.value = 0; p.positionY.value = 0; p.positionZ.value = -1;
+      p.aim = (x, y, z, at) => { for (const [a, v] of [[p.positionX, x], [p.positionY, y], [p.positionZ, z]]) { if (at) a.setValueAtTime(v, ctx.currentTime); else tgt(a, v, 0.08); } };      // at: at once
+    }
+    else { p.setPosition(0, 0, -1); p.aim = (x, y, z) => p.setPosition(x, y, z); }      // (older Safari)
+    return p;
+  }
   function noiseSrc() { const s = ctx.createBufferSource(); s.buffer = noiseBuf; s.loop = true; s.loopStart = Math.random() * 1.5; s.start(0, Math.random() * 1.9); return s; }
   // The rumble of wheels on rail: the deep end of noise only (two low-pass stages at 150 Hz and a lift about 85 Hz), its
   // loudness wandering slowly and unevenly as the running of a train does, with a hollow drumming added on a steel span
@@ -180,18 +204,23 @@ window.ElSound = (() => {
     if (ctx) { if (ctx.state === 'suspended' && !offline) ctx.resume(); return; }
     const AC = window.AudioContext || window.webkitAudioContext; if (!AC && !given) return;
     ctx = given || new AC(); offline = !!given;
+    if (ElSound.panning) panning = ElSound.panning;             // (set beforehand: 'HRTF', 'equalpower' or 'stereo')
+    else { try { if (matchMedia('(pointer: coarse)').matches) panning = 'stereo'; } catch (e) {} }
     const len = ctx.sampleRate * 2; noiseBuf = ctx.createBuffer(1, len, ctx.sampleRate);
     const d = noiseBuf.getChannelData(0); for (let i = 0; i < len; i++) d[i] = Math.random() * 2 - 1;
     const comp = ctx.createDynamicsCompressor(); comp.threshold.value = -14; comp.ratio.value = 6;
     master = ctx.createGain(); master.gain.value = 0; master.connect(comp); comp.connect(ctx.destination);
     cabin = ctx.createBiquadFilter(); cabin.type = 'lowpass'; cabin.frequency.value = 18000; cabin.connect(master);     // what is outside, heard through the car's body when the ear is inside
     outBus = ctx.createGain(); outBus.connect(cabin);
-    ownPan = ctx.createStereoPanner(); ownPan.connect(master); ownBus = ctx.createGain(); ownBus.connect(ownPan);
+    // the driven train: from inside it, heard all round (straight to the master, not placed); from outside, placed where it is
+    ownPan = placer(0.8); ownPan.connect(master); ownBus = ctx.createGain();
+    ownNear = ctx.createGain(); ownFar = ctx.createGain(); ownNear.gain.value = Math.SQRT1_2; ownFar.gain.value = 0;      // (SQRT1_2: as loud as the centred panner gave it)
+    ownBus.connect(ownNear); ownNear.connect(master); ownBus.connect(ownFar); ownFar.connect(ownPan);
     own = { motor: motorVoice(ownBus), squeal: fm(ownBus), flange: fm(ownBus),
             rumble: rumbleVoice(ownBus), roll: noiseVoice(ownBus, 'lowpass', 200, 0.5), deck: noiseVoice((() => { const l = ctx.createBiquadFilter(); l.type = 'lowpass'; l.frequency.value = 900; l.Q.value = 0.6; l.connect(ownBus); return l; })(), 'bandpass', 110, 3), wind: noiseVoice(ownBus, 'highpass', 1800, 0.5),
             grind: noiseVoice(ownBus, 'bandpass', 620, 1.2), hiss: noiseVoice(ownBus, 'bandpass', 3400, 0.8),
             horn: hornVoice(ownBus), run: 0, brake: 0, bellAt: 0, pumpAt: 0 };
-    ElSound.ctx = ctx; ElSound.master = master;
+    ElSound.ctx = ctx; ElSound.master = master; ElSound.panning = panning;
   }
 
   // one frame: h is the simulator's SND_* floats
@@ -202,7 +231,9 @@ window.ElSound = (() => {
     if (paused) return;
     const v = h[SPEED], pw = h[POWER], br = h[BRAKE], inside = h[INSIDE] > 0.5, kind = h[KIND] | 0, steel = h[BRIDGE];
     const og = inside ? 1 : distGain(h[OWN_DIST], 14, 900);
-    tgt(ownBus.gain, og, 0.1); tgt(ownPan.pan, h[OWN_PAN] * 0.8, 0.1);
+    tgt(ownBus.gain, og, 0.1); tgt(ownNear.gain, inside ? Math.SQRT1_2 : 0, 0.1); tgt(ownFar.gain, inside ? 0 : 1, 0.1);
+    if (!inside) ownPan.aim(h[OWN_PAN], h[OWN_UP] || 0, h[OWN_BACK] || 0, own.inside !== false);      // (out of the car: straight where it is)
+    own.inside = inside;
     tgt(cabin.frequency, inside ? 1500 : 18000, 0.15); tgt(outBus.gain, inside ? 0.55 : 1, 0.15);
     // traction motors and gears: the pitch is the speed, the loudness and the edge are the power taken
     const roll = clamp(v / 3, 0, 1);
@@ -253,18 +284,22 @@ window.ElSound = (() => {
     // everything else, by id
     const n = h[N] | 0; const live = new Set();
     for (let i = 0; i < n; i++) {
-      const q = HEAD + i * W, id = h[q] | 0, k = h[q + 1] | 0, d = h[q + 2], pan = h[q + 3], dop = h[q + 4], a = h[q + 5], fl = h[q + 6] | 0;
+      const q = HEAD + i * W, id = h[q] | 0, k = h[q + 1] | 0, d = h[q + 2], pan = h[q + 3], dop = h[q + 4], a = h[q + 5], fl = h[q + 6] | 0, up = h[q + 7], back = h[q + 8];
       live.add(id);
       let e = ext.get(id);
       if (!e) {
-        e = { k, pan: ctx.createStereoPanner(), run: Math.random() * RAIL, at: 0, ph: Math.random() * 6 };
+        e = { k, pan: placer(0.9), run: Math.random() * RAIL, at: 0, ph: Math.random() * 6 };
         e.pan.connect(outBus);
         if (k === 1) { e.roll = noiseVoice(e.pan, 'bandpass', 200, 0.6); e.motor = motorVoice(e.pan); e.rumble = rumbleVoice(e.pan); e.horn = hornVoice(e.pan); e.pv = a; e.acc = 0; }
         if (k === 3) { e.tone = fm(e.pan); }
-        if (k === 4 && window.ElMusic) e.church = window.ElMusic.church(ctx, outBus, id);
-        ext.set(id, e);
+        if (k === 4 && window.ElMusic) {          // placed by e.pan like the rest
+          // (its reverberation is in stereo, which the HRTF panner gives 2.6 dB softer than the stereo panner did: made up here)
+          const g = ctx.createGain(); g.gain.value = panning === 'HRTF' ? 1.35 : 1; g.connect(e.pan);
+          e.church = window.ElMusic.church(ctx, g, id);
+        }
+        ext.set(id, e); e.pan.aim(pan, up, back, true);      // (first heard: straight where it is, not swung round to it)
       }
-      tgt(e.pan.pan, pan * 0.9, 0.08);
+      e.pan.aim(pan, up, back);
       if (k === 1) {                  // another train
         const g = distGain(d, 16, 800), tv = a;
         // (0.2.14: every train makes what the driven one makes: the same motors, gears and contactors, the same rumble. What
@@ -291,7 +326,7 @@ window.ElSound = (() => {
     }
     for (const [id, e] of ext) if (!live.has(id)) {
       for (const key of ['roll', 'motor', 'rumble', 'horn', 'tone', 'church']) if (e[key]) e[key].kill();
-      setTimeout(() => e.pan.disconnect(), 1400); ext.delete(id);
+      setTimeout(() => e.pan.disconnect(), e.k === 4 ? 6500 : 1400); ext.delete(id);      // (a church's reverberation dies away for some seconds)
     }
   }
   const toggle = () => { on = !on; try { localStorage.setItem('el-sound', on ? '1' : '0'); } catch (e) {} return on; };
