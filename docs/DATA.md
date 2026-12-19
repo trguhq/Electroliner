@@ -3469,3 +3469,146 @@ Kenilworth: 2.7 km beyond the CTA's end of the line (`tools/build_line.py`, "nor
   A photograph of the hall in 1949 is in the library's collection, for a model later.
 - **Ends** short of Kenilworth, where the line left its right of way to run round the C&NW's station grounds along Richmond
   Road ("Kenilworth—Fifteen (15) miles per hour on the streets"): the next stretch.
+
+## The Wrigley Building and the Jewelers (Pure Oil) Building (not yet published)
+
+Two landmarks by the river, a block and three blocks north-east of the 'L''s turn from Wabash Avenue into Lake Street, are
+modelled as they stood in June 1950 by `src/river_towers.cpp` (`river_towers_model`; the kinds `wrigley` and `jewelers` in
+`tools/build_skyline.py`). The Wrigley Building had no record; it now has one at the end of `data/skyline.json`. The Pure Oil
+Building's record moves onto its OpenStreetMap outline and carries a `"model"` block; its tiers follow the model. Triangles close
+to and far off: the Wrigley Building 47,550 and 2,950; the Jewelers Building 47,000 and 2,408. Far off (beyond the near skyline's
+4.5 km) each is its masses, its walls with a pane of glass to every three storeys of a bay or a window column (lit or dark after dusk
+as a block of rooms), its cornices, and its top (the Wrigley's tower stage by stage, the Jewelers' tower, belvedere and dome, its
+temples as boxes and domes), lit after dark as close to.
+
+- **The Wrigley Building** (Graham, Anderson, Probst & White, Charles G. Beersman designing; the south building opened 1 April
+  1921, the north annex May 1924), 400-410 N. Michigan Avenue at the north-west corner of the river. Sources: the Commission on
+  Chicago Landmarks' report (2 February 2012; on chicagolandmarkreports.org, wrigley-building-l318), with the tower's elevation
+  drawing and photographs of about 1921-25, 1975 and 2011; the National Register's Michigan-Wacker Historic District (1978,
+  no. 3); Wikipedia; E. Baum's account (2024) of the Chicago Tribune of 30 and 31
+  August 1931 on the 14th-floor bridge; Wikimedia Commons: the photograph from the tower in 1950 (1950+A003005, the reflectors on
+  the annex's roof), Curt Teich's postcard "Wrigley Building at Night" of the 1920s (NBY 416590) and a postcard of the 1950s or
+  1960s by night, photographs of 2008 to 2023 (among them "Wrigley Building and Annex" and the drone's "Wrigley Building
+  Aerial"); OpenStreetMap: relation 17460539 (outer ways 1271821350, the south building, and 68831071, the annex), the tower's
+  part (way 686197567), the walkways (ways 1271821351 and 1271821349).
+  - "The paper reported that the $3 million structure would face 135 feet on the north bridge plaza, 75 feet on the river, 88 feet
+    on Rush Street, and 155 feet on North Water Street ... On top of the sixteen stories will rise a 188 foot tower forty-two foot
+    square .... The crowning feature of the tower is to be a searchlight lantern nine feet in diameter" (the report, quoting the
+    Tribune of 4 April 1920). OpenStreetMap's outline has those sides at 41.0, 23.1, 27.2 and 47.2 m and the "prow" of five feet
+    at the north-east point (1.2 m). "The main body of the building rises to 210 feet, which, together with the 188-foot tower,
+    brought the building to within two feet of the city's 400-foot height limit ... sheathed in enameled terra cotta rendered in six
+    subtly different colors, from grayish-white near the base to a pale cream color at the top" (elsewhere in the same report: "from
+    a muted light gray to bright blue white"). "The lower three floors form the base ... a tall vaulted entranceway framed by twisted
+    engaged columns. Continuous piers and mullions ... A parapet with finials tops the main block, and a setback section between the
+    seventeenth and nineteenth floors provides a transition between the main block and the tower. Vertical banks of windows rise to
+    the twenty-third floor, above which is a clock face on each side of the tower ... Crowning the tower are a ring colonnade and
+    cupola from which rises a thirty-two-foot silvered spike." The clock faces are 19 ft 7 in across (Wikipedia). The annex "also
+    consists of a sixteen-story main block topped by a tower ... the east façade of the annex was set back to line up with the
+    south building ... The two structures are joined by a plaza over North Water Street (constructed in 1956), an enclosed
+    third-floor walkway facing the bridge plaza, and a second enclosed walkway" (the report; the second at the 14th floor, built in
+    1931: the Tribune, not the 16th as the report has it).
+  - *Modelled*: the south building on its trapezoidal outline, its front to the bridge plaza (four bays either side of the tower),
+    the river front (six bays, two storeys below the plaza's level where the ground falls to the river), Rush Street (seven bays,
+    a storey below), the face over North Water Street (twelve bays) and the prow; the base of three storeys (the shops' windows and
+    transoms, the mezzanine's windows, the carved band, the third storey, the base's cornice), thirteen storeys of single windows
+    between continuous piers with a panel in each spandrel, the string course under the 15th floor, the frieze and the main cornice
+    on modillions, the parapet: a balustrade between pedestals, an urn on every pedestal. The tower on the front's middle: its
+    corner piers with sunk panels and three windows to a storey from the ground up, the vaulted entrance at its foot (twisted
+    columns, bronze doors, the clock in its glass); over the main roof the setback section (a pavilion either side, two storeys of
+    windows, a broken pediment and a finial on each face), the shaft to the clock stage, the four dials with marks and hands, the
+    cornice and balustrade with corner pinnacles, the arched stage (three round-headed windows a face between pilasters, a pinnacle
+    on each corner), the attic (a pedimented window a face, volutes and urns at the corners), the octagonal podium with eight
+    urns, the ring colonnade of twelve columns round the lantern's glass, its entablature crowned with urns, the stepped cap, the
+    glazed cupola and its dome, the silvered spike to 131.0 m. The annex on its outline: its front on Michigan Avenue (five bays),
+    Hubbard Street (thirteen), Rush Street (seven, a storey below), the face over North Water Street (twelve), paired windows in
+    every bay, the same base, cornice and parapet; its pavilion over the front's middle (two storeys of windows, a cornice, a
+    crested gable front and back with urns, a pitched roof and a pinnacle to 86.4 m). The walkways: at the third floor in the
+    front's line, an enclosed storey of six windows on an arcade of three round arches over the way into North Water Street's well,
+    its balustrade; at the 14th floor a closed bridge with six windows a side, on OpenStreetMap's corners. Three banks of reflectors
+    on stands on the annex's roof (the photograph of 1950).
+  - *After dark*: "From its inception, a key component of the design of the Wrigley Building was the lighting system ... with the
+    strongest light concentrated at the tower. Except for the duration of World War II, a period during the winter of 1971 ... and
+    for nine months in 1973 and 1974 during the energy crisis, the Wrigley Building has been one of the brightest night sight in
+    Chicago since 1921" (the report; also "a revolving beacon at the top of the main tower and numerous powerful reflectors").
+    Drawn: every face floodlit (a surface a lamp lights, once it is properly dark, as the skyline's floodlit tops) but the two
+    over North Water Street, which the night photographs show dark; the offices' windows one by one (about a quarter), the shops
+    and the entrance from dusk, the clock faces lit from behind, the cupola's lantern and the colonnade's glass lit (the beacon).
+    The renderer's lamplight is warm, so the white terra cotta shows a warm white.
+  - ESTIMATED: the storeys' heights (the ground storey 5.9 m, the second 4.3, the third 4.0, thirteen of 3.83 m to the main
+    cornice at 64.0 m: the sourced 210 ft); the bays on each face and the windows' sizes (photographs); the tower's stages from the
+    elevation drawing, scaled by the clock faces (the setback section to 74.0 m and its pavilions 3.7 m out from the tower, the
+    clock stage 89.6 to 96.4 m, the arched stage 99.4 to 104.6, the attic to 109.8, the colonnade 111.9 to 116.5 and 5.6 m across,
+    the cupola to 121.3 m, which is the sourced 398 ft over the plaza; the spike's 32 ft sourced); the six shades' values (graded
+    smoothly in the model); the annex pavilion's size (10.4 by 7 m) and height (OpenStreetMap's 89.6 m for the annex from the
+    lower level); the walkways' forms (photographs of 1975 to 2011); the reflectors' banks.
+  - ASSUMED: the floodlighting's extent in 1950 (lit nightly then by the report; which faces, from photographs of other years);
+    the beacon lit in 1950; the hands at ten past ten; the shop fronts' detail; the lower storeys' windows on the river and Rush
+    Street; no light court in the annex (none seen); the domed tank house on the annex's roof that modern photographs show is left
+    out (its date unknown); North Water Street open between the buildings (the plaza over it is of 1956; the scene's ground there
+    is today's plaza level until the scene is built again).
+- **The Jewelers Building** (Giaver & Dinkelberg, Frederick P. Dinkelberg designing; Thielbar & Fugard supervising; 1925-27; the
+  Pure Oil Building from 1928 to 1962), 35 E. Wacker Drive at the south-west corner of Wabash Avenue, 61 m north of the 'L' on
+  Lake Street and straight ahead of a northbound train on Wabash Avenue. Sources: the Commission's report (December 1992; on
+  chicagolandmarkreports.org, 35-east-wacker-building-l195) with the architects' South Water Street elevation of 22 May 1925, the
+  second floor plan of 1925 and a photograph of 1927; the National Register's Michigan-Wacker Historic District (1978, no. 9);
+  Wikipedia; Chicagology (the Chicago Tribune of 16 April 1924, 4 July 1926 on the "ornamental tank screens", the colour
+  photograph of 3 November 1929; photographs of 1926 to 1929; the Elgin clock); C. W. Cushman's colour photograph of North State
+  Street, 1 October 1944 (Indiana University, P02887); a night photograph of the river of about 1935 (Alamy CPHTY5); Curt Teich's
+  postcard "Wacker Drive at Night" of about 1930 (NBY 415585); OpenStreetMap's outline (way 124865488).
+  - "The main body ... stands 23 stories tall and is crowned by a 18 story tower ... The first floor is clad in gray limestone,
+    however nearly the entire exterior above this level is faced with tan-colored terra cotta ... The first four floors form a base
+    ... three Renaissance-inspired arches over the main entrance. The fifth floor ... provides a cornice ... floors six through
+    eighteen ... seven pairs of windows between massive corner elements that are punctuated with one window ... arches rather than
+    lintels above the windows on the eighteenth floor ... The nineteenth floor is defined by classical string course moldings above
+    and below ... coats-of-arms between the windows on the 21st floor. The windows of the 23rd floor are incorporated into the
+    crowning element, separated from one another by brackets that support the cornice and the balusters above. The open towers on
+    the four corners of the main block were used to disguise the water towers ... The 25th floor ... faced with bands of rustication
+    ... crowned by a dentil cornice and baluster which border a promenade that opens from the 26th floor ... The corner elements of
+    the tower are hexagonal in plan and faced with banded rustication ... The cornice that crowns the 35th floor separates the
+    square plan of the shaft of the tower from the circular plan of those floors above ... the 40th, with its 30 foot ceilings and
+    panoramic views of the city through monumental scale arches, was the 'belvedere' level ... The oculus in the center of top of
+    the dome served as the vent" and "dark green punctuation of the spandrels between the 20th, 21st, and 22nd floors" (the
+    report); the clock "mounted on the third floor at the Wabash Avenue and Wacker Drive corner ... donated ... by the Elgin
+    National Watch Company". Heights from the elevation of 1925 scaled to its 523 ft: the main block's 24th floor 80.9 m (the
+    drawing's 265 ft), the 26th 89.3, the 36th 123.3, the belvedere's arches 133 to 144 m, the dome's springing 147.6 m.
+  - *Modelled*: the main block on its outline (50.75 by 43.96 m): on each face the corner elements with their single windows and
+    banded quoins and the bays of paired windows between rusticated piers (seven on Wacker Drive and Haddock Place, six on Wabash
+    Avenue and Holden Court); the ground storey of limestone (shop windows; on Wacker Drive the entrance's doors in the middle three
+    bays), the base's framed openings (on the entrance's bays three arched windows two storeys high and a coat of arms in each
+    spandrel), the fifth floor's frieze of tondi and its cornice, the shaft with the 18th floor's round-headed windows, the 19th
+    between string courses, the green spandrels, the coats of arms on the 21st floor's piers, the 23rd's brackets, the cornice on
+    its dentils and the balustrade; the four corner temples (base, rusticated corner piers and columns round the tank, entablature,
+    attic with oval lights and urns, dome and finial); the tower's rusticated base with its small windows, dentil cornice and the
+    promenade's balustrade with urns; the shaft with chamfered corner piers in banded rustication and three pairs of windows a face,
+    the 35th's round-headed; the band of round windows, the great cornice on corbels, the attic with relief panels, the balustrade;
+    the belvedere's drum with twelve arched windows between pairs of columns, its entablature and attic with urns, the four corner
+    piers round it with sunk panels and urns; the ribbed dome with eight dormers and the oculus' ring; the Elgin clock on the
+    corner (a box with a dial to each street, TIME under each, a canopy, a lantern of glass beneath).
+  - *After dark*: the tower floodlit from the 26th floor's promenade up, its belvedere and dome included (lit when new: "BEJEWELED
+    TOWERS, GOLD AND SILVER, light Chicago's marvelous skyline ... the lighted peaks of the Carbide and Carbon building; of 333
+    North Michigan Avenue; the Pure Oil building ...", the Tribune of 3 November 1929; the photograph of about 1935 and the
+    postcard of about 1930 show the tower and the belvedere lit and the main block dark); its base and the temples dark (the 1935
+    photograph); the belvedere's arched windows lit (the Stratosphere Club opened in the tower in 1937); the offices' windows (about a
+    fifth), the shops and the lobby; the Elgin clock's dials; the PURE OIL sign. By the rule the skyline's towers follow in
+    `tools/build_skyline.py` (floodlit if the research says it was at some point): the floodlighting in 1950 not verified
+    (`FLOODLIT` in `src/river_towers.cpp` turns it off).
+  - *The sign*: the old record's note ("About 1950 a large PURE OIL sign") is all that was found; no photograph or text of it.
+    Drawn [ASSUMED: its form, size and place]: PURE OIL in letters 4 m high on a steel frame on the main block's roof behind the
+    Wacker Drive balustrade, facing the river, lit with bulbs after dark; from behind, the letters' plain backs. `SIGN` turns it off.
+  - ESTIMATED: the tower's plan (its base 28.7 m square, the shaft 21.9 m, the drum 17 m and the dome 14.6 m across) and its
+    stages' heights, from the elevation; the temples' size and place (6.1 m square, centred 3.9 m in from both faces); the corner
+    piers of the belvedere (3.5 m square); the bays on Wabash Avenue and Holden Court (six, against the sourced seven on the main
+    front); the windows' sizes; the ground storey's openings; the Elgin clock's size; the tan's and the dome's shades under the soot
+    of 1950 (Cushman's photograph of 1944). ASSUMED: the floodlighting and the belvedere's windows lit in 1950; the sign; the shop
+    fronts' detail; the alley faces (Haddock Place, Holden Court) as the street faces without shops (the 1944 photograph shows a
+    fire escape on the Holden Court face, not drawn).
+- **Positions.** The Wrigley Building's record stands at the middle of its two outlines on OpenStreetMap (41.8896610,
+  -87.6247811), the street grid turned 1.75 degrees; the Pure Oil Building's moves 19 m west and 4 m south onto the middle of its
+  outline (41.8865278, -87.6267919), the grid turned 0.33 degrees. Neither is moved off the tracks by `tools/build_skyline.py`
+  (the 'L' 61 m south of the Jewelers Building, 408 m from the Wrigley Building).
+- **The scene.** Today's map has no outline of the Wrigley Building in the scene's extracts (it is a multipolygon, relation
+  17460539), so the scene filled its site with stand-ins from the 1938 air photograph: when the scene is built again the new
+  record's ground takes out stand-ins -10677 (seven storeys, over North Water Street and both buildings), -11004 (seven, over the
+  annex's west part) and -10678 (four, mostly over Hubbard Street). The Pure Oil Building's ground, moved onto its outline, now
+  also takes out stand-in -10570 (eight storeys, which reached 14 m into the building's outline from Holden Court); way
+  124865488 (35 East Wacker), way 1177936142 and stand-in -10652 stay out. No way of today's map is newly taken out.

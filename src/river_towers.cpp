@@ -280,7 +280,7 @@ bool WLIT = true;                   // the face being built is floodlit (all but
 // the top), at heights of 0, 14, 30, 46, 64, 97 m; between them it shades smoothly [ESTIMATED shades; the building was washed].
 Col wtc(double y, double k = 1) {
     static const double ys[6] = {0, 14.2, 30, 46, 64, 97};
-    static const double cs[6][3] = {{0.735, 0.733, 0.715}, {0.770, 0.770, 0.758}, {0.800, 0.802, 0.795}, {0.828, 0.832, 0.828}, {0.852, 0.858, 0.860}, {0.880, 0.888, 0.900}};
+    static const double cs[6][3] = {{0.800, 0.798, 0.780}, {0.835, 0.834, 0.822}, {0.862, 0.863, 0.856}, {0.885, 0.888, 0.884}, {0.905, 0.910, 0.912}, {0.925, 0.932, 0.945}};
     int i = 0; while (i < 4 && y > ys[i + 1]) i++;
     const double f = m_clamp((y - ys[i]) / (ys[i + 1] - ys[i]), 0, 1);
     Col c = K((cs[i][0] + (cs[i + 1][0] - cs[i][0]) * f) * k, (cs[i][1] + (cs[i + 1][1] - cs[i][1]) * f) * k, (cs[i][2] + (cs[i + 1][2] - cs[i][2]) * f) * k);
@@ -617,12 +617,12 @@ void w_tower(MeshBuilder& mb) {
     // ---- the rotunda: an octagonal podium with an urn at each corner, the ring colonnade round the core of the searchlight's
     // lantern (lit after dark), the entablature and its crown of urns, the stepped cap, the glazed cupola (the beacon), the spike ----
     {
-        const P2 o = wt(0, 0); const double a8 = PI / 8 + 0.9399;          // (an octagon turned with the tower: 0.9399 rad the front's bearing)
+        const P2 o = wt(0, 0); const double a8 = 0.6281 - PI / 8;          // (an octagon turned with the tower: its faces square to the front, whose normal lies 0.6281 rad from the frame's east)
         ring(mb, o.u, o.v, 3.9, WT_ATT1, 3.9, WT_POD1 - 0.4, 8, wtc(WT_ATT1 + 1, 1.0), a8, false);
         ring(mb, o.u, o.v, 4.15, WT_POD1 - 0.4, 4.15, WT_POD1, 8, wtc(WT_POD1, 1.05), a8, false);
         disc(mb, o.u, o.v, 4.15, WT_POD1, 8, wtc(WT_POD1, 0.85), true, a8);
-        if (CLOSE) for (int k = 0; k < 8; k++) { const double a = a8 + 2 * PI * k / 8; urn(mb, o.u + 3.7 * m_cos(a) * 1.0, o.v + 3.7 * m_sin(a), WT_POD1, 0.5, wtc(WT_POD1 + 1, 1.08)); }
-        const int nc = 12; const double rc = 2.8;
+        if (CLOSE) for (int k = 0; k < 8; k++) { const double a = a8 + 2 * PI * k / 8; urn(mb, o.u + 3.7 * m_cos(a), o.v + 3.7 * m_sin(a), WT_POD1, 0.5, wtc(WT_POD1 + 1, 1.08)); }
+        const int nc = CLOSE ? 12 : 6; const double rc = 2.8;
         for (int k = 0; k < nc; k++) { const double a = 2 * PI * (k + 0.5) / nc; column(mb, o.u + rc * m_cos(a), o.v + rc * m_sin(a), 0.24, WT_POD1, WT_COL1, wtc(WT_COL1, 1.06)); }
         ring(mb, o.u, o.v, 1.85, WT_POD1, 1.85, WT_COL1, CLOSE ? 16 : 8, A(K(0.80, 0.78, 0.70), 0.05));     // the lantern's glass in the colonnade
         ring(mb, o.u, o.v, 3.15, WT_COL1, 3.2, WT_COL1 + 0.9, CLOSE ? 24 : 12, wtc(WT_COL1 + 1, 1.05));      // the entablature
@@ -749,11 +749,13 @@ void w_annex(MeshBuilder& mb) {
     for (int k = 0; k < 4; k++) {
         const Wall& w = *pw4[k]; const double s0 = k == 0 ? m - pw : 0, s1 = k == 0 ? m + pw : w.len, l = s1 - s0;
         const int nwin = k < 2 ? 3 : 2;
-        for (int i = 0; i < nwin; i++) {
+        for (int i = 0; i < nwin; i++) {                    // two storeys: a window under, a round-headed one over, a panel between
             const double x = s0 + l * (i + 0.5) / nwin;
-            arch_open(mb, w, x, 0.75, y0 + 1.2, y1 - 2.2, 0.3, wtc(y1), office(500 + k, i, 0, 0.3));
-            if (CLOSE) rect(mb, w, x - 0.75, x + 0.75, y0 + 5.2, y0 + 5.35, -0.27, W_SASH);
+            wwin(mb, w, x - 0.75, x + 0.75, y0 + 1.2, y0 + 4.6, 0, 0.3, office(500 + k, i, 0, 0.3));
+            trect(mb, w, x - 0.75, x + 0.75, y0 + 4.6, y0 + 5.6, 0, 0.96);
+            arch_open(mb, w, x, 0.75, y0 + 5.6, y1 - 2.2, 0.3, wtc(y1), office(500 + k, i, 1, 0.3));
         }
+        if (CLOSE) tblock(mb, w, s0, s1, y0 + 4.85, y0 + 5.25, 0, 0.25, 1.04);
         trect(mb, w, s0, s1, y0, y0 + 1.2, 0);
         for (int i = 0; i <= nwin; i++) {
             const double xa = i == 0 ? s0 : s0 + l * (i - 0.5) / nwin + 0.75, xb = i == nwin ? s1 : s0 + l * (i + 0.5) / nwin - 0.75;
@@ -885,7 +887,7 @@ const double JK_U = JU - 3.9, JK_V = JV - 3.9;
 // Floodlit after dark (the Tribune's photograph of 1929, a photograph of about 1935): the tower from its base up, the belvedere and
 // the dome the brightest. 1950 not verified: lit by the skyline's rule (FLOODLIT). The sign (SIGN): ASSUMED in form and place.
 const bool FLOODLIT = true, SIGN = true;
-const Col J_TC = K(0.60, 0.54, 0.45), J_TCL = K(0.64, 0.58, 0.49), J_LIME = K(0.58, 0.57, 0.54), J_GREEN = K(0.19, 0.29, 0.24),
+const Col J_TC = K(0.635, 0.57, 0.47), J_TCL = K(0.675, 0.61, 0.51), J_LIME = K(0.58, 0.57, 0.54), J_GREEN = K(0.19, 0.29, 0.24),
           J_DOMEC = K(0.50, 0.47, 0.42), J_TAR = K(0.24, 0.23, 0.22), J_BRONZE = K(0.23, 0.19, 0.13), J_SASH = K(0.13, 0.13, 0.13),
           J_STEEL = K(0.20, 0.20, 0.21), J_BULB = rgb(0.98, 0.94, 0.80, 0.03), J_SIGNBACK = K(0.30, 0.30, 0.31);
 const double J_SHARE = 0.22;
@@ -905,7 +907,7 @@ void jwin(MeshBuilder& mb, const Wall& w, double s0, double s1, double y0, doubl
 // banded rustication on a pier from y0 to y1: a dark groove every `step` (close to only)
 void bands(MeshBuilder& mb, const Wall& w, double s0, double s1, double y0, double y1, double d, double step, Col c) {
     if (!CLOSE) return;
-    for (double y = y0 + step; y < y1 - 0.1; y += step) rect(mb, w, s0, s1, y - 0.06, y + 0.06, d + 0.015, scale(c, 0.72));
+    for (double y = y0 + step; y < y1 - 0.1; y += step) rect(mb, w, s0, s1, y - 0.05, y + 0.05, d + 0.015, scale(c, 0.84));
 }
 
 // Far off a face of the main block is its wall, the ground storey's glass, a pane to every three storeys of a window column (a bay's
@@ -1106,8 +1108,8 @@ Wall j_twall(int k, double h) {
     return wall_out(-h, h, -h, -h, -1, 0);
 }
 void j_tower(MeshBuilder& mb) {
-    JLIT = true;
-    const Col tc = jc(J_TC), tcl = jc(J_TCL);
+    JLIT = false;                                     // (the base below the floodlights on the 26th floor's promenade: dark)
+    Col tc = jc(J_TC), tcl = jc(J_TCL);
     // ---- the base (24th and 25th floors): banded rustication, a row of small windows, the dentil cornice, the balustrade round the
     // 26th floor's promenade with urns at its corners ----
     for (int k = 0; k < 4; k++) {
@@ -1121,13 +1123,14 @@ void j_tower(MeshBuilder& mb) {
     }
     for (int q = 0; q < 4; q++) { const double su = q % 2 ? 1 : -1, sv = q / 2 ? 1 : -1; box(mb, su * (JB - 0.5) - 0.5, su * (JB - 0.5) + 0.5, sv * (JB - 0.5) - 0.5, sv * (JB - 0.5) + 0.5, J_26, J_26 + 1.4, tcl, tcl); urn(mb, su * (JB - 0.5), sv * (JB - 0.5), J_26 + 1.4, 0.8, tcl); }
     face(mb, P(-JB, -JB, J_26), P(JB, -JB, J_26), P(JB, JB, J_26), P(-JB, JB, J_26), J_TAR, UP);
+    JLIT = true; tc = jc(J_TC); tcl = jc(J_TCL);
     // ---- the shaft (26th to 35th floors): the hexagonal corner piers in banded rustication, three pairs of windows to a face, the
     // 35th's round-headed; the 36th's band of round windows, the great cornice ----
     for (int k = 0; k < 4; k++) {
         const Wall w = j_twall(k, JT); const double L = w.len, cp = 2.9, in = 0.28;
         // the corner piers: their faces on this wall and the chamfer (a half of the hexagon's sides)
         block(mb, w, 0.55, cp, J_26 - 0.2, J_SC - 1.4, 0, 0.3, tc, false); block(mb, w, L - cp, L - 0.55, J_26 - 0.2, J_SC - 1.4, 0, 0.3, tc, false);
-        bands(mb, w, 0.55, cp, J_26, J_SC - 1.4, 0.3, 0.62, tc); bands(mb, w, L - cp, L - 0.55, J_26, J_SC - 1.4, 0.3, 0.62, tc);
+        bands(mb, w, 0.55, cp, J_26, J_SC - 1.4, 0.3, 0.85, tc); bands(mb, w, L - cp, L - 0.55, J_26, J_SC - 1.4, 0.3, 0.85, tc);
         face(mb, w.W(0, J_26 - 0.2, -0.25), w.W(0.55, J_26 - 0.2, 0.3), w.W(0.55, J_SC - 1.4, 0.3), w.W(0, J_SC - 1.4, -0.25), scale(tc, 0.92), w.n + w.t * -1.0);
         face(mb, w.W(L, J_26 - 0.2, -0.25), w.W(L - 0.55, J_26 - 0.2, 0.3), w.W(L - 0.55, J_SC - 1.4, 0.3), w.W(L, J_SC - 1.4, -0.25), scale(tc, 0.92), w.n + w.t);
         double xs[6]; const double bw = (L - 2 * cp) / 3;
@@ -1135,7 +1138,7 @@ void j_tower(MeshBuilder& mb) {
         double prev = cp;
         for (int i = 0; i <= 6; i++) {
             const double a = prev, c = i < 6 ? xs[i] - 0.65 : L - cp;
-            if (c - a > 0.05) { rect(mb, w, a, c, J_26 - 0.2, J_36, 0, tc); if (i > 0 && i < 6 && c - a > 1.0) { block(mb, w, a + 0.1, c - 0.1, J_26, J_36 - 0.6, 0, 0.18, tc, false); bands(mb, w, a + 0.1, c - 0.1, J_26, J_36 - 0.6, 0.18, 0.62, tc); } }
+            if (c - a > 0.05) { rect(mb, w, a, c, J_26 - 0.2, J_36, 0, tc); if (i > 0 && i < 6 && c - a > 1.0) { block(mb, w, a + 0.1, c - 0.1, J_26, J_36 - 0.6, 0, 0.18, tc, false); bands(mb, w, a + 0.1, c - 0.1, J_26, J_36 - 0.6, 0.18, 0.85, tc); } }
             if (i < 6) prev = xs[i] + 0.65;
         }
         for (int i = 0; i < 6; i++) {
@@ -1194,20 +1197,21 @@ void j_tower(MeshBuilder& mb) {
         disc(mb, 0, 0, JDR + 0.9, J_DRC, seg, scale(tc, 0.85), true);
         if (CLOSE) for (int i = 0; i < 12; i++) { const double a = 2 * PI * i / 12; urn(mb, (JDR + 0.55) * m_cos(a), (JDR + 0.55) * m_sin(a), J_DRC, 0.6, tcl); }
         for (int q = 0; q < 4; q++) {                                              // the corner piers
-            const double su = q % 2 ? 1 : -1, sv = q / 2 ? 1 : -1, cu = su * 8.7, cv = sv * 8.7, h = 1.35;
+            const double su = q % 2 ? 1 : -1, sv = q / 2 ? 1 : -1, cu = su * 8.95, cv = sv * 8.95, h = 1.75;
             box(mb, cu - h, cu + h, cv - h, cv + h, J_ATT, J_DRC, tc, tcl);
             if (CLOSE) for (int k = 0; k < 4; k++) {                               // their sunk panels
                 const Wall w = k == 0 ? wall_out(cu - h, cv - h, cu + h, cv - h, 0, -1) : k == 1 ? wall_out(cu + h, cv - h, cu + h, cv + h, 1, 0) : k == 2 ? wall_out(cu + h, cv + h, cu - h, cv + h, 0, 1) : wall_out(cu - h, cv + h, cu - h, cv - h, -1, 0);
                 block(mb, w, 0.4, w.len - 0.4, J_DR0, J_DR1 - 0.5, -0.1, 0.0, scale(tc, 0.85), false);
             }
             box(mb, cu - h - 0.2, cu + h + 0.2, cv - h - 0.2, cv + h + 0.2, J_DRC - 0.5, J_DRC + 0.2, tcl, tcl);
-            box(mb, cu - h + 0.3, cu + h - 0.3, cv - h + 0.3, cv + h - 0.3, J_DRC + 0.2, J_DRC + 1.6, tc, tcl);
-            urn(mb, cu, cv, J_DRC + 1.6, 1.1, tcl);
+            box(mb, cu - h + 0.4, cu + h - 0.4, cv - h + 0.4, cv + h - 0.4, J_DRC + 0.2, J_DRC + 1.0, tc, tcl);
+            urn(mb, cu, cv, J_DRC + 1.0, 1.25, tcl);
         }
     }
     // ---- the dome: ribbed, a ring of little dormer windows (the 41st floor) at its foot, the oculus' ring and its cap on top ----
     {
-        const double r = JDR - 0.4, h = J_DTOP - J_DOME;
+        const double r = 7.3, h = J_DTOP - J_DOME;
+        disc(mb, 0, 0, JDR + 0.2, J_DOME, CLOSE ? 48 : 24, jc(J_TCL, 0.85), true);                  // the attic's top round the dome's foot
         dome(mb, 0, 0, r, J_DOME, h, CLOSE ? 32 : 16, CLOSE ? 7 : 3, jc(J_DOMEC), 1.3);
         if (CLOSE) for (int i = 0; i < 16; i++) {                                // the ribs
             const double a = 2 * PI * i / 16;
@@ -1234,7 +1238,7 @@ void j_tower(MeshBuilder& mb) {
 // The PURE OIL sign [ASSUMED: the old record's note only; no photograph of it found]: letters of 4 m on a steel frame on the main
 // block's roof behind the balustrade on Wacker Drive, facing the river, lit after dark (bulbs); their backs plain sheet metal.
 void j_sign(MeshBuilder& mb) {
-    const double v = -JV + 1.8, y0 = J_24, yl = 86.2, h = 4.0, L = 26.0;
+    const double v = -JV + 1.8, y0 = J_24, yl = 87.3, h = 4.0, L = 26.0;
     for (int i = 0; i <= 10; i++) {                                    // the frame: posts, rails, braces
         if (!CLOSE && i % 5) continue;
         const double u = -L / 2 + L * i / 10;
@@ -1243,8 +1247,8 @@ void j_sign(MeshBuilder& mb) {
     }
     for (int r = 0; r < 3; r++) { if (!CLOSE && r == 1) continue; const double y = yl - h / 2 - 0.2 + r * (h / 2 + 0.3); box(mb, -L / 2, L / 2, v + 0.27, v + 0.41, y - 0.08, y + 0.08, J_STEEL, J_STEEL); }
     const V3 o = P(0, v, yl);
-    text3(mb, o, E * -1.0, UP, S * -1.0, "PURE OIL", h, 0.42, 1.15, J_BULB);           // (read from the north: to one's right is west)
-    if (CLOSE) text3(mb, o + S * 0.12, E * -1.0, UP, S, "PURE OIL", h, 0.52, 1.15, J_SIGNBACK);
+    text3(mb, o, E * -1.0, UP, S * -1.0, "PURE OIL", h, 0.55, 1.15, J_BULB);           // (read from the north: to one's right is west)
+    if (CLOSE) text3(mb, o + S * 0.12, E * -1.0, UP, S, "PURE OIL", h, 0.65, 1.15, J_SIGNBACK);
 }
 // the Elgin clock on the Wabash Avenue corner at the third floor: a box with a dial to each street, TIME under each, a canopy and a
 // figure on it, a lantern of glass under it (the report's photograph)
