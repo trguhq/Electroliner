@@ -189,7 +189,7 @@ void punched(MeshBuilder& mb, const Wall& w, double s0, double s1, double y0, in
             if (cl.c[i] <= s0 || cl.c[i] >= s1) continue;
             for (int j = 0; j < n; j += 3) {
                 const int k = j + 2 < n ? j + 2 : n - 1;
-                rect(mb, w, cl.c[i] - hw, cl.c[i] + hw, y0 + j * fh + wy0, y0 + k * fh + wy1, d0 + 0.06, office(id, i, j, share));
+                rect(mb, w, cl.c[i] - hw, cl.c[i] + hw, y0 + j * fh + wy0, y0 + k * fh + wy1, d0 + 0.15, office(id, i, j, share));
             }
         }
         return;
@@ -233,7 +233,7 @@ void plain(MeshBuilder& mb, const Wall& w, double s0, double s1, double ya, doub
         for (int j = 0; j < n; j += step) {
             if (y0 + j * fh < ya - 0.01) continue;
             const int k = j + step - 1 < n ? j + step - 1 : n - 1;
-            rect(mb, w, cl.c[i] - hw, cl.c[i] + hw, y0 + j * fh + WY0, y0 + k * fh + WY1, 0.04, office(id, i, j, share));
+            rect(mb, w, cl.c[i] - hw, cl.c[i] + hw, y0 + j * fh + WY0, y0 + k * fh + WY1, CLOSE ? 0.04 : 0.15, office(id, i, j, share));
         }
     }
 }
@@ -386,7 +386,10 @@ void attic(MeshBuilder& mb, const Wall& w, double s0, double s1, Col c) {
     rect(mb, w, s0, s1, MC1, yc, d, c);
     face(mb, w.W(s0, yc, d), w.W(s1, yc, d), w.W(s1, AT1, d - 1.1), w.W(s0, AT1, d - 1.1), scale(c, 1.05), w.n + UP);
     if (!CLOSE) return;
-    for (double x = s0 + 1.05; x < s1 - 0.8; x += 2.1) opening(mb, w, x - 0.45, x + 0.45, MC1 + 1.6, MC1 + 2.8, 0.18, c, scale(c, 0.72), d);
+    for (double x = s0 + 1.05; x < s1 - 0.8; x += 2.1) {
+        rect(mb, w, x - 0.45, x + 0.45, MC1 + 1.6, MC1 + 2.8, d + 0.02, scale(c, 0.8));
+        rect(mb, w, x - 0.45, x + 0.45, MC1 + 2.65, MC1 + 2.8, d + 0.03, scale(c, 0.6));
+    }
     block(mb, w, s0, s1, yc - 0.6, yc - 0.3, d, d + 0.14, scale(c, 1.06), true);
 }
 
@@ -657,6 +660,13 @@ void straus(MeshBuilder& mb) {
         face(mb, P(TU0, a1, AT1), P(PU - 1.4, a1, AT1), P(PU - 2.4, am, AT1 + 1.2), P(TU0, am, AT1 + 1.2), scale(TAR, 1.2), UP + S * 0.5);
         tri(mb, P(PU - 1.4, a0, AT1), P(PU - 1.4, a1, AT1), P(PU - 2.4, am, AT1 + 1.2), scale(TAR, 1.25), E + UP);
         tri(mb, P(TU0, a0, AT1), P(TU0, a1, AT1), P(TU0, am, AT1 + 1.2), LIME, E * -1.0);
+    }
+    // a flagpole on each wing's attic, near its outer corner (the photographs of 1924 and 1928) [their use in 1950 ASSUMED]
+    for (int e = 0; e < 2; e++) {
+        const double pu = PU - 4.0, pv = e ? PV - 4.0 : -PV + 4.0, r = CLOSE ? 0.11 : 0.2;
+        box(mb, pu - 0.5, pu + 0.5, pv - 0.5, pv + 0.5, AT1, AT1 + 0.6, LIME_L, LIME_L);
+        box(mb, pu - r, pu + r, pv - r, pv + r, AT1 + 0.6, AT1 + 16.0, K(0.55, 0.55, 0.53), K(0.55, 0.55, 0.53));
+        if (CLOSE) box(mb, pu - 0.2, pu + 0.2, pv - 0.2, pv + 0.2, AT1 + 16.0, AT1 + 16.4, K(0.70, 0.60, 0.30), K(0.70, 0.60, 0.30));
     }
     // ---- the alley's wall and the wall over the Karpen Building: common brick, the limestone of the fronts turned round
     // their corners for a bay ----

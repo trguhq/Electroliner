@@ -1567,11 +1567,11 @@
     "from_m": 0,
     "to_m": 80.5,
     "ew_m": 52.8,
-    "ns_m": 48.26,
+    "ns_m": 47.6,
     "offset_east_m": 0,
     "offset_south_m": 0,
     "shape": "box",
-    "note": "the base: 21 storeys to the main cornice (264 ft) round the light court, the attic storey over it [estimated heights]"
+    "note": "the base: 21 storeys to the main cornice (264 ft) round the light court, the attic storey over it [estimated heights]; 47.6 m here, a little inside the outline's 48.3 m, so that the scene keeps the Karpen Building against its south wall (the outline's grid is turned 1.22 degrees)"
    },
    {
     "from_m": 80.5,
