@@ -3,7 +3,7 @@
 // data/skyline.json).
 #pragma once
 #include "gfx.h"
-enum { TIER_BOX, TIER_OCTAGON, TIER_CYLINDER, TIER_PYRAMID, TIER_SPIRE, TIER_DOME, TIER_BALLPARK, TIER_DEPOT, TIER_TERMINAL, TIER_GASHOLDER, TIER_WATERTOWER };     // ballpark: Wrigley Field, src/wrigley.cpp; depot: a North Shore Line station building, src/depot.cpp; terminal: its Milwaukee head house, the same; gasholder: src/gasholder.cpp
+enum { TIER_BOX, TIER_OCTAGON, TIER_CYLINDER, TIER_PYRAMID, TIER_SPIRE, TIER_DOME, TIER_BALLPARK, TIER_DEPOT, TIER_TERMINAL, TIER_GASHOLDER, TIER_WATERTOWER, TIER_CHURCH };     // ballpark: Wrigley Field, src/wrigley.cpp; depot: a North Shore Line station building, src/depot.cpp; terminal: its Milwaukee head house, the same; gasholder: src/gasholder.cpp
 struct SkyTier {
     float x, z;             // centre: metres east and south of the route's origin
     float y0, y1;           // above the ground
@@ -61,6 +61,39 @@ struct SkyWater { int building, style, legs, bottom, roof, lamp; float tankD, ta
 struct SkyChurch { int building; float belfry; int size; };
 extern const SkyChurch SKYLINE_CHURCH[];
 extern const int NSKYLINE_CHURCH;
+// A landmark church modelled in full (a tier of shape "church"; src/church.cpp, from data/churches.json): which way its front
+// faces (x east, z south); its style (Gothic, Romanesque, classical); its body: length and width, side walls' height, the roof's
+// rise, the nave's width (between the columns or arcades) and its clerestory over the aisles (0: one roof over all); a
+// half-polygon apse at the back (0: a flat end); a transept (its centre along the axis, span, depth); its towers (along and across
+// the axis from the body's centre, width, the square shaft's height, the open belfry in the shaft's top, an octagonal stage over it,
+// the top's height and kind); a dome over the crossing (along the axis, the drum's radius and height, the dome's height, the
+// lantern's); its front (the wall's height before the gable, the gable's, a rose window's radius and height, one at the back,
+// portals, the columns of a portico, its depth and the columns' height); the side windows (bays, width, height, sill, lights,
+// round or pointed); a low annex (u0, u1, v0, v1, height); clock faces; colours outside and in; the interior (a hall church with
+// two rows of columns, a basilica with arcades, one open room), its altar (Gothic, Baroque, a baldachin) and its glass
+enum { CH_GOTHIC, CH_ROMANESQUE, CH_CLASSICAL };
+enum { CH_SPIRE, CH_ONION, CH_PYRAMID, CH_CROWN, CH_CAP, CH_TILE, CH_CUPOLA };
+enum { CH_HALL, CH_BASILICA, CH_OPEN };
+struct SkyChurchModel {
+    int building; float fx, fz; int style;
+    float L, W, eave, rise, naveW, clere;
+    float apseR, apseH;
+    float trU, trSpan, trD;
+    int ntw; float tu[2], tv[2]; float tw, tH, bel, oct, topH; int topKind;
+    float domeU, domeR, drumH, domeH, lantH;
+    float facH, gable, roseR, roseY, rearR, rearY; int portals, portico; float porD, colH;
+    int bays; float winW, winH, sill; int lights, round;
+    float annex[5];
+    int clock;
+    u8 wall[3], trim[3], roof[3], top[3], inWall[3], ceil[3], floor[3];
+    int interior, altar, glass;
+};
+extern const SkyChurchModel SKYLINE_CHMODEL[];
+extern const int NSKYLINE_CHMODEL;
+const SkyChurchModel* skyline_church_model(int building);    // null if it is not modelled in full
+// src/church.cpp: c the body's centre on its ground; foot how far its footings go down; `in` (close to only): the inside, seen
+// through the windows (stained glass, drawn blended); without it the glass is opaque, and after dark lit from within
+void church_model(MeshBuilder& mb, const SkyTier& t, const SkyChurchModel& s, V3 c, bool close, double foot, MeshBuilder* in = nullptr);
 extern const SkyWater SKYLINE_WATER[];
 extern const int NSKYLINE_WATER;
 const SkyWater* skyline_water(int building);                 // null if it is not a water tower

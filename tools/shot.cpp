@@ -987,6 +987,14 @@ int main(int argc, char** argv) {
         }
         return 0;
     }
+    if (getenv("CHURCHTRIS")) {  /* the triangles of each modelled church: far off, close to, and close to with its inside */
+        for (int i = 0; i < NSKYLINE_CHMODEL; i++) {
+            const int b = SKYLINE_CHMODEL[i].building; const V3 at = skyline_position(b);
+            Mesh far = skyline_build(at, false, b), nearM = skyline_build(at, true, b), in, see = skyline_build(at, true, b, 0, V3{0, 0, 0}, &in);
+            printf("%-4d far %6d  near %6d  see %6d (glass %5d)  inside %6d\n", b, (far.nOpaque + far.nBlend) / 3, (nearM.nOpaque + nearM.nBlend) / 3, (see.nOpaque + see.nBlend) / 3, see.nBlend / 3, (in.nOpaque + in.nBlend) / 3);
+        }
+        return 0;
+    }
     if (getenv("SPOTW")) {       /* views placed in the world: "name,x,z,h,lookX,lookZ,lookH;..." (heights over the ground there) */
         const char* q = getenv("SPOTW");
         while (*q) {

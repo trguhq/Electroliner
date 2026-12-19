@@ -110,7 +110,7 @@ void gfx_draw(int mesh, const float* xf, int first, int count, int flags) {
         o.z = xf[2] * v.p[0] + xf[6] * v.p[1] + xf[10] * v.p[2] + xf[14];
         o.d = sqrtf(o.x * o.x + o.y * o.y + o.z * o.z);
         float L[3] = {1, 1, 1};
-        float nl2 = v.n[0] * v.n[0] + v.n[1] * v.n[1] + v.n[2] * v.n[2]; bool surf = nl2 > 2.25f; float ninv = surf ? 0.5f : 1.0f;      // a normal of length 2: a surface a lamp lights, not a lamp (gfx.h)
+        float nl2 = v.n[0] * v.n[0] + v.n[1] * v.n[1] + v.n[2] * v.n[2]; bool glass = nl2 > 6.25f, surf = nl2 > 2.25f && !glass; float ninv = glass ? 1 / 3.0f : surf ? 0.5f : 1.0f;      // a normal of length 2: a surface a lamp lights, not a lamp; of length 3: stained glass (gfx.h)
         bool lamp = !(flags & (DRAW_SKY | DRAW_GLOW | DRAW_BLEND)) && (v.c[3] / 255.f + 0.002f < env[ENV_LIT] || v.c[3] == LAMP_ALWAYS);
         if (lamp) { L[0] = 1; L[1] = surf ? 0.86f : 0.82f; L[2] = surf ? 0.62f : 0.55f; }
         else if (!(flags & (DRAW_SKY | DRAW_GLOW))) {
@@ -126,6 +126,11 @@ void gfx_draw(int mesh, const float* xf, int first, int count, int flags) {
         if ((flags & DRAW_DIM) && !lamp) { L[0] *= 0.82f; L[1] *= 0.82f; L[2] *= 0.82f; }
         if ((flags & DRAW_SHADE) && !lamp) { float k = 0.42f + 0.58f * (env[ENV_LIT] * 4 > 1 ? 1 : env[ENV_LIT] * 4); L[0] *= k; L[1] *= k; L[2] *= k; }
         o.r = cr * L[0]; o.g = cg * L[1]; o.b = cb * L[2]; o.a = v.c[3] / 255.f;
+        if (glass && !(flags & (DRAW_SKY | DRAW_GLOW))) {      // stained glass: after dark lit from within, glowing in its own colours
+            float on = (env[ENV_LIT] - 0.10f) * 2.5f; on = on < 0 ? 0 : on > 1 ? 1 : on;
+            o.r = o.r * (1 - on) + (cr * 2.9f + 0.03f) * on; o.g = o.g * (1 - on) + (cg * 2.9f + 0.025f) * on; o.b = o.b * (1 - on) + (cb * 2.9f + 0.012f) * on;
+            o.a *= 1 - 0.34f * on; o.d *= 1 - 0.55f * on;
+        }
     }
     const float nearZ = env[14] / (env[10] - 1) * 1.01f;      // the projection's own near plane
     for (int i = first; i + 2 < first + count; i += 3) {

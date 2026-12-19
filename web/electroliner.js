@@ -21,12 +21,12 @@ const VQ = '?v=' + (new URL(document.currentScript.src).searchParams.get('v') ||
   // Per-vertex lighting (hemisphere ambient plus sun), per-pixel fog. No textures.
   const VS = `#version 300 es
     layout(location=0) in vec3 aPos; layout(location=1) in vec3 aNormal; layout(location=2) in vec4 aColor;
-    uniform mat4 uMV, uProj; uniform vec3 uSun, uUp, uSunCol, uSkyAmb, uGndAmb; uniform float uUnlit, uLit, uIndoor, uDim;
+    uniform mat4 uMV, uProj; uniform vec3 uSun, uUp, uSunCol, uSkyAmb, uGndAmb; uniform float uUnlit, uLit, uIndoor, uDim, uNight;
     out vec4 vColor; out vec3 vView; out float vLamp;
     void main() {
       vec4 v = uMV * vec4(aPos, 1.0);
       // a normal of length 2 marks a surface that a lamp lights (a room's wall or floor), not a lamp: see below
-      float nlen = length(aNormal); vec3 nrm = aNormal / max(nlen, 0.0001); bool surf = nlen > 1.5;
+      float nlen = length(aNormal); vec3 nrm = aNormal / max(nlen, 0.0001); bool glass = nlen > 2.5, surf = nlen > 1.5 && !glass;
       vec3 light = mix(uGndAmb, uSkyAmb, 0.5 + 0.5 * dot(nrm, uUp)) + uSunCol * max(dot(nrm, uSun), 0.0);
       // in opaque geometry alpha is a lamp's threshold: the vertex glows once uLit passes it (1/255: always)
       light = mix(light, max(light, vec3(0.60, 0.52, 0.40)), uIndoor);     // indoors after dark: the car's own lamps
@@ -42,6 +42,8 @@ const VQ = '?v=' + (new URL(document.currentScript.src).searchParams.get('v') ||
       if (surf) glow = (aColor.rgb * 1.25 + 0.10) * vec3(1.0, 0.86, 0.62);
       vColor = vec4(mix(lit, glow, lamp), aColor.a);
       vLamp = surf ? 0.0 : lamp;
+      // stained glass (a normal of length 3): dark and jewel-coloured by day; after dark lit from within, glowing in its own colours
+      if (glass) { float on = clamp((uNight - 0.10) * 2.5, 0.0, 1.0); vColor = vec4(mix(lit, aColor.rgb * 2.9 + vec3(0.03, 0.025, 0.012), on), aColor.a * (1.0 - 0.34 * on)); vLamp = on; }
       vView = v.xyz;
       gl_Position = uProj * v;
     }`;
@@ -66,7 +68,7 @@ const VQ = '?v=' + (new URL(document.currentScript.src).searchParams.get('v') ||
   if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) return fail(gl.getProgramInfoLog(prog));
   gl.useProgram(prog);
   const U = {};
-  for (const n of ['uMV', 'uProj', 'uSun', 'uUp', 'uSunCol', 'uSkyAmb', 'uGndAmb', 'uFogCol', 'uFogK', 'uUnlit', 'uLit', 'uFade', 'uHaze', 'uIndoor', 'uDim']) U[n] = gl.getUniformLocation(prog, n);
+  for (const n of ['uMV', 'uProj', 'uSun', 'uUp', 'uSunCol', 'uSkyAmb', 'uGndAmb', 'uFogCol', 'uFogK', 'uUnlit', 'uLit', 'uFade', 'uHaze', 'uIndoor', 'uDim', 'uNight']) U[n] = gl.getUniformLocation(prog, n);
 
   let memory, f32, u8;
   const views = () => { if (!f32 || f32.buffer !== memory.buffer) { f32 = new Float32Array(memory.buffer); u8 = new Uint8Array(memory.buffer); } };
@@ -115,7 +117,7 @@ const VQ = '?v=' + (new URL(document.currentScript.src).searchParams.get('v') ||
       const blend = flags & 1, sky = flags & 2;
       gl.uniformMatrix4fv(U.uMV, false, x.subarray(0, 16));
       gl.uniform3fv(U.uSun, x.subarray(16, 19)); gl.uniform3fv(U.uUp, x.subarray(19, 22));
-      gl.uniform1f(U.uUnlit, flags & 6 ? 1 : 0); gl.uniform1f(U.uLit, flags & 7 ? 0 : lit); gl.uniform1f(U.uFade, (flags & 13) === 5 ? 1 : 0); gl.uniform1f(U.uHaze, flags & 16 ? 0.28 : 1); gl.uniform1f(U.uIndoor, (flags & 32) && lit > 0.002 ? 1 : 0); gl.uniform1f(U.uDim, flags & 64 ? 0.82 : flags & 128 ? 0.42 + 0.58 * Math.min(1, lit * 4) : 1);
+      gl.uniform1f(U.uUnlit, flags & 6 ? 1 : 0); gl.uniform1f(U.uLit, flags & 7 ? 0 : lit); gl.uniform1f(U.uNight, flags & 6 ? 0 : lit); gl.uniform1f(U.uFade, (flags & 13) === 5 ? 1 : 0); gl.uniform1f(U.uHaze, flags & 16 ? 0.28 : 1); gl.uniform1f(U.uIndoor, (flags & 32) && lit > 0.002 ? 1 : 0); gl.uniform1f(U.uDim, flags & 64 ? 0.82 : flags & 128 ? 0.42 + 0.58 * Math.min(1, lit * 4) : 1);
       if (sky || (flags & 256)) gl.disable(gl.DEPTH_TEST); else gl.enable(gl.DEPTH_TEST);      // 256: drawn over everything (the name boards)
       gl.depthMask(!blend && !sky);
       // lamplight lies clear of the ground and needs no bias, which let it show through a hill crest
