@@ -41,7 +41,7 @@ extern const Placard PLACARDS[] = {
   {"Montgomery Ward & Co. Mail Order", 2408.2f, 13491.7f, 35.0f},
   {"Montgomery Ward & Co.", 2467.8f, 13768.3f, 69.0f},
   {"Moody Bible Institute", 3348.3f, 13586.2f, 52.0f},
-  {"Marshall Field Garden Apartments", 2848.8f, 12413.2f, 17.0f},
+  {"Marshall Field Garden Apartments", 2875.0f, 12371.9f, 18.5f},
   {"St. Michael's Church", 2713.0f, 11914.5f, 88.0f},
   {"The Moody Memorial Church", 3388.9f, 11957.8f, 27.0f},
   {"St. Vincent de Paul Church", 1621.4f, 10824.9f, 42.7f},

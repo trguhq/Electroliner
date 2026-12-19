@@ -4088,3 +4088,94 @@ chimneys and the windows two storeys to a pane).
   is to be cleared; the next main-line scene build (`tools/build_scene.py`) gives the old ground south of Scott Street back to
   the scene. Scott Street between Sedgwick Street and the 'L' is not among the scene's streets (it is a private drive today),
   so the plant's south front faces open ground.
+
+## The Marshall Field Garden Apartments (not yet published)
+
+The Marshall Field Garden Apartments (1928-29), 150 m west of the 'L' south of Sedgwick station, were a stack of four boxes. They
+are now modelled as they stood in June 1950 by `src/field_gardens.cpp`: the record's `model` block (`kind` `field_gardens`,
+`plan_m` 80.7 x 285.4, `grid_deg` 1.49) makes it one tier of shape `model` (`MODEL_FIELD_GARDENS`). Triangles: 60,400 close, 2,560
+far. Built by the Marshall Field Estate as housing of moderate rent (628 flats); Andrew J. Thomas, architect, with Graham, Anderson,
+Probst & White as consulting architects (the nomination; Thomas's name alone is the usual attribution). The Town and Garden
+Apartments from 1942.
+
+- **Sources.**
+  - The National Register nomination (1991, archive.org), its text and photographs (by Susan Benjamin, May 1991: the Sedgwick
+    shop fronts, Hudson Avenue, the central playground, an eagle on a court's parapet, a garden doorway, a Hudson court).
+  - The Architectural Forum, September 1930 (J. T. Boyd, "Opportunity in the Garden Apartment", p. 356; usmodernist.org): the
+    architect's general plan with its key of four- and five-storey parts, the plans of the typical and the end buildings, and a
+    photograph of the garden in 1930.
+  - Photographs of 2013-14 and a postcard of about 1940 (Wikimedia Commons).
+  - The OSM outlines (ways 210679566, 210679587, 210679588, 210684425, 210684500, 210684570, 210684668, 240270181).
+  - Today's air photographs (the roofs' four-storey corners and the light courts), the 1938-39 air photograph, and the map's ground.
+- **The plan.**
+  - From the nomination: "The eight buildings facing Sedgwick and Hudson are 'H' shaped and are four and five story walk-ups ...
+    Each measures 180' by 102' ... All have five stories of apartment units with the four-story section of each building topped
+    by a roof garden, creating four such gardens per building. The two end buildings measure 64 x 262' ... and have three
+    courtyards facing the street. The central courtyard is identical in shape and number of bays to the exterior entrance
+    courtyards of the other buildings. The flanking courtyards are only four bays wide, narrower and more shallow."
+  - The Forum's key puts the four-storey parts at each H building's four outer corners, beside its light courts.
+  - The outlines' sizes are OSM's. OSM has two light courts filled and one passage closed (the first Sedgwick building joined
+    to the north end building); the 1930 plan and today's air photographs show them open, and the model follows those.
+  - The frame turns with the street grid: 1.49 degrees, fitted to the outlines' long edges.
+  - Each H building is two wings across the block (31 x 20 m) joined by a range along it. A court opens to the street and
+    another to the garden, each 15.8 m wide at its mouth and 21.4 m behind. A light court 10.2 x 10.4 m is in each wing's outer
+    side, shared across the 5.2 m passage with the next building.
+- **The look**, as the nomination gives it:
+  - "red tapestry brick masonry walls"; "Rows of projecting headers form bands below the first floor sill line"; "A molded band
+    of headers and stretchers also forms a band at the fourth story lintel"; "sills formed by a single row of headers".
+  - "All of the roofs are flat with roof ornament projecting from terra-cotta-capped brick parapets. ... the figure of a horse
+    surrounded by a circular band is set in the center of sand-colored molded concrete panels projecting above the roof line
+    ... In the center of each entrance courtyard, the design of an eagle ... projects above the roof line."
+  - "The central courtyard entrance to each building is surrounded by limestone moldings with a capital in the shape of an
+    abstracted bird topping a 3/4 rounded pilaster on each side of the door. Stone in a twisted cord pattern forms the arch.
+    The side courtyard entrances are formed by an arch of stretchers capped by a semi-circular hoodmold." From the garden:
+    "bricks radiate out from the arched opening to a rectangular hoodmold reminiscent of a Tudor arch."
+  - "Twenty storefronts or offices open onto this street" (Sedgwick): two on each wing's end there and on each end building's
+    end.
+  - "the sunken central playground, which is accessed by brick and wrought iron arched gates. On the west side of the
+    playground is a brick arcade."
+  - The parapets' zig-zags of lighter brick and the stepped parapet about each horse panel are from the photographs of 2013-14.
+  - No fence: it was added in the late 1960s.
+- **The garden** follows the Forum's photograph of 1930: the central walk between clipped hedges, lawns to the buildings, shrubs
+  along their walls, trees along the walk. The H buildings' courts and light courts are lawn, with walks to the doors. The
+  street courts have raised beds, and on Hudson Avenue low walls of pierced brick ("Some of the exterior entrance courts have
+  low brick walls with brickwork in a pierced geometric pattern").
+- **Close to**:
+  - Windows are cut through the walls (glass set back behind reveals, a header sill, a meeting rail) on the fronts seen from
+    the streets and along the garden: the street fronts, the H buildings' street courts, the wings' and end buildings' fronts
+    on the garden.
+  - In the garden courts, the end buildings' side courts, the light courts and passages, and over the corners' roofs, the panes
+    lie on the wall; the doorways are still cut through.
+- **Far off**: the masses, and a strip of glass to each storey of the larger fronts.
+- **After dark**: the flats light one by one as the scene's flats do. The stair halls, the doorways' fanlights and the shops
+  light early, and the courts' middle doorways have a lantern each side.
+- **The landmark's point** is no longer the blocks' middle. The map's ground has a hollow 1.2 m deep over the sunken
+  playground, and the block, stood on its middle, was sunk with it. The point is now level ground 27 m east and 45 m north of
+  the middle (41.908272, -87.638784); the model is drawn about the middle from there (`OU`, `OV` in the code). The name board
+  stands over that point, 50 m from the middle, at 18.5 m.
+- **The record's ground tiers** are now four: the two ranges of H buildings and the two end buildings, each as large as its
+  outline turned with the grid. They still clear today's eight outlines from the scene. No other scene building stands in the
+  block, so the scene needs nothing more cleared.
+- **ESTIMATED.**
+  - Heights from the photographs' proportions:
+    - storeys 3.0 m, the first floor 0.9 m up;
+    - the roofs 15.9 m (12.9 m at the corners), the parapets 17.0 m (13.9 m), the horse panels to 18.45 m;
+    - the shop storey to 3.9 m, the band over it 3.95-4.25 m, the moulded band 12.45-12.9 m.
+  - The windows 1.1 x 1.7 m, and their bays (six across a wing's end, eight across a court's back, as the nomination counts
+    them; elsewhere from the photographs).
+  - The courts' steps and porches' sizes from the outlines. The colours from the photographs of 2013-14.
+  - The playground: 18 x 42 m and 0.4 m deep (the floor no lower than the map's ground in its hollow allows). It is placed at
+    v = -24 to +18 m, between the 1929 plan (centred on the old Schiller Street line, +-22 m) and the hollow, which lies about
+    5 m north.
+- **ASSUMED.**
+  - The eagles in the street courts only, not those to the garden.
+  - The garden courts' doorways all in the radiating style.
+  - A doorway in the middle of each end building's garden front (the 1930 photograph shows one at the walk's end).
+  - Stair bulkheads on the roofs.
+  - Planters on the roof gardens.
+  - The arcade's form: three round arches over the passage from Hudson Avenue, with a flat roof.
+  - The swings, slide and sand box.
+  - The shops' signs and awnings.
+  - Cream sashes.
+  - The pierced walls on the Hudson courts only.
+  - The trees: some 45, 11-14.5 m tall after twenty years, in leaf whatever the date (the landmark is built once).
