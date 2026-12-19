@@ -3102,3 +3102,8 @@ its masses beyond (triangles close and far: the Aragon 28,800 and 60, the bank 2
   lawn. Still in the scene and probably later than 1950 (no year in their records; kept for a roof on the 1938 photograph,
   or with no reason given): the twelve-storey Mertz Hall north of the gymnasium and the five-storey Quinlan Life Sciences
   Center beside Mundelein, worth a look when the scene is made again.
+- **Two later buildings left out.** Loyola's Mertz Hall (a residence hall of 1968) and its Quinlan Life Sciences Center (2012)
+  carry no assessor's year (a university's own buildings are not on the roll); the first was taken for a roof on the 1938
+  photograph and the second for the built-up district, so both stood in the scene. They are now left out by name
+  (`BUILDINGS_NOT_IN_1950` in tools/build_scene.py). The scene is rebuilt for the new landmarks' grounds, so every tree's
+  variant and the parks' trees are shuffled again.
