@@ -64,7 +64,7 @@ void sound_update(Sim& S, V3 ear, V3 right, V3 up, double dt) {
     const V3 back = cross(right, up);
     for (int i = 0; i < SND_FLOATS; i++) o[i] = 0;
     double v = m_abs(t.v), len = S.ctaCars ? S.ctaCars * (CTA_CAR_L + CTA_CAR_GAP) : S.coachCars ? S.coachCars * (NSL_CAR_L + NSL_CAR_GAP) : TRAIN_LENGTH;
-    bool inside = S.camera == CAM_CAB || S.camera == CAM_COACH || S.camera == CAM_LOUNGE;
+    bool inside = !S.freeCam && (S.camera == CAM_CAB || S.camera == CAM_COACH || S.camera == CAM_LOUNGE);
     // the player's train: heard from its nearest part
     double od = 1e9; V3 op = ear;
     for (int k = 0; k <= 4; k++) { Frame f = route_frame(rd, t.s - t.dir * len * k / 4.0); V3 q = f.p + V3{0, 1.5, 0}; double d = length(q - ear); if (d < od) { od = d; op = q; } }
@@ -78,6 +78,7 @@ void sound_update(Sim& S, V3 ear, V3 right, V3 up, double dt) {
     o[SND_INSIDE] = inside ? 1 : 0; o[SND_HORN] = S.keyHorn ? 1 : 0; o[SND_BELL] = S.bell && !S.ctaCars ? 1 : 0;
     o[SND_KIND] = S.ctaCars ? 2 : S.coachCars ? 1 : 0;
     o[SND_OWN_DIST] = (float)(inside ? 0 : od);
+    if (S.freeCam) { o[SND_SPEED] = o[SND_POWER] = o[SND_BRAKE] = o[SND_HORN] = o[SND_BELL] = 0; o[SND_OWN_DIST] = 1e6f; }      // (the free camera: no train of the player's to hear)
     if (!inside && od >= 1) { double b[3]; bearing(op, ear, right, up, back, b); o[SND_OWN_PAN] = (float)b[0]; o[SND_OWN_UP] = (float)b[1]; o[SND_OWN_BACK] = (float)b[2]; }      // (inside: heard all round)
     o[SND_STREET] = mid > ROUTE_STREET0 - 10 || world_track_paved(mid) ? 1.0f : 0.0f;
     o[SND_BRIDGE] = (float)bridge; o[SND_CURVE] = (float)m_clamp((220.0 - radius) / 160.0, 0.0, 1.0);

@@ -730,7 +730,9 @@ static void build_block_signals() {
 }
 static double train_len();
 // what the CTA's trains need to know of the player's: which of the route's tracks it is on, and where
+static const double FREE_PARK_S = -60000;     // where the player's train stands while the free camera is out (sim_free_camera)
 static void cta_tell_player() {
+    if (g->freeCam) { cta_player(g->cta, 0, FREE_PARK_S, 1, 0, 0, g->freeEye); return; }      // (no train in their way; the eye, for where they may come on unseen)
     const Train& t = g->train; const RouteData& rd = *g->world.route;
     Frame f; bool alt = t.dir < 0 && route_alt_frame(rd, t.s, f);
     if (!alt) { f = route_frame(rd, t.s); if (t.dir < 0) f.p = f.p + f.r * route_southbound(rd, t.s); }
@@ -1396,6 +1398,9 @@ void sim_configure(int from, int to, int year, int dayOfYear, double clockSecond
     station_marks(mark);
     t.s = mark[from]; t.v = 0; t.lever = -1; t.emergency = false;
     g->stoppedAt = from + 1; g->stopsMade = 0; g->wasMoving = false;
+    // the free camera: the player has no train. It stands far beyond the south end, out of sight and hearing and in no
+    // one's way, and the world is loaded about the camera instead
+    if (g->freeCam) { t.s = FREE_PARK_S; t.lever = 0; g->stoppedAt = 0; }
     memset((void*)g->crossings, 0, sizeof(g->crossings));
     g->world.dir = t.dir;
     Season se = season_of(dayOfYear);
@@ -1409,7 +1414,7 @@ void sim_configure(int from, int to, int year, int dayOfYear, double clockSecond
     }
     if (g->sky.id) mesh_free(g->sky);
     light_update();
-    world_update(g->world, t.s, 0);
+    world_update(g->world, g->freeCam ? g->freeS : t.s, 0);
     cta_tell_player();
     cta_reset(g->cta, *g->world.route, clockSeconds, weekday_of(year, dayOfYear), g->ctaOn);
     // (the North Shore's own timetable trains: on a line of its own, its timetable runs them as far as Howard, where the
@@ -1591,7 +1596,66 @@ static bool change_ends(bool walked) {
     world_update(g->world, t.s, 0);
     return true;
 }
+// ---- the free camera ----
+// The view starts FREE_START_H over the track FREE_START_BACK short of the station chosen, looking along the line the way it
+// runs north, a little down, with the station's name board ahead (a board nearer than 8 m is not drawn); W A S D move it level, the way the view looks (turned by the free look), Q and E down and up, Shift four times as
+// fast. Its pace grows with its height: a walk at the ground, a light aircraft's high up. It stays above the ground and the
+// lake, below 2,500 m, and within FREE_REACH of the line, where the scenery is.
+static const double FREE_START_H = 10, FREE_START_BACK = 45, FREE_REACH = 6000;
+void sim_free_camera(double s, int year, int dayOfYear, double clockSeconds, double dstHours) {
+    const RouteData& rd = *g->world.route;
+    g->freeCam = true; g->ctaCars = g->coachCars = 0; g->turn = 0;
+    g->freeS = g->freeS0 = m_clamp(s, 0, route_length(rd));
+    sim_configure(0, 1, year, dayOfYear, clockSeconds, dstHours);
+    // the station as the scene has it (the page's maps can put it a platform's length away: Kenosha 119 m on), and its name
+    // board 12 m beyond that, FREE_START_BACK ahead of the eye (sim_draw's placards)
+    const SceneData& sc = *g->world.scene; double best = 300, at = g->freeS;
+    for (int i = 0; i < sc.nstations; i++) { const double d = m_abs(sc.stations[i].s - g->freeS); if (d < best) { best = d; at = sc.stations[i].s; } }
+    Frame f = route_frame(rd, m_max(0.0, at + 12 - FREE_START_BACK));
+    V3 h = {f.t.x, 0, f.t.z}; const double hl = length(h);
+    g->freeFwd = hl > 1e-6 ? h * (1 / hl) : V3{0, 0, -1};
+    g->freeEye = f.p + V3{0, FREE_START_H, 0}; g->freePitch = -0.10; g->freeVel = V3{0, 0, 0};
+    for (bool& k : g->camKey) k = false;
+    g->camera = CAM_CAB; g->lookYaw = g->lookPitch = 0;
+}
+void sim_free_camera_off() { g->freeCam = false; for (bool& k : g->camKey) k = false; }
+static V3 free_heading() {           // the level direction the view looks (the free look's turn applied as sim_draw applies it)
+    const double c = m_cos(g->lookYaw), sn = m_sin(g->lookYaw); const V3 f = g->freeFwd;
+    return V3{f.x * c - f.z * sn, 0, f.x * sn + f.z * c};
+}
+static void free_cam_step(double dt) {
+    const RouteData& rd = *g->world.route;
+    const V3 h = free_heading(), r = {-h.z, 0, h.x};
+    const bool* k = g->camKey;
+    auto on = [](bool b) { return b ? 1.0 : 0.0; };
+    const double above = g->freeEye.y - m_max(world_ground(rd, g->freeEye.x, g->freeEye.z), LAKE_SURFACE);
+    const double speed = m_clamp(6 + above * 0.4, 6, 120) * (k[6] ? 4 : 1);
+    V3 want = (h * (on(k[0]) - on(k[1])) + r * (on(k[3]) - on(k[2]))) * speed + V3{0, (on(k[4]) - on(k[5])) * speed * 0.7, 0};
+    g->freeVel = g->freeVel + (want - g->freeVel) * m_min(1.0, dt * 8);       // (about an eighth of a second to come up to speed, or to stop)
+    V3 e = g->freeEye + g->freeVel * dt;
+    double s, lat; route_locate(rd, e.x, e.z, s, lat);
+    s = m_clamp(s, 0, route_length(rd));
+    if (m_abs(lat) > FREE_REACH) {                                            // back towards the line
+        Frame f = route_frame(rd, s); V3 d = {e.x - f.p.x, 0, e.z - f.p.z}; const double dl = length(d);
+        if (dl > 1e-6) { e.x = f.p.x + d.x / dl * FREE_REACH; e.z = f.p.z + d.z / dl * FREE_REACH; }
+    }
+    const double floor = m_max(world_ground(rd, e.x, e.z), LAKE_SURFACE) + 1.7;
+    if (e.y < floor) { e.y = floor; if (g->freeVel.y < 0) g->freeVel.y = 0; }
+    if (e.y > floor + 2500) e.y = floor + 2500;
+    g->freeEye = e; g->freeS = s;
+    g->world.dir = dot(h, route_frame(rd, s).t) >= 0 ? 1 : -1;               // (more of the line loaded the way it looks)
+}
+
 void sim_key(int key, int down) {
+    if (g->freeCam) {                   // the free camera has no train to drive: its own keys, the reset, and the buildings' switches
+        if (key >= KEY_CAM_FWD && key <= KEY_CAM_FAST) g->camKey[key - KEY_CAM_FWD] = down != 0;
+        if (!down) return;
+        if (key == KEY_RESET) sim_free_camera(g->freeS0, g->year, g->dayOfYear, g->clock, g->dstHours);
+        if (key == KEY_CONFIDENCE) { g->world.showConfidence = !g->world.showConfidence; world_reload(g->world); }
+        if (key == KEY_UNDATED) { g->world.hideUndated = !g->world.hideUndated; world_reload(g->world); }
+        if (key == KEY_RECONSTRUCTED) sim_hide_sources(g->world.hideSrc ^ SRC_INVENTED);
+        return;
+    }
     if (key == KEY_POWER) g->keyPower = down != 0;
     if (key == KEY_BRAKE) g->keyBrake = down != 0;
     if (key == KEY_HORN) g->keyHorn = down != 0;
@@ -1608,7 +1672,8 @@ void sim_key(int key, int down) {
 
 void sim_step(double dt) {
     Train& t = g->train;
-    if (g->turn) turn_step(dt);                         // (the computer has the train: Roosevelt Road's centre track)
+    if (g->freeCam) free_cam_step(dt);                  // (no train of the player's: the camera goes where it is sent)
+    else if (g->turn) turn_step(dt);                    // (the computer has the train: Roosevelt Road's centre track)
     else {
         // (0.2.15) A dead band between power and brake: the handle's travel is the lever's and LEVER_DEAD more each side of
         // off, so that coming back from power it rests at off for a third of a second of the key before the brake comes on
@@ -1622,7 +1687,7 @@ void sim_step(double dt) {
     const RouteData& rd = *g->world.route;
     double before = t.s;
     train_use(g->ctaCars ? TRAIN_CTA : g->coachCars ? TRAIN_COACHES : TRAIN_ELECTROLINER, g->ctaCars ? g->ctaCars : g->coachCars, g->fieldShunts);
-    for (double left = dt; left > 1e-9;) {              // fixed small steps keep the physics stable
+    for (double left = g->freeCam ? 0 : dt; left > 1e-9;) {              // fixed small steps keep the physics stable
         double h = left > 1.0 / 120 ? 1.0 / 120 : left;
         train_step(t, rd, h);
         left -= h;
@@ -1653,21 +1718,21 @@ void sim_step(double dt) {
         };
         add(t.s, t.dir, t.v, train_len());
         for (int k = 0; k < NSL_MAX_TRAINS; k++) { double f, v, l; int d; if (nsl_train(g->nsl, k, f, d, v, l)) add(f, d, v, l); }
-        traffic_step(*g->traffic, g->crossings, spans, ns, g->clock, t.s, dt);
+        traffic_step(*g->traffic, g->crossings, spans, ns, g->clock, g->freeCam ? g->freeS : t.s, dt);
     }
     cta_tell_player();
     cta_step(g->cta, rd, g->clock, weekday_of(g->year, g->dayOfYear), dt);
     nsl_player(g->nsl, t.s, t.dir, train_len(), m_abs(t.v), !g->coachCars && !g->ctaCars);
     nsl_step(g->nsl, rd, g->clock, weekday_of(g->year, g->dayOfYear), g->dstHours > 0);
     { Frame pf = train_frame(t, rd, 0), pb = train_frame(t, rd, train_len()); g->branches.on = g->nsl.on; branch_step(g->branches, g->clock, weekday_of(g->year, g->dayOfYear), g->dstHours > 0, pf.p, pb.p); }
-    world_update(g->world, t.s, 1);
+    world_update(g->world, g->freeCam ? g->freeS : t.s, 1);
     float* H = g->hud;
-    H[HUD_SPEED] = (float)t.v; H[HUD_S] = (float)t.s; H[HUD_LENGTH] = (float)route_length(rd);
+    H[HUD_SPEED] = (float)(g->freeCam ? 0 : t.v); H[HUD_S] = (float)(g->freeCam ? g->freeS : t.s); H[HUD_LENGTH] = (float)route_length(rd);
     H[HUD_GRADE] = (float)t.grade; H[HUD_LEVER] = (float)t.lever; H[HUD_ACCEL] = (float)t.accel;
     H[HUD_SECTIONS] = (float)g->world.loadedCount; H[HUD_CAMERA] = (float)g->camera;
     H[HUD_EMERGENCY] = t.emergency ? 1 : 0; H[HUD_TURN] = (float)g->turn;
     g->limitClock -= dt;
-    if (g->limitClock <= 0) {
+    if (g->limitClock <= 0 && !g->freeCam) {
         double now, next, dist; speed_limits(rd, t, train_len(), now, next, dist);
         H[HUD_LIMIT] = (float)(now > 1e8 ? 0 : now); H[HUD_LIMIT_NEXT] = (float)next; H[HUD_LIMIT_DIST] = (float)dist; g->limitClock = 0.2;
     }
@@ -1812,10 +1877,12 @@ static void stop_areas_draw(const View& v) {
 void sim_draw(int w, int h) {
     const RouteData& rd = *g->world.route;
     const Train& t = g->train;
+    const double fs = g->freeCam ? g->freeS : t.s;      // where things are drawn about: the train's front, or the free camera's place on the line
     // camera
     V3 eye, look;
     auto A = [&](double ahead) { return train_frame(t, rd, -ahead); };            // the track `ahead` metres in front of the train
-    if (g->camWorld) { eye = g->camEye; look = g->camLook; }
+    if (g->freeCam) { eye = g->freeEye; const double cp = m_cos(g->freePitch); look = eye + V3{g->freeFwd.x * cp, m_sin(g->freePitch), g->freeFwd.z * cp} * 100.0; }
+    else if (g->camWorld) { eye = g->camEye; look = g->camLook; }
     else if (g->camCustom) {
         Frame f = A(-g->camS);
         eye = f.p + f.r * g->camR + V3{0, g->camH, 0};
@@ -1886,8 +1953,8 @@ void sim_draw(int w, int h) {
 
     float env[ENV_FLOATS];
     memset(env, 0, sizeof(env));
-    bool inside = !g->camCustom && (g->camera == CAM_CAB || g->camera == CAM_COACH || g->camera == CAM_LOUNGE);
-    double fovy = (g->fovTool > 0 ? g->fovTool : inside && g->camera != CAM_CAB ? 68 : 55) * PI / 180, nearZ = inside ? 1.6 : 2.0, farZ = 16000, fl = 1 / m_tan(fovy / 2);
+    bool inside = !g->camCustom && !g->freeCam && (g->camera == CAM_CAB || g->camera == CAM_COACH || g->camera == CAM_LOUNGE);
+    double fovy = (g->fovTool > 0 ? g->fovTool : inside && g->camera != CAM_CAB ? 68 : 55) * PI / 180, nearZ = inside ? 1.6 : g->freeCam ? 1.0 : 2.0, farZ = 16000, fl = 1 / m_tan(fovy / 2);
     env[0] = (float)(fl * h / w); env[5] = (float)fl; env[10] = (float)((farZ + nearZ) / (nearZ - farZ));
     env[11] = -1; env[14] = (float)(2 * farZ * nearZ / (nearZ - farZ));
     for (int i = 0; i < 14; i++) env[16 + i] = g->light[i];
@@ -1939,7 +2006,7 @@ void sim_draw(int w, int h) {
     }
     const SceneData& sc = *g->world.scene;
     for (int i = 0; i < sc.ncross && i < MAX_CROSSINGS; i++) {
-        if (m_abs(sc.cross[i].s - t.s) > 2500) continue;
+        if (m_abs(sc.cross[i].s - fs) > 2500) continue;
         const Crossing& c = g->crossings[i];
         bool flash = c.active || c.gate > 0.02;
         int phase = (int)(g->time * 1.6) & 1;
@@ -1955,7 +2022,7 @@ void sim_draw(int w, int h) {
     }
     Placement sigGlow[16]; int sigAsp[16], nsigGlow = 0;
     for (int i = 0; i < sc.nsignals; i++) {
-        if (m_abs(sc.signals[i].s - t.s) > 2500) continue;
+        if (m_abs(sc.signals[i].s - fs) > 2500) continue;
         Frame f = route_frame(rd, sc.signals[i].s);
         // Each track is signalled for its own direction: a mast on the right of each, facing the trains
         // that come to it (CERA's maps number them in pairs at a place, 274 and 275). The lamps show
@@ -1974,7 +2041,7 @@ void sim_draw(int w, int h) {
         const double (*sd)[2]; int nsd = nsl_sidings(&sd);
         for (int q = 0; q < nsd; q++) {
             double at = sd[q][0] + 62;
-            if (m_abs(at - t.s) > 2500) continue;
+            if (m_abs(at - fs) > 2500) continue;
             Frame f = route_frame(rd, at); double lat = route_track(rd, at, 1); if (lat >= TRACK_ABSENT) continue;
             Placement p = {f.p + f.r * (lat - 2.9), f.r, {0, 1, 0}, f.t};
             draw(v, g->blockSignal, p, false);
@@ -1989,7 +2056,7 @@ void sim_draw(int w, int h) {
     }
     for (int i = 0; i < NBOARDS; i++) {                                     // the speed restrictions' boards
         const SpeedBoard& b = BOARDS[i];
-        if (m_abs(b.s - t.s) > 1500) continue;
+        if (m_abs(b.s - fs) > 1500) continue;
         Frame f = route_frame(rd, b.s);
         double lat = b.dir > 0 ? 3.1 : route_left(rd, b.s) - 3.1, drop = -0.6;
         double ds = b.s - ROUTE_STREET0;
@@ -2003,7 +2070,7 @@ void sim_draw(int w, int h) {
     // the street signals' lit lamps: each face of each corner's head shows its street's colour
     static Placement lampP[640]; static int lampK[640]; int nlamp = 0;
     for (int i = 0; i < g->world.nsections && i < sc.nsec; i++) {
-        if (!g->world.sections[i].loaded || m_abs((i + 0.5) * SECTION_LEN - t.s) > 1500 || !sc.junctionSec) continue;
+        if (!g->world.sections[i].loaded || m_abs((i + 0.5) * SECTION_LEN - fs) > 1500 || !sc.junctionSec) continue;
         for (int j = sc.junctionSec[i]; j < sc.junctionSec[i + 1]; j++) {
             const SceneJunction& J = sc.junctions[j];
             if (J.ctrl != 2 || (J.x - eye.x) * (J.x - eye.x) + (J.z - eye.z) * (J.z - eye.z) > 380 * 380) continue;
@@ -2092,10 +2159,10 @@ void sim_draw(int w, int h) {
     }
     for (int k = 0; k < NSL_MAX_TRAINS; k++) {                       // other North Shore trains within sight
         int cars = nsl_car_count(g->nsl, k);
-        if (!cars || m_abs(g->nsl.trains[k].s - t.s) > 3500) continue;
+        if (!cars || m_abs(g->nsl.trains[k].s - fs) > 3500) continue;
         for (int c = 0; c < cars; c++) {
             int type; Placement p = nsl_car_placement(g->nsl, rd, k, c, &type); draw(v, g->nsl.inside[type], p, false, DRAW_INDOOR | DRAW_SHADE); draw(v, g->nsl.car[type], p, false);
-            if (m_abs(g->nsl.trains[k].s - t.s) < 1500) draw_nsl_pole(v, p, type, nsl_car_mid(g->nsl.trains[k], c), g->nsl.trains[k].dir);
+            if (m_abs(g->nsl.trains[k].s - fs) < 1500) draw_nsl_pole(v, p, type, nsl_car_mid(g->nsl.trains[k], c), g->nsl.trains[k].dir);
         }
     }
     for (int k = 0; k < BRANCH_MAX_TRAINS; k++) {                    // North Shore trains on the Shore Line and the Mundelein branch
@@ -2104,7 +2171,7 @@ void sim_draw(int w, int h) {
         for (int c = 0; c < cars; c++) { int type; Placement p = branch_car_placement(g->branches, k, c, &type); draw(v, g->nsl.inside[type], p, false, DRAW_INDOOR | DRAW_SHADE); draw(v, g->nsl.car[type], p, false); }
     }
     for (int k = 0; k < NSL_MAX_TRAINS; k++) {                       // the other Electroliners, on their own schedules
-        Train o = {}; if (!nsl_electroliner(g->nsl, k, &o.s, &o.dir) || m_abs(o.s - t.s) > 3500) continue;
+        Train o = {}; if (!nsl_electroliner(g->nsl, k, &o.s, &o.dir) || m_abs(o.s - fs) > 3500) continue;
         for (int i = 0; i < TRAIN_TRUCKS; i++) draw(v, g->meshes.truck, train_truck_placement(o, rd, i), false);
         for (int i = 1; i < TRAIN_TRUCKS - 1; i++) draw(v, g->meshes.gangway, train_truck_placement(o, rd, i), false);
         for (int i = 0; i < TRAIN_TRUCKS - 1; i++) {
@@ -2112,7 +2179,7 @@ void sim_draw(int w, int h) {
             draw(v, g->meshes.interior[i], p, false, DRAW_INDOOR | DRAW_SHADE);
             draw(v, o.s - o.dir * TRAIN_LENGTH / 2 < third_rail_end() ? g->meshes.bodyDown[i] : g->meshes.body[i], p, false);
         }
-        if (o.s - o.dir * TRAIN_LENGTH / 2 >= third_rail_end() && m_abs(o.s - t.s) < 1500) draw_electro_poles(v, o, rd);
+        if (o.s - o.dir * TRAIN_LENGTH / 2 >= third_rail_end() && m_abs(o.s - fs) < 1500) draw_electro_poles(v, o, rd);
     }
     // blended pass, far to near (ground decals are offset so they always draw before glass)
     for (int i = 1; i < n; i++) {
@@ -2124,10 +2191,10 @@ void sim_draw(int w, int h) {
     for (int k = 0; k < nsigGlow; k++) draw(v, g->blockLamp[sigAsp[k]], sigGlow[k], true, DRAW_GLOW | DRAW_FAR);       // the signals' glow
     for (int k = 0; k < NSL_MAX_TRAINS; k++) {                       // their glass, and after dark the headlight and markers
         int cars = nsl_car_count(g->nsl, k);
-        if (!cars || m_abs(g->nsl.trains[k].s - t.s) > 2500) continue;
+        if (!cars || m_abs(g->nsl.trains[k].s - fs) > 2500) continue;
         for (int c = 0; c < cars; c++) {
             int type; Placement p = nsl_car_placement(g->nsl, rd, k, c, &type);
-            if (m_abs(g->nsl.trains[k].s - t.s) < 1200) draw(v, g->nsl.car[type], p, true);
+            if (m_abs(g->nsl.trains[k].s - fs) < 1200) draw(v, g->nsl.car[type], p, true);
             if (c == 0) draw(v, g->nsl.glow[0], p, true, DRAW_GLOW | DRAW_FAR);
             if (c == cars - 1) draw(v, g->nsl.glow[1], p, true, DRAW_GLOW | DRAW_FAR);
         }
@@ -2143,8 +2210,8 @@ void sim_draw(int w, int h) {
         }
     }
     for (int k = 0; k < NSL_MAX_TRAINS; k++) {                       // the other Electroliners' glass, headlight and markers
-        Train o = {}; if (!nsl_electroliner(g->nsl, k, &o.s, &o.dir) || m_abs(o.s - t.s) > 2500) continue;
-        if (m_abs(o.s - t.s) < 1200) for (int i = 0; i < TRAIN_TRUCKS - 1; i++) draw(v, o.s - o.dir * TRAIN_LENGTH / 2 < third_rail_end() ? g->meshes.bodyDown[i] : g->meshes.body[i], train_body_placement(o, rd, i), true);
+        Train o = {}; if (!nsl_electroliner(g->nsl, k, &o.s, &o.dir) || m_abs(o.s - fs) > 2500) continue;
+        if (m_abs(o.s - fs) < 1200) for (int i = 0; i < TRAIN_TRUCKS - 1; i++) draw(v, o.s - o.dir * TRAIN_LENGTH / 2 < third_rail_end() ? g->meshes.bodyDown[i] : g->meshes.body[i], train_body_placement(o, rd, i), true);
         draw(v, g->meshes.headGlow, train_body_placement(o, rd, 0), true, DRAW_GLOW | DRAW_FAR);
         draw(v, g->meshes.tailGlow, train_body_placement(o, rd, TRAIN_TRUCKS - 2), true, DRAW_GLOW | DRAW_FAR);
     }
@@ -2193,7 +2260,7 @@ void sim_draw(int w, int h) {
     if (lampsOn) {                                                               // pools of lamplight, and the headlight's reach
         for (int i = 0; i < g->world.nsections; i++) {
             const Section& s = g->world.sections[i];
-            if (s.loaded && m_abs((i + 0.5) * SECTION_LEN - t.s) < 2600) draw(v, s.lights, Placement{s.anchor, {1, 0, 0}, {0, 1, 0}, {0, 0, 1}}, true, DRAW_GLOW);
+            if (s.loaded && m_abs((i + 0.5) * SECTION_LEN - fs) < 2600) draw(v, s.lights, Placement{s.anchor, {1, 0, 0}, {0, 1, 0}, {0, 0, 1}}, true, DRAW_GLOW);
         }
         draw(v, g->stationLights, Placement{route_frame(rd, 0).p, {1, 0, 0}, {0, 1, 0}, {0, 0, 1}}, true, DRAW_GLOW);
         for (int i = 0; i < traffic_count(*g->traffic); i++) {                    // vehicles on the move: headlamps, their beams, tail lamps

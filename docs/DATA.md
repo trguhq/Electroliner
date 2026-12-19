@@ -3487,3 +3487,22 @@ Kenilworth: 2.7 km beyond the CTA's end of the line (`tools/build_line.py`, "nor
   before and after differ by at most 2 in 255 in any pixel, by day and by night.
 - The timetable is fetched again, up to three times, when the first fetch fails; if it never comes, the list's first entry
   says so (free runs only) instead of showing an empty list.
+
+## The free camera, and the route at the top of the menu (not yet published)
+
+- A fourth choice beside the three trains, the Free camera (web/camera.svg): no train of the player's. It starts over the
+  track 45 m short of any station of either route, 10 m up, looking along the line the way it runs north with the
+  station's name board ahead, and goes where the keys take it: W A S D level, the way the view looks; Q and E down and up; Shift (the pad's ») four times as fast. Its pace
+  grows with its height, from 6 m/s at the ground to 120 m/s high up. It stays above the ground and the lake, below
+  2,500 m over them, and within 6 km of the line. R takes it back to its station, at the time it has reached.
+  Right-drag (a finger on a phone) turns the view, as in a train. `sim_free_camera` (src/sim.cpp), `el_free_camera`.
+- The world, the traffic and the drawing of things near the train (crossings, signals, the other trains' detail) go by
+  the point of the line nearest the camera instead of the train's front. The player's own train is stood 60 km beyond
+  the south end, out of sight and hearing and in no train's way, so that every timetable train runs; the CTA's trains
+  take the camera's place for where they may appear unseen.
+- No train's panels: the HUDs, the timetable card and the stop areas are not shown; the bar at the top gives the time,
+  the date and the nearest station. The help and the phone's pad show the camera's own keys.
+- The Route list at the top of the menu: the Skokie Valley Route (the main line, Chicago to Milwaukee) and the Shore Line
+  Route (into Chicago over the Evanston 'L', to Linden Avenue and on into Wilmette), with each route's ends under it. It
+  lists the routes the train chosen can run on: the free camera either; the Electroliner and the steel coaches the
+  Skokie Valley; the CTA Evanston Express the Shore Line. Choosing the other route starts the simulator afresh on it.

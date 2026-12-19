@@ -5,7 +5,8 @@ extern "C" {
 EXPORT(el_init) void el_init() { sim_init(); }
 EXPORT(el_line) void el_line(int id) { sim_line(id); }          // before el_init: the line the simulator is set up on
 EXPORT(el_line_in_use) int el_line_in_use() { return sim_line_in_use(); }
-EXPORT(el_configure) void el_configure(int from, int to, int year, int day, double clock, double dst) { sim_configure(from, to, year, day, clock, dst); sim_reset_camera(); }
+EXPORT(el_configure) void el_configure(int from, int to, int year, int day, double clock, double dst) { sim_free_camera_off(); sim_configure(from, to, year, day, clock, dst); sim_reset_camera(); }
+EXPORT(el_free_camera) void el_free_camera(double s, int year, int day, double clock, double dst) { sim_free_camera(s, year, day, clock, dst); }      // the Free camera: no train, the view over the track s metres along the line
 EXPORT(el_other_trains) void el_other_trains(int on) { sim_other_trains(on != 0); }
 EXPORT(el_field_shunts) void el_field_shunts(int on) { sim_field_shunts(on != 0); }
 EXPORT(el_hide_sources) void el_hide_sources(int mask) { sim_hide_sources(mask); }

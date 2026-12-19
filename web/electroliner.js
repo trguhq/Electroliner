@@ -195,11 +195,21 @@ const VQ = '?v=' + (new URL(document.currentScript.src).searchParams.get('v') ||
   loading(0.97, 'Drawing the first view…');
   // The trains there are to drive. Each has its own list of stops, numbered as the simulator numbers them: the
   // Electroliner's are the stations it called at; a train of coaches may be a local, and has the local stations too.
+  const EVL = maps.lines && maps.lines.evanston ? 1 : 0;      // the Evanston line's id, if this page has it
   const TRAINS = [
     { id: 'electroliner', name: 'Electroliner', img: 'train_electroliner.png', about: 'The articulated streamliners of 1941: five trips each way a day, Chicago to Milwaukee.', kinds: ['electroliner'], cars: () => 0 },
     { id: 'coach', name: 'Steel coaches, 700 series', img: 'train_coach.png', about: 'The standard cars of 1928–30 on every other train: limiteds, expresses and locals.', kinds: ['limited', 'express', 'local'], cars: (tr) => (tr && tr.kind === 'local' ? 2 : 3) },
-    { id: 'cta', name: 'CTA Evanston Express', img: 'train_cta.png', about: 'Rush hours on weekdays: Linden Avenue, Wilmette, through Evanston to Howard, then express to the Loop and round it, in a train of 4000-series cars.', kinds: ['Evanston Express'], cars: () => 0, ctaCars: () => 4, line: maps.lines && maps.lines.evanston ? 1 : 0 },
+    { id: 'cta', name: 'CTA Evanston Express', img: 'train_cta.png', about: 'Rush hours on weekdays: Linden Avenue, Wilmette, through Evanston to Howard, then express to the Loop and round it, in a train of 4000-series cars.', kinds: ['Evanston Express'], cars: () => 0, ctaCars: () => 4, lines: [EVL] },
+    { id: 'camera', name: 'Free camera', img: 'camera.svg', about: 'No train of your own: start at any station and walk or fly anywhere along the line, at any hour, while the timetable trains run. W A S D move, Q and E down and up, Shift faster, right-drag to look.', kinds: [], cars: () => 0, camera: true, lines: EVL ? [0, EVL] : [0] },
   ];
+  for (const k of TRAINS) k.lines = k.lines || [0];
+  // The two routes the simulator can be set up on (src/line.h), by the North Shore's own names: the main line by the Skokie
+  // Valley (the Electroliner's way), and the Shore Line Route, which came into Chicago over the CTA's Evanston line
+  const ROUTE_NAME = (id) => (id ? 'Shore Line Route' : 'Skokie Valley Route');
+  const ROUTE_NOTE = (id) => {                         // (the longer description, under the list)
+    const st = (id ? maps.lines.evanston : maps).route.stations, a = st[0].name, b = st[st.length - 1].name;
+    return id ? 'Into Chicago over the Evanston \u2019L\u2019: ' + a + ' to ' + b : 'Chicago to Milwaukee by the Skokie Valley: ' + a + ' to ' + b;
+  };
   let ALLSTOPS = M.route.stations;
   let STATIONS = [], ST = [];                           // names, and the stops themselves, for the train chosen
   // A phone or tablet: the page may be turned on its side and the menu scaled (see "phones and tablets" below), so a
@@ -331,10 +341,11 @@ const VQ = '?v=' + (new URL(document.currentScript.src).searchParams.get('v') ||
     menu.kind = kind; menu.train = null; menu.from = menu.to = -1; menu.whole = true;
     // the simulator numbers stations for each kind of train: the Electroliner's, a coach train's (with the
     // locals), a CTA train's (every station, the 'L' ones too; it runs only as far as Howard Street)
-    ST = ALLSTOPS.filter((s) => kind.id === 'cta' || (!s.l && (kind.id !== 'electroliner' || !s.local))); STATIONS = ST.map((s) => s.name);
+    ST = ALLSTOPS.filter((s) => kind.id === 'cta' || kind.camera || (!s.l && (kind.id !== 'electroliner' || !s.local))); STATIONS = ST.map((s) => s.name);
+    document.body.classList.toggle('camchoice', !!kind.camera);
     // On a phone or tablet the whole run is chosen to begin with, so that Start is live at once (it stood grey until
     // two stations had been picked, which is fiddly with a finger); either end can still be changed.
-    if (touchy && ST.length > 1) { menu.from = 0; menu.to = ST.length - 1; menu.whole = false; }
+    if (touchy && ST.length > 1) { menu.from = 0; menu.to = kind.camera ? -1 : ST.length - 1; menu.whole = !!kind.camera; }
     const howardS = (ALLSTOPS.find((s) => s.name === 'Howard Street') || { s: 1e9 }).s;
     for (const id of ['from', 'to']) $(id).innerHTML = '<option value="-1">— choose on the map or here —</option>' + STATIONS.map((n, i) => (kind.id === 'cta' && lineNow === 0 && ST[i].s > howardS + 100 ? '' : `<option value="${i}">${n}</option>`)).join('');
     SCHED = timetable.trains.concat(kind.id === 'cta' ? ctaTrains() : []).filter((tr) => kind.kinds.includes(tr.kind || 'electroliner')).map((tr) => {
@@ -348,6 +359,12 @@ const VQ = '?v=' + (new URL(document.currentScript.src).searchParams.get('v') ||
     }).join('');
     $('sched').value = -1;
     for (const b of document.querySelectorAll('.train')) b.classList.toggle('on', b.dataset.id === kind.id);
+    fillRoutes();
+  };
+  // The route at the top of the menu: the train's own, or a choice of the two where it can take either (the free camera)
+  const fillRoutes = () => {
+    const k = menu.kind; $('line').innerHTML = k.lines.map((id) => `<option value="${id}">${ROUTE_NAME(id)}</option>`).join('');
+    $('line').value = lineNow; $('line').disabled = k.lines.length < 2 || switching; $('routenote').textContent = ROUTE_NOTE(lineNow);
   };
   const runsOn = (sc, t) => {                           // does this train run on that date? if not, why not
     const dow = t.date.getUTCDay(), tr = sc.tr;
@@ -368,20 +385,28 @@ const VQ = '?v=' + (new URL(document.currentScript.src).searchParams.get('v') ||
     ({ line: imgLine, route: imgRoute } = await imagesOf(M));
     ALLSTOPS = M.route.stations; run = null; showVersion(); afterRestart();
   };
+  const switchLine = async (id) => {                   // the simulator started afresh on the other route; false if it could not be
+    if (switching) return false;
+    switching = true; document.body.style.cursor = 'progress';
+    menu.switching = id ? 'the Shore Line Route' : 'the Skokie Valley Route';
+    for (const x of ['from', 'to', 'sched', 'start', 'line']) $(x).disabled = true;
+    $('ver').textContent = 'Starting the simulator on ' + menu.switching + '…'; drawMap(); await painted();
+    const done = () => { switching = false; menu.switching = null; document.body.style.cursor = ''; for (const x of ['from', 'to', 'sched', 'line']) $(x).disabled = false; };
+    try { await useLine(id); } catch (e) { console.error(e); showVersion(); done(); return false; }
+    done(); return true;
+  };
   for (const b of document.querySelectorAll('.train')) b.onclick = async () => {
-    const k = TRAINS.find((t) => t.id === b.dataset.id);
-    if ((k.line || 0) !== lineNow) {
-      if (switching) return;
-      switching = true; document.body.style.cursor = 'progress';
-      menu.switching = k.line ? 'the Evanston line' : 'the main line';
-      for (const id of ['from', 'to', 'sched', 'start']) $(id).disabled = true;
+    const k = TRAINS.find((t) => t.id === b.dataset.id), want = k.lines.includes(lineNow) ? lineNow : k.lines[0];
+    if (want !== lineNow) {
       for (const t of document.querySelectorAll('.train')) t.classList.toggle('on', t.dataset.id === k.id);
-      $('ver').textContent = 'Starting the simulator on ' + menu.switching + '…'; drawMap(); await painted();
-      const done = () => { switching = false; menu.switching = null; document.body.style.cursor = ''; for (const id of ['from', 'to', 'sched']) $(id).disabled = false; };
-      try { await useLine(k.line || 0); } catch (e) { console.error(e); showVersion(); done(); refresh(); return; }
-      done();
+      if (!(await switchLine(want))) { fillRoutes(); refresh(); return; }
     }
     chooseTrain(k); refresh();
+  };
+  $('line').onchange = async () => {
+    const id = +$('line').value;
+    if (id !== lineNow && await switchLine(id)) chooseTrain(menu.kind);
+    fillRoutes(); refresh();
   };
   chooseTrain(TRAINS[0]);
   $('sched').onchange = () => {
@@ -432,7 +457,7 @@ const VQ = '?v=' + (new URL(document.currentScript.src).searchParams.get('v') ||
       dot(c, X(st.x), Y(st.y), end ? 8 : 5, i === from ? '#3f9a55' : i === to ? '#c2532f' : '#fff', i === from ? '#1f5a30' : '#7a2c14');
       label(c, st.name + (i === from ? ' — start' : i === to ? ' — destination' : ''), X(st.x) + 13, Y(st.y) - 13, 'left', 14, '#33200f', true);
     });
-    if (trainS != null) { const p = trackAt(trainS); dot(c, X(p[0]), Y(p[1]), 7, '#1d8f7c', '#fff'); label(c, 'train', X(p[0]) + 12, Y(p[1]) + 13, 'left', 12, '#0f5a4e', true); }
+    if (trainS != null) { const p = trackAt(trainS); dot(c, X(p[0]), Y(p[1]), 7, '#1d8f7c', '#fff'); label(c, run && run.cam ? 'you' : 'train', X(p[0]) + 12, Y(p[1]) + 13, 'left', 12, '#0f5a4e', true); }
   };
   const trackAt = (s) => {
     const t = M.route.track; let i = 0;
@@ -472,7 +497,7 @@ const VQ = '?v=' + (new URL(document.currentScript.src).searchParams.get('v') ||
         else dot(c, x, y, 3, '#efe9da', '#6b5f4a');
         if (!named.some((q) => Math.abs(q[1] - y) < 13 && Math.abs(q[0] - x) < 150)) { named.push([x, y]); label(c, st.name, x - 11, y, 'right', built ? 13 : 12, built ? '#7a2c14' : '#4d463a', built); }
       }
-      label(c, 'Schematic. Stations in red are on the track built so far: click one to start from, another to run to.', w / 2, h - 12, 'center', 12, '#4d463a', false);
+      label(c, 'Schematic. Stations in red are on the track built so far: ' + (menu.kind.camera ? 'click one to start there.' : 'click one to start from, another to run to.'), w / 2, h - 12, 'center', 12, '#4d463a', false);
     } else {                                            // the run chosen, on the map of the track built
       const a = ST[menu.from], b = ST[menu.to], v = fitSpan(w, h, Math.min(a.s, b.s), Math.max(a.s, b.s), 130);
       paintRoute(c, w, h, v.cx, v.cy, v.k, menu.from, menu.to, null);
@@ -519,14 +544,16 @@ const VQ = '?v=' + (new URL(document.currentScript.src).searchParams.get('v') ||
   const refresh = () => {
     $('shuntrow').style.display = menu.kind && menu.kind.id === 'electroliner' ? '' : 'none';      // only the Electroliner had them
     $('from').value = menu.from; $('to').value = menu.to;
-    const ready = menu.from >= 0 && menu.to >= 0;
+    const cam = !!(menu.kind && menu.kind.camera);
+    const ready = menu.from >= 0 && (cam || menu.to >= 0);
     const sc = menu.train, why = sc ? runsOn(sc, when()) : '';
-    const wrongWay = ready && wrongWayRun(menu.from, menu.to);
+    const wrongWay = !cam && ready && wrongWayRun(menu.from, menu.to);
+    $('start').textContent = cam ? 'Start here' : 'Start the run';
     $('start').disabled = !ready || !!why || wrongWay;
     $('from').disabled = $('to').disabled = $('time').disabled = !!sc;
     $('whole').textContent = menu.whole ? (ready ? 'Show the run chosen' : 'Show the whole line') : 'Show the whole line';
     $('whole').disabled = !ready;
-    $('hint').textContent = wrongWay ? 'Trains go round the Loop one way only: northbound by Wabash and Lake, southbound by Wells and Van Buren. Choose stations on the side that suits the direction.' : why ? 'No. ' + sc.tr.no + ' ' + why + '.' : menu.from < 0 ? 'Choose where to start.' : menu.to < 0 ? 'Now choose where to run to.' : '';
+    $('hint').textContent = cam ? 'Choose a station to start from, on the map or in the list: the view begins over its track. Your own train stays in the shed; the timetable trains run.' : wrongWay ? 'Trains go round the Loop one way only: northbound by Wabash and Lake, southbound by Wells and Van Buren. Choose stations on the side that suits the direction.' : why ? 'No. ' + sc.tr.no + ' ' + why + '.' : menu.from < 0 ? 'Choose where to start.' : menu.to < 0 ? 'Now choose where to run to.' : '';
     const t = when();
     let lines = longDate(t.date) + ', ' + clock12(t.seconds) + '<br>' + seasonOf(t.m) + ' · ' + t.zone.name + '<br>sunrise ' + hm(t.rise) + ' a.m. · sunset ' + hm(t.set - 12) + ' p.m.';
     let card = '';
@@ -547,6 +574,7 @@ const VQ = '?v=' + (new URL(document.currentScript.src).searchParams.get('v') ||
   $('map').onclick = (e) => {
     const i = hitAt(e);
     if (i < 0 || menu.train) return;
+    if (menu.kind.camera) { menu.from = i; menu.to = -1; menu.whole = true; refresh(); return; }
     if (menu.from < 0 || (menu.from >= 0 && menu.to >= 0)) { menu.from = i; menu.to = -1; menu.whole = true; }
     else if (i !== menu.from) { menu.to = i; menu.whole = false; }
     refresh();
@@ -555,6 +583,17 @@ const VQ = '?v=' + (new URL(document.currentScript.src).searchParams.get('v') ||
   const openMenu = (open) => { if (open) openRunMap(false); menu.open = open; $('menu').classList.toggle('hidden', !open); $('pad').classList.toggle('hidden', open); if (open) refresh(); };
   $('start').onclick = () => {
     const t = when();
+    if (menu.kind.camera && wasm.el_free_camera) {         // no train: the camera over the station's track, the timetable trains running
+      const st = ST[menu.from];
+      wasm.el_other_trains(1); if (wasm.el_player_train) wasm.el_player_train(0);
+      if (wasm.el_consist_cta) wasm.el_consist_cta(0); if (wasm.el_consist) wasm.el_consist(0); if (wasm.el_field_shunts) wasm.el_field_shunts(0);
+      if (wasm.el_stop_areas) wasm.el_stop_areas(0);
+      wasm.el_free_camera(st.s, t.y, t.doy, t.seconds, t.zone.dst); if (resetLook) resetLook();
+      run = { date: t.date, seconds: t.seconds, cam: { s: st.s, name: st.name, i: menu.from }, cfg: null, free: null, sched: null };
+      document.body.classList.add('freecam'); setView(null); openMenu(false);
+      return;
+    }
+    document.body.classList.remove('freecam');
     wasm.el_other_trains(menu.train ? 1 : 0); if (wasm.el_player_train) wasm.el_player_train(menu.train ? menu.train.tr.no : 0);
     if (wasm.el_consist_cta) wasm.el_consist_cta(menu.kind.ctaCars ? menu.kind.ctaCars(menu.train && menu.train.tr) : 0);
     if (wasm.el_field_shunts) wasm.el_field_shunts(menu.kind.id === 'electroliner' && $('shunts').checked ? 1 : 0);
@@ -563,7 +602,7 @@ const VQ = '?v=' + (new URL(document.currentScript.src).searchParams.get('v') ||
     const cfg = [menu.from, menu.to, t.y, t.doy, t.seconds, t.zone.dst];
     run = { date: t.date, seconds: t.seconds, cfg, free: menu.train ? null : freeCard(cfg), sched: menu.train ? { no: menu.train.tr.no, what: menu.kind.id === 'electroliner' ? 'Electroliner' : menu.train.tr.kind[0].toUpperCase() + menu.train.tr.kind.slice(1), stops: menu.train.stops.map((st) => ({ ...st, at: null })) } : null };
     if (run.sched) { run.sched.stops[0].at = -1; run.sched.tick = 0; }      // starts from here
-    openMenu(false);
+    setView(null); openMenu(false);
   };
   refresh();
 
@@ -706,6 +745,10 @@ const VQ = '?v=' + (new URL(document.currentScript.src).searchParams.get('v') ||
   $('sheetx').onclick = () => { card.open = false; }; $('sheettab').onclick = () => { card.open = true; };
 
   const KEYS = { KeyW: 1, ArrowUp: 1, KeyS: 2, ArrowDown: 2, Space: 3, KeyC: 4, KeyR: 5, KeyU: 7, KeyX: 9, KeyH: 10, KeyG: 11 };      // 10: horn or whistle, while held; 11: the bell, on and off
+  // the free camera's (src/sim.h, KEY_CAM_*): held to move it; R takes it back to its station
+  const CAMKEYS = { KeyW: 12, ArrowUp: 12, KeyS: 13, ArrowDown: 13, KeyA: 14, ArrowLeft: 14, KeyD: 15, ArrowRight: 15, KeyE: 16, PageUp: 16, KeyQ: 17, PageDown: 17, ShiftLeft: 18, ShiftRight: 18, KeyR: 5, KeyU: 7 };
+  const keymap = () => (run && run.cam ? CAMKEYS : KEYS);
+  addEventListener('blur', () => { if (run && run.cam) for (let k = 12; k <= 18; k++) wasm.el_key(k, 0); });      // (a key let go in another window)
   const sound = window.ElSound;
   if (sound) { addEventListener('keydown', () => sound.start()); addEventListener('pointerdown', () => sound.start()); }      // a browser lets sound begin only on a key or a click
   addEventListener('keydown', (e) => {
@@ -717,14 +760,14 @@ const VQ = '?v=' + (new URL(document.currentScript.src).searchParams.get('v') ||
     if (e.code === 'KeyM') { openRunMap(!rmap.open); return; }
     if (e.code === 'KeyT' && !e.repeat) { card.open = !card.open; return; }
     if (e.code === 'KeyN' && !e.repeat) { setHide(hideSrc ^ 0x8000); return; }      // the reconstructions, as in Settings
-    if (e.code === 'KeyQ' && sound && !e.repeat) { sound.toggle(); return; }
+    if (e.code === (run && run.cam ? 'KeyZ' : 'KeyQ') && sound && !e.repeat) { sound.toggle(); return; }      // (Q takes the free camera down)
     if (e.code === 'KeyR' && run && run.sched) {       // a scheduled run starts again from its own time
       wasm.el_configure(...run.cfg); if (resetLook) resetLook(); run.sched.stops.forEach((st, k) => { st.at = k ? null : -1; }); return;
     }
     if (e.code === 'KeyR' && run && run.free && !e.repeat) run.free = freeCard(run.cfg);      // (and the simulator starts the free run again)
-    const k = KEYS[e.code]; if (k) { if (!e.repeat) wasm.el_key(k, 1); e.preventDefault(); }
+    const k = keymap()[e.code]; if (k) { if (!e.repeat) wasm.el_key(k, 1); e.preventDefault(); }
   });
-  addEventListener('keyup', (e) => { const k = KEYS[e.code]; if (k) wasm.el_key(k, 0); });
+  addEventListener('keyup', (e) => { const k = keymap()[e.code]; if (k) wasm.el_key(k, 0); });
   // Full screen: F, the help's F or the pad's button. Not offered where the browser has none (Safari on an iPhone: there the
   // page added to the Home Screen opens without the browser's bars). Asked for on a click, as a browser requires.
   const fsEl = document.documentElement;
@@ -737,7 +780,7 @@ const VQ = '?v=' + (new URL(document.currentScript.src).searchParams.get('v') ||
   };
   if (!fsCan) document.body.classList.add('nofs');
   addEventListener('keydown', (e) => { if (e.code === 'KeyF' && !e.repeat && fsCan && !dlg.open && !(e.target && /^(INPUT|SELECT|TEXTAREA)$/.test(e.target.tagName))) toggleFull(); });
-  $('helpfull').addEventListener('click', toggleFull); $('padfull').addEventListener('click', toggleFull); $('fullbtn').addEventListener('click', toggleFull);
+  $('helpfull').addEventListener('click', toggleFull); $('helpfullc').addEventListener('click', toggleFull); $('padfull').addEventListener('click', toggleFull); $('fullbtn').addEventListener('click', toggleFull);
   // The keys in the help are buttons too: each sends its key, a held one (power, brake, horn) for as long as it is held
   const sendKey = (code, type) => dispatchEvent(new KeyboardEvent(type, { code, bubbles: true, cancelable: true }));
   document.querySelectorAll('#help kbd[data-key]').forEach((b) => {
@@ -768,14 +811,19 @@ const VQ = '?v=' + (new URL(document.currentScript.src).searchParams.get('v') ||
     const send = (code, type) => dispatchEvent(new KeyboardEvent(type, { code, bubbles: true, cancelable: true }));
     document.querySelectorAll('#pad [data-key]').forEach((b) => {
       const code = b.dataset.key, hold = 'hold' in b.dataset;
+      if ('toggle' in b.dataset) {              // on until pressed again (the free camera's speed)
+        b.addEventListener('pointerdown', (e) => { e.preventDefault(); b.classList.toggle('lit'); send(code, b.classList.contains('lit') ? 'keydown' : 'keyup'); });
+        b.addEventListener('contextmenu', (e) => e.preventDefault());
+        return;
+      }
       b.addEventListener('pointerdown', (e) => { e.preventDefault(); try { b.setPointerCapture(e.pointerId); } catch (x) {} b.classList.add('on'); send(code, 'keydown'); if (!hold) send(code, 'keyup'); });
       const up = () => { if (!b.classList.contains('on')) return; b.classList.remove('on'); if (hold) send(code, 'keyup'); };
       b.addEventListener('pointerup', up); b.addEventListener('pointercancel', up); b.addEventListener('lostpointercapture', up);
       b.addEventListener('contextmenu', (e) => e.preventDefault());
     });
     $('padbell').addEventListener('pointerdown', () => $('padbell').classList.toggle('lit'));
-    const soundLit = () => $('padsound').classList.toggle('lit', !!sound && sound.isOn()); soundLit();
-    $('padsound').addEventListener('pointerup', () => setTimeout(soundLit, 0));
+    const soundLit = () => { for (const id of ['padsound', 'padsoundc']) $(id).classList.toggle('lit', !!sound && sound.isOn()); }; soundLit();
+    for (const id of ['padsound', 'padsoundc']) $(id).addEventListener('pointerup', () => setTimeout(soundLit, 0));
     // The lists, the date and the time are chosen from a panel of the page's own (#pick), which is turned with the page: the
     // browser's own pickers for a select or a date open upright whichever way the page is turned.
     const pick = $('pick'), pcols = pick.querySelector('.cols'); let pickDone = null;
@@ -856,7 +904,7 @@ const VQ = '?v=' + (new URL(document.currentScript.src).searchParams.get('v') ||
   canvas.addEventListener('pointerup', (e) => { if (e.button === 2 || e.pointerType === 'touch') look.drag = null; });
   canvas.addEventListener('pointercancel', () => { look.drag = null; });
   canvas.addEventListener('dblclick', () => { if (touchy) { look.yaw = look.pitch = 0; wasm.el_look(0, 0); } });       // two taps: look ahead again
-  addEventListener('keydown', (e) => { if (e.code === 'KeyC' || e.code === 'KeyV') { look.yaw = look.pitch = 0; if (e.code === 'KeyV') wasm.el_look(0, 0); } });
+  addEventListener('keydown', (e) => { if ((e.code === 'KeyC' && !(run && run.cam)) || e.code === 'KeyV') { look.yaw = look.pitch = 0; if (e.code === 'KeyV') wasm.el_look(0, 0); } });
 
   // The stop areas (Settings): the program is told which stops to mark whenever that changes: those of the run's
   // timetable, or for a run without one every stop from where it starts to where it is bound.
@@ -961,6 +1009,14 @@ const VQ = '?v=' + (new URL(document.currentScript.src).searchParams.get('v') ||
   }
   const hud = () => {
     views(); const h = f32.subarray(wasm.el_hud() >> 2, (wasm.el_hud() >> 2) + 26);       // HUD_COUNT (src/sim.h)
+    if (run && run.cam) {
+      let near = ST[0]; for (const q of ST) if (Math.abs(q.s - h[1]) < Math.abs(near.s - h[1])) near = q;
+      $('clock').classList.toggle('hidden', !(view.clock || view.hv));
+      $('clock').textContent = clock12(h[13]) + ' · ' + longDate(run.date) + ' · near ' + near.name;
+      rmap.s = h[1]; rmap.from = rmap.to = run.cam.i;
+      if (rmap.open && !rmap.drag && ++rmap.tick % 20 === 0) drawRunMap();
+      return;
+    }
     const mph = Math.abs(h[0]) / 0.44704, lim = h[18] / 0.44704;
     $('mph').textContent = Math.round(mph);
     const over = lim > 0 && mph > lim + 1;

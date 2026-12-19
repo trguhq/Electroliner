@@ -8,7 +8,8 @@
 #include "skyline.h"
 #include "ev_stations.h"
 
-enum { KEY_POWER = 1, KEY_BRAKE = 2, KEY_EMERGENCY = 3, KEY_CAMERA = 4, KEY_RESET = 5, KEY_CONFIDENCE = 6, KEY_UNDATED = 7, KEY_RECONSTRUCTED = 8, KEY_ENDS = 9, KEY_HORN = 10, KEY_BELL = 11 };      // 9: change ends (the motorman walks to the other cab; only at a stand)
+enum { KEY_POWER = 1, KEY_BRAKE = 2, KEY_EMERGENCY = 3, KEY_CAMERA = 4, KEY_RESET = 5, KEY_CONFIDENCE = 6, KEY_UNDATED = 7, KEY_RECONSTRUCTED = 8, KEY_ENDS = 9, KEY_HORN = 10, KEY_BELL = 11,
+       KEY_CAM_FWD = 12, KEY_CAM_BACK = 13, KEY_CAM_LEFT = 14, KEY_CAM_RIGHT = 15, KEY_CAM_UP = 16, KEY_CAM_DOWN = 17, KEY_CAM_FAST = 18 };      // 12-18: the free camera's (held)      // 9: change ends (the motorman walks to the other cab; only at a stand)
 enum { CAM_CAB, CAM_CHASE, CAM_SIDE, CAM_FRONT, CAM_BROAD, CAM_HIGH, CAM_COACH, CAM_LOUNGE, CAM_COUNT };      // the last two are inside the train
 const int MAX_STOPS = 128;        // stations a run can start from or stop at
 enum { HUD_SPEED, HUD_S, HUD_LENGTH, HUD_GRADE, HUD_LEVER, HUD_ACCEL, HUD_SECTIONS, HUD_CAMERA,
@@ -97,6 +98,10 @@ struct Sim {
     double fovTool;                 // tools: the field of view top to bottom, degrees (0: the usual)
     double camS, camR, camH, lookS, lookH, lookR;     // lookR: the target this far to the right of the track
     bool camWorld; V3 camEye, camLook;                // tools: eye and target where they are in the world
+    // the free camera (the page's "Free camera"): no train of the player's; the eye where the keys take it, looking along
+    // freeFwd (level) tilted by freePitch, turned further by the free look; freeS the point of the line nearest it (the world
+    // is loaded about that), freeS0 the station it started at; camKey the keys held (KEY_CAM_FWD ..), freeVel its velocity
+    bool freeCam; V3 freeEye, freeFwd, freeVel; double freePitch, freeS, freeS0; bool camKey[7];
     float hud[HUD_COUNT];
     bool fieldShunts;               // the Electroliner's field shunts connected
     double limitClock;              // until the speed limits are worked out again
@@ -120,6 +125,10 @@ Placement cta_player_car(const RouteData& rd, int car, int* type);       // the 
 void sim_consist(int cars);      // what the player drives: 0 the Electroliner, 2-6 a train of that many steel coaches (set before sim_configure)
 int sim_block_aspect(int i);                 // what block signal i shows the player's train: 0 green, 1 yellow, 2 red              // computer-run trains, from the next sim_configure
 void sim_reset_camera();                     // back to the first camera, looking where it points
+// a free camera instead of a train: over the track at s metres along the line, on that day and at that time; the timetable
+// trains all run (the page sets them going first). Off again with sim_free_camera_off (el_configure does that)
+void sim_free_camera(double s, int year, int dayOfYear, double clockSeconds, double dstHours);
+void sim_free_camera_off();
 void sim_look(double yaw, double pitch);     // free look, radians; (0, 0) looks where the camera points
 void sim_frame(double dt, int w, int h);
 const float* sim_hud();

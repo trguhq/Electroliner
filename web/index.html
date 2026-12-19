@@ -149,12 +149,18 @@
   #pad .sm svg { width: 54%; height: 54%; }
   #pad .go { border-color: rgba(120,200,130,.8); } #pad .stop { border-color: rgba(230,170,80,.85); } #pad .emg { border-color: #d0452f; color: #f08a70; }
   #pad .lit { background: rgba(224,176,112,.34); border-color: #e0b070; }
+  /* the free camera: no train controls, no train panels; its own keys in the help and on the pad; a menu without the run's timetable and destination */
+  body.freecam #pad .tr, body:not(.freecam) #pad .cm { display: none; }
+  #help .hcam, body.freecam #help .htrain { display: none; } body.freecam #help .hcam { display: inline; }
+  body.freecam #hud, body.freecam #hv, body.freecam #sheet, body.freecam #sheettab { display: none !important; }
+  #routenote { margin-top: 4px; font-size: 12px; color: #9aa3ab; }
+  body.camchoice #schedrow, body.camchoice #stops, body.camchoice #torow, body.camchoice #whole { display: none; }
   /* a narrow desktop window stacks the menu; a phone or tablet never does: its menu is laid out as on a desktop, on its side if need be, and scaled to fit (electroliner.js) */
   @media (max-width: 900px) { body:not(.touch) #menu { flex-direction: column; overflow-y: auto; } body:not(.touch) #trains, body:not(.touch) #panel { width: 100%; } body:not(.touch) #trains { flex-direction: row; flex-wrap: wrap; } body:not(.touch) #trains .train { width: 46%; } body:not(.touch) #mapwrap { min-height: 60vh; } }
 </style>
 </head>
 <body>
-<div id="loading" data-wasm-bytes="25524740"><div class="box"><h1>Electroliner</h1><div class="sub">Chicago North Shore &amp; Milwaukee Railroad</div><div class="bar"><i id="loadbar"></i></div><div class="what" id="loadwhat">Loading…</div></div></div>
+<div id="loading" data-wasm-bytes="25527503"><div class="box"><h1>Electroliner</h1><div class="sub">Chicago North Shore &amp; Milwaukee Railroad</div><div class="bar"><i id="loadbar"></i></div><div class="what" id="loadwhat">Loading…</div></div></div>
 <div id="stage">
 <canvas id="view"></canvas>
 <div id="hud">
@@ -164,11 +170,14 @@
   <div class="row dim"><span id="next"></span><span id="cam"></span></div>
   <div class="row dim"><span id="sig"></span><span id="limit"></span></div>
 </div>
-<div id="help"><kbd data-key="KeyW" data-hold>W</kbd>/<kbd data-key="ArrowUp" data-hold>&uarr;</kbd> power &nbsp; <kbd data-key="KeyS" data-hold>S</kbd>/<kbd data-key="ArrowDown" data-hold>&darr;</kbd> brake &nbsp; <kbd data-key="Space">Space</kbd> emergency<br>
+<div id="help"><span class="htrain"><kbd data-key="KeyW" data-hold>W</kbd>/<kbd data-key="ArrowUp" data-hold>&uarr;</kbd> power &nbsp; <kbd data-key="KeyS" data-hold>S</kbd>/<kbd data-key="ArrowDown" data-hold>&darr;</kbd> brake &nbsp; <kbd data-key="Space">Space</kbd> emergency<br>
 <kbd data-key="KeyH" data-hold>H</kbd> horn or whistle &nbsp; <kbd data-key="KeyG">G</kbd> bell &nbsp; <kbd data-key="KeyX">X</kbd> change ends (at a stand)<br>
 <kbd data-key="KeyC">C</kbd> camera &nbsp; right-drag look (<kbd data-key="KeyV">V</kbd> ahead)<br>
 <kbd data-key="KeyM">M</kbd> map &nbsp; <kbd data-key="KeyQ">Q</kbd> sound &nbsp; <kbd data-key="KeyR">R</kbd> restart &nbsp; <kbd data-key="Escape">Esc</kbd> menu<br>
-<kbd data-key="KeyT">T</kbd> timetable card &nbsp; <kbd data-key="KeyO">O</kbd> settings &nbsp; <kbd data-key="KeyI">I</kbd> about<span class="fsk"> &nbsp; <kbd id="helpfull">F</kbd> full screen</span></div>
+<kbd data-key="KeyT">T</kbd> timetable card &nbsp; <kbd data-key="KeyO">O</kbd> settings &nbsp; <kbd data-key="KeyI">I</kbd> about<span class="fsk"> &nbsp; <kbd id="helpfull">F</kbd> full screen</span></span><span class="hcam"><kbd data-key="KeyW" data-hold>W</kbd><kbd data-key="KeyA" data-hold>A</kbd><kbd data-key="KeyS" data-hold>S</kbd><kbd data-key="KeyD" data-hold>D</kbd> move &nbsp; <kbd data-key="KeyQ" data-hold>Q</kbd>/<kbd data-key="KeyE" data-hold>E</kbd> down, up &nbsp; <kbd data-key="ShiftLeft" data-hold>Shift</kbd> faster<br>
+right-drag look (<kbd data-key="KeyV">V</kbd> along the line)<br>
+<kbd data-key="KeyM">M</kbd> map &nbsp; <kbd data-key="KeyZ">Z</kbd> sound &nbsp; <kbd data-key="KeyR">R</kbd> back to the station &nbsp; <kbd data-key="Escape">Esc</kbd> menu<br>
+<kbd data-key="KeyO">O</kbd> settings &nbsp; <kbd data-key="KeyI">I</kbd> about<span class="fsk"> &nbsp; <kbd id="helpfullc">F</kbd> full screen</span></span></div>
 <div id="clock"></div>
 <div id="sheet" class="hidden"><button class="x" id="sheetx" aria-label="Put the timetable card away">&times;</button><div id="sheetbody"></div></div>
 <div id="hv" class="hidden" aria-live="off">
@@ -189,11 +198,12 @@
     <div id="ver"></div>
   </div>
   <div id="panel">
+    <div id="linerow"><label for="line">Route</label><select id="line"></select><div id="routenote"></div></div>
     <div id="hint"></div>
-    <div><label for="sched">Timetable of 5 June 1949</label><select id="sched" size="9"></select></div>
+    <div id="schedrow"><label for="sched">Timetable of 5 June 1949</label><select id="sched" size="9"></select></div>
     <div id="stops"></div>
     <div><label for="from">From</label><select id="from"></select></div>
-    <div><label for="to">To</label><select id="to"></select></div>
+    <div id="torow"><label for="to">To</label><select id="to"></select></div>
     <div class="pair">
       <div><label for="date">Date</label><input id="date" type="date" min="1941-02-09" max="1963-01-20" value="1950-06-06"></div>
       <div><label for="time">Time</label><input id="time" type="time" value="09:00"></div>
@@ -211,20 +221,29 @@
 <div id="err"></div>
 <div id="pad" class="hidden">
   <!-- right hand: the controller. Power above brake, large; the emergency brake beside them -->
-  <button class="big go" data-key="KeyW" data-hold style="right:14px;bottom:112px" aria-label="Power"><svg viewBox="0 0 24 24"><path d="M12 19V5M5 12l7-7 7 7"/></svg>power</button>
-  <button class="big stop" data-key="KeyS" data-hold style="right:14px;bottom:14px" aria-label="Brake"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12l7 7 7-7"/></svg>brake</button>
-  <button class="mid emg" data-key="Space" style="right:112px;bottom:14px" aria-label="Emergency brake"><svg viewBox="0 0 24 24"><path d="M8 3h8l5 5v8l-5 5H8l-5-5V8z"/><path d="M12 7.5v5.5M12 16.5v.2"/></svg></button>
+  <button class="big go tr" data-key="KeyW" data-hold style="right:14px;bottom:112px" aria-label="Power"><svg viewBox="0 0 24 24"><path d="M12 19V5M5 12l7-7 7 7"/></svg>power</button>
+  <button class="big stop tr" data-key="KeyS" data-hold style="right:14px;bottom:14px" aria-label="Brake"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12l7 7 7-7"/></svg>brake</button>
+  <button class="mid emg tr" data-key="Space" style="right:112px;bottom:14px" aria-label="Emergency brake"><svg viewBox="0 0 24 24"><path d="M8 3h8l5 5v8l-5 5H8l-5-5V8z"/><path d="M12 7.5v5.5M12 16.5v.2"/></svg></button>
   <!-- left hand: horn or whistle (held) and bell; above them the lesser things -->
-  <button class="mid" data-key="KeyH" data-hold style="right:112px;bottom:86px" aria-label="Horn or whistle"><svg viewBox="0 0 24 24"><path d="M3 10.5v3M3 12h6l9-5.5v11L9 12M9 12v5.5h2.6V13.6"/><path d="M21 9.5v5"/></svg></button>
-  <button class="mid" id="padbell" data-key="KeyG" style="right:112px;bottom:158px" aria-label="Bell"><svg viewBox="0 0 24 24"><path d="M6 17h12l-1.5-2.5V10a4.5 4.5 0 0 0-9 0v4.5z"/><path d="M10.5 20a1.6 1.6 0 0 0 3 0M12 3.5v2"/></svg></button>
-  <button class="sm" id="padfull" style="left:14px;bottom:170px" aria-label="Full screen"><svg viewBox="0 0 24 24"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/></svg></button><button class="sm" data-key="KeyC" style="left:14px;bottom:14px" aria-label="Camera"><svg viewBox="0 0 24 24"><path d="M3 8h4l1.5-2.5h7L17 8h4v11H3z"/><circle cx="12" cy="13" r="3.4"/></svg></button>
-  <button class="sm" data-key="KeyX" style="left:66px;bottom:14px" aria-label="Change ends"><svg viewBox="0 0 24 24"><path d="M4 8h14M14 4l4 4-4 4M20 16H6M10 12l-4 4 4 4"/></svg></button>
+  <button class="mid tr" data-key="KeyH" data-hold style="right:112px;bottom:86px" aria-label="Horn or whistle"><svg viewBox="0 0 24 24"><path d="M3 10.5v3M3 12h6l9-5.5v11L9 12M9 12v5.5h2.6V13.6"/><path d="M21 9.5v5"/></svg></button>
+  <button class="mid tr" id="padbell" data-key="KeyG" style="right:112px;bottom:158px" aria-label="Bell"><svg viewBox="0 0 24 24"><path d="M6 17h12l-1.5-2.5V10a4.5 4.5 0 0 0-9 0v4.5z"/><path d="M10.5 20a1.6 1.6 0 0 0 3 0M12 3.5v2"/></svg></button>
+  <button class="sm" id="padfull" style="left:14px;bottom:170px" aria-label="Full screen"><svg viewBox="0 0 24 24"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/></svg></button><button class="sm tr" data-key="KeyC" style="left:14px;bottom:14px" aria-label="Camera"><svg viewBox="0 0 24 24"><path d="M3 8h4l1.5-2.5h7L17 8h4v11H3z"/><circle cx="12" cy="13" r="3.4"/></svg></button>
+  <button class="sm tr" data-key="KeyX" style="left:66px;bottom:14px" aria-label="Change ends"><svg viewBox="0 0 24 24"><path d="M4 8h14M14 4l4 4-4 4M20 16H6M10 12l-4 4 4 4"/></svg></button>
   <button class="sm" data-key="KeyM" style="left:118px;bottom:14px" aria-label="Map"><svg viewBox="0 0 24 24"><path d="M3 6l6-2 6 2 6-2v14l-6 2-6-2-6 2zM9 4v14M15 6v14"/></svg></button>
-  <button class="sm" id="padsound" data-key="KeyQ" style="left:14px;bottom:66px" aria-label="Sound"><svg viewBox="0 0 24 24"><path d="M4 10v4h3l5 4V6l-5 4z"/><path d="M16 9.5a3.5 3.5 0 0 1 0 5"/></svg></button>
+  <button class="sm tr" id="padsound" data-key="KeyQ" style="left:14px;bottom:66px" aria-label="Sound"><svg viewBox="0 0 24 24"><path d="M4 10v4h3l5 4V6l-5 4z"/><path d="M16 9.5a3.5 3.5 0 0 1 0 5"/></svg></button>
   <button class="sm" data-key="KeyR" style="left:66px;bottom:66px" aria-label="Restart"><svg viewBox="0 0 24 24"><path d="M20 12a8 8 0 1 1-2.6-5.9M20 4v4.5h-4.5"/></svg></button>
   <button class="sm" data-key="Escape" style="left:118px;bottom:66px" aria-label="Menu"><svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+  <!-- the free camera: a cross of arrows to move it (right hand), down and up beside it, and a switch for speed -->
+  <button class="mid cm" data-key="KeyW" data-hold style="right:82px;bottom:150px" aria-label="Forward"><svg viewBox="0 0 24 24"><path d="M12 19V5M5 12l7-7 7 7"/></svg></button>
+  <button class="mid cm" data-key="KeyS" data-hold style="right:82px;bottom:14px" aria-label="Back"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12l7 7 7-7"/></svg></button>
+  <button class="mid cm" data-key="KeyA" data-hold style="right:150px;bottom:82px" aria-label="Left"><svg viewBox="0 0 24 24"><path d="M19 12H5M12 5l-7 7 7 7"/></svg></button>
+  <button class="mid cm" data-key="KeyD" data-hold style="right:14px;bottom:82px" aria-label="Right"><svg viewBox="0 0 24 24"><path d="M5 12h14M12 5l7 7-7 7"/></svg></button>
+  <button class="mid cm" data-key="KeyE" data-hold style="right:232px;bottom:118px" aria-label="Up"><svg viewBox="0 0 24 24"><path d="M5 15l7-7 7 7M5 20h14"/></svg></button>
+  <button class="mid cm" data-key="KeyQ" data-hold style="right:232px;bottom:46px" aria-label="Down"><svg viewBox="0 0 24 24"><path d="M5 9l7 7 7-7M5 4h14"/></svg></button>
+  <button class="sm cm" id="padfast" data-key="ShiftLeft" data-toggle style="right:91px;bottom:91px" aria-label="Faster"><svg viewBox="0 0 24 24"><path d="M4 6l7 6-7 6M12 6l7 6-7 6"/></svg></button>
+  <button class="sm cm" id="padsoundc" data-key="KeyZ" style="left:14px;bottom:66px" aria-label="Sound"><svg viewBox="0 0 24 24"><path d="M4 10v4h3l5 4V6l-5 4z"/><path d="M16 9.5a3.5 3.5 0 0 1 0 5"/></svg></button>
   <!-- and above them: the timetable card, settings, about -->
-  <button class="sm" id="padcard" data-key="KeyT" style="left:14px;bottom:118px" aria-label="Timetable card"><svg viewBox="0 0 24 24"><path d="M6 3h12v18H6z"/><path d="M9 8h6M9 12h6M9 16h4"/></svg></button>
+  <button class="sm tr" id="padcard" data-key="KeyT" style="left:14px;bottom:118px" aria-label="Timetable card"><svg viewBox="0 0 24 24"><path d="M6 3h12v18H6z"/><path d="M9 8h6M9 12h6M9 16h4"/></svg></button>
   <button class="sm" data-key="KeyO" style="left:66px;bottom:118px" aria-label="Settings"><svg viewBox="0 0 24 24"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/></svg></button>
   <button class="sm" data-key="KeyI" style="left:118px;bottom:118px" aria-label="About"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.2"/></svg></button>
 </div>
