@@ -1,4 +1,5 @@
 #include "sim.h"
+#include "line.h"
 #include "sky.h"
 #include "skyline.h"
 #include "lettering.h"
@@ -762,7 +763,10 @@ static const Spot SPOTS[] = {
     {117210, 117410, 30, 20},       // Austin
     {118140, 118290, 15, 30},       // Oklahoma: northbound at restricted speed onto the double track, southbound 30
 };
+// A line's own part (the Evanston 'L', Howard to Linden): 'L' running, 45 mph as on the North Side main line north of Wilson
+// (ASSUMED: no figure for the Evanston line was found), and 15 mph over the last 150 m into the terminal's track.
 static double zone_limit(double s, int dir) {
+    if (!line_on_main(s)) { double mph = s > route_length(*g->world.route) - 150 ? 15 : 45; return mph * 0.44704; }
     double d = s - ROUTE_HOWARD; int k = 0;
     while (d > ZONES[k].to) k++;
     double mph = g->ctaCars ? ZONES[k].cta : ZONES[k].nsl;
@@ -807,7 +811,7 @@ static void speed_board_mesh(int mph) {
 static void speed_board_list() {
     NBOARDS = 0;
     auto add = [&](double s, int dir, int mph) {
-        if (s < 60 || s > route_length(*g->world.route) - 60 || NBOARDS >= 64 || mph < 5 || mph > 75) return;
+        if (s < 60 || s > route_length(*g->world.route) - 60 || NBOARDS >= 64 || mph < 5 || mph > 75 || !line_on_main(s)) return;
         // not on a station's platform (its post stood in the middle of one): before the platform's near end instead
         const SceneData& sc_ = *g->world.scene;
         for (int i = 0; i < sc_.nstations; i++) { double half = sc_.stations[i].kind >= STATION_L && sc_.stations[i].kind <= STATION_ALT_STOP ? 108 : 64; if (m_abs(s - sc_.stations[i].s) < half) s = sc_.stations[i].s - dir * (half + 4); }      // (an 'L' station's island platforms run up to 105 m either way)
@@ -1238,8 +1242,8 @@ static bool in_pond(const SceneData& sc, double x, double z) {
 // once for each, the first time it is near, by testing it at some 600 points on a grid.
 static double ghost_ground(const RouteData& rd, const SceneData& sc, int i) {
     struct G { int i; float m2; };
-    static G tab[1024]; static const SceneData* tabFor = nullptr;
-    if (tabFor != &sc) { for (G& e : tab) e.i = -1; tabFor = &sc; }
+    static G tab[1024]; static const SceneData* tabFor = nullptr; static int tabGen = -1;
+    if (tabFor != &sc || tabGen != LINE_GEN) { for (G& e : tab) e.i = -1; tabFor = &sc; tabGen = LINE_GEN; }
     for (unsigned k = 0, h = (unsigned)i * 2654435761u; k < 1024; k++) {
         G& e = tab[(h + k) & 1023];
         if (e.i == i) return e.m2;
@@ -1392,10 +1396,16 @@ void sim_configure(int from, int to, int year, int dayOfYear, double clockSecond
     traffic_reset(*g->traffic, clockSeconds, weekday_of(year, dayOfYear));
 }
 
+// the line the next sim_init makes the run on (line.h): set before it, the page starting the simulator again to change it
+static int WANT_LINE = LINE_MAIN;
+void sim_line(int id) { WANT_LINE = id >= 0 && id < LINE_COUNT ? id : LINE_MAIN; }
+int sim_line_in_use() { return LINE; }
+
 void sim_init() {
     g = (Sim*)el_alloc(sizeof(Sim));
     memset((void*)g, 0, sizeof(Sim));
-    world_init(g->world, route_howard_dempster, scene_howard_dempster);
+    line_use(WANT_LINE);
+    world_init(g->world, line_route(), line_scene());
     {   // Tower 12: the curve a CTA train going round the Loop counterclockwise takes from Van Buren up Wabash.
         // Our southbound line turns south there instead; the curve is a quarter circle from where that
         // line runs straight along Van Buren to our northbound track on Wabash.
@@ -1484,8 +1494,8 @@ void sim_init() {
         g->skyFar[b] = skyline_build(g->skyPos[b], false, b, sink, toTrack); g->skyNear[b] = skyline_build(g->skyPos[b], true, b, sink, toTrack);
         if (skyline_depot(b) || skyline_church_model(b)) g->skySee[b] = skyline_build(g->skyPos[b], true, b, sink, toTrack, &g->skyIn[b]);      // (seen into close to)
     }
-    cta_init(g->cta, route_howard_dempster, scene_howard_dempster); g->cta.limit = cta_limit_at;
-    nsl_init(g->nsl, route_howard_dempster, scene_howard_dempster);
+    cta_init(g->cta, line_route(), line_scene()); g->cta.limit = cta_limit_at;
+    nsl_init(g->nsl, line_route(), line_scene());
     g->traffic = traffic_create(g->world);
     train_build(g->meshes);
     sim_configure(0, 99, 1950, 157, 9 * 3600, 1);                                // Wilson Avenue to the end of the line built, 9 a.m. on 6 June

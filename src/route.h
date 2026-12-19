@@ -87,3 +87,4 @@ double grid_height(const RouteData& rd, double x, double z);
 void route_locate(const RouteData& rd, double x, double z, double& s, double& lat);
 
 extern const RouteData route_howard_dempster;
+extern int LINE_GEN;                // counts the lines put to use (src/line.cpp): what is worked out once for a route is worked out again for each

@@ -30,11 +30,16 @@ DEMS = [('build/south/dem_south.tif', (-87.690, 41.955, -87.640, 42.027)),
         ('build/south5/dem_south5.tif', (-87.650, 41.7885, -87.596, 41.861))]      # (south of 16th Street: for the old branches at Indiana Avenue only, tools/old_l.py)
 NORTH_BBOX = (-87.780, 42.004, -87.650, 42.076)
 REACH = 1500.0; PITCH = 7.62; SECTION = 200.0; TRACK_GAP = 3.9
-meta = json.load(open(os.path.join(ROOT, 'build/route_meta.json')))
+# The main line, or (LINE=evanston ...) a line that leaves it (tools/build_line.py): every side track along it is written,
+# the main line's part included, to src/gen/branches_<line>.cpp; the main line's own other outputs are left alone.
+LINE = os.environ.get('LINE', '')
+LDIR = os.path.join(ROOT, 'build', 'line_' + LINE) if LINE else os.path.join(ROOT, 'build')
+meta = json.load(open(os.path.join(LDIR, 'route_meta.json')))
+SPLIT = float(meta.get('s0', 1e18))
 NORTH_S0 = meta['howard'] + 7875.0 - 60      # Dempster Street: beyond it the old roadbed on the map is our route
-line = np.load(os.path.join(ROOT, 'build/route_line.npy')); STEP = meta['step']
-tracks = np.load(os.path.join(ROOT, 'build/route_tracks.npy'))
-prof = list(csv.DictReader(open(os.path.join(ROOT, 'build/route_profile.csv'))))
+line = np.load(os.path.join(LDIR, 'route_line.npy')); STEP = meta['step']
+tracks = np.load(os.path.join(LDIR, 'route_tracks.npy'))
+prof = list(csv.DictReader(open(os.path.join(LDIR, 'route_profile.csv'))))
 rail_y = np.array([float(r['rail']) for r in prof])
 NSEC = int((len(line) - 1) * STEP / SECTION) + 1
 tleft = np.minimum(tracks[:, 3], np.where(tracks[:, :3] < 900, tracks[:, :3], 0).min(1))
@@ -53,7 +58,7 @@ def on_route(pts, margin):
     lat = (rel * right_[k]).sum(1)
     return (lat > tleft[k] - margin) & (lat < margin) & (np.abs((rel * tan_[k]).sum(1)) < 12)
 dems = [(np.array(Image.open(os.path.join(ROOT, p))).astype(float), box) for p, box in DEMS]
-ndems = [(np.array(Image.open(os.path.join(ROOT, b_['file']))).astype(float), tuple(b_['box'])) for nb_ in ('build/north2/dem_bands.json', 'build/wis/dem_bands.json') for b_ in json.load(open(os.path.join(ROOT, nb_)))]
+ndems = [(np.array(Image.open(os.path.join(ROOT, b_['file']))).astype(float), tuple(b_['box'])) for nb_ in ('build/north2/dem_bands.json', 'build/wis/dem_bands.json') + (('build/%s/dem_bands.json' % LINE,) if LINE else ()) for b_ in json.load(open(os.path.join(ROOT, nb_)))]
 north = np.hstack([np.array(Image.open(os.path.join(ROOT, 'build/dem2_%d.tif' % k))) for k in (0, 1)]).astype(float)
 def sample(d, box, lon, lat):
     H_, W_ = d.shape
@@ -74,7 +79,7 @@ def ground(pts):
 
 OPEN_1950 = (-87.6260, 41.8655, -87.6120, 41.8895)      # west, south, east, north
 ways = {}
-for fn in [os.path.join(d, 'osm_rail.json') for d in DIRS] + ['build/scene/osm_%s.json' % k for k in 'ACN']:
+for fn in [os.path.join(d, 'osm_rail.json') for d in DIRS] + ['build/scene/osm_%s.json' % k for k in 'ACN'] + ([os.path.relpath(f_, ROOT) for f_ in sorted(__import__('glob').glob(os.path.join(ROOT, 'build', LINE, 'api', '*.json')))] if LINE else []):
     for e in json.load(open(os.path.join(ROOT, fn)))['elements']:
         t = e.get('tags', {})
         # 'L' tracks, yards and sidings among them; the steam railroads; and lines since abandoned
@@ -140,6 +145,16 @@ for wid in sorted(ways):
                 if vi[0] != n: vi, vg = vi[::-1], vg[::-1]
                 ids += vi[1:]; geo += vg[1:]; br += vb[1:]
     chains.append((np.array([proj(*g) for g in geo]), np.array(br, int)))
+# On a line that leaves the main line, the main line's own track beyond the place it leaves it (the Skokie Valley line,
+# turning west out of Howard) is two side tracks: laid on the main line's centre line and its southbound line as far as
+# REACH. Along the stretch the two share they fall on this line's own tracks and are dropped as copies of them.
+if LINE:
+    _m = np.load(os.path.join(ROOT, 'build/route_line.npy')); _mt = np.load(os.path.join(ROOT, 'build/route_tracks.npy'))
+    _k0 = int(SPLIT / STEP); _k1 = min(len(_m), _k0 + int(2200 / STEP))
+    _q = _m[_k0:_k1]; _tq = np.gradient(_q, axis=0); _tq /= np.linalg.norm(_tq, axis=1)[:, None]; _rq = np.stack([-_tq[:, 1], _tq[:, 0]], axis=1)
+    chains.append((_q.copy(), np.full(len(_q), 1)))
+    chains.append((_q + _rq * _mt[_k0:_k1, 3][:, None], np.full(len(_q), 1)))
+    print('the main line beyond s=%.0f carried as two side tracks, %.0f m' % (SPLIT, (_k1 - _k0) * STEP))
 # Clark junction in 1950. Northbound Ravenswood trains came up track 4 (ours), crossed to track 3
 # by the crossovers between Belmont and School Street, and left track 3 across tracks 2 and 1 on
 # the level to the branch (chicago-l.org's page on Clark tower; docs/CTA_ROUTES_1950.md). Since
@@ -185,7 +200,7 @@ for _r in (np.split(_idx, np.nonzero(np.diff(_idx) > 1)[0] + 1) if len(_idx) els
             chains.append((line[_k] + right_[_k] * (tracks[_k, 3] * _u)[:, None], np.full(len(_ss), 4)))
     else: _xs = _xn = 0.0
     PASSING_OUT.append((_a, _b, _xs, _xn))
-with open(os.path.join(ROOT, 'src/gen/passing.cpp'), 'w') as _f:
+with open(os.path.join(ROOT, 'src/gen/passing.cpp') if not LINE else os.devnull, 'w') as _f:
     _f.write('// Generated by tools/build_branches.py: do not edit. Passing tracks: from, to along the line; then where the crossover south of it leaves our\n// track and where the one north of it comes back (each 70 m long; 0, 0: no crossovers, southbound trains only).\n')
     _f.write('extern const float PASSING_TRACKS[][4] = {' + ' '.join('{%.1ff, %.1ff, %.1ff, %.1ff},' % p_ for p_ in PASSING_OUT) + ' {0, 0, 0, 0}};\nextern const int PASSING_NTRACKS = %d;\n' % len(PASSING_OUT))
 print('passing tracks: %d, with a crossover at each end: %d' % (len(PASSING_OUT), sum(1 for p_ in PASSING_OUT if p_[2])))
@@ -545,13 +560,13 @@ runs = build_runs(None)
 # Elevated lines of 1950 since taken down (data/old_l_1950.json): built from the tracks they joined
 import old_l
 def _unproj(p): return (meta['lat0'] + math.degrees(-p[1] / meta['RM']), meta['lon0'] + math.degrees(p[0] / (meta['RN'] * coslat)))
-_old = old_l.add(runs, {'proj': proj, 'unproj': _unproj, 'ground': ground, 'roll': roll, 'smooth': smooth, 'PITCH': PITCH, 'ROOT': ROOT, 'line': line, 'tracks': tracks, 'tan': tan_, 'right': right_, 'rail_y': rail_y, 'STEP': STEP, 'meta': meta})
+_old = old_l.add(runs, {'LDIR': LDIR, 'proj': proj, 'unproj': _unproj, 'ground': ground, 'roll': roll, 'smooth': smooth, 'PITCH': PITCH, 'ROOT': ROOT, 'line': line, 'tracks': tracks, 'tan': tan_, 'right': right_, 'rail_y': rail_y, 'STEP': STEP, 'meta': meta})
 runs += _old
 # The North Shore Line's own other lines inside the strip (data/nsl_branches_1950.json): the Shore Line, the East Line, the Mundelein branch
 import nsl_branches
-runs += nsl_branches.add(runs, {'proj': proj, 'unproj': _unproj, 'ground': ground, 'roll': roll, 'smooth': smooth, 'PITCH': PITCH, 'ROOT': ROOT, 'line': line, 'tracks': tracks, 'tan': tan_, 'right': right_, 'rail_y': rail_y, 'STEP': STEP, 'meta': meta})
-_ol = json.load(open(os.path.join(ROOT, 'build/old_l.json')))
-with open(os.path.join(ROOT, 'src/gen/old_stations.cpp'), 'w') as _f:
+runs += [] if LINE else nsl_branches.add(runs, {'proj': proj, 'unproj': _unproj, 'ground': ground, 'roll': roll, 'smooth': smooth, 'PITCH': PITCH, 'ROOT': ROOT, 'line': line, 'tracks': tracks, 'tan': tan_, 'right': right_, 'rail_y': rail_y, 'STEP': STEP, 'meta': meta})
+_ol = json.load(open(os.path.join(LDIR, 'old_l.json')))
+with open(os.path.join(ROOT, 'src/gen/old_stations.cpp') if not LINE else os.devnull, 'w') as _f:
     _f.write('// Generated by tools/build_branches.py (tools/old_l.py): platforms of the old elevated lines. Do not edit.\n#include "../scene.h"\n')
     _rows = []
     for ax_, az_, bx_, bz_, y_, hw_, fl_ in _ol.get('platforms', []):
@@ -1101,9 +1116,10 @@ for ri, (pts, y, steel, wj, snapped, ecode, edist) in enumerate(runs):
     kk, _ = locate(pts)
     for i in range(len(pts)):
         rows.append((pts[i, 0], pts[i, 1], y[i], len(rows) + 1 if i + 1 < len(pts) else -1, int(min(kk[i] * STEP / SECTION, NSEC - 1)), int(steel[i]) | (2 if i % 2 == 0 else 0) | (int(round(wj[i] * 15)) << 3)))
-with open(os.path.join(ROOT, 'src/gen/branches.cpp'), 'w') as f:
+_RNAME = 'BRANCH_RAILS_' + (LINE.upper() if LINE else 'MAIN')
+with open(os.path.join(ROOT, 'src/gen/branches_%s.cpp' % LINE if LINE else 'src/gen/branches.cpp'), 'w') as f:
     f.write('// Generated by tools/build_branches.py: other tracks that joined the route. Do not edit.\n#include "../scene.h"\n')
-    f.write('extern const SceneRail BRANCH_RAILS[] = {\n' + ''.join('  {%.2ff, %.2ff, %.2ff, %d, %d, %d},\n' % r for r in rows) + '  {0, 0, 0, -1, -1, 0}\n};\nextern const int NBRANCH_RAILS = %d;\n' % len(rows))
+    f.write('extern const SceneRail ' + _RNAME + '[] = {\n' + ''.join('  {%.2ff, %.2ff, %.2ff, %d, %d, %d},\n' % r for r in rows) + '  {0, 0, 0, -1, -1, 0}\n};\nextern const int N' + _RNAME + ' = %d;\n' % len(rows))
 print('%d tracks, %.1f km, %d points' % (len(runs), sum(len(r[0]) for r in runs) * PITCH / 1000, len(rows)))
 for pts, y, steel, wj, snapped, ecode, edist in sorted(runs, key=lambda r: locate(r[0][:1])[0][0]):
     kk, dd = locate(pts)

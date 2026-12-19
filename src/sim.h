@@ -101,6 +101,8 @@ struct Sim {
 };
 extern "C" {
 void sim_init();
+void sim_line(int id);           // the line the next sim_init sets the run on (line.h: LINE_MAIN, LINE_EVANSTON)
+int sim_line_in_use();
 // start a run: stations by index, day of the year (1 = 1 January), clock time in seconds, daylight time 0 or 1
 void sim_configure(int from, int to, int year, int dayOfYear, double clockSeconds, double dstHours);
 void sim_key(int key, int down);

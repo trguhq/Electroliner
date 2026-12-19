@@ -51,12 +51,12 @@ struct SceneWaterTri { float x0, z0, x1, z1, x2, z2; int area; };
 // rail height, the point it runs on to (-1 at the end) and the section it is built with.
 // kind: 1 on the steel 'L' structure, 2 a bent stands here, 4 a yard track lying on the ground as it is.
 struct SceneRail { float x, z, y; int next, sec, kind; };
-extern const SceneRail BRANCH_RAILS[]; extern const int NBRANCH_RAILS;
+extern const SceneRail* BRANCH_RAILS; extern int NBRANCH_RAILS;      // the line in use (src/line.cpp)
 // A platform of one of the old elevated lines (tools/old_l.py): the ends of its middle line, rail height there, half its
 // width, the section that draws it, and flags: 1 a canopy, 2 or 4 a railing along its left or right edge, 8 on posts, 16 a stair
 struct ScenePlat { float ax, az, bx, bz, y, half; int sec, flags; };
 extern const ScenePlat OLD_PLATS[]; extern const int NOLD_PLATS;
-extern const ScenePlat NSL_PLATS[]; extern const int NNSL_PLATS;      // the North Shore's branch stations (tools/nsl_branches.py): flag 32 a low platform, 64 a station building behind it
+extern const ScenePlat* NSL_PLATS; extern int NNSL_PLATS;      // the North Shore's branch stations (tools/nsl_branches.py): flag 32 a low platform, 64 a station building behind it
 extern const float NSL_THIRD_TRACK[2];
 extern const float OUTER_PAIR[3];
 extern const float SUBWAY_PORTAL[7];      // the subway's portal at 13th Street (tools/old_l.py)

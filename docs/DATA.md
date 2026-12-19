@@ -6,6 +6,7 @@
 | Track alignment, Dempster to Harmswoods | The abandoned right-of-way as OpenStreetMap maps it (ways tagged railway=abandoned/disused, old operator CNS&M), read 2026-12-14 | ODbL 1.0 | `data/raw/extension_dempster_harmswoods.csv`, `src/gen/route_howard_dempster.cpp` |
 | Ground heights | USGS 3D Elevation Program, 3DEPElevation ImageServer, bare earth, about 2 m cells, NAVD88 | Public domain (US Government work) | `src/gen/route_howard_dempster.cpp` (profile, ground beside the track, and a 25 m grid reaching 1.2 km either side); the raster itself (44 MB) is not committed |
 | Streets, building footprints, grade crossings | OpenStreetMap ways tagged highway / building and level-crossing nodes, fetched 2026-12-14 (Overpass for the south half, api.openstreetmap.org tiles for the north) | ODbL 1.0, © OpenStreetMap contributors | `src/gen/scene_howard_dempster.cpp`, `data/howard_dempster_buildings.csv`; raw extracts (18 MB) not committed |
+| Building footprints where OpenStreetMap has none (the Evanston line: north Evanston and Wilmette) | Microsoft Global ML Building Footprints, quadkey tiles 030222213 and 030222231 (github.com/microsoft/GlobalMLBuildingFootprints), read 2026-12-19 | ODbL 1.0, © Microsoft | `src/gen/scene_evanston.cpp`, `data/evanston_buildings.csv` (ids from 9,000,000,001); the tiles (148 MB) are not committed |
 | Year built, property class, storeys, wall material | Cook County Assessor's Office open data (datacatalog.cookcountyil.gov): Parcel Universe `pabr-t5kh`, Single and Multi-Family Improvement Characteristics `x54s-btds`, Residential Condominium Unit Characteristics `3r7i-mrz4`, Commercial Valuation Data `csik-bsws`; tax year 2026 (not yet final) | No licence stated on the portal; attribution "Cook County Assessor's Office". Only the derived year and type per building are kept here | same two files |
 
 `src/gen/route_howard_dempster.cpp` is a database derived from OpenStreetMap and is
@@ -2944,3 +2945,23 @@ structure numbers (docs/north_research.md, B3); OpenStreetMap power lines (ODbL)
   outline (which of the two stood there in 1950 is not known). ASSUMED: that each yard stood in 1950 as the lines did;
   its equipment and their layout (after the pattern of yards of the 1920s to 1950s).
 - Towers more than 1.5 km from the track draw their bracing plain even when near, to keep the far lines cheap.
+
+## The Evanston line, Howard to Linden (in progress, not yet published)
+
+A second line in the same engine: the main line from the Loop to Howard, then the Evanston 'L' to Linden Avenue,
+Wilmette (`LINE_EVANSTON`, `src/line.cpp`). The line is put together when the game starts from the main line's data
+before Howard and the Evanston segment's after it (route, ground grid, scene by sections), so nothing south of Howard
+is built twice.
+
+- Track: OpenStreetMap's two Evanston tracks (ODbL, fetched through the OSM API, 2026-12-18), joined to the main line's
+  northbound track 100 m north of Howard by a 220 m curve; the profile from USGS 3DEP (public domain) under the fill,
+  with 5.3 m over the streets the embankment bridges and no grade over 1.8 per cent (`tools/build_line.py`).
+- Stations: South Boulevard, Main, Dempster, Davis, Foster, Noyes, Central, Isabella and Linden, as 'L' stops; island
+  platforms where the tracks part (South Boulevard, Foster, Noyes, Central, Linden).
+- Power: third rail to just north of South Boulevard, then overhead wire to Isabella, taken by the 'L' cars' trolley
+  poles (the Evanston line kept its wire until 1973), and third rail again into Linden (ASSUMED where each change
+  stood).
+- Buildings: OpenStreetMap's outlines, and Microsoft's where OpenStreetMap has none (31,471 added within the
+  corridor's box; `tools/msbf_fill.py`), both dated by the Cook County assessor's records (46,091 parcels from
+  Rogers Park to Wilmette) and kept or dropped as on the main line: 8,214 kept within 650 m of the track.
+- Not yet done: the page's choice of line, the timetable trains on it, the stations' own buildings and the landmarks.

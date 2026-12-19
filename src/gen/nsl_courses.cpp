@@ -118,7 +118,7 @@ extern const BranchRun BRANCH_RUNS[] = {
 extern const int BRANCH_NRUNS = 91;
 #include "../scene.h"
 // the branch stations' low platforms (as OLD_PLATS; flag 32 low, 64 a station building behind it)
-extern const ScenePlat NSL_PLATS[] = {
+extern const ScenePlat NSL_PLATS_MAIN[] = {
   {-14300.55f, -28710.14f, -14298.21f, -28780.10f, 208.40f, 1.50f, 322, 100},
   {-14310.71f, -28710.48f, -14308.37f, -28780.44f, 208.23f, 1.50f, 322, 34},
   {-14312.76f, -30457.17f, -14312.67f, -30487.17f, 202.74f, 1.50f, 330, 36},
@@ -144,6 +144,6 @@ extern const ScenePlat NSL_PLATS[] = {
   {-14354.84f, -28830.26f, -14331.88f, -28803.84f, 203.13f, 1.50f, 322, 34},
   {0, 0, 0, 0, 0, 0, -1, 0}
 };
-extern const int NNSL_PLATS = 23;
+extern const int NNSL_PLATS_MAIN = 23;
 // along our line, where the branch's single track lies beside ours on the right as a third track
 extern const float NSL_THIRD_TRACK[2] = {63690.0f, 64380.0f};

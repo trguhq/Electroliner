@@ -1,6 +1,7 @@
 // Street traffic: cars run both ways along the through streets, keep their
 // distance, and stop for a grade crossing whose protection is working.
 #include "sim.h"
+#include "line.h"
 
 // Vehicles: six colours of sedan, then a pickup, a tractor and semi-trailer, a dump truck, a
 // city bus, a police car and a fire engine. Half-lengths for spacing and for the lamps.
@@ -678,20 +679,20 @@ V3 traffic_car(const Traffic& t, const SceneData& sc, int i, V3& fwd) {
     if (!p.street) return own;
     // Milwaukee, where the track lies in the street: the street's own lanes, beside the tracks
     V3 q2 = pos; double wgt = 1;
-    if (world_street_lane(route_howard_dempster, q2, fwd, hw, &wgt)) return own + (q2 - own) * wgt;      // (eased into its lane as it turns into the street)
-    if (world_street_on(route_howard_dempster, pos.x, pos.z)) return own;         // on it, but crossing it or still turning: its heading eases it in, above
+    if (world_street_lane(line_route(), q2, fwd, hw, &wgt)) return own + (q2 - own) * wgt;      // (eased into its lane as it turns into the street)
+    if (world_street_on(line_route(), pos.x, pos.z)) return own;         // on it, but crossing it or still turning: its heading eases it in, above
     // Within 60 m of where that street begins or ends straight ahead of it or behind: eased across between its place on
     // an ordinary street and its lane (it jumped there, by as much as the width of both tracks).
     for (int sg = -1; sg <= 1; sg += 2) {
         const double L = 60; V3 f2, P2 = path_point(t, sc, p, c.d + c.dir * sg * L, c.dir, f2), qa = P2; double w2 = 0;
-        if (!world_street_lane(route_howard_dempster, qa, f2, hw, &w2) || w2 < 0.6) continue;
+        if (!world_street_lane(line_route(), qa, f2, hw, &w2) || w2 < 0.6) continue;
         double lo = 0, hi = L;
         for (int it = 0; it < 6; it++) {
             double m = (lo + hi) / 2; V3 fm, qm = path_point(t, sc, p, c.d + c.dir * sg * m, c.dir, fm); double wm = 0;
-            (void)wm; if (world_street_on(route_howard_dempster, qm.x, qm.z)) hi = m; else lo = m;
+            (void)wm; if (world_street_on(line_route(), qm.x, qm.z)) hi = m; else lo = m;
         }
         V3 fe, Pe = path_point(t, sc, p, c.d + c.dir * sg * hi, c.dir, fe), qe = Pe; double we = 0;
-        if (!world_street_lane(route_howard_dempster, qe, fe, hw, &we) || dot(fe, fwd) < 0.9) continue;
+        if (!world_street_lane(line_route(), qe, fe, hw, &we) || dot(fe, fwd) < 0.9) continue;
         double offE = dot(qe - Pe, cross(fe, V3{0, 1, 0})), k = 1 - hi / L;
         k = k * k * (3 - 2 * k);
         return pos + right * (keep + (offE - keep) * k);

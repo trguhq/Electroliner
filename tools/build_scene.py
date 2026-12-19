@@ -37,15 +37,22 @@ NOT_IN_1950 = {'Searle Parkway',      # no such street on the CERA track map
 HOUSE, FLAT, APARTMENT, STORE, INDUSTRIAL, GARAGE, CIVIC = range(7)
 TYPE_NAMES = ['house', 'flat', 'apartment', 'store', 'industrial', 'garage', 'civic']
 
-meta = json.load(open(os.path.join(ROOT, 'build/route_meta.json')))
-line = np.load(os.path.join(ROOT, 'build/route_line.npy'))           # x east, z south at each station
+# The main line, or (LINE=evanston ...) a line that leaves it, as tools/build_line.py lays it: the main line to SPLIT,
+# its own track beyond. For such a line this writes the whole of its scene but the bulk of the main line's sections
+# before SPLIT, which the simulator takes from the main line's own scene (src/line.cpp).
+LINE = os.environ.get('LINE', '')
+LDIR = os.path.join(ROOT, 'build', 'line_' + LINE) if LINE else os.path.join(ROOT, 'build')
+meta = json.load(open(os.path.join(LDIR, 'route_meta.json')))
+line = np.load(os.path.join(LDIR, 'route_line.npy'))           # x east, z south at each station
+SPLIT = float(meta.get('s0', 1e18))                             # beyond it nothing placed by the main line's own distances applies
+LINE_REACH = 650.0                                              # how far out buildings are taken along the line's own part
 STEP = meta['step']; L = (len(line) - 1) * STEP
 NSEC = int(L / SECTION) + 1
 HOWARD = meta['howard']                 # distances along the Skokie Valley line are counted from here
 YELLOW_END = HOWARD + 7875.0            # where today's line ends, at Dempster Street: beyond it the track is gone
 BUILT_UP_BEFORE_S = HOWARD + BUILT_UP_BEFORE_HOWARD
 NORTH_S0 = YELLOW_END + 2300.0         # about Old Orchard Road: beyond it the line to the state line
-tracks = np.load(os.path.join(ROOT, 'build/route_tracks.npy'))      # per station: three other tracks (1000 = none), the southbound line
+tracks = np.load(os.path.join(LDIR, 'route_tracks.npy'))      # per station: three other tracks (1000 = none), the southbound line
 tleft = np.minimum(tracks[:, 3], np.where(tracks[:, :3] < 900, tracks[:, :3], 0).min(1))
 tan_ = np.gradient(line, axis=0); tan_ /= np.linalg.norm(tan_, axis=1)[:, None]
 def on_railway(pts, margin):
@@ -116,7 +123,7 @@ if _m and _mn:
 def sec_of(s): return int(min(max(s / SECTION, 0), NSEC - 1))
 
 ways = {}; xnodes = {}
-for f in sorted(glob.glob(os.path.join(ROOT, 'build/scene/osm_*.json'))):
+for f in sorted(glob.glob(os.path.join(ROOT, 'build/scene/osm_*.json'))) + (sorted(glob.glob(os.path.join(ROOT, 'build', LINE, 'api', '*.json'))) + sorted(glob.glob(os.path.join(ROOT, 'build', LINE, 'osm_*.json'))) if LINE else []):
     for e in json.load(open(f))['elements']:
         if e['type'] == 'way' and 'geometry' in e: ways[e['id']] = e
         elif e['type'] == 'node': xnodes[e['id']] = e
@@ -300,7 +307,7 @@ for w in ways.values():
         if pd[0] > ROAD_REACH + 100 and not in_strip(p).any(): continue
         # A road lying along our track (not across it) north of Howard and short of the Milwaukee
         # streets was laid on the roadbed after the line closed (30th Avenue, Kenosha): left out.
-        if HOWARD + 300 < ps[0] < meta['street0'] - 150 and pd[0] < 40:
+        if HOWARD + 300 < ps[0] < min(meta['street0'] - 150, SPLIT) and pd[0] < 40:
             _ss, _dd = locate(np.vstack([p[i_] + (p[i_ + 1] - p[i_]) * t_ for i_ in range(len(p) - 1) for t_ in (0, 0.5)] + [p[-1]]))
             _on = _dd < 8.0
             # lying along it, not crossing it: the part on the roadbed runs 40 m or more down the line
@@ -556,6 +563,7 @@ for w, kind, width in road_ways:
 # data): a bridge over the tracks in 1950, filled in since, which today's map draws as plain road.
 for la_, lo_, name_ in ((42.93011, -87.91755, 'West College Avenue'), (42.27939, -87.85424, 'Green Bay Road')):
     s_, d_ = locate(np.array([proj(la_, lo_)])); k_ = min(int(s_[0] / STEP), len(tan_) - 1)
+    if d_[0] > 60: continue                                                   # (not on this line)
     overs.append((float(s_[0]), float(-tan_[k_, 1]), float(tan_[k_, 0]), name_))
 overs.sort()
 
@@ -608,6 +616,9 @@ LNAME = {'Wilson': 'Wilson Avenue', 'Howard': 'Howard Street', 'Morse': 'Morse A
 stations += [(s_, 5 if n_ in ('Roosevelt', 'Adams/Wabash', 'Madison/Wabash', 'Randolph/Wabash', 'Clark/Lake', 'Merchandise Mart', 'Grand', 'Chicago', 'Belmont', 'Wilson', 'Howard') else 4, LNAME.get(n_, n_)) for n_, s_ in meta['l_stations']]
 stations += [(s_, 6, n_) for n_, s_, _, _ in meta.get('alt_stations', [])]       # on the southbound line round the Loop
 stations.sort()
+if LINE:      # a line's own stops beyond where it leaves the main line ('L' stations: kind 5), and none of the main line's there
+    stations = [st_ for st_ in stations if st_[0] < SPLIT] + [(float(s_), 5, n_) for n_, s_ in meta.get('stops', [])]
+    stations.sort()
 # A local station's platforms run some 45 m either way from its mark. Where that reaches onto a
 # railway bridge (Drexel stood beside its avenue, not over it) the station is moved along, the way it
 # already lies from the bridge, until its platforms end 10 m clear of the span.
@@ -643,10 +654,12 @@ KENOSHA_S, RYAN_S = _s_at(42.5800, -87.84215), _s_at(42.87176, -87.88923)
 _ncj = next((s_ for s_, k_, n_ in stations if n_ == 'North Chicago Junction'), 0.0); _22nd = _ncj + 325.0          # 22nd Street (today's Martin Luther King Jr. Drive)
 def _plate(s_): n_ = int(round((12.04 + (s_ - (HOWARD - 72.0)) / 1609.344 - 3.0) * 10)); return n_ if n_ % 2 else n_ + 1      # Howard Street station: 12.04 miles from Roosevelt Road
 _s = max(s_ for s_, n_ in signals) + 1200.0
-while _s < STREET0 - 300:
+while _s < min(STREET0, L) - 300:
     if (_s < KENOSHA_S - 400 or _s > RYAN_S + 400) and not (_ncj - 183 < _s < _22nd + 43): signals.append((_s, _plate(_s)))
     _s += 1200.0
 for la_, lo_ in ((42.5800, -87.84215), (42.7091, -87.8164), (42.87176, -87.88923)): signals.append((_s_at(la_, lo_) - 150.0, _plate(_s_at(la_, lo_))))
+if LINE: signals = [sg_ for sg_ in signals if sg_[0] < SPLIT]
+GROUND_S0 = float(meta.get('ground_s0', 1e18))          # a line's own part on the ground, where streets cross it on the level
 
 # ---- grade crossings: where a road meets our track on the level ----
 cross = []
@@ -664,6 +677,7 @@ for n in xnodes.values():
             best = (dd[k], u, width, w['tags'].get('name', 'road'))
     if best is None: continue
     if any(abs(c[0] - s[0]) < 30 for c in cross): continue            # one per road, not one per track or carriageway
+    if SPLIT <= s[0] < float(meta.get('ground_s0', 1e18)): continue    # a line's own part on its fill and bridges: no street crosses it on the level
     cross.append((float(s[0]), best[1], best[2], best[3]))
 # North of Dempster the track is gone, so today's map has no crossings to read. The through
 # streets that meet the old right-of-way on the level are taken as its grade crossings.
@@ -673,7 +687,7 @@ for w, kind, width in road_ways:
     if locate(p)[1].min() > 400: continue
     dense = np.vstack([p[i] + (p[i + 1] - p[i]) * t for i in range(len(p) - 1) for t in np.linspace(0, 1, max(2, int(np.linalg.norm(p[i + 1] - p[i]))))[:, None]])
     s, d = locate(dense); k = int(d.argmin())
-    if d[k] > 6 or s[k] < YELLOW_END + 20 or s[k] > STREET0 - 40: continue      # locate() measures to the nearest station, up to 5 m off the line; in the streets of Milwaukee the cross streets have no gates
+    if d[k] > 6 or ((s[k] < YELLOW_END + 20 or s[k] > STREET0 - 40) and not s[k] >= GROUND_S0): continue      # locate() measures to the nearest station, up to 5 m off the line; in the streets of Milwaukee the cross streets have no gates
     if any(abs(c[0] - s[k]) < 40 for c in cross): continue
     if any(kd_ == 'bridge' and a_ - 25 < s[k] < b_ + 25 for kd_, a_, b_ in meta['spans']): continue      # the railway bridges it there
     if any(abs(o_[0] - s[k]) < 40 for o_ in overs): continue                                              # the street bridges the railway there
@@ -697,7 +711,7 @@ for w, kind, width in road_ways:
     if len(p) < 2 or locate(p)[1].min() > 300: continue
     dense = np.vstack([p[i] + (p[i + 1] - p[i]) * t for i in range(len(p) - 1) for t in np.linspace(0, 1, max(2, int(np.linalg.norm(p[i + 1] - p[i]) / 2)))[:, None]])
     s, d = locate(dense); m_ = d < width / 2 + 3.0
-    if not m_.any() or s[m_].min() < YELLOW_END + 20 or s[m_].max() > STREET0 - 40: continue
+    if not m_.any() or ((s[m_].min() < YELLOW_END + 20 or s[m_].max() > STREET0 - 40) and not s[m_].min() >= GROUND_S0): continue
     if s[m_].max() - s[m_].min() > 70: continue                       # laid along the roadbed, not across it
     _xs.append((float(s[m_].min()), float(s[m_].max())))
 # Where the station's own building stands as a landmark (a depot: "depot" in its record, src/depot.cpp) the
@@ -726,7 +740,7 @@ cross = [(s, u, max(w, 13.0) if w < 9.5 else w, name) for s, u, w, name in cross
 
 _stage('stations, signals, crossings')
 # ---- buildings ----
-parcels = list({r['pin']: r for f in sorted(glob.glob(os.path.join(ROOT, 'build/scene/assessor_parcels*.csv'))) for r in csv.DictReader(open(f))}.values())
+parcels = list({r['pin']: r for f in sorted(glob.glob(os.path.join(ROOT, 'build/scene/assessor_parcels*.csv'))) + (sorted(glob.glob(os.path.join(ROOT, 'build', LINE, 'assessor_parcels*.csv'))) if LINE else []) for r in csv.DictReader(open(f))}.values())
 pxz = np.array([proj(float(p['lat']), float(p['lon'])) for p in parcels])
 _parcel_tree = cKDTree(pxz)
 # Where a building has no year on record (outside Cook County only houses have one): it is
@@ -745,7 +759,7 @@ def old_district(c):
 #     inside the 1950 outline a building is kept, inside a later one it is left out;
 #  3. in country that was never classed urban it is kept (a farmstead, as likely as not).
 # Whatever is kept without a year of its own carries year 0, so it can be switched off.
-STATE_S = float(locate(np.array([proj(42.49315, -87.84499)]))[0][0])
+STATE_S = float(locate(np.array([proj(42.49315, -87.84499)]))[0][0]) if not LINE else 1e18
 _ring_file = os.path.join(ROOT, 'build/wis/urban_growth.json'); _rings = []
 if os.path.exists(_ring_file):
     for r_ in json.load(open(_ring_file)):
@@ -862,7 +876,7 @@ def east_at_loyola(c, s):
 def reach_of(c, s):
     if in_strip(c)[0]: return 1e9
     k = min(int(s / STEP), len(line) - 1); side_ = np.sign((c - line[k]) @ np.array([-tan_[k, 1], tan_[k, 0]]))
-    base = BLD_REACH if s > HOWARD else CORNER_REACH if CORNER_S0 <= s <= CORNER_S1 else BLD_REACH_CITY
+    base = LINE_REACH if s >= SPLIT else BLD_REACH if s > HOWARD else CORNER_REACH if CORNER_S0 <= s <= CORNER_S1 else BLD_REACH_CITY
     return OPEN_REACH if any(a <= s <= b and sd == side_ for a, b, sd in open_spans) else base
 # Other track a building must stand clear of: the southbound line round the Loop and every
 # branch, yard and railroad track drawn (src/gen/branches.cpp, made before this by
@@ -911,7 +925,7 @@ for w, c, s, d, onr in zip(cands, cen, bs, bd, brail):
     # backed right onto the structure: there only 4 m is kept clear (north of Chicago Avenue the
     # stations' platforms are islands within the four tracks), 6 m at the side platforms downtown.
     _onL = 11500 < s < HOWARD - 100
-    _m = 1.5 if _onL else (6.0 if any(abs(s - s2_) < 90 for s2_ in _L_STATION_S) else 4.0) if s < HOWARD - 100 else 7.5
+    _m = 1.5 if _onL else (6.0 if any(abs(s - s2_) < 90 for s2_ in _L_STATION_S) else 4.0) if (s < HOWARD - 100 or s >= SPLIT) else 7.5
     if on_railway(edge_, _m).any() or on_other_track(edge_).any(): continue
     if _onL:
         # Today's footprints (and our tracks, from the map) are good to a metre or two: a wall that
@@ -1029,7 +1043,7 @@ for w, c, s, d, onr in zip(cands, cen, bs, bd, brail):
     elif unseen and s > 10900:
         conf, why = 0, 'dropped: no year, not on the %d air photograph' % ph_year
         survey_count['no year: not on the photograph (dropped)'] = survey_count.get('no year: not on the photograph (dropped)', 0) + 1
-    elif s < BUILT_UP_BEFORE_S: conf = 2 if typeKnown or bt != 'yes' else 1; tag |= SRC.DISTRICT
+    elif s < BUILT_UP_BEFORE_S or s >= SPLIT: conf = 2 if typeKnown or bt != 'yes' else 1; tag |= SRC.DISTRICT
     elif s > NORTH_S0 and area < 1500 and old_district(c): conf = 2 if typeKnown or bt != 'yes' else 1; tag |= SRC.DISTRICT
     else: conf = 0
     lat, lon = unproj(c[0], c[1])
@@ -1105,7 +1119,7 @@ print('photo survey verdicts applied:', sorted(survey_count.items(), key=lambda 
 # record's year, confidence (0: dropped), source tags, type, and the outline as latitude and longitude
 _n = np.cumsum([0] + [len(c_[5]) for c_ in _cand_dump]); _pts = np.vstack([c_[5] for c_ in _cand_dump])
 _pll = np.array([unproj(x_, z_) for x_, z_ in _pts])
-np.savez_compressed(os.path.join(ROOT, 'build/candidates.npz'), id=np.array([c_[0] for c_ in _cand_dump], np.int64), year=np.array([c_[1] for c_ in _cand_dump], np.int32),
+np.savez_compressed(os.path.join(LDIR, 'candidates.npz'), id=np.array([c_[0] for c_ in _cand_dump], np.int64), year=np.array([c_[1] for c_ in _cand_dump], np.int32),
                     conf=np.array([c_[2] for c_ in _cand_dump], np.int8), tag=np.array([c_[3] for c_ in _cand_dump], np.int32), typ=np.array([c_[4] for c_ in _cand_dump], np.int8),
                     first=_n.astype(np.int64), latlon=_pll.astype(np.float64))
 blds.sort(key=lambda b: b[0])
@@ -1157,7 +1171,7 @@ def _to_station(p):
     seg = np.vstack([a_ + (b_ - a_) * t_ for a_, b_ in zip(p[:-1], p[1:]) for t_ in np.linspace(0, 1, max(2, int(np.linalg.norm(b_ - a_) / 10)))[:, None]]) if len(p) > 1 else p
     return bool((_stn.query(seg)[0] < 140).any())
 # cemeteries and parks (kinds 0 and 1), for tools/photo_survey.py: ground known to hold lawns and trees, not roofs
-json.dump([[int(k_), [[round(float(v_), 6) for v_ in unproj(x_, z_)] for x_, z_ in q_]] for k_, q_ in areas if k_ in (0, 1) and len(q_) >= 3], open(os.path.join(ROOT, 'build/open_areas.json'), 'w'))
+json.dump([[int(k_), [[round(float(v_), 6) for v_ in unproj(x_, z_)] for x_, z_ in q_]] for k_, q_ in areas if k_ in (0, 1) and len(q_) >= 3], open(os.path.join(LDIR, 'open_areas.json'), 'w'))
 # No street runs through the subway's incline (tools/old_l.py): under it once it is too low to drive under, or across its
 # cut. A street that did is stopped short either side.
 _olp = os.path.join(ROOT, 'build/old_l.json')
@@ -1182,8 +1196,8 @@ roads = [r for r in roads if not (r[1] == 5 and len(r[4]) >= 2 and _wet(np.array
 print('paths and service ways on the water (riverwalks of later years) left out: %d' % (_n5 - len(roads)))
 # every street before that pruning, for tools/build_photo_blocks.py: a street dropped here for want of
 # buildings may have had them on the period photograph (the map lacks outlines for whole neighbourhoods)
-json.dump([[r[1], r[3], [[round(float(x), 1), round(float(z), 1)] for x, z in r[4]]] for r in roads if r[1] <= 3], open(os.path.join(ROOT, 'build/streets_all.json'), 'w'))
-_cut = [r for r in roads if not (r[1] != 3 or r[0] <= sec_of(BUILT_UP_BEFORE_S) or _served(r[4]))]
+json.dump([[r[1], r[3], [[round(float(x), 1), round(float(z), 1)] for x, z in r[4]]] for r in roads if r[1] <= 3], open(os.path.join(LDIR, 'streets_all.json'), 'w'))
+_cut = [r for r in roads if not (r[1] != 3 or r[0] <= sec_of(BUILT_UP_BEFORE_S) or r[0] >= sec_of(SPLIT) or _served(r[4]))]
 print('side streets that would have gone, kept as long straight roads: %d, for the reconstructed buildings on them: %d, for reaching a station: %d' % (
     sum(1 for r in _cut if _runs_on(r[4])), sum(1 for r in _cut if _rebuilt(r[4])), sum(1 for r in _cut if _to_station(r[4]))))
 # A bridge of ours over a street is evidence of the street: the railroad built it for one. A side street that passes under
@@ -1196,7 +1210,7 @@ def _dense(p_, step_=4.0):
     return np.vstack([p_[i] + (p_[i + 1] - p_[i]) * np.linspace(0, 1, max(2, int(np.linalg.norm(p_[i + 1] - p_[i]) / step_) + 1))[:-1, None] for i in range(len(p_) - 1)] + [p_[-1:]])
 def _under_bridge(p_):
     return _btree is not None and len(p_) >= 2 and bool((_btree.query(_dense(p_))[0] < 9.0).any())
-roads = [r for r in roads if r[1] != 3 or r[0] <= sec_of(BUILT_UP_BEFORE_S) or _served(r[4]) or _runs_on(r[4]) or _rebuilt(r[4]) or _to_station(r[4]) or _under_bridge(r[4])]
+roads = [r for r in roads if r[1] != 3 or r[0] <= sec_of(BUILT_UP_BEFORE_S) or r[0] >= sec_of(SPLIT) or _served(r[4]) or _runs_on(r[4]) or _rebuilt(r[4]) or _to_station(r[4]) or _under_bridge(r[4])]
 if _btree is not None:
     _has = np.zeros(len(_bmid), bool)
     for r in roads:
@@ -1345,7 +1359,7 @@ for (x_, z_), mem in _nodes.items():
             else: stopA = 1
     junctions.append((sec_of(s_), x_, z_, A[4][0], A[4][1], B[4][0], B[4][1], A[2] / 2, B[2] / 2, ctrl, stopA, stopB))
 junctions.sort()
-json.dump(_jdump, open(os.path.join(ROOT, 'build/junction_dump.json'), 'w'))
+json.dump(_jdump, open(os.path.join(LDIR, 'junction_dump.json'), 'w'))
 print('intersections: %d (%d with signals, %d with stop signs)' % (len(junctions), sum(1 for j_ in junctions if j_[9] == 2), sum(1 for j_ in junctions if j_[9] == 1)))
 print('  in the Loop: %d signals' % sum(1 for j_ in junctions if j_[9] == 2 and 41.8745 < unproj(j_[1], j_[2])[0] < 41.8870 and -87.6385 < unproj(j_[1], j_[2])[1] < -87.6240))
 for nm_, a_, b_ in (('Loop and south', 0, 11000), ('North Side', 11000, HOWARD), ('Skokie Valley and North Shore', HOWARD, 85000), ('Kenosha, Racine, Milwaukee', 85000, 1e9)):
@@ -1647,8 +1661,8 @@ print('high-tension lines: %d ways beside the track, %d followed on from their e
 # nearest clear spot, or left out and the wires carried on to the next.
 import collections
 TOWER_LAT, TOWER_HALF, TOWER_SPACING = 5.6, 2.9, 152.4
-CAT_S1 = [s_ for s_, k_, n_ in stations if n_ == 'Glen Flora'][0] + 100.0       # where the catenary ended: src/world.cpp takes the same place
-S_DEM = [s_ for s_, k_, n_ in stations if n_ == 'Dempster Street'][0]
+CAT_S1 = [s_ for s_, k_, n_ in stations if n_ == 'Glen Flora'][0] + 100.0 if not LINE else -1.0       # where the catenary ended: src/world.cpp takes the same place (none on a line that leaves the main line before it)
+S_DEM = [s_ for s_, k_, n_ in stations if n_ == 'Dempster Street'][0] if not LINE else 0.0
 _rt = np.stack([-tan_[:, 1], tan_[:, 0]], axis=1)          # to the right of the track at each station
 def _frame(s):
     u = min(max(s / STEP, 0.0), len(line) - 1.001); k = int(u); f = u - k
@@ -1832,13 +1846,80 @@ def _place_sub(name, s, side, flags, reach):
             if _blocked(c, t_, r_, 7.5, s + ds): continue
             subs.append((sec_of(s + ds), float(c[0]), float(c[1]), float(t_[0]), float(t_[1]), side, flags, name)); return True
     print('substation %s: no clear spot within %d m' % (name, reach)); return False
-for name, la_, lo_, side, fl_ in SUB_REC: _place_sub(name, _s_lat(np.array(proj(la_, lo_)))[0], side, fl_, 90)
+for name, la_, lo_, side, fl_ in SUB_REC:
+    if locate(np.array([proj(la_, lo_)]))[1][0] < 150: _place_sub(name, _s_lat(np.array(proj(la_, lo_)))[0], side, fl_, 90)
 for name, st_ in SUB_ASS:
     ss_ = [s_ for s_, k_, n_ in stations if n_ == st_]
     if ss_: _place_sub(name, ss_[0] + 160.0, 1, 2, 300)
 print('substations:', [(n_, round(_s_lat(np.array([x_, z_]))[0])) for sec_, x_, z_, ux_, uz_, sd_, fl_, n_ in subs])
 
-with open(os.path.join(ROOT, 'data/howard_dempster_buildings.csv'), 'w', newline='') as f:
+# ---- a line that leaves the main line: what it brings of its own ----
+# The simulator joins the main line's scene before SPLIT to this one's beyond it (src/line.cpp): the bulk lists by
+# section (roads, buildings, trees, lots, grave markers, water) are written here only for the sections from SPLIT on,
+# and anything this run puts in an earlier section that the main line's own scene does not have there (a building
+# near the place the lines part that the main line counted to its own track beyond it) is moved to the first of them.
+# What the main line already has before SPLIT is never written again. The rest is written whole.
+AREA_OF_MAIN = []
+if LINE:
+    import re as _re2
+    KA = int(round(SPLIT / SECTION))
+    _msrc = open(os.path.join(ROOT, 'src/gen/scene_howard_dempster.cpp')).read()
+    def _nums(name):
+        m_ = _re2.search(r'static const [A-Za-z]+ %s\[\] = \{(.*?)\};' % name, _msrc, _re2.S)
+        return [float(v_.rstrip('f')) for v_ in _re2.findall(r'-?[\d.]+f?', m_.group(1))]
+    _mroads, _mrpts, _mroadSec = _nums('roads'), _nums('rpts'), [int(v_) for v_ in _nums('roadSec')]
+    _mblds, _mbpts, _mbldSec = _nums('blds'), _nums('bpts'), [int(v_) for v_ in _nums('bldSec')]
+    _mtrees, _mtreeSec = _nums('trees'), [int(v_) for v_ in _nums('treeSec')]
+    _mlots, _mlotSec = _nums('lots'), [int(v_) for v_ in _nums('lotSec')]
+    _mstones, _mstoneSec = _nums('stones'), [int(v_) for v_ in _nums('stoneSec')]
+    _mwtris, _mwtriSec = _nums('wtris'), [int(v_) for v_ in _nums('wtriSec')]
+    _mareas, _mapts = _nums('areas'), _nums('apts')
+    def _k(x_, z_): return (round(float(x_), 1), round(float(z_), 1))
+    MAINKEYS = {
+        'road': {(_k(_mrpts[int(_mroads[i_ * 5]) * 2], _mrpts[int(_mroads[i_ * 5]) * 2 + 1]), int(_mroads[i_ * 5 + 1])) for i_ in range(_mroadSec[KA])},
+        'bld': {(_k(_mbpts[int(_mblds[i_ * 9]) * 2], _mbpts[int(_mblds[i_ * 9]) * 2 + 1]), int(_mblds[i_ * 9 + 1])) for i_ in range(_mbldSec[KA])},
+        'tree': {_k(_mtrees[i_ * 4], _mtrees[i_ * 4 + 1]) for i_ in range(_mtreeSec[KA])},
+        'lot': {_k(_mlots[i_ * 8], _mlots[i_ * 8 + 1]) for i_ in range(_mlotSec[KA])},
+        'stone': {_k(_mstones[i_ * 5], _mstones[i_ * 5 + 1]) for i_ in range(_mstoneSec[KA])},
+        'wtri': {(_k(_mwtris[i_ * 7], _mwtris[i_ * 7 + 1]), _k(_mwtris[i_ * 7 + 2], _mwtris[i_ * 7 + 3])) for i_ in range(_mwtriSec[KA])}}
+    _split_pt = line[min(int(SPLIT / STEP), len(line) - 1)]
+    def _own(kind_, sec_, key_, at_):
+        """the section this run's item goes in here, or None: the main line's scene has it already, or it lies too far from
+        where the lines part to be one the main line left to the other track"""
+        if key_ in MAINKEYS[kind_]: return None
+        if sec_ >= KA: return sec_
+        if kind_ == 'tree' or np.linalg.norm(np.asarray(at_, float) - _split_pt) > 700: return None
+        return KA
+    _moved_in = collections.Counter()
+    def _pick(kind_, items, key_of, at_of, sec_at=0):
+        out_ = []
+        for it_ in items:
+            sc_ = _own(kind_, it_[sec_at], key_of(it_), at_of(it_))
+            if sc_ is None: continue
+            if sc_ != it_[sec_at]: _moved_in[kind_] += 1
+            out_.append((sc_,) + tuple(it_[1:]))
+        return out_
+    _n0 = (len(roads), len(blds), len(trees), len(lots), len(stones), len(wtris))
+    roads = _pick('road', roads, lambda r_: (_k(*r_[4][0]), len(r_[4])), lambda r_: r_[4][0])
+    blds = _pick('bld', blds, lambda b_: (_k(*b_[7][0]), len(b_[7])), lambda b_: b_[7][0])
+    trees = _pick('tree', trees, lambda t_: _k(t_[1], t_[2]), lambda t_: (t_[1], t_[2]))
+    lots = _pick('lot', lots, lambda l_: _k(l_[1], l_[2]), lambda l_: (l_[1], l_[2]))
+    stones = _pick('stone', stones, lambda st_: _k(st_[1], st_[2]), lambda st_: (st_[1], st_[2]))
+    wtris = _pick('wtri', wtris, lambda t_: (_k(t_[1], t_[2]), _k(t_[3], t_[4])), lambda t_: (t_[1], t_[2]))
+    print('%s: its own of roads, buildings, trees, lots, markers, water: %s of %s; moved to the first section of its own: %s' % (
+        LINE, (len(roads), len(blds), len(trees), len(lots), len(stones), len(wtris)), _n0, dict(_moved_in)))
+    # the main line's water triangles name its areas: their numbers in this line's list
+    _akey = {}
+    for i_, (kind_, p_) in enumerate(areas): _akey.setdefault((_k(*p_[0]), len(p_), int(kind_)), i_)
+    _na = (len(_mareas) - 7) // 7
+    for i_ in range(_na):
+        f_, n_, kd_ = int(_mareas[i_ * 7]), int(_mareas[i_ * 7 + 1]), int(_mareas[i_ * 7 + 2])
+        AREA_OF_MAIN.append(_akey.get((_k(_mapts[f_ * 2], _mapts[f_ * 2 + 1]), n_, kd_), -1))
+    print('%s: the main line\'s areas found here %d of %d' % (LINE, sum(1 for a_ in AREA_OF_MAIN if a_ >= 0), _na))
+    _keep_rows = locate(np.array([proj(float(r_[1]), float(r_[2])) for r_ in rows]))[0] >= SPLIT - 700 if rows else []
+    rows = [r_ for r_, k_ in zip(rows, _keep_rows) if k_]
+SCENE_NAME = 'scene_' + LINE if LINE else 'scene_howard_dempster'
+with open(os.path.join(ROOT, 'data/%s_buildings.csv' % (LINE or 'howard_dempster')), 'w', newline='') as f:
     cw = csv.writer(f); cw.writerow(['osm_way', 'lat', 'lon', 'year_built', 'assessor_class', 'type', 'levels', 'area_m2', 'confidence', 'status', 'sources'])
     cw.writerows(sorted(r if r[8] else r[:10] + ('',) for r in rows))
 
@@ -1847,7 +1928,7 @@ def index(items):
     for it in items: off[it[0] + 1] += 1
     for i in range(NSEC): off[i + 1] += off[i]
     return off
-with open(os.path.join(ROOT, 'src/gen/scene_howard_dempster.cpp'), 'w') as f:
+with open(os.path.join(ROOT, 'src/gen/%s.cpp' % SCENE_NAME), 'w') as f:
     f.write('// GENERATED by tools/build_scene.py - do not edit.\n'
             '// Roads and footprints: (c) OpenStreetMap contributors, ODbL 1.0.\n'
             '// Years built and building classes: Cook County Assessor\'s Office open data.\n'
@@ -1894,7 +1975,8 @@ with open(os.path.join(ROOT, 'src/gen/scene_howard_dempster.cpp'), 'w') as f:
     f.write('static const int stoneSec[] = {' + ','.join(map(str, index(stones))) + '};\n')
     f.write('static const SceneWaterTri wtris[] = {' + ''.join('{%.1ff,%.1ff,%.1ff,%.1ff,%.1ff,%.1ff,%d},' % t_[1:] for t_ in wtris) + '{0,0,0,0,0,0,0}};\n')
     f.write('static const int wtriSec[] = {' + ','.join(map(str, index(wtris))) + '};\n')
-    f.write('\nextern const SceneData scene_howard_dempster = {\n  %d, roadSec, roads, rpts, bldSec, blds, bpts, treeSec, trees, %d, crossings,\n'
+    if LINE: f.write('extern const int AREA_OF_MAIN_%s[] = {%s};\nextern const int NAREA_OF_MAIN_%s = %d;\n' % (LINE.upper(), ','.join(str(a_) for a_ in AREA_OF_MAIN) or '-1', LINE.upper(), len(AREA_OF_MAIN)))
+    f.write('\nextern const SceneData ' + SCENE_NAME + ' = {\n  %d, roadSec, roads, rpts, bldSec, blds, bpts, treeSec, trees, %d, crossings,\n'
             '  %d, stations, %d, signals, %d, paths, ppts, %d, overs, lotSec, lots,\n  %d, towers,\n  %d, areas, apts, stoneSec, stones,\n  wtriSec, wtris,\n  %d, junctions, junctionSec, %d, tctls,\n  %d, subs,\n  %d, yards, ypts\n};\n' % (NSEC, len(cross), len(stations), len(signals), len(paths), len(overs), len(towers), len(areas), len(junctions), len(tctl), len(subs), len(yards)))
 
 import collections
@@ -1904,7 +1986,7 @@ json.dump({'line': [[round(float(x), 1), round(float(z), 1)] for x, z in line], 
            'blds': [[[round(float(x), 1), round(float(z), 1)] for x, z in b[7]] for b in blds],
            'stations': [[s, k, n] for s, k, n in stations], 'cross': [[c[0], c[3]] for c in cross],
            'origin': [meta['lat0'], meta['lon0']]},
-          open(os.path.join(ROOT, 'build/scene_map.json'), 'w'))
+          open(os.path.join(LDIR, 'scene_map.json'), 'w'))
 print('roads: %d pieces, %.0f km' % (len(roads), sum(np.linalg.norm(np.diff(r[4], axis=0), axis=1).sum() for r in roads) / 1000))
 print('street pieces drawn with the track in Milwaukee: %d' % with_track)
 print('crossings:', [(round(c[0]), c[3], c[2]) for c in cross])

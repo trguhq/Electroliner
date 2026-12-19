@@ -1,4 +1,5 @@
 #include "world.h"
+#include "line.h"
 
 struct ProfPt { double x, y; Col c; };
 
@@ -72,7 +73,7 @@ static double form_l(const RouteData& rd, double s) { return route_left(rd, s) -
 // continuous wherever the fill stands two metres or more above the ground beside it).
 const double WALL_OUT = 1.25;                               // wall face beyond the formation edge
 static bool walled(const RouteData& rd, double s, int side) {
-    if (s > ROUTE_HOWARD - 70) return false;
+    if (line_on_main(s) && s > ROUTE_HOWARD - 70) return false;      // (on a line's own part, its fill, as the Evanston line's, wherever it stands high)
     int half = rd.noffs / 2;
     return route_frame(rd, s).p.y - 0.55 - route_ground(rd, s, side > 0 ? half : half - 1) > 2.0;
 }
@@ -204,7 +205,7 @@ bool world_has_ground(const RouteData& rd, double x, double z) {
 }
 
 // lawn in the built-up east, drier open prairie west of the channel
-static double prairie(double s) { double t = m_clamp((s - ROUTE_HOWARD - 3300) / 500, 0, 1); return t * t * (3 - 2 * t); }
+static double prairie(double s) { if (!line_on_main(s)) return 0; double t = m_clamp((s - ROUTE_HOWARD - 3300) / 500, 0, 1); return t * t * (3 - 2 * t); }
 static Season SE = {LEAF_FULL, false, 1.0};
 // Bare trees to about 20 April, new leaf to the end of May, colour from late September,
 // bare again from early November; snow lying from mid December to early March.
@@ -241,6 +242,7 @@ static int area_at(double x, double z) {              // 1 a cemetery, 2 a park,
 static double CITY_S[2] = {-1e9, -1e9};      // Kenosha, Racine: set from the route's stops when the world is made
 static bool same_name(const char* a, const char* b) { while (*a && *a == *b) { a++; b++; } return *a == *b; }
 static double urban(double s) {
+    if (!line_on_main(s)) return 0.32;                  // a line's own part: Evanston and Wilmette, built up close about the 'L'
     double c = 0;
     for (int i = 0; i < 2; i++) c = m_max(c, 0.55 * m_clamp((1800 - m_abs(s - CITY_S[i])) / 900, 0, 1));
     if (s > ROUTE_STREET0 - 3000) return m_max(c, 0.85 * m_clamp((s - (ROUTE_STREET0 - 3000)) / 1200, 0, 1));
@@ -257,7 +259,7 @@ static double urban(double s) {
 // level, LAKE_SURFACE; and all water, inland ponds too, has one colour.
 Col world_water_colour(double h) { return SE.snow ? rgb(0.68 + 0.03 * h, 0.76 + 0.02 * h, 0.81) : rgb(0.16 + 0.02 * h, 0.31, 0.40); }
 const int WATER_MAX = 4096;
-static float WLEVEL[WATER_MAX]; static bool WREADY = false;
+static float WLEVEL[WATER_MAX]; static bool WREADY = false; static int WGEN = -1;
 static void water_levels(const RouteData& rd, const SceneData& sc) {
     for (int i = 0; i < WATER_MAX; i++) WLEVEL[i] = 1e9f;
     int n = sc.wtriSec ? sc.wtriSec[sc.nsec] : 0;
@@ -276,7 +278,7 @@ static bool in_water(double x, double z) { return area_at(x, z) == 3; }
 static void build_water(MeshBuilder& mb, const World& w, int idx, V3 anchor) {
     const SceneData& sc = *w.scene;
     if (!sc.wtriSec || idx >= sc.nsec) return;
-    if (!WREADY) water_levels(*w.route, sc);
+    if (!WREADY || WGEN != LINE_GEN) { water_levels(*w.route, sc); WGEN = LINE_GEN; }
     V3 up = {0, 1, 0};
     for (int i = sc.wtriSec[idx]; i < sc.wtriSec[idx + 1]; i++) {
         const SceneWaterTri& t = sc.wtris[i];
@@ -589,7 +591,7 @@ static void build_track_range(MeshBuilder& mb, const RouteData& rd, V3 anchor, d
         SWEEP_LAT = nullptr;
         return;
     }
-    bool gravel = s0 >= ROUTE_HOWARD;                         // period colour photographs show pale gravel ballast out on the line
+    bool gravel = line_on_main(s0) && s0 >= ROUTE_HOWARD;      // (a line's own part is 'L': dark ballast, as south of Howard)                         // period colour photographs show pale gravel ballast out on the line
     Col bal = gravel ? rgb(0.68, 0.63, 0.52) : rgb(0.50, 0.48, 0.45), balLo = gravel ? rgb(0.58, 0.54, 0.44) : rgb(0.43, 0.41, 0.38);
     double top = -RAIL_H - 0.03;
     ProfPt ballast[] = {{-2.35, -FORM_DROP + 0.01, balLo}, {-1.5, top, bal}, {1.5, top, bal}, {2.35, -FORM_DROP + 0.01, balLo}};
@@ -709,7 +711,7 @@ static double road_adjust(const World& w, double x, double z, double g, bool cro
     // as the subways under such bridges did, easing back to the ground within 70 m.
     for (int i = 0; i < rd.nspans; i++) {
         const RouteSpan& sp = rd.spans[i];
-        if (sp.kind != SPAN_BRIDGE || sp.s1 - sp.s0 > 80 || sp.s0 < ROUTE_HOWARD) continue;
+        if (sp.kind != SPAN_BRIDGE || sp.s1 - sp.s0 > 80 || (sp.s0 < ROUTE_HOWARD && line_on_main(sp.s0))) continue;
         V3 c = route_frame(rd, (sp.s0 + sp.s1) / 2).p;
         if ((x - c.x) * (x - c.x) + (z - c.z) * (z - c.z) > 90 * 90) continue;
         double s, lat;
@@ -747,12 +749,14 @@ static double road_base(const World& w, double x, double z) { return m_max(road_
 // stood proud of the roadway, or sank under it, across half the street. A street is at the level of
 // the junction all across it and for a metre beyond its edge, and eases to its own grade from there.
 // Where the track lies in the street (Milwaukee) the level is that street's, out to beyond its walks.
-static const SceneData* JLEVEL_FOR = nullptr; static float* JLEVEL = nullptr;
+static const SceneData* JLEVEL_FOR = nullptr; static float* JLEVEL = nullptr; static int JLEVEL_GEN = -1;
 double world_road_ground(const World& w, double x, double z) {
     double h = road_base(w, x, z);
     const SceneData& sc = *w.scene; const RouteData& rd = *w.route;
     if (!sc.junctionSec) return h;
-    if (JLEVEL_FOR != &sc) {
+    if (JLEVEL_FOR != &sc || JLEVEL_GEN != LINE_GEN) {
+        if (JLEVEL) { el_free(JLEVEL); JLEVEL = nullptr; }
+        JLEVEL_GEN = LINE_GEN;
         int n = sc.junctionSec[sc.nsec];
         JLEVEL = (float*)el_alloc(sizeof(float) * (usize)(n + 1));
         for (int j = 0; j < n; j++) JLEVEL[j] = -1e30f;
@@ -802,10 +806,10 @@ static bool near_over(const World& w, double x, double z, double reach) {
 // held up to that level on fill, easing off at 1 in 50 over 90 m.
 struct Landing { float x, z, y; };
 const int LAND_MAX = 1024;
-static Landing LAND[LAND_MAX]; static int NLAND = 0; static const SceneData* LAND_FOR = nullptr;
+static Landing LAND[LAND_MAX]; static int NLAND = 0; static const SceneData* LAND_FOR = nullptr; static int LAND_GEN = -1;
 static void landings(const World& w) {
     const SceneData& sc = *w.scene; const RouteData& rd = *w.route;
-    LAND_FOR = &sc; NLAND = 0;
+    LAND_FOR = &sc; LAND_GEN = LINE_GEN; NLAND = 0;
     int n = sc.roadSec[sc.nsec];
     for (int r = 0; r < n; r++) {
         const SceneRoad& road = sc.roads[r];
@@ -833,7 +837,7 @@ static void landings(const World& w) {
 }
 // the level a street is held up to near a bridge's landing; far from any, a level below all ground
 static double landing_hold(const World& w, double x, double z) {
-    if (LAND_FOR != w.scene) landings(w);
+    if (LAND_FOR != w.scene || LAND_GEN != LINE_GEN) landings(w);
     double y = -1e9;
     for (int i = 0; i < NLAND; i++) {
         double dx = x - LAND[i].x, dz = z - LAND[i].z;
@@ -845,7 +849,7 @@ static double landing_hold(const World& w, double x, double z) {
 }
 // a bridge's own end: the landing there, if it has one
 static bool landing_at(const World& w, double x, double z, double& y) {
-    if (LAND_FOR != w.scene) landings(w);
+    if (LAND_FOR != w.scene || LAND_GEN != LINE_GEN) landings(w);
     for (int i = 0; i < NLAND; i++)
         if (m_abs(x - LAND[i].x) < 1.0 && m_abs(z - LAND[i].z) < 1.0) { y = LAND[i].y; return true; }
     return false;
@@ -1054,7 +1058,7 @@ static double track_clear(const RouteData& rd, double x, double z, double* sOut 
 // the track too. left: which way round its face goes. rise (if given): what it used, for the verge inside it.
 static Col bank_colour(const RouteData& rd, double x, double z) {
     double fs, clear = track_clear(rd, x, z, &fs);
-    return snowed(clear < 3.4 ? (fs >= ROUTE_HOWARD ? rgb(0.58, 0.54, 0.44) : rgb(0.43, 0.41, 0.38)) : ground_colour(x, z, fs, 0.5, 0.5, 0.3), 0.5);
+    return snowed(clear < 3.4 ? (line_on_main(fs) && fs >= ROUTE_HOWARD ? rgb(0.58, 0.54, 0.44) : rgb(0.43, 0.41, 0.38)) : ground_colour(x, z, fs, 0.5, 0.5, 0.3), 0.5);
 }
 // skim: how far the edge stands above the street's own base (a walk's 16 cm): not counted as standing above the ground
 // given (if any): how far the street stands above the ground at each point, already known (it is not measured again)
@@ -2095,7 +2099,7 @@ static bool street_across(double s, double latA, double latB, double& lo, double
     return hit;
 }
 static void wire_supports(const RouteData& rd, const SceneData& sc) {
-    double end = (rd.n - 1) * rd.step - 10, s = (m_floor(third_rail_end() / SECTION_LEN) + 1) * SECTION_LEN + 25;
+    double end = (rd.n - 1) * rd.step - 10, s = LINE == LINE_MAIN ? (m_floor(third_rail_end() / SECTION_LEN) + 1) * SECTION_LEN + 25 : 25;
     NWIRE = 0;
     // where the catenary ends, and the towers that carry its bridges, in order along the line (not one whose bridge
     // would stand in a street or on a railway bridge: that tower stands on its own, and a bridge on two masts is nearby)
@@ -2127,6 +2131,7 @@ static void wire_supports(const RouteData& rd, const SceneData& sc) {
     }
     int it = 0;
     while (s < end && NWIRE < WIRE_MAX) {
+        if (LINE != LINE_MAIN && line_third_rail(s)) { s += 5; continue; }      // a line's stretches of third rail: no wire
         const bool cat = s < CAT_S1;
         while (it < NIT && ITS[it] < s - 0.5) it++;
         bool onTower = cat && it < NIT && ITS[it] - s <= 0.5;
@@ -2462,7 +2467,7 @@ static void build_fixtures(MeshBuilder& mb, MeshBuilder& nb, MeshBuilder& fb, co
     // The 'L' had no block signals in 1950: trains ran on sight, spaced by "spacing boards" (a
     // 4 ft post with a white diamond and a black disc at its centre, a lamp below). Their
     // form is from chicago-l.org; one every 180 m, outside our track, is ASSUMED.
-    for (double s = m_floor(s0 / 180) * 180 + 90; s < s1 && s < ROUTE_HOWARD - 200; s += 180) {
+    for (double s = m_floor(s0 / 180) * 180 + 90; s < s1 && (s < ROUTE_HOWARD - 200 || !line_on_main(s)); s += 180) {
         if (s < s0 || s < 30) continue;
         Frame f = route_frame(rd, s);
         if (track_within(f.p + f.r * 1.95, 2.3, -1, true, 0.5)) continue;       // a side track leaves here
@@ -2474,7 +2479,8 @@ static void build_fixtures(MeshBuilder& mb, MeshBuilder& nb, MeshBuilder& fb, co
         mb.quad(c2 - V3{0, q, 0}, c2 + f.r * q, c2 + V3{0, q, 0}, c2 - f.r * q, rgb(0.05, 0.05, 0.06));
         sbox_w(mb, o + V3{-0.04, 0.86, -0.04}, o + V3{0.04, 0.96, 0.04}, rgb(0.95, 0.90, 0.72, 0));      // its lamp
     }
-    if (s0 < third_rail_end()) {
+    const bool thirdHere = line_third_rail(s0) || line_third_rail(s1 - 0.5), wireHere = !line_third_rail(s0) || !line_third_rail(s1 - 0.5);
+    if (thirdHere) {
         // third rail outside each track (CTA practice: uncovered, beside the running rail)
         for (int k = -1; k < ROUTE_TRACKS; k++) {
             double x = k < 0 ? 1.02 : -1.02, lat = 0;
@@ -2483,7 +2489,8 @@ static void build_fixtures(MeshBuilder& mb, MeshBuilder& nb, MeshBuilder& fb, co
             sweep(mb, rd, anchor, s0, s1, 5, lat, tr, 2, false, 0, 0); sweep(mb, rd, anchor, s0, s1, 5, lat, tr + 2, 2, false, 0, 0); sweep(mb, rd, anchor, s0, s1, 5, lat, tr + 4, 2, false, 0, 0);
         }
         SWEEP_LAT = nullptr;
-    } else {
+    }
+    if (wireHere) {
         // Overhead, as period colour photographs of the Skokie Valley line show it: a wooden
         // pole either side of the tracks at each support (every 45 m on straight track, closer
         // on curves), each with crossarms for the feeders near its top, and a span wire between
@@ -2600,7 +2607,7 @@ static void build_fixtures(MeshBuilder& mb, MeshBuilder& nb, MeshBuilder& fb, co
         base.y = onSteel ? f.p.y - 0.40 : onBridge ? f.p.y - 1.9 : strip_height(rd, s, lat) - 0.5;
         return onBridge ? f.p.y + 8.0 - base.y : 9.0;
     };
-    for (int i = (int)m_floor(s0 / pspan) + 1; i * pspan <= s1 && s0 < third_rail_end(); i++) {
+    for (int i = (int)m_floor(s0 / pspan) + 1; i * pspan <= s1 && thirdHere; i++) {
         V3 a, b, ra, rb;
         double ha = poleAt(i * pspan, a, ra); if (ha < 0) continue;
         double hb = poleAt((i - 1) * pspan, b, rb);
@@ -2948,7 +2955,7 @@ static void build_branches(MeshBuilder& mb, MeshBuilder& nb, MeshBuilder& fb, co
     // a switch the timbers are common (tie_extent). A track's height near the route is the route's
     // (the generator's weight in the upper bits of kind), so that it joins.
     const RouteData& rd = *w.route;
-    bool gravelB = idx * SECTION_LEN >= ROUTE_HOWARD;
+    bool gravelB = line_on_main(idx * SECTION_LEN) && idx * SECTION_LEN >= ROUTE_HOWARD;
     const Col balG = snowed(gravelB ? rgb(0.68, 0.63, 0.52) : rgb(0.50, 0.48, 0.45), 0.5), balGLo = snowed(gravelB ? rgb(0.58, 0.54, 0.44) : rgb(0.43, 0.41, 0.38), 0.5);
     const Col head = rgb(0.62, 0.63, 0.66), web = rgb(0.33, 0.22, 0.16), lsteel = rgb(0.27, 0.21, 0.17), lgirder = rgb(0.25, 0.20, 0.16);
     const Col dsteel = rgb(0.20, 0.21, 0.22), dsteelLo = rgb(0.14, 0.15, 0.16), timberc = snowed(rgb(0.36, 0.30, 0.24), 0.4);
@@ -4127,7 +4134,10 @@ void world_init(World& w, const RouteData& rd, const SceneData& sc) {
         if (same_name(rd.stops[i].name, "Racine")) CITY_S[1] = rd.stops[i].s;
     }
     w.route = &rd; w.scene = &sc;
-    if (!CHAIN_OF) {
+    static int chainGen = -1;
+    if (!CHAIN_OF || chainGen != LINE_GEN) {
+        if (CHAIN_OF) el_free(CHAIN_OF);
+        chainGen = LINE_GEN;
         CHAIN_OF = (int*)el_alloc(sizeof(int) * (usize)(NBRANCH_RAILS + 1));
         for (int i = 0, c = -1; i < NBRANCH_RAILS; i++) { if (chain_prev(i) < 0) c++; CHAIN_OF[i] = c; }
     }

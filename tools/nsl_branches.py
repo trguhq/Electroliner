@@ -410,10 +410,10 @@ def finish(runs, env):
             plats.append([float(a0[0]), float(a0[1]), float(b0[0]), float(b0[1]), float(dy[jj]), half, fl])
     info = json.load(open(os.path.join(ROOT, 'build/nsl_branches.json'))); info['platforms'] = plats
     with open(os.path.join(ROOT, 'src/gen/nsl_courses.cpp'), 'a') as f:
-        f.write('#include "../scene.h"\n// the branch stations\' low platforms (as OLD_PLATS; flag 32 low, 64 a station building behind it)\nextern const ScenePlat NSL_PLATS[] = {\n')
+        f.write('#include "../scene.h"\n// the branch stations\' low platforms (as OLD_PLATS; flag 32 low, 64 a station building behind it)\nextern const ScenePlat NSL_PLATS_MAIN[] = {\n')
         for ax, az, bx, bz, y_, hw, fl in plats:
             f.write('  {%.2ff, %.2ff, %.2ff, %.2ff, %.2ff, %.2ff, %d, %d},\n' % (ax, az, bx, bz, y_, hw, env['section_of']((ax + bx) / 2, (az + bz) / 2), fl))
-        f.write('  {0, 0, 0, 0, 0, 0, -1, 0}\n};\nextern const int NNSL_PLATS = %d;\n' % len(plats))
+        f.write('  {0, 0, 0, 0, 0, 0, -1, 0}\n};\nextern const int NNSL_PLATS_MAIN = %d;\n' % len(plats))
         f.write('// along our line, where the branch\'s single track lies beside ours on the right as a third track\nextern const float NSL_THIRD_TRACK[2] = {%.1ff, %.1ff};\n' % tuple(info['third_track']))
     json.dump(info, open(os.path.join(ROOT, 'build/nsl_branches.json'), 'w'))
     print('branch platforms: %d' % len(plats))

@@ -410,5 +410,5 @@ def add(runs, env):
     new4, info4 = shuttle_branch(D['kenwood'], env, 'Kenwood'); new5, info5 = shuttle_branch(D['stock_yards'], env, 'Stock Yards')
     new6, info6 = extra_tracks(D, env)
     new7, info7 = subway_incline(D, env)
-    json.dump({'metropolitan': info, 'congress': info2, 'north_water': info3, 'kenwood': info4, 'stock_yards': info5, 'platforms': PLATS, 'stations': STATS, 'own': info6, 'incline': info7}, open(os.path.join(env['ROOT'], 'build/old_l.json'), 'w'), indent=1)
+    json.dump({'metropolitan': info, 'congress': info2, 'north_water': info3, 'kenwood': info4, 'stock_yards': info5, 'platforms': PLATS, 'stations': STATS, 'own': info6, 'incline': info7}, open(os.path.join(env.get('LDIR') or os.path.join(env['ROOT'], 'build'), 'old_l.json'), 'w'), indent=1)
     return new + new2 + new3 + new4 + new5 + new6 + new7

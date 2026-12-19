@@ -1,0 +1,158 @@
+// Lines joined from the main line's data and their own (see line.h).
+#include "line.h"
+#include "world.h"
+
+extern const SceneRail BRANCH_RAILS_MAIN[]; extern const int NBRANCH_RAILS_MAIN;      // src/gen/branches.cpp
+extern const ScenePlat NSL_PLATS_MAIN[]; extern const int NNSL_PLATS_MAIN;            // src/gen/nsl_courses.cpp
+
+const SceneRail* BRANCH_RAILS = BRANCH_RAILS_MAIN; int NBRANCH_RAILS = 0;
+const ScenePlat* NSL_PLATS = NSL_PLATS_MAIN; int NNSL_PLATS = 0;
+int LINE = LINE_MAIN;
+int LINE_GEN = 0;
+
+static const LineData* CUR = nullptr;          // the line in use, if not the main one
+static RouteData CRD; static SceneData CSC;    // the joined line
+static void* OWNED[48]; static int NOWNED = 0; // what was allocated for it
+
+template <class T> static T* grab(long n) {
+    T* p = (T*)el_alloc(sizeof(T) * (usize)(n > 0 ? n : 1));
+    if (NOWNED < 48) OWNED[NOWNED++] = p;
+    return p;
+}
+template <class T> static void put(T* to, const T* from, long n) { if (n > 0) memcpy((void*)to, (const void*)from, sizeof(T) * (usize)n); }
+
+// The wide ground of the two, on the main line's lattice: each row from the leftmost column either stores to the
+// rightmost, the main line's values where it has them, the other's where it does not, and straight across any gap
+// between the two (columns neither stores, far from both lines).
+static void join_grid(const RouteData& M, const RouteData& E, RouteData& J) {
+    if (E.gnz <= 0 || !E.grid) return;
+    const double st = M.gstep;
+    int di = (int)m_floor((E.gx0 - M.gx0) / st + 0.5), dj = (int)m_floor((E.gz0 - M.gz0) / st + 0.5);      // E's column 0 is the main grid's column di
+    int i0 = di < 0 ? di : 0, j0 = dj < 0 ? dj : 0;
+    int i1 = M.gnx > di + E.gnx ? M.gnx : di + E.gnx, j1 = M.gnz > dj + E.gnz ? M.gnz : dj + E.gnz;
+    J.gx0 = M.gx0 + i0 * st; J.gz0 = M.gz0 + j0 * st; J.gnx = i1 - i0; J.gnz = j1 - j0; J.gbase = M.gbase;
+    int* off = grab<int>(J.gnz); short* r0 = grab<short>(J.gnz); short* rn = grab<short>(J.gnz);
+    long total = 0;
+    struct Run { int a, b; };          // columns [a, b) of the joined grid
+    auto runM = [&](int j) -> Run { int mj = j + j0; if (mj < 0 || mj >= M.gnz) return {0, 0}; int a = M.grow0[mj] - i0; return {a, a + M.grown[mj]}; };
+    auto runE = [&](int j) -> Run { int ej = j + j0 - dj; if (ej < 0 || ej >= E.gnz) return {0, 0}; int a = E.grow0[ej] + di - i0; return {a, a + E.grown[ej]}; };
+    for (int j = 0; j < J.gnz; j++) {
+        Run m = runM(j), e = runE(j);
+        int a, b;
+        if (m.b <= m.a) { a = e.a; b = e.b; } else if (e.b <= e.a) { a = m.a; b = m.b; } else { a = m.a < e.a ? m.a : e.a; b = m.b > e.b ? m.b : e.b; }
+        if (b <= a) { a = 0; b = 1; }
+        r0[j] = (short)a; rn[j] = (short)(b - a); off[j] = (int)total; total += b - a;
+    }
+    short* g = grab<short>(total);
+    const double conv = 10.0;          // decimetres
+    for (int j = 0; j < J.gnz; j++) {
+        Run m = runM(j), e = runE(j);
+        int a = r0[j], n = rn[j];
+        short* row = g + off[j];
+        bool have[2] = {m.b > m.a, e.b > e.a};
+        for (int k = 0; k < n; k++) {
+            int c = a + k; short v = 0; bool got = false;
+            if (have[0] && c >= m.a && c < m.b) { v = M.grid[M.growoff[j + j0] + (c - m.a)]; got = true; }
+            else if (have[1] && c >= e.a && c < e.b) {
+                double h = E.gbase + E.grid[E.growoff[j + j0 - dj] + (c - e.a)] / conv;
+                double q = (h - J.gbase) * conv; v = (short)(q < -32000 ? -32000 : q > 32000 ? 32000 : q + (q >= 0 ? 0.5 : -0.5)); got = true;
+            }
+            row[k] = got ? v : (short)-32768;
+        }
+        // across a gap between the two: straight from the last value either side
+        for (int k = 0; k < n; k++) {
+            if (row[k] != -32768) continue;
+            int lo = k - 1, hi = k; while (hi < n && row[hi] == -32768) hi++;
+            short vl = lo >= 0 ? row[lo] : (hi < n ? row[hi] : 0), vh = hi < n ? row[hi] : vl;
+            for (int q = k; q < hi; q++) row[q] = (short)(vl + (vh - vl) * (q - lo) / (double)(hi - lo));
+            k = hi;
+        }
+    }
+    J.grid = g; J.growoff = off; J.grow0 = r0; J.grown = rn;
+}
+
+// A list kept by section: the main line's sections before kA, then the line's own.
+template <class T> static void join_sec(const int* mSec, const T* mItems, const int* eSec, const T* eItems, int kA, int nsec,
+                                         const int*& outSec, const T*& outItems, int*& base) {
+    int nM = mSec[kA], nE = eSec[nsec];
+    int* sec = grab<int>(nsec + 1); T* it = grab<T>(nM + nE);
+    for (int k = 0; k <= nsec; k++) sec[k] = k <= kA ? mSec[k] : nM + eSec[k];
+    put(it, mItems, nM); put(it + nM, eItems, nE);
+    outSec = sec; outItems = it; base = sec;
+}
+
+static void join(const LineData& L) {
+    const RouteData& M = route_howard_dempster; const SceneData& MS = scene_howard_dempster;
+    const RouteData& E = *L.rd; const SceneData& ES = *L.sc;
+    const int kA = (int)(L.s0 / SECTION_LEN + 0.5), nA = (int)(L.s0 / M.step + 0.5);
+    // the track: the main line's stations before s0, then the line's own
+    CRD = M; CRD.name = L.name; CRD.n = nA + E.n;
+    double* pts = grab<double>(CRD.n * 3L); put(pts, M.pts, nA * 3L); put(pts + nA * 3L, E.pts, E.n * 3L); CRD.pts = pts;
+    float* gr = grab<float>(CRD.n * (long)M.noffs); put(gr, M.ground, nA * (long)M.noffs); put(gr + nA * (long)M.noffs, E.ground, E.n * (long)M.noffs); CRD.ground = gr;
+    float* tk = grab<float>(CRD.n * (long)ROUTE_TRACKS); put(tk, M.trk, nA * (long)ROUTE_TRACKS); put(tk + nA * (long)ROUTE_TRACKS, E.trk, E.n * (long)ROUTE_TRACKS); CRD.trk = tk;
+    float* sb = grab<float>(CRD.n); put(sb, M.sb, nA); put(sb + nA, E.sb, E.n); CRD.sb = sb;
+    int ns = 0; for (int i = 0; i < M.nspans; i++) if (M.spans[i].s1 <= L.s0) ns++;
+    RouteSpan* sp = grab<RouteSpan>(ns + E.nspans); ns = 0;
+    for (int i = 0; i < M.nspans; i++) if (M.spans[i].s1 <= L.s0) sp[ns++] = M.spans[i];
+    for (int i = 0; i < E.nspans; i++) sp[ns++] = E.spans[i];
+    CRD.spans = sp; CRD.nspans = ns;
+    int nst = 0; for (int i = 0; i < M.nstops; i++) if (M.stops[i].s < L.s0) nst++;
+    RouteStop* st = grab<RouteStop>(nst + E.nstops); nst = 0;
+    for (int i = 0; i < M.nstops; i++) if (M.stops[i].s < L.s0) st[nst++] = M.stops[i];
+    for (int i = 0; i < E.nstops; i++) st[nst++] = E.stops[i];
+    CRD.stops = st; CRD.nstops = nst;
+    join_grid(M, E, CRD);
+    // the scene: the bulk by section, the main line's before kA; the line's own lists for the rest
+    CSC = ES;
+    int* base;
+    {   // roads and their points
+        const int nM = MS.roadSec[kA]; int pM = 0, pE = 0;
+        for (int i = 0; i < nM; i++) if (MS.roads[i].first + MS.roads[i].n > pM) pM = MS.roads[i].first + MS.roads[i].n;
+        for (int i = 0; i < ES.roadSec[ES.nsec]; i++) if (ES.roads[i].first + ES.roads[i].n > pE) pE = ES.roads[i].first + ES.roads[i].n;
+        const SceneRoad* rr; join_sec(MS.roadSec, MS.roads, ES.roadSec, ES.roads, kA, ES.nsec, CSC.roadSec, rr, base);
+        SceneRoad* r = (SceneRoad*)rr; for (int i = nM; i < base[ES.nsec]; i++) r[i].first += pM;
+        float* p = grab<float>((pM + pE) * 2L); put(p, MS.rpts, pM * 2L); put(p + pM * 2L, ES.rpts, pE * 2L);
+        CSC.roads = r; CSC.rpts = p;
+    }
+    {   // buildings and their outlines
+        const int nM = MS.bldSec[kA]; int pM = 0, pE = 0;
+        for (int i = 0; i < nM; i++) if (MS.blds[i].first + MS.blds[i].n > pM) pM = MS.blds[i].first + MS.blds[i].n;
+        for (int i = 0; i < ES.bldSec[ES.nsec]; i++) if (ES.blds[i].first + ES.blds[i].n > pE) pE = ES.blds[i].first + ES.blds[i].n;
+        const SceneBuilding* bb; join_sec(MS.bldSec, MS.blds, ES.bldSec, ES.blds, kA, ES.nsec, CSC.bldSec, bb, base);
+        SceneBuilding* b = (SceneBuilding*)bb; for (int i = nM; i < base[ES.nsec]; i++) b[i].first += pM;
+        float* p = grab<float>((pM + pE) * 2L); put(p, MS.bpts, pM * 2L); put(p + pM * 2L, ES.bpts, pE * 2L);
+        CSC.blds = b; CSC.bpts = p;
+    }
+    join_sec(MS.treeSec, MS.trees, ES.treeSec, ES.trees, kA, ES.nsec, CSC.treeSec, CSC.trees, base);
+    join_sec(MS.lotSec, MS.lots, ES.lotSec, ES.lots, kA, ES.nsec, CSC.lotSec, CSC.lots, base);
+    join_sec(MS.stoneSec, MS.stones, ES.stoneSec, ES.stones, kA, ES.nsec, CSC.stoneSec, CSC.stones, base);
+    {   // water: the main line's triangles name its own areas, numbered as this line numbers them
+        const SceneWaterTri* ww; join_sec(MS.wtriSec, MS.wtris, ES.wtriSec, ES.wtris, kA, ES.nsec, CSC.wtriSec, ww, base);
+        SceneWaterTri* w = (SceneWaterTri*)ww;
+        for (int i = 0; i < MS.wtriSec[kA]; i++) w[i].area = w[i].area >= 0 && w[i].area < *L.nAreaOfMain ? L.areaOfMain[w[i].area] : -1;
+        CSC.wtris = w;
+    }
+}
+
+void line_use(int id) {
+    for (int i = 0; i < NOWNED; i++) el_free(OWNED[i]);
+    NOWNED = 0; CUR = nullptr;
+    LINE = id; LINE_GEN++;
+    BRANCH_RAILS = BRANCH_RAILS_MAIN; NBRANCH_RAILS = NBRANCH_RAILS_MAIN;
+    NSL_PLATS = NSL_PLATS_MAIN; NNSL_PLATS = NNSL_PLATS_MAIN;
+    if (id == LINE_EVANSTON) CUR = &line_evanston;
+    if (!CUR) { LINE = LINE_MAIN; return; }
+    join(*CUR);
+    BRANCH_RAILS = CUR->rails; NBRANCH_RAILS = *CUR->nrails;
+    NSL_PLATS = CUR->plats; NNSL_PLATS = *CUR->nplats;
+}
+const RouteData& line_route() { return CUR ? CRD : route_howard_dempster; }
+const SceneData& line_scene() { return CUR ? CSC : scene_howard_dempster; }
+bool line_on_main(double s) { return !CUR || s < CUR->s0; }
+double line_split() { return CUR ? CUR->s0 : 1e18; }
+bool line_third_rail(double s) {
+    if (!CUR || s < CUR->s0) return s < third_rail_end();
+    int kind = 0;
+    for (int i = 0; i < *CUR->npower; i++) if (s >= CUR->power[i * 2]) kind = (int)CUR->power[i * 2 + 1];
+    return kind == 0;
+}

@@ -127,8 +127,8 @@ void route_locate(const RouteData& rd, double x, double z, double& s, double& la
     // point round each of the listed ones.
     const int C = 64, NC = 6, TAB = 16384; const double CELL = 48.0, HD = 34.0;
     struct Cell { int cx, cz; short n; int c[NC]; };
-    static Cell tab[TAB]; static const RouteData* tabFor = nullptr;
-    if (tabFor != &rd) { for (int i = 0; i < TAB; i++) tab[i].n = -2; tabFor = &rd; }
+    static Cell tab[TAB]; static const RouteData* tabFor = nullptr; static int tabGen = -1;
+    if (tabFor != &rd || tabGen != LINE_GEN) { for (int i = 0; i < TAB; i++) tab[i].n = -2; tabFor = &rd; tabGen = LINE_GEN; }
     int cx = (int)m_floor(x / CELL), cz = (int)m_floor(z / CELL);
     Cell& ce = tab[((unsigned)(cx * 73856093) ^ (unsigned)(cz * 19349663)) & (TAB - 1)];
     if (ce.n == -2 || ce.cx != cx || ce.cz != cz) {

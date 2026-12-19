@@ -23,6 +23,7 @@ int main(int argc, char** argv) {
     const char* dir = argc > 1 ? argv[1] : "build/shots";
     ONLY = argc > 2 ? argv[2] : nullptr;
     const int W = 1280, H = 720;
+    if (getenv("LINE")) sim_line(atoi(getenv("LINE")));      // the line to set up on (src/line.h): 1 the Evanston line
     sim_init();
     Sim& s = sim_get();
     const double HW = ROUTE_HOWARD;          // places north of Howard are given by their distance from it

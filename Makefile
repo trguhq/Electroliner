@@ -10,7 +10,7 @@
 #   make route   rebuild the route table from map and elevation data (add FETCH=1 to download)
 CXX      := clang++
 CXXFLAGS := -std=c++17 -O2 -Wall -Wextra -fno-exceptions -fno-rtti
-CORE     := src/mesh.cpp src/route.cpp src/world.cpp src/buildings.cpp src/traffic.cpp src/train.cpp src/cta.cpp src/nsl.cpp src/gen/timetable.cpp src/sim.cpp src/sound.cpp src/branch.cpp src/gen/nsl_courses.cpp src/gen/route_howard_dempster.cpp src/gen/scene_howard_dempster.cpp src/gen/stars.cpp src/gen/branches.cpp src/gen/cta_paths.cpp src/gen/passing.cpp src/gen/old_stations.cpp src/skyline.cpp src/gen/skyline.cpp src/gen/placards.cpp src/wrigley.cpp src/depot.cpp src/gasholder.cpp src/watertower.cpp src/church.cpp
+CORE     := src/mesh.cpp src/route.cpp src/world.cpp src/buildings.cpp src/traffic.cpp src/train.cpp src/cta.cpp src/nsl.cpp src/gen/timetable.cpp src/sim.cpp src/sound.cpp src/branch.cpp src/gen/nsl_courses.cpp src/gen/route_howard_dempster.cpp src/gen/scene_howard_dempster.cpp src/gen/stars.cpp src/gen/branches.cpp src/gen/cta_paths.cpp src/gen/passing.cpp src/gen/old_stations.cpp src/skyline.cpp src/gen/skyline.cpp src/gen/placards.cpp src/wrigley.cpp src/depot.cpp src/gasholder.cpp src/watertower.cpp src/church.cpp src/line.cpp src/gen/line_evanston.cpp src/gen/route_evanston.cpp src/gen/scene_evanston.cpp src/gen/branches_evanston.cpp
 HEADERS  := $(wildcard src/*.h) tools/png.h
 NATIVE   := $(CORE) src/platform_native.cpp src/gfx_soft.cpp
 WASM     := $(CORE) src/platform_wasm.cpp src/main_wasm.cpp
