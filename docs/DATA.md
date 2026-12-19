@@ -2937,9 +2937,11 @@ structure numbers (docs/north_research.md, B3); OpenStreetMap power lines (ODbL)
   so the older extract, which ends there, is all there is. Two of them head east towards the lake shore where the Oak
   Creek power plant was built in 1953, so those lines may well be later than 1950: an open question.
 - **The substations** a line drawn here ends at or passes through are drawn too (`build_yards` in `src/world.cpp`; 10 of
-  them): on the rectangle that best fits today's outline, a gravelled yard lying on the ground, a chain-link fence, a row
-  of lattice frames down the middle with the bus strung between them on insulators, transformers with their radiators and
-  conservators along one side, oil switches on legs along the other, and a small brick control house at one end.
-  Buildings and trees that stood inside a yard's rectangle are left out (three buildings and a tree). ASSUMED: that each
-  stood in 1950 as the lines did; the equipment and its layout (after the pattern of yards of the 1920s to 1950s).
+  them), on today's outline: a gravelled yard lying on the ground, a chain-link fence round the outline, and laid out
+  along the rectangle that best fits it, as far as each piece falls inside the outline, a row of lattice frames with the
+  bus strung between them on insulators, transformers with their radiators and conservators along one side, oil switches
+  on legs along the other, and a small brick control house at one end. Buildings and trees inside an outline (or within
+  3 m of its fence) are left out: a tree, and three houses at Kenosha (62.0 mi) that today's map draws inside the yard's
+  outline (which of the two stood there in 1950 is not known). ASSUMED: that each yard stood in 1950 as the lines did;
+  its equipment and their layout (after the pattern of yards of the 1920s to 1950s).
 - Towers more than 1.5 km from the track draw their bracing plain even when near, to keep the far lines cheap.

@@ -1775,7 +1775,7 @@ print('lines carried on to the strip\'s towers: %d' % _nstrip)
 # Today's map's substation outlines. Each is drawn as a fenced, gravelled switchyard on the rectangle that best fits its
 # outline: lattice frames the lines come down to, transformers, switchgear, a small brick control house (world.cpp).
 # That each stood in 1950 as the lines did is ASSUMED, and so is its equipment.
-yards = []           # (sec, x, z, ux, uz, half length, half width, flags)
+yards = []           # (sec, x, z, ux, uz, half length, half width, flags, outline)
 _yused = set(j_ for i_, w_, q_ in HT_ENDS if w_ == 'substation' for j_ in [_sub_at(q_, 120.0)] if j_ is not None)
 for t_ in towers[:_hn_ht]:
     j_ = _sub_at(np.array([t_[0], t_[1]]), 5.0)
@@ -1788,15 +1788,22 @@ for j_ in sorted(_yused):
     hl_, hw_ = (a1_ - a0_) / 2, (b1_ - b0_) / 2
     if hl_ < 8 or hw_ < 6: continue
     m_ = e_ * (a0_ + a1_) / 2 + n_ * (b0_ + b1_) / 2
-    yards.append((sec_of(s_[0]), float(m_[0]), float(m_[1]), float(e_[0]), float(e_[1]), float(min(hl_, 120)), float(min(hw_, 90)), 0))
+    yards.append((sec_of(s_[0]), float(m_[0]), float(m_[1]), float(e_[0]), float(e_[1]), float(min(hl_, 120)), float(min(hw_, 90)), 0, q_[:-1] if np.allclose(q_[0], q_[-1]) else q_))
 print('substations drawn where the lines end or pass: %d %s' % (len(yards), [(nm_ or '-')[:28] for j_ in sorted(_yused) for nm_ in [HT_SUBS[j_][0]]]))
-yards.sort()
+yards.sort(key=lambda y_: y_[:8])
 # nothing else stands in a yard: no building, no tree
-def _in_yard(q, m=4.0):
+def _in_yard(q, m=3.0):
+    """is each point inside a yard's outline, or within m of its fence"""
     q = np.asarray(q, float).reshape(-1, 2); hit = np.zeros(len(q), bool)
-    for sec_, x_, z_, ux_, uz_, hl_, hw_, fl_ in yards:
-        rel_ = q - np.array([x_, z_]); a_ = rel_ @ np.array([ux_, uz_]); b_ = rel_ @ np.array([-uz_, ux_])
-        hit |= (np.abs(a_) < hl_ + m) & (np.abs(b_) < hw_ + m)
+    for y_ in yards:
+        o_ = y_[8]; lo_, hi_ = o_.min(0) - m, o_.max(0) + m
+        k_ = np.where((q[:, 0] > lo_[0]) & (q[:, 0] < hi_[0]) & (q[:, 1] > lo_[1]) & (q[:, 1] < hi_[1]))[0]
+        if not len(k_): continue
+        h_ = inside(o_, q[k_])
+        for a_, b_ in zip(o_, np.roll(o_, -1, axis=0)):                      # near the fence
+            e_ = b_ - a_; l_ = float(e_ @ e_) or 1.0; u_ = np.clip(((q[k_] - a_) @ e_) / l_, 0, 1)
+            h_ |= np.linalg.norm(q[k_] - (a_ + np.outer(u_, e_)), axis=1) < m
+        hit[k_] |= h_
     return hit
 if yards:
     _yb = _in_yard(np.array([b_[7].mean(0) for b_ in blds])); _yt = _in_yard(np.array([[t_[1], t_[2]] for t_ in trees]))
@@ -1871,7 +1878,12 @@ with open(os.path.join(ROOT, 'src/gen/scene_howard_dempster.cpp'), 'w') as f:
     f.write('static const int lotSec[] = {' + ','.join(map(str, index(lots))) + '};\n')
     f.write('static const SceneOver overs[] = {' + ''.join('{%.1f, %.4ff, %.4ff},' % o[:3] for o in overs) + '};\n')
     f.write('static const SceneTower towers[] = {\n' + ''.join('  {%.1ff, %.1ff, %d, %d, %d},\n' % tuple(t) for t in towers) + '  {0, 0, -1, -1, 0}\n};\n')
-    f.write('static const SceneYard yards[] = {\n' + ''.join('  {%.1ff, %.1ff, %.4ff, %.4ff, %.1ff, %.1ff, %d, %d},\n' % (x_, z_, ux_, uz_, hl_, hw_, sec_, fl_) for sec_, x_, z_, ux_, uz_, hl_, hw_, fl_ in yards) + '  {0, 0, 1, 0, 0, 0, -1, 0}\n};\n')
+    _yp = []; _yrows = []
+    for sec_, x_, z_, ux_, uz_, hl_, hw_, fl_, o_ in yards:
+        _yrows.append('  {%.1ff, %.1ff, %.4ff, %.4ff, %.1ff, %.1ff, %d, %d, %d, %d},\n' % (x_, z_, ux_, uz_, hl_, hw_, sec_, fl_, len(_yp) // 2, len(o_)))
+        for px_, pz_ in o_: _yp += [px_, pz_]
+    f.write('static const float ypts[] = {' + ','.join('%.1ff' % v_ for v_ in (_yp or [0.0])) + '};\n')
+    f.write('static const SceneYard yards[] = {\n' + ''.join(_yrows) + '  {0, 0, 1, 0, 0, 0, -1, 0, 0, 0}\n};\n')
     f.write('static const SceneSub subs[] = {\n' + ''.join('  {%.1ff, %.1ff, %.4ff, %.4ff, %d, %d, %d, "%s"},\n' % (x_, z_, ux_, uz_, sec_, sd_, fl_, n_) for sec_, x_, z_, ux_, uz_, sd_, fl_, n_ in subs) + '  {0, 0, 1, 0, -1, 0, 0, ""}\n};\n')
     n_ = 0; recs_ = []
     f.write('static const float apts[] = {\n')
@@ -1883,7 +1895,7 @@ with open(os.path.join(ROOT, 'src/gen/scene_howard_dempster.cpp'), 'w') as f:
     f.write('static const SceneWaterTri wtris[] = {' + ''.join('{%.1ff,%.1ff,%.1ff,%.1ff,%.1ff,%.1ff,%d},' % t_[1:] for t_ in wtris) + '{0,0,0,0,0,0,0}};\n')
     f.write('static const int wtriSec[] = {' + ','.join(map(str, index(wtris))) + '};\n')
     f.write('\nextern const SceneData scene_howard_dempster = {\n  %d, roadSec, roads, rpts, bldSec, blds, bpts, treeSec, trees, %d, crossings,\n'
-            '  %d, stations, %d, signals, %d, paths, ppts, %d, overs, lotSec, lots,\n  %d, towers,\n  %d, areas, apts, stoneSec, stones,\n  wtriSec, wtris,\n  %d, junctions, junctionSec, %d, tctls,\n  %d, subs,\n  %d, yards\n};\n' % (NSEC, len(cross), len(stations), len(signals), len(paths), len(overs), len(towers), len(areas), len(junctions), len(tctl), len(subs), len(yards)))
+            '  %d, stations, %d, signals, %d, paths, ppts, %d, overs, lotSec, lots,\n  %d, towers,\n  %d, areas, apts, stoneSec, stones,\n  wtriSec, wtris,\n  %d, junctions, junctionSec, %d, tctls,\n  %d, subs,\n  %d, yards, ypts\n};\n' % (NSEC, len(cross), len(stations), len(signals), len(paths), len(overs), len(towers), len(areas), len(junctions), len(tctl), len(subs), len(yards)))
 
 import collections
 # what tools/build_maps.py draws the route map from

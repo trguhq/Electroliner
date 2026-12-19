@@ -3482,25 +3482,42 @@ static void build_yards(MeshBuilder& mb, MeshBuilder& nbm, MeshBuilder& fbm, con
         auto GH = [&](double a, double b) { return world_ground(rd, y.x + t.x * a + r.x * b, y.z + t.z * a + r.z * b); };
         auto P = [&](double a, double b, double h) { return V3{y.x + t.x * a + r.x * b - anchor.x, GH(a, b) + h - anchor.y, y.z + t.z * a + r.z * b - anchor.z}; };
         const double top = 0.12;
+        // its outline (today's map): what stands in the yard stands inside it
+        const float* op = sc.ypts + 2 * y.first; const int on = y.n;
+        auto inside = [&](double a, double b) {
+            const double px = y.x + t.x * a + r.x * b, pz = y.z + t.z * a + r.z * b; bool in = false;
+            for (int k = 0, l = on - 1; k < on; l = k++) {
+                const double xk = op[2 * k], zk = op[2 * k + 1], xl = op[2 * l], zl = op[2 * l + 1];
+                if ((zk > pz) != (zl > pz) && px < (xl - xk) * (pz - zk) / (zl - zk) + xk) in = !in;
+            }
+            return in;
+        };
+        auto inside4 = [&](double a, double b, double m) { return inside(a - m, b - m) && inside(a + m, b - m) && inside(a + m, b + m) && inside(a - m, b + m); };
         {
-            const int na = (int)(2 * hl / 8.0) + 1, nb = (int)(2 * hw / 8.0) + 1;
+            const int na = (int)(2 * hl / 6.0) + 1, nb = (int)(2 * hw / 6.0) + 1;
             for (int ia = 0; ia < na; ia++) for (int ib = 0; ib < nb; ib++) {
                 const double a0 = -hl + 2 * hl * ia / na, a1 = -hl + 2 * hl * (ia + 1) / na, b0 = -hw + 2 * hw * ib / nb, b1 = -hw + 2 * hw * (ib + 1) / nb;
+                if (!inside((a0 + a1) / 2, (b0 + b1) / 2)) continue;
                 mb.quad(P(a0, b0, top), P(a1, b0, top), P(a1, b1, top), P(a0, b1, top), scale(gravel, 0.985 + 0.025 * hash2(ia + 7 * i, ib)));
             }
         }
-        // the fence: a post every 3 m, a top rail, the mesh
-        const double fa[5] = {-hl, hl, hl, -hl, -hl}, fb[5] = {-hw, -hw, hw, hw, -hw};
-        for (int q = 0; q < 4; q++) {
-            const V3 a = P(fa[q], fb[q], top), b = P(fa[q + 1], fb[q + 1], top);
-            const int n = (int)(length(b - a) / 3.0) + 1;
-            for (int j = 0; j <= n; j++) post(mb, a + (b - a) * (j / (double)n), 2.3, 0.035, steel);
-            beam(mb, a + V3{0, 2.25, 0}, b + V3{0, 2.25, 0}, 0.025, 0.025, steel);
-            mb.quad(a, b, b + V3{0, 2.2, 0}, a + V3{0, 2.2, 0}, mesh, true);
+        // the fence round the outline: a post every 3 m or so on the ground, a top rail, the mesh
+        for (int q = 0; q < on; q++) {
+            const double xa = op[2 * q], za = op[2 * q + 1], xb = op[2 * ((q + 1) % on)], zb = op[2 * ((q + 1) % on) + 1];
+            const int n = (int)(m_sqrt((xb - xa) * (xb - xa) + (zb - za) * (zb - za)) / 3.0) + 1;
+            V3 prev{};
+            for (int j = 0; j <= n; j++) {
+                const double fx = xa + (xb - xa) * j / n, fz = za + (zb - za) * j / n;
+                const V3 f = V3{fx - anchor.x, world_ground(rd, fx, fz) + 0.05 - anchor.y, fz - anchor.z};
+                post(mb, f, 2.3, 0.035, steel);
+                if (j > 0) { beam(mb, prev + V3{0, 2.25, 0}, f + V3{0, 2.25, 0}, 0.025, 0.025, steel); mb.quad(prev, f, f + V3{0, 2.2, 0}, prev + V3{0, 2.2, 0}, mesh, true); }
+                prev = f;
+            }
         }
         // the control house at one end: brick, a flat roof behind a stone coping, windows down its side, a door
         {
             const double ha = -hl + 6.5, hb = -hw + 5.0, H = 4.8, gh = GH(ha, hb);
+            if (inside4(ha, hb, 5.5)) {
             tbox(mb, P(ha, hb, 0), t, r, 4.5, 3.2, gh - 0.6 - anchor.y, gh + H - anchor.y, brick);
             tbox(mb, P(ha, hb, 0), t, r, 4.62, 3.32, gh + H - anchor.y, gh + H + 0.35 - anchor.y, stone);
             tbox(mb, P(ha, hb, 0), t, r, 4.4, 3.1, gh + H + 0.3 - anchor.y, gh + H + 0.4 - anchor.y, roof);
@@ -3510,6 +3527,7 @@ static void build_yards(MeshBuilder& mb, MeshBuilder& nbm, MeshBuilder& fbm, con
             }
             const V3 d = P(ha + 4.52, hb, 0);
             mb.quad(d - r * 0.6, d + r * 0.6, d + r * 0.6 + V3{0, 2.4, 0}, d - r * 0.6 + V3{0, 2.4, 0}, rgb(0.20, 0.17, 0.14));
+            }
         }
         // the frames: two lattice columns and a lattice beam across, in a row down the middle
         const double FY = 12.0, fw = m_min(hw - 3.0, 9.0), cs = 0.45, a0 = -hl + 15.0, a1 = hl - 6.0;
@@ -3527,6 +3545,7 @@ static void build_yards(MeshBuilder& mb, MeshBuilder& nbm, MeshBuilder& fbm, con
         };
         for (int k = 0; k < nf; k++) {
             const double a = nf > 1 ? a0 + (a1 - a0) * k / (nf - 1) : (a0 + a1) / 2;
+            if (!inside4(a, -fw, 1.5) || !inside4(a, fw, 1.5)) continue;
             column(P(a, -fw, top), FY); column(P(a, fw, top), FY);
             beam(mb, P(a, -fw, FY), P(a, fw, FY), 0.06, 0.06, galv); beam(mb, P(a, -fw, FY - 0.9), P(a, fw, FY - 0.9), 0.05, 0.05, galv);
             for (int lod = 0; lod < 2; lod++) {
@@ -3541,6 +3560,7 @@ static void build_yards(MeshBuilder& mb, MeshBuilder& nbm, MeshBuilder& fbm, con
                 wire(mb, hang, low, 0.07, ins);
                 if (k + 1 < nf) {
                     const double an = a0 + (a1 - a0) * (k + 1) / (nf - 1);
+                    if (!inside4(an, -fw, 1.5) || !inside4(an, fw, 1.5)) continue;
                     wire(mb, low, P(an, ph * fw * 0.55, FY - 2.2), 0.03, cond);
                 }
             }
@@ -3549,6 +3569,7 @@ static void build_yards(MeshBuilder& mb, MeshBuilder& nbm, MeshBuilder& fbm, con
         const int nt = (int)m_clamp(hl / 14.0, 1, 4);
         for (int k = 0; k < nt; k++) {
             const double a = a0 + (a1 - a0) * (k + 0.5) / nt, b = m_min(fw + 4.0, hw - 2.5), gt = GH(a, b);
+            if (!inside4(a, b, 2.2)) continue;
             tbox(mb, P(a, b, 0), t, r, 1.6, 1.2, gt - 0.2 - anchor.y, gt + 3.0 - anchor.y, tank);
             tbox(mb, P(a, b, 0) + r * 1.45, t, r, 1.3, 0.22, gt + 0.4 - anchor.y, gt + 2.6 - anchor.y, scale(tank, 0.8));
             tbox(mb, P(a, b, 0) - r * 1.45, t, r, 1.3, 0.22, gt + 0.4 - anchor.y, gt + 2.6 - anchor.y, scale(tank, 0.8));
@@ -3558,6 +3579,7 @@ static void build_yards(MeshBuilder& mb, MeshBuilder& nbm, MeshBuilder& fbm, con
         // oil switches on legs along the other side
         for (int k = 0; k + 1 < nf; k++) {
             const double a = a0 + (a1 - a0) * (k + 0.5) / (nf - 1), b = -m_min(fw + 3.0, hw - 2.5);
+            if (!inside4(a, b, 3.0)) continue;
             for (int q = -1; q <= 1; q++) {
                 const V3 c = P(a + q * 1.6, b, 0);
                 for (int l = 0; l < 4; l++) post(mb, c + t * ((l & 1) ? 0.4 : -0.4) + r * ((l & 2) ? 0.4 : -0.4) + V3{0, top, 0}, 1.4, 0.04, steel);
