@@ -3469,3 +3469,71 @@ Kenilworth: 2.7 km beyond the CTA's end of the line (`tools/build_line.py`, "nor
   A photograph of the hall in 1949 is in the library's collection, for a model later.
 - **Ends** short of Kenilworth, where the line left its right of way to run round the C&NW's station grounds along Richmond
   Road ("Kenilworth—Fifteen (15) miles per hour on the streets"): the next stretch.
+
+## The Bryn Mawr and Belle Shore Apartment Hotels (not yet published)
+
+(Work in progress: the research so far and the plan for the models in `src/bryn_mawr.cpp`; the models are not yet built.)
+
+Sources:
+- The National Register nomination of the Bryn Mawr Avenue Historic District (Daniel Bluestone, December 1994; listed
+  20 April 1995), archive.org `NationalRegisterNominationsForChicago/BrynMawrNrNom`:
+  - "Bryn Mawr Avenue Apartment Hotel, 5550 N. Kenmore Street and 1033-1051 Bryn Mawr Avenue. Date: 1927. Architect: Levy
+    & Klein. Use: Apartments and Stores. Number of Stories: 12. Materials: brick, terra cotta, reinforced concrete.
+    Architectural Style: Late Gothic Revival." "developers Vincent Marzano and Alexander L. Levy built a twelve story
+    building, 100 feet by 150 feet ... 231 one, two and three room apartments ... nine stores along the entire Bryn Mawr
+    Avenue front. The building's main entrance and lobby was located on Kenmore ... A prominent cornice over the
+    storefronts visually supported the soaring buttressed piers. The crenellated roof-top complemented the battlements
+    of the adjacent Manor House. The Bryn Mawr Apartment Hotel rose straight up from the lot line" ($1,675,000).
+  - "Belle Shore Apartment Hotel, 1062 Bryn Mawr Avenue. Date: 1928-1929. Architect Koenigsberg & Weisfeld ... Number of
+    Stories: 8. Materials: brick and terra cotta. Architectural Style: Art Deco." Max Malter's "eight story building with
+    138 one-room kitchenette apartments, and eight stores"; "the Belle Shore combined a broad palette of green, cream,
+    gold and black terra cotta with cream colored brick ... The storefronts were topped by an Egyptian style frieze while
+    papyrus motifs, lightning bolts, and Art Nouveau style figures appeared on the upper facade, which rose directly
+    above the lot line."
+- Curt Teich linen postcards (Newberry Library, on archive.org): "Belle Shore Apt. Hotel", 2B-H239, 1942 (`nby_2BH239`):
+  BELLE SHORE APT HOTEL in red letters along the parapet of the Winthrop (west) front, facing the 'L'; a vertical sign at
+  the corner of Bryn Mawr and Winthrop; the green ground and second storeys, cream brick over them, green panels
+  between the windows; striped awnings on two shops. "The Bryn Mawr", 0B-H717 (`nby_0BH717`, dated 1940 by the
+  library, but its back names the subway, open 1943, and the postal zone "Chicago 40", 1943): a vertical sign BRYN
+  MAWR HOTEL at the corner of Bryn Mawr and Kenmore, white terra cotta ground storey and shops along both fronts,
+  Gothic niches on the piers of the second storey, a crenellated crown with pinnacles. The card's colourist painted the
+  brick red; the brick is buff (below).
+- The Chicago Landmark plaque (both designated 6 November 2002): "The white terra-cotta and brick exterior is a
+  combination of modern influences and stylized Gothic Revival ornament. Vertical piers and recessed spandrels emphasize
+  the building's height, while terra cotta arches, niches, and shields allude to European traditions in architecture."
+  The City's designation report itself could not be fetched (the City's server refuses automated requests).
+- Photographs: raddoc1947.com (June 2019, both); Wikimedia Commons (the Belle Shore, 2004 and 2019, including the view
+  from the 'L' platform); Jyoti Srivastava's blog (2009 and 2011: both seen from the 'L' at Bryn Mawr, and details);
+  Teemu008 on Flickr (the Bryn Mawr from Kenmore, 2013); the Edgewater Historical Society's tour of 2004 (the Belle
+  Shore's brochure and its "Northwest Terra Cotta Company" terra cotta). The Belle Shore's terra cotta is "green and
+  cream ... from Northwest Terra Cotta Company" (raddoc1947.com).
+- OpenStreetMap: way 210391950 (The Bryn Mawr: a U, 45.1 m on Bryn Mawr Avenue by 30 m on Kenmore, the front block 13.6
+  m deep, wings 11.4 and 13.5 m wide round a court 17.3 m wide open to the south; the alley side steps in 2.9 m 16 m
+  back from the avenue) and way 210390940 (The Belle Shore: 44.65 m on Bryn Mawr Avenue by 20.3 m on Winthrop, a
+  shallow notch in the north wall). Both laid on the street grid about 1.3-1.5 degrees off the frame's axes.
+
+The plan for the models (from the photographs; to be confirmed when the models are built):
+- The Bryn Mawr: buff brick (cleaned today; darker with soot in 1950), white terra cotta; the ground storey of shops in
+  white terra cotta under the cornice, about 5.2 m; storeys of about 3.0 m (the view from the 'L' at Bryn Mawr: rows of
+  windows 3.0 m apart against the alley front's 16.1 m); the coping about 39.8 m over the street. Corner bays edged in
+  white quoin strips with diamond panels; between them recessed bays of paired windows with X-pattern (diaper) brick
+  spandrels and piers with single windows; Gothic niches on the piers at the second and eleventh storeys; shields under
+  the second storey's windows; the crown a parapet with blind pointed arcades and pinnacles, stepping up on Kenmore to a
+  screen of tall arched openings with domed caps on its piers; the entrance on Kenmore near the court's line (its flat
+  canopy of today is of uncertain date); the alley front of the front block in buff brick with a raised parapet panel;
+  the wing behind it, the court and the south walls in grey-brown common brick, a penthouse at the south-west corner.
+- The Belle Shore: cream brick; the ground storey of shops (about 4.9 m) and the second storey (to about 8.3 m) in
+  mottled green and cream terra cotta on a black plinth, the Egyptian frieze of gold terra cotta with lotus fans over the
+  shops; the entrance arch at 1062 (salmon, black and green rings, a gold and red sunburst over the door); figures of
+  women between the second storey's windows; above, storeys of about 2.95 m: on Winthrop three bands of green terra
+  cotta round triple windows with fluted green spandrels (the third rising through the top storey under a crest), then
+  single windows under green hoods between groups of brick fluting; on Bryn Mawr a corner zone of single windows, then
+  green bands of paired windows (the fourth from the corner rising to the parapet); a green stringcourse under the
+  eighth storey; the parapet a cream frieze fluted between green roundels, a green-and-gold winged panel near the
+  corner, a green coping at about 27.7 m; the elevator penthouse over it.
+- Signs (to be ASSUMED as of 1950 from the postcards): the Belle Shore's parapet letters on Winthrop (red, lit after
+  dark) and its corner sign; the Bryn Mawr's vertical BRYN MAWR HOTEL at Kenmore. None of today's signs (the
+  restaurant's, AFFORDABLE LAKEFRONT STUDIOS on the alley front's parapet) belong to 1950.
+- Scene buildings: the main line's scene list (`data/howard_dempster_buildings.csv`) has no building inside either
+  footprint (both OpenStreetMap ways are already left out under the records' tiers); to be checked against the final
+  tiers.
