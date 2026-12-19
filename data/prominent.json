@@ -1666,11 +1666,11 @@
     "from_m": 0,
     "to_m": 23.5,
     "ew_m": 33.3,
-    "ns_m": 18.4,
+    "ns_m": 17.8,
     "offset_east_m": 27.65,
-    "offset_south_m": -16.0,
+    "offset_south_m": -15.7,
     "shape": "box",
-    "note": "the Grande Lobby block to Broadway: OSM way 210382283 [height estimated]"
+    "note": "the Grande Lobby block to Broadway: OSM way 210382283 (its north side, against 4818-22 N. Broadway, 0.6 m in) [height estimated]"
    },
    {
     "from_m": 27.5,

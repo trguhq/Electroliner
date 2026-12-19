@@ -505,7 +505,7 @@ namespace {
 // the east end under a fly loft. (u east, v south; metres from the plan's centre)
 const double GW = -25.2, GE = 25.2, GN = -24.6, GS = 24.6;        // the front, the back, the north wall, the south wall
 const double GF = -14.2, GT = 14.9, GV = -2.2;                    // the lobby block's back (the auditorium's west wall); the stage's front; the frontispiece's north end
-const double G_WING = 13.3, G_LOBBY = 22.0, G_AUD = 24.5, G_BAND = 18.6, G_EAVE = 23.8, G_RIDGE = 28.6, G_FLY = 29.4;
+const double G_WING = 13.3, G_LOBBY = 22.0, G_AUD = 24.5, G_BAND = 18.6, G_EAVE = 23.8, G_RIDGE = 31.0, G_FLY = 29.4, G_HIP = 9.0;
 const double G_SH = 22.3, G_TOP = 26.4;                           // the frontispiece's shoulders and its crest (the finial to 28 m)
 const double GM0 = 4.3, GM1 = 7.3, GM_OUT = 4.4;                  // the marquee of 1940
 const Col G_TC = K(0.87, 0.83, 0.72), G_TCD = K(0.76, 0.72, 0.62), G_BRICK = K(0.45, 0.28, 0.22), G_BUFF = K(0.82, 0.76, 0.63),
@@ -761,7 +761,7 @@ void g_shops(MeshBuilder& mb, const Wall& w, double s0, double s1, int n, int se
 void g_wing(MeshBuilder& mb) {
     const Wall w = wall(GW, GV, GW, GN);                               // its front faces west; s from the frontispiece northward
     const double L = w.len, bw = L / 6, F1 = 4.6, PAR = G_WING;
-    Hole hs[16]; int nh = 0;
+    Hole hs[24]; int nh = 0;                                           // (six bays, two storeys, two windows to each)
     for (int i = 0; i < 6; i++) {
         const double x = bw * (i + 0.5);
         for (int k = 0; k < 2; k++) for (int e = -1; e <= 1; e += 2) hs[nh++] = Hole{x + e * 0.8 - 0.55, x + e * 0.8 + 0.55, k ? 9.45 : 5.85, k ? 11.75 : 8.15};
@@ -845,6 +845,14 @@ void g_side(MeshBuilder& mb, const Wall& w, double s0, double s1, int bays, doub
     }
     (void)seed;
 }
+// the auditorium's hipped roof: slate-dark slopes from the eaves behind the parapets up to a ridge running east and west
+void g_roof(MeshBuilder& mb) {
+    const double vi = GS - 0.45, u0 = GF + 0.45, u1 = GT, r0 = u0 + G_HIP, r1 = u1 - G_HIP, k = (G_RIDGE - G_EAVE) / vi, kh = (G_RIDGE - G_EAVE) / G_HIP;
+    face(mb, P(u0, vi, G_EAVE), P(u1, vi, G_EAVE), P(r1, 0, G_RIDGE), P(r0, 0, G_RIDGE), G_ROOF, UP + S * k);
+    face(mb, P(u0, -vi, G_EAVE), P(u1, -vi, G_EAVE), P(r1, 0, G_RIDGE), P(r0, 0, G_RIDGE), scale(G_ROOF, 0.9), UP + S * -k);
+    tri(mb, P(u0, -vi, G_EAVE), P(u0, vi, G_EAVE), P(r0, 0, G_RIDGE), scale(G_ROOF, 0.95), UP + E * -kh);
+    tri(mb, P(u1, -vi, G_EAVE), P(u1, vi, G_EAVE), P(r1, 0, G_RIDGE), scale(G_ROOF, 0.97), UP + E * kh);
+}
 // the auditorium and the stage: their walls, the roof, the fly loft over the stage and the water tank on its trestle
 void g_body(MeshBuilder& mb) {
     // the south wall, over the open lot toward Devon Avenue: exits at its foot, lamps on its strips
@@ -916,16 +924,14 @@ void g_body(MeshBuilder& mb) {
             block(mb, wn, 0, wn.len, G_WING - 0.3, G_WING, -0.3, 0.1, scale(G_TC, 1.0));
         } else rect(mb, wall(GW, GN, GF, GN), 0, GF - GW, FY, G_WING, 0, G_COMMON);
     }
-    // the roof over the auditorium: two slopes to a ridge running east and west, its gables; the flat roof over the stage
+    // the roof over the auditorium: hipped, its ridge running east and west high over the parapets; the flat roof over the stage
     {
+        g_roof(mb);
         const double vi = GS - 0.45;
-        face(mb, P(GF, vi, G_EAVE), P(GT, vi, G_EAVE), P(GT, 0, G_RIDGE), P(GF, 0, G_RIDGE), G_ROOF, UP + S * ((G_RIDGE - G_EAVE) / vi));
-        face(mb, P(GF, -vi, G_EAVE), P(GT, -vi, G_EAVE), P(GT, 0, G_RIDGE), P(GF, 0, G_RIDGE), scale(G_ROOF, 0.92), UP + S * -((G_RIDGE - G_EAVE) / vi));
-        tri(mb, P(GF + 0.05, -vi, G_EAVE), P(GF + 0.05, vi, G_EAVE), P(GF + 0.05, 0, G_RIDGE), scale(G_BRICK, 0.95), E * -1.0);
-        tri(mb, P(GT - 0.05, -vi, G_EAVE), P(GT - 0.05, vi, G_EAVE), P(GT - 0.05, 0, G_RIDGE), scale(G_BRICK, 0.9), E);
         for (int e = -1; e <= 1; e += 2) face(mb, P(GF, e * vi, G_EAVE), P(GE, e * vi, G_EAVE), P(GE, e * GS, G_EAVE), P(GF, e * GS, G_EAVE), TAR, UP);     // the gutters behind the parapets
         face(mb, P(GT, -vi, G_EAVE), P(GE - 0.45, -vi, G_EAVE), P(GE - 0.45, vi, G_EAVE), P(GT, vi, G_EAVE), TAR, UP);
-        if (CLOSE) for (int i = 0; i < 3; i++) { const double u = GF + 6 + i * 9.0; box(mb, u - 0.7, u + 0.7, -0.7, 0.7, G_RIDGE - 0.5, G_RIDGE + 1.0, K(0.42, 0.42, 0.40), K(0.36, 0.36, 0.34)); }    // ventilators on the ridge
+        face(mb, P(GF, -vi, G_EAVE), P(GF + 0.45, -vi, G_EAVE), P(GF + 0.45, vi, G_EAVE), P(GF, vi, G_EAVE), TAR, UP);
+        if (CLOSE) for (int i = 0; i < 3; i++) { const double u = GF + G_HIP + 1.5 + i * 4.3; box(mb, u - 0.6, u + 0.6, -0.6, 0.6, G_RIDGE - 0.4, G_RIDGE + 0.9, K(0.42, 0.42, 0.40), K(0.36, 0.36, 0.34)); }    // ventilators on the ridge
     }
     // the fly loft over the stage: plain brick with recessed panels under a cream coping
     {
@@ -949,9 +955,7 @@ void granada(MeshBuilder& mb) {
         box(mb, GW + 0.6, GF, GV, GS, FY, G_LOBBY, G_BUFF, TAR);
         box(mb, GF, GE, GN, GS, FY, G_BAND, G_BRICK, TAR);
         box(mb, GF, GE, GN, GS, G_BAND, G_AUD, G_TC, TAR);
-        const double vi = GS - 0.45;
-        face(mb, P(GF, vi, G_EAVE), P(GT, vi, G_EAVE), P(GT, 0, G_RIDGE), P(GF, 0, G_RIDGE), G_ROOF, UP + S * 0.2);
-        face(mb, P(GF, -vi, G_EAVE), P(GT, -vi, G_EAVE), P(GT, 0, G_RIDGE), P(GF, 0, G_RIDGE), G_ROOF, UP + S * -0.2);
+        g_roof(mb);
         box(mb, GT + 0.5, GE - 0.8, -15.5, 15.5, G_AUD, G_FLY, G_BRICK, TAR);
         g_front(mb); g_marquee(mb); g_sign(mb);
         water_tank(mb, GE - 4.6, 19.0, G_AUD - 0.6, 6.8, 2.3, 4.3, PI * 0.75, nullptr, nullptr, K(0.19, 0.19, 0.18), K(0.88, 0.87, 0.82));
@@ -969,7 +973,347 @@ void granada(MeshBuilder& mb) {
 // The Uptown Theatre
 // ============================================================================================================================
 namespace {
-void uptown_theatre(MeshBuilder& mb) { (void)mb; }
+// The plan (OpenStreetMap ways 210382282 and 210382283, on the street grid): the Broadway front on the east, the Grande Lobby
+// block running west from it to the Lawrence Avenue exit lobby wing, which runs south along the auditorium's east side to
+// Lawrence; the auditorium north of the stage, the stage's back wall on Lawrence; Magnolia Avenue on the west, two stair towers
+// on the north. (u east, v south; metres from the plan's centre)
+const double UW = -44.3, UE = 11.3, UB = 44.3, UN = -25.2, UNB = -32.6, US = 32.6, ULS = -6.8, UST = 1.5, USTN = 17.0;
+// heights: the stage's back wall 97 ft and the exit lobby's front 67 ft (NR); the rest [estimated] from the photographs
+const double U_STAGE = 29.6, U_AUD = 27.5, U_LW = 20.4, U_GL = 23.5, U_TW = 27.4, U_SH = 25.6, U_TOP = 31.0, U_RUST = 3.35;
+const double UM0 = 4.3, UM1 = 7.2, UM_OUT = 5.0;                  // the marquee of 1925
+const Col U_TC = K(0.89, 0.86, 0.77), U_TCD = K(0.76, 0.72, 0.62), U_BUFF = K(0.74, 0.64, 0.47), U_DIAP = K(0.62, 0.51, 0.37),
+          U_COMMON = K(0.50, 0.38, 0.30), U_GRANITE = K(0.42, 0.42, 0.41), U_STEEL = K(0.30, 0.30, 0.29);
+const Col U_LOBBYLIT = pane(K(0.24, 0.19, 0.13), 0.0, 0.03, 0.62);  // the Grande Lobby behind the great window: lit from dusk
+
+// the front on Broadway, 60 ft wide and 104 ft high (NR), all cream terra cotta: two towers ending in open lanterns, between them
+// the great arched window over the marquee in a broad archivolt, its arcade of four columns rising to a pierced entablature three
+// fifths of the way up (NR), a diamond lattice on the towers, and over the middle an arched and pinnacled crest
+void u_front(MeshBuilder& mb) {
+    const Wall w = wall(UB, UN, UB, ULS);                            // it faces east; s from its north corner
+    const double L = w.len, c = L / 2, tw = 3.2, tf = 0.35;          // the towers: their width, how far they stand out
+    const double gr = 4.6, gs = 19.6, g0 = 8.0, gR = 6.0;            // the great window: radius, springing, sill; the archivolt's outer radius (to U_SH)
+    // the middle: the doors either side of the box office, the great window in its archivolt
+    Hole hs[4]; int nh = 0;
+    hs[nh++] = Hole{tw + 0.2, c - 1.1, 0, 3.7}; hs[nh++] = Hole{c + 1.1, L - tw - 0.2, 0, 3.7};
+    hs[nh++] = Hole{c - 0.8, c + 0.8, 0.9, 2.9};
+    hs[nh++] = Hole{c - gR, c + gR, g0, U_SH};
+    holed(mb, w, tw, L - tw, FY, U_SH, hs, nh, U_TC);
+    // the towers: each a little proud of the middle, a window over another in it, a poster case at its foot
+    for (int e = 0; e < 2; e++) {
+        const double a = e ? L - tw : 0, b = e ? L : tw, x = (a + b) / 2;
+        Hole th[5]; int nt = 0;
+        th[nt++] = Hole{x - 0.8, x + 0.8, 0.8, 3.3};
+        for (int k = 0; k < 3; k++) th[nt++] = Hole{x - 0.45, x + 0.45, 10.0 + k * 5.0, 12.0 + k * 5.0};
+        th[nt++] = Hole{x - 0.55, x + 0.55, 24.3, 26.2};
+        holed(mb, w, a, b, FY, U_TW, th, nt, U_TC, tf);
+        const double inner = e ? a : b;
+        face(mb, w.W(inner, FY, 0), w.W(inner, U_TW, 0), w.W(inner, U_TW, tf), w.W(inner, FY, tf), scale(U_TC, 0.86), w.t * (e ? -1.0 : 1.0));
+        const double outer = e ? b : a;
+        face(mb, w.W(outer, FY, -1.3), w.W(outer, U_TW, -1.3), w.W(outer, U_TW, tf), w.W(outer, FY, tf), scale(U_TC, 0.84), w.t * (e ? 1.0 : -1.0));
+        face(mb, w.W(a, U_TW, -1.3), w.W(b, U_TW, -1.3), w.W(b, U_TW, tf), w.W(a, U_TW, tf), scale(U_TC, 1.05), UP);
+        face(mb, w.W(a, U_GL - 0.5, -1.3), w.W(b, U_GL - 0.5, -1.3), w.W(b, U_TW, -1.3), w.W(a, U_TW, -1.3), scale(U_TC, 0.8), w.n * -1.0);
+        window(mb, w, th[0], 0.12, 1, 1, rgb(0.70, 0.60, 0.46, 0.1), U_TC, BRONZE, 0.05);
+        for (int k = 1; k < nt; k++) { Hole hk = th[k]; window(mb, Wall{w.o + w.n * tf, w.t, w.n, w.len}, hk, 0.25, 1, 2, pane(GLASS, 0.3, 0.9, hash2(77 + e, k)), U_TC, K(0.8, 0.78, 0.7), 0.04); }
+        if (!CLOSE) continue;
+        // the lantern on top: four posts under a little pyramid roof and a finial, pinnacles at the corners
+        const V3 m = w.W(x, U_TW, tf - 0.8);
+        for (int i = 0; i < 4; i++) { const V3 o = w.t * ((i % 2 ? 1 : -1) * 1.0) + w.n * ((i / 2 ? 1 : -1) * 0.6); strut(mb, m + o, m + o + UP * 1.9, 0.12, U_TC); }
+        const V3 q[4] = {m + w.t * -1.2 + w.n * -0.8 + UP * 1.9, m + w.t * 1.2 + w.n * -0.8 + UP * 1.9, m + w.t * 1.2 + w.n * 0.8 + UP * 1.9, m + w.t * -1.2 + w.n * 0.8 + UP * 1.9};
+        face(mb, q[0], q[1], q[2], q[3], scale(U_TC, 0.7), UP * -1.0);
+        for (int i = 0; i < 4; i++) tri(mb, q[i], q[(i + 1) % 4], m + UP * 3.0, scale(U_TC, 0.92 + 0.06 * (i % 2)), (q[i] + q[(i + 1) % 4]) * 0.5 - m);
+        finial(mb, m + UP * 2.95, 0.12, 0.7, U_TC);
+        for (int i = 0; i < 2; i++) pinnacle(mb, w.W(i ? b - 0.3 : a + 0.3, U_TW, tf - 0.1), 0.18, 1.5, U_TC);
+        // the lattice on its face, and a cornice where the middle's shoulders meet it
+        diaper(mb, Wall{w.o + w.n * tf, w.t, w.n, w.len}, a + 0.25, b - 0.25, 4.6, U_TW - 0.6, th, nt, x, 0.4, 0.62, 0.035, 0.02, U_TCD);
+        block(mb, w, a, b, U_TW - 0.45, U_TW, tf, tf + 0.2, scale(U_TC, 1.04));
+        block(mb, w, a, b, 4.0, 4.4, tf, tf + 0.12, scale(U_TC, 1.03));
+    }
+    window(mb, w, hs[0], 0.9, 6, 1, pane(K(0.24, 0.19, 0.13), 0.0, 0.03, 0.4), U_TC, BRONZE, 0.07);
+    window(mb, w, hs[1], 0.9, 6, 1, pane(K(0.24, 0.19, 0.13), 0.0, 0.03, 0.5), U_TC, BRONZE, 0.07);
+    window(mb, w, hs[2], 0.3, 1, 1, pane(K(0.24, 0.19, 0.13), 0.0, 0.0, 0.3), U_GRANITE, BRONZE, 0.06);
+    const double tr[1] = {17.8};
+    if (!CLOSE) {
+        arched(mb, w, c, gr, g0, gs, 0, U_LOBBYLIT, U_TC, BRONZE, 1, tr, 0, 8);
+        const double cs[6] = {c, tw, c - 3.0, c, c + 3.0, L - tw}, cy[6] = {U_SH, U_SH, U_TOP - 2.6, U_TOP, U_TOP - 2.6, U_SH};
+        fan(mb, w, cs, cy, 6, 0, U_TC);
+        return;
+    }
+    // the great window: the archivolt and the wall over it, the glass, the arcade of four columns and its pierced entablature
+    arch_band(mb, w, c, gs, gr, gR, 0, U_TC, 16);
+    rect(mb, w, c - gR, c - gr, g0, gs, 0, U_TC); rect(mb, w, c + gr, c + gR, g0, gs, 0, U_TC);
+    arch_spandrels(mb, w, c, gR, gs, c - gR, c + gR, U_SH, 0, U_TC, 16);
+    arched(mb, w, c, gr, g0, gs, 0.6, U_LOBBYLIT, U_TC, scale(BRONZE, 1.4), 5, tr, 1, 16);
+    for (int k = 1; k <= 4; k++) {
+        const double x = c - gr + 2 * gr * k / 5;
+        block(mb, w, x - 0.32, x + 0.32, g0, g0 + 0.5, -0.6, -0.05, U_TC);
+        rope(mb, w.W(x, 0, -0.3), 0.22, g0 + 0.5, 17.0, U_TC);
+        block(mb, w, x - 0.34, x + 0.34, 17.0, 17.4, -0.6, -0.05, scale(U_TC, 1.04));
+    }
+    for (int k = 0; k < 10; k++) {                                     // the entablature, pierced: a row of little openings
+        const double a = c - gr + 2 * gr * k / 10, b = c - gr + 2 * gr * (k + 1) / 10;
+        rect(mb, w, a, b, 17.4, 17.6, -0.1, scale(U_TC, 1.02)); rect(mb, w, a, b, 18.25, 18.5, -0.1, scale(U_TC, 1.02));
+        rect(mb, w, a, a + 0.18, 17.6, 18.25, -0.1, U_TC); rect(mb, w, b - 0.18, b, 17.6, 18.25, -0.1, U_TC);
+    }
+    for (int i = 0; i <= 8; i++) { const double a = PI * i / 8; const V3 p = w.W(c, 18.5, -0.55), q = w.W(c + gr * m_cos(a), gs + gr * m_sin(a) - 0.05, -0.55); const V3 sd = normalize(cross(q - p, w.n)) * 0.05; face(mb, p - sd, q - sd, q + sd, p + sd, scale(BRONZE, 1.4), w.n); }
+    // the archivolt's mouldings and bosses, panels of ornament up its legs, a cartouche at its crown
+    arch_band(mb, w, c, gs, gr, gr + 0.3, 0.14, scale(U_TC, 1.03), 16);
+    arch_band(mb, w, c, gs, gR - 0.3, gR, 0.16, scale(U_TC, 1.03), 16);
+    arch_band(mb, w, c, gs, gr + 0.3, gR - 0.3, 0.05, U_TCD, 16);
+    for (int i = 0; i <= 12; i++) { const double a = PI * i / 12, r = (gr + gR) / 2; boss(mb, w, c + r * m_cos(a), gs + r * m_sin(a), 0.2, 0.05, scale(U_TC, i % 2 ? 0.95 : 1.05)); }
+    for (double y = g0 + 0.6; y < gs - 0.3; y += 1.25) for (int e = -1; e <= 1; e += 2) relief(mb, w, c + e * (gr + gR) / 2, y, 0.42, 0.48, U_TC, 0.05);
+    block(mb, w, c - 0.6, c + 0.6, U_SH - 1.6, U_SH, 0, 0.35, scale(U_TC, 1.04));
+    // the band over the marquee, the sill, the cornice along the shoulders
+    block(mb, w, tw, L - tw, g0 - 0.45, g0, 0, 0.3, scale(U_TC, 1.03));
+    rect(mb, w, tw, L - tw, UM1 + 0.1, g0 - 0.45, 0.03, U_TCD);
+    {
+        const P2 path[2] = {{UB, UN + tw}, {UB, ULS - tw}};
+        const double py[6] = {U_SH - 0.6, U_SH - 0.6, U_SH - 0.35, U_SH - 0.1, U_SH, U_SH}, pd[6] = {0, 0.1, 0.2, 0.45, 0.45, 0};
+        moulding(mb, path, 2, py, pd, 6, U_TC);
+    }
+    // the crest over the middle: a wall of terra cotta curving up to the top, pierced by a tall arch (the belfry), its lattice,
+    // pinnacles at its shoulders and a finial; behind, its plain back
+    {
+        const int NP = 9;
+        const double X[NP] = {0.0, 0.8, 1.4, 2.2, 3.0, 3.8, 4.6, 5.4, 6.0}, Y[NP] = {U_TOP, U_TOP - 0.2, U_TOP - 0.8, U_TOP - 1.4, U_TOP - 1.6, U_TOP - 2.4, U_TOP - 3.4, U_TOP - 4.4, U_SH};
+        auto top = [&](double x) { x = m_abs(x); for (int i = 0; i + 1 < NP; i++) if (x <= X[i + 1]) return Y[i] + (Y[i + 1] - Y[i]) * (x - X[i]) / (X[i + 1] - X[i]); return U_SH; };
+        const double osc = c, orr = 1.0, oy0 = U_SH + 1.0, oys = U_SH + 3.0;
+        const int ns = 30;
+        for (int k = 0; k < ns; k++) {
+            const double xa = -6.0 + 12.0 * k / ns, xb = -6.0 + 12.0 * (k + 1) / ns, sa = c + xa, sb2 = c + xb, ta = top(xa), tb = top(xb);
+            const double xm = (sa + sb2) / 2; const bool open = xm > osc - orr && xm < osc + orr;
+            auto head = [&](double s0) { const double dx = m_clamp(s0 - osc, -orr, orr); return oys + m_sqrt(m_max(0.0, orr * orr - dx * dx)); };
+            for (int side = 0; side < 2; side++) {
+                const double d = side ? -1.0 : 0.0; const V3 want = side ? w.n * -1.0 : w.n; const Col col = side ? scale(U_TC, 0.84) : U_TC;
+                if (!open) face(mb, w.W(sa, U_SH, d), w.W(sb2, U_SH, d), w.W(sb2, tb, d), w.W(sa, ta, d), col, want);
+                else { face(mb, w.W(sa, U_SH, d), w.W(sb2, U_SH, d), w.W(sb2, oy0, d), w.W(sa, oy0, d), col, want); face(mb, w.W(sa, head(sa), d), w.W(sb2, head(sb2), d), w.W(sb2, tb, d), w.W(sa, ta, d), col, want); }
+            }
+            face(mb, w.W(sa, ta, 0), w.W(sb2, tb, 0), w.W(sb2, tb, -1.0), w.W(sa, ta, -1.0), scale(U_TC, 1.05), UP + w.t * (ta - tb));
+            if (open) { face(mb, w.W(sa, oy0, 0), w.W(sb2, oy0, 0), w.W(sb2, oy0, -1.0), w.W(sa, oy0, -1.0), scale(U_TC, 0.95), UP); face(mb, w.W(sa, head(sa), 0), w.W(sb2, head(sb2), 0), w.W(sb2, head(sb2), -1.0), w.W(sa, head(sa), -1.0), scale(U_TC, 0.6), UP * -1.0); }
+        }
+        for (int e = -1; e <= 1; e += 2) { const double x = osc + e * orr; face(mb, w.W(x, oy0, 0), w.W(x, oys, 0), w.W(x, oys, -1.0), w.W(x, oy0, -1.0), scale(U_TC, 0.75), w.t * -(double)e); }
+        arch_band(mb, w, osc, oys, orr, orr + 0.25, 0.1, scale(U_TC, 1.04), 8);
+        Hole op{osc - orr - 0.3, osc + orr + 0.3, oy0 - 0.3, oys + orr + 0.4};
+        diaper(mb, w, c - 2.8, c + 2.8, U_SH + 0.15, U_TOP - 1.7, &op, 1, c, 0.4, 0.62, 0.035, 0.03, U_TCD);      // (within the crest's outline)
+        for (int e = -1; e <= 1; e += 2) { pinnacle(mb, w.W(c + e * 5.4, U_SH, -0.3), 0.2, 2.2, U_TC); pinnacle(mb, w.W(c + e * 3.0, top(3.0), -0.5), 0.17, 1.4, U_TC); }
+        finial(mb, w.W(c, U_TOP - 0.1, -0.5), 0.3, 1.0, U_TC);
+    }
+    // the granite base; panels of ornament on the middle's wall either side of the great window
+    rect(mb, w, tw, hs[0].s0, FY, 0.6, 0.06, U_GRANITE); rect(mb, w, hs[1].s1, L - tw, FY, 0.6, 0.06, U_GRANITE);
+    rect(mb, w, hs[0].s1, hs[1].s0, FY, 0.6, 0.06, U_GRANITE);
+}
+// the marquee of 1925, still there in 1951 (the photograph of October 1951 under it): boards on its face and its slanting ends,
+// bulbs all round, and over its middle a crest with UPTOWN in lights under a round medallion
+void u_marquee(MeshBuilder& mb) {
+    const Wall w = wall(UB, UN, UB, ULS); const double L = w.len;
+    const Marquee m = marquee(mb, w, 0.3, 3.4, L - 3.4, L - 0.3, UM_OUT, UM0, UM1, K(0.80, 0.76, 0.66), K(0.88, 0.86, 0.80));
+    const double fl = m.front.len, y0 = UM0, y1 = UM1;
+    rect(mb, m.front, 0.3, fl - 0.3, y0 + 0.4, y1 - 0.35, 0.02, BOARD);
+    rect(mb, m.end0, 0.3, m.end0.len - 0.3, y0 + 0.4, y1 - 0.35, 0.02, BOARD); rect(mb, m.end1, 0.3, m.end1.len - 0.3, y0 + 0.4, y1 - 0.35, 0.02, BOARD);
+    // the crest: a frame over the middle of the face with UPTOWN in lights, a medallion on it
+    const Wall cr = wall_on(w, L / 2 - 3.4, UM_OUT - 0.35, L / 2 + 3.4, UM_OUT - 0.35);
+    const double X[] = {0.0, 0.0, 0.25, 0.6, 1.0}, Y[] = {0.0, 1.2, 1.45, 1.55, 1.7};
+    double s_[16], y_[16]; int k = 0; const double cl = cr.len;
+    s_[k] = cl / 2; y_[k] = y1; k++;
+    for (int i = 0; i < 5; i++) { s_[k] = X[i] * cl / 2; y_[k] = y1 + Y[i]; k++; }
+    for (int i = 4; i >= 0; i--) { s_[k] = cl - X[i] * cl / 2; y_[k] = y1 + Y[i]; k++; }
+    fan(mb, cr, s_, y_, k, 0, K(0.42, 0.14, 0.11));
+    if (!CLOSE) return;
+    fan(mb, Wall{cr.o + cr.t * cl + cr.n * -0.2, cr.t * -1.0, cr.n * -1.0, cl}, s_, y_, k, 0, K(0.42, 0.14, 0.11));      // (its back)
+    letters(mb, cr, cl / 2, y1 + 0.72, "UPTOWN", 0.95, 0.16, 1.5, BULB, 0.04);
+    bulbs(mb, cr, 0.25, y1 + 0.15, cl - 0.25, y1 + 0.15, 0.4, 0.05, 0.03, BULB);
+    for (int i = 0; i < 12; i++) {
+        const double a0 = 2 * PI * i / 12, a1 = 2 * PI * (i + 1) / 12, r = 0.55, cy = y1 + 2.0;
+        tri(mb, cr.W(cl / 2, cy, 0.02), cr.W(cl / 2 + r * m_cos(a0), cy + r * m_sin(a0), 0.02), cr.W(cl / 2 + r * m_cos(a1), cy + r * m_sin(a1), 0.02), K(0.70, 0.58, 0.32), cr.n);
+    }
+    letters(mb, m.front, fl / 2, y1 - 0.95, "BALABAN AND KATZ UPTOWN", 0.48, 0.08, 1.4, INK, 0.035);
+    letters(mb, m.front, fl / 2, y0 + 1.15, "TWO BIG FEATURES", 0.48, 0.08, 1.4, INK, 0.035);
+    for (int e = 0; e < 2; e++) {
+        const Wall& f = e ? m.end1 : m.end0;
+        letters(mb, f, f.len / 2, y1 - 0.95, "AN ACRE", 0.48, 0.08, 1.4, INK, 0.035);
+        letters(mb, f, f.len / 2, y0 + 1.15, "OF SEATS", 0.48, 0.08, 1.4, INK, 0.035);
+    }
+    for (int e = 0; e < 2; e++) { const double s = e ? L - 3.0 : 3.0; strut(mb, w.W(s, y1 - 0.1, UM_OUT - 0.5), w.W(s, y1 + 3.6, 0.4), 0.04, IRON); }
+}
+// UPTOWN in cut-out letters lit by bulbs, one under another on a steel frame at the front's north corner (never a blade sign:
+// historictheatres.org; the photographs of 1925, 1942 and 1957), reading from the north and from the south; the frame braced
+// back over the tower to the roof
+void u_vsign(MeshBuilder& mb) {
+    const double vc = UN + 0.9, u0 = UB + 0.45, u1 = UB + 3.25, ybot = 10.4, ytop = 33.2;
+    if (!CLOSE) { box(mb, u0, u1, vc - 0.15, vc + 0.15, 12.0, 32.4, LIT_SIGN, LIT_SIGN); return; }
+    for (int i = 0; i < 2; i++) { const double u = i ? u1 : u0; box(mb, u - 0.08, u + 0.08, vc - 0.08, vc + 0.08, ybot, ytop, U_STEEL, U_STEEL); }
+    for (double y = ybot + 0.6; y < ytop; y += 2.2) box(mb, u0, u1, vc - 0.05, vc + 0.05, y, y + 0.1, U_STEEL, U_STEEL);
+    box(mb, UB + 0.35, u0, vc - 0.1, vc + 0.1, ybot + 0.4, ybot + 0.6, U_STEEL, U_STEEL);
+    const char* name[6] = {"U", "P", "T", "O", "W", "N"};
+    for (int i = 0; i < 6; i++) {
+        const double y = ytop - 2.2 - i * 3.35;
+        for (int e = 0; e < 2; e++) {
+            const Wall f = e ? wall(u1, vc + 0.13, u0, vc + 0.13) : wall(u0, vc - 0.13, u1, vc - 0.13);      // the south face, the north
+            letters(mb, f, f.len / 2, y, name[i], 2.85, 0.46, 1.5, BULB, 0);
+        }
+    }
+    strut(mb, P(u1, vc, ytop), P(UB - 5.0, vc, U_GL), 0.1, U_STEEL);
+    strut(mb, P(u0, vc, ytop), P(UB - 2.5, vc, U_GL), 0.08, U_STEEL);
+    strut(mb, P(u1, vc, ytop - 6.0), P(UB - 5.0, vc, U_GL), 0.07, U_STEEL);
+}
+// the UPTOWN THEATRE sign on the Grande Lobby's roof, facing south (the photographs of 1925 and 1942; its frame stood empty by 1958):
+// big letters lit by bulbs on a steel frame, braced back across the roof
+void u_roofsign(MeshBuilder& mb) {
+    const double v = ULS - 1.5, ua = 15.0, ub = 41.0, y0 = U_GL - 0.5, y1 = 32.6;
+    if (!CLOSE) {
+        const Wall f = wall(ub, v + 0.2, ua, v + 0.2);
+        rect(mb, f, 0, f.len, 26.0, 32.2, 0, LIT_SIGN);
+        return;
+    }
+    const int np = 10;
+    for (int i = 0; i <= np; i++) {
+        const double u = ua + (ub - ua) * i / np;
+        box(mb, u - 0.07, u + 0.07, v - 0.07, v + 0.07, y0, y1, U_STEEL, U_STEEL);
+        strut(mb, P(u, v, y1 - 0.3), P(u, v - 5.5, y0), 0.05, U_STEEL);
+    }
+    for (int k = 0; k < 4; k++) { const double y = y0 + 1.2 + k * (y1 - y0 - 1.4) / 3; box(mb, ua, ub, v - 0.05, v + 0.05, y, y + 0.1, U_STEEL, U_STEEL); }
+    const Wall f = wall(ub, v + 0.15, ua, v + 0.15);                // the letters' face: south
+    letters(mb, f, f.len / 2, 30.3, "UPTOWN", 3.7, 0.5, 1.5, BULB, 0);
+    letters(mb, f, f.len / 2, 26.3, "THEATRE", 2.9, 0.42, 1.5, BULB, 0);
+}
+// a wall of the auditorium or the stage on Lawrence or Magnolia: a smooth rusticated base of terra cotta (11 ft), a band of it set
+// with bulbs, buff brick in a diaper over that, a band of terra cotta and the cornice (NR); `hs` the openings in it
+void u_side(MeshBuilder& mb, const Wall& w, double s0, double s1, double top, const Hole* hs, int nh, bool lamps, int seed) {
+    Hole lo[16], up[24]; int nl = 0, nu = 0;
+    for (int i = 0; i < nh; i++) { if (hs[i].y0 < U_RUST && nl < 16) lo[nl++] = hs[i]; else if (nu < 24) up[nu++] = hs[i]; }
+    holed(mb, w, s0, s1, FY, U_RUST, lo, nl, U_TC);
+    holed(mb, w, s0, s1, U_RUST + 0.5, top - 1.6, up, nu, U_BUFF);
+    rect(mb, w, s0, s1, top - 1.6, top - 1.0, 0, U_BUFF);
+    for (int i = 0; i < nl; i++) window(mb, w, lo[i], 0.25, 2, 1, K(0.32, 0.24, 0.17), U_TC, IRON, 0.06);
+    for (int i = 0; i < nu; i++) window(mb, w, up[i], 0.2, 1, 2, pane(GLASS, 0.35, 1.0, hash2(seed, i)), U_BUFF, K(0.6, 0.58, 0.52), 0.04);
+    block(mb, w, s0, s1, U_RUST, U_RUST + 0.5, 0, 0.14, U_TC);
+    block(mb, w, s0, s1, top - 1.0, top, 0, 0.3, scale(U_TC, 1.03));
+    if (!CLOSE) return;
+    if (lamps) bulbs(mb, w, s0 + 0.4, U_RUST + 0.25, s1 - 0.4, U_RUST + 0.25, 0.9, 0.07, 0.15, BULB);
+    for (double y = 0.65; y < U_RUST - 0.2; y += 0.68) rect(mb, w, s0, s1, y - 0.03, y + 0.03, 0.01, U_TCD);     // the rustication's joints
+    diaper(mb, w, s0 + 0.3, s1 - 0.3, U_RUST + 0.7, top - 1.8, up, nu, s0, 0.9, 1.45, 0.07, 0.02, U_DIAP);
+    block(mb, w, s0, s1, 15.0, 15.4, 0, 0.12, U_TC);
+    block(mb, w, s0, s1, top - 1.6, top - 1.45, 0, 0.1, U_TC);
+}
+// the Lawrence Avenue exit lobby's front, 67 ft (NR): terra cotta, five pairs of doors under its own small marquee, and over it the
+// two floors of the radio studio's windows in a terra-cotta arch
+void u_lawrence(MeshBuilder& mb) {
+    const Wall w = wall(UE, US, UST, US); const double L = w.len, c = L / 2, r = 3.6, ys = 13.4, y0 = 6.6;
+    Hole hs[2] = {{0.5, L - 0.5, 0, 3.2}, {c - r, c + r, y0, ys + r}};
+    holed(mb, w, 0, L, FY, U_LW - 0.8, hs, 2, U_TC);
+    window(mb, w, hs[0], 0.6, 10, 1, pane(K(0.22, 0.18, 0.13), 0.0, 0.05, 0.5), U_TC, BRONZE, 0.06);
+    const double tr[2] = {9.7, 10.1};
+    arched(mb, w, c, r, y0, ys, 0.3, pane(K(0.2, 0.17, 0.13), 0.05, 0.3, 0.4), U_TC, K(0.8, 0.78, 0.7), 4, tr, 2, 12);
+    arch_spandrels(mb, w, c, r, ys, c - r, c + r, ys + r, 0, U_TC, 12);
+    const Marquee m = marquee(mb, w, 0.7, 1.5, L - 1.5, L - 0.7, 2.6, 3.6, 5.3, K(0.80, 0.76, 0.66), K(0.88, 0.86, 0.80));
+    rect(mb, m.front, 0.25, m.front.len - 0.25, 3.9, 5.0, 0.02, BOARD);
+    if (!CLOSE) return;
+    letters(mb, m.front, m.front.len / 2, 4.45, "UPTOWN", 0.7, 0.12, 1.5, INK, 0.035);
+    rect(mb, w, c - r, c + r, 9.7, 10.1, -0.25, U_TC);                 // the floor between the studio's two storeys
+    arch_band(mb, w, c, ys, r, r + 0.55, 0.12, scale(U_TC, 1.03), 12);
+    for (int e = -1; e <= 1; e += 2) block(mb, w, c + e * (r + 0.27) - 0.27, c + e * (r + 0.27) + 0.27, y0, ys, 0, 0.12, scale(U_TC, 1.03));
+    block(mb, w, 0, L, U_LW - 0.8, U_LW, 0, 0.35, scale(U_TC, 1.04));
+    relief(mb, w, c, ys + r + 0.5, 0.6, 0.5, U_TC, 0.1);
+    for (int e = 0; e < 2; e++) finial(mb, w.W(e ? L - 0.4 : 0.4, U_LW, -0.2), 0.2, 1.0, U_TC);
+}
+// the auditorium, the stage and the lobby wings: their walls, the stair towers, the roofs
+void u_body(MeshBuilder& mb) {
+    // Lawrence: the stage's back wall, 140.5 ft by 97 ft (NR), its loading doors and the studio's door; the exit lobby's front
+    {
+        const Wall w = wall(UST, US, UW, US);
+        const Hole hs[2] = {{7.5, 12.5, 0, 3.3}, {1.0, 2.2, 0, 2.6}};
+        u_side(mb, w, 0, w.len, U_STAGE, hs, 2, true, 1);
+        u_lawrence(mb);
+    }
+    // Magnolia: the stage's wall with the dressing rooms' windows, then the auditorium's, its exits and fire escapes
+    {
+        const Wall w = wall(UW, US, UW, UN);                             // faces west; s from Lawrence northward
+        const double sx = US - USTN;                                     // where the stage ends
+        Hole hs[32]; int nh = 0;
+        const double row[5] = {5.0, 9.4, 16.2, 20.4, 24.2};             // the dressing rooms' five floors (NR), clear of the band at 15 m
+        for (int k = 0; k < 5; k++) for (int i = 0; i < 3; i++) hs[nh++] = Hole{3.0 + i * 4.2, 4.0 + i * 4.2, row[k], row[k] + 1.6};
+        const double ex[4] = {22.0, 32.0, 42.0, 52.0};
+        for (int i = 0; i < 4; i++) hs[nh++] = Hole{ex[i] - 1.2, ex[i] + 1.2, 0, 2.8};
+        hs[nh++] = Hole{29.2, 30.8, 10.5, 12.8}; hs[nh++] = Hole{44.2, 45.8, 16.5, 18.8};
+        u_side(mb, w, 0, sx, U_STAGE, hs, 15, false, 2);
+        u_side(mb, w, sx, w.len, U_AUD, hs + 15, nh - 15, false, 3);
+        if (CLOSE) {
+            fire_escape(mb, w, 30.0, 10.5, 3, IRON); fire_escape(mb, w, 45.0, 16.5, 5, IRON);
+            block(mb, w, 50.0, 54.0, 2.9, 3.1, 0, 1.6, IRON);            // the cast-iron canopy over the Grand Foyer's exits (NR)
+        }
+    }
+    // the north faces, common brick (NR): the auditorium's with the stair towers, the Grande Lobby block's over 4818-22 N. Broadway
+    {
+        const Wall n = wall(UW, UN, UST, UN);
+        Hole hs[8]; int nh = 0;
+        for (int i = 0; i < 4; i++) hs[nh++] = Hole{30.0 + i * 3.2, 31.0 + i * 3.2, 13.0, 14.6};
+        for (int i = 0; i < 2; i++) hs[nh++] = Hole{4.0 + i * 3.5, 5.0 + i * 3.5, 12.0, 13.6};
+        holed(mb, n, 0, n.len, FY, U_AUD, hs, nh, U_COMMON);
+        for (int i = 0; i < nh; i++) window(mb, n, hs[i], 0.15, 1, 2, pane(GLASS, 0.4, 0.8, hash2(21, i)), U_COMMON, K(0.6, 0.58, 0.52), 0.04);
+        if (CLOSE) block(mb, n, 0, n.len, U_AUD - 0.35, U_AUD, -0.3, 0.1, scale(U_COMMON, 1.1));
+        const Wall n2 = wall(UST, UN, UE, UN);
+        rect(mb, n2, 0, n2.len, FY, U_LW, 0, U_COMMON);
+        const Wall n3 = wall(UE, UN, UB - 1.3, UN);
+        rect(mb, n3, 0, n3.len, FY, U_GL, 0, U_COMMON);
+        if (CLOSE) block(mb, n3, 0, n3.len, U_GL - 0.35, U_GL, -0.3, 0.1, scale(U_COMMON, 1.1));
+        const double st[2][2] = {{-26.1, -15.5}, {-10.3, -6.5}};
+        for (int i = 0; i < 2; i++) {
+            box(mb, st[i][0], st[i][1], UNB, UN, FY, 10.0, U_COMMON, TAR);
+            if (CLOSE) { const Wall f = wall(st[i][0], UNB, st[i][1], UNB); for (int k = 0; k < 2; k++) { const Hole h{f.len / 2 - 0.5, f.len / 2 + 0.5, 3.0 + k * 3.6, 4.6 + k * 3.6}; window(mb, f, h, 0.12, 1, 2, pane(GLASS, 0.5, 0.6, hash2(i, k)), U_COMMON, K(0.6, 0.58, 0.52), 0.04); } }
+        }
+    }
+    // the Grande Lobby block's south side over the shops on Broadway (the photographs of 1925): a lattice of cream terra cotta
+    // above them, plain brick behind them
+    {
+        const Wall w = wall(UB - 1.3, ULS, UE, ULS);                     // faces south; s from Broadway westward
+        rect(mb, w, 0, w.len, FY, 9.4, 0, U_COMMON);
+        rect(mb, w, 0, w.len, 9.4, U_GL - 0.9, 0, U_TC);
+        block(mb, w, 0, w.len, U_GL - 0.9, U_GL, 0, 0.3, scale(U_TC, 1.03));
+        if (CLOSE) { diaper(mb, w, 0.3, w.len - 0.3, 9.7, U_GL - 1.1, nullptr, 0, 0, 0.45, 0.72, 0.04, 0.02, U_TCD); block(mb, w, 0, w.len, 9.4, 9.7, 0, 0.12, scale(U_TC, 1.03)); }
+    }
+    // the exit lobby wing's east wall over the shops at Broadway and Lawrence, its north end; the Grande Lobby's west wall over it
+    {
+        const Wall e = wall(UE, ULS, UE, US);
+        rect(mb, e, 0, e.len, FY, U_LW, 0, U_BUFF);
+        if (CLOSE) block(mb, e, 0, e.len, U_LW - 0.35, U_LW, -0.3, 0.1, scale(U_TC, 1.0));
+        const Wall g = wall(UE, ULS, UE, UN);
+        rect(mb, g, 0, g.len, U_LW - 0.5, U_GL, 0, U_BUFF);
+        // the auditorium's and the stage's east walls over the wing's roof; the stage's north wall over the auditorium's roof
+        const Wall a = wall(UST, UN, UST, US);
+        rect(mb, a, 0, USTN - UN, U_LW - 0.5, U_AUD, 0, U_BUFF);
+        rect(mb, a, USTN - UN, a.len, U_LW - 0.5, U_STAGE, 0, U_BUFF);
+        const Wall sn = wall(UW, USTN, UST, USTN);
+        rect(mb, sn, 0, sn.len, U_AUD - 0.6, U_STAGE, 0, scale(U_BUFF, 0.95));
+        if (CLOSE) { block(mb, sn, 0, sn.len, U_STAGE - 0.35, U_STAGE, -0.3, 0.1, scale(U_TC, 1.0)); block(mb, a, 0, a.len, U_AUD - 0.35, U_AUD, -0.3, 0.1, scale(U_TC, 1.0)); }
+    }
+    // the roofs: the auditorium's, the stage's, the wing's, the Grande Lobby's; ventilators and a skylight
+    face(mb, P(UW + 0.4, UN + 0.4, U_AUD - 0.6), P(UST - 0.3, UN + 0.4, U_AUD - 0.6), P(UST - 0.3, USTN, U_AUD - 0.6), P(UW + 0.4, USTN, U_AUD - 0.6), TAR, UP);
+    face(mb, P(UW + 0.4, USTN, U_STAGE - 0.6), P(UST - 0.3, USTN, U_STAGE - 0.6), P(UST - 0.3, US - 0.4, U_STAGE - 0.6), P(UW + 0.4, US - 0.4, U_STAGE - 0.6), TAR, UP);
+    face(mb, P(UST, UN + 0.4, U_LW - 0.5), P(UE - 0.3, UN + 0.4, U_LW - 0.5), P(UE - 0.3, US - 0.4, U_LW - 0.5), P(UST, US - 0.4, U_LW - 0.5), TAR, UP);
+    face(mb, P(UE, UN + 0.4, U_GL - 0.5), P(UB - 1.3, UN + 0.4, U_GL - 0.5), P(UB - 1.3, ULS - 0.4, U_GL - 0.5), P(UE, ULS - 0.4, U_GL - 0.5), TAR, UP);
+    if (CLOSE) {
+        for (int i = 0; i < 3; i++) { const double u = -36.0 + i * 14.0; box(mb, u - 1.0, u + 1.0, -6.0, -4.0, U_AUD - 0.6, U_AUD + 1.0, K(0.42, 0.42, 0.40), K(0.36, 0.36, 0.34)); }
+        box(mb, -30.0, -12.0, 22.0, 28.0, U_STAGE - 0.6, U_STAGE + 0.9, K(0.50, 0.48, 0.44), K(0.30, 0.32, 0.34));      // the smoke vents over the stage
+        box(mb, 20.0, 30.0, -20.0, -12.0, U_GL - 0.5, U_GL + 1.4, K(0.55, 0.55, 0.52), K(0.32, 0.35, 0.38));            // the Grande Lobby's skylight
+    }
+}
+
+void uptown_theatre(MeshBuilder& mb) {
+    if (!CLOSE) {
+        box(mb, UW, UST, USTN, US, FY, U_STAGE, U_BUFF, TAR);
+        box(mb, UW, UST, UN, USTN, FY, U_AUD, U_BUFF, TAR);
+        box(mb, UST, UE, UN, US, FY, U_LW, U_BUFF, TAR);
+        box(mb, UE, UB - 1.0, UN, ULS, FY, U_GL, U_TC, TAR);
+        box(mb, -26.1, -15.5, UNB, UN, FY, 10.0, U_COMMON, TAR);
+        box(mb, -10.3, -6.5, UNB, UN, FY, 10.0, U_COMMON, TAR);
+        u_front(mb); u_marquee(mb); u_vsign(mb); u_roofsign(mb);
+        return;
+    }
+    u_front(mb);
+    u_marquee(mb);
+    u_vsign(mb);
+    u_roofsign(mb);
+    u_body(mb);
+}
 }   // namespace
 
 void theatres_model(MeshBuilder& mb, const SkyTier& t, const SkyModel& m, V3 c, bool close, double foot) {
