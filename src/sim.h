@@ -6,6 +6,7 @@
 #include "nsl.h"
 #include "branch.h"
 #include "skyline.h"
+#include "ev_stations.h"
 
 enum { KEY_POWER = 1, KEY_BRAKE = 2, KEY_EMERGENCY = 3, KEY_CAMERA = 4, KEY_RESET = 5, KEY_CONFIDENCE = 6, KEY_UNDATED = 7, KEY_RECONSTRUCTED = 8, KEY_ENDS = 9, KEY_HORN = 10, KEY_BELL = 11 };      // 9: change ends (the motorman walks to the other cab; only at a stand)
 enum { CAM_CAB, CAM_CHASE, CAM_SIDE, CAM_FRONT, CAM_BROAD, CAM_HIGH, CAM_COACH, CAM_LOUNGE, CAM_COUNT };      // the last two are inside the train
@@ -69,6 +70,7 @@ struct Sim {
     Branches branches;              // North Shore trains on the Shore Line and the Mundelein branch
     Cta cta; bool ctaOn;            // the CTA's trains on the middle tracks (scheduled runs only)
     Mesh sky, sigMast, sigArm, sigLamp, stations, stationLights, headBeam, blockSignal, blockLamp[3], srBoard[16];
+    EvBuilt ev[EV_MAX]; int nev;    // the Evanston line's station buildings (src/ev_stations.cpp)
     Mesh ghost[5], ghostHalo[5], ghostPool[5];      // srBoard: a speed restriction's board, by its figure / 5
     int placards;                   // names in the picture (Settings): 1 the stations', 2 the landmarks'; none at the start
     // the run: stations by index among those open (0 Howard Street), the day and the clock
