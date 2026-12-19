@@ -52,7 +52,7 @@ bool lit_at(double y) { for (int i = 0; i < NLZ; i++) if (y > LZ[i][0] && y < LZ
 Col FL(Col c) { c.a = 150; return c; }
 // the floodlights stand at the foot of each band and throw their light up the wall: brightest just over them, fading upward
 double fade(double y) {
-    for (int i = 0; i < NLZ; i++) if (y >= LZ[i][0] - 1e-6 && y <= LZ[i][1] + 1e-6) return 1.0 - 0.42 * m_clamp((y - LZ[i][0]) / 15.0, 0, 1);
+    for (int i = 0; i < NLZ; i++) if (y >= LZ[i][0] - 1e-6 && y <= LZ[i][1] + 1e-6) return 1.0 - 0.12 * m_clamp((y - LZ[i][0]) / 15.0, 0, 1);
     return 1.0;
 }
 
@@ -432,7 +432,7 @@ const double TS_Y[5] = {B_TOP, T_B, T_C, T_D, T_TOP};
 // the gray limestone under the Loop's soot of 1950; the red granite; dark terra cotta in the spandrels; the roof's copper
 // weathered [ASSUMED shade]; Ceres's aluminium
 const Col LIME = K(0.60, 0.585, 0.54), LIME_L = K(0.67, 0.655, 0.61), GRAN = K(0.40, 0.255, 0.215), TCD = K(0.215, 0.205, 0.195),
-          COPPER = K(0.25, 0.31, 0.285), ALU = K(0.74, 0.75, 0.77), TAR = K(0.24, 0.235, 0.22), METAL = K(0.33, 0.32, 0.30);
+          COPPER = K(0.25, 0.285, 0.265), ALU = K(0.74, 0.75, 0.77), TAR = K(0.24, 0.235, 0.22), METAL = K(0.33, 0.32, 0.30);
 int BSEQ = 0;
 
 // the ground storey of a front: granite piers on the bay lines, between them shop windows over granite bulkheads, or the
@@ -839,7 +839,8 @@ void temple(MeshBuilder& mb) {
                             face(mb, w.W(m - hw - 0.12, ys, d + 0.06), w.W(m, ya + 0.12, d + 0.06), w.W(m, ya - 0.06, d + 0.06), w.W(m - hw + 0.04, ys, d + 0.06), scale(TLIME_L, 1.05), w.n);
                             face(mb, w.W(m + hw + 0.12, ys, d + 0.06), w.W(m, ya + 0.12, d + 0.06), w.W(m, ya - 0.06, d + 0.06), w.W(m + hw - 0.04, ys, d + 0.06), scale(TLIME_L, 1.05), w.n);
                         }
-                        gable(mb, w, at[0], (pc - pa) / 2 + 0.5, 9.6, 1.6, 0.3, 0.3, TLIME_L, TLIME_L);
+                        const double hw = (pc - pa) / 2 + 0.25;                // a hood moulding over the arch
+                        for (int e = -1; e <= 1; e += 2) block(mb, w, m_min(at[0], at[0] + e * hw), m_max(at[0], at[0] + e * hw), 9.55, 9.75, 0, 0.3, TLIME_L, true);
                         for (int q = 0; q < 2; q++) block(mb, w, at[0] - 1.6 + q * 1.65, at[0] - 0.05 + q * 1.65, 0.4, 3.6, -1.2, -1.1, K(0.20, 0.13, 0.08), false);
                         rect(mb, w, at[0] - 1.65, at[0] + 1.65, 3.6, 3.8, -1.1, K(0.25, 0.2, 0.14));
                         for (int e = -1; e <= 1; e += 2) { const double x = e < 0 ? pa - 0.2 : pc + 0.2; block(mb, w, x - 0.15, x + 0.15, 2.8, 3.6, 0, 0.35, K(0.2, 0.18, 0.14), true); rect(mb, w, x - 0.1, x + 0.1, 2.9, 3.5, 0.36, LAMPW); }
@@ -856,8 +857,12 @@ void temple(MeshBuilder& mb) {
                 rect(mb, w, a, c, CT_2 - 0.6, CT_2, 0, TLIME);
             }
             rect(mb, w, 0, CP, CT_G, CT_2, 0, TLIME); rect(mb, w, Lw - CP, Lw, CT_G, CT_2, 0, TLIME);
-            block(mb, w, 0, Lw, 4.1, 4.9, 0, 0.1, TLIME_L, true);                                         // the band of the name
-            if (CLOSE) letters(mb, w, f == 0 ? Lw / 2 : Lw * 0.42, 4.5, f == 0 ? "FIRST METHODIST CHURCH" : "FIRST METHODIST EPISCOPAL CHURCH", 0.5, 0.08, 1.2, scale(TLIME, 0.55), 0.12);
+            // the band of the name over the shops (the Methodist Episcopal Church became the Methodist Church in 1939: the wording
+            // of 1950 ASSUMED), broken by the portal
+            const double pa0 = f == 1 ? CP + 3 * bw : Lw, pa1 = f == 1 ? CP + 4 * bw : Lw;
+            block(mb, w, 0, pa0, 4.1, 4.9, 0, 0.1, TLIME_L, true);
+            if (pa1 < Lw) block(mb, w, pa1, Lw, 4.1, 4.9, 0, 0.1, TLIME_L, true);
+            if (CLOSE) letters(mb, w, f == 0 ? Lw / 2 : pa0 / 2, 4.5, "FIRST METHODIST CHURCH", 0.5, 0.08, 1.2, scale(TLIME, 0.55), 0.12);
             block(mb, w, 0, Lw, CT_2 - 0.2, CT_2 + 0.45, 0, 0.35, TLIME_L, true);                          // the cornice
         }
         // the lot lines' walls below the offices: plain
@@ -890,6 +895,10 @@ void temple(MeshBuilder& mb) {
                 block(mb, w, x - hw, x + hw, CT_2 + 0.45, CT_SC - 0.15, 0, 0.14, TLIME_L, false);
                 block(mb, w, x - hw - 0.08, x + hw + 0.08, CT_2 + 0.45, CT_2 + 1.3, 0, 0.22, TLIME_L, true);
                 wall_pinnacle(mb, w, x, 0.05, hw * 2 + 0.1, CT_SC + 0.35, CT_SC + 0.9, CT_SC + 2.0, TLIME_L);
+            }
+            for (int i = 0; i < st.n; i++) for (int j = 0; j < 17; j++) {                             // each pair's sill
+                const double a = st.s[i].c - st.s[i].w / 2, c = st.s[i].c + st.s[i].w / 2, y = CT_2 + 0.45 + j * fl + 0.85;
+                block(mb, w, a - 0.06, c + 0.06, y - 0.16, y, -0.3, 0.06, TLIME_L, true);
             }
             for (int i = 0; i < st.n; i++) for (int j = 0; j < 16; j++) {
                 const double a = st.s[i].c - st.s[i].w / 2 + 0.2, c = st.s[i].c + st.s[i].w / 2 - 0.2, y0 = CT_2 + 0.45 + (j + 1) * fl - 0.62, y1 = y0 + 0.5;
@@ -979,8 +988,13 @@ void temple(MeshBuilder& mb) {
         face(mb, P(-r, tv - r, y1), P(r, tv - r, y1), P(r, tv + r, y1), P(-r, tv + r, y1), K(0.25, 0.245, 0.23), UP);
     }
     {   // the lantern: eight faces, each a tall pointed opening with louvres (the bells behind them), a gable over it, pinnacles at
-        // the corners
+        // the corners; flying buttresses from the second stage's corner pinnacles to its diagonal faces
         const double y0 = CT_T2, y1 = CT_T3;
+        for (int k = 0; k < 4; k++) {
+            const double su = k == 1 || k == 2 ? 1 : -1, sv = k >= 2 ? 1 : -1, d = CT_RO * 0.7071 + 0.3;
+            double nl; const Col tc = zc(TLIME_L, y0 + 4, nl);
+            strut(mb, P(su * CT_W2, tv + sv * CT_W2, y0 + 1.2), P(su * CT_W2, tv + sv * CT_W2, y0 + 2.6), P(su * d, tv + sv * d, y0 + 7.5), P(su * d, tv + sv * d, y0 + 9.0), 0.55, tc, nl);
+        }
         for (int k = 0; k < 8; k++) {
             const V3 a = oct(0, tv, CT_RO, k, 0), b = oct(0, tv, CT_RO, k + 1, 0);
             double au = dot(a - C, E), av = dot(a - C, S), bu = dot(b - C, E), bv = dot(b - C, S);
@@ -1005,7 +1019,7 @@ void temple(MeshBuilder& mb) {
     }
     {   // the spire: an octagonal pyramid of stone, crockets up its edges, two bands, a lucarne on four of its faces; the cross
         const double y0 = CT_T3, y1 = CT_TIP; double nl; const Col sc = zc(TLIME_L, (y0 + y1) / 2, nl);
-        const int nb = CLOSE ? 6 : 1;
+        const int nb = CLOSE ? 10 : 1;
         for (int k = 0; k < 8; k++) {
             const V3 a = oct(0, tv, CT_RS, k, y0), b = oct(0, tv, CT_RS, k + 1, y0), t = P(0, tv, y1);
             const V3 out = normalize(H(dot((a + b) * 0.5 - C, E), dot((a + b) * 0.5 - C, S) - tv)) + UP * 0.12;
@@ -1022,8 +1036,8 @@ void temple(MeshBuilder& mb) {
                 tri(mb, p, p + o * (0.42 * (1 - f) + 0.12) + UP * 0.08, p + UP * 0.5, scale(sc, 0.92), side * -1.0, nl);
             }
         }
-        if (CLOSE) for (int bnd = 0; bnd < 2; bnd++) {                                            // the bands
-            const double f = bnd ? 0.55 : 0.28, y = y0 + (y1 - y0) * f, r = CT_RS * (1 - f) + 0.15;
+        if (CLOSE) for (int bnd = 0; bnd < 3; bnd++) {                                            // the bands
+            const double f = bnd == 2 ? 0.74 : bnd ? 0.52 : 0.28, y = y0 + (y1 - y0) * f, r = CT_RS * (1 - f) + 0.15;
             for (int k = 0; k < 8; k++) {
                 const V3 a = oct(0, tv, r, k, y), b = oct(0, tv, r, k + 1, y);
                 const V3 out = normalize(H(dot((a + b) * 0.5 - C, E), dot((a + b) * 0.5 - C, S) - tv));
@@ -1039,6 +1053,14 @@ void temple(MeshBuilder& mb) {
             face(mb, w.W(1.8, yl, 0), w.W(1.8, yl + 2.2, 0), w.W(1.8, yl + 2.2, -1.2), w.W(1.8, yl, -1.2), scale(sc, 0.9), w.t, nl);
             rect(mb, w, 0.45, 1.35, yl + 0.2, yl + 1.9, 0.03, A(K(0.08, 0.08, 0.08), 1.0));
             gable(mb, w, 0.9, 1.0, yl + 2.2, 1.6, 0.05, 1.6, sc, scale(sc, 1.05), nl);
+        }
+        if (CLOSE) for (int k = 0; k < 8; k += 2) {                                               // smaller lucarnes higher up, on the other four faces
+            const double ang = PI / 4 * k + PI / 4, cu = m_cos(ang), cv = m_sin(ang), f = 0.40, yl = y0 + (y1 - y0) * f;
+            const double rr = CT_RS * (1 - f) * 0.995;
+            const Wall w = Wall{P(cu * rr, tv + cv * rr, 0) + H(-cv, cu) * 0.55, H(cv, -cu), H(cu, cv), 1.1};
+            rect(mb, w, 0, 1.1, yl, yl + 1.4, 0, sc, nl);
+            rect(mb, w, 0.3, 0.8, yl + 0.15, yl + 1.2, 0.03, A(K(0.08, 0.08, 0.08), 1.0));
+            gable(mb, w, 0.55, 0.62, yl + 1.4, 1.0, 0.05, 1.0, sc, scale(sc, 1.05), nl);
         }
         // the cross, lit from within since 1925 (by President Coolidge's hand, the church's timeline)
         const Col xc = A(K(0.95, 0.93, 0.85), 0.47);
@@ -1063,7 +1085,7 @@ namespace {
 const double LW_U = 21.105, LW_V = 22.55, LW_WU = 5.8, LW_BV0 = -10.5, LW_BV1 = 5.5, LW_TU = 9.0;
 const double LW_B = 14.6, LW_FH = 3.677, LW_WT = LW_B + 18 * LW_FH, LW_TFH = 3.7, LW_TT = LW_WT + 20 * LW_TFH, LW_PAR = 156.1;
 const double LW_SET = LW_WT + 18 * LW_TFH;            // the top two storeys set in at the corners
-const Col LLIME = K(0.62, 0.60, 0.555), LLIME_L = K(0.68, 0.665, 0.62), LGRAN = K(0.43, 0.43, 0.42), LBLACK = K(0.10, 0.10, 0.105), LSTEEL = K(0.32, 0.33, 0.34);
+const Col LLIME = K(0.62, 0.60, 0.555), LLIME_L = K(0.68, 0.665, 0.62), LGRAN = K(0.43, 0.43, 0.42), LBLACK = K(0.13, 0.13, 0.135), LSTEEL = K(0.32, 0.33, 0.34);
 int LSEQ = 0;
 
 void lw_base(MeshBuilder& mb, const Wall& w, double L, int nb, int door) {
@@ -1120,11 +1142,11 @@ void lasalle_wacker(MeshBuilder& mb) {
         const Wall fs = wall_out(e < 0 ? uo : ui, LW_V, e < 0 ? ui : uo, LW_V, 0, 1);
         const Wall fo = e < 0 ? ww : we;
         const Wall fi = wall_out(ui, -LW_V, ui, LW_V, -e, 0);                 // its inner side, in the wells
-        deco(mb, fn, 0, WW, LW_B, 18, LW_FH, bays(0.5, WW - 0.5, "DDDDDDD", 1.2), 0.8, 2.9, 0.32, LLIME, LLIME, LBLACK, LSEQ++, 0.22);
-        deco(mb, fs, 0, WW, LW_B, 18, LW_FH, bays(0.5, WW - 0.5, "DDDDDDD", 1.2), 0.8, 2.9, 0.32, LLIME, LLIME, LBLACK, LSEQ++, 0.2);
-        deco(mb, fo, 0, D, LW_B, 18, LW_FH, bays(0.5, D - 0.5, "DDDDDDDDDDDDDDDDDD", 1.2), 0.8, 2.9, 0.32, LLIME, LLIME, LBLACK, LSEQ++, 0.22);
-        deco(mb, fi, 0, LW_BV0 + LW_V, LW_B, 18, LW_FH, bays(0.4, LW_BV0 + LW_V - 0.4, "SSSS", 1.2), 0.8, 2.9, 0.25, LLIME, LLIME, LLIME, LSEQ++, 0.2);
-        deco(mb, fi, LW_BV1 + LW_V, D, LW_B, 18, LW_FH, bays(LW_BV1 + LW_V + 0.4, D - 0.4, "SSSSS", 1.2), 0.8, 2.9, 0.25, LLIME, LLIME, LLIME, LSEQ++, 0.2);
+        deco(mb, fn, 0, WW, LW_B, 18, LW_FH, bays(0.5, WW - 0.5, "DDDDDDD", 1.05), 0.8, 2.9, 0.32, LLIME, LLIME, LBLACK, LSEQ++, 0.22);
+        deco(mb, fs, 0, WW, LW_B, 18, LW_FH, bays(0.5, WW - 0.5, "DDDDDDD", 1.05), 0.8, 2.9, 0.32, LLIME, LLIME, LBLACK, LSEQ++, 0.2);
+        deco(mb, fo, 0, D, LW_B, 18, LW_FH, bays(0.5, D - 0.5, "DDDDDDDDDDDDDDDDDD", 1.05), 0.8, 2.9, 0.32, LLIME, LLIME, LBLACK, LSEQ++, 0.22);
+        deco(mb, fi, 0, LW_BV0 + LW_V, LW_B, 18, LW_FH, bays(0.4, LW_BV0 + LW_V - 0.4, "SSSS", 1.05), 0.8, 2.9, 0.25, LLIME, LLIME, LLIME, LSEQ++, 0.2);
+        deco(mb, fi, LW_BV1 + LW_V, D, LW_B, 18, LW_FH, bays(LW_BV1 + LW_V + 0.4, D - 0.4, "SSSSS", 1.05), 0.8, 2.9, 0.25, LLIME, LLIME, LLIME, LSEQ++, 0.2);
         // the inner side between the wells, over the bar's roof where the tower does not cover it: hidden under the tower
         flat(mb, e < 0 ? uo : ui, -LW_V, e < 0 ? ui : uo, LW_V, LW_WT, K(0.24, 0.235, 0.22));
         lw_parapet(mb, fn, 0, WW, LW_WT, 1.4); lw_parapet(mb, fs, 0, WW, LW_WT, 1.4); lw_parapet(mb, fo, 0, D, LW_WT, 1.4);
@@ -1137,8 +1159,8 @@ void lasalle_wacker(MeshBuilder& mb) {
     parapet(mb, ws, LW_U - LW_WU, LW_U + LW_WU, LW_B + 0.3, 1.1, LGRAN, LLIME_L, 0.4);
     {
         const Wall bn = wall_out(-LW_WU, LW_BV0, LW_WU, LW_BV0, 0, -1), bs = wall_out(-LW_WU, LW_BV1, LW_WU, LW_BV1, 0, 1);
-        deco(mb, bn, 0, 2 * LW_WU, LW_B, 18, LW_FH, bays(0.4, 2 * LW_WU - 0.4, "DDDD", 1.2), 0.8, 2.9, 0.32, LLIME, LLIME, LBLACK, LSEQ++, 0.22);
-        deco(mb, bs, 0, 2 * LW_WU, LW_B, 18, LW_FH, bays(0.4, 2 * LW_WU - 0.4, "DDDD", 1.2), 0.8, 2.9, 0.32, LLIME, LLIME, LBLACK, LSEQ++, 0.2);
+        deco(mb, bn, 0, 2 * LW_WU, LW_B, 18, LW_FH, bays(0.4, 2 * LW_WU - 0.4, "DDDD", 1.05), 0.8, 2.9, 0.32, LLIME, LLIME, LBLACK, LSEQ++, 0.22);
+        deco(mb, bs, 0, 2 * LW_WU, LW_B, 18, LW_FH, bays(0.4, 2 * LW_WU - 0.4, "DDDD", 1.05), 0.8, 2.9, 0.32, LLIME, LLIME, LBLACK, LSEQ++, 0.2);
     }
     // ---- the tower: over the wings' roofs, floodlit from them; its top two storeys set in at the corners, floodlit ----
     // [ASSUMED for 1950: "upward floodlighting" when new, its use then not verified]
@@ -1148,9 +1170,9 @@ void lasalle_wacker(MeshBuilder& mb) {
         const Wall t4[4] = {wall_out(-hu, v0, hu, v0, 0, -1), wall_out(hu, v0, hu, v1, 1, 0), wall_out(hu, v1, -hu, v1, 0, 1), wall_out(-hu, v1, -hu, v0, -1, 0)};
         for (int k = 0; k < 4; k++) {
             const Wall& w = t4[k]; const double Lw = w.len;
-            deco(mb, w, 0, Lw, LW_WT, 18, LW_TFH, bays(0.6, Lw - 0.6, k % 2 ? "DDDDD" : "DDDDDD", 1.2), 0.8, 2.9, 0.32, LLIME, LLIME, LBLACK, LSEQ++, 0.2);
+            deco(mb, w, 0, Lw, LW_WT, 18, LW_TFH, bays(0.6, Lw - 0.6, k % 2 ? "DDDDD" : "DDDDDD", 1.05), 0.8, 2.9, 0.32, LLIME, LLIME, LBLACK, LSEQ++, 0.2);
             // the top two storeys: the middle of each face carried up, the corners stepped back
-            deco(mb, w, 1.4, Lw - 1.4, LW_SET, 2, LW_TFH, bays(1.8, Lw - 1.8, k % 2 ? "DDDD" : "DDDDD", 1.2), 0.8, 2.9, 0.32, LLIME, LLIME, LBLACK, LSEQ++, 0.2);
+            deco(mb, w, 1.4, Lw - 1.4, LW_SET, 2, LW_TFH, bays(1.8, Lw - 1.8, k % 2 ? "DDDD" : "DDDDD", 1.05), 0.8, 2.9, 0.32, LLIME, LLIME, LBLACK, LSEQ++, 0.2);
             lw_parapet(mb, w, 1.4, Lw - 1.4, LW_TT, LW_PAR - LW_TT);
         }
         for (int k = 0; k < 4; k++) {                                                   // the corners' steps: a pier rising free at each
