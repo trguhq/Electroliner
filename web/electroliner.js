@@ -176,8 +176,13 @@ const VQ = '?v=' + (new URL(document.currentScript.src).searchParams.get('v') ||
   let maps = null, version = '';
   try { maps = await (await fetch('maps.json' + VQ)).json(); } catch (e) { return fail('Could not load maps.json: ' + e.message); }
   try { version = (await (await fetch('version.txt' + VQ)).text()).trim(); } catch (e) { /* shown blank */ }
-  let timetable = { trains: [] };
-  try { timetable = await (await fetch('timetable.json' + VQ)).json(); } catch (e) { /* free runs only */ }
+  // (the timetable is fetched again, fresh, if it fails: a phone on a weak connection was left with free runs only, and nothing
+  // said why; if it cannot be had at all, the menu says so)
+  let timetable = { trains: [] }, ttMissing = true;
+  for (let i = 0; i < 3 && ttMissing; i++) {
+    try { const r = await fetch('timetable.json' + VQ, i ? { cache: 'reload' } : {}); if (!r.ok) throw new Error('HTTP ' + r.status); timetable = await r.json(); ttMissing = !(timetable && timetable.trains && timetable.trains.length); }
+    catch (e) { console.error('timetable.json: ' + e.message); await new Promise((ok) => setTimeout(ok, 700 * (i + 1))); }
+  }
   const loadImage = (src) => new Promise((ok) => { const im = new Image(); im.onload = () => ok(im); im.onerror = () => ok(null); im.src = src; });
   let M = maps;                                         // the maps of the line in use
   const IMGS = {};
@@ -333,7 +338,7 @@ const VQ = '?v=' + (new URL(document.currentScript.src).searchParams.get('v') ||
       const stops = tr.stops.filter((st) => !(tr.route === 'shore' && OFF_LINE.has(st.station))).map((st) => { let t = secOf(st.time); if (t < t0) t += 86400; t0 = t; return { i: STATIONS.indexOf(st.station), name: st.station, t }; }).filter((st) => st.i >= 0);
       return stops.length >= 2 ? { tr, stops } : null;
     }).filter(Boolean).sort((a, b) => a.stops[0].t - b.stops[0].t);
-    $('sched').innerHTML = '<option value="-1">Free run — any stations, any time</option>' + SCHED.map((sc, k) => {
+    $('sched').innerHTML = '<option value="-1">' + (ttMissing ? 'Free runs only: the timetable could not be loaded (reload the page to try again)' : 'Free run — any stations, any time') + '</option>' + SCHED.map((sc, k) => {
       const a = sc.stops[0], b = sc.stops[sc.stops.length - 1];
       return `<option value="${k}">${clock12(a.t)} · No. ${sc.tr.no}${kind.id === 'electroliner' ? '' : ' ' + sc.tr.kind} · ${a.name} to ${b.name}</option>`;
     }).join('');
