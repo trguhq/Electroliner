@@ -2944,3 +2944,16 @@ structure numbers (docs/north_research.md, B3); OpenStreetMap power lines (ODbL)
   outline (which of the two stood there in 1950 is not known). ASSUMED: that each yard stood in 1950 as the lines did;
   its equipment and their layout (after the pattern of yards of the 1920s to 1950s).
 - Towers more than 1.5 km from the track draw their bracing plain even when near, to keep the far lines cheap.
+- **No railing or walk along the 'L'.** The project owner saw from photographs that the 'L' had no railing and no walk
+  along its tracks where the model drew them, and period photographs bear it out: between stations the four-track
+  North Side structure ends a little past the outer rail with nothing at its edge (looking north from Wellington, 1967:
+  https://www.chicago-l.org/operations/lines/images/NorthMain/ROW%40Wellington01.jpg), and the embankment's walls stop at
+  a bare coping at track height (north from Loyola's platform, 21 June 1953:
+  https://www.chicago-l.org/stations/images/Howard/loyola08.jpg; the walls "extend up to track height", HAER IL-1197-B).
+  Taken out: the pipe railing on the retaining walls' coping (`retaining_walls`), the plank walk and timber railing outside
+  the outer tracks of the steel structure (the Loop, the North and South Side 'L', the North Shore Channel viaduct;
+  `build_fixtures`), and the plank walk beside side tracks on steel (`build_branches`). Kept, because photographs do show
+  one there: the walk and railing outside the west track about the subway's two inclines (south of Armitage, mid-1950s:
+  https://www.chicago-l.org/operations/lines/images/NorthMain/ROW%40Armitage01.jpg; 16th Street, 1968:
+  https://www.chicago-l.org/trains/gallery/images/6000/cta6000s%4016th.jpg); how far it ran is ASSUMED (`incline_walk`).
+  Station platforms keep their railings.
