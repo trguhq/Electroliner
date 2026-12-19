@@ -461,6 +461,12 @@ int main(int argc, char** argv) {
             V3 p = skyline_position(t.building); double g0 = world_ground(*s.world.route, p.x, p.z), lo = 1e9, hi = -1e9;
             for (int c = 0; c < 9; c++) { double gx = t.x + (c % 3 - 1) * t.ew / 2, gz = t.z + (c / 3 - 1) * t.ns / 2, g = world_ground(*s.world.route, gx, gz); lo = g < lo ? g : lo; hi = g > hi ? g : hi; }
             printf("tier %d of %d: %.0fx%.0f m, anchor ground %.2f, footprint %.2f..%.2f\n", i, t.building, t.ew, t.ns, g0, lo, hi);
+            if (skyline_depot(t.building)) {     /* a depot's ground towards the track and away from it (by the nearest track's side) */
+                double ss, ll; route_locate(*s.world.route, t.x, t.z, ss, ll); const Frame f = route_frame(*s.world.route, ss); const double sd = ll > 0 ? -1 : 1;
+                printf("   stands at %.2f (rail %.2f at s %.0f, %.1f m off)\n", s.skyPos[t.building].y, f.p.y, ss, ll);
+                for (int a = -1; a <= 1; a++) for (int b = -1; b <= 1; b += 2) { V3 q = V3{t.x, 0, t.z} + f.t * (a * 0.45 * m_max(t.ew, t.ns)) + f.r * (sd * b * 0.45 * m_min(t.ew, t.ns));
+                    printf("   %s %s: %.2f\n", a < 0 ? "south" : a > 0 ? "north" : "middle", b > 0 ? "track side" : "far side", world_ground(*s.world.route, q.x, q.z)); }
+            }
             double near = 1e9, ns_ = 0;
             for (int u = 0; u <= 8; u++) for (int w = 0; w <= 8; w++) { double ss, ll; route_locate(*s.world.route, t.x + (u / 8.0 - 0.5) * t.ew, t.z + (w / 8.0 - 0.5) * t.ns, ss, ll); if (m_abs(ll) < near) { near = m_abs(ll); ns_ = ss; } }
             printf("track %d of %d: nearest %.1f m at s %.0f\n", i, t.building, near, ns_);
@@ -690,6 +696,33 @@ int main(int argc, char** argv) {
             if (!png_write(path, soft_pixels(), W, H)) return 1;
             printf("%s\n", path);
         }
+        return 0;
+    }
+    if (getenv("GHOSTGIF")) {     /* GHOSTGIF=hour,s[,doy]: as GHOSTPIC, then one whole visit of hers frame by frame from a fixed place 16 m off,
+                                     every half second from her 40 s spell's start: ghost_f000.png and on (made into an animation elsewhere) */
+        double hour = 22, at = 18500, doy = 157; sscanf(getenv("GHOSTGIF"), "%lf,%lf,%lf", &hour, &at, &doy);
+        sim_other_trains(false);
+        sim_configure(0, 3, 1950, (int)doy, hour * 3600, 1); const RouteData& rd = *s.world.route;
+        s.train.s = at - 400; s.train.v = 0; s.train.lever = -1;
+        world_update(s.world, at, 0); world_update(s.world, s.train.s, 0); world_update(s.world, at, 0);
+        sim_step(0.05);
+        const V3 c = route_frame(rd, at).p; V3 gp[4]; double gf[4]; double t = hour * 3600; int n = 0;
+        for (int k = 0; k < 7200 && !n; k++, t += 1.0) { n = sim_ghosts(t, c, 500, gp, gf, 4); if (n && gf[0] < 0.97) n = 0; }
+        if (!n) { printf("no one out near s %.0f\n", at); return 1; }
+        const double w0 = m_floor(t / 40) * 40;
+        double gs, gl; route_locate(rd, gp[0].x, gp[0].z, gs, gl);
+        V3 d = gp[0] - route_frame(rd, gs).p; d.y = 0; d = normalize(d);
+        const V3 E = gp[0] + d * 16.0 + V3{0, 1.7, 0}, L = gp[0] + V3{0, 1.1, 0};
+        double es, el, ls, ll; route_locate(rd, E.x, E.z, es, el); route_locate(rd, L.x, L.z, ls, ll);
+        int f = 0;
+        for (double tt = w0; tt < w0 + 40; tt += 0.5, f++) {
+            s.clock = tt; s.train.s = at - 400; s.train.v = 0;
+            s.camCustom = true; s.camS = s.train.s - es; s.camR = el; s.camH = E.y - route_frame(rd, es).p.y; s.lookS = s.train.s - ls; s.lookR = ll; s.lookH = L.y - route_frame(rd, ls).p.y;
+            sim_draw(W, H);
+            char path[512]; snprintf(path, sizeof path, "%s/ghost_f%03d.png", dir, f);
+            if (!png_write(path, soft_pixels(), W, H)) return 1;
+        }
+        printf("%d frames from clock %.0f\n", f, w0);
         return 0;
     }
     if (getenv("BUSPIC")) {       /* the bus nearest s along the line, in the paint of the company there: BUSPIC=hour,s. Renders bus_side and

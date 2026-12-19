@@ -15,6 +15,13 @@ V3 skyline_position(int b) {
 }
 const SkyDepot* skyline_depot(int b) { for (int i = 0; i < NSKYLINE_DEPOT; i++) if (SKYLINE_DEPOT[i].building == b) return &SKYLINE_DEPOT[i]; return nullptr; }
 const SkyWater* skyline_water(int b) { for (int i = 0; i < NSKYLINE_WATER; i++) if (SKYLINE_WATER[i].building == b) return &SKYLINE_WATER[i]; return nullptr; }
+const SkyDepot* skyline_station_near(double x, double z, double r, V3* at) {
+    for (int i = 0; i < NSKYLINE; i++) {
+        const SkyTier& t = SKYLINE[i]; const SkyDepot* d = skyline_depot(t.building);
+        if (t.shape == TIER_DEPOT && d && d->style > 0 && (t.x - x) * (t.x - x) + (t.z - z) * (t.z - z) < r * r) { if (at) *at = V3{t.x, 0, t.z}; return d; }
+    }
+    return nullptr;
+}
 bool skyline_depot_near(double x, double z, double r) {
     for (int i = 0; i < NSKYLINE; i++) {
         const SkyTier& t = SKYLINE[i];

@@ -2767,10 +2767,30 @@ structure numbers (docs/north_research.md, B3); OpenStreetMap power lines (ODbL)
   oak benches with arms, back to back, and the agent's ticket window. ASSUMED: the plan (the baggage room at the rear,
   the agent's office in the middle on the track side with its bay), the benches' places, the clock over the ticket
   window, the drinking fountain, the office's desk, ticket case and safe, the baggage room's truck and trunks.
-- **Racine's station was not Kenosha's twin.** The line's own photographs (1923, and the city's of 1956 and 1963)
-  show a wooden building with horizontal siding under a hipped roof, a deep canopy on square timber posts along the
-  track, and beside it a flat-roofed glazed waiting shelter of 1923. The model still stands Kenosha's brick depot there;
-  it is to be replaced with that wooden station.
+- **The stations at Racine, Zion, Edison Court and North Chicago Junction** in place of the stand-in houses and canopies
+  (`station_model` in `src/depot.cpp`; records in `data/stations.json`, and Racine's in `data/prominent_wis.json`):
+  each a building under a hipped roof with a canopy on posts along its platform, name boards hung from the canopy,
+  lamps under it, the rooms seen through the windows within 750 m (a waiting room, the agent's office and ticket
+  window, benches, a stove in a frame station, radiators in a brick one). From the line's own photographs (the Illinois
+  Railway Museum's Strahorn Library, NSL negatives), the Trolley Dodger's and the city of Racine's:
+  - *Racine* was not Kenosha's twin, as the model had it: a frame building with horizontal siding under a hipped roof,
+    a deep canopy on square timber posts with lamps under it and a black RACINE board (1956, 1963), and beside it the
+    flat-roofed glazed waiting shelter of 1923, its walls of many small panes between two square pillars, glazed double
+    doors with side lights facing the track (28 May 1923, and the winter view west from the street). West of the track.
+  - *Zion*: "massive", standing by 1911 and pulled down soon after 1963. Red brick, a low hipped roof of red-brown
+    tile, a square tower at the north end with round-arched windows one above another and a steep pyramidal tile roof
+    with a finial, the canopy of the same tile on dark posts with curved brackets running on beyond the building at both
+    ends as an open shed; across the tracks a long open shelter. East of the track.
+  - *Edison Court*: "Waukegan's ancient, wooden Edison Court depot" (First & Fastest, 2021). East of the track a frame
+    building under a low hipped roof with deep eaves running on over the platform; west of it a long low canopy on
+    timber posts with knee braces (about 1930).
+  - *North Chicago Junction*: "wooden platforms wrapped against a sharp main line curve" (Railfan & Railroad); a frame
+    building whose deep roof runs out over the platform on square timber posts (1926). East of the track.
+  - Each stands with its floor at its platform's level (and clear of the ground under it): at North Chicago Junction,
+    where the line runs on a bank 2 m above the ground about, on a base that high on its low side.
+  - ASSUMED: all the sizes (Edison Court's roofs measured roughly from the 1946 air photograph), the frame stations'
+    colours (cream or buff siding, dark green trim), the doors and windows, the canopies' and shelters' lengths, which
+    end Racine's shelter stood at, the rooms and their furniture.
 - **Standard HUD switch.** Settings has a "Standard HUD" switch above "High-vis HUD": off, it hides the box with the
   speed, the power or brake and the lines under it; the controls, the phone's pad and the help stay. It is on unless
   switched off, and kept in the browser once chosen.

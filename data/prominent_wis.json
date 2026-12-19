@@ -1350,8 +1350,8 @@
   "name": "North Shore Line Racine station",
   "name_today": "site of a pharmacy at Washington Ave and West Blvd",
   "address": "Washington Ave (WI 20) at West Blvd, Racine WI",
-  "lat": 42.7195,
-  "lon": -87.8167,
+  "lat": 42.7193498,
+  "lon": -87.8165958,
   "coord_basis": "estimate from the route research (building on the 1958 USGS map west of the track, north of Washington Avenue): probable, not certain",
   "year": null,
   "demolished": 1965,
@@ -1364,47 +1364,41 @@
    "shape": "single-storey station parallel to the track, waiting shelter opposite",
    "note": "Position probable only; building date, style, size and the demolition year were NOT FOUND - all dimensions ESTIMATED. A crossing-gate tower and a Merchandise Despatch building stood at Washington Avenue (company photos cited in the route research)."
   },
-  "description": "The West Racine station where every train called: a station building on the west side with a shelter on the east platform, beside the Washington Avenue grade crossing and its gate tower.",
+  "description": "West of the track by West Boulevard and Washington Avenue: a frame building with horizontal siding under a hipped roof, a deep canopy on square timber posts along the track with lamps under it and a black RACINE board hung from it (photographs of 1956 and 1963), a brick-paved platform; beside it the flat-roofed glazed waiting shelter of 1923, its walls of many small panes between two square pillars, glazed double doors with side lights facing the track (the line's photographs of 28 May 1923 and of the winter after). Not the 1922 brick depot of Kenosha's kind, as the model had it before. ASSUMED: the sizes, the colours, which end the shelter stood at, the rooms.",
   "side_of_track": "west",
   "distance_m": 20,
   "confidence": 2,
   "sources": [
-   "https://prd-tnm.s3.amazonaws.com/StagedProducts/Maps/HistoricalTopo/GeoTIFF/WI/WI_Racine%20South_800563_1958_24000_geo.tif"
+   "https://prd-tnm.s3.amazonaws.com/StagedProducts/Maps/HistoricalTopo/GeoTIFF/WI/WI_Racine%20South_800563_1958_24000_geo.tif",
+   "http://irm-cta.org/Pictures/NSL/SkokieValley/Part3a/3-41_31_NewShelterRacine_052823.jpg",
+   "http://irm-cta.org/Pictures/NSL/MiscPhotos/1-35/34-Bridges/F34-2_120_RacineStation.jpg",
+   "https://www.ryderacine.com/chicago-north-shore-and-milwaukee-interurban-the-north-shore-line/"
   ],
   "tiers": [
    {
-    "from_m": 0,
-    "to_m": 7.6,
-    "ew_m": 12,
-    "ns_m": 30,
-    "offset_east_m": 0,
-    "offset_south_m": 0,
     "shape": "depot",
-    "note": "the station building [all estimated]; drawn on the railway's standard depot plan, as at Kenosha (src/depot.cpp), its veranda towards Washington Avenue: ASSUMED"
+    "from_m": 0,
+    "to_m": 5.6,
+    "ew_m": 7,
+    "ns_m": 16
    }
   ],
   "colours": {
    "walls": [
-    0.66,
-    0.5,
-    0.4
+    0.7,
+    0.64,
+    0.5
    ],
-   "crown": [
-    0.34,
-    0.33,
-    0.32
-   ],
-   "note": "ESTIMATED brick; roof colour ESTIMATED.",
    "roof": [
-    0.34,
-    0.33,
-    0.32
+    0.3,
+    0.22,
+    0.17
    ]
   },
   "lit_at_night": "Waiting-room windows and a veranda lamp, ASSUMED.",
   "depot": {
-   "front": "south",
-   "veranda_m": 4.0,
+   "front": "north",
+   "style": "racine",
    "board": "RACINE"
   }
  },

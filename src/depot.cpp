@@ -82,6 +82,7 @@ void opening(MeshBuilder& mb, V3 at, V3 h, V3 o, double w, double y0, double y1,
 }
 }
 
+namespace {
 // ---- walls with their windows cut through, for the depot seen close to: glass one can see the rooms through ----
 const Col CLEAR = rgb(0.34, 0.42, 0.46, 0.30);            // window glass, lightly tinted (drawn blended)
 const double WALL_T = 0.32;                                // the walls' thickness
@@ -186,13 +187,17 @@ const Col TERRAZZO = rgb(0.80, 0.77, 0.69), BANDS = rgb(0.42, 0.37, 0.32), OAK =
 const Col LAMP = rgb(0.96, 0.94, 0.86, 0.0), IRON = rgb(0.58, 0.58, 0.56), BRASS = rgb(0.70, 0.56, 0.28);       // (LAMP: on from dusk, gfx.h)
 // a partition across (at u = at) or along (at v = at) the rooms, finished as the outer walls are inside, with doorways
 // [d0, d1] (none if d1 <= d0) up to dh, and in each doorway a panelled door standing shut
-void partition(MeshBuilder& in, bool alongU, double at, double s0, double s1, double d0, double d1, double y0, double yc, double dh) {
+void partition(MeshBuilder& in, bool alongU, double at, double s0, double s1, double d0, double d1, double y0, double yc, double dh, bool wood = false) {
     const double t = 0.07;
     auto bx = [&](double a0, double a1, double ya, double yb, Col c) {
         if (a1 - a0 < 0.01 || yb - ya < 0.005) return;
         if (alongU) box(in, a0, a1, at - t, at + t, ya, yb, c, c); else box(in, at - t, at + t, a0, a1, ya, yb, c, c);
     };
     auto run = [&](double a0, double a1, double ya) {
+        if (wood) {                                                     // a frame station's: a beadboard wainscot, painted boards above
+            bx(a0, a1, ya, m_max(ya, y0 + 1.1), rgb(0.55, 0.40, 0.25)); bx(a0, a1, m_max(ya, y0 + 1.1), yc - 0.15, rgb(0.84, 0.80, 0.66)); bx(a0, a1, yc - 0.15, yc, rgb(0.40, 0.28, 0.17));
+            return;
+        }
         double yb = y0 + 2.62;
         bx(a0, a1, ya, m_max(ya, y0 + 0.28), PLINTH); bx(a0, a1, m_max(ya, y0 + 0.28), yb, IBRICK);
         bx(a0, a1, m_max(ya, yb), yb + 0.14, PLINTH); bx(a0, a1, m_max(ya, yb + 0.14), yc - 0.22, FRIEZE); bx(a0, a1, yc - 0.22, yc, CORNICE);
@@ -317,7 +322,268 @@ void depot_rooms(MeshBuilder& in, double uR, double uF, double hw, double BASE, 
     globe(in, (uB + uO) / 2, -hw * 0.5, YC, gy); globe(in, (uB + uO) / 2, (vO + vi1) / 2, YC, gy); globe(in, (ui0 + uB) / 2, 0, YC, gy);
 }
 
+// ---- the line's other stations of about 1950 (a depot record's "style"), from the line's own photographs (IRM, the
+// Strahorn Library's NSL negatives), the Trolley Dodger's and the City of Racine's: a building under a hipped roof and a
+// canopy on posts along its platform, and where they stood a shelter on the far platform, Zion's tower, Racine's glazed
+// shelter of 1923. Sizes are ASSUMED from the photographs (the 1946 air photograph at Edison Court); u along the line
+// towards the record's front (north), v towards the track.
+const StationSpec SPECS[5] = {
+    {},
+    // 1 Racine: a frame building with horizontal siding, a deep canopy on square timber posts along the track, the RACINE
+    // board hung from it; south of it the glazed waiting shelter of 1923 with its flat roof on two square pillars
+    {16, 7, 3.4, 0.33, 0.9, false, {178, 163, 128, 255}, {44, 61, 48, 255}, {77, 56, 43, 255}, {46, 58, 48, 255}, -24, 9, 3.4, 3.45, false, 0, 0, 0, 0, 0, 0, 0, -31.5, -25},
+    // 2 Zion: red brick, a tower with a steep pyramidal roof of red tile at the north end, the roof and a long canopy
+    // on posts with curved brackets in the same tile, running on beyond the building as an open shed; on the far
+    // platform a long open shelter
+    {24, 7.5, 3.8, 0.42, 0.7, true, {140, 66, 48, 255}, {214, 201, 168, 255}, {128, 59, 41, 255}, {46, 56, 48, 255}, -30, 30, 3.4, 3.6, true, 1, 4.4, 11.5, 6.0, -18, 14, 3.3, 0, 0},
+    // 3 Edison Court, Waukegan: "ancient, wooden", a low hipped roof with deep eaves; across the tracks a long low canopy
+    // on timber posts with knee braces
+    {20, 7, 3.4, 0.30, 1.2, false, {204, 191, 153, 255}, {51, 79, 59, 255}, {87, 79, 74, 255}, {51, 79, 59, 255}, -18.5, 18.5, 3.4, 3.45, false, 0, 0, 0, 0, -14, 15, 3.4, 0, 0},
+    // 4 North Chicago Junction: a frame building whose deep roof runs out over the platform on square timber posts,
+    // rafters showing beneath
+    {15, 6.5, 3.3, 0.32, 1.0, false, {204, 191, 153, 255}, {51, 79, 59, 255}, {87, 79, 74, 255}, {51, 79, 59, 255}, -10, 10, 3.4, 3.45, false, 0, 0, 0, 0, 0, 0, 0, 0, 0},
+};
+// horizontal siding: bands of board a little lighter and darker in turn (close to); holes left for the openings
+void siding(MeshBuilder& mb, V3 o, V3 h, V3 n, double len, double ya, double yb, const Hole* hs, int nh, Col col, bool close) {
+    if (!close) { holed(mb, o, h, n, len, ya, yb, hs, nh, col); return; }
+    int k = 0;
+    for (double y = ya; y < yb - 1e-3; y += 0.19, k++) holed(mb, o + n * (k & 1 ? 0.0 : 0.012), h, n, len, y, m_min(y + 0.19, yb), hs, nh, scale(col, k & 1 ? 0.94 : 1.0));
+}
+// the inside of a frame station's wall: a varnished beadboard wainscot, a chair rail, painted boards above
+void inner_wood(MeshBuilder& in, V3 oi, V3 h, V3 n, double len, double ya, double yc, const Hole* hs, int nh) {
+    holed(in, oi, h, n, len, ya, ya + 1.1, hs, nh, rgb(0.55, 0.40, 0.25));
+    holed(in, oi + n * 0.02, h, n, len, ya + 1.1, ya + 1.18, hs, nh, rgb(0.40, 0.28, 0.17));
+    holed(in, oi, h, n, len, ya + 1.18, yc - 0.15, hs, nh, rgb(0.84, 0.80, 0.66));
+    holed(in, oi + n * 0.03, h, n, len, yc - 0.15, yc, hs, nh, rgb(0.40, 0.28, 0.17));
+}
+// a hipped roof over [u0, u1] x [v0, v1], its eaves at ye, rising `pitch`; with a fascia and, close to, its soffit
+void hip(MeshBuilder& mb, double u0, double u1, double v0, double v1, double ye, double pitch, Col col, Col fas, bool close, double wu0, double wu1, double wv0, double wv1, double yw) {
+    const double hv = (v1 - v0) / 2, vm = (v0 + v1) / 2, yr = ye + hv * pitch, q0 = m_min(u0 + hv, (u0 + u1) / 2), q1 = m_max(u1 - hv, (u0 + u1) / 2);
+    face(mb, P(u0, ye, v1), P(u1, ye, v1), P(q1, yr, vm), P(q0, yr, vm), col, N + UP);
+    face(mb, P(u0, ye, v0), P(u1, ye, v0), P(q1, yr, vm), P(q0, yr, vm), scale(col, 0.9), N * -1.0 + UP);
+    tri(mb, P(u1, ye, v0), P(u1, ye, v1), P(q1, yr, vm), scale(col, 0.9), A + UP);
+    tri(mb, P(u0, ye, v0), P(u0, ye, v1), P(q0, yr, vm), scale(col, 0.8), A * -1.0 + UP);
+    const double ft = 0.2;
+    face(mb, P(u0, ye - ft, v1), P(u1, ye - ft, v1), P(u1, ye, v1), P(u0, ye, v1), fas, N);
+    face(mb, P(u0, ye - ft, v0), P(u1, ye - ft, v0), P(u1, ye, v0), P(u0, ye, v0), fas, N * -1.0);
+    face(mb, P(u1, ye - ft, v0), P(u1, ye - ft, v1), P(u1, ye, v1), P(u1, ye, v0), fas, A);
+    face(mb, P(u0, ye - ft, v0), P(u0, ye - ft, v1), P(u0, ye, v1), P(u0, ye, v0), fas, A * -1.0);
+    if (!close) return;
+    // the soffit, from the eaves' edge in to the walls (or flat, over an open shed)
+    if (wu1 > wu0) {
+        face(mb, P(u0, ye - ft, v1), P(u1, ye - ft, v1), P(wu1, yw, wv1), P(wu0, yw, wv1), scale(fas, 0.8), UP * -1.0 + N);
+        face(mb, P(u0, ye - ft, v0), P(u1, ye - ft, v0), P(wu1, yw, wv0), P(wu0, yw, wv0), scale(fas, 0.8), UP * -1.0 - N);
+        face(mb, P(u1, ye - ft, v0), P(u1, ye - ft, v1), P(wu1, yw, wv1), P(wu1, yw, wv0), scale(fas, 0.8), UP * -1.0 + A);
+        face(mb, P(u0, ye - ft, v0), P(u0, ye - ft, v1), P(wu0, yw, wv1), P(wu0, yw, wv0), scale(fas, 0.8), UP * -1.0 - A);
+    } else face(mb, P(u0, ye - ft, v0), P(u1, ye - ft, v0), P(u1, ye - ft, v1), P(u0, ye - ft, v1), scale(fas, 0.75), UP * -1.0);
+}
+// a square post from the ground to y1, with a brace at its head along u each way (curved: two pieces), and a board
+void post(MeshBuilder& mb, double u, double v, double fy, double y1, Col col, bool curved) {
+    const double w = 0.11;
+    box(mb, u - w, u + w, v - w, v + w, fy, y1, col, col);
+    for (int e = -1; e <= 1; e += 2) {
+        if (curved) {
+            V3 a = P(u + e * w, y1 - 0.95, v), b = P(u + e * 0.35, y1 - 0.45, v), cc = P(u + e * 0.95, y1 - 0.2, v);
+            face(mb, a, b, b + UP * 0.12, a + UP * 0.12, col, N); face(mb, a + N * 0.05, b + N * 0.05, b + UP * 0.12 + N * 0.05, a + UP * 0.12 + N * 0.05, col, N * -1.0);
+            face(mb, b, cc, cc + UP * 0.12, b + UP * 0.12, col, N); face(mb, b + N * 0.05, cc + N * 0.05, cc + UP * 0.12 + N * 0.05, b + UP * 0.12 + N * 0.05, col, N * -1.0);
+        } else {
+            V3 a = P(u + e * w, y1 - 0.75, v), b = P(u + e * 0.8, y1 - 0.1, v);
+            face(mb, a, b, b + UP * 0.12, a + UP * 0.12, col, N); face(mb, a + N * 0.05, b + N * 0.05, b + UP * 0.12 + N * 0.05, a + UP * 0.12 + N * 0.05, col, N * -1.0);
+        }
+    }
+}
+// a name board hanging under a canopy's front at u: board colour bc, letters lc, on both faces
+void board(MeshBuilder& mb, double u, double v, double y, const char* name, Col bc, Col lc, double w) {
+    const double h = 0.5;
+    face(mb, P(u - w / 2, y - h, v), P(u + w / 2, y - h, v), P(u + w / 2, y, v), P(u - w / 2, y, v), bc, N);
+    face(mb, P(u - w / 2, y - h, v - 0.04), P(u + w / 2, y - h, v - 0.04), P(u + w / 2, y, v - 0.04), P(u - w / 2, y, v - 0.04), bc, N * -1.0);
+    const V3 r = cross(UP, N);
+    text(mb, P(u, y - h / 2, v + 0.02), r, UP, name, 0.3, 0.055, 1.6, lc);
+    text(mb, P(u, y - h / 2, v - 0.06), r * -1.0, UP, name, 0.3, 0.055, 1.6, lc);
+}
+// the rooms of a frame or brick station: a waiting room, the agent's office at the rear end with its ticket window,
+// benches round the walls, a stove (a frame station) or radiators, lamps
+void station_rooms(MeshBuilder& in, const StationSpec& S, double hw, double BASE, double YC) {
+    const double it = 0.2, L = S.L, ui0 = -L / 2 + it, ui1 = L / 2 - it, vi0 = -hw + it, vi1 = hw - it, fl = BASE + 0.005;
+    const double uO = ui0 + m_min(4.2, L * 0.28);                   // the office's wall
+    face(in, P(ui0, fl, vi0), P(ui1, fl, vi0), P(ui1, fl, vi1), P(ui0, fl, vi1), S.brick ? TERRAZZO : rgb(0.52, 0.40, 0.28), UP);
+    face(in, P(ui0, YC, vi0), P(ui1, YC, vi0), P(ui1, YC, vi1), P(ui0, YC, vi1), S.brick ? CEIL : rgb(0.82, 0.78, 0.64), UP * -1.0);
+    partition(in, false, uO, vi0, vi1, vi0 + 0.6, vi0 + 1.5, fl, YC, fl + 2.2, !S.brick);
+    {   // the ticket window in the office's wall, a little towards the track
+        const double tv = (vi0 + vi1) / 2 + 0.9, tw = 0.7, y0 = fl + 1.05, y1 = fl + 1.7;
+        box(in, uO + 0.07, uO + 0.36, tv - tw / 2 - 0.2, tv + tw / 2 + 0.2, y0 - 0.06, y0, OAK_DK, OAK_DK);
+        face(in, P(uO + 0.075, y0, tv - tw / 2), P(uO + 0.075, y0, tv + tw / 2), P(uO + 0.075, y1, tv + tw / 2), P(uO + 0.075, y1, tv - tw / 2), rgb(0.16, 0.14, 0.11), A);
+        for (int k = 0; k <= 5; k++) { double v = tv - tw / 2 + tw * k / 5;
+            face(in, P(uO + 0.085, y0, v - 0.012), P(uO + 0.085, y0, v + 0.012), P(uO + 0.085, y1, v + 0.012), P(uO + 0.085, y1, v - 0.012), BRASS, A); }
+    }
+    bench(in, uO + 0.8, ui1 - 0.6, vi0 + 0.02, -1, fl);
+    bench(in, uO + 0.8, (uO + ui1) / 2 - 1.2, vi1 - 0.02, 1, fl);
+    bench(in, ui1 - 0.02 - 0.48, ui1 - 0.02, vi0 + 1.2, -1, fl);
+    if (S.brick) radiator(in, (uO + ui1) / 2 - 0.6, (uO + ui1) / 2 + 0.6, vi1 - 0.02, 1, fl);
+    else {                                                            // a round iron stove, its pipe up through the ceiling
+        const double su = (uO + ui1) / 2 + 1.0, sv = (vi0 + vi1) / 2 - 0.3;
+        for (int k = 0; k < 8; k++) {
+            double a0 = 2 * PI * k / 8, a1 = 2 * PI * (k + 1) / 8;
+            V3 e0 = P(su + 0.32 * m_cos(a0), 0, sv + 0.32 * m_sin(a0)), e1 = P(su + 0.32 * m_cos(a1), 0, sv + 0.32 * m_sin(a1));
+            V3 o = A * m_cos((a0 + a1) / 2) + N * m_sin((a0 + a1) / 2);
+            face(in, e0 + UP * (fl + 0.15), e1 + UP * (fl + 0.15), e1 + UP * (fl + 1.05), e0 + UP * (fl + 1.05), rgb(0.15, 0.15, 0.15), o);
+        }
+        box(in, su - 0.36, su + 0.36, sv - 0.36, sv + 0.36, fl + 1.05, fl + 1.15, rgb(0.2, 0.2, 0.2), rgb(0.2, 0.2, 0.2));
+        box(in, su - 0.08, su + 0.08, sv - 0.08, sv + 0.08, fl + 1.15, YC, rgb(0.12, 0.12, 0.12), rgb(0.12, 0.12, 0.12));
+    }
+    const double gy = YC - 1.1;
+    globe(in, (uO + ui1) / 2 - L * 0.12, 0, YC, gy); globe(in, (uO + ui1) / 2 + L * 0.12, 0, YC, gy); globe(in, (ui0 + uO) / 2, 0, YC, gy);
+}
+void station_model(MeshBuilder& mb, const SkyTier& t, const SkyDepot& d, V3 c, bool close, V3 toTrack, double foot, MeshBuilder* in) {
+    const StationSpec& S = SPECS[d.style];
+    (void)t;
+    // the frame: v towards the track (square to it), u along it towards the record's front
+    V3 tt = {toTrack.x, 0, toTrack.z}; double reach = length(tt);
+    N = reach > 1e-6 ? tt * (1.0 / reach) : V3{1, 0, 0};
+    A = V3{N.z, 0, -N.x}; if (A.x * d.fx + A.z * d.fz < 0) A = A * -1.0;
+    C = c;
+    const Col wall = {S.wall.r, S.wall.g, S.wall.b, 255}, trim = S.trim, roof = S.roof, pcol = S.post;
+    const double L = S.L, hw = S.W / 2, H = S.wallH, BASE = S.brick ? 0.45 : 0.35, fy = -m_max(foot, 0.3);
+    const bool see = close && in;
+    // the base: concrete under brick, a low foundation under a frame building
+    box(mb, -L / 2 - 0.06, L / 2 + 0.06, -hw - 0.06, hw + 0.06, fy, BASE, S.brick ? CONC : rgb(0.42, 0.38, 0.33), S.brick ? CONC : rgb(0.42, 0.38, 0.33));
+    // the openings: on the track side two doors and windows between; on the far side windows and a door; a window in each end
+    Hole trk[8], bk[6], e0[1], e1[1]; int nt = 0, nb = 0;
+    for (double u = -L / 2 + 1.6; u < L / 2 - 1.2; u += 2.6) {
+        bool door = m_abs(u - (-L / 2 + 1.6 + 2.6 * 1)) < 0.1 || m_abs(u - (L / 2 - 1.2 - 2.6 * 0.6)) < 1.3;
+        if (nt < 8) trk[nt++] = door ? Hole{u + L / 2 - 0.55, u + L / 2 + 0.55, BASE, BASE + 2.3, true, 1} : Hole{u + L / 2 - 0.5, u + L / 2 + 0.5, BASE + 0.8, BASE + 2.45, false, 1};
+    }
+    for (double u = -L / 2 + 2.2; u < L / 2 - 1.5 && nb < 6; u += 3.4, nb++) bk[nb] = nb == 2 ? Hole{u + L / 2 - 0.55, u + L / 2 + 0.55, BASE, BASE + 2.3, true, 1} : Hole{u + L / 2 - 0.5, u + L / 2 + 0.5, BASE + 0.8, BASE + 2.45, false, 1};
+    e0[0] = Hole{hw - 0.5, hw + 0.5, BASE + 0.8, BASE + 2.45, false, 1}; e1[0] = e0[0];
+    const double YC = H - 0.25;
+    struct W { V3 o, h, n; double len; const Hole* hs; int nh; };
+    W ws[4] = {{P(-L / 2, 0, hw), A, N, L, trk, nt}, {P(-L / 2, 0, -hw), A, N * -1.0, L, bk, nb}, {P(L / 2, 0, -hw), N, A, 2 * hw, e1, 1}, {P(-L / 2, 0, -hw), N, A * -1.0, 2 * hw, e0, 1}};
+    for (const W& w : ws) {
+        if (S.brick) holed(mb, w.o, w.h, w.n, w.len, BASE, H, w.hs, see ? w.nh : 0, wall);
+        else {
+            siding(mb, w.o, w.h, w.n, w.len, BASE, H, w.hs, see ? w.nh : 0, wall, close);
+            face(mb, w.o + w.n * 0.02 + UP * BASE, w.o + w.h * 0.18 + w.n * 0.02 + UP * BASE, w.o + w.h * 0.18 + w.n * 0.02 + UP * H, w.o + w.n * 0.02 + UP * H, trim, w.n);      // the corner boards
+            face(mb, w.o + w.h * (w.len - 0.18) + w.n * 0.02 + UP * BASE, w.o + w.h * w.len + w.n * 0.02 + UP * BASE, w.o + w.h * w.len + w.n * 0.02 + UP * H, w.o + w.h * (w.len - 0.18) + w.n * 0.02 + UP * H, trim, w.n);
+            face(mb, w.o + w.n * 0.025 + UP * BASE, w.o + w.h * w.len + w.n * 0.025 + UP * BASE, w.o + w.h * w.len + w.n * 0.025 + UP * (BASE + 0.22), w.o + w.n * 0.025 + UP * (BASE + 0.22), trim, w.n);   // the water table
+        }
+        if (see) {
+            for (int i = 0; i < w.nh; i++) { reveals(mb, w.o, w.h, w.n, 0.2, w.hs[i], S.brick ? scale(wall, 0.85) : trim, S.brick ? TRIM : trim); glazed(mb, w.o, w.h, w.n, w.hs[i], trim, 0.08); }
+            if (S.brick) inner_face(*in, w.o - w.n * 0.2, w.h, w.n * -1.0, w.len, BASE, YC, w.hs, w.nh);
+            else inner_wood(*in, w.o - w.n * 0.2, w.h, w.n * -1.0, w.len, BASE, YC, w.hs, w.nh);
+        } else if (close) for (int i = 0; i < w.nh; i++) {
+            const Hole& e = w.hs[i]; opening(mb, w.o + w.h * ((e.a + e.b) / 2), w.h, w.n, e.b - e.a, e.y0, e.y1, e.lights, e.door, trim);
+        }
+    }
+    // the roof, its eaves beyond the walls
+    const double ye = H - S.eave * S.pitch * 0.5;
+    hip(mb, -L / 2 - S.eave, L / 2 + S.eave, -hw - S.eave, hw + S.eave, ye, S.pitch, roof, trim, close, -L / 2, L / 2, -hw, hw, H);
+    {   // the chimney through the roof, on the far side of the ridge
+        const double cu = -L * 0.2, cv = -hw * 0.3, top = ye + (hw + S.eave) * S.pitch + 0.9;
+        box(mb, cu - 0.35, cu + 0.35, cv - 0.3, cv + 0.3, H, top, S.brick ? wall : rgb(0.50, 0.27, 0.20), CONC);
+    }
+    // the canopy over the platform: posts along its front (and along its back where it runs on beyond the building),
+    // a roof sloping down to the track and hipped at its ends, its underside boarded
+    {
+        const double cA = S.cA, cB = S.cB, v0 = hw, v1 = hw + S.cD, yH = S.cH;
+        hip(mb, cA, cB, v0 - 1.2, v1, yH, 0.32, roof, trim, close, 0, 0, 0, 0, 0);
+        const int np = m_max(2, (int)((cB - cA) / 4.2 + 0.5));
+        for (int k = 0; k <= np; k++) {
+            double u = cA + 0.4 + (cB - cA - 0.8) * k / np;
+            post(mb, u, v1 - 0.45, fy, yH - 0.2, pcol, S.brackets);
+            if (u < -L / 2 - 0.3 || u > L / 2 + 0.3) post(mb, u, v0 - 0.6, fy, yH - 0.2, pcol, S.brackets);
+        }
+        box(mb, cA + 0.2, cB - 0.2, v1 - 0.58, v1 - 0.32, yH - 0.45, yH - 0.2, pcol, pcol);     // the beam on the posts
+        if (d.board && *d.board) {
+            const double bw = 0.6 + 0.36 * 1.0 * 0.6 * 6;
+            board(mb, -L * 0.25, v1 - 0.2, yH - 0.5, d.board, d.style == 2 ? rgb(0.93, 0.92, 0.88) : rgb(0.10, 0.11, 0.10), d.style == 2 ? rgb(0.10, 0.10, 0.10) : rgb(0.93, 0.92, 0.86), m_max(bw, 0.36 * 0.75 * 5.5 * 0.8 + 0.8));
+            board(mb, L * 0.25, v1 - 0.2, yH - 0.5, d.board, d.style == 2 ? rgb(0.93, 0.92, 0.88) : rgb(0.10, 0.11, 0.10), d.style == 2 ? rgb(0.10, 0.10, 0.10) : rgb(0.93, 0.92, 0.86), m_max(bw, 0.36 * 0.75 * 5.5 * 0.8 + 0.8));
+        }
+    }
+    // Zion's tower: square, of the building's brick, through the roof at the front corner on the track side; two round-
+    // arched windows one above the other in each face; a steep pyramidal roof of the same tile, a finial
+    if (S.tower) {
+        const double tw = S.tW / 2, tu = S.tower * (L / 2 - tw + 0.4), tv = hw - tw + 0.3, th = S.tH;
+        box(mb, tu - tw, tu + tw, tv - tw, tv + tw, fy, th, wall, wall);
+        box(mb, tu - tw - 0.08, tu + tw + 0.08, tv - tw - 0.08, tv + tw + 0.08, H + 0.2, H + 0.45, trim, trim);
+        box(mb, tu - tw - 0.1, tu + tw + 0.1, tv - tw - 0.1, tv + tw + 0.1, th - 0.4, th, trim, trim);
+        for (int f = 0; f < 4; f++) {
+            const V3 o4[4] = {A, A * -1.0, N, N * -1.0};
+            const V3 n4 = o4[f], r4 = cross(UP, n4);
+            const V3 cf = P(tu, 0, tv) + n4 * (tw + 0.02);
+            for (int k = 0; k < 2; k++) {
+                const double y0 = k ? 7.6 : 4.6, y1 = y0 + 1.9, ww = 0.42;
+                face(mb, cf + r4 * -ww + UP * y0, cf + r4 * ww + UP * y0, cf + r4 * ww + UP * (y1 - ww), cf + r4 * -ww + UP * (y1 - ww), rgb(0.13, 0.13, 0.15, 0.35), n4);
+                for (int j = 0; j < 6; j++) { double a0 = PI * j / 6, a1 = PI * (j + 1) / 6;
+                    tri(mb, cf + UP * (y1 - ww), cf + r4 * (ww * m_cos(a0)) + UP * (y1 - ww + ww * m_sin(a0)), cf + r4 * (ww * m_cos(a1)) + UP * (y1 - ww + ww * m_sin(a1)), rgb(0.13, 0.13, 0.15, 0.35), n4); }
+            }
+        }
+        const double re = tw + 0.45, apex = th + S.tR;
+        const V3 cc = P(tu, 0, tv);
+        for (int f = 0; f < 4; f++) {
+            const double a0 = f * PI / 2 + PI / 4, a1 = a0 + PI / 2, am = a0 + PI / 4;
+            V3 p0 = cc + A * (re * 1.41421356 * m_cos(a0)) + N * (re * 1.41421356 * m_sin(a0)) + UP * th, p1 = cc + A * (re * 1.41421356 * m_cos(a1)) + N * (re * 1.41421356 * m_sin(a1)) + UP * th;
+            tri(mb, p0, p1, cc + UP * apex, scale(roof, 0.86 + 0.14 * m_cos(am - 0.7)), A * m_cos(am) + N * m_sin(am) + UP * 0.3);
+        }
+        box(mb, tu - 0.05, tu + 0.05, tv - 0.05, tv + 0.05, apex - 0.2, apex + 1.0, rgb(0.25, 0.25, 0.25), rgb(0.25, 0.25, 0.25));
+    }
+    // the open shelter on the far platform (from this building's side, across both tracks)
+    if (S.sB > S.sA) {
+        const double sv0 = hw + 11.36, sv1 = sv0 + S.sD;            // (the far platform's track edge: 5.3 + 1.9 + 3.96 m from this wall)
+        hip(mb, S.sA, S.sB, sv0, sv1, S.cH, 0.36, roof, trim, close, 0, 0, 0, 0, 0);
+        const int np = m_max(2, (int)((S.sB - S.sA) / 4.2 + 0.5));
+        for (int k = 0; k <= np; k++) {
+            double u = S.sA + 0.4 + (S.sB - S.sA - 0.8) * k / np;
+            post(mb, u, sv0 + 0.4, fy, S.cH - 0.2, pcol, S.brackets); post(mb, u, sv1 - 0.4, fy, S.cH - 0.2, pcol, S.brackets);
+        }
+        if (close) bench(mb, S.sA + 2.0, S.sB - 2.0, sv1 - 0.45, -1, 0.24);
+    }
+    // Racine's glazed shelter of 1923, south of the building on the platform: a flat roof slab over walls of many small
+    // panes between two square pillars at its front corners, glazed double doors with side lights facing the track
+    if (S.gB > S.gA) {
+        const double a = S.gA, b = S.gB, gv0 = hw - 0.2, gv1 = hw + 3.4, gy = 3.0;
+        box(mb, a - 0.45, b + 0.45, gv0 - 0.45, gv1 + 0.45, gy, gy + 0.32, rgb(0.78, 0.76, 0.70), rgb(0.70, 0.68, 0.62));
+        box(mb, a - 0.05, b + 0.05, gv0 - 0.05, gv1 + 0.05, fy, 0.3, CONC, CONC);
+        box(mb, a, a + 0.65, gv1 - 0.65, gv1, 0.3, gy, rgb(0.80, 0.78, 0.72), rgb(0.80, 0.78, 0.72));
+        box(mb, b - 0.65, b, gv1 - 0.65, gv1, 0.3, gy, rgb(0.80, 0.78, 0.72), rgb(0.80, 0.78, 0.72));
+        // the glass walls: front between the pillars (the doors in the middle), the ends and the back
+        Hole gf[1] = {{(b - a) / 2 - 0.85, (b - a) / 2 + 0.85, 0.3, 2.45, true, 2}};
+        struct GW { V3 o, h, n; double len; };
+        GW gw[4] = {{P(a + 0.65, 0, gv1 - 0.3), A, N, b - a - 1.3}, {P(a, 0, gv0), A, N * -1.0, b - a}, {P(b, 0, gv0), N, A, gv1 - 0.65 - gv0}, {P(a, 0, gv0), N, A * -1.0, gv1 - 0.65 - gv0}};
+        for (int k = 0; k < 4; k++) {
+            const GW& g = gw[k];
+            face(mb, g.o + UP * 0.3, g.o + g.h * g.len + UP * 0.3, g.o + g.h * g.len + UP * 0.75, g.o + UP * 0.75, rgb(0.80, 0.78, 0.72), g.n);       // a low wall under the glass
+            if (k == 0) {   // the front: glass either side of the doors, the doors themselves
+                const double d0 = (b - a) / 2 - 0.85 - 0.65, d1 = (b - a) / 2 + 0.85 - 0.65;
+                Hole gl[2] = {{0.05, d0 - 0.05, 0.75, gy - 0.05, false, 3}, {d1 + 0.05, g.len - 0.05, 0.75, gy - 0.05, false, 3}};
+                Hole dr = {d0, d1, 0.3, gy - 0.4, true, 2};
+                for (int i = 0; i < 2; i++) { if (see) glazed(mb, g.o, g.h, g.n, gl[i], trim, 0.0); else opening(mb, g.o + g.h * ((gl[i].a + gl[i].b) / 2), g.h, g.n, gl[i].b - gl[i].a, gl[i].y0, gl[i].y1, 3, false, trim); }
+                if (see) glazed(mb, g.o, g.h, g.n, dr, trim, 0.0); else opening(mb, g.o + g.h * ((d0 + d1) / 2), g.h, g.n, d1 - d0, dr.y0, dr.y1, 2, true, trim);
+                face(mb, g.o + g.h * d0 + UP * (gy - 0.4), g.o + g.h * d1 + UP * (gy - 0.4), g.o + g.h * d1 + UP * gy, g.o + g.h * d0 + UP * gy, trim, g.n);
+            } else {
+                Hole gl = {0.05, g.len - 0.05, 0.75, gy - 0.05, false, (int)m_max(1.0, m_floor(g.len / 0.9))};
+                if (see) glazed(mb, g.o, g.h, g.n, gl, trim, 0.0); else opening(mb, g.o + g.h * (g.len / 2), g.h, g.n, g.len - 0.1, 0.75, gy - 0.05, gl.lights, false, trim);
+            }
+        }
+        (void)gf;
+        if (see) {                                                    // inside: benches round three walls, a radiator, a lamp
+            face(*in, P(a + 0.05, 0.31, gv0 + 0.05), P(b - 0.05, 0.31, gv0 + 0.05), P(b - 0.05, 0.31, gv1 - 0.35), P(a + 0.05, 0.31, gv1 - 0.35), TERRAZZO, UP);
+            face(*in, P(a, gy - 0.01, gv0), P(b, gy - 0.01, gv0), P(b, gy - 0.01, gv1), P(a, gy - 0.01, gv1), CEIL, UP * -1.0);
+            bench(*in, a + 0.4, b - 0.4, gv0 + 0.1, -1, 0.3);
+            globe(*in, (a + b) / 2, (gv0 + gv1) / 2, gy, gy - 0.75);
+        }
+    }
+    if (see) station_rooms(*in, S, hw, BASE, YC);
+    // paving between the building and the platform
+    if (reach > hw + 0.6) {
+        double v1 = reach + 0.3;
+        face(mb, P(-L / 2 - 1.0, 0.10, hw), P(L / 2 + 1.0, 0.10, hw), P(L / 2 + 1.0, 0.10, v1), P(-L / 2 - 1.0, 0.10, v1), S.brick ? CONC : rgb(0.55, 0.36, 0.28), UP);
+    }
+}
+}
+const StationSpec* station_spec(int style) { return style > 0 && style < 5 ? &SPECS[style] : nullptr; }
+
 void depot_model(MeshBuilder& mb, const SkyTier& t, const SkyDepot& d, V3 c, bool close, V3 toTrack, double foot, MeshBuilder* in) {
+    if (d.style > 0 && d.style < 5) { station_model(mb, t, d, c, close, toTrack, foot, in); return; }
     // the frame: along the longer side; towards the veranda; across towards the track
     bool alongZ = t.ns >= t.ew;
     double L = alongZ ? t.ns : t.ew, W = alongZ ? t.ew : t.ns, V = d.veranda;

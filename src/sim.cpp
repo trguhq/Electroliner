@@ -586,9 +586,25 @@ static void build_stations(const World& w) {
             bool spanish = st.kind == STATION_LOCAL;
             Col wallc = spanish ? rgb(0.86, 0.80, 0.66) : brick, roofc = spanish ? rgb(0.62, 0.27, 0.18) : roof;
             platform(st.s - 95, st.s + 8, 1.9, 5.0, 0.22, conc); platform(st.s - 95, st.s + 8, -TRACK_SPACING - 5.0, -TRACK_SPACING - 1.9, 0.22, conc);
-            canopy(st.s - 60, st.s - 35, 3.6, 0.22);
-            for (double q = st.s - 85; q < st.s + 5; q += 26) { lamp(q, 4.3, 0.22, q < st.s - 60 || q > st.s - 35); lamp(q + 13, -TRACK_SPACING - 4.3, 0.22, true); }
             Frame fh = route_frame(rd, st.s - 45);
+            // A station drawn as a landmark of its own (src/depot.cpp: its building, canopy and shelters, at Racine, Zion,
+            // Edison Court and North Chicago Junction) has no stand-in canopy, and its platforms' lamps hang under its canopies
+            V3 oc; const SkyDepot* own = skyline_station_near(fh.p.x, fh.p.z, 90, &oc);
+            const StationSpec* sp = own ? station_spec(own->style) : nullptr;
+            if (!sp) {
+                canopy(st.s - 60, st.s - 35, 3.6, 0.22);
+                for (double q = st.s - 85; q < st.s + 5; q += 26) { lamp(q, 4.3, 0.22, q < st.s - 60 || q > st.s - 35); lamp(q + 13, -TRACK_SPACING - 4.3, 0.22, true); }
+            } else {
+                double sb, lb; route_locate(rd, oc.x, oc.z, sb, lb);
+                const double latB = lb > 0 ? 4.3 : -TRACK_SPACING - 4.3, latF = lb > 0 ? -TRACK_SPACING - 4.3 : 4.3;
+                for (double q = st.s - 85; q < st.s + 5; q += 13) {
+                    if (q > sb + sp->cA + 1 && q < sb + sp->cB - 1) lamp(q, latB, 0.22, false);
+                    else if (((int)((q - st.s + 85) / 13)) % 2 == 0) lamp(q, latB, 0.22, true);
+                    const double q2 = q + 6.5;
+                    if (sp->sB > sp->sA && q2 > sb + sp->sA + 1 && q2 < sb + sp->sB - 1) lamp(q2, latF, 0.22, false);
+                    else if (((int)((q - st.s + 85) / 13)) % 2 == 1) lamp(q2, latF, 0.22, true);
+                }
+            }
             // Where the station's own building stands as a landmark model (Kenosha's depot, src/depot.cpp) there is
             // no stand-in house here, and no lot of cars beside it
             if (skyline_depot_near(fh.p.x, fh.p.z, 90)) continue;
@@ -1354,6 +1370,16 @@ void sim_init() {
             g->skyPos[b].y = skyline_water(b)->ground;
         else if (skyline_ballpark(b) || world_has_ground(rd, g->skyPos[b].x, g->skyPos[b].z)) {
             g->skyPos[b].y = world_ground(rd, g->skyPos[b].x, g->skyPos[b].z);
+            const SkyDepot* dp = skyline_depot(b);
+            if (dp && dp->style > 0) {          // a station: its floor at its platform's level, and clear of the ground under it (its rooms are seen into)
+                double ss, ll, hi = -1e9; route_locate(rd, g->skyPos[b].x, g->skyPos[b].z, ss, ll);
+                const StationSpec* sp = station_spec(dp->style); const Frame sf = route_frame(rd, ss);
+                for (int c = 0; c < 25; c++) {      // over the building, along the line and square to it as it stands
+                    const V3 q = g->skyPos[b] + sf.t * ((c % 5 - 2) * 0.24 * sp->L) + sf.r * ((c / 5 - 2) * 0.24 * sp->W);
+                    hi = m_max(hi, world_ground(rd, q.x, q.z));
+                }
+                g->skyPos[b].y = m_max(route_frame(rd, ss).p.y + 0.22, hi + 0.05) - 0.40;
+            }
             for (int i = 0; i < NSKYLINE; i++) {
                 const SkyTier& t = SKYLINE[i];
                 if (t.building != b || t.y0 > 0.5 || t.shape == TIER_BALLPARK) continue;

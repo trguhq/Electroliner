@@ -26,11 +26,20 @@ V3 skyline_centre();
 bool skyline_ballpark(int building);   // Wrigley Field: a model of its own, on its own ground (sim.cpp sets its level)
 void wrigley_model(MeshBuilder& mb, V3 anchor, bool close);     // src/wrigley.cpp; anchor at the park's centre, on its ground
 // A depot's particulars: which way its veranda faces (a unit vector, x east and z south), how deep it is, its roof's colour, its name board
-struct SkyDepot { int building, fx, fz; float veranda; u8 roof[3]; const char* board; };
+struct SkyDepot { int building, fx, fz; float veranda; u8 roof[3]; const char* board; int style; };     // style: 0 the 1922 depot (Kenosha); 1 Racine, 2 Zion,
+                                                                                                         // 3 Edison Court, 4 North Chicago Junction (src/depot.cpp)
+// a station's building, canopy and shelters (src/depot.cpp): length along the line, depth, wall height, roof pitch, eaves;
+// brick or siding; colours; the canopy over the platform (u from cA to cB, cD deep, its eaves cH high, curved brackets);
+// a tower at the front (+1) or rear (-1) end, its width, walls' height and roof's height; an open shelter on the far
+// platform (u from sA to sB, sD deep); a glazed shelter (u from gA to gB)
+struct StationSpec { double L, W, wallH, pitch, eave; bool brick; Col wall, trim, roof, post; double cA, cB, cD, cH; bool brackets;
+                     int tower; double tW, tH, tR, sA, sB, sD, gA, gB; };
+const StationSpec* station_spec(int style);                  // null for the 1922 depot
 extern const SkyDepot SKYLINE_DEPOT[];
 extern const int NSKYLINE_DEPOT;
 const SkyDepot* skyline_depot(int building);                 // null if it is not a depot
 bool skyline_depot_near(double x, double z, double r);       // a depot stands within r of (x, z): that station has a building of its own
+const SkyDepot* skyline_station_near(double x, double z, double r, V3* at);   // one of the line's other stations (a depot of style 1 to 4) within r, and where
 // src/depot.cpp: c the tier's centre on its ground (relative to the mesh's anchor); foot how far its plinth goes down
 // `in` (close to only): its rooms, seen through windows cut through its walls; without it the windows are dark panes
 void depot_model(MeshBuilder& mb, const SkyTier& t, const SkyDepot& d, V3 c, bool close, V3 toTrack, double foot, MeshBuilder* in = nullptr);

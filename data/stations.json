@@ -1,0 +1,123 @@
+[
+ {
+  "name": "North Shore Line Zion station",
+  "lat": 42.4509555,
+  "lon": -87.8453044,
+  "year": 1910,
+  "confidence": 2,
+  "coord_basis": "placed from the model's own track: its wall just behind the east platform's outer edge, 0 m before the stop",
+  "sources": [
+   "https://thetrolleydodger.com/tag/zion-il/",
+   "https://thetrolleydodger.com/wp-content/uploads/2021/12/img831.jpg",
+   "https://thetrolleydodger.com/wp-content/uploads/2021/06/aaa351.jpg",
+   "http://irm-cta.org/Pictures/NSL/SkokieValley/Part3a/3-15_6957_Zion.jpg",
+   "http://irm-cta.org/Pictures/NSL/MiscPhotos/36-70/67-MilwaukeeShelters/F67-31_41.jpg"
+  ],
+  "description": "The Chicago & Milwaukee Electric's station at Zion, standing by 1911 and pulled down soon after 1963: 'The North Shore Line's massive Zion station' (the Trolley Dodger). Red brick, a low hipped roof of red-brown tile, a square tower with round-arched windows and a steep pyramidal tile roof with a finial at the north end, and the whole length of the track side a canopy of the same tile on dark posts with curved brackets, running on beyond the building at both ends as an open shed; on the west platform a long open shelter with a hipped roof on posts; a white ZION board on the canopy. ASSUMED: its size, the canopy's and the shelter's lengths, the doors and windows, the rooms inside.",
+  "tiers": [
+   {
+    "shape": "depot",
+    "from_m": 0,
+    "to_m": 18.0,
+    "ew_m": 7.5,
+    "ns_m": 24
+   }
+  ],
+  "colours": {
+   "walls": [
+    0.55,
+    0.26,
+    0.19
+   ],
+   "roof": [
+    0.5,
+    0.23,
+    0.16
+   ]
+  },
+  "depot": {
+   "front": "north",
+   "style": "zion",
+   "board": "ZION"
+  }
+ },
+ {
+  "name": "North Shore Line Edison Court station, Waukegan",
+  "lat": 42.3602578,
+  "lon": -87.8460581,
+  "year": 1910,
+  "confidence": 2,
+  "coord_basis": "placed from the model's own track: its wall just behind the east platform's outer edge, 0 m before the stop",
+  "sources": [
+   "https://membership.shore-line.org/_pdfs/F&F-Summer-2021-Growing-Up-Along-North-Shore.pdf",
+   "http://irm-cta.org/Pictures/NSL/MiscPhotos/1-35/22-Racine/F22-19_6749_EdisonCt.jpg",
+   "ILHAP Lake County 1946 air photograph"
+  ],
+  "description": "'Waukegan's ancient, wooden Edison Court depot on the south side of Washington Street' (W. Coulson, First & Fastest, 2021), where the Milwaukee limiteds cut or added cars. East of the track a frame building under a low hipped roof with deep eaves running on as a canopy over the platform; west of the track a long low canopy on timber posts with knee braces (the line's photograph of about 1930); the roofs about 10 by 37 m and 17 by 29 m in the 1946 air photograph. ASSUMED: its colours (cream siding, green trim), its size within the roof, the doors and windows, the rooms.",
+  "tiers": [
+   {
+    "shape": "depot",
+    "from_m": 0,
+    "to_m": 6.0,
+    "ew_m": 7,
+    "ns_m": 20
+   }
+  ],
+  "colours": {
+   "walls": [
+    0.8,
+    0.75,
+    0.6
+   ],
+   "roof": [
+    0.34,
+    0.31,
+    0.29
+   ]
+  },
+  "depot": {
+   "front": "north",
+   "style": "edison",
+   "board": "EDISON COURT"
+  }
+ },
+ {
+  "name": "North Shore Line North Chicago Junction station",
+  "lat": 42.3174243,
+  "lon": -87.8448665,
+  "year": 1910,
+  "confidence": 1,
+  "coord_basis": "placed from the model's own track: its wall just behind the east platform's outer edge, 0 m before the stop",
+  "sources": [
+   "https://railfan.com/25-years-gone-north-shore-line/",
+   "http://irm-cta.org/Pictures/NSL/SkokieValley/Part2b/2-66_869_ViewNW-NCJ_030526.jpg"
+  ],
+  "description": "'The old depot there was one of the more distinctive on the line, with its wooden platforms wrapped against a sharp main line curve on a steep grade' (Railfan & Railroad, '25 Years Gone'). The line's photograph of 1926 shows plank platforms both sides and, east of the track, a building whose deep roof runs out over the platform on square timber posts, its rafters showing. ASSUMED: the building's size and colours, its doors and windows, the rooms.",
+  "tiers": [
+   {
+    "shape": "depot",
+    "from_m": 0,
+    "to_m": 5.5,
+    "ew_m": 6.5,
+    "ns_m": 15
+   }
+  ],
+  "colours": {
+   "walls": [
+    0.8,
+    0.75,
+    0.6
+   ],
+   "roof": [
+    0.34,
+    0.31,
+    0.29
+   ]
+  },
+  "depot": {
+   "front": "north",
+   "style": "ncj",
+   "board": "NORTH CHICAGO JCT."
+  }
+ }
+]

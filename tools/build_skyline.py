@@ -51,6 +51,7 @@ for bi, b in enumerate(data):
     x = math.radians(b['lon'] - meta['lon0']) * meta['RN'] * coslat
     z = -math.radians(b['lat'] - meta['lat0']) * meta['RM']
     if 'Milwaukee terminal' in b['name']: moved = 0.0      # the head house stands across the end of the stub tracks, at the bumpers (the 1951 air photograph): not pushed aside
+    elif (b.get('depot') or {}).get('style'): moved = 0.0  # a station placed against its platform (its canopy reaches to the platform's edge): not pushed aside
     else: x, z, moved = clear_of_tracks(x, z, [t for t in b['tiers'] if t['from_m'] < 9])
     if moved > 0.5: print('  moved %.0f m clear of the tracks: %s' % (moved, b['name'][:50]))
     walls = col(b.get('colours', {}).get('walls', [0.7, 0.68, 0.62])); crown = col(b.get('colours', {}).get('crown', b.get('colours', {}).get('walls', [0.7, 0.68, 0.62])))
@@ -69,11 +70,13 @@ with open(os.path.join(ROOT, 'src/gen/skyline.cpp'), 'w') as f:
     f.write('};\nextern const int NSKYLINE = %d;\n' % len(rows))
     # a depot's particulars ("depot" in its record): which way its veranda faces, how deep, its roof's colour, its name board
     FRONT = {'north': (0, -1), 'south': (0, 1), 'east': (1, 0), 'west': (-1, 0)}
+    # (style: the 1922 depot, or one of the line's other stations drawn by src/depot.cpp's station_model)
+    STYLE_D = {'': 0, 'racine': 1, 'zion': 2, 'edison': 3, 'ncj': 4}
     deps = [(bi, FRONT[b['depot'].get('front', 'north')], float(b['depot'].get('veranda_m', 0)),
-             col(b.get('colours', {}).get('roof', b.get('colours', {}).get('crown', [0.31, 0.46, 0.34]))), b['depot'].get('board', '').replace('"', ''))
+             col(b.get('colours', {}).get('roof', b.get('colours', {}).get('crown', [0.31, 0.46, 0.34]))), b['depot'].get('board', '').replace('"', ''), STYLE_D[b['depot'].get('style', '')])
             for bi, b in enumerate(data) if b.get('depot')]
-    f.write('extern const SkyDepot SKYLINE_DEPOT[] = {\n' + ''.join('  {%d, %d, %d, %.1ff, {%d, %d, %d}, "%s"},\n' % (bi, fr[0], fr[1], v, r[0], r[1], r[2], bd) for bi, fr, v, r, bd in deps)
-            + ('' if deps else '  {-1, 0, 0, 0, {0, 0, 0}, ""},\n') + '};\nextern const int NSKYLINE_DEPOT = %d;\n' % len(deps))
+    f.write('extern const SkyDepot SKYLINE_DEPOT[] = {\n' + ''.join('  {%d, %d, %d, %.1ff, {%d, %d, %d}, "%s", %d},\n' % (bi, fr[0], fr[1], v, r[0], r[1], r[2], bd, st) for bi, fr, v, r, bd, st in deps)
+            + ('' if deps else '  {-1, 0, 0, 0, {0, 0, 0}, "", 0},\n') + '};\nextern const int NSKYLINE_DEPOT = %d;\n' % len(deps))
     # a water tower's particulars ("water" in its record); its name faces the nearest point of the line
     STYLE = {'elevated': 0, 'standpipe': 1, 'octagon': 2, 'steel_standpipe': 3, 'campanile': 4}; BOTTOM = {'hemispherical': 0, 'ellipsoidal': 1}; ROOF = {'cone': 0, 'parapet': 1}
     FACING = {'east': 0.0, 'south': math.pi / 2, 'west': math.pi, 'north': -math.pi / 2}
