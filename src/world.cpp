@@ -3401,6 +3401,7 @@ static void build_branches(MeshBuilder& mb, MeshBuilder& nb, MeshBuilder& fb, co
 // company's cross-section), and carries a catenary bridge; the bracing of every tower is drawn panel by panel near
 // (nb) and in two panels far (fb).
 static void build_substations(MeshBuilder& mb, const World& w, int idx, V3 anchor);
+static void build_yards(MeshBuilder& mb, MeshBuilder& nbm, MeshBuilder& fbm, const World& w, int idx, V3 anchor);
 static V3 track_square(const RouteData& rd, double x, double z, V3 ref) {       // the track's direction at a point, the same way as ref
     double ts, tl; route_locate(rd, x, z, ts, tl);
     Frame f = route_frame(rd, ts); V3 t = normalize(V3{f.t.x, 0, f.t.z});
@@ -3414,6 +3415,8 @@ static void build_towers(MeshBuilder& mb, MeshBuilder& nbm, MeshBuilder& fbm, co
         const SceneTower& tw = sc.towers[i];
         if (tw.sec != idx) continue;
         const bool strip = (tw.flags & 1) != 0; const double w0 = strip ? TOWER_W0_STRIP : TOWER_W0;
+        double tws, twl; route_locate(rd, tw.x, tw.z, tws, twl);
+        const bool farT = m_abs(twl) > 1500;                                    // (far out from the track: its bracing plain even near)
         V3 b = V3{tw.x, world_ground(rd, tw.x, tw.z), tw.z}, nb = b; bool hasNext = tw.next >= 0;
         // the line's direction here: on to the next tower, or on from the one before
         V3 t = {0, 0, 1};
@@ -3432,7 +3435,7 @@ static void build_towers(MeshBuilder& mb, MeshBuilder& nbm, MeshBuilder& fbm, co
             beam(mb, corner(k, -0.5), corner(k, H), 0.14, 0.14, galv);
             int k2 = k ^ 1, k3 = k ^ 2;
             for (int lod = 0; lod < 2; lod++) {
-                MeshBuilder& m = lod ? fbm : nbm; const int np = lod ? 2 : 5;
+                MeshBuilder& m = lod ? fbm : nbm; const int np = (lod || farT) ? 2 : 5;
                 for (int p = 0; p < np; p++) {                                       // bracing, panel by panel
                     double y0 = H * p / np, y1 = H * (p + 1) / np;
                     if (k < k2) { beam(m, corner(k, y0), corner(k2, y1), 0.06, 0.06, galv); beam(m, corner(k2, y0), corner(k, y1), 0.06, 0.06, galv); beam(m, corner(k, y1), corner(k2, y1), 0.06, 0.06, galv); }
@@ -3456,6 +3459,113 @@ static void build_towers(MeshBuilder& mb, MeshBuilder& nbm, MeshBuilder& fbm, co
         }
     }
     build_substations(mb, w, idx, anchor);
+    build_yards(mb, nbm, fbm, w, idx, anchor);
+}
+// ---- the power company's substations (0.2.44) ----
+// A switchyard where the high-tension lines end or pass through (tools/build_scene.py, from today's outlines): a level
+// gravelled pad on the rectangle that best fits the outline, fenced in; a row of lattice frames down its middle with the
+// bus strung between them on insulators; transformers along one side, oil switches on legs along the other, and a small
+// brick control house at one end. The layout and every size are ASSUMED, after the pattern of the yards of the 1920s to
+// the 1950s.
+static void build_yards(MeshBuilder& mb, MeshBuilder& nbm, MeshBuilder& fbm, const World& w, int idx, V3 anchor) {
+    const SceneData& sc = *w.scene; const RouteData& rd = *w.route;
+    if (!sc.yards) return;
+    const Col galv = rgb(0.52, 0.55, 0.57), gravel = rgb(0.55, 0.53, 0.49), mesh = rgb(0.55, 0.57, 0.58, 0.40), steel = rgb(0.32, 0.34, 0.35);
+    const Col tank = rgb(0.33, 0.37, 0.34), brick = rgb(0.58, 0.33, 0.24), stone = rgb(0.72, 0.69, 0.62), glass = rgb(0.10, 0.12, 0.13);
+    const Col ins = rgb(0.36, 0.23, 0.17), cond = rgb(0.22, 0.22, 0.23), roof = rgb(0.25, 0.24, 0.23);
+    for (int i = 0; i < sc.nyards; i++) {
+        const SceneYard& y = sc.yards[i];
+        if (y.sec != idx) continue;
+        const V3 t = normalize(V3{y.ux, 0, y.uz}), r = cross(V3{0, 1, 0}, t);
+        const double hl = y.hl, hw = y.hw;
+        // everything stands on the ground where it is: the gravel lies on it, a little above
+        auto GH = [&](double a, double b) { return world_ground(rd, y.x + t.x * a + r.x * b, y.z + t.z * a + r.z * b); };
+        auto P = [&](double a, double b, double h) { return V3{y.x + t.x * a + r.x * b - anchor.x, GH(a, b) + h - anchor.y, y.z + t.z * a + r.z * b - anchor.z}; };
+        const double top = 0.12;
+        {
+            const int na = (int)(2 * hl / 8.0) + 1, nb = (int)(2 * hw / 8.0) + 1;
+            for (int ia = 0; ia < na; ia++) for (int ib = 0; ib < nb; ib++) {
+                const double a0 = -hl + 2 * hl * ia / na, a1 = -hl + 2 * hl * (ia + 1) / na, b0 = -hw + 2 * hw * ib / nb, b1 = -hw + 2 * hw * (ib + 1) / nb;
+                mb.quad(P(a0, b0, top), P(a1, b0, top), P(a1, b1, top), P(a0, b1, top), scale(gravel, 0.985 + 0.025 * hash2(ia + 7 * i, ib)));
+            }
+        }
+        // the fence: a post every 3 m, a top rail, the mesh
+        const double fa[5] = {-hl, hl, hl, -hl, -hl}, fb[5] = {-hw, -hw, hw, hw, -hw};
+        for (int q = 0; q < 4; q++) {
+            const V3 a = P(fa[q], fb[q], top), b = P(fa[q + 1], fb[q + 1], top);
+            const int n = (int)(length(b - a) / 3.0) + 1;
+            for (int j = 0; j <= n; j++) post(mb, a + (b - a) * (j / (double)n), 2.3, 0.035, steel);
+            beam(mb, a + V3{0, 2.25, 0}, b + V3{0, 2.25, 0}, 0.025, 0.025, steel);
+            mb.quad(a, b, b + V3{0, 2.2, 0}, a + V3{0, 2.2, 0}, mesh, true);
+        }
+        // the control house at one end: brick, a flat roof behind a stone coping, windows down its side, a door
+        {
+            const double ha = -hl + 6.5, hb = -hw + 5.0, H = 4.8, gh = GH(ha, hb);
+            tbox(mb, P(ha, hb, 0), t, r, 4.5, 3.2, gh - 0.6 - anchor.y, gh + H - anchor.y, brick);
+            tbox(mb, P(ha, hb, 0), t, r, 4.62, 3.32, gh + H - anchor.y, gh + H + 0.35 - anchor.y, stone);
+            tbox(mb, P(ha, hb, 0), t, r, 4.4, 3.1, gh + H + 0.3 - anchor.y, gh + H + 0.4 - anchor.y, roof);
+            for (int q = -1; q <= 1; q++) {
+                const V3 c = P(ha + q * 2.7, hb + 3.22, 0);
+                mb.quad(c - t * 0.6 + V3{0, 1.2, 0}, c + t * 0.6 + V3{0, 1.2, 0}, c + t * 0.6 + V3{0, 3.6, 0}, c - t * 0.6 + V3{0, 3.6, 0}, glass);
+            }
+            const V3 d = P(ha + 4.52, hb, 0);
+            mb.quad(d - r * 0.6, d + r * 0.6, d + r * 0.6 + V3{0, 2.4, 0}, d - r * 0.6 + V3{0, 2.4, 0}, rgb(0.20, 0.17, 0.14));
+        }
+        // the frames: two lattice columns and a lattice beam across, in a row down the middle
+        const double FY = 12.0, fw = m_min(hw - 3.0, 9.0), cs = 0.45, a0 = -hl + 15.0, a1 = hl - 6.0;
+        const int nf = (int)m_clamp((a1 - a0) / 14.0 + 1, 1, 9);
+        auto column = [&](V3 b0, double h) {
+            const V3 c[4] = {b0 - t * cs - r * cs, b0 + t * cs - r * cs, b0 + t * cs + r * cs, b0 - t * cs + r * cs};
+            for (int q = 0; q < 4; q++) beam(mb, c[q], c[q] + V3{0, h, 0}, 0.05, 0.05, galv);
+            for (int lod = 0; lod < 2; lod++) {
+                MeshBuilder& m = lod ? fbm : nbm; const int np = lod ? 2 : (int)(h / 1.4);
+                for (int p = 0; p < np; p++) {
+                    const double y0 = h * p / np, y1 = h * (p + 1) / np;
+                    for (int q = 0; q < 4; q++) beam(m, c[q] + V3{0, y0, 0}, c[(q + 1) & 3] + V3{0, y1, 0}, 0.025, 0.025, galv);
+                }
+            }
+        };
+        for (int k = 0; k < nf; k++) {
+            const double a = nf > 1 ? a0 + (a1 - a0) * k / (nf - 1) : (a0 + a1) / 2;
+            column(P(a, -fw, top), FY); column(P(a, fw, top), FY);
+            beam(mb, P(a, -fw, FY), P(a, fw, FY), 0.06, 0.06, galv); beam(mb, P(a, -fw, FY - 0.9), P(a, fw, FY - 0.9), 0.05, 0.05, galv);
+            for (int lod = 0; lod < 2; lod++) {
+                MeshBuilder& m = lod ? fbm : nbm; const int np = lod ? 3 : 10;
+                for (int p = 0; p < np; p++) {
+                    const double b0 = -fw + 2 * fw * p / np, b1 = -fw + 2 * fw * (p + 1) / np;
+                    beam(m, P(a, b0, FY - 0.9), P(a, b1, FY), 0.02, 0.02, galv);
+                }
+            }
+            for (int ph = -1; ph <= 1; ph++) {                                // insulator strings, and the bus on to the next frame
+                const V3 hang = P(a, ph * fw * 0.55, FY - 0.9), low = hang - V3{0, 1.3, 0};
+                wire(mb, hang, low, 0.07, ins);
+                if (k + 1 < nf) {
+                    const double an = a0 + (a1 - a0) * (k + 1) / (nf - 1);
+                    wire(mb, low, P(an, ph * fw * 0.55, FY - 2.2), 0.03, cond);
+                }
+            }
+        }
+        // transformers along one side: tank, radiators, bushings, the conservator on top
+        const int nt = (int)m_clamp(hl / 14.0, 1, 4);
+        for (int k = 0; k < nt; k++) {
+            const double a = a0 + (a1 - a0) * (k + 0.5) / nt, b = m_min(fw + 4.0, hw - 2.5), gt = GH(a, b);
+            tbox(mb, P(a, b, 0), t, r, 1.6, 1.2, gt - 0.2 - anchor.y, gt + 3.0 - anchor.y, tank);
+            tbox(mb, P(a, b, 0) + r * 1.45, t, r, 1.3, 0.22, gt + 0.4 - anchor.y, gt + 2.6 - anchor.y, scale(tank, 0.8));
+            tbox(mb, P(a, b, 0) - r * 1.45, t, r, 1.3, 0.22, gt + 0.4 - anchor.y, gt + 2.6 - anchor.y, scale(tank, 0.8));
+            tbox(mb, P(a, b, 0), t, r, 1.2, 0.35, gt + 3.25 - anchor.y, gt + 3.85 - anchor.y, scale(tank, 0.9));
+            for (int q = -1; q <= 1; q++) { const V3 bc = P(a + q * 0.8, b - 0.6, 3.0); wire(mb, bc, bc + V3{0, 1.4, 0}, 0.07, ins); }
+        }
+        // oil switches on legs along the other side
+        for (int k = 0; k + 1 < nf; k++) {
+            const double a = a0 + (a1 - a0) * (k + 0.5) / (nf - 1), b = -m_min(fw + 3.0, hw - 2.5);
+            for (int q = -1; q <= 1; q++) {
+                const V3 c = P(a + q * 1.6, b, 0);
+                for (int l = 0; l < 4; l++) post(mb, c + t * ((l & 1) ? 0.4 : -0.4) + r * ((l & 2) ? 0.4 : -0.4) + V3{0, top, 0}, 1.4, 0.04, steel);
+                tbox(mb, c, t, r, 0.55, 0.55, c.y + 1.45, c.y + 2.9, tank);
+                wire(mb, c + V3{0, 2.9, 0}, c + V3{0, 3.9, 0}, 0.06, ins);
+            }
+        }
+    }
 }
 // ---- the railway's substations (0.2.34) ----
 // The automatic substations built for the Skokie Valley line in 1925-26 were all to one pattern (company photographs,

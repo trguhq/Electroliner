@@ -126233,7 +126233,7 @@ osm_way,lat,lon,year_built,assessor_class,type,levels,area_m2,confidence,status,
 676363922,42.589929,-87.844166,1926,203,house,2,106,4,kept,record+outline-today+record-type
 676363923,42.592016,-87.838380,1925,211,flat,2,125,4,kept,record+outline-today+record-type
 676363924,42.590807,-87.843924,1926,211,flat,2,56,4,kept,record+outline-today+record-type
-676363925,42.595896,-87.843083,,,house,2,160,2,"kept, undated: district urban by 1950",district+outline-today
+676363925,42.595896,-87.843083,,,house,2,160,0,dropped: in a substation's yard (today's map),
 676363926,42.589444,-87.844082,1919,203,garage,1,35,4,kept,record+outline-today+record-type
 676363927,42.589842,-87.840253,2000,203,house,1,226,0,dropped: built 2000,
 676363929,42.594556,-87.839587,1929,203,house,1,131,4,kept,record+outline-today+record-type
@@ -126344,7 +126344,7 @@ osm_way,lat,lon,year_built,assessor_class,type,levels,area_m2,confidence,status,
 676364088,42.589536,-87.847997,1976,203,house,1,159,0,dropped: built 1976,
 676364089,42.593007,-87.843482,1968,203,house,1,148,0,dropped: built 1968,
 676364090,42.588330,-87.842897,1928,203,house,1,198,4,kept,record+outline-today+record-type
-676364091,42.596161,-87.842819,,,house,2,218,2,"kept, undated: district urban by 1950",district+outline-today
+676364091,42.596161,-87.842819,,,house,2,218,0,dropped: in a substation's yard (today's map),
 676364092,42.589986,-87.840268,1918,203,house,1,121,4,kept,record+outline-today+record-type
 676364094,42.593108,-87.844217,1950,203,house,1,126,3,kept,record+outline-today+record-type
 676364096,42.593593,-87.843939,1924,203,garage,1,39,4,kept,record+outline-today+record-type
@@ -126353,7 +126353,7 @@ osm_way,lat,lon,year_built,assessor_class,type,levels,area_m2,confidence,status,
 676364100,42.588662,-87.838439,1919,211,flat,2,146,4,kept,record+outline-today+record-type
 676364101,42.591066,-87.840029,1890,211,flat,2,81,4,kept,record+outline-today+record-type
 676364102,42.590124,-87.838907,1925,211,garage,1,32,4,kept,record+outline-today+record-type
-676364103,42.595615,-87.842464,,,house,2,104,2,"kept, undated: district urban by 1950",district+outline-today
+676364103,42.595615,-87.842464,,,house,2,104,0,dropped: in a substation's yard (today's map),
 676364104,42.591637,-87.838661,1926,203,house,2,60,4,kept,record+outline-today+record-type
 676364106,42.590705,-87.838645,1926,203,house,2,94,4,kept,record+outline-today+record-type
 676364107,42.588922,-87.838835,1916,203,garage,1,43,4,kept,record+outline-today+record-type

@@ -2913,3 +2913,33 @@ structure numbers (docs/north_research.md, B3); OpenStreetMap power lines (ODbL)
 - **Rooms through the windows out to 1 km.** The stations' and the churches' rooms are drawn through their windows out to
   1,000 m (it was 750 m), so that the change to solid walls and dark panes comes farther off, where a window is a pixel
   or two across.
+
+## The high-tension lines followed whole; the power company's substations (not yet published)
+
+- **The lines run on unbroken.** Today's 138 kV lines (OpenStreetMap) were taken a way at a time, each only where it ran
+  beside the track and only within the modelled ground, so a line stopped wherever the map happened to split it into
+  ways, where its next way turned away from the track, at the ground's edge, or where it crossed the railway. Now a line
+  that runs beside the track (three towers or more within 70 m) is followed on from each loose end, way by way (the same
+  kind of line first, then the way going on straightest), until it meets another line drawn here, ends at a substation,
+  or runs out past 6 km from the track: lines that turn away from the track now march off into the distance past the
+  modelled ground's edges (standing at the height of its edge), and a tower that would stand on the track is left out
+  with the wires carried over to the next. A tower where two ways meet is one tower; at seven junctions a second stands
+  beside it to carry the other way's wires. Still not taken: a line standing on the old roadbed itself (built after the
+  railway closed) and a substation's bus work (towers under 25 m apart; it was 60 m, which threw out the short ways of a
+  junction's dead-end towers, 35-40 m apart). A second extract of today's map along the whole line (lines and
+  substations; `build/power/lines_corridor.json`, not kept in the repository) joins the three older ones, which had a
+  gap at the state line and no substations. 694 towers on these lines (about 300 before).
+- **Where each line ends.** 22 line ends now come to a substation (the line's last tower beside the yard), all named on
+  today's map where they are named: ComEd's Skokie-Oakton Street (18.9 mi, beside the track), Devon (2.6 km out),
+  Evanston (3.2 km), Skokie 138 kV and 345 kV (22.4 mi, beside the track), Elmwood (24.6 mi), North Chicago (2.5 km),
+  Saint Rita in Racine, two unnamed yards at Kenosha (one beside the track at 62.0 mi) and one at 65.8 mi. Three ends are
+  left loose, all near Oak Creek (79.2 mi twice, 85.7 mi): there the map server refused every request for today's lines,
+  so the older extract, which ends there, is all there is. Two of them head east towards the lake shore where the Oak
+  Creek power plant was built in 1953, so those lines may well be later than 1950: an open question.
+- **The substations** a line drawn here ends at or passes through are drawn too (`build_yards` in `src/world.cpp`; 10 of
+  them): on the rectangle that best fits today's outline, a gravelled yard lying on the ground, a chain-link fence, a row
+  of lattice frames down the middle with the bus strung between them on insulators, transformers with their radiators and
+  conservators along one side, oil switches on legs along the other, and a small brick control house at one end.
+  Buildings and trees that stood inside a yard's rectangle are left out (three buildings and a tree). ASSUMED: that each
+  stood in 1950 as the lines did; the equipment and its layout (after the pattern of yards of the 1920s to 1950s).
+- Towers more than 1.5 km from the track draw their bracing plain even when near, to keep the far lines cheap.

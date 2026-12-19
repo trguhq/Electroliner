@@ -38,6 +38,9 @@ struct SceneTower { float x, z; int next, sec, flags; };
 // one of the railway's substations: a brick converter house and a fenced transformer yard, centred at x, z; ux, uz the
 // line's direction there; side +1 to the right of our track, -1 to the left; flags 2 its place is ASSUMED
 struct SceneSub { float x, z, ux, uz; int sec, side, flags; const char* name; };
+// one of the power company's substations: a fenced switchyard on a rectangle centred at x, z, its long side along ux, uz,
+// hl by hw half lengths (0.2.44)
+struct SceneYard { float x, z, ux, uz, hl, hw; int sec, flags; };
 // open land with its own look: a cemetery (kind 0) or a park (1), as a polygon of n points (x, z) from first, and its bounds
 struct SceneArea { int first, n, kind; float x0, z0, x1, z1; };     // (kind 2: a pond, 3 a schoolyard, 4 a playing field)
 // a grave marker: 0 a headstone, 1 an obelisk, 2 a pillar, 3 a small mausoleum; h in twentieths of a metre, rot in 256ths of a turn
@@ -77,5 +80,6 @@ struct SceneData {
     int njunctions; const SceneJunction* junctions; const int* junctionSec;
     int ntctls; const SceneTCtl* tctls;
     int nsubs; const SceneSub* subs;
+    int nyards; const SceneYard* yards;
 };
 extern const SceneData scene_howard_dempster;
