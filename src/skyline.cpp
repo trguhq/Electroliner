@@ -53,6 +53,10 @@ Mesh skyline_build(V3 anchor, bool close, int building, double sink, V3 toTrack,
                          close && interior ? &mi : nullptr);
             continue;
         }
+        if (t.shape == TIER_CAMPUS && skyline_campus(t.building)) {
+            campus_model(mb, t, *skyline_campus(t.building), V3{t.x, anchor.y, t.z} - anchor, close, t.y0 < 0.5 && (close || sink > 0.5) ? m_max(close ? 2.0 : 0.0, sink + 0.5) : 0);
+            continue;
+        }
         if (t.shape == TIER_DEPOT && skyline_depot(t.building)) {
             depot_model(mb, t, *skyline_depot(t.building), V3{t.x, anchor.y, t.z} - anchor, close, toTrack, t.y0 < 0.5 && (close || sink > 0.5) ? m_max(close ? 4.0 : 0.0, sink + 0.5) : 0, close && interior ? &mi : nullptr);
             continue;
