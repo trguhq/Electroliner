@@ -1720,7 +1720,6 @@ osm_way,lat,lon,year_built,assessor_class,type,levels,area_m2,confidence,status,
 -28796,42.984368,-87.922106,,,garage,1,37,1,"stand-in: roofed ground on the 1951 air photograph, nothing of 1950 standing",air-photo+invented
 -28795,42.984363,-87.923471,,,garage,1,37,1,"stand-in: roofed ground on the 1951 air photograph, nothing of 1950 standing",air-photo+invented
 -28794,42.984082,-87.925438,,,garage,1,40,1,"stand-in: roofed ground on the 1951 air photograph, nothing of 1950 standing",air-photo+invented
--28792,42.971857,-87.920022,,,house,1,77,1,"stand-in: roofed ground on the 1951 air photograph, nothing of 1950 standing",air-photo+invented
 -28789,42.963566,-87.920524,,,house,2,158,1,"stand-in: roofed ground on the 1951 air photograph, nothing of 1950 standing",air-photo+invented
 -28788,42.963566,-87.920309,,,house,2,158,1,"stand-in: roofed ground on the 1951 air photograph, nothing of 1950 standing",air-photo+invented
 -28787,42.963566,-87.920094,,,house,2,158,1,"stand-in: roofed ground on the 1951 air photograph, nothing of 1950 standing",air-photo+invented
@@ -25282,17 +25281,16 @@ osm_way,lat,lon,year_built,assessor_class,type,levels,area_m2,confidence,status,
 -4549,42.971526,-87.919151,,,house,2,98,1,"stand-in: ground cleared for a freeway, built up on the 1951 air photograph",air-photo+invented
 -4548,42.971641,-87.919661,,,house,2,124,1,"stand-in: ground cleared for a freeway, built up on the 1951 air photograph",air-photo+invented
 -4547,42.971641,-87.919141,,,house,2,108,1,"stand-in: ground cleared for a freeway, built up on the 1951 air photograph",air-photo+invented
--4546,42.971763,-87.919871,,,house,2,42,1,"stand-in: ground cleared for a freeway, built up on the 1951 air photograph",air-photo+invented
--4545,42.971763,-87.919642,,,house,2,93,1,"stand-in: ground cleared for a freeway, built up on the 1951 air photograph",air-photo+invented
--4544,42.971846,-87.919633,,,house,2,95,1,"stand-in: ground cleared for a freeway, built up on the 1951 air photograph",air-photo+invented
--4542,42.971928,-87.919633,,,house,2,90,1,"stand-in: ground cleared for a freeway, built up on the 1951 air photograph",air-photo+invented
+-4546,42.971763,-87.919871,,,house,2,42,0,dropped: in the grounds of a landmark (on the air photograph its lawns),
+-4545,42.971763,-87.919642,,,house,2,93,0,dropped: in the grounds of a landmark (on the air photograph its lawns),
+-4544,42.971846,-87.919633,,,house,2,95,0,dropped: in the grounds of a landmark (on the air photograph its lawns),
+-4542,42.971928,-87.919633,,,house,2,90,0,dropped: in the grounds of a landmark (on the air photograph its lawns),
 -4541,42.971765,-87.919151,,,house,2,106,1,"stand-in: ground cleared for a freeway, built up on the 1951 air photograph",air-photo+invented
 -4540,42.971847,-87.919152,,,house,2,97,1,"stand-in: ground cleared for a freeway, built up on the 1951 air photograph",air-photo+invented
 -4539,42.971929,-87.919152,,,house,2,93,1,"stand-in: ground cleared for a freeway, built up on the 1951 air photograph",air-photo+invented
--4538,42.972200,-87.919664,,,house,2,129,1,"stand-in: ground cleared for a freeway, built up on the 1951 air photograph",air-photo+invented
--4537,42.972283,-87.919873,,,house,1,42,1,"stand-in: ground cleared for a freeway, built up on the 1951 air photograph",air-photo+invented
--4536,42.972282,-87.919654,,,house,2,102,1,"stand-in: ground cleared for a freeway, built up on the 1951 air photograph",air-photo+invented
--4535,42.972364,-87.919634,,,house,2,87,1,"stand-in: ground cleared for a freeway, built up on the 1951 air photograph",air-photo+invented
+-4538,42.972200,-87.919664,,,house,2,129,0,dropped: in the grounds of a landmark (on the air photograph its lawns),
+-4536,42.972282,-87.919654,,,house,2,102,0,dropped: in the grounds of a landmark (on the air photograph its lawns),
+-4535,42.972364,-87.919634,,,house,2,87,0,dropped: in the grounds of a landmark (on the air photograph its lawns),
 -4534,42.972198,-87.919135,,,house,2,118,1,"stand-in: ground cleared for a freeway, built up on the 1951 air photograph",air-photo+invented
 -4533,42.972279,-87.919134,,,house,2,130,1,"stand-in: ground cleared for a freeway, built up on the 1951 air photograph",air-photo+invented
 -4532,42.972362,-87.919153,,,house,2,92,1,"stand-in: ground cleared for a freeway, built up on the 1951 air photograph",air-photo+invented
@@ -146412,7 +146410,6 @@ osm_way,lat,lon,year_built,assessor_class,type,levels,area_m2,confidence,status,
 1305267403,42.120895,-87.781806,,517,store,2,245,0,"dropped: no year, not on the 1938 air photograph",
 1305267404,42.120583,-87.782384,,,industrial,1,1296,0,"dropped: no year, not on the 1938 air photograph",
 1305267405,42.120235,-87.781311,,517,store,1,5202,0,"dropped: no year, not on the 1938 air photograph",
-1305267406,42.119628,-87.780492,,,house,2,164,0,"dropped: no year, not on the 1938 air photograph",
 1305267407,42.119612,-87.781035,,EX,civic,2,489,0,"dropped: no year, not on the 1938 air photograph",
 1305267408,42.118226,-87.780063,2002,597,store,1,1711,0,dropped: built 2002,
 1305267414,42.118180,-87.780623,,,house,2,84,0,"dropped: no year, not on the 1938 air photograph",

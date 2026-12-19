@@ -812,6 +812,18 @@ for b_ in _lm.load(ROOT):
         cx_, cz_, hx_, hz_ = x_ + float(t_.get('offset_east_m', 0) or 0), z_ + float(t_.get('offset_south_m', 0) or 0), float(t_['ew_m']) / 2, float(t_['ns_m']) / 2
         LANDMARKS.append((cx_, cz_, hx_ + 6, hz_ + 6)); _LMB.append((cx_ - hx_ + 0.5, cz_ - hz_ + 0.5, cx_ + hx_ - 0.5, cz_ + hz_ - 0.5))
 _LMB = np.array(_LMB)
+# A landmark's own grounds where the record gives them ("grounds": a box about it, as an air photograph shows its lawns):
+# no other building and no tree stands in them. Applied once all else is placed, so nothing else in the scene moves.
+GROUNDS = []
+for b_ in _lm.load(ROOT):
+    g_ = b_.get('grounds')
+    if not g_: continue
+    x_, z_ = proj(b_['lat'], b_['lon']); x_ += float(g_.get('offset_east_m', 0) or 0); z_ += float(g_.get('offset_south_m', 0) or 0)
+    GROUNDS.append((b_['name'], x_ - float(g_['ew_m']) / 2, z_ - float(g_['ns_m']) / 2, x_ + float(g_['ew_m']) / 2, z_ + float(g_['ns_m']) / 2))
+def in_grounds(q):
+    q = np.asarray(q, float).reshape(-1, 2); m = np.zeros(len(q), bool)
+    for _, x0, z0, x1, z1 in GROUNDS: m |= (q[:, 0] > x0) & (q[:, 0] < x1) & (q[:, 1] > z0) & (q[:, 1] < z1)
+    return m
 def on_landmark(c): return any(abs(c[0] - x_) < hx and abs(c[1] - z_) < hz for x_, z_, hx, hz in LANDMARKS)
 def overlaps_landmark(p):
     p = np.asarray(p, float).reshape(-1, 2); lo_, hi_ = p.min(0), p.max(0)
@@ -1416,6 +1428,13 @@ print('trees left off the 1950 yards and the tracks: %d' % (_n0 - len(trees)))
 if trees:
     _tw = _wet(np.array([[t_[1], t_[2]] for t_ in trees])); trees = [t_ for t_, w_ in zip(trees, _tw) if not w_]
     print('trees left out of the water: %d' % int(_tw.sum()))
+if trees and GROUNDS:
+    _tg = in_grounds(np.array([[t_[1], t_[2]] for t_ in trees])); trees = [t_ for t_, g_ in zip(trees, _tg) if not g_]
+    _bg = in_grounds(np.array([b_[7].mean(0) for b_ in blds])); blds = [b_ for b_, g_ in zip(blds, _bg) if not g_]
+    for i_, r_ in enumerate(rows):
+        if r_[8] and in_grounds(np.array(proj(float(r_[1]), float(r_[2]))))[0]:
+            rows[i_] = r_[:8] + (0, 'dropped: in the grounds of a landmark (on the air photograph its lawns)', r_[10])
+    print('kept off landmarks\' grounds: %d buildings, %d trees' % (int(_bg.sum()), int(_tg.sum())))
 trees.sort()
 
 _stage('schoolyards, trees')

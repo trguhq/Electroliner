@@ -2876,3 +2876,37 @@ structure numbers (docs/north_research.md, B3); OpenStreetMap power lines (ODbL)
 - **Full screen**: F, the help's F, a button on the start menu beside Settings and About, and one on a phone's pad.
   Not offered where the browser has none (Safari on an iPhone): there the page added to the Home Screen opens without
   the browser's bars (`apple-mobile-web-app-capable`).
+
+## The Town of Lake tower and town hall modelled (not yet published)
+
+- **The Town of Lake Water Tower and Municipal Building** (Milwaukee, 4001 South 6th Street, 100 m west of the line; built
+  1938-40 for the Town of Lake under the WPA, engineer William Darby), until now a plain stack of boxes, is modelled
+  (style `deco` in `src/watertower.cpp`) from the Wisconsin Historical Society's record (HI109581) and its photographs
+  (the 1940s to the 2010s), the building's outline on OpenStreetMap (way 663961974) and the 1951 air photograph:
+  - *The tower*: an octagon of poured concrete 19.5 m across the flats round the steel frame of a million-gallon tank,
+    nine storeys to its coping (40 m), a metal dome on a low drum over it (45.6 m to the top). High on each face a tall
+    window of light steel sash, gridded: one in the middle of the front and of the back, a pair on each side, one on each
+    face between; a deep slot over each; fine grooves running up from the slots to the coping and down from the windows;
+    lower down, two rows of windows looking out over the offices' roofs.
+  - *The offices*, on OpenStreetMap's plan, a square 40.5 m each way with a notch in the middle of each side: one-storey
+    wings at the corners, three windows of three lights along each outer face; a two-storey block round the tower's foot
+    between them; and in the notch towards 6th Street, 2.2 m behind the wings' fronts, the entrance pavilion, 12.2 m
+    high: a bay recessed between plain piers with the bronze doors up three steps between cheek walls, a lamp either
+    side, scallops over the doors, a dark panel, a tall window over that, and a slot high up.
+  - The tower stands in the middle of the plan: on the 1951 photograph its top leans north-west of there, as tall
+    things lean away from the camera.
+  - Within the landmarks' near distance the windows and doors are cut through the walls and their glass set back;
+    farther off the panes lie on unbroken walls.
+  - ESTIMATED from the photographs' proportions (no figure was found written down): every height (the walls 40 m, the
+    drum 0.6 m, the dome 5 m, the wings 5.6 m, the middle block 9.5 m, the pavilion 12.2 m) and the windows' sizes.
+    ASSUMED: the faces no photograph shows (the back and the far side as the faces opposite, a side door in each other
+    notch); the concrete's colour, buff as colour photographs of today show it.
+- **Its grounds.** On the 1951 air photograph the town hall stands alone on lawns cut by walks inside a loop drive about
+  90 m across. The scene had houses there: stand-ins read off the same photograph for the ground the freeway took later,
+  and one more from the photo survey, all misreadings of the lawns and the building itself. A landmark's record may now
+  give its grounds (`grounds`: a box about it), and the scene builder keeps other buildings and trees out of them, last of
+  all (`tools/build_scene.py`, `GROUNDS`). Nine stand-ins go, two of them from under the model's own walls (its plan is
+  now OpenStreetMap's, 40.5 m each way, where the old boxes were 30 m deep). Taking houses out of the scene draws its
+  generic trees anew, as any change to its houses does: their shapes, and the trees scattered in the parks.
+- The tower's name board stands at the dome's height (45.6 m; it was at 38 m), and Racine station's board moves 19 m to
+  stand over the station building, where 0.2.42 placed it (the boards had not been made again since).

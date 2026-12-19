@@ -1036,13 +1036,13 @@
   "year": 1938,
   "demolished": null,
   "height_m": 8,
-  "top_m": 38,
+  "top_m": 45.6,
   "storeys": 9,
   "plan": {
    "ew_m": 41,
    "ns_m": 41,
    "shape": "low office base with a broad tower rising from it, domed top",
-   "note": "plan from OSM bbox; the tower is about 19-20 m across on the 1951 air photo. Built 1938-40 as a WPA project (Wisconsin Historical Society: 1938); \"nine-storey unpainted concrete tower with domed top\" holding a one-million-gallon steel tank (search summary of SAH Archipedia). Height in metres NOT FOUND: 38 m ESTIMATED."
+   "note": "plan from the OSM bbox (41 x 41 m): the offices 41 m along the street and 22 m deep, the tower about 19.5 m across its flats on the 1951 air photograph, standing to the back of them. Built 1938-40 (Wisconsin Historical Society: 1938; the marker: completed 1940), engineer William Darby; a nine-storey octagonal tower of exposed poured concrete round the steel frame of a one-million-gallon tank, rising from a two-storey flat-roofed office block. Heights from the photographs' proportions (the tower's walls some twice as tall as it is wide, its dome showing well over the parapet from the street, so springing from a low drum): walls 40 m, drum 0.6 m, dome 5 m; the offices one storey in the wings (5.6 m), two in the middle block (8.4 m), the entrance pavilion 12.2 m; ESTIMATED."
   },
   "description": "Art Deco town hall and water tower in one, of unpainted concrete, built for the Town of Lake (annexed by Milwaukee in 1954): two-storey offices round the foot of a massive tower with a shallow dome. It stands alone on open ground on the west side of 6th Street at Norwich Street, 100 m from the train where the line runs in the 6th Street cut, and was the landmark of the approach to Milwaukee.",
   "side_of_track": "west",
@@ -1052,54 +1052,58 @@
    "https://sah-archipedia.org/buildings/WI-01-MI75",
    "https://wisconsinhistory.org/Records/Property/HI109581",
    "https://www.hmdb.org/m.asp?m=49613",
-   "https://www.openstreetmap.org/way/663961974"
+   "https://www.openstreetmap.org/way/663961974",
+   "https://cdn.wisconsinhistory.org/WHPD-Images/web/133981.jpg",
+   "https://cdn.wisconsinhistory.org/WHPD-Images/web/996938.jpg",
+   "https://cdn.wisconsinhistory.org/WHPD-Images/web/1095033.jpg"
   ],
   "tiers": [
    {
+    "shape": "watertower",
     "from_m": 0,
-    "to_m": 8,
+    "to_m": 45.6,
     "ew_m": 41,
-    "ns_m": 30,
-    "offset_east_m": 0,
-    "offset_south_m": 0,
-    "shape": "box",
-    "note": "office base [height estimated]"
-   },
-   {
-    "from_m": 0,
-    "to_m": 33,
-    "ew_m": 19,
-    "ns_m": 19,
-    "offset_east_m": 0,
-    "offset_south_m": 0,
-    "shape": "octagon",
-    "note": "tower shaft [height estimated]"
-   },
-   {
-    "from_m": 33,
-    "to_m": 38,
-    "ew_m": 19,
-    "ns_m": 19,
-    "offset_east_m": 0,
-    "offset_south_m": 0,
-    "shape": "dome",
-    "note": "domed top [estimated]"
+    "ns_m": 41,
+    "note": "the tower and the town hall together (src/watertower.cpp, style deco)"
    }
   ],
   "colours": {
    "walls": [
-    0.72,
-    0.71,
+    0.8,
+    0.76,
     0.67
    ],
    "crown": [
-    0.72,
-    0.71,
+    0.8,
+    0.76,
     0.67
    ],
-   "note": "Unpainted concrete (SAH Archipedia via search)."
+   "note": "Unpainted poured concrete, buff as the colour photographs show it; the dome the metal of the tank roof, light in the photographs; the steel sash light."
   },
-  "lit_at_night": "Not known."
+  "lit_at_night": "Not known.",
+  "water": {
+   "style": "deco",
+   "tank_d_m": 19.5,
+   "tank_h_m": 40,
+   "roof_h_m": 5.0,
+   "trim": [
+    0.86,
+    0.85,
+    0.8
+   ],
+   "roof_colour": [
+    0.8,
+    0.81,
+    0.82
+   ]
+  },
+  "grounds": {
+   "ew_m": 91,
+   "ns_m": 86,
+   "offset_east_m": 3.6,
+   "offset_south_m": 0,
+   "note": "the town hall's grounds inside its loop drive on the 1951 air photograph (Milwaukee County): lawns cut by walks, no other building; the scene puts none there, nor trees"
+  }
  },
  {
   "rank": 13,

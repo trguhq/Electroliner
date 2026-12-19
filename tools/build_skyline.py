@@ -108,7 +108,7 @@ with open(os.path.join(ROOT, 'src/gen/skyline.cpp'), 'w') as f:
     f.write('extern const SkyDepot SKYLINE_DEPOT[] = {\n' + ''.join('  {%d, %d, %d, %.1ff, {%d, %d, %d}, "%s", %d},\n' % (bi, fr[0], fr[1], v, r[0], r[1], r[2], bd, st) for bi, fr, v, r, bd, st in deps)
             + ('' if deps else '  {-1, 0, 0, 0, {0, 0, 0}, "", 0},\n') + '};\nextern const int NSKYLINE_DEPOT = %d;\n' % len(deps))
     # a water tower's particulars ("water" in its record); its name faces the nearest point of the line
-    STYLE = {'elevated': 0, 'standpipe': 1, 'octagon': 2, 'steel_standpipe': 3, 'campanile': 4}; BOTTOM = {'hemispherical': 0, 'ellipsoidal': 1}; ROOF = {'cone': 0, 'parapet': 1}
+    STYLE = {'elevated': 0, 'standpipe': 1, 'octagon': 2, 'steel_standpipe': 3, 'campanile': 4, 'deco': 5}; BOTTOM = {'hemispherical': 0, 'ellipsoidal': 1}; ROOF = {'cone': 0, 'parapet': 1}
     FACING = {'east': 0.0, 'south': math.pi / 2, 'west': math.pi, 'north': -math.pi / 2}
     wts = []
     for bi, b in enumerate(data):

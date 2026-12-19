@@ -53,7 +53,7 @@ void terminal_model(MeshBuilder& mb, const SkyTier& t, V3 c, bool close, double 
 // lettering on a steel tank, the stone dressings on a masonry one), its roof's colour; the name painted on it, and the
 // bearing its front faces (x east, z south: towards the line, or the door's side); its ground's surveyed height above
 // the sea, for one standing off the mapped ground (0: the map's)
-enum { WT_ELEVATED, WT_STANDPIPE, WT_OCTAGON, WT_STEELPIPE, WT_CAMPANILE };
+enum { WT_ELEVATED, WT_STANDPIPE, WT_OCTAGON, WT_STEELPIPE, WT_CAMPANILE, WT_DECO };
 enum { WT_BOTTOM_HEMI, WT_BOTTOM_ELLIPSE };
 enum { WT_ROOF_CONE, WT_ROOF_PARAPET };
 struct SkyWater { int building, style, legs, bottom, roof, lamp; float tankD, tankH, roofH, batter, front, ground; u8 colour[3], trim[3], roofCol[3]; const char* text; };

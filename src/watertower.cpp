@@ -10,7 +10,8 @@
 //    a stone belt course, a top stage with an arcade of three small arches to a face, a stone cornice and coping, the door
 //    under a stone pediment with a bronze tablet over it (a photograph of 2012; the plan from OpenStreetMap);
 //  - a steel standpipe: a broad riveted drum standing on the ground under a low cone, a handrail round the roof's edge;
-//  - a campanile (Fort Sheridan, 1889-91, Holabird & Roche).
+//  - a campanile (Fort Sheridan, 1889-91, Holabird & Roche);
+//  - an Art Deco tower of poured concrete rising from a town hall (the Town of Lake, Milwaukee, 1938-40).
 // The sizes are the records' (data/water_towers.json); the details here are the types'.
 #include "skyline.h"
 #include "lettering.h"
@@ -502,6 +503,252 @@ void campanile(MeshBuilder& mb, const SkyTier& t, const SkyWater& w, V3 c, bool 
 }
 }
 
+// ---- an Art Deco tower over a town hall (the Town of Lake, Milwaukee, 1938-40) ----
+// An octagonal shaft of unpainted poured concrete round the steel frame of a million-gallon tank, nine storeys to a
+// shallow metal dome. High on every face a tall window of steel sash, gridded (one in the middle of the front and back,
+// a pair on each side, one on each face between), a deep horizontal slot over it, fine grooves running up from it to the
+// coping and down from it towards the foot; lower down, a storey or two of windows looking out over the offices' roofs.
+// The town's offices round its foot: a two-storey block in the middle, one-storey wings beside it along the street, and
+// before it all an entrance pavilion rising higher, its door under a tall window. (The Wisconsin Historical Society's
+// record HI109581 and its photographs of the 1940s to the 2010s; the sizes from their proportions, the plan from
+// OpenStreetMap and the 1951 air photograph.)
+namespace {
+struct Hole { double u0, u1, y0, y1; };
+// a wall in a plane, at(u, y) its point u along it and y up, from ua to ub and ya to yb, with holes left in it (holes do
+// not overlap one another), facing n
+template <class At> void holed_wall(MeshBuilder& mb, At at, double ua, double ub, double ya, double yb, const Hole* h, int nh, Col col, V3 n) {
+    double ys[64]; int m = 0;
+    ys[m++] = ya; ys[m++] = yb;
+    for (int i = 0; i < nh && m < 62; i++) {
+        if (h[i].y0 > ya && h[i].y0 < yb) ys[m++] = h[i].y0;
+        if (h[i].y1 > ya && h[i].y1 < yb) ys[m++] = h[i].y1;
+    }
+    for (int i = 1; i < m; i++) for (int j = i; j > 0 && ys[j] < ys[j - 1]; j--) { double t = ys[j]; ys[j] = ys[j - 1]; ys[j - 1] = t; }
+    for (int i = 0; i + 1 < m; i++) {
+        const double y0 = ys[i], y1 = ys[i + 1], ym = (y0 + y1) / 2;
+        if (y1 - y0 < 1e-6) continue;
+        double iv[32][2]; int k = 0;
+        for (int j = 0; j < nh && k < 32; j++) if (h[j].y0 <= ym && h[j].y1 >= ym) { iv[k][0] = h[j].u0; iv[k][1] = h[j].u1; k++; }
+        for (int a = 1; a < k; a++) for (int b = a; b > 0 && iv[b][0] < iv[b - 1][0]; b--) {
+            double t0 = iv[b][0], t1 = iv[b][1]; iv[b][0] = iv[b - 1][0]; iv[b][1] = iv[b - 1][1]; iv[b - 1][0] = t0; iv[b - 1][1] = t1;
+        }
+        double u = ua;
+        for (int j = 0; j < k; j++) {
+            if (iv[j][0] > u + 1e-6) face(mb, at(u, y0), at(iv[j][0], y0), at(iv[j][0], y1), at(u, y1), col, n);
+            u = m_max(u, iv[j][1]);
+        }
+        if (ub > u + 1e-6) face(mb, at(u, y0), at(ub, y0), at(ub, y1), at(u, y1), col, n);
+    }
+}
+// a window in such a hole, its glass sunk `in` behind the wall's face: the reveals round it, the glass, and the sash's
+// bars (nc lights across, nr up); far off (close false) only the glass, laid on the unbroken wall
+template <class At> void sunk_window(MeshBuilder& mb, At at, V3 n, V3 along, const Hole& w, double in, int nc, int nr, Col glass, Col wall, Col bar, bool close, double b = 0.045) {
+    if (!close) { face(mb, at(w.u0, w.y0) + n * 0.03, at(w.u1, w.y0) + n * 0.03, at(w.u1, w.y1) + n * 0.03, at(w.u0, w.y1) + n * 0.03, glass, n); return; }
+    auto Q = [&](double u, double y, double d) { return at(u, y) - n * d; };
+    face(mb, Q(w.u0, w.y0, in), Q(w.u1, w.y0, in), Q(w.u1, w.y1, in), Q(w.u0, w.y1, in), glass, n);
+    face(mb, Q(w.u0, w.y0, 0), Q(w.u0, w.y1, 0), Q(w.u0, w.y1, in), Q(w.u0, w.y0, in), scale(wall, 0.8), along);
+    face(mb, Q(w.u1, w.y0, 0), Q(w.u1, w.y1, 0), Q(w.u1, w.y1, in), Q(w.u1, w.y0, in), scale(wall, 0.8), along * -1.0);
+    face(mb, Q(w.u0, w.y1, 0), Q(w.u1, w.y1, 0), Q(w.u1, w.y1, in), Q(w.u0, w.y1, in), scale(wall, 0.62), UP * -1.0);
+    face(mb, Q(w.u0, w.y0, 0), Q(w.u1, w.y0, 0), Q(w.u1, w.y0, in), Q(w.u0, w.y0, in), scale(wall, 1.03), UP);
+    const double d = in - 0.02;
+    face(mb, Q(w.u0, w.y0, d), Q(w.u0 + b, w.y0, d), Q(w.u0 + b, w.y1, d), Q(w.u0, w.y1, d), bar, n);          // the frame round it
+    face(mb, Q(w.u1 - b, w.y0, d), Q(w.u1, w.y0, d), Q(w.u1, w.y1, d), Q(w.u1 - b, w.y1, d), bar, n);
+    face(mb, Q(w.u0, w.y0, d), Q(w.u1, w.y0, d), Q(w.u1, w.y0 + b, d), Q(w.u0, w.y0 + b, d), bar, n);
+    face(mb, Q(w.u0, w.y1 - b, d), Q(w.u1, w.y1 - b, d), Q(w.u1, w.y1, d), Q(w.u0, w.y1, d), bar, n);
+    for (int i = 1; i < nc; i++) {
+        const double x = w.u0 + (w.u1 - w.u0) * i / nc;
+        face(mb, Q(x - b, w.y0, d), Q(x + b, w.y0, d), Q(x + b, w.y1, d), Q(x - b, w.y1, d), bar, n);
+    }
+    for (int j = 1; j < nr; j++) {
+        const double y = w.y0 + (w.y1 - w.y0) * j / nr;
+        face(mb, Q(w.u0, y - b, d), Q(w.u1, y - b, d), Q(w.u1, y + b, d), Q(w.u0, y + b, d), bar, n);
+    }
+}
+// a box from s0 to s1 deep and u0 to u1 along, fy to h high, in the frame P(s, u, y): its four walls and its roof
+template <class Pf> void box(MeshBuilder& mb, Pf P, V3 F, V3 T, double s0, double s1, double u0, double u1, double fy, double h, Col col) {
+    face(mb, P(s1, u0, fy), P(s1, u1, fy), P(s1, u1, h), P(s1, u0, h), col, F);
+    face(mb, P(s0, u0, fy), P(s0, u1, fy), P(s0, u1, h), P(s0, u0, h), scale(col, 0.95), F * -1.0);
+    face(mb, P(s0, u0, fy), P(s1, u0, fy), P(s1, u0, h), P(s0, u0, h), scale(col, 0.97), T * -1.0);
+    face(mb, P(s0, u1, fy), P(s1, u1, fy), P(s1, u1, h), P(s0, u1, h), scale(col, 0.97), T);
+    face(mb, P(s0, u0, h), P(s1, u0, h), P(s1, u1, h), P(s0, u1, h), scale(col, 0.6), UP);
+}
+// a coping round a flat roof's edge: a band a little proud of the walls, from h - 0.35 to h + 0.1
+template <class Pf> void coping(MeshBuilder& mb, Pf P, V3 F, V3 T, double s0, double s1, double u0, double u1, double h, Col col) {
+    const double e = 0.1, y0 = h - 0.35, y1 = h + 0.1;
+    face(mb, P(s1 + e, u0 - e, y0), P(s1 + e, u1 + e, y0), P(s1 + e, u1 + e, y1), P(s1 + e, u0 - e, y1), scale(col, 1.03), F);
+    face(mb, P(s0 - e, u0 - e, y0), P(s0 - e, u1 + e, y0), P(s0 - e, u1 + e, y1), P(s0 - e, u0 - e, y1), col, F * -1.0);
+    face(mb, P(s0 - e, u0 - e, y0), P(s1 + e, u0 - e, y0), P(s1 + e, u0 - e, y1), P(s0 - e, u0 - e, y1), col, T * -1.0);
+    face(mb, P(s0 - e, u1 + e, y0), P(s1 + e, u1 + e, y0), P(s1 + e, u1 + e, y1), P(s0 - e, u1 + e, y1), col, T);
+    face(mb, P(s0 - e, u0 - e, y1), P(s1 + e, u0 - e, y1), P(s1 + e, u1 + e, y1), P(s0 - e, u1 + e, y1), scale(col, 0.9), UP);
+    face(mb, P(s0 - e, u0 - e, y0), P(s1 + e, u0 - e, y0), P(s1 + e, u1 + e, y0), P(s0 - e, u1 + e, y0), scale(col, 0.6), UP * -1.0);
+}
+}
+void deco_tower(MeshBuilder& mb, const SkyTier& t, const SkyWater& w, V3 c, bool close, double fy) {
+    const double H = w.tankH > 0 ? w.tankH : t.y1 - 3.5, A = w.tankD / 2, rise = w.roofH > 0 ? w.roofH : 3.5;
+    const Col wall = C3(w.colour), frame = C3(w.trim), dome = C3(w.roofCol), glass = rgb(0.13, 0.16, 0.20), groove = scale(C3(w.colour), 0.84);
+    const V3 F{m_cos(w.front), 0, m_sin(w.front)}, T{m_sin(w.front), 0, -m_cos(w.front)};
+    const V3 ct = c;                                             // the tower in the middle of the offices
+    const Oct o{ct, w.front, 0, H, A, A};
+    const double hf = o.half(0);
+    // the shaft's windows, face by face (k 0 the front, 4 the back, 2 and 6 the sides, odd k the faces between)
+    const double yg0 = 0.66 * H, yg1 = yg0 + 5.6, ysl = yg1 + 2.8;          // the tall windows, and the slot over them
+    const double lo[2][2] = {{10.0, 11.3}, {13.1, 14.5}};                    // the two lower rows
+    for (int k = 0; k < 8; k++) {
+        Hole h[8]; int nc[8], nr[8], n = 0;
+        double gu[2]; int ng = 0;                                            // the tall windows' middles
+        if (k & 1) {
+            h[n] = Hole{-1.2, 1.2, yg0 - 0.3, yg1 + 0.3}; nc[n] = 2; nr[n] = 4; n++; gu[ng++] = 0;
+            for (int r = 0; r < 2; r++) { h[n] = Hole{-0.7, 0.7, lo[r][0], lo[r][1]}; nc[n] = 2; nr[n] = 1; n++; }
+        } else if (k == 2 || k == 6) {
+            for (int s = -1; s <= 1; s += 2) {
+                h[n] = Hole{s * 2.0 - 1.1, s * 2.0 + 1.1, yg0, yg1}; nc[n] = 2; nr[n] = 3; n++; gu[ng++] = s * 2.0;
+                for (int r = 0; r < 2; r++) { h[n] = Hole{s * 2.0 - 1.1, s * 2.0 + 1.1, lo[r][0], lo[r][1]}; nc[n] = 3; nr[n] = 1; n++; }
+            }
+        } else {
+            h[n] = Hole{-1.5, 1.5, yg0, yg1}; nc[n] = 2; nr[n] = 3; n++; gu[ng++] = 0;
+            for (int r = 0; r < 2; r++) { h[n] = Hole{-1.45, 1.45, lo[r][0], lo[r][1]}; nc[n] = 3; nr[n] = 1; n++; }
+        }
+        auto at = [&](double u, double y) { return o.P(k, u, y); };
+        const Col wk = scale(wall, 0.97 + 0.03 * (k & 1));
+        if (close) holed_wall(mb, at, -hf, hf, fy, H, h, n, wk, o.N(k));
+        else face(mb, at(-hf, fy), at(hf, fy), at(hf, H), at(-hf, H), wk, o.N(k));
+        for (int i = 0; i < n; i++) sunk_window(mb, at, o.N(k), o.T(k), h[i], 0.3, nc[i], nr[i], glass, wk, frame, close, 0.1);
+        // the slot over each tall window, and (close to) the grooves: up from the slot to the coping, down from the window
+        // towards the lower rows, and one near each corner from the offices' roof to the coping
+        for (int g = 0; g < ng; g++) {
+            const double hw = (k & 1) ? 1.5 : (k == 2 || k == 6) ? 1.4 : 1.8, u = gu[g];
+            face(mb, o.P(k, u - hw, ysl, -0.03), o.P(k, u + hw, ysl, -0.03), o.P(k, u + hw, ysl + 0.38, -0.03), o.P(k, u - hw, ysl + 0.38, -0.03), scale(glass, 1.3), o.N(k));
+            if (!close) continue;
+            face(mb, o.P(k, u - 0.07, ysl + 0.9, -0.03), o.P(k, u + 0.07, ysl + 0.9, -0.03), o.P(k, u + 0.07, H - 0.9, -0.03), o.P(k, u - 0.07, H - 0.9, -0.03), groove, o.N(k));
+            face(mb, o.P(k, u - 0.07, 15.3, -0.03), o.P(k, u + 0.07, 15.3, -0.03), o.P(k, u + 0.07, yg0 - 0.9, -0.03), o.P(k, u - 0.07, yg0 - 0.9, -0.03), groove, o.N(k));
+        }
+        if (close) for (int s = -1; s <= 1; s += 2) {
+            const double u = s * (hf - 0.5);
+            face(mb, o.P(k, u - 0.08, 9.9, -0.03), o.P(k, u + 0.08, 9.9, -0.03), o.P(k, u + 0.08, H - 0.9, -0.03), o.P(k, u - 0.08, H - 0.9, -0.03), groove, o.N(k));
+        }
+    }
+    // the coping, a little proud, the roof inside it, and the dome: a shallow cap of a sphere, the metal of the tank's roof
+    oct_ring(mb, o, H - 0.55, H, 0.12, scale(wall, 1.03));
+    oct_flat(mb, o, H - 0.55, A, A + 0.12, false, scale(wall, 0.7));
+    oct_flat(mb, o, H, A * 0.93, A + 0.12, true, scale(wall, 0.92));
+    {
+        // the dome springs from a low drum a little inside the coping (it shows over the parapet from the street)
+        const double Rd = A * 0.88, Hd = H + 0.6, Rs = (Rd * Rd + rise * rise) / (2 * rise), y0 = Hd + rise - Rs;
+        const int n = close ? 8 : 3, S = close ? 32 : 12;
+        auto hy = [&](double r) { return y0 + m_sqrt(m_max(0.0, Rs * Rs - r * r)); };     // the cap's height at radius r
+        band(mb, ct, A * 0.93, H, Rd + 0.15, H, S, scale(wall, 0.8));
+        band(mb, ct, Rd + 0.15, H - 0.2, Rd + 0.15, Hd, S, scale(wall, 0.95));
+        band(mb, ct, Rd + 0.15, Hd, Rd, Hd, S, scale(wall, 0.9));
+        for (int j = 0; j < n; j++) {
+            const double r0 = Rd * (1 - (double)j / n), r1 = Rd * (1 - (double)(j + 1) / n);
+            band(mb, ct, r0, hy(r0), r1, hy(r1), S, dome);
+        }
+    }
+    // the offices, in the frame P(s, u, y): s east, out to 6th Street, u north along it. As OpenStreetMap draws the
+    // building, a square 40.5 m each way with a notch in the middle of each side: a one-storey wing at each corner, a
+    // two-storey block round the tower's foot between them (its walls the notches' backs), and in the notch on the street
+    // side the entrance pavilion, higher, set back 2.2 m from the wings' fronts
+    auto P = [&](double s, double u, double y) { return c + F * s + T * u + V3{0, y, 0}; };
+    const double WI = 5.2, WO = 20.2, HW = 5.6;                  // the wings' inner and outer edges, their height
+    const double BW = -12.8, BE = 10.7, BU = 12.75, HC = 9.5;    // the middle block: its west and east walls, its sides
+    const double PF = 18.0, PU = 5.25, HP = 12.2;                // the pavilion: its front, its half width, its height
+    const double y1a = 1.25, y1b = 3.25, y2a = 6.2, y2b = 7.8;   // the windows of the ground floor and of the upper one
+    // a wall facing n (F or T, either way), with windows of three lights (or a door, when a hole starts at the ground)
+    auto wall_at = [&](bool alongU, double fixed, double sgn, double a0, double a1, double h, const Hole* hs, int nh, Col col) {
+        const V3 n = (alongU ? F : T) * sgn, along = alongU ? T : F;
+        auto at = [&](double a, double y) { return alongU ? P(fixed, a, y) : P(a, fixed, y); };
+        if (close) holed_wall(mb, at, a0, a1, fy, h, hs, nh, col, n); else face(mb, at(a0, fy), at(a1, fy), at(a1, h), at(a0, h), col, n);
+        for (int i = 0; i < nh; i++) {
+            if (hs[i].y0 < 0.6) sunk_window(mb, at, n, along, hs[i], 0.35, 2, 1, rgb(0.22, 0.18, 0.13), col, scale(frame, 0.7), close, 0.05);
+            else sunk_window(mb, at, n, along, hs[i], 0.22, 3, 2, glass, col, frame, close, 0.05);
+        }
+    };
+    auto roof = [&](double s0, double s1, double u0, double u1, double h) {
+        face(mb, P(s0, u0, h), P(s1, u0, h), P(s1, u1, h), P(s0, u1, h), scale(wall, 0.6), UP);
+        if (close) coping(mb, P, F, T, s0, s1, u0, u1, h, wall);
+    };
+    // the wings: three windows along each outer face, one looking into each notch beside it
+    for (int ss = -1; ss <= 1; ss += 2) for (int su = -1; su <= 1; su += 2) {
+        const double s0 = ss < 0 ? -WO : WI, s1 = ss < 0 ? -WI : WO, u0 = su < 0 ? -WO : WI, u1 = su < 0 ? -WI : WO;
+        Hole hu[3], hs[3];
+        for (int j = 0; j < 3; j++) {
+            const double a = WI + 2.6 + 4.6 * j;
+            hu[j] = Hole{su * a - 1.1, su * a + 1.1, y1a, y1b}; hs[j] = Hole{ss * a - 1.1, ss * a + 1.1, y1a, y1b};
+        }
+        wall_at(true, ss * WO, ss, u0, u1, HW, hu, 3, ss > 0 ? wall : scale(wall, 0.95));          // the outer end, east or west
+        wall_at(false, su * WO, su, s0, s1, HW, hs, 3, scale(wall, 0.97));                          // the outer side, north or south
+        const Hole nu{su * 16.5 - 1.1, su * 16.5 + 1.1, y1a, y1b}, ns{ss * 16.5 - 1.1, ss * 16.5 + 1.1, y1a, y1b};
+        wall_at(true, ss * WI, -ss, u0, u1, HW, &nu, 1, scale(wall, 0.95));                         // into the north or south notch
+        if (ss < 0) wall_at(false, su * WI, -su, s0, s1, HW, &ns, 1, scale(wall, 0.97));             // into the west notch
+        else wall_at(false, su * WI, -su, s0, s1, HW, nullptr, 0, scale(wall, 0.97));                // beside the pavilion
+        roof(s0, s1, u0, u1, HW);
+    }
+    // the middle block: its upper storey over the wings' roofs, both storeys and a side door where it backs a notch
+    {
+        Hole he[2] = {{-9.0 - 1.1, -9.0 + 1.1, y2a, y2b}, {9.0 - 1.1, 9.0 + 1.1, y2a, y2b}};
+        wall_at(true, BE, 1, -BU, BU, HC, he, 2, wall);
+        Hole hw[7] = {{-9.0 - 1.1, -9.0 + 1.1, y2a, y2b}, {9.0 - 1.1, 9.0 + 1.1, y2a, y2b}, {-3.0 - 1.1, -3.0 + 1.1, y2a, y2b}, {3.0 - 1.1, 3.0 + 1.1, y2a, y2b},
+                      {-3.0 - 1.1, -3.0 + 1.1, y1a, y1b}, {3.0 - 1.1, 3.0 + 1.1, y1a, y1b}, {-0.8, 0.8, 0.0, 2.5}};
+        wall_at(true, BW, -1, -BU, BU, HC, hw, 7, scale(wall, 0.95));
+        for (int su = -1; su <= 1; su += 2) {
+            Hole hn[7] = {{-9.0 - 1.1, -9.0 + 1.1, y2a, y2b}, {9.0 - 1.1, 9.0 + 1.1, y2a, y2b}, {-3.0 - 1.1, -3.0 + 1.1, y2a, y2b}, {3.0 - 1.1, 3.0 + 1.1, y2a, y2b},
+                          {-3.0 - 1.1, -3.0 + 1.1, y1a, y1b}, {3.0 - 1.1, 3.0 + 1.1, y1a, y1b}, {-0.8, 0.8, 0.0, 2.5}};
+            wall_at(false, su * BU, su, BW, BE, HC, hn, 7, scale(wall, 0.97));
+        }
+        roof(BW, BE, -BU, BU, HC);
+    }
+    // the entrance pavilion: a bay recessed between plain piers holding the doors, a dark panel over them and a tall
+    // window above, a slot high up; its outer parts a step behind its middle; three steps up to the doors
+    {
+        const double PM = 3.4, PB = 1.65, rec = 0.5;            // the middle's half width, the bay's, the bay's depth
+        const Hole bay{-PB, PB, fy, 7.6}, slot{-0.18, 0.18, 9.3, 10.9};
+        const Hole mid[2] = {bay, slot};
+        auto atF = [&](double u, double y) { return P(PF, u, y); };
+        if (close) holed_wall(mb, atF, -PM, PM, fy, HP, mid, 2, wall, F); else face(mb, atF(-PM, fy), atF(PM, fy), atF(PM, HP), atF(-PM, HP), wall, F);
+        sunk_window(mb, atF, F, T, slot, 0.3, 1, 1, glass, wall, frame, close);
+        for (int sg = -1; sg <= 1; sg += 2) {
+            const double u0 = sg < 0 ? -PU : PM, u1 = sg < 0 ? -PM : PU;
+            face(mb, P(PF - 0.3, u0, fy), P(PF - 0.3, u1, fy), P(PF - 0.3, u1, HP), P(PF - 0.3, u0, HP), scale(wall, 0.97), F);
+            face(mb, P(PF - 0.3, sg * PM, fy), P(PF, sg * PM, fy), P(PF, sg * PM, HP), P(PF - 0.3, sg * PM, HP), scale(wall, 0.85), T * (double)sg);
+            face(mb, P(BE, sg * PU, fy), P(PF - 0.3, sg * PU, fy), P(PF - 0.3, sg * PU, HP), P(BE, sg * PU, HP), scale(wall, 0.93), T * (double)sg);
+        }
+        roof(BE, PF, -PU, PU, HP);
+        if (!close) {
+            face(mb, P(PF + 0.03, -1.0, 0.5), P(PF + 0.03, 1.0, 0.5), P(PF + 0.03, 1.0, 7.2), P(PF + 0.03, -1.0, 7.2), glass, F);
+        } else {
+            // the bay: its back wall with the doors, the panel and the window; its sides and its head
+            const double sb = PF - rec;
+            auto atB = [&](double u, double y) { return P(sb, u, y); };
+            const Hole door{-1.0, 1.0, 0.5, 2.5}, panel{-1.0, 1.0, 2.7, 4.1}, tall{-1.0, 1.0, 5.0, 7.2};
+            const Hole bh[3] = {door, panel, tall};
+            holed_wall(mb, atB, -PB, PB, fy, 7.6, bh, 3, scale(wall, 0.92), F);
+            sunk_window(mb, atB, F, T, door, 0.15, 2, 1, rgb(0.24, 0.20, 0.14), scale(wall, 0.92), scale(frame, 0.75), close, 0.06);
+            sunk_window(mb, atB, F, T, panel, 0.1, 1, 1, rgb(0.17, 0.16, 0.15), scale(wall, 0.92), frame, close, 0.05);
+            sunk_window(mb, atB, F, T, tall, 0.15, 3, 2, glass, scale(wall, 0.92), frame, close, 0.07);
+            for (int sg = -1; sg <= 1; sg += 2)
+                face(mb, P(sb, sg * PB, fy), P(PF, sg * PB, fy), P(PF, sg * PB, 7.6), P(sb, sg * PB, 7.6), scale(wall, 0.8), T * (double)-sg);
+            face(mb, P(sb, -PB, 7.6), P(PF, -PB, 7.6), P(PF, PB, 7.6), P(sb, PB, 7.6), scale(wall, 0.62), UP * -1.0);
+            face(mb, P(sb, -PB, 0.5), P(PF, -PB, 0.5), P(PF, PB, 0.5), P(sb, PB, 0.5), scale(wall, 0.9), UP);       // its floor, the top step's level
+            for (int i = 0; i < 5; i++) {                                                                     // scallops over the doors
+                const double u = -1.0 + 0.4 * i + 0.2, r = 0.19, y = 2.52;
+                for (int q = 0; q < 6; q++) {
+                    const double a0 = PI * q / 6, a1 = PI * (q + 1) / 6;
+                    tri(mb, P(sb + 0.03, u, y), P(sb + 0.03, u + r * m_cos(a0), y + r * m_sin(a0)), P(sb + 0.03, u + r * m_cos(a1), y + r * m_sin(a1)), scale(wall, 1.07), F);
+                }
+            }
+            for (int i = 0; i < 3; i++) {                                                                     // the steps
+                const double s1 = PF + 0.38 * (3 - i), y = 0.5 * (i + 1) / 3;
+                box(mb, P, F, T, PF - 0.1, s1, -1.9, 1.9, fy, y, scale(wall, 0.88 + 0.03 * i));
+            }
+            for (int sg = -1; sg <= 1; sg += 2) {                                                             // their cheek walls, and lamps
+                box(mb, P, F, T, PF - 0.1, PF + 1.3, sg < 0 ? -2.3 : 1.9, sg < 0 ? -1.9 : 2.3, fy, 1.0, scale(wall, 0.96));
+                box(mb, P, F, T, PF, PF + 0.22, sg * 2.2 - 0.13, sg * 2.2 + 0.13, 2.1, 2.55, rgb(0.20, 0.19, 0.17));
+                face(mb, P(PF + 0.23, sg * 2.2 - 0.09, 2.17), P(PF + 0.23, sg * 2.2 + 0.09, 2.17), P(PF + 0.23, sg * 2.2 + 0.09, 2.48), P(PF + 0.23, sg * 2.2 - 0.09, 2.48), rgb(0.86, 0.83, 0.70), F);
+            }
+        }
+    }
+}
+
 void watertower_model(MeshBuilder& mb, const SkyTier& t, const SkyWater& w, V3 c, bool close, double foot) {
     const double fy = -m_max(foot, 0.3);
     switch (w.style) {
@@ -509,6 +756,7 @@ void watertower_model(MeshBuilder& mb, const SkyTier& t, const SkyWater& w, V3 c
         case WT_OCTAGON: octagon_tower(mb, t, w, c, close, fy); break;
         case WT_STEELPIPE: steel_standpipe(mb, t, w, c, close, fy); break;
         case WT_CAMPANILE: campanile(mb, t, w, c, close, fy); break;
+        case WT_DECO: deco_tower(mb, t, w, c, close, fy); break;
         default: elevated_tank(mb, t, w, c, close, fy); break;
     }
 }
