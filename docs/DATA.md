@@ -2839,6 +2839,10 @@ structure numbers (docs/north_research.md, B3); OpenStreetMap power lines (ODbL)
     timpani for the orchestral pieces.
   - `tools/render_sound.js` renders what the synthesizer makes of a church at a given game time, ahead of real time,
     to a WAV file (for checking by ear).
+- **Two midnights**: after the twelve strokes that begin Christmas Day, every landmark church plays Joy to the World
+  (the organ's introduction and three verses), and after those that end the night nearest the winter solstice (the
+  night of December 21 in 1950, worked out each year from the sun's place), the Dance of the Sugar Plum Fairy; one
+  piece, and then nothing more that night. `src/sound.cpp` says which night it is (`midnight_piece`).
 - **3D sound**: every sound is now heard from its direction around the camera. The simulator gives each source the
   way to it in the camera's frame (right, up, behind), and the page places it with a Web Audio PannerNode. On a
   computer the panner uses HRTF, a head's own filtering, so that a sound ahead, behind, above or below can be told apart

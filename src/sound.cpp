@@ -44,6 +44,16 @@ static void bearing(V3 p, V3 ear, V3 right, V3 up, V3 back, double out[3]) {
     w = w * (1.0 / d); out[0] = m_clamp(dot(w, right), -1.0, 1.0); out[1] = m_clamp(dot(w, up), -1.0, 1.0); out[2] = m_clamp(dot(w, back), -1.0, 1.0);
 }
 
+// The midnight pieces: every landmark church plays Joy to the World after the twelve strokes that begin Christmas Day,
+// and the Dance of the Sugar Plum Fairy after those that end the night nearest the winter solstice (1 and 2; 0 none).
+static int midnight_piece(const Sim& S, bool leap) {
+    if (S.clock >= 3600) return 0;
+    if (S.dayOfYear == 359 + (leap ? 1 : 0)) return 1;
+    static int year = -1, day = 0;
+    if (year != S.year) { year = S.year; day = ghost_season_day(S.year, 3) + 1; }
+    return S.dayOfYear == day ? 2 : 0;
+}
+
 void sound_update(Sim& S, V3 ear, V3 right, V3 up, double dt) {
     const RouteData& rd = *S.world.route; const SceneData& sc = *S.world.scene; const Train& t = S.train;
     float* o = S.snd; stamp++;
@@ -112,10 +122,11 @@ void sound_update(Sim& S, V3 ear, V3 right, V3 up, double dt) {
     }
     // the landmark churches, as far as their bells carry (web/music.js rings them, and in December plays their music)
     const bool leap = (S.year % 4 == 0 && S.year % 100 != 0) || S.year % 400 == 0, december = S.dayOfYear >= 335 + (leap ? 1 : 0);
+    const int midnight = midnight_piece(S, leap);
     for (int k = 0; k < NSKYLINE_CHURCH; k++) {
         const SkyChurch& c = SKYLINE_CHURCH[k]; V3 p = skyline_position(c.building);
         p.y = world_ground(rd, p.x, p.z) + c.belfry;
-        add(5000 + k, SND_CHURCH, p, 3000, S.clock, (december ? 1 : 0) | (c.size << 1) | (S.dayOfYear << 6));
+        add(5000 + k, SND_CHURCH, p, 3000, S.clock, (december ? 1 : 0) | (c.size << 1) | (S.dayOfYear << 6) | (midnight << 15));
     }
     int m = 0;
     for (; m < SND_MAX && m < n; m++) {

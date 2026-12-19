@@ -5,7 +5,8 @@
 // <way>, where the church is heard from: a number, -1 left .. 1 right (ahead of the listener); az:<degrees>[:<elevation>],
 // 0 ahead, 90 right, 180 behind, -90 left; or turn:<degrees a second>, the view turning so that the church goes round the
 // listener from ahead to the right. PANNING=HRTF, equalpower or stereo (left and right only, as before 3D sound) to choose
-// how sounds are placed; by default as on a computer (HRTF).
+// how sounds are placed; by default as on a computer (HRTF). MIDNIGHT=1 (Christmas) or 2 (the winter solstice): the piece the
+// churches play after midnight's twelve strokes on those nights.
 const { chromium } = require('playwright');
 const fs = require('fs');
 (async () => {
@@ -15,7 +16,8 @@ const fs = require('fs');
   await p.goto(base + 'version.txt');
   for (const f of ['music_hymns.js', 'music_orch.js', 'music.js', 'sound.js']) { try { await p.addScriptTag({ url: base + f }); } catch (e) { if (f !== 'music_orch.js') throw e; } }
   const [hh, mm, ss] = hms.split(':').map(Number);
-  const res = await p.evaluate(async ({ k, dist, way, doy, clock0, secs, title, verses, panning }) => {
+  const res = await p.evaluate(async ({ k, dist, way, doy, clock0, secs, title, verses, panning, midnight }) => {
+    window.__midnight = midnight;
     const sr = 44100, ctx = new OfflineAudioContext(2, Math.ceil(sr * secs), sr);
     if (title) window.ElMusic.force = { title, verses: verses ? +verses : 0 };
     if (panning) window.ElSound.panning = panning;
@@ -33,7 +35,7 @@ const fs = require('fs');
     };
     const aim = (t) => { const [x, y, z] = dirAt(t); h[q + 3] = x; h[q + 7] = y; h[q + 8] = z; };
     h[0] = 1; const q = HEAD; h[q] = 5000 + k; h[q + 1] = 4; h[q + 2] = dist; h[q + 4] = 1; aim(0);
-    const size = window.__size !== undefined ? window.__size : 16; h[q + 6] = 1 | (size << 1) | (doy << 6);
+    const size = window.__size !== undefined ? window.__size : 16; h[q + 6] = 1 | (size << 1) | (doy << 6) | ((window.__midnight || 0) << 15);
     const dt = 1 / 30, n = Math.floor(secs / dt);
     for (let i = 1; i < n; i++) {
       const t = i * dt;
@@ -52,7 +54,7 @@ const fs = require('fs');
     for (let i = 0; i < len; i++) { dv.setInt16(44 + i * 4, Math.max(-1, Math.min(1, L[i])) * 32767, true); dv.setInt16(46 + i * 4, Math.max(-1, Math.min(1, R[i])) * 32767, true); }
     let bin = ''; const CH = 0x8000; for (let i = 0; i < bytes.length; i += CH) bin += String.fromCharCode.apply(null, bytes.subarray(i, i + CH));
     return { wav: btoa(bin), peak, rms };
-  }, { k: +k, dist: +dist, way: String(way), doy: +doy, clock0: hh * 3600 + mm * 60 + ss, secs: +secs, title: title || '', verses: verses || '', panning: process.env.PANNING || '' });
+  }, { k: +k, dist: +dist, way: String(way), doy: +doy, clock0: hh * 3600 + mm * 60 + ss, secs: +secs, title: title || '', verses: verses || '', panning: process.env.PANNING || '', midnight: +(process.env.MIDNIGHT || 0) });
   fs.writeFileSync(out, Buffer.from(res.wav, 'base64'));
   console.log('peak', res.peak.toFixed(3), '| loudness each second:', res.rms.map((x) => x.toFixed(3)).join(' '));
   await b.close();

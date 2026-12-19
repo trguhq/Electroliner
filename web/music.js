@@ -259,6 +259,15 @@ window.ElMusic = (() => {
     return out;
   }
   const MUSIC_FROM = 10 * 3600, MUSIC_TO = 22 * 3600;
+  // The midnight pieces (src/sound.cpp says which): one piece, after the twelve strokes, and nothing more that night.
+  const MIDNIGHT = { 1: 'Joy to the World', 2: 'Dance of the Sugar Plum Fairy' };
+  function midnightProgram(code) {
+    const cat = catalog(), title = MIDNIGHT[code];
+    let k = cat.findIndex((p) => p.title === title); if (k < 0) k = cat.findIndex((p) => p.title.startsWith(title || '\u0000'));
+    if (k < 0) return [];
+    const nv = cat[k].kind === 'hymn' ? Math.min(3, cat[k].verses) : 1;
+    return [{ k, seed: 1, nv, at: 11 * STROKE + 6, len: perform(k, 1, nv).len }];
+  }
 
   // church(): one church's sound, made when it first comes within earshot, into `outBus`: the node that places it round
   // the listener (web/sound.js). Each frame: update(...) with its distance, its side (unused here), Doppler factor, the
@@ -286,9 +295,9 @@ window.ElMusic = (() => {
     });
     const r = rng(mix(id, 5));
     const offset = (r() - 0.5) * 40;               // this church's clock: up to 20 s fast or slow
-    let base = null, done = -1, prog = null, progSlot = null;
+    let base = null, done = -1, prog = null, progSlot = null, progKey = null;
     const st = {
-      update(d, p, dop, clock, doy, december, size, now) {
+      update(d, p, dop, clock, doy, december, size, now, midnight) {
         const gt = clock + offset;
         // the ctx time that game time gt corresponds to, kept steady from frame to frame
         const b = now - gt;
@@ -310,13 +319,14 @@ window.ElMusic = (() => {
           }
         }
         // the music
-        const tod = ((gt % 86400) + 86400) % 86400;
-        if (!december || tod < MUSIC_FROM - 60 || tod > MUSIC_TO + 1800 || d > 900) return;
+        const tod = ((gt % 86400) + 86400) % 86400, special = midnight > 0 && tod < 2400;
+        if ((!special && (!december || tod < MUSIC_FROM - 60 || tod > MUSIC_TO + 1800)) || d > 900) return;
         const slot = Math.floor(gt / 1800);
         for (const s of [slot - 1, slot]) {
-          const s0 = s * 1800, sod = ((s0 % 86400) + 86400) % 86400;
-          if (sod < MUSIC_FROM || sod + 1800 > MUSIC_TO + 1) continue;
-          if (progSlot !== s) { prog = program(id, doy, s); progSlot = s; }
+          const s0 = s * 1800, sod = ((s0 % 86400) + 86400) % 86400, atMidnight = special && sod === 0;
+          if (!atMidnight && (sod < MUSIC_FROM || sod + 1800 > MUSIC_TO + 1)) continue;
+          const key = s + ':' + doy + ':' + (atMidnight ? midnight : 0);
+          if (progKey !== key) { prog = atMidnight ? midnightProgram(midnight) : program(id, doy, s); progSlot = s; progKey = key; }
           for (const it of prog) {
             const p0 = s0 + it.at;
             if (p0 + it.len < from || p0 > to) continue;
