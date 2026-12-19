@@ -2632,3 +2632,6 @@ structure numbers (docs/north_research.md, B3); OpenStreetMap power lines (ODbL)
   20, 30 mph within a tenth of a mile), and the warning had run through them one after another.
 - The name boards now stand square to the camera (in the plane of the picture), and are drawn over everything but the
   page's panels (a new draw flag, DRAW_TOP: no depth test; drawn last of all, after the cab).
+- Stop areas, station names and landmark names are now on by default, as asked (with the High-vis HUD). A choice made
+  in Settings is kept in the browser under new names ('electroliner.names', 'electroliner.stopAreas'), and only when it
+  is made: 0.2.37-38 wrote 'off' for them at every first visit, chosen or not, and those values are not read.

@@ -549,15 +549,16 @@ const VQ = '?v=' + (new URL(document.currentScript.src).searchParams.get('v') ||
     if (wasm.el_hide_sources) wasm.el_hide_sources(hideSrc);
     $('settings').querySelectorAll('.opt[data-bit]').forEach((o) => o.classList.toggle('on', !(hideSrc & +o.dataset.bit)));
   };
-  // What is shown over the picture: the High-vis HUD (on unless it is switched off), the bar with the time and date (on,
-  // but off to begin with on a phone, where there is little room) and the name boards in the scene (off unless switched
-  // on), kept in the browser like the buildings' sources.
-  const view = { hv: true, clock: !(touchy && Math.min(innerWidth, innerHeight) < 600), names: 0, stops: false };
+  // What is shown over the picture: the High-vis HUD, the stop areas and the name boards in the scene (all on unless
+  // switched off), and the bar with the time and date (on, but off to begin with on a phone, where there is little room).
+  // A choice made in Settings is kept in the browser, and only a choice: what 0.2.37-38 kept under 'electroliner.placards'
+  // and 'electroliner.stops' was written whether chosen or not, so it is not read.
+  const view = { hv: true, clock: !(touchy && Math.min(innerWidth, innerHeight) < 600), names: 3, stops: true };
   try {
     const v = localStorage.getItem('electroliner.hv'); if (v != null) view.hv = v !== '0';
     const c = localStorage.getItem('electroliner.clock'); if (c != null) view.clock = c !== '0';
-    view.names = (+localStorage.getItem('electroliner.placards') || 0) & 3;
-    view.stops = localStorage.getItem('electroliner.stops') === '1';
+    const nm = localStorage.getItem('electroliner.names'); if (nm != null) view.names = (+nm || 0) & 3;
+    const sa = localStorage.getItem('electroliner.stopAreas'); if (sa != null) view.stops = sa === '1';
   } catch (x) {}
   const VIEWS = [
     ['hv', 'High-vis HUD', 'the time, the next stop, the next signal and what it shows, and the next speed restriction, in large figures at the upper left'],
@@ -570,9 +571,11 @@ const VQ = '?v=' + (new URL(document.currentScript.src).searchParams.get('v') ||
   const setView = (k) => {
     if (k === 'clock' && view.hv) return;      // (the High-vis HUD keeps the bar off)
     if (k === 'hv') view.hv = !view.hv; else if (k === 'clock') view.clock = !view.clock; else if (k === 'stops') view.stops = !view.stops; else if (k) view.names ^= k === 'st' ? 1 : 2;
-    try {
-      localStorage.setItem('electroliner.hv', view.hv ? '1' : '0'); localStorage.setItem('electroliner.placards', String(view.names)); localStorage.setItem('electroliner.stops', view.stops ? '1' : '0');
-      if (k === 'clock') localStorage.setItem('electroliner.clock', view.clock ? '1' : '0');      // (kept only once chosen: until then each screen has its own default)
+    try {                                                     // (kept only once chosen: until then the defaults hold, and a phone has its own)
+      if (k === 'hv') localStorage.setItem('electroliner.hv', view.hv ? '1' : '0');
+      if (k === 'clock') localStorage.setItem('electroliner.clock', view.clock ? '1' : '0');
+      if (k === 'st' || k === 'lm') localStorage.setItem('electroliner.names', String(view.names));
+      if (k === 'stops') localStorage.setItem('electroliner.stopAreas', view.stops ? '1' : '0');
     } catch (x) {}
     $('clock').classList.toggle('hidden', !view.clock || view.hv);
     $('settings').querySelectorAll('.opt[data-view="clock"]').forEach((o) => o.classList.toggle('dis', view.hv));
