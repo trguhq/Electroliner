@@ -44,14 +44,18 @@ static void bearing(V3 p, V3 ear, V3 right, V3 up, V3 back, double out[3]) {
     w = w * (1.0 / d); out[0] = m_clamp(dot(w, right), -1.0, 1.0); out[1] = m_clamp(dot(w, up), -1.0, 1.0); out[2] = m_clamp(dot(w, back), -1.0, 1.0);
 }
 
-// The midnight pieces: every landmark church plays Joy to the World after the twelve strokes that begin Christmas Day,
-// and the Dance of the Sugar Plum Fairy after those that end the night nearest the winter solstice (1 and 2; 0 none).
+// The midnights the churches' clocks strike through their night silence: Christmas (1: then Joy to the World), the
+// night nearest the winter solstice (2: then the Dance of the Sugar Plum Fairy) and the New Year (3: the chime alone);
+// 0 any other time. Told from two minutes before that midnight (when its chime begins) through the hour after it.
 static int midnight_piece(const Sim& S, bool leap) {
-    if (S.clock >= 3600) return 0;
-    if (S.dayOfYear == 359 + (leap ? 1 : 0)) return 1;
+    int doy = S.dayOfYear;
+    if (S.clock >= 86400 - 120) doy++;
+    else if (S.clock >= 3600) return 0;
+    if (doy == 359 + (leap ? 1 : 0)) return 1;
+    if (doy == 1 || doy == 366 + (leap ? 1 : 0)) return 3;
     static int year = -1, day = 0;
     if (year != S.year) { year = S.year; day = ghost_season_day(S.year, 3) + 1; }
-    return S.dayOfYear == day ? 2 : 0;
+    return doy == day ? 2 : 0;
 }
 
 void sound_update(Sim& S, V3 ear, V3 right, V3 up, double dt) {
@@ -126,7 +130,7 @@ void sound_update(Sim& S, V3 ear, V3 right, V3 up, double dt) {
     for (int k = 0; k < NSKYLINE_CHURCH; k++) {
         const SkyChurch& c = SKYLINE_CHURCH[k]; V3 p = skyline_position(c.building);
         p.y = world_ground(rd, p.x, p.z) + c.belfry;
-        add(5000 + k, SND_CHURCH, p, 3000, S.clock, (december ? 1 : 0) | (c.size << 1) | (S.dayOfYear << 6) | (midnight << 15));
+        add(5000 + k, SND_CHURCH, p, 3000, S.clock, (december ? 1 : 0) | (c.size << 1) | (S.dayOfYear << 6) | (midnight << 15) | (c.catholic << 17));
     }
     int m = 0;
     for (; m < SND_MAX && m < n; m++) {

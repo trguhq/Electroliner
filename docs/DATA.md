@@ -2799,13 +2799,18 @@ structure numbers (docs/north_research.md, B3); OpenStreetMap power lines (ODbL)
 
 - **Bells at every landmark church** (the 18 records in `data/*.json` whose names say church, cathedral, basilica,
   chapel or seminary; listed by `tools/build_skyline.py` as `SKYLINE_CHURCH`, heard to 3 km through `src/sound.cpp`
-  and rung by `web/music.js`): the Westminster quarters on four bells and the hour struck on a fifth, at every hour
-  and half hour, day and night (the half hour: the two changes of the half; the hour: four changes, then the strokes,
-  the first on the hour). Each bell is its partials as a church bell has them, each dying away at its own rate (hum,
+  and rung by `web/music.js`): the Westminster quarters on four bells and the hour struck on a fifth, at every quarter
+  hour (one change at the first quarter, two at the half, three at the third quarter, four before the hour and then
+  the strokes, the first on the hour), from 7 a.m. to 10 p.m.: silent at night, as a chiming clock's night silencer
+  kept it, but for three midnights (going into Christmas Day and the New Year, and at the end of the night nearest the
+  winter solstice). The twelve Catholic churches among them (all but the Chicago Temple, Moody Church, St. Stephen,
+  Calvary Presbyterian, Trinity and St. John's Lutheran) ring the Angelus at 6 a.m., noon and 6 p.m. on the great bell,
+  after the clock has struck: three strokes three times over, each time a pause for the prayer, then nine. Each bell is its partials as a church bell has them, each dying away at its own rate (hum,
   prime, tierce, quint, nominal and above, the hum and prime doubled a little apart for a bell's slow beat), with the
   clang of the clapper. The bigger the church (by its height), the deeper its bells; no two church clocks agree, up to
   20 s apart. The air takes the high partials off with distance. ASSUMED: that every one of them had a ring of bells
-  and a clock that struck (many had bells; few had the Westminster quarters), the pitches, the pace.
+  and a clock that struck (many had bells; few had the Westminster quarters), the pitches, the pace, the hours of the
+  night silence, and that every Catholic one rang the Angelus.
 - **Music in December, 10 a.m. to 10 p.m.** (game time): from each church a steady stream of pieces chosen at random,
   3 to 5 s apart, stopping only while the bells ring (a carol is sung to fewer verses where that is what fits in before
   them), heard through the walls in a cathedral's reverberation (made, not recorded: about 4.6 s in the low notes and
@@ -2839,7 +2844,7 @@ structure numbers (docs/north_research.md, B3); OpenStreetMap power lines (ODbL)
     timpani for the orchestral pieces.
   - `tools/render_sound.js` renders what the synthesizer makes of a church at a given game time, ahead of real time,
     to a WAV file (for checking by ear).
-- **Two midnights**: after the twelve strokes that begin Christmas Day, every landmark church plays Joy to the World
+- **Two midnights' music**: after the twelve strokes that begin Christmas Day, every landmark church plays Joy to the World
   (the organ's introduction and three verses), and after those that end the night nearest the winter solstice (the
   night of December 21 in 1950, worked out each year from the sun's place), the Dance of the Sugar Plum Fairy; one
   piece, and then nothing more that night. `src/sound.cpp` says which night it is (`midnight_piece`).

@@ -18,7 +18,7 @@ enum { HUD_SPEED, HUD_S, HUD_LENGTH, HUD_GRADE, HUD_LEVER, HUD_ACCEL, HUD_SECTIO
 // 2 fire), flags, y, z. (x, y, z) is the way to it from the ear, a unit vector in the camera's frame: x -1 left .. +1 right,
 // y -1 below .. +1 above, z -1 ahead .. +1 behind (0, 0, 0 at the ear). The player's own train the same: OWN_PAN, OWN_UP, OWN_BACK.
 enum { SND_N, SND_SPEED, SND_POWER, SND_BRAKE, SND_INSIDE, SND_HORN, SND_BELL, SND_KIND, SND_OWN_DIST, SND_OWN_PAN, SND_BRIDGE, SND_CURVE, SND_CARS, SND_ACCEL, SND_EMERGENCY, SND_STREET, SND_OWN_UP, SND_OWN_BACK, SND_HEAD };      // STREET: on track laid in a paved street (Milwaukee)
-enum { SND_TRAIN = 1, SND_CROSSING = 2, SND_SIREN = 3, SND_CHURCH = 4 };      // CHURCH: a = the clock; flags: 1 December, size << 1, day of the year << 6, midnight piece << 15 (sound.cpp)
+enum { SND_TRAIN = 1, SND_CROSSING = 2, SND_SIREN = 3, SND_CHURCH = 4 };      // CHURCH: a = the clock; flags: 1 December, size << 1, day of the year << 6, midnight piece << 15 (sound.cpp), Catholic << 17
 enum { SND_F_HORN = 1, SND_F_BELL = 2, SND_F_HORN_TYPE = 4, SND_F_CTA = 8 };      // HORN_TYPE: an Electroliner's air horn, not a whistle
 const int SND_MAX = 24, SND_W = 9, SND_FLOATS = SND_HEAD + SND_MAX * SND_W;
 

@@ -58,7 +58,7 @@ enum { WT_BOTTOM_HEMI, WT_BOTTOM_ELLIPSE };
 enum { WT_ROOF_CONE, WT_ROOF_PARAPET };
 struct SkyWater { int building, style, legs, bottom, roof, lamp; float tankD, tankH, roofH, batter, front, ground; u8 colour[3], trim[3], roofCol[3]; const char* text; };
 // A landmark church: its bells hang belfry metres up; size 0-31 from its height (src/sound.cpp, web/music.js)
-struct SkyChurch { int building; float belfry; int size; };
+struct SkyChurch { int building; float belfry; int size; int catholic; };      // catholic: rings the Angelus
 extern const SkyChurch SKYLINE_CHURCH[];
 extern const int NSKYLINE_CHURCH;
 extern const SkyWater SKYLINE_WATER[];

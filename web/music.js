@@ -210,56 +210,76 @@ window.ElMusic = (() => {
     }
     fm(ctx, out, N * 1.2, at, 0, { ratio: 1.414, index: 3.5, index2: 0.1, iTau: 0.03, attack: 0.001, pluck: true, decay: 0.06, gain: gain * 0.25 });   // the clang of the clapper
   }
-  // The Westminster quarters: four bells (1 the highest), five changes; the half hour rings changes 2 and 3, the hour
-  // changes 2 to 5 and then the hour on the great bell, its first stroke on the hour.
+  // The Westminster quarters: four bells (1 the highest), five changes rung in turn through the hour: the first quarter
+  // change 1, the half hour changes 2 and 3, the third quarter changes 4, 5 and 1, and the hour changes 2 to 5 and then
+  // the hour on the great bell, its first stroke on the hour.
   const CHANGES = [[1, 2, 3, 4], [3, 1, 2, 4], [3, 2, 1, 3], [1, 3, 2, 4], [4, 2, 1, 3]], QUARTER = { 1: 16, 2: 14, 3: 12, 4: 7 };
   const NOTE = 0.72, CHANGE = 4.3, PAUSE = 2.6, STROKE = 3.2;
-  // the strokes due at one hour or half hour boundary (at game seconds B), as [time, which (0 the hour bell, 1-4 quarters)]
-  function peal(B, hour) {
-    const out = [];
-    if (hour === null) {                           // the half hour
-      for (let c = 0; c < 2; c++) CHANGES[1 + c].forEach((b, k) => out.push([B + c * CHANGE + k * NOTE, b]));
-    } else {
-      const start = B - 4 * CHANGE - PAUSE + CHANGE - 4 * NOTE + NOTE;      // so that the last change ends a pause before the hour
-      for (let c = 0; c < 4; c++) CHANGES[1 + c].forEach((b, k) => out.push([start + c * CHANGE + k * NOTE, b]));
-      const n = hour % 12 || 12;
-      for (let k = 0; k < n; k++) out.push([B + k * STROKE, 0]);
-    }
+  const QUARTER_CHANGES = { 0: [1, 2, 3, 4], 1: [0], 2: [1, 2], 3: [3, 4, 0] };
+  // the strokes due at one quarter-hour boundary (at game seconds B; q 0 the hour, 1 the first quarter, 2 the half,
+  // 3 the third quarter), as [time, which (0 the hour bell, 1-4 the quarter bells)]
+  function peal(B, q, hour) {
+    const out = [], cs = QUARTER_CHANGES[q];
+    // the quarters' changes start on the quarter; the hour's before it, so that the last ends a pause before the hour
+    const start = q ? B : B - 4 * CHANGE - PAUSE + CHANGE - 4 * NOTE + NOTE;
+    cs.forEach((ci, c) => CHANGES[ci].forEach((b, k) => out.push([start + c * CHANGE + k * NOTE, b])));
+    if (!q) { const n = hour % 12 || 12; for (let k = 0; k < n; k++) out.push([B + k * STROKE, 0]); }
     return out;
   }
 
+  // The Angelus, in the Catholic churches at 6 a.m., noon and 6 p.m. (after the clock has struck, where it strikes):
+  // three strokes of the great bell three times over, each time a pause for the prayer, and then nine.
+  const ANGELUS_HOURS = [6, 12, 18], ANGELUS_LEN = 81;
+  const angelusAt = (n) => (n - 1) * STROKE + 6;          // after the n strokes of the hour
+  function angelus(T0) {
+    const out = [];
+    for (let k = 0; k < 3; k++) for (let j = 0; j < 3; j++) out.push([T0 + k * 18 + j * 3, 0]);
+    for (let j = 0; j < 9; j++) out.push([T0 + 54 + j * 3, 0]);
+    return out;
+  }
+  // The clocks are silent at night, as a chiming clock's night silencer kept them: the last strike 10 p.m., the first 7 a.m.
+  const NIGHT_FROM = 22 * 3600, NIGHT_TO = 7 * 3600;
+
   // ---- a church ----
   // The music's program for one half hour (slot) of a December day: from when the bells have rung, a piece chosen at
-  // random, a pause of 3 to 5 s, another, and so on until the bells come again; a carol is sung to fewer verses where
-  // that is what fits in before them.
+  // random, a pause of 3 to 5 s, another, and so on until the bells come again (the quarter's chime in the middle of the
+  // slot, then the half hour's or the hour's); a carol is sung to fewer verses where that is what fits in before them.
   const HOUR_LEAD = 3 * CHANGE + 3 * NOTE + PAUSE;        // the hour's chime begins this long before the hour
-  function program(id, doy, slot) {
+  function program(id, doy, slot, catholic) {
     const cat = catalog(); if (!cat.length) return [];
     const r = rng(mix(id, doy, slot, 77)), total = cat.reduce((s, p) => s + (p.w || 1), 0);
     const pick = () => { let x = r() * total; for (let k = 0; k < cat.length; k++) { x -= cat[k].w || 1; if (x <= 0) return k; } return cat.length - 1; };
     const s0 = slot * 1800, half = ((slot % 2) + 2) % 2 === 1, hour = Math.round(((s0 % 86400) + 86400) % 86400 / 3600) % 12 || 12;
     let t = half ? 12 : (hour - 1) * STROKE + 6;            // after the half hour's chime, or the hour's last stroke
+    const sodP = ((s0 % 86400) + 86400) % 86400;
+    if (catholic && !half && ANGELUS_HOURS.includes(Math.round(sodP / 3600))) t = angelusAt(hour) + ANGELUS_LEN + 5;      // (and the Angelus)
     const end = 1800 - (half ? HOUR_LEAD : 0) - 2;           // before the next bells
+    const windows = [[t, 900 - 2], [900 + (half ? 3 : 1) * CHANGE + 4, end]];      // either side of the quarter's chime
     const out = []; let last = -1; const used = new Set();
     const force = window.ElMusic && window.ElMusic.force;       // (tools/render_sound.js: a given piece first)
     if (force) {
       let k = cat.findIndex((p) => p.title === force.title); if (k < 0) k = cat.findIndex((p) => p.title.startsWith(force.title));
       if (k >= 0) { const p = perform(k, 1, force.verses || 0); out.push({ k, seed: 1, nv: force.verses || 0, at: t, len: p.len }); used.add(k); last = k; t += p.len + 4; }
     }
-    for (let tries = 0; tries < 80 && end - t > 20; tries++) {
-      const k = pick(); if (k === last || (used.has(k) && used.size < cat.length - 1)) continue;
-      const pc = cat[k], seed = mix(id, doy, slot, tries);
-      let item = null;
-      for (const nv of (pc.kind === 'hymn' ? [Math.min(3, pc.verses), 2, 1] : [1])) {
-        const p = perform(k, seed, nv); if (t + p.len <= end) { item = { k, seed, nv, at: t, len: p.len }; break; }
+    let tries = 0;
+    for (const [w0, w1] of windows) {
+      t = Math.max(t, w0);
+      for (; tries < 160 && w1 - t > 20; tries++) {
+        const k = pick(); if (k === last || (used.has(k) && used.size < cat.length - 1)) continue;
+        const pc = cat[k], seed = mix(id, doy, slot, tries);
+        let item = null;
+        for (const nv of (pc.kind === 'hymn' ? [Math.min(3, pc.verses), 2, 1] : [1])) {
+          const p = perform(k, seed, nv); if (t + p.len <= w1) { item = { k, seed, nv, at: t, len: p.len }; break; }
+        }
+        if (!item) continue;
+        out.push(item); last = k; used.add(k); t += item.len + 3 + 2 * r();
       }
-      if (!item) continue;
-      out.push(item); last = k; used.add(k); t += item.len + 3 + 2 * r();
     }
     return out;
   }
   const MUSIC_FROM = 10 * 3600, MUSIC_TO = 22 * 3600;
-  // The midnight pieces (src/sound.cpp says which): one piece, after the twelve strokes, and nothing more that night.
+  // The midnight pieces (src/sound.cpp says which midnight it is): one piece, after the twelve strokes, and nothing more
+  // that night; at the New Year (3) the chime alone.
   const MIDNIGHT = { 1: 'Joy to the World', 2: 'Dance of the Sugar Plum Fairy' };
   function midnightProgram(code) {
     const cat = catalog(), title = MIDNIGHT[code];
@@ -297,7 +317,7 @@ window.ElMusic = (() => {
     const offset = (r() - 0.5) * 40;               // this church's clock: up to 20 s fast or slow
     let base = null, done = -1, prog = null, progSlot = null, progKey = null;
     const st = {
-      update(d, p, dop, clock, doy, december, size, now, midnight) {
+      update(d, p, dop, clock, doy, december, size, now, midnight, catholic) {
         const gt = clock + offset;
         // the ctx time that game time gt corresponds to, kept steady from frame to frame
         const b = now - gt;
@@ -312,9 +332,12 @@ window.ElMusic = (() => {
         done = to;
         // bells: the boundaries within (from, to + the length of a peal)
         const strike = hz(57 - Math.round(size * 0.3)), hourBell = strike, quarters = (b2) => hz(57 - Math.round(size * 0.3) + QUARTER[b2]);
-        for (let B = Math.ceil((from - 0.0) / 1800) * 1800 - 1800; B <= to + 30; B += 1800) {
-          const half = Math.round(B / 1800) % 2 === 1, hour = Math.round(B / 3600);
-          for (const [t, w] of peal(B, half ? null : hour)) {
+        for (let B = Math.ceil(from / 900) * 900 - 1800; B <= to + 30; B += 900) {
+          const q = ((Math.round(B / 900) % 4) + 4) % 4, hour = Math.round(B / 3600), bt = ((B % 86400) + 86400) % 86400;
+          const quiet = (bt > NIGHT_FROM || bt < NIGHT_TO) && !(bt === 0 && midnight > 0);
+          const ring = quiet ? [] : peal(B, q, hour);
+          if (catholic && q === 0 && ANGELUS_HOURS.includes(Math.round(bt / 3600))) ring.push(...angelus(B + (quiet ? 0 : angelusAt(hour % 12 || 12))));
+          for (const [t, w] of ring) {
             if (t > from && t <= to) bell(ctx, bellIn, w === 0 ? hourBell / 2 : quarters(w) / 2, base + t, w === 0 ? 0.55 : 0.34, w === 0 ? 1.9 : 1.0);
           }
         }
@@ -326,7 +349,7 @@ window.ElMusic = (() => {
           const s0 = s * 1800, sod = ((s0 % 86400) + 86400) % 86400, atMidnight = special && sod === 0;
           if (!atMidnight && (sod < MUSIC_FROM || sod + 1800 > MUSIC_TO + 1)) continue;
           const key = s + ':' + doy + ':' + (atMidnight ? midnight : 0);
-          if (progKey !== key) { prog = atMidnight ? midnightProgram(midnight) : program(id, doy, s); progSlot = s; progKey = key; }
+          if (progKey !== key) { prog = atMidnight ? midnightProgram(midnight) : program(id, doy, s, catholic); progSlot = s; progKey = key; }
           for (const it of prog) {
             const p0 = s0 + it.at;
             if (p0 + it.len < from || p0 > to) continue;

@@ -94,14 +94,17 @@ with open(os.path.join(ROOT, 'src/gen/skyline.cpp'), 'w') as f:
     f.write('extern const SkyWater SKYLINE_WATER[] = {\n' + ''.join(wts) + ('' if wts else '  {-1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, {0, 0, 0}, {0, 0, 0}, {0, 0, 0}, ""},\n')
             + '};\nextern const int NSKYLINE_WATER = %d;\n' % len(wts))
     # the landmark churches, for their bells (src/sound.cpp, web/music.js): where the bells hang (six tenths of the way up
-    # the tallest part) and how big the church is, 0-31 from its height (the bigger, the deeper its bells)
+    # the tallest part), how big the church is, 0-31 from its height (the bigger, the deeper its bells), and whether it is
+    # Catholic (and rings the Angelus): all of them but those of the Protestant churches named here
     CHURCH = re.compile(r'(?i)church|cathedral|basilica|chapel|seminary')
+    PROTESTANT = re.compile(r'(?i)lutheran|presbyterian|methodist|episcopal|baptist|congregational|moody|unitarian|evangelical')
     chs = []
     for bi, b in enumerate(data):
         if not CHURCH.search(b.get('name', '')): continue
         top = max(float(t['to_m']) for t in b['tiers'])
-        chs.append('  {%d, %.1ff, %d},  // %s\n' % (bi, top * 0.6, max(0, min(31, int(round((top - 15) / 3)))), b['name'][:60].replace('*/', '')))
-    f.write('extern const SkyChurch SKYLINE_CHURCH[] = {\n' + ''.join(chs) + ('' if chs else '  {-1, 0, 0},\n') + '};\nextern const int NSKYLINE_CHURCH = %d;\n' % len(chs))
+        cath = 0 if PROTESTANT.search(b['name']) else 1
+        chs.append('  {%d, %.1ff, %d, %d},  // %s\n' % (bi, top * 0.6, max(0, min(31, int(round((top - 15) / 3)))), cath, b['name'][:60].replace('*/', '')))
+    f.write('extern const SkyChurch SKYLINE_CHURCH[] = {\n' + ''.join(chs) + ('' if chs else '  {-1, 0, 0, 0},\n') + '};\nextern const int NSKYLINE_CHURCH = %d;\n' % len(chs))
     # what each landmark rests on (tools/sources.py; the same tags as the scene's buildings carry)
     import sources as SRC, csv
     tags = [SRC.landmark(b) for b in data]

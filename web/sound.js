@@ -317,7 +317,7 @@ window.ElSound = (() => {
       } else if (k === 2) {           // a crossing's bell: a gong struck three times a second
         if (now >= e.at) { e.at = now + 0.31; strike(e.pan, 930 * dop, 1.41, 3.2, 0.7 * farGain(d, 25, 560, 110), 0.34, now); }
       } else if (k === 4) {           // a landmark church: its bells on the hour and half hour, and in December its music (music.js)
-        if (e.church) e.church.update(d, pan, dop, a, (fl >> 6) & 511, (fl & 1) !== 0, (fl >> 1) & 31, now, fl >> 15);
+        if (e.church) e.church.update(d, pan, dop, a, (fl >> 6) & 511, (fl & 1) !== 0, (fl >> 1) & 31, now, (fl >> 15) & 3, (fl >> 17) & 1);
       } else if (k === 3) {           // a siren: a rotor wound up and let run down, over and over; a fire engine's is deeper and it rings its bell
         const fire = a > 1.5, w = 0.5 - 0.5 * Math.cos((now + e.ph) * 2 * Math.PI / (fire ? 7.5 : 5.5)), g = farGain(d, 18, 650, 140);
         e.tone.set((fire ? 330 + 420 * w : 430 + 640 * w) * dop, 1, 1.5 + 0.6 * w, g * 0.5 * (0.55 + 0.45 * w), 0.05);
