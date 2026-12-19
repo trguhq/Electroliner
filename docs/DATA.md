@@ -3126,7 +3126,7 @@ its masses beyond (triangles close and far: the Aragon 28,800 and 60, the bank 2
   https://www.chicago-l.org/trains/gallery/images/6000/cta6000s%4016th.jpg); how far it ran is ASSUMED (`incline_walk`).
   Station platforms keep their railings.
 
-## The Evanston line, Howard to Linden (in progress, not yet published)
+## The Evanston line, Howard to Linden (0.2.45)
 
 A second line in the same engine: the main line from the Loop to Howard, then the Evanston 'L' to Linden Avenue,
 Wilmette (`LINE_EVANSTON`, `src/line.cpp`). The line is put together when the game starts from the main line's data
