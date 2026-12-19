@@ -154,7 +154,7 @@ extern const Placard PLACARDS[] = {
   {"Tribune Building", 3681.2f, 15323.3f, 70.0f},
   {"Wirt Dexter Building", 3880.8f, 16223.0f, 26.0f},
   {"Dearborn Station train shed", 3677.1f, 16511.8f, 12.0f},
-  {"Edgewater Beach Hotel", 1581.6f, 4515.9f, 68.0f},
+  {"Edgewater Beach Hotel", 1581.6f, 4515.9f, 73.0f},
   {"Granada Theatre", 1103.7f, 2242.2f, 28.0f},
   {"Oscar Mayer & Co. packing plant", 2939.9f, 12735.3f, 50.0f},
   {"Peter Hand Brewery", 1631.3f, 12057.8f, 45.0f},

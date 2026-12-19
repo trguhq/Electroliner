@@ -3472,10 +3472,11 @@ Kenilworth: 2.7 km beyond the CTA's end of the line (`tools/build_line.py`, "nor
 
 ## The Edgewater Beach Hotel and Nash Motors' Kenosha plant (not yet published)
 
-**Nash Motors' main plant, Kenosha**, is modelled as it stood in June 1950 by `src/edgewater_nash.cpp` (`nash`, model kind
-`nash`; its record in `data/prominent_wis.json` now has its `"model"`, its `"grounds"` and tiers for the blocks of 1950).
-Triangles close to 35,900, far off 1,310. **The Edgewater Beach Hotel is held**: its research is below and a first draft
-of its model is in the same file (`edgewater`), but its record has no `"model"` yet, so it is still drawn as its tiers.
+Both are modelled as they stood in June 1950 by `src/edgewater_nash.cpp`. **Nash Motors' main plant, Kenosha** (`nash`,
+model kind `nash`; its record in `data/prominent_wis.json` has its `"model"`, its `"grounds"` and tiers for the blocks of
+1950): triangles close to 35,900, far off 1,310. **The Edgewater Beach Hotel** (`edgewater`, model kind `edgewater`; its
+record in `data/demolished.json` has its `"model"`, tiers for its buildings and gardens and `"grounds"` for its lawns and
+its beach): triangles close to 40,900, far off 1,790, the beach and the lake of 1950 among them.
 
 - **Nash Motors' main plant** (the Thomas B. Jeffery Company's from 1902; Nash Motors' from 1916; Nash-Kelvinator from
   1937), 52nd to 60th Street, the North Shore's double track running through it for half a mile. Sources:
@@ -3523,16 +3524,16 @@ of its model is in the same file (`edgewater`), but its record has no `"model"` 
   - For the scene's next build: way 676364540 goes (the yard north of 52nd Street); nothing else of today's map stands on
     the plant's ground (the site is cleared). East of 26th Avenue today's map has open ground where houses stood in 1950
     (the 1956 photograph shows them); the scene has nothing there to stand in for them.
-- **The Edgewater Beach Hotel** (held; Marshall & Fox; the main building opened 3 June 1916, the tower building, "Unit No.
-  2", 9 February 1924; closed 21 December 1967, demolished 1969-71), the 5300 block of Sheridan Road. Sources:
+- **The Edgewater Beach Hotel** (Marshall & Fox; the main building opened 3 June 1916, the tower building, "Unit No. 2",
+  9 February 1924; closed 21 December 1967, demolished 1969-71), the 5300 block of Sheridan Road. Sources:
   - The main floor plan printed for Lambda Chi Alpha's 22nd General Assembly, held at the hotel on 3-6 September 1950
     (Edgewater Historical Society, `EBH-floorplan.pdf`; the assembly's date from lambdachi.org): the 1916 building a
     forked cross of four wings at 45 degrees with chamfered ends, the Main Lobby at the crossing, the Marine Dining Room
     (octagonal, with its Marine Dining Porch) in the angle facing the lake, the main entrance and auto drive on Sheridan
-    Road, the Esplanade, gardens, tennis courts, putting course and children's playground to the north; the Passaggio
-    south from the lobby between the East and West Lounges to the tower building; the Beach Walk's marble dance floor
-    along the shore with its band shell at the south end; the Ball Room at the tower building's east end, Berwyn Avenue
-    along its south side.
+    Road, the Esplanade, and arrows to the "Gardens", "Tennis courts", "Mashie putting course" and "Children's
+    playground" to the north; the Passaggio south from the lobby between the East and West Lounges to the tower
+    building; the Beach Walk's marble dance floor along the shore with its band shell at the south end; the Ball Room at
+    the tower building's east end, Berwyn Avenue along its south side.
   - "Unit No. 2" typical floor plans, 3rd-8th, 9th-11th and 12th-16th floors (EHS, `EBH-floorplan1-2000.pdf`; room sizes
     in feet give the scale, about 4.8 px to the foot): the slab about 49 ft deep with a centre bay 70 ft wide standing
     11 ft out on both faces; forked ends of two diagonal wings each; 377 ft tip to tip ("about 380 feet long and will
@@ -3544,19 +3545,59 @@ of its model is in the same file (`edgewater`), but its record has no `"model"` 
     is the cupola on the present hotel"; ten stores on the Sheridan Road frontage. Tribune, 17 October 1915: nine
     storeys proposed; Clio and other sources: eight storeys built, 400 rooms.
   - Photographs: about 1924 from Sheridan Road and Berwyn (chicagology, labelled 1915), 1928 from the lake, an aerial
-    of the early 1950s looking south with the Lake Shore Drive fill begun (chicagology), the Cook County air photograph of
-    1938-39 (ISGS, the footprint and position); postcards: an aerial of the 1920s (EHS), colour cards of about 1930-45
-    (the grounds and tennis courts; the Beach Walk; a night view with the tower's crown and the cupola floodlit red and
-    yellow: Amon Carter Museum P1976.48.720 and .721, American Colortype).
-  - Colour: the sources say "sunrise yellow" for the hotel and "sunset pink" for the Edgewater Beach Apartments of 1928
-    (a separate record); the colour postcards show a warm peach. The draft uses a pale warm apricot-yellow, cream trim and
-    red tile.
-  - Lake Shore Drive's extension past the hotel was built on fill from 1951 (Wikipedia: 1951-54): in June 1950 the
-    hotel still had its wide beach (made by the 1933 fill to Foster Avenue).
-  - Placed in the draft (ESTIMATED, the street grid's frame, 1.2 degrees off the route's): the record's point is in the
-    garden between the buildings; the cross's centre 1.5 m west and 69.5 m north of it; the tower building's south face on
-    Berwyn Avenue (OpenStreetMap: Berwyn east of Sheridan Road 46 m south of the point; Sheridan Road's centre line 55 m
-    west). Heights ESTIMATED: ground storey 4.3 m, main storey to 9.3 m, floors of 3.05 m; the cross and the tower
-    building's ends 27.6 m to the roof, the tower building 52 m (16th floor), its centre 61 m (19th floor), its crown
-    about 70 m. ASSUMED: the wing-end pavilions and stair towers a storey higher under hipped tile roofs; the tennis
-    courts' places; no rooftop sign (the painted lettering on one wing's roof in the 1950s aerial is illegible).
+    looking south with the fill for Lake Shore Drive under way (chicagology, captioned 1950; about 1951); postcards: an
+    aerial of the 1920s (EHS), colour cards of about 1930-45 (the grounds and the tennis courts, by the Apartments; the
+    Beach Walk; a night view with the tower's crown and the cupola floodlit red and yellow, a line of coloured lights
+    along the beach and a line of lamps out on the pier: Amon Carter Museum P1976.48.720 and .721, American Colortype).
+  - The Cook County air photograph of 1938-39 (ISGS, `cook1938`), read in the model's own frame: the buildings' places;
+    the edge of the land and the water's edge from Hollywood Avenue to the fill at Foster Avenue (the beach about 20 m
+    wide by the Apartments, widening southward to some 150 m in front of the hotel and 170 m by the fill); the pier,
+    from the beach about 120 m out to the east-north-east, its outer end in the water; light rectangles south of the
+    Apartments, taken for the tennis courts.
+  - EHS, "Edgewater Beach Hotel and Apartments: Key dates": "1950 ... Closing of beach prior to land fill for the drive"
+    (marked an estimate); "1956-04/05 giant 40 ton neon sign installed and put into operation" (the hotel's Green
+    Shield, June 1956).
+  - **Modelled**: the cross of 1916 (eight storeys, the wing ends a storey higher under hipped tile roofs, the cupola
+    with its floodlit belvedere and flag, the canopy at the main entrance); the Marine Dining Room and its porch with a
+    striped awning; the shops and reception on Sheridan Road, the West and East Lounges (its apse to the lake) and the
+    Passaggio; Unit No. 2 (eight storeys at its forked ends, the middle to the 16th floor with stair towers, the centre
+    to the 19th under the floodlit crown and belvedere), its foyer, the shops on Berwyn Avenue and Sheridan Road under
+    striped awnings; the Beach Walk (marble floor, balustrades, lamp standards, strings of red and white bulbs, the band
+    shell); the walk along the top of the beach north to the courts and its strings of lights; the pier and its lamps;
+    six clay courts in two rows with nets and fences; the beach (dry sand, wet sand, a line of foam) and the lake out to
+    today's shore. Close to, the windows of the faces seen from Sheridan Road and Berwyn Avenue (west and south, to the
+    8th floor) are set in reveals with sills; elsewhere the glass lies flush. After dark about 58 per cent of the rooms
+    lit, the public rooms and shops lit, the crown and cupola floodlit yellow with red arches and red roofs.
+  - **Not drawn**: the giant neon sign on the roof (the record's "big rooftop EDGEWATER BEACH HOTEL sign"): it went up in
+    April-May 1956. The painted lettering on one wing's roof on the aerial of about 1951 (seen from the north it reads
+    upside down, as an air marker's letters do; illegible, perhaps "LOOP ... MILES") is not drawn either.
+  - **The beach and the lake**: the Drive's extension past the hotel was built on fill from 1951 (Wikipedia: 1951-54; the
+    Drive reached Bryn Mawr Avenue and, in 1957, Hollywood Avenue); in June 1950 the beach of the 1938 photograph is
+    ASSUMED. (The EHS puts the beach's closing in 1950, as an estimate; the convention's plan of September 1950 still
+    draws the Beach Walk on the shore.) The scene's ground there is today's, the fill's, and its lake starts at today's shore 200-350 m
+    further out, so the model lays the beach and the lake over the ground's own 25 m triangles (`world_ground`), 0.2 m
+    above them, from Hollywood Avenue to the edge of the 1933 fill at Foster Avenue: seen from above the lake is flat and
+    meets the scene's lake at today's shore, but it rises with today's ground, up to 3 m over the Drive's embankment
+    (seen only from the beach itself). Far off the same over squares of 100 m.
+  - Placed (ESTIMATED, the street grid's frame, 1.2 degrees off the route's): the record's point is in the garden between
+    the buildings; the cross's centre 1.5 m west and 69.5 m north of it; the tower building's south face on Berwyn
+    Avenue (OpenStreetMap: Berwyn east of Sheridan Road 46 m south of the point; Sheridan Road's centre line 55 m west).
+    Heights ESTIMATED: ground storey 4.3 m, main storey to 9.3 m, floors of 3.05 m; the cross and the tower building's
+    ends 27.6 m to the roof, the tower building 52 m (16th floor), its centre 61 m (19th floor), its crown 73 m to the
+    top of its roof. ESTIMATED also: the beach's lines (to about 5 m), the courts' places, the pier's width (3.2 m) and
+    deck (1.7 m over the sand), the band shell's size. ASSUMED: the wing-end pavilions and stair towers a storey higher
+    under hipped tile roofs; the pier still standing in June 1950; the walk along the beach and its posts (the night
+    postcard shows only its lights); the colour, "sunrise yellow" drawn as a pale warm apricot (the colour postcards),
+    cream trim, red tile ("sunset pink" was the Apartments of 1928, a separate record).
+  - **For the scene's next build**: the record's tiers now hold the buildings, the Beach Walk and the gardens north of
+    the cross to the courts. They drop the stand-ins the photo survey put on the hotel's own roofs (rows -11613, -11617,
+    -11619, -11620, -11621, -22885 and, in the north gardens, -11595, -11596) and the townhouses on Berwyn Avenue (OSM
+    210392207, 210392210) if they are in the scene; Park Tower (OSM 211426693; its podium 210392464 and tower
+    211426694) and Edgewater Plaza (210391883, 210391903) on the hotel's grounds are dropped by their years already. The
+    `"grounds"` (the lawns, gardens and courts east of a strip along Sheridan Road, and the beach and the lake, from the
+    Apartments' south side to Berwyn Avenue) clear today's trees there: some stand on the courts and on the beach now.
+    Today's roads and paths on the fill (the Drive and its ramps, Bryn Mawr Avenue east of Sheridan Road, the Lakefront
+    Trail and the access paths, service roads) lie on the beach and the lake of 1950: the scene drops roads on land
+    made since 1950 only round Grant Park, and a piece of the Drive near Hollywood Avenue shows on the lake (a car stands
+    on a service road on the beach north of the Apartments). The previews were rendered with the photo survey's
+    stand-ins hidden.

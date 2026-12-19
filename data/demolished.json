@@ -1719,108 +1719,141 @@
   "lon": -87.6544,
   "year": 1916,
   "year_demolished": 1971,
-  "height_m": 68.0,
-  "top_m": 68.0,
+  "height_m": 61.0,
+  "top_m": 73.0,
   "floors": 19,
   "plan": {
-   "ew_m": 116.0,
-   "ns_m": 170.0,
-   "shape": "1916 building an X ('croix fourchee') of four wings; 1924 building a stepped east-west slab to the south; low passage between",
-   "note": "Sourced: main building of 1916 in a forked-cross plan, 400 rooms, planned at 9 storeys; tower building of 1924, 19 storeys, 'about 380 ft long and averaging 60 ft wide', about 177 ft south of the first; stucco on tile with red roofs and towers; painted 'sunrise yellow'; hotel closed 1967 and was demolished by 1971 (Wikipedia, chicagology, Sun-Times). Positions and all heights [estimated]: Wikipedia's coordinate points at the surviving pink Edgewater Beach Apartments to the north, which must not be confused with the hotel."
+   "ew_m": 117.0,
+   "ns_m": 145.0,
+   "shape": "the 1916 building a forked cross of four wings at 45 degrees round the lobby; the 1924 building (Unit No. 2) a slab along Berwyn Avenue with forked ends and a centre bay on both faces; between them the Passaggio and the East and West Lounges; the Marine Dining Room in the angle facing the lake; the Beach Walk along the shore",
+   "note": "From the main floor plan printed for Lambda Chi Alpha's General Assembly at the hotel, 3-6 September 1950, and the 1924 building's floor plans (Edgewater Historical Society), set on Berwyn Avenue and Sheridan Road (OpenStreetMap) and checked on the Cook County air photograph of 1938-39. The model's frame is the street grid, 1.2 degrees off true. Positions to about 3-5 m; all heights ESTIMATED (docs/DATA.md)."
   },
-  "description": "Marshall & Fox, Spanish Revival. Yellow stucco, red tile roofs, a cupola over the crossing of the 1916 building and a central tower on the 1924 building (which held a radio studio). Lake Shore Drive did not yet pass here in 1950; the hotel fronted its own beach.",
+  "description": "Marshall & Fox, 1916 and 1924. The 1916 building a forked cross of eight storeys round the lobby with a cupola over the crossing; the 1924 building along Berwyn Avenue, its middle sixteen storeys and its centre nineteen under a floodlit crown. Stucco on tile in 'sunrise yellow', cream trim, red tile roofs. The Marine Dining Room facing the lake, the Beach Walk's marble dance floor and band shell on the shore. In June 1950 Lake Shore Drive did not yet pass here (the fill for it was made from 1951): the hotel had its wide beach, its pier and the lake. Modelled by src/edgewater_nash.cpp.",
   "tiers": [
    {
     "from_m": 0,
-    "to_m": 32,
-    "ew_m": 95,
-    "ns_m": 17,
-    "offset_east_m": 0,
-    "offset_south_m": -60,
-    "shape": "box",
-    "note": "1916 building: draw as an X of two 95 m wings rotated +/-45 degrees if possible, else a plus; [estimated]"
-   },
-   {
-    "from_m": 0,
-    "to_m": 32,
-    "ew_m": 17,
-    "ns_m": 95,
-    "offset_east_m": 0,
-    "offset_south_m": -60,
-    "shape": "box",
-    "note": "second wing of the cross [estimated]"
-   },
-   {
-    "from_m": 32,
     "to_m": 42,
-    "ew_m": 10,
-    "ns_m": 10,
-    "offset_east_m": 0,
-    "offset_south_m": -60,
-    "shape": "octagon",
-    "note": "cupola [estimated]"
+    "ew_m": 65.7,
+    "ns_m": 65.7,
+    "offset_east_m": -3.0,
+    "offset_south_m": -69.5,
+    "shape": "box",
+    "note": "the 1916 building: the cross of four wings, eight storeys and the wing ends' pavilions, the cupola to 42 m [heights ESTIMATED]"
    },
    {
     "from_m": 0,
-    "to_m": 8,
-    "ew_m": 20,
-    "ns_m": 50,
-    "offset_east_m": 0,
-    "offset_south_m": -5,
+    "to_m": 11,
+    "ew_m": 30.2,
+    "ns_m": 27.6,
+    "offset_east_m": 26.3,
+    "offset_south_m": -70.1,
     "shape": "box",
-    "note": "passaggio / public rooms link [estimated]"
+    "note": "the Marine Dining Room and its porch, facing the lake"
    },
    {
     "from_m": 0,
-    "to_m": 44,
-    "ew_m": 116,
-    "ns_m": 18,
-    "offset_east_m": 0,
-    "offset_south_m": 40,
+    "to_m": 12,
+    "ew_m": 75.8,
+    "ns_m": 72.5,
+    "offset_east_m": -6.3,
+    "offset_south_m": -22.4,
     "shape": "box",
-    "note": "1924 building, full length 380 ft (sourced), lower ends [estimated height]"
+    "note": "the shops and reception on Sheridan Road, the West and East Lounges and the Passaggio between the buildings"
    },
    {
-    "from_m": 44,
-    "to_m": 62,
-    "ew_m": 56,
-    "ns_m": 18,
-    "offset_east_m": 0,
-    "offset_south_m": 40,
+    "from_m": 0,
+    "to_m": 34,
+    "ew_m": 111.5,
+    "ns_m": 28.9,
+    "offset_east_m": 13.0,
+    "offset_south_m": 26.0,
     "shape": "box",
-    "note": "taller centre, to 19 storeys (sourced storeys)"
+    "note": "the 1924 building (Unit No. 2): eight storeys at its forked ends, the foyer, the shops on Berwyn Avenue and Sheridan Road"
    },
    {
-    "from_m": 62,
-    "to_m": 68,
-    "ew_m": 14,
-    "ns_m": 14,
-    "offset_east_m": 0,
-    "offset_south_m": 40,
+    "from_m": 27.6,
+    "to_m": 60.4,
+    "ew_m": 62.0,
+    "ns_m": 23.0,
+    "offset_east_m": 16.3,
+    "offset_south_m": 27.1,
+    "shape": "box",
+    "note": "the 1924 building's middle, floors 9 to 16, and its stair towers [heights ESTIMATED]"
+   },
+   {
+    "from_m": 52.0,
+    "to_m": 73.0,
+    "ew_m": 21.8,
+    "ns_m": 22.1,
+    "offset_east_m": 17.6,
+    "offset_south_m": 27.1,
     "shape": "pyramid",
-    "note": "central tower roof [estimated]"
+    "note": "the 1924 building's centre, floors 17 to 19, and the crown [heights ESTIMATED]"
+   },
+   {
+    "from_m": 0,
+    "to_m": 7.5,
+    "ew_m": 27.3,
+    "ns_m": 62.5,
+    "offset_east_m": 56.6,
+    "offset_south_m": -20.2,
+    "shape": "box",
+    "note": "the Beach Walk: the marble dance floor along the shore and the band shell at its south end"
+   },
+   {
+    "from_m": 0,
+    "to_m": 1,
+    "ew_m": 89.3,
+    "ns_m": 303.7,
+    "offset_east_m": -8.8,
+    "offset_south_m": -252.9,
+    "shape": "box",
+    "note": "the gardens, the mashie putting course, the children's playground and the tennis courts north of the 1916 building (on the plan of 1950; the courts on the air photograph of 1938)"
    }
   ],
   "colours": {
    "walls": [
-    0.88,
+    0.93,
     0.78,
-    0.5
+    0.61
    ],
    "crown": [
-    0.6,
-    0.28,
+    0.63,
+    0.3,
     0.2
    ],
-   "note": "Sunrise-yellow stucco; red tile roofs."
+   "note": "'sunrise yellow' stucco (the hotel; 'sunset pink' was the Apartments of 1928), drawn as a pale warm apricot as the colour postcards show it; cream trim; red tile. Shades ESTIMATED."
   },
-  "lit_at_night": "Tower flood-lit in colours when new (Tribune 1923); big rooftop EDGEWATER BEACH HOTEL sign.",
-  "distance_from_route_m": 360,
+  "lit_at_night": "Rooms and public rooms lit; the 1924 building's crown and the cupola floodlit red and yellow (the night postcard of about 1930-45; the Tribune, 1923); the Beach Walk's lamps and strings of red and white bulbs, the lamps of the walk along the beach and of the pier. The giant neon sign on the roof came only in April-May 1956 (Edgewater Historical Society): not in June 1950.",
+  "distance_from_route_m": 348,
   "sources": [
    "https://en.wikipedia.org/wiki/Edgewater_Beach_Hotel",
-   "https://chicagology.com/skyscrapers/skyscrapers226/"
+   "https://chicagology.com/skyscrapers/skyscrapers226/",
+   "https://www.edgewaterhistory.org/ehs/local/ebh-first-floor-plans-both-buildings-for-convention (main floor plan, Lambda Chi Alpha General Assembly, September 1950)",
+   "https://www.edgewaterhistory.org/ehs/local/ebh-floor-plans-annex-south-building (Unit No. 2 typical floor plans)",
+   "https://www.edgewaterhistory.org/ehs/local/ebh-public-rooms-floor-plan (ground and lobby floor plans, 1965)",
+   "https://www.edgewaterhistory.org/ehs/local/edgewater-beach-hotel-and-apartments-key-dates (chronology: the beach, the fill, the neon sign of 1956)",
+   "Chicago Tribune, 25 March 1923 and 17 October 1915 (on chicagology.com)",
+   "Amon Carter Museum of American Art, P1976.48.720 and P1976.48.721 (American Colortype postcards: night view; the Beach Walk)",
+   "Illinois State Geological Survey, Cook County air photographs 1938-39 (IL_Cook_1938_39)",
+   "chicagology.com: photographs of about 1924 and 1928, the colour postcard of the grounds, the aerial of the fill (about 1951)"
   ],
-  "confidence": 2
+  "confidence": 3,
+  "grounds": {
+   "ew_m": 585.0,
+   "ns_m": 495.0,
+   "offset_east_m": 267.5,
+   "offset_south_m": -162.5,
+   "note": "the hotel's lawns, gardens and tennis courts east of the strip along Sheridan Road, and the beach and the lake of June 1950 east of them, from the Edgewater Beach Apartments' south side to Berwyn Avenue: the fill for Lake Shore Drive was made from 1951 (the model lays the beach and the lake over today's ground); no other building stood there, and today's trees go"
+  },
+  "model": {
+   "kind": "edgewater",
+   "plan_m": [
+    140,
+    210
+   ],
+   "grid_deg": 1.2
+  }
  },
  {
   "rank": 26,
