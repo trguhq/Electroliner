@@ -2068,7 +2068,7 @@
     "ns_m": 57,
     "offset_east_m": 0,
     "offset_south_m": 0,
-    "shape": "cylinder",
+    "shape": "gasholder",
     "note": "holder and guide frame [estimated]"
    }
   ],
@@ -2093,7 +2093,8 @@
    "https://www.wbez.org/stories/_/f885269a-7430-49cc-b842-8d2619e58ea8",
    "Illinois State Geological Survey, Cook County 1938 air photographs (ILHAP)"
   ],
-  "confidence": 1
+  "confidence": 1,
+  "model_note": "Drawn as a column-guided telescoping gas holder (src/gasholder.cpp): lattice guide columns, girders and crossed ties, the water tank and three lifts under a domed crown; how far up the lifts stand is ASSUMED."
  },
  {
   "rank": 30,
@@ -2257,7 +2258,7 @@
     "ns_m": 51,
     "offset_east_m": 0,
     "offset_south_m": 0,
-    "shape": "cylinder",
+    "shape": "gasholder",
     "note": "the second holder on the 1938 air photograph; diameter traced, height [estimated]"
    }
   ],
@@ -2282,6 +2283,7 @@
    "https://www.wbez.org/stories/_/f885269a-7430-49cc-b842-8d2619e58ea8",
    "Illinois State Geological Survey, Cook County 1938 air photographs (ILHAP)"
   ],
-  "confidence": 1
+  "confidence": 1,
+  "model_note": "Drawn as a column-guided telescoping gas holder (src/gasholder.cpp): lattice guide columns, girders and crossed ties, the water tank and three lifts under a domed crown; how far up the lifts stand is ASSUMED."
  }
 ]

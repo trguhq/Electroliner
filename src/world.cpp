@@ -188,6 +188,17 @@ double world_ground(const RouteData& rd, double x, double z) {
     if (s >= 0 && s <= strip_end(rd) && m_abs(lat) < STRIP_HALF) return strip_height(rd, s, lat);
     return grid_height(rd, x, z);
 }
+bool world_has_ground(const RouteData& rd, double x, double z) {
+    double s, lat;
+    route_locate(rd, x, z, s, lat);
+    if (s >= 0 && s <= strip_end(rd) && m_abs(lat) < STRIP_HALF) return true;
+    double fx = (x - rd.gx0) / rd.gstep, fz = (z - rd.gz0) / rd.gstep;
+    if (fx < 0 || fz < 0 || fx > rd.gnx - 1 || fz > rd.gnz - 1) return false;
+    int i = (int)fx, j = (int)fz;
+    for (int jj = j; jj <= j + 1 && jj < rd.gnz; jj++)
+        if (i < rd.grow0[jj] || i + 1 > rd.grow0[jj] + rd.grown[jj] - 1) return false;
+    return true;
+}
 
 // lawn in the built-up east, drier open prairie west of the channel
 static double prairie(double s) { double t = m_clamp((s - ROUTE_HOWARD - 3300) / 500, 0, 1); return t * t * (3 - 2 * t); }

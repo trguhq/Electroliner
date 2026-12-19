@@ -89,6 +89,7 @@ struct Sim {
     bool camMoon;                   // tools: look straight at the moon
     bool camCustom;                 // tools: eye and target given along the train, to the right of it, and above the rail
     double camS, camR, camH, lookS, lookH, lookR;     // lookR: the target this far to the right of the track
+    bool camWorld; V3 camEye, camLook;                // tools: eye and target where they are in the world
     float hud[HUD_COUNT];
     bool fieldShunts;               // the Electroliner's field shunts connected
     double limitClock;              // until the speed limits are worked out again

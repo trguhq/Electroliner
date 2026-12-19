@@ -54,6 +54,9 @@ void world_free(World& w);
 int world_mesh_count(const World& w);                       // meshes the world holds now, for leak checks
 // ground height at any point: the detailed strip near the track, the wide grid elsewhere
 double world_ground(const RouteData& rd, double x, double z);
+// whether world_ground at (x, z) is measured ground: beside the line, or inside the wide grid's stored columns,
+// not the carried-on edge of the grid outside them
+bool world_has_ground(const RouteData& rd, double x, double z);
 // the surface a street runs on: brought up to the rails at grade crossings, and up to a
 // level deck where the street bridges the track
 double world_road_ground(const World& w, double x, double z);

@@ -2725,23 +2725,13 @@
   "tiers": [
    {
     "from_m": 0,
-    "to_m": 34,
-    "ew_m": 55,
-    "ns_m": 55,
+    "to_m": 50.0,
+    "ew_m": 56.0,
+    "ns_m": 56.0,
     "offset_east_m": 0,
     "offset_south_m": 0,
-    "shape": "cylinder",
-    "note": "holder tank, part-filled [estimated]"
-   },
-   {
-    "from_m": 34,
-    "to_m": 50,
-    "ew_m": 56,
-    "ns_m": 56,
-    "offset_east_m": 0,
-    "offset_south_m": 0,
-    "shape": "cylinder",
-    "note": "open guide frame above the tank (model as lattice/alpha) [estimated]"
+    "shape": "gasholder",
+    "note": "the guide frame to its top; the tank and its lifts inside it (src/gasholder.cpp) [diameter and height estimated]"
    }
   ],
   "colours": {
@@ -2768,7 +2758,8 @@
   ],
   "confidence": 1,
   "height_ft_cited_m": null,
-  "notes": ""
+  "notes": "",
+  "model_note": "Drawn as a column-guided telescoping gas holder (src/gasholder.cpp): lattice guide columns, girders and crossed ties, the water tank and three lifts under a domed crown; how far up the lifts stand is ASSUMED."
  },
  {
   "rank": 40,

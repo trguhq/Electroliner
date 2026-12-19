@@ -13,24 +13,46 @@ V3 skyline_position(int b) {
     for (int i = 0; i < NSKYLINE; i++) if (SKYLINE[i].building == b) return V3{SKYLINE[i].x, SKYLINE_GROUND, SKYLINE[i].z};      // its lowest tier comes first
     return V3{0, SKYLINE_GROUND, 0};
 }
-Mesh skyline_build(V3 anchor, bool close, int building) {
+const SkyDepot* skyline_depot(int b) { for (int i = 0; i < NSKYLINE_DEPOT; i++) if (SKYLINE_DEPOT[i].building == b) return &SKYLINE_DEPOT[i]; return nullptr; }
+bool skyline_depot_near(double x, double z, double r) {
+    for (int i = 0; i < NSKYLINE; i++) {
+        const SkyTier& t = SKYLINE[i];
+        if (t.shape == TIER_DEPOT && (t.x - x) * (t.x - x) + (t.z - z) * (t.z - z) < r * r) return true;
+    }
+    return false;
+}
+Mesh skyline_build(V3 anchor, bool close, int building, double sink, V3 toTrack) {
     MeshBuilder mb;
     for (int i = 0; i < NSKYLINE; i++) {
         const SkyTier& t = SKYLINE[i];
         if (building >= 0 && t.building != building) continue;
         if (t.shape == TIER_BALLPARK) { wrigley_model(mb, anchor, close); continue; }
+        if (t.shape == TIER_TERMINAL) {
+            terminal_model(mb, t, V3{t.x, anchor.y, t.z} - anchor, close, t.y0 < 0.5 && (close || sink > 0.5) ? m_max(close ? 4.0 : 0.0, sink + 0.5) : 0);
+            continue;
+        }
+        if (t.shape == TIER_GASHOLDER) {
+            gasholder_model(mb, t, V3{t.x, anchor.y, t.z} - anchor, close, t.y0 < 0.5 && (close || sink > 0.5) ? m_max(close ? 4.0 : 0.0, sink + 0.5) : 0, i);
+            continue;
+        }
+        if (t.shape == TIER_DEPOT && skyline_depot(t.building)) {
+            depot_model(mb, t, *skyline_depot(t.building), V3{t.x, anchor.y, t.z} - anchor, close, toTrack, t.y0 < 0.5 && (close || sink > 0.5) ? m_max(close ? 4.0 : 0.0, sink + 0.5) : 0);
+            continue;
+        }
         // (a floodlit top or a beacon comes on when it is properly dark, not with the first lamps of dusk:
         // lit at the first trace of evening, the tops stood out gold against a sky still light)
         Col wall = {t.wall[0], t.wall[1], t.wall[2], (u8)(t.lit ? 150 : 255)};
-        V3 c = V3{t.x, SKYLINE_GROUND, t.z} - anchor;
+        V3 c = V3{t.x, anchor.y, t.z} - anchor;                         // every tier on the ground its building's anchor stands on
         double hx = t.ew / 2, hz = t.ns / 2;
-        int sides = t.shape == TIER_BOX || t.shape == TIER_PYRAMID || t.shape == TIER_SPIRE ? 4 : t.shape == TIER_OCTAGON ? 8 : 12;
+        int sides = t.shape == TIER_BOX || t.shape == TIER_PYRAMID || t.shape == TIER_SPIRE || t.shape == TIER_DEPOT || t.shape == TIER_TERMINAL ? 4 : t.shape == TIER_OCTAGON ? 8 : 12;
         bool taper = t.shape == TIER_PYRAMID || t.shape == TIER_SPIRE, dome = t.shape == TIER_DOME;
         auto ring = [&](int k, double y, double f) {
             double a = 2 * PI * (k + 0.5) / sides, r = sides == 4 ? 1.41421356 : 1.0 / m_cos(PI / sides);
             return c + V3{hx * f * r * m_cos(a), y, hz * f * r * m_sin(a)};
         };
-        double foot = close && t.y0 < 0.5 ? -4.0 : t.y0;               // close to, a building goes down into whatever ground it stands on
+        // A building goes down into whatever ground it stands on: close to, 4 m at least, and as far as the ground falls
+        // away under it (sink) near and far
+        double foot = t.y0 < 0.5 && (close || sink > 0.5) ? -m_max(close ? 4.0 : 0.0, sink + 0.5) : t.y0;
         int levels = dome ? 5 : 1;
         for (int l = 0; l < levels; l++) {
             double u0 = (double)l / levels, u1 = (double)(l + 1) / levels;

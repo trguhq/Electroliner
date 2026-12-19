@@ -2602,7 +2602,7 @@ structure numbers (docs/north_research.md, B3); OpenStreetMap power lines (ODbL)
   . , ' - / ( ) : (the cars' lettering uses none of them, so it is unchanged).
 - tools/shot.cpp: PLACARDS=mask (1 stations, 2 landmarks) and STOPAREAS=list of stops render them.
 
-## Wrigley Field as it stood in 1950; the speed warning for a curve (0.2.39, not yet published)
+## Wrigley Field as it stood in 1950; the speed warning for a curve (0.2.39)
 
 - Wrigley Field has a model of its own (src/wrigley.cpp), in place of the eight boxes it was: the double-deck grandstand
   of 1914 and 1927-28 round the home-plate corner (lower deck from the field wall, upper deck under the roof on its
@@ -2635,3 +2635,62 @@ structure numbers (docs/north_research.md, B3); OpenStreetMap power lines (ODbL)
 - Stop areas, station names and landmark names are now on by default, as asked (with the High-vis HUD). A choice made
   in Settings is kept in the browser under new names ('electroliner.names', 'electroliner.stopAreas'), and only when it
   is made: 0.2.37-38 wrote 'off' for them at every first visit, chosen or not, and those values are not read.
+
+## Landmarks on their own ground; the stations at Kenosha, Racine and Milwaukee; the gas holders (0.2.40, not yet published)
+
+- **Every landmark stands on its own ground.** The skyline set every landmark on the Loop's street level (180.6 m),
+  so those on higher ground were buried: of 194, ten wholly and eighteen more than half, among them Kenosha's depot
+  (ground 10 m higher), the Racine station (17 m), Lake Bluff's Village Hall (27 m), Abbott, the Great Lakes buildings,
+  the Lake County Courthouse, Pabst and the Town of Lake water tower (39 m). Now each stands on the ground under its
+  centre wherever the map has measured ground there (`world_has_ground`: beside the line, or inside the wide grid's
+  stored columns, not its carried-on edge); three with no measured ground keep the old level. Its walls go down as far
+  as the ground falls away under any of its ground-floor tiers (7 m under Pabst's brewhouses).
+- **Scene buildings clear of the landmarks.** A scene building was left out only where its centre lay in a landmark's
+  first tier. Now every tier a landmark stands on counts, and a building whose outline runs into one goes too (76 of
+  them; 224 in all with the extra tiers), mostly in the Loop, by Grant Park, at the Willow Street gas works and in
+  downtown Milwaukee. Buried, these overlaps had not shown.
+- **Kenosha.** The 1922 depot is now our Kenosha station, modelled from the Wisconsin Historical Society's survey (AHI
+  9656): "The one-story red brick building has a low-pitched hipped roof, originally covered with green Spanish
+  tiles", wide-overhanging eaves with "exposed rafter tails, and triangular knee braces", and "Four large, unfluted
+  columns of cast concrete support the broad front veranda"; "Resembling a Craftsman bungalow", "one of several
+  standard plans for North Shore depots", probably by Arthur Gerber (src/depot.cpp). Its place: the part of today's
+  outline (OpenStreetMap way 676406649, 38 x 59 m with later additions over the right of way) along 63rd Street on
+  the east, 12 x 28 m with the veranda. ASSUMED: its size, the doors and windows, the agent's bay on the track side,
+  the chimney, the name boards hung from the eave, the paving out to the platform, that the veranda faced 63rd Street.
+  The stop had been moved 98 m north across 63rd Street (stations are moved off a street to its far side); a station
+  whose own building stands as a landmark now keeps its platforms on that building's side of the street, so Kenosha's
+  end 8 m short of 63rd Street, beside the depot (s = 97,754). Where such a building stands, the stand-in station
+  house and its lot of cars are not drawn.
+- **Racine.** The West Racine station (west of the track, by Washington Avenue) is drawn on the same standard plan,
+  its veranda towards Washington Avenue, its name board RACINE: ASSUMED, no description found (the 1933 Sanborn map
+  of Racine does not cover West Racine). Its platforms already ran past it; the stand-in house is gone.
+- **The Milwaukee terminal.** The head house had been set 24 m north of its place "just beyond the bumpers"; the
+  1951 air photograph shows its south wall at the ends of the stub tracks, 31 x 31 m, and there it now stands. Its
+  model (src/depot.cpp) follows the sources: "A one story brick terminal", architect Arthur Gerber, "It had a capacity
+  of three 5-car trains" (Street Guide to Old Milwaukee); "three stub tracks at high level platforms" (Jim Boyd,
+  Railfan & Railroad, January 1988); and photographs of about 1951-62 (The Trolley Dodger; Milwaukee County Historical
+  Society; railpictures.net): very dark brown brick with light grey trim at the base, the cornice and the coping;
+  square piers above the parapet with stepped grey caps, fluted grey pendants and globe lamps; dark green window
+  frames; a flat canopy over the Michigan Street walk on posts at the kerb; the corner entrance under a canopy
+  lettered NORTH SHORE LINE; a long 6th Street front of large windows; a higher roof edged in red tile; and on the
+  corner of the roof, on guy wires, NORTH / SHORE / LINE in red neon on a dark green panel (it glows red after dark).
+  The platforms are now high (at the cars' floor), wooden, each under its own umbrella canopy on one row of steel
+  columns with curved ribs, with pipe railings at their south ends. ASSUMED: the heights, the bays, the back wall, the
+  raised roof's form, the canopies' sizes. Two tracks of the three are modelled.
+- **No room for a longer train there.** The tracks ran from Clybourn Street to the head house's wall, about 102 m of
+  platform; the terminal held "three 5-car trains". A five-car train of 700s (87 m) fits; a six-car train (105 m)
+  stands 3-4 m out over Clybourn Street's north walk even at the bumpers.
+- **Gas holders.** The holders at Peoples Gas' Willow Street works (two), the Public Service Company's at Oakton and
+  McCormick, Milwaukee Gas Light's West Side works (four) and Kenosha's (two) were drawn as round buildings with rows of
+  windows. They are now column-guided telescoping holders (src/gasholder.cpp): a ring of steel guide columns with a
+  girder at the head of each tier and crossed ties in each bay, round the water tank and three lifts under a shallow
+  domed crown. ASSUMED: the columns and tiers, and how far up each holder's lifts stand (varied from holder to holder).
+- **Next stop.** Both HUDs give the next stop of the run's own timetable, by name ("next stop Wilson Avenue, 4.00
+  mi"): the page sends the run's calls to the simulator whether or not their stop areas are shown, and the next stop
+  is the next of them. Name boards still show at every station.
+- **Name boards for long names.** A landmark's name over 34 letters now loses what follows a comma or a dash, then
+  what follows "and", and "North Shore Line" becomes "North Shore", before it is cut at a word: the Harrison Street
+  shops read "NORTH SHORE HARRISON STREET SHOPS" (cut, "shops" was lost and they read as a second station), the
+  Milwaukee terminal "NORTH SHORE MILWAUKEE TERMINAL".
+- Tools: `build/shot` takes SPOTW (views placed by map coordinates, for places beyond the end of the track) and
+  SKYGROUND (each landmark's ground, slope and nearness to the track, and scene buildings running into it).

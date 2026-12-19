@@ -502,65 +502,76 @@
   "name": "North Shore Line Milwaukee terminal (6th and Michigan)",
   "name_today": "site of the office building at 501 W Michigan St",
   "address": "SE corner N 6th St and W Michigan St, Milwaukee WI",
-  "lat": 43.03722,
-  "lon": -87.91862,
-  "coord_basis": "measured on the Milwaukee County 1951 air photo (georeferenced to about 5 m)",
+  "lat": 43.037225,
+  "lon": -87.918596,
+  "coord_basis": "measured on the Milwaukee County 1951 air photo (georeferenced to about 5 m): the head house's roof outline, 31 x 31 m, its south wall at the ends of the stub tracks",
   "year": 1920,
   "demolished": 1964,
-  "height_m": 10,
-  "top_m": 10,
-  "storeys": 2,
+  "height_m": 7.6,
+  "top_m": 12,
+  "storeys": 1,
   "plan": {
-   "ew_m": 36,
-   "ns_m": 33,
+   "ew_m": 31,
+   "ns_m": 31,
    "shape": "square head house on the street corner; platform sheds run 90 m south behind it to Clybourn St",
-   "note": "plan measured on the 1951 air photo: head house 36 x 33 m; platform canopies 30 x 88 m south of it (43.03707 to 43.03628) over the stub tracks; a separate building 25 x 47 m (Merchandise Despatch, probable) on the east side at 43.0364, -87.91835. Opened 15 Sept 1920 (sourced in the route research). Storeys, heights, materials and the demolition year are ESTIMATED / not verified. NOTE: the head house stands across the end of the stub tracks (the last centre-line point is inside it), so it must be exempt from the track-clearance push, or the track must end at the back wall; the canopies are not given as tiers for the same reason."
+   "note": "Head house measured on the 1951 air photo: 31 x 31 m, the stub tracks ending at its south wall; a separate building 25 x 47 m (the \"Merchandise Dispatch\" freight house, probable) on the east side. Opened 15 Sept 1920; razed late May to early June 1964. \"A one story brick terminal ... with dimensions of 150x350 feet\" (the whole, with its platforms) \"and costing $600,000\", architect Arthur Gerber; \"It had a capacity of three 5-car trains\" (Street Guide to Old Milwaukee). \"The North Shore terminal had three stub tracks at high level platforms. Servicing pits ran the length of these same platforms\"; the switches lay in the brick-paved intersection of 6th and Clybourn, worked from a shanty at the end of the platforms (Jim Boyd, Railfan & Railroad, January 1988). Heights ESTIMATED."
   },
-  "description": "The railway's own downtown terminal: a low flat-roofed head house on the corner with the main entrance and neon signs on 6th and Michigan, a concourse behind and four or five stub tracks under canopies running south to Clybourn Street, where the trains cross the intersection on to the viaduct. Freight (Merchandise Despatch) house on the east side of the tracks. Described from the 1951 and 1956 air photos and photo captions; no measured drawing found.",
+  "description": "The railway's own downtown terminal at 6th and Michigan, 1920, by Arthur Gerber: \"a handsome brick depot that would do justice to any prosperous railroad, complete with [a] lunch counter\" (Railfan & Railroad, 1988). Photographs (c.1951 to 1962, The Trolley Dodger; Milwaukee County Historical Society) show one storey of very dark brown brick with light grey trim on the base, round the windows and at the cornice and coping; square piers rising above the parapet with stepped grey caps, a fluted grey pendant on each face and globe lamps under the caps; dark green window frames; a flat canopy over the Michigan Street walk on posts at the kerb; a corner entrance under a broad flat canopy lettered NORTH SHORE LINE; a long 6th Street front of large windows between piers; a higher roof edged in red tile behind the parapet; and on the corner of the roof, on guy wires, a sign NORTH / SHORE / LINE in three lines of red neon on a dark green panel. Each platform had its own umbrella canopy on one row of riveted steel columns. Modelled by src/depot.cpp; the parts the photographs do not show (the rear wall's details, the heights) are ASSUMED.",
   "side_of_track": "east",
   "distance_m": 10,
   "confidence": 2,
   "sources": [
    "https://lio.milwaukeecountywi.gov/imagery/rest/services/aerial/aerial_1951/ImageServer",
    "https://lio.milwaukeecountywi.gov/imagery/rest/services/aerial/aerial_1956/ImageServer",
-   "https://urbanmilwaukee.com/business/chicago-north-shore-and-milwaukee-railroad/"
+   "https://urbanmilwaukee.com/business/chicago-north-shore-and-milwaukee-railroad/",
+   "http://oldmilwaukee.net/detail-history-form.php?id=62",
+   "https://railfan.com/25-years-gone-north-shore-line/",
+   "https://thetrolleydodger.com/2023/08/23/north-shore-line-rarities-part-one/",
+   "https://thetrolleydodger.com/2021/11/19/milwaukee-then-and-now/",
+   "https://www.railpictures.net/photo/295140",
+   "https://www.railpictures.net/photo/645462"
   ],
   "tiers": [
    {
     "from_m": 0,
-    "to_m": 10,
-    "ew_m": 36,
-    "ns_m": 33,
+    "to_m": 7.6,
+    "ew_m": 31,
+    "ns_m": 31,
     "offset_east_m": 0,
     "offset_south_m": 0,
-    "shape": "box",
-    "note": "head house, two storeys [height estimated]"
+    "shape": "terminal",
+    "note": "the head house, its roof outline on the 1951 air photograph (31 x 31 m), its south wall at the ends of the stub tracks; a model of its own (src/depot.cpp)"
    },
    {
     "from_m": 0,
     "to_m": 8,
     "ew_m": 25,
     "ns_m": 47,
-    "offset_east_m": 23,
-    "offset_south_m": 88,
+    "offset_east_m": 21.0,
+    "offset_south_m": 88.5,
     "shape": "box",
     "note": "freight house east of the platform tracks, from the 1951 air photo [height estimated]"
    }
   ],
   "colours": {
    "walls": [
-    0.7,
-    0.62,
-    0.5
+    0.31,
+    0.21,
+    0.16
    ],
    "crown": [
-    0.7,
     0.62,
-    0.5
+    0.62,
+    0.6
    ],
-   "note": "ESTIMATED (buff brick / terra cotta); no colour source found."
+   "roof": [
+    0.55,
+    0.25,
+    0.18
+   ],
+   "note": "very dark brown brick, light grey trim, red tile, as a colour slide of about 1960 shows them; shades ASSUMED."
   },
-  "lit_at_night": "Neon signs at the main entrance (company photo of 1931 cited in the route research); nothing else known."
+  "lit_at_night": "The red neon NORTH SHORE LINE sign on the roof; globe lamps on the piers; the waiting room's windows."
  },
  {
   "rank": 7,
@@ -1274,23 +1285,23 @@
   "name": "North Shore Line Kenosha station",
   "name_today": "former station, 2703 63rd St (commercial / school use)",
   "address": "2703 63rd St, Kenosha WI",
-  "lat": 42.57725,
-  "lon": -87.8419,
-  "coord_basis": "route research (1958 USGS map \"C NS & M Station\") and OSM building way 676406649 (centre 42.57725, -87.84205, today with additions)",
+  "lat": 42.577377,
+  "lon": -87.841954,
+  "coord_basis": "OSM building way 676406649 (today 38 x 59 m with later additions, over the old right of way): the 1922 depot taken as the part of it along 63rd Street on the east, its north front on the outline's north edge (42.57751) and its east wall on the outline's (-87.84188); route research (1958 USGS map \"C NS & M Station\")",
   "year": 1922,
   "demolished": null,
-  "height_m": 4.5,
-  "top_m": 8,
+  "height_m": 4.1,
+  "top_m": 7.6,
   "storeys": 1,
   "plan": {
    "ew_m": 12,
    "ns_m": 28,
    "shape": "single-storey station parallel to the track on its east side, broad hipped roof with deep eaves",
-   "note": "Built 1922, Arthur U. Gerber, \"resembles a Craftsman bungalow\" (Wisconsin Historical Society; SAH Archipedia); survives. Size of the 1922 building, heights, wall material and roof colour ESTIMATED (today's OSM outline of 38 x 59 m includes later additions)."
+   "note": "Built 1922, probably Arthur U. Gerber, \"one of several standard plans for North Shore depots\" (Wisconsin Historical Society AHI 9656); survives, with additions. Size ESTIMATED: 12 x 28 m with the veranda (today's OSM outline of 38 x 59 m includes later additions)."
   },
-  "description": "The 1922 Kenosha depot on the south side of 63rd Street, east of the tracks, where every train including the Electroliners stopped: a low bungalow-style building under a wide hipped roof, with long platforms. A twin of the Mundelein station.",
+  "description": "The 1922 Kenosha depot on the south side of 63rd Street, east of the tracks, where every train including the Electroliners stopped. \"The one-story red brick building has a low-pitched hipped roof, originally covered with green Spanish tiles\", with wide-overhanging eaves, \"exposed rafter tails, and triangular knee braces\"; \"Four large, unfluted columns of cast concrete support the broad front veranda\" (Wisconsin Historical Society, AHI 9656, which calls it \"Resembling a Craftsman bungalow\"). Later the \"Spaghetti Station\" restaurant, with a Milwaukee Road dining car attached. Modelled by src/depot.cpp: ASSUMED its doors and windows, an agent's bay on the track side, the chimney, the name boards, and that the veranda faced 63rd Street.",
   "side_of_track": "east",
-  "distance_m": 20,
+  "distance_m": 15,
   "confidence": 3,
   "sources": [
    "https://wisconsinhistory.org/Records/Property/HI9656",
@@ -1300,39 +1311,39 @@
   "tiers": [
    {
     "from_m": 0,
-    "to_m": 4.5,
+    "to_m": 7.6,
     "ew_m": 12,
     "ns_m": 28,
     "offset_east_m": 0,
     "offset_south_m": 0,
-    "shape": "box",
-    "note": "station building [size and height estimated]"
-   },
-   {
-    "from_m": 4.5,
-    "to_m": 8,
-    "ew_m": 16,
-    "ns_m": 32,
-    "offset_east_m": 0,
-    "offset_south_m": 0,
-    "shape": "pyramid",
-    "note": "hipped roof with deep eaves [estimated]"
+    "shape": "depot",
+    "note": "the depot with its veranda at the 63rd Street end [size estimated]; a model of its own (src/depot.cpp)"
    }
   ],
   "colours": {
    "walls": [
-    0.66,
-    0.56,
-    0.44
+    0.55,
+    0.26,
+    0.19
    ],
    "crown": [
-    0.36,
-    0.38,
+    0.31,
+    0.46,
     0.34
    ],
-   "note": "ESTIMATED (brick or stucco not established); roof dark tile [estimated]."
+   "roof": [
+    0.31,
+    0.46,
+    0.34
+   ],
+   "note": "red brick and green Spanish tile, as the Wisconsin Historical Society's survey describes them; shades ASSUMED."
   },
-  "lit_at_night": "Not known."
+  "lit_at_night": "Waiting-room windows and a veranda lamp, ASSUMED.",
+  "depot": {
+   "front": "north",
+   "veranda_m": 4.0,
+   "board": "KENOSHA"
+  }
  },
  {
   "rank": 16,
@@ -1363,23 +1374,13 @@
   "tiers": [
    {
     "from_m": 0,
-    "to_m": 5,
+    "to_m": 7.6,
     "ew_m": 12,
     "ns_m": 30,
     "offset_east_m": 0,
     "offset_south_m": 0,
-    "shape": "box",
-    "note": "station building [all estimated]"
-   },
-   {
-    "from_m": 5,
-    "to_m": 8,
-    "ew_m": 15,
-    "ns_m": 33,
-    "offset_east_m": 0,
-    "offset_south_m": 0,
-    "shape": "pyramid",
-    "note": "hipped roof [estimated]"
+    "shape": "depot",
+    "note": "the station building [all estimated]; drawn on the railway's standard depot plan, as at Kenosha (src/depot.cpp), its veranda towards Washington Avenue: ASSUMED"
    }
   ],
   "colours": {
@@ -1393,9 +1394,19 @@
     0.33,
     0.32
    ],
-   "note": "ESTIMATED brick."
+   "note": "ESTIMATED brick; roof colour ESTIMATED.",
+   "roof": [
+    0.34,
+    0.33,
+    0.32
+   ]
   },
-  "lit_at_night": "Not known."
+  "lit_at_night": "Waiting-room windows and a veranda lamp, ASSUMED.",
+  "depot": {
+   "front": "south",
+   "veranda_m": 4.0,
+   "board": "RACINE"
+  }
  },
  {
   "rank": 17,
@@ -1627,7 +1638,7 @@
     "ns_m": 65,
     "offset_east_m": -49,
     "offset_south_m": -44,
-    "shape": "cylinder",
+    "shape": "gasholder",
     "note": "holder A [height estimated]"
    },
    {
@@ -1637,7 +1648,7 @@
     "ns_m": 55,
     "offset_east_m": 65,
     "offset_south_m": -56,
-    "shape": "cylinder",
+    "shape": "gasholder",
     "note": "holder B [height estimated]"
    },
    {
@@ -1647,7 +1658,7 @@
     "ns_m": 65,
     "offset_east_m": -73,
     "offset_south_m": 56,
-    "shape": "cylinder",
+    "shape": "gasholder",
     "note": "holder C [height estimated]"
    },
    {
@@ -1657,7 +1668,7 @@
     "ns_m": 55,
     "offset_east_m": 73,
     "offset_south_m": 44,
-    "shape": "cylinder",
+    "shape": "gasholder",
     "note": "holder D [height estimated]"
    }
   ],
@@ -1674,7 +1685,8 @@
    ],
    "note": "Dark painted steel [estimated]."
   },
-  "lit_at_night": "Not known."
+  "lit_at_night": "Not known.",
+  "model_note": "Drawn as a column-guided telescoping gas holder (src/gasholder.cpp): lattice guide columns, girders and crossed ties, the water tank and three lifts under a domed crown; how far up the lifts stand is ASSUMED."
  },
  {
   "rank": 21,
@@ -2506,7 +2518,7 @@
     "ns_m": 30,
     "offset_east_m": -22,
     "offset_south_m": 0,
-    "shape": "cylinder",
+    "shape": "gasholder",
     "note": "holder [all estimated]"
    },
    {
@@ -2516,7 +2528,7 @@
     "ns_m": 26,
     "offset_east_m": 22,
     "offset_south_m": 0,
-    "shape": "cylinder",
+    "shape": "gasholder",
     "note": "holder [all estimated]"
    }
   ],
@@ -2533,7 +2545,8 @@
    ],
    "note": "ESTIMATED dark painted steel."
   },
-  "lit_at_night": "Not known."
+  "lit_at_night": "Not known.",
+  "model_note": "Drawn as a column-guided telescoping gas holder (src/gasholder.cpp): lattice guide columns, girders and crossed ties, the water tank and three lifts under a domed crown; how far up the lifts stand is ASSUMED."
  },
  {
   "rank": 32,

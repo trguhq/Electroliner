@@ -12,7 +12,12 @@ def short(name):
     n = unicodedata.normalize('NFKD', name).encode('ascii', 'ignore').decode()
     n = re.sub(r'\s*\([^)]*\)', '', n).replace('\u2019', "'").strip()
     n = re.sub(r'\s+', ' ', n)
+    if len(n) > 34 and re.search(r', | - ', n):                        # "X, Loyola University", "X - Pump and Blower House": the first part
+        first = re.split(r', | - ', n)[0]
+        if len(first) >= 10: n = first
     if len(n) > 34 and ' and ' in n: n = n.split(' and ')[0]          # "X and Y": the first
+    for a_, b_ in (('North Shore Line ', 'North Shore '), ('Chicago & North Western ', 'North Western ')):     # as people said it (cut, "shops" was lost
+        if len(n) > 34: n = n.replace(a_, b_)                                                                # and the Harrison Street shops read as a station)
     if len(n) > 34:                                                    # still long: up to the last whole word that fits
         cut = n[:34].rsplit(' ', 1)[0]; n = cut.rstrip(',;:-')
     return n

@@ -454,6 +454,41 @@ int main(int argc, char** argv) {
         return 0;
     }
     if (getenv("HIDE_SRC")) sim_hide_sources(atoi(getenv("HIDE_SRC")));      // leave out buildings by source tag (32768: the reconstructions)
+    if (getenv("SKYGROUND")) {   // each landmark: where it stands and the ground there, against the Loop's street level the skyline used to stand all of them on
+        for (int b = 0; b < skyline_count(); b++) { V3 p = skyline_position(b); double ss, ll; route_locate(*s.world.route, p.x, p.z, ss, ll); printf("sky %d %.1f %.1f ground %.2f has %d s %.0f lat %.1f\n", b, p.x, p.z, world_ground(*s.world.route, p.x, p.z), (int)world_has_ground(*s.world.route, p.x, p.z), ss, ll); }
+        for (int i = 0; i < NSKYLINE; i++) {
+            const SkyTier& t = SKYLINE[i]; if (t.y0 > 0.5) continue;
+            V3 p = skyline_position(t.building); double g0 = world_ground(*s.world.route, p.x, p.z), lo = 1e9, hi = -1e9;
+            for (int c = 0; c < 9; c++) { double gx = t.x + (c % 3 - 1) * t.ew / 2, gz = t.z + (c / 3 - 1) * t.ns / 2, g = world_ground(*s.world.route, gx, gz); lo = g < lo ? g : lo; hi = g > hi ? g : hi; }
+            printf("tier %d of %d: %.0fx%.0f m, anchor ground %.2f, footprint %.2f..%.2f\n", i, t.building, t.ew, t.ns, g0, lo, hi);
+            double near = 1e9, ns_ = 0;
+            for (int u = 0; u <= 8; u++) for (int w = 0; w <= 8; w++) { double ss, ll; route_locate(*s.world.route, t.x + (u / 8.0 - 0.5) * t.ew, t.z + (w / 8.0 - 0.5) * t.ns, ss, ll); if (m_abs(ll) < near) { near = m_abs(ll); ns_ = ss; } }
+            printf("track %d of %d: nearest %.1f m at s %.0f\n", i, t.building, near, ns_);
+        }
+        {   // scene buildings whose outline runs into a landmark's lowest tiers (only a building's centre is checked when the scene is made)
+            const SceneData& sc = scene_howard_dempster; int nb = sc.bldSec[sc.nsec];
+            for (int i = 0; i < NSKYLINE; i++) {
+                const SkyTier& t = SKYLINE[i]; if (t.y0 > 0.5) continue;
+                double hx = t.ew / 2 - 0.5, hz = t.ns / 2 - 0.5;
+                for (int q = 0; q < nb; q++) {
+                    const SceneBuilding& B = sc.blds[q]; int in = 0;
+                    for (int k = 0; k < B.n; k++) { double px = sc.bpts[2 * (B.first + k)], pz = sc.bpts[2 * (B.first + k) + 1]; if (m_abs(px - t.x) < hx && m_abs(pz - t.z) < hz) in++; }
+                    for (int c = 0; c < 4; c++) {                 // a tier's corner inside the building's outline
+                        double cx = t.x + (c & 1 ? hx : -hx), cz = t.z + (c & 2 ? hz : -hz); bool odd = false;
+                        for (int k = 0, j = B.n - 1; k < B.n; j = k++) {
+                            double xi = sc.bpts[2 * (B.first + k)], zi = sc.bpts[2 * (B.first + k) + 1], xj = sc.bpts[2 * (B.first + j)], zj = sc.bpts[2 * (B.first + j) + 1];
+                            if ((zi > cz) != (zj > cz) && cx < (xj - xi) * (cz - zi) / (zj - zi) + xi) odd = !odd;
+                        }
+                        if (odd) in++;
+                    }
+                    if (in) { double ss, ll; route_locate(*s.world.route, sc.bpts[2 * B.first], sc.bpts[2 * B.first + 1], ss, ll); printf("overlap tier %d of %d: scene building %d (%d points, type %d, %d levels) at s %.0f lat %.1f\n", i, t.building, q, in, B.type, B.levels, ss, ll); }
+                }
+            }
+        }
+        printf("route length %.1f\n", route_length(*s.world.route));
+        for (double q = 150600; q <= route_length(*s.world.route) + 1; q += 20) { Frame g = route_frame(*s.world.route, q); printf("end s %.0f: %.1f %.2f %.1f\n", q, g.p.x, g.p.y, g.p.z); }
+        return 0;
+    }
     if (getenv("PLACARDS")) sim_placards(atoi(getenv("PLACARDS")));          // name boards: 1 stations, 2 landmarks, 3 both
     if (getenv("STOPAREAS")) { sim_stop_areas(1); for (const char* q = getenv("STOPAREAS"); *q; ) { sim_stop_area(atoi(q)); while (*q && *q != ',') q++; if (*q) q++; } }      // the stop areas at these stops (from 0), as Settings shows them
     if (getenv("ELPIC")) {       // the Electroliner's picture for the start menu
@@ -833,6 +868,26 @@ int main(int argc, char** argv) {
         double a = 0, b = 0; sscanf(getenv("SUPPORTS"), "%lf,%lf", &a, &b); double sv[4096]; int kv[4096];
         int n = world_supports(a, b, sv, kv, 4096);
         for (int i = 0; i < n; i++) printf("support %.1f kind %d%s\n", sv[i], kv[i], i ? "" : "");
+        return 0;
+    }
+    if (getenv("SPOTW")) {       /* views placed in the world: "name,x,z,h,lookX,lookZ,lookH;..." (heights over the ground there) */
+        const char* q = getenv("SPOTW");
+        while (*q) {
+            char name[64]; double v[6]; int used = 0;
+            if (sscanf(q, "%63[^,],%lf,%lf,%lf,%lf,%lf,%lf%n", name, v, v + 1, v + 2, v + 3, v + 4, v + 5, &used) < 7) break;
+            sim_other_trains(getenv("SPOTS_AI") != nullptr);
+            sim_configure(0, 3, 1950, 157, (getenv("SPOTS_HOUR") ? atof(getenv("SPOTS_HOUR")) : 10) * 3600, 1);
+            const RouteData& rd = *s.world.route; double ss, ll; route_locate(rd, v[0], v[1], ss, ll);
+            if (ss > route_length(rd)) ss = route_length(rd);
+            s.train.s = ss - 400; s.camWorld = true;
+            s.camEye = V3{v[0], world_ground(rd, v[0], v[1]) + v[2], v[1]}; s.camLook = V3{v[3], world_ground(rd, v[3], v[4]) + v[5], v[4]};
+            world_update(s.world, ss, 0); world_update(s.world, s.train.s, 0); world_update(s.world, ss, 0);
+            sim_step(0.001); sim_draw(W, H);
+            char path[512]; snprintf(path, sizeof path, "%s/%s.png", dir, name);
+            if (!png_write(path, soft_pixels(), W, H)) return 1;
+            printf("%s  (%ld triangles, %d sections)\n", path, soft_triangles_drawn(), s.world.loadedCount);
+            q += used; if (*q == ';') q++;
+        }
         return 0;
     }
     if (getenv("SPOTS")) {       /* free views named at run time: "name,at,camS,camR,camH,lookS,lookR,lookH;..." (the train is hidden by standing it 400 m back unless SPOTS_TRAIN is set) */

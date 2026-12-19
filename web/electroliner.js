@@ -738,9 +738,10 @@ const VQ = '?v=' + (new URL(document.currentScript.src).searchParams.get('v') ||
   // The stop areas (Settings): the program is told which stops to mark whenever that changes: those of the run's
   // timetable, or for a run without one every stop from where it starts to where it is bound.
   let saKey = null;
+  // The run's stops go to the simulator whether or not their areas are shown: its next stop (both HUDs) is the next of them
   const stopAreas = () => {
     let list = [];
-    if (view.stops && run && run.cfg) {
+    if (run && run.cfg) {
       if (run.sched) list = run.sched.stops.map((st) => st.i).filter((i) => i >= 0);
       else { const a = Math.min(run.cfg[0], run.cfg[1]), b = Math.max(run.cfg[0], run.cfg[1]); for (let i = a; i <= b; i++) list.push(i); }
     }
@@ -840,7 +841,9 @@ const VQ = '?v=' + (new URL(document.currentScript.src).searchParams.get('v') ||
     bar.style.background = lever < 0 ? '#d9694a' : '#5fae6b';
     $('pos').textContent = (h[1] / 1609.344).toFixed(2) + ' of ' + (h[2] / 1609.344).toFixed(2) + ' mi';
     $('grade').textContent = 'grade ' + (h[3] * 100 >= 0 ? '+' : '') + (h[3] * 100).toFixed(1) + '%';
-    $('next').textContent = h[8] >= 0 ? 'next stop ' + (h[8] / 1609.344).toFixed(2) + ' mi' : 'end of the track built so far';
+    // the next stop of the run's own timetable (the simulator skips the stations it does not call at), by name
+    const nextStop = () => h[8] >= 0 ? 'next stop ' + ((h[25] | 0) > 0 && STATIONS[(h[25] | 0) - 1] ? STATIONS[(h[25] | 0) - 1] + ', ' : '') + (h[8] / 1609.344).toFixed(2) + ' mi' : 'end of the track built so far';
+    $('next').textContent = nextStop();
     const sig = $('sig');
     if (h[24] > 0) sig.innerHTML = '<b style="color:#f2c230">TURNING THE TRAIN</b> ' + (h[24] === 1 ? 'running south into the centre track' : (h[24] === 2 || h[24] === 5) ? 'the motorman is walking through to the other cab' : h[24] === 3 ? 'in the other cab; waiting for the road to the northbound platform' : 'coming up to the northbound platform: the train is yours when it stops');
     else if (h[21] > 0) {         // a dispatcher's order to an inferior train: into the passing track, and wait
@@ -854,7 +857,7 @@ const VQ = '?v=' + (new URL(document.currentScript.src).searchParams.get('v') ||
     if (h[10]) {
       const arrived = h[10] === h[12] && h[11] > 0;
       $('state').textContent = (arrived ? 'Arrived at ' : 'Stopped at ') + STATIONS[h[10] - 1] + (h[11] > 0 ? ' ✓' : '');
-      $('next').textContent = arrived ? 'run complete — Esc for the menu' : h[11] > 0 ? 'station stops made: ' + (h[11] | 0) : 'for ' + STATIONS[h[12] - 1];
+      $('next').textContent = arrived ? 'run complete — Esc for the menu' : nextStop() + (h[11] > 0 ? ' · stops made: ' + (h[11] | 0) : ' · for ' + STATIONS[h[12] - 1]);
       // At the end of a run the motorman changes ends: after a short stand the train is set for the trip back.
       if (arrived && run && run.cfg && !menu.open) {
         const back = [run.cfg[1], run.cfg[0]], wrong = wrongWayRun(back[0], back[1]);

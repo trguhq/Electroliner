@@ -700,14 +700,24 @@ for w, kind, width in road_ways:
     if not m_.any() or s[m_].min() < YELLOW_END + 20 or s[m_].max() > STREET0 - 40: continue
     if s[m_].max() - s[m_].min() > 70: continue                       # laid along the roadbed, not across it
     _xs.append((float(s[m_].min()), float(s[m_].max())))
+# Where the station's own building stands as a landmark (a depot: "depot" in its record, src/depot.cpp) the
+# platforms stay on the depot's side of the street, beside it: Kenosha's of 1922 stood south of 63rd Street.
+import landmarks as _lmk
+_DEPOT_S = []
+for b_ in _lmk.load(ROOT):
+    if not b_.get('depot'): continue
+    s_d, d_d = locate(np.array([proj(b_['lat'], b_['lon'])]))
+    if d_d[0] < 60: _DEPOT_S.append(float(s_d[0]))
 _moved = []
 for i_, (s_, k_, n_) in enumerate(stations):
     if k_ not in _PLAT: continue
+    dep_ = [d_ for d_ in _DEPOT_S if abs(d_ - s_) < 200]
     for _ in range(3):
-        hit_ = [c_[0] + c_[2] / 2 for c_ in cross if s_ + _PLAT[k_][0] - c_[2] / 2 - 6 < c_[0] < s_ + _PLAT[k_][1] + c_[2] / 2 + 6]
-        hit_ += [b_ for a_, b_ in _xs if a_ - 6 < s_ + _PLAT[k_][1] and b_ + 6 > s_ + _PLAT[k_][0]]
+        hit_ = [(c_[0] - c_[2] / 2, c_[0] + c_[2] / 2) for c_ in cross if s_ + _PLAT[k_][0] - c_[2] / 2 - 6 < c_[0] < s_ + _PLAT[k_][1] + c_[2] / 2 + 6]
+        hit_ += [(a_, b_) for a_, b_ in _xs if a_ - 6 < s_ + _PLAT[k_][1] and b_ + 6 > s_ + _PLAT[k_][0]]
         if not hit_: break
-        s_ = max(hit_) + 8 - _PLAT[k_][0]
+        lo_, hi_ = min(h_[0] for h_ in hit_), max(h_[1] for h_ in hit_)
+        s_ = lo_ - 8 - _PLAT[k_][1] if dep_ and dep_[0] < lo_ else hi_ + 8 - _PLAT[k_][0]
     if s_ != stations[i_][0]: _moved.append((n_, round(s_ - stations[i_][0]))); stations[i_] = (min(s_, L - 20), k_, n_)
 stations.sort()
 print('stations moved clear of their streets:', _moved)
@@ -790,12 +800,27 @@ cen = np.array([w['xz'][:-1].mean(0) for w in cands])
 bs, bd = locate(cen)
 brail = on_railway(cen, 9.0) | in_area(cen)   # today's map has buildings where the tracks and yards of 1950 lay; and none of ours belong in a cemetery or a park
 # the tall buildings of the Loop have models of their own (data/skyline.json): nothing generic where one stands
-LANDMARKS = []
+# Every tier a landmark stands on counts (a works or a terminal stands on several), and a building whose outline runs
+# into one goes as well as one whose centre lies in it: since the landmarks stand on their own ground (0.2.40), what
+# overlapped them shows.
+LANDMARKS = []; _LMB = []
 import landmarks as _lm
 for b_ in _lm.load(ROOT):
-    x_, z_ = proj(b_['lat'], b_['lon']); t0 = min(b_['tiers'], key=lambda t_: t_['from_m'])
-    LANDMARKS.append((x_ + float(t0.get('offset_east_m', 0) or 0), z_ + float(t0.get('offset_south_m', 0) or 0), float(t0['ew_m']) / 2 + 6, float(t0['ns_m']) / 2 + 6))
+    x_, z_ = proj(b_['lat'], b_['lon'])
+    for t_ in b_['tiers']:
+        if float(t_['from_m']) > 0.5: continue
+        cx_, cz_, hx_, hz_ = x_ + float(t_.get('offset_east_m', 0) or 0), z_ + float(t_.get('offset_south_m', 0) or 0), float(t_['ew_m']) / 2, float(t_['ns_m']) / 2
+        LANDMARKS.append((cx_, cz_, hx_ + 6, hz_ + 6)); _LMB.append((cx_ - hx_ + 0.5, cz_ - hz_ + 0.5, cx_ + hx_ - 0.5, cz_ + hz_ - 0.5))
+_LMB = np.array(_LMB)
 def on_landmark(c): return any(abs(c[0] - x_) < hx and abs(c[1] - z_) < hz for x_, z_, hx, hz in LANDMARKS)
+def overlaps_landmark(p):
+    p = np.asarray(p, float).reshape(-1, 2); lo_, hi_ = p.min(0), p.max(0)
+    m_ = (_LMB[:, 0] < hi_[0]) & (_LMB[:, 2] > lo_[0]) & (_LMB[:, 1] < hi_[1]) & (_LMB[:, 3] > lo_[1])
+    for bx0, bz0, bx1, bz1 in _LMB[m_]:
+        if ((p[:, 0] > bx0) & (p[:, 0] < bx1) & (p[:, 1] > bz0) & (p[:, 1] < bz1)).any(): return True
+        if inside(p, np.array([[bx0, bz0], [bx1, bz0], [bx1, bz1], [bx0, bz1]])).any(): return True
+    return False
+_n_overlap = 0
 # Across a cemetery or a large park the view runs on to whatever stands beyond it: there the
 # buildings are taken out to OPEN_REACH on that side of the line.
 OPEN_REACH = 1500.0
@@ -865,6 +890,7 @@ def on_sanborn(c, area):
 rows = []; blds = []; _cand_dump = []
 for w, c, s, d, onr in zip(cands, cen, bs, bd, brail):
     if d > reach_of(c, s) or onr or on_landmark(c): continue
+    if overlaps_landmark(w['xz'][:-1]): _n_overlap += 1; continue
     t = w['tags']; bt = t['building']
     p = simplify(w['xz'][:-1])
     if len(p) < 3 or len(p) > 48: continue
@@ -1037,7 +1063,7 @@ _SV_YEAR = {'cook1938': 1938, 'lake1946': 1946, 'kenosha1937': 1937, 'mke1951': 
 for i_, b_ in enumerate(RECON['buildings'] + RECON_CHI):
     p = np.array([proj(*v) for v in b_['poly']]); c = p.mean(0); s_, d_ = locate(c); s_, d_ = float(s_[0]), float(d_[0])
     edge_ = np.vstack([p + (np.roll(p, -1, axis=0) - p) * t_ for t_ in (0, 0.25, 0.5, 0.75)])
-    if d_ > reach_of(c, s_) or on_landmark(c) or on_railway(edge_, 7.5).any() or on_other_track(edge_).any() or _in_water(c): continue
+    if d_ > reach_of(c, s_) or on_landmark(c) or overlaps_landmark(p) or on_railway(edge_, 7.5).any() or on_other_track(edge_).any() or _in_water(c): continue
     typ = {'store': STORE, 'flat': FLAT, 'office': STORE, 'loft': STORE, 'apartment': APARTMENT, 'industrial': INDUSTRIAL, 'garage': GARAGE, 'civic': CIVIC}.get(b_['type'], HOUSE); lat, lon = unproj(c[0], c[1]); _nrec += 1
     rows.append((-(i_ + 1), '%.6f' % lat, '%.6f' % lon, '', '', TYPE_NAMES[typ], b_['levels'], int(poly_area(p)), 1,
                  'stand-in: ground cleared for a freeway, built up on the 1951 air photograph' if i_ < len(RECON['buildings']) else
@@ -1045,6 +1071,7 @@ for i_, b_ in enumerate(RECON['buildings'] + RECON_CHI):
                   'stand-in: the Loop, rebuilt since 1950, built up on the 1938 air photograph' if i_ < len(RECON['buildings']) + _n_loop else
                   'stand-in: roofed ground on the %d air photograph, nothing of 1950 standing' % _SV_YEAR.get(b_.get('src'), 0)), SRC.text(SRC.AIR | SRC.INVENTED)))
     blds.append((sec_of(s_), typ, b_['levels'], 1 if typ == HOUSE else 0, 1, 1951, zlib.crc32(('recon %d' % i_).encode()) & 0xffff, p, SRC.AIR | SRC.INVENTED))
+print('buildings left out where their outline runs into a landmark\'s ground tiers: %d' % _n_overlap)
 print('stand-in buildings: %d (Milwaukee freeway ground %d, South Side and Loop %d, photo survey %d offered)' % (_nrec, len(RECON['buildings']), _n_loop, len(RECON_SURVEY)))
 # Racine's buildings of 1933 that nothing kept stands for: gone since, or not on today's map. Their
 # outlines are the surveyors'; storeys are guessed from material and size (the sheets give them in figures not read).
@@ -1054,7 +1081,7 @@ if SANBORN:
         c = p.mean(0); s_, d_ = locate(c); s_, d_ = float(s_[0]), float(d_[0])
         if any(np.linalg.norm(_kc[q_] - c) < _kr[q_] for q_ in _kt.query_ball_point(c, 45.0)): continue        # a kept building stands for it
         edge_ = np.vstack([p + (np.roll(p, -1, axis=0) - p) * t_ for t_ in (0, 0.25, 0.5, 0.75)])
-        if d_ > reach_of(c, s_) or on_landmark(c) or on_railway(edge_, 7.5).any() or on_other_track(edge_).any(): continue
+        if d_ > reach_of(c, s_) or on_landmark(c) or overlaps_landmark(p) or on_railway(edge_, 7.5).any() or on_other_track(edge_).any(): continue
         if mat_ == 'frame': typ, lev = (GARAGE, 1) if ar_ < 42 else (HOUSE, 1) if ar_ < 75 else (HOUSE, 2)
         else: typ, lev = (INDUSTRIAL, 2) if ar_ >= 500 else (STORE, 2) if ar_ >= 120 else (GARAGE, 1) if ar_ < 42 else (HOUSE, 2)
         lat, lon = unproj(c[0], c[1]); _nsb += 1; tg_ = SRC.MAP | SRC.OUTLINE_AIR

@@ -508,15 +508,63 @@ static void build_stations(const World& w) {
         const SceneStation& st = sc.stations[i];
         if (st.kind == STATION_MAIN || st.kind == STATION_L || st.kind == STATION_L_STOP || st.kind == STATION_STREET) continue;      // (a car stop in the street has nothing built)
         if (st.kind == STATION_TERMINAL) {
-            // The Milwaukee terminal, 6th and Michigan: stub tracks under platform canopies running
-            // south from the head house (which is a landmark model of its own). Two tracks are
-            // modelled of the four or five; platform and canopy sizes are ASSUMED.
+            // The Milwaukee terminal, 6th and Michigan: stub tracks at high-level platforms running south from the head
+            // house (a landmark model of its own, src/depot.cpp), each platform under its own umbrella canopy on one row of
+            // riveted steel columns with curved ribs; the decks wooden planks at the cars' floor, with pipe railings at
+            // their south ends ("three stub tracks at high level platforms", Railfan & Railroad, January 1988; the
+            // photographs). Two tracks of the three are modelled; the canopies' sizes and colours are ASSUMED.
             // (0.2.18) The platforms begin north of Clybourn Street, which crosses the tracks at their foot: they were 115 m
             // long and their south end stood out into that street. Now from the street's far walk.
             double e = st.s + 5, a0 = m_max(e - 115, ROUTE_STREET0 + TERMINAL_PLATFORM_A);
-            platform(a0, e, 1.9, 5.6, 0.22, conc); platform(a0, e, -TRACK_SPACING - 5.6, -TRACK_SPACING - 1.9, 0.22, conc);
-            canopy(a0 + 10, e - 2, 3.7, 0.22); canopy(a0 + 10, e - 2, -TRACK_SPACING - 3.7, 0.22);
-            for (double q = a0 + 15; q < e - 4; q += 16) { lamp(q, 4.4, 0.22, false); lamp(q + 8, -TRACK_SPACING - 4.4, 0.22, false); }
+            const Col plank = rgb(0.46, 0.39, 0.30), steelc = rgb(0.17, 0.25, 0.20), shed = rgb(0.25, 0.27, 0.25);
+            const double PH = 1.05;
+            platform(a0, e, 1.65, 5.6, PH, plank); platform(a0, e, -TRACK_SPACING - 5.6, -TRACK_SPACING - 1.65, PH, plank);
+            // an umbrella canopy: its roof arched down to both edges from the crown over the columns, clear of the cars
+            auto umbrella = [&](double s0, double s1, double lat) {
+                const double crown = PH + 3.85, edge = PH + 3.35, half = 1.85;
+                auto Y = [&](double d) { return crown - (crown - edge) * (d / half) * (d / half); };
+                for (double s = s0; s < s1 - 0.1; s += 5) {
+                    Frame a = route_frame(rd, s), b = route_frame(rd, m_min(s + 5, s1));
+                    for (int side = -1; side <= 1; side += 2)
+                        for (int k = 0; k < 3; k++) {
+                            double d0 = half * k / 3, d1 = half * (k + 1) / 3;
+                            V3 a0p = a.p + a.r * (lat + side * d0) - anchor + V3{0, Y(d0), 0}, a1p = a.p + a.r * (lat + side * d1) - anchor + V3{0, Y(d1), 0};
+                            V3 b0p = b.p + b.r * (lat + side * d0) - anchor + V3{0, Y(d0), 0}, b1p = b.p + b.r * (lat + side * d1) - anchor + V3{0, Y(d1), 0};
+                            if (side > 0) mb.quad(a0p, a1p, b1p, b0p, scale(shed, 1.0 - 0.05 * k)); else mb.quad(a1p, a0p, b0p, b1p, scale(shed, 1.0 - 0.05 * k));
+                            V3 lo = {0, -0.08, 0};
+                            if (side > 0) mb.quad(a0p + lo, b0p + lo, b1p + lo, a1p + lo, scale(shed, 0.55)); else mb.quad(a1p + lo, b1p + lo, b0p + lo, a0p + lo, scale(shed, 0.55));
+                        }
+                    if (((int)((s - s0) / 5 + 0.5)) % 2) continue;                 // a column every 10 m, its ribs curving out under the roof
+                    V3 c0 = a.p + a.r * lat - anchor;
+                    sbox(mb, c0 + V3{-0.11, PH, -0.11}, c0 + V3{0.11, crown - 0.1, 0.11}, steelc);
+                    for (int side = -1; side <= 1; side += 2)
+                        for (int k = 0; k < 3; k++) {
+                            double d0 = half * k / 3, d1 = half * (k + 1) / 3, drop0 = 0.55 * (1 - k / 3.0) * (1 - k / 3.0), drop1 = 0.55 * (1 - (k + 1) / 3.0) * (1 - (k + 1) / 3.0);
+                            V3 p0 = a.p + a.r * (lat + side * d0) - anchor + V3{0, Y(d0) - 0.1 - drop0, 0}, p1 = a.p + a.r * (lat + side * d1) - anchor + V3{0, Y(d1) - 0.1 - drop1, 0};
+                            V3 q0 = p0 + V3{0, 0.12 + drop0, 0}, q1 = p1 + V3{0, 0.12 + drop1, 0};
+                            mb.quad(p0, p1, q1, q0, steelc); mb.quad(q0, q1, p1, p0, steelc);
+                        }
+                }
+            };
+            umbrella(a0 + 4, e - 1, 3.6); umbrella(a0 + 4, e - 1, -TRACK_SPACING - 3.6);
+            for (double q = a0 + 9; q < e - 4; q += 10) {
+                for (int sd = 0; sd < 2; sd++) {
+                    double lat = sd ? -TRACK_SPACING - 3.6 : 3.6;
+                    lamp(q, lat, PH, false);
+                    Frame f = route_frame(rd, q); V3 o = f.p + f.r * lat - anchor;
+                    sbox(mb, o + V3{-0.015, PH + 3.2, -0.015}, o + V3{0.015, PH + 3.8, 0.015}, steelc);
+                }
+            }
+            for (int sd = 0; sd < 2; sd++) {                                      // pipe railings across the platforms' south ends
+                double l0 = sd ? -TRACK_SPACING - 5.5 : 1.75, l1 = sd ? -TRACK_SPACING - 1.75 : 5.5;
+                Frame f = route_frame(rd, a0 + 0.25);
+                for (int k = 0; k < 2; k++) {
+                    double y = PH + (k ? 1.0 : 0.5);
+                    V3 p0 = f.p + f.r * l0 - anchor + V3{0, y, 0}, p1 = f.p + f.r * l1 - anchor + V3{0, y, 0};
+                    mb.quad(p0, p1, p1 + V3{0, 0.05, 0}, p0 + V3{0, 0.05, 0}, steelc); mb.quad(p1, p0, p0 + V3{0, 0.05, 0}, p1 + V3{0, 0.05, 0}, steelc);
+                }
+                for (double l = l0; l <= l1 + 0.01; l += (l1 - l0) / 3) { V3 o = f.p + f.r * l - anchor; sbox(mb, o + V3{-0.025, PH, -0.025}, o + V3{0.025, PH + 1.05, 0.025}, steelc); }
+            }
             Frame fe = route_frame(rd, e);
             for (int tr = 0; tr < 2; tr++) {                                      // a bumping post at the end of each track
                 V3 o = fe.p + fe.r * (tr ? -TRACK_SPACING : 0.0) - anchor; Col bc = rgb(0.16, 0.15, 0.14), tc = rgb(0.78, 0.66, 0.14);
@@ -541,6 +589,9 @@ static void build_stations(const World& w) {
             canopy(st.s - 60, st.s - 35, 3.6, 0.22);
             for (double q = st.s - 85; q < st.s + 5; q += 26) { lamp(q, 4.3, 0.22, q < st.s - 60 || q > st.s - 35); lamp(q + 13, -TRACK_SPACING - 4.3, 0.22, true); }
             Frame fh = route_frame(rd, st.s - 45);
+            // Where the station's own building stands as a landmark model (Kenosha's depot, src/depot.cpp) there is
+            // no stand-in house here, and no lot of cars beside it
+            if (skyline_depot_near(fh.p.x, fh.p.z, 90)) continue;
             V3 o = fh.p + fh.r * 9.0 - anchor;
             // the building: walls and a hipped roof with broad eaves
             double hx = spanish ? 3.2 : 2.2, hz = spanish ? 6.0 : 3.2;
@@ -874,6 +925,9 @@ static void crossings_step(double dt) {
 // Where the front of the train stands for a stop at each open station, in order along
 // the line. Stations as of 1950: the local stops between were closed in 1948.
 static int MARK_KIND[MAX_STOPS];
+// The stops of the run being driven (the page sends them: a scheduled run's calls, or every station of a free run), and
+// whether their stop areas are drawn; the next stop the HUD gives is the next of these
+static bool saOn, saFlag[MAX_STOPS];
 static int station_marks(double* mark) {
     const SceneData& sc = *g->world.scene;
     int n = 0;
@@ -1281,8 +1335,27 @@ void sim_init() {
     g->nsky = skyline_count();
     for (int b = 0; b < g->nsky; b++) {
         g->skyPos[b] = skyline_position(b);
-        if (skyline_ballpark(b)) g->skyPos[b].y = world_ground(*g->world.route, g->skyPos[b].x, g->skyPos[b].z);     // the ballpark stands on its own ground, not the Loop's streets
-        g->skyFar[b] = skyline_build(g->skyPos[b], false, b); g->skyNear[b] = skyline_build(g->skyPos[b], true, b);
+        // Each stands on its own ground where the map has it (Kenosha's depot is 10 m above the Loop's streets, Racine's 17 m),
+        // its walls going down as far as the ground falls away under it (7 m under Pabst's brewhouses); beyond the mapped
+        // ground, on the Loop's streets
+        const RouteData& rd = *g->world.route;
+        double sink = 0;
+        if (skyline_ballpark(b) || world_has_ground(rd, g->skyPos[b].x, g->skyPos[b].z)) {
+            g->skyPos[b].y = world_ground(rd, g->skyPos[b].x, g->skyPos[b].z);
+            for (int i = 0; i < NSKYLINE; i++) {
+                const SkyTier& t = SKYLINE[i];
+                if (t.building != b || t.y0 > 0.5 || t.shape == TIER_BALLPARK) continue;
+                for (int c = 0; c < 9; c++) sink = m_max(sink, g->skyPos[b].y - world_ground(rd, t.x + (c % 3 - 1) * t.ew / 2, t.z + (c / 3 - 1) * t.ns / 2));
+            }
+        }
+        // a depot's paving runs out to the near platform's outer edge (sim.cpp's platforms: 5.0 m out on either side)
+        V3 toTrack = {0, 0, 0};
+        if (skyline_depot(b)) {
+            double ds, dl; route_locate(rd, g->skyPos[b].x, g->skyPos[b].z, ds, dl);
+            Frame df = route_frame(rd, ds); V3 q = df.p + df.r * (dl > 0 ? 5.0 : -TRACK_SPACING - 5.0);
+            toTrack = V3{q.x - g->skyPos[b].x, 0, q.z - g->skyPos[b].z};
+        }
+        g->skyFar[b] = skyline_build(g->skyPos[b], false, b, sink, toTrack); g->skyNear[b] = skyline_build(g->skyPos[b], true, b, sink, toTrack);
     }
     cta_init(g->cta, route_howard_dempster, scene_howard_dempster); g->cta.limit = cta_limit_at;
     nsl_init(g->nsl, route_howard_dempster, scene_howard_dempster);
@@ -1438,8 +1511,12 @@ void sim_step(double dt) {
     }
     // A stop counts when the train comes to a stand with its front within 25 m of the mark.
     double mark[MAX_STOPS]; int nmark = station_marks(mark);
-    double next = -1; int nexti = -1;
-    for (int i = 0; i < nmark; i++) { double ahead = (mark[i] - t.s) * t.dir; if (ahead > 26 && (next < 0 || ahead < next)) { next = ahead; nexti = i; } }
+    double next = -1; int nexti = -1; bool listed = false;
+    for (int i = 0; i < nmark; i++) listed |= saFlag[i];
+    for (int i = 0; i < nmark; i++) {
+        if (listed && !saFlag[i]) continue;                                   // not a call of this run
+        double ahead = (mark[i] - t.s) * t.dir; if (ahead > 26 && (next < 0 || ahead < next)) { next = ahead; nexti = i; }
+    }
     H[HUD_NEXT_STOP] = (float)next; H[HUD_NEXT_STOP_NO] = (float)(nexti + 1);       // which: 1 the first of the stops the page lists for this train
     if (t.v != 0) { g->wasMoving = true; g->stoppedAt = 0; }
     else if (g->wasMoving) {
@@ -1532,7 +1609,7 @@ static void draw(const View& v, const Mesh& m, const Placement& p, bool blend, i
 // Settings can lay a translucent green strip on the track at each stop of the run's timetable: where the front of the
 // train must come to a stand for the stop to count (within 25 m of the mark, as sim_frame takes it), just above the ties
 // so that the rails show over it, with a brighter bar across at the mark itself. Seen from 380 m off, it is clear from 140.
-static bool saOn, saFlag[MAX_STOPS]; static int saSig = -1; static Mesh saMesh[MAX_STOPS]; static V3 saAt[MAX_STOPS];
+static int saSig = -1; static Mesh saMesh[MAX_STOPS]; static V3 saAt[MAX_STOPS];
 void sim_stop_areas(int on) { saOn = on != 0; for (bool& f : saFlag) f = false; saSig = -1; }
 void sim_stop_area(int i) { if (i >= 0 && i < MAX_STOPS) { saFlag[i] = true; saSig = -1; } }
 static Frame player_track(const RouteData& rd, double s, int dir) {          // the track the player's train runs on at s, as cta_tell_player has it
@@ -1574,7 +1651,8 @@ void sim_draw(int w, int h) {
     // camera
     V3 eye, look;
     auto A = [&](double ahead) { return train_frame(t, rd, -ahead); };            // the track `ahead` metres in front of the train
-    if (g->camCustom) {
+    if (g->camWorld) { eye = g->camEye; look = g->camLook; }
+    else if (g->camCustom) {
         Frame f = A(-g->camS);
         eye = f.p + f.r * g->camR + V3{0, g->camH, 0};
         Frame fl = A(-g->lookS); look = fl.p + fl.r * g->lookR + V3{0, g->lookH, 0};
