@@ -3253,3 +3253,98 @@ Central's booths in 1958, of Davis, Foster and Noyes in 1957-59, of Linden in 19
   side windows' number, the stair houses' and stairs' places, the name boards (dark with cream letters) and their places, Linden's
   wings still flat-roofed in 1950 (the roof was later carried over them; no date found), Central's auxiliary exit drawn in the
   bridge's north abutment (it stood under steel north of the street, which the model's bridge does not reach).
+
+## Landmarks along the Evanston line (not yet published)
+
+Five landmarks seen from the Evanston 'L', modelled as they stood in June 1950 by `src/evanston.cpp`
+(`evanston_model`, which `skyline_build` calls for the model kinds from `MODEL_DYCHE` on: `dyche`, `bahai`,
+`calvary_gate`, `calvary_station` and `orrington` in `tools/build_skyline.py`). Their records are in
+`data/prominent.json`; as for the Uptown and Loyola models, each record's tiers say what its ground clears and where its
+name board stands, and its `"model"` places the drawing. Triangles close to and far off: Dyche Stadium 32,800 and 1,270;
+the Baha'i House of Worship 25,800 and 3,600; the Calvary gate 610 and 240; the Calvary station house 170 and 100; the
+Hotel Orrington 22,400 and 2,450. Their tiers and grounds clear the generic buildings under them only when the Evanston
+scene is built again (`tools/build_scene.py`, not yet run for them): until then today's outlines stand inside the
+stadium (McGaw Hall of 1952, the fieldhouse, the football building of 1997 and the stands' own outlines), at the temple
+(its outline as a block, the Welcome Center) and in the hotel's place, with the parking lots beside them.
+
+- **Dyche Stadium** (1926-27, James Gamble Rogers, with Gavin Hadden, engineer; Ryan Field from 1997, demolished 2024),
+  Central Street at Ashland Avenue, 460 m west of the line between Central and Isabella. Sources: the Historic Illinois
+  Building Survey's record HIBS CK-2024-2 (2024: dimensions, history, historic photographs of about 1927 to 1975), the
+  plans, elevations and section in The American Architect of 5 January 1928 (reproduced in it), the 1938-39 air
+  photographs of Cook County (ISGS, `IL_Cook_1938_39`), Wikipedia (Ryan Field (1926)) and the stadium's outline on
+  OpenStreetMap before its demolition (way 187094647, history).
+  - *The west (home) grandstand*: 702 ft along its outer wall, 82 ft high at the centre line, 17 bays (HIBS); the outer
+    wall an arc of tall round-arched openings between plain piers, a stringcourse over them, a square opening to each bay
+    of the upper wall and the coping falling towards the ends; the lower deck and the upper deck over the concourse,
+    their rows stepped, the upper deck's fascia and soffit, vomitories, the front wall at the track; flagpoles on the
+    piers; the press box glazed on three sides on the top of the upper deck at the centre.
+  - *The ramp towers* at its ends: 97 ft, 73 by 37.5 ft, eight storeys (HIBS): end bays standing up to stepped parapets
+    with shields, an arcade of six small arches between them, a two-storey arched opening on the outer face, windows.
+  - *The east grandstand*: one deck, 368 ft along its outer wall, 48 ft high, 13 bays (HIBS).
+  - *The steel stands of 1949*: the horseshoe round the south end and seats north of the east grandstand (HIBS: 178 and
+    258 ft round their outer edges; 117 by 93 ft).
+  - *The field*: the cinder track round the gridiron, its straightaway along the west side into the open north end, the
+    goal posts on the end lines; a sign NORTHWESTERN UNIVERSITY / DYCHE STADIUM facing Central Street.
+  - *After dark*: no lights. The stadium had no permanent lights until long after 1950 (temporary ones for night games in
+    1943 and 1944 only, HIBS).
+  - ESTIMATED: the plans of the grandstands' arcs, fitted to the 1938-39 air photograph; every height not cited (the
+    decks' rakes, the stringcourse 12.6 m, the upper deck's last row 25 m at the centre line, the towers' storeys); the
+    press box's size and form in 1950; the steel stands' layout (photographs of about 1953 and 1975); the ground of 1950,
+    1.65 m over today's at the field (the field was lowered about 5 ft in 1997; 3DEP shows today's bowl). ASSUMED: the
+    north-east steel seats standing by June 1950 (built for the 1949 season); the sign (seen in a photograph of about
+    1953); the stands' insides as seen from the field, simplified.
+- **The Baha'i House of Worship**, Wilmette (Louis Bourgeois; the superstructure 1931, its concrete ornament by John J.
+  Earley's studio, the exterior finished in January 1943; dedicated 2 May 1953), Sheridan Road at Linden Avenue, 540 m
+  east of Linden station. Sources: Wikipedia and Bahaipedia; the Baha'i archives' photographs on bahai.media (the temple
+  in 1943, in 1946 from the air, in July 1950, at night in the winter of 1949-50, a 45-foot pylon); Shaw, Metz &
+  Dolio's section of 1945 (bahai.media); OpenStreetMap's outline (way 369160462).
+  - The nine-sided temple of white concrete: the platform and its eighteen steps all round; the main storey of nine faces,
+    each a door under a round-headed traceried window between its spandrels of lace, a cornice and a terrace; the nine
+    main pylons (45 ft from the floor, cited) at its corners; the gallery storey's faces, each a traceried round-headed
+    window, a scalloped cornice and its pylons with swelling feet; the clerestory drum of windows between rib feet; the
+    dome, its nine ribs meeting at the top and its lace in rows. No gardens: the grounds were still open lawn in 1950.
+  - *After dark* the crown of the dome lit from within and the clerestory's windows (the photograph of the winter of
+    1949-50); the floodlighting came in 1969.
+  - ESTIMATED: the heights, from the section of 1945 scaled by the 138 ft cited from the floor to the dome's ceiling (the
+    main floor 3.6 m over the ground, the main cornice 10.4 m over the floor, the gallery's 25.4 m, the dome's springing
+    31 m and its top 50.5 m: the record's top is 56 m over the ground; the 191 ft (58.2 m) usually given reaches from the
+    floor of Foundation Hall below); the steps' rise; the windows' and the openings' sizes; the ornament, simplified to
+    rows of cells and diamonds of the same scale.
+- **The gate of Calvary Cemetery** (James J. Egan), Chicago Avenue opposite Hull Terrace, 31 m east of the track, and
+  across the street **the Calvary station house** of 1909, set into the embankment's face, closed in 1931 and boarded
+  until it came down in 1995. Sources: photographs of the gate of 2018 (raddoc1947.com), Wikipedia (Calvary Cemetery
+  (Evanston, Illinois)), OpenStreetMap (node 9401023597, the gate; node 14190113680, the station), chicago-l.org
+  (Calvary station).
+  - The gate: buff limestone, Gothic: a pointed carriage arch under a steep gable with a sculptured panel, a bellcote with
+    a spire and a cross over the apex; buttresses either side to gabled pinnacles; a lower wing either side with a pointed
+    arch for those on foot and a little gable with a quatrefoil; pinnacled piers at the ends; iron gates.
+  - The station house: dark brick, limestone quoins, a symmetrical front of three bays (a door with its transom between
+    two windows), all boarded; a stone cornice and parapet, a flat roof, only its front and a few feet of its sides
+    standing out of the fill (chicago-l.org's description).
+  - ESTIMATED: every size of the gate (from the 2018 photographs, scaled by the iron gates and the carriage arch: 19.5 m
+    along the street, the gable's apex 12.2 m, the cross 17.6 m), and the station house's (10.5 m wide, its parapet 5 m
+    over the street, a little over the rails). ASSUMED: the gate's date, about 1890 (the cemetery dates from 1859, Egan
+    practised from the 1870s) and so standing in 1950; the station house's proportions and details: no photograph of it
+    was found.
+- **The Hotel Orrington** (Victor C. Carlson, opened September 1923, 300 rooms; an addition of eight storeys and 98 rooms
+  announced in April 1924), 1710 Orrington Avenue, Church Street to Clark Street, 240 m east of the line at Davis: the
+  tallest building of downtown Evanston in 1950. Sources: the hotel's booklet of 1924 with its photographs by day and by
+  night, and the Chicago Tribune of 21 January 1923 and 6 April 1924 as quoted, on the blog Under Every Tombstone (June
+  2019); SkyscraperPage (ten floors); OpenStreetMap's outline (way 42706486, a wedge 15 m wide on Church Street and 47 m
+  on Clark Street along the slant of Orrington Avenue).
+  - A range of ten storeys, 100 m along Orrington Avenue and 15 m deep: dark red-brown brick on a limestone ground storey
+    of round-headed windows (the shops and the lobby), stone sills, a stone cornice and a balustrade with urns at the
+    corners; in the middle of the front a pavilion of five bays standing a little out, its top two storeys and an attic
+    over the cornice in light terra cotta, the attic's round-headed windows under a hipped roof, a square cupola with a
+    copper dome and a flagpole; a canopy over the door.
+  - *After dark* the rooms' windows (about half lit), the ground storey and the cupola's lantern (lit in the booklet's
+    night photograph).
+  - ESTIMATED: the heights (the ground storey 5.6 m, nine floors of 3.05 m, the roof 33 m, the balustrade 34.2 m, the
+    attic to 37.5 m, the cupola's dome to 46.3 m), the windows' spacing, the pavilion's width. ASSUMED: the wing of 1924
+    along Clark Street (eight storeys) and a block of two storeys between the front range and the alley (no photograph of
+    the hotel's back or north end was found); the canopy's place; the cupola's dome of copper; the base's shop fronts as a
+    row of round-headed windows.
+- Considered and not modelled: the other tall blocks downtown (the Carlson Building on Church Street, the Hahn
+  Building) for want of sources for their form in 1950 (they stay generic buildings); St. Mary's, the First Presbyterian
+  Church and St. Nicholas (for the church model, later); Northwestern's Technological Institute and Deering Library,
+  630 and 770 m east of the line beyond the campus's trees (not examined further).

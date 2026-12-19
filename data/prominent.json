@@ -3778,5 +3778,503 @@
   "confidence": 4,
   "height_ft_cited_m": null,
   "notes": ""
+ },
+ {
+  "rank": 60.1,
+  "name": "Dyche Stadium, Northwestern University",
+  "name_today": "demolished 2024 (Ryan Field from 1997; a new stadium on its site, 2026)",
+  "address": "1501 Central Street (the north-east corner of Central Street and Ashland Avenue), Evanston",
+  "lat": 42.0653875,
+  "lon": -87.6924574,
+  "coord_basis": "the middle of the field (the 50-yard line, midway between the grandstands) measured on the 1938-39 air photograph; the east grandstand's outer wall checked against the outline of the old stadium on OpenStreetMap (way 187094647 as it was in January 2022)",
+  "year": 1926,
+  "demolished": 2024,
+  "year_demolished": 2024,
+  "height_ft_cited": 97,
+  "height_m": 25.0,
+  "top_m": 29.6,
+  "floors": 8,
+  "storeys": 8,
+  "plan": {
+   "ew_m": 176,
+   "ns_m": 196,
+   "shape": "two crescent-shaped grandstands either side of a field running north and south: the west one double-decked with a ramp tower at each end, the east one single-decked; steel stands of 1949 round the south end (a horseshoe) and north of the east grandstand; the field inside an oval cinder track, the north end open",
+   "note": "HIBS CK-2024-2: the west grandstand 702 ft long, 181 ft wide and 82 ft high at the centre line, 17 bays; the ramp towers 97 ft high, 73 x 37.5 ft, eight storeys; the east grandstand 368 ft long at its outer wall, 142 ft wide, 48 ft high, 13 bays; the south grandstand's sections 178 and 258 ft round their outer edges, 97 and 76 ft wide; the seats north of the east grandstand 117 x 93 ft. Plans from the 1938-39 air photograph; the arcs of the outer walls fitted to it [estimated]."
+  },
+  "description": "Northwestern University's football stadium (James Gamble Rogers, architect, with Gavin Hadden, engineer; 1926-27), of reinforced concrete with a rubbed finish: two crescent grandstands either side of the gridiron, their outer walls arcs of tall round-arched openings between plain piers under a stringcourse. The west (home) grandstand is double-decked, a square opening to each bay of its upper wall, its 'skyline curves' falling towards its ends; at each end a 97 ft ramp tower of eight storeys, collegiate Gothic in outline: end bays standing up to stepped parapets with heraldic shields, an arcade of six small arches between them on a dentilled cornice, a two-storey arched opening on the outer face. The press box, glazed on three sides, stands on the top of the upper deck at the centre. The east grandstand has one deck. Round the south end the steel horseshoe of 1949 and north of the east grandstand more steel seats of the same work; the cinder track round the field and its straightaway into the open north end. 460 m west of the 'L' between Central Street and Isabella, its towers and the west grandstand's upper deck standing over the houses.",
+  "tiers": [
+   {
+    "from_m": 0,
+    "to_m": 25.0,
+    "ew_m": 57,
+    "ns_m": 150,
+    "offset_east_m": -64.5,
+    "offset_south_m": 0,
+    "shape": "box",
+    "note": "the west grandstand: the outer wall and the two decks [heights estimated; 82 ft at the centre line, HIBS]"
+   },
+   {
+    "from_m": 0,
+    "to_m": 29.6,
+    "ew_m": 24,
+    "ns_m": 26,
+    "offset_east_m": -55.6,
+    "offset_south_m": -80.0,
+    "shape": "box",
+    "note": "the north ramp tower, 97 ft (HIBS), along the outer wall's last tangent"
+   },
+   {
+    "from_m": 0,
+    "to_m": 29.6,
+    "ew_m": 24,
+    "ns_m": 26,
+    "offset_east_m": -55.6,
+    "offset_south_m": 80.0,
+    "shape": "box",
+    "note": "the south ramp tower"
+   },
+   {
+    "from_m": 0,
+    "to_m": 14.6,
+    "ew_m": 46,
+    "ns_m": 132,
+    "offset_east_m": 60.5,
+    "offset_south_m": 0,
+    "shape": "box",
+    "note": "the east grandstand, 48 ft (HIBS)"
+   },
+   {
+    "from_m": 0,
+    "to_m": 11.0,
+    "ew_m": 80,
+    "ns_m": 34,
+    "offset_east_m": 2.0,
+    "offset_south_m": 73.5,
+    "shape": "box",
+    "note": "the steel horseshoe of 1949 round the south end [layout estimated from photographs of about 1953 and 1975]"
+   },
+   {
+    "from_m": 0,
+    "to_m": 10.5,
+    "ew_m": 29,
+    "ns_m": 22,
+    "offset_east_m": 59.0,
+    "offset_south_m": 77.3,
+    "shape": "box",
+    "note": "its east section, south of the east grandstand"
+   },
+   {
+    "from_m": 0,
+    "to_m": 10.5,
+    "ew_m": 29,
+    "ns_m": 35,
+    "offset_east_m": 58.5,
+    "offset_south_m": -83.8,
+    "shape": "box",
+    "note": "the steel seats of 1949 north of the east grandstand [assumed there by June 1950]"
+   },
+   {
+    "from_m": 0,
+    "to_m": 0.4,
+    "ew_m": 82,
+    "ns_m": 172,
+    "offset_east_m": 0.5,
+    "offset_south_m": -15.0,
+    "shape": "box",
+    "note": "the field and its track, and the open north end"
+   }
+  ],
+  "grounds": {
+   "ew_m": 200,
+   "ns_m": 350,
+   "offset_east_m": -7.0,
+   "offset_south_m": -60.0,
+   "note": "the stadium's lot and the open practice fields north of it (the 1938-39 air photograph), Ashland Avenue to the east fence and Central Street to the fields' north end: no building or tree in it. Clears today's outlines of McGaw Hall (1952), the fieldhouse and the football building (1997), none standing in 1950"
+  },
+  "colours": {
+   "walls": [
+    0.75,
+    0.73,
+    0.68
+   ],
+   "crown": [
+    0.75,
+    0.73,
+    0.68
+   ],
+   "note": "Concrete with a rubbed finish, light grey-buff (The American Architect, 1928; photographs); the steel stands of 1949 painted dark."
+  },
+  "lit_at_night": "No: the stadium had no permanent lights (temporary ones for night games in 1943 and 1944 only). A window or two in the towers.",
+  "distance_from_track_m": 460,
+  "side": "west",
+  "route_chainage_m": 32436,
+  "sources": [
+   "https://dnrhistoric.illinois.gov/content/dam/soi/en/web/dnrhistoric/preserve/recordation/il-habs-ck-2024-2.pdf",
+   "The American Architect, 5 January 1928, pp. 63-68 (plans, elevations, section; reproduced in the HIBS record's field notes)",
+   "https://en.wikipedia.org/wiki/Ryan_Field_(1926)",
+   "ISGS Cook County air photographs 1938-39 (data.isgs.illinois.edu, IL_Cook_1938_39)",
+   "https://www.openstreetmap.org/way/187094647/history"
+  ],
+  "confidence": 4,
+  "height_ft_cited_m": 29.6,
+  "notes": "Gone (demolished 2024). Modelled as it stood in June 1950 from the HIBS record's dimensions, The American Architect's drawings of 1928, historic photographs of about 1927-1975 in the HIBS record and the 1938-39 air photograph (plans measured on it). Today's ground at the field is the field as lowered about 5 ft in 1997; the model stands on the ground of 1950.",
+  "model": {
+   "kind": "dyche",
+   "plan_m": [
+    176.0,
+    230.0
+   ],
+   "grid_deg": -0.9,
+   "note": "src/evanston.cpp: HIBS CK-2024-2 (2024), The American Architect (1928), the 1938-39 air photograph"
+  }
+ },
+ {
+  "rank": 60.2,
+  "name": "Baha'i House of Worship, Wilmette",
+  "name_today": "Baha'i House of Worship for North America",
+  "address": "100 Linden Avenue (Linden Avenue at Sheridan Road), Wilmette",
+  "lat": 42.0744317,
+  "lon": -87.6842905,
+  "coord_basis": "the centre of the building's outline on OpenStreetMap (way 369160462, the main storey; way 1285270362 the dome)",
+  "year": 1943,
+  "demolished": null,
+  "height_ft_cited": 191,
+  "height_m": 54.6,
+  "top_m": 56.0,
+  "floors": 3,
+  "storeys": 3,
+  "plan": {
+   "ew_m": 63,
+   "ns_m": 63,
+   "shape": "nine-sided: the platform's eighteen steps round it (63 m across at their foot), the main storey (40 m across its faces, a pylon before each corner), the gallery storey set back (33 m), the clerestory drum and the dome (30 m)",
+   "note": "OpenStreetMap: the main storey's faces 19.8 m from the centre, the pylons to 23.5-24.5 m, the dome's foot 14.4-15.0 m, the steps to each door from 23.5 to 31 m. Heights from Shaw, Metz & Dolio's section of 1945 (bahai.media) scaled by the 138 ft from the floor to the dome's ceiling (cited) [estimated]: the main floor 3.6 m over the ground, the main storey's cornice 10.4 m over the floor, the gallery's 25.4 m, the dome's springing 31 m and its top 50.5 m; the 191 ft (58.2 m) usually given reaches from the floor of Foundation Hall below. The main pylons 45 ft from the floor (cited)."
+  },
+  "description": "The Baha'i Mashriqu'l-Adhkar, Louis Bourgeois's design: the superstructure finished in 1931, its every surface clad in John J. Earley's white concrete of Portland cement and quartz, cast in lacework of tracery and symbols, the exterior complete in January 1943. Nine-sided: a main storey of nine great round arches filled with tracery over doors and windows, a 45 ft pylon before each corner with a flaring cap; the gallery storey set back, a great traceried window to each face under a scalloped cornice, its own pylons swelling at their feet; the clerestory drum with its ring of small windows; the dome, a pointed profile of lacework between nine ribs that meet at the top. Eighteen steps round the whole building. In June 1950 the interior was still being finished and the gardens not yet made (1951-53): the temple stood on lawn, 'the most conspicuous building of the North Shore', 530 m east of Linden Avenue station.",
+  "tiers": [
+   {
+    "from_m": 0,
+    "to_m": 4.1,
+    "ew_m": 63,
+    "ns_m": 63,
+    "offset_east_m": 0,
+    "offset_south_m": 0,
+    "shape": "box",
+    "note": "the platform and its eighteen steps round the building [the steps' run from OpenStreetMap; the rise estimated]"
+   },
+   {
+    "from_m": 0,
+    "to_m": 18.1,
+    "ew_m": 48,
+    "ns_m": 48,
+    "offset_east_m": 0,
+    "offset_south_m": 0,
+    "shape": "box",
+    "note": "the main storey and its pylons, 45 ft from the floor (cited)"
+   },
+   {
+    "from_m": 14.5,
+    "to_m": 35.1,
+    "ew_m": 36,
+    "ns_m": 36,
+    "offset_east_m": 0,
+    "offset_south_m": 0,
+    "shape": "box",
+    "note": "the gallery storey and the clerestory drum [estimated from the section of 1945]"
+   },
+   {
+    "from_m": 35.1,
+    "to_m": 56.0,
+    "ew_m": 30,
+    "ns_m": 30,
+    "offset_east_m": 0,
+    "offset_south_m": 0,
+    "shape": "dome",
+    "note": "the dome, its ribs meeting at the top [estimated]"
+   }
+  ],
+  "grounds": {
+   "ew_m": 130,
+   "ns_m": 110,
+   "offset_east_m": -10.0,
+   "offset_south_m": 5.0,
+   "note": "lawn round the temple in 1950 (the air photograph of 1946): the grounds cleared of debris in 1949, the gardens laid out from 1951 (Baha'i News). Clears today's Welcome Center"
+  },
+  "colours": {
+   "walls": [
+    0.9,
+    0.89,
+    0.86
+   ],
+   "crown": [
+    0.9,
+    0.89,
+    0.86
+   ],
+   "note": "White concrete of white Portland cement and white and clear quartz (Earley); the windows dark."
+  },
+  "lit_at_night": "The crown of the dome lit, and the clerestory's windows (a photograph of the winter of 1949-50); the floodlighting of 1969 not yet.",
+  "distance_from_track_m": 540,
+  "side": "east",
+  "route_chainage_m": 33110,
+  "sources": [
+   "https://en.wikipedia.org/wiki/Bah%C3%A1%CA%BC%C3%AD_House_of_Worship_(Wilmette,_Illinois)",
+   "https://bahaipedia.org/Bah%C3%A1'%C3%AD_House_of_Worship_(Wilmette,_Illinois)",
+   "https://bahai.media/File:Cross_section_of_Wilmette_Temple_Interior_Design.jpg (Shaw, Metz & Dolio, 1945)",
+   "https://bahai.media/File:Wilmette_Temple_after_Centenary_of_the_Martyrdom_of_the_Bab,_1950.jpg (photograph, July 1950)",
+   "https://bahai.media/File:Wilmette_Temple_at_night,_winter_1949-50.jpg",
+   "https://bahai.media/File:Wilmette_Temple,_1943.jpg",
+   "https://bahai.media/File:A_45-foot_pylon_at_the_entrance_of_the_Wilmette_Temple.png",
+   "https://bahai.media/File:Aerial_Photograph_of_Wilmette_Temple,_1946.jpg",
+   "https://www.openstreetmap.org/way/369160462"
+  ],
+  "confidence": 4,
+  "height_ft_cited_m": 58.2,
+  "notes": "Modelled from photographs of 1943-1953, the section of 1945 and today's outline. In 1950 its exterior was finished and the gardens not yet begun.",
+  "model": {
+   "kind": "bahai",
+   "plan_m": [
+    63.0,
+    63.0
+   ],
+   "grid_deg": 0.0,
+   "note": "src/evanston.cpp: photographs of 1943-1953 and Shaw, Metz & Dolio's section of 1945 (bahai.media); OpenStreetMap's outlines"
+  }
+ },
+ {
+  "rank": 60.3,
+  "name": "Calvary Cemetery gate",
+  "name_today": "Calvary Cemetery gate",
+  "address": "301 Chicago Avenue, Evanston: the cemetery's entrance on Chicago Avenue opposite Hull Terrace",
+  "lat": 42.0248624,
+  "lon": -87.6774652,
+  "coord_basis": "the gate on OpenStreetMap (node 9401023597) on the cemetery's west edge, opposite Hull Terrace and the old Calvary station",
+  "year": 1890,
+  "demolished": null,
+  "height_ft_cited": null,
+  "height_m": 12.2,
+  "top_m": 17.6,
+  "floors": 1,
+  "storeys": 1,
+  "plan": {
+   "ew_m": 4,
+   "ns_m": 20,
+   "shape": "a gateway across the drive: the carriage arch under a gable in the middle, buttresses either side, a wing either side with an arch for those on foot, pinnacled piers at the ends",
+   "note": "Sizes [estimated] from photographs of 2018 (the iron gates' height and the carriage arch's width): 19.5 m along the street, 3.2 m deep, the gable's apex at 12.2 m, the bellcote's cross at 17.6 m. Its date [assumed] about 1890: the cemetery was consecrated in 1859 and Egan practised from the 1870s."
+  },
+  "description": "Calvary Cemetery's entrance on Chicago Avenue, by James J. Egan, of buff Joliet or Lemont limestone, Gothic: a pointed carriage arch under a steep gable with a sculptured panel, the inscription THY KINGDOM COME THY WILL BE DONE round the arch, a bellcote with a spire and a cross over the apex; square buttresses either side rising to gabled pinnacles; a lower wing either side with a pointed arch for those on foot and a little gable with a quatrefoil to the street; pinnacled piers at the ends, iron gates. It faces the 'L' embankment and the boarded Calvary station across Chicago Avenue, 30 m east of the track.",
+  "tiers": [
+   {
+    "from_m": 0,
+    "to_m": 12.2,
+    "ew_m": 4,
+    "ns_m": 20,
+    "offset_east_m": 0,
+    "offset_south_m": 0,
+    "shape": "box",
+    "note": "the gateway, its gable to 12.2 m and the bellcote to 17.6 m [estimated]"
+   }
+  ],
+  "colours": {
+   "walls": [
+    0.8,
+    0.75,
+    0.63
+   ],
+   "crown": [
+    0.8,
+    0.75,
+    0.63
+   ],
+   "note": "Buff limestone; slate on the wings' and the gable's roofs; black iron gates."
+  },
+  "lit_at_night": "No.",
+  "distance_from_track_m": 31,
+  "side": "east",
+  "route_chainage_m": 27642,
+  "sources": [
+   "https://raddoc1947.com/2018/06/11/entrance-gate-calvary-cemetery/ (photographs, 2018)",
+   "https://en.wikipedia.org/wiki/Calvary_Cemetery_(Evanston,_Illinois)",
+   "https://www.openstreetmap.org/node/9401023597"
+  ],
+  "confidence": 3,
+  "height_ft_cited_m": null,
+  "notes": "Standing. Modelled from photographs of 2018; its date assumed.",
+  "model": {
+   "kind": "calvary_gate",
+   "plan_m": [
+    4.0,
+    20.0
+   ],
+   "grid_deg": 9.9,
+   "note": "src/evanston.cpp: photographs of 2018 (raddoc1947.com); the frame along Chicago Avenue, which runs 9.9 degrees west of north here"
+  }
+ },
+ {
+  "rank": 60.4,
+  "name": "Calvary station house (closed 1931)",
+  "name_today": "demolished February 1995",
+  "address": "400 Chicago Avenue, Evanston, at Hull Terrace: set into the east face of the 'L' embankment, across from the cemetery's gate",
+  "lat": 42.0248073,
+  "lon": -87.6777795,
+  "coord_basis": "OpenStreetMap's node for the razed station (14190113680) on the line; the house's front 5.4 m east of the northbound track, where the embankment's face meets Chicago Avenue",
+  "year": 1909,
+  "demolished": 1995,
+  "year_demolished": 1995,
+  "height_ft_cited": null,
+  "height_m": 5.0,
+  "top_m": 5.2,
+  "floors": 1,
+  "storeys": 1,
+  "plan": {
+   "ew_m": 3,
+   "ns_m": 10.5,
+   "shape": "a one-storey front of three bays set into the embankment, a few feet of its sides standing out of the fill",
+   "note": "chicago-l.org: 'mostly recessed inside the embankment, with only the front and a few feet of the sides projecting', a flat roof, 'quoins on the corners', a symmetrical three-bay front, 6/1 windows, a transom over the door. Size and height [estimated]: 10.5 m wide, its parapet 5 m over the street (a little over the rails')."
+  },
+  "description": "The Calvary station house of 1909 on the Northwestern Elevated's Evanston line (opened 1908 as a flag stop), dark brick with Georgian Revival touches: limestone quoins at its corners, a symmetrical front of three bays with a door and transom between two windows, a stone cornice and a parapet, a flat roof; set into the embankment's face on Chicago Avenue across from the cemetery's gate, the northbound stairs inside it. Closed in 1931 when South Boulevard station took its place, its platforms taken away in the 1930s; in 1950 boarded up, as it stayed until it came down in 1995.",
+  "tiers": [
+   {
+    "from_m": 0,
+    "to_m": 5.2,
+    "ew_m": 3,
+    "ns_m": 10.5,
+    "offset_east_m": 0,
+    "offset_south_m": 0,
+    "shape": "box",
+    "note": "the front and the few feet of the sides standing out of the fill [estimated]"
+   }
+  ],
+  "colours": {
+   "walls": [
+    0.31,
+    0.2,
+    0.17
+   ],
+   "crown": [
+    0.7,
+    0.66,
+    0.57
+   ],
+   "note": "Dark brick, limestone quoins and trim; its openings boarded."
+  },
+  "lit_at_night": "No: boarded up.",
+  "distance_from_track_m": 5,
+  "side": "east",
+  "route_chainage_m": 27642,
+  "sources": [
+   "https://www.chicago-l.org/stations/calvary.html",
+   "https://www.openstreetmap.org/node/14190113680"
+  ],
+  "confidence": 2,
+  "height_ft_cited_m": null,
+  "notes": "Gone (1995). Modelled from chicago-l.org's description; no picture of it was found to check its proportions.",
+  "model": {
+   "kind": "calvary_station",
+   "plan_m": [
+    3.0,
+    10.5
+   ],
+   "grid_deg": 9.6,
+   "note": "src/evanston.cpp: chicago-l.org's description; the frame square to the track (9.6 degrees west of north here)"
+  }
+ },
+ {
+  "rank": 60.5,
+  "name": "Hotel Orrington",
+  "name_today": "Hilton Orrington/Evanston (later Hotel Orrington again)",
+  "address": "1710 Orrington Avenue, Evanston: the west side of Orrington Avenue from Church Street to Clark Street",
+  "lat": 42.0489705,
+  "lon": -87.6807279,
+  "coord_basis": "the middle of the box round the hotel's outline on OpenStreetMap (way 42706486), a wedge 15 m wide on Church Street and 47 m on Clark Street along the slant of Orrington Avenue",
+  "year": 1923,
+  "demolished": null,
+  "height_ft_cited": null,
+  "height_m": 34.2,
+  "top_m": 46.3,
+  "floors": 10,
+  "storeys": 10,
+  "plan": {
+   "ew_m": 49,
+   "ns_m": 94,
+   "shape": "a ten-storey range along Orrington Avenue (100 m by 15 m) with a pavilion in the middle of its front, a wing of eight storeys along Clark Street, and between them and the alley a block of two storeys",
+   "note": "OpenStreetMap's outline. Ten floors (SkyscraperPage); the storeys' heights [estimated] from the photograph of 1924: the ground storey 5.6 m, nine floors of 3.05 m over it, the roof at 33 m and the balustrade's rail at 34.2 m; the pavilion's attic to 37.5 m, its hipped roof to 40.9 m, the cupola's dome to 46.3 m and its flagpole to 52.5 m. The wing on Clark Street as the addition of 1924 (eight storeys, 98 rooms: Chicago Tribune, 6 April 1924) and the two-storey block [assumed]: no photograph of the hotel's back or north end was found."
+  },
+  "description": "Victor C. Carlson's Orrington Hotel, opened in September 1923 (300 rooms; 98 more in the addition of 1924), named for Orrington Lunt, across Orrington Avenue from the public library: ten storeys of dark red-brown brick on a limestone ground storey of round-headed windows and shop fronts, a stone cornice and a balustrade with urns at its corners; in the middle of its long front a pavilion of five bays whose top two storeys and attic are light terra cotta, the attic's round-headed windows under a hipped roof crowned by a square cupola with a flagpole. Two blocks east of the 'L' at Davis Street, the tallest building of downtown Evanston in 1950, its cupola lit at night.",
+  "tiers": [
+   {
+    "from_m": 0,
+    "to_m": 34.2,
+    "ew_m": 32,
+    "ns_m": 47,
+    "offset_east_m": -8.2,
+    "offset_south_m": 23.5,
+    "shape": "box",
+    "note": "the front range's southern half, from Church Street (the wedge narrows to 15 m there)"
+   },
+   {
+    "from_m": 0,
+    "to_m": 34.2,
+    "ew_m": 49,
+    "ns_m": 47,
+    "offset_east_m": 0.1,
+    "offset_south_m": -23.6,
+    "shape": "box",
+    "note": "its northern half, with the wing on Clark Street [assumed, eight storeys] and the two-storey block"
+   },
+   {
+    "from_m": 17.5,
+    "to_m": 40.9,
+    "ew_m": 17,
+    "ns_m": 17,
+    "offset_east_m": 1.2,
+    "offset_south_m": -2.3,
+    "shape": "box",
+    "note": "the centre pavilion's attic and its hipped roof [estimated]"
+   },
+   {
+    "from_m": 40.9,
+    "to_m": 46.3,
+    "ew_m": 4,
+    "ns_m": 4,
+    "offset_east_m": 1.2,
+    "offset_south_m": -2.3,
+    "shape": "box",
+    "note": "the cupola [estimated]"
+   }
+  ],
+  "colours": {
+   "walls": [
+    0.37,
+    0.23,
+    0.18
+   ],
+   "crown": [
+    0.86,
+    0.82,
+    0.72
+   ],
+   "note": "Dark red-brown brick, a limestone ground storey and cornice, the pavilion's top in light terra cotta (the photograph of 1924); the cupola's dome copper [assumed]."
+  },
+  "lit_at_night": "Yes: its rooms' windows, the shops and the lobby on the ground storey, and the cupola's lantern (the booklet of 1924 shows the cupola lit).",
+  "distance_from_track_m": 242,
+  "side": "east",
+  "route_chainage_m": 30380,
+  "sources": [
+   "https://undereverytombstone.blogspot.com/2019/06/the-orrington-hotel-evanston-illinois.html (the hotel's booklet of 1924: its photographs by day and by night; the Chicago Tribune of 21 January 1923 and of 6 April 1924)",
+   "https://skyscraperpage.com/b58049 (ten floors)",
+   "https://www.openstreetmap.org/way/42706486"
+  ],
+  "confidence": 3,
+  "height_ft_cited_m": null,
+  "notes": "Standing. Its front and south end from the photograph of 1924; its back and the wing on Clark Street assumed.",
+  "model": {
+   "kind": "orrington",
+   "plan_m": [
+    49.0,
+    94.0
+   ],
+   "grid_deg": 0.0,
+   "note": "src/evanston.cpp: the photographs in the hotel's booklet of 1924 and OpenStreetMap's outline; the frame east and south, the front along Orrington Avenue's slant (19.6 degrees east of north)"
+  }
  }
 ]
