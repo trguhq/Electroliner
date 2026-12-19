@@ -3469,3 +3469,110 @@ Kenilworth: 2.7 km beyond the CTA's end of the line (`tools/build_line.py`, "nor
   A photograph of the hall in 1949 is in the library's collection, for a model later.
 - **Ends** short of Kenilworth, where the line left its right of way to run round the C&NW's station grounds along Richmond
   Road ("Kenilworth—Fifteen (15) miles per hour on the streets"): the next stretch.
+
+## The Straus Building (not yet published)
+
+The Continental Companies Building, built as the Straus Building (1924), 310 S. Michigan Avenue at the south-west corner of
+Jackson Boulevard, until now a stack of boxes, is modelled as it stood in June 1950 by `src/straus.cpp` (`straus_model`; the
+kind `straus` in `tools/build_skyline.py`). Its record in `data/skyline.json` now stands on OpenStreetMap's outline and
+carries a `"model"` block; its tiers follow the model (what its ground clears, where its name board stands). Triangles close
+to and far off: 27,904 and 2,420. Far off (beyond the near skyline's 4.5 km) it is its masses, the windows as panes of three
+storeys each (lit or dark after dusk as blocks of rooms), the cornices, the tower's colonnade, four courses of the pyramid,
+the bison, the drum and the beehive; close to, every storey's windows with their reveals, the base's stonework, shops and
+entrance, the cornices' modillions and dentils, the colonnades' columns, the urns, the pyramid's seventeen courses, the
+beehive's bronze bands and ribs. It stands about 70 m east of the Wabash Avenue 'L' (its west wall from the northbound track
+at Jackson Boulevard); from the trains its west wall and the tower's crown show over the buildings along Wabash Avenue.
+
+- **The building** (Graham, Anderson, Probst & White, the last design of Pierce Anderson; built 1923-24 for S. W. Straus &
+  Co., bond dealers; the headquarters of the Continental insurance companies from 1943; Britannica Centre 1980-2004, the
+  Metropolitan Tower's flats since). Sources: the Commission on Chicago Landmarks' report on the Historic Michigan Boulevard
+  District (2002; on archive.org, CityOfChicagoLandmarkDesignationReports: building 28, and its pages on the district's
+  lighting); The Architectural Forum, September 1924, plate 44 (the photograph; the typical, ground and basement floor
+  plans; archive.org, usmodernist-AF-1924-09); Stone, July 1925, "New Towers of Stone in Chicago" (quarriesandbeyond.org);
+  G. A. Danzer, "History Between the Hotels", Perspectives (American Historical Association), December 2002; the Chicago
+  Tribune of 30 November 1922 and 22 November 1924 and the photographs of 1924 and 1928 (Chicagology, skyscrapers042);
+  Wikipedia's "Metropolitan Tower (Chicago)" and the building's own site (310mettower.com); photographs of 2008-2016
+  (Wikimedia Commons, Category:Metropolitan Tower (Chicago)); the Cook County orthophotographs of 2016 and 2018 (Illinois
+  State Geological Survey, IL_Cook_2016 and IL_Cook_2018); OpenStreetMap's outline (relation 17414022: outer way 127107025,
+  the light court's inner way 1268173425), 52.8 m on Jackson Boulevard by 48.3 m on Michigan Avenue.
+  - "This massive structure takes the form of a hollow square, built around the site, with an inside light and air court
+    entirely surrounded by offices. This main shaft of building is twenty-two stores [sic] high and carries a ten-story
+    tower on the Michigan Avenue side... The first five stories are faced in Select Buff Indiana Oolitic Limestone and the
+    balance, including the tower in Variegated Indiana Limestone" (Stone, 1925). "Clad in Indiana limestone, with a cornice
+    in line with the Railway Exchange and McCormick Building... and a base of Roman arches"; "the glass beehive - supported
+    by four bison heads - that crowns the pyramid"; "The building's three-story tall, arched main entrance was adorned with
+    medallions by sculptor Leon Lentelli... The ground level was remodeled in the 1940s, and the Banking Room eliminated";
+    its tower "is set back on two sides from the building's base" (the Commission, 2002). Wikipedia gives the stepped
+    pyramid 40 ft and the glass beehive 20 ft, four bison of limestone carrying it and the carillon's four bells just under
+    it, and says the base "has been altered from its original design", rectangular openings having replaced the giant arches
+    on Michigan Avenue and Jackson Boulevard; "the 40-foot limestone pyramid" (310mettower.com).
+  - *The base*: storeys 1 to 4 of rusticated select buff limestone on Michigan Avenue and Jackson Boulevard, its cornice
+    with dentils over the fourth storey: seven bays on Michigan Avenue and eight on Jackson Boulevard, a shop in the ground
+    storey of each (bronze frames, transoms, an awning over every other one), over it the arcade's opening and in the fourth
+    storey a pair of small windows; the main entrance in the middle of the Michigan Avenue front (the Forum's ground floor
+    plan), its doors under a bronze screen with the lobby lit behind it and a bronze lantern either side; a second entrance
+    on Jackson Boulevard where the plan's public corridor reaches it.
+  - *The shaft*: storey 5 under a band; on the two street fronts sixteen and seventeen bays of punched windows; on Michigan
+    Avenue a wing of four bays at either end and between them the tower's face of eight bays rising unbroken to the tower's
+    belt course; on the wings and along Jackson Boulevard storeys 6 to 17, a band, the 18th, the colonnade of the 19th and
+    20th (a tall window to each bay between engaged columns), the 21st, the main cornice on its modillions and over it the
+    attic with its row of sunk panels and its sloping cap; over the two wings of the Michigan Avenue front the attic is a
+    storey of its own under a low hipped roof (the orthophotographs), a flagpole on each (the photographs of 1924 and 1928).
+    The alley's wall and the wall over the Karpen Building to the south (seven storeys, 76 ft, against the base) are brick
+    with punched windows, the south wing's face over the Karpen limestone; the light court's walls brick, its skylight over
+    the old banking room.
+  - *The tower*: 23.2 m on Michigan Avenue by 19 m, its east face the front's, its west face over the light court's east
+    wall; three storeys over the main cornice, the belt course, the colonnade of two storeys (eight bays on the long faces
+    and six on the short between corner piers, the tall windows between engaged columns), the entablature, an attic storey
+    with an urn on each corner, the set-in attic of two storeys and its cornice; the pyramid's base, a band of small vents
+    with antefixes along its top; the stepped pyramid of limestone in seventeen courses; on its top the pedestal and the
+    four bison at its corners facing out along the diagonals, the drum of the bells open between its piers, and the beehive:
+    a skep of glass between bronze bands, 4.2 m across and 6.2 m high, its bronze ribs, a finial.
+  - *After dark*: the offices' windows (about a quarter of them), the shops and the lobby at dusk, the lanterns; the stepped
+    pyramid, its base, the pedestal, the bison and the drum floodlit once it is properly dark, in the stone's own colour in
+    lamplight; the beehive's glass glowing warm white from within, and in it a searchlight's lens toward each point of the
+    compass, by the rule the skyline's towers follow in `tools/build_skyline.py` (lit if the research says it was floodlit
+    or carried a beacon at some point, 1950 not verified). "The roof of the Blackstone Hotel was lined with ornamental globe
+    light standards, and the stepped lantern of the Straus Building was bathed in colored light and its ornamental glass
+    beehive included a flashing beacon", lighting "created as part of the original design" (the Commission, 2002);
+    "Searchlights, which beamed in all directions from the beehive, were replaced in 1954 by a blue light. The stepped
+    pyramid remains floodlit." (the same); "Originally there were four beacons sending streams of light on the four compass
+    points, but since 1954 a more sedate blue light has been used. At night, when the ornament was lit, the building as a
+    whole resembled a lighthouse." (Danzer, 2002); "a glass enclosure, shaped like a beehive, which originally housed
+    beacons pointing to the four points of the compass", replaced in 1954 "by the present intense blue light" (Chicagology).
+    The blue glass box and its six 1000-watt lamps (Wikipedia, after the Tribune of 15 November 2007) date from 1954 and are
+    not drawn. The beams themselves are not drawn (the skyline's meshes are opaque), nor the flashing. `FLOODLIT` in
+    `src/straus.cpp` turns the floodlighting and the beacons off.
+  - *Heights.* The photographs of 1924 and 1928 (their verticals parallel) put the beehive's top at 1.68 to 1.70 times the
+    height of the main cornice's soffit over the sidewalk, and the McCormick Building's top (260 ft, the Commission) level
+    with that soffit; the pyramid (12 m) and the beehive (6.2 m) come out as their cited 40 and 20 ft. With the soffit at
+    78.2 m and the cornice's top at 80.5 m (264 ft, the zoning's limit of 1923 for the main building) the beehive's top
+    stands at 132.7 m (435 ft); the Commission gives the tower 430 ft. The 475 ft of Stone (1925; "Rising to a height of 475
+    feet, or 215 feet above the Chicago building height limit of 264") and of the references since (Wikipedia, the
+    Skyscraper Center) would put the main cornice's soffit at about 283 ft, above the limit and above the McCormick Building
+    beside it; it is not used (perhaps measured from the basements). The record keeps 475 ft as the cited figure.
+  - ESTIMATED: the storeys' heights (the ground storey 5.6 m, the arcade's two storeys to 13.2 m, the fourth to 16.9 m and
+    the base's cornice to 18 m, storey 5 to 21.6 m, storeys of 3.54 m: the main cornice's soffit 78.2 m, the belt course
+    88.8 m, the colonnade to 96.3 m, the entablature to 99.2 m, the attic storey to 102.7 m, the set-in attic to 109.2 m,
+    the pyramid 111.5 to 123.5 m, the pedestal to 125.3 m, the drum to 126.5 m, the beehive to 132.7 m), from the
+    photographs as above; the tower's plan (23.2 by 19 m: eight of the front's sixteen bays, its depth from the
+    orthophotographs and the light court's east wall); the set-in attic's plan (14.6 by 18.2 m) and the pyramid's (12.6 by
+    15.1 m at its base, 4.4 m square at its top), from the photographs and the orthophotographs; the bays (four of 2.55 m in
+    each wing, eight of 2.45 m in the tower's face, seventeen of 2.95 m on Jackson Boulevard; seven and eight bays in the
+    base); the windows' sizes; the light court's size (17.4 by 15 m) and its floor at the base's cornice; the beehive's
+    profile (from the photographs of 1924 and 1928) and the bison's form; the urns' and the flagpoles' size.
+  - ASSUMED: the base as the remodelling of the 1940s left it, the round-arched windows of the banking floors and the arched
+    main entrance replaced by square-headed openings (the Commission dates the remodelling of the ground level to the 1940s;
+    Wikipedia says the arches were replaced, without a date; the form of the openings in 1950 not found); the shops' fronts,
+    their awnings and their blank sign bands (their names in 1950 unknown); the second entrance on Jackson Boulevard kept
+    from the plan of 1924; the alley's wall, the court's walls and the wall over the Karpen Building in buff common brick;
+    the floodlighting and the beacons in use in 1950 (the rule above) and the floodlights' colour (white; "colored light" in
+    1924, its colour not found); the floodlights' places on the ledge round the pyramid's base; the beehive's glass glowing
+    warm white; the flagpoles kept in 1950; the soot's darkening of the stone.
+- **Position.** The record stood about 3.6 m west and 8.4 m south of the building's outline; it now stands on
+  OpenStreetMap's outline (41.8779652, -87.6248970), the street grid turned 1.22 degrees. The record's ground tier is 47.6 m
+  north and south, a little inside the outline's 48.3 m, so that the scene keeps the Karpen Building against the south wall.
+  Not moved off the tracks by `tools/build_skyline.py` (the 'L' is 70 m away).
+- **The scene.** No building of today's scene stands on the landmark's new ground, so none needs taking out. One comes back
+  when the main line's scene is built again: the Karpen Building, 316-318 S. Michigan Avenue (way 145493037, seven storeys,
+  1885 and 1899), left out until now because the old record's ground overlapped it.

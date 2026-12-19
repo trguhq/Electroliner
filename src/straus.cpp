@@ -112,7 +112,7 @@ const Col LAMPW = rgb(0.98, 0.93, 0.78, 0.0);          // an electric lamp, on f
 const Col LIME = K(0.63, 0.61, 0.56),          // variegated Indiana limestone: the shaft, the tower
           LIME_L = K(0.69, 0.67, 0.62),        // its mouldings, washed lighter by the rain
           BUFF = K(0.65, 0.605, 0.525),        // select buff Indiana limestone: the five lowest storeys (Stone, 1925)
-          PYR = K(0.67, 0.65, 0.60),           // the pyramid's limestone
+          PYR = K(0.71, 0.69, 0.64),           // the pyramid's limestone, lighter than the shaft's in the photographs
           BRICK = K(0.60, 0.53, 0.43),         // the alley, the court and the wall over the neighbour [ASSUMED buff common brick]
           TAR = K(0.24, 0.235, 0.22), BRZ = K(0.27, 0.21, 0.13), SPAN = K(0.30, 0.26, 0.19),
           HIVE_RIB = K(0.24, 0.21, 0.15),      // the beehive's bronze frame
@@ -484,7 +484,7 @@ void bison(MeshBuilder& mb, double u, double v, double y, V3 o) {
 }
 // the beehive's profile: its radius at height h over the drum (0 to 6.2 m): a skep, widest a third of the way up
 double hive_r(double h) {
-    const double hs[10] = {0.0, 0.5, 1.2, 2.0, 2.8, 3.6, 4.4, 5.1, 5.7, 6.2}, rs[10] = {1.75, 2.08, 2.3, 2.36, 2.28, 2.08, 1.78, 1.38, 0.86, 0.0};
+    const double hs[10] = {0.0, 0.5, 1.2, 2.0, 2.8, 3.6, 4.4, 5.1, 5.7, 6.2}, rs[10] = {1.62, 1.88, 2.06, 2.1, 2.03, 1.86, 1.6, 1.26, 0.8, 0.0};
     for (int i = 0; i < 9; i++) if (h <= hs[i + 1]) return rs[i] + (rs[i + 1] - rs[i]) * (h - hs[i]) / (hs[i + 1] - hs[i]);
     return 0;
 }
@@ -494,7 +494,7 @@ void beehive(MeshBuilder& mb) {
     const double hs[10] = {0.0, 0.5, 1.2, 2.0, 2.8, 3.6, 4.4, 5.1, 5.7, 6.2}, hf[5] = {0.0, 1.2, 2.8, 4.4, 6.2};
     // the drum of the bells (the carillon's four bells hang under the beehive): an octagon, open between its piers
     for (int k = 0; k < 8; k++) {
-        const double a0 = 2 * PI * (k + 0.5) / 8, a1 = 2 * PI * (k + 1.5) / 8, r = 1.75;
+        const double a0 = 2 * PI * (k + 0.5) / 8, a1 = 2 * PI * (k + 1.5) / 8, r = 1.7;
         const V3 o0 = H(m_cos(a0), m_sin(a0)), o1 = H(m_cos(a1), m_sin(a1)), out = (o0 + o1) * 0.5;
         const V3 b0 = P(u, v, PD1) + o0 * r, b1 = P(u, v, PD1) + o1 * r;
         if (!CLOSE) { face(mb, b0, b1, b1 + UP * (DR1 - PD1), b0 + UP * (DR1 - PD1), flood(scale(PYR, 0.85)), out, FL); continue; }
