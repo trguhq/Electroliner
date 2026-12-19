@@ -1,4 +1,5 @@
 #include "route.h"
+#include "shore1950.h"
 
 double route_length(const RouteData& rd) { return (rd.n - 1) * rd.step; }
 
@@ -105,6 +106,67 @@ double route_bridge_weight(const RouteData& rd, double s, double margin) {
         w = m_max(w, margin > 0 ? 1 - d / margin : (d == 0 ? 1 : 0));
     }
     return m_max(w, 0);
+}
+
+// ---- the lake's edge of June 1950, Foster to Hollywood Avenue (src/shore1950.h) ----
+// Within its box the wide grid's nodes east of the edge of the land of 1950 are the beach and the lake's bed of 1950: the
+// beach from the water's edge (level with the lake's surface as drawn) up to the land behind it, the bed falling away from
+// the water's edge to the depth the world lays the lake's bed at elsewhere. Today's fill of 1933 at Foster Avenue stays.
+// Beyond the stretch's ends the shore of 1950 goes over into today's within SHORE50_BLEND_N and _S; the fill's edge is a
+// bank up from the water (so that the water's edge follows the line of the fill, not the grid's squares).
+constexpr double S50_U0 = -20, S50_VA = SHORE50_V0 - SHORE50_BLEND_N, S50_VB = SHORE50_V1 + SHORE50_BLEND_S;
+extern const double SHORE50_BOX[4] = {SHORE50_OX + S50_U0 * SHORE50_COS + S50_VA * SHORE50_SIN, SHORE50_OZ - SHORE50_EAST * SHORE50_SIN + S50_VA * SHORE50_COS,
+                                      SHORE50_OX + SHORE50_EAST * SHORE50_COS + S50_VB * SHORE50_SIN, SHORE50_OZ - S50_U0 * SHORE50_SIN + S50_VB * SHORE50_COS};
+void shore1950_lines(double v, double& land, double& water) {
+    int i = 0;
+    while (i + 2 < SHORE50_N && SHORE50[i + 1][0] < v) i++;
+    const double t = m_clamp((v - SHORE50[i][0]) / (SHORE50[i + 1][0] - SHORE50[i][0]), 0, 1);
+    land = SHORE50[i][1] + (SHORE50[i + 1][1] - SHORE50[i][1]) * t; water = SHORE50[i][2] + (SHORE50[i + 1][2] - SHORE50[i][2]) * t;
+}
+struct Shore50 { double u, v, w, land, water, fill; int zone; };
+static bool shore50(double x, double z, Shore50& r) {
+    if (x < SHORE50_BOX[0] || z < SHORE50_BOX[1] || x > SHORE50_BOX[2] || z > SHORE50_BOX[3]) return false;
+    const double dx = x - SHORE50_OX, dz = z - SHORE50_OZ;
+    r.u = dx * SHORE50_COS - dz * SHORE50_SIN; r.v = dx * SHORE50_SIN + dz * SHORE50_COS;
+    if (r.u < S50_U0 || r.u > SHORE50_EAST || r.v < S50_VA || r.v > S50_VB) return false;
+    const double e = r.v < SHORE50_V0 ? (r.v - S50_VA) / SHORE50_BLEND_N : r.v > SHORE50_V1 ? (S50_VB - r.v) / SHORE50_BLEND_S : 1.0;
+    r.w = e * e * (3 - 2 * e);
+    shore1950_lines(r.v, r.land, r.water);
+    // how far outside the fill of 1933 (negative within it): from its north edge, and from its west edge
+    r.fill = m_max(SHORE50_FILL_V - r.v, (SHORE50_FILL_U + SHORE50_FILL_K * SHORE50_FILL_V - r.u - SHORE50_FILL_K * r.v) / m_sqrt(1 + SHORE50_FILL_K * SHORE50_FILL_K));
+    r.zone = r.fill < 0 || r.u < r.land ? 1 : r.u < r.water ? 2 : 3;
+    return r.w > 0;
+}
+int shore1950_zone(double x, double z, double* w) {
+    Shore50 r;
+    if (!shore50(x, z, r)) { if (w) *w = 0; return 0; }
+    if (w) *w = r.w;
+    return r.zone;
+}
+// today's ground at (x, z), as stored
+static double stored_height(const RouteData& rd, double x, double z) {
+    double fx = m_clamp((x - rd.gx0) / rd.gstep, 0, rd.gnx - 1.001), fz = m_clamp((z - rd.gz0) / rd.gstep, 0, rd.gnz - 1.001);
+    int i = (int)fx, j = (int)fz;
+    auto at = [&](int a, int b) { int k = a - rd.grow0[b]; k = k < 0 ? 0 : k > rd.grown[b] - 1 ? rd.grown[b] - 1 : k; return (double)rd.grid[rd.growoff[b] + k]; };
+    double u = fx - i, v = fz - j, h00 = at(i, j), h10 = at(i + 1, j), h01 = at(i, j + 1), h11 = at(i + 1, j + 1);
+    return rd.gbase + 0.1 * (u >= v ? h00 + u * (h10 - h00) + v * (h11 - h10) : h00 + v * (h01 - h00) + u * (h11 - h01));
+}
+int shore1950_node(const RouteData& rd, double x, double z, int stored) {
+    Shore50 r;
+    if (!shore50(x, z, r)) return stored;
+    const double today = rd.gbase + stored * 0.1;
+    double y;
+    if (r.zone == 1) {
+        if (r.fill >= 0 || r.u < r.water) return stored;                                       // the land behind the beach
+        y = m_min(today, SHORE50_SURFACE - SHORE50_BANK * r.fill);                              // the fill's bank
+    } else if (r.zone == 3) y = m_max(SHORE50_SURFACE - 1.55, SHORE50_SURFACE - m_min(SHORE50_SLOPE * (r.u - r.water), SHORE50_BANK * r.fill));
+    else {
+        const double lx = SHORE50_OX + r.land * SHORE50_COS + r.v * SHORE50_SIN, lz = SHORE50_OZ - r.land * SHORE50_SIN + r.v * SHORE50_COS;
+        const double back = m_max(stored_height(rd, lx, lz) - SHORE50_SURFACE, 0.3), t = (r.water - r.u) / m_max(r.water - r.land, 1.0);
+        y = SHORE50_SURFACE + m_min(back, m_max(m_min(m_min(SHORE50_BERM, 0.5 * back), SHORE50_SLOPE * (r.water - r.u)), back * t * t * t));
+    }
+    y = today + (y - today) * r.w;
+    return (int)m_floor((y - rd.gbase) * 10 + 0.5);
 }
 
 double grid_height(const RouteData& rd, double x, double z) {
