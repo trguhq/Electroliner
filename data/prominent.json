@@ -1400,142 +1400,214 @@
   "year": 1924,
   "demolished": null,
   "height_ft_cited": null,
-  "height_m": 50.0,
-  "top_m": 53.0,
+  "height_m": 50.8,
+  "top_m": 53.5,
   "floors": 12,
   "storeys": 12,
   "plan": {
-   "ew_m": 42,
-   "ns_m": 54,
-   "shape": "trapezoid, the west side following the diagonal of Broadway, rounded at the Lawrence corner",
-   "note": "Eight storeys 1924 (Marshall & Fox), four more 1928 (Huszagh & Hill); 12 storeys, white terra cotta (all sourced). Uptown National Bank from 1937. OSM bbox 46 x 57 m. Height [estimated]."
+   "ew_m": 46,
+   "ns_m": 57,
+   "shape": "a three-storey base over the whole lot (a trapezoid: Lawrence on the north, Clifton on the east, Broadway's diagonal on the west, rounded at the Lawrence corner); above it an L-shaped tower of nine more storeys along Lawrence and Broadway round a court open to the south-east",
+   "note": "OpenStreetMap way 130893974 (46 x 57 m). The tower's wings 17 m deep and the court [estimated] from photographs of 2025 (the white east end of the Lawrence wing, three bays; the tan brick south wall and court faces) and the c. 1959 view from the 'L'. Eight storeys 1924 (Marshall & Fox), four more 1928 (Huszagh & Hill); 12 storeys (all sourced). Uptown National Bank from 1937."
   },
-  "description": "The 'commanding landmark' of Broadway and Lawrence: a twelve-storey Classical Revival block completely clad in white/cream glazed terra cotta, with a tall arcaded banking-hall base, plain shaft and a colonnaded top with heavy cornice; the join of the 1928 storeys shows as a second cornice two-thirds of the way up. It is 70 m west of the track just south of Lawrence station and rises well above the elevated.",
+  "description": "The 'commanding landmark' of Broadway and Lawrence, clad in white glazed terra cotta: a rusticated three-storey base with tall banking-room windows over bronze spandrels on a granite plinth, a Greek-key band and cornice; above it two orders of fluted Ionic pilasters four storeys high with paired windows between them, the first ending at the frieze storey of the 1924 building (ornamental panels between its windows) and the band of its old cornice, the second (1928) carrying the deep crowning cornice; the Lawrence corner a great quarter round with pilasters of its own. The tower's back and court in tan common brick, its blank south wall painted with the bank's name. 70 m west of the track just south of Lawrence station, rising well above the 'L'.",
   "tiers": [
    {
     "from_m": 0,
-    "to_m": 34,
+    "to_m": 14.6,
     "ew_m": 42,
     "ns_m": 54,
     "offset_east_m": 0,
     "offset_south_m": 0,
     "shape": "box",
-    "note": "original eight storeys [estimated height]"
+    "note": "the three-storey base over the whole lot [estimated height]"
    },
    {
-    "from_m": 34,
-    "to_m": 50,
+    "from_m": 14.6,
+    "to_m": 50.8,
     "ew_m": 42,
-    "ns_m": 54,
+    "ns_m": 17,
     "offset_east_m": 0,
-    "offset_south_m": 0,
+    "offset_south_m": -20.2,
     "shape": "box",
-    "note": "1928 four-storey addition"
+    "note": "the tower's Lawrence wing: storeys 4-8 of 1924, 9-12 of 1928 [estimated heights]"
    },
    {
-    "from_m": 50,
-    "to_m": 53,
-    "ew_m": 12,
-    "ns_m": 10,
-    "offset_east_m": 6,
+    "from_m": 14.6,
+    "to_m": 50.8,
+    "ew_m": 18,
+    "ns_m": 54,
+    "offset_east_m": -12,
     "offset_south_m": 0,
     "shape": "box",
-    "note": "penthouse [estimated]"
+    "note": "the tower's Broadway wing, along the diagonal (a box here)"
+   },
+   {
+    "from_m": 50.8,
+    "to_m": 53.5,
+    "ew_m": 7,
+    "ns_m": 5,
+    "offset_east_m": -4,
+    "offset_south_m": -9,
+    "shape": "box",
+    "note": "elevator penthouse [estimated]"
    }
   ],
   "colours": {
    "walls": [
-    0.9,
-    0.88,
-    0.82
+    0.84,
+    0.83,
+    0.78
    ],
    "crown": [
-    0.9,
-    0.88,
-    0.82
+    0.84,
+    0.83,
+    0.78
    ],
-   "note": "White glazed terra cotta."
+   "note": "White glazed terra cotta (dulled by the city's smoke by 1950), a grey granite plinth, dark bronze spandrels and doors; tan common brick on the court and the south wall."
   },
-  "lit_at_night": "Rooftop sign UPTOWN NATIONAL BANK - not verified.",
+  "lit_at_night": "The banking room and the shops lit, a few offices; no lit sign found (the name painted on the south wall).",
   "distance_from_track_m": 70,
   "side": "west",
   "route_chainage_m": 13335,
   "sources": [
    "https://en.wikipedia.org/wiki/Sheridan_Trust_and_Savings_Bank_Building",
    "https://archive.org/download/NationalRegisterNominationsForChicago/UptownSquareDist.NrNom_djvu.txt",
-   "https://www.chicago.gov/content/dam/city/depts/zlup/Historic_Preservation/Publications/Uptown_Square_District.pdf"
+   "https://www.chicago.gov/content/dam/city/depts/zlup/Historic_Preservation/Publications/Uptown_Square_District.pdf",
+   "https://cinematreasures.org/theaters/315/photos/410233",
+   "https://cinematreasures.org/theaters/315/photos/410234",
+   "https://cinematreasures.org/theaters/315/photos/356954",
+   "https://cinematreasures.org/theaters/315/photos/336515",
+   "https://commons.wikimedia.org/wiki/File:Sheridan_Trust_and_Savings_Bank_Building,_Broadway_and_Lawrence_Avenue,_Uptown,_Chicago,_IL_(54842392520).jpg",
+   "https://commons.wikimedia.org/wiki/File:Sheridan_Trust_and_Savings_Bank_Building,_Broadway_and_Lawrence_Avenue,_Uptown,_Chicago,_IL_(54841208587).jpg"
   ],
   "confidence": 4,
   "height_ft_cited_m": null,
-  "notes": ""
+  "notes": "",
+  "model": {
+   "kind": "bank",
+   "plan_m": [
+    45.1,
+    57.2
+   ],
+   "grid_deg": 1.1,
+   "note": "src/uptown.cpp: photographs of 1926 and 1942 (Cinema Treasures), c. 1959 from the 'L' (David Harrison), 2025 (Wikimedia Commons)"
+  }
  },
  {
   "rank": 20,
   "name": "Riviera Theatre",
   "name_today": "Riviera Theatre",
-  "address": "4746 N. Racine Ave (Racine, Broadway & Lawrence)",
-  "lat": 41.9685,
-  "lon": -87.6599,
-  "coord_basis": "OSM way 210382263 (entrance part) and adjoining parcels; centre of the theatre block [estimated]",
+  "address": "4746-4760 N. Racine Ave (the south-west corner of Racine and Lawrence, where Racine meets Broadway)",
+  "lat": 41.96873,
+  "lon": -87.6601,
+  "coord_basis": "centre of the theatre and its building on OpenStreetMap (OSM ways 210383429 the stage and auditorium, 210382267 the Riviera Building at the corner, 210382263 the entrance)",
   "year": 1918,
   "demolished": null,
   "height_ft_cited": null,
   "height_m": 22.0,
-  "top_m": 26.0,
+  "top_m": 29.0,
   "floors": 3,
   "storeys": 3,
   "plan": {
-   "ew_m": 36,
-   "ns_m": 50,
-   "shape": "wedge between Racine and the alley; entrance at the Lawrence end",
-   "note": "Rapp & Rapp for Balaban & Katz, 1918, brick with terra-cotta ornament, French Renaissance style (sourced NR). Size and heights [estimated]."
+   "ew_m": 50,
+   "ns_m": 46,
+   "shape": "the stage house on Lawrence and the auditorium behind it running south, west of the Riviera Building (shops and flats) at the corner of Racine; the entrance pavilion on Racine south of it",
+   "note": "Theatre and building 4746-4760 N. Racine (NR #51). OpenStreetMap: the stage and auditorium 28 x 46 m, the Riviera Building 18-23 x 32 m (its Racine front bending out where Racine meets Broadway), the entrance and lobby 22 x 14 m. The stage on Lawrence from the 1923 and 1951 photographs; all heights [estimated]."
   },
-  "description": "The first Rapp & Rapp/Balaban & Katz house: red-brown brick with cream terra-cotta swags and cornice, a marquee and vertical sign on Racine, and the adjoining Riviera office building to the south. Seen from the train behind the bank, 130 m west.",
+  "description": "Rapp & Rapp's first house for Balaban & Katz (1918, 2,500 seats), French Renaissance: on Racine a frontispiece of red-brown brick and cream terra cotta, a great arched window under a curved pediment over the marquee of about 1940 with the B&K crest and RIVIERA in lights (the vertical sign of the 1920s gone by 1942); north of it the three-storey Riviera Building at the corner of Lawrence, shops under two storeys of flats in Chicago windows between brick piers (still brick in 1957). Behind, the auditorium's long brick walls and gabled roof, and the stage house on Lawrence, a plain wall of brick with a water tank on its roof. Seen from the train beyond the bank, 130 m west.",
   "tiers": [
    {
     "from_m": 0,
-    "to_m": 22,
-    "ew_m": 36,
-    "ns_m": 50,
-    "offset_east_m": 0,
-    "offset_south_m": 0,
+    "to_m": 22.0,
+    "ew_m": 27.5,
+    "ns_m": 11.5,
+    "offset_east_m": -11.2,
+    "offset_south_m": -17.3,
     "shape": "box",
-    "note": "auditorium and front [estimated]"
+    "note": "the stage house on Lawrence [estimated]"
    },
    {
     "from_m": 0,
-    "to_m": 26,
-    "ew_m": 30,
-    "ns_m": 14,
-    "offset_east_m": 0,
-    "offset_south_m": 18,
+    "to_m": 20.5,
+    "ew_m": 27.5,
+    "ns_m": 34.5,
+    "offset_east_m": -11.2,
+    "offset_south_m": 5.7,
     "shape": "box",
-    "note": "stage house at the south end [estimated position]"
+    "note": "the auditorium under its gabled roof [estimated]"
+   },
+   {
+    "from_m": 0,
+    "to_m": 13.6,
+    "ew_m": 20.5,
+    "ns_m": 32.4,
+    "offset_east_m": 13.0,
+    "offset_south_m": -6.8,
+    "shape": "box",
+    "note": "the Riviera Building: shops and flats, three storeys [estimated]"
+   },
+   {
+    "from_m": 0,
+    "to_m": 19.8,
+    "ew_m": 22.5,
+    "ns_m": 13.6,
+    "offset_east_m": 13.9,
+    "offset_south_m": 16.2,
+    "shape": "box",
+    "note": "the entrance pavilion and lobby [estimated]"
+   },
+   {
+    "from_m": 22.0,
+    "to_m": 29.0,
+    "ew_m": 4.5,
+    "ns_m": 4.5,
+    "offset_east_m": -1.5,
+    "offset_south_m": -18.0,
+    "shape": "box",
+    "note": "the water tank on the stage house (1923 photograph) [estimated size]"
    }
   ],
   "colours": {
    "walls": [
-    0.55,
-    0.36,
-    0.26
+    0.52,
+    0.3,
+    0.23
    ],
    "crown": [
-    0.9,
-    0.88,
-    0.82
+    0.86,
+    0.82,
+    0.7
    ],
-   "note": "Brick with cream terra cotta."
+   "note": "Red-brown brick with cream terra cotta on the front and the Riviera Building; dark common brick on the stage house and auditorium."
   },
-  "lit_at_night": "Marquee and vertical sign lit.",
+  "lit_at_night": "The marquee's lights and its RIVIERA crest, the lobby's arched window, the shops and the flats.",
   "distance_from_track_m": 130,
   "side": "west",
   "route_chainage_m": 13315,
   "sources": [
-   "https://archive.org/download/NationalRegisterNominationsForChicago/UptownSquareDist.NrNom_djvu.txt"
+   "https://archive.org/download/NationalRegisterNominationsForChicago/UptownSquareDist.NrNom_djvu.txt",
+   "https://cinematreasures.org/theaters/315/photos/169498",
+   "https://cinematreasures.org/theaters/315/photos/264429",
+   "https://cinematreasures.org/theaters/315/photos/410234",
+   "https://cinematreasures.org/theaters/315/photos/289231",
+   "https://cinematreasures.org/theaters/315/photos/320344",
+   "https://cinematreasures.org/theaters/315",
+   "https://historictheatrephotos.com/Theatre/Riviera-Chicago.aspx",
+   "https://commons.wikimedia.org/wiki/File:Riviera_Theatre,_Racine_Avenue_and_Broadway,_Uptown,_Chicago,_IL_(54842071866).jpg"
   ],
-  "confidence": 2,
+  "confidence": 3,
   "height_ft_cited_m": null,
-  "notes": ""
+  "notes": "",
+  "model": {
+   "kind": "riviera",
+   "plan_m": [
+    50.0,
+    46.0
+   ],
+   "grid_deg": 1.1,
+   "note": "src/uptown.cpp: photographs of 1923 (Chicago Architectural Photographing Co.), 1925, 1942 (Kaufmann & Fabry), February 1951 (Cinema Treasures), 2025 (Wikimedia Commons)"
+  }
  },
  {
   "rank": 21,
@@ -1637,83 +1709,89 @@
   "year": 1926,
   "demolished": null,
   "height_ft_cited": null,
-  "height_m": 20.0,
-  "top_m": 26,
+  "height_m": 15.0,
+  "top_m": 24.7,
   "floors": 3,
   "storeys": 3,
   "plan": {
-   "ew_m": 46,
-   "ns_m": 63,
-   "shape": "rectangle, long axis north-south, entrance and shops on Lawrence (south), west wall on the alley under the 'L'",
-   "note": "OSM footprint 46 x 63 m; three storeys, brick, terra cotta and stucco (NR); stucco exterior (Wikipedia). Heights [estimated]."
+   "ew_m": 45.6,
+   "ns_m": 63.0,
+   "shape": "rectangle, long axis north-south: the Lawrence Avenue front (south) and the Winthrop Avenue front (east), the west wall on the alley against the 'L', the back on the north",
+   "note": "OpenStreetMap way 31293839, 45.6 x 63 m, laid on the street grid (1.1 degrees off the frame's axes). Three storeys of brick, terra cotta and stucco (NR). Heights [estimated] from the photographs of about 1935 and 2020, their scale from the pavilions' widths on the plan and the brick's diamonds (1.2 m across, 2.1 m high): shops 4.3 m, the walls to the tile coping 15 m, the corner pavilions' cornices 15.7 m and their crests to about 17.5 m, the vertical sign 6.1 to 24.7 m."
   },
-  "description": "Huszagh & Hill's Spanish-Moorish dance palace: a Lawrence Avenue front of tan brick laid in raised diamond patterns with terra-cotta scrolls, twisted columns, coats of arms and iron balconettes, shops flanking the entrance, and above and behind it a big plain box holding the 21,000 sq ft ballroom, with a tiled-looking parapet. The train passes its west wall within 25-30 m at Lawrence station - the closest large building on the North Side main line. A vertical ARAGON sign and marquee existed in 1950 (the present vertical marquee is 'not original' per the NR text).",
+  "description": "Huszagh & Hill's dance palace of 1926 (interior by John Eberson): the Lawrence and Winthrop fronts of red-brown brick laid in a raised diamond (diaper) pattern, a cross of headers in each diamond, under a table of stepped corbels and a red tile coping; stucco corner pavilions a little higher, each street face three bays between twisted columns on lion heads, a tall window with an iron balconette under a coat of arms, shells, a frieze of herms and green-glazed palmettes, a cornice and over it urns and a shell crest; two-storey frames of cream terra cotta (aediculae) round tall windows of art glass, two on Lawrence either side of the entrance and five on Winthrop; shops all along the ground floor in dark terra cotta with spiral colonnettes. The entrance on Lawrence, near the 'L', under a marquee and a tall vertical ARAGON sign rising well above the roof. Behind the walls the ballroom's domed roof. The train passes its plain west wall within a few metres at Lawrence station: the closest large building on the North Side main line.",
   "tiers": [
    {
     "from_m": 0,
-    "to_m": 14,
-    "ew_m": 46,
-    "ns_m": 14,
+    "to_m": 15.0,
+    "ew_m": 45.6,
+    "ns_m": 63.0,
     "offset_east_m": 0,
-    "offset_south_m": 24,
+    "offset_south_m": 0,
     "shape": "box",
-    "note": "Lawrence Ave front with shops [estimated]"
+    "note": "the ballroom block with its shops on Lawrence and Winthrop, to the coping [estimated]"
    },
    {
-    "from_m": 0,
-    "to_m": 20,
-    "ew_m": 46,
-    "ns_m": 49,
-    "offset_east_m": 0,
-    "offset_south_m": -7,
+    "from_m": 15.0,
+    "to_m": 17.4,
+    "ew_m": 9.5,
+    "ns_m": 7.5,
+    "offset_east_m": 18.1,
+    "offset_south_m": 27.8,
     "shape": "box",
-    "note": "ballroom block [estimated]"
+    "note": "the south-east corner pavilion above the walls, with its crests [estimated]"
    },
    {
-    "from_m": 20,
-    "to_m": 24,
-    "ew_m": 8,
-    "ns_m": 8,
-    "offset_east_m": -19,
-    "offset_south_m": 24,
+    "from_m": 6.1,
+    "to_m": 24.7,
+    "ew_m": 0.6,
+    "ns_m": 2.8,
+    "offset_east_m": -4.2,
+    "offset_south_m": 33.0,
     "shape": "box",
-    "note": "corner tower/parapet feature at the SW corner [estimated]"
-   },
-   {
-    "from_m": 8,
-    "to_m": 26,
-    "ew_m": 1.5,
-    "ns_m": 4,
-    "offset_east_m": 0,
-    "offset_south_m": 32,
-    "shape": "box",
-    "note": "vertical ARAGON sign [estimated]"
+    "note": "the vertical ARAGON sign (c. 1935 photograph) [estimated size]"
    }
   ],
   "colours": {
    "walls": [
-    0.76,
-    0.66,
-    0.5
+    0.58,
+    0.37,
+    0.29
    ],
    "crown": [
     0.62,
     0.3,
     0.2
    ],
-   "note": "Tan brick and cream terra cotta on Lawrence, stucco and common brick elsewhere; red tile trim."
+   "note": "Red-brown brick in a raised diamond pattern on the street fronts (photographs of 2020), cream stucco pavilions and terra-cotta frames, dark terra-cotta shop fronts, red tile coping; common brick on the west and north [assumed]."
   },
-  "lit_at_night": "Sign and marquee lit; dances nightly in 1950.",
+  "lit_at_night": "The vertical ARAGON sign and the marquee lit, the shop windows, and the art glass of the pavilions and the tall window frames glowing from within; dances most nights in 1950.",
   "distance_from_track_m": 30,
   "side": "east",
   "route_chainage_m": 13415,
   "sources": [
    "https://en.wikipedia.org/wiki/Aragon_Ballroom_(Chicago)",
-   "https://archive.org/download/NationalRegisterNominationsForChicago/UptownSquareDist.NrNom_djvu.txt"
+   "https://archive.org/download/NationalRegisterNominationsForChicago/UptownSquareDist.NrNom_djvu.txt",
+   "https://photos.com/featured/aragon-ballroom-chicago-history-museum.html",
+   "https://commons.wikimedia.org/wiki/File:Aragon_Ballroom_Chicago_facade.jpg",
+   "https://commons.wikimedia.org/wiki/File:Aragon_Ballroom_Chicago_2020-3223.jpg",
+   "https://andreas-praefcke.de/carthalia/usa/usa_chicago_aragon.htm",
+   "https://commons.wikimedia.org/wiki/File:Aragon_Ballroom_Chicago_2020-3222.jpg",
+   "https://commons.wikimedia.org/wiki/File:Aragon_Ballroom_Chicago_2020-3215.jpg",
+   "https://commons.wikimedia.org/wiki/File:Aragon_Ballroom_Chicago_Entrance_2020-3216.jpg"
   ],
-  "confidence": 3,
+  "confidence": 4,
   "height_ft_cited_m": null,
-  "notes": ""
+  "notes": "",
+  "model": {
+   "kind": "aragon",
+   "plan_m": [
+    45.6,
+    63.0
+   ],
+   "grid_deg": 1.1,
+   "note": "src/uptown.cpp: the c. 1935 exterior photograph (Chicago History Museum) and photographs of 2020 (Wikimedia Commons)"
+  }
  },
  {
   "rank": 23,

@@ -2913,3 +2913,87 @@ structure numbers (docs/north_research.md, B3); OpenStreetMap power lines (ODbL)
 - **Rooms through the windows out to 1 km.** The stations' and the churches' rooms are drawn through their windows out to
   1,000 m (it was 750 m), so that the change to solid walls and dark panes comes farther off, where a window is a pixel
   or two across.
+
+## The Aragon, the Uptown National Bank and the Riviera modelled (not yet published)
+
+Uptown's three landmarks at Broadway and Lawrence, where the North Shore's trains ran through on the 'L' past Lawrence
+station, until now stacks of boxes, are modelled as they stood about 1950 by `src/uptown.cpp`. A landmark's record may
+now say `"model"` (its `kind`, `plan_m` and the street grid's angle, `grid_deg`): `tools/build_skyline.py` then writes one
+tier of shape `model` for it and a row of `SKYLINE_MODEL` (its kind and the grid's direction, 1.1 degrees off the frame's
+axes here), and `skyline_build` hands it to `uptown_model`. Each is drawn whole within the near skyline's 4.5 km and as
+its masses beyond (triangles close and far: the Aragon 28,800 and 60, the bank 28,600 and 750, the Riviera 6,500 and
+210). The Uptown Theatre beside them is unchanged.
+
+- **The Aragon Ballroom** (1926, Huszagh & Hill; interior John Eberson), 1100-1110 W. Lawrence, a few metres east of the
+  track at Lawrence station, from the exterior photograph of about 1935 (Chicago History Museum, via photos.com),
+  photographs of 2020 (Wikimedia Commons) and OpenStreetMap's outline (way 31293839, 45.6 x 63 m):
+  - *The street fronts* on Lawrence and Winthrop: red-brown brick in a raised diamond pattern (diamonds 1.2 m across and
+    2.1 m high, a cross of headers in each), a band of headers, a table of stepped corbels and a red tile coping at 15 m;
+    the shops all along the ground floor, 4.3 m high, in dark terra cotta with spiral colonnettes and a frieze of tiles;
+    tall frames of cream terra cotta (aediculae) from the shops up to 12.3 m, each a tall window of art glass between
+    pilasters with a border of green glaze, a band with a mask, consoles and urns under a shelf, and over it a round-headed
+    window between scrolls under a shell: two on Lawrence either side of the entrance, five on Winthrop; small windows.
+  - *The corner pavilions* (south-east, south-west, north-east): stucco from the shops' band up, a little higher than the
+    walls (the cornices 15.7 m, the crests to about 17.5 m); each street face three bays between twisted columns on lion
+    heads under capitals, a tall window with an iron balconette under a coat of arms (a quartered shield in a scrolled
+    cartouche), a window either side and one under it; shells under a frieze of herms and green-glazed palmettes, the
+    cornice, urns over the columns and a shell crest over the middle.
+  - *The entrance* on Lawrence, 4.2 m west of the front's middle: the marquee of the c. 1935 photograph (BEST DANCE MUSIC
+    IN AMERICA, DANCING on its ends, an ARAGON crest in lights) and over it the blade sign, ARAGON down both faces in
+    bulbs inside a line of red neon, 6.1 m to 24.7 m with its scrolled crown.
+  - *The west wall* on the alley against the 'L' and *the north wall*: common brick between piers, the ballroom's exits
+    with fire escapes, small windows. *The roof*: a low vault behind the parapets.
+  - *After dark* the sign, the marquee and the shops light at dusk, and the art glass of the pavilions and the aediculae
+    glows in its own colours, amber with cream, rose and a little blue (stained glass to the renderer, gfx.h).
+  - ESTIMATED from the photographs, their scale taken from the pavilions' widths on the plan and from the brick's
+    diamonds on frontal photographs of 2020: every height (the shops' band 4.3 m, the coping 15 m, the pavilions'
+    cornices 15.7 m, the sign 6.1 to 24.7 m; the record's height is now 15 m and its top 24.7 m, where they were 20 m and
+    26 m), the entrance's place, the aediculae's and the windows' sizes, the marquee's size. ASSUMED: the west and north
+    walls, which no photograph found shows; the marquee's texts and the sign's colours in 1950 (those of about 1935);
+    the art glass lit every night (there were dances most nights); the roof's form.
+- **The Uptown National Bank building** (built 1924 for the Sheridan Trust and Savings Bank, Marshall & Fox, eight
+  storeys; raised to twelve in 1928, Huszagh & Hill; the Uptown National Bank's from 1937), Broadway at Lawrence, 70 m
+  west of the track, from photographs of 1926 and 1942, the view from the 'L' of about 1959 (Cinema Treasures, on the
+  Riviera's page), photographs of 2025 (Wikimedia Commons) and OpenStreetMap's outline (way
+  130893974):
+  - *The base* over the whole lot (a trapezoid: Lawrence on the north, Clifton on the east, Broadway's diagonal on the
+    west, the corner a quarter round): rusticated white terra cotta on a granite plinth, the banking room's two-storey
+    windows over bronze spandrels with shops and doors under them, the third storey, a frieze with UPTOWN NATIONAL BANK,
+    the Greek-key band and a cornice at 14.6 m.
+  - *The tower*, L-shaped round a court open to the south-east (wings 17 m deep along Lawrence and Broadway): two orders of
+    fluted Ionic pilasters four storeys high with paired windows and reliefs between them, the frieze storey of 1924 and
+    the band of its old cornice between them, the deep crowning cornice of 1928 with modillions and dentils; the quarter
+    round with pilasters of its own; the court's faces and the south wall in tan brick with their windows, a fire escape
+    on the Lawrence wing's east end; the elevator penthouse and a flagpole.
+  - *The south wall's painted sign* as the c. 1959 photograph shows it: UPTOWN NATIONAL BANK in white on green, OFFERS
+    LOANS FOR AUTO PERSONAL HOME in a cream oval, RESOURCES OVER 70 MILLION.
+  - *After dark* the banking room and the shops light, and the offices one by one; no lit sign was found.
+  - ESTIMATED: the storeys' heights (the base 14.6 m, storeys of 3.65 m, the frieze storey 3.95 m; 50.65 m to the roof,
+    53.5 m to the penthouse's top), the wings' depth and the court, the penthouse. ASSUMED: the painted sign of about
+    1959 there in 1950 (in 1926 the wall carried the Sheridan Trust's name); the court's walls.
+- **The Riviera Theatre** (1918, Rapp & Rapp, Balaban & Katz's first) and the Riviera Building, its shops and flats, at
+  Racine, Broadway and Lawrence, from photographs of 1923 (Chicago Architectural Photographing Co.), 1924, 1925, 1942
+  and February 1951 (Cinema Treasures) and 2025 (Wikimedia Commons), and OpenStreetMap's outlines (ways 210383429,
+  210382267 and 210382263):
+  - *The stage house* on Lawrence, a tall brick block with pilaster strips and its water tank on the roof (1923), the
+    blank north wall with a door and the Uptown Theater's billboard (February 1951); *the auditorium* behind it running
+    south under a gable, the balcony's exits with fire escapes on the west.
+  - *The Riviera Building* at the corner: three storeys of red brick with cream bands, Chicago windows, shops under
+    signboards (PETER PAN on one, from the photographs of 1942 and 1957), a cornice with modillions and a parapet with
+    finials, its Racine front bending out where Racine meets Broadway.
+  - *The entrance* on Racine south of it: the frontispiece of brick and cream terra cotta, the great arched window, quoins
+    and a curved parapet with urns, and under it the marquee of about 1940 with the B&K crest and RIVIERA in lights (TWO
+    FIRST RUN FEATURES and B AND K AIR CONDITIONED, the slogans of the 1942 photograph; 2 BIG FEATURES on its ends), the
+    doors and poster cases.
+  - *After dark* the marquee's bulbs and boards, the lobby's arched window and the shops light, and the flats one by one.
+    No vertical sign: the one of the 1920s is gone in the 1942 photograph.
+  - The record now stands on the theatre's own plan (4746-4760 N. Racine, 41.96873, -87.66010; it was 41.9685, -87.6599):
+    its ground is four boxes over about 50 x 46 m (the stage house, the auditorium, the Riviera Building, the entrance)
+    where it was one of 36 x 50 m and the stage's 30 x 14 m about 25 m farther south-east. The scene is to be built
+    again for the buildings it clears: those on the old ground south of the theatre (the Keane building on
+    OpenStreetMap) come back; none stands on the new.
+  - ESTIMATED: the heights (the stage house 22 m, the tank to 29 m, the auditorium 17.5 m to its eaves and 21 m to its
+    ridge, the frontispiece about 20 m, the Riviera Building 13.6 m), the stage's depth (11.5 m), the tank's size. ASSUMED:
+    the auditorium's gabled roof and its west wall; the fire escapes; the marquee's texts in 1950.
+- The bank's and the Riviera's name boards move to their new tops (53.5 m and 29 m, the Riviera's over its new middle),
+  the Aragon's down to 24.7 m.

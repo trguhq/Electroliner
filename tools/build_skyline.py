@@ -9,7 +9,8 @@ import sys; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import landmarks
 data = landmarks.load(ROOT)
 coslat = math.cos(math.radians(meta['lat0']))
-SHAPES = {'box': 0, 'octagon': 1, 'cylinder': 2, 'pyramid': 3, 'spire': 4, 'dome': 5, 'ballpark': 6, 'depot': 7, 'terminal': 8, 'gasholder': 9, 'watertower': 10, 'church': 11}      # ballpark: Wrigley Field, a model of its own (src/wrigley.cpp); depot: a North Shore Line station building (src/depot.cpp)
+SHAPES = {'box': 0, 'octagon': 1, 'cylinder': 2, 'pyramid': 3, 'spire': 4, 'dome': 5, 'ballpark': 6, 'depot': 7, 'terminal': 8, 'gasholder': 9, 'watertower': 10, 'church': 11, 'model': 12}      # ballpark: Wrigley Field, a model of its own (src/wrigley.cpp); depot: a North Shore Line station building (src/depot.cpp); model: a landmark modelled in its own right ("model" in its record, src/uptown.cpp)
+MODEL_KIND = {'aragon': 0, 'bank': 1, 'riviera': 2}      # (MODEL_* in src/skyline.h)
 def col(c): return [max(0, min(255, int(round(float(v) * 255)))) for v in c[:3]]
 # Researched positions are good to ten metres or so, and several of these buildings stood hard
 # against the 'L'. None may stand on the tracks: one that overlaps them is moved straight away
@@ -68,10 +69,22 @@ def church_plan(m):
     if (m.get('facade') or {}).get('portico'): at(bd['L'] / 2 + m['facade']['portico_d'] + 1.5, 0)
     xs = [p[0] for p in pts]; zs = [p[1] for p in pts]
     return (max(xs) + min(xs)) / 2, (max(zs) + min(zs)) / 2, max(xs) - min(xs), max(zs) - min(zs)
-rows = []
+rows = []; models = []
 for bi, b in enumerate(data):
     x = math.radians(b['lon'] - meta['lon0']) * meta['RN'] * coslat
     z = -math.radians(b['lat'] - meta['lat0']) * meta['RM']
+    if b.get('model'):
+        # a landmark modelled in its own right: one tier of shape "model" in place of its tiers, at the plan's centre (its
+        # record's place) and as large as its plan, which the model fills from its own particulars; laid out on the street
+        # grid, whose east axis lies grid_deg north of the frame's (its outline on OpenStreetMap). It too stands clear of the tracks.
+        md = b['model']
+        x, z, moved = clear_of_tracks(x, z, [t for t in b['tiers'] if t['from_m'] < 9])
+        if moved > 0.5: print('  moved %.0f m clear of the tracks: %s' % (moved, b['name'][:50]))
+        top = max(float(t['to_m']) for t in b['tiers'])
+        rows.append((x, z, 0.0, top, float(md['plan_m'][0]), float(md['plan_m'][1]), SHAPES['model'], bi, col(b.get('colours', {}).get('walls', [0.7, 0.68, 0.62])), 0))
+        g = math.radians(float(md.get('grid_deg', 0)))
+        models.append((bi, MODEL_KIND[md['kind']], math.cos(g), -math.sin(g), b['name']))
+        continue
     if b['name'] in CHMODEL:
         m = CHMODEL[b['name']]; ox, oz = m.get('centre_offset_m', [0, 0])
         top = max(float(t['to_m']) for t in b['tiers'])
@@ -162,6 +175,9 @@ with open(os.path.join(ROOT, 'src/gen/skyline.cpp'), 'w') as f:
     missing = set(CHMODEL) - {b['name'] for b in data}
     assert not missing, 'church models without a landmark record: %s' % missing
     f.write('extern const SkyChurchModel SKYLINE_CHMODEL[] = {\n' + ''.join(cms) + '};\nextern const int NSKYLINE_CHMODEL = %d;\n' % len(cms))
+    # the landmarks modelled in their own right: which, and the street grid's east axis (x east, z south)
+    f.write('extern const SkyModel SKYLINE_MODEL[] = {\n' + ''.join('  {%d, %d, %.5ff, %.5ff},  // %s\n' % (bi, k, ex, ez, n[:50]) for bi, k, ex, ez, n in models)
+            + ('' if models else '  {-1, 0, 1, 0},\n') + '};\nextern const int NSKYLINE_MODEL = %d;\n' % len(models))
     # what each landmark rests on (tools/sources.py; the same tags as the scene's buildings carry)
     import sources as SRC, csv
     tags = [SRC.landmark(b) for b in data]
