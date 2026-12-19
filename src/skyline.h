@@ -131,6 +131,15 @@ void bryn_mawr_model(MeshBuilder& mb, const SkyTier& t, const SkyModel& m, V3 c,
 void river_towers_model(MeshBuilder& mb, const SkyTier& t, const SkyModel& m, V3 c, bool close, double foot);
 // src/michigan_towers.cpp: the Tribune Tower and the Palmolive Building with the Lindbergh Beacon, on North Michigan Avenue
 void michigan_towers_model(MeshBuilder& mb, const SkyTier& t, const SkyModel& m, V3 c, bool close, double foot);
+// The Lindbergh Beacon on the Palmolive Building (src/michigan_towers.cpp; its meshes made with the building's close model): what
+// to draw of it this frame, after the scene's opaque parts (sim.cpp): its lamp, at rest by day and turning after dark, and after
+// dark its two beams, the one sweeping the sky once in 30 seconds and the one fixed on Municipal Airport, and the lamps' glare;
+// each a mesh with its placement (origin and axes), drawn blended or not with the DRAW_* flags given. skyPos: where the skyline's
+// buildings stand (sim.cpp's); clock: seconds since midnight; lit: how far the lamps have come on (ENV_LIT); dark: how far night
+// has fallen (0 by day, 1 in full darkness). Returns how many parts it filled in, at most BEACON_PARTS.
+struct BeaconPart { const Mesh* m; V3 o, x, y, z; bool blend; int flags; };
+const int BEACON_PARTS = 6;
+int lindbergh_beacon(const V3* skyPos, int nsky, double clock, double lit, double dark, V3 eye, BeaconPart* out);
 // src/lasalle_towers.cpp: the Board of Trade and the Chicago Temple, in the Loop
 void lasalle_towers_model(MeshBuilder& mb, const SkyTier& t, const SkyModel& m, V3 c, bool close, double foot);
 // A building of the Loyola University campus or of Mundelein College beside it modelled in full (a tier of shape "campus"; src/loyola.cpp,

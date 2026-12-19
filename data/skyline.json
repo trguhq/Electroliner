@@ -229,123 +229,165 @@
   "name": "Palmolive Building",
   "name_today": "Palmolive Building (residential; was Playboy Building 1965-89)",
   "address": "919 N. Michigan Ave (SE corner Michigan & Walton)",
-  "lat": 41.89978,
-  "lon": -87.62371,
+  "lat": 41.8997712,
+  "lon": -87.6235101,
   "year": 1929,
   "height_ft_cited": 565,
   "height_m": 142.6,
-  "top_m": 183.8,
+  "top_m": 186.0,
   "floors": 37,
   "plan": {
-   "ew_m": 70.4,
-   "ns_m": 52.4,
-   "shape": "rectangle at the 2-storey base; above, a central tower with telescoping east and west wings (six setbacks on all sides)",
-   "note": "172 ft on Michigan x 231 ft on Walton (sourced: NR nomination). HEIGHT CONFLICT: lists give 565 ft, but the NR nomination says the building rises 468 ft (37 storeys) with a 150 ft mast above; the Tribune in 1930 put the beacon 603 ft above the street. height_m here is the 468 ft masonry top; 565 ft evidently includes most of the mast."
+   "ew_m": 69.5,
+   "ns_m": 31.5,
+   "shape": "two storeys of shops to the lot lines; above, an I in plan: wings three bays deep at the west and east ends, five bays across, the core's middle five bays between them set back a bay from Walton Place and from the south; the core, seven bays by three, rising to the 37th floor; the wings telescoping with setbacks at the 11th, 18th and 22nd floors; a further bay of the shops to the east and south, its middle three bays on the east carried up to the 17th floor",
+   "note": "OpenStreetMap's outline (way 143756601) 69.5 x 31.5 m, 231 ft on Walton Place as the National Register nomination has it; its '172 ft on Michigan Avenue' is the parcel bought in 1927 (231 x 172 ft, the landmark report), not the building, which the rental brochure's ground floor plan shows about 105 ft deep. Bays scaled from the brochure's typical floor plan: the wings' 5.92 m, the core's middle bays 5.39 m, 5.53 m north and south [estimated]. Storeys [estimated]: the shops 9.0 m, offices 3.62 m: setbacks at 38.0, 63.3, 77.8 (the 22nd floor, 255 ft), 124.8 and 132.1 m; the 37th floor's penthouse to 137.1 m and its parapet; the machinery penthouse to 142.6 m (468 ft, the nomination's height); the mast to the beacon's platform at 602 ft (183.5 m, Tribune 28 August 1930), the beacon to about 186 m. The tower's axis (the mast) stands 3.5 m west and 1.9 m north of the outline's centre."
   },
   "tiers": [
    {
     "from_m": 0,
-    "to_m": 9,
-    "ew_m": 70.4,
-    "ns_m": 52.4,
+    "to_m": 9.0,
+    "ew_m": 69.5,
+    "ns_m": 31.5,
     "offset_east_m": 0,
     "offset_south_m": 0,
     "shape": "box",
-    "note": "2-storey base to lot lines (sourced)"
+    "note": "the shops, two storeys to the lot lines (sourced)"
    },
    {
-    "from_m": 9,
-    "to_m": 39.5,
-    "ew_m": 64,
-    "ns_m": 44,
-    "offset_east_m": 0,
-    "offset_south_m": 0,
+    "from_m": 9.0,
+    "to_m": 38.0,
+    "ew_m": 62.5,
+    "ns_m": 27.6,
+    "offset_east_m": -3.5,
+    "offset_south_m": -1.9,
     "shape": "box",
-    "note": "floors 3-10; setback at 3rd floor (sourced), plan [estimated]"
+    "note": "floors 3-10: the I's envelope, the wings five bays across, the core's middle set back a bay (sourced plan) [estimated heights]"
    },
    {
-    "from_m": 39.5,
-    "to_m": 66,
-    "ew_m": 52,
-    "ns_m": 38,
-    "offset_east_m": 0,
-    "offset_south_m": 0,
+    "from_m": 9.0,
+    "to_m": 63.3,
+    "ew_m": 7.0,
+    "ns_m": 16.6,
+    "offset_east_m": 31.2,
+    "offset_south_m": -1.9,
     "shape": "box",
-    "note": "floors 11-17; setback at 11th (sourced), plan [estimated]"
+    "note": "the east bay's middle three bays, carried up to the 17th floor (sourced)"
    },
    {
-    "from_m": 66,
-    "to_m": 81.5,
-    "ew_m": 40,
-    "ns_m": 32,
-    "offset_east_m": 0,
-    "offset_south_m": 0,
+    "from_m": 38.0,
+    "to_m": 63.3,
+    "ew_m": 59.3,
+    "ns_m": 24.9,
+    "offset_east_m": -3.5,
+    "offset_south_m": -1.9,
     "shape": "box",
-    "note": "floors 18-21; setback at 18th (sourced), plan [estimated]"
+    "note": "floors 11-17: the wings set in, their end bays narrower (sourced) [estimated sizes]"
    },
    {
-    "from_m": 81.5,
-    "to_m": 131,
-    "ew_m": 28,
-    "ns_m": 26,
-    "offset_east_m": 0,
-    "offset_south_m": 0,
+    "from_m": 63.3,
+    "to_m": 77.8,
+    "ew_m": 56.5,
+    "ns_m": 17.8,
+    "offset_east_m": -3.5,
+    "offset_south_m": -1.9,
     "shape": "box",
-    "note": "tower floors 22-34; setback at 22nd (sourced), plan [estimated]"
+    "note": "floors 18-21: the wings two and a half bays deep, three wide (sourced)"
    },
    {
-    "from_m": 131,
-    "to_m": 138.6,
-    "ew_m": 22,
-    "ns_m": 20,
-    "offset_east_m": 0,
-    "offset_south_m": 0,
+    "from_m": 77.8,
+    "to_m": 124.8,
+    "ew_m": 38.8,
+    "ns_m": 16.6,
+    "offset_east_m": -3.5,
+    "offset_south_m": -1.9,
     "shape": "box",
-    "note": "floors 35-36; setback at 35th (sourced) [estimated]"
+    "note": "floors 22-34: the core, seven bays by three (sourced)"
    },
    {
-    "from_m": 138.6,
-    "to_m": 147,
-    "ew_m": 16,
-    "ns_m": 14,
-    "offset_east_m": 0,
-    "offset_south_m": 0,
+    "from_m": 124.8,
+    "to_m": 132.1,
+    "ew_m": 34.0,
+    "ns_m": 16.0,
+    "offset_east_m": -3.5,
+    "offset_south_m": -1.9,
     "shape": "box",
-    "note": "37th floor (2,914 sq ft, sourced) and limestone mechanical penthouse, chamfered corners [estimated]"
+    "note": "floors 35-36, the ends drawn in (sourced) [estimated depth]"
    },
    {
-    "from_m": 147,
-    "to_m": 183.8,
-    "ew_m": 4,
-    "ns_m": 4,
-    "offset_east_m": 0,
-    "offset_south_m": 0,
+    "from_m": 132.1,
+    "to_m": 138.3,
+    "ew_m": 21.0,
+    "ns_m": 13.6,
+    "offset_east_m": -3.5,
+    "offset_south_m": -1.9,
+    "shape": "box",
+    "note": "the 37th floor's penthouse, its corners cut off (2,914 sq ft, sourced)"
+   },
+   {
+    "from_m": 138.3,
+    "to_m": 142.6,
+    "ew_m": 11.2,
+    "ns_m": 8.8,
+    "offset_east_m": -3.5,
+    "offset_south_m": -1.9,
+    "shape": "box",
+    "note": "the limestone machinery penthouse, the mast's base; 468 ft (sourced)"
+   },
+   {
+    "from_m": 142.6,
+    "to_m": 183.5,
+    "ew_m": 4.0,
+    "ns_m": 4.0,
+    "offset_east_m": -3.5,
+    "offset_south_m": -1.9,
     "shape": "spire",
-    "note": "tapering aluminium-clad steel beacon mast, 'more than 100 ft'/150 ft (sources differ); Lindbergh Beacon at the top, 603 ft (sourced)"
+    "note": "the mast, steel sheathed in brushed aluminium, to the beacon's platform at 602 ft (sourced)"
+   },
+   {
+    "from_m": 183.5,
+    "to_m": 186.0,
+    "ew_m": 5.4,
+    "ns_m": 5.4,
+    "offset_east_m": -3.5,
+    "offset_south_m": -1.9,
+    "shape": "box",
+    "note": "the Lindbergh Beacon on its platform"
    }
   ],
   "colours": {
    "walls": [
+    0.72,
     0.7,
-    0.68,
-    0.62
+    0.645
    ],
    "crown": [
-    0.75,
-    0.76,
-    0.78
+    0.8,
+    0.81,
+    0.82
    ],
-   "note": "Smooth Bedford (Indiana) limestone; mast brushed aluminium."
+   "note": "Smooth Bedford (Indiana) limestone (sourced); the set-back bays' spandrels dark terra cotta (sourced); the mast brushed aluminium (sourced); the shops' fronts cast iron with nickel trim (sourced)."
   },
-  "lit_at_night": "Lindbergh (Palmolive) Beacon: 2-billion-candlepower rotating beam plus a fixed beam toward Municipal Airport, lit 1930, dark from March 1942 for the war, relit afterwards and working until 1981 - so sweeping the sky in 1950. Building floodlit when new; 1950 floodlighting not verified.",
+  "lit_at_night": "Floodlit: 372 projectors on all the roof decks lighting the setbacks (Architectural Forum, May 1930), the top and the mast; the Lindbergh (Palmolive) Beacon: a 2-billion-candlepower carbon-arc beam swept round every 30 seconds, pitched two degrees up, and a fixed beam of 1.1 billion candlepower toward Municipal Airport (lit 28 August 1930, dark from March 1942, relit 1944, working until 1981). The beacon's use in 1950 is as good as sure; the floodlighting's is ASSUMED for 1950 (a photograph of 1956 shows it lit). The beams are drawn by src/michigan_towers.cpp (lindbergh_beacon).",
   "sources": [
    "https://en.wikipedia.org/wiki/Palmolive_Building",
-   "https://en.wikipedia.org/wiki/List_of_tallest_buildings_in_Chicago",
-   "https://archive.org/download/NationalRegisterNominationsForChicago/PalmoliveBldg.NrNom_djvu.txt",
-   "https://chicagology.com/skyscrapers/skyscrapers037/"
+   "https://archive.org/download/NationalRegisterNominationsForChicago/PalmoliveBldg.NrNom_djvu.txt (National Register nomination, 2003)",
+   "https://archive.org/details/CityOfChicagoLandmarkDesignationReports (PalmoliveBuilding: the landmark report of 1999, with the rental brochure's plans of 1929 and photographs of about 1930)",
+   "https://chicagology.com/skyscrapers/skyscrapers037/ (Chicago Tribune 28 August 1930, 1 March 1942, 1968; Modern Mechanics, July 1930)",
+   "https://commons.wikimedia.org/wiki/File:Downtown_Chicago_at_night_(August_11,_1956).jpg",
+   "https://commons.wikimedia.org/wiki/Category:Lindbergh_beacon_(Chicago)",
+   "https://www.openstreetmap.org/way/143756601"
   ],
   "confidence": 4,
-  "height_ft_cited_m": 172.2
+  "height_ft_cited_m": 172.2,
+  "model": {
+   "kind": "palmolive",
+   "plan_m": [
+    69.5,
+    31.5
+   ],
+   "grid_deg": 1.09,
+   "note": "src/michigan_towers.cpp: the landmark report (1999) with the rental brochure's plans of 1929, the National Register nomination (2003), the Tribune of 28 August 1930, Modern Mechanics of July 1930, photographs of about 1930, 1956 and since, OpenStreetMap's outline"
+  }
  },
  {
   "rank": 4,
@@ -1934,121 +1976,136 @@
   "name": "Tribune Tower",
   "name_today": "Tribune Tower (residences)",
   "address": "435 N. Michigan Ave",
-  "lat": 41.8904,
-  "lon": -87.6237,
+  "lat": 41.8903851,
+  "lon": -87.6236274,
   "year": 1925,
   "height_ft_cited": 462,
-  "height_m": 140.8,
-  "top_m": 140.8,
+  "height_m": 139.0,
+  "top_m": 139.0,
   "floors": 36,
   "plan": {
-   "ew_m": 41.1,
-   "ns_m": 30.5,
-   "shape": "rectangle; tower shaft with an octagonal Gothic crown ringed by eight flying buttresses",
-   "note": "Lot 100 ft on Michigan x 135 ft deep (sourced). Height 462-463 ft; the 1925 Tribune said 456 ft. A tall flagpole stood on top; Wikipedia gives 496 ft to the tip."
+   "ew_m": 41.44,
+   "ns_m": 31.28,
+   "shape": "a base of three storeys over the lot; the shaft over the whole lot to the 21st floor, where its rear (east) part ends; the square tower, 100 ft, on to the 24th; the screen round the 25th floor's promenade; the octagonal crown, set back at the 33rd and 34th floors, with eight buttress piers and their flying buttresses",
+   "note": "100 ft on Michigan Avenue and 136 ft deep to the printing plant of 1920 (the landmark staff summary, 1986); OpenStreetMap's outline of the Tribune's whole block (way 150407241) gives the tower's front 31.3 m, the carved base a little proud of the shaft. 456 ft above Michigan Avenue to the crown's top (Glimpses of Tribune Tower, 1943; the Picture Encyclopedia of 1928); the flagstaff 110 ft over it (Tribune, 7 July 1925). Storeys [estimated]: the ground storey 7.0 m, the 2nd and 3rd 3.8 m, offices 4.0 m: the rear part's roof 86.6 m, the shaft's 98.6 m, the screen round the 25th floor's promenade 108.0 m, the octagon's galleries 125.5 and 133.5 m, the crown's pinnacles 139.0 m, the flagstaff's top 172.5 m. The crown's parts scaled from a photograph of 1952."
   },
   "tiers": [
    {
     "from_m": 0,
-    "to_m": 94,
-    "ew_m": 41.1,
-    "ns_m": 30.5,
+    "to_m": 14.6,
+    "ew_m": 41.44,
+    "ns_m": 31.28,
     "offset_east_m": 0,
     "offset_south_m": 0,
     "shape": "box",
-    "note": "shaft to about the 24th floor; the full lot is assumed to rise to this height [estimated]"
+    "note": "the base, three storeys over the lot (sourced) [estimated heights]"
    },
    {
-    "from_m": 94,
-    "to_m": 103,
-    "ew_m": 30,
-    "ns_m": 28,
+    "from_m": 14.6,
+    "to_m": 86.6,
+    "ew_m": 40.64,
+    "ns_m": 30.48,
     "offset_east_m": 0,
     "offset_south_m": 0,
     "shape": "box",
-    "note": "transitional stage where the buttresses spring [estimated]"
+    "note": "floors 4-21 over the lot, set in a little at the first setback (sourced)"
    },
    {
-    "from_m": 103,
-    "to_m": 134,
-    "ew_m": 17,
-    "ns_m": 17,
-    "offset_east_m": 0,
+    "from_m": 86.6,
+    "to_m": 98.6,
+    "ew_m": 30.48,
+    "ns_m": 30.48,
+    "offset_east_m": -5.08,
     "offset_south_m": 0,
-    "shape": "octagon",
-    "note": "octagonal crown inside the buttresses (buttresses 7 storeys high, sourced) [estimated]"
-   },
-   {
-    "from_m": 94,
-    "to_m": 124,
-    "ew_m": 3,
-    "ns_m": 3,
-    "offset_east_m": -13,
-    "offset_south_m": -12,
     "shape": "box",
-    "note": "NW corner pier/pinnacle carrying flying buttresses [estimated]"
+    "note": "floors 22-24: the tower square in plan (sourced)"
    },
    {
-    "from_m": 94,
-    "to_m": 124,
-    "ew_m": 3,
-    "ns_m": 3,
-    "offset_east_m": 13,
-    "offset_south_m": -12,
+    "from_m": 98.6,
+    "to_m": 108.0,
+    "ew_m": 30.48,
+    "ns_m": 30.48,
+    "offset_east_m": -5.08,
+    "offset_south_m": 0,
     "shape": "box",
-    "note": "NE corner pier [estimated]"
+    "note": "the carved screen round the 25th floor's promenade [estimated height]"
    },
    {
-    "from_m": 94,
-    "to_m": 124,
-    "ew_m": 3,
-    "ns_m": 3,
-    "offset_east_m": -13,
-    "offset_south_m": 12,
-    "shape": "box",
-    "note": "SW corner pier [estimated]"
-   },
-   {
-    "from_m": 94,
-    "to_m": 124,
-    "ew_m": 3,
-    "ns_m": 3,
-    "offset_east_m": 13,
-    "offset_south_m": 12,
-    "shape": "box",
-    "note": "SE corner pier [estimated]"
-   },
-   {
-    "from_m": 134,
-    "to_m": 140.8,
-    "ew_m": 13,
-    "ns_m": 13,
-    "offset_east_m": 0,
+    "from_m": 98.6,
+    "to_m": 125.5,
+    "ew_m": 14.8,
+    "ns_m": 14.8,
+    "offset_east_m": -5.08,
     "offset_south_m": 0,
     "shape": "octagon",
-    "note": "open-work crown with pinnacles; 462 ft (sourced)"
+    "note": "the octagonal crown with its eight buttress piers and flying buttresses (sourced) [estimated size]"
+   },
+   {
+    "from_m": 125.5,
+    "to_m": 137.0,
+    "ew_m": 12.6,
+    "ns_m": 12.6,
+    "offset_east_m": -5.08,
+    "offset_south_m": 0,
+    "shape": "octagon",
+    "note": "the crown's upper stage and lantern, set in (sourced)"
+   },
+   {
+    "from_m": 137.0,
+    "to_m": 139.0,
+    "ew_m": 10.2,
+    "ns_m": 10.2,
+    "offset_east_m": -5.08,
+    "offset_south_m": 0,
+    "shape": "octagon",
+    "note": "the crest of pinnacles; 456 ft (sourced)"
+   },
+   {
+    "from_m": 139.0,
+    "to_m": 172.5,
+    "ew_m": 0.5,
+    "ns_m": 0.5,
+    "offset_east_m": -5.08,
+    "offset_south_m": 0,
+    "shape": "spire",
+    "note": "the flagstaff, 110 ft (sourced)"
    }
   ],
   "colours": {
    "walls": [
-    0.66,
-    0.64,
-    0.59
+    0.6,
+    0.585,
+    0.545
    ],
    "crown": [
-    0.7,
-    0.68,
-    0.62
+    0.64,
+    0.61,
+    0.55
    ],
-   "note": "Indiana limestone in variegated greys (sourced)."
+   "note": "Indiana limestone in variegated shades of gray (sourced), darkened a little for the soot of 1950; the spandrels' panels dark."
   },
-  "lit_at_night": "Crown tracery and buttresses lit with a soft amber light from 1928 (sourced); floodlit crown is the usual night view. 1950 state not verified but likely.",
+  "lit_at_night": "The crown lit with a soft but intense amber light by concealed lamps from December 1928 (Chicago Tribune, 16 December 1928; 'the amber crown', 3 November 1929); a postcard of 1932 shows it so. ASSUMED for 1950 (a photograph of 1956 from the Prudential Building shows the crown dim, if lit at all). The offices' windows one by one, many of them: the newspaper worked through the night.",
   "sources": [
    "https://en.wikipedia.org/wiki/Tribune_Tower",
-   "https://chicagology.com/skyscrapers/skyscrapers057/"
+   "https://archive.org/details/CityOfChicagoLandmarkDesignationReports (TribuneTower: the preliminary staff summary of 1986)",
+   "https://archive.org/details/glimpsesoftribun00trib (Glimpses of Tribune Tower, the Tribune Company, 1943)",
+   "https://chicagology.com/skyscrapers/skyscrapers057/ (Chicago Tribune 7 July 1925, 16 December 1928, 3 November 1929, 25 December 1938; the Picture Encyclopedia of 1928)",
+   "https://commons.wikimedia.org/wiki/File:1950%2BA003013_(3552743620).jpg",
+   "https://commons.wikimedia.org/wiki/File:1952-CM02019_(3552987486).jpg",
+   "https://commons.wikimedia.org/wiki/File:The_Tribune_Tower,_By_Night,_Chicago_(NBY_416688).jpg",
+   "https://www.openstreetmap.org/way/150407241"
   ],
-  "confidence": 3,
-  "height_ft_cited_m": 140.8
+  "confidence": 4,
+  "height_ft_cited_m": 140.8,
+  "model": {
+   "kind": "tribune",
+   "plan_m": [
+    41.44,
+    31.28
+   ],
+   "grid_deg": 1.5,
+   "note": "src/michigan_towers.cpp: the landmark staff summary (1986), Glimpses of Tribune Tower (1943), the Tribune of 1925, 1928 and 1938, photographs of 1932, 1950, 1952, 1956 and 2007, OpenStreetMap's outline"
+  }
  },
  {
   "rank": 20,

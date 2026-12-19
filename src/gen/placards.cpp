@@ -3,7 +3,7 @@
 extern const Placard PLACARDS[] = {
   {"Chicago Board of Trade Building", 3412.1f, 15776.5f, 184.4f},
   {"Chicago Temple Building", 3552.0f, 15196.7f, 173.1f},
-  {"Palmolive Building", 4123.5f, 13315.1f, 183.8f},
+  {"Palmolive Building", 4140.1f, 13316.1f, 186.0f},
   {"Pittsfield Building", 3962.0f, 15186.7f, 169.8f},
   {"Civic Opera Building", 2983.8f, 15223.4f, 169.2f},
   {"Field Building", 3465.9f, 15543.3f, 163.1f},
@@ -19,7 +19,7 @@ extern const Placard PLACARDS[] = {
   {"American Furniture Mart", 4687.6f, 13912.7f, 144.5f},
   {"Sheraton Hotel", 4116.9f, 14265.9f, 143.6f},
   {"Steuben Club Building", 3303.6f, 14972.4f, 141.1f},
-  {"Tribune Tower", 4124.4f, 14357.0f, 140.8f},
+  {"Tribune Tower", 4130.4f, 14358.7f, 139.0f},
   {"Roanoke Building and Tower", 3436.9f, 15322.2f, 137.8f},
   {"North Western Lake Front Depot", -18715.5f, -113168.9f, 71.3f},
   {"Cudahy Tower", -18732.9f, -113478.8f, 68.4f},
