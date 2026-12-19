@@ -2877,7 +2877,7 @@ structure numbers (docs/north_research.md, B3); OpenStreetMap power lines (ODbL)
   Not offered where the browser has none (Safari on an iPhone): there the page added to the Home Screen opens without
   the browser's bars (`apple-mobile-web-app-capable`).
 
-## The Town of Lake tower and town hall modelled (not yet published)
+## The Town of Lake tower and town hall modelled (0.2.43)
 
 - **The Town of Lake Water Tower and Municipal Building** (Milwaukee, 4001 South 6th Street, 100 m west of the line; built
   1938-40 for the Town of Lake under the WPA, engineer William Darby), until now a plain stack of boxes, is modelled
@@ -2910,3 +2910,6 @@ structure numbers (docs/north_research.md, B3); OpenStreetMap power lines (ODbL)
   generic trees anew, as any change to its houses does: their shapes, and the trees scattered in the parks.
 - The tower's name board stands at the dome's height (45.6 m; it was at 38 m), and Racine station's board moves 19 m to
   stand over the station building, where 0.2.42 placed it (the boards had not been made again since).
+- **Rooms through the windows out to 1 km.** The stations' and the churches' rooms are drawn through their windows out to
+  1,000 m (it was 750 m), so that the change to solid walls and dark panes comes farther off, where a window is a pixel
+  or two across.
