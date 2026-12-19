@@ -441,11 +441,32 @@ void tower(Ctx& x, double u, double v, int idx) {
     }
     box(mb, u - hw - 0.35, u + hw + 0.35, v - hw - 0.35, v + hw + 0.35, tH - 0.6, tH + 0.2, x.trim, x.trim);
     if (LOD == 2 && x.in) for (int k = 0; k < 4; k++) {      // its faces inside the church, as the inside's walls
-        V3 mid = P(sides[k].ou, sides[k].ov, 0) + sides[k].h * hw; double mu = dot(mid - C, A), mv = dot(mid - C, N);
-        if (m_abs(mu) > s.L / 2 - x.T - 0.05 || m_abs(mv) > s.W / 2 - x.T - 0.05) continue;
-        Wall wl = {P(sides[k].ou, sides[k].ov, 0) + sides[k].n * 0.04, sides[k].h, sides[k].n};
-        double ytop = (s.clere > 0 ? s.eave : s.eave + s.rise) + 1.0;
-        face(*x.in, wl.W(0, 0.05), wl.W(w, 0.05), wl.W(w, m_min(ytop, tH)), wl.W(0, m_min(ytop, tH)), x.inWall, wl.n);
+        // Only the stretch of each face within the body's walls, and only up to the roof less its depth: the roof falls away
+        // from the ridge either side, and a face carried higher stood out above the slope beside the tower (lit as a room
+        // after dark). The main roof from the walls' top at rhw out to the ridge; a basilica's aisles under their lean-tos.
+        const V3 o = P(sides[k].ou, sides[k].ov, 0), hh = sides[k].h;
+        const double u0 = dot(o - C, A), v0 = dot(o - C, N), du = dot(hh, A), dv = dot(hh, N);       // the foot from (u0, v0), (du, dv) a metre
+        const bool bas = s.clere > 0; const double bhw = s.W / 2, byTop = bas ? s.eave + s.clere : s.eave, brhw = bas ? s.naveW / 2 : bhw;
+        const double bAisle = bas ? (bhw - s.naveW / 2) * 0.45 : 0, ytop = m_min((bas ? s.eave : s.eave + s.rise) + 1.0, tH);
+        double sa = 0, sb = w;
+        auto clip = [&](double p0, double dp, double lim) {
+            if (m_abs(dp) < 1e-9) { if (m_abs(p0) > lim) sb = -1; return; }
+            double t0 = (-lim - p0) / dp, t1 = (lim - p0) / dp; if (t0 > t1) { const double q = t0; t0 = t1; t1 = q; }
+            sa = m_max(sa, t0); sb = m_min(sb, t1);
+        };
+        clip(u0, du, s.L / 2 - x.T - 0.05); clip(v0, dv, bhw - x.T - 0.05);
+        if (sb - sa < 0.3) continue;
+        auto top = [&](double sv) {
+            const double vv = m_abs(v0 + dv * sv);
+            const double yr = vv <= brhw ? byTop + s.rise * (1 - vv / brhw) : s.eave + bAisle * (bhw - vv) / m_max(bhw - brhw, 0.1);
+            return m_max(0.6, m_min(ytop, yr - 0.35));
+        };
+        double br[6]; int nb = 0; br[nb++] = sa;
+        auto at = [&](double vt) { if (m_abs(dv) < 1e-9) return; const double sv = (vt - v0) / dv; if (sv > sa + 0.01 && sv < sb - 0.01) br[nb++] = sv; };
+        at(0); at(brhw); at(-brhw); br[nb++] = sb;
+        for (int i = 1; i < nb; i++) for (int j = i; j > 0 && br[j] < br[j - 1]; j--) { const double q = br[j]; br[j] = br[j - 1]; br[j - 1] = q; }
+        Wall wl = {o + sides[k].n * 0.04, hh, sides[k].n};
+        for (int i = 0; i + 1 < nb; i++) face(*x.in, wl.W(br[i], 0.05), wl.W(br[i + 1], 0.05), wl.W(br[i + 1], top(br[i + 1])), wl.W(br[i], top(br[i])), x.inWall, wl.n);
     }
     double yT = tH + 0.2, r = hw;
     // the octagon: a belfry of eight faces, openings on each, clocks on four

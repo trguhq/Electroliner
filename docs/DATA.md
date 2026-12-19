@@ -4857,3 +4857,12 @@ block of rooms) and its lit top; no pinnacles, tracery or ornament.
   walls, with their windows (`src/edgewater_nash.cpp`).
 - The south-east block's north wall, east of the two-storey range along 26th Avenue (where the assembly building no
   longer stands against it), is drawn as well.
+
+## Church towers: their faces inside the church (not yet published)
+
+- A tower standing in a church's front has faces that look into the nave, and they are drawn a second time as the inside's
+  walls (lit as a room after dark, seen through the windows). They were carried to a metre over the ridge and across the
+  tower's whole width, so where the roof falls away from the ridge beside the tower, and where a tower stands out past the
+  front or side walls (St. Vincent de Paul's pair), they showed outside as pale faces, glowing at night (St. Michael's above
+  the nave's roof, St. Vincent de Paul's down its towers' sides). Now each is cut to the stretch within the body's walls and
+  to under the roof, 0.35 m below its slope (`tower` in `src/church.cpp`), for every modelled church.
