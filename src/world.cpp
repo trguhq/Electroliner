@@ -317,7 +317,7 @@ static const Col CONCRETE = {168, 163, 150, 255}, COPING = {186, 182, 170, 255};
 
 // Between Chicago Avenue and Armitage the outer pair of the four tracks is drawn as side tracks
 // (tools/old_l.py), one outside ours and one outside the southbound: how far outside, at s (0 elsewhere).
-// The structure there is one structure: its bents, walks and pole line take in the outer pair.
+// The structure there is one structure: its bents (and the walk by the subway's incline) take in the outer pair.
 static double outer_w(double s) {
     if (OUTER_PAIR[1] <= OUTER_PAIR[0]) return 0;
     double a = m_clamp((s - (OUTER_PAIR[0] - 60)) / 60, 0, 1), b = m_clamp((OUTER_PAIR[1] + 60 - s) / 60, 0, 1), w = m_min(a, b);
@@ -2591,8 +2591,14 @@ static void build_fixtures(MeshBuilder& mb, MeshBuilder& nb, MeshBuilder& fb, co
     }
     // the pole line along the left of the right of way: two crossarms and their wires.
     // On a bridge the poles are bracketed to the girder.
+    // None on the 'L' south of Howard Street, on either line: period photographs of the steel structure (the South Side
+    // 'L', the Loop, the North Side main line) show no pole line on it, and on the embankment from Leland Avenue to
+    // Howard what stood along the west side was something else, the steel poles of the 'L' freight trolley wire over
+    // Track 1 (docs/DATA.md, "No pole line along the 'L'"). It stays on the North Shore's own line north of Howard and
+    // on the Evanston 'L' north of Howard, where wooden poles with crossarms carried the trolley wire in 1950.
     const double pspan = 40;
     auto poleAt = [&](double s, V3& base, V3& right) {
+        if (s < ROUTE_HOWARD) return -1.0;
         Frame f = route_frame(rd, s);
         // On a bridge or behind a wall the poles stand at the edge of the tracks, and they keep to
         // it all along a stretch with bridges or walls (an embankment crossed by street after
@@ -2600,15 +2606,11 @@ static void build_fixtures(MeshBuilder& mb, MeshBuilder& nb, MeshBuilder& fb, co
         // number of tracks changes, the line keeps outside the widest of them nearby.
         bool onBridge = false;
         for (double d = -240; d <= 240 && !onBridge; d += 20) onBridge = route_bridge_weight(rd, s + d, 0) > 0 || walled(rd, s + d, -1);
-        // (Between Chicago Avenue and Armitage the outer pair of tracks, drawn as side tracks, stands
-        // outside the southbound: the pole line is outside that, not between the two.)
-        auto leftAt = [&](double q) { return route_left(rd, q) - outer_w(q); };
-        // On the steel structure itself a pole stands on the outside girder where the structure's edge
-        // is at that place (it had been set out as far as the widest tracks within 120 m, and hung in
-        // the air beside the structure wherever that was narrower, its foot below the deck).
+        // On a bridge itself (as the viaduct over the North Shore Channel) a pole stands on the outside girder
+        // where the bridge's edge is at that place, not hung in the air beside a narrower stretch.
         const bool onSteel = route_bridge_weight(rd, s, 0) > 0;
-        double left = leftAt(s);
-        if (!onSteel) for (double d = -120; d <= 120; d += 20) left = m_min(left, leftAt(s + d));
+        double left = route_left(rd, s);
+        if (!onSteel) for (double d = -120; d <= 120; d += 20) left = m_min(left, route_left(rd, s + d));
         double lat = onSteel ? left - 2.3 : onBridge ? left - 2.25 : left - 9.5;
         if (!onSteel && !onBridge)                                   // not in a track that draws away from ours on this side: beyond it
             for (int st = 0; st < 18; st++) { V3 q = f.p + f.r * lat; q.y += 2.0; if (!track_within(q, 2.7, -1, true, 6.0)) break; lat -= 1.0; }
