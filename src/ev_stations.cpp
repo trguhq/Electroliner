@@ -1064,7 +1064,7 @@ void portal(const Ctx& c, double s, int sd) {
 // in 1950 the embankment of 1910 stood solid, its walls unbroken, the tunnel through it. Its walls drawn across the opening.
 void infill(const Ctx& c, double s0, double s1) {
     MeshBuilder& mb = *c.mb; const RouteData& rd = *c.rd;
-    const Col conc = rgb(0.66, 0.64, 0.59), cope = rgb(0.73, 0.71, 0.67);
+    const Col conc = rgb(0.60, 0.58, 0.54), cope = rgb(0.70, 0.68, 0.64);
     for (int sd = -1; sd <= 1; sd += 2)
         for (double s = s0; s < s1 - 0.05; s += 5) {
             double sb = m_min(s + 5, s1);

@@ -3232,10 +3232,13 @@ Central's booths in 1958, of Davis, Foster and Noyes in 1957-59, of Linden in 19
 - **Isabella Street** is not modelled: the stand-in platforms there straddle the street's grade crossing, and the frame house
   of about 1926 stood "atop of the south end of the southbound platform near the street", which needs the station's place in
   the scene settled first.
-- **The bridges.** The model's bridges over the streets on the Evanston embankment carry the rails about 4.9 m over the street
-  as drawn (5.7 m or so in fact: Central's girder is posted 13 ft 9 in), so the houses under them are lower than they were; their
-  walls rise to a metre under the rails, the girders bearing on them, and no pier stands under a house or on the walk before its
-  door (`ev_no_pier`, world.cpp). The fronts are 4.5 m high at South Boulevard and 3.8 m at Central (about 4.5 m in fact).
+- **The bridges.** The model's bridges over the houses carry the rails 5.6 m over the street at South Boulevard and 4.9 m at
+  Central, where the street is drawn 0.75 m over the ground under the bridge (the girder there is posted 13 ft 9 in, about 5.7 m
+  rail to street in fact), and their girders reach 2.0 m under the rails. The houses' walls rise to a metre under the rails, the
+  girders bearing on them, their rooms' ceilings under the girders; no pier stands under a house or on the walk before its door
+  (`ev_no_pier`, world.cpp). The fronts are 4.5 m high at South Boulevard and 3.8 m at Central (about 4.5 m in fact).
+- **Not settled:** the model's track at Davis still carries its 55 m bridge's girders, which in 1950 were not there; Linden's
+  terminal tracks of 1950 (50-60 m west of the model's) are not drawn.
 - **The scene.** Two buildings of the scene stand where a house is drawn and are left out at run time (`ev_clears`): Microsoft's
   footprint 9000020674 (today's Main Street station house, as a two-storey house) and OpenStreetMap way 182569314 (Linden's
   house at its true place, as a store). They should go from `data/evanston_buildings.csv` when the scene is next made, with
