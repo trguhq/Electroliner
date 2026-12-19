@@ -28,7 +28,7 @@ window.ElMusic = (() => {
       const parts = h.p.map((str) => { const out = []; let t = 0; for (const tok of str.split(' ')) { if (!tok) continue; const q = tok.split('.'); t += parseInt(q[0], 36); out.push([t, parseInt(q[1], 36), parseInt(q[2], 36)]); } return out; });
       pieces.push({ kind: 'hymn', title: h.t, w: h.w || 1, bpm: h.bpm, verses: h.v, len: h.len, intro: h.intro, ferm: h.f || [], parts });
     }
-    for (const o of (window.ElOrch || [])) pieces.push({ kind: 'orch', title: o.t, by: o.by, w: o.w || 1, len: o.len, tracks: o.tr });
+    for (const o of (window.ElOrch || [])) pieces.push({ kind: 'orch', title: o.t, by: o.by, w: o.w || 1, len: o.len, tracks: o.tr, dyn: !!o.dyn });
     return pieces;
   }
 
@@ -90,7 +90,8 @@ window.ElMusic = (() => {
         if (!tok) continue;
         const q = tok.split('.'); t += parseInt(q[0], 36);
         const vel = parseInt(q[3], 36) / 127;
-        ev.push({ t: t / 100, d: parseInt(q[1], 36) / 100, m: parseInt(q[2], 36), i: tr.i, v: 0.45 + 0.75 * vel, p: +q[4] });
+        // a score transcribed with its dynamics (pp to ff) keeps their whole range; a MIDI file's velocities vary less
+        ev.push({ t: t / 100, d: parseInt(q[1], 36) / 100, m: parseInt(q[2], 36), i: tr.i, v: pc.dyn ? 2.4 * Math.pow(vel, 1.6) : 0.45 + 0.75 * vel, p: +q[4] });
       }
     }
     return { ev, len: pc.len };
@@ -242,7 +243,7 @@ window.ElMusic = (() => {
     const out = []; let last = -1; const used = new Set();
     const force = window.ElMusic && window.ElMusic.force;       // (tools/render_sound.js: a given piece first)
     if (force) {
-      const k = cat.findIndex((p) => p.title === force.title);
+      let k = cat.findIndex((p) => p.title === force.title); if (k < 0) k = cat.findIndex((p) => p.title.startsWith(force.title));
       if (k >= 0) { const p = perform(k, 1, force.verses || 0); out.push({ k, seed: 1, nv: force.verses || 0, at: t, len: p.len }); used.add(k); last = k; t += p.len + 4; }
     }
     for (let tries = 0; tries < 80 && end - t > 20; tries++) {

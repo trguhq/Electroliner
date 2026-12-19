@@ -2795,7 +2795,7 @@ structure numbers (docs/north_research.md, B3); OpenStreetMap power lines (ODbL)
   speed, the power or brake and the lines under it; the controls, the phone's pad and the help stay. It is on unless
   switched off, and kept in the browser once chosen.
 
-## The churches' bells, and their music in December; the help's keys as buttons; full screen (not yet published)
+## The churches' bells, and their music in December; 3D sound; the help's keys as buttons; full screen (not yet published)
 
 - **Bells at every landmark church** (the 18 records in `data/*.json` whose names say church, cathedral, basilica,
   chapel or seminary; listed by `tools/build_skyline.py` as `SKYLINE_CHURCH`, heard to 3 km through `src/sound.cpp`
@@ -2821,14 +2821,31 @@ structure numbers (docs/north_research.md, B3); OpenStreetMap power lines (ODbL)
     Minuit, chretiens for a soloist and organ; Bach's In dulci jubilo, BWV 751, for organ; Bortniansky's Kontakion of
     Christmas; the Polish carol Nuz my dzis krzescijani (1586); Jarman's Lyngham; the Ave Marias of Gounod and of
     Schubert (its first verse). Left out because their editions are not in the public domain (Creative Commons
-    Attribution): the rest of Messiah (Mutopia), and the Nutcracker arrangements on IMSLP; the Nutcracker waits for a
-    public-domain score (`tools/musicxml.py` reads a MusicXML one).
+    Attribution): the rest of Messiah (Mutopia), and the Nutcracker arrangements on IMSLP.
+  - *The Dance of the Sugar Plum Fairy* (Nutcracker Suite, Op. 71a), transcribed here by hand, part by part and bar
+    by bar, from the first edition of the full score (Leipzig: D. Rahter, and Moscow: P. Jurgenson, 1892, plate 319),
+    which is in the public domain; the transcription, `tools/scores/sugar_plum.abc`, is dedicated to the public domain
+    too, and `tools/build_music.py` reads it into `web/music_orch.js` with its dynamics, hairpins, accents, pizzicato
+    and arco. All 52 bars and every part: celesta; three flutes, oboe, cor anglais, two clarinets, bass clarinet, two
+    bassoons, horns; strings. The notes were read off scans of the score at 400 dpi with the help of a small
+    notehead finder, each bar checked against its harmony and the other parts. The celesta is taken at the pitch the
+    score writes it: that keeps the whole part, the return marked an octave higher included, within the four-octave
+    compass of Mustel's celesta (C4-C8). ASSUMED: the tempo (a quarter note at 60, Andante ma non troppo; 1 minute 44),
+    the voicing of a few close chords in the inner parts, and the horns' notes in bars 23 and 27. Not used: a modern
+    engraving of the flute parts (Breitkopf), whose status is uncertain.
   - *The voices* are all FM, like the train's: a choir (two singers to a part, a little apart in pitch and time, the
     vowel "ah" made by filters over a buzz rich in harmonics, and a carrier near the third formant for a trained voice's
     ring), the organ (8 ft and 4 ft, the bass with a 16 ft pedal), and strings, woodwinds, brass, celesta, harp and
     timpani for the orchestral pieces.
   - `tools/render_sound.js` renders what the synthesizer makes of a church at a given game time, ahead of real time,
     to a WAV file (for checking by ear).
+- **3D sound**: every sound is now heard from its direction around the camera. The simulator gives each source the
+  way to it in the camera's frame (right, up, behind), and the page places it with a Web Audio PannerNode. On a
+  computer the panner uses HRTF, a head's own filtering, so that a sound ahead, behind, above or below can be told apart
+  as the view turns; on a phone or tablet it stays left and right only, as before, since HRTF costs more there and is
+  mostly heard through a loudspeaker. The panner only places a sound; its loudness with distance is set by the
+  synthesizer as before, and the driven train heard from inside it is not placed at all. A church's bells and music are
+  placed the same way, with 2.6 dB added under HRTF to keep their level.
 - **The help's keys are buttons** (desktop): each does what pressing the key does, the power, brake and horn for as
   long as it is held.
 - **Full screen**: F, the help's F, a button on the start menu beside Settings and About, and one on a phone's pad.
