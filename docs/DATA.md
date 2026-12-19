@@ -4179,3 +4179,106 @@ Apartments from 1942.
   - Cream sashes.
   - The pierced walls on the Hudson courts only.
   - The trees: some 45, 11-14.5 m tall after twenty years, in leaf whatever the date (the landmark is built once).
+
+## The Bryn Mawr and Belle Shore Apartment Hotels (not yet published)
+
+The pair of apartment hotels that face each other across Bryn Mawr Avenue a block east of the 'L''s Bryn Mawr station, until now
+boxes, are modelled as they stood in June 1950 by `src/bryn_mawr.cpp` (MODEL_BRYN_MAWR, MODEL_BELLE_SHORE; the records'
+`"model"` blocks in `data/prominent.json`). The Belle Shore's Winthrop front faces the tracks 70 m off, the Bryn Mawr's alley front
+120 m, over the one-storey shops between; from the train they stand at the end of the view down Bryn Mawr Avenue. Triangles,
+close and far: the Bryn Mawr 22,200 and 510, the Belle Shore 16,100 and 200.
+
+Sources:
+- The National Register nomination of the Bryn Mawr Avenue Historic District (Daniel Bluestone, December 1994; listed 20 April
+  1995), archive.org `NationalRegisterNominationsForChicago/BrynMawrNrNom`:
+  - "Bryn Mawr Avenue Apartment Hotel, 5550 N. Kenmore Street and 1033-1051 Bryn Mawr Avenue. Date: 1927. Architect: Levy &
+    Klein. Use: Apartments and Stores. Number of Stories: 12. Materials: brick, terra cotta, reinforced concrete. Architectural
+    Style: Late Gothic Revival." "developers Vincent Marzano and Alexander L. Levy built a twelve story building, 100 feet by 150
+    feet ... 231 one, two and three room apartments ... nine stores along the entire Bryn Mawr Avenue front. The building's main
+    entrance and lobby was located on Kenmore ... A prominent cornice over the storefronts visually supported the soaring
+    buttressed piers. The crenellated roof-top complemented the battlements of the adjacent Manor House. The Bryn Mawr Apartment
+    Hotel rose straight up from the lot line" ($1,675,000).
+  - "Belle Shore Apartment Hotel, 1062 Bryn Mawr Avenue. Date: 1928-1929. Architect Koenigsberg & Weisfeld ... Number of Stories:
+    8. Materials: brick and terra cotta. Architectural Style: Art Deco." Max Malter's "eight story building with 138 one-room
+    kitchenette apartments, and eight stores"; "the Belle Shore combined a broad palette of green, cream, gold and black terra
+    cotta with cream colored brick ... The storefronts were topped by an Egyptian style frieze while papyrus motifs, lightning
+    bolts, and Art Nouveau style figures appeared on the upper facade, which rose directly above the lot line."
+- Curt Teich linen postcards (Newberry Library, on archive.org): "Belle Shore Apt. Hotel", 2B-H239, 1942 (`nby_2BH239`): BELLE
+  SHORE APT HOTEL in red letters along the parapet of the Winthrop front, facing the 'L'; a vertical sign at the corner of Bryn
+  Mawr and Winthrop; the green ground and second storeys, cream brick over them with green panels between the windows; striped
+  awnings over two shops. "The Bryn Mawr", 0B-H717 (`nby_0BH717`; dated 1940 by the library, but its back names the subway, open
+  1943, and the postal zone "Chicago 40", 1943): a vertical sign BRYN MAWR HOTEL at the corner of Bryn Mawr and Kenmore, the
+  white terra-cotta ground storey with shops along both fronts, Gothic niches on the piers of the second storey, the
+  crenellated crown with pinnacles. The card's colourist painted the brick red; the photographs show buff brick.
+- The Chicago Landmark plaque (both designated 6 November 2002): "The white terra-cotta and brick exterior is a combination of
+  modern influences and stylized Gothic Revival ornament. Vertical piers and recessed spandrels emphasize the building's height,
+  while terra cotta arches, niches, and shields allude to European traditions in architecture." The City's designation report
+  could not be fetched (the City's server refuses automated requests).
+- Photographs: raddoc1947.com (June 2019, both, with the plaque); Wikimedia Commons (the Belle Shore, 2004 and 2019, including
+  two views from the 'L' platform); Jyoti Srivastava's blog (2009 and 2011: both seen from the 'L' at Bryn Mawr, details of the
+  frieze and the figures); Teemu008 on Flickr (the Bryn Mawr from Kenmore, 2013); the Edgewater Historical Society's tour of 2004
+  (the Belle Shore's brochure; its terra cotta "in the Northwest Terra Cotta Company registry").
+- OpenStreetMap: way 210391950 (The Bryn Mawr) and way 210390940 (The Belle Shore), both laid on the street grid 1.3 to 1.5
+  degrees off the frame's axes.
+
+- **The Bryn Mawr Apartment Hotel** (Levy & Klein, 1927-28), 5550 N. Kenmore Avenue:
+  - *The plan*: a U (OpenStreetMap), the front block 45.1 m along Bryn Mawr Avenue and 13.6 m deep, the wings along Kenmore (13.5
+    m) and the alley (11.4 m, its alley side stepping in 2.9 m 16.1 m back from the avenue) round a court 17.3 m wide open to the
+    south.
+  - *The street fronts* (Bryn Mawr Avenue and Kenmore) and the alley side of the front block: buff brick from the shops' cornice
+    up; corner bays edged in white terra-cotta quoins, long and short, with diamonds of brick between their windows and low
+    battlements over them; between them bays of paired windows (triple on Kenmore) recessed between the piers, an X of brick in
+    each spandrel, and bays of single windows; white shields under the second storey's windows; Gothic niches (a corbel, a
+    shadowed recess between shafts, a gable and a finial) on the piers beside the recessed bays at the second storey and
+    either side of the Kenmore entrance's bay at the second and eleventh; the crown a parapet with a white coping, a raised panel
+    of white terra cotta with blind lancets over each recessed bay and pinnacles beside it; over the Kenmore front's middle a
+    screen of five tall arched openings with domed caps on its end piers.
+  - *The ground storey*: nine shops along the avenue and three on Kenmore between white terra-cotta piers on granite, plate
+    glass and transoms in bronze, sign bands, under the cornice with its row of rosettes; the entrance on Kenmore, bronze doors
+    in a recess, a flat canopy with lamps under its edge.
+  - *The back*: the alley wing, the court and the wings' ends in grey-brown common brick with bands at the sills, plain windows;
+    a penthouse over the alley wing's end (seen from the 'L'), the elevators' penthouse behind the screen.
+  - *After dark*: the rooms one by one (about 60 per cent), the shops at dusk, the canopy's lamps and the BRYN MAWR HOTEL sign.
+  - ESTIMATED from the views from the 'L' platform and the photographs (storeys of 3.0 m against the alley front's 16.1 m): the
+    shops and their cornice 5.3 m, eleven storeys of 2.99 m, the roof 38.2 m, the street fronts' coping 39.8 m, the back walls'
+    38.8 m, the crown's panels to 41.2 m and pinnacles to 41.7 m, the screen to 42.4 m and its domes to 43.8 m, the penthouses
+    to 42.0 and 41.6 m; the bays' widths and number (counted on the photographs; the north front fifteen bays, Kenmore nine);
+    the windows' sizes; the entrance's place on Kenmore (near the court's line). ASSUMED: the brick's colour in 1950 (buff,
+    darker than today's cleaned brick); the court's walls and the wings' ends, which no photograph found shows; the canopy over
+    the entrance (today's may be later than 1950); the shops' fronts as plate glass in bronze; the screen's openings open to the
+    sky.
+- **The Belle Shore Apartment Hotel** (Koenigsberg & Weisfeld, 1928-29), 1062 W. Bryn Mawr Avenue, at Winthrop:
+  - *The plan*: 44.7 m along Bryn Mawr Avenue by 20.2 m along Winthrop (OpenStreetMap), a shallow light court in the north
+    wall, the alley on the east.
+  - *The fronts* (Winthrop and Bryn Mawr Avenue): cream brick over a ground and second storey of mottled green terra cotta (green
+    and cream blocks) on a black plinth; on Winthrop three bands of green terra cotta round triple windows, their spandrels fluted
+    with a small gold ornament, the third carried up through the eighth storey under a crest, then single windows under green
+    hoods (a papyrus bundle between scrolls) between groups of vertical ribs in the brick; on Bryn Mawr Avenue a corner zone of
+    single windows, three bands of paired windows, the crest's band, ten more bands; the eighth storey over a green stringcourse
+    on brackets; a green band, a cream frieze ribbed between green roundels (a cream fan in a green ring), the green-and-gold
+    winged panel near the corner on both fronts, the green coping; the elevators' penthouse on the roof.
+  - *The base*: shops between green piers, plate glass and transoms in dark frames, two striped awnings (the postcard); the
+    Egyptian frieze of gold terra cotta over them, lotus fans and tasselled pendants under a black fillet, a cartouche of green,
+    gold and red over the piers; the entrance at 1062 in an arch of green, black and salmon rings, wooden doors under a band of
+    blue with gold wings, a sunburst of gold and red rays round the number; figures of women with raised arms between vases of
+    roses beside the second storey's single windows; a side door to the hotel at the north end of the Winthrop front.
+  - *The back*: the north side and the alley side in a plainer cream brick with plain windows and the green coping.
+  - *After dark*: the rooms one by one (about 60 per cent), the shops at dusk, the lobby's doors, and the signs.
+  - ESTIMATED from the views from the 'L' platform (storeys of 2.95 m against the Winthrop front's 20.3 m): the shops 4.9 m, the
+    second storey to 8.3 m, the stringcourse 23.05 m, the band 26.1 m, the frieze to 27.35 m, the coping 27.7 m, the penthouse
+    30.4 m; the bays' positions on Winthrop (measured on the photographs) and on Bryn Mawr Avenue (counted, fourteen bands); the
+    entrance's place (1062 lies west of the front's middle: 18.9 m from Winthrop); the shops' divisions. ASSUMED: the back walls;
+    the second storey's windows under the bands; the side door; the awnings' places (the postcard shows two, not where).
+- **The signs** (ASSUMED as they stood in 1950, from the postcards of 1942 and of the 1940s): BELLE SHORE APT HOTEL in red letters
+  along the parapet over Winthrop, facing the 'L', in red lamps (neon) after dark; the Belle Shore's vertical sign at the corner
+  of Bryn Mawr and Winthrop (dark green with lamp letters, as the sign restored there today; the postcard paints it blue); the
+  Bryn Mawr's vertical BRYN MAWR HOTEL at the corner of Kenmore, dark with lamp letters. Whether each was still up in June 1950
+  and lit is not known; they are drawn so. None of today's signs (the restaurants', AFFORDABLE LAKEFRONT STUDIOS on the alley
+  front's parapet) belong to 1950.
+- The records: the Bryn Mawr's height is now 39.8 m to the coping and its top 43.8 m (they were 42 and 44 m), its walls buff
+  (they were red-brown, after the postcard's colourist); its ground tiers the front block and the two wings, so the court is
+  left open. The Belle Shore's height is 27.7 m and its top 30.4 m (they were 28 and 30 m); its plan 44.7 by 20.2 m (it was 45 by
+  21 m). The name boards move to the new tops.
+- Scene buildings: none of today's scene buildings stand inside either footprint (the hotels' own outlines on OpenStreetMap, ways
+  210391950 and 210390940, are already left out under the records' tiers, and stay out under the new ones); nothing more needs
+  clearing when the main line's scene is built again.
