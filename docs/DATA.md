@@ -2914,7 +2914,7 @@ structure numbers (docs/north_research.md, B3); OpenStreetMap power lines (ODbL)
   1,000 m (it was 750 m), so that the change to solid walls and dark panes comes farther off, where a window is a pixel
   or two across.
 
-## The high-tension lines followed whole; the power company's substations (not yet published)
+## The high-tension lines followed whole; the power company's substations (0.2.44)
 
 - **The lines run on unbroken.** Today's 138 kV lines (OpenStreetMap) were taken a way at a time, each only where it ran
   beside the track and only within the modelled ground, so a line stopped wherever the map happened to split it into
@@ -2945,7 +2945,7 @@ structure numbers (docs/north_research.md, B3); OpenStreetMap power lines (ODbL)
   its equipment and their layout (after the pattern of yards of the 1920s to 1950s).
 - Towers more than 1.5 km from the track draw their bracing plain even when near, to keep the far lines cheap.
 
-## The Aragon, the Uptown National Bank and the Riviera modelled (not yet published)
+## The Aragon, the Uptown National Bank and the Riviera modelled (0.2.44)
 
 Uptown's three landmarks at Broadway and Lawrence, where the North Shore's trains ran through on the 'L' past Lawrence
 station, until now stacks of boxes, are modelled as they stood about 1950 by `src/uptown.cpp`. A landmark's record may
@@ -3029,7 +3029,7 @@ its masses beyond (triangles close and far: the Aragon 28,800 and 60, the bank 2
 - The bank's and the Riviera's name boards move to their new tops (53.5 m and 29 m, the Riviera's over its new middle),
   the Aragon's down to 24.7 m.
 
-## The Loyola campus modelled (not yet published)
+## The Loyola campus modelled (0.2.44)
 
 - **Eight buildings of the Loyola University campus and of Mundelein College beside it**, as they stood about 1950,
   modelled in full in place of their stacks of boxes: the four that were landmarks already (Mundelein College's
@@ -3108,7 +3108,7 @@ its masses beyond (triangles close and far: the Aragon 28,800 and 60, the bank 2
   (`BUILDINGS_NOT_IN_1950` in tools/build_scene.py). The scene is rebuilt for the new landmarks' grounds, so every tree's
   variant and the parks' trees are shuffled again.
 
-## No railing along the 'L' (not yet published)
+## No railing along the 'L' (0.2.44)
 
 - **No railing or walk along the 'L'.** The project owner saw from photographs that the 'L' had no railing and no walk
   along its tracks where the model drew them, and period photographs bear it out: between stations the four-track
