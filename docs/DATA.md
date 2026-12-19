@@ -3200,14 +3200,15 @@ Central's booths in 1958, of Davis, Foster and Noyes in 1957-59, of Linden in 19
   brick sides; the corridor between the shops to the four booths and the passage TO TRAINS; shops with counters and shelves.
   The canopy on OpenStreetMap's roof (way 1461906167, 134 m); stair houses over the stairs from the house and at the north end;
   the North Shore's side platform with its windbreak of boards and windows.
-- **Linden Avenue**, Wilmette (1913, the wings 1917; Gerber): "a small, box-shaped Bungaloid/Prairie School structure with
-  stucco walls and exposed half-timbering and heavy angled brackets. The brackets featured globed light fixtures ... tall,
-  narrow windows in bands ... the low-pitched "wings" were added to each side ... The "wings" originally had flat roofs ...
-  The rear of the station house emptied onto an island platform ... a canopy with wooden center posts and angled brackets"
-  (chicago-l.org). Its plan from OpenStreetMap (way 182569314, the house as it stands: 16.6 m long, 11.6 m across the wings):
-  the main block under a low hipped roof on brackets with globes, the wings either side, the passage to the platform behind;
-  a potbelly stove within ("into the 1960s"); USE RAPID TRANSIT over the doors (photographs of 1985 and 1993). The canopy on
-  cream posts with braces (photographs of 1974). A bumping post at the end of each track.
+- **Linden Avenue**, Wilmette (1913; the wings 1917 by chicago-l.org's account, 1921 by another: they stood in 1950 either way;
+  Gerber): "a small, box-shaped Bungaloid/Prairie School structure with stucco walls and exposed half-timbering and heavy angled
+  brackets. The brackets featured globed light fixtures ... tall, narrow windows in bands ... the low-pitched "wings" were added
+  to each side ... The "wings" originally had flat roofs ... The rear of the station house emptied onto an island platform ... a
+  canopy with wooden center posts and angled brackets" (chicago-l.org). Its plan from OpenStreetMap (way 182569314, the house as
+  it stands: 16.6 m long, 11.6 m across the wings): the main block under a low hipped roof on brackets with globes, the wings
+  either side, the passage to the platform behind; a potbelly stove within ("into the 1960s"); USE RAPID TRANSIT over the doors
+  (photographs of 1985 and 1993). The canopy on cream posts with braces (photographs of 1974). A bumping post at the end of each
+  track.
   - *Where it stands.* The model's track at Linden is today's, laid in 1993 east of the terminal of 1950: in the 1938 air
     photograph the yard's tracks run up to the house at the corner of Linden Avenue and 4th Street, which stands there still,
     turned 45 degrees to the streets. The house is drawn at the head of the model's island platform, as it stood to its own,
