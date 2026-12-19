@@ -2924,19 +2924,18 @@ structure numbers (docs/north_research.md, B3); OpenStreetMap power lines (ODbL)
   or runs out past 6 km from the track: lines that turn away from the track now march off into the distance past the
   modelled ground's edges (standing at the height of its edge), and a tower that would stand on the track is left out
   with the wires carried over to the next. A tower where two ways meet is one tower; at seven junctions a second stands
-  beside it to carry the other way's wires. Still not taken: a line standing on the old roadbed itself (built after the
+  beside it to carry the other way's wires. A link that would close a loop of towers is never made. Still not taken: a line standing on the old roadbed itself (built after the
   railway closed) and a substation's bus work (towers under 25 m apart; it was 60 m, which threw out the short ways of a
   junction's dead-end towers, 35-40 m apart). A second extract of today's map along the whole line (lines and
   substations; `build/power/lines_corridor.json`, not kept in the repository) joins the three older ones, which had a
-  gap at the state line and no substations. 694 towers on these lines (about 300 before).
-- **Where each line ends.** 22 line ends now come to a substation (the line's last tower beside the yard), all named on
-  today's map where they are named: ComEd's Skokie-Oakton Street (18.9 mi, beside the track), Devon (2.6 km out),
-  Evanston (3.2 km), Skokie 138 kV and 345 kV (22.4 mi, beside the track), Elmwood (24.6 mi), North Chicago (2.5 km),
-  Saint Rita in Racine, two unnamed yards at Kenosha (one beside the track at 62.0 mi) and one at 65.8 mi. Three ends are
-  left loose, all near Oak Creek (79.2 mi twice, 85.7 mi): there the map server refused every request for today's lines,
-  so the older extract, which ends there, is all there is. Two of them head east towards the lake shore where the Oak
-  Creek power plant was built in 1953, so those lines may well be later than 1950: an open question.
-- **The substations** a line drawn here ends at or passes through are drawn too (`build_yards` in `src/world.cpp`; 10 of
+  gap at the state line and no substations. 699 towers on these lines (about 300 before).
+- **Where each line ends.** Every line end (25) now comes to a substation, the line's last tower beside the yard:
+  ComEd's Skokie-Oakton Street (18.9 mi, beside the track), Devon (2.6 km out), Evanston (3.2 km), Skokie 138 kV and
+  345 kV (22.4 mi, beside the track), Elmwood (24.6 mi), North Chicago (2.5 km), two unnamed yards at Kenosha (one beside
+  the track at 62.0 mi) and one at 65.8 mi, Saint Rita in Racine, Oak Creek Station and Branch. An open question: Oak
+  Creek Station is the switchyard of the Oak Creek power plant, which opened in 1953, so the two lines that run east to it
+  from the track at 79.2 mi were most likely built for it, after 1950.
+- **The substations** a line drawn here ends at or passes through are drawn too (`build_yards` in `src/world.cpp`; 12 of
   them), on today's outline: a gravelled yard lying on the ground, a chain-link fence round the outline, and laid out
   along the rectangle that best fits it, as far as each piece falls inside the outline, a row of lattice frames with the
   bus strung between them on insulators, transformers with their radiators and conservators along one side, oil switches
