@@ -580,133 +580,217 @@
   "address": "5626 25th Ave, between 52nd and 60th St, Kenosha WI",
   "lat": 42.5845,
   "lon": -87.8422,
-  "coord_basis": "point on the railway in the middle of the works; blocks placed from the 1958 USGS map (Kenosha sheet, scan 500707), good to about 20 m",
+  "coord_basis": "point on the railway in the middle of the works, 7 m west of our track; the model's frame runs east and south from it. Blocks traced from the 1956 vertical air photograph (Kenosha County frame 2R-18, georeferenced by hand on 52nd and 60th Streets, 30th Avenue and the tracks, about 5 m) and checked against the 1937 air photograph (frame 25-2328) and the 1958 USGS map",
   "year": 1902,
   "demolished": 1990,
-  "height_m": 16,
-  "top_m": 55,
-  "storeys": 4,
+  "height_m": 11,
+  "top_m": 46,
+  "storeys": 5,
   "plan": {
-   "ew_m": 760,
-   "ns_m": 1000,
-   "shape": "factory blocks on both sides of the track for 800 m, from 60th St to north of 52nd St",
-   "note": "Block outlines from the hatched areas of the 1958 map: west of the track a north block along 52nd St and an L round a yard along 60th St; east of the track a continuous strip 140 m wide from 60th to 52nd St, a block north of 52nd St and a block running south-east to 26th Ave. \"Low cream and red brick buildings connected by covered arcades, spread over eight square blocks\" (guidebook text via search); a water tower with the Nash name is on an early-1950s air view. Year = first Jeffery plant (1902; Nash from 1916). Building heights, the chimney and the water tank (height AND position) are ESTIMATED. Body-plant extensions announced in 1950 (Building 45, at 52nd St) may be later than June 1950."
+   "ew_m": 600,
+   "ns_m": 790,
+   "shape": "factory blocks on both sides of the double track from 52nd to 60th Street (June 1950)",
+   "note": "East of the tracks: the sawtooth assembly building (Building 20) from 52nd Street to about 56th, its north end a daylight block of five storeys at 52nd Street, a range of two storeys along 26th Avenue; the south-east block widening to the C&NW's Kenosha-Rockford line, stepped along it; the power house by the tracks at the south end with six stacks; the office at 25th Avenue and 57th Street; the old Jeffery shops beyond. West of the tracks: the engine test cells of 1942 at 30th Avenue and 52nd Street (allpar.com: on the site of the old Nash baseball diamond); a shed on 52nd Street [ASSUMED standing by 1950] and the covered bridge from it over the tracks lettered Nash (photograph ca. 1930-54) [ASSUMED there in 1950]; the hall of Building 30-35 (Auto Store and Loading), its roof lettered KENOSHA as an air marker in 1937 [ASSUMED still]; the wartime plant on 30th Avenue (230,800 sq ft, bought by Nash in 1946); the ranges along 60th Street; the water tower with the Nash name; two tanks; an open yard where Building 44 went up in 1952. Not yet there: Buildings 44 and 45 (May 1952 photographs). Every height ESTIMATED (sawtooth eaves 7.5 m and ridges 11 m, the daylight block 22 m, the stacks 46 m, the tank's bottom 33 m); the walls along the tracks 26 m from our track either side, the Nash sidings between (ESTIMATED to about 5 m). See docs/DATA.md."
   },
-  "description": "The largest thing the train passed in Wisconsin: the Nash car works, a continuous mass of cream and red brick factory buildings of one to four storeys with saw-tooth and monitor roofs, through the middle of which the double track ran for half a mile between 60th and 52nd streets, with sidings on both sides.",
+  "description": "The largest thing the train passed in Wisconsin: the Nash car works, sawtooth-roofed brick shops on both sides of the double track for half a mile from 52nd to 60th Street, the five-storey daylight block at 52nd Street with the covered bridge across the tracks, the power house's six stacks by the line at the south end and the water tower with the Nash name to the west.",
   "side_of_track": "both",
   "distance_m": 0,
   "confidence": 3,
   "sources": [
    "https://prd-tnm.s3.amazonaws.com/StagedProducts/Maps/HistoricalTopo/GeoTIFF/WI/WI_Kenosha_500707_1958_24000_geo.tif",
+   "https://web.s3.wisc.edu/rml-aerial-imagery/counties/WI/Kenosha/1956/Kenosha_WI_XD_2R_18_19560821.jpg",
+   "https://web.s3.wisc.edu/rml-aerial-imagery/counties/WI/Kenosha/1937/Kenosha_WI_XD_25_2328_19370812.jpg",
+   "https://search.library.wisc.edu/digital/ACBTIYJYVQPFM68G",
+   "https://search.library.wisc.edu/digital/AUJWGJBAKTSV7Z8V",
+   "https://search.library.wisc.edu/digital/AZMVM7NNVDKHKS82",
+   "https://search.library.wisc.edu/digital/AK3TI57YRJKYIA9C",
+   "https://search.library.wisc.edu/digital/AEXQWMCYO6PBLB8E",
+   "https://search.library.wisc.edu/digital/A7ZU5QVA3GZORK84",
+   "https://search.library.wisc.edu/digital/AP6BIKD4BGQ7DQ9C",
    "https://www.waymarking.com/waymarks/wm5G2Y_Nash_Kelvinator_Plant_Kenosha_WI",
    "https://search.library.wisc.edu/digital/AKenoshaLocHist3"
   ],
   "tiers": [
    {
     "from_m": 0,
-    "to_m": 16,
-    "ew_m": 245,
-    "ns_m": 130,
-    "offset_east_m": -147,
-    "offset_south_m": -311,
+    "to_m": 23,
+    "ew_m": 95,
+    "ns_m": 55,
+    "offset_east_m": 80.5,
+    "offset_south_m": -358.5,
     "shape": "box",
-    "note": "west side, block along 52nd St [height estimated]"
+    "note": "east: the daylight block of five storeys at 52nd Street [height ESTIMATED]"
    },
    {
     "from_m": 0,
-    "to_m": 12,
-    "ew_m": 80,
-    "ns_m": 200,
-    "offset_east_m": -229,
-    "offset_south_m": 145,
+    "to_m": 11,
+    "ew_m": 95,
+    "ns_m": 431,
+    "offset_east_m": 80.5,
+    "offset_south_m": -115.5,
     "shape": "box",
-    "note": "west side, arm on 30th Ave [height estimated]"
+    "note": "east: the sawtooth assembly building (Building 20) and its range on 26th Avenue [heights ESTIMATED]"
    },
    {
     "from_m": 0,
-    "to_m": 16,
-    "ew_m": 240,
-    "ns_m": 100,
-    "offset_east_m": -147,
-    "offset_south_m": 345,
+    "to_m": 11,
+    "ew_m": 187,
+    "ns_m": 115,
+    "offset_east_m": 126.5,
+    "offset_south_m": 157.5,
     "shape": "box",
-    "note": "west side, block along 60th St [height estimated]"
+    "note": "east: the south-east block"
    },
    {
     "from_m": 0,
     "to_m": 18,
-    "ew_m": 140,
-    "ns_m": 780,
-    "offset_east_m": 92,
-    "offset_south_m": -17,
+    "ew_m": 264,
+    "ns_m": 47,
+    "offset_east_m": 198.0,
+    "offset_south_m": 238.5,
     "shape": "box",
-    "note": "east side, strip beside the track from 60th to 52nd St [height estimated]"
+    "note": "east: the south-east block, the office and the old Jeffery shops"
+   },
+   {
+    "from_m": 0,
+    "to_m": 11,
+    "ew_m": 224,
+    "ns_m": 38,
+    "offset_east_m": 178.0,
+    "offset_south_m": 281.0,
+    "shape": "box",
+    "note": "east: the south-east block, stepped along the C&NW"
+   },
+   {
+    "from_m": 0,
+    "to_m": 17,
+    "ew_m": 179,
+    "ns_m": 40,
+    "offset_east_m": 125.5,
+    "offset_south_m": 320.0,
+    "shape": "box",
+    "note": "east: the power house and the south-east block"
+   },
+   {
+    "from_m": 0,
+    "to_m": 17,
+    "ew_m": 124,
+    "ns_m": 40,
+    "offset_east_m": 98.0,
+    "offset_south_m": 360.0,
+    "shape": "box",
+    "note": "east: the power house and the south-east block"
+   },
+   {
+    "from_m": 0,
+    "to_m": 17,
+    "ew_m": 84,
+    "ns_m": 25,
+    "offset_east_m": 78.0,
+    "offset_south_m": 392.5,
+    "shape": "box",
+    "note": "east: the power house and the south-east block at 60th Street"
+   },
+   {
+    "from_m": 17,
+    "to_m": 46,
+    "ew_m": 4,
+    "ns_m": 84,
+    "offset_east_m": 51.0,
+    "offset_south_m": 342.0,
+    "shape": "box",
+    "note": "the power house's six stacks [height ESTIMATED]"
    },
    {
     "from_m": 0,
     "to_m": 12,
-    "ew_m": 110,
-    "ns_m": 200,
-    "offset_east_m": 82,
-    "offset_south_m": -523,
+    "ew_m": 72,
+    "ns_m": 136,
+    "offset_east_m": -232.0,
+    "offset_south_m": -318.0,
     "shape": "box",
-    "note": "east side, block north of 52nd St [height estimated]"
+    "note": "west: the engine test cells of 1942"
+   },
+   {
+    "from_m": 0,
+    "to_m": 17,
+    "ew_m": 165,
+    "ns_m": 118,
+    "offset_east_m": -101.5,
+    "offset_south_m": -327.0,
+    "shape": "box",
+    "note": "west: the shed on 52nd Street [ASSUMED before 1950]"
+   },
+   {
+    "from_m": 0,
+    "to_m": 10,
+    "ew_m": 183,
+    "ns_m": 102,
+    "offset_east_m": -173.5,
+    "offset_south_m": -92.0,
+    "shape": "box",
+    "note": "west: the hall of Building 30-35 (Auto Store and Loading)"
+   },
+   {
+    "from_m": 0,
+    "to_m": 11,
+    "ew_m": 85,
+    "ns_m": 284,
+    "offset_east_m": -229.5,
+    "offset_south_m": 106.0,
+    "shape": "box",
+    "note": "west: the wartime plant on 30th Avenue"
    },
    {
     "from_m": 0,
     "to_m": 14,
-    "ew_m": 240,
-    "ns_m": 200,
-    "offset_east_m": 295,
-    "offset_south_m": 256,
+    "ew_m": 253,
+    "ns_m": 152,
+    "offset_east_m": -145.5,
+    "offset_south_m": 328.0,
     "shape": "box",
-    "note": "east side, block towards 26th Ave and 60th St [height estimated]"
+    "note": "west: the ranges along 60th Street and the tanks"
    },
    {
     "from_m": 0,
-    "to_m": 30,
-    "ew_m": 3,
-    "ns_m": 3,
-    "offset_east_m": -147,
-    "offset_south_m": -230,
+    "to_m": 44,
+    "ew_m": 60,
+    "ns_m": 50,
+    "offset_east_m": -70.0,
+    "offset_south_m": 221.0,
     "shape": "box",
-    "note": "water-tower legs [position and height estimated]"
-   },
-   {
-    "from_m": 0,
-    "to_m": 55,
-    "ew_m": 4.5,
-    "ns_m": 4.5,
-    "offset_east_m": -180,
-    "offset_south_m": -300,
-    "shape": "cylinder",
-    "note": "power-house chimney [position and height estimated]"
-   },
-   {
-    "from_m": 30,
-    "to_m": 40,
-    "ew_m": 10,
-    "ns_m": 10,
-    "offset_east_m": -147,
-    "offset_south_m": -230,
-    "shape": "cylinder",
-    "note": "water tank with the Nash name [position and height estimated]"
+    "note": "west: the water tower and a shed by the yard [heights ESTIMATED]"
    }
   ],
   "colours": {
    "walls": [
-    0.72,
-    0.58,
-    0.45
+    0.55,
+    0.3,
+    0.22
    ],
    "crown": [
-    0.66,
-    0.6,
-    0.52
+    0.82,
+    0.76,
+    0.63
    ],
-   "note": "Cream and red brick (guidebook text via search): one mixed tone."
+   "note": "red-brown brick shops, the daylight block and the test cells cream; the guidebook's \"cream and red brick\". Shades ASSUMED."
   },
-  "lit_at_night": "Not known."
+  "lit_at_night": "Windows and sawtooth glazing lit by the night shift [ASSUMED]; red lamps on the water tower and two stacks [ASSUMED].",
+  "model": {
+   "kind": "nash",
+   "plan_m": [
+    660,
+    820
+   ],
+   "grid_deg": 0.0
+  },
+  "grounds": {
+   "ew_m": 85,
+   "ns_m": 185,
+   "offset_east_m": 82.5,
+   "offset_south_m": -517.5,
+   "note": "the yard north of 52nd Street east of the tracks: Building 45 (1952) stands there on today's map (OpenStreetMap way 676364540); open yard in June 1950 [ASSUMED]"
+  }
  },
  {
   "rank": 8,

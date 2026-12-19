@@ -104,7 +104,7 @@ extern const Placard PLACARDS[] = {
   {"Wisconsin Tower", -20358.0f, -113237.8f, 85.4f},
   {"St. Stanislaus Church", -20189.0f, -110281.0f, 47.0f},
   {"North Shore Milwaukee terminal", -20300.5f, -113025.1f, 12.0f},
-  {"Nash Motors main plant", -13973.0f, -62739.2f, 55.0f},
+  {"Nash Motors main plant", -13973.0f, -62739.2f, 46.0f},
   {"Allen-Bradley Co. works", -19762.5f, -110889.7f, 49.0f},
   {"Milwaukee County Courthouse", -20734.0f, -113507.7f, 53.0f},
   {"Wisconsin Gas Building", -19025.3f, -113250.0f, 76.2f},
