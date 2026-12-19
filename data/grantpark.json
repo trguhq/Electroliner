@@ -1260,37 +1260,47 @@
    "year": 1889,
    "demolished": null,
    "height_ft_cited": 240,
-   "height_m": 44.0,
-   "top_m": 73.2,
+   "height_m": 43.9,
+   "top_m": 75.5,
    "floors": 10,
    "storeys": 10,
    "plan": {
     "ew_m": 112,
     "ns_m": 60,
     "shape": "rectangle 187.5 ft on Michigan, 362 ft on Congress, 162 ft on Wabash; 17-storey tower on the Congress front",
-    "note": "NR: building 10 storeys, tower 17 storeys, 240 ft; 362 ft on Congress, 187.5 ft on Michigan. Main roof about 144 ft (Wikipedia). Tower plan and position [estimated]. The Congress Street arcade was cut in 1952 - after June 1950."
+    "note": "NR: building 10 storeys, tower 17 storeys, 240 ft; 362 ft on Congress, 187.5 ft on Michigan, 162 ft on Wabash. HABS (1965): the main cornice 143.95 ft, the tower's top 238.29 ft. The tower 70 x 41 ft in the middle of the Congress front (Industrial Chicago, 1891). The Congress Street arcade was cut in 1952 - after June 1950. The tiers follow the model (src/mart.cpp)."
    },
    "description": "Adler & Sullivan's massive Romanesque block: rough dark grey granite lower storeys, smooth buff limestone above, arcaded upper floors, and the square tower rising seven storeys above the roof over the theatre entrance on Congress Street. Roosevelt College since 1947. Its north-west corner is about 70 m from the 'L' at Van Buren/Wabash; the tower shows above the Congress Street gap.",
    "tiers": [
     {
      "from_m": 0,
-     "to_m": 44.0,
-     "ew_m": 112.0,
-     "ns_m": 60.1,
-     "offset_east_m": 0.0,
-     "offset_south_m": 0.0,
+     "to_m": 44.5,
+     "ew_m": 111.0,
+     "ns_m": 48.3,
+     "offset_east_m": 0.4,
+     "offset_south_m": 3.74,
      "shape": "box",
-     "note": "main block, 10 storeys [top height sourced]"
+     "note": "the main block to its cornice (143.95 ft, HABS), with the Michigan Avenue porch"
     },
     {
-     "from_m": 44,
-     "to_m": 73.2,
-     "ew_m": 21.0,
-     "ns_m": 13.0,
-     "offset_east_m": -5.0,
-     "offset_south_m": 21.0,
+     "from_m": 0,
+     "to_m": 44.5,
+     "ew_m": 44.9,
+     "ns_m": 6.9,
+     "offset_east_m": 24.57,
+     "offset_south_m": -24.55,
      "shape": "box",
-     "note": "tower, 17 storeys, 240 ft (sourced height; plan and position estimated)"
+     "note": "the hotel's north part (short of its north wall, which the Fine Arts Building shares: that building comes back on the next scene build)"
+    },
+    {
+     "from_m": 44.5,
+     "to_m": 75.5,
+     "ew_m": 21.4,
+     "ns_m": 12.5,
+     "offset_east_m": -0.17,
+     "offset_south_m": 21.66,
+     "shape": "box",
+     "note": "the tower: 70 x 41 ft (Industrial Chicago), its top 238.29 ft (HABS), the penthouse on it [assumed size]"
     }
    ],
    "colours": {
@@ -1306,18 +1316,29 @@
     ],
     "note": "Granite base (dark grey), Indiana limestone above."
    },
-   "lit_at_night": "Office/hotel windows lit in the evening.",
+   "lit_at_night": "Roosevelt College's evening classes: about half the windows lit, and the shops on Wabash Avenue; the theatre (closed 1941) dark. Not floodlit.",
    "distance_from_track_m": 70,
    "side": "east",
    "route_chainage_m": 8620,
    "sources": [
     "https://archive.org/download/NationalRegisterNominationsForChicago/RooseveltUniversityNrNom_djvu.txt",
     "https://en.wikipedia.org/wiki/Auditorium_Building_(Chicago)",
-    "https://www.openstreetmap.org/way/124873917"
+    "https://www.openstreetmap.org/way/124873917",
+    "https://www.loc.gov/item/il0091/",
+    "https://archive.org/details/industrialchicag01good"
    ],
    "confidence": 4,
    "height_ft_cited_m": 73.2,
-   "notes": ""
+   "notes": "",
+   "model": {
+    "kind": "auditorium",
+    "plan_m": [
+     111.0,
+     56.8
+    ],
+    "grid_deg": 1.6,
+    "note": "src/mart.cpp: HABS IL-1007 (the east elevation of 1965 with its heights; plans and sections of 1963; photographs of 1963), the National Register nominations (1969, 1975), Industrial Chicago (1891), OpenStreetMap's outline (way 124873917)"
+   }
   },
   {
    "rank": 15,

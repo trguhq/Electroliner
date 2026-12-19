@@ -10,97 +10,117 @@
   "year": 1930,
   "demolished": null,
   "height_ft_cited": 340,
-  "height_m": 72.0,
-  "top_m": 103.6,
+  "height_m": 79.0,
+  "top_m": 112.0,
   "floors": 25,
   "storeys": 25,
   "plan": {
    "ew_m": 222,
    "ns_m": 102,
    "shape": "right trapezoid: north (Kinzie) side about 218 m, south (river) front about 175 m, the west side running diagonally along Orleans; 100 m deep",
-   "note": "OSM footprint bbox 222 x 102 m. 18-storey main block, 25-storey central tower on the river front (sourced Wikipedia); roof of tower 340 ft (sourced). Main-block height [estimated] from 18 storeys."
+   "note": "OSM footprint 220 x 100 m on the street grid (1.15 degrees north of east). 18 storeys, the parapet at 79 m [estimated]; the tower 25 storeys, its roof 340 ft (sourced Wikipedia), its hipped roof to 112 m [estimated]. The tiers follow the model (src/mart.cpp)."
   },
   "description": "Enormous Art Deco warehouse-office block (Graham, Anderson, Probst & White) of buff-grey Indiana limestone over a darker base, with bronze-framed shop windows, chamfered corners, corner pavilions slightly taller than the main cornice (the two southern ones taller than the northern) and a 25-storey central tower rising from the middle of the river front. Strong vertical piers, minimal setbacks. In 1950 the tower crown still carried the 56 terra-cotta Indian-chief heads (removed 1961). Described from the Wikipedia article and from well-known views from the river and from Wells Street; photographs were not re-examined for this file. The Electroliner passes its east face at second-floor level on the Wells Street structure.",
   "tiers": [
    {
     "from_m": 0,
-    "to_m": 72,
-    "ew_m": 175,
-    "ns_m": 100,
-    "offset_east_m": 22,
-    "offset_south_m": 0,
+    "to_m": 79.0,
+    "ew_m": 173.7,
+    "ns_m": 99.7,
+    "offset_east_m": 23.86,
+    "offset_south_m": 0.15,
     "shape": "box",
-    "note": "18-storey main block, eastern 175 m (full depth); height [estimated]"
+    "note": "the block east of the Orleans front's diagonal, to the parapet (79 m) [estimated]"
    },
    {
     "from_m": 0,
-    "to_m": 72,
-    "ew_m": 47,
-    "ns_m": 62,
-    "offset_east_m": -88,
-    "offset_south_m": -19,
+    "to_m": 79.0,
+    "ew_m": 46.7,
+    "ns_m": 12.5,
+    "offset_east_m": -87.19,
+    "offset_south_m": -41.21,
     "shape": "box",
-    "note": "north-west part of the block behind the diagonal Orleans St side [estimated split of the trapezoid]"
+    "note": "the north-west corner"
    },
    {
-    "from_m": 72,
-    "to_m": 80,
-    "ew_m": 22,
-    "ns_m": 20,
-    "offset_east_m": 99,
-    "offset_south_m": 39,
+    "from_m": 0,
+    "to_m": 79.0,
+    "ew_m": 30.4,
+    "ns_m": 31.7,
+    "offset_east_m": -78.6,
+    "offset_south_m": -19.28,
     "shape": "box",
-    "note": "SE corner pavilion (taller southern pair, sourced; size [estimated])"
+    "note": "behind the Orleans front"
    },
    {
-    "from_m": 72,
-    "to_m": 80,
-    "ew_m": 22,
-    "ns_m": 20,
-    "offset_east_m": -54,
-    "offset_south_m": 39,
+    "from_m": 0,
+    "to_m": 79.0,
+    "ew_m": 14.8,
+    "ns_m": 30.0,
+    "offset_east_m": -70.19,
+    "offset_south_m": 11.41,
     "shape": "box",
-    "note": "SW corner pavilion [estimated]"
+    "note": "behind the Orleans front, farther south"
    },
    {
-    "from_m": 72,
-    "to_m": 76,
-    "ew_m": 20,
-    "ns_m": 20,
-    "offset_east_m": 99,
-    "offset_south_m": -39,
+    "from_m": 79.0,
+    "to_m": 92.6,
+    "ew_m": 14.0,
+    "ns_m": 14.0,
+    "offset_east_m": 104.55,
+    "offset_south_m": 41.21,
     "shape": "box",
-    "note": "NE corner pavilion [estimated]"
+    "note": "the south-east pavilion over the roof, its hipped roof [estimated]"
    },
    {
-    "from_m": 72,
-    "to_m": 76,
-    "ew_m": 20,
-    "ns_m": 20,
-    "offset_east_m": -96,
-    "offset_south_m": -39,
+    "from_m": 79.0,
+    "to_m": 89.6,
+    "ew_m": 13.8,
+    "ns_m": 13.8,
+    "offset_east_m": 102.93,
+    "offset_south_m": -44.37,
     "shape": "box",
-    "note": "NW corner pavilion [estimated]"
+    "note": "the north-east pavilion (lower than the southern ones, sourced) [estimated]"
    },
    {
-    "from_m": 72,
-    "to_m": 92,
-    "ew_m": 46,
-    "ns_m": 34,
-    "offset_east_m": 22,
-    "offset_south_m": 32,
+    "from_m": 79.0,
+    "to_m": 89.6,
+    "ew_m": 14.1,
+    "ns_m": 13.9,
+    "offset_east_m": -103.48,
+    "offset_south_m": -40.18,
     "shape": "box",
-    "note": "central tower above the main cornice, on the river front [estimated plan]"
+    "note": "the north-west pavilion [estimated]"
    },
    {
-    "from_m": 92,
-    "to_m": 103.6,
-    "ew_m": 34,
-    "ns_m": 26,
-    "offset_east_m": 22,
-    "offset_south_m": 32,
+    "from_m": 79.0,
+    "to_m": 92.6,
+    "ew_m": 13.1,
+    "ns_m": 13.5,
+    "offset_east_m": -61.08,
+    "offset_south_m": 44.01,
     "shape": "box",
-    "note": "tower crown to 340 ft roof (sourced height); chamfered, ringed by the chief heads [estimated plan]"
+    "note": "the south-west pavilion [estimated]"
+   },
+   {
+    "from_m": 79.0,
+    "to_m": 92.6,
+    "ew_m": 16.7,
+    "ns_m": 17.2,
+    "offset_east_m": -76.97,
+    "offset_south_m": 14.95,
+    "shape": "box",
+    "note": "the pavilion on the Orleans front's bend [assumed, from the 1941 postcards]"
+   },
+   {
+    "from_m": 79.0,
+    "to_m": 112.0,
+    "ew_m": 22.1,
+    "ns_m": 22.1,
+    "offset_east_m": 20.44,
+    "offset_south_m": 39.0,
+    "shape": "box",
+    "note": "the tower over the roof: its roof 340 ft (sourced), the hipped roof to 112 m [estimated]"
    }
   ],
   "colours": {
@@ -116,16 +136,29 @@
    ],
    "note": "Indiana limestone (Wikipedia mentions stone, brick and terra cotta without naming limestone; limestone is from general references) with terra-cotta ornament; bronze at street level."
   },
-  "lit_at_night": "Wikipedia: central and corner towers and setback piers 'traditionally lit nightly with upward-focused white light'; whether that was in use in June 1950 is not verified. Many office windows lit in the evening.",
+  "lit_at_night": "Floodlit by the skyline's rule (lit if the research says it was floodlit at some point; 1950 not verified): Wikipedia's central and corner towers and setback piers 'traditionally lit nightly with upward-focused white light', and the 1941 night postcard shows the upper band, the pavilions and the tower floodlit, so the model lights those (when properly dark). Windows lit in the evening (about a fifth), the display windows and the lobby from dusk.",
   "distance_from_track_m": 125,
   "side": "west",
   "route_chainage_m": 3090,
   "sources": [
-   "https://en.wikipedia.org/wiki/Merchandise_Mart"
+   "https://en.wikipedia.org/wiki/Merchandise_Mart",
+   "https://archive.org/details/nby_1BH2117",
+   "https://archive.org/details/nby_1BH2118",
+   "https://www.openstreetmap.org/way/28293211",
+   "https://www.chicago-l.org/stations/merchandise_mart.html"
   ],
   "confidence": 4,
   "height_ft_cited_m": 103.6,
-  "notes": "Not in data/skyline.json. Closest and largest building on the whole route north of the river."
+  "notes": "Not in data/skyline.json. Closest and largest building on the whole route north of the river.",
+  "model": {
+   "kind": "mart",
+   "plan_m": [
+    220.4,
+    99.7
+   ],
+   "grid_deg": 1.15,
+   "note": "src/mart.cpp: Wikipedia (Merchandise Mart; Merchandise Mart station), the Curt Teich postcards of 1941 by day and by night (Newberry Library, archive.org nby_1BH2117, nby_1BH2118), OpenStreetMap's outline (way 28293211)"
+  }
  },
  {
   "rank": 2,
