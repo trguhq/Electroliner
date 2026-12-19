@@ -321,6 +321,17 @@ static double outer_w(double s) {
     double a = m_clamp((s - (OUTER_PAIR[0] - 60)) / 60, 0, 1), b = m_clamp((OUTER_PAIR[1] + 60 - s) / 60, 0, 1), w = m_min(a, b);
     return OUTER_PAIR[2] * w * w * (3 - 2 * w);
 }
+// The 'L' had no walk and no railing outside its tracks: photographs of the North Side main line in
+// the 1950s and 1960s show the ties ending a little past the outer rail and nothing at the edge of the
+// structure between stations (docs/DATA.md). Only about the State Street subway's two inclines (1943)
+// does a photograph show a plank walk with a railing, both times outside the west track (side -1):
+// south of Armitage in the mid-1950s, and at 16th Street in 1968. How far it ran is ASSUMED: along the
+// split bents (17th to 14th Street), and from 150 m south to 100 m north of the top of the incline
+// south of Armitage. No station stands within either stretch.
+static bool incline_walk(double s, int side) {
+    if (side > 0) return false;
+    return (s > SPLIT_BENTS[0] && s < SPLIT_BENTS[1]) || (s > ROUTE_SUBWAY_PORTAL - 150 && s < ROUTE_SUBWAY_PORTAL + 100);
+}
 struct RoadCut;
 static double cut_ground(const Vec<RoadCut>& cuts, double x, double z, double y);
 static void build_terrain(MeshBuilder& mb, const RouteData& rd, V3 anchor, double s0, const Vec<RoadCut>& cuts) {
@@ -2681,8 +2692,6 @@ static void build_fixtures(MeshBuilder& mb, MeshBuilder& nb, MeshBuilder& fb, co
             for (int q = (int)m_floor((sp.s0 + 8) / bay) + 1; q * bay < sp.s1 - 8; q++) {
                 double s = q * bay;
                 if (s <= s0 || s > s1) continue;
-                // (0.2.22: only the bent is left out there. The walk and its railing were left out with it, so the viaduct had
-                // no railings across its middle, 18.68 mi.)
                 const bool truss = sw > 0 && m_abs(s - sw) < 19.0;                 // the truss spans the water: no bents there
                 Frame f = route_frame(rd, s);
                 double left = route_left(rd, s), under = f.p.y - 2.0;
@@ -2714,11 +2723,14 @@ static void build_fixtures(MeshBuilder& mb, MeshBuilder& nb, MeshBuilder& fb, co
                     }
                 }
                 }
-                // a plank walk outside the outer track each side, with a timber railing (not through a station's platform)
-                bool station = false;
-                if (AREAS) for (int k = 0; k < AREAS->nstations; k++) if (m_abs(AREAS->stations[k].s - s - bay / 2) < 75 && AREAS->stations[k].kind >= STATION_L) station = true;
-                if (!station && !road && s + bay < sp.s1 - 8) {
+                // a plank walk outside the outer track, with a timber railing: on the 'L' only about the subway's inclines
+                // (incline_walk); on the North Shore's own steel north of Howard (the Skokie Valley Route's viaduct over the
+                // North Shore Channel, 18.68 mi) each side as before, though not through a platform nor on a street's viaduct
+                bool ownSteel = s > ROUTE_HOWARD && !road;
+                if (ownSteel && AREAS) for (int k = 0; k < AREAS->nstations; k++) if (m_abs(AREAS->stations[k].s - s - bay / 2) < 75 && AREAS->stations[k].kind >= STATION_L) ownSteel = false;
+                if (s + bay < sp.s1 - 8) {
                     for (int sd = -1; sd <= 1; sd += 2) {
+                        if (!ownSteel && !incline_walk(s, sd)) continue;
                         for (int m = 0; m < 3; m++) {
                             double sa = s + bay * m / 3, sb2 = s + bay * (m + 1) / 3;
                             Frame A = route_frame(rd, sa), B = route_frame(rd, sb2);
@@ -2951,7 +2963,7 @@ static void build_branches(MeshBuilder& mb, MeshBuilder& nb, MeshBuilder& fb, co
     bool gravelB = idx * SECTION_LEN >= ROUTE_HOWARD;
     const Col balG = snowed(gravelB ? rgb(0.68, 0.63, 0.52) : rgb(0.50, 0.48, 0.45), 0.5), balGLo = snowed(gravelB ? rgb(0.58, 0.54, 0.44) : rgb(0.43, 0.41, 0.38), 0.5);
     const Col head = rgb(0.62, 0.63, 0.66), web = rgb(0.33, 0.22, 0.16), lsteel = rgb(0.27, 0.21, 0.17), lgirder = rgb(0.25, 0.20, 0.16);
-    const Col dsteel = rgb(0.20, 0.21, 0.22), dsteelLo = rgb(0.14, 0.15, 0.16), timberc = snowed(rgb(0.36, 0.30, 0.24), 0.4);
+    const Col dsteel = rgb(0.20, 0.21, 0.22), dsteelLo = rgb(0.14, 0.15, 0.16);
     V3 up = {0, 1, 0};
     for (int i = 0; i < NBRANCH_RAILS; i++) {
         const SceneRail& p = BRANCH_RAILS[i];
@@ -3211,9 +3223,7 @@ static void build_branches(MeshBuilder& mb, MeshBuilder& nb, MeshBuilder& fb, co
                     double x = sd * 2.3;
                     strip(x - 0.13, -2.0, x - 0.13, -0.37, lgirder, lgirder); strip(x - 0.13, -0.37, x + 0.13, -0.37, scale(lgirder, 1.3), scale(lgirder, 1.3)); strip(x + 0.13, -0.37, x + 0.13, -2.0, lgirder, lgirder);
                 }
-                // a plank walk beside the track, where no other track runs
-                V3 wk = (Aw + Bw) * 0.5 + ra * 2.9;
-                if (!track_within(wk, 16.0, self, false)) strip(2.45, -0.30, 3.2, -0.30, timberc, timberc);        // (none within a junction)
+                // (no plank walk beside it: the 'L' had none outside its tracks; see incline_walk)
                 continue;
             }
             // ballast, shouldered as on the route; a yard's tracks lie in one bed, track to track
@@ -3652,9 +3662,10 @@ static void build_substations(MeshBuilder& mb, const World& w, int idx, V3 ancho
 
 // ---- retaining walls ----
 // The walls either side of the 'L' embankment: mass concrete, vertical, with a coping at
-// the level of the tracks and a pipe railing above.
+// the level of the tracks and no railing on it: the walls "extend up to track height" (HAER
+// IL-1197-B), and a photograph of 1953 from Loyola's platform shows the coping bare (docs/DATA.md).
 static void retaining_walls(MeshBuilder& mb, const RouteData& rd, V3 anchor, double s0) {
-    const Col conc = {168, 163, 150, 255}, cope = {186, 182, 170, 255}, iron = {52, 56, 56, 255};
+    const Col conc = {168, 163, 150, 255}, cope = {186, 182, 170, 255};
     int half = rd.noffs / 2;
     for (int side = -1; side <= 1; side += 2)
         for (int j = 0; j < (int)(SECTION_LEN / 10); j++) {
@@ -3664,7 +3675,7 @@ static void retaining_walls(MeshBuilder& mb, const RouteData& rd, V3 anchor, dou
             Frame fa = route_frame(rd, a), fb = route_frame(rd, b);
             double la = side > 0 ? FORM_R + WALL_OUT : form_l(rd, a) - WALL_OUT, lb = side > 0 ? FORM_R + WALL_OUT : form_l(rd, b) - WALL_OUT;
             V3 pa = fa.p + fa.r * la - anchor, pb = fb.p + fb.r * lb - anchor;
-            // where a side track leaves across the wall's line the wall stops under its bed: no coping or railing across it
+            // where a side track leaves across the wall's line the wall stops under its bed: no coping across it
             bool crossed = track_within((fa.p + fa.r * la + fb.p + fb.r * lb) * 0.5, 7.0, -1, true, 0.5);
             double ta = fa.p.y - (crossed ? 0.62 : 0.30) - anchor.y, tb = fb.p.y - (crossed ? 0.62 : 0.30) - anchor.y;
             double ga = m_min(route_ground(rd, a, side > 0 ? half : half - 1), route_ground(rd, b, side > 0 ? half : half - 1)) - 2.5 - anchor.y;
@@ -3675,9 +3686,6 @@ static void retaining_walls(MeshBuilder& mb, const RouteData& rd, V3 anchor, dou
             V3 in = (side > 0 ? fa.r : fa.r * -1.0) * -0.5, up = {0, 0.28, 0}, out = (side > 0 ? fa.r : fa.r * -1.0) * 0.07;
             if (side > 0) { mb.quad(b1 + out, a1 + out, a1 + out + up, b1 + out + up, cope); mb.quad(a1 + out + up, a1 + in + up, b1 + in + up, b1 + out + up, cope); }
             else { mb.quad(a1 + out, b1 + out, b1 + out + up, a1 + out + up, cope); mb.quad(a1 + in + up, a1 + out + up, b1 + out + up, b1 + in + up, cope); }
-            V3 r0 = a1 + up + in * 0.5, r1 = b1 + up + in * 0.5;                                // railing: a post each end, two rails
-            post(mb, r0, 1.0, 0.05, iron);
-            wire(mb, r0 + V3{0, 1.0, 0}, r1 + V3{0, 1.0, 0}, 0.03, iron); wire(mb, r0 + V3{0, 0.55, 0}, r1 + V3{0, 0.55, 0}, 0.025, iron);
         }
 }
 

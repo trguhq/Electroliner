@@ -3107,3 +3107,20 @@ its masses beyond (triangles close and far: the Aragon 28,800 and 60, the bank 2
   photograph and the second for the built-up district, so both stood in the scene. They are now left out by name
   (`BUILDINGS_NOT_IN_1950` in tools/build_scene.py). The scene is rebuilt for the new landmarks' grounds, so every tree's
   variant and the parks' trees are shuffled again.
+
+## No railing along the 'L' (not yet published)
+
+- **No railing or walk along the 'L'.** The project owner saw from photographs that the 'L' had no railing and no walk
+  along its tracks where the model drew them, and period photographs bear it out: between stations the four-track
+  North Side structure ends a little past the outer rail with nothing at its edge (looking north from Wellington, 1967:
+  https://www.chicago-l.org/operations/lines/images/NorthMain/ROW%40Wellington01.jpg), and the embankment's walls stop at
+  a bare coping at track height (north from Loyola's platform, 21 June 1953:
+  https://www.chicago-l.org/stations/images/Howard/loyola08.jpg; the walls "extend up to track height", HAER IL-1197-B).
+  Taken out: the pipe railing on the retaining walls' coping (`retaining_walls`), the plank walk and timber railing outside
+  the outer tracks of the 'L''s steel structure (the Loop, the North and South Side 'L'; `build_fixtures`), and the plank
+  walk beside side tracks on steel (`build_branches`). The North Shore's own steel north of Howard (the Skokie Valley
+  Route's viaduct over the North Shore Channel, 18.68 mi) keeps its walk and railing, as before. Kept, because photographs do show
+  one there: the walk and railing outside the west track about the subway's two inclines (south of Armitage, mid-1950s:
+  https://www.chicago-l.org/operations/lines/images/NorthMain/ROW%40Armitage01.jpg; 16th Street, 1968:
+  https://www.chicago-l.org/trains/gallery/images/6000/cta6000s%4016th.jpg); how far it ran is ASSUMED (`incline_walk`).
+  Station platforms keep their railings.
