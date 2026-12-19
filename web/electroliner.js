@@ -4,7 +4,17 @@
 const VQ = '?v=' + (new URL(document.currentScript.src).searchParams.get('v') || Date.now());
 (async function () {
   const canvas = document.getElementById('view');
-  const fail = (msg) => { const e = document.getElementById('err'); e.style.display = 'flex'; e.textContent = msg; };
+  const fail = (msg) => { const l = document.getElementById('loading'); if (l) l.remove(); const e = document.getElementById('err'); e.style.display = 'flex'; e.textContent = msg; };
+  // The loading screen (index.html): its bar fills as the simulator comes down (the file's size is written into the page
+  // when it is built: the server sends it compressed, and the size it gives is then the compressed one), steps on as the
+  // simulator starts and the maps and timetable come, and the screen goes once the first picture is drawn.
+  const loadEl = document.getElementById('loading');
+  const loading = (f, what) => {
+    if (!loadEl || !loadEl.isConnected) return;
+    document.getElementById('loadbar').style.width = (100 * Math.max(0, Math.min(1, f))).toFixed(1) + '%';
+    if (what) document.getElementById('loadwhat').textContent = what;
+  };
+  const painted = () => new Promise((ok) => requestAnimationFrame(() => setTimeout(ok, 0)));        // (so that the screen shows a step before a long one blocks)
   const gl = canvas.getContext('webgl2', { antialias: true, alpha: false });
   if (!gl) return fail('This needs WebGL 2.');
 
@@ -120,11 +130,27 @@ const VQ = '?v=' + (new URL(document.currentScript.src).searchParams.get('v') ||
 
   let wasm;
   try {
-    const bytes = await (await fetch('electroliner.wasm' + VQ)).arrayBuffer();
+    const res = await fetch('electroliner.wasm' + VQ);
+    if (!res.ok) throw new Error('HTTP ' + res.status);
+    const enc = res.headers.get('Content-Encoding'), len = +res.headers.get('Content-Length') || 0;
+    const total = (loadEl && +loadEl.dataset.wasmBytes) || (!enc || enc === 'identity' ? len : 0);
+    let bytes;
+    if (res.body && res.body.getReader) {
+      const reader = res.body.getReader(), parts = []; let got = 0;
+      for (;;) {
+        const { done, value } = await reader.read(); if (done) break;
+        parts.push(value); got += value.length;
+        loading(0.8 * (total ? Math.min(got / total, 1) : 0), 'Downloading the simulator: ' + (got / 1e6).toFixed(1) + (total ? ' of ' + (total / 1e6).toFixed(1) : '') + ' MB');
+      }
+      bytes = new Uint8Array(got); let o = 0; for (const p of parts) { bytes.set(p, o); o += p.length; }
+    } else bytes = await res.arrayBuffer();
+    loading(0.82, 'Starting the simulator…'); await painted();
     wasm = (await WebAssembly.instantiate(bytes, { env })).instance.exports;
   } catch (e) { return fail('Could not load electroliner.wasm: ' + e.message); }
   memory = wasm.memory;
+  loading(0.86, 'Building the landmarks and the line…'); await painted();
   wasm.el_init();
+  loading(0.92, 'Loading the maps and the timetable…');
 
   // ---- the start screen: where from, where to, and when ----
   const $ = (id) => document.getElementById(id);
@@ -135,6 +161,7 @@ const VQ = '?v=' + (new URL(document.currentScript.src).searchParams.get('v') ||
   try { timetable = await (await fetch('timetable.json' + VQ)).json(); } catch (e) { /* free runs only */ }
   const loadImage = (src) => new Promise((ok) => { const im = new Image(); im.onload = () => ok(im); im.onerror = () => ok(null); im.src = src; });
   const imgLine = await loadImage(maps.line.file + VQ), imgRoute = await loadImage(maps.route.file + VQ);
+  loading(0.97, 'Drawing the first view…');
   // The trains there are to drive. Each has its own list of stops, numbered as the simulator numbers them: the
   // Electroliner's are the stations it called at; a train of coaches may be a local, and has the local stations too.
   const TRAINS = [
@@ -927,6 +954,7 @@ const VQ = '?v=' + (new URL(document.currentScript.src).searchParams.get('v') ||
     const w = Math.round(canvas.clientWidth * dpr), h = Math.round(canvas.clientHeight * dpr);
     if (canvas.width !== w || canvas.height !== h) { canvas.width = w; canvas.height = h; }
     wasm.el_frame(menu.open || dlg.open ? 0 : (now - last) / 1000, w, h); last = now;
+    if (loadEl && loadEl.isConnected && !loadEl.classList.contains('done')) { loading(1); loadEl.classList.add('done'); setTimeout(() => loadEl.remove(), 400); }
     if (sound) { views(); const sp = wasm.el_sound() >> 2; sound.update(f32.subarray(sp, sp + 128), menu.open || !!dlg.open || document.hidden); }
     hud();
     requestAnimationFrame(frame);

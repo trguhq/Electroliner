@@ -2636,7 +2636,7 @@ structure numbers (docs/north_research.md, B3); OpenStreetMap power lines (ODbL)
   in Settings is kept in the browser under new names ('electroliner.names', 'electroliner.stopAreas'), and only when it
   is made: 0.2.37-38 wrote 'off' for them at every first visit, chosen or not, and those values are not read.
 
-## Landmarks on their own ground; the stations at Kenosha, Racine and Milwaukee; the gas holders (0.2.40, not yet published)
+## Landmarks on their own ground; the stations at Kenosha, Racine and Milwaukee; the gas holders (0.2.40)
 
 - **Every landmark stands on its own ground.** The skyline set every landmark on the Loop's street level (180.6 m),
   so those on higher ground were buried: of 194, ten wholly and eighteen more than half, among them Kenosha's depot
@@ -2701,3 +2701,15 @@ structure numbers (docs/north_research.md, B3); OpenStreetMap power lines (ODbL)
   train changes ends at the end of a run, and starts again with R.
 - Tools: `build/shot` takes SPOTW (views placed by map coordinates, for places beyond the end of the track) and
   SKYGROUND (each landmark's ground, slope and nearness to the track, and scene buildings running into it).
+
+## A loading screen; stop areas in Milwaukee's streets (0.2.41, not yet published)
+
+- **Loading screen.** From the first paint until the first picture is drawn the page shows the start screen's title over
+  a bar and a line saying what is happening: the simulator coming down (megabytes so far, of 19.9), the simulator
+  starting and building the landmarks and the line, the maps and timetable coming, the first view being drawn. The
+  server sends the simulator compressed, and the size it then gives is the compressed one, so the file's own size is
+  written into the page when it is built (`tools/stamp_wasm_size.py`, from the Makefile: `data-wasm-bytes`).
+- **Stop areas in the streets.** In Milwaukee, where the track lies in the paving (from Harrison Avenue north), the
+  street comes up to the rail heads, and the green strip, drawn at the ties' tops, lay under it unseen: National Avenue,
+  Greenfield Avenue, Mitchell Street, Harrison Street and the terminal had none. There it now lies on the paving
+  (`world_track_paved`).

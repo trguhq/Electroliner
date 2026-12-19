@@ -40,6 +40,7 @@ build/wasm/%.o: %.cpp $(HEADERS)
 
 web/electroliner.wasm: $(WASMOBJ)
 	wasm-ld --no-entry --allow-undefined --export=__heap_base -z stack-size=1048576 --strip-all -o $@ $(WASMOBJ)
+	python3 tools/stamp_wasm_size.py
 
 build/test: tests/test_main.cpp $(NATIVE) $(HEADERS)
 	@mkdir -p build
