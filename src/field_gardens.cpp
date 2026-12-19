@@ -18,12 +18,12 @@
 //    the sunken playground in the middle of the garden with its arched gates and an arcade on its west side. Proportions
 //    from those photographs, the Forum's photograph of the garden (1930) and photographs of 2013-14 (Wikimedia Commons).
 //    docs/DATA.md says what is estimated or assumed.
-// Close to (the landmarks' near model, within 4.5 km): the windows of the street and garden fronts and the courts cut
-// through the walls, glass set back behind reveals with its meeting rail; panes on the walls of the light courts and the
-// passages; bands, copings, panels, doorways and shops; the garden's walks, hedges, lawns, trees and the playground. Far off:
-// the masses, and a strip of glass to each storey of the larger fronts. After dark the flats light one by one as the scene's
-// flats do (an opaque vertex's alpha is its lamp's threshold, gfx.h), the stair halls and the shops early, and a lantern each
-// side of the courts' middle doorways.
+// Close to (the landmarks' near model, within 4.5 km; about 60,000 triangles): the windows of the street fronts and their
+// courts and of the fronts on the garden cut through the walls, glass set back behind reveals with its meeting rail; panes on
+// the walls of the garden courts, the light courts and the passages; bands, copings, panels, doorways and shops; the garden's
+// walks, hedges, lawns, trees and the playground. Far off (about 2,600): the masses, and a strip of glass to each storey of the
+// larger fronts. After dark the flats light one by one as the scene's flats do (an opaque vertex's alpha is its lamp's
+// threshold, gfx.h), the stair halls and the shops early, and a lantern each side of the courts' middle doorways.
 #include "skyline.h"
 
 namespace {
@@ -171,12 +171,12 @@ void window_cut(MeshBuilder& mb, const Wall& w, const Hole& o, Col glass, bool s
         rect(mb, w, o.s0, o.s1, o.y0 + (o.y1 - o.y0) * 0.75 - 0.025, o.y0 + (o.y1 - o.y0) * 0.75 + 0.025, d, SASH);
     }
 }
-// a window on the wall's face (the light courts, the passages' sides, the fifth storey over a corner's roof): the glass and
-// its meeting rail
-void window_flat(MeshBuilder& mb, const Wall& w, const Hole& o, Col glass) {
+// a window on the wall's face: the glass, and (`rail`) the sashes' meeting rail across it (none in the light courts, the
+// passages and over the corners' roofs, seen only from close by or from the air)
+void window_flat(MeshBuilder& mb, const Wall& w, const Hole& o, Col glass, bool rail) {
     const double ym = (o.y0 + o.y1) / 2;
     rect(mb, w, o.s0, o.s1, o.y0, o.y1, 0.03, glass);
-    rect(mb, w, o.s0, o.s1, ym - 0.05, ym + 0.05, 0.045, SASH);
+    if (rail) rect(mb, w, o.s0, o.s1, ym - 0.05, ym + 0.05, 0.045, SASH);
 }
 // a terra cotta coping along the parapet's top: its face and its top, over the wall's thickness
 void cope(MeshBuilder& mb, const Wall& w, double s0, double s1, double y) {
@@ -201,7 +201,7 @@ void arch_band(MeshBuilder& mb, const Wall& w, double sc, double ys, double r0, 
 // face in the corners over the arch, the soffit and the reveals `dep` deep, steps up to the first floor's level in it, the
 // door at its back under a fanlight lit from dusk. (The wall's hole is the rectangle sc - hw .. sc + hw, 0 .. ys + hw.)
 void doorway(MeshBuilder& mb, const Wall& w, double sc, double hw, double ys, double dep) {
-    const int n = 8; double ps[9], py[9];
+    const int n = 6; double ps[9], py[9];
     arch_pts(sc, ys, hw, n, ps, py);
     const double yc = ys + hw;
     for (int i = 0; i < n / 2; i++) tri(mb, w.W(sc - hw, yc, 0), w.W(ps[i], py[i], 0), w.W(ps[i + 1], py[i + 1], 0), BRICK, w.n);
@@ -211,7 +211,7 @@ void doorway(MeshBuilder& mb, const Wall& w, double sc, double hw, double ys, do
              w.t * (sc - (ps[i] + ps[i + 1]) / 2) + UP * -1.0);
     face(mb, w.W(sc - hw, 0, 0), w.W(sc - hw, ys, 0), w.W(sc - hw, ys, -dep), w.W(sc - hw, 0, -dep), scale(BRICK, 0.72), w.t);
     face(mb, w.W(sc + hw, 0, 0), w.W(sc + hw, ys, 0), w.W(sc + hw, ys, -dep), w.W(sc + hw, 0, -dep), scale(BRICK, 0.72), w.t * -1.0);
-    const int ns = 4; const double rise = F1 / ns, run = 0.27;      // brick risers, slate treads
+    const int ns = 3; const double rise = F1 / ns, run = 0.30;      // brick risers, slate treads
     for (int k = 0; k < ns; k++) {
         const double y0 = rise * k, y1 = rise * (k + 1), d0 = -run * k, d1 = k == ns - 1 ? -dep : -run * (k + 1);
         rect(mb, w, sc - hw, sc + hw, y0, y1, d0, BRICK_DK);
@@ -225,7 +225,7 @@ void doorway(MeshBuilder& mb, const Wall& w, double sc, double hw, double ys, do
 // the limestone frame of a court's middle doorway: a twisted cord round the arch, a three-quarter round pilaster each side
 // under an abstracted bird for its capital
 void limestone_frame(MeshBuilder& mb, const Wall& w, double sc, double hw, double ys) {
-    arch_band(mb, w, sc, ys, hw, hw + 0.28, 0.06, LIME, true);
+    arch_band(mb, w, sc, ys, hw, hw + 0.28, 0.06, LIME, true, 8);
     for (int e = -1; e <= 1; e += 2) {
         const double s = sc + e * (hw + 0.15), r = 0.15;
         for (int k = 0; k < 3; k++) {
@@ -239,14 +239,14 @@ void limestone_frame(MeshBuilder& mb, const Wall& w, double sc, double hw, doubl
 }
 // a side doorway's arch of stretchers, the semicircular hood mould over it
 void brick_arch(MeshBuilder& mb, const Wall& w, double sc, double hw, double ys) {
-    arch_band(mb, w, sc, ys, hw, hw + 0.23, 0.015, BRICK_DK, true);
-    arch_band(mb, w, sc, ys, hw + 0.25, hw + 0.36, 0.08, BRICK_LT, false);
+    arch_band(mb, w, sc, ys, hw, hw + 0.23, 0.015, BRICK_DK, true, 6);
+    arch_band(mb, w, sc, ys, hw + 0.25, hw + 0.36, 0.08, BRICK_LT, false, 6);
     for (int e = -1; e <= 1; e += 2) block(mb, w, sc + e * (hw + 0.305) - 0.09, sc + e * (hw + 0.305) + 0.09, ys - 0.22, ys, 0, 0.08, BRICK_LT);
 }
 // a doorway from the garden: brick radiating from the arch out to a square frame, a hood mould over the frame and down its
 // sides (a Tudor arch, the nomination says)
 void radiating_frame(MeshBuilder& mb, const Wall& w, double sc, double hw, double ys) {
-    const double fw = hw + 0.72, ft = ys + hw + 0.55; const int n = 8;
+    const double fw = hw + 0.72, ft = ys + hw + 0.55; const int n = 6;
     for (int i = 0; i < n; i++) {
         double a[2] = {PI * (1 - (double)i / n), PI * (1 - (double)(i + 1) / n)}, ps[2], py[2], qs[2], qy[2];
         for (int j = 0; j < 2; j++) {
@@ -270,7 +270,6 @@ void radiating_frame(MeshBuilder& mb, const Wall& w, double sc, double hw, doubl
 void lantern(MeshBuilder& mb, const Wall& w, double s, double y) {
     block(mb, w, s - 0.03, s + 0.03, y + 0.30, y + 0.36, 0, 0.34, IRON);
     block(mb, w, s - 0.11, s + 0.11, y - 0.14, y + 0.26, 0.23, 0.45, LAMP);
-    block(mb, w, s - 0.14, s + 0.14, y + 0.26, y + 0.32, 0.20, 0.48, IRON);
 }
 
 // ---- shops ----
@@ -322,11 +321,11 @@ void horse_panel(MeshBuilder& mb, const Wall& w, double sc) {
         else cope(mb, w, sc - 1.3, sc + 1.3, y1);
     }
     // the panel's outline, its right half from the pendant's point up to the crown (the left the same turned over)
-    static const double PS[13][2] = {{0, 15.25}, {0.16, 15.55}, {0.28, 15.55}, {0.28, 15.95}, {0.42, 15.95}, {0.42, 16.45}, {0.58, 16.45},
-                                     {0.58, 17.15}, {0.68, 17.15}, {0.68, 17.95}, {0.52, 18.22}, {0.28, 18.38}, {0, 18.45}};
+    static const double PS[9][2] = {{0, 15.25}, {0.22, 15.65}, {0.36, 15.65}, {0.36, 16.35}, {0.58, 16.35}, {0.58, 17.15}, {0.68, 17.15},
+                                    {0.68, 17.95}, {0, 18.45}};
     const double d = 0.10, yc = 17.2;
     for (int e = -1; e <= 1; e += 2)
-        for (int i = 0; i < 12; i++)
+        for (int i = 0; i < 8; i++)
             tri(mb, w.W(sc, yc, d), w.W(sc + e * PS[i][0], PS[i][1], d), w.W(sc + e * PS[i + 1][0], PS[i + 1][1], d), CAST, w.n);
     for (int e = -1; e <= 1; e += 2) face(mb, w.W(sc + e * 0.68, 17.15, 0), w.W(sc + e * 0.68, 17.95, 0), w.W(sc + e * 0.68, 17.95, d), w.W(sc + e * 0.68, 17.15, d), scale(CAST, 0.85), w.t * e);
     // the ring and the horse in it, in relief
@@ -365,21 +364,25 @@ void eagle(MeshBuilder& mb, const Wall& w, double sc) {
 }
 
 // ---- a building's walls ----
-enum { K_STREET, K_GARDEN, K_COURT, K_STEP, K_GSTEP, K_LINK, K_PROJ, K_GPROJ, K_FLANK, K_NOTCH, K_END, K_PORCH, K_GCENTRE, K_BLANK };
+enum { K_STREET, K_GARDEN, K_COURT, K_STEP, K_GSTEP, K_LINK, K_PROJ, K_GPROJ, K_FLANK, K_NOTCH, K_END, K_PORCH, K_GCENTRE, K_GCOURT, K_GLINK, K_SCOURT, K_BLANK };
 enum { O_NONE, O_HORSE, O_EAGLE };
 struct EA { int kind, st, bays, orn; };       // a wall: its kind, storeys (4 or 5), window bays, ornament
 // One wall of a building from its foot to its parapet's top (`upper`: the fifth storey's wall over a four-storey corner's
-// roof): close to, its windows, doors and shops cut through it (on the light courts' and passages' walls the panes lie on the
-// wall), the bands, the coping and the parapet's inner face, its ornament; far off, the wall and a strip of glass to each
-// storey of a larger front. `sedg`: it faces Sedgwick Street (shops on its ground floor).
+// roof): close to, its windows, doors and shops cut through it, the bands, the coping and the parapet's inner face, its
+// ornament; far off, the wall and a strip of glass to each storey of a larger front. `sedg`: it faces Sedgwick Street (shops
+// on its ground floor). The windows are cut through the walls seen from the streets and along the garden (the street fronts
+// and the H buildings' courts on them, the wings' and end buildings' fronts on the garden); in the garden courts, the end
+// buildings' side courts, the light courts and the passages, and over the corners' roofs, their panes lie on the wall (only
+// the doorways cut through it).
 void facade(MeshBuilder& mb, const Wall& w, const EA& ea, bool upper, bool sedg, int seed) {
     const double L = w.len, ytop = ea.st == 5 ? PAR5 : PAR4, yroof = ea.st == 5 ? ROOF5 : ROOF4, ybase = upper ? ROOF4 : FY;
     const int kind = ea.kind;
-    const bool flat = kind == K_FLANK || kind == K_NOTCH || upper;
+    const bool narrow = kind == K_FLANK || kind == K_NOTCH || upper;
+    const bool flat = narrow || kind == K_GCOURT || kind == K_GLINK || kind == K_GPROJ || kind == K_GSTEP || kind == K_PORCH || kind == K_SCOURT;
     const bool shops = sedg && (kind == K_STREET || kind == K_END);
     if (!NEAR) {
         rect(mb, w, 0, L, ybase, ytop, 0, tone(BRICK, seed, 0));
-        const bool big = (kind == K_STREET || kind == K_GARDEN || kind == K_END || kind == K_GCENTRE || kind == K_PROJ || kind == K_GPROJ || kind == K_LINK) && ea.bays >= 2;
+        const bool big = (kind == K_STREET || kind == K_GARDEN || kind == K_END || kind == K_GCENTRE || kind == K_PROJ || kind == K_GPROJ || kind == K_LINK || kind == K_GLINK) && ea.bays >= 2;
         if (!big) return;
         const double a = 0.5 * L / ea.bays - WIN_W / 2, b = L - a;
         for (int k = upper ? 4 : 0; k < ea.st; k++) {
@@ -409,14 +412,17 @@ void facade(MeshBuilder& mb, const Wall& w, const EA& ea, bool upper, bool sedg,
             const double hw = stair ? 0.45 : WIN_W / 2;
             add(s - hw, s + hw, FL(k) + SILL, FL(k) + SILL + WIN_H, stair ? OP_STAIR : OP_WIN, hash2(seed * 131 + k * 17, i * 7 + 3));
         }
-    // the wall, cut where it is cut
-    if (flat) rect(mb, w, 0, L, ybase, ytop, 0, tone(BRICK, seed, 0));
-    else holed(mb, w, 0, L, ybase, ytop, hs, n, BRICK, seed);
+    // the wall, cut where it is cut: on a wall whose panes lie on it, only for its doorway
+    if (flat) {
+        Hole dh[2]; int nd = 0;
+        for (int i = 0; i < n && nd < 2; i++) if (kinds[i] >= OP_MAIN) dh[nd++] = hs[i];
+        if (nd) holed(mb, w, 0, L, ybase, ytop, dh, nd, BRICK, seed); else rect(mb, w, 0, L, ybase, ytop, 0, tone(BRICK, seed, 0));
+    } else holed(mb, w, 0, L, ybase, ytop, hs, n, BRICK, seed);
     for (int i = 0; i < n; i++) {
         const Hole& o = hs[i]; const double sc = (o.s0 + o.s1) / 2, hw = (o.s1 - o.s0) / 2;
         switch (kinds[i]) {
-            case OP_WIN: if (flat) window_flat(mb, w, o, flat_pane(hh[i])); else window_cut(mb, w, o, flat_pane(hh[i]), false); break;
-            case OP_STAIR: window_cut(mb, w, o, stair_pane(hh[i]), true); break;
+            case OP_WIN: if (flat) window_flat(mb, w, o, flat_pane(hh[i]), !narrow); else window_cut(mb, w, o, flat_pane(hh[i]), false); break;
+            case OP_STAIR: if (flat) window_flat(mb, w, o, stair_pane(hh[i]), true); else window_cut(mb, w, o, stair_pane(hh[i]), true); break;
             case OP_SHOP: shopfront(mb, w, o.s0, o.s1, seed * 3 + (int)hh[i]); break;
             case OP_MAIN: doorway(mb, w, sc, hw, o.y1 - hw, 1.6); limestone_frame(mb, w, sc, hw, o.y1 - hw);
                           lantern(mb, w, sc - 1.45, 2.75); lantern(mb, w, sc + 1.45, 2.75); break;
@@ -428,18 +434,19 @@ void facade(MeshBuilder& mb, const Wall& w, const EA& ea, bool upper, bool sedg,
     // the moulded band at the fourth storey's lintels, a row of headers under a course of stretchers standing out further
     if (!upper) {
         const double by[2] = {0.50, 1.05};
-        for (int r = 0; r < 2; r++) {
+        for (int r = 0; r < 2 && kind != K_FLANK && kind != K_NOTCH; r++) {
             double s = -0.03;
             for (int i = 0; i <= n; i++) {
                 double e = L + 0.03, next = L + 0.03;
                 if (i < n) { if (!(kinds[i] >= OP_SHOP && hs[i].y0 < by[r] + 0.08)) continue; e = hs[i].s0; next = hs[i].s1; }
-                if (e > s + 0.05) block(mb, w, s, e, by[r], by[r] + 0.08, 0, 0.03, BRICK_DK);
+                if (e > s + 0.05) rect(mb, w, s, e, by[r], by[r] + 0.08, 0.03, BRICK_DK);
                 s = next;
             }
         }
         if (shops) block(mb, w, -0.05, L + 0.05, SHOPB0, SHOPB1, 0, 0.05, BRICK_LT);
         rect(mb, w, -0.06, L + 0.06, BAND0, 12.70, 0.06, BRICK_DK);
-        block(mb, w, -0.10, L + 0.10, 12.70, BAND1, 0, 0.10, tone(BRICK, seed, 77));
+        rect(mb, w, -0.10, L + 0.10, 12.70, BAND1, 0.10, tone(BRICK, seed, 77));
+        face(mb, w.W(-0.10, 12.70, 0), w.W(L + 0.10, 12.70, 0), w.W(L + 0.10, 12.70, 0.10), w.W(-0.10, 12.70, 0.10), scale(BRICK, 0.62), UP * -1.0);
     }
     // the coping (split about a stepped gable), the parapet's inner face over the roof
     if (ea.orn == O_HORSE && ea.st == 5) { cope(mb, w, 0, mid - 2.2, ytop); cope(mb, w, mid + 2.2, L, ytop); horse_panel(mb, w, mid); }
@@ -478,9 +485,9 @@ const EA HE[44] = {
     {K_LINK, 5, 2, 0}, {K_BLANK, 5, 0, 0}, {K_PROJ, 5, 4, O_EAGLE}, {K_BLANK, 5, 0, 0}, {K_LINK, 5, 2, 0},
     {K_COURT, 5, 1, 0}, {K_STEP, 5, 1, 0}, {K_COURT, 5, 1, 0}, {K_STREET, 5, 4, O_HORSE}, {K_STREET, 4, 2, 0},
     {K_FLANK, 4, 3, 0}, {K_NOTCH, 4, 2, 0}, {K_NOTCH, 5, 1, 0}, {K_NOTCH, 5, 3, 0}, {K_NOTCH, 5, 1, 0},
-    {K_NOTCH, 4, 2, 0}, {K_FLANK, 4, 3, 0}, {K_GARDEN, 4, 2, 0}, {K_GARDEN, 5, 4, 0}, {K_COURT, 5, 1, 0},
-    {K_GSTEP, 5, 1, 0}, {K_COURT, 5, 1, 0}, {K_LINK, 5, 2, 0}, {K_BLANK, 5, 0, 0}, {K_GPROJ, 5, 4, 0},
-    {K_BLANK, 5, 0, 0}, {K_LINK, 5, 2, 0}, {K_COURT, 5, 1, 0}, {K_GSTEP, 5, 1, 0}, {K_COURT, 5, 1, 0},
+    {K_NOTCH, 4, 2, 0}, {K_FLANK, 4, 3, 0}, {K_GARDEN, 4, 2, 0}, {K_GARDEN, 5, 4, 0}, {K_GCOURT, 5, 1, 0},
+    {K_GSTEP, 5, 1, 0}, {K_GCOURT, 5, 1, 0}, {K_GLINK, 5, 2, 0}, {K_BLANK, 5, 0, 0}, {K_GPROJ, 5, 4, 0},
+    {K_BLANK, 5, 0, 0}, {K_GLINK, 5, 2, 0}, {K_GCOURT, 5, 1, 0}, {K_GSTEP, 5, 1, 0}, {K_GCOURT, 5, 1, 0},
     {K_GARDEN, 5, 4, 0}, {K_GARDEN, 4, 2, 0}, {K_FLANK, 4, 3, 0}, {K_NOTCH, 4, 2, 0}, {K_NOTCH, 5, 1, 0},
     {K_NOTCH, 5, 3, 0}, {K_NOTCH, 5, 1, 0}, {K_NOTCH, 4, 2, 0}, {K_FLANK, 4, 3, 0}};
 // the fifth storey's walls over the corners' roofs (d0, w0, d1, w1): they face out over them
@@ -502,14 +509,14 @@ const double EP[40][2] = {
     {30.6, 0}, {40.1, 0}, {40.1, 19.5}, {31.2, 19.5}, {31.2, 16.1}, {27.4, 16.1}, {27.4, 16.9}, {20.7, 16.9}, {20.7, 16.1}, {17.8, 16.1},
     {17.8, 19.5}, {-17.8, 19.5}, {-17.8, 16.1}, {-20.7, 16.1}, {-20.7, 16.9}, {-27.4, 16.9}, {-27.4, 16.1}, {-31.2, 16.1}, {-31.2, 19.5}, {-40.1, 19.5}};
 const EA EE[40] = {
-    {K_STREET, 5, 2, O_HORSE}, {K_COURT, 5, 2, 0}, {K_COURT, 5, 4, 0}, {K_COURT, 5, 2, 0}, {K_STREET, 5, 4, O_HORSE},
+    {K_STREET, 5, 2, O_HORSE}, {K_SCOURT, 5, 2, 0}, {K_SCOURT, 5, 4, 0}, {K_SCOURT, 5, 2, 0}, {K_STREET, 5, 4, O_HORSE},
     {K_COURT, 5, 1, 0}, {K_STEP, 5, 1, 0}, {K_COURT, 5, 1, 0}, {K_LINK, 5, 2, 0}, {K_BLANK, 5, 0, 0},
     {K_PROJ, 5, 4, O_EAGLE}, {K_BLANK, 5, 0, 0}, {K_LINK, 5, 2, 0}, {K_COURT, 5, 1, 0}, {K_STEP, 5, 1, 0},
-    {K_COURT, 5, 1, 0}, {K_STREET, 5, 4, O_HORSE}, {K_COURT, 5, 2, 0}, {K_COURT, 5, 4, 0}, {K_COURT, 5, 2, 0},
-    {K_STREET, 5, 2, O_HORSE}, {K_END, 5, 6, O_HORSE}, {K_GARDEN, 5, 3, 0}, {K_COURT, 5, 1, 0}, {K_COURT, 5, 1, 0},
-    {K_BLANK, 5, 0, 0}, {K_PORCH, 5, 2, 0}, {K_BLANK, 5, 0, 0}, {K_COURT, 5, 1, 0}, {K_COURT, 5, 1, 0},
-    {K_GCENTRE, 5, 10, 0}, {K_COURT, 5, 1, 0}, {K_COURT, 5, 1, 0}, {K_BLANK, 5, 0, 0}, {K_PORCH, 5, 2, 0},
-    {K_BLANK, 5, 0, 0}, {K_COURT, 5, 1, 0}, {K_COURT, 5, 1, 0}, {K_GARDEN, 5, 3, 0}, {K_END, 5, 6, O_HORSE}};
+    {K_COURT, 5, 1, 0}, {K_STREET, 5, 4, O_HORSE}, {K_SCOURT, 5, 2, 0}, {K_SCOURT, 5, 4, 0}, {K_SCOURT, 5, 2, 0},
+    {K_STREET, 5, 2, O_HORSE}, {K_END, 5, 6, O_HORSE}, {K_GARDEN, 5, 3, 0}, {K_GCOURT, 5, 1, 0}, {K_GCOURT, 5, 1, 0},
+    {K_BLANK, 5, 0, 0}, {K_PORCH, 5, 2, 0}, {K_BLANK, 5, 0, 0}, {K_GCOURT, 5, 1, 0}, {K_GCOURT, 5, 1, 0},
+    {K_GCENTRE, 5, 10, 0}, {K_GCOURT, 5, 1, 0}, {K_GCOURT, 5, 1, 0}, {K_BLANK, 5, 0, 0}, {K_PORCH, 5, 2, 0},
+    {K_BLANK, 5, 0, 0}, {K_GCOURT, 5, 1, 0}, {K_GCOURT, 5, 1, 0}, {K_GARDEN, 5, 3, 0}, {K_END, 5, 6, O_HORSE}};
 const double ER[15][4] = {
     {-40.1, 40.1, 11.25, 16.1}, {-17.8, 17.8, 16.1, 19.5}, {31.2, 40.1, 16.1, 19.5}, {-40.1, -31.2, 16.1, 19.5}, {20.7, 27.4, 16.1, 16.9}, {-27.4, -20.7, 16.1, 16.9},
     {30.6, 40.1, 0, 11.25}, {-40.1, -30.6, 0, 11.25}, {7.9, 19.0, 0, 5.7}, {-19.0, -7.9, 0, 5.7}, {10.7, 19.0, 5.7, 11.25}, {-19.0, -10.7, 5.7, 11.25},
@@ -567,7 +574,6 @@ void building(MeshBuilder& mb, int type, int side, double vc, int seed) {
         const double* q = type == 0 ? HB[i] : EB[i];
         const P2 c = to_plan(type, side, vc, q[0], q[1]);
         box(mb, c.u - 1.3, c.u + 1.3, c.v - 1.6, c.v + 1.6, ROOF5 - 0.1, ROOF5 + 2.3, tone(BRICK, seed, 200 + i), TAR);
-        box(mb, c.u - 1.4, c.u + 1.4, c.v - 1.7, c.v + 1.7, ROOF5 + 2.3, ROOF5 + 2.42, TERRA, TERRA);
     }
 }
 

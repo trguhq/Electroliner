@@ -558,89 +558,101 @@
   "rank": 8,
   "name": "Marshall Field Garden Apartments",
   "name_today": "Marshall Field Garden Apartments",
-  "address": "1336-1452 N. Sedgwick St (Sedgwick to Hudson, Evergreen to Blackhawk)",
-  "lat": 41.9079,
-  "lon": -87.6391,
-  "coord_basis": "centre of the two blocks, from OSM ways 210679587, 210684425, 240270181, 210684668 and neighbours",
+  "address": "1336-1452 N. Sedgwick St, 1337-1453 N. Hudson Ave, 400-424 W. Evergreen Ave, 401-425 W. Blackhawk St",
+  "lat": 41.908272,
+  "lon": -87.638784,
+  "coord_basis": "the landmark's point: level ground 27 m east and 45 m north of the middle of the two blocks (41.907860, -87.639096, from the OSM outlines of ways 210679566, 210679587, 210679588, 210684425, 210684500, 210684570, 210684668 and 240270181), clear of the hollow the map's ground has over the sunken playground in the middle; src/field_gardens.cpp draws the block about its middle",
   "year": 1929,
   "demolished": null,
   "height_ft_cited": null,
   "height_m": 17.0,
-  "top_m": 17.0,
+  "top_m": 18.5,
   "floors": 5,
   "storeys": 5,
   "plan": {
-   "ew_m": 95,
-   "ns_m": 300,
-   "shape": "two city blocks; ten buildings around a long interior garden court",
-   "note": "NR nomination: ten red-brick buildings, eight H-shaped four- and five-storey walk-ups facing Sedgwick and Hudson and two five-storey double-H end buildings on Blackhawk and Evergreen (sourced). Overall extent from OSM."
+   "ew_m": 80.7,
+   "ns_m": 285.4,
+   "shape": "two city blocks; ten buildings round a garden 800 ft long",
+   "note": "The architect's general plan (Architectural Forum, September 1930): eight H-shaped buildings, 180 x 102 ft, four on Sedgwick and four on Hudson, and an end building the width of the block on Blackhawk and on Evergreen (64 x 262 ft); its key gives each H building's four corners four storeys (roof gardens), the rest five. 263 x 938 ft overall (the nomination). Sizes from the OSM outlines, which agree with the plan but for two light courts filled and one passage closed today."
   },
-  "description": "The largest moderate-income housing scheme of its day (Andrew J. Thomas with Graham, Anderson, Probst & White): continuous ranges of red brick with limestone and cast-concrete trim, flat parapeted roofs, the H-plans giving a rhythm of projecting pavilions and recessed courts along Sedgwick Street. It is one block west of the 'L' immediately south of Sedgwick station and reads as a long five-storey wall.",
+  "description": "Model housing of moderate rent built 1928-29 by the Marshall Field Estate (628 flats): Andrew J. Thomas, architect, with Graham, Anderson, Probst & White consulting. Ten five-storey walk-ups of red tapestry brick round a long garden with a sunken playground in the middle, their roofs flat behind brick parapets with terra cotta copings, cast-stone panels with a horse in a ring standing up over the outer walls and an eagle over each entrance court; twenty shops along Sedgwick Street. The Town and Garden Apartments from 1942. A block west of the 'L' south of Sedgwick station: from the train a long five-storey wall along Sedgwick, and its north end square to the line where the 'L' turns west to the station.",
   "tiers": [
    {
     "from_m": 0,
-    "to_m": 17,
-    "ew_m": 16,
-    "ns_m": 300,
-    "offset_east_m": 38,
-    "offset_south_m": 0,
+    "to_m": 17.0,
+    "ew_m": 37.1,
+    "ns_m": 236.7,
+    "offset_east_m": -1.2,
+    "offset_south_m": 45.0,
     "shape": "box",
-    "note": "range along Sedgwick (four H-shaped buildings, simplified to a bar)"
+    "note": "the four H buildings on Sedgwick Street (the plan turned 1.49 degrees with the street grid: the box a little wider)"
    },
    {
     "from_m": 0,
-    "to_m": 17,
-    "ew_m": 16,
-    "ns_m": 300,
-    "offset_east_m": -38,
-    "offset_south_m": 0,
+    "to_m": 17.0,
+    "ew_m": 37.1,
+    "ns_m": 236.7,
+    "offset_east_m": -50.4,
+    "offset_south_m": 46.3,
     "shape": "box",
-    "note": "range along Hudson"
+    "note": "the four H buildings on Hudson Avenue"
    },
    {
     "from_m": 0,
-    "to_m": 17,
-    "ew_m": 60,
-    "ns_m": 16,
-    "offset_east_m": 0,
-    "offset_south_m": -142,
+    "to_m": 17.0,
+    "ew_m": 80.7,
+    "ns_m": 21.6,
+    "offset_east_m": -29.3,
+    "offset_south_m": -87.2,
     "shape": "box",
-    "note": "north end building on Blackhawk"
+    "note": "the north end building, on Blackhawk Street"
    },
    {
     "from_m": 0,
-    "to_m": 17,
-    "ew_m": 60,
-    "ns_m": 16,
-    "offset_east_m": 0,
-    "offset_south_m": 142,
+    "to_m": 17.0,
+    "ew_m": 80.7,
+    "ns_m": 21.6,
+    "offset_east_m": -22.4,
+    "offset_south_m": 178.6,
     "shape": "box",
-    "note": "south end building on Evergreen"
+    "note": "the south end building, on Evergreen Avenue"
    }
   ],
   "colours": {
    "walls": [
     0.52,
-    0.27,
-    0.2
+    0.35,
+    0.27
    ],
    "crown": [
-    0.75,
-    0.72,
-    0.66
+    0.76,
+    0.71,
+    0.62
    ],
-   "note": "Red brick, pale limestone/concrete bands."
+   "note": "Red tapestry brick (red, brown and buff), terra cotta copings and sand-coloured cast stone, from the nomination and photographs of 2013-14."
   },
-  "lit_at_night": "Domestic window lights.",
+  "lit_at_night": "Domestic window lights; the shops and stair halls early, lanterns at the courts' doorways.",
   "distance_from_track_m": 155,
   "side": "west",
   "route_chainage_m": 5340,
   "sources": [
-   "https://archive.org/download/NationalRegisterNominationsForChicago/MarshallFieldGardenAptsNrNom_djvu.txt"
+   "https://archive.org/download/NationalRegisterNominationsForChicago/MarshallFieldGardenAptsNrNom_djvu.txt",
+   "https://usmodernist.org/AF/AF-1930-09-1.pdf",
+   "https://commons.wikimedia.org/wiki/Category:Marshall_Field_Garden_Apartments",
+   "https://www.openstreetmap.org/way/210684668"
   ],
   "confidence": 4,
   "height_ft_cited_m": null,
-  "notes": ""
+  "notes": "Standing. Modelled as it stood in June 1950 from the architect's plans and a photograph of the garden in The Architectural Forum (September 1930), the National Register nomination (1991) and its photographs, photographs of 2013-14 and the 1938-39 air photograph. No fence round it until the late 1960s.",
+  "model": {
+   "kind": "field_gardens",
+   "plan_m": [
+    80.7,
+    285.4
+   ],
+   "grid_deg": 1.49,
+   "note": "src/field_gardens.cpp: the general plan and the typical and end buildings' plans (Architectural Forum, September 1930), the National Register nomination (1991) and its photographs, photographs of 2013-14 (Wikimedia Commons), the OSM outlines; the frame along the street grid, 1.49 degrees off the axes"
+  }
  },
  {
   "rank": 9,
