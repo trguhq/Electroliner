@@ -505,7 +505,7 @@ namespace {
 // the east end under a fly loft. (u east, v south; metres from the plan's centre)
 const double GW = -25.2, GE = 25.2, GN = -24.6, GS = 24.6;        // the front, the back, the north wall, the south wall
 const double GF = -14.2, GT = 14.9, GV = -2.2;                    // the lobby block's back (the auditorium's west wall); the stage's front; the frontispiece's north end
-const double G_WING = 13.3, G_LOBBY = 22.0, G_AUD = 24.5, G_BAND = 18.6, G_EAVE = 23.8, G_RIDGE = 31.0, G_FLY = 29.4, G_HIP = 9.0;
+const double G_WING = 13.3, G_LOBBY = 22.0, G_AUD = 24.5, G_BAND = 18.6, G_EAVE = 23.8, G_RIDGE = 34.0, G_FLY = 29.4, G_HIP = 5.0;       // (the roof shows high over the wall from Devon Avenue, its ridge long: 1950 and 1957)
 const double G_SH = 22.3, G_TOP = 26.4;                           // the frontispiece's shoulders and its crest (the finial to 28 m)
 const double GM0 = 4.3, GM1 = 7.3, GM_OUT = 4.4;                  // the marquee of 1940
 const Col G_TC = K(0.87, 0.83, 0.72), G_TCD = K(0.76, 0.72, 0.62), G_BRICK = K(0.45, 0.28, 0.22), G_BUFF = K(0.82, 0.76, 0.63),
@@ -931,7 +931,7 @@ void g_body(MeshBuilder& mb) {
         for (int e = -1; e <= 1; e += 2) face(mb, P(GF, e * vi, G_EAVE), P(GE, e * vi, G_EAVE), P(GE, e * GS, G_EAVE), P(GF, e * GS, G_EAVE), TAR, UP);     // the gutters behind the parapets
         face(mb, P(GT, -vi, G_EAVE), P(GE - 0.45, -vi, G_EAVE), P(GE - 0.45, vi, G_EAVE), P(GT, vi, G_EAVE), TAR, UP);
         face(mb, P(GF, -vi, G_EAVE), P(GF + 0.45, -vi, G_EAVE), P(GF + 0.45, vi, G_EAVE), P(GF, vi, G_EAVE), TAR, UP);
-        if (CLOSE) for (int i = 0; i < 3; i++) { const double u = GF + G_HIP + 1.5 + i * 4.3; box(mb, u - 0.6, u + 0.6, -0.6, 0.6, G_RIDGE - 0.4, G_RIDGE + 0.9, K(0.42, 0.42, 0.40), K(0.36, 0.36, 0.34)); }    // ventilators on the ridge
+        if (CLOSE) for (int i = 0; i < 3; i++) { const double u = GF + 0.45 + G_HIP + 3.0 + i * 6.3; box(mb, u - 0.6, u + 0.6, -0.6, 0.6, G_RIDGE - 0.4, G_RIDGE + 0.9, K(0.42, 0.42, 0.40), K(0.36, 0.36, 0.34)); }    // ventilators on the ridge
     }
     // the fly loft over the stage: plain brick with recessed panels under a cream coping
     {

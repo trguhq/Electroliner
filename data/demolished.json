@@ -1833,13 +1833,13 @@
   "year_demolished": 1990,
   "height_ft_cited": 92,
   "height_m": 28.0,
-  "top_m": 34.7,
+  "top_m": 36.3,
   "floors": 3,
   "plan": {
    "ew_m": 50.4,
    "ns_m": 49.2,
    "shape": "along Sheridan Road (west) the frontispiece at the south corner and the three-storey north wing of shops and offices; behind them the lobby block, the auditorium and at the east end the stage under its fly loft, the 'L' close behind",
-   "note": "Sourced: opened 1926, Levy & Klein (Edward E. Eichenbaum), 3,448 seats, demolished 1989-90, 6427-41 N. Sheridan (Wikipedia, Cinema Treasures); 92 ft high, the first marquee 93 ft wide, reduced in 1940 to a smaller trapezoidal one, the first vertical sign nearly 130 ft and removed (legendsofamerica); the proscenium 60 ft, the stage 32 ft deep (Cinema Treasures). The plan [estimated] from the 1938-39 air photograph and the lot's lines Granada Center keeps (its south wall and east wall): 50.4 m from the building line back to the lot's east line, 49.2 m north to south, laid on the street grid 1.6 degrees off the frame's axes; the frontispiece 26.8 m wide, the north wing 22.4 m, the lobby block 11 m deep, the auditorium 29.1 m, the stage 10.3 m. Heights [estimated] from the photographs: the auditorium's walls 24.5 m and its ridge 28.6 m, the lobby block 22 m, the north wing 13.3 m, the fly loft 29.4 m, the water tank's top 36.3 m, the vertical sign 8.7 to 34.7 m; the frontispiece's finial at 28 m (the 92 ft)."
+   "note": "Sourced: opened 1926, Levy & Klein (Edward E. Eichenbaum), 3,448 seats, demolished 1989-90, 6427-41 N. Sheridan (Wikipedia, Cinema Treasures); 92 ft high, the first marquee 93 ft wide, reduced in 1940 to a smaller trapezoidal one, the first vertical sign nearly 130 ft and removed (legendsofamerica); the proscenium 60 ft, the stage 32 ft deep (Cinema Treasures). The plan [estimated] from the 1938-39 air photograph and the lot's lines Granada Center keeps (its south wall and east wall): 50.4 m from the building line back to the lot's east line, 49.2 m north to south, laid on the street grid 1.6 degrees off the frame's axes; the frontispiece 26.8 m wide, the north wing 22.4 m, the lobby block 11 m deep, the auditorium 29.1 m, the stage 10.3 m. Heights [estimated] from the photographs: the auditorium's walls 24.5 m and its hipped roof's ridge 34 m (the roof shows high over the wall from Devon Avenue in the photographs of about 1950 and January 1957), the lobby block 22 m, the north wing 13.3 m, the fly loft 29.4 m, the water tank's top 36.3 m, the vertical sign 8.7 to 34.7 m; the frontispiece's finial at 28 m (the 92 ft)."
   },
   "description": "Levy & Klein's movie palace of 1926 (Edward E. Eichenbaum designing) for the Marks Brothers, Balaban & Katz's from 1934, 3,448 seats. On Sheridan Road the frontispiece of cream terra cotta in the Spanish Baroque: the great arched window with a stained-glass rose over the marquee, in a broad archivolt between twisted columns, an arched window either side between twisted columns, pinnacles along its shoulders and over the middle a crest pierced by three arches; the marquee of 1940 (a trapezoid, GRANADA in lights between two boards, the Balaban & Katz plaque on top) and the vertical sign of the 1940s and 1950s, GRANADA a letter to a maroon box edged in red neon, at the frontispiece's north corner; north of it the three-storey wing of shops and offices in cream terra cotta, the driveway under its north bay. Behind, the auditorium's red-brown brick walls between cream pilaster strips under a cream band of large lozenges, its gabled roof, the fly loft over the stage at the east end and the water tank on its trestle, GRANADA THEATRE on it; the North Side 'L' passes close behind the stage. Demolished 1989-90; Granada Center (1991) stands on the lot.",
   "tiers": [
@@ -1871,7 +1871,7 @@
     "offset_east_m": 0.35,
     "offset_south_m": 0.0,
     "shape": "box",
-    "note": "the auditorium, to its walls' coping (its ridge 28.6 m) [estimated]"
+    "note": "the auditorium, to its walls' coping (its hipped roof's ridge 34 m) [estimated]"
    },
    {
     "from_m": 0,

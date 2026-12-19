@@ -3469,3 +3469,112 @@ Kenilworth: 2.7 km beyond the CTA's end of the line (`tools/build_line.py`, "nor
   A photograph of the hall in 1949 is in the library's collection, for a model later.
 - **Ends** short of Kenilworth, where the line left its right of way to run round the C&NW's station grounds along Richmond
   Road ("Kenilworth—Fifteen (15) miles per hour on the streets"): the next stretch.
+
+## The Granada and Uptown Theatres (not yet published)
+
+Two movie palaces near the line, until now stacks of boxes, are modelled as they stood in June 1950 by `src/theatres.cpp`
+(`MODEL_GRANADA`, `MODEL_UPTOWN_THEATRE`), each drawn whole within the near skyline's 4.5 km and as its masses beyond
+(triangles close and far: the Granada 11,742 and 204, the Uptown 7,728 and 159). Both records now stand at their plans'
+centres, with `"model"` blocks (the street grid 1.6 and 0.8 degrees off the frame's axes).
+
+- **The Granada Theatre** (1926; Levy & Klein, Edward E. Eichenbaum designing, for the Marks Brothers; Balaban & Katz's from
+  1934; demolished 1989-90), 6427-41 N. Sheridan Road, on the east side a little north of Devon Avenue, the North Side 'L'
+  close behind its stage. Sources: Wikipedia ("a 3,400-seat movie palace located at 6427-41 North Sheridan Road"; Granada
+  Center, 1991, on the lot); Cinema Treasures, theatre 362 (3,448 seats, 1,833 on the floor and 1,615 in the balcony; "the
+  proscenium was 60 feet wide and the stage 32 feet deep"; a commenter's "cream-colored terra cotta facade"; photographs of
+  1929, about 1943 (captioned 1938, but its marquee shows films of 1943), about 1947, the 1940s, about 1950, 1953 from the
+  'L', 1956, January 1957 in colour, 1960, the back from the 'L', and the Historic American Buildings Survey's of the late
+  1980s); Legends of America ("The three-story structure was 92 feet tall", "a 93-foot-wide rectangular marquee facing West
+  on Sheridan Road", "In 1940, the marquee was reduced to a smaller trapezoidal marquee", "The original vertical 'Granada'
+  sign, which rose nearly 130 feet, was also removed", "The stage was 32 feet deep and 98 feet wide"); the 1938-39 air
+  photograph (ISGS) for the plan; aerial photographs of 1966 (CTA) and the 1970s (Loyola University Archives) for the roof.
+  - *The plan:* the theatre on the air photograph between the building line on Sheridan Road and the lot's east line by the
+    'L', its south and east walls where Granada Center's stand (OpenStreetMap ways 210395470, 1287446032): 50.4 m east and
+    west, 49.2 m north and south. Along Sheridan Road the frontispiece at the south corner, over the open corner lot toward
+    Devon (a filling station in the 1940s), and north of it the three-storey wing of shops and offices; behind them the
+    lobby block, the auditorium and at the east end the stage under its fly loft.
+  - *The frontispiece:* cream terra cotta in the Spanish Baroque, its finial at 28 m (the 92 ft): the great arched window over
+    the marquee with a stained-glass rose at its springing, in a broad archivolt of bosses and panels between twisted columns
+    on pedestals under pinnacles; an arched window either side between twisted columns, a terra-cotta balconette under it and
+    a shell over it; panels of ornament up the outer piers; a frieze, dentils and the cornice along the shoulders with six
+    pinnacles; over the middle the crest, a baroque gable pierced by three round-headed arches, the middle one larger, with
+    pinnacles and shells on its shoulders and the finial on top. The doors and the box office under the marquee, poster
+    cases either side.
+  - *The marquee of 1940* (the photographs of 1956 and 1960): a trapezoid, GRANADA in lights on a dark panel between two
+    attraction boards on its face, boards on its slanting ends, the Balaban & Katz plaque on top, bulbs round every face and
+    under its soffit.
+  - *The vertical sign* of the photographs of the 1940s and 1950s (the first, of 1926, with MARKS BROS over it and a crown, was
+    gone by about 1943): GRANADA a letter to a box, white letters on maroon (the colour photograph of January 1957), each box
+    edged in neon, one over another on a steel spine at the frontispiece's north corner, a little frame on top, braced back
+    over the frontispiece to the lobby block's roof.
+  - *The north wing:* six bays of paired windows between pilasters over shops with awnings, a cornice and a parapet with urns,
+    in cream terra cotta; the driveway to the back under its north bay ("North driveway entrance under the Granada building",
+    Cinema Treasures).
+  - *The auditorium and the stage:* red-brown brick between cream pilaster strips over a cream base, a cream band at the top
+    with a large lozenge in each bay (the photographs of 1929, about 1950, January 1957 and 1960), a coping; urns along the
+    north wall's coping (1929); exits and fire escapes; lamps on the south wall's strips (1960). The lobby block's south face
+    over the corner lot in cream brick with a band of smaller lozenges. A hipped roof over the auditorium, its ridge running
+    east and west; the fly loft over the stage; the water tank on its trestle, GRANADA THEATRE on it (about 1950, 1953, 1957).
+  - *After dark* the marquee's bulbs, boards and name, the sign's letters and its boxes' neon edges, the lamps along the south
+    wall and the shops light at dusk; the grand lobby glows through the great window and the rose shows its colours; the
+    offices light one by one.
+  - ESTIMATED: the plan and its parts (the frontispiece 26.8 m wide, the north wing 22.4 m, the lobby block 11 m deep, the
+    auditorium 29.1 m, the stage 10.3 m); every height but the 92 ft (the auditorium's walls 24.5 m, the lobby block 22 m, the
+    north wing 13.3 m, the fly loft 29.4 m, the roof's ridge 34 m: about as high over the wall from Devon Avenue as the band at
+    its top, in the photographs of about 1950 and 1957); the windows' sizes; the marquee (its face 17.6 m long, 4.4 m out,
+    4.3 to 7.3 m); the sign (boxes 2.4 by 0.9 by 3.15 m, 8.7 to 32.9 m, its frame to 34.7 m); the water tank (2.3 m radius, its
+    top at 36.3 m) and its place over the stage's south end. ASSUMED: the marquee's texts (AIR COOLED, TWO FEATURES, BALABAN
+    AND KATZ, STAGE AND SCREEN); the neon's colour on the sign's boxes (red); the rose's colours; the north and east walls'
+    openings and fire escapes; the shops' signs and awnings; the lamps on the south wall in 1950 (seen in 1960).
+- **The Uptown Theatre** (1925, Rapp & Rapp for Balaban & Katz), 4814-16 N. Broadway, Lawrence Avenue and Magnolia Avenue,
+  170 m west of the track at Lawrence. Sources: the National Register nomination of 1986 (archive.org): "The main, Broadway,
+  facade rises one hundred and four feet to an arched and pinnacled top"; the marquee then there "spans the facade's entire
+  sixty foot width and angles in at the sides to form a large trapezoid" (of the 1950s); "The grande window set above the
+  marquee is guarded by an arcade of four columns having decorated shafts rising to a pierced entablature three-fifths of the
+  way up the arch"; the Grande Lobby block "travels west one hundred and seven feet where it intersects the Lawrence Avenue
+  Exit Lobby wing", which "extends one hundred and eighty-three feet south"; on Lawrence "The east thirty feet of this face
+  rises sixty-seven feet", with the radio studio's "two floors of paned windows set in a decorative terra cotta arch" and a
+  second marquee, and "The west one hundred forty and one-half feet of this face (the stage back-wall) rises ninety-seven
+  feet to the parapet wall. The first eleven feet are of a smooth rustication done in terra cotta ... crowned by a row of
+  light bulbs set in a single terra cotta band"; Magnolia's front "carries the rustication, brick diaper pattern, and terra
+  cotta banding and cornice around"; "The entire building is clad in buff brick and terra cotta, except for the north faces
+  which are of common brick". Historic Theatres, "Vertical theatre signs" (1997): "simple cut-out letters are all that ever
+  graced the main facade" (no blade sign); three marquees and two roof signs; neon for the bulbs in the "early '50s". Cinema
+  Treasures, theatre 69: photographs of 1925, 1942 from the north and from the south, October 1951 (under the marquee), 1957,
+  February 1957 and March 1958 (from the 'L'). OpenStreetMap ways 210382282 and 210382283 for the plan.
+  - *The Broadway front:* cream terra cotta, two towers a little proud of the middle with a window over another and a diamond
+    lattice on their faces, each ending in an open lantern under a pyramid and a finial; between them the great window in a
+    broad archivolt, its arcade of four twisted columns to the pierced entablature, bars radiating in its head; over the
+    middle the crest curving up to an open arch (the belfry), lattice, pinnacles and a finial. The doors either side of the
+    box office.
+  - *The marquee of 1925,* still there in 1951 (the photograph of October 1951 shows its ornate soffit and bulbs): boards on its
+    face and slanting ends, bulbs all round and under it, and over its middle the crest with UPTOWN in lights under a round
+    medallion.
+  - *The vertical UPTOWN:* cut-out letters lit by bulbs, one under another on a steel frame at the front's north corner, reading
+    from the north and from the south (1925, 1942, 1957), braced back over the tower to the roof.
+  - *The roof sign,* UPTOWN THEATRE in letters lit by bulbs on a steel frame on the Grande Lobby's roof, facing south (1925,
+    1942).
+  - *The rest:* the Grande Lobby block, its south side over the shops on Broadway a lattice of cream terra cotta (1925); the
+    stage's back wall and the exit lobby's front on Lawrence, the auditorium's and the stage's walls on Magnolia (the
+    rustication and its row of bulbs on Lawrence, buff brick in a diaper, the bands and the cornice; the dressing rooms'
+    windows, the exits, fire escapes and the cast-iron canopy over the Grand Foyer's exits on Magnolia); the north faces in
+    common brick with two stair towers; flat roofs with vents, the stage's smoke vents and the Grande Lobby's skylight.
+  - *After dark* the marquee's bulbs and boards, its crest, the vertical letters, the roof sign and the row of bulbs on Lawrence
+    light at dusk, the Grande Lobby glows through the great window, the offices one by one.
+  - ESTIMATED: the auditorium's walls (27.5 m), the Grande Lobby block (23.5 m), the towers (27.4 m) and the crest (to 31.7 m,
+    the 104 ft), the stage's depth (15.6 m), the stair towers (10 m); the marquee (its face 11.6 m long, 5 m out, 4.3 to 7.2 m,
+    its crest to 9.4 m); the vertical letters (2.85 m high, their frame 10.4 to 33.2 m and 3 m out); the roof sign (26 m long,
+    its letters 3.7 and 2.9 m high, its frame to 32.6 m). ASSUMED: the roof sign's letters still up in June 1950 (seen in
+    1942; its frame stood empty by 1958); the marquee's texts (BALABAN AND KATZ UPTOWN, TWO BIG FEATURES, AN ACRE OF SEATS on
+    its ends); the Lawrence marquee's form and text; the openings in the north faces and on Magnolia; the roofs' vents and
+    skylight.
+- **The records and the scene.** The Granada's record moves to its plan's centre (41.999222, -87.660153; it was 41.99947,
+  -87.66017, at the lot's north end) and the Uptown's to its (41.969401, -87.660403; it was 41.9696, -87.6606), their ground
+  tiers now their plans' parts; their name boards move with them (the Granada's to the water tank's top, 36.3 m; the
+  Uptown's to its vertical letters' frame, 33.2 m). The Granada's stage tier leaves out its north-east corner under the 'L', so
+  that the record is not moved off the tracks. The scene is to be built again for what the new tiers clear and give back:
+  Granada Center (OpenStreetMap ways 210395470 and 1287446032) stays cleared; at the Uptown the shops at 4812 N. Broadway
+  (210382274, built 1913), the four-storey building at 4818-22 N. Broadway (210382284, built 1907; Benson & Rixon's in 1942,
+  Weissman's in 1957) and the house at 4823 N. Magnolia (210382288, built 1898) come back (the assessor's years): the old
+  tiers' boxes, which did not follow the theatre's plan, had cleared them. The Uptown's main ground tier stops 0.3 m short of
+  its east wall and the Grande Lobby's 0.6 m short of its north wall, where those buildings share its walls.
