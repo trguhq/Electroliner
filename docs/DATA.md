@@ -2717,7 +2717,7 @@ structure numbers (docs/north_research.md, B3); OpenStreetMap power lines (ODbL)
   Greenfield Avenue, Mitchell Street, Harrison Street and the terminal had none. There it now lies on the paving
   (`world_track_paved`).
 
-## Water towers; a switch for the standard HUD (not yet published)
+## Water towers; a switch for the standard HUD (0.2.42)
 
 - **Which towers.** The towns' towers that stood in June 1950 within sight of the line, as far as research could
   establish them (`data/water_towers.json`, a new landmark file; shape `watertower`, `src/watertower.cpp`):
@@ -2795,7 +2795,7 @@ structure numbers (docs/north_research.md, B3); OpenStreetMap power lines (ODbL)
   speed, the power or brake and the lines under it; the controls, the phone's pad and the help stay. It is on unless
   switched off, and kept in the browser once chosen.
 
-## Seven churches modelled; the churches' bells, and their music in December; 3D sound; the help's keys as buttons; full screen (not yet published)
+## Seven churches modelled; the churches' bells, and their music in December; 3D sound; the help's keys as buttons; full screen (0.2.42)
 
 - **The seven landmark churches nearest the line** (St. Stanislaus, St. Vincent de Paul, St. Stephen Lutheran, St. Ita's,
   St. Ignatius, the Basilica of St. Josaphat, and St. Michael's in Old Town) are modelled in full by `src/church.cpp`
