@@ -546,12 +546,13 @@ const VQ = '?v=' + (new URL(document.currentScript.src).searchParams.get('v') ||
     flush(); return out.join('');
   };
   let aboutLoaded = false;
+  const verLine = () => version ? '<p class="ver">Version ' + version + '</p>' : '';      // from version.txt, so it follows each release
   const openAbout = () => {
     showDlg('about');
     if (aboutLoaded) return;
     const body = $('about').querySelector('.body'); body.innerHTML = '<p>Loading…</p>';
     fetch('about.md' + VQ).then((r) => { if (!r.ok) throw new Error(r.status); return r.text(); })
-      .then((t) => { body.innerHTML = md(t); aboutLoaded = true; }).catch(() => { body.innerHTML = '<p>about.md could not be loaded.</p>'; });
+      .then((t) => { body.innerHTML = md(t) + verLine(); aboutLoaded = true; }).catch(() => { body.innerHTML = '<p>about.md could not be loaded.</p>' + verLine(); });
   };
   const SOURCES = [
     ['Why we take it that a building stood there', [

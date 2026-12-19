@@ -2702,7 +2702,7 @@ structure numbers (docs/north_research.md, B3); OpenStreetMap power lines (ODbL)
 - Tools: `build/shot` takes SPOTW (views placed by map coordinates, for places beyond the end of the track) and
   SKYGROUND (each landmark's ground, slope and nearness to the track, and scene buildings running into it).
 
-## A loading screen; stop areas in Milwaukee's streets (0.2.41, not yet published)
+## A loading screen; stop areas in Milwaukee's streets (0.2.41)
 
 - **Loading screen.** From the first paint until the first picture is drawn the page shows the start screen's title over
   a bar and a line saying what is happening: the simulator coming down (megabytes so far, of 19.9), the simulator
@@ -2711,6 +2711,7 @@ structure numbers (docs/north_research.md, B3); OpenStreetMap power lines (ODbL)
   gives is then the compressed one, while the browser hands the page only the unpacked bytes as they come. So the
   file's own size is written into the page when it is built (`tools/stamp_wasm_size.py`, from the Makefile:
   `data-wasm-bytes`); the bar goes by it, and what has come over the wire is scaled from the bytes unpacked.
+- **The version on the About page**, at its foot: read from `version.txt`, so it follows each release.
 - **Stop areas in the streets.** In Milwaukee, where the track lies in the paving (from Harrison Avenue north), the
   street comes up to the rail heads, and the green strip, drawn at the ties' tops, lay under it unseen: National Avenue,
   Greenfield Avenue, Mitchell Street, Harrison Street and the terminal had none. There it now lies on the paving
