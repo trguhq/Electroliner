@@ -3469,3 +3469,73 @@ Kenilworth: 2.7 km beyond the CTA's end of the line (`tools/build_line.py`, "nor
   A photograph of the hall in 1949 is in the library's collection, for a model later.
 - **Ends** short of Kenilworth, where the line left its right of way to run round the C&NW's station grounds along Richmond
   Road ("Kenilworth—Fifteen (15) miles per hour on the streets"): the next stretch.
+
+## The Edgewater Beach Hotel and Nash Motors' Kenosha plant (not yet published)
+
+Work in progress: the research below is gathered; `src/edgewater_nash.cpp` is still the stub, and neither record has its
+`"model"` yet.
+
+- **The Edgewater Beach Hotel** (Marshall & Fox; the main building opened 3 June 1916, the tower building, "Unit No. 2",
+  9 February 1924; closed 21 December 1967, demolished 1969-71), 5300 block of Sheridan Road. Sources:
+  - The main floor plan printed for Lambda Chi Alpha's 22nd General Assembly, held at the hotel on 3-6 September 1950
+    (Edgewater Historical Society, `EBH-floorplan.pdf`; the assembly's date from lambdachi.org): the 1916 building a
+    forked cross of four wings at 45 degrees with chamfered ends, the Main Lobby at the crossing, the Marine Dining Room
+    (octagonal, with its Marine Dining Porch) in the angle facing the lake, the main entrance and auto drive on Sheridan
+    Road, the Esplanade, gardens, tennis courts, putting course and children's playground to the north; the Passaggio
+    south from the lobby between the East and West Lounges to the tower building; the Beach Walk's marble dance floor
+    along the shore with its band shell at the south end; the Ball Room at the tower building's east end, Berwyn Avenue
+    along its south side.
+  - "Unit No. 2" typical floor plans, 3rd-8th, 9th-11th and 12th-16th floors (EHS, `EBH-floorplan1-2000.pdf`; room sizes
+    in feet give the scale, about 4.8 px to the foot): the slab about 49 ft deep with a centre bay 70 ft wide standing
+    11 ft out on both faces; forked ends of two diagonal wings each; 377 ft tip to tip ("about 380 feet long and will
+    average sixty feet in width", Chicago Tribune, 25 March 1923, on chicagology.com); floors 9-16 only over the middle
+    202 ft, the ends stopping at the 8th floor. The 1965 ground and lobby floor plans (EHS, `EBH-plan.pdf`): the shops
+    along Sheridan Road, the garage under the garden between the buildings.
+  - Tribune, 25 March 1923 (chicagology): "about 177 feet distant" from the first building; "the same materials, stucco
+    on tile, with red roof and tower"; the tower "lighted with a much more elaborate colored flood lighting system than
+    is the cupola on the present hotel"; ten stores on the Sheridan Road frontage. Tribune, 17 October 1915: nine
+    storeys proposed; Clio and other sources: eight storeys built, 400 rooms.
+  - Photographs: about 1924 from Sheridan Road and Berwyn (chicagology, mislabelled 1915), 1928 from the lake, an aerial
+    of the early 1950s looking south with the Lake Shore Drive fill begun (chicagology), the Cook County air photograph of
+    1938-39 (ISGS, the footprint and position); postcards: an aerial of the 1920s (EHS), colour cards of about 1930-45
+    (the grounds and tennis courts; the Beach Walk; a night view with the tower's crown and the cupola floodlit red and
+    yellow: Amon Carter Museum P1976.48.720 and .721, American Colortype).
+  - Colour: the sources say "sunrise yellow" for the hotel and "sunset pink" for the Edgewater Beach Apartments of 1928
+    (a separate record); the colour postcards show a warm peach. The task's "pale pink" matches the apartments, not the
+    hotel. To be settled: ESTIMATED a pale warm apricot-yellow stucco, cream trim, red tile.
+  - Lake Shore Drive's extension past the hotel was built on fill from 1951 (Wikipedia: 1951-54): in June 1950 the
+    hotel still had its wide beach (made by the 1933 fill to Foster Avenue).
+  - Placed (ESTIMATED, the street grid's frame, 1.2 degrees off the route's): the record's point is at the garden between
+    the buildings; the cross's centre about 1.5 m west and 69.5 m north of it; the tower building's south face on
+    Berwyn Avenue (OpenStreetMap: Berwyn east of Sheridan Road 46 m south of the point; Sheridan Road's centre line 55 m
+    west). Heights ESTIMATED: ground storey 4.3 m, main storey to 9.3 m, floors of 3.05 m; the cross and the tower
+    building's ends 27.6 m to the roof, the tower building 52 m (16th floor), its centre 61 m (19th floor) and its crown
+    about 70 m. ASSUMED: the wing-end pavilions and stair towers one storey higher under hipped tile roofs (photographs);
+    the tennis courts' places; no rooftop sign (the painted lettering on one wing's roof in the 1950s aerial is
+    illegible and is left out).
+- **Nash Motors' main plant, Kenosha** (Thomas B. Jeffery Co. from 1902; Nash Motors from 1916; Nash-Kelvinator from
+  1937). Sources:
+  - The 1956 vertical air photograph (Kenosha County, 21 August 1956, frame 2R-18, 1:20,000, UW-Madison Robinson Map
+    Library via the State Cartographer's WHAIFinder) and that of 12 August 1937 (frame 25-2328): georeferenced by hand on
+    52nd and 60th Streets, 30th Avenue and the track (about 0.26 m and 0.85 m a pixel; relief displacement up to 0.5 m
+    a metre of height); the USGS 1:24,000 Kenosha sheet of 1958 (polyconic, NAD27; its railway symbol lies about 10 m
+    east of the route's track, which was read off the same sheet).
+  - Photographs in the Kenosha History Center's collection (UW-Madison Libraries Digital Collections, "Kenosha's Lost
+    Industries"): May 1952 construction views of Building 44 (west of the tracks, part of the $5 million body plant
+    expansion announced in 1950) and Building 45 (Service and Export, north of 52nd Street), naming the existing
+    Building 20 (Assembly), Building 30-35 (Auto Store and Loading) and Building 40 (Painting) at 52nd Street and the
+    North Shore's tracks; obliques of about 1952-55 looking west and north-west; a view down the double track under a
+    covered bridge lettered "Nash" in script (ca. 1930-54); the North Shore Line's own illustration of the plant
+    (1920s). allpar.com (search extract): the engine test cells of 1942 at 30th Avenue and 52nd Street, on the site of
+    the old Nash baseball diamond; a wartime government plant (230,800 sq ft) bought by Nash in 1946.
+  - June 1950, as worked out: east of the tracks the sawtooth assembly building (Building 20) from 52nd Street to about
+    56th, its north end a block of five storeys at 52nd Street, the wider south-east block to 60th Street cut by the
+    C&NW's Kenosha-Rockford line, the power house by the tracks at the south end (six stacks), the office at 25th Avenue
+    and 57th Street; west of the tracks the test cells (1942) at the north-west corner, a large shed on 52nd Street
+    (ASSUMED before 1950), the hall of Building 30-35 (its roof lettered KENOSHA as an air marker in 1937), the long
+    wartime building on 30th Avenue, the ranges along 60th Street, the water tower with the Nash name, two tanks, and an
+    open yard where Building 44 went up in 1952. Not in June 1950: Buildings 44 and 45 (1952) and the second bridge to
+    Building 44. ESTIMATED: every height (sawtooth eaves 7.5 m and ridges 11 m, the five-storey block 22 m, the stacks
+    44 m, the water tank's bottom 33 m), the positions to about 5-10 m, the corridor between the walls (west 26 m and
+    east 26 m from our track). ASSUMED: the bridge with its "Nash" script there in 1950; the KENOSHA air marker still on
+    the roof; two tanks on the five-storey block (in the 1920s illustration).
