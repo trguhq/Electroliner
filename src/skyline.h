@@ -100,13 +100,17 @@ void church_model(MeshBuilder& mb, const SkyTier& t, const SkyChurchModel& s, V3
 // A landmark modelled in its own right (a tier of shape "model"; "model" in its record): which one, and the east axis of the
 // street grid it is laid out on (x east, z south). Uptown's at Broadway and Lawrence (src/uptown.cpp): the Aragon Ballroom, the
 // Uptown National Bank building, the Riviera Theatre with its shops and flats
-enum { MODEL_ARAGON, MODEL_BANK, MODEL_RIVIERA };
+// The landmarks seen from the Evanston line (src/evanston.cpp): Dyche Stadium, the Baha'i House of Worship, the Calvary Cemetery
+// gate and the boarded Calvary station house across Chicago Avenue from it, and downtown Evanston's Hotel Orrington
+enum { MODEL_ARAGON, MODEL_BANK, MODEL_RIVIERA, MODEL_DYCHE, MODEL_BAHAI, MODEL_CALVARY_GATE, MODEL_CALVARY_STATION, MODEL_ORRINGTON };
 struct SkyModel { int building, kind; float ex, ez; };
 extern const SkyModel SKYLINE_MODEL[];
 extern const int NSKYLINE_MODEL;
 const SkyModel* skyline_model(int building);                 // null if it is not modelled so
 // src/uptown.cpp: c the plan's centre on its ground; foot how far its footings go down
 void uptown_model(MeshBuilder& mb, const SkyTier& t, const SkyModel& m, V3 c, bool close, double foot);
+// src/evanston.cpp: the same for the Evanston line's landmarks (MODEL_DYCHE and after)
+void evanston_model(MeshBuilder& mb, const SkyTier& t, const SkyModel& m, V3 c, bool close, double foot);
 // A building of the Loyola University campus or of Mundelein College beside it modelled in full (a tier of shape "campus"; src/loyola.cpp,
 // from its record's "campus" particulars): which of them it is, how its plan is turned (the angle in degrees from the map's east to
 // its own, x east and z south), the colours of its walls, its trim and its roofs. Madonna della Strada Chapel is a church (CH_DECO).

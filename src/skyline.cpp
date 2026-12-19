@@ -50,7 +50,9 @@ Mesh skyline_build(V3 anchor, bool close, int building, double sink, V3 toTrack,
             continue;
         }
         if (t.shape == TIER_MODEL && skyline_model(t.building)) {
-            uptown_model(mb, t, *skyline_model(t.building), V3{t.x, anchor.y, t.z} - anchor, close, t.y0 < 0.5 && (close || sink > 0.5) ? m_max(close ? 3.0 : 0.0, sink + 0.5) : 0);
+            const SkyModel& md = *skyline_model(t.building); const double ft = t.y0 < 0.5 && (close || sink > 0.5) ? m_max(close ? 3.0 : 0.0, sink + 0.5) : 0;
+            if (md.kind >= MODEL_DYCHE) evanston_model(mb, t, md, V3{t.x, anchor.y, t.z} - anchor, close, ft);
+            else uptown_model(mb, t, md, V3{t.x, anchor.y, t.z} - anchor, close, ft);
             continue;
         }
         if (t.shape == TIER_CHURCH && skyline_church_model(t.building)) {
