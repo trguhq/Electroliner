@@ -3,7 +3,7 @@
 // data/skyline.json).
 #pragma once
 #include "gfx.h"
-enum { TIER_BOX, TIER_OCTAGON, TIER_CYLINDER, TIER_PYRAMID, TIER_SPIRE, TIER_DOME, TIER_BALLPARK, TIER_DEPOT, TIER_TERMINAL, TIER_GASHOLDER, TIER_WATERTOWER, TIER_CHURCH };     // ballpark: Wrigley Field, src/wrigley.cpp; depot: a North Shore Line station building, src/depot.cpp; terminal: its Milwaukee head house, the same; gasholder: src/gasholder.cpp
+enum { TIER_BOX, TIER_OCTAGON, TIER_CYLINDER, TIER_PYRAMID, TIER_SPIRE, TIER_DOME, TIER_BALLPARK, TIER_DEPOT, TIER_TERMINAL, TIER_GASHOLDER, TIER_WATERTOWER, TIER_CHURCH, TIER_MODEL };     // ballpark: Wrigley Field, src/wrigley.cpp; depot: a North Shore Line station building, src/depot.cpp; terminal: its Milwaukee head house, the same; gasholder: src/gasholder.cpp; model: a landmark modelled in its own right (src/uptown.cpp)
 struct SkyTier {
     float x, z;             // centre: metres east and south of the route's origin
     float y0, y1;           // above the ground
@@ -94,6 +94,16 @@ const SkyChurchModel* skyline_church_model(int building);    // null if it is no
 // src/church.cpp: c the body's centre on its ground; foot how far its footings go down; `in` (close to only): the inside, seen
 // through the windows (stained glass, drawn blended); without it the glass is opaque, and after dark lit from within
 void church_model(MeshBuilder& mb, const SkyTier& t, const SkyChurchModel& s, V3 c, bool close, double foot, MeshBuilder* in = nullptr);
+// A landmark modelled in its own right (a tier of shape "model"; "model" in its record): which one, and the east axis of the
+// street grid it is laid out on (x east, z south). Uptown's at Broadway and Lawrence (src/uptown.cpp): the Aragon Ballroom, the
+// Uptown National Bank building, the Riviera Theatre with its shops and flats
+enum { MODEL_ARAGON, MODEL_BANK, MODEL_RIVIERA };
+struct SkyModel { int building, kind; float ex, ez; };
+extern const SkyModel SKYLINE_MODEL[];
+extern const int NSKYLINE_MODEL;
+const SkyModel* skyline_model(int building);                 // null if it is not modelled so
+// src/uptown.cpp: c the plan's centre on its ground; foot how far its footings go down
+void uptown_model(MeshBuilder& mb, const SkyTier& t, const SkyModel& m, V3 c, bool close, double foot);
 extern const SkyWater SKYLINE_WATER[];
 extern const int NSKYLINE_WATER;
 const SkyWater* skyline_water(int building);                 // null if it is not a water tower
