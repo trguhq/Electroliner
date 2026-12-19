@@ -104,7 +104,9 @@ void church_model(MeshBuilder& mb, const SkyTier& t, const SkyChurchModel& s, V3
 // gate and the boarded Calvary station house across Chicago Avenue from it, and downtown Evanston's Hotel Orrington
 enum { MODEL_ARAGON, MODEL_BANK, MODEL_RIVIERA, MODEL_DYCHE, MODEL_BAHAI, MODEL_CALVARY_GATE, MODEL_CALVARY_STATION, MODEL_ORRINGTON,
        MODEL_MART, MODEL_AUDITORIUM, MODEL_PITTSFIELD, MODEL_CARBIDE, MODEL_GRANADA, MODEL_UPTOWN_THEATRE, MODEL_EDGEWATER, MODEL_NASH,
-       MODEL_OSCAR_MAYER, MODEL_FIELD_GARDENS, MODEL_BRYN_MAWR, MODEL_BELLE_SHORE };
+       MODEL_OSCAR_MAYER, MODEL_FIELD_GARDENS, MODEL_BRYN_MAWR, MODEL_BELLE_SHORE,
+       MODEL_WRIGLEY, MODEL_JEWELERS, MODEL_TRIBUNE, MODEL_PALMOLIVE, MODEL_BOARD_OF_TRADE, MODEL_CHICAGO_TEMPLE,
+       MODEL_LASALLE_WACKER, MODEL_STRAUS };
 struct SkyModel { int building, kind; float ex, ez; };
 extern const SkyModel SKYLINE_MODEL[];
 extern const int NSKYLINE_MODEL;
@@ -126,6 +128,14 @@ void oscar_mayer_model(MeshBuilder& mb, const SkyTier& t, const SkyModel& m, V3 
 void field_gardens_model(MeshBuilder& mb, const SkyTier& t, const SkyModel& m, V3 c, bool close, double foot);
 // src/bryn_mawr.cpp: the Bryn Mawr and Belle Shore Apartment Hotels
 void bryn_mawr_model(MeshBuilder& mb, const SkyTier& t, const SkyModel& m, V3 c, bool close, double foot);
+// src/river_towers.cpp: the Wrigley Building and the Jewelers (Pure Oil) Building, by the river
+void river_towers_model(MeshBuilder& mb, const SkyTier& t, const SkyModel& m, V3 c, bool close, double foot);
+// src/michigan_towers.cpp: the Tribune Tower and the Palmolive Building with the Lindbergh Beacon, on North Michigan Avenue
+void michigan_towers_model(MeshBuilder& mb, const SkyTier& t, const SkyModel& m, V3 c, bool close, double foot);
+// src/lasalle_towers.cpp: the Board of Trade, the Chicago Temple and the LaSalle-Wacker Building, in the Loop
+void lasalle_towers_model(MeshBuilder& mb, const SkyTier& t, const SkyModel& m, V3 c, bool close, double foot);
+// src/straus.cpp: the Straus Building (the Continental Companies Building in 1950) with its beehive, on South Michigan Avenue
+void straus_model(MeshBuilder& mb, const SkyTier& t, const SkyModel& m, V3 c, bool close, double foot);
 // A building of the Loyola University campus or of Mundelein College beside it modelled in full (a tier of shape "campus"; src/loyola.cpp,
 // from its record's "campus" particulars): which of them it is, how its plan is turned (the angle in degrees from the map's east to
 // its own, x east and z south), the colours of its walls, its trim and its roofs. Madonna della Strada Chapel is a church (CH_DECO).

@@ -11,7 +11,9 @@ data = landmarks.load(ROOT)
 coslat = math.cos(math.radians(meta['lat0']))
 SHAPES = {'box': 0, 'octagon': 1, 'cylinder': 2, 'pyramid': 3, 'spire': 4, 'dome': 5, 'ballpark': 6, 'depot': 7, 'terminal': 8, 'gasholder': 9, 'watertower': 10, 'church': 11, 'model': 12, 'campus': 13}      # ballpark: Wrigley Field, a model of its own (src/wrigley.cpp); depot: a North Shore Line station building (src/depot.cpp); model: a landmark modelled in its own right ("model" in its record, src/uptown.cpp)
 MODEL_KIND = {'aragon': 0, 'bank': 1, 'riviera': 2, 'dyche': 3, 'bahai': 4, 'calvary_gate': 5, 'calvary_station': 6, 'orrington': 7,
-              'mart': 8, 'auditorium': 9, 'pittsfield': 10, 'carbide': 11, 'granada': 12, 'uptown_theatre': 13, 'edgewater': 14, 'nash': 15, 'oscar_mayer': 16, 'field_gardens': 17, 'bryn_mawr': 18, 'belle_shore': 19}      # (MODEL_* in src/skyline.h; from dyche on, src/evanston.cpp)
+              'mart': 8, 'auditorium': 9, 'pittsfield': 10, 'carbide': 11, 'granada': 12, 'uptown_theatre': 13, 'edgewater': 14, 'nash': 15, 'oscar_mayer': 16, 'field_gardens': 17, 'bryn_mawr': 18, 'belle_shore': 19,
+              'wrigley': 20, 'jewelers': 21, 'tribune': 22, 'palmolive': 23, 'board_of_trade': 24, 'chicago_temple': 25,
+              'lasalle_wacker': 26, 'straus': 27}      # (MODEL_* in src/skyline.h; from dyche on, src/evanston.cpp)
 def col(c): return [max(0, min(255, int(round(float(v) * 255)))) for v in c[:3]]
 # Researched positions are good to ten metres or so, and several of these buildings stood hard
 # against the 'L'. None may stand on the tracks: one that overlaps them is moved straight away
@@ -158,8 +160,8 @@ with open(os.path.join(ROOT, 'src/gen/skyline.cpp'), 'w') as f:
         cl = b.get('colours', {}); wl = col(cl.get('walls', [0.7, 0.68, 0.62])); tr = col(cl.get('trim', cl.get('crown', cl.get('walls', [0.8, 0.78, 0.72])))); rf = col(cl.get('roof', [0.3, 0.3, 0.3]))
         cps.append('  {%d, %d, %.2ff, {%d, %d, %d}, {%d, %d, %d}, {%d, %d, %d}},  // %s\n' % (bi, CAMPUS_STYLE[cp['style']], float(cp['rot_deg']), wl[0], wl[1], wl[2], tr[0], tr[1], tr[2], rf[0], rf[1], rf[2], b['name'][:50]))
     f.write('extern const SkyCampus SKYLINE_CAMPUS[] = {\n' + ''.join(cps) + ('' if cps else '  {-1, 0, 0, {0, 0, 0}, {0, 0, 0}, {0, 0, 0}},\n') + '};\nextern const int NSKYLINE_CAMPUS = %d;\n' % len(cps))
-    # the landmark churches, for their bells (src/sound.cpp, web/music.js): where the bells hang (six tenths of the way up
-    # the tallest part), how big the church is, 0-31 from its height (the bigger, the deeper its bells), and whether it is
+    # the landmark churches, for their bells (src/sound.cpp, web/music.js): where the bells hang (the record's or the church
+    # model's belfry_m, or six tenths of the way up the tallest part), how big the church is, 0-31 from its height (the bigger, the deeper its bells), and whether it is
     # Catholic (and rings the Angelus): all of them but those of the Protestant churches named here
     CHURCH = re.compile(r'(?i)church|cathedral|basilica|chapel|seminary')
     PROTESTANT = re.compile(r'(?i)lutheran|presbyterian|methodist|episcopal|baptist|congregational|moody|unitarian|evangelical')
@@ -168,7 +170,8 @@ with open(os.path.join(ROOT, 'src/gen/skyline.cpp'), 'w') as f:
         if not CHURCH.search(b.get('name', '')): continue
         if b['name'] in CHMODEL and CHMODEL[b['name']].get('bells') is False: continue      # (a tower that stood empty)
         top = max(float(t['to_m']) for t in b['tiers'])
-        bel = float(CHMODEL[b['name']]['belfry_m']) if b['name'] in CHMODEL and CHMODEL[b['name']].get('belfry_m') else top * 0.6
+        bel = (float(CHMODEL[b['name']]['belfry_m']) if b['name'] in CHMODEL and CHMODEL[b['name']].get('belfry_m')
+               else float(b['belfry_m']) if b.get('belfry_m') else top * 0.6)      # (a landmark modelled in its own right says where its bells hang)
         cath = 0 if PROTESTANT.search(b['name']) else 1
         chs.append('  {%d, %.1ff, %d, %d},  // %s\n' % (bi, bel, max(0, min(31, int(round((top - 15) / 3)))), cath, b['name'][:60].replace('*/', '')))
     f.write('extern const SkyChurch SKYLINE_CHURCH[] = {\n' + ''.join(chs) + ('' if chs else '  {-1, 0, 0, 0},\n') + '};\nextern const int NSKYLINE_CHURCH = %d;\n' % len(chs))

@@ -4,225 +4,245 @@
   "name": "Chicago Board of Trade Building",
   "name_today": "Chicago Board of Trade Building",
   "address": "141 W. Jackson Blvd (foot of LaSalle St)",
-  "lat": 41.87762,
-  "lon": -87.6323,
+  "lat": 41.87779,
+  "lon": -87.6322818,
   "year": 1930,
   "height_ft_cited": 605,
   "height_m": 175.0,
   "top_m": 184.4,
   "floors": 44,
   "plan": {
-   "ew_m": 53.0,
-   "ns_m": 73.2,
-   "shape": "rectangle; above the 9-storey base a U open to the north (two wings projecting toward Jackson, tower over the rear/south half)",
-   "note": "Lot about 174 ft on Jackson x 240 ft deep: recalled from Randall, not re-verified online [estimated]. lat/lon = centre of the 1930 footprint (the 1980 annex to the south did not exist)."
+   "ew_m": 52.5,
+   "ns_m": 57.2,
+   "shape": "a base of nine storeys over the lot; on its front corners two wings rising 13 storeys more, the deep setback between them over the base; the tower of 36 storeys over the base behind the wings, its rear face on the rear wall, 38.4 m wide and 23.6 m deep, set in at the 37th, 40th and 43rd floors; a hipped roof with a short ridge carrying the pedestal and Ceres",
+   "note": "174 ft on Jackson Boulevard (Wikipedia: a site 174 by 240 ft); OpenStreetMap's outline of the 1930 building (the north part of way 28951633, whose south and east parts are the annexes of 1980 and 1997) 52.5 x 57.2 m. The wings, the setback and the tower from OpenStreetMap's building parts (ways 685519267, 685519270, 1425860168) and the orthophotograph [estimated]. Storeys [estimated]: the base's top 37.6 m, the wings 81.8, their inner blocks 88.6, the tower's setbacks 129.4, 139.6 and 149.8, its parapet 162.4, the ridge 171.0, Ceres 175.0 to 184.4 (605 ft, sourced)."
   },
   "tiers": [
    {
     "from_m": 0,
-    "to_m": 40,
-    "ew_m": 53,
-    "ns_m": 73,
+    "to_m": 37.6,
+    "ew_m": 52.5,
+    "ns_m": 57.2,
     "offset_east_m": 0,
     "offset_south_m": 0,
     "shape": "box",
-    "note": "9-storey base incl. 5-storey-high trading room on the Jackson front; 9 storeys sourced (NR nomination), height [estimated]"
+    "note": "the base: nine storeys (sourced) over the lot, the trading room's tall windows on the front [estimated height]"
    },
    {
-    "from_m": 40,
-    "to_m": 88,
-    "ew_m": 15,
-    "ns_m": 36,
-    "offset_east_m": -19,
-    "offset_south_m": -18.5,
+    "from_m": 37.6,
+    "to_m": 81.8,
+    "ew_m": 19.0,
+    "ns_m": 33.6,
+    "offset_east_m": -16.7,
+    "offset_south_m": -11.8,
     "shape": "box",
-    "note": "west front wing, rises 13 storeys above base (sourced NR nomination); plan [estimated]"
+    "note": "the west wing: 13 storeys over the base (sourced) [estimated plan]"
    },
    {
-    "from_m": 40,
-    "to_m": 88,
-    "ew_m": 15,
-    "ns_m": 36,
-    "offset_east_m": 19,
-    "offset_south_m": -18.5,
+    "from_m": 37.6,
+    "to_m": 81.8,
+    "ew_m": 19.0,
+    "ns_m": 33.6,
+    "offset_east_m": 16.7,
+    "offset_south_m": -11.8,
     "shape": "box",
-    "note": "east front wing, mirror of west [estimated]"
+    "note": "the east wing"
    },
    {
-    "from_m": 40,
-    "to_m": 52,
-    "ew_m": 23,
-    "ns_m": 10,
+    "from_m": 37.6,
+    "to_m": 129.4,
+    "ew_m": 38.4,
+    "ns_m": 23.6,
     "offset_east_m": 0,
-    "offset_south_m": -22,
+    "offset_south_m": 16.8,
     "shape": "box",
-    "note": "recessed centre of north front between the wings, carries the 13 ft (4 m) clock facing LaSalle St at its top [estimated]"
+    "note": "the tower to the 37th floor, behind the wings, its rear face on the rear wall [estimated]"
    },
    {
-    "from_m": 40,
-    "to_m": 88,
-    "ew_m": 53,
-    "ns_m": 37,
+    "from_m": 129.4,
+    "to_m": 149.8,
+    "ew_m": 36.6,
+    "ns_m": 17.0,
     "offset_east_m": 0,
-    "offset_south_m": 18,
+    "offset_south_m": 16.8,
     "shape": "box",
-    "note": "rear block under the tower [estimated]"
+    "note": "the tower's upper stages, set in at the 37th and 40th floors [estimated]"
    },
    {
-    "from_m": 88,
-    "to_m": 132,
-    "ew_m": 40,
-    "ns_m": 32,
+    "from_m": 149.8,
+    "to_m": 162.4,
+    "ew_m": 35.4,
+    "ns_m": 13.8,
     "offset_east_m": 0,
-    "offset_south_m": 17,
+    "offset_south_m": 16.8,
     "shape": "box",
-    "note": "tower shaft (tower is 36 storeys above the base, sourced); plan [estimated]"
+    "note": "the top stage, the hooded figures at its corners (sourced)"
    },
    {
-    "from_m": 132,
-    "to_m": 158,
-    "ew_m": 30,
-    "ns_m": 26,
+    "from_m": 162.4,
+    "to_m": 171.0,
+    "ew_m": 34.8,
+    "ns_m": 13.2,
     "offset_east_m": 0,
-    "offset_south_m": 17,
-    "shape": "box",
-    "note": "upper tower after shoulder setbacks [estimated]"
-   },
-   {
-    "from_m": 158,
-    "to_m": 175,
-    "ew_m": 30,
-    "ns_m": 26,
-    "offset_east_m": 0,
-    "offset_south_m": 17,
+    "offset_south_m": 16.8,
     "shape": "pyramid",
-    "note": "pyramidal roof; apex = 605 ft minus 31 ft statue (sourced heights), base [estimated]"
+    "note": "the hipped roof of copper (sourced), its ridge short"
    },
    {
-    "from_m": 175,
+    "from_m": 171.0,
     "to_m": 184.4,
-    "ew_m": 2.5,
-    "ns_m": 2.5,
+    "ew_m": 2.4,
+    "ns_m": 2.4,
     "offset_east_m": 0,
-    "offset_south_m": 17,
+    "offset_south_m": 16.8,
     "shape": "spire",
-    "note": "aluminium statue of Ceres, 31 ft / 9.4 m (sourced)"
+    "note": "the pedestal and Ceres (John Storrs, aluminium, 31 ft, sourced)"
    }
   ],
   "colours": {
    "walls": [
-    0.66,
-    0.64,
-    0.59
+    0.6,
+    0.585,
+    0.54
    ],
    "crown": [
-    0.52,
-    0.55,
-    0.55
+    0.25,
+    0.285,
+    0.265
    ],
-   "note": "Grey Indiana limestone. Pyramid roof colour uncertain (grey metal assumed; could be modelled slightly green-grey). Ceres statue bright aluminium [0.80,0.80,0.80]."
+   "note": "Red granite on the ground storey, gray Indiana (Bedford) limestone over it, dark terra cotta in many spandrels (the landmark report), darkened for the Loop's soot of 1950; the roof's copper weathered [shade assumed]; Ceres aluminium."
   },
-  "lit_at_night": "Setbacks upward-floodlit from opening in 1930 (sourced: Wikipedia, Palmolive NR nomination). Dimmed during WWII; state in 1950 not verified - probably floodlit again, with Ceres lit.",
+  "lit_at_night": "The setbacks floodlit upward and Ceres lit, by the skyline's rule (floodlit if the research says it ever was): the setbacks lit upward from 1930 (Wikipedia: 'At night, the setbacks are upwardly lit by floodlights'), their use in 1950 not verified (dimmed in the war) [ASSUMED]. The clock's dial lit [ASSUMED: it was lit again in the 2010s after some forty years dark]. The windows one by one.",
   "sources": [
    "https://en.wikipedia.org/wiki/Chicago_Board_of_Trade_Building",
-   "https://en.wikipedia.org/wiki/List_of_tallest_buildings_in_Chicago",
-   "https://archive.org/download/NationalRegisterNominationsForChicago/ChicagoBoardOfTradeNrNom_djvu.txt",
-   "https://chicagology.com/skyscrapers/skyscrapers003/"
+   "https://archive.org/download/NationalRegisterNominationsForChicago/ChicagoBoardOfTradeNrNom_djvu.txt (the National Register's nomination, 1977)",
+   "https://archive.org/details/CityOfChicagoLandmarkDesignationReports (ChicagoBoardOfTrade: the Commission on Chicago Landmarks' report, 2004)",
+   "https://chicagology.com/skyscrapers/skyscrapers003/ (Chicago Tribune 14 March 1929, 4 May 1930; the model and the photograph down LaSalle Street of 1930; the Bross Browne map of 1928)",
+   "https://commons.wikimedia.org/wiki/Category:Chicago_Board_of_Trade_Building (postcards of about 1930-45; photographs of 2008-2016)",
+   "https://www.openstreetmap.org/way/28951633 (and its building parts, ways 685519267, 685519270, 1425860168)",
+   "Esri World Imagery (the orthophotograph of the roofs)"
   ],
   "confidence": 4,
-  "height_ft_cited_m": 184.4
+  "height_ft_cited_m": 184.4,
+  "coord_basis": "the middle of the 1930 building's part of OpenStreetMap's outline (way 28951633; its south-east corner from way 685519269), 52.5 m on Jackson Boulevard by 57.2 m, the street grid turned 0.84 degrees from the frame's east",
+  "notes": "Standing. Modelled in full (src/lasalle_towers.cpp); the wings', the setback's and the tower's plan estimated from OpenStreetMap's building parts and the orthophotograph, the heights from photographs. The annexes of 1980 (south) and 1997 (east) did not exist.",
+  "model": {
+   "kind": "board_of_trade",
+   "plan_m": [
+    52.5,
+    57.2
+   ],
+   "grid_deg": 0.84,
+   "note": "src/lasalle_towers.cpp: the National Register's nomination (1977), the landmark report (2004), photographs of 1930 to 2016, OpenStreetMap's outline and parts, the orthophotograph"
+  }
  },
  {
   "rank": 2,
   "name": "Chicago Temple Building (First Methodist Episcopal Church)",
   "name_today": "Chicago Temple Building",
   "address": "77 W. Washington St (SE corner Clark & Washington)",
-  "lat": 41.88284,
-  "lon": -87.63061,
+  "lat": 41.8828592,
+  "lon": -87.6306146,
   "year": 1924,
   "height_ft_cited": 568,
-  "height_m": 79.0,
+  "height_m": 80.0,
   "top_m": 173.1,
-  "floors": 23,
+  "floors": 21,
   "plan": {
-   "ew_m": 24.4,
-   "ns_m": 55.0,
-   "shape": "rectangle (narrow front on Washington, long side on Clark)",
-   "note": "About 80 ft on Washington x 181 ft on Clark, recalled from Randall [estimated; orientation not verified]. height_m is the main office block; the Gothic tower and spire carry it to 568 ft (a 1924 source gives the cross as 556 ft above the sidewalk)."
+   "ew_m": 25.3,
+   "ns_m": 56.0,
+   "shape": "a 21-storey office block on the whole lot, its north front on Washington Street, its long west front on Clark Street, the east and south walls on the lot lines; on its north end the tower, an octagonal lantern and the spire",
+   "note": "OpenStreetMap's outline (way 137060374) 25.3 x 56.0 m (83 by 184 ft). The spire's centre 12 m behind the Washington Street front (the orthophotograph). Heights [estimated] but the cross's: the main roof 80.0 m, the tower's square stages to 97.0 and 113.0, the lantern to 131.0, the spire to 170.6, the cross to 173.1 (568 ft, sourced)."
   },
   "tiers": [
    {
     "from_m": 0,
-    "to_m": 79,
-    "ew_m": 24.4,
-    "ns_m": 55,
+    "to_m": 80.0,
+    "ew_m": 25.3,
+    "ns_m": 56.0,
     "offset_east_m": 0,
     "offset_south_m": 0,
     "shape": "box",
-    "note": "21-22 storey office block built to the old 260 ft cornice limit [estimated]"
+    "note": "the office block: 21 storeys (sourced) [estimated height]"
    },
    {
-    "from_m": 79,
-    "to_m": 100,
-    "ew_m": 18,
-    "ns_m": 18,
+    "from_m": 80.0,
+    "to_m": 97.0,
+    "ew_m": 18.6,
+    "ns_m": 18.6,
     "offset_east_m": 0,
-    "offset_south_m": -14,
+    "offset_south_m": -16.0,
     "shape": "box",
-    "note": "square tower base with corner pinnacles, toward the Washington front [estimated]"
+    "note": "the tower's first stage, buttressed corners and pinnacles [estimated]"
    },
    {
-    "from_m": 100,
-    "to_m": 122,
-    "ew_m": 14,
-    "ns_m": 14,
+    "from_m": 97.0,
+    "to_m": 113.0,
+    "ew_m": 14.6,
+    "ns_m": 14.6,
     "offset_east_m": 0,
-    "offset_south_m": -14,
+    "offset_south_m": -16.0,
     "shape": "box",
-    "note": "belfry stage; Sky Chapel at 400 ft / 122 m (sourced) is at its top"
+    "note": "the second stage: the parsonage (finished January 1950, sourced), flying buttresses [estimated]"
    },
    {
-    "from_m": 122,
-    "to_m": 136,
-    "ew_m": 10,
-    "ns_m": 10,
+    "from_m": 113.0,
+    "to_m": 131.0,
+    "ew_m": 10.4,
+    "ns_m": 10.4,
     "offset_east_m": 0,
-    "offset_south_m": -14,
+    "offset_south_m": -16.0,
     "shape": "octagon",
-    "note": "octagonal lantern with flying-buttress pinnacles [estimated]"
+    "note": "the lantern, the bell stage of the chimes of 1935 (the Sky Chapel of 1952 was built in it) [estimated]"
    },
    {
-    "from_m": 136,
+    "from_m": 131.0,
     "to_m": 173.1,
-    "ew_m": 8,
-    "ns_m": 8,
+    "ew_m": 9.6,
+    "ns_m": 9.6,
     "offset_east_m": 0,
-    "offset_south_m": -14,
+    "offset_south_m": -16.0,
     "shape": "spire",
-    "note": "Gothic stone spire with cross; top 568 ft (sourced)"
+    "note": "the octagonal spire and the cross, 568 ft (sourced)"
    }
   ],
   "colours": {
    "walls": [
-    0.66,
-    0.64,
-    0.59
+    0.6,
+    0.58,
+    0.535
    ],
    "crown": [
-    0.7,
-    0.68,
-    0.62
+    0.66,
+    0.645,
+    0.6
    ],
-   "note": "Grey Indiana limestone throughout; spire is stone-coloured, not copper."
+   "note": "Limestone throughout, the spire of stone (Wikipedia; photographs), darkened for the soot of 1950; brick on the lot lines [assumed]."
   },
-  "lit_at_night": "Cross designed to be illuminated at night (1924 source); spire floodlit. 1950 state not verified.",
+  "lit_at_night": "The spire floodlit and the cross lit: 'Its spire, floodlighted at night, is an impressive sight' (the church's card of about 1951); the cross lit from 7 December 1925 (the church's timeline). The parsonage's windows (from January 1950), the offices' one by one.",
   "sources": [
-   "https://en.wikipedia.org/wiki/First_United_Methodist_Church_of_Chicago",
-   "https://en.wikipedia.org/wiki/List_of_tallest_buildings_in_Chicago",
-   "https://chicagology.com/skyscrapers/skyscrapers010/"
+   "https://en.wikipedia.org/wiki/Chicago_Temple_Building",
+   "https://www.chicagotemple.org/wp-content/uploads/2024/02/The-Chicago-Temple-Timeline.pdf (the church's timeline: the cross lit 1925, the chimes 1935, the parsonage January 1950, the Sky Chapel December 1952)",
+   "https://archive.org/details/il062jtanis (the church's card of about 1951: the spire floodlighted, the chimes)",
+   "https://www.chicagohistory.org/mother-church-of-chicago-methodism-100-years-of-the-chicago-temple-building/",
+   "https://commons.wikimedia.org/wiki/Category:Chicago_Temple_Building (the night postcard of about 1930-45; photographs of 2006-2018)",
+   "https://www.openstreetmap.org/way/137060374",
+   "Esri World Imagery (the orthophotograph: the spire's place)"
   ],
-  "confidence": 3,
-  "height_ft_cited_m": 173.1
+  "confidence": 4,
+  "height_ft_cited_m": 173.1,
+  "coord_basis": "the middle of OpenStreetMap's outline (way 137060374), 25.3 m on Washington Street by 56.0 m on Clark Street, the street grid turned 0.51 degrees from the frame's east",
+  "notes": "Standing. Modelled in full (src/lasalle_towers.cpp); the tower's stages and the spire's proportions estimated from photographs. Its chimes ring from the lantern (belfry_m).",
+  "belfry_m": 122.0,
+  "model": {
+   "kind": "chicago_temple",
+   "plan_m": [
+    25.3,
+    56.0
+   ],
+   "grid_deg": 0.51,
+   "note": "src/lasalle_towers.cpp: the church's timeline and card, postcards and photographs, OpenStreetMap's outline, the orthophotograph"
+  }
  },
  {
   "rank": 3,
@@ -1175,112 +1195,117 @@
   "name": "LaSalle-Wacker Building",
   "name_today": "LaSalle-Wacker Building, 221 N. LaSalle",
   "address": "221 N. LaSalle St (SE corner LaSalle & Wacker)",
-  "lat": 41.8865,
-  "lon": -87.63197,
+  "lat": 41.8865139,
+  "lon": -87.6320028,
   "year": 1930,
   "height_ft_cited": 512,
   "height_m": 156.1,
   "top_m": 156.1,
   "floors": 41,
   "plan": {
-   "ew_m": 47.0,
-   "ns_m": 55.0,
-   "shape": "H: two north-south wings joined by a central bar, light courts open to north (river) and south; tower over the centre",
-   "note": "No dimensions found; H-plan and all sizes [estimated from memory of photographs]."
+   "ew_m": 42.2,
+   "ns_m": 45.1,
+   "shape": "H: two wings along the lot's east and west sides, the central bar between them, the two deep wells open to the north (Wacker Drive) and to the south over a base of three storeys; the tower on the bar over the wings' inner edges",
+   "note": "OpenStreetMap's outline (way 124873924) 42.2 x 45.1 m. 'H-shaped with two deep interior window wells', 'a slender upper tower' between 'two lower shoulders' (WBEZ). The plan's parts [estimated from the orthophotograph and photographs]: the wings 15.3 m wide, the wells 11.6 m, the tower 18.0 x 16.0 m. Heights [estimated]: the base 14.6 m, the wings 80.8, the tower 154.8, its parapet 156.1 (512 ft, sourced)."
   },
   "tiers": [
    {
     "from_m": 0,
-    "to_m": 15,
-    "ew_m": 47,
-    "ns_m": 55,
+    "to_m": 14.6,
+    "ew_m": 42.2,
+    "ns_m": 45.1,
     "offset_east_m": 0,
     "offset_south_m": 0,
     "shape": "box",
-    "note": "4-storey base [estimated]"
+    "note": "the base of three storeys [estimated]"
    },
    {
-    "from_m": 15,
-    "to_m": 88,
-    "ew_m": 14,
-    "ns_m": 55,
-    "offset_east_m": -16.5,
+    "from_m": 14.6,
+    "to_m": 80.8,
+    "ew_m": 15.3,
+    "ns_m": 45.1,
+    "offset_east_m": -13.45,
     "offset_south_m": 0,
     "shape": "box",
-    "note": "west wing, about 23-24 storeys [estimated]"
+    "note": "the west wing (on LaSalle Street) [estimated]"
    },
    {
-    "from_m": 15,
-    "to_m": 88,
-    "ew_m": 14,
-    "ns_m": 55,
-    "offset_east_m": 16.5,
+    "from_m": 14.6,
+    "to_m": 80.8,
+    "ew_m": 15.3,
+    "ns_m": 45.1,
+    "offset_east_m": 13.45,
     "offset_south_m": 0,
     "shape": "box",
-    "note": "east wing [estimated]"
+    "note": "the east wing [estimated]"
    },
    {
-    "from_m": 15,
-    "to_m": 88,
-    "ew_m": 19,
-    "ns_m": 26,
+    "from_m": 14.6,
+    "to_m": 80.8,
+    "ew_m": 11.6,
+    "ns_m": 16.0,
     "offset_east_m": 0,
-    "offset_south_m": 0,
+    "offset_south_m": -2.5,
     "shape": "box",
-    "note": "central bar [estimated]"
+    "note": "the central bar between the wells [estimated]"
    },
    {
-    "from_m": 88,
-    "to_m": 140,
-    "ew_m": 19,
-    "ns_m": 24,
-    "offset_east_m": 0,
-    "offset_south_m": 0,
-    "shape": "box",
-    "note": "tower [estimated]"
-   },
-   {
-    "from_m": 140,
-    "to_m": 150,
-    "ew_m": 14,
-    "ns_m": 18,
-    "offset_east_m": 0,
-    "offset_south_m": 0,
-    "shape": "box",
-    "note": "upper setback [estimated]"
-   },
-   {
-    "from_m": 150,
+    "from_m": 80.8,
     "to_m": 156.1,
-    "ew_m": 9,
-    "ns_m": 12,
+    "ew_m": 18.0,
+    "ns_m": 16.0,
     "offset_east_m": 0,
-    "offset_south_m": 0,
+    "offset_south_m": -2.5,
     "shape": "box",
-    "note": "top stage carrying the beacon; 512 ft (sourced)"
+    "note": "the tower: 41 storeys and 512 ft in all (sourced)"
+   },
+   {
+    "from_m": 156.1,
+    "to_m": 161.4,
+    "ew_m": 2.6,
+    "ns_m": 2.6,
+    "offset_east_m": 0,
+    "offset_south_m": -2.5,
+    "shape": "box",
+    "note": "the beacon on its stand (sourced); a mast over it in 1950 (the photograph), not a tier"
    }
   ],
   "colours": {
    "walls": [
-    0.68,
-    0.66,
-    0.61
+    0.62,
+    0.6,
+    0.555
    ],
    "crown": [
     0.68,
-    0.66,
-    0.61
+    0.665,
+    0.62
    ],
-   "note": "Limestone and granite (sourced)."
+   "note": "Limestone over a granite base (Wikipedia), carved black panels between the window bands (WBEZ), darkened for the soot of 1950."
   },
-  "lit_at_night": "Built with a rooftop beacon said to be visible 200 miles, and upward floodlighting (sourced, c.1930). 1950 state not verified.",
+  "lit_at_night": "The beacon lit and the tower floodlit, by the skyline's rule: built with a rooftop beacon said to be visible 200 miles, first lit the day after the Palmolive Building's (August 1930; WBEZ), and floodlit upward (Wikipedia); 1950 not verified [ASSUMED]. The windows one by one.",
   "sources": [
    "https://en.wikipedia.org/wiki/LaSalle%E2%80%93Wacker_Building",
-   "https://en.wikipedia.org/wiki/List_of_tallest_buildings_in_Chicago",
-   "https://www.skyscrapercenter.com/building/lasalle-wacker-building/3600"
+   "https://www.wbez.org/architecture/2026/11/30/whats-that-building-la-salle-wacker-building",
+   "https://www.skyscrapercenter.com/building/lasalle-wacker-building/3600",
+   "https://commons.wikimedia.org/wiki/File:1950%2BA003010_(3551925111).jpg (1950: the mast on the top)",
+   "https://commons.wikimedia.org/wiki/Category:LaSalle-Wacker_Building (photographs of 2016)",
+   "https://www.openstreetmap.org/way/124873924",
+   "Esri World Imagery (the orthophotograph: the H and the tower)"
   ],
-  "confidence": 2,
-  "height_ft_cited_m": 156.1
+  "confidence": 3,
+  "height_ft_cited_m": 156.1,
+  "coord_basis": "the middle of OpenStreetMap's outline (way 124873924), 42.2 m on Wacker Drive by 45.1 m on LaSalle Street, the street grid turned 0.46 degrees from the frame's east",
+  "notes": "Standing. Modelled in full (src/lasalle_towers.cpp); the H's proportions, the tower's size and the heights estimated from the orthophotograph and photographs; the beacon's form assumed.",
+  "model": {
+   "kind": "lasalle_wacker",
+   "plan_m": [
+    42.2,
+    45.1
+   ],
+   "grid_deg": 0.46,
+   "note": "src/lasalle_towers.cpp: WBEZ (2026), Wikipedia, photographs of 1950 and 2016, OpenStreetMap's outline, the orthophotograph"
+  }
  },
  {
   "rank": 12,
