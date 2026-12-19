@@ -163,6 +163,13 @@ void text3(MeshBuilder& mb, V3 o, V3 r, V3 u, V3 n, const char* s, double height
 void letters(MeshBuilder& mb, const Wall& w, double s, double y, const char* str, double height, double th, double gap, Col c, double d) {
     text3(mb, w.W(s, y, d), w.t * -1.0, UP, w.n, str, height, th, gap, c);
 }
+// a sign's letters lit on their face only: the same letters `dback` behind them in sheet metal, a little wider, facing back, so
+// that from behind (the renderer draws both sides of a face) the sign shows its letters' unlit backs, not the lit faces mirrored
+const Col SIGN_BACK = K(0.58, 0.57, 0.53);
+void sign_letters(MeshBuilder& mb, const Wall& w, double s, double y, const char* str, double height, double th, double gap, Col lit, double dback) {
+    letters(mb, w, s, y, str, height, th, gap, lit, 0);
+    if (CLOSE) text3(mb, w.W(s, y, -dback), w.t * -1.0, UP, w.n * -1.0, str, height, th + 2 * dback, gap, SIGN_BACK);
+}
 // a flat shape in the wall's plane d out of it: a fan from its first point over the rest (star-shaped from there)
 void fan(MeshBuilder& mb, const Wall& w, const double* s, const double* y, int n, double d, Col c) {
     for (int i = 1; i + 1 < n; i++) tri(mb, w.W(s[0], y[0], d), w.W(s[i], y[i], d), w.W(s[i + 1], y[i + 1], d), c, w.n);
@@ -1147,8 +1154,8 @@ void u_vsign(MeshBuilder& mb) {
     for (int i = 0; i < 6; i++) {
         const double y = ytop - 2.2 - i * 3.35;
         for (int e = 0; e < 2; e++) {
-            const Wall f = e ? wall(u1, vc + 0.13, u0, vc + 0.13) : wall(u0, vc - 0.13, u1, vc - 0.13);      // the south face, the north
-            letters(mb, f, f.len / 2, y, name[i], 2.85, 0.46, 1.5, BULB, 0);
+            const Wall f = e ? wall(u1, vc + 0.08, u0, vc + 0.08) : wall(u0, vc - 0.08, u1, vc - 0.08);      // the south face, the north
+            sign_letters(mb, f, f.len / 2, y, name[i], 2.85, 0.46, 1.5, BULB, 0.03);
         }
     }
     strut(mb, P(u1, vc, ytop), P(UB - 5.0, vc, U_GL), 0.1, U_STEEL);
@@ -1172,8 +1179,8 @@ void u_roofsign(MeshBuilder& mb) {
     }
     for (int k = 0; k < 4; k++) { const double y = y0 + 1.2 + k * (y1 - y0 - 1.4) / 3; box(mb, ua, ub, v - 0.05, v + 0.05, y, y + 0.1, U_STEEL, U_STEEL); }
     const Wall f = wall(ub, v + 0.15, ua, v + 0.15);                // the letters' face: south
-    letters(mb, f, f.len / 2, 30.3, "UPTOWN", 3.7, 0.5, 1.5, BULB, 0);
-    letters(mb, f, f.len / 2, 26.3, "THEATRE", 2.9, 0.42, 1.5, BULB, 0);
+    sign_letters(mb, f, f.len / 2, 30.3, "UPTOWN", 3.7, 0.5, 1.5, BULB, 0.04);
+    sign_letters(mb, f, f.len / 2, 26.3, "THEATRE", 2.9, 0.42, 1.5, BULB, 0.04);
 }
 // a wall of the auditorium or the stage on Lawrence or Magnolia: a smooth rusticated base of terra cotta (11 ft), a band of it set
 // with bulbs, buff brick in a diaper over that, a band of terra cotta and the cornice (NR); `hs` the openings in it

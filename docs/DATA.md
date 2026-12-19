@@ -3474,7 +3474,7 @@ Kenilworth: 2.7 km beyond the CTA's end of the line (`tools/build_line.py`, "nor
 
 Two movie palaces near the line, until now stacks of boxes, are modelled as they stood in June 1950 by `src/theatres.cpp`
 (`MODEL_GRANADA`, `MODEL_UPTOWN_THEATRE`), each drawn whole within the near skyline's 4.5 km and as its masses beyond
-(triangles close and far: the Granada 11,742 and 204, the Uptown 7,728 and 159). Both records now stand at their plans'
+(triangles close and far: the Granada 11,742 and 204, the Uptown 7,950 and 159). Both records now stand at their plans'
 centres, with `"model"` blocks (the street grid 1.6 and 0.8 degrees off the frame's axes).
 
 - **The Granada Theatre** (1926; Levy & Klein, Edward E. Eichenbaum designing, for the Marks Brothers; Balaban & Katz's from
@@ -3553,7 +3553,8 @@ centres, with `"model"` blocks (the street grid 1.6 and 0.8 degrees off the fram
   - *The vertical UPTOWN:* cut-out letters lit by bulbs, one under another on a steel frame at the front's north corner, reading
     from the north and from the south (1925, 1942, 1957), braced back over the tower to the roof.
   - *The roof sign,* UPTOWN THEATRE in letters lit by bulbs on a steel frame on the Grande Lobby's roof, facing south (1925,
-    1942).
+    1942); from behind, its frame and the letters' sheet-metal backs (as the photograph of 1942 from the north shows them), unlit.
+    The vertical letters likewise have their backs between their two lit faces.
   - *The rest:* the Grande Lobby block, its south side over the shops on Broadway a lattice of cream terra cotta (1925); the
     stage's back wall and the exit lobby's front on Lawrence, the auditorium's and the stage's walls on Magnolia (the
     rustication and its row of bulbs on Lawrence, buff brick in a diaper, the bands and the cornice; the dressing rooms'
