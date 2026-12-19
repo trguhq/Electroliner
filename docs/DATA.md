@@ -3469,3 +3469,140 @@ Kenilworth: 2.7 km beyond the CTA's end of the line (`tools/build_line.py`, "nor
   A photograph of the hall in 1949 is in the library's collection, for a model later.
 - **Ends** short of Kenilworth, where the line left its right of way to run round the C&NW's station grounds along Richmond
   Road ("Kenilworth—Fifteen (15) miles per hour on the streets"): the next stretch.
+
+## The Board of Trade, the Chicago Temple and the LaSalle-Wacker Building (not yet published)
+
+Three towers of the Loop, until now stacks of boxes, are modelled as they stood in June 1950 by `src/lasalle_towers.cpp`
+(`lasalle_towers_model`; the kinds `board_of_trade`, `chicago_temple` and `lasalle_wacker` in `tools/build_skyline.py`). Their
+records in `data/skyline.json` now stand on OpenStreetMap's outlines and carry a `"model"` block; their tiers follow the models
+(what their ground clears, where their name boards stand). Triangles close to and far off: the Board of Trade 32,836 and 1,842;
+the Chicago Temple 13,031 and 1,709; the LaSalle-Wacker Building 24,010 and 1,626. Far off (beyond the near skyline's 4.5 km)
+each is its masses, its window strips as panes over four storeys at a time (lit or dark after dusk as a block of rooms) and its
+lit top; no ornament. Close to and far, the faces the research says were floodlit are surfaces a lamp lights (a normal of
+length 2, gfx.h), on once it is properly dark (a lamp's threshold of 150, as the skyline's floodlit tops), their light a little
+brighter just over the setbacks the lamps stood on.
+
+- **The Chicago Board of Trade Building** (Holabird & Root, 1929-30; Hegeman-Harris, builders), 141 W. Jackson Boulevard at
+  the foot of LaSalle Street, about 885 m down LaSalle Street from the 'L' on Lake Street and 100 m north of the southbound
+  trains' 'L' on Van Buren Street. Sources: the National Register's nomination (1977; archive.org,
+  NationalRegisterNominationsForChicago/ChicagoBoardOfTradeNrNom); the Commission on Chicago Landmarks' report (2004; archive.org,
+  CityOfChicagoLandmarkDesignationReports, ChicagoBoardOfTrade); Wikipedia's account of the building; Chicagology
+  (skyscrapers003: the Chicago Tribune of 14 March 1929 and 4 May 1930, the model of the building and a photograph down LaSalle
+  Street of 1930, the Bross Browne real estate map of 1928); a postcard of about 1930-45 looking south on LaSalle Street
+  (Wikimedia Commons, accession no. 06_10_013442); photographs of 2008 to 2016 (Commons); OpenStreetMap's outline
+  (way 28951633) and its building parts (ways 685519267, 685519269, 685519270, 1425860168); Esri's World Imagery (the roofs from
+  above, to place the wings, the setback and the tower).
+  - "At the rear half of the edifice's 9-story base is a 36-story tower which is flanked on the front by two projecting wings
+    which rise 13 stories above the base, thus creating a setback effect" (the nomination); "This creates a deep setback above
+    the base of the north facade ... Small setbacks edged with Art Deco-style geometric ornament define the upper floors of the
+    tower. Many spandrels are covered with dark terra cotta, which contrasts with the gray limestone sheathing" (the landmark
+    report). "The first floor is clad with smoothly finished red granite while upper floors are covered with gray Bedford
+    limestone. A broad band of stylized geometric ornament carved in limestone separates the lower granite and upper
+    limestone. ... a series of tall windows which suggest the dominant volume of the six-story trading room ... Above these
+    windows are inscribed the words 'Chicago Board of Trade.' At either side of the inscription are two highly stylized bovine
+    heads in high relief. Directly above the inscription is a clock face flanked by relief sculptures, designed by Alvin Meyer,
+    of two hooded figures ... A relief of an eagle is perched above the clock face" (the report). The clock 13 ft across, the
+    hooded figures repeated "at the uppermost corners of the central tower, just below the sloping roof", a "copper pyramid
+    roof" and Ceres, "6,500 pound, 31 ft tall aluminum statue by sculptor John H. Storrs ... holding a sheaf of wheat in the
+    left hand and a bag of corn in the right" (Wikipedia). Storrs: "The vertical lines of the building itself are retained in
+    the lines of the statue ... The outline of a woman's figure is suggested rather than rendered exactly" (Tribune, 1930).
+  - *The plan.* OpenStreetMap's outline of the complex takes in the annexes of 1980 (south) and 1997 (east, over the stub of
+    LaSalle Street); the 1930 building is its north part, 52.5 m on Jackson Boulevard (172 ft; Wikipedia gives a site of 174 by
+    240 ft) by 57.2 m, its south-east corner taken from way 685519269 and its south-west at the jog where the annex of 1980
+    overhangs Sherman Street (Financial Place). The wings 19.0 m wide at the front corners and 33.6 m deep, the deep setback
+    between them 14.4 m wide; the tower 38.4 m wide behind them, 23.6 m deep, its rear face on the rear wall; its top stage 35.4
+    by 13.8 m under a hipped roof whose ridge is about 6 m long (the orthophotograph and the building parts agree within a
+    metre or two; photographs from the north show the roof nearly as a pyramid).
+  - *Drawn:* the base's front of nine bays: granite piers and shop fronts, the entrance in the middle bay (revolving doors
+    under a transom, a lamp either side), the carved band, the 2nd and 3rd floors' windows two storeys high in each bay, the
+    trading room's nine tall windows with mullions, transoms and carved slip sills, the band over them, CHICAGO BOARD OF TRADE
+    between the bull's heads, the clock between the hooded figures with the eagle over it; the sides the same at the trading
+    room's 115 ft and offices behind; the wings and the tower in limestone piers with the windows in strips, single windows in
+    the stone and pairs in recessed strips with carved dark spandrels; the setbacks' parapets with stepped Art Deco blocks; the
+    attic's carved panels and the hooded figures at the top's corners; the roof in seams; the stepped pedestal and Ceres, a
+    fluted figure flaring at the hem, the sheaf (west) and the bag (east).
+  - *After dark:* the offices light one by one (about a fifth of them; the trading room, empty after the close, few), the shops,
+    the entrance's lamps and the clock's dial at dusk; the setbacks floodlit upward (the deep setback over the base, the
+    tower's faces over the wings and beside them, the three upper stages) and Ceres lit, by the skyline's rule: floodlit if the
+    research says it ever was. Wikipedia: "At night, the setbacks are upwardly lit by floodlights, further emphasizing the
+    structure's vertical elements" (its use in 1950 not found; the old record noted it dimmed in the war). Lit since 1930 is
+    not shown; ASSUMED for 1950.
+  - ESTIMATED: every height but Ceres's top (the granite 5.0 m, the band to 6.4, the trading room's windows 15.0-31.6, the
+    base's top 37.6, the wings 81.8 and their inner blocks 88.6, the tower's setbacks 129.4, 139.6 and 149.8, its parapet
+    162.4, the ridge 171.0, the pedestal 171.0-175.0); the wings', the setback's and the tower's plan (from the building parts
+    and the orthophotograph); the inner blocks two storeys over the wings (the orthophotograph shows them higher; their height
+    a guess); the window counts and widths (photographs); the setbacks' depths (1.6-1.7 m); the clock group's and the figures'
+    forms; Ceres's proportions. ASSUMED: the sides' tall windows like the front's along the trading room; the entrances on
+    LaSalle Street and Sherman Street at the middle of each side; the rear's windows (the Postal Telegraph Building stood
+    behind in 1950; its height unknown); the roof's copper weathered a dark gray-green; the pedestal's stone; the clock's dial
+    lit (Bisnow's report "Board of Trade Lights Clock for First Time in 40 Years", its headline only, read in a search); the
+    floodlighting in use in 1950.
+- **The Chicago Temple Building** (Holabird & Roche, 1922-24), 77 W. Washington Street at the south-east corner of Clark
+  Street, the First Methodist Church's (the First Methodist Episcopal Church's until the union of 1939), its spire 325 m south of
+  the 'L' on Lake Street, seen down Clark Street from the trains. Sources: Wikipedia; the church's timeline (chicagotemple.org,
+  2024: the cross installed 6 October 1923 and "officially lit by President Calvin Coolidge" on 7 December 1925, the Turner
+  Memorial Chimes dedicated 21 April 1935, the tower parsonage completed January 1950, the Chapel in the Sky dedicated 28
+  December 1952); the church's card of about 1951 (archive.org, il062jtanis): "Its spire, floodlighted at night, is an impressive
+  sight. The chimes are heard throughout the downtown area. The 'Sky Parsonage' has recently been completed. The 'Sky Chapel' is
+  now under construction"; the Chicago History Museum's article on its hundred years (2024); a postcard of about 1930-45, "The
+  Chicago Temple Building by Night" (Commons, accession no. 06_10_013398); photographs of 2006 to 2018 (Commons); OpenStreetMap's
+  outline (way 137060374, 25.3 by 56.0 m: 83 by 184 ft); Esri's World Imagery (the spire's centre 12 m behind the Washington
+  Street front, by its lean against the neighbours').
+  - *Drawn:* the office block of 21 storeys: the shops on both fronts under the church's name, the offices' entrance on
+    Washington Street, the church's portal on Clark Street under a pointed arch of three orders, the 2nd floor's pointed
+    windows; pairs of windows between piers running up unbroken, a shaft on each pier and a sunk pointed panel in each
+    spandrel, sills; a string course over the 19th floor, the 21st floor's windows pointed; the parapet of blind arcading
+    with a pinnacle over each pier and tall ones at the corners; the lot lines' walls of brick with a column of windows at
+    each end. The tower: its first stage 18.6 m square with buttressed corners, pinnacles and two tall louvred lancets to a
+    face, a gable over each; the second (the parsonage, three floors of paired windows) 14.6 m square, gabled, flying buttresses
+    from the first stage's pinnacles; the octagonal lantern, its eight tall louvred openings with a mullion and a quatrefoil,
+    gables and pinnacles, flying buttresses from the second stage's pinnacles; the octagonal spire with crockets up its edges,
+    bands and two tiers of lucarnes; the cross.
+  - *The bells.* The chimes of 1935 rang from the lantern, "the old bell tower" in which the Sky Chapel was built in 1952 (at
+    about 400 ft). Their height for the game's bells (`SKYLINE_CHURCH`) is now 122.0 m, from the record's `belfry_m` (a field
+    `tools/build_skyline.py` now reads for a landmark modelled in its own right), in place of six tenths of the cross's height
+    (103.9 m, in the tower's first stage).
+  - *After dark:* the offices one by one, the shops and the portal's lamps at dusk, the parsonage's windows more of them; the
+    lantern and the spire floodlit (sourced, about 1951) and the second stage's upper part with them; the cross lit (sourced,
+    from 1925) as a lamp from mid-dusk.
+  - ESTIMATED: every height but the cross's top (173.1 m, 568 ft): the cornice 11.6, the string course 72.8, the main roof
+    80.0, the tower's stages 97.0 and 113.0, the lantern's top 131.0, the spire's tip 170.6; the stages' widths and the
+    lantern's (10.4 m across its faces) from photographs; the tower's place (the orthophotograph); the window counts (four
+    pairs on Washington Street, ten on Clark Street). ASSUMED: the portal's place (the 3rd bay from Washington Street) and the
+    offices' entrance's (the 2nd bay on Washington Street); the name over the shops as FIRST METHODIST CHURCH; the lot lines'
+    brick and their windows; the first stage's lancets louvred (machinery behind); the floodlights' reach (the second stage's
+    upper part, the lantern and the spire).
+- **The LaSalle-Wacker Building** (Holabird & Root with Andrew Rebori, 1929-30), 221 N. LaSalle Street at the south-east corner
+  of Wacker Drive, 80 m north of the 'L' on Lake Street, its tower over the trains between Wells and Clark Streets. Sources:
+  Wikipedia (41 storeys, "Clad in limestone and granite", "When built, the beacon on the top of the building could be seen from as
+  far as 200 miles", "upwardly lit at night"); WBEZ's "What's that building?" (30 November 2026): "H-shaped with two deep
+  interior window wells", "a slender upper tower" set "between two lower shoulders", "carved black panels" between the window
+  bands, "There was a lighted beacon on the roof", first illuminated one day after the Palmolive Building's; the Council on
+  Tall Buildings (skyscrapercenter.com: 512 ft); the Archie family's photograph of 1950 (Commons, 1950+A003010: a mast on the
+  top); photographs of 2016 (Commons); OpenStreetMap's outline (way 124873924, 42.2 by 45.1 m); Esri's World Imagery (the H,
+  the wells and the tower from above).
+  - *Drawn:* the granite base of three storeys over the lot, its shop windows and the 2nd and 3rd floors' windows, the entrances
+    on Wacker Drive (the middle bay) and on LaSalle Street, tall, a steel grille over the doors, lamps either side; the wings
+    along the lot's east and west sides, the wells open to the north and to the south between them, the central bar; the piers
+    running up unbroken and the windows in bands between with carved black panels (a chevron in each); the tower on the bar
+    over the wings' inner edges, its top two storeys carried up in the middle of each face with the corners stepped back and a
+    pier rising free at each; the parapets with carved panels; the beacon on a steel stand, its lamp's drum, the mast over it
+    with a red lamp.
+  - *After dark:* the offices one by one, the shops and the entrances at dusk; the tower floodlit over the wings' roofs and at
+    its top, and the beacon lit (a warm white drum), by the skyline's rule; 1950 not verified, ASSUMED.
+  - ESTIMATED: the H's parts (the wings 15.3 m, the wells 11.6 m wide, the north well 12 m and the south 17 m deep), the tower's
+    plan (18.0 by 16.0 m) and every height but the parapet's (the base 14.6 m, the wings 80.8, the tower's top storeys from
+    147.4; the parapet 156.1 m, 512 ft, sourced); the window counts. ASSUMED: the beacon's form (a lamp's drum on a short steel
+    stand; the mast to 165.5 m, the height of today's antenna, 543 ft) and its red lamp; the floodlighting's reach; the
+    entrances' places; the base's granite a mid-gray.
+- **Positions.** The Board of Trade's record stood 19 m south of the 1930 building's middle (its old ground 73 m deep reached
+  over the annex's site), the Temple's 2 m off, the LaSalle-Wacker's 3 m east; all now stand on OpenStreetMap's outlines
+  (41.87779, -87.6322818; 41.8828592, -87.6306146; 41.8865139, -87.6320028), the street grid turned 0.84, 0.51 and 0.46 degrees.
+  None is moved off the tracks by `tools/build_skyline.py`.
+- **The scene.** No building of today's scene stands on the three landmarks' new grounds, so none needs taking out. The Board of
+  Trade's outline on OpenStreetMap (way 28951633) takes in the annexes of 1980 and 1997, so it stays left out whole, and the
+  annex's site behind the 1930 building (the Postal Telegraph Building's ground in 1950) stays nearly empty (one stand-in);
+  the Postal Telegraph Building is not in the scene. Two ways that the LaSalle-Wacker's old, larger ground left out are no
+  longer under it when the main line's scene is built again: OneEleven (way 124865463, 2014) and The Concourse at 203
+  (way 145208577, 203 N. LaSalle Street); `tools/build_scene.py` treats them as it treats any later building on its own
+  (dropped, or a stand-in where the 1938 air photograph shows the lot built up).
