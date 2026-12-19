@@ -156,7 +156,7 @@ extern const Placard PLACARDS[] = {
   {"Dearborn Station train shed", 3677.1f, 16511.8f, 12.0f},
   {"Edgewater Beach Hotel", 1581.6f, 4515.9f, 73.0f},
   {"Granada Theatre", 1103.7f, 2242.2f, 28.0f},
-  {"Oscar Mayer & Co. packing plant", 2939.9f, 12735.3f, 50.0f},
+  {"Oscar Mayer & Co. packing plant", 2958.2f, 12703.9f, 34.0f},
   {"Peter Hand Brewery", 1631.3f, 12057.8f, 45.0f},
   {"Peoples Gas Willow Street Station", 1447.1f, 11747.6f, 60.0f},
   {"Chicago and North Western Terminal", 2741.2f, 15244.5f, 36.6f},

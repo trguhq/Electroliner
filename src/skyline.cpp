@@ -56,6 +56,7 @@ Mesh skyline_build(V3 anchor, bool close, int building, double sink, V3 toTrack,
             else if (md.kind == MODEL_PITTSFIELD || md.kind == MODEL_CARBIDE) loop_towers_model(mb, t, md, mc, close, ft);
             else if (md.kind == MODEL_GRANADA || md.kind == MODEL_UPTOWN_THEATRE) theatres_model(mb, t, md, mc, close, ft);
             else if (md.kind == MODEL_EDGEWATER || md.kind == MODEL_NASH) edgewater_nash_model(mb, t, md, mc, close, ft);
+            else if (md.kind == MODEL_OSCAR_MAYER) oscar_mayer_model(mb, t, md, mc, close, ft);
             else if (md.kind >= MODEL_DYCHE) evanston_model(mb, t, md, mc, close, ft);
             else uptown_model(mb, t, md, mc, close, ft);
             continue;
