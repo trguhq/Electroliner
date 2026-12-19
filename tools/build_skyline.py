@@ -14,7 +14,7 @@ MODEL_KIND = {'aragon': 0, 'bank': 1, 'riviera': 2, 'dyche': 3, 'bahai': 4, 'cal
               'mart': 8, 'auditorium': 9, 'pittsfield': 10, 'carbide': 11, 'granada': 12, 'uptown_theatre': 13, 'edgewater': 14, 'nash': 15, 'oscar_mayer': 16, 'field_gardens': 17, 'bryn_mawr': 18, 'belle_shore': 19,
               'wrigley': 20, 'jewelers': 21, 'tribune': 22, 'palmolive': 23, 'board_of_trade': 24, 'chicago_temple': 25,
               'lasalle_wacker': 26, 'straus': 27, 'vic_theatre': 28, 'belmont_sheffield': 29,
-              'wilson_shops': 30, 'sheridan_plaza': 31}      # (MODEL_* in src/skyline.h; from dyche on, src/evanston.cpp)
+              'wilson_shops': 30, 'sheridan_plaza': 31, 'harrison_shops': 32}      # (MODEL_* in src/skyline.h; from dyche on, src/evanston.cpp)
 def col(c): return [max(0, min(255, int(round(float(v) * 255)))) for v in c[:3]]
 # Researched positions are good to ten metres or so, and several of these buildings stood hard
 # against the 'L'. None may stand on the tracks: one that overlaps them is moved straight away

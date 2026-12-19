@@ -107,7 +107,7 @@ enum { MODEL_ARAGON, MODEL_BANK, MODEL_RIVIERA, MODEL_DYCHE, MODEL_BAHAI, MODEL_
        MODEL_OSCAR_MAYER, MODEL_FIELD_GARDENS, MODEL_BRYN_MAWR, MODEL_BELLE_SHORE,
        MODEL_WRIGLEY, MODEL_JEWELERS, MODEL_TRIBUNE, MODEL_PALMOLIVE, MODEL_BOARD_OF_TRADE, MODEL_CHICAGO_TEMPLE,
        MODEL_LASALLE_WACKER, MODEL_STRAUS, MODEL_VIC_THEATRE, MODEL_BELMONT_SHEFFIELD,
-       MODEL_WILSON_SHOPS, MODEL_SHERIDAN_PLAZA };
+       MODEL_WILSON_SHOPS, MODEL_SHERIDAN_PLAZA, MODEL_HARRISON_SHOPS };
 struct SkyModel { int building, kind; float ex, ez; };
 extern const SkyModel SKYLINE_MODEL[];
 extern const int NSKYLINE_MODEL;
@@ -150,6 +150,8 @@ void straus_model(MeshBuilder& mb, const SkyTier& t, const SkyModel& m, V3 c, bo
 void belmont_model(MeshBuilder& mb, const SkyTier& t, const SkyModel& m, V3 c, bool close, double foot);
 // src/wilson.cpp: the 'L''s Wilson Avenue shops and lower yard, and the Sheridan Plaza Hotel, at Wilson Avenue
 void wilson_model(MeshBuilder& mb, const SkyTier& t, const SkyModel& m, V3 c, bool close, double foot);
+// src/harrison.cpp: the North Shore Line's Harrison Street shops and yard, Milwaukee
+void harrison_model(MeshBuilder& mb, const SkyTier& t, const SkyModel& m, V3 c, bool close, double foot);
 // A building of the Loyola University campus or of Mundelein College beside it modelled in full (a tier of shape "campus"; src/loyola.cpp,
 // from its record's "campus" particulars): which of them it is, how its plan is turned (the angle in degrees from the map's east to
 // its own, x east and z south), the colours of its walls, its trim and its roofs. Madonna della Strada Chapel is a church (CH_DECO).
