@@ -271,7 +271,7 @@ const double TPIER = 2.85, TPW = 1.35;      // the buttress piers: their middles
 const bool AMBER = true;                    // the crown lit amber after dark (Tribune, 16 December 1928); see docs/DATA.md
 // Indiana limestone "in variegated shades of gray", darkened a little by the city's soot of 1950; the spandrels' panels dark
 const Col TSTONE = K(0.655, 0.64, 0.595), TSTONE2 = K(0.70, 0.685, 0.64), TSPAN = K(0.30, 0.30, 0.31), TTAR = K(0.25, 0.25, 0.24);
-const Col TBRZ = K(0.25, 0.20, 0.13), TCROWN = K(0.64, 0.61, 0.55);
+const Col TBRZ = K(0.25, 0.20, 0.13), TCROWN = K(0.665, 0.61, 0.52);       // (the crown's stone a warm buff in the colour photograph of 1952)
 int TSEQ = 0;
 const double CNL = AMBER ? FL : 1;
 Col crown(double k = 1) { Col c = scale(TCROWN, k); return AMBER ? flood(c) : c; }
@@ -1217,14 +1217,14 @@ BeaconPart glare_part(V3 o, double r, V3 eye) {
     return BeaconPart{&BEAC.glare, o, x * r, y * r, z * r, true, DRAW_GLOW | DRAW_FAR};
 }
 // how straight at the eye a lamp aimed along d (bearing az, pitch el) shines: 1 straight at it, falling off within a few degrees
-// round (more across the beam's sweep than up and down, as a searchlight's stray light does)
+// of its bearing, and slowly up and down (from the street, well under the beam, its lens still flashed out as it swept by)
 double toward(V3 o, double az, double el, V3 eye) {
     const V3 e = eye - o; const double h = m_sqrt(e.x * e.x + e.z * e.z), dist = length(e);
     if (dist < 1) return 0;
     const double ea = m_atan2_approx(e.x, -e.z), ee = m_atan2_approx(e.y, h);
     double da = ea - az; da -= 2 * PI * m_floor((da + PI) / (2 * PI));
     const double de = ee - el;
-    return m_exp(-(da / 0.06) * (da / 0.06)) * m_exp(-(de / 0.12) * (de / 0.12));
+    return m_exp(-(da / 0.06) * (da / 0.06)) * m_exp(-(de / 0.35) * (de / 0.35));
 }
 }   // namespace
 
@@ -1256,7 +1256,7 @@ int lindbergh_beacon(const V3* skyPos, int nsky, double clock, double lit, doubl
     out[n++] = beam_part(&BEAC.fix[lv], fo, fd, FIX_LEN, eye);
     // the lamps' glare: a bright point at any distance, flashing out as the beam sweeps past the eye
     const double fr = toward(lamp, az, ROT_EL, eye), ff = toward(fo, FIX_AZ, FIX_EL, eye);
-    out[n++] = glare_part(lamp, (1.4 + far * 0.0021) * (0.75 + 0.25 * k) * (1 + 4.0 * fr), eye);
+    out[n++] = glare_part(lamp, (1.4 + far * 0.0021) * (0.75 + 0.25 * k) * (1 + 8.0 * fr), eye);
     out[n++] = glare_part(fo, (0.8 + far * 0.0013) * (0.75 + 0.25 * k) * (1 + 3.0 * ff), eye);
     return n;
 }

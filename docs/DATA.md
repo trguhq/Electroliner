@@ -3469,3 +3469,182 @@ Kenilworth: 2.7 km beyond the CTA's end of the line (`tools/build_line.py`, "nor
   A photograph of the hall in 1949 is in the library's collection, for a model later.
 - **Ends** short of Kenilworth, where the line left its right of way to run round the C&NW's station grounds along Richmond
   Road ("Kenilworth—Fifteen (15) miles per hour on the streets"): the next stretch.
+
+## The Tribune Tower and the Palmolive Building, with the Lindbergh Beacon (not yet published)
+
+Two towers of North Michigan Avenue, until now stacks of boxes, are modelled as they stood in June 1950 by
+`src/michigan_towers.cpp` (`michigan_towers_model`; the kinds `tribune` and `palmolive` in `tools/build_skyline.py`), and
+after dark the Palmolive Building's beacon sweeps the sky. Their records in `data/skyline.json` now stand on OpenStreetMap's
+outlines and carry a `"model"` block; their tiers follow the models (what their ground clears, where their name boards
+stand). Triangles close to and far off: the Tribune Tower 26,854 and 2,877; the Palmolive Building 25,708 and 2,696; the
+beacon's turning lamp 174, its sweeping beam 144, its fixed beam 128, each lamp's glare 96. Far off (beyond the near
+skyline's 4.5 km) each is its masses, its window strips (a pane of glass to every three storeys, lit or dark after dusk as a
+block of rooms) and its lit top; no pinnacles, tracery or ornament.
+
+- **The Tribune Tower** (John Mead Howells and Raymond M. Hood, the winning design of the Tribune's competition of 1922;
+  built 1923-25), 435 N. Michigan Avenue, north of the river at Hubbard Street. Sources: the Commission on Chicago
+  Historical and Architectural Landmarks' preliminary staff summary (June 1986; archive.org, CityOfChicagoLandmarkDesignation
+  Reports, TribuneTower), with Bob Thall's photographs and the first floor plan; the Tribune Company's booklet Glimpses of
+  Tribune Tower (1943; archive.org, glimpsesoftribun00trib); the Chicago Tribune of 7 July 1925, 16 December 1928, 3
+  November 1929 and 25 December 1938, the Picture Encyclopedia of 1928 and St. John Ervine (February 1929), as quoted by
+  Chicagology (skyscrapers057); photographs of 1950 and 1952 (the Archie family's slides on Wikimedia Commons:
+  1950+A003005, 1950+A003013, 1952-CM02019), of 11 August 1956 from the Prudential Building ("Downtown Chicago at night"),
+  of 2007 and 2009 (Commons), and the linen postcard "The Tribune Tower, By Night, Chicago" (Curt Teich 2A-H470, about 1932;
+  the Newberry Library, NBY 416688); Wikipedia's WGN-TV; OpenStreetMap's outline of the Tribune's block (way 150407241).
+  - "The Tribune Tower rises thirty-six stories above Michigan Avenue. At its base, it extends 100 feet along Michigan
+    Avenue and 136 feet [east] of the avenue where it adjoins the 1920 printing plant. The tower effect is created by a
+    series of setbacks, the first of which occurs above the third floor. At the twenty-first floor, the [easternmost]
+    portion of the building ends and the tower becomes square in plan. Above the twenty-fourth floor, the main shaft of the
+    building is topped by an octagonal tower which is stepped back slightly at the thirty-third and thirty-fourth floors. On
+    each side of the building, two prominent piers continue above the twenty-fourth floor in the form of flying buttresses,
+    a distinctive feature derived from the south tower of Rouen Cathedral." "At the base is a monumental three-story arched
+    entranceway containing a richly detailed stone screen above the two doors. Gothic screens frame the windows of the
+    fourth floor where the first setback occurs." (the staff summary, whose "westernmost" is the rear's east end: the
+    photographs show the rear part ending at the 21st floor). "It rises 36 stories, 456 feet above the level of Michigan
+    Avenue"; "the delicate spindle which is the flag staff"; "The promenade on the Tower's 25th floor suggests an ancient
+    Gothic cloister" (Glimpses, 1943). The flagpole 110 ft tall (Tribune, 1925); "seven-story flying buttresses" (1938).
+  - *Modelled*: the base of three storeys over the lot, its carved front 0.4 m proud of the shaft: on Michigan Avenue the
+    portal, a pointed arch three storeys high with its archivolt, the stone screen of mullions and transoms over the two
+    bronze-framed doors and the lobby's light behind them (lit from dusk), buttressed jambs with pinnacles, three bays of
+    windows either side; eleven bays on the north and south fronts; tall ground-storey windows, the second floor's square
+    under hood moulds, the third's pointed; the cornice and, on the setback, a gable on slender posts over each window of the
+    fourth floor with a pinnacle between (the Gothic screens). The shaft of limestone over the lot to the 21st floor and the
+    square tower on to the 24th: continuous piers standing out (the corner piers and the two piers near each corner that
+    rise into the crown's buttress piers broader), the windows in recessed strips between them, dark spandrel panels with sunk
+    tracery, the 24th floor's windows round-headed; the rear part's roof at the 21st floor with a parapet, a cresting, tall
+    pinnacles at its corners and a gable on its east face. The crown: the screen round the promenade (a carved base, tall
+    open lancets between mullions, a band and a cresting of pinnacles, clusters of pinnacles at the corners); eight buttress
+    piers, two to a face near each corner, their tops ringed with blind lancets under a cap and pinnacles; from each a
+    flying buttress to the octagon, a bridge of stone over a pointed arch; the octagon, its sides to the streets broader
+    than its cut sides, with a bay of two lights up each street side and one light up each cut side, tall shafts at its
+    corners rising into pinnacles, its gallery of openwork; the upper stage set in, a tall arched window to each side, its
+    gallery and pinnacles; the lantern, an arch open on each side, its cornice, its low roof and its crest of pinnacles; the
+    flagstaff, 110 ft, white with a gilt ball.
+  - *No television mast in 1950*: WGN-TV transmitted from a tower on the Daily News Building from 1948 and moved to the
+    Prudential Building on 15 January 1956 (Wikipedia, WGN-TV); the tall thin mast over the crown in the photographs of 1952
+    and 1956 has the flagstaff's height (about the crown's own, 110 ft) and is drawn as the flagstaff.
+  - *After dark*: the crown lit amber, as the Tribune announced on 16 December 1928 ("soft, but intense, amber light",
+    concealed lamps throwing "soft gleams along the lines"; "the amber crown", 3 November 1929), and as the postcard of about
+    1932 shows it: the screen, the piers, the flyers, the octagon and its stages, as surfaces their lamps light (gfx.h), on
+    with the skyline's floodlit tops once it is properly dark. By the rule the skyline's towers follow (floodlit if the
+    research says it ever was), the lighting is ASSUMED in use in 1950: the photograph of 1956 shows the crown dim, if lit at
+    all. `AMBER` in `src/michigan_towers.cpp` turns it off. The offices' windows light one by one (about a third of them: the
+    newspaper worked through the night).
+  - ESTIMATED: every height but the crown's top: the ground storey 7.0 m, the 2nd and 3rd 3.8 m, office storeys of 4.0 m (the
+    rear part's roof 86.6 m, the shaft's 98.6 m), the screen's top 108.0 m, the octagon's galleries 125.5 and 133.5 m, the
+    lantern's cornice 137.0 m, the piers' tops 120.5 m, the flyers' tops 117.8-118.6 m and their arches' apexes 115.0 m (scaled
+    from the photograph of 1952, which with these storeys puts the crown's top at the documented 456 ft); the octagon's size
+    (14.8 m across its flats, its street sides 8.2 m, its cut sides 4.7 m) and the stages' set-ins; the piers' size and
+    places (2.7 m square, 1.5 to 4.2 m from each corner); the portal's size (7.6 m wide, 13.3 m to its apex); the base's
+    projection (OpenStreetMap's 31.3 m against 100 ft); the window counts (ten strips to a face of the square tower, three on
+    the rear part's sides; eleven bays on the base's north and south fronts) and the windows' sizes; the stone's shades (a
+    warm buff for the crown, after the colour photograph of 1952). ASSUMED: the crown's lighting in use in 1950 (above); its
+    colour, one amber for all the lit parts (the postcard shows the octagon's top redder); the flagstaff's paint and gilt
+    ball, and no flag after dark; the base's north and south fronts' windows and the east wall plain against the plant;
+    the rear part's top (from the photograph of 2007).
+- **The Palmolive Building** (Holabird & Root, 1927-29), 919 N. Michigan Avenue at the south-east corner of Walton Place.
+  Sources: the National Register of Historic Places registration form (Susan Baldwin and Lara Ramsey, 2003; listed 21 August
+  2003; archive.org, NationalRegisterNominationsForChicago, PalmoliveBldg.NrNom), quoting Henry J. B. Hoskins in
+  Architectural Forum, May 1930; the Commission on Chicago Landmarks' designation report (submitted 7 April 1999;
+  archive.org, CityOfChicagoLandmarkDesignationReports, PalmoliveBuilding), with the rental brochure's ground and typical
+  floor plans of 1929 and photographs of about 1930 (the building and its beam at night from the lake; the beacon hoisted;
+  the mast's top); the Chicago Tribune of 28 August 1930, 1 March 1942 and 1968 and Modern Mechanics of July 1930, as quoted
+  by Chicagology (skyscrapers037); the photograph of 11 August 1956 from the Prudential Building; the postcard "The Historic
+  Water Works and Palmolive Building at Night" (the Newberry Library, NBY 415017); photographs on Commons ("Palmolive
+  Building", 2007; "Lindbergh Beacon", the restored beacon); OpenStreetMap's outline (way 143756601, 69.5 x 31.5 m).
+  - "The building plan is basically rectangular at street level ... to the property lines on all sides at the first floor
+    level." "Above the rectangle of the two-story base ... the plan pulls in to form the shape of the capital letter I, with
+    the short bars facing west and east. Rising through the center of the plan is the core thirty-seven story tower, flanked
+    by symmetrical wings ... that telescope with setbacks at the 3rd, 11th, 18th, 22nd, 34th and 37th stories. At the core,
+    the central five bays of the north and south elevations above the second story recess a depth of one bay and rise
+    nearly unbroken to the thirty-seventh story ... The core of the building is seven bays wide east to west, by three bays
+    in width from north to south. The wings extend the facades to eleven bays by five bays at the third floor. In addition,
+    the first two stories have extra, recessed bays on both the east and south that drop off except for the three central
+    bays of the east elevation, which rise to the 17th story." "Each bay of the facade, all the way around the building,
+    projects or recedes from the one next to it. The projecting tiers are framed by continuous piers of limestone, and
+    divided by smooth limestone spandrels, while each of the receding bays is narrowly framed and has a dark ornamented terra
+    cotta spandrel." The wings' end bays narrower with single windows from the 11th floor; three bays at the ends from the
+    18th; at the 35th "the projecting bays are pulled in to a lesser depth, and the east and west are pulled in forming
+    another setback"; the 37th floor "a true penthouse ... chamfered at all four corners, and a simple cornice extends around
+    the top below a parapet"; "Above the 37th story is a limestone faced mechanical penthouse that also serves as a base for
+    the beacon"; the mast "a steel framework sheathed with tapering units of brushed aluminum"; carved limestone spandrels of
+    scarabs and papyrus in the receding bays at the 8th and 10th floors; the storefronts "two-story units ... separated by
+    cast iron fluted attached columns with illuminated terminations that extend above the second story", surrounds of cast
+    iron with nickel trim, five bays on the west and eleven on the north, the main entrance in the third bay from the east
+    on Walton Place and another in the middle bay on Michigan Avenue (the nomination). "Rising 468 feet above North Michigan
+    Avenue" (the nomination); the parcel bought in 1927 "231' x 172'" (the report): the building itself is about 105 ft deep
+    on the brochure's ground floor plan and OpenStreetMap's outline, so the nomination's "172 feet facing on North Michigan
+    Avenue" is the parcel's, not the building's.
+  - *Modelled*: the shops' two storeys to the lot lines: on Walton Place and Michigan Avenue the cast-iron columns and the
+    lamps on them, the display windows, nickel-trimmed transoms, the second storey's windows, fluted spandrels, the two
+    entrances; the south and east walls plain against the neighbours. Over them the I: the wings and the core's middle five
+    bays set back a bay, the east bay's middle three bays to the 17th floor; the wings set in at the 11th floor with narrower
+    end bays and single windows, two and a half bays deep and three wide from the 18th; the core alone from the 22nd, seven
+    bays by three, its middle five set back further; the ends drawn in at the 35th; every face of bays standing out and set
+    back by turns, the ones standing out wider, framed by limestone piers with a pair of windows parted by a mullion and
+    smooth spandrels, the set-back ones narrower dark channels of terra cotta spandrels patterned with papyrus; the scarab
+    panels; parapets and copings on every setback; the 37th floor's penthouse with its corners cut off, its cornice and
+    parapet; the machinery penthouse, louvred; the mast, octagonal, fluted, tapering, four fins at its foot; its two
+    galleries, the lower open, the beacon's platform railed, the beacon's pedestal; the fixed searchlight on the lower
+    gallery, aimed at Municipal Airport; the floodlights (projectors) on the roof decks.
+  - *After dark*: the offices light one by one (about a fifth to a quarter of them), the shops and the lobby from dusk, the
+    columns' lamps. Floodlit as built: "An elaborate system of floodlighting has been provided covering practically the
+    entire exterior of the building and utilizing a total of 372 projectors which have a current consumption of
+    approximately 175 kW. These projectors are distributed in general on all roof decks on all sides of the building"
+    (Hoskins, 1930); "floodlights at the bases of the setbacks emphasize the structure's verticality" (the report); the
+    floodlights were put out on 1 March 1942 for the war (Tribune), and the photograph of 1956 shows the building floodlit.
+    Drawn: three storeys of the walls over each roof deck (the shops' roof before the core's middle and on the south and east,
+    the wings' setbacks at the 11th and 18th floors), the core above the 22nd floor whole, the 35th and 36th floors, the
+    37th floor's penthouse, the machinery penthouse and the mast, as surfaces their lamps light, on with the skyline's floodlit
+    tops; the window glass in them dark or lit by its own rooms.
+  - ESTIMATED: the bays (scaled from the brochure's typical floor plan: the wings' 5.92 m east and west, the core's middle
+    bays 5.39 m, 5.53 m north and south) and the extra bays (6.9 m on the east, 3.9 m on the south); the storeys (the shops
+    9.0 m, offices 3.62 m: the setbacks at 38.0, 63.3, 77.8, 124.8 and 132.1 m; the 37th floor's roof 137.1 m; the machinery
+    penthouse's top 142.6 m, the nomination's 468 ft); the set-ins (the wings 1.6 m at their ends and 1.4 m at their sides at
+    the 11th floor, standing 0.6 m out from the core from the 18th; the core's middle set back a further 0.9 m from the
+    22nd; the ends drawn in 2.4 m at the 35th); the bays standing out 0.45 m, and 1.2 and 0.8 of their mean width; the
+    windows (1.35 m wide in the bays standing out, 1.55 m in the set-back ones, 2.15 m tall); the penthouse's plan (21.0 by
+    13.6 m, corners cut 2.2 m: about the nomination's 2,914 sq ft) and the machinery penthouse's (11.2 by 8.8 m); the mast's
+    taper (3.3 m across its flats at its foot, 2.3 m at the top), its fins (1.7 m out, 9.5 m up) and the galleries (5.4 m
+    across; the lower 3.4 m under the platform). ASSUMED: the floodlighting in use in 1950 (the skyline's rule; the
+    photograph of 1956 shows it in use) and which walls it lit (above); the projectors' places on the decks; the shops'
+    fronts in detail (their 1929 design, remodelled in 1967 and 1982); the south and east walls of the shops plain.
+- **The Lindbergh Beacon** (the Palmolive Beacon): two billion candlepower, the gift of Elmer A. Sperry, lit by President
+  Hoover's signal on 28 August 1930; "The beacon consisted of a carbon-arc light that revolved through the skyline every 30
+  seconds, and a second, fixed beam that pointed toward the municipal airport to direct planes" (the nomination); "the
+  revolving carbon-arc beacon ... swept across the night sky every 30 seconds. A second beam, underneath the main beacon, was
+  set in a fixed position pointing to the southwest toward the Chicago Municipal (now Midway) Airport" (the report); its beam
+  "pitched two degrees above the horizon" so as not to blind people on the ground (Modern Mechanics, July 1930); the main
+  ray 60 inches across, "blue gray"; the fixed beam of 1.1 billion candlepower from a 36-inch light (Tribune, 28 August
+  1930); the beacon's platform 602 ft above the street (the same). Put out on 1 March 1942 for the war, relit in 1944 with a
+  new light (the nomination), working until 1981 (the report): so it was sweeping the sky in June 1950.
+  - *Drawn* (`lindbergh_beacon` in `src/michigan_towers.cpp`, its meshes made once with the building's close model): the
+    lamp itself, a grey drum on a yoke over a turntable on its pedestal, turning with its beam after dark and at rest by day,
+    within 3 km; after dark the sweeping beam, one turn every 30 seconds, pitched 2 degrees up; the fixed beam toward
+    Municipal Airport (bearing 220 degrees, 16.5 km off: the airport's position from Wikipedia), from the searchlight on the
+    lower gallery; and each lamp's glare, a disc of light square to the eye, flashing out as the beam sweeps past it. Each
+    beam is a ribbon along the beam's axis, turned about it every frame to face the eye, so that its width always shows
+    whole: bright and narrow at the lamp, spreading (a degree and a quarter for the 60-inch beam), its light falling off from
+    its middle to its edges and along its length (the light a beam scatters, seen from the side, the brighter the nearer
+    the lamp), drawn blended, unlit and unfaded with distance (`DRAW_GLOW | DRAW_FAR`), 13 km of the sweeping beam and 9 km
+    of the fixed one, so that it shows for miles (from the 'L' just north of Belmont, 5.6 km off, it crosses the
+    sky). Faint in the dusk, full once the night is dark (four strengths, by how dark the night is). It burns from the
+    time the skyline's floodlit tops come on until dawn, long after the floodlights go out.
+  - *The hook in sim.cpp*: one call in the frame's blended pass, after the scene's opaque parts and the sorted glass, draws
+    whatever `lindbergh_beacon` hands back (each part a mesh, its placement and its draw flags), so that the beams test
+    against everything drawn before them and hide nothing; `BeaconPart` and `lindbergh_beacon` are declared in
+    `src/skyline.h`.
+  - ESTIMATED: the drum's size (1.9 m across, 2.1 m long), the beams' spread and the length drawn, their fade and strength,
+    the glare's size and flash. ASSUMED: the turning's sense (clockwise seen from above); the lamp at rest by day facing
+    east; the fixed beam's pitch (1 degree up); the beacon on from dusk to dawn every night; the drum's grey paint; that the
+    light of 1944 swept and aimed as the one of 1930 did.
+- **Positions.** The Palmolive's record stood 16.6 m west and 1.0 m north of the building's outline's centre, the Tribune's
+  6.0 m west and 1.7 m north of the tower's lot; both now stand there (41.8997712, -87.6235101 and 41.8903851,
+  -87.6236274), the street grid turned 1.09 and 1.5 degrees as the outlines lie. The Palmolive's tower stands 3.5 m west and
+  1.9 m north of its outline's centre (the shops' extra bays on the east and south). Neither is moved off the tracks by
+  `tools/build_skyline.py`.
+- **The scene.** Today's buildings on the two grounds: the Palmolive Building itself (way 143756601) and, by a few
+  decimetres of its outline, the Westin Michigan Avenue hotel of 1963 to its south (way 148554645); the Tribune's whole
+  block (way 150407241: the tower, the printing plant of 1920 and its enlargement of 1948, the WGN building of 1935 and the
+  court). All three were left out with the old records as well, so the scene needs nothing new taken out; but the plant and
+  the WGN building, which stood in 1950, are missing with the Tribune's block (a model of them later).
