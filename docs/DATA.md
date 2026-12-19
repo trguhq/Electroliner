@@ -3469,3 +3469,21 @@ Kenilworth: 2.7 km beyond the CTA's end of the line (`tools/build_line.py`, "nor
   A photograph of the hall in 1949 is in the library's collection, for a model later.
 - **Ends** short of Kenilworth, where the line left its right of way to run round the C&NW's station grounds along Richmond
   Road ("Kenilworth—Fifteen (15) miles per hour on the streets"): the next stretch.
+
+## The page's memory: the name boards' leak, and smaller vertices (0.2.47)
+
+- The page's memory grew without end while a station's or a landmark's name was in view, until a phone's browser threw the
+  page away and loaded it again (an iPhone after some minutes running: 600 MB and more, climbing fastest among the landmarks
+  of the North Side). wasm-ld makes a module with no entry point a "command" and wraps each export in a call to
+  `__wasm_call_ctors`, so every frame (`el_frame`) set sim.cpp's static objects back to their first state: the name boards'
+  cache (`plCache`) was emptied each frame, every board in view was built afresh every frame, and none was ever let go. The
+  constructors are now exported (`--export=__wasm_call_ctors`, which stops the wrapping) and run once by the page as soon as
+  the program is made. Measured in a browser standing at Roosevelt Road: before, 438 graphics buffers made and none let go in
+  45 s; after, none made in 8 minutes, the buffers and the program's memory flat.
+- A vertex goes to the graphics card in 20 bytes, not 28 (`GpuVertex`, src/gfx.h): the normal's direction in three signed
+  bytes and its length, which marks a lamplit surface (2) or stained glass (3), in a fourth. Meshes are built as before and
+  packed as they are handed over (`MeshBuilder::finish`); the software renderer unpacks them. At the start, Roosevelt Road:
+  540 MB of buffers (441 MB of it the 33 sections about the train, 58 MB the landmarks) becomes about 415 MB. The renders
+  before and after differ by at most 2 in 255 in any pixel, by day and by night.
+- The timetable is fetched again, up to three times, when the first fetch fails; if it never comes, the list's first entry
+  says so (free runs only) instead of showing an empty list.

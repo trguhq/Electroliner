@@ -32,7 +32,24 @@ Mesh MeshBuilder::finish() {
     Mesh m;
     m.nOpaque = io.n; m.nBlend = ib.n;
     for (int i = 0; i < ib.n; i++) io.push(ib[i]);
-    if (io.n) m.id = gfx_mesh_create(v.d, v.n, io.d, io.n);
+    if (io.n) {
+        // packed into the backend's 20-byte vertices in place, front to back: vertex i is read whole before it is written,
+        // and its 20 bytes end before vertex i + 1's 28 begin (a phone holds every mesh of the 6.5 km about the train)
+        u8* out = (u8*)v.d;
+        for (int i = 0; i < v.n; i++) {
+            const Vertex x = v[i]; GpuVertex o;
+            for (int k = 0; k < 3; k++) o.p[k] = x.p[k];
+            for (int k = 0; k < 4; k++) o.c[k] = x.c[k];
+            const float l = m_sqrt(x.n[0] * x.n[0] + x.n[1] * x.n[1] + x.n[2] * x.n[2]);
+            if (l < 1e-6f) o.n[0] = o.n[1] = o.n[2] = o.n[3] = 0;
+            else {
+                for (int k = 0; k < 3; k++) { const float q = x.n[k] / l * 127.0f; o.n[k] = (signed char)(q < 0 ? q - 0.5f : q + 0.5f); }
+                const float q = (l < 4 ? l : 4.0f) / 4 * 127.0f; o.n[3] = (signed char)(q + 0.5f);
+            }
+            memcpy(out + sizeof(GpuVertex) * (usize)i, &o, sizeof(GpuVertex));
+        }
+        m.id = gfx_mesh_create((const GpuVertex*)(const void*)out, v.n, io.d, io.n);
+    }
     v.release(); io.release(); ib.release();
     return m;
 }

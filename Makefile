@@ -38,8 +38,12 @@ build/wasm/%.o: %.cpp $(HEADERS)
 	@mkdir -p $(dir $@)
 	clang++ --target=wasm32 $(CXXFLAGS) -ffreestanding -fno-builtin -nostdlib -fno-threadsafe-statics -fvisibility=hidden -c $< -o $@
 
+# __wasm_call_ctors is exported for the page to run once, as soon as the program is made. Left to itself wasm-ld
+# makes a module with no entry point a "command" and wraps every export in a call to it, so that every frame set the
+# static objects back to their first state (until 0.2.47 that emptied the name boards' cache each frame, and the boards
+# were built afresh every frame and never let go: the page's memory grew without end while a name was in view)
 web/electroliner.wasm: $(WASMOBJ)
-	wasm-ld --no-entry --allow-undefined --export=__heap_base -z stack-size=1048576 --strip-all -o $@ $(WASMOBJ)
+	wasm-ld --no-entry --allow-undefined --export=__heap_base --export=__wasm_call_ctors -z stack-size=1048576 --strip-all -o $@ $(WASMOBJ)
 	python3 tools/stamp_wasm_size.py
 
 build/test: tests/test_main.cpp $(NATIVE) $(HEADERS)

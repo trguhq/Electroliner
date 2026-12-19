@@ -20,13 +20,14 @@ const VQ = '?v=' + (new URL(document.currentScript.src).searchParams.get('v') ||
 
   // Per-vertex lighting (hemisphere ambient plus sun), per-pixel fog. No textures.
   const VS = `#version 300 es
-    layout(location=0) in vec3 aPos; layout(location=1) in vec3 aNormal; layout(location=2) in vec4 aColor;
+    layout(location=0) in vec3 aPos; layout(location=1) in vec4 aNormal; layout(location=2) in vec4 aColor;
     uniform mat4 uMV, uProj; uniform vec3 uSun, uUp, uSunCol, uSkyAmb, uGndAmb; uniform float uUnlit, uLit, uIndoor, uDim, uNight;
     out vec4 vColor; out vec3 vView; out float vLamp;
     void main() {
       vec4 v = uMV * vec4(aPos, 1.0);
-      // a normal of length 2 marks a surface that a lamp lights (a room's wall or floor), not a lamp: see below
-      float nlen = length(aNormal); vec3 nrm = aNormal / max(nlen, 0.0001); bool glass = nlen > 2.5, surf = nlen > 1.5 && !glass;
+      // a normal of length 2 marks a surface that a lamp lights (a room's wall or floor), not a lamp: see below (the normal
+      // comes as its direction in xyz and its length over 4 in w)
+      float nlen = aNormal.w * 4.0; vec3 nrm = aNormal.xyz / max(length(aNormal.xyz), 0.0001); bool glass = nlen > 2.5, surf = nlen > 1.5 && !glass;
       vec3 light = mix(uGndAmb, uSkyAmb, 0.5 + 0.5 * dot(nrm, uUp)) + uSunCol * max(dot(nrm, uSun), 0.0);
       // in opaque geometry alpha is a lamp's threshold: the vertex glows once uLit passes it (1/255: always)
       light = mix(light, max(light, vec3(0.60, 0.52, 0.40)), uIndoor);     // indoors after dark: the car's own lamps
@@ -81,10 +82,11 @@ const VQ = '?v=' + (new URL(document.currentScript.src).searchParams.get('v') ||
       views();
       const vao = gl.createVertexArray(); gl.bindVertexArray(vao);
       const vbo = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, vbo);
-      gl.bufferData(gl.ARRAY_BUFFER, u8.subarray(vptr, vptr + nv * 28), gl.STATIC_DRAW);
-      gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 3, gl.FLOAT, false, 28, 0);
-      gl.enableVertexAttribArray(1); gl.vertexAttribPointer(1, 3, gl.FLOAT, false, 28, 12);
-      gl.enableVertexAttribArray(2); gl.vertexAttribPointer(2, 4, gl.UNSIGNED_BYTE, true, 28, 24);
+      // 20 bytes a vertex (GpuVertex, src/gfx.h): position, the normal in four signed bytes, colour
+      gl.bufferData(gl.ARRAY_BUFFER, u8.subarray(vptr, vptr + nv * 20), gl.STATIC_DRAW);
+      gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 3, gl.FLOAT, false, 20, 0);
+      gl.enableVertexAttribArray(1); gl.vertexAttribPointer(1, 4, gl.BYTE, true, 20, 12);
+      gl.enableVertexAttribArray(2); gl.vertexAttribPointer(2, 4, gl.UNSIGNED_BYTE, true, 20, 16);
       const ibo = gl.createBuffer(); gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, ibo);
       gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, u8.subarray(iptr, iptr + ni * 4), gl.STATIC_DRAW);
       gl.bindVertexArray(null);
@@ -152,6 +154,7 @@ const VQ = '?v=' + (new URL(document.currentScript.src).searchParams.get('v') ||
     } else bytes = await res.arrayBuffer();
     loading(0.82, 'Starting the simulator…'); await painted();
     wasm = (await WebAssembly.instantiate(bytes, { env })).instance.exports; wasmBytes = bytes;
+    if (wasm.__wasm_call_ctors) wasm.__wasm_call_ctors();       // the static objects' first state, once (see the Makefile)
   } catch (e) { return fail('Could not load electroliner.wasm: ' + e.message); }
   memory = wasm.memory;
   loading(0.86, 'Building the landmarks and the line…'); await painted();
@@ -164,6 +167,7 @@ const VQ = '?v=' + (new URL(document.currentScript.src).searchParams.get('v') ||
     for (const m of meshes.values()) { gl.deleteVertexArray(m.vao); gl.deleteBuffer(m.vbo); gl.deleteBuffer(m.ibo); }
     meshes.clear(); stats.meshes = 0;
     const fresh = (await WebAssembly.instantiate(wasmBytes, { env })).instance.exports;
+    if (fresh.__wasm_call_ctors) fresh.__wasm_call_ctors();
     wasm = fresh; memory = wasm.memory; f32 = u8 = null;
     if (id && wasm.el_line) wasm.el_line(id);
     wasm.el_init(); lineNow = id;

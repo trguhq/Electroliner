@@ -15,12 +15,20 @@ const u8* soft_pixels() { return color; }
 int soft_live_meshes() { return live; }
 long soft_triangles_drawn() { return tris; }
 
-int gfx_mesh_create(const Vertex* v, int nv, const u32* idx, int ni) {
+int gfx_mesh_create(const GpuVertex* g, int nv, const u32* idx, int ni) {
     int id = -1;
     for (int i = 0; i < nmeshes; i++) if (!meshes[i].used) { id = i; break; }
     if (id < 0) { meshes = (SMesh*)realloc(meshes, sizeof(SMesh) * (size_t)(nmeshes + 1)); id = nmeshes++; }
     SMesh& m = meshes[id];
-    m.v = (Vertex*)malloc(sizeof(Vertex) * (size_t)nv); memcpy(m.v, v, sizeof(Vertex) * (size_t)nv);
+    m.v = (Vertex*)malloc(sizeof(Vertex) * (size_t)nv);
+    for (int i = 0; i < nv; i++) {             // unpacked as the shader does: the direction made whole, times the length
+        Vertex& x = m.v[i]; const GpuVertex& o = g[i];
+        float d[3], dl = 0, l = o.n[3] / 127.0f * 4;
+        for (int k = 0; k < 3; k++) { d[k] = o.n[k] / 127.0f; dl += d[k] * d[k]; }
+        dl = sqrtf(dl);
+        for (int k = 0; k < 3; k++) { x.p[k] = o.p[k]; x.n[k] = dl > 1e-6f ? d[k] / dl * l : 0; }
+        for (int k = 0; k < 4; k++) x.c[k] = o.c[k];
+    }
     m.idx = (u32*)malloc(4 * (size_t)ni); memcpy(m.idx, idx, 4 * (size_t)ni);
     m.nv = nv; m.ni = ni; m.used = true; live++;
     return id + 1;

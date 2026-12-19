@@ -3,7 +3,10 @@
 #pragma once
 #include "base.h"
 
-struct Vertex { float p[3]; float n[3]; u8 c[4]; };   // 28 bytes
+struct Vertex { float p[3]; float n[3]; u8 c[4]; };   // 28 bytes, as a mesh is built
+// ... and 20 as it is handed to the backend (MeshBuilder::finish): the normal's direction in three signed bytes (times 127)
+// and its length, which says what the surface is (0, 1, 2 or 3: see below), in the fourth (over 4, times 127)
+struct GpuVertex { float p[3]; signed char n[4]; u8 c[4]; };
 
 enum { DRAW_BLEND = 1, DRAW_SKY = 2, DRAW_GLOW = 4, DRAW_FAR = 8, DRAW_HAZE = 16, DRAW_INDOOR = 32, DRAW_DIM = 64, DRAW_SHADE = 128, DRAW_TOP = 256 };   // shade: a car's interior seen from outside: by day it lies in the car's shadow, darker than the daylight outside   // dim: seen from inside the car, where the eye is adjusted to the daylight outside;   // indoor: lit by its own lamps once they are on;   // haze: seen through thin haze only (distant landmarks);   // far: a glow seen at any distance (a lamp's own halo, not light on the ground)
 // top: drawn over everything, with no depth test (the name boards; drawn last)
@@ -26,7 +29,7 @@ const int ENV_FLOATS = 32, ENV_LIT = 29;
 // The modelview is built in double precision relative to the camera, so the
 // floats the backend sees are always small.
 extern "C" {
-int gfx_mesh_create(const Vertex* v, int nv, const u32* idx, int ni);
+int gfx_mesh_create(const GpuVertex* v, int nv, const u32* idx, int ni);
 void gfx_mesh_destroy(int id);
 void gfx_begin(int w, int h, const float* env);
 // Start a nearer layer over what is drawn so far: a new projection (the first 16 floats of
