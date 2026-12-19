@@ -341,8 +341,9 @@ with open(os.path.join(ROOT, 'src/gen/line_%s.cpp' % LINE), 'w') as f:
             'extern const int AREA_OF_MAIN_%s[]; extern const int NAREA_OF_MAIN_%s;\n'
             'extern const float LINE_POWER_%s[]; extern const int NLINE_POWER_%s;\n'
             'struct CtaPath; extern const CtaPath CTA_PATHS_%s[]; extern const int CTA_NPATHS_%s;\n'
+            'struct TtStop; struct TtTrain; extern const TtStop TT_STOPS_%s[]; extern const TtTrain TT_TRAINS_%s[]; extern const int TT_NTRAINS_%s;\n'
             'static const ScenePlat plats[] = {{0, 0, 0, 0, 0, 0, -1, 0}}; static const int nplats = 0;\n'
             'extern const LineData line_%s = {"%s", %.1f, &route_%s, &scene_%s, BRANCH_RAILS_%s, &NBRANCH_RAILS_%s, plats, &nplats,\n'
-            '  AREA_OF_MAIN_%s, &NAREA_OF_MAIN_%s, LINE_POWER_%s, &NLINE_POWER_%s, CTA_PATHS_%s, &CTA_NPATHS_%s};\n'
-            % (LINE, LINE, LINE, LINE, U, U, U, U, U, U, U, U, LINE, 'Howard Street - Linden Avenue', S0, LINE, LINE, U, U, U, U, U, U, U, U))
+            '  AREA_OF_MAIN_%s, &NAREA_OF_MAIN_%s, LINE_POWER_%s, &NLINE_POWER_%s, CTA_PATHS_%s, &CTA_NPATHS_%s,\n  TT_STOPS_%s, TT_TRAINS_%s, &TT_NTRAINS_%s};\n'
+            % (LINE, LINE, LINE, LINE, U, U, U, U, U, U, U, U, U, U, U, LINE, 'Howard Street - Linden Avenue', S0, LINE, LINE, U, U, U, U, U, U, U, U, U, U, U))
 print('wrote src/gen/route_%s.cpp, src/gen/line_%s.cpp and build/line_%s/' % (LINE, LINE, LINE))

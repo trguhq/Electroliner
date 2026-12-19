@@ -17,7 +17,7 @@ enum { LINE_MAIN, LINE_EVANSTON, LINE_COUNT };
 // parking lots, grave markers and water) is listed by section from section s0 / SECTION_LEN on, those before empty.
 // Its other lists (streets for traffic, junctions, areas, high-tension towers, substations, stations, signals, grade
 // crossings, street bridges) are whole: made for the line from end to end by the same tools, its main-line part included.
-struct CtaPath;
+struct CtaPath; struct TtStop; struct TtTrain;
 struct LineData {
     const char* name;
     double s0;                              // where it leaves the main line (a section boundary)
@@ -28,6 +28,7 @@ struct LineData {
     const int* areaOfMain; const int* nAreaOfMain;  // the main line's water triangles before s0 name its areas: their numbers in this line's list
     const float* power; const int* npower;          // the power from s0 on: (s, kind) pairs, each kind holding from its s to the next: 0 third rail, 1 trolley wire
     const CtaPath* cta; const int* ncta;            // the CTA's courses on the line (tools/build_cta_paths.py with LINE): its own services and the main line's
+    const TtStop* ttStops; const TtTrain* ttTrains; const int* ttN;     // the North Shore's timetable over the line (tools/build_timetable.py with LINE)
     // (the counts by pointer: they are other files' constants, which no data here may be made from before the program runs)
 };
 extern const LineData line_evanston;

@@ -3160,6 +3160,8 @@ is built twice.
 - Cars: in 1950 the line was worked by wooden cars, the articulated 5001-5004 on the shuttle from July 1949; the
   4000-series came about 1957 (chicago-l.org). The model's CTA trains are 4000s here as on the main line: a stand-in.
   Under the wire each car's trailing trolley pole is up.
-- The North Shore's own trains (its Shore Line trains through Evanston) are not run on this line yet: they come with the
-  Shore Line north of Linden.
+- The North Shore's own timetable trains run on this line as on the main line from Roosevelt Road to Howard
+  (`src/gen/timetable_evanston.cpp`, `tools/build_timetable.py` with LINE=evanston), where the line leaves theirs: there
+  every run ends for now. Their Shore Line trains on through Evanston (calling at Church Street, Foster, Noyes and
+  Central) come with the Shore Line north of Linden, so that they have their own way on past the CTA's terminal.
 - Not yet done: the stations' own buildings, the landmarks, the Shore Line beyond Linden.

@@ -1391,9 +1391,9 @@ void sim_configure(int from, int to, int year, int dayOfYear, double clockSecond
     world_update(g->world, t.s, 0);
     cta_tell_player();
     cta_reset(g->cta, *g->world.route, clockSeconds, weekday_of(year, dayOfYear), g->ctaOn);
-    // (the North Shore's own timetable trains run the Skokie Valley route north of Howard: on the main line only; on the
-    // Evanston line their Shore Line trains are still to come, with the Shore Line itself)
-    nsl_reset(g->nsl, *g->world.route, clockSeconds, weekday_of(year, dayOfYear), dstHours > 0, g->ctaOn && LINE == LINE_MAIN);
+    // (the North Shore's own timetable trains: on a line of its own, its timetable runs them as far as Howard, where the
+    // line leaves theirs; src/gen/timetable_<line>.cpp)
+    nsl_reset(g->nsl, *g->world.route, clockSeconds, weekday_of(year, dayOfYear), dstHours > 0, g->ctaOn);
     g->branches = Branches{}; g->branches.lastClock = -1;
     traffic_reset(*g->traffic, clockSeconds, weekday_of(year, dayOfYear));
 }

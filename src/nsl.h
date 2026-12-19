@@ -11,7 +11,8 @@ const int NSL_MAX_TRAINS = 40, NSL_MAX_CARS = 6, NSL_TYPES = 6;      // 0-3 coac
 // the timetable: where the middle of a train stands at each stop of a run and when it leaves (seconds after midnight, going on past 86400)
 struct TtStop { float s; int t; };
 struct TtTrain { short no; unsigned char kind, days, season; signed char dir; int first, n; };     // kind 0 limited, 1 express, 2 local, 3 Electroliner; days: bit 0 Sunday .. bit 6 Saturday; season 1 daylight time only, 2 standard time only
-extern const TtStop TT_STOPS[]; extern const TtTrain TT_TRAINS[]; extern const int TT_NTRAINS;
+extern const TtStop* TT_STOPS; extern const TtTrain* TT_TRAINS; extern int TT_NTRAINS;      // the line in use's (src/line.cpp)
+extern const TtStop TT_STOPS_MAIN[]; extern const TtTrain TT_TRAINS_MAIN[]; extern const int TT_NTRAINS_MAIN;
 struct NslTrain { bool live, electro; int dir, cars, kind, lead, no; double s, v; bool aside, clear; };      // s: its front; aside: on the passing track wherever there is one beside it; clear: standing in one, off the main track
 struct Nsl {
     Mesh car[NSL_TYPES], inside[NSL_TYPES];
