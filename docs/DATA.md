@@ -3425,3 +3425,47 @@ west side was something else. HAER IL-1197 was not read (loc.gov refuses automat
   24`), 0 failed; renders before and after of the steel structure at Fullerton, the Loop on Wabash, the Foster Avenue
   bridge, the embankment at Loyola, Granville and Morse, the Evanston line at Howard, south of South Boulevard and in
   Wilmette, and the North Shore's line from Ridge Avenue to East Prairie Road (unchanged there, pixel for pixel).
+
+## The Shore Line north of Linden, first two miles (not yet published)
+
+The Evanston line runs on beyond Linden as the North Shore's own line, the Shore Line, through Wilmette to short of
+Kenilworth: 2.7 km beyond the CTA's end of the line (`tools/build_line.py`, "north of Linden").
+
+- **The way it went.** The North Shore left the 'L' at Linden Avenue and ran north to Greenleaf Avenue, west down the middle
+  of Greenleaf, and north-west on its own right of way beside the C&NW to Kenilworth ("Trains ran interurban fashion in
+  Greenleaf Avenue in Wilmette, a block north of Linden Avenue, to a private row on the east side of the C&NW"; "street-running
+  on Greenleaf Avenue, double-track, just like any normal streetcar line": forum.trains.com, "North Shore Line, Linden,
+  Wilmette"; CERA Bulletin 107, map 1, p. 174). Greenleaf's middle line is the map's Greenleaf Avenue (OpenStreetMap ways
+  247983857, 252694367, 252694366, 59527846, 23129375, tagged as the old railway); the right of way's, the double track's
+  middle 16 m east of the C&NW's east track (way 59237993): ESTIMATED from today's Green Bay Trail, which wanders across it.
+  The curves' radii are ESTIMATED: 100 m off the 'L' into Greenleaf, 60 m from Greenleaf onto the right of way.
+- **Linden, simplified.** In 1950 the North Shore's tracks passed some 40 m east of the model's Linden (today's, of 1993) and
+  the CTA's terminal stood west of it, its station house at Linden Avenue and 4th Street (the ISGS air photograph of 1938-39).
+  The model's line runs on from the model's platform, the CTA's runs end there (the driven CTA train stops at its bumpers'
+  place, `line_cta_end`; the CTA's courses turn there), and the station house of 1913 stands at its own corner, on the
+  outline of the building that still stands (way 182569314), its rear passage towards the 1950 terminal's platform, which is
+  not modelled.
+- **The street.** The double track lies in the paving, drawn with the street as in Milwaukee's streets (`build_street`):
+  brick (ASSUMED), 15 m kerb to kerb (ASSUMED), the trolley wire hung from span wires on poles at the kerbs; the cross streets
+  meet it as streets, with no gates, and the cars keep to their lanes beside the tracks. Each line's own streets come from its
+  data (`line_streets`, src/line.h). The rails stand 0.24 m over the street's surface, as in Milwaukee.
+- **Speeds.** "Wilmette—Eight (8) miles per hour across streets. Fifteen (15) miles per hour on Greenleaf Ave. Full stop
+  southbound at Linden Ave." (the North Shore's rule book, in CERA Bulletin 107): 15 mph through Linden, round into Greenleaf
+  and along it; 35 mph on the right of way (ASSUMED).
+- **Stops.** Wilmette Ave. ("Wilmette Ave. (Main Station)"), placed between Wilmette and Central Avenues' crossings, and
+  Forest Ave. ("Forest and Elmwood"), between Forest and Elmwood Avenues' (the rule book's list of stations; the folder of
+  5 June 1949): low platforms and a shelter until each is modelled. The street stops at 6th, 8th and 10th Streets on
+  Greenleaf were taken out before 1941-42 (CERA Bulletin 107, map 1). Lake Ave., a flag stop in the rule book, is not in the
+  1949 folder and is left out.
+- **Trains.** The Shore Line's runs now go on from Howard through Evanston to the end of the line built: 63 of them. The
+  folder gives their times at Howard Street and North Chicago Junction only; the stops between are train 513's (p. 5: Howard
+  6.13, Church St. 6.18, Foster 6.19, Noyes 6.20, Central 6.21, Linden 6.24, Wilmette Ave. 6.29, Forest Ave. 6.30), the same
+  minutes after Howard for every train and before it southbound (ASSUMED); Church St. at the 'L''s Davis Street station.
+- **Power.** The trolley wire ran from Howard to Isabella in 1950: third rail replaced it between Howard and South Boulevard
+  only on 6 July 1963 (chicago-l.org, South Boulevard). The model had the later arrangement (third rail to South Boulevard);
+  now: wire from Howard, third rail from Isabella to Linden (CL-IS), the North Shore's wire beyond Linden.
+- **Wilmette Village Hall,** 1200 Wilmette Avenue, beside the right of way: a hall stood there from 1910 to 1975 (Henry J.
+  Schlacks's, with Grecian columns: Wilmette Public Library's local history); the outline drawn is today's, of about 1975.
+  A photograph of the hall in 1949 is in the library's collection, for a model later.
+- **Ends** short of Kenilworth, where the line left its right of way to run round the C&NW's station grounds along Richmond
+  Road ("Kenilworth—Fifteen (15) miles per hour on the streets"): the next stretch.

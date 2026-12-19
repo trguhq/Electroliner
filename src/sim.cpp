@@ -338,7 +338,7 @@ static void build_stations(const World& w) {
             auto gap = [&](double s, double& a, double& b) { double U[4]; if (s < 4 || tracksAt(s, U) != nt) return 0.0; a = U[i]; b = U[i + 1]; return a - b; };
             double a, b, s0 = at, s1 = at;
             while (s0 > at - 105 && gap(s0 - 5, a, b) > 4.9) s0 -= 5;
-            while (s1 < at + 105 && s1 + 5 <= route_length(rd) - 3 && gap(s1 + 5, a, b) > 4.9) s1 += 5;      // (not past the end of the track, at a terminal)
+            while (s1 < at + 105 && s1 + 5 <= (line_cta_end() > 0 ? m_min(line_cta_end(), route_length(rd)) : route_length(rd)) - 3 && gap(s1 + 5, a, b) > 4.9) s1 += 5;      // (not past the end of the track, at a terminal: the CTA's, Linden, on a line going on as the North Shore's)
             if (s1 - s0 < 40) continue;
             built++;
             const double h = 1.15, edge = 1.55;
@@ -771,9 +771,21 @@ static const Spot SPOTS[] = {
     {118140, 118290, 15, 30},       // Oklahoma: northbound at restricted speed onto the double track, southbound 30
 };
 // A line's own part (the Evanston 'L', Howard to Linden): 'L' running, 45 mph as on the North Side main line north of Wilson
-// (ASSUMED: no figure for the Evanston line was found), and 15 mph over the last 150 m into the terminal's track.
+// (ASSUMED: no figure for the Evanston line was found), and 15 mph over the last 150 m into the terminal's track. Beyond
+// Linden, the North Shore's own line: 15 mph through Linden, round into Greenleaf Avenue and along it ("Fifteen (15) miles per
+// hour on Greenleaf Ave.": its rule book, CERA Bulletin 107), and 35 on its right of way beside the C&NW (ASSUMED).
 static double zone_limit(double s, int dir) {
-    if (!line_on_main(s)) { double mph = s > route_length(*g->world.route) - 150 ? 15 : 45; return mph * 0.44704; }
+    if (!line_on_main(s)) {
+        const double ce = line_cta_end(), end = g->ctaCars && ce > 0 ? ce : route_length(*g->world.route);
+        double mph = 45;
+        if (ce > 0 && s > ce - 150) {
+            mph = s < ce + 150 ? 15 : 35;
+            const float* runs = nullptr; int nr = line_streets(&runs);
+            for (int i = 0; i < nr; i++) if (s > runs[i * 4] - 150 && s < runs[i * 4 + 1] + 100) mph = 15;
+        }
+        if (s > end - 150) mph = 15;
+        return mph * 0.44704;
+    }
     double d = s - ROUTE_HOWARD; int k = 0;
     while (d > ZONES[k].to) k++;
     double mph = g->ctaCars ? ZONES[k].cta : ZONES[k].nsl;
@@ -1615,6 +1627,8 @@ void sim_step(double dt) {
         train_step(t, rd, h);
         left -= h;
     }
+    // On the Evanston line a CTA train's run ends at Linden: the line beyond is the North Shore's (line_cta_end)
+    if (g->ctaCars && t.dir > 0 && line_cta_end() > 0 && t.s > line_cta_end()) { t.s = line_cta_end(); t.v = 0; if (t.lever > 0) t.lever = 0; }
     // The end of North Shore service going south: a train that comes down from the north stops
     // short of the 'L' tracks beyond Roosevelt Road (one that starts south of it may go on).
     if (route_pocket == 2 && !g->turn && (t.dir < 0 || t.s - train_len() > ROOSEVELT_POCKET[1] + 2)) route_pocket = 0;      // (out of the centre track and clear of its switch)

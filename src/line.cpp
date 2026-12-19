@@ -157,6 +157,8 @@ void line_use(int id) {
 const RouteData& line_route() { return CUR ? CRD : route_howard_dempster; }
 const SceneData& line_scene() { return CUR ? CSC : scene_howard_dempster; }
 bool line_on_main(double s) { return !CUR || s < CUR->s0; }
+int line_streets(const float** runs) { *runs = CUR ? CUR->streets : nullptr; return CUR && CUR->streets ? *CUR->nstreets : 0; }
+double line_cta_end() { return CUR ? CUR->ctaEnd : 0; }
 double line_split() { return CUR ? CUR->s0 : 1e18; }
 bool line_third_rail(double s) {
     if (!CUR || s < CUR->s0) return s < third_rail_end();

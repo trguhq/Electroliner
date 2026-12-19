@@ -352,7 +352,7 @@ Traffic* traffic_create(const World& w) {
         int onStreet = 0;
         for (int k = 0; k < p.n; k++) {
             t->bend[p.first + k] = 99;
-            if (t->s[p.first + k] > ROUTE_STREET0 - 30 && m_abs(lat[p.first + k] + TRACK_SPACING / 2) < 9) onStreet++;
+            if ((t->s[p.first + k] > ROUTE_STREET0 - 30 || world_track_paved(t->s[p.first + k])) && m_abs(lat[p.first + k] + TRACK_SPACING / 2) < 9) onStreet++;
             if (k == 0 || k + 1 >= p.n) continue;
             double ax = q[k * 3] - q[k * 3 - 3], az = q[k * 3 + 1] - q[k * 3 - 2], bx = q[k * 3 + 3] - q[k * 3], bz = q[k * 3 + 4] - q[k * 3 + 1];
             double la = m_sqrt(ax * ax + az * az), lb = m_sqrt(bx * bx + bz * bz);

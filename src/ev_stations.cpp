@@ -717,20 +717,21 @@ void central_exit(MeshBuilder& mb, const Ctx& c, double groundY) {
 
 // ======================================================================================================================
 namespace {
+// the end of the CTA's track: Linden's bumpers, or the line's end
+static double track_end(const RouteData& rd) { const double e = line_cta_end(); return e > 0 ? m_min(e, route_length(rd)) : route_length(rd); }
 // ---- Linden Avenue, Wilmette (1913, 1917; Arthur U. Gerber) ----
 // "a small, box-shaped Bungaloid/Prairie School structure with stucco walls and exposed half-timbering and heavy angled
 // brackets. The brackets featured globed light fixtures ... and support the projecting eaves ... tall, narrow windows in bands
 // ... In 1917 ... the low-pitched "wings" were added to each side ... The "wings" originally had flat roofs"; "The rear of the
 // station house emptied onto an island platform serving two tracks. The wood-deck platform featured a canopy with wooden
 // center posts and angled brackets" (chicago-l.org; photographs of 1917, 1974, 1985, 1993, 2002). Its plan: OpenStreetMap way
-// 182569314, the building as it stands (16.6 m long, 11.6 m across the wings). The model's track is today's (1993), laid east of
-// the terminal of 1950, so the house stands at the head of the model's platform, turned to its line, as it stood to its own:
-// some 70 m east-south-east of its true place at Linden Avenue and 4th Street.
-void linden(MeshBuilder& mb, MeshBuilder* in, MeshBuilder* lights, V3 lightOff, const Ctx& c, double floorY, double sRear, double vC) {
-    const RouteData& rd = *c.rd;
-    Frame f = route_frame(rd, m_min(sRear, route_length(rd)));
-    V3 p = f.p + f.t * (sRear - m_min(sRear, route_length(rd)));
-    C = V3{p.x, floorY, p.z} - c.anchor + normalize(V3{f.r.x, 0, f.r.z}) * vC; A = normalize(V3{f.t.x, 0, f.t.z}); N = normalize(V3{f.r.x, 0, f.r.z});
+// 182569314, the building as it stands (16.6 m long, 11.6 m across the wings). It stands at its own place, at Linden Avenue and
+// 4th Street, its front to the corner (north-west) and its rear passage towards where the terminal's platform of 1950 was (not
+// modelled: the model's track is today's, of 1993, laid some 70 m east of it, and runs on north as the North Shore's Shore Line).
+const double LINDEN_REAR[2] = {-1503.49, -5982.75}, LINDEN_MID[2] = {-1509.43, -5988.69}, LINDEN_AXIS[2] = {-0.7074, -0.7068};      // (the outline's long axis, rear to front)
+void linden(MeshBuilder& mb, MeshBuilder* in, MeshBuilder* lights, V3 lightOff, const Ctx& c, double floorY) {
+    const RouteData& rd = *c.rd; (void)rd;
+    C = V3{LINDEN_REAR[0], floorY, LINDEN_REAR[1]} - c.anchor; A = V3{LINDEN_AXIS[0], 0, LINDEN_AXIS[1]}; N = V3{-A.z, 0, A.x};
     const Col stucco = rgb(0.80, 0.70, 0.50), timber = rgb(0.30, 0.20, 0.13), roof = roofc(rgb(0.36, 0.22, 0.18)), base = rgb(0.58, 0.55, 0.50);
     // the plan (u from the rear passage's end): the passage to the platform 0..3.5 (4.6 wide), the main block 3.5..16.6 (7.8
     // wide), the wings either side of it 7.4..13.2 (1.9 wide each)
@@ -1133,7 +1134,7 @@ void island_extent(const RouteData& rd, double at, double& s0, double& s1) {
     auto gap = [&](double s) { double a, b; tracks_at(rd, s, a, b); return a - b; };
     s0 = at; s1 = at;
     while (s0 > at - 105 && s0 - 5 >= 4 && gap(s0 - 5) > 4.9) s0 -= 5;
-    while (s1 < at + 105 && s1 + 5 <= route_length(rd) - 3 && gap(s1 + 5) > 4.9) s1 += 5;
+    while (s1 < at + 105 && s1 + 5 <= track_end(rd) - 3 && gap(s1 + 5) > 4.9) s1 += 5;
 }
 void foster_noyes_platform(const Ctx& c, bool foster) {
     double s0, s1; island_extent(*c.rd, c.s, s0, s1);
@@ -1205,7 +1206,7 @@ void clears_init(const RouteData& rd, const SceneData& sc) {
         if (k == EV_DAVIS) add(DAVIS_H.u0, DAVIS_H.u1, DAVIS_H.v0, DAVIS_H.v1);
         if (k == EV_FOSTER) add(FOSTER_H.u0, FOSTER_H.cu1, FOSTER_H.v0, FOSTER_H.v1);
         if (k == EV_NOYES) add(NOYES_H.u0, NOYES_H.u1, NOYES_H.v0, NOYES_H.v1);
-        if (k == EV_LINDEN) { add(22.0, 42.0, -11.0, 3.0); add(66.0, 85.0, -70.0, -55.5); }
+        if (k == EV_LINDEN && NCLEARS < 16) CLEARS[NCLEARS++] = Clear{LINDEN_MID[0], LINDEN_MID[1], LINDEN_AXIS[0], LINDEN_AXIS[1], 9.4, 6.9};      // the house's own place
         for (int j = 0; j < nb; j++) {
             const double um = st + (box2[j][0] + box2[j][1]) / 2, vm = (box2[j][2] + box2[j][3]) / 2;
             Frame f = route_frame(rd, m_min(um, route_length(rd))); V3 p = f.p + f.t * (um - m_min(um, route_length(rd))) + f.r * vm;
@@ -1251,7 +1252,7 @@ int ev_stations_build(const World& w, MeshBuilder& mb, MeshBuilder& lights, V3 a
         }
         // the building: near (with its rooms), far; each placed at its own origin
         EvBuilt& b = out[n];
-        double sAt = st.s, floorY = 0, sRear = 0, vC = 0;
+        double sAt = st.s, floorY = 0;
         // (a house under the tracks has its floor at the level of the street before it, which may stand above the ground: at Central
         // the street is drawn 0.75 m over the ground under the bridge)
         auto street = [&](double s, double lat) { Frame f = route_frame(rd, s); V3 q = f.p + f.r * lat; return m_max(world_ground(rd, q.x, q.z), world_road_ground(w, q.x, q.z)); };
@@ -1261,12 +1262,12 @@ int ev_stations_build(const World& w, MeshBuilder& mb, MeshBuilder& lights, V3 a
         if (br) { sAt = st.s + (br->u0 + br->u1) / 2; floorY = 0; for (int k = 0; k < 3; k++) floorY = m_max(floorY, street(st.s + br->u0 + 1 + k * 4, br->v1 + 1.0)); floorY += 0.02; }
         if (kind == EV_FOSTER || kind == EV_NOYES) { sAt = st.s + (wd.u0 + wd.u1) / 2; floorY = -1e9; for (int k = 0; k < 3; k++) floorY = m_max(floorY, street(st.s + wd.u0 + 0.5 + k * 3, -2.0)); floorY += 0.03; }
         if (kind == EV_LINDEN) {
-            double end = route_length(rd); sRear = m_min(st.s + 23.5, end + 0.5); sAt = sRear;
-            double a, bb; tracks_at(rd, m_min(st.s + 10, end), a, bb); vC = (a + bb) / 2;
-            Frame f = route_frame(rd, m_min(sRear, end)); V3 q = f.p + f.r * vC; floorY = world_ground(rd, q.x, q.z) + 0.02;
+            floorY = -1e9;
+            for (int k = -1; k <= 1; k++) floorY = m_max(floorY, world_ground(rd, LINDEN_MID[0] + LINDEN_AXIS[0] * 8 * k, LINDEN_MID[1] + LINDEN_AXIS[1] * 8 * k));
+            floorY += 0.02;
         }
         Frame fa = route_frame(rd, m_min(sAt, route_length(rd)));
-        b.at = V3{fa.p.x, floorY, fa.p.z};
+        b.at = kind == EV_LINDEN ? V3{LINDEN_MID[0], floorY, LINDEN_MID[1]} : V3{fa.p.x, floorY, fa.p.z};
         MeshBuilder nb, fb, ib;
         Ctx bc = {&w, &rd, st.s, b.at, &nb, &lights};
         V3 lightOff = b.at - anchor;
@@ -1276,7 +1277,7 @@ int ev_stations_build(const World& w, MeshBuilder& mb, MeshBuilder& lights, V3 a
             bc.mb = &m;
             if (kind == EV_SOUTH_BLVD) south_blvd(m, in, lt, lightOff, bc, floorY);
             if (kind == EV_CENTRAL) { central(m, in, lt, lightOff, bc, floorY); central_exit(m, bc, floorY); }
-            if (kind == EV_LINDEN) linden(m, in, lt, lightOff, bc, floorY, sRear, vC);
+            if (kind == EV_LINDEN) linden(m, in, lt, lightOff, bc, floorY);
             if (br || kind == EV_FOSTER || kind == EV_NOYES) {
                 // the frame: at the station's place along the line, on the house's floor (u and v as in the tables)
                 Frame f = route_frame(rd, st.s); C = V3{f.p.x, floorY, f.p.z} - b.at; A = normalize(V3{f.t.x, 0, f.t.z}); N = normalize(V3{f.r.x, 0, f.r.z});
@@ -1285,7 +1286,10 @@ int ev_stations_build(const World& w, MeshBuilder& mb, MeshBuilder& lights, V3 a
             }
         }
         b.nearM = nb.finish(); b.farM = fb.finish(); b.inM = ib.finish();
-        if (kind == EV_LINDEN) { NEAR = true; Ctx lc = {&w, &rd, st.s, anchor, &mb, &lights}; linden_canopy(lc, st.s - 62, route_length(rd) - 3.2); bumpers(lc); }
+        if (kind == EV_LINDEN) {          // (the bumpers only where the track ends there: the North Shore's line may go on)
+            NEAR = true; Ctx lc = {&w, &rd, st.s, anchor, &mb, &lights}; linden_canopy(lc, st.s - 62, track_end(rd) - 3.2);
+            if (track_end(rd) >= route_length(rd) - 1) bumpers(lc);
+        }
         n++;
     }
     NEAR = true; SNOW = false;

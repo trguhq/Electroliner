@@ -29,6 +29,8 @@ struct LineData {
     const float* power; const int* npower;          // the power from s0 on: (s, kind) pairs, each kind holding from its s to the next: 0 third rail, 1 trolley wire
     const CtaPath* cta; const int* ncta;            // the CTA's courses on the line (tools/build_cta_paths.py with LINE): its own services and the main line's
     const TtStop* ttStops; const TtTrain* ttTrains; const int* ttN;     // the North Shore's timetable over the line (tools/build_timetable.py with LINE)
+    const float* streets; const int* nstreets;      // the streets its own track lies in: (from s, to s, half the width kerb to kerb, paving: 0 brick, 1 asphalt) each
+    double ctaEnd;                                  // where the CTA's runs end, short of the line's end (Linden, the North Shore going on); 0: at its end
     // (the counts by pointer: they are other files' constants, which no data here may be made from before the program runs)
 };
 extern const LineData line_evanston;
@@ -42,3 +44,5 @@ const SceneData& line_scene();
 bool line_on_main(double s);
 double line_split();                        // where the line leaves the main line (beyond its end on the main line itself)
 bool line_third_rail(double s);             // is a train at s taking power from a third rail (else from the trolley wire)
+int line_streets(const float** runs);       // the streets the line's own track lies in (Milwaukee's, on the main line, are world.cpp's): how many, and each's (from, to, half width, paving)
+double line_cta_end();                      // where the CTA's runs end on the line in use (0: at its end)

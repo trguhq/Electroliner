@@ -79,7 +79,7 @@ void sound_update(Sim& S, V3 ear, V3 right, V3 up, double dt) {
     o[SND_KIND] = S.ctaCars ? 2 : S.coachCars ? 1 : 0;
     o[SND_OWN_DIST] = (float)(inside ? 0 : od);
     if (!inside && od >= 1) { double b[3]; bearing(op, ear, right, up, back, b); o[SND_OWN_PAN] = (float)b[0]; o[SND_OWN_UP] = (float)b[1]; o[SND_OWN_BACK] = (float)b[2]; }      // (inside: heard all round)
-    o[SND_STREET] = mid > ROUTE_STREET0 - 10 ? 1.0f : 0.0f;
+    o[SND_STREET] = mid > ROUTE_STREET0 - 10 || world_track_paved(mid) ? 1.0f : 0.0f;
     o[SND_BRIDGE] = (float)bridge; o[SND_CURVE] = (float)m_clamp((220.0 - radius) / 160.0, 0.0, 1.0);
     o[SND_CARS] = (float)(S.ctaCars ? S.ctaCars : S.coachCars ? S.coachCars : 4); o[SND_ACCEL] = (float)t.accel; o[SND_EMERGENCY] = t.emergency ? 1 : 0;
 
@@ -100,7 +100,7 @@ void sound_update(Sim& S, V3 ear, V3 right, V3 up, double dt) {
         Frame fr = route_frame(rd, m); double lat = d < 0 ? route_southbound(rd, m) : 0; if (lat >= TRACK_ABSENT) lat = 0;
         int fl = S.nsl.trains[k].electro ? SND_F_HORN_TYPE : 0;
         if (crossing_whistle(sc, f, d, m_abs(tv))) fl |= SND_F_HORN;
-        if (f > ROUTE_STREET0 - 60 && m_abs(tv) > 0.5) fl |= SND_F_BELL;                 // in Milwaukee's streets the gong is kept going
+        if ((f > ROUTE_STREET0 - 60 || world_track_paved(f)) && m_abs(tv) > 0.5) fl |= SND_F_BELL;                 // in Milwaukee's streets (and Greenleaf Avenue) the gong is kept going
         add(100 + k, SND_TRAIN, fr.p + fr.r * lat + V3{0, 1.5, 0}, 900, m_abs(tv), fl);
     }
     for (int k = 0; k < BRANCH_MAX_TRAINS; k++) {

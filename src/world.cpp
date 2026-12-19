@@ -82,7 +82,7 @@ const double FORM_DROP = 0.55;                              // top of rail down 
 // In the streets of Milwaukee the rails lie in the paving: the ground is at the rail head
 // (the route file sets the rail head 0.24 m over the ground there, so that the paved track
 // stands clear of the street's own surface, drawn 0.13-0.15 m up), not a ballast's depth below it.
-static double street_weight(double s) { return m_clamp((s - ROUTE_STREET0 + 60) / 120, 0, 1); }
+static double street_weight(double s);
 static double form_drop(double s) { double k = street_weight(s); return FORM_DROP * (1 - k) + 0.24 * k; }
 // Milwaukee, about 1950: where the two tracks lay in the middle of a street, and how wide it was.
 // From Harrison Avenue up South 5th Street to Greenfield Avenue (brick, about 48 ft kerb to kerb,
@@ -96,15 +96,38 @@ struct StreetRun { double a, b, half; int pave; };        // metres beyond ROUTE
 // north end across Clybourn Street, the cross street at the foot of the terminal's platforms. ASSUMED: asphalt there.
 static const StreetRun STREET_RUNS[] = {{-20, 2215, 7.3, 0}, {2500, 3355, 7.8, 1}, {3355, 4308, 6.2, 2}, {4308, 4334, 7.8, 1}};
 static const double STREET_LINK_A = 2215, STREET_LINK_B = 2500;      // the private right-of-way between them
+// And the streets a line of its own lies in (src/line.h, line_streets: the North Shore's Greenleaf Avenue in Wilmette, on
+// the Evanston line), from and to where along the line (not from ROUTE_STREET0), as the line's data has them.
+static StreetRun LRUNS[8]; static int NLRUNS = 0, LRUNS_GEN = -1;
+static void line_runs() {
+    if (LRUNS_GEN == LINE_GEN) return;
+    LRUNS_GEN = LINE_GEN; const float* r = nullptr; NLRUNS = line_streets(&r); if (NLRUNS > 8) NLRUNS = 8;
+    for (int i = 0; i < NLRUNS; i++) LRUNS[i] = StreetRun{r[i * 4], r[i * 4 + 1], r[i * 4 + 2], (int)r[i * 4 + 3]};
+}
 static const StreetRun* street_run(double s) {
     double d = s - ROUTE_STREET0;
     for (const StreetRun& r : STREET_RUNS) if (d >= r.a && d < r.b) return &r;
+    line_runs();
+    for (int i = 0; i < NLRUNS; i++) if (s >= LRUNS[i].a && s < LRUNS[i].b) return &LRUNS[i];
     return nullptr;
+}
+// (a line's own street: eased in over 120 m either end, as tools/build_line.py sets its rails)
+static double street_weight(double s) {
+    double k = m_clamp((s - ROUTE_STREET0 + 60) / 120, 0, 1);
+    line_runs();
+    for (int i = 0; i < NLRUNS; i++) k = m_max(k, m_clamp((s - LRUNS[i].a + 60) / 120, 0, 1) * m_clamp((LRUNS[i].b - s + 60) / 120, 0, 1));
+    return k;
 }
 static double lat_street(const RouteData& rd, double s) { return route_southbound(rd, s) * 0.5; }      // the street's centre line: midway between the tracks
 bool world_track_paved(double s) {
-    return s > ROUTE_STREET0 - 20 && !(s > ROUTE_STREET0 + STREET_LINK_A && s < ROUTE_STREET0 + STREET_LINK_B);
+    if (s > ROUTE_STREET0 - 20 && !(s > ROUTE_STREET0 + STREET_LINK_A && s < ROUTE_STREET0 + STREET_LINK_B)) return true;
+    line_runs();
+    for (int i = 0; i < NLRUNS; i++) if (s >= LRUNS[i].a && s < LRUNS[i].b) return true;
+    return false;
 }
+// within this far of one of the line's own streets (or overlapping it, from a to b)?
+static bool in_line_street(double s, double margin) { line_runs(); for (int i = 0; i < NLRUNS; i++) if (s > LRUNS[i].a - margin && s < LRUNS[i].b + margin) return true; return false; }
+static bool line_street_overlaps(double a, double b) { line_runs(); for (int i = 0; i < NLRUNS; i++) if (b > LRUNS[i].a && a < LRUNS[i].b) return true; return false; }
 const double RAIL_H = 0.17, TIE_H = 0.18;
 
 // The strip of detailed ground that follows the track. Columns across it: the wide
@@ -574,19 +597,22 @@ static V3 join_dir(V3 p, V3 dir, int self) {
 static void build_track_range(MeshBuilder& mb, const RouteData& rd, V3 anchor, double s0, double s1, LatFn latf, int seed);
 // A section's track, in the stretches it falls into: ballasted, or (Milwaukee) laid in the paving.
 static void build_track(MeshBuilder& mb, const RouteData& rd, V3 anchor, double s0, LatFn latf, int seed) {
-    const double cut[] = {ROUTE_STREET0 - 20, ROUTE_STREET0 + STREET_LINK_A, ROUTE_STREET0 + STREET_LINK_B, ROUTE_STREET0 + STREET_RUNS[2].b, ROUTE_STREET0 + STREET_RUNS[3].b};
+    double cut[5 + 16] = {ROUTE_STREET0 - 20, ROUTE_STREET0 + STREET_LINK_A, ROUTE_STREET0 + STREET_LINK_B, ROUTE_STREET0 + STREET_RUNS[2].b, ROUTE_STREET0 + STREET_RUNS[3].b};
+    int nc = 5;
+    line_runs();
+    for (int i = 0; i < NLRUNS; i++) { cut[nc++] = LRUNS[i].a; cut[nc++] = LRUNS[i].b; }      // (a line's own streets)
+    for (int i = 1; i < nc; i++) for (int j = i; j > 0 && cut[j] < cut[j - 1]; j--) { double t = cut[j]; cut[j] = cut[j - 1]; cut[j - 1] = t; }
     double a = s0, end = s0 + SECTION_LEN;
     if (!line_on_main(s0) && end > route_length(rd)) end = route_length(rd);       // a line of its own ends at its terminal's bumpers (Linden), not at the section's end
     if (end <= a) return;
-    for (double c : cut) if (c > a + 1 && c < end - 1) { build_track_range(mb, rd, anchor, a, c, latf, seed); a = c; }
+    for (int i = 0; i < nc; i++) { double c = cut[i]; if (c > a + 1 && c < end - 1) { build_track_range(mb, rd, anchor, a, c, latf, seed); a = c; } }
     build_track_range(mb, rd, anchor, a, end, latf, seed);
 }
 static void build_track_range(MeshBuilder& mb, const RouteData& rd, V3 anchor, double s0, double s1, LatFn latf, int seed) {
     double lat = 0, sm = (s0 + s1) / 2;
     if (latf && latf(rd, s0) >= TRACK_ABSENT && latf(rd, s1) >= TRACK_ABSENT && latf(rd, sm) >= TRACK_ABSENT) return;
     SWEEP_LAT = latf;
-    bool link = sm > ROUTE_STREET0 + STREET_LINK_A && sm < ROUTE_STREET0 + STREET_LINK_B;
-    if (sm > ROUTE_STREET0 - 20 && !link) {          // track in the street: paving up to the rail heads, the heads and the flangeways showing
+    if (world_track_paved(sm)) {          // track in the street: paving up to the rail heads, the heads and the flangeways showing
         Col pave = rgb(0.36, 0.36, 0.37), groove = rgb(0.20, 0.19, 0.18), head = rgb(0.56, 0.57, 0.60);
         ProfPt slab[] = {{-2.45, -0.26, pave}, {-2.1, -0.015, pave}, {2.1, -0.015, pave}, {2.45, -0.26, pave}};
         if (!street_run(sm)) sweep(mb, rd, anchor, s0, s1, 5, lat, slab, 4, false, 0, 0);       // in a street run the whole street is one piece (build_street)
@@ -1121,7 +1147,7 @@ static void street_banks(MeshBuilder& mb, const RouteData& rd, const V3* P, cons
             V3 d = P[i < n - 1 ? i + 1 : i] - P[i > 0 ? i - 1 : i]; d.y = 0;
             V3 r = normalize(cross(d, V3{0, 1, 0})) * (double)side;
             V3 e = P[i] + r * (width / 2 + X_WALKS); e.y = P[i].y + 0.16;
-            bool onBed = (!lat || (m_abs(lat[i]) < 24 + width && ts[i] > ROUTE_HOWARD + 150 && ts[i] < ROUTE_STREET0 - 40)) && track_clear(rd, e.x, e.z) < 3.3;      // on a track's bed: no bank or verge there
+            bool onBed = (!lat || (m_abs(lat[i]) < 24 + width && ts[i] > ROUTE_HOWARD + 150 && ts[i] < ROUTE_STREET0 - 40 && !in_line_street(ts[i], 40))) && track_clear(rd, e.x, e.z) < 3.3;      // on a track's bed: no bank or verge there
             if (onBed && !above) e.y = m_min(e.y, world_ground(rd, e.x, e.z));
             E.push(e); R.push(r); T.push(0); if (above) A.push(onBed ? 0.0 : above[i]);
         }
@@ -1301,7 +1327,7 @@ static Vec<double> RP_LAT, RP_TS, RP_ABOVE;      // each point of the street las
 // a road laid along the old roadbed since (it lay over or under the track for as far as it ran there), or one that
 // meets the line where the two are not on the level and no bridge is drawn.
 static bool on_trackbed(const RouteData& rd, double s, double lat, double y) {
-    if (s < ROUTE_HOWARD + 150 || s > ROUTE_STREET0 - 40 || route_bridge_weight(rd, s, 8) > 0) return false;
+    if (s < ROUTE_HOWARD + 150 || s > ROUTE_STREET0 - 40 || in_line_street(s, 40) || route_bridge_weight(rd, s, 8) > 0) return false;
     double d = m_abs(lat);
     for (int k = 0; k < ROUTE_TRACKS; k++) { double x = route_track(rd, s, k); if (x < TRACK_ABSENT) d = m_min(d, m_abs(lat - x)); }
     return d < X_HALF + 1.0 && m_abs(route_frame(rd, s).p.y - y) < 2.5;
@@ -1362,7 +1388,7 @@ static bool road_points(const World& w, const SceneRoad& road, Vec<V3>& pts, Vec
             double la = LAT[i], lb = LAT[i + 1];
             if (!((la <= 0 && lb > 0) || (la >= 0 && lb < 0)) || m_abs(la) > 40 || m_abs(lb) > 40 || m_abs(TS[i] - TS[i + 1]) > 80) continue;
             double t = la / (la - lb), sc = TS[i] + (TS[i + 1] - TS[i]) * t;
-            if (sc < ROUTE_HOWARD + 150 || sc > ROUTE_STREET0 - 40) continue;                  // the 'L' is on its structure; in Milwaukee's streets the track is part of the street
+            if (sc < ROUTE_HOWARD + 150 || sc > ROUTE_STREET0 - 40 || in_line_street(sc, 40)) continue;                  // the 'L' is on its structure; in Milwaukee's streets the track is part of the street
             Frame f = route_frame(rd, sc);
             V3 u = pts[i + 1] - pts[i]; u.y = 0; u = normalize(u);
             double ct = m_abs(dot(u, f.t));
@@ -1648,7 +1674,7 @@ static void build_roads(MeshBuilder& mb, MeshBuilder& lt, const World& w, int id
                             p = P[i] + normalize(cross(d, V3{0, 1, 0})) * (side * (road.width / 2 + 1.7));
                             double ps = 0, pl = 1e9;
                             if (!plat || (m_abs(plat[i]) < 24 + road.width && pts_s[i] > ROUTE_HOWARD + 150)) route_locate(*w.route, p.x, p.z, ps, pl);
-                            ok = !(ps > ROUTE_HOWARD + 150 && ps < ROUTE_STREET0 - 40 && m_abs(pl) < 40 && track_clear(*w.route, p.x, p.z) < 2.9 && m_abs(route_frame(*w.route, ps).p.y - p.y) < 2.5 && route_bridge_weight(*w.route, ps, 8) <= 0);
+                            ok = !(ps > ROUTE_HOWARD + 150 && ps < ROUTE_STREET0 - 40 && !in_line_street(ps, 40) && m_abs(pl) < 40 && track_clear(*w.route, p.x, p.z) < 2.9 && m_abs(route_frame(*w.route, ps).p.y - p.y) < 2.5 && route_bridge_weight(*w.route, ps, 8) <= 0);
                         }
                         if (ok) { sw.push(p); continue; }
                         if (sw.n >= 2) ribbon(mb, sw.d, sw.n, 1.5, 0.16, snowed(rgb(0.62, 0.61, 0.58), 0.6), anchor, nullptr, false, bankc());
@@ -1680,7 +1706,7 @@ static void build_roads(MeshBuilder& mb, MeshBuilder& lt, const World& w, int id
             }
             emit_clear(from, pts.n - 1);
             cut = true;
-        } else if (!bridge && idx * SECTION_LEN > ROUTE_STREET0 - 400) {
+        } else if (!bridge && (idx * SECTION_LEN > ROUTE_STREET0 - 400 || line_street_overlaps(idx * SECTION_LEN - 400, (idx + 1) * SECTION_LEN + 400))) {
             const RouteData& rd = *w.route;
             auto in = [&](V3 p) { double s_, l_; route_locate(rd, p.x, p.z, s_, l_); const StreetRun* sr = street_run(s_); return sr && sr->pave != 2 && m_abs(l_ - lat_street(rd, s_)) < sr->half + 0.1; };      // (not the viaduct: a street down in the valley passes under it)
             Vec<V3> run; Vec<double> rdrop; bool was = in(pts[0]);
@@ -2024,7 +2050,7 @@ static void crossings_scan(const RouteData& rd, const SceneData& sc) {
                     double t = l0 / (l0 - l1), at = s0 + (s1 - s0) * t;
                     Frame f = route_frame(rd, at);
                     double ux = (bx - ax) / m_max(len, 1e-6), uz = (bz - az) / m_max(len, 1e-6), ut = ux * f.t.x + uz * f.t.z, ur = ux * f.r.x + uz * f.r.z;
-                    if (at > ROUTE_HOWARD + 150 && at < ROUTE_STREET0 - 40 && m_abs(ut) < X_ALONG && m_abs(ur) > 0.05 && route_bridge_weight(rd, at, 8) <= 0) {
+                    if (at > ROUTE_HOWARD + 150 && at < ROUTE_STREET0 - 40 && !in_line_street(at, 40) && m_abs(ut) < X_ALONG && m_abs(ur) > 0.05 && route_bridge_weight(rd, at, 8) <= 0) {
                         // on the level? Not where the railway bridges the street or the street the railway; and, unless it is one
                         // of the gated crossings, not where the ground 22 m out either side is far from the rails' height
                         // (the line on a bank or in a cutting, with no bridge drawn)
@@ -2071,7 +2097,7 @@ static void crossings_scan_joints(const RouteData& rd, const SceneData& sc) {
         for (int end = 0; end < 2; end++) {
             int e = end ? road.n - 1 : 0, nb = end ? road.n - 2 : 1; double s, lat, os, olat;
             route_locate(rd, q[e * 2], q[e * 2 + 1], s, lat);
-            if (m_abs(lat) > 12 || s < ROUTE_HOWARD + 150 || s > ROUTE_STREET0 - 40) continue;
+            if (m_abs(lat) > 12 || s < ROUTE_HOWARD + 150 || s > ROUTE_STREET0 - 40 || in_line_street(s, 40)) continue;
             route_locate(rd, q[nb * 2], q[nb * 2 + 1], os, olat);
             ends.push(End{r, e, q[e * 2], q[e * 2 + 1], s, lat, q[nb * 2], q[nb * 2 + 1], olat});
         }
@@ -3865,8 +3891,14 @@ static void build_street(MeshBuilder& mb, MeshBuilder& lt, const World& w, int i
     double s0 = idx * SECTION_LEN, s1 = s0 + SECTION_LEN;
     const Col brick = rgb(0.42, 0.27, 0.22), asphalt = rgb(0.31, 0.31, 0.32), slab = rgb(0.60, 0.59, 0.56), deckc = rgb(0.64, 0.63, 0.60);
     const Col walk = snowed(rgb(0.62, 0.61, 0.58), 0.6), kerbc = rgb(0.70, 0.69, 0.66), iron = rgb(0.20, 0.25, 0.22), steel = rgb(0.30, 0.32, 0.33), vsteel = rgb(0.27, 0.21, 0.17);
-    for (const StreetRun& R : STREET_RUNS) {
-        double a = m_max(s0, ROUTE_STREET0 + R.a), b = m_min(s1, ROUTE_STREET0 + R.b);
+    // Milwaukee's streets (from ROUTE_STREET0) and a line's own (Greenleaf Avenue: from where along the line they are)
+    line_runs();
+    const StreetRun* RUNS[4 + 8]; double RA[4 + 8], RB[4 + 8]; int NR = 0;
+    for (const StreetRun& R : STREET_RUNS) { RUNS[NR] = &R; RA[NR] = ROUTE_STREET0 + R.a; RB[NR] = ROUTE_STREET0 + R.b; NR++; }
+    for (int i = 0; i < NLRUNS; i++) { RUNS[NR] = &LRUNS[i]; RA[NR] = LRUNS[i].a; RB[NR] = LRUNS[i].b; NR++; }
+    for (int q_ = 0; q_ < NR; q_++) {
+        const StreetRun& R = *RUNS[q_];
+        double a = m_max(s0, RA[q_]), b = m_min(s1, RB[q_]);
         if (b - a < 2) continue;
         const double hw = R.half, strip = TRACK_SPACING / 2 + 1.45;
         SWEEP_LAT = lat_street;
@@ -4026,6 +4058,13 @@ static void street_segs_gather(const World& w, int idx) {
         Frame f0 = route_frame(*w.route, s), f1 = route_frame(*w.route, s + 20); double l0 = lat_street(*w.route, s), l1 = lat_street(*w.route, s + 20);
         V3 a = f0.p + f0.r * l0, b = f1.p + f1.r * l1; STREET_SEGS.push(StreetSeg{(float)a.x, (float)a.z, (float)b.x, (float)b.z});
     }
+    // and the streets a line of its own lies in (Greenleaf Avenue)
+    line_runs();
+    for (int k = 0; k < NLRUNS; k++)
+        for (double s = m_max((idx - 1) * SECTION_LEN, LRUNS[k].a); s < m_min((idx + 2) * SECTION_LEN, LRUNS[k].b) && s + 20 < route_length(*w.route); s += 20) {
+            Frame f0 = route_frame(*w.route, s), f1 = route_frame(*w.route, s + 20); double l0 = lat_street(*w.route, s), l1 = lat_street(*w.route, s + 20);
+            V3 a = f0.p + f0.r * l0, b = f1.p + f1.r * l1; STREET_SEGS.push(StreetSeg{(float)a.x, (float)a.z, (float)b.x, (float)b.z});
+        }
 }
 static bool faces_street(double x, double z, double nx, double nz, double len) {
     double half = m_max(len * 0.5 - 1.0, 1.0);
@@ -4066,7 +4105,7 @@ static void build_section(World& w, int idx) {
     rail_abutments(mb, rd, sec.anchor, s0);
     street_abutments(mb, w, idx, sec.anchor);
     build_roads(mb, lt, w, idx, sec.anchor);
-    if (s0 + SECTION_LEN > ROUTE_STREET0 - 20) build_street(mb, lt, w, idx, sec.anchor);
+    if (s0 + SECTION_LEN > ROUTE_STREET0 - 20 || line_street_overlaps(s0 - 20, s0 + SECTION_LEN + 20)) build_street(mb, lt, w, idx, sec.anchor);
     build_trees(mb, w, idx, sec.anchor);
     build_stones(mb, w, idx, sec.anchor);
     build_water(mb, w, idx, sec.anchor);

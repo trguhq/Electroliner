@@ -127,7 +127,47 @@ L = np.linalg.norm(b - a)
 u = np.linspace(0, 1, max(4, int(L)))[:, None]
 h00, h10, h01, h11 = 2 * u**3 - 3 * u**2 + 1, u**3 - 2 * u**2 + u, -2 * u**3 + 3 * u**2, u**3 - u**2
 H = h00 * a + h10 * ta * L + h01 * b + h11 * tb * L
-pts = np.vstack([resample(P_keep, 1.0), H[1:], lead[1:]])
+# ---- north of Linden: the North Shore's Shore Line (stage 1, about two miles, to short of Kenilworth) ----
+# The North Shore left the 'L' at Linden Avenue, ran north to Greenleaf Avenue, west down the middle of Greenleaf in the
+# paving ("street-running on Greenleaf Avenue, double-track, just like any normal streetcar line": Trains forum; CERA
+# Bulletin 107, map 1; its rule book: 15 miles an hour on Greenleaf, 8 across the streets) and north-west on its own right
+# of way beside the C&NW, today's Green Bay Trail, to Kenilworth. (In 1950 its tracks passed some 40 m east of the model's
+# Linden, today's, and the CTA's terminal stood west of it (the ISGS air photograph of 1938-39): here the line runs on from
+# the model's platform.) Greenleaf's middle: the map's ways along it, tagged as the old railway (247983857, 252694367,
+# 252694366, 59527846, 23129375); the right of way: its double track's middle 16 m east of the C&NW's east track (way
+# 59237993), ESTIMATED from the trail, which wanders; the curves' radii ESTIMATED (100 m at Linden, 60 m at the C&NW).
+EXT_END_Z = -7240.0          # stage 1 ends short of the street running round the C&NW's station grounds at Kenilworth
+NSL_OFF, R1, R2 = 16.0, 100.0, 60.0
+def ways_xz(ids):
+    found = {}
+    for fn in sorted(glob.glob(os.path.join(ROOT, 'build/evanston/api/*.json'))) + [os.path.join(ROOT, 'build/evanston/osm_rail.json')]:
+        for e in json.load(open(fn))['elements']:
+            if e['type'] == 'way' and e['id'] in ids and 'geometry' in e and len(e['geometry']) > len(found.get(e['id'], [])):
+                found[e['id']] = [proj(g['lat'], g['lon']) for g in e['geometry']]
+    assert set(found) == set(ids), set(ids) - set(found)
+    return found
+def fit_line(P):
+    c = P.mean(0); return c, np.linalg.svd(P - c)[2][0]
+gl = np.array([q_ for v_ in ways_xz([247983857, 252694367, 252694366, 59527846, 23129375]).values() for q_ in v_])
+gc, gd = fit_line(gl); gd = gd if gd[0] < 0 else -gd; gr = np.array([-gd[1], gd[0]])            # Greenleaf, heading west (right: north)
+up = np.array(ways_xz([59237993])[59237993]); up = up[(up[:, 1] < -6150) & (up[:, 1] > -7350)]
+uc, ud = fit_line(up); ud = ud if ud[1] < 0 else -ud; ur = np.array([-ud[1], ud[0]])              # the C&NW, heading north-west (right: east)
+end0 = lead[-1]; h0 = lead[-1] - lead[-6]; h0 = h0 / np.linalg.norm(h0)
+def meet(p_, d_, q_, e_): t_ = np.linalg.solve(np.array([d_, -e_]).T, q_ - p_)[0]; return p_ + t_ * d_
+qa = gc + gr * (SPACING / 2); qb = uc + ur * (NSL_OFF + SPACING / 2)                               # our (the northbound) track: right of the middle
+Q1 = meet(end0, h0, qa, gd); Q2 = meet(qa, gd, qb, ud); PE = qb + ud * ((EXT_END_Z - qb[1]) / ud[1])
+def rounded(P, radii):
+    out, cuts = [P[0]], []
+    for i in range(1, len(P) - 1):
+        d_ = (P[i] - P[i - 1]) / np.linalg.norm(P[i] - P[i - 1]); e_ = (P[i + 1] - P[i]) / np.linalg.norm(P[i + 1] - P[i])
+        T_ = radii[i - 1] * math.tan(math.acos(np.clip(d_ @ e_, -1, 1)) / 2); a_ = P[i] - d_ * T_; b_ = P[i] + e_ * T_
+        n_ = np.array([-d_[1], d_[0]]); n_ = n_ if n_ @ e_ > 0 else -n_; c_ = a_ + n_ * radii[i - 1]
+        a0 = math.atan2(*(a_ - c_)[::-1]); da = (math.atan2(*(b_ - c_)[::-1]) - a0 + math.pi) % (2 * math.pi) - math.pi
+        out += [a_] + [c_ + radii[i - 1] * np.array([math.cos(a0 + da * k_ / 64), math.sin(a0 + da * k_ / 64)]) for k_ in range(1, 64)] + [b_]
+        cuts.append((a_, b_))
+    return np.array(out + [P[-1]]), cuts
+ext, ext_cuts = rounded(np.array([end0, Q1, Q2, PE]), [R1, R2])
+pts = np.vstack([resample(P_keep, 1.0), H[1:], lead[1:], resample(ext, 1.0)[1:]])
 line = resample(pts, STEP)
 # smooth (Gaussian, sigma 8 m) beyond the kept stretch only, then hold the kept stretch exactly
 k = np.exp(-0.5 * (np.arange(-6, 7) * STEP / 8.0) ** 2); k /= k.sum()
@@ -139,6 +179,11 @@ n = len(line); S = S0 + np.arange(n) * STEP
 tan = np.gradient(line, axis=0); tan /= np.linalg.norm(tan, axis=1)[:, None]
 right = np.stack([-tan[:, 1], tan[:, 0]], axis=1)                    # x east, z south: right of travel
 hd = np.unwrap(np.arctan2(tan[:, 0], -tan[:, 1])); curv = np.abs(np.gradient(hd, STEP))
+def s_at(p_): k_ = int(np.argmin(np.linalg.norm(line - np.array(p_), axis=1))); return float(S[k_] + (np.array(p_) - line[k_]) @ tan[k_])
+CTA_END = s_at(end0)                                                 # the CTA's runs end at Linden's bumpers, where the 'L' did
+# Greenleaf: the track in the street from the end of the curve off the right of way to the start of the one onto the next
+STREETS = [(round(s_at(ext_cuts[0][1]) - 10, 1), round(s_at(ext_cuts[1][0]) + 5, 1), 7.5, 0)]   # (from, to, half the width kerb to kerb (ASSUMED), paving: brick, ASSUMED)
+print('line beyond Linden: CTA end %.0f, Greenleaf %s, end %.0f' % (CTA_END, STREETS, S[-1]))
 print('line: %d stations, %.0f m beyond S0 = %.0f, tightest radius %.0f m at s=%.0f' % (n, (n - 1) * STEP, S0, 1 / max(curv[keep_n:].max(), 1e-9), S[keep_n + int(np.argmax(curv[keep_n:]))]))
 
 # ---- elevation ----
@@ -191,6 +236,14 @@ for name, osm in STOPS:
     elif name == 'Isabella Street': q = street_cross('Isabella Street')
     if q is None: print('no place for', name); continue
     stops.append((name, round(s_of(q), 1)))
+# the North Shore's own stops beyond Linden (its timetable of 5 June 1949: Wilmette Ave., Forest Ave.): "Wilmette Ave. (Main
+# Station)" between Wilmette and Central Avenues' crossings, "Forest and Elmwood" between theirs (the rule book's list of
+# stations); low platforms and a shelter (STATION_HALT) until each is modelled
+STOP_KINDS = {}
+for name, a_, b_ in (('Wilmette Avenue', 'Wilmette Avenue', 'Central Avenue'), ('Forest Avenue', 'Forest Avenue', 'Elmwood Avenue')):
+    qa_, qb_ = street_cross(a_), street_cross(b_)
+    if qa_ is None or qb_ is None: print('no place for', name); continue
+    stops.append((name, round((s_of(qa_) + s_of(qb_)) / 2, 1))); STOP_KINDS[name] = 8
 stops.sort(key=lambda st: st[1])
 print('stops', stops)
 def stop_s(nm): return next(s_ for n_, s_ in stops if n_ == nm)
@@ -236,7 +289,11 @@ g_ = 0.018 * STEP
 for i in range(1, n): form[i] = max(form[i], form[i - 1] - g_) if fillzone[i] else form[i]
 for i in range(n - 2, -1, -1): form[i] = max(form[i], form[i + 1] - g_) if fillzone[i] else form[i]
 kv = np.exp(-0.5 * (np.arange(-24, 25) * STEP / 40.0) ** 2); kv /= kv.sum()
-rail = np.convolve(np.concatenate([np.full(24, form[0]), form, np.full(24, form[-1])]), kv, 'valid') + 0.55
+# (in a street the rails lie in the paving: the track a little proud of the street's surface, as in Milwaukee's streets;
+# eased over 120 m either end, as src/world.cpp's street_weight)
+cw_ = np.zeros(n)
+for a_, b_, _, _ in STREETS: cw_ = np.maximum(cw_, np.clip((S - a_ + 60) / 120.0, 0, 1) * np.clip((b_ - S + 60) / 120.0, 0, 1))
+rail = np.convolve(np.concatenate([np.full(24, form[0]), form, np.full(24, form[-1])]), kv, 'valid') + 0.55 * (1 - cw_) + 0.24 * cw_
 # where it leaves the main line the rails are the main line's, easing into its own over 150 m
 w_ = np.clip((S - (S0 + KEEP)) / 150.0, 0, 1); w_ = w_ * w_ * (3 - 2 * w_)
 rail = mrail[nA:nA + n] * (1 - w_) + rail * w_
@@ -298,9 +355,10 @@ gq = [np.round((r_ - gbase) * 10).astype(int) for r_ in rows]
 growoff = np.concatenate([[0], np.cumsum(rown)])
 print('grid %d x %d from (%.0f, %.0f), %d values' % (gnx, gnz, gx0, gz0, int(growoff[-1])))
 
-# ---- the power: third rail to South Boulevard, trolley wire to Isabella, third rail on to Linden (CL-EVL, CL-IS) ----
+# ---- the power: trolley wire from Howard to Isabella, third rail on to Linden (CL-IS), the North Shore's wire beyond ----
+# (third rail replaced the wire between Howard and South Boulevard only on 6 July 1963: CL-SB)
 def stop_s(nm): return next(s_ for n_, s_ in stops if n_ == nm)
-power = [(S0, 0), (stop_s('South Boulevard') + 60, 1), (stop_s('Isabella Street') - 30, 0)]
+power = [(S0, 1), (stop_s('Isabella Street') - 30, 0), (CTA_END + 15, 1)]
 
 # ---- write ----
 os.makedirs(os.path.join(ROOT, 'src/gen'), exist_ok=True)
@@ -330,7 +388,7 @@ with open(os.path.join(out, 'route_profile.csv'), 'w') as f:
     for i in range(len(jline)): f.write('%.1f,%.3f,%.3f,%.3f,%.3f,%d,%.2f\n' % (JS[i], jline[i, 0], -jline[i, 1], jrail[i], jraw[i], 0, jgrade[i] * 1000))
 jm = dict(meta)
 jm.update({'line': LINE, 's0': S0, 'keep': KEEP, 'ground_s0': isab - 60, 'street0': 1e9, 'north_s0': 1e9, 'spans': [sp for sp in meta['spans'] if sp[2] <= S0] + spans,
-           'stops': stops, 'power': power})
+           'stops': stops, 'power': power, 'streets': STREETS, 'stop_kinds': STOP_KINDS, 'cta_end': CTA_END})
 json.dump(jm, open(os.path.join(out, 'route_meta.json'), 'w'))
 U = LINE.upper()
 with open(os.path.join(ROOT, 'src/gen/line_%s.cpp' % LINE), 'w') as f:
@@ -343,7 +401,9 @@ with open(os.path.join(ROOT, 'src/gen/line_%s.cpp' % LINE), 'w') as f:
             'struct CtaPath; extern const CtaPath CTA_PATHS_%s[]; extern const int CTA_NPATHS_%s;\n'
             'struct TtStop; struct TtTrain; extern const TtStop TT_STOPS_%s[]; extern const TtTrain TT_TRAINS_%s[]; extern const int TT_NTRAINS_%s;\n'
             'static const ScenePlat plats[] = {{0, 0, 0, 0, 0, 0, -1, 0}}; static const int nplats = 0;\n'
+            'static const float streets[] = {%s}; static const int nstreets = %d;\n'
             'extern const LineData line_%s = {"%s", %.1f, &route_%s, &scene_%s, BRANCH_RAILS_%s, &NBRANCH_RAILS_%s, plats, &nplats,\n'
-            '  AREA_OF_MAIN_%s, &NAREA_OF_MAIN_%s, LINE_POWER_%s, &NLINE_POWER_%s, CTA_PATHS_%s, &CTA_NPATHS_%s,\n  TT_STOPS_%s, TT_TRAINS_%s, &TT_NTRAINS_%s};\n'
-            % (LINE, LINE, LINE, LINE, U, U, U, U, U, U, U, U, U, U, U, LINE, 'Howard Street - Linden Avenue', S0, LINE, LINE, U, U, U, U, U, U, U, U, U, U, U))
+            '  AREA_OF_MAIN_%s, &NAREA_OF_MAIN_%s, LINE_POWER_%s, &NLINE_POWER_%s, CTA_PATHS_%s, &CTA_NPATHS_%s,\n  TT_STOPS_%s, TT_TRAINS_%s, &TT_NTRAINS_%s, streets, &nstreets, %.1f};\n'
+            % (LINE, LINE, LINE, LINE, U, U, U, U, U, U, U, U, U, U, U, ', '.join('%.1ff, %.1ff, %.2ff, %d' % st_ for st_ in STREETS) or '0', len(STREETS),
+               LINE, 'Howard Street - Linden Avenue', S0, LINE, LINE, U, U, U, U, U, U, U, U, U, U, U, CTA_END))
 print('wrote src/gen/route_%s.cpp, src/gen/line_%s.cpp and build/line_%s/' % (LINE, LINE, LINE))

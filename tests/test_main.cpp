@@ -468,6 +468,8 @@ static void test_segment(int from, int to) {
     sim_init();
     Sim& s = sim_get();
     const RouteData& rd = *s.world.route;
+    const bool coaches = getenv("COACHES") != nullptr;                      // COACHES=n: a train of n steel coaches (it stops at the halts too)
+    if (coaches) sim_consist(atoi(getenv("COACHES")));
     sim_configure(from, to, 1950, 157, 9 * 3600, 1);
     Train& tr = s.train;
     double start = tr.s, t = 0, vmax = 0;
@@ -475,6 +477,7 @@ static void test_segment(int from, int to) {
     for (int i = 0; i < s.world.scene->nstations && nm < MAX_STOPS; i++) {
         int k = s.world.scene->stations[i].kind;
         if (k == STATION_MAIN || k == STATION_STOP || k == STATION_STREET || k == STATION_TERMINAL) marks[nm++] = s.world.scene->stations[i].s;
+        if (coaches && (k == STATION_LOCAL || k == STATION_HALT)) marks[nm++] = s.world.scene->stations[i].s;
         if (k == STATION_L_STOP || k == STATION_ALT_STOP) marks[nm++] = s.world.scene->stations[i].s + 12;
     }
     CHECK(from >= 0 && to >= 0 && from < nm && to < nm && from != to, "stations %d to %d of %d", from, to, nm);

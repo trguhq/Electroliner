@@ -203,8 +203,8 @@ def _express(inner):
 # not list its stops; it was an express south of Howard).
 _EV_LINE = LINE == 'evanston'
 if _EV_LINE:
-    _stops_ev = dict((n_, float(s_)) for n_, s_ in meta['stops'])
-    _S_END = (len(line) - 3) * STEP
+    _stops_ev = dict((n_, float(s_)) for n_, s_ in meta['stops'] if n_ not in meta.get('stop_kinds', {}))      # (the 'L' stations: not the North Shore's own beyond Linden)
+    _S_END = min((len(line) - 3) * STEP, meta.get('cta_end', 1e18))                                              # Linden's bumpers: the line goes on north as the North Shore's
     _ev_out = [On('beside', _S_END, True)] + [On('beside', s_, True) for s_ in (32400, 31200, 30000, 28800, 27600)]
     _ev_in = [On('ours', s_) for s_ in (27600, 28800, 30000, 31200, 32400)] + [On('ours', _S_END)]
     _exp_stops = _exp_stops + list(_stops_ev)
@@ -271,7 +271,7 @@ def on_route(p, y=None):
     return out_s, out_c
 
 STATIONS = [(n, float(s), line[int(s / STEP)]) for n, s in meta['l_stations'] if S_LO < s < S_HI] + [(a[0], float(a[1]), np.array([a[2], a[3]])) for a in meta['alt_stations']]
-if LINE: STATIONS += [(n, float(s), line[int(s / STEP)]) for n, s in meta.get('stops', [])]       # the line's own stations beyond the main line's
+if LINE: STATIONS += [(n, float(s), line[int(s / STEP)]) for n, s in meta.get('stops', []) if n not in meta.get('stop_kinds', {})]       # the line's own stations beyond the main line's
 # and the stations of the old lines (tools/old_l.py): a train calls where its course passes within 9 m of one
 if os.path.exists(_ol): STATIONS += [(n_, -1e9, enu(la_, lo_)) for n_, la_, lo_ in json.load(open(_ol)).get('stations', [])]
 PSTEP = 3.0

@@ -23,6 +23,30 @@ MID = {2: -55.0, 3: -43.0, 4: 0.0, 5: 0.0, 6: 0.0, 7: -43.0, 8: -32.0, 9: -25.0,
 place = {}
 for s, k, name in sm['stations']:
     if k in MID and s < LAST: place.setdefault(name, s + MID[k])
+# The Shore Line's trains through Evanston and on north (a line with the North Shore's own line beyond its 'L': tools/build_line.py's
+# 'cta_end'). The folder gives their times at Howard Street and North Chicago Junction only; their stops between are train 513's
+# (the folder of 5 June 1949, p. 5: Howard 6.13, Church St. 6.18, Foster 6.19, Noyes 6.20, Central 6.21, Linden 6.24, Wilmette Ave.
+# 6.29, Forest Ave. 6.30), the same minutes after Howard for every train northbound and before it southbound (ASSUMED); Church St.
+# at the 'L''s Davis Street station. They run on to the end of the line as built (two minutes beyond Forest Avenue, ASSUMED).
+SHORE = []
+if LINE and meta.get('cta_end'):
+    import numpy as np
+    _L = (len(np.load(os.path.join(LDIR, 'route_line.npy'))) - 1) * 5.0
+    SHORE = [('Davis Street', 5), ('Foster Street', 6), ('Noyes Street', 7), ('Central Street', 8), ('Linden Avenue', 11), ('Wilmette Avenue', 16), ('Forest Avenue', 17), ('(end of the line)', 19)]
+    for s, k, name in sm['stations']:
+        if k in MID and s >= LAST and any(name == n_ for n_, _ in SHORE): place.setdefault(name, s + MID[k])
+    place['(end of the line)'] = _L - 3
+def hhmm(t): t %= 86400; return '%02d:%02d' % (t // 3600, t // 60 % 60)
+def shore_stops(tr):
+    if not SHORE or tr.get('route') != 'shore': return tr['stops']
+    out = []
+    for st in tr['stops']:
+        if st['station'] == 'Howard Street':
+            t = int(st['time'][:2]) * 3600 + int(st['time'][3:]) * 60
+            extra = [{'station': n_, 'time': hhmm(t + (m_ if tr['dir'] == 'N' else -m_) * 60)} for n_, m_ in SHORE if n_ in place]
+            out += ([st] + extra) if tr['dir'] == 'N' else (extra[::-1] + [st])
+        else: out.append(st)
+    return out
 KIND = {'limited': 0, 'express': 1, 'local': 2, 'electroliner': 3}
 DAYS = {'daily': 0x7f, 'xsun': 0x7e, 'xsat_sun': 0x3e, 'sat': 0x40, 'sat_sun': 0x41, 'sun': 0x01}       # bit 0 Sunday ... bit 6 Saturday
 SEASON = {'': 0, 'dst': 1, 'cst': 2}
@@ -31,7 +55,7 @@ stops, trains, missing = [], [], set()
 for tr in tt['trains']:
     d = 1 if tr['dir'] == 'N' else -1
     seq = []; last = None
-    for st in tr['stops']:
+    for st in shore_stops(tr):
         if st['station'] not in place: missing.add(st['station']); continue
         t = sec(st['time'])
         while last is not None and t < last: t += 86400              # past midnight

@@ -273,6 +273,23 @@ def in_strip(pts):
         d_ = b_ - a_; t_ = np.clip(((pts - a_) @ d_) / (d_ @ d_), 0, 1)
         out |= np.linalg.norm(pts - (a_ + t_[:, None] * d_), axis=1) < h_
     return out
+# The streets a line's own track lies in (tools/build_line.py: Greenleaf Avenue, Wilmette), from and to where along it
+LINE_STREETS = [tuple(r_) for r_ in meta.get('streets', [])]
+def in_line_street(s_, margin=40.0): return any(a_ - margin < s_ < b_ + margin for a_, b_, _, _ in LINE_STREETS)
+def split_at_runs(p):
+    # a street's piece that runs into or out of a line's own street is cut where the street running begins or ends: the part
+    # in it is drawn with the track, the rest as a road
+    out = [p]
+    for bnd in sorted(x_ for a_, b_, _, _ in LINE_STREETS for x_ in (a_, b_)):
+        nxt = []
+        for q in out:
+            ss, dd = locate(q)
+            i = next((i for i in range(len(q) - 1) if (ss[i] - bnd) * (ss[i + 1] - bnd) < 0 and min(dd[i], dd[i + 1]) < 12), None)
+            if i is None: nxt.append(q); continue
+            m = q[i] + (q[i + 1] - q[i]) * ((bnd - ss[i]) / (ss[i + 1] - ss[i]))
+            nxt += [np.vstack([q[:i + 1], [m]]), np.vstack([[m], q[i + 1:]])]
+        out = nxt
+    return [q for q in out if len(q) >= 2 and np.linalg.norm(q[-1] - q[0]) > 0.5]
 roads = []          # (section, kind, flags, width, points)
 road_ways = []; on_roadbed = 0; with_track = 0
 _whole = {}; _way_pts = {}       # each road piece's whole way, and each way's points and name: the pruning below judges a road by its whole length
@@ -306,12 +323,14 @@ for w in ways.values():
             run += np.linalg.norm(b - a); cur.append(b)
             if run > 120: pieces.append(np.array(cur)); cur = [b]; run = 0
         if len(cur) > 1: pieces.append(np.array(cur))
+        if LINE_STREETS: pieces = [q_ for p_ in pieces for q_ in split_at_runs(p_)]
     for p in pieces:
         ps, pd = locate(p.mean(0))
         if pd[0] > ROAD_REACH + 100 and not in_strip(p).any(): continue
         # A road lying along our track (not across it) north of Howard and short of the Milwaukee
         # streets was laid on the roadbed after the line closed (30th Avenue, Kenosha): left out.
-        if HOWARD + 300 < ps[0] < min(meta['street0'] - 150, SPLIT) and pd[0] < 40:
+        # (and beyond a line's 'L', on the North Shore's own right of way north of Linden: Poplar Drive, Wilmette)
+        if (HOWARD + 300 < ps[0] < min(meta['street0'] - 150, SPLIT) or (meta.get('cta_end') and ps[0] > meta['cta_end'] + 30 and not in_line_street(ps[0], 30))) and pd[0] < 40:
             _ss, _dd = locate(np.vstack([p[i_] + (p[i_ + 1] - p[i_]) * t_ for i_ in range(len(p) - 1) for t_ in (0, 0.5)] + [p[-1]]))
             _on = _dd < 8.0
             # lying along it, not crossing it: the part on the roadbed runs 40 m or more down the line
@@ -321,12 +340,13 @@ for w in ways.values():
         # drawn with the track as one piece (src/world.cpp, build_street). Its pieces stay in the list
         # for their traffic and junctions, flagged 4 (ROAD_WITH_TRACK), and are not drawn as roads.
         fl_ = flags
-        if kind <= 3 and meta['street0'] - 60 < ps[0] < meta['street0'] + 4400 and pd[0] < 14:
+        if kind <= 3 and pd[0] < 14 and (meta['street0'] - 60 < ps[0] < meta['street0'] + 4400 or in_line_street(ps[0], 60)):
             _ss, _dd = locate(np.vstack([p[i_] + (p[i_ + 1] - p[i_]) * t_ for i_ in range(len(p) - 1) for t_ in (0, 0.5)] + [p[-1]]))
             _on = _dd < 10.0
             # only a piece lying wholly within a stretch that is drawn with the track: one that reaches past its
             # end (5th Street going on north of Greenfield Avenue, 6th Street south of Scott Street) is still a road
-            _in = any(meta['street0'] + a_ - 5 <= _ss.min() and _ss.max() <= meta['street0'] + b_ + 5 for a_, b_ in ((-20, 2215), (2500, 4335)))
+            _in = any(meta['street0'] + a_ - 5 <= _ss.min() and _ss.max() <= meta['street0'] + b_ + 5 for a_, b_ in ((-20, 2215), (2500, 4335))) \
+                or any(a_ - 5 <= _ss.min() and _ss.max() <= b_ + 5 for a_, b_, _, _ in LINE_STREETS)
             if _in and _on.mean() > 0.8 and _ss[_on].max() - _ss[_on].min() > 0.6 * np.linalg.norm(np.diff(p, axis=0), axis=1).sum(): fl_ |= 4; with_track += 1
         # (0.2.18) From the south end of the viaduct to Clybourn Street, 6th Street is the street the track lies in, on the
         # viaduct of 1908 and off its north end. What today's map has of 6th Street there (a stub of the 2002 viaduct's
@@ -484,7 +504,7 @@ for name, lst in segs.items():
         # have their own lanes beside it (world_street_lane): South 5th and South 6th Streets carry their traffic (0.2.18;
         # before, a street was dropped if a quarter of it lay on the track, and those two had none).
         _os, _od = locate(np.array([(q_[0], q_[1]) for q_ in out]))
-        _on = (_od < 7.0) & ~((_os > meta['street0'] - 20) & (_os < meta['street0'] + 4340))
+        _on = (_od < 7.0) & ~((_os > meta['street0'] - 20) & (_os < meta['street0'] + 4340)) & ~np.array([in_line_street(x_, 20) for x_ in _os], bool)
         if length > 250 and _on.mean() < 0.25: paths.append(out); path_kind.append(pk)
 
 # ---- Milwaukee: one way for traffic from Clybourn Street down 6th Street (0.2.18) ----
@@ -622,7 +642,7 @@ stations += [(s_, 6, n_) for n_, s_, _, _ in meta.get('alt_stations', [])]      
 stations.sort()
 if LINE:      # a line's own stops beyond where it leaves the main line ('L' stations: kind 5), and none of the main line's there
     # but those on the main line's own track kept past the split (Howard's platforms, to their north end)
-    stations = [st_ for st_ in stations if st_[0] < SPLIT + meta.get('keep', 100.0)] + [(float(s_), 5, n_) for n_, s_ in meta.get('stops', [])]
+    stations = [st_ for st_ in stations if st_[0] < SPLIT + meta.get('keep', 100.0)] + [(float(s_), meta.get('stop_kinds', {}).get(n_, 5), n_) for n_, s_ in meta.get('stops', [])]
     stations.sort()
 # A local station's platforms run some 45 m either way from its mark. Where that reaches onto a
 # railway bridge (Drexel stood beside its avenue, not over it) the station is moved along, the way it
@@ -683,6 +703,7 @@ for n in xnodes.values():
     if best is None: continue
     if any(abs(c[0] - s[0]) < 30 for c in cross): continue            # one per road, not one per track or carriageway
     if SPLIT <= s[0] < float(meta.get('ground_s0', 1e18)): continue    # a line's own part on its fill and bridges: no street crosses it on the level
+    if in_line_street(float(s[0])): continue                            # (a street the track lies in: its cross streets meet it as streets do)
     cross.append((float(s[0]), best[1], best[2], best[3]))
 # North of Dempster the track is gone, so today's map has no crossings to read. The through
 # streets that meet the old right-of-way on the level are taken as its grade crossings.
@@ -692,7 +713,7 @@ for w, kind, width in road_ways:
     if locate(p)[1].min() > 400: continue
     dense = np.vstack([p[i] + (p[i + 1] - p[i]) * t for i in range(len(p) - 1) for t in np.linspace(0, 1, max(2, int(np.linalg.norm(p[i + 1] - p[i]))))[:, None]])
     s, d = locate(dense); k = int(d.argmin())
-    if d[k] > 6 or ((s[k] < YELLOW_END + 20 or s[k] > STREET0 - 40) and not s[k] >= GROUND_S0): continue      # locate() measures to the nearest station, up to 5 m off the line; in the streets of Milwaukee the cross streets have no gates
+    if d[k] > 6 or ((s[k] < YELLOW_END + 20 or s[k] > STREET0 - 40) and not s[k] >= GROUND_S0) or in_line_street(s[k]): continue      # locate() measures to the nearest station, up to 5 m off the line; in the streets of Milwaukee the cross streets have no gates
     if any(abs(c[0] - s[k]) < 40 for c in cross): continue
     if any(kd_ == 'bridge' and a_ - 25 < s[k] < b_ + 25 for kd_, a_, b_ in meta['spans']): continue      # the railway bridges it there
     if any(abs(o_[0] - s[k]) < 40 for o_ in overs): continue                                              # the street bridges the railway there
@@ -716,7 +737,7 @@ for w, kind, width in road_ways:
     if len(p) < 2 or locate(p)[1].min() > 300: continue
     dense = np.vstack([p[i] + (p[i + 1] - p[i]) * t for i in range(len(p) - 1) for t in np.linspace(0, 1, max(2, int(np.linalg.norm(p[i + 1] - p[i]) / 2)))[:, None]])
     s, d = locate(dense); m_ = d < width / 2 + 3.0
-    if not m_.any() or ((s[m_].min() < YELLOW_END + 20 or s[m_].max() > STREET0 - 40) and not s[m_].min() >= GROUND_S0): continue
+    if not m_.any() or ((s[m_].min() < YELLOW_END + 20 or s[m_].max() > STREET0 - 40) and not s[m_].min() >= GROUND_S0) or in_line_street(float(s[m_].min())): continue
     if s[m_].max() - s[m_].min() > 70: continue                       # laid along the roadbed, not across it
     _xs.append((float(s[m_].min()), float(s[m_].max())))
 # Where the station's own building stands as a landmark (a depot: "depot" in its record, src/depot.cpp) the
