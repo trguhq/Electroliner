@@ -11,10 +11,10 @@
 //    white, from a muted gray-white at the foot to a blue-white at the top. From the Commission on Chicago Landmarks' report (2012),
 //    the National Register's Michigan-Wacker Historic District (1978), the tower's elevation drawing, photographs of 1921 to 2023
 //    (the report; Wikimedia Commons, among them one from the tower in 1950 showing the reflectors on the annex's roof), postcards of
-//    the 1920s to 1960s, the Chicago Tribune of 30 August 1931 (the 14th-floor bridge; as quoted by E. Baum, 2024), and OpenStreetMap's
-//    outlines (relation 17460539; ways 1271821350 and 68831071; the tower's part, way 686197567; the walkways, ways 1271821349 and
-//    1271821351).
-//    Night: "the Wrigley Building has been one of the brightest night sights in Chicago since 1921", dark only in the war and twice in
+//    the 1920s to 1960s, the Chicago Tribune of 30 August 1931 (the 14th-floor bridge; as quoted on elibaum.com, 2024), and
+//    OpenStreetMap's outlines (relation 17460539; ways 1271821350 and 68831071; the tower's part, way 686197567; the walkways, ways
+//    1271821349 and 1271821351).
+//    Night: "the Wrigley Building has been one of the brightest night sight in Chicago since 1921", dark only in the war and twice in
 //    the 1970s (the report): every face but those over North Water Street floodlit white, the tower's the brightest, the clock faces
 //    lit from behind, the cupola's lantern (the beacon) lit; the offices' windows one by one.
 //  - The Jewelers Building (Giaver & Dinkelberg, Thielbar & Fugard supervising, 1925-27), 35 E. Wacker Drive at the south-west corner

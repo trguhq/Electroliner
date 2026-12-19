@@ -3485,8 +3485,8 @@ temples as boxes and domes), lit after dark as close to.
   1921, the north annex May 1924), 400-410 N. Michigan Avenue at the north-west corner of the river. Sources: the Commission on
   Chicago Landmarks' report (2 February 2012; on chicagolandmarkreports.org, wrigley-building-l318), with the tower's elevation
   drawing and photographs of about 1921-25, 1975 and 2011; the National Register's Michigan-Wacker Historic District (1978,
-  no. 3); Wikipedia; E. Baum's account (2024) of the Chicago Tribune of 30 and 31
-  August 1931 on the 14th-floor bridge; Wikimedia Commons: the photograph from the tower in 1950 (1950+A003005, the reflectors on
+  no. 3); Wikipedia; a blog post of 4 August 2024 (elibaum.com) quoting the Chicago Tribune of 30 and 31 August 1931 on the
+  14th-floor bridge; Wikimedia Commons: the photograph from the tower in 1950 (1950+A003005, the reflectors on
   the annex's roof), Curt Teich's postcard "Wrigley Building at Night" of the 1920s (NBY 416590) and a postcard of the 1950s or
   1960s by night, photographs of 2008 to 2023 (among them "Wrigley Building and Annex" and the drone's "Wrigley Building
   Aerial"); OpenStreetMap: relation 17460539 (outer ways 1271821350, the south building, and 68831071, the annex), the tower's
