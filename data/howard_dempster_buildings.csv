@@ -7920,9 +7920,6 @@ osm_way,lat,lon,year_built,assessor_class,type,levels,area_m2,confidence,status,
 -22490,41.947805,-87.657821,,,garage,1,41,1,"stand-in: roofed ground on the 1938 air photograph, nothing of 1950 standing",air-photo+invented
 -22489,41.947727,-87.658080,,,garage,1,58,1,"stand-in: roofed ground on the 1938 air photograph, nothing of 1950 standing",air-photo+invented
 -22488,41.947724,-87.658260,,,house,1,75,1,"stand-in: roofed ground on the 1938 air photograph, nothing of 1950 standing",air-photo+invented
--22487,41.948010,-87.654550,,,house,1,66,1,"stand-in: roofed ground on the 1938 air photograph, nothing of 1950 standing",air-photo+invented
--22486,41.947938,-87.654551,,,house,2,104,1,"stand-in: roofed ground on the 1938 air photograph, nothing of 1950 standing",air-photo+invented
--22485,41.947868,-87.654552,,,house,2,104,1,"stand-in: roofed ground on the 1938 air photograph, nothing of 1950 standing",air-photo+invented
 -22484,41.948206,-87.659797,,,garage,1,33,1,"stand-in: roofed ground on the 1938 air photograph, nothing of 1950 standing",air-photo+invented
 -22483,41.948268,-87.657114,,,garage,1,59,1,"stand-in: roofed ground on the 1938 air photograph, nothing of 1950 standing",air-photo+invented
 -22482,41.949194,-87.655090,,,garage,1,42,1,"stand-in: roofed ground on the 1938 air photograph, nothing of 1950 standing",air-photo+invented
@@ -146286,11 +146283,7 @@ osm_way,lat,lon,year_built,assessor_class,type,levels,area_m2,confidence,status,
 1262373113,41.819999,-87.612904,,EX,garage,1,33,2,kept,district+outline-today+record-type
 1264346224,41.855272,-87.643174,2023,211,flat,3,56,0,dropped: built 2023,
 1264346225,41.855440,-87.643177,2023,211,flat,3,56,0,dropped: built 2023,
-1265638381,41.947415,-87.654858,,797,store,2,837,0,"dropped: no year, not on the 1938 air photograph",
-1265761902,41.948136,-87.654445,,,house,4,74,1,kept,district+outline-today
-1265761908,41.948805,-87.656611,,100,house,2,131,0,"dropped: no year, not on the 1938 air photograph",
 1265774539,41.947986,-87.656863,,,garage,1,19,0,"dropped: no year, not on the 1938 air photograph",
-1265781812,41.948976,-87.655309,1890,211,flat,4,79,4,kept,record+outline-today+record-type
 1267107341,41.863237,-87.636212,,,house,2,118,1,kept,district+outline-today
 1267469772,41.890488,-87.616417,,,garage,1,26,2,kept,district+outline-today
 1267670620,41.893799,-87.619373,,,industrial,1,3247,2,kept,district+outline-today
