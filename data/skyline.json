@@ -352,92 +352,116 @@
   "name": "Pittsfield Building",
   "name_today": "Pittsfield Building",
   "address": "55 E. Washington St (SE corner Wabash & Washington)",
-  "lat": 41.88293,
-  "lon": -87.62566,
+  "lat": 41.8829527,
+  "lon": -87.6257356,
   "year": 1927,
   "height_ft_cited": 557,
   "height_m": 168.0,
   "top_m": 169.8,
   "floors": 38,
   "plan": {
-   "ew_m": 49.4,
-   "ns_m": 36.6,
-   "shape": "rectangle (interior 5-storey atrium; upper floors U/doughnut round a light court, ignore at distance)",
-   "note": "162 ft on Washington x 120 ft on Wabash (sourced: 1959 Tribune via Chicagology). 557 ft to tip (sourced); Wikipedia infobox gives 551 ft roof."
+   "ew_m": 50.2,
+   "ns_m": 36.2,
+   "shape": "a base of 21 storeys over the whole lot round a closed light court; a tower of 17 storeys more on the Washington Street front, its north face that front's, its east and west faces standing out 7 ft over their middle 35 ft up to the 35th floor; the 38th floor and a gabled attic set in on all sides under a copper pyramid and the boiler stack's lantern",
+   "note": "162 ft on Washington x 120 ft on Wabash (Tribune 1959, the landmark report); OpenStreetMap's outline 50.2 x 36.2 m. The tower 74 by 55 ft on the firm's tower floor plan of 1933 (here 21.3 m, four 16-ft bays and their corner piers, by 16.8 m). Storeys [estimated]: the ground storey 5.5 m, four shop storeys of 3.9 m, office storeys of 3.7 m: the base's roof at 80.3 m, the 35th floor at 128.4 m, the 38th at 139.5 m, the eaves 146.9 m, the pyramid to 161.6 m, the lantern's pinnacles to 169.8 m (557 ft above the sidewalk, Tribune 20 November 1927)."
   },
   "tiers": [
    {
     "from_m": 0,
-    "to_m": 80.5,
-    "ew_m": 49.4,
-    "ns_m": 36.6,
+    "to_m": 80.3,
+    "ew_m": 50.2,
+    "ns_m": 36.2,
     "offset_east_m": 0,
     "offset_south_m": 0,
     "shape": "box",
-    "note": "21-storey main block (sourced storeys), to the 264 ft limit [estimated]"
+    "note": "the base: 21 storeys over the lot (sourced), round a light court"
    },
    {
-    "from_m": 80.5,
-    "to_m": 135,
-    "ew_m": 22,
-    "ns_m": 22,
+    "from_m": 80.3,
+    "to_m": 128.4,
+    "ew_m": 25.5,
+    "ns_m": 16.8,
     "offset_east_m": 0,
-    "offset_south_m": -6,
+    "offset_south_m": -9.7,
     "shape": "box",
-    "note": "square tower to about floor 35, centred on the Washington front [estimated]"
+    "note": "the tower to the 35th floor, its east and west faces standing out 2.1 m over their middle 10.7 m (the 1933 plan) [estimated heights]"
    },
    {
-    "from_m": 135,
-    "to_m": 150,
-    "ew_m": 17,
-    "ns_m": 17,
+    "from_m": 128.4,
+    "to_m": 139.5,
+    "ew_m": 21.3,
+    "ns_m": 16.8,
     "offset_east_m": 0,
-    "offset_south_m": -6,
+    "offset_south_m": -9.7,
     "shape": "box",
-    "note": "upper tower setback [estimated]"
+    "note": "the tower from the 35th floor's setback to the 38th's (sourced setbacks) [estimated heights]"
    },
    {
-    "from_m": 150,
-    "to_m": 158,
-    "ew_m": 12,
-    "ns_m": 12,
+    "from_m": 139.5,
+    "to_m": 146.9,
+    "ew_m": 17.7,
+    "ns_m": 12.5,
     "offset_east_m": 0,
-    "offset_south_m": -6,
+    "offset_south_m": -9.7,
     "shape": "box",
-    "note": "3-storey machinery superstructure (sourced as 3 storeys) [estimated]"
+    "note": "the 38th floor and the gabled attic [estimated from photographs]"
    },
    {
-    "from_m": 158,
-    "to_m": 169.8,
-    "ew_m": 12,
-    "ns_m": 12,
+    "from_m": 146.9,
+    "to_m": 161.6,
+    "ew_m": 17.2,
+    "ns_m": 12.0,
     "offset_east_m": 0,
-    "offset_south_m": -6,
+    "offset_south_m": -9.7,
     "shape": "pyramid",
-    "note": "green copper pyramid roof (copper sourced); tip 557 ft"
+    "note": "the pyramid of copper weathered green (Tribune 1926; the landmark report)"
+   },
+   {
+    "from_m": 161.6,
+    "to_m": 169.8,
+    "ew_m": 3.0,
+    "ns_m": 3.0,
+    "offset_east_m": 0,
+    "offset_south_m": -9.7,
+    "shape": "box",
+    "note": "the lantern round the boiler stack and its pinnacles; 557 ft to the tip (sourced)"
    }
   ],
   "colours": {
    "walls": [
-    0.74,
-    0.72,
-    0.66
+    0.66,
+    0.65,
+    0.61
    ],
    "crown": [
-    0.36,
-    0.55,
-    0.47
+    0.3,
+    0.48,
+    0.41
    ],
-   "note": "Pale grey-cream terra cotta over a dark granite base [material from memory, estimated]; copper roof weathered green."
+   "note": "Gray terra cotta over a ground storey of polished black granite with bronze shop fronts (the landmark report; the National Register's Loop Retail Historic District), darkened for the Loop's soot of 1950; the pyramid copper weathered green (Tribune, 28 May 1926)."
   },
-  "lit_at_night": "Not documented; assume unlit apart from windows.",
+  "lit_at_night": "Windows only: the offices one by one, the shops and the lobbies at dusk, the arcade's lamps over the sidewalk. No floodlighting documented.",
   "sources": [
    "https://en.wikipedia.org/wiki/Pittsfield_Building",
-   "https://en.wikipedia.org/wiki/List_of_tallest_buildings_in_Chicago",
-   "https://chicagology.com/skyscrapers/skyscrapers109/"
+   "https://archive.org/details/CityOfChicagoLandmarkDesignationReports (PittsfieldBuilding: the landmark report of 2001-02, with the firm's plans of 1933 and photographs of 1927)",
+   "https://archive.org/download/NationalRegisterNominationsForChicago/LoopRetailNrNom_djvu.txt (Loop Retail Historic District, 1998: building no. 59)",
+   "https://chicagology.com/skyscrapers/skyscrapers109/ (Chicago Tribune 28 May 1926, 20 November 1927, 7 February 1959)",
+   "https://commons.wikimedia.org/wiki/Category:Pittsfield_Building (photographs of 2005 to 2024)",
+   "https://www.openstreetmap.org/way/124865459"
   ],
-  "confidence": 3,
-  "height_ft_cited_m": 169.8
+  "confidence": 4,
+  "height_ft_cited_m": 169.8,
+  "coord_basis": "the middle of the building's outline on OpenStreetMap (way 124865459), 50.2 m on Washington Street by 36.2 m on Wabash Avenue, the street grid turned 0.52 degrees from the frame's east",
+  "notes": "Standing. Modelled in full (src/loop_towers.cpp); the tower's top stage and the shop fronts' detail estimated from photographs.",
+  "model": {
+   "kind": "pittsfield",
+   "plan_m": [
+    50.2,
+    36.2
+   ],
+   "grid_deg": 0.52,
+   "note": "src/loop_towers.cpp: the landmark report (2001-02) with the firm's plans of 1933, photographs of 1927 and 2005-2024, OpenStreetMap's outline"
+  }
  },
  {
   "rank": 5,
@@ -1262,94 +1286,98 @@
   "rank": 12,
   "name": "Carbide and Carbon Building",
   "name_today": "Carbide & Carbon Building (Pendry Chicago hotel)",
-  "address": "230 N. Michigan Ave (SW corner Michigan & South Water)",
-  "lat": 41.88657,
-  "lon": -87.62482,
+  "address": "230 N. Michigan Ave (SW corner Michigan & South Water St, today East Wacker Place)",
+  "lat": 41.8866087,
+  "lon": -87.6250094,
   "year": 1929,
   "height_ft_cited": 503,
   "height_m": 146.0,
   "top_m": 153.3,
   "floors": 37,
   "plan": {
-   "ew_m": 40.1,
-   "ns_m": 25.6,
-   "shape": "rectangle, short side on Michigan Ave",
-   "note": "84 ft on Michigan x 131.5 ft on South Water (sourced). 23-storey base and 15-storey tower (sourced). Height 503 ft (153.3 m); other figures 492 and 508 ft."
+   "ew_m": 39.5,
+   "ns_m": 25.5,
+   "shape": "a base of 23 storeys over the lot; a tower of 15 storeys more at the north-east corner, flush with both fronts; a crown of setbacks and the campanile",
+   "note": "84 ft on Michigan Avenue, 131 1/2 ft on South Water Street (Tribune 30 January 1927); OpenStreetMap's outline 39.5 x 25.5 m. The tower [estimated] 15.9 m square, five bays each way (photographs), about the quarter of the lot the zoning of 1923 allowed. Storeys [estimated]: the ground storey 5.4 m, the granite to 12.6 m, storeys of 3.4 m: the base's roof at 80.6 m, the tower's shaft to 128.2 m, the crown to 136.4 m, the campanile to 153.3 m (503 ft)."
   },
   "tiers": [
    {
     "from_m": 0,
-    "to_m": 82,
-    "ew_m": 40.1,
-    "ns_m": 25.6,
+    "to_m": 80.6,
+    "ew_m": 39.5,
+    "ns_m": 25.5,
     "offset_east_m": 0,
     "offset_south_m": 0,
     "shape": "box",
-    "note": "23-storey base; lowest 3 storeys polished black granite (sourced) [estimated]"
+    "note": "the base: 23 storeys (sourced), the lowest three polished black granite (sourced) [estimated heights]"
    },
    {
-    "from_m": 82,
-    "to_m": 126,
-    "ew_m": 17,
-    "ns_m": 17,
-    "offset_east_m": 10,
-    "offset_south_m": 0,
+    "from_m": 80.6,
+    "to_m": 131.6,
+    "ew_m": 15.9,
+    "ns_m": 15.9,
+    "offset_east_m": 11.8,
+    "offset_south_m": -4.8,
     "shape": "box",
-    "note": "tower shaft toward the Michigan Ave end [estimated]"
+    "note": "the tower at the north-east corner, flush with Michigan Avenue and South Water Street [estimated size]"
    },
    {
-    "from_m": 126,
-    "to_m": 138,
-    "ew_m": 13,
-    "ns_m": 13,
-    "offset_east_m": 10,
-    "offset_south_m": 0,
+    "from_m": 131.6,
+    "to_m": 136.4,
+    "ew_m": 12.7,
+    "ns_m": 12.7,
+    "offset_east_m": 11.8,
+    "offset_south_m": -4.8,
     "shape": "box",
-    "note": "upper tower, gold-trimmed [estimated]"
+    "note": "the crown's top stage and frieze of medallions, the corner piers about it [estimated]"
    },
    {
-    "from_m": 138,
-    "to_m": 146,
-    "ew_m": 8,
-    "ns_m": 8,
-    "offset_east_m": 10,
-    "offset_south_m": 0,
-    "shape": "box",
-    "note": "gold-leafed cap [estimated]"
-   },
-   {
-    "from_m": 146,
+    "from_m": 136.4,
     "to_m": 153.3,
-    "ew_m": 4,
-    "ns_m": 4,
-    "offset_east_m": 10,
-    "offset_south_m": 0,
-    "shape": "spire",
-    "note": "gold finial / beacon stage"
+    "ew_m": 4.3,
+    "ns_m": 4.3,
+    "offset_east_m": 11.8,
+    "offset_south_m": -4.8,
+    "shape": "box",
+    "note": "the fifty-foot campanile (sourced), gold terra cotta; in about 1950 a mast on it (photographs), not a tier"
    }
   ],
   "colours": {
    "walls": [
-    0.1,
-    0.21,
-    0.17
+    0.18,
+    0.265,
+    0.215
    ],
    "crown": [
-    0.8,
-    0.66,
-    0.22
+    0.74,
+    0.59,
+    0.27
    ],
-   "note": "Dark green terra cotta shaft, black granite base, gold-leaf (24 kt) terra cotta trim and cap (sourced)."
+   "note": "Polished black granite on the three lowest storeys, dark green mottled terra cotta with lighter greens over them, gold terra cotta on the piers, the crown and the campanile (Tribune 13 May 1928; the landmark report), darkened for the soot of 1950."
   },
-  "lit_at_night": "Gold top floodlit at night when built (sourced, 1929); a tower beacon also existed. 1950 state not verified.",
+  "lit_at_night": "Windows only in 1950 [assumed]: the gold top was floodlit when new (The American Architect, December 1929; the company's brochure of 1932; a photograph of 1934), but nothing found shows the floodlighting used after the war; it has been lit every night since 16 November 2007. A red lamp on the mast [assumed].",
   "sources": [
    "https://en.wikipedia.org/wiki/Carbide_%26_Carbon_Building",
-   "https://en.wikipedia.org/wiki/List_of_tallest_buildings_in_Chicago",
-   "https://chicagology.com/skyscrapers/skyscrapers004/",
-   "https://www.skyscrapercenter.com/building/pendry-chicago/3770"
+   "https://archive.org/details/CityOfChicagoLandmarkDesignationReports (CarbideAndCarbonBuilding: the landmark report, 1989, reprinted 1996)",
+   "https://archive.org/details/usmodernist-AMAR-1929-12-1 (The American Architect, December 1929: the night illumination)",
+   "https://chicagology.com/skyscrapers/skyscrapers004/ (Chicago Tribune 30 January 1927, 13 May 1928, 11 February 1934; photographs of 1929; the elevations of 1928)",
+   "https://commons.wikimedia.org/wiki/File:1950%2BA003030_(3552765212).jpg (about 1950, the mast on the campanile)",
+   "https://commons.wikimedia.org/wiki/Category:Carbide_%26_Carbon_Building (photographs of the 1930s to 2020)",
+   "https://www.openstreetmap.org/way/147400407"
   ],
-  "confidence": 3,
-  "height_ft_cited_m": 153.3
+  "confidence": 4,
+  "height_ft_cited_m": 153.3,
+  "coord_basis": "the middle of the building's own outline on OpenStreetMap (way 147400407, the part of the Pendry hotel's outline that is the 1929 building), 39.5 m on South Water Street by 25.5 m on Michigan Avenue, the street grid turned 0.68 degrees from the frame's east",
+  "notes": "Standing. Modelled in full (src/loop_towers.cpp); the tower's size and the crown's proportions estimated from photographs.",
+  "model": {
+   "kind": "carbide",
+   "plan_m": [
+    39.5,
+    25.5
+   ],
+   "grid_deg": 0.68,
+   "note": "src/loop_towers.cpp: the landmark report (1989, 1996), the architects' elevations of 1928, photographs of 1929 to 2020, OpenStreetMap's outline"
+  }
  },
  {
   "rank": 13,

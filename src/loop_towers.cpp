@@ -76,8 +76,6 @@ Wall wall_out(double u0, double v0, double u1, double v1, double ou, double ov) 
     if (dot(n, H(ou, ov)) < 0) n = n * -1.0;
     return Wall{P(u0, v0, 0), t, n, l};
 }
-// the same plane moved d out
-Wall moved(const Wall& w, double d) { return Wall{w.o + w.n * d, w.t, w.n, w.len}; }
 // a rectangle in the wall's plane, d out of it
 void rect(MeshBuilder& mb, const Wall& w, double s0, double s1, double y0, double y1, double d, Col c, double nl = 1) {
     face(mb, w.W(s0, y0, d), w.W(s1, y0, d), w.W(s1, y1, d), w.W(s0, y1, d), c, w.n, nl);
@@ -169,7 +167,7 @@ Cols cols_at(const double* c, int n, double w) { Cols r; r.n = n < 62 ? n : 62; 
 // from the floor to the sill (wy0) and from the head (wy1) up to the next sill, the glass between them a little further in,
 // the double-hung sashes' meeting rail across it. Only the columns whose centres lie between s0 and s1. `orn`: 1 a sunk
 // panel on each spandrel, 2 its panel ribbed (Gothic), 3 a boss of gold (the Carbide's). Far off the strips lie in the face,
-// two storeys to a pane, so the lit rooms show as blocks.
+// all glass, three storeys to a pane, so the lit rooms show as blocks.
 void storeys(MeshBuilder& mb, const Wall& w, double s0, double s1, double y0, int n, double fh, const Cols& cl, double wy0, double wy1,
              double rec, Col wallc, Col span, int id, double share, double d0 = 0, int orn = 0, Col ornc = Col{0, 0, 0, 255}) {
     if (n <= 0) return;
@@ -183,7 +181,7 @@ void storeys(MeshBuilder& mb, const Wall& w, double s0, double s1, double y0, in
     }
     if (s1 > s + 1e-6) rect(mb, w, s, s1, y0, y1, d0, wallc);
     const double dr = CLOSE ? d0 - rec : d0;
-    const int step = CLOSE ? 1 : 2;
+    const int step = CLOSE ? 1 : 3;
     const Col sash = scale(span, 0.42);
     for (int i = 0; i < cl.n; i++) {
         if (cl.c[i] <= s0 || cl.c[i] >= s1) continue;
@@ -193,6 +191,13 @@ void storeys(MeshBuilder& mb, const Wall& w, double s0, double s1, double y0, in
             face(mb, w.W(b, y0, d0), w.W(b, y1, d0), w.W(b, y1, dr), w.W(b, y0, dr), scale(wallc, 0.80), w.t * -1.0);
             face(mb, w.W(a, y1, d0), w.W(b, y1, d0), w.W(b, y1, dr), w.W(a, y1, dr), scale(wallc, 0.6), UP * -1.0);
             face(mb, w.W(a, y0, d0), w.W(b, y0, d0), w.W(b, y0, dr), w.W(a, y0, dr), scale(wallc, 1.02), UP);
+        }
+        if (!CLOSE) {           // far off: the strip all glass, a pane to every three storeys (the spandrels too small to show)
+            for (int j = 0; j < n; j += step) {
+                const int k = j + step - 1 < n ? j + step - 1 : n - 1;
+                rect(mb, w, a, b, y0 + j * fh, y0 + (k + 1) * fh, dr, office(id, i, j, share));
+            }
+            continue;
         }
         double yb = y0;
         for (int j = 0; j < n; j += step) {
@@ -328,6 +333,11 @@ int PSEQ = 0;     // numbers the faces for the lit rooms' pattern
 // vestibules lined in red Verona marble, revolving doors at the back under a bronze transom, lamps either side).
 void p_shops(MeshBuilder& mb, const Wall& w, double s0, int nb, double bw, double pw, const int* door, int nd) {
     const int id = PSEQ++;
+    if (!CLOSE) {                                                            // far off: the granite, a pane of glass to each bay
+        rect(mb, w, s0 - 0.1, s0 + nb * bw + 0.1, FY, P_G, 0, PGRAN);
+        for (int b = 0; b < nb; b++) rect(mb, w, s0 + b * bw + pw / 2, s0 + (b + 1) * bw - pw / 2, 0.55, 4.4, 0.05, shopglass(hash2(id * 37 + b, SEED + 11)));
+        return;
+    }
     for (int b = 0; b <= nb; b++) {                                          // the piers
         const double x = s0 + b * bw, a = b == 0 ? x - 0.1 : x - pw / 2, c = b == nb ? x + 0.1 : x + pw / 2;
         block(mb, w, a, c, FY, P_G, 0, 0.06, PGRAN, false);
@@ -397,6 +407,7 @@ void p_parapet(MeshBuilder& mb, const Wall& w, double s0, double s1, double y, d
         wall_pinnacle(mb, w, pins[i], -0.1, 0.5, y + h - 0.2, y + h + 0.9, y + h + 1.9, PTC_L);
         block(mb, w, pins[i] - 0.28, pins[i] + 0.28, y, y + h - 0.2, 0, 0.12, PTC_L, false);
     }
+    if (!CLOSE) return;                                                      // (far off the pinnacles are too small to show)
     if (cornerA) wall_pinnacle(mb, w, s0 + 0.45, -0.45, 0.95, y, y + h + 1.9, y + h + 4.0, PTC_L);
     if (cornerB) wall_pinnacle(mb, w, s1 - 0.45, -0.45, 0.95, y, y + h + 1.9, y + h + 4.0, PTC_L);
 }
@@ -565,7 +576,7 @@ void pittsfield(MeshBuilder& mb) {
         PSEQ += 2;
         // the corners: a pinnacle at each (the photographs' carved corner ornaments)
         const double cu[4] = {u0, u1, u1, u0}, cv[4] = {v0, v0, v1, v1};
-        for (int k = 0; k < 4; k++) pinnacle(mb, cu[k], cv[k], 0.8, ye - 0.35, ye + 1.0, ye + 2.4, PTC_L);
+        if (CLOSE) for (int k = 0; k < 4; k++) pinnacle(mb, cu[k], cv[k], 0.8, ye - 0.35, ye + 1.0, ye + 2.4, PTC_L);
         // ---- the pyramid: copper weathered green, its hips crocketed, dormers with little gables, a pinnacle at each top
         // corner, and on its top the lantern round the boiler stack ----
         const double inset = 0.25, tq = 1.7;
@@ -604,7 +615,7 @@ void pittsfield(MeshBuilder& mb) {
                 }
             }
         }
-        for (int k = 0; k < 4; k++) {                                                     // the pinnacles round the lantern
+        if (CLOSE) for (int k = 0; k < 4; k++) {                                          // the pinnacles round the lantern
             const double su = k == 1 || k == 2 ? 1 : -1, sv = k >= 2 ? 1 : -1;
             pinnacle(mb, su * (tq + 0.15), KVC + sv * (tq + 0.15), 0.45, P_PYR - 0.6, P_PYR + 0.9, P_PYR + 2.6, scale(PCOP, 1.05));
         }
@@ -648,7 +659,7 @@ const double NC = 3.4, KI = 1.6, CW = 2.15;
 // brochure of 1932 still has it "flood lighted at night". Nothing found shows it lit after the war; the gold top has been lit
 // every night since November 2007. Set this to light the crown and the campanile after dark.
 const bool FLOODLIT = false;
-const Col CGRAN = K(0.09, 0.09, 0.10), CGRN = K(0.15, 0.225, 0.185), CGRN2 = K(0.19, 0.27, 0.22), CSPAN = K(0.12, 0.175, 0.15),
+const Col CGRAN = K(0.09, 0.09, 0.10), CGRN = K(0.18, 0.265, 0.215), CGRN2 = K(0.23, 0.32, 0.26), CSPAN = K(0.14, 0.20, 0.17),
           CGOLD = K(0.74, 0.59, 0.27), CBRZ = K(0.28, 0.22, 0.13), CTAR = K(0.22, 0.22, 0.21), CSTEEL = K(0.30, 0.31, 0.31);
 const double CFL = FLOODLIT ? 2 : 1;                       // (a normal of length 2: a surface a lamp lights, gfx.h)
 Col gold(double k = 1) { Col c = scale(CGOLD, k); if (FLOODLIT) c.a = 150; return c; }
@@ -658,6 +669,17 @@ int CSEQ = 0;
 // transoms, and the windows of the 2nd and 3rd floors over bronze spandrels; the bays from sk0 to sk1 left for an entrance
 void c_granite(MeshBuilder& mb, const Wall& w, double L, double s0, int nb, double bw, double pw, double sk0, double sk1, bool shops) {
     const int id = CSEQ++;
+    if (!CLOSE) {                                                            // far off: the granite, the shops' and the windows' panes, the gold band
+        rect(mb, w, 0, L, FY, C_GR, 0, CGRAN);
+        for (int b = 0; b < nb; b++) {
+            const double a = s0 + b * bw + pw / 2, c = s0 + (b + 1) * bw - pw / 2;
+            if (a >= sk0 - 0.01 && c <= sk1 + 0.01) continue;
+            if (shops) rect(mb, w, a, c, 0.6, 4.5, 0.05, shopglass(hash2(id * 41 + b, SEED + 5)));
+            rect(mb, w, a, c, C_G + 0.7, C_GR - 1.25, 0.05, office(id, b, 0, 0.3));
+        }
+        rect(mb, w, 0, L, C_GR, C_GR + 0.55, 0.05, gold(0.92));
+        return;
+    }
     double s = 0;
     for (int b = 0; b < nb; b++) {
         const double a = s0 + b * bw + pw / 2, c = s0 + (b + 1) * bw - pw / 2;
