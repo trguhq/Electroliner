@@ -5555,3 +5555,80 @@ Sources:
   from the front to the shops opposite and 34 m north to south. The five trees the scene had scattered along those walks (three
   3 m before the doors, two on the far walk opposite) are gone, so the front is seen whole. The trees are taken out after all
   else is placed, so nothing else in the scene moves; no building stands in the box.
+
+## The grounds of Loyola University and Mundelein College (not yet published)
+
+- **What it is.** The ground between the campus buildings, from the embankment of the 'L' to the lake and from the backs of
+  the lots on Loyola Avenue to Sheridan Road, as it was about 1950: the lawns, the athletic field, the walks and drives, the
+  tennis courts, the seawall and the beach before it, the trees, and the buildings of 1950 that today's map has not got. The
+  data is `data/loyola_grounds_1950.json` (latitude and longitude, each item with a note and its sources); `tools/build_scene.py`
+  lays it over the scene once everything else is placed, so nothing else in the scene moves. Within the grounds the trees and
+  parking lots the scene had placed are taken out and the traced trees stand instead; the buildings the file names are dropped.
+- **Traced from the Cook County air photograph of 1938-39** (the ISGS mosaic, read on crops turned to the world's axes at 0.5 m,
+  and a top-hat filter of the same crops to bring out the walks, which show as thin bright lines): eighteen walks (among them
+  the long walk west of the Northland Apartments from Sheridan Road to the tennis courts and on along the east side of the
+  athletic field, the walk across the north-east corner of the practice field from Loyola Avenue, the walks east of Dumbach Hall
+  and Cudahy Science Hall and across the quadrangle to the Jesuit residence, the straight walk before the residence's front, the
+  walk before the library and the one along the lakefront inside the seawall), Piper Hall's drive past its west side to the
+  carriage house and Philomena Hall's along its west side to its coach house, the athletic field's cinder track (fitted as two
+  straights and two half circles to the oval on the photograph: about 163 by 79 m outside, its axis 11.8 degrees east of south)
+  with the football field inside it (its yard lines are faint on the photograph) and the practice field north of it, the
+  bleachers along the field's east side (a row of stands on the photograph), the tennis courts (the bright rectangle north of
+  the Northland Apartments, 60 by 36 m), the seawall's line (straight from north of the library to the chapel, then curving
+  south-east past Piper Hall to Sheridan Road), the lawn's extent, and the trees: 39 single trees where the photograph shows a
+  crown and two groves (north of the library, east of the Jesuit residence), 68 in all. Shadows on the photograph fall to the
+  north-north-west and are long; where a dark patch can be a building's shadow it is not taken for trees.
+- **The stray buildings about the Skyscraper.** West of it the photograph shows one large building, not the cluster of small
+  houses the photo survey had put there: the **Northland Apartments**, which Mundelein College bought in September 1963 for its
+  students (Northland Hall) and Loyola demolished in 1992 (the Women and Leadership Archives' page on Northland Hall). A U round a
+  court open to Sheridan Road, 57 by 73 m: its outline is traced from the photograph; the archives' photograph of 1963 shows five
+  storeys of buff brick over a stone ground floor with Spanish Baroque terra cotta, an undated aerial view of West Sheridan Road
+  the west block under a dark roof. It stands as a generic apartment building of five storeys in buff brick (its seed is picked
+  for the colour). East of the Skyscraper stood **Philomena Hall**, a twelve-room brick American Foursquare with a coach house,
+  Mundelein's first residence from 1934, razed in 1962 (the archives' page, photographs of the 1930s): the photograph shows its
+  porch and front walk where the survey had four small stand-ins. North of Piper Hall stood **Piper Hall's carriage house**,
+  taken down in 1961 for Coffey Hall (the archives' page on Coffey Hall); the photograph has a roof at the end of the drive. The
+  three stand as generic houses of two storeys under hip roofs (dark red brick and red tile; the carriage house light, under a
+  green roof). Seventeen stand-ins go with them (-23024 to -23028, -23035, -23160 to -23164 on the Northland Apartments;
+  -23029 to -23032 east of the Skyscraper; -23157 and -23158 north of Piper Hall) and -23159, a garage on the junction of two
+  walks at the south end of the athletic field.
+- **Later buildings left out**, all undated in the table and kept by the photograph or the district rule: Coffey Hall (1961-62),
+  the Crown Center for the Humanities (1984; Loyola's archives), the Alfie Norville Practice Facility (of the 2010s; on the
+  photograph a row of houses), and BVM Hall across Sheridan Road (begun in 1957 as the BVM Scholasticate, later Wright Hall; the
+  archives' timeline), where two stand-in houses (-97004, -97005) stand on the roofs the photograph shows there. The parking lots
+  the scene had laid beside them and on the campus go too (five).
+- **Other sources.** The Loyolan of 1940 (a sketch of the campus from the south, Loyola's archives): four tennis courts side by
+  side inside a tall fence, floodlight poles along the field's east side, the walks about the long lawn. A photograph of a game
+  at Loyola Field in 1926: low wooden bleachers along the east side. An aerial photograph of the campus of about the 1950s
+  (Loyola's archives, shown by DNAinfo in 2014): tall poles at the field's edge. A photograph of Piper Hall's west side of about
+  1938: the drive under the porte-cochere. The aerial photograph of Coffey Hall's construction, 1961: the concrete seawall and
+  a pebble beach beyond it. Loyola's Jesuit heritage page on Dumbach Hall: the seawall there by 1908.
+- **How it is drawn** (`src/world.cpp`, `grounds_feature`; road kinds 7 to 13, `src/scene.h`). The lawn is an area of the park
+  kind and the fields of the playing-field kind (the ground's own colour, at the grid's 25 m). Walks (concrete, the streets'
+  walks' colour) and drives (asphalt) are strips lying on the ground, their middle sampled every 2.5 m, 8 and 6.5 cm up; the
+  track is the cinder track the schools' fields have. Paving comes from the tools as triangles already cut to the wide grid's
+  own (25 m squares halved corner to corner), each lying in the plane of the ground under it: the courts' clay 5 cm up and their
+  white lines 9 cm. The beach before the seawall is sand on the ground as the tiles draw it (a node under the lake is drawn
+  below the water), so it runs down into the water where the bank does; a piece wholly under the water is left out. The seawall
+  is a concrete face from its coping, 0.4 m over the lawn, down to the beach. The bleachers are eight rows of wooden seats 6 m
+  deep and 3.2 m high; the floodlight poles 21 m steel masts with a frame of lamps turned to the field, not lit; the courts'
+  fence a post every 3 m, a top rail and a light mesh, 3 m high, with a net across each court. About 4,900 triangles in all
+  (walks 1,314, drives 142, track 216, paving 894 before the sand under the water is left out, bleachers 70, poles 192, fences
+  and nets 1,336, seawall 714), loaded with the line's sections like the streets.
+- **ESTIMATED or ASSUMED:** the Northland Apartments' height (five storeys, 17 m to the parapet) and its year (not found; the
+  1920s by its style), the walk down its court; Philomena Hall's size (13 by 13 m) and the coach houses' sizes and storeys; the
+  walks' widths; the track's width (7 m); the bleachers' height and rows; the floodlight poles' places, height and form; the
+  courts' surface (clay) and the fence's height; the walk before the Skyscraper's doors (6 m); every tree's height and the groves'
+  spacing; the beach's width (35 m out from the wall, the water's edge where the elevation data's grid puts it). The walk to
+  Piper Hall's terrace leads to the steps of the model, some 7 m west of the walk on the photograph.
+- **Left out:** lamp posts along the campus walks, benches, a flagpole and statues (no photograph found shows any on the
+  grounds); the flower beds and hedges the undated aerial view and the 1940 sketch show (their places can not be read off the
+  photograph); the field's fence; the parking by the lake and Mundelein's drive to it; Piper Hall's porte-cochere (a matter for
+  its model); the row of houses on Loyola Avenue under the Norville facility's outline (the lot stands open).
+- **The Evanston line** takes the campus's walks, buildings, trees and lots from the main line's scene (south of Howard Street
+  its own scene has none), but keeps its own copy of the areas: the lawn's and the fields' colours will show on it when its
+  scene is made again.
+- **Checks.** Scene diff against the base: 22 buildings dropped and 6 added, 2 trees out and 68 in, 5 parking lots out, 3 areas
+  and 46 pieces of ground and fixtures added, all within the grounds and across Sheridan Road from them; nothing else in either
+  list moved (108,282 buildings before, 108,266 now). Quick tests 242,314 checks, 0 failed. Wilson to Howard driven both ways
+  (`./build/test segment 14 15`): 69,895 checks, 32 failed, every one the bridge-clearance check at the same places as before.
