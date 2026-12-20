@@ -5701,7 +5701,7 @@ Sources:
   foot: on a large iPhone the route, the timetable, the stations, the date and the time all show above the Start button.
   Tablets and desktops are as they were. `web/index.html` (body.phone), `web/electroliner.js` (layout).
 
-## Sound on phones (not yet published)
+## Sound on phones (0.2.56)
 
 - A browser lets a page's sound begin only on the user's own act. The page began it on a key or on a pointer coming down,
   and on a touch screen a finger coming down is not such an act (its lifting is), so a phone or tablet never had sound. It
