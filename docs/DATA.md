@@ -5671,3 +5671,12 @@ Sources:
   train stands parked far off the map, so none of them was ever heard from it, though the traffic and the trains were
   there. It looks about the camera's place on the line now, as the traffic and the scenery already did. Over eight minutes
   at Belmont at 5 p.m. the free camera hears sirens for 141 source-seconds, the train standing there 139.
+
+## The LaSalle-Wacker Building's floodlighting carried up its shaft (not yet published)
+
+- The floodlights on the wings' roofs lit only five storeys of the tower above them, brightly, and the crown was lit by its
+  own; the eleven storeys between stood dark, a black band across a floodlit tower that no photograph shows. They light the
+  shaft all the way up to the crown's now, fading as they go to some half at its top (`src/lasalle_towers.cpp`: a band may
+  say how bright its top is against its foot). No floodlit face is let go darker than the page's floodlight rule allows
+  (its brightest channel 0.25), or it would glow as a lamp-lit room's. The floodlighting itself stays as assumed for 1950:
+  "upward floodlighting" when the building was new, its use in 1950 not verified.

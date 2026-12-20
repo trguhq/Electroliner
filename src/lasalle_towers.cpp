@@ -45,15 +45,29 @@ Col A(Col c, double a) { c.a = (u8)(m_clamp(a, 0, 1) * 255 + 0.5); return c; }  
 // Floodlit after dark: the faces in the bands of height given (LZ) are surfaces a lamp lights (a normal of length 2, gfx.h) that
 // come on once it is properly dark (a lamp's threshold of 150, as the skyline's floodlit tops: src/skyline.cpp); the windows in
 // them keep their own lamps.
-double LZ[12][2]; int NLZ = 0;
+// A band's third figure, when given, is how bright its top is against its foot: the light of floodlights at the foot of a tall
+// wall thrown all the way up it, fading as it goes (the LaSalle-Wacker's shaft); without it the light fades only a little.
+double LZ[12][3]; int NLZ = 0;
 void lit_clear() { NLZ = 0; }
-void lit_band(double y0, double y1) { if (NLZ < 12) { LZ[NLZ][0] = y0; LZ[NLZ][1] = y1; NLZ++; } }
+void lit_band(double y0, double y1, double to = -1) { if (NLZ < 12) { LZ[NLZ][0] = y0; LZ[NLZ][1] = y1; LZ[NLZ][2] = to; NLZ++; } }
 bool lit_at(double y) { for (int i = 0; i < NLZ; i++) if (y > LZ[i][0] && y < LZ[i][1]) return true; return false; }
 Col FL(Col c) { c.a = 150; return c; }
 // the floodlights stand at the foot of each band and throw their light up the wall: brightest just over them, fading upward
 double fade(double y) {
-    for (int i = 0; i < NLZ; i++) if (y >= LZ[i][0] - 1e-6 && y <= LZ[i][1] + 1e-6) return 1.0 - 0.12 * m_clamp((y - LZ[i][0]) / 15.0, 0, 1);
+    for (int i = 0; i < NLZ; i++) if (y >= LZ[i][0] - 1e-6 && y <= LZ[i][1] + 1e-6) {
+        if (LZ[i][2] >= 0) return 1.0 - (1.0 - LZ[i][2]) * m_clamp((y - LZ[i][0]) / (LZ[i][1] - LZ[i][0]), 0, 1);
+        return 1.0 - 0.12 * m_clamp((y - LZ[i][0]) / 15.0, 0, 1);
+    }
     return 1.0;
+}
+// a colour as floodlight shows it at height y. Where a band's light fades far, no face is let go so dark that the page would
+// take it for a lamp-lit room's (the floodlight rule wants its brightest channel at 0.25 or more: web/electroliner.js; 0.30
+// leaves room for a face's own shading, down to 0.86)
+bool far_band(double y) { for (int i = 0; i < NLZ; i++) if (y >= LZ[i][0] - 1e-6 && y <= LZ[i][1] + 1e-6) return LZ[i][2] >= 0; return false; }
+Col litc(Col c, double y) {
+    double f = fade(y);
+    if (far_band(y)) { const int mx = c.r > c.g ? (c.r > c.b ? c.r : c.b) : (c.g > c.b ? c.g : c.b); if (mx > 0) f = m_min(1.0, m_max(f, 0.30 * 255.0 / mx)); }
+    return FL(scale(c, f));
 }
 
 // a flat face, its normal from its diagonals, turned to look along `want`; nl 2: a surface a lamp lights (gfx.h)
@@ -71,7 +85,7 @@ void tri(MeshBuilder& mb, V3 a, V3 b, V3 c, Col col, V3 want, double nl = 1) {
     mb.tri(mb.vert(a, n, col), mb.vert(b, n, col), mb.vert(c, n, col));
 }
 // a colour as the band its height lies in shows it: floodlit there (fading upward from the lamps), plain elsewhere
-Col zc(Col c, double y, double& nl) { if (lit_at(y)) { nl = 2; return FL(scale(c, fade(y))); } nl = 1; return c; }
+Col zc(Col c, double y, double& nl) { if (lit_at(y)) { nl = 2; return litc(c, y); } nl = 1; return c; }
 // a flat face with a colour to each corner (a floodlit wall's light fading up it)
 void face4(MeshBuilder& mb, V3 a, V3 b, V3 c, V3 d, Col ca, Col cb, Col cc, Col cd, V3 want, double nl) {
     V3 n = cross(c - a, d - b);
@@ -136,7 +150,7 @@ void zrect(MeshBuilder& mb, const Wall& w, double s0, double s1, double y0, doub
     for (int i = 0; i + 1 < nc; i++) {
         const double a = cuts[i], b = cuts[i + 1];
         if (!lit_at((a + b) / 2)) { rect(mb, w, s0, s1, a, b, d, c); continue; }
-        const Col lo = FL(scale(c, fade(a + 1e-4))), hi = FL(scale(c, fade(b - 1e-4)));
+        const Col lo = litc(c, a + 1e-4), hi = litc(c, b - 1e-4);
         face4(mb, w.W(s0, a, d), w.W(s1, a, d), w.W(s1, b, d), w.W(s0, b, d), lo, lo, hi, hi, w.n, 2);
     }
 }
@@ -149,7 +163,7 @@ void zside(MeshBuilder& mb, const Wall& w, double s, double y0, double y1, doubl
     for (int i = 0; i + 1 < nc; i++) {
         const double a = cuts[i], b = cuts[i + 1];
         if (!lit_at((a + b) / 2)) { face(mb, w.W(s, a, d0), w.W(s, b, d0), w.W(s, b, d1), w.W(s, a, d1), c, look); continue; }
-        const Col lo = FL(scale(c, fade(a + 1e-4))), hi = FL(scale(c, fade(b - 1e-4)));
+        const Col lo = litc(c, a + 1e-4), hi = litc(c, b - 1e-4);
         face4(mb, w.W(s, a, d0), w.W(s, b, d0), w.W(s, b, d1), w.W(s, a, d1), lo, hi, hi, lo, look, 2);
     }
 }
@@ -1163,8 +1177,10 @@ void lasalle_wacker(MeshBuilder& mb) {
         deco(mb, bs, 0, 2 * LW_WU, LW_B, 18, LW_FH, bays(0.4, 2 * LW_WU - 0.4, "DDDD", 1.05), 0.8, 2.9, 0.32, LLIME, LLIME, LBLACK, LSEQ++, 0.2);
     }
     // ---- the tower: over the wings' roofs, floodlit from them; its top two storeys set in at the corners, floodlit ----
-    // [ASSUMED for 1950: "upward floodlighting" when new, its use then not verified]
-    lit_clear(); lit_band(LW_WT, LW_WT + 5 * LW_TFH); lit_band(LW_SET - 2 * LW_TFH, LW_PAR + 3);
+    // [ASSUMED for 1950: "upward floodlighting" when new, its use then not verified]. The floodlights on the wings' roofs light
+    // the shaft all the way up to the crown's own, fading as they go to some half at its top (before 0.2.53 only five storeys,
+    // brightly, which left a dark band across the shaft under the lit crown)
+    lit_clear(); lit_band(LW_WT, LW_SET - 2 * LW_TFH, 0.42); lit_band(LW_SET - 2 * LW_TFH, LW_PAR + 3);
     {
         const double hu = LW_TU, v0 = LW_BV0, v1 = LW_BV1;
         const Wall t4[4] = {wall_out(-hu, v0, hu, v0, 0, -1), wall_out(hu, v0, hu, v1, 1, 0), wall_out(hu, v1, -hu, v1, 0, 1), wall_out(-hu, v1, -hu, v0, -1, 0)};
