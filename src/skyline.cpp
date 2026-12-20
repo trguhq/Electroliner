@@ -63,6 +63,7 @@ Mesh skyline_build(V3 anchor, bool close, int building, double sink, V3 toTrack,
             else if (md.kind == MODEL_TRIBUNE || md.kind == MODEL_PALMOLIVE) michigan_towers_model(mb, t, md, mc, close, ft);
             else if (md.kind == MODEL_BOARD_OF_TRADE || md.kind == MODEL_CHICAGO_TEMPLE || md.kind == MODEL_LASALLE_WACKER) lasalle_towers_model(mb, t, md, mc, close, ft);
             else if (md.kind == MODEL_STRAUS) straus_model(mb, t, md, mc, close, ft);
+            else if (md.kind == MODEL_VIC_THEATRE || md.kind == MODEL_BELMONT_SHEFFIELD) belmont_model(mb, t, md, mc, close, ft);
             else if (md.kind >= MODEL_DYCHE) evanston_model(mb, t, md, mc, close, ft);
             else uptown_model(mb, t, md, mc, close, ft);
             continue;
