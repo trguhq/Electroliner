@@ -5681,7 +5681,7 @@ Sources:
   (its brightest channel 0.25), or it would glow as a lamp-lit room's. The floodlighting itself stays as assumed for 1950:
   "upward floodlighting" when the building was new, its use in 1950 not verified.
 
-## Feeders on the catenary bridges beside a power line (not yet published)
+## Feeders on the catenary bridges beside a power line (0.2.54)
 
 - A catenary bridge had crossarms for the feeders only where no power line ran within 45 m of the track; beside one it was
   left plain, as if the feeders rode on that line. So from 19.0 to 20.5 mi and from 20.7 mi on (the Niles Center branch,
