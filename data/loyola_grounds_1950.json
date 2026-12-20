@@ -108,7 +108,7 @@
     -87.6601424
    ]
   ],
-  "note": "inside it the trees, lots and generic buildings the scene would place are taken out; the ones traced here stand instead"
+  "note": "inside it the trees and parking lots the scene would place are taken out and the trees traced here stand instead; buildings go only by the ids named under drop"
  },
  "areas": [
   {
@@ -532,6 +532,14 @@
    "width_m": 2.5,
    "line": [
     [
+     42.0015029,
+     -87.6585849
+    ],
+    [
+     42.0010743,
+     -87.6585849
+    ],
+    [
      42.0010068,
      -87.6585607
     ],
@@ -552,7 +560,7 @@
      -87.6580054
     ]
    ],
-   "note": "the diagonal across the north-east corner of the practice field",
+   "note": "south from Loyola Avenue down the open strip east of the row of flats (a thin bright line on the photograph, a row of small trees along its east side), then the diagonal across the north-east corner of the practice field",
    "sources": [
     "air1938"
    ]
@@ -1968,7 +1976,7 @@
    "note": "stand-in: a roof on the photograph where BVM Hall (begun 1957) stands today"
   },
   {
-   "name": "a house on Sheridan Road",
+   "name": "a house behind it, off Sheridan Road",
    "type": "house",
    "levels": 2,
    "material": "brick",
@@ -1998,6 +2006,262 @@
    ],
    "invented": true,
    "note": "stand-in: a roof on the photograph where BVM Hall (begun 1957) stands today"
+  },
+  {
+   "name": "a building on Loyola Avenue, the first from the west",
+   "type": "flat",
+   "levels": 2,
+   "material": "brick",
+   "colour": "any",
+   "roof": "any",
+   "poly": [
+    [
+     42.0013624,
+     -87.6598768
+    ],
+    [
+     42.0013624,
+     -87.65975
+    ],
+    [
+     42.0011554,
+     -87.65975
+    ],
+    [
+     42.0011554,
+     -87.6598768
+    ]
+   ],
+   "confidence": 1,
+   "sources": [
+    "air1938"
+   ],
+   "invented": true,
+   "note": "stand-in: one of a row of eight flat roofs along Loyola Avenue on the photograph, where Mertz Hall (1968) and the Alfie Norville Practice Facility stand today; outline traced; kind and storeys ESTIMATED from the dated buildings nearest"
+  },
+  {
+   "name": "a building on Loyola Avenue, the second from the west",
+   "type": "flat",
+   "levels": 2,
+   "material": "brick",
+   "colour": "any",
+   "roof": "any",
+   "poly": [
+    [
+     42.0013579,
+     -87.6597138
+    ],
+    [
+     42.0013579,
+     -87.6596172
+    ],
+    [
+     42.0011599,
+     -87.6596172
+    ],
+    [
+     42.0011599,
+     -87.6597138
+    ]
+   ],
+   "confidence": 1,
+   "sources": [
+    "air1938"
+   ],
+   "invented": true,
+   "note": "stand-in: one of a row of eight flat roofs along Loyola Avenue on the photograph, where Mertz Hall (1968) and the Alfie Norville Practice Facility stand today; outline traced; kind and storeys ESTIMATED from the dated buildings nearest"
+  },
+  {
+   "name": "a building on Loyola Avenue, the third from the west",
+   "type": "flat",
+   "levels": 2,
+   "material": "brick",
+   "colour": "any",
+   "roof": "any",
+   "poly": [
+    [
+     42.0013624,
+     -87.659593
+    ],
+    [
+     42.0013624,
+     -87.6594964
+    ],
+    [
+     42.0011554,
+     -87.6594964
+    ],
+    [
+     42.0011554,
+     -87.659593
+    ]
+   ],
+   "confidence": 1,
+   "sources": [
+    "air1938"
+   ],
+   "invented": true,
+   "note": "stand-in: one of a row of eight flat roofs along Loyola Avenue on the photograph, where Mertz Hall (1968) and the Alfie Norville Practice Facility stand today; outline traced; kind and storeys ESTIMATED from the dated buildings nearest"
+  },
+  {
+   "name": "a building on Loyola Avenue, the fourth from the west",
+   "type": "flat",
+   "levels": 2,
+   "material": "brick",
+   "colour": "any",
+   "roof": "any",
+   "poly": [
+    [
+     42.0013714,
+     -87.6594783
+    ],
+    [
+     42.0013714,
+     -87.6593757
+    ],
+    [
+     42.0011599,
+     -87.6593757
+    ],
+    [
+     42.0011599,
+     -87.6594783
+    ]
+   ],
+   "confidence": 1,
+   "sources": [
+    "air1938"
+   ],
+   "invented": true,
+   "note": "stand-in: one of a row of eight flat roofs along Loyola Avenue on the photograph, where Mertz Hall (1968) and the Alfie Norville Practice Facility stand today; outline traced; kind and storeys ESTIMATED from the dated buildings nearest"
+  },
+  {
+   "name": "a building on Loyola Avenue, the fifth from the west",
+   "type": "flat",
+   "levels": 2,
+   "material": "brick",
+   "colour": "any",
+   "roof": "any",
+   "poly": [
+    [
+     42.0013669,
+     -87.6593395
+    ],
+    [
+     42.0013669,
+     -87.6592429
+    ],
+    [
+     42.0011734,
+     -87.6592429
+    ],
+    [
+     42.0011734,
+     -87.6593395
+    ]
+   ],
+   "confidence": 1,
+   "sources": [
+    "air1938"
+   ],
+   "invented": true,
+   "note": "stand-in: one of a row of eight flat roofs along Loyola Avenue on the photograph, where Mertz Hall (1968) and the Alfie Norville Practice Facility stand today; outline traced; kind and storeys ESTIMATED from the dated buildings nearest"
+  },
+  {
+   "name": "a building on Loyola Avenue, the sixth from the west",
+   "type": "apartment",
+   "levels": 3,
+   "material": "brick",
+   "colour": "any",
+   "roof": "any",
+   "poly": [
+    [
+     42.0013669,
+     -87.6592067
+    ],
+    [
+     42.0013669,
+     -87.6590135
+    ],
+    [
+     42.0011599,
+     -87.6590135
+    ],
+    [
+     42.0011599,
+     -87.6592067
+    ]
+   ],
+   "confidence": 1,
+   "sources": [
+    "air1938"
+   ],
+   "invented": true,
+   "note": "stand-in: one of a row of eight flat roofs along Loyola Avenue on the photograph, where Mertz Hall (1968) and the Alfie Norville Practice Facility stand today; outline traced; kind and storeys ESTIMATED from the dated buildings nearest"
+  },
+  {
+   "name": "a building on Loyola Avenue, the seventh from the west",
+   "type": "apartment",
+   "levels": 3,
+   "material": "brick",
+   "colour": "any",
+   "roof": "any",
+   "poly": [
+    [
+     42.0013579,
+     -87.6589773
+    ],
+    [
+     42.0013579,
+     -87.6588083
+    ],
+    [
+     42.0011599,
+     -87.6588083
+    ],
+    [
+     42.0011599,
+     -87.6589773
+    ]
+   ],
+   "confidence": 1,
+   "sources": [
+    "air1938"
+   ],
+   "invented": true,
+   "note": "stand-in: one of a row of eight flat roofs along Loyola Avenue on the photograph, where Mertz Hall (1968) and the Alfie Norville Practice Facility stand today; outline traced; kind and storeys ESTIMATED from the dated buildings nearest"
+  },
+  {
+   "name": "a building on Loyola Avenue, the eighth from the west",
+   "type": "apartment",
+   "levels": 3,
+   "material": "brick",
+   "colour": "any",
+   "roof": "any",
+   "poly": [
+    [
+     42.0013579,
+     -87.6587841
+    ],
+    [
+     42.0013579,
+     -87.6586151
+    ],
+    [
+     42.0011419,
+     -87.6586151
+    ],
+    [
+     42.0011419,
+     -87.6587841
+    ]
+   ],
+   "confidence": 1,
+   "sources": [
+    "air1938"
+   ],
+   "invented": true,
+   "note": "stand-in: one of a row of eight flat roofs along Loyola Avenue on the photograph, where Mertz Hall (1968) and the Alfie Norville Practice Facility stand today; outline traced; kind and storeys ESTIMATED from the dated buildings nearest"
   }
  ],
  "drop": [
@@ -2055,7 +2319,14 @@
    "ids": [
     814899338
    ],
-   "why": "the Alfie Norville Practice Facility, of the 2010s; on the photograph a row of houses"
+   "why": "the Alfie Norville Practice Facility, of the 2010s; on the photograph a row of flats, which stand there as stand-ins"
+  },
+  {
+   "ids": [
+    -23137,
+    -19402
+   ],
+   "why": "stand-ins on open ground by Loyola Avenue: a front yard under trees, and the strip the walk from Loyola Avenue runs down"
   },
   {
    "ids": [
