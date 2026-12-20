@@ -5689,3 +5689,14 @@ Sources:
   line swings away. Now every bridge has them unless the high-tension line's own towers carry the wire (as along most of
   the Skokie Valley Route, where the feeders are the towers'); the same for the bridges on the side tracks at South Upton.
   `src/world.cpp`.
+
+## A phone's menu of its own (0.2.55)
+
+- On a phone the menu was laid out as a tablet's, at least 1040 by 560, and scaled down to the screen: on a large iPhone held
+  on its side to 0.68, its type at two thirds of its size (14 px at about 9.5), the column of trains' buttons running into
+  the timetable's and the Start button kept at the panel's foot covering the date and time. A phone's menu is drawn at least
+  780 by 420 now (scaled to 0.90 on that iPhone, 0.95 upright, 0.73 on the smallest), with type of 16 px, a narrower column
+  of trains (their names without the lines under them; Settings, About and full screen as icons), From and To side by side
+  as Date and Time are, the timetable's list shorter (a tap opens it whole) and the route's description left to the map's
+  foot: on a large iPhone the route, the timetable, the stations, the date and the time all show above the Start button.
+  Tablets and desktops are as they were. `web/index.html` (body.phone), `web/electroliner.js` (layout).

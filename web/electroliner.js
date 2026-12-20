@@ -801,11 +801,14 @@ const VQ = '?v=' + (new URL(document.currentScript.src).searchParams.get('v') ||
   const layout = () => {
     turned = touchy && innerHeight > innerWidth * 1.05;
     stage.style.cssText = turned ? `inset:auto;left:0;top:0;width:${innerHeight}px;height:${innerWidth}px;transform-origin:0 0;transform:translateX(${innerWidth}px) rotate(90deg)` : '';
-    // The menu is always laid out as on a desktop, side by side (trains, timetable, map): drawn at least 1040 px wide and
-    // 560 high and scaled down to the screen's long side, never stacked for a narrow screen.
+    // The menu is always laid out side by side (trains, timetable, map), never stacked for a narrow screen, and scaled down
+    // to the screen's long side: on a tablet drawn at least 1040 px wide and 560 high, as on a desktop; on a phone, which has
+    // a layout of its own (larger type, narrower columns: index.html, body.phone), at least 780 by 420, so that it is scaled
+    // down little (drawn as a tablet's, its type came out at two thirds of its size and its fields ran under the Start button).
     const W = turned ? innerHeight : innerWidth, H = turned ? innerWidth : innerHeight;
-    mscale = touchy ? Math.min(1, W / 1040, H / 560) : 1;
-    document.body.classList.toggle('phone', touchy && Math.min(W, H) < 600);       // (a phone: no timetable card over the picture)
+    const phone = touchy && Math.min(W, H) < 600;                                 // (a phone: no timetable card over the picture)
+    mscale = touchy ? Math.min(1, W / (phone ? 780 : 1040), H / (phone ? 420 : 560)) : 1;
+    document.body.classList.toggle('phone', phone);
     $('menu').style.cssText = mscale < 1 ? `inset:auto;left:0;top:0;width:${W / mscale}px;height:${H / mscale}px;transform-origin:0 0;transform:scale(${mscale})` : '';
     if (menu.open) refresh();                       // the maps are drawn to the menu's new size
   };
