@@ -60,7 +60,7 @@ extern const Placard PLACARDS[] = {
   {"St. Ita's Church", 1066.4f, 4182.7f, 36.6f},
   {"Bryn Mawr Apartment Hotel", 1365.4f, 4021.6f, 43.8f},
   {"Belle Shore Apartment Hotel", 1314.1f, 3977.2f, 30.4f},
-  {"Broadway Armory", 1148.4f, 3385.1f, 18.0f},
+  {"Broadway Armory", 1148.2f, 3385.4f, 17.6f},
   {"Mundelein College 'Skyscraper'", 1399.2f, 2325.7f, 60.4f},
   {"Cudahy Science Hall", 1304.8f, 2206.4f, 31.0f},
   {"Madonna della Strada Chapel", 1428.4f, 2230.4f, 36.0f},

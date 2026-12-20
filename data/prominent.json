@@ -2276,70 +2276,101 @@
   "rank": 29,
   "name": "Broadway Armory (built as the Chicago Arena ice rink)",
   "name_today": "Broadway Armory Park",
-  "address": "5917 N. Broadway (east side, Thorndale to Rosedale)",
-  "lat": 41.98918,
-  "lon": -87.65963,
-  "coord_basis": "OSM way 192993421 bbox centre",
+  "address": "5917 N. Broadway (east side, south of Thorndale Avenue, its back to the 'L' embankment)",
+  "lat": 41.989178,
+  "lon": -87.659633,
+  "coord_basis": "the plan's centre in the street grid's frame (1.3 degrees off the route's), on the City's footprint (OSM way 192993421), checked against the 1938-39 air photograph and today's orthophotograph",
   "year": 1916,
   "demolished": null,
   "height_ft_cited": null,
-  "height_m": 18.0,
-  "top_m": 18.0,
+  "height_m": 13.6,
+  "top_m": 17.6,
   "floors": 2,
   "storeys": 2,
   "plan": {
-   "ew_m": 73,
-   "ns_m": 111,
-   "shape": "very large rectangle between Broadway and the 'L' embankment",
-   "note": "Opened 1916 as the Chicago Arena ice rink; National Guard armory from 1919-1928 (sources differ). OSM footprint 73 x 111 m. Height [estimated]."
+   "ew_m": 70.8,
+   "ns_m": 109.8,
+   "shape": "the hall with the range along Broadway and the north block, the aisle, an annex and a walled yard on the alley side",
+   "note": "Opened 1916-17 as the Chicago Arena (the Winter Garden) ice rink, Carpenter & Weldon architects (Chicago Park District); the rink 300 by 115 ft; an armory of the Illinois National Guard from 1919-20, its headquarters by 1928, a roller rink in the 1930s until 1942. The City's footprint (OSM way 192993421, 73 x 111 m): the range's front on Broadway 107 m, the north block 14.2 m deep and 45.8 m across, the hall 38.8 by 95.6 m, the aisle 6.4 m and the annex 19.6 m along the alley; the hall's sixteen bays from the stripes of its roof on the 1938-39 air photograph. Heights [estimated] from the photographs of 1920, 2001, 2009 and 2011: the range 10.3 m to its parapet, the north block 11.5 m, the pavilion 11.6 m and its crest 15.9 m, the hall's eaves 13.6 m and ridge 17.6 m, the aisle 7.4 m, the annex 5.3 m."
   },
-  "description": "A plain, huge brick drill hall with a two-storey castellated head-house on Broadway and a long low-pitched arena roof behind. Its rear wall is about 20 m from the embankment between Thorndale and Granville, so from the train it is mostly roof.",
+  "description": "A huge drill hall of brick under a long low-pitched roof on steel trusses, built as an ice rink, with its head-house on Broadway: a two-storey range of red brick with round-headed upper windows and a crenellated parapet, the north block, and between them the entrance pavilion of cream stone, a great round arch of glass over the doors under an entablature, an attic and a crest with a little dome and two flagpoles. On the 'L' side the hall's tall clerestory windows over a lean-to aisle, a one-storey annex, a shed and a walled yard on the alley at the foot of the embankment; the south end of Thorndale's platform faces its north end. From the train it is a long brick wall of windows and piers under the roof.",
   "tiers": [
    {
     "from_m": 0,
-    "to_m": 12,
-    "ew_m": 73,
-    "ns_m": 111,
-    "offset_east_m": 0,
-    "offset_south_m": 0,
+    "to_m": 13.6,
+    "ew_m": 46.7,
+    "ns_m": 110.7,
+    "offset_east_m": -13.55,
+    "offset_south_m": 0.25,
     "shape": "box",
-    "note": "walls [estimated]"
+    "note": "the head-house (the range on Broadway, the entrance pavilion, the north block) and the drill hall, to its eaves [estimated]"
    },
    {
-    "from_m": 12,
-    "to_m": 18,
-    "ew_m": 60,
-    "ns_m": 105,
-    "offset_east_m": 0,
-    "offset_south_m": 0,
-    "shape": "pyramid",
-    "note": "arena roof [estimated]"
+    "from_m": 0,
+    "to_m": 7.4,
+    "ew_m": 25.4,
+    "ns_m": 80.1,
+    "offset_east_m": 22.5,
+    "offset_south_m": 14.65,
+    "shape": "box",
+    "note": "the aisle, the annex, the shed and the yard on the alley side, short of the alley [estimated]"
+   },
+   {
+    "from_m": 13.6,
+    "to_m": 17.6,
+    "ew_m": 38.8,
+    "ns_m": 95.6,
+    "offset_east_m": -10.24,
+    "offset_south_m": 7.33,
+    "shape": "box",
+    "note": "the hall's roof to its ridge [estimated]"
    }
   ],
   "colours": {
    "walls": [
-    0.55,
-    0.36,
-    0.27
+    0.5,
+    0.27,
+    0.21
    ],
    "crown": [
-    0.33,
-    0.33,
-    0.34
+    0.25,
+    0.24,
+    0.23
    ],
-   "note": "Red-brown brick; dark roofing."
+   "note": "Red brick on Broadway, browner brick on the north face, the hall and the annexes; the pavilion of cream stone (photographs of 1920-2011). The hall's roof dark and the range's, the north block's and the annex's light on the 1938-39 air photograph. Shades [estimated], soot of 1950 [assumed]."
   },
-  "lit_at_night": "Not known.",
+  "lit_at_night": "No floodlighting known. A few rooms and clerestory windows one by one, the lobby behind the arch and two lanterns at the entrance at dusk [assumed].",
   "distance_from_track_m": 55,
   "side": "west",
   "route_chainage_m": 15615,
   "sources": [
    "https://libblogs.luc.edu/wla/2023/04/11/a-community-dream-the-extended-evolution-of-chicagos-broadway-armory-park/",
+   "https://forgottenrollerrinksofthepast.com/Armory%20202%20IL.html",
+   "https://www.edgewaterhistory.org/ehs/local/slideshow3",
+   "https://www.chicagoparkdistrict.com/parks-facilities/broadway-armory-park",
+   "https://www.chicago-l.org/stations/thorndale.html",
+   "https://data.isgs.illinois.edu/arcgis/rest/services/Imagery/IL_Cook_1938_39/ImageServer",
    "https://www.openstreetmap.org/way/192993421"
   ],
-  "confidence": 2,
+  "confidence": 3,
   "height_ft_cited_m": null,
-  "notes": ""
+  "notes": "",
+  "grounds": {
+   "ew_m": 53.7,
+   "ns_m": 110.9,
+   "offset_east_m": -10.2,
+   "offset_south_m": 0.25,
+   "note": "the head-house, the hall and the aisle: no tree stands in them (the trees the scene scatters over today's Broadway Armory Park stood inside the hall's walls); the yard on the alley keeps its trees, as the 1938-39 air photograph shows them"
+  },
+  "model": {
+   "kind": "broadway_armory",
+   "plan_m": [
+    70.8,
+    109.8
+   ],
+   "grid_deg": 1.3,
+   "note": "src/armory.cpp: the photographs of 1917 and 1920 (Chicago History Museum, via the Loyola University blog and Forgotten Roller Rinks of the Past), 1938 (the roller rink), about 1985, 2001, 2009 and 2011 (Edgewater Historical Society, chicago-l.org, the Loyola blog), the Chicago Park District's history, the 1938-39 air photograph, today's orthophotograph, OpenStreetMap way 192993421"
+  }
  },
  {
   "rank": 30,
