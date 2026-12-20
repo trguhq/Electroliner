@@ -84,7 +84,9 @@ void sound_update(Sim& S, V3 ear, V3 right, V3 up, double dt) {
     o[SND_BRIDGE] = (float)bridge; o[SND_CURVE] = (float)m_clamp((220.0 - radius) / 160.0, 0.0, 1.0);
     o[SND_CARS] = (float)(S.ctaCars ? S.ctaCars : S.coachCars ? S.coachCars : 4); o[SND_ACCEL] = (float)t.accel; o[SND_EMERGENCY] = t.emergency ? 1 : 0;
 
-    // the others: gathered, then the nearest kept
+    // the others: gathered, then the nearest kept. Those found by their place on the line are looked for about the ear's
+    // place on it: the train's, or with the free camera the camera's (the parked train stands far off the map)
+    const double es = S.freeCam ? S.freeS : t.s;
     struct Src { int id, kind; double d, dir[3], a; int flags; };
     Src all[96]; int n = 0;
     auto add = [&](int id, int kind, V3 p, double reach, double a, int flags) {
@@ -97,7 +99,7 @@ void sound_update(Sim& S, V3 ear, V3 right, V3 up, double dt) {
         double f, tv, tl; int d;
         if (!nsl_train(S.nsl, k, f, d, tv, tl)) continue;
         double m = f - d * tl / 2;
-        if (m_abs(m - t.s) > 1500) continue;
+        if (m_abs(m - es) > 1500) continue;
         Frame fr = route_frame(rd, m); double lat = d < 0 ? route_southbound(rd, m) : 0; if (lat >= TRACK_ABSENT) lat = 0;
         int fl = S.nsl.trains[k].electro ? SND_F_HORN_TYPE : 0;
         if (crossing_whistle(sc, f, d, m_abs(tv))) fl |= SND_F_HORN;
@@ -115,13 +117,13 @@ void sound_update(Sim& S, V3 ear, V3 right, V3 up, double dt) {
         add(300 + k, SND_TRAIN, p + V3{0, 1.5, 0}, 700, m_abs(c.v), SND_F_CTA);
     }
     for (int i = 0; i < sc.ncross && i < MAX_CROSSINGS; i++) {
-        if (!S.crossings[i].active || m_abs(sc.cross[i].s - t.s) > 900) continue;
+        if (!S.crossings[i].active || m_abs(sc.cross[i].s - es) > 900) continue;
         Frame fr = route_frame(rd, sc.cross[i].s);
         add(1000 + i, SND_CROSSING, fr.p + fr.r * 7.0 + V3{0, 3, 0}, 600, 1, 0);
     }
     if (S.traffic) for (int i = 0, nc = traffic_count(*S.traffic); i < nc; i++) {
         int k = traffic_siren(*S.traffic, i);
-        if (!k || m_abs(traffic_car_s(*S.traffic, i) - t.s) > 900) continue;
+        if (!k || m_abs(traffic_car_s(*S.traffic, i) - es) > 900) continue;
         V3 fw; V3 p = traffic_car(*S.traffic, sc, i, fw);
         add(4000 + i, SND_SIREN, p + V3{0, 1.5, 0}, 700, k, 0);
     }

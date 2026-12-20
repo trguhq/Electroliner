@@ -5663,3 +5663,11 @@ Sources:
   nothing else in either list moved (108,282 buildings before, 108,272 now). Quick tests 242,314 checks, 0 failed. Wilson to
   Howard driven both ways (`./build/test segment 14 15`): 69,895 checks, 32 failed, every one the bridge-clearance check at the
   same places as before.
+
+## Sirens, crossing bells and North Shore trains heard from the free camera (not yet published)
+
+- The sound list (`src/sound.cpp`) looked for the sources it finds by their place on the line (the North Shore's trains,
+  the crossings' bells, the sirens of the street traffic) about the driven train's place; with the free camera out the
+  train stands parked far off the map, so none of them was ever heard from it, though the traffic and the trains were
+  there. It looks about the camera's place on the line now, as the traffic and the scenery already did. Over eight minutes
+  at Belmont at 5 p.m. the free camera hears sirens for 141 source-seconds, the train standing there 139.
