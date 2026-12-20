@@ -5680,3 +5680,12 @@ Sources:
   say how bright its top is against its foot). No floodlit face is let go darker than the page's floodlight rule allows
   (its brightest channel 0.25), or it would glow as a lamp-lit room's. The floodlighting itself stays as assumed for 1950:
   "upward floodlighting" when the building was new, its use in 1950 not verified.
+
+## Feeders on the catenary bridges beside a power line (not yet published)
+
+- A catenary bridge had crossarms for the feeders only where no power line ran within 45 m of the track; beside one it was
+  left plain, as if the feeders rode on that line. So from 19.0 to 20.5 mi and from 20.7 mi on (the Niles Center branch,
+  where a tower line runs 10 to 37 m off the track) the wire had no feeders over it, but for a short stretch where the
+  line swings away. Now every bridge has them unless the high-tension line's own towers carry the wire (as along most of
+  the Skokie Valley Route, where the feeders are the towers'); the same for the bridges on the side tracks at South Upton.
+  `src/world.cpp`.

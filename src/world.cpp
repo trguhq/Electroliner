@@ -2223,7 +2223,6 @@ static unsigned char SUP_KIND[WIRE_MAX];       // 0 wooden poles; 1 a bridge on 
 static float SUP_TLAT[WIRE_MAX], SUP_TGND[WIRE_MAX];      // kind 2: the tower's centre, out from our track, and the ground at its foot
 static const int ITOWER_MAX = 4096;
 static double ITS[ITOWER_MAX]; static float ITL[ITOWER_MAX], ITG[ITOWER_MAX]; static int NIT = 0;     // the towers that carry bridges: along the line, out from it, ground
-static double BSA[ITOWER_MAX], BSB[ITOWER_MAX]; static int NBS = 0;     // the stretches along the line where one of the power company's lines runs beside the track
 // a tower: its height, half its base (the strip's towers: about 19 ft square, from the cross-section), half its top
 static const double TOWER_H = 30, TOWER_W0 = 3.2, TOWER_W0_STRIP = 2.9, TOWER_W1 = 0.55;
 static double tower_half(double above, bool strip) { double w0 = strip ? TOWER_W0_STRIP : TOWER_W0; return w0 + (TOWER_W1 - w0) * above / TOWER_H; }
@@ -2368,18 +2367,9 @@ static void wire_supports(const RouteData& rd, const SceneData& sc) {
         while (j > 0 && ITS[j - 1] > ts) { ITS[j] = ITS[j - 1]; ITL[j] = ITL[j - 1]; ITG[j] = ITG[j - 1]; j--; }
         ITS[j] = ts; ITL[j] = (float)tl; ITG[j] = (float)world_ground(rd, tw.x, tw.z);
     }
-    // and where any of the power company's lines runs beside the track (a span between two of its towers, both within
-    // 45 m of the track), whether or not its towers carry bridges: a bridge there has no crossarms of its own. Those
-    // (bridge "9" in the company's photograph) are for where no such line is at hand.
-    NBS = 0;
-    for (int i = 0; i < sc.ntowers && NBS < ITOWER_MAX; i++) {
-        const SceneTower& ta = sc.towers[i];
-        if (ta.next < 0 || ta.next >= sc.ntowers) continue;
-        const SceneTower& tb = sc.towers[ta.next];
-        double sa, la, sb, lb; route_locate(rd, ta.x, ta.z, sa, la); route_locate(rd, tb.x, tb.z, sb, lb);
-        if (m_abs(la) > 45 || m_abs(lb) > 45) continue;
-        BSA[NBS] = m_min(sa, sb) - 25; BSB[NBS] = m_max(sa, sb) + 25; NBS++;
-    }
+    // A bridge has crossarms of its own for the feeders (bridge "9" in the company's photograph) wherever the high-tension
+    // line's towers do not carry the wire, a power line running beside the track or not (0.2.54: before, one within 45 m
+    // left the bridges plain, as if the feeders rode on it, and a long stretch of the Niles Center branch had no feeders).
     int it = 0;
     while (s < end && NWIRE < WIRE_MAX) {
         if (LINE != LINE_MAIN && line_third_rail(s)) { s += 5; continue; }      // a line's stretches of third rail: no wire
@@ -2405,7 +2395,6 @@ static void wire_supports(const RouteData& rd, const SceneData& sc) {
         else if (onTower) { SUP_KIND[NWIRE] = 2; SUP_TLAT[NWIRE] = ITL[it]; SUP_TGND[NWIRE] = ITG[it]; }
         else {
             bool beside = it < NIT && ITS[it] - s < 340 && it > 0 && s - ITS[it - 1] < 340;     // between two towers (one may be missing)
-            for (int q = 0; q < NBS && !beside; q++) beside = s > BSA[q] && s < BSB[q];       // or beside another of the lines
             SUP_KIND[NWIRE] = beside ? 1 : 3;                                                 // else the feeders ride on its masts
         }
         if (cat && !onTower && NWIRE > 0 && s - WIRE_S[NWIRE - 1] < 30 && SUP_KIND[NWIRE - 1] >= 1 && SUP_KIND[NWIRE - 1] <= 3) SUP_KIND[NWIRE] = 4;     // a sharp curve: not a bridge every few metres
@@ -3159,10 +3148,10 @@ static void build_portal(MeshBuilder& mb, const World& w, int idx, V3 anchor) {
 // connections at South Upton), drawn by the right-hand track of the pair on every tenth piece (75 m): whether piece i has
 // one, and where. None among our own line's bridges, where the wire comes down under a bridge, where another of these
 // tracks lies on this one (a crossover, or the north leg's end on the branch: the track drawn first has it), or where a
-// mast would stand in a track even moved out 3 m. Plain where one of the power company's lines runs beside (a span of it
-// within 45 m), else with crossarms for the feeders on its masts, as on the main line.
+// mast would stand in a track even moved out 3 m. With crossarms for the feeders on its masts, as on the main line where
+// the high-tension line's towers do not carry the wire (a power line beside the track or not).
 struct SideBridge { V3 o, t, r; double latL, latR, ybL, ybR; int kind; };
-static bool side_bridge_at(const RouteData& rd, const SceneData& sc, int i, SideBridge& b) {
+static bool side_bridge_at(const RouteData& rd, const SceneData& /*sc*/, int i, SideBridge& b) {
     if (i < 0 || i >= NBRANCH_RAILS || i % 10) return false;
     const SceneRail& p = BRANCH_RAILS[i];
     if (!(p.kind & 16384) || !(p.kind & 131072) || (p.kind & (32768 | 4096)) || p.next < 0 || under_bridge_steps(i) <= 10 || branch_piece(rd, i).hidden) return false;
@@ -3192,14 +3181,6 @@ static bool side_bridge_at(const RouteData& rd, const SceneData& sc, int i, Side
         (e ? b.ybR : b.ybL) = m_max(m_min(pw.y - 0.8, world_ground(rd, f.x, f.z) - 0.3), pw.y - 7.0);
     }
     b.kind = 3;
-    for (int k = 0; k < sc.ntowers && b.kind == 3; k++) {
-        const SceneTower& ta = sc.towers[k];
-        if (ta.next < 0 || ta.next >= sc.ntowers) continue;
-        const SceneTower& tb = sc.towers[ta.next];
-        double dx = tb.x - ta.x, dz = tb.z - ta.z, l2 = dx * dx + dz * dz, v = l2 > 1e-9 ? m_clamp(((pw.x - ta.x) * dx + (pw.z - ta.z) * dz) / l2, 0, 1) : 0;
-        double ex = ta.x + dx * v - pw.x, ez = ta.z + dz * v - pw.z;
-        if (ex * ex + ez * ez < 45.0 * 45.0) b.kind = 1;
-    }
     return true;
 }
 // ---- the overhead of the North Shore's Harrison Street yard, Milwaukee ----
