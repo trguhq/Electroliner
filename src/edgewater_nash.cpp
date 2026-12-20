@@ -934,11 +934,20 @@ void nash(MeshBuilder& mb) {
         const P2 in{(NE_U + 220.0) / 2, 157.5}; Wall w = wall_ab(P2{128.0, 100.0}, P2{220.0, 100.0}, in);
         f_wall(mb, w, 0, w.len, 7.5, 7.62, 1.8, 6.3, 0, share, NBRICK);
     }
+    {   // and its south wall where no shop south of it covers it: from the tracks to the shops along 57th Street (u 33 to 66),
+        // and behind the office (u 200 to 220)
+        const P2 in{(NE_U + 220.0) / 2, 157.5};
+        Wall ws = wall_ab(P2{66.0, 215.0}, P2{NE_U, 215.0}, in); f_wall(mb, ws, 0, ws.len, 7.5, 7.62, 1.8, 6.3, 0, share, NBRICK);
+        Wall wo = wall_ab(P2{220.0, 215.0}, P2{200.0, 215.0}, in); f_wall(mb, wo, 0, wo.len, 7.5, 7.62, 1.8, 6.3, 0, share, NBRICK);
+    }
     shop(mb, 66.0, 200.0, 215.0, 262.0, 7.5, 11.0, share, 0x0Au, 0, 0);
     shop(mb, 66.0, 290.0, 262.0, 300.0, 7.5, 11.0, share, 0x0Fu, 0, 0);
     shop(mb, 66.0, 215.0, 300.0, 340.0, 7.5, 11.0, share, 0x06u, 0, 0);
     shop(mb, 66.0, 160.0, 340.0, 380.0, 7.5, 11.0, share, 0x06u, 0, 0);
     shop(mb, 66.0, 120.0, 380.0, 405.0, 7.5, 11.0, share, 0x06u, 0, 0);
+    {   // its west wall south of the power house, which stands against it only as far as v = 402
+        Wall w = wall_ab(P2{66.0, 405.0}, P2{66.0, 402.0}, P2{93.0, 392.5}); rect(mb, w, 0, w.len, FY, 7.5, 0, NBRICK);
+    }
     // the office, at the corner of 25th Avenue and 57th Street; the old shops of the Jeffery works beyond 25th Avenue
     storeyed(mb, 200.0, 236.0, 216.0, 240.0, 3, 4.6, 4.0, K(0.42, 0.25, 0.19), 3.0, 0.4, 0x0Fu);
     storeyed(mb, 242.0, 330.0, 215.0, 262.0, 4, 4.6, 4.2, NBRICK, 5.2, share, 0x0Fu);

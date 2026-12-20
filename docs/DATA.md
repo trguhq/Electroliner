@@ -5555,3 +5555,12 @@ Sources:
   from the front to the shops opposite and 34 m north to south. The five trees the scene had scattered along those walks (three
   3 m before the doors, two on the far walk opposite) are gone, so the front is seen whole. The trees are taken out after all
   else is placed, so nothing else in the scene moves; no building stands in the box.
+
+## The Nash plant's south-east block closed on the south (not yet published)
+
+- The south-east block of the Nash plant (the sawtooth shops from 56th Street to the C&NW's tracks) drew its south wall
+  nowhere: the shops along 57th Street cover most of it, but from the North Shore's tracks to those shops (u 33 to 66 on the
+  plant's plan) its south end stood open, and a northbound train looked into it. That stretch has its wall now, brick with
+  windows like the rest, and so has the short stretch behind the office (u 200 to 220).
+- The last of the shops south of 57th Street (66 to 120 by 380 to 405) had no west wall where the power house beside it ends
+  (v 402 to 405); a strip of plain brick closes it.
