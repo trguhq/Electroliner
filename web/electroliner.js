@@ -986,12 +986,13 @@ const VQ = '?v=' + (new URL(document.currentScript.src).searchParams.get('v') ||
     }
     // on a phone or tablet the panel is scaled to stand clear above the pad's buttons: on a tablet (upper left) above the
     // buttons on the left; on a phone (upper right) above those on the right, the bell the highest of them since the horn
-    // and bell moved over (0.2.40). From .8 on a tablet and .6 on a phone down to .4 at the least.
+    // and bell moved over (0.2.40). From 1 on a tablet and .75 on a phone (a quarter larger since 0.2.58: at its fullest it
+    // reaches down to those buttons) down to .4 at the least.
     if (document.body.classList.contains('touch')) {
       const phone = document.body.classList.contains('phone'), stageH = $('stage').clientHeight || innerHeight, stageW = $('stage').clientWidth || innerWidth;
       const tops = [...document.querySelectorAll('#pad button')].filter((b) => b.offsetParent !== null && (stageLeft(b) > stageW / 2) === phone).map(stageTop);
       const below = tops.length ? Math.min(...tops) : stageH - 192 - 44;
-      const s = Math.max(0.4, Math.min(phone ? 0.6 : 0.8, (below - 16) / Math.max(1, hv.offsetHeight)));
+      const s = Math.max(0.4, Math.min(phone ? 0.75 : 1.0, (below - 6) / Math.max(1, hv.offsetHeight)));
       hv.style.transform = 'scale(' + s.toFixed(3) + ')';
     } else hv.style.transform = '';
   };

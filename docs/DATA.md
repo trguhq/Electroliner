@@ -5713,3 +5713,9 @@ Sources:
 - The page asks for the Screen Wake Lock on the user's first act and again whenever it comes back into view, so a phone
   or computer does not dim or lock its screen during a run, as with a video playing. Browsers without it are as before.
   `web/electroliner.js`.
+
+## The High-vis HUD a quarter larger on phones and tablets (0.2.58)
+
+- It was scaled to 0.6 at most on a phone and 0.8 on a tablet; now 0.75 and 1, still fitted to stand clear above the pad's
+  buttons (6 px over the highest of them, where it was 16), so at its fullest (time, next stop, signal, speed restriction)
+  it reaches down to them. `web/electroliner.js`, `web/index.html`.
