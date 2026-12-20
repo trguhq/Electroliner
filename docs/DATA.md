@@ -5169,3 +5169,154 @@ Sources:
   post: the train stopping short of it and staying there, rather than leaving the drawn track, with the model's standing
   train taken away. Their afternoon trips out would need the second lead off track 2, not laid, or a reversal on track 4;
   where they re-entered service is not known (docs/CTA_ROUTES_1950.md).
+
+## The North Shore Line's Harrison Street shops and yard, Milwaukee (not yet published)
+
+The North Shore's Milwaukee car shop and yard on the north bank of the Kinnickinnic River, east of the main tracks where
+they curve off the river bridge into South 5th Street, as they stood in June 1950: the yard's tracks and switches, the
+trolley wire over them, the shop buildings, and a few cars standing in the yard. The shops were razed about 1968; the
+site is now St. Augustine Preparatory Academy's playing field.
+
+- **Sources.**
+  - The Milwaukee County air photograph of 1951 (`aerial_1951`, 0.5 m pixels; the tiles in `build/wis/air1951/`), for
+    where every track lies and ends, the buildings' outlines and, from their shadows, their heights. The sun stood about
+    28 degrees up in the east (a car's shadow), so a shadow is 1.88 times its wall's height. Registered against today's
+    streets to about 2 m.
+  - CERA Bulletin 107, track map 26 ("Harrison", page 187 of the scans at trainweb.us; not committed), with its list of
+    the tracks in the east yard from north to south: the wye (its north leg laid before 1919, its south leg about 1923),
+    the substation track (before 1912), car barn tracks 4, 3 and 2 (1908, realigned about 1923), car barn track 1 (1908,
+    once part of a wye whose north leg went about 1923), four storage tracks (trailer loading), the material track, the
+    store house track (before 1916) and a storage track. West of the main tracks: the Merchandise Despatch tracks 1 and
+    2 (before 1919), the team tracks (between 1919 and 1924, gone by 1963), the Harrison northbound and southbound
+    sidings and crossover (about 1923), a puzzle-switch crossover, the West track (1923-24), the Milwaukee Crushed Stone
+    Co.'s trestle track (1922-1957) and the Kinnickinnic platform (about 1924-1951). The map puts the Merchandise
+    Despatch house on the west side at Harrison Avenue.
+  - Photographs of 1947-1953 on The Trolley Dodger (three posts, in the record's sources) and on Don's Depot (`dr3213`):
+    the shop's red brick walls with round-headed windows between pilasters, stone sills and coping, the stone
+    letterboard over the doors ("Chicago and Milwaukee Electric Railway 1908"), the substation's door braced with
+    crossed timbers, tall glazed shop doors; ground-throw switch stands on long head-block ties; tall wooden poles with
+    crossarms and span wires; the two-storey dark clapboard building and the freight shed west of the tracks at Harrison
+    Avenue; trailers in the lot west of the tracks ("Devitt Cartage", 1961).
+- **Our main line here.** Laid over the 1951 photograph, our two tracks through the curve south of the yard lie east of
+  the photographed ones: about 9 to 11 m from 145,850 to 146,000 m along our line, 5 m at 146,075, 2 m at 146,125, and
+  they agree from 146,150 m and up 5th Street (to half a metre). It is not corrected here (the route's geometry is
+  `tools/build_route.py`'s). The yard's ladders leave our track, so the throat is up to 10 m shorter than it was; if the
+  curve is corrected, `data/harrison_yard_1950.json`'s switch places (the ladders' are found anew each run, the wye's
+  are given) need a look.
+- **The tracks** (`data/harrison_yard_1950.json`, laid by `tools/harrison_yard.py` from `tools/build_branches.py`, which
+  writes them into `src/gen/branches.cpp` with the other side tracks). Fifteen tracks, 1,800 m in all, every one a yard
+  track (code 3) that starts at a switch and ends at a bumping post or on another track:
+  - Every body track runs due east at the latitude read off the photograph (to about a metre) to its end: the four car
+    barn tracks through the shop's west doors to bumping posts 3.5 m short of its east wall; the substation track into
+    the substation hall; the shop side track along the shop's south wall (not in CERA's list: ASSUMED a storage track);
+    storage tracks 1 to 4, the material track and the store house track to bumping posts east of the store house; the
+    southernmost storage track along the river bank. The photograph shows seven tracks with cars between the shop and
+    the store house where CERA's list has six; all seven are laid, and which was the material track is ASSUMED.
+  - Four ladders leave our northbound track by turnouts to the right, at about 145,996 m (the storage lead), 146,017
+    (the south lead: the store house, material and storage 4 tracks), 146,033 (the middle lead: storage 1 to 3 and the
+    shop side track) and 146,060 m (the north lead: the car barn tracks and the substation track). Each curves at 45 to
+    55 m radius round to its heading, and its tracks come off it by turnouts and curves of 35 to 40 m radius, the
+    switches 7 to 8.5 m apart. The photograph shows the fan meeting the main line in two sheaves, about 146,030 and
+    146,080 m. The ladders are ESTIMATED: the photograph is too coarse to show a switch.
+  - The wye: its north leg leaves our northbound track at 146,168 m, facing south, and curves at 26 m radius round to
+    the east to its tail, which ends at a bumping post north of the substation; its south leg leaves our northbound
+    track at 146,095 m facing north and curves (59 m radius, the one that brings it there) onto the tail.
+  - The switches are the world's own: a track's first point lies on the track it leaves, with long common timbers.
+  - One level, one bed: the yard lies in one plane, sloping with our line down towards the river. Every point is at the
+    height of our own rails where our line is level with it (the same latitude), so every body track is level from end
+    to end, a ladder climbs about 1.3 per cent with our line, and at each switch both tracks are at one height (the body
+    tracks from 194.6 m, the southernmost storage track, to 195.9 m, the wye's tail). The yard's tracks (flag 262144)
+    lie on a cinder bed 5.2 m to each side of the track (the other yards' bed 3.3 m), so that neighbouring beds run
+    together.
+  - The ground (`src/world.cpp`, `yard_cap`): within 50 m of the yard's tracks the ground is lowered to the bed's level
+    (0.6 m under the rails nearby) out to 14 m from the nearest track, then rises no steeper than 1 in 2.5; it is never
+    raised. Ground within 18 m of a yard track, east of our line, is coloured as cinders. This applies in the strip
+    along the line, its formation excepted, and in the ground tiles beyond.
+- **The wire.** One trolley wire over each yard track at the project's contact wire height (6.3 m over the rail, the
+  figure ASSUMED for the whole line), carried into the shop over the four door tracks and into the substation, and over
+  a switch on to meet the wire of the track it leaves. It hangs from 19 cross-span wires (the data file's `spans`,
+  written as `HARRISON_SPANS` into `src/gen/branches.cpp`; drawn by `harrison_spans` in `src/world.cpp`): over the body
+  tracks spans running north and south about 25 m apart, from eyebolts in the shop's south wall to poles beside the
+  store house track, and two over the southernmost storage track; inside the shop three, wall to wall under the roof;
+  one from a pole to the shop's north wall over the substation track; two at the wye's tail; and across the throat two
+  lines of spans on poles set between the tracks where they stand far enough apart. Every yard track a span crosses
+  hangs its wire from it by a 0.3 m hanger; the span ends 0.9 m above the highest wire under it. A pole is wooden, its
+  top 2.5 m above that wire (about 8.8 m over the rail), with a crossarm and two pins for feeders, a guy against the
+  span's pull and a strain insulator in the span; a wall end is an eyebolt with a strain insulator. Every pole stands at
+  least 2.6 m from a track's middle and clear of the buildings. ASSUMED: the spans' places and spacing, the poles'
+  height and fittings (the photographs show tall wooden poles with crossarms and span wires, but not enough to place
+  each one; the air photograph shows neither).
+- **The buildings** (`src/harrison.cpp`, kind `harrison_shops`; the record in `data/prominent_wis.json`, now at the car
+  shop's middle, 42.99656, -87.91626, from -87.91636). Plans traced on the 1951 photograph with each shadow left off;
+  heights from the shadows.
+  - The car shop, 77 x 21.5 m, its parapet 8.4 m over the floor (its shadow 15.8 m): red brick, fifteen bays of
+    round-headed windows between pilasters along the south wall, five on the north wall west of the substation, four in
+    the east end; stone sills, water table and coping, a corbelled band with dentils, plinths at the piers, downspouts.
+    The west end has four open track doors 4.1 m wide and 6.7 m high with steel lintels, their glazed leaves folded back
+    inside, gooseneck lamps between them, and the stone letterboard over them lettered as the original was. A low tarred
+    roof behind the parapet with five skylights and five ventilators along its middle (the light and dark marks down it
+    on the photograph). Inside, seen through the doors: the floor at the rails, pits, lamps over each track, trusses,
+    workbenches and two steel coaches standing on the door tracks.
+  - Against its north side the substation hall, 25.5 x 16.5 m and 8.8 m (its shadow), with round-headed windows, the
+    substation track's braced door and a round-headed window in its west end; the rooms east of it, 22 x 16.5 m, 6.6 m
+    high (ESTIMATED), with a chimney.
+  - The store house south of the storage tracks, 30.5 x 15 m, eaves 4.4 m and ridge 6.7 m (its shadow 12.5 m), light
+    painted with white trim, three loading doors with docks to the store house track and lamps over them, a stove's
+    chimney. West of it the material yard: stacked ties, a rack of rails and wheel sets (the photograph shows piles of
+    material there).
+  - North of the yard on Klondike Street a one-storey building, 49.5 x 15.5 m and 5.3 m (its shadow), light walls with
+    tall steel sash, doors with lamps over them, a flat roof. An earlier reading took it for the Merchandise
+    Despatch house; CERA's map puts that house west of the tracks at Harrison Avenue, so this building's use is NOT
+    FOUND.
+  - West of the main line at Harrison Avenue: a two-storey frame building of dark green-grey clapboard with white trim
+    under a hipped roof (7.2 x 16 m, eaves 6.4 m) and, south of it, a long freight shed, a dock 1 m high under a roof on
+    posts (7.2 x 31 m; the roof 3.8 to 4.3 m over the ground, its shadow about 7 m), by the Merchandise Despatch tracks.
+  - Close to, a switch stand at every switch of the yard: head-block timbers, the stand, a red and green target and a
+    lamp lit after dark, on the side away from the diverging track.
+  - After dark (an opaque vertex's alpha is its lamp's threshold): about half the shop's windows lit, the open doors and
+    the lamps inside, the lamps over the doors, every switch stand's lamp.
+- **Cars standing in the yard** (`data/harrison_yard_1950.json`'s `cars`, written as `HARRISON_CARS` into
+  `src/gen/branches.cpp`; drawn in `src/sim.cpp` with the North Shore's own car meshes, as the branch trains' cars are):
+  seven steel cars, two on storage track 1, three on storage track 2 and two on storage track 3, the first of each 2 m
+  short of its bumping post, their lamps out, within 3.5 km. The photograph shows strings of cars there; how many stood
+  on a weekday morning in June 1950, and which, is ASSUMED.
+- **ESTIMATED and ASSUMED.** ESTIMATED: the ladders and every switch's place; the rooms' height (6.6 m); the shop's roof
+  (7.6 m at the walls, 8.25 m along the middle); the colours (red-brown common brick, stone trim, tarred roofs, light
+  painted store house and Klondike Street building, dark clapboard frame building); the frame building's and freight
+  shed's places and sizes; the doors and windows of the store house, the Klondike Street building and the rooms; the
+  material yard. ASSUMED: the shop's inside (pits, lamps, trusses every 6.4 m, the benches, the two coaches and their
+  dark green); the east end's four windows; the shop working nights; the lamps over the doors; the wire's height, the
+  spans, poles and fittings; the cars standing in the yard; the shop side track's use and which track was the material
+  track. NOT FOUND: the Klondike Street building's use (the year built is the letterboard's, 1908).
+- **Triangles** (counted natively with `skyline_build` for the record's model): close to (within 4.5 km) 15,260, far
+  1,081. The yard's tracks, wire, spans and poles are the world's and are not in these counts.
+- **Shared code changed.**
+  - `tools/build_branches.py`: three additions, nothing reordered. After the `yards_1950` block, the Harrison yard's
+    chains are appended (marked as having their own geometry, so not moved onto the map's); before the rows are written,
+    `harrison_yard.finish(runs, ...)` flags the yard's runs (262144) and sets their heights; in the `branches.cpp`
+    writer, `harrison_yard.spans_cpp(...)` adds the spans and cars tables. All only on the main line (`if not LINE`).
+  - `src/scene.h`: `YardSpan`, `HARRISON_SPANS`, `YardCar`, `HARRISON_CARS`.
+  - `src/world.cpp`: the yard's ground (`yard_cap` in `world_ground`, `build_terrain` and `build_tile`; the cinder
+    colour in `ground_colour`), its contact wire, its cinder bed's width and colour in `build_branches`, and
+    `harrison_spans` called from `build_section` (main line only).
+  - `src/sim.cpp`: `yard_car` and two loops drawing the standing cars (opaque and glass passes), after the branch
+    trains', main line only.
+- **What the merge and the scene rebuild need.**
+  - `src/gen/branches.cpp` is generated: after merging `tools/build_branches.py` with the other changes to it, run
+    `python3 tools/build_branches.py` again rather than merging the file (the yard's rows sit in the middle of
+    `BRANCH_RAILS_MAIN`, so every later row's indices move). Likewise run `tools/build_skyline.py` and
+    `tools/build_placards.py` again for `src/gen/skyline.cpp`, `src/gen/placards.cpp` and `data/landmark_sources.csv`.
+  - The scene rebuild (`tools/build_scene.py`) keeps other buildings and trees off the record's six ground tiers and its
+    grounds (the yard from the main line to the shop's east end, the river bank to the wye). Nothing of today's stands
+    on the shop's site (St. Augustine Preparatory Academy's playing field since 2017); the school's building west of the
+    tracks (way 663553240) is already left out, having no year in the assessor's records and not showing on the 1951
+    photograph. Three of the scene's stand-ins go: the freeway stand-in where the frame building stood (-7463), and two
+    photo-survey stand-ins on the lot west of the main line (-27890, -27901). Fourteen more photo-survey stand-ins on
+    that lot stay (`data/reconstructed_survey.json`: -27891 to -27900 and -27902 to -27905, about 42.9968-42.9973 N,
+    87.9175-87.9180 W): the 1951 photograph shows parked semitrailers and autos there, not houses. They should be taken
+    out (by tracing the lot as a yard for `tools/build_photo_blocks.py`, or by hand); that is not done here.
+  - The world's ground changed near the yard: `make test` (or at least driving 145,500 to 146,500 m both ways) at the
+    scene rebuild.
+- **Not done.** The tracks west of the main line (the Merchandise Despatch and team tracks, the Harrison sidings and
+  crossovers, the West track, the crushed stone trestle track, the Kinnickinnic platform) are not laid, nor the trailers
+  standing in the lot there.

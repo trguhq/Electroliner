@@ -1874,6 +1874,13 @@ static void stop_areas_draw(const View& v) {
     for (int i = 0; i < MAX_STOPS; i++)
         if (saMesh[i].id && length(saAt[i] - v.eye) < 420) draw(v, saMesh[i], Placement{saAt[i], {1, 0, 0}, {0, 1, 0}, {0, 0, 1}}, true, DRAW_GLOW);
 }
+// a car standing in the Harrison Street yard in Milwaukee (HARRISON_CARS, tools/harrison_yard.py), if within `reach` of the eye
+static bool yard_car(int i, V3 eye, double reach, Placement& p) {
+    const YardCar& c = HARRISON_CARS[i]; const V3 a = {c.ax, c.ay, c.az}, b = {c.bx, c.by, c.bz};
+    if (LINE != LINE_MAIN || length((a + b) * 0.5 - eye) > reach) return false;
+    const V3 fwd = normalize(a - b); p.o = (a + b) * 0.5; p.x = normalize(cross(fwd, V3{0, 1, 0})); p.y = cross(p.x, fwd); p.z = fwd * -1.0;
+    return true;
+}
 void sim_draw(int w, int h) {
     const RouteData& rd = *g->world.route;
     const Train& t = g->train;
@@ -2170,6 +2177,10 @@ void sim_draw(int w, int h) {
         if (!cars || length(branch_train_point(g->branches, k) - eye) > 3500) continue;
         for (int c = 0; c < cars; c++) { int type; Placement p = branch_car_placement(g->branches, k, c, &type); draw(v, g->nsl.inside[type], p, false, DRAW_INDOOR | DRAW_SHADE); draw(v, g->nsl.car[type], p, false); }
     }
+    for (int i = 0; i < NHARRISON_CARS; i++) {                       // cars standing in the Harrison Street yard: their lamps out
+        Placement p; if (!yard_car(i, eye, 3500, p)) continue;
+        draw(v, g->nsl.inside[HARRISON_CARS[i].type], p, false, DRAW_SHADE); draw(v, g->nsl.car[HARRISON_CARS[i].type], p, false);
+    }
     for (int k = 0; k < NSL_MAX_TRAINS; k++) {                       // the other Electroliners, on their own schedules
         Train o = {}; if (!nsl_electroliner(g->nsl, k, &o.s, &o.dir) || m_abs(o.s - fs) > 3500) continue;
         for (int i = 0; i < TRAIN_TRUCKS; i++) draw(v, g->meshes.truck, train_truck_placement(o, rd, i), false);
@@ -2211,6 +2222,7 @@ void sim_draw(int w, int h) {
             if (c == cars - 1) draw(v, g->nsl.glow[1], p, true, DRAW_GLOW | DRAW_FAR);
         }
     }
+    for (int i = 0; i < NHARRISON_CARS; i++) { Placement p; if (yard_car(i, eye, 1200, p)) draw(v, g->nsl.car[HARRISON_CARS[i].type], p, true); }
     for (int k = 0; k < NSL_MAX_TRAINS; k++) {                       // the other Electroliners' glass, headlight and markers
         Train o = {}; if (!nsl_electroliner(g->nsl, k, &o.s, &o.dir) || m_abs(o.s - fs) > 2500) continue;
         if (m_abs(o.s - fs) < 1200) for (int i = 0; i < TRAIN_TRUCKS - 1; i++) draw(v, o.s - o.dir * TRAIN_LENGTH / 2 < third_rail_end() ? g->meshes.bodyDown[i] : g->meshes.body[i], train_body_placement(o, rd, i), true);

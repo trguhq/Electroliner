@@ -65,6 +65,7 @@ Mesh skyline_build(V3 anchor, bool close, int building, double sink, V3 toTrack,
             else if (md.kind == MODEL_STRAUS) straus_model(mb, t, md, mc, close, ft);
             else if (md.kind == MODEL_VIC_THEATRE || md.kind == MODEL_BELMONT_SHEFFIELD) belmont_model(mb, t, md, mc, close, ft);
             else if (md.kind == MODEL_WILSON_SHOPS || md.kind == MODEL_SHERIDAN_PLAZA) wilson_model(mb, t, md, mc, close, ft);
+            else if (md.kind == MODEL_HARRISON_SHOPS) harrison_model(mb, t, md, mc, close, ft);
             else if (md.kind >= MODEL_DYCHE) evanston_model(mb, t, md, mc, close, ft);
             else uptown_model(mb, t, md, mc, close, ft);
             continue;

@@ -52,6 +52,15 @@ struct SceneWaterTri { float x0, z0, x1, z1, x2, z2; int area; };
 // kind: 1 on the steel 'L' structure, 2 a bent stands here, 4 a yard track lying on the ground as it is.
 struct SceneRail { float x, z, y; int next, sec, kind; };
 extern const SceneRail* BRANCH_RAILS; extern int NBRANCH_RAILS;      // the line in use (src/line.cpp)
+// A cross-span wire of the North Shore's Harrison Street yard in Milwaukee (tools/harrison_yard.py, in src/gen/branches.cpp):
+// from (ax, az) to (bx, bz), the section that draws it, and ends: bit 0 end A is an eyebolt in a building's wall (else a
+// wooden pole), bit 1 the same for end B. Every track of the yard (flag 262144) that it crosses hangs its wire from it.
+struct YardSpan { float ax, az, bx, bz; int sec, ends; };
+extern const YardSpan HARRISON_SPANS[]; extern const int NHARRISON_SPANS;
+// A car standing in that yard (src/sim.cpp draws it): its truck centres, the east one first, at the top of its rails; which of
+// the North Shore's standard steel cars it is.
+struct YardCar { float ax, ay, az, bx, by, bz; int type; };
+extern const YardCar HARRISON_CARS[]; extern const int NHARRISON_CARS;
 // A platform of one of the old elevated lines (tools/old_l.py): the ends of its middle line, rail height there, half its
 // width, the section that draws it, and flags: 1 a canopy, 2 or 4 a railing along its left or right edge, 8 on posts, 16 a stair
 struct ScenePlat { float ax, az, bx, bz, y, half; int sec, flags; };

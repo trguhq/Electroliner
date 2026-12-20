@@ -210,11 +210,56 @@ static double strip_height(const RouteData& rd, double s, double lat) {
 }
 static double strip_end(const RouteData& rd) { return ((int)(route_length(rd) / SECTION_LEN) + 1) * SECTION_LEN; }
 
+// The North Shore's Harrison Street yard in Milwaukee (its tracks flag 262144, tools/harrison_yard.py) was graded flat: its
+// tracks lie on one plane, which today's ground (a school's playing field since 2017) stands as much as a metre above in
+// places. Within 50 m of the yard's tracks the ground is taken down to the yard's bed: to 0.6 m under the rails of the yard
+// tracks near a place (weighted by nearness), out to 14 m from the nearest track, then back up at about 1 in 2.5; never up. Everything that asks
+// for the ground (the strip, the distant tiles, poles, trees, the shop) sees the same; inside the yard it is cinders.
+struct YardSeg { float ax, az, ay, bx, bz, by; };
+static Vec<YardSeg> YSEG; static const SceneRail* YSEG_OF = nullptr; static double YX0, YX1, YZ0, YZ1;
+static void yard_segs() {
+    if (YSEG_OF == BRANCH_RAILS) return;
+    YSEG_OF = BRANCH_RAILS; YSEG.n = 0; YX0 = YZ0 = 1e30; YX1 = YZ1 = -1e30;
+    for (int i = 0; i < NBRANCH_RAILS; i++) {
+        const SceneRail& p = BRANCH_RAILS[i];
+        if (!(p.kind & 262144) || p.next < 0) continue;
+        const SceneRail& q = BRANCH_RAILS[p.next];
+        YSEG.push(YardSeg{p.x, p.z, p.y, q.x, q.z, q.y});
+        YX0 = m_min(YX0, (double)m_min(p.x, q.x)); YX1 = m_max(YX1, (double)m_max(p.x, q.x)); YZ0 = m_min(YZ0, (double)m_min(p.z, q.z)); YZ1 = m_max(YZ1, (double)m_max(p.z, q.z));
+    }
+}
+// the yard's bed under (x, z), and how far the place is from the nearest of its tracks (1e9: none near)
+static double yard_bed(double x, double z, double& dmin) {
+    yard_segs(); dmin = 1e9;
+    if (!YSEG.n || x < YX0 - 30 || x > YX1 + 30 || z < YZ0 - 30 || z > YZ1 + 30) return 0;
+    double d[512]; double yv[512]; int n = YSEG.n < 512 ? YSEG.n : 512;
+    for (int i = 0; i < n; i++) {
+        const YardSeg& g = YSEG[i];
+        double dx = g.bx - g.ax, dz = g.bz - g.az, l2 = dx * dx + dz * dz, u = l2 > 1e-9 ? m_clamp(((x - g.ax) * dx + (z - g.az) * dz) / l2, 0, 1) : 0;
+        double ex = g.ax + dx * u - x, ez = g.az + dz * u - z;
+        d[i] = m_sqrt(ex * ex + ez * ez); yv[i] = g.ay + (g.by - g.ay) * u; dmin = m_min(dmin, d[i]);
+    }
+    double sw = 0, sy = 0;
+    for (int i = 0; i < n; i++) if (d[i] < dmin + 4.0) { double wgt = 1.0 / ((d[i] + 1.0) * (d[i] + 1.0)); sw += wgt; sy += yv[i] * wgt; }
+    return sy / sw - 0.60;
+}
+static double yard_cap(double x, double z, double y) {
+    double dmin, bed = yard_bed(x, z, dmin);
+    if (dmin > 50) return y;
+    return m_min(y, bed + m_max(0.0, dmin - 14.0) * 0.4);
+}
+// (cinders where the ground is the yard's: within 18 m of its tracks, and clear of our own line's bed and what lies west of it)
+static bool in_yard(double x, double z) {
+    double dmin; yard_bed(x, z, dmin);
+    if (dmin >= 18.0) return false;
+    double s, lat; route_locate(line_route(), x, z, s, lat);
+    return lat > 3.5;
+}
 double world_ground(const RouteData& rd, double x, double z) {
     double s, lat;
     route_locate(rd, x, z, s, lat);
-    if (s >= 0 && s <= strip_end(rd) && m_abs(lat) < STRIP_HALF) return strip_height(rd, s, lat);
-    return grid_height(rd, x, z);
+    if (s >= 0 && s <= strip_end(rd) && m_abs(lat) < STRIP_HALF) return yard_cap(x, z, strip_height(rd, s, lat));
+    return yard_cap(x, z, grid_height(rd, x, z));
 }
 bool world_has_ground(const RouteData& rd, double x, double z) {
     double s, lat;
@@ -318,6 +363,7 @@ static Col grass(double h, double h2, double steep, double dry);
 static Col ground_colour(double x, double z, double s, double h, double h2, double steep) {
     Col g = grass(h, h2, steep, prairie(s));
     if (SE.snow) return g;
+    if (in_yard(x, z)) return rgb(0.27 + 0.04 * h, 0.26 + 0.04 * h, 0.25 + 0.035 * h);   // the Harrison Street yard's cinders
     int a = area_at(x, z);
     if (a == 3) return rgb(0.17 + 0.02 * h, 0.28, 0.31);                     // a pond
     if (a == 4) return rgb(0.44 + 0.04 * h, 0.42 + 0.04 * h, 0.39 + 0.03 * h);  // a schoolyard: cinders and asphalt
@@ -400,6 +446,7 @@ static void build_terrain(MeshBuilder& mb, const RouteData& rd, V3 anchor, doubl
             // streets are cut into the ground, except under the tracks' own formation and where the strip must meet the wide grid
             if (((src[i] != COL_FORM_L && src[i] != COL_FORM_R) || under) && i != 0 && i != NC - 1) p.y = cut_ground(cuts, p.x, p.z, p.y);
             if (((src[i] != COL_FORM_L && src[i] != COL_FORM_R) || under) && in_water(p.x, p.z)) p.y -= 3.0;            // the bed under a water body
+            if (src[i] != COL_FORM_L && src[i] != COL_FORM_R) p.y = yard_cap(p.x, p.z, p.y);                       // (the Harrison Street yard's bed)
             P[j * NC + i] = p;
         }
     }
@@ -2996,6 +3043,75 @@ static bool side_bridge_at(const RouteData& rd, const SceneData& sc, int i, Side
     }
     return true;
 }
+// ---- the overhead of the North Shore's Harrison Street yard, Milwaukee ----
+// One trolley wire over every track of the yard (flag YARD_WIRED of a side track, drawn with the track in build_branches), hung
+// from cross-span wires: each span between two wooden poles standing clear of the tracks, or from an eyebolt in a building's
+// wall (the shop's south wall over the storage tracks, and inside the shop wall to wall under the roof, over the door tracks).
+// Where a span crosses a track the track's wire hangs 0.3 m under it on a hanger, and the span is drawn down to it there.
+// The spans' places are data/harrison_yard_1950.json's (tools/harrison_yard.py); their spacing is ASSUMED, the 1951 air
+// photograph being too coarse to show a wire. The poles are the North Shore's wooden poles with a crossarm for the feeders,
+// guyed where a span pulls on them, as photographs of the yard and its ladder show (The Trolley Dodger; Don's Depot, 1948).
+const int YARD_WIRED = 262144;
+static void harrison_spans(MeshBuilder& mb, const World& w, int idx, V3 anchor) {
+    if (LINE != LINE_MAIN) return;                       // (the spans' sections are the main line's)
+    const RouteData& rd = *w.route;
+    const Col wood = rgb(0.30, 0.24, 0.18), copper = rgb(0.24, 0.20, 0.16), steel = rgb(0.30, 0.32, 0.33), ins = rgb(0.30, 0.16, 0.10);
+    const V3 up = {0, 1, 0};
+    for (int k = 0; k < NHARRISON_SPANS; k++) {
+        const YardSpan& sp = HARRISON_SPANS[k];
+        if (sp.sec != idx) continue;
+        struct Hit { double u; V3 p; } hit[24]; int nh = 0;
+        const double ex = sp.bx - sp.ax, ez = sp.bz - sp.az, len = m_sqrt(ex * ex + ez * ez);
+        if (len < 1) continue;
+        for (int i = 0; i < NBRANCH_RAILS && nh < 24; i++) {
+            const SceneRail& p = BRANCH_RAILS[i];
+            if (!(p.kind & YARD_WIRED) || p.next < 0 || p.sec < idx - 1 || p.sec > idx + 1) continue;
+            const SceneRail& q = BRANCH_RAILS[p.next];
+            const double dx = q.x - p.x, dz = q.z - p.z, den = dx * ez - dz * ex;
+            if (m_abs(den) < 1e-9) continue;
+            const double v = ((sp.ax - p.x) * ez - (sp.az - p.z) * ex) / den, u = ((sp.ax - p.x) * dz - (sp.az - p.z) * dx) / den;
+            if (v < 0 || v >= 1 || u < 0 || u > 1) continue;
+            bool dup = false;                                   // (two wires meeting at a switch share a hanger)
+            for (int j = 0; j < nh; j++) if (m_abs(hit[j].u - u) * len < 0.4) dup = true;
+            if (dup) continue;
+            const double ya = branch_height(rd, p), y = ya + (branch_height(rd, q) - ya) * v;
+            int j = nh++;
+            while (j > 0 && hit[j - 1].u > u) { hit[j] = hit[j - 1]; j--; }
+            hit[j] = Hit{u, V3{p.x + dx * v, y + WIRE_HEIGHT, p.z + dz * v} - anchor};
+        }
+        if (!nh) continue;
+        double top = -1e9;
+        for (int j = 0; j < nh; j++) top = m_max(top, hit[j].p.y);
+        const V3 along = V3{ex / len, 0, ez / len}, side = cross(along, up);
+        V3 endp[2];
+        for (int e = 0; e < 2; e++) {
+            const double x = e ? sp.bx : sp.ax, z = e ? sp.bz : sp.az;
+            const V3 out = along * (e ? 1.0 : -1.0);                       // away from the yard, along the span
+            endp[e] = V3{x, 0, z} - anchor; endp[e].y = top + 0.9;
+            if ((sp.ends >> e) & 1) {
+                // an eyebolt in the wall, and a strain insulator on the span a little way out from it
+                beam(mb, endp[e], endp[e] - out * 0.22, 0.025, 0.025, steel);
+                beam(mb, endp[e] - out * 0.55, endp[e] - out * 0.85, 0.045, 0.045, ins);
+                continue;
+            }
+            const double g = world_ground(rd, x, z) - anchor.y;
+            const V3 b = V3{endp[e].x, g - 0.6, endp[e].z};
+            post(mb, b, top + 2.5 - b.y, 0.13, wood);
+            const V3 c = V3{b.x, top + 2.1, b.z};
+            beam(mb, c - side * 1.1, c + side * 1.1, 0.06, 0.06, wood);      // the crossarm, with the feeders' pins
+            for (int pin = -1; pin <= 1; pin += 2) post(mb, c + side * (pin * 0.9) + V3{0, 0.06, 0}, 0.16, 0.025, rgb(0.55, 0.62, 0.58));
+            wire(mb, V3{b.x, top + 2.3, b.z}, V3{b.x, g - 0.1, b.z} + out * 3.2, 0.012, steel);      // the guy, against the span's pull
+            beam(mb, endp[e] + along * (e ? -0.5 : 0.5), endp[e] + along * (e ? -0.8 : 0.8), 0.045, 0.045, ins);
+        }
+        // the span, end to end, drawn down to each hanger; the hangers
+        V3 prev = endp[0];
+        for (int j = 0; j < nh; j++) {
+            const V3 h = hit[j].p + V3{0, 0.30, 0};
+            wire(mb, prev, h, 0.010, steel); wire(mb, h, hit[j].p, 0.012, copper); prev = h;
+        }
+        wire(mb, prev, endp[1], 0.010, steel);
+    }
+}
 static void build_branches(MeshBuilder& mb, MeshBuilder& nb, MeshBuilder& fb, const World& w, int idx, V3 anchor) {
     // Drawn as the route's own tracks are, by the same measures: the same ballast and its mottle,
     // ties at the same pitch, rails with a bright head; on the 'L' the same solid deck under each
@@ -3015,6 +3131,12 @@ static void build_branches(MeshBuilder& mb, MeshBuilder& nb, MeshBuilder& fb, co
         if (p.sec != idx || p.next < 0) continue;
         const SceneRail& q = BRANCH_RAILS[p.next];
         BPiece bp = branch_piece(rd, i);
+        if (p.kind & YARD_WIRED) {
+            // a track of the Harrison Street yard: its trolley wire, straight from point to point over it (the yard's span
+            // wires and their hangers are harrison_spans'); over a switch it runs on to meet the wire of the track it leaves
+            const V3 pa = V3{p.x, branch_height(rd, p), p.z} - anchor, pb = V3{q.x, branch_height(rd, q), q.z} - anchor;
+            wire(mb, pa + V3{0, WIRE_HEIGHT, 0}, pb + V3{0, WIRE_HEIGHT, 0}, 0.016, rgb(0.24, 0.20, 0.16));
+        }
         if (p.kind & 16384) {
             // The North Shore's own overhead on its other lines: one trolley wire over each track, hung from bracket arms on
             // wooden poles beside it (flag 32768: on its left). ASSUMED: the form of the supports (the wire is certain).
@@ -3170,7 +3292,9 @@ static void build_branches(MeshBuilder& mb, MeshBuilder& nb, MeshBuilder& fb, co
             F[j].d = j ? F[j - 1].d + m_sqrt((P.x - F[j - 1].p.x) * (P.x - F[j - 1].p.x) + (P.z - F[j - 1].p.z) * (P.z - F[j - 1].p.z)) : 0;
         }
         const double lower = 0.006 + 0.002 * (CHAIN_OF[i] % 3);        // a side track's bed lies a hair under the route's, so that where two overlap one shows, not a flicker of both
-        const Col bal = balG, balLo = balGLo;
+        // (the Harrison Street yard lies in cinders, as the 1951 air photograph shows it: dark between the rails and between the tracks)
+        const bool cinder = (p.kind & YARD_WIRED) != 0;
+        const Col bal = cinder ? snowed(rgb(0.29, 0.28, 0.27), 0.5) : balG, balLo = cinder ? snowed(rgb(0.24, 0.23, 0.22), 0.5) : balGLo;
         // an end that meets nothing: the ballast tapers off beyond it, and where flagged a bumping post stands across the rails
         for (int end = 0; end < 2; end++) {
             const SceneRail& ep = end ? q : p;
@@ -3272,7 +3396,7 @@ static void build_branches(MeshBuilder& mb, MeshBuilder& nb, MeshBuilder& fb, co
                 continue;
             }
             // ballast, shouldered as on the route; a yard's tracks lie in one bed, track to track
-            double top = -RAIL_H - 0.03 - lower, hw = 1.5, fw = hw + 0.85, edge = yard ? 3.3 : fw;
+            double top = -RAIL_H - 0.03 - lower, hw = 1.5, fw = hw + 0.85, edge = yard ? (cinder ? 5.2 : 3.3) : fw;      // (the Harrison Street yard: one bed of cinders between tracks up to 10 m apart)
             strip(-hw, top, hw, top, bal, bal, true);
             if (yard) strip(-edge, -FORM_DROP - lower, edge, -FORM_DROP - lower, balLo, balLo);
             double ga = world_ground(rd, Aw.x, Aw.z), gb = world_ground(rd, Bw.x, Bw.z), ha = Aw.y - ga, hb = Bw.y - gb;
@@ -4105,6 +4229,7 @@ static void build_section(World& w, int idx) {
     build_fixtures(mb, nb, fb, rd, sec.anchor, s0);
     build_towers(mb, nb, fb, w, idx, sec.anchor);
     build_branches(mb, nb, fb, w, idx, sec.anchor);
+    harrison_spans(mb, w, idx, sec.anchor);
     build_old_platforms(mb, w, idx, sec.anchor);
     build_portal(mb, w, idx, sec.anchor);
     rail_abutments(mb, rd, sec.anchor, s0);
@@ -4163,7 +4288,7 @@ static void build_tile(World& w, int ti, int tj) {
             double steep = m_clamp((1 - n.y) * 6, 0, 1);
             Col gc = wet ? grass(hash2(gi, gj), hash2(gi / 3, gj / 3 + 9), steep, prairie(s)) : ground_colour(x, z, s, hash2(gi, gj), hash2(gi / 3, gj / 3 + 9), steep);
             if (sz >= 2 && !SE.snow) gc = blend(gc, beach_sand(hash2(gi, gj), H(gi, gj) + rd.gbase - LAKE_SURFACE), sw);
-            mb.vert(V3{x - t.anchor.x, lake ? m_min(H(gi, gj), LAKE_SURFACE + 0.02 - 1.52 * (1 - sw) - rd.gbase) : H(gi, gj), z - t.anchor.z}, n, gc);
+            mb.vert(V3{x - t.anchor.x, lake ? m_min(H(gi, gj), LAKE_SURFACE + 0.02 - 1.52 * (1 - sw) - rd.gbase) : yard_cap(x, z, H(gi, gj) + rd.gbase) - rd.gbase, z - t.anchor.z}, n, gc);
             bool nr = false;
             if (t.near) { nr = s >= 40 && s <= end - 40 && m_abs(lat) < 55; }      // the strip stops at the ends of the line
             nearTrack[j * N + i] = nr;
