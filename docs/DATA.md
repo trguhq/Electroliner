@@ -5578,7 +5578,7 @@ Sources:
   feeding it. With the reverberation no longer through the panner, the 2.6 dB made up for the HRTF panner's loss on it is
   dropped. `web/music.js`.
 
-## The grounds of Loyola University and Mundelein College (not yet published)
+## The grounds of Loyola University and Mundelein College (0.2.52)
 
 - **What it is.** The ground between the campus buildings, from the embankment of the 'L' to the lake and from the backs of
   the lots on Loyola Avenue to Sheridan Road, as it was about 1950: the lawns, the athletic field, the walks and drives, the
