@@ -23,6 +23,11 @@
 // bulbs, the lobbies glow behind the glass and the shops light, the flats and offices one by one (an opaque vertex's alpha is a
 // lamp's threshold, gfx.h).
 #include "skyline.h"
+
+// asin and acos by Newton's method on m_sin: the web build has no maths library, and a builtin call becomes an import the
+// page cannot give (it would not start)
+static double asin_n(double y) { y = m_clamp(y, -0.9999, 0.9999); double a = y; for (int k = 0; k < 40; k++) a -= (m_sin(a) - y) / m_cos(a); return a; }
+static double acos_n(double x) { return 1.5707963267948966 - asin_n(x); }
 #include "lettering.h"
 
 // ============================================================================================================================
@@ -751,7 +756,7 @@ void h_front(MeshBuilder& mb) {
             // the curved field over the chord: a fan from the window's head over the arch
             const int n = 14; double s_[20], y_[20]; int k = 0;
             s_[k] = sc; y_[k] = wy1; k++;
-            const double hi = __builtin_asin((wy1 - ys) / r), lo = PI - hi;
+            const double hi = asin_n((wy1 - ys) / r), lo = PI - hi;
             for (int i = 0; i <= n; i++) { const double a = lo - (lo - hi) * i / n; s_[k] = sc + r * m_cos(a); y_[k] = ys + r * m_sin(a); k++; }
             fan(mb, w, s_, y_, k, d, H_BRICK);
             // the window: three lights between columns, a sill and a cornice over it, the eagle on top
@@ -802,10 +807,10 @@ void h_front(MeshBuilder& mb) {
                 lozenge(mb, w, sc + rr * m_cos(a), ys + rr * m_sin(a), 0.14, 0.2, 0.09, H_TCD);
             }
             for (double y = H_SHOP + 0.7; y < ys - 0.1; y += 0.55) for (int e = -1; e <= 1; e += 2) lozenge(mb, w, sc + e * (r + 0.325), y, 0.14, 0.2, 0.09, H_TCD);
-            const double r0 = 5.55, r1 = 6.4, a0 = __builtin_acos((sc - 0.05) / r1) + 0.01;
+            const double r0 = 5.55, r1 = 6.4, a0 = acos_n((sc - 0.05) / r1) + 0.01;
             arch_band(mb, w, sc, ys, r0, r1, 0.07, H_TC, 14, a0, PI - a0);
             arc_letters(mb, w, sc, ys, (r0 + r1) / 2, PI / 2, "HOWARD THEATRE", 0.52, 0.08, 1.5, H_TCD, 0.1);
-            const double c0 = __builtin_acos((sc - 0.05) / (R + 0.14));
+            const double c0 = acos_n((sc - 0.05) / (R + 0.14));
             arch_band(mb, w, sc, ys, R - 0.22, R + 0.0, 0.14, scale(H_TC, 1.04), 18, c0, PI - c0);
             finial(mb, w.W(sc, ys + R - 0.05, -0.3), 0.27, 1.3, H_TC);
             boss(mb, w, sc, ys + R - 0.6, 0.18, 0.1, H_TC);
@@ -1128,7 +1133,7 @@ void n_pavilion(MeshBuilder& mb) {
             face(mb, w.W(sa, ta - 0.2, 0.12), w.W(sb, tb - 0.2, 0.12), w.W(sb, tb, 0.12), w.W(sa, ta, 0.12), scale(tc, 1.04), w.n);
         }
         if (CLOSE) {
-            const double r0 = r + 0.3, r1 = r + 1.25, a0 = __builtin_acos((cw - 0.1) / r1);
+            const double r0 = r + 0.3, r1 = r + 1.25, a0 = acos_n((cw - 0.1) / r1);
             arch_band(mb, w, sc, ys, r, r + 0.22, 0.1, scale(tc, 1.03), 16);
             for (int i = 1; i < 16; i++) { const double a = PI * i / 16, rr = r + 0.11; boss(mb, w, sc + rr * m_cos(a), ys + rr * m_sin(a), 0.07, 0.1, scale(tc, 0.95)); }
             arch_band(mb, w, sc, ys, r0, r1, 0.06, tc, 16, a0, PI - a0);

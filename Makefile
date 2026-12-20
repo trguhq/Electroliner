@@ -44,6 +44,7 @@ build/wasm/%.o: %.cpp $(HEADERS)
 # were built afresh every frame and never let go: the page's memory grew without end while a name was in view)
 web/electroliner.wasm: $(WASMOBJ)
 	wasm-ld --no-entry --allow-undefined --export=__heap_base --export=__wasm_call_ctors -z stack-size=1048576 --strip-all -o $@ $(WASMOBJ)
+	python3 tools/check_wasm_imports.py
 	python3 tools/stamp_wasm_size.py
 
 build/test: tests/test_main.cpp $(NATIVE) $(HEADERS)

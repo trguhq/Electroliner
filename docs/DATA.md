@@ -4858,7 +4858,7 @@ block of rooms) and its lit top; no pinnacles, tracery or ornament.
 - The south-east block's north wall, east of the two-storey range along 26th Avenue (where the assembly building no
   longer stands against it), is drawn as well.
 
-## Church towers: their faces inside the church (not yet published)
+## Church towers: their faces inside the church (0.2.50)
 
 - A tower standing in a church's front has faces that look into the nave, and they are drawn a second time as the inside's
   walls (lit as a room after dark, seen through the windows). They were carried to a metre over the ridge and across the
@@ -4867,7 +4867,7 @@ block of rooms) and its lit top; no pinnacles, tracery or ornament.
   the nave's roof, St. Vincent de Paul's down its towers' sides). Now each is cut to the stretch within the body's walls and
   to under the roof, 0.35 m below its slope (`tower` in `src/church.cpp`), for every modelled church.
 
-## Floodlit faces: lit, not glowing (not yet published)
+## Floodlit faces: lit, not glowing (0.2.50)
 
 - A floodlit face (the floodlit tops' threshold, 150/255, on a face that is not dark) was drawn by one of the lamp rules:
   the detailed models' as a lamplit room's wall (its colour times 1.25 plus a tenth), the plain skyline tops' as a lamp (warm
@@ -4878,7 +4878,7 @@ block of rooms) and its lit top; no pinnacles, tracery or ornament.
   `src/gfx_soft.cpp`). The brightness is a judgment, ASSUMED: the photographs of the period, long exposures, show these
   buildings blazing white.
 
-## The Vic Theatre and the Belmont-Sheffield Trust and Savings Bank Building (not yet published)
+## The Vic Theatre and the Belmont-Sheffield Trust and Savings Bank Building (0.2.50)
 
 Two buildings at the North Side 'L''s Belmont station, until now stacks of boxes, are modelled as they stood in June 1950 by
 `src/belmont.cpp` (`MODEL_VIC_THEATRE` and `MODEL_BELMONT_SHEFFIELD`; the kinds `vic_theatre` and `belmont_sheffield` in
@@ -5011,7 +5011,7 @@ trains.
   side); the Vic, inside the strip, shows. Beyond 7 km both show whole. (Lower down, the distant ground covers less of a
   building's height, but how much it hides from a train was not checked.)
 
-## The Wilson Avenue shops and lower yard, and the Sheridan Plaza Hotel (not yet published)
+## The Wilson Avenue shops and lower yard, and the Sheridan Plaza Hotel (0.2.50)
 
 The North Side 'L''s Wilson Avenue shops and yard, beside our track 4 between Montrose and Wilson Avenues, and the Sheridan
 Plaza Hotel, 300 m east of the 'L' at Sheridan Road and Wilson Avenue, until now boxes, are modelled as they stood in June 1950
@@ -5170,7 +5170,7 @@ Sources:
   train taken away. Their afternoon trips out would need the second lead off track 2, not laid, or a reversal on track 4;
   where they re-entered service is not known (docs/CTA_ROUTES_1950.md).
 
-## The North Shore Line's Harrison Street shops and yard, Milwaukee (not yet published)
+## The North Shore Line's Harrison Street shops and yard, Milwaukee (0.2.50)
 
 The North Shore's Milwaukee car shop and yard on the north bank of the Kinnickinnic River, east of the main tracks where
 they curve off the river bridge into South 5th Street, as they stood in June 1950: the yard's tracks and switches, the
@@ -5321,7 +5321,7 @@ site is now St. Augustine Preparatory Academy's playing field.
   crossovers, the West track, the crushed stone trestle track, the Kinnickinnic platform) are not laid, nor the trailers
   standing in the lot there.
 
-## The Howard and Norshore Theatres (not yet published)
+## The Howard and Norshore Theatres (0.2.50)
 
 Two theatres on the south side of Howard Street by the 'L''s Howard terminal, until now boxes from the first list of
 landmarks, are modelled as they stood in June 1950 by `src/howard_theatres.cpp` (`MODEL_HOWARD_THEATRE`, kind 33, and
@@ -5440,7 +5440,7 @@ is shifted 6 m west at the Howard and 5 m at the Norshore.
   them). Marshfield Avenue south of Howard Street, along the Howard's east side in 1950, is a service way today and the scene
   draws no street there.
 
-## The Broadway Armory (not yet published)
+## The Broadway Armory (0.2.50)
 
 The Broadway Armory, built in 1916 as the Chicago Arena ice rink, 5917 N. Broadway, until now a box under a pyramid, is
 modelled as it stood in June 1950 by `src/armory.cpp` (`armory_model`; the kind `broadway_armory` in
@@ -5537,7 +5537,7 @@ Sources:
   today's scene they stand inside the walls, four of them through the roofs); the two in the yard stay. The lot between the
   north block and Thorndale Avenue keeps the park's lawn and paths of today; what stood there in 1950 is not known.
 
-## The scene made again for the fifth batch of landmarks (not yet published)
+## The scene made again for the fifth batch of landmarks (0.2.50)
 
 - The Wilson yard's ground (`data/wilson_yard_1950.json`) is laid as the other 1950 yards' (cinders, no trees, no undated
   buildings), and Sunnyside Avenue (way 185490144), which today runs on across it to the 'L', stops at its edge as in 1950.
