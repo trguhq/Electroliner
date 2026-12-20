@@ -5707,3 +5707,9 @@ Sources:
   and on a touch screen a finger coming down is not such an act (its lifting is), so a phone or tablet never had sound. It
   is begun on a finger's lifting and on a click too now, and an iPhone is asked to play it as media plays (its silent
   switch would otherwise mute it). `web/electroliner.js`.
+
+## The screen kept awake (0.2.57)
+
+- The page asks for the Screen Wake Lock on the user's first act and again whenever it comes back into view, so a phone
+  or computer does not dim or lock its screen during a run, as with a video playing. Browsers without it are as before.
+  `web/electroliner.js`.

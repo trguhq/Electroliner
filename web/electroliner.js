@@ -761,6 +761,15 @@ const VQ = '?v=' + (new URL(document.currentScript.src).searchParams.get('v') ||
     for (const ev of ['keydown', 'pointerdown', 'pointerup', 'touchend', 'click']) addEventListener(ev, () => sound.start());
     try { if (navigator.audioSession) navigator.audioSession.type = 'playback'; } catch (e) {}
   }
+  // Keep the screen awake while the page is open, as a playing video does (the Screen Wake Lock; asked for on the user's first
+  // act, and again whenever the page comes back into view, since the browser lets it go when the page is hidden)
+  let wakeLock = null;
+  const keepAwake = () => {
+    if (!('wakeLock' in navigator) || document.hidden || (wakeLock && !wakeLock.released)) return;
+    navigator.wakeLock.request('screen').then((l) => { wakeLock = l; }).catch(() => {});
+  };
+  for (const ev of ['pointerup', 'keydown', 'click']) addEventListener(ev, keepAwake);
+  document.addEventListener('visibilitychange', keepAwake);
   addEventListener('keydown', (e) => {
     if (dlg.open) { if (!e.repeat && (e.code === 'Escape' || (e.code === 'KeyO' && dlg.open === 'settings') || (e.code === 'KeyI' && dlg.open === 'about'))) showDlg(null); return; }
     if (e.code === 'KeyO' && !e.repeat) { showDlg('settings'); return; }
