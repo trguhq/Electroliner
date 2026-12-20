@@ -153,7 +153,7 @@ Not reachable from this session: cs.trains.com (a forum post that a search resul
 4. **Track pair by service between Chicago Avenue and Armitage** in June 1950 (see the conflict in section b).
 5. **Tracks used by the North Shore between Wilson and Armitage, and by the Evanston Express south of Clark junction.** The North Shore is placed on tracks 1 and 4 at Wilson and on the express tracks (2 and 3) coming into Armitage, but where it crossed over is not stated. A North Shore platform on the west side at Belmont dates only from 1953.
 6. **Whether North Shore trains used the wired track 1 between Howard and Granville** rests on Wikipedia alone.
-7. **Lower Wilson:** the ramp and switch layout in 1950, and where the lay-up Evanston Express trains started in the afternoon.
+7. **Lower Wilson:** the ramp and switch layout in 1950, and where the lay-up Evanston Express trains started in the afternoon. (A reconstruction of the layout, its places ESTIMATED from the 1938-39 air photograph, is laid from `data/wilson_yard_1950.json`; see docs/DATA.md. The lay-up trains themselves are not run.)
 8. **Owl service on Lake, Garfield, Douglas and Logan Square in 1950:** not found. A December 1951 guide shows a Douglas "midnight" service from about midnight to 5:30 a.m.
 9. **Share of Garfield Park trains running through to Westchester, and which rush trains used Wells Street Terminal:** not found.
 10. **Car assignments are for 15 March 1951,** after the first 6000s arrived. A June 1950 list was not found.

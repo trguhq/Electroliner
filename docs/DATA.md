@@ -4857,3 +4857,162 @@ block of rooms) and its lit top; no pinnacles, tracery or ornament.
   walls, with their windows (`src/edgewater_nash.cpp`).
 - The south-east block's north wall, east of the two-storey range along 26th Avenue (where the assembly building no
   longer stands against it), is drawn as well.
+
+## The Wilson Avenue shops and lower yard, and the Sheridan Plaza Hotel (not yet published)
+
+The North Side 'L''s Wilson Avenue shops and yard, beside our track 4 between Montrose and Wilson Avenues, and the Sheridan
+Plaza Hotel, 300 m east of the 'L' at Sheridan Road and Wilson Avenue, until now boxes, are modelled as they stood in June 1950
+by `src/wilson.cpp` (MODEL_WILSON_SHOPS, MODEL_SHERIDAN_PLAZA, kinds 30 and 31; the records' `"model"` blocks in
+`data/prominent.json`). The yard's tracks are laid with the line's other side tracks (`data/wilson_yard_1950.json`,
+`tools/wilson_yard.py`). Triangles, close and far: the shops and the yard's furniture 12,839 and 1,183, the hotel 23,890 and
+2,038.
+
+Sources:
+- chicago-l.org, "Wilson Shops and Yard" (operations/yards/wilson.html): the Northwestern Elevated's shops of 1900-01, a
+  two-level complex; "a massive four-track, three-story" brick inspection and repair shop "on the elevated level", offices
+  in its upper storeys, 39,205 sq ft; a small storage yard on the upper level; the lower yard (105,200 sq ft) reached by two
+  ramps; the alterations of 1960 (the upper windows bricked in, the lower sash glass block); burned in 1996. Its photographs:
+  Montrose looking north (the 1910s), the shops from Montrose (about the 1940s), the yard looking north-east (1967).
+- chicago-l.org, "Wilson" (stations/wilson.html): Lower Wilson, the loop of 1907 and the stub terminal of 1917, "two
+  platforms and three tracks", reached by "the existing ramp to the lower yard on the east side of Wilson Shops"; closed to
+  passengers on 1 August 1949, the platforms taken down later. Graham Garfield's track maps of about 1947 and 1985 (reprinted
+  from First & Fastest): the elevated yard tracks east of the main line, Lower Wilson's platforms between the 'L' and the
+  McJunkin Building, three stub tracks west of the main line by Wilson tower, the freight interchange's incline on the west
+  side.
+- chicago-l.org, "Montrose Tower" (operations/towers/montrose.html): its plant of 1913 had turnouts off tracks 2 and 4 into a
+  two-track curved alignment, a switch into the upper yard and the two-track ramp; the ramp's switches were taken out between
+  December 1951 and November 1952, so they were in service in June 1950. "Wilson Tower" (operations/towers/wilson.html)
+  controlled the yard's north end.
+- The ISGS air photograph of Cook County, 1938-39 (IL_Cook_1938_39), laid over our route's own tracks: the shop east of the
+  main line between Montrose and Sunnyside, the curved leads at Montrose, the fan of tracks east of the shop, the band of
+  tracks north of Sunnyside to Wilson Avenue, the backs of the Broadway lots and the McJunkin Building.
+- For the hotel: the National Register nomination (1980; archive.org `NationalRegisterNominationsForChicago`, the Sheridan
+  Plaza Hotel): Walter W. Ahlschlager, 1919-21, fronting "about 225 by 130 feet"; a two-storey base (the lobby, lounges,
+  dining rooms and shops) richly clad in white terra cotta; ten floors of rooms "a reverse letter F in plan"; brown face brick;
+  slender "towers" of continuous terra-cotta mouldings with gargoyles and cartouches at the wings' ends and the north-west
+  corner, pinnacles on them "originally"; little balustrades at the eleventh floor; urns on the Wilson Avenue roof line and over
+  the middle of the west front; barrel-vaulted roofs over the lobby and the banquet room; the main entrance on Sheridan Road
+  with niches and a shield held by chimeras; the six-flat on the south-east corner, "not razed until much later". A
+  photograph of 1959 (theclio.com, entry 172653): the vertical SHERIDAN PLAZA sign down the corner over Sheridan and Wilson,
+  the shops and the arched windows, the six-flat with a cleaner's shop. Wikimedia Commons, "Sheridan Plaza Hotel.JPG"
+  (2010). OpenStreetMap way 210382115 (the site, turned 1.1 degrees off the map's grid).
+
+- **The yard's tracks** (`data/wilson_yard_1950.json`: each track a line of points from where it leaves another track to its
+  bumping post, with notes, sources and what is estimated). Positions s along our line and distance east of track 4:
+  - *The upper level, on steel at the main line's own height* (rail 186.37 m, 6.3 m over the ground): the south lead off
+    track 4 at s = 20098, just north of Montrose Avenue, curving north-east on a radius of about 45 m across the shop's south
+    end, its tail upper storage track 2 (141 m, to s = 20221, 52 m east); upper storage track 1 off it (73 m); the shop's ladder
+    off track 4 at s = 20360, beside Wilson station's south end, running south-east at 22 degrees (203 m, its tail shop track
+    4), and shop tracks 1 to 3 off it (182, 167 and 148 m); the four shop tracks enter the shop's north end 6 m apart and end
+    at bumping posts inside it.
+  - *The ramp*: two tracks off the south lead at s = 20135 and 20139, on the lead's steel for their first 22 m, then down at 3.5
+    per cent (with vertical curves of 30 m) on fill between concrete walls along the shop's east wall, on the ground from about
+    s = 20323, at the lower yard's level from about s = 20338; they swing west past the shop's north-east corner into Lower
+    Wilson as its middle and east tracks (279 and 272 m, their bumping posts at s = 20404 and 20400, 11.2 and 15.4 m east of
+    track 4).
+  - *Lower Wilson*: its west track off the middle one at s = 20350, along the island platform to s = 20442, 5.0 m east of track
+    4 (92 m). All the ground track lies at one level on one cinder bed (rail 180.47 m: the median of the ground under it,
+    plus 0.45 m).
+  - In all nine tracks, 1,631 m. Every track starts at a switch (on track 4 or on the lead it leaves) and ends at a bumping post.
+- **How they are laid**: `tools/build_branches.py` calls `wilson_yard.add()` just after the North Shore's branches (three
+  lines; nothing else in the script is changed), and draws what it returns as it draws any other side track. The yards of the
+  hand-drawn files (`data/yards_1950.json`, `data/grant_park_1950.json`) are laid as chains at one level; this yard needs its
+  heights given (the upper tracks at our rails' height, the ramp's profile), so each track is handed over as an explicit run:
+  its first point put on the track it leaves (the difference eased out over 20 m), resampled at the script's pitch, flagged
+  steel (upper level and the ramp's first 22 m), walled fill (the ramp above the ground) or yard (the ground), with heights of
+  its own. The script's later passes then treat them as any other track: the switches are eased into curves with long common
+  ties, the stubs kept, bumping posts at their ends. `tools/build_cta_paths.py` was run again: its paths are unchanged (the yard
+  is all stubs).
+- **Left out**: the lower yard's tracks under the upper level and the shop's substructure; the second lead off track 2, which
+  crossed tracks 3 and 4 on the level; the three stub tracks west of the main line by Wilson tower; the freight interchange's
+  incline on the west side (all on the 1947 map).
+- ESTIMATED: every track's line (to about 5 m: the 1938 photograph laid over our route's tracks); the switches' places on track
+  4 and the ladder's angle; the number of upper storage tracks (two) and their ends; where Lower Wilson's west track leaves the
+  middle one; the ramp's grade and length. ASSUMED: the ramp's concrete-walled fill; the cinder bed's one level.
+
+- **The Wilson shops** (`wilson_shops`):
+  - *The plan*: 29 m wide (four tracks at 6 m) and 130 m long, s = 20142 to 20272, its west wall 3.5 to 4.9 m clear of track 4,
+    its north end on Sunnyside Avenue's line, its south-east corner curved (a radius of 41.5 m) 3.5 m inside the ramp's west
+    track where the leads sweep past; three storeys of offices over its south 14 m.
+  - *The shop*: red-brown brick on the steel at the main line's level, the floor at the deck; walls of brick piers to bays of
+    3.9 to 4 m, each with a corbelled cap, a stone impost at the deck and a downpipe on every fourth; two tiers of factory sash
+    (the lower trackside sash and the upper windows, both still open in 1950) with stone sills and soldier courses over them,
+    a stone belt between the tiers, the corbelled cornice; under the deck the substructure's dark openings between piers; the
+    north end's four doors on the four tracks, a lamp inside each; a low gabled roof with a glazed monitor along its ridge,
+    round ventilators on the monitor and five small chimneys; the floor's underside over the dark below.
+  - *The office storeys*: three storeys over the shop floor at the south end, the corner by the main line rounded, the east
+    side curved with the shop's; windows in pairs with striped awnings, the door on the south face at the deck, cornice and
+    parapet, a chimney; the boiler's steel stack beside them.
+  - *Lower Wilson*: the island platform (54 m) between the west and middle tracks and the side platform (52 m) east of the
+    east track, at car-floor height, concrete and timber, each with a gabled timber canopy on posts; their lamps dark (closed).
+  - *The yard*: six lamps on posts, lit after dark; four old wooden cars standing on the upper storage tracks; a laid-up train
+    of four wooden cars on Lower Wilson's middle track and two more on its west track (the morning's Evanston Express trains
+    that ended at Lower Wilson to lay up: docs/CTA_ROUTES_1950.md).
+  - *After dark*: the offices one by one, a quarter of the shop's windows and the monitor (a night shift), the door lamps, the
+    yard's lamps.
+  - ESTIMATED: the heights (against a storey of about 3.5 m on the photographs): the deck 6.3 m over the ground, the eaves 9.2
+    m over the deck, the ridge 11.0 m, the monitor 12.9 m, the office storeys' roof 15.0 m, the stack 27 m; the shop's width
+    and its north and south ends; the bays; the platforms' lengths and widths. ASSUMED: the soldier courses, the belt, the
+    ventilators, the downpipes, the door lamps; the awnings; the platforms' canopies and that their lamps were dark; which
+    cars stood where, and that the laid-up train stands all day.
+- **The Sheridan Plaza Hotel** (`sheridan_plaza`), 4601-4613 N. Sheridan Road and 936-956 W. Wilson Avenue:
+  - *The plan*: the site 68 by 40.5 m (OpenStreetMap); the base over all of it but the six-flat's corner (17.7 by 19 m); the
+    ten floors in a reverse F: the range along the alley (16 m deep), the Sheridan Road wing (20 m) and the middle wing (17 m)
+    south to Wilson Avenue, the court between them (13 m) open to the south.
+  - *The base*: white terra cotta on both street fronts: shops between piers under awnings and a sign band, the lounge's and
+    dining rooms' round-arched windows on the second storey, a belt, the cornice and parapet, urns along the Wilson Avenue
+    roof line; the main entrance in the middle of the Sheridan Road front, a frontispiece with niches and a shield, a marquee;
+    the alley side and the east end in common brick; the lobby's barrel roof in the court, a balustrade along the court's
+    front, the banquet room's barrel roof behind the six-flat.
+  - *The floors of rooms*: brown face brick on the street fronts, common brick on the alley and east sides; storeys of 3.05 m,
+    a window to each bay; the terra-cotta towers at the wings' south ends and the north-west corner: piers between the bays,
+    arched heads at the third floor, spandrels, cartouches and gargoyles at the top, a frieze; little balustrades under the
+    eleventh floor's windows on the street fronts; urns over the middle of the west front; the parapet; pinnacles on the
+    towers' roof lines; three penthouses on the roof.
+  - *The six-flat*: three storeys of red-brown brick, two shops and the flats' door on Wilson Avenue, two bay windows over
+    them, a cornice; windows on its east and north sides.
+  - *The sign*: SHERIDAN PLAZA, its letters one over another, down a dark panel 1.9 m wide standing off the corner over
+    Sheridan and Wilson from the third floor to the roof, its face to the south-west, on brackets, with a border of lamps; the
+    letters in lamps.
+  - *After dark*: the rooms one by one (about 55 per cent), the shops and the arched windows at dusk, the sign.
+  - ESTIMATED (the photographs of 1959 and 2010 and the air photograph): the shops 5.4 m, the base's top 10.5 m, the roof 41.0
+    m, the parapet 42.3 m, the pinnacles to 45.5 m; the wings', the court's and the range's widths; the bays (2.5 to 3.4 m);
+    the six-flat's size; the penthouses. ASSUMED: the pinnacles still standing in 1950 (gone by 1980); the sign's place, size
+    and that it stood and was lit in 1950; the marquee; the six-flat's shops and bay windows; the court's balustrade; the brick
+    colours; the windows of the alley side.
+- **The records**: the Wilson shops' record moved from 41.9635, -87.6583 (75 m west of the 'L') to the shop's middle,
+  41.962881, -87.657004; its year 1901, height 17.5 m and top 33.3 m (the stack), plan 29 by 130 m, brick-red walls (they were
+  1900, 13 and 13 m, 24 by 100 m, grey); six ground tiers over the shop and its offices, 7.4 m and more clear of track 4 (so a
+  strip along the shop's west wall is not covered by them). The model's frame runs along the main line, 10.8 degrees off the
+  grid. The Sheridan Plaza's height is 42.3 m and its top 45.5 m (they were 44 and 46 m); its tiers now follow the reverse F
+  (the old ones put the range on Wilson Avenue and the wings to the north) and the six-flat. The name boards move to the new
+  tops. Neither model is moved off the tracks by `tools/build_skyline.py`.
+- **The merge**: `src/gen/branches.cpp` must be made again (`python3 tools/build_branches.py`) once this and any other change
+  to the script or its inputs are merged: the new runs come before the script's later tracks, so the rows after them shift.
+  `src/gen/skyline.cpp`, `src/gen/placards.cpp` and `data/landmark_sources.csv` likewise from the merged records.
+- **The scene** (`tools/build_scene.py`, not run for this):
+  - Buildings and trees are kept off side tracks by `on_other_track` (5.5 m from yard track, 7 m from steel) and trees 5 m
+    from any track, so once `src/gen/branches.cpp` has these tracks the rebuild keeps both off them. No building of the present
+    scene stands within 12 m of them (the nearest, a stand-in for a roof on the 1938 photograph just south of Sunnyside's line,
+    54 m east of track 4, is 12.6 m from the ramp's east track: probably a yard building, drawn as a flat). None stands under the new ground tiers, and none was held off by the
+    shops' old tiers west of the 'L', so no building comes back.
+  - The yard's ground: `data/wilson_yard_1950.json` gives its cinder ground of 1950 ("ground": an outline from the 1938
+    photograph). Added to the 1950 yards' outlines, two lines after `YARDS50_XZ` is made,
+    `_wy = json.load(open(os.path.join(ROOT, 'data/wilson_yard_1950.json')))` and
+    `YARDS50_XZ.append(np.array([proj(a_, b_) for a_, b_ in _wy['ground']['poly']]))`, it makes the ground cinders, takes
+    out the trees on it (today's scene has three there, all within 5 m of the new tracks; more stand just east of it along
+    today's Sunnyside Avenue) and any undated building, and drops any street whose middle lies in it.
+  - Sunnyside Avenue: today's way 185490144 runs from the 'L' east across the old yard to Broadway and on to Sheridan Road;
+    in 1950 it ended at the yard (the ramps cross its line at s = 20275). Its middle lies on Broadway, so the rule above keeps
+    it: the piece west of Broadway must be cut (or the way dropped and its part east of Broadway kept).
+  - Broadway's west side between Montrose and Sunnyside: the 1938 photograph shows a large roof there, 62 to 90 m east of
+    track 4 between about s = 20160 and 20235, which the scene now leaves as lawn; and on Montrose's north side, 20 to 60 m east of track 4, a roof whose stand-in
+    (a one-storey store) the yard's outline keeps out.
+  - The McJunkin Building's record (four boxes on the map's grid) stands 5.7 m from Lower Wilson's west track's end and 5.8 m
+    from the east track; nothing needs moving, but its boxes' corners step toward the platforms.
+- **The lay-up trains** are not run: the cars standing at Lower Wilson are part of the model. To run them,
+  `tools/build_cta_paths.py` would need a morning Evanston Express whose path ends on Lower Wilson's middle track (round the
+  Loop, north on track 4, off at the south lead's switch and down the ramp), and `src/cta.cpp` a course that ends at a bumping
+  post: the train stopping short of it and staying there, rather than leaving the drawn track, with the model's standing
+  train taken away. Their afternoon trips out would need the second lead off track 2, not laid, or a reversal on track 4;
+  where they re-entered service is not known (docs/CTA_ROUTES_1950.md).
