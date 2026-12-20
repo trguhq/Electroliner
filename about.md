@@ -5,7 +5,8 @@ loaded it in a while. Buildings reconstructed from public records, photographs a
 photos to varying degrees of accuracy.
 
 Suggestions/fixes may be submitted to suggest@electroliner.dev. If you have a favorite landmark that should be in here, or
-documentation on a specific building, let me know.
+documentation on a specific building, let me know. Existing landmark models are imperfect placeholders that will be improved as
+possible.
 
 Free to play, free to modify for your own purposes, always free. For the love of the Electroliner.
 
