@@ -4986,6 +4986,7 @@ trains.
   the photographs inside the Vic's outline (a garage in `data/reconstructed_survey.json`), and nothing comes back. The lot
   south of the bank (3128-3140 N. Sheffield Avenue; today's building there, OpenStreetMap way 210326243, was built in 2009,
   the assessor's year) stays empty; what stood there in 1950 was not looked into.
-- Seen from 4.5 to about 7 km off, the bank's masses are hidden under the distant ground, which `src/world.cpp` draws in the
-  near layer over the far one and leaves out only along the track's own strip (55 m either side); the Vic, inside the strip,
-  shows. Beyond that both show.
+- Seen from 4.5 to about 7 km off and from high up (200 m), the bank's masses are hidden under the distant ground, which
+  `src/world.cpp` draws in the near layer over the far one and leaves out only along the track's own strip (55 m either
+  side); the Vic, inside the strip, shows. Beyond 7 km both show whole. (Lower down, the distant ground covers less of a
+  building's height, but how much it hides from a train was not checked.)
