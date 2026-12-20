@@ -293,10 +293,21 @@ window.ElMusic = (() => {
   // the listener (web/sound.js). Each frame: update(...) with its distance, its side (unused here), Doppler factor, the
   // game's clock (seconds since midnight), the day of the year, whether it is December, its size (0-31) and the ctx time
   // now; kill() when it is out of earshot.
-  function church(ctx, outBus, id) {
+  // One reverberation for all the churches: a convolver of 5.2 s is the costliest thing the page asks of the browser's sound, and
+  // each church in earshot (and for some seconds after) had its own. Each church sends to this one, through the stone as before
+  // (the walls' lowpass); its output is not placed but goes straight to `dest` (the outside bus): a nave's sound comes from all
+  // round. A church's sends are cut when it is out of earshot, so none is left feeding it.
+  let shared = null;
+  function sharedVerb(ctx, dest) {
+    if (shared && shared.ctx === ctx) return shared.inp;
+    const inp = ctx.createGain(), verb = ctx.createConvolver(), stone = ctx.createBiquadFilter();
+    verb.buffer = cathedralIR(ctx); stone.type = 'lowpass'; stone.frequency.value = 3400; stone.Q.value = 0.6;
+    inp.connect(verb); verb.connect(stone); stone.connect(dest);
+    shared = { ctx, inp }; return inp;
+  }
+  function church(ctx, outBus, id, verbBus) {
     const pan = ctx.createGain(); pan.connect(outBus);
-    const verb = ctx.createConvolver(); verb.buffer = cathedralIR(ctx);
-    const verbOut = ctx.createGain(); verbOut.gain.value = 1; verb.connect(verbOut); verbOut.connect(pan);
+    const verb = sharedVerb(ctx, verbBus || outBus);
     // the bells, in the open belfry: the air takes the highs off with distance
     const bellIn = ctx.createGain(), air = ctx.createBiquadFilter(), bellG = ctx.createGain(), bellSend = ctx.createGain();
     air.type = 'lowpass'; air.frequency.value = 9000; air.Q.value = 0.5;
@@ -305,7 +316,7 @@ window.ElMusic = (() => {
     const musIn = ctx.createGain(), wall = ctx.createBiquadFilter(), musG = ctx.createGain(), musDry = ctx.createGain(), musSend = ctx.createGain();
     wall.type = 'lowpass'; wall.frequency.value = 3400; wall.Q.value = 0.6;
     musIn.connect(musDry); musDry.gain.value = 0.42; musDry.connect(wall); musIn.connect(musSend); musSend.gain.value = 1.0; musSend.connect(verb);
-    verb.disconnect(); verb.connect(wall); wall.connect(musG); musG.connect(pan);      // (the bells' share of the reverberation goes through the walls too: it is the stone's)
+    wall.connect(musG); musG.connect(pan);
     // the choir's vowel: the formants of "ah", higher for the women's voices than the men's
     const vowels = [[850, 1220, 2810, 600], [700, 1100, 2600, 450]].map(([f1, f2, f3, lp]) => {
       const inp = ctx.createGain(), sum = ctx.createGain(); sum.gain.value = 1.0; sum.connect(musIn);
@@ -370,7 +381,7 @@ window.ElMusic = (() => {
         for (const it of prog || []) { const p0 = s * 1800 + it.at; if (gt >= p0 && gt < p0 + it.len) return catalog()[it.k].title; }
         return null;
       },
-      kill() { const t = ctx.currentTime; bellIn.gain.setTargetAtTime(0, t, 0.2); musIn.gain.setTargetAtTime(0, t, 0.2); setTimeout(() => { try { pan.disconnect(); } catch (x) {} }, 6000); },
+      kill() { const t = ctx.currentTime; bellIn.gain.setTargetAtTime(0, t, 0.2); musIn.gain.setTargetAtTime(0, t, 0.2); setTimeout(() => { for (const n of [pan, bellSend, musSend]) { try { n.disconnect(); } catch (x) {} } }, 6000); },
     };
     return st;
   }

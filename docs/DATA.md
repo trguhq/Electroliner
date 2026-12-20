@@ -5549,14 +5549,14 @@ Sources:
 - The Wilson yard's tracks are on the main line only: the Evanston line keeps its own copy of the side tracks south of
   Howard, not yet made again with them.
 
-## The walks before the Vic Theatre (not yet published)
+## The walks before the Vic Theatre (0.2.51)
 
 - The Vic's record (`data/prominent.json`) has grounds: Sheffield Avenue before the front, both its walks, 19 m east to west
   from the front to the shops opposite and 34 m north to south. The five trees the scene had scattered along those walks (three
   3 m before the doors, two on the far walk opposite) are gone, so the front is seen whole. The trees are taken out after all
   else is placed, so nothing else in the scene moves; no building stands in the box.
 
-## The Nash plant's south-east block closed on the south (not yet published)
+## The Nash plant's south-east block closed on the south (0.2.51)
 
 - The south-east block of the Nash plant (the sawtooth shops from 56th Street to the C&NW's tracks) drew its south wall
   nowhere: the shops along 57th Street cover most of it, but from the North Shore's tracks to those shops (u 33 to 66 on the
@@ -5564,3 +5564,16 @@ Sources:
   windows like the rest, and so has the short stretch behind the office (u 200 to 220).
 - The last of the shops south of 57th Street (66 to 120 by 380 to 405) had no west wall where the power house beside it ends
   (v 402 to 405); a strip of plain brick closes it.
+
+## The browser's sound lightened (0.2.51)
+
+- On a desktop browser every sound outside the cab (up to 24 at once: other trains, crossing bells, sirens, the churches)
+  was placed by HRTF, the costly kind of panner: each convolves, and twice over while the way to its source changes, which
+  for every source is every frame while the camera moves. Now only the four nearest are placed by HRTF and the rest by equal
+  power (left and right), each switched as it comes near or goes away (a source keeps HRTF until it is past the six
+  nearest, so none flickers between the two). Phones and tablets were and are placed by a stereo panner. `web/sound.js`.
+- Each church in earshot had its own reverberation, a convolver of 5.2 s, and kept it six seconds after it was out of
+  earshot. All the churches now send to one, through the stone's lowpass as before; its output is not placed but goes to the
+  outside bus as it is (a nave's sound comes from all round), and a church's sends are cut when it goes, so none is left
+  feeding it. With the reverberation no longer through the panner, the 2.6 dB made up for the HRTF panner's loss on it is
+  dropped. `web/music.js`.

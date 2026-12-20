@@ -18,6 +18,7 @@ window.ElSound = (() => {
   const GEAR = 21.7;             // Hz per m/s: the gears' mesh (36 in wheels, about 62 teeth on the gear)
   let ctx = null, master, outBus, cabin, ownBus, ownPan, ownNear, ownFar, noiseBuf, on = true, own = null, lastT = 0, panning = 'HRTF';
   const ext = new Map();
+  const HRTF_NEAR = 4, HRTF_KEEP = 6; let rankAt = 0;      // (how many outside sources are placed by HRTF: see the end of update)
   try { on = localStorage.getItem('el-sound') !== '0'; } catch (e) {}
 
   const tgt = (p, v, tc = 0.06) => p.setTargetAtTime(v, ctx.currentTime, tc);
@@ -26,13 +27,13 @@ window.ElSound = (() => {
   // (x right, y up, z behind). The listener stays at the origin facing -z, up +y, as Web Audio has it. No fall with
   // distance (rolloff 0: the gains here do that). Without PannerNode (or ElSound.panning = 'stereo'), left and right only,
   // `width` of the way to each side, as before 3D sound.
-  function placer(width) {
+  function placer(width, model) {
     if (panning === 'stereo' || !ctx.createPanner) {
       const s = ctx.createStereoPanner();
       s.aim = (x, y, z, at) => { const v = clamp(x, -1, 1) * width; if (at) s.pan.setValueAtTime(v, ctx.currentTime); else tgt(s.pan, v, 0.08); }; return s;
     }
     const p = ctx.createPanner();
-    p.panningModel = panning; p.distanceModel = 'linear'; p.refDistance = 1; p.maxDistance = 10000; p.rolloffFactor = 0;
+    p.panningModel = model || panning; p.distanceModel = 'linear'; p.refDistance = 1; p.maxDistance = 10000; p.rolloffFactor = 0;
     p.coneInnerAngle = 360; p.coneOuterAngle = 360; p.coneOuterGain = 1;
     if (p.positionX) {
       p.positionX.value = 0; p.positionY.value = 0; p.positionZ.value = -1;
@@ -288,18 +289,17 @@ window.ElSound = (() => {
       live.add(id);
       let e = ext.get(id);
       if (!e) {
-        e = { k, pan: placer(0.9), run: Math.random() * RAIL, at: 0, ph: Math.random() * 6 };
+        e = { k, pan: placer(0.9, panning === 'HRTF' ? 'equalpower' : panning), run: Math.random() * RAIL, at: 0, ph: Math.random() * 6, d };      // (HRTF given below to the nearest few)
         e.pan.connect(outBus);
         if (k === 1) { e.roll = noiseVoice(e.pan, 'bandpass', 200, 0.6); e.motor = motorVoice(e.pan); e.rumble = rumbleVoice(e.pan); e.horn = hornVoice(e.pan); e.pv = a; e.acc = 0; }
         if (k === 3) { e.tone = fm(e.pan); }
-        if (k === 4 && window.ElMusic) {          // placed by e.pan like the rest
-          // (its reverberation is in stereo, which the HRTF panner gives 2.6 dB softer than the stereo panner did: made up here)
-          const g = ctx.createGain(); g.gain.value = panning === 'HRTF' ? 1.35 : 1; g.connect(e.pan);
-          e.church = window.ElMusic.church(ctx, g, id);
+        if (k === 4 && window.ElMusic) {          // placed by e.pan like the rest; its reverberation, shared by all the churches, is not placed
+          const g = ctx.createGain(); g.gain.value = 1; g.connect(e.pan);
+          e.church = window.ElMusic.church(ctx, g, id, outBus);
         }
         ext.set(id, e); e.pan.aim(pan, up, back, true);      // (first heard: straight where it is, not swung round to it)
       }
-      e.pan.aim(pan, up, back);
+      e.pan.aim(pan, up, back); e.d = d;
       if (k === 1) {                  // another train
         const g = distGain(d, 16, 800), tv = a;
         // (0.2.14: every train makes what the driven one makes: the same motors, gears and contactors, the same rumble. What
@@ -327,6 +327,17 @@ window.ElSound = (() => {
     for (const [id, e] of ext) if (!live.has(id)) {
       for (const key of ['roll', 'motor', 'rumble', 'horn', 'tone', 'church']) if (e[key]) e[key].kill();
       setTimeout(() => e.pan.disconnect(), e.k === 4 ? 6500 : 1400); ext.delete(id);      // (a church's reverberation dies away for some seconds)
+    }
+    // HRTF placing is costly (each such panner convolves, and twice over while the way to its source changes, as it does for
+    // every source when the camera moves): only the HRTF_NEAR nearest sources have it, the rest equal power (left and right),
+    // each switched as it comes near or goes away, with some slack (it keeps HRTF until it is past the HRTF_KEEP nearest)
+    if (panning === 'HRTF' && now >= rankAt) {
+      rankAt = now + 0.25;
+      const order = [...ext.values()].filter((e) => e.pan.panningModel !== undefined).sort((a, b) => a.d - b.d);
+      order.forEach((e, r) => {
+        const want = r < HRTF_NEAR ? 'HRTF' : r >= HRTF_KEEP ? 'equalpower' : e.pan.panningModel;
+        if (e.pan.panningModel !== want) e.pan.panningModel = want;
+      });
     }
   }
   const toggle = () => { on = !on; try { localStorage.setItem('el-sound', on ? '1' : '0'); } catch (e) {} return on; };
