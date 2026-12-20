@@ -5548,3 +5548,10 @@ Sources:
   (ways 209957564, 209958968, 209957607) come back; Thorndale Plaza (way 210390977) comes back beside the Broadway Armory.
 - The Wilson yard's tracks are on the main line only: the Evanston line keeps its own copy of the side tracks south of
   Howard, not yet made again with them.
+
+## The walks before the Vic Theatre (not yet published)
+
+- The Vic's record (`data/prominent.json`) has grounds: Sheffield Avenue before the front, both its walks, 19 m east to west
+  from the front to the shops opposite and 34 m north to south. The five trees the scene had scattered along those walks (three
+  3 m before the doors, two on the far walk opposite) are gone, so the front is seen whole. The trees are taken out after all
+  else is placed, so nothing else in the scene moves; no building stands in the box.

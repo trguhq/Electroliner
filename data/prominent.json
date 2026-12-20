@@ -1202,6 +1202,13 @@
   "confidence": 3,
   "height_ft_cited_m": null,
   "notes": "The marquee and signs of 1950 are not photographed: the canopy of 1912 (in a photograph of the 1970s still with its crest) is kept, with the name and board on it as in 1922 (VICTORIA then; THE VIC and the board's words ASSUMED); no vertical sign is known. The board to the 'L' carries the theatre's own words of 1939 (a car dealer's by 1957) [ASSUMED for 1950]. Whether it showed films in June 1950 is not settled: Cinema Treasures has it an Essaness house as the Vic from 1934 to 1952, Chicagology has it closed from 1932 with the Plasterers' Institute in it into the late 1940s; the board to the 'L' advertised the theatre in 1939. The model shows it open [ASSUMED].",
+  "grounds": {
+   "ew_m": 19.0,
+   "ns_m": 34,
+   "offset_east_m": -28.6,
+   "offset_south_m": 0,
+   "note": "Sheffield Avenue before the front, both its walks, from the front to the shops opposite: no tree stands there, so the front is seen whole (the scene scattered trees along the walks; the front stands on the walk of a shopping street)"
+  },
   "model": {
    "kind": "vic_theatre",
    "plan_m": [
