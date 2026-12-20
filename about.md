@@ -9,5 +9,6 @@ as possible. The point here is to approximate the experience of the train, not m
 
 Free to play, free to modify for your own purposes, always free. For the love of the Electroliner.
 
-Suggestions/fixes may be submitted to [suggest@electroliner.dev](mailto:suggest@electroliner.dev)
+Suggestions/fixes may be submitted to suggest@electroliner.dev
+
 [Source code](https://github.com/trguhq/Electroliner)
