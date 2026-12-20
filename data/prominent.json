@@ -988,34 +988,84 @@
   "rank": 12,
   "name": "Belmont-Sheffield Trust and Savings Bank Building",
   "name_today": "Belmont-Sheffield Trust and Savings Bank Building (apartments)",
-  "address": "1001 W. Belmont Ave / 3146-3150 N. Sheffield Ave (SW corner)",
-  "lat": 41.93968,
-  "lon": -87.65445,
-  "coord_basis": "OSM way 210326384 bbox centre",
-  "year": 1929,
+  "address": "1001 W. Belmont Ave / 3146-3150 N. Sheffield Ave (SW corner of Belmont and Sheffield)",
+  "lat": 41.9396795,
+  "lon": -87.6544515,
+  "coord_basis": "the plan's centre: OpenStreetMap way 210326384's outline on the street grid (1.3 degrees off the frame's axes)",
+  "year": 1928,
   "demolished": null,
   "height_ft_cited": null,
-  "height_m": 24.0,
-  "top_m": 24.0,
+  "height_m": 24.1,
+  "top_m": 26.4,
   "floors": 6,
   "storeys": 6,
   "plan": {
-   "ew_m": 38,
-   "ns_m": 31,
-   "shape": "near-square with a central light court",
-   "note": "Six storeys, concrete frame, limestone on the first four storeys and buff brick on the top two, light court of about 1,500 sq ft (all sourced: NR nomination). Height [estimated]."
+   "ew_m": 37.9,
+   "ns_m": 29.8,
+   "shape": "a block over the whole lot two storeys high, U-shaped above round a light court in the centre rear (open to the south); the Belmont front stepping forward in two increments to its middle pavilion",
+   "note": "OpenStreetMap way 210326384 (37.9 x 29.8 m; its west wall steps in 2 m along the south part). Sourced (the National Register nomination, 1983): 125 ft on Belmont, 100 ft on Sheffield, six storeys, concrete, limestone on the first four storeys and buff brick on the top two, a shallow cornice over the third, Medusa medallions on the fourth storey's piers 'separating the five window bays on Sheffield and end bays on Belmont', geometric mouldings and a deeper cornice over the fourth, limestone spandrels on the top two, a brick parapet capped by acanthus ornament, the Belmont front symmetrical in five bays projecting toward the middle, which projects upward too; the three-storey arch on Ionic columns; U-shaped above the second storey round a light court of about 1,500 sq ft. [estimated] from photographs: the storeys' heights (the parapet 24.1 m, the middle pavilion 25.6 m), the court 11.6 x 12.5 m, the bays' projections 0.15 and 0.40 m, the elevators' penthouse."
   },
-  "description": "Six-storey bank, hotel and office block: a three-storey Renaissance arcade in limestone with a monumental arched entrance and Medusa medallions on the piers, a fourth limestone storey, then two storeys of buff brick with limestone spandrels and a brick parapet with acanthus ornament. It is the tallest building at the Belmont stop, just west of the Vic.",
+  "description": "John A. Nyden's six-storey building of 1928 for the Belmont-Sheffield Trust and Savings Bank (open 1929 to 1932-33), with offices and the Montfield Hotel over the banking room and shops: Classical with Art Deco refinements. On Belmont the monumental three-storey arch on Ionic columns, BELMONT-SHEFFIELD TRUST AND SAVINGS BANK carved over the blue-green doorway within, a bronze lantern hanging in the vault; triple windows in the bays either side stepping back to the corners, limestone to the deeper cornice over the fourth storey with its Medusa medallions, buff brick above with limestone spandrels and a frieze of panels, the brick parapet crested with acanthus, the middle pavilion rising over it. On Sheffield five bays over shops and the hotel's classical doorway. Common brick on the alley, the back and the light court. The tallest building at the Belmont stop, across Sheffield west of the Vic, its upper storeys over the shops at the corner from the 'L'.",
   "tiers": [
    {
     "from_m": 0,
-    "to_m": 24,
-    "ew_m": 38,
-    "ns_m": 31,
-    "offset_east_m": 0,
-    "offset_south_m": 0,
+    "to_m": 9.0,
+    "ew_m": 38.3,
+    "ns_m": 30.5,
+    "offset_east_m": 0.0,
+    "offset_south_m": 0.0,
     "shape": "box",
-    "note": "six storeys [estimated height]"
+    "note": "the two lower storeys over the whole lot: OpenStreetMap way 210326384's outline [height estimated]"
+   },
+   {
+    "from_m": 9.0,
+    "to_m": 24.1,
+    "ew_m": 38.3,
+    "ns_m": 17.3,
+    "offset_east_m": 0.0,
+    "offset_south_m": -6.6,
+    "shape": "box",
+    "note": "the north wing from the third storey: the U round the light court [estimated]"
+   },
+   {
+    "from_m": 9.0,
+    "to_m": 24.1,
+    "ew_m": 13.15,
+    "ns_m": 12.5,
+    "offset_east_m": 12.4,
+    "offset_south_m": 8.65,
+    "shape": "box",
+    "note": "the east wing along Sheffield [estimated]"
+   },
+   {
+    "from_m": 9.0,
+    "to_m": 24.1,
+    "ew_m": 11.1,
+    "ns_m": 12.5,
+    "offset_east_m": -11.35,
+    "offset_south_m": 8.65,
+    "shape": "box",
+    "note": "the west wing along the alley [estimated]"
+   },
+   {
+    "from_m": 24.1,
+    "to_m": 25.6,
+    "ew_m": 13.3,
+    "ns_m": 0.8,
+    "offset_east_m": 0.0,
+    "offset_south_m": -14.9,
+    "shape": "box",
+    "note": "the middle pavilion's parapet, stepped up over the rest [estimated]"
+   },
+   {
+    "from_m": 23.2,
+    "to_m": 26.4,
+    "ew_m": 4.0,
+    "ns_m": 3.2,
+    "offset_east_m": 0.4,
+    "offset_south_m": -4.4,
+    "shape": "box",
+    "note": "the elevators' penthouse [assumed]"
    }
   ],
   "colours": {
@@ -1025,92 +1075,142 @@
     0.64
    ],
    "crown": [
-    0.74,
-    0.64,
-    0.47
+    0.72,
+    0.62,
+    0.46
    ],
-   "note": "Limestone below, buff brick above."
+   "note": "Limestone below, buff brick above (the nomination); the doorway in the arch painted blue-green (the nomination); common brick on the alley, the back and the court [assumed]. Shades [estimated], darkened a little for the city's smoke."
   },
-  "lit_at_night": "Not known.",
-  "distance_from_track_m": 105,
+  "lit_at_night": "The shops and their signs at dusk, the lantern in the arch, HOTEL MONTFIELD over the hotel's door, the lobby through the doorway's glass; the hotel's rooms and the offices one by one.",
+  "distance_from_track_m": 104,
   "side": "west",
   "route_chainage_m": 9905,
   "sources": [
    "https://archive.org/download/NationalRegisterNominationsForChicago/Belmont-sheffieldBankNrNom_djvu.txt",
+   "https://en.wikipedia.org/wiki/Belmont%E2%80%93Sheffield_Trust_and_Savings_Bank_Building",
+   "https://commons.wikimedia.org/wiki/File:Walgreens_at_Belmont_and_Sheffield_(37802418915).jpg",
+   "https://commons.wikimedia.org/wiki/File:Belmont-Sheffield_Trust_and_Savings_Bank_by_Taric_Alani.jpg",
+   "https://commons.wikimedia.org/wiki/File:Belmont-Sheffield_Trust_and_Savings_Bank_marquee_by_Taric_Alani.jpg",
+   "https://commons.wikimedia.org/wiki/File:Belmont-sheffield.jpg",
+   "https://cinematreasures.org/theaters/341/photos/2106 (its upper storeys from the 'L', 2005)",
    "https://www.openstreetmap.org/way/210326384"
   ],
   "confidence": 4,
   "height_ft_cited_m": null,
-  "notes": ""
+  "notes": "What filled the banking room in June 1950 is not known (the rationing board's in the war; the Lake View Citizens' Council's offices in the 1950s); no sign or clock of 1950 is known: the carved name stands, the shops' signs are generic and the hotel's sign is ASSUMED.",
+  "model": {
+   "kind": "belmont_sheffield",
+   "plan_m": [
+    37.9,
+    29.8
+   ],
+   "grid_deg": 1.3,
+   "note": "src/belmont.cpp: the National Register nomination, photographs of the 2000s and 2010s (Wikimedia Commons), the 1938-39 air photograph, OpenStreetMap's outline"
+  }
  },
  {
   "rank": 13,
   "name": "Vic Theatre (Victoria Theatre)",
   "name_today": "The Vic",
-  "address": "3145 N. Sheffield Ave (just south of Belmont)",
-  "lat": 41.93952,
-  "lon": -87.65375,
-  "coord_basis": "OSM way 210326354 bbox centre",
+  "address": "3145 N. Sheffield Ave, east side, just south of Belmont; the North Side 'L' behind it",
+  "lat": 41.9395213,
+  "lon": -87.6537443,
+  "coord_basis": "the plan's centre: OpenStreetMap way 210326354's outline on the street grid (1.3 degrees off the frame's axes)",
   "year": 1912,
   "demolished": null,
   "height_ft_cited": null,
-  "height_m": 17.0,
-  "top_m": 23.0,
+  "height_m": 22.3,
+  "top_m": 25.3,
   "floors": 3,
   "storeys": 3,
   "plan": {
-   "ew_m": 39,
-   "ns_m": 27,
-   "shape": "rectangle; entrance front on Sheffield (east), stage house at the west end",
-   "note": "OSM footprint 39 x 27 m, 3 levels. Heights [estimated]."
+   "ew_m": 38.2,
+   "ns_m": 26.6,
+   "shape": "the front block on Sheffield Avenue (west), the auditorium, and the stage house across the whole width at the back, against the 'L'",
+   "note": "OpenStreetMap way 210326354 (38.2 x 26.6 m). Sourced: built 1912, 'The building is 97x127 and is about five stories high', the lobby two storeys high and 20 ft deep, 'the back, which immediately abuts the \"L\" station, is got up in imitation of an ancient German castle' (the Tribune, 1912, quoted on Cinema Treasures); the plan's parts and the stage 10.6 m deep, brick and steel, a 12,000-gallon gravity tank in an iron house on the stage's roof, 1,414 seats (the Sanborn map, Volume 9 sheet 65). [estimated] from the photographs: the front 16.6 m to its coping (scaled by its width), the auditorium's walls the same, the stage house's string course 20.4 m, its merlons 22.3 m, its corner towers 23.2 m (24.05 m to their merlons), the tank house's roof 25.3 m. The back wall stands 3.35 m from the centre of the 'L''s west track and 0.95 m clear of the structure's girders."
   },
-  "description": "Vaudeville house of 1912 (architect John E. O. Pridmore [recalled, not re-verified]), brick with a cream terra-cotta front on Sheffield Avenue and a plain brick fly tower behind. It faces the 'L' across Sheffield about 45 m from the track at Belmont station. In 1950 it was running as a cinema; marquee details not determined.",
+  "description": "Vaudeville house of 1912 for Gazzolo and Ricksen (John Eberson or J. E. O. Pridmore: the sources differ), sold in 1924 and renamed the Vic, the German Theater with operettas from about 1927 until the Depression closed it, and in 1950 an Essaness neighbourhood movie house again (from 1934 to 1952 by one account, which the theatre's board to the 'L' of 1939 bears out; others have the Plasterers' Institute in it from 1932, or from 1945, into the late 1940s). On Sheffield Avenue its front of cream terra cotta 'of French renaissance design': a rusticated ground storey with five round-headed doorways under the canopy of 1912 with its ornamental crest, the name and a board standing on it; over it red brick between a giant order of paired pilasters, a window under a hood in each of the five bays with a term over it, quoined end pavilions, the entablature and an attic with its row of small windows. Behind, red-brown brick: the auditorium, and the stage house against the 'L' 'got up in imitation of an ancient German castle', battlemented between four corner towers; on its east face, close beside the Belmont platforms, the stone frame of the board that spoke to the trains, THE VIC THEATRE on its frieze, a corbelled false oriel either side; an old painted sign on its north face ('Photoplays', 'Organ'); the gravity tank's iron house on its roof.",
   "tiers": [
    {
     "from_m": 0,
-    "to_m": 17,
-    "ew_m": 27,
-    "ns_m": 27,
-    "offset_east_m": 6,
-    "offset_south_m": 0,
+    "to_m": 16.6,
+    "ew_m": 34.5,
+    "ns_m": 27.4,
+    "offset_east_m": -2.35,
+    "offset_south_m": 0.0,
     "shape": "box",
-    "note": "auditorium and front [estimated]"
+    "note": "the front block, the auditorium and the stage house: OpenStreetMap way 210326354's outline but its east 4.2 m along the 'L' (left out so that the record is not moved off the tracks; the model stands the back wall where the outline has it) [heights estimated]"
    },
    {
-    "from_m": 0,
-    "to_m": 23,
-    "ew_m": 12,
-    "ns_m": 27,
-    "offset_east_m": -13.5,
-    "offset_south_m": 0,
+    "from_m": 16.6,
+    "to_m": 22.3,
+    "ew_m": 10.6,
+    "ns_m": 26.6,
+    "offset_east_m": 13.85,
+    "offset_south_m": 0.0,
     "shape": "box",
-    "note": "stage house [estimated]"
+    "note": "the stage house over the auditorium's roof, to its merlons; its corner towers to 24.05 m [estimated]"
+   },
+   {
+    "from_m": 20.5,
+    "to_m": 25.3,
+    "ew_m": 4.2,
+    "ns_m": 4.2,
+    "offset_east_m": 14.5,
+    "offset_south_m": 8.2,
+    "shape": "box",
+    "note": "the iron house of the 12,000-gallon gravity tank on the stage's roof (the Sanborn map) [size estimated; still there in 1950 assumed]"
    }
   ],
   "colours": {
    "walls": [
-    0.6,
-    0.42,
-    0.3
+    0.44,
+    0.29,
+    0.23
    ],
    "crown": [
-    0.9,
-    0.88,
-    0.82
+    0.86,
+    0.82,
+    0.71
    ],
-   "note": "Brown-red common brick; front cream terra cotta."
+   "note": "Cream terra cotta on the front with red brick between its pilasters and on its pavilions (the photographs of 1922 and since); red-brown common brick on the sides and the stage house; the board's frame and frieze grey stone, the false oriels dark terra cotta. Shades [estimated], darkened a little for the city's smoke."
   },
-  "lit_at_night": "Marquee lit.",
-  "distance_from_track_m": 45,
+  "lit_at_night": "The canopy's bulbs and THE VIC in bulbs over its lit programme board, the lobby glowing through the doors' glass and fanlights, the poster cases; the board to the 'L' under its three gooseneck lamps; the offices one by one.",
+  "distance_from_track_m": 47,
   "side": "west",
   "route_chainage_m": 9885,
   "sources": [
-   "https://www.openstreetmap.org/way/210326354",
-   "https://www.cinematreasures.org/"
+   "https://cinematreasures.org/theaters/341",
+   "https://cinematreasures.org/theaters/341/comments (the Tribune's account of the opening, 1912; the theatre's history; the 'L'-side board)",
+   "https://chicagology.com/skyscrapers/skyscrapers216/ (the theatre's history: its owners in 1912, Frank A. P. Gazzolo and Robert E. Ricksen; the sale of 1924 to Mrs. Charles E. Kohl, who renamed it the Vic; closed in 1932, the Plasterers' Institute its tenant into the late 1940s)",
+   "https://cinematreasures.org/theaters/341/photos/229720 (the Sanborn map, Volume 9 sheet 65)",
+   "https://cinematreasures.org/theaters/341/photos/63345 (a drawing of the front, NEW VICTORIA THEATRE)",
+   "https://cinematreasures.org/theaters/341/photos/101865 (1922, Sheffield Avenue from the south)",
+   "https://cinematreasures.org/theaters/341/photos/136400 (1939, the east elevation from the Belmont platform)",
+   "https://cinematreasures.org/theaters/341/photos/261158 (1957, from the platform)",
+   "https://cinematreasures.org/theaters/341/photos/480637 (the board's frame, THE VIC THEATRE, about 1960)",
+   "https://cinematreasures.org/theaters/341/photos/102912 (1968, from the 'L')",
+   "https://cinematreasures.org/theaters/341/photos/328240 (1978, from the 'L')",
+   "https://cinematreasures.org/theaters/341/photos/29021 (the front with the old marquee, THSA collection)",
+   "https://cinematreasures.org/theaters/341/photos/40254 (the front, 2012)",
+   "https://cinematreasures.org/theaters/341/photos/2106 (the stage house from the platform, 2005)",
+   "https://cinematreasures.org/theaters/341/photos/411195 (the platform and the stage house, 2003)",
+   "https://cinematreasures.org/theaters/341/photos/411493 (the painted sign on the north face, 2023)",
+   "https://www.chicago-l.org/stations/belmont.html",
+   "https://www.openstreetmap.org/way/210326354"
   ],
-  "confidence": 2,
+  "confidence": 3,
   "height_ft_cited_m": null,
-  "notes": ""
+  "notes": "The marquee and signs of 1950 are not photographed: the canopy of 1912 (in a photograph of the 1970s still with its crest) is kept, with the name and board on it as in 1922 (VICTORIA then; THE VIC and the board's words ASSUMED); no vertical sign is known. The board to the 'L' carries the theatre's own words of 1939 (a car dealer's by 1957) [ASSUMED for 1950]. Whether it showed films in June 1950 is not settled: Cinema Treasures has it an Essaness house as the Vic from 1934 to 1952, Chicagology has it closed from 1932 with the Plasterers' Institute in it into the late 1940s; the board to the 'L' advertised the theatre in 1939. The model shows it open [ASSUMED].",
+  "model": {
+   "kind": "vic_theatre",
+   "plan_m": [
+    38.2,
+    26.6
+   ],
+   "grid_deg": 1.3,
+   "note": "src/belmont.cpp: the Sanborn map, the Tribune's account of 1912, photographs of 1922, 1939, 1957, about 1960, 1968, 1978 and since (Cinema Treasures), the 1938-39 air photograph, OpenStreetMap's outline"
+  }
  },
  {
   "rank": 14,

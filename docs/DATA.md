@@ -4857,3 +4857,135 @@ block of rooms) and its lit top; no pinnacles, tracery or ornament.
   walls, with their windows (`src/edgewater_nash.cpp`).
 - The south-east block's north wall, east of the two-storey range along 26th Avenue (where the assembly building no
   longer stands against it), is drawn as well.
+
+## The Vic Theatre and the Belmont-Sheffield Trust and Savings Bank Building (not yet published)
+
+Two buildings at the North Side 'L''s Belmont station, until now stacks of boxes, are modelled as they stood in June 1950 by
+`src/belmont.cpp` (`MODEL_VIC_THEATRE` and `MODEL_BELMONT_SHEFFIELD`; the kinds `vic_theatre` and `belmont_sheffield` in
+`tools/build_skyline.py`), each drawn whole within the near skyline's 4.5 km and as its masses beyond (triangles close and
+far: the Vic 15,083 and 1,022, the bank 15,709 and 1,350). Far off they are their walls with the windows as panes on them,
+the cornices and bands, the Vic's towers, battlements, canopy and tank house, the bank's arch and the hotel's sign; close to,
+every window in its reveal, the terra cotta and the stonework, the doors, the shops, the signs and the lamps. Both records in
+`data/prominent.json` now stand at their OpenStreetMap outlines' centres with `"model"` blocks (the street grid 1.3 degrees
+off the frame's axes), their ground tiers covering the outlines. The Vic's back is against the 'L' beside the Belmont
+platforms; the bank stands across Sheffield Avenue to the north-west, its upper storeys over the shops at the corner from the
+trains.
+
+- **The Victoria Theatre** (1912), 3145 N. Sheffield Avenue, between Sheffield Avenue and the 'L': a vaudeville house built
+  for Frank A. P. Gazzolo and Robert E. Ricksen (John Eberson or J. E. O. Pridmore the architect: the sources differ); sold
+  in 1924 to Mrs. Charles E. Kohl, who renamed it the Vic; the German Theater, with operettas, from about 1927. Sources:
+  Cinema Treasures, theatre 341, and its comments: the Tribune's account of the opening, 1912 ("The front is of French
+  renaissance design and the back, which immediately abuts the 'L' station, is got up in imitation of an ancient German
+  castle. The building is 97x127 and is about five stories high"; "The lobby is two stories high ... It has a depth of twenty
+  feet"; "two box offices and the theater is connected with the 'L' station by a lighted tunnel"); its photographs: the
+  Sanborn map, Volume 9 sheet 65 (VICTORIA THEATRE, 1,414 seats, fireproof, brick and steel, tile roof, the stage across the
+  back, "12,000 GAL. GRAV. TANK IN IRON HO. ON ROOF", a vent 15 ft square on the roof); a drawing of the front (NEW VICTORIA
+  THEATRE); 1922, Sheffield Avenue from the south (the canopy with VICTORIA standing on it); 1939 and 1957 from the Belmont
+  platform (the east face and the board to the trains); about 1960 (the board's frame, THE VIC THEATRE on its frieze); 1968
+  and 1978 from the 'L'; the front with the old canopy and its crest, the attic's windows not yet filled in (THSA collection,
+  about the 1970s); 2003, 2005, 2012 and 2023 (the painted sign on the north face). Chicagology's page on the theatre (its
+  owners of 1912, the sale of 1924, the Plasterers' Institute); chicago-l.org's Belmont station page; the 1938-39 air
+  photograph for the roofs; OpenStreetMap way 210326354 for the plan (38.2 by 26.6 m).
+  - *The plan:* the front block on Sheffield Avenue (three storeys, the lobby two storeys high and 20 ft deep), the
+    auditorium, and the stage house across the whole width at the back, 10.6 m deep (the Sanborn map); the alley along the
+    south side, a passage 2.5 m wide on the north to the shops at the corner of Belmont Avenue.
+  - *The front,* cream terra cotta: a granite plinth; a rusticated ground storey with five round-headed doorways (oak doors
+    with glazed panels under fanlights, voussoirs and a keystone round each head) and a poster case at either end ("the Box
+    Office window was just a poster case", a comment on the THSA photograph); over it red brick between a giant order of
+    pilasters, paired between the five bays, a window under a hood on consoles in each bay with a term (a head on a narrow
+    shaft) over it; quoined end pavilions, each with a window and a roundel; the entablature, panels and garlands on its
+    frieze, the cornice on dentils and modillions; the attic in red brick with its row of small windows (filled in since), a
+    cream band and the coping.
+  - *The canopy* of 1912 (the drawing; still there in the 1970s with its crest): a flat roof 3 m out on four tie rods from
+    the front, a crest of scrolled lozenges along its face, globe lamps on posts, bulbs round its edge and in rows under its
+    coffered soffit. Standing on it, where VICTORIA stood in 1922, THE VIC in bulbs on a dark red panel over a board with the
+    programme (TWO FEATURES, MATINEE DAILY).
+  - *The sides:* the front's terra cotta turning the corners; common brick with piers along the auditorium, two exits under
+    iron hoods and the balcony's exit to a fire escape on each side, the front block's windows in two rows; the stage house's
+    sides, the loading door on the alley; on the north face, over the shops at the corner, the old painted sign (PHOTO PLAYS,
+    ORGAN), faded.
+  - *The back,* "got up in imitation of an ancient German castle": the stage house's east face between square corner towers
+    that rise past its battlements (arrow slits, a corbelled course, merlons at their corners); a string course on a corbel
+    table, the parapet and merlons; on the face the board to the trains in a stone frame, THE VIC THEATRE in raised letters
+    on its frieze (as about 1960), with the theatre's words of 1939 (PERFECT SOUND, COMFORTABLE SEATS, TWO FEATURES ON EVERY
+    PROGRAM, MATINEE DAILY) and three lamps on goosenecks under it; a corbelled false oriel either side of the frame,
+    octagonal, with rings and a spirelet; piers on the blank half, a small recessed panel (1957).
+  - *The roofs:* the front block's of tar; the auditorium's light grey (the air photograph), with two ventilators; the stage
+    house's inside the battlements, its smoke vent, a vent stack and the boiler's stack; the gravity tank's iron house with a
+    pyramid roof at the stage's south-east corner (the Sanborn map).
+  - *After dark* the canopy's bulbs and globes, THE VIC and the board light at dusk, the lobby glows through the doors' glass
+    and fanlights and the poster cases light; the board to the 'L' lights under its lamps; the offices' windows light one by
+    one.
+  - ESTIMATED: the heights, the front's from its photographs scaled by its width (the ground storey's cornice 6.15 m, the
+    capitals 13.5 m, the main cornice 14.85 m, the attic's coping 16.6 m; the auditorium's walls the same; the stage house's
+    string course 20.4 m, its merlons 22.3 m, the towers 23.2 m and their merlons 24.05 m; the tank house 24.5 m, its roof's
+    point 25.3 m); the front's rhythm (the pavilions 2.6 m, the bays 4.35 m and the doorways 4.9 m apart, the doorways 2.2 m
+    wide); the canopy (20.8 m long, 3 m out, its soffit 4.65 m and its top 5.2 m; the board 5.2 m wide to 6.45 m, the name's
+    panel 4 m wide to 7.55 m); the board to the 'L' (8 by 4.2 m, its frame 10.1 to 16.3 m) and the oriels (9.2 to 19.1 m);
+    the openings in the side walls; the tank house's size. ASSUMED: the canopy, its crest and lamps still there in 1950, with
+    THE VIC and the board on it (VICTORIA in 1922; no photograph of the front between 1922 and the 1970s was found) and their
+    words; no vertical sign (the drawing shows one, no photograph does); the board to the 'L' with its words of 1939 ("SPRING
+    CUSHION" left out; a car dealer's board by 1957); the painted sign on the north face; the tank house still on the roof;
+    the roofs' ventilators, vent stack and boiler's stack. The tunnel to the station is not modelled.
+  - Not settled: whether the Vic showed films in June 1950. A Cinema Treasures commenter has it reopened for Essaness as the
+    Vic from 1934 to 1952; Chicagology has it closed in 1932 and the Plasterers' Institute its tenant into the late 1940s
+    (another account dates the Institute from 1945); the board to the 'L' advertised the theatre in 1939. The model shows it
+    open, lit after dark.
+- **The Belmont-Sheffield Trust and Savings Bank Building** (1928, John A. Nyden), 1001 W. Belmont Avenue at the south-west
+  corner of Sheffield Avenue, 104 m west of the track. Sources: the National Register nomination of 1983 (archive.org,
+  NationalRegisterNominationsForChicago): 125 ft on Belmont and 100 ft on Sheffield, six storeys, concrete, limestone on the
+  first four storeys and buff brick on the top two, a shallow cornice over the third, Medusa medallions on the fourth
+  storey's piers "separating the five window bays on Sheffield and end bays on Belmont", geometric mouldings and a deeper
+  cornice over the fourth, limestone spandrels on the top two, "a brick parapet capped by acanthus ornament"; the Belmont
+  front symmetrical in five bays projecting toward the middle, which projects upward as well; the arched entrance,
+  "reminiscent of the Renaissance work of Alberti", three storeys high on strong Ionic columns, the doorway within painted
+  blue-green and a bronze lantern hanging in the shallow vault; the hotel's and offices' entrance on Sheffield "also
+  ornamented with Classical detailing"; U-shaped above the second storey round a light court of about 1,500 sq ft in the
+  centre rear, the banking room's skylight. Wikipedia (the bank open from 1929 until 1932-33; the Montfield Hotel in the
+  upper floors; the rationing board in the war; the Lake View Citizens' Council in the 1950s); Wikimedia Commons photographs
+  of the 2010s (the fronts, the arch and its carved name); Cinema Treasures' photograph of 2005 from the 'L'; the 1938-39 air
+  photograph; OpenStreetMap way 210326384 for the plan (37.9 by 29.8 m).
+  - *The plan:* Belmont Avenue on the north, Sheffield Avenue on the east, the alley on the west (its wall stepping in 2 m
+    along its south part, as the outline has it), the lot to the south. Two storeys over the whole lot; above them a U round
+    the light court, its floor the banking room's roof with a glazed hip skylight.
+  - *The Belmont front:* five bays stepping forward toward the middle (the side bays 0.15 m, the pavilion 0.40 m): in the end
+    and side bays a triple window to each storey over a shop; in the pavilion the arch, and over it a triple window between
+    single windows; the two cornices, the medallions on the end bays' piers, the spandrels, a frieze of panels, the parapet
+    and its acanthus, the pavilion's parapet raised over it with a panel. The windows' places were measured off a photograph
+    of 2017.
+  - *The arch:* round-headed, on Ionic columns on pedestals with an impost over each capital; the archivolt's mouldings, a
+    scrolled keystone, a medallion in each spandrel; within, the shallow barrel vault, the blue-green screen with its doors,
+    the carved panel BELMONT-SHEFFIELD TRUST AND SAVINGS BANK over them (as it is today), the glazing up into the head, the
+    bronze lantern on its chain.
+  - *The Sheffield front:* five bays of triple windows between piers with the medallions at the fourth storey; shops under
+    four of them (two with canvas awnings) and under the south one the hotel's doorway, a limestone surround with a cornice,
+    HOTEL MONTFIELD over it. The shops on both fronts: plate glass in bronze over granite bulkheads, the doors set back,
+    prism-glass transoms, sign panels on the band over them.
+  - *The alley, the back and the court:* common brick with the hotel's windows on stone sills; the limestone and the cornices
+    turning the corners a metre; the banking room's low back under the court. *The roofs:* tar over the U, the elevators'
+    penthouse, the boiler's chimney in the court's corner.
+  - *After dark* the shops and their signs light at dusk (about a third of them stay dark), the lantern in the arch and the
+    lobby through the doors' glass, HOTEL MONTFIELD over the hotel's door; the hotel's rooms light one by one, the offices of
+    the second and third storeys stay mostly dark.
+  - ESTIMATED from the photographs: the heights (the shops to 4.2 m under their sign band to 5.0 m, the shallow cornice 11.6
+    to 12.0 m, the deeper one 15.1 to 15.6 m, the frieze 21.5 to 22.6 m, the parapet 24.1 m, the pavilion's 25.6 m, the
+    penthouse 26.4 m); the bays' projections; the windows' sizes; the arch (4.9 m wide, its springing 7.35 m, its crown 9.8
+    m); the court (11.6 by 12.5 m); the skylight's size. ASSUMED: the elevators' penthouse and the chimney; the shops'
+    fronts, signs and awnings (no photograph of 1950 was found); the hotel's sign (none of 1950 is known); no clock (none is
+    known); the windows of the alley, the back and the court. Not known: what the banking room held in June 1950; it is drawn
+    as an entrance with its lantern lit.
+- **The records and the scene.** The Vic's record moves to its outline's centre (41.9395213, -87.6537443; it was 41.93952,
+  -87.65375) and the bank's to its (41.9396795, -87.6544515; it was 41.93968, -87.65445; its year now 1928, the building's,
+  for 1929, the bank's opening). The Vic's lowest tier leaves out the outline's east 4.2 m along the 'L', so that
+  `tools/build_skyline.py` no longer moves the record (it moved it 4 m clear of the tracks); the model stands the back wall
+  where the outline has it, 3.35 m from the centre of the 'L''s west track and 0.95 m clear of the structure's girders; the
+  towers stand 0.25 m out from it (0.7 m clear), and the oriels and the board's lamps at most 0.85 m, from 9.2 m over the
+  street (3 m over the rails) up, 1.1 m clear of a train's side. The name boards move with the records (the bank's to 26.4 m,
+  the Vic's to 25.3 m; 61 m apart, so both still show). The scene needs nothing new: by `tools/build_scene.py`'s rules the
+  old tiers and the new clear the same, OpenStreetMap ways 210326354 (the Vic) and 210326384 (the bank) and the block from
+  the photographs inside the Vic's outline (a garage in `data/reconstructed_survey.json`), and nothing comes back. The lot
+  south of the bank (3128-3140 N. Sheffield Avenue; today's building there, OpenStreetMap way 210326243, was built in 2009,
+  the assessor's year) stays empty; what stood there in 1950 was not looked into.
+- Seen from 4.5 to about 7 km off, the bank's masses are hidden under the distant ground, which `src/world.cpp` draws in the
+  near layer over the far one and leaves out only along the track's own strip (55 m either side); the Vic, inside the strip,
+  shows. Beyond that both show.
