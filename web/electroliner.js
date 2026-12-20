@@ -754,7 +754,13 @@ const VQ = '?v=' + (new URL(document.currentScript.src).searchParams.get('v') ||
   const keymap = () => (run && run.cam ? CAMKEYS : KEYS);
   addEventListener('blur', () => { if (run && run.cam) for (let k = 12; k <= 18; k++) wasm.el_key(k, 0); });      // (a key let go in another window)
   const sound = window.ElSound;
-  if (sound) { addEventListener('keydown', () => sound.start()); addEventListener('pointerdown', () => sound.start()); }      // a browser lets sound begin only on a key or a click
+  // A browser lets sound begin only on the user's own act: a key, a click, a finger lifted from the screen (on a touch
+  // screen a finger coming down does not count, so the sound is started on its lifting too: before, a phone had none).
+  // An iPhone's silent switch mutes a page's sound unless it asks to play as media does.
+  if (sound) {
+    for (const ev of ['keydown', 'pointerdown', 'pointerup', 'touchend', 'click']) addEventListener(ev, () => sound.start());
+    try { if (navigator.audioSession) navigator.audioSession.type = 'playback'; } catch (e) {}
+  }
   addEventListener('keydown', (e) => {
     if (dlg.open) { if (!e.repeat && (e.code === 'Escape' || (e.code === 'KeyO' && dlg.open === 'settings') || (e.code === 'KeyI' && dlg.open === 'about'))) showDlg(null); return; }
     if (e.code === 'KeyO' && !e.repeat) { showDlg('settings'); return; }

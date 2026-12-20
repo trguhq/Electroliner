@@ -5700,3 +5700,10 @@ Sources:
   as Date and Time are, the timetable's list shorter (a tap opens it whole) and the route's description left to the map's
   foot: on a large iPhone the route, the timetable, the stations, the date and the time all show above the Start button.
   Tablets and desktops are as they were. `web/index.html` (body.phone), `web/electroliner.js` (layout).
+
+## Sound on phones (not yet published)
+
+- A browser lets a page's sound begin only on the user's own act. The page began it on a key or on a pointer coming down,
+  and on a touch screen a finger coming down is not such an act (its lifting is), so a phone or tablet never had sound. It
+  is begun on a finger's lifting and on a click too now, and an iPhone is asked to play it as media plays (its silent
+  switch would otherwise mute it). `web/electroliner.js`.
