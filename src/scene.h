@@ -5,6 +5,14 @@
 
 enum { ROAD_BRIDGE = 1, ROAD_TUNNEL = 2, ROAD_WITH_TRACK = 4 };     // 4: the street the track lies in (Milwaukee): not drawn as a road, kept for its traffic
 enum { ROAD_WATER = 4, ROAD_PATH = 5, ROAD_TRACK = 6 };       // 6: a cinder running track;       // 5: a gravel drive or walk in a cemetery or a park;       // kind 0 primary .. 3 residential; 4 is a watercourse, drawn the same way
+// Grounds traced from period photographs (data/loyola_grounds_1950.json, tools/build_scene.py; src/world.cpp grounds_feature):
+// 7 a concrete walk, 8 an asphalt drive (width: their width); 9 paving, its points taken three at a time as triangles cut to
+// the wide grid's own, width the lift above the ground in cm, flags the surface (0 concrete, 1 a tennis court, 2 white line
+// paint, 3 a beach's sand, on the ground as the tiles draw it); 10 bleachers: their front line (two points), width their
+// depth, flags their rows; 11 a floodlight pole: its foot and the point it is turned to, width its height; 12 a fence along
+// the points, width its height, flags 1 a wire fence, 2 a tennis net; 13 a seawall along the points, the lake on the side
+// cross(up, the way they run). None of them carries traffic.
+enum { ROAD_WALK = 7, ROAD_DRIVE = 8, ROAD_PAVED = 9, ROAD_BLEACHERS = 10, ROAD_POLE = 11, ROAD_FENCE = 12, ROAD_SEAWALL = 13 };
 struct SceneRoad { int first, n; float width; unsigned char kind, flags; };
 enum { B_HOUSE, B_FLAT, B_APARTMENT, B_STORE, B_INDUSTRIAL, B_GARAGE, B_CIVIC };
 enum { M_MASONRY, M_FRAME, M_STUCCO };
@@ -42,7 +50,7 @@ struct SceneSub { float x, z, ux, uz; int sec, side, flags; const char* name; };
 // rectangle that best fits it centred at x, z, its long side along ux, uz, hl by hw half lengths (0.2.44)
 struct SceneYard { float x, z, ux, uz, hl, hw; int sec, flags, first, n; };
 // open land with its own look: a cemetery (kind 0) or a park (1), as a polygon of n points (x, z) from first, and its bounds
-struct SceneArea { int first, n, kind; float x0, z0, x1, z1; };     // (kind 2: a pond, 3 a schoolyard, 4 a playing field)
+struct SceneArea { int first, n, kind; float x0, z0, x1, z1; };     // (kind 2: a pond, 3 a schoolyard, 4 a playing field; where they overlap the first in the list holds)
 // a grave marker: 0 a headstone, 1 an obelisk, 2 a pillar, 3 a small mausoleum; h in twentieths of a metre, rot in 256ths of a turn
 struct SceneStone { float x, z; unsigned char type, h, rot; };
 // a triangle of a water body's flat surface (or of the apron outside its outline); area: its SceneArea

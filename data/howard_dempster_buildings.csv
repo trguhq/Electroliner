@@ -453,6 +453,20 @@ osm_way,lat,lon,year_built,assessor_class,type,levels,area_m2,confidence,status,
 -200008,42.705038,-87.810031,1933,,garage,1,20,2,"kept: on the 1933 fire-insurance map of Racine (Sanborn), gone or unmapped today",period-map+outline-air-photo
 -200004,42.705073,-87.810669,1933,,garage,1,32,2,"kept: on the 1933 fire-insurance map of Racine (Sanborn), gone or unmapped today",period-map+outline-air-photo
 -200000,42.699183,-87.810994,1933,,house,1,51,2,"kept: on the 1933 fire-insurance map of Racine (Sanborn), gone or unmapped today",period-map+outline-air-photo
+-97013,42.001250,-87.658700,,,apartment,3,335,1,"stand-in: one of a row of eight flat roofs along Loyola Avenue on the photograph, where Mertz Hall (1968) and the Alfie Norville Practice Facility stand today; outline traced; kind and storeys ESTIMATED from the dated buildings nearest",air-photo+outline-air-photo+invented
+-97012,42.001259,-87.658893,,,apartment,3,307,1,"stand-in: one of a row of eight flat roofs along Loyola Avenue on the photograph, where Mertz Hall (1968) and the Alfie Norville Practice Facility stand today; outline traced; kind and storeys ESTIMATED from the dated buildings nearest",air-photo+outline-air-photo+invented
+-97011,42.001263,-87.659110,,,apartment,3,367,1,"stand-in: one of a row of eight flat roofs along Loyola Avenue on the photograph, where Mertz Hall (1968) and the Alfie Norville Practice Facility stand today; outline traced; kind and storeys ESTIMATED from the dated buildings nearest",air-photo+outline-air-photo+invented
+-97010,42.001270,-87.659291,,,flat,2,171,1,"stand-in: one of a row of eight flat roofs along Loyola Avenue on the photograph, where Mertz Hall (1968) and the Alfie Norville Practice Facility stand today; outline traced; kind and storeys ESTIMATED from the dated buildings nearest",air-photo+outline-air-photo+invented
+-97009,42.001266,-87.659427,,,flat,2,199,1,"stand-in: one of a row of eight flat roofs along Loyola Avenue on the photograph, where Mertz Hall (1968) and the Alfie Norville Practice Facility stand today; outline traced; kind and storeys ESTIMATED from the dated buildings nearest",air-photo+outline-air-photo+invented
+-97008,42.001259,-87.659545,,,flat,2,183,1,"stand-in: one of a row of eight flat roofs along Loyola Avenue on the photograph, where Mertz Hall (1968) and the Alfie Norville Practice Facility stand today; outline traced; kind and storeys ESTIMATED from the dated buildings nearest",air-photo+outline-air-photo+invented
+-97007,42.001259,-87.659666,,,flat,2,175,1,"stand-in: one of a row of eight flat roofs along Loyola Avenue on the photograph, where Mertz Hall (1968) and the Alfie Norville Practice Facility stand today; outline traced; kind and storeys ESTIMATED from the dated buildings nearest",air-photo+outline-air-photo+invented
+-97006,42.001259,-87.659813,,,flat,2,241,1,"stand-in: one of a row of eight flat roofs along Loyola Avenue on the photograph, where Mertz Hall (1968) and the Alfie Norville Practice Facility stand today; outline traced; kind and storeys ESTIMATED from the dated buildings nearest",air-photo+outline-air-photo+invented
+-97005,41.997671,-87.656665,,,house,2,197,1,stand-in: a roof on the photograph where BVM Hall (begun 1957) stands today,air-photo+outline-air-photo+invented
+-97004,41.997966,-87.656671,,,house,2,218,1,stand-in: a roof on the photograph where BVM Hall (begun 1957) stands today,air-photo+outline-air-photo+invented
+-97003,41.999094,-87.655494,,,house,2,179,2,"kept: Piper Hall's carriage house, outline traced from the 1938 air photograph (data/loyola_grounds_1950.json)",air-photo+written+outline-air-photo+photographs
+-97002,41.998954,-87.656128,,,house,2,80,2,"kept: Philomena Hall's coach house, outline traced from the 1938 air photograph (data/loyola_grounds_1950.json)",air-photo+written+outline-air-photo+photographs
+-97001,41.998629,-87.656020,,,house,2,168,3,"kept: Philomena Hall, outline traced from the 1938 air photograph (data/loyola_grounds_1950.json)",air-photo+written+outline-air-photo+photographs
+-97000,41.998621,-87.657368,,,apartment,5,3489,3,"kept: the Northland Apartments, outline traced from the 1938 air photograph (data/loyola_grounds_1950.json)",air-photo+written+outline-air-photo+photographs
 -95008,41.904536,-87.652308,,,industrial,6,6955,2,"stand-in: large loft east of the yards, outline traced from the 1938 air photograph",air-photo+outline-air-photo
 -95007,41.905530,-87.655981,,,industrial,1,5520,2,"stand-in: sheds east of it, outline traced from the 1938 air photograph",air-photo+outline-air-photo
 -95005,41.905212,-87.657223,,,industrial,2,13254,2,"stand-in: plant with saw-tooth roofs on the canal, outline traced from the 1938 air photograph",air-photo+outline-air-photo
@@ -7258,14 +7272,14 @@ osm_way,lat,lon,year_built,assessor_class,type,levels,area_m2,confidence,status,
 -23168,42.009090,-87.660619,,,house,2,105,1,"stand-in: roofed ground on the 1938 air photograph, nothing of 1950 standing",air-photo+invented
 -23167,42.009324,-87.661091,,,house,2,98,1,"stand-in: roofed ground on the 1938 air photograph, nothing of 1950 standing",air-photo+invented
 -23166,42.009322,-87.660876,,,apartment,3,152,1,"stand-in: roofed ground on the 1938 air photograph, nothing of 1950 standing",air-photo+invented
--23164,41.998883,-87.657151,,,house,2,108,1,"stand-in: roofed ground on the 1938 air photograph, nothing of 1950 standing",air-photo+invented
--23163,41.998882,-87.657252,,,house,1,69,1,"stand-in: roofed ground on the 1938 air photograph, nothing of 1950 standing",air-photo+invented
--23162,41.998881,-87.657353,,,house,2,108,1,"stand-in: roofed ground on the 1938 air photograph, nothing of 1950 standing",air-photo+invented
--23161,41.998880,-87.657454,,,house,1,69,1,"stand-in: roofed ground on the 1938 air photograph, nothing of 1950 standing",air-photo+invented
--23160,41.998880,-87.657555,,,house,2,108,1,"stand-in: roofed ground on the 1938 air photograph, nothing of 1950 standing",air-photo+invented
--23159,41.998962,-87.658000,,,garage,1,41,1,"stand-in: roofed ground on the 1938 air photograph, nothing of 1950 standing",air-photo+invented
--23158,41.999102,-87.655688,,,house,1,72,1,"stand-in: roofed ground on the 1938 air photograph, nothing of 1950 standing",air-photo+invented
--23157,41.999080,-87.655601,,,house,1,72,1,"stand-in: roofed ground on the 1938 air photograph, nothing of 1950 standing",air-photo+invented
+-23164,41.998883,-87.657151,,,house,2,108,0,"dropped: stand-ins on the Northland Apartments, which stand there traced whole (the grounds of 1950, data/loyola_grounds_1950.json)",
+-23163,41.998882,-87.657252,,,house,1,69,0,"dropped: stand-ins on the Northland Apartments, which stand there traced whole (the grounds of 1950, data/loyola_grounds_1950.json)",
+-23162,41.998881,-87.657353,,,house,2,108,0,"dropped: stand-ins on the Northland Apartments, which stand there traced whole (the grounds of 1950, data/loyola_grounds_1950.json)",
+-23161,41.998880,-87.657454,,,house,1,69,0,"dropped: stand-ins on the Northland Apartments, which stand there traced whole (the grounds of 1950, data/loyola_grounds_1950.json)",
+-23160,41.998880,-87.657555,,,house,2,108,0,"dropped: stand-ins on the Northland Apartments, which stand there traced whole (the grounds of 1950, data/loyola_grounds_1950.json)",
+-23159,41.998962,-87.658000,,,garage,1,41,0,"dropped: a stand-in garage on the junction of the walks at the south end of the athletic field (the grounds of 1950, data/loyola_grounds_1950.json)",
+-23158,41.999102,-87.655688,,,house,1,72,0,"dropped: stand-ins north of Piper Hall: its carriage house stands there traced (the grounds of 1950, data/loyola_grounds_1950.json)",
+-23157,41.999080,-87.655601,,,house,1,72,0,"dropped: stand-ins north of Piper Hall: its carriage house stands there traced (the grounds of 1950, data/loyola_grounds_1950.json)",
 -23147,42.000929,-87.660492,,,garage,1,49,1,"stand-in: roofed ground on the 1938 air photograph, nothing of 1950 standing",air-photo+invented
 -23146,42.000885,-87.660372,,,garage,1,42,1,"stand-in: roofed ground on the 1938 air photograph, nothing of 1950 standing",air-photo+invented
 -23145,42.001098,-87.657172,,,house,2,121,1,"stand-in: roofed ground on the 1938 air photograph, nothing of 1950 standing",air-photo+invented
@@ -7276,7 +7290,7 @@ osm_way,lat,lon,year_built,assessor_class,type,levels,area_m2,confidence,status,
 -23140,42.001294,-87.657977,,,garage,1,41,1,"stand-in: roofed ground on the 1938 air photograph, nothing of 1950 standing",air-photo+invented
 -23139,42.001260,-87.658180,,,house,2,121,1,"stand-in: roofed ground on the 1938 air photograph, nothing of 1950 standing",air-photo+invented
 -23138,42.001258,-87.658323,,,house,2,120,1,"stand-in: roofed ground on the 1938 air photograph, nothing of 1950 standing",air-photo+invented
--23137,42.001446,-87.659869,,,house,1,66,1,"stand-in: roofed ground on the 1938 air photograph, nothing of 1950 standing",air-photo+invented
+-23137,42.001446,-87.659869,,,house,1,66,0,"dropped: stand-ins on open ground by Loyola Avenue: a front yard under trees, and the strip the walk from Loyola Avenue runs down (the grounds of 1950, data/loyola_grounds_1950.json)",
 -23136,42.001152,-87.660066,,,house,2,157,1,"stand-in: roofed ground on the 1938 air photograph, nothing of 1950 standing",air-photo+invented
 -23135,42.001150,-87.660246,,,house,2,157,1,"stand-in: roofed ground on the 1938 air photograph, nothing of 1950 standing",air-photo+invented
 -23134,42.001685,-87.660044,,,house,2,101,1,"stand-in: roofed ground on the 1938 air photograph, nothing of 1950 standing",air-photo+invented
@@ -7375,16 +7389,16 @@ osm_way,lat,lon,year_built,assessor_class,type,levels,area_m2,confidence,status,
 -23041,41.998318,-87.660000,,,garage,1,33,1,"stand-in: roofed ground on the 1938 air photograph, nothing of 1950 standing",air-photo+invented
 -23040,41.998320,-87.659899,,,garage,1,43,1,"stand-in: roofed ground on the 1938 air photograph, nothing of 1950 standing",air-photo+invented
 -23039,41.998322,-87.659799,,,garage,1,33,1,"stand-in: roofed ground on the 1938 air photograph, nothing of 1950 standing",air-photo+invented
--23035,41.998348,-87.657365,,,apartment,3,159,1,"stand-in: roofed ground on the 1938 air photograph, nothing of 1950 standing",air-photo+invented
--23032,41.998632,-87.656136,,,house,1,68,1,"stand-in: roofed ground on the 1938 air photograph, nothing of 1950 standing",air-photo+invented
--23031,41.998618,-87.656041,,,flat,3,144,1,"stand-in: roofed ground on the 1938 air photograph, nothing of 1950 standing",air-photo+invented
--23030,41.998604,-87.655946,,,house,2,91,1,"stand-in: roofed ground on the 1938 air photograph, nothing of 1950 standing",air-photo+invented
--23029,41.998590,-87.655851,,,house,1,68,1,"stand-in: roofed ground on the 1938 air photograph, nothing of 1950 standing",air-photo+invented
--23028,41.998514,-87.657137,,,garage,1,51,1,"stand-in: roofed ground on the 1938 air photograph, nothing of 1950 standing",air-photo+invented
--23027,41.998577,-87.657138,,,garage,1,51,1,"stand-in: roofed ground on the 1938 air photograph, nothing of 1950 standing",air-photo+invented
--23026,41.998641,-87.657139,,,house,2,98,1,"stand-in: roofed ground on the 1938 air photograph, nothing of 1950 standing",air-photo+invented
--23025,41.998705,-87.657140,,,house,1,66,1,"stand-in: roofed ground on the 1938 air photograph, nothing of 1950 standing",air-photo+invented
--23024,41.998770,-87.657141,,,house,2,98,1,"stand-in: roofed ground on the 1938 air photograph, nothing of 1950 standing",air-photo+invented
+-23035,41.998348,-87.657365,,,apartment,3,159,0,"dropped: stand-ins on the Northland Apartments, which stand there traced whole (the grounds of 1950, data/loyola_grounds_1950.json)",
+-23032,41.998632,-87.656136,,,house,1,68,0,"dropped: stand-ins between the Skyscraper and Piper Hall: Philomena Hall and its lawn stand there (the grounds of 1950, data/loyola_grounds_1950.json)",
+-23031,41.998618,-87.656041,,,flat,3,144,0,"dropped: stand-ins between the Skyscraper and Piper Hall: Philomena Hall and its lawn stand there (the grounds of 1950, data/loyola_grounds_1950.json)",
+-23030,41.998604,-87.655946,,,house,2,91,0,"dropped: stand-ins between the Skyscraper and Piper Hall: Philomena Hall and its lawn stand there (the grounds of 1950, data/loyola_grounds_1950.json)",
+-23029,41.998590,-87.655851,,,house,1,68,0,"dropped: stand-ins between the Skyscraper and Piper Hall: Philomena Hall and its lawn stand there (the grounds of 1950, data/loyola_grounds_1950.json)",
+-23028,41.998514,-87.657137,,,garage,1,51,0,"dropped: stand-ins on the Northland Apartments, which stand there traced whole (the grounds of 1950, data/loyola_grounds_1950.json)",
+-23027,41.998577,-87.657138,,,garage,1,51,0,"dropped: stand-ins on the Northland Apartments, which stand there traced whole (the grounds of 1950, data/loyola_grounds_1950.json)",
+-23026,41.998641,-87.657139,,,house,2,98,0,"dropped: stand-ins on the Northland Apartments, which stand there traced whole (the grounds of 1950, data/loyola_grounds_1950.json)",
+-23025,41.998705,-87.657140,,,house,1,66,0,"dropped: stand-ins on the Northland Apartments, which stand there traced whole (the grounds of 1950, data/loyola_grounds_1950.json)",
+-23024,41.998770,-87.657141,,,house,2,98,0,"dropped: stand-ins on the Northland Apartments, which stand there traced whole (the grounds of 1950, data/loyola_grounds_1950.json)",
 -23023,41.988319,-87.658685,,,apartment,3,162,1,"stand-in: roofed ground on the 1938 air photograph, nothing of 1950 standing",air-photo+invented
 -23022,41.988439,-87.659583,,,house,2,111,1,"stand-in: roofed ground on the 1938 air photograph, nothing of 1950 standing",air-photo+invented
 -23021,41.988442,-87.659368,,,house,2,113,1,"stand-in: roofed ground on the 1938 air photograph, nothing of 1950 standing",air-photo+invented
@@ -10932,7 +10946,7 @@ osm_way,lat,lon,year_built,assessor_class,type,levels,area_m2,confidence,status,
 -19405,42.001395,-87.657755,,,house,2,129,1,"stand-in: roofed ground on the 1938 air photograph, nothing of 1950 standing",air-photo+invented
 -19404,42.001398,-87.657912,,,house,2,120,1,"stand-in: roofed ground on the 1938 air photograph, nothing of 1950 standing",air-photo+invented
 -19403,42.001742,-87.658411,,,house,2,141,1,"stand-in: roofed ground on the 1938 air photograph, nothing of 1950 standing",air-photo+invented
--19402,42.001388,-87.658639,,,house,2,113,1,"stand-in: roofed ground on the 1938 air photograph, nothing of 1950 standing",air-photo+invented
+-19402,42.001388,-87.658639,,,house,2,113,0,"dropped: stand-ins on open ground by Loyola Avenue: a front yard under trees, and the strip the walk from Loyola Avenue runs down (the grounds of 1950, data/loyola_grounds_1950.json)",
 -19401,42.001739,-87.658769,,,house,2,147,1,"stand-in: roofed ground on the 1938 air photograph, nothing of 1950 standing",air-photo+invented
 -19400,42.001727,-87.659565,,,house,2,147,1,"stand-in: roofed ground on the 1938 air photograph, nothing of 1950 standing",air-photo+invented
 -19399,42.001726,-87.659733,,,house,2,147,1,"stand-in: roofed ground on the 1938 air photograph, nothing of 1950 standing",air-photo+invented
@@ -57544,8 +57558,8 @@ osm_way,lat,lon,year_built,assessor_class,type,levels,area_m2,confidence,status,
 210392455,41.987594,-87.657537,1906,299,apartment,3,117,3,kept,record+air-photo+outline-today+record-type
 210395452,42.001876,-87.657298,,EX,civic,3,458,2,"kept: no year, a roof of this outline is on the 1938 air photograph",air-photo+outline-today+record-type
 210395455,42.001199,-87.659597,,EX,civic,12,2131,0,"dropped: built 1968 (known), not on the record",
-210395457,41.998968,-87.655702,,,civic,2,1129,2,"kept: no year, a roof of this outline is on the 1938 air photograph",air-photo+outline-today
-210395460,42.001211,-87.656667,,EX,civic,2,1986,2,kept,district+outline-today+record-type
+210395457,41.998968,-87.655702,,,civic,2,1129,0,"dropped: Coffey Hall, built 1961-62 (Women and Leadership Archives) (the grounds of 1950, data/loyola_grounds_1950.json)",
+210395460,42.001211,-87.656667,,EX,civic,2,1986,0,"dropped: the Crown Center for the Humanities, built 1984 (Loyola University Archives) (the grounds of 1950, data/loyola_grounds_1950.json)",
 210395464,42.001821,-87.658209,,EX,civic,3,374,2,"kept: no year, a roof of this outline is on the 1938 air photograph",air-photo+outline-today+record-type
 210395466,41.992654,-87.654440,1967,299,apartment,12,2776,0,dropped: built 1967; the lot was open ground on the 1938 air photograph,
 210395469,41.995725,-87.656678,,EX,civic,3,274,2,"kept: no year, a roof of this outline is on the 1938 air photograph",air-photo+outline-today+record-type
@@ -57863,7 +57877,7 @@ osm_way,lat,lon,year_built,assessor_class,type,levels,area_m2,confidence,status,
 210395857,41.997799,-87.655274,,EX,civic,2,4413,0,"dropped: no year, not on the 1938 air photograph",
 210395860,41.993560,-87.655139,,EX,civic,12,1570,0,"dropped: no year, not on the 1938 air photograph",
 210395867,41.995150,-87.658794,,391,apartment,3,608,1,"stand-in: built 1968 by the record, but a roof of this outline is on the 1938 air photograph",air-photo+outline-today+invented
-210395868,41.997972,-87.656689,,EX,civic,12,1384,2,kept,district+outline-today+record-type
+210395868,41.997972,-87.656689,,EX,civic,12,1384,0,"dropped: BVM Hall, begun 1957 as the BVM Scholasticate (Women and Leadership Archives) (the grounds of 1950, data/loyola_grounds_1950.json)",
 210395869,41.996725,-87.658055,,EX,civic,5,503,0,"dropped: no year, not on the 1938 air photograph",
 210395870,42.003215,-87.658914,1910,211,flat,2,137,3,kept,record+air-photo+outline-today+record-type
 210395871,42.003068,-87.658198,1911,206,garage,1,37,4,kept,record+air-photo+outline-today+record-type
@@ -136404,7 +136418,7 @@ osm_way,lat,lon,year_built,assessor_class,type,levels,area_m2,confidence,status,
 814509637,41.998359,-87.662479,,318,apartment,3,613,0,dropped: built 2014; the lot was open ground on the 1938 air photograph,
 814716255,41.998619,-87.658365,,EX,civic,4,1369,0,"dropped: no year, not on the 1938 air photograph",
 814716256,41.998586,-87.657721,,EX,civic,5,2597,0,"dropped: built 2012 (known), not on the record",
-814899338,42.001175,-87.659052,,EX,civic,2,1444,2,"kept: no year, a roof of this outline is on the 1938 air photograph",air-photo+outline-today+record-type
+814899338,42.001175,-87.659052,,EX,civic,2,1444,0,"dropped: the Alfie Norville Practice Facility, of the 2010s; on the photograph a row of flats, which stand there as stand-ins (the grounds of 1950, data/loyola_grounds_1950.json)",
 814899339,42.001005,-87.658879,,EX,garage,1,39,0,"dropped: no year, not on the 1938 air photograph",
 815460564,42.001886,-87.659719,,EX,civic,2,1030,0,"dropped: no year, not on the 1938 air photograph",
 815766952,41.997420,-87.656259,,EX,civic,2,64,2,"kept: no year, a roof of this outline is on the 1938 air photograph",air-photo+outline-today+record-type

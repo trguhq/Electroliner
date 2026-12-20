@@ -292,7 +292,7 @@ static Col snowed(Col c, double k, double h = 0.5) { return SE.snow ? blend(c, s
 // How much of it, by where along the line: nearly all downtown, less through the North Side,
 // none past Howard Street. A cemetery or a park is green whatever stands round it. ASSUMED look.
 static const SceneData* AREAS = nullptr;
-static int area_at(double x, double z) {              // 1 a cemetery, 2 a park, 0 neither
+static int area_at(double x, double z) {              // the first area that holds (x, z): its kind + 1 (1 a cemetery, 2 a park, 3 a pond, 4 a schoolyard, 5 a field), 0 none
     if (!AREAS) return 0;
     for (int i = 0; i < AREAS->nareas; i++) {
         const SceneArea& a = AREAS->areas[i];
@@ -1686,6 +1686,164 @@ static void street_lamps(MeshBuilder& mb, MeshBuilder& lt, const World& w, int i
         run += len;
     }
 }
+// ---- grounds traced from period photographs (data/loyola_grounds_1950.json; tools/build_scene.py; road kinds 7 and up) ----
+// The ground as the wide grid's tiles draw it (build_tile): a node under the lake is drawn below the water's surface, where
+// world_ground has the elevation data's level. The beach before Loyola's seawall is laid on this, so that it runs down
+// into the water where the tile's bank does. (On the track's strip the strip's own ground.)
+static double drawn_ground(const RouteData& rd, double x, double z) {
+    double s, lat; route_locate(rd, x, z, s, lat);
+    if (s >= 0 && s <= strip_end(rd) && m_abs(lat) < STRIP_HALF) return world_ground(rd, x, z);
+    const double fx = m_clamp((x - rd.gx0) / rd.gstep, 0, rd.gnx - 1.001), fz = m_clamp((z - rd.gz0) / rd.gstep, 0, rd.gnz - 1.001);
+    const int i = (int)fx, j = (int)fz; const double u = fx - i, v = fz - j;
+    auto N = [&](int a, int b) {
+        const double nx = rd.gx0 + a * rd.gstep, nz = rd.gz0 + b * rd.gstep;
+        double h = grid_at(rd, a, b) * 0.1 + rd.gbase, sw;
+        if (in_water(nx, nz)) h -= 3.0;
+        shore1950_zone(nx, nz, &sw);
+        if (h < LAKE_LEVEL + (LAKE_SURFACE + 0.02 - LAKE_LEVEL) * sw) h = m_min(h, LAKE_SURFACE + 0.02 - 1.52 * (1 - sw));
+        return h;
+    };
+    const double h00 = N(i, j), h10 = N(i + 1, j), h01 = N(i, j + 1), h11 = N(i + 1, j + 1);
+    return u >= v ? h00 + u * (h10 - h00) + v * (h11 - h10) : h00 + v * (h01 - h00) + u * (h11 - h01);
+}
+// A walk (concrete, as the streets' walks) and a drive (asphalt) lie on the ground as strips, their middle sampled every
+// 2.5 m. Paving comes as triangles already cut to the wide grid's own (each lies in the plane of the ground beneath it),
+// laid on the ground with a lift (the width field, in cm): a court's clay, its white lines a little above, the beach's sand.
+// The fixtures: wooden bleachers in rows; a floodlight pole; a fence (posts every 3 m, a top rail and a mesh of light grey)
+// or a tennis net; the seawall's concrete face and coping. Nothing here is lit.
+static void grounds_feature(MeshBuilder& mb, const World& w, const SceneRoad& road, int r, V3 anchor) {
+    const RouteData& rd = *w.route; const float* q = w.scene->rpts + road.first * 2; const int n = road.n;
+    const V3 up = {0, 1, 0};
+    auto G = [&](double x, double z) { return world_ground(rd, x, z); };
+    auto W = [&](double x, double y, double z) { return V3{x, y, z} - anchor; };
+    if (road.kind == ROAD_WALK || road.kind == ROAD_DRIVE) {
+        static Vec<V3> P; P.n = 0;
+        for (int i = 0; i + 1 < n; i++) {
+            const double ax = q[i * 2], az = q[i * 2 + 1], bx = q[i * 2 + 2], bz = q[i * 2 + 3];
+            const int k = (int)(m_sqrt((bx - ax) * (bx - ax) + (bz - az) * (bz - az)) / 2.5) + 1;
+            for (int j = i ? 1 : 0; j <= k; j++) { const double x = ax + (bx - ax) * j / k, z = az + (bz - az) * j / k; P.push(V3{x, G(x, z), z}); }
+        }
+        if (P.n < 2) return;
+        const double h = hash2(r, 5);
+        const Col c = road.kind == ROAD_WALK ? rgb(0.62, 0.61, 0.58) : rgb(0.38 + 0.03 * h, 0.38 + 0.03 * h, 0.37 + 0.03 * h);
+        ribbon(mb, P.d, P.n, road.width, road.kind == ROAD_WALK ? 0.08 : 0.065, snowed(c, 0.6, h), anchor, nullptr, false, Col{});
+        return;
+    }
+    if (road.kind == ROAD_PAVED) {
+        // (flags 3: the beach's sand and stones, on the ground as drawn; a piece wholly under the water is left out)
+        const bool sand = road.flags == 3;
+        const Col c = road.flags == 1 ? snowed(rgb(0.62, 0.47, 0.38), 0.85) : road.flags == 2 ? snowed(rgb(0.90, 0.89, 0.85), 0.5) : sand ? snowed(rgb(0.64, 0.60, 0.51), 0.8) : snowed(rgb(0.60, 0.59, 0.56), 0.7);
+        for (int i = 0; i + 2 < n; i += 3) {
+            double y[3];
+            for (int k = 0; k < 3; k++) y[k] = (sand ? drawn_ground(rd, q[(i + k) * 2], q[(i + k) * 2 + 1]) : G(q[(i + k) * 2], q[(i + k) * 2 + 1])) + road.width * 0.01;
+            if (sand && m_max(y[0], m_max(y[1], y[2])) < LAKE_SURFACE + 0.05) continue;
+            const double h = hash2(r, i);
+            const Col cc = sand ? scale(c, 0.94 + 0.10 * h) : c;
+            const u32 v = mb.vert(W(q[i * 2], y[0], q[i * 2 + 1]), up, cc);
+            mb.vert(W(q[i * 2 + 2], y[1], q[i * 2 + 3]), up, cc);
+            mb.vert(W(q[i * 2 + 4], y[2], q[i * 2 + 5]), up, cc);
+            mb.tri(v, v + 1, v + 2);
+        }
+        return;
+    }
+    if (road.kind == ROAD_BLEACHERS && n >= 2) {
+        // rows of seats rising from the front line (first point to second) to the left of it seen from above, north up
+        V3 a = {q[0], 0, q[1]}, b = {q[2], 0, q[3]}, u = b - a;
+        const double L = length(u); if (L < 1) return;
+        u = u * (1 / L); const V3 back = {u.z, 0, -u.x};
+        const int rows = road.flags > 0 ? road.flags : 8; const double depth = road.width, step = depth / rows, rise = 0.40;
+        double y0 = 1e9;
+        for (int k = 0; k <= 4; k++) { const V3 p = a + (b - a) * (k / 4.0); y0 = m_min(y0, m_min(G(p.x, p.z), G(p.x + back.x * depth, p.z + back.z * depth))); }
+        y0 -= 0.15;
+        const Col wood = snowed(rgb(0.53, 0.50, 0.45), 0.6), side = scale(wood, 0.78), shade = scale(wood, 0.6);
+        auto at = [&](const V3& base, double d, double y) { return W(base.x + back.x * d, y, base.z + back.z * d); };
+        for (int k = 0; k < rows; k++) {
+            const double d0 = k * step, d1 = (k + 1) * step, yb = y0 + 0.25 + k * rise, yt = yb + rise;
+            mb.quad(at(a, d0, yb), at(b, d0, yb), at(b, d0, yt), at(a, d0, yt), scale(wood, 0.88));     // the riser
+            mb.quad(at(a, d0, yt), at(b, d0, yt), at(b, d1, yt), at(a, d1, yt), wood);                    // the seat and its footboard
+        }
+        const double ytop = y0 + 0.25 + rows * rise;
+        mb.quad(at(a, 0, y0), at(b, 0, y0), at(b, 0, y0 + 0.25), at(a, 0, y0 + 0.25), shade);
+        mb.quad(at(b, depth, y0), at(a, depth, y0), at(a, depth, ytop), at(b, depth, ytop), side);             // the back
+        mb.quad(at(a, depth, ytop), at(b, depth, ytop), at(b, depth, ytop + 1.0), at(a, depth, ytop + 1.0), scale(side, 0.9));   // a rail board
+        for (int e = 0; e < 2; e++) {                                                                          // the ends: stepped
+            const V3& o = e ? b : a;
+            for (int k = 0; k < rows; k++) {
+                const double d0 = k * step, yt = y0 + 0.25 + (k + 1) * rise;
+                mb.quad(at(o, d0, y0), at(o, depth, y0), at(o, depth, yt), at(o, d0, yt), side);
+            }
+        }
+        return;
+    }
+    if (road.kind == ROAD_POLE) {
+        // a steel pole tapering to a frame of lamps, turned toward the second point (the field) [form ASSUMED]
+        const V3 o = {q[0], G(q[0], q[1]) - 0.2, q[1]}; const double H = road.width;
+        V3 aim = n >= 2 ? V3{q[2] - q[0], 0, q[3] - q[1]} : V3{1, 0, 0}; aim = normalize(aim);
+        const V3 across = {-aim.z, 0, aim.x};
+        const Col steel = rgb(0.38, 0.39, 0.38), lamp = rgb(0.66, 0.66, 0.62);
+        const V3 o0 = o - anchor;
+        for (int k = 0; k < 4; k++) {
+            const double a0 = k * PI / 2 + PI / 4, a1 = a0 + PI / 2, r0 = 0.24, r1 = 0.11;
+            const V3 p0 = V3{m_cos(a0), 0, m_sin(a0)}, p1 = V3{m_cos(a1), 0, m_sin(a1)};
+            mb.quad(o0 + p0 * r0, o0 + p1 * r0, o0 + p1 * r1 + V3{0, H, 0}, o0 + p0 * r1 + V3{0, H, 0}, k & 1 ? scale(steel, 0.85) : steel);
+        }
+        const V3 top = o0 + V3{0, H, 0} + aim * 0.3;
+        beam(mb, top - across * 1.8, top + across * 1.8, 0.06, 0.06, steel);
+        for (int row = 0; row < 2; row++)
+            for (int k = 0; k < 4; k++) {
+                const V3 c = top + across * (-1.35 + 0.9 * k) + V3{0, 0.35 + 0.7 * row, 0} + aim * 0.15;
+                mb.quad(c - across * 0.33 - V3{0, 0.3, 0}, c + across * 0.33 - V3{0, 0.3, 0}, c + across * 0.33 + V3{0, 0.3, 0}, c - across * 0.33 + V3{0, 0.3, 0}, lamp);
+                mb.quad(c + across * 0.33 - V3{0, 0.3, 0} - aim * 0.3, c - across * 0.33 - V3{0, 0.3, 0} - aim * 0.3, c - across * 0.33 + V3{0, 0.3, 0} - aim * 0.3, c + across * 0.33 + V3{0, 0.3, 0} - aim * 0.3, steel);
+            }
+        return;
+    }
+    if (road.kind == ROAD_FENCE && n >= 2) {
+        const double H = road.width; const bool net = road.flags == 2;
+        const Col steel = rgb(0.30, 0.32, 0.31), mesh = net ? rgb(0.12, 0.12, 0.12, 0.55) : rgb(0.55, 0.57, 0.58, 0.40), band = rgb(0.92, 0.92, 0.90);
+        for (int i = 0; i + 1 < n; i++) {
+            const double xa = q[i * 2], za = q[i * 2 + 1], xb = q[i * 2 + 2], zb = q[i * 2 + 3];
+            const int k = net ? 1 : (int)(m_sqrt((xb - xa) * (xb - xa) + (zb - za) * (zb - za)) / 3.0) + 1;
+            V3 prev{};
+            for (int j = 0; j <= k; j++) {
+                const double fx = xa + (xb - xa) * j / k, fz = za + (zb - za) * j / k;
+                const V3 f = W(fx, G(fx, fz) + 0.05, fz);
+                if (!net || j == 0 || j == k) post(mb, f, H + (net ? 0.12 : 0.05), net ? 0.04 : 0.035, steel);
+                if (j > 0) {
+                    if (net) { mb.quad(prev + V3{0, 0.1, 0}, f + V3{0, 0.1, 0}, f + V3{0, H - 0.08, 0}, prev + V3{0, H - 0.08, 0}, mesh, true);
+                               mb.quad(prev + V3{0, H - 0.08, 0}, f + V3{0, H - 0.08, 0}, f + V3{0, H, 0}, prev + V3{0, H, 0}, band); }
+                    else { beam(mb, prev + V3{0, H - 0.05, 0}, f + V3{0, H - 0.05, 0}, 0.025, 0.025, steel); mb.quad(prev, f, f + V3{0, H - 0.1, 0}, prev + V3{0, H - 0.1, 0}, mesh, true); }
+                }
+                prev = f;
+            }
+        }
+        return;
+    }
+    if (road.kind == ROAD_SEAWALL && n >= 2) {
+        // the lake lies to the side cross(up, the way the line runs): east of a wall run from north to south; the wall's face
+        // drops from the coping, a little above the lawn, to the beach before it
+        const Col conc = snowed(CONCRETE, 0.4), cope = snowed(COPING, 0.6);
+        static Vec<V3> P; P.n = 0;
+        for (int i = 0; i + 1 < n; i++) {
+            const double ax = q[i * 2], az = q[i * 2 + 1], bx = q[i * 2 + 2], bz = q[i * 2 + 3];
+            const int k = (int)(m_sqrt((bx - ax) * (bx - ax) + (bz - az) * (bz - az)) / 4.0) + 1;
+            for (int j = i ? 1 : 0; j <= k; j++) P.push(V3{ax + (bx - ax) * j / k, 0, az + (bz - az) * j / k});
+        }
+        V3 pt = {}, pl = {}, pb = {};
+        for (int i = 0; i < P.n; i++) {
+            V3 d = P[i < P.n - 1 ? i + 1 : i] - P[i > 0 ? i - 1 : i]; d.y = 0; d = normalize(d);
+            const V3 lake = cross(up, d), p = P[i];
+            const double top = G(p.x - lake.x * 1.2, p.z - lake.z * 1.2) + 0.40, foot = m_min(G(p.x + lake.x * 2.0, p.z + lake.z * 2.0), top - 0.6) - 0.5;
+            const V3 t = W(p.x, top, p.z), l = W(p.x - lake.x * 0.6, top, p.z - lake.z * 0.6), bt = W(p.x, foot, p.z);
+            if (i) {
+                mb.quad(pt, t, bt, pb, conc);                                                          // the face, to the lake
+                mb.quad(pl, l, t, pt, cope);                                                           // the coping
+                mb.quad(l, pl, pl - V3{0, 0.6, 0}, l - V3{0, 0.6, 0}, scale(conc, 0.9));               // its back, to the lawn
+            }
+            pt = t; pl = l; pb = bt;
+        }
+        return;
+    }
+}
 static void build_junctions(MeshBuilder& mb, MeshBuilder& lt, const World& w, int idx, V3 anchor);
 static void build_roads(MeshBuilder& mb, MeshBuilder& lt, const World& w, int idx, V3 anchor) {
     XBUCK_N = 0;
@@ -1694,6 +1852,7 @@ static void build_roads(MeshBuilder& mb, MeshBuilder& lt, const World& w, int id
     Vec<V3> pts; Vec<double> drop; Vec<XRun> runs; Vec<double> raw;
     for (int r = sc.roadSec[idx]; r < sc.roadSec[idx + 1]; r++) {
         const SceneRoad& road = sc.roads[r];
+        if (road.kind >= ROAD_WALK) { grounds_feature(mb, w, road, r, anchor); continue; }
         bool bridge = false, overTrack = false;
         if (!road_points(w, road, pts, drop, bridge, overTrack, &runs, &raw)) continue;
         if (road.kind == ROAD_WATER) continue;                              // water is drawn from its outline (build_water)

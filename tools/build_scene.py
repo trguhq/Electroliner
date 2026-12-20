@@ -1925,6 +1925,180 @@ for name, st_ in SUB_ASS:
     if ss_: _place_sub(name, ss_[0] + 160.0, 1, 2, 300)
 print('substations:', [(n_, round(_s_lat(np.array([x_, z_]))[0])) for sec_, x_, z_, ux_, uz_, sd_, fl_, n_ in subs])
 
+# ---- the grounds of Loyola University and Mundelein College about 1950 (data/loyola_grounds_1950.json) ----
+# Traced from the 1938-39 air photograph and period photographs (docs/DATA.md): the lawns, the athletic field with its
+# cinder track, bleachers and floodlight poles, the walks and drives, the tennis courts, the seawall and its beach, the
+# trees, and the buildings of 1950 that today's map lacks (the Northland Apartments, Philomena Hall, two coach houses).
+# Laid over the scene once everything else is placed, so nothing else moves: within the grounds the trees and parking
+# lots the scene placed are taken out and the traced trees stand instead; the stand-ins and later buildings the file
+# names are dropped, and their parking lots with them; the grounds' areas are put at the end of the list.
+# Road kinds 7 and up are the grounds' own (src/scene.h): a walk, a drive, paving cut to the ground's triangles, the
+# bleachers, a floodlight pole, a fence (or a tennis net), the seawall; the beach is paving of sand.
+_LG = json.load(open(os.path.join(ROOT, 'data/loyola_grounds_1950.json')))
+ROAD_TRACK, ROAD_WALK, ROAD_DRIVE, ROAD_PAVED, ROAD_BLEACHERS, ROAD_POLE, ROAD_FENCE, ROAD_SEAWALL = 6, 7, 8, 9, 10, 11, 12, 13
+def _lgxz(pts): return np.array([proj(a_, b_) for a_, b_ in pts], float).reshape(-1, 2)
+_lg_man = _lgxz(_LG['managed']['poly'])
+def _lg_in(q):
+    q = np.asarray(q, float).reshape(-1, 2); lo_, hi_ = _lg_man.min(0), _lg_man.max(0); out = np.zeros(len(q), bool)
+    m_ = (q[:, 0] >= lo_[0]) & (q[:, 0] <= hi_[0]) & (q[:, 1] >= lo_[1]) & (q[:, 1] <= hi_[1])
+    if m_.any(): out[m_] = inside(_lg_man, q[m_])
+    return out
+# the buildings it drops, by the table's id; in the scene's list (which carries no ids) by seed and place
+_lg_why = {int(i_): d_['why'] for d_ in _LG['drop'] for i_ in d_['ids']}
+_lg_gone = {}
+for i_, r_ in enumerate(rows):
+    if int(r_[0]) in _lg_why and r_[8]:
+        rows[i_] = r_[:8] + (0, 'dropped: %s (the grounds of 1950, data/loyola_grounds_1950.json)' % _lg_why[int(r_[0])], r_[10])
+        id_ = int(r_[0]); sd_ = zlib.crc32((('recon %d' % (-id_ - 1)) if id_ < 0 else str(id_)).encode()) & 0xffff
+        _lg_gone.setdefault(sd_, []).append(np.array(proj(float(r_[1]), float(r_[2]))))
+_lg_dropped = [b_ for b_ in blds if b_[6] in _lg_gone and any(np.linalg.norm(b_[7].mean(0) - q_) < 8.0 for q_ in _lg_gone[b_[6]])]
+blds = [b_ for b_ in blds if not (b_[6] in _lg_gone and any(np.linalg.norm(b_[7].mean(0) - q_) < 8.0 for q_ in _lg_gone[b_[6]]))]
+# the buildings it adds: a generic building of the type, storeys and wall named, its seed picked so that its colours are
+# the ones the photographs show (src/buildings.cpp takes the brick, render and roof from the seed)
+def _h2(a_, b_):
+    h_ = (a_ * 374761393 + b_ * 668265263) & 0xffffffff; h_ = ((h_ ^ (h_ >> 13)) * 1274126177) & 0xffffffff
+    return ((h_ ^ (h_ >> 16)) & 0xffffff) / 16777215.0
+_LG_WALL = {'buff': 3, 'dark red': 1, 'white stone': 0}; _LG_ROOF = {'red tile': 3, 'green tile': 2}
+def _lg_seed(b_):
+    s_ = zlib.crc32(('grounds 1950 %s' % b_['name']).encode()) & 0xffff
+    for k_ in range(65536):
+        sd_ = (s_ + k_) & 0xffff; ok_ = True
+        if b_['colour'] in _LG_WALL: ok_ &= int(_h2(sd_, 1) * (2 if b_['material'] == 'stucco' else 6) * 0.999) == _LG_WALL[b_['colour']]
+        if b_.get('roof') == 'hip': ok_ &= _h2(sd_, 9) < 0.6
+        if b_.get('roof_colour') in _LG_ROOF: ok_ &= int(_h2(sd_, 6) * 5 * 0.999) == _LG_ROOF[b_['roof_colour']]
+        if ok_: return sd_
+    return s_
+_lg_new = []
+for k_, b_ in enumerate(_LG['buildings']):
+    p = _lgxz(b_['poly']); c = p.mean(0); s_ = float(locate(c)[0][0]); lat, lon = unproj(c[0], c[1])
+    typ = {'apartment': APARTMENT, 'flat': FLAT, 'house': HOUSE}[b_['type']]; mat_ = {'brick': 0, 'frame': 1, 'stucco': 2}[b_['material']]
+    inv_ = bool(b_.get('invented'))
+    tag = SRC.AIR | SRC.OUTLINE_AIR | (SRC.INVENTED if inv_ else SRC.WRITTEN | SRC.PHOTOS)
+    rows.append((-(97000 + k_), '%.6f' % lat, '%.6f' % lon, '', '', TYPE_NAMES[typ], b_['levels'], int(poly_area(p)), b_['confidence'],
+                 b_['note'].split(' [')[0] if inv_ else 'kept: %s, outline traced from the 1938 air photograph (data/loyola_grounds_1950.json)' % b_['name'], SRC.text(tag)))
+    blds.append((sec_of(s_), typ, b_['levels'], mat_, b_['confidence'], 1951 if inv_ else 1938, _lg_seed(b_), p, tag)); _lg_new.append(p)
+blds.sort(key=lambda b_: b_[0])
+# trees: those the scene placed within the grounds go; the traced ones stand, clear of every building and landmark
+_n0t = len(trees)
+if trees:
+    _tin = _lg_in(np.array([[t_[1], t_[2]] for t_ in trees])); trees = [t_ for t_, k_ in zip(trees, _tin) if not k_]
+_n1t = len(trees)
+_lrng = np.random.default_rng(19500606)              # the grounds' own: the scene's stream of numbers is not drawn on
+_lg_trees = [(np.array(proj(*t_['at'])), float(t_['height_m'])) for t_ in _LG['trees']]
+for g_ in _LG['groves']:
+    q_ = _lgxz(g_['poly']); lo_, hi_ = q_.min(0), q_.max(0); sp_ = float(g_['spacing_m'])
+    for gx_ in np.arange(lo_[0] + sp_ / 2, hi_[0], sp_):
+        for gz_ in np.arange(lo_[1] + sp_ / 2, hi_[1], sp_):
+            t_ = np.array([gx_, gz_]) + _lrng.uniform(-0.3, 0.3, 2) * sp_
+            if inside(q_, t_)[0]: _lg_trees.append((t_, float(_lrng.uniform(*g_['height_m']))))
+_lg_fp = [b_[7] for b_ in blds if np.linalg.norm(b_[7].mean(0) - _lg_man.mean(0)) < 600]
+def _lg_clear(t_):
+    if in_grounds(t_)[0]: return False
+    if ((_LMB[:, 0] - 2 < t_[0]) & (_LMB[:, 2] + 2 > t_[0]) & (_LMB[:, 1] - 2 < t_[1]) & (_LMB[:, 3] + 2 > t_[1])).any(): return False
+    return not any(inside(p_, t_)[0] or np.min(np.linalg.norm(p_ - t_, axis=1)) < 2.5 for p_ in _lg_fp)
+_nlt = 0
+for k_, (t_, h_) in enumerate(_lg_trees):
+    if not _lg_clear(t_): continue
+    trees.append((sec_of(float(locate(t_)[0][0])), float(t_[0]), float(t_[1]), int(h_ * 2), zlib.crc32(('grounds tree %d' % k_).encode()) & 0xff)); _nlt += 1
+trees.sort()
+# parking lots: none within the grounds (they stood beside today's buildings), nor beside a building dropped here
+_n0l = len(lots)
+def _lg_lot_ok(l_):
+    c_ = np.array([l_[1], l_[2]])
+    if _lg_in(c_)[0]: return False
+    return not any(np.all(c_ > b_[7].min(0) - 25.0) and np.all(c_ < b_[7].max(0) + 25.0) for b_ in _lg_dropped)
+lots = [l_ for l_ in lots if _lg_lot_ok(l_)]
+# the areas: first in the list wins where they overlap (src/world.cpp area_at), so the fields come before the lawn
+_LG_KIND = {'lawn': 1, 'field': 4}
+for a_ in _LG['areas']: areas.append((_LG_KIND[a_['kind']], _lgxz(a_['poly'])))
+# walks, drives and the track, in pieces of 100 m at most
+def _lg_pieces(p_, most=100.0):
+    q_ = [p_[0]]
+    for a_, b_ in zip(p_[:-1], p_[1:]):                                   # no step longer than 20 m, so a piece can end anywhere
+        n_ = max(1, int(math.ceil(float(np.linalg.norm(b_ - a_)) / 20.0)))
+        q_ += [a_ + (b_ - a_) * j_ / n_ for j_ in range(1, n_ + 1)]
+    out_, k0_, run_ = [], 0, 0.0
+    for k_ in range(1, len(q_)):                                          # (each piece overlaps the next by a step, so that
+        run_ += float(np.linalg.norm(q_[k_] - q_[k_ - 1]))                # no wedge opens where two strips meet at an angle)
+        if run_ >= most and k_ < len(q_) - 1: out_.append(np.array(q_[max(k0_ - 1, 0):k_ + 2])); k0_, run_ = k_, 0.0
+    out_.append(np.array(q_[max(k0_ - 1, 0):]))
+    return [o_ for o_ in out_ if len(o_) > 1]
+def _lg_road(kind_, flags_, width_, p_, at_=None):
+    p_ = np.asarray(p_, float).reshape(-1, 2)
+    roads.append((sec_of(float(locate(p_.mean(0) if at_ is None else np.asarray(at_, float))[0][0])), kind_, flags_, float(width_), p_))
+_nlr = len(roads)
+for w_ in _LG['walks']:
+    for q_ in _lg_pieces(_lgxz(w_['line'])): _lg_road(ROAD_WALK, 0, w_['width_m'], q_)
+for w_ in _LG['drives']:
+    for q_ in _lg_pieces(_lgxz(w_['line'])): _lg_road(ROAD_DRIVE, 0, w_['width_m'], q_)
+_tk = _LG['track']; _tc = np.array(proj(*_tk['centre'])); _tu = np.array(_tk['axis'], float) / np.linalg.norm(_tk['axis']); _tn = np.array([_tu[1], -_tu[0]])
+def _lg_stadium(off_, n_=24):
+    r_ = _tk['half_width_m'] + off_; ls_ = _tk['half_length_m'] - _tk['half_width_m']; out_ = []
+    for e_ in (1, -1):
+        for j_ in range(n_ + 1):
+            a_ = math.pi * j_ / n_; out_.append(_tc + _tu * ls_ * e_ + (_tn * math.cos(a_) + _tu * math.sin(a_)) * e_ * r_)
+    return np.array(out_)
+_ring = _lg_stadium(0.0); _ring = np.vstack([_ring[-1:], _ring, _ring[:2]])          # closed, a point over at either end
+for j_ in range(1, len(_ring) - 2, 10): _lg_road(ROAD_TRACK, 0, _tk['width_m'], _ring[j_ - 1:min(j_ + 12, len(_ring))])
+# paving: each polygon in triangles cut to the wide grid's own triangles (25 m squares halved corner to corner, as
+# src/world.cpp lays the ground), so that each piece lies in the plane of the ground beneath it
+_gm = _re.search(r'(-?\d+\.\d+), (-?\d+\.\d+), (\d+\.\d+), \d+, \d+, -?\d+\.\d+, grid', open(os.path.join(ROOT, 'src/gen/route_howard_dempster.cpp')).read())
+_GX0, _GZ0, _GS = float(_gm.group(1)), float(_gm.group(2)), float(_gm.group(3))
+def _clip(poly_, nx_, nz_, c_):
+    """the part of a convex polygon where nx*x + nz*z <= c"""
+    out_ = []
+    for a_, b_ in zip(poly_, poly_[1:] + poly_[:1]):
+        da_, db_ = nx_ * a_[0] + nz_ * a_[1] - c_, nx_ * b_[0] + nz_ * b_[1] - c_
+        if da_ <= 0: out_.append(a_)
+        if (da_ < 0) != (db_ < 0) and abs(da_ - db_) > 1e-12: t_ = da_ / (da_ - db_); out_.append((a_[0] + (b_[0] - a_[0]) * t_, a_[1] + (b_[1] - a_[1]) * t_))
+    return out_
+def _grid_tris(poly_):
+    """a simple polygon cut into triangles that each lie within one of the grid's triangles"""
+    p_ = np.asarray(poly_, float); out_ = []
+    for ia_, ib_, ic_ in _ears(p_):
+        t_ = [tuple(p_[ia_]), tuple(p_[ib_]), tuple(p_[ic_])]; tx_ = [v_[0] for v_ in t_]; tz_ = [v_[1] for v_ in t_]
+        for i_ in range(int(math.floor((min(tx_) - _GX0) / _GS)), int(math.floor((max(tx_) - _GX0) / _GS)) + 1):
+            for j_ in range(int(math.floor((min(tz_) - _GZ0) / _GS)), int(math.floor((max(tz_) - _GZ0) / _GS)) + 1):
+                x0_, z0_ = _GX0 + i_ * _GS, _GZ0 + j_ * _GS
+                cell_ = _clip(_clip(_clip(_clip(t_, -1, 0, -x0_), 1, 0, x0_ + _GS), 0, -1, -z0_), 0, 1, z0_ + _GS)
+                for half_ in (_clip(cell_, -1, 1, z0_ - x0_), _clip(cell_, 1, -1, x0_ - z0_)):      # either side of the diagonal (x - x0 = z - z0)
+                    if len(half_) < 3: continue
+                    h_ = np.array(half_)
+                    if poly_area_(h_) < 0.01: continue
+                    for k_ in range(1, len(half_) - 1): out_.append((half_[0], half_[k_], half_[k_ + 1]))
+    return out_
+def _lg_paved(tris_, flags_, lift_):
+    by_ = {}
+    for t_ in tris_: by_.setdefault(sec_of(float(locate(np.mean(np.array(t_), axis=0))[0][0])), []).append(t_)
+    for sc_, ts_ in by_.items(): roads.append((sc_, ROAD_PAVED, flags_, lift_, np.array([v_ for t_ in ts_ for v_ in t_], float)))
+_LG_SURF = {'concrete': 0, 'court': 1, 'sand': 3}
+for pv_ in _LG['paved']: _lg_paved(_grid_tris(_lgxz(pv_['poly'])), _LG_SURF[pv_['surface']], 4.0 if pv_['surface'] == 'sand' else 5.0)      # (the lift in cm)
+# the tennis courts' lines (doubles courts side by side across the enclosure, their long sides north and south) and nets
+def _rect(c_, u_, v_, hu_, hv_): return [c_ - u_ * hu_ - v_ * hv_, c_ + u_ * hu_ - v_ * hv_, c_ + u_ * hu_ + v_ * hv_, c_ - u_ * hu_ + v_ * hv_]
+_lines = []
+for f_ in _LG['fixtures']:
+    if f_['kind'] != 'court_fence': continue
+    q_ = _lgxz(f_['poly']); lo_, hi_ = q_.min(0), q_.max(0); ncrt_ = int(f_.get('courts', 4)); bay_ = (hi_[0] - lo_[0]) / ncrt_; zc_ = (lo_[1] + hi_[1]) / 2
+    u_, v_ = np.array([1.0, 0.0]), np.array([0.0, 1.0]); LW = 0.06
+    for k_ in range(ncrt_):
+        cx_ = lo_[0] + bay_ * (k_ + 0.5); C_ = np.array([cx_, zc_])
+        for du_ in (-5.485, -4.115, 4.115, 5.485): _lines.append(_rect(C_ + u_ * du_, u_, v_, LW, 11.885))        # side lines, doubles and singles
+        for dv_ in (-11.885, 11.885): _lines.append(_rect(C_ + v_ * dv_, u_, v_, 5.485, LW))                      # base lines
+        for dv_ in (-6.40, 6.40): _lines.append(_rect(C_ + v_ * dv_, u_, v_, 4.115, LW))                            # service lines
+        _lines.append(_rect(C_, u_, v_, LW, 6.40))                                                                    # the centre service line
+        _lg_road(ROAD_FENCE, 2, 1.0, np.array([C_ - u_ * 6.4, C_ + u_ * 6.4]))                                    # the net
+_lg_paved([t_ for r_ in _lines for t_ in _grid_tris([tuple(v_) for v_ in r_])], 2, 9.0)
+for f_ in _LG['fixtures']:
+    if f_['kind'] == 'bleachers': _lg_road(ROAD_BLEACHERS, int(f_['rows']), f_['depth_m'], _lgxz(f_['front']))
+    elif f_['kind'] == 'floodlight': _lg_road(ROAD_POLE, 0, f_['height_m'], np.vstack([_lgxz([f_['at']]), _tc[None, :]]), _lgxz([f_['at']])[0])      # turned to the field
+    elif f_['kind'] == 'court_fence': q_ = _lgxz(f_['poly']); _lg_road(ROAD_FENCE, 1, f_['height_m'], np.vstack([q_, q_[:1]]))
+    elif f_['kind'] == 'seawall':
+        for q_ in _lg_pieces(_lgxz(f_['line'])): _lg_road(ROAD_SEAWALL, 0, 0.6, q_)
+roads.sort(key=lambda r_: r_[0])
+print('the grounds of 1950 at Loyola and Mundelein: %d buildings dropped (%d rows), %d added; trees %d within the grounds taken out, %d traced; '
+      'parking lots taken out %d; areas %d; walks, drives, paving and fixtures %d pieces' % (
+      len(_lg_dropped), sum(1 for r_ in rows if 'the grounds of 1950' in str(r_[9])), len(_lg_new), _n0t - _n1t, _nlt, _n0l - len(lots), len(_LG['areas']), len(roads) - _nlr))
+
 # ---- a line that leaves the main line: what it brings of its own ----
 # The simulator joins the main line's scene before SPLIT to this one's beyond it (src/line.cpp): the bulk lists by
 # section (roads, buildings, trees, lots, grave markers, water) are written here only for the sections from SPLIT on,

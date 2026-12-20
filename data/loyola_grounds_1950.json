@@ -1,0 +1,2338 @@
+{
+ "about": "The grounds of Loyola University's Lake Shore Campus and of Mundelein College about 1950, from Sheridan Road to the lake and from the embankment of the 'L' to the lots on Loyola Avenue: lawns, fields, walks, drives, the tennis courts, the cinder track and its stands, the seawall, the trees, and the buildings of 1950 that the map of today has not got. Traced from the Cook County air photograph of 1938-39 (the ISGS mosaic, at 0.5 m) and the period photographs named in each item's sources; points are latitude and longitude. tools/build_scene.py lays it over the scene after everything else is placed (docs/DATA.md).",
+ "sources": {
+  "air1938": "Cook County air photograph of 1938-39 (Illinois State Geological Survey, IL_Cook_1938_39), read at 0.5 m",
+  "loyolan1940": "The Loyolan, 1940, p. 6: sketch of the Lake Shore Campus from the south (Loyola University Chicago Archives and Special Collections, Loyola 150 student life timeline)",
+  "field1926": "photograph, St. Aloysius v. Loyola at Loyola Field, 1926 (Loyola University Chicago Archives, University Photograph Collection, Athletics)",
+  "aerial1950s": "aerial photograph of the campus, about 1950s (Loyola University Chicago Archives, shown by DNAinfo, 23 Oct. 2014)",
+  "wla_northland": "Women and Leadership Archives, Loyola University Chicago: Mundelein College buildings, Northland Hall (text; photographs of 1963 and an undated aerial view of West Sheridan Road)",
+  "wla_philomena": "Women and Leadership Archives: Mundelein College buildings, Philomena Hall (text; photographs of the 1930s)",
+  "wla_coffey": "Women and Leadership Archives: Mundelein College buildings, Coffey Hall (text: built 1961-62 north of Piper Hall, Piper Hall's carriage house taken down for it; aerial photograph of the construction, 1961)",
+  "wla_piper": "Women and Leadership Archives: Mundelein College buildings, Piper Hall (photograph of the west side with the porte-cochere, about 1938)",
+  "wla_timeline": "Women and Leadership Archives: Mundelein College timeline (the BVM Scholasticate, later Wright Hall, today BVM Hall, begun 1957)",
+  "luc_lsc": "Loyola University Chicago Archives: Lake Shore Campus academic buildings (Crown Center for the Humanities, 1984)",
+  "luc_dumbach": "Loyola University Chicago, Jesuit heritage: Dumbach Hall (photograph, October 1908: a dredge pumping sand over the seawall)"
+ },
+ "managed": {
+  "poly": [
+   [
+    42.0010023,
+    -87.6598768
+   ],
+   [
+    42.0010248,
+    -87.6585728
+   ],
+   [
+    42.0010563,
+    -87.6574379
+   ],
+   [
+    42.0011284,
+    -87.6562305
+   ],
+   [
+    42.0011284,
+    -87.6561521
+   ],
+   [
+    42.0008853,
+    -87.656146
+   ],
+   [
+    42.0004981,
+    -87.6559891
+   ],
+   [
+    42.000192,
+    -87.6558985
+   ],
+   [
+    41.9998769,
+    -87.6558442
+   ],
+   [
+    41.9996879,
+    -87.6557114
+   ],
+   [
+    41.9993818,
+    -87.6555061
+   ],
+   [
+    41.9990126,
+    -87.6553009
+   ],
+   [
+    41.9986795,
+    -87.6550835
+   ],
+   [
+    41.9983914,
+    -87.6548904
+   ],
+   [
+    41.9982969,
+    -87.65483
+   ],
+   [
+    41.9982969,
+    -87.657945
+   ],
+   [
+    41.9989451,
+    -87.657951
+   ],
+   [
+    41.9989451,
+    -87.6593335
+   ],
+   [
+    41.9993818,
+    -87.659587
+   ],
+   [
+    41.9997599,
+    -87.6597681
+   ],
+   [
+    42.000165,
+    -87.6599734
+   ],
+   [
+    42.0005522,
+    -87.6601665
+   ],
+   [
+    42.0008853,
+    -87.6601424
+   ]
+  ],
+  "note": "inside it the trees and parking lots the scene would place are taken out and the trees traced here stand instead; buildings go only by the ids named under drop"
+ },
+ "areas": [
+  {
+   "name": "the athletic field: the football field inside the track",
+   "kind": "field",
+   "poly": [
+    [
+     41.9994749,
+     -87.6582234
+    ],
+    [
+     41.999425,
+     -87.6582154
+    ],
+    [
+     41.9993748,
+     -87.6582192
+    ],
+    [
+     41.9993259,
+     -87.6582345
+    ],
+    [
+     41.9992798,
+     -87.658261
+    ],
+    [
+     41.9992377,
+     -87.6582979
+    ],
+    [
+     41.9992011,
+     -87.658344
+    ],
+    [
+     41.999171,
+     -87.6583979
+    ],
+    [
+     41.9991483,
+     -87.658458
+    ],
+    [
+     41.9991338,
+     -87.6585225
+    ],
+    [
+     41.9991278,
+     -87.6585894
+    ],
+    [
+     41.9991306,
+     -87.6586566
+    ],
+    [
+     41.999142,
+     -87.6587222
+    ],
+    [
+     41.9991618,
+     -87.6587841
+    ],
+    [
+     41.9991893,
+     -87.6588405
+    ],
+    [
+     41.9992236,
+     -87.6588896
+    ],
+    [
+     41.9992639,
+     -87.65893
+    ],
+    [
+     41.9993087,
+     -87.6589604
+    ],
+    [
+     41.9993568,
+     -87.6589799
+    ],
+    [
+     42.0000971,
+     -87.6591878
+    ],
+    [
+     42.000147,
+     -87.6591958
+    ],
+    [
+     42.0001972,
+     -87.6591921
+    ],
+    [
+     42.0002461,
+     -87.6591767
+    ],
+    [
+     42.0002922,
+     -87.6591502
+    ],
+    [
+     42.0003343,
+     -87.6591134
+    ],
+    [
+     42.0003709,
+     -87.6590673
+    ],
+    [
+     42.000401,
+     -87.6590134
+    ],
+    [
+     42.0004237,
+     -87.6589533
+    ],
+    [
+     42.0004382,
+     -87.6588888
+    ],
+    [
+     42.0004442,
+     -87.6588219
+    ],
+    [
+     42.0004414,
+     -87.6587546
+    ],
+    [
+     42.00043,
+     -87.6586891
+    ],
+    [
+     42.0004102,
+     -87.6586271
+    ],
+    [
+     42.0003827,
+     -87.6585707
+    ],
+    [
+     42.0003484,
+     -87.6585216
+    ],
+    [
+     42.0003082,
+     -87.6584812
+    ],
+    [
+     42.0002633,
+     -87.6584508
+    ],
+    [
+     42.0002153,
+     -87.6584313
+    ]
+   ],
+   "note": "mown grass; inside the cinder track, the yard lines faint on the photograph",
+   "sources": [
+    "air1938",
+    "loyolan1940"
+   ]
+  },
+  {
+   "name": "the practice field north of the track",
+   "kind": "field",
+   "poly": [
+    [
+     42.0009798,
+     -87.6598405
+    ],
+    [
+     42.0009978,
+     -87.658609
+    ],
+    [
+     42.0007502,
+     -87.6583072
+    ],
+    [
+     42.0005882,
+     -87.6582891
+    ],
+    [
+     42.0005612,
+     -87.6585728
+    ],
+    [
+     42.0005522,
+     -87.6588626
+    ],
+    [
+     42.0004981,
+     -87.6591765
+    ],
+    [
+     42.0003901,
+     -87.6593697
+    ],
+    [
+     42.0005702,
+     -87.659418
+    ],
+    [
+     42.0007772,
+     -87.6595146
+    ],
+    [
+     42.0008583,
+     -87.6597319
+    ]
+   ],
+   "note": "open ground between the gymnasium, the track and the lots on Loyola Avenue",
+   "sources": [
+    "air1938"
+   ]
+  },
+  {
+   "name": "the grounds of Loyola University and Mundelein College",
+   "kind": "lawn",
+   "poly": [
+    [
+     42.0010023,
+     -87.6598768
+    ],
+    [
+     42.0010248,
+     -87.6585728
+    ],
+    [
+     42.0010563,
+     -87.6574379
+    ],
+    [
+     42.0011284,
+     -87.6562305
+    ],
+    [
+     42.0011284,
+     -87.6561521
+    ],
+    [
+     42.0008853,
+     -87.656146
+    ],
+    [
+     42.0004981,
+     -87.6559891
+    ],
+    [
+     42.000192,
+     -87.6558985
+    ],
+    [
+     41.9998769,
+     -87.6558442
+    ],
+    [
+     41.9996879,
+     -87.6557114
+    ],
+    [
+     41.9993818,
+     -87.6555061
+    ],
+    [
+     41.9990126,
+     -87.6553009
+    ],
+    [
+     41.9986795,
+     -87.6550835
+    ],
+    [
+     41.9983914,
+     -87.6548904
+    ],
+    [
+     41.9982969,
+     -87.65483
+    ],
+    [
+     41.9982969,
+     -87.657945
+    ],
+    [
+     41.9989451,
+     -87.657951
+    ],
+    [
+     41.9989451,
+     -87.6593335
+    ],
+    [
+     41.9993818,
+     -87.659587
+    ],
+    [
+     41.9997599,
+     -87.6597681
+    ],
+    [
+     42.000165,
+     -87.6599734
+    ],
+    [
+     42.0005522,
+     -87.6601665
+    ],
+    [
+     42.0008853,
+     -87.6601424
+    ]
+   ],
+   "note": "lawn: the campus from the embankment of the 'L' to the seawall, the lots on Loyola Avenue to Sheridan Road (the vacant lot west of the walk at 1290 m is left out)",
+   "sources": [
+    "air1938",
+    "loyolan1940"
+   ]
+  }
+ ],
+ "walks": [
+  {
+   "name": "the Mundelein College west walk, Sheridan Road to the athletic field",
+   "width_m": 2.5,
+   "line": [
+    [
+     41.9982897,
+     -87.6579027
+    ],
+    [
+     41.9986345,
+     -87.6579112
+    ],
+    [
+     41.9989766,
+     -87.6579233
+    ],
+    [
+     41.9992917,
+     -87.6579305
+    ],
+    [
+     41.9994898,
+     -87.6579269
+    ]
+   ],
+   "note": "bright on the photograph from Sheridan Road north past the Northland Apartments to the tennis courts",
+   "sources": [
+    "air1938"
+   ]
+  },
+  {
+   "name": "the walk along the south end of the athletic field",
+   "width_m": 2.0,
+   "line": [
+    [
+     41.9989721,
+     -87.657939
+    ],
+    [
+     41.9989658,
+     -87.6586211
+    ],
+    [
+     41.9989568,
+     -87.6593214
+    ]
+   ],
+   "note": "from the west walk to the foot of the embankment",
+   "sources": [
+    "air1938"
+   ]
+  },
+  {
+   "name": "the walk behind the bleachers, the east side of the field",
+   "width_m": 2.5,
+   "line": [
+    [
+     41.9992917,
+     -87.6579305
+    ],
+    [
+     41.9995348,
+     -87.6579522
+    ],
+    [
+     41.9998049,
+     -87.657986
+    ],
+    [
+     42.000102,
+     -87.6580223
+    ],
+    [
+     42.0002461,
+     -87.6580597
+    ],
+    [
+     42.0003541,
+     -87.6581563
+    ],
+    [
+     42.0005522,
+     -87.6582082
+    ],
+    [
+     42.0007322,
+     -87.6582468
+    ]
+   ],
+   "note": "east of the bleachers, joining the west walk to the walk from Loyola Avenue",
+   "sources": [
+    "air1938"
+   ]
+  },
+  {
+   "name": "the walk from Loyola Avenue to Dumbach Hall",
+   "width_m": 2.5,
+   "line": [
+    [
+     42.0015029,
+     -87.6585849
+    ],
+    [
+     42.0010743,
+     -87.6585849
+    ],
+    [
+     42.0010068,
+     -87.6585607
+    ],
+    [
+     42.0008763,
+     -87.6584038
+    ],
+    [
+     42.0007322,
+     -87.6582468
+    ],
+    [
+     42.0007187,
+     -87.6580899
+    ],
+    [
+     42.0007097,
+     -87.6580054
+    ]
+   ],
+   "note": "south from Loyola Avenue down the open strip east of the row of flats (a thin bright line on the photograph, a row of small trees along its east side), then the diagonal across the north-east corner of the practice field",
+   "sources": [
+    "air1938"
+   ]
+  },
+  {
+   "name": "the walk along the north edge of the practice field",
+   "width_m": 1.5,
+   "line": [
+    [
+     42.0010086,
+     -87.6598526
+    ],
+    [
+     42.0010149,
+     -87.6592489
+    ],
+    [
+     42.0010185,
+     -87.6585728
+    ]
+   ],
+   "note": "a bright line along the backs of the lots on Loyola Avenue",
+   "sources": [
+    "air1938"
+   ]
+  },
+  {
+   "name": "the walk along the quadrangle's west side, before Dumbach Hall and Cudahy Science Hall",
+   "width_m": 2.5,
+   "line": [
+    [
+     42.0007142,
+     -87.6576371
+    ],
+    [
+     42.0005702,
+     -87.6576009
+    ],
+    [
+     42.0004531,
+     -87.6575828
+    ],
+    [
+     42.0002551,
+     -87.6575888
+    ],
+    [
+     42.000066,
+     -87.657613
+    ],
+    [
+     41.999958,
+     -87.6575586
+    ],
+    [
+     41.9998499,
+     -87.6574983
+    ]
+   ],
+   "note": "east of Dumbach Hall's front, then along Cudahy Science Hall to its tower door",
+   "sources": [
+    "air1938"
+   ]
+  },
+  {
+   "name": "the walk from Dumbach Hall to the Jesuit residence",
+   "width_m": 2.5,
+   "line": [
+    [
+     42.0004531,
+     -87.6575828
+    ],
+    [
+     42.0004486,
+     -87.6574017
+    ],
+    [
+     42.0003586,
+     -87.6571723
+    ],
+    [
+     42.0002821,
+     -87.6570153
+    ],
+    [
+     42.0002326,
+     -87.6569429
+    ]
+   ],
+   "note": "the curved walk across the quadrangle",
+   "sources": [
+    "air1938"
+   ]
+  },
+  {
+   "name": "the walk from Cudahy Science Hall to the Jesuit residence",
+   "width_m": 2.5,
+   "line": [
+    [
+     41.9998499,
+     -87.6574983
+    ],
+    [
+     41.9998679,
+     -87.6573655
+    ],
+    [
+     41.9999174,
+     -87.6571723
+    ],
+    [
+     41.9999265,
+     -87.6570153
+    ],
+    [
+     41.9999535,
+     -87.6568644
+    ]
+   ],
+   "note": "from the observatory door east",
+   "sources": [
+    "air1938"
+   ]
+  },
+  {
+   "name": "the walk from Cudahy Science Hall to the tennis courts",
+   "width_m": 2.0,
+   "line": [
+    [
+     41.9998499,
+     -87.6574983
+    ],
+    [
+     41.9997239,
+     -87.6574681
+    ],
+    [
+     41.9995888,
+     -87.6574379
+    ]
+   ],
+   "note": "bright on the photograph, south from the walks by Cudahy Science Hall to the courts",
+   "sources": [
+    "air1938"
+   ]
+  },
+  {
+   "name": "the walk along the north side of the tennis courts",
+   "width_m": 2.5,
+   "line": [
+    [
+     41.9994898,
+     -87.6579269
+    ],
+    [
+     41.999506,
+     -87.6578363
+    ],
+    [
+     41.9995483,
+     -87.657619
+    ],
+    [
+     41.9995888,
+     -87.6574379
+    ],
+    [
+     41.9996294,
+     -87.6572447
+    ],
+    [
+     41.9996699,
+     -87.6570515
+    ],
+    [
+     41.9997077,
+     -87.6568221
+    ]
+   ],
+   "note": "the band WSW to ENE north of the courts; on east towards the residence's south wing",
+   "sources": [
+    "air1938",
+    "loyolan1940"
+   ]
+  },
+  {
+   "name": "the walk along the Jesuit residence's front to the lake",
+   "width_m": 3.0,
+   "line": [
+    [
+     42.0005071,
+     -87.6567376
+    ],
+    [
+     42.0001902,
+     -87.6565867
+    ],
+    [
+     41.9998724,
+     -87.6564358
+    ]
+   ],
+   "note": "the straight walk before the residence's front, 5 m out from its stair, from the library to the south pavilion",
+   "sources": [
+    "air1938"
+   ]
+  },
+  {
+   "name": "the walk along the library's front",
+   "width_m": 2.5,
+   "line": [
+    [
+     42.0004666,
+     -87.6569429
+    ],
+    [
+     42.0005252,
+     -87.6567256
+    ],
+    [
+     42.0005846,
+     -87.6565082
+    ],
+    [
+     42.0006458,
+     -87.6562788
+    ]
+   ],
+   "note": "before the podium of the Cudahy Memorial Library, east to the lake",
+   "sources": [
+    "air1938"
+   ]
+  },
+  {
+   "name": "the walk along the lakefront",
+   "width_m": 2.5,
+   "line": [
+    [
+     42.0006458,
+     -87.6562788
+    ],
+    [
+     42.0006197,
+     -87.6561038
+    ],
+    [
+     42.0004531,
+     -87.6560313
+    ],
+    [
+     42.000174,
+     -87.6559589
+    ],
+    [
+     41.9998949,
+     -87.6559045
+    ],
+    [
+     41.9997419,
+     -87.6558442
+    ],
+    [
+     41.9995798,
+     -87.6557898
+    ],
+    [
+     41.9994268,
+     -87.6557114
+    ],
+    [
+     41.9993187,
+     -87.6556389
+    ]
+   ],
+   "note": "inside the seawall, past the chapel's front",
+   "sources": [
+    "air1938"
+   ]
+  },
+  {
+   "name": "the walk down the Northland Apartments' court",
+   "width_m": 2.0,
+   "line": [
+    [
+     41.9982897,
+     -87.6573051
+    ],
+    [
+     41.9988596,
+     -87.6573051
+    ]
+   ],
+   "note": "ASSUMED: the court open to Sheridan Road, planted, with a walk to the doors (the undated aerial view)",
+   "sources": [
+    "wla_northland"
+   ]
+  },
+  {
+   "name": "the walk before the Northland Apartments",
+   "width_m": 3.2,
+   "line": [
+    [
+     41.998305,
+     -87.657776
+    ],
+    [
+     41.998305,
+     -87.6570878
+    ]
+   ],
+   "note": "the pavement before the building, to the scene's walk of Sheridan Road (the 1963 photograph: the front on the pavement)",
+   "sources": [
+    "wla_northland"
+   ]
+  },
+  {
+   "name": "the walk to the Skyscraper's doors",
+   "width_m": 6.0,
+   "line": [
+    [
+     41.9982897,
+     -87.6565903
+    ],
+    [
+     41.998431,
+     -87.6565903
+    ]
+   ],
+   "note": "ASSUMED width: before the three doors between the angels",
+   "sources": [
+    "air1938"
+   ]
+  },
+  {
+   "name": "the walk to Philomena Hall's porch",
+   "width_m": 1.8,
+   "line": [
+    [
+     41.9982897,
+     -87.6560374
+    ],
+    [
+     41.9985688,
+     -87.6560374
+    ]
+   ],
+   "note": "bright on the photograph",
+   "sources": [
+    "air1938",
+    "wla_philomena"
+   ]
+  },
+  {
+   "name": "the walk to Piper Hall's terrace",
+   "width_m": 2.0,
+   "line": [
+    [
+     41.9982897,
+     -87.6555725
+    ],
+    [
+     41.9985121,
+     -87.6555725
+    ]
+   ],
+   "note": "to the terrace steps of the model (the photograph shows a walk some 7 m further east)",
+   "sources": [
+    "air1938"
+   ]
+  }
+ ],
+ "drives": [
+  {
+   "name": "Piper Hall's drive",
+   "width_m": 3.5,
+   "line": [
+    [
+     41.9982897,
+     -87.6557355
+    ],
+    [
+     41.9983914,
+     -87.6557174
+    ],
+    [
+     41.9984995,
+     -87.6557295
+    ],
+    [
+     41.9986075,
+     -87.65575
+    ],
+    [
+     41.9987516,
+     -87.65575
+    ],
+    [
+     41.9988776,
+     -87.6557295
+    ],
+    [
+     41.9989631,
+     -87.6556751
+    ],
+    [
+     41.9990081,
+     -87.6555786
+    ],
+    [
+     41.9990126,
+     -87.6554216
+    ]
+   ],
+   "note": "from Sheridan Road past the porte-cochere on the west side to the carriage house (photograph about 1938; bright on the air photograph)",
+   "sources": [
+    "air1938",
+    "wla_piper"
+   ]
+  },
+  {
+   "name": "Philomena Hall's drive",
+   "width_m": 3.0,
+   "line": [
+    [
+     41.9982897,
+     -87.65614
+    ],
+    [
+     41.9988956,
+     -87.65614
+    ]
+   ],
+   "note": "along the house's west side to its coach house",
+   "sources": [
+    "air1938",
+    "wla_philomena"
+   ]
+  }
+ ],
+ "paved": [
+  {
+   "name": "the tennis courts",
+   "surface": "court",
+   "poly": [
+    [
+     41.9995258,
+     -87.6578001
+    ],
+    [
+     41.9995258,
+     -87.6570757
+    ],
+    [
+     41.9992017,
+     -87.6570757
+    ],
+    [
+     41.9992017,
+     -87.6578001
+    ]
+   ],
+   "note": "four courts side by side, fenced: the bright rectangle on the photograph and the 1940 sketch; surface ASSUMED clay",
+   "sources": [
+    "air1938",
+    "loyolan1940"
+   ]
+  },
+  {
+   "name": "the beach before the seawall",
+   "surface": "sand",
+   "poly": [
+    [
+     42.0011284,
+     -87.6561521
+    ],
+    [
+     42.0008853,
+     -87.656146
+    ],
+    [
+     42.0004981,
+     -87.6559891
+    ],
+    [
+     42.000192,
+     -87.6558985
+    ],
+    [
+     41.9998769,
+     -87.6558442
+    ],
+    [
+     41.9996879,
+     -87.6557114
+    ],
+    [
+     41.9993818,
+     -87.6555061
+    ],
+    [
+     41.9990126,
+     -87.6553009
+    ],
+    [
+     41.9986795,
+     -87.6550835
+    ],
+    [
+     41.9983914,
+     -87.6548904
+    ],
+    [
+     41.9982969,
+     -87.65483
+    ],
+    [
+     41.9984324,
+     -87.6544485
+    ],
+    [
+     41.998531,
+     -87.6545115
+    ],
+    [
+     41.9988188,
+     -87.6547045
+    ],
+    [
+     41.9991416,
+     -87.6549153
+    ],
+    [
+     41.9995119,
+     -87.6551212
+    ],
+    [
+     41.9998308,
+     -87.6553348
+    ],
+    [
+     41.999961,
+     -87.6554369
+    ],
+    [
+     42.000246,
+     -87.6554822
+    ],
+    [
+     42.0005792,
+     -87.6555807
+    ],
+    [
+     42.0009449,
+     -87.6557311
+    ],
+    [
+     42.0011342,
+     -87.6557296
+    ]
+   ],
+   "note": "sand and stones from the seawall down to the water, laid on the bank as the elevation data's grid draws it (its water's edge lies up to 25 m out from the wall); a pebble beach beyond the seawall on the aerial photograph of 1961, a sand beach at Piper Hall in a photograph of the 1930s",
+   "sources": [
+    "air1938",
+    "wla_coffey",
+    "wla_philomena"
+   ]
+  }
+ ],
+ "track": {
+  "centre": [
+   41.999786,
+   -87.6587056
+  ],
+  "axis": [
+   0.205,
+   0.979
+  ],
+  "half_length_m": 77.8,
+  "half_width_m": 35.8,
+  "width_m": 7.0,
+  "note": "the cinder track round the football field, on its centre line: two straights and two half circles fitted to the photograph (about 163 by 79 m outside, its axis 11.8 degrees east of south); width ASSUMED",
+  "sources": [
+   "air1938",
+   "loyolan1940"
+  ]
+ },
+ "trees": [
+  {
+   "at": [
+    41.99994,
+    -87.6594904
+   ],
+   "height_m": 15,
+   "note": "a crown on the photograph: the west side of the field, between the track and the embankment; height ESTIMATED",
+   "sources": [
+    "air1938"
+   ]
+  },
+  {
+   "at": [
+    41.9998229,
+    -87.659418
+   ],
+   "height_m": 16,
+   "note": "a crown on the photograph: the west side of the field, between the track and the embankment; height ESTIMATED",
+   "sources": [
+    "air1938"
+   ]
+  },
+  {
+   "at": [
+    41.9997059,
+    -87.6593576
+   ],
+   "height_m": 14,
+   "note": "a crown on the photograph: the west side of the field, between the track and the embankment; height ESTIMATED",
+   "sources": [
+    "air1938"
+   ]
+  },
+  {
+   "at": [
+    41.9995888,
+    -87.6594059
+   ],
+   "height_m": 15,
+   "note": "a crown on the photograph: the west side of the field, between the track and the embankment; height ESTIMATED",
+   "sources": [
+    "air1938"
+   ]
+  },
+  {
+   "at": [
+    41.9997869,
+    -87.6592972
+   ],
+   "height_m": 13,
+   "note": "a crown on the photograph: the west side of the field, between the track and the embankment; height ESTIMATED",
+   "sources": [
+    "air1938"
+   ]
+  },
+  {
+   "at": [
+    41.9990487,
+    -87.6593093
+   ],
+   "height_m": 14,
+   "note": "a crown on the photograph: the south end of the field; height ESTIMATED",
+   "sources": [
+    "air1938"
+   ]
+  },
+  {
+   "at": [
+    41.9990397,
+    -87.6591886
+   ],
+   "height_m": 15,
+   "note": "a crown on the photograph: the south end of the field; height ESTIMATED",
+   "sources": [
+    "air1938"
+   ]
+  },
+  {
+   "at": [
+    41.9990352,
+    -87.6590678
+   ],
+   "height_m": 14,
+   "note": "a crown on the photograph: the south end of the field; height ESTIMATED",
+   "sources": [
+    "air1938"
+   ]
+  },
+  {
+   "at": [
+    41.9990352,
+    -87.6589471
+   ],
+   "height_m": 16,
+   "note": "a crown on the photograph: the south end of the field; height ESTIMATED",
+   "sources": [
+    "air1938"
+   ]
+  },
+  {
+   "at": [
+    41.9990397,
+    -87.6588264
+   ],
+   "height_m": 14,
+   "note": "a crown on the photograph: the south end of the field; height ESTIMATED",
+   "sources": [
+    "air1938"
+   ]
+  },
+  {
+   "at": [
+    42.0006422,
+    -87.658114
+   ],
+   "height_m": 15,
+   "note": "a crown on the photograph: west of Dumbach Hall; height ESTIMATED",
+   "sources": [
+    "air1938"
+   ]
+  },
+  {
+   "at": [
+    42.0005161,
+    -87.6580899
+   ],
+   "height_m": 16,
+   "note": "a crown on the photograph: west of Dumbach Hall; height ESTIMATED",
+   "sources": [
+    "air1938"
+   ]
+  },
+  {
+   "at": [
+    42.0003991,
+    -87.6580778
+   ],
+   "height_m": 15,
+   "note": "a crown on the photograph: west of Dumbach Hall; height ESTIMATED",
+   "sources": [
+    "air1938"
+   ]
+  },
+  {
+   "at": [
+    42.0005972,
+    -87.6573172
+   ],
+   "height_m": 14,
+   "note": "a crown on the photograph: the quadrangle; height ESTIMATED",
+   "sources": [
+    "air1938"
+   ]
+  },
+  {
+   "at": [
+    42.0005071,
+    -87.6572809
+   ],
+   "height_m": 15,
+   "note": "a crown on the photograph: the quadrangle; height ESTIMATED",
+   "sources": [
+    "air1938"
+   ]
+  },
+  {
+   "at": [
+    42.00021,
+    -87.6573896
+   ],
+   "height_m": 13,
+   "note": "a crown on the photograph: the quadrangle; height ESTIMATED",
+   "sources": [
+    "air1938"
+   ]
+  },
+  {
+   "at": [
+    42.000084,
+    -87.6572206
+   ],
+   "height_m": 14,
+   "note": "a crown on the photograph: the quadrangle; height ESTIMATED",
+   "sources": [
+    "air1938"
+   ]
+  },
+  {
+   "at": [
+    42.000138,
+    -87.6570515
+   ],
+   "height_m": 15,
+   "note": "a crown on the photograph: the quadrangle; height ESTIMATED",
+   "sources": [
+    "air1938"
+   ]
+  },
+  {
+   "at": [
+    41.9995618,
+    -87.6569791
+   ],
+   "height_m": 14,
+   "note": "a crown on the photograph: the lawn east of the tennis courts; height ESTIMATED",
+   "sources": [
+    "air1938"
+   ]
+  },
+  {
+   "at": [
+    41.9994178,
+    -87.656955
+   ],
+   "height_m": 15,
+   "note": "a crown on the photograph: the lawn east of the tennis courts; height ESTIMATED",
+   "sources": [
+    "air1938"
+   ]
+  },
+  {
+   "at": [
+    41.9992737,
+    -87.6569791
+   ],
+   "height_m": 14,
+   "note": "a crown on the photograph: the lawn east of the tennis courts; height ESTIMATED",
+   "sources": [
+    "air1938"
+   ]
+  },
+  {
+   "at": [
+    41.9990757,
+    -87.6576794
+   ],
+   "height_m": 13,
+   "note": "a crown on the photograph: between the tennis courts and the Northland Apartments; height ESTIMATED",
+   "sources": [
+    "air1938"
+   ]
+  },
+  {
+   "at": [
+    41.9990667,
+    -87.657462
+   ],
+   "height_m": 14,
+   "note": "a crown on the photograph: between the tennis courts and the Northland Apartments; height ESTIMATED",
+   "sources": [
+    "air1938"
+   ]
+  },
+  {
+   "at": [
+    41.9990757,
+    -87.6572206
+   ],
+   "height_m": 13,
+   "note": "a crown on the photograph: between the tennis courts and the Northland Apartments; height ESTIMATED",
+   "sources": [
+    "air1938"
+   ]
+  },
+  {
+   "at": [
+    41.9984995,
+    -87.6570032
+   ],
+   "height_m": 15,
+   "note": "a crown on the photograph: Mundelein College: the lawn east of the Northland Apartments, about Philomena and Piper Halls; height ESTIMATED",
+   "sources": [
+    "air1938"
+   ]
+  },
+  {
+   "at": [
+    41.9988416,
+    -87.6569912
+   ],
+   "height_m": 13,
+   "note": "a crown on the photograph: Mundelein College: the lawn east of the Northland Apartments, about Philomena and Piper Halls; height ESTIMATED",
+   "sources": [
+    "air1938"
+   ]
+  },
+  {
+   "at": [
+    41.9987516,
+    -87.6562064
+   ],
+   "height_m": 15,
+   "note": "a crown on the photograph: Mundelein College: the lawn east of the Northland Apartments, about Philomena and Piper Halls; height ESTIMATED",
+   "sources": [
+    "air1938"
+   ]
+  },
+  {
+   "at": [
+    41.9984995,
+    -87.6562064
+   ],
+   "height_m": 16,
+   "note": "a crown on the photograph: Mundelein College: the lawn east of the Northland Apartments, about Philomena and Piper Halls; height ESTIMATED",
+   "sources": [
+    "air1938"
+   ]
+  },
+  {
+   "at": [
+    41.9984455,
+    -87.6559528
+   ],
+   "height_m": 15,
+   "note": "a crown on the photograph: Mundelein College: the lawn east of the Northland Apartments, about Philomena and Piper Halls; height ESTIMATED",
+   "sources": [
+    "air1938"
+   ]
+  },
+  {
+   "at": [
+    41.9989046,
+    -87.6558442
+   ],
+   "height_m": 15,
+   "note": "a crown on the photograph: Mundelein College: the lawn east of the Northland Apartments, about Philomena and Piper Halls; height ESTIMATED",
+   "sources": [
+    "air1938"
+   ]
+  },
+  {
+   "at": [
+    41.9987696,
+    -87.6558321
+   ],
+   "height_m": 16,
+   "note": "a crown on the photograph: Mundelein College: the lawn east of the Northland Apartments, about Philomena and Piper Halls; height ESTIMATED",
+   "sources": [
+    "air1938"
+   ]
+  },
+  {
+   "at": [
+    41.9986165,
+    -87.6558442
+   ],
+   "height_m": 15,
+   "note": "a crown on the photograph: Mundelein College: the lawn east of the Northland Apartments, about Philomena and Piper Halls; height ESTIMATED",
+   "sources": [
+    "air1938"
+   ]
+  },
+  {
+   "at": [
+    41.9984725,
+    -87.6558261
+   ],
+   "height_m": 14,
+   "note": "a crown on the photograph: Mundelein College: the lawn east of the Northland Apartments, about Philomena and Piper Halls; height ESTIMATED",
+   "sources": [
+    "air1938"
+   ]
+  },
+  {
+   "at": [
+    41.9988416,
+    -87.6552888
+   ],
+   "height_m": 15,
+   "note": "a crown on the photograph: Mundelein College: the lawn east of the Northland Apartments, about Philomena and Piper Halls; height ESTIMATED",
+   "sources": [
+    "air1938"
+   ]
+  },
+  {
+   "at": [
+    41.9986075,
+    -87.6552405
+   ],
+   "height_m": 14,
+   "note": "a crown on the photograph: Mundelein College: the lawn east of the Northland Apartments, about Philomena and Piper Halls; height ESTIMATED",
+   "sources": [
+    "air1938"
+   ]
+  },
+  {
+   "at": [
+    41.9991837,
+    -87.6557476
+   ],
+   "height_m": 14,
+   "note": "a crown on the photograph: Mundelein College: the lawn east of the Northland Apartments, about Philomena and Piper Halls; height ESTIMATED",
+   "sources": [
+    "air1938"
+   ]
+  },
+  {
+   "at": [
+    41.9992377,
+    -87.6556269
+   ],
+   "height_m": 15,
+   "note": "a crown on the photograph: Mundelein College: the lawn east of the Northland Apartments, about Philomena and Piper Halls; height ESTIMATED",
+   "sources": [
+    "air1938"
+   ]
+  },
+  {
+   "at": [
+    41.9992647,
+    -87.6561098
+   ],
+   "height_m": 13,
+   "note": "a crown on the photograph: Mundelein College: the lawn east of the Northland Apartments, about Philomena and Piper Halls; height ESTIMATED",
+   "sources": [
+    "air1938"
+   ]
+  },
+  {
+   "at": [
+    41.9992737,
+    -87.6560132
+   ],
+   "height_m": 12,
+   "note": "a crown on the photograph: Mundelein College: the lawn east of the Northland Apartments, about Philomena and Piper Halls; height ESTIMATED",
+   "sources": [
+    "air1938"
+   ]
+  }
+ ],
+ "groves": [
+  {
+   "name": "north of the Cudahy Memorial Library",
+   "poly": [
+    [
+     42.0011013,
+     -87.657124
+    ],
+    [
+     42.0011194,
+     -87.656303
+    ],
+    [
+     42.0009753,
+     -87.6562788
+    ],
+    [
+     42.0009483,
+     -87.6570998
+    ]
+   ],
+   "spacing_m": 8.5,
+   "height_m": [
+    13,
+    18
+   ],
+   "note": "a dark band of crowns along the campus's north edge on the photograph; the trees set out in it on a grid at the spacing named, each moved a little at random; spacing and heights ESTIMATED",
+   "sources": [
+    "air1938"
+   ]
+  },
+  {
+   "name": "east of the Jesuit residence",
+   "poly": [
+    [
+     42.000156,
+     -87.6563392
+    ],
+    [
+     42.000156,
+     -87.6560011
+    ],
+    [
+     41.9998319,
+     -87.6559528
+    ],
+    [
+     41.9998229,
+     -87.656303
+    ]
+   ],
+   "spacing_m": 9.0,
+   "height_m": [
+    12,
+    17
+   ],
+   "note": "crowns close together between the residence and the seawall on the photograph; the trees set out in it on a grid at the spacing named, each moved a little at random; spacing and heights ESTIMATED",
+   "sources": [
+    "air1938"
+   ]
+  }
+ ],
+ "fixtures": [
+  {
+   "kind": "bleachers",
+   "front": [
+    [
+     42.0002866,
+     -87.6583495
+    ],
+    [
+     41.9997239,
+     -87.6580718
+    ]
+   ],
+   "depth_m": 6.0,
+   "rows": 8,
+   "height_m": 3.2,
+   "note": "wooden bleachers along the east side of the field, facing west: the row of stands on the photograph; their height from the photograph of 1926 [ESTIMATED]",
+   "sources": [
+    "air1938",
+    "field1926"
+   ]
+  },
+  {
+   "kind": "floodlight",
+   "at": [
+    42.0003811,
+    -87.6583313
+   ],
+   "height_m": 21.0,
+   "note": "a floodlight pole along the east side of the field (the 1940 sketch and the aerial of the 1950s); place and height ESTIMATED; not lit",
+   "sources": [
+    "loyolan1940",
+    "aerial1950s"
+   ]
+  },
+  {
+   "kind": "floodlight",
+   "at": [
+    41.9996519,
+    -87.658044
+   ],
+   "height_m": 21.0,
+   "note": "a floodlight pole along the east side of the field (the 1940 sketch and the aerial of the 1950s); place and height ESTIMATED; not lit",
+   "sources": [
+    "loyolan1940",
+    "aerial1950s"
+   ]
+  },
+  {
+   "kind": "floodlight",
+   "at": [
+    41.9993908,
+    -87.6579957
+   ],
+   "height_m": 21.0,
+   "note": "a floodlight pole along the east side of the field (the 1940 sketch and the aerial of the 1950s); place and height ESTIMATED; not lit",
+   "sources": [
+    "loyolan1940",
+    "aerial1950s"
+   ]
+  },
+  {
+   "kind": "floodlight",
+   "at": [
+    41.9991387,
+    -87.6579691
+   ],
+   "height_m": 21.0,
+   "note": "a floodlight pole along the east side of the field (the 1940 sketch and the aerial of the 1950s); place and height ESTIMATED; not lit",
+   "sources": [
+    "loyolan1940",
+    "aerial1950s"
+   ]
+  },
+  {
+   "kind": "court_fence",
+   "poly": [
+    [
+     41.9995258,
+     -87.6578001
+    ],
+    [
+     41.9995258,
+     -87.6570757
+    ],
+    [
+     41.9992017,
+     -87.6570757
+    ],
+    [
+     41.9992017,
+     -87.6578001
+    ]
+   ],
+   "height_m": 3.0,
+   "note": "the fence round the tennis courts (the 1940 sketch); height ASSUMED",
+   "sources": [
+    "loyolan1940"
+   ]
+  },
+  {
+   "kind": "seawall",
+   "line": [
+    [
+     42.0011284,
+     -87.6561521
+    ],
+    [
+     42.0008853,
+     -87.656146
+    ],
+    [
+     42.0004981,
+     -87.6559891
+    ],
+    [
+     42.000192,
+     -87.6558985
+    ],
+    [
+     41.9998769,
+     -87.6558442
+    ],
+    [
+     41.9996879,
+     -87.6557114
+    ],
+    [
+     41.9993818,
+     -87.6555061
+    ],
+    [
+     41.9990126,
+     -87.6553009
+    ],
+    [
+     41.9986795,
+     -87.6550835
+    ],
+    [
+     41.9983914,
+     -87.6548904
+    ],
+    [
+     41.9982969,
+     -87.65483
+    ]
+   ],
+   "note": "the seawall along the lake (there in 1908); its line from the photograph",
+   "sources": [
+    "air1938",
+    "luc_dumbach"
+   ]
+  }
+ ],
+ "buildings": [
+  {
+   "name": "the Northland Apartments",
+   "type": "apartment",
+   "levels": 5,
+   "material": "brick",
+   "colour": "buff",
+   "poly": [
+    [
+     41.9989766,
+     -87.657776
+    ],
+    [
+     41.9989766,
+     -87.6570878
+    ],
+    [
+     41.9983194,
+     -87.6570878
+    ],
+    [
+     41.9983194,
+     -87.6572387
+    ],
+    [
+     41.9988686,
+     -87.6572387
+    ],
+    [
+     41.9988686,
+     -87.6573715
+    ],
+    [
+     41.9983194,
+     -87.6573715
+    ],
+    [
+     41.9983194,
+     -87.657776
+    ]
+   ],
+   "confidence": 3,
+   "sources": [
+    "air1938",
+    "wla_northland"
+   ],
+   "note": "five storeys of buff brick on a stone base, in the Spanish Baroque manner (the 1963 photograph); a U round a court open to Sheridan Road, the west block under a dark roof (the undated aerial view); outline traced from the photograph; height from the photographs [ESTIMATED]; year built not found (1920s by its style); bought by Mundelein College in 1963 (Northland Hall), demolished in 1992"
+  },
+  {
+   "name": "Philomena Hall",
+   "type": "house",
+   "levels": 2,
+   "material": "brick",
+   "colour": "dark red",
+   "roof": "hip",
+   "roof_colour": "red tile",
+   "poly": [
+    [
+     41.9986885,
+     -87.6560977
+    ],
+    [
+     41.9986885,
+     -87.6559432
+    ],
+    [
+     41.9985697,
+     -87.6559432
+    ],
+    [
+     41.9985697,
+     -87.6560977
+    ]
+   ],
+   "confidence": 3,
+   "sources": [
+    "air1938",
+    "wla_philomena"
+   ],
+   "note": "a large brick American Foursquare of twelve rooms under a tiled hip roof (photographs of the 1930s), Mundelein College's first residence from 1934, razed 1962; place from the photograph (its porch and walks); size ESTIMATED"
+  },
+  {
+   "name": "Philomena Hall's coach house",
+   "type": "house",
+   "levels": 2,
+   "material": "brick",
+   "colour": "dark red",
+   "roof": "hip",
+   "roof_colour": "red tile",
+   "poly": [
+    [
+     41.9989946,
+     -87.6561822
+    ],
+    [
+     41.9989946,
+     -87.6560736
+    ],
+    [
+     41.9989136,
+     -87.6560736
+    ],
+    [
+     41.9989136,
+     -87.6561822
+    ]
+   ],
+   "confidence": 2,
+   "sources": [
+    "air1938",
+    "wla_philomena"
+   ],
+   "note": "the archives say the house had a coach house; a light roof of this size behind it on the photograph [ESTIMATED]"
+  },
+  {
+   "name": "Piper Hall's carriage house",
+   "type": "house",
+   "levels": 2,
+   "material": "stucco",
+   "colour": "white stone",
+   "roof": "hip",
+   "roof_colour": "green tile",
+   "poly": [
+    [
+     41.9991387,
+     -87.6556027
+    ],
+    [
+     41.9991387,
+     -87.6553854
+    ],
+    [
+     41.9990487,
+     -87.6553854
+    ],
+    [
+     41.9990487,
+     -87.6556027
+    ]
+   ],
+   "confidence": 2,
+   "sources": [
+    "air1938",
+    "wla_coffey",
+    "wla_piper"
+   ],
+   "note": "north of the house, taken down in 1961 for Coffey Hall (the archives); a roof at the end of the drive on the photograph; size and look ESTIMATED"
+  },
+  {
+   "name": "a house on Sheridan Road",
+   "type": "house",
+   "levels": 2,
+   "material": "brick",
+   "colour": "any",
+   "roof": "any",
+   "poly": [
+    [
+     41.9980178,
+     -87.6567859
+    ],
+    [
+     41.9980178,
+     -87.6565565
+    ],
+    [
+     41.9979143,
+     -87.6565565
+    ],
+    [
+     41.9979143,
+     -87.6567859
+    ]
+   ],
+   "confidence": 1,
+   "sources": [
+    "air1938"
+   ],
+   "invented": true,
+   "note": "stand-in: a roof on the photograph where BVM Hall (begun 1957) stands today"
+  },
+  {
+   "name": "a house behind it, off Sheridan Road",
+   "type": "house",
+   "levels": 2,
+   "material": "brick",
+   "colour": "any",
+   "roof": "any",
+   "poly": [
+    [
+     41.9977207,
+     -87.6567738
+    ],
+    [
+     41.9977207,
+     -87.6565565
+    ],
+    [
+     41.9976217,
+     -87.6565565
+    ],
+    [
+     41.9976217,
+     -87.6567738
+    ]
+   ],
+   "confidence": 1,
+   "sources": [
+    "air1938"
+   ],
+   "invented": true,
+   "note": "stand-in: a roof on the photograph where BVM Hall (begun 1957) stands today"
+  },
+  {
+   "name": "a building on Loyola Avenue, the first from the west",
+   "type": "flat",
+   "levels": 2,
+   "material": "brick",
+   "colour": "any",
+   "roof": "any",
+   "poly": [
+    [
+     42.0013624,
+     -87.6598768
+    ],
+    [
+     42.0013624,
+     -87.65975
+    ],
+    [
+     42.0011554,
+     -87.65975
+    ],
+    [
+     42.0011554,
+     -87.6598768
+    ]
+   ],
+   "confidence": 1,
+   "sources": [
+    "air1938"
+   ],
+   "invented": true,
+   "note": "stand-in: one of a row of eight flat roofs along Loyola Avenue on the photograph, where Mertz Hall (1968) and the Alfie Norville Practice Facility stand today; outline traced; kind and storeys ESTIMATED from the dated buildings nearest"
+  },
+  {
+   "name": "a building on Loyola Avenue, the second from the west",
+   "type": "flat",
+   "levels": 2,
+   "material": "brick",
+   "colour": "any",
+   "roof": "any",
+   "poly": [
+    [
+     42.0013579,
+     -87.6597138
+    ],
+    [
+     42.0013579,
+     -87.6596172
+    ],
+    [
+     42.0011599,
+     -87.6596172
+    ],
+    [
+     42.0011599,
+     -87.6597138
+    ]
+   ],
+   "confidence": 1,
+   "sources": [
+    "air1938"
+   ],
+   "invented": true,
+   "note": "stand-in: one of a row of eight flat roofs along Loyola Avenue on the photograph, where Mertz Hall (1968) and the Alfie Norville Practice Facility stand today; outline traced; kind and storeys ESTIMATED from the dated buildings nearest"
+  },
+  {
+   "name": "a building on Loyola Avenue, the third from the west",
+   "type": "flat",
+   "levels": 2,
+   "material": "brick",
+   "colour": "any",
+   "roof": "any",
+   "poly": [
+    [
+     42.0013624,
+     -87.659593
+    ],
+    [
+     42.0013624,
+     -87.6594964
+    ],
+    [
+     42.0011554,
+     -87.6594964
+    ],
+    [
+     42.0011554,
+     -87.659593
+    ]
+   ],
+   "confidence": 1,
+   "sources": [
+    "air1938"
+   ],
+   "invented": true,
+   "note": "stand-in: one of a row of eight flat roofs along Loyola Avenue on the photograph, where Mertz Hall (1968) and the Alfie Norville Practice Facility stand today; outline traced; kind and storeys ESTIMATED from the dated buildings nearest"
+  },
+  {
+   "name": "a building on Loyola Avenue, the fourth from the west",
+   "type": "flat",
+   "levels": 2,
+   "material": "brick",
+   "colour": "any",
+   "roof": "any",
+   "poly": [
+    [
+     42.0013714,
+     -87.6594783
+    ],
+    [
+     42.0013714,
+     -87.6593757
+    ],
+    [
+     42.0011599,
+     -87.6593757
+    ],
+    [
+     42.0011599,
+     -87.6594783
+    ]
+   ],
+   "confidence": 1,
+   "sources": [
+    "air1938"
+   ],
+   "invented": true,
+   "note": "stand-in: one of a row of eight flat roofs along Loyola Avenue on the photograph, where Mertz Hall (1968) and the Alfie Norville Practice Facility stand today; outline traced; kind and storeys ESTIMATED from the dated buildings nearest"
+  },
+  {
+   "name": "a building on Loyola Avenue, the fifth from the west",
+   "type": "flat",
+   "levels": 2,
+   "material": "brick",
+   "colour": "any",
+   "roof": "any",
+   "poly": [
+    [
+     42.0013669,
+     -87.6593395
+    ],
+    [
+     42.0013669,
+     -87.6592429
+    ],
+    [
+     42.0011734,
+     -87.6592429
+    ],
+    [
+     42.0011734,
+     -87.6593395
+    ]
+   ],
+   "confidence": 1,
+   "sources": [
+    "air1938"
+   ],
+   "invented": true,
+   "note": "stand-in: one of a row of eight flat roofs along Loyola Avenue on the photograph, where Mertz Hall (1968) and the Alfie Norville Practice Facility stand today; outline traced; kind and storeys ESTIMATED from the dated buildings nearest"
+  },
+  {
+   "name": "a building on Loyola Avenue, the sixth from the west",
+   "type": "apartment",
+   "levels": 3,
+   "material": "brick",
+   "colour": "any",
+   "roof": "any",
+   "poly": [
+    [
+     42.0013669,
+     -87.6592067
+    ],
+    [
+     42.0013669,
+     -87.6590135
+    ],
+    [
+     42.0011599,
+     -87.6590135
+    ],
+    [
+     42.0011599,
+     -87.6592067
+    ]
+   ],
+   "confidence": 1,
+   "sources": [
+    "air1938"
+   ],
+   "invented": true,
+   "note": "stand-in: one of a row of eight flat roofs along Loyola Avenue on the photograph, where Mertz Hall (1968) and the Alfie Norville Practice Facility stand today; outline traced; kind and storeys ESTIMATED from the dated buildings nearest"
+  },
+  {
+   "name": "a building on Loyola Avenue, the seventh from the west",
+   "type": "apartment",
+   "levels": 3,
+   "material": "brick",
+   "colour": "any",
+   "roof": "any",
+   "poly": [
+    [
+     42.0013579,
+     -87.6589773
+    ],
+    [
+     42.0013579,
+     -87.6588083
+    ],
+    [
+     42.0011599,
+     -87.6588083
+    ],
+    [
+     42.0011599,
+     -87.6589773
+    ]
+   ],
+   "confidence": 1,
+   "sources": [
+    "air1938"
+   ],
+   "invented": true,
+   "note": "stand-in: one of a row of eight flat roofs along Loyola Avenue on the photograph, where Mertz Hall (1968) and the Alfie Norville Practice Facility stand today; outline traced; kind and storeys ESTIMATED from the dated buildings nearest"
+  },
+  {
+   "name": "a building on Loyola Avenue, the eighth from the west",
+   "type": "apartment",
+   "levels": 3,
+   "material": "brick",
+   "colour": "any",
+   "roof": "any",
+   "poly": [
+    [
+     42.0013579,
+     -87.6587841
+    ],
+    [
+     42.0013579,
+     -87.6586151
+    ],
+    [
+     42.0011419,
+     -87.6586151
+    ],
+    [
+     42.0011419,
+     -87.6587841
+    ]
+   ],
+   "confidence": 1,
+   "sources": [
+    "air1938"
+   ],
+   "invented": true,
+   "note": "stand-in: one of a row of eight flat roofs along Loyola Avenue on the photograph, where Mertz Hall (1968) and the Alfie Norville Practice Facility stand today; outline traced; kind and storeys ESTIMATED from the dated buildings nearest"
+  }
+ ],
+ "drop": [
+  {
+   "ids": [
+    -23024,
+    -23025,
+    -23026,
+    -23027,
+    -23028,
+    -23160,
+    -23161,
+    -23162,
+    -23163,
+    -23164,
+    -23035
+   ],
+   "why": "stand-ins on the Northland Apartments, which stand there traced whole"
+  },
+  {
+   "ids": [
+    -23029,
+    -23030,
+    -23031,
+    -23032
+   ],
+   "why": "stand-ins between the Skyscraper and Piper Hall: Philomena Hall and its lawn stand there"
+  },
+  {
+   "ids": [
+    -23157,
+    -23158
+   ],
+   "why": "stand-ins north of Piper Hall: its carriage house stands there traced"
+  },
+  {
+   "ids": [
+    -23159
+   ],
+   "why": "a stand-in garage on the junction of the walks at the south end of the athletic field"
+  },
+  {
+   "ids": [
+    210395457
+   ],
+   "why": "Coffey Hall, built 1961-62 (Women and Leadership Archives)"
+  },
+  {
+   "ids": [
+    210395460
+   ],
+   "why": "the Crown Center for the Humanities, built 1984 (Loyola University Archives)"
+  },
+  {
+   "ids": [
+    814899338
+   ],
+   "why": "the Alfie Norville Practice Facility, of the 2010s; on the photograph a row of flats, which stand there as stand-ins"
+  },
+  {
+   "ids": [
+    -23137,
+    -19402
+   ],
+   "why": "stand-ins on open ground by Loyola Avenue: a front yard under trees, and the strip the walk from Loyola Avenue runs down"
+  },
+  {
+   "ids": [
+    210395868
+   ],
+   "why": "BVM Hall, begun 1957 as the BVM Scholasticate (Women and Leadership Archives)"
+  }
+ ]
+}
