@@ -5536,3 +5536,15 @@ Sources:
   (OpenStreetMap way 1509645561, the whole block from Thorndale Avenue) inside the head-house, the hall and the aisle (in
   today's scene they stand inside the walls, four of them through the roofs); the two in the yard stay. The lot between the
   north block and Thorndale Avenue keeps the park's lawn and paths of today; what stood there in 1950 is not known.
+
+## The scene made again for the fifth batch of landmarks (not yet published)
+
+- The Wilson yard's ground (`data/wilson_yard_1950.json`) is laid as the other 1950 yards' (cinders, no trees, no undated
+  buildings), and Sunnyside Avenue (way 185490144), which today runs on across it to the 'L', stops at its edge as in 1950.
+- The photo survey's roofed ground on the truck lot west of the North Shore's tracks at Harrison Street, Milwaukee, is left
+  out: the 1951 photograph shows parked trailers and autos there, not roofs.
+- Both lines' scenes are made again for the new landmarks' grounds: the stand-ins inside the Norshore's wings and beside the
+  Howard's auditorium go, and the buildings on the north side of Howard Street that the Howard's old auditorium box had cleared
+  (ways 209957564, 209958968, 209957607) come back; Thorndale Plaza (way 210390977) comes back beside the Broadway Armory.
+- The Wilson yard's tracks are on the main line only: the Evanston line keeps its own copy of the side tracks south of
+  Howard, not yet made again with them.

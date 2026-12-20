@@ -91,6 +91,10 @@ GP_OPEN_XZ = [np.array([proj(a_, b_) for a_, b_ in g_['poly']]) for g_ in GP_GRO
 # the rail yards west of State about Roosevelt Road in 1950 (data/yards_1950.json)
 YARDS50 = json.load(open(os.path.join(ROOT, 'data/yards_1950.json')))
 YARDS50_XZ = [np.array([proj(a_, b_) for a_, b_ in y_['poly']]) for y_ in YARDS50['yards']]
+# the 'L''s Wilson Avenue yard in June 1950 (data/wilson_yard_1950.json, tools/wilson_yard.py): its ground as the other yards' (cinders,
+# no trees, no undated buildings)
+_WY_XZ = np.array([proj(a_, b_) for a_, b_ in json.load(open(os.path.join(ROOT, 'data/wilson_yard_1950.json')))['ground']['poly']])
+YARDS50_XZ.append(_WY_XZ)
 GP_GROVES_XZ = [np.array([proj(a_, b_) for a_, b_ in g_['poly']]) for g_ in GP_GROUNDS if g_['kind'] == 'trees']
 def locate(pts):
     """distance along the track and distance from it, for an array of (x, z). Round the Loop the
@@ -387,7 +391,11 @@ _pin = in_area(np.array([w['xz'].mean(0) for w in _pw])) if _pw else []         
 for w, _in in zip(_pw, _pin):
     if not _in: continue
     t = w['tags']; hw = t.get('highway')
-    pts = w['xz']; cur = [pts[0]]; run = 0
+    pts = w['xz']
+    if w['id'] == 185490144:                                       # Sunnyside Avenue: in 1950 it stopped at the Wilson yard; today it runs on across it to the 'L'
+        pts = pts[~inside(_WY_XZ, pts)]
+        if len(pts) < 2: continue
+    cur = [pts[0]]; run = 0
     for k_, (a, b) in enumerate(zip(pts[:-1], pts[1:])):
         run += np.linalg.norm(b - a); cur.append(b)
         if run > 120 or k_ == len(pts) - 2:
@@ -1139,8 +1147,15 @@ _sv = os.path.join(ROOT, 'data/reconstructed_survey.json')                  # an
 RECON_SURVEY = json.load(open(_sv))['buildings'] if os.path.exists(_sv) else []
 _n_loop = len(RECON_CHI); RECON_CHI = RECON_CHI + RECON_SURVEY
 _SV_YEAR = {'cook1938': 1938, 'lake1946': 1946, 'kenosha1937': 1937, 'mke1951': 1951}
+# The truck lot west of the North Shore's tracks at Harrison Street, Milwaukee: parked trailers and autos on the 1951
+# photograph, not roofs (the Harrison Street yard's survey, docs/DATA.md). The survey's roofed ground there is left out.
+_OPEN_LOTS = [(42.9967, 42.9974, -87.9181, -87.9174)]
+def _open_lot(b_, c_):
+    if b_.get('src') != 'mke1951': return False
+    la_, lo_ = unproj(c_[0], c_[1]); return any(a_ <= la_ <= b2_ and c2_ <= lo_ <= d2_ for a_, b2_, c2_, d2_ in _OPEN_LOTS)
 for i_, b_ in enumerate(RECON['buildings'] + RECON_CHI):
     p = np.array([proj(*v) for v in b_['poly']]); c = p.mean(0); s_, d_ = locate(c); s_, d_ = float(s_[0]), float(d_[0])
+    if _open_lot(b_, c): continue
     edge_ = np.vstack([p + (np.roll(p, -1, axis=0) - p) * t_ for t_ in (0, 0.25, 0.5, 0.75)])
     if d_ > reach_of(c, s_) or on_landmark(c) or overlaps_landmark(p) or on_railway(edge_, 7.5).any() or on_other_track(edge_).any() or _in_water(c) or on_shore50(c)[0]: continue
     typ = {'store': STORE, 'flat': FLAT, 'office': STORE, 'loft': STORE, 'apartment': APARTMENT, 'industrial': INDUSTRIAL, 'garage': GARAGE, 'civic': CIVIC}.get(b_['type'], HOUSE); lat, lon = unproj(c[0], c[1]); _nrec += 1
