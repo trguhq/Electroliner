@@ -1297,76 +1297,125 @@
  {
   "rank": 14,
   "name": "North Shore Line Harrison Street shops",
-  "name_today": "site of a school (shops razed about 1968)",
+  "name_today": "site of St. Augustine Preparatory Academy's playing field (shops razed about 1968)",
   "address": "S 5th St at W Harrison Ave, Milwaukee WI",
   "lat": 42.99656,
-  "lon": -87.91636,
-  "coord_basis": "measured on the Milwaukee County 1951 air photo",
-  "year": null,
+  "lon": -87.91626,
+  "coord_basis": "the middle of the car shop, measured on the Milwaukee County 1951 air photograph (0.5 m pixels, registered to about 2 m against today's streets), with every building's outline traced on it; the model's frame runs east and south from that point. Its look from period photographs of 1947-1953 (The Trolley Dodger, Don's Depot) and CERA Bulletin 107's track map 26",
+  "year": 1908,
   "demolished": 1968,
-  "height_m": 9,
-  "top_m": 9,
+  "height_m": 8.4,
+  "top_m": 9.9,
   "storeys": 1,
   "plan": {
-   "ew_m": 88,
-   "ns_m": 40,
-   "shape": "long E-W car shop with a parallel annex on its north side; smaller buildings along Harrison Avenue",
-   "note": "plan from the 1951 air photo: main shop 88 x 24 m, annex 63 x 14 m against its north side, a 51 x 16 m building 60 m further north (Merchandise Despatch house, probable). Year built NOT FOUND (year is null; the line reached Milwaukee in 1908; the shops are on the 1951 air photo). \"Shops building torn down around 1968\" (Trolley Dodger, from the route research). Heights and materials ESTIMATED."
+   "ew_m": 133,
+   "ns_m": 176,
+   "shape": "the car shop (four tracks through its west end) with the substation hall and rooms against its north side; the store house south of the yard; a long one-storey building north of it on Klondike Street; west of the main line by Harrison Avenue a two-storey frame building and a freight shed",
+   "note": "Plans from the 1951 air photograph, with each building's shadow left off: the car shop 77 x 21.5 m, the substation hall and the rooms east of it 47.5 x 16.5 m against its north side, the store house 30.5 x 15 m, the building on Klondike Street 49.5 x 15.5 m, the frame building and freight shed west of the tracks 7.2 x 47 m. An earlier reading (88 x 24 m, 63 x 14 m) took in the shadows, which lie due west of each building: the sun stood about 28 degrees up in the east (a car's shadow beside the main line). Heights from the shadows: the shop's parapet 8.4 m, the substation 8.8 m, the store house's ridge 6.7 m, the building on Klondike Street 5.3 m, the freight shed 3.8 m [the sun's height ESTIMATED to a few degrees]. Built 1908 by the Chicago & Milwaukee Electric Railway (its stone letterboard over the shop door, The Trolley Dodger); the substation and its track are on CERA Bulletin 107's map 26 (substation track i.p. 1912). The building on Klondike Street is not on CERA's map, which draws the railway's shops, substations and Merchandise Despatch houses: it is not the Merchandise Despatch house, which CERA puts west of the main line at Harrison Avenue with the M.D. tracks; its use NOT FOUND. The frame building and the shed west of the tracks: ESTIMATED places and sizes from the photograph and period photographs (which show a two-storey frame building of dark clapboard and a long freight shed on posts). Walls, windows, doors and roofs from photographs of 1947-1953 where they show them (round-headed windows between pilasters, a stone-coped parapet, the substation's braced door, the shop's glazed doors); the rest ESTIMATED. See docs/DATA.md."
   },
-  "description": "The railway's Milwaukee car shop and yard on the north bank of the Kinnickinnic River, east of the main tracks where they curve off the river bridge into South 5th Street; about ten yard tracks fan out beside it. The Harrison Street stop is at the shop gate.",
+  "description": "The North Shore's Milwaukee car shop and yard on the north bank of the Kinnickinnic River, east of the main tracks where they curve off the river bridge into South 5th Street: a red brick shop of 1908 with round-headed windows and four tracks through its west end, the substation against it, the store house, and a fan of storage tracks where cars and trailers for the ferry-truck service stood, all under trolley wire. West of the tracks at Harrison Avenue stood the Merchandise Despatch tracks and freight house. The Harrison Street stop is at the shop gate.",
   "side_of_track": "east",
-  "distance_m": 70,
+  "distance_m": 85,
   "confidence": 3,
   "sources": [
    "https://lio.milwaukeecountywi.gov/imagery/rest/services/aerial/aerial_1951/ImageServer",
-   "https://thetrolleydodger.com/"
+   "https://www.trainweb.us/northshore/nsl/bul107/187.jpg",
+   "https://thetrolleydodger.com/2021/11/19/milwaukee-then-and-now/",
+   "https://thetrolleydodger.com/2015/08/22/a-north-shore-line-potpourri-part-two/",
+   "https://thetrolleydodger.com/2017/10/28/the-north-shore-line-in-milwaukee-then-and-now/",
+   "https://donsdepot.irm.org/dr3213.htm"
   ],
   "tiers": [
    {
     "from_m": 0,
-    "to_m": 9,
-    "ew_m": 88,
-    "ns_m": 24,
-    "offset_east_m": 0,
-    "offset_south_m": 0,
+    "to_m": 8.4,
+    "ew_m": 77.0,
+    "ns_m": 21.5,
+    "offset_east_m": 0.0,
+    "offset_south_m": 0.0,
     "shape": "box",
-    "note": "main shop [height estimated]"
+    "note": "the car shop [height from its shadow]"
    },
    {
     "from_m": 0,
-    "to_m": 7,
-    "ew_m": 63,
-    "ns_m": 14,
-    "offset_east_m": 9,
-    "offset_south_m": -19,
+    "to_m": 8.8,
+    "ew_m": 47.5,
+    "ns_m": 16.5,
+    "offset_east_m": 10.25,
+    "offset_south_m": -19.0,
     "shape": "box",
-    "note": "north annex [height estimated]"
+    "note": "the substation hall and the rooms east of it [heights from the shadows; the rooms ESTIMATED]"
    },
    {
     "from_m": 0,
-    "to_m": 6,
-    "ew_m": 51,
-    "ns_m": 16,
-    "offset_east_m": -20,
-    "offset_south_m": -65,
+    "to_m": 6.7,
+    "ew_m": 30.5,
+    "ns_m": 15.0,
+    "offset_east_m": -15.25,
+    "offset_south_m": 55.75,
     "shape": "box",
-    "note": "building near Harrison Avenue [height estimated]"
+    "note": "the store house [ridge from its shadow]"
+   },
+   {
+    "from_m": 0,
+    "to_m": 5.3,
+    "ew_m": 49.5,
+    "ns_m": 15.5,
+    "offset_east_m": -28.75,
+    "offset_south_m": -64.5,
+    "shape": "box",
+    "note": "the building on Klondike Street [height from its shadow; use not found]"
+   },
+   {
+    "from_m": 0,
+    "to_m": 8.5,
+    "ew_m": 7.2,
+    "ns_m": 16.0,
+    "offset_east_m": -90.0,
+    "offset_south_m": -103.75,
+    "shape": "box",
+    "note": "west of the tracks at Harrison Avenue: the two-storey frame building [place and size ESTIMATED]"
+   },
+   {
+    "from_m": 0,
+    "to_m": 4.3,
+    "ew_m": 7.2,
+    "ns_m": 31.0,
+    "offset_east_m": -90.0,
+    "offset_south_m": -80.25,
+    "shape": "box",
+    "note": "the freight shed by the Merchandise Despatch tracks [place and size ESTIMATED]"
    }
   ],
   "colours": {
    "walls": [
-    0.6,
-    0.32,
-    0.26
+    0.5,
+    0.27,
+    0.2
    ],
    "crown": [
-    0.6,
-    0.32,
-    0.26
+    0.74,
+    0.7,
+    0.62
    ],
-   "note": "ESTIMATED red-brown brick."
+   "note": "red-brown brick with stone copings, sills and letterboard; the store house and the building on Klondike Street light painted; the frame building dark green-grey clapboard with white trim (the colour postcard of the Electroliner at Harrison Street). Shades ESTIMATED."
   },
-  "lit_at_night": "Not known."
+  "lit_at_night": "The shop worked nights [ASSUMED]: its windows and open doors lit from lamps inside; a lamp on every switch stand.",
+  "model": {
+   "kind": "harrison_shops",
+   "plan_m": [
+    190,
+    230
+   ],
+   "grid_deg": 0.0
+  },
+  "grounds": {
+   "ew_m": 150,
+   "ns_m": 116,
+   "offset_east_m": -46.0,
+   "offset_south_m": 18.25,
+   "note": "the yard from the main line to the shop's east end, the Kinnickinnic's bank to the wye: tracks, cinders and the railway's buildings in 1950 (the 1951 air photograph); today a school's playing field and its planting"
+  }
  },
  {
   "rank": 15,

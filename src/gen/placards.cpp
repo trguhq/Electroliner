@@ -112,7 +112,7 @@ extern const Placard PLACARDS[] = {
   {"Milwaukee Road Union Depot", -20030.0f, -112962.3f, 42.7f},
   {"Town of Lake Water Tower", -20425.1f, -105785.8f, 45.6f},
   {"Church of the Gesu", -21015.6f, -113116.7f, 76.2f},
-  {"North Shore Harrison Street shops", -20115.3f, -108508.2f, 9.0f},
+  {"North Shore Harrison Street shops", -20107.0f, -108508.2f, 9.9f},
   {"North Shore Line Kenosha station", -13952.6f, -61948.0f, 7.6f},
   {"North Shore Line Racine station", -11852.3f, -77717.5f, 8.0f},
   {"Public Service Building", -19905.7f, -113005.6f, 24.0f},

@@ -1,0 +1,57 @@
+{
+ "note": [
+  "The North Shore Line's Harrison Street yard, east of the main line between the Kinnickinnic River bridge and Harrison Avenue, Milwaukee, about 1950. Laid by tools/harrison_yard.py, called from tools/build_branches.py; see docs/DATA.md, 'The North Shore Line's Harrison Street shops and yard'.",
+  "Sources: the Milwaukee County 1951 air photograph (aerial_1951, 0.5 m pixels) for where each body track lies, where it ends and where the cars stood on it; CERA Bulletin 107, track map 26 ('Harrison', with the list 'Tracks in east yard at Harrison, in geographical order from north to south') for what the tracks were and how many; photographs on The Trolley Dodger and Don's Depot for the turnouts and the overhead.",
+  "Every body track runs due east, at the latitude given (read off the photograph, to about a metre), to its end: a bumping post, or inside the shop (the four car barn tracks) or the substation. The ladders are a reconstruction (ESTIMATED): the photograph is too coarse to show a switch. Each ladder leaves our northbound track by a turnout to the right, curves at its radius round to its heading, and its tracks come off it by turnouts and curves of the radius given; the switch places follow (tools/harrison_yard.py). The photograph shows the fan of curves meeting the main line in two sheaves, about 146,030 and 146,080 m along our line, and the wye's north leg curving off the main line just south of Klondike Street.",
+  "Our main line through the curve here lies up to 10 m east of where the photograph puts the main tracks (docs/DATA.md); the ladders leave OUR track, so they are drawn shorter than they were.",
+  "CERA's list, north to south: wye (north leg i.p. 1919, south leg i.c. 1923), substation track, car barn #4, #3, #2, #1 (the old wye's tail), four storage tracks (trailer loading), material track, store house track, storage track. The photograph shows seven tracks with cars between the shop and the store house where that list has six; all seven are laid, and which of them was the material track is ASSUMED."
+ ],
+ "leads": [
+  {"name": "storage lead", "heading": 55, "radius": 45, "first_at": 4, "search": [145980, 146200], "length": 80, "tracks": [
+    {"name": "storage track (south)", "cera": "Storage Track: i.b. 1919, 1924", "lat": 42.995946, "end_lon": -87.916175, "radius": 40}
+  ]},
+  {"name": "south lead", "heading": 50, "radius": 55, "first_at": 3, "search": [145980, 146200], "length": 120, "tracks": [
+    {"name": "store house track", "cera": "Store House Track: i.p. 1916", "lat": 42.99616, "end_lon": -87.91591, "radius": 40},
+    {"name": "material track", "cera": "Material Track: i.b. 1919, 1924", "lat": 42.996201, "end_lon": -87.91591, "radius": 40},
+    {"name": "storage track 4", "cera": "Storage Track (Trailer loading): i.b. 1919, 1924", "lat": 42.996246, "end_lon": -87.91591, "radius": 40}
+  ]},
+  {"name": "middle lead", "heading": 50, "radius": 55, "first_at": 3, "search": [145980, 146200], "length": 120, "tracks": [
+    {"name": "storage track 3", "cera": "Storage Track (Trailer loading): i.b. 1919, 1924", "lat": 42.996297, "end_lon": -87.91591, "radius": 40},
+    {"name": "storage track 2", "cera": "Storage Track (Trailer loading): i.b. 1919, 1924", "lat": 42.996345, "end_lon": -87.91591, "radius": 40},
+    {"name": "storage track 1", "cera": "Storage Track (Trailer loading): i.p. 1916", "lat": 42.996392, "end_lon": -87.91591, "radius": 40},
+    {"name": "shop side track", "cera": "not in CERA's list (ASSUMED a storage track)", "lat": 42.996439, "end_lon": -87.91591, "radius": 40}
+  ]},
+  {"name": "north lead", "heading": 45, "radius": 50, "first_at": 3, "search": [145980, 146200], "length": 120, "tracks": [
+    {"name": "car barn track 1", "cera": "Car Barn #1 (Wye): i. 1908; north leg r.c. 1923", "lat": 42.996493, "end_lon": -87.915837, "radius": 35},
+    {"name": "car barn track 2", "cera": "Car Barn #2: i. 1908; realigned with switch to south c. 1923", "lat": 42.996537, "end_lon": -87.915837, "radius": 35},
+    {"name": "car barn track 3", "cera": "Car Barn #3: i. 1908; realigned with switch to south c. 1923", "lat": 42.996581, "end_lon": -87.915837, "radius": 35},
+    {"name": "car barn track 4", "cera": "Car Barn #4: i. 1908; realigned with switch to south c. 1923", "lat": 42.996625, "end_lon": -87.915837, "radius": 35},
+    {"name": "substation track", "cera": "Substation Track: i.p. 1912; realigned with switch to south c. 1923", "lat": 42.99672, "end_lon": -87.916332, "radius": 35}
+  ]}
+ ],
+ "wye": {"name": "north leg and tail", "cera": "Wye: North leg i.p. 1919; south leg i.c. 1923", "leaves_s": 146168, "radius": 26, "end_lon": -87.916055, "south_leaves_s": 146095},
+ "spans_note": "Cross-span wires (src/world.cpp, harrison_spans): each [lat, lon, lat, lon, end, end] from one end to the other, an end a wooden pole or an eyebolt in a building's wall. Every track of the yard that a span crosses hangs its trolley wire from it. Over the body tracks the spans run north and south about 25 m apart: from eyebolts in the shop's south wall to poles beside the store house track; inside the shop wall to wall under the roof; across the throat two lines of spans on poles set between the tracks where they stand far enough apart. ASSUMED: their places and spacing, worked out to stand 2.6 m at least from a track's middle and clear of the buildings (the 1951 air photograph is too coarse to show a wire or a pole).",
+ "spans": [
+  [42.9964651, -87.9165617, 42.9961347, -87.9165617, "wall", "pole"],
+  [42.9964651, -87.916272, 42.9961347, -87.916272, "wall", "pole"],
+  [42.9964651, -87.9159822, 42.9961347, -87.9159822, "wall", "pole"],
+  [42.995915, -87.9165376, 42.9959762, -87.9165376, "pole", "pole"],
+  [42.995915, -87.9162358, 42.9959762, -87.9162358, "pole", "pole"],
+  [42.9966551, -87.916598, 42.9964651, -87.916598, "wall", "wall"],
+  [42.9966551, -87.9162961, 42.9964651, -87.9162961, "wall", "wall"],
+  [42.9966551, -87.9159943, 42.9964651, -87.9159943, "wall", "wall"],
+  [42.9967604, -87.9164772, 42.9966587, -87.9164772, "pole", "wall"],
+  [42.9969179, -87.9164772, 42.9968423, -87.9164772, "pole", "pole"],
+  [42.9969179, -87.9161512, 42.9968423, -87.9161512, "pole", "pole"],
+  [42.9969405, -87.9168998, 42.9967559, -87.9168998, "pole", "pole"],
+  [42.9967559, -87.9168998, 42.9964606, -87.9168998, "pole", "pole"],
+  [42.9964606, -87.9168998, 42.9960537, -87.9168998, "pole", "pole"],
+  [42.9960537, -87.9168998, 42.9959141, -87.9168998, "pole", "pole"],
+  [42.9968909, -87.9171171, 42.9966299, -87.9171171, "pole", "pole"],
+  [42.9966299, -87.9171171, 42.9964084, -87.9171171, "pole", "pole"],
+  [42.9964084, -87.9171171, 42.9960501, -87.9171171, "pole", "pole"],
+  [42.9960501, -87.9171171, 42.9959096, -87.9171171, "pole", "pole"]
+ ],
+ "cars_note": "Steel cars standing in the yard, drawn by src/sim.cpp from the table tools/harrison_yard.py writes (HARRISON_CARS): on each track named, so many cars coupled together, the first 2 m short of its bumping post. The 1951 air photograph shows strings of cars standing at the east ends of storage tracks 1 to 3; how many stood there on a weekday morning in June 1950, and which cars, is ASSUMED.",
+ "cars": [["storage track 1", 2], ["storage track 2", 3], ["storage track 3", 2]]
+}
