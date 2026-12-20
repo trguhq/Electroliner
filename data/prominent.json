@@ -1370,169 +1370,254 @@
  {
   "rank": 17,
   "name": "Wilson Shops and Lower Wilson yard",
-  "name_today": "(destroyed by fire 26 Oct 1996; site rebuilt)",
-  "address": "west of the main line between Montrose and Wilson (about 4500 N. Clifton/Broadway)",
-  "lat": 41.9635,
-  "lon": -87.6583,
-  "coord_basis": "centre of the former yard site (OSM way 158977070, now parking) [estimated position of the shop within it]",
-  "year": 1900,
+  "name_today": "(the shop burned 26 October 1996 and was cleared; the site rebuilt as Wilson Yard, 2010)",
+  "address": "east side of the main line between Montrose and Sunnyside Avenues (the shop); the lower yard and Lower Wilson on to Wilson Avenue, behind the Broadway buildings",
+  "lat": 41.962881,
+  "lon": -87.657004,
+  "coord_basis": "the middle of the shop's plan as laid over the route (data/wilson_yard_1950.json: 19.8 m east of track 4 at s = 20207), from the 1938-39 air photograph",
+  "year": 1901,
   "demolished": 1996,
   "height_ft_cited": null,
-  "height_m": 13.0,
-  "top_m": 13.0,
-  "floors": 1,
-  "storeys": 1,
+  "height_m": 17.5,
+  "top_m": 33.3,
+  "floors": 3,
+  "storeys": 3,
   "plan": {
-   "ew_m": 24,
-   "ns_m": 100,
-   "shape": "long four-track car shop on the elevated yard deck, with an elevated storage yard beside it and a ground-level yard below reached by two ramps",
-   "note": "c.1900, four-track inspection and repair shop on the elevated level, still in use in 1950, burned 1996 (all sourced, chicago-l.org). Dimensions and materials [estimated]."
+   "ew_m": 29,
+   "ns_m": 130,
+   "shape": "a long shop on the steel at the main line's level, east of its east track: 29 m wide, 130 m from the office storeys at its south end, rounded where the yard's curved lead passes them, to its north end at Sunnyside Avenue",
+   "note": "chicago-l.org (Wilson Shops and Yard): \"a massive four-track, three-story\" brick shop on the elevated level, offices in its upper stories, 39,205 sq ft; the yard 105,200 sq ft. Its place and length from the 1938-39 air photograph laid over our tracks; width from four tracks at 6 m [estimated]; heights from the photographs of the 1910s and 1940s against a storey of about 3.5 m [estimated]: the deck 6.3 m over the ground, the eaves 9.2 m over the deck, the ridge 11.0 m, the monitor 12.9 m, the office storeys' roof 15.0 m, the stack 27 m."
   },
-  "description": "The Northwestern Elevated's main shops: a long shed-like car shop standing on the steel structure at track level (deck about 6 m up) beside the west side of the main line, with fans of storage tracks full of wooden cars, and beneath them the ground-level Lower Wilson yard. The Lower Wilson terminal (stucco Craftsman headhouse on Broadway, closed 1 Aug 1949) was still standing but disused. Materials not established - probably corrugated metal and timber on steel framing.",
+  "description": "The Northwestern Elevated's main shops (1900-01): a long brick shop of four tracks standing on steel at the main line's own level, its west wall a few metres from the northbound track, the trains passing its tall windows; three storeys of offices over its south end, their corner rounded where the curved lead from Montrose Avenue sweeps past them, and a steel stack. East of it two storage tracks on steel with old wooden cars, and the two-track ramp down to the lower yard, which runs on north behind the Broadway buildings to the stub tracks and platforms of Lower Wilson (closed to passengers 1 August 1949). The tracks are laid with the line's other tracks (data/wilson_yard_1950.json).",
   "tiers": [
    {
     "from_m": 0,
-    "to_m": 6,
-    "ew_m": 24,
-    "ns_m": 100,
-    "offset_east_m": 0,
-    "offset_south_m": 0,
+    "to_m": 21.3,
+    "ew_m": 12.5,
+    "ns_m": 11.5,
+    "offset_east_m": 7.9,
+    "offset_south_m": 57.5,
     "shape": "box",
-    "note": "steel supporting structure/lower yard level (open in reality)"
+    "note": "the office storeys over the south end: ground tier, 7.4 m and more clear of the main line's east track (the plan is the model's) [estimated]"
    },
    {
-    "from_m": 6,
-    "to_m": 13,
-    "ew_m": 24,
-    "ns_m": 100,
-    "offset_east_m": 0,
-    "offset_south_m": 0,
+    "from_m": 0,
+    "to_m": 17.3,
+    "ew_m": 19.0,
+    "ns_m": 20.5,
+    "offset_east_m": 8.5,
+    "offset_south_m": 38.1,
     "shape": "box",
-    "note": "four-track shop building on the deck [estimated]"
+    "note": "the shop: ground tier, 7.4 m and more clear of the main line's east track (the plan is the model's) [estimated]"
+   },
+   {
+    "from_m": 0,
+    "to_m": 17.3,
+    "ew_m": 21.0,
+    "ns_m": 21.0,
+    "offset_east_m": 4.8,
+    "offset_south_m": 13.8,
+    "shape": "box",
+    "note": "the shop: ground tier, 7.4 m and more clear of the main line's east track (the plan is the model's) [estimated]"
+   },
+   {
+    "from_m": 0,
+    "to_m": 17.3,
+    "ew_m": 21.0,
+    "ns_m": 21.0,
+    "offset_east_m": 0.1,
+    "offset_south_m": -10.7,
+    "shape": "box",
+    "note": "the shop: ground tier, 7.4 m and more clear of the main line's east track (the plan is the model's) [estimated]"
+   },
+   {
+    "from_m": 0,
+    "to_m": 17.3,
+    "ew_m": 21.5,
+    "ns_m": 17.0,
+    "offset_east_m": -4.2,
+    "offset_south_m": -33.3,
+    "shape": "box",
+    "note": "the shop: ground tier, 7.4 m and more clear of the main line's east track (the plan is the model's) [estimated]"
+   },
+   {
+    "from_m": 0,
+    "to_m": 17.3,
+    "ew_m": 20.0,
+    "ns_m": 17.5,
+    "offset_east_m": -7.7,
+    "offset_south_m": -54.0,
+    "shape": "box",
+    "note": "the shop, to its north end at Sunnyside Avenue: ground tier, 7.4 m and more clear of the main line's east track (the plan is the model's) [estimated]"
    }
   ],
   "colours": {
    "walls": [
-    0.45,
-    0.42,
-    0.38
+    0.52,
+    0.31,
+    0.24
    ],
    "crown": [
-    0.35,
-    0.33,
-    0.31
+    0.27,
+    0.26,
+    0.25
    ],
-   "note": "Weathered dark paint/galvanised iron [estimated]."
+   "note": "Red-brown common brick, limestone sills and bands, a dark tar and gravel roof, the monitor's glazing [estimated: the photographs are black and white]."
   },
-  "lit_at_night": "Yard lights.",
-  "distance_from_track_m": 75,
-  "side": "west",
+  "lit_at_night": "Office windows and a few of the shop's windows lit; the yard's lamps on posts.",
+  "distance_from_track_m": 5,
+  "side": "east",
   "route_chainage_m": 12765,
   "sources": [
-   "https://www.chicago-l.org/stations/wilson.html"
+   "https://www.chicago-l.org/operations/yards/wilson.html",
+   "https://www.chicago-l.org/stations/wilson.html",
+   "https://www.chicago-l.org/operations/towers/montrose.html",
+   "https://www.chicago-l.org/operations/towers/wilson.html",
+   "ISGS 1938-39 Cook County air photograph (IL_Cook_1938_39)"
   ],
-  "confidence": 2,
+  "confidence": 3,
   "height_ft_cited_m": null,
-  "notes": ""
+  "notes": "Modelled in full (src/wilson.cpp); its tracks are the world's (data/wilson_yard_1950.json, tools/wilson_yard.py). The ground tiers stand 7.4 m and more clear of the main line's east track, so a strip along the shop's west wall is not covered by them.",
+  "model": {
+   "kind": "wilson_shops",
+   "plan_m": [
+    45,
+    140
+   ],
+   "grid_deg": 10.836,
+   "note": "src/wilson.cpp: chicago-l.org's pages on the yard, the station and Montrose and Wilson towers with their photographs (Montrose looking north, 1910s; the shops from Montrose, about the 1940s; the yard looking north-east, 1967) and Graham Garfield's track map of 1947; the ISGS air photograph of 1938-39. The frame runs along the main line (10.8 degrees off the grid)."
+  }
  },
  {
   "rank": 18,
   "name": "Sheridan Plaza Hotel",
   "name_today": "Sheridan Plaza Apartments",
-  "address": "4601-4613 N. Sheridan Rd (NE corner Wilson & Sheridan)",
+  "address": "4601-4613 N. Sheridan Road and 936-956 W. Wilson Avenue (NE corner of Wilson & Sheridan)",
   "lat": 41.96573,
   "lon": -87.65423,
   "coord_basis": "OSM way 210382115 bbox centre",
   "year": 1921,
   "demolished": null,
   "height_ft_cited": null,
-  "height_m": 44.0,
-  "top_m": 46.0,
+  "height_m": 42.3,
+  "top_m": 45.5,
   "floors": 12,
   "storeys": 12,
   "plan": {
    "ew_m": 68,
-   "ns_m": 41,
-   "shape": "rectangle; two-storey base with a ten-storey E/U-shaped block above",
-   "note": "About 225 x 130 ft, two-storey base plus ten floors (sourced: NR nomination). OSM bbox 68 x 41 m, 12 levels. Height [estimated]."
+   "ns_m": 40.5,
+   "shape": "a two-storey base over the site but its south-east corner (a six-flat); over it ten floors of rooms in \"a reverse letter F\": a range along the alley and two wings south to Wilson Avenue, along Sheridan Road and near the middle, the court between them open to the south",
+   "note": "The National Register nomination (1980): fronting about 225 by 130 feet; the base (lobby, lounges, dining rooms, shops); the reverse-F plan; the six-flat at the south-east corner, not razed until much later. The site is OpenStreetMap's (way 210382115). The wings' and the court's widths and the range's depth from the photographs of 1959 and 2010 and the 1938-39 air photograph [estimated]: the Sheridan Road wing 20 m, the court 13 m, the middle wing 17 m, the alley range 16 m deep. Heights [estimated]: the shops 5.4 m, the base's top 10.5 m, floors of 3.05 m to the roof at 41.0 m, the parapet 42.3 m, the towers' pinnacles to 45.5 m."
   },
-  "description": "Twelve-storey apartment hotel (Walter Ahlschlager): face brick with rich monochrome white terra cotta at the base, the corners and the top, the corner bays treated as 'towers' with continuous terra-cotta mouldings. One of the three tall buildings that mark Uptown from the train, 300 m east down Wilson Avenue.",
+  "description": "Twelve-storey apartment hotel (Walter W. Ahlschlager, 1919-21), the first tall building of Uptown: brown face brick over a two-storey base richly clothed in white terra cotta, its shops on Wilson Avenue and Sheridan Road under the round-arched windows of the lounge and dining rooms, urns along the base's roof; the rooms in a reverse F round a court open to Wilson Avenue over the lobby's barrel roof; slender \"towers\" of continuous terra-cotta mouldings at the wings' south ends and the north-west corner, with pinnacles, and little balustrades at the eleventh floor; the tall SHERIDAN PLAZA sign down the corner over Sheridan and Wilson. The six-flat on the site's south-east corner still stood. 300 m east of the 'L' down Wilson Avenue.",
   "tiers": [
    {
     "from_m": 0,
-    "to_m": 9,
-    "ew_m": 68,
-    "ns_m": 41,
-    "offset_east_m": 0,
-    "offset_south_m": 0,
+    "to_m": 10.5,
+    "ew_m": 50.0,
+    "ns_m": 40.5,
+    "offset_east_m": -9.0,
+    "offset_south_m": 0.3,
     "shape": "box",
-    "note": "two-storey base (sourced)"
+    "note": "the base under the court and the two wings (sourced: two storeys)"
    },
    {
-    "from_m": 9,
-    "to_m": 44,
-    "ew_m": 68,
-    "ns_m": 16,
-    "offset_east_m": 0,
-    "offset_south_m": 12,
+    "from_m": 0,
+    "to_m": 10.5,
+    "ew_m": 18.0,
+    "ns_m": 18.0,
+    "offset_east_m": 25.0,
+    "offset_south_m": -11.0,
     "shape": "box",
-    "note": "main range along Wilson [estimated arrangement]"
+    "note": "the base behind the six-flat"
    },
    {
-    "from_m": 9,
-    "to_m": 44,
-    "ew_m": 16,
-    "ns_m": 25,
-    "offset_east_m": -26,
-    "offset_south_m": -8,
+    "from_m": 0,
+    "to_m": 11.8,
+    "ew_m": 17.7,
+    "ns_m": 19.0,
+    "offset_east_m": 25.2,
+    "offset_south_m": 8.0,
     "shape": "box",
-    "note": "west wing on Sheridan"
+    "note": "the six-flat at the south-east corner (sourced; its size estimated)"
    },
    {
-    "from_m": 9,
-    "to_m": 44,
-    "ew_m": 16,
-    "ns_m": 25,
-    "offset_east_m": 26,
-    "offset_south_m": -8,
+    "from_m": 10.5,
+    "to_m": 42.3,
+    "ew_m": 68.0,
+    "ns_m": 16.0,
+    "offset_east_m": 0.0,
+    "offset_south_m": -12.0,
     "shape": "box",
-    "note": "east wing"
+    "note": "the range along the alley [estimated depth]"
    },
    {
-    "from_m": 44,
-    "to_m": 46,
-    "ew_m": 16,
-    "ns_m": 16,
-    "offset_east_m": -26,
-    "offset_south_m": 12,
+    "from_m": 10.5,
+    "to_m": 42.3,
+    "ew_m": 20.0,
+    "ns_m": 24.5,
+    "offset_east_m": -24.0,
+    "offset_south_m": 8.3,
     "shape": "box",
-    "note": "corner tower parapet [estimated]"
+    "note": "the Sheridan Road wing [estimated width]"
+   },
+   {
+    "from_m": 10.5,
+    "to_m": 42.3,
+    "ew_m": 17.0,
+    "ns_m": 24.5,
+    "offset_east_m": 7.5,
+    "offset_south_m": 8.3,
+    "shape": "box",
+    "note": "the middle wing [estimated width]"
+   },
+   {
+    "from_m": 42.3,
+    "to_m": 45.5,
+    "ew_m": 20.0,
+    "ns_m": 3.0,
+    "offset_east_m": -24.0,
+    "offset_south_m": 19.0,
+    "shape": "box",
+    "note": "the pinnacles on the towers' roof line [assumed still there in 1950]"
    }
   ],
   "colours": {
    "walls": [
-    0.66,
-    0.48,
-    0.36
+    0.55,
+    0.4,
+    0.3
    ],
    "crown": [
     0.9,
     0.88,
     0.82
    ],
-   "note": "Tan-red face brick, white terra cotta."
+   "note": "Brown face brick (the photograph of 2010; dark in that of 1959), common brick on the alley; white terra cotta on the base and the towers."
   },
-  "lit_at_night": "Roof sign not verified.",
+  "lit_at_night": "The rooms one by one, the shops and the lounge's arched windows at dusk, the SHERIDAN PLAZA sign in lamps [assumed lit].",
   "distance_from_track_m": 310,
   "side": "east",
   "route_chainage_m": 12935,
   "sources": [
    "https://archive.org/download/NationalRegisterNominationsForChicago/SheridanPlazaHotelNrNom_djvu.txt",
-   "https://www.openstreetmap.org/way/210382115"
+   "https://www.openstreetmap.org/way/210382115",
+   "https://theclio.com/entry/172653 (the photograph of 1959)",
+   "https://commons.wikimedia.org/wiki/File:Sheridan_Plaza_Hotel.JPG (2010)",
+   "ISGS 1938-39 Cook County air photograph (IL_Cook_1938_39)"
   ],
   "confidence": 3,
   "height_ft_cited_m": null,
-  "notes": ""
+  "notes": "Modelled in full (src/wilson.cpp).",
+  "model": {
+   "kind": "sheridan_plaza",
+   "plan_m": [
+    68,
+    41
+   ],
+   "grid_deg": 1.1,
+   "note": "src/wilson.cpp: the National Register nomination (1980), the photographs of 1959 (Clio) and 2010 (Wikimedia Commons), the 1938-39 air photograph, OpenStreetMap way 210382115"
+  }
  },
  {
   "rank": 19,
