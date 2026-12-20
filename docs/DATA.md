@@ -5439,3 +5439,100 @@ is shifted 6 m west at the Howard and 5 m at the Norshore.
   Once rebuilt, no building of the scene stands within either model's plan (checked against every outline and stand-in near
   them). Marshfield Avenue south of Howard Street, along the Howard's east side in 1950, is a service way today and the scene
   draws no street there.
+
+## The Broadway Armory (not yet published)
+
+The Broadway Armory, built in 1916 as the Chicago Arena ice rink, 5917 N. Broadway, until now a box under a pyramid, is
+modelled as it stood in June 1950 by `src/armory.cpp` (`armory_model`; the kind `broadway_armory` in
+`tools/build_skyline.py`). Its record in `data/prominent.json` now stands on the City's footprint and carries a `"model"`
+block and a `"grounds"` box. Triangles close to and far off: 10,546 and 876. It stands on the east side of Broadway south of
+Thorndale Avenue, its back to the 'L' embankment: the south end of Thorndale's platform faces its north end; the hall's east
+wall is 48 m from the northbound track, the aisle's 42 m and the annex on the alley 22 m. From the trains it is a long brick wall of piers and
+clerestory windows over the aisle, the annex and the yard; from Thorndale's platform the north block and the hall's north
+gable; from Granville's platform, 450 m off, the gable over the shops along Thorndale Avenue.
+
+Sources:
+- Women and Leadership Archives, Loyola University Chicago, "A Community Dream: The Extended Evolution of Chicago's Broadway
+  Armory Park" (11 April 2023): built by the Wood-Springer Company in 1916 as the Chicago Arena, "Chicago's great inland
+  lake"; the rink "300 feet by 115 feet", $500,000 and six months to build; "balcony dining rooms 'as cozy as your
+  library'"; leased to the War Department as an armory in October 1919, dedicated in February 1920; of the photograph of
+  1920, "The building's opulent, glass-filled entrance, ornate ironwork, and appealing red brick does not resemble a
+  foreboding fortress like many other armories of the era"; a new roof in the rehabilitation before the park opened on
+  1 April 1985. Its photographs: the rink in 1917 and the "4th Reg. Armory" in 1920 (Chicago History Museum), the Broadway
+  front with a fire engine (Edgewater Historical Society, about 1990), an aerial view from the north-west of 2011.
+- The Chicago Park District's history of the park: "In 1916, architects Carpenter & Weldon designed the enormous Winter
+  Garden Ice Skating Rink"; the State's armory by the end of the First World War; leased to the District in 1979, bought in
+  1998; "five gymnasia and 13 rooms" (quoted on Forgotten Roller Rinks of the Past).
+- Forgotten Roller Rinks of the Past, "202nd Armory Rink (aka Two-OH-Two)", after Tom Russo, Chicago Rink Rats: the
+  Winter Garden opened in 1917, 115 by 300 ft; the National Guard's headquarters by 1928; "The World's Largest Roller
+  Skating Rink" from 1937 until 1942, when the drill floor was wanted for the 202nd Battalion; the photographs of 1917 and
+  1920, the roller rink on 12 March 1938 (looking along the hall: a gallery on one side, tall windows on the other, small
+  windows high in the end wall), and the Broadway front in 2009 (Google Street View).
+- Edgewater Historical Society, Broadway slide show: the front with the fire engine; Broadway looking south from Thorndale
+  (1980s). chicago-l.org's Thorndale page: the views south from the platform of 2001 and 2012.
+- The Cook County air photograph of 1938-39 (Illinois State Geological Survey, IL_Cook_1938_39, read at its native 0.5 m):
+  the hall's dark roof crossed by sixteen stripes, a light roof along Broadway and over the north end, a light roof over
+  the annex on the alley, trees in the yard south of it and a light roof at the yard's south end. Today's
+  orthophotograph (Esri World Imagery) and OpenStreetMap way 192993421 (the City's footprint, 73 by 111 m) for the plan;
+  the Cook County Assessor's parcels for the neighbours' years.
+
+- *The frame*: u east and v south along Broadway's grid, 1.3 degrees off the route's; the record's point is the plan's
+  centre (it moved 0.3 m). The footprint's walls lie within 0.5 m of the plan.
+- *The head-house on Broadway*:
+  - the entrance pavilion of cream stone, 11.0 m wide and 0.6 m proud of the fronts, its south edge where the range
+    begins: two broad piers either side of a round arch of 5.4 m, the arch filled with glass over a screen of doors (its
+    bars painted light, as in 1920), the fanlight's radiating bars; the archivolt and keystone, roundels in the spandrels,
+    an impost band, the entablature and its cornice, an attic with a raised panel and its cap; on top the crest (a
+    pedestal, an aedicule with a niche, a little dome and a finial, scrolls either side) and two flagpoles behind it, as in
+    the photographs of 1920 and 2009;
+  - the north block (14.2 m deep, 45.8 m across): on Broadway a bay of red brick north of the pavilion with a window on
+    each floor (as in 1920 and 2009); its north face over the lot by Thorndale and its east face on the alley in browner
+    brick with windows on two floors and a door; a stone coping;
+  - the range along Broadway (5.4 m deep, 92 m from the pavilion to its south end): fifteen bays, each a round-headed
+    window upstairs with its header course and keystone and a window below, or in every fourth bay a door with a stone
+    surround; a granite plinth, the belt course under the upper sills, a corbel course and the cornice band, the parapet
+    with its coping and two merlons to a bay; its lean-to roof rising behind the parapet to the hall's wall; its south end
+    on the gap before 5857 N. Broadway.
+- *The drill hall* (38.8 by 95.6 m, sixteen bays of 5.98 m): brick walls on piers that rise past the eaves with stone
+  caps (as the photograph of 2011 shows them along the west side); on the west a strip of clerestory windows, two to a
+  bay, over the range's roof; on the east tall steel-sashed windows over the aisle's roof under stone lintels, a string
+  course under them, and north of the aisle windows below as well; the north end over the north block and the south end,
+  each with a row of eight small windows under the eaves (the 1938 photograph's end wall) and a gable with a parapet and
+  a stone coping on its rakes; the roof two low slopes of dark felt with the trusses' lines standing up as ribs, a ridge
+  roll and ventilators on the ridge.
+- *The 'L' side*: the aisle along the hall's east wall (6.4 m wide, from the annex's north wall to 3 m short of the hall's
+  south wall), its lean-to roof dark with the hall's on the 1938 photograph, windows to the yard and a row of small ones
+  over the annex's roof, a door on the alley; the annex (19.6 by 31.7 m, one storey) with a garage door on the alley's
+  turn and windows on the alley and the yard; the shed at the yard's south end; the yard's brick wall on the alley with a
+  gate, and on its south side; downspouts on the hall and the aisle.
+- *After dark*: about a third of the head-house's windows and a fifth of the hall's clerestory light one by one; the lobby
+  behind the arch and the two lanterns on the piers at dusk. Nothing is floodlit (none known).
+- ESTIMATED from the photographs' proportions (storeys of the range against its windows and the pavilion's arch): the
+  range's belt course 4.6 m, cornice band 9.3 m, parapet 10.3 m and merlons to 11.1 m; the north block's parapet 11.5 m;
+  the pavilion's top 11.6 m, its crest to 15.9 m and the flagpoles to 18.4 m; the arch's springing 5.1 m and crown 7.8 m;
+  the range's roof from 9.5 m at its front to 11.6 m at the hall; the hall's eaves 13.6 m and ridge 17.6 m (a rise of 4 m,
+  the record had 18 m), the piers to 14.35 m; the aisle's walls 7.4 m and its roof from 7.0 to 8.0 m; the annex 5.3 m, the
+  shed 4.5 m, the yard's wall 2.3 m; the windows' sizes; the shades of the brick and stone.
+- ASSUMED: the roof's form in 1950 (today's of the 1980s is a low gable; the 1938 photograph shows sixteen dark stripes
+  across it, drawn as ribs at the trusses' lines) and the ventilators; the clerestory windows' places outside (the
+  photographs of 1917 and 1938 show them from within); the aisle's walls and windows; the annex's height and openings, the
+  shed's form, the yard's walls and gate, the downspouts; the north block's windows and door (the photographs show its
+  brick, not its windows clearly); fifteen bays on Broadway (counted 14 to 16), the doors in every fourth bay with their
+  stone surrounds (as today's), the corbel course; the lanterns, the fan's light bars and the flagpoles as in 1920 and 2009;
+  soot on the brick of 1950. No sign or lettering is drawn (the banner and marquee over the entrance in 1920 are not known
+  for 1950); no flag.
+- The record: placed on the plan's centre; its height 13.6 m to the eaves and its top 17.6 m (they were 18 m both); its
+  plan 70.8 by 109.8 m; its ground tiers the head-house with the hall (46.7 by 110.7 m) and the 'L' side's buildings and
+  yard (25.4 by 80.1 m; its east edge 1.4 m short of the annex's south-east corner, so that the box keeps the 7 m from the
+  western track's centre that `tools/build_skyline.py` keeps, and the model is not moved); a tier of the roof to 17.6 m;
+  its colours, sources and confidence (3, from 2). Its `"grounds"` box covers the head-house, the hall and the aisle.
+- Scene buildings and trees, for the merge and the next build of the main line's scene: the new ground tiers lie within
+  the old 73 by 111 m box, so nothing more is cleared. One building comes back: OpenStreetMap way 210390977, Thorndale
+  Plaza, 1123-1129 W. Thorndale Avenue (one storey; the assessor's year 1913), which lay within the old box's reach at its
+  north-east corner (the alley and this store, not the armory). Ways 210392143 (5857 N. Broadway, three storeys, 1908 by the
+  assessor), 210392404 and 1509645547 (the garages behind it) stay out as before, their centres within the scene builder's
+  6 m of the hall's tier; 5857 N. Broadway stood against the hall's south wall in 1950, so the gap there stays until the
+  builder lets it in. The grounds box takes out eight of the trees the scene scatters over today's Broadway Armory Park
+  (OpenStreetMap way 1509645561, the whole block from Thorndale Avenue) inside the head-house, the hall and the aisle (in
+  today's scene they stand inside the walls, four of them through the roofs); the two in the yard stay. The lot between the
+  north block and Thorndale Avenue keeps the park's lawn and paths of today; what stood there in 1950 is not known.
