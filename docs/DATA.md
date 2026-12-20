@@ -4857,3 +4857,122 @@ block of rooms) and its lit top; no pinnacles, tracery or ornament.
   walls, with their windows (`src/edgewater_nash.cpp`).
 - The south-east block's north wall, east of the two-storey range along 26th Avenue (where the assembly building no
   longer stands against it), is drawn as well.
+
+## The Howard and Norshore Theatres (not yet published)
+
+Two theatres on the south side of Howard Street by the 'L''s Howard terminal, until now boxes from the first list of
+landmarks, are modelled as they stood in June 1950 by `src/howard_theatres.cpp` (`MODEL_HOWARD_THEATRE`, kind 33, and
+`MODEL_NORSHORE`, kind 34), each drawn whole within the near skyline's 4.5 km and as its masses beyond (triangles close and
+far, counted by a native program that builds both meshes: the Howard 16,257 and 1,151, the Norshore 16,090 and 1,072). The
+same program finds no two faces of different colours lying in one plane and overlapping, in any of the four meshes (the old
+boxes did: the Norshore's auditorium and stage house were both 40 m wide, and their side walls flickered). Both records now
+stand at their plans' centres with `"model"` blocks (the street grid 0.59 and 0.48 degrees off the frame's axes). The 1938-39
+air photograph stands 4 to 6.5 m east of today's maps here (its edges against the 2018 photograph's): what is taken from it
+is shifted 6 m west at the Howard and 5 m at the Norshore.
+
+- **The Howard Theatre** (1917, Henry L. Newhouse; Balaban & Katz's soon after; 1,625 seats; closed 1975; the auditorium razed
+  in 1999, the front block kept), 1621 W. Howard St., in the Howard Theatre Building (1615-47), which runs along the south side
+  of Howard Street from the 'L''s embankment east to Marshfield Avenue. Sources: Cinema Treasures, theatre 989 (its history and
+  comments; photographs: the front on a postcard of the 1920s, the front from the north-west in the 1920s, 1927 from the east,
+  December 1929 at night, the 1940s and the mid 1950s from the 'L' platform, 1962, the back from the tracks in the 1960s,
+  2017); the colour photograph of about 1950 on theatre 964's page (the lanterns seen over the 'L' from the west);
+  OpenStreetMap way 209957494 for the front block; the 1938-39 air photograph (ISGS) for the auditorium.
+  - *The plan:* the front block is OpenStreetMap's (77 by 19 m), the theatre's front 15.8 m wide in its middle with the lobby
+    block 4.5 m deeper behind it; its south-west corner by the embankment is cut back to 4.7 m from the track (today's outline
+    comes within 2.4 m of the scene's track, and the embankment's wall stands 4 m out). The auditorium as the air photograph
+    shows it: behind the east wing, its east wall on Marshfield Avenue's building line, its west wall along the embankment 12
+    to 23 m from the track, its axis along the 'L', the stage and its fly tower at the south-east end (the fly tower's north
+    wall where its shadow falls across the auditorium's roof, the sun to the south).
+  - *The front block:* three storeys of shops and flats in red-brown brick and white terra cotta: shopfronts with sign boards
+    and awnings, windows in white surrounds (cartouches over some), quoins, a frieze, a dentil cornice and a parapet with
+    urns; the return on Marshfield Avenue with a corner shop; the end and the cut corner by the embankment; the backs in
+    common brick with wooden back porches and a fire escape.
+  - *The theatre's front:* the great arch between two brick towers with white quoins and cartouches. Under the arch the doors,
+    the box office and poster frames below the marquee; over the marquee the brick tympanum, recessed, with a triple window
+    and an eagle; the arch's band latticed, with lozenges; over it the crest, HOWARD THEATRE round its outer band and a finial
+    at 16 m. On the towers the domed lanterns: an octagonal drum with arched openings, a white ribbed dome, a little lantern and
+    a finial at 21.6 m. They are on the photograph of about 1950 and gone in that of the mid 1950s.
+  - *The vertical sign* (the photographs from the 'L' of the 1940s and the mid 1950s, and 1962): HOWARD a letter over another
+    on both sides of a dark blade standing out from the arch's west side, the letters and the edges in bulbs, a white rim
+    and lozenges between the letters, a crown and a finial on top, struts back to the front.
+  - *The marquee* (the photographs of the mid 1950s and 1962): a box over the pavement, HOWARD in lights on a dark red panel
+    between rows of red bulbs in the middle of its face and a board either side (BARGAIN MATINEES; DAILY TO 6, SAT. TO 5, as in
+    the mid 1950s), boards on its ends, bulbs all round and under it, rods back to the front.
+  - *The auditorium and the stage:* walls of common brick with pilaster strips and a coping, exits and fire escapes on
+    Marshfield's side, billboards on the wall toward the 'L' (the 1960s), the fly tower with louvres; flat roofs with a
+    skylight and ventilators; the boiler room's chimney.
+  - *After dark* the marquee's bulbs, boards and HOWARD, the vertical sign's letters and edges and the lanterns' ribs (in bulbs,
+    as in December 1929) light at dusk; the lobby glows through the doors, the shops light, the flats one by one.
+  - ESTIMATED: the auditorium's plan and the fly tower's place; every height (the block's parapet 13.75 m, the towers 14.8 m,
+    the crest 16 m, the lanterns' finials 21.6 m, the auditorium's walls 15.8 m, the fly tower 21.8 m, the chimney 34 m);
+    the vertical sign (a blade 0.56 m thick standing 2.25 m out, 6.7 to 20.9 m, its finial to 22.2 m); the marquee (14 m long,
+    4.3 to 6.3 m, 2 m out); the windows' and shopfronts' sizes. ASSUMED: the marquee of the mid 1950s already there in June
+    1950, with the face's texts of the mid 1950s and AIR COOLED on its ends; the lanterns' ribs lit in 1950; the shops' names
+    but those of a bakery, a hosiery shop and a food shop on the east wing (the photograph of the 1940s); the billboards in
+    1950 and their posters (no lettering); the back porches (wooden, grey) and the fire escapes; the auditorium's openings,
+    the skylight and the ventilators.
+- **The Norshore Theatre** (1926, Rapp & Rapp for Lubliner & Trinz, run by Balaban & Katz; opened 17 June 1926; 3,017 seats;
+  closed 1957, razed December 1960), 1749 W. Howard St., on the south side between the Howard Bowl (west) and the North Shore
+  National Bank (east, at Hermitage Avenue), 120 m west of the 'L'. Sources: Cinema Treasures, theatre 964 (its history and
+  comments: the white tile work, its place between the Howard Bowl and the bank, the Ship restaurant; the rendering of 1925;
+  photographs of 1926 from the east, from the west and of the front, 1926 and about 1930 at night, about 1950 in colour from
+  the west and from the east, 1955 from Clark Street, the bank in the mid 1950s, 1960 before demolition, and the site a
+  parking lot on the CTA's air photograph of 1962); the 1938-39 air photograph (ISGS) for the plan.
+  - *The plan:* the dark roof 42 by 61 m on the air photograph between the Howard Bowl's light one and the bank's, and the
+    address (1749 falls between the Renaissance Lofts at 1791 and the Howard Theatre Building at 1615-47): the pavilion 15 m wide
+    in the middle of the front on Howard Street, the wings either side 41 m (west, twelve bays) and 37 m (east, eleven bays) and
+    18 m deep; behind them the auditorium, 42 by 47.5 m, and at its south end the stage house, 38 by 13 m.
+  - *The pavilion:* white glazed terra cotta: the great arched window over the marquee, five lights with two transoms, in a
+    broad archivolt with BALABAN & KATZ on its band; over it the crest with finials and a shield; scrolls on the shoulders; the
+    doors, the box office and poster cases on a granite base under the marquee. From the shoulders rise two piers with slit
+    windows, fluting and reliefs: the east one ends in a little copper-domed cupola, the west one carries the sign.
+  - *The vertical sign* (the photographs of about 1950 and 1960; in 1926 the sign stood on the east pier, about 1930 there was
+    one on each): NORSHORE a letter over another on both sides of a dark blade standing out from the west pier, each letter on
+    its own panel edged in cream, the letters in bulbs and a row of bulbs up the front edge, a crown of cream boxes and
+    scallops with a copper urn on top, a strut back to the pier.
+  - *The marquee* (the photographs of about 1950 and 1960): a long box over the pavement from the pavilion's west side to the
+    east wing, its face a board for the bill (west) and NORSHORE in lights between rows of red bulbs on a dark panel (east),
+    boards on its ends with the slogans of the photograph of about 1950 (RELAX REFRESH, ENJOY MODERN, COOL COMFORT), the
+    BALABAN & KATZ plate on top, bulbs all round and under it, rods back to the front.
+  - *The wings:* three storeys of shops and offices in buff brick and cream terra cotta: shopfronts with sign boards (the Ship
+    Restaurant at the west wing's west end and a liquor store by the theatre, about 1950), windows in cream surrounds between
+    pilasters, a frieze with medallions, a dentil cornice and a cresting of anthemia; the west wing's end over the Howard Bowl
+    a party wall of brown common brick (about 1950); the backs with fire escapes.
+  - *The auditorium and the stage house:* brown common brick with pilaster strips and a base band, exits, windows and fire
+    escapes; the auditorium under a low hipped roof with gutters and ventilators, the stage house with a loading door, a smoke
+    vent and a chimney.
+  - *After dark* the sign's letters and edges, the marquee's NORSHORE, its boards and its bulbs light at dusk; the pavilion is
+    floodlit; the lobby glows through the great window, the shops light, the offices one by one.
+  - ESTIMATED: the plan (above); every height (the wings 13.3 m to the cornice and 13.9 m to the cresting, the pavilion's
+    shoulders 16.5 m, its crest 23.5 m and its piers 27.5 m, the auditorium's walls 21.3 m and its roof's ridge 25.4 m, the
+    stage house 26 m); the sign (a blade 1.3 m thick standing 3 m out, 8.6 to 31 m, the urn to 34.3 m); the marquee (20.2 m
+    long, 4.6 to 7.1 m, 3.5 m out); the windows' sizes. ASSUMED: the pavilion floodlit in 1950 (the bulbs that outlined it in
+    1926-30 are not seen on the photographs of the 1950s); the bill (TWO BIG HITS, COOL COMFORT, AIR CONDITIONED: June 1950's
+    is not known); the shops' names but the Ship's and the liquor store's; the auditorium's and the stage house's brick (as the
+    west wing's party wall), their openings and fire escapes, and the auditorium's roof (hipped).
+- **The records.** The Howard's record moves to its plan's centre (42.018963, -87.672421; it was 42.01919, -87.67242, on the
+  front block, with its auditorium box 32 m north of that point, across Howard Street on the Evanston side, and the skyline
+  builder moved the whole record 13 m off the tracks, which put the front box into the street). Its ground tiers now cover the
+  front block, the lobby block, the auditorium and the stage, and none reaches the tracks, so the record stays where it is
+  put. The Norshore's moves 8 m, from the address's interpolation (42.019, -87.6748, confidence 1) to its plan's centre on the
+  air photograph (42.01895, -87.674866, confidence 3); its ground tiers are the wings, the pavilion, the auditorium and the
+  stage house. The name boards move with them (the Howard's to the sign's finial, 22.2 m; the Norshore's to the urn, 34.3 m).
+  The marquees and the signs end at Howard Street's kerb as the scene draws the street (13 m wide).
+- **The merge and the scene.** `src/gen/skyline.cpp`, `src/gen/placards.cpp` and `data/landmark_sources.csv` are generated:
+  after merging with the other landmark branches run `tools/build_skyline.py` and `tools/build_placards.py` again rather than
+  merging their lines by hand. The scene is to be built again (both lines: `data/howard_dempster_buildings.csv` and
+  `data/evanston_buildings.csv` carry the same buildings here) for what the new ground tiers clear and give back:
+  - newly cleared: the photo survey's stand-ins -23911 and -23912 (two-storey "houses" under the Norshore's west wing), -12530
+    (a one-storey store under its east wing) and -23926 (a garage of 48 m2 between the Howard's auditorium and the embankment:
+    it does not stand on the model, but within the 6 m margin round the auditorium's tier). Until the scene is rebuilt the first
+    three stand inside the Norshore's wings (the white house at the west wing's end in the renders);
+  - still cleared: OpenStreetMap way 209957494 (the front block, which the model replaces), the stand-ins on the Howard's front
+    (-12528, -12529, -23918, -23919) and behind the Norshore's stage (-23930), and Gateway Centre Plaza (210205679, 2014);
+  - come back, on the north side of Howard Street, which the old auditorium box had cleared: 1632-40 W. Howard (209957564,
+    three storeys, built 1936), 7606-10 N. Marshfield (209958968, three storeys, 1936) and 1646-60 W. Howard (209957607), which
+    the assessor dates 1967 but whose outline is roofed on the 1938-39 photograph (the photo survey's 0.92), so it should come
+    back as a stand-in.
+
+  Once rebuilt, no building of the scene stands within either model's plan (checked against every outline and stand-in near
+  them). Marshfield Avenue south of Howard Street, along the Howard's east side in 1950, is a service way today and the scene
+  draws no street there.

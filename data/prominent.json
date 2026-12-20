@@ -3183,159 +3183,324 @@
  {
   "rank": 36,
   "name": "Howard Theatre",
-  "name_today": "Howard Theatre Building (facade block survives; auditorium demolished)",
-  "address": "1621-1631 W. Howard St (north side, just east of the 'L')",
-  "lat": 42.01919,
-  "lon": -87.67242,
-  "coord_basis": "OSM way 209957494 (1615-1647 W. Howard) bbox centre",
+  "name_today": "Howard Theatre Building (the front block survives; the auditorium razed in 1999)",
+  "address": "1621 W. Howard St, in the Howard Theatre Building (1615-47), on the south side of Howard Street from the 'L''s embankment to Marshfield Avenue",
+  "lat": 42.018963,
+  "lon": -87.672421,
+  "coord_basis": "the plan's centre: the front block of OpenStreetMap way 209957494 (1615-1647 W. Howard) and the auditorium behind it between the 'L''s embankment and Marshfield Avenue as the 1938-39 air photograph shows it (6 m west, as that photograph is registered against today's here)",
   "year": 1917,
   "demolished": null,
   "height_ft_cited": null,
-  "height_m": 15.0,
-  "top_m": 20.0,
+  "height_m": 13.75,
+  "top_m": 22.2,
   "floors": 3,
   "storeys": 3,
   "plan": {
-   "ew_m": 78,
-   "ns_m": 24,
-   "shape": "long three-storey shop-and-flat block on Howard St with the auditorium behind (north)",
-   "note": "Opened 1917 (Cinema Treasures; some sources say 1918), Henry L. Newhouse. OSM frontage block 78 x 24 m, 3 levels. Auditorium size [estimated]."
+   "ew_m": 77.0,
+   "ns_m": 74.5,
+   "shape": "the front block along Howard Street (three storeys of shops and flats, the theatre's front in its middle between two towers), its south-west corner against the 'L''s embankment; the auditorium behind it, between the embankment and Marshfield Avenue, its axis along the 'L', the fly tower over the stage at its south-east end",
+   "note": "Sourced: opened 1917, Henry L. Newhouse, 1,625 seats, Balaban & Katz's soon after, closed 1975, the auditorium razed 1999 and the front kept (Cinema Treasures). The front block's outline is OpenStreetMap's (77 by 19 m, the theatre's front 15.8 m wide in its middle and 4.5 m deeper); its south-west corner is cut back to 4.7 m from the track (today's outline comes within 2.4 m of the scene's track). [estimated] The auditorium's plan from the 1938-39 air photograph, registered 6 m west against today's photograph: its north wall behind the east wing, its east wall on Marshfield Avenue's building line, its west wall along the embankment 12 to 23 m from the track, the fly tower's north wall across it where its shadow falls on the auditorium's roof. Heights from the photographs' proportions: the block's parapet 13.75 m, the towers 14.8 m and their lanterns' finials 21.6 m, the crest over the arch 16 m, the auditorium's walls 15.8 m and the fly tower 21.8 m, the chimney 34 m."
   },
-  "description": "A long white/cream glazed terra-cotta front in a Renaissance manner, three storeys with shops below and apartments above, the theatre entrance and marquee in the centre under a raised ornamental gable; the brick auditorium lay behind. It begins 30 m east of the Howard platforms.",
+  "description": "Henry L. Newhouse's theatre of 1917, Balaban & Katz's soon after, in the Howard Theatre Building on the south side of Howard Street from the 'L''s embankment at the Howard terminal to Marshfield Avenue: a long three-storey block of shops and flats in red-brown brick and white terra cotta (window surrounds and cartouches, quoins, a frieze and cornice with urns), its middle raised over the theatre's entrance in a great round arch, its band latticed, HOWARD THEATRE round the band of the crest over it, a triple window and an eagle in the brick tympanum, between two brick towers with white quoins carrying white domed lanterns (still there about 1950, gone by the mid 1950s). In June 1950 the vertical HOWARD sign stood out from the arch's west side and the marquee with HOWARD in lights between two boards over the doors. Behind the block the brick auditorium ran south between the embankment and Marshfield Avenue, the fly tower over the stage at its south-east end and a tall chimney; billboards on its wall toward the tracks. The front block survives; the auditorium was razed in 1999.",
   "tiers": [
    {
     "from_m": 0,
-    "to_m": 13,
-    "ew_m": 78,
-    "ns_m": 24,
-    "offset_east_m": 0,
-    "offset_south_m": 0,
+    "to_m": 13.75,
+    "ew_m": 64.0,
+    "ns_m": 19.4,
+    "offset_east_m": 7.0,
+    "offset_south_m": -27.7,
     "shape": "box",
-    "note": "frontage block [estimated height]"
-   },
-   {
-    "from_m": 13,
-    "to_m": 15,
-    "ew_m": 16,
-    "ns_m": 6,
-    "offset_east_m": 0,
-    "offset_south_m": 9,
-    "shape": "box",
-    "note": "raised centre gable over the entrance [estimated]"
+    "note": "the front block from the theatre's west tower to Marshfield Avenue: OSM way 209957494 [heights estimated]"
    },
    {
     "from_m": 0,
-    "to_m": 20,
-    "ew_m": 30,
-    "ns_m": 40,
-    "offset_east_m": 0,
-    "offset_south_m": -32,
+    "to_m": 13.75,
+    "ew_m": 13.0,
+    "ns_m": 5.9,
+    "offset_east_m": -31.5,
+    "offset_south_m": -34.45,
     "shape": "box",
-    "note": "auditorium behind, since demolished [estimated]"
+    "note": "the west wing's west end by the embankment (kept 7 m clear of the track)"
+   },
+   {
+    "from_m": 0,
+    "to_m": 13.75,
+    "ew_m": 6.0,
+    "ns_m": 6.5,
+    "offset_east_m": -28.0,
+    "offset_south_m": -28.25,
+    "shape": "box",
+    "note": "the west wing's west end by the embankment (kept 7 m clear of the track)"
+   },
+   {
+    "from_m": 0,
+    "to_m": 13.5,
+    "ew_m": 15.8,
+    "ns_m": 4.4,
+    "offset_east_m": -0.4,
+    "offset_south_m": -15.8,
+    "shape": "box",
+    "note": "the lobby block behind the theatre's front"
+   },
+   {
+    "from_m": 0,
+    "to_m": 15.8,
+    "ew_m": 30.2,
+    "ns_m": 20.4,
+    "offset_east_m": 22.9,
+    "offset_south_m": -7.2,
+    "shape": "box",
+    "note": "the auditorium behind the east wing (the 1938-39 air photograph) [estimated]"
+   },
+   {
+    "from_m": 0,
+    "to_m": 21.8,
+    "ew_m": 22.0,
+    "ns_m": 24.0,
+    "offset_east_m": 27.0,
+    "offset_south_m": 15.0,
+    "shape": "box",
+    "note": "the auditorium and the fly tower over the stage [estimated]"
+   },
+   {
+    "from_m": 0,
+    "to_m": 21.8,
+    "ew_m": 12.0,
+    "ns_m": 7.0,
+    "offset_east_m": 32.0,
+    "offset_south_m": 30.5,
+    "shape": "box",
+    "note": "the stage's south-east end [estimated]"
+   },
+   {
+    "from_m": 0,
+    "to_m": 15.8,
+    "ew_m": 6.8,
+    "ns_m": 8.0,
+    "offset_east_m": 4.4,
+    "offset_south_m": -9.0,
+    "shape": "box",
+    "note": "the auditorium's north-west corner behind the lobby block [estimated]"
+   },
+   {
+    "from_m": 13.75,
+    "to_m": 21.6,
+    "ew_m": 15.8,
+    "ns_m": 3.4,
+    "offset_east_m": -0.6,
+    "offset_south_m": -35.9,
+    "shape": "box",
+    "note": "the towers' domed lanterns over the arch's crest [estimated]"
+   },
+   {
+    "from_m": 6.7,
+    "to_m": 22.2,
+    "ew_m": 0.6,
+    "ns_m": 2.3,
+    "offset_east_m": -4.65,
+    "offset_south_m": -38.6,
+    "shape": "box",
+    "note": "the vertical HOWARD sign (the photographs of the 1940s and the mid 1950s) [estimated size]"
+   },
+   {
+    "from_m": 21.4,
+    "to_m": 34.0,
+    "ew_m": 2.0,
+    "ns_m": 2.0,
+    "offset_east_m": 34.0,
+    "offset_south_m": 26.85,
+    "shape": "box",
+    "note": "the chimney (the photograph of the 1960s from the tracks) [estimated]"
    }
   ],
   "colours": {
    "walls": [
-    0.9,
-    0.88,
-    0.82
+    0.47,
+    0.22,
+    0.17
    ],
    "crown": [
     0.9,
     0.88,
     0.82
    ],
-   "note": "Cream terra cotta; common brick behind."
+   "note": "Red-brown brick and white terra cotta on the front block and the theatre's front (the photographs of 1962, the 1970s and 2017); the lanterns white; common brick on the auditorium and the backs (the photograph of the 1960s from the tracks)."
   },
-  "lit_at_night": "Marquee lit.",
-  "distance_from_track_m": 30,
+  "lit_at_night": "The marquee's bulbs, boards and HOWARD in lights, the vertical HOWARD sign's letters and edges in bulbs, the lanterns' ribs outlined in bulbs (as in December 1929: ASSUMED in 1950), the lobby through the doors, the shops; the flats one by one.",
+  "distance_from_track_m": 5,
   "side": "east",
-  "route_chainage_m": 19305,
+  "route_chainage_m": 19285,
   "sources": [
-   "https://www.cinematreasures.org/theaters/989",
-   "https://www.openstreetmap.org/way/209957494"
+   "https://cinematreasures.org/theaters/989",
+   "https://cinematreasures.org/theaters/989/comments",
+   "https://cinematreasures.org/theaters/989/photos/81350 (the front, a postcard of the 1920s)",
+   "https://cinematreasures.org/theaters/989/photos/77615 (the front from the north-west, 1920s)",
+   "https://cinematreasures.org/theaters/989/photos/298576 (1927, from the east)",
+   "https://cinematreasures.org/theaters/989/photos/275277 (December 1929, at night)",
+   "https://cinematreasures.org/theaters/989/photos/277695 (the 1940s, from the 'L' platform)",
+   "https://cinematreasures.org/theaters/989/photos/318380 (the mid 1950s, from the 'L' platform)",
+   "https://cinematreasures.org/theaters/989/photos/208664 (1962, the front)",
+   "https://cinematreasures.org/theaters/989/photos/276621 (the 1960s, the back from the tracks)",
+   "https://cinematreasures.org/theaters/989/photos/206807 (2017)",
+   "https://cinematreasures.org/theaters/989/photos/206808 (2017, the theatre's front)",
+   "https://cinematreasures.org/theaters/964/photos/236333 (about 1950, the lanterns over the 'L' from the west)",
+   "https://www.openstreetmap.org/way/209957494",
+   "https://data.isgs.illinois.edu/arcgis/rest/services/Imagery/IL_Cook_1938_39/ImageServer (the 1938-39 air photograph)"
   ],
   "confidence": 3,
   "height_ft_cited_m": null,
-  "notes": ""
+  "notes": "",
+  "model": {
+   "kind": "howard_theatre",
+   "plan_m": [
+    77.0,
+    74.5
+   ],
+   "grid_deg": -0.59,
+   "note": "src/howard_theatres.cpp: the photographs of the 1920s to 2017 (Cinema Treasures), OpenStreetMap's outline of the front block, the 1938-39 air photograph for the auditorium's plan"
+  }
  },
  {
   "rank": 37,
   "name": "Norshore Theatre",
-  "name_today": "(demolished December 1960)",
-  "address": "1749 W. Howard St (south side, between Paulina/Hermitage and Clark)",
-  "lat": 42.019,
-  "lon": -87.6748,
-  "coord_basis": "address interpolation along Howard St [estimated]",
+  "name_today": "(demolished December 1960; the Gateway Centre stands on its site)",
+  "address": "1749 W. Howard St (south side, between the Howard Bowl and the North Shore National Bank at Hermitage Avenue)",
+  "lat": 42.01895,
+  "lon": -87.674866,
+  "coord_basis": "the plan's centre: the auditorium's dark roof between the Howard Bowl's light one and the bank's on the 1938-39 air photograph (5 m west, as that photograph is registered against today's here), its pavilion on Howard Street where the address falls between the Renaissance Lofts (1791, 1927) and the Howard Theatre Building (1615-47)",
   "year": 1926,
   "demolished": 1960,
   "height_ft_cited": null,
-  "height_m": 24.0,
-  "top_m": 28.0,
-  "floors": 4,
-  "storeys": 4,
+  "height_m": 21.3,
+  "top_m": 34.3,
+  "floors": 3,
+  "storeys": 3,
   "plan": {
-   "ew_m": 40,
-   "ns_m": 75,
-   "shape": "entrance block on Howard, auditorium behind running south",
-   "note": "Rapp & Rapp for Balaban & Katz, 1926, 3,017 seats, closed 1957, razed Dec 1960 (sourced, Cinema Treasures). Dimensions [estimated]; facade not described in the sources found."
+   "ew_m": 93.4,
+   "ns_m": 79.5,
+   "shape": "on Howard Street the pavilion between three-storey wings of shops and offices (the west wing the Ship's, against the Howard Bowl; the east wing against the bank); behind them the auditorium and at its south end the stage house",
+   "note": "Sourced: opened 17 June 1926, Rapp & Rapp, built for Lubliner & Trinz and run by Balaban & Katz, 3,017 seats on the orchestra floor and a very shallow mezzanine, closed 1957, razed December 1960 (Cinema Treasures); between the Howard Bowl and the North Shore National Bank (a comment there), the Ship's restaurant in the west wing; the site a parking lot by 1962 (the CTA's air photograph). [estimated] The plan from the 1938-39 air photograph (the dark roof 42 by 61 m between the Howard Bowl's light one and the bank's) and the address: the wings 41 m (west, twelve bays) and 37 m (east, eleven bays) and 18 m deep, the pavilion 15 m wide, the auditorium 42 by 47.5 m and the stage house 38 by 13 m. Heights from the photographs' proportions: the wings 13.3 m to the cornice, the pavilion's shoulders 16.5 m, its crest 23.5 m and its piers 27.5 m, the sign's top 31 m and its copper urn 34.3 m, the auditorium's walls 21.3 m under a low hipped roof to 25.4 m, the stage house 26 m."
   },
-  "description": "The big Balaban & Katz house of Howard Street: a terra-cotta entrance front with tall vertical NORSHORE sign and marquee, and a large brick auditorium and stage house behind, 150-200 m west of the 'L'. Seen from Skokie Valley trains as they swing west out of Howard.",
+  "description": "Rapp & Rapp's 3,017-seat house of 1926 for Lubliner & Trinz, run by Balaban & Katz, on the south side of Howard Street between the Howard Bowl and the North Shore National Bank, 120 m west of the 'L': a pavilion of white terra cotta with a great arched window over the marquee, BALABAN & KATZ on the band over its arch and a crest above, between two piers rising from its shoulders, the west one carrying the tall vertical NORSHORE sign (its letters in bulbs on a dark blade three metres out, a copper urn on its crown), the east one a little copper-domed cupola; either side three-storey wings of shops and offices in buff brick and cream terra cotta under a cresting (the Ship Restaurant in the west wing). In June 1950 the marquee bore NORSHORE in lights and a board for the bill. Behind, the auditorium of brown brick under a low hipped roof and the stage house at its south end. Seen from the 'L' at Howard and from Skokie Valley trains swinging west out of Howard. Closed 1957, razed December 1960.",
   "tiers": [
    {
     "from_m": 0,
-    "to_m": 20,
-    "ew_m": 24,
-    "ns_m": 20,
-    "offset_east_m": 0,
-    "offset_south_m": -27,
+    "to_m": 13.9,
+    "ew_m": 41.0,
+    "ns_m": 18.0,
+    "offset_east_m": -26.3,
+    "offset_south_m": -30.75,
     "shape": "box",
-    "note": "Howard St entrance block [estimated]"
+    "note": "the west wing (the Ship's), shops and offices [estimated]"
    },
    {
     "from_m": 0,
-    "to_m": 24,
-    "ew_m": 40,
-    "ns_m": 55,
-    "offset_east_m": 0,
-    "offset_south_m": 10,
+    "to_m": 16.5,
+    "ew_m": 15.0,
+    "ns_m": 18.45,
+    "offset_east_m": 1.7,
+    "offset_south_m": -30.76,
     "shape": "box",
-    "note": "auditorium [estimated]"
+    "note": "the pavilion and the lobby behind it [estimated]"
    },
    {
     "from_m": 0,
-    "to_m": 28,
-    "ew_m": 40,
-    "ns_m": 12,
-    "offset_east_m": 0,
-    "offset_south_m": 31,
+    "to_m": 13.9,
+    "ew_m": 37.0,
+    "ns_m": 18.0,
+    "offset_east_m": 27.7,
+    "offset_south_m": -30.32,
     "shape": "box",
-    "note": "stage house [estimated]"
+    "note": "the east wing, shops and offices [estimated]"
+   },
+   {
+    "from_m": 0,
+    "to_m": 25.4,
+    "ew_m": 42.0,
+    "ns_m": 47.5,
+    "offset_east_m": 2.3,
+    "offset_south_m": 2.77,
+    "shape": "box",
+    "note": "the auditorium (the 1938-39 air photograph) [estimated]"
+   },
+   {
+    "from_m": 0,
+    "to_m": 26.0,
+    "ew_m": 38.1,
+    "ns_m": 13.0,
+    "offset_east_m": 2.75,
+    "offset_south_m": 33.02,
+    "shape": "box",
+    "note": "the stage house [estimated]"
+   },
+   {
+    "from_m": 16.5,
+    "to_m": 30.6,
+    "ew_m": 13.4,
+    "ns_m": 2.6,
+    "offset_east_m": 1.7,
+    "offset_south_m": -38.69,
+    "shape": "box",
+    "note": "the pavilion's piers and the east one's cupola [estimated]"
+   },
+   {
+    "from_m": 8.6,
+    "to_m": 34.3,
+    "ew_m": 1.3,
+    "ns_m": 3.0,
+    "offset_east_m": -3.7,
+    "offset_south_m": -41.53,
+    "shape": "box",
+    "note": "the vertical NORSHORE sign (the photographs of about 1950 and 1960) [estimated size]"
    }
   ],
   "colours": {
    "walls": [
-    0.74,
-    0.64,
-    0.47
+    0.47,
+    0.34,
+    0.26
    ],
    "crown": [
+    0.92,
     0.9,
-    0.88,
-    0.82
+    0.84
    ],
-   "note": "Buff brick, cream terra cotta [estimated]."
+   "note": "White glazed terra cotta on the pavilion (a commentator on Cinema Treasures: the white ceramic tile work on the spires); the wings buff brick and cream terra cotta (the photographs of 1926 and about 1950, in colour); the vertical sign's blade dark, its letters white, its urn and the cupola's dome green copper (about 1950); brown common brick on the west wing's party wall (about 1950), ASSUMED on the auditorium and the stage house."
   },
-  "lit_at_night": "Vertical sign and marquee lit.",
-  "distance_from_track_m": 125,
-  "side": "south",
+  "lit_at_night": "The vertical NORSHORE sign's letters and edges in bulbs, the marquee's NORSHORE in lights between red bulbs, its boards and bulbs, the pavilion floodlit (ASSUMED), the lobby glowing through the great window, the shops; the offices one by one.",
+  "distance_from_track_m": 60,
+  "side": "west",
   "route_chainage_m": 19440,
   "sources": [
-   "https://www.cinematreasures.org/theaters/964"
+   "https://cinematreasures.org/theaters/964",
+   "https://cinematreasures.org/theaters/964/comments",
+   "https://cinematreasures.org/theaters/964/photos/477351 (the rendering, 1925)",
+   "https://cinematreasures.org/theaters/964/photos/269185 (1926, from the east)",
+   "https://cinematreasures.org/theaters/964/photos/495503 (1926, from the west)",
+   "https://cinematreasures.org/theaters/964/photos/192496 (1926, the front: C. W. & Geo. L. Rapp)",
+   "https://cinematreasures.org/theaters/964/photos/109281 (1926, at night)",
+   "https://cinematreasures.org/theaters/964/photos/282887 (about 1930, at night)",
+   "https://cinematreasures.org/theaters/964/photos/236333 (about 1950, in colour, from the west)",
+   "https://cinematreasures.org/theaters/964/photos/479241 (about 1950, from the east)",
+   "https://cinematreasures.org/theaters/964/photos/234878 (1955, from Clark Street)",
+   "https://cinematreasures.org/theaters/964/photos/219402 (the mid 1950s, the North Shore National Bank)",
+   "https://cinematreasures.org/theaters/964/photos/231145 (1960, before demolition)",
+   "https://cinematreasures.org/theaters/964/photos/230773 (1962, the site a parking lot)",
+   "https://data.isgs.illinois.edu/arcgis/rest/services/Imagery/IL_Cook_1938_39/ImageServer (the 1938-39 air photograph)"
   ],
-  "confidence": 1,
+  "confidence": 3,
   "height_ft_cited_m": null,
-  "notes": ""
+  "notes": "",
+  "model": {
+   "kind": "norshore",
+   "plan_m": [
+    93.4,
+    79.5
+   ],
+   "grid_deg": -0.48,
+   "note": "src/howard_theatres.cpp: the photographs of 1925 to 1962 (Cinema Treasures), the 1938-39 air photograph for its plan"
+  }
  },
  {
   "rank": 38,
