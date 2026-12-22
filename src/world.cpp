@@ -4226,6 +4226,20 @@ static void build_branches(MeshBuilder& mb, MeshBuilder& nb, MeshBuilder& fb, co
                     V3 t0 = at(0, sd * fw, -FORM_DROP), t1 = at(1, sd * fw, -FORM_DROP), b0 = at(0, sd * fw, -(ha + 0.4)), b1 = at(1, sd * fw, -(hb + 0.4));
                     if (sd < 0) mb.quad(b0, b1, t1, t0, wallc); else mb.quad(t0, t1, b1, b0, wallc);
                 }
+                // Where such a fill ends at a steel span (a track carried over our cut): the abutment's face across it, under the
+                // span's end, from wall to wall and down to the ground as it lies under each corner and under the middle (the
+                // bank of the cut falls away across it). Without it the fill was an open box seen from our track.
+                for (int e = 0; e < 2; e++) {
+                    if (e ? j != n - 1 : j != 0) continue;
+                    int nk = e ? (q.next >= 0 ? q.kind : 0) : (prev >= 0 ? BRANCH_RAILS[prev].kind : 0);
+                    if (!(nk & 1) || (nk & 1024)) continue;
+                    V3 c0 = e ? Bw : Aw, rr = e ? rb : ra; double dn[3];
+                    for (int k = 0; k < 3; k++) { V3 g = c0 + rr * ((k - 1) * fw); dn[k] = m_max(FORM_DROP + 0.3, c0.y - world_ground(rd, g.x, g.z) + 0.4); }
+                    V3 nm = normalize(t * (e ? 1.0 : -1.0) + up * 0.9);          // (lit as open concrete is, as the abutments above: under a span it is seen against the sky beyond)
+                    u32 v = mb.vert(at(e, -fw, -FORM_DROP), nm, wallc); mb.vert(at(e, fw, -FORM_DROP), nm, wallc);
+                    mb.vert(at(e, fw, -dn[2]), nm, wallc); mb.vert(at(e, 0, -dn[1]), nm, wallc); mb.vert(at(e, -fw, -dn[0]), nm, wallc);
+                    for (u32 k = 1; k < 4; k++) { mb.tri(v, v + k, v + k + 1); mb.tri(v, v + k + 1, v + k); }      // one face, seen from either side
+                }
             }
             if (!bridged) { run_out(0, 1); continue; }
             run_out(0, u0); run_out(u1, 1);

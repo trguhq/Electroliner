@@ -5764,6 +5764,18 @@ main line's (Wilson yard was in one and not the other; beyond Howard 2,087 point
   timetable trains on the Evanston line, and the ground cut for the other line's own track, which is a side track's (a
   graded cut, not the driven line's own with its portal).
 
+## A fill between walls that ends at a steel span has its abutment (not yet published)
+
+Seen on the North Shore route just north of Howard, where the Evanston line's tracks and the yard's leads cross our cut on
+steel spans (s = 27,210 to 27,335): each track's fill beside the cut is drawn between two concrete walls, and where the
+fill ended at the span nothing closed it, so from our track the span's end hung in the air and one looked into an open
+box. A side track's walled fill (flag 1024) whose next or last piece is steel now has a face across its end, from wall
+to wall, from the formation down to the ground as it lies under each corner and under the middle (the cut's bank falls
+away across it), lit as the other abutments are. `src/world.cpp`, in the side tracks' walls. Two bridges, four fill
+ends. The bridge abutments are being redesigned as a whole (a helper's task); this is the one case that could not wait
+for it, and that work should take it over.
+make check: 242,301 checks, 0 failed; segment 14 16 on both lines: the known bridge clearances only.
+
 ## Ballast by whose track it is (not yet published)
 
 - The colour of a track's ballast went by the line driven: pale gravel on the main line north of Howard, gray everywhere
