@@ -1595,6 +1595,99 @@ int main(int argc, char** argv) {
         sim_free_camera_off();
         return 0;
     }
+    { extern bool TRAFFIC_RIGID; if (getenv("SEMI_RIGID")) TRAFFIC_RIGID = true; }      /* a semi's trailer straight behind its tractor, as it was up to 0.2.64 */
+    if (getenv("SEMIBENDS")) {   /* the bends of the main streets, where the tractors and semi-trailers run: SEMIBENDS=degrees[,s0,s1]. Each street's sharpest
+                                    (the most it turns one way within 30 m of its length, if that is at least `degrees`): the street, the point the turn is
+                                    counted from and to, where that is (world; along the line and out from it), the turn there, the sharpest single point's
+                                    turn and whether the heading is eased round it (a point of more than about 72 degrees is not), the street's class. */
+        double least = 45, a0 = -1e9, a1 = 1e9; sscanf(getenv("SEMIBENDS"), "%lf,%lf,%lf", &least, &a0, &a1);
+        const RouteData& rd = *s.world.route; const SceneData& sc = *s.world.scene; int n = 0;
+        for (int i = 0; i < sc.npaths; i++) {
+            const ScenePath& sp = sc.paths[i]; if (sp.kind > 1 || sp.n < 3) continue;
+            const float* q = sc.ppts + sp.first * 3;
+            auto turn = [&](int k) { double ax = q[k * 3] - q[k * 3 - 3], az = q[k * 3 + 1] - q[k * 3 - 2], bx = q[k * 3 + 3] - q[k * 3], bz = q[k * 3 + 4] - q[k * 3 + 1]; return atan2(ax * bz - az * bx, ax * bx + az * bz) * 180 / PI; };
+            double best = 0, bestOne = 0; int bk = -1, be = -1;
+            for (int k = 1; k + 1 < sp.n; k++) {
+                double sum = 0, run = 0, one = 0; int e = k;
+                for (int j = k; j + 1 < sp.n; j++) {
+                    if (j > k) run += hypot(q[j * 3] - q[j * 3 - 3], q[j * 3 + 1] - q[j * 3 - 2]);
+                    if (run > 30) break;
+                    sum += turn(j); e = j; if (fabs(turn(j)) > fabs(one)) one = turn(j);
+                }
+                if (fabs(sum) > fabs(best)) { best = sum; bk = k; be = e; bestOne = one; }
+            }
+            if (bk < 0 || fabs(best) < least) continue;
+            double cs, cl; route_locate(rd, q[bk * 3], q[bk * 3 + 1], cs, cl); if (cs < a0 || cs > a1) continue;
+            double before = hypot(q[bk * 3] - q[bk * 3 - 3], q[bk * 3 + 1] - q[bk * 3 - 2]), after = hypot(q[be * 3 + 3] - q[be * 3], q[be * 3 + 4] - q[be * 3 + 1]);
+            printf("street %4d  points %3d to %3d of %3d  at (%.0f, %.0f)  s %.0f  out %+.0f  turns %+6.1f deg  sharpest point %+6.1f deg (%s)  pieces %.0f m before, %.0f m after  class %d  built up %d\n",
+                   i, bk, be, sp.n, q[bk * 3], q[bk * 3 + 1], cs, cl, best, bestOne, fabs(bestOne) < 72 ? "eased" : "at a jump", before, after, sp.kind, sp.density); n++;
+        }
+        printf("%d streets\n", n);
+        return 0;
+    }
+    if (getenv("SEMIPIC")) {     /* a tractor and semi-trailer put by itself on a street and followed round a bend: SEMIPIC=hour,street,point,dir[,height[,ahead]]
+                                    (dir 1 the way the street's points run, -1 against them; the eye `height` over the point, or over a place `ahead` metres
+                                    beyond it along the first piece after it; SEMIPIC_EYE="east,up,south[,look up]": the eye from the place looked at
+                                    instead, for a view from the street). From 45 m before the point to 70 m beyond: every 2 m (SEMIPIC_EVERY: another
+                                    step) its speed, its heading, the angle at its coupling and how far its middle has moved to its right; then the most
+                                    the coupling bent, and how far the trailer's axles ran from the line the vehicle's middle took. Pictures (semi_<n>.png)
+                                    as its middle passes the places SEMIPIC_AT="-10,-2,6,14" (metres beyond the point). SEMI_RIGID: the trailer rigid with
+                                    the tractor, as it was. */
+        double hour = 10, pf = 0, vf = 1, df = 1, hgt = 30, ahead = 0; sscanf(getenv("SEMIPIC"), "%lf,%lf,%lf,%lf,%lf,%lf", &hour, &pf, &vf, &df, &hgt, &ahead);
+        sim_other_trains(false);
+        sim_configure(0, 3, 1950, 157, hour * 3600, 1); const RouteData& rd = *s.world.route; const SceneData& sc = *s.world.scene;
+        const int pi = (int)pf, vk = (int)vf, dd = df < 0 ? -1 : 1; if (pi < 0 || pi >= sc.npaths || vk < 1 || vk + 1 >= sc.paths[pi].n) return 1;
+        const ScenePath& sp = sc.paths[pi]; const float* q = sc.ppts + sp.first * 3;
+        double dv = 0, len = 0; for (int k = 1; k < sp.n; k++) { len += hypot(q[k * 3] - q[k * 3 - 3], q[k * 3 + 1] - q[k * 3 - 2]); if (k == vk) dv = len; }
+        V3 C = {q[vk * 3], 0, q[vk * 3 + 1]}, nx = normalize(V3{(double)q[(vk + dd) * 3] - q[vk * 3], 0, (double)q[(vk + dd) * 3 + 1] - q[vk * 3 + 1]});
+        C = C + nx * ahead; C.y = world_ground(rd, C.x, C.z);
+        double ss, ll; route_locate(rd, C.x, C.z, ss, ll); if (ss > route_length(rd)) ss = route_length(rd);
+        s.train.s = ss - 400; s.train.v = 0; s.train.lever = -1;
+        world_update(s.world, ss, 0); world_update(s.world, s.train.s, 0); world_update(s.world, ss, 0);
+        for (int k = 0; k < 20; k++) { sim_step(0.05); s.train.s = ss - 400; s.train.v = 0; }
+        const int car = traffic_tool_semi(*s.traffic, pi, dd, dv - dd * 45);
+        s.camWorld = true; s.camEye = C + V3{1.5, hgt, 2.5}; s.camLook = C;
+        if (const char* e = getenv("SEMIPIC_EYE")) { double ev[4] = {1.5, hgt, 2.5, 0}; sscanf(e, "%lf,%lf,%lf,%lf", ev, ev + 1, ev + 2, ev + 3); s.camLook = C + V3{0, ev[3], 0}; s.camEye = C + V3{ev[0], ev[1], ev[2]}; }
+        double ats[16] = {-10, -2, 6, 14}; int nat = 4;
+        if (const char* a = getenv("SEMIPIC_AT")) { nat = 0; while (*a && nat < 16) { ats[nat++] = atof(a); while (*a && *a != ',') a++; if (*a) a++; } }
+        double most = 0, mostAt = 0, next = -44; int ia = 0;
+        static V3 mid[6000], axle[6000]; int nm = 0;      /* where its middle went, and the middle of the trailer's axles (8.55 m behind the kingpin) */
+        printf("street %d (class %d) point %d at (%.0f, %.0f), s %.0f, %+.0f out from the track; the semi is vehicle %d\n", pi, sp.kind, vk, q[vk * 3], q[vk * 3 + 1], ss, ll, car);
+        for (double tt = 0; tt < 150; tt += 1.0 / 30) {
+            sim_step(1.0 / 30); s.train.s = ss - 400; s.train.v = 0;
+            double st[18]; traffic_car_state(*s.traffic, car, s.clock, st); const double off = (st[1] - dv) * dd;
+            V3 fw, p = traffic_car(*s.traffic, sc, car, fw); Placement tp; traffic_trailer(*s.traffic, car, p, fw, false, tp); const V3 way = tp.z * -1.0;
+            const double ang = atan2(fw.x * way.z - fw.z * way.x, fw.x * way.x + fw.z * way.z) * 180 / PI;
+            if (off > 70 || off < -60) break;                /* (off the end of its street, and round again) */
+            if (fabs(ang) > fabs(most)) { most = ang; mostAt = off; }
+            static V3 was; static double slid = 0; if (nm) slid += (p.x - was.x) * -fw.z + (p.z - was.z) * fw.x;      /* how far its middle has gone to its right since the last line */
+            was = p;
+            if (off >= next) { printf("  %+6.1f m  %4.1f m/s  heading %+7.1f  coupling %+6.1f deg  sideways %+5.2f m\n", off, traffic_car_speed(*s.traffic, car), atan2(fw.x, -fw.z) * 180 / PI, ang, slid); slid = 0; next += getenv("SEMIPIC_EVERY") ? atof(getenv("SEMIPIC_EVERY")) : 2; }
+            if (ia < nat && off >= ats[ia]) {
+                sim_draw(W, H);
+                char path[512]; snprintf(path, sizeof path, "%s/semi_%d.png", dir, ia);
+                if (!png_write(path, soft_pixels(), W, H)) return 1;
+                printf("%s: %+.1f m beyond the point, coupling %+.1f deg\n", path, off, ang); ia++;
+            }
+            if (nm < 6000) { mid[nm] = p; axle[nm++] = tp.o - way * 8.55; }
+        }
+        printf("the most at the coupling: %+.1f deg, %.1f m beyond the point\n", most, mostAt);
+        double in = 0, out = 0;                           /* how far the trailer's axles ran from the line the vehicle's middle took: to its right, to its left */
+        for (int i = 0; i < nm; i++) {
+            double best = 1e30, side = 0; bool behind = false;      /* (behind: it has not yet come to where the line begins) */
+            for (int j = 0; j + 1 < nm; j++) {
+                const V3 a = mid[j], d = mid[j + 1] - a; const double l2 = d.x * d.x + d.z * d.z; if (l2 < 1e-8) continue;
+                const double u = m_clamp(((axle[i].x - a.x) * d.x + (axle[i].z - a.z) * d.z) / l2, 0.0, 1.0), ex = axle[i].x - a.x - d.x * u, ez = axle[i].z - a.z - d.z * u, e2 = ex * ex + ez * ez;
+                if (e2 < best) { best = e2; side = d.z * ex - d.x * ez; behind = u <= 0 && (axle[i].x - mid[0].x) * (mid[1].x - mid[0].x) + (axle[i].z - mid[0].z) * (mid[1].z - mid[0].z) < 0; }
+            }
+            if (best > 1e29 || behind) continue;
+            const double e = sqrt(best) * (side < 0 ? 1 : -1);      /* (to the right of its way: positive) */
+            if (e > in) in = e;
+            if (e < out) out = e;
+        }
+        printf("the trailer's axles ran at most %.2f m to the right and %.2f m to the left of the line the vehicle's middle took\n", in, -out);
+        return 0;
+    }
     if (getenv("SPOTW")) {       /* views placed in the world: "name,x,z,h,lookX,lookZ,lookH;..." (heights over the ground there) */
         const char* q = getenv("SPOTW");
         while (*q) {
@@ -1615,6 +1708,15 @@ int main(int argc, char** argv) {
             char path[512]; snprintf(path, sizeof path, "%s/%s.png", dir, name);
             if (!png_write(path, soft_pixels(), W, H)) return 1;
             printf("%s  (%ld triangles, %d sections)\n", path, soft_triangles_drawn(), s.world.loadedCount);
+            if (getenv("SPOTW_SEMIS")) {      /* SPOTW_SEMIS=metres: the tractors and semi-trailers within that of the eye: where, their heading, speed and coupling's angle */
+                const SceneData& sc = *s.world.scene;
+                for (int i = 0; i < traffic_count(*s.traffic); i++) {
+                    Placement tp; V3 fw, p = traffic_car(*s.traffic, sc, i, fw);
+                    if (!traffic_active(*s.traffic, i) || !traffic_trailer(*s.traffic, i, p, fw, false, tp) || hypot(p.x - v[0], p.z - v[1]) > atof(getenv("SPOTW_SEMIS"))) continue;
+                    const V3 way = tp.z * -1.0;
+                    printf("  semi %d at (%.1f, %.1f)  heading %+.1f deg  %.1f m/s  coupling %+.2f deg\n", i, p.x, p.z, atan2(fw.x, -fw.z) * 180 / PI, traffic_car_speed(*s.traffic, i), atan2(fw.x * way.z - fw.z * way.x, fw.x * way.x + fw.z * way.z) * 180 / PI);
+                }
+            }
             q += used; if (*q == ';') q++;
         }
         return 0;
