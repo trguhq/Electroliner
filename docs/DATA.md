@@ -10592,3 +10592,14 @@ A landmark's board is left out when the eye is within 60 m of it: the building t
 stand over the eye. The switch towers' boards (0.2.66) took the same rule, and a tower is a small thing beside the track:
 its name went while the tower was still well ahead (the owner, 22 December 2026). A tower's board now stays until the eye
 is within 10 m. Seen at Tower 18 from 120, 45 and 20 m on Lake Street: the board stands over the tower at each.
+
+## The run stands still while the page is out of sight (not yet published)
+
+A phone's page put in the background (another app in front, the screen locked), or a tab behind another: the run stands
+still and is silent until the page is seen again, and goes on at once when it is (the owner, 22 December 2026). The
+browser stops the frames of itself while a page is hidden, but the sound played on, and where frames did come they took
+their time. Now a hidden page's frame takes no time, the audio context is suspended and taken up again on the page's
+`visibilitychange` (and `pagehide`/`pageshow`), the title screen's music with it, and the first frame back takes no time.
+Checked in Chromium with the page's hidden state set by hand: audio suspended and the train's speed held for three
+seconds, both going on when shown. Not tried on a real iPhone, where the browser may want a touch before it gives the
+sound back; the next touch does that as it always has.
