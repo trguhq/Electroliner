@@ -1152,6 +1152,26 @@ for i_, pl_ in enumerate(json.load(open(_bend))['plants'] if os.path.exists(_ben
     lat, lon = unproj(c[0], c[1])
     rows.append((-(95000 + i_), '%.6f' % lat, '%.6f' % lon, '', '', TYPE_NAMES[INDUSTRIAL], pl_['levels'], int(poly_area(p)), 2, 'stand-in: %s, outline traced from the 1938 air photograph' % pl_['name'], SRC.text(SRC.AIR | SRC.OUTLINE_AIR)))
     blds.append((sec_of(s_), INDUSTRIAL, pl_['levels'], 0, 2, 1938, zlib.crc32(('bend %d' % i_).encode()) & 0xffff, p, SRC.AIR | SRC.OUTLINE_AIR))
+# Milwaukee beside the 6th Street viaduct and the terminal's approach: buildings of 1951 that are gone, traced by eye from
+# that year's air photograph, and ground it shows open where stand-in houses had been set (data/traced_wis.json). An outline
+# is left out, and named, if it would stand on a landmark's ground, on track or in the water; a stand-in whose middle lies
+# in a traced outline or in the open ground is left out further on.
+_tr = os.path.join(ROOT, 'data/traced_wis.json')
+TRACED = json.load(open(_tr)) if os.path.exists(_tr) else {'buildings': [], 'open': []}
+_TR_B = [np.array([proj(*v) for v in b_['poly']]) for b_ in TRACED['buildings']]
+_TR_BOX = [(q_.min(0), q_.max(0), q_) for q_ in _TR_B + [np.array([proj(*v) for v in o_['poly']]) for o_ in TRACED['open']]]
+def _traced_ground(c_): return any(lo_[0] <= c_[0] <= hi_[0] and lo_[1] <= c_[1] <= hi_[1] and inside(q_, c_)[0] for lo_, hi_, q_ in _TR_BOX)
+_ntr = 0; _ntr_near = 0; _ntr_gone = 0
+for i_, (b_, p) in enumerate(zip(TRACED['buildings'], _TR_B)):
+    c = p.mean(0); s_, d_ = locate(c); s_, d_ = float(s_[0]), float(d_[0])
+    edge_ = np.vstack([p + (np.roll(p, -1, axis=0) - p) * t_ for t_ in np.arange(0, 1, 0.05)])
+    if d_ > reach_of(c, s_): continue                                        # (another line's build)
+    _ntr_near += 1
+    if _in_water(c) or on_landmark(c) or overlaps_landmark(p) or on_railway(edge_, 7.5).any() or on_other_track(edge_).any():
+        print('traced outline left out (in water, on a landmark\'s ground or on track): %s' % b_['name']); continue
+    lat, lon = unproj(c[0], c[1]); _ntr += 1
+    rows.append((-(96000 + i_), '%.6f' % lat, '%.6f' % lon, '', '', TYPE_NAMES[INDUSTRIAL], b_['levels'], int(poly_area(p)), 2, 'stand-in: %s, outline traced from the %d air photograph' % (b_['name'], b_['year']), SRC.text(SRC.AIR | SRC.OUTLINE_AIR)))
+    blds.append((sec_of(s_), INDUSTRIAL, b_['levels'], 0, 2, b_['year'], zlib.crc32(('traced %d' % i_).encode()) & 0xffff, p, SRC.AIR | SRC.OUTLINE_AIR))
 _nrec = 0
 # and the South Side 'L' south of Roosevelt Road, from the 1938 Cook County air photograph (tools/build_south_side_blocks.py)
 _chi_s = os.path.join(ROOT, 'data/reconstructed_chi_south.json')
@@ -1172,6 +1192,7 @@ def _open_lot(b_, c_):
 for i_, b_ in enumerate(RECON['buildings'] + RECON_CHI):
     p = np.array([proj(*v) for v in b_['poly']]); c = p.mean(0); s_, d_ = locate(c); s_, d_ = float(s_[0]), float(d_[0])
     if _open_lot(b_, c): continue
+    if _traced_ground(c): _ntr_gone += 1; continue                           # a traced building stands there, or the photograph shows the ground open
     edge_ = np.vstack([p + (np.roll(p, -1, axis=0) - p) * t_ for t_ in (0, 0.25, 0.5, 0.75)])
     if d_ > reach_of(c, s_) or on_landmark(c) or overlaps_landmark(p) or on_railway(edge_, 7.5).any() or on_other_track(edge_).any() or _in_water(c) or on_shore50(c)[0]: continue
     typ = {'store': STORE, 'flat': FLAT, 'office': STORE, 'loft': STORE, 'apartment': APARTMENT, 'industrial': INDUSTRIAL, 'garage': GARAGE, 'civic': CIVIC}.get(b_['type'], HOUSE); lat, lon = unproj(c[0], c[1]); _nrec += 1
@@ -1183,6 +1204,7 @@ for i_, b_ in enumerate(RECON['buildings'] + RECON_CHI):
     blds.append((sec_of(s_), typ, b_['levels'], 1 if typ == HOUSE else 0, 1, 1951, zlib.crc32(('recon %d' % i_).encode()) & 0xffff, p, SRC.AIR | SRC.INVENTED))
 print('buildings left out where their outline runs into a landmark\'s ground tiers: %d' % _n_overlap)
 print('stand-in buildings: %d (Milwaukee freeway ground %d, South Side and Loop %d, photo survey %d offered)' % (_nrec, len(RECON['buildings']), _n_loop, len(RECON_SURVEY)))
+if _ntr_near or _ntr_gone: print('outlines traced from the 1951 photograph of Milwaukee (data/traced_wis.json): %d of %d placed; stand-ins left out for them and for open ground: %d' % (_ntr, _ntr_near, _ntr_gone))
 # Racine's buildings of 1933 that nothing kept stands for: gone since, or not on today's map. Their
 # outlines are the surveyors'; storeys are guessed from material and size (the sheets give them in figures not read).
 if SANBORN:

@@ -6397,3 +6397,84 @@ from above on both lines, and measured (`STATIONAUDIT=1`: every side track withi
   the station house is under the tracks at the street.
 
 So no track runs through a platform or a building there on either line. Nothing was changed for this.
+
+## Milwaukee: buildings of 1951 beside the line that are gone, and stand-in houses on open ground (not yet published)
+
+A sweep of Wisconsin for buildings that stood within about 150 m of the track about 1950 and are neither on today's map
+nor already recorded (`data/demolished_wis.json`, `data/reconstructed_mke.json`, the landmarks).
+
+**How it was swept.** The roofed ground of each period photograph (`build/air/roof/`, one cell of about 6 m) was set
+against the buildings the scene keeps from today's map: patches of 900 m² and more of roofed ground within 150 m of the
+line that no kept building stands for. Then the photographs themselves were read by eye where the list pointed and where
+the scene was emptiest.
+
+- **Racine**: no air photograph of the period is on disk; the fire-insurance map of 1933 already gives the scene 454
+  buildings that are gone or unmapped today. Nothing added.
+- **Kenosha** (photograph of 1937): one patch, at 60.39 mi, 137 m east, about 29 by 88 m, with one stand-in on it.
+  The photograph's tiles for that place are not on disk, so it was not looked at. Nothing added.
+- **Milwaukee** (photograph of 1951): 90 patches. Eighty already carry stand-in houses or lofts (the freeway corridor's
+  and the photo survey's). The ten that carry none were looked at on the photograph: rows in a market garden, the
+  line's own ballast and two bridges, fields, a bare lot, the Town of Lake water tower (which has its own model) and
+  back lots in blocks already full of kept houses. None is a missing building. The roundhouse and the buildings of
+  the Menomonee valley below were found by eye: the roofed-ground map scores their dark roofs low.
+
+**What was traced** (`data/traced_wis.json`, ten outlines, by eye on the 1951 photograph enlarged three to four times,
+good to about 3 m; each checked on an overlay against the photograph, the track drawn and the buildings kept):
+
+| at | east of our track | outline | height | what |
+|---|---|---|---|---|
+| 90.54 mi | 29 to 128 m | ring sector, 6,620 m² | 6 m ASSUMED | roundhouse of the engine terminal in the steam railroad's yard: 206 degrees of a ring about its turntable, inner radius 39 m, outer 70 m, the south-west stalls built out to 80 m |
+| 93.02 mi | 59 to 109 m | 50 by 11 m | 6 m ASSUMED | long shed in the yard south of the warehouse |
+| 93.05 mi | 25 to 39 m | 13.5 by 75 m | 10 m | warehouse beside the 6th Street viaduct, north of Oregon Street |
+| 93.18 mi | 26 to 35 m | 8 by 33 m | 6 m | building in the coal yard |
+| 93.26 mi | 9 to 35 m | 25 by 34 m | 7 m ASSUMED | building beside the viaduct south of the river |
+| 93.28 mi | 46 to 69 m | 23 by 18 m | 11 m | building in the yard south of the river |
+| 93.31 mi | 21 to 29 m | 8 by 38 m | 8 m | narrow warehouse on the river's south bank |
+| 93.31 mi | 94 to 130 m | 35 by 26 m | 15 m | mill or works on the river's south bank |
+| 93.43 mi | 18 to 123 m | 101 by 21.5 m | 6 m | freight house on the north edge of the Milwaukee Road's yard |
+| 93.47 mi | 13 to 73 m | L, 2,130 m² | 22 m | tall building east of the viaduct's north end, south of Clybourn Street |
+
+- Heights are ESTIMATED from the length of each building's shadow. The scale is the viaduct's own: its deck, 13 m over
+  the Menomonee River, throws 13.5 m of shadow on the water, so a shadow is about as long as its building is high. Where
+  no shadow can be read the height is ASSUMED and marked so in the file.
+- The scene draws a works with storeys of 5.5 m (`src/buildings.cpp`), so the file's `levels` are heights in those
+  storeys (one to four), not counted floors. Each record keeps its `height_m`.
+- What each building was is not known beyond what the photograph shows. The freight house's owner is ASSUMED from its
+  place beside the Milwaukee Road's yard. The roundhouse's railroad is ASSUMED (the Chicago and North Western's yard at
+  Chase Avenue lies there); no written source was read for either.
+- Two outlines are drawn short of the photograph's. The building at 93.26 mi loses 3.6 m on its west side: the viaduct
+  as modelled lies that much nearer to it than the photograph's (our track is about 4 m east of the middle of the
+  photograph's deck there; the photograph's own registration is not checked). The freight house loses 32 m at its east
+  end (133 m on the photograph), where a yard track is drawn across it.
+- The building east of the terminal's platforms was traced and then left out: the terminal's own record already has it
+  (its freight house, 25 by 47 m).
+
+**Stand-in houses on open ground.** The same reading showed invented stand-in houses standing where the photograph
+shows no roof: the survey had read the viaduct's shadow, bare bright earth and standing railroad cars as roofs. The file
+lists seven pieces of such ground (`open`): the car park and the viaduct's shadow west of the viaduct at 93.0 mi, the
+yards east of it, the engine terminal about the roundhouse (turntable, radial tracks, ash and sand), the bare lot
+between the line and the steam railroad at 90.31 to 90.45 mi, and the fields east of the line at 86.99 mi north and
+south of the lane. Against the last scene built that takes out 125 stand-ins: 29 in the fields, 37 on the bare lot,
+37 about the roundhouse, 22 in the valley. No building kept from today's map lies in any of them.
+
+**How the scene takes it** (`tools/build_scene.py`, at the next scene build; none was run for this). Each outline
+becomes one plain industrial building on its traced footprint, tagged `air-photo` and `outline-air-photo`, confidence 2,
+with ids from -96000. An outline is left out, and named in the build's output, if its middle is in water or on a
+landmark's ground or its edge within reach of track; offline tests with the same rules pass all ten (least distance to
+other track drawn 7.7 m, the freight house; no landmark's ground within 60 m). A stand-in whose middle lies in a traced
+outline or in the listed open ground is not placed. The build prints how many outlines were placed and how many
+stand-ins were left out.
+
+**Seen and not traced** (candidates, each clear on the photograph): the grain elevator east of the viaduct at 93.03 mi
+(140 to 170 m out, its form not clear enough for an honest outline); a long building on the canal's bank at 93.07 mi
+(110 to 170 m east); the engine house north of the roundhouse at 90.60 mi (50 to 100 m east; stand-in houses stand on
+it); four farmsteads on the road east of the fields at 86.99 mi (100 to 125 m east, no outline in the scene); the
+building against the viaduct's west side at 93.05 mi (two stand-ins stand for it). The stand-ins were checked against
+the photograph only at the places named here: the same fault (houses invented on bare ground) is likely elsewhere along
+the 12,574 stand-ins of Milwaukee and was not swept for.
+
+**In passing: the track beside the roundhouse.** On the same photograph the double track north of the bridge over the
+steam railroad lies west of our line: by 8 m at 90.55 mi, 13 m at 90.59 mi and 15 m at 90.63 mi, growing northward;
+south of the bridge (90.3 to 90.45 mi) the two agree within about 3 m. Read at three places on one enlargement, not
+measured further and not acted on. The roundhouse therefore stands 29 m from our track where it stood about 42 m from
+the real one.

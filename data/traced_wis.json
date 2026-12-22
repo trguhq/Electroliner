@@ -1,0 +1,572 @@
+{
+ "note": "Buildings that stood within about 150 m of the line in Milwaukee about 1950 and are gone, their outlines traced by eye from the Milwaukee County air photograph of 1951 (Land Information Office, aerial_1951; tiles in build/air/mke1951, not committed), and ground that photograph shows open where the scene had set stand-in houses. Outlines good to about 3 m. Heights are judged from the length of each building's shadow, scaled by the 6th Street viaduct's own shadow on the Menomonee River (the deck 13 m over the water throws 13.5 m): ESTIMATED; \"levels\" are storeys of 5.5 m, as the scene draws a works. What each building was is not known unless its name says so. tools/build_scene.py draws them as plain industrial buildings on these outlines (tags air-photo + outline-air-photo) and leaves out any stand-in whose middle lies in one of them or in the open ground. See docs/DATA.md.",
+ "buildings": [
+  {
+   "name": "warehouse beside the 6th Street viaduct, east side, north of Oregon Street",
+   "levels": 2,
+   "height_m": 10,
+   "height_basis": "shadow about 10 m",
+   "year": 1951,
+   "photo": "mke1951",
+   "poly": [
+    [
+     43.029285,
+     -87.917837
+    ],
+    [
+     43.029285,
+     -87.917671
+    ],
+    [
+     43.028613,
+     -87.917671
+    ],
+    [
+     43.028613,
+     -87.917837
+    ]
+   ]
+  },
+  {
+   "name": "long shed in the yard east of the viaduct, south of the warehouse",
+   "levels": 1,
+   "height_m": 6,
+   "height_basis": "no clear shadow: ASSUMED",
+   "year": 1951,
+   "photo": "mke1951",
+   "poly": [
+    [
+     43.028397,
+     -87.917441
+    ],
+    [
+     43.02855,
+     -87.916866
+    ],
+    [
+     43.02846,
+     -87.91683
+    ],
+    [
+     43.028297,
+     -87.917405
+    ]
+   ]
+  },
+  {
+   "name": "building in the coal yard east of the viaduct",
+   "levels": 1,
+   "height_m": 6,
+   "height_basis": "shadow about 6 m",
+   "year": 1951,
+   "photo": "mke1951",
+   "poly": [
+    [
+     43.030945,
+     -87.917801
+    ],
+    [
+     43.030945,
+     -87.9177
+    ],
+    [
+     43.030651,
+     -87.9177
+    ],
+    [
+     43.030651,
+     -87.917801
+    ]
+   ]
+  },
+  {
+   "name": "narrow warehouse beside the viaduct on the river's south bank, east side",
+   "levels": 1,
+   "height_m": 8,
+   "height_basis": "shadow about 8 m",
+   "year": 1951,
+   "photo": "mke1951",
+   "poly": [
+    [
+     43.032915,
+     -87.917858
+    ],
+    [
+     43.032915,
+     -87.917765
+    ],
+    [
+     43.032574,
+     -87.917765
+    ],
+    [
+     43.032574,
+     -87.917858
+    ]
+   ]
+  },
+  {
+   "name": "building beside the viaduct south of the river, east side",
+   "levels": 1,
+   "height_m": 7,
+   "height_basis": "no shadow to read: ASSUMED",
+   "year": 1951,
+   "photo": "mke1951",
+   "poly": [
+    [
+     43.032195,
+     -87.918002
+    ],
+    [
+     43.032195,
+     -87.917693
+    ],
+    [
+     43.031891,
+     -87.917693
+    ],
+    [
+     43.031891,
+     -87.918002
+    ]
+   ],
+   "note": "west side drawn 3.6 m short: the viaduct as modelled lies that much nearer than on the photograph"
+  },
+  {
+   "name": "building in the yard south of the river, east of the viaduct",
+   "levels": 2,
+   "height_m": 11,
+   "height_basis": "shadow about 11 m",
+   "year": 1951,
+   "photo": "mke1951",
+   "poly": [
+    [
+     43.032406,
+     -87.917556
+    ],
+    [
+     43.032406,
+     -87.917276
+    ],
+    [
+     43.032243,
+     -87.917276
+    ],
+    [
+     43.032243,
+     -87.917556
+    ]
+   ]
+  },
+  {
+   "name": "mill or works on the river's south bank, east of the viaduct",
+   "levels": 3,
+   "height_m": 15,
+   "height_basis": "shadow about 15 m",
+   "year": 1951,
+   "photo": "mke1951",
+   "poly": [
+    [
+     43.032763,
+     -87.916981
+    ],
+    [
+     43.032763,
+     -87.91655
+    ],
+    [
+     43.032526,
+     -87.91655
+    ],
+    [
+     43.032526,
+     -87.916981
+    ]
+   ]
+  },
+  {
+   "name": "freight house on the north edge of the Milwaukee Road's yard, east of the viaduct",
+   "levels": 1,
+   "height_m": 6,
+   "height_basis": "shadow about 6 m at its west end",
+   "year": 1951,
+   "photo": "mke1951",
+   "poly": [
+    [
+     43.034593,
+     -87.917966
+    ],
+    [
+     43.034593,
+     -87.916715
+    ],
+    [
+     43.034402,
+     -87.916715
+    ],
+    [
+     43.034402,
+     -87.917966
+    ]
+   ],
+   "note": "whose it was: ASSUMED from its place; east end drawn 32 m short of the photograph's (133 m long there), clear of a yard track drawn across it"
+  },
+  {
+   "name": "tall building east of the viaduct's north end, south of Clybourn Street",
+   "levels": 4,
+   "height_m": 22,
+   "height_basis": "shadow about 22 m",
+   "year": 1951,
+   "photo": "mke1951",
+   "poly": [
+    [
+     43.035452,
+     -87.918182
+    ],
+    [
+     43.035452,
+     -87.917707
+    ],
+    [
+     43.035106,
+     -87.917707
+    ],
+    [
+     43.035106,
+     -87.91788
+    ],
+    [
+     43.034885,
+     -87.91788
+    ],
+    [
+     43.034885,
+     -87.918182
+    ]
+   ]
+  },
+  {
+   "name": "roundhouse of the engine terminal in the steam railroad's yard east of the line",
+   "levels": 1,
+   "height_m": 6,
+   "height_basis": "a roundhouse's usual wall: ASSUMED",
+   "year": 1951,
+   "photo": "mke1951",
+   "poly": [
+    [
+     42.993378,
+     -87.917053
+    ],
+    [
+     42.993415,
+     -87.917164
+    ],
+    [
+     42.99343,
+     -87.917283
+    ],
+    [
+     42.993423,
+     -87.917405
+    ],
+    [
+     42.993393,
+     -87.917519
+    ],
+    [
+     42.993343,
+     -87.91762
+    ],
+    [
+     42.993276,
+     -87.917699
+    ],
+    [
+     42.993197,
+     -87.917753
+    ],
+    [
+     42.99311,
+     -87.917778
+    ],
+    [
+     42.993021,
+     -87.917771
+    ],
+    [
+     42.992936,
+     -87.917734
+    ],
+    [
+     42.992862,
+     -87.917669
+    ],
+    [
+     42.992801,
+     -87.91758
+    ],
+    [
+     42.992759,
+     -87.917473
+    ],
+    [
+     42.992739,
+     -87.917354
+    ],
+    [
+     42.992457,
+     -87.917395
+    ],
+    [
+     42.992494,
+     -87.91761
+    ],
+    [
+     42.992549,
+     -87.917762
+    ],
+    [
+     42.992473,
+     -87.917827
+    ],
+    [
+     42.992497,
+     -87.917876
+    ],
+    [
+     42.992622,
+     -87.918061
+    ],
+    [
+     42.992757,
+     -87.918182
+    ],
+    [
+     42.992797,
+     -87.918073
+    ],
+    [
+     42.992816,
+     -87.918085
+    ],
+    [
+     42.99297,
+     -87.918153
+    ],
+    [
+     42.993131,
+     -87.918165
+    ],
+    [
+     42.993289,
+     -87.91812
+    ],
+    [
+     42.993434,
+     -87.918022
+    ],
+    [
+     42.993556,
+     -87.917877
+    ],
+    [
+     42.993647,
+     -87.917694
+    ],
+    [
+     42.993701,
+     -87.917486
+    ],
+    [
+     42.993714,
+     -87.917266
+    ],
+    [
+     42.993686,
+     -87.917049
+    ],
+    [
+     42.993619,
+     -87.916848
+    ]
+   ],
+   "note": "206 degrees of a ring about its turntable, inner radius 39 m, outer 70 m, the south-west stalls built out to 80 m; whose it was is not read from a source (the Chicago and North Western's yard at Chase Avenue: ASSUMED from its place)"
+  }
+ ],
+ "open": [
+  {
+   "what": "car park west of the viaduct, beside the lofts, and the viaduct's own shadow across it",
+   "photo": "mke1951",
+   "poly": [
+    [
+     43.028576,
+     -87.918735
+    ],
+    [
+     43.028576,
+     -87.918318
+    ],
+    [
+     43.027672,
+     -87.918318
+    ],
+    [
+     43.027672,
+     -87.918735
+    ]
+   ]
+  },
+  {
+   "what": "yard east of the viaduct, south of the warehouse",
+   "photo": "mke1951",
+   "poly": [
+    [
+     43.028613,
+     -87.917793
+    ],
+    [
+     43.028613,
+     -87.917635
+    ],
+    [
+     43.027888,
+     -87.917635
+    ],
+    [
+     43.027888,
+     -87.917793
+    ]
+   ]
+  },
+  {
+   "what": "yard between the warehouse and the grain elevator: earth, a clump of trees or a pile, sand",
+   "photo": "mke1951",
+   "poly": [
+    [
+     43.028634,
+     -87.917657
+    ],
+    [
+     43.02876,
+     -87.91701
+    ],
+    [
+     43.02876,
+     -87.916823
+    ],
+    [
+     43.028581,
+     -87.916823
+    ],
+    [
+     43.028445,
+     -87.917484
+    ],
+    [
+     43.028445,
+     -87.917657
+    ]
+   ]
+  },
+  {
+   "what": "the engine terminal: the turntable, its radial tracks, ash and sand, engines and cars standing",
+   "photo": "mke1951",
+   "poly": [
+    [
+     42.993888,
+     -87.917233
+    ],
+    [
+     42.993888,
+     -87.916047
+    ],
+    [
+     42.992101,
+     -87.916047
+    ],
+    [
+     42.992101,
+     -87.917233
+    ]
+   ]
+  },
+  {
+   "what": "bare ground between the line and the steam railroad, 90.31 to 90.45 mi: sand or cinders with wheel tracks worn in ovals, a hedge along the line; no roof",
+   "photo": "mke1951",
+   "poly": [
+    [
+     42.992017,
+     -87.918519
+    ],
+    [
+     42.992017,
+     -87.918304
+    ],
+    [
+     42.991307,
+     -87.917736
+    ],
+    [
+     42.990676,
+     -87.917233
+    ],
+    [
+     42.98994,
+     -87.916874
+    ],
+    [
+     42.989825,
+     -87.916874
+    ],
+    [
+     42.989825,
+     -87.918519
+    ]
+   ]
+  },
+  {
+   "what": "fields east of the line at 86.99 mi, north of the lane",
+   "photo": "mke1951",
+   "poly": [
+    [
+     42.94269,
+     -87.918871
+    ],
+    [
+     42.94269,
+     -87.917973
+    ],
+    [
+     42.941786,
+     -87.917973
+    ],
+    [
+     42.941786,
+     -87.918871
+    ]
+   ]
+  },
+  {
+   "what": "fields east of the line at 86.99 mi, south of the lane",
+   "photo": "mke1951",
+   "poly": [
+    [
+     42.941622,
+     -87.918871
+    ],
+    [
+     42.941622,
+     -87.917973
+    ],
+    [
+     42.940628,
+     -87.917973
+    ],
+    [
+     42.940628,
+     -87.918871
+    ]
+   ]
+  }
+ ]
+}
