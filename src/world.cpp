@@ -3250,9 +3250,70 @@ static unsigned char SUP_KIND[WIRE_MAX];       // 0 wooden poles; 1 a bridge on 
 static float SUP_TLAT[WIRE_MAX], SUP_TGND[WIRE_MAX];      // kind 2: the tower's centre, out from our track, and the ground at its foot
 static const int ITOWER_MAX = 4096;
 static double ITS[ITOWER_MAX]; static float ITL[ITOWER_MAX], ITG[ITOWER_MAX]; static int NIT = 0;     // the towers that carry bridges: along the line, out from it, ground
-// a tower: its height, half its base (the strip's towers: about 19 ft square, from the cross-section), half its top
-static const double TOWER_H = 30, TOWER_W0 = 3.2, TOWER_W0_STRIP = 2.9, TOWER_W1 = 0.55;
-static double tower_half(double above, bool strip) { double w0 = strip ? TOWER_W0_STRIP : TOWER_W0; return w0 + (TOWER_W1 - w0) * above / TOWER_H; }
+// ---- the high-tension towers' two forms ----
+// The power company's "Cross Section of Skokie Valley Route" (docs/DATA.md) draws two towers of one family, square on:
+// the first in the 19 ft strip beside our tracks, a catenary bridge's east end fixed to it, the second 31 ft 6 in east
+// of it beyond the ground kept for two more tracks, the same tower on a body 15 ft longer. Everything here is scaled
+// from that drawing at 4.90 pixels to the foot (its own dimension line: 33 ft 6 in, 31 ft 6 in and 39 ft 1 in measure
+// 165, 154 and 191 pixels; the 19 ft base 92), heights from the ground line at the tower's foot:
+//   a body tapering straight from the base to the lowest arm and a shaft of parallel sides above it, 4 ft 10 in wide,
+//   in six panels of 5 ft; an arm at the shaft's foot, its middle and its top (15 ft apart: the middle one reaches
+//   14 ft 11 in from the tower's middle, the others 11 ft 4 in), each a level foot and an upper member rising to the
+//   shaft one panel up; over the top arm a cap with a flat top 12 ft 6 in wide (the first tower's upper members rise
+//   to its ends, the second's to its middle, the top's ends standing free); an insulator string from each arm's tip.
+//   Every panel has crossed diagonals between level members; in the lower panels a lighter level member a little
+//   under the crossing and a centre post from the level above down to the crossing (in one panel of the second tower
+//   the post stands on the level below instead), as drawn, panel by panel.
+// The first tower's top stands 91 ft (27.8 m) up, its arms at 58, 73 and 88 ft; the second's 106 ft (32.3 m), its
+// arms at 73, 87 and 102 ft. ASSUMED: that the faces along the line are braced as the face the drawing shows; that an
+// arm's two foot members and two upper members meet in a point at its tip (the usual form; the drawing is square on).
+struct TowerForm {
+    double w0, w1;              // half the base, half the shaft
+    double arm0, panel;         // the lowest arm's level, where the taper ends; a shaft panel's height (an arm every third)
+    double capH, str;           // the cap's flat top above the top arm; an insulator string's length
+    int cap;                    // 0: the top arm's upper members rise to the ends of the cap's top; 1: to its middle
+    int nlev;                   // the body's panels up to the lowest arm, and of each:
+    double lev[8], sub[8];      // the level member at its top; the lighter level member within it (0: none)
+    unsigned char post[8];      // its centre post: 1 from the level above down to the crossing, 2 from the level below up to it
+};
+static const TowerForm TOWER_FORMS[2] = {
+    {2.90, 0.74, 17.63, 1.505, 1.09, 2.0, 0, 6, {2.08, 6.66, 10.42, 13.47, 15.77, 17.63}, {0, 4.29, 8.37, 0, 0, 0}, {1, 1, 1, 0, 0, 0}},
+    {2.85, 0.74, 22.14, 1.495, 1.21, 2.2, 1, 7, {2.83, 8.15, 13.31, 15.86, 18.35, 20.37, 22.14}, {0, 5.29, 10.70, 0, 0, 0, 0}, {1, 1, 0, 2, 0, 0, 0}},
+};
+static const double TOWER_ARM[3] = {3.45, 4.55, 3.45}, TOWER_CAPW = 1.90;       // an arm's reach (0 the top one); half the cap's top
+// A conductor's sag: the drawing hangs a thin line with a dot 10 ft 10 in below the foot of each lowest insulator string,
+// read as the conductor at the middle of a span (ASSUMED: nothing on the drawing says so); the towers stand 500 ft apart.
+// A longer span (a tower left out, or a line of today's map with its towers further apart) sags as one of 625 ft, so
+// that the lowest conductors keep clear of the catenary bridges under them (ASSUMED).
+static const double TOWER_SAG = 0.0217, TOWER_SAG_SPAN = 190.0;
+static double tower_arm_y(const TowerForm& f, int arm) { return f.arm0 + (2 - arm) * 3 * f.panel; }
+static double tower_half(const TowerForm& f, double above) { return above >= f.arm0 ? f.w1 : f.w0 + (f.w1 - f.w0) * above / f.arm0; }
+// Which form each of the scene's towers has (0 the first, 1 the second). The line on the strip that carries the catenary
+// bridges (flag 1) is the drawing's first tower. Today's 138 kV line east of it is the second: a tower standing 12 to
+// 45 m east of our track within 200 m of one of the strip's, and with it every tower its wires run on to without a
+// break, so that a line does not change its towers where it leaves the strip. Every other line (those in Wisconsin, the
+// line beside the Niles Center branch south of 20.5 mi) has the first tower's form: ASSUMED, nothing records theirs.
+static unsigned char TOWER_KIND[ITOWER_MAX];
+static void tower_kinds(const RouteData& rd, const SceneData& sc) {
+    static int grp[ITOWER_MAX];
+    const int n = sc.ntowers < ITOWER_MAX ? sc.ntowers : ITOWER_MAX;
+    auto plain = [&](int i) { return (sc.towers[i].flags & 5) == 0; };
+    auto root = [&](int i) { while (grp[i] != i) { grp[i] = grp[grp[i]]; i = grp[i]; } return i; };
+    for (int i = 0; i < n; i++) { grp[i] = i; TOWER_KIND[i] = 0; }
+    for (int i = 0; i < n; i++) { const int j = sc.towers[i].next; if (j >= 0 && j < n && plain(i) && plain(j)) grp[root(i)] = root(j); }
+    for (int i = 0; i < n; i++) {
+        if (!plain(i) || TOWER_KIND[root(i)]) continue;
+        double ts, tl; route_locate(rd, sc.towers[i].x, sc.towers[i].z, ts, tl);
+        if (tl < 12 || tl > 45) continue;
+        for (int k = 0; k < n; k++) {
+            if (!(sc.towers[k].flags & 1)) continue;
+            const double dx = sc.towers[k].x - sc.towers[i].x, dz = sc.towers[k].z - sc.towers[i].z;
+            if (dx * dx + dz * dz < 200.0 * 200.0) { TOWER_KIND[root(i)] = 1; break; }
+        }
+    }
+    for (int i = 0; i < n; i++) if (plain(i)) TOWER_KIND[i] = TOWER_KIND[root(i)];
+}
+static const TowerForm& tower_form(int i) { return TOWER_FORMS[i >= 0 && i < ITOWER_MAX ? TOWER_KIND[i] : 0]; }
 static double route_curvature(const RouteData& rd, double s) {        // 1/radius, in plan
     Frame a = route_frame(rd, s - 12), b = route_frame(rd, s + 12);
     double ax = a.t.x, az = a.t.z, bx = b.t.x, bz = b.t.z, la = m_sqrt(ax * ax + az * az), lb = m_sqrt(bx * bx + bz * bz);
@@ -3380,7 +3441,7 @@ static void wire_supports(const RouteData& rd, const SceneData& sc) {
     NWIRE = 0;
     // where the catenary ends, and the towers that carry its bridges, in order along the line (not one whose bridge
     // would stand in a street or on a railway bridge: that tower stands on its own, and a bridge on two masts is nearby)
-    CAT_S1 = -1; NIT = 0;
+    CAT_S1 = -1; NIT = 0; tower_kinds(rd, sc);
     for (int i = 0; i < sc.nstations; i++) if (sc.stations[i].name && same_name(sc.stations[i].name, "Glen Flora")) CAT_S1 = sc.stations[i].s + 100;
     for (int i = 0; i < sc.ntowers && NIT < ITOWER_MAX; i++) {
         const SceneTower& tw = sc.towers[i];
@@ -3533,7 +3594,7 @@ static void flatbar(MeshBuilder& mb, V3 a, V3 b, V3 n, double w, Col c) {
 static void bridge_masts(const RouteData& rd, double s, int kind, double tlat, double tgnd, double& latL, double& latR) {
     Frame f = route_frame(rd, s);
     latL = clear_lat(f, route_left(rd, s) - 3.6, -1);
-    latR = kind == 2 ? tlat - tower_half(f.p.y + 0.5 * (GIRDER_LO + GIRDER_HI) - tgnd, true) : clear_lat(f, right_pole(s), 1);
+    latR = kind == 2 ? tlat - tower_half(TOWER_FORMS[0], f.p.y + 0.5 * (GIRDER_LO + GIRDER_HI) - tgnd) : clear_lat(f, right_pole(s), 1);
 }
 static const double FEED_X[6] = {-1.2, -0.45, 0.45, 1.2, -0.6, 0.6}, FEED_Y[6] = {1.95, 1.95, 1.95, 1.95, 2.75, 2.75};      // a mast's feeder insulators: across, and up from the girder's top
 // One bridge about o (a track's centre at rail height; t and r horizontal unit vectors along it and to its right): its
@@ -4901,10 +4962,10 @@ static void build_branches(MeshBuilder& mb, MeshBuilder& nb, MeshBuilder& fb, co
 }
 // Steel lattice towers at the places today's map gives for the line beside the right of
 // way (see tools/build_scene.py), each with three crossarms and six conductors run on to
-// the next. The towers' form and height (30 m) are generic. (0.2.34) A tower of the power company's line on the Skokie
-// Valley strip (flag 1) stands square to the track beside it, its base a little narrower (about 19 ft, from the
-// company's cross-section), and carries a catenary bridge; the bracing of every tower is drawn panel by panel near
-// (nb) and in two panels far (fb).
+// the next. (0.2.34) A tower of the power company's line on the Skokie Valley strip (flag 1) stands square to the track
+// beside it and carries a catenary bridge. The towers' two forms are those of the company's cross-section (TowerForm,
+// above; until then one generic tower 30 m high): the bracing, arms and cap as drawn go to nb (drawn near), a plain
+// version to fb (drawn far), the legs and the insulator strings to mb.
 static void build_substations(MeshBuilder& mb, const World& w, int idx, V3 anchor);
 static void build_yards(MeshBuilder& mb, MeshBuilder& nbm, MeshBuilder& fbm, const World& w, int idx, V3 anchor);
 static V3 track_square(const RouteData& rd, double x, double z, V3 ref) {       // the track's direction at a point, the same way as ref
@@ -4944,9 +5005,9 @@ static V3 support_dir(const SceneData& sc, const RouteData& rd, int i) {
 }
 // where the conductor of an arm (0 the top one) on side sd is made off: on a tower at the foot of the arm's insulator
 // string; on a gantry (toward: the way the span runs from it) at the end of a strain string out from its girder
-static V3 support_wire(V3 b, V3 r, bool gantry, int arm, int sd, V3 toward) {
-    if (gantry) return b + V3{0, GANTRY_H - 0.5 * GANTRY_D - 0.15, 0} + r * (sd * (0.5 * GANTRY_BAY + (arm - 1) * GANTRY_PH)) + toward * (GANTRY_GW + GANTRY_STR);
-    return b + V3{0, TOWER_H - 1.0 - arm * 4.2 - 1.2, 0} + r * (sd * (4.6 + (arm == 1 ? 1.0 : 0)));
+static V3 support_wire(V3 b, V3 r, const TowerForm* f, int arm, int sd, V3 toward) {       // (f: the tower's form; none: a gantry)
+    if (!f) return b + V3{0, GANTRY_H - 0.5 * GANTRY_D - 0.15, 0} + r * (sd * (0.5 * GANTRY_BAY + (arm - 1) * GANTRY_PH)) + toward * (GANTRY_GW + GANTRY_STR);
+    return b + V3{0, tower_arm_y(*f, arm) - f->str, 0} + r * (sd * TOWER_ARM[arm]);
 }
 // a gantry standing at b (anchor-relative, on the ground at its middle), its girder along r; spans leave it toward
 // tow[0..ntow-1]; plain: no open lattice even near (one far out from the track)
@@ -5002,20 +5063,118 @@ static void yard_gantry(MeshBuilder& mb, MeshBuilder& nb, MeshBuilder& fb, const
         const V3 sw = P(lat, b.y + GANTRY_SW + 0.07), top = sw + V3{0, 1.1, 0};
         wire(mb, sw, top, 0.09, ins);
         for (int k = 0; k < ntow; k++) {
-            const V3 a = support_wire(b, r, true, arm, sd, tow[k]);
+            const V3 a = support_wire(b, r, nullptr, arm, sd, tow[k]);
             wire(mb, P(lat, yB + 0.5 * GANTRY_D) + tow[k] * GANTRY_GW, a, 0.07, ins);
             if (k == 0) { const V3 q = (a + top) * 0.5 + tow[k] * 0.35 - V3{0, 0.5, 0}; wire(mb, a, q, 0.02, cond); wire(mb, q, top, 0.02, cond); }
         }
     }
 }
+// a square bar from a to b whose sides run along s and u (half sizes, both across it)
+static void sqbar(MeshBuilder& mb, V3 a, V3 b, V3 s, V3 u, Col c) {
+    mb.quad(a - s + u, b - s + u, b + s + u, a + s + u, c); mb.quad(a + s - u, b + s - u, b - s - u, a - s - u, c);
+    mb.quad(a - s - u, b - s - u, b - s + u, a - s + u, scale(c, 0.85)); mb.quad(a + s + u, b + s + u, b + s - u, a + s - u, scale(c, 0.85));
+}
+// an angle iron from a to b: one flange, w wide, in the plane whose normal is n, the other standing back from it
+static void angle(MeshBuilder& mb, V3 a, V3 b, V3 n, double w, Col c) {
+    const V3 sd = normalize(cross(b - a, n)) * w, in = n * (-0.75 * w);
+    mb.quad(a, b, b + sd, a + sd, c); mb.quad(a, b, b + in, a + in, scale(c, 0.85));
+}
+// One tower of form f at b (the ground at its middle), the line running along t, its arms along r. As drawn (nb): every
+// panel's crossed diagonals and level members as angles, the lighter level members and centre posts as flat bars, each
+// arm two foot members and two upper members to its tip, the cap. Plain (fb): three crossings in the body and two in
+// the shaft on each face, an arm one member through the shaft and its upper members, the cap's outline. Members are
+// drawn stouter than steel angles are (legs 0.22 m, bracing 0.10 to 0.13 m), as before, to show from a train far off.
+static void tower_draw(MeshBuilder& mb, MeshBuilder& nb, MeshBuilder& fb, const TowerForm& f, V3 b, V3 t, V3 r, bool plainNear) {
+    const Col galv = rgb(0.52, 0.55, 0.57), ins = rgb(0.35, 0.22, 0.16);
+    const V3 up = {0, 1, 0};
+    const double yT = f.arm0 + 6 * f.panel, yC = yT + f.capH, ws = f.w1;
+    auto P = [&](double lr, double lt, double y) { return b + r * lr + t * lt + V3{0, y, 0}; };
+    auto corner = [&](int k, double y) { const double ww = tower_half(f, y); return P((k & 1 ? 1 : -1) * ww, (k & 2 ? 1 : -1) * ww, y); };
+    for (int k = 0; k < 4; k++) {                                                  // the legs
+        sqbar(mb, corner(k, -0.6), corner(k, f.arm0), r * 0.11, t * 0.11, galv);
+        sqbar(mb, corner(k, f.arm0), corner(k, yT), r * 0.09, t * 0.09, galv);
+    }
+    for (int arm = 0; arm < 3; arm++) for (int sd = -1; sd <= 1; sd += 2) {        // the insulator strings: two crossed strips
+        const V3 a = P(sd * TOWER_ARM[arm], 0, tower_arm_y(f, arm) - 0.08), c = P(sd * TOWER_ARM[arm], 0, tower_arm_y(f, arm) - f.str);
+        mb.quad(a - r * 0.11, c - r * 0.11, c + r * 0.11, a + r * 0.11, ins); mb.quad(a - t * 0.11, c - t * 0.11, c + t * 0.11, a + t * 0.11, ins);
+    }
+    // the four faces: corners ka and kb, and the way each looks
+    static const int FA[4] = {0, 3, 2, 1}, FB[4] = {1, 2, 0, 3};
+    const V3 fn[4] = {t * -1.0, t, r * -1.0, r};
+    auto draw = [&](MeshBuilder& mm, bool plain) {
+        for (int q = 0; q < 4; q++) {
+            const int ka = FA[q], kb = FB[q]; const V3 n = fn[q];
+            auto X = [&](double y0, double y1, double wd, bool ang) {
+                if (ang) { angle(mm, corner(ka, y0), corner(kb, y1), n, wd, galv); angle(mm, corner(kb, y0), corner(ka, y1), n, wd, galv); }
+                else { flatbar(mm, corner(ka, y0), corner(kb, y1), n, 0.5 * wd, galv); flatbar(mm, corner(kb, y0), corner(ka, y1), n, 0.5 * wd, galv); }
+            };
+            if (plain) {
+                const double yb[4] = {0, f.lev[1], f.lev[3], f.arm0};
+                for (int j = 0; j < 3; j++) X(yb[j], yb[j + 1], 0.22, false);
+                for (int j = 0; j < 2; j++) X(f.arm0 + 3 * f.panel * j, f.arm0 + 3 * f.panel * (j + 1), 0.18, false);
+                continue;
+            }
+            double y0 = 0;
+            for (int j = 0; j < f.nlev; j++) {                                  // the body, panel by panel
+                const double y1 = f.lev[j], a0 = tower_half(f, y0), a1 = tower_half(f, y1), yx = y0 + (y1 - y0) * a0 / (a0 + a1);
+                X(y0, y1, 0.12, true);
+                angle(mm, corner(ka, y1), corner(kb, y1), n, 0.13, galv);
+                if (f.sub[j] > 0) flatbar(mm, corner(ka, f.sub[j]), corner(kb, f.sub[j]), n, 0.045, galv);
+                if (f.post[j]) {
+                    const V3 c0 = (corner(ka, yx) + corner(kb, yx)) * 0.5, c1 = f.post[j] == 1 ? (corner(ka, y1) + corner(kb, y1)) * 0.5 : (corner(ka, y0) + corner(kb, y0)) * 0.5;
+                    flatbar(mm, c0, c1, n, 0.045, galv);
+                }
+                y0 = y1;
+            }
+            for (int j = 0; j < 6; j++) {                                       // the shaft
+                const double ya = f.arm0 + f.panel * j, yc = ya + f.panel;
+                X(ya, yc, 0.10, true);
+                angle(mm, corner(ka, yc), corner(kb, yc), n, 0.11, galv);
+            }
+        }
+        // the arms and the cap
+        for (int arm = 0; arm < 3; arm++) {
+            const double y = tower_arm_y(f, arm), reach = TOWER_ARM[arm];
+            if (plain) {
+                wire(mm, P(-reach, 0, y), P(reach, 0, y), 0.09, galv);
+                if (arm) for (int sd = -1; sd <= 1; sd += 2) wire(mm, P(sd * reach, 0, y), P(sd * ws, 0, y + f.panel), 0.06, galv);
+                continue;
+            }
+            for (int sd = -1; sd <= 1; sd += 2) for (int fc = -1; fc <= 1; fc += 2) {
+                const V3 a = P(sd * ws, fc * ws, y), c = P(sd * reach, 0, y);
+                sqbar(mm, a, c, normalize(cross(c - a, up)) * 0.07, up * 0.07, galv);
+                if (arm) wire(mm, c, P(sd * ws, fc * ws, y + f.panel), 0.04, galv);
+            }
+        }
+        const double reach = TOWER_ARM[0];
+        if (plain) {
+            wire(mm, P(-TOWER_CAPW, 0, yC), P(TOWER_CAPW, 0, yC), 0.07, galv);
+            for (int sd = -1; sd <= 1; sd += 2) {
+                wire(mm, P(sd * reach, 0, yT), P(f.cap ? 0 : sd * TOWER_CAPW, 0, yC), 0.06, galv);
+                if (f.cap) wire(mm, P(sd * TOWER_CAPW, 0, yC), P(sd * ws, 0, yT), 0.06, galv);
+            }
+            return;
+        }
+        for (int fc = -1; fc <= 1; fc += 2) {
+            const V3 n = t * (double)fc;
+            angle(mm, P(-TOWER_CAPW, fc * ws, yC), P(TOWER_CAPW, fc * ws, yC), n, 0.11, galv);
+            for (int sd = -1; sd <= 1; sd += 2) {
+                flatbar(mm, P(sd * reach, 0, yT), P(f.cap ? 0 : sd * TOWER_CAPW, fc * ws, yC), n, 0.045, galv);
+                flatbar(mm, P(sd * TOWER_CAPW, fc * ws, yC), P(sd * ws, fc * ws, yT), n, 0.04, galv);
+                flatbar(mm, P(0, fc * ws, yC), P(sd * ws, fc * ws, yT), n, 0.04, galv);
+            }
+        }
+        for (int sd = -1; sd <= 1; sd += 2) flatbar(mm, P(sd * TOWER_CAPW, -ws, yC), P(sd * TOWER_CAPW, ws, yC), up, 0.04, galv);
+    };
+    draw(nb, plainNear); draw(fb, true);                                            // (a tower far out from the track: the plain version near too)
+}
+void world_tower_sample(MeshBuilder& mb, MeshBuilder& nb, MeshBuilder& fb, int k) { tower_draw(mb, nb, fb, TOWER_FORMS[k & 1], V3{0, 0, 0}, V3{0, 0, -1}, V3{1, 0, 0}, false); }
 static void build_towers(MeshBuilder& mb, MeshBuilder& nbm, MeshBuilder& fbm, const World& w, int idx, V3 anchor) {
     const SceneData& sc = *w.scene; const RouteData& rd = *w.route;
-    Col galv = rgb(0.52, 0.55, 0.57);
-    const double H = TOWER_H, w1 = TOWER_W1;
     for (int i = 0; i < sc.ntowers; i++) {
         const SceneTower& tw = sc.towers[i];
         if (tw.sec != idx) continue;
-        const bool strip = (tw.flags & 1) != 0, gan = tower_gantry(tw); const double w0 = strip ? TOWER_W0_STRIP : TOWER_W0;
+        const bool gan = tower_gantry(tw);
         double tws, twl; route_locate(rd, tw.x, tw.z, tws, twl);
         const bool farT = m_abs(twl) > 1500;                                    // (far out from the track: its bracing plain even near)
         V3 b = V3{tw.x, world_ground(rd, tw.x, tw.z), tw.z}, nb = b; const bool hasNext = tw.next >= 0;
@@ -5034,34 +5193,14 @@ static void build_towers(MeshBuilder& mb, MeshBuilder& nbm, MeshBuilder& fbm, co
             if (hasNext) tow[ntow++] = span;
             for (int k = 0; k < sc.ntowers && ntow < 4; k++) if (sc.towers[k].next == i) tow[ntow++] = normalize(V3{sc.towers[k].x - tw.x, 0, sc.towers[k].z - tw.z});
             yard_gantry(mb, nbm, fbm, rd, b, t, r, tow, ntow, farT, anchor);
-        } else {
-            auto corner = [&](int k, double y) { double ww = w0 + (w1 - w0) * y / H; return b + r * ((k & 1 ? 1 : -1) * ww) + t * ((k & 2 ? 1 : -1) * ww) + V3{0, y, 0}; };
-            for (int k = 0; k < 4; k++) {
-                beam(mb, corner(k, -0.5), corner(k, H), 0.14, 0.14, galv);
-                int k2 = k ^ 1, k3 = k ^ 2;
-                for (int lod = 0; lod < 2; lod++) {
-                    MeshBuilder& m = lod ? fbm : nbm; const int np = (lod || farT) ? 2 : 5;
-                    for (int p = 0; p < np; p++) {                                       // bracing, panel by panel
-                        double y0 = H * p / np, y1 = H * (p + 1) / np;
-                        if (k < k2) { beam(m, corner(k, y0), corner(k2, y1), 0.06, 0.06, galv); beam(m, corner(k2, y0), corner(k, y1), 0.06, 0.06, galv); beam(m, corner(k, y1), corner(k2, y1), 0.06, 0.06, galv); }
-                        if (k < k3) { beam(m, corner(k, y0), corner(k3, y1), 0.06, 0.06, galv); beam(m, corner(k3, y0), corner(k, y1), 0.06, 0.06, galv); beam(m, corner(k, y1), corner(k3, y1), 0.06, 0.06, galv); }
-                    }
-                }
-            }
-            for (int arm = 0; arm < 3; arm++) {
-                double y = H - 1.0 - arm * 4.2, reach = 4.6 + (arm == 1 ? 1.0 : 0);
-                V3 c = b + V3{0, y, 0};
-                beam(mb, c - r * reach, c + r * reach, 0.16, 0.16, galv);
-                beam(mb, c - r * reach, c + V3{0, 1.6, 0}, 0.06, 0.06, galv); beam(mb, c + r * reach, c + V3{0, 1.6, 0}, 0.06, 0.06, galv);
-                for (int sd = -1; sd <= 1; sd += 2) wire(mb, c + r * (sd * reach), support_wire(b, r, false, arm, sd, t), 0.05, rgb(0.35, 0.22, 0.16));      // insulator string
-            }
-        }
+        } else tower_draw(mb, nbm, fbm, tower_form(i), b, t, r, farT);
         if (!hasNext) continue;
         // the conductors on to the next support, each to the same side of it (the two may be drawn facing opposite ways)
         const int flip = dot(t, nt) < 0 ? -1 : 1;
+        const TowerForm* f0 = gan ? nullptr : &tower_form(i); const TowerForm* f1 = ngan ? nullptr : &tower_form(tw.next);
         for (int arm = 0; arm < 3; arm++) for (int sd = -1; sd <= 1; sd += 2) {
-            const V3 a0 = support_wire(b, r, gan, arm, sd, span), a1 = support_wire(nb, nr, ngan, arm, sd * flip, span * -1.0);
-            V3 prev = a0; const double sag = length(a1 - a0) * 0.035;
+            const V3 a0 = support_wire(b, r, f0, arm, sd, span), a1 = support_wire(nb, nr, f1, arm, sd * flip, span * -1.0);
+            V3 prev = a0; const double sag = m_min(length(a1 - a0), TOWER_SAG_SPAN) * TOWER_SAG;
             for (int q = 1; q <= 6; q++) { double u = q / 6.0; V3 p = a0 + (a1 - a0) * u + V3{0, -sag * 4 * u * (1 - u), 0}; wire(mb, prev, p, 0.02, rgb(0.20, 0.20, 0.21)); prev = p; }
         }
     }
