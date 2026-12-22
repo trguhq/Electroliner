@@ -5958,8 +5958,9 @@ Building and the Morrison Hotel by `src/opera_morrison.cpp` (`opera_morrison_mod
 `mather` and `furniture_mart`). Their records in `data/skyline.json` carry a `"model"` block and tiers that follow the
 models (what their ground clears). For the three that stand, the masses and every height are measured on Cook County's
 lidar surface model of 2022 (Illinois State Geological Survey, `IL_Cook_DSM_2022`, 1 ft cells, read in each building's
-own frame over the sidewalk's level from `IL_Cook_DTM_2022`); the survey shows the buildings as they are now, so what
-differed in 1950 is from period photographs and named below. Far off (beyond the near skyline's 4.5 km) each is its
+own frame over the sidewalk's level from `IL_Cook_DTM_2022`), the Mather Tower's thin octagon excepted (the surveys
+smear it; it is measured on a photograph of 1928); the survey shows the buildings as they are now, so what differed in
+1950 is from period photographs and named below. The Morrison Hotel is gone and nothing of it is measured. Far off (beyond the near skyline's 4.5 km) each is its
 masses and a pane to every three storeys of a bay, no ornament.
 
 - **The Civic Opera Building** (Graham, Anderson, Probst & White, 1927-29; opened 4 November 1929; the Kemper Insurance
@@ -6131,3 +6132,47 @@ masses and a pane to every three storeys of a bay, no ornament.
     stands on the outline's middle (41.8876141, -87.6254422), 2 m from the old point. The scene draws the London
     Guarantee Building next door as a plain box that reaches to within a few metres of the tower (today's outline with
     the addition of 2016); it is the scene's own and is not changed here.
+
+- **The American Furniture Mart** (the east part Henry Raeder with Nimmons and Dunning, 1923-24; the west part and the
+  tower George C. Nimmons & Co. and N. Max Dunning, 1925-26), 666 Lake Shore Drive (680 since 1988): the whole block
+  between Lake Shore Drive, Erie Street, Huron Street and McClurg Court, 1.25 km east of the line, far outside where the
+  other models stand. Triangles close to and far off: 17,031 and 1,695. Sources: the National Hotel Reporter of 27 June
+  1923, the Chicago Tribune of 8 February 1925 with the architects' view of the tower, Bishop and Gilbert's "Chicago's
+  Accomplishments and Leaders" (1932) and a photograph of 1924 (Chicagology, skyscrapers001); photographs of the McClurg
+  Court front of 1938 and 2010 (Wikimedia Commons, Category:680 North Lake Shore Drive); the county's lidar survey of
+  2022 and its photograph from the air of 1938; OpenStreetMap's outline (way 151989532); Wikipedia's "680 North Lake
+  Shore Drive".
+  - "George C. Nimmons Co. and N. Max Dunning were associate architects of the above 472 foot tower annex to the big
+    American Furniture Mart, which when completed will cover the entire block bounded by Lake Shore drive, Erie, Huron,
+    and McClurg court. The tower will face west on McClurg ... The part now built is sixteen stories" (Tribune, 8
+    February 1925). "Its seventeen stories surmounted by a 474-foot tower ... In ground area 500 by 200 feet" (Bishop and
+    Gilbert, 1932).
+  - *The plan and the heights* (the lidar survey; over the street, 180.5 m above the sea): 167.7 m from the west wall to
+    the east tip and 65.6 m from Huron Street's wall to Erie Street's; the east end askew along Lake Shore Drive, so
+    that the Huron Street front is 136.5 m long and the Erie Street front 167.7 m (already so on the photograph of
+    1938); the east part's roof 64.7 m (sixteen storeys), the west part's, 25.3 m long, 80.5 m (twenty); the tower in
+    the middle of the west front, about 16.6 m square, its eaves 120.8 m, the top of its lantern 144.8 m (the cited
+    474 ft is 144.5 m). The record's point was 30 m south and 19 m west of the block's middle and its tower stood 50 m
+    in from the west front; the record now stands on the block's middle (41.8946683, -87.6166644), the grid turned 0.9
+    degrees, and its ground tiers are the two parts and three steps for the askew end.
+  - *Drawn:* the fronts in bays of paired windows between piers, a stone base of two storeys, a belt under the top three
+    storeys and a parapet; the west part darker than the east; the McClurg Court front with a corner pavilion at
+    either end (its top three storeys in terra cotta under a little gable), two bays, the tower, and the Gothic porch at
+    the tower's foot; the tower's shaft in three bays, its belfry of three tall windows under traceried heads to a
+    face, a turret with a spirelet on each corner, the steep roof with a dormer to each face, the lantern and its dome;
+    the east part's roof houses and the house behind the tower.
+  - *June 1950.* Nothing was found that changed the outside between 1950 and the lidar survey but the roof's paint.
+    The tower's roof is drawn blue with gilt hips and a gilt dome ("blue and gold tower", Tribune, 1925; so today).
+  - *After dark:* the showrooms' windows, few of them lit. No floodlighting or sign was found and none is drawn.
+  - ESTIMATED: the storeys (a base of 9 m, 3.98 m a storey); the numbers of bays (18 on Huron Street, 23 on Erie
+    Street and 12 on the drive for the east part, 4 on each street for the west, from bays of 6.1 m); the tower's
+    width on the front (17.6 m: 16.6 m on the lidar, nearer 18 m on the photograph of 2010) and its levels between
+    the roof, the eaves and the top; the brick's shades.
+  - ASSUMED: the roof's blue and gold in 1950 as built (no colour picture of about 1950 was found); the east part's
+    three fronts alike (the photograph of 1924 shows two); the low roof houses as the survey has them; a tenth of the
+    windows able to light. Not drawn: the fire escapes of the photograph of 1924, and the letters on a frame at the
+    thirteenth storey that it shows (nothing of about 1950 has them).
+  - *The scene there.* The scene has ground and ordinary buildings round the block but no streets (Erie and Huron
+    Streets, McClurg Court and Lake Shore Drive are not drawn there), and its lake's edge lies some 150 m east of the
+    building's east end, where in 1950 the drive and the shore lay just beyond it; these are the scene's and are not
+    changed here. From the 'L' the tower shows over the roofs from about Grand Avenue, 1.6 km off.

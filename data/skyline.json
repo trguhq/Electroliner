@@ -1871,93 +1871,148 @@
   "rank": 16,
   "name": "American Furniture Mart",
   "name_today": "680 N. Lake Shore Drive (Lake Shore Place)",
-  "address": "666 N. Lake Shore Drive in 1950 (block Lake Shore Dr, Erie, Huron, McClurg Ct)",
-  "lat": 41.8944,
-  "lon": -87.6169,
+  "address": "666 Lake Shore Drive in 1950 (680 since 1988): the block between Lake Shore Drive, Erie Street, Huron Street and McClurg Court",
+  "lat": 41.8946683,
+  "lon": -87.6166644,
   "year": 1926,
   "height_ft_cited": 474,
-  "height_m": 128.0,
-  "top_m": 144.5,
+  "height_m": 144.5,
+  "top_m": 144.8,
   "floors": 29,
   "plan": {
-   "ew_m": 152.4,
-   "ns_m": 61.0,
-   "shape": "long rectangle filling the block; 16-storey east half (1924), 20-storey west half with the tower (1926)",
-   "note": "Ground area 500 x 200 ft (sourced); long side east-west [estimated from the block]. lat/lon = centre of the block; the tower is about 50 m west of it. height_m is the eave of the tower roof."
+   "ew_m": 167.7,
+   "ns_m": 65.6,
+   "shape": "the whole block, its east end cut askew by Lake Shore Drive (136.5 m long on Huron Street, 167.7 m on Erie Street); the east part of 16 storeys (1923-24), the west 25.3 m of 20 storeys (1925-26) with the tower in the middle of its McClurg Court front",
+   "note": "'In ground area 500 by 200 feet' (Bishop and Gilbert, 1932): 167.7 by 65.6 m on Cook County's lidar survey of 2022 and OpenStreetMap's outline (way 151989532), the east end askew (so already on the county's 1938 photograph from the air). Roofs over the street (180.5 m above the sea), lidar: the east part 64.7 m, the west part 80.5 m, the tower's eaves 120.8 m, the lantern's top 144.8 m (the cited 474 ft is 144.5 m; 472 ft in the Tribune of 8 February 1925). The tower about 16.6 m square on the lidar [17.6 m wide on the front in the model, from the photograph of 2010], its west face the McClurg Court front's ('The tower will face west on McClurg', Tribune, 1925). The record's point was 30 m south and 19 m west of the block's middle, and its tower 50 m west of that point rather than on the west front."
   },
   "tiers": [
    {
     "from_m": 0,
-    "to_m": 62,
-    "ew_m": 76.2,
-    "ns_m": 61,
-    "offset_east_m": 38.1,
+    "to_m": 80.5,
+    "ew_m": 25.3,
+    "ns_m": 65.6,
+    "offset_east_m": -71.2,
     "offset_south_m": 0,
     "shape": "box",
-    "note": "east section, 16 storeys (sourced) [estimated]"
+    "note": "the west part, 20 storeys (1925-26); roof 80.5 m (lidar)"
    },
    {
     "from_m": 0,
-    "to_m": 78,
-    "ew_m": 76.2,
-    "ns_m": 61,
-    "offset_east_m": -38.1,
+    "to_m": 64.7,
+    "ew_m": 111.2,
+    "ns_m": 65.6,
+    "offset_east_m": -2.95,
     "offset_south_m": 0,
     "shape": "box",
-    "note": "west section, 20 storeys (sourced) [estimated]"
+    "note": "the east part, 16 storeys (1923-24), as far as the Huron Street front's east corner; roof 64.7 m (lidar)"
    },
    {
-    "from_m": 78,
-    "to_m": 118,
-    "ew_m": 24,
-    "ns_m": 24,
-    "offset_east_m": -50,
+    "from_m": 0,
+    "to_m": 64.7,
+    "ew_m": 10.4,
+    "ns_m": 43.8,
+    "offset_east_m": 57.85,
+    "offset_south_m": 10.9,
+    "shape": "box",
+    "note": "the east end, askew to the grid: three steps stand for it"
+   },
+   {
+    "from_m": 0,
+    "to_m": 64.7,
+    "ew_m": 10.4,
+    "ns_m": 21.9,
+    "offset_east_m": 68.25,
+    "offset_south_m": 21.85,
+    "shape": "box",
+    "note": "the east end, second step"
+   },
+   {
+    "from_m": 0,
+    "to_m": 64.7,
+    "ew_m": 10.4,
+    "ns_m": 10.8,
+    "offset_east_m": 78.65,
+    "offset_south_m": 27.4,
+    "shape": "box",
+    "note": "the east end's tip on Erie Street"
+   },
+   {
+    "from_m": 64.7,
+    "to_m": 86.9,
+    "ew_m": 10.0,
+    "ns_m": 8.0,
+    "offset_east_m": 4.5,
+    "offset_south_m": 6.0,
+    "shape": "box",
+    "note": "the tall roof house of the east part (on the photograph of 1924; lidar 86.9 m)"
+   },
+   {
+    "from_m": 80.5,
+    "to_m": 122.3,
+    "ew_m": 16.6,
+    "ns_m": 17.6,
+    "offset_east_m": -75.55,
     "offset_south_m": 0,
     "shape": "box",
-    "note": "Gothic tower over the west section, 9 storeys (sourced), plan and position [estimated]"
+    "note": "the tower over the middle of the McClurg Court front: seven more storeys, the belfry, the cornice at 122.3 m (eaves 120.8 m, lidar)"
    },
    {
-    "from_m": 118,
-    "to_m": 128,
-    "ew_m": 18,
-    "ns_m": 18,
-    "offset_east_m": -50,
-    "offset_south_m": 0,
-    "shape": "box",
-    "note": "upper tower stage with corner turrets [estimated]"
-   },
-   {
-    "from_m": 128,
-    "to_m": 144.5,
-    "ew_m": 16,
-    "ns_m": 16,
-    "offset_east_m": -50,
+    "from_m": 122.3,
+    "to_m": 137.8,
+    "ew_m": 15.2,
+    "ns_m": 16.2,
+    "offset_east_m": -75.55,
     "offset_south_m": 0,
     "shape": "pyramid",
-    "note": "steep blue hipped roof; 474 ft (sourced)"
+    "note": "the steep roof, blue with gilt hips"
+   },
+   {
+    "from_m": 137.8,
+    "to_m": 144.8,
+    "ew_m": 3.4,
+    "ns_m": 3.4,
+    "offset_east_m": -75.55,
+    "offset_south_m": 0,
+    "shape": "spire",
+    "note": "the lantern and its gilt dome; 474 ft cited, 144.8 m on the lidar"
    }
   ],
   "colours": {
    "walls": [
-    0.72,
-    0.62,
-    0.48
+    0.6,
+    0.51,
+    0.39
    ],
    "crown": [
     0.2,
-    0.34,
-    0.58
+    0.36,
+    0.62
    ],
-   "note": "Buff brick with terra cotta trim [estimated]; tower roof blue with gold trim ('blue and gold tower', 1925 Tribune headline)."
+   "note": "Brown brick, the east part's lighter, over a stone base, with cream terra cotta (the photographs of 1924 and 2010) [shades estimated]. The tower's roof blue with gilt hips and a gilt dome: 'blue and gold tower' (Chicago Tribune, 1925) and as it is today [that it was so in June 1950 is assumed: no colour picture of about 1950 was found]."
   },
-  "lit_at_night": "Not documented.",
+  "lit_at_night": "Not documented. No floodlighting or lit sign is drawn; the showrooms' windows only, few of them lit.",
   "sources": [
    "https://en.wikipedia.org/wiki/680_North_Lake_Shore_Drive",
-   "https://chicagology.com/skyscrapers/skyscrapers001/",
+   "https://chicagology.com/skyscrapers/skyscrapers001/ (National Hotel Reporter 27 June 1923; Chicago Tribune 8 February 1925 with the architects' view of the tower; Bishop and Gilbert, Chicago's Accomplishments and Leaders, 1932; a photograph of 1924)",
+   "https://commons.wikimedia.org/wiki/Category:680_North_Lake_Shore_Drive (the McClurg Court front in 2010, 'American Furniture Mart Building 2.JPG'; the same front in 1938, 'Chicago 1938 (52358837480).jpg')",
+   "https://data.isgs.illinois.edu/arcgis/rest/services/Elevation/IL_Cook_DSM_2022/ImageServer (Cook County lidar surface model, 2022: the walls, every roof, the tower)",
+   "https://data.isgs.illinois.edu/arcgis/rest/services/Imagery/IL_Cook_1938_39/ImageServer (the county's 1938 photograph from the air: the east end askew then as now)",
+   "https://www.openstreetmap.org/way/151989532 (the outline)",
    "https://www.skyscrapercenter.com/building/id/9861"
   ],
-  "confidence": 3,
-  "height_ft_cited_m": 144.5
+  "confidence": 4,
+  "height_ft_cited_m": 144.5,
+  "coord_basis": "the middle of the block's bounding rectangle on the lidar survey of 2022 (the west wall to the east tip, the Huron Street wall to the Erie Street wall), which OpenStreetMap's outline (way 151989532) agrees with within a metre; the grid turned 0.9 degrees",
+  "notes": "Modelled in full (src/mather_furniture.cpp). Measured (lidar): the walls, the two parts' roofs and their joint, the tower's place, eaves and top, the roof houses. Sourced: 16 and 20 storeys, the tower facing McClurg Court, 474 ft, the blue and gold roof (1925), the fronts' design (photographs of 1924, 1938 and 2010 and the architects' view of 1925). Estimated: the storeys' heights, the numbers of bays, the brick's shades, the tower's width on the front. Assumed: the roof's colours in 1950 as built; the east part's fronts all alike; no sign (the photograph of 1924 shows letters on a frame at the thirteenth storey of one front; nothing of about 1950 was found). The building stands 1.25 km east of the line, beyond the scene's buildings and streets.",
+  "model": {
+   "kind": "furniture_mart",
+   "plan_m": [
+    167.7,
+    65.6
+   ],
+   "grid_deg": 0.9,
+   "note": "src/mather_furniture.cpp: the lidar survey of 2022, photographs of 1924, 1938 and 2010, the architects' view of 1925, OpenStreetMap's outline"
+  }
  },
  {
   "rank": 17,

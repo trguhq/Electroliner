@@ -2,7 +2,6 @@
 // as they stood in June 1950 (MODEL_MATHER, MODEL_FURNITURE_MART).
 // docs/DATA.md says what is ESTIMATED and what is ASSUMED.
 #include "skyline.h"
-#include "lettering.h"
 
 namespace {
 const V3 UP = {0, 1, 0};
@@ -41,10 +40,6 @@ void box(MeshBuilder& mb, double u0, double u1, double v0, double v1, double y0,
 // a quad lying level, corners in the plan
 void flat(MeshBuilder& mb, double u0, double v0, double u1, double v1, double y, Col c, double nl = 1) {
     face(mb, P(u0, v0, y), P(u1, v0, y), P(u1, v1, y), P(u0, v1, y), c, UP, nl);
-}
-// a level quad of four corners in the plan (a roof that is not a rectangle)
-void flat4(MeshBuilder& mb, double u0, double v0, double u1, double v1, double u2, double v2, double u3, double v3, double y, Col c) {
-    face(mb, P(u0, v0, y), P(u1, v1, y), P(u2, v2, y), P(u3, v3, y), c, UP);
 }
 
 // ---- walls ----
@@ -87,34 +82,6 @@ void opening(MeshBuilder& mb, const Wall& w, double s0, double s1, double y0, do
 }
 // the point of the frame a wall's point stands over: (u, v)
 void uv_of(const Wall& w, double s, double d, double& u, double& v) { const V3 p = w.W(s, 0, d) - C; u = dot(p, E); v = dot(p, S); }
-// stroke lettering in a plane, centred on o, reading along r with u up, seen from the side n
-void text3(MeshBuilder& mb, V3 o, V3 r, V3 u, V3 n, const char* s, double height, double th, double gap, Col c, double nl = 1) {
-    double un = height / 6, W = -gap * un, w;
-    for (const char* p = s; *p; p++) { glyph(*p, w); W += (w + gap) * un; }
-    double pen = -W / 2;
-    for (const char* p = s; *p; p++) {
-        const char* g = glyph(*p, w); bool have = false; double pu = 0, pv = 0;
-        for (; *g; g += (*g == ' ' ? 1 : 2)) {
-            if (*g == ' ') { have = false; continue; }
-            double gu = pen + (g[0] - 'a') / 2.0 * un, gv = -height / 2 + (g[1] - 'a') / 2.0 * un;
-            if (have) {
-                double du = gu - pu, dv = gv - pv, l = m_sqrt(du * du + dv * dv);
-                if (l > 1e-6) {
-                    du /= l; dv /= l; const double hu = -dv * th / 2, hv = du * th / 2, eu = du * th / 2, ev = dv * th / 2;
-                    auto Q = [&](double a, double b) { return o + r * a + u * b; };
-                    face(mb, Q(pu - eu - hu, pv - ev - hv), Q(gu + eu - hu, gv + ev - hv), Q(gu + eu + hu, gv + ev + hv), Q(pu - eu + hu, pv - ev + hv), c, n, nl);
-                }
-            }
-            pu = gu; pv = gv; have = true;
-        }
-        pen += (w + gap) * un;
-    }
-}
-// lettering on a wall, centred at (s, y), d out of it, reading left to right as one faces the wall from outside
-void letters(MeshBuilder& mb, const Wall& w, double s, double y, const char* str, double height, double th, double gap, Col c, double d, double nl = 1) {
-    const V3 right = cross(w.n * -1.0, UP);
-    text3(mb, w.W(s, y, d), right, UP, w.n, str, height, th, gap, c, nl);
-}
 // a solid of revolution about the upright through (u, v): rings of n sides, radius r[i] at height y[i]
 void lathe(MeshBuilder& mb, double u, double v, const double* y, const double* r, int nr, int n, Col c, double nl = 1, double rot = 0) {
     for (int i = 0; i + 1 < nr; i++)
@@ -239,13 +206,6 @@ void plain(MeshBuilder& mb, const Wall& w, double s0, double s1, double ya, doub
 }
 // Window columns: their centres along a wall and their width.
 struct Cols { double c[48]; int n; double w; };
-// nb bays between margins cm, in each a pair of windows `gap` apart (centre to centre)
-Cols cols_pairs(double s0, double s1, int nb, double cm, double gap, double w) {
-    Cols r; r.n = 0; r.w = w;
-    const double bay = (s1 - s0 - 2 * cm) / nb;
-    for (int b = 0; b < nb && r.n < 46; b++) { const double m = s0 + cm + (b + 0.5) * bay; r.c[r.n++] = m - gap / 2; r.c[r.n++] = m + gap / 2; }
-    return r;
-}
 // Storeys of windows punched one by one in a flat wall (brick): the wall's face from s0 to s1, from y0 for n storeys fh
 // high, a window in each storey of each column of cl whose centre lies between s0 and s1, from wy0 to wy1 over its floor, set
 // rec into the wall (close to: its reveals, its head's soffit, a stone sill, the sashes' meeting rail). Only what stands
@@ -499,8 +459,166 @@ void mather(MeshBuilder& mb) {
 }
 }   // namespace
 
+// ======================= the American Furniture Mart =======================
+namespace {
+// The American Furniture Mart, 666 Lake Shore Drive (680 since 1988): the whole block between Lake Shore Drive, Erie
+// Street, Huron Street and McClurg Court. The east part (Henry Raeder with Nimmons and Dunning, 1923-24), sixteen storeys
+// of reinforced concrete; the west part (George C. Nimmons & Co. and N. Max Dunning, 1925-26), twenty storeys of steel,
+// with the tower in the middle of its McClurg Court front ("The tower will face west on McClurg", Tribune, 8 February
+// 1925), 474 ft to the top of the lantern on its blue and gold roof.
+//  - The frame: u east along Erie and Huron Streets (the grid turned 0.9 degrees), v south, centred on the block. The
+//    walls, the roofs and the tower are the county's lidar survey of 2022 (over the street, 180.5 m above the sea):
+//    the west wall 167.7 m from the block's east tip, the north and south walls 65.6 m apart, the east end cut askew by
+//    Lake Shore Drive (the Huron Street front 136.5 m long, the Erie Street front 167.7 m; so already on the air
+//    photograph of 1938); the east part's roof 64.7 m, the west part's 80.5 m, their joint 25.3 m from the west wall;
+//    the tower about 16.6 m square [the photograph of 2010 makes it nearer 18 m: 17.6 m drawn on the front], its eaves
+//    120.8 m, the lantern's top 144.8 m (the cited 474 ft is 144.5 m).
+//  - The fronts are from the photograph of 1924 (the east part), the architects' view in the Tribune of 8 February 1925,
+//    a photograph of 1938 and one of 2010 of the McClurg Court front (Wikimedia Commons): bays of paired windows between
+//    piers, a stone base of two storeys, a belt under the top three storeys; on the west front the corners' three top
+//    storeys in terra cotta, a Gothic porch at the tower's foot, the tower's belfry of three tall windows to a face, a
+//    turret with a spirelet on each corner, the steep roof with a dormer to each face, the lantern and its dome.
+const double F_W = -83.85, F_E0 = 52.65, F_E1 = 83.85, F_HV = 32.8, F_J = -58.55;       // west wall; the east end's north and south corners; half the depth; the joint
+const double F_B = 9.0, F_FH = 3.979, F_ER = 64.7, F_WF = 3.972, F_WR = 80.5, F_PAR = 1.2;
+const double F_TV = 8.8, F_TE = F_W + 16.6;                                              // the tower: half its width on the front, its east face
+const double F_TF = 3.9, F_T1 = F_WR + 7 * F_TF, F_T2 = 120.8, F_T3 = 122.3, F_T4 = 137.8, F_T5 = 142.4, F_TOP = 144.8;
+// brown brick, the east part's lighter (the photographs of 1924 and 2010) [shades ESTIMATED]; stone and cream terra cotta;
+// "blue and gold tower" (Tribune, 1925): the roof's blue and its gilt hips as they are today [in 1950 ASSUMED the same]
+const Col FWB = K(0.50, 0.40, 0.30), FEB = K(0.60, 0.51, 0.39), FST = K(0.76, 0.72, 0.63), FTC = K(0.80, 0.76, 0.66),
+          FBLUE = K(0.20, 0.36, 0.62), FGOLD = K(0.80, 0.66, 0.25), FDARK = K(0.10, 0.10, 0.10);
+
+// A front of the loft building from s0 to s1: nb bays of paired windows between piers; the stone base of two storeys, n1
+// storeys of brick, a belt, three more storeys and the parapet. Only what stands over ya is drawn.
+void f_front(MeshBuilder& mb, const Wall& w, double s0, double s1, int nb, double cm, int n1, double fh, Col brick, double share, double ya = -1e9) {
+    const double bay = (s1 - s0 - 2 * cm) / nb;
+    const Sec q = {s0, s1, nb, cm, 0, 2, bay - 1.7};
+    const double yb = F_B + n1 * fh, yr = yb + 3 * fh;
+    if (ya < F_B) {
+        rect(mb, w, s0, s1, FY, 0.6, 0, FST);
+        shaft(mb, w, q, 0.6, 2, (F_B - 0.6) / 2, 0.5, 3.5, 0.3, FST, scale(FST, 0.86), share * 2);
+        block(mb, w, s0, s1, F_B - 0.25, F_B + 0.2, 0, 0.2, FST, CLOSE);
+    }
+    shaft(mb, w, q, F_B, n1, fh, 1.0, 3.25, 0.3, brick, scale(brick, 0.9), share, ya);
+    if (yb > ya) block(mb, w, s0, s1, yb - 0.25, yb + 0.3, 0, 0.22, FTC, CLOSE);
+    shaft(mb, w, q, yb, 3, fh, 1.0, 3.25, 0.3, brick, scale(brick, 0.9), share, ya);
+    rect(mb, w, s0, s1, yr - 0.01, yr + F_PAR - 0.25, 0, brick);
+    block(mb, w, s0, s1, yr + F_PAR - 0.25, yr + F_PAR, -0.4, 0.15, FTC, CLOSE);
+}
+// a corner pavilion's top on a front of the west part: the top three storeys' piers and heads in terra cotta, a little gable
+void f_pavilion(MeshBuilder& mb, const Wall& w, double s0, double s1) {
+    const double yb = F_B + 15 * F_WF, yr = F_WR + F_PAR;
+    if (CLOSE) {
+        for (int i = 0; i <= 4; i++) { const double s = s0 + (s1 - s0) * i / 4; block(mb, w, s - 0.3, s + 0.3, yb, yr, 0, 0.2, FTC, false); }
+        block(mb, w, s0, s1, F_WR - 0.9, yr, 0, 0.18, FTC, false);
+    } else rect(mb, w, s0, s1, F_WR - 0.9, yr, 0.1, FTC);
+    wtri(mb, w, s0 + 1.0, yr, s1 - 1.0, yr, (s0 + s1) / 2, yr + 2.6, 0.05, FTC);
+}
+
+void furniture_mart(MeshBuilder& mb) {
+    const double sh = 0.1;                     // the share of the showrooms lit after dark
+    const Wall wN = wall_out(F_W, -F_HV, F_E0, -F_HV, 0, -1);          // Huron Street, s from the west
+    const Wall wS = wall_out(F_W, F_HV, F_E1, F_HV, 0, 1);             // Erie Street
+    const Wall wE = wall_out(F_E0, -F_HV, F_E1, F_HV, 1, -0.4);        // Lake Shore Drive, askew
+    const Wall wW = wall_out(F_W, -F_HV, F_W, F_HV, -1, 0);            // McClurg Court, s from the north
+    const Wall wJ = wall_out(F_J, -F_HV, F_J, F_HV, 1, 0);             // the west part's east wall over the east part's roof
+    const double LJ = F_J - F_W;                                       // the west part's length on the streets
+    // ---- the east part: sixteen storeys ----
+    f_front(mb, wN, LJ, wN.len, 18, 0.8, 11, F_FH, FEB, sh);
+    f_front(mb, wS, LJ, wS.len, 23, 0.8, 11, F_FH, FEB, sh);
+    f_front(mb, wE, 0, wE.len, 12, 0.8, 11, F_FH, FEB, sh);
+    flat(mb, F_J, -F_HV, F_E0, F_HV, F_ER, TAR);
+    tri(mb, P(F_E0, -F_HV, F_ER), P(F_E1, F_HV, F_ER), P(F_E0, F_HV, F_ER), TAR, UP);
+    // its roof houses (the lidar survey; the tall one is on the photograph of 1924)
+    box(mb, -0.5, 9.5, 2.0, 10.0, F_ER, 86.9, FEB, TAR);
+    box(mb, -34.0, -15.5, 2.0, 22.5, F_ER, 69.6, FEB, TAR); box(mb, -3.7, 28.0, -2.8, 2.0, F_ER, 69.2, FEB, TAR); box(mb, 32.3, 46.5, 1.0, 8.5, F_ER, 69.2, FEB, TAR);
+    // ---- the west part: twenty storeys ----
+    f_front(mb, wN, 0, LJ, 4, 0.8, 15, F_WF, FWB, sh);
+    f_front(mb, wS, 0, LJ, 4, 0.8, 15, F_WF, FWB, sh);
+    f_front(mb, wJ, 0, wJ.len, 10, 0.8, 15, F_WF, FWB, sh, F_ER);
+    // McClurg Court: a pavilion at either corner, two bays, the tower, two bays, a pavilion
+    const double a0 = 10.6, a1 = F_HV - F_TV, a2 = F_HV + F_TV, a3 = 2 * F_HV - a0;
+    f_front(mb, wW, 0, a0, 2, 0.9, 15, F_WF, FWB, sh); f_front(mb, wW, a0, a1, 2, 0.4, 15, F_WF, FWB, sh);
+    f_front(mb, wW, a2, a3, 2, 0.4, 15, F_WF, FWB, sh); f_front(mb, wW, a3, 2 * F_HV, 2, 0.9, 15, F_WF, FWB, sh);
+    f_pavilion(mb, wW, 0.3, a0 - 0.3); f_pavilion(mb, wW, a3 + 0.3, 2 * F_HV - 0.3);
+    f_pavilion(mb, wN, 0.3, 10.3); f_pavilion(mb, wS, 0.3, 10.3);
+    flat(mb, F_W, -F_HV, F_J, F_HV, F_WR, TAR);
+    box(mb, F_TE, F_J - 0.4, -20.5, 12.0, F_WR, 85.7, FWB, TAR);                           // the house behind the tower (the lidar survey)
+    // ---- the tower ----
+    const Wall tW = wall_out(F_W, -F_TV, F_W, F_TV, -1, 0), tE = wall_out(F_TE, -F_TV, F_TE, F_TV, 1, 0);
+    const Wall tN = wall_out(F_W, -F_TV, F_TE, -F_TV, 0, -1), tS = wall_out(F_W, F_TV, F_TE, F_TV, 0, 1);
+    const Wall* t4[4] = {&tW, &tE, &tN, &tS};
+    for (int k = 0; k < 4; k++) {
+        const Wall& w = *t4[k]; const double L = w.len, cmt = 1.5, bay = (L - 2 * cmt) / 3;
+        const Sec q = {0, L, 3, cmt, 0, 2, bay - 1.5};
+        if (k == 0) {                          // the front runs down to the street: the stone base and the porch
+            rect(mb, w, 0, L, FY, F_B, 0, FST);
+            const double m = L / 2;
+            block(mb, w, m - 4.2, m + 4.2, 0, 10.5, 0, 1.2, FST, false);
+            wtri(mb, w, m - 4.2, 10.5, m + 4.2, 10.5, m, 13.6, 1.2, FST);
+            rect(mb, w, m - 2.4, m + 2.4, 0.2, 6.2, 1.23, A(K(0.16, 0.14, 0.11), 0.05));
+            wtri(mb, w, m - 2.4, 6.2, m + 2.4, 6.2, m, 9.0, 1.23, A(K(0.16, 0.14, 0.11), 0.05));
+            if (CLOSE) for (int e = -1; e <= 1; e += 2) {
+                double u, v; uv_of(w, m + e * 4.6, 0.9, u, v);
+                const double y[3] = {0, 12.5, 15.5}, r[3] = {0.55, 0.55, 0}; lathe(mb, u, v, y, r, 3, 4, FST, 1, PI / 4);
+            }
+            shaft(mb, w, q, F_B, 18, F_WF, 1.0, 3.25, 0.3, FWB, scale(FWB, 0.9), sh);
+        }
+        shaft(mb, w, q, F_WR, 7, F_TF, 1.0, 3.2, 0.3, FWB, scale(FWB, 0.9), sh, k == 0 ? -1e9 : k == 1 ? 85.7 : F_WR);
+        block(mb, w, -0.1, L + 0.1, F_T1 - 0.3, F_T1 + 0.5, 0, 0.3, FTC, CLOSE);
+        // the belfry: three tall windows under traceried heads, the cornice
+        rect(mb, w, 0, cmt, F_T1 + 0.5, F_T2, 0, FWB); rect(mb, w, L - cmt, L, F_T1 + 0.5, F_T2, 0, FWB);
+        rect(mb, w, cmt, L - cmt, F_T1 + 0.5, F_T2, 0, FTC);
+        const int id = SEQ++;
+        for (int b = 0; b < 3; b++) {
+            const double m = cmt + (b + 0.5) * bay, hw = bay / 2 - 0.9;
+            rect(mb, w, m - hw, m + hw, F_T1 + 1.6, F_T2 - 4.6, 0.04, office(id, b, k, sh));
+            wtri(mb, w, m - hw, F_T2 - 4.6, m + hw, F_T2 - 4.6, m, F_T2 - 1.4, 0.04, FDARK);
+            if (CLOSE) { rect(mb, w, m - 0.08, m + 0.08, F_T1 + 1.6, F_T2 - 4.6, 0.07, FTC); rect(mb, w, m - hw, m + hw, F_T1 + 5.6, F_T1 + 5.9, 0.07, FTC); }
+        }
+        block(mb, w, -0.2, L + 0.2, F_T2, F_T3, 0, 0.35, FTC, CLOSE);
+    }
+    flat(mb, F_W, -F_TV, F_TE, F_TV, F_T3, TAR);
+    // the corners' turrets and spirelets
+    for (int e = 0; e < 4; e++) {
+        const double u = e & 1 ? F_TE - 0.5 : F_W + 0.5, v = e & 2 ? F_TV - 0.5 : -F_TV + 0.5;
+        const double y[4] = {F_T2 - 6.0, F_T3 + 4.2, F_T3 + 4.2, 134.6}, r[4] = {1.25, 1.25, 1.0, 0};
+        lathe(mb, u, v, y, r, 4, CLOSE ? 8 : 4, FTC, 1, PI / 8);
+    }
+    // the steep roof: blue, its hips gilt, a dormer to each face; the lantern and its gilt dome
+    {
+        const double cu = (F_W + F_TE) / 2, hb = (F_TE - F_W) / 2 - 0.7, hv = F_TV - 0.7, ht = 1.7;
+        const V3 b4[4] = {P(cu - hb, -hv, F_T3), P(cu + hb, -hv, F_T3), P(cu + hb, hv, F_T3), P(cu - hb, hv, F_T3)};
+        const V3 p4[4] = {P(cu - ht, -ht, F_T4), P(cu + ht, -ht, F_T4), P(cu + ht, ht, F_T4), P(cu - ht, ht, F_T4)};
+        const V3 out[4] = {S * -1.0, E, S, E * -1.0};
+        for (int k = 0; k < 4; k++) {
+            const int j = (k + 1) % 4; const V3 o = out[k], want = o + UP * 0.4;
+            const V3 dk = normalize(b4[j] - b4[k]) * 0.45;
+            face(mb, b4[k] + dk, b4[j] - dk, p4[j] - dk * 0.6, p4[k] + dk * 0.6, FBLUE, want);
+            face(mb, b4[k], b4[k] + dk, p4[k] + dk * 0.6, p4[k], FGOLD, want); face(mb, b4[j] - dk, b4[j], p4[j], p4[j] - dk * 0.6, FGOLD, want);      // the gilt hips
+            if (CLOSE) {                       // the dormer
+                const V3 m0 = (b4[k] + b4[j]) * 0.5, m1 = (p4[k] + p4[j]) * 0.5, c = m0 + (m1 - m0) * 0.3, r = normalize(b4[j] - b4[k]);
+                face(mb, c - r * 0.9 + o * 0.9, c + r * 0.9 + o * 0.9, c + r * 0.9 + o * 0.9 + UP * 3.0, c - r * 0.9 + o * 0.9 + UP * 3.0, FTC, o);
+                tri(mb, c - r * 0.9 + o * 0.9 + UP * 3.0, c + r * 0.9 + o * 0.9 + UP * 3.0, c + o * 0.9 + UP * 4.4, FTC, o);
+                face(mb, c - r * 0.45 + o * 0.93 + UP * 0.6, c + r * 0.45 + o * 0.93 + UP * 0.6, c + r * 0.45 + o * 0.93 + UP * 2.6, c - r * 0.45 + o * 0.93 + UP * 2.6, FDARK, o);
+                face(mb, c - r * 0.9 + o * 0.9, c - r * 0.9 + o * 0.9 + UP * 3.0, c - r * 0.9 - o * 1.2 + UP * 3.0, c - r * 0.9 - o * 1.2, scale(FTC, 0.85), r * -1.0);
+                face(mb, c + r * 0.9 + o * 0.9, c + r * 0.9 + o * 0.9 + UP * 3.0, c + r * 0.9 - o * 1.2 + UP * 3.0, c + r * 0.9 - o * 1.2, scale(FTC, 0.85), r);
+            }
+        }
+        const double y[2] = {F_T4, F_T5}, r[2] = {1.7, 1.7};
+        lathe(mb, cu, 0, y, r, 2, 8, FTC, 1, PI / 8);
+        if (CLOSE) for (int k = 0; k < 8; k++) {
+            const double a = k * PI / 4; const V3 o = H(m_cos(a), m_sin(a)), t = H(-m_sin(a), m_cos(a)), c = P(cu, 0, 0) + o * 1.6;
+            face(mb, c - t * 0.33 + UP * (F_T4 + 0.8), c + t * 0.33 + UP * (F_T4 + 0.8), c + t * 0.33 + UP * (F_T5 - 0.8), c - t * 0.33 + UP * (F_T5 - 0.8), FDARK, o);
+        }
+        const double yd[4] = {F_T5, F_T5 + 0.9, F_T5 + 1.8, F_TOP}, rd[4] = {1.75, 1.45, 0.85, 0};
+        lathe(mb, cu, 0, yd, rd, 4, 8, FGOLD, 1, PI / 8);
+    }
+}
+}   // namespace
+
 void mather_furniture_model(MeshBuilder& mb, const SkyTier& t, const SkyModel& m, V3 c, bool close, double foot) {
     (void)t;
     C = c; E = normalize(V3{m.ex, 0, m.ez}); S = V3{-E.z, 0, E.x}; FY = -m_max(foot, 0.3); CLOSE = close; SEED = m.building * 7 + 3; SEQ = 0;
     if (m.kind == MODEL_MATHER) mather(mb);
+    else furniture_mart(mb);
 }
