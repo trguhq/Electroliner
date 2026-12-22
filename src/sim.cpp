@@ -467,7 +467,22 @@ static void build_stations(const World& w) {
     for (int i = 0; i < w.scene->nstations; i++) {
         const SceneStation& st = w.scene->stations[i];
         EvPlan plan; const int ev = ev_station(st.name, st.s); const bool own = ev >= 0 && ev_plan(ev, plan);      // the Evanston line's modelled stations
-        if (st.kind == STATION_ALT_STOP) sidePlatform(st.s, -1, true);
+        if (st.kind == STATION_ALT_STOP) {
+            // The southbound Loop line is the Outer track: its platform outside it; and the Inner Loop's platform outside the
+            // track beside it (a side track, 3.95 m off in Wells Street and 4.0 m in Van Buren Street: found here by its
+            // points), where the Lake Street and Metropolitan trains call, and the Ravenswood's in the hours they ran round
+            // the Inner Loop. Each Loop station had both, each with its own house and agent (chicago-l.org, the Loop).
+            sidePlatform(st.s, -1, true);
+            Frame fa; double out = 0, best = 1e9;
+            if (route_alt_frame(rd, st.s, fa)) for (int k = 0; k < NBRANCH_RAILS; k++) {
+                if (!rail_here(k)) continue;
+                const SceneRail& q = BRANCH_RAILS[k]; const double dx = q.x - fa.p.x, dz = q.z - fa.p.z;
+                if (dx * dx + dz * dz > 100) continue;
+                const double along = m_abs(dx * fa.t.x + dz * fa.t.z), lat = dx * fa.r.x + dz * fa.r.z;
+                if (lat > 3.0 && lat < 5.5 && along < best) { best = along; out = lat; }
+            }
+            if (out > 0) sidePlatform(st.s, 1, true, false, out);
+        }
         else if ((st.kind == STATION_L || st.kind == STATION_L_STOP) && ((st.s > ROOSEVELT_POCKET[3] && st.s < ROOSEVELT_POCKET[4] + 60) || !islands(st.s, own ? &plan : nullptr))) {      // (Roosevelt Road: side platforms, its centre track between the running tracks)
             double out = st.s > OUTER_PAIR[0] && st.s < OUTER_PAIR[1] ? OUTER_PAIR[2] : 0;      // between Chicago Avenue and Armitage the platforms stand on the outer (local) tracks
             sidePlatform(st.s, 1, false, false, out, own && plan.ownHouse); sidePlatform(st.s, -1, false, true, out, own && plan.ownHouse);
@@ -515,6 +530,11 @@ static void build_stations(const World& w) {
     for (int i = 0; i < sc.nstations; i++) {
         const SceneStation& st = sc.stations[i];
         if (st.kind == STATION_MAIN || st.kind == STATION_L || st.kind == STATION_L_STOP || st.kind == STATION_STREET) continue;      // (a car stop in the street has nothing built)
+        // (Nor the stations of the southbound Loop line, whose place is given along that line and not along ours: they fell
+        // through to the closed local stations below, and a pair of weathered platforms stood beside our own track 14 m
+        // to 90 m beyond the same figure along it: in Lake Street at LaSalle Street and at Dearborn Street, and in Wabash
+        // Avenue at three places.)
+        if (st.kind == STATION_ALT_STOP) continue;
         if (st.kind == STATION_TERMINAL) {
             // The Milwaukee terminal, 6th and Michigan: stub tracks at high-level platforms running south from the head
             // house (a landmark model of its own, src/depot.cpp), each platform under its own umbrella canopy on one row of

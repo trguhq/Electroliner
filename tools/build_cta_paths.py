@@ -9,7 +9,10 @@ train never reversing at a switch. Run after tools/build_branches.py.
 
 Services and their ways round the Loop are from docs/CTA_ROUTES_1950.md: both Loop tracks ran
 counter-clockwise; the Ravenswood used the Outer track, Lake Street (and the Metropolitan
-routes) the Inner.
+routes) the Inner. From 15 January 1950 the Ravenswood ran round the Inner Loop late in the
+evening and on Sundays, over the two crossovers worked from Tower 18 (tools/tower18.py): that
+is a second course, which no train starts on; a train is turned onto it at the facing switch
+(src/cta.cpp).
 """
 import os, re, json, math, csv, heapq, sys
 import numpy as np
@@ -169,15 +172,20 @@ SERVICES = [
     ('Lake Street', 6, [W(LAKE_W[0], LAKE_W[1], 90, 'R'), W(41.8820, -87.63388, 180, 'L'), W(41.87688, -87.6320, 90, 'L'), On('beside', 9265), On('beside', 10035), W(41.88575, -87.6372, 270, 'R'), W(LAKE_W[0], LAKE_W[1], 270, 'R')]),      # (over to the westbound track by the first crossover west of Tower 18)
     # Garfield Park, Douglas Park and Logan Square: on and off the Inner Loop at Tower 8 (Wells and Van Buren), where their own
     # structure to the west is long gone: a circuit of the Inner track from that corner back to it
-    ('Metropolitan', 6, [W(41.87688, -87.6330, 90, 'L'), On('beside', 9265), On('beside', 10035), W(41.8820, -87.63388, 180, 'L'), W(41.87688, -87.6314, 90, 'L')]),
+    ('Metropolitan', 6, [W(41.87688, -87.6330, 90, 'L'), On('beside', 9265), On('beside', 10035), W(41.88428, -87.63388, 180, 'L'), W(41.8820, -87.63388, 180, 'L'), W(41.87688, -87.6314, 90, 'L')]),
 ]
+# (The place at 41.88428, Randolph and Wells on the Inner track, is there since Tower 18's two crossovers were laid: the way
+# by the Lake Street crossover, the Outer-Loop-around curve and the Washington Street crossover is as short within a few
+# metres as the Inner track's own curve, and a search over the tracks' points took it. The course from the Metropolitan
+# main line, below, passes it twice: it goes round the Inner Loop once and three quarters, and leaves Wells Street from
+# the Outer track, over the scissors at Washington Street, because that is where Tower 8 as laid has the way west.)
 # The Metropolitan main line as drawn (tools/old_l.py): in from the west on its eastbound track, over the crossover east of
 # Tower 8 to the Inner track, round the Loop, and out by the curve off Wells to its westbound track.
 _ol = os.path.join(LDIR, 'old_l.json')
 if os.path.exists(_ol) and json.load(open(_ol)).get('metropolitan'):
     _m = json.load(open(_ol))['metropolitan']
     SERVICES[2] = ('Metropolitan', 6, [W(_m['inbound_west'][0], _m['inbound_west'][1], 90, 'N', 4.5), W(_m['inner_east_of_crossover'][0], _m['inner_east_of_crossover'][1], 90, 'N', 5.0),
-                                       On('beside', 9265), On('beside', 10035), W(41.8820, -87.63388, 180, 'L'), W(_m['outbound_west'][0], _m['outbound_west'][1], 270, 'N', 4.5)])
+                                       On('beside', 9265), On('beside', 10035), W(41.88428, -87.63388, 180, 'L'), W(41.8820, -87.63388, 180, 'L'), W(41.88428, -87.63388, 180, 'L'), W(_m['outbound_west'][0], _m['outbound_west'][1], 270, 'N', 4.5)])
 # The Kenwood and Stock Yards shuttles (tools/old_l.py): in along the branch to the pocket track at Indiana Avenue, where the
 # train reverses ('turn'), and out again; right-hand running, the pocket track being the north one of each branch's two.
 if os.path.exists(_ol):
@@ -265,6 +273,14 @@ if os.path.exists(_ol) and json.load(open(_ol)).get('metropolitan'):
             if _dd < 4.0 and (_best is None or _dd < _best[0]): _best = (_dd, _E, _W, _d)
     if _best: SERVICES.append(('Wells Street Terminal', 6, [('node', _best[2] + 4 * _best[3], _best[3]), ('node', _best[1] - 12 * _best[3], _best[3]), 'turn', ('node', _best[2] + 4 * _best[3], -_best[3])], {'when': 1}))
     else: print('Wells Street Terminal: no stub track found at the terminal')
+# The Ravenswood round the Inner Loop (docs/CTA_ROUTES_1950.md; docs/DATA.md): as its course above to Randolph and Wells,
+# which it calls at on the Outer track; over the crossover at Washington Street to the Inner track; round the Inner Loop;
+# and back to the Outer track (our own) by the crossover in Lake Street at LaSalle Street, then north as before. Last in
+# the list, so that every other course keeps its number and the times its trains start. 'alt_of': no train starts on it.
+_rav = next(s_ for s_ in SERVICES if s_[0] == 'Ravenswood'); _ri = next(i_ for i_, w_ in enumerate(_rav[2]) if not isinstance(w_[0], str) and w_[1] == 180)      # (the place in Wells Street)
+_ASTN = dict((a_[0], np.array([a_[2], a_[3]])) for a_ in meta['alt_stations'])
+SERVICES.append(('Ravenswood by the Inner Loop', _rav[1], list(_rav[2][:_ri]) + [(_ASTN['Randolph and Wells'], 180, 'R', 12.0), W(41.8820, -87.63388, 180, 'L'), W(41.87688, -87.6320, 90, 'L'),
+                 On('beside', 9265), On('beside', 10035), On('ours', 10270)] + [w_ for w_ in _rav[2][_ri + 2:] if not (isinstance(w_[0], str) and w_[1] in (On('ours', 9265)[1], On('ours', 10035)[1]))], {'when': 3, 'alt_of': 'Ravenswood'}))
 only = sys.argv[1] if len(sys.argv) > 1 else None
 
 # ---- which of the route's own tracks a point of a course is on (for keeping clear of the player's train) ----
@@ -360,14 +376,44 @@ for svc in SERVICES:
     if loop: print('   a circuit of %.0f m' % loop)
     if turn: print('   reverses %.0f m along' % turn)
     if LINE: rc = np.where((rc >= 0) & (rc < 4) & (rs > meta['s0'] + meta.get('keep', 0.0) + 0.01), rc + 5, rc)      # on the Evanston line's own track beyond the junction
-    paths.append((name, cars, P, rs, rc, stops, vcap, loop, turn, int(opts.get('when', 0))))
+    paths.append((name, cars, P, rs, rc, stops, vcap, loop, turn, int(opts.get('when', 0)), opts.get('alt_of')))
+
+# ---- a course that parts from another at a facing switch and comes back to it: where, and its crossovers ----
+# The two are point for point the same up to the switch (the same places, the same way through the tracks, measured out
+# from the same start). A train on either is turned onto the other before it (src/cta.cpp: the fork); and it does not
+# start over a crossover of its course (from the points it leaves by to where it stands on the next track) unless it
+# can run clear of it, nor stop on one.
+FORK = {}          # course -> (the other course, the fork along it, its crossovers: from, to, from, to)
+for i, pa in enumerate(paths):
+    if pa[10] is None: continue
+    j = next((j_ for j_, pb in enumerate(paths) if pb[0] == pa[10]), None)
+    if j is None: print('%s: no course %s to part from' % (pa[0], pa[10])); continue
+    A, Bq = paths[j][2], pa[2]; n_ = min(len(A), len(Bq)); same = np.linalg.norm(Bq[:n_, :2] - A[:n_, :2], axis=1) < 0.05
+    k0 = int(np.argmin(same)); assert k0 > 100 and not same[k0] and same[:k0].all(), 'the two courses are not the same up to a switch'
+    _m = cKDTree(A[:, :2]).query(Bq[:, :2])[1]; off = np.full(len(Bq), 1e9)          # how far it is from the other course's line
+    for _d in (-1, 0):
+        _a = np.clip(_m + _d, 0, len(A) - 2); _p, _q = A[_a, :2], A[_a + 1, :2]; _e = _q - _p; _l = np.maximum((_e * _e).sum(1), 1e-9)
+        _u = np.clip(((Bq[:, :2] - _p) * _e).sum(1) / _l, 0, 1); off = np.minimum(off, np.linalg.norm(Bq[:, :2] - (_p + _e * _u[:, None]), axis=1))
+    k1 = k0 + int(np.argmax(off[k0:k0 + 60] > off[k0 + 30:k0 + 60].min() - 0.03))          # on the next track
+    kr = next(k_ for k_ in range(k1 + 200, len(Bq) - 60) if off[k_:k_ + 60].max() < 0.05)   # back on the other course's track
+    k2 = max(k_ for k_ in range(kr - 60, kr) if off[k_] > off[kr - 40:kr].max() - 0.03)     # the points it leaves by
+    assert 20 < (k1 - k0) * PSTEP < 60 and 20 < (kr - k2) * PSTEP < 60, 'crossovers of %.0f and %.0f m' % ((k1 - k0) * PSTEP, (kr - k2) * PSTEP)
+    xo = [(k0 - 1) * PSTEP, k1 * PSTEP, k2 * PSTEP, kr * PSTEP]
+    FORK[i] = (j, xo[0], xo); FORK[j] = (i, xo[0], [0, 0, 0, 0])
+    sa, sb_ = [n for _, n in paths[j][5]], [n for _, n in pa[5]]
+    nx = lambda st_, d_: next((n for dd_, n in st_ if dd_ > d_), '(none)')
+    print('%s: parts from the %s course %.0f m along; on the next track from %.0f m, leaves it at %.0f m and is back on the other course\'s track from %.0f m (%.1f m shorter there); calls %s; the first after each crossover: %s (%.0f m beyond it), %s (%.0f m)' % (
+        pa[0], paths[j][0], xo[0], xo[1], xo[2], xo[3], (len(A) - len(Bq)) * PSTEP, 'at the same stations' if sa == sb_ else 'NOT at the same stations: %s' % sorted(set(sa) ^ set(sb_)),
+        nx(pa[5], xo[1]), min(dd_ for dd_, n in pa[5] if dd_ > xo[1]) - xo[1], nx(pa[5], xo[3]), min(dd_ for dd_, n in pa[5] if dd_ > xo[3]) - xo[3]))
 
 if not only:
     with open(os.path.join(ROOT, 'src/gen/cta_paths.cpp'), 'w') as f:
         f.write('// Generated by tools/build_cta_paths.py: do not edit.\n#include "../cta.h"\n')
-        for i, (name, cars, P, rs, rc, stops, vcap, loop, turn, when) in enumerate(paths):
+        for i, (name, cars, P, rs, rc, stops, vcap, loop, turn, when, _alt) in enumerate(paths):
             f.write('static const CtaPathPt pts%d[] = {\n' % i + ''.join('  {%.2ff, %.2ff, %.2ff, %.1ff, %.1ff, %d},\n' % (P[j, 0], P[j, 2], P[j, 1], rs[j], vcap[j], rc[j]) for j in range(len(P))) + '};\n')
             f.write('static const float stops%d[] = {%s};\n' % (i, ', '.join('%.1ff' % d for d, _ in stops) or '0'))
-        f.write('extern const CtaPath CTA_PATHS_MAIN[] = {\n' + ''.join('  {"%s", pts%d, %d, %.1ff, stops%d, %d, %d, %.1ff, %.1ff, %d},\n' % (name, i, len(P), PSTEP, i, len(stops), cars, loop, turn, when) for i, (name, cars, P, rs, rc, stops, vcap, loop, turn, when) in enumerate(paths)) + '};\n')
+        _fk = lambda i_: FORK.get(i_, (-1, 0.0, [0, 0, 0, 0]))
+        f.write('extern const CtaPath CTA_PATHS_MAIN[] = {\n' + ''.join('  {"%s", pts%d, %d, %.1ff, stops%d, %d, %d, %.1ff, %.1ff, %d, %d, %.1ff, {%s}},\n' % (name, i, len(P), PSTEP, i, len(stops), cars, loop, turn, when, _fk(i)[0], _fk(i)[1], ', '.join('%.1ff' % v_ for v_ in _fk(i)[2]))
+                                                                             for i, (name, cars, P, rs, rc, stops, vcap, loop, turn, when, _alt) in enumerate(paths)) + '};\n')
         f.write('extern const int CTA_NPATHS_MAIN = %d;\n' % len(paths))
     np.save(os.path.join(LDIR, 'cta_paths.npy'), np.array([np.column_stack([p[2], p[3], p[4]]) for p in paths], dtype=object), allow_pickle=True)
