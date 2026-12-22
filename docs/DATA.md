@@ -8100,7 +8100,7 @@ checks, the 32 known failures under the bridge at Howard Street and no other), D
 Street (304,845, 0). The regenerated scene differs from the one before in the signal table and its count only; the
 Evanston line's scene has no signals of this kind and was not made again.
 
-## The 'L''s switch towers: the facts for sixteen of them (not yet published)
+## The 'L''s switch towers: the facts for sixteen of them (0.2.64)
 
 The owner: "model all relevant switch towers along the line with glass windows and lighted interiors as appropriate",
 then "all the el towers and towers up the lines we run". This section is the research for the 'L''s towers other than
@@ -8155,7 +8155,7 @@ Tower 18 (above) and the Loop and South Side towers kept in `data/switch_towers.
   junction some 150 m north of the station. At Howard the model's two southbound tracks are 5 m apart where the tower
   stood between them; at 17th Street the model's southbound track runs through the standing tower's outline.
 
-## The North Shore Line's switch towers, Howard Street to Milwaukee: the facts for six of them (not yet published)
+## The North Shore Line's switch towers, Howard Street to Milwaukee: the facts for six of them (0.2.64)
 
 Research only: `data/switch_towers_nsl.json` holds one settings record for each interlocking tower that stood on or
 beside the Skokie Valley route in June 1950, in the schema of the switch-tower model (`data/switch_towers.json`).
@@ -8211,14 +8211,14 @@ Nothing reads the file yet and nothing is drawn; each record names its sources a
   towers; and the steam railroads' own towers near our line that had nothing to do with it (the North Western's
   Valley at Northbrook, the Milwaukee Road's in the Menomonee valley under the 6th Street viaduct).
 
-## The standard readout while the High-vis HUD is up (not yet published)
+## The standard readout while the High-vis HUD is up (0.2.64)
 
 While the High-vis HUD is on (it has the time, the next stop, the next signal and the next speed restriction) the box at
 the foot of the screen shows only the speed, in the High-vis HUD's figure size (40 px), and the power and brake bar. With
 the High-vis HUD off it is the whole readout as before (the owner's instruction, 22 December 2026). The rows are still
 filled in while hidden, so the page's own checks read them as before. `web/index.html` (`#hud.slim`), `web/electroliner.js`.
 
-## Switch towers: one model drawn from settings records, and twenty-five towers set out clear of the tracks (not yet published)
+## Switch towers: one model drawn from settings records, and twenty-five towers set out clear of the tracks (0.2.64)
 
 The owner: "model all relevant switch towers along the line with glass windows and lighted interiors as appropriate",
 then "all the el towers and towers up the lines we run". Tower 18 had its own model (above). This is that model made
@@ -8348,7 +8348,7 @@ general, the records it is drawn from, and every tower of the three record files
   game's own symbols, and the generated rows are plain data. Every tower was rendered by day and at 9 p.m., and
   those with photographs beside them. No tests, no web build and no scene build were run for this.
 
-## Road vehicles of about 1946-50: every kind modelled anew (not yet published)
+## Road vehicles of about 1946-50: every kind modelled anew (0.2.64)
 
 The road vehicles were boxes: a sedan that was a low wide slab with a cabin on it (it read as a car of the
 1970s), and a pickup, tractor, dump truck, fire engine and bus that were each three or four boxes (the owner:
@@ -8399,7 +8399,7 @@ no inner face.
 lettering and numbers; the fire engine's bell, siren and crew; two-tone paint; any vehicle older than 1946, though
 in 1950 a good share of the cars on the street were of the 1930s.
 
-## The high-tension towers drawn to the company's cross-section: two forms (not yet published)
+## The high-tension towers drawn to the company's cross-section: two forms (0.2.64)
 
 Asked: "make high tension towers accurate to drawing I provided. their struts are a bit different. I'm not sure what the
 drawing depicts exactly because it has two sizes of tower". The drawing is the power company's "Cross Section of Skokie
@@ -8479,7 +8479,7 @@ Valley Route" (the owner's file, not committed; the source of the 27 ft 6 in bri
   tower, and from the cab at 18.8, 21.0 and 62.2 mi. No tests run and no web build, as arranged; `src/world.cpp` compiled
   alone for the browser needs nothing from outside that it did not need before.
 
-## The page's tab icon: the Electroliner, cut out (not yet published)
+## The page's tab icon: the Electroliner, cut out (0.2.64)
 
 The page had no icon of its own (the browser's blank one in the tab). The owner asked for "a small image of the
 electroliner at a cinematic angle" with "clear alpha outside the train so it will overlay the background" (22 December
@@ -8546,7 +8546,7 @@ electroliner at a cinematic angle" with "clear alpha outside the train so it wil
   browser that reads the link lines takes the PNG), and no web-app manifest. The renderer's new option is for tools
   only: in the page `Sim::alone` stays 0 and nothing is drawn differently.
 
-## The ends of the 'L''s platforms: closed and railed, and an audit of every one (not yet published)
+## The ends of the 'L''s platforms: closed and railed, and an audit of every one (0.2.64)
 
 **What was wrong.** The owner's note: "end cap of many station platforms on L like wellington not drawn". The
 model draws a high platform in five places, and they ended differently:
@@ -8647,7 +8647,7 @@ after (the audit prints both).
 platforms are still plain faces, and the end is a face of two tones; the original stations' pipe railings with
 grille panels; gates and steps at the ends; the names and lamps at the ends.
 
-## What is drawn by its distance from the eye; the free camera's buildings away from the line (not yet published)
+## What is drawn by its distance from the eye; the free camera's buildings away from the line (0.2.64)
 
 The owner asked (22 December 2026) for the viewing distance of gravestones, building interiors and the like to be worked
 out from the camera, not from the tracks, if that can be done without cost to the frame rate. Two different things decide
@@ -8753,7 +8753,7 @@ how long the sections take to build), `SPOTF` (views from the free camera itself
 in full) and `FLYCOST` (the free camera flown along a line). The software backend counts the draws, triangles and
 vertices it is handed and the bytes of mesh held (src/gfx_soft.h). Not run here: the tests and the web build.
 
-## Every cemetery filled with grave markers (not yet published)
+## Every cemetery filled with grave markers (0.2.64)
 
 The scene held grave markers only within 380 m of the track, so a large cemetery's stones stopped in a line across it:
 Calvary, which runs 880 m back from the 'L', had them over 41 % of its ground from the Evanston line and 17 % from the
@@ -8766,7 +8766,7 @@ before) and 5,243 more on the Evanston line's own part (Calvary 3,568 to 8,638);
 line, under 1 % of a frame beside Graceland and 1 to 2 % beside Calvary. The build prints "grave markers beyond 380 m of
 the track". It takes effect at the next making of the scene, on both lines.
 
-## The stations drawn in parts; street and yard trees out to the buildings' reach (not yet published)
+## The stations drawn in parts; street and yard trees out to the buildings' reach (0.2.64)
 
 Two of the things left for a decision in "What is drawn by its distance from the eye", above; the owner said yes to both
 (22 December 2026).
@@ -8846,7 +8846,7 @@ should rise from 10,695 to about 15,300.
 working out what a frame holds anywhere along the line without rendering it. Not run here: the tests, the web build and
 the scene build.
 
-## The blow on a rail joint: tick, knock, truck and body (not yet published)
+## The blow on a rail joint: tick, knock, truck and body (0.2.64)
 
 Asked: "give click of hitting rails lower more impactful sound as would be realistic. the trucks and even chassis must
 thud a bit." `web/sound.js` only (`jointVoice`, in place of `click`); nothing else in the mix, the master and its
@@ -8973,3 +8973,319 @@ compressor are as they were.
   crossings (which strike much harder), are not. The other trains' joints do not know when their train is on the 'L'
   structure (the simulator does not say), so only the driven train's blows ring a span. No recording was analysed: the
   figures above are from the literature on modern track and trucks, applied to a train and track of 1941.
+
+## CTA trains and the North Shore's other trains keep clear of one another (not yet published)
+
+The owner: "make CTA trains stop for north shore and vice versa". The two families of computer-run trains knew
+nothing of each other (`src/cta.cpp`, `src/nsl.cpp`); each kept clear of its own and of the player's train. A
+Metropolitan train had been seen running through a southbound North Shore train at Tower 8.
+
+**How much they overlapped.** Measured with the new run mode (`TRAINS`, below), both families running three hours
+with no train of the player's, the centre lines of every CTA car and every North Shore car on the 'L' compared at
+every tenth of a second. Tracks side by side are 2.75 m apart at their closest and cars are 2.65 m wide, so
+"under 2.7 m" is two cars in one place. Before: 76 times between 6 and 9 a.m. on a weekday on the main line, 96
+between 4 and 7 p.m., 10 between 9 p.m. and midnight on a Sunday (83, 90 and 16 on the Evanston line), the nearest
+0.00 m each time. After: none, in any of the twelve runs of the table below.
+
+**Where their roads meet.** The North Shore's trains run on the line's own two tracks: northbound on ours,
+southbound on the track beside it and, round the Loop, on the line by Wells and Van Buren Streets (the Outer Loop).
+- *The same track for miles.* The Ravenswood and the Evanston Express use both: the southbound track from Clark
+  junction (the Express from Howard Street, less Armitage to Chicago Avenue, where it is on the middle pair) to
+  Tower 18 and round the Outer Loop to Tower 12, and our track from Tower 12 round by Wabash and Lake to Clark
+  junction (the Express to Howard Street, less Chicago Avenue to Armitage). On the Evanston line the Express and
+  the shuttle share both tracks from Howard Street to Linden as well.
+- *Junctions, where a course comes onto one of the two tracks:* Tower 12 (the Outer Loop onto our track, s = 8,745
+  to 8,764); the LaSalle Street crossover (the Ravenswood off the Inner Loop, 10,212 to 10,233); the Express off
+  the middle pair at Armitage (13,457 to 13,481) and at Chicago Avenue (11,737 to 11,767 southbound); the
+  Ravenswood off its branch at Clark junction (southbound, 17,713 on); the Evanston trains onto the southbound
+  track at Howard Street on the main line (26,903 to 26,927); the shuttle over its crossover north of Howard Street
+  on the Evanston line (27,191 to 27,206).
+- *Crossings:* Lake Street's trains across the southbound line at Tower 18, in and out (10,278 to 10,286 and
+  10,308); the Metropolitan's across it at Tower 8, in and out (9,314 to 9,324 and 9,344 to 9,348); the Ravenswood
+  northbound across the southbound track at Clark junction (to 17,772); and on the main line the Evanston trains
+  across our northbound track where it leaves for the Skokie Valley, north of Howard Street (26,962 to 26,984).
+- *Against the traffic:* the Evanston shuttle changes ends on the southbound track at Howard Street and runs back
+  north on it to its crossover, 285 m on the Evanston line, against any North Shore train coming down from Linden.
+- The North-South trains (the middle pair) and the South Side courses nowhere touch the two tracks north of
+  Roosevelt Road, and take no part.
+
+**How each knows where the other is.** Which points of each course lie on the two tracks is measured on the ground
+when a run begins, for the line in use (`nsl_marks`): on a track within 1.6 m of its centre line and at its
+height; in its way within 2.6 m beside such a stretch (a car's corner fouls a car on the track). From that: each
+course's crossings, with a waiting place for each; and on each track the places where courses come onto it or cross
+it. The courses' own marks (made by `tools/build_cta_paths.py`, which the player's train is still kept clear by)
+were not used: they are made for the Evanston line, so that on the main line the Evanston trains' crossing of our
+track north of Howard Street is unmarked, and their place where the shuttle turns is 30 m out; and a crossing at a
+wide angle is marked only when one of the course's points, 3 m apart, falls within 0.7 m of the track.
+`TRACKMEET=2 build/shot` lists what is measured.
+- The CTA's trains are told, each step, of every North Shore train that is on the tracks their courses use
+  (`cta_route_trains`, from `src/sim.cpp`): which way it runs, its front, length, the speed it is making and how far
+  off its next station stop is. Sixteen at most; twelve were out at once in the runs.
+- A North Shore train asks, each step, how far it may run (`cta_ahead`, through `Nsl.room`), and comes down to a
+  stand there at 0.9 m/s2 as it would for a signal. Its timetable's clock runs slow for it by as much as it is held
+  back; it goes on late by that and comes back up to its timetable's speed at 0.7 m/s2. It does not make the time up.
+
+**The rules** (in the words of a tower: who has the road).
+1. *Following.* Either stops 30 m behind the other's last car on its track.
+2. *A junction or crossing: first come, first over.* A CTA train within 230 m of the place, on its way and with no
+   one to wait for, has the road and says so; a North Shore train stops 35 m short of the whole crossing, or of the
+   place where the CTA train's corner first comes into its way. A North Shore train that will be at the place within
+   three quarters of a minute at the speed it is making (standing: is within 350 m of it) before the CTA train has
+   sighted the junction, or while the CTA train stands at a platform or is held by one of its own, has the road, and
+   the CTA train waits till its last car is 15 m past. These are the distances the CTA's trains already kept for
+   the player's train.
+3. *Where the CTA train waits:* at a crossing, at a place found for it where the train stands on one track and
+   across no switch or crossing of the line's tracks (Clark junction: on our own track 12 m short of the points, not
+   among the North-South tracks); at a junction, 12 m short of the switch that takes it off its own track, or 35 m
+   short of the other's rails.
+4. *No wait for a train that is not coming:* one with a station to call at first (the Outer track's trains call at
+   Quincy and Wells 170 m before Tower 8, and the Metropolitan's cross meanwhile), or with another CTA train
+   standing between it and the junction.
+5. *A wait ends:* after half a minute if the North Shore train is standing; after 40 s if it can still stop short
+   at its ordinary braking. A CTA train that can no longer stop clear goes through, and the other stops.
+6. *No one stands on a junction.* A CTA train starts over a crossing of one of the two tracks only if nothing would
+   stop it before its last car is clear (as the Ravenswood already did at its own two crossovers). A North Shore
+   train that must stop does not stop across a place where a course joins or crosses its track: it stops 35 m short
+   of it, if it still can.
+7. *Against the traffic.* While the shuttle is on the southbound track between its crossover and Howard Street, or
+   within 450 m of turning there, a southbound North Shore train behind it or coming toward it stops 40 m short of
+   the crossover. One ahead of the shuttle goes on to Howard Street, and the shuttle follows it in.
+8. *The local keeps out of the express's way,* as for the player: a CTA train ahead of a North Shore train on its
+   track and within 450 m of it makes no calls and keeps ahead till it turns off; and so does a CTA train in front of
+   that one within 250 m, or the North Shore train sits behind a line of them (No. 523 lost three minutes behind a
+   Ravenswood train and an Evanston Express held behind a Ravenswood local, before this).
+9. *Coming out.* A CTA train does not start onto rails a North Shore train is on or will reach before it could
+   stop. A North Shore train whose run begins where the CTA's trains share its track comes out when no CTA car is
+   there, close ahead, or behind and too near to stop, and late by as long as that takes. As a run begins, CTA
+   trains left by the filling of their lines on a North Shore train's track where it stands, within 60 m ahead of
+   it or too close behind to stop are taken off.
+The player's train is treated by both families as before: nothing in their dealings with it is changed.
+ASSUMED, all of it: no rule of Tower 18, 12 or 8 or of Clark junction for the order of trains was looked for.
+
+**Changed besides.**
+- A run that begins or ends at Howard Street (the Shore Line's trains on the main line, the Skokie Valley's on
+  the Evanston line) stands there 20 s before its time and 20 s after, not 100 s and 45 s: every CTA train on that
+  track now waits behind it.
+- `tools/shot.cpp`, `TRAINS=from,to[,v]`: both families run without drawing between two hours (`SPOTS_DOY=155` a
+  Sunday, `LINE=1` the Evanston line, `BLIND=1` neither seeing the other, as before). It prints the nearest any CTA
+  car came to any North Shore car and each time under 2.7 m, the holds on each side and the longest, any train
+  standing over four minutes, North Shore trains brought up short, and how late the North Shore's trains ran. With
+  v the player's train goes back and forth through the Loop all the while, braking for whatever is ahead on its own
+  track. `TRAINS_LOGS=s0,s1[,from,to]` lists the trains about a stretch every 5 s; `TRAINS_SHOTS` takes pictures on
+  the way.
+
+**Measured** (weekday: Tuesday 6 June 1950; Sunday: 4 June, the Ravenswood round the Inner Loop). Nearest: the
+nearest a CTA car and a North Shore car came, with the times under 2.7 m. Held: times a train came to a stand for
+one of the other family, and the longest. Late: how late the North Shore's trains were on the 'L', all of it from
+this (they ran to the second before): the mean, and the latest train.
+
+| line, hours, player's train | before: nearest | after: nearest | CTA held | longest CTA stand, any cause | North Shore held | North Shore trains, late |
+|---|---|---|---|---|---|---|
+| main, weekday 6-9, none | 0.00 m, 76 times | 2.76 m, none | 44, 35 s | 84 s (before 23 s) | 1, 25 s | 27: 4 s, 43 s |
+| main, weekday 16-19, none | 0.00 m, 96 times | 2.81 m, none | 68, 44 s | 75 s (27 s) | 1, 2 s | 31: 3 s, 43 s |
+| main, Sunday 21-24, none | 0.00 m, 10 times | 3.09 m, none | 15, 33 s | 55 s (33 s) | 0 | 16: 1 s, 6 s |
+| main, weekday 6-9, driving | | 2.76 m, none | 40, 35 s | 86 s | 1, 23 s | 27: 2 s, 19 s |
+| main, weekday 16-19, driving | | 2.81 m, none | 65, 51 s | 75 s | 10, 54 s | 31: 2 s, 43 s |
+| main, Sunday 21-24, driving | | 3.07 m, none | 20, 33 s | 45 s | 0 | 16: 0 s, 0 s |
+| Evanston, weekday 6-9, none | 0.00 m, 83 times | 2.75 m, none | 59, 37 s | 76 s (54 s) | 1, 22 s | 27: 4 s, 43 s |
+| Evanston, weekday 16-19, none | 0.00 m, 90 times | 3.03 m, none | 62, 47 s | 75 s (54 s) | 1, 0 s | 31: 4 s, 53 s |
+| Evanston, Sunday 21-24, none | 0.00 m, 16 times | 3.09 m, none | 16, 33 s | 55 s (33 s) | 3, 8 s | 16: 5 s, 31 s |
+| Evanston, weekday 6-9, driving | | 2.75 m, none | 43, 37 s | 76 s | 1, 6 s | 27: 2 s, 11 s |
+| Evanston, weekday 16-19, driving | | 3.03 m, none | 78, 51 s | 75 s | 17, 53 s | 31: 3 s, 53 s |
+| Evanston, Sunday 21-24, driving | | 3.07 m, none | 17, 33 s | 53 s | 2, 8 s | 16: 3 s, 31 s |
+
+No train of either family stood four minutes in any run, none was still standing at the end, and no North Shore
+train was brought up short (its speed taken off at over 2.5 m/s2). The longest stands of a CTA train for any cause
+(75 to 86 s) are new: a Metropolitan, Lake Street or Ravenswood train at its waiting place until it can run clear of
+its crossing (rule 6), most often a Metropolitan train on the way in at Tower 8 while trains ahead of it call at
+LaSalle and Van Buren. With the player's train driving, the North Shore trains it is gaining on leave their
+timetable and run ahead of it to the end of their run, as before; running so they come up behind the CTA's trains
+more often (the 10 and 17 holds of the two afternoons, the longest 54 s short of Howard Street, are of this kind
+as far as was looked).
+
+**Found on the way.**
+- *Midnight.* A start time set for after midnight while the clock was still before it was taken as due at once: in
+  the last interval before midnight the North-South line started a train at every step, one on another at the
+  subway's mouth and at Howard Street, until all 72 trains were out (59 North-South trains standing at midnight
+  where there are 7 at 11:50 p.m.). Corrected (`cta_step`); 24 trains are out at 12:12 a.m.
+- *Howard Street on the Evanston line.* That line's own data begins at Howard Street's platforms and has the middle
+  pair for its first 100 m only, so the last car of an eight-car North-South train standing there, 20 m beyond, was
+  drawn across on the southbound track, through the trains on it. North-South trains are placed by the main line's
+  data whatever line is driven (`train_at`).
+- NOT CHANGED: for the player's train the Evanston trains' crossing of our track north of Howard Street on the main
+  line is still unmarked (the courses' own marks), so a CTA train does not wait there for the player.
+- NOT CHANGED: the North Shore's trains do not see one another. No. 200 and No. 700 are in the timetable at the same
+  times and run as one train on top of another; on the Evanston line a Skokie Valley train that begins at Howard
+  Street comes out on the platform track a Shore Line train may be standing at.
+- NOT CHANGED: a North-South train stops for a Ravenswood train crossing ahead at Clark junction but not for another
+  North-South train: when the junction is shut for long they stand one on another north of it.
+
+**Not done, or not known.**
+- The chance of a stand-off is not ruled out by proof, only not seen in 36 hours of running. Each wait of a CTA
+  train on a North Shore train ends of itself (rule 5), and neither family stops on the other's junctions (rule 6);
+  what remains without a time limit is a CTA train behind the player's train on its rails, as before.
+- North Shore trains at the 'L''s own speed limits: they run to their timetable's speeds, as before.
+- Which tracks the North Shore's trains really shared with which CTA trains north of Chicago Avenue in 1950 is as
+  the courses were laid (ASSUMED there, 0.1.84 and 0.1.85): nothing in it was looked into again.
+
+**Checks.** No tests were run (they wait for the publish). The twelve runs above and six with `BLIND=1`; four
+pictures from above taken in the morning run. Expected of the tests: the quick checks as before (none steps the two
+families together and asserts where a train is); the drives through the Loop and the North Side with other trains
+on see the same line and stations, with CTA and North Shore trains in other places than before.
+
+## The phone's start menu: a back button, no full-screen button (not yet published)
+
+Two things the owner asked of the start menu (22 December 2026): "the "trains" column is too narrow for the full screen
+button so omit that", and "the start menu page also needs a "back" (arrow I presume) icon button on mobile because the
+user has no escape".
+
+- **No full-screen button in the menu, on any layout.** The row under the title held Settings, About and Full screen.
+  On a desktop and a tablet the trains' column is 250 px wide with 210 px for the row, and the three buttons with their
+  words wanted 292 px: "Full screen" broke into two lines (making the whole row 53 px tall instead of 33) and ran out of
+  the column under the timetable panel, which hid all but the left half of its icon. On a phone the three were icons and
+  fitted (53 px each in the 196 px column), and an iPhone never showed the third (Safari there has no full screen for a
+  page). The button is now not shown anywhere (`#fullbtn { display: none }` in `web/index.html`; the element and its
+  listener are left in the page). Full screen is still had by F, with the menu open too, by the F in the help line, and by
+  the pad's button on a phone or tablet whose browser allows it. Settings and About now share the row at 101 px each on a
+  desktop or tablet, on one line.
+- **A back button where there are no keys.** On a desktop Escape opens the menu during a run and Escape leaves it again
+  for the same run. A phone or tablet opens it by the pad's Menu button (which sends Escape), but with the menu up the pad
+  is put away, so there was no way out of the menu except to start another run. The menu now has a button with a
+  left-pointing arrow, `#backbtn`, first in that row. It does what Escape does there (`openMenu(false)`): the menu
+  closes, the pad comes back and the same run goes on from where it stood (the simulator is given no time while the menu
+  is open). It is the same for the free camera, where the button is named "Back to the camera" instead of "Back to the
+  run".
+  - On a phone it is an icon before the other two (the row is back, Settings, About, 53 px each in the menu's own
+    measure): the place nearest the screen's left edge, where a thumb is, and where a back arrow is looked for. On a
+    tablet, whose buttons carry their words and whose row has no room for a third, it is a line of its own above the two,
+    with its name written out.
+  - It is shown only while there is a run to go back to: not before the first run, and not once another route has been
+    chosen in the menu (that starts the simulator afresh, and the run is gone; Escape on a desktop does nothing then
+    either). It does nothing while the simulator is being started on another route.
+  - It is not shown on a desktop (`body:not(.touch)`): the key is there, and the owner asked for it on mobile.
+
+Checked in Chromium driven by Playwright, as an iPhone 13 held sideways and upright and as an iPad, with touches: the
+row's buttons lie inside the column, none clipped or overlapping; Settings and About open and close; a run started, power
+taken, the menu opened by the pad's button, and the back button tapped: the simulator's clock and the train's place stand
+still while the menu is open and go on from the same figures afterwards. The same for the free camera, and after a change
+of route the button is gone. On a desktop at 1280 by 800 and in a window 800 wide: two buttons on one line inside the
+column, Escape as before, F to full screen and back. Not run: the tests and the web build.
+
+(Changed with the title screen, below: the back button is now on every layout and always there, and with no run it goes
+to the title screen.)
+
+## The title screen (not yet published)
+
+What the owner asked for, in the order it came (22 December 2026): "after loading screen, menu screen, "Electroliner" /
+"Chicago North Shore & Milkwaukee simulator" / "Start" / "Settings""; then About and Help as well, in the order "start,
+settings, help, about"; "can we let the user access settings before and not load anything until after a run is started?
+so the flow would be title->start (screen with trains, routes, and map) -> begin (or whatever it is now) then actually
+load the scene after everything is seelcted?", and on fetching the simulator ahead of time, "we dont want to load anything
+before the user has the opportunity to go into settings and reduce them"; on a phone held upright, "don't force it
+portrait i guess. whatever you're doing with the loading screen"; "the title screen should have a mute icon button (like
+on the HUD)"; "display version at bottom of title screen".
+
+**What the page does now.** It opens on a title screen, which is part of the page itself and is there from the first
+paint. Only the small files are fetched: the page and its scripts, `maps.json` (106 kB), `version.txt`, `timetable.json`
+(208 kB), the two maps of the line (11 and 562 kB) and the four pictures of the trains. Nothing of the simulator is
+fetched, started or built, and no frame is drawn. Start goes to the chooser (trains, route, timetable, From and To, date
+and time, the map), which is filled from the maps and the timetable and needs no simulator either. The chooser's "Start
+the run" is where loading begins: the loading screen goes up, `electroliner.wasm` is fetched with its bar, the simulator is
+started on the line chosen (`el_line` before `el_init`, so the first line built is the right one and nothing is built
+twice), what Settings holds is put to it, the run is set up, and the loading screen goes when the run's first picture is
+drawn. Its words are as before: "Downloading the simulator: 5.1 of 11.9 MB", "Starting the simulator…", "Building the
+landmarks and the line…", "Drawing the first view…" ("Loading the maps and the timetable…" is gone: they are there before
+the title screen's buttons are). Later runs in the same visit find the simulator there and load nothing; a change of line
+in the chooser starts it afresh from the bytes kept, at once, as before (`restartOn`), and before the simulator has been
+fetched only notes the line. The menu opened during a run is the chooser over the live scene, as before.
+
+**The title screen** (`#title` in `web/index.html`, inside the stage, under the dialogs): the name "Electroliner", the
+line "Chicago North Shore & Milwaukee simulator" (it may break once, after the ampersand, on a narrow screen), Start
+(`#titlestart`, the one prominent button), and Settings, Help and About as equals in a row under it (`#titleset`,
+`#titlehelp`, `#titleabout`); the sound switch in the upper right corner (`#titlemute`); "version 0.2.64" small and dim at
+the foot, centred (`#titlever`, from `version.txt` as the chooser's line is, so `make bump` needs nothing new). Over them
+the page's own picture of the Electroliner (`train_electroliner.png`, asked for by version as the chooser asks for it),
+framed as the chooser frames its trains and no wider than it is drawn (416 px); where the screen is short (a phone held
+sideways) the picture stands beside the words. The ground is the page's dark colour. No new image files, no fonts. The
+buttons are dim for the fraction of a second until the maps and the timetable are in.
+- On a phone held upright it stands upright, as the loading screen does: no orientation of its own was written for it.
+  The stage (which is turned on its side for the chooser and the run) is simply not turned while the title screen is up,
+  so that Settings, Help and About opened from it are upright too. Start turns the stage, as it has been for the chooser.
+  The loading screen is outside the stage and is never turned, as before.
+- Keys: Enter or Space is Start (unless a button has the focus, which then takes the key); O is Settings and I is About,
+  as everywhere; Q is the sound; Escape does nothing. The focus is put on Start (not on a phone or tablet).
+- The chooser keeps its own Settings and About. Its back button is now always there, on every layout, and named by where
+  it goes: "Back to the run" or "Back to the camera" while there is one (the same run goes on), "Back to the title
+  screen" when there is none (before the first run, and after a change of line). Escape in the chooser does the same; it
+  used to do nothing with no run. On a desktop and a tablet the button is a line of its own above Settings and About; on a
+  phone the icon before them.
+
+**Settings with no simulator.** Settings could always be changed and were remembered in the browser; what was missing
+was that two of them call the simulator (`el_hide_sources` for the buildings left out, `el_placards` for the name
+boards). They now go through `toSim(name, value)` in `web/electroliner.js`, which keeps the value under the function's
+name and calls the simulator only if it is there; `settingsToSim` puts everything kept to each simulator as it is
+started (in `restartOn`: the first one, and each fresh one for the other line; `afterRestart` no longer repeats them). A
+setting added later needs only to go through `toSim`. A third argument marks a setter that the simulator takes before
+`el_init`: those are called before it, so that the world is built once, as set (none of the present two is: both write
+into the state that `el_init` allocates, so they are called just after it, and a stored choice of buildings left out
+makes the world load its sections again, once, as it did before; the Render quality setting being added elsewhere is
+meant to be one). The stop areas are not a setting of this kind: the frame loop sends them with the run's stops, as before.
+
+**If the simulator cannot be had** (the fetch fails, the server answers with an error, or the program does not start),
+the loading screen says so ("The simulator could not be loaded: HTTP 503.") and shows a button, "Back to the menu",
+which has the focus: the chooser is as it was left and Start tries again with a fresh fetch. Before, the page was replaced
+by the message, which was right when it happened on opening the page. Failures on opening (no WebGL 2, `maps.json` not
+to be had) still replace the page.
+
+**Help** (`#helpdlg`, a dialog like About: its close button, Escape, a click outside). On a computer it shows the keys of
+a run, copied when first asked for from the help that lies over a run (`#help` in `web/index.html`, its lines for a train
+and for the free camera under a heading each), so that there is one text; the copies are not buttons and send no keys. On
+a phone or tablet, where that help is not shown and a pad of icons stands in for the keys, it shows the pad's own buttons
+with their names (taken from the pad's markup: the icon and its `aria-label`), for a train and for the free camera, and
+one line of its own: "A finger drawn across the picture turns the view; two taps look ahead again." No key opens Help:
+none shows the help in a run either (H is the horn).
+
+**The sound switch.** The page has one, kept and remembered by `web/sound.js` (`ElSound.toggle`, `ElSound.isOn`, the
+browser's `el-sound`); it needs no simulator and no sound begun, so nothing had to be moved. `toggleSound` in
+`web/electroliner.js` is now the one way it is changed: Q in a run (Z with the free camera), Q on the title screen and in
+the chooser, the pad's Sound button, and the two new buttons, `#titlemute` and, beside the name in the chooser,
+`#menumute`. They are the pad's button over again (its speaker, lit while the sound is on; `aria-pressed` says the same),
+and every one of them shows a change made by any other.
+
+**The title screen's music** is not in this change; one function, `titleTune` in `web/electroliner.js` (set at the foot
+of the file), holds everything asked of it, and does nothing unless the page has `window.titleMusic`. It is called on the
+first key, click or lifted finger (but not one on a sound button), whenever the sound switch changes, when the title
+screen is shown or left, when a run is begun (`titleTune(1.5)`) and when a failed load is left. It starts the music while
+the title screen or the chooser is up with no run in progress and none loading, the sound on and the page touched;
+otherwise it stops it, in 1.5 s where a run is begun and 0.3 s elsewhere.
+
+**Smaller things that came with it.** The frame loop starts when the simulator has come, and its first frame takes no
+time (the wait is not the run's: with the loop begun late the first step would otherwise have been as long as the wait,
+or, by the browser's clock for a frame, backwards). A key let go, and V, no longer assume a simulator. Until there is
+one the run's readouts, the help and the clock are hidden, so that the first chooser lies on plain ground. `#err` lies
+over everything. `window.electroliner.wasm` and `.memory` are null until the first run is begun. The two page checks kept
+outside the repository (the sound check and the Evanston check) now press the title's Start if the page has one, take the
+line from the chooser while there is no simulator, and wait for the loading screen to go after "Start the run"; nothing
+in the repository drives the page from its opening (`tools/render_sound.js` loads the sound scripts only).
+
+Checked in Chromium driven by Playwright (drawing in software, the files from this machine). On a desktop at 1280 by
+800, from a cold open: the requests made before the first run (no `electroliner.wasm` among them); Settings changed on
+the title screen (Standard HUD off, landmark names off, reconstructions off) and then, by a record of every call made to
+the simulator, `el_init`, `el_hide_sources(0x8000)`, `el_placards(1)`, `el_configure` in that order and no standard HUD
+in the run; the run starting at its own time of day; a second run on the same line with no loading screen and no request;
+the Evanston line and back (`el_line(1)` before `el_init`, the settings put to each); the free camera; the simulator
+asked for once in the whole visit; the keys of the title screen; Help's three ways of closing; the sound switch from each
+place; a stand-in for the music told to start and stop as above; the fetch failing twice and then succeeding. On an
+iPhone 13 sideways and upright and an iPad, with touches: every part of the title screen on the screen, none over
+another, nothing clipped, the three lesser buttons of one width; the dialogs upright on the upright phone; the chooser
+turned as before; the back button both ways; the sound switched off on the title screen found off in the run and shown
+so on the pad. The two page checks kept outside the repository, run once each against this page: both pass. Times
+by the page's own clock on this machine, with the 0.2.64 build: the title screen drawn 0.06 s after the page is asked for
+(0.4 s as a phone) and its buttons live at 0.14 s (0.48 s); from "Start the run" to the run's first frame 9.1 s (9.5 s as
+a phone), of which the fetch from this machine is 0.1 s, building the landmarks and the line (`el_init`) 6.0 to 6.7 s and
+the first view 2.7 to 3.0 s. Not run: the tests and the web build.
+
+Left as it is, and worth knowing: the loading screen still reads "Chicago North Shore & Milwaukee Railroad", as the
+chooser does; on a phone held upright the loading screen comes up upright between a chooser and a run that are turned
+(it is outside the stage, as it always was); the picture is 416 px wide and is shown no larger, so on a dense screen it
+is as soft there as it is in the chooser; Help is on the title screen only.
