@@ -29,6 +29,16 @@ double sim_line_limit(double s, int dir, int cls);
 struct Restriction { const char* line; const char* place; double lat0, lon0, lat1, lon1; float mph; bool own; const char* source; };
 extern const Restriction RESTRICTIONS[]; extern const int NRESTRICTIONS;
 
+// The runs on which a North Shore train of the timetable keeps its time though it cannot at the restrictions (the
+// owner's choice, 22 December 2026): from stop to stop, both stops between a and b (metres beyond Howard Street). There
+// the restrictions are raised for that run by the smallest common factor that lets it be made in its time, no figure
+// being taken above `mph` (src/nsl.cpp). Every other train keeps the restrictions as they stand, and so do these trains
+// everywhere else; the player's train is shown what it was.
+struct TimeKept { double a, b; float mph; const char* why; };
+extern const TimeKept TIME_KEPT[]; extern const int NTIME_KEPT;
+double limit_time_kept(double s0, double s1);      // the most any figure is raised to on a run between stops at s0 and s1, m/s; 0 if it is not such a run
+extern bool LIMITS_POSTED;                 // tools: those trains held to the posted figures there too (the fit's "before")
+
 // The curve rule, the one the player's train is shown (src/sim.cpp): from the track's direction 30 m back and 30 m on
 // (unit vectors; their difference in plan), what gives about 1.3 m/s2 sideways, in steps of 5 mph, never under 10, and
 // nothing for a curve good for more than 55 mph. m/s, or LIM_NONE.

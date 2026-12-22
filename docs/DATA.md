@@ -9912,13 +9912,65 @@ at the end. None of that work's rules was changed. Two things are new, both at C
   for the others (the other lines' three drawbridges have an ASSUMED 15). A 15 there costs a North Shore train about
   15 s more each way, where it is already losing time.
 - *The Loop's 15 against the timetable* (above): every North Shore train is a minute to a minute and three quarters
-  late through the Loop by it, and the player's train driven to the limit as much.
+  late through the Loop by it, and the player's train driven to the limit as much. (Decided the same day for the
+  computer's North Shore trains: "Keeping time through the Loop", below.)
 - *The player's train* is shown no figure for the turnouts of a passing track it is ordered into, nor for the
   crossover at the Milwaukee terminal beyond the street's 25 and the terminal's 10. Not changed.
 - *The timetable's data:* No. 402's five minutes from Lake Bluff to Highmoor (10.6 km) looks like a slip in
   `data/timetable_1949.json` or in the stops it is matched to.
 - *A train leaving its timetable to run ahead of the player's* moved that step's distance twice (a jump of under a
   metre, once): put right for the trains run by the restrictions.
+
+**Keeping time through the Loop (the owner's choice, 22 December 2026).** Asked whether the computer's North Shore
+trains should hold the Loop's 15 mph and run late or keep their timetable, the owner: "Keep time in Loop". So, for the
+North Shore's trains of the timetable only, on the runs from stop to stop between Roosevelt Road and Chicago Avenue,
+both ways and on both lines (`TIME_KEPT`, `src/limits.cpp`; `fit_lift`, `src/nsl.cpp`): where a run cannot be made in
+its time at the restrictions, they are raised for that run by the smallest common factor that makes it fit, no figure
+being taken above the 'L''s general 35 mph for these trains there. The whole-train rule and the braking ahead are as
+they were: the train still slows for each curve, in proportion, and holds the figure until its last car is clear; it is
+driven harder. A run that fits at the posted figures is not touched, and one that cannot be made with every figure at
+35 is as late as that leaves it. Everywhere else these trains keep the restrictions as before; every CTA train and
+every branch train keeps them everywhere; a North Shore train run ahead of the player's train, off its timetable, keeps
+the posted figures; the player's train is shown what it was. The factor of each run is kept beside the train's times
+(`TT_LIFT`) and is listed by `TTFIT`, which now gives the lateness at the posted figures and with the factors.
+
+| run (main line) | given, with the stand | factor: local of 2, limited of 3, limited of 5; Electroliner | most made | lost at the posted figures; now |
+|---|---|---|---|---|
+| Roosevelt Road to Adams and Wabash, 1,410 m | 240 s | 1.00 | | 0; 0 |
+| Adams to Madison and Wabash, 185 m | 60 s | 1.00 | | 0; 0 |
+| Madison to Randolph and Wabash, 295 m | 60 s | 1.26; 1.36 | 19, 20 mph | 7 s; 0 |
+| Randolph and Wabash to Clark and Lake, 475 m | 60 s | 2.33, every figure at 35 | 35 | 34 s; 4 s |
+| Clark and Lake to the Merchandise Mart, 590 m | 60 s | 2.33 | 35 | 30 s; 9 s |
+| Merchandise Mart to Grand Avenue, 355 m | 60 s | 1.75 (its lowest figure is 20) | 35 | 5 s; 0 |
+| Grand Avenue to Chicago Avenue, 515 m | 60 s | 1.00 (a limited of five 1.17): the figures there are 35 already | 35 | 5 s; 5 s |
+| Chicago Avenue to Grand Avenue, 515 m | 60 s | 1.00 (a limited of five 1.17) | 35 | 6 s; 6 s |
+| Grand Avenue to the Merchandise Mart, 355 m | 60 s | 1.75 | 35 | 5 s; 0 |
+| Merchandise Mart to Randolph and Wells, 475 m | 120 s (an express has more) | 2.33 | 35 | 7 s; 2 s |
+| Randolph to Madison and Wells, 255 m | 60 s | 1.39; 2.33 | 21, 30 | 1 s; 0 |
+| Madison and Wells to Quincy and Wells, 360 m | 60 s | 1.71; 2.33 | 26, 35 | 17 s; 0 |
+| Quincy and Wells to LaSalle and Van Buren, 345 m | 60 s | 1.59; 2.33 | 24, 35 | 15 s; 0 |
+| LaSalle and Van Buren to Dearborn-State-Van Buren, 260 m | 120 s | 1.00 | | 0; 0 |
+| Dearborn-State-Van Buren to Roosevelt Road, 1,260 m | 180 s | 1.00 | | 0; 0 |
+
+The largest factor is 2.33 (35 over the Loop's 15), on the two runs through the corners at Lake and Wabash and at
+Tower 18 and southbound from the Merchandise Mart; the most any train makes on a raised run is 35 mph. Northbound trains
+left Chicago Avenue 71 s late on average and 100 s at most at the posted figures; now 15 s on average and 31 s at most
+(an Electroliner), the latest at any of these stops. Southbound they are on time at Roosevelt Road as before, and the
+latest at any Loop stop is 16 s where it was 72. What is left is what the cars cannot do in the timetable's minute with
+every figure at 35: 4 s from Randolph to Clark and Lake, 9 s on to the Merchandise Mart, and 5 s from Grand to Chicago
+Avenue, where no figure is under 35 to raise. On the Evanston line the same runs (its Merchandise Mart stop stands 80 m
+further north); of the trains out in its morning the latest left a stop of them 31 s late northbound, 6 s southbound.
+
+Keeping clear, with these trains now through Tower 18, Tower 8 and Clark junction faster than the CTA's (a weekday, 6
+to 9, the player's train driving): on the main line the nearest 2.75 m, none under 2.7; CTA trains stood for a North
+Shore train 43 times, 37 s at most, and 92 s at most for any cause; North Shore trains stood for a CTA train 9 times,
+110 s at most (No. 801 behind the trains waiting at Clark junction), none brought up short, late for holds 6 s on
+average and 67 s at most. On the Evanston line 2.93 m; 50 times, 86 s, and 87 s; 11 times, 114 s at most, none brought
+up short, 7 s on average and 83 s at most. No train of either family stood four minutes and none was standing at the
+end; in both runs no train of any kind was over its figures (these trains being measured against theirs as raised).
+A North Shore train now overtakes nothing in the Loop but comes up behind the CTA's trains sooner, since they keep 15:
+it is held more often there (9 and 11 holds where the same Evanston morning had 8), and what it loses so it does not
+make up, as before.
 
 **Tools.** `tools/shot.cpp`: in `TRAINS`, the speed audit (`AUDIT=n` lists the n worst places of each kind,
 `OLDLIMITS=1` runs the trains as up to 0.2.64); `LIMITTABLE=1`; `TTFIT=3` (or 5: limiteds of five cars), `TTFIT_FREE=1`,

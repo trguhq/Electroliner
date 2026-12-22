@@ -441,10 +441,11 @@ static double tt_front(const TtTrain& T, double t, double len, bool* moving) {
 //   TT_SLIP: beside TT_STOPS, seconds; worked out for a train when it is first wanted (TT_FITTED: for how many cars).
 //   PROF: the runs trains are making now, each as the speed and the time at places 5 m apart (10 m on a run of over 30 km).
 static float* TT_SLIP = nullptr; static const TtStop* TT_SLIP_FOR = nullptr; static unsigned char TT_FITTED[TT_MAX];
+static float* TT_LIFT = nullptr;      // beside TT_SLIP: the factor the restrictions are raised by on the run that leaves each stop (below; 1: the posted figures)
 struct Prof { int tt, seg, cars; double used; RunProfile rp; };
 const int NPROF = 48;
 static Prof PROF[NPROF]; static double PROF_USED = 0;
-static float* SCRATCH[2]; static int NSCRATCH = 0;
+static float* SCRATCH[3]; static int NSCRATCH = 0;
 static Perf perf_of(const TtTrain& T, int cars, double& top) {
     const double balance = T.kind == 3 ? BALANCE_SPEED : COACH_BALANCE[cars < 1 ? 0 : cars > 6 ? 5 : cars - 1];
     top = balance - 0.5;                                  // (the level speed it can hold: just under where its effort meets the resistance)
@@ -465,13 +466,38 @@ static void seg_caps(const RouteData& rd, const TtTrain& T, int j, double len, f
     run_settle(cap, n, (int)(120 / ds), SCRATCH[1]);      // (a higher figure for under 120 m between two lower ones is not run up to)
 }
 static double seg_dwell(const TtStop* st, int j) { return m_min(30.0, ((double)st[j + 1].t - st[j].t) * 0.25); }      // how long before its time a train on time is at stop j + 1
+// Keeping time through the Loop (the owner's choice, 22 December 2026; limit_time_kept, src/limits.cpp). On a run from
+// stop to stop between Roosevelt Road and Chicago Avenue that cannot be made in its time at the restrictions, they are
+// raised for that run by the smallest common factor that makes it fit, no figure being taken above the 'L''s general 35
+// mph there. The whole-train rule and the braking ahead are as they were: the train still slows for each curve, in
+// proportion, and holds it until its last car is clear; it is simply driven harder. A run that fits at the posted
+// figures is not touched; one that cannot be made even with every figure at 35 is as late as that leaves it.
+static void lift_caps(const float* cap, float* out, int n, double f, double most) {
+    for (int k = 0; k < n; k++) out[k] = cap[k] >= most ? cap[k] : (float)m_min(cap[k] * f, most);
+}
+// least: the least time the run takes at the posted figures; on return, at the factor given back
+static double fit_lift(const float* cap, int n, double ds, const Perf& pf, double top, double most, double target, double& least) {
+    if (most <= 0 || least <= target + 0.05) return 1;
+    double lowest = most; for (int k = 0; k < n; k++) if (cap[k] < lowest) lowest = cap[k];
+    double lo = 1, hi = most / m_max(lowest, 0.5);
+    if (hi <= 1.0005) return 1;
+    lift_caps(cap, SCRATCH[2], n, hi, most);
+    double t = run_least(SCRATCH[2], n, ds, pf, top, 0, 0, SCRATCH[1]);
+    if (t <= target) for (int it = 0; it < 24 && hi - lo > 0.002; it++) {
+        const double mid = (lo + hi) / 2; lift_caps(cap, SCRATCH[2], n, mid, most);
+        const double tm = run_least(SCRATCH[2], n, ds, pf, top, 0, 0, SCRATCH[1]);
+        if (tm > target) lo = mid; else { hi = mid; t = tm; }
+    }
+    least = t;
+    return hi;
+}
 static void tt_fit(const RouteData& rd, int i, int cars, double len) {
     const TtTrain& T = TT_TRAINS[i]; const TtStop* st = TT_STOPS + T.first;
     if (!TT_SLIP || TT_SLIP_FOR != TT_STOPS) {
         int most = 0; for (int q = 0; q < TT_NTRAINS; q++) if (TT_TRAINS[q].first + TT_TRAINS[q].n > most) most = TT_TRAINS[q].first + TT_TRAINS[q].n;
-        if (TT_SLIP) el_free(TT_SLIP);
-        TT_SLIP = (float*)el_alloc(sizeof(float) * (usize)(most + 1)); TT_SLIP_FOR = TT_STOPS;
-        for (int q = 0; q <= most; q++) TT_SLIP[q] = 0;
+        if (TT_SLIP) el_free(TT_SLIP); if (TT_LIFT) el_free(TT_LIFT);
+        TT_SLIP = (float*)el_alloc(sizeof(float) * (usize)(most + 1)); TT_LIFT = (float*)el_alloc(sizeof(float) * (usize)(most + 1)); TT_SLIP_FOR = TT_STOPS;
+        for (int q = 0; q <= most; q++) { TT_SLIP[q] = 0; TT_LIFT[q] = 1; }
     }
     double top; const Perf pf = perf_of(T, cars, top);
     float* slip = TT_SLIP + T.first; slip[0] = 0;
@@ -479,7 +505,9 @@ static void tt_fit(const RouteData& rd, int i, int cars, double len) {
         double ds; const int n = seg_grid(st, j, ds);
         seg_caps(rd, T, j, len, SCRATCH[0], n, ds);
         const double dwell = seg_dwell(st, j), leave = st[j].t + slip[j];
-        const double arrive = m_max(leave + run_least(SCRATCH[0], n, ds, pf, top, 0, 0, SCRATCH[1]), st[j + 1].t - dwell);
+        double least = run_least(SCRATCH[0], n, ds, pf, top, 0, 0, SCRATCH[1]);
+        TT_LIFT[T.first + j] = (float)fit_lift(SCRATCH[0], n, ds, pf, top, LIMITS_POSTED ? 0.0 : limit_time_kept(st[j].s, st[j + 1].s), st[j + 1].t - dwell - leave, least);
+        const double arrive = m_max(leave + least, st[j + 1].t - dwell);
         slip[j + 1] = (float)m_max(arrive + m_min(dwell, 15.0) - st[j + 1].t, 0.0);
     }
     TT_FITTED[i] = (unsigned char)cars;
@@ -492,6 +520,7 @@ static const RunProfile& tt_run(const RouteData& rd, int i, int j, int cars, dou
         const TtTrain& T = TT_TRAINS[i]; const TtStop* st = TT_STOPS + T.first;
         double ds, top; const int n = seg_grid(st, j, ds); const Perf pf = perf_of(T, cars, top);
         seg_caps(rd, T, j, len, SCRATCH[0], n, ds);
+        if (TT_LIFT[T.first + j] > 1) lift_caps(SCRATCH[0], SCRATCH[0], n, TT_LIFT[T.first + j], limit_time_kept(st[j].s, st[j + 1].s));      // (a run kept to time: its figures raised by its factor)
         run_make(p->rp, SCRATCH[0], n, ds, pf, top, 0, 0, st[j + 1].t - seg_dwell(st, j) - (st[j].t + TT_SLIP[T.first + j]));
     }
     p->used = ++PROF_USED;
@@ -499,9 +528,9 @@ static const RunProfile& tt_run(const RouteData& rd, int i, int j, int cars, dou
 }
 // Where the front of a train of the timetable is at a time by its own clock; whether it is on the move, the speed it is
 // making, and how far it has still to run to its next stand.
-static double tt_where(const RouteData& rd, int i, double t, int cars, double len, bool* moving, double* speed, double* toStop) {
+static double tt_where(const RouteData& rd, int i, double t, int cars, double len, bool* moving, double* speed, double* toStop, double* lift = nullptr, double* liftMost = nullptr) {
     const TtTrain& T = TT_TRAINS[i]; const TtStop* st = TT_STOPS + T.first;
-    if (moving) *moving = false; if (speed) *speed = 0; if (toStop) *toStop = 0;
+    if (moving) *moving = false; if (speed) *speed = 0; if (toStop) *toStop = 0; if (lift) *lift = 1; if (liftMost) *liftMost = 0;
     if (TT_FITTED[i] != cars || TT_SLIP_FOR != TT_STOPS) tt_fit(rd, i, cars, len);
     const float* slip = TT_SLIP + T.first;
     double mid = st[0].s;
@@ -515,6 +544,7 @@ static double tt_where(const RouteData& rd, int i, double t, int cars, double le
             double v = 0; const double d = run_at(rp, tau, &v);
             mid = st[j].s + T.dir * d;
             if (moving) *moving = true; if (speed) *speed = v; if (toStop) *toStop = m_max(m_abs((double)st[j + 1].s - st[j].s) - d, 0.0);
+            if (lift) *lift = TT_LIFT[T.first + j]; if (liftMost) *liftMost = limit_time_kept(st[j].s, st[j + 1].s);
         }
     }
     return mid + T.dir * len / 2;
@@ -539,6 +569,17 @@ double nsl_timetable_front(const RouteData& rd, int i, double t, int cars, bool 
     if (speed) *speed = (tt_front(T, t + 0.5, len, nullptr) - tt_front(T, t - 0.5, len, nullptr)) * T.dir;
     return tt_front(T, t, len, nullptr);
 }
+// (tools: nsl.h)
+double nsl_run_lift(const RouteData& rd, int i, int j, int cars, double* top) {
+    if (top) *top = 0;
+    if (i < 0 || i >= TT_NTRAINS || i >= TT_MAX || j < 0 || j + 1 >= TT_TRAINS[i].n) return 1;
+    const TtTrain& T = TT_TRAINS[i]; const double len = T.kind == 3 ? TRAIN_LENGTH : cars * (CAR_L + CAR_GAP);
+    if (TT_FITTED[i] != cars || TT_SLIP_FOR != TT_STOPS) tt_fit(rd, i, cars, len);
+    const RunProfile& rp = tt_run(rd, i, j, cars, len);
+    if (top) for (int k = 0; k < rp.n; k++) if (rp.v[k] > *top) *top = rp.v[k];
+    return TT_LIFT[T.first + j];
+}
+void nsl_refit() { for (int i = 0; i < TT_MAX; i++) TT_FITTED[i] = 0; for (Prof& q : PROF) { run_free(q.rp); q.used = 0; } }
 // (tools) how late train i of the timetable leaves its stop j for the restrictions alone, by a train of that many cars
 double nsl_slip(const RouteData& rd, int i, int j, int cars) {
     if (i < 0 || i >= TT_NTRAINS || i >= TT_MAX || j < 0 || j >= TT_TRAINS[i].n) return 0;
@@ -603,8 +644,9 @@ void nsl_step(Nsl& c, const RouteData& rd, double clock, int weekday, bool dst) 
             n.live = true; n.no = T.no; n.dir = T.dir; n.kind = T.kind; n.electro = T.kind == 3; n.aside = n.clear = false; n.wait = false; n.tt = i;
             n.cars = cars;
             n.lead = T.kind == 0 && T.no % 6 == 1 ? 2 : T.kind == 2 && T.no % 7 == 0 ? 1 : 0;       // a dining car in a few limiteds, car 420 in a few locals
-            double len = len_of(n); bool moving = false; double making = 0, toStop = 0;
-            double front = timed ? tt_where(rd, i, t, cars, len, &moving, &making, &toStop) : tt_front(T, t, len, &moving);
+            double len = len_of(n); bool moving = false; double making = 0, toStop = 0, lift = 1, liftMost = 0;
+            double front = timed ? tt_where(rd, i, t, cars, len, &moving, &making, &toStop, &lift, &liftMost) : tt_front(T, t, len, &moving);
+            n.lift = mode == 0 ? lift : 1; n.liftMost = liftMost;      // (off its timetable, running ahead of the player's train, it keeps the posted figures)
             n.v = moving ? 12 : 0; n.vr = timed ? making : n.v; n.stop = 0;
             if (moving && timed) n.stop = toStop;
             else if (moving) { int j = 0; while (j + 2 < T.n && t >= st[j + 1].t) j++; n.stop = m_max((st[j + 1].s + T.dir * len / 2 - front) * T.dir, 0.0); }      // (the stop it is running to)
@@ -733,6 +775,12 @@ void nsl_reset(Nsl& c, const RouteData& rd, double clock, int weekday, bool dst,
     NSL_PLACING = true;                                    // (wherever a CTA train stands: the sim takes those off the line, cta_route_trains)
     nsl_step(c, rd, clock, weekday, dst);                  // every train where the timetable has it at this moment
     NSL_PLACING = false;
+}
+double nsl_train_limit(const Nsl& c, const RouteData& rd, int train) {
+    const NslTrain& t = c.trains[train]; const double len = len_of(t);
+    double l = limit_line_over(rd, t.s - t.dir * len, t.s, t.dir, LIM_NSL);
+    if (t.lift > 1 && l < t.liftMost) l = m_min(l * t.lift, t.liftMost);
+    return l;
 }
 double nsl_late(const Nsl& c, int train) { const NslTrain& t = c.trains[train]; return c.on && t.live && t.tt >= 0 && t.tt < TT_MAX ? TT_DELAY[t.tt] : 0; }
 bool nsl_train(const Nsl& c, int k, double& front, int& dir, double& v, double& len) {
