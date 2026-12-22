@@ -4,15 +4,18 @@
 const VQ = '?v=' + (new URL(document.currentScript.src).searchParams.get('v') || Date.now());
 (async function () {
   const canvas = document.getElementById('view');
-  const fail = (msg) => { const l = document.getElementById('loading'); if (l) l.remove(); const e = document.getElementById('err'); e.style.display = 'flex'; e.textContent = msg; };
-  // The loading screen (index.html): its bar fills as the simulator comes down (the file's size is written into the page
+  const fail = (msg) => { for (const id of ['loading', 'title']) { const l = document.getElementById(id); if (l) l.remove(); } const e = document.getElementById('err'); e.style.display = 'flex'; e.textContent = msg; };
+  // The loading screen (index.html) goes up when the first run is begun, which is when the simulator is fetched and
+  // started (bringSim, below): its bar fills as the simulator comes down (the file's size is written into the page
   // when it is built: the server sends it compressed, and the size it gives is then the compressed one), steps on as the
-  // simulator starts and the maps and timetable come, and the screen goes once the first picture is drawn.
+  // simulator starts and builds its line, and the screen goes once the first picture is drawn.
   const loadEl = document.getElementById('loading');
-  const loading = (f, what) => {
-    if (!loadEl || !loadEl.isConnected) return;
+  const loadingUp = () => !!loadEl && loadEl.isConnected && loadEl.classList.contains('on');
+  const loading = (f, what) => {                        // (true while the screen is up)
+    if (!loadingUp()) return false;
     document.getElementById('loadbar').style.width = (100 * Math.max(0, Math.min(1, f))).toFixed(1) + '%';
     if (what) document.getElementById('loadwhat').textContent = what;
+    return true;
   };
   const painted = () => new Promise((ok) => requestAnimationFrame(() => setTimeout(ok, 0)));        // (so that the screen shows a step before a long one blocks)
   const gl = canvas.getContext('webgl2', { antialias: true, alpha: false });
@@ -137,23 +140,33 @@ const VQ = '?v=' + (new URL(document.currentScript.src).searchParams.get('v') ||
     gfx_end() { gl.bindVertexArray(null); },
   };
 
-  let wasm, wasmBytes = null;
+  // The simulator is not there until the first run is begun (the chooser's Start): nothing of it is fetched, started or
+  // built while the title screen and the chooser are up, so that Settings can be gone through first (the owner's
+  // instruction, 22 December 2026). Until then wasm is null.
+  let wasm = null, wasmBytes = null;
+  // What Settings asks of the simulator (which buildings are left out, the name boards) is kept here by the name of the
+  // simulator's function, and put to the simulator whenever there is one: at once if it is there, and to each one as it
+  // is started (the first, when the first run is begun; a fresh one for the other line). A setting needs only to go through
+  // toSim. `early` marks a setter the simulator takes before el_init: it is then called before it, so that the world is
+  // built once, as set. The others write into what el_init makes (el_hide_sources, el_placards) and are called after it.
+  const SIMSET = {};
+  const toSim = (fn, value, early) => { SIMSET[fn] = { value, early: !!early }; if (wasm && wasm[fn]) wasm[fn](value); };
+  const settingsToSim = (early) => { for (const fn in SIMSET) if (SIMSET[fn].early === early && wasm[fn]) wasm[fn](SIMSET[fn].value); };
   // ---- Render quality (Settings): 0 Low, 1 Medium, 2 High, 3 Ultra, the default on every device (src/quality.h). ----
-  // The choice is kept in the browser. applyQuality puts it to the simulator: safe at any time there is one, and meant to be
-  // called right after the program is instantiated and before el_init, so that nothing is ever built to another level
-  // (the level is a plain stored number until then). Called later, the simulator lets go what it has built and builds it
-  // again to the new level at once, which takes a few seconds.
+  // The choice is kept in the browser and put to the simulator as an early setting (el_quality before el_init), so that
+  // nothing is ever built to another level: until el_init the level is only a stored number. Set again later, the
+  // simulator lets go what it has built and builds it again to the new level at once, which takes a few seconds.
   // Each level's memory target, MB (the figures under the slider): the most the page should hold at that level, by heldBytes,
   // in a visit begun at it. Measured over a run from Roosevelt Road through the Loop to Howard Street, the heaviest of the
-  // line (268, 364, 452 and 630 MB), with room for the street trees the scene is to gain, and rounded up (docs/DATA.md).
+  // line (270, 366, 435 and 636 MB), and rounded up (docs/DATA.md).
   const QUALITY_MB = [300, 400, 500, 700];
   let quality = 3;
   try { const q = parseInt(localStorage.getItem('electroliner.quality'), 10); if (q >= 0 && q <= 3) quality = q; } catch (x) {}
-  const applyQuality = () => { if (wasm && wasm.el_quality) wasm.el_quality(quality); };
+  toSim('el_quality', quality, true);
   // What the page holds that it has a count of: the program's own memory (which only grows) and the mesh data handed to the
   // graphics card. The browser's own overhead comes on top, and no browser will say how much memory is free.
   const heldBytes = () => (memory ? memory.buffer.byteLength : 0) + stats.meshBytes;
-  try {
+  const fetchSim = async () => {                        // the program's bytes, the loading screen's bar following them
     const res = await fetch('electroliner.wasm' + VQ);
     if (!res.ok) throw new Error('HTTP ' + res.status);
     // The bar goes by the file's own size; the figures give what comes over the wire. Sent compressed (the site gzips it,
@@ -172,30 +185,44 @@ const VQ = '?v=' + (new URL(document.currentScript.src).searchParams.get('v') ||
       }
       bytes = new Uint8Array(got); let o = 0; for (const p of parts) { bytes.set(p, o); o += p.length; }
     } else bytes = await res.arrayBuffer();
-    loading(0.82, 'Starting the simulator…'); await painted();
-    wasm = (await WebAssembly.instantiate(bytes, { env })).instance.exports; wasmBytes = bytes;
-    if (wasm.__wasm_call_ctors) wasm.__wasm_call_ctors();       // the static objects' first state, once (see the Makefile)
-  } catch (e) { return fail('Could not load electroliner.wasm: ' + e.message); }
-  memory = wasm.memory;
-  loading(0.86, 'Building the landmarks and the line…'); await painted();
-  applyQuality();
-  wasm.el_init();
+    return bytes;
+  };
   // The lines (src/line.h): 0 the main line, Chicago to Milwaukee; 1 the Evanston line, the 'L' from the Loop to Howard and
-  // the Evanston branch on to Linden Avenue, Wilmette. The simulator holds one line at a time: to change, the program is
-  // started afresh on the other (the old one's meshes let go first).
+  // the Evanston branch on to Linden Avenue, Wilmette. The simulator holds one line at a time: it is started on the line
+  // chosen, and to change, the program is started afresh on the other from the bytes kept (the old one's meshes let go
+  // first). Before the simulator has been fetched a change of line is only noted.
   let lineNow = 0;
   const restartOn = async (id) => {
+    if (!wasmBytes) { lineNow = id; return; }
     for (const m of meshes.values()) { gl.deleteVertexArray(m.vao); gl.deleteBuffer(m.vbo); gl.deleteBuffer(m.ibo); }
     meshes.clear(); stats.meshes = 0; stats.meshBytes = 0;
+    if (loading(0.82, 'Starting the simulator…')) await painted();
     const fresh = (await WebAssembly.instantiate(wasmBytes, { env })).instance.exports;
-    if (fresh.__wasm_call_ctors) fresh.__wasm_call_ctors();
+    if (fresh.__wasm_call_ctors) fresh.__wasm_call_ctors();       // the static objects' first state, once (see the Makefile)
     wasm = fresh; memory = wasm.memory; f32 = u8 = null;
     if (id && wasm.el_line) wasm.el_line(id);
-    applyQuality();
-    wasm.el_init(); lineNow = id;
+    if (loading(0.86, 'Building the landmarks and the line…')) await painted();
+    settingsToSim(true); wasm.el_init(); settingsToSim(false); lineNow = id;
     if (window.electroliner) { window.electroliner.wasm = wasm; window.electroliner.memory = memory; }
   };
-  loading(0.92, 'Loading the maps and the timetable…');
+  // The first run begun: the loading screen goes up, and the simulator is fetched, started on the line chosen and its line
+  // built. False if that could not be done: the loading screen then says so, and its button goes back to the chooser as it
+  // was left, where Start tries again.
+  let simArrived = () => {};                            // (set at the foot of this file: the frames begin)
+  let titleTune = () => {};                             // (and the title screen's music told what to do)
+  const bringSim = async () => {
+    if (loadingUp()) return false;
+    loadEl.classList.remove('failed'); loadEl.classList.add('on'); loading(0, 'Downloading the simulator…'); await painted();
+    try { wasmBytes = await fetchSim(); await restartOn(lineNow); }
+    catch (e) {
+      console.error(e); wasm = wasmBytes = null;
+      loading(0, 'The simulator could not be loaded: ' + e.message + '.'); loadEl.classList.add('failed'); document.getElementById('loadback').focus();
+      return false;
+    }
+    loading(0.97, 'Drawing the first view…'); simArrived();
+    return true;
+  };
+  document.getElementById('loadback').onclick = () => { loadEl.classList.remove('on', 'failed'); document.getElementById('start').focus(); titleTune(); };
 
   // ---- the start screen: where from, where to, and when ----
   const $ = (id) => document.getElementById(id);
@@ -214,7 +241,6 @@ const VQ = '?v=' + (new URL(document.currentScript.src).searchParams.get('v') ||
   const IMGS = {};
   const imagesOf = async (m) => IMGS[m.route.file] || (IMGS[m.route.file] = { line: await loadImage(m.line.file + VQ), route: await loadImage(m.route.file + VQ) });
   let { line: imgLine, route: imgRoute } = await imagesOf(M);
-  loading(0.97, 'Drawing the first view…');
   // The trains there are to drive. Each has its own list of stops, numbered as the simulator numbers them: the
   // Electroliner's are the stations it called at; a train of coaches may be a local, and has the local stations too.
   const EVL = maps.lines && maps.lines.evanston ? 1 : 0;      // the Evanston line's id, if this page has it
@@ -242,6 +268,7 @@ const VQ = '?v=' + (new URL(document.currentScript.src).searchParams.get('v') ||
   const elPos = (e, el) => { const r = el.getBoundingClientRect(), [px, py] = toStage(e.clientX, e.clientY), [lx, ly] = turned ? [r.top, innerWidth - r.right] : [r.left, r.top]; return [(px - lx) / mscale, (py - ly) / mscale]; };
   const elDelta = (dx, dy) => { if (turned) [dx, dy] = [dy, -dx]; return [dx / mscale, dy / mscale]; };
   const menu = { open: true, from: -1, to: -1, whole: true, hit: [], hover: -1, train: null, kind: TRAINS[0] };
+  const title = { open: true };                         // the title screen, up from the first paint (index.html): over the chooser, which counts as open under it
   const showVersion = () => { $('ver').textContent = 'version ' + version + ' · the track built runs ' + ALLSTOPS[0].name + ' to ' + ALLSTOPS[ALLSTOPS.length - 1].name; };
   showVersion();
   for (const id of ['from', 'to']) {
@@ -412,7 +439,8 @@ const VQ = '?v=' + (new URL(document.currentScript.src).searchParams.get('v') ||
     switching = true; document.body.style.cursor = 'progress';
     menu.switching = id ? 'the Shore Line Route' : 'the Skokie Valley Route';
     for (const x of ['from', 'to', 'sched', 'start', 'line']) $(x).disabled = true;
-    $('ver').textContent = 'Starting the simulator on ' + menu.switching + '…'; drawMap(); await painted();
+    if (wasm) $('ver').textContent = 'Starting the simulator on ' + menu.switching + '…';
+    drawMap(); await painted();
     const done = () => { switching = false; menu.switching = null; document.body.style.cursor = ''; for (const x of ['from', 'to', 'sched', 'line']) $(x).disabled = false; };
     try { await useLine(id); } catch (e) { console.error(e); showVersion(); done(); return false; }
     done(); return true;
@@ -565,6 +593,8 @@ const VQ = '?v=' + (new URL(document.currentScript.src).searchParams.get('v') ||
   addEventListener('resize', drawRunMap);
   const refresh = () => {
     $('shuntrow').style.display = menu.kind && menu.kind.id === 'electroliner' ? '' : 'none';      // only the Electroliner had them
+    const bk = $('backbtn'), bt = !run ? 'Back to the title screen' : run.cam ? 'Back to the camera' : 'Back to the run';      // (no run before the first is begun, or once another route is chosen)
+    bk.title = bt; bk.setAttribute('aria-label', bt); bk.lastChild.textContent = bt;
     $('from').value = menu.from; $('to').value = menu.to;
     const cam = !!(menu.kind && menu.kind.camera);
     const ready = menu.from >= 0 && (cam || menu.to >= 0);
@@ -603,7 +633,13 @@ const VQ = '?v=' + (new URL(document.currentScript.src).searchParams.get('v') ||
   };
   addEventListener('resize', drawMap);
   const openMenu = (open) => { if (open) openRunMap(false); menu.open = open; $('menu').classList.toggle('hidden', !open); $('pad').classList.toggle('hidden', open); if (open) refresh(); };
-  $('start').onclick = () => {
+  // The chooser's back button, and Escape with the chooser open: back to the run in progress (a phone or tablet, whose pad
+  // has a Menu button, had no way out of the menu but to start another run), or with no run back to the title screen
+  const leaveMenu = () => { if (switching) return; if (run) openMenu(false); else showTitle(true); };
+  $('backbtn').onclick = leaveMenu;
+  $('start').onclick = async () => {
+    titleTune(1.5);
+    if (!wasm && !(await bringSim())) return;      // the first run: the simulator comes now, behind the loading screen, which stays up until this run's first picture
     const t = when();
     if (menu.kind.camera && wasm.el_free_camera) {         // no train: the camera over the station's track, the timetable trains running
       const st = ST[menu.from];
@@ -643,7 +679,7 @@ const VQ = '?v=' + (new URL(document.currentScript.src).searchParams.get('v') ||
     padTap = false;
     if (!(e.target && e.target.closest && e.target.closest('#pad'))) { e.stopPropagation(); e.preventDefault(); }
   }, true);
-  for (const id of ['about', 'settings']) { $(id).querySelector('.x').onclick = () => { if (settled()) showDlg(null); }; $(id).addEventListener('pointerdown', (e) => { if (e.target.id === id && settled()) showDlg(null); }); }
+  for (const id of ['about', 'settings', 'helpdlg']) { $(id).querySelector('.x').onclick = () => { if (settled()) showDlg(null); }; $(id).addEventListener('pointerdown', (e) => { if (e.target.id === id && settled()) showDlg(null); }); }
   const md = (src) => {        // the little Markdown about.md uses: headings, paragraphs, lists, rules, bold, italic, code, links
     const esc = (s) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
     const inl = (s) => esc(s).replace(/`([^`]+)`/g, '<code>$1</code>').replace(/\*\*([^*]+)\*\*/g, '<b>$1</b>').replace(/(^|[^*\w])\*([^*\s][^*]*)\*/g, '$1<i>$2</i>')
@@ -700,7 +736,7 @@ const VQ = '?v=' + (new URL(document.currentScript.src).searchParams.get('v') ||
   const QUALITY = [['Low', 'Low', 0], ['Medium', 'Med', 0], ['High', 'High', 0], ['Ultra', 'Ultra', 0]].map((q, i) => [q[0], q[1], QUALITY_MB[i]]);
   const showHeld = (text) => {           // the dim line under the slider: what is held now (nothing to say until there is a simulator)
     const o = $('settings').querySelector('.qnow'); if (!o) return;
-    o.textContent = text || (wasm && memory ? 'Held now: ' + Math.round(heldBytes() / 1048576) + ' MB' : '');
+    o.textContent = text || 'Held now: ' + (wasm && memory ? Math.round(heldBytes() / 1048576) + ' MB' : '\u2013');
   };
   const showQuality = (q) => {
     const o = $('settings').querySelector('.qual'); if (!o) return;
@@ -712,10 +748,12 @@ const VQ = '?v=' + (new URL(document.currentScript.src).searchParams.get('v') ||
     q = Math.max(0, Math.min(3, q | 0)); const changed = q !== quality; quality = q;
     try { localStorage.setItem('electroliner.quality', String(quality)); } catch (x) {}
     showQuality(quality);
-    if (!changed || !wasm || !wasm.el_quality) return;
+    if (!changed) return;
+    if (!wasm || !wasm.el_quality) { toSim('el_quality', quality, true); return; }      // no simulator yet: kept for when there is one
     // the scene is built again to the new level: said first, then done (the page stands still while it is)
+    SIMSET.el_quality.value = quality;
     showHeld('Building the scene again…'); document.body.style.cursor = 'progress';
-    clearTimeout(qualityBusy); qualityBusy = setTimeout(() => { applyQuality(); document.body.style.cursor = ''; showHeld(); }, 60);
+    clearTimeout(qualityBusy); qualityBusy = setTimeout(() => { toSim('el_quality', quality, true); document.body.style.cursor = ''; showHeld(); }, 60);
   };
   setInterval(() => { if (dlg.open === 'settings' && !document.body.style.cursor) showHeld(); }, 500);
   let hideSrc = 0;
@@ -723,7 +761,7 @@ const VQ = '?v=' + (new URL(document.currentScript.src).searchParams.get('v') ||
   const setHide = (mask) => {
     hideSrc = mask & 0xffff;
     try { localStorage.setItem('electroliner.hideSrc', String(hideSrc)); } catch (x) {}
-    if (wasm.el_hide_sources) wasm.el_hide_sources(hideSrc);
+    toSim('el_hide_sources', hideSrc);
     $('settings').querySelectorAll('.opt[data-bit]').forEach((o) => o.classList.toggle('on', !(hideSrc & +o.dataset.bit)));
   };
   // What is shown over the picture: the standard HUD (the speed, the power or brake and the lines under them; switching
@@ -763,7 +801,7 @@ const VQ = '?v=' + (new URL(document.currentScript.src).searchParams.get('v') ||
     $('hud').classList.toggle('hidden', !view.hud);
     $('hud').classList.toggle('slim', view.hv);      // (the High-vis HUD has the rest: only the speed and the lever's bar here while it is up)
     $('settings').querySelectorAll('.opt[data-view="clock"]').forEach((o) => o.classList.toggle('dis', view.hv));
-    if (wasm.el_placards) wasm.el_placards(view.names);
+    toSim('el_placards', view.names);
     $('settings').querySelectorAll('.opt[data-view]').forEach((o) => o.classList.toggle('on', viewOn(o.dataset.view)));
   };
   {
@@ -788,7 +826,7 @@ const VQ = '?v=' + (new URL(document.currentScript.src).searchParams.get('v') ||
     qin.oninput = () => showQuality(+qin.value);                 // while it is dragged: the labels follow
     qin.onchange = () => setQuality(+qin.value);                 // let go: the level is set
     body.querySelectorAll('.qual .qt span').forEach((o) => { o.onclick = () => { if (settled()) setQuality(+o.dataset.q); }; });
-    showQuality(quality);
+    showQuality(quality); showHeld();
     $('settings').querySelector('.all').onclick = () => { if (settled()) setHide(0); };
     $('settings').querySelector('.ok').onclick = () => { if (settled()) showDlg(null); };
     setHide(hideSrc); setView(null);
@@ -805,6 +843,14 @@ const VQ = '?v=' + (new URL(document.currentScript.src).searchParams.get('v') ||
   const keymap = () => (run && run.cam ? CAMKEYS : KEYS);
   addEventListener('blur', () => { if (run && run.cam) for (let k = 12; k <= 18; k++) wasm.el_key(k, 0); });      // (a key let go in another window)
   const sound = window.ElSound;
+  // The page has one sound switch, kept and remembered by sound.js (it needs no simulator and no sound begun): Q in a run (Z
+  // with the free camera, whose Q is a move) and on the title screen and in the chooser, the pad's Sound button, and the
+  // speaker button on the title screen and in the chooser. Whatever changes it, every one of them shows it.
+  const soundShown = () => {
+    const on = !!sound && sound.isOn();
+    for (const b of document.querySelectorAll('.mute, #padsound, #padsoundc')) { b.classList.toggle('lit', on); if (b.classList.contains('mute')) b.setAttribute('aria-pressed', String(on)); }
+  };
+  const toggleSound = () => { if (!sound) return; sound.toggle(); soundShown(); titleTune(); };
   // A browser lets sound begin only on the user's own act: a key, a click, a finger lifted from the screen (on a touch
   // screen a finger coming down does not count, so the sound is started on its lifting too: before, a phone had none).
   // An iPhone's silent switch mutes a page's sound unless it asks to play as media does.
@@ -822,22 +868,29 @@ const VQ = '?v=' + (new URL(document.currentScript.src).searchParams.get('v') ||
   for (const ev of ['pointerup', 'keydown', 'click']) addEventListener(ev, keepAwake);
   document.addEventListener('visibilitychange', keepAwake);
   addEventListener('keydown', (e) => {
+    if (loadingUp()) return;
     if (dlg.open) { if (!e.repeat && (e.code === 'Escape' || (e.code === 'KeyO' && dlg.open === 'settings') || (e.code === 'KeyI' && dlg.open === 'about'))) showDlg(null); return; }
     if (e.code === 'KeyO' && !e.repeat) { showDlg('settings'); return; }
     if (e.code === 'KeyI' && !e.repeat) { openAbout(); return; }
-    if (e.code === 'Escape') { if (rmap.open) openRunMap(false); else openMenu(!menu.open || !run ? true : false); return; }
-    if (menu.open) return;
+    const typing = !!e.target && /^(INPUT|SELECT|TEXTAREA)$/.test(e.target.tagName);
+    if (title.open) {      // the title screen: Enter or Space is Start, unless a button has the focus and takes the key itself; Q the sound; nothing else
+      if ((e.code === 'Enter' || e.code === 'NumpadEnter' || e.code === 'Space') && !e.repeat && !(e.target && e.target.tagName === 'BUTTON')) { e.preventDefault(); showTitle(false); }
+      if (e.code === 'KeyQ' && !e.repeat) toggleSound();
+      return;
+    }
+    if (e.code === 'Escape') { if (rmap.open) openRunMap(false); else if (menu.open) leaveMenu(); else openMenu(true); return; }
+    if (menu.open) { if (e.code === 'KeyQ' && !e.repeat && !typing) toggleSound(); return; }
     if (e.code === 'KeyM') { openRunMap(!rmap.open); return; }
     if (e.code === 'KeyT' && !e.repeat) { card.open = !card.open; return; }
     if (e.code === 'KeyN' && !e.repeat) { setHide(hideSrc ^ 0x8000); return; }      // the reconstructions, as in Settings
-    if (e.code === (run && run.cam ? 'KeyZ' : 'KeyQ') && sound && !e.repeat) { sound.toggle(); return; }      // (Q takes the free camera down)
+    if (e.code === (run && run.cam ? 'KeyZ' : 'KeyQ') && sound && !e.repeat) { toggleSound(); return; }      // (Q takes the free camera down)
     if (e.code === 'KeyR' && run && run.sched) {       // a scheduled run starts again from its own time
       wasm.el_configure(...run.cfg); if (resetLook) resetLook(); run.sched.stops.forEach((st, k) => { st.at = k ? null : -1; }); return;
     }
     if (e.code === 'KeyR' && run && run.free && !e.repeat) run.free = freeCard(run.cfg);      // (and the simulator starts the free run again)
     const k = keymap()[e.code]; if (k) { if (!e.repeat) wasm.el_key(k, 1); e.preventDefault(); }
   });
-  addEventListener('keyup', (e) => { const k = keymap()[e.code]; if (k) wasm.el_key(k, 0); });
+  addEventListener('keyup', (e) => { const k = keymap()[e.code]; if (k && wasm) wasm.el_key(k, 0); });
   // Full screen: F, the help's F or the pad's button. Not offered where the browser has none (Safari on an iPhone: there the
   // page added to the Home Screen opens without the browser's bars). Asked for on a click, as a browser requires.
   const fsEl = document.documentElement;
@@ -865,7 +918,7 @@ const VQ = '?v=' + (new URL(document.currentScript.src).searchParams.get('v') ||
   // always wider than it is tall, and the user turns the phone.
   const stage = $('stage');
   const layout = () => {
-    turned = touchy && innerHeight > innerWidth * 1.05;
+    turned = touchy && innerHeight > innerWidth * 1.05 && !title.open;      // (the title screen stands as the phone is held, as the loading screen does; the chooser and the run are turned)
     stage.style.cssText = turned ? `inset:auto;left:0;top:0;width:${innerHeight}px;height:${innerWidth}px;transform-origin:0 0;transform:translateX(${innerWidth}px) rotate(90deg)` : '';
     // The menu is always laid out side by side (trains, timetable, map), never stacked for a narrow screen, and scaled down
     // to the screen's long side: on a tablet drawn at least 1040 px wide and 560 high, as on a desktop; on a phone, which has
@@ -977,12 +1030,12 @@ const VQ = '?v=' + (new URL(document.currentScript.src).searchParams.get('v') ||
   canvas.addEventListener('pointerup', (e) => { if (e.button === 2 || e.pointerType === 'touch') look.drag = null; });
   canvas.addEventListener('pointercancel', () => { look.drag = null; });
   canvas.addEventListener('dblclick', () => { if (touchy) { look.yaw = look.pitch = 0; wasm.el_look(0, 0); } });       // two taps: look ahead again
-  addEventListener('keydown', (e) => { if ((e.code === 'KeyC' && !(run && run.cam)) || e.code === 'KeyV') { look.yaw = look.pitch = 0; if (e.code === 'KeyV') wasm.el_look(0, 0); } });
+  addEventListener('keydown', (e) => { if ((e.code === 'KeyC' && !(run && run.cam)) || e.code === 'KeyV') { look.yaw = look.pitch = 0; if (e.code === 'KeyV' && wasm) wasm.el_look(0, 0); } });
 
   // The stop areas (Settings): the program is told which stops to mark whenever that changes: those of the run's
   // timetable, or for a run without one every stop from where it starts to where it is bound.
   let saKey = null;
-  afterRestart = () => { setHide(hideSrc); if (wasm.el_placards) wasm.el_placards(view.names); saKey = null; };
+  afterRestart = () => { saKey = null; };      // (what Settings holds is put to each simulator as it is started: settingsToSim)
   // The run's stops go to the simulator whether or not their areas are shown: its next stop (both HUDs) is the next of them
   const stopAreas = () => {
     let list = [];
@@ -1185,6 +1238,51 @@ const VQ = '?v=' + (new URL(document.currentScript.src).searchParams.get('v') ||
     hud();
     requestAnimationFrame(frame);
   };
-  requestAnimationFrame(frame);
-  window.electroliner = { wasm, stats, memory, menu, version, heldBytes, quality: () => quality };      // for checks from the console (heldBytes(): the program's memory and the mesh data held, in bytes)
+  simArrived = () => { document.body.classList.remove('nosim'); requestAnimationFrame((now) => { last = now; frame(now); }); };      // (its first frame takes no time: the wait for the simulator is not the run's)
+  window.electroliner = { wasm, stats, memory, menu, version, heldBytes, quality: () => quality };      // for checks from the console (wasm and memory are filled in when the simulator is started; heldBytes(): the program's memory and the mesh data held, in bytes)
+
+  // ---- the title screen ----
+  // What the page opens on (index.html: it is there from the first paint): the name, Start, Settings and About. Start goes to
+  // the chooser of trains, routes and times; the chooser's back button and Escape come back here while no run is in progress.
+  // Nothing of the simulator is loaded here or in the chooser. Its buttons are live once everything above is set up.
+  const showTitle = (on) => {
+    title.open = on; if (touchy) layout();
+    $('title').classList.toggle('hidden', !on); $('menu').classList.toggle('hidden', on);
+    if (!on) openMenu(true); else if (!touchy) $('titlestart').focus();
+    titleTune();
+  };
+  // Help: the keys of a run as the help over the run has them (index.html, #help: its lines for a train and for the free
+  // camera, copied from there when first asked for, so that there is one text; the copies are not buttons), or, where a pad
+  // stands in for the keys, the pad's own buttons with their names
+  const openHelp = () => {
+    const body = $('helpdlg').querySelector('.body');
+    if (!body.firstChild) {
+      const keys = (sel) => { const c = $('help').querySelector(sel).cloneNode(true); c.querySelectorAll('[id]').forEach((x) => x.removeAttribute('id')); return c.innerHTML; };
+      const pads = (not) => [...document.querySelectorAll('#pad button')].filter((b) => !b.classList.contains(not) && !(b.id === 'padfull' && document.body.classList.contains('nofs')))
+        .map((b) => '<span>' + b.querySelector('svg').outerHTML + b.getAttribute('aria-label') + '</span>').join('');
+      body.innerHTML = touchy
+        ? '<div class="grp">Driving a train</div><div class="pads">' + pads('cm') + '</div><div class="grp">The free camera</div><div class="pads">' + pads('tr') + '</div><div class="note">A finger drawn across the picture turns the view; two taps look ahead again.</div>'
+        : '<div class="grp">Driving a train</div><div class="keys">' + keys('.htrain') + '</div><div class="grp">The free camera</div><div class="keys">' + keys('.hcam') + '</div>';
+    }
+    showDlg('helpdlg');
+  };
+  // The title screen's music, if the page has it (web/title_music.js: window.titleMusic with start(), stop(seconds to fade in)
+  // and playing). Everything asked of it is asked here: it plays while the title screen or the chooser is up with no run in
+  // progress and none loading, the sound is on, and the user has touched the page (a browser lets sound begin only then); it is
+  // told to stop otherwise, in `fade` seconds where a run is being begun (the chooser's Start), else quickly.
+  let touched = false;
+  titleTune = (fade) => {
+    const tm = window.titleMusic; if (!tm) return;
+    const want = fade == null && touched && (title.open || menu.open) && !run && !loadingUp() && !!sound && sound.isOn();
+    try { if (want) { if (!tm.playing) tm.start(); } else if (tm.playing) tm.stop(fade == null ? 0.3 : fade); } catch (x) {}
+  };
+  { const first = (e) => { touched = true; for (const ev of ['keydown', 'pointerup', 'click']) removeEventListener(ev, first, true); if (!(e.target && e.target.closest && e.target.closest('.mute'))) titleTune(); };      // (a first touch on the sound switch is left to the switch)
+    for (const ev of ['keydown', 'pointerup', 'click']) addEventListener(ev, first, true); }
+  for (const id of ['titlemute', 'menumute']) $(id).onclick = toggleSound;
+  soundShown();
+  $('titlestart').onclick = () => showTitle(false); $('titleset').onclick = () => showDlg('settings'); $('titlehelp').onclick = openHelp; $('titleabout').onclick = openAbout;
+  $('titlever').textContent = version ? 'version ' + version : '';
+  { const im = new Image(), src = TRAINS[0].img + VQ; im.onload = () => { $('titleart').style.backgroundImage = `url("${src}")`; $('titleart').classList.add('on'); }; im.src = src; }      // the picture, asked for by version as the chooser asks for it
+  for (const b of document.querySelectorAll('#title button')) b.disabled = false;
+  if (!touchy) $('titlestart').focus();
 })();

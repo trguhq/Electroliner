@@ -1097,6 +1097,27 @@ static void cta_tell_player() {
     cta_player(g->cta, t.dir > 0 ? 0 : alt ? 4 : 1, t.s, t.dir, train_len(), m_abs(t.v), f.p);
 }
 static double train_len() { return g->ctaCars ? g->ctaCars * (CTA_CAR_L + CTA_CAR_GAP) : g->coachCars ? g->coachCars * (NSL_CAR_L + NSL_CAR_GAP) : TRAIN_LENGTH; }      // the player's train
+// The two families of trains the computer runs know of one another (after 0.2.63). The CTA's are told of each of the North
+// Shore's that is on the tracks their courses use, as they are told of the player's (clear: as a run begins, whatever the
+// filling of the CTA's lines left in the way of one is taken off); the North Shore's ask what the CTA has on the track
+// ahead of them (nsl_room, which src/nsl.cpp calls through Nsl.room).
+static void cta_tell_others(bool clear = false) {
+    CtaRoute list[CTA_MAX_ROUTE]; int n = 0;
+    const RouteData& rd = *g->world.route;
+    if (g->nsl.on && g->cta.on) {
+        g->nsl.reach = CTA_BLIND ? 0 : cta_reach(g->cta, rd);
+        for (int k = 0; k < NSL_MAX_TRAINS && n < CTA_MAX_ROUTE; k++) {
+            double f, v, l; int d; if (!nsl_train(g->nsl, k, f, d, v, l)) continue;
+            const NslTrain& t = g->nsl.trains[k];
+            if (t.clear || t.aside || m_min(f, f - d * l) > g->nsl.reach) continue;
+            Frame fr; if (!(d < 0 && route_alt_frame(rd, f, fr))) { fr = route_frame(rd, f); if (d < 0) fr.p = fr.p + fr.r * route_southbound(rd, f); }
+            list[n++] = CtaRoute{d, f, l, t.vr, t.stop, fr.p};
+        }
+    }
+    cta_route_trains(g->cta, rd, list, n, clear);
+}
+static double nsl_room(int dir, double s, double len, double v, double look) { return cta_ahead(g->cta, dir, s, len, v, look); }
+static bool nsl_free(int dir, double s, double len) { return cta_free(g->cta, dir, s, len); }
 // ---- speed restrictions ----
 // The North Shore Line had no general speed limit, only restrictions at named places (Employee
 // Time Table No. 58, 1 January 1956, the nearest found to 1950; a few figures of December 1950
@@ -1841,6 +1862,7 @@ void sim_configure(int from, int to, int year, int dayOfYear, double clockSecond
     // (the North Shore's own timetable trains: on a line of its own, its timetable runs them as far as Howard, where the
     // line leaves theirs; src/gen/timetable_<line>.cpp)
     nsl_reset(g->nsl, *g->world.route, clockSeconds, weekday_of(year, dayOfYear), dstHours > 0, g->ctaOn);
+    cta_tell_others(true);
     g->branches = Branches{}; g->branches.lastClock = -1;
     traffic_reset(*g->traffic, clockSeconds, weekday_of(year, dayOfYear));
 }
@@ -1948,7 +1970,7 @@ void sim_init() {
         else if (skyline_model(b) && skyline_model(b)->kind == MODEL_PALMOLIVE) { landmark_make(b); landmark_drop(b); }
     }
     cta_init(g->cta, line_route(), line_scene()); g->cta.limit = cta_limit_at;
-    nsl_init(g->nsl, line_route(), line_scene());
+    nsl_init(g->nsl, line_route(), line_scene()); g->nsl.room = nsl_room; g->nsl.free = nsl_free;
     g->traffic = traffic_create(g->world);
     train_build(g->meshes);
     sim_configure(0, 99, 1950, 157, 9 * 3600, 1);                                // Wilson Avenue to the end of the line built, 9 a.m. on 6 June
@@ -2150,7 +2172,7 @@ void sim_step(double dt) {
         for (int k = 0; k < NSL_MAX_TRAINS; k++) { double f, v, l; int d; if (nsl_train(g->nsl, k, f, d, v, l)) add(f, d, v, l); }
         traffic_step(*g->traffic, g->crossings, spans, ns, g->clock, g->freeCam ? g->freeS : t.s, dt);
     }
-    cta_tell_player();
+    cta_tell_player(); cta_tell_others();
     cta_step(g->cta, rd, g->clock, weekday_of(g->year, g->dayOfYear), dt);
     nsl_player(g->nsl, t.s, t.dir, train_len(), m_abs(t.v), !g->coachCars && !g->ctaCars);
     nsl_step(g->nsl, rd, g->clock, weekday_of(g->year, g->dayOfYear), g->dstHours > 0);

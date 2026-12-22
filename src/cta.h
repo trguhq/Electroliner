@@ -8,7 +8,8 @@
 
 const int CTA_MAX_TRAINS = 72, CTA_MAX_CARS = 8;
 const double CTA_CAR_L = 14.63, CTA_CAR_GAP = 0.55, CTA_TRUCK_C = 10.26;     // a 4000-series car: length over the body, gap between cars, truck centres
-struct CtaTrain { bool live, go; int dir, cars, pattern, next, line; double s, v, dwell, held; };      // go: committed to a junction ahead of the player's train (on the switch, or let across)      // pattern: 0 every station, 1 "A" stations, 2 "B"
+struct CtaTrain { bool live, go, goN; int dir, cars, pattern, next, line, why; double s, v, dwell, held; };      // go: committed to a junction ahead of the player's train (on the switch, or let across); goN: the same ahead of a North Shore train      // pattern: 0 every station, 1 "A" stations, 2 "B"      // why: what it is stopping or standing for, as it last moved (CTA_FOR_...)
+enum { CTA_FOR_CTA = 1, CTA_FOR_PLAYER = 2, CTA_FOR_NSL = 4 };
 // line: 0 the North-South route on the middle tracks, s along the route; otherwise a train on course
 // line - 1 of CTA_PATHS, s the distance its front has come along that course
 // A course over the drawn tracks (tools/build_cta_paths.py): points a fixed step apart, each with
@@ -30,6 +31,13 @@ extern const CtaPath* CTA_PATHS; extern int CTA_NPATHS;          // the courses:
 int cta_col(const CtaPathPt& a);
 extern const CtaPath CTA_PATHS_MAIN[]; extern const int CTA_NPATHS_MAIN;
 const int CTA_MAX_PATHS = 12;
+// A train of another family's on one of the line's own two tracks: one of the North Shore's, run by the computer to its
+// timetable (src/nsl.cpp). Which way it runs says which track: northbound on ours, southbound on the track beside it and
+// round the Loop on the line by Wells and Van Buren Streets. Its front, length and speed along the line, how far ahead
+// its front will next stand at a station (0: it is standing at one; a big number: not known), and where its front is in
+// the world.
+struct CtaRoute { int dir; double s, len, v, stop; V3 at; };
+const int CTA_MAX_ROUTE = 16;
 // The Ravenswood round the Inner Loop: by the hour and the day, as from 15 January 1950 (late evenings and Sundays).
 bool cta_inner_loop_hours(double clock, int weekday);
 struct Cta {
@@ -44,6 +52,7 @@ struct Cta {
     double due[2 + CTA_MAX_PATHS];  // when the next train starts: North-South south, north; then each course (seconds by the clock)
     // the player's train, which the others keep clear of: which of the route's tracks it is on (-1: none), its front, direction, length, speed, and where it is
     int pcol, pdir; double ps, plen, pv; V3 pat; bool rolling;
+    CtaRoute rt[CTA_MAX_ROUTE]; int nrt;     // the North Shore's trains on the tracks the courses use, as cta_route_trains last gave them
     double clock; int weekday;      // as cta_step was last given them
     int count[2];
     bool on;
@@ -57,6 +66,25 @@ void cta_init(Cta& c, const RouteData& rd, const SceneData& sc);
 void cta_reset(Cta& c, const RouteData& rd, double clock, int weekday, bool on);     // weekday 0 Sunday; fills the line as it would stand at that hour
 void cta_step(Cta& c, const RouteData& rd, double clock, int weekday, double dt);
 void cta_player(Cta& c, int col, double front, int dir, double len, double v, V3 at);      // before cta_reset and before each cta_step
+// The North Shore's own trains, which the CTA's keep clear of as they do of the player's (before each cta_step; after
+// cta_reset once, with clear set, to take off the line whatever the filling of it left standing in their way).
+void cta_route_trains(Cta& c, const RouteData& rd, const CtaRoute* list, int n, bool clear = false);
+// What a North Shore train asks: how far its front (at s on its track, running dir) may still go before it must be at a
+// stand for one of the CTA's trains: 30 m short of a car on its track ahead, 35 m short of the place where a train that is
+// not going to stop comes onto its track or crosses it, 40 m short of the rails a train ahead is about to run back over
+// toward it; and, with its length and speed given, no nearer than 35 m short of any junction it would otherwise be left
+// standing across. A big number if nothing is in the way within `look` metres; nothing or less: stop now.
+double cta_ahead(const Cta& c, int dir, double s, double len, double v, double look);
+bool cta_free(const Cta& c, int dir, double s, double len);      // may a North Shore train come out on its track with its front at s: no CTA car where it would stand, close ahead, or behind it and too near to stop
+double cta_reach(const Cta& c, const RouteData& rd);      // how far north along the line the courses lie on, or cross, those two tracks (and no further south than Roosevelt Road)
+// (tools) How point k of a course is marked for the North Shore's two tracks (-1 neither, 0 on the northbound, 1 on the
+// southbound, 2 and 3 in the way of a car on the one or the other) and where along the line; the places on a track where
+// courses come onto it or cross it (from, to along the line); a course's crossings of the two tracks (from, to along it,
+// and where its trains wait for the crossing).
+int cta_mark(const RouteData& rd, int path, int k, double* s);
+int cta_junctions(const RouteData& rd, int track, const float (**list)[2]);
+int cta_crossings(const RouteData& rd, int path, const float (**list)[3]);
+extern bool CTA_BLIND;                 // tools: the two families take no notice of one another, as up to 0.2.63
 V3 cta_train_point(const Cta& c, const RouteData& rd, int train);                          // where a train's front is
 int cta_car_count(const Cta& c, int train);
 Placement cta_car_placement(const Cta& c, const RouteData& rd, int train, int car, int* type);
