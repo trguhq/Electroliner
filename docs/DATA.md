@@ -7516,7 +7516,7 @@ The owner: "give the new tower 18 clear glass and lighted interior as appropriat
   in snow, and beside the photographs from the photographers' places. The new source calls nothing but the mesh
   builder and the page's sine and cosine, and has no globals initialised at run time.
 
-## Station platforms on their own ground, and the way to them (not yet published)
+## Station platforms on their own ground, and the way to them (0.2.63)
 
 Reported at 68.3 mi (Klinkert Road's platforms, 68.17 to 68.22): "platforms are drawn at rail level whatever the ground
 beside them does". They were: a platform was a slab at the rail's level with a skirt 1.6 m deep, the same on a bank, in
@@ -7628,7 +7628,7 @@ a cutting and across a bridge.
   tests passed once with this in (242,301 checks, none failed); the drives past the stations were not run (all testing
   now waits for publishing).
 
-## Racine: the depot on the west side, the shelters across the tracks (not yet published)
+## Racine: the depot on the west side, the shelters across the tracks (0.2.63)
 
 The open note was "Racine station on the west side". What stood where was read from four photographs, not from a map
 (the Sanborn map of 1933 stops short of West Racine):
@@ -7672,7 +7672,7 @@ its doors to the track, and nothing on the northbound platform.
   unchanged. The photographs show the southbound platform at rail level and wide, paved, with the car park against it,
   and the northbound one a step up with a concrete edge: both are drawn a step up.
 
-## The Skokie Valley against its old roadbed: a measurement (not yet published)
+## The Skokie Valley against its old roadbed: a measurement (0.2.63)
 
 In Wisconsin the track was moved onto the old roadbed where the elevation data shows it to one side ("The track moved
 onto the old roadbed", above), and the note there said the Skokie Valley's readings "jump from side to side". Measured
@@ -7715,7 +7715,7 @@ their mapped places. One more thing seen in passing: the photographs could give 
 distance from our track in Cook County (it is ASSUMED 19 m; two light lines show about 21 and 30 m west of the middle
 of our two tracks at 23.5 mi), which was not followed up.
 
-## "Tracks through the station at 17.2 mi": looked at again on both lines (not yet published)
+## "Tracks through the station at 17.2 mi": looked at again on both lines (0.2.63)
 
 Reported long ago for about s = 27,680 m, just north of Howard Street; map tracks lying across our line there were
 left out then as the likely cause, and the junction has been laid again since. Rendered now from the cab both ways and
@@ -7733,7 +7733,7 @@ from above on both lines, and measured (`STATIONAUDIT=1`: every side track withi
 
 So no track runs through a platform or a building there on either line. Nothing was changed for this.
 
-## Milwaukee: buildings of 1951 beside the line that are gone, and stand-in houses on open ground (not yet published)
+## Milwaukee: buildings of 1951 beside the line that are gone, and stand-in houses on open ground (0.2.63)
 
 A sweep of Wisconsin for buildings that stood within about 150 m of the track about 1950 and are neither on today's map
 nor already recorded (`data/demolished_wis.json`, `data/reconstructed_mke.json`, the landmarks).
@@ -7814,7 +7814,7 @@ south of the bridge (90.3 to 90.45 mi) the two agree within about 3 m. Read at t
 measured further and not acted on. The roundhouse therefore stands 29 m from our track where it stood about 42 m from
 the real one.
 
-## Tower 8 as it was in 1950; the Metropolitan trains out by the Inner track (not yet published)
+## Tower 8 as it was in 1950; the Metropolitan trains out by the Inner track (0.2.63)
 
 The junction at Wells and Van Buren Streets had been laid in 0.2.26 with two curves each way ("two left, two right"),
 with no track plan to go by. So the only way west left the Outer track, the Metropolitan trains' course had to reach
@@ -7915,7 +7915,7 @@ meets the dead end's switch and the way out's crossing on its own track, and the
 from the left. The route, its length and every station's place are untouched; the scene need not be built again.
 Not driven by hand.
 
-## CERA Bulletin 107's track maps scaled to the line; the signals, passing tracks, crossovers and crossing protection the maps give (not yet published)
+## CERA Bulletin 107's track maps scaled to the line; the signals, passing tracks, crossovers and crossing protection the maps give (0.2.63)
 
 **What was wrong.** The block signals, passing tracks, crossovers and crossing protection north of Howard Street were
 placed from a quick look at the track maps of Central Electric Railfans' Association Bulletin 107, "Route of the
@@ -8099,3 +8099,114 @@ checks, the 32 known failures under the bridge at Howard Street and no other), D
 (319,333, 0 failed), North Chicago Junction to Kenosha (274,232, 0), Kenosha to Racine (157,803, 0), Racine to Harrison
 Street (304,845, 0). The regenerated scene differs from the one before in the signal table and its count only; the
 Evanston line's scene has no signals of this kind and was not made again.
+
+## The 'L''s switch towers: the facts for sixteen of them (not yet published)
+
+The owner: "model all relevant switch towers along the line with glass windows and lighted interiors as appropriate",
+then "all the el towers and towers up the lines we run". This section is the research for the 'L''s towers other than
+Tower 18 (above) and the Loop and South Side towers kept in `data/switch_towers.json`: no code, no build, no tests.
+
+- **What is written.** `data/switch_towers_l.json`: one record a tower in the schema of `data/switch_towers.json`
+  (place, what it stood on, plan, storeys, eaves, roof, cladding, colours, windows by side, stair, door, machine,
+  whether its room was lit in 1950, sources, a confidence from 1 to 4, and a list of everything ASSUMED). Two fields
+  are added: `model_hint` (the place along this model's own line, in metres from the south end and metres to the right
+  of our line) and, for 43rd Tower, `annex` (the low room against it).
+- **The towers, all standing in June 1950** (dates from chicago-l.org's tower pages unless said):
+  North Water Tower (1908, closed 1956), Chicago Tower (1900, to 1961), Armitage Tower (1943, cast concrete, stands),
+  Clark Junction tower (1907, replaced 1976), Montrose Tower (1900, to 1951-52), Wilson Tower (1900, to 1998),
+  Lawrence Tower (about 1922, to 1961), Granville Tower (about 1922, to 1975), Howard Tower (the plant of 1923, at the
+  north end of the southbound platform), Linden Tower on the Evanston line (brought from Western Avenue in 1914,
+  closed 1993), 17th Tower (1943, stands), Indiana Tower (1907, over the platform canopy), 43rd Tower (1907, out of
+  use since 1 August 1949 and so dark at night), Market Tower on Lake Street (1895, kept for the river bridge's
+  signals), Market Tower on the Metropolitan (1904), and the Metropolitan's bridge tower on the west bank ("West Shore
+  Tower", marked probable and optional: a bridge tower).
+- **Sources.** chicago-l.org (Graham Garfield): the tower pages (operations/towers/north_water, chicago, armitage,
+  clark, montrose, wilson, lawrence, granville, 17th, indiana, 43rd, market-lake, market-met), the station pages for
+  Howard, Chicago, Clark, Granville, Indiana and Merchandise Mart, the yard pages for Howard, Linden and Wilson, and
+  "On the Matter of 'L' Interlockings" by Kendrick Bisset and Art Peterson (machines and lever counts from the 1945
+  inventory). Photographs looked at, none committed: North Water on 14 July 1950 (Barney L. Stone, colour), about 1930
+  and 26 September 1944; Chicago on 6 April 1946 (William C. Hoffman, colour) and in 1900; Armitage in 2001-03 and
+  its panel on 21 July 1951; Clark about 1912, about 1913, on 20 June 1966 (Jeffrey L. Wien, colour) and in 1976;
+  Montrose in the mid-1910s and from the ground before 1948; Wilson in 1914, 1971 (the Historic American Engineering
+  Record's, small copies) and 1996; Lawrence (CTA, before 1963); Granville in 1968 and 1971; Howard in 1957-58
+  (Allen T. Zagel, colour) and from the air in 1962; Linden in the 1920s, 1964, 1969, 1975, 1989 and 1991; 17th in
+  2002-06; Indiana in 1910, the 1940s and the mid-1950s; 43rd on 21 June 1954 (George Krambles, colour); the Lake
+  Street Market Tower in spring 1951 (CTA, two); the Metropolitan's (CTA, before 1957; Stanley Kubrick, 1949) and its
+  bridge tower about 1905. The later ones are on thetrolleydodger.com (David Sadowski) and chicago-l.org. Today's map
+  (OpenStreetMap) for the two towers that stand (ways 210318630 and 1326368622), the platforms and the old tracks.
+- **Places.** Beside the driven line each tower's latitude and longitude are set AGAINST THIS MODEL'S TRACK (so many
+  metres from the nearest track's centre line at a stated distance along the line), since the model's rails lie one to
+  several metres from today's map's; where it stood in life and how far that is uncertain (8 to 40 m along the track)
+  is in each record's `place_note`. No measured plan of 1950 was found for any of them, and the county's air
+  photograph of 1938 is too coarse to show a tower.
+- **ESTIMATED** from the photographs against cars, doors and windows: every plan and height. **ASSUMED**, and listed
+  tower by tower in the file: sides no photograph shows; the colours of June 1950 wherever no colour view near that
+  year was found (only North Water, Chicago, 43rd and the two concrete towers have one); Wilson Tower's form (the
+  nearest clear view is of 1971); nearly all of Howard Tower's (one edge of one photograph); Chicago Tower's lower
+  storey; North Water Tower's stair, which the views of 1930, 1944 and 1950 show three ways.
+- **Left out, and why.** Tower 22 (1955) and every junction made after June 1950; 13th Tower (in the subway);
+  Market & Madison Tower (down with the stub in 1948); 42nd Place tower (closed 1 August 1949, beyond the drawn
+  track); towers on track the model does not draw (59th, 61st, Stewart, Marshfield, Damen, Pulaski, St. Louis,
+  Gunderson and the terminals). The two "towers" a track map of 1947 marks at Lower Wilson have no record: no
+  photograph, no place to better than 30 m, and nothing on whether they stood in 1950.
+- **Found in passing, not changed here.** The North Water stub's turnout is laid facing south (off the main line at
+  10,580 m, curving north-east); in life it faced north, its points by the Merchandise Mart station's south end (the
+  views of 1944 and 1950). The third track's end at 43rd is laid at 43rd Street; the photograph of 1954 puts the
+  junction some 150 m north of the station. At Howard the model's two southbound tracks are 5 m apart where the tower
+  stood between them; at 17th Street the model's southbound track runs through the standing tower's outline.
+
+## The North Shore Line's switch towers, Howard Street to Milwaukee: the facts for six of them (not yet published)
+
+Research only: `data/switch_towers_nsl.json` holds one settings record for each interlocking tower that stood on or
+beside the Skokie Valley route in June 1950, in the schema of the switch-tower model (`data/switch_towers.json`).
+Nothing reads the file yet and nothing is drawn; each record names its sources and lists what is ASSUMED.
+
+- **What was built for the Skokie Valley Route (1925-26): three brick towers to one design.** Dempster Street
+  (a 24-lever mechanical plant for the rapid transit terminal), Skokie Junction, later Tower KO (31 levers, all
+  electric, the North Western's Lake Bluff cut-off) and South Upton (55 levers, all electric, the Mundelein
+  branch's crossing of the North Western and the wye's switches). A brick box 12 ft by 25 ft (3.7 m by 7.6 m) on a
+  concrete base, a band of windows right round the upper floor (nine lights on a long side, five on a short one),
+  a cast-stone sill course, and a flat roof standing 1.2 m out all round: the manner of Arthur Gerber's Dempster
+  Street station. Sources: the company's own photographs of February to June 1926 (Illinois Railway Museum,
+  Strahorn Library, irm-cta.org: Skokie Valley parts 2a and 4b, "Control Tower" and "Skokie Valley Construction";
+  low resolution, not committed); CERA Bulletin 107, pages 13, 19, 71 and maps 1, 3 and 18; Railway Signaling, June
+  1938, "North Shore Installs Automatics" (jonroma.net), which names the three plants, their levers and draws them
+  on a track diagram; chicagorailfan.com's lists of interlockings; the Lake Forest-Lake Bluff History Center's
+  photograph of KO in its last years; R. H. Young's view of 1960 at South Upton (The Trolley Dodger). Sizes are
+  MEASURED on the 1926 photographs by the brick courses (57 courses, 3.85 m, base to sill course) and agree with
+  the roof on the 1961 air photograph at South Upton (9.4 m by 6.3 m).
+  - *Dempster Street* stood in June 1950 (a page on Gerber's works had it still standing about 2000); CERA's map
+    marks it "removed" because the plant was gone by 1963. ASSUMED shut and dark in 1950: the 'L' trains it served
+    stopped on 27 March 1948 and their tracks came out in 1951; the day the plant closed was not found. Its place
+    is the map's, good to 40 m.
+  - *Tower KO* is put WEST of our tracks, in the wedge between them and the North Western's cut-off, 225 m south of
+    the diamond, where the 1946 air photograph shows a dark roof of the right size 9 m from our line's middle.
+    CERA's map draws its symbol east of the line; the 1938 diagram, the company's view of April 1926 looking north
+    and the close views (a track along the east side, the door on the sunlit south end) all put it west.
+  - *South Upton* stands 358 m from the main line, south of the branch and 20 m east of the North Western, placed
+    from the 1961 air photograph. The frame tower of 1906 beside it in early 1926 is taken as gone.
+- **The Wisconsin towers were the electric line's own frame towers at the steam roads' crossings**, all three
+  worked by North Shore men (chicagorailfan.com), with a manual block between them in 1950 (CERA, p. 69).
+  - *Ryan* (the North Western's freight line, beside Ryan Road): a tall narrow frame tower with a hipped roof and
+    an outside stair on its west side; the company's photograph no. 122 of about 1923 and R. G. Benedict's of 1962
+    (CERA, p. 45). ESTIMATED 3.4 m square, eaves 6.2 m up. Between the two views the upper windows were reduced;
+    ASSUMED done with the plant's rebuilding in 1942, so 1950 follows 1962. Colours not known.
+  - *Racine* (the Milwaukee Road's Racine & Southwestern line, south of the 17th Street stop): the Sanborn map of
+    1933 gives a two-storey frame building 6.2 m by 4.5 m east of our tracks and south of the Milwaukee Road's, with
+    a one-storey shed south of it; mechanical plant of 1909. No photograph was found (the museum's "Racine Tower
+    No. 117" is a gate tower at Washington Avenue), so everything above the plan follows Ryan: ASSUMED.
+  - *Kenosha* (the North Western's line to Rockford, 78 m south of 60th Street, not north of it as the map fit
+    had it): made automatic in 1947-48, a man kept there for the manual block. No photograph was found; the air
+    photographs of 1937 and 1956 show a small building in the crossing's north-west angle, taken as the tower.
+    Its form is Ryan's: ASSUMED throughout, confidence 1.
+- **No tower in 1950** (each from the track maps of CERA Bulletin 107, none of which marks one, and as said):
+  North Chicago Junction (hand-thrown switches and a full stop; the 1938 article counts three interlockings between
+  Howard Street and North Chicago and leaves this stretch unsignalled; the company's views of 1926 show only the
+  platforms); the Milwaukee terminal's throat and Harrison Street (maps 26 and 27: no tower, no power switches);
+  South Upton Junction and Green Bay Junction (worked from South Upton Tower); the stretch of single track south of
+  Harrison Street (absolute automatic signals at its two ends); Lake Bluff (the tower "erected in the station area" was for the
+  Eucharistic Congress of 1926). Howard Street's plant is the 'L''s.
+- **Not looked into:** the crossing watchmen's gate towers (Racine at Washington Avenue and on West Boulevard,
+  Dundee Road, Deerfield Road and others in the company's photographs of 1923-26), which are not interlocking
+  towers; and the steam railroads' own towers near our line that had nothing to do with it (the North Western's
+  Valley at Northbrook, the Milwaukee Road's in the Menomonee valley under the 6th Street viaduct).
