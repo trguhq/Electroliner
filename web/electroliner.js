@@ -1255,10 +1255,20 @@ const VQ = '?v=' + (new URL(document.currentScript.src).searchParams.get('v') ||
     // silent switch does not mute it: left as it was, the control stayed up over a page put out of sight, at the menu as
     // in a run. Out of sight the page gives that up as well as stopping its sound, and asks for it again when seen.)
     const session = (type) => { try { if (navigator.audioSession && navigator.audioSession.type !== type) navigator.audioSession.type = type; } catch (x) {} };
-    if (hid) { if (c && c.state === 'running') { try { const q = c.suspend(); if (q && q.catch) q.catch(() => {}); } catch (x) {} } session('auto'); }
+    if (hid) { if (c && c.state === 'running') { try { const q = c.suspend(); if (q && q.catch) q.catch(() => {}); } catch (x) {} } session('auto'); try { if (navigator.mediaSession) navigator.mediaSession.playbackState = 'none'; } catch (x) {} }
     else { last = performance.now(); session('playback'); if (c && c.state !== 'running' && c.state !== 'closed') { try { const q = c.resume(); if (q && q.catch) q.catch(() => {}); } catch (x) {} } }
   };
   document.addEventListener('visibilitychange', () => awayNow(document.hidden));
+  // Nothing to be heard for a while (the menu or a panel open over a run, the sound switched off, the title screen with its
+  // music silent): the audio is suspended then too, so that the phone does not show the page as playing while it is
+  // silent. It is taken up again by the same touch or key that brings sound back (sound.start() on every gesture).
+  let quiet = 0;
+  setInterval(() => {
+    const c = sound && sound.ctx; if (!c || away) return;
+    const wanted = sound.isOn() && ((run && !menu.open && !dlg.open && wasm) || (window.titleMusic && window.titleMusic.playing));
+    if (wanted) { quiet = 0; if (c.state === 'suspended') { try { const q = c.resume(); if (q && q.catch) q.catch(() => {}); } catch (x) {} } return; }
+    if (++quiet >= 3 && c.state === 'running') { try { const q = c.suspend(); if (q && q.catch) q.catch(() => {}); } catch (x) {} }
+  }, 1000);
   addEventListener('pagehide', () => awayNow(true)); addEventListener('pageshow', () => awayNow(document.hidden));
   const frame = (now) => {
     const dpr = Math.min(devicePixelRatio || 1, 2);

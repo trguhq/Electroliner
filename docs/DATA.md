@@ -10610,6 +10610,12 @@ the silent switch does not mute it, and its audio went on running. Out of sight 
 suspending its audio, and asks for it again when seen. Not tried on an iPhone: the cause is inferred from how the page
 asks, not seen.
 
+The same control is the reason the audio is now suspended whenever nothing is to be heard for three seconds, in sight or
+not: the menu or a panel open over a run, the sound switched off, the title screen with its music silent. The touch or
+key that brings sound back takes it up again. Checked in Chromium: suspended five seconds after the sound is switched off
+on the title screen and after the menu is opened over a run, running again within a second and a half of the switch or of
+the menu's closing; the title's music and the run's sound as before.
+
 ## Bumping posts at the ends of the spurs and stub tracks (not yet published)
 
 The owner asked for "era and locale appropriate bumpers at the end of switchouts on the north shore line" (22 December
