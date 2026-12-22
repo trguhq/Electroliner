@@ -530,123 +530,170 @@
   "name": "Civic Opera Building (called Kemper Insurance Building from 1949)",
   "name_today": "Civic Opera Building / Civic Opera House",
   "address": "20 N. Wacker Drive (Wacker, Madison, Washington and the river)",
-  "lat": 41.8826,
-  "lon": -87.63747,
+  "lat": 41.8825595,
+  "lon": -87.6374793,
   "year": 1929,
   "height_ft_cited": 555,
   "height_m": 169.2,
-  "top_m": 169.2,
+  "top_m": 168.9,
   "floors": 45,
   "plan": {
-   "ew_m": 52.0,
-   "ns_m": 122.0,
-   "shape": "trapezoid along the river (190 ft on Madison, 150 ft on Washington, 400 ft on Wacker); the 'throne': tall slab on Wacker, two wings to the river, low opera house between them facing the river",
-   "note": "Frontages sourced (1928 Tribune via Chicagology); ew_m is the mean depth. Main body 21 storeys / 270 ft and tower base 240 x 70 ft are sourced."
+   "ew_m": 63.8,
+   "ns_m": 121.0,
+   "shape": "the whole block: a slab of 22 storeys along Wacker Drive with a colonnade before it, a wing of the same height at either end running back to the river (the river wall askew, so the Madison Street front is the longer), the opera house between the wings behind a blank wall on the river (the auditorium to the south, the stage house in the middle, the scenery floors and the Civic Theatre to the north), and on the slab the tower of 45 storeys: a shoulder at either end, the middle of its river face standing forward, a set-back attic and a hipped roof with a north-south ridge",
+   "note": "Frontages 190 ft on Madison Street, 150 ft on Washington Street and 400 ft on Wacker Drive, the main body 270 ft, the tower's base 240 by 70 ft (Chicago Tribune, 16 January 1928); OpenStreetMap's outline (way 124865443) 63.8 by 121 m with the colonnade. The masses and every height measured on the county's lidar surface model of 2022 (ISGS, IL_Cook_DSM_2022), over the Wacker Drive sidewalk at 182.7 m above the sea: the colonnade's roof 11.3 m; the slab's roof 85.2 (279 ft), the wings' attic 88.2; the tower's shoulders 140.4, its parapet 154.5, the attic's eaves 160.5, the ridge 168.9 (554 ft; cited 555); the auditorium's roof 29.5, the block on the river 47.2, the scenery floors 49.0, the stage house 54.0. The masses agree with the photographs of 1929 and of the 1950s. Storeys' heights and the bays' counts [estimated] from the photographs of 1929 and 2015."
   },
   "tiers": [
    {
     "from_m": 0,
-    "to_m": 42,
-    "ew_m": 52,
-    "ns_m": 122,
-    "offset_east_m": 0,
+    "to_m": 85.2,
+    "ew_m": 19.9,
+    "ns_m": 120.6,
+    "offset_east_m": 15.25,
     "offset_south_m": 0,
     "shape": "box",
-    "note": "full-block lower mass incl. auditorium (7 floors) and stage house (13 storeys) on the river side [estimated]"
+    "note": "the slab on Wacker Drive: 22 storeys, its roof 85.2 m (lidar; '270 feet', Tribune 1928)"
    },
    {
-    "from_m": 42,
-    "to_m": 82.3,
-    "ew_m": 22,
-    "ns_m": 122,
-    "offset_east_m": 15,
+    "from_m": 0,
+    "to_m": 11.3,
+    "ew_m": 5.6,
+    "ns_m": 111.0,
+    "offset_east_m": 28.0,
     "offset_south_m": 0,
     "shape": "box",
-    "note": "Wacker Drive slab, 21-22 storeys, 270 ft (sourced)"
+    "note": "the colonnade along Wacker Drive, 365 ft (sourced), its roof 11.3 m (lidar)"
    },
    {
-    "from_m": 42,
-    "to_m": 82.3,
-    "ew_m": 30,
-    "ns_m": 24,
-    "offset_east_m": -11,
-    "offset_south_m": -49,
+    "from_m": 0,
+    "to_m": 88.2,
+    "ew_m": 46.8,
+    "ns_m": 20.4,
+    "offset_east_m": 1.8,
+    "offset_south_m": -50.1,
     "shape": "box",
-    "note": "north wing toward the river (arm of the throne), 22 storeys (sourced) [estimated]"
+    "note": "the north wing, to the river (its end askew); the attic's top 88.2 m (lidar)"
    },
    {
-    "from_m": 42,
-    "to_m": 82.3,
-    "ew_m": 30,
-    "ns_m": 24,
-    "offset_east_m": -11,
-    "offset_south_m": 49,
+    "from_m": 0,
+    "to_m": 88.2,
+    "ew_m": 56.1,
+    "ns_m": 20.4,
+    "offset_east_m": -2.85,
+    "offset_south_m": 50.1,
     "shape": "box",
-    "note": "south wing, mirror [estimated]"
+    "note": "the south wing, on Madison Street"
    },
    {
-    "from_m": 82.3,
-    "to_m": 128,
-    "ew_m": 21.3,
-    "ns_m": 73.2,
-    "offset_east_m": 15,
+    "from_m": 0,
+    "to_m": 49.0,
+    "ew_m": 32.6,
+    "ns_m": 79.8,
+    "offset_east_m": -11.0,
     "offset_south_m": 0,
     "shape": "box",
-    "note": "tower, base 240 x 70 ft (sourced)"
+    "note": "the opera house between the wings: the auditorium's roof 29.5 m, the river block 47.2, the scenery floors 49.0 (lidar)"
    },
    {
-    "from_m": 128,
-    "to_m": 152,
-    "ew_m": 19,
-    "ns_m": 46,
-    "offset_east_m": 15,
+    "from_m": 49.0,
+    "to_m": 54.0,
+    "ew_m": 33.0,
+    "ns_m": 17.5,
+    "offset_east_m": -11.2,
+    "offset_south_m": 0.25,
+    "shape": "box",
+    "note": "the stage house, 54.0 m (lidar)"
+   },
+   {
+    "from_m": 85.2,
+    "to_m": 154.5,
+    "ew_m": 19.9,
+    "ns_m": 58.4,
+    "offset_east_m": 15.25,
     "offset_south_m": 0,
     "shape": "box",
-    "note": "upper tower after end setbacks [estimated]"
+    "note": "the tower to its parapet, 154.5 m (lidar)"
    },
    {
-    "from_m": 152,
-    "to_m": 160,
-    "ew_m": 17,
-    "ns_m": 30,
-    "offset_east_m": 15,
+    "from_m": 85.2,
+    "to_m": 140.4,
+    "ew_m": 13.4,
+    "ns_m": 6.7,
+    "offset_east_m": 15.7,
+    "offset_south_m": -32.55,
+    "shape": "box",
+    "note": "the north shoulder, 140.4 m (lidar)"
+   },
+   {
+    "from_m": 85.2,
+    "to_m": 140.4,
+    "ew_m": 13.4,
+    "ns_m": 6.7,
+    "offset_east_m": 15.7,
+    "offset_south_m": 32.55,
+    "shape": "box",
+    "note": "the south shoulder"
+   },
+   {
+    "from_m": 154.5,
+    "to_m": 160.5,
+    "ew_m": 14.9,
+    "ns_m": 52.4,
+    "offset_east_m": 15.45,
     "offset_south_m": 0,
     "shape": "box",
-    "note": "top storeys [estimated]"
+    "note": "the attic set back behind the parapet (lidar)"
    },
    {
-    "from_m": 160,
-    "to_m": 169.2,
-    "ew_m": 17,
-    "ns_m": 30,
-    "offset_east_m": 15,
+    "from_m": 160.5,
+    "to_m": 168.9,
+    "ew_m": 14.9,
+    "ns_m": 52.4,
+    "offset_east_m": 15.45,
     "offset_south_m": 0,
     "shape": "pyramid",
-    "note": "hipped 'peak roof' with three floors under it (sourced); render as a hipped roof with a north-south ridge"
+    "note": "the hipped 'peak roof', its ridge north-south, 40 m long at 168.9 m (lidar); three floors under it (sourced). The television masts over it (to 197.5 and 209.8 m) are not tiers"
    }
   ],
   "colours": {
    "walls": [
-    0.66,
-    0.64,
-    0.59
+    0.6,
+    0.575,
+    0.53
    ],
    "crown": [
-    0.45,
-    0.42,
-    0.38
+    0.31,
+    0.31,
+    0.32
    ],
-   "note": "Indiana limestone (sourced). Roof covering not verified - dark tile/slate assumed."
+   "note": "Indiana limestone (sourced: 'Its exterior is largely Indiana limestone', Tribune 1959), gray with soot by 1950 (the colour photograph of 1968); the peak roof gray with copper gutters (the orthophotograph of 2018; its covering not found); the rear walls over the opera house's roofs buff brick [assumed]."
   },
-  "lit_at_night": "Not documented. A television transmitting mast (WENR-TV, from 1948) stood on the roof about 1950 [from memory, unverified]; a 1959 source mentions two TV towers.",
+  "lit_at_night": "The colonnade's lanterns from dusk ('light will flash from the fifty-five massive lanterns and lamps which sway and gleam along the 365 feet of the colonnade', Tribune, 4 November 1929; their use in 1950 assumed), the lobbies, the offices' windows one by one, a red lamp on each television mast [assumed]. No floodlighting found. The letters KEMPER INSURANCE over the river front are drawn unlit: no source for their lighting.",
   "sources": [
+   "https://en.wikipedia.org/wiki/Civic_Opera_Building",
    "https://en.wikipedia.org/wiki/Civic_Opera_House",
-   "https://en.wikipedia.org/wiki/List_of_tallest_buildings_in_Chicago",
-   "https://chicagology.com/skyscrapers/skyscrapers014/",
+   "https://chicagology.com/skyscrapers/skyscrapers014/ (Chicago Tribune 20 November 1926, 4 and 16 January 1928, 4 November 1929, 10 January 1959; the longitudinal section of 1929; photographs of 6 September 1929, 1929, about 1930, 1934 and of the 1950s with the Kemper sign)",
+   "https://data.isgs.illinois.edu/arcgis/rest/services/Elevation/IL_Cook_DSM_2022/ImageServer (the county's lidar surface model, 2022: every roof's height and outline)",
+   "https://data.isgs.illinois.edu/arcgis/rest/services/Imagery/IL_Cook_2018/ImageServer (the orthophotograph of 2018)",
+   "https://www.openstreetmap.org/way/124865443",
+   "https://commons.wikimedia.org/wiki/Category:Civic_Opera_Building_(Chicago,_Illinois) (photographs of 1968 and 2006-2021; a postcard of about 1930)",
+   "https://lantern.mediahist.org/catalog/televisiondigest5194code_0291 (Television Digest's directory, 1949: WENR-TV, studio and transmitter Civic Opera Bldg., from 17 September 1948, antenna 670 ft above ground; WNBQ, transmitter Civic Opera Bldg., from 9 October 1948, 625 ft)",
+   "https://richsamuels.com/nbcmm/1968/rollopen.html (WMAQ-TV's booklet of 1968: NBC's transmitter on the 42nd floor of the Kemper Building)",
    "https://www.skyscrapercenter.com/building/civic-opera-building/2805"
   ],
   "confidence": 4,
-  "height_ft_cited_m": 169.2
+  "height_ft_cited_m": 169.2,
+  "coord_basis": "the middle of OpenStreetMap's outline (way 124865443), 63.8 m east and west by 121 m along Wacker Drive, the street grid turned 1.1 degrees from the frame's east",
+  "notes": "Standing. Modelled in full (src/opera_morrison.cpp) from the lidar survey of 2022 and photographs of 1929 to 2015. In June 1950 it was the Kemper Insurance Building (bought by Lumbermens Mutual Casualty on 30 November 1948); two television masts stood on the roof (sourced, 1949); the letters KEMPER INSURANCE over the river front are from a photograph of between 1948 and 1959, their presence in June 1950 assumed. The Wacker Drive face of the tower's middle, the bays' counts on Washington Street and the rear walls assumed or estimated (docs/DATA.md).",
+  "model": {
+   "kind": "civic_opera",
+   "plan_m": [
+    63.8,
+    121.0
+   ],
+   "grid_deg": 1.1,
+   "note": "src/opera_morrison.cpp: the lidar surface model of 2022, the Tribune of 1928, 1929 and 1959, photographs of 1929 to 2015, the orthophotograph of 2018, OpenStreetMap's outline"
+  }
  },
  {
   "rank": 6,

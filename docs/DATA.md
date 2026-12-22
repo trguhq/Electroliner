@@ -5949,3 +5949,82 @@ the track lies in are made elsewhere.
   lot and the hedge or fence the photographs show along the south-west side of the right-of-way, and any crossing
   sign at the alley, are not drawn; cars on 5th and 6th Streets still do not wait for a train where the tracks swing
   across their lane; the real track centres (about 3.3 m) are not used.
+
+## The Civic Opera Building, the Morrison Hotel, the Mather Tower and the American Furniture Mart (not yet published)
+
+Four more of the tall buildings of June 1950, until now stacks of boxes, are modelled as they stood: the Civic Opera
+Building and the Morrison Hotel by `src/opera_morrison.cpp` (`opera_morrison_model`; the kinds `civic_opera` and
+`morrison`), the Mather Tower and the American Furniture Mart by `src/mather_furniture.cpp` (`mather_furniture_model`;
+`mather` and `furniture_mart`). Their records in `data/skyline.json` carry a `"model"` block and tiers that follow the
+models (what their ground clears). For the three that stand, the masses and every height are measured on Cook County's
+lidar surface model of 2022 (Illinois State Geological Survey, `IL_Cook_DSM_2022`, 1 ft cells, read in each building's
+own frame over the sidewalk's level from `IL_Cook_DTM_2022`); the survey shows the buildings as they are now, so what
+differed in 1950 is from period photographs and named below. Far off (beyond the near skyline's 4.5 km) each is its
+masses and a pane to every three storeys of a bay, no ornament.
+
+- **The Civic Opera Building** (Graham, Anderson, Probst & White, 1927-29; opened 4 November 1929; the Kemper Insurance
+  Building from the end of 1948), 20 North Wacker Drive: the block between Wacker Drive (the old Market Street), Madison
+  Street, Washington Street and the river, 470 m west of the 'L' on Wells Street. Triangles close to and far off: 29,307
+  and 3,504. Sources: the Chicago Tribune of 20 November 1926, 4 and 16 January 1928, 4 November 1929 and 10 January 1959,
+  the longitudinal section of 1929 and the photographs of 6 September 1929, of the river front in 1929, of the Madison
+  Street bridge about 1930, of the Market Street stub in 1934 and of the building with the Kemper sign (Chicagology,
+  skyscrapers014); the lidar survey; the county's orthophotograph of 2018 (`IL_Cook_2018`); OpenStreetMap's outline (way
+  124865443); photographs of 1968 and 2006-2021 and a postcard of about 1930 (Wikimedia Commons, Category:Civic Opera
+  Building (Chicago, Illinois)); Television Digest's directory of 1949 (lantern.mediahist.org) and WMAQ-TV's booklet of
+  1968 (richsamuels.com); Wikipedia's "Civic Opera Building" and "Civic Opera House".
+  - "Rising 270 feet from the ground level will be the main body of the edifice, 21 stories high. It will have a frontage
+    of 400 feet on Wacker drive, 190 feet on Madison street, and 150 feet on Washington boulevard ... The additional 21
+    stories of the central tower, of which the base dimensions will be 240 feet by 70 feet, will rise to a height of 550
+    feet ... The building will be U-shaped ... An impressive colonnade will extend along the entire 400 feet of Wacker
+    drive frontage. Entrance to the opera house will be through a south end of the colonnade, entrance to the small
+    theater through the north end" (Tribune, 16 January 1928). "Counting the three floors under the peak roof, the
+    building rises to a height of 45 stories. Its exterior is largely Indiana limestone ... There are two TV transmitter
+    towers - NBC and ABC - on the roof ... The seating portion of the theater goes up seven floors and the stage 13
+    stories" (Tribune, 10 January 1959).
+  - *The plan and the heights* (the lidar survey; over the Wacker Drive sidewalk, 182.7 m above the sea): 120.6 m along
+    Wacker Drive, 56.5 m on Madison Street, 45.5 m on Washington Street, the river wall a broken line askew to the grid;
+    the colonnade 111 m long and 5.6 m deep, its roof 11.3 m, its end pavilions 13.8 m; the slab on Wacker Drive 19.9 m
+    deep, its roof 85.2 m (279 ft); a wing 20.4 m wide at either end, its attic 88.2 m; the tower 58.4 m long, flush with
+    the Wacker Drive wall, its parapet 154.5 m, a shoulder of 13.4 by 6.7 m at either end to 140.4 m, the middle 17 m of
+    its river face standing 1.2 m forward and rising to an arched head at 165.8 m; an attic set back behind the parapet
+    to 160.5 m; the hipped roof's ridge, north and south, 40 m long at 168.9 m (the cited 555 ft is 169.2 m). Between
+    the wings the opera house: the auditorium's roof 29.5 m, the stage house 54.0 m, the scenery floors north of it
+    49.0 m, the block along the river south of the stage 47.2 m, a lower bay beside either wing 39.8 m. The photographs
+    of 1929 and of the 1950s show the same masses; no later change of them was found (the Lyric Opera's works of 1993-96
+    were inside).
+  - *Drawn:* the colonnade (eighteen bays of columns between two pavilions with segmental pediments, THE CIVIC OPERA
+    HOUSE on the south one and THE CIVIC THEATRE on the north, a lantern hung in each bay, the lobbies' glass behind);
+    the base of three storeys on the other fronts (a tall opening under a pediment in each bay, a wreath over it, the
+    balconies' band, the fourth storey between two belts); the shaft in bays of paired windows between piers that run
+    up unbroken; the wings' top three storeys in tall openings between the piers and the attic over them, the piers
+    ending as finials; on Wacker Drive under the tower eleven bays whose fifth to ninth storeys have spandrels of dark
+    metal under a carved head; the tower's faces, its flanks' top three storeys in tall arched openings with a round
+    window over each, the parapet's finials, the shoulders; the river wall, blank to the balconies' band at 25 m, five
+    tall windows either side of the stage house's front (an arched window over a balcony, a curved head) and the name
+    carved in it; the rear walls over the opera house's roofs; the attic, the gray hipped roof with copper gutters; the
+    two television masts on the ridge with a red lamp each; the letters KEMPER INSURANCE over the river front.
+  - *June 1950.* Lumbermens Mutual Casualty, of the Kemper group, bought the building on 30 November 1948 and renamed it.
+    WENR-TV (ABC, channel 7) had its studio and transmitter in the building from 17 September 1948, its antenna 670 ft
+    above the ground; WNBQ (NBC, channel 5) its transmitter there from 9 October 1948, 625 ft (Television Digest, 1949):
+    the two masts are drawn with their antennas centred at those heights (204.2 and 190.5 m). The sign is drawn from a
+    photograph that shows the masts (so later than autumn 1948) and was published with the Tribune's article of 10
+    January 1959; Wikipedia has the sign "during the 1950s and 1960s". `O_KEMPER_SIGN` in the source turns it off.
+  - *After dark:* the colonnade's lanterns and the lobbies from dusk ("light will flash from the fifty-five massive
+    lanterns and lamps which sway and gleam along the 365 feet of the colonnade", Tribune, 4 November 1929), the offices
+    one by one (about a fifth), a red lamp on each mast. No floodlighting was found, and none is drawn; the sign is not
+    lit (no source for its lighting).
+  - ESTIMATED: the storeys' heights (the base 14.6 m, the fourth storey to 18.3 m, fifteen of 3.66 m, the wings' arcade
+    to 84.4 m; the tower's 3.647 m) from the photograph of 6 September 1929; the bays (nine on Madison Street and five
+    on each wing's Wacker Drive end counted on the photographs; fifteen between on Wacker Drive; seven on Washington
+    Street; two wide bays on the wings' river ends); the river wall's levels (the balconies 25.5 m, the tall windows to
+    45.4 m); the masts' forms (poles with a superturnstile's bays) and which stood at which end of the ridge; the sign's
+    size.
+  - ASSUMED: the Wacker Drive face of the tower's middle (five even bays; the flanks' tall openings are on the
+    photograph of 2015); the wings' and the slab's inner faces and the rear walls of buff brick over the opera house's
+    roofs; the roof's gray unchanged since 1950 (its covering not found); the limestone's soot (the colour photograph
+    of 1968); the sign in place by June 1950; the lanterns in use in 1950; the mast lamps; the name carved on the river
+    wall as original.
+  - *Position and the scene.* The record stood 5 m from the outline's middle; it now stands on it (41.8825595,
+    -87.6374793), the grid turned 1.1 degrees. Its ground tiers follow the plan (the slab, the colonnade, the two wings,
+    the opera house). The scene draws the river's east bank a few metres west of the river wall, which in truth stands
+    in the water; the river's outline is the scene's, not changed here.
