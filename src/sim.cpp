@@ -1485,8 +1485,11 @@ static void ghost_glow(MeshBuilder& mb, double k, bool ground) {     // the ligh
 // to the camera (in the plane of the picture) and keeps the size it has 30 m off until it is nearer than that (letters 1.6 % of the picture's height), so it
 // stays a small label far off and is a board of real size close by; at most two stations and three landmarks show at
 // once, the nearest first, none over another, and each fades in at the edge of its reach (a station's 520 m, a
-// landmark's twelve times its height, 600 m to 2.5 km).
-struct PlName { char text[40]; V3 at, r; double reach; bool landmark; };
+// landmark's twelve times its height, 600 m to 2.5 km). The parks and cemeteries and the waters (src/gen/placards.cpp's
+// other kinds) have a landmark's board in their own colour, green and blue, on a line 12 or 10 m over the ground, each
+// seen from as far as the table says; at most two of either at once.
+enum { PL_STATION, PL_LANDMARK, PL_PARK, PL_WATER, PL_KINDS };       // (the bits of sim_placards' mask, in order)
+struct PlName { char text[40]; V3 at, r; double reach; bool landmark; int kind; };     // landmark: any but a station's (a board on a line)
 static PlName* plNames; static int plN;
 static bool pl_same(const char* a, const char* b) { while (*a && *a == *b) { a++; b++; } return *a == *b; }
 static void pl_upper(char* out, const char* in, bool toComma) {
@@ -1511,7 +1514,7 @@ static void pl_gather(const RouteData& rd, const SceneData& sc) {
         if (dup) continue;
         Frame f = route_frame(rd, st.s + 12);                          // (the 'L' stations' s is the near end of the platform)
         if (st.kind == STATION_ALT_STOP && !route_alt_frame(rd, st.s + 12, f)) continue;     // on the southbound line round the Loop
-        p.at = f.p; p.r = f.r; p.reach = 520; p.landmark = false; plN++;
+        p.at = f.p; p.r = f.r; p.reach = 520; p.landmark = false; p.kind = PL_STATION; plN++;
     }
     for (int c = 0; c < BRANCH_NCOURSES; c++) {                    // the Shore Line's and the Mundelein branch's own stations
         const BranchCourse& bc = BRANCH_COURSES[c];
@@ -1525,14 +1528,15 @@ static void pl_gather(const RouteData& rd, const SceneData& sc) {
             bool dup = false;
             for (int j = 0; j < plN; j++) if (!plNames[j].landmark && length(plNames[j].at - at) < 300 && pl_same(plNames[j].text, p.text)) dup = true;
             if (dup || length(d) < 1e-6) continue;
-            d = normalize(d); p.at = at; p.r = V3{-d.z, 0, d.x}; p.reach = 520; p.landmark = false; plN++;
+            d = normalize(d); p.at = at; p.r = V3{-d.z, 0, d.x}; p.reach = 520; p.landmark = false; p.kind = PL_STATION; plN++;
         }
     }
     for (int i = 0; i < NPLACARDS && plN < cap; i++) {
         const Placard& L = PLACARDS[i];
         PlName& p = plNames[plN]; pl_upper(p.text, L.name, false);
         p.at = V3{L.x, world_ground(rd, L.x, L.z) + L.top, L.z}; p.r = V3{1, 0, 0};
-        p.reach = m_clamp(L.top * 12, 600, 2500); p.landmark = true; plN++;
+        p.reach = L.reach > 0 ? L.reach : m_clamp(L.top * 12, 600, 2500); p.landmark = true;
+        p.kind = L.kind == 4 ? PL_PARK : L.kind == 8 ? PL_WATER : PL_LANDMARK; plN++;
     }
 }
 static const double PL_LETTER = 0.5, PL_PAD = 0.2, PL_GAP = 1.7, PL_LEAD = 1.3;
@@ -1546,7 +1550,7 @@ static double pl_text_w(const char* t) {
 static Mesh pl_mesh(int i, int lv) {
     const PlName& p = plNames[i];
     MeshBuilder mb; const double k = lv / 4.0, W = pl_text_w(p.text) + 2 * PL_PAD, H = PL_LETTER + 2 * PL_PAD, y0 = p.landmark ? PL_LEAD : 0;
-    Col board = p.landmark ? rgb(0.10, 0.12, 0.15) : rgb(0.07, 0.20, 0.14), ink = rgb(0.96, 0.92, 0.80);
+    Col board = p.kind == PL_PARK ? rgb(0.17, 0.25, 0.09) : p.kind == PL_WATER ? rgb(0.07, 0.17, 0.31) : p.landmark ? rgb(0.10, 0.12, 0.15) : rgb(0.07, 0.20, 0.14), ink = rgb(0.96, 0.92, 0.80);
     board.a = ghost_alpha(0.82 * k); ink.a = ghost_alpha(k);
     auto Q = [&](double x0, double ya, double x1, double yb, double z, Col c) { mb.quad(V3{x0, ya, z}, V3{x1, ya, z}, V3{x1, yb, z}, V3{x0, yb, z}, c, true); };
     Q(-W / 2, y0, W / 2, y0 + H, 0, board);
@@ -1589,7 +1593,7 @@ static const Mesh& pl_get(int i, int lv, double now) {
     c.i = i; c.lv = lv; c.used = now; c.m = pl_mesh(i, lv);
     return c.m;
 }
-void sim_placards(int mask) { g->placards = mask & 3; }
+void sim_placards(int mask) { g->placards = mask & 15; }
 static void build_ghost() {
     for (int lv = 0; lv < 5; lv++) {
         const double k = (lv + 1) / 5.0;
@@ -2896,25 +2900,27 @@ void sim_draw(int w, int h) {
     if (g->placards) {           // names in the picture (Settings): drawn last and over everything, the cab too; only the page's panels lie over them
         pl_gather(rd, *g->world.scene);
         const double tanH = 1 / fl, tanW = tanH * w / h, alpha = 0.016 * fovy;
-        struct Pick { int i; double d; } pk[12]; int npk = 0;
-        for (int pass = 0; pass < 2; pass++) {
-            const bool lm = pass == 1;
-            if (!(g->placards & (lm ? 2 : 1))) continue;
+        struct Pick { int i; double d; } pk[28]; int npk = 0;
+        for (int pass = 0; pass < PL_KINDS; pass++) {
+            if (!(g->placards & (1 << pass))) continue;
+            // nearest first: the stations, then the landmarks, twelve of them together as before; then up to eight parks
+            // and eight waters. (At most two stations, three landmarks, two parks and two waters are shown, below.)
+            const int first = pass <= PL_LANDMARK ? 0 : npk, room = pass <= PL_LANDMARK ? 12 : first + 8;
             for (int i = 0; i < plN; i++) {
                 const PlName& p = plNames[i];
-                if (p.landmark != lm) continue;
+                if (p.kind != pass) continue;
                 const double d = length(p.at - eye);
-                if (d > p.reach || d < (lm ? 60 : 8)) continue;
-                // nearest first, at most two stations and three landmarks considered past the frustum test
-                int at = npk; while (at > 0 && pk[at - 1].d > d && (plNames[pk[at - 1].i].landmark == lm)) at--;
-                if (npk < 12) { for (int k = npk; k > at; k--) pk[k] = pk[k - 1]; pk[at] = Pick{i, d}; npk++; }
-                else if (at < 12) { for (int k = 11; k > at; k--) pk[k] = pk[k - 1]; pk[at] = Pick{i, d}; }
+                if (d > p.reach || d < (p.landmark ? 60 : 8)) continue;
+                int at = npk; while (at > first && pk[at - 1].d > d && plNames[pk[at - 1].i].kind == pass) at--;
+                if (npk < room) { for (int k = npk; k > at; k--) pk[k] = pk[k - 1]; pk[at] = Pick{i, d}; npk++; }
+                else if (at < room) { for (int k = room - 1; k > at; k--) pk[k] = pk[k - 1]; pk[at] = Pick{i, d}; }
             }
         }
-        double rx0[6], rx1[6], ry0[6], ry1[6]; int nrect = 0, nst = 0, nlm = 0;
+        double rx0[10], rx1[10], ry0[10], ry1[10]; int nrect = 0, shown[PL_KINDS] = {0, 0, 0, 0};
+        static const int PL_MOST[PL_KINDS] = {2, 3, 2, 2};
         for (int k = 0; k < npk; k++) {
             const PlName& p = plNames[pk[k].i];
-            if (p.landmark ? nlm >= 3 : nst >= 2) continue;
+            if (shown[p.kind] >= PL_MOST[p.kind]) continue;
             // a station's board hangs over the middle of its track, its foot 6.4 m over the rail, clear of the platforms'
             // roofs and above the signals; a landmark's line stands on its roof. Either is brought towards the eye along
             // the line it is seen on, so that it is drawn where it is seen but smaller and nearer: a station's to no more
@@ -2932,7 +2938,7 @@ void sim_draw(int w, int h) {
             for (int q = 0; q < nrect; q++) if (tx - W / 2 < rx1[q] && tx + W / 2 > rx0[q] && ty + y0 < ry1[q] && ty + y0 + H > ry0[q]) over = true;
             if (over) continue;
             rx0[nrect] = tx - W / 2 - 0.01; rx1[nrect] = tx + W / 2 + 0.01; ry0[nrect] = ty + y0 - 0.01; ry1[nrect] = ty + y0 + H + 0.01; nrect++;
-            if (p.landmark) nlm++; else nst++;
+            shown[p.kind]++;
             const double f = m_clamp((p.reach - pk[k].d) / (0.22 * p.reach), 0, 1);
             const int lv = (int)m_clamp(f * 4 + 0.999, 0, 4);
             if (!lv) continue;
