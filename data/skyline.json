@@ -651,115 +651,179 @@
  {
   "rank": 6,
   "name": "Field Building",
-  "name_today": "135 South LaSalle (formerly LaSalle National Bank / Bank of America Building)",
-  "address": "135 S. LaSalle St (Adams St between LaSalle and Clark)",
-  "lat": 41.87972,
-  "lon": -87.63165,
+  "name_today": "135 South LaSalle (the LaSalle National Bank Building, later the Bank of America Building)",
+  "address": "135 S. LaSalle St (the north side of Adams St from LaSalle to Clark)",
+  "lat": 41.8797686,
+  "lon": -87.6315675,
   "year": 1934,
   "height_ft_cited": 535,
   "height_m": 163.1,
-  "top_m": 163.1,
-  "floors": 45,
+  "top_m": 164.0,
+  "floors": 43,
   "plan": {
-   "ew_m": 99.0,
-   "ns_m": 50.5,
-   "shape": "rectangle, half a city block; 4-storey base, four 22-storey corner towers, 45-storey rectangular tower in the centre",
-   "note": "Half block fronting LaSalle, Adams and Clark (sourced); dimensions ~325 x 166 ft [estimated from the block size]. Massing description sourced from Wikipedia."
+   "ew_m": 97.7,
+   "ns_m": 57.2,
+   "shape": "a base of four storeys over the whole lot; the tower in its middle, 67.7 m long east and west (its middle part 42.9 by 22.3 m, an end part 12.4 by 18.1 m at either end); four wings of 22 storeys on the lot's corners, the two on Adams Street 34.5 by 20.9 m with a court 28.7 m wide between them open to Adams Street, the two on the alley 16 by 20.5 m; a court 15.8 m wide and 15 m deep over the base on LaSalle Street and on Clark Street, each with an entrance; a north range between the north wings, 4.3 m behind the alley's line",
+   "note": "OpenStreetMap's outline (way 64888258) 97.7 m on Adams Street by 57.2 m; the plan's parts and every height from the lidar surface of 2022 (figures to about half a metre; the tower's axis lies 0.95 m east of the outline's middle and is taken as the middle). Over the sidewalk: the base's roof 18.1 m; the wings' walls 82.0 (their parapets 82.9), their set-back tops 91.8; the north range 97.6 (parapet 99.1); the tower's end ledges 151.8, its end parts' parapets 160.9, its middle part's roof 161.0 and parapet 164.0 (538 ft: the Tribune's '535 feet from the sidewalk level'), two penthouses under the parapet's line. '43 stories high', the floors numbered to 44 for want of a 13th (Chicago Tribune, 3 January 1959); the wings 22 storeys (the Commission on Chicago Landmarks, 1990). Storeys of 3.55 m over the base [estimated from the wings' 18 storeys between 18.1 and 82.0 m]."
   },
   "tiers": [
    {
     "from_m": 0,
-    "to_m": 16,
-    "ew_m": 99,
-    "ns_m": 50.5,
+    "to_m": 18.1,
+    "ew_m": 97.7,
+    "ns_m": 57.2,
     "offset_east_m": 0,
     "offset_south_m": 0,
     "shape": "box",
-    "note": "4-storey base, black granite and limestone [estimated]"
+    "note": "the base: four storeys over the whole lot (the lidar: 18.1 m)"
    },
    {
-    "from_m": 16,
-    "to_m": 85,
-    "ew_m": 24,
-    "ns_m": 18,
-    "offset_east_m": -37.5,
-    "offset_south_m": -16,
+    "from_m": 18.1,
+    "to_m": 82.0,
+    "ew_m": 34.5,
+    "ns_m": 20.9,
+    "offset_east_m": -31.6,
+    "offset_south_m": 18.15,
     "shape": "box",
-    "note": "NW corner tower, 22 storeys (sourced) [estimated]"
+    "note": "the south-west wing, 22 storeys (sourced; the lidar: 82.0 m)"
    },
    {
-    "from_m": 16,
-    "to_m": 85,
-    "ew_m": 24,
-    "ns_m": 18,
-    "offset_east_m": 37.5,
-    "offset_south_m": -16,
+    "from_m": 18.1,
+    "to_m": 82.0,
+    "ew_m": 34.5,
+    "ns_m": 20.9,
+    "offset_east_m": 31.6,
+    "offset_south_m": 18.15,
     "shape": "box",
-    "note": "NE corner tower [estimated]"
+    "note": "the south-east wing"
    },
    {
-    "from_m": 16,
-    "to_m": 85,
-    "ew_m": 24,
-    "ns_m": 18,
-    "offset_east_m": -37.5,
-    "offset_south_m": 16,
+    "from_m": 18.1,
+    "to_m": 82.0,
+    "ew_m": 15.95,
+    "ns_m": 20.5,
+    "offset_east_m": -40.875,
+    "offset_south_m": -18.35,
     "shape": "box",
-    "note": "SW corner tower [estimated]"
+    "note": "the north-west wing"
    },
    {
-    "from_m": 16,
-    "to_m": 85,
-    "ew_m": 24,
-    "ns_m": 18,
-    "offset_east_m": 37.5,
-    "offset_south_m": 16,
+    "from_m": 18.1,
+    "to_m": 82.0,
+    "ew_m": 15.95,
+    "ns_m": 20.5,
+    "offset_east_m": 40.875,
+    "offset_south_m": -18.35,
     "shape": "box",
-    "note": "SE corner tower [estimated]"
+    "note": "the north-east wing"
    },
    {
-    "from_m": 16,
-    "to_m": 150,
-    "ew_m": 55,
-    "ns_m": 32,
+    "from_m": 82.0,
+    "to_m": 91.8,
+    "ew_m": 27.7,
+    "ns_m": 13.6,
+    "offset_east_m": -31.6,
+    "offset_south_m": 18.4,
+    "shape": "box",
+    "note": "the south-west wing's set-back top (the lidar: 91.8 m)"
+   },
+   {
+    "from_m": 82.0,
+    "to_m": 91.8,
+    "ew_m": 27.7,
+    "ns_m": 13.6,
+    "offset_east_m": 31.6,
+    "offset_south_m": 18.4,
+    "shape": "box",
+    "note": "the south-east wing's"
+   },
+   {
+    "from_m": 82.0,
+    "to_m": 91.8,
+    "ew_m": 16.75,
+    "ns_m": 13.2,
+    "offset_east_m": -36.575,
+    "offset_south_m": -18.6,
+    "shape": "box",
+    "note": "the north-west wing's"
+   },
+   {
+    "from_m": 82.0,
+    "to_m": 91.8,
+    "ew_m": 16.75,
+    "ns_m": 13.2,
+    "offset_east_m": 36.575,
+    "offset_south_m": -18.6,
+    "shape": "box",
+    "note": "the north-east wing's"
+   },
+   {
+    "from_m": 18.1,
+    "to_m": 97.6,
+    "ew_m": 56.4,
+    "ns_m": 13.0,
     "offset_east_m": 0,
-    "offset_south_m": 0,
+    "offset_south_m": -17.8,
     "shape": "box",
-    "note": "central slab tower, long axis east-west [estimated]"
+    "note": "the north range between the north wings, joined to the tower (the lidar: 97.6 m)"
    },
    {
-    "from_m": 150,
-    "to_m": 163.1,
-    "ew_m": 45,
-    "ns_m": 24,
+    "from_m": 18.1,
+    "to_m": 160.9,
+    "ew_m": 67.7,
+    "ns_m": 18.1,
     "offset_east_m": 0,
-    "offset_south_m": 0,
+    "offset_south_m": -0.25,
     "shape": "box",
-    "note": "top storeys, slight setback, flat roof; 535 ft (sourced)"
+    "note": "the tower's two end parts, their ends stepped in 2 m at 151.8 m (the lidar: roofs 159.7 m, parapets 160.9)"
+   },
+   {
+    "from_m": 18.1,
+    "to_m": 164.0,
+    "ew_m": 42.9,
+    "ns_m": 22.3,
+    "offset_east_m": 0,
+    "offset_south_m": -0.15,
+    "shape": "box",
+    "note": "the tower's middle part: its roof 161.0 m and its parapet 164.0 m (the lidar); 43 storeys and 535 ft (sourced)"
    }
   ],
   "colours": {
    "walls": [
-    0.7,
-    0.68,
-    0.63
+    0.655,
+    0.64,
+    0.595
    ],
    "crown": [
-    0.7,
-    0.68,
-    0.63
+    0.655,
+    0.64,
+    0.595
    ],
-   "note": "Limestone above polished black granite first storey (sourced). Flat top, no crown."
+   "note": "Indiana limestone over a first storey of polished black granite; the entrances' piers white Yule marble in a black granite surround; aluminium ('white bronze') window frames and fluted spandrels on the lower floors, the spandrels dark between the piers above (the Commission's report; the National Register's nomination; Wikipedia). The limestone's shade after sixteen years of the Loop's smoke [assumed]."
   },
-  "lit_at_night": "Not documented.",
+  "lit_at_night": "No lighting of the building itself was found, and none is drawn: the offices' windows light one by one, the shops and the two lobbies at dusk.",
   "sources": [
    "https://en.wikipedia.org/wiki/Field_Building_(Chicago)",
-   "https://en.wikipedia.org/wiki/List_of_tallest_buildings_in_Chicago",
-   "https://chicagology.com/skyscrapers/skyscrapers018/",
-   "https://www.skyscrapercenter.com/building/135-south-lasalle-street/3149"
+   "https://archive.org/details/CityOfChicagoLandmarkDesignationReports (FieldBuilding: the Commission on Chicago Landmarks' preliminary summary of information, 1990; Bob Thall's photographs)",
+   "https://npgallery.nps.gov/NRHP/GetAsset/NRHP/12001238_text (the National Register's nomination of the West Loop-LaSalle Street Historic District, 2013: its account of the building and its photographs of 2012)",
+   "https://chicagology.com/skyscrapers/skyscrapers018/ (Chicago Tribune 26 March 1931, 9 April 1932, 3 January 1959; the architects' drawings; a photograph from the south-west of 1934; the land use survey's map of 1942)",
+   "https://commons.wikimedia.org/wiki/Category:Field_Building_(Chicago) (Curt Teich's postcard no. 150; photographs of 2006 to 2018: the LaSalle Street entrance, the building from the Federal Plaza)",
+   "https://data.isgs.illinois.edu/arcgis/rest/services/Elevation/IL_Cook_DSM_2022/ImageServer (Illinois State Geological Survey: Cook County's lidar surface model of 2022, 1 ft cells; the ground from IL_Cook_DTM_2022)",
+   "https://www.openstreetmap.org/way/64888258 (and its building parts, ways 686321867, 686321871, 686321872, 686321880, 686321881, 686321882, 686321884)"
   ],
-  "confidence": 3,
-  "height_ft_cited_m": 163.1
+  "confidence": 4,
+  "height_ft_cited_m": 163.1,
+  "coord_basis": "the middle of OpenStreetMap's outline (way 64888258), 97.7 m on Adams Street by 57.2 m, the street grid turned 1.06 degrees from the frame's east; the lidar surface puts the building about 1 m east of that outline",
+  "notes": "Standing. Modelled in full (src/field_onelasalle.cpp): the plan and the heights measured (the lidar surface of 2022 over OpenStreetMap's outline), the window bays counted on the photograph of 1934 and on photographs of 2012 where they show, the rest estimated or assumed (docs/DATA.md).",
+  "model": {
+   "kind": "field_building",
+   "plan_m": [
+    97.7,
+    57.2
+   ],
+   "grid_deg": 1.06,
+   "note": "src/field_onelasalle.cpp: the lidar surface of 2022 (Illinois State Geological Survey), OpenStreetMap's outline, the Commission on Chicago Landmarks' report (1990), the National Register's district nomination (2013), the photograph of 1934, photographs of 2006-2018"
+  }
  },
  {
   "rank": 7,

@@ -5949,3 +5949,99 @@ the track lies in are made elsewhere.
   lot and the hedge or fence the photographs show along the south-west side of the right-of-way, and any crossing
   sign at the alley, are not drawn; cars on 5th and 6th Streets still do not wait for a train where the tracks swing
   across their lane; the real track centres (about 3.3 m) are not used.
+
+## The Field, One LaSalle Street, American National Bank and Bankers Buildings (not yet published)
+
+Four towers of LaSalle and Clark Streets, until now stacks of boxes drawn from estimates, are modelled as they stood in
+June 1950: the Field Building and the One LaSalle Street Building by `src/field_onelasalle.cpp`
+(`field_onelasalle_model`; the kinds `field_building` and `one_lasalle`), the American National Bank (Foreman State
+National Bank) Building and the Bankers Building by `src/foreman_bankers.cpp` (`foreman_bankers_model`; `foreman`,
+`bankers`). Each record in `data/skyline.json` now stands on OpenStreetMap's outline and carries a `"model"` block;
+its tiers follow the model (what its ground clears, where its name board stands). The order of work was the
+silhouette first: the plan and the heights from measurement, the outline checked beside photographs, and only then
+the windows and the entrances.
+
+- **The measured source: the county's lidar.** All four buildings stand, so their massing could be measured rather
+  than estimated from photographs. The Illinois State Geological Survey serves Cook County's lidar surface model of
+  2022 (`Elevation/IL_Cook_DSM_2022`, an image service of 1 ft cells, heights in US survey feet above NAVD88; the
+  bare ground beside it as `IL_Cook_DTM_2022`). A patch round each building was taken in Web Mercator (a square
+  there, so that a cell is the same size both ways), turned into the building's own frame (the street grid's east
+  and south about the middle of OpenStreetMap's outline) and read as level roofs: every roof, ledge and court floor
+  with its height and its extent, to about half a metre in plan and a few decimetres in height. The Loop's
+  sidewalks are at 180.85 m there (the median of the ground model over each patch), and heights are given over
+  that. What the lidar cannot give: anything under an overhang, the faces themselves (windows, materials), and what
+  has changed since 1950 (roof plant; the masts on the Bankers Building and One North LaSalle are today's and are
+  not drawn).
+- **What the old records had wrong** (each was marked estimated, confidence 1 to 3). The One LaSalle Street
+  Building and the American National Bank Building were drawn turned a quarter round, their long sides on Madison
+  and Washington Streets (55 by 31 m and 55 by 27 m): both have their long fronts on LaSalle Street (31.3 by 53.5 m;
+  34.9 by 55.6 m), and the old boxes reached over their neighbours' lots. The Bankers Building was drawn 52 by 40 m
+  with a court open north to Adams Street and its west third on the Rookery's lot: it is 37.9 m on Adams Street by
+  54.7 m on Clark Street, an H whose deep court opens east to Clark Street. The Field Building was drawn 50.5 m deep
+  with a tower 55 by 32 m and four corner towers 24 by 18 m: it is 57.2 m deep, its tower 67.7 m long and 18 to
+  22 m deep, its two wings on Adams Street 34.5 by 20.9 m.
+
+- **The Field Building** (Graham, Anderson, Probst & White, Alfred Shaw designer; built for the estate of Marshall
+  Field in three units: the LaSalle Street part 1932, the Clark Street part 1933, the tower 1934), 135 S. LaSalle
+  Street: the north side of Adams Street from LaSalle to Clark Street, 290 m north of the 'L' on Van Buren Street and
+  190 m east of the 'L' on Wells Street. Sources: the Commission on Chicago Landmarks' preliminary summary (1990, with
+  Bob Thall's photographs; archive.org, CityOfChicagoLandmarkDesignationReports, FieldBuilding); the National
+  Register's nomination of the West Loop-LaSalle Street Historic District (2013; NPGallery, reference 12001238), its
+  account of the building and its photographs 8, 36 and 37 of 2012; Chicagology (skyscrapers018: the Chicago
+  Tribune of 26 March 1931, 9 April 1932 and 3 January 1959, the architects' drawings, a photograph from the
+  south-south-west of 1934, the land use survey's map of 1942); Wikipedia; Curt Teich's postcard no. 150 (the
+  Newberry Library, on Wikimedia Commons) and photographs of 2006 to 2018 (Commons); the lidar surface; OpenStreetMap's
+  outline (way 64888258, 97.7 by 57.2 m) and its building parts.
+  - "The Field Building occupies half of a city block ... composed of multiple tower-like masses rising from a
+    rectangular, four-story base. The central tower is deeply set back from the street facades and rises to a height
+    of 42 stories, while massive towers at each corner of the building extend from the base to a height of 23
+    stories. The streamlined facades are composed of limestone, with black granite at the first floor ... nearly
+    identical facades on both LaSalle and Clark Streets. Each features a monumental entrance ... a five-story
+    opening with a sleek, black granite surround and slender, white marble piers ... continuous piers with recessed
+    windows and dark spandrels ... aluminum trim, and spandrels near the base of the building are also accented
+    with fluted aluminum panels" (the nomination). "A forty-three-story, oblong, slab-like central tower flanked by
+    the simple cubic forms of four twenty-two-story wings"; Condit: "a dense array of uniform vertical limestone
+    bands topped by a horizontal spandrel that simply marks the outer face of the parapet at the roof" (the
+    Commission). "The floor numbers go to 44, but since there is no 13th, the building actually is 43 stories high,
+    up 535 feet from the sidewalk level" (the Tribune, 1959).
+  - *The plan* (the lidar; the frame's middle is the tower's own axis, 0.95 m east of the outline's middle): the
+    base of four storeys over the whole lot, its roof at 18.1 m; the tower in the middle, 67.7 m long east and west,
+    its middle part 42.9 m long and 22.3 m deep, an end part 12.4 m long and 18.1 m deep at either end; four wings on
+    the lot's corners, the two on Adams Street 34.5 by 20.9 m with a court 28.7 m wide between them over the base,
+    open to Adams Street, the two on the alley 16 by 20.5 m; on LaSalle Street and on Clark Street a court 15.8 m
+    wide and 15 m deep over the base between a north and a south wing, the tower's end at its back, its front the
+    entrance; a north range between the two north wings, its face 4.3 m behind the alley's lot line, joined to the
+    tower, with two shafts 6 by 2.6 m against the tower's north face.
+  - *Heights over the sidewalk* (the lidar): the wings' walls 82.0 m (their roofs' ledges, 3.4 m wide; parapets
+    about 82.9), their set-back tops 91.8; the north range 97.6, its parapet 99.1; the two shafts 152.5; the tower's
+    ends stepped in 2 m at 151.8, its end parts' roofs 159.7 and parapets 160.9; its middle part's roof 161.0 and
+    its parapet 164.0 m (538 ft: the Tribune's 535 ft "from the sidewalk level" is this parapet, within a metre), two
+    penthouses on the roof at 163.4 and 164.1, under the parapet's line.
+  - *Drawn:* the wings and the tower as piers of limestone running up unbroken with a strip of windows and dark
+    spandrels set back half a metre between each two, ending under a plain band and the parapet; the bays as
+    counted on the photograph of 1934 and the photographs of 2012: on the tower's long faces fourteen in the middle
+    part and three in each end part, five on its ends; eleven on a south wing's Adams Street front and six on its
+    LaSalle or Clark Street front; the 2nd to 4th floors with spandrels of aluminium; the ground storey of polished
+    black granite with shop windows; the wings' set-back tops as plain blocks with a row of square windows (the
+    photograph of 1934: one to a bay); the tower's ends above their ledges set back with a row of small square
+    windows (the photograph of 2012); the two entrances, each a wall of black granite across its court and in it five
+    fluted piers of white marble under a lintel cut with a zigzag, four revolving doors under their numbers and a
+    screen of glass and dark fluted metal over them, the lobby lit behind, a flagpole leaning out either side; the
+    base's front on Adams Street between the wings; the alley's side plain, with freight doors; two slender poles on
+    the tower's roof (the postcard).
+  - *After dark:* the offices' windows one by one (about a fifth of them), the shops and the two lobbies at dusk. No
+    floodlighting of the building was found, and none is drawn.
+  - ESTIMATED: the storeys (the ground storey 5.6 m, the 2nd to 4th floors 4.17 m each to the base's roof, then
+    3.55 m: the wings' 18 storeys between 18.1 and 82.0 m; the tower's 43rd floor's ceiling at 156.55 m, the plain band
+    over it to the parapet); the piers' and the windows' sizes (a strip 42 percent of a bay); the bays on the courts'
+    sides, on the north wings and on the north range (by a module of about 3 m; none of these faces was found in a
+    photograph); the entrance's sizes (the marble frame 10.6 m wide and 16.3 m high, from the photographs of 2006);
+    the poles' heights. ASSUMED: the limestone's shade after sixteen years of the Loop's smoke (lighter than the
+    towers of the 1920s beside it); the spandrels' dark gray; the shops' fronts; the freight doors on the alley; the
+    two shafts' facing; the flagpoles at the entrances (photographs of 2006 to 2013) and the poles on the roof (a
+    postcard of the 1930s or 1940s) standing in 1950. Zenith's FM station W51C, later WEFM, broadcast from the top
+    floor from 1940 (Wikipedia): its aerial's form was not found, and the roof's western pole stands for it.
+  - NOT DONE: the chamfered corners the Commission's caption speaks of (the corners are drawn square); the lobby's
+    arcade; the bronze and aluminium ornament of the shop fronts; the square windows of the wings' tops as later
+    photographs show them (fewer, with louvres).
+  - Triangles close to and far off: 19,106 and 1,882.
