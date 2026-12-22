@@ -239,25 +239,28 @@ def in_area(pts, kinds=(0, 1)):
     return out
 
 # ---- roads ----
-# A long road bridge is often mapped as several ways end to end. Each bridge piece is drawn level
-# between the ground at its two ends, so a piece that ends in mid-air over a valley (the bare-earth
-# elevation data has the valley floor there) would fall into it: such pieces are joined into one
-# bridge, abutment to abutment.
-_bw = [w for w in ways.values() if w['tags'].get('highway') in ROADS and w['tags'].get('bridge') not in (None, 'no') and len(w['xz']) >= 2 and w['tags'].get('name') not in NOT_IN_1950]
-_bridge_pts = {}; _absorbed = set()
-if _bw:
-    _ends = np.array([q for w in _bw for q in (w['xz'][0], w['xz'][-1])])
-    _par = list(range(len(_bw)))
+def _dense(q, step=4.0):
+    out = [q[0]]
+    for a_, b_ in zip(q[:-1], q[1:]):
+        n_ = max(1, int(np.linalg.norm(b_ - a_) / step))
+        for k_ in range(1, n_ + 1): out.append(a_ + (b_ - a_) * k_ / n_)
+    return np.array(out)
+def _join_bridges(bw):
+    """bridge ways that meet end to end, joined: ({id(way): the points of the whole bridge it is drawn as}, the ids of the ways drawn with another)"""
+    pts_of = {}; absorbed = set()
+    if not bw: return pts_of, absorbed
+    _ends = np.array([q for w in bw for q in (w['xz'][0], w['xz'][-1])])
+    _par = list(range(len(bw)))
     def _find(i):
         while _par[i] != i: _par[i] = _par[_par[i]]; i = _par[i]
         return i
     for a_, b_ in cKDTree(_ends).query_pairs(1.5):
-        if a_ // 2 != b_ // 2 and ROADS[_bw[a_ // 2]['tags']['highway']][0] == ROADS[_bw[b_ // 2]['tags']['highway']][0]: _par[_find(a_ // 2)] = _find(b_ // 2)
+        if a_ // 2 != b_ // 2 and ROADS[bw[a_ // 2]['tags']['highway']][0] == ROADS[bw[b_ // 2]['tags']['highway']][0]: _par[_find(a_ // 2)] = _find(b_ // 2)
     _groups = {}
-    for i in range(len(_bw)): _groups.setdefault(_find(i), []).append(i)
+    for i in range(len(bw)): _groups.setdefault(_find(i), []).append(i)
     for g_ in _groups.values():
         if len(g_) < 2: continue
-        pool = {i: _bw[i]['xz'] for i in g_}; grew = True
+        pool = {i: bw[i]['xz'] for i in g_}; grew = True
         while grew:
             grew = False
             for a_ in list(pool):
@@ -270,9 +273,320 @@ if _bw:
                     elif np.linalg.norm(pa[0] - pb[-1]) < 1.5: pool[a_] = np.vstack([pb, pa[1:]])
                     elif np.linalg.norm(pa[0] - pb[0]) < 1.5: pool[a_] = np.vstack([pb[::-1], pa[1:]])
                     else: continue
-                    del pool[b_]; _absorbed.add(id(_bw[b_])); grew = True
-        for i, q in pool.items(): _bridge_pts[id(_bw[i])] = q
+                    del pool[b_]; absorbed.add(id(bw[b_])); grew = True
+        for i, q in pool.items(): pts_of[id(bw[i])] = q
+    return pts_of, absorbed
+# ---- road bridges over water: each deck as the street on its banks ----
+# (docs/DATA.md, "Road bridges over water: two carriageways cross as two decks")
+# Today's map draws a bridge way by way, and the way it draws one does not always agree with the street on either bank: the
+# LaSalle Street bridge is one two-way way between forks, with the street two one-way carriageways on both banks, and was
+# drawn as a single 13 m deck with the carriageways pinched onto it; the Kinzie Street bridge is the other way about. Put
+# right here, before the roads are made, for the bridges over water (a river, a canal, or a water body of 1,500 m2 or more)
+# that are not our own line's:
+#  1. A main street closed for rebuilding today (highway=construction with construction=primary, trunk, secondary or
+#     tertiary: the Lake Street, Chicago Avenue and Cortland Street bridges, Halsted Street at Chicago Avenue) is a street
+#     of its class: it was there in 1950, and without it the street stopped at both banks. ASSUMED: as today's map draws
+#     what is being built, but where that is a structure over land (the viaducts on which Halsted Street and Chicago
+#     Avenue meet: two decks crossing on one structure, which the scene's bridges, each level between its own two ends,
+#     cannot be) the street is laid on the ground. (A residential street under construction is a new one and stays out.)
+#  2. A bridge that was not there (BRIDGES_NOT_IN_1950) is left out, its approach viaducts with it.
+#  3. A deck under another (the lower level of the Michigan Avenue bridge: layer 1 beneath layer 2) is left out: the scene
+#     has one level, and the two were drawn in one plane, each with its parapets through the other's roadway.
+#  4. A two-way bridge whose street forks into two one-way carriageways within 60 m of both its ends crosses as two decks,
+#     each a carriageway wide, straight from where the carriageways run parallel on one bank to where they do on the other.
+#  5. Two one-way decks side by side whose legs join into one two-way street within 45 m of both ends cross as one deck of
+#     the street's own width, on the line midway between them.
+#  6. (further on, when the bridge pieces have been joined) Two one-way decks that would overlap, the street two
+#     carriageways on its banks as well (18th Street: 4.8 m apart, each drawn 7.8 m wide), are drawn as one deck as wide
+#     as the pair: each had its parapets standing in the other's roadway.
+#  7. (further on still, where a street is carried on through a bridge of ours that has none) A deck over water is not
+#     the street carried on: Central Street's, Evanston, ran on over the land to the 'L''s bridge and through it.
+# 4 and 5 are for main streets only (primary, secondary): a lesser street's pieces off the bridge are what the street trees
+# are set along, by one stream of random numbers for the whole scene, and must stay as they are (none is in the data).
+# Whatever is changed here is noted (_road_was, _road_new), so that the things placed by chance further on (trees clear of
+# intersections, parking lots clear of roads) are decided as before and then cleared off the new roadways afterwards:
+# no tree and no parking lot anywhere else moves. (The lamps along the street pieces after the first changed one do, and
+# each piece's shade of grey: the simulator sets them from a piece's number in the list, as after any change to the roads.)
+_MAIN_ROADS = ('primary', 'trunk', 'secondary', 'tertiary')
+_BRIDGE_RULES = os.environ.get('BRIDGES_AS_MAPPED') != '1'      # (for checking, tools/check_road_bridges.py: BRIDGES_AS_MAPPED=1 leaves every bridge as today's map draws it, as before these rules)
+# (the bridges joined as today's map has them, before anything here is changed: what was drawn of a way that is left out)
+_bw0 = [w for w in ways.values() if w['tags'].get('highway') in ROADS and w['tags'].get('bridge') not in (None, 'no') and len(w['xz']) >= 2 and w['tags'].get('name') not in NOT_IN_1950]
+_bridge_pts0, _absorbed0 = _join_bridges(_bw0)
+BRIDGES_NOT_IN_1950 = {'North Columbus Drive': 1982}      # the Columbus Drive bridge and its approach viaducts
+_restored = {}          # id(way): way, the streets of rule 1 (the references are held, so no id is used twice)
+_bridge_gone = {}       # id(way): way, not drawn and without traffic
+_bridge_w = {}          # id(way): the width its deck is drawn (rule 6)
+_road_was = []          # (points, width, kind, flags, name): the pieces of the ways moved or left out here, as they were drawn before (noted where the roads are made)
+_road_new = {}          # id(way): way, every way restored, moved or made here
+_bridge_done = set()    # id(way): a deck already set by rule 4 or 5
+_bridge_notes = []
+def _is_bridge(w): return w['tags'].get('bridge') not in (None, 'no')
+def _one_way(w): return w['tags'].get('oneway') == 'yes'
+def _rk(q): return (round(float(q[0]), 1), round(float(q[1]), 1))
+def _unit(v):
+    l_ = float(np.linalg.norm(v)); return v / l_ if l_ > 1e-9 else np.array([1.0, 0.0])
+def _plen(p): return float(np.linalg.norm(np.diff(p, axis=0), axis=1).sum())
+def _drawn_width(w):
+    k_, wd_ = ROADS[w['tags']['highway']]
+    return wd_ * 0.6 if _one_way(w) and k_ <= 1 else wd_
+for w in (ways.values() if _BRIDGE_RULES else ()):                      # 1
+    t = w['tags']
+    if t.get('highway') == 'construction' and t.get('construction') in _MAIN_ROADS and len(w['xz']) >= 2:
+        w['tags'] = dict(t, highway=t['construction']); _restored[id(w)] = w; _road_new[id(w)] = w
+_rdw = [w for w in ways.values() if w['tags'].get('highway') in ROADS and not w['tags']['highway'].endswith('_link') and w['tags'].get('area') != 'yes'
+        and len(w['xz']) >= 2 and w['tags'].get('name') not in NOT_IN_1950]
+_at = {}                # each node of the streets: the ways there, and which of their points it is
+for w in _rdw:
+    for k_, q_ in enumerate(w['xz']): _at.setdefault(_rk(q_), []).append((w, k_))
+_bwb = [(r_.min(0), r_.max(0), r_) for r_ in (w['xz'][:-1] for w in ways.values() if w['tags'].get('natural') == 'water' and len(w['xz']) >= 4
+                                                and np.linalg.norm(w['xz'][0] - w['xz'][-1]) < 0.5) if poly_area_(r_) >= 1500]
+_bwl = [_dense(w['xz']) for w in ways.values() if w['tags'].get('waterway') in ('river', 'canal') and len(w['xz']) >= 2]
+_bwt = cKDTree(np.vstack(_bwl)) if _bwl else None
+def _over_water(p):
+    q = _dense(p, 2.0)
+    if _bwt is not None and (_bwt.query(q)[0] < 14.0).any(): return True
+    lo, hi = q.min(0), q.max(0)
+    return any(lo_[0] <= hi[0] and hi_[0] >= lo[0] and lo_[1] <= hi[1] and hi_[1] >= lo[1] and inside(r_, q).any() for lo_, hi_, r_ in _bwb)
+_n_ground = 0
+for w in _restored.values():                                            # (1: on the ground where it is not over water)
+    if _is_bridge(w) and not _over_water(w['xz']): w['tags'] = dict(w['tags'], bridge='no'); _n_ground += 1
+_no_ghost = set()
+def _leave_out(w, why):
+    """the way is not drawn and carries no traffic. (What of it was drawn before is noted where the roads are made, below:
+    it goes through the same tests there as it did.)"""
+    if id(w) in _bridge_gone: return
+    _bridge_gone[id(w)] = w
+    if id(w) in _road_new: _no_ghost.add(id(w)); _road_new.pop(id(w), None)      # (moved first: as it was is already noted)
+_ghosts = []; _ghost_of = {}
+def _as_it_was(w):
+    """the way as it is now goes through the roads' tests below as a way that is left out, so that what was drawn of it
+    before it is changed is noted"""
+    g_ = {'type': 'way', 'id': w['id'], 'tags': dict(w['tags']), 'geometry': [], 'xz': w['xz']}
+    _ghosts.append(g_); _ghost_of[id(g_)] = id(w); _bridge_gone[id(g_)] = g_
+def _move(w, pts):
+    """the way's points are changed"""
+    if id(w) not in _road_new: _as_it_was(w)
+    w['xz'] = np.asarray(pts, float); _road_new[id(w)] = w
+for w in (_rdw if _BRIDGE_RULES else ()):                               # 2
+    if _is_bridge(w) and w['tags'].get('name') in BRIDGES_NOT_IN_1950: _leave_out(w, 'later')
+_n_later = len(_bridge_gone)
+# the bridges over water, but for those over or under our own line (the Wells Street bridge under the 'L'; a street's bridge
+# over the track, which has rules of its own)
+_wbr = [w for w in (_rdw if _BRIDGE_RULES else ()) if _is_bridge(w) and id(w) not in _bridge_gone and _over_water(w['xz']) and locate(_dense(w['xz'], 4.0))[1].min() >= 30.0]
+def _layer(w):
+    try: return float(w['tags'].get('layer', 0))
+    except ValueError: return 0.0
+_n_lower = 0
+for w in _wbr:                                                          # 3
+    q = _dense(w['xz'], 3.0)
+    for v in _wbr:
+        if v is w or _layer(v) <= _layer(w) or id(v) in _bridge_gone: continue
+        if (cKDTree(_dense(v['xz'], 1.5)).query(q)[0] < 4.0).mean() > 0.8:
+            _leave_out(w, 'lower'); _n_lower += 1
+            _bridge_notes.append('%s: the deck under %s left out (layer %s under %s)' % (w['tags'].get('name'), v['tags'].get('name'), w['tags'].get('layer'), v['tags'].get('layer')))
+            break
+_wbr = [w for w in _wbr if id(w) not in _bridge_gone]
+def _others(node, but):
+    """the ways at a node other than those given: (way, its points running away from the node)"""
+    out = []
+    for w, k_ in _at.get(node, ()):
+        if any(w is b_ for b_ in but) or id(w) in _bridge_gone: continue
+        if k_ == 0: out.append((w, w['xz']))
+        elif k_ == len(w['xz']) - 1: out.append((w, w['xz'][::-1]))
+        else: out.append((w, None))                                    # it passes through the node
+    return out
+def _same_class(a, b): return ROADS[a['tags']['highway']][0] == ROADS[b['tags']['highway']][0]
+def _deck_chain(w, want):
+    """the bridge ways that carry w on end to end (those for which want() holds): the ways in order, and their points as one line"""
+    ws = [w]; pts = w['xz']
+    for end in (1, 0):
+        while True:
+            node = _rk(pts[-1] if end else pts[0]); d_ = _unit(pts[-1] - pts[-2]) if end else _unit(pts[0] - pts[1])
+            nx = [(v, p) for v, p in _others(node, ws) if p is not None and _is_bridge(v) and want(v) and _same_class(v, w) and _unit(p[1] - p[0]) @ d_ > 0.7]
+            if len(nx) != 1: break
+            v, p = nx[0]
+            if end: ws.append(v); pts = np.vstack([pts, p[1:]])
+            else: ws.insert(0, v); pts = np.vstack([p[::-1][:-1], pts])
+    return ws, pts
+def _straight(pts, tol=2.0):
+    u_ = _unit(pts[-1] - pts[0]); return float(np.abs((pts - pts[0]) @ np.array([-u_[1], u_[0]])).max()) <= tol
+def _reindex():
+    _at.clear()
+    for w in _rdw:
+        if id(w) in _bridge_gone: continue
+        for k_, q_ in enumerate(w['xz']): _at.setdefault(_rk(q_), []).append((w, k_))
+def _fork_out(w0, node, d_out, ws_done):
+    """from a two-way bridge's end outwards along the two-way street to where it forks into two one-way carriageways:
+    (the two-way ways passed, the fork's node, [(leg way, its points from the fork outwards)] x 2, the cross streets' ways
+    at the fork), or None"""
+    stubs = []; run = 0.0; cur = node; but = list(ws_done)
+    while run <= 60.0:
+        oth = _others(cur, but + stubs)
+        legs = [(v, p) for v, p in oth if p is not None and _one_way(v) and not _is_bridge(v) and _same_class(v, w0) and _unit(p[1] - p[0]) @ d_out > 0.5]
+        rest = [(v, p) for v, p in oth if not any(v is l_[0] for l_ in legs)]
+        # (a street crossing at the fork itself, as Upper Wacker Drive's north roadway does LaSalle Street's, is no hindrance)
+        if len(legs) == 2 and all(p is None or abs(_unit(p[1] - p[0]) @ d_out) < 0.5 for v, p in rest): return stubs, cur, legs, [v for v, p in rest]
+        on = [(v, p) for v, p in oth if p is not None and not _one_way(v) and not _is_bridge(v) and _same_class(v, w0) and _unit(p[1] - p[0]) @ d_out > 0.7]
+        if len(on) != 1 or len(oth) != 1: return None                  # a cross street, a street passing through, or the street's end
+        v, p = on[0]
+        if any(len(_others(_rk(q_), [v])) for q_ in p[1:-1]): return None      # another street meets it on the way
+        stubs.append(v); run += _plen(p); cur = _rk(p[-1]); d_out = _unit(p[-1] - p[-2])
+    return None
+def _leg_parallel(p, u_out):
+    """along a leg from the fork outwards: the first point from which it runs the bridge's way (within 10 degrees), no further
+    than 45 m out and no further than the first point where another street meets it; its index, or None"""
+    run = 0.0
+    for k_ in range(1, len(p)):
+        run += float(np.linalg.norm(p[k_] - p[k_ - 1]))
+        if run > 45.0: return None
+        if k_ == len(p) - 1 or _unit(p[k_ + 1] - p[k_]) @ u_out > 0.985 or len(_at.get(_rk(p[k_]), ())) > 1: return k_
+    return None
+def _meet(a0, a1, b0, b1):
+    """where the piece a0-a1 crosses the piece b0-b1 (strictly within the first, within the second or at its ends), or None"""
+    da, db = a1 - a0, b1 - b0; den = da[0] * db[1] - da[1] * db[0]
+    if abs(den) < 1e-9: return None
+    t_ = ((b0[0] - a0[0]) * db[1] - (b0[1] - a0[1]) * db[0]) / den; s_ = ((b0[0] - a0[0]) * da[1] - (b0[1] - a0[1]) * da[0]) / den
+    return a0 + da * t_ if 0.02 < t_ < 0.98 and -1e-6 <= s_ <= 1 + 1e-6 else None
+def _south_of_howard(pt): return float(locate(np.asarray(pt, float).reshape(1, 2))[0][0]) <= HOWARD + 300      # (beyond it the carriageways of a divided road are made one road, below)
+_junction_was = []      # where a street crossed at a fork that is no longer there: an intersection before, for the placing of trees
+_node_new = set()       # the nodes made here
+_n_two = _n_one = 0; _made = []
+for w in list(_wbr):                                                    # 4
+    if _one_way(w) or id(w) in _bridge_done or id(w) in _bridge_gone or ROADS[w['tags']['highway']][0] > 1 or not _south_of_howard(w['xz'][len(w['xz']) // 2]): continue
+    ws, bp = _deck_chain(w, lambda v: not _one_way(v))
+    if any(id(v) in _bridge_done for v in ws) or not _straight(bp): continue
+    u_ = _unit(bp[-1] - bp[0]); nrm = np.array([-u_[1], u_[0]])
+    f0 = _fork_out(w, _rk(bp[0]), -u_, ws); f1 = _fork_out(w, _rk(bp[-1]), u_, ws)
+    if f0 is None or f1 is None: continue
+    sides = []                                                          # per end: {side: (leg way, its points from the fork outwards, the index of the point it runs parallel from)}
+    for (stubs, node, legs, cross), uo in ((f0, -u_), (f1, u_)):
+        ks = [_leg_parallel(p, uo) for v, p in legs]
+        if None in ks: break
+        lat = [float((p[k_] - bp[0]) @ nrm) for (v, p), k_ in zip(legs, ks)]; o_ = (0, 1) if lat[0] < lat[1] else (1, 0)
+        sides.append({-1: (legs[o_[0]][0], legs[o_[0]][1], ks[o_[0]]), 1: (legs[o_[1]][0], legs[o_[1]][1], ks[o_[1]])})
+    if len(sides) != 2: continue
+    name = w['tags'].get('name') or 'a bridge'; ends = {}
+    for sd in (-1, 1):                                                  # where each carriageway's line crosses the lines of the bridge's two ends
+        P0, P1 = sides[0][sd][1][sides[0][sd][2]], sides[1][sd][1][sides[1][sd][2]]; span = (P1 - P0) @ u_
+        ends[sd] = (P0 + (P1 - P0) * (((bp[0] - P0) @ u_) / span), P0 + (P1 - P0) * (((bp[-1] - P0) @ u_) / span))
+    wd_ = ROADS[w['tags']['highway']][1] * 0.6
+    apart = ((ends[1][0] - ends[-1][0]) @ nrm, (ends[1][1] - ends[-1][1]) @ nrm)
+    if min(apart) < wd_ - 0.5:                                          # the carriageways closer than they are wide: two decks would overlap
+        _bridge_notes.append('%s: the street forks at both ends of its bridge, but into carriageways less than %.1f m apart: left as one deck' % (name, wd_)); continue
+    was_w = _drawn_width(ws[0]); was_l = _plen(bp); nx_ = 0
+    for e_, (stubs, node, legs, cross) in enumerate((f0, f1)):          # an intersection at the fork itself, before
+        if any(v['tags'].get('name') != w['tags'].get('name') for v in cross): _junction_was.append(np.array(node))
+    for sd in (-1, 1):
+        tags = dict(w['tags'], oneway='yes')
+        if sd == -1:
+            deck = ws[0]; _move(deck, list(ends[sd])); deck['tags'] = tags
+            for v in ws[1:]: _leave_out(v, 'joined')
+        else:
+            deck = {'type': 'way', 'id': -int(w['id']), 'tags': tags, 'geometry': [], 'xz': np.array(ends[sd])}
+            ways[deck['id']] = deck; _rdw.append(deck); _road_new[id(deck)] = deck; _made.append(deck)
+        _bridge_done.add(id(deck))
+        for e_, (stubs, node, legs, cross) in enumerate((f0, f1)):
+            v, p, k_ = sides[e_][sd]; E = ends[sd][e_]; P = p[k_]; mids = []
+            # where this carriageway now crosses a street that met the fork: a point of both, so that they still intersect
+            for c in cross:
+                kc = next((i_ for i_, q_ in enumerate(c['xz']) if _rk(q_) == node), None)
+                if kc is None: continue
+                for i0, i1 in ((kc - 1, kc), (kc, kc + 1)):
+                    if i0 < 0 or i1 >= len(c['xz']): continue
+                    X = _meet(E, P, c['xz'][i0], c['xz'][i1])
+                    if X is None: continue
+                    X = np.round(X, 2); near_ = min((c['xz'][i0], c['xz'][i1]), key=lambda q_: float(np.linalg.norm(X - q_)))
+                    if np.linalg.norm(X - near_) > 0.3: _move(c, np.vstack([c['xz'][:i1], [X], c['xz'][i1:]]))
+                    else: X = near_.copy()
+                    mids.append(X); _node_new.add(_rk(X)); nx_ += 1
+                    break
+            mids.sort(key=lambda X: float((X - E) @ (P - E)))
+            out_ = np.vstack([[E]] + [[X] for X in mids] + [p[k_:]])    # from the deck's end outwards: straight to where the leg ran parallel, and on as it was
+            _move(v, out_ if _rk(v['xz'][0]) == _rk(p[0]) else out_[::-1])
+            _node_new.add(_rk(E))
+    for stubs, node, legs, cross in (f0, f1):
+        for v in stubs: _leave_out(v, 'stub')
+    _reindex(); _n_two += 1
+    _bridge_notes.append('%s: one two-way bridge way of %.0f m, drawn %.1f m wide, its street two one-way carriageways from %.0f m and %.0f m beyond its ends: two decks %.1f m wide, %.1f m and %.1f m apart at the banks%s' % (
+        name, was_l, was_w, sum(_plen(v['xz']) for v in f0[0]), sum(_plen(v['xz']) for v in f1[0]), wd_, apart[0], apart[1], ('; %d crossings with the streets that met the forks' % nx_) if nx_ else ''))
+_wbr = [w for w in _wbr if id(w) not in _bridge_gone] + _made
+def _leg_in(w0, node, d_out, but):
+    """from a one-way deck's end outwards along one-way ways to the node where the two-way street begins: (legs passed, node), or None"""
+    legs = []; run = 0.0; cur = node
+    while run <= 45.0:
+        oth = _others(cur, list(but) + legs)
+        two = [(v, p) for v, p in oth if p is not None and not _one_way(v) and not _is_bridge(v) and _same_class(v, w0) and _unit(p[1] - p[0]) @ d_out > 0.7]
+        if len(two) == 1: return legs, cur, two[0]
+        on = [(v, p) for v, p in oth if p is not None and _one_way(v) and not _is_bridge(v) and _same_class(v, w0) and _unit(p[1] - p[0]) @ d_out > 0.5]
+        if len(on) != 1 or len(oth) != 1: return None                  # a street meets the deck's end or the leg
+        v, p = on[0]
+        if any(len(_others(_rk(q_), [v])) for q_ in p[1:-1]): return None
+        legs.append(v); run += _plen(p); cur = _rk(p[-1]); d_out = _unit(p[-1] - p[-2])
+    return None
+_seen = set()
+for w in list(_wbr):                                                    # 5
+    if not _one_way(w) or id(w) in _seen or id(w) in _bridge_done or id(w) in _bridge_gone or ROADS[w['tags']['highway']][0] > 1 or not _south_of_howard(w['xz'][len(w['xz']) // 2]): continue
+    ws, bp = _deck_chain(w, _one_way)
+    if not _straight(bp): continue
+    u_ = _unit(bp[-1] - bp[0]); nrm = np.array([-u_[1], u_[0]]); mid = (bp[0] + bp[-1]) / 2
+    pair = None
+    for v in _wbr:
+        if not _one_way(v) or any(v is x for x in ws) or id(v) in _seen or id(v) in _bridge_done or id(v) in _bridge_gone or not _same_class(v, w): continue
+        vs, vp = _deck_chain(v, _one_way); vm = (vp[0] + vp[-1]) / 2
+        if abs(_unit(vp[-1] - vp[0]) @ u_) > 0.95 and abs((vm - mid) @ nrm) < 14.0 and abs((vm - mid) @ u_) < 0.4 * _plen(bp) and _straight(vp): pair = (vs, vp); break
+    if pair is None: continue
+    vs, vp = pair
+    if (vp[-1] - vp[0]) @ u_ < 0: vp = vp[::-1]                         # both from the same bank to the same bank
+    ends = []
+    for e_, uo in ((0, -u_), (-1, u_)):
+        a = _leg_in(w, _rk(bp[e_]), uo, ws + vs); b = _leg_in(w, _rk(vp[e_]), uo, ws + vs)
+        if a is None or b is None or a[1] != b[1] or a[2][0] is not b[2][0]: ends = None; break
+        ends.append((a, b))
+    if ends is None: continue
+    for x in ws + vs: _seen.add(id(x))
+    M0, M1 = (bp[0] + vp[0]) / 2, (bp[-1] + vp[-1]) / 2
+    name = w['tags'].get('name') or 'a bridge'; sep = abs((vp[0] - bp[0]) @ nrm); was = _drawn_width(w)
+    for (a, b), M in zip(ends, (M0, M1)):
+        st, sp = a[2]                                                    # the two-way street beyond the fork: carried on straight to the deck's end
+        for v in a[0] + b[0]: _leave_out(v, 'leg')
+        _move(st, np.vstack([[M], sp]) if _rk(st['xz'][0]) == _rk(sp[0]) else np.vstack([sp[::-1], [M]]))
+    for v in ws[1:] + vs: _leave_out(v, 'deck')
+    _move(ws[0], [M0, M1]); ws[0]['tags'] = dict(ws[0]['tags'], oneway='no'); _bridge_done.add(id(ws[0]))
+    _node_new.add(_rk(M0)); _node_new.add(_rk(M1)); _reindex(); _n_one += 1
+    _bridge_notes.append('%s: two one-way decks %.1f m apart (each drawn %.1f m wide) between a two-way street on both banks: one deck %.1f m wide, %.0f m' % (name, sep, was, _drawn_width(ws[0]), _plen(ws[0]['xz'])))
+print('road bridges over water: %d ways under rebuilding today taken as streets (%d of them viaducts over land, laid on the ground), %d ways of later bridges and %d lower decks left out, %d bridges made two decks and %d one deck' % (
+    len(_restored), _n_ground, _n_later, _n_lower, _n_two, _n_one))
+for n_ in _bridge_notes: print('  ' + n_)
+# A long road bridge is often mapped as several ways end to end. Each bridge piece is drawn level
+# between the ground at its two ends, so a piece that ends in mid-air over a valley (the bare-earth
+# elevation data has the valley floor there) would fall into it: such pieces are joined into one
+# bridge, abutment to abutment.
+_bw = [w for w in ways.values() if w['tags'].get('highway') in ROADS and w['tags'].get('bridge') not in (None, 'no') and len(w['xz']) >= 2 and w['tags'].get('name') not in NOT_IN_1950
+       and id(w) not in _bridge_gone]
+_bridge_pts, _absorbed = _join_bridges(_bw)
+if _bw:
     print('road bridges: %d ways, %d joined into longer bridges' % (len(_bw), len(_absorbed)))
+# (road bridges over water, 6) two one-way decks of one street that would overlap: one deck as wide as the pair, on the line
+# midway between them. Each way stays a way for its traffic; only what is drawn is one.
+_n_wide = 0; _used = set()
+_wu = [(w, q) for w, q in ((w, _bridge_pts.get(id(w), w['xz'])) for w in (_bw if _BRIDGE_RULES else ()) if id(w) not in _absorbed and _one_way(w) and id(w) not in _bridge_done and not w['tags']['highway'].endswith('_link'))
+       if _plen(q) > 5.0 and _over_water(q) and locate(_dense(q, 4.0))[1].min() >= 30.0 and _south_of_howard(q[len(q) // 2])]
+for i_, (w, q) in enumerate(_wu):
+    if id(w) in _used: continue
+    wd_ = _drawn_width(w); dq = _dense(q, 2.0)
+    for v, r in _wu[i_ + 1:]:
+        if id(v) in _used or not _same_class(v, w): continue
+        dr = _dense(r, 2.0); rt_ = cKDTree(dr); d_ = rt_.query(dq)[0]
+        if (d_ < wd_ - 0.5).mean() < 0.8 or (cKDTree(dq).query(dr)[0] < wd_ - 0.5).mean() < 0.8: continue      # not side by side, closer than they are wide, most of the way
+        sep = float(np.median(d_)); mid = q + (dr[rt_.query(q)[1]] - q) / 2
+        e0, e1 = (r[0], r[-1]) if np.linalg.norm(r[0] - q[0]) < np.linalg.norm(r[-1] - q[0]) else (r[-1], r[0])
+        mid[0] = (q[0] + e0) / 2; mid[-1] = (q[-1] + e1) / 2
+        if id(w) not in _road_new: _as_it_was(w)
+        if id(v) not in _road_new: _as_it_was(v)
+        _bridge_pts[id(w)] = mid; _bridge_w[id(w)] = sep + wd_; _absorbed.add(id(v)); _road_new[id(w)] = w; _used.add(id(w)); _used.add(id(v)); _n_wide += 1
+        print('  %s: two one-way decks %.1f m apart, each drawn %.1f m wide, its street two carriageways on the banks as well: one deck %.1f m wide, %.0f m' % (w['tags'].get('name') or 'a bridge', sep, wd_, sep + wd_, _plen(mid)))
+        break
+print('road bridges over water: %d pairs of overlapping decks drawn as one' % _n_wide)
 # Divided roads and slip roads are of later years: about 1950 the highways out of the city were
 # two-lane roads. North of Howard Street, each pair of one-way carriageways of a main road (the same
 # name or number, running opposite ways within 45 m of each other) becomes one two-way road on
@@ -281,12 +595,6 @@ _DUAL = {}
 _cands = [w for w in ways.values() if w['tags'].get('highway') in ('primary', 'trunk', 'secondary', 'tertiary') and w['tags'].get('oneway') == 'yes'
           and (w['tags'].get('name') or w['tags'].get('ref')) and len(w['xz']) >= 2]
 _cands = [w for w in _cands if float(locate(w['xz'][len(w['xz']) // 2:len(w['xz']) // 2 + 1])[0][0]) > HOWARD + 300]
-def _dense(q, step=4.0):
-    out = [q[0]]
-    for a_, b_ in zip(q[:-1], q[1:]):
-        n_ = max(1, int(np.linalg.norm(b_ - a_) / step))
-        for k_ in range(1, n_ + 1): out.append(a_ + (b_ - a_) * k_ / n_)
-    return np.array(out)
 _byname = {}
 for w in _cands: _byname.setdefault(w['tags'].get('name') or w['tags'].get('ref'), []).append(w)
 _dual_drop = set(); _dual_mid = {}
@@ -336,12 +644,15 @@ def split_at_runs(p):
     return [q for q in out if len(q) >= 2 and np.linalg.norm(q[-1] - q[0]) > 0.5]
 roads = []          # (section, kind, flags, width, points)
 road_ways = []; on_roadbed = 0; with_track = 0
+_new_pieces = {}        # id(points): points, the road pieces of the ways restored, moved or made for the bridges over water
 _whole = {}; _way_pts = {}       # each road piece's whole way, and each way's points and name: the pruning below judges a road by its whole length
-for w in ways.values():
+for w in list(ways.values()) + _ghosts:
     t = w['tags']; hw = t.get('highway')
     if hw not in ROADS or t.get('area') == 'yes': continue
     if hw.endswith('_link'): continue                                    # slip roads: later
     if id(w) in _dual_drop: continue                                     # the other carriageway of a divided road
+    ghost = id(w) in _bridge_gone                                        # (road bridges over water, above: left out, but what was drawn of it before is noted)
+    if ghost and id(w) in _no_ghost: continue
     if t.get('name') in NOT_IN_1950: continue
     if t.get('junction') in ('roundabout', 'circular'): continue      # modern: the one beside the line is at the foot of the Sixth Street Viaduct of 2002 (the 1908 viaduct crossed the valley straight)
     if np.all(np.hypot(*(w['xz'] - VIADUCT_2002).T) < 75): continue    # and the curves of the junction about that roundabout
@@ -357,9 +668,11 @@ for w in ways.values():
     kind, width = ROADS[hw]
     if t.get('oneway') == 'yes' and kind <= 1: width *= 0.6          # one carriageway of a divided road
     flags = 1 if t.get('bridge') not in (None, 'no') else 2 if t.get('tunnel') not in (None, 'no') else 0
-    road_ways.append((w, kind, width))
-    if id(w) in _absorbed: continue                                    # part of a longer bridge, drawn with it
-    pts = _bridge_pts.get(id(w), w['xz'])
+    if not ghost: road_ways.append((w, kind, width))
+    _wk = _ghost_of.get(id(w), id(w))                                  # (a way as it was before it was moved stands for the way itself)
+    if _wk in (_absorbed0 if ghost else _absorbed): continue           # part of a longer bridge, drawn with it
+    if not ghost: width = _bridge_w.get(id(w), width)                  # (a deck drawn for the pair of them)
+    pts = (_bridge_pts0 if ghost else _bridge_pts).get(_wk, w['xz'])
     if flags == 1: pieces = [pts]                                      # a bridge stays in one piece
     else:
         pieces = []; cur = [pts[0]]; run = 0
@@ -372,6 +685,7 @@ for w in ways.values():
         ps, pd = locate(p.mean(0))
         if pd[0] > ROAD_REACH + 100 and not in_strip(p).any(): continue
         if on_shore50(p.mean(0))[0]: continue                                  # on the lake or the beach of 1950
+        if ghost: _road_was.append((p, width, kind, flags, t.get('name'))); continue
         # A road lying along our track (not across it) north of Howard and short of the Milwaukee
         # streets was laid on the roadbed after the line closed (30th Avenue, Kenosha): left out.
         # (and beyond a line's 'L', on the North Shore's own right of way north of Linden: Poplar Drive, Wilmette)
@@ -401,7 +715,8 @@ for w in ways.values():
             _u = (p[-1] - p[0]) / max(np.linalg.norm(p[-1] - p[0]), 1e-6)
             if abs(float(_u @ tan_[min(int(ps[0] / STEP), len(tan_) - 1)])) > 0.8: fl_ |= 4; with_track += 1
         roads.append((sec_of(ps[0]), kind, fl_, width, p)); _whole[id(p)] = id(w)
-    _way_pts[id(w)] = (pts, w['tags'].get('name', ''))
+        if id(w) in _road_new: _new_pieces[id(p)] = p                  # (road bridges over water: a piece that was not drawn so before)
+    if not ghost: _way_pts[id(w)] = (pts, w['tags'].get('name', ''))
 # the drives and walks of a cemetery or a park: narrow gravel, no kerbs, lamps or traffic
 _pw = [w for w in ways.values() if w['tags'].get('highway') in ('service', 'footway', 'path', 'track') and len(w['xz']) >= 2]
 _pin = in_area(np.array([w['xz'].mean(0) for w in _pw])) if _pw else []          # all at once: one way at a time is very slow
@@ -1335,18 +1650,30 @@ if _btree is not None:
     for bi_ in np.nonzero(~_has)[0]:
         m_ = _bmid[bi_]
         if _in_water(m_): continue
-        best_ = None
+        best_ = None; deck_ = None
         for ri_, r in enumerate(roads):
             p_ = np.asarray(r[4], float)
             if r[1] > 3 or len(p_) < 2: continue
             for e_, o_ in ((0, 1), (len(p_) - 1, len(p_) - 2)):
                 v_ = m_ - p_[e_]; dist_ = float(np.linalg.norm(v_)); h_ = p_[e_] - p_[o_]; hl_ = float(np.linalg.norm(h_))
                 if not (8.0 < dist_ < 110.0) or hl_ < 1e-6: continue
-                if float(v_ @ h_) / (dist_ * hl_) > 0.94 and (best_ is None or dist_ < best_[0]): best_ = (dist_, ri_, e_)
+                if float(v_ @ h_) / (dist_ * hl_) > 0.94:
+                    # (road bridges over water) Not a bridge's deck over water: carried on, the deck ran on over the land, level
+                    # between its new ends and with its parapets, beside the street it belongs to (Central Street, Evanston:
+                    # the deck over the North Shore Channel ran 140 m on to the 'L''s bridge and through it, 13 m north of the
+                    # street, which passes under that bridge itself). Where it would have been the one, that is noted.
+                    if _BRIDGE_RULES and r[2] & 1 and _wet(_dense(p_)).any():
+                        if deck_ is None or dist_ < deck_[0]: deck_ = (dist_, ri_, e_)
+                    elif best_ is None or dist_ < best_[0]: best_ = (dist_, ri_, e_)
+        if deck_ is not None and (best_ is None or deck_[0] < best_[0]):
+            _, ri_, e_ = deck_; r = roads[ri_]; p_ = np.asarray(r[4], float); u_ = (m_ - p_[e_]) / np.linalg.norm(m_ - p_[e_])
+            _road_was.append((np.array([p_[e_], m_, m_ + u_ * 45.0]), r[3], r[1], r[2], None))
+            print('  a bridge deck over water not carried on through a bridge of ours: at %.1f, %.1f' % (p_[e_][0], p_[e_][1]))
         if best_ is None: continue
         _, ri_, e_ = best_; r = roads[ri_]; p_ = np.asarray(r[4], float); u_ = (m_ - p_[e_]) / np.linalg.norm(m_ - p_[e_])
         ext_ = np.array([m_, m_ + u_ * 45.0])
         roads[ri_] = (r[0], r[1], r[2], r[3], np.vstack([ext_[::-1], p_]) if e_ == 0 else np.vstack([p_, ext_])); _nthru += 1
+        if deck_ is not None and deck_[0] < best_[0]: _new_pieces[id(roads[ri_][4])] = roads[ri_][4]      # (carried on in the deck's place: a roadway that was not there before)
     print('bridges of ours with no street under them: %d; a street carried on through: %d' % (int((~_has).sum()), _nthru))
 print('side streets left out as later than 1950: %d of %d pieces' % (_n0 - len(roads), _n0))
 
@@ -1431,6 +1758,11 @@ def built_up(pts, reach): return bcen.dist(pts) < reach
 # ASSUMED rules, after period practice; none on our track, on bridges or at a grade crossing.
 _bc_tree = cKDTree(np.array([b[7].mean(0) for b in blds if b[1] != GARAGE]))
 _rp_all = cKDTree(np.vstack([np.vstack([a_ + (b_ - a_) * t_ for a_, b_ in zip(r[4][:-1], r[4][1:]) for t_ in (0, 0.5)] + [r[4][-1]]) for r in roads if r[1] <= 3]))
+# (road bridges over water) the streets as they were before the bridges' ways were restored or moved: an intersection that
+# is one only because of those is still made, but the trees are chosen as if it were not (and cleared from it afterwards)
+_rp_old = cKDTree(np.vstack([np.vstack([a_ + (b_ - a_) * t_ for a_, b_ in zip(q_[:-1], q_[1:]) for t_ in (0, 0.5)] + [q_[-1]])
+                             for q_ in [r[4] for r in roads if r[1] <= 3 and id(r[4]) not in _new_pieces] + [q_ for q_, _, k_, *_ in _road_was if k_ <= 3]]))
+_j_new = set()
 _nodes = {}
 for wi, (w, kind, width) in enumerate(road_ways):
     if w['tags'].get('bridge') not in (None, 'no') or w['tags'].get('tunnel') not in (None, 'no'): continue
@@ -1438,7 +1770,8 @@ for wi, (w, kind, width) in enumerate(road_ways):
     for k_, q_ in enumerate(xz):
         a_ = xz[max(k_ - 1, 0)]; b_ = xz[min(k_ + 1, len(xz) - 1)]; d_ = b_ - a_; l_ = np.linalg.norm(d_)
         if l_ < 0.5: continue
-        _nodes.setdefault((round(q_[0], 1), round(q_[1], 1)), []).append((wi, kind, width, w['tags'].get('name') or ('#%d' % wi), d_ / l_))
+        _nodes.setdefault((round(q_[0], 1), round(q_[1], 1)), []).append((wi, kind, width, w['tags'].get('name') or ('#%d' % wi), d_ / l_,
+                                                                         id(w) in _restored or _rk(q_) in _node_new))
 junctions = []          # (sec, x, z, ax, az, bx, bz, aw, bw, ctrl, stopA, stopB)
 _jdump = []            # for tuning the signal rule: s, the two streets' classes, buildings within 100 m, names
 for (x_, z_), mem in _nodes.items():
@@ -1450,6 +1783,9 @@ for (x_, z_), mem in _nodes.items():
     mem = sorted(mem, key=lambda m_: m_[1]); A = mem[0]
     B = max((m_ for m_ in mem if m_[3] != A[3]), key=lambda m_: abs(m_[4][0] * A[4][1] - m_[4][1] * A[4][0]))
     if abs(B[4][0] * A[4][1] - B[4][1] * A[4][0]) < 0.5: continue               # meeting at a shallow angle: a fork, not a crossing
+    _mo = sorted((m_ for m_ in mem if not m_[5]), key=lambda m_: m_[1])
+    if not (len({m_[3] for m_ in _mo}) >= 2 and _rp_old.query(c_)[0] <= 4
+            and max(abs(m_[4][0] * _mo[0][4][1] - m_[4][1] * _mo[0][4][0]) for m_ in _mo if m_[3] != _mo[0][3]) >= 0.5): _j_new.add((float(x_), float(z_)))
     nb = len(_bc_tree.query_ball_point(c_, 100.0)); urban_ = nb >= 12
     _la, _lo = unproj(x_, z_)
     in_loop_ = 41.8745 < _la < 41.8870 and -87.6385 < _lo < -87.6240          # the Loop: the river, Congress Street, Michigan Avenue; every corner signalled, worked from City Hall
@@ -1482,6 +1818,9 @@ for nm_, a_, b_ in (('Loop and south', 0, 11000), ('North Side', 11000, HOWARD),
     js_ = [j_ for j_ in junctions if a_ <= j_[0] * SECTION < b_]
     print('  %s: %d signals, %d stop signs' % (nm_, sum(1 for j_ in js_ if j_[9] == 2), sum(1 for j_ in js_ if j_[9] == 1)))
 _jtree = cKDTree(np.array([(j_[1], j_[2]) for j_ in junctions])) if junctions else None
+_jold = [(j_[1], j_[2]) for j_ in junctions if (float(j_[1]), float(j_[2])) not in _j_new] + [tuple(q_) for q_ in _junction_was]
+_jtree_old = cKDTree(np.array(_jold)) if _jold else None
+if _j_new or _junction_was: print('intersections made by the bridges\' ways restored or moved: %d; no longer there: %d' % (len(_j_new), len(_junction_was)))
 # traffic paths: how built-up each is (buildings within 120 m per 100 m of street), and the signals
 # and stop signs along it
 path_density = []; tctl = []        # tctl: (path, d, junction, axis, kind)
@@ -1526,7 +1865,7 @@ keep = near_line.copy(); keep[near_line] = built_up(cand[near_line, :2], 42)
 allpts = Near(np.vstack([b[7] for b in blds] + [(b[7] + np.roll(b[7], -1, axis=0)) / 2 for b in blds]), 6.0)
 keep[keep] = allpts.dist(cand[keep, :2]) > 2.5
 keep &= ~in_area(cand[:, :2], (0, 1, 3, 4))                          # the open land has trees of its own, a schoolyard and a pitch none
-if _jtree is not None: keep &= _jtree.query(cand[:, :2])[0] > 16.0  # an intersection is clear of trees
+if _jtree_old is not None: keep &= _jtree_old.query(cand[:, :2])[0] > 16.0  # an intersection is clear of trees (those as they were before the bridges' ways were restored or moved: see below)
 trees = [(sec_of(s), x, z, int(h * 2), int(rng.integers(0, 256))) for (x, z, h), s, k in zip(cand, ts, keep) if k]
 # The street and yard trees beyond that limit (430 m of the track; 960 m at the Sedgwick and North Avenue turns), out to
 # wherever buildings are kept (reach_of): until 0.2.63 the houses beyond it stood on bare streets. They are the same
@@ -1544,13 +1883,23 @@ far_line = ~near_line & ~on_railway(cand[:, :2], 9.0)
 keep_far = far_line.copy(); keep_far[far_line] = built_up(cand[far_line, :2], 42)
 keep_far[keep_far] = allpts.dist(cand[keep_far, :2]) > 2.5
 keep_far &= ~in_area(cand[:, :2], (0, 1, 3, 4))
-if _jtree is not None: keep_far &= _jtree.query(cand[:, :2])[0] > 16.0
+if _jtree_old is not None: keep_far &= _jtree_old.query(cand[:, :2])[0] > 16.0
 _ix = np.flatnonzero(keep_far)
 keep_far[_ix] = np.array([td[i_] < reach_of(cand[i_, :2], float(ts[i_])) for i_ in _ix], bool)      # the buildings' own reach, place by place
 _ix = np.flatnonzero(keep_far)
 keep_far[_ix] = _rng_far.random(len(_ix)) < TREES_FAR_KEEP[0] + (TREES_FAR_KEEP[1] - TREES_FAR_KEEP[0]) * np.clip((td[_ix] - 430.0) / 410.0, 0, 1)
 print('street and yard trees: %d within 430 m of the track, %d more beyond it out to the buildings\' reach' % (int(keep.sum()), int(keep_far.sum())))
 trees += [(sec_of(s), x, z, int(h * 2), int(_rng_far.integers(0, 256))) for (x, z, h), s, k in zip(cand, ts, keep_far) if k]
+# (road bridges over water) The trees were chosen as before, intersection by intersection, so that every other tree keeps
+# its place, height and form. Those that now stand at an intersection that was not one, or in a roadway restored or moved
+# there, go.
+if (_j_new or _new_pieces) and trees:
+    _tp = np.array([(t_[1], t_[2]) for t_ in trees]); _bad = np.zeros(len(trees), bool)
+    if _j_new: _bad |= cKDTree(np.array(sorted(_j_new))).query(_tp)[0] <= 16.0
+    for sec, kind, flags, width, p in roads:
+        if id(p) in _new_pieces and kind <= 3 and len(p) >= 2: _bad |= cKDTree(_dense(np.asarray(p, float), 1.0)).query(_tp, distance_upper_bound=width / 2 + 0.3)[0] < width / 2 + 0.3
+    trees = [t_ for t_, b_ in zip(trees, _bad) if not b_]
+    print('trees cleared from the intersections and roadways made for the bridges over water: %d' % int(_bad.sum()))
 for kind, p in areas:                                                 # scattered, thicker in a cemetery
     if kind > 1: continue                                             # not in water, a schoolyard or a pitch
     lo, hi = p.min(0), p.max(0); n_ = int(poly_area_(p) / (420 if kind == 0 else 4000 if id(p) in GP_SPARSE else 700))
@@ -1668,10 +2017,14 @@ for b in blds:
     q = b[7]; fp += [q, (q + np.roll(q, -1, axis=0)) / 2]
 fp = Near(np.vstack(fp), 6.0)
 rp = []; rw = []
-for sec, kind, flags, width, p in roads:
+_lot_new = []          # (road bridges over water) the roads restored or moved there: the lots are placed clear of the roads as they were, and cleared off these afterwards
+for sec, kind, flags, width, p in [r_[:5] for r_ in roads] + [(0, k_, 0, w_, q_) for q_, w_, k_, *_ in _road_was]:
+    new_ = id(p) in _new_pieces
     for a, b2 in zip(p[:-1], p[1:]):
         n = max(1, int(np.linalg.norm(b2 - a) / 6))
-        for k in range(n + 1): rp.append(a + (b2 - a) * k / n); rw.append((14 if kind == 4 else width / 2) + 3.5)
+        for k in range(n + 1):
+            if new_: _lot_new.append((a + (b2 - a) * k / n, (14 if kind == 4 else width / 2) + 3.5))
+            else: rp.append(a + (b2 - a) * k / n); rw.append((14 if kind == 4 else width / 2) + 3.5)
 rp = np.array(rp); rw = np.array(rw)
 _rp_tree = cKDTree(rp)
 lots = []
@@ -1696,6 +2049,15 @@ for b in blds:
         taken = np.vstack([taken, g])
         lots.append((sec_of(locate(c)[0][0]), c[0], c[1], ax[0], ax[1], length / 2, depth / 2, int(length / 2.9 * rng.uniform(0.2, 0.6)), int(rng.integers(0, 256))))
         break
+if _lot_new and lots:
+    _lp = np.array([q_ for q_, _ in _lot_new]); _lw = np.array([w_ for _, w_ in _lot_new]); _lt = cKDTree(_lp); _keep = []
+    for l_ in lots:
+        c = np.array([l_[1], l_[2]]); ax = np.array([l_[3], l_[4]]); ay = np.array([-ax[1], ax[0]])
+        g = np.array([c + ax * u + ay * v for u in np.arange(-l_[5], l_[5] + 0.1, 3.5) for v in np.arange(-l_[6], l_[6] + 0.1, 3.5)])
+        _ix = _lt.query_ball_point(c, 85.0)
+        _keep.append(not (len(_ix) and (np.sqrt(((g[:, None, :] - _lp[_ix][None, :, :]) ** 2).sum(-1)) < _lw[_ix][None, :]).any()))
+    print('parking lots cleared from the roadways made for the bridges over water: %d' % (len(lots) - sum(_keep)))
+    lots = [l_ for l_, k_ in zip(lots, _keep) if k_]
 # the wedge of surface parking between the Illinois Central yard and the Outer Drive (1938 photograph)
 for r_ in GRANT_PARK['lots']:
     a_, b_ = np.array(proj(*r_['from'])), np.array(proj(*r_['to'])); c = (a_ + b_) / 2; L_ = np.linalg.norm(b_ - a_); ax = (b_ - a_) / L_
