@@ -6379,3 +6379,21 @@ Nothing in the picture shows the 3 m: the towers are drawn at the cross-section'
 their mapped places. One more thing seen in passing: the photographs could give the Chicago & North Western's real
 distance from our track in Cook County (it is ASSUMED 19 m; two light lines show about 21 and 30 m west of the middle
 of our two tracks at 23.5 mi), which was not followed up.
+
+## "Tracks through the station at 17.2 mi": looked at again on both lines (not yet published)
+
+Reported long ago for about s = 27,680 m, just north of Howard Street; map tracks lying across our line there were
+left out then as the likely cause, and the junction has been laid again since. Rendered now from the cab both ways and
+from above on both lines, and measured (`STATIONAUDIT=1`: every side track within a station's width):
+
+- **Main line** (Howard Street to Asbury Avenue, 16.7 to 17.6 mi): only the two running tracks in the cut. No side track
+  lies within Ridge Avenue's platforms (17.37 mi) or Asbury Avenue's, and none crosses the line at 17.2 mi.
+- **Evanston line**: at 17.2 mi only the two tracks on the fill (the Skokie Valley's two diverge to the west below it).
+  At South Boulevard (17.39 mi) a third track leaves the northbound track in the middle of the station and runs north
+  309 m down the east side of the fill, with a spur of 122 m off it. It is not a stray: it is the South Boulevard team
+  track ("A spur track -- sometimes called the 'team track' -- diverges from the northbound track in the middle of the
+  station and continues a short distance to the north", chicago-l.org, which has it in a photograph of 10 September
+  1963 and in use for freight until the 1960s). It passes east of the station's island platform and over no building;
+  the station house is under the tracks at the street.
+
+So no track runs through a platform or a building there on either line. Nothing was changed for this.

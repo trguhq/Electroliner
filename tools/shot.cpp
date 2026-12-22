@@ -587,6 +587,20 @@ int main(int argc, char** argv) {
                 if (gy >= -3.0) { printf(",-,-"); continue; }
                 for (int e = -1; e <= 1; e += 2) { V3 q = F.p + F.r * (side * (4.7 + 1.85)) + F.t * (e * (7.3 + (1.15 - gy) * 1.55)); printf(",%.2f", gy - (world_ground(rd, q.x, q.z) - F.p.y)); }
             }
+            {   /* a side track (a yard's, another line's, a spur) within 1.2 m of some point of the station's width, 50 m either way, between the tracks and to 4.7 m outside
+                   the outer ones. Not a fault by itself: the Loop's other track, Howard's yard leads and South Boulevard's team track run beside platforms; it says where to look */
+                int hit = 0; double hs = 0, hl = 0;
+                for (double q = st.s - 50; q <= st.s + 50 && st.kind != STATION_TERMINAL; q += 2.5) {
+                    Frame g = route_frame(rd, q); if (st.kind == STATION_ALT_STOP && !route_alt_frame(rd, q, g)) continue;
+                    const double l0 = st.kind == STATION_ALT_STOP ? -4.7 : route_left(rd, q) - 4.7;
+                    for (double l = l0; l <= 4.7; l += 0.8) {
+                        bool own = m_abs(l) < 1.5; for (int k = 0; k < ROUTE_TRACKS && !own && st.kind != STATION_ALT_STOP; k++) { const double tk = route_track(rd, q, k); if (tk < TRACK_ABSENT && m_abs(l - tk) < 1.5) own = true; }
+                        if (own) continue;                               /* (the station's own tracks) */
+                        V3 m = g.p + g.r * l; double y; if (world_side_track_height(rd, m.x, m.z, y) && m_abs(y - g.p.y) < 2.5) { if (!hit) { hs = q; hl = l; } hit++; }
+                    }
+                }
+                if (hit) printf(",a side track within the station's width at %d points (first at s %.0f, %.1f m right)", hit, hs, hl); else printf(",no side track");
+            }
             printf("\n");
         }
         printf("# the platforms beside other tracks (src/gen/old_stations.cpp: the old elevated lines'; nsl_courses.cpp: the North Shore's branch stations'): flags (32 low, 8 on posts), the deck over the ground at its corners and middle (least, most)\n");
