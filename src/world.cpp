@@ -1,6 +1,7 @@
 #include "world.h"
 #include "ev_stations.h"
 #include "line.h"
+#include "tower18.h"
 
 struct ProfPt { double x, y; Col c; };
 
@@ -4105,14 +4106,16 @@ static void build_junctions_steel(MeshBuilder& mb, const World& w, int idx, V3 a
 // Tower 18, the interlocking tower inside the junction at Lake and Wells Streets (taken down in 1969: it stood where the
 // eastbound Lake Street track was then carried through). A two-storey frame building with a hipped roof, a band of
 // windows all round its upper floor, a door at track level and an outside stair to the upper floor (chicago-l.org, Tower
-// 18: the text, and photographs of about 1900, the 1930s, the early 1950s and 1964). ESTIMATED from those photographs:
-// its size (3.4 m by 4.6 m, 5.3 m to the eaves), the windows' number, the stair's side; ASSUMED: its colours (the green
-// and cream of a colour photograph of 1964) and the plank floor it stands on. Not lit at night.
-// Tower 8 (Wells and Van Buren Streets, taken down in 1955) is drawn as the same building: chicago-l.org describes it in
-// the same words (two storeys, belt courses, a hipped roof with a stove's chimney, a door at track level, an outside
-// stair to the upper floor); it stood south of the junction, carried out from the structure (tools/tower8.py). ASSUMED:
-// that it was of Tower 18's size and colours, and which wall its stair climbed.
-static void build_tower18(MeshBuilder& mb, int idx, V3 anchor, const float* TW = TOWER18) {
+// 18: the text, and photographs from about 1900 to 1969). It is src/tower18.cpp's: the whole tower with its room near to, a
+// plain form far off, its windows' glass in the section's own mesh (tower18_build, called below with the junction's tracks).
+// Tower 8, the interlocking tower at Wells and Van Buren Streets (taken down in 1955): a plain two-storey frame building
+// with a hipped roof, a band of windows round its upper floor, a door at track level and an outside stair, as
+// chicago-l.org describes it (the same words as for Tower 18) and its photographs of 1937 and the 1940s show it, south of
+// the junction and carried out from the structure (tools/tower8.py gives its place). This is the simple form that stood
+// for Tower 18 until that tower had its own model. ASSUMED: its size (3.4 m by 4.6 m, 5.3 m to the eaves), its colours,
+// the windows' number and which wall the stair climbed. Not lit at night.
+static void build_tower8(MeshBuilder& mb, int idx, V3 anchor) {
+    const float* TW = TOWER8;
     if ((int)TW[5] != idx) return;
     const V3 e = normalize(V3{TW[3], 0, TW[4]}), sth = {-e.z, 0, e.x}, up = {0, 1, 0};
     const V3 o = V3{TW[0], TW[2] - RAIL_H - TIE_H, TW[1]} - anchor;
@@ -4168,7 +4171,7 @@ static void build_tower18(MeshBuilder& mb, int idx, V3 anchor, const float* TW =
 }
 static void build_branches(MeshBuilder& mb, MeshBuilder& nb, MeshBuilder& fb, const World& w, int idx, V3 anchor) {
     build_junctions_steel(mb, w, idx, anchor);
-    build_tower18(mb, idx, anchor); build_tower18(mb, idx, anchor, TOWER8);
+    tower18_build(mb, nb, fb, idx, anchor, SE.snow); build_tower8(mb, idx, anchor);
     // Drawn as the route's own tracks are, by the same measures: the same ballast and its mottle,
     // ties at the same pitch, rails with a bright head; on the 'L' the same solid deck under each
     // track, the same brown girders beside it, a bent of the same members every 50 ft. A curve is

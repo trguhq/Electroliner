@@ -1,6 +1,7 @@
 [
  {
   "name": "Northfield water tower (Tower Road)",
+  "made_by": "A",
   "lat": 42.11963,
   "lon": -87.78049,
   "year": 1938,
@@ -44,6 +45,7 @@
  },
  {
   "name": "Highland Park Water Tower",
+  "made_by": "A",
   "lat": 42.185305,
   "lon": -87.803763,
   "year": 1930,
@@ -88,6 +90,7 @@
  },
  {
   "name": "Fort Sheridan Water Tower",
+  "made_by": "A",
   "lat": 42.21656,
   "lon": -87.81197,
   "year": 1891,
@@ -136,6 +139,7 @@
  },
  {
   "name": "Racine water works standpipe (Perry Avenue)",
+  "made_by": "A",
   "lat": 42.71366,
   "lon": -87.84019,
   "year": 1930,

@@ -2,6 +2,7 @@
  {
   "rank": 1,
   "name": "Wisconsin Theatre (Saxe's) and Carpenter Building",
+  "made_by": "A",
   "name_today": "site under the Wisconsin Center (convention centre, 1998)",
   "address": "530 W Wisconsin Ave (Grand Ave in 1924), at the NE corner of N 6th St, Milwaukee WI",
   "lat": 43.03914,
@@ -68,6 +69,7 @@
  {
   "rank": 2,
   "name": "Hotel Randolph",
+  "made_by": "A",
   "name_today": "surface car park",
   "address": "405 W Wisconsin Ave (SW corner of N 4th St, now N Vel R. Phillips Ave), Milwaukee WI",
   "lat": 43.03851,
@@ -134,6 +136,7 @@
  {
   "rank": 3,
   "name": "Boys' Technical High School (Boys' Trade and Technical High School)",
+  "made_by": "A",
   "name_today": "athletic field of the Lynde & Harry Bradley Technology and Trade School (new building 2002, south of it)",
   "address": "319 W Virginia St (block of W Virginia St, S 3rd St, W Bruce St and S 4th St), Milwaukee WI",
   "lat": 43.02558,
@@ -210,6 +213,7 @@
  {
   "rank": 4,
   "name": "Palace Theatre",
+  "made_by": "A",
   "name_today": "site of the west wing (2000) of the Hilton Milwaukee City Center",
   "address": "535 W Wisconsin Ave (south side, between the Hotel Schroeder and N 6th St), Milwaukee WI",
   "lat": 43.0384,
@@ -274,6 +278,7 @@
  {
   "rank": 5,
   "name": "Alhambra Theatre and office building (built as the Uihlein Theater)",
+  "made_by": "A",
   "name_today": "part of a federal office building of the 1980s (310 W Wisconsin Ave)",
   "address": "334 W Wisconsin Ave (north side between N 3rd and N 4th St), Milwaukee WI",
   "lat": 43.03919,
@@ -347,6 +352,7 @@
  {
   "rank": 6,
   "name": "Norman Flats (\"The Norman\")",
+  "made_by": "A",
   "name_today": "small one-storey building and parking (lot rebuilt about 1992)",
   "address": "626 W Wisconsin Ave (north side between N 6th and N 7th St), Milwaukee WI",
   "lat": 43.0391,
@@ -412,6 +418,7 @@
  {
   "rank": 7,
   "name": "Davidson Theatre and Hotel",
+  "made_by": "A",
   "name_today": "site of a hotel of 1999 at 300 W Michigan St (lot identification probable)",
   "address": "621-625 N 3rd St (west side, just north of W Michigan St), Milwaukee WI",
   "lat": 43.03775,
@@ -478,6 +485,7 @@
  {
   "rank": 8,
   "name": "Republican House (hotel)",
+  "made_by": "A",
   "name_today": "Milwaukee Journal Sentinel car park",
   "address": "NW corner N 3rd St and W Kilbourn Ave (Cedar St until 1926), Milwaukee WI",
   "lat": 43.04197,
@@ -543,6 +551,7 @@
  {
   "rank": 9,
   "name": "Gilbert Knapp School",
+  "made_by": "A",
   "name_today": "play fields of the new Knapp Elementary School (2016, on the block to the west)",
   "address": "2701 17th St, Racine WI",
   "lat": 42.71013,

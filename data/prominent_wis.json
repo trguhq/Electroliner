@@ -2,6 +2,7 @@
  {
   "rank": 1,
   "name": "Milwaukee City Hall",
+  "made_by": "B",
   "name_today": "Milwaukee City Hall",
   "address": "200 E Wells St, Milwaukee WI",
   "lat": 43.04171,
@@ -98,6 +99,7 @@
  {
   "rank": 2,
   "name": "Basilica of St. Josaphat",
+  "made_by": "A+B",
   "name_today": "Basilica of St. Josaphat",
   "address": "2333 S 6th St (SW corner S 6th St and W Lincoln Ave), Milwaukee WI",
   "lat": 43.00239,
@@ -274,6 +276,7 @@
  {
   "rank": 3,
   "name": "Hotel Schroeder",
+  "made_by": "B",
   "name_today": "Hilton Milwaukee City Center",
   "address": "509 W Wisconsin Ave, Milwaukee WI",
   "lat": 43.03838,
@@ -349,6 +352,7 @@
  {
   "rank": 4,
   "name": "Wisconsin Tower (Mariner Tower until 1939)",
+  "made_by": "B",
   "name_today": "Wisconsin Tower (condominiums)",
   "address": "606 W Wisconsin Ave, Milwaukee WI",
   "lat": 43.03914,
@@ -434,6 +438,7 @@
  {
   "rank": 5,
   "name": "St. Stanislaus Church",
+  "made_by": "A+B",
   "name_today": "St. Stanislaus Oratory",
   "address": "524 W Historic Mitchell St (NW corner S 5th St), Milwaukee WI",
   "lat": 43.01252,
@@ -560,6 +565,7 @@
  {
   "rank": 6,
   "name": "North Shore Line Milwaukee terminal (6th and Michigan)",
+  "made_by": "A",
   "name_today": "site of the office building at 501 W Michigan St",
   "address": "SE corner N 6th St and W Michigan St, Milwaukee WI",
   "lat": 43.037225,
@@ -636,6 +642,7 @@
  {
   "rank": 7,
   "name": "Nash Motors (Nash-Kelvinator) main plant",
+  "made_by": "A",
   "name_today": "site cleared (later American Motors / Chrysler engine plant, demolished about 1990)",
   "address": "5626 25th Ave, between 52nd and 60th St, Kenosha WI",
   "lat": 42.5845,
@@ -855,6 +862,7 @@
  {
   "rank": 8,
   "name": "Allen-Bradley Co. works (1950 state, before the 1962 clock tower)",
+  "made_by": "B",
   "name_today": "Rockwell Automation headquarters (older part)",
   "address": "S 2nd St at W Greenfield Ave, Milwaukee WI",
   "lat": 43.018,
@@ -930,6 +938,7 @@
  {
   "rank": 9,
   "name": "Milwaukee County Courthouse",
+  "made_by": "B",
   "name_today": "Milwaukee County Courthouse",
   "address": "901 N 9th St, Milwaukee WI",
   "lat": 43.04157,
@@ -994,6 +1003,7 @@
  {
   "rank": 10,
   "name": "Wisconsin Gas Building (Milwaukee Gas Light Co.)",
+  "made_by": "B",
   "name_today": "Wisconsin Gas Building",
   "address": "626 E Wisconsin Ave, Milwaukee WI",
   "lat": 43.03925,
@@ -1078,6 +1088,7 @@
  {
   "rank": 11,
   "name": "Milwaukee Road Union Depot (Everett Street depot) and clock tower",
+  "made_by": "B",
   "name_today": "site redeveloped (depot razed 1966)",
   "address": "W Everett St between N 3rd and N 4th St, Milwaukee WI",
   "lat": 43.03666,
@@ -1172,6 +1183,7 @@
  {
   "rank": 12,
   "name": "Town of Lake Water Tower and Municipal Building",
+  "made_by": "A",
   "name_today": "Robert A. Anderson Municipal Building",
   "address": "4001 S 6th St, Milwaukee WI",
   "lat": 42.97205,
@@ -1252,6 +1264,7 @@
  {
   "rank": 13,
   "name": "Church of the Gesu (Marquette University)",
+  "made_by": "B",
   "name_today": "Church of the Gesu",
   "address": "1145 W Wisconsin Ave, Milwaukee WI",
   "lat": 43.03805,
@@ -1357,6 +1370,7 @@
  {
   "rank": 14,
   "name": "North Shore Line Harrison Street shops",
+  "made_by": "A",
   "name_today": "site of St. Augustine Preparatory Academy's playing field (shops razed about 1968)",
   "address": "S 5th St at W Harrison Ave, Milwaukee WI",
   "lat": 42.99656,
@@ -1480,6 +1494,7 @@
  {
   "rank": 15,
   "name": "North Shore Line Kenosha station",
+  "made_by": "A",
   "name_today": "former station, 2703 63rd St (commercial / school use)",
   "address": "2703 63rd St, Kenosha WI",
   "lat": 42.577377,
@@ -1545,6 +1560,7 @@
  {
   "rank": 16,
   "name": "North Shore Line Racine station",
+  "made_by": "A",
   "name_today": "site of a pharmacy at Washington Ave and West Blvd",
   "address": "Washington Ave (WI 20) at West Blvd, Racine WI",
   "lat": 42.7193498,
@@ -1602,6 +1618,7 @@
  {
   "rank": 17,
   "name": "Public Service Building (TMER&L / Wisconsin Electric Power Co.)",
+  "made_by": "B",
   "name_today": "Public Service Building (We Energies)",
   "address": "231 W Michigan St, Milwaukee WI",
   "lat": 43.03705,
@@ -1657,6 +1674,7 @@
  {
   "rank": 18,
   "name": "L. Teweles Seed Co. warehouse",
+  "made_by": "B",
   "name_today": "Teweles Seed Tower apartments",
   "address": "222 S 3rd St, Milwaukee WI",
   "lat": 43.02873,
@@ -1722,6 +1740,7 @@
  {
   "rank": 19,
   "name": "Milwaukee Road Elevator E (grain elevator)",
+  "made_by": "B",
   "name_today": "former Cargill Elevator E (disused)",
   "address": "335 S Muskego Ave, Milwaukee WI",
   "lat": 43.0279,
@@ -1797,6 +1816,7 @@
  {
   "rank": 20,
   "name": "Milwaukee Gas Light Co. West Side Works gas holders",
+  "made_by": "A",
   "name_today": "site: Menomonee valley industrial land near N 25th St",
   "address": "W St Paul Ave at N 25th St, Milwaukee WI",
   "lat": 43.0348,
@@ -1882,6 +1902,7 @@
  {
   "rank": 21,
   "name": "Wisconsin Telephone Company Building",
+  "made_by": "B",
   "name_today": "AT&T Center",
   "address": "722 N Broadway, Milwaukee WI",
   "lat": 43.03935,
@@ -1957,6 +1978,7 @@
  {
   "rank": 22,
   "name": "First Wisconsin National Bank Building",
+  "made_by": "B",
   "name_today": "CityCenter at 735",
   "address": "735 N Water St, Milwaukee WI",
   "lat": 43.03949,
@@ -2011,6 +2033,7 @@
  {
   "rank": 23,
   "name": "Pabst Brewery",
+  "made_by": "B",
   "name_today": "The Brewery district (Pabst Brewing Company Complex, NRHP)",
   "address": "W Juneau Ave at N 10th-11th St, Milwaukee WI",
   "lat": 43.046,
@@ -2127,6 +2150,7 @@
  {
   "rank": 24,
   "name": "St. Stephen Evangelical Lutheran Church",
+  "made_by": "A+B",
   "name_today": "St. Stephen Lutheran Church",
   "address": "1136 S 5th St (corner W Scott St), Milwaukee WI",
   "lat": 43.0193,
@@ -2232,6 +2256,7 @@
  {
   "rank": 25,
   "name": "Federal Building and U.S. Courthouse",
+  "made_by": "B",
   "name_today": "Federal Building and U.S. Courthouse",
   "address": "517 E Wisconsin Ave, Milwaukee WI",
   "lat": 43.03824,
@@ -2326,6 +2351,7 @@
  {
   "rank": 26,
   "name": "Pabst Building (as cut down in the late 1940s)",
+  "made_by": "B",
   "name_today": "site of 100 East Wisconsin",
   "address": "108 E Wisconsin Ave (NW corner Water St), Milwaukee WI",
   "lat": 43.03889,
@@ -2380,6 +2406,7 @@
  {
   "rank": 27,
   "name": "S.C. Johnson Research Tower (structure complete, opened November 1950)",
+  "made_by": "B",
   "name_today": "SC Johnson Research Tower",
   "address": "1525 Howe St, Racine WI",
   "lat": 42.71361,
@@ -2445,6 +2472,7 @@
  {
   "rank": 28,
   "name": "Racine County Courthouse",
+  "made_by": "B",
   "name_today": "Racine County Courthouse",
   "address": "730 Wisconsin Ave, Racine WI",
   "lat": 42.72521,
@@ -2519,6 +2547,7 @@
  {
   "rank": 29,
   "name": "S.C. Johnson Administration Building",
+  "made_by": "B",
   "name_today": "SC Johnson Administration Building",
   "address": "1525 Howe St, Racine WI",
   "lat": 42.713,
@@ -2583,6 +2612,7 @@
  {
   "rank": 30,
   "name": "Horlick Malted Milk Co. plant",
+  "made_by": "B",
   "name_today": "Belle City Square (Horlick Malted Milk Company Industrial Complex, NRHP)",
   "address": "2100-2234 Northwestern Ave, Racine WI",
   "lat": 42.7398,
@@ -2698,6 +2728,7 @@
  {
   "rank": 31,
   "name": "Kenosha gas holders (\"Gas Tanks\")",
+  "made_by": "A",
   "name_today": "site near 65th St and 35th Ave",
   "address": "south of 63rd St beside the C&NW Harvard branch, Kenosha WI",
   "lat": 42.5768,
@@ -2762,6 +2793,7 @@
  {
   "rank": 32,
   "name": "American Brass Co. (Anaconda) Kenosha works",
+  "made_by": "B",
   "name_today": "site redeveloped (Brass neighbourhood)",
   "address": "63rd St between 18th and 22nd Ave, Kenosha WI",
   "lat": 42.5766,
@@ -2835,6 +2867,7 @@
  {
   "rank": 33,
   "name": "Simmons Co. plant",
+  "made_by": "B",
   "name_today": "HarborPark (plant demolished)",
   "address": "lake front south of the harbour, about 5th Ave and 55th-57th St, Kenosha WI",
   "lat": 42.5861,
@@ -2899,6 +2932,7 @@
  {
   "rank": 34,
   "name": "Kenosha County Courthouse",
+  "made_by": "B",
   "name_today": "Kenosha County Courthouse",
   "address": "912 56th St, Kenosha WI",
   "lat": 42.58493,
@@ -2953,6 +2987,7 @@
  {
   "rank": 35,
   "name": "J. I. Case Co. main works",
+  "made_by": "B",
   "name_today": "site: Case / CNH headquarters area, State St",
   "address": "700 State St, Racine WI",
   "lat": 42.73,

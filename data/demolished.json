@@ -2,6 +2,7 @@
  {
   "rank": 1,
   "name": "LaSalle Street Station (1903 head house and platform sheds)",
+  "made_by": "B",
   "name_today": "demolished",
   "address": "S side of W. Van Buren St between LaSalle St and Sherman St (now Financial Pl), 414 S. LaSalle",
   "lat": 41.87658,
@@ -128,6 +129,7 @@
  {
   "rank": 2,
   "name": "Hotel Sherman (Sherman House, 1911 building and 1925 annex)",
+  "made_by": "B",
   "name_today": "demolished",
   "address": "NW corner of N. Clark St and W. Randolph St, whole Randolph frontage Clark to LaSalle",
   "lat": 41.88485,
@@ -202,6 +204,7 @@
  {
   "rank": 3,
   "name": "Grand Central Station (head house, clock tower and train shed)",
+  "made_by": "B",
   "name_today": "demolished",
   "address": "SW corner of W. Harrison St and S. Wells St (201 W. Harrison)",
   "lat": 41.873683,
@@ -316,6 +319,7 @@
  {
   "rank": 4,
   "name": "Chicago Federal Building and Post Office (1905)",
+  "made_by": "B",
   "name_today": "demolished",
   "address": "Block bounded by Adams, Dearborn, Jackson and Clark",
   "lat": 41.8788,
@@ -460,6 +464,7 @@
  {
   "rank": 5,
   "name": "Central Station (Illinois Central, 12th Street)",
+  "made_by": "B",
   "name_today": "demolished",
   "address": "S side of E. Roosevelt Rd about a block east of Michigan Ave (1 Lake Park Place / 135 E. 11th Pl)",
   "lat": 41.867945,
@@ -614,6 +619,7 @@
  {
   "rank": 6,
   "name": "Cable Building",
+  "made_by": "B",
   "name_today": "demolished",
   "address": "SE corner of S. Wabash Ave and E. Jackson Blvd (57 E. Jackson)",
   "lat": 41.878069,
@@ -678,6 +684,7 @@
  {
   "rank": 7,
   "name": "Isabella Building",
+  "made_by": "B",
   "name_today": "demolished",
   "address": "21 E. Van Buren St (46-48 Van Buren before 1909), south side, at the east side of the alley between State St and Wabash Ave",
   "lat": 41.876769,
@@ -752,6 +759,7 @@
  {
   "rank": 8,
   "name": "Atlantic Hotel (former Kaiserhof)",
+  "made_by": "B",
   "name_today": "demolished",
   "address": "316 S. Clark St, west side, from mid-block to the NW corner of Clark and Van Buren",
   "lat": 41.877178,
@@ -814,6 +822,7 @@
  {
   "rank": 9,
   "name": "Great Northern Office and Theatre Building",
+  "made_by": "B",
   "name_today": "demolished",
   "address": "20 W. Jackson Blvd, north side of Jackson 100-200 ft east of Dearborn St, through to Quincy St",
   "lat": 41.87852,
@@ -886,6 +895,7 @@
  {
   "rank": 10,
   "name": "Republic Building",
+  "made_by": "B",
   "name_today": "demolished",
   "address": "209 S. State St, SE corner of State and Adams",
   "lat": 41.87928,
@@ -941,6 +951,7 @@
  {
   "rank": 11,
   "name": "Pullman Building",
+  "made_by": "B",
   "name_today": "demolished",
   "address": "SW corner of S. Michigan Ave and E. Adams St (79 E. Adams)",
   "lat": 41.879295,
@@ -1026,6 +1037,7 @@
  {
   "rank": 12,
   "name": "Columbus Memorial Building",
+  "made_by": "B",
   "name_today": "demolished",
   "address": "31 N. State St, SE corner of State and Washington",
   "lat": 41.88298,
@@ -1110,6 +1122,7 @@
  {
   "rank": 13,
   "name": "Chicago Stock Exchange Building",
+  "made_by": "B",
   "name_today": "demolished",
   "address": "30 N. LaSalle St, SW corner of LaSalle and Washington",
   "lat": 41.882869,
@@ -1174,6 +1187,7 @@
  {
   "rank": 14,
   "name": "Hotel LaSalle",
+  "made_by": "B",
   "name_today": "demolished",
   "address": "NW corner of N. LaSalle St and W. Madison St",
   "lat": 41.882304,
@@ -1248,6 +1262,7 @@
  {
   "rank": 15,
   "name": "Chicago Mercantile Exchange Building (1927)",
+  "made_by": "B",
   "name_today": "demolished",
   "address": "110 N. Franklin St, NW corner of Franklin and Washington",
   "lat": 41.883457,
@@ -1321,6 +1336,7 @@
  {
   "rank": 16,
   "name": "Schiller Building / Garrick Theater",
+  "made_by": "B",
   "name_today": "demolished",
   "address": "64 W. Randolph St, north side between Dearborn and Clark",
   "lat": 41.88485,
@@ -1403,6 +1419,7 @@
  {
   "rank": 17,
   "name": "Unity Building",
+  "made_by": "B",
   "name_today": "demolished",
   "address": "127 N. Dearborn St, east side between Washington and Randolph",
   "lat": 41.8839,
@@ -1457,6 +1474,7 @@
  {
   "rank": 18,
   "name": "City Hall Square Building",
+  "made_by": "B",
   "name_today": "demolished",
   "address": "139 N. Clark St, east side between Washington and Randolph (now Daley Center block)",
   "lat": 41.8841,
@@ -1511,6 +1529,7 @@
  {
   "rank": 19,
   "name": "John Crerar Library",
+  "made_by": "B",
   "name_today": "demolished",
   "address": "86 E. Randolph St, NW corner of Michigan Ave and Randolph",
   "lat": 41.884802,
@@ -1565,6 +1584,7 @@
  {
   "rank": 20,
   "name": "First National Bank Building (1903)",
+  "made_by": "B",
   "name_today": "demolished",
   "address": "38 S. Dearborn St, NW corner of Dearborn and Monroe",
   "lat": 41.88106,
@@ -1626,6 +1646,7 @@
  {
   "rank": 21,
   "name": "The Fair (department store)",
+  "made_by": "B",
   "name_today": "demolished",
   "address": "NW corner of State and Adams, Adams frontage from State to Dearborn",
   "lat": 41.879814,
@@ -1678,6 +1699,7 @@
  {
   "rank": 22,
   "name": "Tribune Building (1902; 7 South Dearborn)",
+  "made_by": "B",
   "name_today": "demolished",
   "address": "SE corner of Dearborn and Madison",
   "lat": 41.8817,
@@ -1729,6 +1751,7 @@
  {
   "rank": 23,
   "name": "Wirt Dexter Building",
+  "made_by": "B",
   "name_today": "demolished",
   "address": "630 S. Wabash Ave, west side between Harrison St and Balbo Ave, its rear wall on the alley of the South Side 'L'",
   "lat": 41.873675,
@@ -1813,6 +1836,7 @@
  {
   "rank": 24,
   "name": "Dearborn Station train shed",
+  "made_by": "B",
   "name_today": "demolished",
   "address": "Behind (south of) Dearborn Station, W. Polk St at S. Dearborn St",
   "lat": 41.871,
@@ -1874,6 +1898,7 @@
  {
   "rank": 25,
   "name": "Edgewater Beach Hotel (1916 main building and 1924 tower building)",
+  "made_by": "A",
   "name_today": "demolished",
   "address": "5349 N. Sheridan Rd, east side between Berwyn and Balmoral, on the lake shore",
   "lat": 41.979,
@@ -2019,6 +2044,7 @@
  {
   "rank": 26,
   "name": "Granada Theatre",
+  "made_by": "A",
   "name_today": "demolished",
   "address": "6427-41 N. Sheridan Rd (the HABS record: 6425-6441), east side, a little north of Devon; the North Side 'L' behind it",
   "lat": 41.999222,
@@ -2165,6 +2191,7 @@
  {
   "rank": 27,
   "name": "Oscar Mayer & Co. packing plant",
+  "made_by": "A",
   "name_today": "demolished",
   "address": "1241-1263 N. Sedgwick St: the east side of Sedgwick from Scott Street north toward Goethe Street, back to the North Side 'L'",
   "lat": 41.905283,
@@ -2287,6 +2314,7 @@
  {
   "rank": 28,
   "name": "Peter Hand Brewery (Meister Brau)",
+  "made_by": "B",
   "name_today": "demolished",
   "address": "1000 W. North Ave, NW corner of North and Sheffield",
   "lat": 41.9111,
@@ -2359,6 +2387,7 @@
  {
   "rank": 29,
   "name": "Peoples Gas Willow Street Station gas holder",
+  "made_by": "A",
   "name_today": "demolished",
   "address": "Between N. Kingsbury St and the North Branch, just west of W. Willow St",
   "lat": 41.913893,
@@ -2414,6 +2443,7 @@
  {
   "rank": 30,
   "name": "Chicago and North Western Terminal (head house)",
+  "made_by": "B",
   "name_today": "demolished",
   "address": "N side of W. Madison St between Canal and Clinton",
   "lat": 41.882284,
@@ -2478,6 +2508,7 @@
  {
   "rank": 31,
   "name": "Chicago Coliseum",
+  "made_by": "B",
   "name_today": "demolished",
   "address": "1513 S. Wabash Ave, east side between 14th and 16th Streets",
   "lat": 41.86194,
@@ -2551,6 +2582,7 @@
  {
   "rank": 32,
   "name": "Peoples Gas Willow Street Station, second gas holder",
+  "made_by": "A",
   "name_today": "demolished",
   "address": "Between N. Kingsbury St and the North Branch, just west of W. Willow St",
   "lat": 41.912936,

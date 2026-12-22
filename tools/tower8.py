@@ -33,8 +33,9 @@ Street, between the junction and the platforms of Franklin and Van Buren); the S
 
 Also given, for src/world.cpp (src/gen/junctions.cpp): the bents that carry the junction (none of the tracks inside it
 sets its own), their columns on the rows of the two streets' columns or outside them, never in a roadway between rows;
-the floor between tracks that part or meet a deck's width apart; and the tower's place (the building is Tower 18's
-over again: the same two storeys, hipped roof, door at track level and outside stair, by chicago-l.org's description).
+the floor between tracks that part or meet a deck's width apart; and the tower's place (the building is a plain
+two-storey one with a hipped roof, a door at track level and an outside stair, by chicago-l.org's description:
+src/world.cpp, build_tower8).
 
 A run is [points (n, 2: x east, z south), rail height, flags, weight, joined at each end, kind at each end, distance
 from the route at each end], as tools/build_branches.py keeps them.
