@@ -4998,6 +4998,59 @@ static void build_junctions_steel(MeshBuilder& mb, const World& w, int idx, V3 a
         u32 v = mb.vert(a, up, c); mb.vert(b, up, c); mb.vert(q, up, c); mb.tri(v, v + 1, v + 2);
     }
 }
+// ---- what stands at a dead end of a side track (docs/DATA.md, "Bumping posts at the ends of the spurs and stub tracks") ----
+// The track list marks an end that meets nothing (flag 256) and, of those, the ends of yard tracks, sidings, spurs and 'L'
+// stubs near the route (flag 128). What stands there is chosen here, from what the list already says of the track:
+//   on the steel structure          a steel bumping post bolted to the rails on the deck; a red target on it where the end
+//                                   stands alone (a running track's stub), none in a yard of stub tracks side by side
+//   in a yard (another dead end within 25 m), the North Shore's Harrison Street yard, a siding beside our own tracks
+//                                   a steel bumping post, no target
+//   a spur on its own, under 130 m  a pair of wheel stops clamped to the rails (a team track, a short industry spur)
+//   a spur on its own, longer       a timber bumping post (an industry's spur ending away from the line)
+//   an 'L' stub on the ground       a steel post with a target
+// and one kind of end the list gives no post: a stub siding of the North Shore's own lying beside our tracks north of
+// Howard Street, its far end dead (the stub passing tracks of the bulletin's track maps): a steel post. A through line
+// that reaches the edge of the map has flag 256 alone and keeps nothing. All of it ASSUMED from the practice of the time:
+// no photograph of one of these ends was found.
+enum { BUMP_NONE = 0, BUMP_STEEL = 1, BUMP_STOPS = 2, BUMP_TIMBER = 3, BUMP_KIND = 7, BUMP_TARGET = 8 };
+static int* DEAD_ENDS = nullptr; static int NDEAD_ENDS = 0, DEAD_ENDS_OF = -1;      // every end of a side track that meets nothing, on any line (the list is one for all)
+static bool dead_end_near(int ei, double r) {
+    if (!DEAD_ENDS || DEAD_ENDS_OF != NBRANCH_RAILS) {
+        if (DEAD_ENDS) el_free(DEAD_ENDS);
+        DEAD_ENDS_OF = NBRANCH_RAILS; NDEAD_ENDS = 0;
+        for (int pass = 0; pass < 2; pass++) {
+            int n = 0;
+            for (int i = 0; i < NBRANCH_RAILS; i++) if ((BRANCH_RAILS[i].kind & 256) && (BRANCH_RAILS[i].next < 0 || chain_prev(i) < 0)) { if (pass) DEAD_ENDS[n] = i; n++; }
+            if (!pass) DEAD_ENDS = (int*)el_alloc(sizeof(int) * (usize)(n + 1)); else NDEAD_ENDS = n;
+        }
+    }
+    const SceneRail& a = BRANCH_RAILS[ei];
+    for (int k = 0; k < NDEAD_ENDS; k++) {
+        const SceneRail& b = BRANCH_RAILS[DEAD_ENDS[k]];
+        if (DEAD_ENDS[k] != ei && (b.x - a.x) * (b.x - a.x) + (b.z - a.z) * (b.z - a.z) < r * r && m_abs(b.y - a.y) < 2.5) return true;
+    }
+    return false;
+}
+// ei: the end's point; tail: it is its track's last point (else its first); s, lat: where it lies by our line.
+static int bumper_form(const RouteData& rd, int ei, bool tail, bool onSteel, double s, double lat) {
+    const int kind = BRANCH_RAILS[ei].kind;
+    if (!(kind & 256)) return BUMP_NONE;
+    double len = 0;                                                     // the track's length back from the end, as far as matters
+    for (int k = ei; len < 700;) {
+        const int nk = tail ? chain_prev(k) : BRANCH_RAILS[k].next;
+        if (nk < 0) break;
+        len += m_sqrt((BRANCH_RAILS[nk].x - BRANCH_RAILS[k].x) * (BRANCH_RAILS[nk].x - BRANCH_RAILS[k].x) + (BRANCH_RAILS[nk].z - BRANCH_RAILS[k].z) * (BRANCH_RAILS[nk].z - BRANCH_RAILS[k].z));
+        k = nk;
+    }
+    const double left = route_left(rd, s); const bool yard = (kind & 4) != 0;
+    if (!(kind & 128))
+        return !yard && !onSteel && s > ROUTE_HOWARD + 1500 && s < route_length(rd) - 1 && lat > left - 9.0 && lat < 9.0 && len < 700 ? BUMP_STEEL : BUMP_NONE;
+    if (onSteel) return dead_end_near(ei, 9.0) ? BUMP_STEEL : BUMP_STEEL | BUMP_TARGET;
+    if (kind & YARD_WIRED) return BUMP_STEEL;
+    if (!yard) return BUMP_STEEL | BUMP_TARGET;
+    if (dead_end_near(ei, 25.0) || (lat > left - 15.0 && lat < 15.0)) return BUMP_STEEL;
+    return len < 130 ? BUMP_STOPS : BUMP_TIMBER;
+}
 // Tower 18, the interlocking tower inside the junction at Lake and Wells Streets (taken down in 1969: it stood where the
 // eastbound Lake Street track was then carried through). A two-storey frame building with a hipped roof, a band of
 // windows all round its upper floor, a door at track level and an outside stair to the upper floor (chicago-l.org, Tower
@@ -5191,7 +5244,7 @@ static void build_branches(MeshBuilder& mb, MeshBuilder& nb, MeshBuilder& fb, co
         const bool cinder = (p.kind & YARD_WIRED) != 0;
         const Ballast BL = ballast_rail(rd, p);
         const Col bal = snowed(BL.top, 0.5), balLo = snowed(BL.low, 0.5);
-        // an end that meets nothing: the ballast tapers off beyond it, and where flagged a bumping post stands across the rails
+        // an end that meets nothing: the ballast tapers off beyond it, and what stands at such an end stands there (bumper_form)
         for (int end = 0; end < 2; end++) {
             const SceneRail& ep = end ? q : p;
             if (railsOnly || !(ep.kind & 256) || (end ? q.next >= 0 : prev >= 0)) continue;
@@ -5203,18 +5256,68 @@ static void build_branches(MeshBuilder& mb, MeshBuilder& nb, MeshBuilder& fb, co
                 if (end) { mb.tri(mb.vert(l0, up, bal), mb.vert(tip, up, balLo), mb.vert(r0, up, bal)); mb.tri(mb.vert(l1, up, balLo), mb.vert(tip, up, balLo), mb.vert(l0, up, bal)); mb.tri(mb.vert(r0, up, bal), mb.vert(tip, up, balLo), mb.vert(r1, up, balLo)); }
                 else { mb.tri(mb.vert(r0, up, bal), mb.vert(tip, up, balLo), mb.vert(l0, up, bal)); mb.tri(mb.vert(l0, up, bal), mb.vert(tip, up, balLo), mb.vert(l1, up, balLo)); mb.tri(mb.vert(r1, up, balLo), mb.vert(tip, up, balLo), mb.vert(r0, up, bal)); }
             }
-            if (ep.kind & 128) {
-                // a timber bumping post: two braced uprights and a striking beam, with a red target
-                Col tim = snowed(rgb(0.30, 0.22, 0.15), 0.3), red = rgb(0.70, 0.12, 0.10);
-                V3 c = e + out * -0.6;
+            const int form = bumper_form(rd, end ? p.next : i, end != 0, onSteel, end ? bp.sB : bp.sA, end ? bp.lB : bp.lA);
+            if (!form) continue;
+            // (y = 0 is the top of the rail; `in` runs from the track's end back along it, towards a car coming up to the end)
+            const V3 in = out * -1.0, xr = cross(in, up); const double G = 1.435 / 2 + 0.035;
+            auto block = [&](V3 c, double hx, double hy, double hz, Col side, Col front) {      // a box, its front face towards the car
+                const V3 X = xr * hx, Y = up * hy, Z = in * hz;
+                mb.quad(c + Z + X - Y, c + Z - X - Y, c + Z - X + Y, c + Z + X + Y, front); mb.quad(c - Z - X - Y, c - Z + X - Y, c - Z + X + Y, c - Z - X + Y, scale(side, 0.8));
+                mb.quad(c + X - Z - Y, c + X + Z - Y, c + X + Z + Y, c + X - Z + Y, scale(side, 0.9)); mb.quad(c - X + Z - Y, c - X - Z - Y, c - X - Z + Y, c - X + Z + Y, scale(side, 0.9));
+                mb.quad(c + Y - X - Z, c + Y + X - Z, c + Y + X + Z, c + Y - X + Z, side);
+            };
+            V3 staff = e;                                                // where a target's staff stands
+            if ((form & BUMP_KIND) == BUMP_STEEL) {
+                // A steel bumping post of the commercial pattern (the Hayes Track Appliance Company's and the Buda Company's
+                // were the common ones): a cast head at coupler height, 0.90 m over the rail; from it two tension
+                // members run down and forward to the running rails 1.8 m ahead, and two compression legs down and back
+                // to the rails by the track's end, an angle across their feet. Bolted to the rails, so the same on the
+                // ground and on a deck. Black, its struck face worn to rust. ASSUMED: every size but the head's height.
+                const Col stl = snowed(rgb(0.13, 0.12, 0.12), 0.2), worn = rgb(0.34, 0.24, 0.18);
+                const V3 h = e + in * 1.19 + up * 0.90;
+                block(h, 0.17, 0.19, 0.11, stl, worn);
                 for (int sd = -1; sd <= 1; sd += 2) {
-                    post(mb, c + rr * (sd * 0.72) - up * 0.15, 1.25, 0.11, tim);
-                    beam(mb, c + rr * (sd * 0.72) + up * 0.95, c + rr * (sd * 0.72) + out * 1.6 - up * 0.10, 0.09, 0.09, tim);
+                    beam(mb, e + in * 3.10 + rr * (sd * G) + up * 0.03, h + in * 0.06 + rr * (sd * 0.20) - up * 0.03, 0.05, 0.04, stl);
+                    beam(mb, h - in * 0.07 + rr * (sd * 0.20) - up * 0.04, e + in * 0.28 + rr * (sd * G) + up * 0.03, 0.07, 0.05, stl);
+                    if (!LEAN) block(e + in * 3.10 + rr * (sd * G) + up * 0.02, 0.10, 0.05, 0.16, stl, stl);      // the clamp on the rail
                 }
-                beam(mb, c - rr * 1.15 + up * 1.0 - out * 0.12, c + rr * 1.15 + up * 1.0 - out * 0.12, 0.16, 0.14, tim);
-                V3 f = c + up * 1.45 - out * 0.14;
-                mb.quad(f - rr * 0.22 - up * 0.22, f + rr * 0.22 - up * 0.22, f + rr * 0.22 + up * 0.22, f - rr * 0.22 + up * 0.22, red);
-                post(mb, c + up * 1.05, 0.25, 0.03, tim);
+                if (!LEAN) beam(mb, e + in * 0.22 - rr * (G + 0.14) + up * 0.05, e + in * 0.22 + rr * (G + 0.14) + up * 0.05, 0.06, 0.05, stl);
+                staff = h + up * 0.19;
+            } else if ((form & BUMP_KIND) == BUMP_STOPS) {
+                // A pair of wheel stops (the Hayes and the Q & C patterns): a steel casting clamped on each rail a metre from
+                // its end, a curved face to the wheel's tread and a heel behind. ASSUMED sizes.
+                if (LEAN) continue;
+                const Col stl = snowed(rgb(0.15, 0.13, 0.12), 0.2);
+                for (int sd = -1; sd <= 1; sd += 2) {
+                    const V3 c = e + in * 0.95 + rr * (sd * G), X = xr * 0.055;
+                    const V3 a0 = c + in * 0.30 + up * 0.01, a1 = c + in * 0.10 + up * 0.12, a2 = c - in * 0.02 + up * 0.30, a3 = c - in * 0.22 + up * 0.30, a4 = c - in * 0.30 + up * 0.01;
+                    mb.quad(a0 + X, a0 - X, a1 - X, a1 + X, stl); mb.quad(a1 + X, a1 - X, a2 - X, a2 + X, scale(stl, 1.25));      // the face to the wheel, in two slopes
+                    mb.quad(a2 - X, a3 - X, a3 + X, a2 + X, stl); mb.quad(a3 - X, a4 - X, a4 + X, a3 + X, scale(stl, 0.8));      // its top and its heel
+                    for (int f = -1; f <= 1; f += 2) {                   // the two cheeks
+                        const V3 o = X * (double)f, nm = xr * (double)f; const Col cc = scale(stl, 0.9);
+                        const u32 v = mb.vert(a4 + o, nm, cc); mb.vert(a0 + o, nm, cc); mb.vert(a1 + o, nm, cc); mb.vert(a2 + o, nm, cc); mb.vert(a3 + o, nm, cc);      // (a fan from the heel's foot: the face is hollow)
+                        for (u32 k = 1; k < 4; k++) { if (f > 0) mb.tri(v, v + k, v + k + 1); else mb.tri(v, v + k + 1, v + k); }
+                    }
+                }
+            } else {
+                // A timber bumping post: two uprights set in the ground between the rails' ends, a striking timber across
+                // their faces at coupler height, each upright braced from behind down to the ground beyond the track's end.
+                const Col tim = snowed(rgb(0.30, 0.22, 0.15), 0.3);
+                const V3 c = e + in * 0.6;
+                for (int sd = -1; sd <= 1; sd += 2) {
+                    block(c + rr * (sd * 0.62) + up * 0.50, 0.11, 0.65, 0.11, tim, scale(tim, 0.9));
+                    beam(mb, c + rr * (sd * 0.62) + up * 0.95, c + rr * (sd * 0.62) + out * 1.6 - up * 0.10, 0.09, 0.09, tim);
+                }
+                block(c + in * 0.25 + up * 0.90, 1.15, 0.15, 0.14, tim, scale(tim, 1.1));
+                staff = c + up * 1.15;
+            }
+            if ((form & BUMP_TARGET) && !LEAN) {
+                // a red target on a staff over the post, facing along the track both ways: at the stub end of a running track
+                const Col red = rgb(0.70, 0.12, 0.10), iron = rgb(0.12, 0.12, 0.12);
+                const V3 f = staff + up * 0.55, X = xr * 0.20, Y = up * 0.20;
+                block(staff + up * 0.17, 0.02, 0.19, 0.02, iron, iron);
+                mb.quad(f + X - Y + in * 0.01, f - X - Y + in * 0.01, f - X + Y + in * 0.01, f + X + Y + in * 0.01, red);
+                mb.quad(f - X - Y - in * 0.01, f + X - Y - in * 0.01, f + X + Y - in * 0.01, f - X + Y - in * 0.01, scale(red, 0.8));
             }
         }
         // ties, at the pitch of the route's own and square to the track; through a switch the senior track's run under both
