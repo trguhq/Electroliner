@@ -248,6 +248,65 @@ void plain(MeshBuilder& mb, const Wall& w, double s0, double s1, double ya, doub
             rect(mb, w, x0 + i * step - ww / 2, x0 + i * step + ww / 2, y0 + j * fh + wy0, y0 + k * fh + wy1, CLOSE ? 0.04 : 0.12, office(id, i, j, share));
         }
 }
+// Window columns: their centres along a wall and their width.
+struct Cols { double c[48]; int n; double w; };
+// nb bays between margins cm, in each a pair of windows `gap` apart (centre to centre)
+Cols cols_pairs(double s0, double s1, int nb, double cm, double gap, double w) {
+    Cols r; r.n = 0; r.w = w;
+    const double bay = (s1 - s0 - 2 * cm) / nb;
+    for (int b = 0; b < nb && r.n < 46; b++) { const double m = s0 + cm + (b + 0.5) * bay; r.c[r.n++] = m - gap / 2; r.c[r.n++] = m + gap / 2; }
+    return r;
+}
+// Storeys of windows punched one by one in a flat wall (brick): the wall's face from s0 to s1, from y0 for n storeys fh
+// high, a window in each storey of each column of cl whose centre lies between s0 and s1, from wy0 to wy1 over its floor, set
+// rec into the wall (close to: its reveals, its head's soffit, a stone sill, the sashes' meeting rail). Only what stands
+// over ya is drawn. Far off the wall whole and the panes on its face, a pane to every three storeys.
+void punched(MeshBuilder& mb, const Wall& w, double s0, double s1, double y0, int n, double fh, const Cols& cl, double wy0, double wy1,
+             double rec, Col wallc, Col sillc, double share, double ya = -1e9) {
+    if (n <= 0) return;
+    const int id = SEQ++;
+    const double y1 = y0 + n * fh, hw = cl.w / 2, yb = m_max(y0, ya);
+    if (yb >= y1 - 0.01) return;
+    int j0 = 0; while (j0 < n && y0 + j0 * fh < ya - 0.01) j0++;
+    if (!CLOSE) {
+        rect(mb, w, s0, s1, yb, y1, 0, wallc);
+        for (int i = 0; i < cl.n; i++) {
+            if (cl.c[i] <= s0 || cl.c[i] >= s1) continue;
+            for (int j = j0; j < n; j += 3) {
+                const int k = j + 2 < n ? j + 2 : n - 1;
+                const double g0 = y0 + j * fh + wy0, g1 = y0 + k * fh + wy1, cut = (g1 - g0) * 0.2;
+                rect(mb, w, cl.c[i] - hw, cl.c[i] + hw, g0 + cut, g1 - cut, 0.12, office(id, i, j, share));
+            }
+        }
+        return;
+    }
+    double s = s0;
+    for (int i = 0; i < cl.n; i++) {                                            // the piers between the columns
+        if (cl.c[i] <= s0 || cl.c[i] >= s1) continue;
+        const double a = cl.c[i] - hw;
+        if (a > s + 1e-6) rect(mb, w, s, a, yb, y1, 0, wallc);
+        s = cl.c[i] + hw;
+    }
+    if (s1 > s + 1e-6) rect(mb, w, s, s1, yb, y1, 0, wallc);
+    const double dr = -rec;
+    for (int i = 0; i < cl.n; i++) {
+        if (cl.c[i] <= s0 || cl.c[i] >= s1) continue;
+        const double a = cl.c[i] - hw, b = cl.c[i] + hw;
+        double yy = yb;
+        for (int j = j0; j < n; j++) {
+            const double g0 = y0 + j * fh + wy0, g1 = y0 + j * fh + wy1;
+            if (g0 > yy + 1e-6) rect(mb, w, a, b, yy, g0, 0, wallc);
+            rect(mb, w, a, b, g0, g1, dr, office(id, i, j, share));
+            face(mb, w.W(a, g0, 0), w.W(a, g1, 0), w.W(a, g1, dr), w.W(a, g0, dr), scale(wallc, 0.78), w.t);
+            face(mb, w.W(b, g0, 0), w.W(b, g1, 0), w.W(b, g1, dr), w.W(b, g0, dr), scale(wallc, 0.78), w.t * -1.0);
+            face(mb, w.W(a, g1, 0), w.W(b, g1, 0), w.W(b, g1, dr), w.W(a, g1, dr), scale(wallc, 0.58), UP * -1.0);
+            rect(mb, w, a - 0.06, b + 0.06, g0 - 0.16, g0, 0.05, sillc);                // the sill
+            const double ym = (g0 + g1) / 2; rect(mb, w, a, b, ym - 0.035, ym + 0.035, dr + 0.03, K(0.30, 0.29, 0.27));   // the sashes' meeting rail
+            yy = g1;
+        }
+        if (y1 > yy + 1e-6) rect(mb, w, a, b, yy, y1, 0, wallc);
+    }
+}
 // a parapet on a wall's top at y: the face carried up h, its coping a little proud, its back toward the roof
 void parapet(MeshBuilder& mb, const Wall& w, double s0, double s1, double y, double h, Col c, Col cope, double th = 0.4) {
     rect(mb, w, s0, s1, y, y + h - 0.2, 0, c);
@@ -888,8 +947,252 @@ void civic_opera(MeshBuilder& mb) {
 }
 }   // namespace
 
+// ============================================================================================================================
+// The Morrison Hotel
+// ============================================================================================================================
+namespace {
+// The Morrison Hotel (Marshall & Fox, 1913-18; the tower section Holabird & Roche, 1925; a fourth section 1930-31; razed
+// 1965), the south-east corner of Clark and Madison Streets. Nothing of it stands, so nothing here is measured on the
+// building: the plan is the Chicago Tribune's map of the hotel's four sections (12 January 1940; drawn to scale: its first
+// section's "67 1/2 by 190 foot plot" fits it both ways), laid on the street lines of OpenStreetMap; the rest is from the
+// photographs of 1925 and of about 1960 (Chicagology), postcards of about 1930, 1941 and 1950, and the county's air
+// photograph of 1938 (in which the tall buildings lean, the tower across the roofs south of it).
+//  - The frame: u east along Madison Street, v south along Clark Street, centred on the plan (67.9 m on Madison Street by
+//    64.8 m on Clark Street), the street grid turned 1.15 degrees.
+//  - The sections: 2, the corner (1916-18), 28.5 m on Madison Street by 29.9 m on Clark Street; 3, the tower section (1925),
+//    28.5 by 34.9 m, south of it on Clark Street; 1 (1913-15), 20.6 m wide on Madison Street and 57.9 m deep to the alley, with
+//    the hotel's entrance; 4 (1930-31), 18.8 m wide, the Hotel Chicagoan from 1937 to 1953 and so in 1950 another house in
+//    the same walls. All of 21 storeys under one cornice (the photograph of about 1960: ten bays of paired windows along
+//    Madison Street).
+//  - The tower over the Clark Street front of section 3, its west face the front's: about 21 m east and west by 27.2 m
+//    [ESTIMATED from the two photographs, give or take 3 m], its north face on the line between sections 2 and 3; 46 storeys,
+//    526 ft (160.3 m: the height cited, "unconfirmed" in the references); its corners notched for the top storeys, a top
+//    stage set in, a penthouse, two flagpoles.
+// Storeys [ESTIMATED from the photograph of about 1960]: the ground storey 6 m, the storey of the arched windows to
+// 14.5 m, a storey between white bands to 19 m, fourteen of 3.1 m to 62.4 m, a storey between bands to 65.6 m, three more
+// to 74.9 m, the cornice 77 m. The tower: twenty-two storeys of 3.1 m to the band at 143.1 m, the top stage to 155.5 m,
+// the penthouse to 160.3 m.
+const double M_HU = 33.95, M_HV = 32.4;                            // half the plan
+const double M_U12 = -5.45, M_AL = 25.5;                           // the line between sections 2 and 3 and section 1 (u); the alley (v)
+// (sections 2 and 3 meet at v = -2.5, sections 1 and 4 at u = 15.15: under one front, not drawn apart)
+const double M_BAR = -14.4, M_W1 = 3.55, M_W4 = 24.95;             // the front bar's rear wall; the court between section 1's and section 4's wings
+const double M_TU = -12.95, M_TV0 = -3.4, M_TV1 = 23.8;            // the tower: its east face, its north and south faces
+const double M_G = 6.0, M_AR = 14.5, M_B = 19.0, M_FH = 3.1, M_S1 = M_B + 14 * M_FH, M_S2 = 65.6, M_S3 = M_S2 + 3 * M_FH, M_MR = 77.0;
+const double M_T0 = M_S3, M_TB = M_T0 + 22 * M_FH, M_NOTCH = M_TB - 5 * M_FH, M_TS = 155.5, M_PH = 160.3;
+const double M_WY0 = 0.8, M_WY1 = 2.55;
+// "The first two floors will be of white Vermont granite. The nineteen stories remaining will be of red brick and white terra
+// cotta" (Inter Ocean, 10 April 1913); all dark with soot by 1950 (the photograph of about 1960)
+const Col MBRICK = K(0.38, 0.225, 0.175), MTERRA = K(0.62, 0.59, 0.53), MSTONE = K(0.50, 0.48, 0.44), MCOMMON = K(0.44, 0.33, 0.26),
+          MMETAL = K(0.18, 0.17, 0.16), MSIGN = K(0.13, 0.36, 0.33), MSIGNL = K(0.93, 0.82, 0.36);
+// The blade sign at the corner of Clark and Madison Streets, MORRISON down it: a postcard of about 1950 shows it, blue-green
+// with yellow letters [in June 1950 ASSUMED; drawn unlit, no source for its lighting]. The roof sign HOTEL MORRISON of 1925
+// is on no picture after the 1930s and the tall sign on the tower's north face is on the photograph of about 1960 only
+// [after 1950, perhaps the renovation of 1952: ASSUMED], so neither is drawn.
+const bool M_CORNER_SIGN = true;
+
+// a street front of the main block: the base (the shops, the tall arched windows of the second storey in rusticated
+// stone, a storey between two white bands), fourteen storeys of paired windows in the brick, a storey between bands,
+// three more and the cornice; `canopy`: the bay (from s = 0) whose two bays carry the entrance's canopy, or -1
+void m_front(MeshBuilder& mb, const Wall& w, int nb, double cm, int canopy, double share) {
+    const int id = SEQ++;
+    const double L = w.len, bay = (L - 2 * cm) / nb;
+    const Cols cl = cols_pairs(0, L, nb, cm, 2.0, 1.15);
+    // the ground storey: shop fronts between stone piers
+    if (!CLOSE) {
+        rect(mb, w, 0, L, FY, M_B, 0, MSTONE);
+        for (int b = 0; b < nb; b++) {
+            const double m = cm + (b + 0.5) * bay;
+            rect(mb, w, m - bay / 2 + 0.6, m + bay / 2 - 0.6, 0.6, M_G - 1.2, 0.1, shopglass(hash2(id * 37 + b, SEED + 11)));
+            rect(mb, w, m - 1.6, m + 1.6, M_G + 1.6, M_AR - 1.2, 0.1, office(id, b, 1, 0.5));
+        }
+    } else {
+        double s = 0;
+        for (int b = 0; b < nb; b++) {
+            const double m = cm + (b + 0.5) * bay, a = m - bay / 2 + 0.6, c = m + bay / 2 - 0.6;
+            rect(mb, w, s, a, FY, M_G, 0, MSTONE); s = c;
+            rect(mb, w, a, c, FY, 0.5, -0.25, scale(MSTONE, 0.7));
+            const double h = hash2(id * 37 + b, SEED + 11);
+            opening(mb, w, a, c, 0.5, M_G - 1.2, 0.3, MSTONE, shopglass(h));
+            rect(mb, w, a, c, M_G - 1.2, M_G, 0, scale(MMETAL, 1.4));                   // the sign band over the shop
+            for (int q = 1; q < 3; q++) rect(mb, w, a + (c - a) * q / 3 - 0.035, a + (c - a) * q / 3 + 0.035, 0.5, M_G - 1.2, -0.27, MMETAL);
+        }
+        rect(mb, w, s, L, FY, M_G, 0, MSTONE);
+        block(mb, w, 0, L, M_G - 0.1, M_G + 0.3, 0, 0.2, MTERRA, true);
+        // the second storey: a tall round-arched window to each bay, the stone in courses
+        s = 0;
+        for (int b = 0; b < nb; b++) {
+            const double m = cm + (b + 0.5) * bay, r = 1.75, ys = M_AR - 1.2 - r, y0 = M_G + 1.3;
+            rect(mb, w, s, m - r, M_G + 0.3, M_AR, 0, MSTONE); s = m + r;
+            rect(mb, w, m - r, m + r, M_G + 0.3, y0, 0, MSTONE);
+            rect(mb, w, m - r, m + r, M_AR - 1.2, M_AR, 0, MSTONE);
+            const Col g = office(id, b, 1, 0.5);
+            rect(mb, w, m - r, m + r, y0, ys, -0.35, g);
+            const int n = 6;
+            for (int k = 0; k < n; k++) {                                               // the arch: the glass and the stone over it
+                const double a0 = PI * k / n, a1 = PI * (k + 1) / n;
+                const double x0 = m - r * m_cos(a0), x1 = m - r * m_cos(a1), h0 = ys + r * m_sin(a0), h1 = ys + r * m_sin(a1);
+                face(mb, w.W(x0, ys, -0.35), w.W(x1, ys, -0.35), w.W(x1, h1, -0.35), w.W(x0, h0, -0.35), g, w.n);
+                face(mb, w.W(x0, h0, 0), w.W(x1, h1, 0), w.W(x1, M_AR - 1.2, 0), w.W(x0, M_AR - 1.2, 0), MSTONE, w.n);
+            }
+            face(mb, w.W(m - r, y0, 0), w.W(m - r, ys, 0), w.W(m - r, ys, -0.35), w.W(m - r, y0, -0.35), scale(MSTONE, 0.75), w.t);
+            face(mb, w.W(m + r, y0, 0), w.W(m + r, ys, 0), w.W(m + r, ys, -0.35), w.W(m + r, y0, -0.35), scale(MSTONE, 0.75), w.t * -1.0);
+            rect(mb, w, m - 0.05, m + 0.05, y0, ys + r, -0.3, MMETAL); rect(mb, w, m - r, m + r, ys - 0.06, ys + 0.06, -0.3, MMETAL);
+            block(mb, w, m - r - 0.25, m + r + 0.25, y0 - 0.35, y0, 0, 0.25, MTERRA, true);   // its sill
+        }
+        rect(mb, w, s, L, M_G + 0.3, M_AR, 0, MSTONE);
+        for (double y = M_G + 1.0; y < M_AR - 0.3; y += 0.75) for (int b = 0; b <= nb; b++) {      // the courses' joints on the piers
+            const double a = b == 0 ? 0 : cm + (b - 0.5) * bay + 1.75, c = b == nb ? L : cm + (b + 0.5) * bay - 1.75;
+            rect(mb, w, a, c, y - 0.035, y + 0.035, 0.012, scale(MSTONE, 0.72));
+        }
+    }
+    // the third storey between two white bands
+    block(mb, w, -0.1, L + 0.1, M_AR, M_AR + 0.7, 0, 0.3, MTERRA, CLOSE);
+    punched(mb, w, 0, L, M_AR + 0.7, 1, M_B - 0.6 - M_AR - 0.7, cl, 0.55, 2.4, 0.25, MTERRA, MTERRA, share);
+    block(mb, w, -0.1, L + 0.1, M_B - 0.6, M_B, 0, 0.35, MTERRA, CLOSE);
+    // the shaft, the storey between bands, the top three and the cornice
+    punched(mb, w, 0, L, M_B, 14, M_FH, cl, M_WY0, M_WY1, 0.25, MBRICK, MTERRA, share);
+    block(mb, w, -0.1, L + 0.1, M_S1, M_S1 + 0.45, 0, 0.25, MTERRA, CLOSE);
+    punched(mb, w, 0, L, M_S1 + 0.45, 1, M_S2 - 0.45 - M_S1 - 0.45, cl, 0.4, 2.1, 0.25, MTERRA, MTERRA, share);
+    block(mb, w, -0.1, L + 0.1, M_S2 - 0.45, M_S2, 0, 0.3, MTERRA, CLOSE);
+    punched(mb, w, 0, L, M_S2, 3, M_FH, cl, M_WY0, M_WY1, 0.25, MBRICK, MTERRA, share);
+    rect(mb, w, 0, L, M_S3, M_MR - 1.1, 0, MTERRA);                                       // the frieze
+    if (CLOSE) for (int b = 0; b < nb * 2; b++) rect(mb, w, cm + (b + 0.5) * bay / 2 - 0.3, cm + (b + 0.5) * bay / 2 + 0.3, M_S3 + 0.35, M_S3 + 0.95, 0.02, scale(MTERRA, 0.7));
+    block(mb, w, -0.6, L + 0.6, M_MR - 1.1, M_MR - 0.5, 0, 0.9, MTERRA, true);
+    block(mb, w, -0.8, L + 0.8, M_MR - 0.5, M_MR, 0, 1.15, scale(MTERRA, 1.05), false);
+    // the entrance's canopy: over the walk on chains, lamps under it [its form ASSUMED: every picture shows a canopy here]
+    if (canopy >= 0) {
+        const double a = cm + canopy * bay + 0.4, c = cm + (canopy + 2) * bay - 0.4;
+        block(mb, w, a, c, 4.3, 5.0, 0, 4.2, MMETAL, true);
+        rect(mb, w, a, c, 4.3, 5.0, 4.22, scale(MMETAL, 1.5));
+        if (CLOSE) {
+            letters(mb, w, (a + c) / 2, 4.65, "MORRISON HOTEL", 0.42, 0.075, 1.5, MTERRA, 4.24);
+            for (double x = a + 0.8; x < c - 0.4; x += 1.6) { double cu, cv; uv_of(w, x, 2.2, cu, cv); box(mb, cu - 0.12, cu + 0.12, cv - 0.12, cv + 0.12, 4.12, 4.3, LAMPW, LAMPW); }
+            opening(mb, w, (a + c) / 2 - 2.4, (a + c) / 2 + 2.4, 0, 3.6, 0.9, MSTONE, A(K(0.16, 0.145, 0.115), 0.02), 0.31);
+        } else rect(mb, w, a + 0.5, c - 0.5, 4.1, 4.28, 2.2, LAMPW);
+    }
+}
+// a rear or lot-line wall of the main block: common brick, single windows where rooms look out
+void m_rear(MeshBuilder& mb, const Wall& w, double ya, double step, double share) {
+    plain(mb, w, 0, w.len, ya > 0 ? ya : FY, M_MR - 0.6, M_B, 18, M_FH, step, 1.1, M_WY0, M_WY1, MCOMMON, share);
+    block(mb, w, 0, w.len, M_MR - 0.6, M_MR - 0.2, -0.3, 0.06, MTERRA, CLOSE);
+}
+
+void morrison(MeshBuilder& mb) {
+    SEQ = 0;
+    const double sh = 0.42;                    // the share of the rooms lit after dark
+    // ---- the main block of 21 storeys ----
+    const Wall wn = wall_out(-M_HU, -M_HV, M_HU, -M_HV, 0, -1);         // Madison Street (north), s from Clark Street
+    const Wall wc = wall_out(-M_HU, -M_HV, -M_HU, M_HV, -1, 0);         // Clark Street (west), s from Madison Street
+    m_front(mb, wn, 10, 0, 4, sh);
+    m_front(mb, wc, 9, 1.8, 4, sh);
+    // the walls on the lot lines and the alley, and the court between the wings of sections 1 and 4
+    const Wall ws3 = wall_out(-M_HU, M_HV, M_U12, M_HV, 0, 1), we3 = wall_out(M_U12, M_AL, M_U12, M_HV, 1, 0);       // section 3's south wall and its return
+    const Wall wa1 = wall_out(M_U12, M_AL, M_W1, M_AL, 0, 1), wa4 = wall_out(M_W4, M_AL, M_HU, M_AL, 0, 1);          // the wings' ends on the alley
+    const Wall we = wall_out(M_HU, -M_HV, M_HU, M_AL, 1, 0);                                                         // the east wall, over the Hartford Building
+    const Wall c1 = wall_out(M_W1, M_BAR, M_W1, M_AL, 1, 0), c4 = wall_out(M_W4, M_BAR, M_W4, M_AL, -1, 0), cb = wall_out(M_W1, M_BAR, M_W4, M_BAR, 0, 1);
+    m_rear(mb, ws3, 0, 4.4, sh * 0.5); m_rear(mb, we3, 0, 3.4, sh * 0.5); m_rear(mb, wa1, 0, 3.4, sh * 0.7); m_rear(mb, wa4, 0, 3.4, sh * 0.7);
+    m_rear(mb, c1, 12.0, 3.4, sh * 0.7); m_rear(mb, c4, 12.0, 3.4, sh * 0.7); m_rear(mb, cb, 12.0, 3.4, sh * 0.7);
+    // the east wall: blank against the Hartford Building's fourteen storeys, a few windows over it
+    rect(mb, we, 0, we.len, FY, 56.0, 0, MCOMMON);
+    plain(mb, we, 0, we.len, 56.0, M_MR - 0.6, M_B, 18, M_FH, 6.8, 1.1, M_WY0, M_WY1, MCOMMON, sh * 0.5);
+    block(mb, we, 0, we.len, M_MR - 0.6, M_MR - 0.2, -0.3, 0.06, MTERRA, CLOSE);
+    // the court's floor: the low roof over the lobby and the dining rooms, a skylight in it (bright on the air photograph of 1938)
+    flat(mb, M_W1, M_BAR, M_W4, M_AL, 12.0, TAR);
+    { const Wall wal = wall_out(M_W1, M_AL, M_W4, M_AL, 0, 1); rect(mb, wal, 0, wal.len, FY, 12.6, 0, MCOMMON); }
+    if (CLOSE) box(mb, M_W1 + 4, M_W4 - 4, M_BAR + 14, M_AL - 5, 12.0, 13.6, K(0.46, 0.50, 0.52), K(0.62, 0.66, 0.68));
+    // the roofs: sections 2 and 3 about the tower, the front bar, the two wings
+    const double RY = M_MR - 0.9;
+    flat(mb, -M_HU, -M_HV, M_U12, M_TV0, RY, TAR); flat(mb, M_TU, M_TV0, M_U12, M_TV1, RY, TAR); flat(mb, -M_HU, M_TV1, M_U12, M_HV, RY, TAR);
+    flat(mb, M_U12, -M_HV, M_HU, M_BAR, RY, TAR); flat(mb, M_U12, M_BAR, M_W1, M_AL, RY, TAR); flat(mb, M_W4, M_BAR, M_HU, M_AL, RY, TAR);
+    if (CLOSE) {                               // the roof houses (the photograph of about 1960)
+        box(mb, -22.0, -12.0, -22.0, -14.0, RY, RY + 3.4, MCOMMON, TAR); box(mb, 2.0, 14.0, -24.0, -17.0, RY, RY + 3.8, MCOMMON, TAR);
+        box(mb, 26.0, 32.0, -26.0, -18.0, RY, RY + 3.2, MCOMMON, TAR); box(mb, -3.5, 1.5, 4.0, 12.0, RY, RY + 4.5, MCOMMON, TAR);
+    }
+    // ---- the tower ----
+    const Wall tw = wall_out(-M_HU, M_TV0, -M_HU, M_TV1, -1, 0);        // Clark Street (west), s from the north
+    const Wall te = wall_out(M_TU, M_TV0, M_TU, M_TV1, 1, 0);           // east
+    const Wall tn = wall_out(-M_HU, M_TV0, M_TU, M_TV0, 0, -1);         // north, s from Clark Street
+    const Wall ts = wall_out(-M_HU, M_TV1, M_TU, M_TV1, 0, 1);          // south
+    const Wall* t4[4] = {&tw, &te, &tn, &ts};
+    const double NC = 2.2;                     // the corners' notch
+    for (int k = 0; k < 4; k++) {
+        const Wall& w = *t4[k]; const double L = w.len; const int nb = k < 2 ? 4 : 3;
+        const Cols cl = cols_pairs(0, L, nb, k < 2 ? 0 : 1.0, 2.0, 1.15);
+        // the brick piers that run up between the bays (the photographs show the tower's faces ribbed)
+        punched(mb, w, 0, L, M_T0, 17, M_FH, cl, M_WY0, M_WY1, 0.25, MBRICK, MTERRA, sh);
+        punched(mb, w, NC, L - NC, M_NOTCH, 5, M_FH, cl, M_WY0, M_WY1, 0.25, MBRICK, MTERRA, sh);
+        if (k == 0) rect(mb, w, 0, L, M_S3, M_T0 + 0.01, 0, MBRICK);
+        if (CLOSE) for (int b = 0; b <= nb; b++) {
+            const double sb = (k < 2 ? 0 : 1.0) + b * (L - (k < 2 ? 0 : 2.0)) / nb;
+            const double a = m_max(sb - 0.45, b == 0 ? NC * 0 : 0), c = m_min(sb + 0.45, L);
+            block(mb, w, a, c, M_T0 + 0.6, b == 0 || b == nb ? M_NOTCH : M_TB, 0, 0.18, scale(MBRICK, 1.08), false);
+        }
+        // the notch's returns and its little roof, a terra cotta cap
+        for (int e = 0; e < 2; e++) {
+            const double s0 = e ? L - NC : NC;
+            face(mb, w.W(s0, M_NOTCH, 0), w.W(s0, M_TB, 0), w.W(s0, M_TB, -NC), w.W(s0, M_NOTCH, -NC), scale(MBRICK, 0.85), e ? w.t : w.t * -1.0);
+            block(mb, w, e ? L - NC : 0, e ? L : NC, M_NOTCH - 0.5, M_NOTCH + 0.5, -NC, 0.12, MTERRA, false);
+        }
+        // the band at the shaft's head
+        block(mb, w, NC - 0.2, L - NC + 0.2, M_TB - 0.4, M_TB + 0.5, 0, 0.3, MTERRA, CLOSE);
+    }
+    flat(mb, -M_HU, M_TV0, M_TU, M_TV1, M_TB, TAR);
+    // the top stage, set in: tall windows (the ballroom and the club under the roof), terra cotta piers, a parapet with blocks
+    {
+        const double in = 1.2, u0 = -M_HU + in, u1 = M_TU - in, v0 = M_TV0 + in, v1 = M_TV1 - in;
+        const Wall s4[4] = {wall_out(u0, v0, u0, v1, -1, 0), wall_out(u1, v0, u1, v1, 1, 0), wall_out(u0, v0, u1, v0, 0, -1), wall_out(u0, v1, u1, v1, 0, 1)};
+        for (int k = 0; k < 4; k++) {
+            const Wall& w = s4[k]; const double L = w.len; const int nb = k < 2 ? 4 : 3; const int id = SEQ++;
+            const double cm = 2.0, bay = (L - 2 * cm) / nb;
+            rect(mb, w, 0, cm, M_TB, M_TS, 0, MBRICK); rect(mb, w, L - cm, L, M_TB, M_TS, 0, MBRICK);
+            rect(mb, w, cm, L - cm, M_TB, M_TB + 1.6, 0, MBRICK); rect(mb, w, cm, L - cm, M_TS - 2.0, M_TS, 0, MTERRA);
+            for (int b = 0; b < nb; b++) {
+                const double m = cm + (b + 0.5) * bay, hw = bay / 2 - 0.55;
+                rect(mb, w, m - bay / 2, m - hw, M_TB + 1.6, M_TS - 2.0, 0, MTERRA); rect(mb, w, m + hw, m + bay / 2, M_TB + 1.6, M_TS - 2.0, 0, MTERRA);
+                rect(mb, w, m - hw, m + hw, M_TB + 1.6, M_TS - 2.0, -0.4, office(id, b, 0, 0.6));
+                if (CLOSE) {
+                    rect(mb, w, m - hw, m + hw, M_TB + 5.2, M_TB + 5.9, -0.36, MMETAL);
+                    for (int q = 1; q < 3; q++) rect(mb, w, m - hw + 2 * hw * q / 3 - 0.05, m - hw + 2 * hw * q / 3 + 0.05, M_TB + 1.6, M_TS - 2.0, -0.36, MMETAL);
+                }
+            }
+            block(mb, w, -0.15, L + 0.15, M_TS - 0.5, M_TS + 0.9, -0.4, 0.2, MTERRA, CLOSE);
+            if (CLOSE) { block(mb, w, 0, 1.4, M_TS + 0.9, M_TS + 2.2, -0.4, 0.2, MTERRA, false); block(mb, w, L - 1.4, L, M_TS + 0.9, M_TS + 2.2, -0.4, 0.2, MTERRA, false); }
+        }
+        flat(mb, u0, v0, u1, v1, M_TS, TAR);
+        // the penthouse over the lifts, and the two flagpoles the photograph of about 1960 shows
+        const double pu = (u0 + u1) / 2, pv = (v0 + v1) / 2;
+        box(mb, pu - 6.0, pu + 6.0, pv - 7.0, pv + 7.0, M_TS, M_PH, MBRICK, TAR);
+        for (int e = -1; e <= 1; e += 2) {
+            const double r = CLOSE ? 0.11 : 0.22;
+            box(mb, pu - r, pu + r, pv + e * 4.0 - r, pv + e * 4.0 + r, M_PH, M_PH + 14.0, K(0.6, 0.6, 0.58), K(0.6, 0.6, 0.58));
+        }
+    }
+    // ---- the blade sign at the corner of Clark and Madison Streets ----
+    if (M_CORNER_SIGN) {
+        const V3 o = normalize(H(-1, -1)), sd = normalize(H(1, -1));         // out along the corner's diagonal; the blade's thickness
+        const V3 base = P(-M_HU, -M_HV, 21.5) + o * 0.3;
+        const double wd = 1.7, ht = 15.5, th = 0.3;
+        face(mb, base + sd * th, base + o * wd + sd * th, base + o * wd + sd * th + UP * ht, base + sd * th + UP * ht, MSIGN, sd);
+        face(mb, base - sd * th, base + o * wd - sd * th, base + o * wd - sd * th + UP * ht, base - sd * th + UP * ht, MSIGN, sd * -1.0);
+        face(mb, base + o * wd - sd * th, base + o * wd + sd * th, base + o * wd + sd * th + UP * ht, base + o * wd - sd * th + UP * ht, scale(MSIGN, 0.8), o);
+        face(mb, base - sd * th + UP * ht, base + sd * th + UP * ht, base + o * wd + sd * th + UP * ht, base + o * wd - sd * th + UP * ht, scale(MSIGN, 1.1), UP);
+        if (CLOSE) {
+            const char* name = "MORRISON";
+            for (int i = 0; i < 8; i++) {
+                const char one[2] = {name[i], 0};
+                const V3 c = base + o * (wd / 2) + UP * (ht - 1.3 - i * 1.84);
+                text3(mb, c + sd * (th + 0.02), o, UP, sd, one, 1.3, 0.22, 0, MSIGNL);
+                text3(mb, c - sd * (th + 0.02), o * -1.0, UP, sd * -1.0, one, 1.3, 0.22, 0, MSIGNL);
+            }
+        } else for (int e = -1; e <= 1; e += 2) face(mb, base + o * 0.5 + sd * (e * (th + 0.03)) + UP * 0.8, base + o * 1.2 + sd * (e * (th + 0.03)) + UP * 0.8,
+                                                      base + o * 1.2 + sd * (e * (th + 0.03)) + UP * (ht - 0.8), base + o * 0.5 + sd * (e * (th + 0.03)) + UP * (ht - 0.8), scale(MSIGNL, 0.8), sd * (double)e);
+    }
+}
+}   // namespace
+
 void opera_morrison_model(MeshBuilder& mb, const SkyTier& t, const SkyModel& m, V3 c, bool close, double foot) {
     (void)t;
     C = c; E = normalize(V3{m.ex, 0, m.ez}); S = V3{-E.z, 0, E.x}; FY = -m_max(foot, 0.3); CLOSE = close; SEED = m.building * 7 + 3;
     if (m.kind == MODEL_CIVIC_OPERA) civic_opera(mb);
+    else morrison(mb);
 }

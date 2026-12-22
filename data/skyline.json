@@ -904,94 +904,137 @@
   "rank": 8,
   "name": "Morrison Hotel (tower)",
   "name_today": "demolished 1965; site of Chase Tower (10 S. Dearborn)",
-  "address": "15-29 S. Clark St (hotel at SE corner Clark & Madison)",
-  "lat": 41.8814,
-  "lon": -87.63058,
+  "address": "the south-east corner of Clark and Madison Streets: 79-99 W. Madison St and 1-29 S. Clark St (the tower section 15-29 S. Clark St); with 63-69 W. Madison St, the Hotel Chicagoan in 1950",
+  "lat": 41.8815826,
+  "lon": -87.6303054,
   "year": 1925,
   "height_ft_cited": 526,
   "height_m": 160.3,
   "top_m": 160.3,
-  "floors": 45,
+  "floors": 46,
   "plan": {
-   "ew_m": 36.0,
-   "ns_m": 40.0,
-   "shape": "rectangle (the 1925 tower section on Clark St); earlier 21-23 storey hotel sections adjoin to the north and east along Madison",
-   "note": "No plan dimensions found; all [estimated]. lat/lon = centre of the 1925 Clark St section. Height 526 ft sourced but marked unconfirmed by SkyscraperPage; 42-46 storeys by source."
+   "ew_m": 67.9,
+   "ns_m": 64.8,
+   "shape": "four sections under one cornice of 21 storeys: the corner (section 2), the tower section south of it on Clark Street (3), the first section east of the corner on Madison Street (1) and a fourth east of that (4, the Hotel Chicagoan from 1937 to 1953); sections 1 and 4 run back to the alley as two wings with a court between them; the tower of 46 storeys over the Clark Street front of section 3, its west face the front's",
+   "note": "The plan is the Chicago Tribune's map of the four sections (12 January 1940), drawn to scale (section 1's '67 1/2 by 190 foot plot' fits it both ways): section 2, 93.5 ft on Madison Street by 98 ft on Clark Street; section 3, 93.5 by 114.5 ft; section 1, 67.5 by 190 ft; section 4, 61.6 ft wide; 222.6 ft (67.9 m) on Madison Street and 212.5 ft (64.8 m) on Clark Street in all, laid from the corner of the streets' building lines (their centre lines from OpenStreetMap, both streets 80 ft wide). The tower's plan, about 21 m east and west by 27.2 m [estimated from the photographs of 1925 and of about 1960, give or take 3 m; nothing measured]; the court between the wings of sections 1 and 4 [estimated from the air photograph of 1938]. Heights [estimated from the photographs]: the cornice 77 m, the tower's shaft 143.1 m, its top stage 155.5 m, the penthouse 160.3 m (526 ft, cited; marked unconfirmed by the references)."
   },
   "tiers": [
    {
     "from_m": 0,
-    "to_m": 82,
-    "ew_m": 36,
-    "ns_m": 40,
-    "offset_east_m": 0,
+    "to_m": 77.0,
+    "ew_m": 28.5,
+    "ns_m": 64.8,
+    "offset_east_m": -19.7,
     "offset_south_m": 0,
     "shape": "box",
-    "note": "1925 section, about 23 storeys [estimated]"
+    "note": "sections 2 and 3 on Clark Street: 21 storeys [estimated height]"
    },
    {
     "from_m": 0,
-    "to_m": 76,
-    "ew_m": 58,
-    "ns_m": 26,
-    "offset_east_m": 11,
-    "offset_south_m": -33,
+    "to_m": 77.0,
+    "ew_m": 39.4,
+    "ns_m": 18.0,
+    "offset_east_m": 14.25,
+    "offset_south_m": -23.4,
     "shape": "box",
-    "note": "1915/1918 hotel sections running east along Madison St, about 21 storeys [estimated]"
+    "note": "sections 1 and 4 on Madison Street: the front bar [its depth estimated]"
    },
    {
-    "from_m": 82,
-    "to_m": 132,
-    "ew_m": 18,
-    "ns_m": 18,
-    "offset_east_m": -4,
-    "offset_south_m": 0,
+    "from_m": 0,
+    "to_m": 77.0,
+    "ew_m": 9.0,
+    "ns_m": 39.9,
+    "offset_east_m": -0.95,
+    "offset_south_m": 5.55,
     "shape": "box",
-    "note": "slender square tower toward the Clark St front [estimated]"
+    "note": "section 1's wing back to the alley [estimated from the air photograph of 1938]"
    },
    {
-    "from_m": 132,
-    "to_m": 148,
-    "ew_m": 13,
-    "ns_m": 13,
-    "offset_east_m": -4,
-    "offset_south_m": 0,
+    "from_m": 0,
+    "to_m": 77.0,
+    "ew_m": 9.0,
+    "ns_m": 39.9,
+    "offset_east_m": 29.45,
+    "offset_south_m": 5.55,
     "shape": "box",
-    "note": "upper setback [estimated]"
+    "note": "section 4's wing (the Hotel Chicagoan in 1950) [estimated]"
    },
    {
-    "from_m": 148,
+    "from_m": 0,
+    "to_m": 12.0,
+    "ew_m": 21.4,
+    "ns_m": 39.9,
+    "offset_east_m": 14.25,
+    "offset_south_m": 5.55,
+    "shape": "box",
+    "note": "the court between the wings: the low roof over the lobby and the dining rooms [estimated]"
+   },
+   {
+    "from_m": 77.0,
+    "to_m": 143.1,
+    "ew_m": 21.0,
+    "ns_m": 27.2,
+    "offset_east_m": -23.45,
+    "offset_south_m": 10.2,
+    "shape": "box",
+    "note": "the tower over the Clark Street front of section 3, its west face the front's [plan estimated from photographs]"
+   },
+   {
+    "from_m": 143.1,
+    "to_m": 155.5,
+    "ew_m": 18.6,
+    "ns_m": 24.8,
+    "offset_east_m": -23.45,
+    "offset_south_m": 10.2,
+    "shape": "box",
+    "note": "the top stage, set in [estimated]"
+   },
+   {
+    "from_m": 155.5,
     "to_m": 160.3,
-    "ew_m": 8,
-    "ns_m": 8,
-    "offset_east_m": -4,
-    "offset_south_m": 0,
+    "ew_m": 12.0,
+    "ns_m": 14.0,
+    "offset_east_m": -23.45,
+    "offset_south_m": 10.2,
     "shape": "box",
-    "note": "lantern / top stage with flagpole above [estimated]"
+    "note": "the penthouse; 526 ft (cited); two flagpoles over it, not tiers"
    }
   ],
   "colours": {
    "walls": [
-    0.52,
-    0.33,
-    0.26
+    0.38,
+    0.225,
+    0.175
    ],
    "crown": [
-    0.78,
-    0.75,
-    0.68
+    0.62,
+    0.59,
+    0.53
    ],
-   "note": "Red-brown brick with white terra cotta/stone trim (1913 plan and later descriptions; one source says limestone and terra cotta). Light-coloured top [estimated]."
+   "note": "'The first two floors will be of white Vermont granite. The nineteen stories remaining will be of red brick and white terra cotta' (Inter Ocean, 10 April 1913); the tower the same (postcards); all dark with soot by 1950 (the photograph of about 1960) [shades estimated]."
   },
-  "lit_at_night": "Not documented; a large rooftop hotel sign is likely. A 'Lindbergh Light' on a 200 ft mast was proposed in 1928 but evidently not built.",
+  "lit_at_night": "Not documented. The rooms' windows one by one, the shops and the entrance's canopy lamps [assumed]. The blade sign at the corner is drawn unlit (no source for its lighting). A 'Lindbergh Light' on a 200 ft mast was proposed for the roof in 1928 but evidently not built.",
   "sources": [
    "https://en.wikipedia.org/wiki/Morrison_Hotel_(Chicago)",
-   "https://en.wikipedia.org/wiki/List_of_tallest_buildings_in_Chicago",
-   "https://chicagology.com/skyscrapers/skyscrapers035/",
+   "https://chicagology.com/skyscrapers/skyscrapers035/ (Chicago Examiner 29 October 1911; Inter Ocean 10 April 1913; Chicago Tribune 20 March 1928, 12 January 1940 with its map of the four sections, 9 April 1953, 3 January 1965; the pictures of 1925 and of about 1960; the Ross & Browne map of 1928)",
+   "https://chicagoyimby.com/2023/03/lost-legends-2-the-morrison-hotel-in-the-loop.html (the photograph of about 1960 from the north-east; a postcard of about 1950 with the blade sign at the corner)",
+   "https://collections.carli.illinois.edu/digital/collection/nby_teich/id/416195 (Curt Teich postcards, Newberry Library: nby_teich 416195 about 1930 with the roof sign, 417048 about 1941 without it, 417366 with a second tower that was never built)",
+   "https://data.isgs.illinois.edu/arcgis/rest/services/Imagery/IL_Cook_1938_39/ImageServer (the county's air photograph of 1938: the roofs, the tower's lean across them)",
    "https://www.skyscrapercenter.com/building/morrison-hotel/3286"
   ],
-  "confidence": 1,
-  "height_ft_cited_m": 160.3
+  "confidence": 2,
+  "height_ft_cited_m": 160.3,
+  "coord_basis": "the middle of the plan of the Tribune's map of 1940 (67.9 m on Madison Street by 64.8 m on Clark Street), laid from the south-east corner of Clark and Madison Streets' building lines (40 ft from the streets' centre lines on OpenStreetMap), the street grid turned 1.15 degrees from the frame's east; the air photograph of 1938 shows the block's roofs where this puts them",
+  "notes": "Razed 1965 (the First National Bank's, now Chase Tower's, ground). Modelled in full (src/opera_morrison.cpp). Sourced: the four sections' plan (Tribune, 1940), 21 storeys under one cornice with ten bays of paired windows on Madison Street (the photograph of about 1960), brick and white terra cotta over a stone base, the tower over the Clark Street front at the block's south end. Estimated: the tower's plan and every height but the cited 526 ft; the court; the windows' counts on Clark Street and the tower. In June 1950 the fourth section was the Hotel Chicagoan, a separate house (1937-1953), drawn as part of the block. Signs: the blade sign at the corner from a postcard of about 1950 [assumed for June 1950, unlit]; the roof sign of 1925 and the tower's tall sign of about 1960 are not drawn.",
+  "model": {
+   "kind": "morrison",
+   "plan_m": [
+    67.9,
+    64.8
+   ],
+   "grid_deg": 1.15,
+   "note": "src/opera_morrison.cpp: the Tribune's map of 1940, photographs of 1925 and about 1960, postcards of about 1930, 1941 and 1950, the air photograph of 1938, the street lines of OpenStreetMap"
+  }
  },
  {
   "rank": 9,

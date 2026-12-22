@@ -6028,3 +6028,59 @@ masses and a pane to every three storeys of a bay, no ornament.
     -87.6374793), the grid turned 1.1 degrees. Its ground tiers follow the plan (the slab, the colonnade, the two wings,
     the opera house). The scene draws the river's east bank a few metres west of the river wall, which in truth stands
     in the water; the river's outline is the scene's, not changed here.
+
+- **The Morrison Hotel** (Marshall & Fox, from 1913; the tower section Holabird & Roche, 1925; a fourth section 1930-31;
+  razed 1965 for the First National Bank's tower), the south-east corner of Clark and Madison Streets, 260 m east of the
+  'L' on Wells Street. Triangles close to and far off: 24,510 and 2,206. Nothing of it stands and no measured plan was
+  found, so nothing here is measured on the building. Sources: the Chicago Examiner of 29 October 1911, the Inter Ocean
+  of 10 April 1913, the Chicago Tribune of 20 March 1928, 12 January 1940 (with a map of the hotel's four sections), 9
+  April 1953 and 3 January 1965, a photograph of 1925 from the north-west and one of about 1960 from the north-east
+  (Chicagology, skyscrapers035); postcards of about 1930 and one dated 1941 (Curt Teich, the Newberry Library's collection through
+  CARLI) and a colour postcard of about 1950 (Chicago YIMBY's article on the hotel); the county's air photograph of 1938
+  (`cook1938`); OpenStreetMap's centre lines of Clark and Madison Streets; Wikipedia's "Morrison Hotel (Chicago)".
+  - "The first section of 21 stories was erected in 1911 ... located at 71 to 79 West Madison. The second section ... was
+    built a few years later, at the southeast corner of Madison and Clark. This was followed, in 1925, by the third or
+    tower section, of 42 stories, with 860 rooms, fronting at 15 to 29 South Clark. The fourth section, of 450 rooms,
+    located at 67 West Madison, was built in 1930 ... [it] was sliced off the building in 1937 to become the Hotel
+    Chicagoan. All openings between this and the adjoining units were bricked up" (Tribune, 12 January 1940; the First
+    National Bank bought the Chicagoan in April 1953 and it was joined to the Morrison again: in June 1950 the east
+    quarter of the block was another hotel in the same walls). "The first two floors will be of white Vermont granite.
+    The nineteen stories remaining will be of red brick and white terra cotta" (Inter Ocean, 10 April 1913).
+  - *The plan* is the Tribune's map, which is drawn to scale (the first section's "67 1/2 by 190 foot plot" fits it both
+    ways): the corner section 28.5 m on Madison Street by 29.9 m on Clark Street, the tower section 28.5 by 34.9 m south
+    of it, the first section 20.6 m wide and 57.9 m deep to the alley, the fourth 18.8 m wide; 67.9 m on Madison Street
+    and 64.8 m on Clark Street in all, laid on the two streets' lines (each street 80 ft wide about OpenStreetMap's
+    centre line), the grid turned 1.15 degrees. The air photograph of 1938 shows the same arrangement: one block at the
+    corner, a light court open to the alley between the rear wings of the first and fourth sections, the tower over the
+    south end of the Clark Street front.
+  - *The tower* stands over the Clark Street front of its section, its west face the front's own (the photograph of
+    1925, the postcard of about 1950) and its north face about on the line between the second and third sections; 526 ft
+    (160.3 m) is the height cited, without a first source, and 45 or 46 storeys (the Tribune says 42).
+  - *Drawn:* the two street fronts under one cornice (shops, a storey of tall round-arched windows in rusticated stone,
+    a storey between two white bands, fourteen storeys of paired windows in the brick, a storey between bands, three
+    more, the frieze and cornice; ten bays on Madison Street as the photograph of about 1960 shows, nine on Clark
+    Street), the entrance's canopy on Madison Street and one on Clark Street; the rear wings, the court with its low
+    roof and skylight, the east wall blank where the Hartford Building stood against it; the tower's four faces ribbed
+    with brick piers, its corners cut back for the top five storeys, the band at its head, the top stage set in with
+    tall windows between terra cotta piers, the penthouse and two flagpoles; the blade sign MORRISON at the corner.
+  - *June 1950.* The roof sign HOTEL MORRISON of the 1925 photograph and the cards of about 1930 is not on the card the
+    Newberry Library dates 1941 nor on any later picture, and is not drawn; the tall sign MORRISON HOTEL on the tower's north face is on the photograph of about 1960 only
+    (the hotel was sold and renovated in 1952) and is not drawn; the blade sign at the corner, blue-green with yellow
+    letters, is on the colour postcard of about 1950 (its cars are of 1949-50) and is drawn. `M_CORNER_SIGN` in the
+    source turns it off.
+  - *After dark:* the rooms' windows one by one, the shops and the canopies' lamps. No floodlighting and no lit sign
+    was found in any source; the blade sign is drawn unlit.
+  - ESTIMATED: every height but the cited top (the ground storey 6 m, the arched storey to 14.5 m, the third to 19 m,
+    3.1 m a storey above, the main cornice 77 m, the tower's band 143.1 m, its top stage 155.5 m: storeys counted on the
+    photograph of about 1960, give or take 4 m); the tower's plan (21 m east and west by 27.2 m, from three and four bays
+    on the photographs and about 23 m east and west on the air photograph, in which tall buildings lean: give or take
+    3 m); the position on the ground (give or take 3 m); the brick's and terra cotta's shades under the soot of 1950.
+  - ASSUMED: the rear and court walls (common brick, plain windows) and the windows of the east wall above the Hartford
+    Building's roof; the roof houses' places; the share of rooms lit (42 in 100); the blade sign in place in June 1950.
+  - *Not drawn:* a tall thin chimney that shows behind the roofs on the photograph of about 1960 (whose it was, and
+    where it stood, was not found).
+  - *Position and the scene.* The record's plan was a guess (confidence 1, "No plan dimensions found"): a block of 36
+    by 40 m with a bar along Madison Street and a slender square tower of 18 m stepping to 13 and 8 m. It is now the
+    whole plan, centred on it (41.8815826, -87.6303054), the tower a slab of 21 by 27 m with a flat top; its ground
+    tiers are the sections, the wings and the court. The scene's stand-in buildings east and south of it (the Hartford Building's site and the
+    First National Bank's) are the scene's own and are not changed here.
