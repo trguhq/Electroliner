@@ -1012,7 +1012,9 @@ int main(int argc, char** argv) {
                 printf("over %.0f s the nearest any two cars came: %.1f m\n", run, worst);
                 printf("the longest any train stood on a switch: %.0f s (train %d, about %.0f m along the line)\n", worstSwitch, worstTrain, worstAt);
                 printf("the longest any train stood on a crossover of its own course: %.1f s (train %d)\n", worstXo, worstXoTrain);
-                if (pv > 0) printf("the nearest a car not on the player's track came to the player's train: %.1f m (train %d, %.0f s in); of a course with crossovers of its own: %.1f m (train %d, %.0f s in)\n", foul, foulTrain, foulT, foulX, foulXTrain, foulXT); }
+                if (pv > 0) { printf("the nearest a car not on the player's track came to the player's train: %.1f m (train %d, %.0f s in)", foul, foulTrain, foulT);
+                    if (foulXTrain >= 0) printf("; of a course with crossovers of its own: %.1f m (train %d, %.0f s in)", foulX, foulXTrain, foulXT);
+                    printf("\n"); } }
         }
         return 0;
     }
