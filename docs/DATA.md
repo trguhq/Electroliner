@@ -7516,7 +7516,7 @@ The owner: "give the new tower 18 clear glass and lighted interior as appropriat
   in snow, and beside the photographs from the photographers' places. The new source calls nothing but the mesh
   builder and the page's sine and cosine, and has no globals initialised at run time.
 
-## Station platforms on their own ground, and the way to them (not yet published)
+## Station platforms on their own ground, and the way to them (0.2.63)
 
 Reported at 68.3 mi (Klinkert Road's platforms, 68.17 to 68.22): "platforms are drawn at rail level whatever the ground
 beside them does". They were: a platform was a slab at the rail's level with a skirt 1.6 m deep, the same on a bank, in
@@ -7628,7 +7628,7 @@ a cutting and across a bridge.
   tests passed once with this in (242,301 checks, none failed); the drives past the stations were not run (all testing
   now waits for publishing).
 
-## Racine: the depot on the west side, the shelters across the tracks (not yet published)
+## Racine: the depot on the west side, the shelters across the tracks (0.2.63)
 
 The open note was "Racine station on the west side". What stood where was read from four photographs, not from a map
 (the Sanborn map of 1933 stops short of West Racine):
@@ -7672,7 +7672,7 @@ its doors to the track, and nothing on the northbound platform.
   unchanged. The photographs show the southbound platform at rail level and wide, paved, with the car park against it,
   and the northbound one a step up with a concrete edge: both are drawn a step up.
 
-## The Skokie Valley against its old roadbed: a measurement (not yet published)
+## The Skokie Valley against its old roadbed: a measurement (0.2.63)
 
 In Wisconsin the track was moved onto the old roadbed where the elevation data shows it to one side ("The track moved
 onto the old roadbed", above), and the note there said the Skokie Valley's readings "jump from side to side". Measured
@@ -7715,7 +7715,7 @@ their mapped places. One more thing seen in passing: the photographs could give 
 distance from our track in Cook County (it is ASSUMED 19 m; two light lines show about 21 and 30 m west of the middle
 of our two tracks at 23.5 mi), which was not followed up.
 
-## "Tracks through the station at 17.2 mi": looked at again on both lines (not yet published)
+## "Tracks through the station at 17.2 mi": looked at again on both lines (0.2.63)
 
 Reported long ago for about s = 27,680 m, just north of Howard Street; map tracks lying across our line there were
 left out then as the likely cause, and the junction has been laid again since. Rendered now from the cab both ways and
@@ -7733,7 +7733,7 @@ from above on both lines, and measured (`STATIONAUDIT=1`: every side track withi
 
 So no track runs through a platform or a building there on either line. Nothing was changed for this.
 
-## Milwaukee: buildings of 1951 beside the line that are gone, and stand-in houses on open ground (not yet published)
+## Milwaukee: buildings of 1951 beside the line that are gone, and stand-in houses on open ground (0.2.63)
 
 A sweep of Wisconsin for buildings that stood within about 150 m of the track about 1950 and are neither on today's map
 nor already recorded (`data/demolished_wis.json`, `data/reconstructed_mke.json`, the landmarks).
@@ -7814,7 +7814,7 @@ south of the bridge (90.3 to 90.45 mi) the two agree within about 3 m. Read at t
 measured further and not acted on. The roundhouse therefore stands 29 m from our track where it stood about 42 m from
 the real one.
 
-## Tower 8 as it was in 1950; the Metropolitan trains out by the Inner track (not yet published)
+## Tower 8 as it was in 1950; the Metropolitan trains out by the Inner track (0.2.63)
 
 The junction at Wells and Van Buren Streets had been laid in 0.2.26 with two curves each way ("two left, two right"),
 with no track plan to go by. So the only way west left the Outer track, the Metropolitan trains' course had to reach
@@ -7915,7 +7915,7 @@ meets the dead end's switch and the way out's crossing on its own track, and the
 from the left. The route, its length and every station's place are untouched; the scene need not be built again.
 Not driven by hand.
 
-## CERA Bulletin 107's track maps scaled to the line; the signals, passing tracks, crossovers and crossing protection the maps give (not yet published)
+## CERA Bulletin 107's track maps scaled to the line; the signals, passing tracks, crossovers and crossing protection the maps give (0.2.63)
 
 **What was wrong.** The block signals, passing tracks, crossovers and crossing protection north of Howard Street were
 placed from a quick look at the track maps of Central Electric Railfans' Association Bulletin 107, "Route of the

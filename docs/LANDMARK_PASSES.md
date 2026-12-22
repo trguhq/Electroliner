@@ -15,12 +15,12 @@ its record. A and B are the two authors' passes of work, told apart by each comm
 | Vic Theatre (Victoria Theatre) | **A** | `src/belmont.cpp` (its own model) | A 100% | A 71%, B 29% | `data/prominent.json` |
 | Belle Shore Apartment Hotel | **A** | `src/bryn_mawr.cpp` (its own model) | A 100% | A 52%, B 48% | `data/prominent.json` |
 | Bryn Mawr Apartment Hotel | **A** | `src/bryn_mawr.cpp` (its own model) | A 100% | A 63%, B 37% | `data/prominent.json` |
-| North Shore Line Edison Court station, Waukegan | **A** | `src/depot.cpp` (a station building) | A 100% | A 100% | `data/stations.json` |
-| North Shore Line Kenosha station | **A** | `src/depot.cpp` (a station building) | A 100% | A 43%, B 57% | `data/prominent_wis.json` |
-| North Shore Line Milwaukee terminal (6th and Michigan) | **A** | `src/depot.cpp` (the terminal) | A 100% | A 47%, B 53% | `data/prominent_wis.json` |
-| North Shore Line North Chicago Junction station | **A** | `src/depot.cpp` (a station building) | A 100% | A 100% | `data/stations.json` |
-| North Shore Line Racine station | **A** | `src/depot.cpp` (a station building) | A 100% | A 46%, B 54% | `data/prominent_wis.json` |
-| North Shore Line Zion station | **A** | `src/depot.cpp` (a station building) | A 100% | A 100% | `data/stations.json` |
+| North Shore Line Edison Court station, Waukegan | **A** | `src/depot.cpp` (a station building) | A 96%, B 4% | A 100% | `data/stations.json` |
+| North Shore Line Kenosha station | **A** | `src/depot.cpp` (a station building) | A 96%, B 4% | A 43%, B 57% | `data/prominent_wis.json` |
+| North Shore Line Milwaukee terminal (6th and Michigan) | **A** | `src/depot.cpp` (the terminal) | A 96%, B 4% | A 47%, B 53% | `data/prominent_wis.json` |
+| North Shore Line North Chicago Junction station | **A** | `src/depot.cpp` (a station building) | A 96%, B 4% | A 100% | `data/stations.json` |
+| North Shore Line Racine station | **A** | `src/depot.cpp` (a station building) | A 96%, B 4% | A 31%, B 69% | `data/prominent_wis.json` |
+| North Shore Line Zion station | **A** | `src/depot.cpp` (a station building) | A 96%, B 4% | A 100% | `data/stations.json` |
 | Edgewater Beach Hotel (1916 main building and 1924 tower building) | **A** | `src/edgewater_nash.cpp` (its own model) | A 100% | A 67%, B 33% | `data/demolished.json` |
 | Nash Motors (Nash-Kelvinator) main plant | **A** | `src/edgewater_nash.cpp` (its own model) | A 100% | A 71%, B 29% | `data/prominent_wis.json` |
 | Baha'i House of Worship, Wilmette | **A** | `src/evanston.cpp` (its own model) | A 100% | A 100% | `data/prominent.json` |

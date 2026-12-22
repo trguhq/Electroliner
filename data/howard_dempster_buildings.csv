@@ -467,6 +467,16 @@ osm_way,lat,lon,year_built,assessor_class,type,levels,area_m2,confidence,status,
 -97002,41.998954,-87.656128,,,house,2,80,2,"kept: Philomena Hall's coach house, outline traced from the 1938 air photograph (data/loyola_grounds_1950.json)",air-photo+written+outline-air-photo+photographs
 -97001,41.998629,-87.656020,,,house,2,168,3,"kept: Philomena Hall, outline traced from the 1938 air photograph (data/loyola_grounds_1950.json)",air-photo+written+outline-air-photo+photographs
 -97000,41.998621,-87.657368,,,apartment,5,3489,3,"kept: the Northland Apartments, outline traced from the 1938 air photograph (data/loyola_grounds_1950.json)",air-photo+written+outline-air-photo+photographs
+-96009,42.993097,-87.917659,,,industrial,1,6622,2,"stand-in: roundhouse of the engine terminal in the steam railroad's yard east of the line, outline traced from the 1951 air photograph",air-photo+outline-air-photo
+-96008,43.035148,-87.917923,,,industrial,4,2125,2,"stand-in: tall building east of the viaduct's north end, south of Clybourn Street, outline traced from the 1951 air photograph",air-photo+outline-air-photo
+-96007,43.034498,-87.917340,,,industrial,1,2198,2,"stand-in: freight house on the north edge of the Milwaukee Road's yard, east of the viaduct, outline traced from the 1951 air photograph",air-photo+outline-air-photo
+-96006,43.032645,-87.916765,,,industrial,3,939,2,"stand-in: mill or works on the river's south bank, east of the viaduct, outline traced from the 1951 air photograph",air-photo+outline-air-photo
+-96005,43.032325,-87.917416,,,industrial,2,419,2,"stand-in: building in the yard south of the river, east of the viaduct, outline traced from the 1951 air photograph",air-photo+outline-air-photo
+-96004,43.032043,-87.917847,,,industrial,1,864,2,"stand-in: building beside the viaduct south of the river, east side, outline traced from the 1951 air photograph",air-photo+outline-air-photo
+-96003,43.032744,-87.917811,,,industrial,1,291,2,"stand-in: narrow warehouse beside the viaduct on the river's south bank, east side, outline traced from the 1951 air photograph",air-photo+outline-air-photo
+-96002,43.030798,-87.917750,,,industrial,1,273,2,"stand-in: building in the coal yard east of the viaduct, outline traced from the 1951 air photograph",air-photo+outline-air-photo
+-96001,43.028426,-87.917136,,,industrial,1,554,2,"stand-in: long shed in the yard east of the viaduct, south of the warehouse, outline traced from the 1951 air photograph",air-photo+outline-air-photo
+-96000,43.028949,-87.917754,,,industrial,2,1026,2,"stand-in: warehouse beside the 6th Street viaduct, east side, north of Oregon Street, outline traced from the 1951 air photograph",air-photo+outline-air-photo
 -95008,41.904536,-87.652308,,,industrial,6,6955,2,"stand-in: large loft east of the yards, outline traced from the 1938 air photograph",air-photo+outline-air-photo
 -95007,41.905530,-87.655981,,,industrial,1,5520,2,"stand-in: sheds east of it, outline traced from the 1938 air photograph",air-photo+outline-air-photo
 -95005,41.905212,-87.657223,,,industrial,2,13254,2,"stand-in: plant with saw-tooth roofs on the canal, outline traced from the 1938 air photograph",air-photo+outline-air-photo
@@ -19417,6 +19427,7 @@ osm_way,lat,lon,year_built,assessor_class,type,levels,area_m2,confidence,status,
 -10730,41.873927,-87.633306,,,store,8,714,1,"stand-in: the Loop, rebuilt since 1950, built up on the 1938 air photograph",air-photo+invented
 -10729,41.874696,-87.634043,,,store,4,519,1,"stand-in: the Loop, rebuilt since 1950, built up on the 1938 air photograph",air-photo+invented
 -10727,41.877278,-87.636326,,,store,5,1258,1,"stand-in: the Loop, rebuilt since 1950, built up on the 1938 air photograph",air-photo+invented
+-10726,41.876995,-87.636281,,,store,4,519,1,"stand-in: the Loop, rebuilt since 1950, built up on the 1938 air photograph",air-photo+invented
 -10725,41.878335,-87.637189,,,store,7,578,1,"stand-in: the Loop, rebuilt since 1950, built up on the 1938 air photograph",air-photo+invented
 -10723,41.876951,-87.639294,,,store,4,343,1,"stand-in: the Loop, rebuilt since 1950, built up on the 1938 air photograph",air-photo+invented
 -10722,41.876012,-87.634774,,,store,5,988,1,"stand-in: the Loop, rebuilt since 1950, built up on the 1938 air photograph",air-photo+invented
@@ -22361,10 +22372,6 @@ osm_way,lat,lon,year_built,assessor_class,type,levels,area_m2,confidence,status,
 -7584,43.028217,-87.920213,,,house,2,106,1,"stand-in: ground cleared for a freeway, built up on the 1951 air photograph",air-photo+invented
 -7582,43.027521,-87.912222,,,house,2,107,1,"stand-in: ground cleared for a freeway, built up on the 1951 air photograph",air-photo+invented
 -7581,43.034433,-87.913380,,,store,5,660,1,"stand-in: ground cleared for a freeway, built up on the 1951 air photograph",air-photo+invented
--7580,43.028634,-87.916920,,,house,2,130,1,"stand-in: ground cleared for a freeway, built up on the 1951 air photograph",air-photo+invented
--7579,43.028604,-87.917137,,,house,2,106,1,"stand-in: ground cleared for a freeway, built up on the 1951 air photograph",air-photo+invented
--7578,43.028553,-87.917348,,,house,2,118,1,"stand-in: ground cleared for a freeway, built up on the 1951 air photograph",air-photo+invented
--7577,43.028523,-87.917565,,,house,2,87,1,"stand-in: ground cleared for a freeway, built up on the 1951 air photograph",air-photo+invented
 -7575,43.027295,-87.917432,,,house,2,87,1,"stand-in: ground cleared for a freeway, built up on the 1951 air photograph",air-photo+invented
 -7574,43.022373,-87.917734,,,house,2,125,1,"stand-in: ground cleared for a freeway, built up on the 1951 air photograph",air-photo+invented
 -7573,43.022351,-87.917624,,,house,2,94,1,"stand-in: ground cleared for a freeway, built up on the 1951 air photograph",air-photo+invented
@@ -24829,39 +24836,6 @@ osm_way,lat,lon,year_built,assessor_class,type,levels,area_m2,confidence,status,
 -5000,42.998503,-87.913973,,,house,2,94,1,"stand-in: ground cleared for a freeway, built up on the 1951 air photograph",air-photo+invented
 -4999,42.991999,-87.916749,,,house,2,118,1,"stand-in: ground cleared for a freeway, built up on the 1951 air photograph",air-photo+invented
 -4998,42.992066,-87.916978,,,house,1,42,1,"stand-in: ground cleared for a freeway, built up on the 1951 air photograph",air-photo+invented
--4997,42.992162,-87.916779,,,house,2,124,1,"stand-in: ground cleared for a freeway, built up on the 1951 air photograph",air-photo+invented
--4996,42.992131,-87.916057,,,house,2,42,1,"stand-in: ground cleared for a freeway, built up on the 1951 air photograph",air-photo+invented
--4995,42.992114,-87.916295,,,house,2,95,1,"stand-in: ground cleared for a freeway, built up on the 1951 air photograph",air-photo+invented
--4994,42.992294,-87.916078,,,house,1,42,1,"stand-in: ground cleared for a freeway, built up on the 1951 air photograph",air-photo+invented
--4993,42.992280,-87.916288,,,house,2,115,1,"stand-in: ground cleared for a freeway, built up on the 1951 air photograph",air-photo+invented
--4992,42.992328,-87.916771,,,house,2,87,1,"stand-in: ground cleared for a freeway, built up on the 1951 air photograph",air-photo+invented
--4991,42.992491,-87.916821,,,house,2,131,1,"stand-in: ground cleared for a freeway, built up on the 1951 air photograph",air-photo+invented
--4990,42.992655,-87.916832,,,house,2,104,1,"stand-in: ground cleared for a freeway, built up on the 1951 air photograph",air-photo+invented
--4989,42.992738,-87.916833,,,house,2,93,1,"stand-in: ground cleared for a freeway, built up on the 1951 air photograph",air-photo+invented
--4988,42.992902,-87.916844,,,house,2,94,1,"stand-in: ground cleared for a freeway, built up on the 1951 air photograph",air-photo+invented
--4987,42.992360,-87.916326,,,house,2,82,1,"stand-in: ground cleared for a freeway, built up on the 1951 air photograph",air-photo+invented
--4986,42.992459,-87.916099,,,house,1,42,1,"stand-in: ground cleared for a freeway, built up on the 1951 air photograph",air-photo+invented
--4985,42.992444,-87.916308,,,house,2,129,1,"stand-in: ground cleared for a freeway, built up on the 1951 air photograph",air-photo+invented
--4984,42.992541,-87.916109,,,house,2,42,1,"stand-in: ground cleared for a freeway, built up on the 1951 air photograph",air-photo+invented
--4983,42.992607,-87.916338,,,house,2,103,1,"stand-in: ground cleared for a freeway, built up on the 1951 air photograph",air-photo+invented
--4982,42.992770,-87.916369,,,house,2,101,1,"stand-in: ground cleared for a freeway, built up on the 1951 air photograph",air-photo+invented
--4981,42.992934,-87.916389,,,house,2,97,1,"stand-in: ground cleared for a freeway, built up on the 1951 air photograph",air-photo+invented
--4980,42.993104,-87.916180,,,house,1,42,1,"stand-in: ground cleared for a freeway, built up on the 1951 air photograph",air-photo+invented
--4979,42.993088,-87.916409,,,house,2,97,1,"stand-in: ground cleared for a freeway, built up on the 1951 air photograph",air-photo+invented
--4978,42.993298,-87.917139,,,house,1,42,1,"stand-in: ground cleared for a freeway, built up on the 1951 air photograph",air-photo+invented
--4977,42.993380,-87.917152,,,house,1,42,1,"stand-in: ground cleared for a freeway, built up on the 1951 air photograph",air-photo+invented
--4976,42.993462,-87.917164,,,house,1,42,1,"stand-in: ground cleared for a freeway, built up on the 1951 air photograph",air-photo+invented
--4975,42.993480,-87.916956,,,house,2,124,1,"stand-in: ground cleared for a freeway, built up on the 1951 air photograph",air-photo+invented
--4974,42.993297,-87.916207,,,house,2,42,1,"stand-in: ground cleared for a freeway, built up on the 1951 air photograph",air-photo+invented
--4973,42.993277,-87.916425,,,house,2,112,1,"stand-in: ground cleared for a freeway, built up on the 1951 air photograph",air-photo+invented
--4972,42.993357,-87.916458,,,house,2,82,1,"stand-in: ground cleared for a freeway, built up on the 1951 air photograph",air-photo+invented
--4971,42.993521,-87.916483,,,house,2,87,1,"stand-in: ground cleared for a freeway, built up on the 1951 air photograph",air-photo+invented
--4970,42.993588,-87.917182,,,house,1,42,1,"stand-in: ground cleared for a freeway, built up on the 1951 air photograph",air-photo+invented
--4969,42.993670,-87.917192,,,house,1,42,1,"stand-in: ground cleared for a freeway, built up on the 1951 air photograph",air-photo+invented
--4968,42.993684,-87.916982,,,house,2,124,1,"stand-in: ground cleared for a freeway, built up on the 1951 air photograph",air-photo+invented
--4967,42.993752,-87.917202,,,house,2,42,1,"stand-in: ground cleared for a freeway, built up on the 1951 air photograph",air-photo+invented
--4966,42.993800,-87.916500,,,house,2,118,1,"stand-in: ground cleared for a freeway, built up on the 1951 air photograph",air-photo+invented
--4965,42.993831,-87.917013,,,house,2,119,1,"stand-in: ground cleared for a freeway, built up on the 1951 air photograph",air-photo+invented
 -4964,42.993987,-87.916329,,,house,2,42,1,"stand-in: ground cleared for a freeway, built up on the 1951 air photograph",air-photo+invented
 -4963,42.994014,-87.916590,,,house,2,83,1,"stand-in: ground cleared for a freeway, built up on the 1951 air photograph",air-photo+invented
 -4962,42.993931,-87.917286,,,house,1,42,1,"stand-in: ground cleared for a freeway, built up on the 1951 air photograph",air-photo+invented
@@ -27245,30 +27219,12 @@ osm_way,lat,lon,year_built,assessor_class,type,levels,area_m2,confidence,status,
 -2560,42.962136,-87.913364,,,house,2,42,1,"stand-in: ground cleared for a freeway, built up on the 1951 air photograph",air-photo+invented
 -2559,42.962299,-87.913359,,,house,2,113,1,"stand-in: ground cleared for a freeway, built up on the 1951 air photograph",air-photo+invented
 -2558,42.962296,-87.913139,,,house,2,117,1,"stand-in: ground cleared for a freeway, built up on the 1951 air photograph",air-photo+invented
--2557,43.028790,-87.917700,,,house,1,42,1,"stand-in: ground cleared for a freeway, built up on the 1951 air photograph",air-photo+invented
--2556,43.028461,-87.917702,,,house,2,42,1,"stand-in: ground cleared for a freeway, built up on the 1951 air photograph",air-photo+invented
--2555,43.028214,-87.917703,,,house,1,42,1,"stand-in: ground cleared for a freeway, built up on the 1951 air photograph",air-photo+invented
--2554,43.028132,-87.917703,,,house,1,42,1,"stand-in: ground cleared for a freeway, built up on the 1951 air photograph",air-photo+invented
--2553,43.027967,-87.917704,,,house,2,42,1,"stand-in: ground cleared for a freeway, built up on the 1951 air photograph",air-photo+invented
 -2551,43.027638,-87.917706,,,house,1,42,1,"stand-in: ground cleared for a freeway, built up on the 1951 air photograph",air-photo+invented
 -2550,43.027473,-87.917707,,,house,2,42,1,"stand-in: ground cleared for a freeway, built up on the 1951 air photograph",air-photo+invented
 -2549,43.027391,-87.917707,,,house,1,42,1,"stand-in: ground cleared for a freeway, built up on the 1951 air photograph",air-photo+invented
 -2545,43.028793,-87.918649,,,house,1,43,1,"stand-in: ground cleared for a freeway, built up on the 1951 air photograph",air-photo+invented
 -2544,43.028792,-87.918420,,,house,2,102,1,"stand-in: ground cleared for a freeway, built up on the 1951 air photograph",air-photo+invented
 -2543,43.028710,-87.918650,,,house,2,42,1,"stand-in: ground cleared for a freeway, built up on the 1951 air photograph",air-photo+invented
--2542,43.028463,-87.918651,,,house,2,42,1,"stand-in: ground cleared for a freeway, built up on the 1951 air photograph",air-photo+invented
--2541,43.028463,-87.918421,,,house,2,102,1,"stand-in: ground cleared for a freeway, built up on the 1951 air photograph",air-photo+invented
--2540,43.028380,-87.918441,,,house,2,130,1,"stand-in: ground cleared for a freeway, built up on the 1951 air photograph",air-photo+invented
--2539,43.028299,-87.918652,,,house,2,42,1,"stand-in: ground cleared for a freeway, built up on the 1951 air photograph",air-photo+invented
--2538,43.028298,-87.918422,,,house,2,98,1,"stand-in: ground cleared for a freeway, built up on the 1951 air photograph",air-photo+invented
--2537,43.028216,-87.918652,,,house,1,43,1,"stand-in: ground cleared for a freeway, built up on the 1951 air photograph",air-photo+invented
--2536,43.028216,-87.918442,,,house,2,119,1,"stand-in: ground cleared for a freeway, built up on the 1951 air photograph",air-photo+invented
--2535,43.028133,-87.918423,,,house,2,102,1,"stand-in: ground cleared for a freeway, built up on the 1951 air photograph",air-photo+invented
--2534,43.028052,-87.918653,,,house,2,42,1,"stand-in: ground cleared for a freeway, built up on the 1951 air photograph",air-photo+invented
--2533,43.028051,-87.918442,,,house,2,129,1,"stand-in: ground cleared for a freeway, built up on the 1951 air photograph",air-photo+invented
--2532,43.027970,-87.918653,,,house,1,42,1,"stand-in: ground cleared for a freeway, built up on the 1951 air photograph",air-photo+invented
--2531,43.027969,-87.918443,,,house,2,114,1,"stand-in: ground cleared for a freeway, built up on the 1951 air photograph",air-photo+invented
--2530,43.027887,-87.918443,,,house,2,119,1,"stand-in: ground cleared for a freeway, built up on the 1951 air photograph",air-photo+invented
 -2527,43.027641,-87.918655,,,house,2,43,1,"stand-in: ground cleared for a freeway, built up on the 1951 air photograph",air-photo+invented
 -2526,43.027640,-87.918445,,,house,2,124,1,"stand-in: ground cleared for a freeway, built up on the 1951 air photograph",air-photo+invented
 -2525,43.027558,-87.918426,,,house,2,97,1,"stand-in: ground cleared for a freeway, built up on the 1951 air photograph",air-photo+invented
@@ -27457,44 +27413,6 @@ osm_way,lat,lon,year_built,assessor_class,type,levels,area_m2,confidence,status,
 -2338,42.998459,-87.917508,,,house,1,42,1,"stand-in: ground cleared for a freeway, built up on the 1951 air photograph",air-photo+invented
 -2337,42.998457,-87.917298,,,house,2,114,1,"stand-in: ground cleared for a freeway, built up on the 1951 air photograph",air-photo+invented
 -2336,42.998375,-87.917299,,,house,2,118,1,"stand-in: ground cleared for a freeway, built up on the 1951 air photograph",air-photo+invented
--2331,42.991922,-87.918402,,,house,2,91,1,"stand-in: ground cleared for a freeway, built up on the 1951 air photograph",air-photo+invented
--2329,42.991840,-87.918374,,,house,2,118,1,"stand-in: ground cleared for a freeway, built up on the 1951 air photograph",air-photo+invented
--2327,42.991757,-87.918384,,,house,2,103,1,"stand-in: ground cleared for a freeway, built up on the 1951 air photograph",air-photo+invented
--2326,42.991674,-87.918164,,,house,2,42,1,"stand-in: ground cleared for a freeway, built up on the 1951 air photograph",air-photo+invented
--2325,42.991675,-87.918384,,,house,2,103,1,"stand-in: ground cleared for a freeway, built up on the 1951 air photograph",air-photo+invented
--2324,42.991592,-87.918165,,,house,2,42,1,"stand-in: ground cleared for a freeway, built up on the 1951 air photograph",air-photo+invented
--2323,42.991593,-87.918385,,,house,2,117,1,"stand-in: ground cleared for a freeway, built up on the 1951 air photograph",air-photo+invented
--2322,42.991510,-87.918165,,,house,1,42,1,"stand-in: ground cleared for a freeway, built up on the 1951 air photograph",air-photo+invented
--2321,42.991511,-87.918385,,,house,2,113,1,"stand-in: ground cleared for a freeway, built up on the 1951 air photograph",air-photo+invented
--2320,42.991427,-87.918166,,,house,2,42,1,"stand-in: ground cleared for a freeway, built up on the 1951 air photograph",air-photo+invented
--2319,42.991428,-87.918405,,,house,2,83,1,"stand-in: ground cleared for a freeway, built up on the 1951 air photograph",air-photo+invented
--2318,42.991345,-87.918166,,,house,1,42,1,"stand-in: ground cleared for a freeway, built up on the 1951 air photograph",air-photo+invented
--2317,42.991346,-87.918406,,,house,2,86,1,"stand-in: ground cleared for a freeway, built up on the 1951 air photograph",air-photo+invented
--2316,42.991263,-87.918167,,,house,2,42,1,"stand-in: ground cleared for a freeway, built up on the 1951 air photograph",air-photo+invented
--2315,42.991263,-87.918406,,,house,2,90,1,"stand-in: ground cleared for a freeway, built up on the 1951 air photograph",air-photo+invented
--2314,42.991181,-87.918167,,,house,1,42,1,"stand-in: ground cleared for a freeway, built up on the 1951 air photograph",air-photo+invented
--2313,42.991181,-87.918397,,,house,2,93,1,"stand-in: ground cleared for a freeway, built up on the 1951 air photograph",air-photo+invented
--2312,42.991099,-87.918397,,,house,2,98,1,"stand-in: ground cleared for a freeway, built up on the 1951 air photograph",air-photo+invented
--2311,42.991016,-87.918168,,,house,1,42,1,"stand-in: ground cleared for a freeway, built up on the 1951 air photograph",air-photo+invented
--2310,42.991017,-87.918408,,,house,2,94,1,"stand-in: ground cleared for a freeway, built up on the 1951 air photograph",air-photo+invented
--2309,42.990935,-87.918408,,,house,2,90,1,"stand-in: ground cleared for a freeway, built up on the 1951 air photograph",air-photo+invented
--2308,42.990851,-87.918169,,,house,1,42,1,"stand-in: ground cleared for a freeway, built up on the 1951 air photograph",air-photo+invented
--2307,42.990852,-87.918399,,,house,2,102,1,"stand-in: ground cleared for a freeway, built up on the 1951 air photograph",air-photo+invented
--2306,42.990769,-87.918170,,,house,2,42,1,"stand-in: ground cleared for a freeway, built up on the 1951 air photograph",air-photo+invented
--2305,42.990770,-87.918399,,,house,2,107,1,"stand-in: ground cleared for a freeway, built up on the 1951 air photograph",air-photo+invented
--2304,42.990688,-87.918400,,,house,2,93,1,"stand-in: ground cleared for a freeway, built up on the 1951 air photograph",air-photo+invented
--2303,42.990605,-87.918171,,,house,2,42,1,"stand-in: ground cleared for a freeway, built up on the 1951 air photograph",air-photo+invented
--2302,42.990605,-87.918391,,,house,2,114,1,"stand-in: ground cleared for a freeway, built up on the 1951 air photograph",air-photo+invented
--2301,42.990523,-87.918410,,,house,2,90,1,"stand-in: ground cleared for a freeway, built up on the 1951 air photograph",air-photo+invented
--2300,42.990441,-87.918411,,,house,2,87,1,"stand-in: ground cleared for a freeway, built up on the 1951 air photograph",air-photo+invented
--2299,42.990358,-87.918392,,,house,2,104,1,"stand-in: ground cleared for a freeway, built up on the 1951 air photograph",air-photo+invented
--2298,42.990276,-87.918393,,,house,2,117,1,"stand-in: ground cleared for a freeway, built up on the 1951 air photograph",air-photo+invented
--2297,42.990194,-87.918393,,,house,2,113,1,"stand-in: ground cleared for a freeway, built up on the 1951 air photograph",air-photo+invented
--2296,42.990112,-87.918403,,,house,2,98,1,"stand-in: ground cleared for a freeway, built up on the 1951 air photograph",air-photo+invented
--2295,42.990029,-87.918394,,,house,2,118,1,"stand-in: ground cleared for a freeway, built up on the 1951 air photograph",air-photo+invented
--2294,42.989947,-87.918414,,,house,2,87,1,"stand-in: ground cleared for a freeway, built up on the 1951 air photograph",air-photo+invented
--2293,42.989864,-87.918176,,,house,2,42,1,"stand-in: ground cleared for a freeway, built up on the 1951 air photograph",air-photo+invented
--2292,42.989865,-87.918385,,,house,2,124,1,"stand-in: ground cleared for a freeway, built up on the 1951 air photograph",air-photo+invented
 -2291,42.989782,-87.918176,,,house,2,42,1,"stand-in: ground cleared for a freeway, built up on the 1951 air photograph",air-photo+invented
 -2290,42.989783,-87.918396,,,house,2,118,1,"stand-in: ground cleared for a freeway, built up on the 1951 air photograph",air-photo+invented
 -2289,42.989699,-87.918177,,,house,1,42,1,"stand-in: ground cleared for a freeway, built up on the 1951 air photograph",air-photo+invented
@@ -27968,39 +27886,10 @@ osm_way,lat,lon,year_built,assessor_class,type,levels,area_m2,confidence,status,
 -1812,42.942796,-87.918467,,,house,1,42,1,"stand-in: ground cleared for a freeway, built up on the 1951 air photograph",air-photo+invented
 -1811,42.942797,-87.918697,,,house,2,102,1,"stand-in: ground cleared for a freeway, built up on the 1951 air photograph",air-photo+invented
 -1810,42.942715,-87.918697,,,house,2,106,1,"stand-in: ground cleared for a freeway, built up on the 1951 air photograph",air-photo+invented
--1809,42.942632,-87.918678,,,house,2,113,1,"stand-in: ground cleared for a freeway, built up on the 1951 air photograph",air-photo+invented
--1808,42.942385,-87.918470,,,house,1,42,1,"stand-in: ground cleared for a freeway, built up on the 1951 air photograph",air-photo+invented
--1807,42.942385,-87.918679,,,house,2,119,1,"stand-in: ground cleared for a freeway, built up on the 1951 air photograph",air-photo+invented
--1806,42.942303,-87.918680,,,house,2,113,1,"stand-in: ground cleared for a freeway, built up on the 1951 air photograph",air-photo+invented
--1805,42.942220,-87.918471,,,house,2,42,1,"stand-in: ground cleared for a freeway, built up on the 1951 air photograph",air-photo+invented
--1804,42.942220,-87.918681,,,house,2,114,1,"stand-in: ground cleared for a freeway, built up on the 1951 air photograph",air-photo+invented
--1803,42.942138,-87.918471,,,house,1,42,1,"stand-in: ground cleared for a freeway, built up on the 1951 air photograph",air-photo+invented
--1802,42.942138,-87.918682,,,house,2,118,1,"stand-in: ground cleared for a freeway, built up on the 1951 air photograph",air-photo+invented
--1801,42.942056,-87.918691,,,house,2,113,1,"stand-in: ground cleared for a freeway, built up on the 1951 air photograph",air-photo+invented
--1800,42.941973,-87.918472,,,house,1,42,1,"stand-in: ground cleared for a freeway, built up on the 1951 air photograph",air-photo+invented
--1799,42.941974,-87.918692,,,house,2,118,1,"stand-in: ground cleared for a freeway, built up on the 1951 air photograph",air-photo+invented
--1798,42.941891,-87.918692,,,house,2,107,1,"stand-in: ground cleared for a freeway, built up on the 1951 air photograph",air-photo+invented
--1797,42.941809,-87.918473,,,house,1,42,1,"stand-in: ground cleared for a freeway, built up on the 1951 air photograph",air-photo+invented
--1796,42.941809,-87.918703,,,house,2,106,1,"stand-in: ground cleared for a freeway, built up on the 1951 air photograph",air-photo+invented
 -1795,42.941726,-87.918474,,,house,1,42,1,"stand-in: ground cleared for a freeway, built up on the 1951 air photograph",air-photo+invented
 -1794,42.941727,-87.918684,,,house,2,124,1,"stand-in: ground cleared for a freeway, built up on the 1951 air photograph",air-photo+invented
 -1793,42.941644,-87.918474,,,house,1,42,1,"stand-in: ground cleared for a freeway, built up on the 1951 air photograph",air-photo+invented
 -1792,42.941645,-87.918684,,,house,2,118,1,"stand-in: ground cleared for a freeway, built up on the 1951 air photograph",air-photo+invented
--1791,42.941562,-87.918475,,,house,1,42,1,"stand-in: ground cleared for a freeway, built up on the 1951 air photograph",air-photo+invented
--1790,42.941563,-87.918695,,,house,2,113,1,"stand-in: ground cleared for a freeway, built up on the 1951 air photograph",air-photo+invented
--1789,42.941479,-87.918475,,,house,2,42,1,"stand-in: ground cleared for a freeway, built up on the 1951 air photograph",air-photo+invented
--1788,42.941480,-87.918695,,,house,2,109,1,"stand-in: ground cleared for a freeway, built up on the 1951 air photograph",air-photo+invented
--1787,42.941397,-87.918476,,,house,1,42,1,"stand-in: ground cleared for a freeway, built up on the 1951 air photograph",air-photo+invented
--1786,42.941398,-87.918696,,,house,2,103,1,"stand-in: ground cleared for a freeway, built up on the 1951 air photograph",air-photo+invented
--1785,42.941316,-87.918696,,,house,2,104,1,"stand-in: ground cleared for a freeway, built up on the 1951 air photograph",air-photo+invented
--1784,42.941233,-87.918706,,,house,2,102,1,"stand-in: ground cleared for a freeway, built up on the 1951 air photograph",air-photo+invented
--1783,42.941151,-87.918688,,,house,2,129,1,"stand-in: ground cleared for a freeway, built up on the 1951 air photograph",air-photo+invented
--1782,42.941068,-87.918478,,,house,2,42,1,"stand-in: ground cleared for a freeway, built up on the 1951 air photograph",air-photo+invented
--1781,42.941069,-87.918688,,,house,2,118,1,"stand-in: ground cleared for a freeway, built up on the 1951 air photograph",air-photo+invented
--1780,42.940986,-87.918478,,,house,2,42,1,"stand-in: ground cleared for a freeway, built up on the 1951 air photograph",air-photo+invented
--1779,42.940987,-87.918708,,,house,2,97,1,"stand-in: ground cleared for a freeway, built up on the 1951 air photograph",air-photo+invented
--1778,42.940739,-87.918709,,,house,2,94,1,"stand-in: ground cleared for a freeway, built up on the 1951 air photograph",air-photo+invented
--1777,42.940657,-87.918700,,,house,2,103,1,"stand-in: ground cleared for a freeway, built up on the 1951 air photograph",air-photo+invented
 -1776,42.940575,-87.918710,,,house,2,102,1,"stand-in: ground cleared for a freeway, built up on the 1951 air photograph",air-photo+invented
 -1775,42.940493,-87.918711,,,house,2,98,1,"stand-in: ground cleared for a freeway, built up on the 1951 air photograph",air-photo+invented
 -1774,42.939504,-87.918487,,,house,1,42,1,"stand-in: ground cleared for a freeway, built up on the 1951 air photograph",air-photo+invented
@@ -136262,6 +136151,7 @@ osm_way,lat,lon,year_built,assessor_class,type,levels,area_m2,confidence,status,
 744752800,42.815575,-87.857203,,,store,1,707,1,"kept, undated: open country, taken as a farmstead",assumed+outline-today
 744752804,42.815850,-87.857048,,,house,2,86,1,"kept, undated: open country, taken as a farmstead",assumed+outline-today
 744752805,42.815975,-87.857049,,,house,2,69,1,"kept, undated: open country, taken as a farmstead",assumed+outline-today
+744752813,42.815248,-87.862275,,,industrial,1,1212,0,dropped: district became urban by 1980,
 744752820,42.818365,-87.866599,,,industrial,1,1099,1,"kept, undated: open country, taken as a farmstead",assumed+outline-today
 744752829,42.818045,-87.867622,,,house,2,193,1,"kept, undated: open country, taken as a farmstead",assumed+outline-today
 744752835,42.818290,-87.868730,,,garage,1,42,1,"kept, undated: open country, taken as a farmstead",assumed+outline-today
