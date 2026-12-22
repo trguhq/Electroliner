@@ -1,7 +1,7 @@
 // The Sanitary District of Chicago's North Side Sewage Treatment Works (Howard Street and McCormick Boulevard, Niles Center;
 // in service 3 October 1928; today the O'Brien Water Reclamation Plant), as it stood in June 1950 (MODEL_SEWAGE_WORKS; "model"
-// in its record, data/prominent.json). The Skokie Valley line runs along the works' north side on its embankment: the round
-// tanks lie 28 m from the track, the pump and blower house 330 m.
+// in its record, data/prominent.json). The Skokie Valley line runs along the works' north side: the round tanks lie 22 to
+// 27 m from the nearest track, the Pump and Blower House 330 m. The record stands at that house; the rest is laid out from it.
 //  - The plan is the Cook County air photograph of 1938-39 (Illinois State Geological Survey), measured tank by tank: three
 //    batteries, each a field of aeration channels 128 by 130 m, an operating gallery across its north end, and ten square
 //    final settling tanks beyond that in two rows of five; twelve round tanks in a row along the north edge; south of the
@@ -9,8 +9,8 @@
 //  - The buildings' outlines and heights are the 2022 lidar surface (ISGS) and today's map where the 1938 photograph shows the
 //    same building: the Pump and Blower House at the south-east (92 by 56 m, 17 m walls, towers at its corners, two monitors
 //    on its roof; turned 11.4 degrees off the grid), the Grit Building west of it (45 by 47 m with a skylight), the Service
-//    Building north of that with its water tower (39.5 m) and the round brick chimney lettered SANITARY DISTRICT, and the
-//    long building with the middle tower on the works' axis.
+//    Building north of that with its water tower (39.5 m), and the long building with the middle tower on the works'
+//    axis. The boilers' brick chimney lettered SANITARY DISTRICT, gone today, is placed from the 1938-39 photograph.
 //  - Their look is the District's photographs of 1927-28 (the Pump and Blower House from the south-east on 6 September 1928;
 //    the Grit Building's front; the Service Building, its tower and chimney; the towered building; the settling tanks and
 //    an operating gallery): dark brick, pale terra-cotta trim, stepped crests on the piers, battlemented towers.
