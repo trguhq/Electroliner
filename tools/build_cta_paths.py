@@ -16,9 +16,15 @@ import numpy as np
 from scipy.spatial import cKDTree
 
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..')
-# LINE=evanston: the courses over a line that leaves the main line (tools/build_line.py), from that line's own files in
-# build/line_<LINE>/ and its side tracks (src/gen/branches_<LINE>.cpp), into src/gen/cta_paths_<LINE>.cpp
-LINE = os.environ.get('LINE', '')
+# One set of courses for every line (0.2.61). They are found over the joined Evanston line (the main line to Howard Street
+# and the Evanston line on to Linden Avenue: build/line_evanston, tools/build_line.py), which is the whole of the CTA's
+# North Side, with the world's one list of side tracks as that line sees them (src/gen/branches.cpp, BRANCH_SEC_EVANSTON).
+# A point on the Evanston line's own track beyond the junction is given as track 5 (northbound) or 6 (southbound), with
+# its distance along that line: one of the driven line's own tracks when the Evanston line is driven, and none of them on
+# the main line (src/cta.cpp, cta_col). Until 0.2.60 the tool was run for each line and wrote two sets; the main line's had
+# the Evanston trains come on at Main Street, off the edge of its own track.
+if os.environ.get('LINE'): raise SystemExit('tools/build_cta_paths.py makes one set of courses for every line (src/gen/cta_paths.cpp): run it without LINE')
+LINE = 'evanston' if os.path.exists(os.path.join(ROOT, 'build', 'line_evanston', 'route_meta.json')) else ''
 LDIR = os.path.join(ROOT, 'build', 'line_' + LINE) if LINE else os.path.join(ROOT, 'build')
 meta = json.load(open(os.path.join(LDIR, 'route_meta.json')))
 line = np.load(os.path.join(LDIR, 'route_line.npy'))            # x, z (z = -north)
@@ -46,12 +52,17 @@ for c, name in ((3, 'beside'), (0, 'trk0'), (1, 'trk1')):
         else:
             add(run, name); run = []
     add(run, name)
-rows = [tuple(float(x) for x in g) for g in re.findall(r'\{(-?[\d.]+)f, (-?[\d.]+)f, (-?[\d.]+)f, (-?\d+), (-?\d+), (-?\d+)\}', open(os.path.join(ROOT, 'src/gen/branches%s.cpp' % ('_' + LINE if LINE else ''))).read())]
-B = np.array(rows[:-1]); nxt = B[:, 3].astype(int)
+_bsrc = open(os.path.join(ROOT, 'src/gen/branches.cpp')).read()
+rows = [tuple(float(x) for x in g) for g in re.findall(r'\{(-?[\d.]+)f, (-?[\d.]+)f, (-?[\d.]+)f, (-?\d+), (-?\d+), (-?\d+)\}', _bsrc)]
+B = np.array(rows); nxt = B[:, 3].astype(int)
+# (the section that draws each point on this line; -1000: it is no side track of it)
+if LINE:
+    _i = _bsrc.index('BRANCH_SEC_%s[]' % LINE.upper()); _i = _bsrc.index('{', _i); BSEC = np.array([int(v_) for v_ in _bsrc[_i + 1:_bsrc.index('}', _i)].replace('\n', ' ').split(',') if v_.strip()])[:len(B)]
+else: BSEC = B[:, 4].astype(int)
 starts = [0] + [i + 1 for i in range(len(B) - 1) if nxt[i] != i + 1] + [len(B)]
 zlo, zhi = enu(42.04 if not LINE else 42.10, LON0)[1], enu(41.80, LON0)[1]      # (a track is taken by where its first point lies: north to Main Street, Evanston; on the Evanston line to Wilmette)
 for a, b in zip(starts[:-1], starts[1:]):
-    if zlo < B[a, 1] < zhi and b - a >= 2: add(B[a:b, [0, 1, 2]], 'side')
+    if zlo < B[a, 1] < zhi and b - a >= 2 and BSEC[a] > -1000: add(B[a:b, [0, 1, 2]], 'side')
 N = sum(len(p) for p, _ in polys)
 X = np.concatenate([p[:, :2] for p, _ in polys]); Y = np.concatenate([p[:, 2] for p, _ in polys])
 PID = np.concatenate([np.full(len(p), i) for i, (p, _) in enumerate(polys)])
@@ -215,12 +226,20 @@ _ex = _express(True)
 if _ex is None or not _routable(_ex): _ex = _express(False); print('Evanston Express: no way over to the inner pair between Chicago Avenue and Armitage as the switches are drawn: on the outer tracks')
 else: print('Evanston Express: on the inner pair between Chicago Avenue and Armitage')
 SERVICES.append(('Evanston Express', 6, _ex, {'only': _exp_stops, 'when': 1}))
+def _way(a_, b_):          # how far it is from one place to another over the tracks (None: no way)
+    return shortest(a_, b_)[1].get(b_)
+_turns = []
 for _c in ('trk1', 'trk0', 'beside', 'ours'):          # the shuttle turns on the first of Howard's tracks it can reach and leave again
     try:
         _h = On(_c, 26880, True)
         if _EV_LINE:
-            if shortest(_ev_out[-1][1:], (_h[1], _h[2]))[0] and shortest((_h[1], -_h[2]), _ev_in[0][1:])[0]:
-                SERVICES.append(('Evanston shuttle', 2, _ev_out + [_h, 'turnhere'] + _ev_in, {'when': 2})); print('Evanston shuttle: Linden to Howard, turning there on', _c); break
+            # ... directly: with every yard and junction of the world in the one list of tracks there is a way to any of
+            # Howard's tracks from any other, round by Wilson or the Loop; the track it turns on is one it comes to and
+            # leaves within a kilometre of the junction.
+            _d0, _d1 = _way(_ev_out[-1][1:], (_h[1], _h[2])), _way((_h[1], -_h[2]), _ev_in[0][1:])
+            if _d0 is not None and _d1 is not None and _d0 + _d1 < 2 * (27600 - 26880) + 1000:
+                SERVICES.append(('Evanston shuttle', 2, _ev_out + [_h, 'turnhere'] + _ev_in, {'when': 2})); print('Evanston shuttle: Linden to Howard, turning there on %s (%.0f m in from the Evanston line, %.0f m out)' % (_c, _d0, _d1)); break
+            _turns.append((_c, _d0, _d1))
             continue
         _a = place(enu(*EV), 180, 'R', 9.0); _b = place(enu(*EV), 0, 'R', 9.0)
         if shortest(_a, (_h[1], _h[2]))[0] and shortest((_h[1], -_h[2]), _b)[0]:
@@ -338,14 +357,15 @@ for svc in SERVICES:
     back = np.linalg.norm(P[len(P) // 2:, :2] - P[0, :2], axis=1); loop = float((len(P) // 2 + int(back.argmin())) * PSTEP) if back.min() < 1.5 else 0.0
     if loop: print('   a circuit of %.0f m' % loop)
     if turn: print('   reverses %.0f m along' % turn)
+    if LINE: rc = np.where((rc >= 0) & (rc < 4) & (rs > meta['s0'] + meta.get('keep', 0.0) + 0.01), rc + 5, rc)      # on the Evanston line's own track beyond the junction
     paths.append((name, cars, P, rs, rc, stops, vcap, loop, turn, int(opts.get('when', 0))))
 
 if not only:
-    with open(os.path.join(ROOT, 'src/gen/cta_paths%s.cpp' % ('_' + LINE if LINE else '')), 'w') as f:
+    with open(os.path.join(ROOT, 'src/gen/cta_paths.cpp'), 'w') as f:
         f.write('// Generated by tools/build_cta_paths.py: do not edit.\n#include "../cta.h"\n')
         for i, (name, cars, P, rs, rc, stops, vcap, loop, turn, when) in enumerate(paths):
             f.write('static const CtaPathPt pts%d[] = {\n' % i + ''.join('  {%.2ff, %.2ff, %.2ff, %.1ff, %.1ff, %d},\n' % (P[j, 0], P[j, 2], P[j, 1], rs[j], vcap[j], rc[j]) for j in range(len(P))) + '};\n')
             f.write('static const float stops%d[] = {%s};\n' % (i, ', '.join('%.1ff' % d for d, _ in stops) or '0'))
-        f.write('extern const CtaPath CTA_PATHS_%s[] = {\n' % (LINE.upper() or 'MAIN') + ''.join('  {"%s", pts%d, %d, %.1ff, stops%d, %d, %d, %.1ff, %.1ff, %d},\n' % (name, i, len(P), PSTEP, i, len(stops), cars, loop, turn, when) for i, (name, cars, P, rs, rc, stops, vcap, loop, turn, when) in enumerate(paths)) + '};\n')
-        f.write('extern const int CTA_NPATHS_%s = %d;\n' % (LINE.upper() or 'MAIN', len(paths)))
+        f.write('extern const CtaPath CTA_PATHS_MAIN[] = {\n' + ''.join('  {"%s", pts%d, %d, %.1ff, stops%d, %d, %d, %.1ff, %.1ff, %d},\n' % (name, i, len(P), PSTEP, i, len(stops), cars, loop, turn, when) for i, (name, cars, P, rs, rc, stops, vcap, loop, turn, when) in enumerate(paths)) + '};\n')
+        f.write('extern const int CTA_NPATHS_MAIN = %d;\n' % len(paths))
     np.save(os.path.join(LDIR, 'cta_paths.npy'), np.array([np.column_stack([p[2], p[3], p[4]]) for p in paths], dtype=object), allow_pickle=True)

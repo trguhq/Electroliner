@@ -59,7 +59,14 @@ struct SceneWaterTri { float x0, z0, x1, z1, x2, z2; int area; };
 // rail height, the point it runs on to (-1 at the end) and the section it is built with.
 // kind: 1 on the steel 'L' structure, 2 a bent stands here, 4 a yard track lying on the ground as it is.
 struct SceneRail { float x, z, y; int next, sec, kind; };
-extern const SceneRail* BRANCH_RAILS; extern int NBRANCH_RAILS;      // the line in use (src/line.cpp)
+extern const SceneRail* BRANCH_RAILS; extern int NBRANCH_RAILS;      // every line's side tracks, in one list (src/gen/branches.cpp)
+// The section that draws a point on the line in use: its own .sec on the main line, BRANCH_SEC's on another line
+// (src/line.cpp). RAIL_NOSEC: on this line it is no side track (out of its reach, or the line's own track beyond the
+// junction, which the other line sees as a side track). A track is on a line's list from end to end or not at all.
+extern const short* BRANCH_SEC;
+const int RAIL_NOSEC = -1000;
+inline int rail_sec(int i) { return BRANCH_SEC ? BRANCH_SEC[i] : BRANCH_RAILS[i].sec; }
+inline bool rail_here(int i) { return rail_sec(i) != RAIL_NOSEC; }
 // A cross-span wire of the North Shore's Harrison Street yard in Milwaukee (tools/harrison_yard.py, in src/gen/branches.cpp):
 // from (ax, az) to (bx, bz), the section that draws it, and ends: bit 0 end A is an eyebolt in a building's wall (else a
 // wooden pole), bit 1 the same for end B. Every track of the yard (flag 262144) that it crosses hangs its wire from it.

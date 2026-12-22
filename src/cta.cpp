@@ -15,6 +15,8 @@
 #include "line.h"
 #include "lettering.h"
 #include "train.h"
+// (see cta.h) Tracks 5 and 6 are the Evanston line's own, beyond the junction: the driven line's tracks 0 and 1 on that line.
+int cta_col(const CtaPathPt& a) { return a.col < 5 ? a.col : LINE == LINE_EVANSTON ? a.col - 5 : -1; }
 
 const double CAR_L = 14.63, CAR_W = 2.65, CAR_GAP = 0.55, TRUCK_C = 10.26;
 const double FLOOR = 1.02, BELT = 1.92, HEAD = 2.97, EAVE = 3.17, CROWN = 3.74;
@@ -455,10 +457,10 @@ static void step_path(Cta& c, const RouteData& rd, int i, double dt) {
     const double stopIn = t.v * t.v / (2 * BRAKE);     // the least I can stop in
     auto holdAt = [&](double dist) {
         int kc = k0 + (int)(dist / P.step); if (kc > P.n - 1) kc = P.n - 1;
-        const int c0 = P.pt[k0].col;
+        const int c0 = cta_col(P.pt[k0]);
         if (c0 >= 0)
             for (int k = k0 + 1; k <= kc; k++)
-                if (P.pt[k].col != c0) { double h = (k - k0) * P.step - 12.0; return h < stopIn - 3.0 ? dist - 35 : m_min(h, dist - 35); }
+                if (cta_col(P.pt[k]) != c0) { double h = (k - k0) * P.step - 12.0; return h < stopIn - 3.0 ? dist - 35 : m_min(h, dist - 35); }
         return dist - 35;
     };
     for (int j = 0; j < CTA_MAX_TRAINS; j++) {
@@ -502,7 +504,7 @@ static void step_path(Cta& c, const RouteData& rd, int i, double dt) {
     bool waitP = false, meets = false;
     if (c.pcol >= 0 && !c.rolling) {
         double pr = c.pdir > 0 ? c.ps - c.plen : c.ps, pf = pr + c.plen;                         // what the player's train occupies
-        bool onNow = P.pt[k0].col == c.pcol;
+        bool onNow = cta_col(P.pt[k0]) == c.pcol;
         // Am I ahead of the player's train on its own track (my head, or any of my train back to its tail)? Then I am not
         // a train that will come onto its track and should wait for it to pass: I am the train in front of it. (Crossing
         // from its track to another, the points of my course on the switch count now as on its track and now as off it;
@@ -510,13 +512,13 @@ static void step_path(Cta& c, const RouteData& rd, int i, double dt) {
         // that was held behind my own tail. That was the standing pile-up at 10.99 mi.)
         bool inFront = false;
         { int kb = (int)((t.s - len) / P.step); if (kb < 0) kb = 0;
-          for (int k = kb; k <= k0 && !inFront; k++) inFront = P.pt[k].col == c.pcol && (P.pt[k].s - c.ps) * c.pdir > 0; }
+          for (int k = kb; k <= k0 && !inFront; k++) inFront = cta_col(P.pt[k]) == c.pcol && (P.pt[k].s - c.ps) * c.pdir > 0; }
         for (int k = k0 + 1; k < k0 + 240 && k < P.n; k++) {
             const CtaPathPt& a = P.pt[k];
-            if (a.col != c.pcol) continue;
+            if (cta_col(a) != c.pcol) continue;
             double ahead = (k - k0) * P.step;
             if (a.s > pr - 8 && a.s < pf + 8) { left = m_min(left, ahead - 30); break; }           // it is on my rails ahead
-            if (P.pt[k - 1].col != c.pcol && ahead < 230) {                                         // I come onto its track here, or cross it
+            if (cta_col(P.pt[k - 1]) != c.pcol && ahead < 230) {                                         // I come onto its track here, or cross it
                 double toIt = (a.s - c.ps) * c.pdir;                                               // how far its front has to come
                 // (As a towerman would for an express: once the player's train is on the move and within a
                 // mile, a local waits at the junction and follows it, rather than lead it from station to station.)
@@ -536,7 +538,7 @@ static void step_path(Cta& c, const RouteData& rd, int i, double dt) {
         }
         if (onNow) {                                                  // ahead of it on its own track, and it is coming up behind
             int kb = (int)((t.s - len) / P.step); if (kb < 0) kb = 0;
-            double tail = P.pt[kb].col == c.pcol ? P.pt[kb].s : P.pt[k0].s - c.pdir * len;
+            double tail = cta_col(P.pt[kb]) == c.pcol ? P.pt[kb].s : P.pt[k0].s - c.pdir * len;
             double gap = (tail - c.ps) * c.pdir;
             if (gap > 0 && gap < 450 && c.pv > 1.0) hurry = true;
         }
@@ -552,7 +554,7 @@ static void step_path(Cta& c, const RouteData& rd, int i, double dt) {
             L = (float*)el_alloc(sizeof(float) * (usize)P.n);
             for (int k = 0; k < P.n; k++) {
                 const CtaPathPt& a = P.pt[k]; const CtaPathPt& b = P.pt[k + 1 < P.n ? k + 1 : k]; const CtaPathPt& z = P.pt[k > 0 ? k - 1 : k];
-                L[k] = a.col < 0 ? 1e9f : (float)c.limit(a.s, a.col == 4 ? -1 : (b.col == a.col ? b.s : a.s) >= (z.col == a.col ? z.s : a.s) ? 1 : -1);
+                L[k] = cta_col(a) < 0 ? 1e9f : (float)c.limit(a.s, cta_col(a) == 4 ? -1 : (cta_col(b) == cta_col(a) ? b.s : a.s) >= (cta_col(z) == cta_col(a) ? z.s : a.s) ? 1 : -1);
             }
         }
         for (int k = k0; k < k0 + 70 && k < P.n; k++) { double l = L[k]; if (l < 1e8) cap = m_min(cap, m_sqrt(l * l + 2 * BRAKE * 0.8 * (k - k0) * P.step)); }
@@ -643,7 +645,7 @@ void cta_reset(Cta& c, const RouteData& rd, double clock, int weekday, bool on) 
         for (double b = 0; b <= len; b += len / 4) {
             int k = (int)((tr.s - b) / P.step); if (k < 0) k = 0; if (k > P.n - 1) k = P.n - 1;
             double ahead = (P.pt[k].s - c.ps) * c.pdir;
-            if (P.pt[k].col == c.pcol && ahead > -(c.plen + 250) && ahead < 700) tr.live = false;
+            if (cta_col(P.pt[k]) == c.pcol && ahead > -(c.plen + 250) && ahead < 700) tr.live = false;
         }
     }
 }
@@ -666,7 +668,7 @@ bool cta_car_route(const Cta& c, int train, int car, double& s, int& dir) {
     const CtaPath& P = CTA_PATHS[t.line - 1];
     double f = (t.s - mid) / P.step; if (f < 0) f = 0; if (f > P.n - 2.001) f = P.n - 2.001;
     int i = (int)f; const CtaPathPt& a = P.pt[i]; const CtaPathPt& b = P.pt[i + 1];
-    if (a.col < 0 || a.col > 1 || b.col != a.col) return false;
+    if (cta_col(a) < 0 || cta_col(a) > 1 || cta_col(b) != cta_col(a)) return false;
     s = a.s + (b.s - a.s) * (f - i); dir = b.s >= a.s ? 1 : -1;
     return true;
 }

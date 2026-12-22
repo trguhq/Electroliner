@@ -286,6 +286,60 @@ Season season_of(int d) {
     return s;
 }
 static Col blend(Col a, Col b, double t) { return {(u8)(a.r + (b.r - a.r) * t), (u8)(a.g + (b.g - a.g) * t), (u8)(a.b + (b.b - a.b) * t), a.a}; }
+// ---- Ballast: by whose track it is and where it lies, on whichever line it is seen from (0.2.61) ----
+// Until 0.2.60 it went by the line driven: pale gravel on the main line north of Howard and gray everywhere else, so Howard
+// yard and the Skokie Valley's tracks were tan from the North Shore's train and gray from the Evanston Express.
+// From dated colour slides of 1951-63 (docs/DATA.md, "Ballast"; colours read off the photographs, film casts discounted):
+//  - the North Shore's Skokie Valley line: pale cream-buff gravel (Dempster 1940s, Glenview 1958, Northbrook 1960, Lake
+//    Bluff 1962); but in the cut from Howard Street to about Asbury Avenue dark, with no pale shoulder (1956-62). Where
+//    the one gives way to the other is not known: here over the kilometre beyond Asbury Avenue (ASSUMED);
+//  - the 'L' on its embankment from Wilson Avenue to Howard Street: pale cream-gray gravel (Berwyn 1951, Touhy 1957,
+//    Morse 1959, Loyola 1961), not the gray drawn before;
+//  - the Evanston line: browner and dirtier (South Boulevard 1963, Main Street 1960), brown earth at ground level by
+//    Isabella Street (1960);
+//  - Howard yard: mid-gray (one photograph, 1954), taken for every yard of the 'L'; the North Shore's Harrison Street
+//    yard: black cinders (1955, 1960);
+//  - any other railroad's track: the gray gravel drawn before (not looked into).
+// Between the rails the bed is stained rusty brown, not black.
+struct Ballast { Col top, low, stain; };
+static Ballast ballast_rgb(double r, double g, double b, double sr, double sg, double sb) { return Ballast{rgb(r, g, b), rgb(r * 0.86, g * 0.86, b * 0.85), rgb(sr, sg, sb)}; }
+static Ballast ballast_mix(const Ballast& a, const Ballast& b, double t) { return Ballast{blend(a.top, b.top, t), blend(a.low, b.low, t), blend(a.stain, b.stain, t)}; }
+// (made when asked for: nothing here is set up before the program runs)
+#define BAL_NSL ballast_rgb(0.72, 0.67, 0.57, 0.42, 0.34, 0.27)
+#define BAL_CUT ballast_rgb(0.27, 0.23, 0.20, 0.20, 0.17, 0.15)
+#define BAL_L ballast_rgb(0.68, 0.63, 0.56, 0.40, 0.30, 0.23)
+#define BAL_EV ballast_rgb(0.55, 0.47, 0.40, 0.36, 0.27, 0.21)
+#define BAL_EV_LOW ballast_rgb(0.45, 0.36, 0.29, 0.30, 0.23, 0.19)
+#define BAL_YARD ballast_rgb(0.40, 0.39, 0.37, 0.22, 0.21, 0.20)
+#define BAL_CINDER ballast_rgb(0.20, 0.19, 0.19, 0.15, 0.14, 0.14)
+#define BAL_OTHER ballast_rgb(0.50, 0.48, 0.45, 0.30, 0.25, 0.21)
+static double ease01(double t) { t = m_clamp(t, 0, 1); return t * t * (3 - 2 * t); }
+// the main line's own track, m beyond Howard Street (negative: the 'L' south of it)
+// (through the junction, to 70 m beyond Howard Street, every track is the 'L''s; each line's own colour comes in over
+// the 200 to 300 m beyond, as the Skokie Valley's tracks go down into their cut and the Evanston line climbs its fill)
+static Ballast ballast_main(double beyond) {
+    if (beyond < 70) return BAL_L;
+    if (beyond < 270) return ballast_mix(BAL_L, BAL_CUT, ease01((beyond - 70) / 200));
+    return ballast_mix(BAL_CUT, BAL_NSL, ease01((beyond - 1300) / 1000));
+}
+// the Evanston line's own track, m beyond Howard Street
+static Ballast ballast_evanston(double beyond) {
+    if (beyond < 370) return ballast_mix(BAL_L, BAL_EV, ease01((beyond - 70) / 300));
+    return ballast_mix(BAL_EV, BAL_EV_LOW, ease01((beyond - 5350) / 400));      // (to ground level by Isabella Street, 5.7 km on)
+}
+// the driven line's own track at s
+static Ballast ballast_own(double s) { return LINE == LINE_MAIN || s < ROUTE_HOWARD ? ballast_main(s - ROUTE_HOWARD) : ballast_evanston(s - ROUTE_HOWARD); }
+// a side track's, by its kind and place: a line's own track seen from the other line is that line's
+static Ballast ballast_rail(const RouteData& rd, const SceneRail& p) {
+    if (p.kind & 262144) return BAL_CINDER;                                    // the Harrison Street yard (YARD_WIRED)
+    if (p.kind & (524288 | 1048576)) {                                         // a line's own track beyond the junction, seen from the other: as far beyond Howard as the crow flies (near enough over the 2 km it is seen)
+        V3 j = route_frame(rd, ROUTE_HOWARD).p; double far = m_sqrt((p.x - j.x) * (p.x - j.x) + (p.z - j.z) * (p.z - j.z));
+        return (p.kind & 524288) ? ballast_main(far) : ballast_evanston(far);
+    }
+    if (p.kind & 4) return BAL_YARD;
+    if (p.kind & 16384) return BAL_NSL;                                        // the North Shore's other lines
+    return BAL_OTHER;
+}
 static Col snowc(double h) { return rgb(0.84 + 0.06 * h, 0.86 + 0.06 * h, 0.91 + 0.05 * h); }
 static Col snowed(Col c, double k, double h = 0.5) { return SE.snow ? blend(c, snowc(h), k) : c; }
 // The ground between buildings in the city is mostly not lawn: cinder yards, alleys, paving.
@@ -540,7 +594,8 @@ static void tracks_near_build(const World& w, int idx) {
     }
     for (int i = 0; i < NBRANCH_RAILS; i++) {                    // side tracks of this section and its neighbours
         const SceneRail& p = BRANCH_RAILS[i];
-        if (p.sec < idx - 1 || p.sec > idx + 1 || p.next < 0) continue;
+        const int psec = rail_sec(i);
+        if (psec < idx - 1 || psec > idx + 1 || p.next < 0) continue;
         BPiece bp = branch_piece(rd, i);
         if (bp.hidden) continue;
         TSEG.push(TrackSeg{(float)bp.A.x, (float)bp.A.z, (float)bp.A.y, (float)bp.B.x, (float)bp.B.z, (float)bp.B.y, 10 + CHAIN_OF[i]});
@@ -683,8 +738,8 @@ static void build_track_range(MeshBuilder& mb, const RouteData& rd, V3 anchor, d
         SWEEP_LAT = nullptr;
         return;
     }
-    bool gravel = line_on_main(s0) && s0 >= ROUTE_HOWARD;      // (a line's own part is 'L': dark ballast, as south of Howard)                         // period colour photographs show pale gravel ballast out on the line
-    Col bal = gravel ? rgb(0.68, 0.63, 0.52) : rgb(0.50, 0.48, 0.45), balLo = gravel ? rgb(0.58, 0.54, 0.44) : rgb(0.43, 0.41, 0.38);
+    const Ballast BL = ballast_own((s0 + s1) / 2);
+    Col bal = BL.top, balLo = BL.low;
     double top = -RAIL_H - 0.03;
     ProfPt ballast[] = {{-2.35, -FORM_DROP + 0.01, balLo}, {-1.5, top, bal}, {1.5, top, bal}, {2.35, -FORM_DROP + 0.01, balLo}};
     sweep(mb, rd, anchor, s0, s1, 5, lat, ballast, 4, false, 0.16, 1);
@@ -694,7 +749,7 @@ static void build_track_range(MeshBuilder& mb, const RouteData& rd, V3 anchor, d
     ProfPt featherR[] = {{2.3, -FORM_DROP + 0.03, ba}, {3.3, -FORM_DROP + 0.03, b0}};
     sweep(mb, rd, anchor, s0, s1, 5, lat, featherL, 2, true, 0, 1);
     sweep(mb, rd, anchor, s0, s1, 5, lat, featherR, 2, true, 0, 1);
-    Col st = rgb(0.16, 0.13, 0.11, 0.45), st0 = st; st0.a = 0;
+    Col st = BL.stain, st0 = st; st.a = 215; st0.a = 0;      // (rusty brown, as the photographs have it: it was a thin wash of near black)
     ProfPt stain[] = {{-1.1, top + 0.02, st0}, {-0.45, top + 0.02, st}, {0.45, top + 0.02, st}, {1.1, top + 0.02, st0}};
     sweep(mb, rd, anchor, s0, s1, 5, lat, stain, 4, true, 0, 1);
     // bridge deck under this track
@@ -1066,7 +1121,7 @@ static void xing_gather(const World& w, Xing& X, double sc, V3 c, double reach) 
     chains_init();
     for (int i = 0; i < NBRANCH_RAILS; i++) {
         const SceneRail& p = BRANCH_RAILS[i];
-        if (p.next < 0 || (p.kind & 1) || m_abs(p.x - c.x) > reach + 20 || m_abs(p.z - c.z) > reach + 20) continue;
+        if (p.next < 0 || (p.kind & 1) || !rail_here(i) || m_abs(p.x - c.x) > reach + 20 || m_abs(p.z - c.z) > reach + 20) continue;
         BPiece bp = branch_piece(rd, i);
         if (bp.hidden || m_abs(bp.A.y - c.y) > 2.5) continue;      // (not one on a bridge over us, or in a subway under)
         int ci = xing_chain(X, 10 + CHAIN_OF[i]);
@@ -1150,7 +1205,7 @@ static double track_clear(const RouteData& rd, double x, double z, double* sOut 
 // the track too. left: which way round its face goes. rise (if given): what it used, for the verge inside it.
 static Col bank_colour(const RouteData& rd, double x, double z) {
     double fs, clear = track_clear(rd, x, z, &fs);
-    return snowed(clear < 3.4 ? (line_on_main(fs) && fs >= ROUTE_HOWARD ? rgb(0.58, 0.54, 0.44) : rgb(0.43, 0.41, 0.38)) : ground_colour(x, z, fs, 0.5, 0.5, 0.3), 0.5);
+    return snowed(clear < 3.4 ? ballast_own(fs).low : ground_colour(x, z, fs, 0.5, 0.5, 0.3), 0.5);
 }
 // skim: how far the edge stands above the street's own base (a walk's 16 cm): not counted as standing above the ground
 // given (if any): how far the street stands above the ground at each point, already known (it is not measured again)
@@ -1517,7 +1572,7 @@ bool world_side_track_height(const RouteData& rd, double x, double z, double& y)
     double best = 1.2 * 1.2; bool hit = false;
     for (int i = 0; i < NBRANCH_RAILS; i++) {
         const SceneRail& p = BRANCH_RAILS[i];
-        if (p.next < 0 || m_abs(p.x - x) > 12 || m_abs(p.z - z) > 12) continue;
+        if (p.next < 0 || m_abs(p.x - x) > 12 || m_abs(p.z - z) > 12 || !rail_here(i)) continue;
         const SceneRail& q = BRANCH_RAILS[p.next];
         double dx = q.x - p.x, dz = q.z - p.z, l2 = dx * dx + dz * dz, u = l2 > 1e-9 ? m_clamp(((x - p.x) * dx + (z - p.z) * dz) / l2, 0, 1) : 0;
         double ex = p.x + dx * u - x, ez = p.z + dz * u - z, d2 = ex * ex + ez * ez;
@@ -1555,7 +1610,8 @@ static void gather_cuts(const World& w, int idx, Vec<RoadCut>& cuts) {
     // and under the other tracks that lie on the ground (a yard, a siding): the ground is levelled to them
     for (int i = 0; i < NBRANCH_RAILS; i++) {
         const SceneRail& p = BRANCH_RAILS[i];
-        if (p.sec < idx - 1 || p.sec > idx + 1 || (p.kind & 1) || (p.kind & 8192)) continue;
+        const int psec = rail_sec(i);
+        if (psec < idx - 1 || psec > idx + 1 || (p.kind & 1) || (p.kind & 8192)) continue;
         // an open cut (flag 4096: the subway's incline below the street): dug as deep as the track lies, its banks 7 m wide
         // (the ground's own points stand 10 to 20 m apart, so a cut any depth is dug 12 m wide either side and its banks
         // run up over 7 m more: an earth cutting; where the track is only just in the ground, the width of its bed)
@@ -3205,7 +3261,7 @@ static void harrison_spans(MeshBuilder& mb, const World& w, int idx, V3 anchor) 
         if (len < 1) continue;
         for (int i = 0; i < NBRANCH_RAILS && nh < 24; i++) {
             const SceneRail& p = BRANCH_RAILS[i];
-            if (!(p.kind & YARD_WIRED) || p.next < 0 || p.sec < idx - 1 || p.sec > idx + 1) continue;
+            if (!(p.kind & YARD_WIRED) || p.next < 0 || rail_sec(i) < idx - 1 || rail_sec(i) > idx + 1) continue;
             const SceneRail& q = BRANCH_RAILS[p.next];
             const double dx = q.x - p.x, dz = q.z - p.z, den = dx * ez - dz * ex;
             if (m_abs(den) < 1e-9) continue;
@@ -3261,14 +3317,12 @@ static void build_branches(MeshBuilder& mb, MeshBuilder& nb, MeshBuilder& fb, co
     // a switch the timbers are common (tie_extent). A track's height near the route is the route's
     // (the generator's weight in the upper bits of kind), so that it joins.
     const RouteData& rd = *w.route;
-    bool gravelB = line_on_main(idx * SECTION_LEN) && idx * SECTION_LEN >= ROUTE_HOWARD;
-    const Col balG = snowed(gravelB ? rgb(0.68, 0.63, 0.52) : rgb(0.50, 0.48, 0.45), 0.5), balGLo = snowed(gravelB ? rgb(0.58, 0.54, 0.44) : rgb(0.43, 0.41, 0.38), 0.5);
     const Col head = rgb(0.62, 0.63, 0.66), web = rgb(0.33, 0.22, 0.16), lsteel = rgb(0.27, 0.21, 0.17), lgirder = rgb(0.25, 0.20, 0.16);
     const Col dsteel = rgb(0.20, 0.21, 0.22), dsteelLo = rgb(0.14, 0.15, 0.16);
     V3 up = {0, 1, 0};
     for (int i = 0; i < NBRANCH_RAILS; i++) {
         const SceneRail& p = BRANCH_RAILS[i];
-        if (p.sec != idx || p.next < 0) continue;
+        if (rail_sec(i) != idx || p.next < 0) continue;
         const SceneRail& q = BRANCH_RAILS[p.next];
         BPiece bp = branch_piece(rd, i);
         if (p.kind & YARD_WIRED) {
@@ -3434,7 +3488,8 @@ static void build_branches(MeshBuilder& mb, MeshBuilder& nb, MeshBuilder& fb, co
         const double lower = 0.006 + 0.002 * (CHAIN_OF[i] % 3);        // a side track's bed lies a hair under the route's, so that where two overlap one shows, not a flicker of both
         // (the Harrison Street yard lies in cinders, as the 1951 air photograph shows it: dark between the rails and between the tracks)
         const bool cinder = (p.kind & YARD_WIRED) != 0;
-        const Col bal = cinder ? snowed(rgb(0.29, 0.28, 0.27), 0.5) : balG, balLo = cinder ? snowed(rgb(0.24, 0.23, 0.22), 0.5) : balGLo;
+        const Ballast BL = ballast_rail(rd, p);
+        const Col bal = snowed(BL.top, 0.5), balLo = snowed(BL.low, 0.5);
         // an end that meets nothing: the ballast tapers off beyond it, and where flagged a bumping post stands across the rails
         for (int end = 0; end < 2; end++) {
             const SceneRail& ep = end ? q : p;
@@ -4489,7 +4544,7 @@ void world_init(World& w, const RouteData& rd, const SceneData& sc) {
         for (int k = 0; k < NBRANCH_RAILS; k++) {
             const SceneRail& p = BRANCH_RAILS[k];
             Frame f = route_frame(rd, sc.overs[i].s);
-            if ((p.x - f.p.x) * (p.x - f.p.x) + (p.z - f.p.z) * (p.z - f.p.z) > 60 * 60 || (p.kind & 1)) continue;
+            if ((p.x - f.p.x) * (p.x - f.p.x) + (p.z - f.p.z) * (p.z - f.p.z) > 60 * 60 || (p.kind & 1) || !rail_here(k)) continue;
             double s_, lat; route_locate(rd, p.x, p.z, s_, lat);
             if (m_abs(s_ - sc.overs[i].s) > 25 || m_abs(lat) > 50) continue;
             if (lat < 0) OVER_L[i] = (float)m_min((double)OVER_L[i], lat - 3.6); else OVER_R[i] = (float)m_max((double)OVER_R[i], lat + 3.6);

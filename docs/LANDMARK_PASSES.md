@@ -1,0 +1,227 @@
+# Which pass made each landmark
+
+Made by `tools/landmark_passes.py` (see its notes): for each landmark, who wrote the code that draws it and who wrote
+its record. A and B are the two authors' passes of work, told apart by each commit's attribution line.
+"Made by" names every pass with a tenth or more of the model's lines. A guide to what to go over again.
+
+210 landmarks: A 117, B 93.
+
+## Modelled in their own code
+
+| Landmark | Made by | Model | Its lines | Record's lines | File of the record |
+|---|---|---|---|---|---|
+| Broadway Armory (built as the Chicago Arena ice rink) | **A** | `src/armory.cpp` (its own model) | A 100% | A 66%, B 34% | `data/prominent.json` |
+| Belmont-Sheffield Trust and Savings Bank Building | **A** | `src/belmont.cpp` (its own model) | A 100% | A 73%, B 27% | `data/prominent.json` |
+| Vic Theatre (Victoria Theatre) | **A** | `src/belmont.cpp` (its own model) | A 100% | A 71%, B 29% | `data/prominent.json` |
+| Belle Shore Apartment Hotel | **A** | `src/bryn_mawr.cpp` (its own model) | A 100% | A 52%, B 48% | `data/prominent.json` |
+| Bryn Mawr Apartment Hotel | **A** | `src/bryn_mawr.cpp` (its own model) | A 100% | A 63%, B 37% | `data/prominent.json` |
+| Basilica of St. Josaphat | **A** | `src/church.cpp` (a church, modelled in full) | A 100% | B 100% | `data/prominent_wis.json` |
+| Madonna della Strada Chapel, Loyola University | **A** | `src/church.cpp` (a church, modelled in full) | A 100% | A 56%, B 44% | `data/prominent.json` |
+| St. Ignatius Church | **A** | `src/church.cpp` (a church, modelled in full) | A 100% | B 100% | `data/prominent.json` |
+| St. Ita's Church | **A** | `src/church.cpp` (a church, modelled in full) | A 100% | B 100% | `data/prominent.json` |
+| St. Michael's Church (Old Town) | **A** | `src/church.cpp` (a church, modelled in full) | A 100% | B 100% | `data/prominent.json` |
+| St. Stanislaus Church | **A** | `src/church.cpp` (a church, modelled in full) | A 100% | B 100% | `data/prominent_wis.json` |
+| St. Stephen Evangelical Lutheran Church | **A** | `src/church.cpp` (a church, modelled in full) | A 100% | B 100% | `data/prominent_wis.json` |
+| St. Vincent de Paul Church | **A** | `src/church.cpp` (a church, modelled in full) | A 100% | B 100% | `data/prominent.json` |
+| North Shore Line Edison Court station, Waukegan | **A** | `src/depot.cpp` (a station building) | A 100% | A 100% | `data/stations.json` |
+| North Shore Line Kenosha station | **A** | `src/depot.cpp` (a station building) | A 100% | A 43%, B 57% | `data/prominent_wis.json` |
+| North Shore Line Milwaukee terminal (6th and Michigan) | **A** | `src/depot.cpp` (the terminal) | A 100% | A 47%, B 53% | `data/prominent_wis.json` |
+| North Shore Line North Chicago Junction station | **A** | `src/depot.cpp` (a station building) | A 100% | A 100% | `data/stations.json` |
+| North Shore Line Racine station | **A** | `src/depot.cpp` (a station building) | A 100% | A 46%, B 54% | `data/prominent_wis.json` |
+| North Shore Line Zion station | **A** | `src/depot.cpp` (a station building) | A 100% | A 100% | `data/stations.json` |
+| Edgewater Beach Hotel (1916 main building and 1924 tower building) | **A** | `src/edgewater_nash.cpp` (its own model) | A 100% | A 67%, B 33% | `data/demolished.json` |
+| Nash Motors (Nash-Kelvinator) main plant | **A** | `src/edgewater_nash.cpp` (its own model) | A 100% | A 71%, B 29% | `data/prominent_wis.json` |
+| Baha'i House of Worship, Wilmette | **A** | `src/evanston.cpp` (its own model) | A 100% | A 100% | `data/prominent.json` |
+| Calvary Cemetery gate | **A** | `src/evanston.cpp` (its own model) | A 100% | A 100% | `data/prominent.json` |
+| Calvary station house (closed 1931) | **A** | `src/evanston.cpp` (its own model) | A 100% | A 100% | `data/prominent.json` |
+| Dyche Stadium, Northwestern University | **A** | `src/evanston.cpp` (its own model) | A 100% | A 100% | `data/prominent.json` |
+| Hotel Orrington | **A** | `src/evanston.cpp` (its own model) | A 100% | A 99%, B 1% | `data/prominent.json` |
+| Marshall Field Garden Apartments | **A** | `src/field_gardens.cpp` (its own model) | A 100% | A 55%, B 45% | `data/prominent.json` |
+| Gas holder, Public Service Co. of Northern Illinois (Oakton & McCormick) | **A** | `src/gasholder.cpp` (a gas holder) | A 100% | A 11%, B 89% | `data/prominent.json` |
+| Kenosha gas holders ("Gas Tanks") | **A** | `src/gasholder.cpp` (a gas holder) | A 100% | A 6%, B 94% | `data/prominent_wis.json` |
+| Milwaukee Gas Light Co. West Side Works gas holders | **A** | `src/gasholder.cpp` (a gas holder) | A 100% | A 7%, B 93% | `data/prominent_wis.json` |
+| Peoples Gas Willow Street Station gas holder | **A** | `src/gasholder.cpp` (a gas holder) | A 100% | A 5%, B 95% | `data/demolished.json` |
+| Peoples Gas Willow Street Station, second gas holder | **A** | `src/gasholder.cpp` (a gas holder) | A 100% | A 5%, B 95% | `data/demolished.json` |
+| North Shore Line Harrison Street shops | **A** | `src/harrison.cpp` (its own model) | A 100% | A 72%, B 28% | `data/prominent_wis.json` |
+| Howard Theatre | **A** | `src/howard_theatres.cpp` (its own model) | A 100% | A 78%, B 22% | `data/prominent.json` |
+| Norshore Theatre | **A** | `src/howard_theatres.cpp` (its own model) | A 100% | A 75%, B 25% | `data/prominent.json` |
+| Chicago Board of Trade Building | **A** | `src/lasalle_towers.cpp` (its own model) | A 100% | A 58%, B 42% | `data/skyline.json` |
+| Chicago Temple Building (First Methodist Episcopal Church) | **A** | `src/lasalle_towers.cpp` (its own model) | A 100% | A 59%, B 41% | `data/skyline.json` |
+| LaSalle-Wacker Building | **A** | `src/lasalle_towers.cpp` (its own model) | A 100% | A 56%, B 44% | `data/skyline.json` |
+| Carbide and Carbon Building | **A** | `src/loop_towers.cpp` (its own model) | A 100% | A 61%, B 39% | `data/skyline.json` |
+| Pittsfield Building | **A** | `src/loop_towers.cpp` (its own model) | A 100% | A 60%, B 40% | `data/skyline.json` |
+| Alumni Gymnasium, Loyola University | **A** | `src/loyola.cpp` (a campus building, modelled) | A 100% | A 100% | `data/prominent.json` |
+| Cudahy Memorial Library, Loyola University | **A** | `src/loyola.cpp` (a campus building, modelled) | A 100% | A 100% | `data/prominent.json` |
+| Cudahy Science Hall, Loyola University | **A** | `src/loyola.cpp` (a campus building, modelled) | A 100% | A 61%, B 39% | `data/prominent.json` |
+| Loyola Academy (Dumbach Hall), Loyola University | **A** | `src/loyola.cpp` (a campus building, modelled) | A 100% | A 100% | `data/prominent.json` |
+| Loyola Administration Building (Jesuit Residence) | **A** | `src/loyola.cpp` (a campus building, modelled) | A 100% | A 100% | `data/prominent.json` |
+| Mundelein College 'Skyscraper' | **A** | `src/loyola.cpp` (a campus building, modelled) | A 100% | A 64%, B 36% | `data/prominent.json` |
+| Mundelein College Library (the Wheeler house, Piper Hall) | **A** | `src/loyola.cpp` (a campus building, modelled) | A 100% | A 100% | `data/prominent.json` |
+| Auditorium Building (Roosevelt College) | **A** | `src/mart.cpp` (its own model) | A 100% | A 100% | `data/grantpark.json` |
+| Merchandise Mart | **A** | `src/mart.cpp` (its own model) | A 100% | A 58%, B 42% | `data/prominent.json` |
+| Palmolive Building | **A** | `src/michigan_towers.cpp` (its own model) | A 100% | A 68%, B 32% | `data/skyline.json` |
+| Tribune Tower | **A** | `src/michigan_towers.cpp` (its own model) | A 100% | A 65%, B 35% | `data/skyline.json` |
+| Oscar Mayer & Co. packing plant | **A** | `src/oscar_mayer.cpp` (its own model) | A 100% | A 74%, B 26% | `data/demolished.json` |
+| Pure Oil Building (built as Jewelers Building) | **A** | `src/river_towers.cpp` (its own model) | A 100% | A 67%, B 33% | `data/skyline.json` |
+| Wrigley Building | **A** | `src/river_towers.cpp` (its own model) | A 100% | A 99%, B 1% | `data/skyline.json` |
+| Continental Companies Building (built as Straus Building) | **A** | `src/straus.cpp` (its own model) | A 100% | A 59%, B 41% | `data/skyline.json` |
+| Granada Theatre | **A** | `src/theatres.cpp` (its own model) | A 100% | A 75%, B 25% | `data/demolished.json` |
+| Uptown Theatre | **A** | `src/theatres.cpp` (its own model) | A 100% | A 71%, B 29% | `data/prominent.json` |
+| Aragon Ballroom | **A** | `src/uptown.cpp` (its own model) | A 100% | A 53%, B 47% | `data/prominent.json` |
+| Riviera Theatre | **A** | `src/uptown.cpp` (its own model) | A 100% | A 70%, B 30% | `data/prominent.json` |
+| Uptown National Bank Building (built as Sheridan Trust and Savings Bank) | **A** | `src/uptown.cpp` (its own model) | A 100% | A 52%, B 48% | `data/prominent.json` |
+| Fort Sheridan Water Tower | **A** | `src/watertower.cpp` (a water tower) | A 100% | A 100% | `data/water_towers.json` |
+| Highland Park Water Tower | **A** | `src/watertower.cpp` (a water tower) | A 100% | A 100% | `data/water_towers.json` |
+| Northfield water tower (Tower Road) | **A** | `src/watertower.cpp` (a water tower) | A 100% | A 100% | `data/water_towers.json` |
+| Racine water works standpipe (Perry Avenue) | **A** | `src/watertower.cpp` (a water tower) | A 100% | A 100% | `data/water_towers.json` |
+| Town of Lake Water Tower and Municipal Building | **A** | `src/watertower.cpp` (a water tower) | A 100% | A 49%, B 51% | `data/prominent_wis.json` |
+| Sheridan Plaza Hotel | **A** | `src/wilson.cpp` (its own model) | A 100% | A 61%, B 39% | `data/prominent.json` |
+| Wilson Shops and Lower Wilson yard | **A** | `src/wilson.cpp` (its own model) | A 100% | A 78%, B 22% | `data/prominent.json` |
+| Wrigley Field | **A** | `src/wrigley.cpp` (the ballpark) | A 100% | A 26%, B 74% | `data/prominent.json` |
+
+## Drawn from their records' tiers alone
+
+| Landmark | Made by | Model | Its lines | Record's lines | File of the record |
+|---|---|---|---|---|---|
+| 624 South Michigan (the building adjoining the Blackstone) | **A** | from its record's tiers | A 100% | A 100% | `data/grantpark.json` |
+| Adler Planetarium and Astronomical Museum | **A** | from its record's tiers | A 100% | A 100% | `data/grantpark.json` |
+| Alhambra Theatre and office building (built as the Uihlein Theater) | **A** | from its record's tiers | A 100% | A 100% | `data/demolished_wis.json` |
+| Art Institute of Chicago (1893 building with Blackstone Hall, and Gunsaulus Hall over the Illinois Central tracks) | **A** | from its record's tiers | A 100% | A 100% | `data/grantpark.json` |
+| Art Institute of Chicago - McKinlock Court galleries (1924) and Kenneth Sawyer Goodman Theatre (1925) | **A** | from its record's tiers | A 100% | A 100% | `data/grantpark.json` |
+| Blackstone Hotel | **A** | from its record's tiers | A 100% | A 100% | `data/grantpark.json` |
+| Boys' Technical High School (Boys' Trade and Technical High School) | **A** | from its record's tiers | A 100% | A 100% | `data/demolished_wis.json` |
+| Brumder Building (Germania Building until 1918) | **A** | from its record's tiers | A 100% | A 100% | `data/skyline_mke.json` |
+| Buckingham Building | **A** | from its record's tiers | A 100% | A 100% | `data/grantpark.json` |
+| Calvary Presbyterian Church | **A** | from its record's tiers | A 100% | A 100% | `data/skyline_mke.json` |
+| Cathedral of St. John the Evangelist | **A** | from its record's tiers | A 100% | A 100% | `data/skyline_mke.json` |
+| Chicago & North Western Lake Front Depot (clock tower) | **A** | from its record's tiers | A 100% | A 100% | `data/skyline_mke.json` |
+| Chicago Natural History Museum (Field Museum) | **A** | from its record's tiers | A 100% | A 100% | `data/grantpark.json` |
+| Chicago Public Library (Central Library) and G.A.R. Memorial Hall | **A** | from its record's tiers | A 100% | A 100% | `data/grantpark.json` |
+| Clarence Buckingham Memorial Fountain | **A** | from its record's tiers | A 100% | A 100% | `data/grantpark.json` |
+| Congress Drive bridge pylons (pair) | **A** | from its record's tiers | A 100% | A 100% | `data/grantpark.json` |
+| Congress Hotel (Auditorium Annex 1893, south additions 1902-07) | **A** | from its record's tiers | A 100% | A 100% | `data/grantpark.json` |
+| Cudahy Tower | **A** | from its record's tiers | A 100% | A 100% | `data/skyline_mke.json` |
+| Davidson Theatre and Hotel | **A** | from its record's tiers | A 100% | A 100% | `data/demolished_wis.json` |
+| Empire Building and Riverside Theater | **A** | from its record's tiers | A 100% | A 100% | `data/skyline_mke.json` |
+| Gilbert Knapp School | **A** | from its record's tiers | A 100% | A 100% | `data/demolished_wis.json` |
+| Grant Park Peristyle and terminal fountain (Michigan Avenue promenade, north end) | **A** | from its record's tiers | A 100% | A 100% | `data/grantpark.json` |
+| Grant Park band shell (1931, Hollywood Bowl type) | **A** | from its record's tiers | A 100% | A 100% | `data/grantpark.json` |
+| Hotel Randolph | **A** | from its record's tiers | A 100% | A 100% | `data/demolished_wis.json` |
+| Hotel Wisconsin | **A** | from its record's tiers | A 100% | A 100% | `data/skyline_mke.json` |
+| International Harvester Building | **A** | from its record's tiers | A 100% | A 100% | `data/grantpark.json` |
+| John G. Shedd Aquarium | **A** | from its record's tiers | A 100% | A 100% | `data/grantpark.json` |
+| Lake View Building | **A** | from its record's tiers | A 100% | A 100% | `data/grantpark.json` |
+| Mackie Building (Chamber of Commerce) | **A** | from its record's tiers | A 100% | A 100% | `data/skyline_mke.json` |
+| Majestic Building | **A** | from its record's tiers | A 100% | A 100% | `data/skyline_mke.json` |
+| McCormick Building | **A** | from its record's tiers | A 100% | A 100% | `data/grantpark.json` |
+| Michigan Boulevard Building | **A** | from its record's tiers | A 100% | A 100% | `data/grantpark.json` |
+| Monroe Building | **A** | from its record's tiers | A 100% | A 100% | `data/grantpark.json` |
+| Montgomery Ward & Co. Tower Building (after removal of the pyramid top, 1947) | **A** | from its record's tiers | A 100% | A 100% | `data/grantpark.json` |
+| Norman Flats ("The Norman") | **A** | from its record's tiers | A 100% | A 100% | `data/demolished_wis.json` |
+| Palace Theatre | **A** | from its record's tiers | A 100% | A 100% | `data/demolished_wis.json` |
+| Peoples Gas Building | **A** | from its record's tiers | A 100% | A 100% | `data/grantpark.json` |
+| Railway Exchange Building | **A** | from its record's tiers | A 100% | A 100% | `data/grantpark.json` |
+| Republican House (hotel) | **A** | from its record's tiers | A 100% | A 100% | `data/demolished_wis.json` |
+| Soldier Field (Municipal Grant Park Stadium) with the Chicago Park District Administration Building (1939) | **A** | from its record's tiers | A 100% | A 100% | `data/grantpark.json` |
+| St. John's Evangelical Lutheran Church | **A** | from its record's tiers | A 100% | A 100% | `data/skyline_mke.json` |
+| Standard Oil Company (Indiana) Building | **A** | from its record's tiers | A 100% | A 100% | `data/grantpark.json` |
+| Stevens Hotel | **A** | from its record's tiers | A 100% | A 100% | `data/grantpark.json` |
+| Trinity Evangelical Lutheran Church | **A** | from its record's tiers | A 100% | A 100% | `data/skyline_mke.json` |
+| University Club of Chicago | **A** | from its record's tiers | A 100% | A 100% | `data/grantpark.json` |
+| Warner Theatre and office building | **A** | from its record's tiers | A 100% | A 100% | `data/skyline_mke.json` |
+| Wells Building | **A** | from its record's tiers | A 100% | A 100% | `data/skyline_mke.json` |
+| Willoughby Tower | **A** | from its record's tiers | A 100% | A 100% | `data/grantpark.json` |
+| Wisconsin Theatre (Saxe's) and Carpenter Building | **A** | from its record's tiers | A 100% | A 100% | `data/demolished_wis.json` |
+| Abbott Laboratories North Chicago plant | **B** | from its record's tiers | B 100% | B 100% | `data/prominent_north.json` |
+| Allen-Bradley Co. works (1950 state, before the 1962 clock tower) | **B** | from its record's tiers | B 100% | B 100% | `data/prominent_wis.json` |
+| American Brass Co. (Anaconda) Kenosha works | **B** | from its record's tiers | B 100% | B 100% | `data/prominent_wis.json` |
+| American Furniture Mart | **B** | from its record's tiers | B 100% | B 100% | `data/skyline.json` |
+| American National Bank Building (built as Foreman State National Bank Building) | **B** | from its record's tiers | B 100% | B 100% | `data/skyline.json` |
+| Atlantic Hotel (former Kaiserhof) | **B** | from its record's tiers | B 100% | B 100% | `data/demolished.json` |
+| Bankers Building | **B** | from its record's tiers | B 100% | B 100% | `data/skyline.json` |
+| Cable Building | **B** | from its record's tiers | B 100% | B 100% | `data/demolished.json` |
+| Central Station (Illinois Central, 12th Street) | **B** | from its record's tiers | B 100% | B 100% | `data/demolished.json` |
+| Chicago Coliseum | **B** | from its record's tiers | B 100% | B 100% | `data/demolished.json` |
+| Chicago Federal Building and Post Office (1905) | **B** | from its record's tiers | B 100% | B 100% | `data/demolished.json` |
+| Chicago Mercantile Exchange Building (1927) | **B** | from its record's tiers | B 100% | B 100% | `data/demolished.json` |
+| Chicago Stock Exchange Building | **B** | from its record's tiers | B 100% | B 100% | `data/demolished.json` |
+| Chicago and North Western Terminal (head house) | **B** | from its record's tiers | B 100% | B 100% | `data/demolished.json` |
+| Church of the Gesu (Marquette University) | **B** | from its record's tiers | B 100% | B 100% | `data/prominent_wis.json` |
+| City Hall Square Building | **B** | from its record's tiers | B 100% | B 100% | `data/demolished.json` |
+| Civic Opera Building (called Kemper Insurance Building from 1949) | **B** | from its record's tiers | B 100% | B 100% | `data/skyline.json` |
+| Columbus Memorial Building | **B** | from its record's tiers | B 100% | B 100% | `data/demolished.json` |
+| Dearborn Station train shed | **B** | from its record's tiers | B 100% | B 100% | `data/demolished.json` |
+| Downey Veterans Administration Hospital (main group) | **B** | from its record's tiers | B 100% | B 100% | `data/prominent_north.json` |
+| Edgewater Beach Apartments | **B** | from its record's tiers | A 1%, B 99% | A 1%, B 99% | `data/prominent.json` |
+| Federal Building and U.S. Courthouse | **B** | from its record's tiers | B 100% | B 100% | `data/prominent_wis.json` |
+| Field Building | **B** | from its record's tiers | B 100% | B 100% | `data/skyline.json` |
+| First National Bank Building (1903) | **B** | from its record's tiers | B 100% | B 100% | `data/demolished.json` |
+| First Wisconsin National Bank Building | **B** | from its record's tiers | B 100% | B 100% | `data/prominent_wis.json` |
+| G. D. Searle & Co. headquarters and laboratories | **B** | from its record's tiers | B 100% | B 100% | `data/prominent.json` |
+| Grand Central Station (head house, clock tower and train shed) | **B** | from its record's tiers | B 100% | B 100% | `data/demolished.json` |
+| Great Lakes Naval Hospital, main building (Building 1H) | **B** | from its record's tiers | B 100% | B 100% | `data/prominent_north.json` |
+| Great Lakes Naval Training Station Building 1 (Administration Building) and clock tower | **B** | from its record's tiers | B 100% | B 100% | `data/prominent_north.json` |
+| Great Lakes Naval Training Station power house and chimney | **B** | from its record's tiers | B 100% | B 100% | `data/prominent_north.json` |
+| Great Northern Office and Theatre Building | **B** | from its record's tiers | B 100% | B 100% | `data/demolished.json` |
+| Holy Name Cathedral | **B** | from its record's tiers | B 100% | B 100% | `data/prominent.json` |
+| Horlick Malted Milk Co. plant | **B** | from its record's tiers | B 100% | B 100% | `data/prominent_wis.json` |
+| Hotel LaSalle | **B** | from its record's tiers | B 100% | B 100% | `data/demolished.json` |
+| Hotel Schroeder | **B** | from its record's tiers | B 100% | B 100% | `data/prominent_wis.json` |
+| Hotel Sherman (Sherman House, 1911 building and 1925 annex) | **B** | from its record's tiers | B 100% | B 100% | `data/demolished.json` |
+| Hotel Waukegan | **B** | from its record's tiers | B 100% | B 100% | `data/prominent_north.json` |
+| Isabella Building | **B** | from its record's tiers | B 100% | B 100% | `data/demolished.json` |
+| J. I. Case Co. main works | **B** | from its record's tiers | B 100% | B 100% | `data/prominent_wis.json` |
+| John Crerar Library | **B** | from its record's tiers | B 100% | B 100% | `data/demolished.json` |
+| Karcher Hotel | **B** | from its record's tiers | B 100% | B 100% | `data/prominent_north.json` |
+| Kenosha County Courthouse | **B** | from its record's tiers | B 100% | B 100% | `data/prominent_wis.json` |
+| L. Teweles Seed Co. warehouse | **B** | from its record's tiers | B 100% | B 100% | `data/prominent_wis.json` |
+| LaSalle Street Station (1903 head house and platform sheds) | **B** | from its record's tiers | B 100% | B 100% | `data/demolished.json` |
+| Lake Bluff Village Hall | **B** | from its record's tiers | B 100% | B 100% | `data/prominent_north.json` |
+| Lake County Courthouse (1878) | **B** | from its record's tiers | B 100% | B 100% | `data/prominent_north.json` |
+| Lake Forest Hospital (1942 building) | **B** | from its record's tiers | B 100% | B 100% | `data/prominent_north.json` |
+| Mather Tower (later Lincoln Tower) | **B** | from its record's tiers | B 100% | B 100% | `data/skyline.json` |
+| McJunkin Building | **B** | from its record's tiers | B 100% | B 100% | `data/prominent.json` |
+| Milwaukee City Hall | **B** | from its record's tiers | B 100% | B 100% | `data/prominent_wis.json` |
+| Milwaukee County Courthouse | **B** | from its record's tiers | B 100% | B 100% | `data/prominent_wis.json` |
+| Milwaukee Road Elevator E (grain elevator) | **B** | from its record's tiers | B 100% | B 100% | `data/prominent_wis.json` |
+| Milwaukee Road Union Depot (Everett Street depot) and clock tower | **B** | from its record's tiers | B 100% | B 100% | `data/prominent_wis.json` |
+| Montgomery Ward & Co. Administration Building (tower with 'The Spirit of Progress') | **B** | from its record's tiers | B 100% | B 100% | `data/prominent.json` |
+| Montgomery Ward & Co. Mail Order (Catalog) House | **B** | from its record's tiers | B 100% | B 100% | `data/prominent.json` |
+| Moody Bible Institute - Crowell Hall (Administration Building) | **B** | from its record's tiers | B 100% | B 100% | `data/prominent.json` |
+| Morrison Hotel (tower) | **B** | from its record's tiers | B 100% | B 100% | `data/skyline.json` |
+| New Lawrence Hotel | **B** | from its record's tiers | B 100% | B 100% | `data/prominent.json` |
+| Niles Township High School | **B** | from its record's tiers | B 100% | B 100% | `data/prominent.json` |
+| North Side Sewage Treatment Works - Pump and Blower House | **B** | from its record's tiers | B 100% | B 100% | `data/prominent.json` |
+| One LaSalle Street Building | **B** | from its record's tiers | B 100% | B 100% | `data/skyline.json` |
+| Pabst Brewery | **B** | from its record's tiers | B 100% | B 100% | `data/prominent_wis.json` |
+| Pabst Building (as cut down in the late 1940s) | **B** | from its record's tiers | B 100% | B 100% | `data/prominent_wis.json` |
+| Peter Hand Brewery (Meister Brau) | **B** | from its record's tiers | B 100% | B 100% | `data/demolished.json` |
+| Public Service Building (TMER&L / Wisconsin Electric Power Co.) | **B** | from its record's tiers | B 100% | B 100% | `data/prominent_wis.json` |
+| Pullman Building | **B** | from its record's tiers | B 100% | B 100% | `data/demolished.json` |
+| Racine County Courthouse | **B** | from its record's tiers | B 100% | B 100% | `data/prominent_wis.json` |
+| Reid, Murdoch & Co. Building | **B** | from its record's tiers | B 100% | B 100% | `data/prominent.json` |
+| Republic Building | **B** | from its record's tiers | B 100% | B 100% | `data/demolished.json` |
+| Roanoke Building and Tower | **B** | from its record's tiers | A 1%, B 99% | A 1%, B 99% | `data/skyline.json` |
+| S.C. Johnson Administration Building | **B** | from its record's tiers | B 100% | B 100% | `data/prominent_wis.json` |
+| S.C. Johnson Research Tower (structure complete, opened November 1950) | **B** | from its record's tiers | B 100% | B 100% | `data/prominent_wis.json` |
+| Schiller Building / Garrick Theater | **B** | from its record's tiers | B 100% | B 100% | `data/demolished.json` |
+| Sheraton Hotel (built as Medinah Athletic Club; Hotel Continental 1944-47) | **B** | from its record's tiers | B 100% | B 100% | `data/skyline.json` |
+| Shiloh House | **B** | from its record's tiers | B 100% | B 100% | `data/prominent_north.json` |
+| Simmons Co. plant | **B** | from its record's tiers | B 100% | B 100% | `data/prominent_wis.json` |
+| Skokie Shops (Chicago Rapid Transit / CTA) | **B** | from its record's tiers | B 100% | B 100% | `data/prominent.json` |
+| St. Mary's Mission Seminary, Techny (Society of the Divine Word) | **B** | from its record's tiers | B 100% | B 100% | `data/prominent_north.json` |
+| St. Peter's Catholic Church, Skokie (Niles Center) | **B** | from its record's tiers | B 100% | B 100% | `data/prominent.json` |
+| Steuben Club Building (188 West Randolph) | **B** | from its record's tiers | B 100% | B 100% | `data/skyline.json` |
+| The Fair (department store) | **B** | from its record's tiers | B 100% | B 100% | `data/demolished.json` |
+| The Moody Memorial Church | **B** | from its record's tiers | B 100% | B 100% | `data/prominent.json` |
+| Tribune Building (1902; 7 South Dearborn) | **B** | from its record's tiers | B 100% | B 100% | `data/demolished.json` |
+| Unity Building | **B** | from its record's tiers | B 100% | B 100% | `data/demolished.json` |
+| Waukegan Building | **B** | from its record's tiers | B 100% | B 100% | `data/prominent_north.json` |
+| Waukegan Generating Station (Public Service Co. of Northern Illinois) | **B** | from its record's tiers | B 100% | B 100% | `data/prominent_north.json` |
+| Waukegan Township High School | **B** | from its record's tiers | B 100% | B 100% | `data/prominent_north.json` |
+| Wirt Dexter Building | **B** | from its record's tiers | B 100% | B 100% | `data/demolished.json` |
+| Wisconsin Gas Building (Milwaukee Gas Light Co.) | **B** | from its record's tiers | B 100% | B 100% | `data/prominent_wis.json` |
+| Wisconsin Telephone Company Building | **B** | from its record's tiers | B 100% | B 100% | `data/prominent_wis.json` |
+| Wisconsin Tower (Mariner Tower until 1939) | **B** | from its record's tiers | B 100% | B 100% | `data/prominent_wis.json` |
+| Zion Hotel (Elijah Hospice) | **B** | from its record's tiers | B 100% | B 100% | `data/prominent_north.json` |
+| Zion-Benton Township High School | **B** | from its record's tiers | B 100% | B 100% | `data/prominent_north.json` |

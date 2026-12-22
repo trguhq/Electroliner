@@ -30,10 +30,16 @@ DEMS = [('build/south/dem_south.tif', (-87.690, 41.955, -87.640, 42.027)),
         ('build/south5/dem_south5.tif', (-87.650, 41.7885, -87.596, 41.861))]      # (south of 16th Street: for the old branches at Indiana Avenue only, tools/old_l.py)
 NORTH_BBOX = (-87.780, 42.004, -87.650, 42.076)
 REACH = 1500.0; PITCH = 7.62; SECTION = 200.0; TRACK_GAP = 3.9
-# The main line, or (LINE=evanston ...) a line that leaves it (tools/build_line.py): every side track along it is written,
-# the main line's part included, to src/gen/branches_<line>.cpp; the main line's own other outputs are left alone.
-LINE = os.environ.get('LINE', '')
-LDIR = os.path.join(ROOT, 'build', 'line_' + LINE) if LINE else os.path.join(ROOT, 'build')
+# One world (0.2.61). The side tracks are made once, for every line through the world (the main line, and the Evanston line
+# that leaves it at Howard Street, tools/build_line.py), and written to one list, src/gen/branches.cpp: each point with the
+# section that draws it on the main line, and beside the list its section on the other line (BRANCH_SEC_EVANSTON). A point
+# out of reach of a line, or lying on that line's own track, has none there (NOSEC). Until 0.2.60 the tool was run once for
+# each line and wrote two lists, which held the 'L' twice and drew the junction at Howard Street two ways.
+if os.environ.get('LINE'): raise SystemExit('tools/build_branches.py makes one list of side tracks for every line (src/gen/branches.cpp): run it without LINE')
+LINE = ''
+LDIR = os.path.join(ROOT, 'build')
+NOSEC = -1000
+OWN_MAIN = 524288; OWN_EV = 1048576      # flags: the main line's own track beyond the junction (a side track of the Evanston line), the Evanston line's own (a side track of the main line)
 meta = json.load(open(os.path.join(LDIR, 'route_meta.json')))
 SPLIT = float(meta.get('s0', 1e18))
 NORTH_S0 = meta['howard'] + 7875.0 - 60      # Dempster Street: beyond it the old roadbed on the map is our route
@@ -57,8 +63,35 @@ def on_route(pts, margin):
     k, d = locate(pts); rel = pts - line[k]
     lat = (rel * right_[k]).sum(1)
     return (lat > tleft[k] - margin) & (lat < margin) & (np.abs((rel * tan_[k]).sum(1)) < 12)
+# The lines of the world: MAIN, the main line from end to end; EV, the Evanston line from the station where it is no longer
+# the main line's own track (s0 + keep of tools/build_line.py). A track of the map is judged against both: what lies in
+# either's bed along it is that line's own track and not a second one, a track that leaves either starts on it at its
+# rail height, and so on. Each rule below is written once for a line F.
+class _Line: pass
+MAIN = _Line(); MAIN.line = line; MAIN.tracks = tracks; MAIN.rail = rail_y; MAIN.tan = tan_; MAIN.right = right_; MAIN.tleft = tleft; MAIN.tree = _tree
+MAIN.s = np.arange(len(line)) * STEP; MAIN.howard = meta['howard']; MAIN.spans = meta['spans']
+EV = None
+if os.path.exists(os.path.join(ROOT, 'build/line_evanston/route_tracks.npy')) and not os.environ.get('NO_EV'):
+    EV = _Line(); EV.meta = json.load(open(os.path.join(ROOT, 'build/line_evanston/route_meta.json')))
+    EV.full = np.load(os.path.join(ROOT, 'build/line_evanston/route_line.npy')); EV.ftracks = np.load(os.path.join(ROOT, 'build/line_evanston/route_tracks.npy'))
+    EV.frail = np.array([float(r_['rail']) for r_ in csv.DictReader(open(os.path.join(ROOT, 'build/line_evanston/route_profile.csv')))])
+    EV.ftan = np.gradient(EV.full, axis=0); EV.ftan /= np.linalg.norm(EV.ftan, axis=1)[:, None]; EV.fright = np.stack([-EV.ftan[:, 1], EV.ftan[:, 0]], axis=1)
+    EV.ks = int(round(EV.meta['s0'] / STEP)); EV.k0 = int(round((EV.meta['s0'] + EV.meta.get('keep', 0.0)) / STEP))
+    EV.line = EV.full[EV.k0:]; EV.tracks = EV.ftracks[EV.k0:]; EV.rail = EV.frail[EV.k0:]; EV.tan = EV.ftan[EV.k0:]; EV.right = EV.fright[EV.k0:]
+    EV.tleft = np.minimum(EV.tracks[:, 3], np.where(EV.tracks[:, :3] < 900, EV.tracks[:, :3], 0).min(1))
+    EV.tree = cKDTree(EV.line); EV.s = (EV.k0 + np.arange(len(EV.line))) * STEP; EV.howard = EV.meta['howard']; EV.spans = EV.meta['spans']
+    EV.ftree = cKDTree(EV.full); EV.nsec = int((len(EV.full) - 1) * STEP / SECTION) + 1
+def f_locate(F, pts):
+    pts = np.asarray(pts, float).reshape(-1, 2)
+    d, k = F.tree.query(pts)
+    return k, d
+def f_on_route(F, pts, margin):
+    k, d = f_locate(F, pts); rel = pts - F.line[k]
+    lat = (rel * F.right[k]).sum(1)
+    return (lat > F.tleft[k] - margin) & (lat < margin) & (np.abs((rel * F.tan[k]).sum(1)) < 12)
 dems = [(np.array(Image.open(os.path.join(ROOT, p))).astype(float), box) for p, box in DEMS]
-ndems = [(np.array(Image.open(os.path.join(ROOT, b_['file']))).astype(float), tuple(b_['box'])) for nb_ in ('build/north2/dem_bands.json', 'build/wis/dem_bands.json') + (('build/%s/dem_bands.json' % LINE,) if LINE else ()) for b_ in json.load(open(os.path.join(ROOT, nb_)))]
+# (the Evanston line's own elevation bands first: where the main line's cover the same ground, theirs stand)
+ndems = [(np.array(Image.open(os.path.join(ROOT, b_['file']))).astype(float), tuple(b_['box'])) for nb_ in (('build/evanston/dem_bands.json',) if os.path.exists(os.path.join(ROOT, 'build/evanston/dem_bands.json')) and not os.environ.get('NO_EV') else ()) + ('build/north2/dem_bands.json', 'build/wis/dem_bands.json') for b_ in json.load(open(os.path.join(ROOT, nb_)))]
 north = np.hstack([np.array(Image.open(os.path.join(ROOT, 'build/dem2_%d.tif' % k))) for k in (0, 1)]).astype(float)
 def sample(d, box, lon, lat):
     H_, W_ = d.shape
@@ -79,7 +112,7 @@ def ground(pts):
 
 OPEN_1950 = (-87.6260, 41.8655, -87.6120, 41.8895)      # west, south, east, north
 ways = {}
-for fn in [os.path.join(d, 'osm_rail.json') for d in DIRS] + ['build/scene/osm_%s.json' % k for k in 'ACN'] + ([os.path.relpath(f_, ROOT) for f_ in sorted(__import__('glob').glob(os.path.join(ROOT, 'build', LINE, 'api', '*.json')))] if LINE else []):
+for fn in [os.path.join(d, 'osm_rail.json') for d in DIRS] + ['build/scene/osm_%s.json' % k for k in 'ACN'] + ([] if os.environ.get('NO_EV') or os.environ.get('NO_EV_OSM') else [os.path.relpath(f_, ROOT) for f_ in sorted(__import__('glob').glob(os.path.join(ROOT, 'build', 'evanston', 'api', '*.json')))]):
     for e in json.load(open(os.path.join(ROOT, fn)))['elements']:
         t = e.get('tags', {})
         # 'L' tracks, yards and sidings among them; the steam railroads; and lines since abandoned
@@ -145,25 +178,38 @@ for wid in sorted(ways):
                 if vi[0] != n: vi, vg = vi[::-1], vg[::-1]
                 ids += vi[1:]; geo += vg[1:]; br += vb[1:]
     chains.append((np.array([proj(*g) for g in geo]), np.array(br, int)))
-# On a line that leaves the main line, the main line's own track beyond the place it leaves it (the Skokie Valley line,
-# turning west out of Howard) is two side tracks: laid on the main line's centre line and its southbound line as far as
-# REACH. Along the stretch the two share they fall on this line's own tracks and are dropped as copies of them.
+# Howard Street junction, laid once. Beyond the station where the Evanston line stops being the main line's own track
+# (EV.k0) each line's own tracks are also the other line's side tracks: on the main line the Evanston pair is seen
+# leaving it, on the Evanston line the Skokie Valley pair and the two platform tracks that run on into it. They are laid
+# here on the lines' own geometry (the centre line and the other tracks' distances from it, exactly as the simulator
+# draws them when that line is driven), so the junction is the same four tracks whichever line is taken: the Evanston
+# northbound track leaves the main line's northbound, and its southbound track comes off the main line's southbound
+# (the west platform track), crossing the inner platform track and the northbound on the level. Until 0.2.60 the main
+# line had the Evanston tracks from today's map instead, tied into the yard's leads.
+# OWN_OF: such a chain (by its points' id()) -> the line whose own track it is. It is a side track of the OTHER line only:
+#  - it is dropped only where it lies on one of that line's own tracks (before the two part), not across its whole bed;
+#  - its rails stand at its own line's heights, and at the other line's while it is within that line's bed;
+#  - it is written for the other line alone (no section on its own line: there it is the line's own track).
 OWN_GEOM = set()          # chains laid on our own line's geometry, not the map's (by their points' id(): the list is filtered later): not shifted to fit the map's tracks to ours
-if LINE:
-    _m = np.load(os.path.join(ROOT, 'build/route_line.npy')); _mt = np.load(os.path.join(ROOT, 'build/route_tracks.npy'))
-    _k0 = int(SPLIT / STEP); _k1 = min(len(_m), _k0 + int(2200 / STEP))
-    _q = _m[_k0:_k1]; _tq = np.gradient(_q, axis=0); _tq /= np.linalg.norm(_tq, axis=1)[:, None]; _rq = np.stack([-_tq[:, 1], _tq[:, 0]], axis=1)
-    chains.append((_q.copy(), np.full(len(_q), 1)))
-    chains.append((_q + _rq * _mt[_k0:_k1, 3][:, None], np.full(len(_q), 1)))
-    print('the main line beyond s=%.0f carried as two side tracks, %.0f m' % (SPLIT, (_k1 - _k0) * STEP))
-if LINE == 'evanston':
-    # Two crossovers between the line's own tracks, each 70 m long from the southbound track at its south end to ours at its
-    # north end (ASSUMED, as at any terminal; not found on a plan of 1950): north of Howard, past the curve onto the Evanston
-    # tracks and short of the first bridge, by which the shuttle that turns back at Howard on the southbound track crosses to
-    # its own; and south of Linden, between Maple Avenue's crossing and the platforms.
+OWN_OF = {}
+if EV is not None:
+    def _own_chain(pts_, F_):
+        if len(pts_) >= 2: chains.append((pts_, np.full(len(pts_), 1))); OWN_OF[id(pts_)] = F_
+    _k0 = EV.k0; _k1 = min(len(line), _k0 + int(4000 / STEP))
+    _own_chain(line[_k0:_k1].copy(), MAIN); _own_chain(line[_k0:_k1] + right_[_k0:_k1] * tracks[_k0:_k1, 3][:, None], MAIN)
+    for _c in (0, 1):          # the platform tracks that run on to join them: each as far as it is a track of its own
+        _n = 0
+        while _k0 + _n < _k1 and tracks[_k0 + _n, _c] < 900: _n += 1
+        _own_chain(line[_k0:_k0 + _n] + right_[_k0:_k0 + _n] * tracks[_k0:_k0 + _n, _c][:, None], MAIN)
+    _own_chain(EV.line.copy(), EV); _own_chain(EV.line + EV.right * EV.tracks[:, 3][:, None], EV)
+    print('Howard Street junction: the main line\'s own tracks beyond s=%.0f laid as the Evanston line\'s side tracks (%d chains), the Evanston line\'s as the main line\'s (2)' % (EV.k0 * STEP, sum(1 for v_ in OWN_OF.values() if v_ is MAIN)))
+    # Two crossovers between the Evanston line's own tracks, each 70 m long from the southbound track at its south end to
+    # the northbound at its north end (ASSUMED, as at any terminal; not found on a plan of 1950): north of Howard, past the
+    # curve onto the Evanston tracks and short of the first bridge, by which the shuttle that turns back at Howard on the
+    # southbound track crosses to its own; and south of Linden, between Maple Avenue's crossing and the platforms.
     for _s0 in (27150.0, 32975.0):
         _ss = np.arange(_s0, _s0 + 70.0 + 0.1, 5.0); _u = (_ss - _s0) / 70.0; _u = _u * _u * (3 - 2 * _u); _k = (_ss / STEP).astype(int)
-        _xp = line[_k] + right_[_k] * (tracks[_k, 3] * (1 - _u))[:, None]; OWN_GEOM.add(id(_xp)); chains.append((_xp, np.full(len(_ss), 4)))
+        _xp = EV.full[_k] + EV.fright[_k] * (EV.ftracks[_k, 3] * (1 - _u))[:, None]; OWN_GEOM.add(id(_xp)); chains.append((_xp, np.full(len(_ss), 4)))
     print('the Evanston line: crossovers from s = 27150 and 32975')
 # Clark junction in 1950. Northbound Ravenswood trains came up track 4 (ours), crossed to track 3
 # by the crossovers between Belmont and School Street, and left track 3 across tracks 2 and 1 on
@@ -301,12 +347,61 @@ def warp_of(kk, lat):
         elif l_ >= xs_[-1]: out[n_] = ds_[-1] * max(0.0, 1 - max(0.0, l_ - xs_[-1] - 4) / 21.0)
         else: out[n_] = float(np.interp(l_, xs_, ds_))
     return out
+class Run(list):          # a length of track: [points, heights, flags, weight of the given height, ends snapped, ends' codes, ends' distances]
+    own = None            # the line whose own track it is, beyond the junction (OWN_OF): drawn on the other line only
+def _beside(F, pts, y, g, code, kk, dd):
+    # (how a track beside the line F stands at F's rail height: its height where F's grading takes it, the weight of F's rails in it, and how far it is from F's bed)
+    # beside the route a track stands at the route's own rail height (a yard on the same fill, the
+    # tracks of a junction): full weight within 6 m of the route's tracks, none beyond 56 m.
+    # Not for a steam railroad, nor for an old line that only passes by.
+    rel = pts - F.line[kk]; latr = (rel * F.right[kk]).sum(1)
+    db = np.maximum(0, np.maximum(F.tleft[kk] - latr, latr)) + np.maximum(0, np.abs((rel * F.tan[kk]).sum(1)) - 6)
+    wj = np.clip(1 - (db - 6) / 50.0, 0, 1); wj = wj * wj * (3 - 2 * wj)
+    if code.max() == 0 or (code.max() == 1 and min(dd[0], dd[-1]) > 30): wj = wj * 0
+    # only where the two are at one level anyway: beside the ramp down from Howard the yard stays up on its fill
+    # (a yard track is judged by the ground it lies on; but one that crosses our line, not
+    # running beside it, has our own cut for its ground there: it is judged by its level
+    # either side, or the yard's leads over the cut north of Howard dropped onto our rails)
+    tq_ = np.gradient(pts, axis=0); tq_ /= np.maximum(np.linalg.norm(tq_, axis=1), 1e-9)[:, None]
+    across_ = np.abs((tq_ * F.tan[kk]).sum(1)) < 0.8
+    own = np.where((code == 3) & ~across_, g + 0.45, y); dh = np.abs(own - F.rail[kk])
+    # ... and a short hump or dip in a track that runs beside ours is not a difference of level:
+    # it is something built across both since (the embankment of a road bridge of today,
+    # 2.3 m high over the sidings at 42.49 mi), which our own profile has had taken out.
+    if len(pts) > 6:
+        from scipy.ndimage import minimum_filter1d, maximum_filter1d
+        w_ = int(260.0 / PITCH) | 1; dv_ = own - F.rail[kk]
+        op_ = maximum_filter1d(minimum_filter1d(dv_, w_, mode='nearest'), w_, mode='nearest')      # humps narrower than 260 m gone
+        cl_ = minimum_filter1d(maximum_filter1d(op_, w_, mode='nearest'), w_, mode='nearest')      # and dips
+        dh = np.where(np.abs((tq_ * F.tan[kk]).sum(1)) > 0.96, np.minimum(dh, np.abs(cl_)), dh)
+    wj = wj * np.clip(1 - (dh - 1.0) / 1.5, 0, 1)
+    # A railroad running beside ours in the same strip (the C&NW from the county line north)
+    # was graded with it: within 30 m and parallel it takes our grade, a little lower, and
+    # the ground is cut or filled to it, instead of the track riding over every hump.
+    if len(pts) > 2:
+        tr_ = np.gradient(pts, axis=0); tr_ /= np.maximum(np.linalg.norm(tr_, axis=1), 1e-9)[:, None]
+        par = np.abs((tr_ * F.tan[kk]).sum(1)) > 0.96
+        wp = np.clip((45.0 - db) / 15.0, 0, 1) * par * (code == 0) * (dh < 3.0)
+        wp = smooth(wp, 4.0)
+        y = np.where(wp > 0, y * (1 - wp) + (F.rail[kk] - 0.15) * wp, y); wj = np.maximum(wj, wp)
+    # Through one of our own bridges a track running beside ours crosses the same street: its
+    # bridge stands at the height of ours, whatever level the map's bridge tag would give it
+    # (it humped 1.5 m over the underpass south of Oakton Street).
+    if len(pts) > 2:
+        sk_ = F.s[kk]; ns_ = np.zeros(len(pts))
+        for kd_, a_, b_ in F.spans:
+            if kd_ == 'bridge' and b_ - a_ < 150: ns_ = np.maximum(ns_, np.clip((90.0 - np.maximum(0, np.maximum(a_ - sk_, sk_ - b_))) / 60.0, 0, 1))
+        wb_ = smooth(ns_ * par * (db < 30) * (np.abs(y - F.rail[kk]) < 3.5), 3.0); wb_ = wb_ * wb_ * (3 - 2 * wb_)
+        wj = np.maximum(wj, wb_)
+    return y, wj, db
 def build_runs(seen):
     runs = []       # (points, y, steel)
     for ci, (p, br) in enumerate(chains):
         if len(p) < 2: continue
         q, b = resample(p, br)
         k, d = locate(q)
+        own_ = OWN_OF.get(id(p))                              # a line's own track beyond the junction: judged against the other line alone
+        j1 = own_ is not MAIN; j2 = EV is not None and own_ is not EV
         if WARP is not None and id(p) not in OWN_GEOM:        # the second time: onto our tracks
             near_ = (d < 60) & (k * STEP < meta['join'] - 300)
             if near_.any():
@@ -316,7 +411,9 @@ def build_runs(seen):
         # track that crosses our line (over it on its own bridge, or under our bridge) keeps them.
         tq_ = np.gradient(q, axis=0); tq_ /= np.maximum(np.linalg.norm(tq_, axis=1), 1e-9)[:, None]
         along_ = np.abs((tq_ * tan_[k]).sum(1)) > 0.94
-        keep = (~(on_route(q, 1.2) & (b > 0) & along_) | (b >= 4)) & (d < REACH)
+        if j2: k2, d2 = f_locate(EV, q); along2_ = np.abs((tq_ * EV.tan[k2]).sum(1)) > 0.94
+        reach_ = ((d < REACH) | (d2 < REACH)) if j2 else (d < REACH)      # within reach of either line
+        keep = (~(on_route(q, 1.2) & (b > 0) & along_) | (b >= 4)) & reach_
         # The map's copy of one of our own tracks: a whole length between switches that runs along
         # one of ours and never more than 3.2 m from it. Dropped, and (the first time) noted.
         # ... or, through a curve of ours (where the map's curve and ours bend at different places and stand
@@ -373,14 +470,34 @@ def build_runs(seen):
         # and the other none). From each cut the dropped points are taken back for as long as the
         # track is still moving across ours (a quarter of a metre or more from point to point): back
         # to where it runs with one of our tracks, which is the switch.
+        # The same against the other line: what the map has along the Evanston line's own tracks, within its bed, is that
+        # line's track (its two running tracks, which are laid from the line's own geometry above), and a track leaving
+        # it is kept from the switch. (As the Evanston line's own list had it until 0.2.60.)
+        keep1_ = keep.copy(); keep2_ = np.ones(len(q), bool)
+        if j2:
+            in2_ = f_on_route(EV, q, 1.2) & (b > 0) & along2_ & (b < 4)
+            if id(p) not in OWN_GEOM: in2_ |= f_on_route(EV, q, 2.4) & along2_ & (EV.s[k2] < EV.howard + 1500)
+            keep2_ = ~in2_; keep &= keep2_
+            lat2_ = ((q - EV.line[k2]) * EV.right[k2]).sum(1)
         latk_ = ((q - line[k]) * right_[k]).sum(1); kept0_ = keep.copy()
+        def _moving(a_, c_):       # is the track still moving across the line in whose bed point a_ was dropped, from a_ to c_
+            return (not keep1_[a_] and abs(latk_[a_] - latk_[c_]) > 0.25) or (j2 and not keep2_[a_] and abs(lat2_[a_] - lat2_[c_]) > 0.25)
         for i_ in range(1, len(q)):
             if kept0_[i_] and not kept0_[i_ - 1]:
                 j_ = i_ - 1
-                while j_ >= 0 and not kept0_[j_] and d[j_] < REACH and abs(latk_[j_] - latk_[j_ + 1]) > 0.25 and i_ - j_ <= 14: keep[j_] = True; j_ -= 1
+                while j_ >= 0 and not kept0_[j_] and reach_[j_] and _moving(j_, j_ + 1) and i_ - j_ <= 14: keep[j_] = True; j_ -= 1
             if kept0_[i_ - 1] and not kept0_[i_]:
                 j_ = i_
-                while j_ < len(q) and not kept0_[j_] and d[j_] < REACH and abs(latk_[j_] - latk_[j_ - 1]) > 0.25 and j_ - i_ < 14: keep[j_] = True; j_ += 1
+                while j_ < len(q) and not kept0_[j_] and reach_[j_] and _moving(j_, j_ - 1) and j_ - i_ < 14: keep[j_] = True; j_ += 1
+        if own_ is not None:
+            # A line's own track, as the other line's side track: it is that line's own for as long as it lies on one of
+            # its tracks (before the two part), and a track of its own from there on, across that line's bed and all.
+            O_ = EV if own_ is MAIN else MAIN
+            ko_, do_ = f_locate(O_, q); relo_ = q - O_.line[ko_]; lato_ = (relo_ * O_.right[ko_]).sum(1)
+            off_ = np.abs(lato_[:, None] - np.column_stack([np.zeros(len(q)), O_.tracks[ko_]])).min(1)      # from the nearest of that line's tracks (an absent one stands 1000 m off)
+            on_ = (off_ < 0.75) & (np.abs((relo_ * O_.tan[ko_]).sum(1)) < 12)
+            i0_ = int(np.argmax(~on_)) if (~on_).any() else len(q)
+            keep = np.zeros(len(q), bool); keep[i0_:] = True; keep &= (do_ < REACH)
         i = 0
         while i < len(q):
             if not keep[i]: i += 1; continue
@@ -400,115 +517,124 @@ def build_runs(seen):
                     along0_ = np.abs((rel0_ * tan_[k0_]).sum(1))
                     tp_ = np.gradient(pts, axis=0); tp_ /= np.maximum(np.linalg.norm(tp_, axis=1), 1e-9)[:, None]
                     inbed = (lat0_ > tleft[k0_] - 2.5) & (lat0_ < 2.5) & (along0_ < 6) & (np.abs((tp_ * tan_[k0_]).sum(1)) > 0.94)
-                    if inbed.all() and (code == 2).all(): i = j; continue
-                    steel = steel & ~inbed
+                    if not j1: inbed[:] = False
+                    inbed2 = np.zeros(len(pts), bool)
+                    if j2:
+                        kb_, _ = f_locate(EV, pts); relb_ = pts - EV.line[kb_]; latb_ = (relb_ * EV.right[kb_]).sum(1)
+                        inbed2 = (latb_ > EV.tleft[kb_] - 2.5) & (latb_ < 2.5) & (np.abs((relb_ * EV.tan[kb_]).sum(1)) < 6) & (np.abs((tp_ * EV.tan[kb_]).sum(1)) > 0.94)
+                    if (inbed.all() or inbed2.all()) and (code == 2).all(): i = j; continue
+                    steel = steel & ~inbed & ~inbed2
                 if len(pts) >= 2:
                     # a structure follows the level of the street, not the ground under each bent
                     lvl = roll(roll(g, 10, 25), 40, 50) + 6.4 - 0.55      # as the route's own rule: rail 0.55 m below the 6.4 m line
                     y = np.where(steel, lvl, roll(g, 6, 75) + 0.45)
-                    kx, dx = locate(pts); xo = (code >= 4) & (dx < 30)                # a crossover lies in the route's own track bed, at its rail height
+                    kx, dx = locate(pts)
+                    if j2: kx2, dx2 = f_locate(EV, pts); near2_ = dx2 < dx                # (nearer the Evanston line than ours: judged by that line's rails)
+                    else: near2_ = np.zeros(len(pts), bool)
+                    xo = (code >= 4) & (dx < 30) & ~near2_                               # a crossover lies in the route's own track bed, at its rail height
                     y = np.where(xo | inbed, rail_y[kx], y)       # on the ground: the upper quartile over 90 m carries it across the streets it bridges
+                    if j2: y = np.where(((code >= 4) & (dx2 < 30) & near2_) | (inbed2 & ~inbed), EV.rail[kx2], y)
                     kk, dd = locate(pts)
                     for end in (0, -1):                               # leaving the route: start at its rail height
                         # ... but only a track that is near our level there: one that passes under our
                         # bridge or viaduct (cut where it crosses beneath) keeps its own level
-                        if dd[end] < 30 and code[end] > 0 and abs(y[end] - rail_y[kk[end]]) < 2.5:
+                        e2_ = j2 and (not j1 or dx2[end] < dd[end])                # (the line it leaves: the nearer)
+                        de_, re_ = (dx2[end], EV.rail[kx2[end]]) if e2_ else (dd[end], rail_y[kk[end]])
+                        if (e2_ or j1) and de_ < 30 and code[end] > 0 and abs(y[end] - re_) < 2.5:
                             dist = np.arange(len(pts)) * PITCH if end == 0 else np.arange(len(pts))[::-1] * PITCH
                             wgt = np.clip(1 - dist / 150.0, 0, 1); wgt = wgt * wgt * (3 - 2 * wgt)
-                            y = y * (1 - wgt) + rail_y[kk[end]] * wgt
+                            y = y * (1 - wgt) + re_ * wgt
                     y = smooth(y, 3.0)
-                    # beside the route a track stands at the route's own rail height (a yard on the same fill, the
-                    # tracks of a junction): full weight within 6 m of the route's tracks, none beyond 56 m.
-                    # Not for a steam railroad, nor for an old line that only passes by.
-                    rel = pts - line[kk]; latr = (rel * right_[kk]).sum(1)
-                    db = np.maximum(0, np.maximum(tleft[kk] - latr, latr)) + np.maximum(0, np.abs((rel * tan_[kk]).sum(1)) - 6)
-                    wj = np.clip(1 - (db - 6) / 50.0, 0, 1); wj = wj * wj * (3 - 2 * wj)
-                    if code.max() == 0 or (code.max() == 1 and min(dd[0], dd[-1]) > 30): wj = wj * 0
-                    # only where the two are at one level anyway: beside the ramp down from Howard the yard stays up on its fill
-                    # (a yard track is judged by the ground it lies on; but one that crosses our line, not
-                    # running beside it, has our own cut for its ground there: it is judged by its level
-                    # either side, or the yard's leads over the cut north of Howard dropped onto our rails)
-                    tq_ = np.gradient(pts, axis=0); tq_ /= np.maximum(np.linalg.norm(tq_, axis=1), 1e-9)[:, None]
-                    across_ = np.abs((tq_ * tan_[kk]).sum(1)) < 0.8
-                    own = np.where((code == 3) & ~across_, g + 0.45, y); dh = np.abs(own - rail_y[kk])
-                    # ... and a short hump or dip in a track that runs beside ours is not a difference of level:
-                    # it is something built across both since (the embankment of a road bridge of today,
-                    # 2.3 m high over the sidings at 42.49 mi), which our own profile has had taken out.
-                    if len(pts) > 6:
-                        from scipy.ndimage import minimum_filter1d, maximum_filter1d
-                        w_ = int(260.0 / PITCH) | 1; dv_ = own - rail_y[kk]
-                        op_ = maximum_filter1d(minimum_filter1d(dv_, w_, mode='nearest'), w_, mode='nearest')      # humps narrower than 260 m gone
-                        cl_ = minimum_filter1d(maximum_filter1d(op_, w_, mode='nearest'), w_, mode='nearest')      # and dips
-                        dh = np.where(np.abs((tq_ * tan_[kk]).sum(1)) > 0.96, np.minimum(dh, np.abs(cl_)), dh)
-                    wj = wj * np.clip(1 - (dh - 1.0) / 1.5, 0, 1)
-                    # A railroad running beside ours in the same strip (the C&NW from the county line north)
-                    # was graded with it: within 30 m and parallel it takes our grade, a little lower, and
-                    # the ground is cut or filled to it, instead of the track riding over every hump.
-                    if len(pts) > 2:
-                        tr_ = np.gradient(pts, axis=0); tr_ /= np.maximum(np.linalg.norm(tr_, axis=1), 1e-9)[:, None]
-                        par = np.abs((tr_ * tan_[kk]).sum(1)) > 0.96
-                        wp = np.clip((45.0 - db) / 15.0, 0, 1) * par * (code == 0) * (dh < 3.0)
-                        wp = smooth(wp, 4.0)
-                        y = np.where(wp > 0, y * (1 - wp) + (rail_y[kk] - 0.15) * wp, y); wj = np.maximum(wj, wp)
-                    # Through one of our own bridges a track running beside ours crosses the same street: its
-                    # bridge stands at the height of ours, whatever level the map's bridge tag would give it
-                    # (it humped 1.5 m over the underpass south of Oakton Street).
-                    if len(pts) > 2:
-                        sk_ = kk * STEP; ns_ = np.zeros(len(pts))
-                        for kd_, a_, b_ in meta['spans']:
-                            if kd_ == 'bridge' and b_ - a_ < 150: ns_ = np.maximum(ns_, np.clip((90.0 - np.maximum(0, np.maximum(a_ - sk_, sk_ - b_))) / 60.0, 0, 1))
-                        wb_ = smooth(ns_ * par * (db < 30) * (np.abs(y - rail_y[kk]) < 3.5), 3.0); wb_ = wb_ * wb_ * (3 - 2 * wb_)
-                        wj = np.maximum(wj, wb_)
+                    y0_ = y
+                    y, wj, db = _beside(MAIN, pts, y0_, g, code, kk, dd) if j1 else (y0_, np.zeros(len(pts)), np.full(len(pts), 1e9))
                     y = y * (1 - wj) + rail_y[kk] * wj
+                    if j2:                                                     # ... or at the Evanston line's, where that is the line it stands beside
+                        yb_, wj2_, db2_ = _beside(EV, pts, y0_, g, code, kx2, dx2)
+                        m2_ = db2_ < db
+                        y = np.where(m2_, yb_ * (1 - wj2_) + EV.rail[kx2] * wj2_, y); wj = np.where(m2_, wj2_, wj)
+                    if own_ is not None:
+                        # A line's own track: its rails at its own line's heights; within the other line's bed (where the two
+                        # are one junction) at that line's, easing from one to the other over 12 m outside the bed.
+                        O_ = EV if own_ is MAIN else MAIN
+                        kt_, _ = f_locate(own_, pts); ko_, _ = f_locate(O_, pts); relo_ = pts - O_.line[ko_]; lato_ = (relo_ * O_.right[ko_]).sum(1)
+                        yt_ = np.interp(own_.s[kt_] + ((pts - own_.line[kt_]) * own_.tan[kt_]).sum(1), own_.s, own_.rail)
+                        yo_ = np.interp(O_.s[ko_] + (relo_ * O_.tan[ko_]).sum(1), O_.s, O_.rail)
+                        out_ = np.maximum(0, np.maximum(O_.tleft[ko_] - 2.5 - lato_, lato_ - 2.5)) + np.maximum(0, np.abs((relo_ * O_.tan[ko_]).sum(1)) - 6)
+                        w_ = np.clip(1 - out_ / 12.0, 0, 1); w_ = w_ * w_ * (3 - 2 * w_)
+                        y = yt_ * (1 - w_) + yo_ * w_; wj = np.ones(len(pts)); steel = np.zeros(len(pts), bool)
                     # An end that lies among the route's own tracks is a switch out of one of them: it is put
                     # exactly on that track's centre line, and the track eases over to it within 30 m.
                     snapped = [False, False]
                     for end in (0, -1):
-                        ke = kk[end]; rel_ = pts[end] - line[ke]; la_ = float(rel_ @ right_[ke])
-                        if abs(float(rel_ @ tan_[ke])) > 12 or code[end] == 0 or abs(float(y[end]) - float(rail_y[ke])) > 2.5: continue
-                        cands_ = [0.0] + [float(v_) for v_ in tracks[ke] if v_ < 900]
-                        best_ = min(cands_, key=lambda v_: abs(v_ - la_))
-                        if abs(best_ - la_) > 3.0: continue
-                        # At a point where several tracks end, only the through track is joined to ours.
-                        at_node = (a0 == 0) if end == 0 else (a1 == len(q))
-                        if at_node and (ci, 0 if end == 0 else 1) not in THROUGH: continue
-                        # A track that runs straight on from ours is carried back along its own straight line to
-                        # where it meets our track and runs with it (within 10 degrees there), up to 60 m: no bend
-                        # is put in it. (Our curve leaves the straight before the map's switch does, so where the
-                        # map's track ends our line has already turned away from it.)
-                        t_ = pts[end] - pts[1 if end == 0 else -2]; t_ = t_ / max(float(np.linalg.norm(t_)), 1e-9)
-                        if len(pts) >= 2 and abs(best_ - la_) > 0.2:
-                            ext_ = []; met_ = False
-                            for j_ in range(1, 9):
-                                pe_ = pts[end] + t_ * (PITCH * j_); k2_, _d2 = locate(pe_[None]); k2_ = int(k2_[0]); l2_ = float((pe_ - line[k2_]) @ right_[k2_])
-                                b2_ = min([0.0] + [float(v_) for v_ in tracks[k2_] if v_ < 900], key=lambda v_: abs(v_ - l2_))
-                                ext_.append((pe_, k2_, b2_, l2_))
-                                if abs(b2_ - l2_) < 0.2: met_ = abs(float(t_ @ tan_[k2_])) > 0.985; break
-                                if len(ext_) > 1 and abs(b2_ - l2_) > abs(ext_[-2][2] - ext_[-2][3]) + 0.05: break      # drawing away again: it does not meet
-                            if met_:
-                                pe_, k2_, b2_, l2_ = ext_[-1]
-                                ep_ = np.array([e_[0] for e_ in ext_]); ep_[-1] = ep_[-1] + right_[k2_] * (b2_ - l2_)          # the last point exactly on our track
-                                ey_ = np.array([rail_y[e_[1]] for e_ in ext_]); eg_ = ground(ep_); n_ = len(ext_)
-                                def grow_(arr_, vals_): return np.concatenate([np.asarray(vals_)[::-1], arr_]) if end == 0 else np.concatenate([arr_, np.asarray(vals_)])
-                                pts = np.vstack([ep_[::-1], pts]) if end == 0 else np.vstack([pts, ep_])
-                                y = grow_(y, ey_); g = grow_(g, np.where(np.isnan(eg_), g[end], eg_)); code = grow_(code, np.full(n_, code[end])); steel = grow_(steel, np.full(n_, steel[end])); wj = grow_(wj, np.ones(n_))
-                                kk, dd = locate(pts); snapped[end] = True
-                                continue
-                        shift = right_[ke] * (best_ - la_)
-                        dist = (np.arange(len(pts)) if end == 0 else np.arange(len(pts))[::-1]) * PITCH
-                        u_ = np.clip(1 - dist / 30.0, 0, 1); u_ = u_ * u_ * (3 - 2 * u_)
-                        pts = pts + shift[None, :] * u_[:, None]; y = y * (1 - u_) + rail_y[ke] * u_; wj = np.maximum(wj, u_); snapped[end] = True
+                        # (Against the line whose track the end lies nearest: in the junction, where the two lines' beds lie one in
+                        # the other, an end is a switch out of the track it is on.)
+                        frs_ = []
+                        for F_ in ([MAIN] if j1 else []) + ([EV] if j2 else []):
+                            kf_ = int(kk[end]) if F_ is MAIN else int(f_locate(F_, pts[end][None])[0][0])
+                            lf_ = float((pts[end] - F_.line[kf_]) @ F_.right[kf_])
+                            frs_.append((min(abs(v_ - lf_) for v_ in [0.0] + [float(t_) for t_ in F_.tracks[kf_] if t_ < 900]), 0 if F_ is MAIN else 1, F_))
+                        frs_.sort(key=lambda v_: v_[:2])
+                        for _o, _i, F_ in frs_:
+                            if snapped[end]: break
+                            ke = kk[end] if F_ is MAIN else int(f_locate(F_, pts[end][None])[0][0])
+                            rel_ = pts[end] - F_.line[ke]; la_ = float(rel_ @ F_.right[ke])
+                            if abs(float(rel_ @ F_.tan[ke])) > 12 or code[end] == 0 or abs(float(y[end]) - float(F_.rail[ke])) > 2.5: continue
+                            cands_ = [0.0] + [float(v_) for v_ in F_.tracks[ke] if v_ < 900]
+                            best_ = min(cands_, key=lambda v_: abs(v_ - la_))
+                            if abs(best_ - la_) > (0.8 if own_ is not None else 3.0): continue      # (a line's own track is a switch out of the other line's only where it starts on it: its far end, joining its own line 2 m from where the other's track crosses, is not)
+                            # At a point where several tracks end, only the through track is joined to ours.
+                            at_node = (a0 == 0) if end == 0 else (a1 == len(q))
+                            if at_node and (ci, 0 if end == 0 else 1) not in THROUGH: continue
+                            # A track that runs straight on from ours is carried back along its own straight line to
+                            # where it meets our track and runs with it (within 10 degrees there), up to 60 m: no bend
+                            # is put in it. (Our curve leaves the straight before the map's switch does, so where the
+                            # map's track ends our line has already turned away from it.)
+                            t_ = pts[end] - pts[1 if end == 0 else -2]; t_ = t_ / max(float(np.linalg.norm(t_)), 1e-9)
+                            if len(pts) >= 2 and abs(best_ - la_) > 0.2:
+                                ext_ = []; met_ = False
+                                for j_ in range(1, 9):
+                                    pe_ = pts[end] + t_ * (PITCH * j_); k2_, _d2 = f_locate(F_, pe_[None]); k2_ = int(k2_[0]); l2_ = float((pe_ - F_.line[k2_]) @ F_.right[k2_])
+                                    b2_ = min([0.0] + [float(v_) for v_ in F_.tracks[k2_] if v_ < 900], key=lambda v_: abs(v_ - l2_))
+                                    ext_.append((pe_, k2_, b2_, l2_))
+                                    if abs(b2_ - l2_) < 0.2: met_ = abs(float(t_ @ F_.tan[k2_])) > 0.985; break
+                                    if len(ext_) > 1 and abs(b2_ - l2_) > abs(ext_[-2][2] - ext_[-2][3]) + 0.05: break      # drawing away again: it does not meet
+                                if met_:
+                                    pe_, k2_, b2_, l2_ = ext_[-1]
+                                    ep_ = np.array([e_[0] for e_ in ext_]); ep_[-1] = ep_[-1] + F_.right[k2_] * (b2_ - l2_)          # the last point exactly on our track
+                                    ey_ = np.array([F_.rail[e_[1]] for e_ in ext_]); eg_ = ground(ep_); n_ = len(ext_)
+                                    def grow_(arr_, vals_): return np.concatenate([np.asarray(vals_)[::-1], arr_]) if end == 0 else np.concatenate([arr_, np.asarray(vals_)])
+                                    pts = np.vstack([ep_[::-1], pts]) if end == 0 else np.vstack([pts, ep_])
+                                    y = grow_(y, ey_); g = grow_(g, np.where(np.isnan(eg_), g[end], eg_)); code = grow_(code, np.full(n_, code[end])); steel = grow_(steel, np.full(n_, steel[end])); wj = grow_(wj, np.ones(n_))
+                                    kk, dd = locate(pts); snapped[end] = True
+                                    continue
+                            shift = F_.right[ke] * (best_ - la_)
+                            dist = (np.arange(len(pts)) if end == 0 else np.arange(len(pts))[::-1]) * PITCH
+                            u_ = np.clip(1 - dist / 30.0, 0, 1); u_ = u_ * u_ * (3 - 2 * u_)
+                            pts = pts + shift[None, :] * u_[:, None]; y = y * (1 - u_) + F_.rail[ke] * u_; wj = np.maximum(wj, u_); snapped[end] = True
                     st_ = steel | ((y - g > 2.5) & (code != 3) & (code != 4))
                     # North of Howard the Evanston 'L' and the yard leads stood on fill with concrete walls,
                     # crossing our cut on one span: steel only over our track bed, the rest an embankment.
                     # Nowhere may a bent's columns stand in our track bed (flag 512: a span, no bents).
                     kk_, dd_ = locate(pts); sk_ = kk_ * STEP
                     over_ = np.abs(dd_) < 12.0
+                    if not j1: over_[:] = False
                     fill_ = (sk_ > meta['howard'] - 100) & (sk_ < meta['howard'] + 2000) & ~over_
+                    if not j1: fill_[:] = False
+                    if j2: kq_, dq_ = f_locate(EV, pts); fill_ = fill_ & ~((dq_ < dd_) & (EV.s[kq_] >= EV.howard + 2000))      # (beside the Evanston line beyond its own fill, that line's rule: a track is nearer it than ours there)
                     st_ = st_ & ~fill_
                     st_ = st_ | (over_ & (y - rail_y[kk_] > 3.5))      # any track well above our rails where it crosses our bed is on a span
                     walled_ = fill_ & (np.abs(dd_) < 30.0)          # beside our cut the fill stands behind concrete walls (flag 1024), not slopes into it
-                    runs.append([pts, y, st_.astype(int) + 4 * (code == 3) + 512 * (st_ & over_) + 1024 * walled_, wj, snapped, [int(code[0]), int(code[-1])], [float(d[a0]), float(d[a1 - 1])]])
+                    if j2:                                           # (and the same beside the Evanston line, where a track is nearer it than ours)
+                        nr_ = (dq_ < dd_) | (not j1); over2_ = dq_ < 12.0
+                        fill2_ = nr_ & (EV.s[kq_] < EV.howard + 2000) & ~over2_
+                        st_ = st_ & ~fill2_
+                        st_ = st_ | (over2_ & (y - EV.rail[kq_] > 3.5))
+                        walled_ = walled_ | (fill2_ & (dq_ < 30.0)); over_ = over_ | over2_
+                    if own_ is not None: st_[:] = False              # a line's own roadbed is fill and cut, as that line has it
+                    ed_ = np.minimum(d, d2) if j2 else d
+                    r_ = Run([pts, y, st_.astype(int) + 4 * (code == 3) + 512 * (st_ & over_) + 1024 * walled_, wj, snapped, [int(code[0]), int(code[-1])], [float(ed_[a0]), float(ed_[a1 - 1])]])
+                    r_.own = own_; runs.append(r_)
+                    if own_ is not None: r_[2] = r_[2] | (OWN_MAIN if own_ is MAIN else OWN_EV)
             i = j
     return runs
 def make_warp(seen):
@@ -551,10 +677,14 @@ chains = _ch
 # our track (carried back along its own line); the others leave IT, at the point where they end.
 # Tracks that will be dropped as the map's copies of ours are not counted.
 def _gone(p_, br_):
+    if id(p_) in OWN_OF: return False
     q_, b_ = resample(p_, br_); k_, d_ = locate(q_)
     t_ = np.gradient(q_, axis=0); t_ /= np.maximum(np.linalg.norm(t_, axis=1), 1e-9)[:, None]
     al_ = np.abs((t_ * tan_[k_]).sum(1)) > 0.94
     if (on_route(q_, 1.2) & (b_ > 0) & al_ & (b_ < 4)).all(): return True
+    if EV is not None:                                                   # (the map's copy of the Evanston line's own tracks)
+        ke_, _ = f_locate(EV, q_)
+        if (f_on_route(EV, q_, 2.4) & (np.abs((t_ * EV.tan[ke_]).sum(1)) > 0.94) & (b_ < 4)).all(): return True
     if (b_ > 0).all() and (b_ < 4).all() and 2 <= len(q_) and len(q_) * PITCH < 90 and SHARP[k_].any():
         lq_ = ((q_ - line[k_]) * right_[k_]).sum(1)
         if any((TRK_ALL[k_, c_] < 900).all() and abs(lq_[0] - TRK_ALL[k_[0], c_]) < 3.2 and abs(lq_[-1] - TRK_ALL[k_[-1], c_]) < 3.2 and (np.abs(lq_ - TRK_ALL[k_, c_]) < 6.0).all() for c_ in range(4)): return True
@@ -566,8 +696,11 @@ _node = {}
 for ci_, (p_, br_) in enumerate(chains):
     if len(p_) < 2 or _gone(p_, br_): continue
     for e_, (a_, b_) in enumerate(((0, 1), (-1, -2))):
-        t_ = p_[a_] - p_[b_]; t_ /= max(np.linalg.norm(t_), 1e-9); k_, _ = locate(p_[a_][None])
-        _node.setdefault((round(float(p_[a_, 0]), 1), round(float(p_[a_, 1]), 1)), []).append((-abs(float(t_ @ tan_[int(k_[0])])), ci_, e_))
+        t_ = p_[a_] - p_[b_]; t_ /= max(np.linalg.norm(t_), 1e-9); k_, dk_ = locate(p_[a_][None]); tn_ = tan_[int(k_[0])]
+        if EV is not None:
+            ke_, de_ = f_locate(EV, p_[a_][None])
+            if de_[0] < dk_[0]: tn_ = EV.tan[int(ke_[0])]                 # (along the line it is nearer)
+        _node.setdefault((round(float(p_[a_, 0]), 1), round(float(p_[a_, 1]), 1)), []).append((-abs(float(t_ @ tn_)), ci_, e_))
 THROUGH = set()
 for mem_ in _node.values():
     mem_.sort(); THROUGH.add((mem_[0][1], mem_[0][2]))
@@ -632,14 +765,14 @@ _vp = np.vstack([r_[0] for r_ in runs]); _vo = np.concatenate([np.full(len(r_[0]
 _vl = np.concatenate([np.arange(len(r_[0])) for r_ in runs]); _vt = cKDTree(_vp); _done = set(); _nrep = 0
 for ri_ in range(len(runs)):
     R_ = runs[ri_]
-    if ri_ in _done or len(R_[0]) < 5: continue
+    if ri_ in _done or len(R_[0]) < 5 or getattr(R_, 'own', None) is not None: continue
     for end_ in (0, 1):
         if ri_ in _done: break
         nR_ = len(R_[0]); e_ = 0 if end_ == 0 else nR_ - 1
         hit_ = [j_ for j_ in _vt.query_ball_point(R_[0][e_], 0.6) if _vo[j_] != ri_ and int(_vo[j_]) not in _done]
         if not hit_: continue
         hi_ = int(_vo[hit_[0]]); H_ = runs[hi_]; k_ = int(_vl[hit_[0]]); nH_ = len(H_[0])
-        if k_ < 3 or k_ > nH_ - 4: continue
+        if k_ < 3 or k_ > nH_ - 4 or getattr(H_, 'own', None) is not None: continue
         rin_ = _dirv(R_[0], 3 if end_ == 0 else nR_ - 4, e_)
         fwd_ = _dirv(H_[0], k_, k_ + 3); back_ = _dirv(H_[0], k_, k_ - 3)
         thru_ = float(-back_ @ fwd_); ca_ = float(rin_ @ fwd_); cb_ = float(rin_ @ back_)
@@ -673,6 +806,9 @@ def _leaves_along(ri_, end_):
     cands_ = []
     k_, _d = locate(pts_[e_][None]); k_ = int(k_[0]); l_ = float((pts_[e_] - line[k_]) @ right_[k_])
     if abs(float((pts_[e_] - line[k_]) @ tan_[k_])) < 6 and min(abs(l_ - x_) for x_ in TRK_ALL[k_] if x_ < 900) < 0.35: cands_.append(tan_[k_])
+    if EV is not None:                                                   # ... or on one of the Evanston line's own tracks
+        ke_, _ = f_locate(EV, pts_[e_][None]); ke_ = int(ke_[0]); re_ = pts_[e_] - EV.line[ke_]; le_ = float(re_ @ EV.right[ke_])
+        if abs(float(re_ @ EV.tan[ke_])) < 6 and min(abs(le_ - x_) for x_ in [0.0] + [float(v_) for v_ in EV.tracks[ke_] if v_ < 900]) < 0.35: cands_.append(EV.tan[ke_])
     for j_ in _rtree.query_ball_point(pts_[e_], 0.6):
         if _own[j_] != ri_: cands_.append(_tan_at(runs[_own[j_]][0], int(_loc[j_])))
     # and where it ends on another track between two of that track's points (they stand 7.6 m apart): along that piece
@@ -697,7 +833,7 @@ def _cubic(p0_, t0_, p1_, t1_, u_):
 _plans = []
 for ri_, r_ in enumerate(runs):
     pts_ = r_[0]; n_ = len(pts_)
-    if n_ < 3: continue
+    if n_ < 3 or getattr(r_, 'own', None) is not None: continue
     arc_ = np.concatenate([[0], np.cumsum(np.linalg.norm(np.diff(pts_, axis=0), axis=1))]); L_ = float(arc_[-1])
     d0_, d1_ = _leaves_along(ri_, 0), _leaves_along(ri_, -1)
     new_ = pts_.copy()
@@ -735,7 +871,10 @@ for key, mem in junc.items():
     hard = [(r_, e) for r_, e in mem if not (r_[2][e] & 4) or r_[3][e] > 0.5]      # members whose height here is their own, not the ground's
     if not hard: continue                                                        # yard track to yard track: both lie on the ground
     Y = float(np.mean([r_[1][e] for r_, e in hard]))
+    ownm = [(r_, e) for r_, e in mem if getattr(r_, 'own', None) is not None]
+    if ownm: Y = float(np.mean([r_[1][e] for r_, e in ownm]))                   # (a line's own track gives the height: the others come to it)
     for r_, e in mem:
+        if getattr(r_, 'own', None) is not None: continue
         n_ = len(r_[0]); dist = (np.arange(n_) if e == 0 else np.arange(n_)[::-1]) * PITCH
         u = np.clip(1 - dist / 60.0, 0, 1); u = u * u * (3 - 2 * u)
         r_[1] = r_[1] * (1 - u) + Y * u
@@ -768,7 +907,7 @@ if _yp:
 _allp = np.vstack([r_[0] for r_ in runs]); _own = np.concatenate([np.full(len(r_[0]), i_) for i_, r_ in enumerate(runs)]); _alltree = cKDTree(_allp)
 def _touches(ri, pt): return any(_own[i_] != ri for i_ in _alltree.query_ball_point(pt, 4.0))
 _n0 = len(runs)
-runs = [r_ for ri, r_ in enumerate(runs) if len(r_[0]) * PITCH >= 200 or r_[4][0] or r_[4][1] or _touches(ri, r_[0][0]) or _touches(ri, r_[0][-1])]
+runs = [r_ for ri, r_ in enumerate(runs) if getattr(r_, 'own', None) is not None or len(r_[0]) * PITCH >= 200 or r_[4][0] or r_[4][1] or _touches(ri, r_[0][0]) or _touches(ri, r_[0][-1])]
 print('stray pieces left out:', _n0 - len(runs))
 # Stubs: a short length (under 200 m) that leaves another track and ends in mid-air, and is not a
 # siding, spur or yard track (those end at a bumping post), is the stump of something the rules
@@ -776,7 +915,7 @@ print('stray pieces left out:', _n0 - len(runs))
 _allp = np.vstack([r_[0] for r_ in runs]); _own = np.concatenate([np.full(len(r_[0]), i_) for i_, r_ in enumerate(runs)]); _alltree = cKDTree(_allp)
 def _free(ri, e): return not runs[ri][4][e] and not _touches(ri, runs[ri][0][0 if e == 0 else -1])
 _n0 = len(runs)
-runs = [r_ for ri, r_ in enumerate(runs) if not (len(r_[0]) * PITCH < 200 and (_free(ri, 0) != _free(ri, 1)) and 3 not in r_[5] and not (r_[2] & 4).any())]
+runs = [r_ for ri, r_ in enumerate(runs) if getattr(r_, 'own', None) is not None or not (len(r_[0]) * PITCH < 200 and (_free(ri, 0) != _free(ri, 1)) and 3 not in r_[5] and not (r_[2] & 4).any())]
 print('stubs to nowhere left out:', _n0 - len(runs))
 # Vestiges: a group of tracks joined only to one another, that neither meets the route nor
 # amounts to a railroad in its own right (under 800 m of track in all), leads nowhere: left out.
@@ -794,7 +933,7 @@ for ri, r_ in enumerate(runs):
     c_ = _find(ri); _len[c_] = _len.get(c_, 0) + len(r_[0]) * PITCH
     _meets[c_] = _meets.get(c_, False) or r_[4][0] or r_[4][1] or min(r_[6]) < 14
 _n0 = len(runs)
-runs = [r_ for ri, r_ in enumerate(runs) if _meets[_find(ri)] or _len[_find(ri)] >= 800]
+runs = [r_ for ri, r_ in enumerate(runs) if getattr(r_, 'own', None) is not None or _meets[_find(ri)] or _len[_find(ri)] >= 800]
 print('vestiges left out: %d pieces' % (_n0 - len(runs)))
 # Laid across the roadbed since: north of Howard our line is today a path or nothing, and here and there today's map has a
 # short connecting track curving right across where our two tracks lay (42.76 mi, at North Chicago Junction: 320 m of spur
@@ -1125,7 +1264,7 @@ if _am2:
         print('Tower 8: %d tracks laid straight across the junction on the two Van Buren lines (%.2f m apart); the streets meet at %.1f degrees' % (_nt, _sN8, math.degrees(math.acos(float(np.clip(_u18 @ _dV8, -1, 1))))))
     else: print('Tower 8: the north Van Buren track was not found; the junction left as it was')
 if not LINE: print('Harrison Street yard: %d points of track under its own overhead, on its own level' % harrison_yard.finish(runs, _HY))
-rows = []
+rows = []; sec_ev = []
 _allp = np.vstack([r_[0] for r_ in runs]); _own = np.concatenate([np.full(len(r_[0]), i_) for i_, r_ in enumerate(runs)]); _alltree = cKDTree(_allp)
 nsl_branches.finish(runs, {'proj': proj, 'ground': ground, 'PITCH': PITCH, 'ROOT': ROOT, 'line': line, 'rail_y': rail_y, 'STEP': STEP, 'section_of': lambda x_, z_: int(min(locate(np.array([[x_, z_]]))[0][0] * STEP / SECTION, NSEC - 1))})
 for ri, (pts, y, steel, wj, snapped, ecode, edist) in enumerate(runs):
@@ -1135,14 +1274,42 @@ for ri, (pts, y, steel, wj, snapped, ecode, edist) in enumerate(runs):
         if alone:
             steel[end] = int(steel[end]) | 256
             if ecode[e_] in (2, 3) and edist[e_] < 900: steel[end] = int(steel[end]) | 128
-    kk, _ = locate(pts)
-    for i in range(len(pts)):
-        rows.append((pts[i, 0], pts[i, 1], y[i], len(rows) + 1 if i + 1 < len(pts) else -1, int(min(kk[i] * STEP / SECTION, NSEC - 1)), int(steel[i]) | (2 if i % 2 == 0 else 0) | (int(round(wj[i] * 15)) << 3)))
-_RNAME = 'BRANCH_RAILS_' + (LINE.upper() if LINE else 'MAIN')
-with open(os.path.join(ROOT, 'src/gen/branches_%s.cpp' % LINE if LINE else 'src/gen/branches.cpp'), 'w') as f:
+    # The section that draws each point, on each line (NOSEC: it is not a side track of that line). On the main line as
+    # ever, but for what was kept only because the Evanston line reaches it; on the Evanston line by the joined line
+    # (the main line to the junction, its own track beyond), within reach of it. A line's own track beyond the junction
+    # is a side track of the other line only.
+    kk, dm = locate(pts); own_ = getattr(runs[ri], 'own', None)
+    sm = np.minimum(kk * STEP / SECTION, NSEC - 1).astype(int); se = np.full(len(pts), NOSEC)
+    if EV is not None:
+        dj, kj = EV.ftree.query(pts)
+        se = np.where((dj < REACH) | ((kj < EV.k0) & (kj == kk)), np.minimum(kj * STEP / SECTION, EV.nsec - 1).astype(int), NOSEC)
+        sm = np.where((dm >= REACH) & (dj < REACH), NOSEC, sm)
+        if own_ is MAIN: sm[:] = NOSEC
+        if own_ is EV: se[:] = NOSEC
+    # Where a length is on one line's list for part of its way only, it is written in pieces, one for each stretch that
+    # the same lines draw, the piece drawn by fewer lines starting on the last point of its neighbour: so on a line that
+    # draws both they meet end to end, and on a line that draws one the track ends there (out of its reach).
+    cls = (sm != NOSEC).astype(int) + 2 * (se != NOSEC).astype(int); n = len(pts); a = 0
+    while a < n:
+        b = a
+        while b < n and cls[b] == cls[a]: b += 1
+        c = int(cls[a])
+        if c and b - a >= 1:
+            lo, hi = a, b                                                    # points lo .. hi - 1
+            if a > 0 and (cls[a - 1] & c) == c and cls[a - 1] != c: lo = a - 1      # (its neighbour is drawn by more lines: start on its last point)
+            if b < n and (cls[b] & c) == c and cls[b] != c: hi = b + 1
+            if hi - lo >= 2:
+                for i in range(lo, hi):
+                    rows.append((pts[i, 0], pts[i, 1], y[i], len(rows) + 1 if i + 1 < hi else -1, int(sm[i]) if c & 1 else NOSEC, int(steel[i]) | (2 if i % 2 == 0 else 0) | (int(round(wj[i] * 15)) << 3)))
+                    sec_ev.append(int(se[i]) if c & 2 else NOSEC)
+        a = b
+with open(os.path.join(ROOT, 'src/gen/branches.cpp'), 'w') as f:
     f.write('// Generated by tools/build_branches.py: other tracks that joined the route. Do not edit.\n#include "../scene.h"\n')
-    f.write('extern const SceneRail ' + _RNAME + '[] = {\n' + ''.join('  {%.2ff, %.2ff, %.2ff, %d, %d, %d},\n' % r for r in rows) + '  {0, 0, 0, -1, -1, 0}\n};\nextern const int N' + _RNAME + ' = %d;\n' % len(rows))
-    if not LINE: f.write(harrison_yard.spans_cpp(_HY, lambda x_, z_: int(min(locate(np.array([[x_, z_]]))[0][0] * STEP / SECTION, NSEC - 1))))
+    f.write('// One list for every line. Each point: x, z, top of rail, the next point of its track, the section that draws it on the\n// main line, its kind. BRANCH_SEC_EVANSTON: the section that draws it on the Evanston line. %d: on that line it is no side track.\n' % NOSEC)
+    f.write('extern const SceneRail BRANCH_RAILS_MAIN[] = {\n' + ''.join('  {%.2ff, %.2ff, %.2ff, %d, %d, %d},\n' % r for r in rows) + '  {0, 0, 0, -1, -1, 0}\n};\nextern const int NBRANCH_RAILS_MAIN = %d;\n' % len(rows))
+    f.write('extern const short BRANCH_SEC_EVANSTON[] = {\n' + ''.join('  ' + ', '.join('%d' % v for v in sec_ev[i:i + 24]) + ',\n' for i in range(0, len(sec_ev), 24)) + '  %d\n};\n' % NOSEC)
+    f.write(harrison_yard.spans_cpp(_HY, lambda x_, z_: int(min(locate(np.array([[x_, z_]]))[0][0] * STEP / SECTION, NSEC - 1))))
+print('on the main line %d points, on the Evanston line %d, on both %d' % (sum(1 for r in rows if r[4] != NOSEC), sum(1 for v in sec_ev if v != NOSEC), sum(1 for r, v in zip(rows, sec_ev) if r[4] != NOSEC and v != NOSEC)))
 print('%d tracks, %.1f km, %d points' % (len(runs), sum(len(r[0]) for r in runs) * PITCH / 1000, len(rows)))
 for pts, y, steel, wj, snapped, ecode, edist in sorted(runs, key=lambda r: locate(r[0][:1])[0][0]):
     kk, dd = locate(pts)

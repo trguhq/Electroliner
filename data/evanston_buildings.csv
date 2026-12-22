@@ -4056,7 +4056,6 @@ osm_way,lat,lon,year_built,assessor_class,type,levels,area_m2,confidence,status,
 842486872,42.026083,-87.684534,1957,315,apartment,3,312,0,dropped: built 1957,
 842486873,42.025706,-87.684536,1957,315,apartment,3,312,0,dropped: built 1957,
 842486874,42.025796,-87.684535,1957,315,apartment,3,312,0,dropped: built 1957,
-860497957,42.073057,-87.691232,,EX,civic,1,282,2,kept,district+outline-today+record-type
 880831182,42.082234,-87.714127,1994,522,store,2,191,0,dropped: built 1994,
 906876735,42.049539,-87.688106,,,apartment,8,2260,2,kept,district+outline-today
 913835914,42.061356,-87.678505,,EX,civic,2,545,2,kept,district+outline-today+record-type
@@ -5289,7 +5288,6 @@ osm_way,lat,lon,year_built,assessor_class,type,levels,area_m2,confidence,status,
 1460912497,42.018732,-87.672830,,EX,civic,2,63,0,"dropped: no year, not on the 1938 air photograph",
 1460912498,42.018782,-87.672888,,EX,civic,2,71,0,"dropped: no year, not on the 1938 air photograph",
 1460924560,42.020093,-87.673859,,EX,civic,2,111,2,kept,district+outline-today+record-type
-1461684832,42.073421,-87.691298,,EX,garage,1,34,2,kept,district+outline-today+record-type
 1461684852,42.073151,-87.690298,,201,house,2,376,2,kept,district+outline-today+record-type
 1461684853,42.073234,-87.689958,,201,house,2,231,2,kept,district+outline-today+record-type
 1461684854,42.073062,-87.689958,,201,house,2,216,2,kept,district+outline-today+record-type
@@ -5298,8 +5296,6 @@ osm_way,lat,lon,year_built,assessor_class,type,levels,area_m2,confidence,status,
 1462958854,42.058044,-87.683695,1926,318,garage,1,149,3,kept,record+outline-today+record-type
 1462958856,42.058271,-87.683737,1926,318,apartment,3,343,3,kept,record+outline-today+record-type
 1462958857,42.058006,-87.683165,2016,318,apartment,3,1491,0,dropped: built 2016,
-1463267787,42.048309,-87.685152,,,garage,1,15,2,kept,district+outline-today
-1463267810,42.047782,-87.684791,,,garage,1,15,2,kept,district+outline-today
 1463267818,42.047216,-87.684144,,RR,garage,1,39,2,kept,district+outline-today+record-type
 1464436679,42.031433,-87.680008,,EX,civic,2,1084,1,kept,district+outline-today+record-type
 1464436680,42.031113,-87.680002,1909,593,industrial,1,618,3,kept,record+outline-today+record-type

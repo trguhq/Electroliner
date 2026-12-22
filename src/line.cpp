@@ -8,6 +8,7 @@ extern const SceneRail BRANCH_RAILS_MAIN[]; extern const int NBRANCH_RAILS_MAIN;
 extern const ScenePlat NSL_PLATS_MAIN[]; extern const int NNSL_PLATS_MAIN;            // src/gen/nsl_courses.cpp
 
 const SceneRail* BRANCH_RAILS = BRANCH_RAILS_MAIN; int NBRANCH_RAILS = 0;
+const short* BRANCH_SEC = nullptr;
 const ScenePlat* NSL_PLATS = NSL_PLATS_MAIN; int NNSL_PLATS = 0;
 const CtaPath* CTA_PATHS = CTA_PATHS_MAIN; int CTA_NPATHS = 0;      // (the count set by line_use, before anything runs)
 const TtStop* TT_STOPS = TT_STOPS_MAIN; const TtTrain* TT_TRAINS = TT_TRAINS_MAIN; int TT_NTRAINS = 0;
@@ -142,16 +143,15 @@ void line_use(int id) {
     for (int i = 0; i < NOWNED; i++) el_free(OWNED[i]);
     NOWNED = 0; CUR = nullptr;
     LINE = id; LINE_GEN++;
-    BRANCH_RAILS = BRANCH_RAILS_MAIN; NBRANCH_RAILS = NBRANCH_RAILS_MAIN;
+    BRANCH_RAILS = BRANCH_RAILS_MAIN; NBRANCH_RAILS = NBRANCH_RAILS_MAIN; BRANCH_SEC = nullptr;
     NSL_PLATS = NSL_PLATS_MAIN; NNSL_PLATS = NNSL_PLATS_MAIN;
     CTA_PATHS = CTA_PATHS_MAIN; CTA_NPATHS = CTA_NPATHS_MAIN;
     TT_STOPS = TT_STOPS_MAIN; TT_TRAINS = TT_TRAINS_MAIN; TT_NTRAINS = TT_NTRAINS_MAIN;
     if (id == LINE_EVANSTON) CUR = &line_evanston;
     if (!CUR) { LINE = LINE_MAIN; return; }
     join(*CUR);
-    BRANCH_RAILS = CUR->rails; NBRANCH_RAILS = *CUR->nrails;
+    BRANCH_SEC = CUR->railSec;                     // (the side tracks are the world's, one list: this line's sections for them)
     NSL_PLATS = CUR->plats; NNSL_PLATS = *CUR->nplats;
-    if (CUR->cta) { CTA_PATHS = CUR->cta; CTA_NPATHS = *CUR->ncta; }
     if (CUR->ttStops) { TT_STOPS = CUR->ttStops; TT_TRAINS = CUR->ttTrains; TT_NTRAINS = *CUR->ttN; }
 }
 const RouteData& line_route() { return CUR ? CRD : route_howard_dempster; }

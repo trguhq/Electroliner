@@ -610,8 +610,8 @@ int main(int argc, char** argv) {
                 double diff = 0; bool have = false;
                 if (k < P.n) {
                     const CtaPathPt& a = P.pt[k]; double y;
-                    if (a.col >= 0 && a.col < 4) { y = route_frame(rd, a.s).p.y; have = true; }
-                    else if (a.col == 4) { Frame f; if (route_alt_frame(rd, a.s, f)) { y = f.p.y; have = true; } }
+                    if (cta_col(a) >= 0 && cta_col(a) < 4) { y = route_frame(rd, a.s).p.y; have = true; }
+                    else if (cta_col(a) == 4) { Frame f; if (route_alt_frame(rd, a.s, f)) { y = f.p.y; have = true; } }
                     else if (world_side_track_height(rd, a.x, a.z, y)) have = true; else none++;
                     if (have) diff = a.y - y;
                 }
@@ -913,7 +913,7 @@ int main(int argc, char** argv) {
             int n[1 + CTA_MAX_PATHS] = {0}; double close = 1e9; int ca = -1, cb = -1;
             for (int i = 0; i < CTA_MAX_TRAINS; i++) { const CtaTrain& t = s.cta.trains[i]; if (!t.live) continue; n[t.line]++;
                 if (!t.line) printf("  North-South train %d: %d cars at line s %.0f, heading %s, %.1f m/s\n", i, t.cars, t.s, t.dir > 0 ? "north" : "south", t.v);
-                if (t.line) { const CtaPath& PP = CTA_PATHS[t.line - 1]; int kk = (int)(t.s / PP.step); if (kk > PP.n - 1) kk = PP.n - 1; printf("  AT line s %.0f track %d held %.0f v %.1f : %s train %d course %.0f\n", PP.pt[kk].s, PP.pt[kk].col, t.held, t.v, PP.name, i, t.s); }
+                if (t.line) { const CtaPath& PP = CTA_PATHS[t.line - 1]; int kk = (int)(t.s / PP.step); if (kk > PP.n - 1) kk = PP.n - 1; printf("  AT line s %.0f track %d held %.0f v %.1f : %s train %d course %.0f\n", PP.pt[kk].s, cta_col(PP.pt[kk]), t.held, t.v, PP.name, i, t.s); }
                 if (t.line) printf("  %s train %d: %d cars at %.0f m of %.0f, %.1f m/s%s\n", CTA_PATHS[t.line - 1].name, i, t.cars, t.s, (CTA_PATHS[t.line - 1].n - 1) * (double)CTA_PATHS[t.line - 1].step, t.v, t.dwell > 0 ? " (standing)" : "");
                 for (int j = i + 1; j < CTA_MAX_TRAINS; j++) { const CtaTrain& o = s.cta.trains[j]; if (!o.live) continue;
                     for (int a = 0; a < t.cars; a++) for (int b2 = 0; b2 < o.cars; b2++) { int ty; double d = length(cta_car_placement(s.cta, rd, i, a, &ty).o - cta_car_placement(s.cta, rd, j, b2, &ty).o); if (d < close) { close = d; ca = i; cb = j; } } } }
@@ -924,14 +924,14 @@ int main(int argc, char** argv) {
                     if (!t.live || !t.line) { onSwitch[i] = 0; continue; }
                     const CtaPath& P = CTA_PATHS[t.line - 1]; int k = (int)(t.s / P.step); if (k > P.n - 1) k = P.n - 1;
                     /* (on a switch, or anywhere within 500 m ahead of the player's train on the line: standing there, not at a station) */
-                    bool sw = (P.pt[k].col < 0 && P.pt[k].s > 0 && k > 8 && k < P.n - 8 && (P.pt[k - 8].col >= 0 || P.pt[k + 8].col >= 0)) || (pv > 0 && P.pt[k].col >= 0 && P.pt[k].s > s.train.s - 30 && P.pt[k].s < s.train.s + 500);
+                    bool sw = (cta_col(P.pt[k]) < 0 && P.pt[k].s > 0 && k > 8 && k < P.n - 8 && (cta_col(P.pt[k - 8]) >= 0 || cta_col(P.pt[k + 8]) >= 0)) || (pv > 0 && cta_col(P.pt[k]) >= 0 && P.pt[k].s > s.train.s - 30 && P.pt[k].s < s.train.s + 500);
                     if (sw && t.v < 0.05 && t.dwell <= 0) { onSwitch[i] += 0.1; if (onSwitch[i] > worstSwitch) { worstSwitch = onSwitch[i]; worstTrain = i; worstAt = P.pt[k].s; }
                         if (getenv("CTAWHY") && m_abs(onSwitch[i] - 60.0) < 0.05) {          /* a minute standing: who is about */
-                            printf("  train %d (%s) has stood a minute at course %.0f m: line s %.0f, track %d, held %.0f; the player's front at %.0f\n", i, P.name, t.s, P.pt[k].s, P.pt[k].col, t.held, s.train.s);
-                            for (int kk = k - 12; kk <= k + 40 && kk < P.n; kk += 4) if (kk >= 0) printf("      course point %+4.0f m: line s %.0f track %d\n", (kk - k) * (double)P.step, P.pt[kk].s, P.pt[kk].col);
+                            printf("  train %d (%s) has stood a minute at course %.0f m: line s %.0f, track %d, held %.0f; the player's front at %.0f\n", i, P.name, t.s, P.pt[k].s, cta_col(P.pt[k]), t.held, s.train.s);
+                            for (int kk = k - 12; kk <= k + 40 && kk < P.n; kk += 4) if (kk >= 0) printf("      course point %+4.0f m: line s %.0f track %d\n", (kk - k) * (double)P.step, P.pt[kk].s, cta_col(P.pt[kk]));
                             V3 me = cta_train_point(s.cta, rd, i);
                             for (int j = 0; j < CTA_MAX_TRAINS; j++) { const CtaTrain& o = s.cta.trains[j]; if (j == i || !o.live) continue; V3 q = cta_train_point(s.cta, rd, j); if (length(q - me) > 400) continue;
-                                if (o.line) { const CtaPath& Q = CTA_PATHS[o.line - 1]; int kq = (int)(o.s / Q.step); if (kq > Q.n - 1) kq = Q.n - 1; printf("      near: train %d (%s) %.0f m off, course %.0f m, line s %.0f track %d, %.1f m/s, held %.0f, dwell %.0f\n", j, Q.name, length(q - me), o.s, Q.pt[kq].s, Q.pt[kq].col, o.v, o.held, o.dwell); }
+                                if (o.line) { const CtaPath& Q = CTA_PATHS[o.line - 1]; int kq = (int)(o.s / Q.step); if (kq > Q.n - 1) kq = Q.n - 1; printf("      near: train %d (%s) %.0f m off, course %.0f m, line s %.0f track %d, %.1f m/s, held %.0f, dwell %.0f\n", j, Q.name, length(q - me), o.s, Q.pt[kq].s, cta_col(Q.pt[kq]), o.v, o.held, o.dwell); }
                                 else printf("      near: train %d (North-South, dir %d) %.0f m off, at s %.0f, %.1f m/s, dwell %.0f\n", j, o.dir, length(q - me), o.s, o.v, o.dwell); } } }
                     else onSwitch[i] = 0; }
                 for (int i = 0; i < CTA_MAX_TRAINS; i++) { const CtaTrain& t = s.cta.trains[i]; if (!t.live) continue; for (int j = i + 1; j < CTA_MAX_TRAINS; j++) { const CtaTrain& o = s.cta.trains[j]; if (!o.live || (!o.line && !t.line)) continue;

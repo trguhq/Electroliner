@@ -5719,3 +5719,62 @@ Sources:
 - It was scaled to 0.6 at most on a phone and 0.8 on a tablet; now 0.75 and 1, still fitted to stand clear above the pad's
   buttons (6 px over the highest of them, where it was 16), so at its fullest (time, next stop, signal, speed restriction)
   it reaches down to them. `web/electroliner.js`, `web/index.html`.
+
+## One world, stage 1: the side tracks and the CTA's courses held once (not yet published)
+
+Until 0.2.60 each line was made by running the tools once for it: the Evanston line had its own whole list of side tracks
+and its own set of CTA courses, which held the 'L' from the South Side to Howard a second time and had drifted from the
+main line's (Wilson yard was in one and not the other; beyond Howard 2,087 points lay in the same places in both and only
+624 agreed in height and kind), and the junction at Howard Street was drawn two ways.
+
+- **One list of side tracks.** `tools/build_branches.py` is run once and judges every track of the map against both
+  lines at once (the main line from end to end; the Evanston line from the station where it stops being the main line's
+  own track, 26,900 m): what lies in either line's bed along it is that line's own track, a track that leaves either
+  starts on it at its rail height, a track beside either stands at its level, and so on, each rule written once for a
+  line `F`. It writes `src/gen/branches.cpp`: every point with the section that draws it on the main line, and beside
+  the list `BRANCH_SEC_EVANSTON`, its section on the Evanston line; -1000 where a point is no side track of a line (out
+  of its reach of 1,500 m, or the line's own track). A length that only one line reaches for part of its way is written
+  in pieces that meet end to end. The engine reads the section through `rail_sec()` (`src/scene.h`, `src/line.cpp`) and
+  passes over what is not on the driven line's list; nothing is copied when a line is chosen. With the second line
+  switched off (`NO_EV=1`) the tool still writes the main line's old list point for point (72,566 rows), which is how
+  the rewriting was checked; with it on, the main line's list differs from the old one only in sections 134 to 137
+  (the junction) and the Evanston line's only there, at Wilson yard (now on both lines) and north of Linden, where the
+  old list had a track that was never there: the main line's rule for the Chicago & North Western's Skokie branch,
+  applied to the wrong line, had laid a third track beside the North Western's real pair for 1.4 km.
+- **Howard Street junction, laid once.** Beyond 26,900 m each line's own tracks are also the other line's side tracks,
+  laid on the lines' own geometry (flags 524288, the main line's own; 1048576, the Evanston line's): on the main line
+  the Evanston pair, its northbound track leaving ours and its southbound coming off the west platform track and across
+  the inner platform track and our own on the level; on the Evanston line the Skokie Valley pair and the two inner
+  platform tracks that run on into it. Each stands at its own line's rail heights. The map's copies of the Evanston
+  tracks, which the main line had before, tied into the yard's leads, are gone from it. The junction's layout is the
+  model's own (ASSUMED: no track plan of Howard in 1950 was consulted; the real junction may have had a flyover).
+- **The junction at one level.** The Evanston line's rails are the main line's for 100 m beyond the place the lines part
+  (to 27,000 m, by where its southbound track has crossed ours), easing to its own over the next 100 m; they eased from
+  26,900 m before, and the two lines' rails stood half a metre apart where their tracks cross. No grade is over 1.8 per
+  cent. Its own track table no longer runs two of Howard's platform tracks on as 30 m stubs, nor jumps its 'track
+  beside ours' from the inner platform track to the southbound in one station. `tools/build_line.py`.
+- **One set of CTA courses.** `tools/build_cta_paths.py` finds them once, over the main line to Howard and the Evanston
+  line on to Linden (the whole of the CTA's North Side) with the one list of side tracks, and writes
+  `src/gen/cta_paths.cpp`. A point on the Evanston line's own track beyond the junction is track 5 (northbound) or 6
+  (southbound): one of the driven line's own tracks when that line is driven, none on the main line (`cta_col`,
+  `src/cta.cpp`). So on the main line too the Evanston Express and the shuttle now start from Linden; they came on at
+  Main Street before, off the edge of what was drawn. The eight other courses are as they were to the point; the two
+  Evanston courses moved only in height through the junction (up to 0.65 m, the level above).
+- Not yet shared (the next stages): the scene (roads, buildings, trees are still made for each line), the North Shore's
+  timetable trains on the Evanston line, and the ground cut for the other line's own track, which is a side track's (a
+  graded cut, not the driven line's own with its portal).
+
+## Ballast by whose track it is (not yet published)
+
+- The colour of a track's ballast went by the line driven: pale gravel on the main line north of Howard, gray everywhere
+  else. So Howard yard and the Skokie Valley's tracks were tan from a North Shore train and gray from the Evanston
+  Express. It goes by the track now (`ballast_own`, `ballast_rail` in `src/world.cpp`), from dated colour slides of
+  1951-63 looked at for the purpose (Trolley Dodger and chicago-l.org; colours read by eye, film casts allowed for):
+  the Skokie Valley pale cream-buff gravel (Dempster 1940s, Glenview 1958, Northbrook 1960, Lake Bluff 1962; "stone
+  ballast" in Railway Signaling, June 1938), but dark in the cut from Howard to about Asbury Avenue (1956-62; where it
+  turns pale is not known and is ASSUMED to be over the kilometre beyond Asbury); the 'L''s embankment from Wilson to
+  Howard pale cream-gray gravel (1951-63), where gray was drawn; the Evanston line browner (1960-63), brown earth at
+  ground level by Isabella; Howard yard mid-gray (one photograph of 1954: weak) and so every yard of the 'L'; the
+  Harrison Street yard black cinders (1955, 1960); other railroads' tracks the gray drawn before (not looked into).
+  The stain between the rails is rusty brown, where a thin wash of near black was drawn. No written specification of
+  the 'L''s ballast was found.

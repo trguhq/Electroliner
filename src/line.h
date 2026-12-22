@@ -23,11 +23,10 @@ struct LineData {
     double s0;                              // where it leaves the main line (a section boundary)
     const RouteData* rd;                    // its own stations, from s0 on (station i at s0 + i * step), with the wide ground round them
     const SceneData* sc;
-    const SceneRail* rails; const int* nrails;      // every side track along the line, its main-line part included
+    const short* railSec;                           // the section that draws each of the world's side tracks (src/gen/branches.cpp) on this line: RAIL_NOSEC, none
     const ScenePlat* plats; const int* nplats;      // the North Shore's own branch stations along it (tools/nsl_branches.py)
     const int* areaOfMain; const int* nAreaOfMain;  // the main line's water triangles before s0 name its areas: their numbers in this line's list
     const float* power; const int* npower;          // the power from s0 on: (s, kind) pairs, each kind holding from its s to the next: 0 third rail, 1 trolley wire
-    const CtaPath* cta; const int* ncta;            // the CTA's courses on the line (tools/build_cta_paths.py with LINE): its own services and the main line's
     const TtStop* ttStops; const TtTrain* ttTrains; const int* ttN;     // the North Shore's timetable over the line (tools/build_timetable.py with LINE)
     const float* streets; const int* nstreets;      // the streets its own track lies in: (from s, to s, half the width kerb to kerb, paving: 0 brick, 1 asphalt) each
     double ctaEnd;                                  // where the CTA's runs end, short of the line's end (Linden, the North Shore going on); 0: at its end
