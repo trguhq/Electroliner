@@ -4,6 +4,7 @@
 
 bool LIMITS_OLD = false;
 bool LIMITS_FREE = false;
+bool LIMITS_POSTED = false;
 
 // ---- the table ----
 // Besides the line's own restrictions (ZONES, SPOTS and the curve rule in src/sim.cpp, which the player's train is shown
@@ -53,6 +54,18 @@ extern const Restriction RESTRICTIONS[] = {
 };
 extern const int NRESTRICTIONS = sizeof RESTRICTIONS / sizeof RESTRICTIONS[0];
 
+// The runs a North Shore train of the timetable keeps its time on (limits.h). The public timetable gives a minute from
+// each Loop station to the next, which no train can keep at 15 mph round the Loop: held to the posted figures every
+// northbound train left Chicago Avenue a minute and a half late (docs/DATA.md). The owner chose the timetable.
+extern const TimeKept TIME_KEPT[] = {
+    {-19300, -15400, 35, "Roosevelt Road to Chicago Avenue, the Loop and its approaches: no figure above the 'L''s general 35 mph for a North Shore train there (ZONES)"},
+};
+extern const int NTIME_KEPT = sizeof TIME_KEPT / sizeof TIME_KEPT[0];
+double limit_time_kept(double s0, double s1) {
+    const double lo = m_min(s0, s1) - ROUTE_HOWARD, hi = m_max(s0, s1) - ROUTE_HOWARD;
+    for (int i = 0; i < NTIME_KEPT; i++) if (lo >= TIME_KEPT[i].a && hi <= TIME_KEPT[i].b) return TIME_KEPT[i].mph * MPH;
+    return 0;
+}
 static bool has(const char* text, const char* part) {          // is `part` found in `text`
     for (; *text; text++) { const char* a = text; const char* b = part; while (*b && *a == *b) { a++; b++; } if (!*b) return true; }
     return !*part;
