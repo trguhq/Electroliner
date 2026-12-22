@@ -8829,16 +8829,18 @@ Wilmette on (20.5 to 22 mi) about 11. Those frames stay under a third of the Loo
 31 MB (Kenosha 209 MB before). Bare in winter a tree is 86 triangles, so the shares are somewhat higher then.
 
 `TREES_FAR_KEEP` in the builder thins them by distance if that is wanted (the share kept at 430 m and at 840 m, in
-proportion between, the second figure beyond). All of them were kept at first; shown the figures above, the owner chose
-to thin them (22 December 2026), and it is now (0.9, 0.2): nine in ten at the old limit, so that no edge shows there,
-falling to one in five at 840 m and beyond. Counted by running the builder's own lines over the candidates
-(nothing built): about 22,000 of the 42,062 kept on the main line, and the most in any frame about 11 per cent (the cab
-at 60.6 mi, Kenosha) against 20; 19 of the 754 frames 200 m apart along the line gain more than a tenth and none more
-than 12 per cent. Other shares tried the same way: (2/3, 1/3) 20,466; (1, 0.1) 21,720 and 10.6 per cent; (1, 0.2) 23,981
-and 11.8; (0.75, 0.25) 20,280 and 10.2. The build prints
+proportion between, the second figure beyond). It is (1, 1): the scene keeps all of them, which is what the highest
+render quality draws. Thinning belongs to the lower render qualities, when the trees are drawn, and not to the scene
+(the owner, 22 December 2026; for an hour that day the builder itself was set to thin them, which would have thinned
+them at every quality, and that was undone before any scene was built). The figures to aim at there, counted by running
+the builder's own lines over the candidates with other shares (nothing built): (0.9, 0.2), nine in ten at the old limit
+so that no edge shows there, falling to one in five at 840 m and beyond, keeps about 22,000 of the 42,062 on the main
+line, and the most in any frame is then about 11 per cent (the cab at 60.6 mi, Kenosha) against 20; 19 of the 754 frames
+200 m apart along the line gain more than a tenth and none more than 12 per cent. Others: (2/3, 1/3) 20,466; (1, 0.1)
+21,720 and 10.6 per cent; (1, 0.2) 23,981 and 11.8; (0.75, 0.25) 20,280 and 10.2. The build prints
 "street and yard trees: N within 430 m of the track, M more beyond it out to the buildings' reach": on the main line M
-should be about 22,000 and the scene's trees about 96,000 in all (74,051 before); on the Evanston line its own trees
-should rise from 10,695 to about 13,100.
+should be about 42,000 and the scene's trees about 116,000 in all (74,051 before); on the Evanston line its own trees
+should rise from 10,695 to about 15,300.
 
 `tools/shot.cpp`: `SECTIONTRIS=file` writes every section's triangles (its own mesh, lamplight, lattice near and far), for
 working out what a frame holds anywhere along the line without rendering it. Not run here: the tests, the web build and
