@@ -5719,3 +5719,118 @@ Sources:
 - It was scaled to 0.6 at most on a phone and 0.8 on a tablet; now 0.75 and 1, still fitted to stand clear above the pad's
   buttons (6 px over the highest of them, where it was 16), so at its fullest (time, next stop, signal, speed restriction)
   it reaches down to them. `web/electroliner.js`, `web/index.html`.
+
+## Bridge abutments rebuilt (not yet published)
+
+What was wrong, by renders from fixed cameras at fifteen bridges before and after:
+
+- **A railway abutment was six loose pieces.** A breast block across the formation; two wing slabs 0.6 m thick flared
+  30 degrees, standing clear of the bank like fins; behind each wing three triangles of "earth" in one flat colour that
+  matched neither the bank's shape nor its colour; and under each wing's outer end a skirt drawn twice on one plane, which
+  flickered. The ground did not step at the wall: only the formation fell away, square across the track (set back behind
+  a wall on the slant and patched with a quad of cinders), while the bank beside it ran on and sloped out into the street
+  over the strip's 10 m rows. And the cut that brings the ground down to a street reaches 16 m from its middle, so for some
+  6 m behind every abutment the bank had been dug away: the wings stood before a hollow.
+- **Nothing met the wall.** Ballast, deck and girders changed over at the nearest 5 m, up to 2.5 m short of the abutment or
+  past it, and on a bridge on the slant each track's girders were set off from the next in 5 m steps. The retaining walls
+  of the embankments ran on up to 10 m past an abutment into the street, or stopped short of it. A pier stood every 24 m
+  whatever was below: in the middle of a two-lane road (Half Day Road, Oklahoma Avenue).
+- **Concrete lit from the wrong side.** The breast walls, every retaining wall of the North Side and Evanston embankments
+  with its coping, the side walls of the side tracks' fills and the fascias of every street bridge's deck had their faces
+  turned inward: dark slate in the sun and bright in the shade, at every hour.
+- **A street bridge's abutment did not belong to its deck.** A slab stood parallel to the track 6.4 m out, while the deck
+  changed from open to filled at the nearest 5 m point of the street, square to the street. Its "wings" were triangles
+  without thickness; the deck's fascia ran out into a triangle; the fill's banks were a lawn green whatever the land about
+  them. And the bridge was placed by the scene's record of the crossing, which is to the nearest 10 m of the line with the
+  street's direction only roughly: College Avenue's lies 15 m from the street and 16 degrees off it.
+- **The North Side embankment's street subways** were drawn as black steel through-girder spans.
+
+What each kind is now (`src/world.cpp`: `abut_init`, `build_terrain`, `rail_abutments`, `bridge_piers`, `subway_decks`,
+`over_geo`, `street_abutments`, `ribbon`, `retaining_walls`, and the side tracks' spans in `build_branches`):
+
+- **The railway over a street, a stream or another railway.** One wall in the plane of the bridge's end, closing the whole
+  section of the bank: the breast across the tracks with the bridge seat on it under the girders' ends and the back wall
+  behind them up to the ballast; a pier at each end of the seat, a little forward of the breast and up to the top of the
+  bank; and beyond the piers the wings in line with the breast, their tops falling with the bank's own slope to nothing at
+  its foot. All faces vertical. This is the form of the Elgin, Joliet & Eastern's bridge over the North Shore itself at
+  North Chicago (1905: one concrete wall with the seat in its middle and the wings' tops sloping down either side) and
+  of Colfax Street on the Evanston embankment (1930: abutment and wing in one plane, the wing's top sloped), both in
+  photographs at johnmarvigbridges.org (bridges 868 and 1827). A street on the slant has its abutments parallel to it, as
+  before (more than 50 degrees off square: built square).
+- **How it meets the bank.** The ground itself now steps along the wall's line: the strip's row there is doubled, the same
+  places at two heights, and about a bridge on the slant the rows lie on the slant with it. Behind the wall the bank keeps,
+  right up to it, the section it has 14 m back, where the street no longer pulls it down; before the wall the ground is the
+  street's, taken 5 m in. The wall is built on those two rows, so its top is the bank as drawn (a coping 0.25 m above it)
+  and its foot is below the street as drawn, whatever the bank's height, width or slope, with fill on both sides or on one.
+  Only the railway's own bank counts (out to its foot: the first surveyed column with nothing 0.3 m lower beyond it); a
+  street's own dip under the bridge is not walled but slopes as it did. Under a span the ground under the tracks is no
+  higher than the street comes out either side (the lowest surveyed column out to 25 m along the row): the survey cannot see
+  under a wide deck.
+- **What rests on it.** Ballast ends and deck and girders begin on the wall's own line, on the slant where the bridge is
+  (the sweep's station nearest a bridge's end is moved onto it). Retaining walls end on it, and the pier at the seat's end
+  carries their face on to the street.
+- **Piers.** Over a street none stands in the roadway. Where both abutments are 2.4 m or more behind the kerbs a bent stands
+  along each kerb, parallel to the street: of steel on a plate-girder bridge, a cross girder on knee-braced columns, as at
+  Dodge Avenue (1925) and at Ridge Avenue, Evanston (1930) (johnmarvigbridges.org 2675, 1826). Over water or another
+  railway, a concrete wall pier about every 24 m as before.
+- **The concrete subways of the track elevation.** Between retaining walls at both ends, on the North Side main line north
+  of the steel (1914-22) and the shorter spans (under 34 m) of the Evanston embankment: a concrete slab from abutment to
+  abutment with a fascia girder along each edge in the plane of the retaining wall, its top the wall's own coping at the
+  level of the tracks; concrete bents at the kerbs, and down the middle of a roadway 11 m wide or more, each a row of
+  square columns under a beam with haunches; the abutment a plain wall from one retaining wall to the other. From
+  chicago-l.org: "the concrete bridge deck spans supported by concrete piers on the sidewalk and in the center of the
+  street are typical of the North Side track elevation completed in 1922" (Berwyn and Jarvis pages), with photographs of
+  Jarvis, Granville, Loyola (1916: "rows of arched viaduct supports") and of Argyle about 1940; and Colfax, Hamlin and
+  Simpson Streets in Evanston (1930: concrete slabs on arched piers; johnmarvigbridges.org 1827-1829). The longer spans of
+  the Evanston embankment keep plate girders on steel bents (Ridge Avenue, 1930, is so).
+- **A street over the railway.** The bridge is centred on the street itself, where its own line crosses our track, and
+  takes the street's direction there; the deck's ends and the abutments' faces are planes parallel to the track. The
+  ground about it is judged as it is drawn (the survey's, cut down to the other tracks that lie beside ours), not by the
+  survey alone.
+- **A street over the railway on fill** (Deerfield Road at Briergate, 32.0 mi, whose bridge spans the North Western's
+  tracks too; Green Bay Road at Lake Bluff, 39.8 mi; College Avenue, 86.2 mi). At each edge of the tracks a closed
+  abutment parallel to the track: the breast under the deck's end, a post at each corner of the deck standing up past the
+  parapet, and wings in line whose tops fall with the fill's own banks into the ground. The fill's banks are cut on the
+  wall's face (and carried on to it on the side where, on the slant, they stopped short), and are the colour of the land
+  about them.
+- **A street over the railway in its cut** (Chicago Avenue, Custer, Ridge and Asbury over the cut west of Howard Street,
+  1925; and wherever the ground 10 m beyond the tracks' edge stands within 2.2 m of the deck). No wall at the tracks: a
+  concrete bent at each edge of them, two columns under a beam, and the deck carried on over the cut's slope to its rim,
+  with a bent every 12 m of a long end span and a low abutment at the rim where the street still stands on fill (no bent
+  where the rim is within 4.5 m of the tracks' edge). Asbury Avenue was so: chicago-l.org's photographs of the bridge
+  building in 1925, from a North Shore cab in the 1960s (three openings, a pier either side of the two tracks, grass
+  slopes under the end spans) and before its rebuilding in 2002. The highway bridges of the Winnetka grade separation
+  (1938-43) were "continuous beam" bridges on piers over earth slopes likewise (R. L. Anderson's account, condensed in
+  First & Fastest, summer 2025, with a photograph of the Elm Street bridge building).
+- **A side track on its own span beside ours** ends on the abutments' own lines (on the slant with them) and has an
+  abutment of the same form and concrete in the same plane: breast, seat, piers, and wings down its shoulders' slope. A
+  side track's fill between walls that ends where the track goes on over steel (the tracks over our cut north of Howard
+  Street) has an abutment across its end from wall to wall.
+
+ASSUMED: every dimension (a railway abutment's seat 0.75 m deep and 2.03 m under the rails, its piers 0.6 m wide and 0.1 m
+forward of the breast, its wings' faces 0.15 m back from it, coping 0.25 m; the subway's slab 1.95 m and fascia 2.35 m
+under the rails; a street bridge's seat 0.55 m, its posts 0.9 m wide to 1.15 m over the roadway; bents' members); that
+every bridge not photographed was
+built as those that were; which Evanston spans are concrete (by length alone); the piers' places (by today's street
+widths); that the highway bridges on fill had closed abutments (open ends on spill-through slopes were as common by the
+1930s); a street bridge's parapet (plain, as before).
+
+Left out, though recorded: the open concrete "skeleton" abutments of Hartrey Avenue and of both ends of the North Shore
+Channel viaduct (1925), drawn as closed walls; Dodge Avenue's two short approach spans each end (its bents stand at the
+kerbs); the fluted corner pylons, panelled breast and return wings of the state's grade separations of 1937 on the Skokie
+Valley Route (Deerpath Road; johnmarvigbridges.org 1818); panels and joints in any face; true arches between a concrete
+bent's columns (haunches stand for them); the station houses and stores that filled the embankment at the North Side's
+subways; the arch over the Pike River north of Kenosha (1906), drawn as a girder span. A side track's girders still end
+square where the abutment is on the slant (a gap of up to 1.3 m at one corner on the sharpest). A footpath that climbs a
+bank across a wing's line (Noyes Street) steps there with the ground.
+
+The Wilson to Howard drive's old failures ("the rails are only N m over the ground under the bridge", 32 of them): 17 are
+gone. They were the southbound track at the ends of bridges on the slant (the ground stepped square across all four
+tracks, and the bank's slope lay under the far ones) and spans under which the survey shows the bank carried across. The
+test now asks the world whether the train's own track is on the bridge (`world_on_bridge`: between the abutments, on the
+slant), and where it is not, checks that the ground there is the track's bed. 15 remain, none in the abutments: 13 under
+our track at Howard Street (s = 26,858 to 26,872), where the route's rails stand only about 3.0 m over the land at every
+surveyed column out to 40 m both sides from s = 26,800 to 26,950 (the even grade `tools/build_route.py` puts through
+Howard), the street being at the land's level, so that the girders hang a metre over the roadway; and 2 under the steel
+structure at Wilson (s = 20,745 and 20,758), where one surveyed column (8 m beyond the leftmost track) stands 4 to 5 m
+above its neighbours for two stations. Both are the route's and the survey's data, not the bridges' drawing.
