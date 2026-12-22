@@ -6101,7 +6101,7 @@ replaced by 275); the courses have the lengths and calls given above (Ravenswood
 own track is swept every 1.25 m on any curve of under 150 m radius, and in the Milwaukee right-of-way from 5th to 6th
 Street in even steps of about 1.25 m as before.
 
-## CERA Bulletin 107's track maps scaled to the line; the signals, passing tracks and crossovers at their mapped places (not yet published)
+## CERA Bulletin 107's track maps scaled to the line; the signals, passing tracks, crossovers and crossing protection the maps give (not yet published)
 
 **What was wrong.** The block signals, passing tracks, crossovers and crossing protection north of Howard Street were
 placed from a quick look at the track maps of Central Electric Railfans' Association Bulletin 107, "Route of the
@@ -6232,7 +6232,54 @@ beside the track where the siding's dead end now is, moves about 4 m east; one b
 `data/howard_dempster_buildings.csv` (id 744752813, beside a passing track). Until that build the committed scene
 shows the 24.23 mi tower standing in the siding and the Winthrop Harbor substation close against the dead end.
 
-**Checks so far** (after the signals; nothing was tested after the passing tracks: testing waits for the publish).
+**Crossing protection** (`SceneCrossing` has a kind; `tools/cera_tracks.py` `crossing_protection`, used by
+`tools/build_scene.py`; drawn in `src/sim.cpp`). Every level crossing had automatic gates with flashers. The maps give
+88 crossings their protection as of January 1963: automatic gates at 67 (three models), an automatic wigwag at 16, flashers
+without gates at 2, a watchman's gates at 1, an illuminated sign at 1, none at 1. A wigwag of 1963 was a wigwag in 1950
+(none was installed new so late), so the nine wigwag crossings the model has are given wigwags: Park Avenue West, Old
+Elm Road and Westleigh Road (map 3, printed page 176), Golf Road at Waukegan (map 25, p. 186), Beach Road, 33rd
+Street, Lebanon Avenue and 29th Street at Zion (map 7, p. 178) and Six Mile Road (map 11, p. 180); and Broadway at
+North Chicago (map 6) and County Line Road north of Kenosha (map 10) flashers without gates. A crossing takes the
+mapped crossing of its own name within 250 m, or else the nearest within the reading's uncertainty; the other 73 keep
+their gates, 46 because the maps give them gates in 1963 and 27 because the maps as read do not show them. The wigwag
+is the generic kind: a mast with the crossbuck at its top, a bracket arm towards the road and a red banner with a lamp
+hung from it, swinging while a train holds the crossing. Cars stop for it as for a gate. ASSUMED: that the gated
+crossings of 1963 had gates in 1950 (some will have had wigwags or flashers then), and the wigwag's make and look (no
+drawing or photograph of a North Shore one was found). The scene was not rebuilt: until it is, every crossing still
+shows gates. The next scene build writes the kind as a sixth value of each crossing; `python3 tools/cera_tracks.py
+--crossings` prints what it will write (checked against the committed scene's 84 crossings: 73 gates, 9 wigwags, 2
+flashers).
+
+**Found and not changed.**
+- *Level crossings the model does not have.* 32 of the 88 mapped crossings have no crossing in the model, most because
+  today's map has a bridge, a closed street or a renamed one there: Crawford Avenue, Oakton Street and Main Street
+  (map 1), Lake Cook Road (map 2), Deerfield Road (map 3; the model has a road bridge), 22nd, 19th, 18th and 16th
+  Streets at North Chicago (map 6), 12th and 11th Streets, Dugdale Road and Ridgeland Avenue at Waukegan (map 25), 31st,
+  21st and 18th Streets at Zion (map 7), Tobin Road and 91st Street (map 8), 73rd, 64th and 63rd Streets at Kenosha
+  (map 9), the Kenosha Country Club's road, 17th, 15th and 13th Streets, Lindermann Avenue and Osborne Boulevard at
+  Racine (map 10), Three Mile Road, Five Mile Road and a crossing north of Six Mile Road (map 11), Ryan Road and a road
+  north of Oak Creek station (map 12). They are in `data/cera107_track.json` with their places and protection.
+- *State Highway 31 at 73.83 mi* (Campers Road, map 11): a level crossing with automatic gates and flashers in 1963; no
+  bridge is drawn. The model's level crossing there is right for 1950 as far as the maps go.
+- *Deerfield Road and Briergate* (map 3): the maps put Briergate station at Old Deerfield Road (the timetable's 27.14
+  miles agrees) and show Deerfield Road as a gated level crossing; the model has Briergate's platforms 250 m north and
+  Deerfield Road on a bridge. The Briergate Siding (west of the southbound main north of Old Deerfield Road) waits on that.
+- *The Skokie Valley stations stood south of their roads* (maps 1 to 3, with the timetable's miles): the model has them
+  about 250 m north of the timetable's places. Edison Court is drawn south of Washington Street and Great Lakes
+  (Downey's) south of the Buckley Road underpass.
+- *The single track from Austin Avenue to Oklahoma Avenue* (map 13, printed page 181; Employee Time Table No. 58): the
+  two tracks became one from 89.54 to 90.02 mi, over the Kinnickinnic River and two railroads, with an absolute signal
+  at each end (those two signals are placed). The model has two tracks there: its bridges, ground and trains all take
+  two tracks north of Howard Street, and one track would also need the trains to meet at its ends.
+- *The Milwaukee terminal* (map 27, printed page 187): five stub tracks, a crossover between tracks 4 and 5 taken out
+  in 1951, a scissors crossover in the throat and the Lower Yard's team tracks, measured off the map in the file. The
+  model still has the two main tracks to the bumpers.
+- *Sidings and spurs.* 22 sidings and 67 spurs are in the file with their sides, dates and places (good to 25 to 100 m).
+  Only the passing tracks were laid: the industries' own buildings are not in the model and the side tracks drawn are
+  today's map's.
+- *A road bridge over the line at 29.3 mi* (map 2, taken as Skokie Highway) is not in the model.
+
+**Checks so far** (after the signals; nothing was tested after the passing tracks or the crossing protection: testing waits for the publish).
 Quick tests 242,418 checks, 0 failed. Driven both ways: Howard to Dempster (`segment 15 16`: 82,700
 checks, the 32 known failures under the bridge at Howard Street and no other), Dempster to North Chicago Junction
 (319,333, 0 failed), North Chicago Junction to Kenosha (274,232, 0), Kenosha to Racine (157,803, 0), Racine to Harrison

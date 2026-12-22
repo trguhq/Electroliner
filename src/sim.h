@@ -25,7 +25,7 @@ enum { SND_F_HORN = 1, SND_F_BELL = 2, SND_F_HORN_TYPE = 4, SND_F_CTA = 8 };    
 const int SND_MAX = 24, SND_W = 9, SND_FLOATS = SND_HEAD + SND_MAX * SND_W;
 
 // A grade crossing's protection: flashing lights, and gates that come down ahead of the train.
-struct Crossing { bool active; double since, gate; };     // gate: 0 raised .. 1 lowered
+struct Crossing { bool active; double since, gate; };     // gate: 0 raised .. 1 lowered (the same count runs at a crossing with a wigwag or flashers only: no arm is drawn there)
 const int MAX_CROSSINGS = 256;
 
 Placement signal_place(const RouteData& rd, const SceneCrossing& c, int k, double& armLen);
@@ -70,7 +70,7 @@ struct Sim {
     Nsl nsl;                        // other North Shore trains north of Howard Street (scheduled runs only)
     Branches branches;              // North Shore trains on the Shore Line and the Mundelein branch
     Cta cta; bool ctaOn;            // the CTA's trains on the middle tracks (scheduled runs only)
-    Mesh sky, sigMast, sigArm, sigLamp, stations, stationLights, headBeam, blockSignal, blockLamp[3], homeSignal, homeLamp, srBoard[16];
+    Mesh sky, sigMast, sigArm, sigLamp, sigPlain, wigMast, wigBanner, stations, stationLights, headBeam, blockSignal, blockLamp[3], homeSignal, homeLamp, srBoard[16];
     EvBuilt ev[EV_MAX]; int nev;    // the Evanston line's station buildings (src/ev_stations.cpp)
     Mesh ghost[5], ghostHalo[5], ghostPool[5];      // srBoard: a speed restriction's board, by its figure / 5
     int placards;                   // names in the picture (Settings): 1 the stations', 2 the landmarks'; none at the start

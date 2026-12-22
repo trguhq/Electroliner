@@ -246,25 +246,60 @@ static void disc(MeshBuilder& mb, V3 c, double r, double facing, Col col) {
 // Crossing signal, generic for the period: a mast with a crossbuck, a pair of
 // flashing lamps back to back, and a gate arm. Local x runs along the arm (across
 // the road), z faces the traffic. The arm and the lit lamp are separate meshes.
+// Two more kinds, where CERA Bulletin 107's maps give them: flashers on a mast without a gate, and the automatic
+// wigwag: a taller mast with the crossbuck at its top and a bracket arm towards the road, from whose motor case a banner
+// (a red disc with a white rim, a black cross and a lamp at its centre) hangs and swings across when a train is coming.
+// Generic for the kind: no drawing or photograph of a North Shore wigwag was found.
 const double SIG_ARM_Y = 1.25, SIG_LAMP_Y = 2.45, SIG_LAMP_X = 0.40, SIG_ARM_LEN = 5.0;
+const double WIG_PIVOT_X = 1.20, WIG_PIVOT_Y = 4.10, WIG_ROD = 1.12, WIG_SWING = 0.55, WIG_RATE = 4.7;      // the banner's pivot from the mast's foot; pivot to disc; the swing each way (radians) and its rate (radians a second)
 static void build_signals() {
-    MeshBuilder mb;
     Col alu = rgb(0.62, 0.63, 0.64), black = rgb(0.08, 0.08, 0.09), white = rgb(0.92, 0.92, 0.88);
-    sbox(mb, V3{-0.07, 0, -0.07}, V3{0.07, 4.2, 0.07}, alu);                    // mast
-    sbox(mb, V3{-0.28, 0, -0.28}, V3{0.28, 0.35, 0.28}, rgb(0.55, 0.55, 0.52)); // footing
-    sbox(mb, V3{-0.30, 0.9, -0.42}, V3{0.22, 1.6, -0.08}, alu);                 // gate mechanism
-    sbox(mb, V3{-0.62, SIG_LAMP_Y - 0.04, -0.05}, V3{0.62, SIG_LAMP_Y + 0.04, 0.05}, alu);
-    for (int sd = -1; sd <= 1; sd += 2)
-        for (int f = -1; f <= 1; f += 2) {
-            disc(mb, V3{sd * SIG_LAMP_X, SIG_LAMP_Y, f * 0.10}, 0.26, f, black);        // backgrounds
-            disc(mb, V3{sd * SIG_LAMP_X, SIG_LAMP_Y, f * 0.11}, 0.11, f, rgb(0.30, 0.04, 0.03));   // dark lenses
+    auto crossbuck = [&](MeshBuilder& mb, double y) {
+        for (int k = -1; k <= 1; k += 2)
+            for (int f = -1; f <= 1; f += 2) {
+                V3 d = normalize(V3{1.0, k * 0.62, 0}) * 0.95, t = normalize(V3{-k * 0.62, 1.0, 0}) * 0.11, o = {0, y, f * 0.09};
+                if (f > 0) mb.quad(o - d - t, o + d - t, o + d + t, o - d + t, white); else mb.quad(o + d - t, o - d - t, o - d + t, o + d + t, white);
+            }
+    };
+    for (int gate = 1; gate >= 0; gate--) {                                       // with a gate's mechanism, and without (flashers only)
+        MeshBuilder mb;
+        sbox(mb, V3{-0.07, 0, -0.07}, V3{0.07, 4.2, 0.07}, alu);                    // mast
+        sbox(mb, V3{-0.28, 0, -0.28}, V3{0.28, 0.35, 0.28}, rgb(0.55, 0.55, 0.52)); // footing
+        if (gate) sbox(mb, V3{-0.30, 0.9, -0.42}, V3{0.22, 1.6, -0.08}, alu);       // gate mechanism
+        sbox(mb, V3{-0.62, SIG_LAMP_Y - 0.04, -0.05}, V3{0.62, SIG_LAMP_Y + 0.04, 0.05}, alu);
+        for (int sd = -1; sd <= 1; sd += 2)
+            for (int f = -1; f <= 1; f += 2) {
+                disc(mb, V3{sd * SIG_LAMP_X, SIG_LAMP_Y, f * 0.10}, 0.26, f, black);        // backgrounds
+                disc(mb, V3{sd * SIG_LAMP_X, SIG_LAMP_Y, f * 0.11}, 0.11, f, rgb(0.30, 0.04, 0.03));   // dark lenses
+            }
+        crossbuck(mb, 3.55);
+        (gate ? g->sigMast : g->sigPlain) = mb.finish();
+    }
+    {
+        MeshBuilder mb;
+        sbox(mb, V3{-0.08, 0, -0.08}, V3{0.08, 5.35, 0.08}, alu);                   // mast
+        sbox(mb, V3{-0.30, 0, -0.30}, V3{0.30, 0.35, 0.30}, rgb(0.55, 0.55, 0.52)); // footing
+        sbox(mb, V3{0.0, 4.30, -0.05}, V3{WIG_PIVOT_X + 0.25, 4.42, 0.05}, alu);    // bracket arm
+        for (int f = -1; f <= 1; f += 2) {                                          // its brace, a flat bar up from the mast
+            V3 a = {0.06, 3.55, f * 0.03}, b = {0.95, 4.30, f * 0.03}, w = {0, 0.09, 0};
+            if (f > 0) mb.quad(a, b, b + w, a + w, alu); else mb.quad(b, a, a + w, b + w, alu);
         }
-    for (int k = -1; k <= 1; k += 2)                                              // crossbuck
+        sbox(mb, V3{WIG_PIVOT_X - 0.26, WIG_PIVOT_Y, -0.17}, V3{WIG_PIVOT_X + 0.26, WIG_PIVOT_Y + 0.42, 0.17}, black);      // motor case
+        crossbuck(mb, 4.90);
+        g->wigMast = mb.finish();
+        MeshBuilder wb;                                                             // the banner: pivot at the origin, hanging down
+        sbox(wb, V3{-0.03, -WIG_ROD + 0.25, -0.02}, V3{0.03, 0, 0.02}, black);
         for (int f = -1; f <= 1; f += 2) {
-            V3 d = normalize(V3{1.0, k * 0.62, 0}) * 0.95, t = normalize(V3{-k * 0.62, 1.0, 0}) * 0.11, o = {0, 3.55, f * 0.09};
-            if (f > 0) mb.quad(o - d - t, o + d - t, o + d + t, o - d + t, white); else mb.quad(o + d - t, o - d - t, o - d + t, o + d + t, white);
+            disc(wb, V3{0, -WIG_ROD, f * 0.030}, 0.31, f, white);
+            disc(wb, V3{0, -WIG_ROD, f * 0.034}, 0.265, f, rgb(0.62, 0.07, 0.05));
+            for (int q = 0; q < 2; q++) {                                           // the black cross
+                V3 d = q ? V3{0.255, 0, 0} : V3{0, 0.255, 0}, t = q ? V3{0, 0.035, 0} : V3{-0.035, 0, 0}, o = {0, -WIG_ROD, f * 0.038};
+                if (f > 0) wb.quad(o - d - t, o + d - t, o + d + t, o - d + t, black); else wb.quad(o + d - t, o - d - t, o - d + t, o + d + t, black);
+            }
+            disc(wb, V3{0, -WIG_ROD, f * 0.042}, 0.085, f, rgb(0.30, 0.04, 0.03));  // dark lens
         }
-    g->sigMast = mb.finish();
+        g->wigBanner = wb.finish();
+    }
     MeshBuilder arm;                                                              // pivot at the origin, along +x
     sbox(arm, V3{-0.9, -0.09, -0.06}, V3{-0.1, 0.09, 0.06}, black);              // counterweight
     for (int k = 0; k < 10; k++) sbox(arm, V3{k * SIG_ARM_LEN / 10, -0.07, -0.025}, V3{(k + 1) * SIG_ARM_LEN / 10, 0.07, 0.025}, k & 1 ? black : white);
@@ -2053,10 +2088,19 @@ void sim_draw(int w, int h) {
         for (int k = 0; k < 2; k++) {
             double len;
             Placement p = signal_place(rd, sc.cross[i], k, len);
-            draw(v, g->sigMast, p, false);
+            const int prot = sc.cross[i].prot;
+            if (prot == 1) {                                                        // a wigwag: its banner swings while the crossing is held, lamp lit
+                draw(v, g->wigMast, p, false);
+                const double w = flash ? WIG_SWING * m_sin((g->time - c.since) * WIG_RATE) : 0.0;
+                const V3 bx = p.x * m_cos(w) + p.y * m_sin(w), by = p.y * m_cos(w) - p.x * m_sin(w), piv = p.o + p.x * WIG_PIVOT_X + p.y * WIG_PIVOT_Y;
+                draw(v, g->wigBanner, Placement{piv, bx, by, p.z}, false);
+                if (flash) draw(v, g->sigLamp, Placement{piv - by * WIG_ROD, bx, by, p.z}, false, DRAW_GLOW);
+                continue;
+            }
+            draw(v, prot == 2 ? g->sigPlain : g->sigMast, p, false);
             double a = (1 - c.gate) * 1.48;
             Placement arm = {p.o + p.y * SIG_ARM_Y + p.z * -0.25, (p.x * m_cos(a) + p.y * m_sin(a)) * (len / SIG_ARM_LEN), p.y * m_cos(a) - p.x * m_sin(a), p.z};
-            draw(v, g->sigArm, arm, false);
+            if (prot == 0) draw(v, g->sigArm, arm, false);
             if (flash) draw(v, g->sigLamp, Placement{p.o + p.y * SIG_LAMP_Y + p.x * (phase ? SIG_LAMP_X : -SIG_LAMP_X), p.x, p.y, p.z}, false, DRAW_GLOW);
         }
     }

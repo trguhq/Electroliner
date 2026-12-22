@@ -44,7 +44,9 @@ struct SceneJunction { float x, z, ax, az, bx, bz, aw, bw; unsigned char ctrl, s
 struct SceneTCtl { int path; float d; int junction; unsigned char axis, kind; };
 // a parking lot: centre, direction of its long side, half length and half width, cars standing in it
 struct SceneLot { float x, z, ux, uz, hl, hw; unsigned char ncars, seed; };
-struct SceneCrossing { double s; float ux, uz, width; const char* name; };
+// a level crossing of our line: s along it, the street's direction and width; prot what guards it: 0 automatic gates with
+// flashers, 1 an automatic wigwag, 2 automatic flashers and no gates (tools/cera_tracks.py, from CERA Bulletin 107's maps)
+struct SceneCrossing { double s; float ux, uz, width; const char* name; int prot; };
 // a tower of a high-tension line beside the track; next: the tower its wires run on to (-1: none); flags: 1 it carries a
 // catenary bridge (the power company's line on the Skokie Valley strip, beside the east track), 2 its place is ASSUMED,
 // 4 not a tower but a take-off gantry in a substation, where a line's conductors come down (tools/power_yards.py)

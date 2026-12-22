@@ -144,7 +144,46 @@ def own_points(env, pitch=1.0):
         out.append(np.stack([np.interp(t, d, p[:, 0]), np.interp(t, d, p[:, 1])], axis=1))
     return np.vstack(out), passing
 
+# ---- crossing protection ----
+# What guards each level crossing of the scene: 0 automatic gates with flashers (the scene's own kind, and that of every
+# crossing the maps do not show otherwise), 1 an automatic wigwag, 2 automatic flashers without gates. The maps give the
+# protection as it stood at abandonment in January 1963. A wigwag of 1963 was one in 1950 (none was installed new so late); a
+# crossing the maps give gates may have had a wigwag or flashers in 1950 and is left with the scene's gates (ASSUMED).
+PROT_GATES, PROT_WIGWAG, PROT_FLASHERS = 0, 1, 2
+_WORDS = {'east', 'west', 'north', 'south', 'road', 'street', 'avenue', 'boulevard', 'drive', 'highway', 'the', 'at', 'of'}
+def _names(n):
+    """the names a crossing goes by, each cut down to its own words: 'Lebanon Avenue (30th Street)' -> {'lebanon', '30th'}"""
+    out = set()
+    for part in n.replace('(', '/').replace(')', '').split('/'):
+        w = [x for x in part.split(',')[0].lower().replace('.', '').split() if x not in _WORDS]
+        if w: out.add(' '.join(w))
+    return out
+def crossing_protection(ROOT, crossings):
+    """for each (s, name) of the scene's crossings: its kind, and a line saying which mapped crossing it was taken from. A
+    crossing takes a mapped one of its own name within 250 m, or else the nearest mapped one within that one's uncertainty
+    and 30 m more, 60 m at most."""
+    items = [d for d in json.load(open(os.path.join(ROOT, 'data/cera107_track.json')))['items'] if d['kind'] == 'crossing']
+    kinds = []; rep = []
+    for s, name in crossings:
+        byname = [d for d in items if abs(d['s'] - s) <= 250 and _names(d['name']) & _names(name)]
+        near = [d for d in items if abs(d['s'] - s) <= min(60.0, d.get('unc', 30.0) + 30.0)]
+        d = min(byname or near, key=lambda d: abs(d['s'] - s)) if (byname or near) else None
+        pr = d['protection1963'] if d else ''
+        k = PROT_WIGWAG if 'wigwag' in pr else PROT_FLASHERS if pr.startswith('automatic flashers') else PROT_GATES
+        kinds.append(k)
+        rep.append('%7.0f  %-30s %-8s %s' % (s, name[:30], ('gates', 'WIGWAG', 'FLASHERS')[k], ('map %d "%s" at %.0f (%+.0f m): %s' % (d['map'], d['name'], d['s'], d['s'] - s, pr)) if d else 'not on the maps as read'))
+    return kinds, rep
+
 if __name__ == '__main__':
+    import sys
+    if '--crossings' in sys.argv:           # a dry run against the scene as last built: what the next scene build will give each crossing
+        import re
+        ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        src = open(os.path.join(ROOT, 'src/gen/scene_howard_dempster.cpp')).read(); i = src.index('static const SceneCrossing crossings[]'); j = src.index('};', i)
+        cr = [(float(a), n) for a, n in re.findall(r'\{([\d.]+), -?[\d.e-]+f, -?[\d.e-]+f, [\d.]+f, "([^"]*)"', src[i:j])]
+        kinds, rep = crossing_protection(ROOT, cr)
+        print('\n'.join(rep)); print('%d crossings: %d gates, %d wigwags, %d flashers' % (len(cr), kinds.count(0), kinds.count(1), kinds.count(2)))
+        sys.exit(0)
     ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
     meta = json.load(open(os.path.join(ROOT, 'build/route_meta.json'))); line = np.load(os.path.join(ROOT, 'build/route_line.npy')); trk = np.load(os.path.join(ROOT, 'build/route_tracks.npy'))
     avoid = avoid_list(ROOT)
