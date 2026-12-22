@@ -62,7 +62,11 @@ def church_plan(m):
     def at(u, v): pts.append((a[0] * u + n[0] * v, a[1] * u + n[1] * v))
     for su in (-1, 1):
         for sv in (-1, 1): at(su * bd['L'] / 2, sv * bd['W'] / 2)
-    if m.get('apse') and m['style'] != 'deco': at(-bd['L'] / 2 - m['apse']['r'], 0)
+    if m.get('apse') and m['style'] != 'deco': at(-bd['L'] / 2 - m['apse']['r'] - m['apse'].get('len', 0), 0)
+    for axk in ('annex', 'annex2'):
+        if m.get(axk):
+            for su in m[axk]['u']:
+                for sv in m[axk]['v']: at(su, sv); (at(su, -sv) if m[axk].get('mirror') else None)
     if m.get('podium_back'):
         for sv in (-1, 1): at(-bd['L'] / 2 - m['podium_back'], sv * bd['W'] / 2)
     if m.get('transept'):
@@ -226,15 +230,16 @@ with open(os.path.join(ROOT, 'src/gen/skyline.cpp'), 'w') as f:
             gr = [t for t in staged if float(t.get('y0', 0)) < 0.5]
             at = [list(t['at']) for t in gr[:2]] + [[0, 0], [0, 0]]
             tw = {'at': [t['at'] for t in gr[:2]], 'w': max([t['w'] for t in gr] or [0]), 'shaft': max([sum(sg['h'] for sg in t['stages']) for t in gr] or [0])}
-        po = fc.get('porch') or {}; gw = fc.get('window') or {}
-        extra = '%s,  %.2ff, %.2ff, %.2ff, %d, %d, %d,  %.2ff, %.2ff, %.2ff, %d, %d,  %.2ff, %d,  %.2ff, %.2ff, %.2ff,  %.2ff, %.2ff, %d,  %d, %.2ff,  %d, %d,  %.2ff, %d, %.2ff' % (
+        po = fc.get('porch') or {}; gw = fc.get('window') or {}; ax2 = m.get('annex2') or {}
+        extra = '%s,  %.2ff, %.2ff, %.2ff, %d, %d, %d,  %.2ff, %.2ff, %.2ff, %d, %d,  %.2ff, %d,  %.2ff, %.2ff, %.2ff,  %.2ff, %.2ff, %d,  %d, %.2ff,  %d, %d,  %.2ff, %d, %.2ff,  {%.2ff, %.2ff, %.2ff, %.2ff, %.2ff}, %.2ff' % (
             towers_c, po.get('d', 0), po.get('h', 0), po.get('w', 0), int(po.get('arches', 0)), {'': 0, 'screen': 1, 'gabled': 2}[po.get('kind', '')], int(fc.get('portal_gables', 0)),
             gw.get('w', 0), gw.get('h', 0), gw.get('sill', 0), int(gw.get('lights', 3)), 1 if fc.get('niche') else 0,
             bd.get('parapet', 0), 1 if bd.get('statues') else 0,
             tr.get('window_w', 0), tr.get('wing', 0), tr.get('wing_h', 0),
             dm.get('podium', 0), dm.get('attic', 0), int(dm.get('clocks', 0)),
             1 if fc.get('antis') else 0, fc.get('segmental', 0),
-            {'vault': 0, 'coved': 1}[m.get('ceiling', 'vault')], {'polygon': 0, 'round': 1}[ap.get('kind', 'polygon')], fc.get('gable_w', 0), 1 if ax.get('mirror') else 0, fc.get('portico_w', 0))
+            {'vault': 0, 'coved': 1}[m.get('ceiling', 'vault')], {'polygon': 0, 'round': 1}[ap.get('kind', 'polygon')], fc.get('gable_w', 0), 1 if ax.get('mirror') else 0, fc.get('portico_w', 0),
+            (ax2.get('u') or [0, 0])[0], (ax2.get('u') or [0, 0])[1], (ax2.get('v') or [0, 0])[0], (ax2.get('v') or [0, 0])[1], ax2.get('h', 0), ap.get('len', 0))
         cms.append('  {%d, %.4ff, %.4ff, %d,  %.2ff, %.2ff, %.2ff, %.2ff, %.2ff, %.2ff,  %.2ff, %.2ff,  %.2ff, %.2ff, %.2ff,  %d, {%.2ff, %.2ff}, {%.2ff, %.2ff}, %.2ff, %.2ff, %.2ff, %.2ff, %.2ff, %d,'
                    '  %.2ff, %.2ff, %.2ff, %.2ff, %.2ff,  %.2ff, %.2ff, %.2ff, %.2ff, %.2ff, %.2ff, %d, %d, %.2ff, %.2ff,  %d, %.2ff, %.2ff, %.2ff, %d, %d,  {%.2ff, %.2ff, %.2ff, %.2ff, %.2ff}, %d,'
                    '  %s, %s, %s, %s, %s, %s, %s,  %d, %d, %d,  %.2ff, %.2ff, %.2ff, %.2ff, %.2ff,\n     %s},  // %s\n' % (

@@ -125,6 +125,8 @@ struct SkyChurchModel {
     float gableW;        // the front gable's width where it stands between two towers (0: the roof's whole width)
     int annexMirror;     // the annex answered by another on the other side
     float porW;          // the portico's width over its columns (0: fitted between the towers or to the front)
+    float annexB[5];     // a second annex (u0, u1, v0, v1, height)
+    float apseLen;       // a straight bay of chancel before the apse's round or five-sided end
 };
 extern const SkyChurchModel SKYLINE_CHMODEL[];
 extern const int NSKYLINE_CHMODEL;

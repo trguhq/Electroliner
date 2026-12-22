@@ -31,11 +31,13 @@ def tiers_of(m):
         box(tr['u'] - tr['depth'] / 2, tr['u'] + tr['depth'] / 2, -tr['span'] / 2, tr['span'] / 2, 0, wall, 'box', 'the transept')
         if tr.get('wing'): box(tr['u'] - tr['depth'] / 2 - tr['wing'], tr['u'] + tr['depth'] / 2 + tr['wing'], -tr['span'] / 2 + 1.2, tr['span'] / 2 - 1.2, 0, tr['wing_h'], 'box', 'the lower wings beside the transept')
     ap = m.get('apse')
-    if ap: box(-L / 2 - ap['r'], -L / 2, -ap['r'], ap['r'], 0, ap['h'], 'box', 'the apse')
+    if ap: box(-L / 2 - ap['r'] - ap.get('len', 0), -L / 2, -ap['r'], ap['r'], 0, ap['h'], 'box', 'the apse')
     ax = m.get('annex')
     if ax:
         box(ax['u'][0], ax['u'][1], ax['v'][0], ax['v'][1], 0, ax['h'], 'box', 'an annex')
         if ax.get('mirror'): box(ax['u'][0], ax['u'][1], -ax['v'][1], -ax['v'][0], 0, ax['h'], 'box', 'its fellow on the other side')
+    ax = m.get('annex2')
+    if ax: box(ax['u'][0], ax['u'][1], ax['v'][0], ax['v'][1], 0, ax['h'], 'box', 'a second annex')
     fc = m.get('facade') or {}
     if fc.get('portico'): box(L / 2, L / 2 + fc['portico_d'] + 1.8, -(fc.get('portico_w') or W) / 2, (fc.get('portico_w') or W) / 2, 0, fc['column_h'] + 3.4, 'box', 'the portico and its steps')
     if (fc.get('porch') or {}).get('d'): box(L / 2, L / 2 + fc['porch']['d'] + 1.5, -fc['porch']['w'] / 2, fc['porch']['w'] / 2, 0, fc['porch']['h'], 'box', 'the porch and its steps')

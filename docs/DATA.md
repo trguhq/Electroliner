@@ -5719,3 +5719,79 @@ Sources:
 - It was scaled to 0.6 at most on a phone and 0.8 on a tablet; now 0.75 and 1, still fitted to stand clear above the pad's
   buttons (6 px over the highest of them, where it was 16), so at its fullest (time, next stop, signal, speed restriction)
   it reaches down to them. `web/electroliner.js`, `web/index.html`.
+
+## The churches' outlines: towers stage by stage, five churches rebuilt from photographs and measured heights (not yet published)
+
+- **What was wrong.** The seven churches modelled in 0.2.42 were drawn by one builder from a short list of particulars, with
+  one kind of tower to a church (a square shaft, a belfry, an octagon, one of seven tops), and several of the particulars
+  were guesses made without a photograph of the right side. Gone through one by one against photographs, the OpenStreetMap
+  outlines, a survey and a National Register nomination for the two in Milwaukee, and for the five in Chicago the county's
+  lidar surface model:
+  - *Basilica of St. Josaphat* faced south; it faces north on Lincoln Avenue. It was 78 m long and 58 m across the
+    transepts (213 ft and 127 ft: 65 and 38.7 m), 9 m off its place, under an egg-shaped dome 23 m tall on a plain drum,
+    with little domes on its front towers.
+  - *St. Vincent de Paul* faced north; it faces south on Webster Avenue, and its north end is a round apse between two
+    sacristies, not a flat wall with a rose window. Its towers were 8 m square and 43 m; they are 5.4 m and 37.7 m.
+  - *St. Michael's* had its tower in the middle of the front; it stands beside the front's east end, outside the body,
+    11 m square, and the front is a screen wall with a gable and two corner pavilions.
+  - *St. Stanislaus* had square shafts, an octagon and green onions for towers, a hall inside, and no west cupola.
+  - *St. Ita's* was a low-aisled basilica with a clerestory and a tower of 36.6 m; its walls are 16 m high and its tower
+    39.9 m. *St. Ignatius* stood 7 m too far north with a temple portico and a campanile at the wrong corner under a tiled
+    pyramid. *St. Stephen's* steeple was a few metres too tall and plain, and the church had no transept.
+  - *Madonna della Strada* (its own model, from the Landmarks Commission's report) has the right outline in every part;
+    its heights, all guessed, were about a seventh too low and its tower stood 4 m off the nave's wall.
+- **The builder.** `src/church.cpp` keeps its walls, pierced windows, stained glass, roofs and insides. A tower is now a list
+  of stages in the record (`towers` in `data/churches.json`; `SkyChTower` and `SkyChStage` in `src/skyline.h`): each stage
+  its own height, width and plan (square, eight-sided, round), what its faces carry (slit windows in tiers, glazed windows,
+  louvres, a clock, a blind arcade, a round window, arches open to the sky with a bell in them), what stands at its corners
+  (pilasters, buttresses, piers with urns, pinnacles) and what ends it (a string course, a cornice, a heavy cornice, a
+  parapet, a gable over each face); then a top (a spire with lucarnes, a pyramid, an eight-sided bell-shaped dome with
+  round dormers under an open lantern, a round dome, a crown of pinnacles, a gabled roof, nothing) and a cross. Two towers
+  of one church need not be alike (St. Michael's tower and pavilions, St. Ita's tower and pavilion), and a tower may start
+  on the roof (St. Stanislaus's west cupola, St. Stephen's spirelet). Also new: a front gable only as wide as the bay
+  between two towers; a great window in the front; gabled hoods over portals; a statue in a niche; a porch (a screen of
+  arches under a parapet, or gabled bays); a curved pediment over a portico, and a portico whose columns stand between
+  two pylons; a pierced parapet and statues on the piers of the side walls; a transept's great window rising into its
+  gable, and lower wings beside its arms; a round apse, and a straight bay of chancel before an apse; a second annex, and
+  one answered by its fellow on the other side; a dome on a square podium with an attic and clock dials over its drum; a
+  flat ceiling on a cove; a flight of steps before each doorway and porch (a church's floor stands on the highest ground
+  under it, so its doors stood over a plinth where the street is lower); and the half dome inside an apse is kept under
+  the apse's roof (it stood through it, lamp-lit after dark). A tower's windows above the walls' height are dark after
+  dark (they glowed as the nave's do), and clock dials are lit after dark only where a record says so: none does, because
+  no source was found for any of the clocks (the first models lit them all).
+- **Measured heights in Chicago.** The Illinois State Geological Survey serves Cook County's lidar surface model of 2022
+  (`IL_Cook_DSM_2022`, 1 ft pixels; the ground from `IL_Cook_DTM_2022`): every roof, ridge and tower of the five Chicago
+  churches as it stands, which for these five is as it stood in 1950 (no source found says otherwise for their masses;
+  St. Vincent's fire of 1955 took glass and the inside). It settled which end a church faces and which corner a tower
+  stands on, and replaced the estimates of walls, ridges and towers: St. Michael's eaves 16 m, ridge 27.7 m, tower 11 m
+  square; St. Vincent's eaves 13 m, ridge 21.5 m, towers 5.4 m square and 37.7 m to the heads of their roofs (the
+  published 140 ft is not reached; and the pointed roofs of the photograph of about 1900 are still there); St. Ita's walls
+  16 m, ridge 25 m, tower 39.9 m (published: 120 ft); St. Ignatius's eaves 15.5 m, ridge 20 m, campanile 40.3 m beside the
+  chancel on the south; Madonna della Strada's walls 14 m, ridge 17.3 m, tower 33.6 m and its cross 37.8 m. A thin spire
+  is not in such a surface: St. Michael's is cut off at 61.5 m, where it is still 4 m across. Its height is drawn as
+  85.3 m (280 ft, one of three figures in print with 290 and 200): the photograph of 2015, scaled by the measured tower,
+  puts the clock gables at 51 to 56 m, where the lidar has the brick ending, and the head of the cross at about 85 m.
+- **The records.** Each church's `sources` and `notes` in `data/churches.json` say what its form rests on, with MEASURED,
+  ESTIMATED and ASSUMED marked. For the three in Milwaukee, where there is no such surface:
+  - *St. Stanislaus* (37 m from the track): the Historic American Buildings Survey's photographs (WIS-159, on Wikimedia
+    Commons) show the church before the remodelling of 1966, which is the church of 1950: towers of five stages to
+    bell-shaped copper domes with dormers, lanterns and crosses, 167 ft above the street (Professional Roofing's account of
+    the restoration of 2018-19, which also has the west cupola and what 1966 took away). Stages ESTIMATED from the survey's
+    2008 elevation scaled to the 167 ft. The brick is drawn sooted, as the photographs show it.
+  - *St. Josaphat*: the National Register nomination of 1972 for the orientation, the 213 by 127 ft, the towers' 100 ft
+    and the dome's girth; photographs for the rest. The height is 65 m (214 ft, Wikipedia) and not the nomination's
+    "reportedly 250 feet": seen from far off the cross stands about 2.1 times as high as the towers' roofs, and from the
+    park corner the dome's springing is level with the nearer tower's top. Every level between is ESTIMATED.
+  - *St. Stephen*: one photograph from the south and the outline: the cross at about 42.5 m, ESTIMATED.
+- **Their ground.** `tools/church_tiers.py` (new) writes the landmark records' tiers for the seven from the model's own
+  particulars (the body, transept, apse, annexes, porch, towers, dome), so that the ground the scene clears for a church
+  is the ground its model stands on, and the height its name board and bells go by is the model's. St. Josaphat's record
+  is 65 m now (it was 76), St. Michael's 85 (88), St. Stanislaus's 50 (47), St. Stephen's 42.5 (45), St. Vincent's 38 (43),
+  St. Ita's 40 (37), St. Ignatius's 40 (36), Madonna della Strada's 38 (36). The records' descriptions are corrected where
+  they said the wrong side or corner. `tools/build_scene.py` was NOT rerun for this (both lines need it at the next
+  merge): until then the scene's buildings and trees are cleared from the old footprints, which matters most at St.
+  Josaphat (moved 9.5 m east and 6.5 m north), St. Ignatius (7 m south, 7 m west) and St. Michael's (the tower's ground).
+- **Left out or uncertain.** St. Josaphat's friary and St. Stanislaus's stair turret and chapel; St. Michael's small cross
+  gables at mid length; St. Stephen's transept windows have pointed heads of the usual kind where the real ones are
+  flatter and wider; St. Ignatius's roof is not seen in any photograph found (tile ASSUMED); St. Ita's inside (columns
+  ASSUMED); whether any of the clocks was lit in 1950; and for the three in Milwaukee every height but the sourced ones.
