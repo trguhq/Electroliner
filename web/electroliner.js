@@ -1251,8 +1251,12 @@ const VQ = '?v=' + (new URL(document.currentScript.src).searchParams.get('v') ||
   const awayNow = (hid) => {
     if (hid === away) return; away = hid;
     const c = sound && sound.ctx;
-    if (hid) { if (c && c.state === 'running') { try { const q = c.suspend(); if (q && q.catch) q.catch(() => {}); } catch (x) {} } }
-    else { last = performance.now(); if (c && c.state !== 'running' && c.state !== 'closed') { try { const q = c.resume(); if (q && q.catch) q.catch(() => {}); } catch (x) {} } }
+    // (An iPhone shows its "now playing" control for a page that plays as media, which this page asks to do so that the
+    // silent switch does not mute it: left as it was, the control stayed up over a page put out of sight, at the menu as
+    // in a run. Out of sight the page gives that up as well as stopping its sound, and asks for it again when seen.)
+    const session = (type) => { try { if (navigator.audioSession && navigator.audioSession.type !== type) navigator.audioSession.type = type; } catch (x) {} };
+    if (hid) { if (c && c.state === 'running') { try { const q = c.suspend(); if (q && q.catch) q.catch(() => {}); } catch (x) {} } session('auto'); }
+    else { last = performance.now(); session('playback'); if (c && c.state !== 'running' && c.state !== 'closed') { try { const q = c.resume(); if (q && q.catch) q.catch(() => {}); } catch (x) {} } }
   };
   document.addEventListener('visibilitychange', () => awayNow(document.hidden));
   addEventListener('pagehide', () => awayNow(true)); addEventListener('pageshow', () => awayNow(document.hidden));

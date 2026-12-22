@@ -10604,6 +10604,12 @@ Checked in Chromium with the page's hidden state set by hand: audio suspended an
 seconds, both going on when shown. Not tried on a real iPhone, where the browser may want a touch before it gives the
 sound back; the next touch does that as it always has.
 
+An iPhone showed its "now playing" control for the page and kept it up while the page was out of sight, at the menu as in
+a run (the owner, 22 December 2026): the page asks to play as media (`navigator.audioSession.type = 'playback'`) so that
+the silent switch does not mute it, and its audio went on running. Out of sight it now gives that up (`'auto'`) as well as
+suspending its audio, and asks for it again when seen. Not tried on an iPhone: the cause is inferred from how the page
+asks, not seen.
+
 ## Bumping posts at the ends of the spurs and stub tracks (not yet published)
 
 The owner asked for "era and locale appropriate bumpers at the end of switchouts on the north shore line" (22 December
