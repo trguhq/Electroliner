@@ -6084,3 +6084,50 @@ masses and a pane to every three storeys of a bay, no ornament.
     whole plan, centred on it (41.8815826, -87.6303054), the tower a slab of 21 by 27 m with a flat top; its ground
     tiers are the sections, the wings and the court. The scene's stand-in buildings east and south of it (the Hartford Building's site and the
     First National Bank's) are the scene's own and are not changed here.
+
+- **The Mather Tower** (Herbert Hugh Riddle, 1926-28; "The Lincoln Tower" on a postcard of the 1940s), 75 East Wacker
+  Drive, 70 m east of the 'L' on Wabash Avenue and some 250 m north of its curve into Lake Street. Triangles close to and far
+  off: 6,671 and 1,244. Sources: the Chicago Tribune of 18 July 1926 and an advertisement of 11 February 1928, the Chicago
+  Architectural Photographing Company's photograph of 1928 from across the river and Kaufmann & Fabry's of 1929
+  (Chicagology, skyscrapers031); a photograph of 1950 from the north-east, one of Michigan Avenue of 20 June 1945 and the
+  Curt Teich postcards "The Lincoln Tower, 75 East Wacker Drive" and "Wacker Drive at Night" (Wikimedia Commons,
+  Category:Mather Tower; the Newberry Library's NBY 417188 and 415585); the county's lidar surface models of 2008, 2018
+  and 2022 and its orthophotograph of 2018; OpenStreetMap's outline (way 147399564); Wikipedia's "Mather Tower".
+  - "It will soar skywards 519 feet above the boulevard level ... the architecture will be along Gothic lines and the
+    exterior will be of semi-glazed terra cotta. The building above the twenty-fifth floor will be octagonal in shape.
+    There'll be forty-two stories, surmounted by an observatory. Mr. Mather recently bought the Wacker drive site,
+    65x100" (Tribune, 18 July 1926). "In 2000 the 4-story 'cupola' at the top of the building was demolished ... In
+    November 2002 ... a helicopter lifted the steel framework for a new cupola" (Wikipedia): today's top is a copy, and
+    the model's top is the photograph's of 1928, which the photographs of 1945 and 1950 show still in place.
+  - *The plan and the heights.* The lot lies askew to the grid, its 20.4 m front along Wacker Drive 55.3 degrees north
+    of east and 30.7 m deep (the outline; the lidar's walls fit it within half a metre), so the record's `grid_deg` is
+    55.3 and its ground tiers are squares along the lot's length. The box's roof is 83 m over the drive's sidewalk (lidar:
+    82.4 to 84.1 m), the full height 26.85 m deep, with two narrow steps at the rear (53.2 and 29.1 m). The octagon's
+    flats are parallel to the walls (the orthophotograph) and its middle is on the box's axis 1.5 m toward the front.
+    The lidar smears so thin a tower (the survey of 2022 has a hole in it; those of 2008 and 2018 reach 155.5 and
+    156.0 m and miss the lantern), so the stages are measured on the photograph of 1928, scaled by the front's width
+    and the cited 521 ft (0.171 m a pixel): 15.3 m across the flats to 106.5 m, 14.0 m to 127 m, 12.3 m to 139 m, 11.0 m
+    to 145.8 m, the open belvedere 8.8 m to 153 m, the lantern 2.9 m (the cited 9.5 ft) from 155.4 m to the tip at
+    158.8 m. The lidar's widths at 100, 110-120, 130, 140 and 145 m (14.5-15.0, 13.0-14.2, 12.5-12.8, 11.0-11.5 and
+    9.2-10.2 m) agree. The references' "41 ft" at the octagon's foot fits the third stage, not the foot.
+  - *Drawn:* the front's five bays (three wide ones of three windows between two narrow ones), the piers unbroken from
+    the base to the crown, the shop windows and the entrance, the dark ornamented spandrels of the third to sixth
+    storeys and the band over them, the crown of pointed openings two storeys high with a pinnacle on every pier, round
+    the front and both flanks; the flanks plain with a column of windows next the front; the rear wall and its two
+    steps; the octagon's foot with a stout pinnacle on each corner, its stages of three and then two windows to a face
+    between corner piers with a finial at each setback, the tall traceried windows of the fourth stage, the open
+    belvedere, the steep roof, the lantern and its cap.
+  - *June 1950.* The tower stood clear on both sides: a parking lot and a low building between it and the London
+    Guarantee Building (the photograph of 1950; a hotel addition of 2016 fills it now) and low old buildings to the
+    south-west (the Executive House of 1958 now). No sign, flag or aerial is on any picture and none is drawn.
+  - *After dark:* the offices' windows one by one. The night postcard of about 1930 paints the tower white with a light
+    on its top; nothing of about 1950 shows floodlighting or a beacon, so none is drawn.
+  - ESTIMATED: the octagon's widths (give or take 1 m) and levels (2 m); the storeys (the base 8.1 m, four of 3.9 m,
+    eighteen of 3.3 m); the crown's height (86.6 m) and its pinnacles; the terra cotta's shade.
+  - ASSUMED: the flanks beyond the column of windows next the front (plain, one more column toward the rear; no
+    photograph of a whole flank or of the rear was found, and these are the sides the 'L' looks at); the rear steps as
+    the survey of 2022 shows them; the roof's dark colour.
+  - *Position and the scene.* The record's boxes stood square to the compass; the model is turned to the drive and
+    stands on the outline's middle (41.8876141, -87.6254422), 2 m from the old point. The scene draws the London
+    Guarantee Building next door as a plain box that reaches to within a few metres of the tower (today's outline with
+    the addition of 2016); it is the scene's own and is not changed here.

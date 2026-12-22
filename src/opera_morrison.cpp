@@ -1192,7 +1192,7 @@ void morrison(MeshBuilder& mb) {
 
 void opera_morrison_model(MeshBuilder& mb, const SkyTier& t, const SkyModel& m, V3 c, bool close, double foot) {
     (void)t;
-    C = c; E = normalize(V3{m.ex, 0, m.ez}); S = V3{-E.z, 0, E.x}; FY = -m_max(foot, 0.3); CLOSE = close; SEED = m.building * 7 + 3;
+    C = c; E = normalize(V3{m.ex, 0, m.ez}); S = V3{-E.z, 0, E.x}; FY = -m_max(foot, 0.3); CLOSE = close; SEED = m.building * 7 + 3; SEQ = 0;
     if (m.kind == MODEL_CIVIC_OPERA) civic_opera(mb);
     else morrison(mb);
 }

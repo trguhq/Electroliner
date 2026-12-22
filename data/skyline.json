@@ -1197,115 +1197,159 @@
  {
   "rank": 10,
   "name": "Mather Tower (later Lincoln Tower)",
-  "name_today": "Mather Tower (Club Quarters / River Hotel), 75 E. Wacker",
+  "name_today": "Mather Tower (Club Quarters / River Hotel), 75 E. Wacker Drive; called the Lincoln Tower by the 1940s",
   "address": "75 E. Wacker Drive",
-  "lat": 41.8876,
-  "lon": -87.62546,
+  "lat": 41.8876141,
+  "lon": -87.6254422,
   "year": 1928,
   "height_ft_cited": 521,
   "height_m": 158.8,
   "top_m": 158.8,
-  "floors": 41,
+  "floors": 42,
   "plan": {
-   "ew_m": 19.8,
-   "ns_m": 30.5,
-   "shape": "narrow rectangle, 65 ft front on Wacker",
-   "note": "65 x 100 ft (sourced). 24-storey box with an 18-storey octagonal tower (sourced); octagon tapers from 41 ft to 9.5 ft across (sourced)."
+   "ew_m": 20.4,
+   "ns_m": 30.7,
+   "shape": "a box of 24 storeys on a lot of 65 by 100 ft, its narrow front on Wacker Drive, which runs 55.3 degrees north of east here (ew_m is the front along the drive, ns_m the depth into the lot, south-east); on it an octagonal tower of 18 storeys stepping in four times to an open belvedere, a steep roof and a lantern",
+   "note": "The lot 65 by 100 ft (Chicago Tribune, 18 July 1926); 20.4 by 30.7 m on OpenStreetMap's outline (way 147399564) and Cook County's lidar surveys of 2008, 2018 and 2022. The box's roof 83 m over the drive's sidewalk (lidar 82.4 to 84.1 m), the full height 26.85 m deep, two narrow steps at the rear (53.2 and 29.1 m, the survey of 2022). The octagon's stages [estimated from the Chicago Architectural Photographing Company's photograph of 1928, scaled by the front's width and the cited 521 ft; they agree with the lidar's widths at 100 to 145 m within a metre]: 15.3 m across the flats to 106.5 m, 14.0 m to 127 m, 12.3 m to 139 m, 11.0 m to 145.8 m, the belvedere 8.8 m to 153 m, the lantern 2.9 m (the cited 9.5 ft) from 155.4 m. The references' '41 ft' at the octagon's foot fits the third stage, not the foot. The lidar surveys smear so thin a tower and miss its lantern (highest point 156.0 m)."
   },
   "tiers": [
    {
     "from_m": 0,
-    "to_m": 66,
-    "ew_m": 19.8,
-    "ns_m": 30.5,
-    "offset_east_m": 0,
-    "offset_south_m": 0,
+    "to_m": 83.1,
+    "ew_m": 13,
+    "ns_m": 13,
+    "offset_east_m": -7.28,
+    "offset_south_m": -5.04,
     "shape": "box",
-    "note": "lower box [estimated]"
+    "note": "the box of 24 storeys (the lot lies askew to the grid: three squares along its length stand for it); roof 83 m (lidar)"
    },
    {
-    "from_m": 66,
-    "to_m": 84,
-    "ew_m": 19.8,
-    "ns_m": 22,
-    "offset_east_m": 0,
-    "offset_south_m": -4,
+    "from_m": 0,
+    "to_m": 83.1,
+    "ew_m": 13,
+    "ns_m": 13,
+    "offset_east_m": -1.56,
+    "offset_south_m": -1.08,
     "shape": "box",
-    "note": "upper part of the 24-storey box with rear setbacks (sourced qualitatively) [estimated]"
+    "note": "the box, its middle"
    },
    {
-    "from_m": 84,
-    "to_m": 112,
-    "ew_m": 12.5,
-    "ns_m": 12.5,
-    "offset_east_m": 0,
-    "offset_south_m": -7,
-    "shape": "octagon",
-    "note": "octagonal tower, 41 ft across at its base (sourced)"
+    "from_m": 0,
+    "to_m": 83.1,
+    "ew_m": 13,
+    "ns_m": 13,
+    "offset_east_m": 4.11,
+    "offset_south_m": 2.85,
+    "shape": "box",
+    "note": "the box, its rear"
    },
    {
-    "from_m": 112,
-    "to_m": 130,
-    "ew_m": 10.5,
-    "ns_m": 10.5,
-    "offset_east_m": 0,
-    "offset_south_m": -7,
-    "shape": "octagon",
-    "note": "octagon setback [estimated]"
-   },
-   {
-    "from_m": 130,
-    "to_m": 145,
-    "ew_m": 8.5,
-    "ns_m": 8.5,
-    "offset_east_m": 0,
-    "offset_south_m": -7,
-    "shape": "octagon",
-    "note": "octagon setback [estimated]"
-   },
-   {
-    "from_m": 145,
-    "to_m": 154,
-    "ew_m": 6,
+    "from_m": 0,
+    "to_m": 53.2,
+    "ew_m": 10,
     "ns_m": 6,
-    "offset_east_m": 0,
-    "offset_south_m": -7,
-    "shape": "octagon",
-    "note": "original 4-storey cupola (standing in 1950; removed 2000, rebuilt 2002) [estimated]"
+    "offset_east_m": 10.85,
+    "offset_south_m": 7.51,
+    "shape": "box",
+    "note": "the two narrow steps at the rear, 53.2 and 29.1 m (the lidar survey of 2022)"
    },
    {
-    "from_m": 154,
+    "from_m": 83.1,
+    "to_m": 106.5,
+    "ew_m": 15.3,
+    "ns_m": 15.3,
+    "offset_east_m": -1.23,
+    "offset_south_m": -0.85,
+    "shape": "octagon",
+    "note": "the octagon's first stage, its flats parallel to the box's walls [width and level estimated from the photograph of 1928]"
+   },
+   {
+    "from_m": 106.5,
+    "to_m": 127.0,
+    "ew_m": 14.0,
+    "ns_m": 14.0,
+    "offset_east_m": -1.23,
+    "offset_south_m": -0.85,
+    "shape": "octagon",
+    "note": "second stage [estimated]"
+   },
+   {
+    "from_m": 127.0,
+    "to_m": 139.0,
+    "ew_m": 12.3,
+    "ns_m": 12.3,
+    "offset_east_m": -1.23,
+    "offset_south_m": -0.85,
+    "shape": "octagon",
+    "note": "third stage [estimated]"
+   },
+   {
+    "from_m": 139.0,
+    "to_m": 145.8,
+    "ew_m": 11.0,
+    "ns_m": 11.0,
+    "offset_east_m": -1.23,
+    "offset_south_m": -0.85,
+    "shape": "octagon",
+    "note": "fourth stage, tall traceried windows: the lowest of the four storeys taken down in 2000 and rebuilt in 2002 [estimated]"
+   },
+   {
+    "from_m": 145.8,
+    "to_m": 153.0,
+    "ew_m": 8.8,
+    "ns_m": 8.8,
+    "offset_east_m": -1.23,
+    "offset_south_m": -0.85,
+    "shape": "octagon",
+    "note": "the open belvedere [estimated]"
+   },
+   {
+    "from_m": 153.0,
     "to_m": 158.8,
     "ew_m": 2.9,
     "ns_m": 2.9,
-    "offset_east_m": 0,
-    "offset_south_m": -7,
+    "offset_east_m": -1.23,
+    "offset_south_m": -0.85,
     "shape": "spire",
-    "note": "top of cupola, 9.5 ft across (sourced)"
+    "note": "the steep roof and the lantern, 9.5 ft across; 521 ft (cited)"
    }
   ],
   "colours": {
    "walls": [
-    0.82,
-    0.78,
-    0.66
+    0.8,
+    0.77,
+    0.69
    ],
    "crown": [
-    0.82,
-    0.78,
-    0.66
+    0.8,
+    0.77,
+    0.69
    ],
-   "note": "Cream semi-glazed Gothic terra cotta (sourced)."
+   "note": "'The exterior will be of semi-glazed terra cotta' (Tribune, 18 July 1926); cream (Northwestern Terra Cotta, the references); the flanks plain and light (the photographs of 1928 and 1950) [their material and all shades estimated]."
   },
-  "lit_at_night": "Not documented.",
+  "lit_at_night": "Not documented for 1950. A night postcard of about 1930 paints the tower white with a light at its top; no source of about 1950 shows floodlighting or a beacon, so none is drawn: the offices' windows only.",
   "sources": [
    "https://en.wikipedia.org/wiki/Mather_Tower",
-   "https://en.wikipedia.org/wiki/List_of_tallest_buildings_in_Chicago",
-   "https://chicagology.com/skyscrapers/skyscrapers031/",
+   "https://chicagology.com/skyscrapers/skyscrapers031/ (Chicago Tribune 18 July 1926 and 11 February 1928; the Chicago Architectural Photographing Company's photograph of 1928; Kaufmann & Fabry's of 1929)",
+   "https://commons.wikimedia.org/wiki/Category:Mather_Tower (a photograph of 1950 from the north-east, '1950+A003020'; Michigan Avenue looking south, 20 June 1945; the postcard 'The Lincoln Tower, 75 East Wacker Drive', Curt Teich, Newberry Library NBY 417188)",
+   "https://data.isgs.illinois.edu/arcgis/rest/services/Elevation/IL_Cook_DSM_2018/ImageServer (Cook County lidar surface models of 2008, 2018 and 2022, Illinois State Geological Survey: the box's roof and plan, the octagon's widths and its middle)",
+   "https://data.isgs.illinois.edu/arcgis/rest/services/Imagery/IL_Cook_2018/ImageServer (the county's orthophotograph of 2018: the octagon's flats parallel to the walls)",
+   "https://www.openstreetmap.org/way/147399564 (the outline)",
    "https://www.skyscrapercenter.com/building/club-quarters-river-hotel/3421"
   ],
   "confidence": 4,
-  "height_ft_cited_m": 158.8
+  "height_ft_cited_m": 158.8,
+  "coord_basis": "the middle of OpenStreetMap's outline (way 147399564), which the lidar surveys' walls fit within half a metre; the lot's front runs 55.3 degrees north of east along Wacker Drive",
+  "notes": "Modelled in full (src/mather_furniture.cpp). Sourced or measured: the lot, the box's roof and rear steps (lidar), 24 and 18 storeys, 521 ft, the terra cotta, the front's five bays and the crown of pinnacles (the photographs of 1928 and 1950), the octagon's four steps, belvedere, roof and lantern (1928; unchanged on the photographs of 1945 and 1950). The top four storeys were taken down in 2000 and rebuilt in 2002, so today's top is a copy: the model's is the photograph's of 1928. Estimated: the octagon's widths and levels (give or take 1 m and 2 m). Assumed: the flanks' few windows beyond the column next the front, the rear wall, the roof's colour. In 1950 the tower stood clear: a parking lot between it and the London Guarantee Building (built over in 2016) and low buildings south-west (the Executive House of 1958 stands there now).",
+  "model": {
+   "kind": "mather",
+   "plan_m": [
+    20.4,
+    30.7
+   ],
+   "grid_deg": 55.3,
+   "note": "src/mather_furniture.cpp: the lidar surveys, the photographs of 1928, 1929, 1945 and 1950, the orthophotograph of 2018, OpenStreetMap's outline"
+  }
  },
  {
   "rank": 11,
