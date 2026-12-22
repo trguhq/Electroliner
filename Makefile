@@ -15,6 +15,7 @@ HEADERS  := $(wildcard src/*.h) tools/png.h
 NATIVE   := $(CORE) src/platform_native.cpp src/gfx_soft.cpp
 WASM     := $(CORE) src/platform_wasm.cpp src/main_wasm.cpp
 WASMOBJ  := $(patsubst %.cpp,build/wasm/%.o,$(WASM))
+NATIVEOBJ := $(patsubst %.cpp,build/native/%.o,$(NATIVE))
 
 all: web/electroliner.wasm web/version.txt web/about.md
 
@@ -47,13 +48,19 @@ web/electroliner.wasm: $(WASMOBJ)
 	python3 tools/check_wasm_imports.py
 	python3 tools/stamp_wasm_size.py
 
-build/test: tests/test_main.cpp $(NATIVE) $(HEADERS)
-	@mkdir -p build
-	$(CXX) $(CXXFLAGS) tests/test_main.cpp $(NATIVE) -lm -o $@
+# the native programs (the tests, the renderer) keep their objects as the web build does, so that a change to one source
+# compiles that one and not the generated data again (make -j4 compiles them side by side)
+build/native/%.o: %.cpp $(HEADERS)
+	@mkdir -p $(dir $@)
+	$(CXX) $(CXXFLAGS) -c $< -o $@
 
-build/shot: tools/shot.cpp $(NATIVE) $(HEADERS)
+build/test: tests/test_main.cpp $(NATIVEOBJ) $(HEADERS)
 	@mkdir -p build
-	$(CXX) $(CXXFLAGS) tools/shot.cpp $(NATIVE) -lm -o $@
+	$(CXX) $(CXXFLAGS) tests/test_main.cpp $(NATIVEOBJ) -lm -o $@
+
+build/shot: tools/shot.cpp $(NATIVEOBJ) $(HEADERS)
+	@mkdir -p build
+	$(CXX) $(CXXFLAGS) tools/shot.cpp $(NATIVEOBJ) -lm -o $@
 
 test: build/test
 	./build/test
