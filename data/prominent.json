@@ -11,7 +11,7 @@
   "demolished": null,
   "height_ft_cited": 340,
   "height_m": 79.0,
-  "top_m": 112.0,
+  "top_m": 107.4,
   "floors": 25,
   "storeys": 25,
   "plan": {
@@ -24,7 +24,7 @@
   "tiers": [
    {
     "from_m": 0,
-    "to_m": 79.0,
+    "to_m": 73.4,
     "ew_m": 173.7,
     "ns_m": 99.7,
     "offset_east_m": 23.86,
@@ -34,7 +34,7 @@
    },
    {
     "from_m": 0,
-    "to_m": 79.0,
+    "to_m": 73.4,
     "ew_m": 46.7,
     "ns_m": 12.5,
     "offset_east_m": -87.19,
@@ -44,7 +44,7 @@
    },
    {
     "from_m": 0,
-    "to_m": 79.0,
+    "to_m": 73.4,
     "ew_m": 30.4,
     "ns_m": 31.7,
     "offset_east_m": -78.6,
@@ -54,7 +54,7 @@
    },
    {
     "from_m": 0,
-    "to_m": 79.0,
+    "to_m": 73.4,
     "ew_m": 14.8,
     "ns_m": 30.0,
     "offset_east_m": -70.19,
@@ -63,64 +63,64 @@
     "note": "behind the Orleans front, farther south"
    },
    {
-    "from_m": 79.0,
-    "to_m": 92.6,
+    "from_m": 73.4,
+    "to_m": 80.6,
     "ew_m": 14.0,
     "ns_m": 14.0,
     "offset_east_m": 104.55,
     "offset_south_m": 41.21,
     "shape": "box",
-    "note": "the south-east pavilion over the roof, its hipped roof [estimated]"
+    "note": "the south-east pavilion over the roof, its hipped roof [one storey over the roof and a hipped roof, 7 m in all: the State Geological Survey's lidar surface model of 2022]"
    },
    {
-    "from_m": 79.0,
-    "to_m": 89.6,
+    "from_m": 73.4,
+    "to_m": 80.6,
     "ew_m": 13.8,
     "ns_m": 13.8,
     "offset_east_m": 102.93,
     "offset_south_m": -44.37,
     "shape": "box",
-    "note": "the north-east pavilion (lower than the southern ones, sourced) [estimated]"
+    "note": "the north-east pavilion (lower than the southern ones, sourced) [one storey over the roof and a hipped roof, 7 m in all: the State Geological Survey's lidar surface model of 2022]"
    },
    {
-    "from_m": 79.0,
-    "to_m": 89.6,
+    "from_m": 73.4,
+    "to_m": 80.6,
     "ew_m": 14.1,
     "ns_m": 13.9,
     "offset_east_m": -103.48,
     "offset_south_m": -40.18,
     "shape": "box",
-    "note": "the north-west pavilion [estimated]"
+    "note": "the north-west pavilion [one storey over the roof and a hipped roof, 7 m in all: the State Geological Survey's lidar surface model of 2022]"
    },
    {
-    "from_m": 79.0,
-    "to_m": 92.6,
+    "from_m": 73.4,
+    "to_m": 80.6,
     "ew_m": 13.1,
     "ns_m": 13.5,
     "offset_east_m": -61.08,
     "offset_south_m": 44.01,
     "shape": "box",
-    "note": "the south-west pavilion [estimated]"
+    "note": "the south-west pavilion [one storey over the roof and a hipped roof, 7 m in all: the State Geological Survey's lidar surface model of 2022]"
    },
    {
-    "from_m": 79.0,
-    "to_m": 92.6,
+    "from_m": 73.4,
+    "to_m": 80.6,
     "ew_m": 16.7,
     "ns_m": 17.2,
     "offset_east_m": -76.97,
     "offset_south_m": 14.95,
     "shape": "box",
-    "note": "the pavilion on the Orleans front's bend [assumed, from the 1941 postcards]"
+    "note": "the pavilion on the Orleans front's bend [one storey over the roof and a hipped roof, 7 m in all: the State Geological Survey's lidar surface model of 2022]"
    },
    {
-    "from_m": 79.0,
-    "to_m": 112.0,
+    "from_m": 73.4,
+    "to_m": 107.4,
     "ew_m": 22.1,
-    "ns_m": 22.1,
+    "ns_m": 43.45,
     "offset_east_m": 20.44,
-    "offset_south_m": 39.0,
+    "offset_south_m": 28.3,
     "shape": "box",
-    "note": "the tower over the roof: its roof 340 ft (sourced), the hipped roof to 112 m [estimated]"
+    "note": "the tower over the roof, 22.1 m wide on the river front and 43.45 m deep [the State Geological Survey's lidar surface model of 2022: its roof's parapet 98.5 m over the upper street, the pyramid's apex 107.4 m; the 340 ft commonly cited is taken from the lower level]"
    }
   ],
   "colours": {
@@ -158,7 +158,8 @@
    ],
    "grid_deg": 1.15,
    "note": "src/mart.cpp: Wikipedia (Merchandise Mart; Merchandise Mart station), the Curt Teich postcards of 1941 by day and by night (Newberry Library, archive.org nby_1BH2117, nby_1BH2118), OpenStreetMap's outline (way 28293211)"
-  }
+  },
+  "review": "Reviewed December 2026: heights from the State Geological Survey's lidar surface model of 2022 over the upper street (184.9 m): the main roof 73.4 m (the model had 79.0), the corner pavilions 7 m over it (were 10.6 to 13.6), the tower's roof 97.6 m and its apex 107.4 m (were 103.6 and 112.0), and the tower twice as deep as wide (it was drawn square)."
  },
  {
   "rank": 2,
@@ -171,8 +172,8 @@
   "year": 1914,
   "demolished": null,
   "height_ft_cited": null,
-  "height_m": 30.0,
-  "top_m": 50.0,
+  "height_m": 32,
+  "top_m": 56.4,
   "floors": 7,
   "storeys": 7,
   "plan": {
@@ -185,33 +186,33 @@
   "tiers": [
    {
     "from_m": 0,
-    "to_m": 30,
+    "to_m": 32,
     "ew_m": 93,
     "ns_m": 45,
     "offset_east_m": 0,
     "offset_south_m": 0,
     "shape": "box",
-    "note": "seven storeys above dock level [estimated height]"
+    "note": "seven storeys above dock level [roof 30.4 to 35.5 m over the street: the State Geological Survey's lidar surface model of 2022]"
    },
    {
-    "from_m": 30,
-    "to_m": 44,
+    "from_m": 32,
+    "to_m": 53.5,
     "ew_m": 12,
     "ns_m": 12,
     "offset_east_m": -3,
     "offset_south_m": 16,
     "shape": "box",
-    "note": "clock tower on the river (south) front, three storeys above the roof (sourced), slightly west of centre after 1926-30"
+    "note": "clock tower on the river (south) front, west of the middle since the west bay was cut off for LaSalle Street in 1926 [its roof 54.4 m: lidar]"
    },
    {
-    "from_m": 44,
-    "to_m": 50,
+    "from_m": 53.5,
+    "to_m": 56.4,
     "ew_m": 13,
     "ns_m": 13,
     "offset_east_m": -3,
     "offset_south_m": 16,
     "shape": "pyramid",
-    "note": "low hipped tower roof [estimated]"
+    "note": "low tower roof [form estimated; top 56.4 m by the lidar]"
    }
   ],
   "colours": {
@@ -238,7 +239,8 @@
   ],
   "confidence": 4,
   "height_ft_cited_m": null,
-  "notes": ""
+  "notes": "",
+  "review": "Reviewed December 2026: the clock tower is 10 m taller than the record had it (its roof 54.4 m over the street by the State Geological Survey's lidar surface model of 2022, not 44 m)."
  },
  {
   "rank": 3,
@@ -265,53 +267,83 @@
   "tiers": [
    {
     "from_m": 0,
-    "to_m": 14,
-    "ew_m": 60,
-    "ns_m": 24,
-    "offset_east_m": 6,
-    "offset_south_m": 0,
+    "to_m": 13,
+    "ew_m": 67,
+    "ns_m": 31,
+    "offset_east_m": -3.5,
+    "offset_south_m": -0.5,
     "shape": "box",
-    "note": "nave and aisles to the eaves [estimated eaves height]"
+    "note": "the aisles to their eaves, the whole body 67 m long from the State Street front [the State Geological Survey's lidar surface model of 2022]"
    },
    {
-    "from_m": 14,
-    "to_m": 21.3,
-    "ew_m": 60,
+    "from_m": 13,
+    "to_m": 20.5,
+    "ew_m": 67,
     "ns_m": 14,
-    "offset_east_m": 6,
+    "offset_east_m": -3.5,
     "offset_south_m": 0,
-    "shape": "pyramid",
-    "note": "gable roof, ridge 70 ft (sourced); modelled as a hipped solid"
+    "shape": "box",
+    "note": "the nave over the aisles [clerestory height estimated]"
+   },
+   {
+    "from_m": 20.5,
+    "to_m": 26.5,
+    "ew_m": 67,
+    "ns_m": 14,
+    "offset_east_m": -3.5,
+    "offset_south_m": 0,
+    "shape": "gable",
+    "note": "the nave's roof, its ridge 26.5 m over the street [lidar; the '70 ft high' cited is the vault inside]"
    },
    {
     "from_m": 0,
-    "to_m": 16,
-    "ew_m": 12,
+    "to_m": 20.5,
+    "ew_m": 13,
     "ns_m": 38,
-    "offset_east_m": 10,
-    "offset_south_m": 0,
+    "offset_east_m": 2,
+    "offset_south_m": -2,
     "shape": "box",
-    "note": "transept, 126 ft wide (sourced)"
+    "note": "the transept, 126 ft across (sourced) [place: lidar]"
+   },
+   {
+    "from_m": 20.5,
+    "to_m": 26.5,
+    "ew_m": 13,
+    "ns_m": 38,
+    "offset_east_m": 2,
+    "offset_south_m": -2,
+    "shape": "gable",
+    "note": "the transept's roof"
    },
    {
     "from_m": 0,
-    "to_m": 38,
-    "ew_m": 8,
-    "ns_m": 8,
-    "offset_east_m": -32,
-    "offset_south_m": -17,
+    "to_m": 20,
+    "ew_m": 12,
+    "ns_m": 12,
+    "offset_east_m": 30,
+    "offset_south_m": 0,
     "shape": "box",
-    "note": "bell tower at the SW corner of the west front [position inferred]"
+    "note": "the chancel at the east end [lidar]"
    },
    {
-    "from_m": 38,
+    "from_m": 0,
+    "to_m": 40,
+    "ew_m": 7,
+    "ns_m": 7,
+    "offset_east_m": -33.5,
+    "offset_south_m": 10.5,
+    "shape": "box",
+    "note": "the bell tower at the south-west corner, on State Street [lidar and the orthophotograph: the record had it at the north-west]"
+   },
+   {
+    "from_m": 40,
     "to_m": 64,
-    "ew_m": 8,
-    "ns_m": 8,
-    "offset_east_m": -32,
-    "offset_south_m": -17,
+    "ew_m": 7,
+    "ns_m": 7,
+    "offset_east_m": -33.5,
+    "offset_south_m": 10.5,
     "shape": "spire",
-    "note": "octagonal spire to 210 ft (sourced)"
+    "note": "the octagonal spire to 210 ft (sourced; 63.2 m by the lidar)"
    }
   ],
   "colours": {
@@ -337,7 +369,8 @@
   ],
   "confidence": 4,
   "height_ft_cited_m": 64.0,
-  "notes": ""
+  "notes": "",
+  "review": "Reviewed December 2026: the tower was on the wrong side of the front (north-west) and stood clear of the nave's west end; the State Geological Survey's lidar surface model of 2022 and the orthophotograph put it at the south-west corner, as every photograph of the State Street front shows. The body is redrawn from the survey: 67 m long, ridge 26.5 m (the record had 21.3), gabled nave and transept."
  },
  {
   "rank": 4,
@@ -434,8 +467,8 @@
   "name": "Montgomery Ward & Co. Administration Building (tower with 'The Spirit of Progress')",
   "name_today": "One River Place (condominiums)",
   "address": "619 W. Chicago Ave / 758 N. Larrabee St (south side of Chicago Ave at the river)",
-  "lat": 41.8957,
-  "lon": -87.6437,
+  "lat": 41.895923,
+  "lon": -87.643495,
   "coord_basis": "estimated from the address and the NR statement that it stands about 40 ft south of the Mail Order House; no OSM footprint in the local extract [estimated]",
   "year": 1929,
   "demolished": null,
@@ -446,7 +479,7 @@
   "storeys": 8,
   "plan": {
    "ew_m": 50,
-   "ns_m": 93,
+   "ns_m": 102.5,
    "shape": "rectangle, long axis north-south, tower at the north-east corner",
    "note": "400,000 sq ft over eight floors (sourced) gives about 4,600 m2 a floor; 50 x 93 m [estimated]. Tower rises four storeys above the eighth floor at the NE corner, pyramid roof, 22.5 ft statue (all sourced); metric heights [estimated]."
   },
@@ -454,41 +487,41 @@
   "tiers": [
    {
     "from_m": 0,
-    "to_m": 36,
+    "to_m": 37,
     "ew_m": 50,
-    "ns_m": 93,
+    "ns_m": 102.5,
     "offset_east_m": 0,
     "offset_south_m": 0,
     "shape": "box",
-    "note": "eight-storey block [estimated]"
+    "note": "the eight-storey block, 50 x 102.5 m [the State Geological Survey's lidar surface model of 2022; the taller building against its south end is later and left out, ASSUMED]"
    },
    {
-    "from_m": 36,
-    "to_m": 54,
-    "ew_m": 11,
-    "ns_m": 11,
-    "offset_east_m": 19,
-    "offset_south_m": -40,
+    "from_m": 37,
+    "to_m": 54.5,
+    "ew_m": 10,
+    "ns_m": 10,
+    "offset_east_m": 20,
+    "offset_south_m": -46.25,
     "shape": "box",
-    "note": "tower, four storeys above the roof at the NE corner (sourced)"
+    "note": "the tower, four storeys above the roof at the north-east corner (sourced) [place and size: lidar]"
    },
    {
-    "from_m": 54,
+    "from_m": 54.5,
     "to_m": 62,
-    "ew_m": 11,
-    "ns_m": 11,
-    "offset_east_m": 19,
-    "offset_south_m": -40,
+    "ew_m": 10,
+    "ns_m": 10,
+    "offset_east_m": 20,
+    "offset_south_m": -46.25,
     "shape": "pyramid",
-    "note": "pyramid roof (sourced), height [estimated]"
+    "note": "the pyramid roof (sourced), its apex 61.6 m by the lidar"
    },
    {
     "from_m": 62,
     "to_m": 69,
     "ew_m": 1.5,
     "ns_m": 1.5,
-    "offset_east_m": 19,
-    "offset_south_m": -40,
+    "offset_east_m": 20,
+    "offset_south_m": -46.25,
     "shape": "spire",
     "note": "The Spirit of Progress, 22.5 ft with its globe (sourced)"
    }
@@ -516,7 +549,8 @@
   ],
   "confidence": 3,
   "height_ft_cited_m": null,
-  "notes": ""
+  "notes": "",
+  "review": "Reviewed December 2026: the record was centred on today's outline, which takes in a later and taller building to the south: by the State Geological Survey's lidar surface model of 2022 the eight-storey block of 1929 is the northern 102.5 m, so the record moves 25 m north and 17 m east and the tower with it."
  },
  {
   "rank": 6,
@@ -529,8 +563,8 @@
   "year": 1938,
   "demolished": null,
   "height_ft_cited": null,
-  "height_m": 48.0,
-  "top_m": 52.0,
+  "height_m": 46.7,
+  "top_m": 50.8,
   "floors": 12,
   "storeys": 12,
   "plan": {
@@ -543,23 +577,33 @@
   "tiers": [
    {
     "from_m": 0,
-    "to_m": 48,
+    "to_m": 35.5,
     "ew_m": 18,
     "ns_m": 46,
     "offset_east_m": 0,
     "offset_south_m": 0,
     "shape": "box",
-    "note": "12 storeys [estimated height]"
+    "note": "the whole slab to the south part's roof [the State Geological Survey's lidar surface model of 2022]"
    },
    {
-    "from_m": 48,
-    "to_m": 52,
-    "ew_m": 10,
-    "ns_m": 14,
+    "from_m": 35.5,
+    "to_m": 46.7,
+    "ew_m": 17.5,
+    "ns_m": 25,
     "offset_east_m": 0,
-    "offset_south_m": 0,
+    "offset_south_m": -11.5,
     "shape": "box",
-    "note": "raised central bay/penthouse [estimated]"
+    "note": "the north part, 12 storeys [lidar: 46.7 m]"
+   },
+   {
+    "from_m": 46.7,
+    "to_m": 50.8,
+    "ew_m": 10,
+    "ns_m": 10,
+    "offset_east_m": 0,
+    "offset_south_m": -11.5,
+    "shape": "box",
+    "note": "the penthouse [lidar: top 50.8 m]"
    }
   ],
   "colours": {
@@ -585,7 +629,8 @@
   ],
   "confidence": 3,
   "height_ft_cited_m": null,
-  "notes": ""
+  "notes": "",
+  "review": "Reviewed December 2026: by the State Geological Survey's lidar surface model of 2022 only the northern 25 m of the slab is of twelve storeys (46.7 m); the southern 21 m stands at 35.5 m. ASSUMED as built in 1939."
  },
  {
   "rank": 8,
@@ -920,6 +965,13 @@
   "top_m": 38.1,
   "floors": 1,
   "storeys": 1,
+  "grounds": {
+   "ew_m": 46,
+   "ns_m": 78,
+   "offset_east_m": 2.0,
+   "offset_south_m": 5.0,
+   "note": "the church's own lot at the corner: from the walk on Webster Avenue before its front, where its steps come down, to 10 m behind the apse, and from the walk on Sheffield Avenue to 4 m west of the west sacristy. The towers lean across this ground on the 1938 air photograph, which the photograph survey took for roofs and filled with stand-in buildings; nothing but the church stood on it"
+  },
   "plan": {
    "ew_m": 38,
    "ns_m": 54,

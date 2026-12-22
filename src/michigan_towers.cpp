@@ -259,11 +259,14 @@ const double TU = 20.72, TV = 15.64, TQ = 15.24;
 const double TX0 = -TU + 0.4, TX1 = TX0 + 2 * TQ, TRE = TU - 0.4;      // the tower's west and east faces, the rear part's east face
 const double TCU = (TX0 + TX1) / 2;                                    // the square tower's axis
 // Storeys [estimated]: the ground storey 7.0 m (the lobby is about 30 ft high), the 2nd and 3rd 3.8 m: the first setback at
-// 14.6 m; office storeys of 4.0 m: the rear part's roof (the 21st floor's) at 86.6 m, the shaft's (the 24th's) at 98.6 m; the
+// 14.6 m; office storeys of 3.92 m: the rear part's roof at 81.3 m, the shaft's (the 24th floor's) at 97.0 m (the lidar survey
+// of 2022, Illinois State Geological Survey, over Michigan Avenue at 186.8 m: 80.8 to 81.6 and 96.8 to 97.2 m; so the rear part
+// ends four storeys under the promenade, a storey lower than the landmark summary's "twenty-first floor"; the model had 86.6
+// and 98.6 m); the
 // screen round the 25th floor's promenade to 108.0 m; the octagon's galleries at 125.5 and 133.5 m (its setbacks, at the 33rd
 // and 34th floors in the landmark summary); the crown's top 139.0 m, 456 ft above Michigan Avenue (Glimpses of Tribune Tower,
 // 1943); the flagstaff 110 ft over it (Tribune, 7 July 1925). The crown's parts scaled from the photograph of 1952.
-const double T_G = 7.0, T_4 = 14.6, T_FH = 4.0, T_21 = T_4 + 18 * T_FH, T_24 = T_4 + 21 * T_FH;
+const double T_G = 7.0, T_4 = 14.6, T_FH = 3.924, T_21 = T_4 + 17 * T_FH, T_24 = T_4 + 21 * T_FH;      // (T_21: the rear part's roof)
 const double T_SCR = 108.0, T_33 = 125.5, T_34 = 133.5, T_TOP = 139.0, T_FLAG = T_TOP + 33.5;
 const double OCT = 7.4, OCA = 4.1;          // the octagon: its half width across its flats, half its sides to the streets (the
                                             // diagonal sides narrower) [estimated from the photograph of 1952]
@@ -641,11 +644,11 @@ void tribune(MeshBuilder& mb) {
     const Wall se = wall_out(TX1, -TQ, TX1, TQ, 1, 0);          // the square tower's east face, over the rear part's roof
     const Wall sr = wall_out(TRE, -TQ, TRE, TQ, 1, 0);          // the rear part's east face
     t_face(mb, sw, T_4, 20, false, 0);       t_face(mb, sw, T_4 + 20 * T_FH, 1, true, 0);
-    t_face(mb, sn, T_4, 17, false, 1);       t_face(mb, sn, T_4 + 17 * T_FH, 1, false, 1);
-    t_face(mb, ss, T_4, 17, false, 1);       t_face(mb, ss, T_4 + 17 * T_FH, 1, false, 1);
-    t_face(mb, sn, T_21, 2, false, 0);       t_face(mb, sn, T_21 + 2 * T_FH, 1, true, 0);
-    t_face(mb, ss, T_21, 2, false, 0);       t_face(mb, ss, T_21 + 2 * T_FH, 1, true, 0);
-    t_face(mb, se, T_21, 2, false, 0);       t_face(mb, se, T_21 + 2 * T_FH, 1, true, 0);
+    t_face(mb, sn, T_4, 16, false, 1);       t_face(mb, sn, T_4 + 16 * T_FH, 1, false, 1);
+    t_face(mb, ss, T_4, 16, false, 1);       t_face(mb, ss, T_4 + 16 * T_FH, 1, false, 1);
+    t_face(mb, sn, T_21, 3, false, 0);       t_face(mb, sn, T_21 + 3 * T_FH, 1, true, 0);
+    t_face(mb, ss, T_21, 3, false, 0);       t_face(mb, ss, T_21 + 3 * T_FH, 1, true, 0);
+    t_face(mb, se, T_21, 3, false, 0);       t_face(mb, se, T_21 + 3 * T_FH, 1, true, 0);
     t_face(mb, sr, T_4, 18, false, 0);
     t_screens4(mb, sw, 0); t_screens4(mb, sn, 1); t_screens4(mb, ss, 1);
     // the rear part's top: its roof, a parapet with a cresting, tall pinnacles at its outer corners, a gable on its east face

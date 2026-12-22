@@ -12,6 +12,7 @@ struct SkyTier {
     u8 wall[3];
     u8 lit;                 // 1: floodlit or a beacon after dark
 };
+enum { TIER_HIP = 14, TIER_GABLE, TIER_MANSARD, TIER_GABLE_ACROSS };      // roofs over a long plan, drawn by the general tier code (src/skyline.cpp): hipped, gabled (the ridge along the longer side), a mansard, gabled with the ridge along the shorter side
 extern const SkyTier SKYLINE[];
 extern const int NSKYLINE;
 extern const unsigned short SKYLINE_SRC[];    // per building: what it rests on, the scene's SRC_* tags (scene.h)

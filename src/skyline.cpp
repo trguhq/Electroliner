@@ -97,12 +97,21 @@ Mesh skyline_build(V3 anchor, bool close, int building, double sink, V3 toTrack,
         Col wall = {t.wall[0], t.wall[1], t.wall[2], (u8)(t.lit ? 150 : 255)};
         V3 c = V3{t.x, anchor.y, t.z} - anchor;                         // every tier on the ground its building's anchor stands on
         double hx = t.ew / 2, hz = t.ns / 2;
-        int sides = t.shape == TIER_BOX || t.shape == TIER_PYRAMID || t.shape == TIER_SPIRE || t.shape == TIER_DEPOT || t.shape == TIER_TERMINAL ? 4 : t.shape == TIER_OCTAGON ? 8 : 12;
-        bool taper = t.shape == TIER_PYRAMID || t.shape == TIER_SPIRE, dome = t.shape == TIER_DOME;
-        auto ring = [&](int k, double y, double f) {
+        // A roof over a long plan: hipped (its ridge along the longer side, the hips at 45 degrees in plan), gabled (the ridge
+        // the plan's whole length, upright gable ends; or across the plan, along its shorter side, as a pediment over a
+        // portico's front has it) or a mansard (steep sides to a flat top)
+        const bool across = t.shape == TIER_GABLE_ACROSS;
+        const bool hip = t.shape == TIER_HIP, gable = t.shape == TIER_GABLE || across, mansard = t.shape == TIER_MANSARD, roofed = hip || gable || mansard;
+        int sides = t.shape == TIER_BOX || t.shape == TIER_PYRAMID || t.shape == TIER_SPIRE || t.shape == TIER_DEPOT || t.shape == TIER_TERMINAL || roofed ? 4 : t.shape == TIER_OCTAGON ? 8 : 12;
+        bool taper = t.shape == TIER_PYRAMID || t.shape == TIER_SPIRE || roofed, dome = t.shape == TIER_DOME;
+        double topx = 0.02, topz = 0.02;                                // the plan's share left at a tapering tier's head, east-west and north-south
+        if (hip || gable) { if ((t.ew >= t.ns) != across) topx = gable ? 1.0 : m_max(0.02, (t.ew - t.ns) / t.ew); else topz = gable ? 1.0 : m_max(0.02, (t.ns - t.ew) / t.ns); }
+        if (mansard) { const double in = m_min(0.42 * (t.y1 - t.y0), 0.28 * m_min(t.ew, t.ns)); topx = (t.ew - 2 * in) / t.ew; topz = (t.ns - 2 * in) / t.ns; }
+        auto ring2 = [&](int k, double y, double fx, double fz) {
             double a = 2 * PI * (k + 0.5) / sides, r = sides == 4 ? 1.41421356 : 1.0 / m_cos(PI / sides);
-            return c + V3{hx * f * r * m_cos(a), y, hz * f * r * m_sin(a)};
+            return c + V3{hx * fx * r * m_cos(a), y, hz * fz * r * m_sin(a)};
         };
+        auto ring = [&](int k, double y, double f) { return ring2(k, y, f, f); };
         // A building goes down into whatever ground it stands on: close to, 4 m at least, and as far as the ground falls
         // away under it (sink) near and far
         double foot = t.y0 < 0.5 && (close || sink > 0.5) ? -m_max(close ? 4.0 : 0.0, sink + 0.5) : t.y0;
@@ -112,7 +121,7 @@ Mesh skyline_build(V3 anchor, bool close, int building, double sink, V3 toTrack,
             double y0 = (l == 0 ? foot : t.y0) + (t.y1 - (l == 0 ? foot : t.y0)) * (dome ? m_sin(u0 * PI / 2) : u0), y1 = t.y0 + (t.y1 - t.y0) * (dome ? m_sin(u1 * PI / 2) : u1);
             double f0 = dome ? m_cos(u0 * PI / 2) : 1, f1 = dome ? m_cos(u1 * PI / 2) : taper ? 0.02 : 1;
             for (int k = 0; k < sides; k++) {
-                V3 a = ring(k, y0, f0), b = ring(k + 1, y0, f0), b1 = ring(k + 1, y1, f1), a1 = ring(k, y1, f1);
+                V3 a = ring(k, y0, f0), b = ring(k + 1, y0, f0), b1 = taper ? ring2(k + 1, y1, topx, topz) : ring(k + 1, y1, f1), a1 = taper ? ring2(k, y1, topx, topz) : ring(k, y1, f1);
                 V3 n = normalize(cross(b - a, a1 - a));
                 V3 mid = (a + b) * 0.5 - c; mid.y = 0;
                 if (dot(n, mid) < 0) { mb.quad(b, a, a1, b1, scale(wall, 0.86 + 0.14 * hash2(i, k))); n = n * -1.0; }
@@ -169,9 +178,9 @@ Mesh skyline_build(V3 anchor, bool close, int building, double sink, V3 toTrack,
                     }
             }
         }
-        if (!taper && !dome) {                                                    // the roof
+        if ((!taper && !dome) || mansard) {                                       // the roof (a mansard's flat top)
             u32 v = mb.vert(c + V3{0, t.y1, 0}, V3{0, 1, 0}, scale(wall, 0.7));
-            for (int k = 0; k <= sides; k++) mb.vert(ring(k, t.y1, 1), V3{0, 1, 0}, scale(wall, 0.7));
+            for (int k = 0; k <= sides; k++) mb.vert(mansard ? ring2(k, t.y1, topx, topz) : ring(k, t.y1, 1), V3{0, 1, 0}, scale(wall, 0.7));
             for (int k = 0; k < sides; k++) mb.tri(v, v + 2 + (u32)k, v + 1 + (u32)k);
         }
     }

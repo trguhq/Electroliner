@@ -1248,53 +1248,83 @@
    },
    {
     "from_m": 14.6,
-    "to_m": 80.8,
+    "to_m": 81.5,
     "ew_m": 15.3,
     "ns_m": 45.1,
     "offset_east_m": -13.45,
     "offset_south_m": 0,
     "shape": "box",
-    "note": "the west wing (on LaSalle Street) [estimated]"
+    "note": "the west wing (on LaSalle Street), 23 storeys [roof 81.5 m: the State Geological Survey's lidar surface model of 2022]"
    },
    {
     "from_m": 14.6,
-    "to_m": 80.8,
+    "to_m": 81.5,
     "ew_m": 15.3,
     "ns_m": 45.1,
     "offset_east_m": 13.45,
     "offset_south_m": 0,
     "shape": "box",
-    "note": "the east wing [estimated]"
+    "note": "the east wing"
    },
    {
     "from_m": 14.6,
-    "to_m": 80.8,
+    "to_m": 81.5,
     "ew_m": 11.6,
     "ns_m": 16.0,
     "offset_east_m": 0,
     "offset_south_m": -2.5,
     "shape": "box",
-    "note": "the central bar between the wells [estimated]"
+    "note": "the central bar between the wells"
    },
    {
-    "from_m": 80.8,
-    "to_m": 156.1,
-    "ew_m": 18.0,
+    "from_m": 81.5,
+    "to_m": 135.1,
+    "ew_m": 27.7,
     "ns_m": 16.0,
     "offset_east_m": 0,
     "offset_south_m": -2.5,
     "shape": "box",
-    "note": "the tower: 41 storeys and 512 ft in all (sourced)"
+    "note": "the tower, a slab 27.7 m wide across the H and 16 m deep, to its setback at 135.1 m [the State Geological Survey's lidar surface model of 2022]"
    },
    {
-    "from_m": 156.1,
-    "to_m": 161.4,
+    "from_m": 135.1,
+    "to_m": 142.9,
+    "ew_m": 27.7,
+    "ns_m": 7.4,
+    "offset_east_m": 0,
+    "offset_south_m": -2.5,
+    "shape": "box",
+    "note": "the top two storeys, set back from the north and south faces [lidar]"
+   },
+   {
+    "from_m": 142.9,
+    "to_m": 150.8,
+    "ew_m": 9.0,
+    "ns_m": 4.4,
+    "offset_east_m": 0,
+    "offset_south_m": -2.5,
+    "shape": "box",
+    "note": "the penthouse and the beacon stand [lidar]"
+   },
+   {
+    "from_m": 150.8,
+    "to_m": 156.1,
     "ew_m": 2.6,
     "ns_m": 2.6,
     "offset_east_m": 0,
     "offset_south_m": -2.5,
-    "shape": "box",
-    "note": "the beacon on its stand (sourced); a mast over it in 1950 (the photograph), not a tier"
+    "shape": "cylinder",
+    "note": "the beacon (sourced): 512 ft"
+   },
+   {
+    "from_m": 156.1,
+    "to_m": 165.5,
+    "ew_m": 0.5,
+    "ns_m": 0.5,
+    "offset_east_m": 0,
+    "offset_south_m": -2.5,
+    "shape": "spire",
+    "note": "the mast over it in 1950 (the photograph of 1950)"
    }
   ],
   "colours": {
@@ -1332,7 +1362,8 @@
    ],
    "grid_deg": 0.46,
    "note": "src/lasalle_towers.cpp: WBEZ (2026), Wikipedia, photographs of 1950 and 2016, OpenStreetMap's outline, the orthophotograph"
-  }
+  },
+  "review": "Reviewed December 2026: the tower was drawn 18 m wide and carried straight up to 156 m; the State Geological Survey's lidar surface model of 2022 and the photographs show a slab 27.7 m wide whose main roof is at 135 m, with two storeys set back over it and the penthouse and beacon above (the beacon's top keeps the cited 512 ft). The wings' roofs 81.5 m (were 80.8)."
  },
  {
   "rank": 12,
@@ -1633,8 +1664,8 @@
   "lon": -87.624897,
   "year": 1924,
   "height_ft_cited": 475,
-  "height_m": 110.1,
-  "top_m": 132.7,
+  "height_m": 113.5,
+  "top_m": 137.4,
   "floors": 32,
   "plan": {
    "ew_m": 52.8,
@@ -1645,7 +1676,7 @@
   "tiers": [
    {
     "from_m": 0,
-    "to_m": 80.5,
+    "to_m": 82.5,
     "ew_m": 52.8,
     "ns_m": 47.6,
     "offset_east_m": 0,
@@ -1654,8 +1685,8 @@
     "note": "the base: 21 storeys to the main cornice (264 ft) round the light court, the attic storey over it [estimated heights]; 47.6 m here, a little inside the outline's 48.3 m, so that the scene keeps the Karpen Building against its south wall (the outline's grid is turned 1.22 degrees)"
    },
    {
-    "from_m": 80.5,
-    "to_m": 99.2,
+    "from_m": 82.5,
+    "to_m": 102.3,
     "ew_m": 19.0,
     "ns_m": 23.2,
     "offset_east_m": 16.9,
@@ -1664,8 +1695,8 @@
     "note": "the tower over the middle of the Michigan Avenue front, its east face the front's: three storeys, the colonnade's two and the entablature [estimated plan and heights]"
    },
    {
-    "from_m": 99.2,
-    "to_m": 110.1,
+    "from_m": 102.3,
+    "to_m": 113.5,
     "ew_m": 14.6,
     "ns_m": 18.2,
     "offset_east_m": 16.9,
@@ -1674,8 +1705,8 @@
     "note": "the attic storey with the urns at its corners and the set-in attic of two storeys [estimated]"
    },
    {
-    "from_m": 110.1,
-    "to_m": 123.5,
+    "from_m": 113.5,
+    "to_m": 127.5,
     "ew_m": 12.6,
     "ns_m": 15.1,
     "offset_east_m": 16.9,
@@ -1684,8 +1715,8 @@
     "note": "the stepped pyramid of limestone, 40 ft (sourced), and its base; floodlit"
    },
    {
-    "from_m": 123.5,
-    "to_m": 132.7,
+    "from_m": 127.5,
+    "to_m": 137.4,
     "ew_m": 4.4,
     "ns_m": 4.4,
     "offset_east_m": 16.9,
@@ -1731,7 +1762,8 @@
    ],
    "grid_deg": 1.22,
    "note": "src/straus.cpp: the Commission's district report (2002), the Architectural Forum (September 1924), Stone (July 1925), photographs of 1924, 1928 and 2008-2016, the orthophotographs of 2016 and 2018, OpenStreetMap's outline"
-  }
+  },
+  "review": "Reviewed December 2026: levels from the State Geological Survey's lidar surface model of 2022 over the Michigan Avenue sidewalk: the main cornice 82.5 m, the wings' attic roofs 88.2, the set-in attic 113.5, the beehive's top 137.4 m (451 ft). The model had been built to the zoning's 264 ft cornice and stood 3.5 per cent lower throughout (132.7 m). The 475 ft often cited is not explained by the survey or by the photographs."
  },
  {
   "rank": 16,
@@ -1830,93 +1862,133 @@
   "name": "Sheraton Hotel (built as Medinah Athletic Club; Hotel Continental 1944-47)",
   "name_today": "InterContinental Chicago Magnificent Mile (south tower)",
   "address": "505 N. Michigan Ave (NE corner Michigan & Illinois)",
-  "lat": 41.89122,
-  "lon": -87.62379,
+  "lat": 41.891193,
+  "lon": -87.623509,
   "year": 1929,
   "height_ft_cited": 471,
   "height_m": 130.0,
   "top_m": 143.6,
   "floors": 42,
   "plan": {
-   "ew_m": 55.0,
-   "ns_m": 31.0,
+   "ew_m": 62.0,
+   "ns_m": 30.0,
    "shape": "rectangle, short side on Michigan Ave (the 1961 north tower did not exist)",
    "note": "Dimensions [estimated]. Setback at the 12th floor sourced. height_m is the base of the dome."
   },
   "tiers": [
    {
     "from_m": 0,
-    "to_m": 42,
-    "ew_m": 55,
-    "ns_m": 31,
+    "to_m": 47,
+    "ew_m": 62,
+    "ns_m": 30,
     "offset_east_m": 0,
     "offset_south_m": 0,
     "shape": "box",
-    "note": "lower block to the 12th-floor setback (sourced floor) [estimated]"
+    "note": "the lower block to the 12th-floor setback (sourced floor), the whole lot [plan and height: the State Geological Survey's lidar surface model of 2022]"
    },
    {
-    "from_m": 42,
-    "to_m": 86,
-    "ew_m": 50,
-    "ns_m": 27,
-    "offset_east_m": 0,
-    "offset_south_m": 0,
+    "from_m": 47,
+    "to_m": 81,
+    "ew_m": 35,
+    "ns_m": 18.5,
+    "offset_east_m": 13.5,
+    "offset_south_m": 0.25,
     "shape": "box",
-    "note": "middle block [estimated]"
+    "note": "the eastern body, floors 13 to 22 [lidar]"
    },
    {
-    "from_m": 86,
-    "to_m": 118,
-    "ew_m": 26,
-    "ns_m": 24,
-    "offset_east_m": -8,
-    "offset_south_m": 0,
+    "from_m": 81,
+    "to_m": 87,
+    "ew_m": 8,
+    "ns_m": 18.5,
+    "offset_east_m": 27.5,
+    "offset_south_m": 0.25,
     "shape": "box",
-    "note": "tower [estimated]"
+    "note": "the east end, a storey and a half higher [lidar]"
    },
    {
-    "from_m": 118,
-    "to_m": 130,
-    "ew_m": 18,
+    "from_m": 47,
+    "to_m": 75,
+    "ew_m": 27,
+    "ns_m": 26.5,
+    "offset_east_m": -17.5,
+    "offset_south_m": 0.75,
+    "shape": "box",
+    "note": "the tower's shoulders on Michigan Avenue [lidar]"
+   },
+   {
+    "from_m": 75,
+    "to_m": 122,
+    "ew_m": 22,
     "ns_m": 18,
-    "offset_east_m": -8,
-    "offset_south_m": 0,
+    "offset_east_m": -15.0,
+    "offset_south_m": 1.0,
     "shape": "box",
-    "note": "upper tower [estimated]"
+    "note": "the tower, over the west (Michigan Avenue) end [lidar]"
+   },
+   {
+    "from_m": 122,
+    "to_m": 130,
+    "ew_m": 16,
+    "ns_m": 14,
+    "offset_east_m": -15.0,
+    "offset_south_m": 1.0,
+    "shape": "box",
+    "note": "the tower's top stage [lidar]"
    },
    {
     "from_m": 130,
-    "to_m": 143.6,
-    "ew_m": 12,
-    "ns_m": 12,
-    "offset_east_m": -8,
-    "offset_south_m": 0,
-    "shape": "dome",
-    "note": "gold Moorish onion dome; 471 ft (sourced)"
+    "to_m": 134,
+    "ew_m": 10,
+    "ns_m": 10,
+    "offset_east_m": -15.0,
+    "offset_south_m": 1.0,
+    "shape": "octagon",
+    "note": "the dome's drum [lidar; estimated width]"
    },
    {
-    "from_m": 118,
-    "to_m": 138,
+    "from_m": 134,
+    "to_m": 143.6,
+    "ew_m": 9.5,
+    "ns_m": 9.5,
+    "offset_east_m": -15.0,
+    "offset_south_m": 1.0,
+    "shape": "dome",
+    "note": "the Moorish dome; 471 ft (sourced)"
+   },
+   {
+    "from_m": 122,
+    "to_m": 148,
     "ew_m": 3,
     "ns_m": 3,
-    "offset_east_m": 3,
-    "offset_south_m": 0,
+    "offset_east_m": -15.0,
+    "offset_south_m": -5.0,
     "shape": "cylinder",
-    "note": "minaret-like chimney beside the dome [estimated]"
+    "note": "the minaret (a chimney) beside the dome, on its north side [lidar and photographs]"
+   },
+   {
+    "from_m": 148,
+    "to_m": 153,
+    "ew_m": 3,
+    "ns_m": 3,
+    "offset_east_m": -15.0,
+    "offset_south_m": -5.0,
+    "shape": "spire",
+    "note": "the minaret's cap [estimated]"
    }
   ],
   "colours": {
    "walls": [
-    0.66,
+    0.68,
     0.64,
-    0.59
+    0.55
    ],
    "crown": [
-    0.8,
-    0.65,
-    0.2
+    0.66,
+    0.6,
+    0.4
    ],
-   "note": "Indiana limestone (sourced); gilded dome (sourced)."
+   "note": "Indiana limestone (sourced); gilded dome (sourced). Reviewed: a colour postcard of about 1950 shows the dome dull, not bright gold [ASSUMED weathered gilt]."
   },
   "lit_at_night": "Equipped with floodlights when built (sourced: Palmolive NR nomination). 1950 state not verified; rooftop hotel sign likely.",
   "sources": [
@@ -1924,7 +1996,8 @@
    "https://chicagology.com/skyscrapers/skyscrapers144/"
   ],
   "confidence": 2,
-  "height_ft_cited_m": 143.6
+  "height_ft_cited_m": 143.6,
+  "review": "Reviewed December 2026: the record stood about 20 m too far west and its tower was a guess; rebuilt from the State Geological Survey's lidar surface model of 2022 and the orthophotograph: the lot is 62 x 30 m, the tower rises over the Michigan Avenue end (22 x 18 m to 122 m), the eastern body stops at 81 m, and the minaret stands north of the dome. (The 1961 north tower beside it is left out.)"
  },
  {
   "rank": 18,
@@ -1947,17 +2020,17 @@
   "tiers": [
    {
     "from_m": 0,
-    "to_m": 88,
+    "to_m": 85,
     "ew_m": 24.4,
     "ns_m": 55.2,
     "offset_east_m": 0,
     "offset_south_m": 0,
     "shape": "box",
-    "note": "27-storey base (storeys sourced, height estimated)"
+    "note": "27-storey base (storeys sourced) [roof 85 m: the State Geological Survey's lidar surface model of 2022]"
    },
    {
-    "from_m": 88,
-    "to_m": 108,
+    "from_m": 85,
+    "to_m": 106,
     "ew_m": 18.3,
     "ns_m": 18.3,
     "offset_east_m": 0,
@@ -1966,8 +2039,8 @@
     "note": "tower floors 28-33, 60 ft wide (sourced)"
    },
    {
-    "from_m": 108,
-    "to_m": 121,
+    "from_m": 106,
+    "to_m": 119,
     "ew_m": 15,
     "ns_m": 15,
     "offset_east_m": 0,
@@ -1976,18 +2049,18 @@
     "note": "floors 34-37 [estimated]"
    },
    {
-    "from_m": 121,
-    "to_m": 135,
+    "from_m": 119,
+    "to_m": 131,
     "ew_m": 12,
     "ns_m": 12,
     "offset_east_m": 0,
     "offset_south_m": 16,
     "shape": "octagon",
-    "note": "floors 38-42, with 2-storey flying buttresses at its base (sourced) [estimated]"
+    "note": "floors 38-42, with 2-storey flying buttresses at its base (sourced) [top about 130 m: lidar]"
    },
    {
-    "from_m": 135,
-    "to_m": 138,
+    "from_m": 131,
+    "to_m": 135,
     "ew_m": 8,
     "ns_m": 8,
     "offset_east_m": 0,
@@ -1996,14 +2069,14 @@
     "note": "43rd floor, small square behind a tall parapet (sourced)"
    },
    {
-    "from_m": 138,
+    "from_m": 135,
     "to_m": 141.1,
     "ew_m": 6,
     "ns_m": 6,
     "offset_east_m": 0,
     "offset_south_m": 16,
-    "shape": "cylinder",
-    "note": "twelve-sided cap with a pointed tile roof"
+    "shape": "spire",
+    "note": "twelve-sided cap with a pointed tile roof; 463 ft (sourced; the lidar loses it above 134 m)"
    }
   ],
   "colours": {
@@ -2025,7 +2098,8 @@
    "https://archive.org/download/NationalRegisterNominationsForChicago/SteubenClubBldg.NrNom_djvu.txt"
   ],
   "confidence": 4,
-  "height_ft_cited_m": 141.1
+  "height_ft_cited_m": 141.1,
+  "review": "Reviewed December 2026: the base's roof is at 85 m by the State Geological Survey's lidar surface model of 2022 (the record had 88) and the tower's stages end about 4 m lower than estimated; the cap is drawn pointed, as the record describes it. The cited 463 ft is kept."
  },
  {
   "rank": 19,
@@ -2058,7 +2132,7 @@
    },
    {
     "from_m": 14.6,
-    "to_m": 86.6,
+    "to_m": 81.3,
     "ew_m": 40.64,
     "ns_m": 30.48,
     "offset_east_m": 0,
@@ -2067,8 +2141,8 @@
     "note": "floors 4-21 over the lot, set in a little at the first setback (sourced)"
    },
    {
-    "from_m": 86.6,
-    "to_m": 98.6,
+    "from_m": 81.3,
+    "to_m": 97.0,
     "ew_m": 30.48,
     "ns_m": 30.48,
     "offset_east_m": -5.08,
@@ -2077,7 +2151,7 @@
     "note": "floors 22-24: the tower square in plan (sourced)"
    },
    {
-    "from_m": 98.6,
+    "from_m": 97.0,
     "to_m": 108.0,
     "ew_m": 30.48,
     "ns_m": 30.48,
@@ -2087,7 +2161,7 @@
     "note": "the carved screen round the 25th floor's promenade [estimated height]"
    },
    {
-    "from_m": 98.6,
+    "from_m": 97.0,
     "to_m": 125.5,
     "ew_m": 14.8,
     "ns_m": 14.8,
@@ -2161,7 +2235,8 @@
    ],
    "grid_deg": 1.5,
    "note": "src/michigan_towers.cpp: the landmark staff summary (1986), Glimpses of Tribune Tower (1943), the Tribune of 1925, 1928 and 1938, photographs of 1932, 1950, 1952, 1956 and 2007, OpenStreetMap's outline"
-  }
+  },
+  "review": "Reviewed December 2026: the rear (east) part's roof is at 81.3 m and the 25th floor's promenade at 97.0 m by the State Geological Survey's lidar surface model of 2022 (the model had 86.6 and 98.6 m): the rear part ends four storeys under the promenade, not three. The crown's levels were not measured by it (the survey loses the top) and stay as the sources give them."
  },
  {
   "rank": 20,
