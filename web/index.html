@@ -14,6 +14,11 @@
   #hud b { font-size: 30px; font-weight: 600; }
   #hud .row { display: flex; justify-content: space-between; gap: 16px; }
   #hud .dim { color: #9aa3ab; }
+  /* while the High-vis HUD is up (it has the next stop, the signal and the limit) this readout is only the speed, in that
+     HUD's figures' size, and the power and brake bar; with it off, the whole readout as before */
+  #hud.slim { min-width: 170px; }
+  #hud.slim .row.dim, #hud.slim #state { display: none; }
+  #hud.slim b { font-size: 40px; line-height: 1.02; font-weight: 700; }
   #lever { height: 6px; background: #2b3035; border-radius: 3px; margin: 8px 0 6px; position: relative; }
   #lever i { position: absolute; top: 0; bottom: 0; border-radius: 3px; }
   #lever u { position: absolute; left: 50%; top: -3px; bottom: -3px; width: 1px; background: #9aa3ab; }
