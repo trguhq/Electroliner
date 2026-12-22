@@ -6247,5 +6247,12 @@ course, and the nearest a car on another track came to the player's train).
   cameras.
 - Regenerated: `src/gen/branches.cpp` (1,339 of 1,341 runs the same; the map's two scissors runs gone; three new runs
   of 11 points; the Evanston line's section table longer by their points) and `src/gen/cta_paths.cpp` (as above).
-  `src/gen/junctions.cpp` and `src/gen/passing.cpp` unchanged; the route and the scene were not rebuilt.
+  `src/gen/junctions.cpp` and `src/gen/passing.cpp` unchanged; the route and the scene were not rebuilt, and nothing
+  here needs the scene built again. Both tools run again at the end give the files as committed, byte for byte.
+- The quick checks, once, on the code as it stands: 242,301 checks, 0 failed (the same count as the base). The drives
+  through the Loop (`segment 8 10` on both lines, `segment 0 12`) and the web build were NOT run: all testing was put
+  off to the publish. What they have to pass that is new: a switch on our own northbound track in Lake Street
+  (s = 10,195 to 10,232.7, trailing, from the left); an Inner Loop platform across the Inner track from the player's
+  southbound train at each of five stations; and CTA trains turned onto another course. The route's own track, its
+  length and every station's place are as they were.
 Not driven by hand.
