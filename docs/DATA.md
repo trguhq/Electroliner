@@ -8545,3 +8545,104 @@ electroliner at a cinematic angle" with "clear alpha outside the train so it wil
   is as good; on a screen of two device pixels to the pixel the 32 px file is used as it is), no `favicon.ico` (every
   browser that reads the link lines takes the PNG), and no web-app manifest. The renderer's new option is for tools
   only: in the page `Sim::alone` stays 0 and nothing is drawn differently.
+
+## The ends of the 'L''s platforms: closed and railed, and an audit of every one (not yet published)
+
+**What was wrong.** The owner's note: "end cap of many station platforms on L like wellington not drawn". The
+model draws a high platform in five places, and they ended differently:
+
+| the platform | drawn by | its end, before |
+|---|---|---|
+| a side platform of the 'L' (the Loop's, the two-track stations to Chicago Avenue, the local stations of the four-track line where no two tracks stand far enough apart for an island: Sedgwick, Armitage, Diversey, Wellington; the Evanston line's Main, Dempster, Davis, Isabella) | `sidePlatform`, `src/sim.cpp` | **open**: a deck and two side faces, nothing across the end, so that one saw into the platform; no railing across |
+| an island platform of the 'L' | `islands`, `src/sim.cpp` | one plain face; no railing across |
+| the North Shore's side platform at Foster, Noyes and Central (Evanston line) | `nsl_platform`, `src/ev_stations.cpp` | **open**, as the side platforms |
+| a platform of another elevated line, or of the South Side 'L' south of Roosevelt Road | `build_old_platforms`, `src/world.cpp` | a bare deck on posts, its end closed by the deck's own thickness; railings along the sides only |
+| a timber platform beside the track north of Howard (the closed local stations, a wayside platform on a high bank) | `platform_fitted`, `src/sim.cpp` | closed and railed across already; not touched |
+
+Wellington is of the first kind (its four tracks stand 3.6 m apart, so it has a side platform outside each outer
+track, as it had), and so are all eighteen stations where the fault showed on the main line.
+
+**The audit** (`PLATENDS=1 ./build/shot <dir> zzzz`, and with `LINE=1`; `PLATENDS=2` lists only the faulty ends).
+Each builder notes the two ends of every platform it draws; `plat_ends_probe` (`src/world.cpp`) then looks in the
+mesh as built, not in the code that built it: at three places across the end, 0.10 m under the deck's top, for a
+face square to the platform within 0.35 m of the end (the deck's end); the same half way down what stands under
+the deck (the framing's end); and at 0.35 and 0.65 of the way across for a bar between 0.3 and 1.2 m over the deck
+(a railing across). It also measures the nearest track's centre line (the route's own tracks, the southbound Loop
+line, every side track as drawn) to the deck's end and to the railing. Run on the meshes before anything was
+changed, and after:
+
+| | ends | deck's end open | framing's end open | no railing across |
+|---|---|---|---|---|
+| main line, before | 170 (40 island, 72 side, 58 other lines') | 72 | 72 | 170 |
+| main line, after | 170 | 0 | 0 | 1 |
+| Evanston line, before | 202 (50 island, 88 side, 6 North Shore, 58 other lines') | 94 | 94 | 202 |
+| Evanston line, after | 202 | 0 | 0 | 1 |
+
+The Evanston line's 202 are every such end there is (it shares the track to Howard); the 33 timber ends beside the
+track north of Howard on the main line were closed and railed before and are still. The one end without a railing
+is the east end of Indiana Avenue's outer platform (the one beyond the pocket track, on the north side of the
+structure), where a track of the model runs through the platform (below).
+
+**What an end is now** (`plat_end`, `src/world.cpp`, called by all four builders):
+
+- the deck's end: an edge board 0.24 m deep under the last plank, lighter than what is under it;
+- the end of the framing: a face from the edge board down to where the platform's sides reach (0.5 m under the
+  rail on the 'L'; at the North Shore's side platforms 0.6 m under the deck by the track and 1.6 m at the back, as
+  their two sides are); the platforms of the other lines, which are a deck on pairs of posts, have instead a cap
+  across each pair of posts under the deck, so that the end pair with its cap closes the end;
+- a railing across: a top rail 1.0 m over the deck and a middle rail on square posts, in the dark green of the
+  platform's own railing. On a side platform it runs from 0.3 m in from the track's edge to the railing along the
+  back; on an island from 0.3 m in from each edge.
+
+From photographs on chicago-l.org: Sheridan's wooden platforms seen from the curve, 3 September 2001
+(`stations/images/Howard/sheridan07.jpg`): the platforms end square, the edge board over the last bent, which is
+boarded across as the sides are; Fullerton's northbound platform, 6 August 1957
+(`stations/images/Howard/fullerton004.jpg`) and 30 July 1969 (`fullerton009.jpg`): the deck on plate-girder
+stringers under its edges, and at the far end a board railing right across the platform; Wellington, 20 August
+1970 (`trains/gallery/images/4000/cta4264.jpg`), 4 October 1972 (`trains/gallery/images/6000/cta6301.jpg`) and 2
+September 2002 (`stations/images/Ravenswood/wellington06.jpg`): the original platform on a steel girder with pipe
+railings and grille panels along its back, and the later wooden extensions with a plain railing of boards. The
+station's page says the same: "tubular railings and posts with panels of decorative, ogee patterned metalwork";
+"the platform extensions had plain wooden railings". ESTIMATED: the edge board's depth, the rails' heights, the
+posts (0.10 m square). ASSUMED: that the railing was dark like the model's others (Fullerton's in 1957 was white
+boards); that it ran right across every end (some ends had a gate and steps down to the walk for trainmen: not
+drawn).
+
+**Where an end meets something.** No platform end of the 'L' in the model meets a station house, a stair or a
+bridge: the stand-in houses and their stairs stand behind the middle of a side platform, the islands' stair
+enclosures in their middle or (the Evanston line's modelled stations) well inside them, the steel stairs at Main,
+Dempster and Davis come up along the back, and Linden's house stands at its own place 70 m west of the model's
+track. So every end has the railing. On the other lines' platforms the stair to the street leaves the back 3 m
+from an end: the railing across the end stays, and the railing along the back, which ran on across the stair's
+head, is now open there (2 m, a post each side).
+
+**Clear of the tracks.** The railing keeps 1.7 m from the centre line of every track whose rails lie from 3.0 m
+under the platform's own to 2.3 m over them; where a track passes nearer it stops short, and there is none where
+less than 0.9 m would be left. After: the nearest any railing stands to a track is 1.75 m. The check found
+platforms that themselves stood in a track's way at their ends, which the railing would have made plainer:
+
+- two island platforms, put right in the drawing: an island is laid in the gap between two of the route's tracks
+  for up to 105 m either way, and at Berwyn a crossover (a side track) passed 1.04 m from the corner of its south
+  end, at Howard on the main line the lead across the north end of the west island passed through its tip (0.13
+  m). Each end is now drawn back 5 m at a time until every side track's centre line is 1.45 m clear of it: Berwyn's
+  south end 10 m, Howard's 15 m. No other island moved; the Evanston line's islands are where they were.
+- nine ends of the other lines' platforms, **left as they are**: 35th Street's west platform (both ends: the
+  southbound track's centre line 0.77 m from its south end and 1.37 m from its north end; the platform is straight
+  and the track curves, and it is within 1.5 m of the track for about 45 m in from each end); Indiana Avenue's
+  outer platform beyond the pocket track (a side track 0.54 m from its east end, and within 1.5 m of the platform
+  for 48 m in from there); the Metropolitan's
+  Franklin and Van Buren (two ends, 0.84 and 0.74 m) and Canal (the four ends of its two islands, about 0.5 m:
+  the tracks close in before the islands end). These are placed by `tools/old_l.py` (straight platforms of ASSUMED
+  length) and want their data made again, not a change to the drawing; a train on those tracks passes through the
+  platform's corner as before. Their end railings stop 1.75 m or more from the track.
+
+**Also put right in passing** (the other lines' platforms): the underside of the stair to the street and of the
+canopy lay in one plane with the top and showed through it as a speckle; each is now a little under it.
+
+**Triangles.** The stations' mesh: about 153,600 before, 156,310 after on the main line (about 116,300 and
+119,834 on the Evanston line); the other lines' platforms, every section's together: about 23,000 before, 26,372
+after (the audit prints both).
+
+**Left out:** the framing itself (joists, stringers, the bents and their bracing): the sides of the 'L''s
+platforms are still plain faces, and the end is a face of two tones; the original stations' pipe railings with
+grille panels; gates and steps at the ends; the names and lamps at the ends.

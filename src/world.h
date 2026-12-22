@@ -63,6 +63,35 @@ double world_ground(const RouteData& rd, double x, double z);
 // deck at the cars' floor on posts (the closed local stations), else a low one that lies on the ground.
 struct StationPlat { int station, side; double s0, s1, in, out, h; bool high; };
 int world_platforms(const StationPlat** list);              // those of the line in use (after world_init)
+// ---- The end of a high platform (not yet published) ----
+// The 'L''s wooden platforms ended square: the deck's last plank over an edge board, the end of the framing under it, and a
+// railing across from side to side (docs/DATA.md). plat_end draws that at one end of a platform, whoever builds the
+// platform (src/sim.cpp's island and side platforms, src/ev_stations.cpp's North Shore platforms, the old elevated lines'
+// here):
+//  - the edge board, 0.24 m deep under the deck's top, and under it the framing's end down to where the platform's sides
+//    reach (dropA at corner a, dropB at b, under the deck's top); faces false: the platform has its own (a bare deck);
+//  - the railing: a top rail 1.0 m over the deck and a middle rail, from inA in from corner a to inB in from corner b
+//    along the end, with a post at each (postA, postB false: a railing along that side has its own post at the corner).
+//    It keeps 1.7 m from the centre line of every track whose rails lie from 3.0 m under the platform's own to 2.3 m over
+//    them: where a track passes nearer, the railing stops short of it, and there is none where less than 0.9 m would be
+//    left. ownTracks false: the platform's builder answers for the tracks of the route itself (their edges 1.55 m off
+//    and the rail 0.3 m in from them), and only the southbound Loop line and the side tracks are looked for.
+// It also notes the end for the tools' audit (tools/shot.cpp PLATENDS) while PLAT_ENDS_ON is set: plat_ends_probe then
+// looks in the mesh just built for what closes each end noted since the last probe (found: 1 a face across the deck's
+// end, 2 a face across the framing under it, 4 a railing across it).
+enum { PE_ISLAND, PE_SIDE, PE_NSL, PE_OLD, PE_FITTED };      // (the last: a timber platform beside the track north of Howard, src/sim.cpp platform_fitted, which closes its own ends)
+struct PlatEndSpec { int kind, station; V3 a, b, out; double dropA, dropB; bool faces; double inA, inB; bool postA, postB, ownTracks; Col wood, railc; };
+void plat_end(MeshBuilder& mb, V3 anchor, const RouteData& rd, const PlatEndSpec& e);
+struct PlatEnd { int kind, station; V3 a, b; double foot; V3 out; bool rail; V3 ra, rb; int found; };      // ra, rb: the ends of the railing drawn across it (rail: one is drawn)
+extern bool PLAT_ENDS_ON;
+void plat_end_seen(int kind, int station, V3 a, V3 b, double foot, V3 out, V3 ra, V3 rb);      // an end that its own builder closes: only noted
+void plat_ends_probe(const MeshBuilder& mb, V3 anchor);
+int plat_ends(const PlatEnd** list);
+int plat_ends_triangles(int which);                          // the opaque triangles of the meshes probed: 0 the first (the stations' mesh), 1 the rest together (the old lines' platforms)
+void world_old_platform_ends(const World& w);               // notes and probes the ends of the old elevated lines' platforms (every section's)
+// the nearest track's centre line to a place, on the level: the route's own tracks, the southbound line round the Loop and
+// the side tracks as drawn, those whose rails lie from `below` under y to `above` over it (1e9: none within 15 m)
+double world_track_distance(const RouteData& rd, double x, double z, double y, double below, double above, int kinds = 7, int* which = nullptr, double* railY = nullptr);      // kinds: 1 the route's own tracks, 2 the southbound Loop line, 4 the side tracks; which: 0 ours, 1.. the route's others, 9 the southbound Loop line, 10 + a side track's point; railY: its rail there
 // the bench cut or filled for a low platform at s on that side: where its edge lies (m right of our track); false: none there
 bool world_bench(const RouteData& rd, double s, int side, double& edge);
 double world_platform_clear(int span, int end);             // how near the abutment `end` (0 near, 1 far) of the railway bridge `span` a platform comes

@@ -24,6 +24,7 @@ int main(int argc, char** argv) {
     ONLY = argc > 2 ? argv[2] : nullptr;
     const int W = getenv("SHOT_W") ? atoi(getenv("SHOT_W")) : 1280, H = getenv("SHOT_H") ? atoi(getenv("SHOT_H")) : 720;      // the picture's size (SHOT_W, SHOT_H: another)
     if (getenv("LINE")) sim_line(atoi(getenv("LINE")));      // the line to set up on (src/line.h): 1 the Evanston line
+    if (getenv("PLATENDS")) PLAT_ENDS_ON = true;             // (the platforms' ends are noted as the stations are built: the audit further on)
     sim_init();
     Sim& s = sim_get();
     const double HW = ROUTE_HOWARD;          // places north of Howard are given by their distance from it
@@ -667,6 +668,54 @@ int main(int argc, char** argv) {
             for (int a = -1; a <= 1; a++) for (int b = -1; b <= 1; b++) { V3 q = fh.p + fh.r * (9.0 + a * hx) + fh.t * (b * hz); double g = world_ground(rd, q.x, q.z) - fh.p.y; g0 = m_min(g0, g); g1 = m_max(g1, g); }
             printf("house,%s,%.2f,%.2f,%.2f\n", st.name, st.s / 1609.344, g0, g1);
         }
+        return 0;
+    }
+    if (getenv("PLATENDS")) {    /* every end of every high platform (the 'L''s island and side platforms, the North Shore's side platforms on the Evanston
+                                    line, the old elevated lines' platforms; and the timber platforms beside the track north of Howard, which close
+                                    their own ends), one line each, as the mesh has it (plat_ends_probe, src/world.cpp):
+                                    deck, framing: a face closes the deck's end, and what stands under it; railing: one runs across the end
+                                    (drawn: plat_end drew one; none is drawn where a track passes through the end); track_deck: the nearest
+                                    track's centre line to any point of the deck's end, track_rail: to the railing across it (tracks whose rails
+                                    lie from 4.5 m under the platform's own to 2.3 m over them); FAULT where an end is open, has no railing across
+                                    it, or its railing comes within 1.62 m of a track's centre line; "track" besides where the deck's own end
+                                    comes within 1.38 m of one (the platform itself stands in that track's way: the line after says how far in
+                                    from the end, measured straight on, which holds for a straight platform). PLATENDS=2: the faulty ones only */
+        const RouteData& rd = *s.world.route; const SceneData& sc = *s.world.scene; const bool faultsOnly = atoi(getenv("PLATENDS")) == 2;
+        world_old_platform_ends(s.world);
+        const PlatEnd* E = nullptr; const int n = plat_ends(&E); const char* kinds[5] = {"island", "side", "north shore side", "old line", "timber beside the track"};
+        int ends[5] = {0, 0, 0, 0, 0}, openDeck[5] = {0, 0, 0, 0, 0}, openFrame[5] = {0, 0, 0, 0, 0}, noRail[5] = {0, 0, 0, 0, 0}, foul[5] = {0, 0, 0, 0, 0};
+        printf("kind,station,mi,s,lat,end,width,deck,framing,railing,drawn,track_deck,track_rail,verdict\n");
+        for (int i = 0; i < n; i++) {
+            const PlatEnd& e = E[i]; const V3 c = (e.a + e.b) * 0.5; double ps, pl; route_locate(rd, c.x, c.z, ps, pl);
+            char name[96];
+            if (e.kind == PE_OLD) snprintf(name, sizeof name, "old line %d", e.station);
+            else {
+                int st = e.station; if (st < 0) { double best = 1e9; for (int k = 0; k < sc.nstations; k++) if (m_abs(sc.stations[k].s - ps) < best) { best = m_abs(sc.stations[k].s - ps); st = k; } }
+                snprintf(name, sizeof name, "%s", sc.stations[st].name); for (char* q = name; *q; q++) if (*q == ',') *q = ';';
+            }
+            const char* way = m_abs(e.out.z) > m_abs(e.out.x) ? (e.out.z < 0 ? "N" : "S") : (e.out.x > 0 ? "E" : "W");
+            const double rail = c.y - 1.15; double td = 1e9, tr = 1e9;
+            int tw = -1; double ty = 0;
+            for (int k = 0; k <= 8; k++) { const V3 q = e.a + (e.b - e.a) * (k / 8.0); int w1; double y1; const double d = world_track_distance(rd, q.x, q.z, rail, 4.5, 2.3, 7, &w1, &y1); if (d < td) { td = d; tw = w1; ty = y1; } }
+            const bool hasRail = (e.found & 4) != 0;
+            if (hasRail) for (int k = 0; k <= 8; k++) { const V3 q = e.ra + (e.rb - e.ra) * (k / 8.0); tr = m_min(tr, world_track_distance(rd, q.x, q.z, rail, 4.5, 2.3)); }
+            const bool od = !(e.found & 1), of = !(e.found & 2), nr = !hasRail, fl = td < 1.38 || (hasRail && tr < 1.62);
+            ends[e.kind]++; openDeck[e.kind] += od; openFrame[e.kind] += of; noRail[e.kind] += nr; foul[e.kind] += fl;
+            if (faultsOnly && !(od || of || nr || fl)) continue;
+            char t1[24], t2[24]; if (td < 1e8) snprintf(t1, sizeof t1, "%.2f", td); else snprintf(t1, sizeof t1, "-"); if (tr < 1e8) snprintf(t2, sizeof t2, "%.2f", tr); else snprintf(t2, sizeof t2, "-");
+            printf("%s,%s,%.2f,%.0f,%.1f,%s,%.2f,%s,%s,%s,%s,%s,%s,%s%s%s%s%s\n", kinds[e.kind], name, ps / 1609.344, ps, pl, way, length(e.b - e.a), od ? "OPEN" : "closed", of ? "OPEN" : "closed", hasRail ? "yes" : "none",
+                   e.rail ? "yes" : "no", t1, t2, od || of || nr || fl ? "FAULT" : "ok", od ? " deck" : "", of ? " framing" : "", nr ? " railing" : "", fl ? " track" : "");
+            if (fl && td < 1.38) {      /* how far in from the end the platform's width first stands 1.5 m clear of every track */
+                double in = 0; for (; in < 80; in += 1.0) { double m = 1e9; for (int k = 0; k <= 8; k++) { const V3 q = e.a + (e.b - e.a) * (k / 8.0) - e.out * in; m = m_min(m, world_track_distance(rd, q.x, q.z, rail, 4.5, 2.3)); } if (m >= 1.5) break; }
+                printf("#   clear of every track from %.0f m in from the end\n", in);
+            }
+            if (fl) { if (tw >= 10) printf("#   the nearest track: side track point %d (kind %d), its rail %.2f m %s the platform's own\n", tw - 10, BRANCH_RAILS[tw - 10].kind, m_abs(ty - rail), ty < rail ? "under" : "over"); else printf("#   the nearest track: %s\n", tw == 9 ? "the southbound Loop line" : tw == 0 ? "our own" : "another of the route's"); }
+        }
+        printf("# kind: ends, deck's end open, framing's end open, no railing across, a track within 1.38 m of the deck's end or 1.62 m of its railing\n");
+        int tot[5] = {0, 0, 0, 0, 0};
+        for (int k = 0; k < 5; k++) { printf("# %s: %d, %d, %d, %d, %d\n", kinds[k], ends[k], openDeck[k], openFrame[k], noRail[k], foul[k]); tot[0] += ends[k]; tot[1] += openDeck[k]; tot[2] += openFrame[k]; tot[3] += noRail[k]; tot[4] += foul[k]; }
+        printf("# all: %d, %d, %d, %d, %d\n", tot[0], tot[1], tot[2], tot[3], tot[4]);
+        printf("# triangles: the stations' mesh %d, the old lines' platforms (every section's together) %d\n", plat_ends_triangles(0), plat_ends_triangles(1));
         return 0;
     }
     if (getenv("GROUNDDBG")) {      /* the ground and the street's level under our track and the southbound one, along a stretch: "s0,s1" */
