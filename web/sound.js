@@ -16,7 +16,7 @@ window.ElSound = (() => {
   const RAIL = 11.89;            // m: a 39 ft rail, joint to joint
   const WHEELBASE = 2.0;         // m: between the two axles of a truck (ASSUMED)
   const GEAR = 21.7;             // Hz per m/s: the gears' mesh (36 in wheels, about 62 teeth on the gear)
-  let ctx = null, master, outBus, cabin, ownBus, ownPan, ownNear, ownFar, noiseBuf, on = true, own = null, lastT = 0, panning = 'HRTF';
+  let ctx = null, master, outBus, cabin, ownBus, ownPan, ownNear, ownFar, noiseBuf, oneBuf, on = true, own = null, lastT = 0, panning = 'HRTF', small = false;
   const ext = new Map();
   const HRTF_NEAR = 4, HRTF_KEEP = 6; let rankAt = 0;      // (how many outside sources are placed by HRTF: see the end of update)
   try { on = localStorage.getItem('el-sound') !== '0'; } catch (e) {}
@@ -109,12 +109,77 @@ window.ElSound = (() => {
     mod.connect(dev); dev.connect(car.frequency); car.connect(amp); amp.connect(dest);
     car.start(t); mod.start(t); car.stop(t + decay + 0.05); mod.stop(t + decay + 0.05); car.onended = () => amp.disconnect();
   }
-  // a wheel over a rail joint: a low knock and a tick of noise
-  function click(dest, gain, at, pitch = 1) {
-    if (gain < 0.002) return;
-    const t = Math.max(at, ctx.currentTime);
-    strike(dest, 82 * pitch, 2.4, 2.5, gain, 0.07, t); strike(dest, 410 * pitch, 3.1, 1.6, gain * 0.35, 0.035, t);       // the knock, and the ring of the rail end
-    // (Until 0.1.99 each knock had a tick of noise at 2 kHz with it; a dozen a second ran together into a hiss.)
+  // The blow of a wheel on a rail joint, in its layers (JOINT VOICE; until then `click`: two struck FM voices at 82 and
+  // 410 Hz, each over within a hundredth of a second, so that against the rumble only their tick was heard: "light and
+  // clicky"). A wheel carrying five tons drops across the gap between two 39 ft rails and strikes the end of the next:
+  // a push of a few thousandths of a second, and what is heard of it is what it sets ringing, each part at its own
+  // pitch and dying away at its own rate:
+  //  - tick, ring: steel on steel, the rail ends and the joint bars. Short and bright; the least of it.
+  //  - knock: the wheel and axle bouncing once on the rail, the ties and the ballast under them, about 150 Hz and dead
+  //    within a cycle or two.
+  //  - truck, frame: the blow goes up through the axle boxes into the truck's cast steel frame, which answers with a
+  //    thud, a few cycles about 85 Hz, and its next mode an octave above (which small loudspeakers can give).
+  //  - body: from the truck through the bolster into the car's underframe and floor: a boom about 48 Hz, softer, a
+  //    hundredth of a second later and twice as long. Felt more than heard; inside the car it leads.
+  //  - span, span2: on a steel span or the 'L' structure the blow rings the girders at the pitches of their drumming
+  //    (rumbleVoice), for longer than anything else.
+  //  - ground: for a train going by, the thud of its trucks as the ground brings it, in place of truck and body.
+  // Each part is a resonator (a bandpass filter: struck, it rings at its frequency and falls to a tenth in 0.73 Q
+  // cycles) and the blow a pulse into all of them: a steady 1 through a gain opened for 4 ms. The resonators stand
+  // ready, so a blow creates no nodes: it is three events on the exciter's gain (`click` made eight nodes a blow).
+  // At speed the blows come quicker and harder and the pulse is shorter (so a little sharper), and every part is
+  // damped more, so that each blow stays apart from the next: at 80 mph the truck's thud is under a tenth before the
+  // second axle strikes, 56 ms on, and the body's boom a hundredth before the next joint.
+  // Figures, and where from (docs/DATA.md, "The blow on a rail joint"): Hz, Q, and the peak of the part's answer to a
+  // pulse of unit height (worked out, to set levels by; negative where a part swings the other way first: all one
+  // way, the parts' first swings piled up into one sharp spike at the blow, which was its loudest instant and a click).
+  const JOINT = { tick: [1450, 5, 0.0378], ring: [430, 6, -0.1179], knock: [150, 2.4, 0.3103], truck: [85, 3.5, -0.1818], frame: [176, 6, 0.1787],
+                  body: [48, 4, -0.1088], span: [68, 8, -0.0827], span2: [136, 8, 0.1344], ground: [72, 3.5, -0.1587] };
+  const J_RISE = 0.001, J_FALL = 0.003, J_LEAD = 0.01;      // s: the pulse; and how far ahead a blow is set (a pulse set for "now" could be half over before it is played)
+  // full: the driven train's (every part); otherwise another train's (ring, knock and ground only)
+  function jointVoice(dest, full) {
+    const src = ctx.createBufferSource(), exc = ctx.createGain(), out = ctx.createBiquadFilter();
+    src.buffer = oneBuf; src.loop = true; exc.gain.value = 0; src.connect(exc); src.start();
+    out.type = 'lowpass'; out.frequency.value = 3600; out.Q.value = 0.5; out.connect(dest);      // (inside the car all of it comes through the floor: set at each blow)
+    let from = exc, busy = 0, cut = 3600;
+    const part = (name) => {
+      const k = JOINT[name], b = ctx.createBiquadFilter(), g = ctx.createGain();
+      b.type = 'bandpass'; b.frequency.value = k[0]; b.Q.value = k[1]; g.gain.value = 0; from.connect(b); b.connect(g); g.connect(out);
+      return { k, b, g, f: k[0], q: k[1], w: 0 };
+    };
+    const P = {};
+    for (const name of full ? ['tick', 'ring', 'knock', 'truck', 'frame', 'span', 'span2'] : ['ring', 'knock', 'ground']) P[name] = part(name);
+    if (full) { const late = ctx.createDelay(0.05); late.delayTime.value = 0.012; exc.connect(late); from = late; P.body = part('body'); }
+    // a part's pitch, damping and level (w: the peak it is to reach for a blow of strength 1) from time t; only what has changed is set
+    const set = (p, f, q, w, t) => {
+      if (Math.abs(f - p.f) > 0.003 * p.f) { p.f = f; p.b.frequency.setValueAtTime(f, t); }
+      if (Math.abs(q - p.q) > 0.01 * p.q) { p.q = q; p.b.Q.setValueAtTime(q, t); }
+      const gn = w * (q / p.k[1]) * (p.k[0] / f) / p.k[2];
+      if (Math.abs(gn - p.w) > 0.01 * Math.abs(gn)) { p.w = gn; p.g.gain.setValueAtTime(gn, t); }
+    };
+    return {
+      // at: when; g: the blow's strength; p: this joint's own pitch (about 1); v: m/s; steel: on a steel span, 0..1;
+      // dop: Doppler; far: metres off (another train's)
+      hit(at, g, p, v, inside, steel, dop, far) {
+        if (g < 0.004) return;
+        const t = Math.max(at, ctx.currentTime + J_LEAD, busy + 0.002), u = clamp(v / 36, 0, 1);
+        if (full) {
+          const lo = small ? 0.3 : 1, md = small ? 1.5 : 1;      // (a small loudspeaker: little spent on what it cannot give, more on the octave above)
+          const c = inside ? 900 : 3600; if (c !== cut) { cut = c; out.frequency.setValueAtTime(c, t); }
+          set(P.tick, 1450 * p, 5, inside ? 0.03 : 0.035, t); set(P.ring, 430 * p, 6, inside ? 0.04 : 0.09, t);
+          set(P.knock, (135 + 30 * u) * p, 2.4, (inside ? 0.135 : 0.20) * (small ? 1.2 : 1), t);
+          set(P.truck, 82 + 8 * u, 4.2 - 1.4 * u, (inside ? 0.21 : 0.20) * (small ? 0.75 : 1), t); set(P.frame, 2.07 * (82 + 8 * u), 7 - 2 * u, (inside ? 0.07 : 0.08) * md, t);
+          set(P.body, 46 + 6 * u, 4.8 - 2 * u, (inside ? 0.15 : 0.05) * lo, t);
+          set(P.span, 60 + 0.45 * v, 9 - 3 * u, (inside ? 0.08 : 0.09) * steel, t); set(P.span2, 120 + 0.9 * v, 9 - 3 * u, (inside ? 0.05 : 0.06) * steel, t);
+        } else {
+          set(P.ring, 430 * dop, 6, 0.14 / (1 + far / 60), t); set(P.knock, (135 + 30 * u) * dop, 2.4, 0.26 / (1 + far / 200), t);
+          set(P.ground, 72 * dop, 3.8 - u, 0.30 * (small ? 0.75 : 1), t);
+        }
+        const k = 1 - 0.2 * u;      // (the pulse shorter, and as much in it)
+        exc.gain.setValueAtTime(0, t); exc.gain.linearRampToValueAtTime(g / k, t + J_RISE * k); exc.gain.linearRampToValueAtTime(0, t + (J_RISE + J_FALL) * k);
+        busy = t + (J_RISE + J_FALL) * k;
+      },
+      kill() { src.stop(ctx.currentTime + 0.6); setTimeout(() => out.disconnect(), 800); } };
   }
   // A contactor under the floor: the switch's armature home against its stop, and the snap of its contacts. heavy: the
   // line switch, or several dropping out together.
@@ -209,6 +274,8 @@ window.ElSound = (() => {
     else { try { if (matchMedia('(pointer: coarse)').matches) panning = 'stereo'; } catch (e) {} }
     const len = ctx.sampleRate * 2; noiseBuf = ctx.createBuffer(1, len, ctx.sampleRate);
     const d = noiseBuf.getChannelData(0); for (let i = 0; i < len; i++) d[i] = Math.random() * 2 - 1;
+    oneBuf = ctx.createBuffer(1, 4096, ctx.sampleRate); oneBuf.getChannelData(0).fill(1);      // (the joints' exciter: jointVoice)
+    try { small = matchMedia('(pointer: coarse)').matches; } catch (e) {}      // a phone or tablet: taken to be heard through its own small loudspeaker (ASSUMED)
     const comp = ctx.createDynamicsCompressor(); comp.threshold.value = -14; comp.ratio.value = 6;
     master = ctx.createGain(); master.gain.value = 0; master.connect(comp); comp.connect(ctx.destination);
     cabin = ctx.createBiquadFilter(); cabin.type = 'lowpass'; cabin.frequency.value = 18000; cabin.connect(master);     // what is outside, heard through the car's body when the ear is inside
@@ -220,7 +287,7 @@ window.ElSound = (() => {
     own = { motor: motorVoice(ownBus), squeal: fm(ownBus), flange: fm(ownBus),
             rumble: rumbleVoice(ownBus), roll: noiseVoice(ownBus, 'lowpass', 200, 0.5), deck: noiseVoice((() => { const l = ctx.createBiquadFilter(); l.type = 'lowpass'; l.frequency.value = 900; l.Q.value = 0.6; l.connect(ownBus); return l; })(), 'bandpass', 110, 3), wind: noiseVoice(ownBus, 'highpass', 1800, 0.5),
             grind: noiseVoice(ownBus, 'bandpass', 620, 1.2), hiss: noiseVoice(ownBus, 'bandpass', 3400, 0.8),
-            horn: hornVoice(ownBus), run: 0, brake: 0, bellAt: 0, pumpAt: 0 };
+            horn: hornVoice(ownBus), joint: jointVoice(ownBus, true), run: 0, brake: 0, bellAt: 0, pumpAt: 0 };
     ElSound.ctx = ctx; ElSound.master = master; ElSound.panning = panning;
   }
 
@@ -266,9 +333,11 @@ window.ElSound = (() => {
       // (0.2.11: each joint is struck by the two axles of the truck in turn, the second one wheelbase behind the first:
       // "ka-thunk", the two drawing together as the train gathers speed, and no two joints quite alike. Still one beat
       // a joint. WHEELBASE ASSUMED 2 m (6 ft 6 in); the other trucks, a rail length away, strike in step and are not made.)
-      if (v > 0.6) { const g = 0.13 * clamp(v / 7, 0.35, 1) * (1 - 0.5 * clamp((v - 14) / 18, 0, 1));      // (softer again at full speed, where they come three a second)
+      // (JOINT VOICE: each knock is the whole blow, tick, knock, truck and body (jointVoice), and it is harder with speed
+      // where from 0.2.2 it was softened above 30 mph to keep the knocks apart: the parts' damping does that now.)
+      if (v > 0.6) { const g = clamp(v / 7, 0.4, 1) * (0.9 + 0.25 * clamp(v / 36, 0, 1));
         const p1 = 0.95 + 0.1 * Math.random(), g1 = g * (0.85 + 0.3 * Math.random());
-        click(ownBus, g1, now, p1); click(ownBus, g1 * (0.72 + 0.2 * Math.random()), now + WHEELBASE / v, p1 * 0.93); }
+        own.joint.hit(now, g1, p1, v, inside, steel, 1, 0); own.joint.hit(now + WHEELBASE / v, g1 * (0.72 + 0.2 * Math.random()), p1 * 0.93, v, inside, steel, 1, 0); }
     }
     // brakes: air let into or out of the cylinders, shoes grinding on the wheels, and the squeal of the last few yards
     const dbr = Math.abs(br - own.brake) / Math.max(dt, 0.004); own.brake = br;
@@ -291,7 +360,7 @@ window.ElSound = (() => {
       if (!e) {
         e = { k, pan: placer(0.9, panning === 'HRTF' ? 'equalpower' : panning), run: Math.random() * RAIL, at: 0, ph: Math.random() * 6, d };      // (HRTF given below to the nearest few)
         e.pan.connect(outBus);
-        if (k === 1) { e.roll = noiseVoice(e.pan, 'bandpass', 200, 0.6); e.motor = motorVoice(e.pan); e.rumble = rumbleVoice(e.pan); e.horn = hornVoice(e.pan); e.pv = a; e.acc = 0; }
+        if (k === 1) { e.roll = noiseVoice(e.pan, 'bandpass', 200, 0.6); e.motor = motorVoice(e.pan); e.rumble = rumbleVoice(e.pan); e.horn = hornVoice(e.pan); e.joint = jointVoice(e.pan, false); e.pv = a; e.acc = 0; }
         if (k === 3) { e.tone = fm(e.pan); }
         if (k === 4 && window.ElMusic) {          // placed by e.pan like the rest; its reverberation, shared by all the churches, is not placed
           const g = ctx.createGain(); g.gain.value = 1; g.connect(e.pan);
@@ -311,7 +380,8 @@ window.ElSound = (() => {
         e.motor.set(tv, epw, ekind, false, g * 1.4, dop, now, dt);
         e.rumble.set(g * 0.55 * clamp(tv / 2.5, 0, 1) * Math.pow(clamp(tv / 26, 0.02, 1.6), 0.42) * 1.95, 0, tv, 0.65);
         e.run += tv * dt;
-        if (e.run > RAIL / 2) { e.run %= RAIL / 2; if (tv > 0.6) { click(e.pan, g * 0.28, now, dop); click(e.pan, g * 0.24, now + 2 / tv, dop); } }
+        // (JOINT VOICE: its joints as the driven train's, by the parts that carry: the knock, and the thud of its trucks through the ground)
+        if (e.run > RAIL / 2) { e.run %= RAIL / 2; if (tv > 0.6) { const jg = g * clamp(tv / 7, 0.4, 1) * (0.9 + 0.25 * clamp(tv / 36, 0, 1)); e.joint.hit(now, jg, 1, tv, false, 0, dop, d); e.joint.hit(now + WHEELBASE / tv, jg * 0.86, 1, tv, false, 0, dop, d); } }
         e.horn.set((fl & 1) !== 0, (fl & 8) ? 2 : (fl & 4) ? 0 : 1, dop, g * 0.9);
         if ((fl & 2) && now >= e.at) { e.at = now + 0.46; strike(e.pan, 520 * dop, 1.41, 5, g * 0.6, 0.95, now); }
       } else if (k === 2) {           // a crossing's bell: a gong struck three times a second
@@ -325,7 +395,7 @@ window.ElSound = (() => {
       }
     }
     for (const [id, e] of ext) if (!live.has(id)) {
-      for (const key of ['roll', 'motor', 'rumble', 'horn', 'tone', 'church']) if (e[key]) e[key].kill();
+      for (const key of ['roll', 'motor', 'rumble', 'horn', 'joint', 'tone', 'church']) if (e[key]) e[key].kill();
       setTimeout(() => e.pan.disconnect(), e.k === 4 ? 6500 : 1400); ext.delete(id);      // (a church's reverberation dies away for some seconds)
     }
     // HRTF placing is costly (each such panner convolves, and twice over while the way to its source changes, as it does for
