@@ -5970,6 +5970,16 @@ static void build_section(World& w, int idx) {
         for (int b = sc.bldSec[idx]; b < sc.bldSec[idx + 1]; b++)
             if (!(w.hideUndated && sc.blds[b].year == 0) && !(sc.blds[b].src & w.hideSrc) && !ev_cleared(w, sc.blds[b], sc.bpts + sc.blds[b].first * 2)) building_emit(mb, rd, sc.blds[b], sc.bpts + sc.blds[b].first * 2, sec.anchor, w.showConfidence, w.season.snow, &lt);
     sec.mesh = mb.finish();
+    {   // the box that holds its lamplight, lying along the track here
+        const Frame fm = route_frame(rd, s0 + SECTION_LEN * 0.5); V3 t = {fm.t.x, 0, fm.t.z}; const double tl = length(t);
+        t = tl > 1e-6 ? t * (1 / tl) : V3{0, 0, -1}; const V3 r = {-t.z, 0, t.x};
+        V3 lo = {1e30, 1e30, 1e30}, hi = {-1e30, -1e30, -1e30};
+        for (int i = 0; i < lt.v.n; i++) {
+            const float* q = lt.v[i].p; const V3 p = {q[0], q[1], q[2]}, b = {dot(p, t), p.y, dot(p, r)};
+            lo = V3{m_min(lo.x, b.x), m_min(lo.y, b.y), m_min(lo.z, b.z)}; hi = V3{m_max(hi.x, b.x), m_max(hi.y, b.y), m_max(hi.z, b.z)};
+        }
+        sec.lightT = t; sec.lightLo = lo - V3{0.5, 0.5, 0.5}; sec.lightHi = hi + V3{0.5, 0.5, 0.5};
+    }
     sec.lights = lt.finish();
     sec.lodNear = nb.finish();
     sec.lodFar = fb.finish();
@@ -6086,6 +6096,12 @@ void world_init(World& w, const RouteData& rd, const SceneData& sc) {
     w.dir = 1;
 }
 
+double world_lamplight_from(const Section& s, V3 eye) {
+    if (!s.loaded || !s.lights.id) return 1e30;
+    const V3 d = eye - s.anchor, t = s.lightT, r = {-t.z, 0, t.x}, e = {dot(d, t), d.y, dot(d, r)};
+    const V3 o = {m_max(m_max(s.lightLo.x - e.x, e.x - s.lightHi.x), 0.0), m_max(m_max(s.lightLo.y - e.y, e.y - s.lightHi.y), 0.0), m_max(m_max(s.lightLo.z - e.z, e.z - s.lightHi.z), 0.0)};
+    return length(o);
+}
 bool world_loaded_at(const World& w, double s) {
     int i = (int)(s / SECTION_LEN);
     return i >= 0 && i < w.nsections && w.sections[i].loaded;

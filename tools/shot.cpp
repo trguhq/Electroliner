@@ -1,6 +1,7 @@
 // Render views of the running simulator to PNG files with the software backend.
 // usage: shot <outdir>
 #include <stdio.h>
+#include <time.h>
 #include "../src/sim.h"
 #include "../src/gfx_soft.h"
 #include "png.h"
@@ -1164,6 +1165,89 @@ int main(int argc, char** argv) {
             Mesh far = skyline_build(at, false, b), nearM = skyline_build(at, true, b), in, see = skyline_build(at, true, b, 0, V3{0, 0, 0}, &in);
             printf("%-4d far %6d  near %6d  see %6d (glass %5d)  inside %6d\n", b, (far.nOpaque + far.nBlend) / 3, (nearM.nOpaque + nearM.nBlend) / 3, (see.nOpaque + see.nBlend) / 3, see.nBlend / 3, (in.nOpaque + in.nBlend) / 3);
         }
+        return 0;
+    }
+    if (getenv("VIEWCOST")) {    /* what a frame costs at fixed places: VIEWCOST="name,s,lat,h[,hour];..." For each place two views, as the page has
+                                    them: `cab`, the Electroliner standing with its front at s, from the motorman's seat; `free`, the free camera
+                                    lat metres to the right of the track at s and h over the ground, looking level at the track 400 m further
+                                    on. The timetable's trains run. Each line: the draws made, the triangles and vertices handed to the
+                                    backend (nothing is culled before it: this is the graphics card's work), the triangles that reached the
+                                    picture, the sections and tiles loaded, the megabytes of mesh held, and the software renderer's time for
+                                    the frame (a guide only). VIEWCOST_PNG: the pictures too. VIEWCOST_PARTS: under each line, where the
+                                    triangles are (the loaded sections' own meshes, their lamplight, their lattice near and far), and how
+                                    long the sections about the place take to build afresh; and first what is drawn at every place alike. */
+        const char* q = getenv("VIEWCOST"); const bool parts = getenv("VIEWCOST_PARTS") != nullptr;
+        auto since = [](const timespec& t0) { timespec t1; clock_gettime(CLOCK_MONOTONIC, &t1); return (t1.tv_sec - t0.tv_sec) * 1e3 + (t1.tv_nsec - t0.tv_nsec) * 1e-6; };
+        if (parts) {
+            sim_configure(0, 3, 1950, spots_doy(), 10 * 3600, spots_dst(spots_doy()));
+            long sk = 0; for (int b = 0; b < s.nsky; b++) sk += (s.skyNear[b].nOpaque + s.skyNear[b].nBlend) / 3;
+            printf("drawn at every place: the stations of the whole line, %d triangles in one mesh (after dark their lamplight too, %d); the %d landmarks hold %ld in their near forms (drawn within 4500 m of the eye)\n",
+                   (s.stations.nOpaque + s.stations.nBlend) / 3, s.stationLights.nBlend / 3, s.nsky, sk);
+        }
+        printf("%-22s %6s %9s %9s %9s %5s %5s %7s %7s\n", "view", "draws", "tris", "verts", "on screen", "sect", "tiles", "MB held", "ms");
+        while (*q) {
+            char name[64]; double v[3]; int used = 0;
+            if (sscanf(q, "%63[^,],%lf,%lf,%lf%n", name, v, v + 1, v + 2, &used) < 4) break;
+            double hour = 10; { int u2 = 0; if (q[used] == ',' && sscanf(q + used, ",%lf%n", &hour, &u2) == 1) used += u2; }
+            for (int view = 0; view < 2; view++) {
+                sim_other_trains(true);
+                const RouteData& rd = *s.world.route;
+                if (view == 0) {
+                    sim_free_camera_off(); sim_configure(0, 3, 1950, spots_doy(), hour * 3600, spots_dst(spots_doy()));
+                    s.train.s = v[0]; s.train.dir = 1; s.train.v = 0; s.camera = CAM_CAB; s.camCustom = s.camWorld = false; world_update(s.world, v[0], 0);
+                } else {
+                    sim_free_camera(v[0], 1950, spots_doy(), hour * 3600, spots_dst(spots_doy()));
+                    const Frame f = route_frame(rd, v[0]); V3 e = f.p + f.r * v[1];
+                    e.y = m_max(world_ground(rd, e.x, e.z), LAKE_SURFACE) + v[2];
+                    V3 to = route_frame(rd, m_min(v[0] + 400, route_length(rd))).p - e; to.y = 0;
+                    s.freeEye = e; s.freeFwd = normalize(to); s.freePitch = -0.10; s.freeVel = V3{0, 0, 0};
+                    sim_step(0.001); world_update(s.world, s.freeS, 0);
+                }
+                sim_step(0.001);
+                timespec t0; const int reps = 3;
+                clock_gettime(CLOCK_MONOTONIC, &t0);
+                for (int k = 0; k < reps; k++) sim_draw(W, H);
+                const double ms = since(t0) / reps;
+                char label[96]; snprintf(label, sizeof label, "%s %s", name, view ? "free" : "cab");
+                printf("%-22s %6ld %9ld %9ld %9ld %5d %5d %7.1f %7.0f\n", label, soft_draw_calls(), soft_triangles_sent(), soft_vertices_sent(), soft_triangles_drawn(), s.world.loadedCount, s.world.tilesLoaded, soft_live_bytes() / 1048576.0, ms);
+                if (getenv("VIEWCOST_PNG")) { char path[512]; snprintf(path, sizeof path, "%s/%s_%s.png", dir, name, view ? "free" : "cab"); if (!png_write(path, soft_pixels(), W, H)) return 1; }
+                if (parts) {
+                    long own = 0, lt = 0, ln = 0, lf = 0, tl = 0;
+                    for (int i = 0; i < s.world.nsections; i++) { const Section& c = s.world.sections[i]; if (!c.loaded) continue; own += (c.mesh.nOpaque + c.mesh.nBlend) / 3; lt += c.lights.nBlend / 3; ln += c.lodNear.nOpaque / 3; lf += c.lodFar.nOpaque / 3; }
+                    for (int i = 0; i < s.world.ntx * s.world.ntz; i++) if (s.world.tiles[i].loaded) tl += (s.world.tiles[i].mesh.nOpaque + s.world.tiles[i].mesh.nBlend) / 3;
+                    const int nb = s.world.loadedCount; clock_gettime(CLOCK_MONOTONIC, &t0); world_reload(s.world); world_update(s.world, view ? s.freeS : v[0], 0); const double bt = since(t0);
+                    printf("    the sections' own meshes %ld, their lamplight %ld, their lattice near %ld and far %ld, the tiles %ld; %d sections built afresh in %.0f ms (%.0f each)\n", own, lt, ln, lf, tl, nb, bt, bt / m_max(nb, 1));
+                }
+            }
+            q += used; if (*q == ';') q++;
+        }
+        sim_free_camera_off();
+        return 0;
+    }
+    if (getenv("SPOTF")) {       /* views from the free camera itself, as the page's Free camera has it (no train of the player's, the world loaded
+                                    about the camera): "name,s,lat,h,lookS,lookLat,lookH;..." The eye lat metres to the right of the track at s
+                                    and h over the ground there; it looks at the point lookLat to the right of the track at lookS, lookH over the
+                                    ground. SPOTS_HOUR, SPOTS_DOY as for the others; SPOTS_AI: the timetable's trains run. */
+        const char* q = getenv("SPOTF");
+        while (*q) {
+            char name[64]; double v[6]; int used = 0;
+            if (sscanf(q, "%63[^,],%lf,%lf,%lf,%lf,%lf,%lf%n", name, v, v + 1, v + 2, v + 3, v + 4, v + 5, &used) < 7) break;
+            sim_other_trains(getenv("SPOTS_AI") != nullptr);
+            sim_free_camera(v[0], 1950, spots_doy(), (getenv("SPOTS_HOUR") ? atof(getenv("SPOTS_HOUR")) : 10) * 3600, spots_dst(spots_doy()));
+            const RouteData& rd = *s.world.route;
+            auto at = [&](double ss, double lat, double h) { const Frame f = route_frame(rd, m_clamp(ss, 0, route_length(rd))); V3 e = f.p + f.r * lat; e.y = m_max(world_ground(rd, e.x, e.z), LAKE_SURFACE) + h; return e; };
+            const V3 e = at(v[0], v[1], v[2]), d = at(v[3], v[4], v[5]) - e; const double hl = m_sqrt(d.x * d.x + d.z * d.z);
+            if (hl < 1e-6) { fprintf(stderr, "%s: the eye and the point it looks at are on one vertical line\n", name); return 1; }
+            double pitch = 0; { const double want = d.y / hl; double lo = -1.5, hi = 1.5; for (int k = 0; k < 50; k++) { pitch = (lo + hi) / 2; if (m_tan(pitch) < want) lo = pitch; else hi = pitch; } }      /* (its angle up, by halving: the simulator has no arc tangent) */
+            s.freeEye = e; s.freeFwd = V3{d.x / hl, 0, d.z / hl}; s.freePitch = pitch; s.freeVel = V3{0, 0, 0};
+            sim_step(0.001); world_update(s.world, s.freeS, 0);
+            sim_step(0.001); sim_draw(W, H);
+            char path[512]; snprintf(path, sizeof path, "%s/%s.png", dir, name);
+            if (!png_write(path, soft_pixels(), W, H)) return 1;
+            printf("%s  (%ld draws, %ld triangles, %d sections)\n", path, soft_draw_calls(), soft_triangles_sent(), s.world.loadedCount);
+            q += used; if (*q == ';') q++;
+        }
+        sim_free_camera_off();
         return 0;
     }
     if (getenv("SPOTW")) {       /* views placed in the world: "name,x,z,h,lookX,lookZ,lookH;..." (heights over the ground there) */

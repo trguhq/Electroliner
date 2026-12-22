@@ -2232,7 +2232,6 @@ static bool yard_car(int i, V3 eye, double reach, Placement& p) {
 void sim_draw(int w, int h) {
     const RouteData& rd = *g->world.route;
     const Train& t = g->train;
-    const double fs = g->freeCam ? g->freeS : t.s;      // where things are drawn about: the train's front, or the free camera's place on the line
     // camera
     V3 eye, look;
     auto A = [&](double ahead) { return train_frame(t, rd, -ahead); };            // the track `ahead` metres in front of the train
@@ -2305,6 +2304,11 @@ void sim_draw(int w, int h) {
     }
     v.eye = eye; v.r = normalize(cross(fwd, V3{0, 1, 0})); v.u = cross(v.r, fwd); v.b = fwd * -1.0;
     sound_update(*g, v.eye, v.r, v.u, g->frameDt);
+    // What is drawn only near to (the crossings' gates, the signals, the boards, the other trains and their detail, the
+    // lamplight) goes by its distance from the eye: the motorman's or the passenger's in a train, the free camera's where
+    // that is out. (Until 0.2.63 it went by the distance along the line from the train's front, or from the point of the
+    // line nearest the free camera, whatever the eye's own distance from the line.)
+    auto away = [&](double s) { return length(route_frame(rd, m_clamp(s, 0, route_length(rd))).p - eye); };      // how far the place s along the line is from the eye
 
     float env[ENV_FLOATS];
     memset(env, 0, sizeof(env));
@@ -2361,7 +2365,7 @@ void sim_draw(int w, int h) {
     }
     const SceneData& sc = *g->world.scene;
     for (int i = 0; i < sc.ncross && i < MAX_CROSSINGS; i++) {
-        if (m_abs(sc.cross[i].s - fs) > 2500) continue;
+        if (away(sc.cross[i].s) > 2500) continue;
         const Crossing& c = g->crossings[i];
         bool flash = c.active || c.gate > 0.02;
         int phase = (int)(g->time * 1.6) & 1;
@@ -2386,8 +2390,8 @@ void sim_draw(int w, int h) {
     }
     Placement sigGlow[16]; int sigAsp[16], nsigGlow = 0;
     for (int i = 0; i < sc.nsignals; i++) {
-        if (m_abs(sc.signals[i].s - fs) > 2500) continue;
         Frame f = route_frame(rd, sc.signals[i].s);
+        if (length(f.p - eye) > 2500) continue;
         // Each track is signalled for its own direction: a mast on the right of its track, facing the trains that come to it, at the
         // place CERA's map gives that signal (data/cera107_track.json). The lamps show only from in front. Where another track lies
         // on that side (a passing track) the mast stands beyond it.
@@ -2413,8 +2417,8 @@ void sim_draw(int w, int h) {
             if (nsl_siding_ends(q) != 3) continue;
             const int side = nsl_siding_side(q);
             const double turn = nsl_siding_turn(q), at = side > 0 ? sd[q][1] - turn - 2 : sd[q][0] + turn + 2;
-            if (m_abs(at - fs) > 2500) continue;
-            Frame f = route_frame(rd, at); double lat = nsl_siding_lat(rd, at, side); if (lat >= TRACK_ABSENT) continue;
+            Frame f = route_frame(rd, at); if (length(f.p - eye) > 2500) continue;
+            double lat = nsl_siding_lat(rd, at, side); if (lat >= TRACK_ABSENT) continue;
             Placement p = {f.p + f.r * (lat + 2.9), f.r * -1.0, {0, 1, 0}, f.t * -1.0};
             if (side < 0) p = Placement{f.p + f.r * (lat - 2.9), f.r, {0, 1, 0}, f.t};
             draw(v, g->blockSignal, p, false);
@@ -2424,8 +2428,8 @@ void sim_draw(int w, int h) {
     }
     for (int i = 0; i < NBOARDS; i++) {                                     // the speed restrictions' boards
         const SpeedBoard& b = BOARDS[i];
-        if (m_abs(b.s - fs) > 1500) continue;
         Frame f = route_frame(rd, b.s);
+        if (length(f.p - eye) > 1500) continue;
         double lat = b.dir > 0 ? 3.1 : route_left(rd, b.s) - 3.1, drop = -0.6;
         double ds = b.s - ROUTE_STREET0;
         if (ds > -20 && world_track_paved(b.s)) {            // in the streets of Milwaukee (not on the private right-of-way between 5th and 6th Streets): on the sidewalk at the kerb, not in the roadway (the widths are build_street's, src/world.cpp)
@@ -2438,7 +2442,8 @@ void sim_draw(int w, int h) {
     // the street signals' lit lamps: each face of each corner's head shows its street's colour
     static Placement lampP[640]; static int lampK[640]; int nlamp = 0;
     for (int i = 0; i < g->world.nsections && i < sc.nsec; i++) {
-        if (!g->world.sections[i].loaded || m_abs((i + 0.5) * SECTION_LEN - fs) > 1500 || !sc.junctionSec) continue;
+        if (!g->world.sections[i].loaded || !sc.junctionSec || sc.junctionSec[i] == sc.junctionSec[i + 1]) continue;
+        { const V3 mid = route_frame(rd, (i + 0.5) * SECTION_LEN).p; if (length(V3{mid.x - eye.x, 0, mid.z - eye.z}) > 1500) continue; }      // (a section's junctions lie within 1100 m of its middle)
         for (int j = sc.junctionSec[i]; j < sc.junctionSec[i + 1]; j++) {
             const SceneJunction& J = sc.junctions[j];
             if (J.ctrl != 2 || (J.x - eye.x) * (J.x - eye.x) + (J.z - eye.z) * (J.z - eye.z) > 380 * 380) continue;
@@ -2527,10 +2532,11 @@ void sim_draw(int w, int h) {
     }
     for (int k = 0; k < NSL_MAX_TRAINS; k++) {                       // other North Shore trains within sight
         int cars = nsl_car_count(g->nsl, k);
-        if (!cars || m_abs(g->nsl.trains[k].s - fs) > 3500) continue;
+        const double far = cars ? away(g->nsl.trains[k].s) : 0;
+        if (!cars || far > 3500) continue;
         for (int c = 0; c < cars; c++) {
             int type; Placement p = nsl_car_placement(g->nsl, rd, k, c, &type); draw(v, g->nsl.inside[type], p, false, DRAW_INDOOR | DRAW_SHADE); draw(v, g->nsl.car[type], p, false);
-            if (m_abs(g->nsl.trains[k].s - fs) < 1500) draw_nsl_pole(v, p, type, nsl_car_mid(g->nsl.trains[k], c), g->nsl.trains[k].dir);
+            if (far < 1500) draw_nsl_pole(v, p, type, nsl_car_mid(g->nsl.trains[k], c), g->nsl.trains[k].dir);
         }
     }
     for (int k = 0; k < BRANCH_MAX_TRAINS; k++) {                    // North Shore trains on the Shore Line and the Mundelein branch
@@ -2543,7 +2549,8 @@ void sim_draw(int w, int h) {
         draw(v, g->nsl.inside[HARRISON_CARS[i].type], p, false, DRAW_SHADE); draw(v, g->nsl.car[HARRISON_CARS[i].type], p, false);
     }
     for (int k = 0; k < NSL_MAX_TRAINS; k++) {                       // the other Electroliners, on their own schedules
-        Train o = {}; if (!nsl_electroliner(g->nsl, k, &o.s, &o.dir) || m_abs(o.s - fs) > 3500) continue;
+        Train o = {}; if (!nsl_electroliner(g->nsl, k, &o.s, &o.dir)) continue;
+        const double far = away(o.s); if (far > 3500) continue;
         for (int i = 0; i < TRAIN_TRUCKS; i++) draw(v, g->meshes.truck, train_truck_placement(o, rd, i), false);
         for (int i = 1; i < TRAIN_TRUCKS - 1; i++) draw(v, g->meshes.gangway, train_truck_placement(o, rd, i), false);
         for (int i = 0; i < TRAIN_TRUCKS - 1; i++) {
@@ -2551,7 +2558,7 @@ void sim_draw(int w, int h) {
             draw(v, g->meshes.interior[i], p, false, DRAW_INDOOR | DRAW_SHADE);
             draw(v, o.s - o.dir * TRAIN_LENGTH / 2 < third_rail_end() ? g->meshes.bodyDown[i] : g->meshes.body[i], p, false);
         }
-        if (o.s - o.dir * TRAIN_LENGTH / 2 >= third_rail_end() && m_abs(o.s - fs) < 1500) draw_electro_poles(v, o, rd);
+        if (o.s - o.dir * TRAIN_LENGTH / 2 >= third_rail_end() && far < 1500) draw_electro_poles(v, o, rd);
     }
     // blended pass, far to near (ground decals are offset so they always draw before glass)
     for (int i = 1; i < n; i++) {
@@ -2565,10 +2572,11 @@ void sim_draw(int w, int h) {
     for (int k = 0; k < nsigGlow; k++) draw(v, g->blockLamp[sigAsp[k]], sigGlow[k], true, DRAW_GLOW | DRAW_FAR);       // the signals' glow
     for (int k = 0; k < NSL_MAX_TRAINS; k++) {                       // their glass, and after dark the headlight and markers
         int cars = nsl_car_count(g->nsl, k);
-        if (!cars || m_abs(g->nsl.trains[k].s - fs) > 2500) continue;
+        const double far = cars ? away(g->nsl.trains[k].s) : 0;
+        if (!cars || far > 2500) continue;
         for (int c = 0; c < cars; c++) {
             int type; Placement p = nsl_car_placement(g->nsl, rd, k, c, &type);
-            if (m_abs(g->nsl.trains[k].s - fs) < 1200) draw(v, g->nsl.car[type], p, true);
+            if (far < 1200) draw(v, g->nsl.car[type], p, true);
             if (c == 0) draw(v, g->nsl.glow[0], p, true, DRAW_GLOW | DRAW_FAR);
             if (c == cars - 1) draw(v, g->nsl.glow[1], p, true, DRAW_GLOW | DRAW_FAR);
         }
@@ -2585,8 +2593,9 @@ void sim_draw(int w, int h) {
     }
     for (int i = 0; i < NHARRISON_CARS; i++) { Placement p; if (yard_car(i, eye, 1200, p)) draw(v, g->nsl.car[HARRISON_CARS[i].type], p, true); }
     for (int k = 0; k < NSL_MAX_TRAINS; k++) {                       // the other Electroliners' glass, headlight and markers
-        Train o = {}; if (!nsl_electroliner(g->nsl, k, &o.s, &o.dir) || m_abs(o.s - fs) > 2500) continue;
-        if (m_abs(o.s - fs) < 1200) for (int i = 0; i < TRAIN_TRUCKS - 1; i++) draw(v, o.s - o.dir * TRAIN_LENGTH / 2 < third_rail_end() ? g->meshes.bodyDown[i] : g->meshes.body[i], train_body_placement(o, rd, i), true);
+        Train o = {}; if (!nsl_electroliner(g->nsl, k, &o.s, &o.dir)) continue;
+        const double far = away(o.s); if (far > 2500) continue;
+        if (far < 1200) for (int i = 0; i < TRAIN_TRUCKS - 1; i++) draw(v, o.s - o.dir * TRAIN_LENGTH / 2 < third_rail_end() ? g->meshes.bodyDown[i] : g->meshes.body[i], train_body_placement(o, rd, i), true);
         draw(v, g->meshes.headGlow, train_body_placement(o, rd, 0), true, DRAW_GLOW | DRAW_FAR);
         draw(v, g->meshes.tailGlow, train_body_placement(o, rd, TRAIN_TRUCKS - 2), true, DRAW_GLOW | DRAW_FAR);
     }
@@ -2635,7 +2644,10 @@ void sim_draw(int w, int h) {
     if (lampsOn) {                                                               // pools of lamplight, and the headlight's reach
         for (int i = 0; i < g->world.nsections; i++) {
             const Section& s = g->world.sections[i];
-            if (s.loaded && m_abs((i + 0.5) * SECTION_LEN - fs) < 2600) draw(v, s.lights, Placement{s.anchor, {1, 0, 0}, {0, 1, 0}, {0, 0, 1}}, true, DRAW_GLOW);
+            // (lamplight on the ground and a lamp's halo fade out by 380 m from the eye, in both backends: a section's is
+            // drawn while any of the box that holds it lies within that. It was drawn for every section within 2600 m
+            // along the line, which at night was up to half a million triangles a frame that could not show.)
+            if (world_lamplight_from(s, eye) < LAMPLIGHT_REACH) draw(v, s.lights, Placement{s.anchor, {1, 0, 0}, {0, 1, 0}, {0, 0, 1}}, true, DRAW_GLOW);
         }
         draw(v, g->stationLights, Placement{route_frame(rd, 0).p, {1, 0, 0}, {0, 1, 0}, {0, 0, 1}}, true, DRAW_GLOW);
         for (int i = 0; i < traffic_count(*g->traffic); i++) {                    // vehicles on the move: headlamps, their beams, tail lamps

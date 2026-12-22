@@ -23,9 +23,13 @@ const double LAKE_SURFACE = 175.4;      // where its surface is drawn, and that 
 Col world_water_colour(double h);       // one colour for all water (ice in snow); h in 0..1 varies it a little
 Season season_of(int dayOfYear);                            // ASSUMED typical dates for the Chicago area
 
-struct Section { Mesh mesh, lights, lodNear, lodFar; V3 anchor; bool loaded; };     // lights: pools of lamplight, drawn after dark; lodNear and lodFar:
+struct Section { Mesh mesh, lights, lodNear, lodFar; V3 anchor; bool loaded; V3 lightT, lightLo, lightHi; };     // lights: pools of lamplight, drawn after dark; lodNear and lodFar:
 // the open lattice of steel towers and catenary bridges, drawn while the section is within LOD_NEAR of the eye, and the
-// same members as plain solid ones, drawn beyond it
+// same members as plain solid ones, drawn beyond it; lightT, lightLo, lightHi: the box that holds all of its lamplight,
+// lying along the track (lightT: the level direction of the line there; the box's corners from the anchor as x along
+// that, y up, z across to the right of it), which is drawn while any of the box is within LAMPLIGHT_REACH of the eye
+const double LAMPLIGHT_REACH = 380.0;      // lamplight on the ground and a lamp's halo have faded out by here (the backends: web/electroliner.js, src/gfx_soft.cpp)
+double world_lamplight_from(const Section& s, V3 eye);      // how far the nearest of a section's lamplight can be from the eye (1e30: it has none)
 const double LOD_NEAR = 1665.0;      // (330 m to 0.2.34, 495 m in 0.2.35, 740 m in 0.2.36, 1110 m before the last change of 0.2.37)
 struct Tile { Mesh mesh; V3 anchor; bool loaded, near; signed char reach; };      // reach: 0 not yet measured, 1 within reach of the track, 2 too far ever to be drawn
 struct World {
