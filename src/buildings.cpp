@@ -46,7 +46,9 @@ static Col pane_lamp(Col c, int type, bool shop, double h) {
     c.r = (u8)m_clamp(c.r * v, 0, 62); c.g = (u8)m_clamp(c.g * v, 0, 62); c.b = (u8)m_clamp(c.b * v, 0, 62);
     return c;
 }
-static void windows(const Ctx& c, P2 a, P2 b, P2 n, double floorY, int levels, int type, int seed, int k0 = 0) {
+// trim: with its stone surround (or painted frame) and, on a dwelling, its sash bar; without, the pane alone (the render
+// quality's windows away from the track: quality.h, trimNear)
+static void windows(const Ctx& c, P2 a, P2 b, P2 n, double floorY, int levels, int type, int seed, int k0 = 0, bool trim = true) {
     double len = m_sqrt((b.x - a.x) * (b.x - a.x) + (b.z - a.z) * (b.z - a.z));
     if (len < 2.6) return;
     P2 d = {(b.x - a.x) / len, (b.z - a.z) / len};
@@ -60,9 +62,9 @@ static void windows(const Ctx& c, P2 a, P2 b, P2 n, double floorY, int levels, i
         for (int i = 0; i < nw; i++) {
             if (!shop && hash2(seed + k * 31, i * 7 + (int)(a.x * 3)) < 0.12) continue;      // the odd blank bay
             double u = (i + 0.5) * sp;
-            panel(c, a, d, n, u - ww / 2 - 0.07, u + ww / 2 + 0.07, y + sill - 0.12, y + sill + wh + 0.10, 0.03, type == B_HOUSE || type == B_FLAT || type == B_APARTMENT ? STONE : TRIM);
+            if (trim) panel(c, a, d, n, u - ww / 2 - 0.07, u + ww / 2 + 0.07, y + sill - 0.12, y + sill + wh + 0.10, 0.03, type == B_HOUSE || type == B_FLAT || type == B_APARTMENT ? STONE : TRIM);
             panel(c, a, d, n, u - ww / 2, u + ww / 2, y + sill, y + sill + wh, 0.06, pane_lamp(PANE, type, shop, hash2(seed * 7 + k * 131 + i, (int)(a.z * 5))));
-            if (!shop && !works) panel(c, a, d, n, u - ww / 2, u + ww / 2, y + sill + wh * 0.5 - 0.03, y + sill + wh * 0.5 + 0.03, 0.08, TRIM);   // sash bar
+            if (trim && !shop && !works) panel(c, a, d, n, u - ww / 2, u + ww / 2, y + sill + wh * 0.5 - 0.03, y + sill + wh * 0.5 + 0.03, 0.08, TRIM);   // sash bar
         }
         if (shop) panel(c, a, d, n, 0.1, len - 0.1, y + 2.95, y + 3.55, 0.10, rgb(0.20 + 0.3 * hash2(seed, 3), 0.22, 0.20 + 0.2 * hash2(seed, 4)));   // sign board
     }
@@ -317,16 +319,26 @@ static void flat_roof(const Ctx& c, const P2* p0, int n0, double y, Col col) {
     if (m == 3) c.mb->tri(v0 + (u32)idx[0], v0 + (u32)idx[1], v0 + (u32)idx[2]);
 }
 
-// Is a building at (cx, cz), which lies tlat from our track at ts along it, passed closely by a train: within BUILDING_NEAR
-// of our track, or within 150 m of the southbound line round the Loop?
+// Is a building at (cx, cz), which lies tlat from our track at ts along it, passed closely by a train: within the render
+// quality's buildingNear of our track (230 m at Ultra), or within its buildingNearLoop (150 m) of the southbound line round the Loop?
 static bool passed_closely(const RouteData& rd, double cx, double cz, double ts, double tlat) {
-    if (m_abs(tlat) < BUILDING_NEAR) return true;
+    const double near = quality().buildingNear, nearLoop = quality().buildingNearLoop;
+    if (m_abs(tlat) < near) return true;
     // Round the Loop southbound trains run another way (Van Buren and Wells Streets), up to 650 m from
     // the line the distance above is measured from: the buildings along it are passed just as closely.
     if (rd.nalt > 1 && ts > rd.altS0 - 400 && ts < rd.altS1 + 400)
-        for (int k = 0; k < rd.nalt; k++) { double dx = rd.alt[k * 3] - cx, dz = rd.alt[k * 3 + 2] - cz; if (dx * dx + dz * dz < 150.0 * 150.0) return true; }
+        for (int k = 0; k < rd.nalt; k++) { double dx = rd.alt[k * 3] - cx, dz = rd.alt[k * 3 + 2] - cz; if (dx * dx + dz * dz < nearLoop * nearLoop) return true; }
     return false;
 }
+// how far it stands from the nearer of our track and the southbound line round the Loop
+static double track_away(const RouteData& rd, double cx, double cz, double ts, double tlat) {
+    double d2 = tlat * tlat;
+    if (rd.nalt > 1 && ts > rd.altS0 - 400 && ts < rd.altS1 + 400)
+        for (int k = 0; k < rd.nalt; k++) { double dx = rd.alt[k * 3] - cx, dz = rd.alt[k * 3 + 2] - cz; d2 = m_min(d2, dx * dx + dz * dz); }
+    return m_sqrt(d2);
+}
+static bool LEAN = false;
+void building_lean(bool on) { LEAN = on; }
 bool building_near_track(const RouteData& rd, const SceneBuilding& b, const float* pts, double* lat) {
     // (the footprint's middle as building_emit has it: its corners taken the same way round and summed in the same order)
     P2 p[64]; int n = b.n > 64 ? 64 : b.n;
@@ -358,9 +370,18 @@ void building_emit(MeshBuilder& mb, const RouteData& rd, const SceneBuilding& b,
     route_locate(rd, cx, cz, ts, tlat);
     // Its windows, doors, chimney and shops are modelled where a train passes it closely, or where the eye has come to it
     // away from the line (`close`: the free camera; src/world.cpp builds it so then)
-    bool detail = close || passed_closely(rd, cx, cz, ts, tlat);
+    // The render quality (quality.h): in a lean section, far ahead, no building has them: one a train passes closely has
+    // its windows' bare panes instead, on every wall but those turned from the track (leanPanes 2) or as a building far
+    // from the track has them (1). In full, the windows' surrounds and sash bars, the band course and the chimney are for
+    // those within trimNear of the track, and shops are seen into within shopNear.
+    const Quality& Q = quality();
+    const bool passed = close || passed_closely(rd, cx, cz, ts, tlat);
+    bool detail = close || (passed && !LEAN);
+    const bool leanPanes = passed && !detail && Q.leanPanes >= 2;
+    const double away = close || (Q.trimNear >= QUALITY_ALL && Q.shopNear >= QUALITY_ALL) ? 0 : track_away(rd, cx, cz, ts, tlat);
+    const bool trim = away < Q.trimNear, shopsSeen = away < Q.shopNear;
     // (and whether it stands near enough for its shops to be seen into, and which way the track lies from it)
-    bool shopNear = close || m_abs(tlat) < BUILDING_NEAR; P2 toTrack = {0, 0};
+    bool shopNear = close || m_abs(tlat) < Q.buildingNear; P2 toTrack = {0, 0};
     { Frame tf = route_frame(rd, ts); double sg = tlat > 0 ? -1.0 : 1.0; toTrack = P2{tf.r.x * sg, tf.r.z * sg}; }
     if (rd.nalt > 1 && ts > rd.altS0 - 400 && ts < rd.altS1 + 400) {                // (round the Loop: the nearer of the two lines)
         double bd = m_abs(tlat) < 110 ? tlat * tlat : 1e18;
@@ -379,19 +400,20 @@ void building_emit(MeshBuilder& mb, const RouteData& rd, const SceneBuilding& b,
     Col flatc = TAR;
     if (snow) { roofc = Col{(u8)(roofc.r * 0.12 + SNOW.r * 0.88), (u8)(roofc.g * 0.12 + SNOW.g * 0.88), (u8)(roofc.b * 0.12 + SNOW.b * 0.88), 255}; flatc = SNOW; }
     // away from the track a building gets no window detail, only a lamp or two for the night
-    auto farLamps = [&](P2 a, P2 bb, P2 nn, int salt) {
+    auto farLamps = [&](P2 a, P2 bb, P2 nn, int salt, int k0 = 0) {
         double l = m_sqrt((bb.x - a.x) * (bb.x - a.x) + (bb.z - a.z) * (bb.z - a.z));
         if (l < 3 || type == B_GARAGE) return;
         P2 d = {(bb.x - a.x) / l, (bb.z - a.z) / l};
         // A wall turned toward the track is seen from it, however far off (from the 'L' whole districts are): it gets its
         // rows of windows as panes alone, where the near buildings' windows stand (no frames or sash bars: two triangles each).
-        if (nn.x * toTrack.x + nn.z * toTrack.z > 0.25) {
+        // (leanPanes: every wall but one turned from the track)
+        if (nn.x * toTrack.x + nn.z * toTrack.z > (leanPanes ? -0.5 : 0.25)) {
             bool works = type == B_INDUSTRIAL;
             double pitch = type == B_STORE ? 4.2 : works ? 3.6 : type == B_HOUSE ? 2.9 : 2.5;
             int nw = (int)((l - 0.6) / pitch);
             if (nw >= 1) {
                 double sp = l / nw;
-                for (int k = 0; k < levels; k++) {
+                for (int k = k0; k < levels; k++) {
                     bool shop = type == B_STORE && k == 0;
                     double y = floorY + k * STOREY, ww = shop ? sp - 0.7 : works ? 2.2 : 0.95, wh = shop ? 2.2 : works ? 2.0 : 1.55, sill = shop ? 0.55 : works ? 1.6 : 0.85;
                     for (int i = 0; i < nw; i++) {
@@ -440,7 +462,7 @@ void building_emit(MeshBuilder& mb, const RouteData& rd, const SceneBuilding& b,
         P2 nrm[4] = {{-ax.x, -ax.z}, {ay.x, ay.z}, {ax.x, ax.z}, {-ay.x, -ay.z}};
         for (int i = 0; i < 4; i++) {
             wall(c, q[i], q[(i + 1) % 4], nrm[i], base, eave, wallc);
-            if (detail && type == B_HOUSE) windows(c, q[i], q[(i + 1) % 4], nrm[i], floorY, levels, type, seed + i);
+            if (detail && type == B_HOUSE) windows(c, q[i], q[(i + 1) % 4], nrm[i], floorY, levels, type, seed + i, 0, trim);
             else if (!detail) farLamps(q[i], q[(i + 1) % 4], nrm[i], i);
         }
         if (type == B_GARAGE && detail) {                   // the door, on one end
@@ -470,7 +492,7 @@ void building_emit(MeshBuilder& mb, const RouteData& rd, const SceneBuilding& b,
             };
             gable(q[0], q[1], C(a0, (b0 + b1) / 2), nrm[0]); gable(q[3], q[2], C(a1, (b0 + b1) / 2), nrm[2]);
         }
-        if (type == B_HOUSE && detail) {                    // chimney
+        if (type == B_HOUSE && detail && trim) {            // chimney
             double u = a0 + (a1 - a0) * (0.3 + 0.4 * hash2(seed, 12)), v = (b0 + b1) / 2 + W * 0.22;
             P2 k[4] = {C(u - 0.3, v - 0.3), C(u - 0.3, v + 0.3), C(u + 0.3, v + 0.3), C(u + 0.3, v - 0.3)};
             for (int i = 0; i < 4; i++) wall(c, k[i], k[(i + 1) % 4], nrm[i], eave, ry + 0.7, pick(BRICK, 6, seed, 14));
@@ -506,7 +528,7 @@ void building_emit(MeshBuilder& mb, const RouteData& rd, const SceneBuilding& b,
         }
         if (bi >= 0) street[bi] = true;
     }
-    if (type == B_STORE && detail && !showConfidence && shopNear && n <= 64) {
+    if (type == B_STORE && detail && !showConfidence && shopNear && shopsSeen && n <= 64) {
         int order[64]; double score[64]; int ne = 0;
         for (int i = 0; i < n; i++) {
             P2 a = p[i], bb = p[(i + 1) % n];
@@ -534,10 +556,10 @@ void building_emit(MeshBuilder& mb, const RouteData& rd, const SceneBuilding& b,
         bool open = i < 64 && shopEdge[i];
         if (!open) wall(c, a, bb, nn, base, top - 0.22, wallc);
         wall(c, a, bb, nn, top - 0.22, top, showConfidence ? wallc : STONE);
-        if (!detail) farLamps(a, bb, nn, i);
+        if (!detail) farLamps(a, bb, nn, i, leanPanes && type == B_STORE && i < 64 && !street[i] ? 1 : 0);
         if (detail && type != B_GARAGE) {
-            windows(c, a, bb, nn, floorY, levels, type, seed + i, open || (type == B_STORE && i < 64 && !street[i]) ? 1 : 0);      // (no shop windows on a wall that faces no street)
-            if (type != B_INDUSTRIAL && l > 3)              // a band course under the parapet
+            windows(c, a, bb, nn, floorY, levels, type, seed + i, open || (type == B_STORE && i < 64 && !street[i]) ? 1 : 0, trim);      // (no shop windows on a wall that faces no street)
+            if (type != B_INDUSTRIAL && l > 3 && trim)      // a band course under the parapet
                 panel(c, a, P2{(bb.x - a.x) / l, (bb.z - a.z) / l}, nn, 0, l, eave - 0.05, eave + 0.18, 0.07, showConfidence ? wallc : STONE);
         }
     }

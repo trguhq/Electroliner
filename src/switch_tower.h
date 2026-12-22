@@ -69,7 +69,7 @@ struct SwitchTower {
 extern const SwitchTower SWITCH_TOWERS[]; extern const int NSWITCH_TOWERS;
 
 // Built with the section of the line each stands in (src/world.cpp, beside tower18_build): the whole tower, its room and
-// what it stands on into `near` (drawn while the section is within LOD_NEAR of the eye), a plain form into `far`, and the
+// what it stands on into `near` (drawn while the section is within the render quality's lattice distance of the eye), a plain form into `far`, and the
 // windows' glass into `own` (the section's own mesh, whose see-through faces are drawn with the scene's other glass).
 // anchor: the section's origin. snow: the season's snow lies.
 void switch_towers_build(MeshBuilder& own, MeshBuilder& near, MeshBuilder& far, const RouteData& rd, int section, V3 anchor, bool snow);

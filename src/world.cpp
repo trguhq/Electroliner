@@ -635,6 +635,7 @@ bool world_has_ground(const RouteData& rd, double x, double z) {
 // lawn in the built-up east, drier open prairie west of the channel
 static double prairie(double s) { if (!line_on_main(s)) return 0; double t = m_clamp((s - ROUTE_HOWARD - 3300) / 500, 0, 1); return t * t * (3 - 2 * t); }
 static Season SE = {LEAF_FULL, false, 1.0};
+static bool LEAN = false;       // the section being built is a lean one (world.h, Section::full; quality.h)
 // Bare trees to about 20 April, new leaf to the end of May, colour from late September,
 // bare again from early November; snow lying from mid December to early March.
 Season season_of(int d) {
@@ -1175,6 +1176,8 @@ static double track_step(const RouteData& rd, double s0, double s1) {
     for (double s = s0; s <= s1 + 0.01; s += 5) if (s > 13 && s < route_length(rd) - 13 && route_curvature(rd, s) > 1.0 / 150) return 1.25;
     return 5;
 }
+// the ties of a lean section (quality.h, leanTies): their mean colour, as much of it as ties 0.23 m wide every 0.55 m cover
+static const Col TIE_BAND = {74, 56, 41, 107};
 // A section's track, in the stretches it falls into: ballasted, or (Milwaukee) laid in the paving.
 static void build_track(MeshBuilder& mb, const RouteData& rd, V3 anchor, double s0, LatFn latf, int seed) {
     double cut[5 + 16] = {ROUTE_STREET0 - 20, ROUTE_STREET0 + STREET_LINK_A, ROUTE_STREET0 + STREET_LINK_B, ROUTE_STREET0 + STREET_RUNS[2].b, ROUTE_STREET0 + STREET_RUNS[3].b};
@@ -1243,9 +1246,15 @@ static void build_track_range(MeshBuilder& mb, const RouteData& rd, V3 anchor, d
         sweep(mb, rd, anchor, s0, s1, step, lat, rail + 2, 2, false, 0, 0);
         sweep(mb, rd, anchor, s0, s1, step, lat, rail + 4, 2, false, 0, 0);
     }
-    // ties
+    // ties (in a lean section, where the render quality has it so: one strip of their colour between the ballast's
+    // shoulders, as dark as ties at their pitch are from far off)
     const double pitch = 0.55;
     int i0 = (int)m_floor(s0 / pitch) + 1, i1 = (int)m_floor(s1 / pitch);
+    if (LEAN && !quality().leanTies) {
+        ProfPt band[] = {{-1.3, -RAIL_H, TIE_BAND}, {1.3, -RAIL_H, TIE_BAND}};
+        sweep(mb, rd, anchor, s0, s1, step, lat, band, 2, true, 0, 1);
+        i1 = i0 - 1;
+    }
     for (int i = i0; i <= i1; i++) {
         Frame f = route_frame(rd, i * pitch);
         if (latf) { lat = latf(rd, i * pitch); if (lat >= TRACK_ABSENT) continue; }
@@ -3084,23 +3093,33 @@ void lot_emit(MeshBuilder& mb, const World& w, const SceneLot& l, V3 anchor) {
             u32 a = base + (u32)(j * (nu + 1) + i), b = a + 1, d = a + (u32)(nu + 1), e = d + 1;
             mb.tri(a, e, b); mb.tri(a, d, e);
         }
-    // cars nose-in along one long edge, here and there
+    // cars nose-in along one long edge, here and there (the render quality: plain ones away from the track, or far ahead)
+    bool plainCars = LEAN;
+    if (!plainCars && quality().carNear < QUALITY_ALL) { double ts, tl; route_locate(rd, l.x, l.z, ts, tl); plainCars = m_abs(tl) > quality().carNear; }
     int slots = (int)(l.hl * 2 / 2.9), placed = 0;
     for (int k = 0; k < slots && placed < l.ncars; k++) {
         if (hash2(l.seed, k) > (double)(l.ncars - placed) / (slots - k)) continue;
         V3 p = c + u * (-l.hl + 1.6 + k * 2.9) + v * (l.hw - 3.2);
         p.y = world_ground(rd, p.x, p.z) + 0.10;
-        car_emit(mb, p - anchor, hash2(l.seed + 9, k) < 0.5 ? v : v * -1.0, (int)(hash2(l.seed + 3, k) * 5.99));
+        car_emit(mb, p - anchor, hash2(l.seed + 9, k) < 0.5 ? v : v * -1.0, (int)(hash2(l.seed + 3, k) * 5.99), plainCars);
         placed++;
     }
 }
 
 // ---- trees ----
 // A street elm: a trunk and a crown of faceted lumps, widest toward the top.
-static void tree(MeshBuilder& mb, V3 base, double H, int seed) {
+// plain: the render quality's tree away from the track, or far ahead (quality.h, treeNear): a trunk of three sides and
+// one lump that takes in the crown's two or three; bare, the trunk, its leader and its six limbs without their twigs.
+static void tree(MeshBuilder& mb, V3 base, double H, int seed, bool plain = false) {
     Col bark = rgb(0.27, 0.22, 0.17);
     double tr = 0.16 + H * 0.012, th = H * (SE.leaves == LEAF_BARE ? 0.42 : 0.58);      // (in leaf the trunk runs up into the lowest lump, whatever its shape)
-    for (int k = 0; k < 5; k++) {
+    if (plain) for (int k = 0; k < 3; k++) {
+        double a0 = 2 * PI * k / 3, a1 = 2 * PI * (k + 1) / 3; const double tw = tr * 1.25;      // (three sides as wide across as the five)
+        V3 p0 = base + V3{tw * m_cos(a0), -0.3, tw * m_sin(a0)}, p1 = base + V3{tw * m_cos(a1), -0.3, tw * m_sin(a1)};
+        V3 q0 = base + V3{tw * 0.6 * m_cos(a0), th, tw * 0.6 * m_sin(a0)}, q1 = base + V3{tw * 0.6 * m_cos(a1), th, tw * 0.6 * m_sin(a1)};
+        mb.quad(p1, p0, q0, q1, scale(bark, 0.8 + 0.4 * hash2(seed, k)));
+    }
+    else for (int k = 0; k < 5; k++) {
         double a0 = 2 * PI * k / 5, a1 = 2 * PI * (k + 1) / 5;
         V3 p0 = base + V3{tr * m_cos(a0), -0.3, tr * m_sin(a0)}, p1 = base + V3{tr * m_cos(a1), -0.3, tr * m_sin(a1)};
         V3 q0 = base + V3{tr * 0.6 * m_cos(a0), th, tr * 0.6 * m_sin(a0)}, q1 = base + V3{tr * 0.6 * m_cos(a1), th, tr * 0.6 * m_sin(a1)};
@@ -3119,7 +3138,7 @@ static void tree(MeshBuilder& mb, V3 base, double H, int seed) {
             V3 end = base + V3{m_cos(az) * out, H * (0.70 + 0.22 * hash2(seed, 60 + k)), m_sin(az) * out};
             stick(from, end, tr * 0.40);
             V3 mid = from + (end - from) * 0.55;
-            for (int j = -1; j <= 1; j += 2)
+            if (!plain) for (int j = -1; j <= 1; j += 2)
                 stick(mid, mid + V3{m_cos(az + j * 0.8) * out * 0.75, H * 0.20, m_sin(az + j * 0.8) * out * 0.75}, tr * 0.22);
         }
         return;
@@ -3136,6 +3155,24 @@ static void tree(MeshBuilder& mb, V3 base, double H, int seed) {
                                   {3, 9, 4}, {3, 4, 2}, {3, 2, 6}, {3, 6, 8}, {3, 8, 9}, {4, 9, 5}, {2, 4, 11}, {6, 2, 10}, {8, 6, 7}, {9, 8, 1}};
     int lumps = 2 + (seed & 1);
     double tone = 0.85 + 0.3 * hash2(seed, 77);
+    if (plain) {                                            // one lump about the middle of the two or three, as wide and as high as they are together
+        V3 mid = {0, 0, 0}; double top = 0;
+        for (int l = 0; l < lumps; l++) { const double a = 2 * PI * hash2(seed, 20 + l); mid = mid + V3{m_cos(a) * H * 0.13 * l, H * (0.64 + 0.07 * l), m_sin(a) * H * 0.13 * l} * (1.0 / lumps); top = H * (0.64 + 0.07 * l) + H * (0.30 - 0.04 * l) * 0.39; }
+        const double r = H * (0.30 + 0.035 * lumps), ry = m_max(top - mid.y, r * 0.39) / (r * 0.78 * 0.50 * 1.618);
+        V3 c = base + mid, p[12];
+        for (int k = 0; k < 12; k++) {
+            double j = 0.75 + 0.5 * hash2(seed, k);
+            p[k] = c + V3{iv[k][0] * 0.62, iv[k][1] * 0.50 * m_max(ry, 1.0), iv[k][2] * 0.62} * (r * j * 0.78);
+        }
+        for (int k = 0; k < 20; k++) {
+            V3 A = p[it[k][0]], B = p[it[k][1]], C = p[it[k][2]], n = normalize(cross(B - A, C - A));
+            double sh = tone * (0.80 + 0.35 * hash2(seed, k + 40)) * (0.85 + 0.25 * n.y);
+            Col col = rgb(lr * sh, lg * sh, lb * sh);
+            u32 v = mb.vert(A, n, col); mb.vert(B, n, col); mb.vert(C, n, col);
+            mb.tri(v, v + 1, v + 2);
+        }
+        return;
+    }
     for (int l = 0; l < lumps; l++) {
         double r = H * (0.30 - 0.04 * l), a = 2 * PI * hash2(seed, 20 + l);
         V3 c = base + V3{m_cos(a) * H * 0.13 * l, H * (0.64 + 0.07 * l), m_sin(a) * H * 0.13 * l};
@@ -3158,8 +3195,16 @@ static void tree(MeshBuilder& mb, V3 base, double H, int seed) {
 static void build_stones(MeshBuilder& mb, const World& w, int idx, V3 anchor) {
     const SceneData& sc = *w.scene; const RouteData& rd = *w.route;
     if (idx >= sc.nsec) return;
+    const Quality& Q = quality(); const double share = LEAN ? Q.leanStoneShare : Q.stoneShare;
     for (int i = sc.stoneSec[idx]; i < sc.stoneSec[idx + 1]; i++) {
         const SceneStone& st = sc.stones[i];
+        // (the render quality: of the plain slabs, a share only where they stand far from the track or far ahead; the
+        // larger monuments, which show from further, all stay)
+        if (st.type == 0 && share < 1 && hash2(i, 61) >= share) {
+            if (LEAN) continue;
+            double ts, tl; route_locate(rd, st.x, st.z, ts, tl);
+            if (m_abs(tl) > Q.stoneNear) continue;
+        }
         double a = st.rot * (2 * PI / 256), h = st.h / 20.0, hs = hash2(i, 3);
         V3 o = V3{st.x, world_ground(rd, st.x, st.z) - 0.1, st.z} - anchor, x = {m_cos(a), 0, m_sin(a)}, z = {-m_sin(a), 0, m_cos(a)}, up = {0, 1, 0};
         Col c = snowed(rgb(0.56 + 0.16 * hs, 0.56 + 0.15 * hs, 0.54 + 0.14 * hs), 0.25, hs);
@@ -3202,9 +3247,12 @@ static void build_stones(MeshBuilder& mb, const World& w, int idx, V3 anchor) {
 static void build_trees(MeshBuilder& mb, const World& w, int idx, V3 anchor) {
     const SceneData& sc = *w.scene;
     if (idx >= sc.nsec) return;
+    const double near = quality().treeNear;
     for (int i = sc.treeSec[idx]; i < sc.treeSec[idx + 1]; i++) {
         const SceneTree& t = sc.trees[i];
-        tree(mb, V3{t.x, world_ground(*w.route, t.x, t.z), t.z} - anchor, t.size * 0.5, t.seed + i * 7);
+        bool plain = LEAN;
+        if (!plain && near < QUALITY_ALL) { double ts, tl; route_locate(*w.route, t.x, t.z, ts, tl); plain = m_abs(tl) > near; }
+        tree(mb, V3{t.x, world_ground(*w.route, t.x, t.z), t.z} - anchor, t.size * 0.5, t.seed + i * 7, plain);
     }
 }
 
@@ -4766,7 +4814,15 @@ static void build_branches(MeshBuilder& mb, MeshBuilder& nb, MeshBuilder& fb, co
             }
         }
         // ties, at the pitch of the route's own and square to the track; through a switch the senior track's run under both
-        if (!railsOnly) {
+        const bool tieBand = LEAN && !quality().leanTies;
+        if (!railsOnly && tieBand)
+            for (int j = 0; j < n; j++) {
+                Col TIE_BAND = snowed(Col{::TIE_BAND.r, ::TIE_BAND.g, ::TIE_BAND.b, 255}, 0.3); TIE_BAND.a = ::TIE_BAND.a;
+                const V3 a = F[j].p - anchor - up * RAIL_H, b = F[j + 1].p - anchor - up * RAIL_H;
+                u32 v = mb.vert(a - F[j].r * 1.3, up, TIE_BAND); mb.vert(a + F[j].r * 1.3, up, TIE_BAND); mb.vert(b + F[j + 1].r * 1.3, up, TIE_BAND); mb.vert(b - F[j + 1].r * 1.3, up, TIE_BAND);
+                mb.tri(v, v + 2, v + 1, true); mb.tri(v, v + 3, v + 2, true);
+            }
+        if (!railsOnly && !tieBand) {
             double len = F[n].d; int nt = (int)(len / 0.55 + 0.5); if (nt < 1) nt = 1;
             for (int k = 0, j = 0; k < nt; k++) {
                 double dd = (k + 0.5) / nt * len;
@@ -6106,7 +6162,7 @@ static void build_street(MeshBuilder& mb, MeshBuilder& lt, const World& w, int i
                 for (int side = -1; side <= 1; side += 2) {
                     if (hash2(q, 77 + side) > 0.40) continue;
                     V3 o = f.p + f.r * (lat_street(rd, sq) + side * (hw - 1.05)) + f.u * -0.015 - anchor;
-                    car_emit(mb, o, f.t * (double)side, (int)(hash2(q, 80 + side) * 5.99));
+                    car_emit(mb, o, f.t * (double)side, (int)(hash2(q, 80 + side) * 5.99), LEAN);
                 }
             }
         }
@@ -6221,13 +6277,14 @@ static bool building_shown(const World& w, const SceneBuilding& b, const float* 
 static int building_band(const World& w, const SceneBuilding& b, const float* pts) {
     double lat;
     if (!building_shown(w, b, pts) || building_near_track(*w.route, b, pts, &lat)) return -1;
-    const int band = (int)m_clamp((m_abs(lat) - BUILDING_NEAR) / WIDE_BAND, 0, WIDE_BANDS - 1);
+    const int band = (int)m_clamp((m_abs(lat) - quality().buildingNear) / WIDE_BAND, 0, WIDE_BANDS - 1);
     return (lat > 0 ? WIDE_BANDS : 0) + band;
 }
 // ... and the buildings of one band modelled in full (WideBand::close)
 static void build_band_close(World& w, int idx, int code) {
     const RouteData& rd = *w.route; const SceneData& sc = *w.scene; Section& sec = w.sections[idx];
     street_segs_gather(w, idx); building_faces_street = faces_street;
+    LEAN = false; building_lean(false);
     MeshBuilder mb, lt;         // (lt: their yard lamps' pools lie in the section's lamplight already; made again here with the lamps, and let go)
     for (int b = sc.bldSec[idx]; b < sc.bldSec[idx + 1]; b++) {
         const float* pts = sc.bpts + sc.blds[b].first * 2;
@@ -6236,39 +6293,49 @@ static void build_band_close(World& w, int idx, int code) {
     sec.bands[code].close = mb.finish();
     lt.v.release(); lt.io.release(); lt.ib.release();
 }
-static void build_section(World& w, int idx) {
+// (the tools' measure, tools/shot.cpp VIEWCOST_PARTS: the triangles each step of build_section has added to the sections' own
+// meshes, over every section built since the counts were last cleared)
+long WORLD_PART_TRIS[WORLD_PARTS];
+const char* const WORLD_PART_NAMES[WORLD_PARTS] = {"ground", "track", "walls, abutments, piers, decks", "wire and poles", "towers, yards, substations", "side tracks", "old platforms", "streets", "paved places, street track", "trees", "grave markers", "water", "parking lots", "buildings"};
+// full: as ever; otherwise lean, the render quality's form for a section far ahead (quality.h): LEAN is set while it is built,
+// and each builder that has a lean form reads it
+static void build_section(World& w, int idx, bool full) {
     const RouteData& rd = *w.route;
     Section& sec = w.sections[idx];
+    LEAN = !full; building_lean(LEAN); sec.full = full;
     double s0 = idx * SECTION_LEN;
     sec.anchor = route_frame(rd, s0).p;
     MeshBuilder mb, lt, nb, fb, wm;
     Vec<RoadCut> cuts;
+    long partLast = 0; auto part = [&](int k) { const long now = (mb.io.n + mb.ib.n + wm.io.n + wm.ib.n) / 3; WORLD_PART_TRIS[k] += now - partLast; partLast = now; };
     tracks_near_build(w, idx);
     street_segs_gather(w, idx); building_faces_street = faces_street;
     gather_cuts(w, idx, cuts, true);
     build_terrain(mb, rd, sec.anchor, s0, cuts);
-    cuts.release();
+    cuts.release(); part(0);
     build_track(mb, rd, sec.anchor, s0, nullptr, 1);
     for (int k = 0; k < ROUTE_TRACKS; k++) build_track(mb, rd, sec.anchor, s0, LAT_TRK[k], 2 + k);
+    part(1);
     retaining_walls(mb, rd, sec.anchor, s0);
-    build_fixtures(mb, nb, fb, rd, sec.anchor, s0);
-    build_towers(mb, nb, fb, w, idx, sec.anchor);
-    build_branches(mb, nb, fb, w, idx, sec.anchor);
+    part(2); build_fixtures(mb, nb, fb, rd, sec.anchor, s0); part(3);
+    build_towers(mb, nb, fb, w, idx, sec.anchor); part(4);
+    build_branches(mb, nb, fb, w, idx, sec.anchor); part(5);
     harrison_spans(mb, w, idx, sec.anchor);
-    build_old_platforms(mb, w, idx, sec.anchor);
+    part(2); build_old_platforms(mb, w, idx, sec.anchor); part(6);
     build_portal(mb, w, idx, sec.anchor);
     rail_abutments(mb, rd, sec.anchor, s0);
     bridge_piers(mb, rd, sec.anchor, s0);
     subway_decks(mb, rd, sec.anchor, s0);
-    street_abutments(mb, w, idx, sec.anchor);
-    build_roads(mb, lt, w, idx, sec.anchor);
+    street_abutments(mb, w, idx, sec.anchor); part(2);
+    build_roads(mb, lt, w, idx, sec.anchor); part(7);
     build_paved_places(mb, w, idx, sec.anchor);
     if (s0 + SECTION_LEN > ROUTE_STREET0 - 20 || line_street_overlaps(s0 - 20, s0 + SECTION_LEN + 20)) build_street(mb, lt, w, idx, sec.anchor);
-    build_trees(mb, w, idx, sec.anchor);
-    build_stones(mb, w, idx, sec.anchor);
-    build_water(mb, w, idx, sec.anchor);
+    part(8); build_trees(mb, w, idx, sec.anchor); part(9);
+    build_stones(mb, w, idx, sec.anchor); part(10);
+    build_water(mb, w, idx, sec.anchor); part(11);
     const SceneData& sc = *w.scene;
     if (idx < sc.nsec) for (int l = sc.lotSec[idx]; l < sc.lotSec[idx + 1]; l++) lot_emit(mb, w, sc.lots[l], sec.anchor);
+    part(12);
     sec.lightT = section_axis(rd, idx); sec.bands = nullptr;
     if (idx < sc.nsec && !w.roam)
         for (int b = sc.bldSec[idx]; b < sc.bldSec[idx + 1]; b++) {
@@ -6297,15 +6364,20 @@ static void build_section(World& w, int idx) {
         }
         code.release();
     }
+    part(13);
     sec.mesh = mb.finish();
     sec.wide = wm.finish();
     builder_box(lt, sec.lightT, sec.lightLo, sec.lightHi);      // the box that holds its lamplight, lying along the track here
     sec.lightLo = sec.lightLo - V3{0.5, 0.5, 0.5}; sec.lightHi = sec.lightHi + V3{0.5, 0.5, 0.5};
+    // (a lean section has no lamplight: it fades out 380 m from the eye, and a section is lean only much further off than
+    // that; world_update. Its lamps themselves are in its own mesh, and light as ever.)
+    if (LEAN) { lt.v.release(); lt.io.release(); lt.ib.release(); }
     sec.lights = lt.finish();
     sec.lodNear = nb.finish();
     sec.lodFar = fb.finish();
     sec.loaded = true;
     w.loadedCount++; w.buildsTotal++;
+    LEAN = false; building_lean(false);
 }
 
 // ---- distant ground ----
@@ -6453,16 +6525,35 @@ bool world_loaded_at(const World& w, double s) {
     int i = (int)(s / SECTION_LEN);
     return i >= 0 && i < w.nsections && w.sections[i].loaded;
 }
+// Is the stretch of line from a to b within `back` behind and `fore` ahead of s? Round the Loop the player's train may be on
+// the southbound line, up to 650 m from the place the line has at its s, and the line turns back on itself: the whole of
+// that stretch counts as where the train is while the train is on any of it.
+static bool stretch_within(const RouteData& rd, double a, double b, double s, double back, double fore) {
+    if (b > s - back && a < s + fore) return true;
+    if (rd.nalt > 1) {
+        const double z0 = rd.altS0 - 400, z1 = rd.altS1 + 400;
+        if (s > z0 && s < z1 && b > z0 - back && a < z1 + fore) return true;
+    }
+    return false;
+}
 void world_update(World& w, double s, int maxBuilds) {
+    const Quality& Q = quality();
     int builds = 0;
+    const double back = w.dir > 0 ? Q.loadBehind : Q.loadAhead, fore = w.dir > 0 ? Q.loadAhead : Q.loadBehind;
+    // (the form: in full within fullAhead and fullBehind, lean beyond; a section is built again in the other form when
+    // it comes within them, or has gone KEEP_MARGIN beyond them. At Ultra every section is in full.)
+    const double fback = w.dir > 0 ? Q.fullBehind : Q.fullAhead, ffore = w.dir > 0 ? Q.fullAhead : Q.fullBehind;
     for (int i = 0; i < w.nsections; i++) {
         double a = i * SECTION_LEN, b = a + SECTION_LEN;
         Section& sec = w.sections[i];
-        double back = w.dir > 0 ? LOAD_BEHIND : LOAD_AHEAD, fore = w.dir > 0 ? LOAD_AHEAD : LOAD_BEHIND;
         bool want = b > s - back && a < s + fore;
         bool keep = b > s - back - KEEP_MARGIN && a < s + fore + KEEP_MARGIN;
-        if (sec.loaded && !keep) section_free(w, sec);
-        else if (!sec.loaded && want && (maxBuilds == 0 || builds < maxBuilds)) { build_section(w, i); builds++; }
+        if (sec.loaded && !keep) { section_free(w, sec); continue; }
+        if (!want && !sec.loaded) continue;
+        const bool full = stretch_within(*w.route, a, b, s, fback, ffore);
+        if (maxBuilds && builds >= maxBuilds) continue;
+        if (!sec.loaded) { build_section(w, i, full); builds++; }
+        else if (sec.full != full && (full || !stretch_within(*w.route, a, b, s, fback + KEEP_MARGIN, ffore + KEEP_MARGIN))) { section_free(w, sec); build_section(w, i, full); builds++; }
     }
     // distant ground: tiles within reach of the track and within sight of the train
     V3 here = route_frame(*w.route, s).p;
@@ -6473,14 +6564,14 @@ void world_update(World& w, double s, int maxBuilds) {
             Tile& t = w.tiles[tj * w.ntx + ti];
             double cx = tile_x(w, ti) + size / 2, cz = tile_z(w, tj) + size / 2;
             double d = m_sqrt((cx - here.x) * (cx - here.x) + (cz - here.z) * (cz - here.z));
-            if (t.loaded && d > FAR_RADIUS + size) { mesh_free(t.mesh); t.loaded = false; w.tilesLoaded--; continue; }
-            if (t.loaded || d > FAR_RADIUS || (maxBuilds && builds >= maxBuilds * 2)) continue;
+            if (t.loaded && d > Q.farRadius + size) { mesh_free(t.mesh); t.loaded = false; w.tilesLoaded--; continue; }
+            if (t.loaded || d > Q.farRadius || (maxBuilds && builds >= maxBuilds * 2)) continue;
             if (t.reach == 2) continue;                       // measured once: a tile's distance from the track does not change
             double ts, lat;
             route_locate(*w.route, cx, cz, ts, lat);
             V3 np = route_frame(*w.route, m_clamp(ts, 0, route_length(*w.route))).p;
             double dt = m_sqrt((cx - np.x) * (cx - np.x) + (cz - np.z) * (cz - np.z));
-            if (dt > FAR_REACH + size * 0.71) { t.reach = 2; continue; }
+            if (dt > Q.farReach + size * 0.71) { t.reach = 2; continue; }
             t.reach = 1;
             t.near = dt < size * 0.71 + 60;
             build_tile(w, ti, tj); builds++;
@@ -6492,6 +6583,15 @@ void world_reload(World& w) {
         if (w.sections[i].loaded) section_free(w, w.sections[i]);
 }
 
+// The render quality has changed: everything built to the old level is let go (the sections, the tiles of far ground and
+// what was measured of the tiles' reach), to be built again by world_update.
+void world_requality(World& w) {
+    world_reload(w);
+    for (int i = 0; i < w.ntx * w.ntz; i++) {
+        if (w.tiles[i].loaded) { mesh_free(w.tiles[i].mesh); w.tiles[i].loaded = false; w.tilesLoaded--; }
+        w.tiles[i].reach = 0;
+    }
+}
 void world_set_season(World& w, Season s) {
     w.season = SE = s;
     world_reload(w);

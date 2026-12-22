@@ -159,11 +159,36 @@ static void car_shape(MeshBuilder& mb, Col c) {
     }
     bumper(mb, 0.92, 0.38, 0.50, -2.42, -1, V_CHROME); bumper(mb, 0.92, 0.38, 0.50, 2.42, 1, V_CHROME);
 }
+// The same sedan in outline only: a standing car away from the track or far ahead, where the render quality has it so
+// (quality.h, carNear). Its body from six sections, as wide at the nose and the tail as the mudguards make the other; the
+// windscreen, the rear window and a window each side; and a dark skirt from the sills to the ground, where the wheels and
+// the shadow under the car are. 72 triangles (the other has about 390).
+static void car_shape_plain(MeshBuilder& mb, Col c) {
+    static const double B[][7] = {
+        {-2.33, 0.86, 0.40, 0.86, 0.78, 0.40, 0.92},
+        {-0.72, 0.90, 0.32, 0.90, 0.98, 0.66, 1.12},
+        {-0.28, 0.90, 0.32, 0.88, 1.00, 0.60, 1.56},
+        { 0.95, 0.90, 0.32, 0.88, 1.00, 0.60, 1.55},
+        { 1.55, 0.90, 0.34, 0.88, 0.98, 0.56, 1.12},
+        { 2.36, 0.84, 0.42, 0.80, 0.72, 0.40, 0.80}};
+    const int n = sizeof B / sizeof *B; const double* s = &B[0][0];
+    Col band[3]; mono(c, 3, band);
+    loft(mb, s, n, 3, band);
+    auto T = [&](int i, double sx) { return sec_at(s, 3, i, 2, sx); };
+    auto L = [&](int i, double sx) { return sec_at(s, 3, i, 1, sx); };
+    pane(mb, T(1, -1), T(1, 1), T(2, 1), T(2, -1), 0.06, 0.94, 0.13, 0.87, V3{0, 0.5, -1});
+    pane(mb, T(4, -1), T(4, 1), T(3, 1), T(3, -1), 0.24, 0.76, 0.22, 0.78, V3{0, 0.5, 1});
+    for (int sx = -1; sx <= 1; sx += 2) {
+        pane(mb, L(2, sx), L(3, sx), T(3, sx), T(2, sx), 0.06, 0.94, 0.14, 0.86, V3{(double)sx, 0.3, 0});
+        faceq(mb, V3{sx * 0.84, 0.02, -2.20}, V3{sx * 0.84, 0.02, 2.24}, V3{sx * 0.84, 0.42, 2.24}, V3{sx * 0.84, 0.42, -2.20}, V_DARK, V3{(double)sx, 0, 0});
+    }
+    for (int e = -1; e <= 1; e += 2) { const double z = e < 0 ? -2.20 : 2.24; faceq(mb, V3{-0.84, 0.02, z}, V3{0.84, 0.02, z}, V3{0.84, 0.42, z}, V3{-0.84, 0.42, z}, V_DARK, V3{0, 0, (double)e}); }
+}
 static const Col CAR_COLOURS[6] = {{24, 24, 26, 255}, {92, 28, 30, 255}, {30, 58, 44, 255}, {34, 44, 78, 255}, {150, 150, 146, 255}, {196, 186, 150, 255}};
 // a standing car as part of a larger mesh: at o, facing fwd
-void car_emit(MeshBuilder& mb, V3 o, V3 fwd, int colour) {
+void car_emit(MeshBuilder& mb, V3 o, V3 fwd, int colour, bool plain) {
     MeshBuilder tmp;
-    car_shape(tmp, CAR_COLOURS[colour % 6]);
+    if (plain) car_shape_plain(tmp, CAR_COLOURS[colour % 6]); else car_shape(tmp, CAR_COLOURS[colour % 6]);
     V3 z = normalize(V3{fwd.x, 0, fwd.z}) * -1.0, x = cross(V3{0, 1, 0}, z);
     u32 base = (u32)mb.v.n;
     for (int i = 0; i < tmp.v.n; i++) {
