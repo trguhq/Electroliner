@@ -109,31 +109,36 @@ window.ElSound = (() => {
     mod.connect(dev); dev.connect(car.frequency); car.connect(amp); amp.connect(dest);
     car.start(t); mod.start(t); car.stop(t + decay + 0.05); mod.stop(t + decay + 0.05); car.onended = () => amp.disconnect();
   }
-  // The blow of a wheel on a rail joint, in its layers (JOINT VOICE; until then `click`: two struck FM voices at 82 and
-  // 410 Hz, each over within a hundredth of a second, so that against the rumble only their tick was heard: "light and
-  // clicky"). A wheel carrying five tons drops across the gap between two 39 ft rails and strikes the end of the next:
-  // a push of a few thousandths of a second, and what is heard of it is what it sets ringing, each part at its own
-  // pitch and dying away at its own rate:
-  //  - tick, ring: steel on steel, the rail ends and the joint bars. Short and bright; the least of it.
-  //  - knock: the wheel and axle bouncing once on the rail, the ties and the ballast under them, about 150 Hz and dead
-  //    within a cycle or two.
+  // The blow of a wheel on a rail joint, in its layers (after 0.2.63; until then `click`: two struck FM voices at 82 and
+  // 410 Hz, each over within a fiftieth of a second, whose low part was 3 to 18 dB under the rumble in its own band, so
+  // that only what they had from 250 to 2000 Hz was heard: "light and clicky").
+  // A wheel carrying five tons drops across the gap between two 39 ft rails and strikes the end of the next: a push of
+  // a few thousandths of a second, and what is heard of it is what it sets ringing, each part at its own pitch and
+  // dying away at its own rate:
+  //  - tick: steel on steel at the rail ends. The energy of such a blow is at 630 to 1100 Hz and gone in 3 ms; 1000 Hz.
+  //  - ring: the rail on its seat (300 to 500 Hz) and the joint bars; 430 Hz, a few thousandths of a second.
+  //  - knock: rail and ties on the ballast, a heavily damped bounce (the track's own resonances are about 100 Hz and
+  //    200 to 300 Hz): one broad dull resonance at 135 to 165 Hz, dead within a cycle or two.
   //  - truck, frame: the blow goes up through the axle boxes into the truck's cast steel frame, which answers with a
-  //    thud, a few cycles about 85 Hz, and its next mode an octave above (which small loudspeakers can give).
-  //  - body: from the truck through the bolster into the car's underframe and floor: a boom about 48 Hz, softer, a
-  //    hundredth of a second later and twice as long. Felt more than heard; inside the car it leads.
+  //    thud: a few cycles at 82 to 90 Hz (a frame's first bending modes), and a mode an octave above (ASSUMED), which
+  //    small loudspeakers can give.
+  //  - body: from the truck through the bolster into the car's underframe and floor: a boom at 46 to 52 Hz (the rate
+  //    at which wheel and axle bounce on the track, the slow part of the blow), softer, a hundredth of a second later
+  //    and about twice as long. Felt more than heard; inside the car it leads.
   //  - span, span2: on a steel span or the 'L' structure the blow rings the girders at the pitches of their drumming
-  //    (rumbleVoice), for longer than anything else.
-  //  - ground: for a train going by, the thud of its trucks as the ground brings it, in place of truck and body.
+  //    (rumbleVoice: 60 to 76 Hz and its octave), for longer than anything else.
+  //  - ground: for a train going by, the thud of its trucks as the ground brings it (72 Hz), in place of truck and body.
+  // Where the figures are from, and which are ASSUMED: docs/DATA.md, "The blow on a rail joint".
   // Each part is a resonator (a bandpass filter: struck, it rings at its frequency and falls to a tenth in 0.73 Q
   // cycles) and the blow a pulse into all of them: a steady 1 through a gain opened for 4 ms. The resonators stand
   // ready, so a blow creates no nodes: it is three events on the exciter's gain (`click` made eight nodes a blow).
   // At speed the blows come quicker and harder and the pulse is shorter (so a little sharper), and every part is
   // damped more, so that each blow stays apart from the next: at 80 mph the truck's thud is under a tenth before the
-  // second axle strikes, 56 ms on, and the body's boom a hundredth before the next joint.
-  // Figures, and where from (docs/DATA.md, "The blow on a rail joint"): Hz, Q, and the peak of the part's answer to a
-  // pulse of unit height (worked out, to set levels by; negative where a part swings the other way first: all one
-  // way, the parts' first swings piled up into one sharp spike at the blow, which was its loudest instant and a click).
-  const JOINT = { tick: [1450, 5, 0.0378], ring: [430, 6, -0.1179], knock: [150, 2.4, 0.3103], truck: [85, 3.5, -0.1818], frame: [176, 6, 0.1787],
+  // second axle strikes, 56 ms on, and the body's boom under a hundredth well before the next joint.
+  // JOINT: Hz, Q, and the peak of the part's answer to a pulse of unit height (worked out, to set levels by; negative
+  // where a part swings the other way first: all one way, the parts' first swings piled up into one sharp spike at
+  // the blow, which was its loudest instant and a click).
+  const JOINT = { tick: [1000, 5, 0.0550], ring: [430, 6, -0.1179], knock: [150, 2.4, 0.3103], truck: [85, 3.5, -0.1818], frame: [176, 6, 0.1787],
                   body: [48, 4, -0.1088], span: [68, 8, -0.0827], span2: [136, 8, 0.1344], ground: [72, 3.5, -0.1587] };
   const J_RISE = 0.001, J_FALL = 0.003, J_LEAD = 0.01;      // s: the pulse; and how far ahead a blow is set (a pulse set for "now" could be half over before it is played)
   // full: the driven train's (every part); otherwise another train's (ring, knock and ground only)
@@ -150,32 +155,35 @@ window.ElSound = (() => {
     const P = {};
     for (const name of full ? ['tick', 'ring', 'knock', 'truck', 'frame', 'span', 'span2'] : ['ring', 'knock', 'ground']) P[name] = part(name);
     if (full) { const late = ctx.createDelay(0.05); late.delayTime.value = 0.012; exc.connect(late); from = late; P.body = part('body'); }
-    // a part's pitch, damping and level (w: the peak it is to reach for a blow of strength 1) from time t; only what has changed is set
-    const set = (p, f, q, w, t) => {
-      if (Math.abs(f - p.f) > 0.003 * p.f) { p.f = f; p.b.frequency.setValueAtTime(f, t); }
+    // a part's pitch (f, times this joint's own `pitch`), damping and level (w: the peak it is to reach for a blow of strength 1)
+    // from time t; only what has changed is set
+    const set = (p, f, q, w, t, pitch = 1) => {
+      const fp = f * pitch, gn = w * (q / p.k[1]) * (p.k[0] / f) / p.k[2];
+      if (Math.abs(fp - p.f) > 0.003 * p.f) { p.f = fp; p.b.frequency.setValueAtTime(fp, t); }
       if (Math.abs(q - p.q) > 0.01 * p.q) { p.q = q; p.b.Q.setValueAtTime(q, t); }
-      const gn = w * (q / p.k[1]) * (p.k[0] / f) / p.k[2];
       if (Math.abs(gn - p.w) > 0.01 * Math.abs(gn)) { p.w = gn; p.g.gain.setValueAtTime(gn, t); }
     };
     return {
       // at: when; g: the blow's strength; p: this joint's own pitch (about 1); v: m/s; steel: on a steel span, 0..1;
-      // dop: Doppler; far: metres off (another train's)
-      hit(at, g, p, v, inside, steel, dop, far) {
+      // dop: Doppler; far: metres off (another train's). second: the truck's second axle on the same joint: the parts
+      // are left as the first set them and the pulse is a quarter longer, so duller (the "thunk" of "ka-thunk")
+      hit(at, g, p, v, inside, steel, dop, far, second) {
         if (g < 0.004) return;
         const t = Math.max(at, ctx.currentTime + J_LEAD, busy + 0.002), u = clamp(v / 36, 0, 1);
-        if (full) {
+        if (second) { /* as the first left them */ }
+        else if (full) {
           const lo = small ? 0.3 : 1, md = small ? 1.5 : 1;      // (a small loudspeaker: little spent on what it cannot give, more on the octave above)
           const c = inside ? 900 : 3600; if (c !== cut) { cut = c; out.frequency.setValueAtTime(c, t); }
-          set(P.tick, 1450 * p, 5, inside ? 0.03 : 0.035, t); set(P.ring, 430 * p, 6, inside ? 0.04 : 0.09, t);
-          set(P.knock, (135 + 30 * u) * p, 2.4, (inside ? 0.135 : 0.20) * (small ? 1.2 : 1), t);
+          set(P.tick, 1000, 5, inside ? 0.024 : 0.04, t, p); set(P.ring, 430, 6, inside ? 0.04 : 0.11, t, p);
+          set(P.knock, 135 + 30 * u, 2.4, (inside ? 0.135 : 0.22) * (small ? 1.2 : 1), t, p);
           set(P.truck, 82 + 8 * u, 4.2 - 1.4 * u, (inside ? 0.21 : 0.20) * (small ? 0.75 : 1), t); set(P.frame, 2.07 * (82 + 8 * u), 7 - 2 * u, (inside ? 0.07 : 0.08) * md, t);
           set(P.body, 46 + 6 * u, 4.8 - 2 * u, (inside ? 0.15 : 0.05) * lo, t);
-          set(P.span, 60 + 0.45 * v, 9 - 3 * u, (inside ? 0.08 : 0.09) * steel, t); set(P.span2, 120 + 0.9 * v, 9 - 3 * u, (inside ? 0.05 : 0.06) * steel, t);
+          set(P.span, 60 + 0.45 * v, 9 - 3 * u, (inside ? 0.08 : 0.06) * steel, t); set(P.span2, 120 + 0.9 * v, 9 - 3 * u, (inside ? 0.05 : 0.04) * steel, t);
         } else {
-          set(P.ring, 430 * dop, 6, 0.14 / (1 + far / 60), t); set(P.knock, (135 + 30 * u) * dop, 2.4, 0.26 / (1 + far / 200), t);
-          set(P.ground, 72 * dop, 3.8 - u, 0.30 * (small ? 0.75 : 1), t);
+          set(P.ring, 430, 6, 0.14 / (1 + far / 60), t, dop); set(P.knock, 135 + 30 * u, 2.4, 0.26 / (1 + far / 200), t, dop);
+          set(P.ground, 72, 3.8 - u, 0.30 * (small ? 0.75 : 1), t, dop);
         }
-        const k = 1 - 0.2 * u;      // (the pulse shorter, and as much in it)
+        const k = (1 - 0.2 * u) * (second ? 1.25 : 1);      // (the pulse shorter or longer, and as much in it)
         exc.gain.setValueAtTime(0, t); exc.gain.linearRampToValueAtTime(g / k, t + J_RISE * k); exc.gain.linearRampToValueAtTime(0, t + (J_RISE + J_FALL) * k);
         busy = t + (J_RISE + J_FALL) * k;
       },
@@ -333,11 +341,16 @@ window.ElSound = (() => {
       // (0.2.11: each joint is struck by the two axles of the truck in turn, the second one wheelbase behind the first:
       // "ka-thunk", the two drawing together as the train gathers speed, and no two joints quite alike. Still one beat
       // a joint. WHEELBASE ASSUMED 2 m (6 ft 6 in); the other trucks, a rail length away, strike in step and are not made.)
-      // (JOINT VOICE: each knock is the whole blow, tick, knock, truck and body (jointVoice), and it is harder with speed
-      // where from 0.2.2 it was softened above 30 mph to keep the knocks apart: the parts' damping does that now.)
-      if (v > 0.6) { const g = clamp(v / 7, 0.4, 1) * (0.9 + 0.25 * clamp(v / 36, 0, 1));
+      // (After 0.2.63: each knock is the whole blow, tick, knock, truck and body (jointVoice); the second axle's is softer and
+      // duller, where it was a knock pitched 7 per cent lower; and the blows are harder with speed, where from 0.2.2 they
+      // were softened above 30 mph to keep them apart: the parts' damping does that now.)
+      // (Outside: the blow comes from a truck, some 3 m further along the train than the end of the car that the train's
+      // other sounds are measured from, ASSUMED. And nearer than 14 m, as from the camera before the train's nose, it is held
+      // to what it is from 17 m: at speed on a steel span the running noise alone reached 0.97 of full scale there in the
+      // loudest minute measured, and the blows on top of it went over.)
+      if (v > 0.6) { const g = clamp(v / 7, 0.4, 1) * (0.9 + 0.25 * clamp(v / 36, 0, 1)) * (inside ? 1 : distGain(Math.max(h[OWN_DIST] + 3, 17), 14, 900) / Math.max(og, 1e-4));
         const p1 = 0.95 + 0.1 * Math.random(), g1 = g * (0.85 + 0.3 * Math.random());
-        own.joint.hit(now, g1, p1, v, inside, steel, 1, 0); own.joint.hit(now + WHEELBASE / v, g1 * (0.72 + 0.2 * Math.random()), p1 * 0.93, v, inside, steel, 1, 0); }
+        own.joint.hit(now, g1, p1, v, inside, steel, 1, 0, false); own.joint.hit(now + WHEELBASE / v, g1 * (0.72 + 0.2 * Math.random()), p1, v, inside, steel, 1, 0, true); }
     }
     // brakes: air let into or out of the cylinders, shoes grinding on the wheels, and the squeal of the last few yards
     const dbr = Math.abs(br - own.brake) / Math.max(dt, 0.004); own.brake = br;
@@ -380,8 +393,8 @@ window.ElSound = (() => {
         e.motor.set(tv, epw, ekind, false, g * 1.4, dop, now, dt);
         e.rumble.set(g * 0.55 * clamp(tv / 2.5, 0, 1) * Math.pow(clamp(tv / 26, 0.02, 1.6), 0.42) * 1.95, 0, tv, 0.65);
         e.run += tv * dt;
-        // (JOINT VOICE: its joints as the driven train's, by the parts that carry: the knock, and the thud of its trucks through the ground)
-        if (e.run > RAIL / 2) { e.run %= RAIL / 2; if (tv > 0.6) { const jg = g * clamp(tv / 7, 0.4, 1) * (0.9 + 0.25 * clamp(tv / 36, 0, 1)); e.joint.hit(now, jg, 1, tv, false, 0, dop, d); e.joint.hit(now + WHEELBASE / tv, jg * 0.86, 1, tv, false, 0, dop, d); } }
+        // (after 0.2.63: its joints as the driven train's, by the parts that carry: the knock, and the thud of its trucks through the ground)
+        if (e.run > RAIL / 2) { e.run %= RAIL / 2; if (tv > 0.6) { const jg = g * clamp(tv / 7, 0.4, 1) * (0.9 + 0.25 * clamp(tv / 36, 0, 1)); e.joint.hit(now, jg, 1, tv, false, 0, dop, d, false); e.joint.hit(now + WHEELBASE / tv, jg * 0.86, 1, tv, false, 0, dop, d, true); } }
         e.horn.set((fl & 1) !== 0, (fl & 8) ? 2 : (fl & 4) ? 0 : 1, dop, g * 0.9);
         if ((fl & 2) && now >= e.at) { e.at = now + 0.46; strike(e.pan, 520 * dop, 1.41, 5, g * 0.6, 0.95, now); }
       } else if (k === 2) {           // a crossing's bell: a gong struck three times a second
