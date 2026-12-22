@@ -5719,3 +5719,141 @@ Sources:
 - It was scaled to 0.6 at most on a phone and 0.8 on a tablet; now 0.75 and 1, still fitted to stand clear above the pad's
   buttons (6 px over the highest of them, where it was 16), so at its fullest (time, next stop, signal, speed restriction)
   it reaches down to them. `web/electroliner.js`, `web/index.html`.
+
+## Tower 18, the junction at Lake and Wells Streets, laid as it was in 1950 (not yet published)
+
+The owner, of the 'L' junction at 6.4 mi: "right going smoothly to right, left going smoothly to left, straight going
+dead straight through, all uniform track types. Clean this completely up." The junction was re-drawn from nothing.
+
+**What was wrong.**
+- It was today's map's junction, which is the one built in 1969: both Lake Street tracks straight through, and
+  double-track curves in three of the four corners, every one of them the map's few nodes smoothed. That junction did
+  not exist in 1950 (`docs/CTA_ROUTES_1950.md`, "(b) Junctions"), and a dozen pieces of track, each with its own deck,
+  ties and rails, lay through one another in it.
+- Our own curve had no one radius: by station 116, 74, 52, 39, 32, 28, 28, 29, 34, 42, 57 and 85 m. The track beside
+  ours went round with it between 3.70 and 4.18 m off.
+- Nothing was at one level. Our track began to climb to the Wells Street bridge 60 m before the curve and rose half a
+  metre round it; the southbound line was one even grade from Tower 12 and stood 0.7 m above the Lake Street tracks it
+  crossed; the side tracks stood anywhere between 187.27 and 187.96 m.
+- Every side track's ties in the whole model (not only here) were wound upside down: their tops faced down, were
+  never lit, and showed near black beside the brown ties of the route's own tracks. That is what made the junction's
+  tracks look like different kinds of track.
+- Where two tracks crossed, both laid their ties through each other. The route's own curve was drawn in 5 m chords (a
+  ten degree corner at every station of a 30 m curve) while its ties were set on the true curve. The route's bents
+  stood every 50 ft along our track whatever was beside it, so columns came up through other tracks' decks.
+
+**The layout of 1913 to 1969**, which is what is laid (chicago-l.org, Tower 18: the text, and its track map of the
+junction "between the 1913 and 1969 service revisions"; both Loop tracks ran counter-clockwise):
+- the Wells Street southbound track (the Outer Loop; the North Shore's southbound line) dead straight through;
+- our own track, the only way north: one curve to the right out of the Outer track in Lake Street;
+- the Inner Loop's curve from Lake Street left into Wells Street, and outside it the "Outer-Loop-around" curve from
+  the Outer track to the Outer track (in place until 6 September 1961; no regular trains in 1950);
+- the Lake Street trains' way in: the eastbound Lake Street track curves right, across the Wells Street Outer track,
+  onto the Inner; beyond that switch the eastbound track is a dead end, with a bumping post;
+- the Lake Street trains' way out: off the Inner track in Lake Street by a reverse curve, across the
+  Outer-Loop-around curve and the straight Wells Street track, onto the westbound Lake Street track, which lies on
+  the line of our own;
+- the tower, which stood inside the junction, where the eastbound track was carried through in 1969.
+There was no track from the north leg to the west, and neither Lake Street track ran straight through.
+
+**How it is set out.** `tools/build_route.py` lays our own track and gives the measures; `tools/tower18.py` (new,
+called by `tools/build_branches.py` after every other rule) takes out whatever side track lay in the junction and
+lays the rest; every track is an exact straight or an exact circular curve.
+- Our curve is one arc of 35.73 m radius (117 ft) turning 89.17 degrees, from s = 10,286.4 to 10,341.9, tangent to
+  the Lake Street and Wells Street straights. The real curve was of 90 ft (27.4 m). ESTIMATED radius: it is the one
+  that keeps the line's length. A 90 ft curve between the same two straights is 3.5 m longer, and every place north
+  of here would move by that. The length kept is the one the tools measure, from station to station in straight
+  lines: a first try that kept the true length along the arc was 4 cm out by that measure, and 4 cm was enough to
+  shift the North Shore's branch platforms 80 km away by up to 3 m (`tools/nsl_branches.py` finds places by distance
+  along the stations). Stations 10,250 to 10,380 are set out again, 5.0016 m apart along the curve, moved by up to
+  0.62 m; the count of stations (30,134) and every station outside those is as it was.
+- All the curves leave Lake Street at one station (square across from where ours begins) and reach Wells Street at
+  one: the Inner Loop's curve 34.50 m, the Outer-Loop-around curve 38.45 m (concentric to within the 0.05 m by which
+  the tracks' spacings in the two streets differ), turning 90.9 degrees; the Lake Street trains' curve in 35.61 m,
+  turning 89.1 degrees; their way out a reverse curve of 45.7 m (150 ft, ASSUMED) turning 16.8 degrees each way over
+  26.4 m; the dead end 14 m (ASSUMED).
+- The Inner track in Lake Street is held 3.90 m from ours for the last 90 m and ends where our curve begins. Through
+  the curve our track is single (the route's third column absent, `sb` 0, from s = 10,290 to 10,340). North of it the
+  track beside ours is the southbound line carried straight on (3.897 m off at s = 10,345, eased to the 3.93 m it
+  keeps over the river). The southbound line still runs from s = 8,680 to 10,360 and its points are where they were.
+- The two Lake Street tracks from the west are brought onto the lines of the Loop's two over their last 70 m (by
+  0.36 m and 0.20 m), so the westbound one is dead straight with our own across the junction.
+- One level: 187.219 m, the Loop's level in Lake Street, from s = 10,115 to the end of our curve at 10,345, and for
+  every track in the junction. The rise to the Wells Street bridge begins beyond the curve and is back on the old
+  profile 100 m on (16.9 per mille at its steepest; the rails are still 5.6 m over the raised street by the river).
+  The southbound line is level with the Loop from Tower 12 to here: its rails in Wells Street and Van Buren Street
+  are lower than they were by up to 0.76 m (at the junction; nothing at Tower 12), and the 15 side tracks that take
+  their height from it (in Wells Street and Van Buren Street, and the curves at Tower 12) by up to 0.65 m with it.
+- Structure (`src/gen/junctions.cpp`, new, written by `tools/build_branches.py`): 16 bents set out by hand under the
+  junction, their columns in the two streets' own rows of columns or outside them, four at the corners of the crossing
+  with a girder along each side; 136 pieces of the deck's own steel between tracks that part or meet less than a
+  deck's width apart. The route's own bents are left out from s = 10,290 to 10,345, and the side tracks' own inside
+  the junction. ASSUMED: every column's place (no plan of the steelwork was found).
+- The tower: two storeys, frame, hipped roof with a stove's chimney, windows all round the upper floor, a door at
+  track level, an outside stair (the text; photographs of about 1900, the 1930s, the early 1950s and 1964). ESTIMATED
+  from the photographs: 3.4 m by 4.6 m, 5.3 m to the eaves, the stair on the east. ASSUMED: green walls and cream
+  trim (a colour photograph of 1964). It is not lit at night.
+
+**Drawing (`src/world.cpp`), for every junction, not only this one.**
+- Side tracks' ties are wound the right way up: they are the route's brown everywhere now. This changes the look of
+  every side track in the model (yards, sidings, the 'L's other lines), for the better.
+- At a crossing the senior track's ties run through and the other's stop either side of them (the order is the
+  route's own tracks, then side tracks in the order they are laid; at Tower 18 the straight tracks first). Tracks
+  that run within about 25 degrees of each other share long timbers as before.
+- The route's own tracks, deck, girders and third rail are swept every 1.25 m where the line curves on less than
+  150 m radius (the Loop's corners and the few curves like them), every 5 m elsewhere as before.
+- One of the route's other tracks is drawn only between two stations that both have it. (It was carried half a
+  station on past its end, which ran its ties 2.5 m beyond its rails and hid the first length of a side track that
+  took it on.) No girder is drawn slantwise where the track beside ours ends or begins at once.
+- A side track can carry a third rail (two new flags: on its left, on its right), of the route's section and broken
+  like the route's where another track comes within its reach. Only the tracks inside Tower 18 are given one; the
+  side tracks beyond still have none. ASSUMED sides.
+- `src/route.cpp`: where the southbound track begins or ends at once, a train's place is taken from the nearer
+  station, not slid across from 0. `tests/test_main.cpp`: the route may be single between s = 10,250 and 10,360.
+
+**The CTA's courses** (`tools/build_cta_paths.py`, both lines) find their own way over the new tracks, and the
+Lake Street course is now AS IN 1950: in by its curve onto the Inner track, round the Inner Loop, out by the
+reverse curve (it went by the Outer track and a pair of scissors that were never there; the note NOT AS IN 1950 in
+the section of 15 December no longer holds). Lengths and calls against before: Ravenswood 21,174 m and 28 calls
+(the same), Lake Street 5,745 m and 10 calls (the same; over 6 tracks where it was 11), Metropolitan 8,280 m
+(8,286) and 24 calls, Evanston Express 39,255 m and 22 calls (the same; on the Evanston line 48,972 m and 40 calls,
+the same). The other six courses do not come here and are unchanged. A course on the southbound line takes that
+line's own heights now.
+
+**What the tools changed, against the files as they were.** `route_howard_dempster.cpp`: points s = 10,220 to
+10,480 only (plan within 10,255 to 10,375, heights lower by up to 0.6 m), the southbound line's heights, the two
+track columns from 10,160 to 10,395, the ground rows 10,245 to 10,360; stops, spans, structure and grid identical.
+`branches.cpp`: 1,283 side tracks identical, 15 in the same place and lower (above), 12 old junction and approach
+tracks replaced by 7. `branches_evanston.cpp`: the same (900 identical, 16 lower), and its seven junction tracks are
+point for point the main line's. `route_evanston.cpp`, `line_evanston.cpp`, `nsl_courses.cpp`, `passing.cpp`,
+`old_stations.cpp`: unchanged. The scene was not made again: no building stands within 9.3 m of a new track's centre
+line (the scene's own rule is 7 to 8 m). `tools/build_branches.py` needs `build/scene_report_for_route.txt` to be
+there (without it the passing tracks' crossovers come out differently; that was so before).
+
+**Left out or not known.**
+- A short dead-end track the map of 1930 shows between the two tracks north of the junction: they stand 3.9 m apart
+  in the model, which leaves no room. The crossovers worked from the tower (the text: in Lake Street at LaSalle
+  Street and in Wells Street south of Randolph Street; the map also draws one in Lake Street west of the junction),
+  by which Ravenswood trains reached the Inner Loop late in the evening and on Sundays: that routing is not modelled.
+- Where the Lake Street trains' curve in crosses the Outer-Loop-around curve. The map, which is not to scale, draws
+  the Outer-Loop-around curve joining the straight Wells Street track first, so that the Lake Street trains cross one
+  track. As laid, with every curve reaching Wells Street at one station, they cross the straight track and then, 4 m
+  on, the Outer-Loop-around curve, which joins the straight 12 m further south. ASSUMED.
+- The true radii, the switches' leads and the diamonds' angles: all follow from our curve's radius, which follows
+  from the line's length. With the real 90 ft the junction would be a fifth tighter all round.
+- The 1938 air photograph on disk is too blurred under the structure to show a track.
+- Signals, the rods and cables from the tower, and walks and railings inside the junction are not drawn (no walk or
+  railing is drawn within 16 m of a side track anywhere on the 'L').
+- The start screen's maps are bitmaps and were not redrawn.
+
+**Checks.** Quick tests 242,301 checks, 0 failed (two of the route's tests were changed as above). Clark and Lake to
+the Merchandise Mart driven both ways (`./build/test segment 8 10`): 15,762 checks, 0 failed, and the same on the
+Evanston line (`LINE=1`); Roosevelt Road to Chicago Avenue (`segment 0 12`, 3,825 m each way): 44,625 checks, 0
+failed. The quick tests run on the Evanston line fail the same nine checks as before (the North Shore's branches
+and signals, which that line has not). The web program builds, with its imports all given by the page.
+CTA trains were run for 15 minutes from 8 a.m., noon and 5:30 p.m. and listed, before and after: the same number of
+trains out on every service at the end, but for one North-South train fewer at noon (a southbound one that stood at
+the subway incline, where such trains leave the model, and had already gone); the nearest two cars of different
+trains 6.2, 3.6 and 6.2 m apart (5.8, 3.8, 5.8 before); no train stood on a switch. They were also rendered every
+5 s from over the junction for a minute and a quarter of the morning rush: each train keeps its track. Plans drawn before and after with the courses over them; views from the cab both ways, from above and from
+the street. Not driven by hand.

@@ -76,6 +76,9 @@ double route_player_southbound(const RouteData& rd, double s) {
 double route_southbound(const RouteData& rd, double s) {
     double f = m_clamp(s / rd.step, 0, rd.n - 1);
     int i = (int)f; if (i > rd.n - 2) i = rd.n - 2;
+    // (0: a single track, as round our curve at Tower 18. Where the second track ends or begins at once, the nearer station's
+    // figure, as route_track gives it: no run sideways from the one to the other over the five metres between.)
+    if ((rd.sb[i] == 0) != (rd.sb[i + 1] == 0)) return f - i < 0.5 ? rd.sb[i] : rd.sb[i + 1];
     return rd.sb[i] + (rd.sb[i + 1] - rd.sb[i]) * (f - i);
 }
 bool route_alt_frame(const RouteData& rd, double s, Frame& fr) {
