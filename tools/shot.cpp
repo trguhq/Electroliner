@@ -950,6 +950,10 @@ int main(int argc, char** argv) {
         printf("cab %d (of them blended %d), dials %d, hands %d %d %d %d, the leading section's interior as drawn from inside %d, the four interiors as drawn from outside %d\n", (m.cab.nOpaque + m.cab.nBlend) / 3, m.cab.nBlend / 3,
                (m.dials.nOpaque + m.dials.nBlend) / 3, m.needle[0].nOpaque / 3, m.needle[1].nOpaque / 3, m.needle[2].nOpaque / 3, m.needle[3].nOpaque / 3, (m.interiorIn.nOpaque + m.interiorIn.nBlend) / 3, in);
         printf("the leading section's interior as drawn from outside %d\n", (m.interior[0].nOpaque + m.interior[0].nBlend) / 3);
+        V3 ctr = {0, 0, 0}, c, r, u; double sc;
+        for (int k = 0; k < 4; k++) { train_cab_gauge(k, c, r, u, sc); ctr = ctr + c * 0.25; }
+        const V3 eye = {CAB_EYE_X, CAB_EYE_Y, CAB_EYE_D - (TRUCK_POS[0] + TRUCK_POS[1]) * 0.5}, d = eye - ctr, n = cross(r, u);
+        printf("the gauge board from the motorman's eye: %.2f m off, seen %.0f degrees off square\n", length(d), 90 - m_asin_deg(dot(normalize(d), n)));
         return 0;
     }
     if (getenv("CABVIEW")) {     /* the motorman's view, turned: "name,at,yaw,pitch,mph,lever[,fov[,right,up,back]];..." (degrees right and up; the speed and the controller's

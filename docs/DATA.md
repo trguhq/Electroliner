@@ -5786,14 +5786,20 @@ gauges and the fuse boxes; one of the left side with the fan; one of the gauges 
   lettering, the long fuse in its clips, the train telephone's box with its yellow label (TRANPHONE, as it is spelt
   there), the fan and the heat and light bus switch with its wooden handle are 801's (802's fuses stand uncovered).
 - **Left out.** The loose cables and tags of the museum's time, 801's blower and the red box by the door, the windscreen's
-  wiper, the front passenger seat, the trailing end's cab. The controller's handle and the switches do not move.
+  wiper, the front passenger seat, the trailing end's cab. The controller's handle and the switches do not move. The brake
+  valve's handle is off, as in every photograph (it was the motorman's own).
+- **The gauges are further from the eye than they were.** The old board hung on the sloping header about 0.7 m from the
+  motorman's eye and nearly square to it (by the old figures); on the wall over the pane, where the photographs have it,
+  it is 0.85 m off, up and to the left, and is seen 33 degrees off square (`CABTRIS=1` prints both). It is smaller in the
+  view for that, and finer.
 - **Light.** The cab's faces are shaded once, as they are built, by how much of the three windows each one faces, over a
   share that reaches everything; contact shadows under the boards and the cabinets are dark patches blended over the
   walls and floor. Nothing in `gfx.h` or the page's shader is changed.
-- **Cost.** The cab was 2,252 triangles, its dials 216, three hands of 2. It is 20,872, the dials with their figures and
+- **Cost.** The cab was 2,252 triangles, its dials 216, three hands of 2. It is 21,110, the dials with their figures and
   glasses 4,424, the four hands 142; the leading section's interior as drawn from inside 3,944 (the one drawn from
   outside, unchanged, is 2,790). All of it is drawn only from inside the train, once, about a metre from the eye; the
   figures on the dials are stroke lettering (`src/lettering.h`), which is where most of the dials' triangles go.
 - **Tools.** `CABVIEW` (`tools/shot.cpp`) takes two more things after the controller's place: the field of view, and the
   eye moved in the car (`Sim::cabOff`), for pictures of the cab from other places; `SHOT_W` and `SHOT_H` set the
-  picture's size; `CABTRIS=1` prints the triangles.
+  picture's size; `CABTRIS=1` prints the triangles, and how the gauge board stands to the eye. The shot list has five more
+  cab views (`i13_cab_up_at_gauges` to `i17_cab_up_at_gauges_night`).
