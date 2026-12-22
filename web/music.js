@@ -153,6 +153,7 @@ window.ElMusic = (() => {
     }
     car.start(at); mod.start(at); car.stop(stop); mod.stop(stop);
     car.onended = () => { try { amp.disconnect(); } catch (x) {} };
+    return { car, mod, dev, amp, lfo, stop };      // (for a caller that may have to stop it early: web/title_music.js)
   }
   // The instruments, by name: [f multiplier, options] for each FM voice the note is made of
   const INST = {
@@ -386,5 +387,5 @@ window.ElMusic = (() => {
     return st;
   }
 
-  return { church, catalog, perform, program, peal, cathedralIR };
+  return { church, catalog, perform, program, peal, cathedralIR, fm, INST };      // (fm, INST: the voice and the instruments, for the title screen's band in web/title_music.js)
 })();
