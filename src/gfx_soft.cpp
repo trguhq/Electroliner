@@ -9,11 +9,15 @@
 struct SMesh { Vertex* v; u32* idx; int nv, ni; bool used; };
 static SMesh* meshes; static int nmeshes, live;
 static int W, H; static u8* color; static float* depth;
-static float env[ENV_FLOATS]; static long tris;
+static float env[ENV_FLOATS]; static long tris, calls, sent, vsent, liveBytes;
 
 const u8* soft_pixels() { return color; }
 int soft_live_meshes() { return live; }
 long soft_triangles_drawn() { return tris; }
+long soft_draw_calls() { return calls; }
+long soft_triangles_sent() { return sent; }
+long soft_vertices_sent() { return vsent; }
+long soft_live_bytes() { return liveBytes; }
 
 int gfx_mesh_create(const GpuVertex* g, int nv, const u32* idx, int ni) {
     int id = -1;
@@ -30,12 +34,12 @@ int gfx_mesh_create(const GpuVertex* g, int nv, const u32* idx, int ni) {
         for (int k = 0; k < 4; k++) x.c[k] = o.c[k];
     }
     m.idx = (u32*)malloc(4 * (size_t)ni); memcpy(m.idx, idx, 4 * (size_t)ni);
-    m.nv = nv; m.ni = ni; m.used = true; live++;
+    m.nv = nv; m.ni = ni; m.used = true; live++; liveBytes += 20L * nv + 4L * ni;
     return id + 1;
 }
 void gfx_mesh_destroy(int id) {
     SMesh& m = meshes[id - 1];
-    free(m.v); free(m.idx); m.used = false; live--;
+    free(m.v); free(m.idx); m.used = false; live--; liveBytes -= 20L * m.nv + 4L * m.ni;
 }
 void gfx_begin(int w, int h, const float* e) {
     if (w != W || h != H) {
@@ -47,7 +51,7 @@ void gfx_begin(int w, int h, const float* e) {
         color[i * 4] = (u8)(env[25] * 255); color[i * 4 + 1] = (u8)(env[26] * 255); color[i * 4 + 2] = (u8)(env[27] * 255); color[i * 4 + 3] = 255;
         depth[i] = 1e30f;
     }
-    tris = 0;
+    tris = calls = sent = vsent = 0;
 }
 void gfx_layer(const float* e) {
     memcpy(env, e, sizeof(float) * 16);
@@ -110,6 +114,7 @@ static void raster(const SV* p, int flags) {
 
 void gfx_draw(int mesh, const float* xf, int first, int count, int flags) {
     const SMesh& m = meshes[mesh - 1];
+    calls++; sent += count / 3; vsent += m.nv;
     SV* tv = (SV*)malloc(sizeof(SV) * (size_t)m.nv);
     for (int i = 0; i < m.nv; i++) {
         const Vertex& v = m.v[i]; SV& o = tv[i];

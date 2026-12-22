@@ -8646,3 +8646,109 @@ after (the audit prints both).
 **Left out:** the framing itself (joists, stringers, the bents and their bracing): the sides of the 'L''s
 platforms are still plain faces, and the end is a face of two tones; the original stations' pipe railings with
 grille panels; gates and steps at the ends; the names and lamps at the ends.
+
+## What is drawn by its distance from the eye; the free camera's buildings away from the line (not yet published)
+
+The owner asked (22 December 2026) for the viewing distance of gravestones, building interiors and the like to be worked
+out from the camera, not from the tracks, if that can be done without cost to the frame rate. Two different things decide
+what the free camera sees away from the line, and they have different answers.
+
+**What the scene does not hold** (`tools/build_scene.py`: nothing is there to draw; a change means a bigger scene and a
+scene build). Each is taken to a distance from the track:
+
+- grave markers, within 380 m (and more than 12 m); a cemetery's outline, its wall, drives and trees go on to 900 to
+  1100 m, so the markers end in a line across a large cemetery. On the Evanston line Calvary runs 880 m back from the 'L'
+  and has markers on 41 per cent of its ground (3,568); from the main line, which passes 164 m from its corner, on 17 per
+  cent (1,384). Graceland has them on 61 per cent, St. Boniface on 19;
+- buildings, 520 m in the city south of Howard Street (1000 m where the 'L' turns at Sedgwick and North Avenue, any
+  distance along Lake Street west of Tower 18 and along the Metropolitan main line), 840 m north of Howard, 650 m along
+  the Evanston line's own part, 1500 m on the side of a large cemetery or park; streets, their lamps, signals and stop
+  signs, and the drives of cemeteries and parks, 1000 m; parked cars stand in lots beside the larger buildings, so
+  wherever those are; moving traffic only on through streets that come within 650 m of the track;
+- trees beside streets and houses, 430 m (960 m at the Sedgwick and North Avenue turns); a cemetery's or a park's own,
+  900 m; Grant Park's groves, 1500 m;
+- rivers and ponds, 1500 m; the high-tension lines, 6000 m; the ground itself (`tools/build_route.py`), 1200 m from the
+  track and 3000 m to the east for the lake shore: beyond it the free camera is over the flat far land.
+
+None of this was changed. What whole cemeteries would cost was worked out by running the builder's own rule over the
+scene as generated, with a stream of random numbers of its own so that nothing else placed by chance would move: 31,699
+more markers on the main line (20,929 now) and 5,243 more on the Evanston line's own part (Calvary 3,568 to 8,638), about
+12 triangles each: 378,000 triangles along the whole main line, 0.4 MB more scene data, 45,000 more triangles in the
+frame beside Graceland (0.9 per cent there), 60,000 beside Calvary on the Evanston line and 87,000 from the main line.
+Trees out to the buildings' reach would be about 57,000 more (62,000 stand within 430 m now; 50,700 buildings stand
+beyond it), 60 triangles each in leaf: by that count some 4 per cent more triangles in a frame in the city and up to 9
+north of Howard (an estimate, not measured).
+
+**What the simulator holds and chooses to draw or to build.** Already by the eye before this: the landmarks (their
+distant form beyond 4500 m of the eye, their near form within; a station's or a church's rooms through its windows
+within 1000 m; the Evanston line's station houses within 1200 m), Tower 18 and the lattice of towers and catenary
+bridges (1665 m), road vehicles (1600 m, their lamps 700 m), the CTA's and the branch lines' trains (3500 m, glass and
+poles 1200 m), the name boards, the stop areas and the sounds. Everything a section holds (ground, track, streets,
+buildings, trees, grave markers, parked cars, fences, a campus's or a cemetery's grounds) is in the section's one mesh
+and is drawn whenever the section is loaded; sections are loaded 4500 m ahead and 2000 m behind along the line, counted
+from the train's front or from the point of the line nearest the free camera, and the tiles of ground beyond the strip
+within 7000 m of that point and 1250 m of the track. That was left as it is: it already follows the camera along the
+line, and a section takes 20 to 100 ms to build.
+
+Changed:
+
+- **Drawn by the distance from the eye**, at the distances they had along the line from the train's front (or from the
+  free camera's place on the line): the crossings' gates and wigwags (2500 m), the block and siding signals (2500 m), the
+  speed boards (1500 m), the street signals' lamps (sections within 1500 m, lamps within 380 m), the other North Shore
+  trains (3500 m; their poles 1500 m, their glass 1200 m, their lamps 2500 m). `sim_draw`, src/sim.cpp. From a train
+  nothing differs but where the line bends: beside Graceland a two-car train 3,680 m off along the line and 3,495 m off
+  by eye is now drawn.
+- **Lamplight** (the pools on the ground and the lamps' halos of a section, `Section::lights`) fades out by 380 m from
+  the eye in both backends, but was drawn for every section within 2600 m along the line: after dark up to half a million
+  triangles a frame that could not show. A section's is now drawn while any of the box that holds it (lying along the
+  track; `world_lamplight_from`) is within 380 m of the eye. The pictures are the same pixel for pixel.
+- **The free camera's buildings.** A building's windows, doors, chimney and shops are modelled where a train passes it
+  closely: within 230 m of the track or 150 m of the southbound line round the Loop (`building_near_track`,
+  src/buildings.cpp). Elsewhere it has plain walls with a lamp or two for the night, and bare panes on the walls turned
+  to the track; 72 per cent of the scene's 108,000 buildings are so. Modelling them all in full would add 17 to 34 per
+  cent to a frame's triangles in the city and 40 to 80 MB of mesh (measured), so the rule stays for a train. With the free camera out the world
+  is built for an eye that roams (`World::roam`, `world_roam`): in each section those buildings go into a mesh of their
+  own (`Section::wide`), in bands 200 m deep outwards from the line on each side (`WideBand`). While the eye is within
+  200 m of a band's box the band is built again in full (`world_eye`, one a frame; 2 to 12 ms each on this machine,
+  against 20 to 100 ms for a section) and drawn in place of its run of the plain mesh; it is let go when the eye is
+  300 m away. 200 m, not 230: an eye over the track itself, where a train's would be, asks for nothing. Entering or
+  leaving the free camera builds the sections about it afresh, as starting a run does.
+
+**Measured** (`VIEWCOST`, tools/shot.cpp: what a frame hands the graphics card, nothing being culled before it; the
+free camera 200 m to the side of the track, 40 m up; 10 a.m. and 10 p.m., 6 June). Triangles a frame, before and after:
+
+| place | cab, day | cab, night | free camera, day | free camera, night |
+|---|---|---|---|---|
+| the Loop, Lake Street (6.2 mi) | 8,403,017 = 8,403,017 | 8,926,785 to 8,731,353 | 8,441,649 to 8,513,363 | 8,968,995 to 8,775,953 |
+| Graceland Cemetery (12.2 mi) | 4,852,507 to 4,864,715 | 5,194,843 to 5,020,183 | 4,892,397 to 4,904,605 | 5,234,625 to 5,059,965 |
+| Loyola (15.2 mi) | 4,090,756 = 4,090,756 | 4,311,430 to 4,173,658 | 4,101,620 to 4,120,780 | 4,347,406 to 4,237,338 |
+| open country (31.1 mi) | 1,083,533 = 1,083,533 | 1,280,397 to 1,236,933 | 1,138,921 = 1,138,921 | 1,335,853 to 1,292,233 |
+| Milwaukee (92.6 mi) | 3,363,166 = 3,363,166 | 3,653,612 to 3,465,764 | 3,524,542 to 3,551,788 | 3,831,078 to 3,654,564 |
+
+Draws: the cab's by day are the same but beside Graceland (833 to 837, the train named above); at night 13 to 17 fewer;
+the free camera makes 23 to 40 more (one for each section that has such buildings, and one for each band in full). The
+mesh held is the same from the cab, and 1 to 4 MB more with the free camera at these places (20 MB flying low through
+the Loop). Calvary
+on the Evanston line: cab by day 4,147,761 both, at night 4,386,203 to 4,200,419. Twenty pictures from these places,
+before and after the first two changes, are the same in every pixel; with the third, the cab's are still the same and
+the free camera's differ only where a band is in full. Flown 3 km at 25 to 60 m/s (`FLYCOST`): 11 to 33 bands built on
+the way, the longest 12 ms, every mesh accounted for at every frame.
+
+**Left as it is**, each for the owner's decision:
+
+- the markers and the trees above (the scene);
+- the stations of the whole line are one mesh (149,000 triangles on the main line) and their lamplight another
+  (158,000), drawn in every frame wherever the eye is: 2 per cent of a frame in the Loop, 14 per cent in open country by
+  day and 24 at night. Cut into parts by place and drawn by the eye they would cost a handful of draws instead;
+- lamplight in the Loop is still drawn for most sections (a section's lies up to 1000 m either side of a line that
+  turns three corners there, so its box reaches the eye): cut into bands as the buildings are it would save about
+  another 300,000 triangles a frame there at night;
+- 213 of the 924 high-tension towers stand more than 1500 m from the track and have their bracing in two panels, not
+  five, however near the eye comes (`build_towers`); and the lattice's near form goes by the eye's distance from the
+  section's middle on the track, so a tower far out never shows it to an eye beside it;
+- the ground beyond 1250 m of the track, and the sections along the line, as above.
+
+`tools/shot.cpp` has three new modes: `VIEWCOST` (the figures above; `VIEWCOST_PARTS` says where the triangles are and
+how long the sections take to build), `SPOTF` (views from the free camera itself; `SPOTF_PLAIN` without the buildings
+in full) and `FLYCOST` (the free camera flown along a line). The software backend counts the draws, triangles and
+vertices it is handed and the bytes of mesh held (src/gfx_soft.h). Not run here: the tests and the web build.
