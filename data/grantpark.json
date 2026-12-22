@@ -50,7 +50,7 @@
      "ns_m": 40.0,
      "offset_east_m": -23.2,
      "offset_south_m": 0.0,
-     "shape": "pyramid",
+     "shape": "gable_across",
      "note": "pediment over the central pavilion (model as a low gable) [estimated]"
     },
     {
@@ -90,7 +90,8 @@
    ],
    "confidence": 3,
    "height_ft_cited_m": null,
-   "notes": "Later wings to exclude: Ferguson 1958, Morton 1962, Rubloff/Columbus Drive building 1976-77, Rice 1988, Modern Wing 2009 (all in today's OSM outline 23891004)."
+   "notes": "Later wings to exclude: Ferguson 1958, Morton 1962, Rubloff/Columbus Drive building 1976-77, Rice 1988, Modern Wing 2009 (all in today's OSM outline 23891004).",
+   "review": "Reviewed December 2026: its pediment is drawn as a gable facing the front, not a pyramid."
   },
   {
    "rank": 2,
@@ -355,7 +356,7 @@
      "ns_m": 19.5,
      "offset_east_m": -1.6,
      "offset_south_m": -58.0,
-     "shape": "pyramid",
+     "shape": "gable_across",
      "note": "north pediment [estimated]"
     },
     {
@@ -375,7 +376,7 @@
      "ns_m": 20.5,
      "offset_east_m": 0.2,
      "offset_south_m": 58.5,
-     "shape": "pyramid",
+     "shape": "gable_across",
      "note": "south pediment [estimated]"
     }
    ],
@@ -405,7 +406,8 @@
    ],
    "confidence": 3,
    "height_ft_cited_m": null,
-   "notes": ""
+   "notes": "",
+   "review": "Reviewed December 2026: its pediments are drawn as a gable facing the front, not a pyramid."
   },
   {
    "rank": 5,
@@ -554,6 +556,26 @@
     {
      "from_m": 0,
      "to_m": 15,
+     "ew_m": 28,
+     "ns_m": 22,
+     "offset_east_m": -31,
+     "offset_south_m": 0,
+     "shape": "box",
+     "note": "the entrance hall between the portico and the rotunda, higher than the galleries [the State Geological Survey's lidar surface model of 2022]"
+    },
+    {
+     "from_m": 15,
+     "to_m": 18,
+     "ew_m": 28,
+     "ns_m": 22,
+     "offset_east_m": -31,
+     "offset_south_m": 0,
+     "shape": "gable",
+     "note": "the hall's roof, in line with the portico's pediment"
+    },
+    {
+     "from_m": 0,
+     "to_m": 15,
      "ew_m": 14.0,
      "ns_m": 30.0,
      "offset_east_m": -52.0,
@@ -568,7 +590,7 @@
      "ns_m": 30.0,
      "offset_east_m": -52.0,
      "offset_south_m": 0.0,
-     "shape": "pyramid",
+     "shape": "gable_across",
      "note": "portico pediment [estimated]"
     },
     {
@@ -628,7 +650,8 @@
    ],
    "confidence": 3,
    "height_ft_cited_m": null,
-   "notes": ""
+   "notes": "",
+   "review": "Reviewed December 2026: the entrance hall behind the portico stands higher than the galleries (the State Geological Survey's lidar surface model of 2022) and was missing. The heights stand above the terrace (the survey has the roofs 10.5, 17.5 and 24 to 27 m over it, the finial 31.5 m). Reviewed December 2026: its pediment is drawn as a gable facing the front, not a pyramid."
   },
   {
    "rank": 7,
@@ -1080,8 +1103,8 @@
    "year": 1927,
    "demolished": null,
    "height_ft_cited": 340,
-   "height_m": 88.0,
-   "top_m": 103.6,
+   "height_m": 104,
+   "top_m": 107.5,
    "floors": 29,
    "storeys": 29,
    "plan": {
@@ -1094,77 +1117,97 @@
    "tiers": [
     {
      "from_m": 0,
-     "to_m": 20.0,
+     "to_m": 17,
      "ew_m": 55.0,
-     "ns_m": 124.1,
-     "offset_east_m": 0.0,
-     "offset_south_m": 0.0,
+     "ns_m": 124.5,
+     "offset_east_m": 0,
+     "offset_south_m": 0,
      "shape": "box",
-     "note": "podium of lobbies, ballrooms and dining rooms over the whole block (about 4 storeys) [estimated]"
+     "note": "the podium of lobbies, ballrooms and dining rooms over the whole lot, four storeys [17 m: the State Geological Survey's lidar surface model of 2022]"
     },
     {
-     "from_m": 20,
-     "to_m": 88,
-     "ew_m": 22.0,
-     "ns_m": 124.0,
-     "offset_east_m": 16.5,
-     "offset_south_m": 0.0,
+     "from_m": 17,
+     "to_m": 82.3,
+     "ew_m": 55.0,
+     "ns_m": 27.5,
+     "offset_east_m": 0,
+     "offset_south_m": -48.25,
      "shape": "box",
-     "note": "front range along Michigan Avenue to the main roof [plan estimated]"
+     "note": "the north block (its two narrow courts to the north not drawn) [lidar]"
     },
     {
-     "from_m": 20,
-     "to_m": 88,
-     "ew_m": 33.0,
-     "ns_m": 18.0,
-     "offset_east_m": -11.0,
-     "offset_south_m": -53.0,
+     "from_m": 17,
+     "to_m": 82.3,
+     "ew_m": 55.0,
+     "ns_m": 29.0,
+     "offset_east_m": 0,
+     "offset_south_m": 47.5,
      "shape": "box",
-     "note": "north rear wing (light courts between the wings open to the west) [plan estimated]"
+     "note": "the south block [lidar]"
     },
     {
-     "from_m": 20,
-     "to_m": 88,
-     "ew_m": 33.0,
-     "ns_m": 18.0,
-     "offset_east_m": -11.0,
-     "offset_south_m": 0.0,
+     "from_m": 17,
+     "to_m": 89,
+     "ew_m": 12.0,
+     "ns_m": 70.0,
+     "offset_east_m": 4.0,
+     "offset_south_m": 0,
      "shape": "box",
-     "note": "centre rear wing [plan estimated]"
+     "note": "the spine between them [lidar]"
     },
     {
-     "from_m": 20,
-     "to_m": 88,
-     "ew_m": 33.0,
-     "ns_m": 18.0,
-     "offset_east_m": -11.0,
-     "offset_south_m": 53.0,
+     "from_m": 17,
+     "to_m": 87.2,
+     "ew_m": 22.5,
+     "ns_m": 11.5,
+     "offset_east_m": 16.25,
+     "offset_south_m": -13.75,
      "shape": "box",
-     "note": "south rear wing [plan estimated]"
+     "note": "a wing to Michigan Avenue between the light courts [lidar]"
     },
     {
-     "from_m": 88,
-     "to_m": 103.6,
-     "ew_m": 34.0,
-     "ns_m": 40.0,
-     "offset_east_m": 10.0,
-     "offset_south_m": 0.0,
+     "from_m": 17,
+     "to_m": 87.2,
+     "ew_m": 22.5,
+     "ns_m": 11.5,
+     "offset_east_m": 16.25,
+     "offset_south_m": 13.25,
      "shape": "box",
-     "note": "central upper block/penthouses to 340 ft (sourced top; plan estimated)"
+     "note": "the other wing to Michigan Avenue [lidar]"
+    },
+    {
+     "from_m": 17,
+     "to_m": 104,
+     "ew_m": 29.0,
+     "ns_m": 37.0,
+     "offset_east_m": -10.5,
+     "offset_south_m": 0,
+     "shape": "box",
+     "note": "the tower block on the west side, over the middle [lidar: its roof 104 to 107 m]"
+    },
+    {
+     "from_m": 104,
+     "to_m": 107.5,
+     "ew_m": 19.0,
+     "ns_m": 26.0,
+     "offset_east_m": -8.5,
+     "offset_south_m": 1,
+     "shape": "box",
+     "note": "the tower's penthouse; 340 ft cited, 108.1 m the highest point by the lidar"
     }
    ],
    "colours": {
     "walls": [
-     0.74,
-     0.64,
-     0.47
+     0.5,
+     0.29,
+     0.22
     ],
     "crown": [
      0.74,
      0.72,
      0.66
     ],
-    "note": "Buff-grey brick with limestone base and trim [general references]."
+    "note": "Red brick over a limestone base (photographs of the hotel as it stands), darkened [the record had buff-grey brick from general references]."
    },
    "lit_at_night": "Office/hotel windows lit in the evening.",
    "distance_from_track_m": 165,
@@ -1177,7 +1220,8 @@
    ],
    "confidence": 3,
    "height_ft_cited_m": 103.6,
-   "notes": ""
+   "notes": "",
+   "review": "Reviewed December 2026: the record had a front range along Michigan Avenue with three wings behind and a penthouse over the front; the State Geological Survey's lidar surface model of 2022 shows the reverse: three light courts open to Michigan Avenue between four wings, a spine behind them, and the tall block (104 m) over the middle of the west side, toward the 'L'. The podium is 17 m, the blocks 82 to 89 m (the record had 20 and 88). The walls are red brick, not buff."
   },
   {
    "rank": 13,
@@ -1207,20 +1251,20 @@
      "to_m": 80.0,
      "ew_m": 52.7,
      "ns_m": 26.2,
-     "offset_east_m": 0.0,
-     "offset_south_m": 0.0,
+     "offset_east_m": 0,
+     "offset_south_m": 0,
      "shape": "box",
-     "note": "main block, 22 storeys [top height sourced]"
+     "note": "the main block, 22 storeys [top height sourced]"
     },
     {
      "from_m": 80,
      "to_m": 88.4,
-     "ew_m": 50.0,
-     "ns_m": 22.0,
-     "offset_east_m": 0.0,
-     "offset_south_m": 0.0,
-     "shape": "pyramid",
-     "note": "mansard roof to 290 ft (sourced top); originally small spires round it and two flagpoles"
+     "ew_m": 52.7,
+     "ns_m": 26.2,
+     "offset_east_m": 0,
+     "offset_south_m": 0,
+     "shape": "mansard",
+     "note": "the mansard roof to 290 ft (sourced top; 87.9 m by the lidar)"
     }
    ],
    "colours": {
@@ -1247,7 +1291,8 @@
    ],
    "confidence": 4,
    "height_ft_cited_m": 88.4,
-   "notes": ""
+   "notes": "",
+   "review": "Reviewed December 2026: the mansard was drawn as a pyramid; it is now a mansard (steep sides, flat top)."
   },
   {
    "rank": 14,
@@ -1297,10 +1342,10 @@
      "to_m": 75.5,
      "ew_m": 21.4,
      "ns_m": 12.5,
-     "offset_east_m": -0.17,
+     "offset_east_m": -25.32,
      "offset_south_m": 21.66,
      "shape": "box",
-     "note": "the tower: 70 x 41 ft (Industrial Chicago), its top 238.29 ft (HABS), the penthouse on it [assumed size]"
+     "note": "the tower: 70 x 41 ft (Industrial Chicago), over the Congress Street front's west part, 14 bays from Michigan Avenue and 4 from Wabash [the State Geological Survey's lidar surface model of 2022 and the orthophotograph: its roof 71.5 m over the street; the model had it at the front's middle]"
     }
    ],
    "colours": {
@@ -1338,7 +1383,8 @@
     ],
     "grid_deg": 1.6,
     "note": "src/mart.cpp: HABS IL-1007 (the east elevation of 1965 with its heights; plans and sections of 1963; photographs of 1963), the National Register nominations (1969, 1975), Industrial Chicago (1891), OpenStreetMap's outline (way 124873917)"
-   }
+   },
+   "review": "Reviewed December 2026: the tower stood at the middle of the Congress Street front in the model; the State Geological Survey's lidar surface model of 2022 and the orthophotograph put it 25 m farther west, over the theatre's entrance, as every photograph from Grant Park shows. The stage house (45 m) moved to the block's east part with it."
   },
   {
    "rank": 15,
@@ -1351,8 +1397,8 @@
    "year": 1893,
    "demolished": null,
    "height_ft_cited": null,
-   "height_m": 48.5,
-   "top_m": 52.0,
+   "height_m": 55.5,
+   "top_m": 55.5,
    "floors": 13,
    "storeys": 13,
    "plan": {
@@ -1365,23 +1411,63 @@
    "tiers": [
     {
      "from_m": 0,
-     "to_m": 48.5,
-     "ew_m": 54.6,
-     "ns_m": 122.0,
-     "offset_east_m": 0.0,
-     "offset_south_m": 0.0,
+     "to_m": 46,
+     "ew_m": 52,
+     "ns_m": 36,
+     "offset_east_m": 2,
+     "offset_south_m": -42,
      "shape": "box",
-     "note": "main block, 13 storeys [height estimated]"
+     "note": "the Auditorium Annex of 1893, the north block [46 m: the State Geological Survey's lidar surface model of 2022]"
     },
     {
-     "from_m": 48.5,
-     "to_m": 52.0,
-     "ew_m": 14.0,
-     "ns_m": 12.0,
-     "offset_east_m": 0.0,
-     "offset_south_m": 0.0,
+     "from_m": 0,
+     "to_m": 16,
+     "ew_m": 52,
+     "ns_m": 16,
+     "offset_east_m": 2,
+     "offset_south_m": -16,
      "shape": "box",
-     "note": "roof penthouse / tank house [estimated]"
+     "note": "the low part between the two blocks, four storeys [lidar; ASSUMED so in 1950]"
+    },
+    {
+     "from_m": 0,
+     "to_m": 20,
+     "ew_m": 52,
+     "ns_m": 14,
+     "offset_east_m": 2,
+     "offset_south_m": 53,
+     "shape": "box",
+     "note": "the south end at Harrison Street, five storeys [lidar]"
+    },
+    {
+     "from_m": 0,
+     "to_m": 41.5,
+     "ew_m": 36,
+     "ns_m": 16,
+     "offset_east_m": -6,
+     "offset_south_m": 36,
+     "shape": "box",
+     "note": "the lower rear part south of the south block [lidar]"
+    },
+    {
+     "from_m": 0,
+     "to_m": 55.5,
+     "ew_m": 16,
+     "ns_m": 20,
+     "offset_east_m": 20,
+     "offset_south_m": 38,
+     "shape": "box",
+     "note": "the south block's front carried on along Michigan Avenue [lidar]"
+    },
+    {
+     "from_m": 0,
+     "to_m": 55.5,
+     "ew_m": 52,
+     "ns_m": 36,
+     "offset_east_m": 2,
+     "offset_south_m": 10,
+     "shape": "box",
+     "note": "the south block of 1902-07, 14 storeys [55.5 m: lidar]"
     }
    ],
    "colours": {
@@ -1407,7 +1493,8 @@
    ],
    "confidence": 2,
    "height_ft_cited_m": null,
-   "notes": ""
+   "notes": "",
+   "review": "Reviewed December 2026: the record was one block 48.5 m high from Congress to Harrison; by the State Geological Survey's lidar surface model of 2022 the Annex of 1893 is 46 m, the south block 55.5 m, with a four-storey part between them and a five-storey south end."
   },
   {
    "rank": 16,
@@ -1434,33 +1521,53 @@
    "tiers": [
     {
      "from_m": 0,
-     "to_m": 118.0,
+     "to_m": 82,
      "ew_m": 34.1,
      "ns_m": 25.0,
-     "offset_east_m": 0.0,
-     "offset_south_m": 0.0,
+     "offset_east_m": 0,
+     "offset_south_m": 0,
      "shape": "box",
-     "note": "main block, 36 storeys [top height sourced]"
+     "note": "the main block, 24 storeys over the lot [82 m: the State Geological Survey's lidar surface model of 2022]"
     },
     {
-     "from_m": 118,
-     "to_m": 127,
-     "ew_m": 24.0,
-     "ns_m": 18.0,
-     "offset_east_m": 0.0,
-     "offset_south_m": 0.0,
+     "from_m": 82,
+     "to_m": 91,
+     "ew_m": 18,
+     "ns_m": 16,
+     "offset_east_m": 4,
+     "offset_south_m": 3,
      "shape": "box",
-     "note": "upper setback [estimated]"
+     "note": "the tower's first stage [lidar]"
     },
     {
-     "from_m": 127,
+     "from_m": 91,
+     "to_m": 124,
+     "ew_m": 18,
+     "ns_m": 13,
+     "offset_east_m": 4,
+     "offset_south_m": 1.5,
+     "shape": "box",
+     "note": "the tower, 18 x 13 m, east of the middle [lidar]"
+    },
+    {
+     "from_m": 124,
+     "to_m": 131,
+     "ew_m": 14,
+     "ns_m": 11,
+     "offset_east_m": 4,
+     "offset_south_m": 1.5,
+     "shape": "box",
+     "note": "the upper stage [lidar]"
+    },
+    {
+     "from_m": 131,
      "to_m": 133.5,
-     "ew_m": 14.0,
-     "ns_m": 10.0,
-     "offset_east_m": 0.0,
-     "offset_south_m": 0.0,
+     "ew_m": 10,
+     "ns_m": 8,
+     "offset_east_m": 4,
+     "offset_south_m": 1.5,
      "shape": "pyramid",
-     "note": "crown to 438 ft (sourced top)"
+     "note": "the crown to 438 ft (sourced top; 134.6 m by the lidar)"
     }
    ],
    "colours": {
@@ -1487,7 +1594,8 @@
    ],
    "confidence": 3,
    "height_ft_cited_m": 133.5,
-   "notes": ""
+   "notes": "",
+   "review": "Reviewed December 2026: the record carried the whole lot up to 118 m; by the State Geological Survey's lidar surface model of 2022 and the photographs the block stops at 82 m and a slender tower (18 x 13 m) rises from it to 131 m."
   },
   {
    "rank": 17,
@@ -1500,7 +1608,7 @@
    "year": 1914,
    "demolished": null,
    "height_ft_cited": 300,
-   "height_m": 87.5,
+   "height_m": 83.0,
    "top_m": 91.0,
    "floors": 21,
    "storeys": 21,
@@ -1514,16 +1622,16 @@
    "tiers": [
     {
      "from_m": 0,
-     "to_m": 87.5,
+     "to_m": 83.0,
      "ew_m": 50.0,
      "ns_m": 31.1,
      "offset_east_m": 0.0,
      "offset_south_m": 0.0,
      "shape": "box",
-     "note": "main block, 21 storeys [top height sourced]"
+     "note": "main block, 21 storeys [roof height: the State Geological Survey's lidar surface model of 2022]"
     },
     {
-     "from_m": 87.5,
+     "from_m": 83.0,
      "to_m": 91.0,
      "ew_m": 14.0,
      "ns_m": 12.0,
@@ -1557,7 +1665,8 @@
    ],
    "confidence": 2,
    "height_ft_cited_m": 91.4,
-   "notes": ""
+   "notes": "",
+   "review": "Reviewed December 2026: the main roof stands 83.0 m over the street by the State Geological Survey's lidar surface model of 2022 (the record had 87.5 m)."
   },
   {
    "rank": 18,
@@ -1640,8 +1749,8 @@
    "year": 1909,
    "demolished": null,
    "height_ft_cited": null,
-   "height_m": 62.0,
-   "top_m": 67.7,
+   "height_m": 57,
+   "top_m": 65.6,
    "floors": 15,
    "storeys": 15,
    "plan": {
@@ -1654,23 +1763,23 @@
    "tiers": [
     {
      "from_m": 0,
-     "to_m": 62.0,
+     "to_m": 57,
      "ew_m": 52.6,
      "ns_m": 21.6,
-     "offset_east_m": 0.0,
-     "offset_south_m": 0.0,
+     "offset_east_m": 0,
+     "offset_south_m": 0,
      "shape": "box",
-     "note": "main block, 15 storeys [height estimated]"
+     "note": "the main block to the eaves [estimated; the ridge is measured]"
     },
     {
-     "from_m": 62,
-     "to_m": 67.7,
-     "ew_m": 46.0,
-     "ns_m": 15.0,
-     "offset_east_m": 0.0,
-     "offset_south_m": 0.0,
-     "shape": "pyramid",
-     "note": "steep roof and pinnacles [estimated]"
+     "from_m": 57,
+     "to_m": 65.6,
+     "ew_m": 52.6,
+     "ns_m": 21.6,
+     "offset_east_m": 0,
+     "offset_south_m": 0,
+     "shape": "gable",
+     "note": "the steep roof, its gable on Michigan Avenue; ridge 65.6 m [the State Geological Survey's lidar surface model of 2022]"
     }
    ],
    "colours": {
@@ -1696,7 +1805,8 @@
    ],
    "confidence": 3,
    "height_ft_cited_m": null,
-   "notes": ""
+   "notes": "",
+   "review": "Reviewed December 2026: the roof was a pyramid; it is a gable whose end faces Michigan Avenue (photographs), its ridge 65.6 m by the State Geological Survey's lidar surface model of 2022."
   },
   {
    "rank": 20,
@@ -1710,7 +1820,7 @@
    "demolished": null,
    "height_ft_cited": null,
    "height_m": 62.0,
-   "top_m": 70.0,
+   "top_m": 69.2,
    "floors": 16,
    "storeys": 16,
    "plan": {
@@ -1723,23 +1833,23 @@
    "tiers": [
     {
      "from_m": 0,
-     "to_m": 62.0,
+     "to_m": 62,
      "ew_m": 54.6,
      "ns_m": 28.4,
-     "offset_east_m": 0.0,
-     "offset_south_m": 0.0,
+     "offset_east_m": 0,
+     "offset_south_m": 0,
      "shape": "box",
-     "note": "main block, 16 storeys [height estimated]"
+     "note": "the main block, 16 storeys [estimated; the lidar has the roof deck at 63.7 m]"
     },
     {
      "from_m": 62,
-     "to_m": 70,
-     "ew_m": 50.0,
-     "ns_m": 24.0,
-     "offset_east_m": 0.0,
-     "offset_south_m": 0.0,
-     "shape": "pyramid",
-     "note": "gabled tile roof [estimated]"
+     "to_m": 69.2,
+     "ew_m": 54.6,
+     "ns_m": 28.4,
+     "offset_east_m": 0,
+     "offset_south_m": 0,
+     "shape": "gable",
+     "note": "the tile roof, its gable on Michigan Avenue; ridge 69.2 m [the State Geological Survey's lidar surface model of 2022]"
     }
    ],
    "colours": {
@@ -1765,7 +1875,8 @@
    ],
    "confidence": 2,
    "height_ft_cited_m": null,
-   "notes": ""
+   "notes": "",
+   "review": "Reviewed December 2026: the roof was a pyramid; it is a gable whose end faces Michigan Avenue, answering the University Club across Monroe Street (photographs), its ridge 69.2 m by the State Geological Survey's lidar surface model of 2022."
   },
   {
    "rank": 21,
@@ -1778,8 +1889,8 @@
    "year": 1906,
    "demolished": null,
    "height_ft_cited": null,
-   "height_m": 62.5,
-   "top_m": 66.0,
+   "height_m": 68.8,
+   "top_m": 73.4,
    "floors": 17,
    "storeys": 17,
    "plan": {
@@ -1792,17 +1903,17 @@
    "tiers": [
     {
      "from_m": 0,
-     "to_m": 62.5,
+     "to_m": 68.8,
      "ew_m": 52.0,
      "ns_m": 12.8,
      "offset_east_m": 0.0,
      "offset_south_m": 0.0,
      "shape": "box",
-     "note": "main block, 17 storeys [height estimated]"
+     "note": "main block, 17 storeys [roof height: the State Geological Survey's lidar surface model of 2022]"
     },
     {
-     "from_m": 62.5,
-     "to_m": 66.0,
+     "from_m": 68.8,
+     "to_m": 73.4,
      "ew_m": 14.0,
      "ns_m": 5.1,
      "offset_east_m": 0.0,
@@ -1834,7 +1945,8 @@
    ],
    "confidence": 2,
    "height_ft_cited_m": null,
-   "notes": ""
+   "notes": "",
+   "review": "Reviewed December 2026: the main roof stands 68.8 m over the street by the State Geological Survey's lidar surface model of 2022 (the record had 62.5 m)."
   },
   {
    "rank": 22,
@@ -1847,8 +1959,8 @@
    "year": 1911,
    "demolished": null,
    "height_ft_cited": 265,
-   "height_m": 77.5,
-   "top_m": 81.0,
+   "height_m": 83.5,
+   "top_m": 90.0,
    "floors": 21,
    "storeys": 21,
    "plan": {
@@ -1861,17 +1973,17 @@
    "tiers": [
     {
      "from_m": 0,
-     "to_m": 77.5,
+     "to_m": 83.5,
      "ew_m": 53.2,
      "ns_m": 61.5,
      "offset_east_m": 0.0,
      "offset_south_m": 0.0,
      "shape": "box",
-     "note": "main block, 21 storeys [top height sourced]"
+     "note": "main block, 21 storeys [roof height: the State Geological Survey's lidar surface model of 2022]"
     },
     {
-     "from_m": 77.5,
-     "to_m": 81.0,
+     "from_m": 83.5,
+     "to_m": 90.0,
      "ew_m": 14.0,
      "ns_m": 12.0,
      "offset_east_m": 0.0,
@@ -1904,7 +2016,8 @@
    ],
    "confidence": 4,
    "height_ft_cited_m": 80.8,
-   "notes": ""
+   "notes": "",
+   "review": "Reviewed December 2026: the main roof stands 83.5 m over the street by the State Geological Survey's lidar surface model of 2022 (the record had 77.5 m)."
   },
   {
    "rank": 23,
@@ -1917,8 +2030,8 @@
    "year": 1904,
    "demolished": null,
    "height_ft_cited": null,
-   "height_m": 62.5,
-   "top_m": 66.0,
+   "height_m": 72.5,
+   "top_m": 76.0,
    "floors": 17,
    "storeys": 17,
    "plan": {
@@ -1931,17 +2044,17 @@
    "tiers": [
     {
      "from_m": 0,
-     "to_m": 62.5,
+     "to_m": 72.5,
      "ew_m": 52.9,
      "ns_m": 53.3,
      "offset_east_m": 0.0,
      "offset_south_m": 0.0,
      "shape": "box",
-     "note": "main block, 17 storeys [height estimated]"
+     "note": "main block, 17 storeys [roof height: the State Geological Survey's lidar surface model of 2022]"
     },
     {
-     "from_m": 62.5,
-     "to_m": 66.0,
+     "from_m": 72.5,
+     "to_m": 76.0,
      "ew_m": 14.0,
      "ns_m": 12.0,
      "offset_east_m": 0.0,
@@ -1974,7 +2087,8 @@
    ],
    "confidence": 4,
    "height_ft_cited_m": null,
-   "notes": ""
+   "notes": "",
+   "review": "Reviewed December 2026: the main roof stands 72.5 m over the street by the State Geological Survey's lidar surface model of 2022 (the record had 62.5 m); the light court was open in 1950 (roofed over in the 1980s)."
   },
   {
    "rank": 24,
@@ -1987,8 +2101,8 @@
    "year": 1910,
    "demolished": null,
    "height_ft_cited": null,
-   "height_m": 74.5,
-   "top_m": 78.0,
+   "height_m": 80.5,
+   "top_m": 85.6,
    "floors": 20,
    "storeys": 20,
    "plan": {
@@ -2001,17 +2115,17 @@
    "tiers": [
     {
      "from_m": 0,
-     "to_m": 74.5,
+     "to_m": 80.5,
      "ew_m": 52.6,
      "ns_m": 57.3,
      "offset_east_m": 0.0,
      "offset_south_m": 0.0,
      "shape": "box",
-     "note": "main block, 20 storeys [height estimated]"
+     "note": "main block, 20 storeys [roof height: the State Geological Survey's lidar surface model of 2022]"
     },
     {
-     "from_m": 74.5,
-     "to_m": 78.0,
+     "from_m": 80.5,
+     "to_m": 85.6,
      "ew_m": 14.0,
      "ns_m": 12.0,
      "offset_east_m": 0.0,
@@ -2043,7 +2157,8 @@
    ],
    "confidence": 2,
    "height_ft_cited_m": null,
-   "notes": ""
+   "notes": "",
+   "review": "Reviewed December 2026: the main roof stands 80.5 m over the street by the State Geological Survey's lidar surface model of 2022 (the record had 74.5 m)."
   },
   {
    "rank": 25,
@@ -2056,8 +2171,8 @@
    "year": 1930,
    "demolished": null,
    "height_ft_cited": null,
-   "height_m": 89.5,
-   "top_m": 93.0,
+   "height_m": 85,
+   "top_m": 95.5,
    "floors": 27,
    "storeys": 27,
    "plan": {
@@ -2070,23 +2185,53 @@
    "tiers": [
     {
      "from_m": 0,
-     "to_m": 89.5,
+     "to_m": 85,
      "ew_m": 28.1,
-     "ns_m": 30.1,
-     "offset_east_m": 0.0,
-     "offset_south_m": 0.0,
+     "ns_m": 16.0,
+     "offset_east_m": 0,
+     "offset_south_m": -8.0,
      "shape": "box",
-     "note": "main block, 27 storeys [height estimated]"
+     "note": "the north part, on Van Buren Street [85 m: the State Geological Survey's lidar surface model of 2022]"
     },
     {
-     "from_m": 89.5,
-     "to_m": 93.0,
-     "ew_m": 11.2,
-     "ns_m": 12.0,
-     "offset_east_m": 0.0,
-     "offset_south_m": 0.0,
+     "from_m": 0,
+     "to_m": 85,
+     "ew_m": 20.0,
+     "ns_m": 15.0,
+     "offset_east_m": -4.0,
+     "offset_south_m": 7.5,
      "shape": "box",
-     "note": "roof penthouse / tank house [estimated]"
+     "note": "the south-west part [lidar]"
+    },
+    {
+     "from_m": 0,
+     "to_m": 9.5,
+     "ew_m": 8.1,
+     "ns_m": 15.0,
+     "offset_east_m": 10.0,
+     "offset_south_m": 7.5,
+     "shape": "box",
+     "note": "the low south-east corner [lidar]"
+    },
+    {
+     "from_m": 85,
+     "to_m": 93,
+     "ew_m": 20.0,
+     "ns_m": 16.0,
+     "offset_east_m": -4.0,
+     "offset_south_m": 4.0,
+     "shape": "box",
+     "note": "the raised upper storeys [lidar]"
+    },
+    {
+     "from_m": 93,
+     "to_m": 95.5,
+     "ew_m": 12.0,
+     "ns_m": 8.0,
+     "offset_east_m": -6.0,
+     "offset_south_m": 0,
+     "shape": "box",
+     "note": "the penthouse [lidar: top 95.5 m]"
     }
    ],
    "colours": {
@@ -2112,7 +2257,8 @@
    ],
    "confidence": 2,
    "height_ft_cited_m": null,
-   "notes": ""
+   "notes": "",
+   "review": "Reviewed December 2026: by the State Geological Survey's lidar surface model of 2022 the main roof is at 85 m (the record had 89.5) with a raised part to 93 m over its south-west, and the south-east corner of the lot is low."
   },
   {
    "rank": 26,
@@ -2125,8 +2271,8 @@
    "year": 1907,
    "demolished": null,
    "height_ft_cited": null,
-   "height_m": 51.5,
-   "top_m": 55.0,
+   "height_m": 61.5,
+   "top_m": 64.0,
    "floors": 14,
    "storeys": 14,
    "plan": {
@@ -2139,17 +2285,17 @@
    "tiers": [
     {
      "from_m": 0,
-     "to_m": 51.5,
+     "to_m": 61.5,
      "ew_m": 53.0,
      "ns_m": 25.9,
      "offset_east_m": 0.0,
      "offset_south_m": 0.0,
      "shape": "box",
-     "note": "main block, 14 storeys [height estimated]"
+     "note": "main block, 14 storeys [roof height: the State Geological Survey's lidar surface model of 2022]"
     },
     {
-     "from_m": 51.5,
-     "to_m": 55.0,
+     "from_m": 61.5,
+     "to_m": 64.0,
      "ew_m": 14.0,
      "ns_m": 10.4,
      "offset_east_m": 0.0,
@@ -2181,7 +2327,8 @@
    ],
    "confidence": 1,
    "height_ft_cited_m": null,
-   "notes": ""
+   "notes": "",
+   "review": "Reviewed December 2026: the main roof stands 61.5 m over the street by the State Geological Survey's lidar surface model of 2022 (the record had 51.5 m)."
   },
   {
    "rank": 27,
@@ -2194,8 +2341,8 @@
    "year": 1908,
    "demolished": null,
    "height_ft_cited": null,
-   "height_m": 51.5,
-   "top_m": 55.0,
+   "height_m": 57.0,
+   "top_m": 62.0,
    "floors": 14,
    "storeys": 14,
    "plan": {
@@ -2208,17 +2355,17 @@
    "tiers": [
     {
      "from_m": 0,
-     "to_m": 51.5,
+     "to_m": 57.0,
      "ew_m": 52.5,
      "ns_m": 25.9,
      "offset_east_m": 0.0,
      "offset_south_m": 0.0,
      "shape": "box",
-     "note": "main block, 14 storeys [height estimated]"
+     "note": "main block, 14 storeys [roof height: the State Geological Survey's lidar surface model of 2022]"
     },
     {
-     "from_m": 51.5,
-     "to_m": 55.0,
+     "from_m": 57.0,
+     "to_m": 62.0,
      "ew_m": 14.0,
      "ns_m": 10.4,
      "offset_east_m": 0.0,
@@ -2250,7 +2397,8 @@
    ],
    "confidence": 1,
    "height_ft_cited_m": null,
-   "notes": ""
+   "notes": "",
+   "review": "Reviewed December 2026: the main roof stands 57.0 m over the street by the State Geological Survey's lidar surface model of 2022 (the record had 51.5 m)."
   },
   {
    "rank": 28,
@@ -2263,8 +2411,8 @@
    "year": 1911,
    "demolished": null,
    "height_ft_cited": null,
-   "height_m": 47.0,
-   "top_m": 70.0,
+   "height_m": 85,
+   "top_m": 89.0,
    "floors": 12,
    "storeys": 12,
    "plan": {
@@ -2277,23 +2425,53 @@
    "tiers": [
     {
      "from_m": 0,
-     "to_m": 47.0,
+     "to_m": 85,
      "ew_m": 70.5,
-     "ns_m": 42.6,
-     "offset_east_m": 0.0,
-     "offset_south_m": 0.0,
+     "ns_m": 20.0,
+     "offset_east_m": 0,
+     "offset_south_m": -8.0,
      "shape": "box",
-     "note": "main block, 12 storeys [height estimated]"
+     "note": "the front range on Michigan Avenue and round to the north, 19 storeys since 1927 [85 m: the State Geological Survey's lidar surface model of 2022]"
     },
     {
-     "from_m": 47,
-     "to_m": 70,
-     "ew_m": 35.5,
-     "ns_m": 43.0,
-     "offset_east_m": -17.8,
-     "offset_south_m": 0.0,
+     "from_m": 0,
+     "to_m": 85,
+     "ew_m": 25.0,
+     "ns_m": 15.5,
+     "offset_east_m": -22.75,
+     "offset_south_m": 9.75,
      "shape": "box",
-     "note": "1927 addition, 19 storeys per OSM [form and position estimated]"
+     "note": "the south-west wing [lidar]"
+    },
+    {
+     "from_m": 0,
+     "to_m": 85,
+     "ew_m": 25.0,
+     "ns_m": 15.5,
+     "offset_east_m": 22.75,
+     "offset_south_m": 9.75,
+     "shape": "box",
+     "note": "the south-east wing [lidar]"
+    },
+    {
+     "from_m": 0,
+     "to_m": 15,
+     "ew_m": 20.5,
+     "ns_m": 15.5,
+     "offset_east_m": 0,
+     "offset_south_m": 9.75,
+     "shape": "box",
+     "note": "the court's floor between the wings, open to the south [lidar]"
+    },
+    {
+     "from_m": 85,
+     "to_m": 89,
+     "ew_m": 20.0,
+     "ns_m": 12.0,
+     "offset_east_m": -22.0,
+     "offset_south_m": 9.0,
+     "shape": "box",
+     "note": "a penthouse [lidar]"
     }
    ],
    "colours": {
@@ -2319,7 +2497,8 @@
    ],
    "confidence": 1,
    "height_ft_cited_m": null,
-   "notes": ""
+   "notes": "",
+   "review": "Reviewed December 2026: the record had a 12-storey block of 47 m with a 19-storey part over its west half; the seven storeys of 1927 were added over the whole building (the historical marker), and the State Geological Survey's lidar surface model of 2022 has it at 85 m throughout, a U open to the south."
   }
  ],
  "grounds": [

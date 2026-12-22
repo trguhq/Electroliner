@@ -230,15 +230,18 @@ namespace {
 const Col M_STONE = K(0.79, 0.76, 0.67), M_PIER = K(0.82, 0.79, 0.70), M_SPAN = K(0.70, 0.67, 0.59), M_GRAN = K(0.30, 0.30, 0.29),
           M_BRONZE = K(0.31, 0.25, 0.16), M_ROOF = K(0.38, 0.49, 0.41), M_TAR = K(0.27, 0.26, 0.25), M_TERRA = K(0.72, 0.56, 0.38),
           M_FEATHER = K(0.55, 0.30, 0.20), M_SASH = K(0.22, 0.22, 0.21), M_BRICK = K(0.62, 0.55, 0.47);
-// The storeys [ESTIMATED from the postcards' proportions, scaled by the tower's cited 340 ft]: the ground floor's display
-// windows and the second floor (at the 'L' platform's level) under a belt; twelve storeys of the shaft; the upper band (a
-// storey, a belt, two storeys of tall openings, a belt, the attic storey) under the parapet, 79 m; the tower's shaft runs on
-// from the base to its crown, two storeys over that to its roof at 340 ft (103.6 m), under a hipped roof.
-const double MB_PL = 0.6, MG1 = 6.6, MG2 = 11.0, MBELT = 11.8, MFL = 4.0;
+// The storeys: the ground floor's display windows and the second floor (at the 'L' platform's level) under a belt; twelve
+// storeys of the shaft; the upper band (a storey, a belt, two storeys of tall openings, a belt, the attic storey) under the
+// parapet; the tower's shaft runs on from the base to its crown, two storeys over that, under a hipped roof. The heights
+// are the lidar survey's of 2022 (Illinois State Geological Survey, Cook County surface model) over the street at Wells and
+// Kinzie Streets (184.9 m): the main roof 73.1 m (18 storeys of 3.6 m; the model had 79 m, from the postcards' proportions),
+// the pavilions' roofs 77 to 80.6 m, the tower's eaves 97 to 98 m and its roof's apex 107.4 m (the cited 340 ft, 103.6 m, lies
+// between: from which level it was taken is not known). [ESTIMATED: the storeys' division within those heights]
+const double MB_PL = 0.6, MG1 = 6.6, MG2 = 11.0, MBELT = 11.8, MFL = 3.62;
 const int MNSH = 12;
-const double MSH1 = MBELT + MNSH * MFL;                                       // 59.8: the shaft's top
-const double MU0 = MSH1 + 0.8, MU1 = MU0 + 3.8, MU2 = MU1 + 0.6, MU3 = MU2 + 7.8, MU4 = MU3 + 0.6, MU5 = MU4 + 3.8, MTOP = MU5 + 1.8;   // 60.6 .. 79.0
-const double MT_CR = MBELT + 21 * MFL, MT_TOP = 103.6, MT_PAR = 104.5, MT_APEX = 112.0;      // the tower: its crown at 95.8
+const double MSH1 = MBELT + MNSH * MFL;                                       // 55.2: the shaft's top
+const double MU0 = MSH1 + 0.8, MU1 = MU0 + 3.6, MU2 = MU1 + 0.6, MU3 = MU2 + 7.2, MU4 = MU3 + 0.6, MU5 = MU4 + 3.6, MTOP = MU5 + 1.8;   // 56.0 .. 73.4
+const double MT_CR = 89.8, MT_TOP = 97.6, MT_PAR = 98.5, MT_APEX = 107.4;      // the tower: its crown's belt, its roof's eaves and apex
 const double PR = 0.42, GIN = 0.22, PW = 0.95;               // the piers: how far they stand out of the spandrels, the glass behind
                                                              // them; their width
 const double M_SHARE = 0.22;                                 // of the windows lit in the evening
@@ -266,8 +269,9 @@ const Pav M_PAVS[5] = {
     {{{-104.4, -49.2}, {-95.6, -49.2}, {-95.6, -35.3}, {-108.89, -35.3}, {-109.6, -36.7}, {-109.7, -44.05}}, 6, false},   // north-west
     {{{-55.4, 49.55}, {-55.4, 36.04}, {-57.96, 36.04}, {-68.46, 41.85}, {-64.2, 49.55}}, 5, true},                // south-west
     {{{-79.45, 21.99}, {-68.89, 16.29}, {-74.99, 4.81}, {-85.55, 10.51}, {-82.6, 16.3}}, 5, true}};               // on the Orleans front's bend
-// the tower: its south face on the outline (the entrance bay), square in plan [ESTIMATED depth]
-const double MTW = 8.6, MTE = 30.7, MTS = 50.45, MTN = 28.35;
+// the tower: its south face on the outline (the entrance bay); 22 m wide and about 43 m deep: the lidar survey has its roof
+// from u = 8.8 to 32.2 and from v = 6.8 to 46.8, the hipped roof's apex at v = 29 (the model had it square, 22 m deep)
+const double MTW = 8.6, MTE = 30.7, MTS = 50.45, MTN = 7.0;
 
 Wall m_wall(int i) { const P2 a = M_PTS[i], b = M_PTS[i + 1]; return wall_out(a.u, a.v, b.u, b.v, b.v - a.v, -(b.u - a.u)); }
 // Floodlit after dark, by the skyline's rule (a tower the research says was floodlit at some time is lit, 1950 not verified):
@@ -463,9 +467,11 @@ void mart(MeshBuilder& mb) {
     box(mb, -46, 58, 4, 13, MU5 - 0.5, MU5 + 5.0, M_BRICK, M_TAR);
     box(mb, -20, -8, -30, -22, MU5 - 0.5, MU5 + 4.0, M_BRICK, M_TAR);
     box(mb, 40, 52, -30, -22, MU5 - 0.5, MU5 + 4.0, M_BRICK, M_TAR);
-    // ---- the corner pavilions over the roof: two storeys, a cornice, a hipped roof (the southern ones higher) ----
+    // ---- the corner pavilions over the roof: a storey, a cornice, a low hipped roof (the lidar survey: their roofs from 77.4
+    // to 80.6 m at the north-west, south-east and south-west alike, 4 to 7.5 m over the main roof; the model had two storeys
+    // and roofs to 90 and 93 m) ----
     for (int k = 0; k < 5; k++) {
-        const Pav& pv = M_PAVS[k]; const double top = pv.south ? MTOP + 8.4 : MTOP + 6.2, rise = pv.south ? 5.2 : 4.4;
+        const Pav& pv = M_PAVS[k]; const double top = MTOP + 3.8, rise = 3.4;
         for (int i = 0; i < pv.n; i++) {
             const P2 a = pv.p[i], b = pv.p[(i + 1) % pv.n];
             double cu = 0, cv = 0; for (int j = 0; j < pv.n; j++) { cu += pv.p[j].u / pv.n; cv += pv.p[j].v / pv.n; }
@@ -475,7 +481,7 @@ void mart(MeshBuilder& mb) {
             const double y0 = MU5 - 0.4;
             const int nw = w.len > 7.5 ? 2 : 1;
             Hole h[8]; int nh = 0;
-            for (int f = 0; f < 2; f++) for (int c = 0; c < nw; c++) { const double s = w.len * (c + 0.5) / nw; h[nh++] = Hole{s - 0.55, s + 0.55, MTOP + 0.6 + f * 3.9, MTOP + 2.8 + f * 3.9}; }
+            for (int c = 0; c < nw; c++) { const double s = w.len * (c + 0.5) / nw; h[nh++] = Hole{s - 0.55, s + 0.55, MTOP + 0.6, MTOP + 2.8}; }
             holed(mb, w, 0, w.len, y0, top, h, nh, FL(M_STONE));
             if (CLOSE) for (int j = 0; j < nh; j++) window(mb, w, h[j], 0.25, 1, 1, glass(800 + k * 31 + i * 5 + j, j, 0.3), FL(M_STONE), M_SASH, 0.04);
             if (CLOSE) block(mb, w, -0.3, w.len + 0.3, top - 0.6, top, 0, 0.45, FL(M_STONE));
@@ -488,13 +494,13 @@ void mart(MeshBuilder& mb) {
         for (int i = 0; i < 4; i++) {
             const P2 a = T[i], b = T[(i + 1) % 4];
             const Wall w = wall_out(a.u, a.v, b.u, b.v, (a.u + b.u) / 2 - (MTW + MTE) / 2, (a.v + b.v) / 2 - (MTN + MTS) / 2);
-            const bool front = i == 2;
-            const int nb = 8, id = 600 + i * 7;
+            const bool front = i == 2, deep = i == 1 || i == 3;                       // (the east and west faces are the long ones)
+            const int nb = deep ? 16 : 8, id = 600 + i * 7;
             if (front) {                                                              // from the base's belt up the whole front: lit from the setback
                 m_shaft(mb, w, 0, w.len, nb, MBELT, MNSH, MSH1, id, true);
                 m_shaft(mb, w, 0, w.len, nb, MSH1, 21 - MNSH, MT_CR, id + 3, true, true, true);
             } else {
-                const double y0 = MU5 - 0.4, f0 = MBELT + 17 * MFL;                  // the storeys over the roof: 79.8 on
+                const double y0 = MU5 - 0.4, f0 = MBELT + 17 * MFL;                  // the storeys over the roof: 73.3 on
                 rect(mb, w, 0, w.len, y0, f0, -PR, FL(M_STONE));
                 m_shaft(mb, w, 0, w.len, nb, f0, 4, MT_CR, id, false, true, true);
                 if (CLOSE) m_piers(mb, w, 0, w.len, nb, y0, f0, FL(M_PIER));
@@ -504,13 +510,13 @@ void mart(MeshBuilder& mb) {
             if (CLOSE) block(mb, w, -0.4, w.len + 0.4, MT_CR, MT_CR + 0.7, 0, 0.35, FL(M_STONE));
             else rect(mb, w, 0, w.len, MT_CR, MT_CR + 0.7, 0.2, FL(M_STONE));
             const Wall wc{w.W(0, 0, -0.6), w.t, w.n, w.len};
-            Hole h[12]; int nh = 0;
-            for (int j = 0; j < 7; j++) { const double s = cs + (w.len - 2 * cs) * (j + 0.5) / 7; h[nh++] = Hole{s - 0.6, s + 0.6, MT_CR + 1.3, MT_CR + 3.4}; }
+            Hole h[16]; int nh = 0; const int ncw = deep ? 13 : 7, nch = deep ? 18 : 10;      // (the 56 chiefs: ten to a short face, eighteen to a long one)
+            for (int j = 0; j < ncw; j++) { const double s = cs + (w.len - 2 * cs) * (j + 0.5) / ncw; h[nh++] = Hole{s - 0.6, s + 0.6, MT_CR + 1.3, MT_CR + 3.4}; }
             holed(mb, wc, cs, w.len - cs, MT_CR + 0.7, MT_TOP, h, nh, FL(M_STONE));
             if (CLOSE) for (int j = 0; j < nh; j++) window(mb, wc, h[j], 0.3, 1, 1, glass(700 + i * 11 + j, j, 0.35), FL(M_STONE), M_SASH, 0.05);
             if (CLOSE) {
                 block(mb, wc, cs, w.len - cs, MT_CR + 4.0, MT_CR + 4.35, 0, 0.2, FL(M_STONE));
-                for (int j = 0; j < 14; j++) m_chief(mb, wc, cs + 0.3 + (w.len - 2 * cs - 0.6) * (j + 0.5) / 14, MT_CR + 4.5);
+                for (int j = 0; j < nch; j++) m_chief(mb, wc, cs + 0.3 + (w.len - 2 * cs - 0.6) * (j + 0.5) / nch, MT_CR + 4.5);
                 block(mb, wc, cs - 0.2, w.len - cs + 0.2, MT_TOP - 0.2, MT_PAR, 0, 0.4, FL(M_STONE));
             } else rect(mb, wc, cs, w.len - cs, MT_TOP - 0.2, MT_PAR, 0.3, FL(M_STONE));
             // the chamfer at the corner after this face, from the crown's belt up
@@ -556,10 +562,12 @@ const double A_IN = 0.42;                // how deep the arcade's openings are
 const double A_SHARE = 0.5;              // of the windows lit in the evening: Roosevelt College's evening classes
 // The plan (OpenStreetMap's outline on the grid, metres east and south of the record's place): Wabash Avenue's front at
 // u = -55.2, Michigan Avenue's at 54.1 (its middle six bays, the hotel's entrance, 1.7 m out at the ground), Congress
-// Street's at v = 27.9; behind, the line of the north walls (v = -20.4; the hotel's at -28.85, east of u = 2.8). The tower in
-// the middle of the Congress front, 70 by 41 ft (Industrial Chicago).
+// Street's at v = 27.9; behind, the line of the north walls (v = -20.4; the hotel's at -28.85, east of u = 2.8). The tower on
+// the Congress front, 70 by 41 ft (Industrial Chicago, which has it "in the center" of that front; it is not: the lidar
+// survey of 2022 (Illinois State Geological Survey) has its roof from u = -36.2 to -15.5, over the theatre's entrance a third
+// of the way along from Wabash Avenue, and the stage house east of the middle).
 const double AW = -55.2, AE = 54.1, AS = 27.9, AN = -20.4, ANH = -28.85, ANX = 2.8, AE2 = 47.7, ANE = -23.9;
-const double ATW = -11.45, ATE = 9.9, ATN = AS - 12.5;
+const double ATW = -36.6, ATE = -15.25, ATN = AS - 12.5;
 
 // one bay of the fourth to the seventh storeys: an arch over the bay, two windows to a storey within it, the seventh's under the
 // half round (its "wide mullions"), dark spandrels between the storeys, an archivolt round the head
@@ -847,14 +855,15 @@ void auditorium(MeshBuilder& mb) {
         const double bw = w.len / 10;
         a_front(mb, w, 0, 10, bw, AG_SHOPS, 4, 11);
     }
-    // ---- Congress Street: nine bays either side of the tower, closed fronts on the street line (shops, a bar, the theatre's
-    // lobby: before the arcade of 1952) ----
+    // ---- Congress Street: fourteen bays east of the tower (the hotel) and four west of it, of the Wabash front's width
+    // [ESTIMATED: the bays' number], closed fronts on the street line (shops, a bar, the theatre's lobby: before the arcade
+    // of 1952) ----
     {
         const Wall w = wall_out(AE, AS, AW, AS, 0, 1);                       // from Michigan Avenue west
         const double sT0 = AE - ATE, sT1 = AE - ATW;
-        a_front(mb, Wall{w.o, w.t, w.n, sT0}, 0, 9, sT0 / 9, AG_CLOSED, -1, 12, true, false);
+        a_front(mb, Wall{w.o, w.t, w.n, sT0}, 0, 14, sT0 / 14, AG_CLOSED, -1, 12, true, false);
         const Wall ww{w.W(sT1, 0), w.t, w.n, w.len - sT1};
-        a_front(mb, ww, 0, 9, ww.len / 9, AG_CLOSED, -1, 13, false, true);
+        a_front(mb, ww, 0, 4, ww.len / 4, AG_CLOSED, -1, 13, false, true);
         // the tower's face under the cornice
         const Wall wt{w.W(sT0, 0), w.t, w.n, sT1 - sT0};
         a_tower_base(mb, wt, 0, wt.len, 14);
@@ -923,12 +932,14 @@ void auditorium(MeshBuilder& mb) {
             if (CLOSE) for (int k = 0; k < nh; k++) window(mb, w, h[k], 0.15, 1, 1, glass(7500 + i * 31 + k, 2, 0.3), A_BRICK, A_FRAME, 0);
         }
         P2 th[6] = {{rw, tn}, {ANX, tn}, {ANX, tnh}, {re, tnh}, {re, rs}, {rw, rs}}; poly(mb, th, 6, yt, scale(A_TAR, 1.1));
-        box(mb, rw, rw + 13, tn, rs, yt, A_TOP + 0.4, A_BRICK, A_TAR);                                   // the stage house
-        box(mb, rw + 13.5, rw + 33, tn + 3, rs - 3, yt, yt + 6.5, A_BRICK, A_TAR);                       // the banquet hall
-        box(mb, rw + 38, rw + 60, tn + 6, rs - 5, yt, yt + 2.2, scale(A_BRICK, 0.9), A_SKY);             // the theatre's skylight
-        // the dining room's skylights: six hipped lights along the Congress range, east of the tower
+        // (the lidar survey of 2022: the stage house a block 45.2 m high from u = 12.8 to the Michigan range, the house's
+        // roofs west of it at 31.6 to 35.3 m)
+        box(mb, 12.8, re, tnh, rs, yt, 45.2, A_BRICK, A_TAR);                                            // the stage house
+        box(mb, rw + 30, 12.3, tn + 3, rs - 3, yt, yt + 1.6, A_BRICK, A_TAR);                            // the banquet hall
+        box(mb, rw + 3, rw + 25, tn + 6, rs - 5, yt, yt + 2.2, scale(A_BRICK, 0.9), A_SKY);              // the theatre's skylight
+        // the dining room's skylights: six hipped lights along the Congress range, at its east end
         for (int k = 0; k < 6; k++) {
-            const double u0 = ATE + 3.0 + k * 6.6, u1 = u0 + 4.8, v0 = rs + 3.2, v1 = AS - 2.6;
+            const double u0 = 13.0 + k * 6.6, u1 = u0 + 4.8, v0 = rs + 3.2, v1 = AS - 2.6;
             box(mb, u0, u1, v0, v1, yr, yr + 1.3, A_LIME2, A_SKY);
             const P2 sk[4] = {{u0, v0}, {u1, v0}, {u1, v1}, {u0, v1}};
             pyramid(mb, sk, 4, yr + 1.3, yr + 3.4, 0.15, A_SKY);

@@ -5719,3 +5719,167 @@ Sources:
 - It was scaled to 0.6 at most on a phone and 0.8 on a tablet; now 0.75 and 1, still fitted to stand clear above the pad's
   buttons (6 px over the highest of them, where it was 16), so at its fullest (time, next stop, signal, speed restriction)
   it reaches down to them. `web/electroliner.js`, `web/index.html`.
+
+## Downtown Chicago's landmark buildings reviewed against photographs (not yet published)
+
+- **What was reviewed.** Every landmark record between Roosevelt Road and Oak Street, the river's South Branch and the
+  lake (latitude 41.860 to 41.905, longitude -87.660 to -87.600): the twelve buildings with models of their own and 69
+  drawn from their `tiers` by the general code (`src/skyline.cpp`). Ten of those were left to others while this was
+  under way and are not judged here: the Field Building, One LaSalle Street, the American National Bank (Foreman)
+  Building, the Bankers Building, the Civic Opera, the Morrison Hotel, the Mather Tower and the American Furniture Mart
+  (new models of their own) and the Wirt Dexter and Isabella Buildings (likewise); the review's first pass had found the
+  tiers of One LaSalle Street, the Foreman, the Bankers, the Mather and the Furniture Mart wrong in plan.
+- **How.** Each building was rendered from four corners and from the 'L' before anything was changed, and compared with:
+  OpenStreetMap's outlines and building parts; the orthophotograph (Esri World Imagery); the 1938 air photograph
+  (`tools/air_photos.py`); photographs and postcards on chicagology.com and Wikimedia Commons; the Sanborn maps of 1906
+  and 1927 and the Ross & Browne map of 1928 reproduced on chicagology.com; and, for whatever still stands, the State
+  Geological Survey's lidar surface model of 2022 (IL_Cook_DSM_2022, half-metre cells), read as heights over the street
+  beside each building. The lidar is the measured source for roofs and setbacks and decided most of what follows. Its
+  limits: it loses the slender tops of several towers (the Palmolive's upper stages, the Pittsfield's and Tribune's
+  crowns, the Carbide's campanile, the Steuben's cap), so those stay as their documents give them; and it shows today's
+  roofs, so a later rooftop addition can pass for original (noted where suspected).
+- **Positions of buildings that are gone** were checked against the streets' centre lines and the width left on both
+  sides of each street, not against what stands on the lot now: today's towers stand back behind plazas and are no
+  guide to the building line of 1950. (A first note of this review took two such plazas for errors of 22 m and 12 m in
+  the Tribune Building of 1902 and the Stock Exchange; both were about 4 m. The Tribune Building's record is unchanged
+  and the Stock Exchange moves 4 m.)
+
+### The twelve models
+
+- **Merchandise Mart** (`src/mart.cpp`): corrected. Lidar over the upper street (184.9 m): the main roof 73.4 m (the
+  model had 79.0: storeys of 3.62 m, not 4.0), the corner pavilions one storey and a hipped roof over it, 7 m in all
+  (they stood 10.6 and 13.6 m over the roof, two storeys of windows), the tower's roof 97.6 m and its apex 107.4 m (were
+  103.6 and 112.0; the 340 ft commonly cited fits if taken from the lower level), and the tower 22.1 m wide by 43.45 m
+  deep, where it was drawn square: its sides have 16 bays now, the front 8.
+- **Auditorium Building** (`src/mart.cpp`): corrected. The tower stood over the middle of the Congress Street front; the
+  lidar and the orthophotograph put its roof (71.5 m) 25 m farther west, over the theatre's entrance, 14 bays from
+  Michigan Avenue and 4 from Wabash, as the photographs from Grant Park show ("in the center" in Industrial Chicago is
+  loose). The stage house (45 m by the lidar) moved to the block's east part, the banquet hall's and theatre's roofs
+  with it.
+- **LaSalle-Wacker Building** (`src/lasalle_towers.cpp`): corrected. The tower was 18 m wide and carried straight to
+  156 m. By the lidar and the photographs of 1950 and 2016 it is a slab 27.7 m wide and 16 m deep whose roof is at
+  135.1 m, with two storeys set back from the north and south faces (to 142.9 m), a penthouse (146.9 m) and the beacon's
+  stand over it; the beacon's top keeps the cited 512 ft (156.1 m) and the mast of 1950 goes to 165.5 m. The wings 20
+  storeys over the base to 81.5 m (were 18 storeys to 80.8 m).
+- **Continental Companies (Straus) Building** (`src/straus.cpp`): corrected in height. The model was built to the
+  zoning's 264 ft at the main cornice; the lidar has the wings' attic roofs at 88.0 to 88.3 m, the tower's attic at
+  106.3 and 113.6 m and the beehive's top at 137.4 m (451 ft), 3.5 per cent more throughout (storeys of 12 ft). The
+  475 ft often cited is explained neither by the survey nor by the photographs of 1924 and 1928, which show nothing
+  over the beehive; no finial was added.
+- **Tribune Tower** (`src/michigan_towers.cpp`): corrected in the rear part. Lidar over Michigan Avenue (186.8 m): the
+  rear (east) part's roof 80.8 to 81.6 m and the promenade 96.8 to 97.2 m (the model had 86.6 and 98.6), so the rear
+  part ends four storeys under the promenade, not three. The crown is as it was (the lidar loses it).
+- **Chicago Board of Trade**: kept. The lidar agrees within a metre at the wings (81.9 against 81.8 m), the tower's
+  roof (160.7 to 170.6 against 162.4 to 171.0) and Ceres (184.0 against 184.4). The base's roof is 35.1 to 38.9 m
+  (model 37.6) and the inner blocks 92.0 m (model 88.6): not changed.
+- **Chicago Temple**: kept. The office block's roof is 82.7 m by the lidar (model 80.0): not changed; the spire of
+  1923 and its cross agree with the photographs.
+- **Pittsfield**: kept. The base's roof is 83.4 to 84.8 m by the lidar (model 80.3): not changed; the tower is a void
+  in the survey.
+- **Carbide and Carbon**: kept (base 82.1 to 82.5 m by the lidar, model 80.6).
+- **Wrigley Building**: kept. Main roofs 62.2 m under a cornice of 64.0 (model 64.0). Today's annex carries a block
+  50 x 17 m at 69.9 m that a photograph from the tower in 1950 does not show; it is rightly absent.
+- **Pure Oil (Jewelers) Building**: kept (main roof 85.4 m by the lidar, model 83.4; the corner temples agree).
+- **Palmolive Building**: kept. Setbacks 65.6 and 80.5 m by the lidar (model 63.3 and 77.8): not changed; the upper
+  stages are a void in the survey. It stands on bare ground where the scene has no neighbours: the scene's limit, not
+  the model's.
+
+Triangles, far off and close to: the Mart 873 and 45,801 before, 873 and 46,135 after; the LaSalle-Wacker 1,626 and
+24,010 before, 1,648 and 26,748 after; the Tribune 2,877 and 26,854 before, 2,877 and 26,908 after; the Auditorium
+(972 and 22,771) and the Straus (2,420 and 27,904) unchanged.
+
+### Roofs for the buildings drawn from tiers
+
+- The general code drew a box, an octagon, a cylinder, a pyramid, a spire or a dome. Four shapes are added for roofs
+  over a long plan (`TIER_HIP`, `TIER_GABLE`, `TIER_MANSARD`, `TIER_GABLE_ACROSS` in `src/skyline.h`; "hip", "gable",
+  "mansard", "gable_across" in a record): a hip and a gable have their ridge along the plan's longer side (a gable's
+  ends upright), a mansard has steep sides to a flat top, and a gable across has its ridge along the shorter side, as
+  the pediment over a portico's front has it. The pediments of the Field Museum's two porticoes, of the Art Institute's
+  centre and of the Shedd Aquarium's portico were low pyramids and are gables facing their fronts now.
+
+### Drawn from tiers: what changed
+
+- **Sheraton (Medinah Athletic Club)**: rebuilt. The record stood about 20 m too far west and its tower was a guess. By
+  the lidar and the orthophotograph the lot is 62 x 30 m with a base to 47 m, the tower over the Michigan Avenue end
+  (22 x 18 m to 122 m, a top stage to 130, the drum and the dome to the cited 471 ft), the eastern body to 81 m, and
+  the minaret north of the dome. A colour postcard of about 1950 shows the stone a warm buff and the dome a dull gold:
+  drawn so [ASSUMED from the postcard's tints].
+  The north tower of 1961 is left out.
+- **Steuben Club**: corrected: base roof 85 m (was 88), the octagon's stages about 4 m lower, the cap drawn pointed;
+  the cited 463 ft kept (the lidar stops at 134.4 m). **Roanoke Building and Tower**: kept (main roof 81.8 m, tower
+  130.9, top 138.3 to 138.8 by the lidar against 80, 130 and 137.8).
+- **Holy Name Cathedral**: rebuilt. The bell tower was at the north-west corner of the State Street front and stood
+  clear of the nave; the lidar and the orthophotograph put it at the south-west corner (the record's own note said
+  south-west). The body is 67 m long from the State Street front, the nave's ridge 26.5 m over the street (the record
+  had 21.3: the 70 ft cited is the vault inside), the transept 38 m across at 2 m east of the middle, a chancel at the
+  east end, gabled roofs; the spire to the cited 210 ft (63.2 m by the lidar).
+- **Reid, Murdoch & Co.**: the clock tower's roof is 54.4 m over the street by the lidar (the record had 44), the main
+  roof 32. **Moody Bible Institute, Crowell Hall**: only the northern 25 m is of twelve storeys (46.7 m); the southern
+  21 m stands at 35.5 m [ASSUMED as built in 1939]. **Montgomery Ward Administration Building**: the record was centred
+  on today's outline, which takes in a taller and later building to the south [ASSUMED later]; the eight-storey block
+  is the northern 102.5 m, so the record moves 25 m north and 17 m east, the tower (10 m square, its apex 61.6 m by the
+  lidar) at its north-east corner. **Montgomery Ward Catalog House**: kept.
+- **Stevens Hotel**: rebuilt. The record had a front range on Michigan Avenue with three wings behind; the lidar shows
+  the reverse: a podium of 17 m over the lot, north and south blocks of 82 m, three light courts open to Michigan Avenue
+  between four wings (87 m), a spine behind them (89 m) and the tall block (104 to 107 m) over the middle of the west
+  side, the side the 'L' sees. Red brick, not buff. The narrow courts in the north and south blocks are not drawn.
+- **Congress Hotel**: rebuilt from the lidar: the Annex of 1893 46 m, a four-storey part between it and the south block
+  [ASSUMED so in 1950], the south block 55.5 m, a lower rear part and a five-storey south end (the record: one block of
+  48.5 m). **Willoughby Tower**: rebuilt: the record carried the whole lot to 118 m; the block stops at 82 m and a
+  tower of 18 x 13 m rises to 131 m and the cited 438 ft. **Buckingham Building**: main roof 85 m (was 89.5), a raised
+  part to 93 m, the low south-east corner. **Standard Oil Building**: 85 m throughout, a U open to the south (the record
+  had a 12-storey block with a 19-storey part: the seven storeys of 1927 went over the whole building).
+- **The Michigan Avenue wall, roofs by the lidar** (record before): Railway Exchange 72.5 m (62.5; its light court was
+  open in 1950), International Harvester 61.5 (51.5), McCormick 80.5 (74.5), Peoples Gas 83.5 (77.5), Lake View 68.8
+  (62.5), 624 South Michigan 57.0 (51.5), Michigan Boulevard Building 83.0 (87.5). **University Club** and **Monroe
+  Building**: their pyramids are gables facing Michigan Avenue now (ridges 65.6 and 69.2 m). **Blackstone Hotel**: its
+  pyramid is a mansard. **Shedd Aquarium**: the entrance hall between the portico and the rotunda, higher than the
+  galleries, was missing; heights otherwise agree with the lidar taken over the terrace.
+- Kept as they were but for the pediments above: the Art Institute (the lidar's 20.5 and 25.5 m over the avenue against
+  19 and 25) and the Field Museum (24.4 and 31.4 m against 24 and 31). Kept: the Montgomery Ward Tower Building (roof
+  76 to 82 m, stump 86), McKinlock Court, the Public Library (roof deck 27.2 to 29.6 m inside a cornice cited at
+  104 ft), the Adler Planetarium
+  (26.6 against 26), Soldier Field, Buckingham Fountain, the peristyle, the band shell and the Congress Drive pylons.
+
+### Gone by now: what changed
+
+- **Central Station** stood 116 m too far south and 40 m too far east, south of Roosevelt Road. The head house stood
+  north of the Roosevelt Road viaduct, at the foot of 11th Place (the 1938 air photograph, an air-view postcard of
+  1941). The train shed of 1893 was gone by 1950, replaced about 1942 by platform canopies (a HABS photograph): the
+  186 m shed is taken out, and platforms with four low canopies [number and size estimated] put south of the viaduct.
+  The office block has its steep hipped roof and the waiting room a gable across it, its ridge east-west (the 1938
+  air photograph; a photograph from the lake side). The tower stays at the office block's north-east corner, where the
+  air photograph's shadows and the postcard have it.
+- **Grand Central Station** moves 21 m east and 5 m north to the building lines of Harrison and Wells Streets. Its
+  tower's top is redrawn from a photograph of 1922: the shaft to the clock stage, a corbelled stage, a low pyramid to
+  the sourced 247 ft (it was a pyramid from 58 m). The head house is raised to its parapets (26 and 24 m, estimated
+  from the photograph against the tower; the record had 20 and 18), the shed's arch has canted sides.
+- **Federal Building** moves 8 m east. The cross's arms are lowered from 43 m to a cornice at 34 m with gabled roofs
+  (the pediments at their ends), and the drum and dome redrawn to the Dearborn Street elevation of 1898 and the
+  photographs of 1905 and 1961: a square attic, the octagonal drum, the dome springing at 54 m, the lantern to 297 ft.
+- **Hotel Sherman**: the annex of 1925 was drawn 49 m wide, to LaSalle Street; the Sanborn map of 1927 gives the hotel
+  74 m of the block's 98 m on Randolph Street, so the annex is 25 m wide.
+- Moved to their building lines: the Pullman Building 8 m east and 17 m north (it stood half in the next lot south;
+  its roofs hipped), the Republic Building 7 m east and 13 m north, the Cable Building 12 m east and 9 m north, the
+  Atlantic Hotel 11 m east and 8 m south, the Chicago and North Western terminal 7 m west and 14 m south, The Fair 6 m
+  east and 6 m north (and 104 m wide, not 107), Hotel LaSalle 4 m east and 4 m south (its top storeys a mansard), and
+  by 2 to 5 m the Stock Exchange, the Crerar Library, the Mercantile Exchange, the Columbus Memorial, the Unity and the
+  City Hall Square Buildings. The Coliseum's roof has canted sides.
+- Kept: LaSalle Street Station, the Great Northern Office and Theatre Building, the First National Bank, the Schiller
+  Building, the Tribune Building of 1902, Dearborn Station's shed.
+
+### Still assumed or left
+
+- Where the lidar gave a height, the storey heights and window rows inside it are still estimates. The Stevens's
+  brick colour is from photographs of the hotel as it stands. The low part of the Congress Hotel, the lower south part
+  of Crowell Hall and the extent of the Ward Administration Building are taken as today's.
+- Buildings of landmark size that have no record at all, and so are generic blocks or absent: the London Guarantee
+  Building, 333 North Michigan, the Trustees System Service Building, the Palmer House, the Daily News Building. The
+  ones drawn from tiers that would most repay a model of their own, by how much of them the 'L' and the lakefront see:
+  the Stevens Hotel, the Medinah Club's tower and dome, Grand Central Station's tower, Holy Name Cathedral, the Federal
+  Building's dome.
+- **At a merge:** `python3 tools/build_skyline.py`, then `tools/build_scene.py` for both lines, because ground footprints
+  moved (Central Station, Grand Central, the Federal Building, the Pullman, Republic, Cable, Atlantic, the North
+  Western terminal, The Fair, the Sherman's annex, the Sheraton, the Ward Administration Building, Holy Name, the
+  Congress, the Stevens, the Buckingham and Standard Oil Buildings and the smaller moves): until then the generic
+  buildings stand where the records used to clear them.
