@@ -49,7 +49,7 @@ extern const Placard PLACARDS[] = {
   {"Belmont-Sheffield Trust", 1577.3f, 8883.3f, 26.4f},
   {"Vic Theatre", 1635.9f, 8900.9f, 25.3f},
   {"Wrigley Field", 1490.5f, 7936.9f, 24.0f},
-  {"McJunkin Building", 1338.1f, 6106.5f, 14.0f},
+  {"McJunkin Building", 1333.1f, 6104.7f, 15.3f},
   {"Wilson Shops and Lower Wilson yard", 1365.9f, 6306.3f, 33.3f},
   {"Sheridan Plaza Hotel", 1595.7f, 5989.8f, 45.5f},
   {"Uptown National Bank Building", 1183.2f, 5661.0f, 53.5f},

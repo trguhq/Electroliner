@@ -1289,90 +1289,132 @@
   "name": "McJunkin Building",
   "name_today": "McJunkin Building",
   "address": "4520-4570 N. Broadway (SW corner Wilson & Broadway)",
-  "lat": 41.96468,
-  "lon": -87.65734,
-  "coord_basis": "OSM way 210382058 bbox centre",
+  "lat": 41.964696,
+  "lon": -87.6574,
+  "coord_basis": "the middle of the building's own frame along Broadway (OSM way 210382058; the 2022 lidar surface agrees with the outline)",
   "year": 1923,
   "demolished": null,
   "height_ft_cited": null,
-  "height_m": 14.0,
-  "top_m": 14,
+  "height_m": 13.9,
+  "top_m": 15.3,
   "floors": 3,
   "storeys": 3,
   "plan": {
    "ew_m": 76,
    "ns_m": 136,
-   "shape": "very long narrow block following the diagonal of Broadway, curved at the Wilson corner; about 142 m long and 20 m deep",
-   "note": "465 ft long (sourced, chicago-l.org); three storeys, white terra cotta, 1923 (NR) / completed 1924 (chicago-l.org), Marshall & Fox. OSM bbox 76 x 136 m."
+   "shape": "long narrow block on Broadway's diagonal (25.3 degrees east of south): 137.5 m straight on Broadway, a corner curved on a radius of 7.3 m, 10.5 m on Wilson Avenue; 18.3 m deep for its southern two thirds, closing to 14 m at the Wilson end",
+   "note": "465 ft long (chicago-l.org); the outline from OpenStreetMap way 210382058 and the Cook County lidar surface of 2022 (ISGS): roof 12.9 m, parapet 13.9 m, 14.3 to 14.7 m over the projecting bays. Three storeys, white terra cotta, Marshall & Fox, 1923 (National Register) / completed 1924 at $663,330.83 (chicago-l.org)."
   },
-  "description": "Three-storey Classical Revival shop-and-office block that 'commands a full city block': white terra-cotta front with ten projecting rusticated bays, two-storey Ionic pilasters, dentilled cornice and ornamented parapet, curved at the corner of Wilson. Its rear (west) side backs onto the Wilson yard and the 'L' within 30 m of the track, where the wall is plain common brick.",
+  "description": "Three-storey Classical Revival block of shops and offices that 'commands a full city block' (National Register nomination): white terra cotta on Broadway and Wilson Avenue, plain runs of windows between projecting rusticated bays, two wide bays and the curved corner with two-storey Ionic pilasters or columns, a dentilled cornice and a panelled parapet with segmental pediments and cartouches. Two of the narrow bays held the entrances to Lower Wilson's platforms (closed 1 August 1949). The corner's parapet carried the name McJUNKIN (photograph of 1955). The rear, of common brick, backs on the Lower Wilson yard 31 m from the track.",
   "tiers": [
    {
     "from_m": 0,
-    "to_m": 14,
-    "ew_m": 26,
-    "ns_m": 32,
-    "offset_east_m": 25,
-    "offset_south_m": 52,
+    "to_m": 13.9,
+    "ew_m": 15.5,
+    "ns_m": 19.4,
+    "offset_east_m": -20.9,
+    "offset_south_m": -56.9,
     "shape": "box",
-    "note": "south end [split of the diagonal block into four boxes]"
+    "note": "band 1 of 7 from the Wilson Avenue end: the diagonal block as boxes on the map's grid (for the scene; the model draws the true outline)"
    },
    {
     "from_m": 0,
-    "to_m": 14,
-    "ew_m": 22,
-    "ns_m": 34,
-    "offset_east_m": 9,
-    "offset_south_m": 18,
+    "to_m": 13.9,
+    "ew_m": 16.2,
+    "ns_m": 19.4,
+    "offset_east_m": -12.0,
+    "offset_south_m": -37.5,
     "shape": "box",
-    "note": ""
+    "note": "band 2 of 7 from the Wilson Avenue end: the diagonal block as boxes on the map's grid (for the scene; the model draws the true outline)"
    },
    {
     "from_m": 0,
-    "to_m": 14,
-    "ew_m": 22,
-    "ns_m": 34,
-    "offset_east_m": -7,
-    "offset_south_m": -16,
+    "to_m": 13.9,
+    "ew_m": 19.2,
+    "ns_m": 19.4,
+    "offset_east_m": -4.3,
+    "offset_south_m": -18.1,
     "shape": "box",
-    "note": ""
+    "note": "band 3 of 7 from the Wilson Avenue end: the diagonal block as boxes on the map's grid (for the scene; the model draws the true outline)"
    },
    {
     "from_m": 0,
-    "to_m": 14,
-    "ew_m": 20,
-    "ns_m": 34,
-    "offset_east_m": -22,
-    "offset_south_m": -50,
+    "to_m": 13.9,
+    "ew_m": 20.0,
+    "ns_m": 19.4,
+    "offset_east_m": 4.3,
+    "offset_south_m": 1.4,
     "shape": "box",
-    "note": "north end, curved corner at Wilson"
+    "note": "band 4 of 7 from the Wilson Avenue end: the diagonal block as boxes on the map's grid (for the scene; the model draws the true outline)"
+   },
+   {
+    "from_m": 0,
+    "to_m": 13.9,
+    "ew_m": 20.0,
+    "ns_m": 19.4,
+    "offset_east_m": 13.6,
+    "offset_south_m": 20.8,
+    "shape": "box",
+    "note": "band 5 of 7 from the Wilson Avenue end: the diagonal block as boxes on the map's grid (for the scene; the model draws the true outline)"
+   },
+   {
+    "from_m": 0,
+    "to_m": 13.9,
+    "ew_m": 20.0,
+    "ns_m": 19.4,
+    "offset_east_m": 22.8,
+    "offset_south_m": 40.2,
+    "shape": "box",
+    "note": "band 6 of 7 from the Wilson Avenue end: the diagonal block as boxes on the map's grid (for the scene; the model draws the true outline)"
+   },
+   {
+    "from_m": 0,
+    "to_m": 13.9,
+    "ew_m": 27.5,
+    "ns_m": 19.4,
+    "offset_east_m": 28.1,
+    "offset_south_m": 59.6,
+    "shape": "box",
+    "note": "band 7 of 7 from the Wilson Avenue end: the diagonal block as boxes on the map's grid (for the scene; the model draws the true outline)"
    }
   ],
   "colours": {
    "walls": [
-    0.9,
-    0.88,
-    0.82
+    0.78,
+    0.76,
+    0.69
    ],
    "crown": [
-    0.9,
-    0.88,
-    0.82
+    0.78,
+    0.76,
+    0.69
    ],
-   "note": "White terra cotta on Broadway and Wilson; common brick at the back toward the tracks."
+   "note": "White glazed terra cotta, greyed by soot in 1950, on Broadway and Wilson; buff common brick at the back toward the tracks."
   },
-  "lit_at_night": "Shop fronts lit.",
-  "distance_from_track_m": 30,
+  "lit_at_night": "Shop fronts lit; some offices.",
+  "distance_from_track_m": 31,
   "side": "east",
   "route_chainage_m": 12875,
   "sources": [
+   "https://npgallery.nps.gov/GetAsset/e46c18c6-2183-4ba8-a46d-2fe7473d716c",
    "https://archive.org/download/NationalRegisterNominationsForChicago/UptownSquareDist.NrNom_djvu.txt",
    "https://www.chicago-l.org/stations/wilson.html",
+   "https://www.uptownupdate.com/2011/05/whered-mcjunkin-go.html",
+   "https://data.isgs.illinois.edu/arcgis/rest/services/Elevation/IL_Cook_DSM_2022/ImageServer",
    "https://www.openstreetmap.org/way/210382058"
   ],
   "confidence": 4,
   "height_ft_cited_m": null,
-  "notes": ""
+  "notes": "Modelled in its own right (docs/DATA.md). The rear wall's windows and the shop fronts of 1950 are assumed.",
+  "model": {
+   "kind": "mcjunkin",
+   "plan_m": [
+    25.1,
+    148.4
+   ],
+   "grid_deg": 25.27,
+   "note": "src/mcjunkin.cpp: OpenStreetMap's outline, the Cook County lidar surface of 2022 (ISGS), the National Register nomination's text and photograph (Uptown Square Historic District), chicago-l.org, photographs of 1955, 2003, 2011 and 2025; the frame runs along Broadway, 25.3 degrees off the map's grid"
+  }
  },
  {
   "rank": 17,
