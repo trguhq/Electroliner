@@ -27,17 +27,69 @@
   #lever i { position: absolute; top: 0; bottom: 0; border-radius: 3px; }
   #lever u { position: absolute; left: 50%; top: -3px; bottom: -3px; width: 1px; background: #9aa3ab; }
   #help { position: fixed; right: 16px; bottom: 16px; padding: 8px 12px; background: rgba(16,18,20,.72); border-radius: 6px; color: #9aa3ab; line-height: 1.7; max-width: 30em; }
-  #err { position: fixed; inset: 0; display: none; align-items: center; justify-content: center; padding: 24px; text-align: center; }
+  #err { position: fixed; z-index: 60; inset: 0; display: none; align-items: center; justify-content: center; padding: 24px; text-align: center; background: #101214; }
   #about .ver { color: #9aa3ab; font-size: 12px; margin-top: 16px; }
-  /* the loading screen: shown from the first paint until the first picture is drawn (electroliner.js) */
-  #loading { position: fixed; z-index: 30; inset: 0; display: flex; align-items: center; justify-content: center; background: #101214; transition: opacity .35s; }
+  /* the loading screen: put up when the first run is begun, which is when the simulator is fetched and started, until that
+     run's first picture is drawn (electroliner.js). If the simulator cannot be had it says so, with a button back to the chooser */
+  #loading { position: fixed; z-index: 30; inset: 0; display: none; align-items: center; justify-content: center; background: #101214; transition: opacity .35s; }
+  #loading.on { display: flex; }
   #loading.done { opacity: 0; pointer-events: none; }
+  #loading button { display: none; margin-top: 14px; padding: 9px 16px; font: inherit; color: #e8eaec; background: #23282d; border: 1px solid #3a4148; border-radius: 5px; cursor: pointer; }
+  #loading.failed button { display: inline-block; } #loading.failed .what { color: #e0b070; font-size: 13px; } #loading.failed .bar { visibility: hidden; }
   #loading .box { width: 300px; max-width: calc(100vw - 48px); }
   #loading h1 { margin: 0; font-size: 28px; font-weight: 600; letter-spacing: .01em; }
   #loading .sub { color: #9aa3ab; margin-top: 2px; }
   #loading .bar { height: 6px; background: #2b3035; border-radius: 3px; margin: 20px 0 8px; overflow: hidden; }
   #loading .bar i { display: block; height: 100%; width: 0; background: #c2532f; border-radius: 3px; transition: width .2s; }
   #loading .what { color: #9aa3ab; font-size: 12px; font-variant-numeric: tabular-nums; min-height: 1.4em; }
+  /* The title screen: what the page opens on, from the first paint, with nothing of the simulator loaded (electroliner.js).
+     The name, Start (to the chooser of trains, routes and times), Settings, Help and About; the sound switch in a corner; the
+     version small at the foot. It lies in the stage, under the dialogs, and stands as the phone is held (the stage is not
+     turned while it is up). The picture is the page's own of the Electroliner, framed as the chooser frames it and no larger
+     than it is drawn (416 px); beside the words where the screen is short. */
+  #title { position: absolute; z-index: 20; inset: 0; display: flex; align-items: center; justify-content: center; box-sizing: border-box; padding: max(18px, env(safe-area-inset-top)) max(20px, env(safe-area-inset-right)) max(26px, env(safe-area-inset-bottom)) max(20px, env(safe-area-inset-left)); background: #101214; overflow: hidden; }
+  #title.hidden { display: none; }
+  .nosim #hud, .nosim #help, .nosim #clock { visibility: hidden; }      /* until there is a simulator nothing lies behind the chooser: plain ground, not the run's readouts with nothing to show */
+  #title .in { display: flex; flex-direction: column; align-items: center; gap: clamp(10px, 2.6vmin, 22px); max-width: 100%; }
+  #title .art { flex: none; width: min(416px, 100%, 62vh); aspect-ratio: 416 / 230; box-sizing: border-box; background: #1b1f23 center / cover no-repeat; border: 1px solid #3a4148; border-radius: 10px; box-shadow: 0 14px 44px rgba(0,0,0,.5); opacity: 0; transition: opacity .5s; }
+  #title .art.on { opacity: 1; }
+  #title .box { display: flex; flex-direction: column; align-items: center; text-align: center; }
+  #title h1 { margin: 0; font-size: clamp(40px, 9.5vmin, 68px); line-height: 1.05; font-weight: 600; letter-spacing: .01em; }
+  #title .sub { margin-top: .5em; color: #9aa3ab; font-size: clamp(15px, 2.5vmin, 19px); text-wrap: balance; }
+  #title .box { min-width: 0; }
+  #title .btns { display: flex; flex-direction: column; gap: 10px; width: min(350px, calc(100vw - 40px)); margin-top: clamp(18px, 4.4vmin, 34px); }
+  #title .row { display: flex; gap: 8px; }
+  #title .btns button { flex: 1 1 0; min-width: 0; display: flex; align-items: center; justify-content: center; gap: 7px; padding: 11px 6px; font: inherit; font-size: 15px; color: #e8eaec; background: #23282d; border: 1px solid #3a4148; border-radius: 6px; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+  #title .btns svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; flex: none; }
+  #title .btns button.go { padding: 14px 12px; font-size: 19px; font-weight: 600; background: #c2532f; border-color: #c2532f; color: #fff; }
+  #title button { transition: opacity .25s; }
+  #title button:disabled { opacity: .55; cursor: default; }
+  #title button:focus-visible, #menumute:focus-visible { outline: 2px solid rgba(232,234,236,.85); outline-offset: 3px; }
+  /* The sound switch on the title screen and in the chooser: the pad's Sound button over again (its icon, lit while the sound is
+     on), for the page's one switch (electroliner.js: toggleSound). A corner of the title screen; beside the name in the chooser. */
+  .mute { display: flex; align-items: center; justify-content: center; padding: 0; border: 1.5px solid rgba(232,234,236,.38); border-radius: 50%; background: rgba(16,18,20,.55); color: #e8eaec; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+  .mute svg { width: 54%; height: 54%; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; pointer-events: none; }
+  .mute.lit { background: rgba(224,176,112,.34); border-color: #e0b070; }
+  #titlemute { position: absolute; top: max(12px, env(safe-area-inset-top)); right: max(14px, env(safe-area-inset-right)); width: 44px; height: 44px; }
+  #trains { position: relative; }
+  #menumute { position: absolute; top: 28px; right: 18px; width: 32px; height: 32px; }
+  #menumute::after { content: ''; position: absolute; inset: -7px; }      /* (a finger's reach around it) */
+  body.phone #menumute { top: 14px; right: 12px; }
+  /* Help (the title screen's button): the keys of a run, or on a phone or tablet the pad's buttons with their names (electroliner.js: openHelp) */
+  #helpdlg .grp { margin: 14px 0 2px; color: #9aa3ab; font-size: 12px; text-transform: uppercase; letter-spacing: .06em; }
+  #helpdlg .keys { margin: 6px 0 4px; color: #c9d0d6; line-height: 2.05; }
+  #helpdlg kbd { display: inline-block; min-width: 1.15em; padding: 0 .3em; border: 1px solid rgba(232,234,236,.28); border-radius: 4px; text-align: center; line-height: 1.45; }
+  #helpdlg .pads { display: grid; grid-template-columns: repeat(auto-fill, minmax(146px, 1fr)); gap: 9px 12px; margin: 9px 0 6px; color: #c9d0d6; }
+  #helpdlg .pads span { display: flex; align-items: center; gap: 9px; }
+  #helpdlg .pads svg { flex: none; box-sizing: border-box; width: 34px; height: 34px; padding: 8px; border: 1.5px solid rgba(232,234,236,.38); border-radius: 50%; fill: none; stroke: #e8eaec; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+  #helpdlg .note { margin: 12px 0 2px; color: #9aa3ab; font-size: 13px; }
+  #titlever { position: absolute; left: 0; right: 0; bottom: max(9px, env(safe-area-inset-bottom)); text-align: center; color: #6f7880; font-size: 12px; pointer-events: none; }
+  @media (orientation: landscape) and (max-height: 560px) {      /* a phone held sideways, a low window: the picture beside the words */
+    #title .in { flex-direction: row; gap: clamp(16px, 4vw, 44px); }
+    #title .art { width: min(40vw, 416px, 120vh); }
+    #title .btns { width: min(350px, calc(56vw - 40px)); }
+  }
+  @media (max-width: 359px), (orientation: landscape) and (max-height: 560px) and (max-width: 700px) { #title .row svg { display: none; } }      /* the smallest phones: the three by their names alone */
   kbd { color: #e8eaec; }
   #help kbd { display: inline-block; min-width: 1.15em; padding: 0 .3em; border: 1px solid rgba(232,234,236,.28); border-radius: 4px; text-align: center; line-height: 1.45; cursor: pointer; user-select: none; -webkit-user-select: none; }
   #help kbd:hover { background: rgba(232,234,236,.14); border-color: rgba(232,234,236,.55); } #help kbd.on { background: rgba(232,234,236,.32); border-color: #e8eaec; }
@@ -100,12 +152,12 @@
   .mbtns { display: flex; gap: 8px; }
   .mbtns button { flex: 1; display: flex; align-items: center; justify-content: center; gap: 7px; padding: 6px 10px; font: inherit; color: #e8eaec; background: #23282d; border: 1px solid #3a4148; border-radius: 5px; cursor: pointer; }
   /* The menu's own full-screen button is not shown: the trains' column has no room for it beside Settings and About (F, the
-     help's F and the pad's button remain). Where the pad stands in for the keys there is no Escape to leave the menu by, so
-     a button goes back to the run in progress: on a tablet a line of its own above the two, on a phone an icon before them.
-     electroliner.js hides it while there is no run to go back to. */
-  #fullbtn, #backbtn.hidden, body:not(.touch) #backbtn { display: none; }
-  body.touch:not(.phone) .mbtns { flex-wrap: wrap; }
-  body.touch:not(.phone) #backbtn { flex: none; width: 100%; }
+     help's F and the pad's button remain). A back button goes back to the run in progress (a phone or tablet has no Escape
+     to leave the menu by) or, with no run, to the title screen: a line of its own above the two, on a phone an icon before
+     them. electroliner.js names it by where it goes. */
+  #fullbtn { display: none; }
+  body:not(.phone) .mbtns { flex-wrap: wrap; }
+  body:not(.phone) #backbtn { flex: none; width: 100%; }
   /* About and Settings: a panel over the page, as the pickers are, turned with the page on a phone held upright */
   .dlg { position: absolute; inset: 0; display: none; align-items: center; justify-content: center; background: rgba(8,9,10,.74); z-index: 40; }
   .dlg.on { display: flex; }
@@ -197,8 +249,8 @@
   @media (max-width: 900px) { body:not(.touch) #menu { flex-direction: column; overflow-y: auto; } body:not(.touch) #trains, body:not(.touch) #panel { width: 100%; } body:not(.touch) #trains { flex-direction: row; flex-wrap: wrap; } body:not(.touch) #trains .train { width: 46%; } body:not(.touch) #mapwrap { min-height: 60vh; } }
 </style>
 </head>
-<body>
-<div id="loading" data-wasm-bytes="28817172"><div class="box"><h1>Electroliner</h1><div class="sub">Chicago North Shore &amp; Milwaukee Railroad</div><div class="bar"><i id="loadbar"></i></div><div class="what" id="loadwhat">Loading…</div></div></div>
+<body class="nosim">
+<div id="loading" data-wasm-bytes="28817172"><div class="box"><h1>Electroliner</h1><div class="sub">Chicago North Shore &amp; Milwaukee Railroad</div><div class="bar"><i id="loadbar"></i></div><div class="what" id="loadwhat">Loading…</div><button id="loadback">Back to the menu</button></div></div>
 <div id="stage">
 <canvas id="view"></canvas>
 <div id="hud">
@@ -226,11 +278,17 @@ right-drag look (<kbd data-key="KeyV">V</kbd> along the line)<br>
 </div>
 <button id="sheettab" class="hidden" aria-label="Show the timetable card"><svg viewBox="0 0 24 24"><path d="M6 3h12v18H6z"/><path d="M9 8h6M9 12h6M9 16h4"/></svg>Timetable</button>
 <div id="runmap" class="hidden"><canvas id="runmapc"></canvas></div>
-<div id="menu">
+<div id="title"><div class="in"><div class="art" id="titleart"></div><div class="box">
+  <h1>Electroliner</h1>
+  <div class="sub">Chicago&nbsp;North&nbsp;Shore&nbsp;&amp; Milwaukee&nbsp;simulator</div>
+  <div class="btns"><button id="titlestart" class="go" disabled>Start</button><div class="row"><button id="titleset" disabled><svg viewBox="0 0 24 24"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/></svg>Settings</button><button id="titlehelp" disabled><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.6 9.4a2.5 2.5 0 1 1 3.7 2.2c-.8.5-1.3 1-1.3 2M12 16.6v.2"/></svg>Help</button><button id="titleabout" disabled><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.2"/></svg>About</button></div></div>
+</div></div><button id="titlemute" class="mute" aria-label="Sound on/off" title="Sound on/off" aria-pressed="true" disabled><svg viewBox="0 0 24 24"><path d="M4 10v4h3l5 4V6l-5 4z"/><path d="M16 9.5a3.5 3.5 0 0 1 0 5"/></svg></button><div id="titlever"></div></div>
+<div id="menu" class="hidden">
   <div id="trains">
     <h1>Electroliner</h1>
+    <button id="menumute" class="mute" aria-label="Sound on/off" title="Sound on/off" aria-pressed="true"><svg viewBox="0 0 24 24"><path d="M4 10v4h3l5 4V6l-5 4z"/><path d="M16 9.5a3.5 3.5 0 0 1 0 5"/></svg></button>
     <div class="sub">Chicago North Shore &amp; Milwaukee Railroad</div>
-    <div class="mbtns"><button id="backbtn" class="hidden" aria-label="Back to the run" title="Back to the run"><svg viewBox="0 0 24 24"><path d="M19 12H5M12 5l-7 7 7 7"/></svg>Back to the run</button><button id="setbtn"><svg viewBox="0 0 24 24"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/></svg>Settings</button><button id="aboutbtn"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.2"/></svg>About</button><button id="fullbtn" class="fsk"><svg viewBox="0 0 24 24"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/></svg>Full screen</button></div>
+    <div class="mbtns"><button id="backbtn" aria-label="Back to the title screen" title="Back to the title screen"><svg viewBox="0 0 24 24"><path d="M19 12H5M12 5l-7 7 7 7"/></svg>Back to the title screen</button><button id="setbtn"><svg viewBox="0 0 24 24"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/></svg>Settings</button><button id="aboutbtn"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.2"/></svg>About</button><button id="fullbtn" class="fsk"><svg viewBox="0 0 24 24"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/></svg>Full screen</button></div>
     <div class="lab">Train to drive</div>
     <div id="trainlist"></div>
     <div id="ver"></div>
@@ -255,6 +313,7 @@ right-drag look (<kbd data-key="KeyV">V</kbd> along the line)<br>
 </div>
 <div id="pick"><div class="box"><div class="ttl"></div><div class="cols"></div><div class="bar"><button class="cancel">Cancel</button><button class="ok">Done</button></div></div></div>
 <div id="about" class="dlg"><div class="box"><div class="ttl"><span>About</span><button class="x" aria-label="Close">&times;</button></div><div class="body md"></div></div></div>
+<div id="helpdlg" class="dlg"><div class="box"><div class="ttl"><span>Help</span><button class="x" aria-label="Close">&times;</button></div><div class="body"></div></div></div>
 <div id="settings" class="dlg"><div class="box"><div class="ttl"><span>Settings</span><button class="x" aria-label="Close">&times;</button></div><div class="body"></div><div class="bar"><button class="all">Show every building</button><button class="ok">Done</button></div></div></div>
 <div id="err"></div>
 <div id="pad" class="hidden">

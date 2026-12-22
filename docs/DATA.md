@@ -9011,3 +9011,118 @@ taken, the menu opened by the pad's button, and the back button tapped: the simu
 still while the menu is open and go on from the same figures afterwards. The same for the free camera, and after a change
 of route the button is gone. On a desktop at 1280 by 800 and in a window 800 wide: two buttons on one line inside the
 column, Escape as before, F to full screen and back. Not run: the tests and the web build.
+
+(Changed with the title screen, below: the back button is now on every layout and always there, and with no run it goes
+to the title screen.)
+
+## The title screen (not yet published)
+
+What the owner asked for, in the order it came (22 December 2026): "after loading screen, menu screen, "Electroliner" /
+"Chicago North Shore & Milkwaukee simulator" / "Start" / "Settings""; then About and Help as well, in the order "start,
+settings, help, about"; "can we let the user access settings before and not load anything until after a run is started?
+so the flow would be title->start (screen with trains, routes, and map) -> begin (or whatever it is now) then actually
+load the scene after everything is seelcted?", and on fetching the simulator ahead of time, "we dont want to load anything
+before the user has the opportunity to go into settings and reduce them"; on a phone held upright, "don't force it
+portrait i guess. whatever you're doing with the loading screen"; "the title screen should have a mute icon button (like
+on the HUD)"; "display version at bottom of title screen".
+
+**What the page does now.** It opens on a title screen, which is part of the page itself and is there from the first
+paint. Only the small files are fetched: the page and its scripts, `maps.json` (106 kB), `version.txt`, `timetable.json`
+(208 kB), the two maps of the line (11 and 562 kB) and the four pictures of the trains. Nothing of the simulator is
+fetched, started or built, and no frame is drawn. Start goes to the chooser (trains, route, timetable, From and To, date
+and time, the map), which is filled from the maps and the timetable and needs no simulator either. The chooser's "Start
+the run" is where loading begins: the loading screen goes up, `electroliner.wasm` is fetched with its bar, the simulator is
+started on the line chosen (`el_line` before `el_init`, so the first line built is the right one and nothing is built
+twice), what Settings holds is put to it, the run is set up, and the loading screen goes when the run's first picture is
+drawn. Its words are as before: "Downloading the simulator: 5.1 of 11.9 MB", "Starting the simulator…", "Building the
+landmarks and the line…", "Drawing the first view…" ("Loading the maps and the timetable…" is gone: they are there before
+the title screen's buttons are). Later runs in the same visit find the simulator there and load nothing; a change of line
+in the chooser starts it afresh from the bytes kept, at once, as before (`restartOn`), and before the simulator has been
+fetched only notes the line. The menu opened during a run is the chooser over the live scene, as before.
+
+**The title screen** (`#title` in `web/index.html`, inside the stage, under the dialogs): the name "Electroliner", the
+line "Chicago North Shore & Milwaukee simulator" (it may break once, after the ampersand, on a narrow screen), Start
+(`#titlestart`, the one prominent button), and Settings, Help and About as equals in a row under it (`#titleset`,
+`#titlehelp`, `#titleabout`); the sound switch in the upper right corner (`#titlemute`); "version 0.2.64" small and dim at
+the foot, centred (`#titlever`, from `version.txt` as the chooser's line is, so `make bump` needs nothing new). Over them
+the page's own picture of the Electroliner (`train_electroliner.png`, asked for by version as the chooser asks for it),
+framed as the chooser frames its trains and no wider than it is drawn (416 px); where the screen is short (a phone held
+sideways) the picture stands beside the words. The ground is the page's dark colour. No new image files, no fonts. The
+buttons are dim for the fraction of a second until the maps and the timetable are in.
+- On a phone held upright it stands upright, as the loading screen does: no orientation of its own was written for it.
+  The stage (which is turned on its side for the chooser and the run) is simply not turned while the title screen is up,
+  so that Settings, Help and About opened from it are upright too. Start turns the stage, as it has been for the chooser.
+  The loading screen is outside the stage and is never turned, as before.
+- Keys: Enter or Space is Start (unless a button has the focus, which then takes the key); O is Settings and I is About,
+  as everywhere; Q is the sound; Escape does nothing. The focus is put on Start (not on a phone or tablet).
+- The chooser keeps its own Settings and About. Its back button is now always there, on every layout, and named by where
+  it goes: "Back to the run" or "Back to the camera" while there is one (the same run goes on), "Back to the title
+  screen" when there is none (before the first run, and after a change of line). Escape in the chooser does the same; it
+  used to do nothing with no run. On a desktop and a tablet the button is a line of its own above Settings and About; on a
+  phone the icon before them.
+
+**Settings with no simulator.** Settings could always be changed and were remembered in the browser; what was missing
+was that two of them call the simulator (`el_hide_sources` for the buildings left out, `el_placards` for the name
+boards). They now go through `toSim(name, value)` in `web/electroliner.js`, which keeps the value under the function's
+name and calls the simulator only if it is there; `settingsToSim` puts everything kept to each simulator as it is
+started (in `restartOn`: the first one, and each fresh one for the other line; `afterRestart` no longer repeats them). A
+setting added later needs only to go through `toSim`. A third argument marks a setter that the simulator takes before
+`el_init`: those are called before it, so that the world is built once, as set (none of the present two is: both write
+into the state that `el_init` allocates, so they are called just after it, and a stored choice of buildings left out
+makes the world load its sections again, once, as it did before; the Render quality setting being added elsewhere is
+meant to be one). The stop areas are not a setting of this kind: the frame loop sends them with the run's stops, as before.
+
+**If the simulator cannot be had** (the fetch fails, the server answers with an error, or the program does not start),
+the loading screen says so ("The simulator could not be loaded: HTTP 503.") and shows a button, "Back to the menu",
+which has the focus: the chooser is as it was left and Start tries again with a fresh fetch. Before, the page was replaced
+by the message, which was right when it happened on opening the page. Failures on opening (no WebGL 2, `maps.json` not
+to be had) still replace the page.
+
+**Help** (`#helpdlg`, a dialog like About: its close button, Escape, a click outside). On a computer it shows the keys of
+a run, copied when first asked for from the help that lies over a run (`#help` in `web/index.html`, its lines for a train
+and for the free camera under a heading each), so that there is one text; the copies are not buttons and send no keys. On
+a phone or tablet, where that help is not shown and a pad of icons stands in for the keys, it shows the pad's own buttons
+with their names (taken from the pad's markup: the icon and its `aria-label`), for a train and for the free camera, and
+one line of its own: "A finger drawn across the picture turns the view; two taps look ahead again." No key opens Help:
+none shows the help in a run either (H is the horn).
+
+**The sound switch.** The page has one, kept and remembered by `web/sound.js` (`ElSound.toggle`, `ElSound.isOn`, the
+browser's `el-sound`); it needs no simulator and no sound begun, so nothing had to be moved. `toggleSound` in
+`web/electroliner.js` is now the one way it is changed: Q in a run (Z with the free camera), Q on the title screen and in
+the chooser, the pad's Sound button, and the two new buttons, `#titlemute` and, beside the name in the chooser,
+`#menumute`. They are the pad's button over again (its speaker, lit while the sound is on; `aria-pressed` says the same),
+and every one of them shows a change made by any other.
+
+**The title screen's music** is not in this change; one function, `titleTune` in `web/electroliner.js` (set at the foot
+of the file), holds everything asked of it, and does nothing unless the page has `window.titleMusic`. It is called on the
+first key, click or lifted finger (but not one on a sound button), whenever the sound switch changes, when the title
+screen is shown or left, when a run is begun (`titleTune(1.5)`) and when a failed load is left. It starts the music while
+the title screen or the chooser is up with no run in progress and none loading, the sound on and the page touched;
+otherwise it stops it, in 1.5 s where a run is begun and 0.3 s elsewhere.
+
+**Smaller things that came with it.** The frame loop starts when the simulator has come, and its first frame takes no
+time (the wait is not the run's: with the loop begun late the first step would otherwise have been as long as the wait,
+or, by the browser's clock for a frame, backwards). A key let go, and V, no longer assume a simulator. Until there is
+one the run's readouts, the help and the clock are hidden, so that the first chooser lies on plain ground. `#err` lies
+over everything. `window.electroliner.wasm` and `.memory` are null until the first run is begun. The two page checks kept
+outside the repository (the sound check and the Evanston check) now press the title's Start if the page has one, take the
+line from the chooser while there is no simulator, and wait for the loading screen to go after "Start the run"; nothing
+in the repository drives the page from its opening (`tools/render_sound.js` loads the sound scripts only).
+
+Checked in Chromium driven by Playwright (drawing in software, the files from this machine). On a desktop at 1280 by
+800, from a cold open: the requests made before the first run (no `electroliner.wasm` among them); Settings changed on
+the title screen (Standard HUD off, landmark names off, reconstructions off) and then, by a record of every call made to
+the simulator, `el_init`, `el_hide_sources(0x8000)`, `el_placards(1)`, `el_configure` in that order and no standard HUD
+in the run; the run starting at its own time of day; a second run on the same line with no loading screen and no request;
+the Evanston line and back (`el_line(1)` before `el_init`, the settings put to each); the free camera; the simulator
+asked for once in the whole visit; the keys of the title screen; Help's three ways of closing; the sound switch from each
+place; a stand-in for the music told to start and stop as above; the fetch failing twice and then succeeding. On an
+iPhone 13 sideways and upright and an iPad, with touches: every part of the title screen on the screen, none over
+another, nothing clipped, the three lesser buttons of one width; the dialogs upright on the upright phone; the chooser
+turned as before; the back button both ways; the sound switched off on the title screen found off in the run and shown
+so on the pad. Not run: the tests and the web build.
+
+Left as it is, and worth knowing: the loading screen still reads "Chicago North Shore & Milwaukee Railroad", as the
+chooser does; on a phone held upright the loading screen comes up upright between a chooser and a run that are turned
+(it is outside the stage, as it always was); the picture is 416 px wide and is shown no larger, so on a dense screen it
+is as soft there as it is in the chooser; Help is on the title screen only.
