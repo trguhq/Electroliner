@@ -8100,7 +8100,7 @@ checks, the 32 known failures under the bridge at Howard Street and no other), D
 Street (304,845, 0). The regenerated scene differs from the one before in the signal table and its count only; the
 Evanston line's scene has no signals of this kind and was not made again.
 
-## The 'L''s switch towers: the facts for sixteen of them (not yet published)
+## The 'L''s switch towers: the facts for sixteen of them (0.2.64)
 
 The owner: "model all relevant switch towers along the line with glass windows and lighted interiors as appropriate",
 then "all the el towers and towers up the lines we run". This section is the research for the 'L''s towers other than
@@ -8155,7 +8155,7 @@ Tower 18 (above) and the Loop and South Side towers kept in `data/switch_towers.
   junction some 150 m north of the station. At Howard the model's two southbound tracks are 5 m apart where the tower
   stood between them; at 17th Street the model's southbound track runs through the standing tower's outline.
 
-## The North Shore Line's switch towers, Howard Street to Milwaukee: the facts for six of them (not yet published)
+## The North Shore Line's switch towers, Howard Street to Milwaukee: the facts for six of them (0.2.64)
 
 Research only: `data/switch_towers_nsl.json` holds one settings record for each interlocking tower that stood on or
 beside the Skokie Valley route in June 1950, in the schema of the switch-tower model (`data/switch_towers.json`).
@@ -8211,14 +8211,14 @@ Nothing reads the file yet and nothing is drawn; each record names its sources a
   towers; and the steam railroads' own towers near our line that had nothing to do with it (the North Western's
   Valley at Northbrook, the Milwaukee Road's in the Menomonee valley under the 6th Street viaduct).
 
-## The standard readout while the High-vis HUD is up (not yet published)
+## The standard readout while the High-vis HUD is up (0.2.64)
 
 While the High-vis HUD is on (it has the time, the next stop, the next signal and the next speed restriction) the box at
 the foot of the screen shows only the speed, in the High-vis HUD's figure size (40 px), and the power and brake bar. With
 the High-vis HUD off it is the whole readout as before (the owner's instruction, 22 December 2026). The rows are still
 filled in while hidden, so the page's own checks read them as before. `web/index.html` (`#hud.slim`), `web/electroliner.js`.
 
-## Switch towers: one model drawn from settings records, and twenty-five towers set out clear of the tracks (not yet published)
+## Switch towers: one model drawn from settings records, and twenty-five towers set out clear of the tracks (0.2.64)
 
 The owner: "model all relevant switch towers along the line with glass windows and lighted interiors as appropriate",
 then "all the el towers and towers up the lines we run". Tower 18 had its own model (above). This is that model made
@@ -8348,7 +8348,7 @@ general, the records it is drawn from, and every tower of the three record files
   game's own symbols, and the generated rows are plain data. Every tower was rendered by day and at 9 p.m., and
   those with photographs beside them. No tests, no web build and no scene build were run for this.
 
-## Road vehicles of about 1946-50: every kind modelled anew (not yet published)
+## Road vehicles of about 1946-50: every kind modelled anew (0.2.64)
 
 The road vehicles were boxes: a sedan that was a low wide slab with a cabin on it (it read as a car of the
 1970s), and a pickup, tractor, dump truck, fire engine and bus that were each three or four boxes (the owner:
@@ -8399,7 +8399,7 @@ no inner face.
 lettering and numbers; the fire engine's bell, siren and crew; two-tone paint; any vehicle older than 1946, though
 in 1950 a good share of the cars on the street were of the 1930s.
 
-## The high-tension towers drawn to the company's cross-section: two forms (not yet published)
+## The high-tension towers drawn to the company's cross-section: two forms (0.2.64)
 
 Asked: "make high tension towers accurate to drawing I provided. their struts are a bit different. I'm not sure what the
 drawing depicts exactly because it has two sizes of tower". The drawing is the power company's "Cross Section of Skokie
@@ -8479,7 +8479,7 @@ Valley Route" (the owner's file, not committed; the source of the 27 ft 6 in bri
   tower, and from the cab at 18.8, 21.0 and 62.2 mi. No tests run and no web build, as arranged; `src/world.cpp` compiled
   alone for the browser needs nothing from outside that it did not need before.
 
-## The page's tab icon: the Electroliner, cut out (not yet published)
+## The page's tab icon: the Electroliner, cut out (0.2.64)
 
 The page had no icon of its own (the browser's blank one in the tab). The owner asked for "a small image of the
 electroliner at a cinematic angle" with "clear alpha outside the train so it will overlay the background" (22 December
@@ -8546,7 +8546,7 @@ electroliner at a cinematic angle" with "clear alpha outside the train so it wil
   browser that reads the link lines takes the PNG), and no web-app manifest. The renderer's new option is for tools
   only: in the page `Sim::alone` stays 0 and nothing is drawn differently.
 
-## The ends of the 'L''s platforms: closed and railed, and an audit of every one (not yet published)
+## The ends of the 'L''s platforms: closed and railed, and an audit of every one (0.2.64)
 
 **What was wrong.** The owner's note: "end cap of many station platforms on L like wellington not drawn". The
 model draws a high platform in five places, and they ended differently:
@@ -8647,7 +8647,7 @@ after (the audit prints both).
 platforms are still plain faces, and the end is a face of two tones; the original stations' pipe railings with
 grille panels; gates and steps at the ends; the names and lamps at the ends.
 
-## What is drawn by its distance from the eye; the free camera's buildings away from the line (not yet published)
+## What is drawn by its distance from the eye; the free camera's buildings away from the line (0.2.64)
 
 The owner asked (22 December 2026) for the viewing distance of gravestones, building interiors and the like to be worked
 out from the camera, not from the tracks, if that can be done without cost to the frame rate. Two different things decide
@@ -8753,7 +8753,7 @@ how long the sections take to build), `SPOTF` (views from the free camera itself
 in full) and `FLYCOST` (the free camera flown along a line). The software backend counts the draws, triangles and
 vertices it is handed and the bytes of mesh held (src/gfx_soft.h). Not run here: the tests and the web build.
 
-## Every cemetery filled with grave markers (not yet published)
+## Every cemetery filled with grave markers (0.2.64)
 
 The scene held grave markers only within 380 m of the track, so a large cemetery's stones stopped in a line across it:
 Calvary, which runs 880 m back from the 'L', had them over 41 % of its ground from the Evanston line and 17 % from the
@@ -8766,7 +8766,7 @@ before) and 5,243 more on the Evanston line's own part (Calvary 3,568 to 8,638);
 line, under 1 % of a frame beside Graceland and 1 to 2 % beside Calvary. The build prints "grave markers beyond 380 m of
 the track". It takes effect at the next making of the scene, on both lines.
 
-## The stations drawn in parts; street and yard trees out to the buildings' reach (not yet published)
+## The stations drawn in parts; street and yard trees out to the buildings' reach (0.2.64)
 
 Two of the things left for a decision in "What is drawn by its distance from the eye", above; the owner said yes to both
 (22 December 2026).
@@ -8846,7 +8846,7 @@ should rise from 10,695 to about 15,300.
 working out what a frame holds anywhere along the line without rendering it. Not run here: the tests, the web build and
 the scene build.
 
-## The blow on a rail joint: tick, knock, truck and body (not yet published)
+## The blow on a rail joint: tick, knock, truck and body (0.2.64)
 
 Asked: "give click of hitting rails lower more impactful sound as would be realistic. the trucks and even chassis must
 thud a bit." `web/sound.js` only (`jointVoice`, in place of `click`); nothing else in the mix, the master and its
