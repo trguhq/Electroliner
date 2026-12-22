@@ -24,6 +24,7 @@ int main(int argc, char** argv) {
     const char* dir = argc > 1 ? argv[1] : "build/shots";
     ONLY = argc > 2 ? argv[2] : nullptr;
     const int W = getenv("SHOT_W") ? atoi(getenv("SHOT_W")) : 1280, H = getenv("SHOT_H") ? atoi(getenv("SHOT_H")) : 720;      // the picture's size (SHOT_W, SHOT_H: another)
+    if (getenv("SOFT_FAR")) soft_far_clip(true);       // cut what lies beyond the far plane, as the page's backend does (for comparisons of what the page shows)
     if (getenv("LINE")) sim_line(atoi(getenv("LINE")));      // the line to set up on (src/line.h): 1 the Evanston line
     if (getenv("PLATENDS")) PLAT_ENDS_ON = true;             // (the platforms' ends are noted as the stations are built: the audit further on)
     sim_init();
@@ -1276,8 +1277,8 @@ int main(int argc, char** argv) {
         if (parts) {
             sim_configure(0, 3, 1950, spots_doy(), 10 * 3600, spots_dst(spots_doy()));
             long sk = 0; for (int b = 0; b < s.nsky; b++) sk += (s.skyNear[b].nOpaque + s.skyNear[b].nBlend) / 3;
-            printf("drawn at every place: the stations of the whole line, %d triangles in one mesh (after dark their lamplight too, %d); the %d landmarks hold %ld in their near forms (drawn within 4500 m of the eye)\n",
-                   (s.stations.nOpaque + s.stations.nBlend) / 3, s.stationLights.nBlend / 3, s.nsky, sk);
+            printf("the stations of the whole line: %d triangles in one mesh, drawn in %d parts, those the eye can see (after dark their lamplight too, %d in %d parts); the %d landmarks hold %ld in their near forms (drawn within 4500 m of the eye)\n",
+                   (s.stations.nOpaque + s.stations.nBlend) / 3, s.stationParts.n, s.stationLights.nBlend / 3, s.stationLightParts.n, s.nsky, sk);
         }
         printf("%-22s %6s %9s %9s %9s %5s %5s %7s %7s\n", "view", "draws", "tris", "verts", "on screen", "sect", "tiles", "MB held", "ms");
         while (*q) {
@@ -1319,6 +1320,22 @@ int main(int argc, char** argv) {
             q += used; if (*q == ';') q++;
         }
         sim_free_camera_off();
+        return 0;
+    }
+    if (getenv("SECTIONTRIS")) { /* every section of the line built once, as for a train: its number and the triangles of its own mesh, its lamplight
+                                    and its lattice near and far, one line each (SECTIONTRIS=file: written there). For working out what a frame
+                                    holds anywhere along the line without rendering it: a frame draws the sections from 2000 m behind the train
+                                    to 4500 m ahead. */
+        sim_free_camera_off(); sim_configure(0, 3, 1950, spots_doy(), 10 * 3600, spots_dst(spots_doy()));
+        FILE* f = fopen(getenv("SECTIONTRIS"), "w"); if (!f) return 1;
+        const int n = s.world.nsections; bool* seen = (bool*)calloc((size_t)n, 1);
+        for (double at = 2000; at < route_length(*s.world.route) + 4500; at += 6400) {
+            const double a = m_min(at, route_length(*s.world.route)); s.train.s = a; s.train.dir = 1; world_update(s.world, a, 0);
+            for (int i = 0; i < n; i++) { const Section& c = s.world.sections[i]; if (!c.loaded || seen[i]) continue; seen[i] = true;
+                fprintf(f, "%d %d %d %d %d\n", i, (c.mesh.nOpaque + c.mesh.nBlend) / 3, c.lights.nBlend / 3, c.lodNear.nOpaque / 3, c.lodFar.nOpaque / 3); }
+        }
+        int got = 0; for (int i = 0; i < n; i++) got += seen[i];
+        fclose(f); free(seen); printf("%d of %d sections\n", got, n);
         return 0;
     }
     if (getenv("FLYCOST")) {     /* the free camera flown in a straight line, for what the world costs as the eye moves: FLYCOST="s0,lat0,s1,lat1,h,speed"

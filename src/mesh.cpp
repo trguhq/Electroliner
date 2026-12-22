@@ -53,6 +53,23 @@ Mesh MeshBuilder::finish() {
     v.release(); io.release(); ib.release();
     return m;
 }
+void mesh_parts(const MeshBuilder& mb, bool blend, double span, Vec<MeshPart>& parts) {
+    const Vec<u32>& idx = blend ? mb.ib : mb.io;
+    parts.n = 0;
+    MeshPart cur = {{0, 0, 0}, {0, 0, 0}, 0, 0};
+    for (int i = 0; i + 2 < idx.n; i += 3) {
+        float lo[3] = {1e30f, 1e30f, 1e30f}, hi[3] = {-1e30f, -1e30f, -1e30f};
+        for (int k = 0; k < 3; k++) { const float* q = mb.v[(int)idx[i + k]].p; for (int a = 0; a < 3; a++) { if (q[a] < lo[a]) lo[a] = q[a]; if (q[a] > hi[a]) hi[a] = q[a]; } }
+        if (cur.count) {
+            const float x0 = lo[0] < cur.lo[0] ? lo[0] : cur.lo[0], x1 = hi[0] > cur.hi[0] ? hi[0] : cur.hi[0], z0 = lo[2] < cur.lo[2] ? lo[2] : cur.lo[2], z1 = hi[2] > cur.hi[2] ? hi[2] : cur.hi[2];
+            if (x1 - x0 > span || z1 - z0 > span) { parts.push(cur); cur.count = 0; }
+        }
+        if (!cur.count) { cur.first = i; for (int a = 0; a < 3; a++) { cur.lo[a] = lo[a]; cur.hi[a] = hi[a]; } }
+        else for (int a = 0; a < 3; a++) { if (lo[a] < cur.lo[a]) cur.lo[a] = lo[a]; if (hi[a] > cur.hi[a]) cur.hi[a] = hi[a]; }
+        cur.count += 3;
+    }
+    if (cur.count) parts.push(cur);
+}
 void mesh_free(Mesh& m) {
     if (m.id) gfx_mesh_destroy(m.id);
     m = Mesh();

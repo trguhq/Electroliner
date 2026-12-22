@@ -8,3 +8,6 @@ long soft_triangles_drawn();    // in the last frame
 // made, their triangles, and the vertices of the meshes they drew; and the size of every mesh held now, as the page holds
 // them (20 bytes a vertex, 4 an index)
 long soft_draw_calls(); long soft_triangles_sent(); long soft_vertices_sent(); long soft_live_bytes();
+// The page's backend cuts off what lies beyond the projection's far plane; this one does not unless told to (the tools'
+// comparisons of what the page would show: with it off, a thing 20 km away still covers its pixels, in the haze's colour).
+void soft_far_clip(bool on);
