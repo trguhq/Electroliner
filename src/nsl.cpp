@@ -319,7 +319,7 @@ void nsl_init(Nsl& c, const RouteData&, const SceneData&) {
     for (int k = 0; k < NSL_TYPES; k++) car_meshes(k < 4 ? 0 : k - 3, NUMBER[k], c.car[k], c.inside[k]);
     c.glow[0] = end_glow(false); c.glow[1] = end_glow(true);
     c.pole = train_pole_mesh(NSL_POLE_LEN, rgb(0.16, 0.16, 0.16));
-    c.on = false; c.playerNo = 0;
+    c.on = false; c.playerNo = 0; c.room = nullptr; c.free = nullptr; c.reach = 0;
     for (int i = 0; i < NSL_MAX_TRAINS; i++) c.trains[i].live = false;
 }
 static double len_of(const NslTrain& t) { return t.electro ? TRAIN_LENGTH : t.cars * (CAR_L + CAR_GAP); }
@@ -349,6 +349,14 @@ static float TT_DELAY[TT_MAX]; static double NSL_LAST_CLOCK = -1, PL_FRONT = 0, 
 static unsigned char TT_MODE[TT_MAX];     // 0 to its timetable; 1 making for a passing track or the end of its run; 2 standing in the passing track; 3 its run over early; 4 backing into a passing track joined at one end
 static bool TT_ASIDE[TT_MAX];             // takes the passing track where it comes to one
 static double TT_POS[TT_MAX]; static float TT_V[TT_MAX]; static signed char TT_SID[TT_MAX];      // which passing track it is making for (-1: none, the end of its run)
+// The CTA's trains (after 0.2.63). On the 'L' a train of ours shares its track with the Ravenswood's and the Evanston Express's
+// trains and is crossed by others at the junctions. It asks what is ahead (Nsl.room: 30 m short of a car on its track, 35 m
+// short of where a CTA train that is not going to stop comes onto its track or crosses it) and comes down to a stand there
+// at 0.9 m/s2, as it would for a signal: its timetable's clock runs slow for it by as much as it is held back (TT_DELAY), it
+// goes on late by that, and it comes back up to its timetable's speed at 0.7 m/s2 (TT_HV: the speed it is making while it
+// is held back or coming back up; -1: running to its timetable). A train about to come out where a CTA train stands (at
+// Howard Street, where some runs begin) comes out when the place is clear (TT_OUT: out on the line as last stepped).
+static float TT_HV[TT_MAX]; static bool TT_OUT[TT_MAX]; static bool NSL_PLACING = false;
 extern const float PASSING_TRACKS[][PASS_N]; extern const int PASSING_NTRACKS;      // src/gen/passing.cpp: from, to, side, ends joined, distance out, turnout length
 // The passing tracks as CERA Bulletin 107's maps give them: each beside one main (side +1: east of the northbound; -1: west of the
 // southbound) and used by that main's trains only. One joined to the main at both ends is run into and out of. Most are joined
@@ -430,23 +438,38 @@ void nsl_step(Nsl& c, const RouteData& rd, double clock, int weekday, bool dst) 
         if (T.no == c.playerNo || (T.season == 1 && !dst) || (T.season == 2 && dst)) continue;
         const TtStop* st = TT_STOPS + T.first;
         int mode = i < TT_MAX ? TT_MODE[i] : 0;
+        const bool wasOut = i < TT_MAX && TT_OUT[i];
+        if (i < TT_MAX) TT_OUT[i] = false;
         if (mode == 3) continue;
         for (int wrap = 0; wrap < 2; wrap++) {             // (a run begun before midnight is still out after it)
             double t = clock + wrap * 86400.0 - (i < TT_MAX ? TT_DELAY[i] : 0);
             int day = (weekday + 7 - wrap) % 7;
             if (!(T.days >> day & 1)) continue;
-            if (mode == 0 && (t < st[0].t - 100 || t > st[T.n - 1].t + 45)) continue;
+            // (After 0.2.63.) A run that begins or ends where the CTA's trains share its track (Howard Street: the Shore Line's
+            // trains on the main line, the Skokie Valley's on the Evanston line) stands there 20 s before its time and
+            // after it, not 100 s and 45 s: every train behind it on that track waits as long.
+            const bool mid0 = c.room && st[0].s > ROUTE_SOUTH0 + 1500 && st[0].s < c.reach, mid1 = c.room && st[T.n - 1].s > ROUTE_SOUTH0 + 1500 && st[T.n - 1].s < c.reach;
+            if (mode == 0 && (t < st[0].t - (mid0 ? 20 : 100) || t > st[T.n - 1].t + (mid1 ? 20 : 45))) continue;
             if (mode != 0 && (clock + wrap * 86400.0 < st[0].t - 100 || clock + wrap * 86400.0 > st[T.n - 1].t + 4 * 3600)) continue;
             NslTrain& n = c.trains[k++];
             double h = clock / 3600; bool rush = (h >= 6.5 && h < 9) || (h >= 16 && h < 18.5);
-            n.live = true; n.no = T.no; n.dir = T.dir; n.kind = T.kind; n.electro = T.kind == 3; n.aside = n.clear = false;
+            n.live = true; n.no = T.no; n.dir = T.dir; n.kind = T.kind; n.electro = T.kind == 3; n.aside = n.clear = false; n.wait = false; n.tt = i;
             n.cars = T.kind == 0 ? (rush ? 5 : 3) : T.kind == 1 ? 3 : 2;
             n.lead = T.kind == 0 && T.no % 6 == 1 ? 2 : T.kind == 2 && T.no % 7 == 0 ? 1 : 0;       // a dining car in a few limiteds, car 420 in a few locals
             double len = len_of(n); bool moving = false;
             double front = tt_front(T, t, len, &moving);
-            n.v = moving ? 12 : 0;
+            n.v = moving ? 12 : 0; n.vr = n.v; n.stop = 0;
+            if (moving) { int j = 0; while (j + 2 < T.n && t >= st[j + 1].t) j++; n.stop = m_max((st[j + 1].s + T.dir * len / 2 - front) * T.dir, 0.0); }      // (the stop it is running to)
             n.s = m_clamp(front, len + 2, route_length(rd) - 2);
             if (i >= TT_MAX) break;
+            const bool cta = c.room && m_min(n.s, n.s - T.dir * len) < c.reach;      // where the CTA's trains run
+            if (cta && mode == 0 && !wasOut && !NSL_PLACING && c.free && !c.free(T.dir, n.s, len)) {
+                // a CTA train stands where it would come out, or close ahead of that, or is coming up behind and could not stop: not yet (and late by as long, once its time has come)
+                if (t >= st[0].t) TT_DELAY[i] += (float)dt;
+                k--; n.live = false; break;
+            }
+            TT_OUT[i] = true;
+            bool frozen = false;
             if (mode == 0) {
                 if (TT_ASIDE[i]) {                                                                      // coming out of a passing track: on it until it is off its end
                     bool on = false;
@@ -455,7 +478,7 @@ void nsl_step(Nsl& c, const RouteData& rd, double clock, int weekday, bool dst) 
                 }
                 if (PL_DIR == T.dir && PL_LEN > 0 && moving && !plClear) {                              // the player's train ahead on our track: wait behind it
                     double gap = (PL_FRONT - T.dir * PL_LEN - n.s) * T.dir;
-                    if (gap > -5 && gap < 260) { TT_DELAY[i] += (float)dt; n.v = 0; }
+                    if (gap > -5 && gap < 260) { TT_DELAY[i] += (float)dt; n.v = 0; n.vr = 0; frozen = true; }
                 }
                 // The player's train is the inferior one, and this train is gaining on it from behind: the
                 // player is ordered into the next passing track ahead to let it by.
@@ -478,6 +501,20 @@ void nsl_step(Nsl& c, const RouteData& rd, double clock, int weekday, bool dst) 
                         if (!n.electro) TT_SID[i] = (signed char)siding_ahead(T.dir, n.s, st[T.n - 1].s + T.dir * len / 2, 450, len, false);       // the first passing track far enough ahead to stop in, if it comes before the end of my run
                     }
                 }
+                if (cta && mode == 0 && !frozen) {                                                      // a CTA train on the track ahead, or about to be
+                    const double want = moving ? m_max((tt_front(T, t + 1, len, nullptr) - front) * T.dir, 0.0) : 0;      // the speed my timetable has me making
+                    const double room = c.room(T.dir, n.s, len, TT_HV[i] >= 0 ? (double)TT_HV[i] : want, 700.0), cap = room > 1e8 ? 1e9 : m_sqrt(m_max(2 * 0.9 * room, 0.0));
+                    float& hv = TT_HV[i];
+                    n.vr = want;
+                    if (hv >= 0 || want > cap) {
+                        double v = m_min(want, cap);
+                        if (hv >= 0) v = m_min(v, hv + 0.7 * dt);
+                        if (want > 0.05) TT_DELAY[i] += (float)(dt * (1 - v / want));
+                        n.wait = want > cap; n.vr = v;
+                        if (v < 0.05 && want > 0.05) n.v = 0;
+                        hv = v > want - 1e-3 && cap >= want ? -1.0f : (float)v;
+                    }
+                } else if (mode == 0 && !frozen) TT_HV[i] = -1;
             }
             if (mode == 1 || mode == 4) {
                 double end = st[T.n - 1].s + T.dir * len / 2, dest = end; const int q = TT_SID[i]; const bool siding = q >= 0, stub = siding && SIDING_ENDS[q] != 3;
@@ -489,18 +526,19 @@ void nsl_step(Nsl& c, const RouteData& rd, double clock, int weekday, bool dst) 
                 const int go = mode == 4 ? -T.dir : T.dir;
                 double behind = (TT_POS[i] - T.dir * len - PL_FRONT) * T.dir;                         // the player's front behind my rear
                 double left = (dest - TT_POS[i]) * go, want = mode == 4 ? 5.0 : behind < 1800 ? m_clamp(PL_V + 3.0, 16.0, 35.8) : 26.0;      // at a limited's pace, faster only with the player close behind; backing at 11 mph
+                if (cta && go == T.dir) { const double room = c.room(T.dir, TT_POS[i], len, TT_V[i], 700.0); if (room < left) { left = room; n.wait = true; } }      // (and no nearer a CTA train ahead than any other of ours comes)
                 double vmax = m_min(want, m_sqrt(m_max(2 * 0.9 * (left - 0.3), 0.0)));
                 if (TT_V[i] < vmax) TT_V[i] = (float)m_min(vmax, TT_V[i] + 0.7 * dt); else TT_V[i] = (float)m_max(vmax, TT_V[i] - 1.1 * dt);
                 TT_POS[i] += go * TT_V[i] * dt;
                 TT_ASIDE[i] = siding && (!stub || mode == 4);
-                n.s = TT_POS[i]; n.v = TT_V[i];
-                if (left < 1.0 && TT_V[i] < 0.3) {
+                n.s = TT_POS[i]; n.v = TT_V[i]; n.vr = TT_V[i]; n.stop = 1e9;
+                if (left < 1.0 && TT_V[i] < 0.3 && !n.wait) {
                     if (mode == 4) TT_MODE[i] = 2;
                     else if (stub) { TT_MODE[i] = 4; TT_V[i] = 0; }
                     else { TT_MODE[i] = siding ? 2 : 3; if (!siding) { k--; n.live = false; break; } }
                 }
             } else if (mode == 2) {
-                n.s = TT_POS[i]; n.v = 0; n.clear = true;
+                n.s = TT_POS[i]; n.v = 0; n.vr = 0; n.clear = true;
                 double behind = (TT_POS[i] - (PL_FRONT - T.dir * PL_LEN)) * T.dir;                      // how far the player's rear still has to come to pass my front
                 if (PL_DIR != T.dir || PL_LEN <= 0 || behind < -120 || behind > 30000) {                // gone by (or no longer coming): back to the timetable from here
                     double lo = st[0].t, hi = st[T.n - 1].t;
@@ -527,12 +565,15 @@ void nsl_step(Nsl& c, const RouteData& rd, double clock, int weekday, bool dst) 
 }
 void nsl_reset(Nsl& c, const RouteData& rd, double clock, int weekday, bool dst, bool on) {
     c.on = on;
-    for (int i = 0; i < TT_MAX; i++) { TT_DELAY[i] = 0; TT_MODE[i] = 0; TT_ASIDE[i] = false; }
+    for (int i = 0; i < TT_MAX; i++) { TT_DELAY[i] = 0; TT_MODE[i] = 0; TT_ASIDE[i] = false; TT_HV[i] = -1; TT_OUT[i] = false; }
     ORD_STAGE = 0; ORD_SID = -1; route_aside = nullptr;
     NSIDING = -1;
     NSL_LAST_CLOCK = -1;
+    NSL_PLACING = true;                                    // (wherever a CTA train stands: the sim takes those off the line, cta_route_trains)
     nsl_step(c, rd, clock, weekday, dst);                  // every train where the timetable has it at this moment
+    NSL_PLACING = false;
 }
+double nsl_late(const Nsl& c, int train) { const NslTrain& t = c.trains[train]; return c.on && t.live && t.tt >= 0 && t.tt < TT_MAX ? TT_DELAY[t.tt] : 0; }
 bool nsl_train(const Nsl& c, int k, double& front, int& dir, double& v, double& len) {
     const NslTrain& t = c.trains[k];
     if (!c.on || !t.live) return false;
