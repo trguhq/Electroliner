@@ -1765,8 +1765,8 @@ print('high-tension lines: %d ways beside the track, %d followed on from their e
 # ---- the power company's line on the Skokie Valley strip, and the catenary bridges it carried ----
 # The Skokie Valley Route was laid out on one right of way with the Public Service Company of Northern Illinois (the
 # company's "Cross Section of Skokie Valley Route": from the C&NW's line eastward a 12 ft 3 in P.S. Co. strip, the
-# North Shore's 33 ft 6 in strip with its two tracks, a 10 ft P.S. Co. strip for the steel towers, 31 ft 6 in kept
-# for two more tracks, and a 39 ft 1 in P.S. Co. strip for a second tower line). The towers in the 10 ft strip
+# North Shore's 33 ft 6 in strip with its two tracks, a 19 ft P.S. Co. strip for the steel towers, 31 ft 6 in kept
+# for two more tracks, and a 39 ft 1 in P.S. Co. strip for a second tower line). The towers in the 19 ft strip
 # carried the far (east) end of catenary bridges, as the drawing and the company's photographs of 1926 show; the
 # bridges between them stood on two masts of their own. Today's map still has a line on that strip: a tower about
 # every 150 m (500 ft) standing 5 to 6 m east of the northbound track (today's 345 kV line), from the Skokie

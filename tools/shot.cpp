@@ -501,6 +501,35 @@ int main(int argc, char** argv) {
         for (double q = 150600; q <= route_length(*s.world.route) + 1; q += 20) { Frame g = route_frame(*s.world.route, q); printf("end s %.0f: %.1f %.2f %.1f\n", q, g.p.x, g.p.y, g.p.z); }
         return 0;
     }
+    if (const char* tf = getenv("TOWERFORM")) {      /* TOWERFORM=file: the high-tension towers' two forms, each part's triangles counted and written out
+                                                         (a line each: form, part, three corners, colour) for a square-on drawing against the company's cross-section */
+        FILE* fo = fopen(tf, "w"); static const char* part[3] = {"always", "near", "far"};
+        for (int k = 0; k < 2 && fo; k++) {
+            MeshBuilder m[3]; world_tower_sample(m[0], m[1], m[2], k);
+            printf("tower form %d: legs and insulators %d triangles, as drawn near %d more, plain far %d more\n", k, m[0].io.n / 3, m[1].io.n / 3, m[2].io.n / 3);
+            for (int j = 0; j < 3; j++) {
+                for (int i = 0; i + 2 < m[j].io.n; i += 3) {
+                    fprintf(fo, "%d %s", k, part[j]);
+                    for (int q = 0; q < 3; q++) { const Vertex& v = m[j].v[m[j].io[i + q]]; fprintf(fo, " %.3f %.3f %.3f", v.p[0], v.p[1], v.p[2]); }
+                    { const Vertex& v = m[j].v[m[j].io[i]]; fprintf(fo, " %d %d %d\n", v.c[0], v.c[1], v.c[2]); }
+                }
+                m[j].v.release(); m[j].io.release(); m[j].ib.release();
+            }
+        }
+        if (fo) fclose(fo);
+        /* the ground at each tower that carries a catenary bridge against the rail beside it: its lowest conductors hang 12.3 m
+           over its own ground in the middle of a 500 ft span, where a bridge on two masts stands 9.5 m over the rail */
+        const SceneData& sc = *s.world.scene; const RouteData& rd = *s.world.route; int n = 0, low = 0; double lo = 1e9, hi = -1e9, sum = 0;
+        for (int i = 0; i < sc.ntowers; i++) {
+            if (!(sc.towers[i].flags & 1)) continue;
+            double ts, tl; route_locate(rd, sc.towers[i].x, sc.towers[i].z, ts, tl);
+            const double d = world_ground(rd, sc.towers[i].x, sc.towers[i].z) - route_frame(rd, ts).p.y;
+            n++; sum += d; if (d < lo) lo = d; if (d > hi) hi = d;
+            if (d < -2.3) { low++; printf("  the tower at %.2f mi stands %.1f m below the rail\n", ts / 1609.344, -d); }
+        }
+        if (n) printf("the %d towers that carry bridges: the ground at their feet %.1f to %.1f m against the rail (mean %.1f); %d more than 2.3 m below it\n", n, lo, hi, sum / n, low);
+        return 0;
+    }
     if (getenv("PLACARDS")) sim_placards(atoi(getenv("PLACARDS")));          // name boards: 1 stations, 2 landmarks, 3 both
     if (getenv("STOPAREAS")) { sim_stop_areas(1); for (const char* q = getenv("STOPAREAS"); *q; ) { sim_stop_area(atoi(q)); while (*q && *q != ',') q++; if (*q) q++; } }      // the stop areas at these stops (from 0), as Settings shows them
     if (getenv("ELPIC")) {       // the Electroliner's picture for the start menu

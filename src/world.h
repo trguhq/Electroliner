@@ -52,6 +52,9 @@ void world_update(World& w, double s, int maxBuilds);
 void world_reload(World& w);        // drop every section so it is rebuilt
 void world_free(World& w);
 int world_mesh_count(const World& w);                       // meshes the world holds now, for leak checks
+// one high-tension tower of form k (0 the first, 1 the second: src/world.cpp, TowerForm) at the origin, its arms along x:
+// its legs and insulators into mb, the tower as drawn near into nb, the plain one into fb (the renderer tool's TOWERFORM)
+void world_tower_sample(MeshBuilder& mb, MeshBuilder& nb, MeshBuilder& fb, int k);
 // ground height at any point: the detailed strip near the track, the wide grid elsewhere
 double world_ground(const RouteData& rd, double x, double z);
 // A station's platform beside the track, as src/sim.cpp builds it and as the ground is made to carry it (the bench,
