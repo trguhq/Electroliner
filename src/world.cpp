@@ -1298,8 +1298,35 @@ static const OverGeo& over_geo(const World& w, int i) {
             const SceneOver& ov = w.scene->overs[o]; OverGeo& g = OVER_GEO[o];
             Frame f = route_frame(rd, ov.s);
             g.c = f.p; g.u = normalize(V3{ov.ux, 0, ov.uz}); g.t = level(f.t); g.r = level(f.r); g.deck = world_over_level(w, o);
+            // The record gives the crossing to the nearest 10 m of the line and the street's direction roughly (College
+            // Avenue's lies 15 m from it and 16 degrees off): the bridge is centred on the street itself, where its own
+            // line crosses our track, and takes its direction there.
+            double sAt = ov.s;
+            for (int pass = 0; pass < 2; pass++) {
+                const SceneData& sc = *w.scene; const int sec = (int)(ov.s / SECTION_LEN);
+                double best = 45; V3 bu = g.u;
+                for (int k = sec - 1; k <= sec + 1; k++) {
+                    if (k < 0 || k >= sc.nsec) continue;
+                    for (int r = sc.roadSec[k]; r < sc.roadSec[k + 1]; r++) {
+                        const SceneRoad& road = sc.roads[r]; const float* q = sc.rpts + road.first * 2;
+                        if (road.kind > 3) continue;
+                        for (int j = 0; j + 1 < road.n; j++) {
+                            const V3 a = {q[j * 2], 0, q[j * 2 + 1]}, b = {q[j * 2 + 2], 0, q[j * 2 + 3]};
+                            const double la = (a.x - g.c.x) * g.r.x + (a.z - g.c.z) * g.r.z, lb = (b.x - g.c.x) * g.r.x + (b.z - g.c.z) * g.r.z;
+                            if ((la < 0) == (lb < 0) || m_abs(la - lb) < 1e-6) continue;
+                            const V3 x = a + (b - a) * (la / (la - lb)), d = normalize(V3{b.x - a.x, 0, b.z - a.z});
+                            const double al = (x.x - g.c.x) * g.t.x + (x.z - g.c.z) * g.t.z;
+                            if (m_abs(al) >= m_abs(best) || m_abs(dot(d, g.r)) < 0.3 || m_abs(dot(d, g.u)) < 0.7) continue;
+                            best = al; bu = dot(d, g.u) < 0 ? d * -1.0 : d;
+                        }
+                    }
+                }
+                if (m_abs(best) >= 45) break;
+                sAt += best; f = route_frame(rd, sAt);
+                g.c = f.p; g.t = level(f.t); g.r = level(f.r); g.u = bu;
+            }
             g.ur = dot(g.u, g.r); if (m_abs(g.ur) < 0.3) g.ur = g.ur < 0 ? -0.3 : 0.3;
-            double a = street_abut_l(w, ov.s) / g.ur, b = street_abut_r(w, ov.s) / g.ur;
+            double a = street_abut_l(w, sAt) / g.ur, b = street_abut_r(w, sAt) / g.ur;
             g.tAb[0] = m_min(a, b); g.tAb[1] = m_max(a, b);
             for (int e = 0; e < 2; e++) {
                 const double sg = e ? 1 : -1;
@@ -1320,15 +1347,19 @@ static const OverGeo& over_geo(const World& w, int i) {
     }
     return OVER_GEO[i];
 }
-// the bridge whose deck a point of a street lies on (between its ends, within 14 m of its middle line), or -1; and how far along it
+// How far along a street bridge a point lies: by its distance from our track, in metres of the bridge's own line (the
+// deck's ends and the abutments' faces are planes parallel to the track; a street that bends keeps to them).
+static double over_t(const OverGeo& g, V3 p) { return ((p.x - g.c.x) * g.r.x + (p.z - g.c.z) * g.r.z) / g.ur; }
+const double OVER_ACROSS = 20;        // a street's point belongs to a bridge within this of its middle line
+// the bridge whose deck a point of a street lies on (between its ends, near its middle line), or -1; and how far along it
 static int over_deck_at(const World& w, V3 p, double* tOut = nullptr) {
     for (int i = 0; i < w.scene->novers && i < MAX_OVERS; i++) {
         const SceneOver& ov = w.scene->overs[i];
         V3 c0 = route_frame(*w.route, ov.s).p;
         if ((p.x - c0.x) * (p.x - c0.x) + (p.z - c0.z) * (p.z - c0.z) > 150.0 * 150.0) continue;
         const OverGeo& g = over_geo(w, i);
-        double t = (p.x - g.c.x) * g.u.x + (p.z - g.c.z) * g.u.z, q = m_abs((p.x - g.c.x) * g.u.z - (p.z - g.c.z) * g.u.x);
-        if (q > 14 || t < g.tEnd[0] - 0.03 || t > g.tEnd[1] + 0.03) continue;
+        double t = over_t(g, p), q = m_abs((p.x - g.c.x) * g.u.z - (p.z - g.c.z) * g.u.x);
+        if (q > OVER_ACROSS || t < g.tEnd[0] - 0.03 || t > g.tEnd[1] + 0.03) continue;
         if (tOut) *tOut = t;
         return i;
     }
@@ -1735,10 +1766,10 @@ static bool road_points(const World& w, const SceneRoad& road, Vec<V3>& pts, Vec
             const OverGeo& g = over_geo(w, o);
             for (int e = 0; e < 2; e++)
                 for (int i = 0; i + 1 < pts.n; i++) {
-                    double ta = (pts[i].x - g.c.x) * g.u.x + (pts[i].z - g.c.z) * g.u.z - g.tEnd[e], tb = (pts[i + 1].x - g.c.x) * g.u.x + (pts[i + 1].z - g.c.z) * g.u.z - g.tEnd[e];
+                    double ta = over_t(g, pts[i]) - g.tEnd[e], tb = over_t(g, pts[i + 1]) - g.tEnd[e];
                     if ((ta < 0) == (tb < 0) || m_abs(ta - tb) < 1e-6) continue;
                     V3 x = pts[i] + (pts[i + 1] - pts[i]) * (ta / (ta - tb));
-                    if (m_abs((x.x - g.c.x) * g.u.z - (x.z - g.c.z) * g.u.x) > 14) continue;
+                    if (m_abs((x.x - g.c.x) * g.u.z - (x.z - g.c.z) * g.u.x) > OVER_ACROSS) continue;
                     if (m_abs(ta) < 0.05 || m_abs(tb) < 0.05) { (m_abs(ta) < m_abs(tb) ? pts[i] : pts[i + 1]) = x; break; }
                     pts.push(x); for (int k = pts.n - 1; k > i + 1; k--) pts[k] = pts[k - 1]; pts[i + 1] = x;
                     break;
@@ -4648,7 +4679,11 @@ static void street_abutments(MeshBuilder& mb, const World& w, int idx, V3 anchor
             for (int r = sc.roadSec[k]; r < sc.roadSec[k + 1]; r++) {
                 const SceneRoad& road = sc.roads[r]; const float* q = sc.rpts + road.first * 2;
                 if (road.kind > 3) continue;
-                for (int j = 0; j < road.n; j++) if ((q[j * 2] - g.c.x) * (q[j * 2] - g.c.x) + (q[j * 2 + 1] - g.c.z) * (q[j * 2 + 1] - g.c.z) < 15 * 15) width = m_max(width, (double)road.width);
+                for (int j = 0; j + 1 < road.n; j++) {                                // (by its pieces: a straight street's points lie far apart)
+                    const double ax = q[j * 2], az = q[j * 2 + 1], dx = q[j * 2 + 2] - ax, dz = q[j * 2 + 3] - az, l2 = dx * dx + dz * dz;
+                    const double tt = l2 > 1e-9 ? m_clamp(((g.c.x - ax) * dx + (g.c.z - az) * dz) / l2, 0, 1) : 0, ex = ax + dx * tt - g.c.x, ez = az + dz * tt - g.c.z;
+                    if (ex * ex + ez * ez < 15 * 15) width = m_max(width, (double)road.width);
+                }
             }
         }
         const double full = width + 3.6, halfT = (full / 2) / m_abs(g.ur);       // with its walks; and half of that measured along the track
@@ -4696,8 +4731,12 @@ static void street_abutments(MeshBuilder& mb, const World& w, int idx, V3 anchor
                 for (int r = sc.roadSec[k]; r < sc.roadSec[k + 1]; r++) {
                     const SceneRoad& road = sc.roads[r]; const float* q = sc.rpts + road.first * 2;
                     if (road.kind > 3) continue;
-                    bool near = false;
-                    for (int j = 0; j < road.n && !near; j++) near = (q[j * 2] - C.x) * (q[j * 2] - C.x) + (q[j * 2 + 1] - C.z) * (q[j * 2 + 1] - C.z) < 60.0 * 60.0;
+                    bool near = false;                                            // (by its pieces, not its points: a straight street's points lie far apart)
+                    for (int j = 0; j + 1 < road.n && !near; j++) {
+                        const double ax = q[j * 2], az = q[j * 2 + 1], dx = q[j * 2 + 2] - ax, dz = q[j * 2 + 3] - az, l2 = dx * dx + dz * dz;
+                        const double tt = l2 > 1e-9 ? m_clamp(((C.x - ax) * dx + (C.z - az) * dz) / l2, 0, 1) : 0, ex = ax + dx * tt - C.x, ez = az + dz * tt - C.z;
+                        near = ex * ex + ez * ez < 60.0 * 60.0;
+                    }
                     bool bridge, over;
                     if (!near || !road_points(w, road, pts, drop, bridge, over) || !over) continue;
                     MeshBuilder dry;                                              // (laid for its notes only: the same banks build_roads lays)
@@ -4706,8 +4745,8 @@ static void street_abutments(MeshBuilder& mb, const World& w, int idx, V3 anchor
                     dry.v.release(); dry.io.release(); dry.ib.release();
                     for (int x = 0; x < RIBBON_CUTS.n; x++) if (RIBBON_CUTS[x].id == o * 2 + e) cuts.push(RIBBON_CUTS[x]);
                     for (int j = 0; j < pts.n; j++) {
-                        double tj = (pts[j].x - g.c.x) * g.u.x + (pts[j].z - g.c.z) * g.u.z;
-                        if (m_abs(tj - g.tEnd[e]) < 0.06 && m_abs((pts[j].x - g.c.x) * g.u.z - (pts[j].z - g.c.z) * g.u.x) < 14) { roadY = pts[j].y + (road.kind <= 1 ? 0.15 : 0.13); X = pts[j]; have = true; }
+                        double tj = over_t(g, pts[j]);
+                        if (m_abs(tj - g.tEnd[e]) < 0.06 && m_abs((pts[j].x - g.c.x) * g.u.z - (pts[j].z - g.c.z) * g.u.x) < OVER_ACROSS) { roadY = pts[j].y + (road.kind <= 1 ? 0.15 : 0.13); X = pts[j]; have = true; }
                     }
                 }
             }
