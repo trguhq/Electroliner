@@ -39,9 +39,9 @@ static void box(MeshBuilder& mb, V3 lo, V3 hi, Col c) {
 // A wheel with its tyre: the outer face (xo: where it stands across the vehicle; sx: which side), the tread `width` wide
 // running in under the body, the inner face, and a hub cap. (They were flat discs.)
 static void tyre_wheel(MeshBuilder& mb, double xo, double cz, double r, int sx, double width, Col hub) {
-    const int S = 12; const Col tyre = rgb(0.07, 0.07, 0.07), tread = rgb(0.10, 0.10, 0.10);
+    const int S = 10; const Col tyre = rgb(0.07, 0.07, 0.07), tread = rgb(0.10, 0.10, 0.10);
     double xi = xo - sx * width;
-    for (int f = 0; f < 2; f++) {
+    for (int f = 0; f < 1; f++) {                                               // (the inner face is never seen: left out)
         double x = f ? xi : xo; V3 n = {(double)(f ? -sx : sx), 0, 0};
         u32 v = mb.vert(V3{x, r, cz}, n, tyre);
         for (int k = 0; k <= S; k++) { double a = 2 * PI * k / S; mb.vert(V3{x, r + r * m_sin(a), cz + r * m_cos(a)}, n, tyre); }
@@ -59,29 +59,85 @@ static void tyre_wheel(MeshBuilder& mb, double xo, double cz, double r, int sx, 
     for (int k = 0; k <= S; k++) { double a = 2 * PI * k / S; mb.vert(V3{x, r + h * m_sin(a), cz + h * m_cos(a)}, n, scale(hub, 0.85)); }
     for (int k = 0; k < S; k++) mb.tri(v, v + 1 + (u32)k, v + 2 + (u32)k);
 }
-static void car_shape(MeshBuilder& mb, Col c) {
-    Col glass = rgb(0.10, 0.13, 0.15), tyre = rgb(0.07, 0.07, 0.07), chrome = rgb(0.75, 0.76, 0.78);
-    box(mb, V3{-0.88, 0.32, -2.35}, V3{0.88, 0.92, 2.35}, c);                   // body
-    box(mb, V3{-0.72, 0.92, -2.20}, V3{0.72, 1.08, -0.55}, c);                  // bonnet
-    box(mb, V3{-0.74, 0.92, 1.35}, V3{0.74, 1.04, 2.20}, c);                    // boot
-    // cabin, tapering to the roof
-    V3 b[4] = {{-0.84, 0.92, -0.60}, {0.84, 0.92, -0.60}, {0.84, 0.92, 1.45}, {-0.84, 0.92, 1.45}};
-    V3 t[4] = {{-0.70, 1.56, -0.20}, {0.70, 1.56, -0.20}, {0.70, 1.56, 1.05}, {-0.70, 1.56, 1.05}};
-    mb.quad(t[0], t[3], t[2], t[1], c);
-    for (int k = 0; k < 4; k++) {
-        V3 a0 = b[k], a1 = b[(k + 1) % 4], c1 = t[(k + 1) % 4], c0 = t[k];
-        mb.quad(a1, a0, c0, c1, scale(c, 0.9));
-        V3 n = normalize(cross(a0 - a1, c1 - a1)) * 0.012, in0 = a0 + (c0 - a0) * 0.18, in1 = a1 + (c1 - a1) * 0.18, up0 = a0 + (c0 - a0) * 0.86, up1 = a1 + (c1 - a1) * 0.86;
-        V3 e = (in1 - in0) * 0.08;
-        mb.quad(in1 - e + n, in0 + e + n, up0 + e + n, up1 - e + n, glass);      // windows all round
-    }
-    for (int sx = -1; sx <= 1; sx += 2)
-        for (int sz = -1; sz <= 1; sz += 2) {                                    // wheels
-            const int S = 10; double cx = sx * 0.80, cz = sz * 1.45, r = 0.36;
-            (void)S; tyre_wheel(mb, cx + sx * 0.10, cz, r, sx, 0.19, chrome);
+// ---- Bodies of about 1946-50 in outline (after 0.2.63; they were boxes): each is lofted from sections across the vehicle,
+// so that a bonnet stands narrower than the body, a roof is rounded, the back falls away and the mudguards stand out from
+// the sides with the lamps in them. Forms are general to the years (the "fat-fendered" sedans, the pickups and the
+// conventional trucks of 1946-50, the rounded transit bus), not any one maker's: ASSUMED. -z is forward. ----
+static const Col V_GLASS = {26, 33, 38, 255}, V_CHROME = {191, 194, 199, 255}, V_DARK = {36, 36, 38, 255};
+static void faceq(MeshBuilder& mb, V3 a, V3 b, V3 c, V3 d, Col col, V3 want) {      // a quad whose lit side is toward `want`
+    if (dot(cross(b - a, d - a), want) < 0) { V3 t = b; b = d; d = t; }
+    mb.quad(a, b, c, d, col);
+}
+// A section across a body at z: half-width and height at the sill, at the belt and at the top.
+struct Sec { double z, w0, y0, w1, y1, w2, y2; };
+static void loft(MeshBuilder& mb, const Sec* s, int n, Col c, int caps = 3) {       // caps: 1 the front end closed, 2 the rear
+    for (int i = 0; i + 1 < n; i++) {
+        const Sec &a = s[i], &b = s[i + 1];
+        for (int sx = -1; sx <= 1; sx += 2) {
+            faceq(mb, V3{sx * a.w0, a.y0, a.z}, V3{sx * b.w0, b.y0, b.z}, V3{sx * b.w1, b.y1, b.z}, V3{sx * a.w1, a.y1, a.z}, scale(c, 0.86), V3{(double)sx, 0, 0});
+            faceq(mb, V3{sx * a.w1, a.y1, a.z}, V3{sx * b.w1, b.y1, b.z}, V3{sx * b.w2, b.y2, b.z}, V3{sx * a.w2, a.y2, a.z}, scale(c, 0.93), V3{(double)sx, 0.5, 0});
         }
-    box(mb, V3{-0.90, 0.40, -2.42}, V3{0.90, 0.52, -2.35}, chrome); box(mb, V3{-0.90, 0.40, 2.35}, V3{0.90, 0.52, 2.42}, chrome);   // bumpers
-    for (int sx = -1; sx <= 1; sx += 2) box(mb, V3{sx * 0.62 - 0.09, 0.66, -2.38}, V3{sx * 0.62 + 0.09, 0.84, -2.34}, rgb(0.95, 0.93, 0.80, 0));  // headlamps, lit after dark
+        faceq(mb, V3{-a.w2, a.y2, a.z}, V3{a.w2, a.y2, a.z}, V3{b.w2, b.y2, b.z}, V3{-b.w2, b.y2, b.z}, c, V3{0, 1, 0});
+    }
+    for (int e = 0; e < 2; e++) if (caps & (1 << e)) {
+        const Sec& a = s[e ? n - 1 : 0]; V3 w = {0, 0, e ? 1.0 : -1.0};
+        faceq(mb, V3{-a.w0, a.y0, a.z}, V3{a.w0, a.y0, a.z}, V3{a.w1, a.y1, a.z}, V3{-a.w1, a.y1, a.z}, scale(c, 0.80), w);
+        faceq(mb, V3{-a.w1, a.y1, a.z}, V3{a.w1, a.y1, a.z}, V3{a.w2, a.y2, a.z}, V3{-a.w2, a.y2, a.z}, scale(c, 0.80), w);
+    }
+}
+// A pane of glass standing just off a face: a, b along the face's foot, d, c along its head; mu, mv: the shares of the
+// face left clear at each side and at foot and head.
+static void pane(MeshBuilder& mb, V3 a, V3 b, V3 c, V3 d, double mu, double mv, V3 want, Col g = V_GLASS) {
+    V3 n = normalize(cross(b - a, d - a)); if (dot(n, want) < 0) n = n * -1.0;
+    auto P = [&](double u, double v) { V3 lo = a + (b - a) * u, hi = d + (c - d) * u; return lo + (hi - lo) * v + n * 0.014; };
+    faceq(mb, P(mu, mv), P(1 - mu, mv), P(1 - mu, 1 - mv), P(mu, 1 - mv), g, want);
+}
+// A mudguard standing out from a body's side, from xi out to xo: its crown's height at each z (p: z, y), down to `foot`.
+static void mudguard(MeshBuilder& mb, int sx, double xi, double xo, const double (*p)[2], int n, double foot, Col c) {
+    const double ch = 0.10 * (xo - xi > 0.3 ? 1.0 : 0.7);
+    for (int i = 0; i + 1 < n; i++) {
+        double z0 = p[i][0], y0 = p[i][1], z1 = p[i + 1][0], y1 = p[i + 1][1];
+        faceq(mb, V3{sx * xo, foot, z0}, V3{sx * xo, foot, z1}, V3{sx * xo, y1 - ch, z1}, V3{sx * xo, y0 - ch, z0}, scale(c, 0.86), V3{(double)sx, 0, 0});
+        faceq(mb, V3{sx * xo, y0 - ch, z0}, V3{sx * xo, y1 - ch, z1}, V3{sx * (xo - ch), y1, z1}, V3{sx * (xo - ch), y0, z0}, scale(c, 0.95), V3{(double)sx, 1, 0});
+        faceq(mb, V3{sx * (xo - ch), y0, z0}, V3{sx * (xo - ch), y1, z1}, V3{sx * xi, y1, z1}, V3{sx * xi, y0, z0}, c, V3{0, 1, 0});
+    }
+    for (int e = 0; e < 2; e++) {
+        double z = p[e ? n - 1 : 0][0], y = p[e ? n - 1 : 0][1];
+        faceq(mb, V3{sx * xi, foot, z}, V3{sx * xo, foot, z}, V3{sx * xo, y - ch, z}, V3{sx * xi, y, z}, scale(c, 0.80), V3{0, 0, e ? 1.0 : -1.0});
+    }
+}
+static void head_lamp(MeshBuilder& mb, double x, double y, double z, double r) {   // a lamp's face: lit after dark (alpha 0)
+    faceq(mb, V3{x - r, y - r, z}, V3{x + r, y - r, z}, V3{x + r, y + r, z}, V3{x - r, y + r, z}, rgb(0.95, 0.93, 0.80, 0), V3{0, 0, -1});
+}
+// A sedan of the late 1940s: a tall narrow bonnet between mudguards that carry the lamps, a rounded cabin with a
+// windscreen in two panes, the back falling away to the bumper, the rear mudguards standing out.
+static void car_shape(MeshBuilder& mb, Col c) {
+    static const Sec B[] = {
+        {-2.30, 0.30, 0.44, 0.34, 0.80, 0.24, 0.90},      // the nose, where the grille is
+        {-2.05, 0.48, 0.36, 0.50, 0.90, 0.36, 1.03},
+        {-1.30, 0.60, 0.34, 0.60, 0.97, 0.46, 1.10},
+        {-0.72, 0.84, 0.32, 0.84, 1.00, 0.66, 1.12},      // the cowl: the foot of the windscreen
+        {-0.28, 0.86, 0.32, 0.84, 1.00, 0.60, 1.56},      // the head of the windscreen
+        { 0.32, 0.86, 0.32, 0.84, 1.00, 0.62, 1.63},
+        { 0.95, 0.86, 0.32, 0.84, 1.00, 0.60, 1.55},
+        { 1.55, 0.84, 0.34, 0.80, 0.98, 0.56, 1.12},      // the foot of the rear window
+        { 2.10, 0.70, 0.38, 0.66, 0.86, 0.46, 0.94},
+        { 2.34, 0.56, 0.42, 0.52, 0.70, 0.36, 0.78}};
+    const int n = sizeof B / sizeof *B;
+    loft(mb, B, n, c);
+    auto T = [&](int i, double sx) { return V3{sx * B[i].w2, B[i].y2, B[i].z}; };
+    auto L = [&](int i, double sx) { return V3{sx * B[i].w1, B[i].y1, B[i].z}; };
+    pane(mb, T(3, -1), T(3, 0), T(4, 0), T(4, -1), 0.07, 0.13, V3{0, 0.5, -1}); pane(mb, T(3, 0), T(3, 1), T(4, 1), T(4, 0), 0.07, 0.13, V3{0, 0.5, -1});
+    pane(mb, T(7, -1), T(7, 1), T(6, 1), T(6, -1), 0.24, 0.22, V3{0, 0.5, 1});
+    for (int sx = -1; sx <= 1; sx += 2) {
+        pane(mb, L(4, sx), L(5, sx), T(5, sx), T(4, sx), 0.08, 0.14, V3{(double)sx, 0.3, 0}); pane(mb, L(5, sx), L(6, sx), T(6, sx), T(5, sx), 0.08, 0.14, V3{(double)sx, 0.3, 0});
+        static const double F[][2] = {{-2.36, 0.60}, {-2.08, 0.86}, {-1.45, 0.93}, {-0.85, 0.80}, {-0.40, 0.62}}, R[][2] = {{0.72, 0.62}, {1.08, 0.84}, {1.50, 0.89}, {2.05, 0.78}, {2.36, 0.58}};
+        mudguard(mb, sx, 0.46, 0.93, F, 5, 0.30, c); mudguard(mb, sx, 0.76, 0.94, R, 5, 0.30, c);
+        for (int sz = -1; sz <= 1; sz += 2) tyre_wheel(mb, sx * 0.95, sz * 1.45, 0.36, sx, 0.19, V_CHROME);
+        head_lamp(mb, sx * 0.66, 0.74, -2.31, 0.09);
+    }
+    faceq(mb, V3{-0.27, 0.47, -2.315}, V3{0.27, 0.47, -2.315}, V3{0.31, 0.79, -2.315}, V3{-0.31, 0.79, -2.315}, V_CHROME, V3{0, 0, -1});      // the grille
+    box(mb, V3{-0.92, 0.38, -2.44}, V3{0.92, 0.50, -2.37}, V_CHROME); box(mb, V3{-0.92, 0.38, 2.36}, V3{0.92, 0.50, 2.43}, V_CHROME);       // bumpers
 }
 static const Col CAR_COLOURS[6] = {{24, 24, 26, 255}, {92, 28, 30, 255}, {30, 58, 44, 255}, {34, 44, 78, 255}, {150, 150, 146, 255}, {196, 186, 150, 255}};
 // a standing car as part of a larger mesh: at o, facing fwd
