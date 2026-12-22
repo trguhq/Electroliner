@@ -1099,7 +1099,7 @@ int main(int argc, char** argv) {
         return 0;
     }
     if (getenv("TRAINS")) {      /* Both families of computer-run trains, run without drawing from one hour to another: TRAINS=from,to[,v] (hours by the clock;
-                                    SPOTS_DOY the day: 157 a Tuesday, 155 a Sunday; LINE=1 the Evanston line; BLIND=1 as before 0.2.64, neither family seeing
+                                    SPOTS_DOY the day: 157 a Tuesday, 155 a Sunday; LINE=1 the Evanston line; BLIND=1 as up to 0.2.63, neither family seeing
                                     the other). Without v the player has no train (the free camera, far up the line). With v (m/s) the player's train goes
                                     back and forth through the Loop all the while, Roosevelt Road to Belmont and back by Wells and Van Buren Streets, at v
                                     or the limit, braking for any train ahead on its own track. Printed: the nearest any CTA car came to any North Shore
@@ -1226,7 +1226,7 @@ int main(int argc, char** argv) {
         int n[1 + CTA_MAX_PATHS] = {0}, live = 0; for (int i = 0; i < CTA_MAX_TRAINS; i++) if (s.cta.trains[i].live) { n[s.cta.trains[i].line]++; live++; }
         int seen = 0, late30 = 0, late60 = 0, late120 = 0; double sum = 0, worstLate = 0; int worstNo = 0;
         for (int i = 0; i < 2048; i++) if (nslSeen[i]) { seen++; sum += nslLate[i]; if (nslLate[i] > 30) late30++; if (nslLate[i] > 60) late60++; if (nslLate[i] > 120) late120++; if (nslLate[i] > worstLate) { worstLate = nslLate[i]; worstNo = i < TT_NTRAINS ? TT_TRAINS[i].no : 0; } }
-        printf("%s line, day %d, %g to %g h%s%s: ", sim_line_in_use() ? "Evanston" : "main", doy, h0, h1, CTA_BLIND ? ", BLIND (as before 0.2.64)" : "", drive ? ", the player's train driving through the Loop" : ", no train of the player's");
+        printf("%s line, day %d, %g to %g h%s%s: ", sim_line_in_use() ? "Evanston" : "main", doy, h0, h1, CTA_BLIND ? ", BLIND (as up to 0.2.63)" : "", drive ? ", the player's train driving through the Loop" : ", no train of the player's");
         if (drive) printf("%d passes; ", passes);
         printf("\n  nearest a CTA car and a North Shore car: %.2f m (%s, No. %d and CTA train %d); times under 2.7 m: %d\n", least, hhmm(leastT), leastN, leastC, fouls);
         printf("  CTA trains stood for a North Shore train %d times, longest %.0f s (train %d at %.0f m of its course); longest a CTA train stood off a station for any cause %.0f s (train %d at %.0f m); stood over four minutes: %d\n", ctaHolds, ctaWorst, ctaWorstI, ctaWorstAt, ctaAny, ctaAnyI, ctaAnyAt, ctaLong);

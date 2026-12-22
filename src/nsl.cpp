@@ -349,7 +349,7 @@ static float TT_DELAY[TT_MAX]; static double NSL_LAST_CLOCK = -1, PL_FRONT = 0, 
 static unsigned char TT_MODE[TT_MAX];     // 0 to its timetable; 1 making for a passing track or the end of its run; 2 standing in the passing track; 3 its run over early; 4 backing into a passing track joined at one end
 static bool TT_ASIDE[TT_MAX];             // takes the passing track where it comes to one
 static double TT_POS[TT_MAX]; static float TT_V[TT_MAX]; static signed char TT_SID[TT_MAX];      // which passing track it is making for (-1: none, the end of its run)
-// The CTA's trains (0.2.64). On the 'L' a train of ours shares its track with the Ravenswood's and the Evanston Express's
+// The CTA's trains (after 0.2.63). On the 'L' a train of ours shares its track with the Ravenswood's and the Evanston Express's
 // trains and is crossed by others at the junctions. It asks what is ahead (Nsl.room: 30 m short of a car on its track, 35 m
 // short of where a CTA train that is not going to stop comes onto its track or crosses it) and comes down to a stand there
 // at 0.9 m/s2, as it would for a signal: its timetable's clock runs slow for it by as much as it is held back (TT_DELAY), it
@@ -445,7 +445,7 @@ void nsl_step(Nsl& c, const RouteData& rd, double clock, int weekday, bool dst) 
             double t = clock + wrap * 86400.0 - (i < TT_MAX ? TT_DELAY[i] : 0);
             int day = (weekday + 7 - wrap) % 7;
             if (!(T.days >> day & 1)) continue;
-            // (0.2.64) A run that begins or ends where the CTA's trains share its track (Howard Street: the Shore Line's
+            // (After 0.2.63.) A run that begins or ends where the CTA's trains share its track (Howard Street: the Shore Line's
             // trains on the main line, the Skokie Valley's on the Evanston line) stands there 20 s before its time and
             // after it, not 100 s and 45 s: every train behind it on that track waits as long.
             const bool mid0 = c.room && st[0].s > ROUTE_SOUTH0 + 1500 && st[0].s < c.reach, mid1 = c.room && st[T.n - 1].s > ROUTE_SOUTH0 + 1500 && st[T.n - 1].s < c.reach;

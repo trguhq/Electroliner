@@ -327,7 +327,7 @@ static V3 path_at(const CtaPath& P, double d) {
 static V3 train_at(const Cta& c, const RouteData& rd, const CtaTrain& t, double back) {
     if (t.line) return path_at(CTA_PATHS[t.line - 1], t.s - back);
     double s = t.s - t.dir * back; int col = t.dir > 0 ? 0 : 1;       // northbound on track 3, next to ours; southbound on track 2
-    // (0.2.64) By the main line's own data, whatever line is driven: the North-South route is all on the main line. Another
+    // (After 0.2.63.) By the main line's own data, whatever line is driven: the North-South route is all on the main line. Another
     // line's own data begins at Howard Street's platforms and has the middle pair for its first 100 m only (the Evanston
     // line's, to s = 26,900): the last car of an eight-car train standing at Howard Street, 20 m beyond that, was drawn
     // across on the southbound track, through the North Shore's and the Evanston trains there.
@@ -412,12 +412,12 @@ static void sight(const Cta& c, int i, int j) {
         if (SEEW[i][j] < 0) for (int e = 0; e < NLOOK; e++) { double dx = a.x - LOOK[j][e].x, dz = a.z - LOOK[j][e].z; if (dx * dx + dz * dz < 2.3 * 2.3) { SEEW[i][j] = (k - k0) * P.step; break; } }
     }
 }
-// ---- the North Shore's own trains (0.2.64) ----
+// ---- the North Shore's own trains (after 0.2.63) ----
 // The North Shore's other trains run to their timetable on the line's own two tracks (src/nsl.cpp): northbound on ours,
 // southbound on the track beside it and, round the Loop, on the line by Wells and Van Buren Streets. The courses lie on
 // those tracks for miles (the Ravenswood and the Evanston Express on both, Tower 12 to Clark junction and to Howard
 // Street), come onto them at junctions and cross them (Lake Street at Tower 18, the Metropolitan at Tower 8, the Ravenswood
-// at Clark junction, the Evanston trains at Howard Street). Until 0.2.64 neither family knew of the other.
+// at Clark junction, the Evanston trains at Howard Street). Up to 0.2.63 neither family knew of the other.
 //
 // Which points of each course lie on those two tracks is measured on the ground, once for the line in use: within
 // NS_TOL of the track's centre line and at its height. NTRK: 0 the northbound track, 1 the southbound, -1 neither; NSAT:
@@ -795,7 +795,7 @@ static void step_path(Cta& c, const RouteData& rd, int i, double dt) {
         }
     }
     if (!meets) t.go = false;
-    // The North Shore's own trains (0.2.64), on the footing of the player's. I stop 30 m behind one on my rails ahead. Where
+    // The North Shore's own trains (after 0.2.63), on the footing of the player's. I stop 30 m behind one on my rails ahead. Where
     // my course comes onto the track of one, or crosses it, within 230 m ahead, and its front will be there within three
     // quarters of a minute at the speed it is making (standing: is within 350 m), it has the road and I wait, short of the
     // switch that takes me off my own track or 35 m short of its rails, till its last car is 15 m by. I take the road before
@@ -952,7 +952,7 @@ void cta_step(Cta& c, const RouteData& rd, double clock, int weekday, double dt)
     if (!c.on || c.nstops < 2) return;
     for (int i = 0; i < CTA_MAX_TRAINS; i++) { NB[i] = 0; FULL[i] = false; if (c.trains[i].live && c.trains[i].line) survey(c, rd, i); }
     for (int i = 0; i < CTA_MAX_TRAINS; i++) if (c.trains[i].live && !c.trains[i].line) survey(c, rd, i);
-    // Is it time yet? (0.2.64) A time set for after midnight while the clock is still before it is not yet due: it was
+    // Is it time yet? (After 0.2.63.) A time set for after midnight while the clock is still before it is not yet due: it was
     // taken as due at once, so that in the last interval before midnight (six minutes, in the evening) the North-South
     // line started a train at every step, one on top of another at the subway's mouth and at Howard Street, until all 72
     // trains were out: 59 North-South trains standing at midnight where there are 7 at 11:50 p.m.

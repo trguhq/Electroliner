@@ -84,7 +84,7 @@ double cta_reach(const Cta& c, const RouteData& rd);      // how far north along
 int cta_mark(const RouteData& rd, int path, int k, double* s);
 int cta_junctions(const RouteData& rd, int track, const float (**list)[2]);
 int cta_crossings(const RouteData& rd, int path, const float (**list)[3]);
-extern bool CTA_BLIND;                 // tools: the two families take no notice of one another, as before 0.2.64
+extern bool CTA_BLIND;                 // tools: the two families take no notice of one another, as up to 0.2.63
 V3 cta_train_point(const Cta& c, const RouteData& rd, int train);                          // where a train's front is
 int cta_car_count(const Cta& c, int train);
 Placement cta_car_placement(const Cta& c, const RouteData& rd, int train, int car, int* type);

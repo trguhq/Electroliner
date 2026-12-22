@@ -1074,7 +1074,7 @@ static void cta_tell_player() {
     cta_player(g->cta, t.dir > 0 ? 0 : alt ? 4 : 1, t.s, t.dir, train_len(), m_abs(t.v), f.p);
 }
 static double train_len() { return g->ctaCars ? g->ctaCars * (CTA_CAR_L + CTA_CAR_GAP) : g->coachCars ? g->coachCars * (NSL_CAR_L + NSL_CAR_GAP) : TRAIN_LENGTH; }      // the player's train
-// The two families of trains the computer runs know of one another (0.2.64). The CTA's are told of each of the North
+// The two families of trains the computer runs know of one another (after 0.2.63). The CTA's are told of each of the North
 // Shore's that is on the tracks their courses use, as they are told of the player's (clear: as a run begins, whatever the
 // filling of the CTA's lines left in the way of one is taken off); the North Shore's ask what the CTA has on the track
 // ahead of them (nsl_room, which src/nsl.cpp calls through Nsl.room).
