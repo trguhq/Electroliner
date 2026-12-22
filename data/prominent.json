@@ -698,77 +698,117 @@
   "year": 1869,
   "demolished": null,
   "height_ft_cited": 290,
-  "height_m": 24.0,
-  "top_m": 88.0,
+  "height_m": 27.7,
+  "top_m": 85.0,
   "floors": 1,
   "storeys": 1,
   "plan": {
-   "ew_m": 35,
-   "ns_m": 86,
-   "shape": "long basilica, axis north-south; tower over the entrance front",
-   "note": "OSM footprint 35 x 86 m. Timeline in Wikipedia gives 88 m (about 290 ft); other sources say 280 ft or only 200 ft - height CONFLICT; 88 m used. Steeple completed 1888."
+   "ew_m": 36,
+   "ns_m": 83,
+   "shape": "hall church, axis north-south; the front on the north (towards Eugenie Street), a pavilion at each of its corners; the tower beside the front's east end, outside the body's east wall",
+   "note": "Measured on Cook County's lidar surface of 2022 (Illinois State Geological Survey): the body 25.3 x 61 m, eaves 16 m, ridge 27.7 m, the front's gable 32 m, the tower 11 m square with its brick to over 50 m (the surface model cuts the spire off at 61.5 m). Steeple, completed 1888: 290 ft by Wikipedia's timeline, 280 ft and 200 ft in other sources. The 2015 photograph scaled by the measured tower gives about 85 m to the head of the cross: 280 ft (85.3 m) used."
   },
-  "description": "Tall red-brick Romanesque church whose walls survived the 1871 fire, with sandstone/limestone trim, a slate roof and a central front tower carrying four clock faces, an open belfry and a slender copper-clad spire with a cross - by far the tallest thing between the river and Fullerton in 1950 and seen from the train from the Sedgwick curve. The entrance front is assumed to face north onto the small plaza at Eugenie Street [orientation not verified; a 1976 city report speaks of the tower at one end of the front].",
+  "description": "Tall red-brick Romanesque hall church whose walls survived the 1871 fire, with limestone trim and a slate roof. Its north front is a screen with three gabled portals, a great window and St. Michael in a niche under the gable, a small pavilion at each corner; the tower stands beside the front's east end, five stages of brick to four clock faces under gables and a slate spire with a cross. By far the tallest thing between the river and Fullerton in 1950 and seen from the train from the Sedgwick curve.",
   "tiers": [
    {
     "from_m": 0,
-    "to_m": 17,
-    "ew_m": 26,
-    "ns_m": 70,
-    "offset_east_m": -4,
-    "offset_south_m": 8,
+    "to_m": 16.0,
+    "ew_m": 25.3,
+    "ns_m": 61.0,
+    "offset_east_m": -5.2,
+    "offset_south_m": -10.2,
     "shape": "box",
-    "note": "nave and aisles [estimated eaves]"
+    "note": "the body, to the top of its walls"
    },
    {
-    "from_m": 17,
-    "to_m": 24,
-    "ew_m": 26,
-    "ns_m": 70,
-    "offset_east_m": -4,
-    "offset_south_m": 8,
+    "from_m": 16.0,
+    "to_m": 27.7,
+    "ew_m": 25.3,
+    "ns_m": 61.0,
+    "offset_east_m": -5.2,
+    "offset_south_m": -10.2,
     "shape": "pyramid",
-    "note": "roof, modelled hipped [estimated]"
+    "note": "its roof"
    },
    {
     "from_m": 0,
-    "to_m": 14,
-    "ew_m": 10,
-    "ns_m": 40,
-    "offset_east_m": 13,
-    "offset_south_m": 5,
+    "to_m": 14.5,
+    "ew_m": 13.0,
+    "ns_m": 22.0,
+    "offset_east_m": -9.0,
+    "offset_south_m": 31.2,
     "shape": "box",
-    "note": "sacristy/side buildings on the east [from footprint]"
+    "note": "an annex"
    },
    {
     "from_m": 0,
-    "to_m": 44,
-    "ew_m": 9,
-    "ns_m": 9,
-    "offset_east_m": -4,
-    "offset_south_m": -38,
+    "to_m": 9.5,
+    "ew_m": 8.9,
+    "ns_m": 31.0,
+    "offset_east_m": 12.7,
+    "offset_south_m": 14.8,
     "shape": "box",
-    "note": "tower shaft with clocks and belfry [estimated]"
+    "note": "a second annex"
    },
    {
-    "from_m": 44,
-    "to_m": 52,
-    "ew_m": 7,
-    "ns_m": 7,
-    "offset_east_m": -4,
-    "offset_south_m": -38,
-    "shape": "octagon",
-    "note": "lantern stage [estimated]"
+    "from_m": 0,
+    "to_m": 51.1,
+    "ew_m": 10.8,
+    "ns_m": 10.8,
+    "offset_east_m": 11.5,
+    "offset_south_m": -35.2,
+    "shape": "box",
+    "note": "a tower, to the top of its last stage"
    },
    {
-    "from_m": 52,
-    "to_m": 88,
-    "ew_m": 7,
-    "ns_m": 7,
-    "offset_east_m": -4,
-    "offset_south_m": -38,
+    "from_m": 51.1,
+    "to_m": 85.0,
+    "ew_m": 10.8,
+    "ns_m": 10.8,
+    "offset_east_m": 11.5,
+    "offset_south_m": -35.2,
     "shape": "spire",
-    "note": "spire and cross to about 290 ft (sourced, conflicting)"
+    "note": "its top, to the head of the cross"
+   },
+   {
+    "from_m": 0,
+    "to_m": 24.0,
+    "ew_m": 4.6,
+    "ns_m": 4.6,
+    "offset_east_m": 5.2,
+    "offset_south_m": -38.6,
+    "shape": "box",
+    "note": "a tower, to the top of its last stage"
+   },
+   {
+    "from_m": 24.0,
+    "to_m": 28.6,
+    "ew_m": 4.6,
+    "ns_m": 4.6,
+    "offset_east_m": 5.2,
+    "offset_south_m": -38.6,
+    "shape": "box",
+    "note": "its top, to the head of the cross"
+   },
+   {
+    "from_m": 0,
+    "to_m": 24.0,
+    "ew_m": 4.6,
+    "ns_m": 4.6,
+    "offset_east_m": -15.5,
+    "offset_south_m": -38.6,
+    "shape": "box",
+    "note": "a tower, to the top of its last stage"
+   },
+   {
+    "from_m": 24.0,
+    "to_m": 28.6,
+    "ew_m": 4.6,
+    "ns_m": 4.6,
+    "offset_east_m": -15.5,
+    "offset_south_m": -38.6,
+    "shape": "box",
+    "note": "its top, to the head of the cross"
    }
   ],
   "colours": {
@@ -778,13 +818,13 @@
     0.2
    ],
    "crown": [
-    0.38,
-    0.58,
-    0.5
+    0.23,
+    0.25,
+    0.27
    ],
-   "note": "Red brick, light stone trim; spire green copper [estimated colour for 1950]."
+   "note": "Red brick, light stone trim; the spire slate, dark grey (photographs of 2006 and 2015)."
   },
-  "lit_at_night": "Clock faces lit [not verified].",
+  "lit_at_night": "Clock faces: not known whether lit in 1950; drawn unlit.",
   "distance_from_track_m": 220,
   "side": "north",
   "route_chainage_m": 5870,
@@ -869,94 +909,124 @@
   "rank": 11,
   "name": "St. Vincent de Paul Church",
   "name_today": "St. Vincent de Paul Church",
-  "address": "1010 W. Webster Ave (SW corner Webster & Sheffield)",
+  "address": "1010 W. Webster Ave (north side of Webster, west of Sheffield)",
   "lat": 41.9222,
   "lon": -87.65392,
   "coord_basis": "OSM way (St. Vincent de Paul Catholic Church) bbox centre",
   "year": 1897,
   "demolished": null,
   "height_ft_cited": 140,
-  "height_m": 24.0,
-  "top_m": 42.7,
+  "height_m": 21.5,
+  "top_m": 38.1,
   "floors": 1,
   "storeys": 1,
   "plan": {
-   "ew_m": 39,
+   "ew_m": 38,
    "ns_m": 54,
-   "shape": "cruciform, axis north-south, twin-towered front on Webster Ave (north)",
-   "note": "OSM footprint 39 x 54 m; twin towers 140 ft (sourced, Wikipedia). Other heights [estimated]."
+   "shape": "cruciform, axis north-south, the twin-towered front on Webster Avenue to the SOUTH, a round apse between two low sacristies at the north end",
+   "note": "Measured on Cook County's lidar surface of 2022 (Illinois State Geological Survey): nave 20.5 m wide, eaves 13 m, ridge 21.5 m; transept 31 m across; towers 5.4 m square, their stone to 34 m and their pointed roofs to 37.7 m (124 ft: Wikipedia's 140 ft is not reached). 1010 is an even number: the north side of Webster."
   },
-  "description": "Romanesque Revival church with Gothic touches (James J. Egan) in grey-buff Indiana limestone: a gabled north front with a rose window between two square towers with open belfries and short pyramidal caps, a broad transept and a slate roof. It stands one short block west of the 'L' between Armitage and Fullerton and is the landmark of the DePaul campus; the DePaul buildings beside it in 1950 were ordinary three- and four-storey brick blocks.",
+  "description": "Romanesque Revival church with Gothic touches (James J. Egan, 1897) in grey-buff Indiana limestone: a gabled south front on Webster Avenue with a 22-foot rose window between two square towers, each with tall slit windows in three tiers, a small arcade and an open belfry of three arches; a broad transept, a round apse to the north, a slate roof. It stands one short block west of the 'L' between Armitage and Fullerton and is the landmark of the DePaul campus.",
   "tiers": [
    {
     "from_m": 0,
-    "to_m": 17,
-    "ew_m": 26,
-    "ns_m": 44,
-    "offset_east_m": 0,
-    "offset_south_m": 4,
+    "to_m": 13.0,
+    "ew_m": 20.5,
+    "ns_m": 47.0,
+    "offset_east_m": 2.1,
+    "offset_south_m": 6.0,
     "shape": "box",
-    "note": "nave [estimated]"
+    "note": "the body, to the top of its walls"
    },
    {
-    "from_m": 17,
-    "to_m": 24,
-    "ew_m": 26,
-    "ns_m": 44,
-    "offset_east_m": 0,
-    "offset_south_m": 4,
+    "from_m": 13.0,
+    "to_m": 21.5,
+    "ew_m": 20.5,
+    "ns_m": 47.0,
+    "offset_east_m": 2.1,
+    "offset_south_m": 6.0,
     "shape": "pyramid",
-    "note": "roof [estimated]"
+    "note": "its roof"
    },
    {
     "from_m": 0,
-    "to_m": 17,
-    "ew_m": 38,
-    "ns_m": 14,
-    "offset_east_m": 0,
-    "offset_south_m": 2,
+    "to_m": 13.0,
+    "ew_m": 31.0,
+    "ns_m": 22.0,
+    "offset_east_m": 2.1,
+    "offset_south_m": -0.7,
     "shape": "box",
-    "note": "transept [estimated]"
+    "note": "the transept"
    },
    {
     "from_m": 0,
-    "to_m": 36,
-    "ew_m": 8,
-    "ns_m": 8,
-    "offset_east_m": -11,
-    "offset_south_m": -21,
+    "to_m": 14.0,
+    "ew_m": 13.0,
+    "ns_m": 6.5,
+    "offset_east_m": 2.1,
+    "offset_south_m": -20.7,
     "shape": "box",
-    "note": "NW tower"
-   },
-   {
-    "from_m": 36,
-    "to_m": 42.7,
-    "ew_m": 8,
-    "ns_m": 8,
-    "offset_east_m": -11,
-    "offset_south_m": -21,
-    "shape": "pyramid",
-    "note": "NW tower cap to 140 ft (sourced)"
+    "note": "the apse"
    },
    {
     "from_m": 0,
-    "to_m": 36,
-    "ew_m": 8,
-    "ns_m": 8,
-    "offset_east_m": 11,
-    "offset_south_m": -21,
+    "to_m": 5.5,
+    "ew_m": 12.3,
+    "ns_m": 11.0,
+    "offset_east_m": -10.7,
+    "offset_south_m": -17.9,
     "shape": "box",
-    "note": "NE tower"
+    "note": "an annex"
    },
    {
-    "from_m": 36,
-    "to_m": 42.7,
-    "ew_m": 8,
-    "ns_m": 8,
-    "offset_east_m": 11,
-    "offset_south_m": -21,
+    "from_m": 0,
+    "to_m": 5.5,
+    "ew_m": 12.3,
+    "ns_m": 11.0,
+    "offset_east_m": 15.0,
+    "offset_south_m": -17.9,
+    "shape": "box",
+    "note": "its fellow on the other side"
+   },
+   {
+    "from_m": 0,
+    "to_m": 33.6,
+    "ew_m": 5.4,
+    "ns_m": 5.4,
+    "offset_east_m": 10.9,
+    "offset_south_m": 26.8,
+    "shape": "box",
+    "note": "a tower, to the top of its last stage"
+   },
+   {
+    "from_m": 33.6,
+    "to_m": 38.1,
+    "ew_m": 5.4,
+    "ns_m": 5.4,
+    "offset_east_m": 10.9,
+    "offset_south_m": 26.8,
     "shape": "pyramid",
-    "note": "NE tower cap"
+    "note": "its top, to the head of the cross"
+   },
+   {
+    "from_m": 0,
+    "to_m": 33.6,
+    "ew_m": 5.4,
+    "ns_m": 5.4,
+    "offset_east_m": -6.6,
+    "offset_south_m": 26.8,
+    "shape": "box",
+    "note": "a tower, to the top of its last stage"
+   },
+   {
+    "from_m": 33.6,
+    "to_m": 38.1,
+    "ew_m": 5.4,
+    "ns_m": 5.4,
+    "offset_east_m": -6.6,
+    "offset_south_m": 26.8,
+    "shape": "pyramid",
+    "note": "its top, to the head of the cross"
    }
   ],
   "colours": {
@@ -2193,64 +2263,114 @@
   "rank": 24,
   "name": "St. Ita's Church",
   "name_today": "St. Ita Church",
-  "address": "5500 N. Broadway (SW corner Broadway & Catalpa)",
+  "address": "5500 N. Broadway (NW corner Broadway & Catalpa)",
   "lat": 41.982,
   "lon": -87.66062,
   "coord_basis": "OSM way 210391916 bbox centre",
   "year": 1927,
   "demolished": null,
   "height_ft_cited": 120,
-  "height_m": 22.0,
-  "top_m": 36.6,
+  "height_m": 25.0,
+  "top_m": 40.1,
   "floors": 1,
   "storeys": 1,
   "plan": {
-   "ew_m": 57,
-   "ns_m": 25,
-   "shape": "long nave, axis east-west, front and tower on Broadway (east)",
-   "note": "120 ft open bell tower of Bedford limestone (sourced, Open House Chicago); Henry J. Schlacks, French Gothic, completed 1927. OSM footprint 57 x 27 m. Other heights and the tower's corner [estimated]."
+   "ew_m": 62,
+   "ns_m": 27,
+   "shape": "one tall nave between narrow flat-roofed aisles behind a parapet, axis east-west, the front on Broadway (east) with the tower at its south-east corner by Catalpa Avenue and a lower pavilion at its north-east corner; a five-sided apse and low sacristies at the west end",
+   "note": "Measured on Cook County's lidar surface of 2022 (Illinois State Geological Survey): walls 16 m high and 21.5 m apart, the nave's ridge 25 m, the tower 6.4 m square, 38 m to its top and 39.9 m to its pinnacles (131 ft; Open House Chicago says 120 ft). Henry J. Schlacks, French Gothic, completed 1927."
   },
-  "description": "French Gothic church in pale grey Bedford limestone with a steep slate roof, traceried windows and a square open-work bell tower with pinnacles rising 120 ft at the Broadway front. It is 160 m west of the track just south of Bryn Mawr station and is the only tall stone tower on that side.",
+  "description": "French Gothic church in pale grey Bedford limestone: one tall nave under a steep slate roof behind a pierced parapet, great traceried windows between buttresses with pinnacles, and on Broadway a triple-arched porch under a rose window between a square bell tower (two open stages of tracery and a crown of pinnacles, 120 ft) and a lower pavilion. It is 160 m west of the track just south of Bryn Mawr station and is the only tall stone tower on that side.",
   "tiers": [
    {
     "from_m": 0,
-    "to_m": 15,
-    "ew_m": 48,
-    "ns_m": 23,
-    "offset_east_m": -4,
-    "offset_south_m": 0,
+    "to_m": 18.2,
+    "ew_m": 46.0,
+    "ns_m": 21.5,
+    "offset_east_m": 2.8,
+    "offset_south_m": -1.4,
     "shape": "box",
-    "note": "nave [estimated]"
+    "note": "the body, to the top of its walls"
    },
    {
-    "from_m": 15,
-    "to_m": 22,
-    "ew_m": 48,
-    "ns_m": 23,
-    "offset_east_m": -4,
-    "offset_south_m": 0,
+    "from_m": 18.2,
+    "to_m": 25.0,
+    "ew_m": 46.0,
+    "ns_m": 21.5,
+    "offset_east_m": 2.8,
+    "offset_south_m": -1.4,
     "shape": "pyramid",
-    "note": "steep roof [estimated]"
+    "note": "its roof"
    },
    {
     "from_m": 0,
-    "to_m": 30,
-    "ew_m": 8,
-    "ns_m": 8,
-    "offset_east_m": 24,
-    "offset_south_m": -8,
+    "to_m": 16.5,
+    "ew_m": 6.0,
+    "ns_m": 12.0,
+    "offset_east_m": -23.2,
+    "offset_south_m": -1.4,
     "shape": "box",
-    "note": "bell tower at the NE (Catalpa) corner of the front [corner estimated]"
+    "note": "the apse"
    },
    {
-    "from_m": 30,
-    "to_m": 36.6,
-    "ew_m": 8,
-    "ns_m": 8,
-    "offset_east_m": 24,
-    "offset_south_m": -8,
-    "shape": "pyramid",
-    "note": "open crown and pinnacles to 120 ft (sourced)"
+    "from_m": 0,
+    "to_m": 6.5,
+    "ew_m": 9.8,
+    "ns_m": 7.0,
+    "offset_east_m": -25.1,
+    "offset_south_m": 8.6,
+    "shape": "box",
+    "note": "an annex"
+   },
+   {
+    "from_m": 0,
+    "to_m": 6.5,
+    "ew_m": 9.8,
+    "ns_m": 7.0,
+    "offset_east_m": -25.1,
+    "offset_south_m": -11.4,
+    "shape": "box",
+    "note": "its fellow on the other side"
+   },
+   {
+    "from_m": 0,
+    "to_m": 7.0,
+    "ew_m": 4.8,
+    "ns_m": 10.4,
+    "offset_east_m": 28.1,
+    "offset_south_m": -1.4,
+    "shape": "box",
+    "note": "the porch and its steps"
+   },
+   {
+    "from_m": 0,
+    "to_m": 37.9,
+    "ew_m": 6.4,
+    "ns_m": 6.4,
+    "offset_east_m": 24.9,
+    "offset_south_m": 7.1,
+    "shape": "box",
+    "note": "a tower, to the top of its last stage"
+   },
+   {
+    "from_m": 37.9,
+    "to_m": 40.1,
+    "ew_m": 6.4,
+    "ns_m": 6.4,
+    "offset_east_m": 24.9,
+    "offset_south_m": 7.1,
+    "shape": "box",
+    "note": "its top, to the head of the cross"
+   },
+   {
+    "from_m": 0,
+    "to_m": 16.6,
+    "ew_m": 6.4,
+    "ns_m": 6.4,
+    "offset_east_m": 24.9,
+    "offset_south_m": -9.9,
+    "shape": "box",
+    "note": "a tower, to the top of its last stage"
    }
   ],
   "colours": {
@@ -2785,21 +2905,21 @@
   "year": 1939,
   "demolished": null,
   "height_ft_cited": null,
-  "height_m": 16.6,
-  "top_m": 36.0,
+  "height_m": 18.8,
+  "top_m": 37.8,
   "floors": 1,
   "storeys": 1,
   "plan": {
    "ew_m": 56,
    "ns_m": 29,
    "shape": "a basilica on a wide one-storey podium, its axis 70 degrees east of north: the front block and its steps to the lake (east), the nave, an apse of telescoping arches closed by a screen wall (west), the podium wider behind with a lower zig-zag terrace beyond the screen; the bell tower off the north side",
-   "note": "OSM outline (way 210395830): 55.7 m from the terrace's teeth to the steps, the podium 21.8 m wide, 26.2 m behind; the tower's foot (4.2 x 5.2 m) on the north side. The bays and heights [estimated] from photographs (1964 and later), proportioned to the outline."
+   "note": "OSM outline (way 210395830): 55.7 m from the terrace's teeth to the steps, the podium 21.8 m wide, 26.2 m behind; the tower's foot (4.2 x 5.2 m) on the north side. The bays [estimated] from photographs (1964 and later), proportioned to the outline; the heights, the nave's width (14.5 m) and the tower's place against the nave's north wall from Cook County's lidar surface of 2022 (Illinois State Geological Survey)."
   },
   "description": "Andrew Rebori's chapel (1938-39, its inside finished in the 1940s): grey Indiana limestone over concrete in a modern classical manner between Art Deco and Expressionism. A one-storey podium carries the nave, seven tall round-arched windows of English stained glass a side between fluted pilasters under a frieze of the names of Jesuits, and a low red-tiled roof. The front block faces the lake: a great rose window deep in a round recess ringed with MADONNA DELLA STRADA and the symbols of the Evangelists over a portal of pink granite with bronze doors, a bellcote on top. The west end, which the train sees across the campus 270 m away, is an apse of concentric round-arched stone ribs stepping down with strips of glass block between them, closed by a sheer screen wall bearing a raised Latin cross between rows of glass block; the slim bell tower beside it is fluted east and west, pierced with chevrons north and south and topped by a stone cross. No bells were hung in it until 2014.",
   "tiers": [
    {
     "from_m": 0,
-    "to_m": 4.1,
+    "to_m": 4.3,
     "ew_m": 23.3,
     "ns_m": 29.9,
     "offset_east_m": -18.5,
@@ -2809,7 +2929,7 @@
    },
    {
     "from_m": 0,
-    "to_m": 4.1,
+    "to_m": 4.3,
     "ew_m": 37.3,
     "ns_m": 33.5,
     "offset_east_m": 3.3,
@@ -2819,33 +2939,33 @@
    },
    {
     "from_m": 0,
-    "to_m": 16.6,
+    "to_m": 18.8,
     "ew_m": 16.2,
     "ns_m": 23.7,
-    "offset_east_m": 22.2,
-    "offset_south_m": -6.5,
+    "offset_east_m": 25.7,
+    "offset_south_m": -7.8,
     "shape": "box",
     "note": "the front block and its steps"
    },
    {
-    "from_m": 4.1,
-    "to_m": 14.7,
-    "ew_m": 43.6,
+    "from_m": 4.3,
+    "to_m": 17.3,
+    "ew_m": 47.0,
     "ns_m": 28.9,
-    "offset_east_m": -1.3,
-    "offset_south_m": 1.8,
+    "offset_east_m": 0.5,
+    "offset_south_m": 1.2,
     "shape": "box",
     "note": "the nave, the apse of telescoping arches and the screen wall"
    },
    {
     "from_m": 0,
-    "to_m": 36.0,
-    "ew_m": 5.7,
-    "ns_m": 6.3,
-    "offset_east_m": -9.0,
-    "offset_south_m": -9.4,
+    "to_m": 37.8,
+    "ew_m": 6.6,
+    "ns_m": 6.4,
+    "offset_east_m": -10.7,
+    "offset_south_m": -4.7,
     "shape": "box",
-    "note": "the bell tower and its cross [height estimated]"
+    "note": "the bell tower and its cross (heights from the 2022 lidar surface)"
    }
   ],
   "colours": {
@@ -3319,64 +3439,104 @@
   "rank": 34,
   "name": "St. Ignatius Church",
   "name_today": "St. Ignatius Church (closed 2021-22)",
-  "address": "6559 N. Glenwood Ave (SE corner Glenwood & Loyola)",
+  "address": "6559 N. Glenwood Ave (NE corner Glenwood & Loyola)",
   "lat": 42.00169,
   "lon": -87.66503,
   "coord_basis": "OSM way 209953443 bbox centre",
   "year": 1917,
   "demolished": null,
   "height_ft_cited": null,
-  "height_m": 22.0,
-  "top_m": 36.0,
+  "height_m": 20.0,
+  "top_m": 40.4,
   "floors": 1,
   "storeys": 1,
   "plan": {
-   "ew_m": 55,
-   "ns_m": 28,
-   "shape": "basilica, axis east-west, portico on Glenwood (west), campanile at the rear",
-   "note": "Henry J. Schlacks, 1917 (recalled, not re-verified online). OSM footprint 64 x 48 m including the rectory. Heights and campanile position [estimated]."
+   "ew_m": 64,
+   "ns_m": 27,
+   "shape": "one wide room, axis east-west, the front on Glenwood (west) with a portico of six columns, a chancel with a round end at the east, the campanile beside the chancel on the south side towards Loyola Avenue",
+   "note": "Henry J. Schlacks, 1917. Measured on Cook County's lidar surface of 2022 (Illinois State Geological Survey): the body 24 x 43.5 m, eaves 15.5 m, ridge 20 m, the chancel 12 m wide and 13 m deep, the campanile 5.5 m square and 40.3 m to the head of its cross. The OSM outline (way 209953443, 64 x 48 m) takes in the rectory north of the church."
   },
-  "description": "Roman-Renaissance basilica in pale limestone with a pedimented Corinthian portico on Glenwood Avenue and a tall square campanile with an open arcaded belfry and low tiled cap. 175 m west of the track north of Loyola station; the campanile shows above the three-storey apartment blocks.",
+  "description": "Roman church in pale Bedford limestone after the Gesu in Rome: on Glenwood Avenue a portico of six giant Corinthian columns under a curved pediment, the nave's gable and cross behind it; tall round-arched windows between pilasters along the sides; a chancel with a round end; and beside it on the south a square campanile with an open belfry of three arches a side on columns, a small stone dome and a copper cross. 175 m west of the track north of Loyola station; the campanile shows above the three-storey apartment blocks.",
   "tiers": [
    {
     "from_m": 0,
-    "to_m": 16,
-    "ew_m": 50,
-    "ns_m": 26,
-    "offset_east_m": 0,
-    "offset_south_m": 0,
+    "to_m": 15.5,
+    "ew_m": 43.5,
+    "ns_m": 24.0,
+    "offset_east_m": -6.8,
+    "offset_south_m": 7.0,
     "shape": "box",
-    "note": "nave [estimated]"
+    "note": "the body, to the top of its walls"
    },
    {
-    "from_m": 16,
-    "to_m": 22,
-    "ew_m": 50,
-    "ns_m": 26,
-    "offset_east_m": 0,
-    "offset_south_m": 0,
+    "from_m": 15.5,
+    "to_m": 20.0,
+    "ew_m": 43.5,
+    "ns_m": 24.0,
+    "offset_east_m": -6.8,
+    "offset_south_m": 7.0,
     "shape": "pyramid",
-    "note": "roof [estimated]"
+    "note": "its roof"
    },
    {
     "from_m": 0,
-    "to_m": 31,
-    "ew_m": 6,
-    "ns_m": 6,
-    "offset_east_m": 22,
-    "offset_south_m": -14,
+    "to_m": 14.5,
+    "ew_m": 13.0,
+    "ns_m": 12.0,
+    "offset_east_m": 21.5,
+    "offset_south_m": 7.0,
     "shape": "box",
-    "note": "campanile [estimated position NE]"
+    "note": "the apse"
    },
    {
-    "from_m": 31,
-    "to_m": 36,
-    "ew_m": 7,
-    "ns_m": 7,
-    "offset_east_m": 22,
-    "offset_south_m": -14,
-    "shape": "pyramid",
-    "note": "campanile cap [estimated]"
+    "from_m": 0,
+    "to_m": 5.5,
+    "ew_m": 8.0,
+    "ns_m": 7.4,
+    "offset_east_m": 19.0,
+    "offset_south_m": 16.8,
+    "shape": "box",
+    "note": "an annex"
+   },
+   {
+    "from_m": 0,
+    "to_m": 11.0,
+    "ew_m": 9.0,
+    "ns_m": 5.4,
+    "offset_east_m": 20.0,
+    "offset_south_m": -1.8,
+    "shape": "box",
+    "note": "a second annex"
+   },
+   {
+    "from_m": 0,
+    "to_m": 14.4,
+    "ew_m": 4.8,
+    "ns_m": 19.0,
+    "offset_east_m": -30.9,
+    "offset_south_m": 7.0,
+    "shape": "box",
+    "note": "the portico and its steps"
+   },
+   {
+    "from_m": 0,
+    "to_m": 36.4,
+    "ew_m": 5.5,
+    "ns_m": 5.5,
+    "offset_east_m": 25.8,
+    "offset_south_m": 17.2,
+    "shape": "box",
+    "note": "a tower, to the top of its last stage"
+   },
+   {
+    "from_m": 36.4,
+    "to_m": 40.4,
+    "ew_m": 5.5,
+    "ns_m": 5.5,
+    "offset_east_m": 25.8,
+    "offset_south_m": 17.2,
+    "shape": "dome",
+    "note": "its top, to the head of the cross"
    }
   ],
   "colours": {
@@ -3390,7 +3550,7 @@
     0.3,
     0.2
    ],
-   "note": "Limestone; tile roofs."
+   "note": "Limestone; the roof's tile ASSUMED (not seen in any photograph found)."
   },
   "lit_at_night": "Not known.",
   "distance_from_track_m": 175,

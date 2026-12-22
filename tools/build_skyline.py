@@ -65,18 +65,36 @@ def church_plan(m):
     def at(u, v): pts.append((a[0] * u + n[0] * v, a[1] * u + n[1] * v))
     for su in (-1, 1):
         for sv in (-1, 1): at(su * bd['L'] / 2, sv * bd['W'] / 2)
-    if m.get('apse') and m['style'] != 'deco': at(-bd['L'] / 2 - m['apse']['r'], 0)
+    if m.get('apse') and m['style'] != 'deco': at(-bd['L'] / 2 - m['apse']['r'] - m['apse'].get('len', 0), 0)
+    for axk in ('annex', 'annex2'):
+        if m.get(axk):
+            for su in m[axk]['u']:
+                for sv in m[axk]['v']: at(su, sv); (at(su, -sv) if m[axk].get('mirror') else None)
     if m.get('podium_back'):
         for sv in (-1, 1): at(-bd['L'] / 2 - m['podium_back'], sv * bd['W'] / 2)
     if m.get('transept'):
         t = m['transept']
         for su in (-1, 1):
             for sv in (-1, 1): at(t['u'] + su * t['depth'] / 2, sv * t['span'] / 2)
-    for u, v in (m.get('towers') or {}).get('at', []):
-        w = m['towers']['w'] / 2; dd = m['towers'].get('d', m['towers']['w']) / 2
+    tws = m.get('towers') or {}
+    if isinstance(tws, list):       # (towers built stage by stage: those that stand on the ground)
+        for t in tws:
+            if t.get('y0', 0) > 0.5: continue
+            w = t['w'] / 2 + 0.6
+            for su in (-1, 1):
+                for sv in (-1, 1): at(t['at'][0] + su * w, t['at'][1] + sv * w)
+    else:
+        for u, v in tws.get('at', []):
+            w = tws['w'] / 2; dd = tws.get('d', tws['w']) / 2
+            for su in (-1, 1):
+                for sv in (-1, 1): at(u + su * w, v + sv * dd)
+    fc = m.get('facade') or {}
+    if fc.get('portico'): at(bd['L'] / 2 + fc['portico_d'] + 1.5, 0)
+    if (fc.get('porch') or {}).get('d'): at(bd['L'] / 2 + fc['porch']['d'] + 1.5, 0)
+    if m.get('transept') and m['transept'].get('wing'):
+        t = m['transept']
         for su in (-1, 1):
-            for sv in (-1, 1): at(u + su * w, v + sv * dd)
-    if (m.get('facade') or {}).get('portico'): at(bd['L'] / 2 + m['facade']['portico_d'] + 1.5, 0)
+            for sv in (-1, 1): at(t['u'] + su * (t['depth'] / 2 + t['wing']), sv * t['span'] / 2)
     xs = [p[0] for p in pts]; zs = [p[1] for p in pts]
     return (max(xs) + min(xs)) / 2, (max(zs) + min(zs)) / 2, max(xs) - min(xs), max(zs) - min(zs)
 rows = []; models = []
@@ -184,17 +202,50 @@ with open(os.path.join(ROOT, 'src/gen/skyline.cpp'), 'w') as f:
     # windows, annex, clocks, colours, and the kind of its interior, altar and glass
     STYLE_C = {'gothic': 0, 'romanesque': 1, 'classical': 2, 'deco': 3}; TOP_C = {'spire': 0, 'onion': 1, 'pyramid': 2, 'crown': 3, 'cap': 4, 'tile': 5, 'cupola': 6, 'cross': 7}
     INT_C = {'hall': 0, 'basilica': 1, 'open': 2}; ALT_C = {'gothic': 0, 'baroque': 1, 'baldachin': 2, 'fresco': 3}; GL_C = {'rich': 0, 'munich': 1, 'light': 2}
+    PLAN_C = {'square': 0, 'octagon': 1, 'round': 2}; FACE_C = {'plain': 0, 'slits': 1, 'window': 2, 'louvre': 3, 'clock': 4, 'arcade': 5, 'round': 6, 'open': 7}
+    CORNER_C = {'none': 0, 'pilaster': 1, 'buttress': 2, 'piers': 3, 'pinnacles': 4}; CROWN_C = {'none': 0, 'string': 1, 'cornice': 2, 'heavy': 3, 'parapet': 4, 'gablets': 5}
+    TONE_C = {'wall': 0, 'trim': 1, 'top': 2}; TOPS_C = {'flat': 0, 'spire': 1, 'pyramid': 2, 'bell': 3, 'dome': 4, 'crown': 5, 'gable': 6}
     cms = []
     for bi, b in enumerate(data):
         m = CHMODEL.get(b['name'])
         if not m: continue
         fb = math.radians(m['front']); bd = m['body']; ap = m.get('apse') or {}; tr = m.get('transept') or {}; tw = m.get('towers') or {}; dm = m.get('dome') or {}
         fc = m.get('facade') or {}; rr = m.get('rear') or {}; wn = m['windows']; ax = m.get('annex') or {}; cl = m['colours']
+        staged = tw if isinstance(tw, list) else []
+        if staged: tw = {}
         at = (tw.get('at') or []) + [[0, 0], [0, 0]]
         c3 = lambda k: '{%d, %d, %d}' % tuple(col(cl[k]))
+        # the staged towers (src/skyline.h: SkyChTower)
+        assert len(staged) <= 6, 'more towers than CH_MAXTOWER: ' + m['name']
+        def one_stage(sg, wprev):
+            w = float(sg.get('w', 0) or 0)
+            return '{%.2ff, %.2ff, %d, %d, %d, %d, %d, %d, %.2ff}' % (float(sg['h']), w, PLAN_C[sg.get('plan', 'square')], FACE_C[sg.get('face', 'plain')], int(sg.get('n', 1)),
+                                                                   CORNER_C[sg.get('corner', 'none')], CROWN_C[sg.get('crown', 'none')], TONE_C[sg.get('tone', 'wall')], float(sg.get('a', 0)))
+        def one_tower(t):
+            st = t.get('stages') or []; assert 1 <= len(st) <= 8, 'a tower of 1 to 8 stages: ' + m['name']
+            tp = t.get('top') or {}
+            fl = (1 if tp.get('lucarnes') or tp.get('dormers') else 0) | (2 if tp.get('broach') else 0) | (4 if tp.get('pinnacles') else 0) | (8 if tp.get('across') else 0) | (16 if t.get('clock_lit') else 0)
+            return '{%.2ff, %.2ff, %.2ff, %.2ff, %d, %d, {%s}, %d, %.2ff, %.2ff, %.2ff, %.2ff, %d}' % (
+                t['at'][0], t['at'][1], float(t.get('y0', 0)), float(t['w']), int(t.get('door', 0)), len(st), ', '.join(one_stage(sg, 0) for sg in st),
+                TOPS_C[tp.get('kind', 'flat')], float(tp.get('h', 0)), float(tp.get('w', 0)), float(tp.get('lantern', 0)), float(tp.get('cross', 0)), fl)
+        towers_c = '%d, {%s}' % (len(staged), ', '.join(one_tower(t) for t in staged) if staged else '{0, 0, 0, 0, 0, 0, {{0, 0, 0, 0, 0, 0, 0, 0, 0}}, 0, 0, 0, 0, 0, 0}')
+        if staged:      # (the old particulars, as far as the rest of the builder asks them: the towers on the ground, the widest one's width)
+            gr = [t for t in staged if float(t.get('y0', 0)) < 0.5]
+            at = [list(t['at']) for t in gr[:2]] + [[0, 0], [0, 0]]
+            tw = {'at': [t['at'] for t in gr[:2]], 'w': max([t['w'] for t in gr] or [0]), 'shaft': max([sum(sg['h'] for sg in t['stages']) for t in gr] or [0])}
+        po = fc.get('porch') or {}; gw = fc.get('window') or {}; ax2 = m.get('annex2') or {}
+        extra = '%s,  %.2ff, %.2ff, %.2ff, %d, %d, %d,  %.2ff, %.2ff, %.2ff, %d, %d,  %.2ff, %d,  %.2ff, %.2ff, %.2ff,  %.2ff, %.2ff, %d,  %d, %.2ff,  %d, %d,  %.2ff, %d, %.2ff,  {%.2ff, %.2ff, %.2ff, %.2ff, %.2ff}, %.2ff' % (
+            towers_c, po.get('d', 0), po.get('h', 0), po.get('w', 0), int(po.get('arches', 0)), {'': 0, 'screen': 1, 'gabled': 2}[po.get('kind', '')], int(fc.get('portal_gables', 0)),
+            gw.get('w', 0), gw.get('h', 0), gw.get('sill', 0), int(gw.get('lights', 3)), 1 if fc.get('niche') else 0,
+            bd.get('parapet', 0), 1 if bd.get('statues') else 0,
+            tr.get('window_w', 0), tr.get('wing', 0), tr.get('wing_h', 0),
+            dm.get('podium', 0), dm.get('attic', 0), int(dm.get('clocks', 0)),
+            1 if fc.get('antis') else 0, fc.get('segmental', 0),
+            {'vault': 0, 'coved': 1}[m.get('ceiling', 'vault')], {'polygon': 0, 'round': 1}[ap.get('kind', 'polygon')], fc.get('gable_w', 0), 1 if ax.get('mirror') else 0, fc.get('portico_w', 0),
+            (ax2.get('u') or [0, 0])[0], (ax2.get('u') or [0, 0])[1], (ax2.get('v') or [0, 0])[0], (ax2.get('v') or [0, 0])[1], ax2.get('h', 0), ap.get('len', 0))
         cms.append('  {%d, %.4ff, %.4ff, %d,  %.2ff, %.2ff, %.2ff, %.2ff, %.2ff, %.2ff,  %.2ff, %.2ff,  %.2ff, %.2ff, %.2ff,  %d, {%.2ff, %.2ff}, {%.2ff, %.2ff}, %.2ff, %.2ff, %.2ff, %.2ff, %.2ff, %d,'
                    '  %.2ff, %.2ff, %.2ff, %.2ff, %.2ff,  %.2ff, %.2ff, %.2ff, %.2ff, %.2ff, %.2ff, %d, %d, %.2ff, %.2ff,  %d, %.2ff, %.2ff, %.2ff, %d, %d,  {%.2ff, %.2ff, %.2ff, %.2ff, %.2ff}, %d,'
-                   '  %s, %s, %s, %s, %s, %s, %s,  %d, %d, %d,  %.2ff, %.2ff, %.2ff, %.2ff, %.2ff},  // %s\n' % (
+                   '  %s, %s, %s, %s, %s, %s, %s,  %d, %d, %d,  %.2ff, %.2ff, %.2ff, %.2ff, %.2ff,\n     %s},  // %s\n' % (
             bi, math.sin(fb), -math.cos(fb), STYLE_C[m['style']], bd['L'], bd['W'], bd['eave'], bd['rise'], bd['nave_w'], bd['clerestory'],
             ap.get('r', 0), ap.get('h', 0), tr.get('u', 0), tr.get('span', 0), tr.get('depth', 0),
             len(tw.get('at') or []), at[0][0], at[1][0], at[0][1], at[1][1], tw.get('w', 0), tw.get('shaft', 0), tw.get('belfry', 0), tw.get('octagon', 0), tw.get('top_h', 0), TOP_C[tw.get('top', 'spire')],
@@ -203,7 +254,7 @@ with open(os.path.join(ROOT, 'src/gen/skyline.cpp'), 'w') as f:
             wn['bays'], wn['w'], wn['h'], wn['sill'], wn.get('lights', 2), 1 if wn.get('arch') == 'round' else 0,
             (ax.get('u') or [0, 0])[0], (ax.get('u') or [0, 0])[1], (ax.get('v') or [0, 0])[0], (ax.get('v') or [0, 0])[1], ax.get('h', 0), 1 if m.get('clock') else 0,
             c3('walls'), c3('trim'), c3('roof'), c3('top'), c3('inside_walls'), c3('ceiling'), c3('floor'), INT_C[m['interior']], ALT_C[m['altar']], GL_C[m['glass']],
-            tw.get('d', 0), fc.get('depth', 0), fc.get('width', 0), rr.get('h', 0), m.get('podium_back', 0), b['name'][:50]))
+            tw.get('d', 0), fc.get('depth', 0), fc.get('width', 0), rr.get('h', 0), m.get('podium_back', 0), extra, b['name'][:50]))
     missing = set(CHMODEL) - {b['name'] for b in data}
     assert not missing, 'church models without a landmark record: %s' % missing
     f.write('extern const SkyChurchModel SKYLINE_CHMODEL[] = {\n' + ''.join(cms) + '};\nextern const int NSKYLINE_CHMODEL = %d;\n' % len(cms))

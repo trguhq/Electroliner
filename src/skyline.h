@@ -74,6 +74,22 @@ extern const int NSKYLINE_CHURCH;
 enum { CH_GOTHIC, CH_ROMANESQUE, CH_CLASSICAL, CH_DECO };        // deco: a modern chapel of the 1930s (Madonna della Strada)
 enum { CH_SPIRE, CH_ONION, CH_PYRAMID, CH_CROWN, CH_CAP, CH_TILE, CH_CUPOLA, CH_CROSS };     // cross: a flat top and a stone cross
 enum { CH_HALL, CH_BASILICA, CH_OPEN };
+// A tower built stage by stage, from the bottom up (the Gothic, Romanesque and classical churches; the deco chapel keeps the
+// fields above for its own). A stage: its height and width (0: as the stage below), its plan, what each face carries (n of
+// them: slit windows in `a` tiers, glazed windows, louvred belfry openings, a clock, a blind arcade, a round window, open arches),
+// what stands at its corners and what ends it. The top: flat, a spire (flags: 1 lucarnes at its foot, 2 broaches at the
+// corners of a square stage, 4 pinnacles at them), a pyramid (topW its eaves' width), a bell-shaped dome of eight faces (flags:
+// 1 round dormers on four of them) under an open lantern lantH high, a round dome, a crown of pinnacles, a gabled roof; then a
+// cross crossH high (flags 16: its clock dials lit after dark, where a source says so). y0: where it starts (0 the ground; a ridge turret starts on the roof). door: a portal at its foot on the
+// front (2: under a gable).
+enum { CS_SQUARE, CS_OCT, CS_ROUND };
+enum { CF_PLAIN, CF_SLITS, CF_WINDOW, CF_LOUVRE, CF_CLOCK, CF_ARCADE, CF_ROUND, CF_OPEN };
+enum { CC_NONE, CC_PILASTER, CC_BUTTRESS, CC_PIERS, CC_PINNACLES };
+enum { CK_NONE, CK_STRING, CK_CORNICE, CK_HEAVY, CK_PARAPET, CK_GABLETS };
+enum { CT_FLAT, CT_SPIRE, CT_PYRAMID, CT_BELL, CT_DOME, CT_CROWN, CT_GABLE };
+struct SkyChStage { float h, w; unsigned char plan, face, n, corner, crown, tone; float a; };
+struct SkyChTower { float u, v, y0, w; int door, nst; SkyChStage st[8]; int top; float topH, topW, lantH, crossH; int flags; };
+const int CH_MAXTOWER = 6;
 struct SkyChurchModel {
     int building; float fx, fz; int style;
     float L, W, eave, rise, naveW, clere;
@@ -90,6 +106,27 @@ struct SkyChurchModel {
     // a deco chapel's own: its tower's depth across the axis, its front block's depth and width, the screen wall's height at its
     // back, how far its podium runs on behind that (its apse, apseR deep and apseH high, is the ribbed vault between screen and nave)
     float tD, frontD, frontW, rearH, podBack;
+    // the staged towers, and what else the particulars above could not say: a porch before the front's centre (its depth,
+    // height, width, arches; kind 1 a flat screen under a parapet, 2 gabled); gabled hoods over the portals; a great window
+    // in the front's centre (width, height, sill, lights); a statue in a niche in the gable; a pierced parapet over the side
+    // walls; statues in niches on the side walls' piers; the transept ends' windows (width; 0 the builder's own), lower wings
+    // flanking its arms (their depth along the axis, height); the dome's square podium, the attic over its drum, clock
+    // dormers on it; (classical) the portico's columns standing between two pylons, a segmental pediment's rise over them;
+    // the ceiling (0 a vault, 1 flat and coved); the apse's plan (0 five faces as high as apseH, 1 round and low with a
+    // half cone)
+    int nTower; SkyChTower tower[CH_MAXTOWER];
+    float porchD, porchH, porchW; int porchArches, porchKind, portalGables;
+    float gwW, gwH, gwSill; int gwLights, niche;
+    float parapet; int statues;
+    float trWinW, trWing, trWingH;
+    float domePod, domeAttic; int domeClocks;
+    int antis; float segRise;
+    int ceiling, apseKind;
+    float gableW;        // the front gable's width where it stands between two towers (0: the roof's whole width)
+    int annexMirror;     // the annex answered by another on the other side
+    float porW;          // the portico's width over its columns (0: fitted between the towers or to the front)
+    float annexB[5];     // a second annex (u0, u1, v0, v1, height)
+    float apseLen;       // a straight bay of chancel before the apse's round or five-sided end
 };
 extern const SkyChurchModel SKYLINE_CHMODEL[];
 extern const int NSKYLINE_CHMODEL;
