@@ -5,18 +5,17 @@ extern const Placard PLACARDS[] = {
   {"Chicago Temple Building", 3551.6f, 15194.6f, 173.1f},
   {"Palmolive Building", 4140.1f, 13316.1f, 186.0f},
   {"Pittsfield Building", 3955.8f, 15184.2f, 169.8f},
-  {"Civic Opera Building", 2983.8f, 15223.4f, 169.2f},
-  {"Field Building", 3465.9f, 15543.3f, 163.1f},
-  {"One LaSalle Street Building", 3441.0f, 15262.3f, 161.5f},
-  {"Morrison Hotel", 3554.5f, 15356.7f, 160.3f},
+  {"Civic Opera Building", 2983.1f, 15227.9f, 168.9f},
+  {"Field Building", 3472.7f, 15537.9f, 164.0f},
+  {"One LaSalle Street Building", 3434.6f, 15254.5f, 165.5f},
+  {"Morrison Hotel", 3577.3f, 15336.4f, 160.3f},
   {"Pure Oil Building", 3868.3f, 14787.1f, 159.4f},
-  {"Mather Tower", 3978.6f, 14668.0f, 158.8f},
+  {"Mather Tower", 3980.1f, 14666.4f, 158.8f},
   {"LaSalle-Wacker Building", 3436.7f, 14788.6f, 156.1f},
   {"Carbide and Carbon Building", 4015.9f, 14778.1f, 153.3f},
-  {"American National Bank Building", 3442.7f, 15182.3f, 146.0f},
-  {"Bankers Building", 3490.7f, 15608.8f, 145.1f},
+  {"Bankers Building", 3504.4f, 15613.3f, 145.1f},
   {"Continental Companies Building", 4025.2f, 15738.2f, 137.4f},
-  {"American Furniture Mart", 4687.6f, 13912.7f, 144.5f},
+  {"American Furniture Mart", 4707.1f, 13882.9f, 144.8f},
   {"Sheraton Hotel", 4140.2f, 14268.9f, 143.6f},
   {"Steuben Club Building", 3303.6f, 14972.4f, 141.1f},
   {"Tribune Tower", 4130.4f, 14358.7f, 139.0f},
@@ -177,4 +176,4 @@ extern const Placard PLACARDS[] = {
   {"Racine water works standpipe", -13806.5f, -77085.5f, 21.7f},
   {"", 0, 0, 0}
 };
-extern const int NPLACARDS = 174;
+extern const int NPLACARDS = 173;

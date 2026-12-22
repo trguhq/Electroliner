@@ -3,6 +3,7 @@
  "churches": [
   {
    "name": "St. Michael's Church (Old Town)",
+   "made_by": "A+B",
    "centre_offset_m": [-5.15, -10.25],
    "front": 0,
    "style": "romanesque",
@@ -25,6 +26,7 @@
   },
   {
    "name": "St. Vincent de Paul Church",
+   "made_by": "A+B",
    "centre_offset_m": [2.15, 6.05],
    "front": 180,
    "style": "romanesque",
@@ -47,6 +49,7 @@
   },
   {
    "name": "St. Stephen Evangelical Lutheran Church",
+   "made_by": "A+B",
    "centre_offset_m": [0.7, 0.25],
    "front": 270,
    "style": "gothic",
@@ -68,6 +71,7 @@
   },
   {
    "name": "St. Ita's Church",
+   "made_by": "A+B",
    "centre_offset_m": [2.75, -1.4],
    "front": 90,
    "style": "gothic",
@@ -89,6 +93,7 @@
   },
   {
    "name": "St. Ignatius Church",
+   "made_by": "A+B",
    "centre_offset_m": [-6.75, 7.0],
    "front": 270,
    "style": "classical",
@@ -110,6 +115,7 @@
   },
   {
    "name": "Basilica of St. Josaphat",
+   "made_by": "A+B",
    "centre_offset_m": [9.45, -6.45],
    "front": 0,
    "style": "classical",
@@ -132,6 +138,7 @@
   },
   {
    "name": "St. Stanislaus Church",
+   "made_by": "A+B",
    "centre_offset_m": [3.6, 0.1],
    "front": 90,
    "style": "romanesque",
@@ -154,6 +161,7 @@
   },
   {
    "name": "Madonna della Strada Chapel, Loyola University",
+   "made_by": "A+B",
    "centre_offset_m": [3.31, 0.2],
    "front": 70.35,
    "style": "deco",

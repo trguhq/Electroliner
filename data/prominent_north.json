@@ -2,6 +2,7 @@
  {
   "rank": 1,
   "name": "Great Lakes Naval Training Station Building 1 (Administration Building) and clock tower",
+  "made_by": "B",
   "name_today": "Building 1, Naval Station Great Lakes",
   "address": "Paul Jones St, Great Lakes IL",
   "lat": 42.31206,
@@ -62,6 +63,7 @@
  {
   "rank": 2,
   "name": "Waukegan Township High School",
+  "made_by": "B",
   "name_today": "Waukegan High School - Washington Campus",
   "address": "1011 Washington St, Waukegan IL",
   "lat": 42.35875,
@@ -122,6 +124,7 @@
  {
   "rank": 3,
   "name": "Downey Veterans Administration Hospital (main group)",
+  "made_by": "B",
   "name_today": "Captain James A. Lovell Federal Health Care Center",
   "address": "3001 Green Bay Rd, North Chicago IL",
   "lat": 42.30706,
@@ -182,6 +185,7 @@
  {
   "rank": 7,
   "name": "Abbott Laboratories North Chicago plant",
+  "made_by": "B",
   "name_today": "AbbVie / Abbott North Chicago campus (largely rebuilt)",
   "address": "14th St and Sheridan Rd, North Chicago IL",
   "lat": 42.3333,
@@ -242,6 +246,7 @@
  {
   "rank": 8,
   "name": "Lake Forest Hospital (1942 building)",
+  "made_by": "B",
   "name_today": "site of Northwestern Medicine Lake Forest Hospital (old building replaced 2018)",
   "address": "660 N Westmoreland Rd, Lake Forest IL",
   "lat": 42.259,
@@ -302,6 +307,7 @@
  {
   "rank": 11,
   "name": "Zion Hotel (Elijah Hospice)",
+  "made_by": "B",
   "name_today": "site: Zion carillon / park",
   "address": "Sheridan Rd and 26th St, Zion IL",
   "lat": 42.4458,
@@ -361,6 +367,7 @@
  {
   "rank": 12,
   "name": "Shiloh House",
+  "made_by": "B",
   "name_today": "Shiloh House museum (Zion Historical Society)",
   "address": "1300 Shiloh Blvd, Zion IL",
   "lat": 42.4497,
@@ -420,6 +427,7 @@
  {
   "rank": 13,
   "name": "Zion-Benton Township High School",
+  "made_by": "B",
   "name_today": "New Tech High at Zion-Benton East",
   "address": "1634 23rd St, Zion IL",
   "lat": 42.4548,
@@ -478,6 +486,7 @@
  {
   "rank": 14,
   "name": "Hotel Waukegan",
+  "made_by": "B",
   "name_today": "Hotel Waukegan (NRHP)",
   "address": "102 Washington St, Waukegan IL",
   "lat": 42.35972,
@@ -526,6 +535,7 @@
  {
   "rank": 15,
   "name": "Waukegan Building",
+  "made_by": "B",
   "name_today": "The Waukegan Building",
   "address": "4 S Genesee St, Waukegan IL",
   "lat": 42.3593,
@@ -574,6 +584,7 @@
  {
   "rank": 16,
   "name": "Karcher Hotel",
+  "made_by": "B",
   "name_today": "Karcher Artspace Lofts",
   "address": "405 Washington St, Waukegan IL",
   "lat": 42.3594,
@@ -632,6 +643,7 @@
  {
   "rank": 17,
   "name": "Lake County Courthouse (1878)",
+  "made_by": "B",
   "name_today": "site of Lake County Courthouse tower complex",
   "address": "County St at Washington St, Waukegan IL",
   "lat": 42.3598,
@@ -690,6 +702,7 @@
  {
   "rank": 30,
   "name": "St. Mary's Mission Seminary, Techny (Society of the Divine Word)",
+  "made_by": "B",
   "name_today": "Techny Towers conference centre / Chapel of the Holy Spirit",
   "address": "2001 Waukegan Rd, Techny (Northbrook) IL",
   "lat": 42.1163,
@@ -748,6 +761,7 @@
  {
   "rank": 31,
   "name": "Waukegan Generating Station (Public Service Co. of Northern Illinois)",
+  "made_by": "B",
   "name_today": "Waukegan Generating Station (retired)",
   "address": "401 E Greenwood Ave, Waukegan IL",
   "lat": 42.383,
@@ -806,6 +820,7 @@
  {
   "rank": 34,
   "name": "Great Lakes Naval Hospital, main building (Building 1H)",
+  "made_by": "B",
   "name_today": "Building 1H, Naval Station Great Lakes",
   "address": "Great Lakes IL (east side, south of Pettibone Creek ravine)",
   "lat": 42.3081,
@@ -865,6 +880,7 @@
  {
   "rank": 35,
   "name": "Great Lakes Naval Training Station power house and chimney",
+  "made_by": "B",
   "name_today": "Power House (Building 11), Naval Station Great Lakes",
   "address": "harbor side, Great Lakes IL",
   "lat": 42.3135,
@@ -923,6 +939,7 @@
  {
   "rank": 36,
   "name": "Lake Bluff Village Hall",
+  "made_by": "B",
   "name_today": "Lake Bluff Village Hall",
   "address": "40 E Center Ave, Lake Bluff IL",
   "lat": 42.2791,

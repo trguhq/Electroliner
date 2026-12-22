@@ -3,6 +3,7 @@
   {
    "rank": 1,
    "name": "Art Institute of Chicago (1893 building with Blackstone Hall, and Gunsaulus Hall over the Illinois Central tracks)",
+   "made_by": "A",
    "name_today": "Art Institute of Chicago - Allerton Building (Ferguson and Morton wings of 1958/1962 not yet built)",
    "address": "111 S. Michigan Ave (east side, opposite Adams St, between Monroe and Jackson)",
    "lat": 41.87957,
@@ -96,6 +97,7 @@
   {
    "rank": 2,
    "name": "Art Institute of Chicago - McKinlock Court galleries (1924) and Kenneth Sawyer Goodman Theatre (1925)",
+   "made_by": "A",
    "name_today": "Art Institute east building (McKinlock Court, now enclosed by the 1970s Rubloff/Columbus Drive additions; Goodman Theatre building)",
    "address": "east of the Illinois Central cut, Monroe to Jackson, facing Columbus Drive",
    "lat": 41.87985,
@@ -196,6 +198,7 @@
   {
    "rank": 3,
    "name": "Clarence Buckingham Memorial Fountain",
+   "made_by": "A",
    "name_today": "Buckingham Fountain",
    "address": "Grant Park, on the Congress axis between Columbus Drive and Lake Shore Drive",
    "lat": 41.8758,
@@ -299,6 +302,7 @@
   {
    "rank": 4,
    "name": "Chicago Natural History Museum (Field Museum)",
+   "made_by": "A",
    "name_today": "Field Museum of Natural History",
    "address": "Roosevelt Road at Lake Shore Drive (1400 S. Lake Shore Dr)",
    "lat": 41.86622,
@@ -412,6 +416,7 @@
   {
    "rank": 5,
    "name": "Soldier Field (Municipal Grant Park Stadium) with the Chicago Park District Administration Building (1939)",
+   "made_by": "A",
    "name_today": "Soldier Field (bowl rebuilt inside the old walls 2003)",
    "address": "425 E. McFetridge Drive (14th St), between the lanes of Lake Shore Drive",
    "lat": 41.86295,
@@ -523,6 +528,7 @@
   {
    "rank": 6,
    "name": "John G. Shedd Aquarium",
+   "made_by": "A+B",
    "name_today": "Shedd Aquarium (1991 Oceanarium added on the lake side)",
    "address": "1200 S. Lake Shore Drive, on a circular peninsula east of the Field Museum",
    "lat": 41.8676,
@@ -656,6 +662,7 @@
   {
    "rank": 7,
    "name": "Chicago Public Library (Central Library) and G.A.R. Memorial Hall",
+   "made_by": "A",
    "name_today": "Chicago Cultural Center",
    "address": "78 E. Washington St - Michigan Avenue between Randolph and Washington (west side)",
    "lat": 41.88388,
@@ -736,6 +743,7 @@
   {
    "rank": 8,
    "name": "Grant Park Peristyle and terminal fountain (Michigan Avenue promenade, north end)",
+   "made_by": "A",
    "name_today": "(razed 1953 for the Grant Park North garage; replica 2002 in Millennium Park's Wrigley Square)",
    "address": "east side of Michigan Avenue just south of Randolph Street",
    "lat": 41.88404,
@@ -825,6 +833,7 @@
   {
    "rank": 9,
    "name": "Adler Planetarium and Astronomical Museum",
+   "made_by": "A",
    "name_today": "Adler Planetarium (1973 underground and 1999 Sky Pavilion additions)",
    "address": "1300 S. Lake Shore Drive, at the north-east tip of Northerly Island",
    "lat": 41.86636,
@@ -915,6 +924,7 @@
   {
    "rank": 10,
    "name": "Grant Park band shell (1931, Hollywood Bowl type)",
+   "made_by": "A",
    "name_today": "(replaced 1978 by the Petrillo Music Shell at Butler Field; old shell demolished)",
    "address": "south end of Hutchinson Field at about 11th Street, east of Columbus Drive, facing north",
    "lat": 41.86924,
@@ -986,6 +996,7 @@
   {
    "rank": 11,
    "name": "Congress Drive bridge pylons (pair)",
+   "made_by": "A",
    "name_today": "Congress Plaza pylons, Ida B. Wells Drive bridge",
    "address": "east abutments of the Congress Drive bridge over the IC tracks, Grant Park",
    "lat": 41.87576,
@@ -1095,6 +1106,7 @@
   {
    "rank": 12,
    "name": "Stevens Hotel",
+   "made_by": "A+B",
    "name_today": "Hilton Chicago (renamed Conrad Hilton Nov 1951)",
    "address": "720 S. Michigan Ave (Balbo to 8th St)",
    "lat": 41.87252,
@@ -1311,6 +1323,7 @@
   {
    "rank": 13,
    "name": "Blackstone Hotel",
+   "made_by": "A+B",
    "name_today": "The Blackstone",
    "address": "636 S. Michigan Ave (NW corner of Balbo)",
    "lat": 41.87336,
@@ -1382,6 +1395,7 @@
   {
    "rank": 14,
    "name": "Auditorium Building (Roosevelt College)",
+   "made_by": "A",
    "name_today": "Auditorium Building, Roosevelt University",
    "address": "430 S. Michigan Ave (Michigan, Congress, Wabash)",
    "lat": 41.87606,
@@ -1474,6 +1488,7 @@
   {
    "rank": 15,
    "name": "Congress Hotel (Auditorium Annex 1893, south additions 1902-07)",
+   "made_by": "A+B",
    "name_today": "Congress Plaza Hotel",
    "address": "520 S. Michigan Ave (Congress to Harrison)",
    "lat": 41.87507,
@@ -1584,6 +1599,7 @@
   {
    "rank": 16,
    "name": "Willoughby Tower",
+   "made_by": "A+B",
    "name_today": "Willoughby Tower",
    "address": "8 S. Michigan Ave (SW corner Madison)",
    "lat": 41.8819,
@@ -1685,6 +1701,7 @@
   {
    "rank": 17,
    "name": "Michigan Boulevard Building",
+   "made_by": "A",
    "name_today": "30 North Michigan",
    "address": "30 N. Michigan Ave (SW corner Washington)",
    "lat": 41.88298,
@@ -1756,6 +1773,7 @@
   {
    "rank": 18,
    "name": "Montgomery Ward & Co. Tower Building (after removal of the pyramid top, 1947)",
+   "made_by": "A",
    "name_today": "Six North Michigan",
    "address": "6 N. Michigan Ave (NW corner Madison)",
    "lat": 41.88234,
@@ -1826,6 +1844,7 @@
   {
    "rank": 19,
    "name": "University Club of Chicago",
+   "made_by": "A+B",
    "name_today": "University Club of Chicago",
    "address": "76 E. Monroe St (NW corner Michigan and Monroe)",
    "lat": 41.881,
@@ -1896,6 +1915,7 @@
   {
    "rank": 20,
    "name": "Monroe Building",
+   "made_by": "A+B",
    "name_today": "The Boulevard (Monroe Building)",
    "address": "104 S. Michigan Ave (SW corner Monroe)",
    "lat": 41.88061,
@@ -1966,6 +1986,7 @@
   {
    "rank": 21,
    "name": "Lake View Building",
+   "made_by": "A+B",
    "name_today": "Lake View Building",
    "address": "116 S. Michigan Ave",
    "lat": 41.88024,
@@ -2036,6 +2057,7 @@
   {
    "rank": 22,
    "name": "Peoples Gas Building",
+   "made_by": "A+B",
    "name_today": "Peoples Gas Building (122 South Michigan)",
    "address": "122 S. Michigan Ave (NW corner Adams)",
    "lat": 41.87991,
@@ -2107,6 +2129,7 @@
   {
    "rank": 23,
    "name": "Railway Exchange Building",
+   "made_by": "A+B",
    "name_today": "Santa Fe Building",
    "address": "224 S. Michigan Ave (SW corner Jackson)",
    "lat": 41.87861,
@@ -2178,6 +2201,7 @@
   {
    "rank": 24,
    "name": "McCormick Building",
+   "made_by": "A+B",
    "name_today": "332 South Michigan",
    "address": "332-338 S. Michigan Ave (NW corner Van Buren)",
    "lat": 41.87735,
@@ -2248,6 +2272,7 @@
   {
    "rank": 25,
    "name": "Buckingham Building",
+   "made_by": "A+B",
    "name_today": "The Buckingham (59 E. Van Buren)",
    "address": "59-67 E. Van Buren St (north side, between Wabash and Michigan)",
    "lat": 41.87677,
@@ -2348,6 +2373,7 @@
   {
    "rank": 26,
    "name": "International Harvester Building",
+   "made_by": "A+B",
    "name_today": "Columbia College Chicago, Alexandroff Campus Center (600 S. Michigan)",
    "address": "600 S. Michigan Ave (SW corner Harrison)",
    "lat": 41.87424,
@@ -2418,6 +2444,7 @@
   {
    "rank": 27,
    "name": "624 South Michigan (the building adjoining the Blackstone)",
+   "made_by": "A+B",
    "name_today": "Columbia College South Campus Building (Torco Building)",
    "address": "624-628 S. Michigan Ave",
    "lat": 41.87358,
@@ -2488,6 +2515,7 @@
   {
    "rank": 28,
    "name": "Standard Oil Company (Indiana) Building",
+   "made_by": "A+B",
    "name_today": "Michigan Avenue Lofts (910 S. Michigan)",
    "address": "910 S. Michigan Ave (NW corner 9th St)",
    "lat": 41.87031,

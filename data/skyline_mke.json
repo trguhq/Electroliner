@@ -2,6 +2,7 @@
  {
   "rank": 1,
   "name": "Chicago & North Western Lake Front Depot (clock tower)",
+  "made_by": "A",
   "name_today": "site at the foot of E Wisconsin Ave, below O'Donnell Park (demolished)",
   "address": "foot of E Wisconsin Ave (918 E Wisconsin Ave), Milwaukee WI",
   "lat": 43.03852,
@@ -109,6 +110,7 @@
  {
   "rank": 2,
   "name": "Cudahy Tower",
+  "made_by": "A",
   "name_today": "Cudahy Tower (apartments)",
   "address": "925 E Wells St (777 N Prospect Ave), Milwaukee WI",
   "lat": 43.04131,
@@ -197,6 +199,7 @@
  {
   "rank": 3,
   "name": "Wells Building",
+  "made_by": "A",
   "name_today": "Wells Building",
   "address": "324 E Wisconsin Ave, Milwaukee WI",
   "lat": 43.03903,
@@ -266,6 +269,7 @@
  {
   "rank": 4,
   "name": "Calvary Presbyterian Church",
+  "made_by": "A",
   "name_today": "Calvary Presbyterian Church",
   "address": "935 W Wisconsin Ave (at N 10th St), Milwaukee WI",
   "lat": 43.0383,
@@ -373,6 +377,7 @@
  {
   "rank": 5,
   "name": "Trinity Evangelical Lutheran Church",
+  "made_by": "A",
   "name_today": "Trinity Evangelical Lutheran Church",
   "address": "1046 N 9th St (at W Highland Ave), Milwaukee WI",
   "lat": 43.04412,
@@ -479,6 +484,7 @@
  {
   "rank": 6,
   "name": "St. John's Evangelical Lutheran Church",
+  "made_by": "A",
   "name_today": "Historic St. John's Evangelical Lutheran Church",
   "address": "804 W Vliet St (at N 8th St), Milwaukee WI",
   "lat": 43.04883,
@@ -584,6 +590,7 @@
  {
   "rank": 7,
   "name": "Cathedral of St. John the Evangelist",
+  "made_by": "A",
   "name_today": "Cathedral of St. John the Evangelist",
   "address": "812 N Jackson St (Cathedral Square), Milwaukee WI",
   "lat": 43.04181,
@@ -682,6 +689,7 @@
  {
   "rank": 8,
   "name": "Majestic Building",
+  "made_by": "A",
   "name_today": "Majestic Loft Apartments",
   "address": "231 W Wisconsin Ave, Milwaukee WI",
   "lat": 43.03847,
@@ -747,6 +755,7 @@
  {
   "rank": 9,
   "name": "Bankers Building",
+  "made_by": "A",
   "name_today": "Drury Plaza Hotel (re-clad 1983)",
   "address": "200-208 E Wisconsin Ave (700 N Water St), Milwaukee WI",
   "lat": 43.03894,
@@ -842,6 +851,7 @@
  {
   "rank": 10,
   "name": "Warner Theatre and office building",
+  "made_by": "A",
   "name_today": "Bradley Symphony Center",
   "address": "212 W Wisconsin Ave, Milwaukee WI",
   "lat": 43.03926,
@@ -918,6 +928,7 @@
  {
   "rank": 11,
   "name": "Mackie Building (Chamber of Commerce)",
+  "made_by": "A",
   "name_today": "Mackie Building",
   "address": "225 E Michigan St, Milwaukee WI",
   "lat": 43.03718,
@@ -1005,6 +1016,7 @@
  {
   "rank": 12,
   "name": "Empire Building and Riverside Theater",
+  "made_by": "A",
   "name_today": "Empire Building / Riverside Theater",
   "address": "710 N Plankinton Ave (at W Wisconsin Ave), Milwaukee WI",
   "lat": 43.03916,
@@ -1101,6 +1113,7 @@
  {
   "rank": 13,
   "name": "Hotel Wisconsin",
+  "made_by": "A",
   "name_today": "The Grand Wisconsin (apartments)",
   "address": "720 N 3rd St (now N Dr M L King Jr Dr / Old World Third St), Milwaukee WI",
   "lat": 43.03933,
@@ -1166,6 +1179,7 @@
  {
   "rank": 14,
   "name": "Railway Exchange Building",
+  "made_by": "A",
   "name_today": "Railway Exchange Building",
   "address": "229-233 E Wisconsin Ave, Milwaukee WI",
   "lat": 43.03842,
@@ -1231,6 +1245,7 @@
  {
   "rank": 15,
   "name": "Brumder Building (Germania Building until 1918)",
+  "made_by": "A",
   "name_today": "Germania Building",
   "address": "135 W Wells St (at N 2nd St), Milwaukee WI",
   "lat": 43.03988,
