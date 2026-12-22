@@ -6004,25 +6004,69 @@ static void build_substations(MeshBuilder& mb, const World& w, int idx, V3 ancho
 // abutment's pier carries its face on to the street (rail_abutments). (Before: the walls and their copings were lit from
 // the wrong side, their faces turned into the fill: dark in the sun and bright in the shade. And a wall ran on up to 10 m
 // past an abutment into the street, or stopped short of it.)
+// The top of the fill runs level out to each wall: from under the slope of the outer track's ballast to the inside of
+// the coping, at the foot of the ties (WALL_FILL under the rail head, a bridge's deck level), in the ballast's own
+// colour going over to cinders at the wall, as the same photograph of 1953 has it (the stone lies level from the outer
+// rail to a low concrete kerb). The coping stands 0.34 m above it (ASSUMED: the photograph shows a kerb of about a
+// foot, no figure). The ground's own mesh cannot do this: its first column beyond the formation's edge is the street
+// at the wall's foot, 1.2 m out, so that under this top it still falls from the formation to the street, as it did
+// in plain sight before, behind a coping that overhung it. Where the wall ends with the fill (no wall in the next
+// piece, and no bridge there) the top comes down over the last 10 m to the formation's own level and edge, and the wall
+// has a return across its end; where a side track leaves across the wall's line there is none, as there is no coping.
+const double WALL_FILL = 0.36;                              // the fill's top beside a wall, under the rail head (RAIL_H + TIE_H + 0.01)
+const double WALL_FILL_IN = 2.25;                           // where it begins, in from the wall's face: 1.70 m from the outer track's centre, under its ballast's slope
+const double WALL_COPE_IN = 0.50;                           // the coping's inner edge, in from the wall's face
+bool world_walled(const RouteData& rd, double s, int side) { return walled(rd, s, side); }
+// its colours at s: at its inner edge the ballast's lower shoulder, at the wall cinders and what has drifted there
+static void fill_top_colours(double s, int side, Col& in, Col& out) {
+    const double f = s / 10, i = m_floor(f), h0 = hash2((int)i, side + 9), h1 = hash2((int)i + 1, side + 9), h = h0 + (h1 - h0) * (f - i);
+    in = ballast_own(s).low;
+    out = snowed(blend(in, rgb(0.40 + 0.05 * h, 0.37 + 0.05 * h, 0.33 + 0.04 * h), 0.6), 0.55, h);
+}
+// a face seen from above, a colour at each corner (two of its corners may be one place)
+static void top4(MeshBuilder& mb, V3 a, V3 b, V3 c, V3 d, Col ca, Col cb, Col cc, Col cd) {
+    const V3 up = {0, 1, 0};
+    u32 v = mb.vert(a, up, ca); mb.vert(b, up, cb); mb.vert(c, up, cc); mb.vert(d, up, cd);
+    if (cross(c - a, d - b).y < 0) { mb.tri(v, v + 3, v + 2); mb.tri(v, v + 2, v + 1); } else { mb.tri(v, v + 1, v + 2); mb.tri(v, v + 2, v + 3); }
+}
 static void retaining_walls(MeshBuilder& mb, const RouteData& rd, V3 anchor, double s0) {
     const Col conc = {168, 163, 150, 255}, cope = {186, 182, 170, 255};
     const V3 upv = {0, 1, 0};
     int half = rd.noffs / 2;
-    for (int side = -1; side <= 1; side += 2)
+    for (int side = -1; side <= 1; side += 2) {
+        auto wall_lat = [&](double s) { return side > 0 ? FORM_R + WALL_OUT : form_l(rd, s) - WALL_OUT; };
+        // a point `in` metres inside the wall's face at s, y above the rail there
+        auto pt = [&](double s, double in, double y) { Frame f = route_frame(rd, s); V3 p = f.p + f.r * (wall_lat(s) - side * in); p.y = f.p.y + y; return p - anchor; };
+        // the piece of 10 m from a: a wall with its coping (2), a wall cut down where a side track leaves across it (1), none (0)
+        auto piece = [&](double a) {
+            if (!walled(rd, a, side) || !walled(rd, a + 10, side)) return 0;
+            Frame fa = route_frame(rd, a), fb = route_frame(rd, a + 10);
+            return track_within((fa.p + fa.r * wall_lat(a) + fb.p + fb.r * wall_lat(a + 10)) * 0.5, 7.0, -1, true, 0.5) ? 1 : 2;
+        };
+        auto bridge_by = [&](double s) {
+            for (int i = 0; i < rd.nspans && i < 256; i++) if (rd.spans[i].kind == SPAN_BRIDGE && s > rd.spans[i].s0 - 14 && s < rd.spans[i].s1 + 14) return true;
+            return false;
+        };
         for (int j = 0; j < (int)(SECTION_LEN / 10); j++) {
             double a = s0 + j * 10.0, b = a + 10.0;
             if (!walled(rd, a, side) || !walled(rd, b, side)) continue;
             // the piece from a to b, or the parts of it that are not under a bridge: cut where an abutment's line crosses the wall's
-            double cutAt[4]; int nc = 0;
+            double cutAt[4]; int cutI[4], cutE[4], nc = 0;
             for (int i = 0; i < rd.nspans && i < 256 && nc < 4; i++) {
                 if (rd.spans[i].kind != SPAN_BRIDGE) continue;
                 for (int e = 0; e < 2 && nc < 4; e++) {
                     if (m_abs(ABUTS[i][e].face - (a + 5)) > abut_reach(ABUTS[i][e]) + 6) continue;
                     double l = side > 0 ? FORM_R + WALL_OUT : form_l(rd, ABUTS[i][e].face) - WALL_OUT, c = sweep_cross(rd, i, e, l);
-                    if (c > a + 0.01 && c < b - 0.01) cutAt[nc++] = c;
+                    if (c > a + 0.01 && c < b - 0.01) { cutAt[nc] = c; cutI[nc] = i; cutE[nc++] = e; }
                 }
             }
-            for (int x = 1; x < nc; x++) for (int y = x; y > 0 && cutAt[y] < cutAt[y - 1]; y--) { double tmp = cutAt[y]; cutAt[y] = cutAt[y - 1]; cutAt[y - 1] = tmp; }
+            for (int x = 1; x < nc; x++) for (int y = x; y > 0 && cutAt[y] < cutAt[y - 1]; y--) {
+                double tmp = cutAt[y]; cutAt[y] = cutAt[y - 1]; cutAt[y - 1] = tmp;
+                int ti = cutI[y]; cutI[y] = cutI[y - 1]; cutI[y - 1] = ti; ti = cutE[y]; cutE[y] = cutE[y - 1]; cutE[y - 1] = ti;
+            }
+            // does the wall go on with its coping beyond each end of the piece? (0: it ends there with the fill; 1: it is cut down)
+            const int next[2] = {piece(a - 10), piece(b)};
+            const double full[2] = {next[0] == 2 || bridge_by(a) ? 1.0 : 0.0, next[1] == 2 || bridge_by(b) ? 1.0 : 0.0};
             for (int part = 0; part <= nc; part++) {
                 double pa = part ? cutAt[part - 1] : a, pb = part < nc ? cutAt[part] : b;
                 if (pb - pa < 0.02) continue;
@@ -6039,11 +6083,49 @@ static void retaining_walls(MeshBuilder& mb, const RouteData& rd, V3 anchor, dou
                 V3 outv = (side > 0 ? fm.r : fm.r * -1.0);
                 face4(mb, a0, b0, b1, a1, outv, scale(conc, h));
                 if (crossed) continue;
-                V3 in = outv * -0.5, up = {0, 0.28, 0}, out = outv * 0.07;
+                V3 up = {0, 0.28, 0}, out = outv * 0.07;
                 face4(mb, a1 + out, b1 + out, b1 + out + up, a1 + out + up, outv, cope);
-                face4(mb, a1 + out + up, b1 + out + up, b1 + in + up, a1 + in + up, upv, cope);
+                // The coping's top and inner face, and the fill's top behind it. Each line along the wall ends where it
+                // meets the abutment's own line (on the slant, further on or back than the wall's face does), at a cut
+                // or wherever the piece's end lies under a bridge at that distance in.
+                const int ci[2] = {part ? cutI[part - 1] : -1, part < nc ? cutI[part] : -1}, ce[2] = {part ? cutE[part - 1] : 0, part < nc ? cutE[part] : 0};
+                auto stn = [&](int k, double in) {
+                    const double se = k ? pb : pa, l = wall_lat(se) - side * in; int sp = ci[k], e = ce[k];
+                    if (sp < 0) {
+                        Frame f = route_frame(rd, se); sp = span_under(rd, se, f.p + f.r * l); if (sp < 0) return se;
+                        e = m_abs(se - sweep_cross(rd, sp, 0, l)) < m_abs(se - sweep_cross(rd, sp, 1, l)) ? 0 : 1;
+                    }
+                    return sweep_cross(rd, sp, e, wall_lat(sweep_cross(rd, sp, e, l)) - side * in);
+                };
+                const double COPE = -0.02, LOW = -FORM_DROP + 0.01;
+                double w[2], y[2], in[2], sc[2], si[2]; Col cin[2], cout[2];
+                for (int k = 0; k < 2; k++) {
+                    w[k] = full[0] + (full[1] - full[0]) * m_clamp(((k ? pb : pa) - a) / 10.0, 0, 1);
+                    y[k] = LOW + (-WALL_FILL - LOW) * w[k]; in[k] = WALL_OUT + (WALL_FILL_IN - WALL_OUT) * w[k];
+                    sc[k] = stn(k, WALL_COPE_IN); si[k] = stn(k, in[k]);
+                    fill_top_colours(k ? pb : pa, side, cin[k], cout[k]);
+                }
+                if (sc[1] < sc[0]) sc[0] = sc[1] = ci[0] >= 0 ? sc[0] : ci[1] >= 0 ? sc[1] : (sc[0] + sc[1]) / 2;
+                if (si[1] < si[0]) si[0] = si[1] = ci[0] >= 0 ? si[0] : ci[1] >= 0 ? si[1] : (si[0] + si[1]) / 2;
+                const V3 cA = pt(sc[0], WALL_COPE_IN, COPE), cB = pt(sc[1], WALL_COPE_IN, COPE), fA = pt(sc[0], WALL_COPE_IN, y[0]), fB = pt(sc[1], WALL_COPE_IN, y[1]);
+                face4(mb, a1 + out + up, b1 + out + up, cB, cA, upv, cope);
+                if (sc[1] - sc[0] > 0.02) face4(mb, fA, fB, cB, cA, outv * -1.0, scale(conc, h * 0.95));
+                top4(mb, fA, fB, pt(si[1], in[1], y[1]), pt(si[0], in[0], y[0]), cout[0], cout[1], cin[1], cin[0]);
+                // an end of the wall (no cut, no wall with a coping beyond): the coping's end; and, where the wall ends
+                // with the fill, its return across the end, from the formation's edge out and down into the ground
+                for (int k = 0; k < 2; k++) {
+                    if (ci[k] >= 0 || next[k] == 2) continue;
+                    const double se = k ? pb : pa; const V3 away = level(route_frame(rd, se).t) * (k ? 1.0 : -1.0);
+                    if (span_under(rd, se, route_frame(rd, se).p + route_frame(rd, se).r * wall_lat(se)) >= 0) continue;
+                    face4(mb, pt(se, WALL_COPE_IN, y[k]), pt(se, 0, y[k]), pt(se, 0, COPE), pt(se, WALL_COPE_IN, COPE), away, scale(cope, 0.95));
+                    face4(mb, pt(se, 0, -0.30), pt(se, -0.07, -0.30), pt(se, -0.07, COPE), pt(se, 0, COPE), away, scale(cope, 0.95));
+                    if (next[k] != 0) continue;
+                    V3 e0 = pt(se, in[k], y[k]), e1 = pt(se, 0, y[k]), g0 = e0, g1 = e1; g0.y = g1.y = ga;
+                    face4(mb, g0, g1, e1, e0, away, scale(conc, h * 0.97));
+                }
             }
         }
+    }
 }
 
 // ---- abutments ----
@@ -6263,6 +6345,10 @@ static void subway_decks(MeshBuilder& mb, const RouteData& rd, V3 anchor, double
                 face4(mb, at(m, li, -0.60), at(m + 1, li, -0.60), at(m + 1, li, -0.02), at(m, li, -0.02), o * -1.0, concS);     // its inner face, down to the ballast
                 face4(mb, at(m, l, -2.35), at(m + 1, l, -2.35), at(m + 1, li, -2.35), at(m, li, -2.35), up * -1.0, soffit);     // its underside
                 face4(mb, at(m, li, -2.35), at(m + 1, li, -2.35), at(m + 1, li, -1.95), at(m, li, -1.95), o * -1.0, soffit);    // and its inner face below the slab
+                // the slab's top between the fascia and the outer track's deck: ballast, level with the fill's top behind the walls (retaining_walls)
+                const double lt = l - sd * WALL_FILL_IN, sa = sp.s0 + (sp.s1 - sp.s0) * m / M, sb = sp.s0 + (sp.s1 - sp.s0) * (m + 1) / M;
+                Col ia, oa, ib, ob; fill_top_colours(sa, sd, ia, oa); fill_top_colours(sb, sd, ib, ob);
+                top4(mb, at(m, li, -WALL_FILL), at(m + 1, li, -WALL_FILL), at(m + 1, lt, -WALL_FILL), at(m, lt, -WALL_FILL), oa, ob, ib, ia);
             }
         }
     }

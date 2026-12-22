@@ -149,6 +149,7 @@ bool world_bench(const RouteData& rd, double s, int side, double& edge);
 double world_platform_clear(int span, int end);             // how near the abutment `end` (0 near, 1 far) of the railway bridge `span` a platform comes
 double world_abutment_at(const RouteData& rd, int span, int end, double lat);      // where along the line that abutment's wall stands, lat metres out from our track
 double world_form_level(const RouteData& rd, double s);     // the formation's level under the track at s (the rail's less the ballast)
+bool world_walled(const RouteData& rd, double s, int side);      // is the fill held by a retaining wall on that side at s (-1 left, +1 right)? (the 'L' embankment's, and the Evanston line's)
 // whether world_ground at (x, z) is measured ground: beside the line, or inside the wide grid's stored columns,
 // not the carried-on edge of the grid outside them
 bool world_has_ground(const RouteData& rd, double x, double z);
