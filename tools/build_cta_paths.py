@@ -399,6 +399,9 @@ for i, pa in enumerate(paths):
     k2 = max(k_ for k_ in range(kr - 60, kr) if off[k_] > off[kr - 40:kr].max() - 0.03)     # the points it leaves by
     assert 20 < (k1 - k0) * PSTEP < 60 and 20 < (kr - k2) * PSTEP < 60, 'crossovers of %.0f and %.0f m' % ((k1 - k0) * PSTEP, (kr - k2) * PSTEP)
     xo = [(k0 - 1) * PSTEP, k1 * PSTEP, k2 * PSTEP, kr * PSTEP]
+    # over its crossovers no faster than the Loop's own 15 mph (the curves alone would allow 22), slowing for them as for any curve
+    vc = pa[6]; vc[k0 - 1:k1 + 1] = np.minimum(vc[k0 - 1:k1 + 1], 6.7); vc[k2:kr + 1] = np.minimum(vc[k2:kr + 1], 6.7)
+    for k_ in range(len(vc) - 2, -1, -1): vc[k_] = min(vc[k_], math.sqrt(vc[k_ + 1] ** 2 + 2 * 0.85 * PSTEP))
     FORK[i] = (j, xo[0], xo); FORK[j] = (i, xo[0], [0, 0, 0, 0])
     sa, sb_ = [n for _, n in paths[j][5]], [n for _, n in pa[5]]
     nx = lambda st_, d_: next((n for dd_, n in st_ if dd_ > d_), '(none)')

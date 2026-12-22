@@ -572,7 +572,8 @@ static void step_path(Cta& c, const RouteData& rd, int i, double dt) {
     // it and standing on the next track; otherwise I wait short of its points, on the track I am on, and foul nothing.
     for (int z = 0; z < 2; z++) {
         const double z0 = P.xo[2 * z], z1 = P.xo[2 * z + 1], toPts = z0 - t.s;
-        if (z1 > z0 && toPts > XO_HOLD - 0.5 && toPts < 400 && left < z1 - t.s + len + 6) { left = m_min(left, toPts - XO_HOLD); blocked = true; }
+        // (Standing within a train's length short of that place, as at the platform of Randolph and Wells: I wait where I am.)
+        if (z1 > z0 && toPts > XO_HOLD - 0.5 && toPts < 400 && left < z1 - t.s + len + 6) { left = m_min(left, t.v < 0.3 && toPts - XO_HOLD < 50 ? 0.0 : toPts - XO_HOLD); blocked = true; }
     }
     if (more && !hurry) left = m_min(left, stopAt - t.s);
     double cap = P.pt[k0].v;
