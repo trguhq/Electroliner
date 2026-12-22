@@ -10603,3 +10603,81 @@ their time. Now a hidden page's frame takes no time, the audio context is suspen
 Checked in Chromium with the page's hidden state set by hand: audio suspended and the train's speed held for three
 seconds, both going on when shown. Not tried on a real iPhone, where the browser may want a touch before it gives the
 sound back; the next touch does that as it always has.
+
+## Bumping posts at the ends of the spurs and stub tracks (not yet published)
+
+The owner asked for "era and locale appropriate bumpers at the end of switchouts on the north shore line" (22 December
+2026).
+
+- **What stood there before.** The list of side tracks (`src/gen/branches.cpp`) marks an end that meets nothing (flag
+  256: the ballast tapers off beyond it) and, of those, the ends of yard tracks, sidings, spurs and 'L' stubs within
+  900 m of the line (flag 128). At every flag-128 end the engine drew the same thing: a timber post of two braced
+  uprights (standing on the rails themselves) and a beam, with a red target, in the Harrison Street yard as on the 'L'
+  structure. An end without flag 128 had nothing.
+- **The audit** (the committed list read by a script, no generator run; miles as the simulator shows them). On the main
+  line 606 ends meet nothing and 407 of them had the post; on the Evanston line 335 and 244 (most of them the same
+  ends south of Howard Street). Whose they are, as far as the list and the place tell:
+  - *The North Shore's own, certain:* 21. The 14 stub tracks of the Harrison Street yard in Milwaukee (all with the
+    post), and 7 stub sidings laid from the bulletin's track maps beside our own tracks, each with one dead end and
+    **no post**: Winthrop Harbor (54.0 mi), 51st Street in Kenosha (61.5), Racine (70.6), Four Mile Road (75.6), Six
+    Mile Road (77.9), Oakwood Road (80.9) and Oak Creek (82.2). These seven were the ends that plainly lacked one.
+  - *Beside the line north of Howard, the North Shore's or a neighbour's* (today's map does not say whose a spur was):
+    12, all with the post. By the Skokie shops and the Weber district (18.7 to 19.5 mi) 5, Northbrook (28.5) 1, the
+    Cities Service spur at Briergate (31.7) 1, about North Chicago Junction (42.8 to 43.1) 5.
+  - *The 'L''s (the CTA's in 1950):* 84 on the main line's list, 73 with the post: 26 ends on the steel structure
+    (15 with the post: the Kenwood and Stock Yards shuttles' stubs at Indiana, the Congress stub, which was the North
+    Shore's baggage station, the North Water Street stubs, Tower 8's dead end, the tracks of the Wilson shop and
+    upper yard; the other 11 are lines cut by the map's edge), and 58 yard tracks on the ground (Lower Wilson, Howard,
+    the Skokie shops). The Evanston line adds Howard's north yard and Linden yard.
+  - *Other railroads':* 489 on the main line's list, 308 with the post: the steam roads' yards of 1950 about Dearborn
+    Station and under the Sixth Street viaduct in Milwaukee, and their yards and spurs of today's map elsewhere. The
+    181 without are beyond 900 m or lines cut by the map's edge.
+  - The Shore Line and the Mundelein branch have no dead end inside the map: both run to its edge.
+- **The forms** (`build_branches` in `src/world.cpp`; plain geometry, no textures):
+  1. *A steel bumping post* of the commercial pattern: a cast head at coupler height (0.90 m over the rail), two
+     tension members from it down and forward to clamps on the running rails 1.8 m ahead, two compression legs down
+     and back to the rails by the track's end, an angle across their feet. Black, the struck face worn to rust. It is
+     bolted to the rails, so it is the same on the ground and on the 'L''s deck (where there is no ballast and no
+     taper, as before). About 70 triangles.
+  2. *A pair of wheel stops:* a steel casting clamped on each rail a metre from its end, 0.30 m high, a hollow face
+     to the wheel. 28 triangles.
+  3. *The timber post,* kept and tidied: the uprights now stand between the rails (0.62 m either side of the centre),
+     capped, the striking timber across their faces at coupler height, the braces behind as before. No target.
+  4. *A red target* on a staff over the post, facing both ways, only at the stub end of a running track.
+- **The rule** (`bumper_form`; nothing in the list is changed or made again, the flags stay as they are):
+  - on the steel structure: the steel post; with the target where the end stands alone, without where another dead
+    end lies within 9 m (the stub tracks of a yard or shop side by side);
+  - a track of the Harrison Street yard; a yard track, siding or spur with another dead end within 25 m (a yard); or
+    one whose end lies beside our own tracks (within 15 m of the outer one): the steel post, no target;
+  - any other yard track, siding or spur, standing on its own: wheel stops if the track is under 130 m long (a team
+    track, a short industry spur), else the timber post (an industry's spur ending away from the line);
+  - an 'L' stub on the ground: the steel post with the target (none in the list today);
+  - **added by the rule:** an end with flag 256 alone that is no yard track, lies within 9 m of our own tracks north
+    of Howard Street on a track under 700 m long, gets the steel post: the seven stub sidings named above, and no
+    other end on either line. A through line that reaches the map's edge keeps nothing.
+- **What that makes.** Main line: 414 ends with something (407 before): 354 steel posts (15 of them on the deck, 8
+  with a target), 12 pairs of wheel stops, 48 timber posts. Evanston line: 244 (244 before): 218 steel (15 on the
+  deck, 8 with a target), 5 pairs of wheel stops, 21 timber. Of the North Shore's own 21: all steel posts. Of the 12
+  beside the line north of Howard: 6 steel, 3 wheel stops (Northbrook, two at North Chicago Junction), 3 timber (two by
+  the Skokie shops, the Cities Service spur). The other railroads' tracks fall under the same rule and take the same
+  forms; nothing was decided for them one by one.
+- **Left as they were.** The terminals' own bumpers (the Milwaukee terminal's two blocks in `src/sim.cpp`, Linden's in
+  `src/ev_stations.cpp`: a heavy block with a painted face, which is what a passenger stub track had); where trains
+  stop; the track; the ballast's taper; the cars standing in the Harrison Street yard (placed 2 m short of the old
+  post, about 2.6 m from the rails' ends: they stand a metre and more short of the steel post's face, its tension
+  members under their couplers).
+- **Sources, and what is ASSUMED.** That steel bumping posts and wheel stops were bought articles of the time is
+  common knowledge of railway practice (the Hayes Track Appliance Company of Richmond, Indiana, whose successor
+  Western-Cullen-Hayes still lists bumping posts "for track-end service where the greatest car-stopping ability is
+  needed" and wheel stops for lighter duty; the Buda Company; the Q & C Company's wheel stops); the dead ends of the
+  seven stub sidings are the track maps' (CERA Bulletin 107, read in `data/cera107_track.json`); "bumping post" is the
+  word of chicago-l.org for the ends of the 'L''s stubs (the Market Street stub's, run through in 1941). **No
+  photograph of one of these track ends was found** (searches for the Milwaukee terminal, the Harrison Street yard,
+  Highwood, Mundelein and the 'L''s yards gave none that shows one), so everything else is ASSUMED: which form stood at
+  which end (the rule above is the practice of the time, not a record of this railroad), every size of the steel post
+  but its head's height (the couplers' height), the wheel stops' shape, black paint with no white or yellow face, and
+  a target rather than a lamp at a running track's stub. A photograph of any of these ends would settle its form; the
+  rule is one function and takes a place's own form easily.
+- **To check at the publish.** Nothing to rebuild. `make check` and the usual drives: the change is in what is drawn at
+  the ends, not in the track. One sheet of six views was rendered (the Harrison Street yard before and after, the Four
+  Mile Road stub, the Briergate spur, the Northbrook spur's wheel stops, the Congress stub's end on the deck).
