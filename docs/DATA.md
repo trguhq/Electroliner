@@ -10788,3 +10788,17 @@ part of it: "North Shore Installs Automatics", *Railway Signaling*, June 1938, p
   of the Niles Center branch at Oakton, Main or Crawford would settle it. A trains.com forum thread says the power
   company took down towers there after 1963 that "had also served as NSL catenary supports"; the thread could not be
   opened from here and is unchecked.
+
+## The title music a little quieter; the sound switch is already remembered (not yet published)
+
+The owner asked (22 December 2026) to "cut the volume of the music a bit" and to "remember the user's preference for
+audio/no audio between sessions".
+
+- **The music:** `LEVEL` in `web/title_music.js` goes from 0.22 to 0.15, about 3.3 dB down. It is the one number the
+  whole tune passes through; the band's and the singer's balance is untouched. The churches' bells and carols are not
+  the title music and are as they were.
+- **The switch:** nothing needed changing. `web/sound.js` has kept the choice in the browser's storage (`el-sound`)
+  since the switch was made, and reads it before anything plays. Checked in a browser, desktop and phone emulation:
+  sound switched off on the title screen, page reloaded, the speaker shows off and the music does not start on a touch;
+  switched on, reloaded, it shows on and plays. What it cannot do: a private window keeps nothing, and a page added to
+  an iPhone's home screen keeps its own storage apart from Safari's, so a choice made in one is not seen by the other.

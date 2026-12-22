@@ -19,7 +19,7 @@ window.titleMusic = (() => {
   const BPM = 176, BEAT = 60 / BPM;        // a fox-trot in two: 88 half notes a minute (ASSUMED: the print says "Moderato")
   const SWING = 0.55;                      // where in its beat an off-beat eighth falls: a slight lilt (ASSUMED)
   const TQ = 6, BAR = 4 * TQ;              // ticks: six to a quarter note, so an eighth is 3 and an eighth of a triplet 2
-  const LEVEL = 0.22;                      // the whole of it, into the engine's music input (the levels: docs/DATA.md)
+  const LEVEL = 0.15;                      // the whole of it, into the engine's music input (the levels: docs/DATA.md)
   const AHEAD = 0.45, EVERY = 0.05;        // s: how far ahead notes are set, and how often the timer looks
 
   // ---------------------------------------------------------------------------------------------------------------
