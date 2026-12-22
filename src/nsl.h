@@ -13,7 +13,7 @@ struct TtStop { float s; int t; };
 struct TtTrain { short no; unsigned char kind, days, season; signed char dir; int first, n; };     // kind 0 limited, 1 express, 2 local, 3 Electroliner; days: bit 0 Sunday .. bit 6 Saturday; season 1 daylight time only, 2 standard time only
 extern const TtStop* TT_STOPS; extern const TtTrain* TT_TRAINS; extern int TT_NTRAINS;      // the line in use's (src/line.cpp)
 extern const TtStop TT_STOPS_MAIN[]; extern const TtTrain TT_TRAINS_MAIN[]; extern const int TT_NTRAINS_MAIN;
-struct NslTrain { bool live, electro; int dir, cars, kind, lead, no; double s, v; bool aside, clear; bool wait; int tt; double vr, stop; };      // s: its front; aside: on the passing track wherever there is one beside it; clear: standing in one, off the main track      // wait: slowed or standing for a train of the CTA's; tt: which run of the timetable; vr: the speed it is making along the track (v is 12 or 0: moving or not); stop: how far ahead its front will next stand by its timetable (0: it is standing; a big number: not known)
+struct NslTrain { bool live, electro; int dir, cars, kind, lead, no; double s, v; bool aside, clear; bool wait; int tt; double vr, stop; double lift, liftMost; };      // lift: the factor the restrictions are raised by on the run it is making, to keep its time (1: none; src/limits.h, TimeKept), and liftMost the figure none is raised above, m/s      // s: its front; aside: on the passing track wherever there is one beside it; clear: standing in one, off the main track      // wait: slowed or standing for a train of the CTA's; tt: which run of the timetable; vr: the speed it is making along the track (v is 12 or 0: moving or not); stop: how far ahead its front will next stand by its timetable (0: it is standing; a big number: not known)
 struct Nsl {
     Mesh car[NSL_TYPES], inside[NSL_TYPES];
     Mesh pole;                       // a trolley pole, raised by the simulation onto the wire
@@ -28,7 +28,16 @@ struct Nsl {
     double (*room)(int dir, double s, double len, double v, double look); double reach;
     bool (*free)(int dir, double s, double len);       // may a train come out on its track with its front at s (cta_free)
 };
-double nsl_late(const Nsl& c, int train);                // how late train `train` is running by its timetable, seconds
+double nsl_late(const Nsl& c, int train);                // how late train `train` is running by its timetable, seconds: for what it has been held by (the player's train, a CTA train, a passing track)
+double nsl_timetable_front(const RouteData& rd, int i, double t, int cars, bool old, double* speed);      // (tools) where the front of train i of the timetable is at a time by its own clock and the speed it is making: as it runs now, or (old) as up to 0.2.64
+double nsl_slip(const RouteData& rd, int i, int j, int cars);
+// (tools) The run of train i of the timetable from its stop j, with that many cars: the factor its restrictions are raised by
+// to keep its time (1: none) and the most it makes on the run, m/s. The lowest figure under the whole of a train as it
+// stands, as its run has it (raised by that factor where it is), m/s. nsl_refit: every train's times worked out afresh
+// (after LIMITS_POSTED or LIMITS_FREE is changed).
+double nsl_run_lift(const RouteData& rd, int i, int j, int cars, double* top);
+double nsl_train_limit(const Nsl& c, const RouteData& rd, int train);
+void nsl_refit();      // (tools) how late train i of the timetable leaves its stop j for the speed restrictions alone, with that many cars
 void nsl_init(Nsl& c, const RouteData& rd, const SceneData& sc);
 void nsl_reset(Nsl& c, const RouteData& rd, double clock, int weekday, bool dst, bool on);
 void nsl_step(Nsl& c, const RouteData& rd, double clock, int weekday, bool dst);

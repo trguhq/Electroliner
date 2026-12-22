@@ -9,6 +9,13 @@ enum { V_PICKUP = 6, V_SEMI, V_DUMP, V_BUS, V_POLICE, V_FIRE, V_KINDS };
 static const double V_HALF[V_KINDS] = {2.42, 2.42, 2.42, 2.42, 2.42, 2.42, 2.65, 7.4, 3.5, 5.4, 2.42, 4.3};
 static const double V_LAMP_Y[V_KINDS] = {0.70, 0.70, 0.70, 0.70, 0.70, 0.70, 0.80, 1.00, 0.96, 0.95, 0.70, 1.00};      // where the models below have their headlamps: how high,
 static const double V_LAMP_X[V_KINDS] = {0.66, 0.66, 0.66, 0.66, 0.66, 0.66, 0.70, 0.875, 0.84, 0.60, 0.66, 0.875};    // and how far each side of the middle
+// A tractor and semi-trailer bends at its coupling (after 0.2.64; it was one rigid mesh, and swung round a corner like a
+// plank). The trailer is a mesh of its own about its kingpin, which stands on the tractor's coupling plate over its rear
+// axle, SEMI_PIN ahead of the vehicle's middle; its axles (the middle of the two) are SEMI_L behind the kingpin. Where
+// the trailer points is worked out as it is drawn (traffic_trailer, at the end).
+static const double SEMI_PIN = 2.60, SEMI_L = 8.55;
+static const double SEMI_COS_MAX = 0.2588, SEMI_SIN_MAX = 0.9659;      // the most it bends: 75 degrees
+bool TRAFFIC_RIGID = false;         // for the tools: the trailer drawn straight behind its tractor, as it was up to 0.2.64
 struct TPath {
     int first, n; double len; int kind, density;
     int ncross; double crossD[6]; int crossI[6];                  // gated crossings of our line
@@ -25,6 +32,7 @@ struct Traffic {
     int npaths; TPath* paths; float* cum; float* h; float* s;     // s: each point's distance along the line
     float* bend;                                                  // the speed each point of a street can be taken at (m/s; 99: no bend there)
     int ncars; Car* cars; int* order; Mesh mesh[V_KINDS], glow[V_KINDS], beacon[V_KINDS];      // order: each street's cars, each way, sorted along their way
+    Mesh trailer, trailerGlow;                                    // a semi's trailer and its tail lamps' glow, about its kingpin (mesh[V_SEMI] and glow[V_SEMI]: the tractor alone)
     Mesh bus[6];                                                  // a bus in each company's paint (BL_ below)
     const SceneData* sc; double lastClock; int weekday;
 };
@@ -369,27 +377,12 @@ static void vehicle_build(MeshBuilder& mb, int kind) {
         }
         faceq(mb, V3{-xi, yf, z0}, V3{xi, yf, z0}, V3{xi, yf, z1}, V3{-xi, yf, z1}, wood, V3{0, 1, 0});
         box(mb, V3{-0.45, 0.30, zb}, V3{0.45, yb, z1 - 0.10}, V_DARK);
-    } else if (kind == V_SEMI) {                                                    // a tractor of about 1948 and a van semi-trailer
-        const Col c = rgb(0.62, 0.16, 0.10), alu = rgb(0.72, 0.73, 0.74);
+    } else if (kind == V_SEMI) {                                                    // a tractor of about 1948 (its van semi-trailer: trailer_mesh, below)
+        const Col c = rgb(0.62, 0.16, 0.10);
         const double zb = truck_front(mb, -hl + 0.13 * 1.25, 1.25, c, 0.50, false, 0);
         box(mb, V3{-0.48, 0.52, zb}, V3{0.48, 0.86, -1.75}, V_DARK);                // the frame behind the cab
         box(mb, V3{-0.55, 0.86, -3.15}, V3{0.55, 1.02, -2.10}, rgb(0.20, 0.20, 0.21));   // the coupling's plate
-        // the trailer: a van of aluminium sheet, its front corners rounded off in plan, a band of the tractor's colour along it
-        static const double TW[4][2] = {{-3.30, 0.70}, {-3.04, 0.94}, {-2.66, 1.0}, {7.37, 1.0}};
-        static const double TY[5] = {1.18, 2.00, 2.38, 3.54, 3.72}, TX[5] = {1.22, 1.22, 1.22, 1.22, 1.02};
-        double s[4][11];
-        for (int i = 0; i < 4; i++) { s[i][0] = TW[i][0]; for (int k = 0; k < 5; k++) { s[i][1 + 2 * k] = TX[k] * TW[i][1]; s[i][2 + 2 * k] = TY[k]; } }
-        const Col band[5] = {scale(alu, 0.90), c, scale(alu, 0.90), scale(alu, 0.96), alu};
-        loft(mb, &s[0][0], 4, 5, band);
-        faceq(mb, V3{-1.20, 1.18, -2.66}, V3{1.20, 1.18, -2.66}, V3{1.20, 1.18, 7.37}, V3{-1.20, 1.18, 7.37}, V_DARK, V3{0, -1, 0});      // its floor, from below
-        faceq(mb, V3{-0.015, 1.24, 7.384}, V3{0.015, 1.24, 7.384}, V3{0.015, 3.50, 7.384}, V3{-0.015, 3.50, 7.384}, V_DARK, V3{0, 0, 1});     // where the two doors meet
-        box(mb, V3{-0.50, 0.80, 4.60}, V3{0.50, 1.18, 7.30}, V_DARK);               // the frame over its wheels
-        box(mb, V3{-1.10, 0.62, 7.32}, V3{1.10, 0.74, 7.40}, V_DARK);               // the bar across its back
-        for (int sx = -1; sx <= 1; sx += 2) {
-            box(mb, V3{sx * 0.80 - 0.05, 0.18, -1.45}, V3{sx * 0.80 + 0.05, 1.18, -1.33}, V_DARK);      // the legs it stands on when uncoupled
-            wheel(mb, -2.60, 0.50, sx, 1.16, 0.50); wheel(mb, 5.40, 0.50, sx, 1.20, 0.50); wheel(mb, 6.50, 0.50, sx, 1.20, 0.50);
-            tail_lamp(mb, sx * 1.04, 1.34, 7.374, 0.06);
-        }
+        for (int sx = -1; sx <= 1; sx += 2) wheel(mb, -2.60, 0.50, sx, 1.16, 0.50);
     } else if (kind == V_DUMP) {                                                    // a dump truck: a steel body with a shield over the cab, loaded
         const Col c = rgb(0.30, 0.34, 0.30), body = rgb(0.80, 0.52, 0.12), load = rgb(0.52, 0.48, 0.42);
         const double k = 1.2, zb = truck_front(mb, -hl + 0.13 * k, k, c, 0.48, false, 0), z0 = zb + 0.12, z1 = hl - 0.04, yf = 1.08, yt = 2.02, w = 1.14;
@@ -434,9 +427,35 @@ static void vehicle_build(MeshBuilder& mb, int kind) {
     }
 }
 static Mesh vehicle_mesh(int kind) { MeshBuilder mb; vehicle_build(mb, kind); return mb.finish(); }
+// The semi's trailer: a van of aluminium sheet, its front corners rounded off in plan, a band of the tractor's colour
+// along it. Built about its kingpin (the origin; -z forward): z0 is where the vehicle's middle lies in that frame, and the
+// figures are the ones it had as part of the one mesh, measured from that middle, so that straight behind its tractor it
+// stands exactly where it did.
+static Mesh trailer_mesh() {
+    MeshBuilder mb;
+    const Col c = rgb(0.62, 0.16, 0.10), alu = rgb(0.72, 0.73, 0.74);
+    const double z0 = SEMI_PIN;
+    static const double TW[4][2] = {{-3.30, 0.70}, {-3.04, 0.94}, {-2.66, 1.0}, {7.37, 1.0}};
+    static const double TY[5] = {1.18, 2.00, 2.38, 3.54, 3.72}, TX[5] = {1.22, 1.22, 1.22, 1.22, 1.02};
+    double s[4][11];
+    for (int i = 0; i < 4; i++) { s[i][0] = z0 + TW[i][0]; for (int k = 0; k < 5; k++) { s[i][1 + 2 * k] = TX[k] * TW[i][1]; s[i][2 + 2 * k] = TY[k]; } }
+    const Col band[5] = {scale(alu, 0.90), c, scale(alu, 0.90), scale(alu, 0.96), alu};
+    loft(mb, &s[0][0], 4, 5, band);
+    faceq(mb, V3{-1.20, 1.18, z0 - 2.66}, V3{1.20, 1.18, z0 - 2.66}, V3{1.20, 1.18, z0 + 7.37}, V3{-1.20, 1.18, z0 + 7.37}, V_DARK, V3{0, -1, 0});      // its floor, from below
+    faceq(mb, V3{-0.015, 1.24, z0 + 7.384}, V3{0.015, 1.24, z0 + 7.384}, V3{0.015, 3.50, z0 + 7.384}, V3{-0.015, 3.50, z0 + 7.384}, V_DARK, V3{0, 0, 1});     // where the two doors meet
+    box(mb, V3{-0.50, 0.80, z0 + 4.60}, V3{0.50, 1.18, z0 + 7.30}, V_DARK);         // the frame over its wheels
+    box(mb, V3{-1.10, 0.62, z0 + 7.32}, V3{1.10, 0.74, z0 + 7.40}, V_DARK);         // the bar across its back
+    for (int sx = -1; sx <= 1; sx += 2) {
+        box(mb, V3{sx * 0.80 - 0.05, 0.18, z0 - 1.45}, V3{sx * 0.80 + 0.05, 1.18, z0 - 1.33}, V_DARK);      // the legs it stands on when uncoupled
+        wheel(mb, z0 + 5.40, 0.50, sx, 1.20, 0.50); wheel(mb, z0 + 6.50, 0.50, sx, 1.20, 0.50);
+        tail_lamp(mb, sx * 1.04, 1.34, z0 + 7.374, 0.06);
+    }
+    return mb.finish();
+}
 // What a moving vehicle's lamps add after dark: a glow round each headlamp, their light on the
-// road ahead, and two red tail lamps. -z is forward.
-static Mesh vehicle_glow(int kind) {
+// road ahead, and two red tail lamps. -z is forward. part: 0 all of it; 1 all but the tail lamps (a tractor, whose
+// trailer carries them); 2 the tail lamps alone, about the trailer's kingpin.
+static Mesh vehicle_glow(int kind, int part = 0) {
     MeshBuilder mb;
     double hl = V_HALF[kind], y = V_LAMP_Y[kind], hw = V_LAMP_X[kind];
     auto halo = [&](V3 c, double r, Col col, double strength, double facing) {
@@ -447,11 +466,11 @@ static Mesh vehicle_glow(int kind) {
         for (int k = 0; k < 12; k++) mb.tri(v, v + 1 + (u32)k, v + 2 + (u32)k, true);
     };
     for (int sx = -1; sx <= 1; sx += 2) {
-        halo(V3{sx * hw, y, -hl - 0.02}, 0.42, rgb(1.0, 0.93, 0.70), 0.85, -1); halo(V3{sx * hw, y, -hl - 0.03}, 0.12, rgb(1.0, 0.97, 0.85), 1.0, -1);
-        halo(V3{sx * (hw + 0.08), y - 0.03, hl + 0.04}, 0.16, rgb(1.0, 0.10, 0.06), 0.9, 1);
+        if (part != 2) { halo(V3{sx * hw, y, -hl - 0.02}, 0.42, rgb(1.0, 0.93, 0.70), 0.85, -1); halo(V3{sx * hw, y, -hl - 0.03}, 0.12, rgb(1.0, 0.97, 0.85), 1.0, -1); }
+        if (part != 1) halo(V3{sx * (hw + 0.08), y - 0.03, hl + 0.04 + (part == 2 ? SEMI_PIN : 0)}, 0.16, rgb(1.0, 0.10, 0.06), 0.9, 1);
     }
     const int N = 8;                                                              // the beams on the road
-    for (int k = 0; k < N; k++) {
+    for (int k = 0; k < N && part != 2; k++) {
         double u0 = (double)k / N, u1 = (double)(k + 1) / N, z0 = -hl - 0.2 - 30 * u0, z1 = -hl - 0.2 - 30 * u1, w0 = 0.9 + 3.2 * u0, w1 = 0.9 + 3.2 * u1;
         Col c0 = rgb(1.0, 0.92, 0.70, 0.26 * (1 - u0) * (1 - u0)), c1 = rgb(1.0, 0.92, 0.70, 0.26 * (1 - u1) * (1 - u1));
         V3 n = {0, 1, 0};
@@ -669,7 +688,8 @@ Traffic* traffic_create(const World& w) {
     }
     t->order = (int*)el_alloc(sizeof(int) * (usize)(t->ncars + 1));
     for (int i = 0; i < t->ncars; i++) t->order[i] = i;
-    for (int k = 0; k < V_KINDS; k++) { t->mesh[k] = vehicle_mesh(k); t->glow[k] = vehicle_glow(k); t->beacon[k] = k == V_POLICE || k == V_FIRE ? beacon_glow() : Mesh{}; }
+    for (int k = 0; k < V_KINDS; k++) { t->mesh[k] = vehicle_mesh(k); t->glow[k] = vehicle_glow(k, k == V_SEMI ? 1 : 0); t->beacon[k] = k == V_POLICE || k == V_FIRE ? beacon_glow() : Mesh{}; }
+    t->trailer = trailer_mesh(); t->trailerGlow = vehicle_glow(V_SEMI, 2);
     for (int l = 0; l < BL_N; l++) t->bus[l] = bus_mesh(l);
     t->lastClock = -1;
     return t;
@@ -883,9 +903,10 @@ static V3 path_point(const Traffic& t, const SceneData& sc, const TPath& p, doub
     }
     return V3{q[0] + (q[3] - q[0]) * u, t.h[p.first + lo] + (t.h[p.first + hi] - t.h[p.first + lo]) * u + 0.15, q[1] + (q[4] - q[1]) * u};
 }
-V3 traffic_car(const Traffic& t, const SceneData& sc, int i, V3& fwd) {
-    const Car& c = t.cars[i]; const TPath& p = t.paths[c.path];
-    V3 pos = path_point(t, sc, p, c.d, c.dir, fwd), right = cross(fwd, V3{0, 1, 0});
+// where a vehicle is when it is d along its street (car_place), and where it is now (traffic_car)
+static V3 car_place(const Traffic& t, const SceneData& sc, const Car& c, double d, V3& fwd) {
+    const TPath& p = t.paths[c.path];
+    V3 pos = path_point(t, sc, p, d, c.dir, fwd), right = cross(fwd, V3{0, 1, 0});
     const double keep = c.kind == V_BUS || c.kind == V_SEMI ? 2.0 : 1.7, hw = c.kind == V_BUS || c.kind == V_SEMI ? 1.25 : 0.95;
     V3 own = pos + right * keep;                                                   // keep to the right
     if (!p.street) return own;
@@ -896,18 +917,67 @@ V3 traffic_car(const Traffic& t, const SceneData& sc, int i, V3& fwd) {
     // Within 60 m of where that street begins or ends straight ahead of it or behind: eased across between its place on
     // an ordinary street and its lane (it jumped there, by as much as the width of both tracks).
     for (int sg = -1; sg <= 1; sg += 2) {
-        const double L = 60; V3 f2, P2 = path_point(t, sc, p, c.d + c.dir * sg * L, c.dir, f2), qa = P2; double w2 = 0;
+        const double L = 60; V3 f2, P2 = path_point(t, sc, p, d + c.dir * sg * L, c.dir, f2), qa = P2; double w2 = 0;
         if (!world_street_lane(line_route(), qa, f2, hw, &w2) || w2 < 0.6) continue;
         double lo = 0, hi = L;
         for (int it = 0; it < 6; it++) {
-            double m = (lo + hi) / 2; V3 fm, qm = path_point(t, sc, p, c.d + c.dir * sg * m, c.dir, fm); double wm = 0;
+            double m = (lo + hi) / 2; V3 fm, qm = path_point(t, sc, p, d + c.dir * sg * m, c.dir, fm); double wm = 0;
             (void)wm; if (world_street_on(line_route(), qm.x, qm.z)) hi = m; else lo = m;
         }
-        V3 fe, Pe = path_point(t, sc, p, c.d + c.dir * sg * hi, c.dir, fe), qe = Pe; double we = 0;
+        V3 fe, Pe = path_point(t, sc, p, d + c.dir * sg * hi, c.dir, fe), qe = Pe; double we = 0;
         if (!world_street_lane(line_route(), qe, fe, hw, &we) || dot(fe, fwd) < 0.9) continue;
         double offE = dot(qe - Pe, cross(fe, V3{0, 1, 0})), k = 1 - hi / L;
         k = k * k * (3 - 2 * k);
         return pos + right * (keep + (offE - keep) * k);
     }
     return own;
+}
+V3 traffic_car(const Traffic& t, const SceneData& sc, int i, V3& fwd) { return car_place(t, sc, t.cars[i], t.cars[i].d, fwd); }
+// A tractor and semi-trailer's trailer: where it is drawn (false: vehicle i has none), given the vehicle's place and
+// heading as traffic_car gives them. Its kingpin rides on the tractor, and its axles keep to the line the vehicle itself
+// took: it points to the kingpin from a place on that line behind it, SEMI_L from the kingpin as nearly as one step finds
+// it. (First where the vehicle's middle stood when it was as far back along its street as the axles are behind the
+// middle; the line bends between, so that place is nearer the kingpin than the trailer is long: then the place that much
+// further back, 3.5 m at most. The place exactly SEMI_L away was tried: at a sharp corner it comes round the corner in a
+// rush, and the trailer whipped straight. One step turns the trailer about as fast as the tractor itself turns, and
+// leaves its axles within 0.2 m of the line on the streets' bends and 1.3 m at the sharpest corner there is, in Milwaukee.)
+// So the trailer is drawn in by the tractor round a bend, its body cutting the inside of the corner a little, and stands
+// straight behind the tractor on a straight street, exactly where it stood as part of the one mesh. A real trailer's
+// wheels run well inside the tractor's on a sharp corner, and its driver takes the corner wide to allow for it; these
+// vehicles keep to their lane, so the trailer's wheels are kept to it too. (A trailer's own motion, dragged after its
+// kingpin with its wheels never sliding sideways, was tried first: at that corner its wheels ran 4.4 m inside the lane,
+// across the kerb lane where cars stand.) Nothing is carried from step to step: it is the same whatever the frame's
+// time, it holds while the vehicle stands, and a vehicle that comes on to its street has its trailer straight behind
+// it. Where a street's line turns at a jump (a corner too sharp for path_point to ease) the trailer is held to 75
+// degrees from the tractor. It is tilted to the street as the tractor is (the same slope, taken the trailer's way: less
+// as it stands across it), or level, for its lamps' glow, which is drawn level on every vehicle.
+bool traffic_trailer(const Traffic& t, int i, V3 pos, V3 fwd, bool tilted, Placement& P) {
+    const Car& c = t.cars[i];
+    if (c.kind != V_SEMI) return false;
+    V3 way = fwd;
+    if (!TRAFFIC_RIGID) {
+        const V3 pin = pos + fwd * SEMI_PIN; const double back = SEMI_L - SEMI_PIN;
+        V3 fa, b = pin - car_place(t, *t.sc, c, c.d - c.dir * back, fa); b.y = 0;
+        b = pin - car_place(t, *t.sc, c, c.d - c.dir * m_clamp(back + SEMI_L - length(b), back - 1.0, back + 3.5), fa); b.y = 0;
+        const double l = length(b);
+        if (l > 1) {
+            b = b * (1 / l);
+            const double cs = dot(fwd, b), sn = fwd.x * b.z - fwd.z * b.x;
+            way = cs >= SEMI_COS_MAX ? b : fwd * SEMI_COS_MAX + V3{-fwd.z, 0, fwd.x} * (sn < 0 ? -SEMI_SIN_MAX : SEMI_SIN_MAX);
+        }
+    }
+    const double g = tilted ? traffic_car_slope(t, i) : 0;
+    const V3 right = cross(way, V3{0, 1, 0}), tilt = normalize(way + V3{0, g * dot(way, fwd), 0});
+    P = Placement{pos + normalize(fwd + V3{0, g, 0}) * SEMI_PIN, right, cross(right, tilt), tilt * -1.0};
+    return true;
+}
+const Mesh& traffic_trailer_mesh(const Traffic& t, bool glow) { return glow ? t.trailerGlow : t.trailer; }
+// For the tools: a tractor and semi-trailer put on a street by itself, d along it and going `dir`, in place of the
+// street's own traffic (which is taken off it). Returns the vehicle's number.
+int traffic_tool_semi(Traffic& t, int path, int dir, double d) {
+    const TPath& p = t.paths[path];
+    for (int side = 0; side < 2; side++) for (int m = 0; m < p.ncar[side]; m++) { Car& c = t.cars[p.car0[side] + m]; c.on = false; c.u = 2; }
+    Car& c = t.cars[p.car0[dir > 0 ? 1 : 0]];
+    c.kind = V_SEMI; c.beacon = false; c.u = 0; c.on = true; c.d = d; c.vmax = 10; c.v = c.vmax; c.held = -1; c.wait = 0; c.shove = false;
+    return (int)(&c - t.cars);
 }

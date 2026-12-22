@@ -2078,9 +2078,12 @@ _stage('parking lots')
 # substation's bus work (towers a few metres apart). A substation a line drawn here ends at or passes through is
 # drawn too (`yards`, below). The pole frames, portals and transformers of a yard's taps, which the map draws as lines
 # as well, are sorted out at the end (tools/power_yards.py), when the towers here have served every other purpose.
+# Not every node of a way taken is a tower of 1950: a junction's own supports, a second support a few metres from a
+# tower and one set since in the middle of a span are left out by the rules further down ("a junction's own supports
+# are not the line's towers").
 import collections
 HT_REACH = 6000.0
-towers = []          # [x, z, next, sec, flags]: flags 1 the tower carries a catenary bridge, 2 its place is ASSUMED (no record)
+towers = []          # [x, z, next, sec, flags]: flags 1 the tower carries a catenary bridge, 2 its place is ASSUMED (no record), 4 a yard's take-off gantry
 _HT_FILES = [os.path.join(ROOT, 'build/power/' + f_) for f_ in ('lines_corridor.json', 'lines.json', 'lines_north.json', 'lines_wis.json')]
 _htw = {}; HT_SUBS = []; _sub_seen = set()
 for pf in _HT_FILES:
@@ -2139,8 +2142,170 @@ while _hq:
     if cand_:
         cand_.sort(); j_ = cand_[0][2]; HT.add(j_); _hq += [(j_, 0), (j_, -1)]; continue
     HT_ENDS.append((i_, 'loose', q_))
-# the towers: one at each node of the lines taken, within reach and off the track; each node shared by two ways is one
-# tower. A tower leads on to one next only (its wires): at a junction the other ways are linked into it instead.
+# ---- a junction's own supports are not the line's towers; a tower a span; no tower doubled ----
+# Asked: "north of northbrook there is a strange cluster of high tension towers that shouldnt be there". Where today's
+# lines are tapped, tied together or led past a later substation the map draws each circuit's own way round the corner:
+# short ways of a few nodes, on poles set a few metres from the line's towers and in the middle of its spans, across
+# the track to a pole on the other side, two such ways side by side between the same two towers. Every node of them
+# stood here as a tower, and where two ways came to a tower that led on already a second tower was set on the first to
+# carry their wires. The rule now (docs/DATA.md, "Stray high-tension towers north of Northbrook"):
+#   1. A way under HT_LONG that touches no drawn substation is a junction's work, not a line (one that does is the
+#      yard's work, which tools/power_yards.py sorts out as before). Its own supports are not towers. A support standing
+#      nearer a tower of a line than two towers can stand side by side (HT_SIDE) is that tower's auxiliary and counts
+#      as the tower.
+#   2. The line is carried through the junction: between two line towers that the junction's ways join, on the
+#      shortest way, a tower stands at each even division at about the standard span (HT_SPAN), on the junction's
+#      support nearest it, and the other supports go. Supports that lead to no second line tower (a tap to a line not
+#      drawn here) go with their wires.
+#   3. On a line's own way two towers stand no nearer each other than HT_MIN_SPAN (the strip's rule, below): of two
+#      that do, the one whose going leaves the more even spans is left out and the wires carried over (today's pairs of
+#      poles where one tower stood, a node drawn twice). And a tower standing in the middle of one standard span (its
+#      two spans together no more than HT_ONE_SPAN) has been set in the span since: it is left out too.
+#   4. No tower is doubled. A tower leads on to one next only (its wires): where a span joins two towers that both
+#      lead on already, the shorter of the two chains is turned round to end here. A span that would close a ring of
+#      towers is not made.
+#   5. (when the strip's towers are set, below) A line's tower stands no nearer the strip's tower line than HT_SIDE: one
+#      that does is set out square from the track to that distance. And where the map leaves a gap of two spans or
+#      more between two towers of a line beside the track, with no tower of its own left out between them, ASSUMED
+#      towers (flag 2) stand at the even divisions, as on the strip.
+# The drawn substations are left as they were: no way of theirs is touched, and no tower within HT_YARD_KEEP of a fence.
+import heapq
+HT_LONG = 600.0             # a way this long is a line (tools/power_yards.py's LONG_M: the shortest line way at a drawn yard is 1.2 km)
+HT_YARD = 60.0              # (its ZONE_M) a short way with a node this near a drawn yard's fence is the yard's own work
+HT_YARD_KEEP = 150.0        # (its END_REACH) the towers this near a drawn yard are left to it
+HT_SPAN = 152.4             # the lines' span, 500 ft (the strip's TOWER_SPACING)
+HT_MIN_SPAN = 60.0          # two towers of one line stand no nearer each other
+HT_ONE_SPAN = 1.1 * HT_SPAN # two spans that together make no more are one span with a tower set in it since
+HT_GAP = 1.5 * HT_SPAN      # a span of more beside the track is a gap in the map (750 ft; the conductors of a span of 500 ft sag 10 ft 10 in)
+# How near two towers can stand side by side: the middle arm of either form reaches 14 ft 11 in from the tower's middle
+# (the company's cross-section, src/world.cpp's TOWER_ARM), and the towers keep 15 ft between a conductor and the next
+# above it; two towers whose facing arms keep that much apart stand 2 x 14 ft 11 in + 15 ft = 44 ft 10 in, 13.7 m,
+# middle to middle (ESTIMATED: the least; the drawing itself sets its two tower lines 60 ft 6 in, 18.4 m, apart).
+HT_SIDE = 13.7
+_hok = {}                   # which nodes of each way can stand: within reach and off the track
+for i_ in HT:
+    p_ = _htw[i_][1]; s_, d_ = locate(p_)
+    ok_ = (d_ < HT_REACH) & ~on_railway(p_, 6.5)
+    if _own_near is not None: ok_ &= _own_near.dist(p_) > 6.5          # (nor on a passing track of ours: a tower of today's map on its place has come since the track went)
+    _hok[i_] = ok_
+# the substations that are drawn (`yards`, below): those a line ends at, and those a node of the lines stands in
+_yused = set(j_ for i_, w_, q_ in HT_ENDS if w_ == 'substation' for j_ in [_sub_at(q_, 120.0)] if j_ is not None)
+for i_ in sorted(HT):
+    for q_ in _htw[i_][1][_hok[i_]]:
+        j_ = _sub_at(q_, 5.0)
+        if j_ is not None: _yused.add(j_)
+_hzone = []
+for j_ in sorted(_yused):
+    q_ = HT_SUBS[j_][1]
+    if locate(q_.mean(0))[1][0] > HT_REACH: continue
+    e_, n_, a0_, a1_, b0_, b1_ = obb(q_)
+    if (a1_ - a0_) / 2 < 8 or (b1_ - b0_) / 2 < 6: continue
+    _hzone.append(q_[:-1] if np.allclose(q_[0], q_[-1]) else q_)
+def _zone_dist(q):
+    """how far q stands from the nearest drawn substation's fence (0 inside it)"""
+    best = 1e9
+    for o_ in _hzone:
+        lo_, hi_ = o_.min(0) - 200, o_.max(0) + 200
+        if not (lo_[0] <= q[0] <= hi_[0] and lo_[1] <= q[1] <= hi_[1]): continue
+        if inside(o_, np.array([q]))[0]: return 0.0
+        for a_, b_ in zip(o_, np.roll(o_, -1, axis=0)):
+            e_ = b_ - a_; l_ = float(e_ @ e_) or 1.0; u_ = min(max(float((q - a_) @ e_) / l_, 0.0), 1.0)
+            best = min(best, float(np.linalg.norm(q - (a_ + e_ * u_))))
+    return best
+_hlen = {i_: float(np.linalg.norm(np.diff(_htw[i_][1], axis=0), axis=1).sum()) for i_ in HT}
+_hyardw = set(i_ for i_ in HT if _hlen[i_] < HT_LONG and any(_zone_dist(q_) <= HT_YARD for q_ in _htw[i_][1]))
+_hjw = set(i_ for i_ in HT if _hlen[i_] < HT_LONG and i_ not in _hyardw)          # the junctions' ways
+_hfix = {}                  # the nodes that stand whatever a junction does: those of the lines and of the yards' work
+for i_ in sorted(HT - _hjw):
+    for q_ in _htw[i_][1][_hok[i_]]: _hfix.setdefault(_hk(q_), q_)
+_hfix_k = sorted(_hfix); _hfix_t = cKDTree(np.array([_hfix[k_] for k_ in _hfix_k])) if _hfix else None
+# 1, 2. the junctions: their ways as a net of supports between line towers
+_jadj = collections.defaultdict(dict); _jpos = {}; _jcan = set(); _jheld = set()
+for i_ in sorted(_hjw):
+    p_ = _htw[i_][1]; ks_ = []
+    for k_, q_ in enumerate(p_):
+        key_ = _hk(q_)
+        if key_ not in _hfix and _hfix_t is not None:
+            d_, n_ = _hfix_t.query(q_)
+            if d_ < HT_SIDE: key_ = _hfix_k[n_]                            # a pole beside a tower of the line: the tower
+        if key_ in _hfix: _jpos[key_] = _hfix[key_]; _jheld.add(key_)
+        else:
+            _jpos.setdefault(key_, q_)
+            if _hok[i_][k_]: _jcan.add(key_)
+        ks_.append(key_)
+    for a_, b_ in zip(ks_[:-1], ks_[1:]):
+        if a_ == b_: continue
+        d_ = float(np.linalg.norm(_jpos[a_] - _jpos[b_])); d_ = min(d_, _jadj[a_].get(b_, 1e18)); _jadj[a_][b_] = d_; _jadj[b_][a_] = d_
+def _jpaths(a):
+    """from line tower a through a junction's supports: the shortest way to each other line tower reached without passing a third"""
+    dist_ = {a: 0.0}; prev_ = {}; pq_ = [(0.0, a)]; out_ = {}
+    while pq_:
+        d_, u_ = heapq.heappop(pq_)
+        if d_ > dist_.get(u_, 1e18): continue
+        if u_ != a and u_ in _hfix: out_[u_] = d_; continue
+        for v_, w_ in sorted(_jadj[u_].items()):
+            if d_ + w_ < dist_.get(v_, 1e18): dist_[v_] = d_ + w_; prev_[v_] = u_; heapq.heappush(pq_, (d_ + w_, v_))
+    res_ = {}
+    for b_, d_ in out_.items():
+        ch_ = [b_]
+        while ch_[-1] != a: ch_.append(prev_[ch_[-1]])
+        res_[b_] = (d_, ch_[::-1])
+    return res_
+_jedges = sorted(((d_, a_, b_, ch_) for a_ in sorted(k_ for k_ in _jadj if k_ in _hfix) for b_, (d_, ch_) in _jpaths(a_).items() if a_ < b_), key=lambda e_: e_[:3])
+_jroot = {}
+def _jfind(k):
+    while _jroot.setdefault(k, k) != k: _jroot[k] = _jroot[_jroot[k]]; k = _jroot[k]
+    return k
+_jspans = []                # each junction's through line: the nodes that stand, one after another
+for d_, a_, b_, ch_ in _jedges:
+    if _jfind(a_) == _jfind(b_): continue                                   # (those two are joined through the junction already)
+    _jroot[_jfind(a_)] = _jfind(b_)
+    cum_ = [0.0]
+    for u_, v_ in zip(ch_[:-1], ch_[1:]): cum_.append(cum_[-1] + _jadj[u_][v_])
+    n_ = max(1, int(round(cum_[-1] / HT_SPAN))); keep_ = [ch_[0]]; lo_ = 1
+    for j_ in range(1, n_):
+        cand_ = [(abs(cum_[m_] - cum_[-1] * j_ / n_), m_) for m_ in range(lo_, len(ch_) - 1) if ch_[m_] in _jcan]
+        if not cand_: break
+        dv_, m_ = min(cand_)
+        if dv_ > HT_SPAN / 2: continue                                      # (no support near that division: a longer span)
+        keep_.append(ch_[m_]); lo_ = m_ + 1
+    _jspans.append(keep_ + [ch_[-1]])
+# 3. the nodes of a line's own way that stand
+_hheld_n = collections.Counter(_hk(q_) for i_ in HT if i_ not in _hjw for q_ in _htw[i_][1])
+def _held(i, k):
+    """must this node of way i stand: another way's node as well, a junction's line tower, or one left to a drawn yard"""
+    q_ = _htw[i][1][k]; key_ = _hk(q_)
+    return _hheld_n[key_] > 1 or key_ in _jheld or _zone_dist(q_) <= HT_YARD_KEEP
+_hthin = 0; _hmid = 0
+def _standing(i):
+    global _hthin, _hmid
+    p_ = _htw[i][1]; idx_ = [k_ for k_ in range(len(p_)) if _hok[i][k_]]
+    if i in _hyardw: return idx_
+    dd_ = lambda a, b: float(np.linalg.norm(p_[a] - p_[b]))
+    while True:
+        best_ = None
+        for n_, (a_, b_) in enumerate(zip(idx_[:-1], idx_[1:])):
+            d_ = dd_(a_, b_)
+            if d_ >= HT_MIN_SPAN or (best_ is not None and d_ >= best_[0]): continue
+            same_ = _hk(p_[a_]) == _hk(p_[b_])                               # (a node drawn twice)
+            ha_, hb_ = _held(i, a_) and not same_, _held(i, b_) and not same_
+            if ha_ and hb_: continue
+            best_ = (d_, n_, ha_, hb_)
+        if best_ is None: break
+        d_, n_, ha_, hb_ = best_; a_, b_ = idx_[n_], idx_[n_ + 1]
+        pa_ = idx_[n_ - 1] if n_ > 0 else None; nb_ = idx_[n_ + 2] if n_ + 2 < len(idx_) else None
+        ca_ = (abs(dd_(pa_, b_) - HT_SPAN) if pa_ is not None else 0.0) + (abs(dd_(b_, nb_) - HT_SPAN) if nb_ is not None else 0.0)      # without a
+        cb_ = (abs(dd_(pa_, a_) - HT_SPAN) if pa_ is not None else 0.0) + (abs(dd_(a_, nb_) - HT_SPAN) if nb_ is not None else 0.0)      # without b
+        idx_.pop(n_ if (hb_ or (not ha_ and ca_ < cb_)) else n_ + 1); _hthin += 1
+    while True:                                                             # a tower set in the middle of one span
+        best_ = None
+        for n_ in range(1, len(idx_) - 1):
+            d_ = dd_(idx_[n_ - 1], idx_[n_]) + dd_(idx_[n_], idx_[n_ + 1])
+            if d_ > HT_ONE_SPAN or (best_ is not None and d_ >= best_[0]) or _held(i, idx_[n_]): continue
+            best_ = (d_, n_)
+        if best_ is None: return idx_
+        idx_.pop(best_[1]); _hmid += 1
+# the towers: one at each node that stands; each node shared by two ways is one tower
 _twi = {}
 def _tower_at(q):
     k_ = _hk(q)
@@ -2154,26 +2319,44 @@ def _leads_to(a, b):
         if k_ == b: return True
         seen_.add(k_); k_ = towers[k_][2]
     return k_ >= 0
-_hlinks = 0; _hdup = 0
+def _led(a):
+    """the towers a leads on to, to the last"""
+    ch_ = [a]
+    while towers[ch_[-1]][2] >= 0 and len(ch_) <= len(towers): ch_.append(towers[ch_[-1]][2])
+    return ch_
+_hlinks = 0; _hturn = 0; _hring = 0; _hgaps = []
+def _join(a, b):
+    """the span between towers a and b (4, above)"""
+    global _hlinks, _hturn, _hring
+    if a == b or towers[a][2] == b or towers[b][2] == a: return                 # (two ways with the same span)
+    if towers[a][2] < 0 and not _leads_to(b, a): towers[a][2] = b
+    elif towers[b][2] < 0 and not _leads_to(a, b): towers[b][2] = a
+    else:
+        ca_, cb_ = _led(a), _led(b)
+        if ca_[-1] == cb_[-1] or towers[ca_[-1]][2] >= 0 or towers[cb_[-1]][2] >= 0: _hring += 1; return      # (joined already another way round)
+        if len(cb_) < len(ca_): a, b, ca_ = b, a, cb_
+        for u_, v_ in zip(ca_[:-1], ca_[1:]): towers[v_][2] = u_
+        towers[a][2] = b; _hturn += 1
+    _hlinks += 1
 for i_ in sorted(HT):
-    p_ = _htw[i_][1]; s_, d_ = locate(p_)
-    ok_ = (d_ < HT_REACH) & ~on_railway(p_, 6.5)
-    if _own_near is not None: ok_ &= _own_near.dist(p_) > 6.5          # (nor on a passing track of ours: a tower of today's map on its place has come since the track went)
-    prev_ = -1; prev_q = None
-    for k_ in range(len(p_)):
-        if not ok_[k_]: continue
+    if i_ in _hjw: continue
+    p_ = _htw[i_][1]; prev_ = -1; prev_q = None; prev_k = -1
+    for k_ in _standing(i_):
         t_ = _tower_at(p_[k_])
-        if prev_ >= 0 and np.linalg.norm(p_[k_] - prev_q) < 700:                  # (a gap of more is the line running out of reach and back)
-            if towers[prev_][2] == t_ or towers[t_][2] == prev_: pass                  # (two ways with the same span)
-            elif towers[prev_][2] < 0 and not _leads_to(t_, prev_): towers[prev_][2] = t_
-            elif towers[t_][2] < 0 and not _leads_to(prev_, t_): towers[t_][2] = prev_
-            else: towers.append(list(towers[prev_])); towers[-1][2] = t_; _hdup += 1     # both already lead on: a second tower at the place
-            _hlinks += 1
-        prev_ = t_; prev_q = p_[k_]
+        if prev_ >= 0 and np.linalg.norm(p_[k_] - prev_q) < 700:                   # (a gap of more is the line running out of reach and back)
+            _join(prev_, t_)
+            if k_ == prev_k + 1 and np.linalg.norm(p_[k_] - prev_q) > HT_GAP: _hgaps.append((prev_, t_))       # (the map's own gap: no node of the way between)
+        prev_ = t_; prev_q = p_[k_]; prev_k = k_
+_jn_stand = 0
+for keep_ in _jspans:
+    ts_ = [_tower_at(_jpos[k_]) for k_ in keep_]; _jn_stand += len(keep_) - 2
+    for a_, b_ in zip(ts_[:-1], ts_[1:]): _join(a_, b_)
 _hn_ht = len(towers)
-print('high-tension lines: %d ways beside the track, %d followed on from their ends; %d towers, %d spans (%d doubled at a junction); ends: %d at a substation, %d loose %s'
-      % (_n_beside, len(HT) - _n_beside, _hn_ht, _hlinks, _hdup, sum(1 for e_ in HT_ENDS if e_[1] == 'substation'), sum(1 for e_ in HT_ENDS if e_[1] == 'loose'),
+print('high-tension lines: %d ways beside the track, %d followed on from their ends; %d towers, %d spans; ends: %d at a substation, %d loose %s'
+      % (_n_beside, len(HT) - _n_beside, _hn_ht, _hlinks, sum(1 for e_ in HT_ENDS if e_[1] == 'substation'), sum(1 for e_ in HT_ENDS if e_[1] == 'loose'),
          [(round(float(locate(q_)[0][0]) / 1609.344, 1), round(float(locate(q_)[1][0]))) for i_, w_, q_ in HT_ENDS if w_ == 'loose']))
+print('  junctions: %d short ways clear of the drawn yards, carried through on %d spans; of their %d supports %d stand; towers of a line left out: %d nearer than %d m to the next, %d set in the middle of one span; %d chains of towers turned round, %d rings not closed'
+      % (len(_hjw), sum(len(k_) - 1 for k_ in _jspans), len(_jcan), _jn_stand, _hthin, HT_MIN_SPAN, _hmid, _hturn, _hring))
 
 # ---- the power company's line on the Skokie Valley strip, and the catenary bridges it carried ----
 # The Skokie Valley Route was laid out on one right of way with the Public Service Company of Northern Illinois (the
@@ -2310,6 +2493,27 @@ if _drop:
     for t_ in _kept: t_[2] = _map.get(t_[2], -1) if t_[2] >= 0 else -1
     towers = _kept
 print('short runs of ASSUMED towers left out: %d towers' % len(_drop))
+# ---- the lines beside the strip keep clear of it; the map's gaps beside the track filled (5, above) ----
+_strip_xz = np.array([t_[:2] for t_ in towers if t_[4] & 1]); _strip_t = cKDTree(_strip_xz) if len(_strip_xz) else None
+_hset = 0; _hfill = 0; _hnofill = 0
+for k_ in range(_hn_ht):
+    t_ = towers[k_]; q_ = np.array(t_[:2])
+    if _strip_t is None or _strip_t.query(q_)[0] > 200.0 or _zone_dist(q_) <= HT_YARD_KEEP: continue
+    s_, la_ = _s_lat(q_)
+    if not (TOWER_LAT - HT_SIDE < la_ < TOWER_LAT + HT_SIDE): continue
+    p_, tt_, r_ = _frame(s_); c_ = p_ + r_ * ((TOWER_LAT + HT_SIDE) if la_ >= TOWER_LAT else (TOWER_LAT - HT_SIDE))
+    t_[0], t_[1] = float(c_[0]), float(c_[1]); _hset += 1
+for a_, b_ in _hgaps:
+    qa_, qb_ = np.array(towers[a_][:2]), np.array(towers[b_][:2]); d_ = float(np.linalg.norm(qb_ - qa_))
+    if d_ <= HT_GAP or max(locate(np.array([qa_, qb_]))[1]) > 70.0 or min(_zone_dist(qa_), _zone_dist(qb_)) <= HT_YARD_KEEP: continue
+    if towers[a_][2] != b_: a_, b_, qa_, qb_ = b_, a_, qb_, qa_
+    if towers[a_][2] != b_: continue
+    n_ = int(round(d_ / HT_SPAN)); last_ = a_
+    for j_ in range(1, n_):
+        c_ = qa_ + (qb_ - qa_) * j_ / n_; s_, la_ = _s_lat(c_); p_, tt_, r_ = _frame(s_)
+        if _blocked(c_, tt_, r_, TOWER_HALF, s_): _hnofill += 1; continue
+        towers.append([float(c_[0]), float(c_[1]), b_, sec_of(s_), 2]); towers[last_][2] = len(towers) - 1; last_ = len(towers) - 1; _hfill += 1
+print('the lines beside the strip: %d towers set out to %.1f m from its tower line; the map\'s gaps beside the track: %d ASSUMED towers (%d places not clear)' % (_hset, HT_SIDE, _hfill, _hnofill))
 # a line that goes on onto the catenary strip's towers (today it shares them) is carried to the nearest of them
 _nstrip = 0
 for i_, w_, q_ in HT_ENDS:
@@ -2325,10 +2529,8 @@ print('lines carried on to the strip\'s towers: %d' % _nstrip)
 # outline: lattice frames the lines come down to, transformers, switchgear, a small brick control house (world.cpp).
 # That each stood in 1950 as the lines did is ASSUMED, and so is its equipment.
 yards = []           # (sec, x, z, ux, uz, half length, half width, flags, outline)
-_yused = set(j_ for i_, w_, q_ in HT_ENDS if w_ == 'substation' for j_ in [_sub_at(q_, 120.0)] if j_ is not None)
-for t_ in towers[:_hn_ht]:
-    j_ = _sub_at(np.array([t_[0], t_[1]]), 5.0)
-    if j_ is not None: _yused.add(j_)
+# (`_yused`, the substations a line ends at or a node of the lines stands in, is made with the towers above: a junction's
+# support that no longer stands as a tower still marks its yard)
 for j_ in sorted(_yused):
     nm_, q_ = HT_SUBS[j_]
     c_ = q_.mean(0); s_, d_ = locate(c_)
