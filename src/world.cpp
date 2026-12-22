@@ -3781,6 +3781,102 @@ static V3 track_square(const RouteData& rd, double x, double z, V3 ref) {       
     Frame f = route_frame(rd, ts); V3 t = normalize(V3{f.t.x, 0, f.t.z});
     return dot(t, ref) < 0 ? t * -1.0 : t;
 }
+// ---- take-off gantries (flag 4) ----
+// Where a line ends at one of the power company's substations its conductors come down from the last tower to a gantry
+// inside the fence: lattice columns with a lattice girder across them, the pattern of the outdoor stations of the
+// 1920s to the 1950s, and the "towers" today's map marks in and round a yard (tools/power_yards.py; docs/DATA.md).
+// Two bays, one for each circuit of the tower line: three columns 11 m apart, the girder's top 13.7 m up, the three
+// conductors of a circuit made off on strain insulators 3.35 m apart and jumpered down to disconnecting switches on a
+// lower beam; a peak over each column for the ground wire. Every size is ESTIMATED from the practice of the time (132 kV:
+// bays of 30 to 36 ft, phases 10 to 12 ft apart, the girder 40 to 50 ft up). The open lattice goes to nb (drawn near),
+// plain members to fb (drawn far), the rest to mb.
+static const double GANTRY_H = 13.7, GANTRY_D = 0.9, GANTRY_BAY = 11.0, GANTRY_PH = 3.35, GANTRY_COL = 0.42, GANTRY_GW = 0.34, GANTRY_SW = 7.6, GANTRY_STR = 1.7;
+static bool tower_gantry(const SceneTower& tw) { return (tw.flags & 4) != 0; }
+// the line's direction at a support: on to its next, or on from the one before. A tower whose line ends on a gantry
+// turns to it there: its arms halve the angle, as an angle tower's do, so that no conductor runs through its own body.
+static V3 support_dir(const SceneData& sc, const RouteData& rd, int i) {
+    const SceneTower& tw = sc.towers[i];
+    auto to = [&](int a, int b) { return V3{sc.towers[b].x - sc.towers[a].x, 0, sc.towers[b].z - sc.towers[a].z}; };
+    V3 t = {0, 0, 1}; int gan = -1, other = -1, nother = 0;
+    if (tw.next >= 0) { t = to(i, tw.next); if (tower_gantry(sc.towers[tw.next])) gan = tw.next; else { other = tw.next; nother++; } }
+    for (int k = 0; k < sc.ntowers; k++) if (sc.towers[k].next == i) {
+        if (tw.next < 0) t = to(k, i);
+        if (tower_gantry(sc.towers[k])) gan = k; else { other = k; nother++; }
+    }
+    if (!tower_gantry(tw) && gan >= 0 && nother == 1) {
+        V3 s = normalize(to(other, i)) + normalize(to(i, gan));
+        if (length(s) > 0.3) t = s;
+    }
+    t = normalize(t);
+    if (tw.flags & 1) t = track_square(rd, tw.x, tw.z, t);
+    return t;
+}
+// where the conductor of an arm (0 the top one) on side sd is made off: on a tower at the foot of the arm's insulator
+// string; on a gantry (toward: the way the span runs from it) at the end of a strain string out from its girder
+static V3 support_wire(V3 b, V3 r, bool gantry, int arm, int sd, V3 toward) {
+    if (gantry) return b + V3{0, GANTRY_H - 0.5 * GANTRY_D - 0.15, 0} + r * (sd * (0.5 * GANTRY_BAY + (arm - 1) * GANTRY_PH)) + toward * (GANTRY_GW + GANTRY_STR);
+    return b + V3{0, TOWER_H - 1.0 - arm * 4.2 - 1.2, 0} + r * (sd * (4.6 + (arm == 1 ? 1.0 : 0)));
+}
+// a gantry standing at b (anchor-relative, on the ground at its middle), its girder along r; spans leave it toward
+// tow[0..ntow-1]; plain: no open lattice even near (one far out from the track)
+static void yard_gantry(MeshBuilder& mb, MeshBuilder& nb, MeshBuilder& fb, const RouteData& rd, V3 b, V3 t, V3 r, const V3* tow, int ntow, bool plain, V3 anchor) {
+    const V3 up = {0, 1, 0};
+    const Col galv = rgb(0.52, 0.55, 0.57), conc = rgb(0.58, 0.57, 0.53), ins = rgb(0.36, 0.23, 0.17), cond = rgb(0.20, 0.20, 0.21);
+    const double yT = b.y + GANTRY_H, yB = yT - GANTRY_D, e = GANTRY_COL - 0.04;
+    const double gA = -GANTRY_BAY - GANTRY_COL, gB = GANTRY_BAY + GANTRY_COL, gw = GANTRY_GW - 0.04;
+    auto P = [&](double lat, double y) { return V3{b.x + r.x * lat, y, b.z + r.z * lat}; };
+    for (int lod = 0; lod < 2; lod++) {
+        MeshBuilder& m = lod ? fb : nb; const bool open = !lod && !plain;
+        for (int c = -1; c <= 1; c++) {                                             // the columns, each on its own footing, a peak over each
+            const V3 o = b + r * (c * GANTRY_BAY);
+            const double yg = world_ground(rd, o.x + anchor.x, o.z + anchor.z) - anchor.y, y0 = yg + 0.4, h = yT - y0;
+            if (!lod) tbox(mb, o, t, r, 0.62, 0.62, yg - 0.4, y0, conc);
+            if (!open) { tbox(m, o, t, r, GANTRY_COL, GANTRY_COL, y0, yT, galv); post(m, V3{o.x, yT, o.z}, 1.7, 0.07, galv); continue; }
+            const V3 cn[4] = {o - t * e - r * e, o + t * e - r * e, o + t * e + r * e, o - t * e + r * e};
+            for (int q = 0; q < 4; q++) post(m, V3{cn[q].x, y0, cn[q].z}, h, 0.045, galv);
+            const int np = (int)(h / 1.1);
+            for (int q = 0; q < 4; q++) {
+                const V3 a = cn[q], d = cn[(q + 1) & 3], n = normalize(cross(d - a, up));
+                for (int j = 0; j < np; j++) {
+                    const double ya = y0 + h * j / np, yc = y0 + h * (j + 1) / np;
+                    const V3 u0 = j & 1 ? d : a, u1 = j & 1 ? a : d;
+                    flatbar(m, V3{u0.x, ya, u0.z}, V3{u1.x, yc, u1.z}, n, 0.032, galv);
+                    if (j % 4 == 0) flatbar(m, V3{a.x, ya, a.z}, V3{d.x, ya, d.z}, n, 0.045, galv);
+                }
+            }
+            const V3 apex = V3{o.x, yT + 1.7, o.z};
+            for (int q = 0; q < 4; q++) beam(m, V3{cn[q].x, yT, cn[q].z}, apex, 0.035, 0.035, galv);
+        }
+        // the girder: four chords laced on every face
+        if (!open) { tbox(m, b, t, r, GANTRY_GW, GANTRY_BAY + GANTRY_COL, yB, yT, galv); continue; }
+        const int npn = 20;
+        for (int fc = -1; fc <= 1; fc += 2) {
+            const V3 o = t * (fc * gw);
+            beam(m, P(gA, yT - 0.05) + o, P(gB, yT - 0.05) + o, 0.05, 0.045, galv);
+            beam(m, P(gA, yB + 0.05) + o, P(gB, yB + 0.05) + o, 0.05, 0.045, galv);
+            for (int j = 0; j < npn; j++) {
+                const double l0 = gA + (gB - gA) * j / npn, l1 = gA + (gB - gA) * (j + 1) / npn;
+                flatbar(m, P(l0, j & 1 ? yT - 0.05 : yB + 0.05) + o, P(l1, j & 1 ? yB + 0.05 : yT - 0.05) + o, t, 0.04, galv);
+            }
+        }
+        for (int j = 0; j < npn; j++) {
+            const double l0 = gA + (gB - gA) * j / npn, l1 = gA + (gB - gA) * (j + 1) / npn;
+            for (int tb = 0; tb < 2; tb++) flatbar(m, P(l0, tb ? yT - 0.03 : yB + 0.03) + t * (j & 1 ? gw : -gw), P(l1, tb ? yT - 0.03 : yB + 0.03) + t * (j & 1 ? -gw : gw), up, 0.03, galv);
+        }
+    }
+    // the switch beam below, and for each conductor a strain string out from the girder, a jumper down, a post insulator
+    beam(mb, P(gA, b.y + GANTRY_SW), P(gB, b.y + GANTRY_SW), 0.07, 0.06, galv);
+    for (int sd = -1; sd <= 1; sd += 2) for (int arm = 0; arm < 3; arm++) {
+        const double lat = sd * (0.5 * GANTRY_BAY + (arm - 1) * GANTRY_PH);
+        const V3 sw = P(lat, b.y + GANTRY_SW + 0.07), top = sw + V3{0, 1.1, 0};
+        wire(mb, sw, top, 0.09, ins);
+        for (int k = 0; k < ntow; k++) {
+            const V3 a = support_wire(b, r, true, arm, sd, tow[k]);
+            wire(mb, P(lat, yB + 0.5 * GANTRY_D) + tow[k] * GANTRY_GW, a, 0.07, ins);
+            if (k == 0) { const V3 q = (a + top) * 0.5 + tow[k] * 0.35 - V3{0, 0.5, 0}; wire(mb, a, q, 0.02, cond); wire(mb, q, top, 0.02, cond); }
+        }
+    }
+}
 static void build_towers(MeshBuilder& mb, MeshBuilder& nbm, MeshBuilder& fbm, const World& w, int idx, V3 anchor) {
     const SceneData& sc = *w.scene; const RouteData& rd = *w.route;
     Col galv = rgb(0.52, 0.55, 0.57);
@@ -3788,48 +3884,54 @@ static void build_towers(MeshBuilder& mb, MeshBuilder& nbm, MeshBuilder& fbm, co
     for (int i = 0; i < sc.ntowers; i++) {
         const SceneTower& tw = sc.towers[i];
         if (tw.sec != idx) continue;
-        const bool strip = (tw.flags & 1) != 0; const double w0 = strip ? TOWER_W0_STRIP : TOWER_W0;
+        const bool strip = (tw.flags & 1) != 0, gan = tower_gantry(tw); const double w0 = strip ? TOWER_W0_STRIP : TOWER_W0;
         double tws, twl; route_locate(rd, tw.x, tw.z, tws, twl);
         const bool farT = m_abs(twl) > 1500;                                    // (far out from the track: its bracing plain even near)
-        V3 b = V3{tw.x, world_ground(rd, tw.x, tw.z), tw.z}, nb = b; bool hasNext = tw.next >= 0;
-        // the line's direction here: on to the next tower, or on from the one before
-        V3 t = {0, 0, 1};
-        if (hasNext) { nb = V3{sc.towers[tw.next].x, world_ground(rd, sc.towers[tw.next].x, sc.towers[tw.next].z), sc.towers[tw.next].z}; t = nb - b; }
-        else for (int k = 0; k < sc.ntowers; k++) if (sc.towers[k].next == i) t = b - V3{sc.towers[k].x, b.y, sc.towers[k].z};
-        t.y = 0; t = normalize(t);
-        if (strip) t = track_square(rd, tw.x, tw.z, t);
-        V3 r = cross(t, V3{0, 1, 0});
-        V3 nt = t;                                                               // and at the next tower, for where its arms' ends are
-        if (hasNext && sc.towers[tw.next].next >= 0) { const SceneTower& n2 = sc.towers[sc.towers[tw.next].next]; nt = normalize(V3{n2.x - nb.x, 0, n2.z - nb.z}); }
-        if (hasNext && (sc.towers[tw.next].flags & 1)) nt = track_square(rd, sc.towers[tw.next].x, sc.towers[tw.next].z, nt);
-        V3 nr = cross(nt, V3{0, 1, 0});
+        V3 b = V3{tw.x, world_ground(rd, tw.x, tw.z), tw.z}, nb = b; const bool hasNext = tw.next >= 0;
+        // the line's direction here, and at the next support, for where its conductors are made off
+        const V3 t = support_dir(sc, rd, i), r = cross(t, V3{0, 1, 0});
+        V3 nt = t; bool ngan = false;
+        if (hasNext) {
+            const SceneTower& n1 = sc.towers[tw.next];
+            nb = V3{n1.x, world_ground(rd, n1.x, n1.z), n1.z}; nt = support_dir(sc, rd, tw.next); ngan = tower_gantry(n1);
+        }
+        const V3 nr = cross(nt, V3{0, 1, 0});
+        const V3 span = hasNext ? normalize(V3{nb.x - b.x, 0, nb.z - b.z}) : t;   // the way the span to the next runs
         b = b - anchor; nb = nb - anchor;
-        auto corner = [&](int k, double y) { double ww = w0 + (w1 - w0) * y / H; return b + r * ((k & 1 ? 1 : -1) * ww) + t * ((k & 2 ? 1 : -1) * ww) + V3{0, y, 0}; };
-        for (int k = 0; k < 4; k++) {
-            beam(mb, corner(k, -0.5), corner(k, H), 0.14, 0.14, galv);
-            int k2 = k ^ 1, k3 = k ^ 2;
-            for (int lod = 0; lod < 2; lod++) {
-                MeshBuilder& m = lod ? fbm : nbm; const int np = (lod || farT) ? 2 : 5;
-                for (int p = 0; p < np; p++) {                                       // bracing, panel by panel
-                    double y0 = H * p / np, y1 = H * (p + 1) / np;
-                    if (k < k2) { beam(m, corner(k, y0), corner(k2, y1), 0.06, 0.06, galv); beam(m, corner(k2, y0), corner(k, y1), 0.06, 0.06, galv); beam(m, corner(k, y1), corner(k2, y1), 0.06, 0.06, galv); }
-                    if (k < k3) { beam(m, corner(k, y0), corner(k3, y1), 0.06, 0.06, galv); beam(m, corner(k3, y0), corner(k, y1), 0.06, 0.06, galv); beam(m, corner(k, y1), corner(k3, y1), 0.06, 0.06, galv); }
+        if (gan) {
+            V3 tow[4]; int ntow = 0;
+            if (hasNext) tow[ntow++] = span;
+            for (int k = 0; k < sc.ntowers && ntow < 4; k++) if (sc.towers[k].next == i) tow[ntow++] = normalize(V3{sc.towers[k].x - tw.x, 0, sc.towers[k].z - tw.z});
+            yard_gantry(mb, nbm, fbm, rd, b, t, r, tow, ntow, farT, anchor);
+        } else {
+            auto corner = [&](int k, double y) { double ww = w0 + (w1 - w0) * y / H; return b + r * ((k & 1 ? 1 : -1) * ww) + t * ((k & 2 ? 1 : -1) * ww) + V3{0, y, 0}; };
+            for (int k = 0; k < 4; k++) {
+                beam(mb, corner(k, -0.5), corner(k, H), 0.14, 0.14, galv);
+                int k2 = k ^ 1, k3 = k ^ 2;
+                for (int lod = 0; lod < 2; lod++) {
+                    MeshBuilder& m = lod ? fbm : nbm; const int np = (lod || farT) ? 2 : 5;
+                    for (int p = 0; p < np; p++) {                                       // bracing, panel by panel
+                        double y0 = H * p / np, y1 = H * (p + 1) / np;
+                        if (k < k2) { beam(m, corner(k, y0), corner(k2, y1), 0.06, 0.06, galv); beam(m, corner(k2, y0), corner(k, y1), 0.06, 0.06, galv); beam(m, corner(k, y1), corner(k2, y1), 0.06, 0.06, galv); }
+                        if (k < k3) { beam(m, corner(k, y0), corner(k3, y1), 0.06, 0.06, galv); beam(m, corner(k3, y0), corner(k, y1), 0.06, 0.06, galv); beam(m, corner(k, y1), corner(k3, y1), 0.06, 0.06, galv); }
+                    }
                 }
             }
-        }
-        for (int arm = 0; arm < 3; arm++) {
-            double y = H - 1.0 - arm * 4.2, reach = 4.6 + (arm == 1 ? 1.0 : 0);
-            V3 c = b + V3{0, y, 0};
-            beam(mb, c - r * reach, c + r * reach, 0.16, 0.16, galv);
-            beam(mb, c - r * reach, c + V3{0, 1.6, 0}, 0.06, 0.06, galv); beam(mb, c + r * reach, c + V3{0, 1.6, 0}, 0.06, 0.06, galv);
-            for (int sd = -1; sd <= 1; sd += 2) {
-                V3 a0 = c + r * (sd * reach) + V3{0, -1.2, 0};
-                wire(mb, c + r * (sd * reach), a0, 0.05, rgb(0.35, 0.22, 0.16));                    // insulator string
-                if (!hasNext) continue;
-                V3 a1 = nb + V3{0, y - 1.2, 0} + nr * (sd * reach), prev = a0;
-                double sag = length(a1 - a0) * 0.035;
-                for (int q = 1; q <= 6; q++) { double u = q / 6.0; V3 p = a0 + (a1 - a0) * u + V3{0, -sag * 4 * u * (1 - u), 0}; wire(mb, prev, p, 0.02, rgb(0.20, 0.20, 0.21)); prev = p; }
+            for (int arm = 0; arm < 3; arm++) {
+                double y = H - 1.0 - arm * 4.2, reach = 4.6 + (arm == 1 ? 1.0 : 0);
+                V3 c = b + V3{0, y, 0};
+                beam(mb, c - r * reach, c + r * reach, 0.16, 0.16, galv);
+                beam(mb, c - r * reach, c + V3{0, 1.6, 0}, 0.06, 0.06, galv); beam(mb, c + r * reach, c + V3{0, 1.6, 0}, 0.06, 0.06, galv);
+                for (int sd = -1; sd <= 1; sd += 2) wire(mb, c + r * (sd * reach), support_wire(b, r, false, arm, sd, t), 0.05, rgb(0.35, 0.22, 0.16));      // insulator string
             }
+        }
+        if (!hasNext) continue;
+        // the conductors on to the next support, each to the same side of it (the two may be drawn facing opposite ways)
+        const int flip = dot(t, nt) < 0 ? -1 : 1;
+        for (int arm = 0; arm < 3; arm++) for (int sd = -1; sd <= 1; sd += 2) {
+            const V3 a0 = support_wire(b, r, gan, arm, sd, span), a1 = support_wire(nb, nr, ngan, arm, sd * flip, span * -1.0);
+            V3 prev = a0; const double sag = length(a1 - a0) * 0.035;
+            for (int q = 1; q <= 6; q++) { double u = q / 6.0; V3 p = a0 + (a1 - a0) * u + V3{0, -sag * 4 * u * (1 - u), 0}; wire(mb, prev, p, 0.02, rgb(0.20, 0.20, 0.21)); prev = p; }
         }
     }
     build_substations(mb, w, idx, anchor);
@@ -3866,7 +3968,25 @@ static void build_yards(MeshBuilder& mb, MeshBuilder& nbm, MeshBuilder& fbm, con
             }
             return in;
         };
-        auto inside4 = [&](double a, double b, double m) { return inside(a - m, b - m) && inside(a + m, b - m) && inside(a + m, b + m) && inside(a - m, b + m); };
+        // the gantries the lines come down to (build_towers draws them): nothing else stands under one
+        struct { double a, b, da, db; } gan[8]; int ngan = 0;
+        for (int k = 0; k < sc.ntowers && ngan < 8; k++) {
+            const SceneTower& g = sc.towers[k];
+            if (!tower_gantry(g)) continue;
+            const double dx = g.x - y.x, dz = g.z - y.z, ga = dx * t.x + dz * t.z, gb = dx * r.x + dz * r.z;
+            if (m_abs(ga) > hl + 20 || m_abs(gb) > hw + 20) continue;
+            const V3 gr = cross(support_dir(sc, rd, k), V3{0, 1, 0});
+            gan[ngan].a = ga; gan[ngan].b = gb; gan[ngan].da = gr.x * t.x + gr.z * t.z; gan[ngan].db = gr.x * r.x + gr.z * r.z; ngan++;
+        }
+        auto clearG = [&](double a, double b, double m) {            // is (a, b) at least m from every gantry's girder
+            for (int k = 0; k < ngan; k++) {
+                const double u = m_clamp((a - gan[k].a) * gan[k].da + (b - gan[k].b) * gan[k].db, -GANTRY_BAY - 1.0, GANTRY_BAY + 1.0);
+                const double ea = a - gan[k].a - u * gan[k].da, eb = b - gan[k].b - u * gan[k].db;
+                if (ea * ea + eb * eb < m * m) return false;
+            }
+            return true;
+        };
+        auto inside4 = [&](double a, double b, double m) { return clearG(a, b, m + 3.5) && inside(a - m, b - m) && inside(a + m, b - m) && inside(a + m, b + m) && inside(a - m, b + m); };
         {
             const int na = (int)(2 * hl / 6.0) + 1, nb = (int)(2 * hw / 6.0) + 1;
             for (int ia = 0; ia < na; ia++) for (int ib = 0; ib < nb; ib++) {
@@ -3919,7 +4039,7 @@ static void build_yards(MeshBuilder& mb, MeshBuilder& nbm, MeshBuilder& fbm, con
         };
         for (int k = 0; k < nf; k++) {
             const double a = nf > 1 ? a0 + (a1 - a0) * k / (nf - 1) : (a0 + a1) / 2;
-            if (!inside4(a, -fw, 1.5) || !inside4(a, fw, 1.5)) continue;
+            if (!inside4(a, -fw, 1.5) || !inside4(a, fw, 1.5) || !clearG(a, 0, 5.0)) continue;
             column(P(a, -fw, top), FY); column(P(a, fw, top), FY);
             beam(mb, P(a, -fw, FY), P(a, fw, FY), 0.06, 0.06, galv); beam(mb, P(a, -fw, FY - 0.9), P(a, fw, FY - 0.9), 0.05, 0.05, galv);
             for (int lod = 0; lod < 2; lod++) {
@@ -3934,7 +4054,7 @@ static void build_yards(MeshBuilder& mb, MeshBuilder& nbm, MeshBuilder& fbm, con
                 wire(mb, hang, low, 0.07, ins);
                 if (k + 1 < nf) {
                     const double an = a0 + (a1 - a0) * (k + 1) / (nf - 1);
-                    if (!inside4(an, -fw, 1.5) || !inside4(an, fw, 1.5)) continue;
+                    if (!inside4(an, -fw, 1.5) || !inside4(an, fw, 1.5) || !clearG(an, 0, 5.0)) continue;
                     wire(mb, low, P(an, ph * fw * 0.55, FY - 2.2), 0.03, cond);
                 }
             }

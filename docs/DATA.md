@@ -5778,3 +5778,87 @@ main line's (Wilson yard was in one and not the other; beyond Howard 2,087 point
   Harrison Street yard black cinders (1955, 1960); other railroads' tracks the gray drawn before (not looked into).
   The stain between the rails is rusty brown, where a thin wash of near black was drawn. No written specification of
   the 'L''s ballast was found.
+
+## The substations' own structures are not transmission towers; the two yards beside the line as in 1950 (not yet published)
+
+- **What was wrong.** The high-tension lines are taken from today's map, a tower at every node of a `power=line` way. Round
+  a substation the map draws the yard's own work as lines too (the taps from a tower line into the yard, ties, bus
+  connections), so every pole frame, portal and transformer those short ways run to stood in the scene as a 30 m lattice
+  tower with wires to the next: 13 of them at the yard by the North Side Sewage Treatment Works (18.9 mi) and 21 at the two
+  yards at Church Street (22.4 mi), some with their wires ending in the air. The map's own tags say what they are
+  (of the 34: 14 `tower`, 8 `portal`, 5 `pole`, 4 `transformer`, 3 untagged; the tags are not in the files the
+  builder reads, which hold ways only), and the Cook County orthophotograph of 2018 (Illinois State Geological Survey, 15 cm)
+  shows it: at the first yard four lattice towers stand on the lines along the track and everything else is a frame of
+  two or three poles or a portal in the bus work; six of the ten nodes tagged `tower` there are pole frames.
+- **The rule** (`tools/power_yards.py`, called by the scene builder when its other lists are made, so that nothing else in
+  the scene moves):
+  1. A way under 600 m long with a node inside a drawn substation's fence or within 60 m of it is the yard's own work
+     (the longest such tap is 400 m; the shortest real line way at a drawn yard 1.2 km). A node that lies only on such
+     ways, itself inside the fence or within 60 m of it, is no tower and is left out.
+  2. A line's end node standing inside a fence is the line's take-off structure: it becomes a gantry (flag 4), set at
+     least 12 m inside the fence, and the last tower's conductors come down to it.
+  3. Any other line whose last tower stands within 150 m of a fence gets a gantry inside the fence opposite that tower;
+     a yard no line ends at is tapped from the nearest tower of a line passing within 150 m.
+  4. A tower left with no span at all is left out.
+  At the 12 yards: 38 nodes left out, 12 gantries (4 of them the map's own end nodes); 921 towers were 951. Beside the
+  track: Niles Center 13 out, 2 gantries; Church Street 21 out; Elmwood (24.65 mi) a gantry tapped from the tower in the
+  yard; Kenosha (62.0 mi) the line's end node a gantry. Away from it: Evanston, Saint Rita and Branch the same; Devon
+  3 out, a gantry; North Chicago and the yard at 65.8 mi a gantry each; Oak Creek 1 out, 2 gantries. The towers of the
+  catenary strip (flag 1) are untouched, and no tower more than 60 m from a drawn yard's fence is. The regenerated scene
+  differs from the one before in its towers, its yards and their outline points only; the Evanston line's scene has
+  neither towers nor yards and is unchanged.
+- **A gantry** (`yard_gantry` in `src/world.cpp`): three lattice columns 11 m apart with a lattice girder across them,
+  its top 13.7 m up, a peak over each column; one bay for each circuit of the tower line, the three conductors of a
+  circuit made off on strain insulators 3.35 m apart and jumpered down to post insulators on a switch beam at 7.6 m.
+  The pattern is that of the outdoor stations of the 1920s to the 1950s; every size is ESTIMATED from the practice of the
+  time for 132 kV (bays of 30 to 36 ft, phases 10 to 12 ft apart, the girder 40 to 50 ft up), none measured here. 878
+  triangles near (744 of them the open lattice), 198 far; a tower is 608 and 320. A line's last tower turns its arms to
+  halve the angle to its gantry, as an angle tower's stand, so that no conductor runs through the tower. The yards' own
+  frames, transformers and switches keep 5 m and more clear of a gantry.
+- **The yard by the sewage works (18.86 mi)** is the Public Service Company of Northern Illinois's Niles Center
+  substation (No. 85; today ComEd's Skokie-Oakton Street, TSS 85), the terminal of the company's first 132,000 volt
+  line: "a 132,000 volt steel tower transmission line from Waukegan to Evanston, a distance of 27 miles", completed in
+  1923 (Investment News, 27 December 1924); "Waukegan-Niles Center, 27.5 miles" in the table of 132 kV lines in the Journal
+  of the A.I.E.E., January 1928, which adds a second line, Waukegan to Northwest Station, with "six mi. of 132-kv.
+  underground line connecting the Northwest Station in Chicago with the overhead transmission line from Waukegan at the
+  city limits", in service since June 1927 (the city limit is Howard Street, 400 m south of the yard, six miles from
+  Northwest Station). The Tribune names "the Niles Center substation of the Public Service Company" on 2 November 1928
+  and 25 March 1930. It stood in 1950, smaller than today: the 1938-39 air photograph shows a tract bounded on the west
+  by the edge of a fenced rectangle of bare ground (56 by 77 m), with dark structures east of it where today's lattice
+  bus structure stands, and open field where today's western 170 m lies (the house there first appears in the 1972
+  revision of the USGS sheet; in 1958 the place was rebuilt as "New Skokie Substation 85", Electrical World, 14 July
+  1958). Drawn on that tract, 152 by 80 m (`outline_1950` in `data/power_yards_1950.json`; ESTIMATED from the
+  photograph, as is everything in it: what the 1938 structures were cannot be read at 0.6 m to the pixel). Two lines end
+  on gantries in it: the tower line along the track from the west, and the line along the canal from Evanston. The pole
+  frames go; of the five lattice towers there today four stay.
+- **The two yards at Church Street (22.4 mi)** are ComEd's Skokie Substation 88; the one is taken not to have stood in
+  1950 and the other did not: neither is drawn, and the line east of the track runs straight through on today's towers
+  nearest the place (ASSUMED; they were probably set again when the yard was built). The ground is open on the 1938-39 photograph (a lumber yard west of the tracks,
+  a row of sheds east). The 138 kV yard east of the track is first on record in Electrical World of 14 July 1958 as
+  "Skokie Substation 88", by then the place where the three lines from Waukegan end, with a 175 ft microwave tower; the
+  article gives the year's work as the "planned expansion this year of three 138-kv lines to six", and the USGS sheet of
+  1963 marks "Substa" and "Radio Tower" there on a fenced plot of about 65 by 115 m. The sheet of 1953 shows only the
+  sheds, but it marks no substation at Niles Center either, so its silence proves little: that the yard was built
+  with the lines' rearrangement of 1957-58 is the likeliest reading, not a record, and it is ASSUMED not there in 1950.
+  The 345 kV yard west of the track is of 1974-75 (PJM, ComEd supplemental projects, 5 August 2025: its autotransformer
+  "was installed in 1975", the breaker in 1974; no yard on the USGS sheet's 1972 revision). Today's buildings and trees
+  inside the two outlines stay out, as before. To have the yards back as today's, with gantries in place of the towers,
+  set `in_1950` true for them and take out `drop`, `keep` and `link`.
+- **Three lines in 1938.** Railway Signaling, June 1938 ("North Shore Installs Automatics"): "The right-of-way is jointly
+  owned with the Public Service Company of Northern Illinois for a considerable distance and three 132,000-volt,
+  three-phase transmission lines parallel the North Shore tracks"; Electrical World, 1958, has them still three 138 kV
+  lines until that year.
+- **Left as it was.** The other yards on today's outlines and the lines to them (ASSUMED to have stood in 1950, as
+  before). Elmwood is open ground on the 1938 photograph and on the USGS sheets of 1953 and 1963 has no more than a
+  building or two: probably later than 1950, not established. Oak Creek Station's yard (79.0 mi, 3.2 km off) belongs
+  to the power plant of 1953 and should go with its two lines when that is taken up. Today's second tower line on the
+  north side of the track between 18.8 and 20.6 mi, which ends at the Niles Center yard on a lattice tower and may be
+  the line of 1923 itself, is still not drawn (0.2.44 takes a line within 15 m of the track for one standing on the old
+  roadbed, and the builder's tracks leave little room there); its last tower, left alone, is out. The yards' own
+  equipment is the generic layout of 0.2.44. A yard's gravel still stops at 240 by 180 m where the outline is larger
+  (Devon, Oak Creek).
+- **Also found:** the Public Service Company and the Milwaukee Electric Railway & Light Company joined Waukegan and
+  Kenosha with a 132,000 volt line in 1927 (Electrical World, 27 November 1926; "Waukegan-Kenosha, 20.7 miles" in the
+  A.I.E.E. table), which bears on 0.2.36's finding that nothing records a line north of Waukegan. Its route is not known.
+- **Checked** with renders from the cab both ways, from above and close to, before and after, at the two places, and one
+  of every yard; the scene of both lines rebuilt.
