@@ -554,6 +554,51 @@ def main():
         line = line + np.stack([_t[:, 1], -_t[:, 0]], axis=1) * _sh[:, None]
         print('line moved onto the old roadbed: %.1f km, up to %.1f m' % ((np.abs(_sh) > 0.5).sum() * STEP / 1000.0, np.abs(_sh).max()))
         line, length = resample(line)
+    # Milwaukee: the private right-of-way from South 5th Street at Madison Street to South 6th Street at Scott Street,
+    # re-laid on its own line. The points of the city line there (read off the 1951 county air photograph before that
+    # photograph's tiles were placed truly) lay 6 to 9 m south-west of the tracks, on curves of some 50 m radius, and the
+    # line swung west out of 5th Street half a block early and wandered 3 m west in 6th Street beyond. On the county's
+    # photographs of 1951 and 1956 (lio.milwaukeecountywi.gov, aerial_1951 and aerial_1956, 0.2 m to the pixel; the two
+    # agree to about a metre) the middle of the double track is: straight up 5th Street on the street's own line; a curve
+    # to the left beginning 30 m south of Madison Street's middle; 23 m of straight, 56.5 degrees west of north, across
+    # the alley; an equal curve to the right through the south-east corner of 6th and Scott Streets; straight up 6th
+    # Street from 50 m north of Scott Street's middle. Fitted to thirteen places measured along it, the curves are of
+    # 91 m radius (300 ft: 91.44 m fits to 0.23 m r.m.s., 76 m or 107 m to 0.9 m). ESTIMATED: the radius and the heading,
+    # so found; ASSUMED: easements 20 m long at each end of each curve.
+    # The line is replaced from one station to another without changing the number of stations, so that everything north
+    # of it keeps its distance along the line: the new line is 1.5 m shorter than the old over 540 m, and its stations
+    # stand 4.987 m apart there, not 5 (a quarter of one per cent).
+    _A0, _A1 = np.array([-20153.42, 110783.26]), np.array([-20272.63, 111274.96])       # (east, north) where it leaves and rejoins the line as it was: at Greenfield Avenue, and 260 m north of Scott Street
+    _k0, _k1 = int(np.argmin(np.linalg.norm(line - _A0, axis=1))), int(np.argmin(np.linalg.norm(line - _A1, axis=1)))
+    if np.linalg.norm(line[_k0] - _A0) < 4.0 and np.linalg.norm(line[_k1] - _A1) < 4.0 and _k1 - _k0 > 60:
+        _X1, _X3, _Y0, _R, _TH, _LS = -20154.6, -20272.6, 110867.296, 91.44, math.radians(56.46), 20.0      # 5th Street's line, 6th Street's, where the first easement begins
+        def _core(lm, ds=0.05):
+            la = _TH * _R - _LS; x, y, h = _X1, _Y0, 0.0; out = [(x, y)]
+            for L_, c0, c1 in ((_LS, 0, 1 / _R), (la, 1 / _R, 1 / _R), (_LS, 1 / _R, 0), (lm, 0, 0), (_LS, 0, -1 / _R), (la, -1 / _R, -1 / _R), (_LS, -1 / _R, 0)):
+                m_ = max(1, int(round(L_ / ds))); d_ = L_ / m_
+                for i_ in range(m_):
+                    c_ = c0 + (c1 - c0) * (i_ + 0.5) / m_; hm = h + c_ * d_ / 2
+                    x -= math.sin(hm) * d_; y += math.cos(hm) * d_; h += c_ * d_; out.append((x, y))
+            return np.array(out)
+        _lo, _hi = 0.0, 80.0                                                # the straight between the curves: as long as brings the line onto 6th Street's
+        for _ in range(60):
+            _m = (_lo + _hi) / 2
+            if _core(_m)[-1, 0] > _X3: _lo = _m
+            else: _hi = _m
+        _c = _core((_lo + _hi) / 2)
+        _old = line[_k0 - 4:_k1 + 5].copy()
+        def _tie(y_from, y_to, xline, into):                                # from the old line onto a street's line (or back), eased over the northings between
+            ys = np.arange(y_from, y_to, 0.05); xo = np.interp(ys, _old[:, 1], _old[:, 0])
+            w_ = np.clip((ys - y_from) / (min(y_to, y_from + 56.74) - y_from), 0, 1) if into else np.clip((y_to - ys) / (y_to - max(y_from, y_to - 49.96)), 0, 1)
+            w_ = w_ * w_ * (3 - 2 * w_)
+            return np.stack([xo * (1 - w_) + xline * w_, ys], axis=1)
+        _p = np.vstack([_tie(line[_k0, 1], _c[0, 1], _X1, True), _c[1:], _tie(_c[-1, 1], line[_k1, 1], _X3, False)[1:], line[_k1][None]])
+        _cp = np.concatenate([[0], np.cumsum(np.linalg.norm(np.diff(_p, axis=0), axis=1))]); _tp = np.linspace(0, _cp[-1], _k1 - _k0 + 1)
+        _new = np.stack([np.interp(_tp, _cp, _p[:, 0]), np.interp(_tp, _cp, _p[:, 1])], axis=1)
+        print('Milwaukee, 5th Street to 6th Street: re-laid from s = %.0f to %.0f on curves of %.1f m radius, %.1f degrees, %.1f m of straight between; %.2f m long for %.0f m before (stations %.4f m apart); moved by up to %.2f m' %
+              (_k0 * STEP, _k1 * STEP, _R, math.degrees(_TH), (_lo + _hi) / 2, _cp[-1], (_k1 - _k0) * STEP, _cp[-1] / (_k1 - _k0), np.linalg.norm(_new - line[_k0:_k1 + 1], axis=1).max()))
+        line[_k0:_k1 + 1] = _new
+    else: print('Milwaukee, 5th Street to 6th Street: NOT re-laid (the line does not pass where it did)')
     n = len(line)
     S = np.arange(n) * STEP
     scale = (n - 1) * STEP / node_s[-1]          # map-node distances onto the smoothed line, roughly

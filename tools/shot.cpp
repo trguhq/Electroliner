@@ -521,6 +521,32 @@ int main(int argc, char** argv) {
         s.camCustom = false; sim_consist_cta(0);
         return 0;
     }
+    if (getenv("ROADDUMP")) {       /* the scene's streets, traffic paths, junctions and crossings beside a stretch of line: ROADDUMP=s0,s1[,out] (each point: x z | s lat) */
+        double a0 = 0, a1 = 0, out = 60; sscanf(getenv("ROADDUMP"), "%lf,%lf,%lf", &a0, &a1, &out); const RouteData& rd = *s.world.route; const SceneData& sc = *s.world.scene;
+        for (double q = a0; q <= a1; q += 10) { Frame f = route_frame(rd, q); printf("track s %.0f  x %.2f z %.2f y %.2f  t %.4f %.4f  sb %.2f\n", q, f.p.x, f.p.z, f.p.y, f.t.x, f.t.z, route_southbound(rd, q)); }
+        for (int r = 0; r < sc.roadSec[sc.nsec]; r++) {
+            const SceneRoad& road = sc.roads[r]; const float* p = sc.rpts + road.first * 2; bool near = false;
+            for (int i = 0; i < road.n && !near; i++) { double ss, ll; route_locate(rd, p[i * 2], p[i * 2 + 1], ss, ll); near = ss >= a0 && ss <= a1 && m_abs(ll) < out; }
+            if (!near) continue;
+            int sec = 0; while (sec < sc.nsec && sc.roadSec[sec + 1] <= r) sec++;
+            printf("road %d sec %d kind %d flags %d width %.1f n %d\n", r, sec, road.kind, road.flags, road.width, road.n);
+            for (int i = 0; i < road.n; i++) { double ss, ll; route_locate(rd, p[i * 2], p[i * 2 + 1], ss, ll); printf("    %.2f %.2f | %.1f %.1f\n", p[i * 2], p[i * 2 + 1], ss, ll); }
+        }
+        for (int r = 0; r < sc.npaths; r++) {
+            const ScenePath& pa = sc.paths[r]; const float* p = sc.ppts + pa.first * 3; bool near = false;
+            for (int i = 0; i < pa.n && !near; i++) { double ss, ll; route_locate(rd, p[i * 3], p[i * 3 + 1], ss, ll); near = ss >= a0 && ss <= a1 && m_abs(ll) < out; }
+            if (!near) continue;
+            printf("path %d kind %d density %d n %d\n", r, pa.kind, pa.density, pa.n);
+            for (int i = 0; i < pa.n; i++) { double ss, ll; route_locate(rd, p[i * 3], p[i * 3 + 1], ss, ll); if (ss >= a0 - 200 && ss <= a1 + 200 && m_abs(ll) < out + 200) printf("    %d: %.2f %.2f bridge %.0f | %.1f %.1f\n", i, p[i * 3], p[i * 3 + 1], p[i * 3 + 2], ss, ll); }
+        }
+        for (int j = 0; j < sc.njunctions; j++) {
+            const SceneJunction& J = sc.junctions[j]; double ss, ll; route_locate(rd, J.x, J.z, ss, ll);
+            if (ss >= a0 && ss <= a1 && m_abs(ll) < out) printf("junction %d  %.2f %.2f | %.1f %.1f  a %.2f %.2f w %.1f  b %.2f %.2f w %.1f  ctrl %d stop %d %d\n", j, J.x, J.z, ss, ll, J.ax, J.az, J.aw, J.bx, J.bz, J.bw, J.ctrl, J.stopA, J.stopB);
+        }
+        for (int c = 0; c < sc.ncross; c++) if (sc.cross[c].s >= a0 - 100 && sc.cross[c].s <= a1 + 100) printf("crossing %d s %.1f u %.2f %.2f width %.1f %s\n", c, sc.cross[c].s, sc.cross[c].ux, sc.cross[c].uz, sc.cross[c].width, sc.cross[c].name);
+        for (int c = 0; c < sc.nstations; c++) if (sc.stations[c].s >= a0 - 300 && sc.stations[c].s <= a1 + 500) printf("station s %.1f kind %d %s\n", sc.stations[c].s, sc.stations[c].kind, sc.stations[c].name);
+        return 0;
+    }
     if (getenv("GROUNDDBG")) {      /* the ground and the street's level under our track and the southbound one, along a stretch: "s0,s1" */
         double a0 = 0, a1 = 0; sscanf(getenv("GROUNDDBG"), "%lf,%lf", &a0, &a1); const RouteData& rd = *s.world.route;
         for (double q = a0; q <= a1; q += 4) {
@@ -902,6 +928,31 @@ int main(int argc, char** argv) {
             }
             printf("  on the street run: nearest to a track's centre %.2f m (at %.0f m); furthest from the street's middle %.2f m\n", minTrack, minAt, maxOff);
         }
+        return 0;
+    }
+    if (getenv("CARSNEAR")) {     /* road vehicles beside a stretch of line: CARSNEAR=hour,seconds,s0,s1[,out]. The train stands 300 m short. Each vehicle seen within `out` of
+                                     the track there: how long, where it went (along the line, and out from our track), the least and most its wheels stood over the rail's level,
+                                     its slowest speed, and how long it stood still within 2.6 m of a track's centre line. */
+        double hour = 10, run = 120, a0 = 0, a1 = 0, out = 30; sscanf(getenv("CARSNEAR"), "%lf,%lf,%lf,%lf,%lf", &hour, &run, &a0, &a1, &out);
+        sim_configure(0, 3, 1950, 157, hour * 3600, 1); const RouteData& rd = *s.world.route; const SceneData& sc = *s.world.scene;
+        s.train.s = a0 - 300; s.train.v = 0; s.train.lever = -1;
+        struct Seen { double t, s0, s1, l0, l1, ymin, ymax, vmin, onTrack; bool any; }; const int NC = traffic_count(*s.traffic); Seen* seen = (Seen*)calloc((size_t)NC + 1, sizeof(Seen));
+        for (double tt = 0; tt < run; tt += 0.1) {
+            sim_step(0.1); s.train.s = a0 - 300; s.train.v = 0;
+            for (int i = 0; i < NC; i++) {
+                if (!traffic_active(*s.traffic, i)) continue;
+                V3 fw, p = traffic_car(*s.traffic, sc, i, fw); double cs, cl; route_locate(rd, p.x, p.z, cs, cl);
+                if (cs < a0 || cs > a1 || m_abs(cl) > out) continue;
+                Seen& q = seen[i]; double over = p.y - route_frame(rd, cs).p.y, v = traffic_car_speed(*s.traffic, i);
+                if (!q.any) q = Seen{0, cs, cs, cl, cl, over, over, v, 0, true};
+                q.t += 0.1; q.s0 = m_min(q.s0, cs); q.s1 = m_max(q.s1, cs); q.l0 = m_min(q.l0, cl); q.l1 = m_max(q.l1, cl); q.ymin = m_min(q.ymin, over); q.ymax = m_max(q.ymax, over); q.vmin = m_min(q.vmin, v);
+                if (v < 0.2 && m_min(m_abs(cl), m_abs(cl - route_southbound(rd, cs))) < 2.6) q.onTrack += 0.1;
+            }
+        }
+        int n = 0;
+        for (int i = 0; i < NC; i++) if (seen[i].any) { const Seen& q = seen[i]; n++;
+            printf("vehicle %4d  %5.1f s  along %.0f to %.0f  out %+6.1f to %+6.1f  over the rail %+.3f to %+.3f m  slowest %4.1f m/s  stood on a track %.1f s\n", i, q.t, q.s0, q.s1, q.l0, q.l1, q.ymin, q.ymax, q.vmin, q.onTrack); }
+        printf("%d vehicles\n", n);
         return 0;
     }
     if (getenv("CTALIST")) {     /* the CTA's trains as they stand at an hour, then after running a while: CTALIST=hour[,seconds[,player s]] */

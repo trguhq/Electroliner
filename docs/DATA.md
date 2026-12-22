@@ -5862,3 +5862,90 @@ main line's (Wilson yard was in one and not the other; beyond Howard 2,087 point
   A.I.E.E. table), which bears on 0.2.36's finding that nothing records a line north of Waukegan. Its route is not known.
 - **Checked** with renders from the cab both ways, from above and close to, before and after, at the two places, and one
   of every yard; the scene of both lines rebuilt.
+
+## Milwaukee: the right-of-way from 5th Street to 6th Street re-laid; its two intersections and the alley as paved crossings (not yet published)
+
+Asked: 92.25 to 92.42 mi, "revisit these curves and crossings", each crossing "a single road surface with the tracks
+cutting through it and the roads connecting to the edges of it at a flat level", as the level crossings and the street
+the track lies in are made elsewhere.
+
+- **What was wrong.** The street the track lies in stopped 55 m short of the cross street where the tracks leave it;
+  from there to 70 m up 6th Street the two tracks ran on ballast, and the streets of today's map were laid over and
+  across them as ordinary roads: South Baraga Street, which is the old right-of-way itself made a street after 1963,
+  the bend of today's 5th Street into it, a slip road off Scott Street, and both carriageways' worth of 6th Street.
+  5th Street north of Madison Street was missing (today it is gone). And the line itself was mislaid: it had been
+  read off the 1951 county photograph before that photograph's tiles were placed truly (see "The 1951 Milwaukee air
+  photograph: tile registration"), lay 6 to 9 m south-west of the tracks on curves of some 50 m radius, left 5th
+  Street half a block early and wandered 3 m west in 6th Street beyond Scott Street.
+- **What was there** (Milwaukee County's air photographs of 1951 and 1956, lio.milwaukeecountywi.gov, the image
+  services aerial_1951 and aerial_1956, asked for at 0.2 m to the pixel over the two blocks; the 1937 one shows the
+  same). The cross streets are Madison Street (where the tracks leave 5th Street) and Scott Street (where they come
+  into 6th): Greenfield Avenue is a block south of Madison Street, and the tracks stay in 5th Street past it. The two
+  tracks run up the middle of 5th Street, begin to curve left 30 m south of Madison Street's middle, cross that
+  intersection inside 5th Street's roadway, and leave it over the west kerb and sidewalk in the 25 m north of Madison
+  Street. Then open track on a private right-of-way across the block (a parking lot west of it in the south half, a
+  vacant lot in the north half, houses close on the north-east), 23 m of it straight at 56.5 degrees west of north,
+  with an alley 4.6 m wide across the tracks midway. They come onto Scott Street's paving over its south sidewalk just
+  east of 6th Street, cross Scott Street's roadway on the slant and are straight in the middle of 6th Street 50 m
+  north of Scott Street's middle; the corner north-east of 6th and Scott Streets has no sidewalk for some 15 m, where
+  the northbound track passes. 5th and 6th Streets run straight on beside (north of Madison Street, south of Scott
+  Street) as plain streets.
+- **The line** (`tools/build_route.py`, after the line is otherwise finished). The middle of the double track was
+  measured at thirteen places along the diagonal on both photographs (the photograph straightened along a first guess
+  at the line, the tracks' pattern matched across it every 10 m; the two years agree to about a metre, and the street
+  lines of today's map to the same). Fitted: two equal curves of 91 m radius with 23.2 m of straight between
+  (ESTIMATED: 300 ft, 91.44 m, fits to 0.23 m r.m.s.; 250 or 350 ft to 0.9 m), on 5th Street's and 6th Street's own
+  lines. ASSUMED: easements 20 m long at each end of each curve. As everywhere in these streets our (northbound)
+  track is laid on the middle line and the southbound 3.96 m to its left (ESTIMATED from the 1951 photograph: the real
+  tracks stood about 3.3 m apart, so the pair is drawn some 2 m west of its place, as in the streets either side).
+  The line is replaced from station to station (148,380 to 148,920 m, Greenfield Avenue to 260 m north of Scott
+  Street) without changing their number, so nothing north of it moves along the line: it is 1.46 m shorter, and its
+  108 stations there stand 4.9865 m apart, not 5 (a quarter of one per cent). 107 stations moved, by up to 6.75 m;
+  the rail's height, evened out over 80 m, changed by up to 0.28 m between 148,150 and 149,225 m; the tracks' table
+  and every other distance are as they were. The seven points of the diagonal in
+  `data/raw/extension_stateline_milwaukee.csv` are left as they are (moving them would shift every station beyond).
+- **The scene** (`tools/build_scene.py`). The scene places trees, grave markers and parking by one stream of random
+  numbers and judges many things by their distance from the line, so a line moved 7 m would have reshuffled trees
+  from here to the end of the scene. It is therefore still placed about the line as it lay
+  (`data/mke_diagonal_placement.json`: the 109 old stations), and the two blocks are put right at the end, inside a
+  box (x -20,300 to -20,130, z -111,080 to -110,790): 9 street pieces out (Baraga Street, the slip road, the bend of
+  5th Street, 6th Street's and Scott Street's old pieces) and 8 in (5th Street Greenfield Avenue to Scott Street and
+  straight on beyond it, Scott Street 6th to 5th at 13 m, 6th Street as one roadway on the line of the stretch the
+  track lies in); the intersection recorded at Madison and Baraga Streets is 5th Street's with Madison Street (stop
+  signs on Madison Street, as before); 5th Street's traffic runs straight on to Scott Street; 11 stand-in houses that
+  stood on 5th Street's line or the alley, and 33 trees on the tracks, the roadways or along the streets that are
+  gone, are taken out. Compared record by record with the scene before: nothing else differs, and the order of what
+  remains is unchanged. (If the line is ever changed south of here so that its stations no longer stand where those
+  109 did, the tool says so, places the scene about the line as it lies, and still puts the two blocks right.) ASSUMED: 5th Street north of Madison Street brick like the part south of it (a street piece's
+  flag 8, `ROAD_BRICK`).
+- **The street the track lies in** now runs to where the curve begins (2,239 m beyond Harrison Avenue; it was 2,215)
+  and from where it ends (2,484 m; it was 2,500), `STREET_RUNS` in `src/world.cpp`; the street itself running on from
+  such a stretch's end is no longer taken for a cross street (it left the last 9 m without kerbs).
+- **The three paved places** (`pave_init`, `build_paved_places`). Each is made as a level crossing is: the track runs
+  through on its ballast, and the paving is laid at the rails' level (1.5 cm under their tops, as in the streets
+  either side), cut open along every rail for its head, with the flangeway's floor dark 4.5 cm down, so that it can
+  end across the tracks on any line. A place is flat pieces with convex outlines: at 5th and Madison the brick
+  roadway straight on from the street's end and 27 m beyond Madison Street, its walks, and the west walk north of
+  Madison Street which the tracks cross; the alley, on the ground and rising to the rails over 12 m; at 6th and Scott
+  6th Street's roadway (asphalt, the tracks' concrete strip following them round), Scott Street's east of it, the
+  corner cut back, and the walks, Scott Street's south walk crossed by the tracks. A walk stands a kerb's height up
+  and drops to the roadway within 2.9 m of a track; the paving's edges go 42 cm into the ground. The streets that
+  come in are ordinary streets: each is cut off half a metre inside the roadway's edge and brought to the level of
+  its mouth, 1.2 cm over the paving, over 22 m; and because the rails fall along the line, so that the paving's own
+  level varies by a few centimetres across a mouth, the paving is at the mouth's one level for 2 m in from it (not
+  within 3.4 m of a track). The ground is cut down under the pieces as under a street.
+- **Rails on the curves** are laid in steps of 1.25 m between the two streets (5 m steps turned 3 degrees at each joint
+  and stood 3 cm off the curve between, half out of the paving's slot).
+- **Overhead.** The line's poles stand 3.6 m out from the outer tracks, set farther out a metre at a time while that
+  is in a roadway, the alley or the mouth of a street (so at the two intersections they stand on the walks and
+  corners, the span wires longer); a support is moved along the line only where no clear ground is found within
+  18 m. Spans on the curves are 11.5 m, 16.5 m over Madison Street, 14.5 m over Scott Street.
+- **Checks.** Quick tests 242,314/0. Greenfield Avenue to National Avenue both ways 16,776/0; Mitchell Street to
+  Greenfield Avenue 14,600/0. `CARSNEAR=hour,seconds,s0,s1[,out]` (`build/shot`) lists every road vehicle seen beside
+  a stretch: in 5 minutes at 10 a.m. 115 passed, on the paved places 1.5 cm under the rails' tops (the paving's own
+  level), none standing on a track. `ROADDUMP=s0,s1[,out]` lists the scene's streets, traffic, intersections and crossings there.
+- **NOT DONE.** South Polcyn Street (the other diagonal of the freeway years, 60 to 110 m east of 5th Street) and
+  the stand-in houses set along it and along Baraga Street's line still stand as today's map has them; the parking
+  lot and the hedge or fence the photographs show along the south-west side of the right-of-way, and any crossing
+  sign at the alley, are not drawn; cars on 5th and 6th Streets still do not wait for a train where the tracks swing
+  across their lane; the real track centres (about 3.3 m) are not used.
