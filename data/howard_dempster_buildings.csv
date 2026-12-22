@@ -2000,7 +2000,7 @@ osm_way,lat,lon,year_built,assessor_class,type,levels,area_m2,confidence,status,
 -28517,43.018421,-87.916663,,,house,1,66,1,"stand-in: roofed ground on the 1951 air photograph, nothing of 1950 standing",air-photo+invented
 -28516,43.018525,-87.915853,,,garage,1,33,1,"stand-in: roofed ground on the 1951 air photograph, nothing of 1950 standing",air-photo+invented
 -28515,43.018446,-87.918011,,,garage,1,51,1,"stand-in: roofed ground on the 1951 air photograph, nothing of 1950 standing",air-photo+invented
--28514,43.018604,-87.918010,,,garage,1,51,1,"stand-in: roofed ground on the 1951 air photograph, nothing of 1950 standing",air-photo+invented
+-28514,43.018604,-87.918010,,,garage,1,51,0,"dropped: stood on the North Shore Line's right-of-way between South 5th and South 6th Streets, Milwaukee, or on a street of 1951 there (was: stand-in: roofed ground on the 1951 air photograph, nothing of 1950 standing)",
 -28513,43.018771,-87.915015,,,house,1,63,1,"stand-in: roofed ground on the 1951 air photograph, nothing of 1950 standing",air-photo+invented
 -28512,43.018771,-87.914847,,,house,1,63,1,"stand-in: roofed ground on the 1951 air photograph, nothing of 1950 standing",air-photo+invented
 -28511,43.018772,-87.914680,,,house,1,63,1,"stand-in: roofed ground on the 1951 air photograph, nothing of 1950 standing",air-photo+invented
@@ -11845,10 +11845,10 @@ osm_way,lat,lon,year_built,assessor_class,type,levels,area_m2,confidence,status,
 -18483,43.018904,-87.912898,,,house,1,96,1,"stand-in: roofed ground on the 1951 air photograph, nothing of 1950 standing",air-photo+invented
 -18482,43.018770,-87.912340,,,house,2,122,1,"stand-in: roofed ground on the 1951 air photograph, nothing of 1950 standing",air-photo+invented
 -18481,43.018906,-87.912335,,,house,2,132,1,"stand-in: roofed ground on the 1951 air photograph, nothing of 1950 standing",air-photo+invented
--18480,43.018733,-87.916776,,,house,2,95,1,"stand-in: roofed ground on the 1951 air photograph, nothing of 1950 standing",air-photo+invented
+-18480,43.018733,-87.916776,,,house,2,95,0,"dropped: stood on the North Shore Line's right-of-way between South 5th and South 6th Streets, Milwaukee, or on a street of 1951 there (was: stand-in: roofed ground on the 1951 air photograph, nothing of 1950 standing)",
 -18479,43.018794,-87.916166,,,house,1,94,1,"stand-in: roofed ground on the 1951 air photograph, nothing of 1950 standing",air-photo+invented
 -18478,43.018712,-87.916094,,,house,2,93,1,"stand-in: roofed ground on the 1951 air photograph, nothing of 1950 standing",air-photo+invented
--18477,43.018627,-87.916684,,,house,1,113,1,"stand-in: roofed ground on the 1951 air photograph, nothing of 1950 standing",air-photo+invented
+-18477,43.018627,-87.916684,,,house,1,113,0,"dropped: stood on the North Shore Line's right-of-way between South 5th and South 6th Streets, Milwaukee, or on a street of 1951 there (was: stand-in: roofed ground on the 1951 air photograph, nothing of 1950 standing)",
 -18476,43.018520,-87.916576,,,house,1,96,1,"stand-in: roofed ground on the 1951 air photograph, nothing of 1950 standing",air-photo+invented
 -18475,43.018234,-87.915697,,,house,1,81,1,"stand-in: roofed ground on the 1951 air photograph, nothing of 1950 standing",air-photo+invented
 -18474,43.017950,-87.916100,,,house,1,94,1,"stand-in: roofed ground on the 1951 air photograph, nothing of 1950 standing",air-photo+invented
@@ -18201,7 +18201,7 @@ osm_way,lat,lon,year_built,assessor_class,type,levels,area_m2,confidence,status,
 -12035,43.019399,-87.918548,,,house,1,124,1,"stand-in: roofed ground on the 1951 air photograph, nothing of 1950 standing",air-photo+invented
 -12034,43.017646,-87.917935,,,house,1,116,1,"stand-in: roofed ground on the 1951 air photograph, nothing of 1950 standing",air-photo+invented
 -12033,43.017772,-87.917935,,,house,1,116,1,"stand-in: roofed ground on the 1951 air photograph, nothing of 1950 standing",air-photo+invented
--12032,43.018527,-87.917933,,,house,1,137,1,"stand-in: roofed ground on the 1951 air photograph, nothing of 1950 standing",air-photo+invented
+-12032,43.018527,-87.917933,,,house,1,137,0,"dropped: stood on the North Shore Line's right-of-way between South 5th and South 6th Streets, Milwaukee, or on a street of 1951 there (was: stand-in: roofed ground on the 1951 air photograph, nothing of 1950 standing)",
 -12031,43.018558,-87.911465,,,store,1,133,1,"stand-in: roofed ground on the 1951 air photograph, nothing of 1950 standing",air-photo+invented
 -12030,43.017198,-87.911514,,,store,1,200,1,"stand-in: roofed ground on the 1951 air photograph, nothing of 1950 standing",air-photo+invented
 -12029,43.018839,-87.911455,,,store,1,117,1,"stand-in: roofed ground on the 1951 air photograph, nothing of 1950 standing",air-photo+invented
@@ -28501,11 +28501,11 @@ osm_way,lat,lon,year_built,assessor_class,type,levels,area_m2,confidence,status,
 -1161,43.011239,-87.916012,,,house,2,130,1,"stand-in: ground cleared for a freeway, built up on the 1951 air photograph",air-photo+invented
 -1160,43.010863,-87.916116,,,house,2,124,1,"stand-in: ground cleared for a freeway, built up on the 1951 air photograph",air-photo+invented
 -1159,43.010878,-87.916005,,,house,2,97,1,"stand-in: ground cleared for a freeway, built up on the 1951 air photograph",air-photo+invented
--1158,43.018339,-87.916768,,,house,1,42,1,"stand-in: ground cleared for a freeway, built up on the 1951 air photograph",air-photo+invented
--1157,43.018489,-87.916860,,,house,1,42,1,"stand-in: ground cleared for a freeway, built up on the 1951 air photograph",air-photo+invented
--1156,43.018639,-87.916951,,,house,2,43,1,"stand-in: ground cleared for a freeway, built up on the 1951 air photograph",air-photo+invented
--1155,43.018713,-87.916997,,,house,1,42,1,"stand-in: ground cleared for a freeway, built up on the 1951 air photograph",air-photo+invented
--1154,43.018642,-87.917206,,,house,2,97,1,"stand-in: ground cleared for a freeway, built up on the 1951 air photograph",air-photo+invented
+-1158,43.018339,-87.916768,,,house,1,42,0,"dropped: stood on the North Shore Line's right-of-way between South 5th and South 6th Streets, Milwaukee, or on a street of 1951 there (was: stand-in: ground cleared for a freeway, built up on the 1951 air photograph)",
+-1157,43.018489,-87.916860,,,house,1,42,0,"dropped: stood on the North Shore Line's right-of-way between South 5th and South 6th Streets, Milwaukee, or on a street of 1951 there (was: stand-in: ground cleared for a freeway, built up on the 1951 air photograph)",
+-1156,43.018639,-87.916951,,,house,2,43,0,"dropped: stood on the North Shore Line's right-of-way between South 5th and South 6th Streets, Milwaukee, or on a street of 1951 there (was: stand-in: ground cleared for a freeway, built up on the 1951 air photograph)",
+-1155,43.018713,-87.916997,,,house,1,42,0,"dropped: stood on the North Shore Line's right-of-way between South 5th and South 6th Streets, Milwaukee, or on a street of 1951 there (was: stand-in: ground cleared for a freeway, built up on the 1951 air photograph)",
+-1154,43.018642,-87.917206,,,house,2,97,0,"dropped: stood on the North Shore Line's right-of-way between South 5th and South 6th Streets, Milwaukee, or on a street of 1951 there (was: stand-in: ground cleared for a freeway, built up on the 1951 air photograph)",
 -1153,43.019368,-87.917853,,,house,2,91,1,"stand-in: ground cleared for a freeway, built up on the 1951 air photograph",air-photo+invented
 -1152,42.982610,-87.915443,,,house,2,102,1,"stand-in: ground cleared for a freeway, built up on the 1951 air photograph",air-photo+invented
 -1151,42.982643,-87.915226,,,house,2,130,1,"stand-in: ground cleared for a freeway, built up on the 1951 air photograph",air-photo+invented
@@ -28658,8 +28658,8 @@ osm_way,lat,lon,year_built,assessor_class,type,levels,area_m2,confidence,status,
 -1004,42.973268,-87.916387,,,house,2,42,1,"stand-in: ground cleared for a freeway, built up on the 1951 air photograph",air-photo+invented
 -1003,42.973350,-87.916380,,,house,2,43,1,"stand-in: ground cleared for a freeway, built up on the 1951 air photograph",air-photo+invented
 -1002,42.973360,-87.916600,,,house,2,113,1,"stand-in: ground cleared for a freeway, built up on the 1951 air photograph",air-photo+invented
--1001,43.018786,-87.916897,,,house,2,42,1,"stand-in: ground cleared for a freeway, built up on the 1951 air photograph",air-photo+invented
--1000,43.018951,-87.916901,,,house,2,108,1,"stand-in: ground cleared for a freeway, built up on the 1951 air photograph",air-photo+invented
+-1001,43.018786,-87.916897,,,house,2,42,0,"dropped: stood on the North Shore Line's right-of-way between South 5th and South 6th Streets, Milwaukee, or on a street of 1951 there (was: stand-in: ground cleared for a freeway, built up on the 1951 air photograph)",
+-1000,43.018951,-87.916901,,,house,2,108,0,"dropped: stood on the North Shore Line's right-of-way between South 5th and South 6th Streets, Milwaukee, or on a street of 1951 there (was: stand-in: ground cleared for a freeway, built up on the 1951 air photograph)",
 -999,43.018941,-87.917012,,,house,2,119,1,"stand-in: ground cleared for a freeway, built up on the 1951 air photograph",air-photo+invented
 -998,43.018961,-87.917122,,,house,2,83,1,"stand-in: ground cleared for a freeway, built up on the 1951 air photograph",air-photo+invented
 -997,43.018782,-87.917228,,,house,1,42,1,"stand-in: ground cleared for a freeway, built up on the 1951 air photograph",air-photo+invented

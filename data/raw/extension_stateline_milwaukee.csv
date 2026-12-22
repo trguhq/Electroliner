@@ -5,6 +5,8 @@
 # 1951 Milwaukee County air photograph for the Scott Street diagonal and the terminal. Points
 # 10-15 m uncertain in the map-read parts, about 5 m elsewhere. Read 2026-12-14.
 # Points north of 42.9973 are the city line in South 5th and 6th Streets.
+# (The seven points from 43.01801 to 43.01918, the diagonal from 5th Street to 6th Street, are no longer where the line
+# is laid: tools/build_route.py re-lays it there on the line measured from the county's photographs of 1951 and 1956.)
 42.49315,-87.84499
 42.50760,-87.84486
 42.50792,-87.84481

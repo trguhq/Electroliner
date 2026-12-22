@@ -3,7 +3,7 @@
 #pragma once
 #include "base.h"
 
-enum { ROAD_BRIDGE = 1, ROAD_TUNNEL = 2, ROAD_WITH_TRACK = 4 };     // 4: the street the track lies in (Milwaukee): not drawn as a road, kept for its traffic
+enum { ROAD_BRIDGE = 1, ROAD_TUNNEL = 2, ROAD_WITH_TRACK = 4, ROAD_BRICK = 8 };     // 4: the street the track lies in (Milwaukee): not drawn as a road, kept for its traffic; 8: paved in brick
 enum { ROAD_WATER = 4, ROAD_PATH = 5, ROAD_TRACK = 6 };       // 6: a cinder running track;       // 5: a gravel drive or walk in a cemetery or a park;       // kind 0 primary .. 3 residential; 4 is a watercourse, drawn the same way
 // Grounds traced from period photographs (data/loyola_grounds_1950.json, tools/build_scene.py; src/world.cpp grounds_feature):
 // 7 a concrete walk, 8 an asphalt drive (width: their width); 9 paving, its points taken three at a time as triangles cut to

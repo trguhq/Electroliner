@@ -2067,8 +2067,8 @@ void sim_draw(int w, int h) {
         Frame f = route_frame(rd, b.s);
         double lat = b.dir > 0 ? 3.1 : route_left(rd, b.s) - 3.1, drop = -0.6;
         double ds = b.s - ROUTE_STREET0;
-        if (ds > -20 && !(ds > 2215 && ds < 2500)) {            // in the streets of Milwaukee: on the sidewalk at the kerb, not in the roadway (the widths are build_street's, src/world.cpp)
-            double half = ds < 2215 ? 7.3 : ds < 3355 ? 7.8 : 6.2;
+        if (ds > -20 && world_track_paved(b.s)) {            // in the streets of Milwaukee (not on the private right-of-way between 5th and 6th Streets): on the sidewalk at the kerb, not in the roadway (the widths are build_street's, src/world.cpp)
+            double half = ds < 2360 ? 7.3 : ds < 3355 ? 7.8 : 6.2;
             lat = route_southbound(rd, b.s) * 0.5 + b.dir * (half + 0.7); drop = 0.1;
         }
         V3 foot = f.p + f.r * lat + V3{0, drop, 0};

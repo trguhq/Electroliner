@@ -44,7 +44,18 @@ LINE = os.environ.get('LINE', '')
 LDIR = os.path.join(ROOT, 'build', 'line_' + LINE) if LINE else os.path.join(ROOT, 'build')
 meta = json.load(open(os.path.join(LDIR, 'route_meta.json')))
 line = np.load(os.path.join(LDIR, 'route_line.npy'))           # x east, z south at each station
-SPLIT = float(meta.get('s0', 1e18))                             # beyond it nothing placed by the main line's own distances applies
+# Milwaukee: the private right-of-way from South 5th to South 6th Street was re-laid on its own line (tools/build_route.py),
+# up to 7 m from where it lay. The scene is still placed about the line as it lay before (data/mke_diagonal_placement.json:
+# those 109 stations), so that nothing placed by its distance from the line, or by the one stream of random numbers that
+# every tree and grave marker draws on, moves anywhere else; the two blocks themselves are then put right by hand, about
+# the line as it is (LINE_TRUE), at the end ("Milwaukee: the right-of-way from 5th Street to 6th Street", below).
+LINE_TRUE = line
+_mkd = os.path.join(ROOT, 'data/mke_diagonal_placement.json')
+if not LINE and os.path.exists(_mkd):
+    _pl = json.load(open(_mkd)); _plq = np.array(_pl['points'], float); _plk = int(_pl['k0'])
+    if np.abs(line[_plk] - _plq[0]).max() < 0.02 and np.abs(line[_plk + len(_plq) - 1] - _plq[-1]).max() < 0.02 and np.abs(line[_plk:_plk + len(_plq)] - _plq).max() > 0.5:
+        line = line.copy(); line[_plk:_plk + len(_plq)] = _plq
+SPLIT = float(meta.get('s0', 1e18))                           # beyond it nothing placed by the main line's own distances applies
 LINE_REACH = 650.0                                              # how far out buildings are taken along the line's own part
 STEP = meta['step']; L = (len(line) - 1) * STEP
 NSEC = int(L / SECTION) + 1
@@ -2098,6 +2109,113 @@ roads.sort(key=lambda r_: r_[0])
 print('the grounds of 1950 at Loyola and Mundelein: %d buildings dropped (%d rows), %d added; trees %d within the grounds taken out, %d traced; '
       'parking lots taken out %d; areas %d; walks, drives, paving and fixtures %d pieces' % (
       len(_lg_dropped), sum(1 for r_ in rows if 'the grounds of 1950' in str(r_[9])), len(_lg_new), _n0t - _n1t, _nlt, _n0l - len(lots), len(_LG['areas']), len(roads) - _nlr))
+
+# ---- Milwaukee: the right-of-way from 5th Street to 6th Street ----
+# The two blocks between Greenfield Avenue and Scott Street, South 5th and South 6th Streets, as the county's air photographs
+# of 1951 and 1956 show them (docs/DATA.md). Today's map has the old right-of-way as a street (South Baraga Street, laid
+# on it after the line closed in 1963), 5th Street bent into it and gone between Madison and Scott Streets, a slip road off
+# Scott Street, and 6th Street as two carriageways. In 1951: 5th and 6th Streets straight, Madison and Scott Streets
+# across them, the two tracks leaving 5th Street's roadway over its west kerb north of Madison Street, an alley across the
+# tracks midway, and the tracks coming into 6th Street's roadway over the south-east corner of Scott Street.
+# Done here, after everything else is placed, and only inside the box below: the streets, one intersection, 5th Street's
+# traffic, and the buildings, trees and parking that stand on the track as it now lies or on the streets put back.
+# ASSUMED: 5th Street north of Madison Street paved in brick like the part the track lies in (flag 8) and as wide;
+# ESTIMATED from the photographs: Scott Street 13 m between kerbs east of 6th Street.
+if not LINE and LINE_TRUE is not line:
+    _zx0, _zx1, _zz0, _zz1 = -20300.0, -20130.0, -111080.0, -110790.0           # the two blocks (x east, z south)
+    def _in_zone(q): q = np.asarray(q, float).reshape(-1, 2); return (q[:, 0] > _zx0) & (q[:, 0] < _zx1) & (q[:, 1] > _zz0) & (q[:, 1] < _zz1)
+    _ka, _kb = _plk - 20, _plk + len(_plq) + 20
+    _tl = np.vstack([LINE_TRUE[i_] + (LINE_TRUE[i_ + 1] - LINE_TRUE[i_]) * np.linspace(0, 1, 10, endpoint=False)[:, None] for i_ in range(_ka, _kb)])
+    _tt = np.gradient(_tl, axis=0); _tt /= np.linalg.norm(_tt, axis=1)[:, None]; _tlt = cKDTree(_tl)
+    def _lat_true(q):                                                           # metres to the right of our track as it lies now (the other track is 3.96 m to its left)
+        q = np.asarray(q, float).reshape(-1, 2); d_, k_ = _tlt.query(q)
+        return ((q - _tl[k_]) * np.stack([-_tt[k_, 1], _tt[k_, 0]], axis=1)).sum(1)
+    def _s_true(q): return (_ka + _tlt.query(np.asarray(q, float).reshape(-1, 2))[1] / 10.0) * STEP
+    def _on_track(q, margin): l_ = _lat_true(q); return (l_ > -3.96 - margin) & (l_ < margin)
+    def _near_poly(q, p, reach):                                                # within reach of a street's middle line
+        q = np.asarray(q, float).reshape(-1, 2); out = np.zeros(len(q), bool)
+        for a_, b_ in zip(p[:-1], p[1:]):
+            d_ = b_ - a_; t_ = np.clip(((q - a_) @ d_) / max(float(d_ @ d_), 1e-9), 0, 1)
+            out |= np.linalg.norm(q - (a_ + t_[:, None] * d_), axis=1) < reach
+        return out
+    # the streets
+    def _whole_in(p, x0, x1, z0, z1): return bool(((p[:, 0] > x0) & (p[:, 0] < x1) & (p[:, 1] > z0) & (p[:, 1] < z1)).all())
+    def _has(p, *pts): return all(np.linalg.norm(p - np.array(q_), axis=1).min() < 1.0 for q_ in pts)
+    _gone = []; _kept = []
+    for r in roads:
+        p = np.asarray(r[4], float)
+        if r[1] <= 3 and ((_whole_in(p, -20280.0, -20148.0, -111062.0, -110838.0) and not (np.abs(p[:, 1] + 110898.0) < 4.0).all())      # between the two streets: Baraga Street, the slip road, 6th Street's pieces, Scott Street's joined piece (not Madison Street)
+                          or _has(p, (-20178.5, -110897.0), (-20154.7, -110788.6))):                                                  # 5th Street where it bends into Baraga Street
+            _gone.append(r); continue
+        if r[1] <= 3 and len(p) == 2 and _has(p, (-20271.7, -111092.3), (-20271.3, -111059.8)): r = (r[0], r[1], r[2] | 4, r[3], p)      # 6th Street north of the curve: now wholly in the street the track lies in
+        if r[1] <= 3 and np.linalg.norm(p[0] - np.array([-20149.1, -111015.6])) < 1.0 and p[-1, 1] < -111060:                            # 5th Street north of Scott Street: straight on from the south, not bent towards Polcyn Street
+            p = p.copy(); m_ = p[:, 1] > -111040.0; p[m_, 0] = -20154.6; r = (r[0], r[1], r[2], r[3], p)
+        _kept.append(r)
+    _new = [(2, 4, 11.0, [(-20154.6, -110788.6), (-20154.6, -110867.3)]),                                        # 5th Street, Greenfield Avenue to where the tracks begin to leave it: drawn with the track
+            (2, 8, 14.6, [(-20156.58, -110867.3), (-20156.58, -110903.3), (-20156.58, -110930.0), (-20154.6, -111015.6)]),      # 5th Street on to Scott Street (brick, ASSUMED): its middle line where the roadway's is south of Madison Street
+            (3, 0, 13.0, [(-20274.58, -111012.5), (-20246.0, -111012.5), (-20160.0, -111013.0), (-20149.1, -111015.6)]),      # Scott Street, 6th to 5th
+            (0, 0, 15.6, [(-20274.58, -111064.0), (-20274.58, -110992.0), (-20272.0, -110905.0), (-20271.5, -110897.9), (-20271.5, -110888.7), (-20271.3, -110840.4)])]      # 6th Street south of the curve, one roadway, to Greenfield Avenue's side
+    for kind_, fl_, w_, q_ in _new:
+        q_ = np.array(q_, float); cur = [q_[0]]; run = 0.0
+        for a_, b_ in zip(q_[:-1], q_[1:]):
+            n_ = max(1, int(np.ceil(np.linalg.norm(b_ - a_) / 60.0)))
+            for i_ in range(1, n_ + 1):
+                c_ = a_ + (b_ - a_) * i_ / n_; run += np.linalg.norm(c_ - cur[-1]); cur.append(c_)
+                if run > 110: pc = np.array(cur); _kept.append((sec_of(float(_s_true(pc.mean(0))[0])), kind_, fl_, w_, pc)); cur = [c_]; run = 0.0
+        if len(cur) > 1: pc = np.array(cur); _kept.append((sec_of(float(_s_true(pc.mean(0))[0])), kind_, fl_, w_, pc))
+    _nr0 = len(roads); roads = sorted(_kept, key=lambda r: r[0])
+    # the intersection of Madison Street and the street today's map has on the right-of-way: it is 5th Street's with Madison Street
+    _nj = 0
+    for i_, j_ in enumerate(junctions):
+        if abs(j_[1] + 20178.5) < 1.0 and abs(j_[2] + 110897.0) < 1.0:
+            junctions[i_] = (j_[0], -20156.6, -110898.8, 0.0, -1.0, -1.0, 0.0, 7.3, 4.5, 1, 0, 1); _nj += 1
+    # 5th Street's traffic: straight on to Scott Street (it ran up the right-of-way)
+    _np = 0
+    for i_, pth in enumerate(paths):
+        if abs(pth[0][0] + 20178.5) > 1.5 or abs(pth[0][1] + 110897.0) > 1.5: continue
+        k_ = next((k_ for k_, a_ in enumerate(pth) if abs(a_[0] + 20154.7) < 1.0 and abs(a_[1] + 110788.6) < 1.0), None)
+        if k_ is None: continue
+        _olen = sum(math.hypot(pth[j_ + 1][0] - pth[j_][0], pth[j_ + 1][1] - pth[j_][1]) for j_ in range(k_))
+        ctl_ = np.array([(-20154.6, -111013.0), (-20156.58, -110930.0), (-20156.58, -110867.3), (-20154.9, -110840.0), (-20154.7, -110788.6)])
+        cc_ = np.concatenate([[0], np.cumsum(np.linalg.norm(np.diff(ctl_, axis=0), axis=1))]); tq_ = np.linspace(0, cc_[-1], int(round(cc_[-1] / 8.4)) + 1)
+        head_ = [(float(np.interp(t_, cc_, ctl_[:, 0])), float(np.interp(t_, cc_, ctl_[:, 1])), 0) for t_ in tq_[:-1]]
+        paths[i_] = head_ + list(pth[k_:])
+        tctl = sorted((t_[0], t_[1] + (cc_[-1] - _olen), t_[2], t_[3], t_[4]) if t_[0] == i_ else t_ for t_ in tctl); _np += 1
+    # what stands in the way: on the tracks as they now lie (5 m clear of a building, 4 m of a tree), on the streets put back
+    # and the alley, and the trees planted along the streets that are gone
+    # (a building: clear of the walks of 5th and Scott Streets, 2.7 m beyond the kerb; 6th Street was always there, and what
+    # fronts it stays. A tree: out of the roadways; those behind the kerbs stay.)
+    _alley = np.array([(-20264.0, -110955.5), (-20164.0, -110955.5)])
+    _sts_b = [(np.array(q_, float), w_ / 2 + 2.7) for kind_, fl_, w_, q_ in _new[1:3]] + [(_alley, 2.8)]
+    _sts_t = [(np.array(q_, float), w_ / 2 + 0.3) for kind_, fl_, w_, q_ in _new[1:]] + [(_alley, 2.5)]
+    def _in_way(q, margin, tree=False):
+        q = np.asarray(q, float).reshape(-1, 2); out = _on_track(q, margin)
+        for p_, h_ in (_sts_t if tree else _sts_b): out |= _near_poly(q, p_, h_)
+        return out & _in_zone(q)
+    _bdrop = set()
+    for i_, b in enumerate(blds):
+        p = np.asarray(b[7], float)
+        if not _in_zone(p.mean(0))[0]: continue
+        e_ = np.vstack([p, (p + np.roll(p, -1, axis=0)) / 2, p.mean(0)[None]])
+        if _in_way(e_, 5.0).any(): _bdrop.add(i_)
+    if _bdrop:
+        _rll = np.array([[float(r_[1]), float(r_[2])] for r_ in rows]); _rt = cKDTree(_rll)
+        for i_ in _bdrop:
+            c_ = np.asarray(blds[i_][7], float).mean(0); d_, k_ = _rt.query(np.array(unproj(*c_)), k=4)
+            for dd_, kk_ in zip(np.atleast_1d(d_), np.atleast_1d(k_)):
+                if dd_ < 3e-5 and rows[kk_][8]:
+                    rows[kk_] = rows[kk_][:8] + (0, 'dropped: stood on the North Shore Line\'s right-of-way between South 5th and South 6th Streets, Milwaukee, or on a street of 1951 there (was: %s)' % rows[kk_][9], rows[kk_][10]); break
+        blds = [b for i_, b in enumerate(blds) if i_ not in _bdrop]
+    _nt0 = len(trees); _tq = np.array([(t_[1], t_[2]) for t_ in trees]) if trees else np.zeros((0, 2))
+    _tdrop = _in_way(_tq, 4.0, True)
+    for r in _gone:
+        p = np.asarray(r[4], float)
+        if r[1] >= 2 and not (np.abs(p[:, 0] + 20271.6).max() < 1.5): _tdrop |= _near_poly(_tq, p, r[3] / 2 + 1.5) & _in_zone(_tq) & ~((_tq[:, 1] > -110842.0) & (np.abs(_tq[:, 0] + 20154.6) < 9.0))      # (not 6th Street's own rows, nor 5th Street's south of the bend)
+    trees = [t_ for t_, k_ in zip(trees, _tdrop) if not k_]
+    _nl0 = len(lots); lots = [l_ for l_ in lots if not _in_way(np.array([[l_[1], l_[2]]]), 6.0)[0]]
+    print('Milwaukee, 5th Street to 6th Street as in 1951: %d street pieces taken out, %d put in; %d intersection moved; %d traffic path straightened; %d buildings, %d trees and %d parking lots off the tracks and the streets' % (
+        len(_gone), len(roads) - (_nr0 - len(_gone)), _nj, _np, len(_bdrop), _nt0 - len(trees), _nl0 - len(lots)))
+    line = LINE_TRUE              # (the route map is drawn from the line as it lies)
 
 # ---- a line that leaves the main line: what it brings of its own ----
 # The simulator joins the main line's scene before SPLIT to this one's beyond it (src/line.cpp): the bulk lists by
