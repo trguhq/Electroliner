@@ -10562,7 +10562,7 @@ Two more kinds of name board, asked for as two settings that are on to begin wit
   and landmarks', which keeps its meaning and is now written as those two bits only), so that a browser with a choice
   kept from before has the new two on.
 
-## Names for switch towers (not yet published)
+## Names for switch towers (0.2.66)
 
 A fifth kind of name board and a fifth switch, "Switch tower names", on to begin with like the other names.
 `tools/build_placards.py` takes the towers from the table that draws them, `src/gen/switch_towers.cpp` (made by
