@@ -8752,3 +8752,16 @@ the way, the longest 12 ms, every mesh accounted for at every frame.
 how long the sections take to build), `SPOTF` (views from the free camera itself; `SPOTF_PLAIN` without the buildings
 in full) and `FLYCOST` (the free camera flown along a line). The software backend counts the draws, triangles and
 vertices it is handed and the bytes of mesh held (src/gfx_soft.h). Not run here: the tests and the web build.
+
+## Every cemetery filled with grave markers (not yet published)
+
+The scene held grave markers only within 380 m of the track, so a large cemetery's stones stopped in a line across it:
+Calvary, which runs 880 m back from the 'L', had them over 41 % of its ground from the Evanston line and 17 % from the
+main line. `tools/build_scene.py` now makes a second pass over each cemetery for the ground beyond 380 m, by the same
+rule (the same rows, spacing, share of lawns left open, kinds and heights), drawn from a stream of random numbers of its
+own so that nothing else the scene places by chance moves (the owner's instruction, 22 December 2026, after the
+question of drawing near detail by the eye's distance: stones that are not in the scene cannot be shown by any test).
+Counted by running the rule over the generated scene before the change: 31,699 more markers on the main line (20,929
+before) and 5,243 more on the Evanston line's own part (Calvary 3,568 to 8,638); about 378,000 triangles over the whole
+line, under 1 % of a frame beside Graceland and 1 to 2 % beside Calvary. The build prints "grave markers beyond 380 m of
+the track". It takes effect at the next making of the scene, on both lines.

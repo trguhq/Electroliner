@@ -1600,6 +1600,34 @@ for kind, p in areas:
                 h_ = rng.uniform(2.6, 5.5) if ty == 1 else rng.uniform(1.3, 2.0) if ty == 2 else rng.uniform(0.6, 1.1) if ty == 0 else 3.4
                 stones.append((sec_of(s_), x_, z_, ty, int(h_ * 20), int((ang + (rng.normal(0, 0.04))) % (2 * math.pi) / (2 * math.pi) * 256) % 256))
 stones.sort()
+# The rest of each cemetery, beyond 380 m of the track: the same rows by the same rule, for the far side of a large cemetery
+# as it shows from the train (Calvary in Evanston runs 880 m back from the 'L') and for an eye that leaves the line (the
+# free camera). They are drawn from a stream of random numbers of their own, so that nothing the scene places by chance
+# (the stones nearer the track above, the parking lots and all that follows) moves.
+_rng_far = np.random.default_rng(380); _n_far = 0
+for kind, p in areas:
+    if kind != 0: continue
+    lo, hi = p.min(0), p.max(0)
+    for bx_ in np.arange(lo[0], hi[0], 36.0):
+        for bz_ in np.arange(lo[1], hi[1], 36.0):
+            ang = _rng_far.uniform(-0.5, 0.5); ca, sa = math.cos(ang), math.sin(ang)
+            if _rng_far.random() < 0.18: continue                              # a lawn left open
+            gx, gz = np.meshgrid(np.arange(-16, 16, 3.1), np.arange(-16, 16, 4.6))
+            q = np.stack([bx_ + 18 + gx.ravel() * ca - gz.ravel() * sa, bz_ + 18 + gx.ravel() * sa + gz.ravel() * ca], axis=1)
+            q = q[_rng_far.random(len(q)) < 0.5]
+            if not len(q): continue
+            q = q[inside(p, q) & ~in_area(q, (2,))]
+            if not len(q): continue
+            qs, qd = locate(q); ok = (qd >= 380) & ~on_railway(q, 8.0)
+            if path_near is not None: ok &= path_near.dist(q) > 3.0
+            for (x_, z_), s_, k_ in zip(q, qs, ok):
+                if not k_: continue
+                r_ = _rng_far.random()
+                ty = 3 if r_ < 0.006 else 1 if r_ < 0.05 else 2 if r_ < 0.12 else 0
+                h_ = _rng_far.uniform(2.6, 5.5) if ty == 1 else _rng_far.uniform(1.3, 2.0) if ty == 2 else _rng_far.uniform(0.6, 1.1) if ty == 0 else 3.4
+                stones.append((sec_of(s_), x_, z_, ty, int(h_ * 20), int((ang + (_rng_far.normal(0, 0.04))) % (2 * math.pi) / (2 * math.pi) * 256) % 256)); _n_far += 1
+stones.sort()
+print('grave markers beyond 380 m of the track: %d' % _n_far)
 
 _stage('stones')
 # ---- parking lots beside the larger shops, works and public buildings, where the ground is clear ----
