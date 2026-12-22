@@ -1528,6 +1528,29 @@ keep[keep] = allpts.dist(cand[keep, :2]) > 2.5
 keep &= ~in_area(cand[:, :2], (0, 1, 3, 4))                          # the open land has trees of its own, a schoolyard and a pitch none
 if _jtree is not None: keep &= _jtree.query(cand[:, :2])[0] > 16.0  # an intersection is clear of trees
 trees = [(sec_of(s), x, z, int(h * 2), int(rng.integers(0, 256))) for (x, z, h), s, k in zip(cand, ts, keep) if k]
+# The street and yard trees beyond that limit (430 m of the track; 960 m at the Sedgwick and North Avenue turns), out to
+# wherever buildings are kept (reach_of): until 0.2.63 the houses beyond it stood on bare streets. They are the same
+# candidates, whose places and heights were drawn above with all the others, and pass the same tests. Their seeds, and
+# the thinning if any is asked for, come from a stream of random numbers of their own, so that nothing the scene placed
+# before this or places after it moves.
+# TREES_FAR_KEEP: the share of them kept at 430 m and at 840 m from the track (in proportion between, the second figure
+# beyond): (1, 1) keeps them all. With all of them a frame in the towns north of Howard holds up to a fifth more
+# triangles (docs/DATA.md), so they are thinned, as the owner chose on 22 December 2026: nine in ten kept at the old
+# limit (no edge to see there) falling to one in five at 840 m and beyond, about half of them in all, which keeps every
+# frame within about a ninth.
+TREES_FAR_KEEP = (0.9, 0.2)
+_rng_far = np.random.default_rng(430)
+far_line = ~near_line & ~on_railway(cand[:, :2], 9.0)
+keep_far = far_line.copy(); keep_far[far_line] = built_up(cand[far_line, :2], 42)
+keep_far[keep_far] = allpts.dist(cand[keep_far, :2]) > 2.5
+keep_far &= ~in_area(cand[:, :2], (0, 1, 3, 4))
+if _jtree is not None: keep_far &= _jtree.query(cand[:, :2])[0] > 16.0
+_ix = np.flatnonzero(keep_far)
+keep_far[_ix] = np.array([td[i_] < reach_of(cand[i_, :2], float(ts[i_])) for i_ in _ix], bool)      # the buildings' own reach, place by place
+_ix = np.flatnonzero(keep_far)
+keep_far[_ix] = _rng_far.random(len(_ix)) < TREES_FAR_KEEP[0] + (TREES_FAR_KEEP[1] - TREES_FAR_KEEP[0]) * np.clip((td[_ix] - 430.0) / 410.0, 0, 1)
+print('street and yard trees: %d within 430 m of the track, %d more beyond it out to the buildings\' reach' % (int(keep.sum()), int(keep_far.sum())))
+trees += [(sec_of(s), x, z, int(h * 2), int(_rng_far.integers(0, 256))) for (x, z, h), s, k in zip(cand, ts, keep_far) if k]
 for kind, p in areas:                                                 # scattered, thicker in a cemetery
     if kind > 1: continue                                             # not in water, a schoolyard or a pitch
     lo, hi = p.min(0), p.max(0); n_ = int(poly_area_(p) / (420 if kind == 0 else 4000 if id(p) in GP_SPARSE else 700))

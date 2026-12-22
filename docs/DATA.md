@@ -8765,3 +8765,81 @@ Counted by running the rule over the generated scene before the change: 31,699 m
 before) and 5,243 more on the Evanston line's own part (Calvary 3,568 to 8,638); about 378,000 triangles over the whole
 line, under 1 % of a frame beside Graceland and 1 to 2 % beside Calvary. The build prints "grave markers beyond 380 m of
 the track". It takes effect at the next making of the scene, on both lines.
+
+## The stations drawn in parts; street and yard trees out to the buildings' reach (not yet published)
+
+Two of the things left for a decision in "What is drawn by its distance from the eye", above; the owner said yes to both
+(22 December 2026).
+
+**The stations.** The platforms, shelters, canopies, lamps and signs of every station of the line are one mesh (156,310
+triangles on the main line, with the platforms' ends closed and railed) and their lamplight another (157,842), and both
+were drawn in every frame wherever the eye was: a train in open country drew every platform from Roosevelt Road to
+Milwaukee. Each mesh is now cut into parts by place as it is built (`mesh_parts`, src/mesh.cpp: runs of its triangles in
+the order they were made, none reaching more than 150 m across the ground, so nothing is moved and the whole would be
+drawn exactly as before; 187 parts and 107), and a frame draws the parts whose boxes can be in the picture (`draw_parts`
+and `in_view`, src/sim.cpp): not wholly behind the eye, off a side of the view, or beyond its far plane. Parts that
+follow one another go as one draw. A part of the lamplight must also lie within the 380 m at which lamplight has faded
+out. No distance of its own is set on the stations at this setting: lamps and lit windows show a long way after dark (the
+haze dims a lamp less than half as fast as a wall), so the far plane, which cut them off before, still decides. The
+distances are in one place, src/world.h: `VIEW_FAR` (the far plane, 16,000 m), `STATION_REACH` (three times that, so it
+leaves out nothing the far plane does not; brought in, it draws fewer stations), `STATION_PART`, `LAMPLIGHT_REACH`.
+
+Nothing changes in what is seen: 41 pictures before and after are the same in every pixel (the cab and the free camera at
+seven places on the main line and two on the Evanston line, by day and at 10 p.m.; the cab's view turned to the side and
+back at Howard and wide in the Loop at night; from Roosevelt Road, where the far stations stand at the far plane; 400 m
+short of Dempster Street, at the edge of its lamplight). The software renderer does not cut at the far plane as the page
+does, so for these comparisons it was told to (`soft_far_clip`; `SOFT_FAR=1` in tools/shot.cpp; off otherwise, and the
+Roosevelt Road pictures are the same without it too).
+
+Triangles a frame, before and after (`VIEWCOST`; free camera 200 m off the track, 40 m up; 10 a.m. and 10 p.m.):
+
+| place | cab, day | cab, night | free camera, day | free camera, night |
+|---|---|---|---|---|
+| the Loop, Lake Street | 8,597,713 to 8,449,883 | 8,912,031 to 8,608,887 | 8,705,983 to 8,558,153 | 8,955,137 to 8,651,993 |
+| Graceland Cemetery | 4,912,757 to 4,806,987 | 5,063,967 to 4,800,355 | 4,952,391 to 4,814,483 | 5,103,581 to 4,807,831 |
+| Loyola | 4,112,951 to 4,001,891 | 4,193,777 to 3,927,877 | 4,142,071 to 4,034,077 | 4,256,747 to 3,993,913 |
+| open country (31.1 mi) | 1,101,301 to 959,573 | 1,253,239 to 953,669 | 1,156,473 to 1,019,597 | 1,308,323 to 1,013,605 |
+| Milwaukee (92.6 mi) | 3,447,476 to 3,293,886 | 3,542,164 to 3,230,732 | 3,637,620 to 3,484,030 | 3,732,636 to 3,421,204 |
+
+That is 2 to 5 per cent fewer from the cab by day in the city and 13 in open country; 3 to 9 and 24 at night. The draws
+are the same to within one (the Loop 2384 and 2171 at night, open country 516 and 506 to 505), and so is the mesh held
+(the parts are 9 KB).
+
+**Trees.** `tools/build_scene.py` set street and yard trees only within 430 m of the track (960 m at the Sedgwick and
+North Avenue turns) while buildings are kept to 520 m in the city, 840 m north of Howard and further in places
+(`reach_of`): beyond 430 m the houses stood on bare streets. The same candidates (a tree each side every 13 m along the
+lesser streets, with gaps; one near every second house or flat) are now kept out to the buildings' reach, by the same
+tests (within 42 m of a building, clear of footprints, junctions, the railway and the open land). Their places and
+heights were always drawn with the others'; their seeds come from a stream of random numbers of their own, so that
+nothing the scene placed before or places after moves. It takes effect at the next making of the scene, on both lines.
+
+Counted by running the rule over the scene as generated (within the old limit that run places 56,633 trees where the
+scene has 56,857, so it counts as the builder does; the builder's new lines, run on the same candidates, pick the same
+trees): 42,062 more on the main line (11,077 from 430 to 520 m, 23,818 from 520 to 840 m, 7,167 beyond: at the two
+turns, in the Lake Street strip and across the large cemeteries and parks) and 4,636 more on the Evanston line's own
+part. In leaf a tree is
+50 or 70 triangles and about 4 KB of mesh: 2.5 million triangles over the whole main line and 0.5 MB more scene data. In
+a frame from the cab: the Loop 848 more trees, 50,000 triangles (0.6 per cent); Graceland 3,167 and 190,000 (4.0);
+Loyola 2,602 and 156,000 (3.9); open country at 31 mi 1,208 and 73,000 (7.6); Milwaukee at 92.6 mi 3,090 and 186,000
+(5.6). It is more than a tenth in the towns north of Howard, where houses with trees fill the whole 840 m and the frame
+is light: about North Chicago and Waukegan (42.5 to 47.6 mi) up to 270,000 on 1,699,000 (16 per cent), Kenosha (57 to
+64 mi) 422,000 on 2,116,000 (20), Racine (67 to 72 mi) 342,000 on 2,115,000 (16), Milwaukee's south side (88 to 91 mi)
+375,000 to 452,000 on 3,095,000 (12 to 14), Skokie (18 to 19 mi) 180,000 on 2,056,000 (9); on the Evanston line from
+Wilmette on (20.5 to 22 mi) about 11. Those frames stay under a third of the Loop's; the mesh held there grows by up to
+31 MB (Kenosha 209 MB before). Bare in winter a tree is 86 triangles, so the shares are somewhat higher then.
+
+`TREES_FAR_KEEP` in the builder thins them by distance if that is wanted (the share kept at 430 m and at 840 m, in
+proportion between, the second figure beyond). All of them were kept at first; shown the figures above, the owner chose
+to thin them (22 December 2026), and it is now (0.9, 0.2): nine in ten at the old limit, so that no edge shows there,
+falling to one in five at 840 m and beyond. Counted by running the builder's own lines over the candidates
+(nothing built): about 22,000 of the 42,062 kept on the main line, and the most in any frame about 11 per cent (the cab
+at 60.6 mi, Kenosha) against 20; 19 of the 754 frames 200 m apart along the line gain more than a tenth and none more
+than 12 per cent. Other shares tried the same way: (2/3, 1/3) 20,466; (1, 0.1) 21,720 and 10.6 per cent; (1, 0.2) 23,981
+and 11.8; (0.75, 0.25) 20,280 and 10.2. The build prints
+"street and yard trees: N within 430 m of the track, M more beyond it out to the buildings' reach": on the main line M
+should be about 22,000 and the scene's trees about 96,000 in all (74,051 before); on the Evanston line its own trees
+should rise from 10,695 to about 13,100.
+
+`tools/shot.cpp`: `SECTIONTRIS=file` writes every section's triangles (its own mesh, lamplight, lattice near and far), for
+working out what a frame holds anywhere along the line without rendering it. Not run here: the tests, the web build and
+the scene build.

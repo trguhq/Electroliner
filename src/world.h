@@ -46,6 +46,15 @@ struct Section { Mesh mesh, lights, lodNear, lodFar; V3 anchor; bool loaded; V3 
 // wide, bands: where the eye roams, the buildings a train does not pass closely and their bands (bands[side * WIDE_BANDS + b],
 // side 0 left of the line, 1 right; null where the world is built for a train, or the section has none)
 // full: built in full; false: lean, as the render quality has a section far ahead (quality.h): it has no lamplight
+// The stations of the whole line are one mesh and their lamplight another, each drawn in parts (src/sim.cpp: build_stations
+// cuts them with mesh_parts, draw_parts draws them): a part is drawn while any of its box can be in the picture (not behind
+// the eye, off a side of the view or beyond its far plane, VIEW_FAR) and lies within the render quality's stationNear of the
+// eye. At Ultra that is three times the far plane, beyond its farthest corner in any picture up to five times as wide as it
+// is high, so that it leaves out nothing the far plane does not cut off already; brought in, it draws fewer stations. A
+// part of the lamplight must also lie within LAMPLIGHT_REACH, where lamplight has faded out. STATION_PART: no part reaches
+// further than this across the ground.
+const double VIEW_FAR = 16000.0;        // the far plane of the picture's near layer (sim_draw)
+const double STATION_PART = 150.0;
 const double LAMPLIGHT_REACH = 380.0;      // lamplight on the ground and a lamp's halo have faded out by here (the backends: web/electroliner.js, src/gfx_soft.cpp)
 double world_lamplight_from(const Section& s, V3 eye);      // how far the nearest of a section's lamplight can be from the eye (1e30: it has none)
 // (the lattice's distance, Quality::lattice, is 1665 m at Ultra: it was 330 m to 0.2.34, 495 m in 0.2.35, 740 m in 0.2.36, 1110 m before the last change of 0.2.37)

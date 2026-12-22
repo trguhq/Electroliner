@@ -26,7 +26,7 @@ struct Quality {
     double seeNear;                     // a depot's or a church's rooms seen through its windows
     double evNear, evFar;               // the Evanston line's station houses: whole and seen into; their distant form
     double lattice;                     // the open lattice of steel towers, catenary bridges and switch towers; plain solid members beyond
-    double stationNear, stationLamps;   // the stations' mesh, cut into parts: a part is drawn within this; its lamplight within this
+    double stationNear;                 // the stations of the whole line, one mesh cut into parts (world.h): a part is drawn within this (Ultra: three times the far plane, which leaves out nothing)
     double gates, signals, boards;      // crossing gates and wigwags; block and siding signals; speed boards
     double trains, trainPoles, trainGlass, trainGlow;      // other trains (the North Shore's, the CTA's, the branches', the yard's cars); their poles; their window glass; their headlights and markers
     double ctaPoles, ctaGlow;           // a CTA train's poles; its marker lamps after dark
