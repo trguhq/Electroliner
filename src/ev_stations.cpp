@@ -361,6 +361,11 @@ void nsl_platform(const Ctx& c, double s0, double s1, double c0, double c1) {
               wood = rgb(0.30, 0.36, 0.30), trim = rgb(0.80, 0.77, 0.66);
     auto lat = [&](double s, double d) { double a, b; tracks_at(*c.rd, s, a, b); return b - 1.55 - d; };      // d metres beyond the platform's track edge
     const double W = 3.0;
+    for (int e = 0; e < 2; e++) {      // (not yet published) its ends, which stood open: the edge board, the framing's end (as deep as each side's face), a railing across from 0.3 m in from the track's edge to the railing along the back (plat_end, src/world.cpp)
+        const double se = e ? s1 : s0; const Frame E = route_frame(*c.rd, se);
+        const bool cornerPost = e == 0 && NEAR && !(s0 >= c0 - 0.1 && m_min(s0 + 4, s1) <= c1 + 0.1);      // (the pipe railing beyond the roof has its post at the first corner)
+        plat_end(mb, c.anchor, *c.rd, PlatEndSpec{PE_NSL, -1, E.p + E.r * lat(se, 0) + UP * PH, E.p + E.r * lat(se, W) + UP * PH, E.t * (e ? 1.0 : -1.0), 0.6, 1.6, true, 0.30, 0.10, true, !cornerPost, false, rgb(0.42, 0.33, 0.24), STEEL31});
+    }
     for (double s = s0; s < s1 - 0.05; s += 4) {
         double sb = m_min(s + 4, s1);
         V3 i0 = at_track(c, s, lat(s, 0), PH), o0 = at_track(c, s, lat(s, W), PH), i1 = at_track(c, sb, lat(sb, 0), PH), o1 = at_track(c, sb, lat(sb, W), PH);

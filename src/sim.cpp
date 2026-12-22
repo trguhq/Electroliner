@@ -391,6 +391,7 @@ static void platform_fitted(MeshBuilder& mb, const RouteData& rd, const StationP
         if (timber(e ? n - 1 : 0)) {
             pface(mb, at(q.I, q.y - DECK), at(q.O, q.y - DECK), at(q.O, q.y), at(q.I, q.y), out, scale(p.high ? c : wood, 0.6));
             railing(q.I + q.r * (sd * 0.5), q.y, q.O - q.r * (sd * 0.08), q.y);
+            { const V3 yy = {0, q.y - q.I.y, 0}; plat_end_seen(PE_FITTED, p.station, q.I + yy, q.O + V3{0, q.y - q.O.y, 0}, q.y - DECK, out, q.I + q.r * (sd * 0.5) + yy, q.O - q.r * (sd * 0.08) + yy); }      // (for the tools' audit of the platforms' ends)
             continue;
         }
         const double run = 1.8; const V3 fi = q.I + out * run, fo = q.O + out * run;
@@ -601,6 +602,7 @@ static void build_stations(const World& w) {
         for (int k = 0; k < ROUTE_TRACKS; k++) { double t = route_track(rd, s, k); if (t < TRACK_ABSENT) T[n++] = t; }
         return n;
     };
+    int curSt = -1;                                              // the station being built (for the audit of the platforms' ends)
     auto islands = [&](double at, const EvPlan* plan) {      // plan: a station modelled in src/ev_stations.cpp (its canopy and stairs its own)
         double T[4]; int nt = tracksAt(at, T), built = 0;
         for (int i = 0; i + 1 < nt; i++) {
@@ -609,18 +611,30 @@ static void build_stations(const World& w) {
             double a, b, s0 = at, s1 = at;
             while (s0 > at - 105 && gap(s0 - 5, a, b) > 4.9) s0 -= 5;
             while (s1 < at + 105 && s1 + 5 <= (line_cta_end() > 0 ? m_min(line_cta_end(), route_length(rd)) : route_length(rd)) - 3 && gap(s1 + 5, a, b) > 4.9) s1 += 5;      // (not past the end of the track, at a terminal: the CTA's, Linden, on a line going on as the North Shore's)
+            const double h = 1.15, edge = 1.55;
+            // (not yet published) Not into the path of a side track that crosses between the two (a crossover beyond the
+            // platform at Berwyn; at Howard the lead that leaves across its north end): each end is drawn back 5 m at a time
+            // until every side track's centre line stands 1.45 m clear of it (the platform's own tracks stand 1.55 m off)
+            for (int e = 0; e < 2; e++)
+                for (int st = 0; st < 10 && s1 - s0 > 45; st++) {
+                    double ae = 0, be = 0; const double se = e ? s1 : s0; gap(se, ae, be); const Frame E = route_frame(rd, se); bool foul = false;
+                    for (int k = 0; k <= 4 && !foul; k++) { const V3 q = E.p + E.r * (be + edge + (ae - be - 2 * edge) * k / 4); foul = world_track_distance(rd, q.x, q.z, E.p.y, 3.0, 2.3, 4) < 1.45; }
+                    if (!foul) break;
+                    if (e) s1 -= 5; else s0 += 5;
+                }
             if (s1 - s0 < 40) continue;
             built++;
-            const double h = 1.15, edge = 1.55;
             V3 up = {0, h, 0}, dn = {0, -0.5, 0};
+            for (int e = 0; e < 2; e++) {      // (not yet published) its ends: the edge board, the framing's end, a railing across between the two tracks (plat_end, src/world.cpp)
+                double ae = 0, be = 0; const double se = e ? s1 : s0; gap(se, ae, be); const Frame E = route_frame(rd, se);
+                plat_end(mb, anchor, rd, PlatEndSpec{PE_ISLAND, curSt, E.p + E.r * (be + edge) + up, E.p + E.r * (ae - edge) + up, E.t * (e ? 1.0 : -1.0), h + 0.5, h + 0.5, true, 0.30, 0.30, true, true, false, timber, rgb(0.22, 0.27, 0.24)});
+            }
             for (double s = s0; s < s1 - 0.01; s += 5) {
                 double a0, b0, a1, b1; gap(s, a0, b0); gap(s + 5, a1, b1);
                 Frame A = route_frame(rd, s), B = route_frame(rd, s + 5);
                 V3 l0 = A.p + A.r * (b0 + edge) - anchor, r0 = A.p + A.r * (a0 - edge) - anchor, l1 = B.p + B.r * (b1 + edge) - anchor, r1 = B.p + B.r * (a1 - edge) - anchor;
                 mb.quad(l0 + up, r0 + up, r1 + up, l1 + up, snow ? rgb(0.80, 0.81, 0.84) : timber);
                 mb.quad(l0 + dn, l0 + up, l1 + up, l1 + dn, scale(timber, 0.7)); mb.quad(r0 + up, r0 + dn, r1 + dn, r1 + up, scale(timber, 0.7));
-                if (s == s0) mb.quad(r0 + dn, l0 + dn, l0 + up, r0 + up, scale(timber, 0.6));
-                if (s + 5 > s1 - 0.01) mb.quad(l1 + dn, r1 + dn, r1 + up, l1 + up, scale(timber, 0.6));
             }
             double c0 = s0 + (s1 - s0) * 0.22, c1 = s1 - (s1 - s0) * 0.22;                 // canopy
             if (plan) { c0 = m_max(s0, at + plan->c0); c1 = m_min(s1, at + plan->c1); }
@@ -688,6 +702,10 @@ static void build_stations(const World& w) {
                 for (int k = 0; k < 14; k++) lights.tri(v, v + 2 + (u32)k, v + 1 + (u32)k, true);
             }
         }
+        for (int e = 0; e < 2; e++) {      // (not yet published) its ends, which stood open: the edge board, the framing's end, a railing across from 0.3 m in from the track's edge to the railing along the back, whose post stands at the first corner (plat_end, src/world.cpp)
+            const Frame E = fr(at + (e ? half : -half));
+            plat_end(mb, anchor, rd, PlatEndSpec{PE_SIDE, curSt, E.p + E.r * (side * e0) + up, E.p + E.r * (side * e1) + up, E.t * (e ? 1.0 : -1.0), h + 0.5, h + 0.5, true, 0.30, 0.0, true, e != 0, false, timber, rgb(0.22, 0.27, 0.24)});
+        }
         if (ownHouse) return;
         // The station house and the stairs, after photographs of the Loop and North Side stations
         // (chicago-l.org): a sheet-metal house at platform level behind the middle of the platform,
@@ -737,6 +755,7 @@ static void build_stations(const World& w) {
     for (int i = 0; i < w.scene->nstations; i++) {
         const SceneStation& st = w.scene->stations[i];
         EvPlan plan; const int ev = ev_station(st.name, st.s); const bool own = ev >= 0 && ev_plan(ev, plan);      // the Evanston line's modelled stations
+        curSt = i;
         if (st.kind == STATION_ALT_STOP) {
             // The southbound Loop line is the Outer track: its platform outside it; and the Inner Loop's platform outside the
             // track beside it (a side track, 3.95 m off in Wells Street and 4.0 m in Van Buren Street: found here by its
@@ -1002,6 +1021,7 @@ static void build_stations(const World& w) {
             sbox(mb, o + V3{-2.4, 3.55, -3.6}, o + V3{2.4, 4.3, 3.6}, roof);
         }
     }
+    if (PLAT_ENDS_ON) plat_ends_probe(mb, anchor);
     g->stations = mb.finish();
     g->stationLights = lights.finish();
 }

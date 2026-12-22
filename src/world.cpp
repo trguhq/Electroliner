@@ -4041,9 +4041,56 @@ static void build_fixtures(MeshBuilder& mb, MeshBuilder& nb, MeshBuilder& fb, co
 // Plain track, drawn simply: a bed of ties, two rails, and under it either the steel
 // structure (girders, a bent every 50 ft) or ballast, with a bank where the track stands
 // above the ground as the wide grid has it.
+// ---- The end of a high platform (not yet published; src/world.h says what is drawn) ----
+bool PLAT_ENDS_ON = false;
+static Vec<PlatEnd> PLAT_ENDS; static int PLAT_ENDS_SEEN = 0;
+static void plat_end_note(int kind, int station, V3 a, V3 b, double foot, V3 out, bool rail, V3 ra, V3 rb) {
+    if (!PLAT_ENDS_ON) return;
+    out.y = 0; PLAT_ENDS.push(PlatEnd{kind, station, a, b, foot, normalize(out), rail, ra, rb, 0});
+}
+void plat_end_seen(int kind, int station, V3 a, V3 b, double foot, V3 out, V3 ra, V3 rb) { plat_end_note(kind, station, a, b, foot, out, true, ra, rb); }
+void plat_end(MeshBuilder& mb, V3 anchor, const RouteData& rd, const PlatEndSpec& e) {
+    const V3 up = {0, 1, 0}, A = e.a - anchor, B = e.b - anchor, out = normalize(V3{e.out.x, 0, e.out.z});
+    auto face = [&](V3 p0, V3 p1, V3 p2, V3 p3, V3 want, Col c) { if (dot(cross(p1 - p0, p3 - p0), want) < 0) mb.quad(p0, p3, p2, p1, c); else mb.quad(p0, p1, p2, p3, c); };
+    const double EDGE = 0.24;
+    if (e.faces) {
+        face(A - up * EDGE, B - up * EDGE, B, A, out, scale(e.wood, 0.80));                                     // the edge board under the deck's last plank
+        if (e.dropA > EDGE + 0.02 || e.dropB > EDGE + 0.02) face(A - up * m_max(e.dropA, EDGE), B - up * m_max(e.dropB, EDGE), B - up * EDGE, A - up * EDGE, out, scale(e.wood, 0.60));      // the framing's end
+    }
+    // the railing across, clear of every track
+    const double W = length(e.b - e.a), NEED = 1.7, railY = e.a.y - 1.15; const V3 w = (e.b - e.a) * (1 / m_max(W, 1e-6));
+    V3 ra = e.a + w * e.inA, rb = e.b - w * e.inB; bool pa = e.postA, pb = e.postB, on = W - e.inA - e.inB >= 0.9;
+    const int kinds = e.ownTracks ? 7 : 6;
+    if (on) {
+        const V3 c = (ra + rb) * 0.5;
+        if (world_track_distance(rd, c.x, c.z, railY, 3.0, 2.3, kinds) < length(rb - ra) / 2 + NEED) {      // a track near: the longest part of it that stands clear
+            const int N = 8; int best0 = 0, bestN = 0, run0 = 0, run = 0;
+            for (int k = 0; k <= N; k++) {
+                const V3 q = ra + (rb - ra) * ((double)k / N);
+                if (world_track_distance(rd, q.x, q.z, railY, 3.0, 2.3, kinds) >= NEED) { if (!run) run0 = k; run++; if (run > bestN) { bestN = run; best0 = run0; } } else run = 0;
+            }
+            const V3 r0 = ra, r1 = rb;
+            if (bestN < 2 || length(r1 - r0) * (bestN - 1) / N < 0.9) on = false;
+            else { ra = r0 + (r1 - r0) * ((double)best0 / N); rb = r0 + (r1 - r0) * ((double)(best0 + bestN - 1) / N); if (best0 > 0) pa = true; if (best0 + bestN - 1 < N) pb = true; }
+        }
+    }
+    if (on) {
+        const V3 p = ra - anchor, q = rb - anchor;
+        mb.quad(p + up * 0.95, q + up * 0.95, q + up * 1.05, p + up * 1.05, e.railc); mb.quad(p + up * 0.50, q + up * 0.50, q + up * 0.57, p + up * 0.57, e.railc);
+        for (int k = 0; k < 2; k++) {
+            if (!(k ? pb : pa)) continue;
+            const V3 o = k ? q : p, x = w * 0.05, z = out * 0.05, h = up * 1.05;
+            face(o - x + z, o + x + z, o + x + z + h, o - x + z + h, out, scale(e.railc, 0.85)); face(o - x - z, o + x - z, o + x - z + h, o - x - z + h, out * -1.0, scale(e.railc, 0.85));
+            face(o - x - z, o - x + z, o - x + z + h, o - x - z + h, w * -1.0, e.railc); face(o + x - z, o + x + z, o + x + z + h, o + x - z + h, w, e.railc);
+            face(o - x - z + h, o + x - z + h, o + x + z + h, o - x + z + h, up, e.railc);
+        }
+    }
+    plat_end_note(e.kind, e.station, e.a, e.b, e.a.y - (e.faces ? m_max(m_min(e.dropA, e.dropB), EDGE) : m_min(e.dropA, e.dropB)), out, on, on ? ra : e.a, on ? rb : e.a);
+}
 // ---- platforms of the old elevated lines (src/gen/old_stations.cpp) ----
 // A wooden deck at car-floor height on steel posts, a railing along the side away from the track,
 // a peaked canopy on a row of posts down the middle, and a stair to the street. Generic forms.
+static bool OLD_ENDS_NOTED = false;      // (the audit's own pass over them, world_old_platform_ends: their ends are noted then, not as the sections about the train are built)
 static void build_old_platforms(MeshBuilder& mb, const World& w, int idx, V3 anchor) {
     const RouteData& rd = *w.route;
     const Col wood = snowed(rgb(0.44, 0.38, 0.31), 0.5), woodLo = rgb(0.33, 0.28, 0.23), iron = rgb(0.20, 0.25, 0.22), roofc = snowed(rgb(0.30, 0.31, 0.31), 0.6), under = rgb(0.24, 0.25, 0.24);
@@ -4088,12 +4135,33 @@ static void build_old_platforms(MeshBuilder& mb, const World& w, int idx, V3 anc
             }
         } else
         box(c, d * (L / 2), nl * hw, deck - 0.22, deck, wood, woodLo);
+        bool capped[2] = {false, false};
         if (s.flags & 8)                                                 // on posts down to the street, a pair every 9 m or so
-            for (int k = 0, n = (int)(L / 9) + 1; k <= n; k++)
+            for (int k = 0, n = (int)(L / 9) + 1; k <= n; k++) {
+                bool any = false;
                 for (int sd = -1; sd <= 1; sd += 2) {
                     V3 q = a + d * (L * k / n) + nl * (sd * (hw - 0.35)); double g = world_ground(rd, q.x, q.z);
-                    if (deck - 0.22 - g > 0.6) box(q, d * 0.13, nl * 0.13, g - 0.3, deck - 0.22, iron, iron);
+                    if (deck - 0.22 - g > 0.6) { box(q, d * 0.13, nl * 0.13, g - 0.3, deck - 0.22, iron, iron); any = true; }
                 }
+                // (not yet published) and a cap across each pair under the deck: the end of the framing, seen where the platform stops
+                if (any) {      // (its two faces and its underside: its top lies under the deck, its ends in the posts)
+                    const V3 m = a + d * (L * k / n), u = d * 0.14, v = nl * (hw - 0.23); V3 p[4] = {m - u - v, m - u + v, m + u + v, m + u - v};
+                    for (int q = 0; q < 4; q++) p[q].y = deck - 0.42;
+                    const V3 hh = {0, 0.20, 0};
+                    face(p[0], p[1], p[1] + hh, p[0] + hh, d * -1.0, scale(iron, 0.9)); face(p[3], p[2], p[2] + hh, p[3] + hh, d, scale(iron, 0.9)); face(p[0], p[1], p[2], p[3], V3{0, -1, 0}, scale(iron, 0.7));
+                    if (k == 0) capped[0] = true; if (k == n) capped[1] = true;
+                }
+            }
+        if (!low) {
+            // (not yet published) a railing across each end (plat_end): from the corner post of the railing along a side, or
+            // from 0.3 m in from a side a track runs along. (The audit notes these ends only on its own pass over them.)
+            const bool was = PLAT_ENDS_ON, rl = (s.flags & 2) != 0, rr = (s.flags & 4) != 0; if (!OLD_ENDS_NOTED) PLAT_ENDS_ON = false;
+            for (int e = 0; e < 2; e++) {
+                V3 q = e ? b : a; q.y = deck; const double drop = capped[e] ? 0.42 : 0.22;
+                plat_end(mb, anchor, rd, PlatEndSpec{PE_OLD, i, q + nl * hw, q - nl * hw, d * (e ? 1.0 : -1.0), drop, drop, false, rl ? 0.06 : 0.30, rr ? 0.06 : 0.30, !rl, !rr, true, wood, iron});
+            }
+            PLAT_ENDS_ON = was;
+        }
         for (int sd = -1; sd <= 1; sd += 2) {                            // the railing: left (flag 2) is +nl
             if (low || !(s.flags & (sd > 0 ? 2 : 4))) continue;
             V3 e = c + nl * (sd * (hw - 0.06));
@@ -4126,6 +4194,101 @@ static void build_old_platforms(MeshBuilder& mb, const World& w, int idx, V3 anc
             }
         }
     }
+}
+// ---- (for the tools' audit, tools/shot.cpp PLATENDS) the ends of the high platforms as they are drawn: what closes each ----
+int plat_ends(const PlatEnd** list) { *list = PLAT_ENDS.d; return PLAT_ENDS.n; }
+// does the segment from p to q pass through one of these opaque triangles of the mesh, one that stands within 45 degrees of
+// square to it?
+static bool seg_hits(const MeshBuilder& mb, const Vec<int>& cand, V3 p, V3 q) {
+    const V3 d = q - p; const double ld = length(d);
+    for (int c = 0; c < cand.n; c++) {
+        V3 v[3]; for (int k = 0; k < 3; k++) { const Vertex& x = mb.v[(int)mb.io[cand[c] + k]]; v[k] = V3{x.p[0], x.p[1], x.p[2]}; }
+        const V3 e1 = v[1] - v[0], e2 = v[2] - v[0], n = cross(e1, e2); const double ln = length(n), den = dot(n, d);
+        if (ln < 1e-9 || m_abs(den) < 0.7 * ln * ld) continue;
+        const double t = dot(n, v[0] - p) / den; if (t < 0 || t > 1) continue;
+        const V3 h = p + d * t - v[0];
+        const double d11 = dot(e1, e1), d12 = dot(e1, e2), d22 = dot(e2, e2), h1 = dot(h, e1), h2 = dot(h, e2), det = d11 * d22 - d12 * d12;
+        if (det < 1e-12) continue;
+        const double u = (d22 * h1 - d12 * h2) / det, w = (d11 * h2 - d12 * h1) / det;
+        if (u >= -1e-4 && w >= -1e-4 && u + w <= 1 + 1e-4) return true;
+    }
+    return false;
+}
+// What closes each end noted since the last probe, in the mesh as built (its points relative to `anchor`):
+//  - the deck's end: at three places across it, 0.10 m under the deck's top, a face square to the platform within 0.35 m
+//    of the end;
+//  - the framing's: the same half way down from the deck's underside (0.25 m under its top) to the foot noted; where no
+//    more than 0.3 m is noted under the deck's top there is none to close, and it goes with the deck's end;
+//  - a railing across it: at 0.35 and 0.65 of the way across, a bar between 0.3 and 1.2 m over the deck, from 0.45 m
+//    inside the end to 0.15 m beyond it (looked for along the platform and upwards, every 14 mm).
+void plat_ends_probe(const MeshBuilder& mb, V3 anchor) {
+    Vec<int> cand;
+    for (int e = PLAT_ENDS_SEEN; e < PLAT_ENDS.n; e++) {
+        PlatEnd& E = PLAT_ENDS[e]; const V3 a = E.a - anchor, b = E.b - anchor, c = (a + b) * 0.5; const double R = length(b - a) / 2 + 1.5, deck = a.y, foot = E.foot - anchor.y;
+        cand.n = 0;
+        for (int i = 0; i + 2 < mb.io.n; i += 3) {
+            double lo[3] = {1e30, 1e30, 1e30}, hi[3] = {-1e30, -1e30, -1e30};
+            for (int k = 0; k < 3; k++) { const Vertex& x = mb.v[(int)mb.io[i + k]]; for (int q = 0; q < 3; q++) { lo[q] = m_min(lo[q], (double)x.p[q]); hi[q] = m_max(hi[q], (double)x.p[q]); } }
+            if (hi[0] < c.x - R || lo[0] > c.x + R || hi[2] < c.z - R || lo[2] > c.z + R || hi[1] < foot - 1 || lo[1] > deck + 2) continue;
+            cand.push(i);
+        }
+        auto across = [&](double u, double y) { V3 p = a + (b - a) * u; p.y = y; return seg_hits(mb, cand, p + E.out * 0.35, p - E.out * 0.35); };
+        int f = 0;
+        if (across(0.2, deck - 0.10) && across(0.5, deck - 0.10) && across(0.8, deck - 0.10)) f |= 1;
+        const double fy = (deck - 0.25 + foot) / 2;
+        if (deck - foot <= 0.3 ? (f & 1) != 0 : across(0.2, fy) && across(0.5, fy) && across(0.8, fy)) f |= 2;
+        bool bar = true;
+        for (int q = 0; q < 2 && bar; q++) {
+            V3 p = a + (b - a) * (q ? 0.65 : 0.35); bool hit = false;
+            for (double o = 0.0037; o < 0.9 && !hit; o += 0.0137) {
+                V3 h0 = p + E.out * 0.15, h1 = p - E.out * 0.45; h0.y = h1.y = deck + 0.3 + o;
+                V3 v0 = p + E.out * (0.15 - o * (0.6 / 0.9)), v1 = v0; v0.y = deck + 0.3; v1.y = deck + 1.2;
+                hit = seg_hits(mb, cand, h0, h1) || seg_hits(mb, cand, v0, v1);
+            }
+            bar = hit;
+        }
+        if (bar) f |= 4;
+        E.found = f;
+    }
+    PLAT_ENDS_SEEN = PLAT_ENDS.n; cand.release();
+}
+void world_old_platform_ends(const World& w) {
+    for (int idx = 0; idx < w.nsections; idx++) {
+        bool any = false; V3 anchor = {0, 0, 0};
+        for (int i = 0; i < NOLD_PLATS + NNSL_PLATS && !any; i++) { const ScenePlat& s = i < NOLD_PLATS ? OLD_PLATS[i] : NSL_PLATS[i - NOLD_PLATS]; if (s.sec == idx) { any = true; anchor = V3{s.ax, s.y, s.az}; } }
+        if (!any) continue;
+        MeshBuilder mb; OLD_ENDS_NOTED = true; build_old_platforms(mb, w, idx, anchor); OLD_ENDS_NOTED = false; plat_ends_probe(mb, anchor);
+        mb.v.release(); mb.io.release(); mb.ib.release();
+    }
+}
+double world_track_distance(const RouteData& rd, double x, double z, double y, double below, double above, int kinds, int* which, double* railY) {
+    double best = 1e9, s = 0, lat = 1e9; int id = -1; double ry = 0; if (kinds & 1) route_locate(rd, x, z, s, lat);
+    const Frame f = route_frame(rd, s);
+    if (m_abs(lat) < 60 && f.p.y > y - below && f.p.y < y + above) {
+        best = m_abs(lat); id = 0; ry = f.p.y;
+        for (int k = 0; k < ROUTE_TRACKS; k++) { const double t = trk_drawn(rd, s, k); if (t < TRACK_ABSENT && m_abs(lat - t) < best) { best = m_abs(lat - t); id = k + 1; } }
+    }
+    if ((kinds & 2) && rd.nalt >= 4) {                             // (the southbound Loop line: about the nearest of its own points, every half metre)
+        int near = -1; double nd = 1e30;
+        for (int k = 0; k < rd.nalt; k++) { const double dx = rd.alt[k * 3] - x, dz = rd.alt[k * 3 + 2] - z, d2 = dx * dx + dz * dz; if (d2 < nd) { nd = d2; near = k; } }
+        const double sp = (rd.altS1 - rd.altS0) / (rd.nalt - 1);
+        if (nd < (15 + sp) * (15 + sp))
+            for (double q = rd.altS0 + (near - 1.5) * sp; q <= rd.altS0 + (near + 1.5) * sp; q += 0.5) {
+                Frame g; if (!route_alt_frame(rd, q, g) || g.p.y < y - below || g.p.y > y + above) continue;
+                const double dx = g.p.x - x, dz = g.p.z - z, dd = m_sqrt(dx * dx + dz * dz); if (dd < best) { best = dd; id = 9; ry = g.p.y; }
+            }
+    }
+    for (int i = 0; (kinds & 4) && i < NBRANCH_RAILS; i++) {
+        const SceneRail& p = BRANCH_RAILS[i];
+        if (p.next < 0 || m_abs(p.x - x) > 30 || m_abs(p.z - z) > 30 || !rail_here(i) || (p.kind & 8192)) continue;
+        const SceneRail& q = BRANCH_RAILS[p.next];
+        const double dx = q.x - p.x, dz = q.z - p.z, l2 = dx * dx + dz * dz, u = l2 > 1e-9 ? m_clamp(((x - p.x) * dx + (z - p.z) * dz) / l2, 0, 1) : 0;
+        const double ex = p.x + dx * u - x, ez = p.z + dz * u - z, d = m_sqrt(ex * ex + ez * ez), ty = branch_height(rd, p) + (branch_height(rd, q) - branch_height(rd, p)) * u;
+        if (d < best && ty > y - below && ty < y + above) { best = d; id = 10 + i; ry = ty; }
+    }
+    if (which) *which = id;
+    if (railY) *railY = ry;
+    return best < 15 ? best : 1e9;
 }
 // The subway's portal at 13th Street (SUBWAY_PORTAL, from tools/old_l.py): a concrete headwall across the
 // cut with an opening for each track, dark within, and behind it the box of the tunnel's roof, as far in
