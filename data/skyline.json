@@ -1638,113 +1638,138 @@
   "rank": 14,
   "name": "Bankers Building",
   "name_today": "Clark Adams Building, 105 W. Adams",
-  "address": "105 W. Adams St (SW corner Clark & Adams)",
-  "lat": 41.87913,
-  "lon": -87.63135,
+  "address": "105 W. Adams St (the west side of Clark St from Adams to Quincy)",
+  "lat": 41.8790896,
+  "lon": -87.6311849,
   "year": 1927,
   "height_ft_cited": 476,
   "height_m": 145.1,
   "top_m": 145.1,
   "floors": 41,
   "plan": {
-   "ew_m": 52.0,
-   "ns_m": 40.0,
-   "shape": "U open to the north (Adams): a central tower rising from a low base, flanked by taller wings (description sourced)",
-   "note": "Dimensions [estimated]. Top floor 456 ft, architectural top 476 ft (sourced)."
+   "ew_m": 37.85,
+   "ns_m": 54.65,
+   "shape": "its long front on Clark Street: a base of four storeys over the whole lot; over it an H of 23 storeys, a block along Adams Street and one along Quincy Street joined by a middle range, with a court 20.9 m wide and 12 m deep open east to Clark Street over the base and a court 5.7 m deep on the alley over the 7th floor; the tower over the middle range, its shaft 13.9 by 39.2 m with its long axis north and south, its two ends stopping at the 36th floor, its middle part 10.2 by 21.4 m rising to the 41st",
+   "note": "OpenStreetMap's outline (way 73711002) 37.85 m on Adams Street by 54.65 m on Clark Street; the old record had it 52 by 40 m with a court open north to Adams Street and its west third on the Rookery's lot. 'Above the four-story base, the building is H-shaped in plan presenting a deeper U shape to the Clark Street facade and a shallower light court above the seventh floor along the alley. This U extension terminates at the 23rd floor and the center shaft extends another 18 stories' (the National Register's nomination, 2013). The plan's parts and every height from the lidar surface of 2022 (figures to about half a metre; the surface lies about 0.7 m east of the outline). Over the sidewalk: the base's roof in the Clark Street court 16.5 m; the alley court's floor 26.0 to 26.6; the H's roofs 80.4 (the 23rd floor), the middle range's 84.0; the tower's ends 124.5 with a penthouse on each to 128.0; its middle part's roof 141.5, the highest point 145.8 (476 ft to the top of the architecture is 145.1 m; the top floor 456 ft: the Council on Tall Buildings). Storeys of 3.363 m over the base [estimated: 19, 32 and 37 of them give 80.4, 124.1 and 140.9 m]."
   },
   "tiers": [
    {
     "from_m": 0,
-    "to_m": 15,
-    "ew_m": 52,
-    "ns_m": 40,
+    "to_m": 80.4,
+    "ew_m": 37.85,
+    "ns_m": 16.6,
     "offset_east_m": 0,
+    "offset_south_m": -19.0,
+    "shape": "box",
+    "note": "the base of four storeys and the block along Adams Street, 23 storeys (sourced; the lidar: 80.4 m)"
+   },
+   {
+    "from_m": 0,
+    "to_m": 80.4,
+    "ew_m": 37.85,
+    "ns_m": 17.1,
+    "offset_east_m": 0,
+    "offset_south_m": 18.75,
+    "shape": "box",
+    "note": "the block along Quincy Street"
+   },
+   {
+    "from_m": 0,
+    "to_m": 84.0,
+    "ew_m": 20.1,
+    "ns_m": 20.9,
+    "offset_east_m": -3.15,
+    "offset_south_m": -0.25,
+    "shape": "box",
+    "note": "the middle range between them (the lidar: 84.0 m)"
+   },
+   {
+    "from_m": 0,
+    "to_m": 26.6,
+    "ew_m": 5.7,
+    "ns_m": 20.9,
+    "offset_east_m": -16.05,
+    "offset_south_m": -0.25,
+    "shape": "box",
+    "note": "under the alley's court: seven storeys (sourced; the lidar: 26.0 m)"
+   },
+   {
+    "from_m": 0,
+    "to_m": 16.5,
+    "ew_m": 12.0,
+    "ns_m": 20.9,
+    "offset_east_m": 12.9,
+    "offset_south_m": -0.25,
+    "shape": "box",
+    "note": "under the Clark Street court: the base's four storeys (sourced; the lidar: 16.5 m)"
+   },
+   {
+    "from_m": 84.0,
+    "to_m": 124.5,
+    "ew_m": 13.9,
+    "ns_m": 39.2,
+    "offset_east_m": -0.05,
     "offset_south_m": 0,
     "shape": "box",
-    "note": "low base [estimated]"
+    "note": "the tower's shaft, to the 36th floor at its two ends (the lidar: 124.5 m)"
    },
    {
-    "from_m": 15,
-    "to_m": 80,
-    "ew_m": 15,
-    "ns_m": 40,
-    "offset_east_m": -18.5,
-    "offset_south_m": 0,
+    "from_m": 124.5,
+    "to_m": 141.5,
+    "ew_m": 10.2,
+    "ns_m": 21.4,
+    "offset_east_m": -1.1,
+    "offset_south_m": 0.1,
     "shape": "box",
-    "note": "west wing, about 22-23 storeys [estimated]"
+    "note": "its middle part, to the 41st floor (sourced; the lidar: 141.5 m)"
    },
    {
-    "from_m": 15,
-    "to_m": 80,
-    "ew_m": 15,
-    "ns_m": 40,
-    "offset_east_m": 18.5,
-    "offset_south_m": 0,
-    "shape": "box",
-    "note": "east wing [estimated]"
-   },
-   {
-    "from_m": 15,
-    "to_m": 80,
-    "ew_m": 22,
-    "ns_m": 24,
-    "offset_east_m": 0,
-    "offset_south_m": 8,
-    "shape": "box",
-    "note": "centre block behind the light court [estimated]"
-   },
-   {
-    "from_m": 80,
-    "to_m": 125,
-    "ew_m": 22,
-    "ns_m": 24,
-    "offset_east_m": 0,
-    "offset_south_m": 6,
-    "shape": "box",
-    "note": "tower [estimated]"
-   },
-   {
-    "from_m": 125,
-    "to_m": 139,
-    "ew_m": 18,
-    "ns_m": 20,
-    "offset_east_m": 0,
-    "offset_south_m": 6,
-    "shape": "box",
-    "note": "upper setback; top floor 456 ft / 139 m (sourced)"
-   },
-   {
-    "from_m": 139,
+    "from_m": 141.5,
     "to_m": 145.1,
-    "ew_m": 13,
-    "ns_m": 14,
-    "offset_east_m": 0,
-    "offset_south_m": 6,
+    "ew_m": 10.2,
+    "ns_m": 21.4,
+    "offset_east_m": -1.1,
+    "offset_south_m": 0.1,
     "shape": "box",
-    "note": "terra cotta top stage; 476 ft (sourced)"
+    "note": "its crown: 476 ft to the top of the architecture (sourced)"
    }
   ],
   "colours": {
    "walls": [
-    0.66,
-    0.54,
-    0.42
+    0.49,
+    0.43,
+    0.345
    ],
    "crown": [
-    0.76,
-    0.72,
-    0.64
+    0.57,
+    0.52,
+    0.43
    ],
-   "note": "Brick-clad (buff/brown) with cast stone at the base and terra cotta at the top (sourced materials; exact hue estimated)."
+   "note": "Buff brick over a base of cast stone on a granite bulkhead, the stone carried to the fifth floor (the National Register's nomination); cream terra cotta sills and crowns. The postcard of the 1920s shows the brick buff; photographs of 2014 show it nearly black with soot, buff where it has been patched: darkened here for the twenty-three years to 1950 [shade assumed]."
   },
-  "lit_at_night": "Not documented.",
+  "lit_at_night": "No lighting of the building itself was found, and none is drawn: the offices' windows light one by one, the shops and the lobby at dusk.",
   "sources": [
    "https://en.wikipedia.org/wiki/Clark_Adams_Building",
-   "https://www.skyscrapercenter.com/building/id/9864",
-   "https://www.chicago.gov/content/dam/city/depts/zlup/Historic_Preservation/Publications/Bankers_Building_Prelim_Summ.pdf"
+   "https://npgallery.nps.gov/NRHP/GetAsset/NRHP/12001238_text (the National Register's nomination of the West Loop-LaSalle Street Historic District, 2013: its account of the building and its photographs of 2012)",
+   "https://www.skyscrapercenter.com/building/id/9864 (the Council on Tall Buildings: 476 ft to the top of the architecture, the top floor 456 ft, 41 floors)",
+   "https://commons.wikimedia.org/wiki/Category:Clark_Adams_Building (the Newberry Library's postcard no. 314 of the 1920s; Curt Teich's no. 136, a bird's-eye view from the Board of Trade; photographs of 2013 to 2022 from Clark Street and the Federal Plaza)",
+   "https://data.isgs.illinois.edu/arcgis/rest/services/Elevation/IL_Cook_DSM_2022/ImageServer (Illinois State Geological Survey: Cook County's lidar surface model of 2022, 1 ft cells; the ground from IL_Cook_DTM_2022)",
+   "https://www.openstreetmap.org/way/73711002",
+   "https://www.chicago.gov/content/dam/city/depts/zlup/Historic_Preservation/Publications/Bankers_Building_Prelim_Summ.pdf (the Commission on Chicago Landmarks' preliminary summary: not read, the city's site refuses automated requests)"
   ],
-  "confidence": 2,
-  "height_ft_cited_m": 145.1
+  "confidence": 4,
+  "height_ft_cited_m": 145.1,
+  "coord_basis": "the middle of OpenStreetMap's outline (way 73711002), 37.85 m on Adams Street by 54.65 m on Clark Street, the street grid turned 1.00 degree from the frame's east",
+  "notes": "Standing (the Clark Adams Building). Modelled in full (src/foreman_bankers.cpp): the plan and the heights measured (the lidar surface of 2022 over OpenStreetMap's outline), the tower's window columns counted on a photograph of 2014, the Clark Street blocks' bays counted on the same, the Adams and Quincy Street fronts, the base and the crowns estimated from photographs and two postcards (docs/DATA.md). The lattice mast on its roof today is not drawn.",
+  "model": {
+   "kind": "bankers",
+   "plan_m": [
+    37.85,
+    54.65
+   ],
+   "grid_deg": 1.0,
+   "note": "src/foreman_bankers.cpp: the lidar surface of 2022 (Illinois State Geological Survey), OpenStreetMap's outline, the National Register's district nomination (2013) and its photograph 37, postcards of the 1920s-40s, photographs of 2013-2022"
+  }
  },
  {
   "rank": 15,

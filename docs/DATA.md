@@ -6150,3 +6150,66 @@ the windows and the entrances.
     with tall openings and carving; a plain band stands for them), the bank's name or signs (none was found for
     1950), the banking hall. No photograph of about 1950 was found: the confidence is 3.
   - Triangles close to and far off: 9,360 and 1,292.
+
+- **The Bankers Building** (Burnham Brothers, 1927; today the Clark Adams Building), 105 W. Adams Street: the west
+  side of Clark Street from Adams Street to Quincy Street, with an alley between it and the Rookery; 250 m north of
+  the 'L' on Van Buren Street, up Clark Street, and 215 m east of the 'L' on Wells Street. Sources: the National
+  Register's district nomination (2013), its account and its photograph 37 (2012, from the Federal Plaza); the
+  Council on Tall Buildings (476 ft to the top of the architecture, the top floor 456 ft, 41 floors); the Newberry
+  Library's postcard no. 314 of the 1920s (from the north-east) and Curt Teich's no. 136, a bird's-eye view from the
+  Board of Trade of the 1930s or 1940s (from the south-west), both on Wikimedia Commons; photographs of 2013 to 2022
+  (Commons, Category:Clark Adams Building: the Clark Street side from the Federal Plaza, the top, the entrance from
+  below); the lidar surface; OpenStreetMap's outline (way 73711002, 37.85 by 54.65 m) and West Quincy Street's
+  centre line 6 m south of it. The Commission on Chicago Landmarks' preliminary summary was not read (the city's
+  site refuses automated requests).
+  - "Located on a corner lot, the building has primary facades on both Clark and Adams Streets, with the building's
+    main entrance on Clark Street. The building is 41 stories overall and is composed of stepped massing. Above the
+    four-story base, the building is H-shaped in plan presenting a deeper U shape to the Clark Street facade and a
+    shallower light court above the seventh floor along the alley. This U extension terminates at the 23rd floor and
+    the center shaft extends another 18 stories creating a dramatic tower. The building's base is of cast stone set
+    on a granite bulkhead. The stone extends to the fifth floor where the building transitions to brick cladding.
+    Recessed spandrels accentuate the building's verticality ... detail at the fifth floor cornice line and at the
+    pediment above the fourth floor where the deep light court begins ... Exterior alterations include: remodeled
+    storefronts, typically within original openings; window alterations; and air conditioning units cut into walls
+    ... Replacement brick at repairs is lighter, presumably intended to match the original brick, which is now
+    heavily soiled" (the nomination).
+  - *The plan* (the lidar, which lies about 0.7 m east of the outline): the base of four storeys over the whole lot;
+    over it an H, a block along Adams Street and one along Quincy Street, each the lot's whole width and about 17 m
+    deep, joined by a middle range; between the blocks on Clark Street a court 20.9 m wide and 12 m deep over the
+    base, and on the alley a court 5.7 m deep over the 7th floor; the tower over the middle range, its shaft 13.9 m
+    east and west by 39.2 m, its long axis north and south; the tower's two ends stop at the 36th floor, each with
+    a penthouse 6 m wide, and its middle part, 10.2 by 21.4 m, goes on to the 41st.
+  - *Heights over the sidewalk* (the lidar): the base's roof in the Clark Street court 16.5 m; the alley court's floor
+    26.0 to 26.6; the H's roofs 80.4 (the 23rd floor), the middle range's 84.0, penthouses on them to 85 and 87; the
+    tower's ends 124.5, their penthouses 128.0; the middle part's roof 141.5, the highest point 145.8 (476 ft is
+    145.1 m). Nineteen, thirty-two and thirty-seven storeys of 3.363 m over the base give 80.4, 124.1 and 140.9 m:
+    the 23rd, the 36th and the 41st floors.
+  - *Drawn:* the base on the three streets in cast stone on a dark granite bulkhead, each bay with a shop window and
+    a pair of windows to the 2nd, 3rd and 4th floors, a cornice over the fourth, the fifth floor in stone under its
+    own cornice line; the main entrance in the middle of the Clark Street court's base, a doorway in black granite
+    with a granite panel over it (a photograph of 2013 from the door: the panel carries the name and MCMXXVII) and
+    the pediment over the fourth floor; the blocks in buff brick, a pair of windows to the bay between piers running
+    up unbroken, with cream sills and darker recessed spandrels: three bays on each block's Clark Street end between
+    broad corner piers (the photographs of 2012 and 2014), seven on Adams Street and on Quincy Street; the tower's
+    long faces with fourteen columns of single windows, three to each end and eight between (the photograph of
+    2014), its east face carried down into the court; the middle part's long faces with the eight middle columns
+    going on as four columns of single windows between two broad corner piers, in each of those a pair of windows
+    to four storeys and a small square light over them (the same photograph); a terra cotta band, a parapet and a
+    row of finials on the blocks, on the tower's ends at the 36th floor and on its top (the two postcards show
+    Gothic crestings with pinnacles there; the photographs of 2012 on show plain parapets); the penthouses; the
+    alley's side and its court in darker brick with single windows.
+  - *After dark:* the offices' windows one by one, the shops and the lobby at dusk; no floodlighting was found, and
+    none is drawn.
+  - ESTIMATED: the storey (3.363 m) and the base's division (the ground storey 5.0 m, three storeys to 16.5 m); the
+    seven bays on Adams Street (the postcard does not let them be counted surely); the courts' sides (four
+    columns); the pediment's and the entrance's sizes; the finials' form and height (1.2 to 1.8 m; 476 ft is taken
+    to their tops). ASSUMED: the crestings still standing in June 1950 (no dated photograph between the linen
+    postcard and 2012 was found); the brick's shade after twenty-three years of smoke, between the postcard's buff
+    and today's near black; Quincy Street's front like Adams Street's (it is seen only edge on); the tower's west
+    face like its east, its ends with five columns and the top stage's ends with three; the alley's side; the
+    shops' fronts; the name on the entrance's panel in 1950 (drawn bare); the penthouses standing in 1950.
+  - NOT DONE: the crestings' real form (pinnacles, corner turrets and traceried top storeys in the postcards), the
+    carved panels and relief spandrels of the base, the blocks' two top storeys with their taller frames, the
+    Burlington Railroad's ticket office at the corner (the nomination: there in 1940; no picture found). The
+    lattice mast on the roof today is later and is not drawn.
+  - Triangles close to and far off: 13,718 and 1,937.

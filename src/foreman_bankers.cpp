@@ -10,7 +10,15 @@
 //    2013). The plan and every height from the lidar surface of 2022 (Illinois State Geological Survey, IL_Cook_DSM_2022)
 //    over OpenStreetMap's outline (way 145625873), checked against photographs of 2012-2015 (the nomination; Wikimedia
 //    Commons).
-//  - The Bankers Building: below, with its own notes.
+//  - The Bankers Building (Burnham Brothers, 1926-27), 105 W. Adams Street at the south-west corner of Clark Street: "41
+//    stories overall and is composed of stepped massing. Above the four-story base, the building is H-shaped in plan
+//    presenting a deeper U shape to the Clark Street facade and a shallower light court above the seventh floor along the
+//    alley. This U extension terminates at the 23rd floor and the center shaft extends another 18 stories creating a
+//    dramatic tower. The building's base is of cast stone set on a granite bulkhead. The stone extends to the fifth floor
+//    where the building transitions to brick cladding"; its main entrance on Clark Street (the same nomination). 476 ft to
+//    the top of the architecture (the Council on Tall Buildings). The plan and every height from the lidar surface over
+//    OpenStreetMap's outline (way 73711002), checked against the nomination's photograph 37 and photographs of 2014
+//    (Wikimedia Commons) and two postcards of the 1920s-40s (the Newberry Library's no. 314; Curt Teich's no. 136).
 // Night: the offices' windows light one by one, the shops and lobbies at dusk. No floodlighting was found for either
 // building, and none is drawn. docs/DATA.md says what is ESTIMATED and what is ASSUMED.
 #include "skyline.h"
@@ -125,6 +133,9 @@ struct Style {
     Col pier, span;             // the piers' stone; the spandrels
     double share;               // the share of the rooms lit after dark
     int far;                    // far off: a pane to this many storeys
+    double mull;                // a mullion this wide up the strip's middle (a pair of windows to the bay); 0: none
+    double sill;                // a sill of the trim's colour this high under each window; 0: none
+    Col trim;
 };
 // n bays from a0 to a1 along a wall (the piers at the two ends of the row are half piers: a corner pier is the caller's)
 struct Bays { double a0, a1; int n; };
@@ -168,10 +179,12 @@ void strips(MeshBuilder& mb, const Wall& w, double s0, double s1, double y0, int
         double yb = y0;
         for (int j = 0; j < nfl; j++) {
             const double g0 = y0 + j * fh + st.wy0, g1 = y0 + j * fh + st.wy1;
-            if (g0 > yb + 1e-6) rect(mb, w, l, r, yb, g0, dr, st.span);
+            if (g0 > yb + 1e-6) rect(mb, w, l, r, yb, g0 - st.sill, dr, st.span);
+            if (st.sill > 0) rect(mb, w, l, r, g0 - st.sill, g0, dr + 0.04, st.trim);
             rect(mb, w, l, r, g0, g1, dr - 0.05, office(id, i, j, st.share));
             yb = g1;
         }
+        if (st.mull > 0) rect(mb, w, (l + r) / 2 - st.mull / 2, (l + r) / 2 + st.mull / 2, y0, yt, dr + 0.05, st.pier);
         if (!flush && y1 > yb + 1e-6) rect(mb, w, l, r, yb, y1, dr, st.span);
     }
     if (s1 > s + 1e-6) rect(mb, w, s, s1, y0, y1, d, st.pier);
@@ -270,8 +283,8 @@ const double A_W = A_B + 17 * A_FH, A_WP = 82.1, A_24 = 88.6, A_T = A_B + 33 * A
 // spandrels; the base's window frames dark bronze; the alley's and the lot line's walls brick [ASSUMED]
 const Col ALIME = K(0.61, 0.595, 0.55), ALIME_L = K(0.67, 0.655, 0.61), ATC = K(0.21, 0.185, 0.16), AGRAN = K(0.43, 0.43, 0.435), AGRAN_D = K(0.36, 0.36, 0.37),
           ABRZ = K(0.17, 0.19, 0.17), ABRICK = K(0.56, 0.50, 0.42);
-const Style AOFF = {0.56, 0.36, 0.90, 2.75, ALIME, ATC, 0.22, 4};
-const Style ABRK = {0.42, 0.12, 0.95, 2.70, ABRICK, ABRICK, 0.20, 4};
+const Style AOFF = {0.56, 0.36, 0.90, 2.75, ALIME, ATC, 0.22, 4, 0, 0, ALIME};
+const Style ABRK = {0.42, 0.12, 0.95, 2.70, ABRICK, ABRICK, 0.20, 4, 0, 0, ABRICK};
 
 // A bay of the granite base on a street front, from s0 to s1: the ground storey's window, the tall opening of the 2nd to
 // 4th floors between fluted piers (bronze frames, dark spandrels), the 5th floor's square windows
@@ -430,9 +443,200 @@ void foreman(MeshBuilder& mb) {
 }
 }   // namespace
 
+// ============================================================================================================================
+// The Bankers Building
+// ============================================================================================================================
+namespace {
+// The frame: u east along Adams Street, v south along Clark Street (Adams Street on the north at v = -BV, Clark Street on the
+// east at u = BU, Quincy Street on the south; an alley on the west between it and the Rookery), centred on OpenStreetMap's
+// outline, 37.85 by 54.65 m.
+// The plan, from the lidar surface of 2022 (which lies about 0.7 m east of the outline; figures to about half a metre):
+//  - the base of four storeys over the whole lot, 16.5 m;
+//  - an H of 23 storeys over it: a block along Adams Street and one along Quincy Street, each the lot's whole width
+//    and about 17 m deep, joined by the middle range; between them on Clark Street a court 20.9 m wide and 12 m deep over
+//    the base, and on the alley a court 5.7 m deep over the 7th floor (26.6 m);
+//  - the tower over the middle range: its shaft 13.9 m east and west by 39.2 m, its two ends stopping at 124.5 m (the
+//    36th floor) with a penthouse 6 m wide on each to 128.0; its middle part, 10.2 by 21.4 m, to its roof at 141.5 (the
+//    41st floor).
+// Storeys of 3.363 m over the base (19 of them to the 23rd floor's roof at 80.4 m, 32 to 124.1, 37 to 140.9: the lidar's
+// levels within 0.6 m, so the storey is ESTIMATED from them and the storey counts are the sources' 23 and 41).
+const double BU = 18.925, BV = 27.325;
+const double B_CN = -10.7, B_CS = 10.2;                     // the courts' north and south sides
+const double B_TW = -7.0, B_TE = 6.9, B_TV = 19.6;          // the tower's shaft
+const double B_SW = -13.2;                                  // the middle range's west face (the alley court's back)
+const double B_T2[4] = {-6.2, 4.0, -10.6, 10.8};            // the tower's middle part over the 36th floor
+const double B_G = 5.0, B_B = 16.5, B_FH = 3.363, B_5 = B_B + B_FH;
+const double B_W = B_B + 19 * B_FH, B_WP = 82.0, B_7 = B_B + 3 * B_FH, B_SP = B_W + B_FH, B_E = 124.5, B_EP = 126.0, B_R = 141.5, B_RP = 143.3, B_FIN = 145.1;
+// Buff brick, twenty-three years in the Loop's smoke (photographs of 2014 show it nearly black, buff where it has been
+// patched) [the shade for 1950 ASSUMED]; cream terra cotta and cast stone, sooted; a granite bulkhead
+const Col BBRICK = K(0.49, 0.43, 0.345), BBRICK_D = K(0.40, 0.355, 0.29), BTC = K(0.57, 0.52, 0.43), BSTONE = K(0.61, 0.585, 0.52), BGRAN = K(0.22, 0.22, 0.225),
+          BBRZ = K(0.24, 0.20, 0.14);
+const Style BPAIR = {0.64, 0.22, 0.85, 2.55, BBRICK, BBRICK_D, 0.22, 4, 0.34, 0.22, BTC};      // the wings: a pair of windows to the bay
+const Style BONE = {0.54, 0.18, 0.85, 2.55, BBRICK, BBRICK_D, 0.22, 4, 0, 0.22, BTC};          // the tower: single windows in columns
+const Style BSTN = {0.62, 0.30, 0.90, 3.00, BSTONE, BBRZ, 0.30, 3, 0.30, 0, BSTONE};           // the base's 2nd to 4th floors in cast stone
+const Style BALY = {0.44, 0.12, 0.90, 2.50, BBRICK_D, BBRICK_D, 0.20, 4, 0, 0, BBRICK_D};      // the alley and its court: plain
+
+// The base of a street front from s0 to s1 in nb bays: the granite bulkhead and the shops' windows, the 2nd to 4th floors
+// in cast stone (a pair of windows to the bay), the cornice over the fourth floor
+void b_base(MeshBuilder& mb, const Wall& w, double s0, double s1, int nb) {
+    const int id = SEQ++;
+    const double bw = (s1 - s0) / nb;
+    for (int b = 0; b < nb; b++) {
+        const double a = s0 + b * bw + 0.7, c = s0 + (b + 1) * bw - 0.7;
+        rect(mb, w, s0 + b * bw, a, FY, B_G, 0, BSTONE); rect(mb, w, c, s0 + (b + 1) * bw, FY, B_G, 0, BSTONE);
+        rect(mb, w, a, c, FY, 0.7, 0, BGRAN); rect(mb, w, a, c, 4.2, B_G, 0, BSTONE);
+        opening(mb, w, a, c, 0.7, 4.2, 0.3, BSTONE, shopglass(hash2(id * 37 + b, SEED + 11)));
+    }
+    strips(mb, w, s0, s1, B_G, 3, (B_B - B_G) / 3, Bays{s0, s1, nb}, BSTN, true);
+    block(mb, w, s0 - 0.1, s1 + 0.1, B_B - 0.35, B_B + 0.3, 0, 0.22, BTC, CLOSE);
+}
+// The crown of a wall from s0 to s1 at y: the terra cotta band under it, the parapet to yp, and (the two postcards) a
+// finial over every `step` metres and at the ends, to yf [the finials' form ESTIMATED; standing in 1950 ASSUMED]
+void b_crown(MeshBuilder& mb, const Wall& w, double s0, double s1, double y, double yp, double yf, double step) {
+    rect(mb, w, s0, s1, y - 0.75, y, 0.03, BTC);
+    parapet(mb, w, s0, s1, y, yp, BTC);
+    if (yf <= yp) return;
+    const int n = (int)((s1 - s0) / step + 0.5);
+    for (int i = 0; i <= n; i++) {
+        const double x = s0 + (s1 - s0) * i / (n > 0 ? n : 1), hw = i == 0 || i == n ? 0.55 : 0.32;
+        block(mb, w, m_max(x - hw, s0), m_min(x + hw, s1), yp, yf - (CLOSE ? 0.5 : 0), -0.45, 0.06, BTC, false);
+        if (CLOSE) block(mb, w, m_max(x - hw * 0.5, s0), m_min(x + hw * 0.5, s1), yf - 0.5, yf, -0.35, 0.0, BTC, false);
+    }
+}
+void bankers(MeshBuilder& mb) {
+    SEQ = 0;
+    const Wall we = wall_out(BU, -BV, BU, BV, 1, 0);           // Clark Street (east), s from the north
+    const Wall wn = wall_out(-BU, -BV, BU, -BV, 0, -1);        // Adams Street (north), s from the west
+    const Wall wa = wall_out(-BU, -BV, -BU, BV, -1, 0);        // the alley (west), s from the north
+    const Wall ws = wall_out(-BU, BV, BU, BV, 0, 1);           // Quincy Street (south), s from the west
+    const double D = 2 * BV, L = 2 * BU, c0 = B_CN + BV, c1 = B_CS + BV;
+    // ---- the two streets: the base, the 5th floor in stone, eighteen storeys of brick, the crown ----
+    // Clark Street: the north and south blocks' ends, three bays of paired windows each; between them the court's base
+    for (int e = 0; e < 2; e++) {
+        const double a = e ? c1 : 0, b = e ? D : c0;
+        b_base(mb, we, a, b, 3);
+        strips(mb, we, a, b, B_B, 1, B_FH, Bays{a + 0.5, b - 0.5, 3}, BSTN, true);
+        block(mb, we, a, b, B_5 - 0.3, B_5, 0, 0.12, BSTONE, CLOSE);                 // the fifth floor's cornice line (the nomination)
+        strips(mb, we, a, b, B_5, 18, B_FH, Bays{a + 0.5, b - 0.5, 3}, BPAIR, true);
+        b_crown(mb, we, a, b, B_W, B_WP, B_WP + 1.3, 5.5);
+    }
+    {
+        // the court's base: four storeys in cast stone, the main entrance in its middle (the photograph of 2013 looking up
+        // from the door: a doorway in a surround of black granite, a panel of the same over it which carries the name and
+        // MCMXXVII, the 2nd to 4th floors' windows over that) [the name on it in 1950 not found: the panel drawn bare]
+        const double m = (c0 + c1) / 2, ew = 5.6, e0 = m - ew / 2, e1 = m + ew / 2;
+        b_base(mb, we, c0, e0 - 1.2, 1); b_base(mb, we, e1 + 1.2, c1, 1);
+        rect(mb, we, e0 - 1.2, e0, FY, B_B, 0, BSTONE); rect(mb, we, e1, e1 + 1.2, FY, B_B, 0, BSTONE);
+        opening(mb, we, e0, e1, FY, 4.3, 1.0, BGRAN, A(K(0.15, 0.14, 0.12), 0.02));
+        rect(mb, we, e0, e1, 4.3, 6.1, 0, BGRAN);
+        strips(mb, we, e0, e1, 6.1, 3, (B_B - 6.1) / 3, Bays{e0, e1, 1}, BSTN, true);
+        if (CLOSE) {
+            block(mb, we, e0 - 0.5, e0, 0, 6.1, 0, 0.25, BGRAN, false); block(mb, we, e1, e1 + 0.5, 0, 6.1, 0, 0.25, BGRAN, false);
+            block(mb, we, e0 - 0.5, e1 + 0.5, 6.1, 6.5, 0, 0.3, BSTONE, true);
+            for (int k = 0; k < 3; k++) { const double x = e0 + (k + 0.5) * ew / 3; rect(mb, we, x - 0.75, x + 0.75, 0, 2.9, -0.95, A(K(0.17, 0.16, 0.14), 0.02)); rect(mb, we, x - 0.03, x + 0.03, 0, 2.9, -0.92, BBRZ); }
+            block(mb, we, e0, e1, 2.9, 3.2, -1.0, -0.8, BBRZ, true);
+            for (int e = -1; e <= 1; e += 2) { const double x = e < 0 ? e0 - 0.85 : e1 + 0.85; block(mb, we, x - 0.16, x + 0.16, 2.7, 3.6, 0, 0.3, BBRZ, true); rect(mb, we, x - 0.1, x + 0.1, 2.8, 3.5, 0.31, LAMPW); }
+        }
+        parapet(mb, we, c0, c1, B_B, B_B + 1.0, BSTONE);
+        // 'the pediment above the fourth floor where the deep light court begins' (the nomination) [its size ESTIMATED]
+        tri(mb, we.W(m - 5.5, B_B + 1.0, 0), we.W(m + 5.5, B_B + 1.0, 0), we.W(m, B_B + 2.6, 0), BSTONE, we.n);
+        if (CLOSE) {
+            tri(mb, we.W(m + 5.5, B_B + 1.0, -0.45), we.W(m - 5.5, B_B + 1.0, -0.45), we.W(m, B_B + 2.6, -0.45), scale(BSTONE, 0.78), we.n * -1.0);
+            for (int e = -1; e <= 1; e += 2)
+                face(mb, we.W(m + e * 5.5, B_B + 1.0, 0), we.W(m, B_B + 2.6, 0), we.W(m, B_B + 2.6, -0.45), we.W(m + e * 5.5, B_B + 1.0, -0.45), scale(BSTONE, 1.05), UP);
+        }
+        flat(mb, B_TE, B_CN, BU, B_CS, B_B, TAR);
+    }
+    // Adams Street and Quincy Street: seven bays each [the count ESTIMATED from the postcard; Quincy Street's front, seen
+    // only edge on in the photographs, ASSUMED like Adams Street's]
+    for (int e = 0; e < 2; e++) {
+        const Wall& w = e ? ws : wn;
+        b_base(mb, w, 0, L, 7);
+        strips(mb, w, 0, L, B_B, 1, B_FH, Bays{0.5, L - 0.5, 7}, BSTN, true);
+        block(mb, w, 0, L, B_5 - 0.3, B_5, 0, 0.12, BSTONE, CLOSE);
+        strips(mb, w, 0, L, B_5, 18, B_FH, Bays{0.5, L - 0.5, 7}, BPAIR, true);
+        b_crown(mb, w, 0, L, B_W, B_WP, B_WP + 1.3, 5.3);
+    }
+    // ---- the alley: darker common brick, single windows [ASSUMED]; its court over the 7th floor ----
+    rect(mb, wa, 0, D, FY, B_B, 0, BBRICK_D);
+    strips(mb, wa, 0, c0, B_B, 19, B_FH, Bays{0.8, c0 - 0.8, 6}, BALY); strips(mb, wa, c1, D, B_B, 19, B_FH, Bays{c1 + 0.8, D - 0.8, 6}, BALY);
+    strips(mb, wa, c0, c1, B_B, 3, B_FH, Bays{c0 + 0.4, c1 - 0.4, 7}, BALY);
+    parapet(mb, wa, 0, c0, B_W, B_WP - 0.6, BBRICK_D); parapet(mb, wa, c1, D, B_W, B_WP - 0.6, BBRICK_D); parapet(mb, wa, c0, c1, B_7, B_7 + 0.9, BBRICK_D);
+    // ---- the courts' sides ----
+    for (int e = 0; e < 2; e++) {
+        const double v = e ? B_CS : B_CN;
+        const Wall ce = wall_out(B_TE, v, BU, v, 0, e ? -1 : 1);                   // the Clark Street court: the blocks' sides
+        strips(mb, ce, 0, ce.len, B_B, 19, B_FH, Bays{0.6, ce.len - 0.6, 4}, BONE, true);
+        b_crown(mb, ce, 0, ce.len, B_W, B_WP, B_WP, 5.0);
+        const Wall cw = wall_out(-BU, v, B_SW, v, 0, e ? -1 : 1);                  // the alley's court
+        strips(mb, cw, 0, cw.len, B_7, 16, B_FH, Bays{0.4, cw.len - 0.4, 2}, BALY); parapet(mb, cw, 0, cw.len, B_W, B_WP - 0.6, BBRICK_D);
+    }
+    {
+        const Wall sp = wall_out(B_SW, B_CN, B_SW, B_CS, -1, 0);                   // the middle range's side to the alley's court
+        strips(mb, sp, 0, sp.len, B_7, 17, B_FH, Bays{0.5, sp.len - 0.5, 7}, BALY); parapet(mb, sp, 0, sp.len, B_SP, B_SP + 0.9, BBRICK_D);
+        flat(mb, -BU, B_CN, B_SW, B_CS, B_7, TAR);
+        box(mb, -17.4, -13.6, -4.5, 3.0, B_7, 30.0, BBRICK_D, TAR);                // (a small house on the court's floor: the lidar)
+    }
+    // ---- the roofs at the 23rd floor, the middle range's (a storey higher), the penthouses (the lidar: 84 to 87 m) ----
+    flat(mb, -BU, -BV, BU, B_CN, B_W, TAR); flat(mb, -BU, B_CS, BU, BV, B_W, TAR);
+    flat(mb, B_SW, B_CN, B_TW, B_CS, B_SP, TAR);
+    box(mb, -17.0, -11.0, -26.3, -21.0, B_W, 85.3, BBRICK_D, TAR); box(mb, -17.0, -10.5, 19.5, 26.3, B_W, 86.6, BBRICK_D, TAR); box(mb, 7.6, 12.6, 19.5, 26.0, B_W, 84.8, BBRICK_D, TAR);
+    // ---- the tower ----
+    {
+        const Walls4 q = walls4(B_TW, B_TE, -B_TV, B_TV);
+        const double TL = 2 * B_TV, TWD = B_TE - B_TW, k0 = B_CN + B_TV, k1 = B_CS + B_TV;
+        const Bays long14 = {0.7, TL - 0.7, 14}, short5 = {0.5, TWD - 0.5, 5};
+        // its east face in the Clark Street court from the base's roof, then the whole shaft over the 23rd floor: fourteen
+        // columns of single windows on its long faces (three to each end and eight between: the photograph of 2014), five on
+        // its ends
+        strips(mb, q.e, k0, k1, B_B, 19, B_FH, long14, BONE);
+        const int ne = 13;                                                          // (the 24th to the 36th floors)
+        strips(mb, q.e, 0, TL, B_W, ne, B_FH, long14, BONE, true); strips(mb, q.w, 0, TL, B_SP, ne - 1, B_FH, long14, BONE, true);
+        rect(mb, q.w, 0, TL, B_W, B_SP, 0, BBRICK);
+        strips(mb, q.n, 0, TWD, B_W, ne, B_FH, short5, BONE, true); strips(mb, q.s, 0, TWD, B_W, ne, B_FH, short5, BONE, true);
+        const double ye = B_W + ne * B_FH;
+        // the crown at the 36th floor on all four faces (on the long faces it runs on in front of the middle part: the
+        // photograph of 2014 shows the piers' caps there), the two ends' roofs, the penthouse on each
+        b_crown(mb, q.e, 0, TL, ye, B_EP, B_EP + 1.2, 2.7); b_crown(mb, q.w, 0, TL, ye, B_EP, B_EP + 1.2, 2.7);
+        b_crown(mb, q.n, 0, TWD, ye, B_EP, B_EP + 1.2, 2.7); b_crown(mb, q.s, 0, TWD, ye, B_EP, B_EP + 1.2, 2.7);
+        for (int e = 0; e < 2; e++) {
+            flat(mb, B_TW, e ? B_T2[3] : -B_TV, B_TE, e ? B_TV : B_T2[2], B_E, TAR);
+            box(mb, -3.2, 2.8, e ? B_T2[3] : -B_TV + 0.8, e ? B_TV - 0.8 : B_T2[2], B_E, 128.0, BBRICK, TAR);
+        }
+        // The middle part: five storeys more, its crown and finials (476 ft to their tops). On its long faces (the photograph
+        // of 2014, the east face) the shaft's eight middle columns go on as four columns of single windows between two broad
+        // corner piers, in each of those a pair of windows to four storeys and a small square light over them; its ends
+        // three columns [ASSUMED: no photograph found that shows them squarely]
+        const Walls4 t = walls4(B_T2[0], B_T2[1], B_T2[2], B_T2[3]);
+        const double ML = B_T2[3] - B_T2[2], MW = B_T2[1] - B_T2[0], pit = (TL - 1.4) / 14;
+        const int nm = 5; const double ym = ye + nm * B_FH;
+        const Wall* f4[4] = {&t.n, &t.e, &t.s, &t.w};
+        for (int k = 0; k < 4; k++) {
+            const Wall& w = *f4[k];
+            if (k % 2 == 0) strips(mb, w, 0, w.len, ye, nm, B_FH, Bays{1.1, MW - 1.1, 3}, BONE, true);
+            else {
+                const double mid = ML / 2, a = mid - 2 * pit, b = mid + 2 * pit;
+                strips(mb, w, a, b, ye, nm, B_FH, Bays{a, b, 4}, BONE, true);
+                for (int e = 0; e < 2; e++) {
+                    const double x = e ? mid + 3 * pit : mid - 3 * pit, l = e ? b : 0, r = e ? ML : a;
+                    strips(mb, w, l, r, ye, nm - 1, B_FH, Bays{x - pit / 2, x + pit / 2, 1}, BPAIR, true);
+                    rect(mb, w, l, r, ym - B_FH, ym, 0, BBRICK);
+                    const int id = SEQ++;
+                    if (CLOSE) { rect(mb, w, x - 0.75, x + 0.75, ym - B_FH + 1.0, ym - B_FH + 2.3, 0.02, BTC); rect(mb, w, x - 0.5, x + 0.5, ym - B_FH + 1.25, ym - B_FH + 2.05, 0.04, office(id, e, 0, 0.1)); }
+                }
+            }
+            b_crown(mb, w, 0, w.len, ym, B_RP, B_FIN, k % 2 ? 2.7 : 2.6);
+        }
+        flat(mb, B_T2[0], B_T2[2], B_T2[1], B_T2[3], B_R, TAR);
+        flat(mb, B_T2[1], B_T2[2], B_TE, B_T2[3], B_E, TAR); flat(mb, B_TW, B_T2[2], B_T2[0], B_T2[3], B_E, TAR);       // the ledges east and west of it
+        box(mb, -4.6, 0.9, -9.0, -1.5, B_R, 144.2, BBRICK, TAR);                    // the penthouse on its roof (the lidar)
+    }
+}
+}   // namespace
+
 void foreman_bankers_model(MeshBuilder& mb, const SkyTier& t, const SkyModel& m, V3 c, bool close, double foot) {
     (void)t;
     C = c; E = normalize(V3{m.ex, 0, m.ez}); S = V3{-E.z, 0, E.x}; FY = -m_max(foot, 0.3); CLOSE = close; SEED = m.building * 7 + 3;
     GT = 1.0;
-    if (m.kind == MODEL_FOREMAN) foreman(mb);
+    if (m.kind == MODEL_FOREMAN) foreman(mb); else bankers(mb);
 }
