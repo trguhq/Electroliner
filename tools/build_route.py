@@ -898,18 +898,12 @@ def main():
                     v[i] = (0.0 if col == 0 else sb[i]) + (v[end] - nb_end) * u_
                 print('track %d: a switch at s = %.0f (%.2f mi), %s' % (3 - col, S[end], S[end] / 1609.344, 'begins' if sign < 0 else 'ends'))
     # ---- passing tracks north of Howard ----
-    # CERA Bulletin 107's track maps (maps 1-3, 7, 8, 10, 11) name these on the line in 1950: "Passing
-    # Track" at Six Mile, Four Mile, Racine, Winthrop Harbor, Zion and Northfield, "Siding" at 51st
-    # Street (Kenosha), Briergate, Northbrook and Lake Avenue. Each is drawn as a third track beside
-    # the southbound main, 420 m long with a switch at each end. ASSUMED: the side and the length;
-    # and the place only to within a mile, since each is put on the nearest stretch to the place
-    # named where a third track overlaps nothing: no station, level crossing, bridge, road, building
-    # or other railway's track within its strip (found once, with everything as it stood before any
-    # passing track was drawn, and fixed here by the middle of the stretch). The crossover each had
-    # beside it is not drawn, so only southbound trains can use them.
-    PASSING = [('Six Mile', 42.81672, -87.86247), ('Four Mile', 42.78736, -87.84818), ('Racine', 42.73382, -87.82150), ('51st Street, Kenosha', 42.58574, -87.84210),
-               ('Winthrop Harbor', 42.48221, -87.84510), ('Zion', 42.43310, -87.84559), ('Briergate', 42.16898, -87.81417), ('Northbrook', 42.13586, -87.79303),
-               ('Northfield', 42.09832, -87.77044), ('Lake Avenue, Glenview', 42.08196, -87.76569)]
+    # None is a track of the route any longer. They were ten third tracks of 420 m beside the southbound main, placed to
+    # within a mile of the places CERA Bulletin 107's maps name. The maps scaled to the line (data/cera107_track.json) put
+    # all but one of them east of the northbound main, most joined to it at one end only; tools/cera_tracks.py lays them
+    # as side tracks, on their own sides, at their own places and lengths, with the crossovers the maps name, and the
+    # trains take them from its list (src/gen/passing.cpp).
+    PASSING = []
     PT_LEN, PT_OFF = 420.0, 4.27
     sidings = []
     for nm_, la_, lo_ in PASSING:

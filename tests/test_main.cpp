@@ -47,17 +47,37 @@ static void test_route() {
         if (single) { CHECK(s > 10250 && s < 10360, "a single track at %.0f", s); continue; }
         CHECK(c < TRACK_ABSENT && route_southbound(rd, s) == c, "southbound line at %.0f: %.1f", s, c);
     }
-    // north of Howard: double track, with here and there a passing track beside the southbound main (never more than 4.3 m beyond it, and the leftmost track when it is there)
-    int passing = 0; bool in = false;
+    // north of Howard: double track and no more of the route's own (the passing tracks are side tracks, laid from CERA Bulletin 107's maps)
     for (double s = ROUTE_HOWARD + 200; s < L; s += 50) {
-        double p1 = route_track(rd, s, 1);
-        CHECK(route_track(rd, s, 0) == (float)-TRACK_SPACING && route_track(rd, s, 2) >= TRACK_ABSENT, "double track at %.0f", s);
-        if (p1 >= TRACK_ABSENT) { CHECK(fabs(route_left(rd, s) + TRACK_SPACING) < 1e-5, "leftmost track at %.0f", s); in = false; continue; }
-        CHECK(p1 <= -TRACK_SPACING + 1e-4 && p1 >= -TRACK_SPACING - 4.3 && fabs(route_left(rd, s) - p1) < 1e-5, "passing track at %.0f: %.2f", s, p1);
-        if (!in) passing++;
-        in = true;
+        CHECK(route_track(rd, s, 0) == (float)-TRACK_SPACING && route_track(rd, s, 1) >= TRACK_ABSENT && route_track(rd, s, 2) >= TRACK_ABSENT, "double track at %.0f", s);
+        CHECK(fabs(route_left(rd, s) + TRACK_SPACING) < 1e-5, "leftmost track at %.0f", s);
     }
-    CHECK(passing >= 6 && passing <= 12, "passing tracks: %d", passing);
+    // the passing tracks' list: each beside one main, joined to it at one end or both, and where a train rides on it: on its main at a
+    // joined end, at its own distance outside it between (4.27 m, or 11 m beyond the power company's towers), never a jump in a metre
+    {
+        extern const float PASSING_TRACKS[][PASS_N]; extern const int PASSING_NTRACKS;
+        CHECK(PASSING_NTRACKS >= 6 && PASSING_NTRACKS <= 16, "passing tracks: %d", PASSING_NTRACKS);
+        int loops = 0;
+        for (int q = 0; q < PASSING_NTRACKS; q++) {
+            const float* r = PASSING_TRACKS[q]; const int side = r[2] > 0 ? 1 : -1, ends = (int)r[3];
+            CHECK(r[0] > ROUTE_HOWARD + 300 && r[1] < L - 300 && r[1] - r[0] >= 120 && (r[2] == 1 || r[2] == -1) && ends >= 1 && ends <= 3, "passing track %d: %.0f to %.0f, side %.0f, ends %d", q, r[0], r[1], r[2], ends);
+            if (q) CHECK(r[0] > PASSING_TRACKS[q - 1][1], "passing track %d overlaps the one before", q);
+            if (ends == 3) loops++;
+            double prev = 0; bool first = true;
+            for (double s = r[0] + 0.5; s < r[1]; s += 1.0) {
+                const double main = side > 0 ? 0.0 : route_southbound(rd, s), out = (route_passing_lat(rd, s, r) - main) * side;
+                CHECK(out >= -1e-9 && out <= r[PASS_OFF] + 1e-9, "passing track %d at %.0f: %.2f m outside its main", q, s, out);
+                if (!first) CHECK(fabs(out - prev) < 0.17, "passing track %d at %.0f: a step of %.2f m", q, s, out - prev);
+                prev = out; first = false;
+            }
+            const double mid = (r[0] + r[1]) / 2, mm = side > 0 ? 0.0 : route_southbound(rd, mid);
+            CHECK(r[PASS_OFF] >= 4.2 && r[PASS_OFF] <= 12 && r[PASS_TURN] >= 50 && r[1] - r[0] > 2 * r[PASS_TURN] + 20 - (ends != 3) * r[PASS_TURN], "passing track %d: %.2f m out, turnout %.0f m", q, r[PASS_OFF], r[PASS_TURN]);
+            CHECK(fabs((route_passing_lat(rd, mid, r) - mm) * side - r[PASS_OFF]) < 1e-5, "passing track %d: not at its full distance in the middle", q);
+            if (ends & 1) CHECK(fabs(route_passing_lat(rd, r[0] + 0.5, r) - (side > 0 ? 0.0 : route_southbound(rd, r[0] + 0.5))) < 0.01, "passing track %d: its south end is not on the main", q);
+            if (ends & 2) CHECK(fabs(route_passing_lat(rd, r[1] - 0.5, r) - (side > 0 ? 0.0 : route_southbound(rd, r[1] - 0.5))) < 0.01, "passing track %d: its north end is not on the main", q);
+        }
+        CHECK(loops >= 2, "passing tracks joined at both ends: %d", loops);
+    }
     // Milwaukee: a train that has changed ends at the terminal goes back down the track it came up and crosses to the southbound track on the viaduct
     {
         double xa = ROUTE_STREET0 + TERMINAL_XO_A, xb = ROUTE_STREET0 + TERMINAL_XO_B, prev = 0;

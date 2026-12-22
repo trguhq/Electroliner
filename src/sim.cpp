@@ -2071,6 +2071,7 @@ void sim_draw(int w, int h) {
         const int d = sg.dir;
         double out = d > 0 ? 0.0 : route_left(rd, sg.s);
         for (int q = 0; q < ROUTE_TRACKS; q++) { const double l = route_track(rd, sg.s, q); if (l < TRACK_ABSENT && (d > 0 ? l > out : l < out) && m_abs(l) < 16) out = l; }
+        { const double l = nsl_siding_lat(rd, sg.s, d); if (l < TRACK_ABSENT && (d > 0 ? l > out : l < out)) out = l; }
         Placement p = {f.p + f.r * (out + 2.9), f.r * -1.0, {0, 1, 0}, f.t * -1.0};
         if (d < 0) p = Placement{f.p + f.r * (out - 2.9), f.r, {0, 1, 0}, f.t};
         const bool two = sg.kind == SIGNAL_HOME || sg.kind == SIGNAL_MANUAL;
@@ -2081,21 +2082,20 @@ void sim_draw(int w, int h) {
         if (two) draw(v, g->homeLamp, p, false, DRAW_GLOW);
         if (nsigGlow < 16) { sigGlow[nsigGlow] = p; sigAsp[nsigGlow++] = asp; }
     }
-    {   // a signal at the leaving (south) end of each passing track: at stop while a train ordered in there waits for another to go by. ASSUMED: the form and the place
+    {   // a signal at the leaving end of each passing track that is joined to the main at both ends: at stop while a train ordered in there
+        // waits for another to go by. ASSUMED: the form and the place (the maps show none)
         const double (*sd)[2]; int nsd = nsl_sidings(&sd);
         for (int q = 0; q < nsd; q++) {
-            double at = sd[q][0] + 62;
+            if (nsl_siding_ends(q) != 3) continue;
+            const int side = nsl_siding_side(q);
+            const double turn = nsl_siding_turn(q), at = side > 0 ? sd[q][1] - turn - 2 : sd[q][0] + turn + 2;
             if (m_abs(at - fs) > 2500) continue;
-            Frame f = route_frame(rd, at); double lat = route_track(rd, at, 1); if (lat >= TRACK_ABSENT) continue;
-            Placement p = {f.p + f.r * (lat - 2.9), f.r, {0, 1, 0}, f.t};
+            Frame f = route_frame(rd, at); double lat = nsl_siding_lat(rd, at, side); if (lat >= TRACK_ABSENT) continue;
+            Placement p = {f.p + f.r * (lat + 2.9), f.r * -1.0, {0, 1, 0}, f.t * -1.0};
+            if (side < 0) p = Placement{f.p + f.r * (lat - 2.9), f.r, {0, 1, 0}, f.t};
             draw(v, g->blockSignal, p, false);
             int asp = nsl_siding_held(q) || nsl_siding_waiting(g->nsl, q) ? 2 : 0;
             if (dot(eye - p.o, p.z) > 0) { draw(v, g->blockLamp[asp], p, false, DRAW_GLOW); if (nsigGlow < 16) { sigGlow[nsigGlow] = p; sigAsp[nsigGlow++] = asp; } }
-            // and one at the north end, for a northbound train standing there
-            double an = sd[q][1] - 62; Frame fn = route_frame(rd, an); double ln = route_track(rd, an, 1); if (ln >= TRACK_ABSENT) continue;
-            Placement pn = {fn.p + fn.r * (ln - 2.9), fn.r * -1.0, {0, 1, 0}, fn.t * -1.0};
-            draw(v, g->blockSignal, pn, false);
-            if (dot(eye - pn.o, pn.z) > 0) { draw(v, g->blockLamp[asp], pn, false, DRAW_GLOW); if (nsigGlow < 16) { sigGlow[nsigGlow] = pn; sigAsp[nsigGlow++] = asp; } }
         }
     }
     for (int i = 0; i < NBOARDS; i++) {                                     // the speed restrictions' boards

@@ -1,0 +1,292 @@
+{
+"what": "The passing tracks and main-line crossovers laid north of Howard Street, as planned by tools/cera_tracks.py from data/cera107_track.json and the places of the crossings, platforms and bridges of the scene as built on the day (python3 tools/cera_tracks.py --write). passing: name, from, to (m along the line), side (+1 east of the northbound main, -1 west of the southbound), ends joined to the main, why it differs from the map, distance outside its main, length of a turnout. crossovers: name, its south end (m along the line).",
+"passing": [
+[
+"Lake Av. Siding",
+38680.0,
+39235.0,
+1,
+"SN",
+"moved 60 m south, so that each turnout crosses the tower strip between two towers",
+11.0,
+110.0
+],
+[
+"Passing Track; Wagner Brothers",
+41345.0,
+41810.0,
+1,
+"SN",
+"brought back to the main short of Willow Road (the map carries it on behind the east platform to a switch about 330 m north of the road), each turnout between two towers",
+11.0,
+110.0
+],
+[
+"Northbrook Siding",
+45610.0,
+46310.0,
+1,
+"SN",
+"put between Sunset Ridge Road and Dundee Road, inside the 220 m the map leaves open there, each turnout between two towers",
+11.0,
+110.0
+],
+[
+"Zion Passing Track (& Team) (east)",
+83760.0,
+83995.0,
+1,
+"SN",
+"begun north of the east platform, behind which the map carries it",
+4.27,
+60.0
+],
+[
+"Winthrop Harbor Passing Track",
+86925.0,
+87105.0,
+1,
+"N",
+"its dead end kept clear of the model's east platform (the model's station stands 120 m north of the timetable's)",
+4.27,
+60.0
+],
+[
+"51st St. Siding",
+98965.0,
+99145.0,
+1,
+"N",
+"its dead end kept clear of 52nd Street",
+4.27,
+60.0
+],
+[
+"Racine Passing Track",
+113565.0,
+113715.0,
+1,
+"N",
+"between 13th Street and Washington Avenue",
+4.27,
+60.0
+],
+[
+"Four Mile Passing Track",
+121735.0,
+122130.0,
+1,
+"N",
+"",
+4.27,
+60.0
+],
+[
+"Six Mile Passing Track",
+125060.0,
+125310.0,
+-1,
+"S",
+"begun north of the model's west platform",
+4.27,
+60.0
+],
+[
+"Oakwood Road Passing Track",
+130200.0,
+130395.0,
+1,
+"N",
+"moved 70 m south, clear of Pennsylvania Avenue",
+4.27,
+60.0
+],
+[
+"Oak Creek Passing Track",
+132280.0,
+132585.0,
+1,
+"N",
+"ended short of Nicholson Road",
+4.27,
+60.0
+]
+],
+"crossovers": [
+[
+"Church Crossover",
+35915.0
+],
+[
+"Lake Av. Crossover",
+38980.0
+],
+[
+"Northfield Crossover",
+41550.0
+],
+[
+"Northbrook Crossover",
+45960.0
+],
+[
+"Briergate Crossover",
+51565.0
+],
+[
+"West Park Crossover",
+52440.0
+],
+[
+"Sheridan Elms Crossover",
+56165.0
+],
+[
+"Deerpath Crossover",
+59500.0
+],
+[
+"Kellys Crossover",
+62255.0
+],
+[
+"South of Downey's Crossover",
+67165.0
+],
+[
+"Downey's Crossover",
+67585.0
+],
+[
+"10th St. Crossover - RH",
+71665.0
+],
+[
+"Glen Rock Crossover",
+73265.0
+],
+[
+"Washington St. Main Line Crossover",
+73695.0
+],
+[
+"Cornelia St. Crossover",
+73845.0
+],
+[
+"Glen Flora Crossover",
+75825.0
+],
+[
+"Zion (City) Crossover (Salem Ave. Crossover)",
+83820.0
+],
+[
+"Winthrop Harbor Crossover",
+87190.0
+],
+[
+"McKeon Rd. Crossover #47",
+91460.0
+],
+[
+"64th St. (Avery St.) Crossover #49",
+97430.0
+],
+[
+"52nd St. (Grand Av.) Crossover",
+99145.0
+],
+[
+"Birch Rd. Crossover #53",
+103370.0
+],
+[
+"Piper Crossover #55",
+107870.0
+],
+[
+"21st St. Sorenson's Crossover",
+111920.0
+],
+[
+"Racine Station Crossover #61",
+113350.0
+],
+[
+"Four Mile Crossover",
+121860.0
+],
+[
+"Six Mile Crossover",
+125120.0
+],
+[
+"Oak Creek Crossover",
+132740.0
+],
+[
+"Grange Avenue Crossover",
+140700.0
+]
+],
+"report": [
+"passing track Lake Av. Siding                      east side, 11.0 m out,  38680 to  39235 (24.03 to 24.38 mi, 555 m; the map: 38731 to 39302), joined at both ends; moved 60 m south, so that each turnout crosses the tower strip between two towers",
+"passing track Passing Track; Wagner Brothers       east side, 11.0 m out,  41345 to  41810 (25.69 to 25.98 mi, 465 m; the map: 41323 to 42255), joined at both ends; brought back to the main short of Willow Road (the map carries it on behind the east platform to a switch about 330 m north of the road), each turnout between two towers",
+"passing track Northbrook Siding                    east side, 11.0 m out,  45610 to  46310 (28.34 to 28.78 mi, 700 m; the map: 45337 to 46060), joined at both ends; put between Sunset Ridge Road and Dundee Road, inside the 220 m the map leaves open there, each turnout between two towers",
+"passing track Zion Passing Track (& Team) (east)   east side,  4.3 m out,  83760 to  83995 (52.05 to 52.19 mi, 235 m; the map: 83628 to 83995), joined at both ends; begun north of the east platform, behind which the map carries it",
+"passing track Winthrop Harbor Passing Track        east side,  4.3 m out,  86925 to  87105 (54.01 to 54.12 mi, 180 m; the map: 86820 to 87105), joined at its north end; its dead end kept clear of the model's east platform (the model's station stands 120 m north of the timetable's)",
+"passing track 51st St. Siding                      east side,  4.3 m out,  98965 to  99145 (61.49 to 61.61 mi, 180 m; the map: 98940 to 99144), joined at its north end; its dead end kept clear of 52nd Street",
+"passing track Racine Passing Track                 east side,  4.3 m out, 113565 to 113715 (70.57 to 70.66 mi, 150 m; the map: 113465 to 113618), joined at its north end; between 13th Street and Washington Avenue",
+"passing track Four Mile Passing Track              east side,  4.3 m out, 121735 to 122130 (75.64 to 75.89 mi, 395 m; the map: 121736 to 122130), joined at its north end",
+"passing track Six Mile Passing Track               west side,  4.3 m out, 125060 to 125310 (77.71 to 77.86 mi, 250 m; the map: 125021 to 125308), joined at its south end; begun north of the model's west platform",
+"passing track Oakwood Road Passing Track           east side,  4.3 m out, 130200 to 130395 (80.90 to 81.02 mi, 195 m; the map: 130266 to 130471), joined at its north end; moved 70 m south, clear of Pennsylvania Avenue",
+"passing track Oak Creek Passing Track              east side,  4.3 m out, 132280 to 132585 (82.19 to 82.38 mi, 305 m; the map: 132295 to 132605), joined at its north end; ended short of Nicholson Road",
+"crossover Ridge Crossover                              at  27695: not laid (Howard to Dempster: the tracks there are today's map's)",
+"crossover Dodge Crossover                              at  28945: not laid (Howard to Dempster: the tracks there are today's map's)",
+"crossover East Prairie Crossover                       at  31351: not laid (Howard to Dempster: the tracks there are today's map's)",
+"crossover Crawford Crossover                           at  31978: not laid (Howard to Dempster: the tracks there are today's map's)",
+"crossover Oakton Crossover                             at  33623: not laid (Howard to Dempster: the tracks there are today's map's)",
+"crossover Niles Center Rd. Crossover                   at  34406: not laid (Howard to Dempster: the tracks there are today's map's)",
+"crossover Church Crossover                             the map  35948, laid  35915 to  35985 (22.32 mi)",
+"crossover Lake Av. Crossover                           the map  39014, laid  38980 to  39050 (24.22 mi)",
+"crossover Northfield Crossover                         the map  41585, laid  41550 to  41620 (25.82 mi)",
+"crossover Northbrook Crossover                         the map  45994, laid  45960 to  46030 (28.56 mi)",
+"crossover Briergate Crossover                          the map  51535, laid  51565 to  51635 (32.04 mi), moved +65 m",
+"crossover West Park Crossover                          the map  52473, laid  52440 to  52510 (32.58 mi)",
+"crossover Sheridan Elms Crossover                      the map  56296, laid  56165 to  56235 (34.90 mi), moved -96 m",
+"crossover Deerpath Crossover                           the map  59534, laid  59500 to  59570 (36.97 mi)",
+"crossover Kellys Crossover                             the map  62291, laid  62255 to  62325 (38.68 mi)",
+"crossover South of Downey's Crossover                  the map  67201, laid  67165 to  67235 (41.73 mi)",
+"crossover Downey's Crossover                           the map  67665, laid  67585 to  67655 (42.00 mi), moved -45 m",
+"crossover 10th St. Crossover - RH                      the map  71702, laid  71665 to  71735 (44.53 mi)",
+"crossover Glen Rock Crossover                          the map  73298, laid  73265 to  73335 (45.52 mi)",
+"crossover Washington St. Main Line Crossover           the map  73636, laid  73695 to  73765 (45.79 mi), moved +94 m",
+"crossover Cornelia St. Crossover                       the map  73880, laid  73845 to  73915 (45.89 mi)",
+"crossover Glen Flora Crossover                         the map  75860, laid  75825 to  75895 (47.12 mi)",
+"crossover Zion (City) Crossover (Salem Ave. Crossover) the map  83850, laid  83820 to  83890 (52.08 mi)",
+"crossover Winthrop Harbor Crossover                    the map  87223, laid  87190 to  87260 (54.18 mi)",
+"crossover McKeon Rd. Crossover #47                     the map  91495, laid  91460 to  91530 (56.83 mi)",
+"crossover 64th St. (Avery St.) Crossover #49           the map  97465, laid  97430 to  97500 (60.54 mi)",
+"crossover 52nd St. (Grand Av.) Crossover               the map  99144, laid  99145 to  99215 (61.61 mi), moved +36 m",
+"crossover Birch Rd. Crossover #53                      the map 103407, laid 103370 to 103440 (64.23 mi)",
+"crossover Piper Crossover #55                          the map 107904, laid 107870 to 107940 (67.03 mi)",
+"crossover 21st St. Sorenson's Crossover                the map 111953, laid 111920 to 111990 (69.54 mi)",
+"crossover Racine Station Crossover #61                 the map 113385, laid 113350 to 113420 (70.43 mi)",
+"crossover Four Mile Crossover                          the map 121897, laid 121860 to 121930 (75.72 mi)",
+"crossover Six Mile Crossover                           the map 125137, laid 125120 to 125190 (77.75 mi), moved +18 m",
+"crossover Oak Creek Crossover                          the map 132760, laid 132740 to 132810 (82.48 mi), moved +15 m",
+"crossover Grange Avenue Crossover                      the map 140736, laid 140700 to 140770 (87.43 mi)",
+"not laid: Briergate Siding (the model has Briergate's platforms and the Deerfield Road bridge on its place (the station belongs at Old Deerfield Road))",
+"not laid: Zion Passing Track (west) (it lay behind the west platform and over Salem Boulevard's bridge)",
+"not laid: Kellys Siding (among the tracks of South Upton Junction)",
+"not laid: Downey's Storage (its ends not made out)",
+"not laid: Northfield Siding (Track #9 - Hubbard Woods Lumber & Coal) (its place not sure)",
+"not laid: 63rd St. Siding (Kenosha Electric Ry. Connection) (a connection to the street railway, beside the Kenosha station)",
+"not laid: 12th St. Switching Lead (installed in or before 1954: not known to be there in 1950)",
+"not laid: Switching Lead (Howard to Dempster: among the Weber district tracks of today's map)",
+"not laid: Kostner Siding (Krenn & Dato) (Howard to Dempster: as above)",
+"not laid: Town of Lake Siding (its place not sure)",
+"not laid: Pettibone Yard Lead (part of the yard, not laid)"
+]
+}

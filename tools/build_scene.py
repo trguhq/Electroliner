@@ -960,6 +960,22 @@ def on_other_track(pts):
     out = (near_alt.dist(pts) < 8.0) | (near_steel.dist(pts) < 7.0) | (near_track.dist(pts) < 5.5)
     if near_cut is not None: out |= near_cut.dist(pts) < 20.0
     return out
+# Our own passing tracks and crossovers north of Howard Street (tools/cera_tracks.py) are in that list too, and a building
+# keeps clear of them as of any track. The power company's towers do not keep 5.5 m from them: a crossover lies between
+# the two main tracks, west of the towers, and a passing track of the Skokie Valley lies beyond the tower strip and crosses
+# it only in its turnouts, which cera_tracks.tower_blocked tests for by the track's own distance from the main.
+import cera_tracks as _cera
+if not LINE:
+    _own_pts, _own_rows = _cera.own_points({'ROOT': ROOT, 'STEP': STEP, 'line': line, 'right': np.stack([-tan_[:, 1], tan_[:, 0]], axis=1), 'sb': tracks[:, 3]})
+    _own_near = Near(_own_pts, 12.0); _notown = _own_near.dist(_bp[:, :2]) > 0.7
+else: _own_rows = []; _own_near = None; _notown = np.ones(len(_bp), bool)
+near_steel_twr = Near(_bp[_notown & ((_bk & 1) == 1)][:, :2], 12.0); near_track_twr = Near(_bp[_notown][:, :2], 12.0)
+print('side-track points that are our own passing tracks and crossovers (no bar to a tower of the strip): %d of %d' % ((~_notown).sum(), len(_bp)))
+def tower_on_track(pts, s, lat, half):
+    pts = np.asarray(pts, float).reshape(-1, 2)
+    out = (near_alt.dist(pts) < 8.0) | (near_steel_twr.dist(pts) < 7.0) | (near_track_twr.dist(pts) < 5.5)
+    if near_cut is not None: out |= near_cut.dist(pts) < 20.0
+    return bool(out.any()) or _cera.tower_blocked(_own_rows, s, lat, half)
 _L_STATION_S = [float(v_[1] if isinstance(v_, (list, tuple)) else v_['s'] if isinstance(v_, dict) else v_) for v_ in meta.get('l_stations', [])] + [float(s_) for s_, k_, n_ in stations]
 import sources as SRC
 # The photo survey's verdicts (tools/photo_survey.py): for each outline, how sure each period air
@@ -1706,6 +1722,7 @@ _hlinks = 0; _hdup = 0
 for i_ in sorted(HT):
     p_ = _htw[i_][1]; s_, d_ = locate(p_)
     ok_ = (d_ < HT_REACH) & ~on_railway(p_, 6.5)
+    if _own_near is not None: ok_ &= _own_near.dist(p_) > 6.5          # (nor on a passing track of ours: a tower of today's map on its place has come since the track went)
     prev_ = -1; prev_q = None
     for k_ in range(len(p_)):
         if not ok_[k_]: continue
@@ -1768,14 +1785,14 @@ _bc = np.array([b_[7].mean(0) for b_ in blds]); _br = np.array([np.linalg.norm(b
 _btree = cKDTree(_bc)
 _rail_bridges = [(a_, b_) for k_, a_, b_ in meta['spans'] if k_ == 'bridge']
 _station_s = [s_ for s_, k_, n_ in stations]
-def _blocked(c, t, r, half, s, why=None):
+def _blocked(c, t, r, half, s, why=None, tower=None):
     """is a footprint of half-width `half` centred at c (sides along t and r) on anything it must keep clear of"""
     h = half + 1.0
     fp = np.array([c + t * a_ * h + r * b_ * h for a_ in (-1, 0, 1) for b_ in (-1, 0, 1)])
     if any(abs(s - ss_) < 80 for ss_ in _station_s): return 'platform'
     if any(a_ - 12 < s < b_ + 12 for a_, b_ in _rail_bridges): return 'railway bridge'
     if any(abs(s - o_[0]) < 30 for o_ in overs): return 'street bridge'
-    if on_railway(fp, 1.0).any() or on_other_track(fp).any(): return 'track'
+    if on_railway(fp, 1.0).any() or (tower_on_track(fp, s, tower, half) if tower is not None else on_other_track(fp).any()): return 'track'
     if _wet(fp).any(): return 'water'
     if _rtree is not None:
         for q_ in fp:
@@ -1788,12 +1805,13 @@ def _blocked(c, t, r, half, s, why=None):
         loc = poly - c
         if ((np.abs(loc @ t) < h) & (np.abs(loc @ r) < h)).any(): return 'building'
     return None
-def _place(s, lat, half, offsets, lats=None):
-    """the nearest clear place to (s, lat), moving along the line (and out from it, if lats are given)"""
+def _place(s, lat, half, offsets, lats=None, tower=False):
+    """the nearest clear place to (s, lat), moving along the line (and out from it, if lats are given); tower: one of the
+    power company's towers on the strip, which our own passing tracks pass behind"""
     for ds in offsets:
         for la in (lats or (lat,)):
             p_, t_, r_ = _frame(s + ds); c = p_ + r_ * la
-            if not _blocked(c, t_, r_, half, s + ds): return s + ds, la, c
+            if not _blocked(c, t_, r_, half, s + ds, tower=la if tower else None): return s + ds, la, c
     return None
 _offs_rec = [0, 3, -3, 6, -6, 9, -9, 12, -12]
 _offs_ass = [0] + [d_ * sg_ for d_ in range(4, 44, 4) for sg_ in (1, -1)]
@@ -1827,9 +1845,9 @@ if _inner:
 _want.sort()
 _why = collections.Counter(); prev = -1; prev_s = -1e9; n_rec = n_ass = 0
 for v_, ass_ in _want:
-    pl_ = _place(v_, TOWER_LAT, TOWER_HALF, _offs_ass if ass_ else _offs_rec)
+    pl_ = _place(v_, TOWER_LAT, TOWER_HALF, _offs_ass if ass_ else _offs_rec, tower=True)
     if pl_ is None:
-        p_, t_, r_ = _frame(v_); _why[_blocked(p_ + r_ * TOWER_LAT, t_, r_, TOWER_HALF, v_)] += 1; continue
+        p_, t_, r_ = _frame(v_); _why[_blocked(p_ + r_ * TOWER_LAT, t_, r_, TOWER_HALF, v_, tower=TOWER_LAT)] += 1; continue
     s1_, la_, c_ = pl_
     if prev >= 0 and s1_ - prev_s < 60: continue
     towers.append([float(c_[0]), float(c_[1]), -1, sec_of(s1_), 1 | (2 if ass_ else 0)])

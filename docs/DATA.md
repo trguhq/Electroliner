@@ -6101,7 +6101,7 @@ replaced by 275); the courses have the lengths and calls given above (Ravenswood
 own track is swept every 1.25 m on any curve of under 150 m radius, and in the Milwaukee right-of-way from 5th to 6th
 Street in even steps of about 1.25 m as before.
 
-## CERA Bulletin 107's track maps scaled to the line; the signals at their mapped places (not yet published)
+## CERA Bulletin 107's track maps scaled to the line; the signals, passing tracks and crossovers at their mapped places (not yet published)
 
 **What was wrong.** The block signals, passing tracks, crossovers and crossing protection north of Howard Street were
 placed from a quick look at the track maps of Central Electric Railfans' Association Bulletin 107, "Route of the
@@ -6150,7 +6150,90 @@ towers' signals (the maps give two discs and no more) with the lower head at red
 give clearly (164, 165, 354). Not drawn: dwarf signals, the towers themselves, a signal at North Chicago Junction the
 map gives without its direction, and R10 at Kenosha (not made out).
 
-**Checks so far.** Quick tests 242,418 checks, 0 failed. Driven both ways: Howard to Dempster (`segment 15 16`: 82,700
+**Passing tracks** (`tools/cera_tracks.py` plans them, `data/cera107_laid.json` keeps the plan, `tools/build_branches.py`
+lays it; the trains' list is `src/gen/passing.cpp`). The model had ten, every one a third track of the route 420 m long
+beside the southbound main, joined at both ends, with a crossover beyond each end, placed "to within a mile". Scaled
+off the maps, nine of those ten lay EAST of the northbound main, and only four were joined to the main at both ends
+(Lake Avenue, Northfield, Northbrook, Zion's east track); the rest were joined at one end only, always the end a train
+of that main passes last (east tracks at their north end, Six Mile's west track at its south end), so that no switch
+faced the traffic. The old ones stood up to 2 km from the mapped ones (Zion, Racine) and 1.3 km at Briergate.
+The route has no third track north of Howard Street any longer. Eleven passing tracks are laid as side tracks on their
+mapped sides:
+
+| the map's name (map, printed page) | side | from, to (mi) | length | joined | where the model departs from the map |
+|---|---|---|---|---|---|
+| Lake Av. Siding, i. 1926 (map 2, p. 175) | east | 24.03 to 24.38 | 555 m | both ends | moved 60 m south so that each turnout crosses the tower strip between two towers (the map: 24.07 to 24.42) |
+| Passing Track; Wagner Brothers, Northfield, i. b. 1929, 1936 (map 2) | east | 25.69 to 25.98 | 465 m | both ends | brought back to the main short of Willow Road; the map carries it on behind the east platform to a switch about 330 m north of the road (930 m in all) |
+| Northbrook Siding, i. b. 1931, 1936 (map 2) | east | 28.34 to 28.78 | 700 m | both ends | put between Sunset Ridge Road and Dundee Road, inside the 220 m the map leaves open there |
+| Zion Passing Track (& Team), east, i. p. 1912-1931 (map 6, p. 178) | east | 52.05 to 52.19 | 235 m | both ends | begun north of the east platform, behind which the map carries it (370 m) |
+| Winthrop Harbor Passing Track, i. p. 1931 (map 6) | east | 54.01 to 54.12 | 180 m | north end | its dead end kept clear of the model's platform (the map: 285 m) |
+| 51st St. Siding, Kenosha, i. b. 1942, 1947 (map 8, p. 179) | east | 61.49 to 61.61 | 180 m | north end | its dead end kept clear of 52nd Street |
+| Racine Passing Track, i. p. 1912 (map 10, p. 180) | east | 70.57 to 70.66 | 150 m | north end | between 13th Street and Washington Avenue (the map: 100 m further south) |
+| Four Mile Passing Track, i. p. 1931 (map 11, p. 180) | east | 75.64 to 75.89 | 395 m | north end | |
+| Six Mile Passing Track, i. 1917 (map 11) | west | 77.71 to 77.86 | 250 m | south end | begun north of the model's west platform |
+| Oakwood Road Passing Track, i. p. 1931 (map 12, p. 181) | east | 80.90 to 81.02 | 195 m | north end | moved 70 m south, clear of Pennsylvania Avenue |
+| Oak Creek Passing Track, i. b. 1931, 1936 (map 12) | east | 82.19 to 82.38 | 305 m | north end | ended short of Nicholson Road |
+
+Oakwood Road and Oak Creek are new to the model. A track lies 4.27 m outside its main, drawn out over 60 m from a joined
+end. The three on the Skokie Valley Route lie 11 m east of the northbound main, beyond the power company's steel
+towers, drawn out over 110 m: the company's cross-section of the route (above, 0.2.34) puts the towers 2.7 to 8.5 m east
+of the east track and keeps 31 ft 6 in beyond them "for two more tracks". ASSUMED: that those three sidings lay
+beyond the towers and how far out (the maps draw them clear of the main tracks and no more); the 4.27 m elsewhere; that
+the tracks of 1963 with these dates stood so in June 1950.
+Not laid, though the maps show them beside the main in 1950: Briergate Siding (west, a 240 m dead-end track north of
+Old Deerfield Road: the model has Briergate's platforms and the Deerfield Road bridge on its place, see "Found and not
+changed"), Zion's west passing track (behind the west platform and over the Salem Boulevard bridge), Kellys Siding at
+South Upton, the 63rd Street siding at Kenosha, Downey's Storage, Northfield's Track #9 and the Town of Lake siding
+(places not sure). The overhead is not carried over a passing track: the poles and bridge masts stand clear of it and
+no wire is drawn above it.
+
+**Crossovers.** The 20 assumed crossovers are gone. Of the 45 the maps name, 29 between the two main tracks north of
+Dempster Street that stood in 1950 are laid, 70 m each, all as trailing crossovers (off the southbound main at the
+south end, on to the northbound at the north; the maps draw those that can be made out so). 22 are at their mapped
+places; seven were moved to the nearest clear 70 m: Sheridan Elms 96 m south, Washington Street 94 m north, Briergate
+65 m north, Downey's 45 m south, 52nd Street 36 m north, Six Mile 18 m and Oak Creek 15 m north. The six between Howard
+and Dempster (Ridge, Dodge, East Prairie, Crawford, Oakton, Niles Center Road) are not laid: the tracks there are
+today's map's. Trains do not use the crossovers.
+
+**How trains use the passing tracks** (`src/nsl.cpp`). A train the player's is about to overtake makes for the next
+passing track beside its own main that is long enough for it. One joined at both ends it runs into and stands in
+(northbound trains only: all four are east tracks). One joined at its far end only it runs past, stops with its rear
+20 m clear of the switch, backs in at 11 mph, stands, and leaves forwards: the move a trailing switch asks for. A
+southbound train has one such track on the whole line (Six Mile); south of it a train about to be caught runs ahead
+to the end of its run, as northbound trains did before. The player in an inferior train is ordered into a passing
+track only where it can run through (the four northbound ones); a southbound player is never ordered aside. Seen in
+the renderer's runs (`tools/shot.cpp`): northbound No. 423, come up with by a train driven at the limits from Howard
+at 16:37, ran into Zion's track and stood at 52.15 mi; come up with further north (from Howard at 16:52) it ran by
+the 51st Street switch to 61.67 mi, backed in and stood at 61.56 mi; a slow northbound local at Northfield was ordered
+into the passing track, stood 11.00 m from the main for 4.6 minutes while No. 801 went by, and was released; the
+southbound run of No. 800 found No. 708 ahead of it running on to Howard. No North Shore document describing an
+overtaking was found (as before). ASSUMED: the leaving signal at the far end of the four through tracks (the maps
+show none), and the whole procedure.
+
+**What the regenerated files changed.** The route (`tools/build_route.py`): its third track gone at 850 stations between
+24.5 and 78.0 mi and the ground strips beside them; the centre line, the profile and every station's place are
+unchanged to the byte, the Evanston line's route and line files likewise. The side tracks (`tools/build_branches.py`):
+229 points gone (the 20 old crossovers, 200; a short spur of today's map at Northfield that lay across the passing
+track, 13; the first 16 of a spur at Northbrook, which now leaves the passing track at 28.48 mi instead of crossing
+it), 775 new (771 of passing tracks and crossovers, 4 of the Northbrook spur), and 80 changed: 79 of the Chicago &
+North Western's track beside the old Briergate passing track, re-graded by up to 0.43 m, and one at Northbrook by 6 cm.
+The CTA's courses: unchanged.
+
+**What the next scene build will change for these tracks** (the scene was not rebuilt: `tools/build_scene.py` is changed
+and was checked against the committed scene's towers without a build). Towers of the power company's line on the strip
+no longer keep 5.5 m from our own passing tracks and crossovers: a crossover lies west of them and a passing track
+passes behind them, and only a turnout crossing the strip bars a tower (`cera_tracks.tower_blocked`); by that test none
+of the 252 strip towers of the committed scene is barred, where the old rule would have dropped 13 (ten beside the three
+Skokie Valley sidings, three beside crossovers at 41.7, 42.0 and 45.5 mi). Expected differences from the committed
+scene: three strip towers the old crossovers displaced return to their places (about 24.86, 25.60 and 31.40 mi; a tower
+or two may shift by 5 to 15 m); one tower of today's map that stands in the Lake Avenue siding (24.23 mi, 9.8 m east of
+the track, by the substation) is left out, its wires running on to the next; the Winthrop Harbor substation, placed
+beside the track where the siding's dead end now is, moves about 4 m east; one building may be dropped from
+`data/howard_dempster_buildings.csv` (id 744752813, beside a passing track). Until that build the committed scene
+shows the 24.23 mi tower standing in the siding and the Winthrop Harbor substation close against the dead end.
+
+**Checks so far** (after the signals; nothing was tested after the passing tracks: testing waits for the publish).
+Quick tests 242,418 checks, 0 failed. Driven both ways: Howard to Dempster (`segment 15 16`: 82,700
 checks, the 32 known failures under the bridge at Howard Street and no other), Dempster to North Chicago Junction
 (319,333, 0 failed), North Chicago Junction to Kenosha (274,232, 0), Kenosha to Racine (157,803, 0), Racine to Harrison
 Street (304,845, 0). The regenerated scene differs from the one before in the signal table and its count only; the
