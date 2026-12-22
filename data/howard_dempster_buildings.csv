@@ -22123,9 +22123,9 @@ osm_way,lat,lon,year_built,assessor_class,type,levels,area_m2,confidence,status,
 -7874,41.876660,-87.628973,,,store,4,238,1,"stand-in: South Side, rebuilt since 1950, built up on the 1938 air photograph",air-photo+invented
 -7873,41.876441,-87.625750,,,store,3,208,1,"stand-in: South Side, rebuilt since 1950, built up on the 1938 air photograph",air-photo+invented
 -7872,41.876715,-87.626350,,,store,4,177,1,"stand-in: South Side, rebuilt since 1950, built up on the 1938 air photograph",air-photo+invented
+-7871,41.876736,-87.626956,,,store,3,206,1,"stand-in: South Side, rebuilt since 1950, built up on the 1938 air photograph",air-photo+invented
 -7870,41.877178,-87.626696,,,store,3,177,1,"stand-in: South Side, rebuilt since 1950, built up on the 1938 air photograph",air-photo+invented
 -7869,41.877215,-87.626513,,,store,4,238,1,"stand-in: South Side, rebuilt since 1950, built up on the 1938 air photograph",air-photo+invented
--7868,41.876737,-87.626784,,,store,4,206,1,"stand-in: South Side, rebuilt since 1950, built up on the 1938 air photograph",air-photo+invented
 -7867,41.876739,-87.626418,,,store,4,206,1,"stand-in: South Side, rebuilt since 1950, built up on the 1938 air photograph",air-photo+invented
 -7866,41.871601,-87.627140,,,store,4,236,1,"stand-in: South Side, rebuilt since 1950, built up on the 1938 air photograph",air-photo+invented
 -7865,41.871464,-87.627160,,,store,3,206,1,"stand-in: South Side, rebuilt since 1950, built up on the 1938 air photograph",air-photo+invented
@@ -22162,7 +22162,6 @@ osm_way,lat,lon,year_built,assessor_class,type,levels,area_m2,confidence,status,
 -7822,41.870818,-87.625593,,,store,3,236,1,"stand-in: South Side, rebuilt since 1950, built up on the 1938 air photograph",air-photo+invented
 -7821,41.870390,-87.625604,,,store,4,205,1,"stand-in: South Side, rebuilt since 1950, built up on the 1938 air photograph",air-photo+invented
 -7820,41.872873,-87.626304,,,store,4,236,1,"stand-in: South Side, rebuilt since 1950, built up on the 1938 air photograph",air-photo+invented
--7818,41.873766,-87.626267,,,store,3,177,1,"stand-in: South Side, rebuilt since 1950, built up on the 1938 air photograph",air-photo+invented
 -7817,41.873902,-87.626268,,,store,3,175,1,"stand-in: South Side, rebuilt since 1950, built up on the 1938 air photograph",air-photo+invented
 -7816,41.874039,-87.626269,,,store,4,177,1,"stand-in: South Side, rebuilt since 1950, built up on the 1938 air photograph",air-photo+invented
 -7815,41.872384,-87.626268,,,store,4,206,1,"stand-in: South Side, rebuilt since 1950, built up on the 1938 air photograph",air-photo+invented
@@ -30508,6 +30507,7 @@ osm_way,lat,lon,year_built,assessor_class,type,levels,area_m2,confidence,status,
 149119618,41.874013,-87.626362,2015,391,apartment,8,1816,0,dropped: built 2015,
 149119619,41.874885,-87.628395,1892,599,store,6,684,3,kept,record+outline-today+record-type
 149119621,41.875255,-87.628404,1939,587,industrial,1,457,3,kept,record+outline-today+record-type
+149119625,41.873474,-87.626440,1892,592,store,2,399,3,kept,record+outline-today+record-type
 149119626,41.875087,-87.628400,1916,299,apartment,12,653,3,kept,record+outline-today+record-type
 149215037,41.882562,-87.639088,,RR,store,2,6403,2,kept,district+outline-today+record-type
 149215054,41.885010,-87.639452,2021,299,apartment,12,5439,0,dropped: built 2021,
@@ -65252,19 +65252,12 @@ osm_way,lat,lon,year_built,assessor_class,type,levels,area_m2,confidence,status,
 211307364,42.030322,-87.678015,1987,517,store,1,1452,0,dropped: built 1987,
 211325513,41.977025,-87.654346,2010,530,store,2,7387,0,dropped: built 2010,
 211450613,41.884686,-87.621524,,,house,2,69,0,"dropped: in Grant Park or the Illinois Central yard, no year (park buildings of 1950 are modelled by hand)",
-211797342,42.020099,-87.714321,,,industrial,1,3104,0,"dropped: no year, not on the 1938 air photograph",
 211797343,42.020051,-87.718135,,,industrial,1,577,0,"dropped: no year, not on the 1938 air photograph",
 211797345,42.020055,-87.718813,,,industrial,1,130,0,"dropped: no year, not on the 1938 air photograph",
 211797346,42.021430,-87.720550,,,industrial,1,1041,0,"dropped: no year, not on the 1938 air photograph",
 211797350,42.019980,-87.713322,,,industrial,1,1201,0,"dropped: no year, not on the 1938 air photograph",
-211797352,42.020199,-87.717092,,,industrial,1,1542,2,"kept: no year, a roof of this outline is on the 1938 air photograph",air-photo+outline-today
 211797361,42.021614,-87.714018,,,industrial,1,401,0,"dropped: no year, not on the 1938 air photograph",
-211797362,42.020237,-87.711487,,,industrial,1,140,2,"kept: no year, a roof of this outline is on the 1938 air photograph",air-photo+outline-today
 211797370,42.022344,-87.713394,,,industrial,1,153,0,"dropped: no year, not on the 1938 air photograph",
-211797375,42.021887,-87.714921,,,industrial,1,910,2,"kept: no year, a roof of this outline is on the 1938 air photograph",air-photo+outline-today
-211797376,42.021860,-87.718734,,,industrial,1,912,2,"kept: no year, a roof of this outline is on the 1938 air photograph",air-photo+outline-today
-211797380,42.020895,-87.713305,,,industrial,1,2850,0,"dropped: no year, district not built up by 1950",
-211797381,42.021874,-87.716827,,,industrial,1,902,2,"kept: no year, a roof of this outline is on the 1938 air photograph",air-photo+outline-today
 211800929,42.020294,-87.716144,,,industrial,1,549,0,"dropped: no year, not on the 1938 air photograph",
 211800938,42.020280,-87.715722,,,store,1,375,0,"dropped: no year, not on the 1938 air photograph",
 212016115,41.890444,-87.636665,,EX,civic,2,389,1,kept,district+outline-today+record-type
