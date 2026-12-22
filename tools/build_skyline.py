@@ -125,6 +125,7 @@ for bi, b in enumerate(data):
         shape = SHAPES.get(t.get('shape', 'box'), 0)
         top = ti >= len(tiers) - 2 and (shape != 0 or ti == len(tiers) - 1) and len(tiers) > 1
         c = walls if shape in (SHAPES['depot'], SHAPES['terminal'], SHAPES['gasholder'], SHAPES['watertower']) else crown if (shape != 0 or (top and t['to_m'] - t['from_m'] < 25)) else walls     # (a depot's roof colour goes with its particulars)
+        if t.get('colour'): c = col(t['colour'])      # a tier of another material than the record's walls and crown (a stone base under brick, a stone top)
         rows.append((x + float(t.get('offset_east_m', 0) or 0), z + float(t.get('offset_south_m', 0) or 0), float(t['from_m']), float(t['to_m']),
                      float(t['ew_m']), float(t['ns_m']), shape, bi, c, 1 if (floodlit and top and shape != 0) else 0))
 with open(os.path.join(ROOT, 'src/gen/skyline.cpp'), 'w') as f:

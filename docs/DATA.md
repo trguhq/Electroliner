@@ -5822,7 +5822,9 @@ Triangles, far off and close to: the Mart 873 and 45,801 before, 873 and 46,135 
 - **Stevens Hotel**: rebuilt. The record had a front range on Michigan Avenue with three wings behind; the lidar shows
   the reverse: a podium of 17 m over the lot, north and south blocks of 82 m, three light courts open to Michigan Avenue
   between four wings (87 m), a spine behind them (89 m) and the tall block (104 to 107 m) over the middle of the west
-  side, the side the 'L' sees. Red brick, not buff. The narrow courts in the north and south blocks are not drawn.
+  side, the side the 'L' sees. Red brick between a limestone base and limestone top storeys, not buff (a photograph
+  from Grant Park; a tier may name a `colour` of its own now, `tools/build_skyline.py`). The narrow courts in the north
+  and south blocks are not drawn.
 - **Congress Hotel**: rebuilt from the lidar: the Annex of 1893 46 m, a four-storey part between it and the south block
   [ASSUMED so in 1950], the south block 55.5 m, a lower rear part and a five-storey south end (the record: one block of
   48.5 m). **Willoughby Tower**: rebuilt: the record carried the whole lot to 118 m; the block stops at 82 m and a

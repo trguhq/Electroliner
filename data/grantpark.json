@@ -1123,11 +1123,16 @@
      "offset_east_m": 0,
      "offset_south_m": 0,
      "shape": "box",
-     "note": "the podium of lobbies, ballrooms and dining rooms over the whole lot, four storeys [17 m: the State Geological Survey's lidar surface model of 2022]"
+     "note": "the podium of lobbies, ballrooms and dining rooms over the whole lot, four storeys of limestone [17 m: the State Geological Survey's lidar surface model of 2022]",
+     "colour": [
+      0.74,
+      0.72,
+      0.66
+     ]
     },
     {
      "from_m": 17,
-     "to_m": 82.3,
+     "to_m": 72.3,
      "ew_m": 55.0,
      "ns_m": 27.5,
      "offset_east_m": 0,
@@ -1136,14 +1141,44 @@
      "note": "the north block (its two narrow courts to the north not drawn) [lidar]"
     },
     {
-     "from_m": 17,
+     "from_m": 72.3,
      "to_m": 82.3,
+     "ew_m": 55.0,
+     "ns_m": 27.5,
+     "offset_east_m": 0,
+     "offset_south_m": -48.25,
+     "shape": "box",
+     "note": "its top three storeys, limestone",
+     "colour": [
+      0.74,
+      0.72,
+      0.66
+     ]
+    },
+    {
+     "from_m": 17,
+     "to_m": 72.3,
      "ew_m": 55.0,
      "ns_m": 29.0,
      "offset_east_m": 0,
      "offset_south_m": 47.5,
      "shape": "box",
      "note": "the south block [lidar]"
+    },
+    {
+     "from_m": 72.3,
+     "to_m": 82.3,
+     "ew_m": 55.0,
+     "ns_m": 29.0,
+     "offset_east_m": 0,
+     "offset_south_m": 47.5,
+     "shape": "box",
+     "note": "its top three storeys, limestone",
+     "colour": [
+      0.74,
+      0.72,
+      0.66
+     ]
     },
     {
      "from_m": 17,
@@ -1157,7 +1192,7 @@
     },
     {
      "from_m": 17,
-     "to_m": 87.2,
+     "to_m": 77.2,
      "ew_m": 22.5,
      "ns_m": 11.5,
      "offset_east_m": 16.25,
@@ -1166,8 +1201,23 @@
      "note": "a wing to Michigan Avenue between the light courts [lidar]"
     },
     {
-     "from_m": 17,
+     "from_m": 77.2,
      "to_m": 87.2,
+     "ew_m": 22.5,
+     "ns_m": 11.5,
+     "offset_east_m": 16.25,
+     "offset_south_m": -13.75,
+     "shape": "box",
+     "note": "its top three storeys, limestone",
+     "colour": [
+      0.74,
+      0.72,
+      0.66
+     ]
+    },
+    {
+     "from_m": 17,
+     "to_m": 77.2,
      "ew_m": 22.5,
      "ns_m": 11.5,
      "offset_east_m": 16.25,
@@ -1176,14 +1226,44 @@
      "note": "the other wing to Michigan Avenue [lidar]"
     },
     {
+     "from_m": 77.2,
+     "to_m": 87.2,
+     "ew_m": 22.5,
+     "ns_m": 11.5,
+     "offset_east_m": 16.25,
+     "offset_south_m": 13.25,
+     "shape": "box",
+     "note": "its top three storeys, limestone",
+     "colour": [
+      0.74,
+      0.72,
+      0.66
+     ]
+    },
+    {
      "from_m": 17,
-     "to_m": 104,
+     "to_m": 91,
      "ew_m": 29.0,
      "ns_m": 37.0,
      "offset_east_m": -10.5,
      "offset_south_m": 0,
      "shape": "box",
      "note": "the tower block on the west side, over the middle [lidar: its roof 104 to 107 m]"
+    },
+    {
+     "from_m": 91,
+     "to_m": 104,
+     "ew_m": 29.0,
+     "ns_m": 37.0,
+     "offset_east_m": -10.5,
+     "offset_south_m": 0,
+     "shape": "box",
+     "note": "the tower block's top storeys, limestone",
+     "colour": [
+      0.74,
+      0.72,
+      0.66
+     ]
     },
     {
      "from_m": 104,
@@ -1193,7 +1273,12 @@
      "offset_east_m": -8.5,
      "offset_south_m": 1,
      "shape": "box",
-     "note": "the tower's penthouse; 340 ft cited, 108.1 m the highest point by the lidar"
+     "note": "the tower's penthouse; 340 ft cited, 108.1 m the highest point by the lidar",
+     "colour": [
+      0.74,
+      0.72,
+      0.66
+     ]
     }
    ],
    "colours": {
@@ -1207,7 +1292,7 @@
      0.72,
      0.66
     ],
-    "note": "Red brick over a limestone base (photographs of the hotel as it stands), darkened [the record had buff-grey brick from general references]."
+    "note": "Red brick between a limestone base of four storeys and limestone top storeys (a photograph of the hotel from Grant Park, Wikimedia Commons), darkened [the record had buff-grey brick from general references]."
    },
    "lit_at_night": "Office/hotel windows lit in the evening.",
    "distance_from_track_m": 165,
@@ -1221,7 +1306,7 @@
    "confidence": 3,
    "height_ft_cited_m": 103.6,
    "notes": "",
-   "review": "Reviewed December 2026: the record had a front range along Michigan Avenue with three wings behind and a penthouse over the front; the State Geological Survey's lidar surface model of 2022 shows the reverse: three light courts open to Michigan Avenue between four wings, a spine behind them, and the tall block (104 m) over the middle of the west side, toward the 'L'. The podium is 17 m, the blocks 82 to 89 m (the record had 20 and 88). The walls are red brick, not buff."
+   "review": "Reviewed December 2026: the record had a front range along Michigan Avenue with three wings behind and a penthouse over the front; the State Geological Survey's lidar surface model of 2022 shows the reverse: three light courts open to Michigan Avenue between four wings, a spine behind them, and the tall block (104 m) over the middle of the west side, toward the 'L'. The podium is 17 m, the blocks 82 to 89 m (the record had 20 and 88). The walls are red brick between a limestone base and limestone top storeys, not buff."
   },
   {
    "rank": 13,
