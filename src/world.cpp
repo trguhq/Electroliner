@@ -2,6 +2,7 @@
 #include "ev_stations.h"
 #include "line.h"
 #include "tower18.h"
+#include "switch_tower.h"
 
 struct ProfPt { double x, y; Col c; };
 
@@ -4375,6 +4376,7 @@ static void build_tower8(MeshBuilder& mb, int idx, V3 anchor) {
 static void build_branches(MeshBuilder& mb, MeshBuilder& nb, MeshBuilder& fb, const World& w, int idx, V3 anchor) {
     build_junctions_steel(mb, w, idx, anchor);
     tower18_build(mb, nb, fb, idx, anchor, SE.snow); build_tower8(mb, idx, anchor);
+    switch_towers_build(mb, nb, fb, *w.route, idx, anchor, SE.snow);      // every other switch tower, each from its row of settings (src/switch_tower.cpp)
     // Drawn as the route's own tracks are, by the same measures: the same ballast and its mottle,
     // ties at the same pitch, rails with a bright head; on the 'L' the same solid deck under each
     // track, the same brown girders beside it, a bent of the same members every 50 ft. A curve is
