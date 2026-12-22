@@ -13,7 +13,7 @@ struct TtStop { float s; int t; };
 struct TtTrain { short no; unsigned char kind, days, season; signed char dir; int first, n; };     // kind 0 limited, 1 express, 2 local, 3 Electroliner; days: bit 0 Sunday .. bit 6 Saturday; season 1 daylight time only, 2 standard time only
 extern const TtStop* TT_STOPS; extern const TtTrain* TT_TRAINS; extern int TT_NTRAINS;      // the line in use's (src/line.cpp)
 extern const TtStop TT_STOPS_MAIN[]; extern const TtTrain TT_TRAINS_MAIN[]; extern const int TT_NTRAINS_MAIN;
-struct NslTrain { bool live, electro; int dir, cars, kind, lead, no; double s, v; bool aside, clear; bool wait; int tt; double vr; };      // s: its front; aside: on the passing track wherever there is one beside it; clear: standing in one, off the main track      // wait: slowed or standing for a train of the CTA's; tt: which run of the timetable; vr: the speed it is making along the track (v is 12 or 0: moving or not)
+struct NslTrain { bool live, electro; int dir, cars, kind, lead, no; double s, v; bool aside, clear; bool wait; int tt; double vr, stop; };      // s: its front; aside: on the passing track wherever there is one beside it; clear: standing in one, off the main track      // wait: slowed or standing for a train of the CTA's; tt: which run of the timetable; vr: the speed it is making along the track (v is 12 or 0: moving or not); stop: how far ahead its front will next stand by its timetable (0: it is standing; a big number: not known)
 struct Nsl {
     Mesh car[NSL_TYPES], inside[NSL_TYPES];
     Mesh pole;                       // a trolley pole, raised by the simulation onto the wire

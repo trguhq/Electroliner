@@ -1,6 +1,7 @@
 // Render views of the running simulator to PNG files with the software backend.
 // usage: shot <outdir>
 #include <stdio.h>
+#include <math.h>
 #include "../src/sim.h"
 #include "../src/gfx_soft.h"
 #include "png.h"
@@ -1118,15 +1119,34 @@ int main(int argc, char** argv) {
         double lx = 0, lz = 0, lr = 0; bool log = getenv("TRAINS_LOG") && sscanf(getenv("TRAINS_LOG"), "%lf,%lf,%lf", &lx, &lz, &lr) == 3;
         double la = 0, lb = 0, lt0 = 0, lt1 = 99; bool logs = false;       /* TRAINS_LOGS=s0,s1[,from,to]: every 5 s (between two hours), the North Shore trains with their fronts on that stretch of the line and the CTA trains within 350 m of one of them */
         if (getenv("TRAINS_LOGS") && sscanf(getenv("TRAINS_LOGS"), "%lf,%lf,%lf,%lf", &la, &lb, &lt0, &lt1) >= 2) logs = true;
-        static double ctaStand[CTA_MAX_TRAINS], ctaForN[CTA_MAX_TRAINS], nslStand[2048], nslLate[2048]; static bool nslSeen[2048];
+        static double ctaStand[CTA_MAX_TRAINS], ctaForN[CTA_MAX_TRAINS], nslStand[2048], nslLate[2048], nslVr[2048]; static bool nslSeen[2048], nslWasOn[2048]; int nslShort = 0;
         double least = 1e9, leastT = 0; int leastC = -1, leastN = 0, fouls = 0, shown = 0; bool fouling = false, nearing = false;
         const double under = getenv("TRAINS_UNDER") ? atof(getenv("TRAINS_UNDER")) : 2.7;      /* TRAINS_UNDER=m: list the times they came nearer than this (2.7) */
         int ctaHolds = 0, nslHolds = 0, mostN = 0, ctaLong = 0, nslLong = 0; double ctaWorst = 0, nslWorst = 0, ctaAny = 0, nslSlow = 0; int ctaWorstI = -1, nslWorstNo = 0, ctaAnyI = -1; double ctaWorstAt = 0, nslWorstAt = 0, ctaAnyAt = 0;
         static V3 np[NSL_MAX_TRAINS][64]; static int nn[NSL_MAX_TRAINS];
         const double run = (h1 - h0) * 3600, dt = 0.1;
         auto hhmm = [&](double tt) { static char b[4][16]; static int q = 0; q = (q + 1) & 3; const double c = h0 * 3600 + tt; snprintf(b[q], 16, "%d:%02d:%02d", (int)(c / 3600), (int)(c / 60) % 60, (int)c % 60); return b[q]; };
+        /* TRAINS_SHOTS="name,hour,x,z,h,lookX,lookZ;...": pictures taken on the way, each at its hour by the clock (in order), from h metres over the ground at
+           (x, z) looking at the ground at (lookX, lookZ); with no train of the player's only (the free camera is sent there and back, so the run goes on as it would have) */
+        const char* shq = drive ? nullptr : getenv("TRAINS_SHOTS"); char shName[64] = ""; double shv[6] = {0}; bool shHave = false;
+        auto shNext = [&]() { shHave = false; int used = 0; if (shq && *shq && sscanf(shq, "%63[^,],%lf,%lf,%lf,%lf,%lf,%lf%n", shName, shv, shv + 1, shv + 2, shv + 3, shv + 4, shv + 5, &used) >= 7) { shHave = true; shq += used; if (*shq == ';') shq++; } };
+        shNext();
         for (double tt = 0; tt < run; tt += dt) {
             sim_step(dt);
+            if (shHave && h0 + tt / 3600 >= shv[0]) {
+                const V3 keepEye = s.freeEye, keepFwd = s.freeFwd; const double keepPitch = s.freePitch, keepS = s.freeS;
+                const double gx = shv[1], gz = shv[2], dx = shv[4] - gx, dz = shv[5] - gz, dh = m_sqrt(dx * dx + dz * dz);
+                s.freeEye = V3{gx, world_ground(rd, gx, gz) + shv[3], gz}; s.freeFwd = V3{dx / dh, 0, dz / dh};
+                s.freePitch = -atan2(s.freeEye.y - world_ground(rd, shv[4], shv[5]) - 6.5, dh);          /* (at the rails' height over the street) */
+                double ss, ll; route_locate(rd, gx, gz, ss, ll); s.freeS = m_clamp(ss, 0, route_length(rd));
+                for (int q = 0; q < 3; q++) world_update(s.world, s.freeS, 0);
+                sim_draw(W, H);
+                char path[512]; snprintf(path, sizeof path, "%s/%s.png", dir, shName);
+                if (png_write(path, soft_pixels(), W, H)) printf("  %s  picture %s\n", hhmm(tt), path);
+                s.freeEye = keepEye; s.freeFwd = keepFwd; s.freePitch = keepPitch; s.freeS = keepS;
+                for (int q = 0; q < 3; q++) world_update(s.world, s.freeS, 0);
+                shNext();
+            }
             if (drive) {                    /* the player's train */
                 Train& p = s.train; const double plen = TRAIN_LENGTH;
                 auto clearAt = [&](int dir, double front) {           /* no train of either family on that track from 250 m behind where the rear would be to 250 m ahead of the front */
@@ -1150,13 +1170,16 @@ int main(int argc, char** argv) {
             int out = 0;
             for (int k = 0; k < NSL_MAX_TRAINS; k++) { nn[k] = 0; double f, v, l; int d; if (!nsl_train(s.nsl, k, f, d, v, l)) continue;
                 const NslTrain& t = s.nsl.trains[k]; const int id = t.tt & 2047;
-                if (m_min(f, f - d * l) > reach || t.aside) { nslStand[id] = 0; continue; }
+                if (m_min(f, f - d * l) > reach || t.aside) { nslStand[id] = 0; nslWasOn[id] = false; continue; }
                 out++;
                 for (double b = 0; b <= l && nn[k] < 64; b += 2.0) np[k][nn[k]++] = nslAt(d, f - d * b);
                 const double late = nsl_late(s.nsl, k);
                 if (getenv("TRAINS_LATE") && (int)(late / 30) > (int)(nslLate[id] / 30)) printf("  %s  North Shore No. %d (%s) is %.0f s late at s %.0f\n", hhmm(tt), t.no, d > 0 ? "north" : "south", late, f);
                 if (late > nslLate[id]) nslLate[id] = late; nslSeen[id] = true;
                 if (t.wait) nslSlow += dt;
+                /* brought up short for a CTA train: its speed taken off at more than 2.5 m/s2 (its ordinary braking for one is 0.9) */
+                if (t.wait && nslWasOn[id] && (nslVr[id] - t.vr) / dt > 2.5 && nslVr[id] - t.vr > 0.35) { if (nslShort < 8) printf("  %s  North Shore No. %d (%s) brought up short at s %.0f: from %.1f to %.1f m/s in a step\n", hhmm(tt), t.no, d > 0 ? "north" : "south", f, nslVr[id], t.vr); nslShort++; }
+                nslVr[id] = t.vr; nslWasOn[id] = true;
                 if (t.wait && t.vr < 0.05) { if (nslStand[id] == 0) nslHolds++; nslStand[id] += dt; if (nslStand[id] > nslWorst) { nslWorst = nslStand[id]; nslWorstNo = t.no; nslWorstAt = f; }
                     if (m_abs(nslStand[id] - 240) < dt / 2) { nslLong++; printf("  %s  North Shore No. %d (%s) has stood four minutes for a CTA train at s %.0f\n", hhmm(tt), t.no, d > 0 ? "north" : "south", f); } }
                 else nslStand[id] = 0; }
@@ -1207,7 +1230,7 @@ int main(int argc, char** argv) {
         if (drive) printf("%d passes; ", passes);
         printf("\n  nearest a CTA car and a North Shore car: %.2f m (%s, No. %d and CTA train %d); times under 2.7 m: %d\n", least, hhmm(leastT), leastN, leastC, fouls);
         printf("  CTA trains stood for a North Shore train %d times, longest %.0f s (train %d at %.0f m of its course); longest a CTA train stood off a station for any cause %.0f s (train %d at %.0f m); stood over four minutes: %d\n", ctaHolds, ctaWorst, ctaWorstI, ctaWorstAt, ctaAny, ctaAnyI, ctaAnyAt, ctaLong);
-        printf("  North Shore trains stood for a CTA train %d times, longest %.0f s (No. %d at s %.0f); slowed or standing for one %.0f train-seconds in all; stood over four minutes: %d\n", nslHolds, nslWorst, nslWorstNo, nslWorstAt, nslSlow, nslLong);
+        printf("  North Shore trains stood for a CTA train %d times, longest %.0f s (No. %d at s %.0f); slowed or standing for one %.0f train-seconds in all; stood over four minutes: %d; brought up short (over 2.5 m/s2): %d\n", nslHolds, nslWorst, nslWorstNo, nslWorstAt, nslSlow, nslLong, nslShort);
         printf("  North Shore trains on the 'L' in that time: %d (most at once %d); late leaving it by %.0f s on average, %.0f s at most (No. %d); over 30 s: %d, over 60 s: %d, over 120 s: %d\n", seen, mostN, seen ? sum / seen : 0, worstLate, worstNo, late30, late60, late120);
         printf("  CTA trains out at the end: %d (North-South %d", live, n[0]); for (int p2 = 0; p2 < CTA_NPATHS; p2++) if (n[1 + p2]) printf(", %s %d", CTA_PATHS[p2].name, n[1 + p2]); printf(")\n");
         for (int i = 0; i < CTA_MAX_TRAINS; i++) if (s.cta.trains[i].live && ctaStand[i] > 120) printf("  still standing at the end: CTA train %d (%s) for %.0f s at %.0f m of its course\n", i, s.cta.trains[i].line ? CTA_PATHS[s.cta.trains[i].line - 1].name : "North-South", ctaStand[i], s.cta.trains[i].s);

@@ -1088,7 +1088,7 @@ static void cta_tell_others(bool clear = false) {
             const NslTrain& t = g->nsl.trains[k];
             if (t.clear || t.aside || m_min(f, f - d * l) > g->nsl.reach) continue;
             Frame fr; if (!(d < 0 && route_alt_frame(rd, f, fr))) { fr = route_frame(rd, f); if (d < 0) fr.p = fr.p + fr.r * route_southbound(rd, f); }
-            list[n++] = CtaRoute{d, f, l, t.vr, fr.p};
+            list[n++] = CtaRoute{d, f, l, t.vr, t.stop, fr.p};
         }
     }
     cta_route_trains(g->cta, rd, list, n, clear);

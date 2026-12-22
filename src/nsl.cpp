@@ -458,7 +458,8 @@ void nsl_step(Nsl& c, const RouteData& rd, double clock, int weekday, bool dst) 
             n.lead = T.kind == 0 && T.no % 6 == 1 ? 2 : T.kind == 2 && T.no % 7 == 0 ? 1 : 0;       // a dining car in a few limiteds, car 420 in a few locals
             double len = len_of(n); bool moving = false;
             double front = tt_front(T, t, len, &moving);
-            n.v = moving ? 12 : 0; n.vr = n.v;
+            n.v = moving ? 12 : 0; n.vr = n.v; n.stop = 0;
+            if (moving) { int j = 0; while (j + 2 < T.n && t >= st[j + 1].t) j++; n.stop = m_max((st[j + 1].s + T.dir * len / 2 - front) * T.dir, 0.0); }      // (the stop it is running to)
             n.s = m_clamp(front, len + 2, route_length(rd) - 2);
             if (i >= TT_MAX) break;
             const bool cta = c.room && m_min(n.s, n.s - T.dir * len) < c.reach;      // where the CTA's trains run
@@ -530,7 +531,7 @@ void nsl_step(Nsl& c, const RouteData& rd, double clock, int weekday, bool dst) 
                 if (TT_V[i] < vmax) TT_V[i] = (float)m_min(vmax, TT_V[i] + 0.7 * dt); else TT_V[i] = (float)m_max(vmax, TT_V[i] - 1.1 * dt);
                 TT_POS[i] += go * TT_V[i] * dt;
                 TT_ASIDE[i] = siding && (!stub || mode == 4);
-                n.s = TT_POS[i]; n.v = TT_V[i]; n.vr = TT_V[i];
+                n.s = TT_POS[i]; n.v = TT_V[i]; n.vr = TT_V[i]; n.stop = 1e9;
                 if (left < 1.0 && TT_V[i] < 0.3 && !n.wait) {
                     if (mode == 4) TT_MODE[i] = 2;
                     else if (stub) { TT_MODE[i] = 4; TT_V[i] = 0; }

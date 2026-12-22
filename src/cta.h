@@ -33,9 +33,10 @@ extern const CtaPath CTA_PATHS_MAIN[]; extern const int CTA_NPATHS_MAIN;
 const int CTA_MAX_PATHS = 12;
 // A train of another family's on one of the line's own two tracks: one of the North Shore's, run by the computer to its
 // timetable (src/nsl.cpp). Which way it runs says which track: northbound on ours, southbound on the track beside it and
-// round the Loop on the line by Wells and Van Buren Streets. Its front, length and speed along the line, and where its
-// front is in the world.
-struct CtaRoute { int dir; double s, len, v; V3 at; };
+// round the Loop on the line by Wells and Van Buren Streets. Its front, length and speed along the line, how far ahead
+// its front will next stand at a station (0: it is standing at one; a big number: not known), and where its front is in
+// the world.
+struct CtaRoute { int dir; double s, len, v, stop; V3 at; };
 const int CTA_MAX_ROUTE = 16;
 // The Ravenswood round the Inner Loop: by the hour and the day, as from 15 January 1950 (late evenings and Sundays).
 bool cta_inner_loop_hours(double clock, int weekday);
