@@ -1,6 +1,7 @@
 #include "world.h"
 #include "ev_stations.h"
 #include "line.h"
+#include "tower18.h"
 
 struct ProfPt { double x, y; Col c; };
 
@@ -4105,66 +4106,11 @@ static void build_junctions_steel(MeshBuilder& mb, const World& w, int idx, V3 a
 // Tower 18, the interlocking tower inside the junction at Lake and Wells Streets (taken down in 1969: it stood where the
 // eastbound Lake Street track was then carried through). A two-storey frame building with a hipped roof, a band of
 // windows all round its upper floor, a door at track level and an outside stair to the upper floor (chicago-l.org, Tower
-// 18: the text, and photographs of about 1900, the 1930s, the early 1950s and 1964). ESTIMATED from those photographs:
-// its size (3.4 m by 4.6 m, 5.3 m to the eaves), the windows' number, the stair's side; ASSUMED: its colours (the green
-// and cream of a colour photograph of 1964) and the plank floor it stands on. Not lit at night.
-static void build_tower18(MeshBuilder& mb, int idx, V3 anchor) {
-    if ((int)TOWER18[5] != idx) return;
-    const V3 e = normalize(V3{TOWER18[3], 0, TOWER18[4]}), sth = {-e.z, 0, e.x}, up = {0, 1, 0};
-    const V3 o = V3{TOWER18[0], TOWER18[2] - RAIL_H - TIE_H, TOWER18[1]} - anchor;
-    const Col wall = snowed(rgb(0.27, 0.36, 0.30), 0.1), trim = rgb(0.78, 0.74, 0.60), roof = snowed(rgb(0.17, 0.18, 0.19), 0.7), glass = rgb(0.10, 0.13, 0.15), plank = snowed(rgb(0.36, 0.30, 0.24), 0.4), doorc = rgb(0.18, 0.22, 0.19);
-    auto at = [&](double a, double b, double y) { return o + e * a + sth * b + up * y; };
-    auto box = [&](double a0, double a1, double b0, double b1, double y0, double y1, Col c) {
-        mb.quad(at(a0, b1, y0), at(a1, b1, y0), at(a1, b1, y1), at(a0, b1, y1), c);                       // south
-        mb.quad(at(a1, b0, y0), at(a0, b0, y0), at(a0, b0, y1), at(a1, b0, y1), c);                       // north
-        mb.quad(at(a1, b1, y0), at(a1, b0, y0), at(a1, b0, y1), at(a1, b1, y1), scale(c, 0.88));          // east
-        mb.quad(at(a0, b0, y0), at(a0, b1, y0), at(a0, b1, y1), at(a0, b0, y1), scale(c, 0.88));          // west
-        mb.quad(at(a0, b0, y1), at(a0, b1, y1), at(a1, b1, y1), at(a1, b0, y1), c);                       // top
-    };
-    const double HW = 1.7, HL = 2.3, F1 = 0.18, F2 = 2.95, EAVE = 5.3, T = 0.03;
-    box(-HW - 0.35, HW + 1.55, -HL - 0.4, HL + 0.4, -0.02, F1, plank);                                    // the plank floor, level with the ties' tops
-    box(-HW, HW, -HL, HL, F1, EAVE, wall);
-    box(-HW - 0.04, HW + 0.04, -HL - 0.04, HL + 0.04, F2 - 0.12, F2 + 0.06, trim);                         // the belt course at the upper floor
-    box(-HW - 0.04, HW + 0.04, -HL - 0.04, HL + 0.04, EAVE - 0.14, EAVE, trim);
-    // the upper floor's windows: three to each long side, two to each end, with cream frames
-    for (int side = 0; side < 4; side++) {
-        const bool ns = side < 2; const double half = ns ? HW : HL, out = (ns ? HL : HW) + T; const int n = ns ? 2 : 3;
-        for (int k = 0; k < n; k++) {
-            const double c0 = -half + 0.25 + (2 * half - 0.5) * k / n + 0.09, c1 = -half + 0.25 + (2 * half - 0.5) * (k + 1) / n - 0.09, y0 = F2 + 0.85, y1 = EAVE - 0.35;
-            auto pane = [&](double u0, double u1, double v0, double v1, double lift, Col c) {
-                const double d = out + lift;
-                if (side == 0) mb.quad(at(u0, d, v0), at(u1, d, v0), at(u1, d, v1), at(u0, d, v1), c);          // south
-                else if (side == 1) mb.quad(at(u1, -d, v0), at(u0, -d, v0), at(u0, -d, v1), at(u1, -d, v1), c); // north
-                else if (side == 2) mb.quad(at(d, u1, v0), at(d, u0, v0), at(d, u0, v1), at(d, u1, v1), c);     // east
-                else mb.quad(at(-d, u0, v0), at(-d, u1, v0), at(-d, u1, v1), at(-d, u0, v1), c);                // west
-            };
-            pane(c0 - 0.07, c1 + 0.07, y0 - 0.07, y1 + 0.07, 0, trim); pane(c0, c1, y0, y1, 0.012, glass);
-            pane((c0 + c1) / 2 - 0.025, (c0 + c1) / 2 + 0.025, y0, y1, 0.02, trim);
-        }
-    }
-    // the door at track level, on the north; the upper floor's door at the head of the stair, on the east
-    mb.quad(at(0.45, -HL - T, F1), at(-0.45, -HL - T, F1), at(-0.45, -HL - T, F1 + 2.0), at(0.45, -HL - T, F1 + 2.0), doorc);
-    mb.quad(at(HW + T, -HL + 1.15, F2), at(HW + T, -HL + 0.3, F2), at(HW + T, -HL + 0.3, F2 + 2.0), at(HW + T, -HL + 1.15, F2 + 2.0), doorc);
-    // the stair up the east wall, from the floor at the south end to a landing at the upper door
-    { const double a0 = HW + 0.04, a1 = HW + 0.9, b0 = HL, b1 = -HL + 1.2, bl = -HL + 0.2;
-      mb.quad(at(a0, b0, F1), at(a1, b0, F1), at(a1, b1, F2), at(a0, b1, F2), plank); mb.quad(at(a1, b0, F1), at(a0, b0, F1), at(a0, b1, F2), at(a1, b1, F2), scale(plank, 0.7));
-      box(a0, a1, bl, b1, F2 - 0.08, F2, plank);
-      for (int k = 0; k <= 4; k++) { double u = k / 4.0; post(mb, at(a1, b0 + (b1 - b0) * u, F1 + (F2 - F1) * u), 0.95, 0.03, trim); }
-      post(mb, at(a1, bl, F2), 0.95, 0.03, trim); post(mb, at(a1 - 0.02, b0, F1), F2 - F1 + 0.0, 0.0, trim);
-      beam(mb, at(a1, b0, F1 + 0.95), at(a1, b1, F2 + 0.95), 0.03, 0.03, trim); beam(mb, at(a1, b1, F2 + 0.95), at(a1, bl, F2 + 0.95), 0.03, 0.03, trim);
-      post(mb, at(a1 - 0.05, b1, F1), F2 - F1 - 0.08, 0.05, wall); post(mb, at(a1 - 0.05, bl, F1), F2 - F1 - 0.08, 0.05, wall); }
-    // the hipped roof, its eaves 0.55 m out all round, and the stove's chimney
-    { const double ov = 0.55, rh = 1.25, rl = HL - HW;
-      const V3 sw = at(-HW - ov, HL + ov, EAVE), se = at(HW + ov, HL + ov, EAVE), ne = at(HW + ov, -HL - ov, EAVE), nw = at(-HW - ov, -HL - ov, EAVE), rs = at(0, rl, EAVE + rh), rn = at(0, -rl, EAVE + rh);
-      auto tri = [&](V3 a, V3 b, V3 c, Col col) { V3 nm = normalize(cross(b - a, c - a)); if (nm.y < 0) { V3 t = b; b = c; c = t; nm = nm * -1.0; } u32 v = mb.vert(a, nm, col); mb.vert(b, nm, col); mb.vert(c, nm, col); mb.tri(v, v + 1, v + 2); };
-      tri(sw, se, rs, roof); tri(ne, nw, rn, roof);
-      tri(se, ne, rn, scale(roof, 0.9)); tri(se, rn, rs, scale(roof, 0.9)); tri(nw, sw, rs, scale(roof, 0.9)); tri(nw, rs, rn, scale(roof, 0.9));
-      mb.quad(at(-HW - ov, -HL - ov, EAVE - 0.03), at(HW + ov, -HL - ov, EAVE - 0.03), at(HW + ov, HL + ov, EAVE - 0.03), at(-HW - ov, HL + ov, EAVE - 0.03), scale(trim, 0.7));      // the eaves' underside
-      box(-0.95, -0.65, -0.9, -0.6, EAVE + 0.4, EAVE + rh + 0.55, rgb(0.33, 0.20, 0.16)); }
-}
+// 18: the text, and photographs from about 1900 to 1969). It is src/tower18.cpp's: the whole tower with its room near to, a
+// plain form far off, its windows' glass in the section's own mesh (tower18_build, called below with the junction's tracks).
 static void build_branches(MeshBuilder& mb, MeshBuilder& nb, MeshBuilder& fb, const World& w, int idx, V3 anchor) {
     build_junctions_steel(mb, w, idx, anchor);
-    build_tower18(mb, idx, anchor);
+    tower18_build(mb, nb, fb, idx, anchor, SE.snow);
     // Drawn as the route's own tracks are, by the same measures: the same ballast and its mottle,
     // ties at the same pitch, rails with a bright head; on the 'L' the same solid deck under each
     // track, the same brown girders beside it, a bent of the same members every 50 ft. A curve is
