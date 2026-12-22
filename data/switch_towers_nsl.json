@@ -1,0 +1,640 @@
+{
+ "note": "Interlocking (switch) towers on the North Shore Line's Skokie Valley route, Howard Street to Milwaukee, as they stood in June 1950: one settings record each, in the schema of data/switch_towers.json. Extra keys: s_m and offset_m (metres along the model's main line and to the right of a northbound train, negative west), long_axis, base (the concrete base or basement under the lower floor), roof.edge_m (thickness of a flat roof's edge). lat and lon are computed from s_m and offset_m on the model's own line except at South Upton, which is read off the 1961 air photograph. Sources and what is ASSUMED are in each record; see docs/DATA.md.",
+ "towers": [
+  {
+   "name": "Dempster Street tower",
+   "line": "Skokie Valley Route",
+   "stood_june_1950": "yes",
+   "built": 1925,
+   "gone": null,
+   "lat": 42.036406,
+   "lon": -87.750956,
+   "s_m": 34479,
+   "offset_m": -10.0,
+   "long_axis": "along the track",
+   "place_note": "West of the tracks about 345 m south of the Dempster Street platforms and just north of Niles Center Road, its long side along the track. Placed from CERA Bulletin 107's map 1 alone (the tower symbol's leader meets the track at s = 34,479, give or take 41 m) and set 10 m west of the line's middle: on G. Krambles's photograph (before 27 March 1948, looking north) an 'L' car stands in the pocket track about 3.5 m from the tower's east wall, track centre to wall. The 1938 air photograph (0.67 m to the pixel) does not show it clearly. Keep its east wall at least 3.5 m from the centre of the westernmost track drawn here.",
+   "side": "west",
+   "standing_on": "ground",
+   "floor_above_rail_m": 0.6,
+   "plan_m": [
+    3.7,
+    7.6
+   ],
+   "storeys": 2,
+   "eaves_m": 5.8,
+   "roof": {
+    "kind": "flat",
+    "pitch_deg": 2,
+    "overhang_m": 1.2,
+    "cover": "built-up roofing (tar and gravel)",
+    "colour": "dark grey",
+    "edge_m": 0.25
+   },
+   "cladding": "brick",
+   "colour": "dark red-brown brick",
+   "trim": "cream woodwork; light grey cast-stone sill course and window sills; concrete base",
+   "upper_windows": {
+    "N": 5,
+    "E": 9,
+    "S": 5,
+    "W": 9,
+    "sill_m": 0.95,
+    "head_m": 2.3,
+    "kind": "a continuous band of tall single lights in wood frames: three bays of three lights on each long side, five lights on each short side, square posts at the corners"
+   },
+   "lower_windows": {
+    "N": 0,
+    "E": 3,
+    "S": 0,
+    "W": 3,
+    "sill_m": 1.6,
+    "head_m": 2.3,
+    "kind": "a wide window between two small ones, each on a cast-stone sill, high in the wall"
+   },
+   "base": {
+    "material": "concrete",
+    "above_ground_m": 1.0,
+    "windows": {
+     "N": 0,
+     "E": 0,
+     "S": 0,
+     "W": 0
+    },
+    "note": "a small hatch in the south side of the base near its west end"
+   },
+   "bay": null,
+   "stair": {
+    "from": "north side",
+    "runs": "a few steps up to the door",
+    "outside": true
+   },
+   "door": {
+    "storey": 1,
+    "side": "N"
+   },
+   "chimney": true,
+   "awning": null,
+   "sign": null,
+   "machine": {
+    "kind": "mechanical interlocking frame (maker not found)",
+    "levers": 24
+   },
+   "lit_at_night": false,
+   "sources": [
+    {
+     "url": "http://irm-cta.org/Pictures/NSL/SkokieValley/Part4b/4-87_TowerSDempsterSt_022426.jpg",
+     "what": "the company's photograph of 24 February 1926, lettered 'N.S.R.R. Skokie Valley Line, tower south of Dempster St.', from the south-east: the south and east sides, the roof, the base (Illinois Railway Museum, Strahorn Library; low resolution, not committed)"
+    },
+    {
+     "url": "https://archive.org/details/routeofelectroli00cent",
+     "what": "CERA Bulletin 107 (1963): p. 13, 'A new mechanical interlocking plant of 24 levers was constructed at Dempster Street to handle the Chicago Rapid Transit terminal there'; p. 19, G. Krambles's photograph looking north past the tower to the station, an 'L' car in the pocket (so before 27 March 1948): the south and east sides as in 1926; map 1 (p. 174), the tower symbol in parentheses (removed as an interlocking before 1963) west of the line, the Rapid Transit Terminal Tracks 'r. 1951', Niles Center Rd. Crossover 'r. b. 1954, 1956'"
+    },
+    {
+     "url": "https://www.jonroma.net/media/signaling/railway-signaling/1938/North%20Shore%20Installs%20Automatics.pdf",
+     "what": "Railway Signaling, June 1938, 'North Shore Installs Automatics': 'Dempster Street interlocking, a 24-lever mechanical plant ... at the terminal point for rapid transit trains'; in 1938 its home signals were changed from mechanical semaphores to colour lights and electric locking replaced the detector bars; the track diagram draws the tower west of the tracks"
+    },
+    {
+     "url": "https://www.oocities.org/wallstreet/floor/3748/otherbldgs.html",
+     "what": "'The Transit Stations of Arthur Gerber' (a page of about 1998-2004): 'Skokie, IL - Dempster Tower. Although time has taken its toll on this interlocking tower, it originally matched the Prairie Style of the nearby Dempster Street Station just two blocks north' and, on the station's page, the tower 'still stands today' (its picture is no longer served)"
+    },
+    {
+     "url": "https://www.chicagorailfan.com/ttcnsm2.html",
+     "what": "station list: 'DEMPSTER ST. (tower/junction-CRT)'"
+    }
+   ],
+   "confidence": 3,
+   "assumed": [
+    "its place along the line (the map only, give or take 40 m) and its distance from the track",
+    "the north and west sides (no view): the west side taken as the east side's mirror, the door and a few steps put on the north side because the south and east sides have none",
+    "that it was shut and dark in June 1950: the 'L' trains it was built for stopped on 27 March 1948 and their tracks came out in 1951, but no source gives the day the plant was closed",
+    "the colour of the woodwork in 1950 (light in the views of 1926 and about 1947)",
+    "the roofing",
+    "the small stack on the roof (a vent shows on the view of about 1947, none in 1926)"
+   ],
+   "note": "One of the three brick towers the North Shore built for the Skokie Valley Route in 1925-26 (Dempster Street, Skokie Junction, South Upton), all to one design: a brick box 12 ft by 25 ft on a concrete base, a band of windows all round the upper floor between a cast-stone sill course and a plain frieze, and a flat slab of a roof standing 1.2 m out on every side (the look of Arthur Gerber's Dempster Street station; a page on Gerber's works credits him with the Dempster tower). Sizes are measured on the company's photographs of 1926 by the brick courses (57 courses, 3.85 m, from the base to the sill course; the short side 0.94 and the long side 1.98 of that) and checked on the 1961 air photograph at South Upton, where the roof is a dark rectangle 9.4 m by 6.3 m (plan plus the two overhangs). Heights above the ground at the track side: base 1.0 m (0.8 to 1.3 as the ground falls), brick to 4.85 m, sill course to 5.05 m, glass to 6.4 m, soffit 6.75 m, top of the roof slab 7.0 m; the operating floor about 4.1 m (ESTIMATED, 0.95 m under the sills). The building outlived the railroad by decades."
+  },
+  {
+   "name": "Tower KO (Skokie Junction)",
+   "line": "Skokie Valley Route",
+   "stood_june_1950": "yes",
+   "built": 1926,
+   "gone": null,
+   "lat": 42.256399,
+   "lon": -87.861706,
+   "s_m": 60805,
+   "offset_m": -9.0,
+   "long_axis": "along the track",
+   "place_note": "WEST of our tracks, in the strip between them and the Chicago & North Western's freight line, where the North Western's Lake Bluff cut-off leaves that line (the cut-off then crosses our tracks about 225 m farther north, at s = 61,030 by today's map of the Union Pacific's Lake Subdivision). Its long side along the track, the door and its outside stair on the south end. Placed on the 1946 air photograph of Lake County, where a knot of small structures stands between the two railroads at s = 60,780 to 60,820, 6 to 12 m west of our line's middle, and nothing stands east of our tracks there; the photograph is too coarse (0.6 m to the pixel) to pick the roof out, so the place is good to about 20 m along and 4 m across. CERA's map 3 draws the tower symbol EAST of the line (s = 60,749 by the map's fit); it is put west here because (1) Railway Signaling's track diagram of June 1938 draws it on the same side as the Dempster Street tower, which stood west; (2) the company's view of 21 April 1926 looking north from south of the junction shows a tall dark tower left (west) of our two tracks; (3) on the two close views the sunlit end with the door is the south end and a track runs 4 to 5 m from the long east side, with more tracks behind to the west; (4) the Lake Forest-Lake Bluff History Center describes it as 'along the east side of Route 41'.",
+   "side": "west",
+   "standing_on": "ground",
+   "floor_above_rail_m": 1.4,
+   "plan_m": [
+    3.7,
+    7.6
+   ],
+   "storeys": 2,
+   "eaves_m": 5.8,
+   "roof": {
+    "kind": "flat",
+    "pitch_deg": 2,
+    "overhang_m": 1.2,
+    "cover": "built-up roofing (tar and gravel)",
+    "colour": "dark grey",
+    "edge_m": 0.25
+   },
+   "cladding": "brick",
+   "colour": "dark red-brown brick",
+   "trim": "cream woodwork; light grey cast-stone sill course and window sills; concrete basement",
+   "upper_windows": {
+    "N": 5,
+    "E": 9,
+    "S": 5,
+    "W": 9,
+    "sill_m": 0.95,
+    "head_m": 2.3,
+    "kind": "a continuous band of tall single lights in wood frames: three bays of three lights on each long side, five lights on each short side, square posts at the corners"
+   },
+   "lower_windows": {
+    "N": 0,
+    "E": 3,
+    "S": 0,
+    "W": 3,
+    "sill_m": 1.6,
+    "head_m": 2.3,
+    "kind": "a wide window between two small ones, each on a cast-stone sill, high in the wall"
+   },
+   "base": {
+    "material": "concrete",
+    "above_ground_m": 1.8,
+    "windows": {
+     "N": 0,
+     "E": 3,
+     "S": 0,
+     "W": 3
+    },
+    "note": "a basement half out of the ground (relays and batteries): three windows on the east side under the three above; one was blocked up later"
+   },
+   "bay": null,
+   "stair": {
+    "from": "the door in the south end",
+    "runs": "a landing at the door, then concrete steps down to the west along the south wall, pipe railing",
+    "outside": true
+   },
+   "door": {
+    "storey": 1,
+    "side": "S"
+   },
+   "chimney": true,
+   "awning": null,
+   "sign": null,
+   "machine": {
+    "kind": "all-electric interlocking machine (maker not found)",
+    "levers": 31
+   },
+   "lit_at_night": true,
+   "sources": [
+    {
+     "url": "http://irm-cta.org/Pictures/NSL/SkokieValley/Part2a/2-19_SkokieJctInterlockingTower_022426.jpg",
+     "what": "the company's photograph of 24 February 1926, lettered 'N.S. Skokie Valley Line, Skokie Jc. interlocking tower': the south end (door, stair) and the east side, new"
+    },
+    {
+     "url": "http://irm-cta.org/Pictures/NSL/MiscPhotos/1-35/10-ControlTower/F10-2_SkokieJctTower.jpg",
+     "what": "the company's later photograph, undated, the same two sides in sunlight: the middle bay of the east side's upper windows boarded with panels, an aerial cable to a box by the door, a stack on the roof"
+    },
+    {
+     "url": "http://irm-cta.org/Pictures/NSL/SkokieValley/Part2a/2-20_251_ViewNSouthofSkokieJct_042126.jpg",
+     "what": "view north from south of Skokie Junction, 21 April 1926: the tower in the distance west of our tracks; nearer, a small hip-roofed frame cabin west of the tracks (not seen on later views)"
+    },
+    {
+     "url": "https://hub.catalogit.app/history-center-of-lake-forest-lake-bluff/folder/entry/0c119bd0-ff06-11ec-8551-27654879aee7",
+     "what": "History Center of Lake Forest-Lake Bluff, object 2002.320.15, photograph by Brian Hodge, undated (after 1963): 'the railroad facility along the east side of Route 41 (Skokie Highway), north of Deerpath Road. Chicago and North Western Railroad KO Tower on the west end of Laurel Avenue between Deerpath and Gage Lane': the tower in its last years, most of its windows panelled"
+    },
+    {
+     "url": "https://archive.org/details/routeofelectroli00cent",
+     "what": "CERA Bulletin 107: p. 13, 'The new crossing with the Chicago & North Western's cutoff about two miles south of South Upton required a 31-lever electrical plant. Originally known as Skokie Junction and today as Tower KO, this location includes C&NW's own junction as well as North Shore Line's movable-point crossing'; map 3 (p. 176), 'Tower KO (Skokie Tower - Skokie Junction): i. a. 5/22/25'"
+    },
+    {
+     "url": "https://www.jonroma.net/media/signaling/railway-signaling/1938/North%20Shore%20Installs%20Automatics.pdf",
+     "what": "Railway Signaling, June 1938: 'Skokie Junction interlocking, a 31-lever all-electric plant located at a crossing of the North Shore and the Chicago & North Western Lake Bluff cut-off'; track diagram"
+    },
+    {
+     "url": "https://www.chicagorailfan.com/towercnn.html",
+     "what": "'TOWER KO: Electric interlocking installed 1925. Closed around 1980's. Junction with Lake Subdivision ... Previously, the North Shore Line paralleled to the east, and was crossed by the connecting line'"
+    },
+    {
+     "url": "https://data.isgs.illinois.edu/arcgis/rest/services/Imagery/IL_Lake_1946/ImageServer",
+     "what": "air photograph of Lake County, 1946 (Illinois State Geological Survey), for its place"
+    }
+   ],
+   "confidence": 3,
+   "assumed": [
+    "its exact place (a blur on the 1946 air photograph) and that it stood west, against CERA's map symbol",
+    "the north end and the west side (no view): the west side taken as the east side's mirror, the north end blank below the windows",
+    "that all nine lights of the east side were still glass in 1950 (the undated later view has the middle three boarded)",
+    "the colour of the woodwork in 1950",
+    "the roofing",
+    "who manned it (a North Western office by its call letters KO; the North Shore's timetable lists it as Tower K.O.)"
+   ],
+   "note": "One of the three brick towers the North Shore built for the Skokie Valley Route in 1925-26 (Dempster Street, Skokie Junction, South Upton), all to one design: a brick box 12 ft by 25 ft on a concrete base, a band of windows all round the upper floor between a cast-stone sill course and a plain frieze, and a flat slab of a roof standing 1.2 m out on every side (the look of Arthur Gerber's Dempster Street station; a page on Gerber's works credits him with the Dempster tower). Sizes are measured on the company's photographs of 1926 by the brick courses (57 courses, 3.85 m, from the base to the sill course; the short side 0.94 and the long side 1.98 of that) and checked on the 1961 air photograph at South Upton, where the roof is a dark rectangle 9.4 m by 6.3 m (plan plus the two overhangs). Here the base is a basement standing 1.8 m out of the ground, so the tower is about 7.9 m from the ground to the top of the roof slab; the door in the south end is at the brick storey's floor, 1.8 m up. 'Built 1926' is the date of the photographs of the finished tower (the route opened on 5 June 1926); chicagorailfan.com gives 1925 for the interlocking."
+  },
+  {
+   "name": "South Upton Tower",
+   "line": "Mundelein branch at its crossing of the Chicago & North Western (358 m from the main line)",
+   "stood_june_1950": "yes",
+   "built": 1926,
+   "gone": null,
+   "lat": 42.279334,
+   "lon": -87.867085,
+   "s_m": 63190,
+   "offset_m": -358.5,
+   "long_axis": "east-west, along the branch (bearing 90)",
+   "place_note": "South of the branch's tracks and about 20 m east of the Chicago & North Western's freight line, Rockland Road (Illinois 176) on the far side of the tracks; its long side east-west along the branch, the door and its stair on the west end toward the crossing. Placed from the 1961 air photograph of Lake County (0.3 m to the pixel), where its roof is a dark rectangle 9.4 m by 6.3 m; good to 4 m. The nearest point of the main line is s = 63,190, 358 m to the south-east. The north wall stands about 4.5 m from the centre of the nearest track. The ground falls to the south: on the track side the concrete base shows 0.9 m, at the back 2.0 m with three basement windows.",
+   "side": "south of the branch (west of the main line)",
+   "standing_on": "ground",
+   "floor_above_rail_m": 0.6,
+   "plan_m": [
+    3.7,
+    7.6
+   ],
+   "storeys": 2,
+   "eaves_m": 5.8,
+   "roof": {
+    "kind": "flat",
+    "pitch_deg": 2,
+    "overhang_m": 1.2,
+    "cover": "built-up roofing (tar and gravel)",
+    "colour": "dark grey",
+    "edge_m": 0.25
+   },
+   "cladding": "brick",
+   "colour": "dark red-brown brick",
+   "trim": "cream woodwork; light grey cast-stone sill course and window sills; concrete basement",
+   "upper_windows": {
+    "N": 9,
+    "E": 5,
+    "S": 9,
+    "W": 5,
+    "sill_m": 0.95,
+    "head_m": 2.3,
+    "kind": "a continuous band of tall single lights in wood frames: three bays of three lights on each long side, five lights on each short side, square posts at the corners"
+   },
+   "lower_windows": {
+    "N": 3,
+    "E": 0,
+    "S": 3,
+    "W": 0,
+    "sill_m": 1.6,
+    "head_m": 2.3,
+    "kind": "a wide window between two small ones, each on a cast-stone sill, high in the wall"
+   },
+   "base": {
+    "material": "concrete",
+    "above_ground_m": 0.9,
+    "above_ground_back_m": 2.0,
+    "windows": {
+     "N": 0,
+     "E": 0,
+     "S": 3,
+     "W": 0
+    },
+    "note": "basement of relay cases, batteries and a charging board (the company's photograph of 16 June 1926); a basement door under the stair's landing on the west end"
+   },
+   "bay": null,
+   "stair": {
+    "from": "the door at the north end of the west wall",
+    "runs": "a landing, then concrete steps down to the south along the west wall, pipe railing",
+    "outside": true
+   },
+   "door": {
+    "storey": 1,
+    "side": "W"
+   },
+   "chimney": true,
+   "awning": null,
+   "sign": null,
+   "machine": {
+    "kind": "all-electric interlocking machine (maker not found)",
+    "levers": 55
+   },
+   "lit_at_night": true,
+   "sources": [
+    {
+     "url": "http://irm-cta.org/Pictures/NSL/SkokieValley/Part2a/2-27_280_TowerRocklandRd_051826.jpg",
+     "what": "the company's photograph no. 280 of 18 May 1926, 'Interlocking tower, Rockland Rd.': the north (track) side and the west end with door and stair"
+    },
+    {
+     "url": "http://irm-cta.org/Pictures/NSL/SkokieValley/Part2a/2-26_TowerRockland_022426.jpg",
+     "what": "24 February 1926, 'Tower at Rockland & N.W.R.R.': the south (back) side with the basement out of the ground, the west end; and 2-25 of 4 February 1926, the same under scaffolding"
+    },
+    {
+     "url": "http://irm-cta.org/Pictures/NSL/MiscPhotos/36-70/58-59-62-SkokieValleyConst/F58-12_SouthUpton.jpg",
+     "what": "'Interlocking tower at South Upton. View shows old and new towers': the frame tower of 1906 with a hipped roof beside the new brick one, early 1926"
+    },
+    {
+     "url": "http://irm-cta.org/Pictures/NSL/SkokieValley/Part2a/2-28_290_EastFromTowerRockland_051826.jpg",
+     "what": "view east from the tower, 18 May 1926: the tracks and Rockland Road to its north"
+    },
+    {
+     "url": "http://irm-cta.org/Pictures/NSL/MiscPhotos/1-35/10-ControlTower/F10-1_354_SouthUptonTower_061626.jpg",
+     "what": "the lower level, 16 June 1926: relay cases, batteries, charging board"
+    },
+    {
+     "url": "https://thetrolleydodger.com/2015/08/22/a-north-shore-line-potpourri-part-two/",
+     "what": "R. H. Young's photograph of 3 June 1960, 'Westbound car 179 at South Upton tower, approaching the crossing with the Chicago and North Western': the roof's corner, unchanged, south of the tracks"
+    },
+    {
+     "url": "https://archive.org/details/routeofelectroli00cent",
+     "what": "CERA Bulletin 107: p. 13, 'At South Upton itself, the mechanical plant which had controlled the intersection of the Libertyville Branch with C&NW was replaced with an electrical plant of 55 levers. Handling not only the railroad crossing but also the switches at South Upton Tower, at Green Bay Junction (one-half mile east), and at South Upton Junction (one-half mile south)'; p. 71, W. D. Middleton's photograph of August 1955 (the roof's edge); the rule book, 'Operators have been placed in the tower at South Upton, with authority to take orders and clearances'; map 18 (p. 183)"
+    },
+    {
+     "url": "https://www.jonroma.net/media/signaling/railway-signaling/1938/North%20Shore%20Installs%20Automatics.pdf",
+     "what": "Railway Signaling, June 1938: 'South Upton interlocking, a 55-lever all-electric plant at a wye and crossing layout'"
+    },
+    {
+     "url": "https://www.chicagorailfan.com/towercnn.html",
+     "what": "'SOUTH UPTON: Mechanical interlocking installed 1906. Electric interlocking installed 1926. Interlocking actually operated by North Shore Line'"
+    },
+    {
+     "url": "https://data.isgs.illinois.edu/arcgis/rest/services/Imagery/IL_Lake_1961/ImageServer",
+     "what": "air photograph of Lake County, 1961, for its place and the size of its roof"
+    }
+   ],
+   "confidence": 4,
+   "assumed": [
+    "the east end (no view): five lights above, blank below",
+    "the number of lights on the west end (four or five made out; five taken, as at Dempster Street and Skokie Junction)",
+    "the colour of the woodwork in 1950",
+    "the roofing",
+    "the small stack on the roof (as on the other two towers' later views)"
+   ],
+   "note": "One of the three brick towers the North Shore built for the Skokie Valley Route in 1925-26 (Dempster Street, Skokie Junction, South Upton), all to one design: a brick box 12 ft by 25 ft on a concrete base, a band of windows all round the upper floor between a cast-stone sill course and a plain frieze, and a flat slab of a roof standing 1.2 m out on every side (the look of Arthur Gerber's Dempster Street station; a page on Gerber's works credits him with the Dempster tower). Sizes are measured on the company's photographs of 1926 by the brick courses (57 courses, 3.85 m, from the base to the sill course; the short side 0.94 and the long side 1.98 of that) and checked on the 1961 air photograph at South Upton, where the roof is a dark rectangle 9.4 m by 6.3 m (plan plus the two overhangs). The frame tower of 1906 beside it was the North Western's mechanical tower that the new plant replaced; it is taken as gone by 1950 (CERA's map of 1963 shows one tower). Trolley Dodger's and CERA's views of 1955 and 1960 show the brick tower unaltered."
+  },
+  {
+   "name": "Kenosha Tower",
+   "line": "Milwaukee Division",
+   "stood_june_1950": "probable",
+   "built": null,
+   "gone": null,
+   "lat": 42.58022,
+   "lon": -87.842268,
+   "s_m": 98064,
+   "offset_m": -12.0,
+   "long_axis": "square",
+   "place_note": "At the Chicago & North Western's Kenosha Division ('KD' line) crossing, which lay about 78 m south of 60th Street's centre line (s = 98,052), not north of it as the map fit had it (s = 98,206). Put in the north-west angle of the crossing, 12 m west of our line's middle and 12 m north of the diamond: the air photographs of 12 August 1937 and 21 August 1956 (Wisconsin Historic Aerial Image Finder, frames 25-2328 and 2R-18) both show one small building with a strong shadow there and none east of our tracks at the diamond in 1937. CERA's map 9 draws the tower symbol east of the line, but in the column where its labels are; a small light-roofed hut 8 m east of the line and 20 m south of the diamond on the 1956 photograph is the other candidate. ASSUMED which of the two is the tower.",
+   "side": "west",
+   "standing_on": "ground",
+   "floor_above_rail_m": 0.0,
+   "plan_m": [
+    3.4,
+    3.4
+   ],
+   "storeys": 2,
+   "eaves_m": 6.2,
+   "roof": {
+    "kind": "hip",
+    "pitch_deg": 30,
+    "overhang_m": 0.6,
+    "cover": "shingles",
+    "colour": "dark grey"
+   },
+   "cladding": "wood siding",
+   "colour": "dark",
+   "trim": "light",
+   "upper_windows": {
+    "N": 2,
+    "E": 3,
+    "S": 3,
+    "W": 1,
+    "sill_m": 0.9,
+    "head_m": 2.1,
+    "kind": "double-hung"
+   },
+   "lower_windows": {
+    "N": 1,
+    "E": 0,
+    "S": 0,
+    "W": 0
+   },
+   "bay": null,
+   "stair": {
+    "from": "north-west corner",
+    "runs": "up to the south along the west side to a landing at the upper floor",
+    "outside": true
+   },
+   "door": {
+    "storey": 2,
+    "side": "W"
+   },
+   "chimney": true,
+   "awning": null,
+   "sign": null,
+   "machine": null,
+   "lit_at_night": true,
+   "sources": [
+    {
+     "url": "https://archive.org/details/routeofelectroli00cent",
+     "what": "CERA Bulletin 107: p. 69, 'Work began on conversion of the interlocking plant protecting the Chicago & North Western crossing at Kenosha to all-automatic operation. Such automation began in 1948, although an employee continued to be stationed at the crossing to handle the manual-block system' (one train on each track between the towers at Kenosha, Racine and Ryan); map 9 (p. 179), 'Kenosha Tower', existing in 1963, with home signals L8/L10 and R8/R10"
+    },
+    {
+     "url": "https://www.chicagorailfan.com/towercnj.html",
+     "what": "'KENOSHA TOWER: Interlocking installed [no date]. Replaced with automatic interlocking 1947. Interlocking actually operated by North Shore Line'"
+    },
+    {
+     "url": "https://web.s3.wisc.edu/rml-aerial-imagery/counties/WI/Kenosha/1956/Kenosha_WI_XD_2R_18_19560821.jpg",
+     "what": "air photograph of 21 August 1956, 1:20,000 (UW-Madison Robinson Map Library), and frame 25-2328 of 12 August 1937, for the crossing's place and the building beside it"
+    }
+   ],
+   "confidence": 1,
+   "assumed": [
+    "everything about its form: no photograph was found; it is drawn as the North Shore's frame tower at Ryan (the same company's crossing of the same railroad, of the same years), which is the guide",
+    "its place (see place_note) and its side",
+    "that the building of the manual plant still stood in June 1950 after the plant was made automatic in 1947-48 (the map of 1963 still marks a tower, and a man was kept there for the manual block, so a lit room is right either way)",
+    "its colours"
+   ],
+   "note": "No machine is given: from 1947-48 the crossing's signals worked themselves, and the man stationed here only kept the manual block to Racine. If only one of the Wisconsin towers is to be left out for want of evidence, it is this one."
+  },
+  {
+   "name": "Racine Tower",
+   "line": "Milwaukee Division",
+   "stood_june_1950": "yes",
+   "built": 1909,
+   "gone": null,
+   "lat": 42.708863,
+   "lon": -87.816213,
+   "s_m": 112645,
+   "offset_m": 9.4,
+   "long_axis": "east-west, across our line and along the Milwaukee Road (bearing about 80)",
+   "place_note": "East of our tracks in the south-east angle of the Milwaukee Road's crossing (its Racine & Southwestern line), inside that railroad's strip: its north wall about 8.5 m south of the Milwaukee Road's track, its west wall 6.3 m east of our right of way's centre line (4.3 m from the northbound track's centre). From the Sanborn map of Racine, 1933, as the city serves it: a frame building marked 2 (two storeys), 6.2 m east-west by 4.5 m north-south, with a one-storey frame shed 4.5 m by 5.8 m some 6 m south of it. The city's sheet sits about 3 m west of the model's line here, so the tower is placed by its distance from the right of way's centre (9.4 m east of our line's middle), not by the sheet's own coordinates (42.708855, -87.816258).",
+   "side": "east",
+   "standing_on": "ground",
+   "floor_above_rail_m": 0.0,
+   "plan_m": [
+    6.2,
+    4.5
+   ],
+   "storeys": 2,
+   "eaves_m": 6.2,
+   "roof": {
+    "kind": "hip",
+    "pitch_deg": 30,
+    "overhang_m": 0.6,
+    "cover": "shingles",
+    "colour": "dark grey"
+   },
+   "cladding": "wood siding",
+   "colour": "dark",
+   "trim": "light",
+   "upper_windows": {
+    "N": 4,
+    "E": 2,
+    "S": 3,
+    "W": 3,
+    "sill_m": 0.9,
+    "head_m": 2.1,
+    "kind": "double-hung"
+   },
+   "lower_windows": {
+    "N": 1,
+    "E": 0,
+    "S": 0,
+    "W": 1
+   },
+   "bay": null,
+   "stair": {
+    "from": "south-east corner",
+    "runs": "up to the north along the east side to a landing at the upper floor",
+    "outside": true
+   },
+   "door": {
+    "storey": 2,
+    "side": "E"
+   },
+   "chimney": true,
+   "awning": null,
+   "sign": null,
+   "machine": {
+    "kind": "mechanical interlocking frame (maker not found)",
+    "levers": null
+   },
+   "lit_at_night": true,
+   "sources": [
+    {
+     "url": "https://gis.cityofracine.org/arcgis/rest/services/Sanborn/Sanborn_1933/ImageServer",
+     "what": "Sanborn fire-insurance map of Racine, 1933 (the City of Racine's georeferenced copy): the two frame buildings at the crossing of the 'C.N.S.& M.R.R. (Elec.)' and the 'C.M.St.P.& P.R.R.', their sizes, storeys and material"
+    },
+    {
+     "url": "https://www.chicagorailfan.com/towercmr.html",
+     "what": "'RACINE (Gatliff): Mechanical interlocking installed 1909. Interlocking actually operated by North Shore Line. Former crossing with electric North Shore Line, abandoned 1963'"
+    },
+    {
+     "url": "https://archive.org/details/routeofelectroli00cent",
+     "what": "CERA Bulletin 107: map 10 (p. 180), 'Racine Tower' just south of the 17th Street stop, existing in 1963, the Milwaukee Road's interchange tracks west of the line; p. 69, the manual block between the towers at Kenosha, Racine and Ryan"
+    },
+    {
+     "url": "https://www.chicagorailfan.com/ttcnsm3.html",
+     "what": "station list: '62.0 Racine Tower (tower/crossing-CMSTP&P)'"
+    }
+   ],
+   "confidence": 2,
+   "assumed": [
+    "its elevations: no photograph of it was found (the museum's picture lettered 'Racine Tower No. 117' is a gate tower at Washington Avenue, not this one); the roof, windows, stair, chimney and colours follow the North Shore's frame tower at Ryan, the guide",
+    "the number of levers",
+    "that the building of the 1933 map stood unaltered in 1950 (the map of 1963 still marks the tower)"
+   ],
+   "note": "The plan, the two storeys and the frame construction are the map's; everything above the plan is the usual frame tower of about 1909, as at Ryan."
+  },
+  {
+   "name": "Ryan Tower",
+   "line": "Milwaukee Division",
+   "stood_june_1950": "yes",
+   "built": null,
+   "gone": null,
+   "lat": 42.871651,
+   "lon": -87.889349,
+   "s_m": 131792,
+   "offset_m": -8.5,
+   "long_axis": "square",
+   "place_note": "West of our tracks and just south of Ryan Road (today's East Ryan Road), abreast of the north end of the Chicago & North Western's crossing, which lies about 20 m south of the road (s = 131,781 by today's map of the Union Pacific). Its east wall about 4.5 m from the centre of the southbound track, its north wall about 15 m from the road's edge; the outside stair on its west side, sheds west of it. From the Milwaukee County air photographs of 1951 and 1956 (a small building with its shadow hard by the track; the tower itself is not resolved), the company's photograph of the 1920s and R. G. Benedict's of 1962 with the road's gate in front of it. The 1951 photograph's tracks lie 4 to 6 m west of the model's line here, so the tower is placed by its distance from the track (8.5 m west of the line's middle, 18 m south of the road's centre), good to about 5 m.",
+   "side": "west",
+   "standing_on": "ground",
+   "floor_above_rail_m": 0.0,
+   "plan_m": [
+    3.4,
+    3.4
+   ],
+   "storeys": 2,
+   "eaves_m": 6.2,
+   "roof": {
+    "kind": "hip",
+    "pitch_deg": 30,
+    "overhang_m": 0.7,
+    "cover": "shingles",
+    "colour": "dark grey"
+   },
+   "cladding": "wood siding",
+   "colour": "dark",
+   "trim": "light",
+   "upper_windows": {
+    "N": 2,
+    "E": 3,
+    "S": 3,
+    "W": 1,
+    "sill_m": 0.9,
+    "head_m": 2.1,
+    "kind": "double-hung"
+   },
+   "lower_windows": {
+    "N": 1,
+    "E": 0,
+    "S": 0,
+    "W": 0
+   },
+   "bay": null,
+   "stair": {
+    "from": "north-west corner",
+    "runs": "up to the south along the west side to a landing at the upper floor",
+    "outside": true
+   },
+   "door": {
+    "storey": 2,
+    "side": "W"
+   },
+   "chimney": true,
+   "awning": null,
+   "sign": null,
+   "machine": {
+    "kind": "electric interlocking machine, the plant rebuilt in 1942 (maker not found)",
+    "levers": null
+   },
+   "lit_at_night": true,
+   "sources": [
+    {
+     "url": "http://irm-cta.org/Pictures/NSL/MiscPhotos/1-35/10-ControlTower/F10-3_122_RyanTower.jpg",
+     "what": "the company's photograph no. 122, undated (about 1923 by its number), 'View SW down C&NW at Ryan Tower in winter': the north and east sides, the stair on the west, the sheds lettered RYAN TOWER; then a band of four double-hung windows on the north side upstairs and a door at the ground on that side"
+    },
+    {
+     "url": "https://archive.org/details/routeofelectroli00cent",
+     "what": "CERA Bulletin 107: p. 45, R. G. Benedict's photograph of 1962, 'Car 747 ... slowed down enough to drop off the relief towerman': the north side from across Ryan Road, by then two windows upstairs (one double-hung, one small), a flared skirt between the storeys, the stair's landing on the west, a tall stack; p. 54, 'The interlocking equipment at Ryan, grade crossing with the Chicago & North Western Railway, was modernized in 1942'; map 12 (p. 181), 'Ryan Tower (Rawson; Northwestern)' west of the line"
+    },
+    {
+     "url": "https://www.chicagorailfan.com/towercnn.html",
+     "what": "'RYAN: Electric interlocking installed [no date]. Interlocking rebuilt 1942. Interlocking actually operated by North Shore Line'"
+    },
+    {
+     "url": "https://lio.milwaukeecountywi.gov/imagery/rest/services/aerial/aerial_1951/ImageServer",
+     "what": "Milwaukee County air photographs of 1951 and 1956, for its place"
+    }
+   ],
+   "confidence": 3,
+   "assumed": [
+    "that the upper floor's windows in June 1950 were as in 1962 (two on the north side) and not the full band of the 1920s: the change is not dated, and is taken with the rebuilding of 1942",
+    "the east, south and west sides' windows in 1950 (the east side had two or three in the 1920s; none is seen in 1962)",
+    "the colours: dark body and light sash on the black-and-white view of 1962, a middle tone with lighter trim in the 1920s; no colour view was found",
+    "the roofing",
+    "the number of levers",
+    "its sizes are ESTIMATED from the 1920s view by a door (2.1 m): 3.4 m square, operating floor 3.9 m up, eaves 6.2 m, roof's point 7.1 m, stack to 8.3 m"
+   ],
+   "note": "A tall narrow frame tower of the Chicago & Milwaukee Electric's building (the line opened here in 1908, across the North Western's new freight line of 1906), worked by the North Shore's own men. A low shed 3 m by 7 m and a privy stood west of it in the 1920s. The road's gates beside it were worked by hand in 1962."
+  }
+ ]
+}
