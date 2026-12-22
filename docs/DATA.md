@@ -6444,3 +6444,178 @@ gauges and the fuse boxes; one of the left side with the fan; one of the gauges 
   eye moved in the car (`Sim::cabOff`), for pictures of the cab from other places; `SHOT_W` and `SHOT_H` set the
   picture's size; `CABTRIS=1` prints the triangles, and how the gauge board stands to the eye. The shot list has five more
   cab views (`i13_cab_up_at_gauges` to `i17_cab_up_at_gauges_night`).
+
+## The Wirt Dexter and Isabella Buildings (not yet published)
+
+Two Loop buildings that are gone today, modelled as they stood in June 1950 by `src/dexter_isabella.cpp`
+(`dexter_isabella_model`; the kinds `wirt_dexter` and `isabella` in `tools/build_skyline.py`). Their records in
+`data/demolished.json` were moved onto their own lots and carry `"model"` blocks. Triangles close to and far off: the Wirt
+Dexter Building 7,168 and 514, the Isabella Building 10,342 and 1,042.
+
+**The Wirt Dexter Building** (630 South Wabash Avenue; Adler & Sullivan, 1887, for R. Deimel & Brothers; a Chicago Landmark
+in 1996; burned 24 October 2006).
+- **What was wrong.** The record stood 14 m too far west, astride the alley the South Side 'L' runs in: three boxes of
+  estimated size with the 'L' structure through them.
+- **Where it stands now.** Its depth is the lot's, from Wabash Avenue's west building line to the alley's east line
+  (50.0 m, from the lot outlines either side on today's map); its north wall on the lot line that is today 626 South
+  Wabash's north wall; its width 20.3 m [ESTIMATED from the plan in *Chicago's Famous Buildings* (four bays by ten of
+  iron columns) and the roof on the 1938-39 air photograph]. Its rear wall is 3.4 to 3.7 m from the northbound track's
+  centre as drawn and its fire escape 2.6 to 2.9 m; the structure's cross girders end 2.4 m out, so nothing touches.
+  `tools/build_skyline.py` did not have to move it.
+- **Sources.** The Commission on Chicago Landmarks' preliminary summary of information (September 1991, in the Internet
+  Archive's set of the City's landmark designation reports): six storeys; red pressed brick over a base of rock-faced
+  Bedford limestone; the middle bay of the front set back, its windows between cast-iron piers, an iron plate girder on
+  stone corbels over the middle opening; "Prior to 1934, the top story was damaged by fire, requiring the removal of the
+  original colonnaded top story treatment" (so the sixth storey of 1950 is the plain one); on the alley "exposed vertical
+  cast-iron members extend almost the full height of the alley facade, joined horizontally by slender iron lintels and
+  sills carrying brick spandrels", with "almost floor-to-ceiling windows" that were made smaller in the late 1980s (so
+  they are full size here). Its photographs of 1991, Lynn Becker's of 1998 and 2006, the Inland Architect rendering of
+  November 1887, the 1938-39 air photograph.
+- **The model.** The Wabash front as described; the alley wall of seven bays between six perforated iron members, each a
+  web cut with a row of openings, glazed nearly from floor to ceiling; the brick elevator shaft at the north-west corner
+  with quoins up its angle, and a tank on a steel stand above it; fire escapes; the plain side walls; a flat roof with
+  skylights and bulkheads.
+- **ESTIMATED.** Every height (no measured one was found: the base 5.3 m, storeys of 3.85 m, the roof 24.6 m, from the
+  photographs' proportions); the width; the colours and their soot.
+- **ASSUMED.** That the fire escapes and a house tank on the stand were there in 1950 (the stand was empty by 1991); the
+  side walls' few windows; the roof's forms; plain shop fronts (no photograph of about 1950 was read: the City's
+  landmarks page has one and refuses automated requests). The steak house's sign of 1967 is rightly absent.
+
+**The Isabella Building** (21 East Van Buren Street; Jenney & Mundie for Levi Z. Leiter, 1893; cut down after a fire in
+1974; razed 2004).
+- **What was wrong.** The record stood 17 m too far west, on the alley and the Second Leiter Building; its top was a box
+  under a pointed pyramid and its description gave it "copper-clad bay windows" that no photograph shows.
+- **Where it stands now.** On the south side of Van Buren Street at the east side of the 20 ft alley between State Street
+  and Wabash Avenue, as the Sanborn map of 1906 has it (reproduced by Chicagology), placed from the Second Leiter
+  Building's outline across the alley (OpenStreetMap way 124873929): 14.0 m (46 ft) on Van Buren, 23.8 m (78 ft) deep,
+  80 m from our track. It faces the Van Buren Street 'L' directly.
+- **Sources.** Rand McNally's *Bird's-Eye Views and Guide to Chicago* (1893): 46 ft wide, 78 ft deep, 165 ft high, eleven
+  storeys. The Sanborn map of 1906: "125' to eaves, 155' to peak". The Inter Ocean (9 October 1893), the photographs of
+  1893 and 1897 and the architects' drawing of 1892 (all on Chicagology's page); Preservation Chicago (2004) on the fire
+  and the upper five floors' removal; the Tribune's photograph of the demolition (15 March 2004), on which the east wall's
+  bays still read 2, 2, 3, 2, 2.
+- **Which face is which.** The broad five-bay face of the 1893 photograph is the 78 ft east side; the Van Buren front is
+  the narrow one of three bays (2, 1, 2 windows): worked out from each face's width against the 125 ft to the eaves, the
+  drawing and the 1897 view west along Van Buren Street.
+- **The model.** Two storeys of banded stone with a round-arched doorway on Van Buren; six storeys of windows between
+  continuous piers; a ninth storey of round-headed lights under flat arches and a tenth of narrow round-headed openings
+  under a corbelled cornice at 38.1 m (125 ft); a steep hipped slate roof with a low upper roof in sheet metal to 47.2 m
+  (155 ft), dormers on its slopes, a flue; common brick to the alley and the rear.
+- **ESTIMATED.** The storeys' heights within the Sanborn's 125 ft; the colours.
+- **ASSUMED.** That the roof and dormers of 1893 to 1906 still stood in 1950: no photograph of about 1950 was found. The
+  dormers of the west and rear slopes; the alley and rear walls; which parts were copper. The finials and cresting of
+  1893 (the 165 ft) are not drawn.
+
+## The McJunkin Building (not yet published)
+
+The McJunkin Building (4520-4570 North Broadway at Wilson Avenue; Marshall & Fox, 1923, completed 1924; still standing),
+until now two boxes on the map's grid, is modelled as it stood in June 1950 by `src/mcjunkin.cpp` (`mcjunkin_model`; the
+kind `mcjunkin`). Triangles close to and far off: 11,443 and 1,233.
+
+- **What was wrong.** The old boxes, 76 by 136 m on the grid, stood 5.7 m from the end of Lower Wilson's west track; the
+  building lies along Broadway's diagonal, which the boxes could not follow.
+- **The plan.** The City's footprint (OpenStreetMap way 210382058), with which the Cook County lidar surface of 2022
+  (Illinois State Geological Survey) agrees within a metre: the Broadway front straight for 137.5 m, 25.3 degrees east of
+  south; a corner curved on a radius of 7.3 m; 10.5 m on Wilson Avenue; 18.3 m deep for the southern two thirds, the rear
+  wall then closing on the front to 14 m at the Wilson end; a one-storey annex in a notch at the back. chicago-l.org gives
+  the building 465 ft. The model's frame runs along Broadway (`grid_deg` 25.27). The record's tiers are seven bands that
+  follow the diagonal, for the scene; the model draws the true outline.
+- **Clear of the yard.** The true outline is at least 7.4 m from the nearest yard track (the east ramp track's end),
+  3.9 m from Lower Wilson's side platform and 6.8 m from the island platform as drawn: nothing is fouled, and
+  `tools/build_skyline.py` did not have to move it. The Wilson shops' model and the station are untouched.
+- **Heights** (lidar): the roof 12.9 m, falling to 12.6 m at the rear; the front parapet 13.9 m, 14.3 to 14.7 m over the
+  projecting bays, which lie at 0-3.2, 19-24, 45-59, 79.5-84.5, 104.5-119 and 134-137 m from the Wilson corner.
+- **The front.** The National Register nomination of the Uptown Square Historic District: a block that "commands a full
+  city block", "ten extruding bays with rusticated terra cotta blocks, two two-story Ionic pilasters in three of the
+  bays, a dentillated terra cotta cornice and ornamented terra cotta parapet"; its photograph 20; photographs of 2003,
+  2011 and 2025. Plain runs of windows between the projecting bays: a narrow one at each end, the two narrow ones that
+  held the entrances to Lower Wilson's platforms (chicago-l.org; the lower station closed on 1 August 1949, so the
+  doorways are drawn shut), and two wide ones, each a pair of pedimented bays about three windows between Ionic
+  pilasters, as the corner is between its two.
+- **The name.** McJUNKIN on the corner's parapet, from a photograph of 1955 (Uptown Update, 2011); the letters were gone
+  by 2003. [That they were there in 1950 ASSUMED.]
+- **ESTIMATED.** The storeys' levels within the lidar's 13.9 m; the number of windows in each plain run (6, 8, 8, 8, 6,
+  which makes 57 a floor; the nomination says 108 windows in all and the model has 114); the pediments' tops; the colours.
+- **ASSUMED.** The rear wall's windows and doors (no period photograph of the back was found; its outline, the annex and
+  the chimney, 18 m, are from the lidar and the 1938-39 air photograph); the shop fronts of 1950 as plate glass under a
+  transom band. The shops' signs and awnings of the 1955 photograph are not drawn.
+
+## The North Side Sewage Treatment Works (not yet published)
+
+The Sanitary District of Chicago's works at Howard Street and McCormick Boulevard ("built in 1927 and placed into service
+in 1928", "in operation since October 3, 1928": the Metropolitan Water Reclamation District; today the O'Brien Water
+Reclamation Plant), until now three estimated boxes for one hall, is modelled as a whole as it stood in June 1950 by
+`src/sewage_works.cpp` (`sewage_works_model`; the kind `sewage_works`). The record in `data/prominent.json` ("North Side
+Sewage Treatment Works - Pump and Blower House") stays at the Pump and Blower House, 331 m south of the Skokie Valley
+track at 18.76 mi, and the model lays the rest of the works out from that point; it now carries a `"model"` block and a
+`"grounds"` box. Triangles close to and far off: 54,491 and 2,908. The works lies along the south side of the line for
+700 m: the nearest tanks are 22 to 27 m from the nearest track.
+
+- **What was wrong.** The record described "tall round-arched windows and ornamental stonework" in "brick-and-limestone"
+  and said "No chimney confirmed". The District's photographs show square-headed steel sash between brick piers, pale
+  terra-cotta trim, battlemented towers, and a lettered brick chimney.
+- **Sources.** The Sanitary District's own dated construction photographs, as the Metropolitan Water Reclamation District
+  has posted them with captions (collected at industrialscenery.blogspot.com, "MWRD's North Side (O'Brien) Water
+  Reclamation Plant"): no. 13360 of 30 June 1927 and no. 13437 of 31 August 1927 (the Service Building, its water tower
+  and chimney, from the south-west); no. 13605 of 19 November 1927 (the Grit Building's front); 27 December 1927 (the long
+  building with the tower); 3 February 1928 (the works from beyond Howard Street: the Pump and Blower House's south side,
+  the tower and the chimney); no. 14221 of 3 August 1928 ("the final settling tanks and operating galleries"); no. 14277
+  of 6 September 1928 ("the south and east sides of the Pump & Blower Building"). The District's Open House Chicago
+  papers of 2018-19 (mwrd.org): the Service Building "houses the boilers for plant heating, the storeroom, and all trades
+  shops. Inside the tall tower is a large water tank that has a 150,000 gallon capacity"; the Pump and Blower Building's
+  "six main sewage pumps and seven blowers". The Cook County air photograph of 1938-39 and the Cook County lidar surface
+  of 2022 (both Illinois State Geological Survey); OpenStreetMap's outlines.
+- **How the plan was made.** The tanks were measured on the 1938-39 photograph and checked against the lidar, which
+  still shows them: the aeration tanks' walls every 5.33 m, twenty-four channels to a battery; the galleries; the
+  settling tanks' rows. Buildings that both show were given the lidar's outlines and heights. What the lidar shows and
+  the photograph does not (a building near the Grit Building, a round tank, the ultraviolet plant of 2016, a steel stack)
+  is left out; what the photograph shows and the lidar does not (the chimney) is drawn.
+- **The Pump and Blower House.** A hall 85 by 44 m with a tower at each corner and a tower block on each long side, its
+  length 11.4 degrees south of east (OpenStreetMap way 211797349). Lidar: the roof 17 m, the corner towers 20 to 21 m, a
+  lower block (10 m) in the south side's recess, two monitors with ridges at 22 m. From the 1928 photographs: dark brick
+  on a stone base, three tiers of windows two lights to a bay, pale stepped crests on the piers, battlements, the pale
+  terra-cotta doorway on the McCormick Boulevard end beside the south-east tower, a flagpole. Its windows are lit all
+  night [ASSUMED from the pumps and blowers running round the clock].
+- **The Grit Building, the Service Building, the long building with the tower** as their photographs and the lidar have
+  them (the facts are in the source file's comments). The Service Building's water tower stands 39.5 m (lidar).
+- **The chimney** (gone today). A tapering round brick stack with a flared head, lettered SANITARY DISTRICT down its
+  upper half. Its place, 35 m north and 5 m east of the tower: where its own image and its shadow meet on the 1938-39
+  photograph, which the photograph of February 1928 bears out. Its height, 53 m [ESTIMATED, about 175 ft]: on the 1928
+  photograph it stands a third higher than the tower, allowing for its being further off; its shadow on the 1938-39
+  photograph is over 100 m long (the tip is lost at a seam of the mosaic) where the tower's is about 82 m. The letters
+  face south-west [ESTIMATED: the two photographs of 1927, taken from there, show them square on; whether another side
+  was lettered is not known].
+- **The tanks.** Three batteries, each a field of aeration channels 128 by 130 m with an operating gallery (128 by 8 m,
+  7 m high) across its north end and ten square final settling tanks (22.4 m, in two rows of five) beyond; twelve round
+  tanks 21.3 m across in a row along the north edge. Water in all of them. The lidar has the tanks' walls level with the
+  lawns and the water 0.6 m below; the model draws both 0.55 m higher so that the water clears the ground model, and
+  each building stands on the ground model's own height (the Grit Building 1.2 m above the Pump and Blower House's).
+- **The grounds.** The record's `"grounds"` box (694 by 374 m, from the west battery to McCormick Boulevard and from the
+  line's fence to Howard Street) keeps other buildings and trees out. The North Shore Line's substation yard at 18.86 mi
+  is north of the track, outside the box, and nothing of it was changed.
+- **ESTIMATED.** The chimney's height and girth; the parapets over the lidar's roofs; the windows' levels; all colours
+  (the photographs are black and white).
+- **ASSUMED.** The sides no photograph shows (the Pump and Blower House's north and west, the backs of the other
+  buildings) like those one does; that the Service Building's lower north part was the boiler house; what the round
+  tanks were, and the tanks' bridges and cabins, which are simplified; a line of froth in each aeration channel; an
+  outbuilding north-east of the Pump and Blower House (on today's map and the 1938-39 photograph) as plain brick.
+- **NOT DONE.** The long building's name and use were not found. A grid of eight plots south of the batteries on the
+  1938-39 photograph (x -3548 to -3447, z -48 to 4) was not understood and is not drawn. The works' roads, fences, lamp
+  standards and planting are not drawn. The pointed arch of the doorway is drawn round.
+
+## The scene made again for the Wirt Dexter, Isabella and McJunkin Buildings and the sewage works (not yet published)
+
+`tools/build_scene.py` was run again with the four records in place (and once more for the Evanston line, whose scene
+does not change).
+- `data/howard_dempster_buildings.csv` changes in eleven rows. In the Loop: the stand-in that stood on the Isabella
+  Building's lot (-7868) and the one across the Wirt Dexter Building's front (-7818) are gone, a stand-in (-7871) returns
+  to the ground the Isabella's old record covered, and 634 South Wabash Avenue (OpenStreetMap way 149119625, built 1892,
+  two storeys), until now kept out by the Wirt Dexter's old record, stands as an ordinary building beside it. At the sewage
+  works seven rows go, because those buildings now belong to the works' record: the three operating galleries, the long
+  building with the tower and the outbuilding (all five were ordinary buildings "kept" from the 1938-39 photograph), and
+  the Grit and Service Buildings (both had been dropped, wrongly: "not on the 1938 air photograph" and "district not built
+  up by 1950"). Nothing changes at the McJunkin Building.
+- `src/gen/scene_howard_dempster.cpp` changes throughout, because five outlines leave the list of buildings and every
+  later building's place in it shifts; the scene is otherwise as it was.
+- **NOT DONE.** The Second Leiter Building (still standing, across the alley from the Isabella's lot) is not in the scene
+  as itself: stand-ins occupy its ground. That is outside this work.

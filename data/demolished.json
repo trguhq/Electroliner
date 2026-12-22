@@ -679,63 +679,75 @@
   "rank": 7,
   "name": "Isabella Building",
   "name_today": "demolished",
-  "address": "21 E. Van Buren St, south side, mid-block between State St and Wabash Ave",
-  "lat": 41.87669,
-  "lon": -87.627,
+  "address": "21 E. Van Buren St (46-48 Van Buren before 1909), south side, at the east side of the alley between State St and Wabash Ave",
+  "lat": 41.876769,
+  "lon": -87.62679,
   "year": 1893,
   "year_demolished": 2004,
-  "height_ft_cited": 165,
-  "height_m": 50.3,
-  "top_m": 50.3,
+  "height_ft_cited": 155,
+  "height_m": 38.1,
+  "top_m": 47.2,
   "floors": 11,
   "plan": {
    "ew_m": 14.0,
    "ns_m": 23.8,
-   "shape": "narrow rectangle",
-   "note": "Sourced (Rand McNally 1893): 46 ft wide, 78 ft deep, 165 ft high, 11 storeys. Stood at full height in 1950; top five floors burned in 1974 and the six-storey stump was demolished in 2004. lat/lon mid-block [estimated +/-15 m]."
+   "shape": "narrow rectangle, its short side on Van Buren Street",
+   "note": "Sourced: 46 ft wide, 78 ft deep, 165 ft high, 11 storeys (Rand McNally, 1893); the Sanborn map of 1906 draws it so, 11 storeys and basement, '125 ft to eaves, 155 ft to peak', the 20 ft alley and the Second Leiter Building on its west side, a 16 ft gap and the two-storey corner building on its east. Placed from the Leiter building's outline on today's map (OpenStreetMap way 124873929) and the alley's width. At full height in 1950; the upper five floors were taken off after the fire of 1974 and the stump razed in 2004."
   },
-  "description": "Jenney & Mundie. Slender steel-framed front of brick and terracotta with copper-clad bay windows running up the facade and a steep gabled/hipped top storey (recalled from photographs) [estimated]. Faced the Van Buren 'L' directly.",
+  "description": "Jenney & Mundie for Levi Z. Leiter, completed May 1893. Steel-framed office building faced in light buff terra cotta and brick: a two-storey stone base with a round-arched doorway on Van Buren Street, six plain storeys of windows between continuous piers (three bays on Van Buren, five on the long east side), two arcaded storeys of Gothic ornament under a corbelled cornice, and a steep hipped roof with dormers holding the eleventh storey (photographs of 1893 and 1897, the architects' drawing of 1892). Faced the Van Buren Street 'L' directly. That the roof and dormers of 1893 still stood in 1950 is assumed: no photograph of about 1950 was found.",
   "tiers": [
    {
     "from_m": 0,
-    "to_m": 44,
-    "ew_m": 14,
+    "to_m": 38.1,
+    "ew_m": 14.0,
     "ns_m": 23.8,
     "offset_east_m": 0,
     "offset_south_m": 0,
     "shape": "box",
-    "note": "shaft"
+    "note": "to the eaves, 125 ft (Sanborn 1906)"
    },
    {
-    "from_m": 44,
-    "to_m": 50.3,
-    "ew_m": 14,
+    "from_m": 38.1,
+    "to_m": 47.2,
+    "ew_m": 14.0,
     "ns_m": 23.8,
     "offset_east_m": 0,
     "offset_south_m": 0,
     "shape": "pyramid",
-    "note": "steep roof to 165 ft; form [estimated]"
+    "note": "the steep hipped roof to its ridge, 155 ft (Sanborn 1906); the 165 ft of Rand McNally will be to the finials of 1893, not drawn"
    }
   ],
   "colours": {
    "walls": [
     0.56,
-    0.44,
-    0.34
+    0.52,
+    0.44
    ],
    "crown": [
-    0.33,
-    0.45,
-    0.38
+    0.31,
+    0.38,
+    0.33
    ],
-   "note": "Brown-buff brick; copper bays and roof weathered green."
+   "note": "Light buff terra cotta and brick, sooted; slate on the steep slopes; the top storeys' ornament and the upper roof as weathered copper [assumed from Rand McNally's 'copper prominent in its exterior']."
   },
-  "lit_at_night": "None.",
-  "distance_from_route_m": 12,
+  "lit_at_night": "Office windows; shop windows at dusk.",
+  "distance_from_route_m": 8,
   "sources": [
-   "https://chicagology.com/goldenage152/"
+   "https://chicagology.com/goldenage/goldenage152/",
+   "https://www.preservationchicago.org/wp-content/uploads/2021/12/2004-Chicago-7-Isabella-Building.pdf",
+   "https://bldg51.com/2021/07/13/unearthing-long-forgotten-remnants-of-william-le-baron-jenneys-isabella-building-buried-under-parking-lot-that-replaced-it/"
   ],
-  "confidence": 3
+  "confidence": 3,
+  "notes": "Position and form reworked for the model (docs/DATA.md): the record stood 17 m too far west, on the alley and the Leiter building, with copper bay windows it never had. The broad five-bay face of the photographs is the east side; the Van Buren front is the narrow one of three bays.",
+  "model": {
+   "kind": "isabella",
+   "plan_m": [
+    14.0,
+    23.8
+   ],
+   "grid_deg": 1.26,
+   "note": "src/dexter_isabella.cpp: the photographs of 1893 and 1897 and the architects' drawing of 1892 (Chicagology), Rand McNally (1893), the Sanborn map of 1906, the Tribune's photograph of the demolition (2004), Preservation Chicago (2004), OpenStreetMap's outline of the Leiter building"
+  }
  },
  {
   "rank": 8,
@@ -1718,52 +1730,85 @@
   "rank": 23,
   "name": "Wirt Dexter Building",
   "name_today": "demolished",
-  "address": "630 S. Wabash Ave, west side between Harrison and Balbo, backing on the 'L' alley",
-  "lat": 41.8736,
-  "lon": -87.62664,
+  "address": "630 S. Wabash Ave, west side between Harrison St and Balbo Ave, its rear wall on the alley of the South Side 'L'",
+  "lat": 41.873675,
+  "lon": -87.626473,
   "year": 1887,
   "year_demolished": 2006,
-  "height_m": 26.0,
-  "top_m": 26.0,
+  "height_m": 25.6,
+  "top_m": 40.5,
   "floors": 6,
   "plan": {
-   "ew_m": 49.0,
-   "ns_m": 24.0,
-   "shape": "rectangle running back from Wabash to the alley",
-   "note": "Sourced: Adler & Sullivan 1887, six storeys, destroyed by fire in October 2006 (Wikipedia; fire began from torches cutting up a boiler). Footprint about 80 x 160 ft and height are [estimated]. The South Side 'L' runs in the alley immediately behind."
+   "ew_m": 50.0,
+   "ns_m": 20.3,
+   "shape": "rectangle from Wabash Avenue back to the alley, four bays of iron columns wide and ten deep; the freight elevator's shaft at the north-west corner",
+   "note": "Depth: the alley's east line to Wabash Avenue's west line on today's map (the neighbouring lots' outlines, OpenStreetMap), 50 m. Width 20.3 m [ESTIMATED]: the plan in Chicago's Famous Buildings (first edition) is 2.48 times as long as wide, and the roof on the 1938-39 air photograph measures about 20 by 51 m. Its north wall on the lot line that is today the north wall of 626 S. Wabash; the two-storey 632 and 634 stood south of it (the air photograph)."
   },
-  "description": "Six-storey loft, granite and brick front on Wabash with a central vertical window group between plain piers; rear wall to the alley was unusual: perforated iron beams carried on exposed columns (from the landmark description).",
+  "description": "Adler & Sullivan, 1887, for the furniture makers R. Deimel & Brothers on Wirt Dexter's land. Six-storey loft: a ground storey of rock-faced Bedford limestone piers with an exposed iron plate girder over the middle opening; above it red pressed brick, two flanking bays two windows wide and the middle bay set back, three windows wide between cast-iron piers. The colonnaded sixth storey was taken off after a fire before 1934 and rebuilt plain: that is the top of 1950. The alley wall, 3.5 m from the northbound 'L' track: seven bays of windows nearly from floor to ceiling between six perforated cast-iron members standing outside the wall, the elevator's brick shaft at its north end with the house tank's steel stand on it.",
   "tiers": [
    {
     "from_m": 0,
-    "to_m": 26,
-    "ew_m": 49,
-    "ns_m": 24,
-    "offset_east_m": 0,
+    "to_m": 25.6,
+    "ew_m": 46.1,
+    "ns_m": 20.3,
+    "offset_east_m": 1.95,
     "offset_south_m": 0,
     "shape": "box",
-    "note": "single block [estimated]"
+    "note": "the loft, less the 3.9 m strip along the alley that lies within 7 m of the northbound track (so that tools/build_skyline.py leaves the model where it stood; the model draws the whole building)"
+   },
+   {
+    "from_m": 25.3,
+    "to_m": 29.6,
+    "ew_m": 5.2,
+    "ns_m": 3.6,
+    "offset_east_m": -22.4,
+    "offset_south_m": -8.3,
+    "shape": "box",
+    "note": "the elevator shaft over the roof [height estimated]"
+   },
+   {
+    "from_m": 29.6,
+    "to_m": 40.5,
+    "ew_m": 3.4,
+    "ns_m": 3.4,
+    "offset_east_m": -22.4,
+    "offset_south_m": -8.3,
+    "shape": "cylinder",
+    "note": "the house tank on its steel stand [the stand on photographs of 1991 and 2006; the tank and its size assumed]"
    }
   ],
   "colours": {
    "walls": [
-    0.46,
-    0.3,
-    0.24
+    0.43,
+    0.2,
+    0.16
    ],
    "crown": [
-    0.46,
-    0.3,
-    0.24
+    0.4,
+    0.29,
+    0.23
    ],
-   "note": "Dark red-brown brick; rear wall dark iron and glass."
+   "note": "Red pressed brick and buff Bedford limestone on Wabash Avenue; sooted common brick and dark iron on the alley and the sides."
   },
-  "lit_at_night": "None.",
-  "distance_from_route_m": 6,
+  "lit_at_night": "Shop windows at dusk, a few loft windows.",
+  "distance_from_route_m": 3.5,
   "sources": [
+   "https://archive.org/download/CityOfChicagoLandmarkDesignationReports/WirtDexterBuilding.pdf",
+   "http://lynnbecker.com/repeat/wirtdexter/wirtdexter.htm",
+   "https://scholarworks.uni.edu/sullivan_images/20",
    "https://en.wikipedia.org/wiki/Dexter_Building"
   ],
-  "confidence": 2
+  "confidence": 3,
+  "notes": "Position, plan and heights reworked for the model (docs/DATA.md): the record stood 14 m too far west, astride the alley. Heights are estimated from photographs (no measured height found); the fire escapes and the house tank are assumed to have stood in 1950.",
+  "model": {
+   "kind": "wirt_dexter",
+   "plan_m": [
+    50.0,
+    20.3
+   ],
+   "grid_deg": 1.3,
+   "note": "src/dexter_isabella.cpp: the Commission on Chicago Landmarks' preliminary summary (1991) with the Inland Architect's rendering of 1887 and the photographs of 1991, the plan in Chicago's Famous Buildings, photographs of 1998 and 2006, the 1938-39 air photograph, today's lot lines (OpenStreetMap)"
+  }
  },
  {
   "rank": 24,
