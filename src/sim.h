@@ -83,7 +83,7 @@ struct Sim {
     Mesh sky, sigMast, sigArm, sigLamp, sigPlain, wigMast, wigBanner, stations, stationLights, headBeam, blockSignal, blockLamp[3], homeSignal, homeLamp, srBoard[16];
     EvBuilt ev[EV_MAX]; int nev;    // the Evanston line's station buildings (src/ev_stations.cpp)
     Mesh ghost[5], ghostHalo[5], ghostPool[5];      // srBoard: a speed restriction's board, by its figure / 5
-    int placards;                   // names in the picture (Settings): 1 the stations', 2 the landmarks', 4 the parks' and cemeteries', 8 the waters'; none at the start
+    int placards;                   // names in the picture (Settings): 1 the stations', 2 the landmarks', 4 the parks' and cemeteries', 8 the waters', 16 the switch towers'; none at the start
     // the run: stations by index among those open (0 Howard Street), the day and the clock
     int from, to, year, dayOfYear;
     double clock, dstHours;         // seconds since local midnight by the clock; 1 while daylight time is in force
@@ -126,7 +126,7 @@ int sim_line_in_use();
 void sim_configure(int from, int to, int year, int dayOfYear, double clockSeconds, double dstHours);
 void sim_key(int key, int down);
 void sim_other_trains(bool on);
-void sim_placards(int mask);                // name boards over the stations (1), the landmarks (2), the parks and cemeteries (4) and the waters (8); 0 none
+void sim_placards(int mask);                // name boards over the stations (1), the landmarks (2), the parks and cemeteries (4), the waters (8) and the switch towers (16); 0 none
 void sim_stop_areas(int on);                // the stop areas (Settings): on or off, and none marked; then
 void sim_stop_area(int i);                  // mark the stop at this place in the run's list of stops (as HUD_STOPPED_AT counts them, from 0)
 // The render quality (quality.h): 0 Low, 1 Medium, 2 High, 3 Ultra (the default). Before sim_init it only sets the level the

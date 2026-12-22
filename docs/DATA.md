@@ -10561,3 +10561,27 @@ Two more kinds of name board, asked for as two settings that are on to begin wit
   (`electroliner.areaNames`, written only when one of the two is used), apart from `electroliner.names` (the stations'
   and landmarks', which keeps its meaning and is now written as those two bits only), so that a browser with a choice
   kept from before has the new two on.
+
+## Names for switch towers (not yet published)
+
+A fifth kind of name board and a fifth switch, "Switch tower names", on to begin with like the other names.
+`tools/build_placards.py` takes the towers from the table that draws them, `src/gen/switch_towers.cpp` (made by
+`tools/build_switch_towers.py` from `data/switch_towers.json`, `switch_towers_l.json` and `switch_towers_nsl.json`: the
+25 towers that are placed, each where it is drawn after its record's shift), and Tower 18 from its own model's place
+(`TOWER18` in `src/gen/junctions.cpp`; Tower 8 is one of the records now). So the placards are made after
+`tools/build_switch_towers.py` whenever the towers' records change. **26 boards**, every one under the name its record
+gives, less what the record adds in brackets: 43rd Tower, Indiana Tower, 17th Tower, Roosevelt Tower, Harrison Junction
+tower, Tower 8, Tower 12, Market Tower (two: the Lake Street 'L''s and the Metropolitan's), Tower 18, North Water
+Tower, Chicago Tower, Armitage Tower, Clark Junction tower, Montrose Tower, Wilson Tower, Lawrence Tower, Granville
+Tower, Howard Tower, Linden Tower (the Evanston line), Dempster Street tower, Tower KO (Skokie Junction), South Upton
+Tower, Kenosha Tower, Racine Tower and Ryan Tower. A tower a record called only by what it is ("switch tower") would
+get none; there is none such now. West Shore Tower's record is kept but not placed, so it has no board. No landmark's
+board names one of these towers (a landmark called a tower within 60 m of one would give way to it; water towers are
+not meant). The board's foot is 2 m over the roof: the row's rail level, floor, eaves and the roof's rise, given to the
+simulator as a level in the world and not as a height over the ground, since most of them stand on the 'L' structure.
+Seen from 600 m, as the smallest landmark is; at most two at once; the same fading and the same rule that none lies
+over another. The board is the landmarks', in a muted rust (0.36, 0.17, 0.07) that reads apart from slate, green and
+blue. `sim_placards`' mask gains 16 (`PLACARDS=31` in `tools/shot.cpp`: all). In the page the choice is kept under a
+key of its own, `electroliner.towerNames` ('1' or '0', written only when the switch is used): `electroliner.areaNames`
+could not carry the bit, because a browser that had already kept that key (from 0.2.65 on) would then read the towers
+as switched off. The names as the towers were called in 1950 are the records' own research (see "Switch towers").
