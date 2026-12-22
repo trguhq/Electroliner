@@ -235,7 +235,14 @@
     "the roofing",
     "who manned it (a North Western office by its call letters KO; the North Shore's timetable lists it as Tower K.O.)"
    ],
-   "note": "One of the three brick towers the North Shore built for the Skokie Valley Route in 1925-26 (Dempster Street, Skokie Junction, South Upton), all to one design: a brick box 12 ft by 25 ft on a concrete base, a band of windows all round the upper floor between a cast-stone sill course and a plain frieze, and a flat slab of a roof standing 1.2 m out on every side (the look of Arthur Gerber's Dempster Street station; a page on Gerber's works credits him with the Dempster tower). Sizes are measured on the company's photographs of 1926 by the brick courses (57 courses, 3.85 m, from the base to the sill course; the short side 0.94 and the long side 1.98 of that) and checked on the 1961 air photograph at South Upton, where the roof is a dark rectangle 9.4 m by 6.3 m (plan plus the two overhangs). Here the base is a basement standing 1.8 m out of the ground, so the tower is about 7.9 m from the ground to the top of the roof slab; the door in the south end is at the brick storey's floor, 1.8 m up. 'Built 1926' is the date of the photographs of the finished tower (the route opened on 5 June 1926); chicagorailfan.com gives 1925 for the interlocking."
+   "note": "One of the three brick towers the North Shore built for the Skokie Valley Route in 1925-26 (Dempster Street, Skokie Junction, South Upton), all to one design: a brick box 12 ft by 25 ft on a concrete base, a band of windows all round the upper floor between a cast-stone sill course and a plain frieze, and a flat slab of a roof standing 1.2 m out on every side (the look of Arthur Gerber's Dempster Street station; a page on Gerber's works credits him with the Dempster tower). Sizes are measured on the company's photographs of 1926 by the brick courses (57 courses, 3.85 m, from the base to the sill course; the short side 0.94 and the long side 1.98 of that) and checked on the 1961 air photograph at South Upton, where the roof is a dark rectangle 9.4 m by 6.3 m (plan plus the two overhangs). Here the base is a basement standing 1.8 m out of the ground, so the tower is about 7.9 m from the ground to the top of the roof slab; the door in the south end is at the brick storey's floor, 1.8 m up. 'Built 1926' is the date of the photographs of the finished tower (the route opened on 5 June 1926); chicagorailfan.com gives 1925 for the interlocking.",
+   "shift_m": {
+    "own_east": -1.8,
+    "why": "place_note: its east wall about 5 m from the centre of the southbound track; offset_m, laid off from the northbound track, left it 3.2 m: moved 1.8 m west"
+   },
+   "fitted": [
+    "moved 1.8 m west, its east wall 5.0 m from the southbound track as the place_note has it (shift_m)"
+   ]
   },
   {
    "name": "South Upton Tower",
@@ -367,7 +374,14 @@
     "the roofing",
     "the small stack on the roof (as on the other two towers' later views)"
    ],
-   "note": "One of the three brick towers the North Shore built for the Skokie Valley Route in 1925-26 (Dempster Street, Skokie Junction, South Upton), all to one design: a brick box 12 ft by 25 ft on a concrete base, a band of windows all round the upper floor between a cast-stone sill course and a plain frieze, and a flat slab of a roof standing 1.2 m out on every side (the look of Arthur Gerber's Dempster Street station; a page on Gerber's works credits him with the Dempster tower). Sizes are measured on the company's photographs of 1926 by the brick courses (57 courses, 3.85 m, from the base to the sill course; the short side 0.94 and the long side 1.98 of that) and checked on the 1961 air photograph at South Upton, where the roof is a dark rectangle 9.4 m by 6.3 m (plan plus the two overhangs). The frame tower of 1906 beside it was the North Western's mechanical tower that the new plant replaced; it is taken as gone by 1950 (CERA's map of 1963 shows one tower). Trolley Dodger's and CERA's views of 1955 and 1960 show the brick tower unaltered."
+   "note": "One of the three brick towers the North Shore built for the Skokie Valley Route in 1925-26 (Dempster Street, Skokie Junction, South Upton), all to one design: a brick box 12 ft by 25 ft on a concrete base, a band of windows all round the upper floor between a cast-stone sill course and a plain frieze, and a flat slab of a roof standing 1.2 m out on every side (the look of Arthur Gerber's Dempster Street station; a page on Gerber's works credits him with the Dempster tower). Sizes are measured on the company's photographs of 1926 by the brick courses (57 courses, 3.85 m, from the base to the sill course; the short side 0.94 and the long side 1.98 of that) and checked on the 1961 air photograph at South Upton, where the roof is a dark rectangle 9.4 m by 6.3 m (plan plus the two overhangs). The frame tower of 1906 beside it was the North Western's mechanical tower that the new plant replaced; it is taken as gone by 1950 (CERA's map of 1963 shows one tower). Trolley Dodger's and CERA's views of 1955 and 1960 show the brick tower unaltered.",
+   "shift_m": {
+    "own_north": -3.8,
+    "why": "place_note: its north wall about 4.5 m from the centre of the nearest track; against the branch's track as the model draws it (3.8 m south of where the 1961 air photograph has it) the wall stood 0.7 m from it: moved 3.8 m south"
+   },
+   "fitted": [
+    "moved 3.8 m south, its north wall 4.5 m from the branch's track as drawn (shift_m)"
+   ]
   },
   {
    "name": "Kenosha Tower",
@@ -541,7 +555,14 @@
     "the number of levers",
     "that the building of the 1933 map stood unaltered in 1950 (the map of 1963 still marks the tower)"
    ],
-   "note": "The plan, the two storeys and the frame construction are the map's; everything above the plan is the usual frame tower of about 1909, as at Ryan."
+   "note": "The plan, the two storeys and the frame construction are the map's; everything above the plan is the usual frame tower of about 1909, as at Ryan.",
+   "shift_m": {
+    "own_east": -1.67,
+    "why": "place_note: its west wall 4.3 m from the northbound track's centre (the Sanborn map); offset_m, laid off as from the right of way's centre, left it 5.97 m: moved 1.67 m west"
+   },
+   "fitted": [
+    "moved 1.67 m west, its west wall 4.3 m from the northbound track as the place_note has it (shift_m)"
+   ]
   },
   {
    "name": "Ryan Tower",
@@ -634,7 +655,14 @@
     "the number of levers",
     "its sizes are ESTIMATED from the 1920s view by a door (2.1 m): 3.4 m square, operating floor 3.9 m up, eaves 6.2 m, roof's point 7.1 m, stack to 8.3 m"
    ],
-   "note": "A tall narrow frame tower of the Chicago & Milwaukee Electric's building (the line opened here in 1908, across the North Western's new freight line of 1906), worked by the North Shore's own men. A low shed 3 m by 7 m and a privy stood west of it in the 1920s. The road's gates beside it were worked by hand in 1962."
+   "note": "A tall narrow frame tower of the Chicago & Milwaukee Electric's building (the line opened here in 1908, across the North Western's new freight line of 1906), worked by the North Shore's own men. A low shed 3 m by 7 m and a privy stood west of it in the 1920s. The road's gates beside it were worked by hand in 1962.",
+   "shift_m": {
+    "own_east": -1.66,
+    "why": "place_note: its east wall about 4.5 m from the centre of the southbound track; offset_m, laid off from the northbound track, left it 2.84 m: moved 1.66 m west"
+   },
+   "fitted": [
+    "moved 1.66 m west, its east wall 4.5 m from the southbound track as the place_note has it (shift_m)"
+   ]
   }
  ]
 }

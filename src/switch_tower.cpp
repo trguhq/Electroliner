@@ -42,7 +42,6 @@ const Col PANE = {26, 33, 38, 255}, TREAD = {84, 71, 56, 255}, CONC = {150, 147,
 const Col INWALL = {69, 79, 66, 255}, INCEIL = {133, 128, 107, 255}, INFLOOR = {61, 51, 41, 255}, MACHINE = {22, 22, 24, 255};
 const Col WOOD = {92, 66, 43, 255}, PAPER = {214, 208, 190, 255}, BULB = {255, 236, 190, 255}, SHADE = {150, 146, 132, 255};
 const Col CLEAR = {87, 107, 117, 77};                        // window glass, lightly tinted (drawn see-through; the depots' and Tower 18's)
-const Col CANVAS = {107, 115, 92, 255};
 
 struct Ctx {
     MeshBuilder* m;                                          // opaque faces
@@ -50,8 +49,12 @@ struct Ctx {
     V3 o, e, s;                                              // the building's middle at the lower floor's level; its own east; its own south
     bool snow, lit;                                          // the season's snow lies; its lamps burn after dark
     const SwitchTower* w;
-    Col body, trim, sash, soffit, roof, seam;
+    Col body, body2, trim, sash, soffit, roof, seam;
     double XW, XE, ZN, ZS, Y1, YB, YH, YE, YC;               // the plan; the upper floor, sill, window head, eaves, ceiling
+    double LW, LE, LN, LS;                                   // the plan of the storeys below (within the other, or the same)
+    double gnd;                                              // the ground under it, against the lower floor (a tower on the ground)
+    bool over;                                               // the operating storey overhangs what is below it
+    bool hang;                                               // a tower "on the ground" where the model has none near its floor (between tracks carried on steel, on a bridge): its base stops short
     bool frame, band;                                        // a frame building (corner boards, mouldings); a band between two storeys
     V3 P(double a, double b, double y) const { return o + e * a + s * b + UP * y; }
     V3 H(double a, double b) const { return e * a + s * b; }
@@ -121,6 +124,14 @@ WallF wallf(const Ctx& t, int k) {
         case SWT_E: return {t.P(t.XE, t.ZS, 0), t.s * -1.0, t.e, t.ZS - t.ZN};
         case SWT_N: return {t.P(t.XE, t.ZN, 0), t.e * -1.0, t.s * -1.0, t.XE - t.XW};
         default: return {t.P(t.XW, t.ZN, 0), t.s, t.e * -1.0, t.ZS - t.ZN};
+    }
+}
+WallF wallf_low(const Ctx& t, int k) {
+    switch (k) {
+        case SWT_S: return {t.P(t.LW, t.LS, 0), t.e, t.s, t.LE - t.LW};
+        case SWT_E: return {t.P(t.LE, t.LS, 0), t.s * -1.0, t.e, t.LS - t.LN};
+        case SWT_N: return {t.P(t.LE, t.LN, 0), t.e * -1.0, t.s * -1.0, t.LE - t.LW};
+        default: return {t.P(t.LW, t.LN, 0), t.s, t.e * -1.0, t.LS - t.LN};
     }
 }
 // the bay's four corners in plan, going along its wall
@@ -204,7 +215,7 @@ void wall(const Ctx& t, V3 o, V3 h, V3 n, double len, const SwtHole* hs, int nh,
         loc[nl] = hs[i]; loc[nl].u0 -= (float)off; loc[nl].u1 -= (float)off; nl++;
     }
     if (len < 0.02) return;
-    holed(t, o, h, n, len, t.Y1, t.YE, loc, nl, t.body, false);
+    holed(t, o, h, n, len, t.Y1, t.YE, loc, nl, t.body2, false);
     holed(t, o - n * WT, h, n * -1.0, len, t.Y1, t.YC, loc, nl, INWALL, true);
     for (int i = 0; i < nl; i++) glazed(t, o, h, n, loc[i]);
 }
@@ -244,13 +255,22 @@ void standing(const Ctx& t, const RouteData* rd, V3 anchor) {
     const double a0 = w.dk[0], a1 = w.dk[1], b0 = w.dk[2], b1 = w.dk[3], d = -0.07;
     // how far down the ground lies under a point of the plan (the street under the 'L': about 6.4 m under the rails where nothing says)
     auto down = [&](double a, double b) {
-        if (!rd) return w.stand == SWT_ON_GROUND ? -(double)w.floor : -6.2 - (double)w.floor;
+        if (!rd) return w.stand == SWT_ON_GROUND ? t.gnd : -6.2 - (double)w.floor;
         const V3 p = t.P(a, b, 0) + anchor;
         return world_ground(*rd, p.x, p.z) - p.y;
     };
-    if (w.stand == SWT_ON_GROUND) {                                                            // a concrete base, down into the ground
-        double lo = 0; for (int k = 0; k < 4; k++) lo = m_min(lo, down(k & 1 ? t.XE : t.XW, k & 2 ? t.ZS : t.ZN));
-        bx(t, t.XW - 0.08, t.XE + 0.08, t.ZN - 0.08, t.ZS + 0.08, lo - 0.4, 0.02, snowed(t, CONC, 0.2), false, NO_BOT);
+    if (w.stand == SWT_ON_GROUND) {                                                            // a concrete base, down into the ground; a basement's windows in it where it stands high
+        double lo = 0; for (int k = 0; k < 4; k++) lo = m_min(lo, down(k & 1 ? t.LE : t.LW, k & 2 ? t.LS : t.LN));
+        bx(t, t.LW - 0.08, t.LE + 0.08, t.LN - 0.08, t.LS + 0.08, t.hang ? -(double)w.rise - 1.2 : lo - 1.5, 0.02, snowed(t, CONC, 0.2), false, t.hang ? 0 : NO_BOT);      // (well into the ground: the ground as drawn may lie a little under what is measured)
+        for (int k = 0; k < 4; k++) {
+            const WallF f = wallf_low(t, k); const int n = w.baseWin[k];
+            for (int i = 0; i < n; i++) {
+                const double c = f.len * (i + 0.5) / n, hw = m_min(0.42, f.len / n * 0.3);
+                const V3 a = f.o + f.h * (c - hw) + f.n * 0.085, b = f.o + f.h * (c + hw) + f.n * 0.085;
+                face(t, a - UP * 0.75, b - UP * 0.75, b - UP * 0.25, a - UP * 0.25, PANE, f.n);
+                face(t, a - UP * 0.80 + f.n * 0.004, b - UP * 0.80 + f.n * 0.004, b - UP * 0.75 + f.n * 0.004, a - UP * 0.75 + f.n * 0.004, scale(CONC, 1.1), f.n);
+            }
+        }
         return;
     }
     if (a1 - a0 < 0.1 || b1 - b0 < 0.1) return;
@@ -259,7 +279,7 @@ void standing(const Ctx& t, const RouteData* rd, V3 anchor) {
         const int na = (int)((a1 - a0) / 1.2) + 1, nb = (int)((b1 - b0) / 0.6) + 1;
         for (int j = 0; j < nb; j++) for (int i = 0; i < na; i++) {
             const double x0 = a0 + (a1 - a0) * i / na, x1 = a0 + (a1 - a0) * (i + 1) / na, z0 = b0 + (b1 - b0) * j / nb, z1 = b0 + (b1 - b0) * (j + 1) / nb;
-            if (x0 > t.XW && x1 < t.XE && z0 > t.ZN && z1 < t.ZS) continue;                    // (under the building: not seen)
+            if (x0 > t.LW && x1 < t.LE && z0 > t.LN && z1 < t.LS) continue;                    // (under the building: not seen)
             face(t, t.P(x0, z0, 0), t.P(x1, z0, 0), t.P(x1, z1, 0), t.P(x0, z1, 0), scale(pk, 0.94 + 0.10 * hash2(j * 7 + 3, i / 2 + 11)), UP);
         }
     }
@@ -287,7 +307,7 @@ void standing(const Ctx& t, const RouteData* rd, V3 anchor) {
         if (!(w.dkRail & (1 << k))) continue;
         const double in = 0.06; const bool ew = k == SWT_S || k == SWT_N;
         const bool r0 = w.dkRail & (1 << (ew ? SWT_W : SWT_N)), r1 = w.dkRail & (1 << (ew ? SWT_E : SWT_S));
-        const double lo = ew ? (r0 ? a0 + in : m_max(a0 + in, t.XW)) : (r0 ? b0 + in : m_max(b0 + in, t.ZN)), hi = ew ? (r1 ? a1 - in : m_min(a1 - in, t.XE)) : (r1 ? b1 - in : m_min(b1 - in, t.ZS));
+        const double lo = ew ? (r0 ? a0 + in : m_max(a0 + in, t.LW)) : (r0 ? b0 + in : m_max(b0 + in, t.LN)), hi = ew ? (r1 ? a1 - in : m_min(a1 - in, t.LE)) : (r1 ? b1 - in : m_min(b1 - in, t.LS));
         if (hi - lo < 0.4) continue;
         switch (k) {
             case SWT_S: railing(t, t.P(lo, b1 - in, 0), t.P(hi, b1 - in, 0)); break;
@@ -298,11 +318,16 @@ void standing(const Ctx& t, const RouteData* rd, V3 anchor) {
     }
     if (w.stand == SWT_ON_PLATFORM) return;
     if (w.stand == SWT_ON_POSTS || w.stand == SWT_ON_CANOPY) {                                 // legs to the ground, or down to the platform; braced
-        const double la[2] = {a0 + 0.15, a1 - 0.15}, lb[2] = {b0 + 0.15, b1 - 0.15};
+        double la[2] = {a0 + 0.15, a1 - 0.15}, lb[2] = {b0 + 0.15, b1 - 0.15};
+        if (w.stand == SWT_ON_CANOPY) {                                                        // over a platform: a braced frame narrower than the room, to stand on the platform between its edges
+            if (w.dkTrack == SWT_N || w.dkTrack == SWT_S) { lb[0] = -0.8; lb[1] = 0.8; la[0] = t.XW + 0.3; la[1] = t.XE - 0.3; }
+            else { la[0] = -0.8; la[1] = 0.8; lb[0] = t.ZN + 0.3; lb[1] = t.ZS - 0.3; }
+        }
         double foot[4];
         for (int k = 0; k < 4; k++) foot[k] = w.stand == SWT_ON_CANOPY ? m_min(-0.5, 1.15 - (double)w.floor) : down(la[k & 1], lb[k >> 1]) - 0.2;
         for (int k = 0; k < 4; k++) bar(t, t.P(la[k & 1], lb[k >> 1], foot[k]), t.P(la[k & 1], lb[k >> 1], d), 0.09, STEEL);
         bx(t, a0, a1, lb[0] - 0.09, lb[0] + 0.09, d - 0.28, d, STEEL, false, 0); bx(t, a0, a1, lb[1] - 0.09, lb[1] + 0.09, d - 0.28, d, STEEL, false, 0);
+        bx(t, la[0] - 0.09, la[0] + 0.09, b0, b1, d - 0.50, d - 0.28, STEEL, false, 0); bx(t, la[1] - 0.09, la[1] + 0.09, b0, b1, d - 0.50, d - 0.28, STEEL, false, 0);
         const double ft = m_max(m_max(foot[0], foot[1]), m_max(foot[2], foot[3]));
         if (ft < -2.2) for (int sd = 0; sd < 4; sd++) {                                        // a cross of rods on each side
             const double pa0 = sd < 2 ? la[0] : la[sd - 2], pa1 = sd < 2 ? la[1] : la[sd - 2], pb0 = sd < 2 ? lb[sd] : lb[0], pb1 = sd < 2 ? lb[sd] : lb[1];
@@ -366,29 +391,55 @@ void blind(const Ctx& t, const WallF& f, const SwtHole& e) {
 void lower_storey(const Ctx& t) {
     const SwitchTower& w = *t.w;
     if (t.Y1 > 0.5) for (int k = 0; k < 4; k++) {
-        const WallF f = wallf(t, k);
+        const WallF f = wallf_low(t, k);
         holed(t, f.o, f.h, f.n, f.len, 0, t.Y1, w.low[k], w.nlow[k], t.body, false);
         for (int i = 0; i < w.nlow[k]; i++) blind(t, f, w.low[k][i]);
     }
-    const V3 base[4] = {t.P(t.XW, t.ZN, 0), t.P(t.XE, t.ZN, 0), t.P(t.XE, t.ZS, 0), t.P(t.XW, t.ZS, 0)};
-    if (t.frame) {                                                                             // corner boards, both storeys; a base board (broken at nothing: a door's casing stands proud of it)
+    const V3 base[4] = {t.P(t.LW, t.LN, 0), t.P(t.LE, t.LN, 0), t.P(t.LE, t.LS, 0), t.P(t.LW, t.LS, 0)};
+    if (t.frame) {                                                                             // corner boards, both storeys; a base board (a door's casing stands proud of it)
         const double cb = 0.13, cp = 0.025;
-        for (int k = 0; k < 4; k++) {
-            const double a = k & 1 ? t.XE : t.XW, b = k & 2 ? t.ZS : t.ZN, sa = k & 1 ? 1 : -1, sb = k & 2 ? 1 : -1;
-            bx(t, m_min(a + sa * cp, a - sa * cb), m_max(a + sa * cp, a - sa * cb), m_min(b + sb * cp, b - sb * cb), m_max(b + sb * cp, b - sb * cb), 0, t.YE, t.trim, false, NO_TOP | NO_BOT);
+        for (int lvl = 0; lvl < (t.over ? 2 : 1); lvl++) for (int k = 0; k < 4; k++) {
+            const bool lowr = t.over && lvl == 0;
+            const double a = k & 1 ? (lowr ? t.LE : t.XE) : (lowr ? t.LW : t.XW), b = k & 2 ? (lowr ? t.LS : t.ZS) : (lowr ? t.LN : t.ZN), sa = k & 1 ? 1 : -1, sb = k & 2 ? 1 : -1;
+            bx(t, m_min(a + sa * cp, a - sa * cb), m_max(a + sa * cp, a - sa * cb), m_min(b + sb * cp, b - sb * cb), m_max(b + sb * cp, b - sb * cb), t.over && lvl ? t.Y1 : 0, t.over && !lvl ? t.Y1 : t.YE, t.trim, false, NO_TOP | NO_BOT);
         }
         moulding(t, base, 4, 0.03, 0, 0.22, t.trim);
     } else moulding(t, base, 4, 0.04, 0, 0.30, w.clad == SWT_CLAD_BRICK ? snowed(t, CONC, 0.1) : scale(t.body, 0.86));      // masonry: a plinth
-    if (w.shedSide >= 0) {                                                                     // a lean-to against the lower storey, its lid sloping away from the wall
-        Ctx r = t; const WallF f = wallf(t, w.shedSide); r.o = f.o; r.e = f.h; r.s = f.n;
-        const double s0 = w.shedU0, s1 = w.shedU1, sd = w.shedDepth, hi = w.shedH, lo = hi - 0.22 * sd / 0.9;
-        const Col sh = scale(t.body, 1.1), lid = snowed(t, scale(t.roof, 0.9), 0.5);
+    if (t.over) {                                                                              // the overhanging room's underside, and under it brackets (a frame building) or a plain slab's edge
+        face(t, t.P(t.XW, t.ZN, t.Y1 - 0.05), t.P(t.XE, t.ZN, t.Y1 - 0.05), t.P(t.XE, t.ZS, t.Y1 - 0.05), t.P(t.XW, t.ZS, t.Y1 - 0.05), scale(t.body2, 0.78), UP * -1.0);
+        if (t.frame) for (int k = 0; k < 4; k++) {
+            if (w.lowIn[k] < 0.25) continue;
+            const WallF f = wallf_low(t, k); const double d = w.lowIn[k]; const int nb = (int)(f.len / 1.6) + 2;
+            for (int q = 0; q < nb; q++) { const V3 b = f.o + f.h * (0.12 + (f.len - 0.24) * q / (nb - 1)); bar(t, b + UP * (t.Y1 - 0.25 - d * 0.9), b + f.n * (d - 0.04) + UP * (t.Y1 - 0.09), 0.045, t.trim); }
+        }
+    }
+    if (w.shedSide >= 0) {                                                                     // against the lower storey: a lean-to, its lid sloping away from the wall; or a room of one storey under a flat corniced roof
+        Ctx r = t; const WallF f = wallf_low(t, w.shedSide); r.o = f.o; r.e = f.h; r.s = f.n;
+        const double s0 = w.shedU0, s1 = w.shedU1, sd = w.shedDepth, hi = w.shedH, lo = w.shedFlat ? hi : hi - 0.22 * sd / 0.9;
+        const Col sh = w.shedFlat ? t.body : scale(t.body, 1.1), lid = snowed(t, scale(t.roof, 0.9), 0.5);
         face(r, r.P(s0, sd, 0), r.P(s1, sd, 0), r.P(s1, sd, lo), r.P(s0, sd, lo), sh, r.s);
         face(r, r.P(s0, 0, 0), r.P(s0, sd, 0), r.P(s0, sd, lo), r.P(s0, 0, hi), scale(sh, 0.9), r.e * -1.0);
         face(r, r.P(s1, 0, 0), r.P(s1, sd, 0), r.P(s1, sd, lo), r.P(s1, 0, hi), scale(sh, 0.9), r.e);
-        face(r, r.P(s0 - 0.05, 0, hi + 0.02), r.P(s1 + 0.05, 0, hi + 0.02), r.P(s1 + 0.05, sd + 0.06, lo + 0.01), r.P(s0 - 0.05, sd + 0.06, lo + 0.01), lid, UP);
-        const int nbd = (int)((s1 - s0) / 0.5);
-        for (int k = 1; k < nbd; k++) { const double a = s0 + (s1 - s0) * k / nbd; face(r, r.P(a - 0.012, sd + 0.008, 0.02), r.P(a + 0.012, sd + 0.008, 0.02), r.P(a + 0.012, sd + 0.008, lo - 0.02), r.P(a - 0.012, sd + 0.008, lo - 0.02), scale(sh, 0.65), r.s); }
+        if (w.shedFlat) {
+            bx(r, s0 - 0.10, s1 + 0.10, -0.02, sd + 0.10, hi, hi + 0.14, t.trim, false, 0);     // the cornice, the roof within it
+            face(r, r.P(s0 - 0.10, -0.02, hi + 0.142), r.P(s1 + 0.10, -0.02, hi + 0.142), r.P(s1 + 0.10, sd + 0.10, hi + 0.142), r.P(s0 - 0.10, sd + 0.10, hi + 0.142), lid, UP);
+            auto pane = [&](V3 o, V3 h, V3 n, double len, int cnt) {                           // its windows: dark panes in a casing
+                for (int i = 0; i < cnt; i++) {
+                    const double c = len * (i + 0.5) / cnt, hw = m_min(0.45, len / cnt * 0.32), y0 = m_min(0.95, hi * 0.4), y1 = hi - 0.35;
+                    const V3 a = o + h * (c - hw) + n * 0.012, b = o + h * (c + hw) + n * 0.012;
+                    face(t, a + UP * (y0 - 0.06) - h * 0.06, b + UP * (y0 - 0.06) + h * 0.06, b + UP * (y1 + 0.06) + h * 0.06, a + UP * (y1 + 0.06) - h * 0.06, t.trim, n);
+                    face(t, a + UP * y0 + n * 0.006, b + UP * y0 + n * 0.006, b + UP * y1 + n * 0.006, a + UP * y1 + n * 0.006, PANE, n);
+                    face(t, a + UP * ((y0 + y1) / 2 - 0.02) + n * 0.010, b + UP * ((y0 + y1) / 2 - 0.02) + n * 0.010, b + UP * ((y0 + y1) / 2 + 0.02) + n * 0.010, a + UP * ((y0 + y1) / 2 + 0.02) + n * 0.010, t.sash, n);
+                }
+            };
+            pane(r.P(s0, 0, 0), r.s, r.e * -1.0, sd, w.shedWin[0]);
+            pane(r.P(s0, sd, 0), r.e, r.s, s1 - s0, w.shedWin[1]);
+            pane(r.P(s1, sd, 0), r.s * -1.0, r.e, sd, w.shedWin[2]);
+        } else {
+            face(r, r.P(s0 - 0.05, 0, hi + 0.02), r.P(s1 + 0.05, 0, hi + 0.02), r.P(s1 + 0.05, sd + 0.06, lo + 0.01), r.P(s0 - 0.05, sd + 0.06, lo + 0.01), lid, UP);
+            const int nbd = (int)((s1 - s0) / 0.5);
+            for (int k = 1; k < nbd; k++) { const double a = s0 + (s1 - s0) * k / nbd; face(r, r.P(a - 0.012, sd + 0.008, 0.02), r.P(a + 0.012, sd + 0.008, 0.02), r.P(a + 0.012, sd + 0.008, lo - 0.02), r.P(a - 0.012, sd + 0.008, lo - 0.02), scale(sh, 0.65), r.s); }
+        }
     }
 }
 
@@ -400,7 +451,7 @@ void upper_storey(const Ctx& t) {
         moulding(t, out, no, 0.055, t.Y1 - 0.05, t.Y1 + 0.06, t.trim);                         // the band: a moulding at its foot,
         moulding(t, out, no, 0.05, t.YB - 0.15, t.YB - 0.085, t.trim);                         // a bed mould
         moulding(t, out, no, 0.115, t.YB - 0.085, t.YB, t.trim);                               // and the sill course at its top
-    } else if (t.band) moulding(t, out, no, 0.06, t.YB - 0.11, t.YB, t.trim);                  // masonry: a stone sill course
+    } else if (t.band) moulding(t, out, no, 0.06, t.YB - 0.11, t.YB, w.clad == SWT_CLAD_BRICK ? snowed(t, CONC, 0.1) : scale(t.body2, 0.9));      // masonry: a stone sill course
     if (t.frame) moulding(t, out, no, 0.02, t.YE - 0.13, t.YE, t.trim);                        // a board under the eaves
     for (int k = 0; k < 4; k++) {
         const WallF f = wallf(t, k);
@@ -414,7 +465,7 @@ void upper_storey(const Ctx& t) {
         wall(t, p[2], normalize(f.h * c - f.n * d), normalize(f.n * c + f.h * d), cl, &w.bayEnd, 1, 0);
         if (t.Y1 > 0.5) {                                                                      // the bay's underside, and the brackets that carry it
             const V3 dn = UP * (t.Y1 - 0.05);
-            face(t, p[0] + dn, p[1] + dn, p[2] + dn, p[3] + dn, scale(t.body, 0.8), UP * -1.0);
+            face(t, p[0] + dn, p[1] + dn, p[2] + dn, p[3] + dn, scale(t.body2, 0.8), UP * -1.0);
             const double fl = w.bayU1 - w.bayU0 - 2 * c;
             for (int q = 0; q < 3; q++) {
                 const V3 b = p[1] + f.h * (0.1 + (fl - 0.2) * q / 2) - f.n * d;
@@ -429,22 +480,23 @@ void upper_storey(const Ctx& t) {
     }
 }
 
-// ---- canvas awnings: hung under the eaves over a side's windows, the ends closed, a straight valance ----
+// ---- awnings: hung under the eaves over a side's windows, the ends closed, a straight valance; of striped canvas, or plain
+// (sheet metal on brackets, a pent roof) ----
 void awnings(const Ctx& t) {
     const SwitchTower& w = *t.w;
-    for (int i = 0; i < 2; i++) {
+    for (int i = 0; i < 4; i++) {
         if (w.awnSide[i] < 0 || w.awnU1[i] - w.awnU0[i] < 0.3) continue;
         Ctx r = t; const WallF f = wallf(t, w.awnSide[i]); r.o = f.o; r.e = f.h; r.s = f.n;
-        const double u0 = w.awnU0[i], u1 = w.awnU1[i], v0 = w.awnOut[i] + 0.02, v1 = v0 + 0.70, yt = m_min(t.YE - 0.08, t.YH + 0.22), yb = yt - 0.58, e = 0.12;
-        const Col cv = snowed(t, CANVAS, 0.45), vc = scale(CANVAS, 0.85);
-        const int ns = (int)((u1 - u0) / 0.16) + 1;
+        const double u0 = w.awnU0[i], u1 = w.awnU1[i], v0 = w.awnOut[i] + 0.02, v1 = v0 + 0.70, yt = m_min(t.YE - 0.08, t.YH + 0.22), yb = yt - (w.awnPlain ? 0.36 : 0.58), e = w.awnPlain ? 0.0 : 0.12;
+        const Col cv = snowed(t, w.awnc, 0.45), vc = scale(w.awnc, 0.85);
+        const int ns = w.awnPlain ? 1 : (int)((u1 - u0) / 0.16) + 1;
         for (int k = 0; k < ns; k++) {                                                         // the slope, stripe by stripe
             const double a = (double)k / ns, b = (double)(k + 1) / ns;
-            face(r, r.P(u0 + e + (u1 - u0 - 2 * e) * a, v0, yt), r.P(u0 + e + (u1 - u0 - 2 * e) * b, v0, yt), r.P(u0 + (u1 - u0) * b, v1, yb), r.P(u0 + (u1 - u0) * a, v1, yb), scale(cv, k & 1 ? 0.84 : 1.04), UP);
+            face(r, r.P(u0 + e + (u1 - u0 - 2 * e) * a, v0, yt), r.P(u0 + e + (u1 - u0 - 2 * e) * b, v0, yt), r.P(u0 + (u1 - u0) * b, v1, yb), r.P(u0 + (u1 - u0) * a, v1, yb), w.awnPlain ? cv : scale(cv, k & 1 ? 0.84 : 1.04), UP);
         }
         tri(r, r.P(u0 + e, v0, yt), r.P(u0, v0, yb), r.P(u0, v1, yb), scale(cv, 0.9), r.e * -1.0);
         tri(r, r.P(u1 - e, v0, yt), r.P(u1, v0, yb), r.P(u1, v1, yb), scale(cv, 0.9), r.e);
-        face(r, r.P(u0, v1, yb), r.P(u1, v1, yb), r.P(u1, v1, yb - 0.11), r.P(u0, v1, yb - 0.11), vc, r.s);
+        face(r, r.P(u0, v1, yb), r.P(u1, v1, yb), r.P(u1, v1, yb - (w.awnPlain ? 0.05 : 0.11)), r.P(u0, v1, yb - (w.awnPlain ? 0.05 : 0.11)), vc, r.s);
         bar(r, r.P(u0, v0, yb - 0.02), r.P(u0, v1, yb), 0.012, IRON); bar(r, r.P(u1, v0, yb - 0.02), r.P(u1, v1, yb), 0.012, IRON);
     }
 }
@@ -476,7 +528,7 @@ void roof(const Ctx& t) {
     if (w.roof == SWT_ROOF_SHED) {                                                             // one slope
         const V3 c[4] = {t.P(ea0 - g, eb0 - g, roof_y(t, ea0, eb0)), t.P(ea1 + g, eb0 - g, roof_y(t, ea1, eb0)), t.P(ea1 + g, eb1 + g, roof_y(t, ea1, eb1)), t.P(ea0 - g, eb1 + g, roof_y(t, ea0, eb1))};
         face(t, c[0], c[1], c[2], c[3], rf, UP);
-        for (int k = 0; k < 4; k++) { const V3 a = c[k], b = c[(k + 1) % 4]; if (a.y - t.o.y - yg > 0.02 || b.y - t.o.y - yg > 0.02) face(t, V3{a.x, t.o.y + yg, a.z}, V3{b.x, t.o.y + yg, b.z}, b, a, t.body, cross(b - a, UP)); }
+        for (int k = 0; k < 4; k++) { const V3 a = c[k], b = c[(k + 1) % 4]; if (a.y - t.o.y - yg > 0.02 || b.y - t.o.y - yg > 0.02) face(t, V3{a.x, t.o.y + yg, a.z}, V3{b.x, t.o.y + yg, b.z}, b, a, t.body2, cross(b - a, UP)); }
         if (w.seams) {
             const bool ns = w.fall == SWT_S || w.fall == SWT_N; const int n = (int)(((ns ? ea1 - ea0 : eb1 - eb0)) / 0.45);
             for (int i = 1; i < n; i++) { const double q = (ns ? ea0 : eb0) + (ns ? ea1 - ea0 : eb1 - eb0) * i / n; if (ns) seam(t.P(q, eb0, roof_y(t, q, eb0)), t.P(q, eb1, roof_y(t, q, eb1))); else seam(t.P(ea0, q, roof_y(t, ea0, q)), t.P(ea1, q, roof_y(t, ea1, q))); }
@@ -492,7 +544,7 @@ void roof(const Ctx& t) {
         const V3 A = R(pm, q0, yr), B = R(pm, q1, yr);
         face(t, E0, E3, B, A, rf, UP); face(t, E1, E2, B, A, rf, UP);
         const double w0 = q0 + ov + g, w1 = q1 - ov - g;                                       // the gables, on the end walls' own planes, over a pent at the eaves' level
-        tri(t, R(p0, w0, yg), R(p1, w0, yg), R(pm, w0, yr), t.body, (R(0, q0, 0) - R(0, q1, 0))); tri(t, R(p0, w1, yg), R(p1, w1, yg), R(pm, w1, yr), t.body, (R(0, q1, 0) - R(0, q0, 0)));
+        tri(t, R(p0, w0, yg), R(p1, w0, yg), R(pm, w0, yr), t.body2, (R(0, q0, 0) - R(0, q1, 0))); tri(t, R(p0, w1, yg), R(p1, w1, yg), R(pm, w1, yr), t.body2, (R(0, q1, 0) - R(0, q0, 0)));
         face(t, R(p0, q0, yg), R(p1, q0, yg), R(p1, w0, yg), R(p0, w0, yg), scale(t.trim, 1.1), UP); face(t, R(p0, q1, yg), R(p1, q1, yg), R(p1, w1, yg), R(p0, w1, yg), scale(t.trim, 1.1), UP);
         bar(t, E0, A, 0.04, t.trim); bar(t, E1, A, 0.04, t.trim); bar(t, E3, B, 0.04, t.trim); bar(t, E2, B, 0.04, t.trim);      // the verge boards
         if (w.seams) {
@@ -534,8 +586,9 @@ void chimney(const Ctx& t) {
 void stair(const Ctx& t0) {
     const SwitchTower& w = *t0.w; if (!w.stair) return;
     Ctx t = t0; t.o = t0.P(w.stA, w.stB, 0); t.e = t0.H(w.stFa, w.stFb); t.s = t0.H(-w.stFb, w.stFa);      // a: the way down from the flight's head; b: across it
-    const double foot = w.stand == SWT_ON_GROUND ? -(double)w.floor : 0, hw = 0.45, Y1 = t.Y1, YL = w.stTurn ? 0.95 : foot;
-    const Col tr = snowed(t, TREAD, 0.4), st = t.body;
+    const double Y1 = w.stTop, foot = w.stand == SWT_ON_GROUND ? m_min(t.gnd, Y1 - 0.18) : 0, hw = 0.45, YL = w.stTurn ? m_min(foot + 0.95, Y1 - 0.4) : foot;
+    const bool stone = !t.frame && w.stand == SWT_ON_GROUND;                                     // a masonry tower on the ground: concrete steps
+    const Col tr = stone ? snowed(t, CONC, 0.4) : snowed(t, TREAD, 0.4), st = stone ? scale(CONC, 0.85) : t.body;
     const int n1 = (int)((Y1 - YL) / 0.205) + 1, n2 = 5;
     const double rise1 = (Y1 - YL) / n1, go1 = w.stTurn ? 0.20 : 0.23, run = go1 * (n1 - 1), rise2 = (YL - foot) / n2, go2 = 0.21;
     bx(t, -w.stLand, 0, -hw, hw, Y1 - 0.06, Y1, tr, false, 0);                                 // the landing at the door
@@ -562,10 +615,11 @@ void stair(const Ctx& t0) {
         for (int side = 0; side < 2; side++) { const double a = side ? la1 : la0; face(t, t.P(a, tn * hw, YL + 0.03), t.P(a, bf, foot + rise2 + 0.03), t.P(a, bf, foot), t.P(a, tn * hw, YL - 0.30), st, t.e * (side ? 1.0 : -1.0)); }
         for (int k = 0; k < 4; k++) bar(t, t.P(k & 1 ? run + 0.90 : run + 0.05, k & 2 ? hw - 0.05 : -hw + 0.05, foot), t.P(k & 1 ? run + 0.90 : run + 0.05, k & 2 ? hw - 0.05 : -hw + 0.05, YL - 0.06), 0.045, st);
     }
-    for (int side = 0; side < 2; side++) bar(t, t.P(-0.06, side ? hw - 0.05 : -hw + 0.05, foot), t.P(-0.06, side ? hw - 0.05 : -hw + 0.05, Y1 - 0.06), 0.05, st);      // posts under the landing's outer end
-    if (w.stair == 2) for (int side = 0; side < 2; side++) {                                   // boarded in under the landing and the flight: upright boards, on both sides
+    if (Y1 - foot > 0.5) for (int side = 0; side < 2; side++) bar(t, t.P(-0.06, side ? hw - 0.05 : -hw + 0.05, foot), t.P(-0.06, side ? hw - 0.05 : -hw + 0.05, Y1 - 0.06), 0.05, st);      // posts under the landing's outer end
+    if (stone && Y1 - foot > 0.3) bx(t, -w.stLand, 0, -hw, hw, foot, Y1 - 0.06, st, false, NO_TOP | NO_BOT);      // (concrete steps: the landing a block)
+    if (w.stair == 2 || stone) for (int side = 0; side < 2; side++) {                                   // boarded in under the landing and the flight: upright boards, on both sides
         const double b = side ? hw - 0.01 : -hw + 0.01; const int nb = (int)((run + w.stLand) / 0.28) + 1;
-        auto top = [&](double a) { return a <= 0 ? Y1 - 0.06 : Y1 - 0.30 - a * (Y1 - YL) / run; };
+        auto top = [&](double a) { return a <= 0 ? Y1 - 0.06 : Y1 - 0.30 - a * (Y1 - YL) / m_max(run, 0.01); };
         for (int k = 0; k < nb; k++) {
             const double a0 = -w.stLand + (run + w.stLand) * k / nb, a1 = -w.stLand + (run + w.stLand) * (k + 1) / nb;
             if (top(a1) < foot + 0.05) break;
@@ -660,6 +714,26 @@ void machine_frame(const Ctx& t, double a0, double a1, int levers) {
         bar(t, mix(p, q, 0.84), q + UP * 0.03, 0.019, Col{150, 150, 146, 255}, true);           // the bright handle
     }
 }
+// A control panel (the towers of 1943): a black steel cabinet against the wall, the track diagram in white on its face with
+// its indication lights, miniature levers in a row on a shelf under the diagram.
+void machine_panel(const Ctx& t, double a0, double a1) {
+    const double dp = 0.50, hi = t.Y1 + 1.30, L = a1 - a0 - 0.2, y0 = t.Y1 + 0.66, H = 0.54;
+    bx(t, a0, a1, 0, dp, t.Y1, hi, MACHINE, true);
+    const V3 F = t.s, d0 = t.P(a0 + 0.1, dp + 0.012, y0), U = t.e * L, V = UP * H;
+    auto line = [&](double u0, double v0, double u1, double v1) { const V3 p = d0 + U * u0 + V * v0, q = d0 + U * u1 + V * v1; const V3 x = normalize(cross(q - p, F)) * 0.009; face(t, p - x, q - x, q + x, p + x, PAPER, F, true); };
+    line(0.03, 0.56, 0.97, 0.56); line(0.03, 0.40, 0.97, 0.40); line(0.30, 0.40, 0.40, 0.56); line(0.56, 0.56, 0.66, 0.40);
+    line(0.20, 0.22, 0.80, 0.22); line(0.20, 0.22, 0.12, 0.40); line(0.80, 0.22, 0.88, 0.40); line(0.50, 0.74, 0.92, 0.74); line(0.50, 0.74, 0.44, 0.56);
+    static const Col LAMPS[3] = {{226, 46, 34, 255}, {240, 186, 70, 255}, {70, 200, 110, 255}};
+    for (int k = 0; k < 14; k++) {                                                             // lights along the diagram's tracks
+        if (hash2(k * 5 + 2, 9) < 0.3) continue;
+        const V3 c = d0 + U * (0.06 + 0.88 * hash2(k, 31)) + V * (k % 3 == 0 ? 0.56 : k % 3 == 1 ? 0.40 : 0.22) + F * 0.004;
+        Col lc = LAMPS[k % 3]; if (t.lit) lc.a = LAMP_ALWAYS;
+        face(t, c - t.e * 0.013 - UP * 0.013, c + t.e * 0.013 - UP * 0.013, c + t.e * 0.013 + UP * 0.013, c - t.e * 0.013 + UP * 0.013, lc, F);
+    }
+    bx(t, a0 + 0.05, a1 - 0.05, dp, dp + 0.15, t.Y1 + 0.52, t.Y1 + 0.56, scale(MACHINE, 1.5), true, 0);      // the shelf, and the levers on it
+    const int n = (int)((a1 - a0 - 0.3) / 0.11);
+    for (int k = 0; k < n; k++) { const double a = a0 + 0.15 + (a1 - a0 - 0.3) * k / m_max(1.0, n - 1.0); bar(t, t.P(a, dp + 0.08, t.Y1 + 0.56), t.P(a, dp + 0.10, t.Y1 + 0.63), 0.008, k % 3 ? Col{24, 24, 26, 255} : Col{176, 36, 28, 255}, true); }
+}
 void stool(const Ctx& t, double a, double b) {
     tube(t, a, b, 0.16, 0.16, t.Y1 + 0.60, t.Y1 + 0.64, WOOD, true, true);
     for (int k = 0; k < 4; k++) { const double da = k & 1 ? 0.13 : -0.13, db = k & 2 ? 0.13 : -0.13; bar(t, t.P(a + da * 1.25, b + db * 1.25, t.Y1), t.P(a + da * 0.8, b + db * 0.8, t.Y1 + 0.60), 0.016, scale(WOOD, 0.8), true); }
@@ -695,6 +769,7 @@ void room(const Ctx& t) {
     if (w.machSide >= 0 && w.levers > 0) {                                                     // the machine, and the towerman's stool before it
         const Ctx r = inside(t, w.machSide);
         if (w.machine == SWT_MACHINE_FRAME) machine_frame(r, w.machU0, w.machU1, w.levers);
+        else if (w.machine == SWT_MACHINE_PANEL) { machine_panel(r, w.machU0, w.machU1); stool(r, (w.machU0 + w.machU1) / 2, 1.20); }
         else { machine_desk(r, w.machU0, w.machU1, w.levers); stool(r, (w.machU0 + w.machU1) / 2, 1.12); }
     }
     if (w.deskSide >= 0) {                                                                     // a desk: the train sheet, a telephone, a gooseneck lamp; a chair at it
@@ -756,7 +831,7 @@ void name_board(const Ctx& t) {
 // ---- the plain form, for far off: the masses, the roof, the operating storey's windows as panes that light at dusk ----
 void far_form(const Ctx& t, const RouteData* rd, V3 anchor) {
     const SwitchTower& w = *t.w;
-    if (w.stand == SWT_ON_GROUND) bx(t, t.XW - 0.08, t.XE + 0.08, t.ZN - 0.08, t.ZS + 0.08, -(double)w.floor - 0.6, 0, CONC, false, NO_TOP | NO_BOT);
+    if (w.stand == SWT_ON_GROUND) bx(t, t.LW - 0.08, t.LE + 0.08, t.LN - 0.08, t.LS + 0.08, t.hang ? -(double)w.rise - 1.2 : t.gnd - 1.5, 0, CONC, false, NO_TOP | NO_BOT);
     else {
         bx(t, w.dk[0], w.dk[1], w.dk[2], w.dk[3], w.stand == SWT_ON_PLATFORM ? -(double)w.floor - 0.5 : -0.5, 0, PLANK, false, 0);
         if (w.dk2[1] - w.dk2[0] > 0.1 && w.dk2[3] - w.dk2[2] > 0.1) bx(t, w.dk2[0], w.dk2[1], w.dk2[2], w.dk2[3], -0.4, 0, PLANK, false, 0);
@@ -766,7 +841,10 @@ void far_form(const Ctx& t, const RouteData* rd, V3 anchor) {
             for (int k = 0; k < 4; k++) { const double a = k & 1 ? w.dk[1] - 0.2 : w.dk[0] + 0.2, b = k & 2 ? w.dk[3] - 0.2 : w.dk[2] + 0.2; bx(t, a - 0.12, a + 0.12, b - 0.12, b + 0.12, lo, -0.5, STEEL, false, NO_TOP | NO_BOT); }
         }
     }
-    bx(t, t.XW, t.XE, t.ZN, t.ZS, 0, t.YE, t.body, false, NO_TOP | NO_BOT);
+    if (t.over) { bx(t, t.LW, t.LE, t.LN, t.LS, 0, t.Y1, t.body, false, NO_TOP | NO_BOT); bx(t, t.XW, t.XE, t.ZN, t.ZS, t.Y1, t.YE, t.body2, false, NO_TOP); }
+    else if (t.Y1 > 0.5) { bx(t, t.XW, t.XE, t.ZN, t.ZS, 0, t.Y1, t.body, false, NO_TOP | NO_BOT); bx(t, t.XW, t.XE, t.ZN, t.ZS, t.Y1, t.YE, t.body2, false, NO_TOP | NO_BOT); }
+    else bx(t, t.XW, t.XE, t.ZN, t.ZS, 0, t.YE, t.body2, false, NO_TOP | NO_BOT);
+    if (w.shedSide >= 0 && w.shedFlat) { Ctx r = t; const WallF f = wallf_low(t, w.shedSide); r.o = f.o; r.e = f.h; r.s = f.n; bx(r, w.shedU0, w.shedU1, 0, w.shedDepth, 0, w.shedH, t.body, false, NO_BOT | NO_N); }
     Col pane = PANE; if (t.lit) pane.a = LIT;
     auto panes = [&](const WallF& f, const SwtHole* hs, int nh, double off, double len) {
         for (int i = 0; i < nh; i++) {
@@ -781,8 +859,8 @@ void far_form(const Ctx& t, const RouteData* rd, V3 anchor) {
         panes(f, w.up[k], w.nup[k], 0, w.bayU0);
         WallF f2 = f; f2.o = f.o + f.h * w.bayU1; panes(f2, w.up[k], w.nup[k], w.bayU1, f.len - w.bayU1);
         V3 p[4]; bay_pts(t, p); const V3 lo = UP * t.Y1, hi = UP * t.YE;
-        face(t, p[0] + lo, p[1] + lo, p[1] + hi, p[0] + hi, t.body, f.n - f.h); face(t, p[1] + lo, p[2] + lo, p[2] + hi, p[1] + hi, t.body, f.n); face(t, p[2] + lo, p[3] + lo, p[3] + hi, p[2] + hi, t.body, f.n + f.h);
-        face(t, p[0] + lo, p[1] + lo, p[2] + lo, p[3] + lo, t.body, UP * -1.0);
+        face(t, p[0] + lo, p[1] + lo, p[1] + hi, p[0] + hi, t.body2, f.n - f.h); face(t, p[1] + lo, p[2] + lo, p[2] + hi, p[1] + hi, t.body2, f.n); face(t, p[2] + lo, p[3] + lo, p[3] + hi, p[2] + hi, t.body2, f.n + f.h);
+        face(t, p[0] + lo, p[1] + lo, p[2] + lo, p[3] + lo, t.body2, UP * -1.0);
         WallF fb = f; fb.o = p[1]; panes(fb, &w.bayFront, 1, 0, w.bayU1 - w.bayU0 - 2 * w.bayCant);
     }
     // the roof, without its seams
@@ -792,20 +870,20 @@ void far_form(const Ctx& t, const RouteData* rd, V3 anchor) {
     if (w.roof == SWT_ROOF_FLAT || w.roof == SWT_ROOF_SHED) {
         const V3 c[4] = {t.P(ea0, eb0, roof_y(t, ea0, eb0)), t.P(ea1, eb0, roof_y(t, ea1, eb0)), t.P(ea1, eb1, roof_y(t, ea1, eb1)), t.P(ea0, eb1, roof_y(t, ea0, eb1))};
         face(t, c[0], c[1], c[2], c[3], rf, UP);
-        for (int k = 0; k < 4; k++) { const V3 a = c[k], b = c[(k + 1) % 4]; face(t, V3{a.x, t.o.y + t.YE, a.z}, V3{b.x, t.o.y + t.YE, b.z}, b, a, t.body, cross(b - a, UP)); }
+        for (int k = 0; k < 4; k++) { const V3 a = c[k], b = c[(k + 1) % 4]; face(t, V3{a.x, t.o.y + t.YE, a.z}, V3{b.x, t.o.y + t.YE, b.z}, b, a, t.body2, cross(b - a, UP)); }
     } else {
         const bool re = w.roof == SWT_ROOF_GABLE ? w.ridgeE != 0 : (ea1 - ea0 > eb1 - eb0);
         auto R = [&](double p, double q, double y) { return re ? t.P(q, p, y) : t.P(p, q, y); };
         const double p0 = re ? eb0 : ea0, p1 = re ? eb1 : ea1, q0 = re ? ea0 : eb0, q1 = re ? ea1 : eb1, hw = (p1 - p0) / 2, pm = (p0 + p1) / 2, yr = yg + hw * w.pitch, in = w.roof == SWT_ROOF_GABLE ? 0 : hw;
         const V3 E0 = R(p0, q0, yg), E1 = R(p1, q0, yg), E2 = R(p1, q1, yg), E3 = R(p0, q1, yg), A = R(pm, q0 + in, yr), B = R(pm, q1 - in, yr);
-        tri(t, E0, E1, A, w.roof == SWT_ROOF_GABLE ? t.body : rf, w.roof == SWT_ROOF_GABLE ? R(0, q0, 0) - R(0, q1, 0) : UP); tri(t, E2, E3, B, w.roof == SWT_ROOF_GABLE ? t.body : rf, w.roof == SWT_ROOF_GABLE ? R(0, q1, 0) - R(0, q0, 0) : UP);
+        tri(t, E0, E1, A, w.roof == SWT_ROOF_GABLE ? t.body2 : rf, w.roof == SWT_ROOF_GABLE ? R(0, q0, 0) - R(0, q1, 0) : UP); tri(t, E2, E3, B, w.roof == SWT_ROOF_GABLE ? t.body2 : rf, w.roof == SWT_ROOF_GABLE ? R(0, q1, 0) - R(0, q0, 0) : UP);
         face(t, E1, E2, B, A, rf, UP); face(t, E3, E0, A, B, rf, UP);
     }
     if (w.stair) {                                                                             // the stair as a ramp, the landing as a block
         Ctx r = t; r.o = t.P(w.stA, w.stB, 0); r.e = t.H(w.stFa, w.stFb); r.s = t.H(-w.stFb, w.stFa);
-        const double foot = w.stand == SWT_ON_GROUND ? -(double)w.floor : 0, run = (t.Y1 - foot) * 1.1;
-        face(r, r.P(0, -0.45, t.Y1), r.P(0, 0.45, t.Y1), r.P(run, 0.45, foot), r.P(run, -0.45, foot), TREAD, UP);
-        bx(r, -w.stLand, 0, -0.45, 0.45, t.Y1 - 0.3, t.Y1, t.body, false, 0);
+        const double top = w.stTop, foot = w.stand == SWT_ON_GROUND ? m_min(t.gnd, top - 0.18) : 0, run = (top - foot) * 1.1;
+        face(r, r.P(0, -0.45, top), r.P(0, 0.45, top), r.P(run, 0.45, foot), r.P(run, -0.45, foot), TREAD, UP);
+        bx(r, -w.stLand, 0, -0.45, 0.45, top - 0.3, top, t.body, false, 0);
     }
 }
 }       // namespace
@@ -814,16 +892,22 @@ void switch_tower_emit(MeshBuilder& own, MeshBuilder& near, MeshBuilder& far, co
     Ctx t;
     t.w = &w; t.snow = snow; t.lit = w.lit != 0;
     t.e = normalize(V3{w.ex, 0, w.ez}); t.s = V3{-t.e.z, 0, t.e.x};
-    double base = w.rail;
-    if (w.stand == SWT_ON_GROUND && rd) {                                                      // on the ground: on the highest of the ground under its corners
-        base = world_ground(*rd, w.x, w.z);
-        for (int k = 0; k < 4; k++) { const V3 c = t.e * ((k & 1 ? 0.5 : -0.5) * w.we) + t.s * ((k & 2 ? 0.5 : -0.5) * w.ws); base = m_max(base, world_ground(*rd, w.x + c.x, w.z + c.z)); }
-    }
-    t.o = V3{w.x, base + w.floor, w.z} - anchor;
     t.XW = -w.we / 2; t.XE = w.we / 2; t.ZN = -w.ws / 2; t.ZS = w.ws / 2;
+    t.LW = t.XW + w.lowIn[SWT_W]; t.LE = t.XE - w.lowIn[SWT_E]; t.LN = t.ZN + w.lowIn[SWT_N]; t.LS = t.ZS - w.lowIn[SWT_S];
+    t.over = w.lowIn[0] > 0.01 || w.lowIn[1] > 0.01 || w.lowIn[2] > 0.01 || w.lowIn[3] > 0.01;
+    double base = w.rail + (w.floor == SWT_ON_THE_GROUND ? 0.0 : (double)w.floor); t.gnd = -m_max(0.3, (double)w.rise); t.hang = false;
+    if (w.stand == SWT_ON_GROUND && rd) {                                                      // on the ground: its floor as given against the rails, but never sunk into the highest ground under its corners
+        double hi = world_ground(*rd, w.x, w.z), lo = hi;
+        for (int k = 0; k < 4; k++) { const V3 c = t.e * (k & 1 ? t.LE : t.LW) + t.s * (k & 2 ? t.LS : t.LN); const double g = world_ground(*rd, w.x + c.x, w.z + c.z); hi = m_max(hi, g); lo = m_min(lo, g); }
+        base = w.floor == SWT_ON_THE_GROUND ? hi + 0.3 : m_max(base, hi + 0.15);
+        t.gnd = lo - base;
+        if (w.stair) { const V3 c = t.e * (w.stA + w.stFa * 1.6) + t.s * (w.stB + w.stFb * 1.6); t.gnd = world_ground(*rd, w.x + c.x, w.z + c.z) - base; }
+        if (hi - base < -(w.rise + 2.0)) { t.hang = true; t.gnd = -(double)w.rise; }
+    }
+    t.o = V3{w.x, base, w.z} - anchor;
     t.Y1 = w.y1; t.YB = w.yb; t.YH = w.yh; t.YE = w.ye; t.YC = w.ye - 0.08;
     t.frame = w.clad == SWT_CLAD_WOOD || w.clad == SWT_CLAD_METAL; t.band = w.y1 > 0.5;
-    t.body = w.body; t.trim = w.trim; t.sash = w.sash; t.roof = w.roofc;
+    t.body = w.body; t.body2 = w.body2; t.trim = w.trim; t.sash = w.sash; t.roof = w.roofc;
     t.soffit = scale(w.trim, 0.95); t.seam = Col{(u8)m_min(255.0, w.roofc.r + 20.0), (u8)m_min(255.0, w.roofc.g + 20.0), (u8)m_min(255.0, w.roofc.b + 20.0), 255};
     t.m = &far; t.g = nullptr; far_form(t, rd, anchor);
     t.m = &near; t.g = &own;

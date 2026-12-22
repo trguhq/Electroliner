@@ -64,13 +64,11 @@
       "stood_june_1950": "yes",
       "built": 1897, "gone": 1955,
       "lat": 41.876790, "lon": -87.633781,
-      "place_note": "'Set south of the junction, cantilevered off the elevated structure over the corner of Wells and Van Buren' (chicago-l.org): on the south side of the Van Buren Street structure at the south-west corner of the Loop, its stair toward the east. The latitude and longitude are those of the stand-in tower drawn with the junction as it was laid again (TOWER8, src/gen/junctions.cpp: tools/tower8.py puts it 4 m west of the Outer track's line, south of the Van Buren Street tracks), whose place this record is to take.",
-      "placed": false,
-      "placed_note": "its junction was laid again on another branch, with a stand-in tower; this record takes the stand-in's place in the final pass",
+      "place_note": "'Set south of the junction, cantilevered off the elevated structure over the corner of Wells and Van Buren' (chicago-l.org): on the south side of the Van Buren Street structure at the south-west corner of the Loop, its stair toward the east. The latitude and longitude are those tools/tower8.py gives with the junction as it was laid again (TOWER8, src/gen/junctions.cpp: 4 m west of the Outer track's line, south of the Van Buren Street tracks), where a plain stand-in was drawn until this record took its place.",
       "side": "south",
       "standing_on": "cantilever",
       "floor_above_rail_m": 0.0,
-      "plan_m": [2.6, 2.6],
+      "plan_m": [3.3, 2.6],
       "storeys": 2,
       "upper_floor_m": 3.1,
       "eaves_m": 5.6,
@@ -79,7 +77,8 @@
       "colour": "dark green", "trim": "white",
       "upper_windows": {"N": 3, "E": 1, "S": 1, "W": 2, "sill_m": 0.85, "head_m": 2.1, "kind": "double-hung"},
       "lower_windows": {"N": 0, "E": 0, "S": 0, "W": 0},
-      "bay": {"side": "N", "width_m": 2.2, "depth_m": 0.7, "canted": false},
+      "bay": {"side": "N", "width_m": 2.6, "depth_m": 0.7, "canted": false},
+      "lower_door": {"side": "W"},
       "stair": {"from": "E side", "runs": "east", "outside": true},
       "door": {"storey": 2, "side": "E"},
       "chimney": {"kind": "stovepipe", "at": "SW corner"},
@@ -95,15 +94,15 @@
       ],
       "confidence": 3,
       "assumed": [
-        "the south and west sides (no view)",
+        "the south and west sides (no view); the door at track level put on the west side (the text has one; the east side, seen, has none)",
         "the colours: dark in 1937; in the 1940s view the lower storey's posts and the stair's rails are light",
         "the machine: hand levers (semaphores stood at the junction in the 1940s view), 16 of them"
       ],
       "estimated": [
-        "2.6 m square with a bay 0.7 m deep toward the tracks; upper floor 3.1 m and eaves 5.6 m above the walk (the stair, 0.9 m wide, gives the scale in the 1940s view)",
+        "2.6 m square below; the upper storey stands out 0.7 m toward the tracks over heavy brackets along its whole length (plan_m is the upper storey, the overhang given as a bay the full width of the side); upper floor 3.1 m and eaves 5.6 m above the walk (the stair, 0.9 m wide, gives the scale in the 1940s view)",
         "a steep straight stair up the middle of the east side to a door at the upper floor"
       ],
-      "note": "Record only for now."
+      "note": "It takes the place of the plain stand-in drawn with the junction (build_tower8 in src/world.cpp, taken out)."
     },
     {
       "name": "Harrison Junction tower",

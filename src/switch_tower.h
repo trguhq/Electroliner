@@ -20,7 +20,8 @@ enum { SWT_S, SWT_E, SWT_N, SWT_W };
 enum { SWT_ON_STRUCTURE, SWT_ON_CANTILEVER, SWT_ON_GROUND, SWT_ON_CANOPY, SWT_ON_POSTS, SWT_ON_PLATFORM };
 enum { SWT_ROOF_HIP, SWT_ROOF_GABLE, SWT_ROOF_FLAT, SWT_ROOF_SHED };
 enum { SWT_CLAD_WOOD, SWT_CLAD_METAL, SWT_CLAD_BRICK, SWT_CLAD_CONCRETE, SWT_CLAD_STUCCO };
-enum { SWT_MACHINE_DESK, SWT_MACHINE_FRAME };      // a desk-high case with small levers in a row (electro-pneumatic, electric); a frame of tall levers (mechanical)
+enum { SWT_MACHINE_DESK, SWT_MACHINE_FRAME, SWT_MACHINE_PANEL };      // a desk-high case with small levers in a row (electro-pneumatic, electric); a frame of tall levers (mechanical); a cabinet with the track diagram on its face and miniature levers on the diagram (the panels of 1943)
+const float SWT_ON_THE_GROUND = -1000.0f;      // a tower on the ground whose record gives no floor level: 0.3 m over the highest ground under it
 
 struct SwitchTower {
     const char* name;
@@ -28,25 +29,29 @@ struct SwitchTower {
     float ex, ez;                        // its own east (a unit way); its south is (-ez, ex)
     short sec[2];                        // the section that draws it on each line (scene.h, RAIL_NOSEC: none)
     unsigned char stand;                 // what it stands on (SWT_ON_*)
-    float floor;                         // the lower floor against the top of rail (on the ground: against the ground under it)
-    float we, ws;                        // its plan, along its own east and its own south
+    float floor;                         // the lower floor against the top of rail (on the ground: no lower than 0.15 m over the highest ground under it; SWT_ON_THE_GROUND: none given)
+    float rise;                          // on the ground: how far its record has the ground under the lower floor (the concrete base's height); where the model's ground lies far lower (a tower between tracks the model carries on steel) the base and the steps go down no further than this
+    float we, ws;                        // its plan (the operating storey's), along its own east and its own south
+    float lowIn[4];                      // how far the storeys below stand in from it on each side (a room that overhangs its shaft)
     float y1, yb, yh, ye;                // above the lower floor: the upper floor (0: one storey), the upper windows' sill and head, the eaves
     unsigned char roof, ridgeE, seams;   // SWT_ROOF_*; the ridge along its own east (else along its south); standing seams drawn
     unsigned char fall;                  // a shed roof falls toward this side
     float pitch, overhang;               // rise for each metre of run; the eaves' overhang
     unsigned char clad;                  // SWT_CLAD_*
-    Col body, trim, sash, roofc;
-    SwtHole up[4][4]; unsigned char nup[4];        // the upper storey's openings, side by side: windows, and the door at a stair's head
+    Col body, body2, trim, sash, roofc;  // the walls below; the operating storey's walls; the woodwork; the sashes; the roof
+    SwtHole up[4][6]; unsigned char nup[4];        // the operating storey's openings, side by side: windows, and the door at a stair's head
     SwtHole low[4][3]; unsigned char nlow[4];      // the lower storey's: windows (dark panes) and doors
     signed char baySide;                 // a bay on the upper storey of this side (-1: none), from bayU0 to bayU1 along its wall,
     float bayU0, bayU1, bayDepth, bayCant;         // this deep, its ends canted over this length (0: square)
     SwtHole bayFront, bayEnd;            // the openings in its front and in each end (nx 0: none)
-    unsigned char stair;                 // an outside stair to the upper floor: 0 none, 1 open under, 2 boarded in under
+    unsigned char stair;                 // an outside stair: 0 none, 1 open under, 2 boarded in under
+    float stTop;                         // the level its head stands at, above the lower floor: the upper floor's, or 0 (steps up to a lower floor raised over the ground)
     float stA, stB, stFa, stFb, stLand;  // the head of its flight (in the tower's frame), the way it comes down, the landing's length behind the head
     signed char stTurn;                  // 0 one flight; +1 or -1: a lower landing and the last steps turned to one side of the way down or the other
     signed char stWall;                  // 0 the door's wall stands behind the landing; +1 or -1: beside it, on that side of the way down (the flight runs along the wall)
     unsigned char chimney; float chA, chB;         // 0 none, 1 an iron stovepipe through the roof, 2 a brick stack; where (the stove stands under it)
-    signed char awnSide[2]; float awnU0[2], awnU1[2], awnOut[2];      // canvas awnings over windows (-1: none): side, from, to, how far out the wall they start (a bay's depth)
+    signed char awnSide[4]; float awnU0[4], awnU1[4], awnOut[4];      // awnings over windows (-1: none): side, from, to, how far out the wall they start (a bay's depth)
+    Col awnc; unsigned char awnPlain;    // their colour; plain (sheet metal, a pent roof) and not striped canvas
     const char* sign; signed char signSide; float signU, signY;       // a name board (null: none): its middle along the wall, its height
     float dk[4], dk2[4];                 // the deck round it at the lower floor's level: a from, to; b from, to; and a second under a stair that runs out beyond it (no width: none)
     unsigned char dkRail;                // a railing along the sides of the deck whose bit is set
@@ -58,6 +63,8 @@ struct SwitchTower {
     unsigned char nlamps; float lampA[2], lampB[2];                   // lamps hung from the ceiling
     unsigned char nout; float outA[2], outB[2], outY[2], armA[2], armB[2];        // lamps outside on goosenecks: where the bulb hangs, where the arm leaves the wall
     signed char shedSide; float shedU0, shedU1, shedDepth, shedH;     // a lean-to against the lower storey (-1: none)
+    unsigned char shedFlat, shedWin[3];  // not a lean-to but a room of one storey with a flat corniced roof; its windows (dark panes): in its left end, its front, its right end
+    unsigned char baseWin[4];            // windows in the concrete base of a tower on the ground (a basement half out of it), side by side
 };
 extern const SwitchTower SWITCH_TOWERS[]; extern const int NSWITCH_TOWERS;
 

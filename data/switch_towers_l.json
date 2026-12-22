@@ -563,6 +563,24 @@
     "line": "main",
     "s": 20285,
     "right_m": -24.1
+   },
+   "annex": {
+    "side": "N",
+    "in_plan": true,
+    "length_m": 4.0,
+    "width_m": 3.8,
+    "height_m": 2.9,
+    "roof": "low roof of its own",
+    "windows": {
+     "N": 3
+    }
+   },
+   "fitted": [
+    "annex added from the record's own note (the one-storey room 4.0 m long at the north end, 2.9 m to its eaves, three windows on its north end): plan_m stays the two parts together, the model draws the two-storey tower 8.5 m long and the room against its north end"
+   ],
+   "shift_m": {
+    "own_east": -0.03,
+    "why": "its band stood 0.44 m beyond a train's side on the westernmost track: moved 0.03 m west for the 0.45 m asked"
    }
   },
   {
@@ -586,7 +604,7 @@
    "roof": {
     "kind": "flat",
     "pitch_deg": 0,
-    "overhang_m": 0.5,
+    "overhang_m": 0.2,
     "cover": "tar",
     "colour": "dark grey"
    },
@@ -643,7 +661,10 @@
     "line": "main",
     "s": 20792,
     "right_m": -7.15
-   }
+   },
+   "fitted": [
+    "roof.overhang_m 0.5 -> 0.2: the cornice of a cabin 2.4 m wide between tracks 6.9 m apart, its roof under the cars' roof line, cannot stand 0.5 m out and clear a train by 0.45 m (ESTIMATED 0.5 m in the record; \"a boxed cornice\")"
+   ]
   },
   {
    "name": "Granville Tower",
@@ -739,7 +760,7 @@
    "lon": -87.673555,
    "place_note": "At the north end of Howard station's southbound island platform, between tracks 1 and 2, north of the transfer bridge; a long low brick trainmen's building ran on north of it between the same two tracks (chicago-l.org, Howard station; the colour view of 1957-58 from the transfer bridge has the tower's roof at the left edge and the brick building's roof beyond it). Today's map has that platform's north end at 42.01965, -87.67372. lat/lon: midway between this model's tracks 1 and 2 at s 26,925. THE MODEL'S TWO SOUTHBOUND TRACKS ARE ONLY 5.0 m APART THERE (6.4 m at s 26,900): the tower must be fitted to the model's own platform end. ESTIMATED, +/- 10 m.",
    "side": "between",
-   "standing_on": "ground",
+   "standing_on": "platform",
    "floor_above_rail_m": 1.15,
    "plan_m": [
     3.0,
@@ -816,7 +837,21 @@
     "line": "main",
     "s": 26925,
     "right_m": -12.7
-   }
+   },
+   "s_m": 26887.0,
+   "offset_m": -14.6,
+   "deck_m": {
+    "N": 0.0,
+    "E": 0.0,
+    "S": 0.0,
+    "W": 0.0
+   },
+   "deck_rail": [],
+   "fitted": [
+    "placed by s_m 26890.5 and offset_m -14.5 (midway between the model's two southbound tracks where they are 7.1 m apart), 34.5 m south of the record's place at s 26,925, where they are 4.4 m apart: the northernmost place on the model's platform where a tower 3.0 m wide stands 0.45 m beyond a train's side on both tracks; the platform as drawn runs on 17 m beyond it",
+    "standing_on ground -> platform (floor_above_rail_m is the platform's level), with no deck of its own: it stands on the model's island platform",
+    "placed by s_m 26887 and offset_m -14.6 (midway between the model's two southbound tracks where they are 7.2 m apart), 38 m south of the record's place at s 26,925, where they are 4.4 m apart: the northernmost place on the model's platform where a tower 3.0 m wide stands 0.45 m beyond a train's side on both tracks; the platform as drawn runs on 20 m beyond it"
+   ]
   },
   {
    "name": "Linden Tower",
@@ -1101,7 +1136,16 @@
     "line": "main",
     "s": 2190,
     "right_m": 6.4
-   }
+   },
+   "shift_m": {
+    "own_east": -11.9,
+    "own_north": 1.57,
+    "why": "moved 11.9 m west, over the east end of the inbound platform as the model draws it (the record's place is 10 m beyond that end; its tolerance along the track is 25 m), and 1.57 m north, so that the frame's legs stand on the platform 0.45 m beyond a train's side on the model's Kenwood track, which runs on past the platform's end here and does not end under the tower as in life"
+   },
+   "fitted": [
+    "moved 11.9 m west and 1.15 m north, onto the model's platform end and clear of the Kenwood track (shift_m)",
+    "moved 11.9 m west and 1.57 m north, onto the model's platform end and clear of the Kenwood track (shift_m)"
+   ]
   },
   {
    "name": "43rd Tower",
@@ -1292,7 +1336,16 @@
     "line": "Lake Street side track",
     "s": null,
     "right_m": null
-   }
+   },
+   "shift_m": {
+    "own_north": -0.53,
+    "why": "its north wall stood 1.65 m from the centre line of the model's south track in Lake Street: moved 0.53 m south, for its band to stand 0.45 m beyond a train's side (its middle 4.2 m from that track; the record asks 3.9 m)"
+   },
+   "fitted": [
+    "moved 0.30 m south, clear of the south track (shift_m)",
+    "moved 0.52 m south, clear of the south track (shift_m)",
+    "moved 0.53 m south, clear of the south track (shift_m)"
+   ]
   },
   {
    "name": "Market Tower (Metropolitan)",
@@ -1462,7 +1515,12 @@
     "line": "Metropolitan side track",
     "s": null,
     "right_m": null
-   }
+   },
+   "placed": false,
+   "placed_note": "the model's four tracks at the bridge's west end stand 4.2 to 4.3 m apart, with no room between the two pairs; a bridge tower, offered as optional",
+   "fitted": [
+    "not placed: no room between the model's tracks (see placed_note)"
+   ]
   }
  ]
 }

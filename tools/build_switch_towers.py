@@ -38,7 +38,9 @@ COLOURS = {
     'oxide red': (118, 62, 46), 'tuscan': (118, 62, 46), 'tuscan red': (118, 62, 46), 'maroon': (96, 40, 36), 'red': (150, 52, 40), 'brick red': (128, 70, 54),
     'red brick': (128, 70, 54), 'brown brick': (112, 84, 66), 'yellow brick': (196, 178, 132), 'cream brick': (196, 178, 132), 'concrete': (160, 156, 146),
     'stucco': (188, 180, 160), 'aluminium': (170, 174, 176), 'aluminum': (170, 174, 176), 'silver': (170, 174, 176), 'orange': (190, 110, 50), 'blue': (60, 84, 120),
-    'slate': (84, 88, 96), 'tar': (52, 52, 54), 'dark': (50, 54, 50),
+    'slate': (84, 88, 96), 'tar': (52, 52, 54), 'dark': (50, 54, 50), 'light': (206, 202, 186), 'near black': (34, 36, 33), 'dark olive green': (58, 64, 54),
+    'dark olive': (58, 64, 54), 'dark brown-grey': (72, 66, 62), 'dark red-brown': (92, 52, 42), 'dark green-grey': (66, 74, 70), 'mid grey': (124, 126, 124),
+    'brown-grey': (104, 96, 90), 'green-grey': (96, 108, 100), 'blue-grey': (88, 104, 114), 'bare concrete': (176, 170, 156),
 }
 GLYPHS = set("ACDEGHIKLMNOPRSTUWBFJQVXYZ.,'-/():&0123456789 ")      # what src/lettering.h can draw
 
@@ -130,6 +132,13 @@ def sections(W, x, z):
     return sm, se, float(kk * W.step), float(dm)
 
 
+def route_point(W, s, off):
+    """a place given along the route: s metres from its south end, off metres to the right of a northbound train"""
+    u = min(max(s / W.step, 0.0), len(W.line) - 1.001); k = int(u); t = u - k
+    p = W.line[k] * (1 - t) + W.line[k + 1] * t; d = W.line[k + 1] - W.line[k]; d = d / np.linalg.norm(d)
+    return float(p[0] - d[1] * off), float(p[1] + d[0] * off)
+
+
 # ---------------------------------------------------------------- reading the records
 def strip_comments(text):
     out = []; i = 0; instr = False
@@ -172,58 +181,58 @@ class Rec:
         if lo is not None and v < lo: self.set.append('%s %.2f raised to %.2f' % (key, v, lo)); v = lo
         if hi is not None and v > hi: self.set.append('%s %.2f cut to %.2f' % (key, v, hi)); v = hi
         return v
+def number(v, default=None):
+    try: return float(v)
+    except (TypeError, ValueError): return default
 def colour(rec, key, v, default):
+    """a colour from three numbers (0 to 1) or from words: the colour word that comes first in the phrase (the longest, of those that start together)"""
     if isinstance(v, (list, tuple)) and len(v) >= 3:
         try: return tuple(int(round(max(0.0, min(1.0, float(c))) * 255)) for c in v[:3])
         except (TypeError, ValueError): pass
     if isinstance(v, str):
         s = v.strip().lower()
         if s in COLOURS: return COLOURS[s]
-        hit = [k for k in COLOURS if k in s]
-        if hit: return COLOURS[max(hit, key=len)]
+        hit = [(s.find(k), -len(k), k) for k in COLOURS if re.search(r'(?<![a-z])%s(?![a-z])' % re.escape(k), s)]
+        hit = [(re.search(r'(?<![a-z])%s(?![a-z])' % re.escape(k), s).start(), n_, k) for _, n_, k in hit]
+        if hit: return COLOURS[min(hit)[2]]
     rec.set.append('%s: "%s" not known, taken as %s' % (key, v, default))
     return COLOURS[default]
-def side_of(v, default=None):
-    """a side from a word: 'E', 'east', 'the east side', 'NE corner' (its first letter)..."""
-    if isinstance(v, int) and 0 <= v < 4: return v
-    if not isinstance(v, str): return default
-    s = v.strip().lower()
-    for w, k in (('north', N_), ('south', S_), ('east', E_), ('west', W_)):
-        if re.search(r'\b%s' % w, s): return k
-    m = re.match(r'\s*([nsew])\b', s)
-    return SIDE[m.group(1).upper()] if m else default
-def dirs_in(text):
-    """the compass ways named in a phrase, in order: 'east then south' -> [E, S]"""
+WORDS = (('north', N_), ('south', S_), ('east', E_), ('west', W_))
+def sides_in(text):
+    """the compass words of a phrase, in order, as sides: 'north-west corner' -> [N, W]; 'SE corner' -> [S, E]; 'E side' -> [E]"""
+    s = (text or '').lower() if isinstance(text, str) else ''
     out = []
-    for m in re.finditer(r'\b(north|south|east|west|n|s|e|w)\b', (text or '').lower()):
-        out.append(SIDE[m.group(1)[0].upper()])
+    for m in re.finditer(r'(north|south|east|west)|(?<![a-z])([ns])\s*-?\s*([ew])(?![a-z])|(?<![a-z])([nsew])(?![a-z\'])', s):
+        if m.group(1): out.append(SIDE[m.group(1)[0].upper()])
+        elif m.group(2): out += [SIDE[m.group(2).upper()], SIDE[m.group(3).upper()]]
+        else: out.append(SIDE[m.group(4).upper()])
     return out
-def corner_of(text):
-    """the walls a place on the outline belongs to: 'SE corner' -> [S, E]; 'north side' -> [N]"""
-    s = (text or '').strip().lower()
-    m = re.search(r'\b([ns])\s*-?\s*([ew])\b', s) or re.search(r'\b(north|south)\s*-?\s*(east|west)', s)
-    if m: return [SIDE[m.group(1)[0].upper()], SIDE[m.group(2)[0].upper()]]
-    k = side_of(s)
-    return [k] if k is not None else []
+def side_of(v, default=None):
+    """a side from a word: 'E', 'east', 'the east side' (the first compass word)"""
+    if isinstance(v, int) and not isinstance(v, bool) and 0 <= v < 4: return v
+    s = sides_in(v)
+    return s[0] if s else default
 
 
 # ---------------------------------------------------------------- the tower's own frame
-# a wall's left end as seen from outside (a, b), the way along it, the way out of it, in the tower's frame (a east, b south)
-def wall_frame(k, we, ws):
-    XW, XE, ZN, ZS = -we / 2, we / 2, -ws / 2, ws / 2
-    if k == S_: return (XW, ZS), (1, 0), (0, 1), we
-    if k == E_: return (XE, ZS), (0, -1), (1, 0), ws
-    if k == N_: return (XE, ZN), (-1, 0), (0, -1), we
-    return (XW, ZN), (0, 1), (-1, 0), ws
+# a wall's left end as seen from outside (a, b), the way along it, the way out of it, its length: in the tower's frame (a east,
+# b south), for the rectangle (west, east, north, south)
+def wall_of(k, R):
+    XW, XE, ZN, ZS = R
+    if k == S_: return (XW, ZS), (1, 0), (0, 1), XE - XW
+    if k == E_: return (XE, ZS), (0, -1), (1, 0), ZS - ZN
+    if k == N_: return (XE, ZN), (-1, 0), (0, -1), XE - XW
+    return (XW, ZN), (0, 1), (-1, 0), ZS - ZN
+def wall_frame(k, we, ws): return wall_of(k, (-we / 2, we / 2, -ws / 2, ws / 2))
 OUT = {S_: (0, 1), E_: (1, 0), N_: (0, -1), W_: (-1, 0)}
 def opposite(k): return (k + 2) % 4
-def on_wall(k, we, ws, u, v=0.0):
-    o, h, n, L = wall_frame(k, we, ws)
+def on(k, R, u, v=0.0):
+    o, h, n, L = wall_of(k, R)
     return (o[0] + h[0] * u + n[0] * v, o[1] + h[1] * u + n[1] * v)
 def end_of(k, other):
     """along wall k, is the corner it shares with wall `other` at its left end (u = 0) or its right (u = len)? -> 0 or 1"""
-    o, h, n, L = wall_frame(k, 2.0, 2.0); on = OUT[other]
-    return 1 if h[0] * on[0] + h[1] * on[1] > 0 else 0
+    o, h, n, L = wall_of(k, (-1, 1, -1, 1)); q = OUT[other]
+    return 1 if h[0] * q[0] + h[1] * q[1] > 0 else 0
 def rect_overlap(r1, r2): return r1[0] < r2[1] and r2[0] < r1[1] and r1[2] < r2[3] and r2[2] < r1[3]
 def free_spans(lo, hi, taken, margin=0.0):
     spans = [(lo, hi)]
@@ -241,10 +250,10 @@ def windows_along(n, spans, sill, head, ny, wmax=0.98, wmin=0.45):
     spans = [s for s in spans if s[1] - s[0] >= wmin + 0.2]
     if n <= 0 or not spans: return holes
     total = sum(s[1] - s[0] for s in spans)
-    left = n
-    for i, (s0, s1) in enumerate(sorted(spans, key=lambda s: s[0] - s[1])):
+    left = n; order = sorted(spans, key=lambda s: s[0] - s[1])
+    for i, (s0, s1) in enumerate(order):
         L = s1 - s0
-        k = left if i == len(spans) - 1 else int(round(n * L / total))
+        k = left if i == len(order) - 1 else int(round(n * L / total))
         k = min(k, left, int((L - 0.1) / (wmin + 0.07)))
         if k <= 0: continue
         w = min(wmax, (L - 0.10) / k - 0.07)
@@ -261,33 +270,54 @@ def windows_along(n, spans, sill, head, ny, wmax=0.98, wmin=0.45):
 
 
 # ---------------------------------------------------------------- one record set out in full
-def resolve(r, W, quiet=False):
+def resolve(r, W):
     rec = Rec(r); T = {'name': str(r.get('name', 'a tower')), 'record': r}
     if str(r.get('stood_june_1950', 'yes')).strip().lower() in ('no', 'false'): return None, 'did not stand in June 1950: left out'
-    if r.get('placed') is False: return None, 'its record is kept but it is not placed yet (%s)' % (r.get('placed_note') or 'placed is false')
-    try: lat, lon = float(r['lat']), float(r['lon'])
-    except (KeyError, TypeError, ValueError): return None, 'no latitude and longitude: left out'
-    x, z = proj(W, lat, lon)
+    if r.get('placed') is False: return None, 'its record is kept but it is not placed (%s)' % (r.get('placed_note') or 'placed is false')
+    lat, lon = number(r.get('lat')), number(r.get('lon'))
+    s_m, off_m = number(r.get('s_m')), number(r.get('offset_m'))
+    mh = r.get('model_hint') if isinstance(r.get('model_hint'), dict) else {}
+    x = z = None
+    if lat is not None and lon is not None: x, z = proj(W, lat, lon)
+    if s_m is not None and off_m is not None and abs(off_m) < 60:            # given along the model's own line: that holds, the route being what it now is
+        x2, z2 = route_point(W, s_m, off_m)
+        if x is not None and math.hypot(x2 - x, z2 - z) > 1.0: rec.set.append('placed by s_m and offset_m, %.1f m from its latitude and longitude' % math.hypot(x2 - x, z2 - z))
+        x, z = x2, z2
+    elif str(mh.get('line', '')).lower() == 'main' and number(mh.get('s')) is not None and number(mh.get('right_m')) is not None:
+        x2, z2 = route_point(W, float(mh['s']), float(mh['right_m']))
+        if x is None or math.hypot(x2 - x, z2 - z) > 1.5:
+            rec.set.append('placed by its model_hint%s' % (', %.1f m from its latitude and longitude' % math.hypot(x2 - x, z2 - z) if x is not None else '')); x, z = x2, z2
+    if x is None: return None, 'no place given (latitude and longitude, or s_m and offset_m): left out'
     sh = r.get('shift_m')
     if isinstance(sh, dict):
-        try: x += float(sh.get('east', 0)); z -= float(sh.get('north', 0)); T['shift'] = (float(sh.get('east', 0)), float(sh.get('north', 0)), str(sh.get('why', '')))
+        try:
+            x += float(sh.get('east', 0)); z -= float(sh.get('north', 0))
+            if float(sh.get('east', 0)) or float(sh.get('north', 0)): T['shift'] = (float(sh.get('east', 0)), float(sh.get('north', 0)), str(sh.get('why', '')))
         except (TypeError, ValueError): rec.set.append('shift_m not read')
-    T['x'], T['z'] = x, z
     # the nearest track, the rail's level, the tower's own east
     idx, q, d, u = near_segments(W, x, z, 400.0)
-    if not len(idx): return None, 'no track within 400 m of %.5f, %.5f: left out' % (lat, lon)
+    if not len(idx): return None, 'no track within 400 m of it: left out'
     i = int(np.argmin(d)); si = int(idx[i]); tdir = W.segB[si] - W.segA[si]; tdir = tdir / np.linalg.norm(tdir)
-    T['track'] = W.tracks[int(W.segT[si])][0]; T['track_d'] = float(d[i])
-    T['rail'] = float(W.segY[si, 0] + (W.segY[si, 1] - W.segY[si, 0]) * u[i])
-    face = r.get('facing_deg')                           # (the bearing of the tower's own north, clockwise from north, where the track's way would not give it)
-    if face is not None:
-        try: b = math.radians(float(face)); e = np.array([math.cos(b), math.sin(b)])        # north (sin b, -cos b) in x east, z south: east is that turned a quarter
-        except (TypeError, ValueError): face = None; rec.set.append('facing_deg not read')
+    face = number(r.get('facing_deg'))                    # the bearing of the tower's own north, clockwise from north, where the track's way would not give it
     if face is None:
+        m = re.search(r'bearing\s+(?:about\s+)?(-?\d+(?:\.\d+)?)', str(r.get('long_axis', '')).lower())      # (or its long side's bearing: its own east or north, whichever lies nearer)
+        if m:
+            b = float(m.group(1)) % 180.0
+            face = b - 90.0 if 45.0 <= b < 135.0 else (b if b < 45.0 else b - 180.0)
+    if face is not None:
+        b = math.radians(face); e = np.array([math.cos(b), math.sin(b)])        # north is (sin b, -cos b) in x east, z south: east is that turned a quarter
+    else:
         cands = [tdir, -tdir, np.array([-tdir[1], tdir[0]]), np.array([tdir[1], -tdir[0]])]
         e = max(cands, key=lambda v: v[0])
     along_e = abs(e @ tdir) > 0.7                         # the track runs along the tower's own east (an east and west line)
     T['e'] = (float(e[0]), float(e[1]))
+    if isinstance(sh, dict) and (number(sh.get('own_east')) or number(sh.get('own_north'))):      # a move in the tower's own frame (square to the track, or along it)
+        oe, on_ = number(sh.get('own_east'), 0.0), number(sh.get('own_north'), 0.0); s0_ = np.array([-e[1], e[0]])
+        mv = e * oe - s0_ * on_; x += float(mv[0]); z += float(mv[1]); T['shift_own'] = (oe, on_, str(sh.get('why', '')))
+        idx, q, d, u = near_segments(W, x, z, 400.0); i = int(np.argmin(d)); si = int(idx[i])
+    T['x'], T['z'] = x, z
+    T['track'] = W.tracks[int(W.segT[si])][0]; T['track_d'] = float(d[i])
+    T['rail'] = float(W.segY[si, 0] + (W.segY[si, 1] - W.segY[si, 0]) * u[i])
     sm, se, s_route, d_route = sections(W, x, z)
     T['sec'] = (sm, se); T['s'] = s_route; T['d_route'] = d_route
     # ---- the building
@@ -297,21 +327,41 @@ def resolve(r, W, quiet=False):
     plan = r.get('plan_m')
     try: across, along = float(plan[0]), float(plan[1])
     except (TypeError, ValueError, IndexError): across, along = 3.0, 4.5; rec.set.append('plan_m = [3.0, 4.5]')
-    across = min(max(across, 1.8), 12.0); along = min(max(along, 1.8), 20.0)
+    across = min(max(across, 1.8), 14.0); along = min(max(along, 1.8), 24.0)
+    storeys = int(rec.num('storeys', 2, lo=1, hi=6))
+    # an annex counted in the plan (a tower in two parts): the tower itself is what is left, its middle moved accordingly
+    ax = r.get('annex') if isinstance(r.get('annex'), dict) else None
+    if ax and ax.get('in_plan'):
+        k_ = side_of(ax.get('side')); alen = number(ax.get('length_m'), 0.0)
+        if k_ is not None and 0 < alen < along - 2.0:
+            along -= alen; o_ = OUT[opposite(k_)]; s_ax0 = np.array([-e[1], e[0]])
+            mv = (e * o_[0] + s_ax0 * o_[1]) * (alen / 2); x += float(mv[0]); z += float(mv[1]); T['x'], T['z'] = x, z
+            rec.set.append('the annex (%.1f m) taken out of the plan: the tower itself %.1f m long, its middle %.1f m from the middle of the two' % (alen, along, alen / 2))
     we, ws = (along, across) if along_e else (across, along)
-    storeys = int(rec.num('storeys', 2, lo=1, hi=5))
-    eaves = rec.num('eaves_m', 5.4 if storeys >= 2 else 2.9, lo=2.3, hi=18.0)
-    if storeys >= 2:
-        y1 = rec.num('upper_floor_m', round(eaves - 2.5, 2), lo=2.1, hi=eaves - 2.1, note=False)
-        if r.get('upper_floor_m') is None: rec.set.append('upper_floor_m = %.2f (2.5 m under the eaves)' % y1)
-    else: y1 = 0.0
+    eaves = rec.num('eaves_m', 5.4 if storeys >= 2 else 2.9, lo=2.3, hi=22.0)
     uw = r.get('upper_windows') if isinstance(r.get('upper_windows'), dict) else {}
-    sill = y1 + rec.num('sill_m', 0.85, uw, lo=0.3, hi=1.6); head = y1 + rec.num('head_m', 2.2, uw, lo=1.4, hi=2.6)
-    head = min(head, eaves - 0.12); sill = min(sill, head - 0.5)
-    ny = 1 if any(w_ in str(uw.get('kind', 'double-hung')).lower() for w_ in ('fixed', 'casement', 'sliding', 'single')) else 2
-    floor_above = rec.num('floor_above_rail_m', 1.15 if stand == 5 else 0.3 if stand == 2 else 0.0, note=(stand in (3, 4)))
-    # (the lower floor against the top of rail: a floor "at track level" lies with the ties' tops, 0.17 m under it; a platform's deck as given; on the ground, above the ground)
-    floor = floor_above if stand in (2, 5) else floor_above - 0.17
+    sill_m = rec.num('sill_m', 0.85, uw, lo=0.3, hi=1.6); head_m = rec.num('head_m', 2.2, uw, lo=1.4, hi=2.9)
+    if storeys >= 2:
+        usual = round(eaves - max(2.5, head_m + 0.45), 2)
+        y1 = rec.num('upper_floor_m', usual, lo=2.1, hi=eaves - 2.1, note=False)
+        if r.get('upper_floor_m') is None: rec.set.append('upper_floor_m = %.2f (%.2f m under the eaves)' % (y1, eaves - y1))
+    else: y1 = 0.0
+    sill = y1 + sill_m; head = min(y1 + head_m, eaves - 0.12); sill = min(sill, head - 0.5)
+    kind = str(uw.get('kind', 'double-hung')).lower()
+    ny = 1 if any(w_ in kind for w_ in ('fixed', 'casement', 'sliding', 'single', 'steel sash', 'picture')) else 2
+    fa = number(r.get('floor_above_rail_m'))
+    if stand == 2:                                        # on the ground: its floor as given against the rails (the model keeps it out of the ground), or where nothing is given 0.3 m over the ground
+        floor = fa if fa is not None else -1000.0
+        if fa is None: rec.set.append('floor: 0.3 m over the ground')
+    elif stand == 5: floor = fa if fa is not None else 1.15       # a platform's deck
+    else:
+        if fa is None and stand in (3, 4): rec.set.append('floor_above_rail_m = 0'); 
+        floor = (fa or 0.0) - 0.17                        # a floor "at track level" lies with the ties' tops, 0.17 m under the rail's
+    bs = r.get('base') if isinstance(r.get('base'), dict) else {}
+    # how far the ground lies under the lower floor, as nearly as a record tells (for steps up to a door)
+    rise = number(bs.get('above_ground_m'), None)
+    if rise is None: rise = (fa + 0.4) if (stand == 2 and fa is not None) else (0.3 if stand == 2 else 0.0)
+    raised = stand == 2 and rise >= 0.55
     rf = r.get('roof') if isinstance(r.get('roof'), dict) else {}
     if not rf: rec.set.append('roof = hipped, 28 degrees, 0.5 m of eaves, dark grey')
     rk = str(rf.get('kind', 'hip')).strip().lower(); roof = ROOF.get(rk)
@@ -320,27 +370,31 @@ def resolve(r, W, quiet=False):
         if roof is None: rec.set.append('roof kind "%s" not known, taken as hipped' % rk); roof = 0
     pitch_deg = rec.num('pitch_deg', 28 if roof != 2 else 0, rf, lo=0, hi=60, note=bool(rf)); pitch = math.tan(math.radians(pitch_deg))
     if roof == 3: pitch = max(pitch, 0.05)
-    overhang = rec.num('overhang_m', 0.5, rf, lo=0.05, hi=1.5, note=bool(rf))
+    overhang = rec.num('overhang_m', 0.5, rf, lo=0.05, hi=1.6, note=bool(rf))
     cover = str(rf.get('cover', 'standing seam')).lower(); seams = 1 if ('seam' in cover or 'metal' in cover) and roof != 2 else 0
     ridge = str(rf.get('ridge', '')).lower()              # a gable's ridge: 'N-S' or 'E-W'; else along the longer side
     ridgeE = 1 if (('e' in ridge and 'w' in ridge) or (not ridge and we > ws)) else 0
-    fall = side_of(rf.get('falls'), opposite(0)) if roof == 3 else 0
+    fall = side_of(rf.get('falls'), E_) if roof == 3 else 0
     cl = str(rec.get('cladding', 'wood siding')).strip().lower(); clad = CLAD.get(cl)
     if clad is None:
         clad = next((v for k_, v in sorted(CLAD.items(), key=lambda kv: -len(kv[0])) if k_ in cl), None)
         if clad is None: rec.set.append('cladding "%s" not known, taken as wood siding' % cl); clad = 0
-    body = colour(rec, 'colour', rec.get('colour', 'dark green'), 'dark green')
+    cv = rec.get('colour', 'dark green'); cu = r.get('colour_upper')
+    if isinstance(cv, str) and ';' in cv and 'upper' in cv.lower() and cu is None:       # "light grey (lower storey); dark brown (upper storey)"
+        parts = [p_.strip() for p_ in cv.split(';')]
+        lowp = next((p_ for p_ in parts if 'lower' in p_.lower()), parts[0]); upp = next((p_ for p_ in parts if 'upper' in p_.lower()), None)
+        cv = lowp; cu = upp
+    body = colour(rec, 'colour', cv, 'dark green')
+    body2 = colour(rec, 'colour_upper', cu, 'dark green') if cu not in (None, '') else body
     trim_v = r.get('trim')
-    trim = colour(rec, 'trim', trim_v, 'cream') if trim_v not in (None, '') else tuple(min(255, int(c * 1.19)) for c in body)
+    trim = colour(rec, 'trim', trim_v, 'cream') if trim_v not in (None, '') else tuple(min(255, int(c * 1.19)) for c in body2)
     if trim_v in (None, ''): rec.set.append('trim = the walls\' colour, a shade lighter')
     luma = (trim[0] * 0.3 + trim[1] * 0.59 + trim[2] * 0.11) / 255
     sash = colour(rec, 'sash', r.get('sash'), 'black') if r.get('sash') not in (None, '') else (trim if luma > 0.5 else tuple(int(c * 0.5) for c in trim))
     roofc = colour(rec, 'roof colour', rf.get('colour', 'dark grey'), 'dark grey')
     lit = 0 if r.get('lit_at_night') is False else 1
     if r.get('lit_at_night') is None: rec.set.append('lit_at_night = true')
-    T.update(stand=stand, floor=floor, we=we, ws=ws, y1=y1, yb=sill, yh=head, ye=eaves, roof=roof, ridgeE=ridgeE, seams=seams, fall=fall, pitch=pitch, overhang=overhang,
-             clad=clad, body=body, trim=trim, sash=sash, roofc=roofc, lit=lit, storeys=storeys)
-    XW, XE, ZN, ZS = -we / 2, we / 2, -ws / 2, ws / 2
+    XW, XE, ZN, ZS = -we / 2, we / 2, -ws / 2, ws / 2; UP_R = (XW, XE, ZN, ZS)
     LEN = {S_: we, N_: we, E_: ws, W_: ws}
 
     # ---- the tracks round it: how far from each wall the nearest track's centre line passes (None: none within 9 m before it)
@@ -350,7 +404,7 @@ def resolve(r, W, quiet=False):
     T['to_ab'] = to_ab
     dist = {}
     for k in range(4):
-        o, h, n, L = wall_frame(k, we, ws); best = None
+        o, h, n, L = wall_of(k, UP_R); best = None
         for nm, ti, pts in dense:
             ab = to_ab(pts); rel = ab - np.array(o); uu = rel @ np.array(h); vv = rel @ np.array(n)
             m = (uu > -0.5) & (uu < L + 0.5) & (vv > 0)
@@ -359,125 +413,150 @@ def resolve(r, W, quiet=False):
     T['dist'] = dist
     front_w = side_of(r.get('front'))
     have = [k for k in range(4) if dist[k] is not None]
-    near_side = min(have, key=lambda k: dist[k]) if have else (E_ if not along_e else S_)      # the side the nearest track passes
+    if have: near_side = min(have, key=lambda k: dist[k])                                       # the side the nearest track passes
+    else:                                                                                      # (none within 9 m of a wall: the side turned to the nearest track's nearest point)
+        v = to_ab(q[i]); near_side = max(range(4), key=lambda k: v[0] * OUT[k][0] + v[1] * OUT[k][1])
     front = front_w if front_w is not None else near_side                                      # the side the towerman faces at his machine
-    if not have and front_w is None: rec.set.append('no track within 9 m of a wall: its front taken as the %s side' % NAME[front])
     T['front'] = front; T['near_side'] = near_side
 
-    # ---- the bay
+    # ---- a bay; or, where it runs the whole of a side, the operating storey standing out over what is below
     bay = r.get('bay') if isinstance(r.get('bay'), dict) else None
     baySide = -1; bayU0 = bayU1 = bayDepth = bayCant = 0.0; bayFront = [0, 0, 0, 0, 0, 0, 0]; bayEnd = [0, 0, 0, 0, 0, 0, 0]
+    lowIn = [0.0, 0.0, 0.0, 0.0]
     if bay:
-        baySide = side_of(bay.get('side'), front); L = LEN[baySide]
-        bw = min(rec.num('width_m', 2.4, bay, lo=0.9), L - 0.4); bayDepth = rec.num('depth_m', 0.5, bay, lo=0.2, hi=1.5)
-        at = bay.get('at_m'); bayU0 = float(at) if isinstance(at, (int, float)) else (L - bw) / 2
-        bayU0 = min(max(bayU0, 0.2), L - bw - 0.2); bayU1 = bayU0 + bw
-        canted = bay.get('canted', bayDepth <= 0.75)
-        bayCant = min(bayDepth, bw / 2 - 0.45) if canted else 0.0
-        bs = y1 + float(bay.get('sill_m', sill - y1)); bh = y1 + float(bay.get('head_m', head - y1)); fl = bw - 2 * bayCant
-        nf = int(bay.get('sashes', max(1, round((fl - 0.18) / 0.85))))
-        bayFront = [0.09, fl - 0.09, bs, bh, nf, 1 if bay.get('sill_m') else ny, 0.0]
-        el = math.hypot(bayCant, bayDepth)
-        if el >= 0.62: bayEnd = [0.13, el - 0.13, bs, bh, 1, 1 if bay.get('sill_m') else ny, 0.0]
+        k_ = side_of(bay.get('side'), front); L = LEN[k_]
+        bw = rec.num('width_m', 2.4, bay, lo=0.9); dep = rec.num('depth_m', 0.5, bay, lo=0.2, hi=4.0)
+        if bw >= L - 0.45 and storeys >= 2:
+            lowIn[k_] = min(dep, (ws if k_ in (S_, N_) else we) - 1.8)
+        else:
+            baySide = k_; bw = min(bw, L - 0.4); bayDepth = min(dep, 1.5)
+            at = number(bay.get('at_m')); bayU0 = at if at is not None else (L - bw) / 2
+            bayU0 = min(max(bayU0, 0.2), L - bw - 0.2); bayU1 = bayU0 + bw
+            canted = bay.get('canted', bayDepth <= 0.75)
+            bayCant = min(bayDepth, bw / 2 - 0.45) if canted else 0.0
+            bsl = y1 + number(bay.get('sill_m'), sill - y1); bh = y1 + number(bay.get('head_m'), head - y1); fl = bw - 2 * bayCant
+            nf = int(number(bay.get('sashes'), max(1, round((fl - 0.18) / 0.85))))
+            bayFront = [0.09, fl - 0.09, bsl, bh, nf, 1 if bay.get('sill_m') else ny, 0.0]
+            el = math.hypot(bayCant, bayDepth)
+            if el >= 0.62: bayEnd = [0.13, el - 0.13, bsl, bh, 1, 1 if bay.get('sill_m') else ny, 0.0]
+    LO_R = (XW + lowIn[W_], XE - lowIn[E_], ZN + lowIn[N_], ZS - lowIn[S_])
+    LLEN = {S_: LO_R[1] - LO_R[0], N_: LO_R[1] - LO_R[0], E_: LO_R[3] - LO_R[2], W_: LO_R[3] - LO_R[2]}
+    T.update(stand=stand, floor=floor, we=we, ws=ws, y1=y1, yb=sill, yh=head, ye=eaves, roof=roof, ridgeE=ridgeE, seams=seams, fall=fall, pitch=pitch, overhang=overhang,
+             clad=clad, body=body, body2=body2, trim=trim, sash=sash, roofc=roofc, lit=lit, storeys=storeys, lowIn=lowIn, LO_R=LO_R, rise=rise)
 
-    # ---- the stair outside, and the door at its head
+    # ---- the doors and the stair outside
+    # A stair leads to the upper floor's door; or, where the record's door is on the lower floor and that stands well over
+    # the ground, it is the steps up to that door. Its record says where its head or its foot is ("from") and which way it
+    # runs ("runs": the way down, or with "up" the way up).
     up = {k: [] for k in range(4)}; low = {k: [] for k in range(4)}
+    dr = r.get('door') if isinstance(r.get('door'), dict) else None
+    dstorey = int(number((dr or {}).get('storey'), 1)); dside = side_of((dr or {}).get('side'))
     st = r.get('stair') if isinstance(r.get('stair'), dict) else None
-    if 'stair' not in r and storeys >= 2:
+    if st is not None and st.get('outside') is False: st = None
+    target = None                                         # 'upper': to the upper floor; 'lower': steps to the lower (or only) floor
+    if st is not None:
+        if stand == 3: rec.set.append('stair: up through the canopy from the platform, not drawn'); st = None
+        elif dr is not None and dstorey not in (1, storeys) : rec.set.append('stair and door at storey %d of %d: not drawn' % (dstorey, storeys)); st = None
+        elif dr is not None and dstorey == 1 and (raised or storeys == 1): target = 'lower' if raised else None
+        elif storeys >= 2: target = 'upper'
+        if st is not None and target is None: st = None
+    elif 'stair' not in r and storeys >= 2 and (dr is None or dstorey == 1):
         back = opposite(front); side1 = (front + 1) % 4
-        st = {'from': '%s%s corner' % ((NAME[back], NAME[side1]) if back in (N_, S_) else (NAME[side1], NAME[back])), 'runs': NAME[opposite(side1)], 'outside': True}
+        st = {'from': '%s%s corner' % ((NAME[back], NAME[side1]) if back in (N_, S_) else (NAME[side1], NAME[back])), 'runs': NAME[opposite(side1)]}; target = 'upper'
         rec.set.append('stair = outside, from the %s, running %s (the side away from the track)' % (st['from'], st['runs']))
-    if st is not None and (st.get('outside') is False or storeys < 2): st = None
-    stair = 0; stA = stB = stFa = stFb = stLand = 0.0; stTurn = stWall = 0; stair_rects = []; door_up = None
+    elif st is None and dr is None and raised: st = {'from': NAME[opposite(front)], 'runs': ''}; target = 'lower'
+    stair = 0; stA = stB = stFa = stFb = stLand = 0.0; stTurn = stWall = 0; stTop = 0.0; stair_rects = []; door_up = None; door_low = None; stair_door = None
     if st:
-        walls = corner_of(st.get('from')); ds = dirs_in(st.get('runs'))
-        d1 = ds[0] if ds else None; d2 = ds[1] if len(ds) > 1 else None
-        dside = side_of(st.get('door_side'))
-        if not walls: walls = [opposite(front)]; rec.set.append('stair: "from" not read, taken from the %s side' % NAME[walls[0]])
-        case = 1; dwall = None; end = None            # end: the door at the wall's left (0) or right (1) end, or its middle (None)
-        if len(walls) == 2:
-            A, B = walls
-            if dside in (A, B): dwall = dside
-            elif d1 == A or d1 == opposite(B): dwall = A
-            elif d1 == B or d1 == opposite(A): dwall = B
-            else: dwall = B if LEN[B] >= LEN[A] else A
-            other = B if dwall == A else A
-            end = end_of(dwall, other)
-            if d1 is None: d1 = dwall
-            case = 1 if d1 == dwall else 2
-            if case == 2 and d1 not in (other, opposite(other)): d1 = opposite(other)      # (a flight beside the wall runs along it, or on past the corner; never into it)
-        else:
-            dwall = dside if dside is not None else walls[0]
-            if d1 is None: d1 = dwall
-            case = 1 if d1 == dwall else 2
-            if case == 2 and d1 == opposite(dwall): d1 = dwall; case = 1
-            if case == 2:                              # a flight along the wall from a door at its end
-                end = 0 if (wall_frame(dwall, we, ws)[1][0] * OUT[d1][0] + wall_frame(dwall, we, ws)[1][1] * OUT[d1][1]) > 0 else 1
-        o, h, n, L = wall_frame(dwall, we, ws); dw = 0.75
-        if end is None: u0 = (L - dw) / 2
-        elif end == 0: u0 = 0.12
-        else: u0 = L - 0.12 - dw
-        if baySide == dwall and not (u0 + dw < bayU0 - 0.1 or u0 > bayU1 + 0.1):
-            u0 = 0.12 if bayU0 > dw + 0.3 else L - 0.12 - dw
-        door_up = (dwall, u0, u0 + dw)
-        up[dwall].append([u0, u0 + dw, y1, y1 + 2.03, 1, 1, y1 + 1.0])
+        runs = str(st.get('runs') or '').lower(); F = sides_in(st.get('from')); ds = sides_in(runs)
+        ups = bool(re.search(r'\bup\b', runs)) and not re.search(r'\bdown\b', runs)
+        if re.search(r'\bdown\b', runs):                   # "... then steps down to the west along the south wall": the way named after "down"
+            after = sides_in(runs[re.search(r'\bdown\b', runs).end():]); ds = after + [d_ for d_ in ds if d_ not in after] if after else ds
+        d1 = ds[0] if ds else None
+        if ups and d1 is not None: d1 = opposite(d1)       # it is the way up that is named
+        d2 = None
+        m = re.search(r'\bthen\b', runs)
+        if m and not ups:
+            aft = sides_in(runs[m.end():])
+            if aft and d1 is not None and aft[0] not in (d1, opposite(d1)) and sides_in(runs[:m.start()]): d2 = aft[0]
+        D = side_of(st.get('door_side'))
+        if D is None and target == 'lower' and dside is not None: D = dside
+        if D is None and target == 'upper' and dr is not None and dstorey >= 2 and dside is not None: D = dside
+        if D is None:
+            m = re.search(r'along the (north|south|east|west)', runs)
+            if m: D = SIDE[m.group(1)[0].upper()]
+        if D is None and d1 is not None:
+            c1 = [k_ for k_ in F if k_ == d1]; c2 = [k_ for k_ in F if d1 not in (k_, opposite(k_))]
+            D = c1[0] if c1 else (c2[-1] if c2 else None)
+        if D is None: D = F[0] if F else opposite(front)
+        if d1 is None or d1 == opposite(D): d1 = D
+        case = 1 if d1 == D else 2
+        ends = [k_ for k_ in F if k_ not in (D, opposite(D))]
+        endw = ends[0] if ends else None                   # the end of the wall named
+        if endw is not None and ups: endw = opposite(endw) # (the foot was named: the door is at the other end)
+        if endw is None and case == 2: endw = opposite(d1)
+        R_ = UP_R if target == 'upper' else (LO_R if storeys >= 2 else UP_R)
+        o, h, n, L = wall_of(D, R_); dw = 0.75 if target == 'upper' else 0.85
+        if endw is None: u0 = (L - dw) / 2
+        elif end_of(D, endw) == 0: u0 = 0.12 if target == 'upper' else 0.25
+        else: u0 = L - (0.12 if target == 'upper' else 0.25) - dw
+        if target == 'upper' and baySide == D and not (u0 + dw < bayU0 - 0.1 or u0 > bayU1 + 0.1): u0 = 0.12 if bayU0 > dw + 0.3 else L - 0.12 - dw
+        stTop = y1 if target == 'upper' else 0.0
+        if target == 'upper': up[D].append([u0, u0 + dw, y1, y1 + 2.03, 1, 1, y1 + 1.0]); door_up = (D, u0, u0 + dw); stair_door = door_up
+        elif storeys >= 2: low[D].append([u0, u0 + dw, 0.0, 2.03, 1, 1, 1.0 if (dr or {}).get('glazed', True) else 2.03]); door_low = (D, u0, u0 + dw); stair_door = door_low
+        else: up[D].append([u0, u0 + dw, 0.0, 2.03, 1, 1, 1.0]); door_up = (D, u0, u0 + dw); stair_door = door_up
         uc = u0 + dw / 2; f = OUT[d1]
-        if case == 1:
-            stLand = 0.95; c = on_wall(dwall, we, ws, uc, stLand); stA, stB = c; stWall = 0
+        if case == 1: stLand = 0.95; c = on(D, R_, uc, stLand); stA, stB = c; stWall = 0
         else:
-            stLand = 1.0; c = on_wall(dwall, we, ws, uc, 0.47); stA, stB = c[0] + f[0] * 0.5, c[1] + f[1] * 0.5
+            stLand = 1.0; c = on(D, R_, uc, 0.47); stA, stB = c[0] + f[0] * 0.5, c[1] + f[1] * 0.5
             sp = (-f[1], f[0]); stWall = 1 if (-n[0] * sp[0] - n[1] * sp[1]) > 0 else -1
         stFa, stFb = float(f[0]), float(f[1]); sp = (-stFb, stFa)
-        if d2 is not None and d2 not in (d1, opposite(d1)):
-            stTurn = 1 if OUT[d2][0] * sp[0] + OUT[d2][1] * sp[1] > 0 else -1
+        if d2 is not None: stTurn = 1 if OUT[d2][0] * sp[0] + OUT[d2][1] * sp[1] > 0 else -1
         stair = 2 if st.get('boarded') else 1
-        foot = -floor if stand == 2 else 0.0; YL = 0.95 if stTurn else foot
-        n1 = int((y1 - YL) / 0.205) + 1; run = (0.20 if stTurn else 0.23) * (n1 - 1)
+        foot = -rise if stand == 2 else 0.0; YL = min(foot + 0.95, stTop - 0.4) if stTurn else foot
+        n1 = int((stTop - YL) / 0.205) + 1; run = (0.20 if stTurn else 0.23) * (n1 - 1)
         def sub(a, b): return (stA + stFa * a + sp[0] * b, stB + stFb * a + sp[1] * b)
-        def rect(a0, a1, b0, b1):
-            pts = [sub(a0, b0), sub(a1, b0), sub(a1, b1), sub(a0, b1)]
-            return pts
-        stair_rects.append(('the stair', rect(-stLand, run + (0.95 if stTurn else 0.0), -0.47, 0.47), foot, y1 + 0.94))
-        if stTurn: stair_rects.append(('the stair\'s last steps', rect(run, run + 0.95, stTurn * 0.45, stTurn * (0.45 + 0.21 * 4 + 0.05)) if stTurn > 0 else rect(run, run + 0.95, -(0.45 + 0.21 * 4 + 0.05), -0.45), foot, 0.95 + 0.94))
+        def rect(a0, a1, b0, b1): return [sub(a0, b0), sub(a1, b0), sub(a1, b1), sub(a0, b1)]
+        stair_rects.append(('the stair' if target == 'upper' else 'the steps to its door', rect(-stLand, run + (0.95 if stTurn else 0.0), -0.47, 0.47), foot, stTop + 0.94))
+        if stTurn: stair_rects.append(('the stair\'s last steps', rect(run, run + 0.95, 0.45, 0.45 + 0.21 * 4 + 0.05) if stTurn > 0 else rect(run, run + 0.95, -(0.45 + 0.21 * 4 + 0.05), -0.45), foot, YL + 0.94))
         T['stair_foot'] = sub(run + (0.5 if stTurn else 0.0), stTurn * (0.45 + 0.84) if stTurn else 0.0); T['stair_dir'] = (OUT[d2] if stTurn else f)
-    T.update(stair=stair, stA=stA, stB=stB, stFa=stFa, stFb=stFb, stLand=stLand, stTurn=stTurn, stWall=stWall, stair_rects=stair_rects)
-
-    # ---- the doors
-    dr = r.get('door') if isinstance(r.get('door'), dict) else None
-    def place_door(holes, k, where, y0, w=0.80):
-        o, h, n, L = wall_frame(k, we, ws)
-        wh = str(where or '').lower(); c = corner_of(wh) if wh else []
-        other = next((q for q in c if q != k), None) if c else None
-        if isinstance((dr or {}).get('at_m'), (int, float)) and holes is low: u0 = float(dr['at_m'])
-        elif other is not None: u0 = 0.25 if end_of(k, other) == 0 else L - 0.25 - w
+    T.update(stair=stair, stTop=stTop, stA=stA, stB=stB, stFa=stFa, stFb=stFb, stLand=stLand, stTurn=stTurn, stWall=stWall, stair_rects=stair_rects)
+    def place_door(holes, k, R_, where, y0, w=0.80):
+        o, h, n, L = wall_of(k, R_)
+        c = [q_ for q_ in sides_in(where) if q_ not in (k, opposite(k))]
+        at = number((dr or {}).get('at_m'))
+        if at is not None: u0 = at
+        elif c: u0 = 0.25 if end_of(k, c[0]) == 0 else L - 0.25 - w
         else: u0 = (L - w) / 2
         taken = [(a_[0], a_[1]) for a_ in holes[k]]
         sp_ = free_spans(0.15, L - 0.15, taken, 0.15)
         if not any(s0 <= u0 and u0 + w <= s1 for s0, s1 in sp_):
-            fit = [s for s in sp_ if s[1] - s[0] >= w]
+            fit = [s_ for s_ in sp_ if s_[1] - s_[0] >= w]
             if not fit: return None
-            s0, s1 = max(fit, key=lambda s: s[1] - s[0]); u0 = min(max(u0, s0), s1 - w)
+            s0, s1 = max(fit, key=lambda s_: s_[1] - s_[0]); u0 = min(max(u0, s0), s1 - w)
         return [u0, u0 + w, y0, y0 + 2.03, 1, 1, y0 + (1.0 if (dr or {}).get('glazed', False) else 2.03)]
-    door_low = None
-    if storeys >= 2:
-        want = dr is not None and int(dr.get('storey', 1)) == 1
-        if dr is None and st is None: want = True; rec.set.append('door = at the lower floor, on the side away from the track (the stair inside)')
-        if dr is None and st is not None: want = True; rec.set.append('door = one at the lower floor too, on the side away from the track')
+    if storeys >= 2 and door_low is None:
+        ld = r.get('lower_door')                           # the lower floor's own door, where the record's door is the upper one
+        want = (dr is not None and dstorey == 1) or dr is None or isinstance(ld, dict)
+        if dr is None: rec.set.append('door = at the lower floor, on the side away from the track')
+        if dr is not None and dstorey not in (1, storeys): rec.set.append('door at storey %d of %d: not drawn' % (dstorey, storeys))
+        if dr is not None and dstorey == storeys and storeys == 2 and ld is None and stand != 2:
+            want = True; ld = {}; rec.set.append('lower_door = one at the lower floor too, on the side away from the track')
         if want:
-            k = side_of((dr or {}).get('side'), opposite(front))
-            hole = place_door(low, k, (dr or {}).get('at'), 0.0)
-            if hole: low[k].append(hole); door_low = (k, hole[0], hole[1])
-    else:
-        k = side_of((dr or {}).get('side'), opposite(front))
+            k = side_of((ld or {}).get('side')) if isinstance(ld, dict) and (ld or {}).get('side') else (dside if (dside is not None and dstorey == 1) else opposite(front))
+            if door_up is not None and door_up[0] == k and stair and stWall == 0: k = (k + 1) % 4      # (not under the stair's flight)
+            hole_ = place_door(low, k, LO_R, (ld or dr or {}).get('at') if isinstance(ld, dict) or dstorey == 1 else None, 0.0)
+            if hole_: low[k].append(hole_); door_low = (k, hole_[0], hole_[1])
+    elif storeys < 2 and door_up is None:
+        k = dside if dside is not None else opposite(front)
         if dr is None: rec.set.append('door = on the %s side (away from the track)' % NAME[k])
-        hole = place_door(up, k, (dr or {}).get('at'), 0.0)
-        if hole: hole[6] = 1.0; up[k].append(hole); door_up = (k, hole[0], hole[1])
+        hole_ = place_door(up, k, UP_R, (dr or {}).get('at'), 0.0)
+        if hole_: hole_[6] = 1.0; up[k].append(hole_); door_up = (k, hole_[0], hole_[1])
 
     # ---- the windows
     lay = r.get('upper_layout') if isinstance(r.get('upper_layout'), dict) else {}
     counts = {}
     for k in range(4):
-        v = uw.get(NAME[k])
+        v = number(uw.get(NAME[k]))
         if v is None:
             v = max(1, int(round((LEN[k] - 0.5) / 1.15))); rec.set.append('upper windows %s = %d' % (NAME[k], v))
         counts[k] = int(v)
@@ -497,7 +576,8 @@ def resolve(r, W, quiet=False):
     lw = r.get('lower_windows') if isinstance(r.get('lower_windows'), dict) else {}
     llay = r.get('lower_layout') if isinstance(r.get('lower_layout'), dict) else {}
     if storeys >= 2:
-        ls = float(lw.get('sill_m', 1.0)); lh = min(float(lw.get('head_m', 2.45)), y1 - 0.25)
+        levels = storeys - 1; lvh = y1 / levels
+        ls = number(lw.get('sill_m'), 1.0); lh = min(number(lw.get('head_m'), 2.45), lvh - 0.25)
         for k in range(4):
             explicit = llay.get(NAME[k])
             if isinstance(explicit, list):
@@ -505,21 +585,43 @@ def resolve(r, W, quiet=False):
                     try: u0 = float(h_['at_m']); low[k].append([u0, u0 + float(h_['width_m']), float(h_.get('sill_m', ls)), float(h_.get('head_m', lh)), int(h_.get('sashes', 1)), int(h_.get('lights', 2)), 0.0])
                     except (KeyError, TypeError, ValueError): rec.set.append('lower_layout %s: an entry not read' % NAME[k])
                 continue
-            n = int(lw.get(NAME[k], 0) or 0); taken = [(a_[0], a_[1]) for a_ in low[k]]
-            if st and stair_rects and door_up and door_up[0] == k and stWall: pass
-            low[k] += windows_along(n, free_spans(0.3, LEN[k] - 0.3, taken, 0.2), ls, lh, 2, wmax=0.9)
+            n = int(number(lw.get(NAME[k]), 0) or 0)
+            if n <= 0 or LLEN[k] < 1.0: continue
+            for lv in range(levels - 1, -1, -1):          # from the floor under the room downwards, a floor's share to each
+                share = int(math.ceil(n / (lv + 1))); n -= share
+                if share <= 0: continue
+                taken = [(a_[0], a_[1]) for a_ in low[k] if a_[2] < (lv + 1) * lvh and a_[3] > lv * lvh]
+                low[k] += windows_along(share, free_spans(0.3, LLEN[k] - 0.3, taken, 0.2), lv * lvh + ls, lv * lvh + lh, 2, wmax=0.9)
     for k in range(4):
-        up[k] = sorted(up[k])[:4]; low[k] = sorted(low[k])[:3]
+        if len(up[k]) > 6: rec.set.append('%s side: 6 openings of %d drawn' % (NAME[k], len(up[k])))
+        up[k] = sorted(up[k])[:6]; low[k] = sorted(low[k])[:3]
     T.update(up=up, low=low, baySide=baySide, bayU0=bayU0, bayU1=bayU1, bayDepth=bayDepth, bayCant=bayCant, bayFront=bayFront, bayEnd=bayEnd)
 
-    # ---- a lean-to against the lower storey
+    # ---- against the lower storey: a lean-to ("shed"), or a room of one storey under a flat roof ("annex")
     shed = r.get('shed') if isinstance(r.get('shed'), dict) else None
-    shedSide = -1; shedU0 = shedU1 = shedDepth = shedH = 0.0
-    if shed and storeys >= 2:
-        shedSide = side_of(shed.get('side'), opposite(front)); L = LEN[shedSide]
-        sw_ = min(float(shed.get('width_m', 1.9)), L + 0.8); shedDepth = float(shed.get('depth_m', 0.9)); shedH = min(float(shed.get('height_m', 1.27)), y1 - 0.2)
-        at = shed.get('at_m'); shedU0 = float(at) if isinstance(at, (int, float)) else (L - sw_) / 2; shedU1 = shedU0 + sw_
-    T.update(shedSide=shedSide, shedU0=shedU0, shedU1=shedU1, shedDepth=shedDepth, shedH=shedH)
+    shedSide = -1; shedU0 = shedU1 = shedDepth = shedH = 0.0; shedFlat = 0; shedWin = [0, 0, 0]
+    if (shed or ax) and storeys >= 2:
+        a_ = ax or shed; shedSide = side_of(a_.get('side'), opposite(front)); L = LLEN[shedSide]
+        if ax:
+            pl = ax.get('plan_m') if isinstance(ax.get('plan_m'), list) else None
+            dep = number(ax.get('length_m'))
+            if dep is None and pl: dims = sorted([float(pl[0]), float(pl[1])], key=lambda v: abs(v - L)); wid, dep = dims[0], dims[1]
+            else: wid = number(ax.get('width_m'), L); dep = dep if dep is not None else 3.0
+            sw_ = min(wid, L); shedDepth = dep; shedH = min(number(ax.get('height_m'), 2.5), y1 - 0.1); shedFlat = 1
+            wn = ax.get('windows') if isinstance(ax.get('windows'), dict) else {}
+            o_, h_, n_, L_ = wall_of(shedSide, LO_R)
+            for nm_, cnt in wn.items():
+                k_ = side_of(nm_)
+                if k_ is None: continue
+                if k_ == shedSide: shedWin[1] = int(cnt)
+                elif OUT[k_][0] * h_[0] + OUT[k_][1] * h_[1] < 0: shedWin[0] = int(cnt)
+                else: shedWin[2] = int(cnt)
+        else:
+            sw_ = min(number(shed.get('width_m'), 1.9), L + 0.8); shedDepth = number(shed.get('depth_m'), 0.9); shedH = min(number(shed.get('height_m'), 1.27), y1 - 0.2)
+        at = number(a_.get('at_m')); shedU0 = at if at is not None else (L - sw_) / 2; shedU1 = shedU0 + sw_
+    T.update(shedSide=shedSide, shedU0=shedU0, shedU1=shedU1, shedDepth=shedDepth, shedH=shedH, shedFlat=shedFlat, shedWin=shedWin)
+    bw_ = bs.get('windows') if isinstance(bs.get('windows'), dict) else {}
+    T['baseWin'] = [int(number(bw_.get(NAME[k]), 0) or 0) if stand == 2 and rise >= 1.2 else 0 for k in range(4)]
 
     # ---- the deck round it at the lower floor's level, a second one under the stair where that runs out beyond it, and what carries them
     dk = [0.0, 0.0, 0.0, 0.0]; dk2 = [0.0, 0.0, 0.0, 0.0]; dkRail = 0; dkTrack = near_side; dkReach = dkReach2 = 0.0; dkCols = 0
@@ -529,15 +631,15 @@ def resolve(r, W, quiet=False):
         allp = np.concatenate([to_ab(pts) for nm, ti, pts in dense]) if dense else np.zeros((0, 2))
         def fit(rc, keep, what):
             """a deck drawn in off every track: while a track's centre line passes within `edge` of it, the side that need
-            give least is drawn in (never inside `keep`)"""
+            give least is drawn in (never inside `keep`). A deck over the cars' heads need not."""
             a0, a1, b0, b1 = rc
+            if floor > 4.2: return [a0, a1, b0, b1]
             for _ in range(60):
                 if not len(allp): break
                 dx = np.maximum(np.maximum(a0 - allp[:, 0], allp[:, 0] - a1), 0); dz = np.maximum(np.maximum(b0 - allp[:, 1], allp[:, 1] - b1), 0)
                 dd = np.hypot(dx, dz); i_ = int(np.argmin(dd))
                 if dd[i_] >= edge - 1e-3: break
                 pa, pb = allp[i_]; opts = []
-                # (what a side must give for the point to stand `edge` off the deck: all of it if the point is abreast of the deck, else what a corner needs)
                 ga = math.sqrt(max(edge ** 2 - float(dz[i_]) ** 2, 0.0)); gb = math.sqrt(max(edge ** 2 - float(dx[i_]) ** 2, 0.0))
                 if pa - ga >= keep[1]: opts.append((a1 - (pa - ga), 'a1', pa - ga))
                 if pa + ga <= keep[0]: opts.append(((pa + ga) - a0, 'a0', pa + ga))
@@ -559,7 +661,7 @@ def resolve(r, W, quiet=False):
         main = [XW - ap[W_], XE + ap[E_], ZN - ap[N_], ZS + ap[S_]]
         if shedSide >= 0:
             for u_ in (shedU0 - 0.1, shedU1 + 0.1):
-                p_ = on_wall(shedSide, we, ws, u_, shedDepth + 0.3); main = [min(main[0], p_[0]), max(main[1], p_[0]), min(main[2], p_[1]), max(main[3], p_[1])]
+                p_ = on(shedSide, LO_R, u_, shedDepth + 0.3); main = [min(main[0], p_[0]), max(main[1], p_[0]), min(main[2], p_[1]), max(main[3], p_[1])]
         main = fit(main, [XW - 0.15, XE + 0.15, ZN - 0.15, ZS + 0.15], 'deck')
         if stair:                                           # under the stair, and a step or two beyond its foot
             sr = [1e9, -1e9, 1e9, -1e9]
@@ -571,8 +673,7 @@ def resolve(r, W, quiet=False):
                 main = fit([min(main[0], sr[0]), max(main[1], sr[1]), min(main[2], sr[2]), max(main[3], sr[3])], [XW - 0.15, XE + 0.15, ZN - 0.15, ZS + 0.15], 'deck')
             else:
                 sr = fit(sr, keep2, 'the stair\'s deck')
-                # what of it lies on the main deck is left to that
-                if sr[2] >= main[2] - 1e-6 and sr[3] <= main[3] + 1e-6:
+                if sr[2] >= main[2] - 1e-6 and sr[3] <= main[3] + 1e-6:      # what of it lies on the main deck is left to that
                     if sr[0] < main[0] < sr[1] <= main[1]: sr[1] = main[0]
                     elif sr[1] > main[1] > sr[0] >= main[0]: sr[0] = main[1]
                 elif sr[0] >= main[0] - 1e-6 and sr[1] <= main[1] + 1e-6:
@@ -609,27 +710,26 @@ def resolve(r, W, quiet=False):
     ia0, ia1, ib0, ib1 = XW + WT, XE - WT, ZN + WT, ZS - WT       # the room
     taken = []                                                    # what stands in the room, in plan: (a0, a1, b0, b1)
     def inside_rect(k, u0, u1, depth):
-        p = on_wall(k, we, ws, u0, -WT); q = on_wall(k, we, ws, u1, -WT - depth)
-        return (min(p[0], q[0]), max(p[0], q[0]), min(p[1], q[1]), max(p[1], q[1]))
+        p = on(k, UP_R, u0, -WT); q_ = on(k, UP_R, u1, -WT - depth)
+        return (min(p[0], q_[0]), max(p[0], q_[0]), min(p[1], q_[1]), max(p[1], q_[1]))
     if door_up: taken.append(inside_rect(door_up[0], door_up[1] - 0.1, door_up[2] + 0.1, 0.85))
     if baySide >= 0: taken.append(inside_rect(baySide, bayU0, bayU1, 0.35))
     mc = r.get('machine') if isinstance(r.get('machine'), dict) else None
-    mk = str((mc or {}).get('kind', '')).lower()
-    machine = 1 if any(w_ in mk for w_ in ('mechanical', 'armstrong', 'saxby', 'lever frame', 'hand')) else 0
-    try: levers = int((mc or {}).get('levers') or 0)
-    except (TypeError, ValueError): levers = 0
+    mk = str((mc or {}).get('kind') or '').lower()
+    machine = 2 if 'panel' in mk else (1 if any(w_ in mk for w_ in ('mechanical', 'armstrong', 'saxby', 'lever frame', 'hand')) else 0)
+    levers = int(number((mc or {}).get('levers'), 0) or 0)
     if mc is None: rec.set.append('machine = a desk-high machine of 12 levers (none recorded)')
     if levers <= 0:
-        levers = 12 if mc is None else 12
-        if mc is not None: rec.set.append('machine: no number of levers, 12 drawn')
-    per = 0.127 if machine else 0.1225; mdep = 0.55 if machine else 0.62
+        levers = 16 if machine == 1 else 12
+        if mc is not None and machine != 2: rec.set.append('machine: no number of levers, %d drawn' % levers)
+    per = 0.127 if machine == 1 else 0.1225; mdep = 0.55 if machine == 1 else (0.66 if machine == 2 else 0.62)
     def try_machine(k, lv):
-        L = LEN[k]; need = (0.20 if machine else 0.10) + per * lv
+        L = LEN[k]; need = 2.4 if machine == 2 else (0.20 if machine else 0.10) + per * lv
         tk = [(a_[0], a_[1]) for a_ in up[k] if a_[6] > a_[2] + 0.01]              # a door in that wall
         if baySide == k: return None
-        spans = [s for s in free_spans(0.25, L - 0.25, tk, 0.25) if s[1] - s[0] >= need]
+        spans = [s_ for s_ in free_spans(0.25, L - 0.25, tk, 0.25) if s_[1] - s_[0] >= need]
         if not spans: return None
-        s0, s1 = max(spans, key=lambda s: s[1] - s[0]); c = (s0 + s1) / 2
+        s0, s1 = max(spans, key=lambda s_: s_[1] - s_[0]); c = (s0 + s1) / 2
         rc = inside_rect(k, c - need / 2, c + need / 2, mdep + 0.30)
         if any(rect_overlap(rc, t_) for t_ in taken): return None
         return (k, c - need / 2, c + need / 2, rc)
@@ -651,11 +751,11 @@ def resolve(r, W, quiet=False):
     if ch is None: ch = True; rec.set.append('chimney = true')
     if ch:
         chimney = 2 if (isinstance(ch, dict) and 'brick' in str(ch.get('kind', '')).lower()) or (not isinstance(ch, dict) and clad == 2) else 1
-        want = corner_of(ch.get('at')) if isinstance(ch, dict) else corner_of(r.get('chimney_at'))
+        want = [k_ for k_ in sides_in(ch.get('at') if isinstance(ch, dict) else r.get('chimney_at'))][:2]
         corners = [[N_, W_], [N_, E_], [S_, W_], [S_, E_]]
         if len(want) == 2: corners = [want] + [c_ for c_ in corners if set(c_) != set(want)]
         else: corners.sort(key=lambda c_: (front in c_, bool(door_up and door_up[0] in c_)))
-        if isinstance(ch, dict) and isinstance(ch.get('east_m'), (int, float)) and isinstance(ch.get('south_m'), (int, float)):      # its place given, from the building's middle
+        if isinstance(ch, dict) and number(ch.get('east_m')) is not None and number(ch.get('south_m')) is not None:      # its place given, from the building's middle
             chA = min(max(float(ch['east_m']), ia0 + 0.36), ia1 - 0.36); chB = min(max(float(ch['south_m']), ib0 + 0.36), ib1 - 0.36)
             taken.append((chA - 0.45, chA + 0.45, chB - 0.45, chB + 0.45)); corners = []
         for c_ in corners:
@@ -672,7 +772,7 @@ def resolve(r, W, quiet=False):
             L = LEN[k]
             if baySide == k or L < 1.24 + 0.3: continue
             tk = [(a_[0], a_[1]) for a_ in up[k] if a_[6] > a_[2] + 0.01]
-            for s0, s1 in sorted(free_spans(0.15, L - 0.15, tk, 0.2), key=lambda s: s[0] - s[1]):
+            for s0, s1 in sorted(free_spans(0.15, L - 0.15, tk, 0.2), key=lambda s_: s_[0] - s_[1]):
                 for u0 in ((s0 + s1 - 1.24) / 2, s0, s1 - 1.24):
                     if u0 < s0 - 1e-6 or u0 + 1.24 > s1 + 1e-6: continue
                     rc = inside_rect(k, u0, u0 + 1.24, 0.64 + 0.30)
@@ -682,38 +782,47 @@ def resolve(r, W, quiet=False):
         if deskSide < 0: rec.set.append('desk: no room for it, left out')
     longE = we > ws; Lr = (ia1 - ia0) if longE else (ib1 - ib0)
     nlamps = 1 if Lr < 3.7 else 2; lampA = [0.0, 0.0]; lampB = [0.0, 0.0]
-    for i in range(nlamps):
-        off = 0.0 if nlamps == 1 else (i * 2 - 1) * (Lr / 2 - 1.15)
-        lampA[i], lampB[i] = (off, 0.0) if longE else (0.0, off)
+    for i_ in range(nlamps):
+        off = 0.0 if nlamps == 1 else (i_ * 2 - 1) * min(Lr / 2 - 1.15, Lr / 4)
+        lampA[i_], lampB[i_] = (off, 0.0) if longE else (0.0, off)
     nout = 0; outA = [0.0, 0.0]; outB = [0.0, 0.0]; outY = [0.0, 0.0]; armA = [0.0, 0.0]; armB = [0.0, 0.0]
     if lit and r.get('lamps_outside', 1):
-        d_ = door_up if (door_up and stair) else (door_low or door_up)
+        d_ = stair_door or door_low or door_up
         if d_:
-            k, u0, u1 = d_; yd = (y1 if (d_ is door_up) else 0.0) + 2.03
-            ul = u1 + 0.30 if u1 + 0.45 < LEN[k] else u0 - 0.30
-            p_ = on_wall(k, we, ws, ul, 0.36); q_ = on_wall(k, we, ws, ul, 0.0)
-            outA[0], outB[0], armA[0], armB[0] = p_[0], p_[1], q_[0], q_[1]; outY[0] = min(yd + 0.12, eaves - 0.55); nout = 1
-        if int(r.get('lamps_outside', 1)) >= 2:
-            k = front; p_ = on_wall(k, we, ws, 0.3, 0.36); q_ = on_wall(k, we, ws, 0.3, 0.0)
+            k, u0, u1 = d_; upper = d_ is door_up and storeys >= 2; R_ = UP_R if (upper or storeys < 2) else LO_R; LL = wall_of(k, R_)[3]
+            yd = (y1 if upper else 0.0) + 2.03
+            ul = u1 + 0.30 if u1 + 0.45 < LL else u0 - 0.30
+            p_ = on(k, R_, ul, 0.36); q_ = on(k, R_, ul, 0.0)
+            outA[0], outB[0], armA[0], armB[0] = p_[0], p_[1], q_[0], q_[1]; outY[0] = min(yd + 0.12, (eaves if (upper or storeys < 2) else y1) - 0.55); nout = 1
+            if dist[k] is not None and dist[k] < 3.3 and stand != 5:      # a wall a track passes close by: the lamp hangs over the cars' heads, under the eaves, or there is none
+                clear_y = 3.84 + 0.30 - (floor if floor > -999 else 0.0)
+                if eaves - 0.50 >= clear_y: outY[0] = max(outY[0], min(eaves - 0.50, max(clear_y, eaves - 0.55)))
+                else: nout = 0
+        if int(number(r.get('lamps_outside'), 1)) >= 2:
+            k = front; p_ = on(k, UP_R, 0.3, 0.36); q_ = on(k, UP_R, 0.3, 0.0)
             outA[nout], outB[nout], armA[nout], armB[nout] = p_[0], p_[1], q_[0], q_[1]; outY[nout] = eaves - 0.55; nout += 1
     T.update(chimney=chimney, chA=chA, chB=chB, machine=machine, levers=levers, machSide=machSide, machU0=machU0, machU1=machU1, deskSide=deskSide, deskU0=deskU0,
              nlamps=nlamps, lampA=lampA, lampB=lampB, nout=nout, outA=outA, outB=outB, outY=outY, armA=armA, armB=armB)
 
     # ---- awnings; a name board
-    aw = r.get('awning'); awn = []
-    sides = []
-    if isinstance(aw, dict): sides = [side_of(s_) for s_ in (aw.get('sides') or ([aw.get('side')] if aw.get('side') else []))]
+    aw = r.get('awning'); awn = []; awnc = (107, 115, 92); awnPlain = 0
+    sides = []; akind = ''
+    if isinstance(aw, dict):
+        sides = [side_of(s_) for s_ in (aw.get('sides') or ([aw.get('side')] if aw.get('side') else []))]; akind = str(aw.get('kind') or '').lower()
+        if aw.get('colour') not in (None, ''): awnc = colour(rec, 'awning colour', aw.get('colour'), 'olive')
+        awnPlain = 1 if any(w_ in akind for w_ in ('metal', 'pent', 'corrugated', 'board', 'iron')) else 0
     elif isinstance(aw, list): sides = [side_of(s_) for s_ in aw]
     elif isinstance(aw, str): sides = [side_of(aw)]
     elif aw is True: sides = [front]
-    for k in [s_ for s_ in sides if s_ is not None][:2]:
-        hs = [h_ for h_ in up[k] if h_[6] <= h_[2] + 0.01]
-        if baySide == k:
-            lo = min([bayU0] + [h_[0] for h_ in hs]) - 0.1; hi = max([bayU1] + [h_[1] for h_ in hs]) + 0.1; out_ = bayDepth
+    for k in [s_ for s_ in sides if s_ is not None][:4]:
+        hs = [h_ for h_ in up[k] if h_[6] <= h_[2] + 0.01]; drs = [h_ for h_ in up[k] if h_[6] > h_[2] + 0.01]
+        if 'door' in akind and drs: lo = drs[0][0] - 0.15; hi = drs[0][1] + 0.15; out_ = 0.0
+        elif baySide == k: lo = min([bayU0] + [h_[0] for h_ in hs]) - 0.1; hi = max([bayU1] + [h_[1] for h_ in hs]) + 0.1; out_ = bayDepth
         elif hs: lo = min(h_[0] for h_ in hs) - 0.18; hi = max(h_[1] for h_ in hs) + 0.18; out_ = 0.0
         else: continue
+        if 'pent' in akind or 'length' in akind: lo, hi = 0.02, LEN[k] - 0.02
         awn.append((k, max(lo, 0.02), min(hi, LEN[k] - 0.02), out_))
-    T['awn'] = awn
+    T['awn'] = awn; T['awnc'] = awnc; T['awnPlain'] = awnPlain
     sg = r.get('sign'); sign = None; signSide = -1; signU = signY = 0.0
     if isinstance(sg, dict): text = sg.get('text'); signSide = side_of(sg.get('side'), front)
     else: text = sg if isinstance(sg, str) else None; signSide = front
@@ -735,27 +844,27 @@ def col(c): return '{%d, %d, %d, 255}' % tuple(c)
 def cstr(s): return '"%s"' % s.replace('\\', '\\\\').replace('"', '\\"')
 def row(T):
     Z = [0, 0, 0, 0, 0, 0, 0]
-    up = ', '.join('{' + ', '.join(hole(h) for h in (T['up'][k] + [Z] * 4)[:4]) + '}' for k in range(4))
+    up = ', '.join('{' + ', '.join(hole(h) for h in (T['up'][k] + [Z] * 6)[:6]) + '}' for k in range(4))
     low = ', '.join('{' + ', '.join(hole(h) for h in (T['low'][k] + [Z] * 3)[:3]) + '}' for k in range(4))
-    awn = (T['awn'] + [(-1, 0, 0, 0)] * 2)[:2]
+    awn = (T['awn'] + [(-1, 0, 0, 0)] * 4)[:4]
     p = []
     p.append('%s, %s, %s, %s, %s, %s, {%d, %d}' % (cstr(T['name']), f(T['x']), f(T['z']), f(T['rail']), '%.5ff' % T['e'][0], '%.5ff' % T['e'][1], T['sec'][0], T['sec'][1]))
-    p.append('%d, %s, %s, %s, %s, %s, %s, %s' % (T['stand'], f(T['floor']), f(T['we']), f(T['ws']), f(T['y1']), f(T['yb']), f(T['yh']), f(T['ye'])))
-    p.append('%d, %d, %d, %d, %s, %s, %d, %s, %s, %s, %s' % (T['roof'], T['ridgeE'], T['seams'], T['fall'], '%.4ff' % T['pitch'], f(T['overhang']), T['clad'], col(T['body']), col(T['trim']), col(T['sash']), col(T['roofc'])))
-    p.append('{%s}, {%s}' % (up, ', '.join(str(min(4, len(T['up'][k]))) for k in range(4))))
+    p.append('%d, %s, %s, %s, %s, {%s}, %s, %s, %s, %s' % (T['stand'], 'SWT_ON_THE_GROUND' if T['floor'] <= -999 else f(T['floor']), f(T['rise']), f(T['we']), f(T['ws']), ', '.join(f(v) for v in T['lowIn']), f(T['y1']), f(T['yb']), f(T['yh']), f(T['ye'])))
+    p.append('%d, %d, %d, %d, %s, %s, %d, %s, %s, %s, %s, %s' % (T['roof'], T['ridgeE'], T['seams'], T['fall'], '%.4ff' % T['pitch'], f(T['overhang']), T['clad'], col(T['body']), col(T['body2']), col(T['trim']), col(T['sash']), col(T['roofc'])))
+    p.append('{%s}, {%s}' % (up, ', '.join(str(min(6, len(T['up'][k]))) for k in range(4))))
     p.append('{%s}, {%s}' % (low, ', '.join(str(min(3, len(T['low'][k]))) for k in range(4))))
     p.append('%d, %s, %s, %s, %s, %s, %s' % (T['baySide'], f(T['bayU0']), f(T['bayU1']), f(T['bayDepth']), f(T['bayCant']), hole(T['bayFront']), hole(T['bayEnd'])))
-    p.append('%d, %s, %s, %s, %s, %s, %d, %d' % (T['stair'], f(T['stA']), f(T['stB']), '%.5ff' % T['stFa'], '%.5ff' % T['stFb'], f(T['stLand']), T['stTurn'], T['stWall']))
+    p.append('%d, %s, %s, %s, %s, %s, %s, %d, %d' % (T['stair'], f(T['stTop']), f(T['stA']), f(T['stB']), '%.5ff' % T['stFa'], '%.5ff' % T['stFb'], f(T['stLand']), T['stTurn'], T['stWall']))
     p.append('%d, %s, %s' % (T['chimney'], f(T['chA']), f(T['chB'])))
-    p.append('{%d, %d}, {%s, %s}, {%s, %s}, {%s, %s}' % (awn[0][0], awn[1][0], f(awn[0][1]), f(awn[1][1]), f(awn[0][2]), f(awn[1][2]), f(awn[0][3]), f(awn[1][3])))
+    p.append('{%s}, {%s}, {%s}, {%s}, %s, %d' % (', '.join(str(a[0]) for a in awn), ', '.join(f(a[1]) for a in awn), ', '.join(f(a[2]) for a in awn), ', '.join(f(a[3]) for a in awn), col(T['awnc']), T['awnPlain']))
     p.append('%s, %d, %s, %s' % (cstr(T['sign']) if T['sign'] else 'nullptr', T['signSide'], f(T['signU']), f(T['signY'])))
     p.append('{%s}, {%s}, %d, %d, %s, %s, %d' % (', '.join(f(v) for v in T['dk']), ', '.join(f(v) for v in T['dk2']), T['dkRail'], T['dkTrack'], f(T['dkReach']), f(T['dkReach2']), T['dkCols']))
     p.append('%d, %d, %d, %d, %s, %s, %d, %s' % (T['lit'], T['machine'], T['levers'], T['machSide'], f(T['machU0']), f(T['machU1']), T['deskSide'], f(T['deskU0'])))
     p.append('%d, {%s, %s}, {%s, %s}' % (T['nlamps'], f(T['lampA'][0]), f(T['lampA'][1]), f(T['lampB'][0]), f(T['lampB'][1])))
     p.append('%d, {%s}, {%s}, {%s}, {%s}, {%s}' % (T['nout'], *[', '.join(f(v) for v in T[k]) for k in ('outA', 'outB', 'outY', 'armA', 'armB')]))
-    p.append('%d, %s, %s, %s, %s' % (T['shedSide'], f(T['shedU0']), f(T['shedU1']), f(T['shedDepth']), f(T['shedH'])))
+    p.append('%d, %s, %s, %s, %s, %d, {%d, %d, %d}, {%d, %d, %d, %d}' % (T['shedSide'], f(T['shedU0']), f(T['shedU1']), f(T['shedDepth']), f(T['shedH']), T['shedFlat'], *T['shedWin'], *T['baseWin']))
     return '  {' + ',\n   '.join(p) + '},\n'
-def resolve_all(W=None, quiet=True):
+def resolve_all(W=None):
     W = W or load_world(); out = []; left = []
     for r in read_records():
         T, why = resolve(r, W)
@@ -779,9 +888,10 @@ def main():
     for T in towers:
         lat, lon = unproj(W, T['x'], T['z'])
         print('%s (%s)' % (T['name'], T['record'].get('_file', '')))
-        print('    at x %.1f z %.1f (%.6f, %.6f), s %.0f; %.2f m from %s, rails at %.2f; its own east (%.3f, %.3f); sections %d main, %d Evanston'
-              % (T['x'], T['z'], lat, lon, T['s'], T['track_d'], T['track'], T['rail'], T['e'][0], T['e'][1], T['sec'][0], T['sec'][1]))
+        print('    at x %.1f z %.1f (%.6f, %.6f), s %.0f, %.1f m from the route; %.2f m from %s, rails at %.2f; its own east (%.3f, %.3f); sections %d main, %d Evanston'
+              % (T['x'], T['z'], lat, lon, T['s'], T['d_route'], T['track_d'], T['track'], T['rail'], T['e'][0], T['e'][1], T['sec'][0], T['sec'][1]))
         if 'shift' in T: print('    moved %.2f m east, %.2f m north of its recorded place: %s' % T['shift'])
+        if 'shift_own' in T: print('    moved %.2f m to its own east, %.2f m to its own north: %s' % T['shift_own'])
         print('    tracks before its walls: ' + ', '.join('%s %s' % (NAME[k], ('%.2f m' % T['dist'][k]) if T['dist'][k] is not None else 'none') for k in (N_, E_, S_, W_)) + '; front %s' % NAME[T['front']])
         if T['set']: print('    set by this tool: ' + '; '.join(T['set']))
     for nm, fn, why in left: print('%s (%s): %s' % (nm, fn, why))
