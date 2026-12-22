@@ -10739,3 +10739,13 @@ The owner asked for "era and locale appropriate bumpers at the end of switchouts
   and the bridges between walls that stand on the slant.
 - **To check at the publish.** Nothing to rebuild. `make check`; no drive is needed for it (nothing that the tests
   measure was changed), but the group's drive between Wilson and Howard passes over all of it.
+
+## A switch tower's name holds all the way in (not yet published)
+
+After 0.2.67 a tower's name still went for a moment on the way in (the owner, 22 December 2026). Two causes, both in the
+boards' placing (`src/sim.cpp`). First, of two boards that overlap in the picture the later is left out, and the towers'
+were placed last: a tower's name went whenever a landmark's, a park's or a water's board stood over it, as the two river
+branches' do at Tower 18. The stations' and the towers' boards are now placed first and the others round them. Second, a
+tower's board stands over a low roof close beside the track, and near to it rose out of the top of the picture while the
+tower was still in it: it is now held down inside the picture (it then lies over the tower's own roof). Seen at Tower 18
+from the track on Lake Street at thirteen distances from 150 m to 12 m: the board is there in every one.

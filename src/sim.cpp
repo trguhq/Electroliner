@@ -2923,8 +2923,13 @@ void sim_draw(int w, int h) {
         }
         double rx0[12], rx1[12], ry0[12], ry1[12]; int nrect = 0, shown[PL_KINDS] = {0, 0, 0, 0, 0};
         static const int PL_MOST[PL_KINDS] = {2, 3, 2, 2, 2};
+        // (The stations' boards and the switch towers' are placed first and the others round them: a tower's name went
+        // for a moment whenever a landmark's, a park's or a water's board came to stand over it in the picture, since the
+        // later of two that overlap is left out, and the towers were last.)
+        for (int phase = 0; phase < 2; phase++)
         for (int k = 0; k < npk; k++) {
             const PlName& p = plNames[pk[k].i];
+            if ((p.kind == PL_STATION || p.kind == PL_TOWER) != (phase == 0)) continue;
             if (shown[p.kind] >= PL_MOST[p.kind]) continue;
             // a station's board hangs over the middle of its track, its foot 6.4 m over the rail, clear of the platforms'
             // roofs and above the signals; a landmark's line stands on its roof. Either is brought towards the eye along
@@ -2936,8 +2941,13 @@ void sim_draw(int w, int h) {
             else if (length(o - eye) > 80) o = eye + (o - eye) * (80 / length(o - eye));
             V3 dir = o - eye; const double dz = dot(dir, v.b * -1.0);
             if (dz < 4) continue;
-            const double tx = dot(dir, v.r) / dz, ty = dot(dir, v.u) / dz, S = m_max(1.0, dz * alpha / PL_LETTER);
+            const double tx = dot(dir, v.r) / dz, S = m_max(1.0, dz * alpha / PL_LETTER);
+            double ty = dot(dir, v.u) / dz;
             const double W = (pl_text_w(p.text) + 2 * PL_PAD) * S / dz, H = (PL_LETTER + 2 * PL_PAD) * S / dz, y0 = (p.landmark ? PL_LEAD : 0) * S / dz;
+            // a switch tower's board stands over a low roof close beside the track: near to, it rose out of the top of
+            // the picture while the tower was still in it. It is held down inside the picture instead (it then lies
+            // over the tower's own roof, which is what it names)
+            if (p.kind == PL_TOWER && ty + y0 + H > 0.94 * tanH && ty < tanH) { const double down = ty + y0 + H - 0.94 * tanH; ty -= down; o = o - v.u * (down * dz); }
             if (tx + W / 2 < -tanW || tx - W / 2 > tanW || ty + y0 + H < -tanH || ty > tanH) continue;
             bool over = false;
             for (int q = 0; q < nrect; q++) if (tx - W / 2 < rx1[q] && tx + W / 2 > rx0[q] && ty + y0 < ry1[q] && ty + y0 + H > ry0[q]) over = true;
