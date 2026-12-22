@@ -7155,3 +7155,230 @@ the windows and the entrances.
     Burlington Railroad's ticket office at the corner (the nomination: there in 1940; no picture found). The
     lattice mast on the roof today is later and is not drawn.
   - Triangles close to and far off: 13,718 and 1,937.
+
+## The Civic Opera Building, the Morrison Hotel, the Mather Tower and the American Furniture Mart (not yet published)
+
+Four more of the tall buildings of June 1950, until now stacks of boxes, are modelled as they stood: the Civic Opera
+Building and the Morrison Hotel by `src/opera_morrison.cpp` (`opera_morrison_model`; the kinds `civic_opera` and
+`morrison`), the Mather Tower and the American Furniture Mart by `src/mather_furniture.cpp` (`mather_furniture_model`;
+`mather` and `furniture_mart`). Their records in `data/skyline.json` carry a `"model"` block and tiers that follow the
+models (what their ground clears). For the three that stand, the masses and every height are measured on Cook County's
+lidar surface model of 2022 (Illinois State Geological Survey, `IL_Cook_DSM_2022`, 1 ft cells, read in each building's
+own frame over the sidewalk's level from `IL_Cook_DTM_2022`), the Mather Tower's thin octagon excepted (the surveys
+smear it; it is measured on a photograph of 1928); the survey shows the buildings as they are now, so what differed in
+1950 is from period photographs and named below. The Morrison Hotel is gone and nothing of it is measured. Far off (beyond the near skyline's 4.5 km) each is its
+masses and a pane to every three storeys of a bay, no ornament.
+
+- **The Civic Opera Building** (Graham, Anderson, Probst & White, 1927-29; opened 4 November 1929; the Kemper Insurance
+  Building from the end of 1948), 20 North Wacker Drive: the block between Wacker Drive (the old Market Street), Madison
+  Street, Washington Street and the river, 470 m west of the 'L' on Wells Street. Triangles close to and far off: 29,307
+  and 3,504. Sources: the Chicago Tribune of 20 November 1926, 4 and 16 January 1928, 4 November 1929 and 10 January 1959,
+  the longitudinal section of 1929 and the photographs of 6 September 1929, of the river front in 1929, of the Madison
+  Street bridge about 1930, of the Market Street stub in 1934 and of the building with the Kemper sign (Chicagology,
+  skyscrapers014); the lidar survey; the county's orthophotograph of 2018 (`IL_Cook_2018`); OpenStreetMap's outline (way
+  124865443); photographs of 1968 and 2006-2021 and a postcard of about 1930 (Wikimedia Commons, Category:Civic Opera
+  Building (Chicago, Illinois)); Television Digest's directory of 1949 (lantern.mediahist.org) and WMAQ-TV's booklet of
+  1968 (richsamuels.com); Wikipedia's "Civic Opera Building" and "Civic Opera House".
+  - "Rising 270 feet from the ground level will be the main body of the edifice, 21 stories high. It will have a frontage
+    of 400 feet on Wacker drive, 190 feet on Madison street, and 150 feet on Washington boulevard ... The additional 21
+    stories of the central tower, of which the base dimensions will be 240 feet by 70 feet, will rise to a height of 550
+    feet ... The building will be U-shaped ... An impressive colonnade will extend along the entire 400 feet of Wacker
+    drive frontage. Entrance to the opera house will be through a south end of the colonnade, entrance to the small
+    theater through the north end" (Tribune, 16 January 1928). "Counting the three floors under the peak roof, the
+    building rises to a height of 45 stories. Its exterior is largely Indiana limestone ... There are two TV transmitter
+    towers - NBC and ABC - on the roof ... The seating portion of the theater goes up seven floors and the stage 13
+    stories" (Tribune, 10 January 1959).
+  - *The plan and the heights* (the lidar survey; over the Wacker Drive sidewalk, 182.7 m above the sea): 120.6 m along
+    Wacker Drive, 56.5 m on Madison Street, 45.5 m on Washington Street, the river wall a broken line askew to the grid;
+    the colonnade 111 m long and 5.6 m deep, its roof 11.3 m, its end pavilions 13.8 m; the slab on Wacker Drive 19.9 m
+    deep, its roof 85.2 m (279 ft); a wing 20.4 m wide at either end, its attic 88.2 m; the tower 58.4 m long, flush with
+    the Wacker Drive wall, its parapet 154.5 m, a shoulder of 13.4 by 6.7 m at either end to 140.4 m, the middle 17 m of
+    its river face standing 1.2 m forward and rising to an arched head at 165.8 m; an attic set back behind the parapet
+    to 160.5 m; the hipped roof's ridge, north and south, 40 m long at 168.9 m (the cited 555 ft is 169.2 m). Between
+    the wings the opera house: the auditorium's roof 29.5 m, the stage house 54.0 m, the scenery floors north of it
+    49.0 m, the block along the river south of the stage 47.2 m, a lower bay beside either wing 39.8 m. The photographs
+    of 1929 and of the 1950s show the same masses; no later change of them was found (the Lyric Opera's works of 1993-96
+    were inside).
+  - *Drawn:* the colonnade (eighteen bays of columns between two pavilions with segmental pediments, THE CIVIC OPERA
+    HOUSE on the south one and THE CIVIC THEATRE on the north, a lantern hung in each bay, the lobbies' glass behind);
+    the base of three storeys on the other fronts (a tall opening under a pediment in each bay, a wreath over it, the
+    balconies' band, the fourth storey between two belts); the shaft in bays of paired windows between piers that run
+    up unbroken; the wings' top three storeys in tall openings between the piers and the attic over them, the piers
+    ending as finials; on Wacker Drive under the tower eleven bays whose fifth to ninth storeys have spandrels of dark
+    metal under a carved head; the tower's faces, its flanks' top three storeys in tall arched openings with a round
+    window over each, the parapet's finials, the shoulders; the river wall, blank to the balconies' band at 25 m, five
+    tall windows either side of the stage house's front (an arched window over a balcony, a curved head) and the name
+    carved in it; the rear walls over the opera house's roofs; the attic, the gray hipped roof with copper gutters; the
+    two television masts on the ridge with a red lamp each; the letters KEMPER INSURANCE over the river front.
+  - *June 1950.* Lumbermens Mutual Casualty, of the Kemper group, bought the building on 30 November 1948 and renamed it.
+    WENR-TV (ABC, channel 7) had its studio and transmitter in the building from 17 September 1948, its antenna 670 ft
+    above the ground; WNBQ (NBC, channel 5) its transmitter there from 9 October 1948, 625 ft (Television Digest, 1949):
+    the two masts are drawn with their antennas centred at those heights (204.2 and 190.5 m). The sign is drawn from a
+    photograph that shows the masts (so later than autumn 1948) and was published with the Tribune's article of 10
+    January 1959; Wikipedia has the sign "during the 1950s and 1960s". `O_KEMPER_SIGN` in the source turns it off.
+  - *After dark:* the colonnade's lanterns and the lobbies from dusk ("light will flash from the fifty-five massive
+    lanterns and lamps which sway and gleam along the 365 feet of the colonnade", Tribune, 4 November 1929), the offices
+    one by one (about a fifth), a red lamp on each mast. No floodlighting was found, and none is drawn; the sign is not
+    lit (no source for its lighting).
+  - ESTIMATED: the storeys' heights (the base 14.6 m, the fourth storey to 18.3 m, fifteen of 3.66 m, the wings' arcade
+    to 84.4 m; the tower's 3.647 m) from the photograph of 6 September 1929; the bays (nine on Madison Street and five
+    on each wing's Wacker Drive end counted on the photographs; fifteen between on Wacker Drive; seven on Washington
+    Street; two wide bays on the wings' river ends); the river wall's levels (the balconies 25.5 m, the tall windows to
+    45.4 m); the masts' forms (poles with a superturnstile's bays) and which stood at which end of the ridge; the sign's
+    size.
+  - ASSUMED: the Wacker Drive face of the tower's middle (five even bays; the flanks' tall openings are on the
+    photograph of 2015); the wings' and the slab's inner faces and the rear walls of buff brick over the opera house's
+    roofs; the roof's gray unchanged since 1950 (its covering not found); the limestone's soot (the colour photograph
+    of 1968); the sign in place by June 1950; the lanterns in use in 1950; the mast lamps; the name carved on the river
+    wall as original.
+  - *Position and the scene.* The record stood 5 m from the outline's middle; it now stands on it (41.8825595,
+    -87.6374793), the grid turned 1.1 degrees. Its ground tiers follow the plan (the slab, the colonnade, the two wings,
+    the opera house). The scene draws the river's east bank a few metres west of the river wall, which in truth stands
+    in the water; the river's outline is the scene's, not changed here.
+
+- **The Morrison Hotel** (Marshall & Fox, from 1913; the tower section Holabird & Roche, 1925; a fourth section 1930-31;
+  razed 1965 for the First National Bank's tower), the south-east corner of Clark and Madison Streets, 260 m east of the
+  'L' on Wells Street. Triangles close to and far off: 24,510 and 2,206. Nothing of it stands and no measured plan was
+  found, so nothing here is measured on the building. Sources: the Chicago Examiner of 29 October 1911, the Inter Ocean
+  of 10 April 1913, the Chicago Tribune of 20 March 1928, 12 January 1940 (with a map of the hotel's four sections), 9
+  April 1953 and 3 January 1965, a photograph of 1925 from the north-west and one of about 1960 from the north-east
+  (Chicagology, skyscrapers035); postcards of about 1930 and one dated 1941 (Curt Teich, the Newberry Library's collection through
+  CARLI) and a colour postcard of about 1950 (Chicago YIMBY's article on the hotel); the county's air photograph of 1938
+  (`cook1938`); OpenStreetMap's centre lines of Clark and Madison Streets; Wikipedia's "Morrison Hotel (Chicago)".
+  - "The first section of 21 stories was erected in 1911 ... located at 71 to 79 West Madison. The second section ... was
+    built a few years later, at the southeast corner of Madison and Clark. This was followed, in 1925, by the third or
+    tower section, of 42 stories, with 860 rooms, fronting at 15 to 29 South Clark. The fourth section, of 450 rooms,
+    located at 67 West Madison, was built in 1930 ... [it] was sliced off the building in 1937 to become the Hotel
+    Chicagoan. All openings between this and the adjoining units were bricked up" (Tribune, 12 January 1940; the First
+    National Bank bought the Chicagoan in April 1953 and it was joined to the Morrison again: in June 1950 the east
+    quarter of the block was another hotel in the same walls). "The first two floors will be of white Vermont granite.
+    The nineteen stories remaining will be of red brick and white terra cotta" (Inter Ocean, 10 April 1913).
+  - *The plan* is the Tribune's map, which is drawn to scale (the first section's "67 1/2 by 190 foot plot" fits it both
+    ways): the corner section 28.5 m on Madison Street by 29.9 m on Clark Street, the tower section 28.5 by 34.9 m south
+    of it, the first section 20.6 m wide and 57.9 m deep to the alley, the fourth 18.8 m wide; 67.9 m on Madison Street
+    and 64.8 m on Clark Street in all, laid on the two streets' lines (each street 80 ft wide about OpenStreetMap's
+    centre line), the grid turned 1.15 degrees. The air photograph of 1938 shows the same arrangement: one block at the
+    corner, a light court open to the alley between the rear wings of the first and fourth sections, the tower over the
+    south end of the Clark Street front.
+  - *The tower* stands over the Clark Street front of its section, its west face the front's own (the photograph of
+    1925, the postcard of about 1950) and its north face about on the line between the second and third sections; 526 ft
+    (160.3 m) is the height cited, without a first source, and 45 or 46 storeys (the Tribune says 42).
+  - *Drawn:* the two street fronts under one cornice (shops, a storey of tall round-arched windows in rusticated stone,
+    a storey between two white bands, fourteen storeys of paired windows in the brick, a storey between bands, three
+    more, the frieze and cornice; ten bays on Madison Street as the photograph of about 1960 shows, nine on Clark
+    Street), the entrance's canopy on Madison Street and one on Clark Street; the rear wings, the court with its low
+    roof and skylight, the east wall blank where the Hartford Building stood against it; the tower's four faces ribbed
+    with brick piers, its corners cut back for the top five storeys, the band at its head, the top stage set in with
+    tall windows between terra cotta piers, the penthouse and two flagpoles; the blade sign MORRISON at the corner.
+  - *June 1950.* The roof sign HOTEL MORRISON of the 1925 photograph and the cards of about 1930 is not on the card the
+    Newberry Library dates 1941 nor on any later picture, and is not drawn; the tall sign MORRISON HOTEL on the tower's north face is on the photograph of about 1960 only
+    (the hotel was sold and renovated in 1952) and is not drawn; the blade sign at the corner, blue-green with yellow
+    letters, is on the colour postcard of about 1950 (its cars are of 1949-50) and is drawn. `M_CORNER_SIGN` in the
+    source turns it off.
+  - *After dark:* the rooms' windows one by one, the shops and the canopies' lamps. No floodlighting and no lit sign
+    was found in any source; the blade sign is drawn unlit.
+  - ESTIMATED: every height but the cited top (the ground storey 6 m, the arched storey to 14.5 m, the third to 19 m,
+    3.1 m a storey above, the main cornice 77 m, the tower's band 143.1 m, its top stage 155.5 m: storeys counted on the
+    photograph of about 1960, give or take 4 m); the tower's plan (21 m east and west by 27.2 m, from three and four bays
+    on the photographs and about 23 m east and west on the air photograph, in which tall buildings lean: give or take
+    3 m); the position on the ground (give or take 3 m); the brick's and terra cotta's shades under the soot of 1950.
+  - ASSUMED: the rear and court walls (common brick, plain windows) and the windows of the east wall above the Hartford
+    Building's roof; the roof houses' places; the share of rooms lit (42 in 100); the blade sign in place in June 1950.
+  - *Not drawn:* a tall thin chimney that shows behind the roofs on the photograph of about 1960 (whose it was, and
+    where it stood, was not found).
+  - *Position and the scene.* The record's plan was a guess (confidence 1, "No plan dimensions found"): a block of 36
+    by 40 m with a bar along Madison Street and a slender square tower of 18 m stepping to 13 and 8 m. It is now the
+    whole plan, centred on it (41.8815826, -87.6303054), the tower a slab of 21 by 27 m with a flat top; its ground
+    tiers are the sections, the wings and the court. The scene's stand-in buildings east and south of it (the Hartford Building's site and the
+    First National Bank's) are the scene's own and are not changed here.
+
+- **The Mather Tower** (Herbert Hugh Riddle, 1926-28; "The Lincoln Tower" on a postcard of the 1940s), 75 East Wacker
+  Drive, 70 m east of the 'L' on Wabash Avenue and some 250 m north of its curve into Lake Street. Triangles close to and far
+  off: 6,671 and 1,244. Sources: the Chicago Tribune of 18 July 1926 and an advertisement of 11 February 1928, the Chicago
+  Architectural Photographing Company's photograph of 1928 from across the river and Kaufmann & Fabry's of 1929
+  (Chicagology, skyscrapers031); a photograph of 1950 from the north-east, one of Michigan Avenue of 20 June 1945 and the
+  Curt Teich postcards "The Lincoln Tower, 75 East Wacker Drive" and "Wacker Drive at Night" (Wikimedia Commons,
+  Category:Mather Tower; the Newberry Library's NBY 417188 and 415585); the county's lidar surface models of 2008, 2018
+  and 2022 and its orthophotograph of 2018; OpenStreetMap's outline (way 147399564); Wikipedia's "Mather Tower".
+  - "It will soar skywards 519 feet above the boulevard level ... the architecture will be along Gothic lines and the
+    exterior will be of semi-glazed terra cotta. The building above the twenty-fifth floor will be octagonal in shape.
+    There'll be forty-two stories, surmounted by an observatory. Mr. Mather recently bought the Wacker drive site,
+    65x100" (Tribune, 18 July 1926). "In 2000 the 4-story 'cupola' at the top of the building was demolished ... In
+    November 2002 ... a helicopter lifted the steel framework for a new cupola" (Wikipedia): today's top is a copy, and
+    the model's top is the photograph's of 1928, which the photographs of 1945 and 1950 show still in place.
+  - *The plan and the heights.* The lot lies askew to the grid, its 20.4 m front along Wacker Drive 55.3 degrees north
+    of east and 30.7 m deep (the outline; the lidar's walls fit it within half a metre), so the record's `grid_deg` is
+    55.3 and its ground tiers are squares along the lot's length. The box's roof is 83 m over the drive's sidewalk (lidar:
+    82.4 to 84.1 m), the full height 26.85 m deep, with two narrow steps at the rear (53.2 and 29.1 m). The octagon's
+    flats are parallel to the walls (the orthophotograph) and its middle is on the box's axis 1.5 m toward the front.
+    The lidar smears so thin a tower (the survey of 2022 has a hole in it; those of 2008 and 2018 reach 155.5 and
+    156.0 m and miss the lantern), so the stages are measured on the photograph of 1928, scaled by the front's width
+    and the cited 521 ft (0.171 m a pixel): 15.3 m across the flats to 106.5 m, 14.0 m to 127 m, 12.3 m to 139 m, 11.0 m
+    to 145.8 m, the open belvedere 8.8 m to 153 m, the lantern 2.9 m (the cited 9.5 ft) from 155.4 m to the tip at
+    158.8 m. The lidar's widths at 100, 110-120, 130, 140 and 145 m (14.5-15.0, 13.0-14.2, 12.5-12.8, 11.0-11.5 and
+    9.2-10.2 m) agree. The references' "41 ft" at the octagon's foot fits the third stage, not the foot.
+  - *Drawn:* the front's five bays (three wide ones of three windows between two narrow ones), the piers unbroken from
+    the base to the crown, the shop windows and the entrance, the dark ornamented spandrels of the third to sixth
+    storeys and the band over them, the crown of pointed openings two storeys high with a pinnacle on every pier, round
+    the front and both flanks; the flanks plain with a column of windows next the front; the rear wall and its two
+    steps; the octagon's foot with a stout pinnacle on each corner, its stages of three and then two windows to a face
+    between corner piers with a finial at each setback, the tall traceried windows of the fourth stage, the open
+    belvedere, the steep roof, the lantern and its cap.
+  - *June 1950.* The tower stood clear on both sides: a parking lot and a low building between it and the London
+    Guarantee Building (the photograph of 1950; a hotel addition of 2016 fills it now) and low old buildings to the
+    south-west (the Executive House of 1958 now). No sign, flag or aerial is on any picture and none is drawn.
+  - *After dark:* the offices' windows one by one. The night postcard of about 1930 paints the tower white with a light
+    on its top; nothing of about 1950 shows floodlighting or a beacon, so none is drawn.
+  - ESTIMATED: the octagon's widths (give or take 1 m) and levels (2 m); the storeys (the base 8.1 m, four of 3.9 m,
+    eighteen of 3.3 m); the crown's height (86.6 m) and its pinnacles; the terra cotta's shade.
+  - ASSUMED: the flanks beyond the column of windows next the front (plain, one more column toward the rear; no
+    photograph of a whole flank or of the rear was found, and these are the sides the 'L' looks at); the rear steps as
+    the survey of 2022 shows them; the roof's dark colour.
+  - *Position and the scene.* The record's boxes stood square to the compass; the model is turned to the drive and
+    stands on the outline's middle (41.8876141, -87.6254422), 2 m from the old point. The scene draws the London
+    Guarantee Building next door as a plain box that reaches to within a few metres of the tower (today's outline with
+    the addition of 2016); it is the scene's own and is not changed here.
+
+- **The American Furniture Mart** (the east part Henry Raeder with Nimmons and Dunning, 1923-24; the west part and the
+  tower George C. Nimmons & Co. and N. Max Dunning, 1925-26), 666 Lake Shore Drive (680 since 1988): the whole block
+  between Lake Shore Drive, Erie Street, Huron Street and McClurg Court, 1.25 km east of the line, far outside where the
+  other models stand. Triangles close to and far off: 17,031 and 1,695. Sources: the National Hotel Reporter of 27 June
+  1923, the Chicago Tribune of 8 February 1925 with the architects' view of the tower, Bishop and Gilbert's "Chicago's
+  Accomplishments and Leaders" (1932) and a photograph of 1924 (Chicagology, skyscrapers001); photographs of the McClurg
+  Court front of 1938 and 2010 (Wikimedia Commons, Category:680 North Lake Shore Drive); the county's lidar survey of
+  2022 and its photograph from the air of 1938; OpenStreetMap's outline (way 151989532); Wikipedia's "680 North Lake
+  Shore Drive".
+  - "George C. Nimmons Co. and N. Max Dunning were associate architects of the above 472 foot tower annex to the big
+    American Furniture Mart, which when completed will cover the entire block bounded by Lake Shore drive, Erie, Huron,
+    and McClurg court. The tower will face west on McClurg ... The part now built is sixteen stories" (Tribune, 8
+    February 1925). "Its seventeen stories surmounted by a 474-foot tower ... In ground area 500 by 200 feet" (Bishop and
+    Gilbert, 1932).
+  - *The plan and the heights* (the lidar survey; over the street, 180.5 m above the sea): 167.7 m from the west wall to
+    the east tip and 65.6 m from Huron Street's wall to Erie Street's; the east end askew along Lake Shore Drive, so
+    that the Huron Street front is 136.5 m long and the Erie Street front 167.7 m (already so on the photograph of
+    1938); the east part's roof 64.7 m (sixteen storeys), the west part's, 25.3 m long, 80.5 m (twenty); the tower in
+    the middle of the west front, about 16.6 m square, its eaves 120.8 m, the top of its lantern 144.8 m (the cited
+    474 ft is 144.5 m). The record's point was 30 m south and 19 m west of the block's middle and its tower stood 50 m
+    in from the west front; the record now stands on the block's middle (41.8946683, -87.6166644), the grid turned 0.9
+    degrees, and its ground tiers are the two parts and three steps for the askew end.
+  - *Drawn:* the fronts in bays of paired windows between piers, a stone base of two storeys, a belt under the top three
+    storeys and a parapet; the west part darker than the east; the McClurg Court front with a corner pavilion at
+    either end (its top three storeys in terra cotta under a little gable), two bays, the tower, and the Gothic porch at
+    the tower's foot; the tower's shaft in three bays, its belfry of three tall windows under traceried heads to a
+    face, a turret with a spirelet on each corner, the steep roof with a dormer to each face, the lantern and its dome;
+    the east part's roof houses and the house behind the tower.
+  - *June 1950.* Nothing was found that changed the outside between 1950 and the lidar survey but the roof's paint.
+    The tower's roof is drawn blue with gilt hips and a gilt dome ("blue and gold tower", Tribune, 1925; so today).
+  - *After dark:* the showrooms' windows, few of them lit. No floodlighting or sign was found and none is drawn.
+  - ESTIMATED: the storeys (a base of 9 m, 3.98 m a storey); the numbers of bays (18 on Huron Street, 23 on Erie
+    Street and 12 on the drive for the east part, 4 on each street for the west, from bays of 6.1 m); the tower's
+    width on the front (17.6 m: 16.6 m on the lidar, nearer 18 m on the photograph of 2010) and its levels between
+    the roof, the eaves and the top; the brick's shades.
+  - ASSUMED: the roof's blue and gold in 1950 as built (no colour picture of about 1950 was found); the east part's
+    three fronts alike (the photograph of 1924 shows two); the low roof houses as the survey has them; a tenth of the
+    windows able to light. Not drawn: the fire escapes of the photograph of 1924, and the letters on a frame at the
+    thirteenth storey that it shows (nothing of about 1950 has them).
+  - *The scene there.* The scene has ground and ordinary buildings round the block but no streets (Erie and Huron
+    Streets, McClurg Court and Lake Shore Drive are not drawn there), and its lake's edge lies some 150 m east of the
+    building's east end, where in 1950 the drive and the shore lay just beyond it; these are the scene's and are not
+    changed here. From the 'L' the tower shows over the roofs from about Grand Avenue, 1.6 km off.

@@ -530,123 +530,170 @@
   "name": "Civic Opera Building (called Kemper Insurance Building from 1949)",
   "name_today": "Civic Opera Building / Civic Opera House",
   "address": "20 N. Wacker Drive (Wacker, Madison, Washington and the river)",
-  "lat": 41.8826,
-  "lon": -87.63747,
+  "lat": 41.8825595,
+  "lon": -87.6374793,
   "year": 1929,
   "height_ft_cited": 555,
   "height_m": 169.2,
-  "top_m": 169.2,
+  "top_m": 168.9,
   "floors": 45,
   "plan": {
-   "ew_m": 52.0,
-   "ns_m": 122.0,
-   "shape": "trapezoid along the river (190 ft on Madison, 150 ft on Washington, 400 ft on Wacker); the 'throne': tall slab on Wacker, two wings to the river, low opera house between them facing the river",
-   "note": "Frontages sourced (1928 Tribune via Chicagology); ew_m is the mean depth. Main body 21 storeys / 270 ft and tower base 240 x 70 ft are sourced."
+   "ew_m": 63.8,
+   "ns_m": 121.0,
+   "shape": "the whole block: a slab of 22 storeys along Wacker Drive with a colonnade before it, a wing of the same height at either end running back to the river (the river wall askew, so the Madison Street front is the longer), the opera house between the wings behind a blank wall on the river (the auditorium to the south, the stage house in the middle, the scenery floors and the Civic Theatre to the north), and on the slab the tower of 45 storeys: a shoulder at either end, the middle of its river face standing forward, a set-back attic and a hipped roof with a north-south ridge",
+   "note": "Frontages 190 ft on Madison Street, 150 ft on Washington Street and 400 ft on Wacker Drive, the main body 270 ft, the tower's base 240 by 70 ft (Chicago Tribune, 16 January 1928); OpenStreetMap's outline (way 124865443) 63.8 by 121 m with the colonnade. The masses and every height measured on the county's lidar surface model of 2022 (ISGS, IL_Cook_DSM_2022), over the Wacker Drive sidewalk at 182.7 m above the sea: the colonnade's roof 11.3 m; the slab's roof 85.2 (279 ft), the wings' attic 88.2; the tower's shoulders 140.4, its parapet 154.5, the attic's eaves 160.5, the ridge 168.9 (554 ft; cited 555); the auditorium's roof 29.5, the block on the river 47.2, the scenery floors 49.0, the stage house 54.0. The masses agree with the photographs of 1929 and of the 1950s. Storeys' heights and the bays' counts [estimated] from the photographs of 1929 and 2015."
   },
   "tiers": [
    {
     "from_m": 0,
-    "to_m": 42,
-    "ew_m": 52,
-    "ns_m": 122,
-    "offset_east_m": 0,
+    "to_m": 85.2,
+    "ew_m": 19.9,
+    "ns_m": 120.6,
+    "offset_east_m": 15.25,
     "offset_south_m": 0,
     "shape": "box",
-    "note": "full-block lower mass incl. auditorium (7 floors) and stage house (13 storeys) on the river side [estimated]"
+    "note": "the slab on Wacker Drive: 22 storeys, its roof 85.2 m (lidar; '270 feet', Tribune 1928)"
    },
    {
-    "from_m": 42,
-    "to_m": 82.3,
-    "ew_m": 22,
-    "ns_m": 122,
-    "offset_east_m": 15,
+    "from_m": 0,
+    "to_m": 11.3,
+    "ew_m": 5.6,
+    "ns_m": 111.0,
+    "offset_east_m": 28.0,
     "offset_south_m": 0,
     "shape": "box",
-    "note": "Wacker Drive slab, 21-22 storeys, 270 ft (sourced)"
+    "note": "the colonnade along Wacker Drive, 365 ft (sourced), its roof 11.3 m (lidar)"
    },
    {
-    "from_m": 42,
-    "to_m": 82.3,
-    "ew_m": 30,
-    "ns_m": 24,
-    "offset_east_m": -11,
-    "offset_south_m": -49,
+    "from_m": 0,
+    "to_m": 88.2,
+    "ew_m": 46.8,
+    "ns_m": 20.4,
+    "offset_east_m": 1.8,
+    "offset_south_m": -50.1,
     "shape": "box",
-    "note": "north wing toward the river (arm of the throne), 22 storeys (sourced) [estimated]"
+    "note": "the north wing, to the river (its end askew); the attic's top 88.2 m (lidar)"
    },
    {
-    "from_m": 42,
-    "to_m": 82.3,
-    "ew_m": 30,
-    "ns_m": 24,
-    "offset_east_m": -11,
-    "offset_south_m": 49,
+    "from_m": 0,
+    "to_m": 88.2,
+    "ew_m": 56.1,
+    "ns_m": 20.4,
+    "offset_east_m": -2.85,
+    "offset_south_m": 50.1,
     "shape": "box",
-    "note": "south wing, mirror [estimated]"
+    "note": "the south wing, on Madison Street"
    },
    {
-    "from_m": 82.3,
-    "to_m": 128,
-    "ew_m": 21.3,
-    "ns_m": 73.2,
-    "offset_east_m": 15,
+    "from_m": 0,
+    "to_m": 49.0,
+    "ew_m": 32.6,
+    "ns_m": 79.8,
+    "offset_east_m": -11.0,
     "offset_south_m": 0,
     "shape": "box",
-    "note": "tower, base 240 x 70 ft (sourced)"
+    "note": "the opera house between the wings: the auditorium's roof 29.5 m, the river block 47.2, the scenery floors 49.0 (lidar)"
    },
    {
-    "from_m": 128,
-    "to_m": 152,
-    "ew_m": 19,
-    "ns_m": 46,
-    "offset_east_m": 15,
+    "from_m": 49.0,
+    "to_m": 54.0,
+    "ew_m": 33.0,
+    "ns_m": 17.5,
+    "offset_east_m": -11.2,
+    "offset_south_m": 0.25,
+    "shape": "box",
+    "note": "the stage house, 54.0 m (lidar)"
+   },
+   {
+    "from_m": 85.2,
+    "to_m": 154.5,
+    "ew_m": 19.9,
+    "ns_m": 58.4,
+    "offset_east_m": 15.25,
     "offset_south_m": 0,
     "shape": "box",
-    "note": "upper tower after end setbacks [estimated]"
+    "note": "the tower to its parapet, 154.5 m (lidar)"
    },
    {
-    "from_m": 152,
-    "to_m": 160,
-    "ew_m": 17,
-    "ns_m": 30,
-    "offset_east_m": 15,
+    "from_m": 85.2,
+    "to_m": 140.4,
+    "ew_m": 13.4,
+    "ns_m": 6.7,
+    "offset_east_m": 15.7,
+    "offset_south_m": -32.55,
+    "shape": "box",
+    "note": "the north shoulder, 140.4 m (lidar)"
+   },
+   {
+    "from_m": 85.2,
+    "to_m": 140.4,
+    "ew_m": 13.4,
+    "ns_m": 6.7,
+    "offset_east_m": 15.7,
+    "offset_south_m": 32.55,
+    "shape": "box",
+    "note": "the south shoulder"
+   },
+   {
+    "from_m": 154.5,
+    "to_m": 160.5,
+    "ew_m": 14.9,
+    "ns_m": 52.4,
+    "offset_east_m": 15.45,
     "offset_south_m": 0,
     "shape": "box",
-    "note": "top storeys [estimated]"
+    "note": "the attic set back behind the parapet (lidar)"
    },
    {
-    "from_m": 160,
-    "to_m": 169.2,
-    "ew_m": 17,
-    "ns_m": 30,
-    "offset_east_m": 15,
+    "from_m": 160.5,
+    "to_m": 168.9,
+    "ew_m": 14.9,
+    "ns_m": 52.4,
+    "offset_east_m": 15.45,
     "offset_south_m": 0,
     "shape": "pyramid",
-    "note": "hipped 'peak roof' with three floors under it (sourced); render as a hipped roof with a north-south ridge"
+    "note": "the hipped 'peak roof', its ridge north-south, 40 m long at 168.9 m (lidar); three floors under it (sourced). The television masts over it (to 197.5 and 209.8 m) are not tiers"
    }
   ],
   "colours": {
    "walls": [
-    0.66,
-    0.64,
-    0.59
+    0.6,
+    0.575,
+    0.53
    ],
    "crown": [
-    0.45,
-    0.42,
-    0.38
+    0.31,
+    0.31,
+    0.32
    ],
-   "note": "Indiana limestone (sourced). Roof covering not verified - dark tile/slate assumed."
+   "note": "Indiana limestone (sourced: 'Its exterior is largely Indiana limestone', Tribune 1959), gray with soot by 1950 (the colour photograph of 1968); the peak roof gray with copper gutters (the orthophotograph of 2018; its covering not found); the rear walls over the opera house's roofs buff brick [assumed]."
   },
-  "lit_at_night": "Not documented. A television transmitting mast (WENR-TV, from 1948) stood on the roof about 1950 [from memory, unverified]; a 1959 source mentions two TV towers.",
+  "lit_at_night": "The colonnade's lanterns from dusk ('light will flash from the fifty-five massive lanterns and lamps which sway and gleam along the 365 feet of the colonnade', Tribune, 4 November 1929; their use in 1950 assumed), the lobbies, the offices' windows one by one, a red lamp on each television mast [assumed]. No floodlighting found. The letters KEMPER INSURANCE over the river front are drawn unlit: no source for their lighting.",
   "sources": [
+   "https://en.wikipedia.org/wiki/Civic_Opera_Building",
    "https://en.wikipedia.org/wiki/Civic_Opera_House",
-   "https://en.wikipedia.org/wiki/List_of_tallest_buildings_in_Chicago",
-   "https://chicagology.com/skyscrapers/skyscrapers014/",
+   "https://chicagology.com/skyscrapers/skyscrapers014/ (Chicago Tribune 20 November 1926, 4 and 16 January 1928, 4 November 1929, 10 January 1959; the longitudinal section of 1929; photographs of 6 September 1929, 1929, about 1930, 1934 and of the 1950s with the Kemper sign)",
+   "https://data.isgs.illinois.edu/arcgis/rest/services/Elevation/IL_Cook_DSM_2022/ImageServer (the county's lidar surface model, 2022: every roof's height and outline)",
+   "https://data.isgs.illinois.edu/arcgis/rest/services/Imagery/IL_Cook_2018/ImageServer (the orthophotograph of 2018)",
+   "https://www.openstreetmap.org/way/124865443",
+   "https://commons.wikimedia.org/wiki/Category:Civic_Opera_Building_(Chicago,_Illinois) (photographs of 1968 and 2006-2021; a postcard of about 1930)",
+   "https://lantern.mediahist.org/catalog/televisiondigest5194code_0291 (Television Digest's directory, 1949: WENR-TV, studio and transmitter Civic Opera Bldg., from 17 September 1948, antenna 670 ft above ground; WNBQ, transmitter Civic Opera Bldg., from 9 October 1948, 625 ft)",
+   "https://richsamuels.com/nbcmm/1968/rollopen.html (WMAQ-TV's booklet of 1968: NBC's transmitter on the 42nd floor of the Kemper Building)",
    "https://www.skyscrapercenter.com/building/civic-opera-building/2805"
   ],
   "confidence": 4,
-  "height_ft_cited_m": 169.2
+  "height_ft_cited_m": 169.2,
+  "coord_basis": "the middle of OpenStreetMap's outline (way 124865443), 63.8 m east and west by 121 m along Wacker Drive, the street grid turned 1.1 degrees from the frame's east",
+  "notes": "Standing. Modelled in full (src/opera_morrison.cpp) from the lidar survey of 2022 and photographs of 1929 to 2015. In June 1950 it was the Kemper Insurance Building (bought by Lumbermens Mutual Casualty on 30 November 1948); two television masts stood on the roof (sourced, 1949); the letters KEMPER INSURANCE over the river front are from a photograph of between 1948 and 1959, their presence in June 1950 assumed. The Wacker Drive face of the tower's middle, the bays' counts on Washington Street and the rear walls assumed or estimated (docs/DATA.md).",
+  "model": {
+   "kind": "civic_opera",
+   "plan_m": [
+    63.8,
+    121.0
+   ],
+   "grid_deg": 1.1,
+   "note": "src/opera_morrison.cpp: the lidar surface model of 2022, the Tribune of 1928, 1929 and 1959, photographs of 1929 to 2015, the orthophotograph of 2018, OpenStreetMap's outline"
+  }
  },
  {
   "rank": 6,
@@ -935,94 +982,137 @@
   "rank": 8,
   "name": "Morrison Hotel (tower)",
   "name_today": "demolished 1965; site of Chase Tower (10 S. Dearborn)",
-  "address": "15-29 S. Clark St (hotel at SE corner Clark & Madison)",
-  "lat": 41.8814,
-  "lon": -87.63058,
+  "address": "the south-east corner of Clark and Madison Streets: 79-99 W. Madison St and 1-29 S. Clark St (the tower section 15-29 S. Clark St); with 63-69 W. Madison St, the Hotel Chicagoan in 1950",
+  "lat": 41.8815826,
+  "lon": -87.6303054,
   "year": 1925,
   "height_ft_cited": 526,
   "height_m": 160.3,
   "top_m": 160.3,
-  "floors": 45,
+  "floors": 46,
   "plan": {
-   "ew_m": 36.0,
-   "ns_m": 40.0,
-   "shape": "rectangle (the 1925 tower section on Clark St); earlier 21-23 storey hotel sections adjoin to the north and east along Madison",
-   "note": "No plan dimensions found; all [estimated]. lat/lon = centre of the 1925 Clark St section. Height 526 ft sourced but marked unconfirmed by SkyscraperPage; 42-46 storeys by source."
+   "ew_m": 67.9,
+   "ns_m": 64.8,
+   "shape": "four sections under one cornice of 21 storeys: the corner (section 2), the tower section south of it on Clark Street (3), the first section east of the corner on Madison Street (1) and a fourth east of that (4, the Hotel Chicagoan from 1937 to 1953); sections 1 and 4 run back to the alley as two wings with a court between them; the tower of 46 storeys over the Clark Street front of section 3, its west face the front's",
+   "note": "The plan is the Chicago Tribune's map of the four sections (12 January 1940), drawn to scale (section 1's '67 1/2 by 190 foot plot' fits it both ways): section 2, 93.5 ft on Madison Street by 98 ft on Clark Street; section 3, 93.5 by 114.5 ft; section 1, 67.5 by 190 ft; section 4, 61.6 ft wide; 222.6 ft (67.9 m) on Madison Street and 212.5 ft (64.8 m) on Clark Street in all, laid from the corner of the streets' building lines (their centre lines from OpenStreetMap, both streets 80 ft wide). The tower's plan, about 21 m east and west by 27.2 m [estimated from the photographs of 1925 and of about 1960, give or take 3 m; nothing measured]; the court between the wings of sections 1 and 4 [estimated from the air photograph of 1938]. Heights [estimated from the photographs]: the cornice 77 m, the tower's shaft 143.1 m, its top stage 155.5 m, the penthouse 160.3 m (526 ft, cited; marked unconfirmed by the references)."
   },
   "tiers": [
    {
     "from_m": 0,
-    "to_m": 82,
-    "ew_m": 36,
-    "ns_m": 40,
-    "offset_east_m": 0,
+    "to_m": 77.0,
+    "ew_m": 28.5,
+    "ns_m": 64.8,
+    "offset_east_m": -19.7,
     "offset_south_m": 0,
     "shape": "box",
-    "note": "1925 section, about 23 storeys [estimated]"
+    "note": "sections 2 and 3 on Clark Street: 21 storeys [estimated height]"
    },
    {
     "from_m": 0,
-    "to_m": 76,
-    "ew_m": 58,
-    "ns_m": 26,
-    "offset_east_m": 11,
-    "offset_south_m": -33,
+    "to_m": 77.0,
+    "ew_m": 39.4,
+    "ns_m": 18.0,
+    "offset_east_m": 14.25,
+    "offset_south_m": -23.4,
     "shape": "box",
-    "note": "1915/1918 hotel sections running east along Madison St, about 21 storeys [estimated]"
+    "note": "sections 1 and 4 on Madison Street: the front bar [its depth estimated]"
    },
    {
-    "from_m": 82,
-    "to_m": 132,
-    "ew_m": 18,
-    "ns_m": 18,
-    "offset_east_m": -4,
-    "offset_south_m": 0,
+    "from_m": 0,
+    "to_m": 77.0,
+    "ew_m": 9.0,
+    "ns_m": 39.9,
+    "offset_east_m": -0.95,
+    "offset_south_m": 5.55,
     "shape": "box",
-    "note": "slender square tower toward the Clark St front [estimated]"
+    "note": "section 1's wing back to the alley [estimated from the air photograph of 1938]"
    },
    {
-    "from_m": 132,
-    "to_m": 148,
-    "ew_m": 13,
-    "ns_m": 13,
-    "offset_east_m": -4,
-    "offset_south_m": 0,
+    "from_m": 0,
+    "to_m": 77.0,
+    "ew_m": 9.0,
+    "ns_m": 39.9,
+    "offset_east_m": 29.45,
+    "offset_south_m": 5.55,
     "shape": "box",
-    "note": "upper setback [estimated]"
+    "note": "section 4's wing (the Hotel Chicagoan in 1950) [estimated]"
    },
    {
-    "from_m": 148,
+    "from_m": 0,
+    "to_m": 12.0,
+    "ew_m": 21.4,
+    "ns_m": 39.9,
+    "offset_east_m": 14.25,
+    "offset_south_m": 5.55,
+    "shape": "box",
+    "note": "the court between the wings: the low roof over the lobby and the dining rooms [estimated]"
+   },
+   {
+    "from_m": 77.0,
+    "to_m": 143.1,
+    "ew_m": 21.0,
+    "ns_m": 27.2,
+    "offset_east_m": -23.45,
+    "offset_south_m": 10.2,
+    "shape": "box",
+    "note": "the tower over the Clark Street front of section 3, its west face the front's [plan estimated from photographs]"
+   },
+   {
+    "from_m": 143.1,
+    "to_m": 155.5,
+    "ew_m": 18.6,
+    "ns_m": 24.8,
+    "offset_east_m": -23.45,
+    "offset_south_m": 10.2,
+    "shape": "box",
+    "note": "the top stage, set in [estimated]"
+   },
+   {
+    "from_m": 155.5,
     "to_m": 160.3,
-    "ew_m": 8,
-    "ns_m": 8,
-    "offset_east_m": -4,
-    "offset_south_m": 0,
+    "ew_m": 12.0,
+    "ns_m": 14.0,
+    "offset_east_m": -23.45,
+    "offset_south_m": 10.2,
     "shape": "box",
-    "note": "lantern / top stage with flagpole above [estimated]"
+    "note": "the penthouse; 526 ft (cited); two flagpoles over it, not tiers"
    }
   ],
   "colours": {
    "walls": [
-    0.52,
-    0.33,
-    0.26
+    0.38,
+    0.225,
+    0.175
    ],
    "crown": [
-    0.78,
-    0.75,
-    0.68
+    0.62,
+    0.59,
+    0.53
    ],
-   "note": "Red-brown brick with white terra cotta/stone trim (1913 plan and later descriptions; one source says limestone and terra cotta). Light-coloured top [estimated]."
+   "note": "'The first two floors will be of white Vermont granite. The nineteen stories remaining will be of red brick and white terra cotta' (Inter Ocean, 10 April 1913); the tower the same (postcards); all dark with soot by 1950 (the photograph of about 1960) [shades estimated]."
   },
-  "lit_at_night": "Not documented; a large rooftop hotel sign is likely. A 'Lindbergh Light' on a 200 ft mast was proposed in 1928 but evidently not built.",
+  "lit_at_night": "Not documented. The rooms' windows one by one, the shops and the entrance's canopy lamps [assumed]. The blade sign at the corner is drawn unlit (no source for its lighting). A 'Lindbergh Light' on a 200 ft mast was proposed for the roof in 1928 but evidently not built.",
   "sources": [
    "https://en.wikipedia.org/wiki/Morrison_Hotel_(Chicago)",
-   "https://en.wikipedia.org/wiki/List_of_tallest_buildings_in_Chicago",
-   "https://chicagology.com/skyscrapers/skyscrapers035/",
+   "https://chicagology.com/skyscrapers/skyscrapers035/ (Chicago Examiner 29 October 1911; Inter Ocean 10 April 1913; Chicago Tribune 20 March 1928, 12 January 1940 with its map of the four sections, 9 April 1953, 3 January 1965; the pictures of 1925 and of about 1960; the Ross & Browne map of 1928)",
+   "https://chicagoyimby.com/2023/03/lost-legends-2-the-morrison-hotel-in-the-loop.html (the photograph of about 1960 from the north-east; a postcard of about 1950 with the blade sign at the corner)",
+   "https://collections.carli.illinois.edu/digital/collection/nby_teich/id/416195 (Curt Teich postcards, Newberry Library: nby_teich 416195 about 1930 with the roof sign, 417048 about 1941 without it, 417366 with a second tower that was never built)",
+   "https://data.isgs.illinois.edu/arcgis/rest/services/Imagery/IL_Cook_1938_39/ImageServer (the county's air photograph of 1938: the roofs, the tower's lean across them)",
    "https://www.skyscrapercenter.com/building/morrison-hotel/3286"
   ],
-  "confidence": 1,
-  "height_ft_cited_m": 160.3
+  "confidence": 2,
+  "height_ft_cited_m": 160.3,
+  "coord_basis": "the middle of the plan of the Tribune's map of 1940 (67.9 m on Madison Street by 64.8 m on Clark Street), laid from the south-east corner of Clark and Madison Streets' building lines (40 ft from the streets' centre lines on OpenStreetMap), the street grid turned 1.15 degrees from the frame's east; the air photograph of 1938 shows the block's roofs where this puts them",
+  "notes": "Razed 1965 (the First National Bank's, now Chase Tower's, ground). Modelled in full (src/opera_morrison.cpp). Sourced: the four sections' plan (Tribune, 1940), 21 storeys under one cornice with ten bays of paired windows on Madison Street (the photograph of about 1960), brick and white terra cotta over a stone base, the tower over the Clark Street front at the block's south end. Estimated: the tower's plan and every height but the cited 526 ft; the court; the windows' counts on Clark Street and the tower. In June 1950 the fourth section was the Hotel Chicagoan, a separate house (1937-1953), drawn as part of the block. Signs: the blade sign at the corner from a postcard of about 1950 [assumed for June 1950, unlit]; the roof sign of 1925 and the tower's tall sign of about 1960 are not drawn.",
+  "model": {
+   "kind": "morrison",
+   "plan_m": [
+    67.9,
+    64.8
+   ],
+   "grid_deg": 1.15,
+   "note": "src/opera_morrison.cpp: the Tribune's map of 1940, photographs of 1925 and about 1960, postcards of about 1930, 1941 and 1950, the air photograph of 1938, the street lines of OpenStreetMap"
+  }
  },
  {
   "rank": 9,
@@ -1185,115 +1275,159 @@
  {
   "rank": 10,
   "name": "Mather Tower (later Lincoln Tower)",
-  "name_today": "Mather Tower (Club Quarters / River Hotel), 75 E. Wacker",
+  "name_today": "Mather Tower (Club Quarters / River Hotel), 75 E. Wacker Drive; called the Lincoln Tower by the 1940s",
   "address": "75 E. Wacker Drive",
-  "lat": 41.8876,
-  "lon": -87.62546,
+  "lat": 41.8876141,
+  "lon": -87.6254422,
   "year": 1928,
   "height_ft_cited": 521,
   "height_m": 158.8,
   "top_m": 158.8,
-  "floors": 41,
+  "floors": 42,
   "plan": {
-   "ew_m": 19.8,
-   "ns_m": 30.5,
-   "shape": "narrow rectangle, 65 ft front on Wacker",
-   "note": "65 x 100 ft (sourced). 24-storey box with an 18-storey octagonal tower (sourced); octagon tapers from 41 ft to 9.5 ft across (sourced)."
+   "ew_m": 20.4,
+   "ns_m": 30.7,
+   "shape": "a box of 24 storeys on a lot of 65 by 100 ft, its narrow front on Wacker Drive, which runs 55.3 degrees north of east here (ew_m is the front along the drive, ns_m the depth into the lot, south-east); on it an octagonal tower of 18 storeys stepping in four times to an open belvedere, a steep roof and a lantern",
+   "note": "The lot 65 by 100 ft (Chicago Tribune, 18 July 1926); 20.4 by 30.7 m on OpenStreetMap's outline (way 147399564) and Cook County's lidar surveys of 2008, 2018 and 2022. The box's roof 83 m over the drive's sidewalk (lidar 82.4 to 84.1 m), the full height 26.85 m deep, two narrow steps at the rear (53.2 and 29.1 m, the survey of 2022). The octagon's stages [estimated from the Chicago Architectural Photographing Company's photograph of 1928, scaled by the front's width and the cited 521 ft; they agree with the lidar's widths at 100 to 145 m within a metre]: 15.3 m across the flats to 106.5 m, 14.0 m to 127 m, 12.3 m to 139 m, 11.0 m to 145.8 m, the belvedere 8.8 m to 153 m, the lantern 2.9 m (the cited 9.5 ft) from 155.4 m. The references' '41 ft' at the octagon's foot fits the third stage, not the foot. The lidar surveys smear so thin a tower and miss its lantern (highest point 156.0 m)."
   },
   "tiers": [
    {
     "from_m": 0,
-    "to_m": 66,
-    "ew_m": 19.8,
-    "ns_m": 30.5,
-    "offset_east_m": 0,
-    "offset_south_m": 0,
+    "to_m": 83.1,
+    "ew_m": 13,
+    "ns_m": 13,
+    "offset_east_m": -7.28,
+    "offset_south_m": -5.04,
     "shape": "box",
-    "note": "lower box [estimated]"
+    "note": "the box of 24 storeys (the lot lies askew to the grid: three squares along its length stand for it); roof 83 m (lidar)"
    },
    {
-    "from_m": 66,
-    "to_m": 84,
-    "ew_m": 19.8,
-    "ns_m": 22,
-    "offset_east_m": 0,
-    "offset_south_m": -4,
+    "from_m": 0,
+    "to_m": 83.1,
+    "ew_m": 13,
+    "ns_m": 13,
+    "offset_east_m": -1.56,
+    "offset_south_m": -1.08,
     "shape": "box",
-    "note": "upper part of the 24-storey box with rear setbacks (sourced qualitatively) [estimated]"
+    "note": "the box, its middle"
    },
    {
-    "from_m": 84,
-    "to_m": 112,
-    "ew_m": 12.5,
-    "ns_m": 12.5,
-    "offset_east_m": 0,
-    "offset_south_m": -7,
-    "shape": "octagon",
-    "note": "octagonal tower, 41 ft across at its base (sourced)"
+    "from_m": 0,
+    "to_m": 83.1,
+    "ew_m": 13,
+    "ns_m": 13,
+    "offset_east_m": 4.11,
+    "offset_south_m": 2.85,
+    "shape": "box",
+    "note": "the box, its rear"
    },
    {
-    "from_m": 112,
-    "to_m": 130,
-    "ew_m": 10.5,
-    "ns_m": 10.5,
-    "offset_east_m": 0,
-    "offset_south_m": -7,
-    "shape": "octagon",
-    "note": "octagon setback [estimated]"
-   },
-   {
-    "from_m": 130,
-    "to_m": 145,
-    "ew_m": 8.5,
-    "ns_m": 8.5,
-    "offset_east_m": 0,
-    "offset_south_m": -7,
-    "shape": "octagon",
-    "note": "octagon setback [estimated]"
-   },
-   {
-    "from_m": 145,
-    "to_m": 154,
-    "ew_m": 6,
+    "from_m": 0,
+    "to_m": 53.2,
+    "ew_m": 10,
     "ns_m": 6,
-    "offset_east_m": 0,
-    "offset_south_m": -7,
-    "shape": "octagon",
-    "note": "original 4-storey cupola (standing in 1950; removed 2000, rebuilt 2002) [estimated]"
+    "offset_east_m": 10.85,
+    "offset_south_m": 7.51,
+    "shape": "box",
+    "note": "the two narrow steps at the rear, 53.2 and 29.1 m (the lidar survey of 2022)"
    },
    {
-    "from_m": 154,
+    "from_m": 83.1,
+    "to_m": 106.5,
+    "ew_m": 15.3,
+    "ns_m": 15.3,
+    "offset_east_m": -1.23,
+    "offset_south_m": -0.85,
+    "shape": "octagon",
+    "note": "the octagon's first stage, its flats parallel to the box's walls [width and level estimated from the photograph of 1928]"
+   },
+   {
+    "from_m": 106.5,
+    "to_m": 127.0,
+    "ew_m": 14.0,
+    "ns_m": 14.0,
+    "offset_east_m": -1.23,
+    "offset_south_m": -0.85,
+    "shape": "octagon",
+    "note": "second stage [estimated]"
+   },
+   {
+    "from_m": 127.0,
+    "to_m": 139.0,
+    "ew_m": 12.3,
+    "ns_m": 12.3,
+    "offset_east_m": -1.23,
+    "offset_south_m": -0.85,
+    "shape": "octagon",
+    "note": "third stage [estimated]"
+   },
+   {
+    "from_m": 139.0,
+    "to_m": 145.8,
+    "ew_m": 11.0,
+    "ns_m": 11.0,
+    "offset_east_m": -1.23,
+    "offset_south_m": -0.85,
+    "shape": "octagon",
+    "note": "fourth stage, tall traceried windows: the lowest of the four storeys taken down in 2000 and rebuilt in 2002 [estimated]"
+   },
+   {
+    "from_m": 145.8,
+    "to_m": 153.0,
+    "ew_m": 8.8,
+    "ns_m": 8.8,
+    "offset_east_m": -1.23,
+    "offset_south_m": -0.85,
+    "shape": "octagon",
+    "note": "the open belvedere [estimated]"
+   },
+   {
+    "from_m": 153.0,
     "to_m": 158.8,
     "ew_m": 2.9,
     "ns_m": 2.9,
-    "offset_east_m": 0,
-    "offset_south_m": -7,
+    "offset_east_m": -1.23,
+    "offset_south_m": -0.85,
     "shape": "spire",
-    "note": "top of cupola, 9.5 ft across (sourced)"
+    "note": "the steep roof and the lantern, 9.5 ft across; 521 ft (cited)"
    }
   ],
   "colours": {
    "walls": [
-    0.82,
-    0.78,
-    0.66
+    0.8,
+    0.77,
+    0.69
    ],
    "crown": [
-    0.82,
-    0.78,
-    0.66
+    0.8,
+    0.77,
+    0.69
    ],
-   "note": "Cream semi-glazed Gothic terra cotta (sourced)."
+   "note": "'The exterior will be of semi-glazed terra cotta' (Tribune, 18 July 1926); cream (Northwestern Terra Cotta, the references); the flanks plain and light (the photographs of 1928 and 1950) [their material and all shades estimated]."
   },
-  "lit_at_night": "Not documented.",
+  "lit_at_night": "Not documented for 1950. A night postcard of about 1930 paints the tower white with a light at its top; no source of about 1950 shows floodlighting or a beacon, so none is drawn: the offices' windows only.",
   "sources": [
    "https://en.wikipedia.org/wiki/Mather_Tower",
-   "https://en.wikipedia.org/wiki/List_of_tallest_buildings_in_Chicago",
-   "https://chicagology.com/skyscrapers/skyscrapers031/",
+   "https://chicagology.com/skyscrapers/skyscrapers031/ (Chicago Tribune 18 July 1926 and 11 February 1928; the Chicago Architectural Photographing Company's photograph of 1928; Kaufmann & Fabry's of 1929)",
+   "https://commons.wikimedia.org/wiki/Category:Mather_Tower (a photograph of 1950 from the north-east, '1950+A003020'; Michigan Avenue looking south, 20 June 1945; the postcard 'The Lincoln Tower, 75 East Wacker Drive', Curt Teich, Newberry Library NBY 417188)",
+   "https://data.isgs.illinois.edu/arcgis/rest/services/Elevation/IL_Cook_DSM_2018/ImageServer (Cook County lidar surface models of 2008, 2018 and 2022, Illinois State Geological Survey: the box's roof and plan, the octagon's widths and its middle)",
+   "https://data.isgs.illinois.edu/arcgis/rest/services/Imagery/IL_Cook_2018/ImageServer (the county's orthophotograph of 2018: the octagon's flats parallel to the walls)",
+   "https://www.openstreetmap.org/way/147399564 (the outline)",
    "https://www.skyscrapercenter.com/building/club-quarters-river-hotel/3421"
   ],
   "confidence": 4,
-  "height_ft_cited_m": 158.8
+  "height_ft_cited_m": 158.8,
+  "coord_basis": "the middle of OpenStreetMap's outline (way 147399564), which the lidar surveys' walls fit within half a metre; the lot's front runs 55.3 degrees north of east along Wacker Drive",
+  "notes": "Modelled in full (src/mather_furniture.cpp). Sourced or measured: the lot, the box's roof and rear steps (lidar), 24 and 18 storeys, 521 ft, the terra cotta, the front's five bays and the crown of pinnacles (the photographs of 1928 and 1950), the octagon's four steps, belvedere, roof and lantern (1928; unchanged on the photographs of 1945 and 1950). The top four storeys were taken down in 2000 and rebuilt in 2002, so today's top is a copy: the model's is the photograph's of 1928. Estimated: the octagon's widths and levels (give or take 1 m and 2 m). Assumed: the flanks' few windows beyond the column next the front, the rear wall, the roof's colour. In 1950 the tower stood clear: a parking lot between it and the London Guarantee Building (built over in 2016) and low buildings south-west (the Executive House of 1958 stands there now).",
+  "model": {
+   "kind": "mather",
+   "plan_m": [
+    20.4,
+    30.7
+   ],
+   "grid_deg": 55.3,
+   "note": "src/mather_furniture.cpp: the lidar surveys, the photographs of 1928, 1929, 1945 and 1950, the orthophotograph of 2018, OpenStreetMap's outline"
+  }
  },
  {
   "rank": 11,
@@ -1916,93 +2050,148 @@
   "rank": 16,
   "name": "American Furniture Mart",
   "name_today": "680 N. Lake Shore Drive (Lake Shore Place)",
-  "address": "666 N. Lake Shore Drive in 1950 (block Lake Shore Dr, Erie, Huron, McClurg Ct)",
-  "lat": 41.8944,
-  "lon": -87.6169,
+  "address": "666 Lake Shore Drive in 1950 (680 since 1988): the block between Lake Shore Drive, Erie Street, Huron Street and McClurg Court",
+  "lat": 41.8946683,
+  "lon": -87.6166644,
   "year": 1926,
   "height_ft_cited": 474,
-  "height_m": 128.0,
-  "top_m": 144.5,
+  "height_m": 144.5,
+  "top_m": 144.8,
   "floors": 29,
   "plan": {
-   "ew_m": 152.4,
-   "ns_m": 61.0,
-   "shape": "long rectangle filling the block; 16-storey east half (1924), 20-storey west half with the tower (1926)",
-   "note": "Ground area 500 x 200 ft (sourced); long side east-west [estimated from the block]. lat/lon = centre of the block; the tower is about 50 m west of it. height_m is the eave of the tower roof."
+   "ew_m": 167.7,
+   "ns_m": 65.6,
+   "shape": "the whole block, its east end cut askew by Lake Shore Drive (136.5 m long on Huron Street, 167.7 m on Erie Street); the east part of 16 storeys (1923-24), the west 25.3 m of 20 storeys (1925-26) with the tower in the middle of its McClurg Court front",
+   "note": "'In ground area 500 by 200 feet' (Bishop and Gilbert, 1932): 167.7 by 65.6 m on Cook County's lidar survey of 2022 and OpenStreetMap's outline (way 151989532), the east end askew (so already on the county's 1938 photograph from the air). Roofs over the street (180.5 m above the sea), lidar: the east part 64.7 m, the west part 80.5 m, the tower's eaves 120.8 m, the lantern's top 144.8 m (the cited 474 ft is 144.5 m; 472 ft in the Tribune of 8 February 1925). The tower about 16.6 m square on the lidar [17.6 m wide on the front in the model, from the photograph of 2010], its west face the McClurg Court front's ('The tower will face west on McClurg', Tribune, 1925). The record's point was 30 m south and 19 m west of the block's middle, and its tower 50 m west of that point rather than on the west front."
   },
   "tiers": [
    {
     "from_m": 0,
-    "to_m": 62,
-    "ew_m": 76.2,
-    "ns_m": 61,
-    "offset_east_m": 38.1,
+    "to_m": 80.5,
+    "ew_m": 25.3,
+    "ns_m": 65.6,
+    "offset_east_m": -71.2,
     "offset_south_m": 0,
     "shape": "box",
-    "note": "east section, 16 storeys (sourced) [estimated]"
+    "note": "the west part, 20 storeys (1925-26); roof 80.5 m (lidar)"
    },
    {
     "from_m": 0,
-    "to_m": 78,
-    "ew_m": 76.2,
-    "ns_m": 61,
-    "offset_east_m": -38.1,
+    "to_m": 64.7,
+    "ew_m": 111.2,
+    "ns_m": 65.6,
+    "offset_east_m": -2.95,
     "offset_south_m": 0,
     "shape": "box",
-    "note": "west section, 20 storeys (sourced) [estimated]"
+    "note": "the east part, 16 storeys (1923-24), as far as the Huron Street front's east corner; roof 64.7 m (lidar)"
    },
    {
-    "from_m": 78,
-    "to_m": 118,
-    "ew_m": 24,
-    "ns_m": 24,
-    "offset_east_m": -50,
+    "from_m": 0,
+    "to_m": 64.7,
+    "ew_m": 10.4,
+    "ns_m": 43.8,
+    "offset_east_m": 57.85,
+    "offset_south_m": 10.9,
+    "shape": "box",
+    "note": "the east end, askew to the grid: three steps stand for it"
+   },
+   {
+    "from_m": 0,
+    "to_m": 64.7,
+    "ew_m": 10.4,
+    "ns_m": 21.9,
+    "offset_east_m": 68.25,
+    "offset_south_m": 21.85,
+    "shape": "box",
+    "note": "the east end, second step"
+   },
+   {
+    "from_m": 0,
+    "to_m": 64.7,
+    "ew_m": 10.4,
+    "ns_m": 10.8,
+    "offset_east_m": 78.65,
+    "offset_south_m": 27.4,
+    "shape": "box",
+    "note": "the east end's tip on Erie Street"
+   },
+   {
+    "from_m": 64.7,
+    "to_m": 86.9,
+    "ew_m": 10.0,
+    "ns_m": 8.0,
+    "offset_east_m": 4.5,
+    "offset_south_m": 6.0,
+    "shape": "box",
+    "note": "the tall roof house of the east part (on the photograph of 1924; lidar 86.9 m)"
+   },
+   {
+    "from_m": 80.5,
+    "to_m": 122.3,
+    "ew_m": 16.6,
+    "ns_m": 17.6,
+    "offset_east_m": -75.55,
     "offset_south_m": 0,
     "shape": "box",
-    "note": "Gothic tower over the west section, 9 storeys (sourced), plan and position [estimated]"
+    "note": "the tower over the middle of the McClurg Court front: seven more storeys, the belfry, the cornice at 122.3 m (eaves 120.8 m, lidar)"
    },
    {
-    "from_m": 118,
-    "to_m": 128,
-    "ew_m": 18,
-    "ns_m": 18,
-    "offset_east_m": -50,
-    "offset_south_m": 0,
-    "shape": "box",
-    "note": "upper tower stage with corner turrets [estimated]"
-   },
-   {
-    "from_m": 128,
-    "to_m": 144.5,
-    "ew_m": 16,
-    "ns_m": 16,
-    "offset_east_m": -50,
+    "from_m": 122.3,
+    "to_m": 137.8,
+    "ew_m": 15.2,
+    "ns_m": 16.2,
+    "offset_east_m": -75.55,
     "offset_south_m": 0,
     "shape": "pyramid",
-    "note": "steep blue hipped roof; 474 ft (sourced)"
+    "note": "the steep roof, blue with gilt hips"
+   },
+   {
+    "from_m": 137.8,
+    "to_m": 144.8,
+    "ew_m": 3.4,
+    "ns_m": 3.4,
+    "offset_east_m": -75.55,
+    "offset_south_m": 0,
+    "shape": "spire",
+    "note": "the lantern and its gilt dome; 474 ft cited, 144.8 m on the lidar"
    }
   ],
   "colours": {
    "walls": [
-    0.72,
-    0.62,
-    0.48
+    0.6,
+    0.51,
+    0.39
    ],
    "crown": [
     0.2,
-    0.34,
-    0.58
+    0.36,
+    0.62
    ],
-   "note": "Buff brick with terra cotta trim [estimated]; tower roof blue with gold trim ('blue and gold tower', 1925 Tribune headline)."
+   "note": "Brown brick, the east part's lighter, over a stone base, with cream terra cotta (the photographs of 1924 and 2010) [shades estimated]. The tower's roof blue with gilt hips and a gilt dome: 'blue and gold tower' (Chicago Tribune, 1925) and as it is today [that it was so in June 1950 is assumed: no colour picture of about 1950 was found]."
   },
-  "lit_at_night": "Not documented.",
+  "lit_at_night": "Not documented. No floodlighting or lit sign is drawn; the showrooms' windows only, few of them lit.",
   "sources": [
    "https://en.wikipedia.org/wiki/680_North_Lake_Shore_Drive",
-   "https://chicagology.com/skyscrapers/skyscrapers001/",
+   "https://chicagology.com/skyscrapers/skyscrapers001/ (National Hotel Reporter 27 June 1923; Chicago Tribune 8 February 1925 with the architects' view of the tower; Bishop and Gilbert, Chicago's Accomplishments and Leaders, 1932; a photograph of 1924)",
+   "https://commons.wikimedia.org/wiki/Category:680_North_Lake_Shore_Drive (the McClurg Court front in 2010, 'American Furniture Mart Building 2.JPG'; the same front in 1938, 'Chicago 1938 (52358837480).jpg')",
+   "https://data.isgs.illinois.edu/arcgis/rest/services/Elevation/IL_Cook_DSM_2022/ImageServer (Cook County lidar surface model, 2022: the walls, every roof, the tower)",
+   "https://data.isgs.illinois.edu/arcgis/rest/services/Imagery/IL_Cook_1938_39/ImageServer (the county's 1938 photograph from the air: the east end askew then as now)",
+   "https://www.openstreetmap.org/way/151989532 (the outline)",
    "https://www.skyscrapercenter.com/building/id/9861"
   ],
-  "confidence": 3,
-  "height_ft_cited_m": 144.5
+  "confidence": 4,
+  "height_ft_cited_m": 144.5,
+  "coord_basis": "the middle of the block's bounding rectangle on the lidar survey of 2022 (the west wall to the east tip, the Huron Street wall to the Erie Street wall), which OpenStreetMap's outline (way 151989532) agrees with within a metre; the grid turned 0.9 degrees",
+  "notes": "Modelled in full (src/mather_furniture.cpp). Measured (lidar): the walls, the two parts' roofs and their joint, the tower's place, eaves and top, the roof houses. Sourced: 16 and 20 storeys, the tower facing McClurg Court, 474 ft, the blue and gold roof (1925), the fronts' design (photographs of 1924, 1938 and 2010 and the architects' view of 1925). Estimated: the storeys' heights, the numbers of bays, the brick's shades, the tower's width on the front. Assumed: the roof's colours in 1950 as built; the east part's fronts all alike; no sign (the photograph of 1924 shows letters on a frame at the thirteenth storey of one front; nothing of about 1950 was found). The building stands 1.25 km east of the line, beyond the scene's buildings and streets.",
+  "model": {
+   "kind": "furniture_mart",
+   "plan_m": [
+    167.7,
+    65.6
+   ],
+   "grid_deg": 0.9,
+   "note": "src/mather_furniture.cpp: the lidar survey of 2022, photographs of 1924, 1938 and 2010, the architects' view of 1925, OpenStreetMap's outline"
+  }
  },
  {
   "rank": 17,
