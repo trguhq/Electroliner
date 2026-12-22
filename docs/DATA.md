@@ -9723,6 +9723,221 @@ with `SEMIPIC_AT`, `SEMIPIC_EYE`, `SEMIPIC_EVERY` (a semi alone on a street: its
 far the trailer's axles ran from the truck's line, pictures); `SEMI_RIGID=1` (the trailer straight behind, as it was);
 `SPOTW_SEMIS=metres` (with `SPOTW`: the semis near the eye). Not run here: the tests and the web build.
 
+## Computer-run trains keep the speed restrictions; restrictions on every track with a service (not yet published)
+
+The owner: "AI trains obey speed restrictions, and speed restrictions for all tracks with services (no need for detailed
+speed restrictions for "detail" tangential lines running off into the distance)."
+
+**How the computer's trains ran.** Three families, none bound as the player's train is.
+- *The North Shore's trains of the timetable* (`src/nsl.cpp`) were placed by the clock alone: between two stops the one
+  speed that filled the time, got up and lost over the first and last sixth of it, whatever the track. No restriction held
+  for them on either line: 28 mph round the Loop's curves, 57 through North Chicago Junction.
+- *Its branch trains* (`src/branch.cpp`: the Shore Line locals, the Mundelein trains, the Lake Bluff car) the same, at up
+  to 45 mph between any two stops.
+- *The CTA's trains.* On the middle pair (the North-South route) the line's restriction where the front was and at four
+  places in the 160 m ahead. On a course (`src/cta.cpp`) the generator's own figure for the curve under the front
+  (1.1 m/s2 sideways; nothing for a crossover's points but what their curve gave) and, where the front was on one of the
+  line's tracks, the line's restriction there and for 210 m ahead. Nothing held for the cars behind the front, so a train
+  got up speed as soon as its front was off a curve; and a train keeping ahead of the player's or a North Shore train was
+  let make 2.5 m/s more than the train behind it, whatever the restriction.
+- *Tracks that carry a service and had no restriction* but the generator's curve figure: the Union Loop's Inner track in
+  Wells and Van Buren Streets and the connections at Towers 18, 12 and 8 (points not marked as the line's own tracks);
+  Lake Street's line west of Tower 18; the Metropolitan's west of Tower 8 and the track into Wells Street Terminal; the
+  Ravenswood branch west of Clark junction; the Evanston line north of Howard Street as the main line sees it; the Kenwood
+  and Stock Yards branches and their pocket tracks at Indiana Avenue; the 13th Street incline. And none of any kind: the
+  Shore Line Route from Lake Bluff to Tenth Street and the Mundelein branch, for the branch trains; and every track of
+  the line itself, for the timetable's trains.
+
+**The audit, before.** `tools/shot.cpp`, `TRAINS=6,9` with `OLDLIMITS=1` (the trains run as up to 0.2.64): every tenth of
+a second, each train's speed against the lowest restriction under the whole of it, as the table now stands. "Over": by
+more than 1 mph, what the player's train is warned at. "Places": stretches of 200 m of the line, or 150 m of a course,
+where any train was over. A weekday, 6 to 9 a.m., no train of the player's.
+
+| trains (main line; in brackets the Evanston line) | train-hours moving | over | over by 5 mph and more | worst | places |
+|---|---|---|---|---|---|
+| North Shore, on the 'L' | 11.9 (11.9) | 4,885 s, 11% (4,652 s) | 3,009 s (2,978 s) | 35 mph in a 15 at the North Avenue curves (40 in a 15 at Tower 18) | 46 (45) |
+| North Shore, north of Howard Street | 12.0 (3.3) | 2,242 s, 5% (752 s) | 1,500 s (none) | 105 mph in a 30, No. 402 at South Upton; 57 in the 15 of North Chicago Junction (34 in a 30) | 89 (15) |
+| CTA North-South, the middle pair | 25.3 | 2,590 s, 3% | 1,576 s | 31 mph in a 15, the Sheridan Road curves | 7 |
+| CTA on courses, on the line's own tracks | 51.3 (55.4) | 14,934 s, 8% (15,320 s) | 8,894 s (9,087 s) | 41 mph in a 15 | 171 (182) |
+| CTA on courses, on tracks of their own | 24.4 (22.0) | 30,454 s, 35% (35,551 s, 45%) | 21,794 s (25,491 s) | 41 mph in a 15 | 112 (108) |
+| North Shore branch trains | 2.9 | 1,163 s, 11% | 989 s | 41 mph in the 15 of North Chicago Junction | 60 |
+
+Where, for the most part. The North Shore's trains: round the Loop (each 200 m of it 160 to 270 train-seconds over, by
+up to 13 mph); the curves at North Avenue and Sedgwick Street (over by 16 and 11 mph); North Chicago Junction (over by
+up to 42); Edison Court's 10 mph (over by 21); the Oakton Street curve (over by 29); South Upton to Lake Bluff; the last
+300 m into Milwaukee (over by 9). The North-South trains: the Sheridan Road curves. The courses, on the line's tracks:
+the curves at 40th Street and the junction at 17th Street on the South Side, the curves at North Avenue, Sedgwick and
+Chicago Avenue, Clark junction; on their own: the Metropolitan's tracks west of Tower 8 and the Inner track round the
+Loop (9,877 s of the Metropolitan's 6.3 train-hours on its own rails), Lake Street's west of Tower 18 (6,066 s of 3.9
+hours), the Stock Yards and Kenwood branches (5,293 s of 2.1 hours; 3,043 s of 1.9), the track into Wells Street Terminal
+(3,271 s of 1.8). Much of it is the whole-train rule: a train of six cars is 91 m long, and by the time its last car
+was off a 15 mph curve its front was making 28 mph.
+
+**The restrictions.** One principle: *on the line's own running tracks the computer's trains keep exactly what the
+player's train is shown*, by the class of train (`ZONES`, `SPOTS` and the curve rule in `src/sim.cpp`, sources in
+docs/REFERENCES.md, "Speeds"; `sim_line_limit`), so that the two agree wherever they share a track. Nothing was added
+there but figures for diverging moves the player's train does not make: the turnouts of a passing track, and where a
+course leaves or joins one of the line's tracks by a switch. On every other track, the rows of `RESTRICTIONS`
+(`src/limits.cpp`: whose trains, the place as a box on the map, the figure, the source) and *the same curve rule* applied
+to the course's own line: its direction 30 m back and 30 m on, about 1.3 m/s2 sideways, in steps of 5 mph, never under
+10, nothing for a curve good for more than 55 (`limit_curve`, which `src/sim.cpp` now calls too: one rule). The
+generator's own curve figure (`CtaPathPt.v`) is no longer used but to start a train; `tools/build_cta_paths.py` was not
+run and nothing was regenerated. No rule book of the Rapid Transit's or the CTA's of about 1950 was found, nor the North
+Shore's instructions for its branches: every figure below is ASSUMED but the two with a source.
+
+| whose trains | where | mph | source |
+|---|---|---|---|
+| every train on the line's own tracks, both lines | as the player's train is shown: 35 (North Shore) or 45 ('L' cars) on the 'L', 15 round the Loop, 45 from Wilson Avenue; the places north of Howard Street and Milwaukee's streets and terminal; Linden's 15, Greenleaf Avenue's 15; each curve by its radius | | Employee Time Table No. 58 and Horachek, as before (docs/REFERENCES.md); the Loop's 15 and the curve rule ASSUMED there |
+| a North Shore train that takes a passing track | through its turnouts, from the points to the last car off them | 15 | ASSUMED: a diverging move through a turnout |
+| every course | the Union Loop where it is not the line's own: the Inner track in Wells and Van Buren Streets, the connections at Towers 18, 12 and 8, the Ravenswood's two crossovers of the Inner Loop | 15 | ASSUMED: the line's own figure round the Loop |
+| Lake Street | its two tracks from Tower 18 to the river, with their crossover | 15 | ASSUMED: an interlocking's switches |
+| every course | the Lake Street bridge and the Metropolitan's bridges over the South Branch (drawbridges) | 15 | ASSUMED: no figure for the 'L''s drawbridges was found |
+| the Metropolitan, the Wells Street Terminal trains | the Metropolitan's tracks from Tower 8 to the river (the junction's leads, the reverse curve at Market Street) and its crossovers west of the river | 15 | ASSUMED |
+| Evanston Express | the switches of the middle pair north of Chicago Avenue; its crossover back to the outer track east of Halsted Street; its crossover to the middle pair south of Fullerton | 15 | ASSUMED: a diverging move |
+| Ravenswood | Clark junction: onto the branch across the other three tracks, and off it onto the southbound track | 15 | ASSUMED: a diverging move through a junction and over its crossings |
+| Evanston shuttle | its crossover north of Howard Street | 15 | ASSUMED |
+| North-South (the South Side courses) | the junction at 17th Street where the incline leaves the 'L' | 15 | ASSUMED |
+| Kenwood, Stock Yards | Indiana Avenue: each shuttle's pocket track and its switches | 15 | ASSUMED |
+| Lake Street, the Metropolitan, the Ravenswood branch, the Evanston line seen from the main line, the 13th Street incline | the general figure of each line's own track | 45 | ASSUMED: the 'L''s 45 for these cars, as `ZONES` has it (the computer's trains make 38 at most) |
+| Kenwood, Stock Yards | the general figure of each branch | 25 | ASSUMED: shuttles of two cars with a station every 300 m |
+| the Shore Line locals | North Chicago Junction: under the C&NW, through the junction and its station | 15 | Employee Time Table No. 58 (1956): North Chicago Junction 15, as on the main line |
+| the Mundelein trains, the Lake Bluff car | the branch's tracks through South Upton, over the C&NW's crossing and to the Lake Bluff platform | 30 | Employee Time Table No. 58: South Upton Junction to Lake Bluff 30, taken for the branch's tracks beside the main line's |
+| the Shore Line locals, the Mundelein trains | the general figure of each route | 45 | ASSUMED: the speed its trains are run at (data/nsl_branches_1950.json) |
+
+The owner's exception is kept: where a course runs off as scenery (Lake Street west of the river, the Metropolitan west
+of its crossovers, the Ravenswood branch, the Kenwood and Stock Yards branches, the Evanston line from the main line, the
+branches of the North Shore) there is the one general figure and the restriction at the junction; the curve rule,
+which is no table, holds there as everywhere. `LIMITTABLE=1 build/shot` lists the rows, then along every course the
+stretches of one figure with the place each begins, then the line's own two tracks.
+
+**How a train keeps them.** A restriction binds the whole train: at or under the figure when the front reaches it,
+held until the last car is clear.
+- *CTA trains on a course.* Each course has its table, made once for the line in use (`course_limits`): the figure at
+  each of its points, and the most the front may make there if it is to be down to every lower figure ahead, braking
+  at four fifths of its service rate (0.68 m/s2). Each step a train makes no more than the lowest figure anywhere from
+  its last car to where its front will be when the step is done, and no more than that braking curve allows. Its own 38
+  mph, its 0.65 m/s2 to get up speed and its braking are as they were. Keeping ahead of a faster train behind still
+  lets it pass 38, never a restriction.
+- *CTA North-South trains* the same on the middle pair, from the line's table kept by the 5 m (`limit_line_cap`).
+- *The North Shore's trains of the timetable.* Each run from stop to stop is worked out against the restrictions for
+  the whole length of the train (`run_make`, `src/limits.cpp`; places 5 m apart, 10 m on a run of over 30 km): the train
+  gets up speed as its cars do (the figures the player's trains have, `src/train.h`: steel cars 0.80 m/s2 from a stand,
+  an Electroliner 0.60, falling away above the speed full effort is held to and to nothing at the balancing speed, 68
+  to 82 mph by the length of the train and 85), runs at no more than the level speed that fills the time its timetable
+  gives, and brakes at 0.9 m/s2 (the rate it already stopped for a signal at) for each lower figure ahead and for the
+  stop. A higher figure for under 120 m between two lower ones is not run up to. Where the time cannot be kept it runs
+  as fast as the restrictions and its cars allow, arrives late, stands a quarter of a minute (or what the timetable
+  gave, if less), leaves late by that, and makes the time up where a later run has time in hand. Its place still
+  follows from the clock alone, so a run can begin at any hour as before. Running ahead of the player's train to a
+  passing track, and coming out of one, it keeps the same restrictions and 15 mph through the turnouts, and it now
+  starts from a stand there (it had left a passing track at once at its timetable's speed).
+- *The branch trains* the same way along their courses, at their own figures (0.55 and 0.7 m/s2, 45 mph).
+The balancing speed is new to the timetable's trains: placed by the clock they had none (a two-car local was made to
+average 84 mph from Deerpath to Sheridan Elms, start to stop).
+
+**The audit, after.** The same two runs and the five others of the keep-clear re-check below (21 hours in all, both
+lines, with and without the player's train): in every one, for every kind of train, no time over and no place over; the
+worst anywhere 0.2 mph. `build/shot` with `LIMITS=1` lists the player's train's own restrictions along both lines exactly as the version
+before did, to the byte: nothing of the player's was changed.
+
+**The timetable.** `TTFIT=3 build/shot` runs every train of the timetable alone against the restrictions
+(`TTFIT_FREE=1`: against none, which shows what the cars themselves cannot do).
+- *The Loop.* The public timetable gives a minute from each Loop station to the next. At 15 mph round the Loop that
+  cannot be kept: Randolph and Wabash to Clark and Lake loses 34 s (475 m and the curve at Lake and Wabash), Clark and
+  Lake to the Merchandise Mart 37 s (Tower 18's curve), the others 5 to 18 s each. A northbound train leaves Chicago
+  Avenue 90 s late (an Electroliner 100 s: it is 92 s late at Belmont, 43 s at Wilson Avenue) and is on time from
+  Howard Street; a southbound one is latest at LaSalle and Van Buren, 32 to 72 s, and on time at Roosevelt Road. Of a
+  limited's 90 s about 17 are the cars' own, of an Electroliner's 100 about 28 (it cannot make the 590 m from Clark and
+  Lake to the Merchandise Mart from a stand to a stand in 45 s with no restriction at all). Tried and put back: with 20
+  mph on the Loop's straights an Electroliner's 100 s is about 75, with 25 mph about 68; it is the curves, and a
+  timetable that counts minutes. The figure is the line's own and the player's train is held to it,
+  so it was left; see "for the owner" below.
+- *North of Howard Street* the restrictions cost: Edison Court to Zion 35 s (its 10 mph of December 1950 from a
+  stand; 11 s of it the cars' own), and under a minute on a few long runs through South Upton and North Chicago
+  Junction (Dempster Street to Lake Bluff 39 s, Glenayre to Lake Bluff 57 s, Downey's to Dempster Street 52 s).
+- *What no train could do.* The timetable's flag stops stand two minutes apart whatever the distance: Deerpath to
+  Sheridan Elms southbound (3.4 km, 52 s lost), Downey's to Lake Bluff (41 s), Northbrook to Woodridge (30 s),
+  Northfield to Northbrook (28 s), and so up the Skokie Valley; No. 402 is given five minutes from Lake Bluff to
+  Highmoor, 10.6 km (87 s lost by the cars alone, 194 s with the 30 mph from Lake Bluff to South Upton). With no
+  restriction anywhere 40 trains of 193 are over 15 s late somewhere and 7 over a minute; the ten that end their run
+  over half a minute late do so with or without the restrictions (No. 701, by 112 s; Nos. 709, 733, 707 and 705).
+- *In all,* with the restrictions: 145 of the main line's 193 trains are over 15 s late somewhere (66 over a minute),
+  nearly all of them in the Loop and back on time by Howard Street or Roosevelt Road; the latest anywhere No. 402,
+  237 s at Highmoor. On the Evanston line all 144 pass through the Loop: latest 96 s, none late at the end of its run.
+- *The branch trains.* Their times between stops were made by the generator as the least their three figures allow
+  with no restriction, so each restriction makes them late by what it costs: a Shore Line local northbound 26 s at
+  North Chicago Junction and 36 s from there to Tenth Street (35 s southbound at Lake Bluff); a Mundelein train 35 s at
+  Knollwood or Deerpath; the Lake Bluff car 45 s. The cure is in `tools/nsl_branches.py` (the time it allows, or a
+  speed above 20 m/s for cars that balanced at 68), which was not run.
+
+**The CTA's running.** The same service takes about a twelfth more train-hours in motion on the courses (75.7 to 81.8
+in the morning's three hours; on their own tracks 24.4 to 28.3), three more trains are out at the end (58 of the 72),
+and the Ravenswood now takes Clark junction at 15 mph: with its 91 m behind it, 40 s from its waiting place to clear
+of the southbound track where it took about 27.
+
+**Keeping clear, measured again** (the section above; the same runs, on the tree with the work branch of 22 December
+merged; the player's train at 15 m/s). In each cell the figure then, and now.
+
+| line, hours, player's train | nearest | CTA held for a North Shore train | longest CTA stand, any cause | North Shore held | North Shore late for holds | brought up short |
+|---|---|---|---|---|---|---|
+| main, weekday 6-9, none | 2.76; 2.75 m | 44, 35 s; 57, 35 s | 84; 67 s | 1, 25 s; 7, 10 s | 4 s, 43 s; 7 s, 41 s | 0; one train, two steps |
+| main, weekday 16-19, driving | 2.81; 3.03 m | 65, 51 s; 47, 39 s | 75; 74 s | 10, 54 s; 6, 53 s | 2 s, 43 s; 3 s, 69 s | 0; 0 |
+| main, Sunday 21-24, none | 3.09; 3.07 m | 15, 33 s; 9, 22 s | 55; 77 s | 0; 2, 4 s | 1 s, 6 s; 2 s, 14 s | 0; 0 |
+| Evanston, weekday 6-9, none | 2.75; 2.94 m | 59, 37 s; 59, 36 s | 76; 77 s | 1, 22 s; 6, 13 s | 4 s, 43 s; 9 s, 50 s | 0; 0 |
+| Evanston, weekday 16-19, none | 3.03; 3.04 m | 62, 47 s; 42, 29 s | 75; 77 s | 1, 0 s; 2, 44 s | 4 s, 53 s; 7 s, 67 s | 0; one train, one step |
+| Evanston, weekday 6-9, driving | 2.75; 2.93 m | 43, 37 s; 50, 86 s | 76; 87 s | 1, 6 s; 8, 114 s | 2 s, 11 s; 4 s, 23 s | 0; 0 |
+| Evanston, Sunday 21-24, driving | 3.07; 3.05 m | 17, 33 s; 7, 28 s | 53; 77 s | 2, 8 s; 3, 4 s | 3 s, 31 s; 3 s, 21 s | 0; 0 |
+
+Nothing came within a car's width (2.7 m) in any run; no train of either family stood four minutes; none was standing
+at the end. None of that work's rules was changed. Two things are new, both at Clark junction and both of the 15 mph:
+- *A North Shore train waiting behind a Ravenswood train.* In the Evanston line's morning with the player's train
+  driving, No. 707 (run ahead of the player's train, off its timetable) stood 114 s behind a Ravenswood train that stood
+  two minutes at its waiting place short of the junction: two southbound North Shore trains went by, then North-South
+  trains, and it needs 40 s of clear road across three tracks where it needed 27. An Evanston Express stood 86 s behind
+  No. 707, and the player's train behind that. The waits end of themselves (a minute and a half for the CTA's own
+  trains, half a minute for a North Shore train), as that work arranged. The real junction was just such a place.
+- *Brought up short,* twice in the seven runs (speed taken off at 3 to 4 m/s2 for a tenth or two of a second, then its
+  ordinary braking): a southbound North Shore train already braking for a Ravenswood train on the crossing when a
+  second, coming off the branch, came within its 230 m and took the junction too; that train's waiting place is where
+  its corner is already in the way of the southbound track, so it says it will be there. Not changed: it is that work's
+  rule. A cure would be for a train that means to wait to wait short of that point.
+
+**Found on the way; for the owner.**
+- *The Loop's corners at 10 mph.* The one figure found for the Loop: "A speed board further restricts speed to 10 mph on
+  the curve" at Wabash and Lake, and "the equilibrium speed for the 89.77-ft radius curve is 10 mph" (National
+  Transportation Safety Board, NTSB-RAR-77-10, pp. 13 and 29, the collision of 4 February 1977). Of 1977, not 1950; the curve is the
+  same. The line's table has 15 round the Loop for the player's train and so for every other. If the corners are to be
+  10, it is one row for all trains and the player's alike.
+- *The Wells Street bridge.* A drawbridge on the line's own tracks with no restriction for the player's train, so none
+  for the others (the other lines' three drawbridges have an ASSUMED 15). A 15 there costs a North Shore train about
+  15 s more each way, where it is already losing time.
+- *The Loop's 15 against the timetable* (above): every North Shore train is a minute to a minute and three quarters
+  late through the Loop by it, and the player's train driven to the limit as much.
+- *The player's train* is shown no figure for the turnouts of a passing track it is ordered into, nor for the
+  crossover at the Milwaukee terminal beyond the street's 25 and the terminal's 10. Not changed.
+- *The timetable's data:* No. 402's five minutes from Lake Bluff to Highmoor (10.6 km) looks like a slip in
+  `data/timetable_1949.json` or in the stops it is matched to.
+- *A train leaving its timetable to run ahead of the player's* moved that step's distance twice (a jump of under a
+  metre, once): put right for the trains run by the restrictions.
+
+**Tools.** `tools/shot.cpp`: in `TRAINS`, the speed audit (`AUDIT=n` lists the n worst places of each kind,
+`OLDLIMITS=1` runs the trains as up to 0.2.64); `LIMITTABLE=1`; `TTFIT=3` (or 5: limiteds of five cars), `TTFIT_FREE=1`,
+`TTFIT_TRAINS=1`; `TTTRACE=number` (one train of the timetable second by second, now and as it was placed before).
+
+**Not done, or not known.**
+- No rule book of about 1950 for the 'L' and none for the North Shore's branches: the junction, crossover, pocket and
+  drawbridge figures are all 15 by assumption, the general figures 45 and 25.
+- The CTA's trains between two restrictions close together get up a few miles an hour and brake again; the North
+  Shore's do not.
+- The branch trains' lateness (above) waits for the generator. A Mundelein train that hands over to a train of the
+  timetable at Deerpath arrives 35 s after that train's time.
+- The trains of the timetable still do not see one another, as before.
+
+**Checks.** No tests were run (they wait for the publish) and the web module was not built; the four sources
+changed for the trains compile for the browser with no call it does not have. Nothing generated was changed. Expected
+of the tests: none steps these trains and asserts where one is; the branch trains' test (no train moves more than 24 m
+in a second) holds, their most being 20.
+
 ## Stray high-tension towers north of Northbrook, and an audit of every tower's spacing (not yet published)
 
 Asked: "north of northbrook there is a strange cluster of high tension towers that shouldnt be there".
