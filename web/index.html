@@ -99,6 +99,13 @@
   #ver { margin-top: auto; color: #6f7880; font-size: 12px; }
   .mbtns { display: flex; gap: 8px; }
   .mbtns button { flex: 1; display: flex; align-items: center; justify-content: center; gap: 7px; padding: 6px 10px; font: inherit; color: #e8eaec; background: #23282d; border: 1px solid #3a4148; border-radius: 5px; cursor: pointer; }
+  /* The menu's own full-screen button is not shown: the trains' column has no room for it beside Settings and About (F, the
+     help's F and the pad's button remain). Where the pad stands in for the keys there is no Escape to leave the menu by, so
+     a button goes back to the run in progress: on a tablet a line of its own above the two, on a phone an icon before them.
+     electroliner.js hides it while there is no run to go back to. */
+  #fullbtn, #backbtn.hidden, body:not(.touch) #backbtn { display: none; }
+  body.touch:not(.phone) .mbtns { flex-wrap: wrap; }
+  body.touch:not(.phone) #backbtn { flex: none; width: 100%; }
   /* About and Settings: a panel over the page, as the pickers are, turned with the page on a phone held upright */
   .dlg { position: absolute; inset: 0; display: none; align-items: center; justify-content: center; background: rgba(8,9,10,.74); z-index: 40; }
   .dlg.on { display: flex; }
@@ -223,7 +230,7 @@ right-drag look (<kbd data-key="KeyV">V</kbd> along the line)<br>
   <div id="trains">
     <h1>Electroliner</h1>
     <div class="sub">Chicago North Shore &amp; Milwaukee Railroad</div>
-    <div class="mbtns"><button id="setbtn"><svg viewBox="0 0 24 24"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/></svg>Settings</button><button id="aboutbtn"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.2"/></svg>About</button><button id="fullbtn" class="fsk"><svg viewBox="0 0 24 24"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/></svg>Full screen</button></div>
+    <div class="mbtns"><button id="backbtn" class="hidden" aria-label="Back to the run" title="Back to the run"><svg viewBox="0 0 24 24"><path d="M19 12H5M12 5l-7 7 7 7"/></svg>Back to the run</button><button id="setbtn"><svg viewBox="0 0 24 24"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/></svg>Settings</button><button id="aboutbtn"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.2"/></svg>About</button><button id="fullbtn" class="fsk"><svg viewBox="0 0 24 24"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/></svg>Full screen</button></div>
     <div class="lab">Train to drive</div>
     <div id="trainlist"></div>
     <div id="ver"></div>

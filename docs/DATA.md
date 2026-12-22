@@ -8765,3 +8765,41 @@ Counted by running the rule over the generated scene before the change: 31,699 m
 before) and 5,243 more on the Evanston line's own part (Calvary 3,568 to 8,638); about 378,000 triangles over the whole
 line, under 1 % of a frame beside Graceland and 1 to 2 % beside Calvary. The build prints "grave markers beyond 380 m of
 the track". It takes effect at the next making of the scene, on both lines.
+
+## The phone's start menu: a back button, no full-screen button (not yet published)
+
+Two things the owner asked of the start menu (22 December 2026): "the "trains" column is too narrow for the full screen
+button so omit that", and "the start menu page also needs a "back" (arrow I presume) icon button on mobile because the
+user has no escape".
+
+- **No full-screen button in the menu, on any layout.** The row under the title held Settings, About and Full screen.
+  On a desktop and a tablet the trains' column is 250 px wide with 210 px for the row, and the three buttons with their
+  words wanted 292 px: "Full screen" broke into two lines (making the whole row 53 px tall instead of 33) and ran out of
+  the column under the timetable panel, which hid all but the left half of its icon. On a phone the three were icons and
+  fitted (53 px each in the 196 px column), and an iPhone never showed the third (Safari there has no full screen for a
+  page). The button is now not shown anywhere (`#fullbtn { display: none }` in `web/index.html`; the element and its
+  listener are left in the page). Full screen is still had by F, with the menu open too, by the F in the help line, and by
+  the pad's button on a phone or tablet whose browser allows it. Settings and About now share the row at 101 px each on a
+  desktop or tablet, on one line.
+- **A back button where there are no keys.** On a desktop Escape opens the menu during a run and Escape leaves it again
+  for the same run. A phone or tablet opens it by the pad's Menu button (which sends Escape), but with the menu up the pad
+  is put away, so there was no way out of the menu except to start another run. The menu now has a button with a
+  left-pointing arrow, `#backbtn`, first in that row. It does what Escape does there (`openMenu(false)`): the menu
+  closes, the pad comes back and the same run goes on from where it stood (the simulator is given no time while the menu
+  is open). It is the same for the free camera, where the button is named "Back to the camera" instead of "Back to the
+  run".
+  - On a phone it is an icon before the other two (the row is back, Settings, About, 53 px each in the menu's own
+    measure): the place nearest the screen's left edge, where a thumb is, and where a back arrow is looked for. On a
+    tablet, whose buttons carry their words and whose row has no room for a third, it is a line of its own above the two,
+    with its name written out.
+  - It is shown only while there is a run to go back to: not before the first run, and not once another route has been
+    chosen in the menu (that starts the simulator afresh, and the run is gone; Escape on a desktop does nothing then
+    either). It does nothing while the simulator is being started on another route.
+  - It is not shown on a desktop (`body:not(.touch)`): the key is there, and the owner asked for it on mobile.
+
+Checked in Chromium driven by Playwright, as an iPhone 13 held sideways and upright and as an iPad, with touches: the
+row's buttons lie inside the column, none clipped or overlapping; Settings and About open and close; a run started, power
+taken, the menu opened by the pad's button, and the back button tapped: the simulator's clock and the train's place stand
+still while the menu is open and go on from the same figures afterwards. The same for the free camera, and after a change
+of route the button is gone. On a desktop at 1280 by 800 and in a window 800 wide: two buttons on one line inside the
+column, Escape as before, F to full screen and back. Not run: the tests and the web build.

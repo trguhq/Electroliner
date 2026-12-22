@@ -547,6 +547,8 @@ const VQ = '?v=' + (new URL(document.currentScript.src).searchParams.get('v') ||
   addEventListener('resize', drawRunMap);
   const refresh = () => {
     $('shuntrow').style.display = menu.kind && menu.kind.id === 'electroliner' ? '' : 'none';      // only the Electroliner had them
+    const bk = $('backbtn'), bt = run && run.cam ? 'Back to the camera' : 'Back to the run';      // (nothing to go back to before the first run, or once another route is chosen)
+    bk.classList.toggle('hidden', !run); bk.title = bt; bk.setAttribute('aria-label', bt); bk.lastChild.textContent = bt;
     $('from').value = menu.from; $('to').value = menu.to;
     const cam = !!(menu.kind && menu.kind.camera);
     const ready = menu.from >= 0 && (cam || menu.to >= 0);
@@ -585,6 +587,9 @@ const VQ = '?v=' + (new URL(document.currentScript.src).searchParams.get('v') ||
   };
   addEventListener('resize', drawMap);
   const openMenu = (open) => { if (open) openRunMap(false); menu.open = open; $('menu').classList.toggle('hidden', !open); $('pad').classList.toggle('hidden', open); if (open) refresh(); };
+  // Back to the run in progress, as Escape does with the menu open: for a phone or tablet, whose pad has a Menu button and no
+  // way out of the menu but to start another run (the button is in the menu only there, and only while there is a run: refresh)
+  $('backbtn').onclick = () => { if (run && !switching) openMenu(false); };
   $('start').onclick = () => {
     const t = when();
     if (menu.kind.camera && wasm.el_free_camera) {         // no train: the camera over the station's track, the timetable trains running
