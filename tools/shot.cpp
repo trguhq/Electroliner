@@ -26,6 +26,7 @@ int main(int argc, char** argv) {
     const int W = getenv("SHOT_W") ? atoi(getenv("SHOT_W")) : 1280, H = getenv("SHOT_H") ? atoi(getenv("SHOT_H")) : 720;      // the picture's size (SHOT_W, SHOT_H: another)
     if (getenv("SOFT_FAR")) soft_far_clip(true);       // cut what lies beyond the far plane, as the page's backend does (for comparisons of what the page shows)
     if (getenv("LINE")) sim_line(atoi(getenv("LINE")));      // the line to set up on (src/line.h): 1 the Evanston line
+    if (getenv("SPLITTEST")) WORLD_SPLIT_TEST = true;        // every section built in its two parts, lean and then again in full (src/world.cpp): the pictures should be Ultra's
     if (getenv("QUALITY")) sim_quality(atoi(getenv("QUALITY")));      // the render quality (src/quality.h): 0 Low, 1 Medium, 2 High, 3 Ultra (the default)
     if (getenv("PLATENDS")) PLAT_ENDS_ON = true;             // (the platforms' ends are noted as the stations are built: the audit further on)
     sim_init();
@@ -1310,7 +1311,7 @@ int main(int argc, char** argv) {
                 if (getenv("VIEWCOST_PNG")) { char path[512]; snprintf(path, sizeof path, "%s/%s_%s.png", dir, name, view ? "free" : "cab"); if (!png_write(path, soft_pixels(), W, H)) return 1; }
                 if (parts) {
                     long own = 0, lt = 0, ln = 0, lf = 0, tl = 0, wd = 0, wc = 0; int nwc = 0;
-                    for (int i = 0; i < s.world.nsections; i++) { const Section& c = s.world.sections[i]; if (!c.loaded) continue; own += (c.mesh.nOpaque + c.mesh.nBlend) / 3; wd += (c.wide.nOpaque + c.wide.nBlend) / 3; for (int k = 0; k < 2 * WIDE_BANDS && c.bands; k++) { wc += (c.bands[k].close.nOpaque + c.bands[k].close.nBlend) / 3; nwc += c.bands[k].close.id != 0; } lt += c.lights.nBlend / 3; ln += c.lodNear.nOpaque / 3; lf += c.lodFar.nOpaque / 3; }
+                    for (int i = 0; i < s.world.nsections; i++) { const Section& c = s.world.sections[i]; if (!c.loaded) continue; own += (c.mesh.nOpaque + c.mesh.nBlend + c.base.nOpaque + c.base.nBlend) / 3; wd += (c.wide.nOpaque + c.wide.nBlend) / 3; for (int k = 0; k < 2 * WIDE_BANDS && c.bands; k++) { wc += (c.bands[k].close.nOpaque + c.bands[k].close.nBlend) / 3; nwc += c.bands[k].close.id != 0; } lt += (c.lights.nBlend + c.lights2.nBlend) / 3; ln += (c.lodNear.nOpaque + c.lodNear2.nOpaque) / 3; lf += (c.lodFar.nOpaque + c.lodFar2.nOpaque) / 3; }
                     for (int i = 0; i < s.world.ntx * s.world.ntz; i++) if (s.world.tiles[i].loaded) tl += (s.world.tiles[i].mesh.nOpaque + s.world.tiles[i].mesh.nBlend) / 3;
                     for (long& k : WORLD_PART_TRIS) k = 0; for (double& k : WORLD_PART_MS) k = 0; WORLD_CLOCK = [] { timespec t; clock_gettime(CLOCK_MONOTONIC, &t); return t.tv_sec * 1e3 + t.tv_nsec * 1e-6; };
                     const int nb = s.world.loadedCount; clock_gettime(CLOCK_MONOTONIC, &t0); world_reload(s.world); world_update(s.world, view ? s.freeS : v[0], 0); const double bt = since(t0);

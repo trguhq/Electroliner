@@ -38,6 +38,7 @@ struct Quality {
     double shopNear;                    // shops seen into through their windows, their rooms furnished: within this of the track
     double carNear;                     // a parked car modelled as the moving ones are: within this of the track (beyond: a plain body)
     double treeNear;                    // a tree with its full crown (two or three lumps, a five-sided trunk; bare, its twigs): within this of the track (beyond: one lump, a plain trunk; bare, its limbs)
+    double treeFarShare0, treeFarShare1;        // the street and yard trees beyond 430 m of the track (src/world.cpp, build_trees): the share kept at 430 m, and at 840 m and beyond
     double stoneNear; double stoneShare;        // every grave marker within this of the track; beyond it this share of the plain slabs (the larger monuments all stay)
     // the lean form of a section:
     int leanPanes;                      // its buildings near the track: 2 bare panes on every wall but the one turned from the track, 1 on the walls turned to the track only (as buildings far from it have)

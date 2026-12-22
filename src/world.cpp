@@ -3244,14 +3244,31 @@ static void build_stones(MeshBuilder& mb, const World& w, int idx, V3 anchor) {
         }
     }
 }
+// (the street and yard trees' old limit, as tools/build_scene.py has it: 430 m from the track, CORNER_REACH - 40 between
+// CORNER_S0 and CORNER_S1; and the 410 m over which that tool's own thinning ran, 430 to 840 m)
+static const double TREE_OLD_LIMIT = 430.0, TREE_CORNER_LIMIT = 960.0, TREE_CORNER_S0 = 12700.0, TREE_CORNER_S1 = 14950.0, TREE_FAR_TAPER = 410.0;
 static void build_trees(MeshBuilder& mb, const World& w, int idx, V3 anchor) {
     const SceneData& sc = *w.scene;
     if (idx >= sc.nsec) return;
-    const double near = quality().treeNear;
+    // The render quality (quality.h). A tree beyond treeNear of the track, or in a lean section, is a plain one. And of
+    // the street and yard trees beyond the limit they had until 0.2.63 (TREE_OLD_LIMIT from the track; TREE_CORNER_LIMIT
+    // at the Sedgwick and North Avenue turns: tools/build_scene.py, which now sets them out to the buildings' reach) a
+    // share is kept: treeFarShare0 of them at the limit, falling evenly to treeFarShare1 TREE_FAR_TAPER further out and
+    // beyond, so that no edge shows at the limit. Which are kept goes by each tree's place and seed, so the same ones
+    // stand at every visit. A tree in a cemetery or a park is not one of those, and stays. (Ultra keeps them all.)
+    const Quality& Q = quality(); const double near = Q.treeNear; const bool thin = Q.treeFarShare0 < 1 || Q.treeFarShare1 < 1;
     for (int i = sc.treeSec[idx]; i < sc.treeSec[idx + 1]; i++) {
         const SceneTree& t = sc.trees[i];
         bool plain = LEAN;
-        if (!plain && near < QUALITY_ALL) { double ts, tl; route_locate(*w.route, t.x, t.z, ts, tl); plain = m_abs(tl) > near; }
+        if (thin || (!plain && near < QUALITY_ALL)) {
+            double ts, tl; route_locate(*w.route, t.x, t.z, ts, tl); const double d = m_abs(tl);
+            const double limit = ts >= TREE_CORNER_S0 && ts <= TREE_CORNER_S1 ? TREE_CORNER_LIMIT : TREE_OLD_LIMIT;
+            if (thin && d > limit) {
+                const double share = Q.treeFarShare0 + (Q.treeFarShare1 - Q.treeFarShare0) * m_clamp((d - limit) / TREE_FAR_TAPER, 0, 1);
+                if (hash2((int)m_floor(t.x * 2) * 7919 + (int)m_floor(t.z * 2), 211 + t.seed) >= share) { const int ak = area_at(t.x, t.z); if (ak != 1 && ak != 2) continue; }
+            }
+            if (d > near) plain = true;
+        }
         tree(mb, V3{t.x, world_ground(*w.route, t.x, t.z), t.z} - anchor, t.size * 0.5, t.seed + i * 7, plain);
     }
 }
@@ -6162,7 +6179,7 @@ static void build_street(MeshBuilder& mb, MeshBuilder& lt, const World& w, int i
                 for (int side = -1; side <= 1; side += 2) {
                     if (hash2(q, 77 + side) > 0.40) continue;
                     V3 o = f.p + f.r * (lat_street(rd, sq) + side * (hw - 1.05)) + f.u * -0.015 - anchor;
-                    car_emit(mb, o, f.t * (double)side, (int)(hash2(q, 80 + side) * 5.99), LEAN);
+                    car_emit(mb, o, f.t * (double)side, (int)(hash2(q, 80 + side) * 5.99));
                 }
             }
         }
@@ -6298,42 +6315,57 @@ static void build_band_close(World& w, int idx, int code) {
 long WORLD_PART_TRIS[WORLD_PARTS]; double WORLD_PART_MS[WORLD_PARTS]; double (*WORLD_CLOCK)() = nullptr;      // (and, where a tool gives a clock in milliseconds, the time each took)
 const char* const WORLD_PART_NAMES[WORLD_PARTS] = {"ground", "track", "walls, abutments, piers, decks", "wire and poles", "towers, yards, substations", "side tracks", "old platforms", "streets", "paved places, street track", "trees", "grave markers", "water", "parking lots", "buildings"};
 // full: as ever; otherwise lean, the render quality's form for a section far ahead (quality.h): LEAN is set while it is built,
-// and each builder that has a lean form reads it
-static void build_section(World& w, int idx, bool full) {
+// and each builder that has a lean form reads it.
+// Where the render quality has lean sections, what is the same in both forms (the ground, the streets and their lamps,
+// the wire and its supports, the bridges, walls and platforms, the water) is built apart from what differs (the tracks
+// with their ties, the side tracks, the trees, the grave markers, the parking lots and the buildings): into Section::base,
+// its lamplight into lights and its lattice into lodNear and lodFar, the rest into mesh, lights2, lodNear2 and lodFar2.
+// keepBase: the section is being built again in its other form, and the first group is kept as it stands; that group is
+// some three quarters of a section's building time in the city (the streets cut into the ground, most of all). Without lean
+// sections (Ultra) everything goes into the one mesh, in the order it always did.
+bool WORLD_SPLIT_TEST = false;      // (the tools: build every section in two parts, lean first and then again in full, to prove the two parts make the one)
+static void build_section(World& w, int idx, bool full, bool keepBase = false) {
     const RouteData& rd = *w.route;
     Section& sec = w.sections[idx];
     LEAN = !full; building_lean(LEAN); sec.full = full;
+    const bool split = quality().fullAhead < QUALITY_ALL || WORLD_SPLIT_TEST, base = !keepBase;
     double s0 = idx * SECTION_LEN;
     sec.anchor = route_frame(rd, s0).p;
-    MeshBuilder mb, lt, nb, fb, wm;
+    MeshBuilder mb, lt, nb, fb, wm, bm, lt2, nb2, fb2;
+    MeshBuilder &B = split ? bm : mb, &L2 = split ? lt2 : lt, &N2 = split ? nb2 : nb, &F2 = split ? fb2 : fb;
     Vec<RoadCut> cuts;
     long partLast = 0; double partT = WORLD_CLOCK ? WORLD_CLOCK() : 0;
-    auto part = [&](int k) { const long now = (mb.io.n + mb.ib.n + wm.io.n + wm.ib.n) / 3; WORLD_PART_TRIS[k] += now - partLast; partLast = now; if (WORLD_CLOCK) { const double t = WORLD_CLOCK(); WORLD_PART_MS[k] += t - partT; partT = t; } };
+    auto part = [&](int k) { const long now = (mb.io.n + mb.ib.n + wm.io.n + wm.ib.n + bm.io.n + bm.ib.n) / 3; WORLD_PART_TRIS[k] += now - partLast; partLast = now; if (WORLD_CLOCK) { const double t = WORLD_CLOCK(); WORLD_PART_MS[k] += t - partT; partT = t; } };
     tracks_near_build(w, idx);
     street_segs_gather(w, idx); building_faces_street = faces_street;
-    gather_cuts(w, idx, cuts, true);
-    build_terrain(mb, rd, sec.anchor, s0, cuts);
+    if (base) { gather_cuts(w, idx, cuts, true); build_terrain(B, rd, sec.anchor, s0, cuts); }
     cuts.release(); part(0);
     build_track(mb, rd, sec.anchor, s0, nullptr, 1);
     for (int k = 0; k < ROUTE_TRACKS; k++) build_track(mb, rd, sec.anchor, s0, LAT_TRK[k], 2 + k);
     part(1);
-    retaining_walls(mb, rd, sec.anchor, s0);
-    part(2); build_fixtures(mb, nb, fb, rd, sec.anchor, s0); part(3);
-    build_towers(mb, nb, fb, w, idx, sec.anchor); part(4);
-    build_branches(mb, nb, fb, w, idx, sec.anchor); part(5);
-    harrison_spans(mb, w, idx, sec.anchor);
-    part(2); build_old_platforms(mb, w, idx, sec.anchor); part(6);
-    build_portal(mb, w, idx, sec.anchor);
-    rail_abutments(mb, rd, sec.anchor, s0);
-    bridge_piers(mb, rd, sec.anchor, s0);
-    subway_decks(mb, rd, sec.anchor, s0);
-    street_abutments(mb, w, idx, sec.anchor); part(2);
-    build_roads(mb, lt, w, idx, sec.anchor); part(7);
-    build_paved_places(mb, w, idx, sec.anchor);
-    if (s0 + SECTION_LEN > ROUTE_STREET0 - 20 || line_street_overlaps(s0 - 20, s0 + SECTION_LEN + 20)) build_street(mb, lt, w, idx, sec.anchor);
+    if (base) retaining_walls(B, rd, sec.anchor, s0);
+    part(2); if (base) build_fixtures(B, nb, fb, rd, sec.anchor, s0); part(3);
+    if (base) build_towers(B, nb, fb, w, idx, sec.anchor);
+    part(4);
+    build_branches(mb, N2, F2, w, idx, sec.anchor); part(5);
+    if (base) harrison_spans(B, w, idx, sec.anchor);
+    part(2); if (base) build_old_platforms(B, w, idx, sec.anchor); part(6);
+    if (base) {
+        build_portal(B, w, idx, sec.anchor);
+        rail_abutments(B, rd, sec.anchor, s0);
+        bridge_piers(B, rd, sec.anchor, s0);
+        subway_decks(B, rd, sec.anchor, s0);
+        street_abutments(B, w, idx, sec.anchor);
+    }
+    part(2);
+    if (base) build_roads(B, lt, w, idx, sec.anchor);
+    part(7);
+    if (base) build_paved_places(B, w, idx, sec.anchor);
+    if (base && (s0 + SECTION_LEN > ROUTE_STREET0 - 20 || line_street_overlaps(s0 - 20, s0 + SECTION_LEN + 20))) build_street(B, lt, w, idx, sec.anchor);
     part(8); build_trees(mb, w, idx, sec.anchor); part(9);
     build_stones(mb, w, idx, sec.anchor); part(10);
-    build_water(mb, w, idx, sec.anchor); part(11);
+    if (base) build_water(B, w, idx, sec.anchor);
+    part(11);
     const SceneData& sc = *w.scene;
     if (idx < sc.nsec) for (int l = sc.lotSec[idx]; l < sc.lotSec[idx + 1]; l++) lot_emit(mb, w, sc.lots[l], sec.anchor);
     part(12);
@@ -6341,7 +6373,7 @@ static void build_section(World& w, int idx, bool full) {
     if (idx < sc.nsec && !w.roam)
         for (int b = sc.bldSec[idx]; b < sc.bldSec[idx + 1]; b++) {
             const float* pts = sc.bpts + sc.blds[b].first * 2;
-            if (building_shown(w, sc.blds[b], pts)) building_emit(mb, rd, sc.blds[b], pts, sec.anchor, w.showConfidence, w.season.snow, &lt);
+            if (building_shown(w, sc.blds[b], pts)) building_emit(mb, rd, sc.blds[b], pts, sec.anchor, w.showConfidence, w.season.snow, &L2);
         }
     if (idx < sc.nsec && w.roam) {
         // Where the eye roams, the buildings a train does not pass closely go into a mesh of their own, band by band, so
@@ -6351,13 +6383,13 @@ static void build_section(World& w, int idx, bool full) {
         for (int b = 0; b < count; b++) {
             const float* pts = sc.bpts + sc.blds[b0 + b].first * 2; const bool shown = building_shown(w, sc.blds[b0 + b], pts);
             code.push((signed char)(shown ? building_band(w, sc.blds[b0 + b], pts) : -2)); if (code[b] >= 0) far++;
-            if (code[b] == -1) building_emit(mb, rd, sc.blds[b0 + b], pts, sec.anchor, w.showConfidence, w.season.snow, &lt);
+            if (code[b] == -1) building_emit(mb, rd, sc.blds[b0 + b], pts, sec.anchor, w.showConfidence, w.season.snow, &L2);
         }
         if (far) {
             sec.bands = (WideBand*)el_alloc(sizeof(WideBand) * 2 * WIDE_BANDS); memset((void*)sec.bands, 0, sizeof(WideBand) * 2 * WIDE_BANDS);
             for (int c = 0; c < 2 * WIDE_BANDS; c++) {
                 WideBand& bd = sec.bands[c]; const int v0 = wm.v.n; bd.first = wm.io.n;
-                for (int b = 0; b < count; b++) if (code[b] == c) building_emit(wm, rd, sc.blds[b0 + b], sc.bpts + sc.blds[b0 + b].first * 2, sec.anchor, w.showConfidence, w.season.snow, &lt);
+                for (int b = 0; b < count; b++) if (code[b] == c) building_emit(wm, rd, sc.blds[b0 + b], sc.bpts + sc.blds[b0 + b].first * 2, sec.anchor, w.showConfidence, w.season.snow, &L2);
                 bd.count = wm.io.n - bd.first;
                 V3 lo, hi; builder_box(wm, sec.lightT, lo, hi, v0);
                 bd.lo[0] = (float)lo.x; bd.lo[1] = (float)lo.y; bd.lo[2] = (float)lo.z; bd.hi[0] = (float)hi.x; bd.hi[1] = (float)hi.y; bd.hi[2] = (float)hi.z;
@@ -6368,16 +6400,26 @@ static void build_section(World& w, int idx, bool full) {
     part(13);
     sec.mesh = mb.finish();
     sec.wide = wm.finish();
-    builder_box(lt, sec.lightT, sec.lightLo, sec.lightHi);      // the box that holds its lamplight, lying along the track here
-    sec.lightLo = sec.lightLo - V3{0.5, 0.5, 0.5}; sec.lightHi = sec.lightHi + V3{0.5, 0.5, 0.5};
-    // (a lean section has no lamplight: it fades out 380 m from the eye, and a section is lean only much further off than
-    // that; world_update. Its lamps themselves are in its own mesh, and light as ever.)
-    if (LEAN) { lt.v.release(); lt.io.release(); lt.ib.release(); }
-    sec.lights = lt.finish();
-    sec.lodNear = nb.finish();
-    sec.lodFar = fb.finish();
-    sec.loaded = true;
-    w.loadedCount++; w.buildsTotal++;
+    if (base) {
+        sec.base = bm.finish();
+        builder_box(lt, sec.lightT, sec.lightLo, sec.lightHi);      // the box that holds its lamplight, lying along the track here
+        sec.lightLo = sec.lightLo - V3{0.5, 0.5, 0.5}; sec.lightHi = sec.lightHi + V3{0.5, 0.5, 0.5};
+        sec.lights = lt.finish();
+        sec.lodNear = nb.finish();
+        sec.lodFar = fb.finish();
+    }
+    if (split) {
+        // (a lean section has no lamplight but its streets': lamplight fades out 380 m from the eye, and a section is lean
+        // only much further off than that; world_update. The buildings' lamps themselves are in the mesh, and light as ever.)
+        if (LEAN) { lt2.v.release(); lt2.io.release(); lt2.ib.release(); }
+        builder_box(lt2, sec.lightT, sec.light2Lo, sec.light2Hi);
+        sec.light2Lo = sec.light2Lo - V3{0.5, 0.5, 0.5}; sec.light2Hi = sec.light2Hi + V3{0.5, 0.5, 0.5};
+        sec.lights2 = lt2.finish();
+        sec.lodNear2 = nb2.finish();
+        sec.lodFar2 = fb2.finish();
+    }
+    w.buildsTotal++;
+    if (base) { sec.loaded = true; w.loadedCount++; }
     LEAN = false; building_lean(false);
 }
 
@@ -6490,13 +6532,17 @@ void world_init(World& w, const RouteData& rd, const SceneData& sc) {
     w.dir = 1;
 }
 
-double world_lamplight_from(const Section& s, V3 eye) {
+double world_lamplight_from(const Section& s, V3 eye, int which) {
+    if (which) return s.loaded && s.lights2.id ? box_from(s, s.light2Lo, s.light2Hi, eye) : 1e30;
     return s.loaded && s.lights.id ? box_from(s, s.lightLo, s.lightHi, eye) : 1e30;
 }
-static void section_free(World& w, Section& sec) {
-    mesh_free(sec.mesh); mesh_free(sec.lights); mesh_free(sec.lodNear); mesh_free(sec.lodFar);
+// keepBase: only what differs between a section's two forms is let go, to be built again in the other (build_section)
+static void section_free(World& w, Section& sec, bool keepBase = false) {
+    mesh_free(sec.mesh); mesh_free(sec.lights2); mesh_free(sec.lodNear2); mesh_free(sec.lodFar2);
     mesh_free(sec.wide);
     if (sec.bands) { for (int c = 0; c < 2 * WIDE_BANDS; c++) mesh_free(sec.bands[c].close); el_free(sec.bands); sec.bands = nullptr; }
+    if (keepBase) return;
+    mesh_free(sec.base); mesh_free(sec.lights); mesh_free(sec.lodNear); mesh_free(sec.lodFar);
     sec.loaded = false; w.loadedCount--;
 }
 void world_roam(World& w, bool on) { if (w.roam != on) { w.roam = on; world_reload(w); } }
@@ -6553,8 +6599,11 @@ void world_update(World& w, double s, int maxBuilds) {
         if (!want && !sec.loaded) continue;
         const bool full = stretch_within(*w.route, a, b, s, fback, ffore);
         if (maxBuilds && builds >= maxBuilds) continue;
-        if (!sec.loaded) { build_section(w, i, full); builds++; }
-        else if (sec.full != full && (full || !stretch_within(*w.route, a, b, s, fback + KEEP_MARGIN, ffore + KEEP_MARGIN))) { section_free(w, sec); build_section(w, i, full); builds++; }
+        if (!sec.loaded) {
+            if (WORLD_SPLIT_TEST) { build_section(w, i, false); section_free(w, sec, true); build_section(w, i, true, true); }
+            else build_section(w, i, full);
+            builds++;
+        } else if (sec.full != full && (full || !stretch_within(*w.route, a, b, s, fback + KEEP_MARGIN, ffore + KEEP_MARGIN))) { section_free(w, sec, true); build_section(w, i, full, true); builds++; }
     }
     // distant ground: tiles within reach of the track and within sight of the train
     V3 here = route_frame(*w.route, s).p;
@@ -6603,6 +6652,7 @@ int world_mesh_count(const World& w) {
     int n = 0;
     for (int i = 0; i < w.nsections; i++) if (w.sections[i].loaded) {
         const Section& c = w.sections[i]; n += (c.mesh.id != 0) + (c.lights.id != 0) + (c.lodNear.id != 0) + (c.lodFar.id != 0) + (c.wide.id != 0);
+        n += (c.base.id != 0) + (c.lights2.id != 0) + (c.lodNear2.id != 0) + (c.lodFar2.id != 0);
         if (c.bands) for (int k = 0; k < 2 * WIDE_BANDS; k++) n += c.bands[k].close.id != 0;
     }
     for (int i = 0; i < w.ntx * w.ntz; i++) if (w.tiles[i].loaded) n += w.tiles[i].mesh.id != 0;

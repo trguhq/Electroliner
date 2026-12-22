@@ -2609,10 +2609,13 @@ void sim_draw(int w, int h) {
         const Section& s = g->world.sections[i];
         if (!s.loaded) continue;
         Placement p = {s.anchor, {1, 0, 0}, {0, 1, 0}, {0, 0, 1}};
+        draw(v, s.base, p, false);       // (what a section's two forms share, where the render quality has lean sections: world.h. Nothing at Ultra)
         draw(v, s.mesh, p, false);
         // steel towers and catenary bridges: their open lattice near the eye, plain solid members beyond (quality.h, lattice)
         V3 mid = route_frame(rd, (i + 0.5) * SECTION_LEN).p;
-        draw(v, length(V3{mid.x - eye.x, 0, mid.z - eye.z}) < Q.lattice ? s.lodNear : s.lodFar, p, false);
+        const bool lattice = length(V3{mid.x - eye.x, 0, mid.z - eye.z}) < Q.lattice;
+        draw(v, lattice ? s.lodNear : s.lodFar, p, false); draw(v, lattice ? s.lodNear2 : s.lodFar2, p, false);
+        if (s.base.nBlend && n < 120) items[n++] = {&s.base, p, length(mid - eye) + 1e4 + 0.01};
         if (n < 120) items[n++] = {&s.mesh, p, length(mid - eye) + 1e4};
         // The free camera (World::roam): the buildings away from the line, in a mesh of their own. A band of them that the
         // eye is near is drawn modelled in full (world_eye built it), the others as runs of the plain mesh.
@@ -2786,6 +2789,7 @@ void sim_draw(int w, int h) {
             // drawn while any of the box that holds it lies within that. It was drawn for every section within 2600 m
             // along the line, which at night was up to half a million triangles a frame that could not show.)
             if (world_lamplight_from(s, eye) < LAMPLIGHT_REACH) draw(v, s.lights, Placement{s.anchor, {1, 0, 0}, {0, 1, 0}, {0, 0, 1}}, true, DRAW_GLOW);
+            if (world_lamplight_from(s, eye, 1) < LAMPLIGHT_REACH) draw(v, s.lights2, Placement{s.anchor, {1, 0, 0}, {0, 1, 0}, {0, 0, 1}}, true, DRAW_GLOW);
         }
         draw_parts(v, g->stationLights, route_frame(rd, 0).p, g->stationLightParts, true, DRAW_GLOW, LAMPLIGHT_REACH);
         for (int i = 0; i < traffic_count(*g->traffic); i++) {                    // vehicles on the move: headlamps, their beams, tail lamps
