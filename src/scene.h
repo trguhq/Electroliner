@@ -28,7 +28,12 @@ struct SceneTree { float x, z; unsigned char size, seed; };                     
 enum { STATION_CUT, STATION_GRADE, STATION_MAIN, STATION_STOP, STATION_L, STATION_L_STOP, STATION_ALT_STOP, STATION_LOCAL, STATION_HALT, STATION_STREET, STATION_TERMINAL };   // HALT: low platforms and a shelter (the Wisconsin locals); STREET: a car stop in the street; TERMINAL: the Milwaukee terminal;   // LOCAL: an open local station the Electroliners ran past;   // ALT_STOP: on the southbound line round the Loop (s is its place along that line);   // the last two: an 'L' station on the four-track main line, run past or called at;   // the last two are open: s is where the front of a train stands   // local stations closed 3/27/48: platforms in the cut below a street bridge, or beside a crossing
 struct SceneOver { double s; float ux, uz; };            // a street carried over our track on a bridge
 struct SceneStation { double s; int kind; const char* name; };
-struct SceneSignal { double s; int number; };          // automatic block signals for our direction
+// a signal of the line north of Howard Street, each for one direction (CERA Bulletin 107's track maps, data/cera107_track.json): dir +1 governs
+// northbound trains and stands on the right of their track, -1 southbound; kind: an automatic block signal (one three-light head, a number
+// plate), an interlocking home or absolute signal (two heads), a manual-block signal at a tower (two heads), an approach signal to an
+// interlocking (one head)
+enum { SIGNAL_AUTOMATIC, SIGNAL_HOME, SIGNAL_MANUAL, SIGNAL_APPROACH };
+struct SceneSignal { double s; int number; int dir, kind; };
 // a street that carries traffic: points are x, z, bridge flag; kind 0 primary .. 2 tertiary; density 0-255:
 // how built up it is (buildings within 120 m, eight to the unit per 100 m of street)
 struct ScenePath { int first, n; unsigned char kind, density; };

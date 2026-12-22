@@ -70,7 +70,7 @@ struct Sim {
     Nsl nsl;                        // other North Shore trains north of Howard Street (scheduled runs only)
     Branches branches;              // North Shore trains on the Shore Line and the Mundelein branch
     Cta cta; bool ctaOn;            // the CTA's trains on the middle tracks (scheduled runs only)
-    Mesh sky, sigMast, sigArm, sigLamp, stations, stationLights, headBeam, blockSignal, blockLamp[3], srBoard[16];
+    Mesh sky, sigMast, sigArm, sigLamp, stations, stationLights, headBeam, blockSignal, blockLamp[3], homeSignal, homeLamp, srBoard[16];
     EvBuilt ev[EV_MAX]; int nev;    // the Evanston line's station buildings (src/ev_stations.cpp)
     Mesh ghost[5], ghostHalo[5], ghostPool[5];      // srBoard: a speed restriction's board, by its figure / 5
     int placards;                   // names in the picture (Settings): 1 the stations', 2 the landmarks'; none at the start

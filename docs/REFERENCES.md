@@ -353,13 +353,14 @@ From Employee Time Table No. 58 (rules 3, 7, 11, 13-17, 21-24) and CERA Bulletin
   142 ft north of 22nd Street, North Chicago, to Kenosha Interlocking; Ryan Interlocking to
   Harrison Street, Milwaukee. Colour-light signals with number plates: green clear, yellow
   approach (half speed, not over 30), red stop and proceed at restricted speed (15). Modelled:
-  three-aspect block signals in exactly these stretches, numbered as CERA's maps number them
-  (about ten to the mile from 30 at mile 3). ASSUMED: each signal's own place north of Dempster
-  Street (one every 1,200 m). CERA Bulletin 107's track maps (maps 1-28) plot every signal by
-  number; they are not yet scaled off.
+  three-aspect block signals in exactly these stretches, each at the place scaled off CERA
+  Bulletin 107's track maps and for its own direction (`data/cera107_track.json`; docs/DATA.md,
+  "CERA Bulletin 107's track maps scaled to the line"). (Until then: one pair every 1,200 m
+  north of Dempster Street, ASSUMED.)
 - **Manual block** from Kenosha to Ryan: signals only opposite the towers at Kenosha, Racine and
-  Ryan. Modelled: a signal at each (three-aspect like the others, not the two-light manual
-  block aspect).
+  Ryan. Modelled (from the scaled maps): at each tower the home signals either side of the
+  crossing and the manual-block signal, two heads each, with the approach signals the maps
+  show at Racine and Ryan (three-aspect like the others, not the two-light manual block aspect).
 - **Interlockings** (all crossings of a steam railroad on the level): Tower KO (C&NW, Lake
   Forest), South Upton (C&NW), Kenosha (C&NW, automatic from 1948), Racine (Milwaukee Road), Ryan
   (C&NW). Their home and approach signals and the towers themselves are not modelled, beyond the

@@ -704,33 +704,25 @@ for i_, (s_, k_, n_) in enumerate(stations):
             _moved.append((n_, round(s_), round(s2_))); stations[i_] = (s2_, k_, n_); break
 print('stations moved clear of a bridge:', _moved)
 stations.sort()
-# odd numbers taken as ours (northbound); placed beside the map's symbols
-signals = [(HOWARD + 170, 89)]
-for name, off, num in (('Ridge Avenue', -70, 93), ('Asbury Avenue', -70, 95), ('Dodge Avenue', -90, 101), (None, 2940, 107), ('Crawford Avenue', 160, 115),
-                       ('Kostner Avenue', 130, 121), ('Oakton Street', 130, 127), ('Main Street', 110, 131)):
-    if name is None: signals.append((HOWARD + off, num))
-    elif name in st: signals.append((st[name] + off, num))
-# On north: the Skokie Valley had 55 automatic signals in the 25 miles from Howard to North
-# Chicago (Railway Signaling, June 1938), blocks of half a mile to two miles, and automatic
-# blocks went on to Kenosha. Their places are not known: one every 1,200 m is ASSUMED.
-# In Wisconsin: automatic blocks to Kenosha, manual block (tower operators at Kenosha, Racine and
-# Ryan) from Kenosha to Ryan Road, automatic again from Ryan Road to Harrison Avenue, and none in
-# the streets of Milwaukee. So: no block signals between Kenosha and Ryan but a home signal at
-# each of the three towers, where another railroad crossed on the level.
-def _s_at(la_, lo_): return float(locate(np.array([proj(la_, lo_)]))[0][0])
-KENOSHA_S, RYAN_S = _s_at(42.5800, -87.84215), _s_at(42.87176, -87.88923)
-# Employee Time Table No. 58 (1956) gives the automatic block territory exactly: Howard Street to
-# 600 ft south of North Chicago Junction; from 142 ft north of 22nd Street, North Chicago, to
-# Kenosha Interlocking; Ryan Interlocking to Harrison Street. The signals carry number plates, and
-# the numbers on CERA's maps run with the miles: about (miles from Roosevelt Road - 3) x 10, odd
-# for ours. Each signal's own place is on CERA Bulletin 107's track maps, not yet scaled off.
-_ncj = next((s_ for s_, k_, n_ in stations if n_ == 'North Chicago Junction'), 0.0); _22nd = _ncj + 325.0          # 22nd Street (today's Martin Luther King Jr. Drive)
-def _plate(s_): n_ = int(round((12.04 + (s_ - (HOWARD - 72.0)) / 1609.344 - 3.0) * 10)); return n_ if n_ % 2 else n_ + 1      # Howard Street station: 12.04 miles from Roosevelt Road
-_s = max(s_ for s_, n_ in signals) + 1200.0
-while _s < min(STREET0, L) - 300:
-    if (_s < KENOSHA_S - 400 or _s > RYAN_S + 400) and not (_ncj - 183 < _s < _22nd + 43): signals.append((_s, _plate(_s)))
-    _s += 1200.0
-for la_, lo_ in ((42.5800, -87.84215), (42.7091, -87.8164), (42.87176, -87.88923)): signals.append((_s_at(la_, lo_) - 150.0, _plate(_s_at(la_, lo_))))
+# The signals of the line north of Howard Street, each for one direction, at the places scaled off CERA Bulletin 107's track maps
+# (data/cera107_track.json: maps 1 to 3, 5, 6, 18, 20, 25, 7 to 13; how each map was fitted and how sure each place is are in that
+# file). Odd numbers govern northbound trains, even southbound. Automatic block signals carry number plates: Howard Street to
+# 600 ft south of North Chicago Junction, 142 ft north of 22nd Street to Kenosha, Ryan to Harrison Street (Employee Time Table No. 58;
+# the maps agree). Between Kenosha and Ryan, manual block: only the towers' signals (home signals either side of each railroad
+# crossing, a manual-block signal, an approach signal), and at Austin and Oklahoma Avenue the absolute signals of the single track.
+# The maps give the signals as they stood in January 1963: ASSUMED the same in June 1950 (the automatic signals date from 1926 and
+# the track they guard did not change), which no source for 1950 confirms signal by signal.
+#   (s, number plate or 0, direction +1 north / -1 south, kind 0 automatic, 1 interlocking home or absolute, 2 manual block, 3 approach)
+_CERA = json.load(open(os.path.join(ROOT, 'data/cera107_track.json')))
+_SIG_KIND = {'automatic': 0, 'interlocking colour light': 1, 'interlocking': 1, 'manual block': 2, 'approach': 3}
+signals = []
+for it_ in _CERA['items']:
+    if it_['kind'] != 'signal' or it_.get('dir') not in ('N', 'S') or it_['name'].startswith('R10'): continue      # (R10 at Kenosha: not made out)
+    d_ = 1 if it_["dir"] == "N" else -1; m_ = _re.match(r'\d+', it_['name'])
+    if any(sg_[2] == d_ and abs(sg_[0] - it_['s']) < 15 for sg_ in signals): continue                               # two discs drawn side by side at one place (Kenosha's home and manual-block signals): one mast
+    signals.append((float(it_['s']), int(m_.group(0)) if m_ and it_['type'] == 'automatic' else 0, d_, _SIG_KIND[it_['type']]))
+signals.sort()
+print('signals from CERA Bulletin 107: %d (%d northbound, %d southbound; %d automatic)' % (len(signals), sum(1 for sg_ in signals if sg_[2] > 0), sum(1 for sg_ in signals if sg_[2] < 0), sum(1 for sg_ in signals if sg_[3] == 0)))
 if LINE: signals = [sg_ for sg_ in signals if sg_[0] < SPLIT]
 GROUND_S0 = float(meta.get('ground_s0', 1e18))          # a line's own part on the ground, where streets cross it on the level
 
@@ -2334,7 +2326,7 @@ with open(os.path.join(ROOT, 'src/gen/%s.cpp' % SCENE_NAME), 'w') as f:
     f.write('};\nstatic const int treeSec[] = {' + ','.join(map(str, index(trees))) + '};\nstatic const SceneCrossing crossings[] = {\n')
     for s, u, w, name in cross: f.write(' {%.1f, %.4ff, %.4ff, %.1ff, "%s"},\n' % (s, u[0], u[1], w, name.replace('"', '')))
     f.write('};\nstatic const SceneStation stations[] = {\n' + ''.join(' {%.1f, %d, "%s"},\n' % s for s in stations) + '};\n')
-    f.write('static const SceneSignal signals[] = {' + ''.join('{%.1f, %d},' % s for s in signals) + '};\nstatic const float ppts[] = {\n')
+    f.write('static const SceneSignal signals[] = {' + ''.join('{%.1f, %d, %d, %d},' % s for s in signals) + '};\nstatic const float ppts[] = {\n')
     n = 0; recs = []
     for p in paths:
         f.write(' ' + ','.join('%.1f,%.1f,%d' % q for q in p) + ',\n'); recs.append((n, len(p))); n += len(p)
@@ -2381,7 +2373,7 @@ print('areas:', len(areas), 'cemeteries', sum(1 for a in areas if a[0] == 0)); p
 print('streets over the track:', [(round(o[0]), o[3]) for o in overs])
 print('parking lots:', len(lots))
 print('stations:', [(round(s), n) for s, k, n in stations])
-print('signals:', [(round(s), n) for s, n in signals])
+print('signals:', [(round(sg_[0]), sg_[1], sg_[2], sg_[3]) for sg_ in signals])
 print('traffic paths: %d, %.1f km' % (len(paths), sum(len(p) for p in paths) * 8 / 1000))
 print('buildings: %d considered, %d kept' % (len(rows), len(blds)))
 print(' kept by type', collections.Counter(TYPE_NAMES[b[1]] for b in blds).most_common())

@@ -328,8 +328,9 @@ likewise: twin pendant lanterns on a post downtown, a curved arm on a taller pol
   `docs/north_research.md`. The buildings are one generic stucco-and-tile model; North
   Chicago Junction, Edison Court and Zion are generic stops. ASSUMED forms.
 - **Signals:** three-light colour-light heads on aluminium masts (Railway Signaling, June
-  1938: 55 signals Howard to North Chicago); one every 1,200 m north of Main Street is
-  ASSUMED. On the 'L': spacing boards only (no block signals in 1950), one every 180 m ASSUMED.
+  1938: 55 signals Howard to North Chicago); one every 1,200 m north of Main Street was
+  ASSUMED (superseded: each signal now stands where CERA Bulletin 107's maps put it, see the
+  section on those maps at the end). On the 'L': spacing boards only (no block signals in 1950), one every 180 m ASSUMED.
 - **Other tracks:** as elsewhere from OpenStreetMap, compared by eye with CERA Bulletin 107
   track maps 1 and 2 (scans at trainweb.us, reference only, not committed). Left out: the
   map's copy of our own roadbed; the North Shore & Western (removed by 1936); pieces under
@@ -6099,3 +6100,58 @@ replaced by 275); the courses have the lengths and calls given above (Ravenswood
 5,745 m over 6 tracks, Metropolitan 8,280 m, Evanston Express 48,972 m and 40 calls over the joined line). The route's
 own track is swept every 1.25 m on any curve of under 150 m radius, and in the Milwaukee right-of-way from 5th to 6th
 Street in even steps of about 1.25 m as before.
+
+## CERA Bulletin 107's track maps scaled to the line; the signals at their mapped places (not yet published)
+
+**What was wrong.** The block signals, passing tracks, crossovers and crossing protection north of Howard Street were
+placed from a quick look at the track maps of Central Electric Railfans' Association Bulletin 107, "Route of the
+Electroliners" (1963), with most of it ASSUMED: a pair of signals every 1,200 m north of Main Street, ten passing tracks
+all beside the southbound main and all 420 m long, the same gates at every crossing. Nobody had scaled the maps.
+
+**The readings** are in `data/cera107_track.json` (the scans are not committed): maps 1 to 3, 5 to 13 and the detail
+maps 18 (Lake Bluff), 20 (Great Lakes - Downey's), 21 (North Chicago Junction), 25 (Waukegan) and 27 (the Milwaukee
+terminal), 541 items: 117 signals, 97 stations and stops, 88 crossings with their protection, 45 crossovers, 22 passing
+tracks and sidings beside the main tracks, 67 spurs and team tracks, bridges, towers, substations, section houses, the
+change from third rail to wire, the single track at Austin. Each has its place along the model's line in metres and
+miles, the map and page it is on, its pixel on the scan, how sure the place is, the map's dates and whether it stood in
+June 1950. The file also gives the legend as read, every map's control points and fit, and what was not read (the Shore
+Line on maps 1 to 3, 16, 17 and 22 to 24; the Mundelein Division on map 4; map 15's thirteen industry spurs of the
+Weber Industrial District; map 26, read for the Harrison Street yard already; the yard tracks of map 21 one by one).
+
+**How the maps were scaled.** The maps are drawn to a mile scale (about 3.45 m to the pixel of a 400 dpi scan), north
+turned 25 degrees on maps 1 to 3. For each, the streets and bridges it shows that today's map has on the model's line,
+and the stations whose mileage Employee Time Table No. 58 gives (12.04 at Howard Street to 88.90 at Milwaukee: the
+model's line is 105 m longer in those 123.7 km), are control points; one similarity fit puts the sheet on the ground,
+every item is dropped on the model's line, and the control points' own misses are taken out, interpolated between them.
+The sheets wander: the one fit misses a control point by up to 120 m, and between Sunset Ridge Road and Dundee Road
+map 2 is drawn at 2.1 m to the pixel where the rest is 3.4 to 4.0 (Northbrook is crowded, and the cartographer gave it
+room). So a place is good to about 25 m beside a control point and 50 to 100 m between two a mile apart; 200 m and more
+in the two miles south of Northbrook. A signal is taken to stand at the foot of its mast, which the maps draw along
+the track with the disc towards the way its trains run. The detail maps (0.26 and 0.86 m to the pixel) are surer.
+
+**What the maps are evidence of.** Their legend says signals and crossing protection are shown only as they stood at
+abandonment in January 1963; tracks, stations and structures carry dates of installation and removal ("i. p. 1931":
+installed in or before 1931; "r. b. 1947, 1954": removed between those years). What the dates put outside June 1950
+is marked so in the file and left out of the model; what they leave open is marked uncertain.
+
+**Signals** (`tools/build_scene.py` reads them from the file; `SceneSignal` has a direction and a kind). 114 in place
+of 75 pairs: 56 for northbound trains and 58 for southbound, each on the right of its own track at its own mapped
+place (the maps' pairs stand up to 390 m apart, 152 and 153 at Harrison Street). 94 are automatic block signals with
+number plates 89 to 821 (the plate is about ten times the timetable's mileage less 3.2). The rest are the towers'
+signals, drawn with two heads: the home signals either side of the Chicago & North Western at Tower KO, Kenosha and
+Ryan and of the Milwaukee Road at Racine, those of South Upton Junction, the manual-block signals lettered MB at
+Kenosha, Racine and Ryan, and the absolute signals at either end of the single track at Austin and Oklahoma Avenue; and
+three approach signals (1A and 30 northbound to Racine and Ryan, one southbound to Racine) with one head. A signal
+shows red for a train in the block to the next signal of its own direction and yellow for one in the block beyond.
+The model's old signals stood a median 356 m from the mapped ones (worst 2.1 km), and 28 of them stood where the maps
+show none within 500 m. ASSUMED: that the signals of 1963 are those of 1950 (the automatic signals date from 1926
+and the track they guard did not change; no source for 1950 was found signal by signal); the two-headed form of the
+towers' signals (the maps give two discs and no more) with the lower head at red; three numbers the scan does not
+give clearly (164, 165, 354). Not drawn: dwarf signals, the towers themselves, a signal at North Chicago Junction the
+map gives without its direction, and R10 at Kenosha (not made out).
+
+**Checks so far.** Quick tests 242,418 checks, 0 failed. Driven both ways: Howard to Dempster (`segment 15 16`: 82,700
+checks, the 32 known failures under the bridge at Howard Street and no other), Dempster to North Chicago Junction
+(319,333, 0 failed), North Chicago Junction to Kenosha (274,232, 0), Kenosha to Racine (157,803, 0), Racine to Harrison
+Street (304,845, 0). The regenerated scene differs from the one before in the signal table and its count only; the
+Evanston line's scene has no signals of this kind and was not made again.

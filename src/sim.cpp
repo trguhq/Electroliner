@@ -693,7 +693,7 @@ static void build_stations(const World& w) {
 
 // Automatic block signals, one for our direction at each place the CERA track map
 // shows a pair. The type is a guess: a three-light colour signal on a mast.
-const double SIG_HEAD_Y = 4.3;
+const double SIG_HEAD_Y = 4.3, SIG_HOME_DROP = 1.45;      // a home signal's second head hangs this far under the first
 static void build_block_signals() {
     // after a period colour photograph: a dark mast carrying three round black targets, one
     // above another and stepped a little to the side, each with a single lamp
@@ -715,6 +715,26 @@ static void build_block_signals() {
     }
     sbox(mb, V3{-0.10, SIG_HEAD_Y - 1.05, 0.06}, V3{0.10, SIG_HEAD_Y - 0.80, 0.09}, rgb(0.85, 0.85, 0.80));      // the number plate
     g->blockSignal = mb.finish();
+    {   // an interlocking home (or absolute, or manual-block) signal: the same head and under it a second, which shows red while the
+        // upper gives the indication. ASSUMED form: CERA's maps give two discs for these and no more; no photograph was found.
+        MeshBuilder hb;
+        sbox(hb, V3{-0.07, -0.6, -0.07}, V3{0.07, SIG_HEAD_Y + 0.75, 0.07}, alu);
+        sbox(hb, V3{-0.30, -0.6, -0.30}, V3{0.30, 0.5, 0.30}, rgb(0.50, 0.50, 0.47));
+        sbox(hb, V3{-0.42, 0.5, -0.22}, V3{-0.10, 1.25, 0.22}, alu);
+        for (int h = 0; h < 2; h++) {
+            const double y0 = SIG_HEAD_Y - h * SIG_HOME_DROP;
+            sbox(hb, V3{-0.20, y0 - 0.58, 0.04}, V3{0.20, y0 + 0.58, 0.24}, black);
+            hb.quad(V3{-0.34, y0 - 0.66, 0.245}, V3{0.34, y0 - 0.66, 0.245}, V3{0.34, y0 + 0.66, 0.245}, V3{-0.34, y0 + 0.66, 0.245}, black);
+            for (int k = 0; k < 3; k++) {
+                disc(hb, V3{0, y0 + 0.33 - 0.33 * k, 0.25}, 0.105, 1, rgb(0.12, 0.10, 0.10));
+                sbox(hb, V3{-0.12, y0 + 0.33 - 0.33 * k + 0.10, 0.245}, V3{0.12, y0 + 0.33 - 0.33 * k + 0.13, 0.42}, black);
+            }
+        }
+        g->homeSignal = hb.finish();
+        MeshBuilder l;
+        disc(l, V3{0, SIG_HEAD_Y - SIG_HOME_DROP - 0.33, 0.255}, 0.10, 1, rgb(1.0, 0.15, 0.08));
+        g->homeLamp = l.finish();
+    }
     const Col lit[3] = {rgb(0.25, 1.0, 0.45), rgb(1.0, 0.80, 0.15), rgb(1.0, 0.15, 0.08)};
     for (int k = 0; k < 3; k++) {
         MeshBuilder l;
@@ -886,26 +906,39 @@ static double cta_limit_at(double s, int dir) {
     return v;
 }
 
-// 0 green, 1 yellow, 2 red: red with the train in the block beyond, yellow with it in the block after
+// Each direction has its own signals (odd numbers northbound, even southbound, at their own places): the next signal of signal i's own
+// direction beyond it, the way its trains run; -1 if there is none
+static int signal_beyond(const SceneData& sc, int i) {
+    const int d = sc.signals[i].dir;
+    for (int k = i + d; k >= 0 && k < sc.nsignals; k += d) if (sc.signals[k].dir == d) return k;
+    return -1;
+}
+// what signal i shows trains of its own direction, 0 green, 1 yellow, 2 red: red with a train in the block beyond it (to the next signal
+// of its direction), yellow with one in the block after. The player's own train counts where the signal is of its direction.
+static int block_aspect_other(const SceneData& sc, int i, int dir);
 static int block_aspect(const SceneData& sc, int i, const Train& t) {
+    const int d = sc.signals[i].dir;
+    if (d != t.dir) return block_aspect_other(sc, i, d);
     double lo = t.dir > 0 ? t.s - train_len() : t.s, hi = lo + train_len();                 // what the train occupies
-    auto at = [&](int k) { return k < 0 ? -1e9 : k >= sc.nsignals ? 1e9 : (double)sc.signals[k].s; };
-    double a = at(i), b = at(i + t.dir), c = at(i + 2 * t.dir);                           // this signal, the next, and the one after
-    if (t.dir < 0) { a = -a; b = -b; c = -c; double l = -hi; hi = -lo; lo = l; }
+    const int j = signal_beyond(sc, i), k = j < 0 ? -1 : signal_beyond(sc, j);
+    const double far = d > 0 ? 1e9 : -1e9;
+    const double A = sc.signals[i].s, B = j < 0 ? far : sc.signals[j].s, C = k < 0 ? far : sc.signals[k].s;      // this signal, the next, and the one after
+    double a = A, b = B, c = C;
+    if (d < 0) { a = -a; b = -b; c = -c; double l = -hi; hi = -lo; lo = l; }
     if (hi >= a && lo < b) return 2;
     // another North Shore train in the block ahead shows red too, and yellow in the one beyond
-    double A = at(i), B = at(i + t.dir), C = at(i + 2 * t.dir);
-    if (nsl_occupies(g->nsl, t.dir, m_min(A, B), m_max(A, B))) return 2;
+    if (nsl_occupies(g->nsl, d, m_min(A, B), m_max(A, B))) return 2;
     if (hi >= b && lo < c) return 1;
-    if (nsl_occupies(g->nsl, t.dir, m_min(B, C), m_max(B, C))) return 1;
+    if (nsl_occupies(g->nsl, d, m_min(B, C), m_max(B, C))) return 1;
     return 0;
 }
 
 int sim_block_aspect(int i) { return block_aspect(*g->world.scene, i, g->train); }
-// the signal at the same place for the other track's direction: it answers to the other trains running that way
+// a signal of the other track's direction: it answers to the other trains running that way
 static int block_aspect_other(const SceneData& sc, int i, int dir) {
-    auto at = [&](int k) { return k < 0 ? -1e9 : k >= sc.nsignals ? 1e9 : (double)sc.signals[k].s; };
-    double A = at(i), B = at(i + dir), C = at(i + 2 * dir);
+    const int j = signal_beyond(sc, i), k = j < 0 ? -1 : signal_beyond(sc, j);
+    const double far = dir > 0 ? 1e9 : -1e9;
+    const double A = sc.signals[i].s, B = j < 0 ? far : sc.signals[j].s, C = k < 0 ? far : sc.signals[k].s;
     if (nsl_occupies(g->nsl, dir, m_min(A, B), m_max(A, B))) return 2;
     if (nsl_occupies(g->nsl, dir, m_min(B, C), m_max(B, C))) return 1;
     return 0;
@@ -1754,7 +1787,7 @@ void sim_step(double dt) {
     H[HUD_DEST] = (float)(g->to + 1); H[HUD_CLOCK] = (float)g->clock; H[HUD_DIR] = (float)t.dir; H[HUD_LIT] = g->light[13];
     {   // the next block signal ahead and what it shows
         const SceneData& scn = *g->world.scene; int best = -1; double bd = 3000;
-        for (int i = 0; i < scn.nsignals; i++) { double ahead = (scn.signals[i].s - t.s) * t.dir; if (ahead > 0 && ahead < bd) { bd = ahead; best = i; } }
+        for (int i = 0; i < scn.nsignals; i++) { if (scn.signals[i].dir != t.dir) continue; double ahead = (scn.signals[i].s - t.s) * t.dir; if (ahead > 0 && ahead < bd) { bd = ahead; best = i; } }
         H[HUD_SIGNAL] = best < 0 ? -1.0f : (float)block_aspect(scn, best, t); H[HUD_SIGNAL_DIST] = (float)bd;
         { double od; int ono; H[HUD_ORDER] = (float)nsl_order(&od, &ono); H[HUD_ORDER_DIST] = (float)od; H[HUD_ORDER_NO] = (float)ono; }
     }
@@ -2031,18 +2064,22 @@ void sim_draw(int w, int h) {
     for (int i = 0; i < sc.nsignals; i++) {
         if (m_abs(sc.signals[i].s - fs) > 2500) continue;
         Frame f = route_frame(rd, sc.signals[i].s);
-        // Each track is signalled for its own direction: a mast on the right of each, facing the trains
-        // that come to it (CERA's maps number them in pairs at a place, 274 and 275). The lamps show
-        // only from in front.
-        for (int d = 1; d >= -1; d -= 2) {
-            Placement p = {f.p + f.r * 2.9, f.r * -1.0, {0, 1, 0}, f.t * -1.0};
-            if (d < 0) p = Placement{f.p + f.r * (route_left(rd, sc.signals[i].s) - 2.9), f.r, {0, 1, 0}, f.t};
-            draw(v, g->blockSignal, p, false);
-            if (dot(eye - p.o, p.z) <= 0) continue;
-            int asp = d == t.dir ? block_aspect(sc, i, t) : block_aspect_other(sc, i, d);
-            draw(v, g->blockLamp[asp], p, false, DRAW_GLOW);
-            if (nsigGlow < 16) { sigGlow[nsigGlow] = p; sigAsp[nsigGlow++] = asp; }
-        }
+        // Each track is signalled for its own direction: a mast on the right of its track, facing the trains that come to it, at the
+        // place CERA's map gives that signal (data/cera107_track.json). The lamps show only from in front. Where another track lies
+        // on that side (a passing track) the mast stands beyond it.
+        const SceneSignal& sg = sc.signals[i];
+        const int d = sg.dir;
+        double out = d > 0 ? 0.0 : route_left(rd, sg.s);
+        for (int q = 0; q < ROUTE_TRACKS; q++) { const double l = route_track(rd, sg.s, q); if (l < TRACK_ABSENT && (d > 0 ? l > out : l < out) && m_abs(l) < 16) out = l; }
+        Placement p = {f.p + f.r * (out + 2.9), f.r * -1.0, {0, 1, 0}, f.t * -1.0};
+        if (d < 0) p = Placement{f.p + f.r * (out - 2.9), f.r, {0, 1, 0}, f.t};
+        const bool two = sg.kind == SIGNAL_HOME || sg.kind == SIGNAL_MANUAL;
+        draw(v, two ? g->homeSignal : g->blockSignal, p, false);
+        if (dot(eye - p.o, p.z) <= 0) continue;
+        const int asp = block_aspect(sc, i, t);
+        draw(v, g->blockLamp[asp], p, false, DRAW_GLOW);
+        if (two) draw(v, g->homeLamp, p, false, DRAW_GLOW);
+        if (nsigGlow < 16) { sigGlow[nsigGlow] = p; sigAsp[nsigGlow++] = asp; }
     }
     {   // a signal at the leaving (south) end of each passing track: at stop while a train ordered in there waits for another to go by. ASSUMED: the form and the place
         const double (*sd)[2]; int nsd = nsl_sidings(&sd);

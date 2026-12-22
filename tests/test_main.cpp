@@ -520,18 +520,26 @@ static void test_signals_behind_train() {
     sim_init();
     Sim& s = sim_get();
     const SceneData& sc = *s.world.scene;
+    // each direction has its own signals: take a northbound one near the middle, the northbound one before it and the second beyond it
     int k = sc.nsignals / 2;
-    CHECK(sc.nsignals > 20 && k + 2 < sc.nsignals, "signals %d", sc.nsignals);
+    while (k < sc.nsignals && sc.signals[k].dir != 1) k++;
+    int kb = k - 1; while (kb >= 0 && sc.signals[kb].dir != 1) kb--;
+    int kn = k, more = 2; while (more && ++kn < sc.nsignals) if (sc.signals[kn].dir == 1) more--;
+    CHECK(sc.nsignals > 20 && kb >= 0 && kn < sc.nsignals, "signals %d (northbound %d, %d, %d)", sc.nsignals, kb, k, kn);
+    int nn = 0, ns = 0; for (int i = 0; i < sc.nsignals; i++) { if (sc.signals[i].dir == 1) nn++; else if (sc.signals[i].dir == -1) ns++; if (i) CHECK(sc.signals[i].s >= sc.signals[i - 1].s, "signal %d out of order", i); }
+    CHECK(nn > 20 && ns > 20 && nn + ns == sc.nsignals, "signals: %d northbound, %d southbound of %d", nn, ns, sc.nsignals);
     s.nsl.on = true;
     for (int i = 0; i < NSL_MAX_TRAINS; i++) s.nsl.trains[i].live = false;
     NslTrain& nt = s.nsl.trains[0];
     nt.live = true; nt.dir = 1; nt.kind = 0; nt.cars = 3; nt.lead = 0; nt.v = 0; nt.electro = false; nt.no = 0;
-    nt.s = sc.signals[k].s + 300;                                    // standing in the block beyond signal k
-    s.train.dir = 1; s.train.s = sc.signals[k - 1].s - 600;          // the player two blocks back
+    nt.s = sc.signals[k].s + 100;                                    // standing in the block beyond signal k
+    s.train.dir = 1; s.train.s = sc.signals[kb].s - 600;             // the player two blocks back
     CHECK(sim_block_aspect(k) == 2, "signal %d behind a train shows %d, not red", k, sim_block_aspect(k));
-    CHECK(sim_block_aspect(k - 1) == 1, "signal %d, one further back, shows %d, not yellow", k - 1, sim_block_aspect(k - 1));
-    CHECK(sim_block_aspect(k + 2) == 0, "signal %d beyond the train shows %d", k + 2, sim_block_aspect(k + 2));
-    printf("signals: %d; behind a train at s=%.0f: %d (%.0f) red, %d (%.0f) yellow\n", sc.nsignals, nt.s, k, sc.signals[k].s, k - 1, sc.signals[k - 1].s);
+    CHECK(sim_block_aspect(kb) == 1, "signal %d, one further back, shows %d, not yellow", kb, sim_block_aspect(kb));
+    CHECK(sim_block_aspect(kn) == 0, "signal %d beyond the train shows %d", kn, sim_block_aspect(kn));
+    // the southbound signals beside them answer to southbound trains only
+    for (int i = kb; i <= kn; i++) if (sc.signals[i].dir == -1) CHECK(sim_block_aspect(i) == 0, "southbound signal %d shows %d for a northbound train", i, sim_block_aspect(i));
+    printf("signals: %d (%d northbound, %d southbound); behind a train at s=%.0f: %d (%.0f) red, %d (%.0f) yellow\n", sc.nsignals, nn, ns, nt.s, k, sc.signals[k].s, kb, sc.signals[kb].s);
     s.nsl.on = false; nt.live = false;
 }
 // `test perf`: how long each 200 m section of the world takes to build (the hitch a player
