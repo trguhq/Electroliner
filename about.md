@@ -7,7 +7,7 @@ AI generation used. Buildings reconstructed from public records, photographs and
 varying degrees of (in)accuracy. Existing landmark models are placeholders that will be improved
 as possible. The point here is to approximate the experience of the train, not make a perfect model. 
 
-Free to play, free to modify for your own purposes, always free. For the love of the Electroliner.
+Free to play, free to modify for your own purposes (subject to GPL license), always free. For the love of the Electroliner.
 
 Suggestions/fixes may be submitted to suggest@electroliner.dev
 
