@@ -1245,11 +1245,11 @@ static void ribbon(MeshBuilder& mb, const V3* p, int n, double width, double lif
                 const V3 ref = (p[i - 1] + p[i]) * 0.5;
                 bank_piece(pl, l, l + d1 - r * o1, pl + d0 - prv * o0, 0, ref);
                 bank_piece(rr, pr, pr + d0 + prv * o0, rr + d1 + r * o1, 1, ref);
-            } else {
-                mb.quad(pl + d0 - anchor, l + d1 - anchor, l + up - anchor, pl + up - anchor, sidec);
-                mb.quad(rr + d1 - anchor, pr + d0 - anchor, pr + up - anchor, rr + up - anchor, sidec);
+            } else {                                                              // (their faces turned outward: they had been lit from within the deck)
+                face4(mb, pl + d0 - anchor, l + d1 - anchor, l + up - anchor, pl + up - anchor, r * -1.0, sidec);
+                face4(mb, rr + d1 - anchor, pr + d0 - anchor, pr + up - anchor, rr + up - anchor, r, sidec);
             }
-            if (parapet && !sloped) mb.quad(pl + d0 - anchor, pr + d0 - anchor, rr + d1 - anchor, l + d1 - anchor, scale(sidec, 0.6));
+            if (parapet && !sloped) face4(mb, pl + d0 - anchor, pr + d0 - anchor, rr + d1 - anchor, l + d1 - anchor, V3{0, -1, 0}, scale(sidec, 0.6));
             // Where a deck ends on a closed abutment, on the slant, the fill's bank on one side would stop short of the
             // abutment's face: the bank as it is at the deck's end is carried on toward the track, to be cut on that face.
             if (isDeck(i) != isDeck(i - 1) && RIBBON_CLIP.n) {
