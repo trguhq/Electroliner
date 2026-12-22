@@ -2558,6 +2558,7 @@ void sim_draw(int w, int h) {
         V3 right = cross(fwd, V3{0, 1, 0});
         V3 tilt = normalize(fwd + V3{0, traffic_car_slope(*g->traffic, i), 0});      // nose up or down with the street
         draw(v, traffic_mesh(*g->traffic, i), Placement{pos, right, cross(right, tilt), tilt * -1.0}, false);
+        Placement tp; if (traffic_trailer(*g->traffic, i, pos, fwd, true, tp)) draw(v, traffic_trailer_mesh(*g->traffic, false), tp, false);      // a semi's trailer, turned about its coupling
     }
     struct Item { const Mesh* m; Placement p; double d; };
     Item items[128]; int n = 0;
@@ -2757,6 +2758,7 @@ void sim_draw(int w, int h) {
             if (length(pos - eye) > 700 || !world_loaded_at(g->world, traffic_car_s(*g->traffic, i))) continue;
             V3 right = cross(cf, V3{0, 1, 0});
             draw(v, traffic_glow(*g->traffic, i), Placement{pos, right, {0, 1, 0}, cf * -1.0}, true, DRAW_GLOW | DRAW_FAR);
+            Placement tp; if (traffic_trailer(*g->traffic, i, pos, cf, false, tp)) draw(v, traffic_trailer_mesh(*g->traffic, true), tp, true, DRAW_GLOW | DRAW_FAR);      // a semi's tail lamps go with its trailer
         }
         Frame f = A(1.0);
         draw(v, g->headBeam, Placement{f.p, f.r, f.u, f.t * -1.0}, true, DRAW_GLOW);

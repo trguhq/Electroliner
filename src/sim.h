@@ -50,6 +50,12 @@ double traffic_car_s(const Traffic& t, int i);          // where along the line 
 const Mesh& traffic_glow(const Traffic& t, int i);      // a moving vehicle's lamps after dark
 V3 traffic_car(const Traffic& t, const SceneData& sc, int i, V3& fwd);
 double traffic_car_slope(const Traffic& t, int i);      // rise over run of the street under it, the way it goes
+// A tractor and semi-trailer is drawn in two parts, the trailer turned about its coupling: where vehicle i's trailer is
+// drawn (false: it has none), given the vehicle's place and heading from traffic_car; tilted to the street as the
+// tractor is, or level (for its tail lamps' glow). traffic_trailer_mesh: the trailer, or its tail lamps' glow.
+bool traffic_trailer(const Traffic& t, int i, V3 pos, V3 fwd, bool tilted, Placement& P);
+const Mesh& traffic_trailer_mesh(const Traffic& t, bool glow);
+int traffic_tool_semi(Traffic& t, int path, int dir, double d);      // for the tools: a semi alone on a street
 
 const double LEVER_DEAD = 0.12;    // of the lever's travel, each side of off: no power and no brake
 struct Sim {
