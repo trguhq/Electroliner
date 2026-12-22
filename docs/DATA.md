@@ -9279,7 +9279,11 @@ place; a stand-in for the music told to start and stop as above; the fetch faili
 iPhone 13 sideways and upright and an iPad, with touches: every part of the title screen on the screen, none over
 another, nothing clipped, the three lesser buttons of one width; the dialogs upright on the upright phone; the chooser
 turned as before; the back button both ways; the sound switched off on the title screen found off in the run and shown
-so on the pad. Not run: the tests and the web build.
+so on the pad. The two page checks kept outside the repository, run once each against this page: both pass. Times
+by the page's own clock on this machine, with the 0.2.64 build: the title screen drawn 0.06 s after the page is asked for
+(0.4 s as a phone) and its buttons live at 0.14 s (0.48 s); from "Start the run" to the run's first frame 9.1 s (9.5 s as
+a phone), of which the fetch from this machine is 0.1 s, building the landmarks and the line (`el_init`) 6.0 to 6.7 s and
+the first view 2.7 to 3.0 s. Not run: the tests and the web build.
 
 Left as it is, and worth knowing: the loading screen still reads "Chicago North Shore & Milwaukee Railroad", as the
 chooser does; on a phone held upright the loading screen comes up upright between a chooser and a run that are turned
