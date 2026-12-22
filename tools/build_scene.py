@@ -1616,7 +1616,8 @@ _stage('parking lots')
 # colour photograph shows such towers beside the track; that every one of today's stood in 1950 is ASSUMED. Not taken:
 # a line standing on the old roadbed itself, which can only have been built after the railway closed, and a
 # substation's bus work (towers a few metres apart). A substation a line drawn here ends at or passes through is
-# drawn too (`yards`, below).
+# drawn too (`yards`, below). The pole frames, portals and transformers of a yard's taps, which the map draws as lines
+# as well, are sorted out at the end (tools/power_yards.py), when the towers here have served every other purpose.
 import collections
 HT_REACH = 6000.0
 towers = []          # [x, z, next, sec, flags]: flags 1 the tower carries a catenary bridge, 2 its place is ASSUMED (no record)
@@ -1924,6 +1925,23 @@ for name, st_ in SUB_ASS:
     ss_ = [s_ for s_, k_, n_ in stations if n_ == st_]
     if ss_: _place_sub(name, ss_[0] + 160.0, 1, 2, 300)
 print('substations:', [(n_, round(_s_lat(np.array([x_, z_]))[0])) for sec_, x_, z_, ux_, uz_, sd_, fl_, n_ in subs])
+
+# ---- the substations' own structures are not transmission towers; the yards as they stood about 1950 ----
+# Today's map draws the taps, ties and bus connections of a substation as lines too, so the towers above include the
+# pole frames, portals and transformers in and round each yard, and every one stood there as a 30 m tower.
+# tools/power_yards.py sorts them out by a rule (its head has it), sets a low take-off gantry (flag 4) where a line ends
+# at a yard, and takes the yards of data/power_yards_1950.json as that file has them for 1950: Skokie Substation 88 at
+# Church Street (22.4 mi) not yet built, the Niles Center substation (18.9 mi) on its smaller plot. Done here, when every
+# other list is made (buildings and trees were kept out of today's outlines above, the railway's substations set clear
+# of the towers as they were), so that nothing else in the scene moves.
+if not LINE or towers:
+    import power_yards
+    _tn, _yn = len(towers), len(yards)
+    towers, yards, _ydone = power_yards.apply(towers, _hn_ht, yards, _htw, _hv, _hk, proj, locate, sec_of, ROOT)
+    yards.sort(key=lambda y_: y_[:8])
+    print('the substations\' own structures: %d towers were %d, %d of them take-off gantries; %d yards were %d' % (len(towers), _tn, sum(1 for t_ in towers if t_[4] & 4), len(yards), _yn))
+    for d_ in _ydone:
+        if d_['out'] or d_['gantries'] or not d_['present']: print('  %s: %s%d left out, %d gantries' % (d_['name'] or 'a yard', '' if d_['present'] else 'not there in 1950; ', len(d_['out']), len(d_['gantries'])))
 
 # ---- the grounds of Loyola University and Mundelein College about 1950 (data/loyola_grounds_1950.json) ----
 # Traced from the 1938-39 air photograph and period photographs (docs/DATA.md): the lawns, the athletic field with its

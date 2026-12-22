@@ -1,0 +1,52 @@
+{
+ "note": "The power company's substations beside the line as they stood about 1950, where that differs from today's map (tools/power_yards.py reads this; docs/DATA.md, 'The substations' own structures'). A record is matched to today's outline by a point inside it. in_1950 false: the yard is not drawn, and what today's map hangs on it goes with it. outline_1950: the fence then, in place of today's. drop / keep: map nodes that are left out, or kept as towers, whatever the rule says. link: towers joined in this order where a line ran through before the yard was built.",
+ "yards": [
+  {
+   "name": "Niles Center (Skokie) substation, No. 85, Public Service Company of Northern Illinois",
+   "today": "ComEd Skokie-Oakton Street 138 kV substation (TSS 85)",
+   "at": [42.02362, -87.71398],
+   "in_1950": true,
+   "built": "1923 (the terminal of the company's first 132,000 volt line, Waukegan to Niles Center; a second line of 1927 went on from here by cable to Northwest Station); rebuilt 1958 as 'New Skokie Substation 85'",
+   "outline_1950": [[42.023866, -87.713689], [42.023866, -87.711851], [42.023151, -87.711866], [42.023141, -87.713689]],
+   "outline_basis": "ESTIMATED from the 1938-39 air photograph: the tract's west boundary (the west edge of a fenced rectangle of bare ground, 56 by 77 m) and, east of it, dark structures where today's lattice bus structure stands; north, south and east as today's fence. Today's yard runs 170 m farther west (a 1958-72 extension: the tile-roofed house there first appears in the 1972 revision of the USGS sheet).",
+   "sources": [
+    "Investment News, vol. 22 no. 26, 27 December 1924, 'Growth in 1923': 'Completion of a 132,000 volt steel tower transmission line from Waukegan to Evanston, a distance of 27 miles, was a notable achievement' (archive.org, investmentnewswe2226fore)",
+    "Journal of the A.I.E.E., January 1928, table of 132-kv lines: 'Waukegan-Niles Center, 27.5 miles' with interruptions counted from 1924; 'Waukegan-Northwest Station' with 'six mi. of 132-kv. underground line connecting the Northwest Station in Chicago with the overhead transmission line from Waukegan at the city limits ... in satisfactory operation since June of this year' (archive.org, ieee-spectrum_1928-01_47_1)",
+    "Chicago Daily Tribune, 2 November 1928 and 25 March 1930: 'the Niles Center substation of the Public Service Company of Northern Illinois'",
+    "Railway Signaling, June 1938, 'North Shore Installs Automatics': 'three 132,000-volt, three-phase transmission lines parallel the North Shore tracks'",
+    "Electrical World, 14 July 1958, pp. 50-51, 'Microwave Relaying Covers System of 6 Lines with 17 Terminals': the diagram's 'New Skokie Substation 85' tapped on the two lines from Skokie Substation 88 to Northwest Station, 2.9 miles from the one and 5.4 from the other",
+    "Forest Preserve District of Cook County, Board minutes, 5 May 2016: ComEd's 'Skokie Substation No. 85' reached through the Skokie Sports Park",
+    "ILHAP Cook County 1938-39 air photograph (ISGS); USGS 1:24,000 Evanston sheets of 1928, 1953 and 1963 (revised 1972)",
+    "OpenStreetMap way 24888554 (today's outline, ref 85) and its nodes' tags; Cook County orthophotograph of 2018 (ISGS) for what stands there today"
+   ]
+  },
+  {
+   "name": "Skokie Substation 88 (Church Street), the 138 kV yard east of the track",
+   "today": "ComEd Skokie 138 kV substation (TSS 88), 5100 W. Church Street",
+   "at": [42.04989, -87.75491],
+   "in_1950": false,
+   "built": "after 1938-39 and before July 1958; most likely 1957-58, with the lines' 'planned expansion this year of three 138-kv lines to six' (not established: ASSUMED not there in 1950)",
+   "drop": [[42.05151, -87.75427]],
+   "keep": [[42.05040, -87.75536]],
+   "link": [[[42.04967, -87.75512], [42.05040, -87.75536], [42.05156, -87.75573]]],
+   "link_basis": "ASSUMED: the east tower line ran straight through; today's towers nearest the place are taken as its towers (spans of 80 and 135 m, where the line's rhythm is 150 m: the towers here were probably set again when the yard was built).",
+   "sources": [
+    "ILHAP Cook County 1938-39 air photograph (ISGS): open ground, a lumber yard west of the tracks and a row of sheds east of them",
+    "USGS 1:24,000 Park Ridge sheet, 1953: the same sheds and no substation (but the Evanston sheet of 1953 marks none at Niles Center either, so its silence proves little); the sheet of 1963: 'Substa' (a fenced plot about 65 by 115 m east of the track) and 'Radio Tower'",
+    "Electrical World, 14 July 1958, pp. 50-51: 'Skokie Substation 88', where the three lines from Waukegan end, with a 175 ft microwave tower",
+    "Illinois State Fire Marshal, facility 2022653: 'TSS 88 Skokie', 5100 W. Church St."
+   ]
+  },
+  {
+   "name": "Skokie Substation 88 (Church Street), the 345 kV yard west of the track",
+   "today": "ComEd Skokie 345 kV substation (TSS 88)",
+   "at": [42.05042, -87.75635],
+   "in_1950": false,
+   "built": "about 1974-75 (not on the USGS sheet of 1963 nor in its 1972 revision; its 345/138 kV autotransformer 82 was installed in 1975 and that transformer's 138 kV breaker in 1974)",
+   "sources": [
+    "USGS 1:24,000 Park Ridge sheet, 1963, revised 1972: house lots and a power line west of the track, no substation",
+    "PJM, TEAC ComEd supplemental projects, 5 August 2025, need ComEd-2024-021: '345/138 kV autotransformer 82 at Skokie was installed in 1975', its 138 kV oil circuit breaker in 1974"
+   ]
+  }
+ ]
+}

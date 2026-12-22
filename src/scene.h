@@ -41,7 +41,8 @@ struct SceneTCtl { int path; float d; int junction; unsigned char axis, kind; };
 struct SceneLot { float x, z, ux, uz, hl, hw; unsigned char ncars, seed; };
 struct SceneCrossing { double s; float ux, uz, width; const char* name; };
 // a tower of a high-tension line beside the track; next: the tower its wires run on to (-1: none); flags: 1 it carries a
-// catenary bridge (the power company's line on the Skokie Valley strip, beside the east track), 2 its place is ASSUMED
+// catenary bridge (the power company's line on the Skokie Valley strip, beside the east track), 2 its place is ASSUMED,
+// 4 not a tower but a take-off gantry in a substation, where a line's conductors come down (tools/power_yards.py)
 struct SceneTower { float x, z; int next, sec, flags; };
 // one of the railway's substations: a brick converter house and a fenced transformer yard, centred at x, z; ux, uz the
 // line's direction there; side +1 to the right of our track, -1 to the left; flags 2 its place is ASSUMED
