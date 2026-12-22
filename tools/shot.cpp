@@ -927,6 +927,25 @@ int main(int argc, char** argv) {
         printf("# triangles: the stations' mesh %d, the old lines' platforms (every section's together) %d\n", plat_ends_triangles(0), plat_ends_triangles(1));
         return 0;
     }
+    if (getenv("WALLDBG")) {        /* the retaining walls of the line set up on: each side's runs (rows of 10 m walled at both ends), in metres and miles, and how high the fill stands at their ends */
+        const RouteData& rd = *s.world.route;
+        for (int side = -1; side <= 1; side += 2) {
+            double from = -1; int runs = 0; double total = 0;
+            for (double q = 0; q < rd.n * rd.step; q += 10) {
+                const bool on = world_walled(rd, q, side) && world_walled(rd, q + 10, side);
+                if (on && from < 0) from = q;
+                if (!on && from >= 0) { printf("%s wall %.0f to %.0f m (%.3f to %.3f mi), %.0f m; bridge at its ends: %s, %s\n", side < 0 ? "left" : "right", from, q, from / 1609.344, q / 1609.344, q - from, route_bridge_weight(rd, from, 14) > 0 ? "yes" : "no", route_bridge_weight(rd, q, 14) > 0 ? "yes" : "no"); runs++; total += q - from; from = -1; }
+            }
+            printf("# %s: %d runs, %.0f m\n", side < 0 ? "left" : "right", runs, total);
+        }
+        for (int i = 0; i < rd.nspans && i < 256; i++) {      // and the bridges between walls that stand on the slant: how far along the track their abutments run for each metre out
+            const RouteSpan& sp = rd.spans[i]; if (sp.kind != SPAN_BRIDGE) continue;
+            const double t0 = (world_abutment_at(rd, i, 0, 5) - world_abutment_at(rd, i, 0, -5)) / 10, t1 = (world_abutment_at(rd, i, 1, 5) - world_abutment_at(rd, i, 1, -5)) / 10;
+            const bool wl = world_walled(rd, sp.s0 - 12, -1) || world_walled(rd, sp.s0 - 12, 1) || world_walled(rd, sp.s1 + 12, -1) || world_walled(rd, sp.s1 + 12, 1);
+            if (wl && (t0 > 0.05 || t0 < -0.05 || t1 > 0.05 || t1 < -0.05)) printf("bridge %.0f to %.0f m (%.3f mi) on the slant: %.2f, %.2f\n", sp.s0, sp.s1, sp.s0 / 1609.344, t0, t1);
+        }
+        return 0;
+    }
     if (getenv("GROUNDDBG")) {      /* the ground and the street's level under our track and the southbound one, along a stretch: "s0,s1" */
         double a0 = 0, a1 = 0; sscanf(getenv("GROUNDDBG"), "%lf,%lf", &a0, &a1); const RouteData& rd = *s.world.route;
         for (double q = a0; q <= a1; q += 4) {
