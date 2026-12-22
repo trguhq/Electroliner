@@ -13,7 +13,8 @@ enum { CTA_FOR_CTA = 1, CTA_FOR_PLAYER = 2, CTA_FOR_NSL = 4 };
 // line: 0 the North-South route on the middle tracks, s along the route; otherwise a train on course
 // line - 1 of CTA_PATHS, s the distance its front has come along that course
 // A course over the drawn tracks (tools/build_cta_paths.py): points a fixed step apart, each with
-// the speed a train may have there, and where it lies on one of the route's own tracks, the
+// the speed the generator gave a train there (by the curve under it; after 0.2.64 a train only starts
+// at it, and keeps the restrictions of src/limits.h), and where it lies on one of the route's own tracks, the
 // distance along the route and which track (0 ours, 1 the one beside it, 2 and 3 the middle
 // pair, 4 the southbound line round the Loop; -1 none of them).
 struct CtaPathPt { float x, y, z, s, v; signed char col; };
@@ -48,7 +49,7 @@ struct Cta {
     double stops[24]; int stopKind[24], nstops;          // along the line; kind 0 all trains, 1 "A", 2 "B"
     double s0, s1;                  // where they come up from the subway, and Howard Street
     double (*limit)(double s, int dir);      // the posted limit for 'L' cars at a place on our line, m/s (set by the sim); and what it gives along each course
-    float* plim[CTA_MAX_PATHS];
+    float* plim[CTA_MAX_PATHS];              // (both as up to 0.2.64, for the tools' before and after: the trains now keep each course's own table, src/cta.cpp, course_limits)
     double due[2 + CTA_MAX_PATHS];  // when the next train starts: North-South south, north; then each course (seconds by the clock)
     // the player's train, which the others keep clear of: which of the route's tracks it is on (-1: none), its front, direction, length, speed, and where it is
     int pcol, pdir; double ps, plen, pv; V3 pat; bool rolling;

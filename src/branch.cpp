@@ -75,7 +75,7 @@ static const BranchFit& fit_of(int ci, int cars) {
     for (int f = 0; f < NBFITS; f++) if (BFIT[f].course == ci && BFIT[f].cars == cars) return BFIT[f];
     BranchFit& f = BFIT[NBFITS < NBFIT ? NBFITS++ : NBFIT - 1]; f.course = ci; f.cars = cars;
     const BranchCourse& c = BRANCH_COURSES[ci]; const double len = cars * (NSL_CAR_L + NSL_CAR_GAP); const int half = (int)(len / 2 / c.step) + 2;
-    float* cap = (float*)el_alloc(sizeof(float) * (usize)c.n);
+    float* cap = (float*)el_alloc(sizeof(float) * (usize)c.n * 2);
     const Perf pf = {BRANCH_ACCEL, 1e9, 1e9, BRANCH_BRAKE};
     f.arrive[0] = stop_of(c, 0).arrive; f.leave[0] = stop_of(c, 0).leave;
     for (int i = 0; i + 1 < c.nstops && i + 1 < 16; i++) {
@@ -87,6 +87,7 @@ static const BranchFit& fit_of(int ci, int cars) {
             for (int q = k0 + k - half; q <= k0 + k + half; q++) l = m_min(l, (double)L[q < 0 ? 0 : q > c.n - 1 ? c.n - 1 : q]);
             cap[k] = (float)l;
         }
+        run_settle(cap, n, (int)(120 / c.step), cap + n);      // (a higher figure for under 120 m between two lower ones is not run up to)
         run_free(f.rp[i]);
         run_make(f.rp[i], cap, n, ((double)b.at - a.at) / (n - 1), pf, BRANCH_SPEED, edge(a) ? LIM_NONE : 0, edge(b) ? LIM_NONE : 0, m_max((double)b.arrive - f.leave[i], 1.0));
         f.arrive[i + 1] = (float)m_max((double)b.arrive, f.leave[i] + f.rp[i].total);

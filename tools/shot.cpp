@@ -1433,12 +1433,27 @@ int main(int argc, char** argv) {
             printf("\n"); }
         return 0;
     }
+    if (getenv("TTTRACE")) {      /* TTTRACE=number[,cars]: one train of the timetable from its first stop to its last, second by second: the clock, where its
+                                     front is, its speed and the lowest restriction under the whole train (mph; 0: none), as it runs now and as it was placed up
+                                     to 0.2.64. LINE=1: the Evanston line. */
+        int no = 801, cars = 3; sscanf(getenv("TTTRACE"), "%d,%d", &no, &cars);
+        sim_other_trains(true); sim_configure(0, 3, 1950, 157, 9 * 3600, 1);
+        const RouteData& rd = *s.world.route;
+        for (int i = 0; i < TT_NTRAINS; i++) { const TtTrain& T = TT_TRAINS[i]; if (T.no != no) continue; const TtStop* st = TT_STOPS + T.first;
+            const double len = T.kind == 3 ? TRAIN_LENGTH : cars * (NSL_CAR_L + NSL_CAR_GAP), end = st[T.n - 1].t + nsl_slip(rd, i, T.n - 1, cars);
+            printf("# No. %d, %s, %d stops:", T.no, T.dir > 0 ? "northbound" : "southbound", T.n); for (int j = 0; j < T.n; j++) printf(" %.0f@%d(+%.0f)", st[j].s, st[j].t, nsl_slip(rd, i, j, cars)); printf("\n# t front_now mph_now limit_now front_old mph_old limit_old\n");
+            for (double t = st[0].t; t <= end + 1; t += 1) { double v0 = 0, v1 = 0; const double f0 = nsl_timetable_front(rd, i, t, cars, false, &v0), f1 = nsl_timetable_front(rd, i, t, cars, true, &v1);
+                const double l0 = limit_line_over(rd, f0 - T.dir * len, f0, T.dir, LIM_NSL), l1 = limit_line_over(rd, f1 - T.dir * len, f1, T.dir, LIM_NSL);
+                printf("%.0f %.1f %.2f %.0f %.1f %.2f %.0f\n", t, f0, v0 / MPH, l0 >= LIM_NONE ? 0 : l0 / MPH, f1, v1 / MPH, l1 >= LIM_NONE ? 0 : l1 / MPH); }
+            break; }
+        return 0;
+    }
     if (getenv("TTFIT")) {        /* The timetable against the speed restrictions (after 0.2.64): for every train of the timetable, run alone, how late the
                                      restrictions make it at each stop (a limited of three cars, as outside the rush hours; TTFIT=5: of five). Listed: each
                                      run between two stops that cannot be made in its time, with how many trains lose time on it and how much; then each
                                      train that is over 15 s late anywhere, with where it is latest and how late it ends. LINE=1: the Evanston line. */
-        sim_other_trains(true); sim_configure(0, 3, 1950, 157, 9 * 3600, 1);
         LIMITS_FREE = getenv("TTFIT_FREE") != nullptr;       /* TTFIT_FREE=1: with no restriction anywhere: what the timetable asks that the cars themselves cannot do */
+        sim_other_trains(true); sim_configure(0, 3, 1950, 157, 9 * 3600, 1);
         const RouteData& rd = *s.world.route; const int rushCars = atoi(getenv("TTFIT")) >= 5 ? 5 : 3;
         struct Seg { float a, b; int dir, n; double lost, most, allowed; int mostNo; } segs[4096]; int ns = 0;
         int lateTrains = 0, late60 = 0; double worstEnd = 0, worstAny = 0; int worstEndNo = 0, worstAnyNo = 0;

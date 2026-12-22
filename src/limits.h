@@ -56,6 +56,7 @@ double perf_accel(const Perf& p, double v);
 // kept, at `top` and late), and brakes at pf.brake for every lower figure ahead and for the stop. v[k], t[k]: its speed
 // and the time at each place.
 struct RunProfile { int n; double ds, total; float* v; float* t; };
+void run_settle(float* cap, int n, int w, float* scratch);      // a rise in cap that lasts under w places is left out (the lower figure held between two restrictions close together)
 double run_least(const float* cap, int n, double ds, const Perf& pf, double top, double v0, double v1, float* scratch);      // the least time the run can take
 void run_make(RunProfile& rp, const float* cap, int n, double ds, const Perf& pf, double top, double v0, double v1, double target);
 void run_free(RunProfile& rp);

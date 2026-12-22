@@ -462,6 +462,7 @@ static int seg_grid(const TtStop* st, int j, double& ds) {
 static void seg_caps(const RouteData& rd, const TtTrain& T, int j, double len, float* cap, int n, double ds) {
     const TtStop* st = TT_STOPS + T.first;
     for (int k = 0; k < n; k++) { const double mid = st[j].s + T.dir * k * ds; cap[k] = (float)limit_line_over(rd, mid - len / 2 - ds, mid + len / 2 + ds, T.dir, LIM_NSL); }
+    run_settle(cap, n, (int)(120 / ds), SCRATCH[1]);      // (a higher figure for under 120 m between two lower ones is not run up to)
 }
 static double seg_dwell(const TtStop* st, int j) { return m_min(30.0, ((double)st[j + 1].t - st[j].t) * 0.25); }      // how long before its time a train on time is at stop j + 1
 static void tt_fit(const RouteData& rd, int i, int cars, double len) {
@@ -529,6 +530,14 @@ static double tt_when(const RouteData& rd, int i, double front, int cars, double
     const double leave = st[j].t + TT_SLIP[T.first + j];
     if ((mid - st[j + 1].s) * T.dir >= 0) return leave + tt_run(rd, i, j, cars, len).total;
     return leave + run_when(tt_run(rd, i, j, cars, len), (mid - st[j].s) * T.dir);
+}
+// (tools) where the front of train i of the timetable is at a time by its own clock, and the speed it is making: as it runs
+// now, or (old) placed by the clock alone as up to 0.2.64
+double nsl_timetable_front(const RouteData& rd, int i, double t, int cars, bool old, double* speed) {
+    const TtTrain& T = TT_TRAINS[i]; const double len = T.kind == 3 ? TRAIN_LENGTH : cars * (CAR_L + CAR_GAP);
+    if (!old && i < TT_MAX) return tt_where(rd, i, t, cars, len, nullptr, speed, nullptr);
+    if (speed) *speed = (tt_front(T, t + 0.5, len, nullptr) - tt_front(T, t - 0.5, len, nullptr)) * T.dir;
+    return tt_front(T, t, len, nullptr);
 }
 // (tools) how late train i of the timetable leaves its stop j for the restrictions alone, by a train of that many cars
 double nsl_slip(const RouteData& rd, int i, int j, int cars) {
@@ -637,6 +646,7 @@ void nsl_step(Nsl& c, const RouteData& rd, double clock, int weekday, bool dst) 
                     // (ten minutes before it would be caught, so that it is inside and standing in good time)
                     if (gap > 0 && gap < 14000 && PL_V > mine + 1.5 && gap / (PL_V - mine) < 600) {
                         TT_MODE[i] = 1; TT_POS[i] = n.s; TT_V[i] = (float)mine; mode = 1; TT_SID[i] = -1;
+                        if (timed) TT_POS[i] -= T.dir * mine * dt;      // (it runs on from where it was a step ago: it had moved this step's distance twice, once by its timetable and once below)
                         if (!n.electro) TT_SID[i] = (signed char)siding_ahead(T.dir, n.s, st[T.n - 1].s + T.dir * len / 2, 450, len, false);       // the first passing track far enough ahead to stop in, if it comes before the end of my run
                     }
                 }

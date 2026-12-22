@@ -29,6 +29,7 @@ struct Nsl {
     bool (*free)(int dir, double s, double len);       // may a train come out on its track with its front at s (cta_free)
 };
 double nsl_late(const Nsl& c, int train);                // how late train `train` is running by its timetable, seconds: for what it has been held by (the player's train, a CTA train, a passing track)
+double nsl_timetable_front(const RouteData& rd, int i, double t, int cars, bool old, double* speed);      // (tools) where the front of train i of the timetable is at a time by its own clock and the speed it is making: as it runs now, or (old) as up to 0.2.64
 double nsl_slip(const RouteData& rd, int i, int j, int cars);      // (tools) how late train i of the timetable leaves its stop j for the speed restrictions alone, with that many cars
 void nsl_init(Nsl& c, const RouteData& rd, const SceneData& sc);
 void nsl_reset(Nsl& c, const RouteData& rd, double clock, int weekday, bool dst, bool on);

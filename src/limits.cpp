@@ -29,7 +29,7 @@ extern const Restriction RESTRICTIONS[] = {
     {"Mundelein", "G the Libertyville-Mundelein branch", 0, 0, 0, 0, 45, false, "ASSUMED: as the Shore Line"},
     // -- the Union Loop --
     {"*", "B the Union Loop: every track of it that is not one of the line's own (the Inner track in Wells and Van Buren Streets, the connections at Towers 18, 12 and 8, the two crossovers of the Ravenswood's way round the Inner Loop)", 41.8764, -87.6344, 41.8862, -87.6256, 15, false,
-        "ASSUMED: the figure the line's own table has round the Loop (ZONES). A speed board held the Wabash and Lake curve to 10 mph by 1977 (NTSB-RAR-77-10, p. 14): see the notes"},
+        "ASSUMED: the figure the line's own table has round the Loop (ZONES). A speed board held the Wabash and Lake curve to 10 mph by 1977 (NTSB-RAR-77-10, p. 13): see the notes"},
     {"Lake Street", "B Tower 18: Lake Street's two tracks from the junction to the river, and the crossover in them", 41.8852, -87.6373, 41.8862, -87.6344, 15, false, "ASSUMED: through an interlocking's switches as round the Loop"},
     {"*", "B the Lake Street bridge over the South Branch (a drawbridge)", 41.8852, -87.6386, 41.8862, -87.6373, 15, true, "ASSUMED: no figure found for any of the 'L''s drawbridges. (None is set on the Wells Street bridge, on the line's own tracks, where the player's train is shown none: see the notes)"},
     {"*", "B the Metropolitan's tracks from Tower 8 to the river: the junction's leads and the reverse curve at Market Street", 41.8764, -87.6372, 41.8782, -87.6344, 15, false, "ASSUMED: through an interlocking's switches as round the Loop"},
@@ -144,6 +144,18 @@ double limit_line_cap(const RouteData& rd, double front, double len, int dir, do
 }
 
 // ---- a run under the restrictions ----
+// A rise in what the train may make that lasts under w places is left out: between two restrictions close together it
+// holds the lower figure, as a motorman would, and does not get up speed for a few yards only to brake again. Nothing is
+// raised: each place keeps the highest of the lowest figures of the stretches of w places that hold it.
+void run_settle(float* cap, int n, int w, float* scratch) {
+    if (w < 1 || n < 3) return;
+    for (int k = 0; k < n; k++) { float m = cap[k]; for (int i = k + 1; i <= k + w && i < n; i++) if (cap[i] < m) m = cap[i]; scratch[k] = k + w < n ? m : -1; }      // (-1: a stretch that would run off the end)
+    for (int k = 0; k < n; k++) {
+        float m = -1;
+        for (int j = k > w ? k - w : 0; j <= k; j++) if (scratch[j] > m) m = scratch[j];
+        if (m >= 0 && m < cap[k]) cap[k] = m;
+    }
+}
 double perf_accel(const Perf& p, double v) {
     const double r = p.base / p.balance, drag = r * r * (v / p.balance) * (v / p.balance);
     const double a = (v <= p.base ? 1.0 : (p.base / v) * (p.base / v)) - drag;
