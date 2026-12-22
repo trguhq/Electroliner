@@ -539,6 +539,23 @@ int main(int argc, char** argv) {
         if (getenv("ELPIC_CLOSE")) { s.camS = -4.5; s.camR = -2.2; s.camH = 3.0; s.lookS = 1.0; s.lookR = 0; s.lookH = 2.7; }
         if (getenv("ELPIC_CAM")) { double c[6]; if (sscanf(getenv("ELPIC_CAM"), "%lf,%lf,%lf,%lf,%lf,%lf", c, c + 1, c + 2, c + 3, c + 4, c + 5) == 6) { s.camS = c[0]; s.camR = c[1]; s.camH = c[2]; s.lookS = c[3]; s.lookR = c[4]; s.lookH = c[5]; } }
         if (getenv("ELPIC_HOUR")) { sim_configure(0, 3, 1950, 157, atof(getenv("ELPIC_HOUR")) * 3600, 1); s.train.s = at; s.train.dir = 1; world_update(s.world, s.train.s, 0); }
+        if (getenv("ELPIC_DIR") && atoi(getenv("ELPIC_DIR")) < 0) {    // southbound instead (ELPIC_DOY: another day of the year): the sun on the other end of the train
+            const int doy = getenv("ELPIC_DOY") ? atoi(getenv("ELPIC_DOY")) : 157;
+            sim_configure(3, 0, 1950, doy, (getenv("ELPIC_HOUR") ? atof(getenv("ELPIC_HOUR")) : 10.5) * 3600, spots_dst(doy)); s.train.s = at; s.train.dir = -1; world_update(s.world, s.train.s, 0);
+        }
+        if (getenv("ELPIC_FOV")) s.fovTool = atof(getenv("ELPIC_FOV"));     // the field of view top to bottom, degrees
+        // ELPIC_ALONE: the train cut out, for the page's tab icon (tools/make_favicon.py). Only the Electroliner is drawn, with no
+        // ground, track, wire, sky or haze, once on black and once on white (<out>_k.png and <out>_w.png), and the same again
+        // without the glow of its headlight and markers (<out>_kb.png, <out>_wb.png): from each pair the tool works out every
+        // pixel's true colour and how much of the background shows through it (the glass, the glow).
+        if (getenv("ELPIC_ALONE") && getenv("ELPIC_OUT")) {
+            sim_step(0.001);
+            for (int k = 0; k < 4; k++) {
+                s.alone = k < 2 ? 1 : 2; s.aloneKey[0] = s.aloneKey[1] = s.aloneKey[2] = (float)(k & 1); sim_draw(W, H);
+                const char* tag[4] = {"k", "w", "kb", "wb"}; char path2[512]; snprintf(path2, sizeof path2, "%s/%s_%s.png", dir, getenv("ELPIC_OUT"), tag[k]); png_write(path2, soft_pixels(), W, H);
+            }
+            s.alone = 0; s.camCustom = false; s.fovTool = 0; return 0;
+        }
         if (getenv("ELPIC_OUT")) { sim_step(0.001); sim_draw(W, H); char path2[512]; snprintf(path2, sizeof path2, "%s/%s.png", dir, getenv("ELPIC_OUT")); png_write(path2, soft_pixels(), W, H); s.camCustom = false; return 0; }
         sim_step(0.001); sim_draw(W, H); char path[512]; snprintf(path, sizeof path, "%s/el_pic.png", dir); png_write(path, soft_pixels(), W, H);
         s.camCustom = false;

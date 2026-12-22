@@ -8478,3 +8478,70 @@ Valley Route" (the owner's file, not committed; the source of the 27 ft 6 in bri
 - **Checked** with that overlay and with renders from the cab both ways at 27 mi, from beside the line at a bridge on a
   tower, and from the cab at 18.8, 21.0 and 62.2 mi. No tests run and no web build, as arranged; `src/world.cpp` compiled
   alone for the browser needs nothing from outside that it did not need before.
+
+## The page's tab icon: the Electroliner, cut out (not yet published)
+
+The page had no icon of its own (the browser's blank one in the tab). The owner asked for "a small image of the
+electroliner at a cinematic angle" with "clear alpha outside the train so it will overlay the background" (22 December
+2026). Four files in `web/`, linked from the head of `web/index.html` with relative paths:
+
+| file | size | what |
+|---|---|---|
+| `favicon.png` | 32 x 32, 2.1 kB | the browser tab (a tab strip at one device pixel to the pixel scales it to 16) |
+| `favicon-48.png` | 48 x 48, 4.0 kB | |
+| `favicon-192.png` | 192 x 192, 12.0 kB | a home-screen shortcut, a high-density strip |
+| `apple-touch-icon.png` | 180 x 180, 8.4 kB | iOS, which shows no transparency: the train on the page's dark colour (#101214), 9% of the square clear all round |
+
+- **The view.** The whole train from low and close before the nose: the eye 4.6 m ahead of the nose, 3 m to the left of
+  the track's centre line and 1.1 m above the rail, looking back at a point 3 m behind the nose (the usual 55 degree
+  field). The front car takes nearly nine tenths of the square's width and the three behind it run away into the rest,
+  so the outline is whole: nothing is cut by the frame. The train is southbound on the straight of the North Side 'L'
+  between Berwyn and Argyle (s 21,800) at 9.30 on a June morning: the sun, a little south of east and about 45 degrees up, lights
+  the side we see and the round of the nose, and on the third rail the trolley poles are hooked down, so nothing stands
+  up from the roof towards a wire that is not drawn. The headlight burns (it does by day in the simulator).
+- **Five views were tried** and looked at scaled to 32 and 16 px: this one; the same with the nose alone in the square
+  and the cars running off its edge (a larger nose, but the train then ends in a straight cut a third of the icon
+  high, which shows the square the icon is meant not to have); from 6.5 m ahead and 4 m to the side, and from 5.5 m
+  ahead and 4.8 m to the side (more of the side: the same cut, taller); the classic three-quarter view from 11 m ahead
+  and 7 m to the side (the train twice as long as high: either small in the square or cut through the first car); and
+  nearly head-on from 9 m ahead and 2.4 m to the side (a good square shape, but all nose: the side's green band and its
+  windows, which say "train", hardly show).
+- **The cut-out is worked out, not keyed.** The livery is green and orange, so any key colour would bite into it.
+  `ELPIC_ALONE` (a new option of the renderer's picture mode, `tools/shot.cpp`; `Sim::alone` in `src/sim.cpp`) draws
+  nothing but the player's Electroliner (bodies, interiors, trucks, gangways, glass), with no ground, track, wire, sky
+  or haze, once on black and once on white. A pixel the train covers by the fraction a with colour C shows K = aC on
+  black and W = aC + (1 - a) on white, so a = 1 - (W - K) and C = K / a: the true alpha and colour of every pixel, with
+  nothing of either backdrop in it. The three colour channels give the same alpha to 1/255 (to 4/255 where the glow's
+  layers lie over one another, each rounding on its own). All of the train is solid but
+  one small place, 0.34% of it: the far cab window at the left edge of the nose, glass with nothing behind it from
+  this eye, which is 66% opaque in the icon as it is in the simulator.
+- **The headlight's glow.** The simulator draws a halo 1.15 m in radius round the headlight and a beam 48 m long. Both
+  are light in the air, not train, and would lie outside the outline as a pale smear on a light tab. The renderer
+  therefore draws the pair of pictures twice, with and without the glow of the lamps: the icon's alpha is the train's
+  alone and its colour is that of train and glow together, so the lamp shines and the halo is kept only where it lies
+  over the train.
+- **Scaling.** The renderer has no anti-aliasing, so the picture is made 3072 px square (the train 1906 by 1693 px in
+  it) and reduced by the plain average over each icon pixel's area, which is the exact share of the pixel the train
+  covers. (A sharper filter was tried first and left a faint ghost of the outline two pixels outside it and specks of
+  clearness inside: 54 such pixels in the 32 px icon. There are none now.) The averaging is done in linear light on
+  colour premultiplied by alpha: the red stripes on the green then mix to the warm tan the eye would mix from them,
+  not to the olive that averaging the stored values gives, and no dark or light fringe forms at the outline. Then a
+  light unsharp mask on the small sizes (0.6 at 32 px, 0.45 at 48, none on the large ones). The two large files are
+  reduced to a palette of 255 colours with per-entry alpha (k-means; the solid pixels dithered, the clear and the
+  part-clear ones given entries of their own so that solid stays solid), a third of the bytes of the full-colour file.
+  Nothing is drawn by hand. `tools/make_favicon.py` does all of it and writes the four files:
+  `make build/shot && python3 tools/make_favicon.py` (it renders into `build/favicon/` if the pictures are not there; a
+  fresh render gave the same four files byte for byte).
+- **Checked** in Chromium (Playwright, the page served from `web/`): the four link lines are in the head, each file
+  loads (200, image/png) and decodes at its size, the page shows no console error and no failed request, and the start
+  screen and its picture of the train (`web/train_electroliner.png`, not touched) are as before. Laid over white,
+  black, the page's dark colour, mid-grey and a light and a dark tab strip's colours: no halo, nothing of a backdrop,
+  no holes.
+- **What the small sizes show and do not.** At 32 px the headlight, the window band, the green letterboard, the striped
+  belt (as one tan) and the orange skirt each read; at 16 px they are a few pixels apiece and the stripes cannot be
+  told from one another: that is the livery at that size, not a fault of the scaling. The name on the side is legible
+  from 192 px only.
+- **Not done:** no separate 16 px file (Chromium's own reduction of the 32 px one was compared with one made here and
+  is as good; on a screen of two device pixels to the pixel the 32 px file is used as it is), no `favicon.ico` (every
+  browser that reads the link lines takes the PNG), and no web-app manifest. The renderer's new option is for tools
+  only: in the page `Sim::alone` stays 0 and nothing is drawn differently.

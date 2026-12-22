@@ -97,6 +97,7 @@ struct Sim {
     bool camCustom;                 // tools: eye and target given along the train, to the right of it, and above the rail
     double fovTool;                 // tools: the field of view top to bottom, degrees (0: the usual)
     V3 cabOff;                      // tools: the cab view's eye moved this far to the right, up and back in the car (renders of the cab from other places)
+    int alone; float aloneKey[3];   // tools: only the player's Electroliner is drawn, on this flat colour and with no haze (a cut-out picture: tools/make_favicon.py); 2: without its lamps' glow too
     double camS, camR, camH, lookS, lookH, lookR;     // lookR: the target this far to the right of the track
     bool camWorld; V3 camEye, camLook;                // tools: eye and target where they are in the world
     // the free camera (the page's "Free camera"): no train of the player's; the eye where the keys take it, looking along
