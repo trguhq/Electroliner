@@ -1535,8 +1535,10 @@ trees = [(sec_of(s), x, z, int(h * 2), int(rng.integers(0, 256))) for (x, z, h),
 # before this or places after it moves.
 # TREES_FAR_KEEP: the share of them kept at 430 m and at 840 m from the track (in proportion between, the second figure
 # beyond): (1, 1) keeps them all. With all of them a frame in the towns north of Howard holds up to a fifth more
-# triangles (docs/DATA.md); (2 / 3, 1 / 3) would halve their number and keep every frame within a tenth.
-TREES_FAR_KEEP = (1.0, 1.0)
+# triangles (docs/DATA.md), so they are thinned, as the owner chose on 22 December 2026: nine in ten kept at the old
+# limit (no edge to see there) falling to one in five at 840 m and beyond, about half of them in all, which keeps every
+# frame within about a ninth.
+TREES_FAR_KEEP = (0.9, 0.2)
 _rng_far = np.random.default_rng(430)
 far_line = ~near_line & ~on_railway(cand[:, :2], 9.0)
 keep_far = far_line.copy(); keep_far[far_line] = built_up(cand[far_line, :2], 42)
