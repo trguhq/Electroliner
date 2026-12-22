@@ -10117,3 +10117,268 @@ Asked: "north of northbrook there is a strange cluster of high tension towers th
 - **Checked** with one scene build of the main line, the audit, and renders from the cab northbound at 29.23 and
   29.29 mi and from above, before and after, with one each at 20.5 and 27.8 mi after. Not run here: the tests, the web
   build, the Evanston line's scene build.
+
+## Road bridges over water: two carriageways cross as two decks; an audit of every one (not yet published)
+
+**What was reported.** Two pictures from the free camera over the main stem of the Chicago River: one bridge whose street,
+two separate roadways on the far bank, narrowed onto a single thin deck across the water; and beside it a good one, two
+decks side by side. By the name boards in the pictures and the model's own coordinates the first is the **LaSalle Street
+bridge** (6.52 mi, the street next east of Wells Street: the Reid, Murdoch & Co. Building stands east of it on the north
+bank, the North Water Street stub of the 'L' crosses it there) and the second the **State Street bridge** (6.11 mi).
+
+**The cause, in the map's own figures.** Today's map (OpenStreetMap) draws the State Street bridge as two one-way ways
+(747184063 and 747184066, 68 and 69 m, 15.6 m apart), and the scene drew two decks. It draws the LaSalle Street bridge as
+ONE two-way way (747171902, `lanes=5`, 69.5 m), with a two-way stub beyond each end (23642579, 22 m, to the north;
+740619094, 26 m, to the south), and the street beyond the stubs as two one-way ways on both banks: North LaSalle Drive
+to the north (930421919 and 48842261, which run parallel 10.6 m apart from 34 m short of the bridge) and North LaSalle
+Street to the south (435551666 and 1348645727, 11.6 m apart where they cross Upper Wacker Drive's south roadway). At each
+end the two one-way ways bend together into one point, a fork 12 to 15 m long; the southern fork's point is the very
+node at which Upper Wacker Drive's north roadway crosses. The builder gives a way the width of its class and nothing
+else (a secondary street 13 m; a one-way way of a main street 0.6 of that, 7.8 m, as one carriageway of a divided road;
+`lanes` is not read). So two 7.8 m roadways, 19 m over both, were pinched through a fork onto one 13 m deck and out
+through another: the narrowing in the picture. Nothing was wrong in the drawing of decks (`src/world.cpp` is not changed).
+
+**The rules** (`tools/build_scene.py`, "road bridges over water", before the roads are made). They apply to road bridges
+over water (a river or canal, or a water body of 1,500 m2 or more) that are not within 30 m of our own line (the Wells
+Street bridge under the 'L', the streets' bridges over the track and the railroad's own bridges are not touched), and
+the fourth to the sixth only south of Howard Street: beyond it the builder already makes every divided main road one
+two-way road on its centre line, bridges and all, which is why the Juneau and Kilbourn Avenue bridges in Milwaukee, mapped
+just as LaSalle Street's is, were right already.
+
+1. *A main street closed for rebuilding today is a street.* A way tagged `highway=construction` with
+   `construction=primary`, `trunk`, `secondary` or `tertiary` is taken as a street of that class. Three bridges were
+   missing altogether, their streets stopping at both banks, because today's map has them shut for rebuilding: Lake Street
+   over the South Branch (6.42 mi, under the Lake Street 'L', whose structure crossed the water alone), Chicago Avenue
+   over the North Branch (7.26 mi) and Cortland Street (9.28 mi); with them Chicago Avenue from the river to Halsted
+   Street and Halsted Street from the river to north of Chicago Avenue came back. ASSUMED: that each is laid as today's
+   map draws what is being built. Where that is a structure over land (the viaducts on which Halsted Street and Chicago
+   Avenue meet, 16 ways in the extracts) the street is laid on the ground: the scene's bridges are each level between
+   their own two ends and cannot be two decks crossing on one structure. A residential street under construction is a
+   new one and stays out (15th Street, 13th Street and South LaSalle Street on the old yards south of Roosevelt Road).
+2. *A bridge that was not there is left out* (`BRIDGES_NOT_IN_1950`): the Columbus Drive bridge (6.02 mi; opened in 1982
+   as far as is known here, the date not looked up again) with its approach viaducts, 9 ways. One carriageway of it had
+   been drawn as a single bent 7.8 m deck 152 m long: the builder's test for land made since 1950 dropped the pieces over
+   the old yard, but the joining of bridge pieces end to end had already drawn them with a piece beyond it.
+3. *A deck under another is left out.* The Michigan Avenue bridge (6.03 mi) is mapped on both its levels: two one-way
+   ways of North Michigan Avenue (layer 2) and two of North Lower Michigan Avenue (layer 1) under them. The scene has
+   one level: all four decks lay in one plane, the lower two (11 m each) overlapping the upper two (7.8 m each) by 6.2
+   to 6.3 m, each with its 1 m parapets standing in the others' roadways. The lower two are left out (and three ways of
+   the Lake Shore Drive bridge's lower level, beyond the scene's reach).
+4. *A two-way bridge whose street forks into two one-way roadways within 60 m of both its ends crosses as two decks*,
+   each one roadway wide, straight from where the roadways run parallel on one bank (within 10 degrees of the bridge's
+   own line, no further than 45 m out, no further than the first street that meets them) to where they do on the other.
+   The stubs go, the forks' bent pieces are replaced by the straight ones, and where a street crossed at a fork's point
+   each roadway gets a point of its own on that street, so that the intersection is still one (two, now). LaSalle Street:
+   two decks 7.8 m wide and 69.5 m long, 10.9 m apart at the north bank and 11.3 m at the south, with 34 m of straight
+   roadway to each on the north bank and 40 m on the south. Left as it is where the roadways would be closer together
+   than they are wide.
+5. *Two one-way decks side by side whose short legs join into one two-way street within 45 m of both ends cross as one
+   deck of the street's own width*, on the line midway between them: the mirror of rule 4. Kinzie Street (6.76 mi): two
+   one-way ways of one lane each, 5.1 m apart and each drawn 7.8 m wide (so overlapping by 2.8 m, each deck's parapets in
+   the other's roadway), between a 13 m street on both banks: one 13 m deck, 39 m. The same for Cortland Street (two
+   decks 5.1 m apart) once rule 1 has it back, and for Division Street's bridge over the North Branch (6.5 m apart;
+   beyond the scene's reach).
+6. *Two one-way decks that would overlap, their street two roadways on the banks as well, are drawn as one deck as wide
+   as the pair* (the distance between them and one roadway's width). 18th Street (4.08 mi): two decks 211 m long and 4.8 m
+   apart, each drawn 7.8 m wide: one deck 12.6 m wide. Only what is drawn is one; each way stays a way for its traffic.
+7. *A deck over water is never carried on over land* (the builder's rule that carries a street on through one of our
+   bridges that has none: it took the nearest end of a road that points at the bridge, and at Central Street, Evanston,
+   19.98 mi on the Evanston line, that was the east end of the deck over the North Shore Channel, 97 m from the 'L''s
+   bridge over the street; the span's middle is 13 m from the street's own line, more than the 12 m the rule allows, so
+   the bridge counted as having no street). The 52 m deck had become one of 194 m, level between its new ends and with
+   its parapets, running over the land beside its own street to the 'L''s bridge and 45 m beyond. Now nothing is
+   carried on there, and the street passes under the bridge on the ground as the map has it.
+
+Rules 4 and 5 are for main streets only (primary, secondary), whose pieces off the bridge no street trees are set along;
+no lesser street in the data has either pattern.
+
+**Decks are as wide as their streets, not as the real bridges were.** A deck's width is its street's class width as
+everywhere in the scene (ESTIMATED widths); the real bridges' widths and the number of lanes each carried in 1950 are not
+looked up. Many of the Loop's streets are one-way on today's map and so are drawn 7.8 m wide on both banks and on their
+bridges (Clark, Dearborn, Wells, Madison, Monroe, Adams, Jackson, Washington, Randolph, Van Buren): the decks are right
+for their streets, and whether those streets should be full-width two-way streets of 1950 is a matter of the streets,
+not of the bridges. Not done.
+
+**What else moves, and what does not.** The trees and the parking lots are placed by one stream of random numbers for
+the whole scene, so the rules are written to leave every decision on that stream as it was: the builder notes each road
+piece it changes as it was drawn before (through the same tests of reach and of land made since 1950, and as the old
+joining of bridge pieces drew it) and each new one; the trees are kept clear of the intersections as they were and then
+cleared from those that are new and from the new roadways; the lots are placed clear of the roads as they were and then
+cleared off the new. Proof without a scene build: `python3 tools/check_road_bridges.py --lots` runs the builder's own
+first part twice, with the rules and (the builder's switch `BRIDGES_AS_MAPPED=1`) without, and counts the road points
+the lots are kept clear of: 560,329 before and 560,329 now, none different. In the two scene builds that were run (22
+December 2026; see below) the buildings, trees, grave markers, water, areas, towers, crossings, stations and signals came
+out identical to the committed scene, to the last figure. What does change beyond the bridges themselves: the road list
+has 9 more pieces, and since a street piece's lamps and its shade of grey are set from its number in that list
+(`src/world.cpp`, `hash2(r, 31)`, `hash2(r, 5)`), the lamps' places along the pieces and the shades shift on every piece
+after the first changed one, as with every earlier change to the roads; the traffic paths are 421 for 419 (Lake Street
+and Chicago Avenue are through streets again), so which vehicle is where changes; 7 more intersections (six at Halsted
+Street and Chicago Avenue, none with signals or signs there by the builder's rule, and LaSalle Street at Upper Wacker
+Drive's north roadway two for one), 2 more traffic controls.
+
+**The scene builds.** Two builds of the main line's scene were run while this was written (the second after a parking
+lot beside North Water Street had moved from one side of its building to another in the first: the record of what was
+drawn before had taken in a viaduct of Columbus Drive that the old builder never drew). Their generated files are not
+committed. They printed, of the lines this work changes:
+
+    road bridges over water: 44 ways under rebuilding today taken as streets (16 of them viaducts over land, laid on the ground), 9 ways of later bridges and 5 lower decks left out, 1 bridges made two decks and 3 one deck
+      North LaSalle Street: one two-way bridge way of 69 m, drawn 13.0 m wide, its street two one-way carriageways from 22 m and 26 m beyond its ends: two decks 7.8 m wide, 10.9 m and 11.3 m apart at the banks; 2 crossings with the streets that met the forks
+      West Kinzie Street: two one-way decks 5.1 m apart (each drawn 7.8 m wide) between a two-way street on both banks: one deck 13.0 m wide, 39 m
+      West Division Street: two one-way decks 6.5 m apart (each drawn 7.8 m wide) between a two-way street on both banks: one deck 13.0 m wide, 49 m
+      West Cortland Street: two one-way decks 5.1 m apart (each drawn 7.8 m wide) between a two-way street on both banks: one deck 13.0 m wide, 37 m
+    road bridges: 644 ways, 189 joined into longer bridges                     (before: 653, 199)
+      West 18th Street: two one-way decks 4.8 m apart, each drawn 7.8 m wide, its street two carriageways on the banks as well: one deck 12.6 m wide, 211 m
+    road bridges over water: 1 pairs of overlapping decks drawn as one
+    divided roads made two-lane: 2065 carriageways kept on the centre line, 2095 left out     (before: 2063, 2092; ways under rebuilding beyond the scene's reach)
+    intersections made by the bridges' ways restored or moved: 8; no longer there: 1
+    trees cleared from the intersections and roadways made for the bridges over water: 0
+    parking lots cleared from the roadways made for the bridges over water: 0
+
+and at the end 23,791 road pieces for 23,782, 421 traffic paths for 419, 7,419 intersections for 7,412, 877 traffic
+controls for 875, and the same 116,423 trees. The last change to the builder (the record of what was drawn before, made
+exact; and rule 7) came after the second build and was checked by `tools/check_road_bridges.py` alone: the publish-time
+build should print the same lines, with the parking lots' table identical to the committed one, and on the Evanston
+line `a bridge deck over water not carried on through a bridge of ours: at -1108.3, -4949.3` and `a street carried on
+through: 4` for 5.
+
+**The audit** (`tools/audit_road_bridges.py`, from the generated scene of either line: `LINE=evanston` for that line's
+own part). A deck is a street piece flagged as a bridge with a point over a water body; pieces end to end are one deck,
+decks side by side one crossing; the street on a bank is what crosses a line drawn square to the decks' ends 45 m
+beyond them; and from each deck's end the street is followed outwards for forks. Verdicts: straight through; narrowing;
+missing a deck; widening; kinked; doubled (decks that overlap, or a deck beside its own street on the ground); one bank
+single (two roadways on one bank, one street on the other: as mapped); ends at the bank (no street beyond one end: it
+turns there or leaves the scene's reach); and, after the bridges, the streets that stop at both banks with no deck.
+
+On the committed scenes it finds 76 road bridges over water, 69 on the main line and 7 on the Evanston line's own part,
+of which 6 are wrong: LaSalle Street (narrowing), Michigan Avenue (doubled: four decks in one plane), Kinzie Street and
+18th Street (doubled: two decks overlapping by 2.8 and 3.5 m), Columbus Drive (kinked, and not of 1950) and Central
+Street, Evanston (doubled: 120 m of deck beside its street); and 3 streets with no deck that should have one (Lake
+Street, Chicago Avenue, Cortland Street). All nine are put right by the rules above. On the main line's scene as rebuilt
+it finds 71 bridges (Columbus Drive gone; Lake Street, Chicago Avenue and Cortland Street there), none wrong: 63
+straight through, 3 with one bank single (Wabash Avenue, a single street south of the river and two roadways north of
+it and on the bridge; Halsted Street at the North Branch, single north of it and two roadways on the viaduct south;
+Chase Avenue at the Kinnickinnic River, where another street forks off) and 5 ending at the bank at the edge of the
+scene's reach. The table, from the main line's scene as rebuilt on 22 December (not committed: until the publish the
+committed scene gives the figures before):
+
+| mi | side | street (today's map) | water | decks: widths (m), apart | south or west bank | north or east bank | verdict |
+|---|---|---|---|---|---|---|---|
+| 4.08 | 722 m left | West 18th Street | South Branch Chicago River | 12.6 | 7.8 + 7.8, 4.7 apart | none | ends at the bank |
+| 4.75 | 670 m left | West Roosevelt Road | South Branch Chicago River | 7.8 + 7.8, 10.8 apart | 7.8 + 7.8, 10.7 apart | 7.8 + 7.8, 10.6 apart | straight through |
+| 5.20 | 765 m left | West Harrison Street | South Branch Chicago River | 13.0 | 13.0 | 13.0 | straight through |
+| 5.23 | 928 m left | West Van Buren Street | South Branch Chicago River | 7.8 | 7.8 | 7.8 | straight through |
+| 6.03 | 389 m right | North Lower Michigan Avenue | Chicago River | 7.8 + 7.8, 11.0 apart | 7.8 + 7.8, 14.3 apart | 7.8 + 7.8, 12.0 apart | straight through |
+| 6.05 | 240 m right | North Wabash Avenue | Chicago River | 7.8 + 7.8, 9.0 apart | 13.0 | 7.8 + 7.8, 11.7 apart | one bank single |
+| 6.11 | 197 m right | North State Street | Chicago River | 7.8 + 7.8, 15.6 apart | 7.8 + 7.8, 14.5 apart | 7.8 + 7.8, 13.8 apart | straight through |
+| 6.19 | 193 m right | North Dearborn Street | Chicago River | 7.8 | 7.8 | 7.8 | straight through |
+| 6.26 | 191 m right | North Clark Street | Chicago River | 7.8 | 7.8 | 7.8 | straight through |
+| 6.40 | 920 m left | West Jackson Boulevard | South Branch Chicago River | 7.8 | 7.8 | 7.8 | straight through |
+| 6.40 | 686 m left | West Monroe Street | South Branch Chicago River | 7.8 | 7.8 | 7.8 | straight through |
+| 6.40 | 804 m left | West Adams Street | South Branch Chicago River | 7.8 | 7.8 | 7.8 | straight through |
+| 6.41 | 571 m left | West Madison Street | South Branch Chicago River | 7.8 | 7.8 | 7.8 | straight through |
+| 6.41 | 459 m left | West Washington Street | South Branch Chicago River | 7.8 | 7.8 | 7.8 | straight through |
+| 6.42 | 376 m left | West Randolph Street | South Branch Chicago River | 7.8 | 7.8 | 7.8 | straight through |
+| 6.42 | 315 m left | West Lake Street | South Branch Chicago River | 13.0 | 13.0 | 7.8 | straight through |
+| 6.52 | 153 m left | North Orleans Street | Chicago River | 7.8 | 7.8 | 7.8 | straight through |
+| 6.52 | 121 m right | North LaSalle Street | Chicago River | 7.8 + 7.8, 11.1 apart | 7.8 + 7.8, 11.7 apart | 7.8 + 7.8, 11.9 apart | straight through |
+| 6.53 | 1 m left | North Wells Street | Chicago River | 7.8 | 7.8 | 7.8 | straight through |
+| 6.76 | 355 m left | West Kinzie Street | North Branch Chicago River | 13.0 | 13.0 | 13.0 | straight through |
+| 6.84 | 461 m left | West Grand Avenue | North Branch Chicago River | 13.0 | 13.0 | 13.0 | straight through |
+| 7.26 | 644 m left | West Chicago Avenue | North Branch Chicago River | 13.0 | 13.0 | 13.0 | straight through |
+| 7.32 | 933 m left | North Halsted Street | North Branch Chicago River | 13.0 | 7.8 + 7.8, 9.9 apart | 13.0 | one bank single |
+| 7.68 | 923 m left | North Halsted Street | North Branch Canal | 13.0 | 13.0 | 13.0 | straight through |
+| 8.65 | 781 m left | West Division Street | North Branch Canal | 13.0 | 13.0 | 13.0 | straight through |
+| 9.28 | 973 m left | West Cortland Street | North Branch Chicago River | 13.0 | 13.0 | 13.0 | straight through |
+| 18.67 | 397 m left | West Howard Street | North Shore Channel | 13.0 | 13.0 | 13.0 | straight through |
+| 18.67 | 410 m right | Oakton Street | North Shore Channel | 13.0 | 13.0 | 13.0 | straight through |
+| 24.97 | 68 m right | Happ Road | Skokie River | 11.0 | 11.0 | 11.0 | straight through |
+| 25.05 | 643 m right | Frontage Road | Skokie River | 11.0 | 11.0 | 11.0 | straight through |
+| 25.41 | 977 m right | Winnetka Road | Skokie River | 11.0 | 11.0 | 11.0 | straight through |
+| 25.53 | 126 m left | Winnetka Road | (unnamed) | 11.0 | 11.0 | 11.0 | straight through |
+| 25.87 | 994 m right | Willow Road | Skokie River | 13.0 | 13.0 | none | ends at the bank |
+| 26.08 | 185 m left | Willow Road | (unnamed) | 15.0 | 15.0 | 15.0 | straight through |
+| 26.99 | 469 m right | Tower Road | Skokie River | 13.0 | 13.0 | 13.0 | straight through |
+| 27.68 | 482 m left | Sunset Ridge Road | Middle Fork North Branch Chicago River | 11.0 | 11.0 | 11.0 | straight through |
+| 28.60 | 734 m right | Dundee Road | Skokie River | 13.0 | 13.0 | 13.0 | straight through |
+| 29.10 | 994 m left | Shermer Road | Middle Fork North Branch Chicago River | 13.0 | none | 13.0 | ends at the bank |
+| 30.26 | 785 m right | Clavey Road | (unnamed) | 13.0 | 13.0 | 13.0 | straight through |
+| 31.99 | 480 m right | Deerfield Road | (unnamed) | 13.0 | 13.0 | 13.0 | straight through |
+| 32.60 | 392 m right | Park Avenue West | (unnamed) | 11.0 | 11.0 | 11.0 | straight through |
+| 33.40 | 561 m right | Half Day Road | Skokie River | 13.0 | 13.0 | 13.0 | straight through |
+| 71.05 | 1012 m right | West 6th Street | Root River | 11.0 | 9.0 | none | ends at the bank |
+| 71.10 | 996 m right | North Horlick Drive | Root River | 9.0 | 9.0 | none | ends at the bank |
+| 72.97 | 511 m right | Northwestern Avenue | Quarry Lake | 15.0 | 15.0 | 15.0 | straight through |
+| 75.29 | 826 m right | State Highway 31 | Root River | 15.0 | 15.0 | 15.0 | straight through |
+| 77.84 | 862 m left | Six Mile Road | (unnamed) | 11.0 | 11.0 | 11.0 | straight through |
+| 78.90 | 794 m left | 7 Mile Road | (unnamed) | 11.0 | 11.0 | 11.0 | straight through |
+| 82.58 | 121 m right | South Nicholson Road | Oak Creek | 11.0 | 11.0 | 11.0 | straight through |
+| 82.78 | 830 m right | East Puetz Road | Oak Creek | 11.0 | 11.0 | 11.0 | straight through |
+| 83.33 | 800 m right | East Forest Hill Avenue | Oak Creek | 11.0 | 11.0 | 11.0 | straight through |
+| 90.66 | 910 m left | South 13th Street | Kinnickinnic River | 13.0 | 13.0 | 13.0 | straight through |
+| 90.74 | 538 m left | South 9th Place | Kinnickinnic River | 9.0 | 9.0 | 9.0 | straight through |
+| 90.83 | 381 m right | South Chase Avenue | Kinnickinnic River | 15.0 | 15.0 | 15.0 + 13.0, 12.4 apart | one bank single |
+| 91.18 | 457 m right | South 1st Street | Kinnickinnic River | 13.0 | 13.0 | 13.0 | straight through |
+| 91.22 | 405 m right | West Lincoln Avenue | Kinnickinnic River | 13.0 | 13.0 | 13.0 | straight through |
+| 91.47 | 251 m right | West Becher Street | Kinnickinnic River | 13.0 | 13.0 | 13.0 | straight through |
+| 91.62 | 470 m right | South 1st Street | Kinnickinnic River | 13.0 | 13.0 | 13.0 | straight through |
+| 91.62 | 703 m right | South Kinnickinnic Avenue | Kinnickinnic River | 13.0 | 13.0 | 13.0 | straight through |
+| 92.87 | 588 m left | South 11th Street | Burnham Canal | 9.0 | 9.0 | 9.0 | straight through |
+| 93.14 | 880 m right | North Young Street | Milwaukee River | 13.0 | 13.0 | 13.0 | straight through |
+| 93.21 | 673 m right | North Water Street | Milwaukee River | 15.0 | 15.0 | 15.0 | straight through |
+| 93.30 | 925 m left | North Emmber Lane | (unnamed) | 11.0 | 11.0 | 11.0 | straight through |
+| 93.30 | 465 m right | North Plankinton Avenue | Milwaukee River | 11.0 | 11.0 | 11.0 | straight through |
+| 93.42 | 675 m right | West Saint Paul Avenue | Milwaukee River | 11.0 | 11.0 | 11.0 | straight through |
+| 93.44 | 714 m right | West Clybourn Street | Milwaukee River | 11.0 | 11.0 | 11.0 | straight through |
+| 93.62 | 454 m right | West State Street | Milwaukee River | 13.0 | 13.0 | 13.0 | straight through |
+| 93.62 | 510 m right | West Kilbourn Avenue | Milwaukee River | 13.0 | 13.0 | 13.0 | straight through |
+| 93.62 | 593 m right | West Wells Street | Milwaukee River | 13.0 | 13.0 | 13.0 | straight through |
+| 93.62 | 717 m right | West Wisconsin Avenue | Milwaukee River | 15.0 | 15.0 | 15.0 | straight through |
+| 93.62 | 733 m right | West Michigan Street | Milwaukee River | 13.0 | 13.0 | 13.0 | straight through |
+| 8.89 | 464 m left | (unnamed) | North Branch Canal | none: the street stops at both banks, 93 m apart | 9.0 | 9.0 | no deck |
+| 8.93 | 845 m left | (unnamed) | North Branch Chicago River | none: the street stops at both banks, 83 m apart | 9.0 | 9.0 | no deck |
+| 71.02 | 971 m right | (unnamed) | Root River | none: the street stops at both banks, 160 m apart | 9.0 | 9.0 | no deck |
+| 90.67 | 816 m left | (unnamed) | Kinnickinnic River | none: the street stops at both banks, 29 m apart | 9.0 | 9.0 | no deck |
+| 90.70 | 727 m left | (unnamed) | Kinnickinnic River | none: the street stops at both banks, 48 m apart | 9.0 | 9.0 | no deck |
+| 90.72 | 633 m left | (unnamed) | Kinnickinnic River | none: the street stops at both banks, 41 m apart | 9.0 | 9.0 | no deck |
+| 90.74 | 327 m left | (unnamed) | Kinnickinnic River | none: the street stops at both banks, 34 m apart | 9.0 | 9.0 | no deck |
+| 90.74 | 224 m left | (unnamed) | Kinnickinnic River | none: the street stops at both banks, 42 m apart | 9.0 | 9.0 | no deck |
+| 90.74 | 432 m left | (unnamed) | Kinnickinnic River | none: the street stops at both banks, 38 m apart | 9.0 | 9.0 | no deck |
+
+The Evanston line's own part, from its committed scene (Central Street's deck will be 52 m, 13.0 m wide between 13.0 m
+on both banks, once its scene is rebuilt):
+
+| mi | side | street (today's map) | water | decks: widths (m), apart | south or west bank | north or east bank | verdict |
+|---|---|---|---|---|---|---|---|
+| 19.79 | 880 m left | Green Bay Road | North Shore Channel | 13.0 | 13.0 | 13.0 | straight through |
+| 19.88 | 323 m left | Lincoln Street | North Shore Channel | 11.0 | 11.0 | 11.0 | straight through |
+| 19.98 | 106 m left | Central Street | North Shore Channel | 13.0 | 13.0 | none | doubled (the street runs on the ground beside 120 m of the deck) |
+| 20.25 | 142 m right | Isabella Street | North Shore Channel | 11.0 | 11.0 | 11.0 | straight through |
+| 20.41 | 248 m right | Maple Avenue | North Shore Channel | 9.0 | 9.0 | 9.0 | straight through |
+| 20.56 | 373 m right | Linden Avenue: Celestial Bridge | North Shore Channel | 9.0 | 9.0 | 9.0 | straight through |
+| 20.65 | 537 m right | Sheridan Road | North Shore Diversion Channel | 11.0 | 11.0 | 11.0 | straight through |
+
+**Left alone, and what each would take.**
+- *The streets that stop at both banks with no deck* (the last rows of the first table): Weed Street at the North Branch
+  Canal (8.89 mi) and Blackhawk Street at the North Branch (8.93 mi); a street by the Root River in Racine at the edge
+  of the scene's reach (71.02 mi); and South 7th, 8th, 9th, 10th, 11th and 12th Streets at the Kinnickinnic River in
+  Milwaukee (90.67 to 90.74 mi). Today's map has each street on both banks and no bridge. Whether one stood in June
+  1950 is not looked up; the Milwaukee photograph of 1951 (`tools/air_photos.py`, `mke1951`) shows the river as a belt
+  of trees with what look like light spans across it at two or three of the six streets. Each wants reading on the
+  photographs, and a short deck added by hand where one shows.
+- *The ends of a river bridge.* The elevation data's banks are blurred over 25 to 50 m, so the last stretch of a
+  street before a deck stands on fill with earth banks (the lumps at a deck's ends), the same at every river bridge,
+  the good one included; and the bridge-tenders' houses that today's map has at the corners of the Loop's bridges
+  (footprints of 25 to 33 m2 at three corners of the LaSalle Street bridge, one of them twice) are drawn as the small brick sheds any such
+  outline gets. Neither is changed: closing the fills with abutment and wing walls, and modelling the bridge houses,
+  would restyle every bridge over water.
+- *The lower levels.* Lower Michigan Avenue and Lower Wacker Drive off the bridges are tunnel ways, drawn on the surface
+  under their upper streets as before; only the decks under a deck are gone.
+- *East of Michigan Avenue* the streets are today's (Upper Wacker Drive's viaducts over the old yards, Columbus Drive
+  north of the river, the Cityfront streets): the Columbus Drive bridge is out, the rest wants the district's streets of
+  1950 worked out.
+- *Bridge pieces joined at a sharp turn.* The joining of bridge ways end to end also joins two decks that meet at a
+  point (37 pairs in the extracts turn by more than 90 degrees, most of them in the same district east of Michigan
+  Avenue, one over our own line at Deerfield Road): over land, and not looked at here.
+
+`tools/check_road_bridges.py` prints, from the builder's own first part and without building the scene, every piece
+before and after for each bridge the rules change, and with `--plan DIR` draws each in plan.
