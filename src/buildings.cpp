@@ -391,6 +391,8 @@ void building_emit(MeshBuilder& mb, const RouteData& rd, const SceneBuilding& b,
     int seed = b.seed, type = b.type, levels = b.levels;
     bool raised = type == B_HOUSE || type == B_FLAT || type == B_APARTMENT;
     double base = gmin - 0.3, floorY = gmax + (raised ? 0.9 : type == B_GARAGE ? 0.05 : 0.25);
+    // (by the water's edge the ground as drawn falls to the water within the last cell of its mesh: the walls are carried down to it)
+    for (int i = 0; i < n; i++) { const double wl = world_water_near(rd, p[i].x, p[i].z, 30.0); if (wl < 1e29) base = m_min(base, wl - 0.3); }
     double storey = type == B_INDUSTRIAL ? 5.5 : type == B_GARAGE ? 2.5 : STOREY;
     double eave = floorY + levels * storey;
     Col wallc = b.material == M_FRAME ? pick(FRAME, 9, seed, 1) : b.material == M_STUCCO ? pick(STUCCO, 2, seed, 1) : pick(BRICK, 6, seed, 1);
