@@ -6187,3 +6187,122 @@ Street in even steps of about 1.25 m as before.
   gables at mid length; St. Stephen's transept windows have pointed heads of the usual kind where the real ones are
   flatter and wider; St. Ignatius's roof is not seen in any photograph found (tile ASSUMED); St. Ita's inside (columns
   ASSUMED); whether any of the clocks was lit in 1950; and for the three in Milwaukee every height but the sourced ones.
+
+## Tower 18 itself: the tower of 1950 from photographs, its room seen through clear glass and lit after dark (not yet published)
+
+The owner: "give the new tower 18 clear glass and lighted interior as appropriate. make it a detailed model."
+
+- **What was wrong.** The tower put up with the junction (the section above) was a stand-in: a green box of 3.4 m by
+  4.6 m with cream trim, 5.3 m to its eaves, eight dark panes for windows, a ramp for a stair up its east wall, and
+  dark at night. Gone through against the photographs, its size, its colours and its stair were all those of other
+  years or of none: the tower was 1.3 m longer, had a bay toward the Wells Street track, was painted dark all over
+  in 1950 (the green and cream is 1964's), and its stair ran east from the south-east corner (the one along the east
+  wall was built about 1960).
+- **Sources.** chicago-l.org, Tower 18: the text, the captions, and Peter Christy's photographs from inside the
+  tower in 1962 with his notes. Photographs of the tower, none of them committed: about 1900 (as built: square); the
+  CTA's view from the Randolph and Wells transfer bridge of the 1920s or 1930s; 16 August 1950 from Clark and Lake
+  (the Krambles-Peterson Archive; the tower's north-east corner at the edge of the frame); Robert Selle's of 22 June
+  1953 from the Randolph and Wells platform (the Wien-Criss Archive, on thetrolleydodger.com), THE NEAREST DATED CLEAR
+  VIEW, which the model follows; the CTA's of the early 1950s; an undated view of the tower in its dark paint with a
+  ladder against the south wall and a man sitting in the window; a colour slide of the 1950s with an Electroliner
+  passing; a close view of about 1960; colour views of January and April 1964; a square-on view of the west side of
+  1969 beside the new tower. The county's air photograph of 1938 shows a blur four pixels across there.
+- **The outline** (`src/tower18.cpp`, new). A frame building of two storeys, long north to south, under a hipped
+  roof whose ridge runs north and south.
+  - ESTIMATED from the photographs: 3.2 m wide (the ladder's rungs, a foot apart, give 120 px to the metre where the
+    south wall is 387 px wide); 5.9 m long (the 1969 view: 890 px against 375 px for the 2.5 m from the upper floor
+    to the eaves); 3.05 m to the upper floor; a band 0.78 m deep between the storeys, a moulding at its foot and the
+    sill course at its top; 5.55 m to the eaves; the eaves 0.65 m out all round with a moulded gutter; above it a
+    skirt 0.47 m wide of flatter pitch, a step, and the upper roof to a ridge 1.3 m above the eaves; standing-seam
+    metal; an iron stovepipe with a cap by the south end of the ridge and a small vent near the north end.
+  - South side (1953): one wide window of two sashes, each of two lights, with a pipe rail across it on two braced
+    brackets; below, the two windows of the 1930s boarded over with horizontal boards in a frame (buff in the colour
+    slide); a notice; a round gong on the band; a low lean-to shed and two ash cans at its foot; a gooseneck lamp
+    under the eaves at each corner, the south-west one a wide dish; a downspout at the south-east corner.
+  - West side (1953, about 1960, 1969): a canted bay on the upper floor, 2.85 m wide and 0.5 m out, on brackets,
+    its windows set high (the sill 1.3 m above the floor); a window north of it; over them a canvas awning with a
+    scalloped edge, hung under the eaves from over the north window to 0.75 m beyond the bay; below, two sash
+    windows and an iron pipe up the wall.
+  - East side: the door at the head of the stair, at the south end, glazed in its upper half; two windows north of
+    it. ESTIMATED (the 1950 view shows two light patches; in 1962 the door was near the middle).
+  - North side: a wide window of three sashes. ASSUMED: no view of that side was found before 1962, when Christy
+    photographed a wide window there from inside.
+  - The stair (the 1930s, 1953, the dark view, the colour slide): a landing at the door, a steep flight of eleven
+    risers down to the east, a lower landing 0.95 m up, five risers down to the south, pipe rails, boarded in
+    underneath. ESTIMATED measures.
+  - Colours: in the colour slide the walls, trim, band and stair are one very dark colour, near black, and the roof
+    grey; in 1953 every part is dark but the boarded panel. Drawn a dark olive green (ASSUMED hue; the trim a shade
+    lighter than the walls so that boards and mouldings read where no sun falls), grey roof, buff panel. The awning's
+    colour is ASSUMED (a faded green; it is striped in 1953 and green in 1964).
+- **The room** (the upper floor, 3.0 m by 5.7 m, its ceiling at 2.4 m), all of it lamplit surfaces after dark:
+  - two Union Switch & Signal Model 14 electro-pneumatic machines: of 11 levers for the junction and of 7 levers
+    for the crossovers in Lake Street at LaSalle Street and in Wells Street south of Randolph Street (the text, from
+    Kendrick Bisset, the CTA's former director of power and way engineering; electro-pneumatic since 1907). Each a
+    black desk-high case, its levers in a row along the top (red a signal, red and yellow a signal and trip, black a
+    switch) over a sloped panel of indication lights (Christy's photograph of the smaller machine). ESTIMATED: their
+    sizes (levers 2.5 in apart), the smaller under the south window (Christy: "the seat behind the console" looked
+    south; in 1962 the bridge panel hung before that window), the larger under the north one (the towermen watched
+    north and east and kept mirrors for the west). ASSUMED: the smaller machine already there in June 1950 (the text:
+    "may have been installed early in the CTA period"; the routing it served began on 15 January 1950), and a track
+    diagram standing on the larger machine's back.
+  - a desk by the east wall with the train sheet, a telephone and a gooseneck lamp, a calendar and a rack of papers
+    on the wall (1962); a chair; a stool at each machine (ASSUMED).
+  - an iron stove against the west wall south of the bay, under the pipe in the roof (the text: "a small iron
+    potbelly stove in the corner of the room").
+  - two lamps hung from the ceiling under shallow shades (ASSUMED: nothing shows what lit the room in 1950; in
+    Christy's night view it is all but dark, as a tower's was kept so that the towerman could see out).
+  - walls dull green, ceiling a dull cream, floor dark (ASSUMED; dark in the views of 1962).
+  - Left out: the panel for the two river bridges hung from the ceiling (1956); the squawk box (1962); the towerman
+    (the model draws no figures anywhere); the lower room (relays and air valves: never photographed, its windows
+    are dark panes).
+- **How it is drawn**, by the means the depots, the shops and the buildings already use:
+  - The upper storey's windows are holes cut through the walls, each with its reveals, casing, sashes and meeting
+    rails; the glass is clear and drawn see-through (the depots' glass and their colour). It goes into the section's
+    own mesh, whose see-through faces are drawn with the scene's other glass after everything opaque.
+  - The room's every face is a surface its lamps light (a normal of length 2 and the lamps' threshold in the alpha,
+    `src/gfx.h`), as a lit shop's walls are; the ceiling is in squares whose corners are lamplit or not by their
+    distance from the two lamps, so that it is brightest over them and dies away toward the corners. The bulbs are
+    lamps; the machines' indication lights burn day and night. By day the room is seen by daylight, dim because its
+    colours are dark.
+  - The two lamps outside light what stands near them and a pool on the planking, the shed's lid and the stair's
+    landing under them, vertex by vertex, so that a face only partly within reach fades across. Nothing is floodlit.
+  - Near and far: the whole tower (3,673 triangles, and 26 of glass) is in the section's near mesh, drawn while the
+    section is within 1,665 m of the eye; beyond that a plain form of 66 triangles (the masses, the roof, the upper
+    windows as panes that light at dusk). The stand-in was about 110 triangles.
+  - `src/world.cpp` only calls it (`tower18_build`, in place of the stand-in, which is taken out).
+- **Where it stands.** `tools/tower18.py`'s point and facing are kept (TOWER18 in `src/gen/junctions.cpp`). The
+  building's middle is set 0.25 m east and 0.5 m south of the point: being 1.3 m longer than the stand-in and having
+  the bay, it would otherwise have stood 1.7 m from two tracks' centre lines. It stands on planking 8.5 m by 8.2 m
+  between the tracks, its top level with the ties' tops, on five floor beams and a stringer, with a pipe railing
+  along its three open edges. ASSUMED: all of that (in life the whole junction was planked between the rails, and
+  no view shows the steel under the tower).
+- **Clear of the tracks**, measured against every track's centre line as drawn (`src/gen/branches.cpp` and the
+  route): the Wells Street southbound track, straight, 2.00 m from the bay (which begins 2.3 m above the rails),
+  2.10 m from the shed, 2.55 m from the lower storey; the westbound Lake Street track, straight there, 2.08 m from
+  the band and 2.17 m from the lower storey; the Outer-Loop-around curve (35 m radius) 2.78 m from the railing and
+  3.20 m from the stair; the Inner Loop's curve 6.7 m; the Lake Street trains' curve in 9.0 m; our own curve 11.9 m.
+  A train's side taken 1.50 m from its centre line (the widest car drawn is 2.79 m), and on the curves the swing of
+  a 13 m body's middle or a 14.6 m car's ends (0.5 to 0.65 m) besides: the least room left is 0.50 m, at the bay.
+  The awning's edge hangs 1.11 m from the southbound track's centre line and its lowest point is 4.28 m above the
+  rails, 0.44 m over the tallest car's roof (3.84 m); the eaves are 1.5 m over it. In life a train's roof passed the
+  bay at arm's length (1953).
+- **What the photographs say of its place** (nothing was changed in `tools/tower18.py`). In the 1969 view from
+  the dead-end eastbound track, that track's bumping post stands before a point 1.2 m south of the tower's north
+  wall: the tower's middle then stood about 1.7 m south of the eastbound track's line, where the model's is 1.25 m
+  south of it (and the tool's point 0.75 m). ESTIMATED from one photograph, to perhaps 0.3 m.
+- **Not known, or not right.**
+  - The 1950 photograph shows horizontal banding low on the north end of the east side that could not be explained
+    (boards, or steps to a door); the model has a plain wall there.
+  - The north side and the east side's windows before 1962; whether the door was already where the stair's head
+    puts it; the lower storey's door at track level (the text; the 1930s view shows a doorway under the stair's
+    landing, which the boarding of 1953 covers: not drawn).
+  - The upper roof may have been a little flatter or steeper than drawn; the awning's stripes and colour; the
+    tower's own colour in 1950, of which the only colour view is a small copy of a contrasty slide.
+  - The junction's signals, the air pipes and the switch machines the tower worked are not drawn (the section
+    above).
+- **Checks.** No tests and no web build were run for this (a building only: by the project owner's rule all
+  testing waits for the publish). The distances above are printed by a measuring script from the tracks as
+  generated, and views were rendered along each track past the tower. Rendered with the reference renderer by day
+  and at 9 p.m. from the cab both ways, close to through the glass, from the street and from above, on both lines,
+  in snow, and beside the photographs from the photographers' places. The new source calls nothing but the mesh
+  builder and the page's sine and cosine, and has no globals initialised at run time.
