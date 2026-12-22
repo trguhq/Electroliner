@@ -6213,7 +6213,7 @@ The owner: "give the new tower 18 clear glass and lighted interior as appropriat
     south wall is 387 px wide); 5.9 m long (the 1969 view: 890 px against 375 px for the 2.5 m from the upper floor
     to the eaves); 3.05 m to the upper floor; a band 0.78 m deep between the storeys, a moulding at its foot and the
     sill course at its top; 5.55 m to the eaves; the eaves 0.65 m out all round with a moulded gutter; above it a
-    skirt 0.47 m wide of flatter pitch, a step, and the upper roof to a ridge 1.3 m above the eaves; standing-seam
+    skirt 0.47 m wide of flatter pitch, a step, and the upper roof to a ridge 1.4 m above the eaves; standing-seam
     metal; an iron stovepipe with a cap by the south end of the ridge, a small vent and (in the 1950 view) a thin
     tall pipe toward the north end.
   - South side (1953): one wide window of two sashes, each of two lights, with a pipe rail across it on two braced
@@ -6284,7 +6284,7 @@ The owner: "give the new tower 18 clear glass and lighted interior as appropriat
   3.20 m from the stair; the Inner Loop's curve 6.7 m; the Lake Street trains' curve in 9.0 m; our own curve 11.9 m.
   A train's side taken 1.50 m from its centre line (the widest car drawn is 2.79 m), and on the curves the swing of
   a 13 m body's middle or a 14.6 m car's ends (0.5 to 0.65 m) besides: the least room left is 0.50 m, at the bay.
-  The awning's edge hangs 1.11 m from the southbound track's centre line and its lowest point is 4.28 m above the
+  The awning's edge hangs 1.35 m from the southbound track's centre line and its lowest point is 4.28 m above the
   rails, 0.44 m over the tallest car's roof (3.84 m); the eaves are 1.5 m over it. In life a train's roof passed the
   bay at arm's length (1953).
 - **What the photographs say of its place** (nothing was changed in `tools/tower18.py`). In the 1969 view from
@@ -6301,6 +6301,8 @@ The owner: "give the new tower 18 clear glass and lighted interior as appropriat
     tower's own colour in 1950, of which the only colour view is a small copy of a contrasty slide.
   - The junction's signals, the air pipes and the switch machines the tower worked are not drawn (the section
     above).
+  - One of the scene's street lamps stands about 0.7 m south of the planking's edge, its head near the deck's level
+    (it was there before; left alone).
 - **Checks.** No tests and no web build were run for this (a building only: by the project owner's rule all
   testing waits for the publish). The distances above are printed by a measuring script from the tracks as
   generated, and views were rendered along each track past the tower. Rendered with the reference renderer by day
