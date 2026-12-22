@@ -1322,6 +1322,22 @@ int main(int argc, char** argv) {
         sim_free_camera_off();
         return 0;
     }
+    if (getenv("SECTIONTRIS")) { /* every section of the line built once, as for a train: its number and the triangles of its own mesh, its lamplight
+                                    and its lattice near and far, one line each (SECTIONTRIS=file: written there). For working out what a frame
+                                    holds anywhere along the line without rendering it: a frame draws the sections from 2000 m behind the train
+                                    to 4500 m ahead. */
+        sim_free_camera_off(); sim_configure(0, 3, 1950, spots_doy(), 10 * 3600, spots_dst(spots_doy()));
+        FILE* f = fopen(getenv("SECTIONTRIS"), "w"); if (!f) return 1;
+        const int n = s.world.nsections; bool* seen = (bool*)calloc((size_t)n, 1);
+        for (double at = 2000; at < route_length(*s.world.route) + 4500; at += 6400) {
+            const double a = m_min(at, route_length(*s.world.route)); s.train.s = a; s.train.dir = 1; world_update(s.world, a, 0);
+            for (int i = 0; i < n; i++) { const Section& c = s.world.sections[i]; if (!c.loaded || seen[i]) continue; seen[i] = true;
+                fprintf(f, "%d %d %d %d %d\n", i, (c.mesh.nOpaque + c.mesh.nBlend) / 3, c.lights.nBlend / 3, c.lodNear.nOpaque / 3, c.lodFar.nOpaque / 3); }
+        }
+        int got = 0; for (int i = 0; i < n; i++) got += seen[i];
+        fclose(f); free(seen); printf("%d of %d sections\n", got, n);
+        return 0;
+    }
     if (getenv("FLYCOST")) {     /* the free camera flown in a straight line, for what the world costs as the eye moves: FLYCOST="s0,lat0,s1,lat1,h,speed"
                                     (from lat0 metres right of the track at s0 to lat1 right of it at s1, h over the ground, at speed m/s; 30 frames
                                     a second). Reports the sections built and the bands of buildings modelled in full on the way (world_eye),
