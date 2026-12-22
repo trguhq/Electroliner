@@ -47,13 +47,12 @@ static void tyre_wheel(MeshBuilder& mb, double xo, double cz, double r, int sx, 
         for (int k = 0; k <= S; k++) { double a = 2 * PI * (k + 0.5) / S; mb.vert(V3{xo, r + r * m_sin(a), cz + r * m_cos(a)}, n, tyre); }
         for (int k = 0; k < S; k++) mb.tri(v, v + 1 + (u32)k, v + 2 + (u32)k);
     }
-    for (int k = 0; k < S; k++) {
-        double a0 = 2 * PI * (k + 0.5) / S, a1 = 2 * PI * (k + 1.5) / S;
-        V3 p0 = {xo, r + r * m_sin(a0), cz + r * m_cos(a0)}, p1 = {xo, r + r * m_sin(a1), cz + r * m_cos(a1)}, q0 = p0, q1 = p1; q0.x = q1.x = xi;
-        V3 n0 = {0, m_sin(a0), m_cos(a0)}, n1 = {0, m_sin(a1), m_cos(a1)};
-        u32 v = mb.vert(p0, n0, tread); mb.vert(p1, n1, tread); mb.vert(q1, n1, tread); mb.vert(q0, n0, tread);
-        mb.tri(v, v + 1, v + 2); mb.tri(v, v + 2, v + 3);
+    const u32 t0 = (u32)mb.v.n;                                                 // the tread: round, its corners shared
+    for (int k = 0; k <= S; k++) {
+        double a = 2 * PI * (k + 0.5) / S; V3 n = {0, m_sin(a), m_cos(a)};
+        mb.vert(V3{xo, r + r * m_sin(a), cz + r * m_cos(a)}, n, tread); mb.vert(V3{xi, r + r * m_sin(a), cz + r * m_cos(a)}, n, tread);
     }
+    for (int k = 0; k < S; k++) { const u32 v = t0 + 2 * (u32)k; mb.tri(v, v + 2, v + 3); mb.tri(v, v + 3, v + 1); }
     double h = r * 0.48, x = xo + sx * 0.012; V3 n = {(double)sx, 0, 0};
     u32 v = mb.vert(V3{x, r, cz}, n, hub);
     for (int k = 0; k <= S; k++) { double a = 2 * PI * (k + 0.5) / S; mb.vert(V3{x, r + h * m_sin(a), cz + h * m_cos(a)}, n, scale(hub, 0.85)); }
@@ -118,6 +117,12 @@ static void mudguard(MeshBuilder& mb, int sx, double xi, double xo, const double
 static void head_lamp(MeshBuilder& mb, double x, double y, double z, double r) {   // a lamp's face: lit after dark (alpha 0)
     faceq(mb, V3{x - r, y - r, z}, V3{x + r, y - r, z}, V3{x + r, y + r, z}, V3{x - r, y + r, z}, rgb(0.95, 0.93, 0.80, 0), V3{0, 0, -1});
 }
+static void bumper(MeshBuilder& mb, double w, double y0, double y1, double z, double way, Col c) {      // a bar across an end, its face at z (way: -1 at the front, 1 behind): the face, the top and the two ends, which are all that is seen of it
+    const double zi = z - way * 0.07;
+    faceq(mb, V3{-w, y0, z}, V3{w, y0, z}, V3{w, y1, z}, V3{-w, y1, z}, scale(c, 0.75), V3{0, 0, way});
+    faceq(mb, V3{-w, y1, z}, V3{w, y1, z}, V3{w, y1, zi}, V3{-w, y1, zi}, c, V3{0, 1, 0});
+    for (int sx = -1; sx <= 1; sx += 2) faceq(mb, V3{sx * w, y0, z}, V3{sx * w, y0, zi}, V3{sx * w, y1, zi}, V3{sx * w, y1, z}, scale(c, 0.85), V3{(double)sx, 0, 0});
+}
 static void tail_lamp(MeshBuilder& mb, double x, double y, double z, double r) {   // a red one behind, lit after dark
     faceq(mb, V3{x - r, y - r, z}, V3{x + r, y - r, z}, V3{x + r, y + r, z}, V3{x - r, y + r, z}, rgb(0.72, 0.06, 0.04, 0), V3{0, 0, 1});
 }
@@ -146,13 +151,13 @@ static void car_shape(MeshBuilder& mb, Col c) {
     pane(mb, sec_at(s, 3, 0, 0, -1), sec_at(s, 3, 0, 0, 1), L(0, 1), L(0, -1), 0.06, 0.94, 0.10, 0.90, V3{0, 0, -1}, V_CHROME);      // the grille
     for (int sx = -1; sx <= 1; sx += 2) {
         pane(mb, L(4, sx), L(5, sx), T(5, sx), T(4, sx), 0.08, 0.92, 0.14, 0.86, V3{(double)sx, 0.3, 0}); pane(mb, L(5, sx), L(6, sx), T(6, sx), T(5, sx), 0.08, 0.92, 0.14, 0.86, V3{(double)sx, 0.3, 0});
-        static const double F[] = {-2.33, 0.86, -2.05, 0.92, -1.45, 0.93, -0.85, 0.80, -0.40, 0.62}, R[] = {0.72, 0.62, 1.08, 0.84, 1.50, 0.89, 2.05, 0.80, 2.34, 0.72};
-        mudguard(mb, sx, 0.46, 0.93, F, 5, 0.30, 0.10, c); mudguard(mb, sx, 0.50, 0.94, R, 5, 0.30, 0.07, c);
+        static const double F[] = {-2.33, 0.87, -1.45, 0.93, -0.85, 0.80, -0.40, 0.62}, R[] = {0.72, 0.62, 1.10, 0.86, 1.90, 0.84, 2.34, 0.72};
+        mudguard(mb, sx, 0.46, 0.93, F, 4, 0.30, 0.10, c); mudguard(mb, sx, 0.50, 0.94, R, 4, 0.30, 0.07, c);
         for (int sz = -1; sz <= 1; sz += 2) tyre_wheel(mb, sx * 0.95, sz * 1.45, 0.36, sx, 0.19, V_CHROME);
         head_lamp(mb, sx * 0.66, 0.70, -2.336, 0.085);
         tail_lamp(mb, sx * 0.76, 0.56, 2.346, 0.05);
     }
-    box(mb, V3{-0.92, 0.38, -2.42}, V3{0.92, 0.50, -2.355}, V_CHROME); box(mb, V3{-0.92, 0.38, 2.355}, V3{0.92, 0.50, 2.42}, V_CHROME);       // bumpers
+    bumper(mb, 0.92, 0.38, 0.50, -2.42, -1, V_CHROME); bumper(mb, 0.92, 0.38, 0.50, 2.42, 1, V_CHROME);
 }
 static const Col CAR_COLOURS[6] = {{24, 24, 26, 255}, {92, 28, 30, 255}, {30, 58, 44, 255}, {34, 44, 78, 255}, {150, 150, 146, 255}, {196, 186, 150, 255}};
 // a standing car as part of a larger mesh: at o, facing fwd
@@ -224,7 +229,7 @@ static double truck_front(MeshBuilder& mb, double z0, double k, Col c, double r,
         wheel(mb, Z(0.77), r, sx, 0.96 * k);
     }
     box(mb, V3{-0.42 * k, 0.27 * k, Z(0.05)}, V3{0.42 * k, 0.46 * k, Z(2.72)}, V_DARK);                                              // what is under it
-    box(mb, V3{-0.95 * k, 0.40 * k, Z(-0.13)}, V3{0.95 * k, 0.52 * k, Z(-0.06)}, k > 1.1 ? scale(V_CHROME, 0.7) : V_CHROME);         // front bumper
+    bumper(mb, 0.95 * k, 0.40 * k, 0.52 * k, Z(-0.13), -1, k > 1.1 ? scale(V_CHROME, 0.7) : V_CHROME);
     return Z(2.72);
 }
 // A city bus, in the paint of the company that ran the buses where it runs (0.2.37; docs/DATA.md). Bands from the
@@ -282,7 +287,7 @@ static void bus_body(MeshBuilder& mb, int l) {
         wheel(mb, -3.35, 0.50, sx, 1.27); wheel(mb, 3.40, 0.50, sx, 1.27, 0.46);
         head_lamp(mb, sx * 0.60, 0.95, -5.372, 0.09); tail_lamp(mb, sx * 0.60, 0.95, 5.372, 0.06);
     }
-    box(mb, V3{-0.82, 0.42, -5.40}, V3{0.82, 0.58, -5.33}, V_CHROME); box(mb, V3{-0.82, 0.42, 5.33}, V3{0.82, 0.58, 5.40}, V_CHROME);
+    bumper(mb, 0.82, 0.42, 0.58, -5.40, -1, V_CHROME); bumper(mb, 0.82, 0.42, 0.58, 5.40, 1, V_CHROME);
 }
 static Mesh bus_mesh(int l) { MeshBuilder mb; bus_body(mb, l); return mb.finish(); }
 // Which company's buses run on a street, by where its middle lies: its latitude from the route's origin (6,364 km, the

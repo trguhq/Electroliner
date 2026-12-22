@@ -8217,3 +8217,54 @@ While the High-vis HUD is on (it has the time, the next stop, the next signal an
 the foot of the screen shows only the speed, in the High-vis HUD's figure size (40 px), and the power and brake bar. With
 the High-vis HUD off it is the whole readout as before (the owner's instruction, 22 December 2026). The rows are still
 filled in while hidden, so the page's own checks read them as before. `web/index.html` (`#hud.slim`), `web/electroliner.js`.
+
+## Road vehicles of about 1946-50: every kind modelled anew (not yet published)
+
+The road vehicles were boxes: a sedan that was a low wide slab with a cabin on it (it read as a car of the
+1970s), and a pickup, tractor, dump truck, fire engine and bus that were each three or four boxes (the owner:
+"the existing model just looks so terrible", then "generate new models for all vehicle types that are more
+realistic for a 1940s-1950 style"). All of them are now built in `src/traffic.cpp` from sections across the vehicle
+(`loft`: a half-width and a height at each of three to seven levels, at each of a few places along it), with
+mudguards standing out from the sides (`mudguard`), glass set on the faces (`pane`) and the lamps as faces that
+light after dark. No vehicle is any one maker's: the forms are the ones the makers' cars and trucks of 1946-50
+had in common, drawn from general knowledge of them and not from a drawing or a photograph, so every dimension
+below is ASSUMED. Colours are as before. Lengths are as before (each within its `V_HALF`, which the spacing in
+the traffic uses), so nothing in how the traffic runs has changed.
+
+- **Sedan** (six colours; also every parked car, through `car_emit`): a tall bonnet narrowing to its nose, a
+  bright grille across the foot of the nose, front mudguards with blunt fronts carrying the headlamps, a rounded
+  cabin set back with a windscreen in two panes and two windows each side, the back falling away to the bumper (the
+  "torpedo" back of the first postwar years), rear mudguards standing out, red tail lamps. 4.84 m long, 1.9 m over
+  the mudguards, 1.63 m high. 386 triangles (it was 342), 636 vertices (564): kept near the old count because
+  the parked cars are baked into the scene by the thousand.
+- **A cab and bonnet shared by the pickup and the trucks** (`truck_front`, in a pickup's own size and scaled up
+  1.2 to 1.25 times for the heavy trucks): a rounded bonnet with three bright bars across its nose, mudguards
+  with the headlamps in their fronts, a rounded cab with a windscreen in two panes, door windows running forward
+  to the windscreen's posts, a small window in the back wall, running boards.
+- **Pickup**: that front, and a stepside bed (an open box with a wooden floor and a tailgate) with the rear
+  mudguards outside it. 5.3 m long as before, which is a long bed for a half-ton of the time. 470 triangles (364).
+- **Tractor and semi-trailer**: that front at 1.25 times, a frame and coupling plate behind the cab, and a van
+  trailer of aluminium sheet 10.7 m long, 2.44 m wide and 3.72 m high, its front corners rounded off in plan, a band
+  of the tractor's red along it, legs to stand on, two axles. Wheels where they were. 682 triangles (580).
+- **Dump truck**: that front at 1.2 times; a steel body with ribbed sides, its front wall standing up above
+  the cab and a shield reaching forward over the roof; shown loaded; one rear axle with double tyres (it had two
+  rear axles: a town's two-axle truck of four or five yards is ASSUMED). 530 triangles (460).
+- **Fire engine**: a pumper with an open cab, as many city pumpers still had: no roof or doors, a framed
+  windscreen standing on the cowl with the red lamp on top of it, a bench seat; the pump amidships with a bright
+  panel each side; the hose bed behind, the hose folded in it; a wooden ladder hung along the right side and two
+  lengths of black suction hose along the left; a step across the back. (The old one had a closed cab and a ladder
+  laid flat on its roof.) 586 triangles (532).
+- **City bus**: the rounded transit bus of the 1940s: both ends rounded in plan, the roof rounded across and
+  falling a little to each end, a windscreen in two panes with a pane round each corner, the lit destination
+  sign over it, a row of windows each side, a front door ahead of the front wheels and an exit door behind the middle
+  on the right, two small windows behind. The six paints (`bus_paint`, and the plain green and cream) keep their
+  colours and their levels: 0.45, 0.70, 1.45, 1.58, 2.55 and 3.00 m, and the roof. 404 triangles (340 and 364).
+- **Police car**: the sedan in black with white doors and the red lamp on the roof, as before. 402 triangles (390).
+
+The headlamps' glow after dark and the flashing red lamp are drawn where the new models have their lamps
+(`V_LAMP_X`, `V_LAMP_Y`, `BEACON_AT_POLICE`, `BEACON_AT_FIRE`). The wheels have ten sides (they had twelve) and
+no inner face.
+
+**Left out:** the makers' own shapes (nothing here is a Chevrolet, a Ford, a White or a General Motors coach);
+lettering and numbers; the fire engine's bell, siren and crew; two-tone paint; any vehicle older than 1946, though
+in 1950 a good share of the cars on the street were of the 1930s.
