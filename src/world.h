@@ -23,11 +23,24 @@ const double LAKE_SURFACE = 175.4;      // where its surface is drawn, and that 
 Col world_water_colour(double h);       // one colour for all water (ice in snow); h in 0..1 varies it a little
 Season season_of(int dayOfYear);                            // ASSUMED typical dates for the Chicago area
 
-struct Section { Mesh mesh, lights, lodNear, lodFar; V3 anchor; bool loaded; V3 lightT, lightLo, lightHi; };     // lights: pools of lamplight, drawn after dark; lodNear and lodFar:
+// In a world the eye roams (World::roam, the free camera): the buildings of a section that a train does not pass closely.
+// They are built apart from the section's own mesh, in the plain form they have from a train (Section::wide), band by
+// band: first those left of the line, outwards from it, then those right of it. Band b of a side takes the buildings whose
+// middles lie from BUILDING_NEAR + b * WIDE_BAND to WIDE_BAND further out, the last all beyond. Each band has its run of the
+// plain mesh's triangles (first, count; none of them see-through), the box that holds it (lo, hi: in the frame of the
+// lamplight's box) and, while the eye is within WIDE_NEAR of that box, the same buildings modelled in full (close), drawn in
+// place of its run and let go when the eye is WIDE_KEEP away. (WIDE_NEAR is BUILDING_NEAR less a house's depth: an eye over
+// the track itself, where a train's would be, asks for nothing.)
+const int WIDE_BANDS = 8;
+const double WIDE_BAND = 200.0, WIDE_NEAR = 200.0, WIDE_KEEP = 300.0;
+struct WideBand { float lo[3], hi[3]; int first, count; Mesh close; };
+struct Section { Mesh mesh, lights, lodNear, lodFar; V3 anchor; bool loaded; V3 lightT, lightLo, lightHi; Mesh wide; WideBand* bands; };     // lights: pools of lamplight, drawn after dark; lodNear and lodFar:
 // the open lattice of steel towers and catenary bridges, drawn while the section is within LOD_NEAR of the eye, and the
 // same members as plain solid ones, drawn beyond it; lightT, lightLo, lightHi: the box that holds all of its lamplight,
 // lying along the track (lightT: the level direction of the line there; the box's corners from the anchor as x along
 // that, y up, z across to the right of it), which is drawn while any of the box is within LAMPLIGHT_REACH of the eye
+// wide, bands: where the eye roams, the buildings a train does not pass closely and their bands (bands[side * WIDE_BANDS + b],
+// side 0 left of the line, 1 right; null where the world is built for a train, or the section has none)
 const double LAMPLIGHT_REACH = 380.0;      // lamplight on the ground and a lamp's halo have faded out by here (the backends: web/electroliner.js, src/gfx_soft.cpp)
 double world_lamplight_from(const Section& s, V3 eye);      // how far the nearest of a section's lamplight can be from the eye (1e30: it has none)
 const double LOD_NEAR = 1665.0;      // (330 m to 0.2.34, 495 m in 0.2.35, 740 m in 0.2.36, 1110 m before the last change of 0.2.37)
@@ -43,7 +56,12 @@ struct World {
     unsigned short hideSrc;         // leave out buildings carrying any of these source tags (scene.h, SRC_*): SRC_INVENTED hides the reconstructions
     Season season;
     int dir;                        // which way the train is running: sections are kept further ahead than behind
+    bool roam;                      // the eye goes where it will, away from the line (the free camera): see Section::wide
 };
+void world_roam(World& w, bool on);                         // set World::roam; a change drops every section so it is rebuilt
+// With World::roam: the buildings near the eye away from the line modelled in full, those it has left let go (at most
+// maxBuilds built per call; 0 = no limit). Returns how many it built.
+int world_eye(World& w, V3 eye, int maxBuilds);
 void world_set_season(World& w, Season s);                  // rebuilds everything that shows it
 void world_init(World& w, const RouteData& rd, const SceneData& sc);
 // Load what is needed around distance s. maxBuilds limits work per call (0 = no limit).
@@ -88,7 +106,14 @@ void lot_emit(MeshBuilder& mb, const World& w, const SceneLot& l, V3 anchor);
 bool world_side_track_in(double x, double z, double tx, double tz, double hl, double hw);      // a drawn side track within the box about (x, z): hl along (tx, tz), hw across
 bool world_side_track_height(const RouteData& rd, double x, double z, double& y);      // (diagnostic) the drawn height of the side track at a place
 extern bool (*building_faces_street)(double x, double z, double nx, double nz, double len);      // set by the world builder: does a wall (its middle, its outward normal, its length) face a street?
-void building_emit(MeshBuilder& mb, const RouteData& rd, const SceneBuilding& b, const float* pts, V3 anchor, bool showConfidence, bool snow, MeshBuilder* lights);
+// close: modelled in full (windows, doors, chimney, shops seen into) however far it stands from the track; otherwise only
+// where a train passes it closely (building_near_track), and elsewhere plain walls with a lamp or two and bare panes
+// on the walls turned to the track
+void building_emit(MeshBuilder& mb, const RouteData& rd, const SceneBuilding& b, const float* pts, V3 anchor, bool showConfidence, bool snow, MeshBuilder* lights, bool close = false);
+const double BUILDING_NEAR = 230.0;     // a building within this of our track is modelled in full
+// is the building passed closely by a train (within BUILDING_NEAR of our track, or 150 m of the southbound line round the
+// Loop)? lat: how far its middle lies to the right of our track
+bool building_near_track(const RouteData& rd, const SceneBuilding& b, const float* pts, double* lat = nullptr);
 // a pool of lamplight lying on the ground round c (already relative to the mesh's anchor)
 void light_pool(MeshBuilder& lt, V3 c, double radius, double strength);
 void lamp_halo(MeshBuilder& lt, V3 c, double radius, double strength);      // the glow round a lamp after dark (into a lamplight mesh)

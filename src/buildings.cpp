@@ -317,7 +317,29 @@ static void flat_roof(const Ctx& c, const P2* p0, int n0, double y, Col col) {
     if (m == 3) c.mb->tri(v0 + (u32)idx[0], v0 + (u32)idx[1], v0 + (u32)idx[2]);
 }
 
-void building_emit(MeshBuilder& mb, const RouteData& rd, const SceneBuilding& b, const float* pts, V3 anchor, bool showConfidence, bool snow, MeshBuilder* lights) {
+// Is a building at (cx, cz), which lies tlat from our track at ts along it, passed closely by a train: within BUILDING_NEAR
+// of our track, or within 150 m of the southbound line round the Loop?
+static bool passed_closely(const RouteData& rd, double cx, double cz, double ts, double tlat) {
+    if (m_abs(tlat) < BUILDING_NEAR) return true;
+    // Round the Loop southbound trains run another way (Van Buren and Wells Streets), up to 650 m from
+    // the line the distance above is measured from: the buildings along it are passed just as closely.
+    if (rd.nalt > 1 && ts > rd.altS0 - 400 && ts < rd.altS1 + 400)
+        for (int k = 0; k < rd.nalt; k++) { double dx = rd.alt[k * 3] - cx, dz = rd.alt[k * 3 + 2] - cz; if (dx * dx + dz * dz < 150.0 * 150.0) return true; }
+    return false;
+}
+bool building_near_track(const RouteData& rd, const SceneBuilding& b, const float* pts, double* lat) {
+    // (the footprint's middle as building_emit has it: its corners taken the same way round and summed in the same order)
+    P2 p[64]; int n = b.n > 64 ? 64 : b.n;
+    for (int i = 0; i < n; i++) p[i] = {pts[i * 2], pts[i * 2 + 1]};
+    double area = 0, cx = 0, cz = 0;
+    for (int i = 0; i < n; i++) area += p[i].x * p[(i + 1) % n].z - p[(i + 1) % n].x * p[i].z;
+    if (area < 0) for (int i = 0; i < n / 2; i++) { P2 t = p[i]; p[i] = p[n - 1 - i]; p[n - 1 - i] = t; }
+    for (int i = 0; i < n; i++) { cx += p[i].x / n; cz += p[i].z / n; }
+    double ts, tlat; route_locate(rd, cx, cz, ts, tlat);
+    if (lat) *lat = tlat;
+    return passed_closely(rd, cx, cz, ts, tlat);
+}
+void building_emit(MeshBuilder& mb, const RouteData& rd, const SceneBuilding& b, const float* pts, V3 anchor, bool showConfidence, bool snow, MeshBuilder* lights, bool close) {
     Ctx c = {&mb, anchor};
     P2 p[64]; int n = b.n > 64 ? 64 : b.n;
     for (int i = 0; i < n; i++) p[i] = {pts[i * 2], pts[i * 2 + 1]};
@@ -334,14 +356,12 @@ void building_emit(MeshBuilder& mb, const RouteData& rd, const SceneBuilding& b,
     }
     double ts, tlat;
     route_locate(rd, cx, cz, ts, tlat);
-    bool detail = m_abs(tlat) < 230;
+    // Its windows, doors, chimney and shops are modelled where a train passes it closely, or where the eye has come to it
+    // away from the line (`close`: the free camera; src/world.cpp builds it so then)
+    bool detail = close || passed_closely(rd, cx, cz, ts, tlat);
     // (and whether it stands near enough for its shops to be seen into, and which way the track lies from it)
-    bool shopNear = m_abs(tlat) < 230; P2 toTrack = {0, 0};
+    bool shopNear = close || m_abs(tlat) < BUILDING_NEAR; P2 toTrack = {0, 0};
     { Frame tf = route_frame(rd, ts); double sg = tlat > 0 ? -1.0 : 1.0; toTrack = P2{tf.r.x * sg, tf.r.z * sg}; }
-    // Round the Loop southbound trains run another way (Van Buren and Wells Streets), up to 650 m from
-    // the line the distance above is measured from: the buildings along it are passed just as closely.
-    if (!detail && rd.nalt > 1 && ts > rd.altS0 - 400 && ts < rd.altS1 + 400)
-        for (int k = 0; k < rd.nalt && !detail; k++) { double dx = rd.alt[k * 3] - cx, dz = rd.alt[k * 3 + 2] - cz; if (dx * dx + dz * dz < 150.0 * 150.0) detail = true; }
     if (rd.nalt > 1 && ts > rd.altS0 - 400 && ts < rd.altS1 + 400) {                // (round the Loop: the nearer of the two lines)
         double bd = m_abs(tlat) < 110 ? tlat * tlat : 1e18;
         for (int k = 0; k < rd.nalt; k++) { double dx = rd.alt[k * 3] - cx, dz = rd.alt[k * 3 + 2] - cz, d2 = dx * dx + dz * dz; if (d2 < 110.0 * 110.0 && d2 < bd) { bd = d2; shopNear = true; double dl = m_sqrt(d2) + 1e-9; toTrack = P2{dx / dl, dz / dl}; } }

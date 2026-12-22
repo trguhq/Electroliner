@@ -5933,12 +5933,54 @@ static bool ev_cleared(const World& w, const SceneBuilding& b, const float* pts)
     double x = 0, z = 0; for (int i = 0; i < b.n; i++) { x += pts[i * 2]; z += pts[i * 2 + 1]; }
     return ev_clears(*w.route, *w.scene, x / b.n, z / b.n);
 }
+// the level direction of the line at a section's middle: the long axis of the boxes that hold its lamplight and its buildings
+static V3 section_axis(const RouteData& rd, int idx) {
+    const Frame fm = route_frame(rd, (idx + 0.5) * SECTION_LEN); V3 t = {fm.t.x, 0, fm.t.z}; const double tl = length(t);
+    return tl > 1e-6 ? t * (1 / tl) : V3{0, 0, -1};
+}
+// the box that holds what a builder has made from vertex v0 on, lying along t: its corners as x along t, y up, z across to the right
+static void builder_box(const MeshBuilder& b, V3 t, V3& lo, V3& hi, int v0 = 0) {
+    const V3 r = {-t.z, 0, t.x}; lo = V3{1e30, 1e30, 1e30}; hi = V3{-1e30, -1e30, -1e30};
+    for (int i = v0; i < b.v.n; i++) {
+        const float* q = b.v[i].p; const V3 p = {q[0], q[1], q[2]}, c = {dot(p, t), p.y, dot(p, r)};
+        lo = V3{m_min(lo.x, c.x), m_min(lo.y, c.y), m_min(lo.z, c.z)}; hi = V3{m_max(hi.x, c.x), m_max(hi.y, c.y), m_max(hi.z, c.z)};
+    }
+}
+// how far a point is from such a box of a section's (0 inside it)
+static double box_from(const Section& s, V3 lo, V3 hi, V3 eye) {
+    const V3 d = eye - s.anchor, t = s.lightT, r = {-t.z, 0, t.x}, e = {dot(d, t), d.y, dot(d, r)};
+    return length(V3{m_max(m_max(lo.x - e.x, e.x - hi.x), 0.0), m_max(m_max(lo.y - e.y, e.y - hi.y), 0.0), m_max(m_max(lo.z - e.z, e.z - hi.z), 0.0)});
+}
+// does the world show this building of the scene (the Settings' switches; the Evanston line's modelled station houses)?
+static bool building_shown(const World& w, const SceneBuilding& b, const float* pts) {
+    return !(w.hideUndated && b.year == 0) && !(b.src & w.hideSrc) && !ev_cleared(w, b, pts);
+}
+// World::roam: which of a section's bands a building belongs to (side * WIDE_BANDS + band, world.h), or -1: it is not shown, or
+// a train passes it closely and it is in the section's own mesh
+static int building_band(const World& w, const SceneBuilding& b, const float* pts) {
+    double lat;
+    if (!building_shown(w, b, pts) || building_near_track(*w.route, b, pts, &lat)) return -1;
+    const int band = (int)m_clamp((m_abs(lat) - BUILDING_NEAR) / WIDE_BAND, 0, WIDE_BANDS - 1);
+    return (lat > 0 ? WIDE_BANDS : 0) + band;
+}
+// ... and the buildings of one band modelled in full (WideBand::close)
+static void build_band_close(World& w, int idx, int code) {
+    const RouteData& rd = *w.route; const SceneData& sc = *w.scene; Section& sec = w.sections[idx];
+    street_segs_gather(w, idx); building_faces_street = faces_street;
+    MeshBuilder mb, lt;         // (lt: their yard lamps' pools lie in the section's lamplight already; made again here with the lamps, and let go)
+    for (int b = sc.bldSec[idx]; b < sc.bldSec[idx + 1]; b++) {
+        const float* pts = sc.bpts + sc.blds[b].first * 2;
+        if (building_band(w, sc.blds[b], pts) == code) building_emit(mb, rd, sc.blds[b], pts, sec.anchor, w.showConfidence, w.season.snow, &lt, true);
+    }
+    sec.bands[code].close = mb.finish();
+    lt.v.release(); lt.io.release(); lt.ib.release();
+}
 static void build_section(World& w, int idx) {
     const RouteData& rd = *w.route;
     Section& sec = w.sections[idx];
     double s0 = idx * SECTION_LEN;
     sec.anchor = route_frame(rd, s0).p;
-    MeshBuilder mb, lt, nb, fb;
+    MeshBuilder mb, lt, nb, fb, wm;
     Vec<RoadCut> cuts;
     tracks_near_build(w, idx);
     street_segs_gather(w, idx); building_faces_street = faces_street;
@@ -5966,20 +6008,38 @@ static void build_section(World& w, int idx) {
     build_water(mb, w, idx, sec.anchor);
     const SceneData& sc = *w.scene;
     if (idx < sc.nsec) for (int l = sc.lotSec[idx]; l < sc.lotSec[idx + 1]; l++) lot_emit(mb, w, sc.lots[l], sec.anchor);
-    if (idx < sc.nsec)
-        for (int b = sc.bldSec[idx]; b < sc.bldSec[idx + 1]; b++)
-            if (!(w.hideUndated && sc.blds[b].year == 0) && !(sc.blds[b].src & w.hideSrc) && !ev_cleared(w, sc.blds[b], sc.bpts + sc.blds[b].first * 2)) building_emit(mb, rd, sc.blds[b], sc.bpts + sc.blds[b].first * 2, sec.anchor, w.showConfidence, w.season.snow, &lt);
-    sec.mesh = mb.finish();
-    {   // the box that holds its lamplight, lying along the track here
-        const Frame fm = route_frame(rd, s0 + SECTION_LEN * 0.5); V3 t = {fm.t.x, 0, fm.t.z}; const double tl = length(t);
-        t = tl > 1e-6 ? t * (1 / tl) : V3{0, 0, -1}; const V3 r = {-t.z, 0, t.x};
-        V3 lo = {1e30, 1e30, 1e30}, hi = {-1e30, -1e30, -1e30};
-        for (int i = 0; i < lt.v.n; i++) {
-            const float* q = lt.v[i].p; const V3 p = {q[0], q[1], q[2]}, b = {dot(p, t), p.y, dot(p, r)};
-            lo = V3{m_min(lo.x, b.x), m_min(lo.y, b.y), m_min(lo.z, b.z)}; hi = V3{m_max(hi.x, b.x), m_max(hi.y, b.y), m_max(hi.z, b.z)};
+    sec.lightT = section_axis(rd, idx); sec.bands = nullptr;
+    if (idx < sc.nsec && !w.roam)
+        for (int b = sc.bldSec[idx]; b < sc.bldSec[idx + 1]; b++) {
+            const float* pts = sc.bpts + sc.blds[b].first * 2;
+            if (building_shown(w, sc.blds[b], pts)) building_emit(mb, rd, sc.blds[b], pts, sec.anchor, w.showConfidence, w.season.snow, &lt);
         }
-        sec.lightT = t; sec.lightLo = lo - V3{0.5, 0.5, 0.5}; sec.lightHi = hi + V3{0.5, 0.5, 0.5};
+    if (idx < sc.nsec && w.roam) {
+        // Where the eye roams, the buildings a train does not pass closely go into a mesh of their own, band by band, so
+        // that the eye coming to a band can have it modelled in full in its place (world_eye). The rest go into the
+        // section's own mesh as ever.
+        const int b0 = sc.bldSec[idx], count = sc.bldSec[idx + 1] - b0; Vec<signed char> code; code.reserve(count + 1); int far = 0;
+        for (int b = 0; b < count; b++) {
+            const float* pts = sc.bpts + sc.blds[b0 + b].first * 2; const bool shown = building_shown(w, sc.blds[b0 + b], pts);
+            code.push((signed char)(shown ? building_band(w, sc.blds[b0 + b], pts) : -2)); if (code[b] >= 0) far++;
+            if (code[b] == -1) building_emit(mb, rd, sc.blds[b0 + b], pts, sec.anchor, w.showConfidence, w.season.snow, &lt);
+        }
+        if (far) {
+            sec.bands = (WideBand*)el_alloc(sizeof(WideBand) * 2 * WIDE_BANDS); memset((void*)sec.bands, 0, sizeof(WideBand) * 2 * WIDE_BANDS);
+            for (int c = 0; c < 2 * WIDE_BANDS; c++) {
+                WideBand& bd = sec.bands[c]; const int v0 = wm.v.n; bd.first = wm.io.n;
+                for (int b = 0; b < count; b++) if (code[b] == c) building_emit(wm, rd, sc.blds[b0 + b], sc.bpts + sc.blds[b0 + b].first * 2, sec.anchor, w.showConfidence, w.season.snow, &lt);
+                bd.count = wm.io.n - bd.first;
+                V3 lo, hi; builder_box(wm, sec.lightT, lo, hi, v0);
+                bd.lo[0] = (float)lo.x; bd.lo[1] = (float)lo.y; bd.lo[2] = (float)lo.z; bd.hi[0] = (float)hi.x; bd.hi[1] = (float)hi.y; bd.hi[2] = (float)hi.z;
+            }
+        }
+        code.release();
     }
+    sec.mesh = mb.finish();
+    sec.wide = wm.finish();
+    builder_box(lt, sec.lightT, sec.lightLo, sec.lightHi);      // the box that holds its lamplight, lying along the track here
+    sec.lightLo = sec.lightLo - V3{0.5, 0.5, 0.5}; sec.lightHi = sec.lightHi + V3{0.5, 0.5, 0.5};
     sec.lights = lt.finish();
     sec.lodNear = nb.finish();
     sec.lodFar = fb.finish();
@@ -6091,16 +6151,42 @@ void world_init(World& w, const RouteData& rd, const SceneData& sc) {
             if (lat < 0) OVER_L[i] = (float)m_min((double)OVER_L[i], lat - 3.6); else OVER_R[i] = (float)m_max((double)OVER_R[i], lat + 3.6);
         }
     }
-    w.showConfidence = false; w.hideUndated = false; w.hideSrc = 0;
+    w.showConfidence = false; w.hideUndated = false; w.hideSrc = 0; w.roam = false;
     w.season = SE = Season{LEAF_FULL, false, 1.0};
     w.dir = 1;
 }
 
 double world_lamplight_from(const Section& s, V3 eye) {
-    if (!s.loaded || !s.lights.id) return 1e30;
-    const V3 d = eye - s.anchor, t = s.lightT, r = {-t.z, 0, t.x}, e = {dot(d, t), d.y, dot(d, r)};
-    const V3 o = {m_max(m_max(s.lightLo.x - e.x, e.x - s.lightHi.x), 0.0), m_max(m_max(s.lightLo.y - e.y, e.y - s.lightHi.y), 0.0), m_max(m_max(s.lightLo.z - e.z, e.z - s.lightHi.z), 0.0)};
-    return length(o);
+    return s.loaded && s.lights.id ? box_from(s, s.lightLo, s.lightHi, eye) : 1e30;
+}
+static void section_free(World& w, Section& sec) {
+    mesh_free(sec.mesh); mesh_free(sec.lights); mesh_free(sec.lodNear); mesh_free(sec.lodFar);
+    mesh_free(sec.wide);
+    if (sec.bands) { for (int c = 0; c < 2 * WIDE_BANDS; c++) mesh_free(sec.bands[c].close); el_free(sec.bands); sec.bands = nullptr; }
+    sec.loaded = false; w.loadedCount--;
+}
+void world_roam(World& w, bool on) { if (w.roam != on) { w.roam = on; world_reload(w); } }
+int world_eye(World& w, V3 eye, int maxBuilds) {
+    if (!w.roam) return 0;
+    int builds = 0;
+    for (;;) {
+        int bi = -1, bc = 0; double bd = WIDE_NEAR;         // the nearest band wanted and not yet built
+        for (int i = 0; i < w.nsections; i++) {
+            Section& sec = w.sections[i];
+            if (!sec.loaded || !sec.bands) continue;
+            for (int c = 0; c < 2 * WIDE_BANDS; c++) {
+                WideBand& b = sec.bands[c];
+                if (!b.count) continue;
+                const double d = box_from(sec, V3{b.lo[0], b.lo[1], b.lo[2]}, V3{b.hi[0], b.hi[1], b.hi[2]}, eye);
+                if (b.close.id) { if (d > WIDE_KEEP) mesh_free(b.close); }
+                else if (d < bd) { bd = d; bi = i; bc = c; }
+            }
+        }
+        if (bi < 0 || (maxBuilds && builds >= maxBuilds)) break;
+        build_band_close(w, bi, bc); builds++;
+        if (!w.sections[bi].bands[bc].close.id) w.sections[bi].bands[bc].lo[0] = w.sections[bi].bands[bc].hi[0] = 1e30f;      // (nothing came of it: its box put out of reach, so that it is not asked for again; its plain run stays)
+    }
+    return builds;
 }
 bool world_loaded_at(const World& w, double s) {
     int i = (int)(s / SECTION_LEN);
@@ -6114,7 +6200,7 @@ void world_update(World& w, double s, int maxBuilds) {
         double back = w.dir > 0 ? LOAD_BEHIND : LOAD_AHEAD, fore = w.dir > 0 ? LOAD_AHEAD : LOAD_BEHIND;
         bool want = b > s - back && a < s + fore;
         bool keep = b > s - back - KEEP_MARGIN && a < s + fore + KEEP_MARGIN;
-        if (sec.loaded && !keep) { mesh_free(sec.mesh); mesh_free(sec.lights); mesh_free(sec.lodNear); mesh_free(sec.lodFar); sec.loaded = false; w.loadedCount--; }
+        if (sec.loaded && !keep) section_free(w, sec);
         else if (!sec.loaded && want && (maxBuilds == 0 || builds < maxBuilds)) { build_section(w, i); builds++; }
     }
     // distant ground: tiles within reach of the track and within sight of the train
@@ -6142,7 +6228,7 @@ void world_update(World& w, double s, int maxBuilds) {
 
 void world_reload(World& w) {
     for (int i = 0; i < w.nsections; i++)
-        if (w.sections[i].loaded) { mesh_free(w.sections[i].mesh); mesh_free(w.sections[i].lights); mesh_free(w.sections[i].lodNear); mesh_free(w.sections[i].lodFar); w.sections[i].loaded = false; w.loadedCount--; }
+        if (w.sections[i].loaded) section_free(w, w.sections[i]);
 }
 
 void world_set_season(World& w, Season s) {
@@ -6153,7 +6239,10 @@ void world_set_season(World& w, Season s) {
 }
 int world_mesh_count(const World& w) {
     int n = 0;
-    for (int i = 0; i < w.nsections; i++) if (w.sections[i].loaded) n += (w.sections[i].mesh.id != 0) + (w.sections[i].lights.id != 0) + (w.sections[i].lodNear.id != 0) + (w.sections[i].lodFar.id != 0);
+    for (int i = 0; i < w.nsections; i++) if (w.sections[i].loaded) {
+        const Section& c = w.sections[i]; n += (c.mesh.id != 0) + (c.lights.id != 0) + (c.lodNear.id != 0) + (c.lodFar.id != 0) + (c.wide.id != 0);
+        if (c.bands) for (int k = 0; k < 2 * WIDE_BANDS; k++) n += c.bands[k].close.id != 0;
+    }
     for (int i = 0; i < w.ntx * w.ntz; i++) if (w.tiles[i].loaded) n += w.tiles[i].mesh.id != 0;
     return n;
 }

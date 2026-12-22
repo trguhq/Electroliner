@@ -1954,6 +1954,9 @@ void sim_free_camera(double s, int year, int dayOfYear, double clockSeconds, dou
     const RouteData& rd = *g->world.route;
     g->freeCam = true; g->ctaCars = g->coachCars = 0; g->turn = 0;
     g->freeS = g->freeS0 = m_clamp(s, 0, route_length(rd));
+    // The eye will go where it likes, away from the line: the world is built so that the buildings a train never passes
+    // closely (plain walls, a lamp or two) can be modelled in full where the eye comes to them (world_eye, below and in sim_step)
+    world_roam(g->world, true);
     sim_configure(0, 1, year, dayOfYear, clockSeconds, dstHours);
     // the station as the scene has it (the page's maps can put it a platform's length away: Kenosha 119 m on), and its name
     // board 12 m beyond that, FREE_START_BACK ahead of the eye (sim_draw's placards)
@@ -1965,8 +1968,9 @@ void sim_free_camera(double s, int year, int dayOfYear, double clockSeconds, dou
     g->freeEye = f.p + V3{0, FREE_START_H, 0}; g->freePitch = -0.10; g->freeVel = V3{0, 0, 0};
     for (bool& k : g->camKey) k = false;
     g->camera = CAM_CAB; g->lookYaw = g->lookPitch = 0;
+    world_eye(g->world, g->freeEye, 0);
 }
-void sim_free_camera_off() { g->freeCam = false; for (bool& k : g->camKey) k = false; }
+void sim_free_camera_off() { g->freeCam = false; for (bool& k : g->camKey) k = false; world_roam(g->world, false); }
 static V3 free_heading() {           // the level direction the view looks (the free look's turn applied as sim_draw applies it)
     const double c = m_cos(g->lookYaw), sn = m_sin(g->lookYaw); const V3 f = g->freeFwd;
     return V3{f.x * c - f.z * sn, 0, f.x * sn + f.z * c};
@@ -2074,6 +2078,7 @@ void sim_step(double dt) {
     nsl_step(g->nsl, rd, g->clock, weekday_of(g->year, g->dayOfYear), g->dstHours > 0);
     { Frame pf = train_frame(t, rd, 0), pb = train_frame(t, rd, train_len()); g->branches.on = g->nsl.on; branch_step(g->branches, g->clock, weekday_of(g->year, g->dayOfYear), g->dstHours > 0, pf.p, pb.p); }
     world_update(g->world, g->freeCam ? g->freeS : t.s, 1);
+    if (g->freeCam) world_eye(g->world, g->freeEye, 1);
     float* H = g->hud;
     H[HUD_SPEED] = (float)(g->freeCam ? 0 : t.v); H[HUD_S] = (float)(g->freeCam ? g->freeS : t.s); H[HUD_LENGTH] = (float)route_length(rd);
     H[HUD_GRADE] = (float)t.grade; H[HUD_LEVER] = (float)t.lever; H[HUD_ACCEL] = (float)t.accel;
@@ -2166,9 +2171,13 @@ static void draw_nsl_pole(const View& v, const Placement& p, int type, double mi
     V3 b, r; double behind;
     if (nsl_pole(type, b, r, behind)) draw(v, g->nsl.pole, pole_placement(p, b, r, mid - dir * behind, dir, NSL_POLE_LEN), false);
 }
+static void draw_run(const View& v, const Mesh& m, const Placement& p, bool blend, int flags, int first, int count);
 static void draw(const View& v, const Mesh& m, const Placement& p, bool blend, int flags) {
-    int count = blend ? m.nBlend : m.nOpaque;
-    if (!m.id || !count) return;
+    draw_run(v, m, p, blend, flags, 0, blend ? m.nBlend : m.nOpaque);
+}
+// a run of a mesh's triangles: `count` indices from `first` among its opaque ones, or among its see-through ones
+static void draw_run(const View& v, const Mesh& m, const Placement& p, bool blend, int flags, int first, int count) {
+    if (!m.id || count <= 0) return;
     float xf[22];
     V3 ax[3] = {p.x, p.y, p.z}, d = p.o - v.eye;      // the subtraction is where precision matters
     for (int c = 0; c < 3; c++) {
@@ -2177,7 +2186,7 @@ static void draw(const View& v, const Mesh& m, const Placement& p, bool blend, i
     xf[12] = (float)dot(v.r, d); xf[13] = (float)dot(v.u, d); xf[14] = (float)dot(v.b, d); xf[15] = 1;
     V3 up = {0, 1, 0};
     for (int c = 0; c < 3; c++) { xf[16 + c] = (float)dot(g->lightDir, ax[c]); xf[19 + c] = (float)dot(up, ax[c]); }
-    gfx_draw(m.id, xf, blend ? m.nOpaque : 0, count, flags | (blend ? DRAW_BLEND : 0));
+    gfx_draw(m.id, xf, (blend ? m.nOpaque : 0) + first, count, flags | (blend ? DRAW_BLEND : 0));
 }
 
 // ---- stop areas (0.2.37) ----
@@ -2490,7 +2499,21 @@ void sim_draw(int w, int h) {
         // steel towers and catenary bridges: their open lattice near the eye, plain solid members beyond (world.h, LOD_NEAR)
         V3 mid = route_frame(rd, (i + 0.5) * SECTION_LEN).p;
         draw(v, length(V3{mid.x - eye.x, 0, mid.z - eye.z}) < LOD_NEAR ? s.lodNear : s.lodFar, p, false);
-        if (n < 120) items[n++] = {&s.mesh, p, length(route_frame(rd, (i + 0.5) * SECTION_LEN).p - eye) + 1e4};
+        if (n < 120) items[n++] = {&s.mesh, p, length(mid - eye) + 1e4};
+        // The free camera (World::roam): the buildings away from the line, in a mesh of their own. A band of them that the
+        // eye is near is drawn modelled in full (world_eye built it), the others as runs of the plain mesh.
+        if (s.bands) {
+            int run0 = -1, run1 = 0;
+            for (int c = 0; c <= 2 * WIDE_BANDS; c++) {
+                const WideBand* wb = c < 2 * WIDE_BANDS ? &s.bands[c] : nullptr;
+                const bool close = wb && wb->close.id;
+                if (wb && !close) { if (wb->count > 0) { if (run0 < 0) run0 = wb->first; run1 = wb->first + wb->count; } continue; }
+                if (run0 >= 0) draw_run(v, s.wide, p, false, 0, run0, run1 - run0);
+                run0 = -1;
+                if (close) { draw(v, wb->close, p, false); if (wb->close.nBlend && n < 120) items[n++] = {&wb->close, p, length(mid - eye) + 1e4 - 0.01}; }
+            }
+            if (s.wide.nBlend && n < 120) items[n++] = {&s.wide, p, length(mid - eye) + 1e4 - 0.02};
+        }
     }
     static Placement coachP[NSL_MAX_CARS]; static int coachT[NSL_MAX_CARS];
     for (int c = 0; c < g->coachCars; c++) {                         // the player's train of coaches
