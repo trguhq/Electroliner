@@ -84,10 +84,15 @@ def metropolitan(runs, M, env):
     sg_o = west_step(P_out, i_out)
     dE_o = _unit(P_out[int(np.clip(i_out - sg_o * 6, 0, len(P_out) - 1))] - P_out[i_out])     # the Outer track's straight, pointing east
     sg_i = west_step(P_in, i_in); dE_i = _unit(P_in[int(np.clip(i_in - sg_i * 6, 0, len(P_in) - 1))] - P_in[i_in])
+    dE_i = dE_o      # the connector's two tracks run parallel out of the junction (each used to take its own Loop track's heading as the map has it, a fifth of a degree apart: 4.0 m apart at Wells Street, 5.2 m at Market Street)
     t_o, _ = tangent_point(P_out, i_out, dE_o); T_o = P_out[t_o]
     t_i, _ = tangent_point(P_in, i_in, dE_i); T_i = P_in[t_i]
     gauge_gap = abs(float((T_i - T_o) @ np.array([-dE_o[1], dE_o[0]])))                     # the Loop's two tracks apart
     g = gauge_gap
+    # The connector's north track leaves the junction at the distance the Loop's two tracks keep along Van Buren Street east of the junction (the median over 45 to
+    # 125 m, as tools/build_branches.py lays them straight across it), not the 4.3 m today's map has at this one point (which stays the main line's own spacing, g)
+    _nS = np.array([-dE_o[1], dE_o[0]]); _of = [float((p_ - T_o) @ _nS) for p_ in P_in if 45 < float((p_ - T_i) @ dE_o) < 125 and abs(float((p_ - T_o) @ _nS)) < 8]
+    if len(_of) >= 3: T_i = T_o + dE_o * float((T_i - T_o) @ dE_o) + _nS * float(np.median(_of))
     # the outbound curve: off the Inner track on Wells, round to the west on the line of the Inner track on Van Buren
     sg_w = 1 if P_in[min(w_in + 1, len(P_in) - 1), 1] > P_in[max(w_in - 1, 0), 1] else -1     # the way south along Wells
     dS_i = _unit(P_in[w_in] - P_in[int(np.clip(w_in - sg_w * 6, 0, len(P_in) - 1))])          # the Inner track's straight on Wells, pointing south
@@ -126,6 +131,7 @@ def metropolitan(runs, M, env):
     curve = _hermite(A, tA, B, _unit(qN[b_n + 1] - qN[b_n]), max(8, int(r_eff * 1.6)))
     stubs = [np.array([(xt, zc - 0.5 * g), (xw, zc - 0.5 * g)]), np.array([(xt, zc - 1.5 * g), (xw, zc - 1.5 * g)])]
     # the crossover west of the junction, from the inbound track to the outbound: inbound trains reach the Inner track by it
+    # (this one, and the outbound curve above, are taken out again by tools/tower8.py, which lays the junction as the track map book of about 1950 has it)
     a0, a1 = M['crossover_west_of_curve']
     xo_a = int(np.linalg.norm(qS - (B - dE_o * a1 + (T_o - T_i)), axis=1).argmin()); xo_b = int(np.linalg.norm(qN - (B - dE_i * a0), axis=1).argmin())
     xo = np.array([qS[xo_a], qN[xo_b]])
@@ -141,8 +147,17 @@ def metropolitan(runs, M, env):
         lonp = np.array([unproj(q)[1] for q in p])
         flags = np.ones(len(p), int) + 512 * ((lonp > M['river_lon'][0] - 0.00012) & (lonp < M['river_lon'][1] + 0.00012))
         out.append([p, y, flags, np.zeros(len(p)), joined, [2, 2], [0.0 if not far_end[0] else 9999.0, 0.0 if not far_end[1] else 9999.0]])
+    # The connector leaves the Loop at the Loop's own level: the route's southbound line there (the map's tracks beside
+    # that line are brought to its level later, tools/build_branches.py; by the elevation data they stand some 0.7 m
+    # lower here, and the connector, begun at that, came up to the junction on a short grade inside it).
+    import re as _re
+    _am = _re.search(r'static const float alt\[\] = \{(.*?)\};', open(os.path.join(env['ROOT'], 'src/gen/route_howard_dempster.cpp')).read(), _re.S)
+    yL0 = yL1 = None
+    if _am:
+        _al = np.array([float(x_) for x_ in _re.findall(r'-?[\d.]+', _am.group(1))]).reshape(-1, 3)
+        yL0 = float(_al[np.linalg.norm(_al[:, [0, 2]] - T_o, axis=1).argmin(), 1]); yL1 = float(_al[np.linalg.norm(_al[:, [0, 2]] - T_i, axis=1).argmin(), 1])
     ys = []
-    for q, y0 in ((qS, yT), (qN, float(runs[ri_in][1][t_i]))):
+    for q, y0 in ((qS, yT if yL0 is None else yL0), (qN, float(runs[ri_in][1][t_i]) if yL1 is None else yL1)):
         d = np.concatenate([[0], np.cumsum(np.linalg.norm(np.diff(q, axis=0), axis=1))])
         on_main = (q[:, 0] < xm - R - 2); i_m = int(np.argmax(on_main)) if on_main.any() else len(q) - 1
         y = np.where(on_main, f_main(q[:, 0]), y0 + (float(f_main(q[i_m, 0])) - y0) * np.clip(d / max(d[i_m], 1e-6), 0, 1))

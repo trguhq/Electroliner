@@ -54,7 +54,7 @@ Kenwood, Stock Yards and Normal Park were South Side shuttles from 1 August 1949
 - Curve from Van Buren eastbound to Wabash southbound: North Shore to Roosevelt Road. The straight southbound track through the junction had been removed by 1936.
 - From the south into the Outer track on Wabash: North Shore northbound.
 
-**Tower 8, Wells and Van Buren.** Garfield, Douglas and Logan Square trains enter from the Van Buren and Market Street connector on to the Inner track eastbound and leave from the Inner track on Wells; this was their only way in. Outer-track trains simply round the corner. West of it, Market Street junction split the Metropolitan main line between the Loop connector and Wells Street Terminal [T8, MKT]. The exact switch layout was not transcribed.
+**Tower 8, Wells and Van Buren.** Garfield, Douglas and Logan Square trains enter from the Van Buren and Market Street connector on to the Inner track eastbound and leave from the Inner track on Wells; this was their only way in. Outer-track trains simply round the corner. West of it, Market Street junction split the Metropolitan main line between the Loop connector and Wells Street Terminal [T8, MKT]. The switch layout, from the track map book of about 1950 [TMB]: both connector tracks run straight into the Loop's Van Buren tracks (north into the Inner, south into the Outer, the north one crossing the Outer track's curve on the level); the way out is a curve off the Inner track in Wells Street, across the Outer track, onto the north (westbound) connector track; the way in is a crossover in the junction's west side from the south (eastbound) connector track onto the north one; a short dead-end track leaves the Outer track westwards (the Outer track had no way west); a pair of scissors lies between the connector tracks next west of the junction, and a crossover from the Inner track to the Outer in Van Buren Street at Sherman Street. Laid so: docs/DATA.md, "Tower 8 as it was in 1950".
 
 **Tower 18, Lake and Wells.** Layout of 1913, unchanged to 1969 [T18].
 - North leg, southbound: straight on to the Outer track on Wells (Ravenswood, Evanston Express, North Shore).
@@ -114,6 +114,7 @@ chicago-l.org (Graham Garfield):
 - [T18] https://www.chicago-l.org/operations/towers/tower18.html
 - [T12] https://www.chicago-l.org/operations/towers/tower12.html
 - [T8] https://www.chicago-l.org/operations/towers/tower8.html
+- [TMB] "119 Page Detailed Track Map Book c1950", scanned by the Illinois Railway Museum: http://irm-cta.org/OtherMaps/TrackMapBook/TrackMapBook.html (sheets "Union Loop" and "Met. Main Line, Canal St. to Loop Jct., approx. scale 1/2 in = 100 ft"). Every switch and crossover of the Loop and of each branch; tracks drawn wider apart than to scale.
 - [MKT] https://www.chicago-l.org/operations/towers/market-met.html
 - [T17] https://www.chicago-l.org/operations/towers/17th.html
 - [ROOS] https://www.chicago-l.org/operations/towers/roosevelt.html

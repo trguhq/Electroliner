@@ -176,16 +176,26 @@ SERVICES = [
 ]
 # (The place at 41.88428, Randolph and Wells on the Inner track, is there since Tower 18's two crossovers were laid: the way
 # by the Lake Street crossover, the Outer-Loop-around curve and the Washington Street crossover is as short within a few
-# metres as the Inner track's own curve, and a search over the tracks' points took it. The course from the Metropolitan
-# main line, below, passes it twice: it goes round the Inner Loop once and three quarters, and leaves Wells Street from
-# the Outer track, over the scissors at Washington Street, because that is where Tower 8 as laid has the way west.)
-# The Metropolitan main line as drawn (tools/old_l.py): in from the west on its eastbound track, over the crossover east of
-# Tower 8 to the Inner track, round the Loop, and out by the curve off Wells to its westbound track.
-_ol = os.path.join(LDIR, 'old_l.json')
+# metres as the Inner track's own curve, and a search over the tracks' points took it.)
+# The Metropolitan main line as drawn (tools/old_l.py) and Tower 8 as it was in 1950 (tools/tower8.py): in from the west
+# on the eastbound track, over the crossover in the junction's west side onto the north track and straight into the Inner
+# Loop track; once round the Inner Loop; out of Wells Street by the curve off the Inner track, across the Outer, onto the
+# westbound track. (Until Tower 8 was laid so, the only way west left the Outer track, and the course went round once and
+# three quarters to reach it by a crossover at Washington Street that 1950 did not have.)
+# (Both records are written by tools/build_branches.py, which runs once for every line and writes to build/: read from there.
+# This tool looked in build/line_evanston, where a copy from the days of one run for each line still lay.)
+_ol = os.path.join(ROOT, 'build', 'old_l.json'); _t8 = os.path.join(ROOT, 'build', 'tower8.json')
+if not os.path.exists(_ol): _ol = os.path.join(LDIR, 'old_l.json')
 if os.path.exists(_ol) and json.load(open(_ol)).get('metropolitan'):
     _m = json.load(open(_ol))['metropolitan']
-    SERVICES[2] = ('Metropolitan', 6, [W(_m['inbound_west'][0], _m['inbound_west'][1], 90, 'N', 4.5), W(_m['inner_east_of_crossover'][0], _m['inner_east_of_crossover'][1], 90, 'N', 5.0),
-                                       On('beside', 9265), On('beside', 10035), W(41.88428, -87.63388, 180, 'L'), W(41.8820, -87.63388, 180, 'L'), W(41.88428, -87.63388, 180, 'L'), W(_m['outbound_west'][0], _m['outbound_west'][1], 270, 'N', 4.5)])
+    if os.path.exists(_t8):
+        _w8 = json.load(open(_t8))
+        SERVICES[2] = ('Metropolitan', 6, [W(_m['inbound_west'][0], _m['inbound_west'][1], 90, 'N', 4.5), W(_w8['in'][0], _w8['in'][1], 80, 'N', 1.5),
+                                           On('beside', 9265), On('beside', 10035), W(41.88428, -87.63388, 180, 'L'), W(41.8820, -87.63388, 180, 'L'),
+                                           W(_w8['out'][0], _w8['out'][1], 225, 'N', 1.5), W(_m['outbound_west'][0], _m['outbound_west'][1], 270, 'N', 4.5)])
+    else:
+        SERVICES[2] = ('Metropolitan', 6, [W(_m['inbound_west'][0], _m['inbound_west'][1], 90, 'N', 4.5), W(_m['inner_east_of_crossover'][0], _m['inner_east_of_crossover'][1], 90, 'N', 5.0),
+                                           On('beside', 9265), On('beside', 10035), W(41.88428, -87.63388, 180, 'L'), W(41.8820, -87.63388, 180, 'L'), W(41.88428, -87.63388, 180, 'L'), W(_m['outbound_west'][0], _m['outbound_west'][1], 270, 'N', 4.5)])
 # The Kenwood and Stock Yards shuttles (tools/old_l.py): in along the branch to the pocket track at Indiana Avenue, where the
 # train reverses ('turn'), and out again; right-hand running, the pocket track being the north one of each branch's two.
 if os.path.exists(_ol):
