@@ -9653,6 +9653,76 @@ section's build took; `LMTRIS` (the landmarks' triangles by distance from a plac
 or `2` (every section's triangles in full or lean at the level in use: a frame anywhere on the line can be added up from
 the two lists); `SPLITTEST`.
 
+## Trailer trucks bend at the coupling (not yet published)
+
+**What was wrong.** The tractor and van semi-trailer was one rigid mesh 14.8 m long, placed by its middle and turned to
+the street's heading, which eases from one piece of a street to the next: round a corner it swung like a plank. At the
+corner of the track street in Milwaukee (s 150,550 m, about mile 93.5: the sharpest true corner of a main street near
+the line, about 85 degrees) the middle of its trailer's axles ran 3.7 m outside the line the vehicle itself took, and
+the tail swept across both tracks.
+
+**What was done** (`src/traffic.cpp`). The semi is two meshes: the tractor (cab, frame, coupling plate, its wheels and
+headlamps) and the trailer (the van, its floor, frame, bar, legs, wheels and tail lamps), built about its kingpin. The
+kingpin is taken to stand on the coupling plate over the tractor's rear axle, 2.60 m ahead of the vehicle's middle
+(the plate's own middle is 2.5 cm from that); the trailer's axles, the middle of the two, are 8.55 m behind it. Both
+ASSUMED from the model as it stood, not from a maker's drawing. Every figure of both parts is the one it had in the one
+mesh, so together and straight they stand where they did: a semi on a straight street near Dempster Street, rendered
+by the build before and by this one from the same place, differs in 55 of 480,000 pixels, all at the truck's edges
+(the street there is a hundredth of a degree from straight).
+
+The tractor is drawn at the vehicle's place and heading as before. The trailer is turned about the kingpin to point
+at it from a place on the line the vehicle itself took, behind it: first the place where the vehicle's middle stood
+when it was 5.95 m further back along its street (as far as the axles are behind the middle), then, because the line
+bends between and that place is nearer the kingpin than the trailer is long, the place that much further back again
+(3.5 m at most). So the trailer's wheels keep to the truck's own lane, its body cuts the inside of a corner a little,
+and nothing is carried from one step to the next: the same at any frame time, still while the vehicle stands, straight
+when a vehicle comes on to its street. It is tilted to the street as the tractor is. After dark the two red tail
+lamps' glow is a mesh of its own and goes with the trailer; the headlamps and their beams stay with the tractor.
+Where a street's line turns at a jump the trailer is held to 75 degrees from the tractor. One more draw for each semi
+in view, and two looks along its street.
+
+**Tried first, and not kept.** (1) A real trailer's own motion: its axles dragged after the kingpin and never sliding
+sideways, so that with a the angle at the coupling and L the 8.55 m, da/ds = -sin(a) / L along the street. It is
+smooth and true, and at the Milwaukee corner the angle reached 42.5 degrees and the trailer's axles ran 4.4 m inside
+the truck's own line: across the kerb lane, where cars are parked. A real driver takes such a corner wide to bring the
+trailer round; these vehicles keep to their lane, so the trailer has to as well. (2) The place on the line exactly
+8.55 m from the kingpin: the axles keep the line to a few centimetres, but at a sharp corner that place comes round
+the corner in a rush and the trailer whipped straight (16 degrees in a metre of travel). The one step above turns the
+trailer about as fast as the tractor itself turns (11 degrees a metre at that corner).
+
+**What it comes to** (`SEMIPIC`, a semi put by itself on a street and followed round a bend at 30 steps a second):
+
+| where | the bend | most at the coupling | the axles from the truck's own line |
+|---|---|---|---|
+| Milwaukee, the track street's corner (s 150,550), turning right | about 85 degrees in 12 m | 28 degrees | 1.3 m outside at most (rigid: 3.7 m) |
+| the same corner the other way | about 85 degrees | 18 degrees | 1.0 m |
+| Milwaukee, s 146,870, 137 m from the track | 65 degrees over four points | 24 degrees | under 0.1 m |
+| s 14,981, 468 m from the track | 45 degrees at one point | 36 degrees | 0.2 m |
+| s 11,685, 327 m from the track | a dog-leg, about 45 degrees one way and back | 38 degrees, then 27 the other way | 0.2 m |
+| s 63,225, 628 m from the track | 73 degrees round a curve of 30 m | 12 degrees | under 0.1 m |
+
+Thirty-eight degrees is the most seen at a real bend; the trailer is straight again within about 10 m of the bend's
+end. Vehicles do not turn at junctions (each keeps its street), so there is no turning across a waiting vehicle; the
+only sharp corners are bends of a street itself.
+
+**Left alone.** Everything a vehicle does: its spacing, speeds, lanes, the rule at a level crossing, where it is taken
+to be for sound and for the gates. It is still one vehicle 14.8 m long on its street. Parked vehicles, the bus and
+the fire engine are as they were. Moving vehicles have one form at every level of render quality, so the semi bends
+at all of them (looked at on Low and Ultra).
+
+**Seen and not changed.** Fourteen main streets' lines double back on themselves at a point (streets 18, 20, 95, 99,
+107, 108, 142, 152, 158, 172, 177, 186, 205 and 212 of the main line's scene, `SEMIBENDS=150`; some within 25 m of
+the track at s 24,441, others 60 to 140 m from it at s 8,584, 9,556, 10,566 and 13,847): every vehicle on them turns
+about on the spot there, as before; a semi's trailer is held at 75 degrees for the few metres its axles take to come
+round, first one side then the other, and is within 10 degrees of straight 5 m on. At the Milwaukee corner the kerb lane runs through the first car parked beyond the corner,
+for every moving vehicle as before. The red glow of the semi's tail lamps is drawn 0.37 m below the lamps modelled on
+the trailer (where it was before), and a vehicle's lamps' glow is drawn level even on a sloping street.
+
+`tools/shot.cpp`: `SEMIBENDS=degrees[,s0,s1]` (the main streets' sharp bends); `SEMIPIC=hour,street,point,dir[,height[,ahead]]`
+with `SEMIPIC_AT`, `SEMIPIC_EYE`, `SEMIPIC_EVERY` (a semi alone on a street: its coupling's angle along the way, how
+far the trailer's axles ran from the truck's line, pictures); `SEMI_RIGID=1` (the trailer straight behind, as it was);
+`SPOTW_SEMIS=metres` (with `SPOTW`: the semis near the eye). Not run here: the tests and the web build.
+
 ## Computer-run trains keep the speed restrictions; restrictions on every track with a service (not yet published)
 
 The owner: "AI trains obey speed restrictions, and speed restrictions for all tracks with services (no need for detailed
