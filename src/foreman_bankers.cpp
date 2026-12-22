@@ -10,7 +10,8 @@
 //    2013). The plan and every height from the lidar surface of 2022 (Illinois State Geological Survey, IL_Cook_DSM_2022)
 //    over OpenStreetMap's outline (way 145625873), checked against photographs of 2012-2015 (the nomination; Wikimedia
 //    Commons).
-//  - The Bankers Building (Burnham Brothers, 1926-27), 105 W. Adams Street at the south-west corner of Clark Street: "41
+//  - The Bankers Building (Burnham Brothers, 1927), 105 W. Adams Street, the west side of Clark Street from Adams Street to
+//    Quincy Street: "41
 //    stories overall and is composed of stepped massing. Above the four-story base, the building is H-shaped in plan
 //    presenting a deeper U shape to the Clark Street facade and a shallower light court above the seventh floor along the
 //    alley. This U extension terminates at the 23rd floor and the center shaft extends another 18 stories creating a
@@ -22,7 +23,6 @@
 // Night: the offices' windows light one by one, the shops and lobbies at dusk. No floodlighting was found for either
 // building, and none is drawn. docs/DATA.md says what is ESTIMATED and what is ASSUMED.
 #include "skyline.h"
-#include "lettering.h"
 
 namespace {
 const V3 UP = {0, 1, 0};
@@ -103,8 +103,6 @@ void opening(MeshBuilder& mb, const Wall& w, double s0, double s1, double y0, do
     face(mb, w.W(s0, y1, d), w.W(s1, y1, d), w.W(s1, y1, d - in), w.W(s0, y1, d - in), scale(wallc, 0.58), UP * -1.0);
     face(mb, w.W(s0, y0, d), w.W(s1, y0, d), w.W(s1, y0, d - in), w.W(s0, y0, d - in), scale(wallc, 1.02), UP);
 }
-// the point of the frame a wall's point stands over: (u, v)
-void uv_of(const Wall& w, double s, double d, double& u, double& v) { const V3 p = w.W(s, 0, d) - C; u = dot(p, E); v = dot(p, S); }
 
 // ---- glass ----
 // an office's window: about `share` of the rooms lit after dark, each from its own time in the evening (an opaque vertex's
@@ -195,12 +193,6 @@ void parapet(MeshBuilder& mb, const Wall& w, double s0, double s1, double y0, do
     face(mb, w.W(s0, y1, 0), w.W(s1, y1, 0), w.W(s1, y1, -th), w.W(s0, y1, -th), scale(c, 1.05), UP);
     if (CLOSE) face(mb, w.W(s0, y0, -th), w.W(s1, y0, -th), w.W(s1, y1, -th), w.W(s0, y1, -th), scale(c, 0.78), w.n * -1.0);
 }
-// the parapets of a rectangle's four walls
-void parapets4(MeshBuilder& mb, double u0, double u1, double v0, double v1, double y0, double y1, Col c, double th = 0.45) {
-    const Walls4 q = walls4(u0, u1, v0, v1);
-    parapet(mb, q.n, 0, q.n.len, y0, y1, c, th); parapet(mb, q.s, 0, q.s.len, y0, y1, c, th);
-    parapet(mb, q.e, 0, q.e.len, y0, y1, scale(c, 1.02), th); parapet(mb, q.w, 0, q.w.len, y0, y1, scale(c, 0.94), th);
-}
 // a row of square windows punched in a plain wall from s0 to s1: about `pitch` apart, ww wide, from wy0 to wy1
 void punched_row(MeshBuilder& mb, const Wall& w, double s0, double s1, double wy0, double wy1, double pitch, double ww, Col wallc, double share) {
     const int id = SEQ++; const int n = (int)((s1 - s0) / pitch);
@@ -225,30 +217,6 @@ void singles(MeshBuilder& mb, const Wall& w, double s, double ww, double y0, int
         const double g0 = y0 + j * fh + wy0, g1 = y0 + j * fh + wy1;
         rect(mb, w, s - ww / 2 - 0.08, s + ww / 2 + 0.08, g0 - 0.12, g1 + 0.08, d + 0.02, scale(wallc, 0.72));       // the reveal's shadow
         rect(mb, w, s - ww / 2, s + ww / 2, g0, g1, d + 0.03, office(id, 0, j, share));
-    }
-}
-// stroke lettering on a wall, centred at (s, y), d out of it, reading left to right as one faces the wall from outside
-void letters(MeshBuilder& mb, const Wall& w, double s, double y, const char* str, double height, double th, double gap, Col c, double d) {
-    const V3 r = cross(w.n * -1.0, UP), o = w.W(s, y, d);
-    double un = height / 6, Wd = -gap * un, gw;
-    for (const char* p = str; *p; p++) { glyph(*p, gw); Wd += (gw + gap) * un; }
-    double pen = -Wd / 2;
-    for (const char* p = str; *p; p++) {
-        const char* g = glyph(*p, gw); bool have = false; double pu = 0, pv = 0;
-        for (; *g; g += (*g == ' ' ? 1 : 2)) {
-            if (*g == ' ') { have = false; continue; }
-            const double gu = pen + (g[0] - 'a') / 2.0 * un, gv = -height / 2 + (g[1] - 'a') / 2.0 * un;
-            if (have) {
-                double du = gu - pu, dv = gv - pv; const double l = m_sqrt(du * du + dv * dv);
-                if (l > 1e-6) {
-                    du /= l; dv /= l; const double hu = -dv * th / 2, hv = du * th / 2, eu = du * th / 2, ev = dv * th / 2;
-                    auto Q = [&](double a, double b) { return o + r * a + UP * b; };
-                    face(mb, Q(pu - eu - hu, pv - ev - hv), Q(gu + eu - hu, gv + ev - hv), Q(gu + eu + hu, gv + ev + hv), Q(pu - eu + hu, pv - ev + hv), c, w.n);
-                }
-            }
-            pu = gu; pv = gv; have = true;
-        }
-        pen += (gw + gap) * un;
     }
 }
 }   // namespace
