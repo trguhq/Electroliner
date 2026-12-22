@@ -3772,80 +3772,219 @@
   "name": "North Side Sewage Treatment Works - Pump and Blower House",
   "name_today": "Terrence J. O'Brien Water Reclamation Plant, Pump and Blower Building",
   "address": "3500 W. Howard St (NW corner Howard St & McCormick Blvd), Skokie",
-  "lat": 42.01974,
-  "lon": -87.71199,
-  "coord_basis": "OSM way 211797349 bbox centre",
+  "lat": 42.019755,
+  "lon": -87.711993,
+  "coord_basis": "the middle of the Pump and Blower House in its own frame (OSM way 211797349; the 2022 lidar surface agrees with the outline); the rest of the works is laid out from this point",
   "year": 1928,
   "demolished": null,
   "height_ft_cited": null,
-  "height_m": 20.0,
-  "top_m": 24.0,
-  "floors": 2,
-  "storeys": 2,
+  "height_m": 18.2,
+  "top_m": 22.0,
+  "floors": 3,
+  "storeys": 3,
   "plan": {
    "ew_m": 101,
    "ns_m": 70,
-   "shape": "large rectangular hall with lower wings; aeration and settling tanks spread to the west",
-   "note": "Plant opened 1928 (general references); a Sanitary District photograph of the pump and blower house is dated 1931. OSM footprint 101 x 70 m. Heights [estimated]. No chimney confirmed."
+   "shape": "the Pump and Blower House: a hall 85 by 44 m with a tower at each corner and a tower block on each long side, 92 by 56 m over all, turned 11.4 degrees off the map's grid; the works: 690 m east to west and 370 m north to south between McCormick Boulevard, Howard Street and the North Shore Line",
+   "note": "Outline from OpenStreetMap way 211797349; heights from the Cook County lidar surface of 2022 (ISGS): the hall's roof 17 m, its corner towers 20 to 21 m, the two monitors' ridges 22 m. The works' other buildings and its tanks are measured from the same lidar surface and the 1938-39 air photograph (see the tiers and docs/DATA.md). In service 3 October 1928 (the District)."
   },
-  "description": "The Sanitary District's showpiece: a monumental brick-and-limestone machinery hall with tall round-arched windows and ornamental stonework, standing at the corner of Howard and McCormick with acres of low concrete tanks behind it. The Skokie Valley line crosses the North Shore Channel and McCormick Boulevard on an embankment and bridges 200-330 m to the north, looking down over the whole plant.",
+  "description": "The Sanitary District of Chicago's North Side Sewage Treatment Works, in service 3 October 1928. The Pump and Blower House at Howard Street and McCormick Boulevard is a machinery hall of dark brick trimmed in pale terra cotta: three tiers of steel-sashed windows between piers, battlemented towers at its corners, a terra-cotta doorway on McCormick Boulevard, two monitors on its roof (the District's photographs of 1928). West of it stand the Grit Building, the Service Building with its 39.5 m water tower and the boilers' brick chimney lettered SANITARY DISTRICT, and a long two-storey building with a middle tower; north of them three batteries of aeration tanks, each with its operating gallery and ten square final settling tanks, and a row of twelve round tanks 22 to 27 m from the North Shore Line's Skokie Valley track, which runs along the works' north side.",
   "tiers": [
    {
     "from_m": 0,
-    "to_m": 20,
-    "ew_m": 70,
-    "ns_m": 50,
-    "offset_east_m": 10,
-    "offset_south_m": 0,
+    "to_m": 18.2,
+    "ew_m": 101.2,
+    "ns_m": 69.9,
+    "offset_east_m": 0.1,
+    "offset_south_m": 1.5,
     "shape": "box",
-    "note": "main hall [estimated]"
+    "note": "the Pump and Blower House: the box about its outline (OSM way 211797349), which lies 11.4 degrees off the grid; parapet 18.2 m [the lidar's roof at 17 m and a parapet ESTIMATED from the photograph of 6 September 1928]"
+   },
+   {
+    "from_m": 18.2,
+    "to_m": 22.0,
+    "ew_m": 66.0,
+    "ns_m": 34.0,
+    "offset_east_m": -4.5,
+    "offset_south_m": 5.9,
+    "shape": "box",
+    "note": "its roof's two monitors, ridges 22 m (lidar)"
    },
    {
     "from_m": 0,
-    "to_m": 12,
-    "ew_m": 101,
-    "ns_m": 70,
-    "offset_east_m": 0,
-    "offset_south_m": 0,
+    "to_m": 9.6,
+    "ew_m": 45.0,
+    "ns_m": 47.0,
+    "offset_east_m": -178.0,
+    "offset_south_m": -12.6,
     "shape": "box",
-    "note": "lower wings [estimated]"
+    "note": "the Grit Building (lidar: roof 8.4 m; the District's photograph of 19 November 1927)"
    },
    {
-    "from_m": 20,
-    "to_m": 24,
-    "ew_m": 60,
-    "ns_m": 40,
-    "offset_east_m": 10,
-    "offset_south_m": 0,
-    "shape": "pyramid",
-    "note": "roof [estimated]"
+    "from_m": 0,
+    "to_m": 11.4,
+    "ew_m": 42.0,
+    "ns_m": 15.0,
+    "offset_east_m": -185.5,
+    "offset_south_m": -43.6,
+    "shape": "box",
+    "note": "the Grit Building's north annex (lidar 10 m)"
+   },
+   {
+    "from_m": 0,
+    "to_m": 14.2,
+    "ew_m": 44.0,
+    "ns_m": 32.0,
+    "offset_east_m": -115.5,
+    "offset_south_m": -121.1,
+    "shape": "box",
+    "note": "the Service Building: its main block (lidar 12 to 13 m; three storeys on the photograph of 31 August 1927)"
+   },
+   {
+    "from_m": 0,
+    "to_m": 9.4,
+    "ew_m": 18.0,
+    "ns_m": 46.0,
+    "offset_east_m": -84.5,
+    "offset_south_m": -132.1,
+    "shape": "box",
+    "note": "the Service Building's east wing (lidar 8 to 9 m)"
+   },
+   {
+    "from_m": 0,
+    "to_m": 7.8,
+    "ew_m": 30.0,
+    "ns_m": 20.0,
+    "offset_east_m": -108.5,
+    "offset_south_m": -147.1,
+    "shape": "box",
+    "note": "the Service Building's boiler house (lidar 7 m) [that this lower north part held the boilers ASSUMED from the chimney's place]"
+   },
+   {
+    "from_m": 0,
+    "to_m": 39.6,
+    "ew_m": 12.0,
+    "ns_m": 12.0,
+    "offset_east_m": -116.5,
+    "offset_south_m": -107.1,
+    "shape": "box",
+    "note": "the Service Building's water tower (lidar 38 to 41 m; a 150,000 gallon tank inside it: the District)"
+   },
+   {
+    "from_m": 0,
+    "to_m": 53.0,
+    "ew_m": 4.8,
+    "ns_m": 4.8,
+    "offset_east_m": -111.5,
+    "offset_south_m": -142.1,
+    "shape": "cylinder",
+    "note": "the boilers' brick chimney, lettered SANITARY DISTRICT (the District's photographs of 30 June and 31 August 1927 and 3 February 1928); gone today. Its place from the 1938-39 air photograph; its height [ESTIMATED, about 175 ft] from the 1928 photograph, where it stands a third higher than the water tower"
+   },
+   {
+    "from_m": 0,
+    "to_m": 11.4,
+    "ew_m": 89.0,
+    "ns_m": 15.0,
+    "offset_east_m": -418.0,
+    "offset_south_m": -49.6,
+    "shape": "box",
+    "note": "the long building with the middle tower (OSM way 211797352; lidar 10 m; the District's photograph of 27 December 1927) [its name not found]"
+   },
+   {
+    "from_m": 0,
+    "to_m": 21.8,
+    "ew_m": 18.0,
+    "ns_m": 19.5,
+    "offset_east_m": -418.0,
+    "offset_south_m": -49.0,
+    "shape": "box",
+    "note": "its tower (lidar 19 to 21 m)"
+   },
+   {
+    "from_m": 0,
+    "to_m": 7.3,
+    "ew_m": 128.0,
+    "ns_m": 8.0,
+    "offset_east_m": -558.5,
+    "offset_south_m": -234.1,
+    "shape": "box",
+    "note": "the west battery's operating gallery (OSM way 211797376; lidar 6.3 to 7.1 m)"
+   },
+   {
+    "from_m": 0,
+    "to_m": 7.3,
+    "ew_m": 128.0,
+    "ns_m": 8.0,
+    "offset_east_m": -400.5,
+    "offset_south_m": -234.1,
+    "shape": "box",
+    "note": "the middle battery's operating gallery (OSM way 211797381)"
+   },
+   {
+    "from_m": 0,
+    "to_m": 7.3,
+    "ew_m": 128.0,
+    "ns_m": 8.0,
+    "offset_east_m": -242.5,
+    "offset_south_m": -234.1,
+    "shape": "box",
+    "note": "the east battery's operating gallery (OSM way 211797375)"
+   },
+   {
+    "from_m": 0,
+    "to_m": 7.4,
+    "ew_m": 10.5,
+    "ns_m": 23.8,
+    "offset_east_m": 41.8,
+    "offset_south_m": -53.5,
+    "shape": "box",
+    "note": "an outbuilding north-east of the Pump and Blower House (OSM way 211797362; lidar 4.9 and 6.6 m; a roof of this outline on the 1938-39 air photograph) [what it was not found]"
    }
   ],
   "colours": {
    "walls": [
-    0.62,
     0.42,
-    0.3
+    0.25,
+    0.2
    ],
    "crown": [
-    0.74,
-    0.71,
-    0.64
+    0.8,
+    0.77,
+    0.68
    ],
-   "note": "Red-brown brick, limestone trim."
+   "note": "Dark red-brown brick, pale terra-cotta trim, a stone plinth [colours ESTIMATED from today's colour photographs; the District's photographs of 1927-28 are black and white]."
   },
-  "lit_at_night": "Works lights.",
-  "distance_from_track_m": 335,
+  "lit_at_night": "The Pump and Blower House's windows lit (its pumps and blowers ran round the clock); a few lights in the other buildings.",
+  "distance_from_track_m": 331,
   "side": "south",
   "route_chainage_m": 22655,
   "sources": [
-   "https://news.wttw.com/2020/12/17/ask-geoffrey-chicago-s-beautiful-utility-buildings",
-   "https://images.chicagohistory.org/asset/121552",
+   "https://industrialscenery.blogspot.com/2016/07/mwrds-north-side-obrian-water.html",
+   "https://mwrd.org/sites/default/files/2019-10/Open%20House%20Chicago.pdf",
+   "https://mwrd.org/sites/default/files/documents/18_1019_OBrienWRP_Architectural_Tours.pdf",
+   "https://data.isgs.illinois.edu/arcgis/rest/services/Elevation/IL_Cook_DSM_2022/ImageServer",
+   "https://data.isgs.illinois.edu/arcgis/rest/services/Imagery/IL_Cook_1938_39/ImageServer",
    "https://www.openstreetmap.org/way/211797349"
   ],
-  "confidence": 2,
+  "confidence": 3,
   "height_ft_cited_m": null,
-  "notes": ""
+  "notes": "The whole works modelled in its own right (docs/DATA.md): the record stands at the Pump and Blower House and the model lays the other buildings and the tanks out from it. The first source reproduces the Sanitary District's own dated construction photographs (as posted by the Metropolitan Water Reclamation District). The chimney's height, the tanks' fittings and what two of the buildings were are estimated or assumed; an earlier description of round-arched windows and limestone was not borne out by the photographs.",
+  "grounds": {
+   "ew_m": 694.0,
+   "ns_m": 374.0,
+   "offset_east_m": -294.5,
+   "offset_south_m": -128.1,
+   "note": "the works' own ground between the North Shore Line's fence on the north, McCormick Boulevard on the east and Howard Street on the south, as far west as the west battery: no other building and no tree stands in it (the 1938-39 air photograph shows lawns, roads and tanks; today's later buildings and the trees the scene would scatter are kept out). The North Shore Line's substation yard north of the track lies outside it."
+  },
+  "model": {
+   "kind": "sewage_works",
+   "plan_m": [
+    92.0,
+    56.0
+   ],
+   "grid_deg": -11.43,
+   "note": "src/sewage_works.cpp: the Pump and Blower House in its own frame (its length lies 11.4 degrees south of east) and, laid out from it, the Grit Building, the Service Building with its water tower and chimney, the towered building, three operating galleries, three batteries of aeration tanks, thirty square final settling tanks and twelve round tanks; from the Cook County lidar surface of 2022 (ISGS), the 1938-39 air photograph, OpenStreetMap's outlines and the Sanitary District's photographs of 1927-28"
+  }
  },
  {
   "rank": 39,

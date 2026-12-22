@@ -71,7 +71,7 @@ extern const Placard PLACARDS[] = {
   {"St. Ignatius Church", 701.2f, 1995.6f, 36.0f},
   {"Howard Theatre", 89.0f, 77.0f, 22.2f},
   {"Norshore Theatre", -113.5f, 78.5f, 34.3f},
-  {"North Side Sewage Treatment Works", -3188.3f, -9.3f, 24.0f},
+  {"North Side Sewage Treatment Works", -3188.5f, -10.9f, 22.0f},
   {"Gas holder", -3255.4f, -671.3f, 50.0f},
   {"Skokie Shops", -3976.0f, -593.5f, 13.0f},
   {"Niles Township High School", -6298.4f, -197.0f, 20.0f},
