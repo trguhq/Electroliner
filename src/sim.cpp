@@ -274,6 +274,223 @@ static void build_signals() {
     g->sigLamp = lamp.finish();
 }
 
+// ---- A platform on the ground as it is drawn (not yet published) ----
+// The platforms were slabs at the rail's level with a skirt 1.6 m deep, whatever the ground did: on a bank the skirt hung
+// over the slope, in a cutting the slab lay in the bank. Each is now built piece by piece (5 m) on the ground under it:
+//  - a low platform (the North Shore's: a step above the rail) lies on its bench (src/world.cpp), its curb by the track
+//    and its back down into the ground, a ramp at each end; where the bank is too high for the fill to be widened it is
+//    a timber deck on posts with caps across, a railing along its back and across its end;
+//  - in a cutting a retaining wall stands behind it, as high as the ground it holds, and returns towards the track
+//    beyond the platform's ends as the bench does;
+//  - a high platform (the 'L''s closed local stations: wooden, at the cars' floor) is a deck on two rows of posts down
+//    to the ground, with a railing along its back, as the Rapid Transit's wooden platforms were.
+// ASSUMED: every size here (posts 0.2 m square a piece apart, a deck 0.25 m deep, railings 1.05 m, walls 0.35 m thick).
+static void pface(MeshBuilder& mb, V3 p0, V3 p1, V3 p2, V3 p3, V3 want, Col c) { if (dot(cross(p1 - p0, p3 - p0), want) < 0) mb.quad(p0, p3, p2, p1, c); else mb.quad(p0, p1, p2, p3, c); }
+// an upright post of square section (half its side h) standing at c (already relative to the anchor), turned to r and t
+static void ppost(MeshBuilder& mb, V3 c, V3 r, V3 t, double h, double y0, double y1, Col col) {
+    V3 a = c - r * h - t * h, b = c + r * h - t * h, d = c + r * h + t * h, e = c - r * h + t * h, lo = {0, y0 - c.y, 0}, hi = {0, y1 - c.y, 0};
+    pface(mb, a + lo, b + lo, b + hi, a + hi, t * -1.0, scale(col, 0.85)); pface(mb, b + lo, d + lo, d + hi, b + hi, r, col);
+    pface(mb, d + lo, e + lo, e + hi, d + hi, t, scale(col, 0.85)); pface(mb, e + lo, a + lo, a + hi, e + hi, r * -1.0, col);
+    pface(mb, a + hi, b + hi, d + hi, e + hi, V3{0, 1, 0}, col);
+}
+// a rail or a plank from a to b: `deep` high, seen from both sides
+static void prail(MeshBuilder& mb, V3 a, V3 b, double deep, Col col) { V3 up = {0, deep, 0}; mb.quad(a, b, b + up, a + up, col); mb.quad(b, a, a + up, b + up, col); }
+// The way down from a platform that stands above the ground about it (station_way, further on): steps from its back edge
+// at `s` (their middle line), HEAD_W wide; on: there are steps. Where: at the end by a street that passes under the line
+// (the platform begins beyond the bridge), or where one of the scene's cinder paths to a station begins.
+struct PlatSteps { bool on; double s; bool bridge; double toS; };       // bridge: a path runs on from their foot to the street at toS
+static const double HEAD_W = 1.5;
+static void platform_fitted(MeshBuilder& mb, const RouteData& rd, const StationPlat& p, V3 anchor, Col c, bool snow, const PlatSteps& steps) {
+    const double L = p.s1 - p.s0, sd = p.side; const int n = (int)(L / 5 + 0.999);
+    const Col wood = rgb(0.40, 0.34, 0.27), postc = rgb(0.31, 0.26, 0.21), railc = rgb(0.34, 0.30, 0.25), wallc = snow ? rgb(0.70, 0.70, 0.71) : rgb(0.63, 0.62, 0.58);
+    const V3 up = {0, 1, 0};
+    struct J { V3 I, O, r, t; double y, gO, gI, gM, form; };
+    J* j = (J*)el_alloc(sizeof(J) * (usize)(n + 1));
+    for (int k = 0; k <= n; k++) {
+        const double s = p.s0 + L * k / n; const Frame f = route_frame(rd, s); J& q = j[k];
+        q.r = f.r; q.t = f.t; q.I = f.p + f.r * p.in; q.O = f.p + f.r * p.out; q.y = f.p.y + p.h; q.form = world_form_level(rd, s);
+        const V3 b = q.O + f.r * (sd * 0.15), m = (q.I + q.O) * 0.5;
+        q.gO = world_ground(rd, b.x, b.z); q.gI = world_ground(rd, q.I.x, q.I.z); q.gM = world_ground(rd, m.x, m.z);
+    }
+    auto at = [&](V3 w, double y) { return V3{w.x - anchor.x, y - anchor.y, w.z - anchor.z}; };
+    const double DECK = 0.25, HOLD = 1.3;                     // a timber deck's depth; how far under its top a low platform's back still stands in the ground
+    auto timber = [&](int k) { return p.high || j[k].y - j[k].gO > HOLD || j[k + 1].y - j[k + 1].gO > HOLD; };
+    auto railing = [&](V3 a, double ya, V3 b, double yb) {       // from a to b (the world's), posts at both
+        for (int e = 0; e < 2; e++) { const V3 q = e ? b : a; ppost(mb, at(q, e ? yb : ya), V3{1, 0, 0}, V3{0, 0, 1}, 0.05, (e ? yb : ya) - anchor.y, (e ? yb : ya) + 1.05 - anchor.y, railc); }
+        prail(mb, at(a, ya + 0.95), at(b, yb + 0.95), 0.10, railc); prail(mb, at(a, ya + 0.50), at(b, yb + 0.50), 0.08, railc);
+    };
+    for (int k = 0; k < n; k++) {
+        const J &a = j[k], &b = j[k + 1]; const bool tb = timber(k);
+        const Col top = tb ? (snow ? rgb(0.80, 0.81, 0.84) : (p.high ? c : wood)) : c;
+        pface(mb, at(a.I, a.y), at(a.O, a.y), at(b.O, b.y), at(b.I, b.y), up, top);
+        if (!tb) {
+            pface(mb, at(a.I, a.form - 0.25), at(a.I, a.y), at(b.I, b.y), at(b.I, b.form - 0.25), a.r * -sd, scale(c, 0.7));      // the curb by the track
+            if (a.gO < a.y || b.gO < b.y) pface(mb, at(a.O, m_min(a.gO, a.y) - 0.3), at(a.O, a.y), at(b.O, b.y), at(b.O, m_min(b.gO, b.y) - 0.3), a.r * sd, scale(c, 0.7));      // its back, into the ground
+            continue;
+        }
+        const Col fc = scale(p.high ? c : wood, 0.75);
+        pface(mb, at(a.I, a.y - DECK), at(a.I, a.y), at(b.I, b.y), at(b.I, b.y - DECK), a.r * -sd, fc);
+        pface(mb, at(a.O, a.y - DECK), at(a.O, a.y), at(b.O, b.y), at(b.O, b.y - DECK), a.r * sd, fc);
+        pface(mb, at(a.I, a.y - DECK), at(a.O, a.y - DECK), at(b.O, b.y - DECK), at(b.I, b.y - DECK), up * -1.0, scale(fc, 0.6));
+        for (int e = 0; e < 2; e++) {                                // its posts, at the piece's first joint and at its last where no timber piece follows
+            if (e && k + 1 < n && timber(k + 1)) continue;
+            const J& q = e ? b : a; const double yu = q.y - DECK - 0.22;
+            const V3 pi = q.I + q.r * (sd * 0.30), po = q.O - q.r * (sd * 0.22), pm = (q.I + q.O) * 0.5;
+            if (yu - q.gO > 0.15) ppost(mb, at(po, q.gO), q.r, q.t, 0.10, q.gO - 0.4 - anchor.y, yu - anchor.y, postc);
+            if (yu - q.gI > 0.15) ppost(mb, at(pi, q.gI), q.r, q.t, 0.10, q.gI - 0.4 - anchor.y, yu - anchor.y, postc);
+            if (!p.high && yu - q.gM > 0.6) ppost(mb, at(pm, q.gM), q.r, q.t, 0.10, q.gM - 0.4 - anchor.y, yu - anchor.y, postc);
+            const V3 c0 = q.I + q.r * (sd * 0.12) - q.t * 0.11, c1 = q.O - q.r * (sd * 0.06) - q.t * 0.11, c2 = c1 + q.t * 0.22, c3 = c0 + q.t * 0.22;      // the cap across them
+            pface(mb, at(c0, yu), at(c1, yu), at(c1, yu + 0.22), at(c0, yu + 0.22), q.t * -1.0, postc); pface(mb, at(c3, yu), at(c2, yu), at(c2, yu + 0.22), at(c3, yu + 0.22), q.t, postc);
+            pface(mb, at(c0, yu), at(c1, yu), at(c2, yu), at(c3, yu), up * -1.0, scale(postc, 0.7));
+        }
+        // the railing along its back, open at the head of the steps
+        const double sa = p.s0 + L * k / n, sb = p.s0 + L * (k + 1) / n, g0 = steps.s - HEAD_W / 2 - 0.1, g1 = steps.s + HEAD_W / 2 + 0.1;
+        const V3 ra = a.O - a.r * (sd * 0.08), rb = b.O - b.r * (sd * 0.08);
+        auto along = [&](double s) { const double u = (s - sa) / (sb - sa); return ra + (rb - ra) * u; };
+        auto yAt = [&](double s) { const double u = (s - sa) / (sb - sa); return a.y + (b.y - a.y) * u; };
+        if (!steps.on || g1 <= sa || g0 >= sb) railing(ra, a.y, rb, b.y);
+        else { if (g0 - sa > 0.4) railing(ra, a.y, along(g0), yAt(g0)); if (sb - g1 > 0.4) railing(along(g1), yAt(g1), rb, b.y); }
+    }
+    for (int e = 0; e < 2; e++) {                                    // its ends: a ramp down to the ground, or a timber deck's end closed and railed
+        const J& q = j[e ? n : 0]; const V3 out = q.t * (e ? 1.0 : -1.0);
+        if (timber(e ? n - 1 : 0)) {
+            pface(mb, at(q.I, q.y - DECK), at(q.O, q.y - DECK), at(q.O, q.y), at(q.I, q.y), out, scale(p.high ? c : wood, 0.6));
+            railing(q.I + q.r * (sd * 0.5), q.y, q.O - q.r * (sd * 0.08), q.y);
+            continue;
+        }
+        const double run = 1.8; const V3 fi = q.I + out * run, fo = q.O + out * run;
+        const double yi = world_ground(rd, fi.x, fi.z) + 0.04, yo = world_ground(rd, fo.x, fo.z) + 0.04, lo = m_min(m_min(yi, yo), m_min(q.gO, q.gI)) - 0.3;
+        pface(mb, at(q.I, q.y), at(q.O, q.y), at(fo, yo), at(fi, yi), up, scale(c, 0.93));
+        pface(mb, at(q.I, lo), at(q.I, q.y), at(fi, yi), at(fi, lo), q.r * -sd, scale(c, 0.7)); pface(mb, at(q.O, lo), at(q.O, q.y), at(fo, yo), at(fo, lo), q.r * sd, scale(c, 0.7));
+        pface(mb, at(fi, lo), at(fo, lo), at(fo, yo), at(fi, yi), out, scale(c, 0.6));
+    }
+    el_free(j);
+    if (p.high) return;
+    // the retaining wall behind it where the bench is cut into a bank: along the bench's edge, through its tapers
+    struct Wp { V3 f, b; double y0, y1; bool on; }; Wp prev = {}; bool have = false;
+    for (double s = p.s0 - 8; s <= p.s1 + 8.01; s += 1) {
+        double edge; Wp w = {}; const Frame f = route_frame(rd, s);
+        if (world_bench(rd, s, p.side, edge)) {
+            w.f = f.p + f.r * (edge + sd * 0.03); w.b = f.p + f.r * (edge + sd * 0.38);
+            const V3 g = f.p + f.r * (edge + sd * 0.45); const double gw = world_ground(rd, g.x, g.z), zb = world_form_level(rd, s);
+            w.y0 = zb - 0.3; w.y1 = gw + 0.15; w.on = gw - zb > 0.45;
+            if (!w.on) w.y1 = zb;
+        }
+        if (have && (w.on || prev.on) && (w.y1 > w.y0 || prev.y1 > prev.y0) && w.y0 != 0 && prev.y0 != 0) {
+            pface(mb, at(prev.f, prev.y0), at(w.f, w.y0), at(w.f, w.y1), at(prev.f, prev.y1), f.r * -sd, wallc);
+            pface(mb, at(prev.f, prev.y1), at(w.f, w.y1), at(w.b, w.y1), at(prev.b, prev.y1), up, scale(wallc, 1.08));
+        }
+        prev = w; have = true;
+    }
+}
+
+// ---- The way to a low platform (not yet published) ----
+// Nothing led to most of them: a platform began 14 m beyond its street with bare ballast between, or stood on a bank
+// with the street under a bridge beside it. Now, at each end of a low platform:
+//  - a street that crosses on the level within 45 m: a beaten cinder path along the shoulder from the crossing to the
+//    foot of the platform's ramp;
+//  - a street that passes under the line there (the platform begins beyond the bridge): steps down the bank from the
+//    platform's back edge, and a cinder path from their foot along the bank to the street;
+// and where one of the scene's cinder paths to a station begins behind the platform (tools/build_scene.py lays one where
+// the nearest road passes at a distance), steps down the bank to it if it lies lower.
+// ASSUMED: all of it. The steps are timber, 7 1/2 in risers on 11 in treads, with a handrail each side, on posts where
+// the bank falls away faster than they do.
+static PlatSteps platform_steps(const World& w, const StationPlat& p) {
+    const RouteData& rd = *w.route; const SceneData& sc = *w.scene; PlatSteps st = {false, 0, false, 0};
+    if (p.high) return st;
+    for (int e = 0; e < 2; e++) {                                  // a street on the level at this end: no steps wanted for it
+        const double end = e ? p.s1 : p.s0;
+        for (int i = 0; i < sc.ncross; i++) { const double d = e ? sc.cross[i].s - end : end - sc.cross[i].s; if (d > 0 && d < 45) return st; }
+    }
+    for (int e = 0; e < 2 && !st.on; e++) {                        // a street under the line just beyond this end
+        const double end = e ? p.s1 : p.s0;
+        for (int k = 0; k < rd.nspans; k++) {
+            const RouteSpan& sp = rd.spans[k]; if (sp.kind != SPAN_BRIDGE || sp.s1 - sp.s0 > 400) continue;
+            const double d = e ? sp.s0 - end : end - sp.s1;
+            if (d > 0 && d < 16) { st.on = true; st.bridge = true; st.s = e ? end - 1.5 : end + 1.5; st.toS = e ? sp.s0 - 0.5 : sp.s1 + 0.5; }
+        }
+    }
+    if (st.on) return st;
+    const int sec = (int)(p.s0 / SECTION_LEN);                       // one of the scene's paths beginning behind the platform
+    for (int q = sec - 1; q <= sec + 1; q++) {
+        if (q < 0 || q >= sc.nsec) continue;
+        for (int r = sc.roadSec[q]; r < sc.roadSec[q + 1]; r++) {
+            const SceneRoad& road = sc.roads[r]; if (road.kind != ROAD_PATH || road.n < 2) continue;
+            const float* pt = sc.rpts + road.first * 2; double ps, pl; route_locate(rd, pt[0], pt[1], ps, pl);
+            if (ps < p.s0 - 3 || ps > p.s1 + 3 || pl * p.side < 3.0 || pl * p.side > m_abs(p.out) + 6) continue;      // (they begin 7 m out from our track: behind the east platform, on the west one)
+            st.on = true; st.s = m_clamp(ps, p.s0 + 1.5, p.s1 - 1.5);
+        }
+    }
+    return st;
+}
+// (for the tools' audit) what leads to a low platform: 0 nothing, 1 a path from a level crossing, 2 steps and a path to the street under a bridge, 3 steps to one of the scene's paths
+int sim_platform_way(const World& w, const StationPlat& p) {
+    if (p.high) return 0;
+    for (int e = 0; e < 2; e++) for (int i = 0; i < w.scene->ncross; i++) { const double d = e ? w.scene->cross[i].s - p.s1 : p.s0 - w.scene->cross[i].s; if (d > 0 && d < 45) return 1; }
+    const PlatSteps st = platform_steps(w, p);
+    return st.on ? (st.bridge ? 2 : 3) : 0;
+}
+static void station_way(MeshBuilder& mb, const World& w, const StationPlat& p, const PlatSteps& steps, V3 anchor, bool snow) {
+    const RouteData& rd = *w.route; const SceneData& sc = *w.scene; const double sd = p.side; const V3 up = {0, 1, 0};
+    const Col pathc = snow ? rgb(0.78, 0.79, 0.81) : rgb(0.53, 0.50, 0.45), wood = snow ? rgb(0.74, 0.75, 0.78) : rgb(0.42, 0.36, 0.28), postc = rgb(0.31, 0.26, 0.21), railc = rgb(0.34, 0.30, 0.25);
+    auto at = [&](V3 q, double y) { return V3{q.x - anchor.x, y - anchor.y, q.z - anchor.z}; };
+    if (p.high) return;
+    for (int e = 0; e < 2; e++) {                                  // the path along the shoulder from a level crossing
+        const double end = e ? p.s1 : p.s0, dir = e ? 1 : -1;
+        int best = -1; double bd = 45;
+        for (int i = 0; i < sc.ncross; i++) { const double d = e ? sc.cross[i].s - end : end - sc.cross[i].s; if (d > 0 && d < bd) { bd = d; best = i; } }
+        if (best < 0) continue;
+        const SceneCrossing& c = sc.cross[best]; const Frame fc = route_frame(rd, c.s);
+        const double ul = m_sqrt(c.ux * c.ux + c.uz * c.uz), across = ul > 1e-6 ? m_abs((c.ux * fc.r.x + c.uz * fc.r.z) / ul) : 1;
+        const double reach = m_min((c.width / 2 + 0.6) / m_max(across, 0.3), 14.0);       // how far along the line the street's paving reaches from its middle
+        const double a = end + dir * 1.8, b = c.s - dir * reach;
+        if ((b - a) * dir < 1.0) continue;
+        const int n = (int)(m_abs(b - a) / 2.5) + 1; V3 pi = {0, 0, 0}, po = {0, 0, 0}; double yi = 0, yo = 0;
+        for (int k = 0; k <= n; k++) {
+            const double s = a + (b - a) * k / n; const Frame f = route_frame(rd, s);
+            const V3 qi = f.p + f.r * (p.in + sd * 0.05), qo = f.p + f.r * (p.in + sd * 0.80);
+            const double zi = world_ground(rd, qi.x, qi.z) + 0.05, zo = world_ground(rd, qo.x, qo.z) + 0.05;
+            if (k) pface(mb, at(pi, yi), at(po, yo), at(qo, zo), at(qi, zi), up, pathc);
+            pi = qi; po = qo; yi = zi; yo = zo;
+        }
+    }
+    if (!steps.on) return;
+    // the steps: from the back edge at steps.s, straight out and down at 7 1/2 in 11 until they meet the ground
+    const Frame f = route_frame(rd, steps.s); const V3 out = f.r * sd, head = f.p + f.r * p.out; const double deck = f.p.y + p.h;
+    const double RISE = 0.19, GO = 0.28;
+    int nt = 0; double footG = deck;
+    for (int k = 1; k <= 60; k++) { const V3 q = head + out * (k * GO); const double g = world_ground(rd, q.x, q.z); if (deck - k * RISE <= g + 0.06) { nt = k; footG = g; break; } if (k == 60) { nt = 60; footG = g; } }
+    if (deck - footG < 0.35 || nt < 2) return;
+    const V3 half = f.t * (HEAD_W / 2);
+    for (int k = 0; k < nt; k++) {
+        const double y = deck - (k + 1) * RISE; const V3 a = head + out * (k * GO), b = head + out * ((k + 1) * GO);
+        pface(mb, at(a - half, y), at(a + half, y), at(b + half, y), at(b - half, y), up, wood);                               // the tread
+        pface(mb, at(a - half, y), at(a + half, y), at(a + half, y + RISE), at(a - half, y + RISE), out, scale(wood, 0.72));   // the riser
+    }
+    for (int e = -1; e <= 1; e += 2) {                               // a stringer and a handrail each side, posts under them
+        const V3 h0 = head + f.t * (e * HEAD_W / 2), h1 = h0 + out * (nt * GO); const double y1 = deck - nt * RISE;
+        mb.quad(at(h0, deck - 0.32), at(h1, y1 - 0.32), at(h1, y1), at(h0, deck), scale(wood, 0.8)); mb.quad(at(h1, y1 - 0.32), at(h0, deck - 0.32), at(h0, deck), at(h1, y1), scale(wood, 0.8));
+        prail(mb, at(h0, deck + 0.90), at(h1, y1 + 0.90), 0.09, railc);
+        for (int k = 0; k <= nt; k += 6) {
+            const int kk = k > nt - 3 ? nt : k; const V3 q = head + f.t * (e * HEAD_W / 2) + out * (kk * GO); const double y = deck - kk * RISE, g = world_ground(rd, q.x, q.z);
+            ppost(mb, at(q, y), f.r, f.t, 0.045, y - anchor.y, y + 0.95 - anchor.y, railc);
+            if (y - 0.32 - g > 0.35) ppost(mb, at(q, g), f.r, f.t, 0.09, g - 0.4 - anchor.y, y - 0.30 - anchor.y, postc);
+            if (kk == nt) break;
+        }
+    }
+    if (!steps.bridge) return;
+    // and from their foot along the bank to the street under the bridge
+    const double lat = p.out + sd * (nt * GO + 0.7), a = steps.s, b = steps.toS; const int n = (int)(m_abs(b - a) / 2.5) + 1;
+    V3 pi = {0, 0, 0}, po = {0, 0, 0}; double yi = 0, yo = 0;
+    for (int k = 0; k <= n; k++) {
+        const double s = a + (b - a) * k / n + (k == 0 ? (b > a ? -1.0 : 1.0) * (HEAD_W / 2 + 0.3) : 0); const Frame g = route_frame(rd, s);
+        const V3 qi = g.p + g.r * (lat - sd * 0.6), qo = g.p + g.r * (lat + sd * 0.6);
+        const double zi = world_ground(rd, qi.x, qi.z) + 0.07, zo = world_ground(rd, qo.x, qo.z) + 0.07;
+        if (k) pface(mb, at(pi, yi), at(po, yo), at(qo, zo), at(qi, zi), up, pathc);
+        pi = qi; po = qo; yi = zi; yo = zo;
+    }
+}
+
 // Stations, as guesses until photographs or plans are to hand: platforms of the right
 // kind in the right place, and at Dempster Street a plain station building.
 static void build_stations(const World& w) {
@@ -476,10 +693,17 @@ static void build_stations(const World& w) {
     // The Evanston line's station buildings, canopies and stairs as they stood in 1950 (src/ev_stations.cpp): the fixtures on
     // the platforms into this mesh, each building into meshes of its own (drawn by distance, sim_draw)
     g->nev = ev_stations_build(w, mb, lights, anchor, g->ev, EV_MAX);
+    // (not yet published) The platforms beside the track are world.cpp's list (each clear of the bridges, on the ground as
+    // it is drawn: platform_fitted, above); a station's lamps and shelter stand only where its platforms are
+    const StationPlat* PL = nullptr; const int NPL = world_platforms(&PL);
+    auto platsOf = [&](int station, Col c) {
+        for (int k = 0; k < NPL; k++) if (PL[k].station == station) { const PlatSteps steps = platform_steps(w, PL[k]); platform_fitted(mb, rd, PL[k], anchor, c, snow, steps); station_way(mb, w, PL[k], steps, anchor, snow); }
+    };
+    auto extentOf = [&](int station, double& a, double& b) { for (int k = 0; k < NPL; k++) if (PL[k].station == station) { a = PL[k].s0; b = PL[k].s1; return true; } return false; };
     // Dempster Street: low platforms, a shelter, and the station building on the east side
-    double e = route_length(rd);
-    for (int i = 0; i < w.scene->nstations; i++) if (w.scene->stations[i].kind == STATION_MAIN) e = w.scene->stations[i].s + 10;
-    platform(e - 125, e - 5, 1.9, 5.5, 0.22, conc); platform(e - 125, e - 5, -TRACK_SPACING - 5.5, -TRACK_SPACING - 1.9, 0.22, conc);
+    double e = route_length(rd); int mainAt = -1;
+    for (int i = 0; i < w.scene->nstations; i++) if (w.scene->stations[i].kind == STATION_MAIN) { e = w.scene->stations[i].s + 10; mainAt = i; }
+    platsOf(mainAt, conc);
     canopy(e - 90, e - 40, -TRACK_SPACING - 3.7, 0.22);
     for (double q = e - 118; q < e - 8; q += 18) { lamp(q, 4.6, 0.22, true); lamp(q + 9, -TRACK_SPACING - 4.6, 0.22, q + 9 < e - 90 || q + 9 > e - 40); }
     Frame f = route_frame(rd, e - 40);
@@ -583,32 +807,37 @@ static void build_stations(const World& w) {
             }
             continue;
         }
+        double pa = st.s, pb = st.s; const bool hasPlat = extentOf(i, pa, pb);      // where its platforms lie (cut short or moved clear of a bridge)
+        auto on = [&](double q) { return q > pa + 0.6 && q < pb - 0.6; };
         if (st.kind == STATION_HALT) {                                            // a Wisconsin local: low platforms, a small shelter, lamps
-            platform(st.s - 70, st.s + 6, 1.9, 4.6, 0.22, conc); platform(st.s - 70, st.s + 6, -TRACK_SPACING - 4.6, -TRACK_SPACING - 1.9, 0.22, conc);
-            canopy(st.s - 46, st.s - 36, 3.4, 0.22);
-            for (double q = st.s - 60; q < st.s + 2; q += 28) { lamp(q, 4.0, 0.22, q < st.s - 46 || q > st.s - 36); lamp(q + 14, -TRACK_SPACING - 4.0, 0.22, true); }
+            platsOf(i, conc);
+            if (hasPlat) canopy(m_max(st.s - 46, pa + 2), st.s - 36, 3.4, 0.22);
+            for (double q = st.s - 60; q < st.s + 2; q += 28) { if (on(q)) lamp(q, 4.0, 0.22, q < st.s - 46 || q > st.s - 36); if (on(q + 14)) lamp(q + 14, -TRACK_SPACING - 4.0, 0.22, true); }
             continue;
         }
         if (st.kind == STATION_STOP || st.kind == STATION_LOCAL) {                // a wayside station: low platforms, a shelter, a few cars
             // (the Skokie Valley stations of 1926 were stucco with red tile roofs: "Insull Spanish")
             bool spanish = st.kind == STATION_LOCAL;
             Col wallc = spanish ? rgb(0.86, 0.80, 0.66) : brick, roofc = spanish ? rgb(0.62, 0.27, 0.18) : roof;
-            platform(st.s - 95, st.s + 8, 1.9, 5.0, 0.22, conc); platform(st.s - 95, st.s + 8, -TRACK_SPACING - 5.0, -TRACK_SPACING - 1.9, 0.22, conc);
+            platsOf(i, conc);
             Frame fh = route_frame(rd, st.s - 45);
             // A station drawn as a landmark of its own (src/depot.cpp: its building, canopy and shelters, at Racine, Zion,
             // Edison Court and North Chicago Junction) has no stand-in canopy, and its platforms' lamps hang under its canopies
             V3 oc; const SkyDepot* own = skyline_station_near(fh.p.x, fh.p.z, 90, &oc);
             const StationSpec* sp = own ? station_spec(own->style) : nullptr;
             if (!sp) {
-                canopy(st.s - 60, st.s - 35, 3.6, 0.22);
-                for (double q = st.s - 85; q < st.s + 5; q += 26) { lamp(q, 4.3, 0.22, q < st.s - 60 || q > st.s - 35); lamp(q + 13, -TRACK_SPACING - 4.3, 0.22, true); }
+                canopy(m_max(st.s - 60, pa + 2), st.s - 35, 3.6, 0.22);
+                for (double q = st.s - 85; q < st.s + 5; q += 26) { if (on(q)) lamp(q, 4.3, 0.22, q < st.s - 60 || q > st.s - 35); if (on(q + 13)) lamp(q + 13, -TRACK_SPACING - 4.3, 0.22, true); }
             } else {
                 double sb, lb; route_locate(rd, oc.x, oc.z, sb, lb);
                 const double latB = lb > 0 ? 4.3 : -TRACK_SPACING - 4.3, latF = lb > 0 ? -TRACK_SPACING - 4.3 : 4.3;
                 for (double q = st.s - 85; q < st.s + 5; q += 13) {
-                    if (q > sb + sp->cA + 1 && q < sb + sp->cB - 1) lamp(q, latB, 0.22, false);
-                    else if (((int)((q - st.s + 85) / 13)) % 2 == 0) lamp(q, latB, 0.22, true);
                     const double q2 = q + 6.5;
+                    if (on(q)) {
+                        if (q > sb + sp->cA + 1 && q < sb + sp->cB - 1) lamp(q, latB, 0.22, false);
+                        else if (((int)((q - st.s + 85) / 13)) % 2 == 0) lamp(q, latB, 0.22, true);
+                    }
+                    if (!on(q2)) continue;
                     if (sp->sB > sp->sA && q2 > sb + sp->sA + 1 && q2 < sb + sp->sB - 1) lamp(q2, latF, 0.22, false);
                     else if (((int)((q - st.s + 85) / 13)) % 2 == 1) lamp(q2, latF, 0.22, true);
                 }
@@ -621,8 +850,15 @@ static void build_stations(const World& w) {
             double hx = spanish ? 3.2 : 2.2, hz = spanish ? 6.0 : 3.2;
             V3 X = fh.r, Z = fh.t, Yv = {0, 1, 0};
             auto P = [&](double a, double b, double c2) { return o + X * a + Yv * b + Z * c2; };
-            mb.quad(P(-hx, -0.4, -hz), P(hx, -0.4, -hz), P(hx, 2.9, -hz), P(-hx, 2.9, -hz), scale(wallc, 0.9)); mb.quad(P(hx, -0.4, hz), P(-hx, -0.4, hz), P(-hx, 2.9, hz), P(hx, 2.9, hz), scale(wallc, 0.9));
-            mb.quad(P(-hx, -0.4, hz), P(-hx, -0.4, -hz), P(-hx, 2.9, -hz), P(-hx, 2.9, hz), wallc); mb.quad(P(hx, -0.4, -hz), P(hx, -0.4, hz), P(hx, 2.9, hz), P(hx, 2.9, -hz), wallc);
+            // (not yet published) Its floor at the platform's level, its walls down into the ground under it wherever that
+            // lies (they stopped 0.4 m under the rail: on a bank the house hung in the air, 2.5 m at Highmoor); where the
+            // ground stands higher than the rail, the house on that ground
+            double g0 = 1e9, g1 = -1e9;
+            for (int ca = -1; ca <= 1; ca++) for (int cb = -1; cb <= 1; cb++) { const V3 q = fh.p + X * (9.0 + ca * hx) + Z * (cb * hz); const double g = world_ground(rd, q.x, q.z) - fh.p.y; g0 = m_min(g0, g); g1 = m_max(g1, g); }
+            if (g1 > 0.25) { o.y += g1 - 0.15; g0 -= g1 - 0.15; }
+            const double yb = m_min(-0.4, g0 - 0.3);
+            mb.quad(P(-hx, yb, -hz), P(hx, yb, -hz), P(hx, 2.9, -hz), P(-hx, 2.9, -hz), scale(wallc, 0.9)); mb.quad(P(hx, yb, hz), P(-hx, yb, hz), P(-hx, 2.9, hz), P(hx, 2.9, hz), scale(wallc, 0.9));
+            mb.quad(P(-hx, yb, hz), P(-hx, yb, -hz), P(-hx, 2.9, -hz), P(-hx, 2.9, hz), wallc); mb.quad(P(hx, yb, -hz), P(hx, yb, hz), P(hx, 2.9, hz), P(hx, 2.9, -hz), wallc);
             double ex = hx + 0.9, ez = hz + 0.9, rz = hz - hx * 0.8, top = 2.9 + hx * 0.55;
             mb.quad(P(-ex, 2.8, ez), P(-ex, 2.8, -ez), P(0, top, -rz), P(0, top, rz), roofc); mb.quad(P(ex, 2.8, -ez), P(ex, 2.8, ez), P(0, top, rz), P(0, top, -rz), scale(roofc, 0.9));
             mb.tri(mb.vert(P(-ex, 2.8, -ez), Z * -1.0, scale(roofc, 0.8)), mb.vert(P(ex, 2.8, -ez), Z * -1.0, scale(roofc, 0.8)), mb.vert(P(0, top, -rz), Z * -1.0, scale(roofc, 0.8)));
@@ -641,25 +877,26 @@ static void build_stations(const World& w) {
             continue;
         }
         bool cut = st.kind == STATION_CUT;
-        double a = cut ? st.s - 38 : st.s + 14, b = a + 76;
-        platform(a, b, 1.65, 4.4, 1.05, weathered); platform(a, b, -TRACK_SPACING - 4.4, -TRACK_SPACING - 1.65, 1.05, weathered);
+        if (!hasPlat) continue;
+        double a = pa, b = pb;
+        platsOf(i, weathered);
         for (double q = a + 8; q < b - 4; q += 20) { lamp(q, 3.9, 1.05, true); lamp(q + 10, -TRACK_SPACING - 3.9, 1.05, true); }      // standing lanterns
-        Frame fs = route_frame(rd, cut ? st.s : st.s + 30);
+        Frame fs = route_frame(rd, cut ? st.s : m_clamp(st.s + 30, a + 6, b - 6));
         if (cut) {
             // stairs from each platform up to the street bridge, and a small station house on the bridge
             double deck = fs.p.y + 5.4;
             for (int o = 0; o < sc.novers; o++) if (m_abs(sc.overs[o].s - st.s) < 30) deck = world_over_level(w, o);
             for (int side = -1; side <= 1; side += 2) {
                 double l0 = side > 0 ? 3.0 : -TRACK_SPACING - 4.4, l1 = side > 0 ? 4.4 : -TRACK_SPACING - 3.0;
-                const int N = 12;
+                const int N = 12; const double way = (a + b) / 2 < st.s ? -1 : 1;      // the platforms lie on one side of the bridge: the stairs come up to it from there
                 for (int k = 0; k < N; k++) {
-                    Frame fa = route_frame(rd, st.s + 16 - k * 0.9);
+                    Frame fa = route_frame(rd, st.s + way * (16 - k * 0.9));
                     double y0 = fa.p.y + 1.05 + (deck - fa.p.y - 1.05) * k / N, y1 = fa.p.y + 1.05 + (deck - fa.p.y - 1.05) * (k + 1) / N;
-                    V3 p0 = fa.p + fa.r * l0 - anchor, p1 = fa.p + fa.r * l1 - anchor, t = fa.t * -0.9;
+                    V3 p0 = fa.p + fa.r * l0 - anchor, p1 = fa.p + fa.r * l1 - anchor, t = fa.t * (-0.9 * way);
                     p0.y = p1.y = y1 - anchor.y;
-                    mb.quad(p0, p1, p1 + t, p0 + t, weathered);
+                    pface(mb, p0, p1, p1 + t, p0 + t, V3{0, 1, 0}, weathered);
                     V3 q0 = p0, q1 = p1; q0.y = q1.y = y0 - anchor.y;
-                    mb.quad(q0, q1, p1, p0, scale(weathered, 0.8));
+                    pface(mb, q0, q1, p1, p0, fa.t * way, scale(weathered, 0.8));
                 }
             }
             V3 o = fs.p + fs.r * 7.5 - anchor; o.y = deck - anchor.y;
@@ -682,7 +919,9 @@ static void build_stations(const World& w) {
                 mb.quad(top - wd, foot - wd, foot - wd + rf, top - wd + rf, board);
                 mb.quad(foot + wd, top + wd, top + wd + rf, foot + wd + rf, board);
             }
-            sbox(mb, o + V3{-3.2, -0.5, -4.5}, o + V3{3.2, 3.3, 4.5}, brick);
+            double low = 1e9;                                             // (its walls down into the ground under every corner)
+            for (int ca = -1; ca <= 1; ca += 2) for (int cb = -1; cb <= 1; cb += 2) low = m_min(low, world_ground(rd, o.x + anchor.x + ca * 3.2, o.z + anchor.z + cb * 4.5) - anchor.y);
+            sbox(mb, o + V3{-3.2, m_min(-0.5, low - 0.3 - o.y), -4.5}, o + V3{3.2, 3.3, 4.5}, brick);
             sbox(mb, o + V3{-4.0, 3.3, -5.3}, o + V3{4.0, 3.55, 5.3}, roof);
             sbox(mb, o + V3{-2.4, 3.55, -3.6}, o + V3{2.4, 4.3, 3.6}, roof);
         }

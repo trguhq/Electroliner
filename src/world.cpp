@@ -149,22 +149,119 @@ static bool in_line_street(double s, double margin) { line_runs(); for (int i = 
 static bool line_street_overlaps(double a, double b) { line_runs(); for (int i = 0; i < NLRUNS; i++) if (b > LRUNS[i].a && a < LRUNS[i].b) return true; return false; }
 const double RAIL_H = 0.17, TIE_H = 0.18;
 
+// ---- Stations on their own ground (not yet published) ----
+// A station's platforms were drawn at the rail's level whatever the ground beside them did: the formation is 2.7 m wide
+// outside a track's centre line and the ground runs from its edge straight to the first surveyed column (8 m out from
+// our track, which is 4 m from the other track's centre), so on a bank a platform's back hung out over the slope and in
+// a cutting it lay buried in the bank. A low platform (the North Shore's: cinders or concrete a step above the rail) now
+// has a bench of its own: the formation is carried out level under it and half a metre behind it, and from the bench's
+// edge
+//  - on a bank the fill is widened: a slope of 1 in 1.5 down to where it meets the ground as surveyed;
+//  - in a cutting the bank is cut back and held: the ground steps up to its own level 0.2 m behind the edge, where
+//    src/sim.cpp stands a retaining wall;
+//  - on the level it runs out to the ground over a metre.
+// Where the bank stands more than BENCH_FILL above the ground the fill is not widened (over the next metre of height
+// the bench draws in to nothing): there the platform is a timber one on posts (src/sim.cpp). The bench runs on BENCH_END
+// beyond the platform's ends, under its ramps, and is eased in and out over BENCH_TAPER beyond that. ASSUMED throughout: no drawing or photograph of any of these
+// platforms' foundations was found; the forms are the usual ones of the time (docs/DATA.md).
+// Two columns each side carry it, between the formation's edge and the first surveyed column; away from a platform they
+// lie on the formation's edge and draw nothing.
+static StationPlat PLATS[256]; static int NPLATS = 0;
+static const int PLAT_PER_SEC = 4;
+static short* PLAT_SEC = nullptr; static int PLAT_NSEC = 0;      // each section: up to four of PLATS that reach into it (-1: no more)
+const double BENCH_BACK = 0.5, BENCH_END = 2.0, BENCH_TAPER = 4.0, BENCH_FILL = 2.2, BENCH_FADE = 1.0, BENCH_CLEAR = 7.0;      // BENCH_END: the bench runs on this far beyond a platform's end, under its ramp
+int world_platforms(const StationPlat** list) { *list = PLATS; return NPLATS; }
+double world_form_level(const RouteData& rd, double s) { return route_frame(rd, s).p.y - form_drop(s); }
+// The bench is one with the ground's mesh, whose rows lie every 10 m: a knot within a metre of a row is put on it
+static double bench_snap(double k) { double r = m_floor(k / 10 + 0.5) * 10; return m_abs(k - r) < 1.0 ? r : k; }
+// where a platform's bench begins to ease in, is full from and to, and has eased out
+static void bench_knots(const StationPlat& p, double* k) { k[1] = bench_snap(p.s0 - BENCH_END); k[2] = bench_snap(p.s1 + BENCH_END); k[0] = bench_snap(k[1] - BENCH_TAPER); k[3] = bench_snap(k[2] + BENCH_TAPER); }
+// the ground on one side as surveyed: from the formation's edge out over the surveyed columns (metres out from our track)
+struct NatProf { double l[8], h[8]; int n; };
+static void nat_profile(const RouteData& rd, double s, int side, NatProf& np) {
+    const int half = rd.noffs / 2; const double widen = -route_left(rd, s) - TRACK_SPACING;
+    np.n = 0; np.l[0] = side > 0 ? FORM_R : -form_l(rd, s); np.h[0] = route_frame(rd, s).p.y - form_drop(s); np.n = 1;
+    for (int j = 0; j < half && np.n < 8; j++) { const int k = side > 0 ? half + j : half - 1 - j; np.l[np.n] = side > 0 ? rd.offs[k] : -(rd.offs[k] - widen); np.h[np.n++] = route_ground(rd, s, k); }
+}
+static double nat_at(const NatProf& np, double l) {
+    if (l <= np.l[0]) return np.h[0];
+    for (int i = 0; i + 1 < np.n; i++) if (l <= np.l[i + 1]) return np.h[i] + (np.h[i + 1] - np.h[i]) * (l - np.l[i]) / (np.l[i + 1] - np.l[i]);
+    return np.h[np.n - 1];
+}
+// The bench on one side at a row of the ground's mesh (metres out from our track): its edge e, the foot of its slope
+// (or the top of the cut behind it) x2, and the first surveyed column, moved out where the bench reaches it. false:
+// none there, and the three as the ground has them without one.
+struct BenchRaw { double e, x2, c8; };
+static bool bench_raw(const RouteData& rd, double s, int side, BenchRaw& b) {
+    NatProf np; nat_profile(rd, s, side, np);
+    b.e = b.x2 = np.l[0]; b.c8 = np.l[1];
+    const int sec = (int)(s / SECTION_LEN); if (!PLAT_SEC || s < 0 || sec >= PLAT_NSEC) return false;
+    double w = 0, E = 0;
+    for (int q = 0; q < PLAT_PER_SEC; q++) {
+        const int pi = PLAT_SEC[sec * PLAT_PER_SEC + q]; if (pi < 0) break;
+        const StationPlat& p = PLATS[pi]; if (p.side != side || p.high) continue;
+        double k[4]; bench_knots(p, k);
+        const double wp = s <= k[0] || s >= k[3] ? 0 : s < k[1] ? (s - k[0]) / (k[1] - k[0]) : s > k[2] ? (k[3] - s) / (k[3] - k[2]) : 1;
+        if (wp > w) { w = wp; E = m_abs(p.out) + BENCH_BACK; }
+    }
+    if (w <= 0 || E <= np.l[0] || walled(rd, s, side)) return false;
+    const double zb = np.h[0];
+    w *= m_clamp((BENCH_FILL + BENCH_FADE - (zb - nat_at(np, E + 1.5))) / BENCH_FADE, 0, 1);      // a high bank is not widened
+    if (w <= 0) return false;
+    b.e = np.l[0] + w * (E - np.l[0]);
+    double r = 1.0;
+    if (nat_at(np, b.e + 0.2) - zb > 0.35) r = 0.2;                                                // a cutting: held back
+    else if (zb - nat_at(np, b.e + 1.0) > 0.35) { r = 0.4; while (b.e + r < np.l[2] - 1.4 && zb - r / 1.5 > nat_at(np, b.e + r)) r += 0.2; }      // a bank: 1 in 1.5 down to the ground
+    b.x2 = b.e + r; b.c8 = m_max(np.l[1], b.x2 + 0.6);
+    return true;
+}
+// and anywhere along the line: between the rows as the mesh draws it
+static bool bench_at(const RouteData& rd, double s, int side, BenchRaw& b) {
+    const int sec = (int)(s / SECTION_LEN);
+    if (!PLAT_SEC || s < 0 || sec >= PLAT_NSEC || PLAT_SEC[sec * PLAT_PER_SEC] < 0) return false;
+    double lo = m_floor(s / 10) * 10, hi = lo + 10;
+    for (int q = 0; q < PLAT_PER_SEC; q++) {
+        const int pi = PLAT_SEC[sec * PLAT_PER_SEC + q]; if (pi < 0) break;
+        if (PLATS[pi].high) continue;
+        double k[4]; bench_knots(PLATS[pi], k);
+        for (int e = 0; e < 4; e++) { if (k[e] > lo && k[e] <= s) lo = k[e]; if (k[e] > s && k[e] < hi) hi = k[e]; }
+    }
+    BenchRaw a, c; const bool ba = bench_raw(rd, lo, side, a), bc = bench_raw(rd, hi, side, c);
+    if (!ba && !bc) return false;
+    const double u = (s - lo) / (hi - lo);
+    b.e = a.e + (c.e - a.e) * u; b.x2 = a.x2 + (c.x2 - a.x2) * u; b.c8 = a.c8 + (c.c8 - a.c8) * u;
+    return true;
+}
+bool world_bench(const RouteData& rd, double s, int side, double& edge) {
+    BenchRaw b; if (!bench_at(rd, s, side, b)) return false;
+    if (b.e < (side > 0 ? FORM_R : -form_l(rd, s)) + 0.05) return false;
+    edge = side * b.e; return true;
+}
+
 // The strip of detailed ground that follows the track. Columns across it: the wide
 // grid's surface at the outer edges (so the two meet), surveyed offsets inside, and
-// the formation under the tracks.
-enum { COL_GRID = -3, COL_FORM_R = -2, COL_FORM_L = -1 };
+// the formation under the tracks; and each side, between the formation's edge and the
+// first surveyed column, the two columns of a station's bench (above).
+enum { COL_GRID = -3, COL_FORM_R = -2, COL_FORM_L = -1, COL_NAT_L = -4, COL_NAT_R = -5 };      // NAT: the ground as surveyed at that distance out, between the surveyed columns
 static int strip_cols(const RouteData& rd, double s, double* lat, int* src) {
     int half = rd.noffs / 2, c = 0;
     double fl = form_l(rd, s), widen = -route_left(rd, s) - TRACK_SPACING;      // the left side starts further out where there are more tracks
+    BenchRaw bl, br; const bool hl = bench_at(rd, s, -1, bl), hr = bench_at(rd, s, 1, br);
     lat[c] = -STRIP_HALF; src[c++] = COL_GRID; lat[c] = -60; src[c++] = COL_GRID;
     for (int k = 0; k < half; k++) { lat[c] = rd.offs[k] - widen; src[c++] = k; }
     if (walled(rd, s, -1)) lat[c - 1] = fl - WALL_OUT + 0.05;                    // the ground at the foot of the wall
+    if (hl && -bl.c8 < lat[c - 1] - 1e-6) { lat[c - 1] = -bl.c8; src[c - 1] = COL_NAT_L; }
+    lat[c] = hl ? -bl.x2 : fl; src[c++] = hl ? COL_NAT_L : COL_FORM_L; lat[c] = hl ? -bl.e : fl; src[c++] = COL_FORM_L;
     lat[c] = fl; src[c++] = COL_FORM_L; lat[c] = FORM_R; src[c++] = COL_FORM_R;
+    lat[c] = hr ? br.e : FORM_R; src[c++] = COL_FORM_R; lat[c] = hr ? br.x2 : FORM_R; src[c++] = hr ? COL_NAT_R : COL_FORM_R;
     for (int k = half; k < rd.noffs; k++) { lat[c] = rd.offs[k]; src[c++] = k; }
     if (walled(rd, s, 1)) lat[c - (rd.noffs - half)] = FORM_R + WALL_OUT - 0.05;
+    if (hr && br.c8 > lat[c - (rd.noffs - half)] + 1e-6) { lat[c - (rd.noffs - half)] = br.c8; src[c - (rd.noffs - half)] = COL_NAT_R; }
     lat[c] = 60; src[c++] = COL_GRID; lat[c] = STRIP_HALF; src[c++] = COL_GRID;
     return c;
 }
+// the column a column of the strip was before the benches' four were added (what varies the ground's colour goes by it)
+static int strip_col_was(const RouteData& rd, int i) { const int nl = 2 + rd.noffs / 2; return i < nl ? i : i < nl + 3 ? nl : i < nl + 6 ? nl + 1 : i - 4; }
 // The two abutments of each railway bridge. A street that passes under on the slant
 // has its abutments built parallel to it, so: face is where the wall crosses the centre
 // line, u runs along the wall, and step is where the ground behind steps down, set back
@@ -208,9 +305,60 @@ static double under_bridge(const RouteData& rd, double s) {
         if (rd.spans[i].kind == SPAN_BRIDGE && s > ABUTS[i][0].step && s < ABUTS[i][1].step) return 1;
     return 0;
 }
+// The platforms of the line's stations (src/sim.cpp builds them from this list): where each lies, clear of every
+// railway bridge. The stations stand just beyond their streets, and where the street passes under the line the
+// platform as placed ran out over the bridge (Highmoor, Downey's, Zion, State Line, Oklahoma Avenue; Dodge Avenue's half
+// over it): it begins BENCH_CLEAR beyond the abutment, a platform that is still called at cut short there, a closed
+// one moved along whole.
+static void plats_init(const RouteData& rd, const SceneData& sc) {
+    NPLATS = 0;
+    if (PLAT_SEC) el_free(PLAT_SEC);
+    PLAT_NSEC = (int)(route_length(rd) / SECTION_LEN) + 1;
+    PLAT_SEC = (short*)el_alloc(sizeof(short) * (usize)(PLAT_NSEC * PLAT_PER_SEC));
+    for (int i = 0; i < PLAT_NSEC * PLAT_PER_SEC; i++) PLAT_SEC[i] = -1;
+    for (int i = 0; i < sc.nstations && NPLATS + 2 <= 256; i++) {
+        const SceneStation& st = sc.stations[i];
+        double a, b, in, out, h; bool high = false;
+        if (st.kind == STATION_HALT) { a = st.s - 70; b = st.s + 6; in = 1.9; out = 4.6; h = 0.22; }
+        else if (st.kind == STATION_STOP || st.kind == STATION_LOCAL) { a = st.s - 95; b = st.s + 8; in = 1.9; out = 5.0; h = 0.22; }
+        else if (st.kind == STATION_MAIN) { a = st.s - 115; b = st.s + 5; in = 1.9; out = 5.5; h = 0.22; }
+        else if (st.kind == STATION_CUT) {
+            // Ridge and Asbury in the cut: "short, dual side platforms which could accommodate no more than two or three 'L' cars",
+            // one end under the street's viaduct and the other under the station house, which stood over the tracks beside
+            // it: east of Ridge Avenue, west of Asbury Avenue (chicago-l.org). 42 m here (they were 76 m, centred on the bridge);
+            // the line runs west there, so east is back towards Howard Street.
+            bool west = false; for (const char *n = st.name, *m = "Asbury"; n && *n && *m && *n == *m; n++, m++) west = !m[1];
+            a = west ? st.s - 8 : st.s - 34; b = a + 42; in = 1.65; out = 4.4; h = 1.05; high = true;
+        }
+        else if (st.kind == STATION_GRADE) { a = st.s + 14; b = a + 76; in = 1.65; out = 4.4; h = 1.05; high = true; }
+        else continue;
+        for (int pass = 0; pass < 2; pass++)
+            for (int k = 0; k < rd.nspans && k < 256; k++) {
+                if (rd.spans[k].kind != SPAN_BRIDGE || rd.spans[k].s1 - rd.spans[k].s0 > 400) continue;
+                const double A = ABUTS[k][0].step - BENCH_CLEAR, B = ABUTS[k][1].step + BENCH_CLEAR;
+                if (b <= A || a >= B) continue;
+                const bool south = (A + B) / 2 < (a + b) / 2;                 // the bridge lies at the platform's south end
+                if (high) { const double d = south ? B - a : A - b; a += d; b += d; }
+                else if (south) a = B; else b = A;
+            }
+        if (b - a < 20) continue;
+        for (int side = 1; side >= -1; side -= 2) {
+            StationPlat& p = PLATS[NPLATS];
+            p.station = i; p.side = side; p.s0 = a; p.s1 = b; p.h = h; p.high = high;
+            p.in = side > 0 ? in : -TRACK_SPACING - in; p.out = side > 0 ? out : -TRACK_SPACING - out;
+            double k[4]; bench_knots(p, k);
+            for (int sec = (int)((k[0] - 10) / SECTION_LEN); sec <= (int)((k[3] + 10) / SECTION_LEN); sec++) {
+                if (sec < 0 || sec >= PLAT_NSEC) continue;
+                for (int q = 0; q < PLAT_PER_SEC; q++) if (PLAT_SEC[sec * PLAT_PER_SEC + q] < 0) { PLAT_SEC[sec * PLAT_PER_SEC + q] = (short)NPLATS; break; }
+            }
+            NPLATS++;
+        }
+    }
+}
 static double strip_col_height(const RouteData& rd, const Frame& f, double s, double lat, int src) {
     if (src == COL_GRID) { V3 p = f.p + f.r * lat; return grid_height(rd, p.x, p.z) + 0.12; }
     if (src >= 0) return route_ground(rd, s, src);
+    if (src == COL_NAT_L || src == COL_NAT_R) { NatProf np; nat_profile(rd, s, src == COL_NAT_R ? 1 : -1, np); return nat_at(np, m_abs(lat)); }
     int half = rd.noffs / 2;
     double gl = route_ground(rd, s, half - 1), gr = route_ground(rd, s, half), w = under_bridge(rd, s);
     double t = m_clamp((lat - form_l(rd, s)) / (FORM_R - form_l(rd, s)), 0, 1);
@@ -221,7 +369,7 @@ static double strip_height(const RouteData& rd, double s, double lat) {
     int n = strip_cols(rd, s, l, src);
     Frame f = route_frame(rd, s);
     for (int i = 0; i + 1 < n; i++)
-        if (lat <= l[i + 1] || i == n - 2) {
+        if ((lat <= l[i + 1] && l[i + 1] > l[i]) || i == n - 2) {      // (not between two columns at one place: a bench's, where there is none)
             double a = strip_col_height(rd, f, s, l[i], src[i]), b = strip_col_height(rd, f, s, l[i + 1], src[i + 1]);
             return a + (b - a) * m_clamp((lat - l[i]) / (l[i + 1] - l[i]), 0, 1);
         }
@@ -507,6 +655,20 @@ static void build_terrain(MeshBuilder& mb, const RouteData& rd, V3 anchor, doubl
             rows[at] = face - 0.02; rows[at + 1] = face + 0.02; R += 2;
         }
     }
+    // and a row at each knot of a station's bench (its ends, and where it has eased in and out)
+    for (int q = 0, sec = (int)((s0 + 1) / SECTION_LEN); PLAT_SEC && sec < PLAT_NSEC && q < PLAT_PER_SEC; q++) {
+        const int pi = PLAT_SEC[sec * PLAT_PER_SEC + q]; if (pi < 0) break;
+        if (PLATS[pi].high) continue;
+        double kn[4]; bench_knots(PLATS[pi], kn);
+        for (int e = 0; e < 4; e++) {
+            if (kn[e] < s0 + 0.5 || kn[e] > s0 + SECTION_LEN - 0.5 || R >= 62) continue;
+            bool have = false; for (int k = 0; k < R; k++) if (m_abs(rows[k] - kn[e]) < 0.5) have = true;
+            if (have) continue;
+            int at = 1; while (at < R - 1 && rows[at] < kn[e]) at++;
+            for (int k = R; k > at; k--) rows[k] = rows[k - 1];
+            rows[at] = kn[e]; R++;
+        }
+    }
     V3* P = (V3*)el_alloc(sizeof(V3) * (usize)(R * NC));
     for (int j = 0; j < R; j++) {
         double s = rows[j];
@@ -524,26 +686,35 @@ static void build_terrain(MeshBuilder& mb, const RouteData& rd, V3 anchor, doubl
         }
     }
     u32 base = (u32)mb.v.n;
-    for (int j = 1; j < R - 1; j++)
+    for (int j = 1; j < R - 1; j++) {
+        strip_cols(rd, rows[j], lat, src);                  // (a bench's columns are not the same from row to row)
         for (int i = 0; i < NC; i++) {
             V3 p = P[j * NC + i];
             // across a doubled row, take the slope from the side this row belongs to
             int ja = j - 1, jb = j + 1;
             if (rows[j] - rows[ja] < 0.1) ja = j; else if (rows[jb] - rows[j] < 0.1) jb = j;
             V3 ds = P[jb * NC + i] - P[ja * NC + i];
-            V3 dl = P[j * NC + (i < NC - 1 ? i + 1 : i)] - P[j * NC + (i > 0 ? i - 1 : i)];
+            // (across the row: from the columns either side that do not lie at this one's place, as a bench's do where there is none)
+            int il = i > 0 ? i - 1 : i, ir = i < NC - 1 ? i + 1 : i;
+            while (il > 0 && m_abs(lat[il] - lat[i]) < 1e-6) il--;
+            while (ir < NC - 1 && m_abs(lat[ir] - lat[i]) < 1e-6) ir++;
+            V3 dl = P[j * NC + ir] - P[j * NC + il];
             V3 n = normalize(cross(dl, ds));
             if (n.y < 0) n = n * -1.0;
             int sj = (int)m_floor(rows[j] / 10 + 0.5);
-            double h = hash2(sj, i), h2 = hash2(sj / 4, i / 2 + 40);
+            const int iw = strip_col_was(rd, i);
+            double h = hash2(sj, iw), h2 = hash2(sj / 4, iw / 2 + 40);
             bool form = (src[i] == COL_FORM_L || src[i] == COL_FORM_R) && !under_bridge(rd, rows[j]);
             Col col = form ? snowed(rgb(0.40 + 0.05 * h, 0.37 + 0.05 * h, 0.33 + 0.04 * h), 0.55, h)   // cinders
                            : ground_colour(p.x, p.z, rows[j], h, h2, m_clamp((1 - n.y) * 6, 0, 1));
             mb.vert(p - anchor, n, col);
         }
+    }
     for (int j = 0; j < R - 3; j++) {
         if (rows[j + 2] - rows[j + 1] < 0.1) continue;      // the step itself is the abutment's wall
         for (int i = 0; i < NC - 1; i++) {
+            const V3 &pa = P[(j + 1) * NC + i], &pb = P[(j + 1) * NC + i + 1], &pd = P[(j + 2) * NC + i], &pe = P[(j + 2) * NC + i + 1];
+            if (m_abs(pa.x - pb.x) + m_abs(pa.z - pb.z) < 1e-4 && m_abs(pd.x - pe.x) + m_abs(pd.z - pe.z) < 1e-4) continue;      // (a bench's columns where there is none)
             u32 a = base + (u32)(j * NC + i), b = a + 1, d = a + (u32)NC, e = d + 1;
             mb.tri(a, b, e); mb.tri(a, e, d);
         }
@@ -5166,6 +5337,7 @@ void world_init(World& w, const RouteData& rd, const SceneData& sc) {
     memset((void*)w.tiles, 0, sizeof(Tile) * (usize)(w.ntx * w.ntz));
     w.loadedCount = w.tilesLoaded = w.buildsTotal = 0;
     abut_init(w);
+    plats_init(rd, sc);
     for (int i = 0; i < sc.novers && i < MAX_OVERS; i++) {
         OVER_L[i] = 0; OVER_R[i] = 0;
         for (int k = 0; k < NBRANCH_RAILS; k++) {

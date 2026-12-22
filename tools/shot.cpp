@@ -547,6 +547,66 @@ int main(int argc, char** argv) {
         for (int c = 0; c < sc.nstations; c++) if (sc.stations[c].s >= a0 - 300 && sc.stations[c].s <= a1 + 500) printf("station s %.1f kind %d %s\n", sc.stations[c].s, sc.stations[c].kind, sc.stations[c].name);
         return 0;
     }
+    if (getenv("STATIONAUDIT")) {    /* every platform beside the track (world_platforms) against the ground as it is drawn: one line each.
+                                        back: how far its top stands over the ground at its back edge (least, most); bury: the ground's most over its top
+                                        anywhere under it; solid/timber: its 5 m pieces lying on the ground or on posts; open: the most a solid piece's
+                                        curb or back stands clear of the ground (should be none); wall: the retaining wall's most; bridge: metres of it
+                                        over a railway bridge's opening; track: a side track within 1.2 m of some point of it; way: what leads to it
+                                        (0 nothing, 1 a path from a level crossing, 2 steps and a path to the street under a bridge, 3 steps to a path) */
+        const RouteData& rd = *s.world.route; const SceneData& sc = *s.world.scene; const StationPlat* PL = nullptr; const int n = world_platforms(&PL);
+        printf("station,s,mi,kind,side,s0,s1,back_min,back_max,bury,solid,timber,open,wall,bridge,track,way\n");
+        for (int i = 0; i < n; i++) {
+            const StationPlat& p = PL[i]; const SceneStation& st = sc.stations[p.station]; const double sd = p.side, L = p.s1 - p.s0; const int np = (int)(L / 5 + 0.999);
+            double bmin = 1e9, bmax = -1e9, bury = 0, open = 0, wall = 0, bridge = 0; int solid = 0, timber = 0, track = 0;
+            for (int k = 0; k < np; k++) {
+                double dO[2];
+                for (int e = 0; e < 2; e++) { Frame f = route_frame(rd, p.s0 + L * (k + e) / np); V3 b = f.p + f.r * (p.out + sd * 0.15); dO[e] = f.p.y + p.h - world_ground(rd, b.x, b.z); }
+                const bool tb = p.high || dO[0] > 1.3 || dO[1] > 1.3; if (tb) timber++; else solid++;
+                for (double u = 0; u <= 1.0001; u += 0.2) {
+                    const double q = p.s0 + L * (k + u) / np; Frame f = route_frame(rd, q); const double deck = f.p.y + p.h;
+                    V3 b = f.p + f.r * (p.out + sd * 0.15), in = f.p + f.r * p.in; const double gb = world_ground(rd, b.x, b.z), gi = world_ground(rd, in.x, in.z);
+                    bmin = m_min(bmin, deck - gb); bmax = m_max(bmax, deck - gb);
+                    for (double a = 0.05; a < 1; a += 0.15) { V3 m = f.p + f.r * (p.in + (p.out - p.in) * a); bury = m_max(bury, world_ground(rd, m.x, m.z) - deck); double y; if (world_side_track_height(rd, m.x, m.z, y)) track = 1; }
+                    if (!tb) { open = m_max(open, world_form_level(rd, q) - 0.25 - gi); open = m_max(open, (deck - (dO[0] + (dO[1] - dO[0]) * u)) - 0.3 - gb); }
+                    double edge; if (!p.high && world_bench(rd, q, p.side, edge)) { V3 g = f.p + f.r * (edge + sd * 0.45); wall = m_max(wall, world_ground(rd, g.x, g.z) - world_form_level(rd, q)); }
+                    if (route_bridge_weight(rd, q, 0) > 0) bridge += L / np * 0.2;
+                }
+            }
+            printf("%s,%.1f,%.2f,%d,%s,%.1f,%.1f,%.2f,%.2f,%.2f,%d,%d,%.2f,%.2f,%.0f,%d,%d\n", st.name, st.s, st.s / 1609.344, st.kind, p.side > 0 ? "E" : "W", p.s0, p.s1, bmin, bmax, bury, solid, timber, open, wall, bridge, track, sim_platform_way(s.world, p));
+        }
+        printf("# the 'L''s stations (on the structure or the walled fill; their platforms stand on it): the rail over the ground 6.5 m to the right and to the left of the outer tracks at the station's middle; and where a station house stands out on posts with a stair each end (the Loop's and the two-track stations'), how far each stair's foot is drawn over (+) or under (-) the ground there\n");
+        for (int i = 0; i < sc.nstations; i++) {
+            const SceneStation& st = sc.stations[i]; if (st.kind != STATION_L && st.kind != STATION_L_STOP && st.kind != STATION_ALT_STOP && st.kind != STATION_TERMINAL) continue;
+            Frame f = route_frame(rd, st.s); if (st.kind == STATION_ALT_STOP) route_alt_frame(rd, st.s, f);
+            const double ll = st.kind == STATION_ALT_STOP ? 0 : route_left(rd, st.s); V3 a = f.p + f.r * 6.5, b = f.p + f.r * (ll - 6.5);
+            printf("L,%s,%.2f,%d,%.2f,%.2f", st.name, st.s / 1609.344, st.kind, f.p.y - world_ground(rd, a.x, a.z), f.p.y - world_ground(rd, b.x, b.z));
+            if (st.kind == STATION_ALT_STOP || (st.kind != STATION_TERMINAL && st.s < 11600)) for (int side = 1; side >= -1; side -= 2) {      /* (to Chicago Avenue: the two-track 'L') */
+                if (st.kind == STATION_ALT_STOP && side > 0) continue;
+                Frame F = f; if (side < 0 && st.kind != STATION_ALT_STOP) F.p = F.p + F.r * ll;
+                V3 gp = F.p + F.r * (side * (4.7 + 4.5 - 0.3)); const double gy = world_ground(rd, gp.x, gp.z) - F.p.y;
+                if (gy >= -3.0) { printf(",-,-"); continue; }
+                for (int e = -1; e <= 1; e += 2) { V3 q = F.p + F.r * (side * (4.7 + 1.85)) + F.t * (e * (7.3 + (1.15 - gy) * 1.55)); printf(",%.2f", gy - (world_ground(rd, q.x, q.z) - F.p.y)); }
+            }
+            printf("\n");
+        }
+        printf("# the platforms beside other tracks (src/gen/old_stations.cpp: the old elevated lines'; nsl_courses.cpp: the North Shore's branch stations'): flags (32 low, 8 on posts), the deck over the ground at its corners and middle (least, most)\n");
+        for (int i = 0; i < NOLD_PLATS + NNSL_PLATS; i++) {
+            const ScenePlat& q = i < NOLD_PLATS ? OLD_PLATS[i] : NSL_PLATS[i - NOLD_PLATS]; if (q.sec < 0) continue;
+            const bool low = (q.flags & 32) != 0; const double deck = q.y + (low ? 0.22 : 1.15);
+            V3 a = {q.ax, 0, q.az}, b = {q.bx, 0, q.bz}, d = normalize(b - a), nl = {d.z, 0, -d.x}; double d0 = 1e9, d1 = -1e9, ps, pl; route_locate(rd, (a.x + b.x) / 2, (a.z + b.z) / 2, ps, pl);
+            for (double u = 0; u <= 1.001; u += 0.1) for (int e = -1; e <= 1; e++) { V3 m = a + (b - a) * u + nl * (e * q.half); const double g = deck - world_ground(rd, m.x, m.z); d0 = m_min(d0, g); d1 = m_max(d1, g); }
+            printf("other,%s,%d,%.2f,%.0f,%d,%.2f,%.2f\n", i < NOLD_PLATS ? "old" : "nsl", i < NOLD_PLATS ? i : i - NOLD_PLATS, ps / 1609.344, pl, q.flags, d0, d1);
+        }
+        printf("# the stand-in station houses (a wayside station with no building of its own): the ground under the house's corners against the rail (least, most)\n");
+        for (int i = 0; i < sc.nstations; i++) {
+            const SceneStation& st = sc.stations[i]; if (st.kind != STATION_STOP && st.kind != STATION_LOCAL) continue;
+            Frame fh = route_frame(rd, st.s - 45); if (skyline_depot_near(fh.p.x, fh.p.z, 90)) continue;
+            const double hx = st.kind == STATION_LOCAL ? 3.2 : 2.2, hz = st.kind == STATION_LOCAL ? 6.0 : 3.2; double g0 = 1e9, g1 = -1e9;
+            for (int a = -1; a <= 1; a++) for (int b = -1; b <= 1; b++) { V3 q = fh.p + fh.r * (9.0 + a * hx) + fh.t * (b * hz); double g = world_ground(rd, q.x, q.z) - fh.p.y; g0 = m_min(g0, g); g1 = m_max(g1, g); }
+            printf("house,%s,%.2f,%.2f,%.2f\n", st.name, st.s / 1609.344, g0, g1);
+        }
+        return 0;
+    }
     if (getenv("GROUNDDBG")) {      /* the ground and the street's level under our track and the southbound one, along a stretch: "s0,s1" */
         double a0 = 0, a1 = 0; sscanf(getenv("GROUNDDBG"), "%lf,%lf", &a0, &a1); const RouteData& rd = *s.world.route;
         for (double q = a0; q <= a1; q += 4) {

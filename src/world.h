@@ -54,6 +54,15 @@ void world_free(World& w);
 int world_mesh_count(const World& w);                       // meshes the world holds now, for leak checks
 // ground height at any point: the detailed strip near the track, the wide grid elsewhere
 double world_ground(const RouteData& rd, double x, double z);
+// A station's platform beside the track, as src/sim.cpp builds it and as the ground is made to carry it (the bench,
+// src/world.cpp): from s0 to s1 along the line, its edge by the track `in` and its back edge `out` metres right of our
+// track (negative: left), its top h above the rail; side +1 right of our track, -1 left of the other; high: a wooden
+// deck at the cars' floor on posts (the closed local stations), else a low one that lies on the ground.
+struct StationPlat { int station, side; double s0, s1, in, out, h; bool high; };
+int world_platforms(const StationPlat** list);              // those of the line in use (after world_init)
+// the bench cut or filled for a low platform at s on that side: where its edge lies (m right of our track); false: none there
+bool world_bench(const RouteData& rd, double s, int side, double& edge);
+double world_form_level(const RouteData& rd, double s);     // the formation's level under the track at s (the rail's less the ballast)
 // whether world_ground at (x, z) is measured ground: beside the line, or inside the wide grid's stored columns,
 // not the carried-on edge of the grid outside them
 bool world_has_ground(const RouteData& rd, double x, double z);

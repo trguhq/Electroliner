@@ -6187,3 +6187,108 @@ Street in even steps of about 1.25 m as before.
   gables at mid length; St. Stephen's transept windows have pointed heads of the usual kind where the real ones are
   flatter and wider; St. Ignatius's roof is not seen in any photograph found (tile ASSUMED); St. Ita's inside (columns
   ASSUMED); whether any of the clocks was lit in 1950; and for the three in Milwaukee every height but the sourced ones.
+
+## Station platforms on their own ground, and the way to them (not yet published)
+
+Reported at 68.3 mi (Klinkert Road's platforms, 68.17 to 68.22): "platforms are drawn at rail level whatever the ground
+beside them does". They were: a platform was a slab at the rail's level with a skirt 1.6 m deep, the same on a bank, in
+a cutting and across a bridge.
+
+- **The audit** (`STATIONAUDIT=1 ./build/shot`, and with `LINE=1`; it measures the builder's own list of platforms against
+  the ground as it is drawn, every 1 m along and 0.45 m across). Before: of the 51 stations of the main line that have
+  platforms beside the track (102 platforms), six ran out over a railway bridge's opening (Dodge Avenue 35 m of its 76,
+  Downey's 23 m, Highmoor 8 m, State Line 6 m, Zion and Oklahoma Avenue 1 m, with nothing under them down to the street);
+  five more had a platform whose back hung clear of the ground (0.1 m at South Milwaukee Road, 0.4 m at Grange Avenue,
+  0.6 m at Glenayre, 3.3 m at Drexel, 5.0 m at North Chicago Junction; Oklahoma Avenue's, beyond its bridge, 8.8 m on a
+  bank 10 m high); seven had one buried in the bank (0.1 m at Lake Bluff to 3.5 m at Horlicks Road; one of them
+  Wilmette Avenue's on the Evanston line). The cause is in how the ground is drawn: the formation is 2.7 m wide outside a track's centre
+  and the ground runs from its edge straight to the first surveyed column, 8 m from our track, which is only 4 m from
+  the other track's centre; so a west platform (its back 8.6 to 9.5 m out) always lay beyond the foot of that slope, and
+  any bank or cutting of a metre showed. At another nine stations nothing hung, but the skirt stood as a dark wall 1.2 to
+  1.8 m high behind a platform a step above the rail (Klinkert Road's: 1.3 m). The stand-in station houses of the
+  fifteen Skokie Valley locals hung too: their walls stopped 0.4 m under the rail, 2.5 m over the ground at Highmoor,
+  0.8 to 1.1 m at Glenayre, Woodridge and Sheridan Elms.
+- **A low platform has a bench** (`src/world.cpp`, "Stations on their own ground"): the formation is carried out level
+  under the platform and half a metre behind it, 2 m beyond its ends and eased in and out over 4 m more. From the bench's
+  edge, on a bank the fill is widened (1 in 1.5 down to the ground as surveyed); in a cutting the bank is cut back and the
+  ground steps up 0.2 m behind the edge, where a retaining wall stands (`src/sim.cpp`, `platform_fitted`) as high as the
+  ground it holds, returning towards the track beyond the platform's ends; on the level it runs out over a metre. Two
+  columns each side of the ground's mesh carry it (away from a platform they lie on the formation's edge and draw
+  nothing), with a row of the mesh at each end of a bench, so the ground asked for anywhere (poles, masts, trees,
+  buildings, streets) is the ground drawn. A bank more than 2.2 m high is not widened (over the next metre of height the
+  bench draws in to nothing): the platform there is a timber deck on posts with caps across, a railing along its back
+  and across its end (all of North Chicago Junction's west platform on the curve, where Railfan & Railroad has "wooden
+  platforms wrapped against a sharp main line curve"; Oklahoma Avenue's west platform; the ends of Drexel's and
+  Highmoor's). A platform on its bench has a ramp at each end.
+- **Clear of the bridges.** A platform keeps 7 m from where the ground steps down behind a railway bridge's abutment: one
+  still called at is cut short there (Downey's by 31 m to 72 m, Highmoor to 83 m, State Line to 62 m, Zion to 95 m, Drexel
+  and Oklahoma Avenue to 72 and 68 m; a train's front stands where it did), a closed one moved along whole (Dodge
+  Avenue's, 43 m back towards Howard Street). Its lamps and shelter stand only where the platform is.
+- **The high platforms of the 'L''s closed local stations** (Ridge Avenue to Main Street) are wooden decks at the cars'
+  floor on two rows of posts down to the ground, with a railing along the back: they were solid blocks 2.65 m deep.
+  Ridge and Asbury Avenue had "short, dual side platforms which could accommodate no more than two or three 'L' cars",
+  one end under the street's viaduct and the other under the station house, which stood over the tracks beside it, east
+  of Ridge Avenue and west of Asbury Avenue (chicago-l.org): they are 42 m now, from under the bridge to that side (they
+  were 76 m, centred on the bridge), and the stairs come up to the bridge from that side. Their station houses are still
+  the stand-in on the bridge. NOT put right, because it needs the tracks spread, which is another piece of work: Dodge
+  Avenue, Crawford, Kostner, Oakton and Main had a single island platform between the two tracks ("set between the
+  tracks with a single high-level island platform projecting from the rear of the station house", chicago-l.org; Dodge's
+  on the viaduct over its station house east of the street); they are drawn as two side platforms on tracks 13 ft apart.
+- **The way to a platform** (`station_way`): from a street that crosses on the level within 45 m, a beaten cinder path
+  along the shoulder to the foot of the platform's ramp (30 stations of the main line, the Evanston line's two); where the street passes under the line, steps down
+  the bank from the platform's back and a cinder path from their foot to the street (Highmoor, Downey's, Zion, State
+  Line, Drexel, Oklahoma Avenue); and where one of the scene's cinder paths to a station begins behind the platform,
+  steps down to it if it lies lower (the west platforms of Dempster Street, Deerpath, North Chicago Junction, Three Mile
+  Road, Five Mile Road and College Avenue). The steps are timber, with a handrail each side, on posts where the bank
+  falls away faster than they do. ASSUMED, all of it.
+- **The stand-in houses** have their floor at the platform's level and their walls down into the ground under every
+  corner; where the ground stands higher than the rail the house stands on it.
+- **Sources.** For Ridge, Asbury, Dodge, Kostner, Oakton and Main: chicago-l.org's station pages, quoted above. For the
+  rest no drawing or photograph of a platform's foundations was found: widened fill, a retaining wall and timber on posts
+  are the usual forms of the time, and which a station had is decided here by its ground alone. Every size is ASSUMED
+  (posts 0.2 m square 5 m apart, a deck 0.25 m deep, railings 1.05 m, walls 0.35 m thick, steps of 7 1/2 in on 11 in).
+- **After** (the same audit): no platform over a bridge, none buried, none with a face clear of the ground; every low
+  platform's top 0.77 m over its bench or on posts; retaining walls of 0.5 m and more at 17 stations (1.4 m at
+  Northbrook's west platform, 1.3 m at Downey's, 1.2 m at College Avenue). The stations that hung, were buried or lay
+  over a bridge:
+
+| mi | station | kind | before | platforms now (m along the line) | now |
+|---|---|---|---|---|---|
+| 18.07 | Dodge Avenue | closed 1948 | 35 m of it over the bridge; hung 4.2 m clear of the ground | 29050 to 29126 | timber decks on posts, 76 m |
+| 23.79 | Glenayre | local | hung 0.6 m clear of the ground | 38184 to 38288 | on its bench; path from the crossing |
+| 28.89 | Northbrook | local | 0.6 m deep in the bank | 46398 to 46501 | on its bench; retaining wall west 1.4 m; path from the crossing |
+| 33.62 | Highmoor | local | 8 m of it over the bridge; hung 4.2 m clear of the ground | 54038 to 54121 | on posts: west 1 of 17 pieces; the rest on its bench; steps and a path to the street under the bridge |
+| 40.18 | Lake Bluff | local | 0.1 m deep in the bank | 64574 to 64678 | on its bench; retaining wall east 0.5 m, west 0.8 m; path from the crossing |
+| 42.12 | Downey's | local | 23 m of it over the bridge; hung 3.3 m clear of the ground; 0.5 m deep in the bank | 67729 to 67801 | on its bench; retaining wall east 0.5 m, west 1.3 m; steps and a path to the street under the bridge |
+| 42.77 | North Chicago Junction | stop | hung 5.0 m clear of the ground | 68740 to 68843 | on posts: east 4 of 21 pieces, west 18 of 21 pieces; the rest on its bench; steps to the cinder path |
+| 52.03 | Zion | stop | 1 m of it over the bridge; hung 1.0 m clear of the ground | 83648 to 83743 | on its bench; retaining wall west 0.7 m; steps and a path to the street under the bridge |
+| 54.96 | State Line | halt | 6 m of it over the bridge; hung 3.2 m clear of the ground | 88392 to 88454 | on its bench; steps and a path to the street under the bridge |
+| 72.88 | Horlicks Road | halt | 3.5 m deep in the bank | 117214 to 117290 | on its bench; retaining wall east 1.5 m, west 4.2 m; path from the crossing |
+| 73.29 | Rapids Road | halt | 0.2 m deep in the bank | 117876 to 117952 | on its bench; retaining wall west 1.0 m; path from the crossing |
+| 83.56 | South Milwaukee Road | halt | hung 0.1 m clear of the ground | 134414 to 134490 | on its bench; path from the crossing |
+| 84.10 | Drexel | halt | hung 3.3 m clear of the ground | 135282 to 135354 | on posts: east 1 of 15 pieces, west 3 of 15 pieces; the rest on its bench; steps and a path to the street under the bridge |
+| 86.24 | College Avenue | halt | 0.4 m deep in the bank | 138718 to 138794 | on its bench; retaining wall east 0.6 m, west 1.2 m; steps to the cinder path |
+| 87.28 | Grange Avenue | halt | hung 0.4 m clear of the ground | 140388 to 140464 | on its bench; path from the crossing |
+| 90.25 | Oklahoma Avenue | halt | 1 m of it over the bridge; hung 8.8 m clear of the ground | 145186 to 145254 | on posts: east 2 of 14 pieces, west 14 of 14 pieces; the rest on its bench; steps and a path to the street under the bridge |
+| 21.63 | Wilmette Avenue | halt | 0.2 m deep in the bank | 34748 to 34824 | on its bench; retaining wall west 0.9 m; path from the crossing |
+
+- **Not right yet.**
+  - *Horlicks Road* (72.88 mi): the wall behind its west platform is 4.2 m high and the east one 1.5 m for the first
+    20 m. The bank they hold is not the railway's: from s = 117,170 to 117,235 today's elevation data has a ridge 2.5 to
+    3.8 m above the rail across the line, the fill of today's Green Bay Road, which is drawn as a level crossing dipping
+    through a notch in it. It wants flattening in the route's ground (`FLATTEN_NAMES` in `tools/build_route.py`, at
+    the next rebuild of the route); the platform builder cannot take it away.
+  - *Briergate and College Avenue*: the street goes over the line on a bridge beside the platform; nothing leads up to
+    it (College Avenue's west platform has steps to the scene's path).
+  - The overhead's poles and the catenary's masts stand where they did, some through a platform.
+  - *The branch lines' platforms* (the Shore Line's and the Mundelein branch's, 23 of them, drawn by `src/world.cpp`
+    as low blocks down to the ground): the audit has two under the ground as the strip draws it, at Lake Bluff (the
+    branch's platform, 0.8 to 2.2 m under) and one of Downey's Shore Line pair (0.2 to 0.4 m); their tracks' own beds
+    are drawn over that ground, and they are left as they are.
+  - *The 'L''s stations* stand on the structure or the walled fill and were only measured: where a station house
+    stands out on posts with a stair each end (the Loop and the two-track 'L' to Chicago Avenue) each stair's foot is
+    within 0.25 m of the ground under it. The Milwaukee terminal's platforms stand in its paving.
+- Changed: `src/world.cpp` (the bench in the ground's strip, the list of platforms), `src/sim.cpp` (the platforms,
+  walls, steps and paths, the houses' foundations), `tools/shot.cpp` (the audit). No generated data changed. The quick
+  tests passed once with this in (242,301 checks, none failed); the drives past the stations were not run (all testing
+  now waits for publishing).
