@@ -5720,7 +5720,7 @@ Sources:
   buttons (6 px over the highest of them, where it was 16), so at its fullest (time, next stop, signal, speed restriction)
   it reaches down to them. `web/electroliner.js`, `web/index.html`.
 
-## One world, stage 1: the side tracks and the CTA's courses held once (not yet published)
+## One world, stage 1: the side tracks and the CTA's courses held once (0.2.61)
 
 Until 0.2.60 each line was made by running the tools once for it: the Evanston line had its own whole list of side tracks
 and its own set of CTA courses, which held the 'L' from the South Side to Howard a second time and had drifted from the
@@ -5764,7 +5764,7 @@ main line's (Wilson yard was in one and not the other; beyond Howard 2,087 point
   timetable trains on the Evanston line, and the ground cut for the other line's own track, which is a side track's (a
   graded cut, not the driven line's own with its portal).
 
-## A fill between walls that ends at a steel span has its abutment (not yet published)
+## A fill between walls that ends at a steel span has its abutment (0.2.61)
 
 Seen on the North Shore route just north of Howard, where the Evanston line's tracks and the yard's leads cross our cut on
 steel spans (s = 27,210 to 27,335): each track's fill beside the cut is drawn between two concrete walls, and where the
@@ -5776,7 +5776,7 @@ ends. The bridge abutments are being redesigned as a whole (a helper's task); th
 for it, and that work should take it over.
 make check: 242,301 checks, 0 failed; segment 14 16 on both lines: the known bridge clearances only.
 
-## Ballast by whose track it is (not yet published)
+## Ballast by whose track it is (0.2.61)
 
 - The colour of a track's ballast went by the line driven: pale gravel on the main line north of Howard, gray everywhere
   else. So Howard yard and the Skokie Valley's tracks were tan from a North Shore train and gray from the Evanston
@@ -5791,7 +5791,7 @@ make check: 242,301 checks, 0 failed; segment 14 16 on both lines: the known bri
   The stain between the rails is rusty brown, where a thin wash of near black was drawn. No written specification of
   the 'L''s ballast was found.
 
-## The substations' own structures are not transmission towers; the two yards beside the line as in 1950 (not yet published)
+## The substations' own structures are not transmission towers; the two yards beside the line as in 1950 (0.2.61)
 
 - **What was wrong.** The high-tension lines are taken from today's map, a tower at every node of a `power=line` way. Round
   a substation the map draws the yard's own work as lines too (the taps from a tower line into the yard, ties, bus
@@ -5875,7 +5875,7 @@ make check: 242,301 checks, 0 failed; segment 14 16 on both lines: the known bri
 - **Checked** with renders from the cab both ways, from above and close to, before and after, at the two places, and one
   of every yard; the scene of both lines rebuilt.
 
-## Milwaukee: the right-of-way from 5th Street to 6th Street re-laid; its two intersections and the alley as paved crossings (not yet published)
+## Milwaukee: the right-of-way from 5th Street to 6th Street re-laid; its two intersections and the alley as paved crossings (0.2.61)
 
 Asked: 92.25 to 92.42 mi, "revisit these curves and crossings", each crossing "a single road surface with the tracks
 cutting through it and the roads connecting to the edges of it at a flat level", as the level crossings and the street
@@ -5962,7 +5962,7 @@ the track lies in are made elsewhere.
   sign at the alley, are not drawn; cars on 5th and 6th Streets still do not wait for a train where the tracks swing
   across their lane; the real track centres (about 3.3 m) are not used.
 
-## Tower 18, the junction at Lake and Wells Streets, laid as it was in 1950 (not yet published)
+## Tower 18, the junction at Lake and Wells Streets, laid as it was in 1950 (0.2.61)
 
 The owner, of the 'L' junction at 6.4 mi: "right going smoothly to right, left going smoothly to left, straight going
 dead straight through, all uniform track types. Clean this completely up." The junction was re-drawn from nothing.
@@ -6112,7 +6112,7 @@ replaced by 275); the courses have the lengths and calls given above (Ravenswood
 own track is swept every 1.25 m on any curve of under 150 m radius, and in the Milwaukee right-of-way from 5th to 6th
 Street in even steps of about 1.25 m as before.
 
-## The churches' outlines: towers stage by stage, five churches rebuilt from photographs and measured heights (not yet published)
+## The churches' outlines: towers stage by stage, five churches rebuilt from photographs and measured heights (0.2.61)
 
 - **What was wrong.** The seven churches modelled in 0.2.42 were drawn by one builder from a short list of particulars, with
   one kind of tower to a church (a square shaft, a belfry, an octagon, one of seven tops), and several of the particulars
