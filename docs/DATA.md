@@ -8217,3 +8217,83 @@ While the High-vis HUD is on (it has the time, the next stop, the next signal an
 the foot of the screen shows only the speed, in the High-vis HUD's figure size (40 px), and the power and brake bar. With
 the High-vis HUD off it is the whole readout as before (the owner's instruction, 22 December 2026). The rows are still
 filled in while hidden, so the page's own checks read them as before. `web/index.html` (`#hud.slim`), `web/electroliner.js`.
+
+## The high-tension towers drawn to the company's cross-section: two forms (not yet published)
+
+Asked: "make high tension towers accurate to drawing I provided. their struts are a bit different. I'm not sure what the
+drawing depicts exactly because it has two sizes of tower". The drawing is the power company's "Cross Section of Skokie
+Valley Route" (the owner's file, not committed; the source of the 27 ft 6 in bridge in 0.2.34).
+
+- **What was wrong.** Every tower was one generic form 30 m (98 ft) high: four legs tapering in straight lines from the
+  base to a top 1.1 m square, five equal panels of crossed diagonals, three plain beams for arms 4.6 and 5.6 m long each
+  side with a brace to a point above. The insulator strings did not show at all (they were drawn with the wire's two
+  strips, which have no width when the wire hangs straight down).
+- **What the drawing shows.** Looking north, west on the left, along a dimension line: 12 ft 3 in (P.S.Co.), 33 ft 6 in
+  "existing trackage" (C.N.S.&M.R.R.Co.) with a catenary bridge over it, a strip for the first tower (its label cannot be
+  read on the scan; it measures 18.8 ft, taken as 19 ft: the tower's feet stand on its two ends), 31 ft 6 in "proposed
+  trackage", then the second tower in a strip of 39 ft 1 in. So the two sizes are the two tower lines: the first beside
+  our tracks with the bridge's east end fixed to its west side, the second east of the ground kept for two more tracks.
+  They are one family: the second is the first on a body 15 ft longer (its lowest arm stands where the first's middle
+  arm does).
+- **The scale.** The three dimensions that can be read measure 165, 154 and 191 pixels for 33 ft 6 in, 31 ft 6 in and
+  39 ft 1 in: 4.93, 4.89 and 4.89 pixels to the foot; 4.90 taken (6.2 cm to the pixel, so every figure below is good to
+  about a quarter of a foot). Heights are from the ground line at each tower's foot; the rail is drawn 1 ft 5 in above it.
+- **Scaled from it, the first tower** (the form of `TOWER_FORMS[0]` in `src/world.cpp`): 91 ft (27.8 m) to its top. A
+  base 19 ft square; the legs taper in a straight line to the lowest arm at 58 ft and run on parallel above it, a shaft
+  4 ft 10 in square in six panels of 5 ft. Arms at 58, 73 and 88 ft, the foot of each level, an upper member rising from
+  its tip to the shaft one panel up; the middle arm reaches 14 ft 11 in from the tower's middle, the other two 11 ft 4 in.
+  Over the top arm a cap 3 ft 7 in high with a flat top 12 ft 6 in wide, the top arm's upper members rising to its two
+  ends, and inside it a W of four members down to the shaft's corners. An insulator string 6 ft 6 in long under each
+  arm's tip. Level members at 6 ft 10 in, 21 ft 10 in, 34 ft 2 in, 44 ft 2 in, 51 ft 9 in and at the lowest arm, crossed
+  diagonals between each and the next (the lowest pair, from the feet, cross flat and low because that panel is 19 ft
+  wide and under 7 ft high) and in every panel of the shaft; in the second and third panels a lighter level member a
+  little under the crossing (at 14 ft 1 in and 27 ft 6 in); in the lowest three panels a centre post from the level
+  member above down to the crossing.
+- **The second tower** (`TOWER_FORMS[1]`): 106 ft (32.3 m). The base measures 18.4 ft (5.7 m taken); the lowest arm at
+  72 ft 8 in, the others at 87 and 102 ft; the same shaft, arms and strings (the strings drawn a little longer, 7 ft 3 in,
+  from a small hanger). Level members at 9 ft 3 in, 26 ft 9 in, 43 ft 8 in, 52 ft, 60 ft 2 in, 66 ft 10 in and at the
+  lowest arm; lighter ones at 17 ft 4 in and 35 ft 1 in; a centre post down to the crossing in the lowest two panels, none
+  in the third, and in the fourth a post standing on the level member below, up to the crossing. Its cap is 4 ft high
+  with the same flat top, but the top arm's upper members rise to the top's middle and its ends stand free on a member
+  each from the shaft's corners.
+- **The conductors** hang at the feet of the strings: 51, 66 and 81 ft up on the first tower (15.6, 20.1, 24.7 m), 65,
+  80 and 95 ft on the second (19.9, 24.4, 28.9 m); they were at 19.4, 23.6 and 27.8 m on every tower. Under each lowest
+  string the drawing hangs a thin line 10 ft 10 in long with a dot at its end. It is read as the conductor at the middle
+  of a span (ASSUMED: the drawing does not say), and the wires now sag by that much in a span of 500 ft (2.2 per cent of
+  the span; 3.5 before), which keeps the first line's lowest wires 12.3 m over its own ground where they pass over a
+  bridge on two masts (9.05 m over the rail). A longer span (a tower left out, or a line of today's map) sags as one
+  of 625 ft (ASSUMED, to keep the wires off the bridges).
+- **The bridge on the first tower** is as it was, its underside 8.35 m (27 ft 6 in) over the rail; its east end comes
+  to the tower's west face where that now stands at the girder's height (1.8 m from the tower's middle, where the old
+  straight taper had it at 2.2 m), which on the drawing is between the third panel's lighter level member and the level
+  member above it. The curved brace under that end is kept (the drawing has none there; the company's photograph of
+  1926 shows a bracket).
+- **Which tower where** (`tower_kinds`; decided as the world is set up, from the list the scene builder writes, so no
+  rebuilt scene is needed): the 255 towers of the line that carries the catenary bridges (flag 1, Dempster Street to
+  Glen Flora) have the first form. Today's 138 kV line east of it is the drawing's second line: a tower standing 12 to
+  45 m east of our track within 200 m of one of the first line's has the second form, and so has every tower its wires
+  run on to without a break, so that a line does not change its towers where it leaves the strip: 285 towers, 231 of
+  them beside the track from 20.6 to 39.1 mi (the line runs 9 to 11 m east of the Niles Center branch for a mile before
+  it reaches the strip). The other 371 (the lines in Wisconsin, 324; the line beside the branch from the Niles Center
+  yard to 20.5 mi, 25, and the canal line to Evanston, 22) have the first form: ASSUMED, nothing records theirs. The 11
+  take-off gantries, the substations' frames and the catenary's own masts are as they were.
+- **ASSUMED besides:** that the two faces along the line are braced as the face the drawing shows (the 1926 photograph
+  of a tower with its bridge shows crossed diagonals, level members and a centre post on the face along the track too);
+  that an arm is two foot members and two upper members meeting in a point at its tip, the usual form, the drawing being
+  square on; the members' sizes (legs 0.22 m square, bracing 0.10 to 0.13 m, stouter than steel angles of the time, as
+  before, so that a tower shows from a train half a mile off). Not drawn: ground wires (the drawing shows none; a cap
+  with a flat top and two ends is where two would ride), the footings, the hanger at the second tower's strings.
+- **Heights against what the model had and against the record:** 27.8 m and 32.3 m where every tower was 30 m. No
+  published figure for these towers was found (the trade press on the company's 132,000 volt line of 1923 names "steel
+  towers" and no size); the drawing's own scale is the only source.
+- **Level of detail.** Near (to 1665 m), a tower as drawn: 868 triangles the first form, 916 the second (608 before);
+  far, a plain one of three crossings in the body and two in the shaft on each face: 208 and 216 (320 before). The
+  diagonals and level members are angles of two flat strips, the lighter members and posts single strips. From the cab
+  at 27.0 mi with both lines in view the frame has 460,627 triangles where it had 456,491. A tower more than 1.5 km
+  from the track is plain even near, as before.
+- `tools/shot.cpp`: `TOWERFORM=file` counts each form's triangles and writes them out, from which the two towers were
+  drawn square on over the drawing at its scale to check them member by member; it also lists the ground at each tower
+  that carries a bridge against the rail (-2.6 to 1.0 m, mean -0.7).
+- **Checked** with that overlay and with renders from the cab both ways at 27 mi, from beside the line at a bridge on a
+  tower, and from the cab at 18.8, 21.0 and 62.2 mi. No tests run and no web build, as arranged; `src/world.cpp` compiled
+  alone for the browser needs nothing from outside that it did not need before.
