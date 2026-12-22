@@ -2912,7 +2912,10 @@ void sim_draw(int w, int h) {
                 const PlName& p = plNames[i];
                 if (p.kind != pass) continue;
                 const double d = length(p.at - eye);
-                if (d > p.reach || d < (p.landmark ? 60 : 8)) continue;
+                // (too near and a board is left out: a landmark's within 60 m, where the building fills the picture and its
+                // board would stand over the eye; a switch tower is a small thing beside the track, passed at a few
+                // metres, and keeps its name until it is 10 m off: at 60 it went while the tower was still well ahead)
+                if (d > p.reach || d < (p.kind == PL_TOWER ? 10 : p.landmark ? 60 : 8)) continue;
                 int at = npk; while (at > first && pk[at - 1].d > d && plNames[pk[at - 1].i].kind == pass) at--;
                 if (npk < room) { for (int k = npk; k > at; k--) pk[k] = pk[k - 1]; pk[at] = Pick{i, d}; npk++; }
                 else if (at < room) { for (int k = room - 1; k > at; k--) pk[k] = pk[k - 1]; pk[at] = Pick{i, d}; }

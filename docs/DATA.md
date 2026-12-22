@@ -10585,3 +10585,10 @@ blue. `sim_placards`' mask gains 16 (`PLACARDS=31` in `tools/shot.cpp`: all). In
 key of its own, `electroliner.towerNames` ('1' or '0', written only when the switch is used): `electroliner.areaNames`
 could not carry the bit, because a browser that had already kept that key (from 0.2.65 on) would then read the towers
 as switched off. The names as the towers were called in 1950 are the records' own research (see "Switch towers").
+
+## A switch tower keeps its name until it is close (not yet published)
+
+A landmark's board is left out when the eye is within 60 m of it: the building then fills the picture and its board would
+stand over the eye. The switch towers' boards (0.2.66) took the same rule, and a tower is a small thing beside the track:
+its name went while the tower was still well ahead (the owner, 22 December 2026). A tower's board now stays until the eye
+is within 10 m. Seen at Tower 18 from 120, 45 and 20 m on Lake Street: the board stands over the tower at each.
