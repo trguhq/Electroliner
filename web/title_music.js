@@ -3,7 +3,7 @@
 // tune, its harmony and its words are transcribed below from the 1922 print and from nothing later; the arrangement
 // for a small dance band is made here, and so is the singer. Nothing is a recording.
 //
-// How the page uses it (all there is to connect):
+// How the page uses it (web/electroliner.js, titleTune, is where all of it is asked):
 //   titleMusic.start();        // in the handler of the first touch, click or key on the title screen (a browser allows
 //                              // no sound before one), and again when the page's sound is switched back on. It makes
 //                              // or resumes the page's one AudioContext through ElSound.start() and plays from the top
@@ -20,7 +20,7 @@ window.titleMusic = (() => {
   const SWING = 0.55;                      // where in its beat an off-beat eighth falls: a slight lilt (ASSUMED)
   const TQ = 6, BAR = 4 * TQ;              // ticks: six to a quarter note, so an eighth is 3 and an eighth of a triplet 2
   const LEVEL = 0.22;                      // the whole of it, into the engine's music input (the levels: docs/DATA.md)
-  const AHEAD = 0.6, EVERY = 0.06;         // s: how far ahead notes are set, and how often the timer looks
+  const AHEAD = 0.45, EVERY = 0.05;        // s: how far ahead notes are set, and how often the timer looks
 
   // ---------------------------------------------------------------------------------------------------------------
   // The song as printed. "Chicago (That Toddling Town)", "Popular Standard Edition", Fred Fisher Inc., 224 W. 46th
@@ -209,11 +209,14 @@ window.titleMusic = (() => {
   // of m, n, ng and the voice heard through closed lips in b, d, g. This voice is not FM: an FM voice puts its
   // formants on harmonics of the note, and cannot slide them between vowels as speech does.
   //  - Vowels: the first three formants are the averages Peterson and Barney measured for 33 men ("Control methods
-  //    used in a study of the vowels", J. Acoust. Soc. Am. 24, 1952, Table II). Their bandwidths, the two ends of each
-  //    diphthong, and the consonants (formants, and which of the hiss's bands sound) are Klatt's Tables II and III.
-  //    The fourth and fifth formants stay at Klatt's 3300 and 3750 Hz.
+  //    used in a study of the vowels", J. Acoust. Soc. Am. 24, 1952, Table II). Their bandwidths began as Klatt's (his
+  //    Table II) and were then set, none under 60 Hz, so that the second and third formants come out about as far
+  //    under the first as Peterson and Barney's same table has them. The two ends of each diphthong, and the
+  //    consonants (their formants, and which of the hiss's bands sound), are Klatt's Tables II and III. The fourth
+  //    and fifth formants stay at Klatt's 3300 and 3750 Hz.
   //  - AX (the unstressed vowel), EL, the l and r that end a syllable, ng, and the velar stops before a back vowel
-  //    are not in those tables: ASSUMED, from the neighbouring entries.
+  //    are not in those tables: ASSUMED, from the neighbouring entries. So are the lengths of the consonants and of
+  //    the slides between sounds (of the order speech has, kept short for singing at this pace).
   // [F1, F2, F3, B1, B2, B3] in Hz
   const VOW = {
     IY: [270, 2290, 3010, 90, 100, 200], IH: [390, 1990, 2550, 60, 100, 140], EH: [530, 1840, 2480, 60, 90, 140],
@@ -490,8 +493,7 @@ window.titleMusic = (() => {
          [3, { ratio: 1, index: 0.5, attack: 0.025, decay: 0.2, sustain: 0.5, release: 0.05, gain: 0.1 }]]
       : [[1, { ratio: 1, index: 1.5, index2: 0.85, iTau: 0.09, attack: 0.03, decay: 0.3, sustain: 0.7, release: 0.06, gain: 0.3 }],
          [2, { ratio: 1, index: 0.9, index2: 0.5, iTau: 0.07, attack: 0.025, decay: 0.25, sustain: 0.55, release: 0.05, gain: 0.09 }]],
-    banjo: [[1, { ratio: 1, index: 3.0, index2: 0.5, iTau: 0.04, attack: 0.002, pluck: true, decay: 0.1, gain: 0.1 }],
-            [3, { ratio: 1, index: 0.9, index2: 0.1, iTau: 0.02, attack: 0.001, pluck: true, decay: 0.03, gain: 0.025 }]],
+    banjo: [[1, { ratio: 1, index: 3.4, index2: 0.5, iTau: 0.04, attack: 0.002, pluck: true, decay: 0.1, gain: 0.1 }]],
     clar: [[1, { ratio: 2, index: 1.6, index2: 1.05, iTau: 0.07, attack: 0.03, release: 0.07, gain: 0.12, vib: 8, vibIn: 0.22, vibRate: 5.2 }]],
     // a trumpet; its mute is a filter after it
     trpt: [[1, { ratio: 1, index: 1.2, index2: 2.6, iTau: 0.03, attack: 0.025, release: 0.06, gain: 0.1, vib: 10, vibIn: 0.2, vibRate: 5.8 }]],
@@ -515,7 +517,7 @@ window.titleMusic = (() => {
   let cur = null;                          // the one playing now
   const opts = { voice: 1, band: 1, direct: false, notes: null, whisper: false, only: null };      // (for renders that measure: one part alone; past the engine's compressor; test syllables; the pulses changed for noise, which shows the resonators' peaks exactly; one instrument of the band)
   function open(ctx, dest, small, from) {
-    const S = { ctx, nodes: [], sources: [], live: [], n: {}, idx: {}, timer: 0, ending: 0, hidden: false, peak: 0 };
+    const S = { ctx, nodes: [], sources: [], live: [], idx: {}, timer: 0, ending: 0, hidden: false, peak: 0 };
     const mk = (n) => { S.nodes.push(n); return n; };
     const gain = (v) => { const g = mk(ctx.createGain()); g.gain.value = v; return g; };
     const biq = (type, f, q, g) => { const b = mk(ctx.createBiquadFilter()); b.type = type; b.frequency.value = f; if (q !== undefined) b.Q.value = q; if (g !== undefined) b.gain.value = g; return b; };
@@ -577,18 +579,9 @@ window.titleMusic = (() => {
     S.out.gain.setValueAtTime(0, ctx.currentTime); S.out.gain.linearRampToValueAtTime(LEVEL, ctx.currentTime + 0.1);
     return S;
   }
-  // set everything due up to AHEAD seconds from now
-  function tick(S) {
+  // set everything due before `to` (seconds into the playing, all rounds counted)
+  function fill(S, to) {
     const ctx = S.ctx, now = ctx.currentTime, pc = S.pc;
-    if (S.ending) return;
-    const hidden = typeof document !== 'undefined' && document.hidden && !S.offline;
-    if (hidden) { if (!S.hidden) { S.hidden = true; S.out.gain.setTargetAtTime(0, now, 0.05); } return; }      // a page out of sight is silent, as the simulator's is
-    if (S.hidden || now > S.base + S.done + 0.02) {      // back in sight, or the timer was held up: take it up again from where it stood
-      S.base = now + 0.1 - S.done;
-      for (const name of TRACKS) { const p = S.P[name]; p.cancelScheduledValues(now); p.setValueAtTime(at(pc.tracks[name], S.done - S.loop * LOOP), now); }
-      if (S.hidden) { S.hidden = false; S.out.gain.cancelScheduledValues(now); S.out.gain.setTargetAtTime(LEVEL, now, 0.08); }
-    }
-    const to = now + AHEAD - S.base;       // seconds into the playing, all rounds counted
     for (const name of TRACKS) {
       const tr = pc.tracks[name], p = S.P[name];
       for (;;) {
@@ -609,21 +602,37 @@ window.titleMusic = (() => {
       for (const [mul, o] of inst.voices) S.live.push(window.ElMusic.fm(ctx, inst.to, f * mul, when, e.d, e.v === 1 ? o : Object.assign({}, o, { gain: o.gain * e.v })));
     }
     S.done = to; S.loop = Math.floor(to / LOOP);
-    if (S.live.length) { S.live = S.live.filter((v) => v.stop > now); }      // (a note that has ended has disconnected itself: ElMusic.fm)
+  }
+  // the timer's step: everything due up to AHEAD seconds from now
+  function tick(S) {
+    const ctx = S.ctx, now = ctx.currentTime, pc = S.pc;
+    if (S.ending) return;
+    const hidden = typeof document !== 'undefined' && document.hidden && !S.offline;
+    if (hidden) { if (!S.hidden) { S.hidden = true; S.out.gain.setTargetAtTime(0, now, 0.05); } return; }      // a page out of sight is silent, as the simulator's is
+    if (S.hidden || now > S.base + S.done + 0.02) {      // back in sight, or the timer was held up: take it up again from where it stood
+      S.base = now + 0.1 - S.done;
+      for (const name of TRACKS) { const p = S.P[name]; p.cancelScheduledValues(now); p.setValueAtTime(at(pc.tracks[name], S.done - S.loop * LOOP), now); }
+      if (S.hidden) { S.hidden = false; S.out.gain.cancelScheduledValues(now); S.out.gain.setTargetAtTime(LEVEL, now, 0.08); }
+    }
+    fill(S, now + AHEAD - S.base);
+    if (S.live.length) S.live = S.live.filter((v) => v.stop > now);      // (a note that has ended has disconnected itself: ElMusic.fm)
     S.peak = Math.max(S.peak, S.nodes.length + S.live.reduce((a, v) => a + (v.lfo ? 6 : 4), 0));
   }
-  // stop one playing: at `when` every source stops (set on the audio clock, so it happens though the page be busy
-  // loading the simulator), and then every node is disconnected
+  // Stop one playing. All that is to sound during the fade is set now, and every source is told now to stop at the
+  // fade's end: both on the audio clock, so that the fade is whole and the stopping happens though the page be busy
+  // loading the simulator. After the end every node is disconnected.
   function close(S, fade) {
     if (S.ending) return;
     const ctx = S.ctx, now = ctx.currentTime, when = now + fade;
-    S.ending = when; if (S.timer) { clearInterval(S.timer); S.timer = 0; }
+    if (S.timer) { clearInterval(S.timer); S.timer = 0; }
+    if (!S.hidden && now <= S.base + S.done + 0.02) fill(S, when - S.base);
+    S.ending = when;
     const g = S.out.gain; g.cancelScheduledValues(now); g.setValueAtTime(S.hidden ? 0 : g.value, now); g.linearRampToValueAtTime(0, when);
-    for (const name of TRACKS) S.P[name].cancelScheduledValues(when);
     const halt = (n) => { try { n.stop(when); } catch (x) {} };
     for (const n of S.sources) halt(n);
-    for (const v of S.live) { halt(v.car); halt(v.mod); if (v.lfo) halt(v.lfo); }
+    for (const v of S.live) if (v.stop > when) { halt(v.car); halt(v.mod); if (v.lfo) halt(v.lfo); }
     const free = () => {
+      if (S.freed) return;
       for (const v of S.live) for (const n of [v.car, v.mod, v.dev, v.amp, v.lfo]) if (n) { try { n.disconnect(); } catch (x) {} }
       for (const n of S.nodes) { try { n.disconnect(); } catch (x) {} }
       S.live = []; S.nodes = []; S.sources = []; S.P = {}; S.inst = {}; S.freed = true;
@@ -631,6 +640,10 @@ window.titleMusic = (() => {
     S.free = free;
     if (S.offline) return;
     S.freeTimer = setTimeout(free, fade * 1000 + 80);
+    // ... and looked for at every picture too: a timer can come late when the page has been busy for seconds (the
+    // simulator being started), and the simulator's first picture, which opens its own sound, must find nothing of this
+    // left. This was asked for before the simulator asks for its first picture, so it is answered first.
+    if (typeof requestAnimationFrame === 'function') { const look = () => { if (S.freed) return; if (ctx.currentTime >= when) { clearTimeout(S.freeTimer); free(); } else requestAnimationFrame(look); }; requestAnimationFrame(look); }
   }
 
   function start(o) {
@@ -658,5 +671,5 @@ window.titleMusic = (() => {
   }
   return { start, stop, get playing() { return !!cur && !cur.ending; },
            // (for the renders that check it: tools/render_sound.js's way, a step of the timer by hand)
-           _tick() { if (cur) tick(cur); }, _opts: opts, _score: score, _session: () => cur, _loop: LOOP, _at: at };
+           _tick() { if (cur) tick(cur); }, _opts: opts, _score: score, _session: () => cur, _loop: LOOP };
 })();
