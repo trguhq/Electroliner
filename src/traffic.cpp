@@ -939,8 +939,8 @@ V3 traffic_car(const Traffic& t, const SceneData& sc, int i, V3& fwd) { return c
 // it. (First where the vehicle's middle stood when it was as far back along its street as the axles are behind the
 // middle; the line bends between, so that place is nearer the kingpin than the trailer is long: then the place that much
 // further back, 3.5 m at most. The place exactly SEMI_L away was tried: at a sharp corner it comes round the corner in a
-// rush, and the trailer whipped straight. One step turns the trailer no faster than the tractor turns, and leaves its
-// axles within 0.2 m of the line on the streets' bends and 1.3 m at the sharpest corner there is, in Milwaukee.)
+// rush, and the trailer whipped straight. One step turns the trailer about as fast as the tractor itself turns, and
+// leaves its axles within 0.2 m of the line on the streets' bends and 1.3 m at the sharpest corner there is, in Milwaukee.)
 // So the trailer is drawn in by the tractor round a bend, its body cutting the inside of the corner a little, and stands
 // straight behind the tractor on a straight street, exactly where it stood as part of the one mesh. A real trailer's
 // wheels run well inside the tractor's on a sharp corner, and its driver takes the corner wide to allow for it; these
