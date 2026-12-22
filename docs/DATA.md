@@ -6336,3 +6336,46 @@ its doors to the track, and nothing on the northbound platform.
 - The platforms run 103 m north from 14 m beyond the crossing on both sides, as before; a train's stopping place is
   unchanged. The photographs show the southbound platform at rail level and wide, paved, with the car park against it,
   and the northbound one a step up with a concrete edge: both are drawn a step up.
+
+## The Skokie Valley against its old roadbed: a measurement (not yet published)
+
+In Wisconsin the track was moved onto the old roadbed where the elevation data shows it to one side ("The track moved
+onto the old roadbed", above), and the note there said the Skokie Valley's readings "jump from side to side". Measured
+again from Dempster Street to North Chicago Junction (34.0 km), with three witnesses, by `tools/roadbed_measure.py`
+(it writes three tables and a plot into a folder outside the repository and changes nothing). "Off" is how far the old
+roadbed's middle lies EAST (+) or WEST (-) of the middle of the two tracks as drawn.
+
+1. **The power company's towers.** The company's cross-section puts a tower's centre 5.6 m east of the northbound
+   track; 123 towers of the line that stands there today are on the map (OpenStreetMap) between 22.4 and 38.5 mi. Their
+   distance from the drawn track, less 5.6 m: median +0.8 m, standard deviation 1.8 m, 79 of the 123 within 2 m. By
+   stretch: 22.3 to 25.6 mi (37 towers) median +0.1 m; 26.2 to 28.7 mi (30) +2.6 m, every one between +1.6 and +3.6; 28.7
+   to 30.7 mi (6) +3.6 m; 31.3 to 33.6 mi (12) +0.8 m; 33.7 to 36.5 mi (27) -0.7 m; 37.0 to 38.6 mi (11) -2.0 m.
+   ASSUMED: that today's towers stand where those of 1926 did.
+2. **The air photographs** (Cook County 1938, Lake County 1946): the light band of the two tracks' ballast, about 10 m
+   wide, found every 50 m in the grey level across the line (591 of 681 profiles). A photograph's own place on the map
+   may be metres out, so where the Chicago & North Western's track is on today's map from a survey of its own (Lake
+   County; in Cook County it is drawn at an ASSUMED 19 m from ours and is no witness) the reading is corrected by how
+   far that track's band lies from the mapped track (302 readings; the correction's median -0.4 m, quartiles -1.5 and
+   +0.6 m). Calibrated: 32 to 33 mi median -1.4 m; 33 to 38 mi +1.8 to +3.2 m mile by mile; 38 to 39 mi +0.8 m; 40 to 43
+   mi -1.6 to +1.7 m. Not calibrated (Cook County): +3.5 to +10 m, which says more about the photographs' fit to the map
+   than about the track. The band may also be wider to the east than the roadbed (a walk, the towers' strip): a metre or
+   two of this reading is not the track's.
+3. **The ground today** (USGS 3DEP, cells of about 2.4 by 3.2 m; a cross-section every 25 m): a level shelf standing
+   above both its flanks or below both, its middle half way between the two places where the ground has fallen half way.
+   One was found within 14 m of the tracks in 344 of 1,362 cross-sections (226 more were the Chicago & North Western's
+   bank, 139 a shelf further off, 653 none): median -3.8 m, but in two families, about -6 m and about +7 m, with few
+   near nought. The Chicago & North Western's roadbed lies against ours on the west and the towers' strip on the east,
+   and the shelf read is as often the two together as ours alone. As the earlier note said: nothing to follow.
+
+**What it comes to.** Nowhere do the witnesses agree on a shift as large as Wisconsin's (4 to 13 m). The towers, the
+cleanest of the three, put the drawn tracks within 2 m of their place for most of the way, and 2 to 4 m WEST of it from
+Northfield to Woodridge (26.2 to 30.7 mi, 7 km), where the photographs and the ground's eastern family at least agree in
+direction. From Highmoor to Deerpath the calibrated photographs say 2 to 3 m west as well, and the towers there say
+within 1 m: no agreement. **Recommended:** leave the Skokie Valley's track where it is while the route's tracks are
+being worked on; if it is ever re-laid, the one change with two witnesses behind it is 3 m to the east between 26.2 and
+30.7 mi, eased in and out, entered in `data/roadbed_shift.json` like the Wisconsin shifts, with every station's place
+along the line held (a sideways shift of 3 m changes the line's length by a few decimetres at the curves either end).
+Nothing in the picture shows the 3 m: the towers are drawn at the cross-section's distance from the track, not at
+their mapped places. One more thing seen in passing: the photographs could give the Chicago & North Western's real
+distance from our track in Cook County (it is ASSUMED 19 m; two light lines show about 21 and 30 m west of the middle
+of our two tracks at 23.5 mi), which was not followed up.
