@@ -10681,3 +10681,49 @@ The owner asked for "era and locale appropriate bumpers at the end of switchouts
 - **To check at the publish.** Nothing to rebuild. `make check` and the usual drives: the change is in what is drawn at
   the ends, not in the track. One sheet of six views was rendered (the Harrison Street yard before and after, the Four
   Mile Road stub, the Briergate spur, the Northbrook spur's wheel stops, the Congress stub's end on the deck).
+
+## The 'L' embankment's top runs level to its walls (not yet published)
+
+- **What was wrong.** Wherever the line runs on fill between retaining walls (the North Side track elevation from
+  the end of the steel at 12.9 mi to Howard Street, 16.7 mi: the east wall unbroken but for the streets, the west
+  wall in 27 runs; and the Evanston line's fill north of Howard, walled by the same rule), the top of the fill
+  outside the outer tracks fell away into a trench behind the wall's coping. It was the top of the fill that sloped,
+  on both sides: from the formation's edge, 2.7 m out from the outer track's centre and 0.55 m under the rail, the
+  ground's surface dived to the street's level in 1.2 m (5 to 6 m down, about 5 in 1), in the colour of the ground,
+  under a coping 0.57 m wide that overhung it with no inner face. On the concrete subways over the cross streets
+  there was nothing at all between the outer track's deck and the fascia: an open slot 1.55 m wide down to the street.
+- **Why.** The ground beside the track is one mesh of columns across the strip. Its first column beyond the
+  formation's edge is, where the line is walled, the street's ground at the wall's foot (5 cm inside the wall's face),
+  so that the wall stands on ground that is really there; nothing was ever drawn between the formation's edge and
+  the wall's top, and the mesh's own surface from one to the other showed.
+- **What is drawn now** (`retaining_walls`, `subway_decks` in `src/world.cpp`). The mesh and the ground everything
+  stands on are as they were (`world_ground`, the route's heights, the tests' clearances: untouched). Over the falling
+  ground the walls now carry the fill's top: a level surface from under the slope of the outer track's ballast
+  (1.70 m out from its centre) to the inside of the coping, 0.36 m under the rail head, which is the foot of the ties
+  and the level of a bridge's deck; in the colour of the ballast's lower shoulder at the track, going over to cinders
+  at the wall (white with the rest in the snow). The coping has an inner face down to it. The same top is laid on the
+  subways, between each fascia and the outer track's deck, so that it runs unbroken from fill to subway to fill.
+- **The coping's height.** The walls are as tall as they were: the coping's top is still 2 cm under the rail head
+  ("the walls extend up to track height", HAER IL-1197-B, as before) and the wall's face has not moved. The coping
+  therefore stands 0.34 m above the fill's top beside it. The photograph of 21 June 1953 north from Loyola's platform
+  (chicago-l.org, stations/images/Howard/loyola08.jpg, looked at again for this) shows exactly this section on the
+  west side: the stone lying level from the outer track out to a low concrete kerb, with no shoulder falling away and
+  no railing. It gives no figure: the kerb looks about a foot high or less. The 0.34 m is ASSUMED.
+- **The ends.** At a street the wall, the coping's inner edge and the fill's top each end on the abutment's own line
+  at their own distance out (on the slant where the street crosses on the slant: twelve of the main line's bridges
+  between Wilson and Howard stand so, three of them at about a metre along for each metre out), under the abutment's back wall, whose top stands across
+  the fill 0.13 m above it as a kerb; the subway's top begins on the same line. Where the wall ends with the fill (no
+  wall in the next 10 m and no bridge there: most of the west wall's ends, where the ground beside the line stands
+  higher) the top comes down over the last 10 m to the formation's own level and edge, the coping has an end, and the
+  wall has a return across its end from the formation's edge down into the ground, where before its end was open.
+  Where a side track leaves across the wall's line the wall has no coping and gets no top either, as before. At
+  Howard Street the east wall and its top end on the bridge's abutment.
+- **Not touched.** The side tracks on walled embankment (flag 2048, `EMBANK_DROP`: the Kenwood branch's) are drawn by
+  their own code and did not have the fault: their bed already runs to the wall's inner face, under a parapet 0.55 m
+  above the rails. The bridges' own decks: on a subway the track still lies on a dark open deck where the real
+  subways carried ballast from fascia to fascia, and between tracks that stand apart (about an island platform) the
+  slab is still open to the street. The earth banks, wherever there is no wall.
+- **For looking.** `WALLDBG=1 build/shot DIR x` (with `LINE=1` for the Evanston line) lists each side's walled runs
+  and the bridges between walls that stand on the slant.
+- **To check at the publish.** Nothing to rebuild. `make check`; no drive is needed for it (nothing that the tests
+  measure was changed), but the group's drive between Wilson and Howard passes over all of it.
