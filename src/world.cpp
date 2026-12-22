@@ -6295,7 +6295,7 @@ static void build_band_close(World& w, int idx, int code) {
 }
 // (the tools' measure, tools/shot.cpp VIEWCOST_PARTS: the triangles each step of build_section has added to the sections' own
 // meshes, over every section built since the counts were last cleared)
-long WORLD_PART_TRIS[WORLD_PARTS];
+long WORLD_PART_TRIS[WORLD_PARTS]; double WORLD_PART_MS[WORLD_PARTS]; double (*WORLD_CLOCK)() = nullptr;      // (and, where a tool gives a clock in milliseconds, the time each took)
 const char* const WORLD_PART_NAMES[WORLD_PARTS] = {"ground", "track", "walls, abutments, piers, decks", "wire and poles", "towers, yards, substations", "side tracks", "old platforms", "streets", "paved places, street track", "trees", "grave markers", "water", "parking lots", "buildings"};
 // full: as ever; otherwise lean, the render quality's form for a section far ahead (quality.h): LEAN is set while it is built,
 // and each builder that has a lean form reads it
@@ -6307,7 +6307,8 @@ static void build_section(World& w, int idx, bool full) {
     sec.anchor = route_frame(rd, s0).p;
     MeshBuilder mb, lt, nb, fb, wm;
     Vec<RoadCut> cuts;
-    long partLast = 0; auto part = [&](int k) { const long now = (mb.io.n + mb.ib.n + wm.io.n + wm.ib.n) / 3; WORLD_PART_TRIS[k] += now - partLast; partLast = now; };
+    long partLast = 0; double partT = WORLD_CLOCK ? WORLD_CLOCK() : 0;
+    auto part = [&](int k) { const long now = (mb.io.n + mb.ib.n + wm.io.n + wm.ib.n) / 3; WORLD_PART_TRIS[k] += now - partLast; partLast = now; if (WORLD_CLOCK) { const double t = WORLD_CLOCK(); WORLD_PART_MS[k] += t - partT; partT = t; } };
     tracks_near_build(w, idx);
     street_segs_gather(w, idx); building_faces_street = faces_street;
     gather_cuts(w, idx, cuts, true);

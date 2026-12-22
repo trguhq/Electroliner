@@ -1311,10 +1311,10 @@ int main(int argc, char** argv) {
                     long own = 0, lt = 0, ln = 0, lf = 0, tl = 0, wd = 0, wc = 0; int nwc = 0;
                     for (int i = 0; i < s.world.nsections; i++) { const Section& c = s.world.sections[i]; if (!c.loaded) continue; own += (c.mesh.nOpaque + c.mesh.nBlend) / 3; wd += (c.wide.nOpaque + c.wide.nBlend) / 3; for (int k = 0; k < 2 * WIDE_BANDS && c.bands; k++) { wc += (c.bands[k].close.nOpaque + c.bands[k].close.nBlend) / 3; nwc += c.bands[k].close.id != 0; } lt += c.lights.nBlend / 3; ln += c.lodNear.nOpaque / 3; lf += c.lodFar.nOpaque / 3; }
                     for (int i = 0; i < s.world.ntx * s.world.ntz; i++) if (s.world.tiles[i].loaded) tl += (s.world.tiles[i].mesh.nOpaque + s.world.tiles[i].mesh.nBlend) / 3;
-                    for (long& k : WORLD_PART_TRIS) k = 0;
+                    for (long& k : WORLD_PART_TRIS) k = 0; for (double& k : WORLD_PART_MS) k = 0; WORLD_CLOCK = [] { timespec t; clock_gettime(CLOCK_MONOTONIC, &t); return t.tv_sec * 1e3 + t.tv_nsec * 1e-6; };
                     const int nb = s.world.loadedCount; clock_gettime(CLOCK_MONOTONIC, &t0); world_reload(s.world); world_update(s.world, view ? s.freeS : v[0], 0); const double bt = since(t0);
                     printf("    the sections' own meshes %ld, their lamplight %ld, their lattice near %ld and far %ld, the tiles %ld; %d sections built afresh in %.0f ms (%.0f each)\n", own, lt, ln, lf, tl, nb, bt, bt / m_max(nb, 1));
-                    printf("    of the sections' own:"); for (int k = 0; k < WORLD_PARTS; k++) printf(" %s %ld%s", WORLD_PART_NAMES[k], WORLD_PART_TRIS[k], k + 1 < WORLD_PARTS ? "," : "\n");
+                    printf("    of the sections' own:"); for (int k = 0; k < WORLD_PARTS; k++) printf(" %s %ld (%.0f ms)%s", WORLD_PART_NAMES[k], WORLD_PART_TRIS[k], WORLD_PART_MS[k], k + 1 < WORLD_PARTS ? "," : "\n");
                     if (view) { clock_gettime(CLOCK_MONOTONIC, &t0); const int ne = world_eye(s.world, s.freeEye, 0); const double et = since(t0);
                         printf("    the buildings away from the line: plain %ld; in full near the eye %ld in %d meshes, which took %.0f ms to build (%.0f each)\n", wd, wc, nwc, et, et / m_max(ne, 1)); }
                 }

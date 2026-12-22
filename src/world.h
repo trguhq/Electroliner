@@ -79,7 +79,7 @@ void world_update(World& w, double s, int maxBuilds);
 void world_reload(World& w);        // drop every section so it is rebuilt
 void world_requality(World& w);     // the render quality has changed: drop every section and every tile of far ground
 void world_free(World& w);
-const int WORLD_PARTS = 14; extern long WORLD_PART_TRIS[WORLD_PARTS]; extern const char* const WORLD_PART_NAMES[WORLD_PARTS];      // the tools' measure of where the sections' triangles are (src/world.cpp, build_section)
+const int WORLD_PARTS = 14; extern long WORLD_PART_TRIS[WORLD_PARTS]; extern const char* const WORLD_PART_NAMES[WORLD_PARTS]; extern double WORLD_PART_MS[WORLD_PARTS]; extern double (*WORLD_CLOCK)();      // the tools' measure of where the sections' triangles are (src/world.cpp, build_section)
 int world_mesh_count(const World& w);                       // meshes the world holds now, for leak checks
 // one high-tension tower of form k (0 the first, 1 the second: src/world.cpp, TowerForm) at the origin, its arms along x:
 // its legs and insulators into mb, the tower as drawn near into nb, the plain one into fb (the renderer tool's TOWERFORM)
