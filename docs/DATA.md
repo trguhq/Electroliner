@@ -10593,7 +10593,7 @@ stand over the eye. The switch towers' boards (0.2.66) took the same rule, and a
 its name went while the tower was still well ahead (the owner, 22 December 2026). A tower's board now stays until the eye
 is within 10 m. Seen at Tower 18 from 120, 45 and 20 m on Lake Street: the board stands over the tower at each.
 
-## The run stands still while the page is out of sight (not yet published)
+## The run stands still while the page is out of sight (0.2.68)
 
 A phone's page put in the background (another app in front, the screen locked), or a tab behind another: the run stands
 still and is silent until the page is seen again, and goes on at once when it is (the owner, 22 December 2026). The
@@ -10616,7 +10616,7 @@ key that brings sound back takes it up again. Checked in Chromium: suspended fiv
 on the title screen and after the menu is opened over a run, running again within a second and a half of the switch or of
 the menu's closing; the title's music and the run's sound as before.
 
-## Bumping posts at the ends of the spurs and stub tracks (not yet published)
+## Bumping posts at the ends of the spurs and stub tracks (0.2.68)
 
 The owner asked for "era and locale appropriate bumpers at the end of switchouts on the north shore line" (22 December
 2026).
@@ -10694,7 +10694,7 @@ The owner asked for "era and locale appropriate bumpers at the end of switchouts
   the ends, not in the track. One sheet of six views was rendered (the Harrison Street yard before and after, the Four
   Mile Road stub, the Briergate spur, the Northbrook spur's wheel stops, the Congress stub's end on the deck).
 
-## The 'L' embankment's top runs level to its walls (not yet published)
+## The 'L' embankment's top runs level to its walls (0.2.68)
 
 - **What was wrong.** Wherever the line runs on fill between retaining walls (the North Side track elevation from
   the end of the steel at 12.9 mi to Howard Street, 16.7 mi: the east wall unbroken but for the streets, the west
@@ -10740,7 +10740,7 @@ The owner asked for "era and locale appropriate bumpers at the end of switchouts
 - **To check at the publish.** Nothing to rebuild. `make check`; no drive is needed for it (nothing that the tests
   measure was changed), but the group's drive between Wilson and Howard passes over all of it.
 
-## A switch tower's name holds all the way in (not yet published)
+## A switch tower's name holds all the way in (0.2.68)
 
 After 0.2.67 a tower's name still went for a moment on the way in (the owner, 22 December 2026). Two causes, both in the
 boards' placing (`src/sim.cpp`). First, of two boards that overlap in the picture the later is left out, and the towers'
