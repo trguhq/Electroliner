@@ -10382,3 +10382,127 @@ on both banks, once its scene is rebuilt):
 
 `tools/check_road_bridges.py` prints, from the builder's own first part and without building the scene, every piece
 before and after for each bridge the rules change, and with `--plan DIR` draws each in plan.
+
+## Rivers, streams, ponds and the lake: the ground held under the water, a level surface, earth to the water (first stage; not yet published)
+
+Play-testing: "many river banks not modeled with enough detail so that angular chunks of dry land which shouldn't be there
+interrupt the course of the river ... whatever the water level, it should look right, earth up to the shore and a level
+surface, not the blue smeared into land." This is the first stage: what could be put right in the engine alone, on the
+scene data as it stands. The shore as a true edge of the ground with modelled banks is the second (below, not begun).
+
+**The cause** (`src/world.cpp`, as it was). A water body is a mapped outline (the scene's areas of kind 2: 485 on the
+main line, 56 on the Evanston line). Four things went wrong together:
+- *The ground was lowered by its corners.* Each point of the ground's mesh (25 m apart in the far tiles, 10 m by 6 to
+  35 m in the strip by the track) was lowered 3 m if it lay inside an outline, and left alone if not. A cell with one
+  corner out of the water rose through the surface inside the outline: the angular chunks of dry land. Where the
+  elevation data has land inside an outline (a bridge's fill, a bank the outline takes in) 3 m was not enough either.
+- *The water was a sheet wider than the outline.* The surface was the outline cut into triangles by the scene builder,
+  with an apron 30 m wide outside every edge, all at one level; the shore was wherever the ground happened to come up
+  through it. Beside a low bank the apron lay on the land.
+- *The level came from a few samples.* A body's level was the lowest ground under the middles of those triangles.
+  Where the builder's cutting had failed (some long outlines came out as a handful of triangles, or none) the level was
+  a bank's and most of the water was missing: the Root River's pool north-west of Racine, which our line crosses, was
+  93 % dry land, its level set at 194.6 m (the pool stands at 192.0 in the data); Quarry Lake and eleven other bodies
+  had no water at all.
+- *The strip's ground took a pond's colour* at every point inside an outline, and the colour ran up the bank across
+  the cell to the next point: the blue smeared into land beside the track (the Root River's banks under our bridge).
+
+**What is done** (all in the engine: `src/world.cpp`, "Water bodies"; nothing in the builder, no scene data changed).
+- *One level a body, from the data inside it.* The tenth part up from the lowest of the wide grid's nodes inside the
+  outline (the data's own flat water: one low node, a fill or a bank inside the outline does not set it); with no node
+  inside (a narrow channel), the lowest ground at the outline's own points. As before, a body within 2.5 m of the
+  lake's level in the data is drawn at the lake's surface with the lake; now also one in which the data has no water
+  of its own (nothing flat: its middle node a metre over its low ones) and the lake's own water within 100 m (two
+  pieces of canal west of the North Shore Channel at 18.7 mi, which stood at 181.0 and 182.8 m on their banks' ground). Where the data has part of a body more than a metre under its level
+  (the Root River below a fall of 7.4 m in the data at the pool's foot, 184.6 against 192.0: the Horlick dam, by its
+  place, ASSUMED) the surface there is the data's own: the fall shows as a slope of water one cell long. 145 bodies' levels moved by more than 0.3 m, seven by more than 1.5 m. ASSUMED: that the
+  elevation data's water is the level of 1950 (it is today's, and the lake's own stands anywhere from 175.2 to 176.8 m
+  in it by the year of each survey).
+- *The ground held under the water by the outline.* As each mesh is made (the strip's rows, a tile's nodes and two more
+  each way) every triangle an outline passes through is tried at points 4 to 5 m apart all over it, and wherever one
+  lies in the water the triangle's corners are brought down until the ground there is 0.10 m under the surface. Which
+  corners: a dry corner that stands no more than 3 m over the water (a low bank) comes down to the water's level, so
+  that the ground beside the water is a level shelf; beside a higher bank the corners that are themselves in the water
+  go down instead, as deep as it takes (to 30 m), and the land beside is left as it is; a high dry corner comes down
+  only where neither is enough. A point with water all round it lies 2 m under. The railway's own formation, where it
+  is not on a bridge, is never moved (a bank of ours across a mapped stream stays a bank).
+- *The water's surface is the ground's own.* No sheet from the builder any more (its triangles stay in the scene data
+  and are not read). Over every triangle of ground the water has touched, in the strip and in the far tiles alike, the
+  surface is laid where the triangle lies below the level, and it ends where the ground comes up through it; where the
+  triangle is a shelf at the water's level (all its corners within 0.35 m under the surface) the surface is cut to the
+  mapped outline itself, found by halving to a sixth of a metre. So water narrower than the mesh between low banks (the
+  North Branch, the Skokie River, the Root River's pool, the lagoons) is its mapped shape and width, and is there at
+  any distance, where the builder's sheet was only in the sections near the train. The lake's own sheet (over each cell
+  of ground the data has at the lake) is left as it was, except that it is not laid over a cell a mapped body's surface
+  covers.
+- *No water colour on the ground.* A point of ground inside an outline has the land's own colour there (the park's,
+  the city's, the prairie's); the pond colour is gone from the ground altogether (`ground_colour`, and with it the
+  banks beside streets, which take the ground's colour). In snow nothing changes for the ground; the water's own
+  colour is the ice's as before.
+- *Islands.* The outlines are outer rings only, so an island in a lagoon lies inside one, and holding the ground down
+  by the outline would drown it. What the data has standing clear of the water inside an outline and clear of every
+  bank (grid nodes more than 0.75 m over the data's water, two or more together, none next to a node outside) stays
+  land: eight islands, in the Skokie Lagoons, the Botanic Garden's North Lake and Spring Lake (8.2 ha kept as land by
+  the audit's count). They are the grid's shapes, as they were, not the map's.
+- *What stands by the water.* `world_ground`, on which everything is placed, is not changed. Beside the water the ground
+  as drawn now lies lower than it (a shelf, or a bank falling to a deepened bed), so: a street keeps its level and its
+  banks go down to the ground as drawn (`road_points`, `side_bank`: a river bridge's landing and its approach fill are
+  not pulled down, the fill's earth banks are longer); a tree stands on the ground as drawn (`water_drop`); a building
+  within 30 m of a body carries its walls down to the water's level. Bridge decks, their ways and `landing_hold` are
+  untouched.
+
+**The audit** (`tools/water_audit.py`, which runs `build/shot` with `WATERAUDIT`): every section's strip and every tile
+of far ground within reach is built once, and on squares 2 m by 2 m seen from above the highest of the ground and the
+water is set against the mapped outlines. `--before FILE` sets an earlier table beside the new one; `WATERAUDIT_MAP=
+file.ppm,x0,z0,x1,z1` draws a part of it. Main line, the scene data of 0.2.64:
+
+| | before | after |
+|---|---|---|
+| dry land inside the outlines | 1,190,096 m2 (15.2 % of what is built over) | 25,804 m2 (0.4 %), and 81,776 m2 of islands kept |
+| the largest single patch of it | 188,108 m2 (the Root River's pool) | 1,432 m2 (an island's fringe, Skokie Lagoon no. 5) |
+| bodies with more than 1,000 m2 of it | 120 | 6 |
+| bodies with no water at all | 12 | 0 |
+| ground in a water colour | 3,688 m2 | 0 |
+| water outside the outlines, within 40 m | 1,237,972 m2 | 979,320 m2 |
+| of that, where the ground everything stands on is 0.5 m or more over it | 643,412 m2 | 801,592 m2 |
+| dry ground outside drawn 0.5 m or more under the ground everything stands on | not measured | 4,041,604 m2 |
+
+By water, dry land inside (largest patch) before and after, m2: the Chicago River's main stem 39,072 (24,124) to 1,068
+(160); its South Branch 39,448 to 1,372; its North Branch with the forks 56,328 to 752; the North Shore Channel 29,060
+to 1,572; the Skokie River 77,936 to 3,120 (islands' fringes); the Waukegan River 49,408 to 432; the Root River 438,556
+to 2,228; Oak Creek 20,208 to 332; the Kinnickinnic 48,384 to 1,352; the Menomonee 12,512 to 108; the Milwaukee River
+8,236 to 352; the seven bodies the map gives no name (the lake of 1950 off Grant Park among them) 109,524 to 1,668. The Evanston line after: 5,816 m2
+(0.2 %) of 3.05 km2 (not run before the change). What is left inside is mostly the railway's own bank across a mapped
+water, the fringe of an island, and slivers at an outline's sharp corners between the points tried.
+
+The last two rows are the price, and the reason for a second stage. *Water outside an outline* is now of two kinds: the
+lake's own sheet where the elevation data has water wider than the map's outline (the Kinnickinnic 92,096 m2, the
+Milwaukee River, the North Branch: as before), and, beside a bank more than 3 m high, the water running a few metres
+past the outline where it cuts a cell on the slant (the Chicago River's main stem 28,928 m2, about 5 m a side on
+average; the Root River in its valley; the Waukegan River, which had almost no water before). *Dry ground lowered* is
+the shelves at the water's level beside low banks and the banks falling to a deepened bed: within the last cell of the
+mesh the land dips to the water instead of standing as a wall or a bank of its own. Both follow the mesh's triangles.
+
+**Cost.** No scene data. Triangles in a frame, the sheet's ten views before and after: the Loop's river from above
+288,556 and 289,153, from the water 790,590 and 791,141; the channel's viaduct 127,488 and 128,022; the North Branch
+crossing 44,317 and 50,073; the Root River's bridge 115,153 and 119,268; the Skokie Lagoons from the bank 297,433 and
+304,430 (a watery tile gains a few hundred to 1,500 triangles where the surface is cut to the outline; the builder's
+24,390 triangles are no longer drawn). Building: the audit's pass over every section's ground and every tile took 31 s
+before and 30 s after, with the picture-taking; not measured closer. The same at every render quality. The 24,390
+`SceneWaterTri` in the two scene files (0.7 MB in the page's program) are dead weight until the builder drops them.
+
+**Not done: the second stage.** The shore is still only as fine as the ground's mesh. For the shore as a true edge:
+the ground's triangles cut along the outline where it passes (a mesher that cuts a triangle into the part inside and
+the part outside, the same for the strip and the tiles, with the points it adds on shared sides agreed between
+neighbours), the land outside left at its own height up to the cut, and a bank built in the cut: a wall for a river in
+a city (the Chicago River, Milwaukee's), a slope for a channel in its cut and for a stream. That removes both of the
+last two rows of the table. It also wants, in the builder: the inner rings of the map's water (islands as mapped, not
+as the grid has them); the streams mapped only as centre lines (Pettibone Creek, the Pike River, Bull Creek, Oak
+Creek's branches: none is drawn today, only rivers and canals, all at one width of 28 m in pieces 120 m long that
+overlap at bends); a level along a falling stream (one outline, one level today: the North Branch's 5.5 km outline is
+drawn 1.1 m low at its upper end); and the Chicago Botanic Garden's lakes left out for 1950 (the Garden was made in
+the 1960s and opened in 1972: from memory, to be checked against a source before they go).
+Ogden Slip (6.0 mi, 900 m east) is still a pool at 180.0 m, 4.5 m over the river: the data has land all over it and no
+water of the lake's within 100 m, so nothing in the data gives its level; the map calls it a harbour, which the builder
+could pass on. Not looked at: the lake's own shore away from Edgewater (unchanged: the data's 25 m cells, as before); landmarks with
+ground of their own by the water (the Merchandise Mart stands as it did in the views taken).

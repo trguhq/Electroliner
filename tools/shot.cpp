@@ -3,6 +3,7 @@
 #include <stdio.h>
 #include <time.h>
 #include <math.h>
+#include <stdlib.h>
 #include "../src/sim.h"
 #include "../src/limits.h"
 #include "../src/line.h"
@@ -19,6 +20,206 @@ static bool skip(const char* name) {
         p = *e ? e + 1 : e;
     }
     return true;
+}
+// ---- the water's audit (WATERAUDIT=file.csv; tools/water_audit.py runs it and names the bodies) ----
+// For every water body the scene holds (its areas of kind 2), against its mapped outline, on squares 2 m by 2 m seen from
+// straight above, the highest of the ground and the water's surface as the world builds them (world_audit: every section's
+// strip and water, every tile of far ground within reach): the ground showing inside the outline (dry land in the water),
+// the water's surface outside it within 40 m (and how much of that lies where the ground everything stands on is more than
+// half a metre above it: land that was sunk to be flooded), ground that carries a water colour, the dry ground outside
+// that is drawn more than half a metre under the ground everything stands on, and the largest single patch of dry land
+// inside and of water outside. Squares that nothing was built over (out of the tiles' reach) are not counted.
+namespace wa {
+const double CELL = 2.0, REACH = 40.0; const int BN = 32; const double BS = CELL * BN;
+struct Block { int bx, bz; float* top; unsigned char* cls; short* in; short* near; };      // cls: 0 nothing, 1 ground, 2 ground in a water colour, 3 water
+static Block* blocks = nullptr; static int nblocks = 0, capblocks = 0; static int* table = nullptr; static int tableN = 0;
+static unsigned hashb(int bx, int bz) { return ((unsigned)(bx * 73856093) ^ (unsigned)(bz * 19349663)); }
+static int find(int bx, int bz) {
+    for (unsigned h = hashb(bx, bz) & (unsigned)(tableN - 1);; h = (h + 1) & (unsigned)(tableN - 1)) { const int k = table[h]; if (k < 0) return -1; if (blocks[k].bx == bx && blocks[k].bz == bz) return k; }
+}
+static void rehash() { for (int i = 0; i < tableN; i++) table[i] = -1; for (int k = 0; k < nblocks; k++) { unsigned h = hashb(blocks[k].bx, blocks[k].bz) & (unsigned)(tableN - 1); while (table[h] >= 0) h = (h + 1) & (unsigned)(tableN - 1); table[h] = k; } }
+static void mark(int bx, int bz) {
+    if (!table) { tableN = 1 << 12; table = (int*)malloc(sizeof(int) * (size_t)tableN); for (int i = 0; i < tableN; i++) table[i] = -1; }
+    if (find(bx, bz) >= 0) return;
+    if (nblocks == capblocks) { capblocks = capblocks ? capblocks * 2 : 1024; blocks = (Block*)realloc(blocks, sizeof(Block) * (size_t)capblocks); }
+    blocks[nblocks++] = Block{bx, bz, nullptr, nullptr, nullptr, nullptr};
+    if (nblocks * 2 > tableN) { tableN *= 2; table = (int*)realloc(table, sizeof(int) * (size_t)tableN); rehash(); }
+    else { unsigned h = hashb(bx, bz) & (unsigned)(tableN - 1); while (table[h] >= 0) h = (h + 1) & (unsigned)(tableN - 1); table[h] = nblocks - 1; }
+}
+struct Body { int area, first, n; double x0, z0, x1, z1; };
+static Body* bodies = nullptr; static int nbodies = 0; static const float* apts = nullptr;
+static bool inside(const Body& b, double x, double z) {
+    if (x < b.x0 || x > b.x1 || z < b.z0 || z > b.z1) return false;
+    bool in = false;
+    for (int k = 0, j = b.n - 1; k < b.n; j = k++) {
+        const double xk = apts[(b.first + k) * 2], zk = apts[(b.first + k) * 2 + 1], xj = apts[(b.first + j) * 2], zj = apts[(b.first + j) * 2 + 1];
+        if ((zk > z) != (zj > z) && x < xk + (z - zk) * (xj - xk) / (zj - zk)) in = !in;
+    }
+    return in;
+}
+static bool bluish(Col c) { return c.b > c.g + 4 && c.b > c.r + 15; }
+static int lastBlock = -1;
+static void tri(V3 a, V3 b, V3 c, Col ca, Col cb, Col cc, int kind) {
+    const double x0 = fmin(a.x, fmin(b.x, c.x)), x1 = fmax(a.x, fmax(b.x, c.x)), z0 = fmin(a.z, fmin(b.z, c.z)), z1 = fmax(a.z, fmax(b.z, c.z));
+    const double den = (b.z - c.z) * (a.x - c.x) + (c.x - b.x) * (a.z - c.z); if (fabs(den) < 1e-9) return;
+    const int i0 = (int)floor(x0 / CELL - 0.5) + 1, i1 = (int)floor(x1 / CELL - 0.5), j0 = (int)floor(z0 / CELL - 0.5) + 1, j1 = (int)floor(z1 / CELL - 0.5);
+    for (int j = j0; j <= j1; j++)
+        for (int i = i0; i <= i1; i++) {
+            const int bx = (int)floor((double)i / BN), bz = (int)floor((double)j / BN);
+            if (lastBlock < 0 || blocks[lastBlock].bx != bx || blocks[lastBlock].bz != bz) { const int k = find(bx, bz); if (k < 0) { i = (bx + 1) * BN - 1; continue; } lastBlock = k; }
+            const double x = (i + 0.5) * CELL, z = (j + 0.5) * CELL;
+            const double wa_ = ((b.z - c.z) * (x - c.x) + (c.x - b.x) * (z - c.z)) / den, wb = ((c.z - a.z) * (x - c.x) + (a.x - c.x) * (z - c.z)) / den, wc = 1 - wa_ - wb;
+            if (wa_ < -1e-9 || wb < -1e-9 || wc < -1e-9) continue;
+            Block& B = blocks[lastBlock]; const int q = (j - bz * BN) * BN + (i - bx * BN);
+            const double y = wa_ * a.y + wb * b.y + wc * c.y;
+            if (y <= B.top[q]) continue;
+            B.top[q] = (float)y;
+            if (kind == 1) B.cls[q] = 3;
+            else { const Col m = {(u8)(wa_ * ca.r + wb * cb.r + wc * cc.r), (u8)(wa_ * ca.g + wb * cb.g + wc * cc.g), (u8)(wa_ * ca.b + wb * cb.b + wc * cc.b), 255}; B.cls[q] = bluish(m) ? 2 : 1; }
+        }
+}
+}
+static int water_audit(Sim& s, const char* path) {
+    using namespace wa;
+    const SceneData& sc = *s.world.scene; const RouteData& rd = *s.world.route; apts = sc.apts;
+    for (int i = 0; i < sc.nareas; i++) if (sc.areas[i].kind == 2) nbodies++;
+    bodies = (Body*)malloc(sizeof(Body) * (size_t)(nbodies + 1)); nbodies = 0;
+    for (int i = 0; i < sc.nareas; i++) { const SceneArea& a = sc.areas[i]; if (a.kind == 2) bodies[nbodies++] = Body{i, a.first, a.n, a.x0, a.z0, a.x1, a.z1}; }
+    // the blocks of squares to look at: along every outline (and a block each way), and inside it
+    for (int b = 0; b < nbodies; b++) {
+        const Body& B = bodies[b];
+        for (int k = 0, j = B.n - 1; k < B.n; j = k++) {
+            const double xa = apts[(B.first + j) * 2], za = apts[(B.first + j) * 2 + 1], xb = apts[(B.first + k) * 2], zb = apts[(B.first + k) * 2 + 1], len = hypot(xb - xa, zb - za);
+            const int st = (int)(len / 16) + 1;
+            for (int q = 0; q <= st; q++) { const double x = xa + (xb - xa) * q / st, z = za + (zb - za) * q / st; const int bx = (int)floor(x / BS), bz = (int)floor(z / BS); for (int dz = -1; dz <= 1; dz++) for (int dx = -1; dx <= 1; dx++) mark(bx + dx, bz + dz); }
+        }
+        for (int bz = (int)floor(B.z0 / BS); bz <= (int)floor(B.z1 / BS); bz++) for (int bx = (int)floor(B.x0 / BS); bx <= (int)floor(B.x1 / BS); bx++) if (inside(B, (bx + 0.5) * BS, (bz + 0.5) * BS)) mark(bx, bz);
+    }
+    fprintf(stderr, "water audit: %d bodies, %d blocks of %d m (%.1f km2)\n", nbodies, nblocks, (int)BS, nblocks * BS * BS / 1e6);
+    for (int k = 0; k < nblocks; k++) {
+        Block& B = blocks[k]; const int N = BN * BN;
+        B.top = (float*)malloc(sizeof(float) * (size_t)N); B.cls = (unsigned char*)calloc((size_t)N, 1); B.in = (short*)malloc(sizeof(short) * (size_t)N); B.near = (short*)malloc(sizeof(short) * (size_t)N);
+        for (int q = 0; q < N; q++) { B.top[q] = -1e9f; B.in[q] = B.near[q] = -1; }
+        const double bx0 = B.bx * BS, bz0 = B.bz * BS, bx1 = bx0 + BS, bz1 = bz0 + BS;
+        static float dist[BN * BN]; for (int q = 0; q < N; q++) dist[q] = (float)REACH;
+        for (int b = 0; b < nbodies; b++) {
+            const Body& O = bodies[b];
+            if (O.x1 < bx0 - REACH || O.x0 > bx1 + REACH || O.z1 < bz0 - REACH || O.z0 > bz1 + REACH) continue;
+            for (int j = 0; j < BN; j++) {              // inside: by rows
+                const double z = bz0 + (j + 0.5) * CELL; if (z < O.z0 || z > O.z1) continue;
+                double xs[256]; int nx = 0;
+                for (int k2 = 0, j2 = O.n - 1; k2 < O.n; j2 = k2++) {
+                    const double xk = apts[(O.first + k2) * 2], zk = apts[(O.first + k2) * 2 + 1], xj = apts[(O.first + j2) * 2], zj = apts[(O.first + j2) * 2 + 1];
+                    if ((zk > z) != (zj > z) && nx < 256) xs[nx++] = xk + (z - zk) * (xj - xk) / (zj - zk);
+                }
+                for (int i = 0; i < BN; i++) { const double x = bx0 + (i + 0.5) * CELL; int c = 0; for (int e = 0; e < nx; e++) if (x < xs[e]) c++; if ((c & 1) && B.in[j * BN + i] < 0) B.in[j * BN + i] = (short)b; }
+            }
+            for (int k2 = 0, j2 = O.n - 1; k2 < O.n; j2 = k2++) {      // outside: the nearest outline within reach
+                const double xk = apts[(O.first + k2) * 2], zk = apts[(O.first + k2) * 2 + 1], xj = apts[(O.first + j2) * 2], zj = apts[(O.first + j2) * 2 + 1];
+                if (fmax(xk, xj) < bx0 - REACH || fmin(xk, xj) > bx1 + REACH || fmax(zk, zj) < bz0 - REACH || fmin(zk, zj) > bz1 + REACH) continue;
+                const double ex = xk - xj, ez = zk - zj, l2 = ex * ex + ez * ez;
+                const int i0 = (int)fmax(0.0, floor((fmin(xk, xj) - REACH - bx0) / CELL)), i1 = (int)fmin(BN - 1.0, floor((fmax(xk, xj) + REACH - bx0) / CELL)), j0 = (int)fmax(0.0, floor((fmin(zk, zj) - REACH - bz0) / CELL)), j1 = (int)fmin(BN - 1.0, floor((fmax(zk, zj) + REACH - bz0) / CELL));
+                for (int j = j0; j <= j1; j++) for (int i = i0; i <= i1; i++) {
+                    const double x = bx0 + (i + 0.5) * CELL, z = bz0 + (j + 0.5) * CELL, u = l2 > 1e-12 ? fmin(1.0, fmax(0.0, ((x - xj) * ex + (z - zj) * ez) / l2)) : 0, d = hypot(xj + ex * u - x, zj + ez * u - z);
+                    if (d < dist[j * BN + i]) { dist[j * BN + i] = (float)d; B.near[j * BN + i] = (short)b; }
+                }
+            }
+        }
+    }
+    world_requality(s.world);
+    WORLD_AUDIT_TRI = wa::tri; world_audit(s.world); WORLD_AUDIT_TRI = nullptr;
+    struct Stat { double in, seen, dry, blueIn, out, outLand, blueOut, dryPatch, outPatch, level, sunk, island; int wetBld; };
+    Stat* st = (Stat*)calloc((size_t)nbodies + 1, sizeof(Stat));
+    for (int k = 0; k < nblocks; k++) {
+        Block& B = blocks[k];
+        for (int q = 0; q < BN * BN; q++) {
+            const double x = (B.bx * BN + q % BN + 0.5) * CELL, z = (B.bz * BN + q / BN + 0.5) * CELL, A = CELL * CELL;
+            if (B.in[q] >= 0) {
+                Stat& S = st[B.in[q]]; S.in += A; if (!B.cls[q]) continue;
+                S.seen += A;
+                if (B.cls[q] != 3 && world_water_island(x, z)) { S.island += A; B.cls[q] = 4; continue; }      /* (an island the elevation data has in it: land, and meant to be) */
+                if (B.cls[q] != 3) S.dry += A; else S.level = B.top[q];
+                if (B.cls[q] == 2) S.blueIn += A;
+            }
+            else if (B.near[q] >= 0 && B.cls[q]) { Stat& S = st[B.near[q]]; if (B.cls[q] == 3) { S.out += A; if (world_ground(rd, x, z) > B.top[q] + 0.5) S.outLand += A; } else { if (B.cls[q] == 2) S.blueOut += A; if (world_ground(rd, x, z) > B.top[q] + 0.5) S.sunk += A; } }
+        }
+    }
+    // the largest single patches: dry land inside an outline, water outside it (squares joined by their sides)
+    int* stack = (int*)malloc(sizeof(int) * 2 * 4000000); 
+    for (int pass = 0; pass < 2; pass++)
+        for (int k = 0; k < nblocks; k++)
+            for (int q = 0; q < BN * BN; q++) {
+                Block& B0 = blocks[k];
+                const bool want = pass == 0 ? (B0.in[q] >= 0 && (B0.cls[q] == 1 || B0.cls[q] == 2)) : (B0.in[q] < 0 && B0.near[q] >= 0 && B0.cls[q] == 3);
+                if (!want) continue;
+                const int body = pass == 0 ? B0.in[q] : B0.near[q]; int n = 0, sp = 0;
+                stack[sp++] = k; stack[sp++] = q; B0.cls[q] |= 64;
+                while (sp) {
+                    const int qq = stack[--sp], kk = stack[--sp]; n++;
+                    const int gi = blocks[kk].bx * BN + qq % BN, gj = blocks[kk].bz * BN + qq / BN;
+                    for (int d = 0; d < 4; d++) {
+                        const int ni = gi + (d == 0) - (d == 1), nj = gj + (d == 2) - (d == 3), bx = (int)floor((double)ni / BN), bz = (int)floor((double)nj / BN);
+                        const int nk = bx == blocks[kk].bx && bz == blocks[kk].bz ? kk : find(bx, bz); if (nk < 0) continue;
+                        Block& NB = blocks[nk]; const int nq = (nj - bz * BN) * BN + (ni - bx * BN);
+                        if (NB.cls[nq] & 64) continue;
+                        const bool ok = pass == 0 ? (NB.in[nq] == body && (NB.cls[nq] == 1 || NB.cls[nq] == 2)) : (NB.in[nq] < 0 && NB.near[nq] == body && NB.cls[nq] == 3);
+                        if (!ok || sp + 2 > 2 * 4000000) continue;
+                        NB.cls[nq] |= 64; stack[sp++] = nk; stack[sp++] = nq;
+                    }
+                }
+                double& best = pass == 0 ? st[body].dryPatch : st[body].outPatch; if (n * CELL * CELL > best) best = n * CELL * CELL;
+            }
+    for (int k = 0; k < nblocks; k++) for (int q = 0; q < BN * BN; q++) blocks[k].cls[q] &= 63;
+    if (getenv("WATERAUDIT_MAP")) {      /* WATERAUDIT_MAP=file.ppm,x0,z0,x1,z1: the squares of that part of the world as a picture, north up: water inside an outline
+                                            blue, dry land inside red (an island dark green), water outside pale blue (orange where the ground everything stands on is half a metre over it), land green, nothing built grey */
+        char mp[512]; double a0, c0, a1, c1;
+        if (sscanf(getenv("WATERAUDIT_MAP"), "%511[^,],%lf,%lf,%lf,%lf", mp, &a0, &c0, &a1, &c1) == 5) {
+            const int w = (int)((a1 - a0) / CELL), h = (int)((c1 - c0) / CELL); FILE* fm = fopen(mp, "wb");
+            if (fm && w > 0 && h > 0) {
+                fprintf(fm, "P6\n%d %d\n255\n", w, h);
+                for (int j = 0; j < h; j++) for (int i = 0; i < w; i++) {
+                    const int gi = (int)floor(a0 / CELL) + i, gj = (int)floor(c0 / CELL) + j, bx = (int)floor((double)gi / BN), bz = (int)floor((double)gj / BN), k = find(bx, bz);
+                    unsigned char px[3] = {60, 60, 60};
+                    if (k >= 0) {
+                        const Block& B = blocks[k]; const int q = (gj - bz * BN) * BN + (gi - bx * BN); const double x = (gi + 0.5) * CELL, z = (gj + 0.5) * CELL;
+                        if (!B.cls[q]) { px[0] = px[1] = px[2] = 120; }
+                        else if (B.in[q] >= 0) { if (B.cls[q] == 3) { px[0] = 30; px[1] = 70; px[2] = 200; } else if (B.cls[q] == 4) { px[0] = 40; px[1] = 110; px[2] = 50; } else { px[0] = 230; px[1] = 30; px[2] = 30; } }
+                        else if (B.cls[q] == 3) { if (world_ground(rd, x, z) > B.top[q] + 0.5) { px[0] = 255; px[1] = 150; px[2] = 0; } else { px[0] = 140; px[1] = 200; px[2] = 255; } }
+                        else { px[0] = 90; px[1] = 150; px[2] = 80; }
+                    }
+                    fwrite(px, 1, 3, fm);
+                }
+            }
+            if (fm) fclose(fm);
+        }
+    }
+    // buildings with a corner of their outline in the water
+    int wetB = 0; FILE* f = fopen(path, "w"); if (!f) { fprintf(stderr, "cannot write %s\n", path); return 1; }
+    char bpath[600]; snprintf(bpath, sizeof bpath, "%s.buildings", path); FILE* fb = fopen(bpath, "w");
+    for (int i = 0; i < sc.bldSec[sc.nsec]; i++) {
+        const SceneBuilding& bl = sc.blds[i]; int wet = 0, body = -1; double cx = 0, cz = 0;
+        for (int k = 0; k < bl.n; k++) {
+            const double x = sc.bpts[(bl.first + k) * 2], z = sc.bpts[(bl.first + k) * 2 + 1]; cx += x / bl.n; cz += z / bl.n;
+            for (int b = 0; b < nbodies; b++) if (inside(bodies[b], x, z)) { wet++; body = b; break; }
+        }
+        if (!wet) continue;
+        wetB++; st[body].wetBld++;
+        if (fb) fprintf(fb, "%d,%.1f,%.1f,%d,%d,%d\n", i, cx, cz, wet, bl.n, body);
+    }
+    if (fb) fclose(fb);
+    fprintf(f, "body,area_index,points,x,z,s,off,outline_m2,seen_m2,dry_inside_m2,dry_largest_m2,blue_ground_inside_m2,water_outside_m2,water_outside_on_land_m2,water_outside_largest_m2,blue_ground_outside_m2,surface,wet_buildings,ground_sunk_outside_m2,x0,z0,x1,z1,island_m2\n");
+    Stat T = {};
+    for (int b = 0; b < nbodies; b++) {
+        const Body& B = bodies[b]; const Stat& S = st[b]; double cx = 0, cz = 0, ss, ll;
+        for (int k = 0; k < B.n; k++) { cx += apts[(B.first + k) * 2] / B.n; cz += apts[(B.first + k) * 2 + 1] / B.n; }
+        route_locate(rd, cx, cz, ss, ll);
+        fprintf(f, "%d,%d,%d,%.1f,%.1f,%.0f,%.0f,%.0f,%.0f,%.0f,%.0f,%.0f,%.0f,%.0f,%.0f,%.0f,%.2f,%d,%.0f,%.1f,%.1f,%.1f,%.1f,%.0f\n", b, B.area, B.n, cx, cz, ss, ll, S.in, S.seen, S.dry, S.dryPatch, S.blueIn, S.out, S.outLand, S.outPatch, S.blueOut, S.level, S.wetBld, S.sunk, B.x0, B.z0, B.x1, B.z1, S.island);
+        T.in += S.in; T.seen += S.seen; T.dry += S.dry; T.blueIn += S.blueIn; T.out += S.out; T.outLand += S.outLand; T.blueOut += S.blueOut; T.sunk += S.sunk; T.island += S.island;
+    }
+    fclose(f);
+    printf("water audit: %d bodies; outlines %.0f m2, of which built over %.0f m2\n  islands the elevation data has inside the outlines, kept as land: %.0f m2\n  dry land inside the outlines %.0f m2 (%.1f%%), of it ground in a water colour %.0f m2\n  water outside the outlines within %.0f m: %.0f m2, of it on land sunk to be flooded %.0f m2\n  ground in a water colour outside the outlines %.0f m2\n  dry ground outside the outlines, within %.0f m, drawn more than half a metre under the ground everything stands on: %.0f m2\n  buildings with a corner in the water: %d\n",
+           nbodies, T.in, T.seen, T.island, T.dry, T.seen > 0 ? 100 * T.dry / T.seen : 0, T.blueIn, REACH, T.out, T.outLand, T.blueOut, REACH, T.sunk, wetB);
+    return 0;
 }
 static double m_asin_deg(double y) { double a = 0; for (int k = 0; k < 40; k++) a -= (m_sin(a) - y) / m_cos(a); return a * 180 / PI; }      // (no maths library here)
 static int spots_doy() { return getenv("SPOTS_DOY") ? atoi(getenv("SPOTS_DOY")) : 157; }
@@ -835,6 +1036,7 @@ int main(int argc, char** argv) {
         }
         return 0;
     }
+    if (getenv("WATERAUDIT")) return water_audit(s, getenv("WATERAUDIT"));      /* the water against its mapped outlines (above; tools/water_audit.py) */
     if (getenv("XINGAUDIT")) {    /* streets cut off at the tracks' bed without a crossing: miles, metres out from our track, kind */
         extern int world_trackbed_cuts(const World& w, double* out, int cap);
         static double o[3 * 400]; int n = world_trackbed_cuts(s.world, o, 400);
