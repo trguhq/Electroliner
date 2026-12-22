@@ -13,6 +13,7 @@
 // rush hours 3 minutes and 8 cars, midday 5 and 6, evening 6 and 4 (8 after midnight), night 20 and 2.
 #include "cta.h"
 #include "line.h"
+#include "limits.h"
 #include "lettering.h"
 #include "train.h"
 // (see cta.h) Tracks 5 and 6 are the Evanston line's own, beyond the junction: the driven line's tracks 0 and 1 on that line.
@@ -617,6 +618,62 @@ void cta_route_trains(Cta& c, const RouteData& rd, const CtaRoute* list, int n, 
         }
     }
 }
+// ---- speed restrictions (after 0.2.64) ----
+// Each course's own table of restrictions, made once for the line in use. At each of its points the lowest of: the line's
+// own restriction for 'L' cars, where the point lies on one of the driven line's tracks (ZONES and the curve rule of
+// src/sim.cpp, which the player's train is shown, and the rows for every train there); the curve rule on the course's own
+// line (its direction 30 m back and 30 m on: limit_curve, the same rule); and the rows of RESTRICTIONS that bind this
+// course at that place (src/limits.cpp: the other lines' general figures, the junctions, crossovers, drawbridges and
+// pockets). PLIM: that figure, m/s. PENV: the most the front of a train may be making at the point if it is to be down
+// to every lower figure ahead when it gets there, braking at four fifths of its service rate.
+// (Until 0.2.64 a train took the speed the course's generator gave its front, 1.1 m/s2 sideways on the curve under it
+// with nothing for a crossover's points, and the line's own restriction where its front was on one of the line's tracks:
+// on the Inner track in Wells and Van Buren Streets and on every other line's own track there was no restriction at
+// all, and none held for the cars behind the front.)
+static float* PLIM[CTA_MAX_PATHS]; static float* PENV[CTA_MAX_PATHS]; static int PLIM_GEN = -1;
+static void course_limits(const RouteData& rd, int p) {
+    if (PLIM_GEN != LINE_GEN) {
+        for (int i = 0; i < CTA_MAX_PATHS; i++) { if (PLIM[i]) el_free(PLIM[i]); if (PENV[i]) el_free(PENV[i]); PLIM[i] = PENV[i] = nullptr; }
+        PLIM_GEN = LINE_GEN;
+    }
+    if (PLIM[p]) return;
+    const CtaPath& P = CTA_PATHS[p]; const int n = P.n, W = (int)(30.0 / P.step + 0.5);
+    float* L = PLIM[p] = (float*)el_alloc(sizeof(float) * (usize)n); float* E = PENV[p] = (float*)el_alloc(sizeof(float) * (usize)n);
+    auto along = [&](int k) { k = k < 1 ? 1 : k > n - 2 ? n - 2 : k; const double dx = P.pt[k + 1].x - P.pt[k - 1].x, dz = P.pt[k + 1].z - P.pt[k - 1].z, l = m_max(m_sqrt(dx * dx + dz * dz), 1e-6); return V3{dx / l, 0, dz / l}; };
+    for (int k = 0; k < n; k++) {
+        const CtaPathPt& a = P.pt[k]; const CtaPathPt& b = P.pt[k + 1 < n ? k + 1 : k]; const CtaPathPt& z = P.pt[k > 0 ? k - 1 : k];
+        const bool own = cta_col(a) >= 0;
+        double l = LIM_NONE;
+        if (own) l = limit_line(rd, a.s, cta_col(a) == 4 ? -1 : (cta_col(b) == cta_col(a) ? b.s : a.s) >= (cta_col(z) == cta_col(a) ? z.s : a.s) ? 1 : -1, LIM_CTA);
+        l = m_min(l, limit_place(P.name, a.x, a.z, own));
+        if (n > 4) { const V3 t0 = along(k - W), t1 = along(k + W); l = m_min(l, limit_curve(t1.x - t0.x, t1.z - t0.z)); }
+        L[k] = (float)l;
+    }
+    const double b2 = 2 * 0.85 * 0.8 * P.step;                         // (BRAKE, below)
+    for (int pass = 0; pass < (P.loop > 0 ? 2 : 1); pass++) {
+        // (a circuit's last yards are its first again: what the front may make at its end is what it may make there)
+        const int kw = (int)(((n - 1) * P.step - P.loop) / P.step);
+        E[n - 1] = pass && kw >= 0 && kw < n - 1 ? (float)m_min((double)L[n - 1], (double)E[kw]) : L[n - 1];
+        for (int k = n - 2; k >= 0; k--) E[k] = (float)m_min((double)L[k], m_sqrt((double)E[k + 1] * E[k + 1] + b2));
+    }
+}
+// (for the tools) the restriction at a place along a course, and the lowest under the whole of a train as it stands
+double cta_course_limit(const RouteData& rd, int path, double at) {
+    if (path < 0 || path >= CTA_NPATHS || path >= CTA_MAX_PATHS) return LIM_NONE;
+    course_limits(rd, path);
+    const CtaPath& P = CTA_PATHS[path]; int k = (int)(at / P.step + 0.5);
+    return PLIM[path][k < 0 ? 0 : k > P.n - 1 ? P.n - 1 : k];
+}
+double cta_train_limit(const Cta& c, const RouteData& rd, int train) {
+    const CtaTrain& t = c.trains[train]; const double len = t.cars * (CAR_L + CAR_GAP);
+    if (!t.line) return limit_line_over(rd, t.s - t.dir * len, t.s, t.dir, LIM_CTA);
+    course_limits(rd, t.line - 1);
+    const CtaPath& P = CTA_PATHS[t.line - 1]; const float* L = PLIM[t.line - 1]; double best = LIM_NONE;
+    int ka = (int)((t.s - len) / P.step) + 1, kz = (int)(t.s / P.step);
+    if (ka < 0) ka = 0; if (kz > P.n - 1) kz = P.n - 1;
+    for (int k = ka; k <= kz; k++) best = m_min(best, (double)L[k]);
+    return best;
+}
 static void spawn_path(Cta& c, const RouteData& rd, int p, double clock, int weekday, double& again) {
     const CtaPath& P = CTA_PATHS[p];
     int cars; double every = headway(clock, weekday, &cars) * path_every(P);
@@ -663,6 +720,12 @@ static void spawn_path(Cta& c, const RouteData& rd, int p, double clock, int wee
         if (t.live) continue;
         t.live = true; t.go = t.goN = false; t.why = 0; t.line = p + 1; t.dir = 1; t.cars = cars; t.pattern = 0; t.next = 0; t.dwell = 0; t.held = 0;
         t.s = len + 2; t.v = m_min(CRUISE * 0.6, (double)P.pt[(int)(t.s / P.step)].v);      // already moving, at the far end of the track
+        if (!LIMITS_OLD) {                                                 // (and no faster than the restrictions there let its whole length make)
+            course_limits(rd, p);
+            int kf = (int)(t.s / P.step) + 1; if (kf > P.n - 1) kf = P.n - 1;
+            for (int k = 0; k <= kf; k++) t.v = m_min(t.v, (double)PLIM[p][k]);
+            t.v = m_min(t.v, (double)PENV[p][kf]);
+        }
         again = every;
         return;
     }
@@ -913,20 +976,35 @@ static void step_path(Cta& c, const RouteData& rd, int i, double dt) {
     }
     if (more && !hurry) left = m_min(left, stopAt - t.s);
     double cap = P.pt[k0].v;
-    // The posted limits of our line (15 mph round the Loop, 45 beyond: src/sim.cpp) hold for these trains
-    // too wherever a course runs on one of its tracks, and they brake for a lower one ahead.
-    if (c.limit) {
-        float*& L = c.plim[t.line - 1];
-        if (!L) {
-            L = (float*)el_alloc(sizeof(float) * (usize)P.n);
-            for (int k = 0; k < P.n; k++) {
-                const CtaPathPt& a = P.pt[k]; const CtaPathPt& b = P.pt[k + 1 < P.n ? k + 1 : k]; const CtaPathPt& z = P.pt[k > 0 ? k - 1 : k];
-                L[k] = cta_col(a) < 0 ? 1e9f : (float)c.limit(a.s, cta_col(a) == 4 ? -1 : (cta_col(b) == cta_col(a) ? b.s : a.s) >= (cta_col(z) == cta_col(a) ? z.s : a.s) ? 1 : -1);
+    if (LIMITS_OLD) {
+        // (As up to 0.2.64, for the tools' before and after.) The posted limits of our line (15 mph round the Loop, 45
+        // beyond: src/sim.cpp) held wherever a course runs on one of its tracks, and they braked for a lower one ahead.
+        if (c.limit) {
+            float*& L = c.plim[t.line - 1];
+            if (!L) {
+                L = (float*)el_alloc(sizeof(float) * (usize)P.n);
+                for (int k = 0; k < P.n; k++) {
+                    const CtaPathPt& a = P.pt[k]; const CtaPathPt& b = P.pt[k + 1 < P.n ? k + 1 : k]; const CtaPathPt& z = P.pt[k > 0 ? k - 1 : k];
+                    L[k] = cta_col(a) < 0 ? 1e9f : (float)c.limit(a.s, cta_col(a) == 4 ? -1 : (cta_col(b) == cta_col(a) ? b.s : a.s) >= (cta_col(z) == cta_col(a) ? z.s : a.s) ? 1 : -1);
+                }
             }
+            for (int k = k0; k < k0 + 70 && k < P.n; k++) { double l = L[k]; if (l < 1e8) cap = m_min(cap, m_sqrt(l * l + 2 * BRAKE * 0.8 * (k - k0) * P.step)); }
         }
-        for (int k = k0; k < k0 + 70 && k < P.n; k++) { double l = L[k]; if (l < 1e8) cap = m_min(cap, m_sqrt(l * l + 2 * BRAKE * 0.8 * (k - k0) * P.step)); }
+        if (hurry) cap = m_min(m_max(cap, m_max(hurryV, hurryP ? c.pv : 0.0) + 2.5), 26.0);
+    } else {
+        // The restrictions (after 0.2.64): the course's own table (course_limits). No more than the lowest figure anywhere
+        // under the train, from its last car to where its front will be when this step is done: a restriction binds the
+        // whole train, and it is held until the rear is clear. And no more than lets the front be down to each lower
+        // figure ahead when it reaches it. Keeping ahead of a faster train behind (hurry) lets it make more than its own
+        // 38 mph, as before, but never more than the restriction.
+        course_limits(rd, t.line - 1);
+        const float* L = PLIM[t.line - 1]; const float* E = PENV[t.line - 1];
+        const double f = m_clamp((t.s + t.v * dt) / P.step, 0.0, P.n - 1.001); const int fi = (int)f;
+        double lim = E[fi] + (E[fi + 1] - E[fi]) * (f - fi);
+        int ka = (int)((t.s - len) / P.step); if (ka < 0) ka = 0;
+        for (int k = ka; k <= fi + 1; k++) lim = m_min(lim, (double)L[k]);
+        cap = m_min(hurry ? m_min(m_max(CRUISE, m_max(hurryV, hurryP ? c.pv : 0.0) + 2.5), 26.0) : CRUISE, lim);
     }
-    if (hurry) cap = m_min(m_max(cap, m_max(hurryV, hurryP ? c.pv : 0.0) + 2.5), 26.0);
     double vmax = m_min(cap, m_sqrt(m_max(2 * BRAKE * (left - 0.3), 0.0)));
     if (t.v < vmax) t.v = m_min(vmax, t.v + ACCEL * (hurry ? 1.6 : 1.0) * dt); else t.v = m_max(vmax, t.v - BRAKE * 1.3 * dt);
     t.s += t.v * dt;
@@ -1011,7 +1089,8 @@ void cta_step(Cta& c, const RouteData& rd, double clock, int weekday, double dt)
             }
         }
         double vmax = m_min(CRUISE, m_sqrt(m_max(2 * BRAKE * (left - 0.3), 0.0)));
-        if (c.limit) for (double d = 0; d <= 160; d += 40) { double l = c.limit(t.s + t.dir * d, t.dir); vmax = m_min(vmax, m_sqrt(l * l + 2 * BRAKE * 0.8 * d)); }      // (the line's posted limits)
+        if (LIMITS_OLD) { if (c.limit) for (double d = 0; d <= 160; d += 40) { double l = c.limit(t.s + t.dir * d, t.dir); vmax = m_min(vmax, m_sqrt(l * l + 2 * BRAKE * 0.8 * d)); } }      // (as up to 0.2.64: the line's posted limits where its front is, and at four places ahead)
+        else vmax = m_min(vmax, limit_line_cap(rd, t.s, t.cars * (CAR_L + CAR_GAP), t.dir, t.v, LIM_CTA, BRAKE * 0.8, dt));      // the line's restrictions for 'L' cars: under the whole train, and braking for each lower one ahead
         if (t.v < vmax) t.v = m_min(vmax, t.v + ACCEL * dt); else t.v = m_max(vmax, t.v - BRAKE * 1.3 * dt);
         t.s += t.dir * t.v * dt;
         if (more && left < 0.5) { t.v = 0; t.dwell = DWELL; t.next += t.dir; if (t.dir > 0 && t.next >= c.nstops) t.live = false; }     // at Howard the run is over

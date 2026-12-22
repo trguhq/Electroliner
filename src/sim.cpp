@@ -5,6 +5,7 @@
 #include "lettering.h"
 #include "placards.h"
 #include "branch.h"
+#include "limits.h"
 
 static Sim* g;
 Sim& sim_get() { return *g; }
@@ -1155,9 +1156,9 @@ static const Spot SPOTS[] = {
 // (ASSUMED: no figure for the Evanston line was found), and 15 mph over the last 150 m into the terminal's track. Beyond
 // Linden, the North Shore's own line: 15 mph through Linden, round into Greenleaf Avenue and along it ("Fifteen (15) miles per
 // hour on Greenleaf Ave.": its rule book, CERA Bulletin 107), and 35 on its right of way beside the C&NW (ASSUMED).
-static double zone_limit(double s, int dir) {
+static double zone_limit(double s, int dir, bool cta) {          // cta: for a train of 'L' cars
     if (!line_on_main(s)) {
-        const double ce = line_cta_end(), end = g->ctaCars && ce > 0 ? ce : route_length(*g->world.route);
+        const double ce = line_cta_end(), end = cta && ce > 0 ? ce : route_length(*g->world.route);
         double mph = 45;
         if (ce > 0 && s > ce - 150) {
             mph = s < ce + 150 ? 15 : 35;
@@ -1169,7 +1170,7 @@ static double zone_limit(double s, int dir) {
     }
     double d = s - ROUTE_HOWARD; int k = 0;
     while (d > ZONES[k].to) k++;
-    double mph = g->ctaCars ? ZONES[k].cta : ZONES[k].nsl;
+    double mph = cta ? ZONES[k].cta : ZONES[k].nsl;
     for (const Spot& sp : SPOTS) if (d >= sp.a && d <= sp.b) { double m = dir > 0 ? sp.north : sp.south; if (m > 0 && (mph == 0 || m < mph)) mph = m; }
     return mph > 0 ? mph * 0.44704 : 1e9;
 }
@@ -1231,15 +1232,17 @@ static void speed_board_list() {
 static double curve_limit(const RouteData& rd, double s, int dir) {
     Train a = {}; a.dir = dir; a.s = s;
     V3 t0 = train_frame(a, rd, -30).t, t1 = train_frame(a, rd, 30).t;         // over 60 m: a kink in the surveyed line is no curve
-    double dx = t1.x - t0.x, dz = t1.z - t0.z, k = m_sqrt(dx * dx + dz * dz) / 60;
-    if (k < 1.0 / 2500) return 1e9;
-    double mph = m_sqrt(1.3 / k) / 0.44704;
-    if (mph > 55) return 1e9;                      // an easy curve: on the open line only the timetable's restrictions count
-    return m_max(10.0, 5.0 * (int)(mph / 5)) * 0.44704;
+    return limit_curve(t1.x - t0.x, t1.z - t0.z);                             // (src/limits.cpp: the one rule for every train and every track)
 }
 static double limit_at(const RouteData& rd, double s, int dir) {
     s = m_clamp(s, 20.0, route_length(rd) - 20);
-    return m_min(zone_limit(s, dir), curve_limit(rd, s, dir));
+    return m_min(zone_limit(s, dir, g->ctaCars != 0), curve_limit(rd, s, dir));
+}
+// the same for a train of either class, whatever the player drives: what the computer-run trains keep on the line's own tracks (src/limits.h)
+double sim_line_limit(double s, int dir, int cls) {
+    const RouteData& rd = *g->world.route;
+    s = m_clamp(s, 20.0, route_length(rd) - 20);
+    return m_min(zone_limit(s, dir, cls == LIM_CTA), curve_limit(rd, s, dir));
 }
 // the limit over the whole train, and the next lower one ahead within 2 km (0: none) with the distance to it
 static void speed_limits(const RouteData& rd, const Train& t, double len, double& now, double& next, double& dist) {
@@ -1258,12 +1261,7 @@ static void speed_limits(const RouteData& rd, const Train& t, double len, double
 double sim_speed_limit() { return g->hud[HUD_LIMIT]; }
 double sim_limit_at(double s, int dir) { return limit_at(*g->world.route, s, dir); }
 // the same for a train of 'L' cars, whatever the player drives: what the computer-run CTA trains keep to
-static double cta_limit_at(double s, int dir) {
-    int keep = g->ctaCars; g->ctaCars = 4;
-    double v = limit_at(*g->world.route, s, dir);
-    g->ctaCars = keep;
-    return v;
-}
+static double cta_limit_at(double s, int dir) { return sim_line_limit(s, dir, LIM_CTA); }
 
 // Each direction has its own signals (odd numbers northbound, even southbound, at their own places): the next signal of signal i's own
 // direction beyond it, the way its trains run; -1 if there is none
