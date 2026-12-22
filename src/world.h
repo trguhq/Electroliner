@@ -57,6 +57,7 @@ double world_ground(const RouteData& rd, double x, double z);
 // whether world_ground at (x, z) is measured ground: beside the line, or inside the wide grid's stored columns,
 // not the carried-on edge of the grid outside them
 bool world_has_ground(const RouteData& rd, double x, double z);
+bool world_on_bridge(const RouteData& rd, double x, double z);        // between the two abutments of one of the line's bridges (their faces on the slant where the street below is)
 // whether the track at s is laid in a street's paving (Milwaukee, from Harrison Avenue): its surface is up at the rail heads
 bool world_track_paved(double s);
 // the surface a street runs on: brought up to the rails at grade crossings, and up to a
