@@ -764,9 +764,9 @@ Col world_water_colour(double h) { return SE.snow ? rgb(0.68 + 0.03 * h, 0.76 + 
 const double WATER_MARGIN = 0.10, WATER_DEEP = 2.0, WATER_DMAX = 30.0, WATER_SHELF = 3.0, WATER_BAND = 12.0, WATER_CELL = 256.0;
 // a body: its outline's points, bounds, level; and its outline's sides sorted into bands across its narrower way (by z,
 // axis 0, or by x, axis 1), so that whether a place lies inside is asked of the few sides in the place's own band
-struct WBody { int area, first, n; float x0, z0, x1, z1; float surface, low; bool lake, falls; int axis, nb, b0; double o; };
+struct WBody { int area, first, n; float x0, z0, x1, z1; float surface, low, ref; bool lake, falls, islands; int axis, nb, b0; double o; };      // ref: the data's own water level in it, or its surface if that is higher
 struct WLink { int body, next; };
-static Vec<WBody> WB; static Vec<int> WBAND, WENT; static Vec<WLink> WLINK;
+static Vec<WBody> WB; static Vec<int> WBAND, WENT, WISLE; static Vec<WLink> WLINK;      // WISLE: the wide grid's nodes that stand on islands (row * gnx + column)
 const int WATER_HASH = 8192;
 static int WHX[WATER_HASH], WHZ[WATER_HASH], WHEAD[WATER_HASH]; static bool WHUSED[WATER_HASH];
 static const SceneData* WFOR = nullptr; static int WGEN = -1; static bool WBUSY = false;
@@ -789,15 +789,31 @@ static bool water_holds(const WBody& B, double x, double z) {
     return in;
 }
 static void water_setup();
-// the body whose outline holds (x, z): the first in the scene's list (-1: none)
-static int water_at(double x, double z) {
+// Islands. The outlines are outer rings only: an island in a lagoon lies inside one. What the elevation data has standing
+// clear of the water inside an outline, and clear of every bank (nodes of the wide grid more than 0.75 m over the data's
+// water there, two or more together, none of them next to a node outside the outline), is an island and stays land: a
+// place is on it where the data's ground in the cell of such a node is a quarter of a metre over the water. (A bridge's
+// fill from bank to bank, or a bank the outline takes in, touches the outside and is not.)
+static bool water_on_island(const WBody& B, double x, double z) {
+    if (!B.islands) return false;
+    const RouteData& rd = line_route();
+    const int i = (int)m_floor((x - rd.gx0) / rd.gstep), j = (int)m_floor((z - rd.gz0) / rd.gstep);
+    bool node = false;
+    for (int k = 0; k < WISLE.n && !node; k++) { const int d = WISLE[k] - (j * rd.gnx + i); node = d == 0 || d == 1 || d == rd.gnx || d == rd.gnx + 1; }
+    return node && grid_height(rd, x, z) > B.ref + 0.25;
+}
+// the body whose outline holds (x, z): the first in the scene's list (-1: none, or on an island in it)
+static int water_at(double x, double z, bool* island = nullptr) {
+    if (island) *island = false;
     if (!AREAS) return -1;
     if (WFOR != AREAS || WGEN != LINE_GEN) water_setup();
     const int h = water_slot((int)m_floor(x / WATER_CELL), (int)m_floor(z / WATER_CELL), false); if (h < 0) return -1;
     int best = -1;
     for (int e = WHEAD[h]; e >= 0; e = WLINK[e].next) if ((best < 0 || WLINK[e].body < best) && water_holds(WB[WLINK[e].body], x, z)) best = WLINK[e].body;
+    if (best >= 0 && water_on_island(WB[best], x, z)) { if (island) *island = true; return -1; }
     return best;
 }
+bool world_water_island(double x, double z) { bool isl; water_at(x, z, &isl); return isl; }
 static bool in_water(double x, double z) { return water_at(x, z) >= 0; }
 static bool grid_stored(const RouteData& rd, int i, int j) { return j >= 0 && j < rd.gnz && i >= rd.grow0[j] && i < rd.grow0[j] + rd.grown[j]; }
 // a body's surface at a place in it: its one level, but below a fall the data's own
@@ -840,7 +856,7 @@ static void water_setup() {
     if (WBUSY) return;
     WBUSY = true; WFOR = AREAS; WGEN = LINE_GEN;
     const RouteData& rd = line_route(); const SceneData& sc = *AREAS;
-    WB.n = 0; WBAND.n = 0; WENT.n = 0; WLINK.n = 0;
+    WB.n = 0; WBAND.n = 0; WENT.n = 0; WLINK.n = 0; WISLE.n = 0;
     for (int i = 0; i < WATER_HASH; i++) WHUSED[i] = false;
     Vec<float> hs;
     for (int a = 0; a < sc.nareas; a++) {
@@ -871,16 +887,41 @@ static void water_setup() {
         if (!hs.n) for (int k = 0; k < A.n; k++) hs.push((float)grid_height(rd, q[k * 2], q[k * 2 + 1]));
         for (int gap = hs.n / 2; gap > 0; gap /= 2) for (int i = gap; i < hs.n; i++) { const float t = hs[i]; int j = i; for (; j >= gap && hs[j - gap] > t; j -= gap) hs[j] = hs[j - gap]; hs[j] = t; }
         B.low = hs[0]; const float level = hs.n >= 10 ? hs[(hs.n - 1) / 10] : hs[0];
-        // one water with the lake: within 2.5 m of it, or the lake's own water (the data's, below LAKE_LEVEL) at its outline in two places
+        // one water with the lake: within 2.5 m of it; or, where the data has no water of its own inside the outline (no flat: its middle
+        // node a metre over its low ones, as at a slip built over or bridged), the lake's own water (the data's, below LAKE_LEVEL)
+        // within 100 m of its bounds
         int open = 0;
-        for (int k = 0; k < A.n && level >= LAKE_LEVEL + 2.5; k++) {
-            const int i = (int)m_floor((q[k * 2] - rd.gx0) / rd.gstep), j = (int)m_floor((q[k * 2 + 1] - rd.gz0) / rd.gstep); bool low = false;
-            for (int c = 0; c < 4; c++) if (grid_stored(rd, i + (c & 1), j + (c >> 1)) && grid_at(rd, i + (c & 1), j + (c >> 1)) * 0.1 + rd.gbase < LAKE_LEVEL) low = true;
-            open += low;
-        }
-        B.lake = level < LAKE_LEVEL + 2.5 || open >= 2;
+        if (level >= LAKE_LEVEL + 2.5 && hs[hs.n / 2] - level > 1.0)
+            for (int j = (int)m_floor((A.z0 - rd.gz0) / rd.gstep) - 4; j <= (int)m_floor((A.z1 - rd.gz0) / rd.gstep) + 5; j++)
+                for (int i = (int)m_floor((A.x0 - rd.gx0) / rd.gstep) - 4; i <= (int)m_floor((A.x1 - rd.gx0) / rd.gstep) + 5; i++)
+                    if (grid_stored(rd, i, j) && grid_at(rd, i, j) * 0.1 + rd.gbase < LAKE_LEVEL) open++;
+        B.lake = level < LAKE_LEVEL + 2.5 || open >= 3;
         B.surface = B.lake ? (float)(LAKE_SURFACE + 0.08) : level;
         B.falls = !B.lake && B.low < level - 1.0;
+        B.ref = m_max(B.surface, level);
+        // its islands (above): among the grid's nodes of its bounds, those inside it that stand high, gathered where they touch
+        const int ia = (int)m_floor((A.x0 - rd.gx0) / rd.gstep) - 1, ja = (int)m_floor((A.z0 - rd.gz0) / rd.gstep) - 1, nw = (int)m_floor((A.x1 - rd.gx0) / rd.gstep) + 3 - ia, nh = (int)m_floor((A.z1 - rd.gz0) / rd.gstep) + 3 - ja;
+        if (hs.n >= 6 && nw * (long)nh < 150000) {
+            unsigned char* st = (unsigned char*)el_alloc((usize)(nw * nh)); int* stack = (int*)el_alloc(sizeof(int) * (usize)(nw * nh)); int* comp = (int*)el_alloc(sizeof(int) * (usize)(nw * nh));
+            for (int j = 0; j < nh; j++) for (int i = 0; i < nw; i++) {            // 0 outside, 1 in the water, 2 inside and high
+                const bool in = grid_stored(rd, ia + i, ja + j) && water_holds(B, rd.gx0 + (ia + i) * rd.gstep, rd.gz0 + (ja + j) * rd.gstep);
+                st[j * nw + i] = !in ? 0 : grid_at(rd, ia + i, ja + j) * 0.1 + rd.gbase > B.ref + 0.75 ? 2 : 1;
+            }
+            for (int q0 = 0; q0 < nw * nh; q0++) {
+                if (st[q0] != 2) continue;
+                int sp = 0, nc = 0; bool free = true; stack[sp++] = q0; st[q0] = 3;
+                while (sp) {
+                    const int q = stack[--sp], qi = q % nw, qj = q / nw; comp[nc++] = q;
+                    for (int dj = -1; dj <= 1; dj++) for (int di = -1; di <= 1; di++) {
+                        const int ni = qi + di, nj = qj + dj;
+                        if (ni < 0 || nj < 0 || ni >= nw || nj >= nh || !st[nj * nw + ni]) { free = false; continue; }
+                        if (st[nj * nw + ni] == 2) { st[nj * nw + ni] = 3; stack[sp++] = nj * nw + ni; }
+                    }
+                }
+                if (free && nc >= 2) { B.islands = true; for (int k = 0; k < nc; k++) WISLE.push((ja + comp[k] / nw) * rd.gnx + ia + comp[k] % nw); }
+            }
+            el_free(st); el_free(stack); el_free(comp);
+        }
         WB.push(B);
     }
     hs.release();
@@ -891,7 +932,8 @@ static void water_setup() {
 // passes, until the ground is under the water everywhere inside it (above); lvl is set to the water's level at each
 // point that is in the water or was brought down for it (1e30 elsewhere). fixed: points that are not the water's to move
 // (the railway's own formation); noCell: cells that have no ground (the step at an abutment's wall).
-static bool water_caps(const RouteData& rd, int R, int C, V3* P, const bool* fixed, const unsigned char* noCell, float* lvl) {
+static bool water_caps(const RouteData& rd, int R, int C, V3* P, const bool* fixed0, const unsigned char* noCell, float* lvl) {
+    bool* fixed = nullptr;
     for (int v = 0; v < R * C; v++) lvl[v] = 1e30f;
     if (!AREAS) return false;
     if (WFOR != AREAS || WGEN != LINE_GEN) water_setup();
@@ -904,14 +946,16 @@ static bool water_caps(const RouteData& rd, int R, int C, V3* P, const bool* fix
             for (int e = h < 0 ? -1 : WHEAD[h]; e >= 0 && !any; e = WLINK[e].next) { const WBody& B = WB[WLINK[e].body]; any = !(x1 < B.x0 || x0 > B.x1 || z1 < B.z0 || z0 > B.z1); }
         }
     if (!any) return false;
-    float* cap = (float*)el_alloc(sizeof(float) * (usize)(R * C)); bool* wet = (bool*)el_alloc(sizeof(bool) * (usize)(R * C)); bool* shore = (bool*)el_alloc(sizeof(bool) * (usize)(R * C));
+    float* cap = (float*)el_alloc(sizeof(float) * (usize)(R * C)); bool* wet = (bool*)el_alloc(sizeof(bool) * (usize)(R * C)); bool* shore = (bool*)el_alloc(sizeof(bool) * (usize)(R * C)); bool* fx = (bool*)el_alloc(sizeof(bool) * (usize)(R * C));
     any = false;
     for (int v = 0; v < R * C; v++) {
         cap[v] = 1e30f; wet[v] = false; shore[v] = v < C || v >= (R - 1) * C || v % C == 0 || v % C == C - 1;      // (at the lattice's edge what lies beyond is not known)
-        const int b = fixed && fixed[v] ? -1 : water_at(P[v].x, P[v].z);
+        bool isl = false; const int b = fixed0 && fixed0[v] ? -1 : water_at(P[v].x, P[v].z, &isl);
+        fx[v] = (fixed0 && fixed0[v]) || isl;                                // (an island's ground is no more the water's to move than the railway's)
         if (b < 0) continue;
         wet[v] = true; any = true; lvl[v] = (float)water_level(rd, b, P[v].x, P[v].z); cap[v] = lvl[v] - (float)WATER_MARGIN;
     }
+    fixed = fx;
     auto tri = [&](int v0, int v1, int v2) {
         const int vs[3] = {v0, v1, v2};
         if (wet[v0] && wet[v1] && wet[v2]) return;
@@ -954,7 +998,7 @@ static bool water_caps(const RouteData& rd, int R, int C, V3* P, const bool* fix
         if (wet[v] && !shore[v]) cap[v] = m_min(cap[v], lvl[v] - (float)WATER_DEEP);
         if (cap[v] < P[v].y) P[v].y = cap[v];
     }
-    el_free(cap); el_free(wet); el_free(shore);
+    el_free(cap); el_free(wet); el_free(shore); el_free(fx);
     return any;
 }
 // The water's surface over one triangle of the ground (la, lb, lc the water's level at its corners: 1e30 at a corner the
@@ -1075,6 +1119,11 @@ static double water_drop(const RouteData& rd, double x, double z) {
     if (!water_caps(rd, 4, 4, LP, nullptr, nullptr, LV)) return 0;
     const double d00 = Y0[5] - LP[5].y, d10 = Y0[6] - LP[6].y, d01 = Y0[9] - LP[9].y, d11 = Y0[10] - LP[10].y;
     return u >= v ? d00 + u * (d10 - d00) + v * (d11 - d10) : d00 + v * (d01 - d00) + u * (d11 - d01);
+}
+static bool water_close(double x, double z, double r) {      // is an outline's side within about r of the place
+    if (!AREAS) return false;
+    if (WFOR != AREAS || WGEN != LINE_GEN) water_setup();
+    return water_sides_in(x - r, z - r, x + r, z + r);
 }
 // the water over the strip of the section just built (build_terrain leaves it here)
 static Vec<V3> WFILL;
@@ -2192,7 +2241,7 @@ static void side_bank(MeshBuilder& mb, const RouteData& rd, const V3* E, const V
     static Vec<double> H; H.n = 0;
     // (beside a water body the ground as drawn lies lower than world_ground has it, a bank brought down to the water: water_drop. The street
     // keeps its level, and its bank goes down to the ground as drawn)
-    for (int i = 0; i < n; i++) H.push(paved && paved[i] ? APRON : (given ? m_max(0.0, given[i]) : m_max(0.0, E[i].y - skim - world_ground(rd, E[i].x, E[i].z))) + water_drop(rd, E[i].x, E[i].z));
+    for (int i = 0; i < n; i++) H.push(paved && paved[i] ? APRON : given ? m_max(0.0, given[i]) : m_max(0.0, E[i].y - skim - world_ground(rd, E[i].x, E[i].z) + water_drop(rd, E[i].x, E[i].z)));
     for (int pass = 0; pass < 3; pass++) {
         double before = H[0];
         for (int i = 1; i + 1 < n; i++) { double cur = H[i]; H[i] = (before + 2 * cur + H[i + 1]) / 4; before = cur; }
@@ -2755,7 +2804,10 @@ static bool road_points(const World& w, const SceneRoad& road, Vec<V3>& pts, Vec
         V3 dd = pts[i < pts.n - 1 ? i + 1 : i] - pts[i > 0 ? i - 1 : i]; dd.y = 0;
         V3 across = normalize(cross(dd, V3{0, 1, 0}));
         double low = g, hw = road.width / 2 + (overTrack ? 1.8 : 0);
-        for (int k = -2; k <= 2; k++) { V3 e = pts[i] + across * (hw * k / 2 + (k == 2 ? 1.5 : k == -2 ? -1.5 : 0)); low = m_min(low, overTrack && road.kind <= 3 ? over_ground(w, e.x, e.z) : world_ground(rd, e.x, e.z)); }
+        // (beside a water body the ground as drawn lies lower than world_ground has it, a bank brought down to the water: the street keeps its
+        // level, and stands that much higher above the ground for its banks)
+        const bool byWater = water_close(pts[i].x, pts[i].z, hw + 62);
+        for (int k = -2; k <= 2; k++) { V3 e = pts[i] + across * (hw * k / 2 + (k == 2 ? 1.5 : k == -2 ? -1.5 : 0)); low = m_min(low, (overTrack && road.kind <= 3 ? over_ground(w, e.x, e.z) : world_ground(rd, e.x, e.z)) - (byWater ? water_drop(rd, e.x, e.z) : 0)); }
         double above = pts[i].y - low;
         // over the track the deck is open from one end of the bridge to the other (the points set at its ends are the fill's, or the ground's)
         double td = 0; int od = overTrack && road.kind <= 3 ? over_deck_at(w, pts[i], &td) : -1;

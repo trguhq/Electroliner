@@ -29,12 +29,13 @@ def arg(name, default=None):
     return sys.argv[sys.argv.index(name) + 1] if name in sys.argv else default
 
 def names_for(rows, line):
-    """a name for each body from the map extracts: the water outline that holds its middle, else the nearest named waterway"""
+    """a name for each body from the map extracts: that of the map's water outline it was made from (the one with the same
+    bounds), or, where that has none (the rings of a river's relation), of the named waterway that runs through it; for a
+    body made from a waterway's centre line, the nearest named waterway"""
     try:
         import numpy as np
     except ImportError:
         return {}
-    ldir = os.path.join(ROOT, 'build', 'line_' + line) if line else os.path.join(ROOT, 'build')
     try: meta = json.load(open(os.path.join(ROOT, 'build', 'route_meta.json')))
     except OSError: return {}
     coslat = math.cos(math.radians(meta['lat0']))
@@ -48,26 +49,38 @@ def names_for(rows, line):
             if e.get('type') != 'way' or 'geometry' not in e: continue
             t = e.get('tags', {})
             if t.get('natural') == 'water' and len(e['geometry']) > 3:
-                polys.append((t.get('name') or ('unnamed ' + (t.get('water') or 'water')), np.array([proj(g['lat'], g['lon']) for g in e['geometry']])))
+                polys.append((t.get('name') or '', t.get('water') or 'water', np.array([proj(g['lat'], g['lon']) for g in e['geometry']])))
             elif t.get('waterway') in ('river', 'canal', 'stream') and t.get('name'):
                 lines.append((t['name'], np.array([proj(g['lat'], g['lon']) for g in e['geometry']])))
-    def inside(p, x, z):
-        a = p; b = np.roll(p, -1, axis=0); c = ((a[:, 1] > z) != (b[:, 1] > z))
-        with np.errstate(all='ignore'): xi = a[:, 0] + (z - a[:, 1]) * (b[:, 0] - a[:, 0]) / (b[:, 1] - a[:, 1])
-        return int(np.sum(c & (x < xi))) % 2 == 1
+    def inside(p, q):
+        a = p; b = np.roll(p, -1, axis=0); out = np.zeros(len(q), bool)
+        for (x0, z0), (x1, z1) in zip(a, b):
+            if z0 == z1: continue
+            out ^= ((z0 > q[:, 1]) != (z1 > q[:, 1])) & (q[:, 0] < x0 + (q[:, 1] - z0) * (x1 - x0) / (z1 - z0))
+        return out
+    def through(p):
+        best, bn = 0, ''
+        for name, l in lines:
+            if l[:, 0].max() < p[:, 0].min() or l[:, 0].min() > p[:, 0].max() or l[:, 1].max() < p[:, 1].min() or l[:, 1].min() > p[:, 1].max(): continue
+            n = int(inside(p, l).sum())
+            if n > best: best, bn = n, name
+        return bn
     out = {}
     for r in rows:
-        x, z = float(r['x']), float(r['z']); nm = None
-        for name, p in polys:
-            if p[:, 0].min() <= x <= p[:, 0].max() and p[:, 1].min() <= z <= p[:, 1].max() and inside(p, x, z): nm = name; break
-        best = 60.0
-        if nm is None or nm.startswith('unnamed'):
+        x, z = float(r['x']), float(r['z']); nm = ''
+        if 'x0' in r:
+            bb = [float(r[k]) for k in ('x0', 'z0', 'x1', 'z1')]
+            for name, kind, p in polys:
+                if abs(p[:, 0].min() - bb[0]) < 2.5 and abs(p[:, 1].min() - bb[1]) < 2.5 and abs(p[:, 0].max() - bb[2]) < 2.5 and abs(p[:, 1].max() - bb[3]) < 2.5:
+                    nm = name or through(p) or 'unnamed ' + kind; break
+        if not nm:
+            best = 60.0
             for name, p in lines:
                 if p[:, 0].min() - 60 > x or p[:, 0].max() + 60 < x or p[:, 1].min() - 60 > z or p[:, 1].max() + 60 < z: continue
                 a = p[:-1]; e = p[1:] - a; l2 = np.maximum((e * e).sum(1), 1e-9); u = np.clip(((x - a[:, 0]) * e[:, 0] + (z - a[:, 1]) * e[:, 1]) / l2, 0, 1)
                 d = float(np.hypot(a[:, 0] + e[:, 0] * u - x, a[:, 1] + e[:, 1] * u - z).min())
                 if d < best: best = d; nm = name
-        out[r['body']] = nm or ''
+        out[r['body']] = nm
     return out
 
 def main():

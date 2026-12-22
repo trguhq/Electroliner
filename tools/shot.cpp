@@ -128,13 +128,19 @@ static int water_audit(Sim& s, const char* path) {
     }
     world_requality(s.world);
     WORLD_AUDIT_TRI = wa::tri; world_audit(s.world); WORLD_AUDIT_TRI = nullptr;
-    struct Stat { double in, seen, dry, blueIn, out, outLand, blueOut, dryPatch, outPatch, level, sunk; int wetBld; };
+    struct Stat { double in, seen, dry, blueIn, out, outLand, blueOut, dryPatch, outPatch, level, sunk, island; int wetBld; };
     Stat* st = (Stat*)calloc((size_t)nbodies + 1, sizeof(Stat));
     for (int k = 0; k < nblocks; k++) {
         Block& B = blocks[k];
         for (int q = 0; q < BN * BN; q++) {
             const double x = (B.bx * BN + q % BN + 0.5) * CELL, z = (B.bz * BN + q / BN + 0.5) * CELL, A = CELL * CELL;
-            if (B.in[q] >= 0) { Stat& S = st[B.in[q]]; S.in += A; if (!B.cls[q]) continue; S.seen += A; if (B.cls[q] != 3) S.dry += A; else S.level = B.top[q]; if (B.cls[q] == 2) S.blueIn += A; }
+            if (B.in[q] >= 0) {
+                Stat& S = st[B.in[q]]; S.in += A; if (!B.cls[q]) continue;
+                S.seen += A;
+                if (B.cls[q] != 3 && world_water_island(x, z)) { S.island += A; B.cls[q] = 4; continue; }      /* (an island the elevation data has in it: land, and meant to be) */
+                if (B.cls[q] != 3) S.dry += A; else S.level = B.top[q];
+                if (B.cls[q] == 2) S.blueIn += A;
+            }
             else if (B.near[q] >= 0 && B.cls[q]) { Stat& S = st[B.near[q]]; if (B.cls[q] == 3) { S.out += A; if (world_ground(rd, x, z) > B.top[q] + 0.5) S.outLand += A; } else { if (B.cls[q] == 2) S.blueOut += A; if (world_ground(rd, x, z) > B.top[q] + 0.5) S.sunk += A; } }
         }
     }
@@ -165,7 +171,7 @@ static int water_audit(Sim& s, const char* path) {
             }
     for (int k = 0; k < nblocks; k++) for (int q = 0; q < BN * BN; q++) blocks[k].cls[q] &= 63;
     if (getenv("WATERAUDIT_MAP")) {      /* WATERAUDIT_MAP=file.ppm,x0,z0,x1,z1: the squares of that part of the world as a picture, north up: water inside an outline
-                                            blue, dry land inside red, water outside pale blue (orange where the ground everything stands on is half a metre over it), land green, nothing built grey */
+                                            blue, dry land inside red (an island dark green), water outside pale blue (orange where the ground everything stands on is half a metre over it), land green, nothing built grey */
         char mp[512]; double a0, c0, a1, c1;
         if (sscanf(getenv("WATERAUDIT_MAP"), "%511[^,],%lf,%lf,%lf,%lf", mp, &a0, &c0, &a1, &c1) == 5) {
             const int w = (int)((a1 - a0) / CELL), h = (int)((c1 - c0) / CELL); FILE* fm = fopen(mp, "wb");
@@ -177,7 +183,7 @@ static int water_audit(Sim& s, const char* path) {
                     if (k >= 0) {
                         const Block& B = blocks[k]; const int q = (gj - bz * BN) * BN + (gi - bx * BN); const double x = (gi + 0.5) * CELL, z = (gj + 0.5) * CELL;
                         if (!B.cls[q]) { px[0] = px[1] = px[2] = 120; }
-                        else if (B.in[q] >= 0) { if (B.cls[q] == 3) { px[0] = 30; px[1] = 70; px[2] = 200; } else { px[0] = 230; px[1] = 30; px[2] = 30; } }
+                        else if (B.in[q] >= 0) { if (B.cls[q] == 3) { px[0] = 30; px[1] = 70; px[2] = 200; } else if (B.cls[q] == 4) { px[0] = 40; px[1] = 110; px[2] = 50; } else { px[0] = 230; px[1] = 30; px[2] = 30; } }
                         else if (B.cls[q] == 3) { if (world_ground(rd, x, z) > B.top[q] + 0.5) { px[0] = 255; px[1] = 150; px[2] = 0; } else { px[0] = 140; px[1] = 200; px[2] = 255; } }
                         else { px[0] = 90; px[1] = 150; px[2] = 80; }
                     }
@@ -201,18 +207,18 @@ static int water_audit(Sim& s, const char* path) {
         if (fb) fprintf(fb, "%d,%.1f,%.1f,%d,%d,%d\n", i, cx, cz, wet, bl.n, body);
     }
     if (fb) fclose(fb);
-    fprintf(f, "body,area_index,points,x,z,s,off,outline_m2,seen_m2,dry_inside_m2,dry_largest_m2,blue_ground_inside_m2,water_outside_m2,water_outside_on_land_m2,water_outside_largest_m2,blue_ground_outside_m2,surface,wet_buildings,ground_sunk_outside_m2\n");
+    fprintf(f, "body,area_index,points,x,z,s,off,outline_m2,seen_m2,dry_inside_m2,dry_largest_m2,blue_ground_inside_m2,water_outside_m2,water_outside_on_land_m2,water_outside_largest_m2,blue_ground_outside_m2,surface,wet_buildings,ground_sunk_outside_m2,x0,z0,x1,z1,island_m2\n");
     Stat T = {};
     for (int b = 0; b < nbodies; b++) {
         const Body& B = bodies[b]; const Stat& S = st[b]; double cx = 0, cz = 0, ss, ll;
         for (int k = 0; k < B.n; k++) { cx += apts[(B.first + k) * 2] / B.n; cz += apts[(B.first + k) * 2 + 1] / B.n; }
         route_locate(rd, cx, cz, ss, ll);
-        fprintf(f, "%d,%d,%d,%.1f,%.1f,%.0f,%.0f,%.0f,%.0f,%.0f,%.0f,%.0f,%.0f,%.0f,%.0f,%.0f,%.2f,%d,%.0f\n", b, B.area, B.n, cx, cz, ss, ll, S.in, S.seen, S.dry, S.dryPatch, S.blueIn, S.out, S.outLand, S.outPatch, S.blueOut, S.level, S.wetBld, S.sunk);
-        T.in += S.in; T.seen += S.seen; T.dry += S.dry; T.blueIn += S.blueIn; T.out += S.out; T.outLand += S.outLand; T.blueOut += S.blueOut; T.sunk += S.sunk;
+        fprintf(f, "%d,%d,%d,%.1f,%.1f,%.0f,%.0f,%.0f,%.0f,%.0f,%.0f,%.0f,%.0f,%.0f,%.0f,%.0f,%.2f,%d,%.0f,%.1f,%.1f,%.1f,%.1f,%.0f\n", b, B.area, B.n, cx, cz, ss, ll, S.in, S.seen, S.dry, S.dryPatch, S.blueIn, S.out, S.outLand, S.outPatch, S.blueOut, S.level, S.wetBld, S.sunk, B.x0, B.z0, B.x1, B.z1, S.island);
+        T.in += S.in; T.seen += S.seen; T.dry += S.dry; T.blueIn += S.blueIn; T.out += S.out; T.outLand += S.outLand; T.blueOut += S.blueOut; T.sunk += S.sunk; T.island += S.island;
     }
     fclose(f);
-    printf("water audit: %d bodies; outlines %.0f m2, of which built over %.0f m2\n  dry land inside the outlines %.0f m2 (%.1f%%), of it ground in a water colour %.0f m2\n  water outside the outlines within %.0f m: %.0f m2, of it on land sunk to be flooded %.0f m2\n  ground in a water colour outside the outlines %.0f m2\n  dry ground outside the outlines, within %.0f m, drawn more than half a metre under the ground everything stands on: %.0f m2\n  buildings with a corner in the water: %d\n",
-           nbodies, T.in, T.seen, T.dry, T.seen > 0 ? 100 * T.dry / T.seen : 0, T.blueIn, REACH, T.out, T.outLand, T.blueOut, REACH, T.sunk, wetB);
+    printf("water audit: %d bodies; outlines %.0f m2, of which built over %.0f m2\n  islands the elevation data has inside the outlines, kept as land: %.0f m2\n  dry land inside the outlines %.0f m2 (%.1f%%), of it ground in a water colour %.0f m2\n  water outside the outlines within %.0f m: %.0f m2, of it on land sunk to be flooded %.0f m2\n  ground in a water colour outside the outlines %.0f m2\n  dry ground outside the outlines, within %.0f m, drawn more than half a metre under the ground everything stands on: %.0f m2\n  buildings with a corner in the water: %d\n",
+           nbodies, T.in, T.seen, T.island, T.dry, T.seen > 0 ? 100 * T.dry / T.seen : 0, T.blueIn, REACH, T.out, T.outLand, T.blueOut, REACH, T.sunk, wetB);
     return 0;
 }
 static double m_asin_deg(double y) { double a = 0; for (int k = 0; k < 40; k++) a -= (m_sin(a) - y) / m_cos(a); return a * 180 / PI; }      // (no maths library here)

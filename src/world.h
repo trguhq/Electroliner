@@ -106,6 +106,7 @@ int world_mesh_count(const World& w);                       // meshes the world 
 void world_tower_sample(MeshBuilder& mb, MeshBuilder& nb, MeshBuilder& fb, int k);
 // the lowest surface of the water bodies at (x, z) or within about r of it (1e30: none there): see src/world.cpp, "Water bodies"
 double world_water_near(const RouteData& rd, double x, double z, double r);
+bool world_water_island(double x, double z);        // inside a water body's outline, but on an island the elevation data has standing in it
 // ground height at any point: the detailed strip near the track, the wide grid elsewhere
 double world_ground(const RouteData& rd, double x, double z);
 // A station's platform beside the track, as src/sim.cpp builds it and as the ground is made to carry it (the bench,
