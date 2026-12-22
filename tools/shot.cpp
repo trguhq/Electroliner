@@ -1115,7 +1115,9 @@ int main(int argc, char** argv) {
         int pass = 0, passes = 0; double pwait = 0, pvel = 0;                         /* 0 waiting to go north, 1 going north, 2 waiting to go south, 3 going south */
         if (drive) { s.train.s = PARK; s.train.dir = 1; s.train.v = 0; }
         auto nslAt = [&](int dir, double q) { Frame f; if (dir < 0 && route_alt_frame(rd, q, f)) return f.p; f = route_frame(rd, q); return dir > 0 ? f.p : f.p + f.r * route_southbound(rd, q); };
-        double lx = 0, lz = 0, lr = 0; const bool log = getenv("TRAINS_LOG") && sscanf(getenv("TRAINS_LOG"), "%lf,%lf,%lf", &lx, &lz, &lr) == 3;
+        double lx = 0, lz = 0, lr = 0; bool log = getenv("TRAINS_LOG") && sscanf(getenv("TRAINS_LOG"), "%lf,%lf,%lf", &lx, &lz, &lr) == 3;
+        double la = 0, lb = 0, lt0 = 0, lt1 = 99; bool logs = false;       /* TRAINS_LOGS=s0,s1[,from,to]: every 5 s (between two hours), the North Shore trains with their fronts on that stretch of the line and the CTA trains within 350 m of one of them */
+        if (getenv("TRAINS_LOGS") && sscanf(getenv("TRAINS_LOGS"), "%lf,%lf,%lf,%lf", &la, &lb, &lt0, &lt1) >= 2) logs = true;
         static double ctaStand[CTA_MAX_TRAINS], ctaForN[CTA_MAX_TRAINS], nslStand[2048], nslLate[2048]; static bool nslSeen[2048];
         double least = 1e9, leastT = 0; int leastC = -1, leastN = 0, fouls = 0, shown = 0; bool fouling = false, nearing = false;
         const double under = getenv("TRAINS_UNDER") ? atof(getenv("TRAINS_UNDER")) : 2.7;      /* TRAINS_UNDER=m: list the times they came nearer than this (2.7) */
@@ -1184,11 +1186,15 @@ int main(int argc, char** argv) {
                             printf("  %s  %.1f m apart: North Shore No. %d (%s, front at s %.0f, %.1f m/s%s) and CTA train %d (%s, at %.0f m of its course, %.1f m/s, standing for %d, dwell %.0f)\n", hhmm(tt), best, n.no, n.dir > 0 ? "north" : "south", n.s, n.vr, n.wait ? ", held" : "", i, t.line ? CTA_PATHS[t.line - 1].name : "North-South", t.s, t.v, t.why, t.dwell); } } } }
             if (foulNow && !fouling) fouls++;
             fouling = foulNow; nearing = nearNow;
-            if (log && (int)(tt * 10 + 0.5) % 50 == 0) {
-                printf("%s", hhmm(tt));
-                for (int k = 0; k < NSL_MAX_TRAINS; k++) { double f, v, l; int d; if (!nsl_train(s.nsl, k, f, d, v, l)) continue; const V3 q = nslAt(d, f); if ((q.x - lx) * (q.x - lx) + (q.z - lz) * (q.z - lz) > lr * lr) continue;
+            if ((log || logs) && (int)(tt * 10 + 0.5) % 50 == 0 && h0 + tt / 3600 >= lt0 && h0 + tt / 3600 <= lt1) {
+                printf("%s", hhmm(tt)); static V3 sel[NSL_MAX_TRAINS]; int nsel = 0;
+                for (int k = 0; k < NSL_MAX_TRAINS; k++) { double f, v, l; int d; if (!nsl_train(s.nsl, k, f, d, v, l)) continue; const V3 q = nslAt(d, f);
+                    if (logs ? f < la || f > lb : (q.x - lx) * (q.x - lx) + (q.z - lz) * (q.z - lz) > lr * lr) continue;
+                    sel[nsel++] = q;
                     printf("  [No. %d %s s %.0f %.1f m/s%s late %.0f]", s.nsl.trains[k].no, d > 0 ? "N" : "S", f, s.nsl.trains[k].vr, s.nsl.trains[k].wait ? " HELD" : "", nsl_late(s.nsl, k)); }
-                for (int i = 0; i < CTA_MAX_TRAINS; i++) { const CtaTrain& t = s.cta.trains[i]; if (!t.live || !t.line) continue; const V3 q = cta_train_point(s.cta, rd, i); if ((q.x - lx) * (q.x - lx) + (q.z - lz) * (q.z - lz) > lr * lr) continue;
+                for (int i = 0; i < CTA_MAX_TRAINS; i++) { const CtaTrain& t = s.cta.trains[i]; if (!t.live || !t.line) continue; const V3 q = cta_train_point(s.cta, rd, i);
+                    if (logs) { bool nr = false; for (int e = 0; e < nsel; e++) if ((q.x - sel[e].x) * (q.x - sel[e].x) + (q.z - sel[e].z) * (q.z - sel[e].z) < 350.0 * 350.0) nr = true; if (!nr) continue; }
+                    else if ((q.x - lx) * (q.x - lx) + (q.z - lz) * (q.z - lz) > lr * lr) continue;
                     const CtaPath& P = CTA_PATHS[t.line - 1]; int k = (int)(t.s / P.step); if (k > P.n - 1) k = P.n - 1;
                     printf("  (%d %.9s%s at %.0f, track %d s %.0f, %.1f m/s%s%s%s%s)", i, P.name, P.when == 3 ? " INNER" : "", t.s, cta_col(P.pt[k]), P.pt[k].s, t.v, t.dwell > 0 ? " dwell" : "", t.why & CTA_FOR_NSL ? " forNS" : "", t.why & CTA_FOR_CTA ? " forCTA" : "", t.why & CTA_FOR_PLAYER ? " forP" : ""); }
                 if (drive) printf("  player %s at %.0f %.1f m/s", pass == 1 ? "N" : pass == 3 ? "S" : "parked", s.train.s, s.train.v);
