@@ -19,7 +19,8 @@ burns, and its halo and its beam are kept only where they lie over the train, no
 The renderer has no anti-aliasing: the picture is made large (3072 px square, the train some 1900 px long in it) and scaled
 down, which gives the edges their fractions. The scaling is done in linear light on colour premultiplied by alpha, so
 that the red stripes on the green average to the colour the eye would mix from them and no dark or light fringe forms
-at the outline; then a light unsharp mask on the small sizes, all four channels alike. Nothing is drawn by hand.
+at the outline; then a light unsharp mask on the small sizes, all four channels alike. The two large files are reduced
+to a palette of 255 colours with alpha. Nothing is drawn by hand.
 
     python3 tools/make_favicon.py [WORKDIR]     (WORKDIR: where the four renders are kept, default build/favicon;
                                                  they are rendered with ./build/shot if they are not there)
@@ -29,10 +30,11 @@ import numpy as np
 from PIL import Image
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-# The view: a southbound train on the straight of the North Side 'L' south of Wilson (third rail: the trolley poles hooked
-# down, nothing standing up from the roof), at 9.30 on a June morning, the sun in the east-south-east on the nose and on
-# the side we see. The eye is 4.6 m ahead of the nose, 3 m to the left of the track's centre line and 1.1 m above the
-# rail, looking back along the train at a point 3 m behind the nose: low and close, the nose large, the cars running away.
+# The view: a southbound train on the straight of the North Side 'L' between Berwyn and Argyle (third rail: the poles hooked
+# down, nothing standing up from the roof), at 9.30 on a June morning, the sun a little south of east and about 45 degrees
+# up, on the side we see and on the round of the nose. The eye is 4.6 m ahead of the nose, 3 m to the left of the track's
+# centre line and 1.1 m above the rail, looking back along the train at a point 3 m behind the nose: low and close, the
+# nose large, the cars running away.
 # (Chosen from five views tried, 22 December 2026: see docs/DATA.md.)
 VIEW = dict(ELPIC='1', ELPIC_ALONE='1', ELPIC_OUT='icon', ELPIC_S='21800', ELPIC_DIR='-1', ELPIC_HOUR='9.5',
             ELPIC_CAM='-4.6,-3.0,1.1,3.0,0,2.1', SHOT_W='3072', SHOT_H='3072')
