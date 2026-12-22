@@ -1284,6 +1284,9 @@ if _am2:
         runs, _G18 = tower18.lay(runs, {'t18': _t18, 'line': line, 'tracks': TRACKS_ROUTE, 'right': right_, 'STEP': STEP, 'PITCH': PITCH, 'E': _E, 'u18': _u18, 'n18': _n18, 'Dw': _Dw,
                                         'alt_y': lambda q_: _A[_at.query(np.asarray(q_, float).reshape(-1, 2))[1], 1]})
         JUNCTION18 = tower18.junction(_G18, None)
+        # ... and the two crossovers the tower worked (Washington Street, LaSalle Street): last in the list
+        runs = tower18.crossovers(runs, {'line': line, 'tracks': TRACKS_ROUTE, 'right': right_, 'STEP': STEP, 'PITCH': PITCH,
+                                         'alt_y': lambda q_: _A[_at.query(np.asarray(q_, float).reshape(-1, 2))[1], 1]}, _G18)
 if not LINE: print('Harrison Street yard: %d points of track under its own overhead, on its own level' % harrison_yard.finish(runs, _HY))
 rows = []; sec_ev = []
 _allp = np.vstack([r_[0] for r_ in runs]); _own = np.concatenate([np.full(len(r_[0]), i_) for i_, r_ in enumerate(runs)]); _alltree = cKDTree(_allp)

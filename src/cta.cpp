@@ -350,6 +350,14 @@ static bool rush_hours(double clock, int weekday) {
     if (weekday == 0) return false;
     return (h >= 6 && h < 9) || (h >= 15.5 && h < (weekday == 6 ? 17.83 : 18.5));
 }
+// The Ravenswood round the Inner Loop. "Rerouted via Inner Loop late evenings and Sundays" from Sunday 15 January 1950
+// (the route's history compiled by A. Kristopans, irm-cta.org), over two crossovers worked from Tower 18 (in Wells Street
+// at Washington Street, in Lake Street at LaSalle Street), "to save the cost of several agents on the Outer Loop"
+// (chicago-l.org, Tower 18). ESTIMATED: "late evenings" as from 9:15 p.m., the hour the same history's "early evenings"
+// of the skip-stop service end by the CTA's leaflet of January 1950; and on through the small hours to 5:30 a.m., when
+// the day's service began (in 1950 no Ravenswood train came to the Loop between 1:00 and 5:30 a.m.; here they still do).
+// Saturdays, and middays and early evenings, went over to the Inner Loop in 1951 and 1952: not in 1950.
+bool cta_inner_loop_hours(double clock, int weekday) { double h = clock / 3600; return weekday == 0 || h >= 21.25 || h < 5.5; }
 // Where each train is and where it is about to be: points 4 m apart along its length (BODY) and
 // along the 220 m of rails in front of it (LOOK), worked out once a step. From them, for each
 // pair, how far along train i's own course ahead (330 m of it) lie the first rails that train j
@@ -360,6 +368,10 @@ static int NB[CTA_MAX_TRAINS];
 static bool OPP[CTA_MAX_TRAINS][CTA_MAX_TRAINS];      // train j stands on i's rails ahead facing it
 static bool FULL[CTA_MAX_TRAINS];      // surveyed in full (a North-South train only when a train on a course is within 600 m of it)
 static float BOX[CTA_MAX_TRAINS][4], SEEB[CTA_MAX_TRAINS][CTA_MAX_TRAINS], SEEW[CTA_MAX_TRAINS][CTA_MAX_TRAINS];
+static bool ONXO[CTA_MAX_TRAINS];      // on one of its course's crossovers, or past the place where it would have waited for it: it has the road
+static bool WANTXO[CTA_MAX_TRAINS];    // standing short of one of them these ten seconds: the next train making for the same rails lets it go first
+static bool YIELDS[CTA_MAX_TRAINS];    // a train on a course that is stopping, or standing, for another train or the player's (as it last moved)
+const double XO_HOLD = 12.0;           // a train waits for a crossover this far short of its points
 static void survey(const Cta& c, const RouteData& rd, int i) {
     const CtaTrain& t = c.trains[i]; double len = tlen(t);
     int nb = (int)(len / 4) + 2; if (nb > NBODY) nb = NBODY;
@@ -405,6 +417,7 @@ static void spawn_path(Cta& c, const RouteData& rd, int p, double clock, int wee
     cars = cars > P.cars ? P.cars : cars < 2 ? 2 : cars;
     double len = cars * (CAR_L + CAR_GAP);
     again = 20;                                                        // (if it cannot start now)
+    if (P.when == 3) { again = 3600; return; }                         // no train starts on it: they are turned onto it at its fork
     if (P.when && (P.when == 1) != rush_hours(clock, weekday)) { again = 60; return; }      // a service of certain hours only
     if (P.loop > 0 && !c.rolling && c.pcol >= 0 && flat(c.pat, path_at(P, 0)) < 550) return;      // a circuit's trains come on where no one is looking
     for (int j = 0; j < CTA_MAX_TRAINS; j++) {                         // nor onto rails that are taken, or about to be
@@ -415,7 +428,7 @@ static void spawn_path(Cta& c, const RouteData& rd, int p, double clock, int wee
         if (o.line == p + 1 && P.turn > 0 && (LINE == LINE_MAIN || o.s < P.turn + tlen(o) + 30)) return;
         if (P.when && o.line && o.line != p + 1) {                    // a service of other hours still has a train near this course (the last
             const CtaPath& Q = CTA_PATHS[o.line - 1];                 // Evanston Express of the rush, the shuttle when the rush begins): the two
-            if (Q.when && Q.when != P.when) {                         // are never out together, the shuttle turning back at Howard on the express's track
+            if (Q.when && Q.when != 3 && Q.when != P.when) {          // are never out together, the shuttle turning back at Howard on the express's track
                 const V3 at = path_at(Q, o.s);
                 for (int k = 0; k < P.n; k += 100) if (flat(at, path_at(P, k * P.step)) < 5000) { again = 30; return; }
             }
@@ -435,6 +448,16 @@ static void spawn_path(Cta& c, const RouteData& rd, int p, double clock, int wee
         again = every;
         return;
     }
+}
+// The fork of a course with an alternative (the Ravenswood's two ways round the Loop, which are one course up to the
+// facing points at Washington Street): the towerman sets the road while the train is coming up to it, from 260 m short of
+// the points to where it could still stop short of them. By the hour and the day, as it was (cta_inner_loop_hours): no
+// source has a train turned onto the Inner track to let a North Shore train by, and none is here.
+static void set_road(Cta& c, int i) {
+    CtaTrain& t = c.trains[i]; const CtaPath& P = CTA_PATHS[t.line - 1];
+    if (P.fork <= 0 || P.alt < 0 || P.alt >= CTA_NPATHS) return;
+    if (t.s < P.fork - 260 || t.s > P.fork - XO_HOLD - 6 - t.v * t.v / (2 * BRAKE)) return;
+    if (cta_inner_loop_hours(c.clock, c.weekday) != (P.when == 3)) t.line = P.alt + 1;      // (when 3: the course by the Inner Loop)
 }
 // One train's move along its course. It stops at the stations, keeps behind whatever is on its
 // rails ahead (another course's train, or the player's), waits rather than turn onto or across
@@ -481,7 +504,7 @@ static void step_path(Cta& c, const RouteData& rd, int i, double dt) {
             left = m_min(left, b - 35); blocked = true;
             continue;
         }
-        if (w < 0 || t.held > 90) continue;                           // (waiting a minute and a half on a train that never comes: go)
+        if (w < 0 || t.held > 90 || ONXO[i] || WANTXO[i]) continue;   // (waiting a minute and a half on a train that never comes: go; and on a crossover, or kept waiting for one, I have the road)
         // It is making for rails on my course. A North-South train does not wait; one that will
         // find me on its rails does; otherwise the nearer goes first.
         if (!o.line) {
@@ -493,11 +516,18 @@ static void step_path(Cta& c, const RouteData& rd, int i, double dt) {
             bool findsMe = false;
             for (int e = 0; e < 38 && !findsMe; e++) for (int q = 0; q < NB[i] && !findsMe; q++) if (flat(LOOK[j][e], BODY[i][q]) < 2.5) findsMe = true;
             if (findsMe) continue;
+            // Nor when I can no longer stop short of its rails: I am on my way across, and it stops clear of my road (cta_step:
+            // a North-South train stops for the rails such a train is running onto, as well as for those it stands on).
+            // I used to brake all the same and come to a stand in its way with my front just on its track; it stopped 25 m
+            // from my front, which at Clark junction, where the Ravenswood crosses the southbound track on a slant 60 m
+            // long, is on the rails I had still to pass over: each then stood for the other, and every North-South train
+            // behind them. (Seen on a Sunday with the Ravenswood round the Inner Loop: it is there 18 m sooner.)
+            if (t.v > 1.0 && w - 35 < stopIn) continue;
         }
         if (o.line) {
             if (SEEB[j][i] >= 0) continue;
             double w2 = SEEW[j][i];
-            if (w2 >= 0 && (w < w2 - 1 || (m_abs(w - w2) <= 1 && i < j))) continue;
+            if (!ONXO[j] && !WANTXO[j] && w2 >= 0 && (w < w2 - 1 || (m_abs(w - w2) <= 1 && i < j))) continue;      // (one on a crossover of its course, or kept waiting for it, goes first, however near I am)
         }
         left = m_min(left, holdAt(w)); blocked = true;
     }
@@ -530,7 +560,10 @@ static void step_path(Cta& c, const RouteData& rd, int i, double dt) {
                 // Avenue), and never more than 40 s in all.
                 if (!inFront && toIt > -(c.plen + 15) && toIt < (c.pv > 1.0 ? m_min(1600.0, 60.0 + c.pv * 45.0) : 350.0)) {
                     meets = true;
-                    if ((c.pv < 0.3 && t.held > 30) || t.held > 40) t.go = true;
+                    // (A course with crossovers of its own, the Ravenswood by the Inner Loop coming back to the Outer track at
+                    // LaSalle Street: it never goes in front of a moving train on the mere count of seconds, nor of a standing
+                    // one that is within 45 m of the switch; once on the crossover it has the road and does not stop there.)
+                    if (P.xo[1] > P.xo[0] ? (ONXO[i] || (c.pv < 0.3 && t.held > 30 && toIt > 45)) : ((c.pv < 0.3 && t.held > 30) || t.held > 40)) t.go = true;
                     if (!t.go) { left = m_min(left, holdAt(ahead)); waitP = true; }
                     break;
                 }
@@ -544,6 +577,13 @@ static void step_path(Cta& c, const RouteData& rd, int i, double dt) {
         }
     }
     if (!meets) t.go = false;
+    // A crossover of my course ahead: I start over it only if nothing found above would stop me before my last car is off
+    // it and standing on the next track; otherwise I wait short of its points, on the track I am on, and foul nothing.
+    for (int z = 0; z < 2; z++) {
+        const double z0 = P.xo[2 * z], z1 = P.xo[2 * z + 1], toPts = z0 - t.s;
+        // (Standing within a train's length short of that place, as at the platform of Randolph and Wells: I wait where I am.)
+        if (z1 > z0 && toPts > XO_HOLD - 0.5 && toPts < 400 && left < z1 - t.s + len + 6) { left = m_min(left, t.v < 0.3 && toPts - XO_HOLD < 50 ? 0.0 : toPts - XO_HOLD); blocked = true; }
+    }
     if (more && !hurry) left = m_min(left, stopAt - t.s);
     double cap = P.pt[k0].v;
     // The posted limits of our line (15 mph round the Loop, 45 beyond: src/sim.cpp) hold for these trains
@@ -563,6 +603,7 @@ static void step_path(Cta& c, const RouteData& rd, int i, double dt) {
     double vmax = m_min(cap, m_sqrt(m_max(2 * BRAKE * (left - 0.3), 0.0)));
     if (t.v < vmax) t.v = m_min(vmax, t.v + ACCEL * (hurry ? 1.6 : 1.0) * dt); else t.v = m_max(vmax, t.v - BRAKE * 1.3 * dt);
     t.s += t.v * dt;
+    YIELDS[i] = blocked || waitP;
     if ((blocked || waitP) && t.v < 0.05) t.held += dt; else if (t.held > 110 || !(blocked || waitP)) t.held = 0;
     if (more && !hurry && stopAt - t.s < 0.5) {
         t.v = 0; t.dwell = DWELL;
@@ -594,12 +635,27 @@ void cta_step(Cta& c, const RouteData& rd, double clock, int weekday, double dt)
         if (c.due[d] >= 86400) c.due[d] -= 86400;
     }
     for (int i = 0; i < CTA_MAX_TRAINS; i++) if (c.trains[i].live && !NB[i]) survey(c, rd, i);      // the ones that have just started
+    c.clock = clock; c.weekday = weekday;
+    for (int i = 0; i < CTA_MAX_TRAINS; i++) {
+        const CtaTrain& t = c.trains[i]; ONXO[i] = false;
+        if (!t.live || !t.line) { WANTXO[i] = false; continue; }
+        const CtaPath& P = CTA_PATHS[t.line - 1];
+        for (int z = 0; z < 2; z++) if (P.xo[2 * z + 1] > P.xo[2 * z] && t.s > P.xo[2 * z] - XO_HOLD + 0.5 && t.s - tlen(t) < P.xo[2 * z + 1] + 4) ONXO[i] = true;
+        // (As a towerman would clear the track it stands on: a train held ten seconds for its crossover, at a stand and done
+        // with its station work, is not passed by the next train on the track it is making for. Without this the Ravenswood
+        // stood a minute and more at Randolph and Wells on a Sunday, on the Outer track, while Inner Loop trains went by.)
+        // (Once given, the road is its own until it is over: it was taken back the moment the train moved off, and the
+        // Metropolitan train beside it at Randolph and Wells, bound for the other hand of the scissors, started too.)
+        bool want = false;
+        for (int z = 0; z < 2; z++) if (P.xo[2 * z + 1] > P.xo[2 * z] && t.dwell <= 0 && P.xo[2 * z] - t.s > XO_HOLD - 0.5 && P.xo[2 * z] - t.s < XO_HOLD + 60 && (WANTXO[i] || (t.v < 0.3 && t.held > 10))) want = true;
+        WANTXO[i] = want;
+    }
     for (int i = 0; i < CTA_MAX_TRAINS; i++) for (int j = 0; j < CTA_MAX_TRAINS; j++) sight(c, i, j);
     for (int i = 0; i < CTA_MAX_TRAINS; i++) {
         CtaTrain& t = c.trains[i];
         if (!t.live) continue;
         if (t.dwell > 0) { t.dwell -= dt; continue; }
-        if (t.line) { step_path(c, rd, i, dt); continue; }
+        if (t.line) { set_road(c, i); step_path(c, rd, i, dt); continue; }
         while (t.next >= 0 && t.next < c.nstops && !calls(c, t, t.next)) t.next += t.dir;
         bool more = t.next >= 0 && t.next < c.nstops;
         double left = more ? (mark(c, t, t.next) - t.s) * t.dir : 1e9;
@@ -610,6 +666,8 @@ void cta_step(Cta& c, const RouteData& rd, double clock, int weekday, double dt)
             for (int e = 0; e < 38; e++) {                            // 150 m of its own track ahead
                 V3 a = LOOK[i][e]; bool on = false;
                 for (int q = 0; q < NB[j] && !on; q++) if (flat(a, BODY[j][q]) < 2.5) on = true;
+                // ... or is running onto, 80 m ahead of it, if it is under way and giving way to no one (see step_path)
+                if (!on && o.v > 0.5 && !YIELDS[j]) for (int q = 0; q < 20 && !on; q++) if (flat(a, LOOK[j][q]) < 2.5) on = true;
                 if (on) { left = m_min(left, 4.0 * (e + 1) - 25); break; }
             }
         }

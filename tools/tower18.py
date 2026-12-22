@@ -17,8 +17,12 @@ Which tracks there were and what crossed what: chicago-l.org, Tower 18 (the text
 and 1969 service revisions"); docs/CTA_ROUTES_1950.md. ASSUMED: every dimension. The curves all leave Lake Street at
 one station, and reach Wells Street at one, and take the radii that follow from our own curve's (about 35 m inside, 40
 outside, where the real curves were of 90 ft: see tools/build_route.py). Not laid: a short dead-end track the map of
-1930 shows between the two tracks north of the junction (they stand 3.9 m apart here: no room), and the two crossovers
-worked from the tower (in Lake Street at LaSalle Street and in Wells Street south of Randolph Street).
+1930 shows between the two tracks north of the junction (they stand 3.9 m apart here: no room).
+
+The two crossovers the tower worked from its second machine are laid too (crossovers, below): in Wells Street at
+Washington Street, from the Outer track to the Inner, and in Lake Street at LaSalle Street, from the Inner track back to
+the Outer. They took Ravenswood trains round the Inner Loop late in the evening and on Sundays from 15 January 1950
+(chicago-l.org, Tower 18; the Ravenswood's route history, docs/CTA_ROUTES_1950.md).
 
 Also given, for src/world.cpp (src/gen/junctions.cpp): the bents that carry the junction, set out by hand so that no
 column stands between the rows of columns of either street; the pieces of floor between tracks that part or meet a
@@ -32,6 +36,9 @@ import numpy as np
 
 R_OUT = 45.72            # the reverse curve of the Lake Street trains' way out: 150 ft. ASSUMED
 STUB = 14.0              # the eastbound Lake Street track beyond its switch, to the bumping post. ASSUMED length
+XO_FROG = 2 * math.atan(1 / 12.0)      # the crossovers' frogs: No. 6, 1 in 6. ASSUMED
+XO_R = 87.0              # and their curves: 285 ft. ASSUMED: with that frog a crossover between tracks 3.95 m apart is 38 m long over all, as today's map has the one at Washington Street
+XO_WASHINGTON = 279.0    # where the Wells Street crossover comes onto the Inner track: metres south of the line of our Lake Street track (the centre line of Washington Street on today's map)
 STEEL, NOBENT, FREE, POST = 1, 512, 256, 128
 THIRD_L, THIRD_R = 524288, 1048576      # a third rail on the left, the right of the track (the way its points run)
 
@@ -199,7 +206,65 @@ def lay(runs, env):
         m = inside(N[k][0]); N[k][2] = np.where(m, np.asarray(N[k][2], int) | flag, N[k][2])
     # in the order their timbers take at a crossing or a switch (src/world.cpp: the earlier track's run through): the straight tracks first
     out = kept + [N[k] for k in ('wells_west', 'wells_east', 'lake_north', 'lake_south', 'inner', 'around', 'stub')]
+    G['N'] = N; G['H'] = H
     return out, G
+
+def _xo_path(p0, d, side, D):
+    """A crossover from a track at p0, heading d, to the parallel track D metres to its right (side +1) or left (-1): a curve away
+    to the frog's angle, a straight, the same curve back. The fine path, its length along the tracks and its straight's length."""
+    th = XO_FROG; ls = (D - 2 * XO_R * (1 - math.cos(th))) / math.sin(th); assert ls > 0
+    a, d1 = _arc(p0, d, side * th, XO_R); s = _seg(a[-1], a[-1] + d1 * ls); b, d2 = _arc(s[-1], d1, -side * th, XO_R)
+    assert float(d2 @ d) > 1 - 1e-12
+    return _join(a, s, b), 2 * XO_R * math.sin(th) + ls * math.cos(th), ls
+
+def crossovers(runs, env, G):
+    """The two crossovers worked from Tower 18's second machine (seven levers: "one just south of Randolph/Wells, and one just
+    east of the junction on Lake Street at LaSalle", chicago-l.org; a towerman's captions of 1962 there call them the
+    outer-to-inner and the inner-to-outer Loop switches). Each is laid once, the way the Ravenswood's trains took it, both
+    Loop tracks being run the same way round: in Wells Street off the Outer (west) track southwards onto the Inner; in
+    Lake Street off the Inner (south) track westwards onto the Outer, which is our own. Today's map has a pair of scissors
+    at Washington Street and a diamond at LaSalle Street (which tools/build_branches.py has always left out). The scissors
+    are taken out and laid again true. Their other hand, from the Inner track to the Outer, is NOT spoken of in 1950: it
+    is kept only because the Metropolitan trains' course leaves the Loop by it (tools/build_cta_paths.py: as Tower 8 is
+    laid, the way west leaves the Outer track of Wells Street; in 1950 those trains left from the Inner). ASSUMED: the
+    frogs and curves (above), and each one's place to within some 20 m (the Wells Street one where today's is; the Lake
+    Street one from where the Inner track is first held at its distance from ours, by the centre line of LaSalle Street)."""
+    PITCH = env['PITCH']; ab = G['ab']; uL, south, dS, u18, n18, E, Dw, D, H = G['uL'], G['south'], G['dS'], G['u18'], G['n18'], G['E'], G['Dw'], G['D'], G['H']
+    line, tracks, right = env['line'], env['tracks'], env['right']; t = G['t18']; kTC = int(t['kTC'])
+    def ynear(run, p):
+        i = int(np.argmin(np.linalg.norm(run[0] - p, axis=1))); return float(np.asarray(run[1], float)[i])
+    # Wells Street: what today's map has between the two tracks about Washington Street goes
+    kept, gone = [], 0
+    for r in runs:
+        p = r[0]
+        if 2 <= len(p) and float(np.linalg.norm(np.diff(p, axis=0), axis=1).sum()) < 60 and all(abs(ab(q)[1] - XO_WASHINGTON) < 90 for q in (p[0], p[-1])):
+            o = sorted(abs(float((q - E) @ n18)) for q in (p[0], p[-1]))
+            if o[0] < 1.2 and abs(o[1] - Dw) < 1.2: gone += 1; continue
+        kept.append(r)
+    # ... and the crossover of 1950 is laid: off the Outer track, southwards, to the left
+    bB = XO_WASHINGTON; I = G['I']
+    onW = lambda b_, off: E + u18 * float((b_ - (E - I) @ south) / (u18 @ south)) + n18 * off          # the Wells Street tracks' lines at b metres south
+    B = onW(bB, Dw); probe, L, ls = _xo_path(onW(bB, 0.0), dS, -1, Dw); A = onW(bB, 0.0) - dS * L
+    path, L, ls = _xo_path(A, dS, -1, Dw)
+    assert np.linalg.norm(path[-1] - B) < 0.02, 'the Wells Street crossover does not come onto the Inner track: %.3f m off' % np.linalg.norm(path[-1] - B)
+    q = _even(path, PITCH / 2); ya, yb = float(np.asarray(env['alt_y'](A)).ravel()[0]), ynear(G['N']['wells_east'], B)
+    xw = _run(q, np.linspace(ya, yb, len(q)), STEEL | NOBENT)
+    # (the other hand of the scissors, Inner to Outer: see above)
+    pm, Lm, _ = _xo_path(A + n18 * Dw, dS, +1, Dw); assert np.linalg.norm(pm[-1] - onW(bB, 0.0)) < 0.02
+    qm = _even(pm, PITCH / 2); xm = _run(qm, np.linspace(ynear(G['N']['wells_east'], A + n18 * Dw), float(np.asarray(env['alt_y'](onW(bB, 0.0))).ravel()[0]), len(qm)), STEEL | NOBENT)
+    print('Tower 18\'s crossovers: in Wells Street %d track(s) of today\'s map between the two tracks at Washington Street taken out; the crossover of 1950 laid from the Outer track %.1f m south of our Lake Street track to the Inner at %.1f m (%.2f m over all, a 1 in 6 frog, curves of %.0f m, %.2f m straight between them; rails at %.2f and %.2f m); the scissors\' other hand, from the Inner track to the Outer, laid with it for the Metropolitan trains\' course (not of 1950)' % (
+        gone, ab(A)[1], ab(B)[1], L, XO_R, ls, ya, yb))
+    # Lake Street: off the Inner track, westwards, to the right, onto our own
+    k = kTC
+    while k > 0 and abs(tracks[k - 1, 3] + D) < 1e-3: k -= 1
+    A2 = line[k] + right[k] * tracks[k, 3]; path2, L2, ls2 = _xo_path(A2, uL, +1, D); B2 = line[k] + uL * L2
+    assert np.linalg.norm(path2[-1] - B2) < 0.02 and abs(float((B2 - G['TC']) @ south)) < 0.02, 'the Lake Street crossover does not come onto our own track'
+    assert float((G['TC'] - B2) @ uL) > 30, 'the Lake Street crossover runs into the junction'
+    q2 = _even(path2, PITCH / 2); xl = _run(q2, H, STEEL | NOBENT)
+    print('Tower 18\'s crossovers: in Lake Street from the Inner track at s = %.0f to our own at s = %.1f (%.2f m over all; %.1f m short of where our curve begins), at the junction\'s level' % (
+        k * env['STEP'], k * env['STEP'] + L2, L2, float((G['TC'] - B2) @ uL)))
+    # last in the list: their timbers give way to those of the tracks they join
+    return kept + [xw, xm, xl]
 
 def junction(G, env):
     """What src/world.cpp draws under and between the junction's tracks: bents, floor, the tower's place."""

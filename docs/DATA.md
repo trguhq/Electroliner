@@ -6734,3 +6734,160 @@ surveyed column out to 40 m both sides from s = 26,800 to 26,950 (the even grade
 Howard), the street being at the land's level, so that the girders hang a metre over the roadway; and 2 under the steel
 structure at Wilson (s = 20,745 and 20,758), where one surveyed column (8 m beyond the leftmost track) stands 4 to 5 m
 above its neighbours for two stations. Both are the route's and the survey's data, not the bridges' drawing.
+
+## Tower 18's two crossovers, and the Ravenswood round the Inner Loop late in the evening and on Sundays (not yet published)
+
+The open item was: "Tower 18 worked two crossovers (south of Randolph/Wells, and on Lake at LaSalle) that moved
+Ravenswood trains to and from the Inner Loop track (as they ran late evenings and Sundays). Give the Ravenswood course
+an alternative over the Inner track and let the junction logic choose it when the player's express is close behind, so
+the express keeps the Outer track clear." The owner's ruling while it was in hand: history decides, lay and work only
+what 1950 had.
+
+**What 1950 had (the sources).**
+- Tower 18 held two interlocking machines. One, of eleven levers, worked the junction. "The other machine had seven
+  levers and controlled two crossovers: one just south of Randolph/Wells, and one just east of the junction on Lake
+  Street at LaSalle. This second machine was used to switch Ravenswood trains to and from the Inner Loop track during
+  off-periods when all trains were routed via the Inner Loop to save the cost of several agents on the Outer Loop. As
+  such, it may have been installed early in the CTA period (this routing was instituted on January 15, 1950)"
+  (chicago-l.org, Tower 18). A towerman's captions to his photographs of 1962 on the same page call them the
+  "outer-to-inner" and the "inner-to-outer Loop" switches, the first protected by a signal for the Lake Street trains
+  south of Randolph and Wells, the second set for a Ravenswood train standing at Clark and Lake. The one in Wells Street
+  is "the Washington/Wells crossover two blocks south" of the tower.
+- The Ravenswood's route history (A. Kristopans, irm-cta.org): 31 July 1949, "Kimball to Outer Loop via Elevated day &
+  evenings"; Sunday 15 January 1950, "Rerouted via Inner Loop late evenings and Sundays"; 28 July 1951, Inner Loop on
+  Saturdays; 18 May 1952, Inner Loop "Mon-Fri midday and early evening" as well (which is why the towerman of 1962 says
+  "during non-rush hour"). So in June 1950: the Outer Loop by day and in the early evening, Monday to Saturday; the
+  Inner Loop late in the evening and all day Sunday.
+- Each train called at Randolph and Wells on the Outer track, crossed to the Inner track between there and Madison and
+  Wells, went round, called at Clark and Lake on the Inner track and came back to the Outer between there and the tower.
+- NOT FOUND, and so not done: any source that a local was turned onto the Inner track to let a North Shore train by.
+  The routing was by the hour and the day, to save station agents. What history does give the express is this: in the
+  hours the Ravenswood was on the Inner Loop, the North Shore's were the only trains on the Outer (the Evanston Express
+  ran in rush hours alone).
+- Towers 12 and 8: no crossover of 1950 was found for either beyond its own junction. The ones today's map has in
+  their approaches stay left out, as before.
+
+**The crossovers** (`tools/tower18.py`, `crossovers`; laid last by `tools/build_branches.py`). Each a curve away to the
+frog's angle, a straight, the same curve back; exact, at the junction's level, their timbers giving way to those of the
+tracks they join; no bents of their own, no third rail.
+- In Wells Street, off the Outer (west) track southwards onto the Inner: from 241.0 m south of our Lake Street track to
+  278.9 m, where the centre line of Washington Street crosses. 38.03 m over all between tracks 3.95 m apart.
+- In Lake Street, off the Inner (south) track westwards onto the Outer, which is our own northbound track: from
+  s = 10,195 (13 m east of the centre line of LaSalle Street) to s = 10,232.7; 37.74 m between tracks 3.90 m apart. It
+  ends 53.6 m short of where our curve begins.
+- ASSUMED: No. 6 frogs (1 in 6) and curves of 87 m (285 ft): with them a crossover between these tracks is 38 m long,
+  which is the length of the one today's map has at Washington Street. ASSUMED too: each one's place to within some
+  20 m, and that each was a single crossover of the hand the Ravenswood took (the text says "two crossovers"; the map
+  of the junction "between 1913 and 1969" on the same page draws a pair of opposite hands in Lake Street each side of
+  the junction, and one caption says "crossovers").
+- Today's map had a pair of scissors at Washington Street, the map's few points made into curves, its two hands
+  5.5 m from where they are now. It is taken out and laid again true. Its other hand, from the Inner track to the
+  Outer, is NOT of 1950 as far as any source goes. It is kept for one reason: the Metropolitan trains' course leaves
+  the Loop by it. Tower 8 as laid (0.2.26, two curves each way) takes a train west from the Outer track of Wells
+  Street; in 1950 those trains left from the Inner track at Tower 8. Take the hand out and their course goes by the
+  Lake Street crossover, 69 m of our own track and the Outer-Loop-around curve (it was tried: 8,286 m). It can go when
+  Tower 8 is laid as it was.
+
+**The second course** (`tools/build_cta_paths.py`, "Ravenswood by the Inner Loop"). As the Ravenswood's to Randolph and
+Wells; over the Washington Street crossover; round the Inner Loop; back to our own track by the Lake Street crossover;
+north as before. 21,156 m, 18 m shorter than the other round the Loop's four corners; calls at the same 28 stations;
+point for point the same as the Ravenswood's course for its first 9,231 m, to the facing points. It is the last in the
+list, so every other course keeps its number and the times its trains start. No train starts on it (`when` 3). It takes
+its two crossovers at the Loop's own 15 mph.
+- The other courses, against the file before: nine are the same to the point. The Metropolitan's is the same way
+  through the tracks and the same 8,280 m and 24 calls; its last 600 points (from the scissors on) lie up to 0.78 m
+  from where they were along the same rails, the scissors having moved. It had to be told to keep to the Inner track
+  at Randolph and Wells (twice: it goes round once and three quarters): with the new crossovers the way round by the
+  Outer track came out as short within a few metres.
+
+**The choice** (`src/cta.cpp`). The two courses are one up to the facing points at Washington Street, so a train is
+turned from one to the other by changing the course it is on, nothing else. The towerman sets the road while the train
+is between 260 m short of the points and the last place it could still stop short of them; in practice as it leaves
+Randolph and Wells. `cta_inner_loop_hours`: Sunday, all day; any day from 9:15 p.m.; and on to 5:30 a.m. ESTIMATED:
+9:15 p.m. for "late evenings" (the hour the same history's "early evenings" of the skip-stop service end by the CTA's
+leaflet of January 1950); the small hours (in 1950 no Ravenswood train came to the Loop between 1:00 and 5:30 a.m.;
+the model still runs them).
+
+**At a crossover of its course** a train
+- starts over it only if nothing would stop it before its last car is off it and standing on the next track; otherwise
+  it waits 12 m short of the points on the track it is on, or at the platform if it stands within a train's length of
+  that place (Randolph and Wells);
+- once past that place has the road: it does not give way, and others give way to it;
+- kept waiting ten seconds at a stand, is given the road ahead of the next train making for the same rails (ASSUMED
+  working: a towerman clearing the Outer track);
+- coming onto the player's track (Lake Street, northbound), waits for a moving train that will be at the switch within
+  three quarters of a minute, and for a standing one within 45 m of it; it never goes in front on the mere count of
+  seconds, as trains at other junctions do after 40 s.
+None of this touches a course without crossovers of its own, which is every other course.
+
+**Found on the way.**
+- Five pairs of platforms that were never there. The five stations of the southbound Loop line (Randolph and Wells to
+  Dearborn-State-Van Buren) have their place given along that line. The loop that builds the closed local stations of
+  the Skokie Valley took them for stations of ours at the same figure, and stood a pair of weathered platforms with
+  lanterns beside our own track, 14 m to 90 m beyond it: in Lake Street at LaSalle Street (s = 10,159 to 10,235, right
+  where the crossover is) and at Dearborn Street (9,909 to 9,985), and in Wabash Avenue at three places (8,939 to
+  9,015; 9,199 to 9,275 and 9,544 to 9,620, through the platforms of Madison and Randolph). Gone (`src/sim.cpp`).
+- No Inner Loop platform at those five stations: only the Outer track's was built, and the Lake Street and Metropolitan
+  trains stood at nothing. Each now has its Inner platform, house and stairs outside the Inner track (the track is
+  found by its points: 3.95 m off in Wells Street, 4.0 m in Van Buren Street), as each Loop station had.
+- A stand-off at Clark junction between a Ravenswood train and the North-South trains (`src/cta.cpp`). The Ravenswood
+  crosses the southbound North-South track there on a slant 60 m long. A Ravenswood train already too near to stop
+  short of that track braked all the same for a North-South train making for it and came to a stand with its front
+  just on the track; the North-South train stopped 25 m from that front, which is on rails the Ravenswood had still to
+  pass over; each then stood for the other, and every North-South train behind them. It was seen on a Sunday at noon
+  with the Ravenswood round the Inner Loop (its trains are at Clark junction 18 m of running sooner): one stood 693 s.
+  Nothing in it belongs to the Inner Loop, so it could have come at any hour. Now a course train that can no longer
+  stop short goes on over, and a North-South train stops for the rails a course train is running onto (80 m ahead of
+  it, if it is under way and giving way to no one), not only for those it stands on. After it: 3,000 s from noon and
+  from 6 p.m. on a Sunday with no train held over 100 s. On a weekday the same trains run as before (the counts under
+  Checks), a few of them some seconds earlier or later at Clark junction.
+- The North-South train "one fewer at noon" noted when Tower 18 was laid. It is the same southbound train, a few
+  seconds sooner at the subway portal (s = 14,745): before Tower 18 was laid it stood at s = 14,789, 44 m short of the
+  portal, at the 900th second and was counted; with Tower 18 laid it had gone in between the 892nd second and the
+  896th. No train was lost. Why it runs those seconds sooner was not traced. On this base the count at noon is 7
+  before and after.
+
+**Not done, or not known.**
+- The scissors' second hand and Tower 8 (above).
+- A Ravenswood train on a Sunday can stand a minute or more at Randolph and Wells, on the Outer track, for a train on
+  the Inner to clear Madison and Wells: the platform there is 136 m beyond the crossover and a six-car train (91 m)
+  cannot stand between. The model's Sunday service is its weekday midday one (ASSUMED intervals and lengths; six-car
+  Ravenswood trains came only in March 1951). Shorter Sunday trains would end it; lengths and intervals were left alone.
+- Whether Outer Loop platforms were shut in those hours, and where North Shore passengers then boarded: not found. The
+  platforms stand open.
+- The crossovers' signals, and the pair of opposite hands the map draws in Lake Street west of the junction.
+
+**Checks.** All with `tools/shot.cpp` (`CTALIST`, to which were added the day of the year, a southbound player
+(`CTASOUTH`), a log of the trains near a place every 5 s (`CTANEAR`), the longest any train stood on a crossover of its
+course, and the nearest a car on another track came to the player's train).
+- Fifteen minutes from 8:00, from 12:00 and from 17:30 on a Tuesday, the binary of the base against this one: the same
+  number of trains of every service at each hour (8:00 and 17:30: North-South 13, Ravenswood 12, Lake Street 3,
+  Metropolitan 9, Kenwood 1, Stock Yards 1, Evanston Express 11, South Side 4 and 4, Wells Street Terminal 1; noon:
+  North-South 7, Ravenswood 7, Lake Street 2, Metropolitan 9, Kenwood 1, Stock Yards 1, Evanston shuttle 1, South Side
+  3 and 2), none on the Inner course; the nearest two cars 3.1, 3.4 and 3.1 m in both; the longest stand on a switch
+  36 s, 0 s and 36 s in both (the 36 s is at s = 13,439, as before).
+- Tuesday from 10 p.m., the player's train northbound and then southbound through the Loop at 6 m/s: every Ravenswood
+  train past Washington Street on the Inner course (4 and 3 of them at the end; 2 more not yet come to the points);
+  none stood on a crossover (0.0 s); the nearest a car on another track came to the player's train 3.3 m (the tracks
+  are 3.9 m apart); none held over 100 s.
+- Sunday 4 June 1950 from noon, both ways: 4 on the Inner course, 3 not yet at the points; 0.0 s on a crossover; 3.4 m;
+  none held over 100 s; and 3,000 s from noon and from 6 p.m. the same.
+- A meeting at each crossover rendered from above every 5 s. Lake Street, the player northbound: the Ravenswood train
+  stands on the Inner track 12 m short of the points from the 545th second to the 578th while the player's train goes
+  by on the Outer, then crosses behind it (585th to 595th second). Washington Street, the player southbound on the
+  Outer: its train goes over the points from the 620th second to the 630th with a train on the Inner beside it; two
+  Ravenswood trains cross to the Inner after it (to the 690th second, and the 700th to the 715th), the second standing
+  short of the points until the first is clear.
+- The Evanston line: the same two crossovers in the same places (one list of side tracks); rendered from the same
+  cameras.
+- Regenerated: `src/gen/branches.cpp` (1,339 of 1,341 runs the same; the map's two scissors runs gone; three new runs
+  of 11 points; the Evanston line's section table longer by their points) and `src/gen/cta_paths.cpp` (as above).
+  `src/gen/junctions.cpp` and `src/gen/passing.cpp` unchanged; the route and the scene were not rebuilt, and nothing
+  here needs the scene built again. Both tools run again at the end give the files as committed, byte for byte.
+- The quick checks, once, on the code as it stands: 242,301 checks, 0 failed (the same count as the base). The drives
+  through the Loop (`segment 8 10` on both lines, `segment 0 12`) and the web build were NOT run: all testing was put
+  off to the publish. What they have to pass that is new: a switch on our own northbound track in Lake Street
+  (s = 10,195 to 10,232.7, trailing, from the left); an Inner Loop platform across the Inner track from the player's
+  southbound train at each of five stations; and CTA trains turned onto another course. The route's own track, its
+  length and every station's place are as they were.
+Not driven by hand.

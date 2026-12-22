@@ -149,7 +149,7 @@ Not reachable from this session: cs.trains.com (a forum post that a search resul
 
 1. **Headways** for every route and period except the August 1949 "every three minutes, 6:30 a.m. to 6:30 p.m." for North-South and Ravenswood. That figure comes from publicity leaflets ten months before June 1950. No 1949-51 rapid transit timetable is on irm-cta.org (its earliest are 1957).
 2. **Train lengths** for North-South, Evanston Express and Ravenswood in 1950. Only the berth-marker limits and "six cars on the Ravenswood from March 1951" were found.
-3. **What "late evenings" meant** for the Ravenswood Inner Loop routing (clock times), and whether Outer Loop platforms were shut then. The Tower 18 page says the purpose was to save Outer Loop agents. How North Shore passengers were handled at those hours: not found.
+3. **What "late evenings" meant** for the Ravenswood Inner Loop routing (clock times), and whether Outer Loop platforms were shut then. (Modelled from 9:15 p.m., ESTIMATED: see docs/DATA.md, "Tower 18's two crossovers".) The Tower 18 page says the purpose was to save Outer Loop agents. How North Shore passengers were handled at those hours: not found.
 4. **Track pair by service between Chicago Avenue and Armitage** in June 1950 (see the conflict in section b).
 5. **Tracks used by the North Shore between Wilson and Armitage, and by the Evanston Express south of Clark junction.** The North Shore is placed on tracks 1 and 4 at Wilson and on the express tracks (2 and 3) coming into Armitage, but where it crossed over is not stated. A North Shore platform on the west side at Belmont dates only from 1953.
 6. **Whether North Shore trains used the wired track 1 between Howard and Granville** rests on Wikipedia alone.
