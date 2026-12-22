@@ -18,6 +18,8 @@ long soft_draw_calls() { return calls; }
 long soft_triangles_sent() { return sent; }
 long soft_vertices_sent() { return vsent; }
 long soft_live_bytes() { return liveBytes; }
+static bool farClip;
+void soft_far_clip(bool on) { farClip = on; }
 
 int gfx_mesh_create(const GpuVertex* g, int nv, const u32* idx, int ni) {
     int id = -1;
@@ -162,6 +164,22 @@ void gfx_draw(int mesh, const float* xf, int first, int count, int flags) {
                 for (int j = 0; j < 8; j++) fc[j] = fa[j] + (fb[j] - fa[j]) * t;
                 out[n++] = c;
             }
+        }
+        if (farClip && n >= 3) {                              // (and, if asked, against the far plane, as the page's backend does)
+            const float farZ = env[14] / (env[10] + 1); SV fc[6]; int m2 = 0;
+            for (int a = 0; a < n; a++) {
+                const SV &A = out[a], &B = out[(a + 1) % n];
+                bool ia = A.z > -farZ, ib = B.z > -farZ;
+                if (ia) fc[m2++] = A;
+                if (ia != ib) {
+                    float t = (-farZ - A.z) / (B.z - A.z); SV c;
+                    const float* fa = &A.x; const float* fb = &B.x; float* fq = &c.x;
+                    for (int j = 0; j < 8; j++) fq[j] = fa[j] + (fb[j] - fa[j]) * t;
+                    fc[m2++] = c;
+                }
+            }
+            for (int k = 1; k + 1 < m2; k++) { SV q[3] = {fc[0], fc[k], fc[k + 1]}; raster(q, flags); }
+            continue;
         }
         if (n >= 3) raster(out, flags);
         if (n == 4) { SV q[3] = {out[0], out[2], out[3]}; raster(q, flags); }
