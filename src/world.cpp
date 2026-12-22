@@ -4108,10 +4108,14 @@ static void build_junctions_steel(MeshBuilder& mb, const World& w, int idx, V3 a
 // 18: the text, and photographs of about 1900, the 1930s, the early 1950s and 1964). ESTIMATED from those photographs:
 // its size (3.4 m by 4.6 m, 5.3 m to the eaves), the windows' number, the stair's side; ASSUMED: its colours (the green
 // and cream of a colour photograph of 1964) and the plank floor it stands on. Not lit at night.
-static void build_tower18(MeshBuilder& mb, int idx, V3 anchor) {
-    if ((int)TOWER18[5] != idx) return;
-    const V3 e = normalize(V3{TOWER18[3], 0, TOWER18[4]}), sth = {-e.z, 0, e.x}, up = {0, 1, 0};
-    const V3 o = V3{TOWER18[0], TOWER18[2] - RAIL_H - TIE_H, TOWER18[1]} - anchor;
+// Tower 8 (Wells and Van Buren Streets, taken down in 1955) is drawn as the same building: chicago-l.org describes it in
+// the same words (two storeys, belt courses, a hipped roof with a stove's chimney, a door at track level, an outside
+// stair to the upper floor); it stood south of the junction, carried out from the structure (tools/tower8.py). ASSUMED:
+// that it was of Tower 18's size and colours, and which wall its stair climbed.
+static void build_tower18(MeshBuilder& mb, int idx, V3 anchor, const float* TW = TOWER18) {
+    if ((int)TW[5] != idx) return;
+    const V3 e = normalize(V3{TW[3], 0, TW[4]}), sth = {-e.z, 0, e.x}, up = {0, 1, 0};
+    const V3 o = V3{TW[0], TW[2] - RAIL_H - TIE_H, TW[1]} - anchor;
     const Col wall = snowed(rgb(0.27, 0.36, 0.30), 0.1), trim = rgb(0.78, 0.74, 0.60), roof = snowed(rgb(0.17, 0.18, 0.19), 0.7), glass = rgb(0.10, 0.13, 0.15), plank = snowed(rgb(0.36, 0.30, 0.24), 0.4), doorc = rgb(0.18, 0.22, 0.19);
     auto at = [&](double a, double b, double y) { return o + e * a + sth * b + up * y; };
     auto box = [&](double a0, double a1, double b0, double b1, double y0, double y1, Col c) {
@@ -4164,7 +4168,7 @@ static void build_tower18(MeshBuilder& mb, int idx, V3 anchor) {
 }
 static void build_branches(MeshBuilder& mb, MeshBuilder& nb, MeshBuilder& fb, const World& w, int idx, V3 anchor) {
     build_junctions_steel(mb, w, idx, anchor);
-    build_tower18(mb, idx, anchor);
+    build_tower18(mb, idx, anchor); build_tower18(mb, idx, anchor, TOWER8);
     // Drawn as the route's own tracks are, by the same measures: the same ballast and its mottle,
     // ties at the same pitch, rails with a bright head; on the 'L' the same solid deck under each
     // track, the same brown girders beside it, a bent of the same members every 50 ft. A curve is
@@ -4426,10 +4430,10 @@ static void build_branches(MeshBuilder& mb, MeshBuilder& nb, MeshBuilder& fb, co
                 double x = sd * (1.435 / 2 + 0.035);
                 strip(x - 0.06, -RAIL_H, x - 0.035, 0, web, web); strip(x - 0.035, 0, x + 0.035, 0, head, head); strip(x + 0.035, 0, x + 0.06, -RAIL_H, web, web);
             }
-            // a third rail beside it (flags 524288 on its left, 1048576 on its right: the tracks of Tower 18, tools/tower18.py), of
+            // a third rail beside it (flags 2097152 on its left, 4194304 on its right: the tracks of Tower 18, tools/tower18.py), of
             // the route's own section, broken as the route's is where another track comes within 1.75 m of the rail itself
-            if (p.kind & (524288 | 1048576)) {
-                const double x3 = (p.kind & 524288) ? -1.02 : 1.02;
+            if (p.kind & (2097152 | 4194304)) {
+                const double x3 = (p.kind & 2097152) ? -1.02 : 1.02;
                 if (!track_within((Aw + Bw) * 0.5 + (ra + rb) * (0.5 * x3), 1.75, self, false, 0.5) && !track_within(Aw + ra * x3, 1.75, self, false, 0.5) && !track_within(Bw + rb * x3, 1.75, self, false, 0.5)) {
                     const Col rust = rgb(0.36, 0.25, 0.19), top3 = rgb(0.55, 0.55, 0.57);
                     strip(x3 - 0.045, 0.03, x3 - 0.045, 0.17, rust, rust); strip(x3 - 0.045, 0.17, x3 + 0.045, 0.17, top3, top3); strip(x3 + 0.045, 0.17, x3 + 0.045, 0.03, rust, rust);

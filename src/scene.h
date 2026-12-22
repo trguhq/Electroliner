@@ -79,7 +79,7 @@ struct JunctionFloor { float x0, z0, x1, z1, x2, z2, y; int kind, sec; };
 extern const JunctionBent JUNCTION_BENTS[]; extern const int NJUNCTION_BENTS;
 extern const JunctionFloor JUNCTION_FLOORS[]; extern const int NJUNCTION_FLOORS;
 extern const float JUNCTION_ZONES[][2]; extern const int NJUNCTION_ZONES;
-extern const float TOWER18[6];
+extern const float TOWER18[6]; extern const float TOWER8[6];
 // A cross-span wire of the North Shore's Harrison Street yard in Milwaukee (tools/harrison_yard.py, in src/gen/branches.cpp):
 // from (ax, az) to (bx, bz), the section that draws it, and ends: bit 0 end A is an eyebolt in a building's wall (else a
 // wooden pole), bit 1 the same for end B. Every track of the yard (flag 262144) that it crosses hangs its wire from it.
