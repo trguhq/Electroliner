@@ -12,7 +12,8 @@
 //    ESTIMATED: the width from the ladder (rungs a foot apart), the length from the 1969 view, 3.05 m to the upper floor,
 //    5.55 m to the eaves.
 //  - a hipped roof of standing-seam metal with a flatter skirt at its foot, deep eaves and a moulded gutter; an iron
-//    stovepipe by the south end of the ridge; a deep band between the storeys with a moulding below and a sill course above.
+//    stovepipe by the south end of the ridge, a small vent and a thin tall pipe toward the north end (1950, the early
+//    1950s); a deep band between the storeys with a moulding below and a sill course above.
 //  - on the south a wide window of two sashes with a pipe rail across it; on the west a window and a canted bay on
 //    brackets, its windows set high, under a striped canvas awning with a scalloped edge that runs from over the window
 //    to beyond the bay; a wide window on the north (ASSUMED: no view of that side before 1962, when it had one); on the
@@ -436,6 +437,9 @@ void roof(const T18& t) {
     tube(t, pa, pb, 0.19, 0.03, py + 1.12, py + 1.24, IRON, false, false); tube(t, pa, pb, 0.19, 0.19, py + 1.10, py + 1.12, IRON, false, false);
     const double va = XW + 1.05, vb = B0 - 1.85, vy = yu + (va - ba0) * pitch;
     tube(t, va, vb, 0.06, 0.06, vy - 0.05, vy + 0.38, IRON, false, false); tube(t, va, vb, 0.12, 0.02, vy + 0.38, vy + 0.46, IRON, false, false);
+    // a thin tall pipe on the east slope near the north end (16 August 1950)
+    const double ta = XE - 0.55, tb = ZN + 0.95, ty = yu + (ba1 - ta) * pitch;
+    bar(t, t.P(ta, tb, ty - 0.05), t.P(ta, tb, ty + 1.25), 0.03, IRON); tube(t, ta, tb, 0.07, 0.07, ty + 1.25, ty + 1.29, IRON, false, true);
 }
 
 // ---- the stair at the south-east corner ----
@@ -569,13 +573,13 @@ void room(const T18& t) {
     // the ceiling in squares, each corner in the lamps' light or not as it is near one of them: brightest over the two lamps,
     // dying away toward the corners
     const double in = WT + 0.02, l1a = XW + 1.48, l1b = ZN + 1.15, l2a = XW + 1.05, l2b = ZS - 1.20;
-    auto near = [&](double a, double b) { const double d1 = (a - l1a) * (a - l1a) + (b - l1b) * (b - l1b), d2 = (a - l2a) * (a - l2a) + (b - l2b) * (b - l2b); return m_min(d1, d2) < 1.55 * 1.55; };
+    auto near = [&](double a, double b) { const double d1 = (a - l1a) * (a - l1a) + (b - l1b) * (b - l1b), d2 = (a - l2a) * (a - l2a) + (b - l2b) * (b - l2b); return m_min(d1, d2) < 1.45 * 1.45; };
     auto cell = [&](const double (*q)[2]) {
         u32 v[4];
         for (int k = 0; k < 4; k++) { const bool on = near(q[k][0], q[k][1]); Col c = INCEIL; if (on) c.a = LIT; v[k] = t.m->vert(t.P(q[k][0], q[k][1], YC), UP * (on ? -2.0 : -1.0), c); }
         t.m->tri(v[0], v[1], v[2]); t.m->tri(v[0], v[2], v[3]);
     };
-    { const int na = 5, nb = 9;
+    { const int na = 8, nb = 15;
       for (int j = 0; j < nb; j++) for (int i = 0; i < na; i++) {
           const double a0 = XW + (XE - XW) * i / na, a1 = XW + (XE - XW) * (i + 1) / na, b0 = ZN + (ZS - ZN) * j / nb, b1 = ZN + (ZS - ZN) * (j + 1) / nb;
           const double q[4][2] = {{a0, b0}, {a1, b0}, {a1, b1}, {a0, b1}}; cell(q);

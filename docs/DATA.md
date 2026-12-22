@@ -6214,7 +6214,8 @@ The owner: "give the new tower 18 clear glass and lighted interior as appropriat
     to the eaves); 3.05 m to the upper floor; a band 0.78 m deep between the storeys, a moulding at its foot and the
     sill course at its top; 5.55 m to the eaves; the eaves 0.65 m out all round with a moulded gutter; above it a
     skirt 0.47 m wide of flatter pitch, a step, and the upper roof to a ridge 1.3 m above the eaves; standing-seam
-    metal; an iron stovepipe with a cap by the south end of the ridge and a small vent near the north end.
+    metal; an iron stovepipe with a cap by the south end of the ridge, a small vent and (in the 1950 view) a thin
+    tall pipe toward the north end.
   - South side (1953): one wide window of two sashes, each of two lights, with a pipe rail across it on two braced
     brackets; below, the two windows of the 1930s boarded over with horizontal boards in a frame (buff in the colour
     slide); a notice; a round gong on the band; a low lean-to shed and two ash cans at its foot; a gooseneck lamp
@@ -6266,7 +6267,7 @@ The owner: "give the new tower 18 clear glass and lighted interior as appropriat
     colours are dark.
   - The two lamps outside light what stands near them and a pool on the planking, the shed's lid and the stair's
     landing under them, vertex by vertex, so that a face only partly within reach fades across. Nothing is floodlit.
-  - Near and far: the whole tower (3,673 triangles, and 26 of glass) is in the section's near mesh, drawn while the
+  - Near and far: the whole tower (3,855 triangles, and 26 of glass) is in the section's near mesh, drawn while the
     section is within 1,665 m of the eye; beyond that a plain form of 66 triangles (the masses, the roof, the upper
     windows as panes that light at dusk). The stand-in was about 110 triangles.
   - `src/world.cpp` only calls it (`tower18_build`, in place of the stand-in, which is taken out).
