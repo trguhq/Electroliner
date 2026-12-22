@@ -153,6 +153,8 @@ int main(int argc, char** argv) {
         {"i4_lounge_bar", CAM_LOUNGE, 0, 0, 10}, {"i5_lounge_booths", CAM_LOUNGE, 2.7, -0.15, 10}, {"i6_cab", CAM_CAB, 0, 0, 10}, {"i7_cab_gauges", CAM_CAB, 0.45, 0.45, 10},
         {"i8_cab_seat", CAM_CAB, 2.6, -0.5, 10}, {"i9_coach_night", CAM_COACH, 0, 0, 22},
         {"i10_cab_right", CAM_CAB, 1.25, -0.05, 10}, {"i11_cab_left", CAM_CAB, -1.25, -0.05, 10}, {"i12_cab_back_left", CAM_CAB, -2.3, -0.05, 10},
+        {"i13_cab_up_at_gauges", CAM_CAB, -0.227, 0.785, 10}, {"i14_cab_controls", CAM_CAB, -0.14, -0.82, 10}, {"i15_cab_partition", CAM_CAB, -1.745, 0, 10},
+        {"i16_cab_night", CAM_CAB, 0, 0, 22}, {"i17_cab_up_at_gauges_night", CAM_CAB, -0.227, 0.785, 22},
     };
     s.camMoon = false; s.camCustom = false;
     for (const In& k : ins) { if (skip(k.name)) continue;

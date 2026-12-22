@@ -770,7 +770,8 @@ static void cab_rbox(MeshBuilder& mb, const CabFrame& F, double x0, double x1, d
 static void cab_shade(MeshBuilder& mb, const CabFrame& F, double x0, double x1, double y0, double y1, double spread, double strength) {
     const double xs[4] = {x0 - spread, x0 + spread * 0.3, x1 - spread * 0.3, x1 + spread}, ys[4] = {y0 - spread, y0 + spread * 0.3, y1 - spread * 0.3, y1 + spread};
     u32 v0 = (u32)mb.v.n;
-    for (int j = 0; j < 4; j++) for (int i = 0; i < 4; i++) mb.vert(F.at(xs[i], ys[j], 0.0012), F.n, rgb(0.02, 0.02, 0.02, (i == 0 || i == 3 || j == 0 || j == 3) ? 0 : strength));
+    const double k = strength < 0 ? 0.55 : 0.02;                                    // (a negative strength: a pale patch, wear)
+    for (int j = 0; j < 4; j++) for (int i = 0; i < 4; i++) mb.vert(F.at(xs[i], ys[j], 0.0012), F.n, rgb(k, k, k * 0.95, (i == 0 || i == 3 || j == 0 || j == 3) ? 0 : m_abs(strength)));
     for (int j = 0; j < 3; j++) for (int i = 0; i < 3; i++) { u32 a = v0 + (u32)(j * 4 + i); mb.tri(a, a + 1, a + 5, true); mb.tri(a, a + 5, a + 4, true); }
 }
 // A flat plate with round holes in it (an instrument board): the outline is cut in four by the lines x = xd and y = yd, one
@@ -1307,7 +1308,7 @@ static Mesh build_cab(Mesh* dials) {
     }
     // The notice in its red frame, beside the board (802's has it).
     {
-        const CabFrame N = {A(0.388, 2.690, 0), ar, au, an};
+        const CabFrame N = {A(0.366, 2.690, 0), ar, au, an};
         cab_shade(mb, N, 0, 0.150, 0, 0.158, 0.03, 0.22);
         cab_rbox(mb, N, 0, 0.150, 0, 0.158, 0, 0.011, 0.004, 0.002, rgb(0.60, 0.11, 0.09), 0.8, 0.6);
         cab_rbox(mb, N, 0.020, 0.130, 0.020, 0.138, 0.011, 0.0118, 0.002, 0.0003, rgb(0.80, 0.70, 0.50), 0.9, 0.9);
@@ -1316,10 +1317,10 @@ static Mesh build_cab(Mesh* dials) {
     }
     // ---- beside it, and standing out over the corner panel: the black board of fuses and switches (as 801 has it, its covers
     // on). It faces as the gauge board's wall does, as the photographs show the two side by side; where the corner panel's wall
-    // turns in behind it, it stands that much clear (in the cars the two walls are nearer one plane than the model's nose has them).
+    // turns in behind it, it stands that much clear (13 cm) (in the cars the two walls are nearer one plane than the model's nose has them).
     {
-        const CabFrame S = {A(0.515, 2.615, 0.130), ar, au, an};
-        cab_shade(mb, CabFrame{A(0.515, 2.615), ar, au, an}, 0, 0.21, -0.02, 0.66, 0.09, 0.34);
+        const CabFrame S = {A(0.522, 2.615, 0.135), ar, au, an};
+        cab_shade(mb, CabFrame{A(0.522, 2.615), ar, au, an}, 0, 0.20, -0.02, 0.66, 0.09, 0.34);
         const Col bk = rgb(0.055, 0.055, 0.06), gold = rgb(0.74, 0.62, 0.34), porcelain = rgb(0.86, 0.84, 0.76), bronze = rgb(0.42, 0.34, 0.24);
         cab_rbox(mb, S, 0, 0.347, 0, 0.640, -0.004, 0.020, 0.004, 0.002, bk, 0.8, 0.45, &R.wr[0], &R.wt[0]);
         cab_rbox(mb, S, 0.002, 0.345, 0.002, 0.262, 0.020, 0.026, 0.004, 0.0015, rgb(0.045, 0.045, 0.055), 0.9, 0.8);
@@ -1356,7 +1357,7 @@ static Mesh build_cab(Mesh* dials) {
     {
         V3 pn = normalize(V3{an.x + cn.x, 0, an.z + cn.z}), prr = cross(up, pn);
         for (int k = 0; k < 2; k++) {
-            const double y = k ? 2.425 : 2.635; const CabFrame Bx = {R.C(1, y) + pn * 0.012, prr, up, pn};
+            const double y = k ? 2.410 : 2.608; const CabFrame Bx = {R.C(1, y) + pn * 0.012, prr, up, pn};
             cab_rbox(mb, Bx, -0.060, 0.060, -0.060, 0.060, -0.02, 0.052, 0.012, 0.004, creamHi, 0.82, 0.55);
             cab_rbox(mb, Bx, -0.046, 0.046, -0.046, 0.046, 0.052, 0.056, 0.008, 0.002, cream, 0.85, 0.8);
             cab_text(mb, Bx.at(k ? 0 : -0.008, 0.017, 0.0566), Bx.r, Bx.u, k ? "MARKERS" : "FAN", k ? 0.0105 : 0.015, k ? 0.0015 : 0.0021, ink);
@@ -1395,8 +1396,21 @@ static Mesh build_cab(Mesh* dials) {
         mb.quad(B(0.635, 1.74, 0.004), B(0.665, 1.74, 0.004), B(0.665, 1.985, 0.004), B(0.635, 1.985, 0.004), rgb(0.33, 0.22, 0.13)); cab_rbox(mb, FB.moved(0.65, 1.735 - CAB_FLOOR), -0.02, 0.02, -0.012, 0.012, 0.004, 0.012, 0.003, 0.001, rgb(0.33, 0.22, 0.13));     // the strap it is lifted by
         cab_rbox(mb, FB.moved(t1 - 0.075, 1.90 - CAB_FLOOR), -0.016, 0.016, -0.045, 0.045, 0, 0.007, 0.004, 0.002, alu); cab_cyl(mb, B(t1 - 0.075, 1.90, 0.007), B(t1 - 0.075, 1.90, 0.040), 0.007, 0.007, alu, 8); cab_cyl(mb, B(t1 - 0.075, 1.90, 0.036), B(t1 - 0.15, 1.895, 0.036), 0.0065, 0.0055, alu, 8);     // the latch
     }
-    // ---- panels' joints elsewhere: the ceiling's hatch, the partitions ----
+    // ---- panels' joints elsewhere: screws round the windscreen's openings, the ceiling's hatch, the partitions, the worn floor ----
     {
+        for (int w = 0; w < 2; w++) {
+            const CabWall& wl = w ? R.wr[0] : R.wc; const V3* g = w ? R.pr[0].g : R.pc.g; V3 al = normalize(g[1] - g[0]), in[4];
+            const CabCol c0 = cab_col(cab_onto(wl, g[0] + al * 0.04), cab_onto(wl, g[3] + al * 0.04)), c1 = cab_col(cab_onto(wl, g[1] - al * 0.04), cab_onto(wl, g[2] - al * 0.04));
+            in[0] = cab_at(c0, CAB_YS[CAB_ROW_W0]); in[1] = cab_at(c1, CAB_YS[CAB_ROW_W0]); in[2] = cab_at(c1, CAB_YS[CAB_ROW_W1]); in[3] = cab_at(c0, CAB_YS[CAB_ROW_W1]);
+            const V3 ctr = (in[0] + in[1] + in[2] + in[3]) * 0.25;
+            for (int e = 0; e < 4; e++) {
+                V3 a = in[e], b = in[(e + 1) % 4], d = normalize(b - a), o = normalize(cross(wl.n, d)); if (dot(o, ctr - a) > 0) o = o * -1.0;
+                if (e == 2 && w == 1) continue;                                      // (the conduit runs along over the motorman's pane)
+                const int n = e & 1 ? 3 : 5; screws(a + d * 0.05 + o * 0.022 + wl.n * 0.0005, b - d * 0.05 + o * 0.022 + wl.n * 0.0005, n, wl.n, scale(cream, 0.88));
+            }
+        }
+        seam(C(0.02, 1.62, 0), C(0.70, 1.62, 0), cn); seam(A(0.02, 1.62, 0), A(0.70, 1.62, 0), an);
+        cab_shade(mb, CabFrame{E(0.72, CAB_FLOOR, 1.30), V3{1, 0, 0}, V3{0, 0, -1}, up}, -0.16, 0.16, -0.18, 0.14, 0.10, -0.10);          // the floor worn pale before the seat
         const V3 dn = {0, -1, 0}; const double q[4][2] = {{0.42, 1.10}, {1.02, 1.10}, {1.02, 1.72}, {0.42, 1.72}};
         for (int k = 0; k < 4; k++) seam(E(q[k][0], CAB_CEIL, q[k][1]), E(q[(k + 1) % 4][0], CAB_CEIL, q[(k + 1) % 4][1]), dn, 0.005);
         for (int k = 0; k < 4; k++) cab_screw(mb, E(q[k][0] + (k == 0 || k == 3 ? 0.03 : -0.03), CAB_CEIL - 0.0005, q[k][1] + (k < 2 ? 0.03 : -0.03)), V3{1, 0, 0}, V3{0, 0, -1}, 0.005, scale(cream, 0.66), 0.5 * k);
@@ -1424,23 +1438,23 @@ static Mesh build_cab(Mesh* dials) {
     }
     {   // The controller: Westinghouse's cabinet, tall, of rounded section, with a cast cap that overhangs it; the maker's plate on the
         // side toward the seat; on the cap the handle, a cast arm on its boss reaching back to a black knob, and the reverser's key
-        // socket. ESTIMATED from the photographs: 0.28 m wide, 0.32 m deep, the cap 0.64 m above the floor.
+        // socket. ESTIMATED from the photographs: 0.28 m wide, 0.32 m deep, the cap 0.70 m above the floor, a little under the sill.
         const CabFrame Cf = {AF(0.215, 0.40), ar, ah, up};       // seen from above: right along the wall, "up" out from it, out = upward
-        const double top = 0.640; double pt[24][2]; int n = cab_rrect(pt, -0.140, -0.158, 0.140, 0.158, 0.060, 4);
+        const double top = 0.700; double pt[24][2]; int n = cab_rrect(pt, -0.140, -0.158, 0.140, 0.158, 0.060, 4);
         cab_slab(mb, Cf, pt, n, 0, top - 0.055, 0, cream, cream, cream, scale(cream, 0.62), false);
         n = cab_rrect(pt, -0.153, -0.171, 0.153, 0.171, 0.068, 4);
         cab_slab(mb, Cf, pt, n, top - 0.058, top, 0.018, creamHi, creamHi, scale(cream, 0.9), scale(cream, 0.66));
         const CabFrame Sd = {Cf.at(0, 0.158, 0), ar * -1.0, up, ah};                                                             // its side toward the seat
-        cab_rbox(mb, Sd, -0.055, 0.055, 0.385, 0.435, 0, 0.0015, 0.003, 0.0005, alu, 0.8, 0.7); cab_text(mb, Sd.at(0, 0.592, 0.0138), Sd.r, Sd.u, "WESTINGHOUSE", 0.015, 0.0019, scale(cream, 0.70));
-        for (int k = 0; k < 4; k++) cab_screw(mb, Sd.at(k & 1 ? 0.085 : -0.085, k & 2 ? 0.50 : 0.10, 0.0005), Sd.r, Sd.u, 0.005, scale(cream, 0.9), 0.6 * k);
+        cab_rbox(mb, Sd, -0.055, 0.055, top - 0.255, top - 0.205, 0, 0.0015, 0.003, 0.0005, alu, 0.8, 0.7); cab_text(mb, Sd.at(0, top - 0.048, 0.0138), Sd.r, Sd.u, "WESTINGHOUSE", 0.015, 0.0019, scale(cream, 0.70));
+        for (int k = 0; k < 4; k++) cab_screw(mb, Sd.at(k & 1 ? 0.085 : -0.085, k & 2 ? top - 0.14 : 0.10, 0.0005), Sd.r, Sd.u, 0.005, scale(cream, 0.9), 0.6 * k);
         const CabFrame Tp = Cf.moved(0, 0, top);
-        { const double pr[][2] = {{0.052, 0}, {0.050, 0.012}, {0.036, 0.022}, {0.030, 0.050}, {0, 0.052}}; const Col cs[] = {scale(creamHi, 0.8), creamHi, scale(creamHi, 0.9), creamHi, creamHi}; cab_lathe(mb, Tp.at(0.035, -0.02), Tp.r, Tp.u, Tp.n, pr, cs, 5, 16); }      // the handle's boss
+        { const double pr[][2] = {{0.052, 0}, {0.050, 0.012}, {0.036, 0.022}, {0.030, 0.050}, {0, 0.052}}; const Col cs[] = {scale(creamHi, 0.8), creamHi, scale(creamHi, 0.9), creamHi, creamHi}; cab_lathe(mb, Tp.at(0.020, 0.030), Tp.r, Tp.u, Tp.n, pr, cs, 5, 16); }      // the handle's boss
         cab_shade(mb, CabFrame{Cf.o, ar, ah, up}, -0.14, 0.14, -0.16, 0.16, 0.09, 0.40);
-        { V3 a = Tp.at(0.035, -0.02, 0.036), b = Tp.at(0.165, 0.125, 0.082); cab_cyl(mb, a, b, 0.030, 0.017, creamHi, 10);
+        { V3 a = Tp.at(0.020, 0.030, 0.036), b = Tp.at(0.150, -0.115, 0.085); cab_cyl(mb, a, b, 0.030, 0.017, creamHi, 10);      // (at off the arm reaches forward and to the right, as 802's stands)
           cab_cyl(mb, b - up * 0.012, b + up * 0.045, 0.009, 0.008, dark, 8, false);
           const double pr[][2] = {{0.008, 0.040}, {0.019, 0.048}, {0.026, 0.062}, {0.024, 0.078}, {0.012, 0.090}, {0, 0.092}}; const Col cs[] = {black, rgb(0.08, 0.08, 0.09), rgb(0.13, 0.13, 0.14), rgb(0.10, 0.10, 0.11), rgb(0.07, 0.07, 0.08), black}; cab_lathe(mb, b, Tp.r, Tp.u, up, pr, cs, 6, 14); }      // the arm, and the knob for the hand
         { const double pr[][2] = {{0.024, 0}, {0.024, 0.014}, {0.019, 0.020}, {0.019, 0.034}, {0.012, 0.038}, {0, 0.038}}; const Col cs[] = {scale(cream, 0.8), cream, rgb(0.20, 0.19, 0.20), rgb(0.26, 0.25, 0.26), rgb(0.14, 0.14, 0.15), rgb(0.10, 0.10, 0.10)}; cab_lathe(mb, Tp.at(-0.075, 0.040), Tp.r, Tp.u, Tp.n, pr, cs, 6, 14); }      // the reverser's key socket
-        for (int k = 0; k < 5; k++) cab_disc(mb, Tp.at(0.062 + 0.012 * (k % 3), -0.085 - 0.012 * (k / 3), 0.0006), Tp.r, Tp.u, 0.003, scale(cream, 0.7), 6);       // the notches' marks cast in the cap
+        for (int k = 0; k < 5; k++) cab_disc(mb, Tp.at(0.085 + 0.012 * (k % 3), 0.075 + 0.012 * (k / 3), 0.0006), Tp.r, Tp.u, 0.003, scale(cream, 0.7), 6);       // the notches' marks cast in the cap
     }
     {   // The brake valve: black enamel, on the cream pipe bracket; a ribbed body with its bolted top, a cap to the left, the side
         // portion with two caps to the right, and on top the socket for the handle, with flats and a slot (the handle is the

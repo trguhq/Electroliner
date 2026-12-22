@@ -5755,7 +5755,7 @@ gauges and the fuse boxes; one of the left side with the fan; one of the gauges 
   from the bezel); the black board 0.347 by 0.64 m, the switch covers 0.109 m across (they are 600 V switches), the
   telephone's box 0.234 by 0.19 m, the notice 0.15 m square, the boxes on the post 0.12 m square, the corner panel 0.33 m
   wide with lettering in proportion (802, A1-CAR, No 2-END, OPEN TRIP COCK SLOWLY, DO NOT SPIT IN CAB), the controller
-  0.28 by 0.32 m and 0.64 m high, the brake valve's handle socket 0.9 m above the floor.
+  0.28 by 0.32 m and 0.70 m high, the brake valve's handle socket 0.9 m above the floor.
 - **The dials**, measured on the photographs by the angles of their marks about each pivot, and drawn and driven from one
   table (`gauge_angle`), so the hands read true against the figures:
   - Ammeter (Westinghouse): 0 to 800 A over 100 degrees about a pivot low on the dial, a banded scale, large figures at
