@@ -1549,7 +1549,7 @@
   "address": "Washington Ave (WI 20) at West Blvd, Racine WI",
   "lat": 42.7193498,
   "lon": -87.8165958,
-  "coord_basis": "estimate from the route research (building on the 1958 USGS map west of the track, north of Washington Avenue): probable, not certain",
+  "coord_basis": "the building on the 1958 USGS map west of the track, north of Washington Avenue; the railway's and Tom Gildersleeve's photographs (1923, 1961) agree: the depot west of the tracks some 45 m and more north of the street, with a car park between. Good to 15 m along the line.",
   "year": null,
   "demolished": 1965,
   "height_m": 5,
@@ -1558,18 +1558,19 @@
   "plan": {
    "ew_m": 12,
    "ns_m": 30,
-   "shape": "single-storey station parallel to the track, waiting shelter opposite",
-   "note": "Position probable only; building date, style, size and the demolition year were NOT FOUND - all dimensions ESTIMATED. A crossing-gate tower and a Merchandise Despatch building stood at Washington Avenue (company photos cited in the route research)."
+   "shape": "single-storey station parallel to the track on the west side; across the tracks an open shelter along the northbound platform and, behind its north end, the glazed shelter of 1923 facing West Boulevard",
+   "note": "Building date, size and the demolition year were NOT FOUND - all dimensions ESTIMATED. The Merchandise Despatch track lay west of the line south of Washington Avenue (CERA Bulletin 107's map: 'Racine M. D. Track', installed about 1919); a low dark frame building stands at the south-west corner of the crossing in a slide of 16 December 1961 and may be its station (not established, not drawn)."
   },
-  "description": "West of the track by West Boulevard and Washington Avenue: a frame building with horizontal siding under a hipped roof, a deep canopy on square timber posts along the track with lamps under it and a black RACINE board hung from it (photographs of 1956 and 1963), a brick-paved platform; beside it the flat-roofed glazed waiting shelter of 1923, its walls of many small panes between two square pillars, glazed double doors with side lights facing the track (the line's photographs of 28 May 1923 and of the winter after). Not the 1922 brick depot of Kenosha's kind, as the model had it before. ASSUMED: the sizes, the colours, which end the shelter stood at, the rooms.",
+  "description": "West of the tracks, north of Washington Avenue, along West Boulevard (which runs 20 m east of the northbound track): a frame building with horizontal siding under a hipped roof of brown shingles, a deep canopy on square timber posts along the track with lamps under it and a black RACINE board with gold letters hung from it. Across the tracks, on the northbound platform: an open shelter under a hipped roof on posts, with benches and the same RACINE board at its end, and behind its north end, between the platform and West Boulevard, the flat-roofed glazed waiting shelter of 1923 ('New Shelter Station'), its walls of many small panes, its roof carried forward as a porch on two square pillars over glazed double doors with side lights that face the street. Sources: the railway's photographs of 28 May 1923 (looking north along West Boulevard's walk) and of a winter after (looking west across the street); Tom Gildersleeve's colour slides of 16 December 1961 (The Trolley Dodger), looking north from Washington Avenue and south along the platforms, which show the depot on the west with the car park of a supermarket south of it, the shelters on the east, and the paint: blue-green siding, fascias and posts. Until this was read from them the glazed shelter was drawn on the depot's own side, south of it, its doors to the track, and the northbound platform was bare. Not the 1922 brick depot of Kenosha's kind, as the model had it at first. ASSUMED: every size; that the paint of 1961 was that of 1950; the rooms.",
   "side_of_track": "west",
   "distance_m": 20,
-  "confidence": 2,
+  "confidence": 3,
   "sources": [
    "https://prd-tnm.s3.amazonaws.com/StagedProducts/Maps/HistoricalTopo/GeoTIFF/WI/WI_Racine%20South_800563_1958_24000_geo.tif",
    "http://irm-cta.org/Pictures/NSL/SkokieValley/Part3a/3-41_31_NewShelterRacine_052823.jpg",
    "http://irm-cta.org/Pictures/NSL/MiscPhotos/1-35/34-Bridges/F34-2_120_RacineStation.jpg",
-   "https://www.ryderacine.com/chicago-north-shore-and-milwaukee-interurban-the-north-shore-line/"
+   "https://www.ryderacine.com/chicago-north-shore-and-milwaukee-interurban-the-north-shore-line/",
+   "https://thetrolleydodger.com/tag/racine/"
   ],
   "tiers": [
    {
@@ -1582,14 +1583,14 @@
   ],
   "colours": {
    "walls": [
-    0.7,
-    0.64,
-    0.5
+    0.42,
+    0.54,
+    0.52
    ],
    "roof": [
-    0.3,
-    0.22,
-    0.17
+    0.5,
+    0.38,
+    0.36
    ]
   },
   "lit_at_night": "Waiting-room windows and a veranda lamp, ASSUMED.",

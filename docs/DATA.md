@@ -6292,3 +6292,47 @@ a cutting and across a bridge.
   walls, steps and paths, the houses' foundations), `tools/shot.cpp` (the audit). No generated data changed. The quick
   tests passed once with this in (242,301 checks, none failed); the drives past the stations were not run (all testing
   now waits for publishing).
+
+## Racine: the depot on the west side, the shelters across the tracks (not yet published)
+
+The open note was "Racine station on the west side". What stood where was read from four photographs, not from a map
+(the Sanborn map of 1933 stops short of West Racine):
+
+- *The railway's own two* (the Illinois Railway Museum's Strahorn Library): "C.N.S.&M.R.R. New Shelter Station, Racine,
+  Wis., No 31, May 28, 1923", taken on West Boulevard's west walk looking north, and "Racine Station No 120", a winter
+  after, looking west across West Boulevard. West Boulevard runs 20 m east of the northbound track (today's map), so
+  both show the EAST side of the line: a long open shelter under a hipped roof on posts, with benches, along the
+  northbound platform, and at its north end, between the platform and the street, the glazed shelter with its flat roof
+  on two square pillars, whose porch and glazed double doors face the street.
+- *Tom Gildersleeve's colour slides of 16 December 1961* (The Trolley Dodger, tag "Racine"): a southbound Electroliner
+  seen from the Washington Avenue crossing looking north, with the open shelter and its RACINE board (gold on black)
+  and the flat roof behind it on the right, and on the left, beyond a supermarket's car park, a frame building with
+  blue-green siding, six-pane windows, a brown shingle hip roof and a brick chimney; and a northbound Electroliner seen
+  from beside that building looking south, its canopy on posts along the southbound platform on the right, the open
+  shelter and the small panes of the glazed one on the left, Washington Avenue's flashers beyond. A third slide,
+  looking north from the north end of the platforms, has a car park on the west and open ground on the east.
+
+So: the depot stood WEST of the tracks, 45 m and more north of Washington Avenue (the model had it there, from the 1958
+USGS sheet: kept, good to about 15 m along the line); the open shelter and the glazed shelter of 1923 stood EAST of them,
+on the northbound platform by West Boulevard. The model had the glazed shelter on the depot's own side, south of it, with
+its doors to the track, and nothing on the northbound platform.
+
+- Changed (`src/depot.cpp`, the Racine station's particulars and `station_model`; `data/prominent_wis.json`, its record;
+  `src/gen/skyline.cpp` by `tools/build_skyline.py`: the record's two colours, nothing else): an open shelter 23 m long
+  under a hipped roof on the northbound platform, opposite the depot's south half, the RACINE board under its eave and
+  across its south end; the glazed shelter behind its north end, 6.4 by 4.3 m with a porch 2.3 m deep on two pillars
+  towards West Boulevard, doors to the street; lamps hang under the open shelter (`src/sim.cpp` already hung them
+  under a far shelter). The depot, its canopy, the fascias and the posts are the blue-green of the slides, the roof
+  brown, the boards' letters gold.
+- ASSUMED: that the paint of 1961 was the paint of 1950 (no colour view of 1950 was found; the cream and dark green
+  drawn before rested on nothing); every size (the open shelter's length from the five bays the 1923 view shows and the
+  slides' perspective); how far north of the street each stands.
+- The freight side: CERA Bulletin 107's map has a "Racine M. D. Track" (Merchandise Despatch; installed about 1919) WEST
+  of the line south of Washington Avenue and a passing track EAST of it just south of the station (another piece of
+  work is drawing the line's side tracks from those maps). A slide of the same day in 1961, looking south across
+  Washington Avenue, shows a low dark frame building with a hipped roof and a band of windows at the south-west corner
+  of the crossing: it may be the Merchandise Despatch station, which is not established, and it is not drawn. No
+  crossing-gate tower shows in 1961 (flashers); whether one stood in 1950 was not found.
+- The platforms run 103 m north from 14 m beyond the crossing on both sides, as before; a train's stopping place is
+  unchanged. The photographs show the southbound platform at rail level and wide, paved, with the car park against it,
+  and the northbound one a step up with a concrete edge: both are drawn a step up.

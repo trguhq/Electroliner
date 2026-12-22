@@ -330,8 +330,14 @@ void depot_rooms(MeshBuilder& in, double uR, double uF, double hw, double BASE, 
 const StationSpec SPECS[5] = {
     {},
     // 1 Racine: a frame building with horizontal siding, a deep canopy on square timber posts along the track, the RACINE
-    // board hung from it; south of it the glazed waiting shelter of 1923 with its flat roof on two square pillars
-    {16, 7, 3.4, 0.33, 0.9, false, {178, 163, 128, 255}, {44, 61, 48, 255}, {77, 56, 43, 255}, {46, 58, 48, 255}, -24, 9, 3.4, 3.45, false, 0, 0, 0, 0, 0, 0, 0, -31.5, -25},
+    // board hung from it. (not yet published) Across the tracks, on the northbound platform, an open shelter under a hipped
+    // roof with the RACINE board at its end, and behind its north end the glazed waiting shelter of 1923, its flat roof on
+    // two square pillars towards West Boulevard: the glazed shelter had been drawn on the building's own side, south of it,
+    // and the northbound platform bare. From the railway's photographs of 28 May 1923 ("New Shelter Station, Racine") and of
+    // a winter after, and Tom Gildersleeve's colour slides of 16 December 1961 (The Trolley Dodger), which also give the
+    // paint: blue-green siding, fascias and posts, a brown shingle roof, gold letters on a black board. ASSUMED: that it was
+    // painted so in 1950; every size.
+    {16, 7, 3.4, 0.33, 0.9, false, {107, 138, 133, 255}, {84, 125, 128, 255}, {128, 97, 92, 255}, {69, 97, 97, 255}, -24, 9, 3.4, 3.45, false, 0, 0, 0, 0, -25, -2, 4.2, -3.2, 3.2},
     // 2 Zion: red brick, a tower with a steep pyramidal roof of red tile at the north end, the roof and a long canopy
     // on posts with curved brackets in the same tile, running on beyond the building as an open shed; on the far
     // platform a long open shelter
@@ -495,8 +501,9 @@ void station_model(MeshBuilder& mb, const SkyTier& t, const SkyDepot& d, V3 c, b
         box(mb, cA + 0.2, cB - 0.2, v1 - 0.58, v1 - 0.32, yH - 0.45, yH - 0.2, pcol, pcol);     // the beam on the posts
         if (d.board && *d.board) {
             const double bw = 0.6 + 0.36 * 1.0 * 0.6 * 6;
-            board(mb, -L * 0.25, v1 - 0.2, yH - 0.5, d.board, d.style == 2 ? rgb(0.93, 0.92, 0.88) : rgb(0.10, 0.11, 0.10), d.style == 2 ? rgb(0.10, 0.10, 0.10) : rgb(0.93, 0.92, 0.86), m_max(bw, 0.36 * 0.75 * 5.5 * 0.8 + 0.8));
-            board(mb, L * 0.25, v1 - 0.2, yH - 0.5, d.board, d.style == 2 ? rgb(0.93, 0.92, 0.88) : rgb(0.10, 0.11, 0.10), d.style == 2 ? rgb(0.10, 0.10, 0.10) : rgb(0.93, 0.92, 0.86), m_max(bw, 0.36 * 0.75 * 5.5 * 0.8 + 0.8));
+            const Col lc = d.style == 2 ? rgb(0.10, 0.10, 0.10) : d.style == 1 ? rgb(0.86, 0.69, 0.27) : rgb(0.93, 0.92, 0.86);      // (Racine's letters gold, as the slides of 1961 show them)
+            board(mb, -L * 0.25, v1 - 0.2, yH - 0.5, d.board, d.style == 2 ? rgb(0.93, 0.92, 0.88) : rgb(0.10, 0.11, 0.10), lc, m_max(bw, 0.36 * 0.75 * 5.5 * 0.8 + 0.8));
+            board(mb, L * 0.25, v1 - 0.2, yH - 0.5, d.board, d.style == 2 ? rgb(0.93, 0.92, 0.88) : rgb(0.10, 0.11, 0.10), lc, m_max(bw, 0.36 * 0.75 * 5.5 * 0.8 + 0.8));
         }
     }
     // Zion's tower: square, of the building's brick, through the roof at the front corner on the track side; two round-
@@ -529,31 +536,43 @@ void station_model(MeshBuilder& mb, const SkyTier& t, const SkyDepot& d, V3 c, b
     // the open shelter on the far platform (from this building's side, across both tracks)
     if (S.sB > S.sA) {
         const double sv0 = hw + 11.36, sv1 = sv0 + S.sD;            // (the far platform's track edge: 5.3 + 1.9 + 3.96 m from this wall)
-        hip(mb, S.sA, S.sB, sv0, sv1, S.cH, 0.36, roof, trim, close, 0, 0, 0, 0, 0);
+        hip(mb, S.sA, S.sB, sv0, sv1, S.cH, 0.36, d.style == 1 ? rgb(0.24, 0.22, 0.23) : roof, trim, close, 0, 0, 0, 0, 0);      // (Racine's: a dark roof, the slides of 1961)
         const int np = m_max(2, (int)((S.sB - S.sA) / 4.2 + 0.5));
         for (int k = 0; k <= np; k++) {
             double u = S.sA + 0.4 + (S.sB - S.sA - 0.8) * k / np;
             post(mb, u, sv0 + 0.4, fy, S.cH - 0.2, pcol, S.brackets); post(mb, u, sv1 - 0.4, fy, S.cH - 0.2, pcol, S.brackets);
         }
         if (close) bench(mb, S.sA + 2.0, S.sB - 2.0, sv1 - 0.45, -1, 0.24);
+        if (d.style == 1 && d.board && *d.board) {
+            // Racine's name on it: a board under its eave facing the track, and one across its south end, facing the street
+            // (the slide of 1961 looking north from Washington Avenue): gold letters on black
+            const Col bc = rgb(0.10, 0.11, 0.10), lc = rgb(0.86, 0.69, 0.27); const double bw = 0.36 * 0.75 * 5.5 * 0.8 + 0.8, y = S.cH - 0.5, vm = (sv0 + sv1) / 2, ue = S.sA + 0.12;
+            board(mb, (S.sA + S.sB) / 2, sv0 + 0.25, y, d.board, bc, lc, bw);
+            face(mb, P(ue, y - 0.5, vm - bw / 2), P(ue, y - 0.5, vm + bw / 2), P(ue, y, vm + bw / 2), P(ue, y, vm - bw / 2), bc, A * -1.0);
+            face(mb, P(ue + 0.04, y - 0.5, vm - bw / 2), P(ue + 0.04, y - 0.5, vm + bw / 2), P(ue + 0.04, y, vm + bw / 2), P(ue + 0.04, y, vm - bw / 2), bc, A);
+            text(mb, P(ue - 0.02, y - 0.25, vm), cross(UP, A * -1.0), UP, d.board, 0.3, 0.055, 1.6, lc);
+            text(mb, P(ue + 0.06, y - 0.25, vm), cross(UP, A), UP, d.board, 0.3, 0.055, 1.6, lc);
+        }
     }
-    // Racine's glazed shelter of 1923, south of the building on the platform: a flat roof slab over walls of many small
-    // panes between two square pillars at its front corners, glazed double doors with side lights facing the track
+    // Racine's glazed shelter of 1923: a flat roof slab over walls of many small panes, carried forward as a porch on two
+    // square pillars, glazed double doors with side lights behind them. (not yet published) It stands across the tracks,
+    // between the open shelter's north end and West Boulevard, and its porch and doors face the street (east): the railway's
+    // photograph of 28 May 1923 looks north along West Boulevard's walk at it, the winter one west across the street.
     if (S.gB > S.gA) {
-        const double a = S.gA, b = S.gB, gv0 = hw - 0.2, gv1 = hw + 3.4, gy = 3.0;
+        const double a = S.gA, b = S.gB, gv0 = hw + 11.36 + S.sD - 0.3, gw = gv0 + 4.3, gv1 = gw + 2.3, gy = 3.0;      // gw: its front wall; gv1: the front of its porch
         box(mb, a - 0.45, b + 0.45, gv0 - 0.45, gv1 + 0.45, gy, gy + 0.32, rgb(0.78, 0.76, 0.70), rgb(0.70, 0.68, 0.62));
+        face(mb, P(a - 0.45, gy, gv0 - 0.45), P(b + 0.45, gy, gv0 - 0.45), P(b + 0.45, gy, gv1 + 0.45), P(a - 0.45, gy, gv1 + 0.45), rgb(0.66, 0.64, 0.58), UP * -1.0);      // the slab's underside, over the porch
         box(mb, a - 0.05, b + 0.05, gv0 - 0.05, gv1 + 0.05, fy, 0.3, CONC, CONC);
         box(mb, a, a + 0.65, gv1 - 0.65, gv1, 0.3, gy, rgb(0.80, 0.78, 0.72), rgb(0.80, 0.78, 0.72));
         box(mb, b - 0.65, b, gv1 - 0.65, gv1, 0.3, gy, rgb(0.80, 0.78, 0.72), rgb(0.80, 0.78, 0.72));
-        // the glass walls: front between the pillars (the doors in the middle), the ends and the back
-        Hole gf[1] = {{(b - a) / 2 - 0.85, (b - a) / 2 + 0.85, 0.3, 2.45, true, 2}};
+        // the glass walls: the front (the doors in the middle), the ends and the back
         struct GW { V3 o, h, n; double len; };
-        GW gw[4] = {{P(a + 0.65, 0, gv1 - 0.3), A, N, b - a - 1.3}, {P(a, 0, gv0), A, N * -1.0, b - a}, {P(b, 0, gv0), N, A, gv1 - 0.65 - gv0}, {P(a, 0, gv0), N, A * -1.0, gv1 - 0.65 - gv0}};
+        GW gws[4] = {{P(a, 0, gw), A, N, b - a}, {P(a, 0, gv0), A, N * -1.0, b - a}, {P(b, 0, gv0), N, A, gw - gv0}, {P(a, 0, gv0), N, A * -1.0, gw - gv0}};
         for (int k = 0; k < 4; k++) {
-            const GW& g = gw[k];
+            const GW& g = gws[k];
             face(mb, g.o + UP * 0.3, g.o + g.h * g.len + UP * 0.3, g.o + g.h * g.len + UP * 0.75, g.o + UP * 0.75, rgb(0.80, 0.78, 0.72), g.n);       // a low wall under the glass
             if (k == 0) {   // the front: glass either side of the doors, the doors themselves
-                const double d0 = (b - a) / 2 - 0.85 - 0.65, d1 = (b - a) / 2 + 0.85 - 0.65;
+                const double d0 = (b - a) / 2 - 0.85, d1 = (b - a) / 2 + 0.85;
                 Hole gl[2] = {{0.05, d0 - 0.05, 0.75, gy - 0.05, false, 3}, {d1 + 0.05, g.len - 0.05, 0.75, gy - 0.05, false, 3}};
                 Hole dr = {d0, d1, 0.3, gy - 0.4, true, 2};
                 for (int i = 0; i < 2; i++) { if (see) glazed(mb, g.o, g.h, g.n, gl[i], trim, 0.0); else opening(mb, g.o + g.h * ((gl[i].a + gl[i].b) / 2), g.h, g.n, gl[i].b - gl[i].a, gl[i].y0, gl[i].y1, 3, false, trim); }
@@ -564,12 +583,11 @@ void station_model(MeshBuilder& mb, const SkyTier& t, const SkyDepot& d, V3 c, b
                 if (see) glazed(mb, g.o, g.h, g.n, gl, trim, 0.0); else opening(mb, g.o + g.h * (g.len / 2), g.h, g.n, g.len - 0.1, 0.75, gy - 0.05, gl.lights, false, trim);
             }
         }
-        (void)gf;
-        if (see) {                                                    // inside: benches round three walls, a radiator, a lamp
-            face(*in, P(a + 0.05, 0.31, gv0 + 0.05), P(b - 0.05, 0.31, gv0 + 0.05), P(b - 0.05, 0.31, gv1 - 0.35), P(a + 0.05, 0.31, gv1 - 0.35), TERRAZZO, UP);
-            face(*in, P(a, gy - 0.01, gv0), P(b, gy - 0.01, gv0), P(b, gy - 0.01, gv1), P(a, gy - 0.01, gv1), CEIL, UP * -1.0);
+        if (see) {                                                    // inside: a bench along the back wall, a lamp
+            face(*in, P(a + 0.05, 0.31, gv0 + 0.05), P(b - 0.05, 0.31, gv0 + 0.05), P(b - 0.05, 0.31, gw - 0.05), P(a + 0.05, 0.31, gw - 0.05), TERRAZZO, UP);
+            face(*in, P(a, gy - 0.01, gv0), P(b, gy - 0.01, gv0), P(b, gy - 0.01, gw), P(a, gy - 0.01, gw), CEIL, UP * -1.0);
             bench(*in, a + 0.4, b - 0.4, gv0 + 0.1, -1, 0.3);
-            globe(*in, (a + b) / 2, (gv0 + gv1) / 2, gy, gy - 0.75);
+            globe(*in, (a + b) / 2, (gv0 + gw) / 2, gy, gy - 0.75);
         }
     }
     if (see) station_rooms(*in, S, hw, BASE, YC);
