@@ -10,13 +10,10 @@ struct ProfPt { double x, y; Col c; };
 // The lateral a sweep is centred on, when it follows a track that is not ours (null: our own line).
 typedef double (*LatFn)(const RouteData&, double);
 static LatFn SWEEP_LAT = nullptr;
-// which bridges a bridges-only sweep covers: 0 all, 1 ordinary spans, 2 the long steel elevated structure
+// which bridges a bridges-only sweep covers: 0 all, 1 plate-girder spans, 2 the long steel elevated structure, 3 the concrete subways of the track elevation
 static int SWEEP_SPANS = 0;
 const double LONG_SPAN = 150.0;      // longer than this a bridge is a steel viaduct on bents: the 'L' structure, and the North Shore Channel viaduct of 1925
-static bool on_long_span(const RouteData& rd, double s) {
-    for (int i = 0; i < rd.nspans; i++) if (rd.spans[i].kind == SPAN_BRIDGE && s >= rd.spans[i].s0 && s <= rd.spans[i].s1) return rd.spans[i].s1 - rd.spans[i].s0 > LONG_SPAN;
-    return false;
-}
+static int bridge_type_at(const RouteData& rd, double s);      // (BRIDGE_GIRDER, BRIDGE_STEEL or BRIDGE_SUBWAY; -1 off a bridge)
 static double lat_trk0(const RouteData& rd, double s) { return route_track(rd, s, 0); }
 static double lat_trk1(const RouteData& rd, double s) { return route_track(rd, s, 1); }
 static double lat_trk2(const RouteData& rd, double s) { return route_track(rd, s, 2); }
@@ -33,6 +30,7 @@ static double lat_mid0(const RouteData& rd, double s) { return mid_of(rd, s, 0);
 static double lat_mid1(const RouteData& rd, double s) { return mid_of(rd, s, 1); }
 static double lat_mid2(const RouteData& rd, double s) { return mid_of(rd, s, 2); }
 static const LatFn LAT_MID[ROUTE_TRACKS] = {lat_mid0, lat_mid1, lat_mid2};
+static void sweep_station(const RouteData& rd, double s, double step, double la, double lb, Frame& f, Frame& g);
 static void sweep(MeshBuilder& mb, const RouteData& rd, V3 anchor, double s0, double s1, double step,
                   double lat, const ProfPt* p, int n, bool blend, double noise, int mode) {
     // (to s1 exactly: a range that is not a whole number of steps long, as between two of the Milwaukee street's
@@ -43,21 +41,22 @@ static void sweep(MeshBuilder& mb, const RouteData& rd, V3 anchor, double s0, do
         u32 prev = 0; bool havePrev = false;
         for (int j = 0; j <= steps; j++) {
             double s = m_min(s0 + j * step, s1);
-            Frame f = route_frame(rd, s);
+            Frame f = route_frame(rd, s), g = f;
             if (SWEEP_LAT) {
                 double off = SWEEP_LAT(rd, s);
                 if (off >= TRACK_ABSENT) { havePrev = false; continue; }
-                f.p = f.p + f.r * off;
+                f.p = f.p + f.r * off; g = f;
             }
+            if (mode) sweep_station(rd, s, step, lat + p[k].x, lat + p[k + 1].x, f, g);      // (at a bridge's end, and about a bridge on the slant: see there)
             V3 nrm = normalize(f.r * -dy + f.u * dx);
             int sj = (int)m_floor(s / step + 0.5);
             double k0 = 1 + noise * (hash2(sj, k * 7 + (int)(lat * 10)) - 0.5);
             double k1 = 1 + noise * (hash2(sj, k * 7 + 3 + (int)(lat * 10)) - 0.5);
             u32 a = mb.vert(f.p + f.r * (lat + p[k].x) + f.u * p[k].y - anchor, nrm, scale(p[k].c, k0));
-            mb.vert(f.p + f.r * (lat + p[k + 1].x) + f.u * p[k + 1].y - anchor, nrm, scale(p[k + 1].c, k1));
+            mb.vert(g.p + g.r * (lat + p[k + 1].x) + g.u * p[k + 1].y - anchor, nrm, scale(p[k + 1].c, k1));
             if (havePrev) {
                 bool onBridge = route_bridge_weight(rd, s - step * 0.5, 0) > 0;
-                if (mode == 2 && onBridge && SWEEP_SPANS && on_long_span(rd, s - step * 0.5) != (SWEEP_SPANS == 2)) onBridge = false;
+                if (mode == 2 && onBridge && SWEEP_SPANS && bridge_type_at(rd, s - step * 0.5) != SWEEP_SPANS - 1) onBridge = false;
                 if (mode == 0 || (mode == 1 && !onBridge) || (mode == 2 && onBridge)) {
                     mb.tri(prev, prev + 1, a + 1, blend);
                     mb.tri(prev, a + 1, a, blend);
@@ -146,18 +145,37 @@ static int strip_cols(const RouteData& rd, double s, double* lat, int* src) {
     lat[c] = 60; src[c++] = COL_GRID; lat[c] = STRIP_HALF; src[c++] = COL_GRID;
     return c;
 }
-// The two abutments of each railway bridge. A street that passes under on the slant
-// has its abutments built parallel to it, so: face is where the wall crosses the centre
-// line, u runs along the wall, and step is where the ground behind steps down, set back
-// far enough that no earth stands in front of the slanted wall.
-struct Abut { double face, step; V3 u; };
+// A flat face turned the way given, whichever way round its corners are listed (its light depends on it: gfx.h).
+static void face4(MeshBuilder& mb, V3 a, V3 b, V3 c, V3 d, V3 out, Col col) {
+    if (dot(cross(b - a, d - a), out) < 0) mb.quad(a, d, c, b, col); else mb.quad(a, b, c, d, col);
+}
+static void face3(MeshBuilder& mb, V3 a, V3 b, V3 c, V3 out, Col col) {
+    V3 n = normalize(cross(b - a, c - a)); if (dot(n, out) < 0) { V3 x = b; b = c; c = x; n = n * -1.0; }
+    u32 v = mb.vert(a, n, col); mb.vert(b, n, col); mb.vert(c, n, col); mb.tri(v, v + 1, v + 2);
+}
+// The two abutments of each railway bridge. An abutment is one wall across the whole section of the bank, in one plane:
+// the back wall, where the fill and its ballast end and the span begins, stands on the line through `p` (where it crosses
+// our centre line, at `face` along it) that runs `tan` metres further along the track for each metre out to the right:
+// a street that passes under on the slant has its abutments built parallel to it. `dir` is the way the bank lies (+1
+// toward greater distances). The ground steps down along that same line (build_terrain): behind it the bank keeps, right
+// up to the wall, the section it has `hb` metres back, where the street below no longer pulls it down; before it, under
+// the bridge, the ground is the street's, taken `hf` metres in. So the wall is exactly what stands between the two
+// (rail_abutments), whatever the bank's height, width or slope, and whether there is fill on both sides or one.
+// Beyond `lo` and `hi` out from our track the line runs on square (no bank reaches so far). The bank is the railway's own:
+// `in` counts, to the left and to the right, the surveyed columns of the strip that stand on it, short of its foot (the
+// first column with nothing 0.3 m or more below it further out). Beyond the foot the ground is the land's, and a
+// street's dip under the bridge is no bank: there the ground runs through unbroken, sloping as it does.
+static V3 level(V3 d);
+struct Abut { double face, tan, lo, hi, hb, hf; int dir; V3 p, t, r; double sx, kerb; int type; int in[2]; };      // sx, kerb: where the street's middle passes under and half its width kerb to kerb (0: no street); type: BRIDGE_*
+enum { BRIDGE_GIRDER, BRIDGE_STEEL, BRIDGE_SUBWAY };      // a plate-girder span; the long steel structure; a concrete subway of the 'L' embankment (docs/DATA.md, "Bridge abutments rebuilt")
 static Abut ABUTS[256][2];
+const double HOLD_B = 14.0, HOLD_F = 5.0;
 static void abut_init(const World& w) {
     const RouteData& rd = *w.route; const SceneData& sc = *w.scene;
     for (int i = 0; i < rd.nspans && i < 256; i++) {
         const RouteSpan& sp = rd.spans[i];
         Frame f0 = route_frame(rd, sp.s0), f1 = route_frame(rd, sp.s1);
-        V3 u = route_frame(rd, (sp.s0 + sp.s1) / 2).r; double best = 0;
+        V3 u = route_frame(rd, (sp.s0 + sp.s1) / 2).r; double best = 0, sx = 0;
         if (sp.kind == SPAN_BRIDGE && sp.s1 - sp.s0 < 80)
             for (int r = 0; r < sc.roadSec[sc.nsec]; r++) {                     // the widest street crossing under the span
                 const SceneRoad& road = sc.roads[r]; const float* q = sc.rpts + road.first * 2;
@@ -168,42 +186,191 @@ static void abut_init(const World& w) {
                     if (m_abs(den) < 1e-9) continue;
                     double t = ((ax - f0.p.x) * ez - (az - f0.p.z) * ex) / den, v = ((ax - f0.p.x) * dz - (az - f0.p.z) * dx) / den;
                     if (t < 0 || t > 1 || v < 0 || v > 1) continue;
-                    best = road.width; u = normalize(V3{ex, 0, ez});
+                    best = road.width; u = normalize(V3{ex, 0, ez}); sx = sp.s0 + t * (sp.s1 - sp.s0);
                 }
             }
         for (int e = 0; e < 2; e++) {
-            Frame f = e ? f1 : f0;
+            Frame f = e ? f1 : f0; double s = e ? sp.s1 : sp.s0;
             V3 ue = u;
             if (dot(ue, f.r) < 0) ue = ue * -1.0;
             double ur = dot(ue, f.r), ut = dot(ue, f.t);
-            if (ur < 0.64) { ue = f.r; ur = 1; ut = 0; }                          // more than 50 degrees off square: build it square
-            double shift = m_abs(ut / ur) * (-route_left(rd, e ? sp.s1 : sp.s0) + 4.5) + (ut != 0 ? 0.3 : 0);
-            ABUTS[i][e] = {e ? sp.s1 : sp.s0, (e ? sp.s1 : sp.s0) + (e ? shift : -shift), ue};
+            if (ur < 0.64) { ur = 1; ut = 0; }                                    // more than 50 degrees off square: build it square
+            Abut& a = ABUTS[i][e];
+            a.face = s; a.tan = ut / ur; a.dir = e ? 1 : -1; a.p = f.p; a.t = level(f.t); a.r = level(f.r);
+            a.lo = route_left(rd, s) - 24.0; a.hi = 24.0;
+            // the bank's own section is taken where the next bridge does not reach; the street's, within the span
+            double room = 1e9;
+            for (int k = 0; k < rd.nspans; k++) if (k != i && rd.spans[k].kind == SPAN_BRIDGE) { double d = e ? rd.spans[k].s0 - s : s - rd.spans[k].s1; if (d >= 0 && d < room) room = d; }
+            double sk = m_sqrt(1 + a.tan * a.tan);
+            a.hb = m_min(HOLD_B * sk, 0.45 * room); a.hf = m_min(HOLD_F, 0.45 * (sp.s1 - sp.s0));
+            a.sx = sx; a.kerb = best > 0 ? best / 2 : 0;
+            a.type = sp.s1 - sp.s0 > LONG_SPAN ? BRIDGE_STEEL : BRIDGE_GIRDER;
+            const int half = rd.noffs / 2; const double widen = -route_left(rd, s) - TRACK_SPACING;
+            for (int sd = 0; sd < 2; sd++) {
+                a.in[sd] = 0;
+                double B[8]; bool inside[8];
+                for (int j = 0; j < half && j < 8; j++) {
+                    int k = sd ? half + j : half - 1 - j; double l = sd ? rd.offs[k] : rd.offs[k] - widen;
+                    inside[j] = l >= a.lo && l <= a.hi;
+                    B[j] = route_ground(rd, s + a.tan * m_clamp(l, a.lo, a.hi) + a.hb * a.dir, k);
+                }
+                for (int j = 0; j < half && j < 8 && inside[j]; j++) {
+                    double low = 1e30;                                            // the lowest the ground comes to further out
+                    for (int q = j + 1; q < half && q < 8; q++) low = m_min(low, B[q]);
+                    if (B[j] <= low + 0.3) break;                                 // (the foot: from here out it falls no more)
+                    a.in[sd]++;
+                }
+            }
         }
     }
+    // Which spans are the concrete subways of the track elevation (between retaining walls at both ends): on the North Side
+    // main line north of the steel (1914-22), and the shorter spans of the Evanston embankment. The longer spans there
+    // (wide streets and street corners) had through plate girders on steel bents. ASSUMED for each bridge; see docs/DATA.md.
+    for (int i = 0; i < rd.nspans && i < 256; i++) {
+        const RouteSpan& sp = rd.spans[i];
+        if (sp.kind != SPAN_BRIDGE || sp.s1 - sp.s0 > LONG_SPAN) continue;
+        bool wl = (walled(rd, sp.s0 - 12, 1) || walled(rd, sp.s0 - 12, -1)) && (walled(rd, sp.s1 + 12, 1) || walled(rd, sp.s1 + 12, -1));
+        bool own = !line_on_main((sp.s0 + sp.s1) / 2);
+        if (wl && (own ? sp.s1 - sp.s0 < 34 : sp.s1 < ROUTE_HOWARD - 70)) ABUTS[i][0].type = ABUTS[i][1].type = BRIDGE_SUBWAY;
+    }
 }
-// 1 inside a railway bridge, where the ground under the track is the ground below; 0 on
-// the embankment. The step between is hidden behind the abutment.
-static double under_bridge(const RouteData& rd, double s) {
-    for (int i = 0; i < rd.nspans && i < 256; i++)
-        if (rd.spans[i].kind == SPAN_BRIDGE && s > ABUTS[i][0].step && s < ABUTS[i][1].step) return 1;
-    return 0;
+// How far a place stands behind an abutment's wall, measured along the track there: more than 0 in the bank, less under the bridge.
+static double abut_dist(const Abut& a, V3 P) {
+    double l = (P.x - a.p.x) * a.r.x + (P.z - a.p.z) * a.r.z, t = (P.x - a.p.x) * a.t.x + (P.z - a.p.z) * a.t.z;
+    return (t - a.tan * m_clamp(l, a.lo, a.hi)) * a.dir;
+}
+// a point of the wall's line, l metres to the right of our track
+static V3 abut_point(const Abut& a, double l) { V3 q = a.p + a.r * l + a.t * (a.tan * m_clamp(l, a.lo, a.hi)); return q; }
+static double abut_reach(const Abut& a) { return m_abs(a.tan) * m_max(-a.lo, a.hi) + 1.0; }
+static int bridge_type_at(const RouteData& rd, double s) {
+    for (int i = 0; i < rd.nspans && i < 256; i++) if (rd.spans[i].kind == SPAN_BRIDGE && s >= rd.spans[i].s0 && s <= rd.spans[i].s1) return ABUTS[i][0].type;
+    return -1;
+}
+// Where a line along the track, lat metres out from ours, meets an abutment's wall.
+static double sweep_cross(const RouteData& rd, int span, int end, double lat) {
+    const Abut& a = ABUTS[span][end];
+    double s = a.face + a.tan * m_clamp(lat, a.lo, a.hi);
+    if (a.tan == 0) return s;
+    for (int it = 0; it < 2; it++) { Frame f = route_frame(rd, s); s -= abut_dist(a, f.p + f.r * lat) * a.dir; }
+    return s;
+}
+// For sweep, where what it lays is laid on bridges only or everywhere but on them (ballast, decks, girders): the two ends
+// f and g of one piece of the section at the station s, la and lb metres out. What is swept changes over at the station
+// nearest a bridge's end, up to half a step before the abutment or past it: that station is moved onto the abutment's own
+// line, each end to where its own line along the track meets the wall, so that the ballast ends and the girders begin on
+// the wall, on the slant where the bridge is. And about a bridge on the slant the other stations lie on the slant with
+// it, as the ground's rows do (shear_at), so that none crosses another.
+static double shear_at(const RouteData& rd, double sp, double& lo, double& hi);
+static void sweep_station(const RouteData& rd, double s, double step, double la, double lb, Frame& f, Frame& g) {
+    const V3 c = route_frame(rd, s).p; const double off = (f.p.x - c.x) * f.r.x + (f.p.z - c.z) * f.r.z;      // (a sweep along another of the tracks: how far out it runs)
+    double sa = s, sb = s; bool moved = false;
+    for (int i = 0; i < rd.nspans && i < 256 && !moved; i++) {
+        if (rd.spans[i].kind != SPAN_BRIDGE) continue;
+        for (int e = 0; e < 2 && !moved; e++) {
+            const double face = e ? rd.spans[i].s1 : rd.spans[i].s0;
+            if (m_abs(face - s) > step * 0.5 || (rd.spans[i].s1 - rd.spans[i].s0 < step && e)) continue;
+            sa = sweep_cross(rd, i, e, off + la); sb = sweep_cross(rd, i, e, off + lb); moved = true;
+        }
+    }
+    if (!moved) { double lo, hi, T = shear_at(rd, s, lo, hi); if (T == 0) return; sa = s + T * m_clamp(off + la, lo, hi); sb = s + T * m_clamp(off + lb, lo, hi); }
+    Frame fa = route_frame(rd, sa), fb = route_frame(rd, sb);
+    fa.p = fa.p + fa.r * off; fb.p = fb.p + fb.r * off; f = fa; g = fb;
+}
+// The bridge a place lies under (between its two abutments' lines): the span's number, or -1 on the bank.
+static int span_under(const RouteData& rd, double s, V3 P) {
+    for (int i = 0; i < rd.nspans && i < 256; i++) {
+        if (rd.spans[i].kind != SPAN_BRIDGE) continue;
+        const Abut& a = ABUTS[i][0]; const Abut& b = ABUTS[i][1];
+        if (s < a.face - abut_reach(a) || s > b.face + abut_reach(b)) continue;
+        if (abut_dist(a, P) < 0 && abut_dist(b, P) < 0) return i;
+    }
+    return -1;
+}
+// The abutment within whose reach a place lies, and how far behind its wall (d < 0: before it, under the bridge); or null.
+static const Abut* abut_near(const RouteData& rd, double s, V3 P, double& d) {
+    for (int i = 0; i < rd.nspans && i < 256; i++) {
+        if (rd.spans[i].kind != SPAN_BRIDGE) continue;
+        for (int e = 0; e < 2; e++) {
+            const Abut& a = ABUTS[i][e];
+            if (m_abs(s - a.face) > abut_reach(a) + a.hb + 1) continue;
+            d = abut_dist(a, P);
+            if (d < a.hb && d >= -a.hf) return &a;
+        }
+    }
+    return nullptr;
+}
+// is the surveyed column k on the slope of the railway's own bank at this abutment?
+static bool abut_banks(const RouteData& rd, const Abut& a, int k) { int half = rd.noffs / 2; return k >= half ? k - half < a.in[1] : half - 1 - k < a.in[0]; }
+// The ground at one of the surveyed columns (k) of the strip: as surveyed, but about an abutment the bank's section and
+// the street's are each carried up to the wall, wherever the first stands half a metre or more above the second there.
+// (on, which: for a point on the wall's own line, taken as the bank's, +1, or as the street's, -1.)
+static double bank_ground(const RouteData& rd, double s, V3 P, int k, const Abut* on = nullptr, int which = 0) {
+    double d = which > 0 ? 0.0 : -1e-9; const Abut* a = on ? on : abut_near(rd, s, P, d);
+    if (!a) return route_ground(rd, s, k);
+    double sw = s - d * a->dir;                                                   // (where the wall's line lies, this far out from our track)
+    if (!abut_banks(rd, *a, k)) return route_ground(rd, s, k);
+    double B = route_ground(rd, sw + a->hb * a->dir, k), F = route_ground(rd, sw - a->hf * a->dir, k);
+    if (B - F < 0.5) return route_ground(rd, s, k);
+    return d >= 0 ? B : F;
+}
+// Under a bridge the survey often cannot see the ground: under a wide deck it shows the banks carried across, not the
+// street (Howard Street's, under the four tracks and the station: 2.4 m under the rails where the street is 5.6 m down).
+// The street is at the level at which it comes out either side. So under an ordinary span the ground under the tracks is
+// no higher than the lowest of the surveyed columns out to 25 m either side along the row, which under a bridge lies
+// along the street (on the slant where the street is); and no lower than 7.5 m under the rails, whatever lies beside.
+static double under_span_low(const RouteData& rd, int sp, double s, double lat, double rail) {
+    if (rd.spans[sp].s1 - rd.spans[sp].s0 > LONG_SPAN) return 1e30;
+    const Abut& a = ABUTS[sp][0]; const int half = rd.noffs / 2; const double widen = -route_left(rd, s) - TRACK_SPACING;
+    double low = 1e30;
+    for (int k = half - 3; k <= half + 2; k++) {
+        if (k < 0 || k >= rd.noffs) continue;
+        const double l = k < half ? rd.offs[k] - widen : rd.offs[k], sk = s + a.tan * (m_clamp(l, a.lo, a.hi) - m_clamp(lat, a.lo, a.hi));
+        Frame fk = route_frame(rd, sk);
+        low = m_min(low, bank_ground(rd, sk, fk.p + fk.r * l, k));
+    }
+    return m_max(low, rail - 7.5);
 }
 static double strip_col_height(const RouteData& rd, const Frame& f, double s, double lat, int src) {
-    if (src == COL_GRID) { V3 p = f.p + f.r * lat; return grid_height(rd, p.x, p.z) + 0.12; }
-    if (src >= 0) return route_ground(rd, s, src);
-    int half = rd.noffs / 2;
-    double gl = route_ground(rd, s, half - 1), gr = route_ground(rd, s, half), w = under_bridge(rd, s);
+    V3 P = f.p + f.r * lat;
+    if (src == COL_GRID) return grid_height(rd, P.x, P.z) + 0.12;
+    if (src >= 0) return bank_ground(rd, s, P, src);
+    int half = rd.noffs / 2, sp = span_under(rd, s, P);
+    if (sp < 0) return f.p.y - form_drop(s);
+    double gl = bank_ground(rd, s, P, half - 1), gr = bank_ground(rd, s, P, half);
     double t = m_clamp((lat - form_l(rd, s)) / (FORM_R - form_l(rd, s)), 0, 1);
-    return (f.p.y - form_drop(s)) * (1 - w) + (gl + (gr - gl) * t) * w;
+    return m_min(gl + (gr - gl) * t, under_span_low(rd, sp, s, lat, f.p.y));
+}
+// About a bridge whose abutments stand on the slant the rows of the strip lie on the slant with them: the row through
+// the place sp on our centre line has its point l metres out at sp + shear * (l held between lo and hi). Between the
+// abutments it is theirs; beyond them it eases back to square over a little more than twice its greatest reach, so that
+// rows never cross (two bridges' shears may meet between them).
+static double shear_at(const RouteData& rd, double sp, double& lo, double& hi) {
+    double T = 0; lo = -24; hi = 24;
+    for (int i = 0; i < rd.nspans && i < 256; i++) {
+        if (rd.spans[i].kind != SPAN_BRIDGE) continue;
+        const Abut& a = ABUTS[i][0]; const Abut& b = ABUTS[i][1];
+        if (a.tan == 0 && b.tan == 0) continue;
+        double Da = 2.2 * (abut_reach(a) - 1) + 5, Db = 2.2 * (abut_reach(b) - 1) + 5;
+        if (sp < a.face - Da || sp > b.face + Db) continue;
+        double k = sp < a.face ? a.tan * (1 - (a.face - sp) / Da) : sp > b.face ? b.tan * (1 - (sp - b.face) / Db) : a.tan + (b.tan - a.tan) * (sp - a.face) / m_max(1e-6, b.face - a.face);
+        if (m_abs(k) > m_abs(T) || T == 0) { lo = a.lo; hi = a.hi; }
+        T += k;
+    }
+    return T;
 }
 static double strip_height(const RouteData& rd, double s, double lat) {
     double l[32]; int src[32];
     int n = strip_cols(rd, s, l, src);
+    double lo, hi, T = shear_at(rd, s, lo, hi), sp = s;
+    if (T != 0) { sp = s - T * m_clamp(lat, lo, hi); T = shear_at(rd, sp, lo, hi); sp = s - T * m_clamp(lat, lo, hi); T = shear_at(rd, sp, lo, hi); }
     Frame f = route_frame(rd, s);
+    // (under the tracks the ground is the formation's, or under a bridge the street's, by where the place itself lies:
+    // not sloped between the formation's two edges where an abutment on the slant passes between them)
+    if (lat >= form_l(rd, s) && lat <= FORM_R) return strip_col_height(rd, f, s, lat, COL_FORM_R);
     for (int i = 0; i + 1 < n; i++)
         if (lat <= l[i + 1] || i == n - 2) {
-            double a = strip_col_height(rd, f, s, l[i], src[i]), b = strip_col_height(rd, f, s, l[i + 1], src[i + 1]);
+            double sa = sp + T * m_clamp(l[i], lo, hi), sb = sp + T * m_clamp(l[i + 1], lo, hi);
+            double a = strip_col_height(rd, T != 0 ? route_frame(rd, sa) : f, sa, l[i], src[i]), b = strip_col_height(rd, T != 0 ? route_frame(rd, sb) : f, sb, l[i + 1], src[i + 1]);
             return a + (b - a) * m_clamp((lat - l[i]) / (l[i + 1] - l[i]), 0, 1);
         }
     return f.p.y;
@@ -260,6 +427,12 @@ double world_ground(const RouteData& rd, double x, double z) {
     route_locate(rd, x, z, s, lat);
     if (s >= 0 && s <= strip_end(rd) && m_abs(lat) < STRIP_HALF) return yard_cap(x, z, strip_height(rd, s, lat));
     return yard_cap(x, z, grid_height(rd, x, z));
+}
+// Is a place on one of the line's bridges: between its two abutments, whose faces lie on the slant where the street
+// below does (so one track may be on the bridge where the track beside it is still on the bank)?
+bool world_on_bridge(const RouteData& rd, double x, double z) {
+    double s, lat; route_locate(rd, x, z, s, lat);
+    return s >= 0 && s <= route_length(rd) && span_under(rd, s, V3{x, 0, z}) >= 0;
 }
 bool world_has_ground(const RouteData& rd, double x, double z) {
     double s, lat;
@@ -411,43 +584,92 @@ static bool incline_walk(double s, int side) {
 }
 struct RoadCut;
 static double cut_ground(const Vec<RoadCut>& cuts, double x, double z, double y);
+// The strip's two rows along each abutment's wall in the section being built, as the ground was laid: for each column
+// across it, the same place twice, at the height of the bank behind the wall and of the ground before it. The wall is
+// built from these (rail_abutments), so it stands on exactly the ground that is drawn.
+struct AbutRow { int span, end, n; double lat[32]; int src[32]; V3 back[32], front[32]; };
+static Vec<AbutRow> ABUT_ROWS;
 static void build_terrain(MeshBuilder& mb, const RouteData& rd, V3 anchor, double s0, const Vec<RoadCut>& cuts) {
     const int NJ = (int)(SECTION_LEN / 10);
     double lat[32]; int src[32];
     const int NC = strip_cols(rd, s0, lat, src);
-    // Rows across the strip every 10 m, with one extra each end so normals match across
-    // section joins. At an abutment's face the row is doubled, a hair either side, so the
-    // ground steps straight down behind the wall instead of sloping out under the bridge.
-    double rows[64]; int R = 0;
-    for (int j = -1; j <= NJ + 1; j++) rows[R++] = s0 + j * 10.0;
-    for (int i = 0; i < rd.nspans; i++) {
+    // Rows across the strip every 10 m, with one extra each end so normals match across section joins. Along an
+    // abutment's wall the row is doubled, the same places at two heights, so the ground steps straight down there
+    // instead of sloping out under the bridge; and about a bridge on the slant the rows lie on the slant (shear_at).
+    double rows[72]; int rowAb[72], rowSide[72]; int R = 0;
+    for (int j = -1; j <= NJ + 1; j++) { rowAb[R] = -1; rowSide[R] = 0; rows[R++] = s0 + j * 10.0; }
+    ABUT_ROWS.n = 0;
+    for (int i = 0; i < rd.nspans && i < 256; i++) {
         if (rd.spans[i].kind != SPAN_BRIDGE) continue;
         for (int e = 0; e < 2; e++) {
-            double face = ABUTS[i][e].step;
-            if (face < s0 + 0.5 || face >= s0 + SECTION_LEN - 0.5) continue;      // (a step right on a section join stays a slope)
+            double face = ABUTS[i][e].face;
+            if (face < s0 + 0.5 || face >= s0 + SECTION_LEN - 0.5 || R > 68) continue;      // (a step right on a section join stays a slope)
             int near = -1;
-            for (int k = 2; k < R - 2; k++) if (m_abs(rows[k] - face) < 5.0 && (near < 0 || m_abs(rows[k] - face) < m_abs(rows[near] - face))) near = k;
-            if (near >= 0) { for (int k = near; k < R - 1; k++) rows[k] = rows[k + 1]; R--; }
+            for (int k = 2; k < R - 2; k++) if (rowAb[k] < 0 && m_abs(rows[k] - face) < 5.0 && (near < 0 || m_abs(rows[k] - face) < m_abs(rows[near] - face))) near = k;
+            if (near >= 0) { for (int k = near; k < R - 1; k++) { rows[k] = rows[k + 1]; rowAb[k] = rowAb[k + 1]; rowSide[k] = rowSide[k + 1]; } R--; }
             int at = 1;
             while (at < R - 1 && rows[at] < face) at++;
-            for (int k = R + 1; k > at + 1; k--) rows[k] = rows[k - 2];
-            rows[at] = face - 0.02; rows[at + 1] = face + 0.02; R += 2;
+            for (int k = R + 1; k > at + 1; k--) { rows[k] = rows[k - 2]; rowAb[k] = rowAb[k - 2]; rowSide[k] = rowSide[k - 2]; }
+            // (in the order the rows run: the street's side first at a bridge's far end, the bank's side first at its near end)
+            rows[at] = rows[at + 1] = face; rowAb[at] = rowAb[at + 1] = i * 2 + e; rowSide[at] = e ? -1 : 1; rowSide[at + 1] = e ? 1 : -1; R += 2;
         }
     }
     V3* P = (V3*)el_alloc(sizeof(V3) * (usize)(R * NC));
+    bool* U = (bool*)el_alloc(sizeof(bool) * (usize)(R * NC));
+    // A surveyed column's height, cut down to any street beside it (but not at the strip's edge, which must meet the wide
+    // grid). About an abutment the bank's section is held behind the wall and the street's before it, each taken, cut and
+    // all, from where it is held (bank_ground does the same for the ground as asked for elsewhere).
+    auto cut = [&](V3 p, int i) { return i == 0 || i == NC - 1 ? p.y : cut_ground(cuts, p.x, p.z, p.y); };
+    auto surveyed = [&](double s, V3 p, int k, int i, const Abut* on, int which) {
+        double d = which > 0 ? 0.0 : -1e-9; const Abut* a = on ? on : abut_near(rd, s, p, d);
+        V3 q = p; q.y = route_ground(rd, s, k);
+        if (!a) return cut(q, i);
+        double sw = s - d * a->dir;
+        V3 pb = p + a->t * ((a->hb - d) * a->dir), pf = p + a->t * ((-a->hf - d) * a->dir);
+        pb.y = route_ground(rd, sw + a->hb * a->dir, k); pf.y = route_ground(rd, sw - a->hf * a->dir, k);
+        if (!abut_banks(rd, *a, k) || pb.y - pf.y < 0.5) return cut(q, i);        // (no bank of the railway's here: the ground runs through)
+        return d >= 0 ? cut(pb, i) : cut(pf, i);
+    };
     for (int j = 0; j < R; j++) {
-        double s = rows[j];
-        Frame f = route_frame(rd, s);
-        bool under = under_bridge(rd, s) > 0;
-        strip_cols(rd, s, lat, src);
+        double sp = rows[j], lo, hi, T = shear_at(rd, sp, lo, hi);
+        const Abut* on = rowAb[j] >= 0 ? &ABUTS[rowAb[j] / 2][rowAb[j] % 2] : nullptr;
+        Frame f0 = route_frame(rd, sp);
+        strip_cols(rd, sp, lat, src);
+        AbutRow* ar = nullptr;
+        if (on) { for (int k = 0; k < ABUT_ROWS.n; k++) if (ABUT_ROWS[k].span == rowAb[j] / 2 && ABUT_ROWS[k].end == rowAb[j] % 2) ar = &ABUT_ROWS[k];
+                  if (!ar) { ABUT_ROWS.push(AbutRow{}); ar = &ABUT_ROWS[ABUT_ROWS.n - 1]; ar->span = rowAb[j] / 2; ar->end = rowAb[j] % 2; ar->n = NC; } }
         for (int i = 0; i < NC; i++) {
-            V3 p = f.p + f.r * lat[i];
-            p.y = strip_col_height(rd, f, s, lat[i], src[i]);
-            // streets are cut into the ground, except under the tracks' own formation and where the strip must meet the wide grid
-            if (((src[i] != COL_FORM_L && src[i] != COL_FORM_R) || under) && i != 0 && i != NC - 1) p.y = cut_ground(cuts, p.x, p.z, p.y);
-            if (((src[i] != COL_FORM_L && src[i] != COL_FORM_R) || under) && in_water(p.x, p.z)) p.y -= 3.0;            // the bed under a water body
-            if (src[i] != COL_FORM_L && src[i] != COL_FORM_R) p.y = yard_cap(p.x, p.z, p.y);                       // (the Harrison Street yard's bed)
-            P[j * NC + i] = p;
+            // where this point of the row lies along the line, and there, in the place of the column across the strip
+            double s = on ? sp + on->tan * m_clamp(lat[i], on->lo, on->hi) : sp + T * m_clamp(lat[i], lo, hi), l = lat[i];
+            Frame f = s == sp ? f0 : route_frame(rd, s);
+            if (s != sp && src[i] != COL_GRID) { double l2[32]; int s2[32]; if (strip_cols(rd, s, l2, s2) == NC) l = l2[i]; }
+            V3 p = on ? abut_point(*on, l) : f.p + f.r * l;
+            const int half = rd.noffs / 2; const bool formation = src[i] == COL_FORM_L || src[i] == COL_FORM_R;
+            bool under = on ? rowSide[j] < 0 : span_under(rd, s, p) >= 0;
+            if (src[i] == COL_GRID) { p.y = grid_height(rd, p.x, p.z) + 0.12; p.y = cut(p, i); }
+            else if (src[i] >= 0) p.y = surveyed(s, p, src[i], i, on, rowSide[j]);
+            else if (!under) p.y = f.p.y - form_drop(s);                          // the formation: under the tracks the ground is the railway's own
+            else {
+                double gl = surveyed(s, p, half - 1, i, on, rowSide[j]), gr = surveyed(s, p, half, i, on, rowSide[j]);
+                double u = m_clamp((l - form_l(rd, s)) / (FORM_R - form_l(rd, s)), 0, 1);
+                p.y = gl + (gr - gl) * u;
+                const int sp2 = on ? rowAb[j] / 2 : span_under(rd, s, p);          // (no higher than the street comes out either side: under_span_low)
+                if (sp2 >= 0 && rd.spans[sp2].s1 - rd.spans[sp2].s0 <= LONG_SPAN) {
+                    const Abut& a0 = ABUTS[sp2][0]; const double widen = -route_left(rd, s) - TRACK_SPACING; double low = 1e30;
+                    for (int k = half - 3; k <= half + 2; k++) {
+                        if (k < 0 || k >= rd.noffs) continue;
+                        const double lk = k < half ? rd.offs[k] - widen : rd.offs[k], sk = s + a0.tan * (m_clamp(lk, a0.lo, a0.hi) - m_clamp(l, a0.lo, a0.hi));
+                        Frame fk = route_frame(rd, sk); V3 pk = fk.p + fk.r * lk;
+                        low = m_min(low, surveyed(sk, pk, k, i, on, rowSide[j]));
+                    }
+                    p.y = m_min(p.y, m_max(low, f.p.y - 7.5));
+                }
+                p.y = cut(p, i);
+            }
+            if ((!formation || under) && in_water(p.x, p.z)) p.y -= 3.0;         // the bed under a water body
+            if (!formation) p.y = yard_cap(p.x, p.z, p.y);                        // (the Harrison Street yard's bed)
+            P[j * NC + i] = p; U[j * NC + i] = under;
+            if (ar) { ar->lat[i] = l; ar->src[i] = src[i]; (rowSide[j] > 0 ? ar->back[i] : ar->front[i]) = p; }
         }
     }
     u32 base = (u32)mb.v.n;
@@ -456,26 +678,26 @@ static void build_terrain(MeshBuilder& mb, const RouteData& rd, V3 anchor, doubl
             V3 p = P[j * NC + i];
             // across a doubled row, take the slope from the side this row belongs to
             int ja = j - 1, jb = j + 1;
-            if (rows[j] - rows[ja] < 0.1) ja = j; else if (rows[jb] - rows[j] < 0.1) jb = j;
+            if (rowAb[j] >= 0 && rowAb[ja] == rowAb[j]) ja = j; else if (rowAb[j] >= 0 && rowAb[jb] == rowAb[j]) jb = j;
             V3 ds = P[jb * NC + i] - P[ja * NC + i];
             V3 dl = P[j * NC + (i < NC - 1 ? i + 1 : i)] - P[j * NC + (i > 0 ? i - 1 : i)];
             V3 n = normalize(cross(dl, ds));
             if (n.y < 0) n = n * -1.0;
-            int sj = (int)m_floor(rows[j] / 10 + 0.5);
+            int sj = (int)m_floor(rows[j] / 10 + 0.5) + (rowAb[j] >= 0 ? rowSide[j] : 0);
             double h = hash2(sj, i), h2 = hash2(sj / 4, i / 2 + 40);
-            bool form = (src[i] == COL_FORM_L || src[i] == COL_FORM_R) && !under_bridge(rd, rows[j]);
+            bool form = (src[i] == COL_FORM_L || src[i] == COL_FORM_R) && !U[j * NC + i];
             Col col = form ? snowed(rgb(0.40 + 0.05 * h, 0.37 + 0.05 * h, 0.33 + 0.04 * h), 0.55, h)   // cinders
                            : ground_colour(p.x, p.z, rows[j], h, h2, m_clamp((1 - n.y) * 6, 0, 1));
             mb.vert(p - anchor, n, col);
         }
     for (int j = 0; j < R - 3; j++) {
-        if (rows[j + 2] - rows[j + 1] < 0.1) continue;      // the step itself is the abutment's wall
+        if (rowAb[j + 1] >= 0 && rowAb[j + 2] == rowAb[j + 1]) continue;      // the step itself is the abutment's wall
         for (int i = 0; i < NC - 1; i++) {
             u32 a = base + (u32)(j * NC + i), b = a + 1, d = a + (u32)NC, e = d + 1;
             mb.tri(a, b, e); mb.tri(a, e, d);
         }
     }
-    el_free(P);
+    el_free(P); el_free(U);
 }
 
 // ---- every track near a section: switches ----
@@ -948,6 +1170,13 @@ static bool landing_at(const World& w, double x, double z, double& y) {
 }
 // A strip laid along points p. drop[i] > 0 closes the sides down that far below the
 // surface (a bridge's fascia, or the bank of a ramp); parapet adds a wall above.
+// The planes a street's fill is cut on: the faces of the closed abutments of the bridge that carries it over the line.
+// ribbon cuts every bank it lays on them (and carries the bank on to them where it would stop short), and notes where
+// each bank meets each plane: the abutment's wing is built up to that line (street_abutments).
+struct ClipPlane { V3 c, n, m; int id; };    // a point of it; the level way into the fill; the middle of the bridge (a plane cuts only the fill on its own side of that); which abutment (bridge * 2 + end)
+struct BankCut { int id, side; V3 hi, lo; };  // side: 0 the street's left bank, 1 its right; where the bank's top and foot meet the plane
+static Vec<ClipPlane> RIBBON_CLIP; static Vec<BankCut> RIBBON_CUTS;
+static Col RIBBON_BANK; static bool RIBBON_BANK_SET = false;      // the colour of a fill's banks, where the caller gives it (the land's own there)
 static Col bankc();
 static void ribbon(MeshBuilder& mb, const V3* p, int n, double width, double lift, Col c, V3 anchor, const double* drop, bool parapet, Col sidec) {
     // Where a street stands well up on fill (drop over 1.2 m: the approach to a bridge, a ramp up to
@@ -974,7 +1203,31 @@ static void ribbon(MeshBuilder& mb, const V3* p, int n, double width, double lif
     }
     auto isDeck = [&](int k) { return drop && m_abs(drop[k] - 0.9) < 1e-6; };
     auto out = [&](int k) { return drop && !isDeck(k) && drop[k] > 0.3 ? (drop[k] - 0.3) * 1.5 : 0.0; };
-    Col bank = bankc();
+    Col bank = RIBBON_BANK_SET ? RIBBON_BANK : bankc();
+    // One piece of a bank (its top edge at a and b, its foot below them at fb and fa), cut on the faces of the bridge's closed
+    // abutments (RIBBON_CLIP: the caller's), where it meets each noted for the abutment's wing.
+    auto bank_piece = [&](V3 a, V3 b, V3 fb, V3 fa, int side, V3 ref) {
+        V3 poly[10] = {a, b, fb, fa}; int np = 4;
+        const V3 nrm = normalize(cross(b - a, fa - a));
+        for (int c = 0; c < RIBBON_CLIP.n && np >= 3; c++) {
+            const ClipPlane& cp = RIBBON_CLIP[c];
+            if ((ref.x - cp.c.x) * (ref.x - cp.c.x) + (ref.z - cp.c.z) * (ref.z - cp.c.z) > 70.0 * 70.0) continue;
+            if ((ref.x - cp.m.x) * (cp.c.x - cp.m.x) + (ref.z - cp.m.z) * (cp.c.z - cp.m.z) <= 0) continue;      // (the fill beyond the bridge's other end)
+            V3 q[10]; int nq = 0, nx = 0; V3 x[2];
+            for (int k = 0; k < np; k++) {
+                V3 u = poly[k], v = poly[(k + 1) % np];
+                double du = (u.x - cp.c.x) * cp.n.x + (u.z - cp.c.z) * cp.n.z, dv = (v.x - cp.c.x) * cp.n.x + (v.z - cp.c.z) * cp.n.z;
+                if (du >= 0) q[nq++] = u;
+                if ((du >= 0) != (dv >= 0)) { V3 m = u + (v - u) * (du / (du - dv)); q[nq++] = m; if (nx < 2) x[nx++] = m; }
+            }
+            if (nx == 2) RIBBON_CUTS.push(BankCut{cp.id, side, x[0].y > x[1].y ? x[0] : x[1], x[0].y > x[1].y ? x[1] : x[0]});
+            np = nq; for (int k = 0; k < np; k++) poly[k] = q[k];
+        }
+        if (np < 3) return;
+        u32 v0 = mb.vert(poly[0] - anchor, nrm, bank);
+        for (int k = 1; k < np; k++) mb.vert(poly[k] - anchor, nrm, bank);
+        for (int k = 1; k + 1 < np; k++) mb.tri(v0, v0 + (u32)k, v0 + (u32)k + 1);
+    };
     u32 prev = 0; V3 pl = {}, pr = {}, prv = {};
     for (int i = 0; i < n; i++) {
         V3 d = p[i < n - 1 ? i + 1 : i] - p[i > 0 ? i - 1 : i]; d.y = 0;
@@ -986,23 +1239,29 @@ static void ribbon(MeshBuilder& mb, const V3* p, int n, double width, double lif
         if (i && drop && (drop[i] > 0.02 || drop[i - 1] > 0.02)) {
             double o0 = out(i - 1), o1 = out(i);
             bool sloped = !isDeck(i) && !isDeck(i - 1);
-            V3 up = {0, parapet && !sloped ? 1.0 : 0.0, 0}, d0 = {0, -drop[i - 1], 0}, d1 = {0, -drop[i], 0};
+            // (where a deck ends, its fascia runs on at its own depth to the end: the fill or the ground takes over there)
+            V3 up = {0, parapet && !sloped ? 1.0 : 0.0, 0}, d0 = {0, -(sloped ? drop[i - 1] : 0.9), 0}, d1 = {0, -(sloped ? drop[i] : 0.9), 0};
             if (sloped) {
-                mb.quad(pl - anchor, l - anchor, l + d1 - r * o1 - anchor, pl + d0 - prv * o0 - anchor, bank);
-                mb.quad(rr - anchor, pr - anchor, pr + d0 + prv * o0 - anchor, rr + d1 + r * o1 - anchor, bank);
+                const V3 ref = (p[i - 1] + p[i]) * 0.5;
+                bank_piece(pl, l, l + d1 - r * o1, pl + d0 - prv * o0, 0, ref);
+                bank_piece(rr, pr, pr + d0 + prv * o0, rr + d1 + r * o1, 1, ref);
             } else {
                 mb.quad(pl + d0 - anchor, l + d1 - anchor, l + up - anchor, pl + up - anchor, sidec);
                 mb.quad(rr + d1 - anchor, pr + d0 - anchor, pr + up - anchor, rr + up - anchor, sidec);
             }
             if (parapet && !sloped) mb.quad(pl + d0 - anchor, pr + d0 - anchor, rr + d1 - anchor, l + d1 - anchor, scale(sidec, 0.6));
-            if (m_abs(drop[i] - drop[i - 1]) > 1.0) {       // the depth steps: an abutment's face across the full width, and the banks
-                bool deepHere = drop[i] > drop[i - 1];
-                V3 a0 = deepHere ? l : pl, a1 = deepHere ? rr : pr, rv = deepHere ? r : prv, top = {0, -m_min(drop[i], drop[i - 1]), 0}, bot = {0, -m_max(drop[i], drop[i - 1]), 0};
-                double ob = deepHere ? o1 : o0;
-                mb.quad(a0 + bot - rv * ob - anchor, a1 + bot + rv * ob - anchor, a1 + top - anchor, a0 + top - anchor, scale(sidec, 0.9));
-                if (ob > 0) {                               // wing walls out over the banks
-                    mb.quad(a0 + bot - rv * ob - anchor, a0 + top - anchor, a0 - anchor, a0 - anchor, scale(sidec, 0.9));
-                    mb.quad(a1 + top - anchor, a1 + bot + rv * ob - anchor, a1 - anchor, a1 - anchor, scale(sidec, 0.9));
+            // Where a deck ends on a closed abutment, on the slant, the fill's bank on one side would stop short of the
+            // abutment's face: the bank as it is at the deck's end is carried on toward the track, to be cut on that face.
+            if (isDeck(i) != isDeck(i - 1) && RIBBON_CLIP.n) {
+                const bool fillHere = isDeck(i - 1);                              // the fill's first point is this one (else the one before)
+                const V3 el = fillHere ? l : pl, er = fillHere ? rr : pr, rx = fillHere ? r : prv;
+                const double dk = fillHere ? drop[i] : drop[i - 1], ok = fillHere ? o1 : o0;
+                if (dk > 0.3) {
+                    V3 v = (fillHere ? p[i - 1] - p[i] : p[i] - p[i - 1]); v.y = 0; v = normalize(v) * 14.0;
+                    const V3 dn = {0, -dk, 0};
+                    const V3 ref = fillHere ? p[i] + (p[i] - p[i - 1]) * 0.05 : p[i - 1] + (p[i - 1] - p[i]) * 0.05;
+                    if (fillHere) { bank_piece(el + v, el, el + dn - rx * ok, el + v + dn - rx * ok, 0, ref); bank_piece(er, er + v, er + v + dn + rx * ok, er + dn + rx * ok, 1, ref); }
+                    else { bank_piece(el, el + v, el + v + dn - rx * ok, el + dn - rx * ok, 0, ref); bank_piece(er + v, er, er + dn + rx * ok, er + v + dn + rx * ok, 1, ref); }
                 }
             }
         }
@@ -1020,6 +1279,74 @@ static int over_at(const World& w, double s) {
 }
 static double street_abut_r(const World& w, double s) { int i = over_at(w, s); return i < 0 ? STREET_ABUT_R : m_max(STREET_ABUT_R, (double)OVER_R[i]); }
 static double street_abut_l(const World& w, double s) { int i = over_at(w, s); double l = route_left(*w.route, s) - 6.4; return i < 0 ? l : m_min(l, (double)OVER_L[i]); }
+// A street bridge over the line, end by end (0: back along the bridge's u from where it crosses our line; 1: on along it).
+// The deck stands open from tEnd[0] to tEnd[1] along the street. Where the street comes to the line on fill the deck ends
+// on a closed abutment at the edge of the tracks (tAb): a wall parallel to the track across the whole section of the
+// fill. Where the line lies in a cut and the street is at the level of the land (cut: the ground 10 m beyond the tracks'
+// edge stands within 2.2 m of the deck), a pier stands at the edge of the tracks and the deck runs on over the cut's slope
+// to its rim, where the ground comes up to within a metre of it or stops rising toward it (and there a low abutment
+// closes whatever fill the street still stands on): so the bridges of 1925 over the cut west of Howard
+// Street were built (Asbury Avenue, in photographs of 1925 and the 1960s: three spans on two piers, the grass slopes
+// under the end spans), and so the highway bridges of the Winnetka grade separation of 1938-43. docs/DATA.md.
+struct OverGeo { V3 c, u, t, r; double deck, ur, tAb[2], tEnd[2]; bool cut[2]; };
+static OverGeo OVER_GEO[MAX_OVERS]; static const SceneData* OVER_GEO_FOR = nullptr; static int OVER_GEO_GEN = -1;
+static const OverGeo& over_geo(const World& w, int i) {
+    if (OVER_GEO_FOR != w.scene || OVER_GEO_GEN != LINE_GEN) {
+        OVER_GEO_FOR = w.scene; OVER_GEO_GEN = LINE_GEN;
+        const RouteData& rd = *w.route;
+        for (int o = 0; o < w.scene->novers && o < MAX_OVERS; o++) {
+            const SceneOver& ov = w.scene->overs[o]; OverGeo& g = OVER_GEO[o];
+            Frame f = route_frame(rd, ov.s);
+            g.c = f.p; g.u = normalize(V3{ov.ux, 0, ov.uz}); g.t = level(f.t); g.r = level(f.r); g.deck = world_over_level(w, o);
+            g.ur = dot(g.u, g.r); if (m_abs(g.ur) < 0.3) g.ur = g.ur < 0 ? -0.3 : 0.3;
+            double a = street_abut_l(w, ov.s) / g.ur, b = street_abut_r(w, ov.s) / g.ur;
+            g.tAb[0] = m_min(a, b); g.tAb[1] = m_max(a, b);
+            for (int e = 0; e < 2; e++) {
+                const double sg = e ? 1 : -1;
+                V3 q = g.c + g.u * (g.tAb[e] + sg * 10);
+                g.cut[e] = g.deck - world_ground(rd, q.x, q.z) <= 2.2;
+                g.tEnd[e] = g.tAb[e];
+                if (g.cut[e]) {                                                    // the cut's rim: where the ground comes up to the deck, or stops rising toward it
+                    double d = 2;
+                    for (; d < 30; d += 1.0) {
+                        V3 x = g.c + g.u * (g.tAb[e] + sg * d), y = g.c + g.u * (g.tAb[e] + sg * (d + 3));
+                        double gx = world_ground(rd, x.x, x.z);
+                        if (g.deck - gx <= 1.0 || (g.deck - gx <= 2.6 && world_ground(rd, y.x, y.z) - gx < 0.25)) break;
+                    }
+                    g.tEnd[e] = g.tAb[e] + sg * d;
+                }
+            }
+        }
+    }
+    return OVER_GEO[i];
+}
+// the bridge whose deck a point of a street lies on (between its ends, within 14 m of its middle line), or -1; and how far along it
+static int over_deck_at(const World& w, V3 p, double* tOut = nullptr) {
+    for (int i = 0; i < w.scene->novers && i < MAX_OVERS; i++) {
+        const SceneOver& ov = w.scene->overs[i];
+        V3 c0 = route_frame(*w.route, ov.s).p;
+        if ((p.x - c0.x) * (p.x - c0.x) + (p.z - c0.z) * (p.z - c0.z) > 150.0 * 150.0) continue;
+        const OverGeo& g = over_geo(w, i);
+        double t = (p.x - g.c.x) * g.u.x + (p.z - g.c.z) * g.u.z, q = m_abs((p.x - g.c.x) * g.u.z - (p.z - g.c.z) * g.u.x);
+        if (q > 14 || t < g.tEnd[0] - 0.03 || t > g.tEnd[1] + 0.03) continue;
+        if (tOut) *tOut = t;
+        return i;
+    }
+    return -1;
+}
+static void ribbon_clips(const World& w, const V3* p, int n) {
+    RIBBON_CLIP.n = 0; RIBBON_CUTS.n = 0;
+    if (n < 1) return;
+    for (int i = 0; i < w.scene->novers && i < MAX_OVERS; i++) {
+        V3 c0 = route_frame(*w.route, w.scene->overs[i].s).p, m = p[n / 2];
+        if ((m.x - c0.x) * (m.x - c0.x) + (m.z - c0.z) * (m.z - c0.z) > 400.0 * 400.0) continue;
+        const OverGeo& g = over_geo(w, i);
+        for (int e = 0; e < 2; e++) {
+            V3 c = g.c + g.u * g.tEnd[e], nn = g.r * (dot(g.u * g.tEnd[e], g.r) > 0 ? 1.0 : -1.0);
+            RIBBON_CLIP.push(ClipPlane{c, nn, g.c + g.u * ((g.tEnd[0] + g.tEnd[1]) / 2), i * 2 + e});
+        }
+    }
+}
 // A street is graded: its height is the ground's, evened out along its length (the
 // ends of each piece are held so pieces meet), then brought to rails or bridge deck.
 // Fills pts (and drop: how far the sides must close down below the surface).
@@ -1401,6 +1728,22 @@ static bool road_points(const World& w, const SceneRoad& road, Vec<V3>& pts, Vec
     V3 mid = pts[pts.n / 2];
     bridge = road.flags & ROAD_BRIDGE; overTrack = near_over(w, mid.x, mid.z, 80);
     for (int i = 0; i < pts.n && !overTrack; i += 2) overTrack = near_over(w, pts[i].x, pts[i].z, 25);     // a long street: wherever it passes over
+    if (overTrack && road.kind <= 3)                    // a point exactly where each bridge's deck ends: its abutment's face, or the rim of the cut
+        for (int o = 0; o < w.scene->novers && o < MAX_OVERS; o++) {
+            V3 c0 = route_frame(rd, w.scene->overs[o].s).p;
+            if ((mid.x - c0.x) * (mid.x - c0.x) + (mid.z - c0.z) * (mid.z - c0.z) > 400.0 * 400.0) continue;
+            const OverGeo& g = over_geo(w, o);
+            for (int e = 0; e < 2; e++)
+                for (int i = 0; i + 1 < pts.n; i++) {
+                    double ta = (pts[i].x - g.c.x) * g.u.x + (pts[i].z - g.c.z) * g.u.z - g.tEnd[e], tb = (pts[i + 1].x - g.c.x) * g.u.x + (pts[i + 1].z - g.c.z) * g.u.z - g.tEnd[e];
+                    if ((ta < 0) == (tb < 0) || m_abs(ta - tb) < 1e-6) continue;
+                    V3 x = pts[i] + (pts[i + 1] - pts[i]) * (ta / (ta - tb));
+                    if (m_abs((x.x - g.c.x) * g.u.z - (x.z - g.c.z) * g.u.x) > 14) continue;
+                    if (m_abs(ta) < 0.05 || m_abs(tb) < 0.05) { (m_abs(ta) < m_abs(tb) ? pts[i] : pts[i + 1]) = x; break; }
+                    pts.push(x); for (int k = pts.n - 1; k > i + 1; k--) pts[k] = pts[k - 1]; pts[i + 1] = x;
+                    break;
+                }
+        }
     for (int i = 0; i < pts.n; i++) pts[i].y = world_ground(rd, pts[i].x, pts[i].z);
     if (road.kind >= ROAD_WATER) return true;
     if (bridge && !overTrack) {                         // any other bridge: level between the ground at its ends, or between its landings over the river
@@ -1428,8 +1771,9 @@ static bool road_points(const World& w, const SceneRoad& road, Vec<V3>& pts, Vec
         double low = g, hw = road.width / 2 + (overTrack ? 1.8 : 0);
         for (int k = -2; k <= 2; k++) { V3 e = pts[i] + across * (hw * k / 2 + (k == 2 ? 1.5 : k == -2 ? -1.5 : 0)); low = m_min(low, world_ground(rd, e.x, e.z)); }
         double above = pts[i].y - low;
-        // over the track the deck is open between the abutments and filled solid outside them
-        bool open = overTrack && ts >= 0 && lat < street_abut_r(w, ts) && lat > street_abut_l(w, ts) && above > 2.0;
+        // over the track the deck is open from one end of the bridge to the other (the points set at its ends are the fill's, or the ground's)
+        double td = 0; int od = overTrack && road.kind <= 3 ? over_deck_at(w, pts[i], &td) : -1;
+        bool open = od >= 0 && td > OVER_GEO[od].tEnd[0] + 0.03 && td < OVER_GEO[od].tEnd[1] - 0.03;
         drop.push(open || (bridge && !overTrack) ? 0.9 : above > 0.3 ? above + 1.5 : 0);
         RP_ABOVE.push(above);
     }
@@ -1866,7 +2210,13 @@ static void build_roads(MeshBuilder& mb, MeshBuilder& lt, const World& w, int id
         auto emit = [&](const V3* P, int n, const double* D) {
             if (n < 2) return;
             const bool deck = bridge || overTrack;
+            if (overTrack) {                                                      // (its fill ends on the faces of the bridge's abutments; its banks are the colour of the land there)
+                ribbon_clips(w, P, n);
+                double ms, ml; route_locate(*w.route, P[n / 2].x, P[n / 2].z, ms, ml);
+                RIBBON_BANK = ground_colour(P[n / 2].x, P[n / 2].z, ms, 0.5, 0.5, 0.25); RIBBON_BANK_SET = true;
+            }
             ribbon(mb, P, n, full, road.kind <= 1 ? 0.15 : 0.13, c, anchor, deck ? D : nullptr, deck, deck ? CONCRETE : bankc());
+            RIBBON_CLIP.n = 0; RIBBON_BANK_SET = false;
             // (P is a stretch of pts, whose places by the line road_points noted, or in Milwaukee a piece cut at a kerb, with none)
             const bool own = P >= pts.d && P < pts.d + pts.n;
             const double* plat = own ? RP_LAT.d + (P - pts.d) : nullptr; const double* pts_s = own ? RP_TS.d + (P - pts.d) : nullptr;
@@ -2866,14 +3216,15 @@ static void build_fixtures(MeshBuilder& mb, MeshBuilder& nb, MeshBuilder& fb, co
             }
         }
     }
-    // railway bridges: plate girders outside and between the tracks, on concrete piers and abutments
+    // railway bridges: plate girders outside and between the tracks (their piers and abutments: bridge_piers, rail_abutments).
+    // A concrete subway of the track elevation has none: its slab and fascia are subway_decks'.
     Col girder = rgb(0.16, 0.17, 0.18), lgirder = rgb(0.25, 0.20, 0.16), conc = rgb(0.58, 0.57, 0.53);
     for (int k = 0; k < 2 + ROUTE_TRACKS; k++) {                                  // outside on the right, outside on the left, and between each pair of tracks
         double x = k == 0 ? 2.3 : k == 1 ? -2.3 : 0;
-        SWEEP_LAT = k == 0 ? lat_girder_r : k == 1 ? lat_girder_l : LAT_MID[k - 2];
-        for (int pass = 1; pass <= 2; pass++) {                                   // ordinary bridges: girders standing above the rails outside; the 'L' structure: all below the deck
+        for (int pass = 1; pass <= 2; pass++) {                                   // plate-girder bridges: girders standing above the rails outside; the 'L' structure: all below the deck
             double top = k < 2 && pass == 1 ? 1.1 : -0.37;                         // (below: a hair under the decks, so that a deck laid across a girder at a junction hides it)
             SWEEP_SPANS = pass;
+            SWEEP_LAT = k == 0 ? lat_girder_r : k == 1 ? lat_girder_l : LAT_MID[k - 2];
             Col gc = pass == 2 ? lgirder : girder;
             ProfPt g[] = {{x - 0.13, -2.0, gc}, {x - 0.13, top, gc}, {x - 0.13, top, scale(gc, 1.3)}, {x + 0.13, top, scale(gc, 1.3)}, {x + 0.13, top, gc}, {x + 0.13, -2.0, gc}};
             sweep(mb, rd, anchor, s0, s1, 5, 0, g, 2, false, 0, 2); sweep(mb, rd, anchor, s0, s1, 5, 0, g + 2, 2, false, 0, 2); sweep(mb, rd, anchor, s0, s1, 5, 0, g + 4, 2, false, 0, 2);
@@ -2991,25 +3342,6 @@ static void build_fixtures(MeshBuilder& mb, MeshBuilder& nb, MeshBuilder& fb, co
                 }
             }
             continue;
-        }
-        int n = (int)((sp.s1 - sp.s0) / 24) + 1;
-        for (int k = 1; k < n; k++) {
-            bool endp = false;
-            // abutments fill the first metres inside each end, where the ground falls away; piers between
-            double half = 0.6;
-            double s = sp.s0 + (sp.s1 - sp.s0) * k / n;
-            if (s <= s0 || s > s1) continue;
-            if (AREAS && ev_no_pier(*AREAS, s)) continue;                         // a station house under the deck carries it (src/ev_stations.cpp)
-            Frame f = route_frame(rd, s);
-            double y1 = f.p.y - (endp ? 0.5 : 2.0), y0 = m_min(m_min(route_ground(rd, s, rd.noffs / 2 - 1), route_ground(rd, s, rd.noffs / 2)), m_min(strip_height(rd, s, route_left(rd, s) - 8), strip_height(rd, s, 8))) - 1.5;
-            if (y0 > y1 - 0.5) y0 = y1 - 0.5;
-            V3 c = f.p - anchor, l = f.r * (route_left(rd, s) - (endp ? 4.2 : 3.0)), r = f.r * (endp ? 4.2 : 3.0), t = f.t * half;
-            V3 q[4] = {c + l - t, c + r - t, c + r + t, c + l + t};
-            for (int e = 0; e < 4; e++) {
-                V3 a = q[e], b = q[(e + 1) % 4];
-                a.y = b.y = y0 - anchor.y; V3 a1 = a, b1 = b; a1.y = b1.y = y1 - anchor.y;
-                mb.quad(b, a, a1, b1, scale(conc, e & 1 ? 0.85 : 1.0));
-            }
         }
     }
 }
@@ -3549,15 +3881,19 @@ static void build_branches(MeshBuilder& mb, MeshBuilder& nb, MeshBuilder& fb, co
             // Where the route crosses a street on a girder bridge, a track running beside it crosses on one
             // like it: plate girders standing above the rails either side, a floor between, and a concrete
             // abutment at each end, in the place of its shoulders and banks (which ran down into the street).
-            double u0 = 0, u1 = 0; bool bridged = false; int face0 = 0, face1 = 0;
+            double u0 = 0, u1 = 0; bool bridged = false; int face0 = 0, face1 = 0, spanK = -1, endAt[2] = {0, 1};
             double sA = bp.sA, sB = bp.sB, lA = bp.lA, lB = bp.lB;
             if (n > 1) { route_locate(rd, Aw.x, Aw.z, sA, lA); route_locate(rd, Bw.x, Bw.z, sB, lB); }
             if (!(p.kind & 1024) && beside && m_abs(sB - sA) > 0.5)
                 for (int k = 0; k < rd.nspans && !bridged; k++) {
                     const RouteSpan& sp = rd.spans[k];
-                    if (sp.kind != SPAN_BRIDGE || sp.s1 - sp.s0 > LONG_SPAN || m_max(sA, sB) <= sp.s0 || m_min(sA, sB) >= sp.s1) continue;
-                    double f0 = (sp.s0 - sA) / (sB - sA), f1 = (sp.s1 - sA) / (sB - sA);
-                    if (f0 > f1) { double tt = f0; f0 = f1; f1 = tt; }
+                    if (sp.kind != SPAN_BRIDGE || sp.s1 - sp.s0 > LONG_SPAN) continue;
+                    // (the span's ends where this track meets the abutments' own lines, which lie on the slant where the street does)
+                    const double e0 = sweep_cross(rd, k, 0, (lA + lB) * 0.5), e1 = sweep_cross(rd, k, 1, (lA + lB) * 0.5);
+                    if (m_max(sA, sB) <= e0 || m_min(sA, sB) >= e1) continue;
+                    double f0 = (e0 - sA) / (sB - sA), f1 = (e1 - sA) / (sB - sA);
+                    spanK = k; endAt[0] = 0; endAt[1] = 1;
+                    if (f0 > f1) { double tt = f0; f0 = f1; f1 = tt; endAt[0] = 1; endAt[1] = 0; }
                     face0 = f0 >= 0 && f0 < 1; face1 = f1 > 0 && f1 <= 1;                  // the span's ends that fall within this piece of track
                     u0 = m_clamp(f0, 0, 1); u1 = m_clamp(f1, 0, 1); bridged = u1 - u0 > 0.01;
                 }
@@ -3680,13 +4016,34 @@ static void build_branches(MeshBuilder& mb, MeshBuilder& nb, MeshBuilder& fb, co
                 for (int sd = -1; sd <= 1; sd += 2) {
                     if (track_within((Aw + Bw) * 0.5 + ra * (sd * 4.0), 3.4, self, false, 0.5)) continue;      // (not between tracks that stand on the same fill)
                     V3 t0 = at(0, sd * fw, -FORM_DROP), t1 = at(1, sd * fw, -FORM_DROP), b0 = at(0, sd * fw, -(ha + 0.4)), b1 = at(1, sd * fw, -(hb + 0.4));
-                    if (sd < 0) mb.quad(b0, b1, t1, t0, wallc); else mb.quad(t0, t1, b1, b0, wallc);
+                    face4(mb, b0, b1, t1, t0, ra * (double)sd, wallc);              // (its face turned outward: it had been lit from inside the fill)
+                }
+                // Where such a fill ends and the track goes on over steel (the tracks carried over our cut north of Howard
+                // Street), an abutment across its end from wall to wall: the breast down into the ground, the seat under
+                // the steel's girders, the back wall up to the ballast. (One looked into an open box from our track.)
+                for (int e = 0; e < 2; e++) {
+                    if (e ? j != n - 1 : j != 0) continue;
+                    const int nk = e ? (q.next >= 0 ? q.kind : 0) : (prev >= 0 ? BRANCH_RAILS[prev].kind : 0);
+                    if (!(nk & 1) || (nk & 1024)) continue;
+                    const V3 outv = t * (e ? 1.0 : -1.0), o6 = outv * 0.6, c0 = e ? Bw : Aw, r0 = e ? rb : ra;
+                    const double wx = fw + 0.12, h0 = e ? hb : ha;
+                    double low = h0;                                                  // how far down the ground lies: under the end's middle, its corners, and before it
+                    for (int k = -1; k <= 1; k++) for (int f2 = 0; f2 <= 1; f2++) { V3 g2 = c0 + r0 * (k * wx) + outv * (f2 * 1.5); low = m_max(low, c0.y - world_ground(rd, g2.x, g2.z)); }
+                    const double yb = -(low + 0.6);
+                    if (yb > -2.3) continue;                                          // (no height to speak of: the steel's own girder closes it)
+                    V3 l0 = at(e, -wx, -2.03), r1 = at(e, wx, -2.03);
+                    auto Y = [&](V3 v, double y) { v.y += y + 2.03; return v; };      // (a point of the end's line at height y under the rails)
+                    face4(mb, Y(l0, yb) + o6, Y(r1, yb) + o6, r1 + o6, l0 + o6, outv, wallc);
+                    face4(mb, l0 + o6, r1 + o6, r1, l0, up, scale(wallc, 1.08));
+                    face4(mb, l0, r1, Y(r1, -0.23), Y(l0, -0.23), outv, scale(wallc, 0.96));
+                    face4(mb, Y(l0, yb), Y(l0, yb) + o6, l0 + o6, l0, r0 * -1.0, scale(wallc, 0.94));
+                    face4(mb, Y(r1, yb), Y(r1, yb) + o6, r1 + o6, r1, r0, scale(wallc, 0.94));
                 }
             }
             if (!bridged) { run_out(0, 1); continue; }
             run_out(0, u0); run_out(u1, 1);
             {
-                const Col girder = rgb(0.16, 0.17, 0.18), gtop = scale(girder, 1.3), conc = snowed(rgb(0.58, 0.57, 0.53), 0.2);
+                const Col girder = rgb(0.16, 0.17, 0.18), gtop = scale(girder, 1.3);
                 Frame rf = route_frame(rd, (sA + sB) * 0.5);
                 double left = route_left(rd, (sA + sB) * 0.5), fromOurs = lA > 0 ? lA : lA < left ? left - lA : 0;      // how far from the nearest of our own tracks
                 int inner = (lA > 0 ? -1 : 1) * (dot(ra, rf.r) > 0 ? 1 : -1);                   // the side of this track that faces ours
@@ -3698,16 +4055,43 @@ static void build_branches(MeshBuilder& mb, MeshBuilder& nb, MeshBuilder& fb, co
                     stripU(u0, u1, x - 0.13, -2.0, x - 0.13, 1.1, girder, girder); stripU(u0, u1, x - 0.13, 1.1, x + 0.13, 1.1, gtop, gtop); stripU(u0, u1, x + 0.13, 1.1, x + 0.13, -2.0, girder, girder);
                 }
                 for (int e = 0; e < 2; e++) {
-                    if (!(e ? face1 : face0)) continue;
-                    double u = e ? u1 : u0; V3 back = t * (e ? 1.0 : -1.0);                     // behind the face: into the fill
-                    V3 c0 = Aw + (Bw - Aw) * u, in = c0 - back * 3.0;
-                    double yb = m_min(world_ground(rd, in.x, in.z), world_ground(rd, c0.x, c0.z)) - 0.6 - c0.y;      // down to the street
-                    if (yb > -2.2) yb = -2.2;
-                    V3 l0 = lerpAt(u, -2.75, -0.30), r0 = lerpAt(u, 2.75, -0.30), l1 = lerpAt(u, -2.75, yb), r1 = lerpAt(u, 2.75, yb);
-                    V3 bk = back * 1.6;
-                    if (e) { mb.quad(l1, r1, r0, l0, conc); } else { mb.quad(r1, l1, l0, r0, conc); }
-                    mb.quad(l1 + bk, l1, l0, l0 + bk, scale(conc, 0.9)); mb.quad(r1, r1 + bk, r0 + bk, r0, scale(conc, 0.9));
-                    mb.quad(l0, r0, r0 + bk, l0 + bk, scale(conc, 1.05));
+                    if (!(e ? face1 : face0) || spanK < 0) continue;
+                    // Its abutment, in the plane of the main line's own at this end of the span and of the same concrete: the
+                    // breast under the track with the seat for its girders, a pier each side, and wings in line whose tops
+                    // fall with its shoulders' slope to the ground (rail_abutments has the form's sources).
+                    const Abut& ab = ABUTS[spanK][endAt[e]];
+                    const double u = e ? u1 : u0, pour = 0.96 + 0.07 * hash2(spanK, 11 + endAt[e]);
+                    const Col cc = scale(CONCRETE, pour), cs = scale(cc, 0.96), cp = scale(COPING, pour);
+                    const V3 c0 = Aw + (Bw - Aw) * u, along = normalize(ab.r + ab.t * ab.tan);
+                    V3 in = cross(up, along); if (dot(in, ab.t) * ab.dir < 0) in = in * -1.0;
+                    const V3 outv = in * -1.0;
+                    auto Q = [&](double l, double o, double y) { V3 q = c0 + along * l + outv * o; q.y = c0.y + y; return q - anchor; };
+                    auto gnd = [&](double l, double o) { V3 q = c0 + along * l + outv * o; return world_ground(rd, q.x, q.z) - c0.y; };
+                    double bot = m_min(m_min(gnd(-3, 1.5), gnd(3, 1.5)), gnd(0, 1.5)) - 2.0;
+                    if (bot > -2.6) bot = -2.6;
+                    const double S = 0.77, PR = 0.87, WG = 0.62, BK = 0.35, hw2 = 2.45, pw = 3.05;
+                    face4(mb, Q(-hw2, S, bot), Q(hw2, S, bot), Q(hw2, S, -2.03), Q(-hw2, S, -2.03), outv, cc);
+                    face4(mb, Q(-hw2, S, -2.03), Q(hw2, S, -2.03), Q(hw2, 0, -2.03), Q(-hw2, 0, -2.03), up, cp);
+                    face4(mb, Q(-hw2, 0, -2.03), Q(hw2, 0, -2.03), Q(hw2, 0, -0.23), Q(-hw2, 0, -0.23), outv, cs);
+                    face4(mb, Q(-hw2, 0, -0.23), Q(hw2, 0, -0.23), Q(hw2, -BK, -0.23), Q(-hw2, -BK, -0.23), up, cp);
+                    face4(mb, Q(-hw2, -BK, -0.75), Q(hw2, -BK, -0.75), Q(hw2, -BK, -0.23), Q(-hw2, -BK, -0.23), in, cs);
+                    for (int sd = -1; sd <= 1; sd += 2) {
+                        const V3 side = along * (double)sd;
+                        face4(mb, Q(sd * hw2, PR, bot), Q(sd * pw, PR, bot), Q(sd * pw, PR, -0.25), Q(sd * hw2, PR, -0.25), outv, cc);
+                        face4(mb, Q(sd * hw2, S, bot), Q(sd * hw2, PR, bot), Q(sd * hw2, PR, -2.03), Q(sd * hw2, S, -2.03), side * -1.0, cs);
+                        face4(mb, Q(sd * hw2, -BK, -2.03), Q(sd * hw2, PR, -2.03), Q(sd * hw2, PR, -0.25), Q(sd * hw2, -BK, -0.25), side * -1.0, cs);
+                        face4(mb, Q(sd * pw, -BK, bot), Q(sd * pw, PR, bot), Q(sd * pw, PR, -0.25), Q(sd * pw, -BK, -0.25), side, cs);
+                        face4(mb, Q(sd * hw2, PR, -0.25), Q(sd * pw, PR, -0.25), Q(sd * pw, -BK, -0.25), Q(sd * hw2, -BK, -0.25), up, cp);
+                        face4(mb, Q(sd * hw2, -BK, -2.6), Q(sd * pw, -BK, -2.6), Q(sd * pw, -BK, -0.25), Q(sd * hw2, -BK, -0.25), in, cs);
+                        // the wing, down the shoulder's own slope (as run_out lays it) to the ground
+                        const double dsh = -FORM_DROP - gnd(sd * (edge + 1.0), -1.5), wdt = m_clamp(1.5 * (dsh + 0.15), 0.9, 14.0), lf = edge + wdt;
+                        if (dsh < 0.5 || lf < pw + 0.8) continue;
+                        const double yf = m_min(gnd(sd * lf, -1.5), -FORM_DROP), y1 = -FORM_DROP + (yf + FORM_DROP) * (pw - edge) / (lf - edge);
+                        const double wb = m_min(bot, gnd(sd * lf, 1.5) - 2.0);
+                        face4(mb, Q(sd * pw, WG, wb), Q(sd * lf, WG, wb), Q(sd * lf, WG, yf), Q(sd * pw, WG, y1 + 0.25), outv, cc);
+                        face4(mb, Q(sd * pw, WG, y1 + 0.25), Q(sd * lf, WG, yf), Q(sd * lf, -0.10, yf), Q(sd * pw, -0.10, y1 + 0.25), up, cp);
+                        face4(mb, Q(sd * pw, -0.10, y1 - 0.4), Q(sd * lf, -0.10, yf - 0.4), Q(sd * lf, -0.10, yf), Q(sd * pw, -0.10, y1 + 0.25), in, cs);
+                    }
                 }
             }
         }
@@ -3973,150 +4357,415 @@ static void build_substations(MeshBuilder& mb, const World& w, int idx, V3 ancho
 // The walls either side of the 'L' embankment: mass concrete, vertical, with a coping at
 // the level of the tracks and no railing on it: the walls "extend up to track height" (HAER
 // IL-1197-B), and a photograph of 1953 from Loyola's platform shows the coping bare (docs/DATA.md).
+// At a bridge the wall ends on the abutment's own line (where its face, on the slant or square, meets the wall's), and the
+// abutment's pier carries its face on to the street (rail_abutments). (Before: the walls and their copings were lit from
+// the wrong side, their faces turned into the fill: dark in the sun and bright in the shade. And a wall ran on up to 10 m
+// past an abutment into the street, or stopped short of it.)
 static void retaining_walls(MeshBuilder& mb, const RouteData& rd, V3 anchor, double s0) {
     const Col conc = {168, 163, 150, 255}, cope = {186, 182, 170, 255};
+    const V3 upv = {0, 1, 0};
     int half = rd.noffs / 2;
     for (int side = -1; side <= 1; side += 2)
         for (int j = 0; j < (int)(SECTION_LEN / 10); j++) {
             double a = s0 + j * 10.0, b = a + 10.0;
             if (!walled(rd, a, side) || !walled(rd, b, side)) continue;
-            if (under_bridge(rd, a + 0.5) > 0 && under_bridge(rd, b - 0.5) > 0) continue;       // open under the bridges
-            Frame fa = route_frame(rd, a), fb = route_frame(rd, b);
-            double la = side > 0 ? FORM_R + WALL_OUT : form_l(rd, a) - WALL_OUT, lb = side > 0 ? FORM_R + WALL_OUT : form_l(rd, b) - WALL_OUT;
-            V3 pa = fa.p + fa.r * la - anchor, pb = fb.p + fb.r * lb - anchor;
-            // where a side track leaves across the wall's line the wall stops under its bed: no coping across it
-            bool crossed = track_within((fa.p + fa.r * la + fb.p + fb.r * lb) * 0.5, 7.0, -1, true, 0.5);
-            double ta = fa.p.y - (crossed ? 0.62 : 0.30) - anchor.y, tb = fb.p.y - (crossed ? 0.62 : 0.30) - anchor.y;
-            double ga = m_min(route_ground(rd, a, side > 0 ? half : half - 1), route_ground(rd, b, side > 0 ? half : half - 1)) - 2.5 - anchor.y;
-            V3 a0 = pa, b0 = pb, a1 = pa, b1 = pb; a0.y = b0.y = ga; a1.y = ta; b1.y = tb;
-            double h = 0.92 + 0.12 * hash2((int)(a / 10), side + 5);                             // pour to pour, the concrete weathers differently
-            if (side > 0) mb.quad(b0, a0, a1, b1, scale(conc, h)); else mb.quad(a0, b0, b1, a1, scale(conc, h));
-            if (crossed) continue;
-            V3 in = (side > 0 ? fa.r : fa.r * -1.0) * -0.5, up = {0, 0.28, 0}, out = (side > 0 ? fa.r : fa.r * -1.0) * 0.07;
-            if (side > 0) { mb.quad(b1 + out, a1 + out, a1 + out + up, b1 + out + up, cope); mb.quad(a1 + out + up, a1 + in + up, b1 + in + up, b1 + out + up, cope); }
-            else { mb.quad(a1 + out, b1 + out, b1 + out + up, a1 + out + up, cope); mb.quad(a1 + in + up, a1 + out + up, b1 + out + up, b1 + in + up, cope); }
+            // the piece from a to b, or the parts of it that are not under a bridge: cut where an abutment's line crosses the wall's
+            double cutAt[4]; int nc = 0;
+            for (int i = 0; i < rd.nspans && i < 256 && nc < 4; i++) {
+                if (rd.spans[i].kind != SPAN_BRIDGE) continue;
+                for (int e = 0; e < 2 && nc < 4; e++) {
+                    if (m_abs(ABUTS[i][e].face - (a + 5)) > abut_reach(ABUTS[i][e]) + 6) continue;
+                    double l = side > 0 ? FORM_R + WALL_OUT : form_l(rd, ABUTS[i][e].face) - WALL_OUT, c = sweep_cross(rd, i, e, l);
+                    if (c > a + 0.01 && c < b - 0.01) cutAt[nc++] = c;
+                }
+            }
+            for (int x = 1; x < nc; x++) for (int y = x; y > 0 && cutAt[y] < cutAt[y - 1]; y--) { double tmp = cutAt[y]; cutAt[y] = cutAt[y - 1]; cutAt[y - 1] = tmp; }
+            for (int part = 0; part <= nc; part++) {
+                double pa = part ? cutAt[part - 1] : a, pb = part < nc ? cutAt[part] : b;
+                if (pb - pa < 0.02) continue;
+                Frame fa = route_frame(rd, pa), fb = route_frame(rd, pb), fm = route_frame(rd, (pa + pb) / 2);
+                double la = side > 0 ? FORM_R + WALL_OUT : form_l(rd, pa) - WALL_OUT, lb = side > 0 ? FORM_R + WALL_OUT : form_l(rd, pb) - WALL_OUT;
+                if (span_under(rd, (pa + pb) / 2, fm.p + fm.r * ((la + lb) / 2)) >= 0) continue;      // open under the bridges
+                V3 pA = fa.p + fa.r * la - anchor, pB = fb.p + fb.r * lb - anchor;
+                // where a side track leaves across the wall's line the wall stops under its bed: no coping across it
+                bool crossed = track_within((fa.p + fa.r * la + fb.p + fb.r * lb) * 0.5, 7.0, -1, true, 0.5);
+                double ta = fa.p.y - (crossed ? 0.62 : 0.30) - anchor.y, tb = fb.p.y - (crossed ? 0.62 : 0.30) - anchor.y;
+                double ga = m_min(route_ground(rd, a, side > 0 ? half : half - 1), route_ground(rd, b, side > 0 ? half : half - 1)) - 2.5 - anchor.y;
+                V3 a0 = pA, b0 = pB, a1 = pA, b1 = pB; a0.y = b0.y = ga; a1.y = ta; b1.y = tb;
+                double h = 0.92 + 0.12 * hash2((int)(a / 10), side + 5);                             // pour to pour, the concrete weathers differently
+                V3 outv = (side > 0 ? fm.r : fm.r * -1.0);
+                face4(mb, a0, b0, b1, a1, outv, scale(conc, h));
+                if (crossed) continue;
+                V3 in = outv * -0.5, up = {0, 0.28, 0}, out = outv * 0.07;
+                face4(mb, a1 + out, b1 + out, b1 + out + up, a1 + out + up, outv, cope);
+                face4(mb, a1 + out + up, b1 + out + up, b1 + in + up, a1 + in + up, upv, cope);
+            }
         }
 }
 
 // ---- abutments ----
-// A wall standing on the points a -> b (seen from its face, a on the left), from bottom
-// to the tops ya, yb, `thick` deep behind the face, with a coping along the top.
-static void wall_block(MeshBuilder& mb, V3 a, V3 b, double ya, double yb, double bottom, double thick, V3 anchor) {
-    V3 d = b - a; d.y = 0;
-    V3 back = normalize(cross(V3{0, 1, 0}, d)) * -thick;
-    a = a - anchor; b = b - anchor; bottom -= anchor.y; ya -= anchor.y; yb -= anchor.y;
-    auto P = [&](V3 p, double y, bool rear) { V3 q = rear ? p + back : p; q.y = y; return q; };
-    const double cp = 0.35;                                                      // coping depth
-    mb.quad(P(a, bottom, 0), P(b, bottom, 0), P(b, yb - cp, 0), P(a, ya - cp, 0), CONCRETE);
-    mb.quad(P(b, bottom, 1), P(a, bottom, 1), P(a, ya - cp, 1), P(b, yb - cp, 1), scale(CONCRETE, 0.9));
-    mb.quad(P(b, bottom, 0), P(b, bottom, 1), P(b, yb - cp, 1), P(b, yb - cp, 0), scale(CONCRETE, 0.85));
-    mb.quad(P(a, bottom, 1), P(a, bottom, 0), P(a, ya - cp, 0), P(a, ya - cp, 1), scale(CONCRETE, 0.85));
-    V3 out = normalize(back) * -0.06, e = normalize(d) * 0.06;                   // the coping stands a little proud
-    V3 a0 = P(a, ya - cp, 0) + out - e, b0 = P(b, yb - cp, 0) + out + e, a1 = P(a, ya - cp, 1) - out - e, b1 = P(b, yb - cp, 1) - out + e, up = {0, cp, 0};
-    mb.quad(a0, b0, b0 + up, a0 + up, COPING); mb.quad(b1, a1, a1 + up, b1 + up, scale(COPING, 0.9));
-    mb.quad(b0, b1, b1 + up, b0 + up, scale(COPING, 0.88)); mb.quad(a1, a0, a0 + up, a1 + up, scale(COPING, 0.88));
-    mb.quad(a0 + up, b0 + up, b1 + up, a1 + up, COPING);
-}
-// Railway over street: a mass-concrete abutment at each end of the span, after the
-// practice of the 1920s (Baker's Treatise on Masonry Construction; Illinois Central
-// concrete specifications): a vertical breast wall across the bank, and wing walls
-// flared 30 degrees back from it whose tops fall with the 1.5:1 slope of the bank and
-// stop about a metre high, the earth wrapping round their ends. Everything stands on
-// footings well below the ground, so nothing can show under it.
-static void rail_abutments(MeshBuilder& mb, const RouteData& rd, V3 anchor, double s0) {
-    for (int i = 0; i < rd.nspans && i < 256; i++) {
-        const RouteSpan& sp = rd.spans[i];
-        if (sp.kind != SPAN_BRIDGE) continue;
-        for (int e = 0; e < 2; e++) {
-            const Abut& ab = ABUTS[i][e];
-            if (ab.face < s0 || ab.face >= s0 + SECTION_LEN) continue;
-            double bank = e ? 1 : -1;                                            // which way the embankment lies
-            Frame f = route_frame(rd, ab.face), fs = route_frame(rd, ab.step);
-            V3 u = ab.u, n = normalize(cross(V3{0, 1, 0}, u));                    // along the wall (to the right), and square to it
-            if (dot(n, f.t) * bank < 0) n = n * -1.0;                            // into the bank
-            double ur = dot(u, f.r);
-            const double RW = 4.5, LW = route_left(rd, ab.face) - 4.5;
-            V3 cR = f.p + u * (RW / ur), cL = f.p + u * (LW / ur);
-            double yF = f.p.y - FORM_DROP + 0.04, yg = 1e30;
-            for (double l = LW - 9.5; l <= 14.01; l += 3.5) {                     // the ground in front of the wall
-                V3 q = f.p + u * (l / ur) - n * 1.5; double qs, ql;
-                route_locate(rd, q.x, q.z, qs, ql);
-                yg = m_min(yg, strip_height(rd, m_clamp(qs, sp.s0 + 0.5, sp.s1 - 0.5), ql));
+// Railway over a street, a stream or another railway: one mass-concrete abutment at each end of the span, a single wall
+// in the plane of the bridge's end that closes the whole section of the bank (docs/DATA.md, "Bridge abutments rebuilt",
+// for the photographs each part is from). Across the tracks: the breast wall, vertical, with the bridge seat on it under
+// the girders' ends and the back wall behind them up to the ballast; a pier at each end of the seat standing a little
+// forward of it and up to the top of the bank; and beyond, in line with the breast, the wings, whose tops fall with the
+// bank's own slope to nothing at its foot (the Elgin, Joliet & Eastern's abutments over the North Shore at North Chicago,
+// 1905, are this; so is the Evanston embankment's Colfax Street, 1930). Between retaining walls (the North Side and
+// Evanston embankments) the wall runs from one retaining wall to the other and they end on it; a wing goes on beyond
+// only where earth is banked against the retaining wall's foot.
+// Everything is built on the two rows of ground build_terrain laid along the wall (ABUT_ROWS): the wall's top is the
+// bank's row and a coping, its foot is below the street's row, so nothing shows between wall and ground whatever the
+// bank. Faces are vertical. ASSUMED: the dimensions (seat 0.75 m, piers 0.6 m square in plan, wings 0.7 m thick, coping
+// 0.25 m proud of the bank) and that every bridge not otherwise known was built so.
+const double ABUT_SEAT = 0.75, ABUT_PIER = 0.85, ABUT_WING = 0.60, ABUT_BACK = 0.35, ABUT_GIRDER = 2.03;
+static void rail_abutments(MeshBuilder& mb, const RouteData& rd, V3 anchor, double /*s0*/) {
+    const V3 up = {0, 1, 0};
+    for (int q = 0; q < ABUT_ROWS.n; q++) {
+        const AbutRow& ar = ABUT_ROWS[q]; const Abut& ab = ABUTS[ar.span][ar.end];
+        const V3 along = normalize(ab.r + ab.t * ab.tan); V3 in = cross(up, along); if (dot(in, ab.t) * ab.dir < 0) in = in * -1.0;
+        const V3 out = in * -1.0;                                                // toward the span
+        const double fl = form_l(rd, ab.face), fr = FORM_R;
+        const bool wall[2] = {walled(rd, ab.face + ab.dir * 6, -1), walled(rd, ab.face + ab.dir * 6, 1)};
+        const bool subway = ab.type == BRIDGE_SUBWAY;
+        auto rail = [&](double l) { return route_frame(rd, ab.face + ab.tan * m_clamp(l, ab.lo, ab.hi)).p.y; };
+        // a point of the wall: l out from our track, o before its line (toward the span), at height y
+        auto P = [&](double l, double o, double y) { V3 p = abut_point(ab, l) + out * o; p.y = y; return p - anchor; };
+        // The seat's ends, and where the concrete across the tracks ends each side: at the retaining wall's face, or a pier's width out.
+        double seat[2] = {fl - 0.45, fr + 0.45}, end[2];
+        if (const StreetRun* sr = street_run(ab.face)) { seat[0] = m_min(seat[0], lat_street(rd, ab.face) - sr->half - 1.6); seat[1] = m_max(seat[1], lat_street(rd, ab.face) + sr->half + 1.6); }
+        for (int sd = 0; sd < 2; sd++) {
+            double edge = sd ? fr : fl, sg = sd ? 1 : -1;
+            if (wall[sd]) { end[sd] = edge + sg * WALL_OUT; if (subway) seat[sd] = end[sd]; }
+            else { if (subway) seat[sd] = edge + sg * 1.05; end[sd] = subway ? seat[sd] : seat[sd] + sg * 0.6; }
+            if (sg * (end[sd] - seat[sd]) < 0) end[sd] = seat[sd];
+        }
+        double bot = 1e30;
+        for (int i = 0; i < ar.n; i++) if (ar.src[i] != COL_GRID && ar.lat[i] > end[0] - 12 && ar.lat[i] < end[1] + 12) bot = m_min(bot, (double)ar.front[i].y);
+        bot -= 2.5;
+        const double pour = 0.96 + 0.07 * hash2(ar.span, 11 + ar.end);            // (each abutment's concrete weathered a little differently)
+        const Col conc = scale(CONCRETE, pour), cope = scale(COPING, pour), concS = scale(conc, 0.96);
+        const double yl = rail(seat[0]), yr = rail(seat[1]);
+        const double drop = subway ? 1.95 : ABUT_GIRDER;                          // the seat, under the girders' ends (a subway's slab: under its soffit)
+        // the breast wall, the seat on it, and the back wall behind the girders' ends up to the ballast
+        face4(mb, P(seat[0], ABUT_SEAT, bot), P(seat[1], ABUT_SEAT, bot), P(seat[1], ABUT_SEAT, yr - drop), P(seat[0], ABUT_SEAT, yl - drop), out, conc);
+        face4(mb, P(seat[0], ABUT_SEAT, yl - drop), P(seat[1], ABUT_SEAT, yr - drop), P(seat[1], 0, yr - drop), P(seat[0], 0, yl - drop), up, cope);
+        face4(mb, P(seat[0], 0, yl - drop), P(seat[1], 0, yr - drop), P(seat[1], 0, yr - 0.23), P(seat[0], 0, yl - 0.23), out, concS);
+        face4(mb, P(seat[0], 0, yl - 0.23), P(seat[1], 0, yr - 0.23), P(seat[1], -ABUT_BACK, yr - 0.23), P(seat[0], -ABUT_BACK, yl - 0.23), up, cope);
+        face4(mb, P(seat[0], -ABUT_BACK, yl - 0.75), P(seat[1], -ABUT_BACK, yr - 0.75), P(seat[1], -ABUT_BACK, yr - 0.23), P(seat[0], -ABUT_BACK, yl - 0.23), in, concS);
+        for (int sd = 0; sd < 2; sd++) {
+            const double sg = sd ? 1 : -1, ls = seat[sd], le = end[sd], y = rail(ls);
+            const V3 side = along * sg;                                           // outward along the wall
+            if (subway || sg * (le - ls) < 0.05) {
+                // no pier: the breast's own end, and the back wall's
+                face4(mb, P(ls, 0, bot), P(ls, ABUT_SEAT, bot), P(ls, ABUT_SEAT, y - drop), P(ls, 0, y - drop), side, concS);
+                if (!wall[sd]) face4(mb, P(ls, -ABUT_BACK, y - 2.6), P(ls, 0, y - 2.6), P(ls, 0, y - 0.23), P(ls, -ABUT_BACK, y - 0.23), side, concS);
+            } else {
+                // the pier at the seat's end: up to the top of the bank (or of the retaining wall's coping), a little forward of the breast
+                const double top = y - (wall[sd] ? 0.02 : 0.25);
+                face4(mb, P(ls, ABUT_PIER, bot), P(le, ABUT_PIER, bot), P(le, ABUT_PIER, top), P(ls, ABUT_PIER, top), out, conc);
+                face4(mb, P(ls, ABUT_SEAT, bot), P(ls, ABUT_PIER, bot), P(ls, ABUT_PIER, y - drop), P(ls, ABUT_SEAT, y - drop), side * -1.0, concS);
+                face4(mb, P(ls, -ABUT_BACK, y - drop), P(ls, ABUT_PIER, y - drop), P(ls, ABUT_PIER, top), P(ls, -ABUT_BACK, top), side * -1.0, concS);
+                face4(mb, P(le, wall[sd] ? 0 : -ABUT_BACK, bot), P(le, ABUT_PIER, bot), P(le, ABUT_PIER, top), P(le, wall[sd] ? 0 : -ABUT_BACK, top), side, concS);
+                face4(mb, P(ls, ABUT_PIER, top), P(le, ABUT_PIER, top), P(le, -ABUT_BACK, top), P(ls, -ABUT_BACK, top), up, cope);
+                face4(mb, P(ls, -ABUT_BACK, y - 2.6), P(le, -ABUT_BACK, y - 2.6), P(le, -ABUT_BACK, top), P(ls, -ABUT_BACK, top), in, concS);
             }
-            double H = yF - yg, bottom = yg - 3.5;
-            // breast wall, faced toward the span; its top is the bridge seat and backwall, up to the formation
-            if (e) wall_block(mb, cR, cL, yF, yF, bottom, 1.3, anchor); else wall_block(mb, cL, cR, yF, yF, bottom, 1.3, anchor);
-            // the formation carried from where the ground steps down, out to the slanted wall
-            {
-                V3 sR = fs.p + fs.r * RW, sL = fs.p + fs.r * LW, q[4] = {cL, cR, sR, sL};
-                // (once, facing up, and clear below the coping of the wall it runs out to: it was drawn twice on one
-                // plane, back to back, a centimetre under the coping's top, and the three flickered through one another)
-                for (V3& p : q) { p = p - anchor; p.y = yF - 0.07 - anchor.y; }
-                Col cinder = snowed(rgb(0.42, 0.39, 0.35), 0.55);
-                if (cross(q[1] - q[0], q[2] - q[0]).y > 0) mb.quad(q[0], q[1], q[2], q[3], cinder); else mb.quad(q[3], q[2], q[1], q[0], cinder);
-            }
-            if (H < 1.6) continue;
-            double L = m_max(1.73 * (H - 1.0), 2.5);
-            bool inWalls = walled(rd, ab.face + bank * 6, 1) || walled(rd, ab.face + bank * 6, -1);     // the retaining walls take the place of wings
-            for (int side = -1; side <= 1 && !inWalls; side += 2) {
-                V3 c = side > 0 ? cR : cL;
-                V3 dir = u * (0.866 * side) + n * 0.5, end = c + dir * L;
-                bool cornerOnLeft = (side > 0) == (e == 0);                      // seen from the street, is the breast corner on the left?
-                if (cornerOnLeft) wall_block(mb, c, end, yF, yg + 1.0, bottom, 0.6, anchor); else wall_block(mb, end, c, yg + 1.0, yF, bottom, 0.6, anchor);
-                // the bank behind the wing: from the edge of the formation down to the wing's top
-                double edge = side > 0 ? FORM_R : form_l(rd, ab.face), back = m_max(dot(end - f.p, f.t) * bank, m_abs(ab.step - ab.face)) + 4.0;
-                V3 fe = f.p + u * (edge / ur), fb = route_frame(rd, ab.face + bank * back).p + f.r * edge, eb = end + f.t * (bank * 4.0);
-                V3 q[5] = {fe, c, end, eb, fb}; double y[5] = {yF, yF - 0.02, yg + 0.98, yg + 0.5, yF};
-                for (int k = 0; k < 5; k++) { q[k] = q[k] - anchor; q[k].y = y[k] - anchor.y; }
-                Col earth = grass(0.5, 0.5, 0.3, prairie(ab.face));
-                auto tri = [&](int a, int b, int cc) {
-                    V3 nn = normalize(cross(q[b] - q[a], q[cc] - q[a])); if (nn.y < 0) nn = nn * -1.0;
-                    u32 v = mb.vert(q[a], nn, earth); mb.vert(q[b], nn, earth); mb.vert(q[cc], nn, earth); mb.tri(v, v + 1, v + 2);
-                };
-                tri(0, 1, 2); tri(0, 2, 4); tri(4, 2, 3);
-                V3 e0 = q[2], e1 = q[3], g0 = e0, g1 = e1; g0.y = g1.y = bottom - anchor.y;       // earth below its outer edge, should the surveyed bank lie lower
-                mb.quad(e0, e1, g1, g0, scale(earth, 0.85)); mb.quad(e1, e0, g0, g1, scale(earth, 0.85));
+        }
+        // The wings: over every stretch of the wall's line where the bank stands above the street's ground and the
+        // concrete across the tracks does not already close it. Their tops are the bank's own line, a coping's height
+        // above it where the bank is half a metre high or more, down to the ground itself where it runs out.
+        for (int i = 0; i + 1 < ar.n; i++) {
+            if (ar.src[i] == COL_GRID || ar.src[i + 1] == COL_GRID) continue;
+            double la = ar.lat[i], lb = ar.lat[i + 1];
+            for (int part = 0; part < 2; part++) {                                // (left of the concrete across the tracks, and right of it)
+                double a0 = part ? m_max(la, end[1]) : la, b0 = part ? lb : m_min(lb, end[0]);
+                if (b0 - a0 < 0.02) continue;
+                double ua = (a0 - la) / (lb - la), ub = (b0 - la) / (lb - la);
+                V3 A = ar.back[i] + (ar.back[i + 1] - ar.back[i]) * ua, B = ar.back[i] + (ar.back[i + 1] - ar.back[i]) * ub;
+                double fa = ar.front[i].y + (ar.front[i + 1].y - ar.front[i].y) * ua, fb = ar.front[i].y + (ar.front[i + 1].y - ar.front[i].y) * ub;
+                double ha = A.y - fa, hb = B.y - fb;
+                if (ha < 0.02 && hb < 0.02) continue;
+                double ta = A.y + 0.25 * m_clamp(ha / 0.5, 0, 1), tb = B.y + 0.25 * m_clamp(hb / 0.5, 0, 1);
+                const V3 o = out;                                                     // (one plane: the wall's own)
+                auto W = [&](const V3& p, double off, double y) { V3 r = p + o * off; r.y = y; return r - anchor; };
+                if (ha < 0.35 && hb < 0.35) {                                         // a step of a foot or so in the ground: no wall, a kerb's face
+                    face4(mb, W(A, 0, fa - 0.3), W(B, 0, fb - 0.3), W(B, 0, B.y), W(A, 0, A.y), o, concS);
+                    continue;
+                }
+                face4(mb, W(A, ABUT_WING, fa - 2.0), W(B, ABUT_WING, fb - 2.0), W(B, ABUT_WING, tb), W(A, ABUT_WING, ta), o, conc);
+                face4(mb, W(A, ABUT_WING, ta), W(B, ABUT_WING, tb), W(B, -0.10, tb), W(A, -0.10, ta), up, cope);
+                face4(mb, W(A, -0.10, A.y - 0.3), W(B, -0.10, B.y - 0.3), W(B, -0.10, tb), W(A, -0.10, ta), o * -1.0, concS);
             }
         }
     }
 }
-// Street over the railway in its cut: a vertical breast wall under each end of the
-// deck, parallel to the track and clear of the platforms, with end posts. The street's
-// own side walls run back from it as return wings (see road_points).
+// The piers of a railway bridge. Over a street (found where the widest street passes under: abut_init) none stands in
+// the roadway: a bent stands along each kerb where both abutments are 2.4 m or more behind the kerbs (the walks pass between),
+// parallel to the street as the abutments are. On a plate-girder bridge it is of steel: a cross girder on columns with
+// knee braces, as at Dodge Avenue (1925) and Ridge Avenue, Evanston (1930). A concrete subway of the track elevation
+// has concrete bents, a row of square columns under a deep beam with haunches that read as arches (Jarvis, Loyola and
+// Granville of 1914-22; Colfax Street of 1930), and one more down the middle of a roadway 11 m wide or more. Over
+// water, a railway or nothing known, a concrete wall pier about every 24 m as before. ASSUMED: every dimension.
+static void bridge_piers(MeshBuilder& mb, const RouteData& rd, V3 anchor, double s0) {
+    const V3 up = {0, 1, 0};
+    const Col lsteel = rgb(0.16, 0.17, 0.18);
+    for (int i = 0; i < rd.nspans && i < 256; i++) {
+        const RouteSpan& sp = rd.spans[i];
+        if (sp.kind != SPAN_BRIDGE || sp.s1 - sp.s0 > LONG_SPAN) continue;
+        const Abut& ab = ABUTS[i][0]; const Abut& ab1 = ABUTS[i][1];
+        const double sk = m_sqrt(1 + ab.tan * ab.tan);
+        double at[8]; int kind[8]; int n = 0;                                    // where each stands along our centre line; 0 a wall pier, 1 a kerb's bent, 2 the middle's
+        if (ab.kerb > 0) {
+            const double ka = ab.sx - (ab.kerb + 0.55) * sk, kb = ab.sx + (ab.kerb + 0.55) * sk;
+            if (ka - sp.s0 >= 2.4 * sk && sp.s1 - kb >= 2.4 * sk) { at[n] = ka; kind[n++] = 1; at[n] = kb; kind[n++] = 1; }      // (a bent at both kerbs, or at neither)
+            if (ab.type == BRIDGE_SUBWAY && ab.kerb >= 5.5) { at[n] = ab.sx; kind[n++] = 2; }
+        } else {
+            int m = (int)((sp.s1 - sp.s0) / 24) + 1;
+            for (int k = 1; k < m; k++) { at[n] = sp.s0 + (sp.s1 - sp.s0) * k / m; kind[n++] = 0; }
+        }
+        for (int k = 0; k < n; k++) {
+            double s = at[k];
+            if (s <= s0 || s > s0 + SECTION_LEN) continue;
+            if (AREAS && ev_no_pier(*AREAS, s)) continue;                         // a station house under the deck carries it (src/ev_stations.cpp)
+            // the bent's own line, parallel to the abutments: l metres out from our track it stands at s + tan * l
+            const double u = m_clamp((s - sp.s0) / m_max(1e-6, sp.s1 - sp.s0), 0, 1), tn = ab.tan + (ab1.tan - ab.tan) * u;
+            Frame f = route_frame(rd, s);
+            const V3 r = level(f.r), t = level(f.t), along = normalize(r + t * tn);
+            const double left = route_left(rd, s), under = f.p.y - 2.0;
+            auto at_l = [&](double l) { return f.p + r * l + t * (tn * l); };
+            auto ground = [&](double l) { V3 p = at_l(l); double ps, pl; route_locate(rd, p.x, p.z, ps, pl); return strip_height(rd, ps, pl); };
+            if (kind[k] == 0) {
+                // a wall pier across under all the tracks
+                double y1 = under, y0 = m_min(m_min(ground(left - 3.0), ground(3.0)), m_min(ground(left / 2), m_min(strip_height(rd, s, left - 8), strip_height(rd, s, 8)))) - 1.5;
+                if (y0 > y1 - 0.5) y0 = y1 - 0.5;
+                V3 a = at_l(left - 3.0) - anchor, b = at_l(3.0) - anchor, w = cross(up, along) * 0.6; a.y = b.y = 0;
+                const Col conc = scale(CONCRETE, 0.97);
+                V3 lo = {0, y0 - anchor.y, 0}, hi = {0, y1 - anchor.y, 0};
+                face4(mb, a - w + lo, b - w + lo, b - w + hi, a - w + hi, w * -1.0, conc); face4(mb, a + w + lo, b + w + lo, b + w + hi, a + w + hi, w, conc);
+                face4(mb, a - w + lo, a + w + lo, a + w + hi, a - w + hi, along * -1.0, scale(conc, 0.94)); face4(mb, b - w + lo, b + w + lo, b + w + hi, b - w + hi, along, scale(conc, 0.94));
+                continue;
+            }
+            if (ab.type == BRIDGE_SUBWAY) {
+                // a concrete bent: square columns about 3.4 m apart under a beam 0.75 m deep, a haunch each side of each column
+                const double l0 = form_l(rd, s) - WALL_OUT + 0.45, l1 = FORM_R + WALL_OUT - 0.45, cw = 0.36, beamTop = under + 0.05, beamBot = under - 0.75;
+                const int nc = (int)m_max(2.0, (double)((int)((l1 - l0) / 3.4 + 0.5) + 1));
+                const Col conc = scale(CONCRETE, 1.0), concS = scale(CONCRETE, 0.93), dark = scale(CONCRETE, 0.62);
+                const V3 w = cross(up, along) * cw;
+                auto Q = [&](double l, double y) { V3 p = at_l(l) - anchor; p.y = y - anchor.y; return p; };
+                face4(mb, Q(l0 - cw, beamBot) - w, Q(l1 + cw, beamBot) - w, Q(l1 + cw, beamTop) - w, Q(l0 - cw, beamTop) - w, w * -1.0, conc);
+                face4(mb, Q(l0 - cw, beamBot) + w, Q(l1 + cw, beamBot) + w, Q(l1 + cw, beamTop) + w, Q(l0 - cw, beamTop) + w, w, conc);
+                face4(mb, Q(l0 - cw, beamBot) - w, Q(l1 + cw, beamBot) - w, Q(l1 + cw, beamBot) + w, Q(l0 - cw, beamBot) + w, up * -1.0, dark);
+                face4(mb, Q(l0 - cw, beamBot) - w, Q(l0 - cw, beamBot) + w, Q(l0 - cw, beamTop) + w, Q(l0 - cw, beamTop) - w, along * -1.0, concS);
+                face4(mb, Q(l1 + cw, beamBot) - w, Q(l1 + cw, beamBot) + w, Q(l1 + cw, beamTop) + w, Q(l1 + cw, beamTop) - w, along, concS);
+                for (int c = 0; c < nc; c++) {
+                    const double l = l0 + (l1 - l0) * c / (nc - 1), y0 = ground(l) - 0.6;
+                    if (beamBot - y0 < 0.6) continue;
+                    face4(mb, Q(l - cw, y0) - w, Q(l + cw, y0) - w, Q(l + cw, beamBot) - w, Q(l - cw, beamBot) - w, w * -1.0, conc);
+                    face4(mb, Q(l - cw, y0) + w, Q(l + cw, y0) + w, Q(l + cw, beamBot) + w, Q(l - cw, beamBot) + w, w, conc);
+                    face4(mb, Q(l - cw, y0) - w, Q(l - cw, y0) + w, Q(l - cw, beamBot) + w, Q(l - cw, beamBot) - w, along * -1.0, concS);
+                    face4(mb, Q(l + cw, y0) - w, Q(l + cw, y0) + w, Q(l + cw, beamBot) + w, Q(l + cw, beamBot) - w, along, concS);
+                    for (int hs = -1; hs <= 1; hs += 2) {                         // the haunches, on both faces of the bent
+                        if ((c == 0 && hs < 0) || (c == nc - 1 && hs > 0)) continue;
+                        for (int fc = -1; fc <= 1; fc += 2)
+                            face3(mb, Q(l + hs * cw, beamBot - 0.9) + w * (double)fc, Q(l + hs * cw, beamBot) + w * (double)fc, Q(l + hs * (cw + 0.9), beamBot) + w * (double)fc, w * (double)fc, conc);
+                    }
+                }
+                continue;
+            }
+            // a steel bent: a cross girder under the girders' feet on two columns (three under four tracks), knee-braced
+            const double bl = left - 2.4, br = 2.4;
+            const int nc = 2 + (int)(-left / 7.5);
+            V3 a = at_l(bl) - anchor, b = at_l(br) - anchor; a.y = b.y = under - 0.45 - anchor.y;
+            beam(mb, a, b, 0.42, 0.21, lsteel);
+            for (int c = 0; c < nc; c++) {
+                const double l = br - 0.5 + (bl - br + 1.0) * c / (nc - 1), g = ground(l) - 0.6;
+                if (under - 0.87 - g < 0.5) continue;
+                V3 base = at_l(l) - anchor; base.y = g - anchor.y;
+                post(mb, base, under - 0.87 - g, 0.19, lsteel);
+                for (int sd = -1; sd <= 1; sd += 2) {
+                    if ((c == 0 && sd > 0) || (c == nc - 1 && sd < 0)) continue;
+                    V3 k0 = base + along * (sd * 0.19), k1 = base + along * (sd * 1.3); k0.y = under - 2.2 - anchor.y; k1.y = under - 0.9 - anchor.y;
+                    beam(mb, k0, k1, 0.08, 0.07, lsteel);
+                }
+            }
+        }
+    }
+}
+// The deck of a concrete subway of the track elevation: a slab from abutment to abutment over the piers, its soffit
+// 1.95 m under the rails, and along each edge the fascia, a concrete girder in the plane of the retaining wall whose
+// top is the wall's own coping at the level of the tracks, with no railing on it (the photographs of Jarvis, Granville,
+// Loyola and Berwyn at chicago-l.org show the wall's line carried straight across each street so). ASSUMED: depths.
+static void subway_decks(MeshBuilder& mb, const RouteData& rd, V3 anchor, double s0) {
+    const V3 up = {0, 1, 0};
+    for (int i = 0; i < rd.nspans && i < 256; i++) {
+        const RouteSpan& sp = rd.spans[i];
+        if (sp.kind != SPAN_BRIDGE || ABUTS[i][0].type != BRIDGE_SUBWAY) continue;
+        if (sp.s0 < s0 || sp.s0 >= s0 + SECTION_LEN) continue;                    // (drawn whole, with the section its near end is in)
+        const int M = (int)m_max(2.0, (double)((int)((sp.s1 - sp.s0) / 6.0) + 1));
+        const double pour = 0.96 + 0.07 * hash2(i, 11);
+        const Col conc = scale(CONCRETE, pour), cope = scale(COPING, pour), soffit = scale(CONCRETE, 0.55 * pour), concS = scale(conc, 0.95);
+        // a point of the deck: the share u of the way from the near abutment's line to the far one's, l metres out from our track
+        auto at = [&](int m, double l, double y) {
+            double u = (double)m / M, sa = sweep_cross(rd, i, 0, l), sb = sweep_cross(rd, i, 1, l), s = sa + (sb - sa) * u;
+            Frame f = route_frame(rd, s); V3 p = f.p + f.r * l; p.y = f.p.y + y; return p - anchor;
+        };
+        for (int m = 0; m < M; m++) {
+            const double sm = sp.s0 + (sp.s1 - sp.s0) * (m + 0.5) / M;
+            const double la = form_l(rd, sm) - WALL_OUT, lb = FORM_R + WALL_OUT;
+            Frame f = route_frame(rd, sm); const V3 r = level(f.r);
+            face4(mb, at(m, la, -1.95), at(m, lb, -1.95), at(m + 1, lb, -1.95), at(m + 1, la, -1.95), up * -1.0, soffit);
+            for (int sd = -1; sd <= 1; sd += 2) {
+                const double l = sd > 0 ? lb : la, li = l - sd * 0.5; const V3 o = r * (double)sd;
+                face4(mb, at(m, l, -2.35), at(m + 1, l, -2.35), at(m + 1, l, -0.02), at(m, l, -0.02), o, conc);                 // the fascia's outer face
+                face4(mb, at(m, l, -0.02), at(m + 1, l, -0.02), at(m + 1, li, -0.02), at(m, li, -0.02), up, cope);              // its top, the coping
+                face4(mb, at(m, li, -0.60), at(m + 1, li, -0.60), at(m + 1, li, -0.02), at(m, li, -0.02), o * -1.0, concS);     // its inner face, down to the ballast
+                face4(mb, at(m, l, -2.35), at(m + 1, l, -2.35), at(m + 1, li, -2.35), at(m, li, -2.35), up * -1.0, soffit);     // its underside
+                face4(mb, at(m, li, -2.35), at(m + 1, li, -2.35), at(m + 1, li, -1.95), at(m, li, -1.95), o * -1.0, soffit);    // and its inner face below the slab
+            }
+        }
+    }
+}
+// A street over the railway. Where it comes on fill: at each edge of the tracks a closed abutment, one wall parallel to
+// the track across the whole section of the fill, vertical: the breast under the deck's end with the seat on it, a post
+// at each corner of the deck standing up past the parapet, and beyond the posts the wings in line with the breast, their
+// tops falling with the fill's own banks (which ribbon cut on this wall's face: RIBBON_CUTS) down into the ground.
+// Where the line lies in a cut: no wall; a concrete bent at each edge of the tracks, two columns under a beam, and the
+// deck carried on over the cut's slopes to its rim (see OverGeo). A long deck over many tracks has a bent wherever 12 m
+// pass without a track. ASSUMED: all dimensions; that the bridges not photographed were built like those that were.
 static void street_abutments(MeshBuilder& mb, const World& w, int idx, V3 anchor) {
     const RouteData& rd = *w.route; const SceneData& sc = *w.scene;
-    for (int o = 0; o < sc.novers; o++) {
+    const V3 up = {0, 1, 0};
+    static Vec<V3> pts; static Vec<double> drop;
+    for (int o = 0; o < sc.novers && o < MAX_OVERS; o++) {
         const SceneOver& ov = sc.overs[o];
         if ((int)(ov.s / SECTION_LEN) != idx) continue;
-        Frame f = route_frame(rd, ov.s);
-        V3 u = normalize(V3{ov.ux, 0, ov.uz});
-        double ur = dot(u, f.r);
-        if (m_abs(ur) < 0.3) continue;                                           // a street almost along the track has no such wall
-        double width = 9;                                                        // of the street here, with its walks
+        const OverGeo& g = over_geo(w, o);
+        if (m_abs(dot(g.u, g.r)) < 0.3) continue;                                // a street almost along the track has no such bridge
+        const double pour = 0.96 + 0.07 * hash2(o, 23);
+        const Col conc = scale(CONCRETE, pour), cope = scale(COPING, pour), concS = scale(conc, 0.95), dark = scale(conc, 0.6);
+        double width = 9;                                                        // of the street here, kerb to kerb
         for (int k = idx - 1; k <= idx + 1; k++) {
             if (k < 0 || k >= sc.nsec) continue;
             for (int r = sc.roadSec[k]; r < sc.roadSec[k + 1]; r++) {
                 const SceneRoad& road = sc.roads[r]; const float* q = sc.rpts + road.first * 2;
                 if (road.kind > 3) continue;
-                for (int j = 0; j < road.n; j++) if ((q[j * 2] - f.p.x) * (q[j * 2] - f.p.x) + (q[j * 2 + 1] - f.p.z) * (q[j * 2 + 1] - f.p.z) < 15 * 15) width = m_max(width, road.width);
+                for (int j = 0; j < road.n; j++) if ((q[j * 2] - g.c.x) * (q[j * 2] - g.c.x) + (q[j * 2 + 1] - g.c.z) * (q[j * 2 + 1] - g.c.z) < 15 * 15) width = m_max(width, (double)road.width);
             }
         }
-        double deck = world_over_level(w, o), half = ((width + 3.6) / 2 + 0.45) / m_abs(ur);
-        for (int side = 0; side < 2; side++) {
-            double lat = side ? street_abut_l(w, ov.s) : street_abut_r(w, ov.s);
-            V3 c = f.p + u * (lat / ur), a = c - f.t * half, b = c + f.t * half;
-            double bottom = f.p.y - 3.0;
-            // faced toward the track: seen from the track the right-hand wall runs a -> b reversed
-            V3 l = side ? a : b, r = side ? b : a;
-            V3 dq = r - l; V3 back = normalize(cross(V3{0, 1, 0}, dq));           // wall_block puts its body behind the face
-            (void)back;
-            wall_block(mb, l, r, deck - 0.55, deck - 0.55, bottom, 1.1, anchor);
-            for (int k = 0; k < 2; k++) {                                         // end posts, standing above the parapet
-                V3 p = (k ? r : l) - anchor; p.y = deck + 1.25 - anchor.y;
-                V3 x = normalize(dq) * 0.35, z = normalize(cross(V3{0, 1, 0}, dq)) * 0.35, dn = {0, -(deck + 1.25 - bottom), 0};
-                V3 q4[4] = {p - x - z, p + x - z, p + x + z, p - x + z};
-                for (int j = 0; j < 4; j++) mb.quad(q4[(j + 1) % 4], q4[j], q4[j] + dn, q4[(j + 1) % 4] + dn, scale(CONCRETE, j & 1 ? 0.9 : 1.0));
-                mb.quad(q4[0], q4[1], q4[2], q4[3], COPING);
+        const double full = width + 3.6, halfT = (full / 2) / m_abs(g.ur);       // with its walks; and half of that measured along the track
+        // a bent under the deck, parallel to the track, where the street's middle is t along it from our line
+        auto bent = [&](double t) {
+            V3 c = g.c + g.u * t;
+            const double top = g.deck + 0.13 - 0.9, cw = 0.38;
+            auto Q = [&](double a, double b, double y) { V3 q = c + g.t * a + g.r * b; q.y = y; return q - anchor; };
+            face4(mb, Q(-halfT, -cw, top - 0.75), Q(halfT, -cw, top - 0.75), Q(halfT, -cw, top), Q(-halfT, -cw, top), g.r * -1.0, conc);
+            face4(mb, Q(-halfT, cw, top - 0.75), Q(halfT, cw, top - 0.75), Q(halfT, cw, top), Q(-halfT, cw, top), g.r, conc);
+            face4(mb, Q(-halfT, -cw, top - 0.75), Q(halfT, -cw, top - 0.75), Q(halfT, cw, top - 0.75), Q(-halfT, cw, top - 0.75), up * -1.0, dark);
+            face4(mb, Q(-halfT, -cw, top - 0.75), Q(-halfT, cw, top - 0.75), Q(-halfT, cw, top), Q(-halfT, -cw, top), g.t * -1.0, concS);
+            face4(mb, Q(halfT, -cw, top - 0.75), Q(halfT, cw, top - 0.75), Q(halfT, cw, top), Q(halfT, -cw, top), g.t, concS);
+            for (int sd = -1; sd <= 1; sd += 2) {
+                const double a = sd * (halfT - 1.3); V3 foot = c + g.t * a;
+                const double y0 = world_ground(rd, foot.x, foot.z) - 0.6;
+                if (top - 0.75 - y0 < 0.5) continue;
+                face4(mb, Q(a - cw, -cw, y0), Q(a + cw, -cw, y0), Q(a + cw, -cw, top - 0.75), Q(a - cw, -cw, top - 0.75), g.r * -1.0, conc);
+                face4(mb, Q(a - cw, cw, y0), Q(a + cw, cw, y0), Q(a + cw, cw, top - 0.75), Q(a - cw, cw, top - 0.75), g.r, conc);
+                face4(mb, Q(a - cw, -cw, y0), Q(a - cw, cw, y0), Q(a - cw, cw, top - 0.75), Q(a - cw, -cw, top - 0.75), g.t * -1.0, concS);
+                face4(mb, Q(a + cw, -cw, y0), Q(a + cw, cw, y0), Q(a + cw, cw, top - 0.75), Q(a + cw, -cw, top - 0.75), g.t, concS);
+                for (int hs = -1; hs <= 1; hs += 2) for (int fc = -1; fc <= 1; fc += 2)                    // the haunches under the beam
+                    face3(mb, Q(a + hs * cw, fc * cw, top - 1.55), Q(a + hs * cw, fc * cw, top - 0.75), Q(a + hs * (cw + 0.8), fc * cw, top - 0.75), g.r * (double)fc, conc);
+            }
+        };
+        // no bent within 2.9 m of a track's middle (ours, the route's others, the side tracks beside them)
+        auto clear = [&](double t) {
+            for (int k = -2; k <= 2; k++) { V3 q = g.c + g.u * t + g.t * (halfT * k / 2.0); q.y = route_frame(rd, ov.s).p.y; if (track_clear(rd, q.x, q.z) < 2.9 || track_within(q, 2.9, -1, false, 3.0)) return false; }
+            return true;
+        };
+        for (int e = 0; e < 2; e++) {
+            if (!g.cut[e]) continue;
+            if (clear(g.tAb[e])) bent(g.tAb[e]);
+            const double sg = e ? 1 : -1, len = m_abs(g.tEnd[e] - g.tAb[e]); const int nb = (int)(len / 12.5);      // (and along a long end span over the cut's slope)
+            for (int k = 1; k <= nb; k++) { double tb = g.tAb[e] + sg * len * k / (nb + 1); if (clear(tb)) bent(tb); }
+        }
+        for (double t = g.tAb[0] + 12, last = g.tAb[0]; t < g.tAb[1] - 5.9; t += 1.0) if (t - last >= 12 && clear(t)) { bent(t); last = t; }
+        // the closed abutments: the fill's banks as ribbon lays them, cut on each wall's face
+        for (int e = 0; e < 2; e++) {
+            const V3 C = g.c + g.u * g.tEnd[e], nIn = g.r * (dot(g.u * g.tEnd[e], g.r) > 0 ? 1.0 : -1.0), outv = nIn * -1.0;
+            static Vec<BankCut> cuts; cuts.n = 0;
+            double roadY = g.deck; V3 X = C; const V3 dRoad = g.u * (e ? 1.0 : -1.0); bool have = false;
+            for (int k = idx - 1; k <= idx + 1; k++) {
+                if (k < 0 || k >= sc.nsec) continue;
+                for (int r = sc.roadSec[k]; r < sc.roadSec[k + 1]; r++) {
+                    const SceneRoad& road = sc.roads[r]; const float* q = sc.rpts + road.first * 2;
+                    if (road.kind > 3) continue;
+                    bool near = false;
+                    for (int j = 0; j < road.n && !near; j++) near = (q[j * 2] - C.x) * (q[j * 2] - C.x) + (q[j * 2 + 1] - C.z) * (q[j * 2 + 1] - C.z) < 60.0 * 60.0;
+                    bool bridge, over;
+                    if (!near || !road_points(w, road, pts, drop, bridge, over) || !over) continue;
+                    MeshBuilder dry;                                              // (laid for its notes only: the same banks build_roads lays)
+                    ribbon_clips(w, pts.d, pts.n);
+                    ribbon(dry, pts.d, pts.n, road.width + 3.6, road.kind <= 1 ? 0.15 : 0.13, Col{}, anchor, drop.d, true, Col{});
+                    dry.v.release(); dry.io.release(); dry.ib.release();
+                    for (int x = 0; x < RIBBON_CUTS.n; x++) if (RIBBON_CUTS[x].id == o * 2 + e) cuts.push(RIBBON_CUTS[x]);
+                    for (int j = 0; j < pts.n; j++) {
+                        double tj = (pts[j].x - g.c.x) * g.u.x + (pts[j].z - g.c.z) * g.u.z;
+                        if (m_abs(tj - g.tEnd[e]) < 0.06 && m_abs((pts[j].x - g.c.x) * g.u.z - (pts[j].z - g.c.z) * g.u.x) < 14) { roadY = pts[j].y + (road.kind <= 1 ? 0.15 : 0.13); X = pts[j]; have = true; }
+                    }
+                }
+            }
+            RIBBON_CLIP.n = 0; RIBBON_CUTS.n = 0;
+            if (!have) continue;
+            // along the wall: q metres along the track from C; o metres before the wall's line (toward the track)
+            auto Q = [&](double q, double oo, double y) { V3 p = C + g.t * q + outv * oo; p.y = y; return p - anchor; };
+            auto along = [&](V3 p) { return (p.x - C.x) * g.t.x + (p.z - C.z) * g.t.z; };
+            // where each bank's top and foot meet the wall (the highest and the lowest noted), by the street's side
+            bool has[2] = {false, false}; V3 hi[2] = {X, X}, lo[2] = {X, X};
+            for (int x = 0; x < cuts.n; x++) {
+                const BankCut& bc = cuts[x];
+                if (!has[bc.side] || bc.hi.y > hi[bc.side].y) hi[bc.side] = bc.hi;
+                if (!has[bc.side] || bc.lo.y < lo[bc.side].y) lo[bc.side] = bc.lo;
+                has[bc.side] = true;
+            }
+            // the deck's two corners on the wall: where the street's edges meet it (the banks' tops; or, with no bank, by the street's own line)
+            const double ctn = dot(dRoad, g.t) / m_max(0.3, m_abs(dot(dRoad, g.r)));      // (how much further along the track for each metre across it)
+            const V3 rv = normalize(cross(dRoad, up));
+            double qc[2];
+            for (int sd = 0; sd < 2; sd++) {
+                if (has[sd]) { qc[sd] = along(hi[sd]); continue; }
+                V3 eg = X + rv * ((sd ? 1.0 : -1.0) * full / 2); double back = (eg.x - C.x) * nIn.x + (eg.z - C.z) * nIn.z;
+                qc[sd] = along(eg) - back * ctn * (dot(dRoad, nIn) > 0 ? 1.0 : -1.0);
+            }
+            const double qa = m_min(qc[0], qc[1]), qb = m_max(qc[0], qc[1]);
+            const double seatY = roadY - 0.92;
+            double bot = 1e30, front = 1e30;
+            for (int k = 0; k <= 8; k++) { V3 q = C + g.t * (qa - 12 + (qb - qa + 24) * k / 8.0) + outv * 1.2; bot = m_min(bot, world_ground(rd, q.x, q.z)); }
+            for (int k = 0; k <= 4; k++) { V3 q = C + g.t * (qa + (qb - qa) * k / 4.0) + outv * 1.2; front = m_min(front, world_ground(rd, q.x, q.z)); }
+            if (seatY - front < 0.35) continue;                                   // (at a cut's rim the ground itself carries the deck's end)
+            bot -= 2.5;
+            const double SEAT = 0.55, POST = 0.72, WING = 0.42, BACK = 0.30;
+            // the breast and its seat
+            face4(mb, Q(qa, SEAT, bot), Q(qb, SEAT, bot), Q(qb, SEAT, seatY), Q(qa, SEAT, seatY), outv, conc);
+            face4(mb, Q(qa, SEAT, seatY), Q(qb, SEAT, seatY), Q(qb, -BACK, seatY), Q(qa, -BACK, seatY), up, cope);
+            // the deck's soffit carried to the wall (the deck's own ends square to the street)
+            { const double back = halfT * m_abs(ctn) * 2 + 1;
+              face4(mb, Q(qa, 0, seatY + 0.016), Q(qb, 0, seatY + 0.016), Q(qb, -back, seatY + 0.016), Q(qa, -back, seatY + 0.016), up * -1.0, dark); }
+            for (int sd = 0; sd < 2; sd++) {
+                const double sg = qc[sd] <= qc[1 - sd] ? -1 : 1, q0 = qc[sd], q1 = q0 + sg * 0.9, top = roadY + 1.15;
+                // the post at the deck's corner
+                face4(mb, Q(q0 - sg * 0.1, POST, bot), Q(q1, POST, bot), Q(q1, POST, top), Q(q0 - sg * 0.1, POST, top), outv, conc);
+                face4(mb, Q(q0 - sg * 0.1, POST, bot), Q(q0 - sg * 0.1, -BACK, bot), Q(q0 - sg * 0.1, -BACK, top), Q(q0 - sg * 0.1, POST, top), g.t * -sg, concS);
+                face4(mb, Q(q1, POST, bot), Q(q1, -BACK, bot), Q(q1, -BACK, top), Q(q1, POST, top), g.t * sg, concS);
+                face4(mb, Q(q0 - sg * 0.1, -BACK, roadY - 1.0), Q(q1, -BACK, roadY - 1.0), Q(q1, -BACK, top), Q(q0 - sg * 0.1, -BACK, top), nIn, concS);
+                face4(mb, Q(q0 - sg * 0.1, POST, top), Q(q1, POST, top), Q(q1, -BACK, top), Q(q0 - sg * 0.1, -BACK, top), up, cope);
+                if (!has[sd]) continue;
+                // the wing: from the post out along the bank's own line, a coping's height above it, into the ground
+                const double qf = along(lo[sd]), yh = hi[sd].y, yl = lo[sd].y;
+                if (m_abs(qf - q0) < 1.0 || (qf - q1) * sg <= 0) continue;
+                const double u1 = m_clamp((q1 - q0) / (qf - q0), 0, 1), y1 = yh + (yl - yh) * u1;
+                double gf = 1e30; for (int k = 0; k <= 4; k++) { V3 q = C + g.t * (q1 + (qf - q1) * k / 4.0) + outv * 1.0; gf = m_min(gf, world_ground(rd, q.x, q.z)); }
+                const double wb = m_min(bot, gf - 2.5);
+                face4(mb, Q(q1, WING, wb), Q(qf, WING, wb), Q(qf, WING, yl + 0.25), Q(q1, WING, y1 + 0.25), outv, conc);
+                face4(mb, Q(q1, WING, y1 + 0.25), Q(qf, WING, yl + 0.25), Q(qf, -BACK, yl + 0.25), Q(q1, -BACK, y1 + 0.25), up, cope);
+                face4(mb, Q(q1, -BACK, y1 - 0.3), Q(qf, -BACK, yl - 0.3), Q(qf, -BACK, yl + 0.25), Q(q1, -BACK, y1 + 0.25), nIn, concS);
+                face4(mb, Q(qf, WING, wb), Q(qf, -BACK, wb), Q(qf, -BACK, yl + 0.25), Q(qf, WING, yl + 0.25), g.t * sg, concS);
             }
         }
     }
@@ -4373,6 +5022,8 @@ static void build_section(World& w, int idx) {
     build_old_platforms(mb, w, idx, sec.anchor);
     build_portal(mb, w, idx, sec.anchor);
     rail_abutments(mb, rd, sec.anchor, s0);
+    bridge_piers(mb, rd, sec.anchor, s0);
+    subway_decks(mb, rd, sec.anchor, s0);
     street_abutments(mb, w, idx, sec.anchor);
     build_roads(mb, lt, w, idx, sec.anchor);
     if (s0 + SECTION_LEN > ROUTE_STREET0 - 20 || line_street_overlaps(s0 - 20, s0 + SECTION_LEN + 20)) build_street(mb, lt, w, idx, sec.anchor);
