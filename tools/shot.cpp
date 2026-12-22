@@ -669,6 +669,7 @@ int main(int argc, char** argv) {
         int tot[5] = {0, 0, 0, 0, 0};
         for (int k = 0; k < 5; k++) { printf("# %s: %d, %d, %d, %d, %d\n", kinds[k], ends[k], openDeck[k], openFrame[k], noRail[k], foul[k]); tot[0] += ends[k]; tot[1] += openDeck[k]; tot[2] += openFrame[k]; tot[3] += noRail[k]; tot[4] += foul[k]; }
         printf("# all: %d, %d, %d, %d, %d\n", tot[0], tot[1], tot[2], tot[3], tot[4]);
+        printf("# triangles: the stations' mesh %d, the old lines' platforms (every section's together) %d\n", plat_ends_triangles(0), plat_ends_triangles(1));
         return 0;
     }
     if (getenv("GROUNDDBG")) {      /* the ground and the street's level under our track and the southbound one, along a stretch: "s0,s1" */

@@ -84,6 +84,7 @@ extern bool PLAT_ENDS_ON;
 void plat_end_seen(int kind, int station, V3 a, V3 b, double foot, V3 out, V3 ra, V3 rb);      // an end that its own builder closes: only noted
 void plat_ends_probe(const MeshBuilder& mb, V3 anchor);
 int plat_ends(const PlatEnd** list);
+int plat_ends_triangles(int which);                          // the opaque triangles of the meshes probed: 0 the first (the stations' mesh), 1 the rest together (the old lines' platforms)
 void world_old_platform_ends(const World& w);               // notes and probes the ends of the old elevated lines' platforms (every section's)
 // the nearest track's centre line to a place, on the level: the route's own tracks, the southbound line round the Loop and
 // the side tracks as drawn, those whose rails lie from `below` under y to `above` over it (1e9: none within 15 m)

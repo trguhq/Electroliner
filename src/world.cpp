@@ -4090,6 +4090,8 @@ void plat_end(MeshBuilder& mb, V3 anchor, const RouteData& rd, const PlatEndSpec
 // ---- platforms of the old elevated lines (src/gen/old_stations.cpp) ----
 // A wooden deck at car-floor height on steel posts, a railing along the side away from the track,
 // a peaked canopy on a row of posts down the middle, and a stair to the street. Generic forms.
+// (not yet published) A cap across each pair of posts under the deck, a railing across each end (plat_end), and the
+// railing along the back open at the stair's head.
 static bool OLD_ENDS_NOTED = false;      // (the audit's own pass over them, world_old_platform_ends: their ends are noted then, not as the sections about the train are built)
 static void build_old_platforms(MeshBuilder& mb, const World& w, int idx, V3 anchor) {
     const RouteData& rd = *w.route;
@@ -4162,11 +4164,19 @@ static void build_old_platforms(MeshBuilder& mb, const World& w, int idx, V3 anc
             }
             PLAT_ENDS_ON = was;
         }
+        // (not yet published) where the stair to the street leaves the platform's back, 3 m from its end, the railing along the
+        // back is open for it (it ran on across the stair's head): from 2.0 to 4.0 m, a post each side of the opening
+        int stairSd = 0;
+        if ((s.flags & 16) && !low && L > 10) { const int sd = (s.flags & 2) ? 1 : (s.flags & 4) ? -1 : 0; const V3 top = a + d * 3.0 + nl * (sd * hw); if (sd && deck - world_ground(rd, top.x, top.z) > 1.0) stairSd = sd; }
         for (int sd = -1; sd <= 1; sd += 2) {                            // the railing: left (flag 2) is +nl
             if (low || !(s.flags & (sd > 0 ? 2 : 4))) continue;
-            V3 e = c + nl * (sd * (hw - 0.06));
-            box(e, d * (L / 2), nl * 0.03, deck + 1.02, deck + 1.08, iron, iron); box(e, d * (L / 2), nl * 0.02, deck + 0.52, deck + 0.56, iron, iron);
-            for (int k = 0, n = (int)(L / 2.4) + 1; k <= n; k++) box(a + d * (L * k / n) + nl * (sd * (hw - 0.06)), d * 0.03, nl * 0.03, deck, deck + 1.05, iron, iron);
+            const V3 off = nl * (sd * (hw - 0.06)); const double G0 = 2.0, G1 = 4.0; const bool gap = sd == stairSd;
+            for (int part = gap ? 0 : 1; part < 2; part++) {             // (part 0: the short piece before the stair's head; 1: the rest, or all of it)
+                const double u0 = part && gap ? G1 : 0, u1 = part ? L : G0; const V3 e = a + d * ((u0 + u1) / 2) + off;
+                box(e, d * ((u1 - u0) / 2), nl * 0.03, deck + 1.02, deck + 1.08, iron, iron); box(e, d * ((u1 - u0) / 2), nl * 0.02, deck + 0.52, deck + 0.56, iron, iron);
+            }
+            for (int k = 0, n = (int)(L / 2.4) + 1; k <= n; k++) { const double u = L * k / n; if (gap && u > G0 - 0.3 && u < G1 + 0.3) continue; box(a + d * u + off, d * 0.03, nl * 0.03, deck, deck + 1.05, iron, iron); }
+            if (gap) for (int q = 0; q < 2; q++) box(a + d * (q ? G1 : G0) + off, d * 0.03, nl * 0.03, deck, deck + 1.05, iron, iron);
         }
         if (s.flags & 1) {                                               // the canopy over the middle three-fifths
             double c0 = L * 0.2, c1 = L * 0.8, eave = deck + 3.0, ridge = deck + 3.7, ow = m_min(hw * 0.92, 2.6);
@@ -4175,7 +4185,8 @@ static void build_old_platforms(MeshBuilder& mb, const World& w, int idx, V3 anc
             for (int sd = -1; sd <= 1; sd += 2) {
                 V3 e0 = r0 + nl * (sd * ow), e1 = r1 + nl * (sd * ow); e0.y = e1.y = eave;
                 V3 n = normalize(cross(r1 - r0, e0 - r0)); if (n.y < 0) n = n * -1.0;
-                face(r0, r1, e1, e0, n, roofc); face(r0, r1, e1, e0, n * -1.0, under);
+                const V3 lo = {0, -0.10, 0};                             // (its underside a little under the roof: the two in one plane showed through each other)
+                face(r0, r1, e1, e0, n, roofc); face(r0 + lo, r1 + lo, e1 + lo, e0 + lo, n * -1.0, under);
             }
         }
         if (s.flags & 16) {                                              // a stair down to the street from the end, behind the platform
@@ -4185,7 +4196,8 @@ static void build_old_platforms(MeshBuilder& mb, const World& w, int idx, V3 anc
                 V3 out = nl * (double)sd, foot = top + out * (h * 1.6);
                 V3 t0 = top - d * 0.9, t1 = top + d * 0.9, f0 = foot - d * 0.9, f1 = foot + d * 0.9; t0.y = t1.y = deck; f0.y = f1.y = g + 0.05;
                 V3 n = normalize(cross(t1 - t0, f0 - t0)); if (n.y < 0) n = n * -1.0;
-                face(t0, t1, f1, f0, n, wood); face(t0, t1, f1, f0, n * -1.0, woodLo);
+                const V3 lo = {0, -0.08, 0};                             // (its underside a little under the treads: the two in one plane showed through each other)
+                face(t0, t1, f1, f0, n, wood); face(t0 + lo, t1 + lo, f1 + lo, f0 + lo, n * -1.0, woodLo);
                 for (int e = -1; e <= 1; e += 2) {                       // a stringer and a handrail each side
                     V3 ta = top + d * (e * 0.9), fa = foot + d * (e * 0.9); ta.y = deck; fa.y = g + 0.05;
                     V3 tb = ta, fb = fa; tb.y += 0.95; fb.y += 0.95;
@@ -4221,7 +4233,10 @@ static bool seg_hits(const MeshBuilder& mb, const Vec<int>& cand, V3 p, V3 q) {
 //    more than 0.3 m is noted under the deck's top there is none to close, and it goes with the deck's end;
 //  - a railing across it: at 0.35 and 0.65 of the way across, a bar between 0.3 and 1.2 m over the deck, from 0.45 m
 //    inside the end to 0.15 m beyond it (looked for along the platform and upwards, every 14 mm).
+static int PROBED_TRIS[2] = {0, 0}, PROBES = 0;
+int plat_ends_triangles(int which) { return PROBED_TRIS[which ? 1 : 0]; }
 void plat_ends_probe(const MeshBuilder& mb, V3 anchor) {
+    PROBED_TRIS[PROBES++ ? 1 : 0] += mb.io.n / 3;
     Vec<int> cand;
     for (int e = PLAT_ENDS_SEEN; e < PLAT_ENDS.n; e++) {
         PlatEnd& E = PLAT_ENDS[e]; const V3 a = E.a - anchor, b = E.b - anchor, c = (a + b) * 0.5; const double R = length(b - a) / 2 + 1.5, deck = a.y, foot = E.foot - anchor.y;
