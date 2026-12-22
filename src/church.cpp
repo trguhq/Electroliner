@@ -1,12 +1,21 @@
 // The landmark churches modelled in full (a landmark tier of shape "church"): the seven that stand nearest the line, each from
 // its particulars in data/churches.json (by tools/build_skyline.py into src/gen/skyline.cpp). One builder makes them all: a body
-// (a hall under one roof, or a nave over lower aisles), an apse, a transept, towers with their belfries and tops (a spire, an
-// onion, a crown of pinnacles, a cap, a tiled roof, a cupola), a dome on a drum, a portico of columns, an annex; walls of brick
-// or stone with pilasters or buttresses, windows of stained glass, a rose window, portals, clock faces, crosses.
+// (a hall under one roof, or a nave over lower aisles), an apse (five-sided, or round and low), a transept with or without
+// lower wings, a dome on a podium, drum and attic, a portico of columns (standing out, or between two pylons under a curved
+// pediment), a porch, an annex; walls of brick or stone with pilasters or buttresses, a parapet, statues on the piers; windows
+// of stained glass, a rose window, a great window, portals under gables, crosses.
+// A tower is built stage by stage from its record, so that each church has its own: every stage its own height, width and
+// plan (square, eight-sided, round), what its faces carry (slit windows, glazed windows, louvres, a clock, a blind arcade,
+// arches open to the sky with a bell hanging in them), what stands at its corners (pilasters, buttresses, piers with urns,
+// pinnacles) and what ends it (a string course, a cornice, a parapet, a gable over each face); then its top (a spire, a
+// pyramid, an eight-sided bell-shaped dome under an open lantern, a round dome, a crown of pinnacles, a gabled roof, or
+// nothing) and its cross. A tower may start on the roof (a ridge turret) and two towers need not be alike (a tower and the
+// stump of its fellow).
 // Stained glass is marked by a normal of length 3 (gfx.h): by day it is dark and jewel-coloured, after dark it glows in its own
 // colours, lit from inside. Close to (`in`), the glass is drawn blended and the inside is built behind it: floor, walls and
-// vaults, columns or arcades, pews either side of a centre aisle, a sanctuary with its high altar (a Gothic reredos, a Baroque
-// retable, a baldachin), the communion rail, an organ gallery, and hanging lamps that light at dusk.
+// vaults (or a flat ceiling on a cove), columns or arcades, pews either side of a centre aisle, a sanctuary with its high
+// altar (a Gothic reredos, a Baroque retable, a baldachin), the communion rail, an organ gallery, and hanging lamps that light
+// at dusk. Clock dials are lit after dark only where a record says so (none does: no source was found for any).
 #include "skyline.h"
 #include "lettering.h"
 
@@ -16,7 +25,7 @@ V3 C, A, N;                                    // the frame: the body's centre o
 V3 P(double u, double v, double y) { return C + A * u + N * v + UP * y; }
 Col c3(const u8* c, double k = 1) { return scale(Col{c[0], c[1], c[2], 255}, k); }
 const Col GILT = rgb(0.66, 0.55, 0.30), IRON = rgb(0.16, 0.16, 0.17), DARK = rgb(0.10, 0.10, 0.11), DOOR = rgb(0.30, 0.20, 0.13),
-          LOUVRE = rgb(0.17, 0.16, 0.15), CLOCK = rgb(0.90, 0.88, 0.80, 0.45), MARBLE = rgb(0.90, 0.88, 0.84), OAK = rgb(0.30, 0.20, 0.13),
+          LOUVRE = rgb(0.17, 0.16, 0.15), CLOCK_LIT = rgb(0.90, 0.88, 0.80, 0.45), MARBLE = rgb(0.90, 0.88, 0.84), OAK = rgb(0.30, 0.20, 0.13),
           RUG = rgb(0.46, 0.10, 0.10), BULB = rgb(0.96, 0.92, 0.80, 0.0), REDLAMP = rgb(0.85, 0.08, 0.05, 0.0), PIPE = rgb(0.72, 0.72, 0.70);
 int LOD = 1;                                   // 0 far off (masses), 1 close to (detail, the glass opaque), 2 close to with the inside
 
@@ -179,7 +188,20 @@ void gquad(MeshBuilder& mb, V3 a, V3 b, V3 c, V3 d, V3 n3, Col col, bool blend) 
     mb.tri(i, i + 1, i + 2, blend); mb.tri(i, i + 2, i + 3, blend);
 }
 // The glass in an opening, d behind the wall's face, in cells of colour between its lights' mullions; a rose window in rings
+bool UNLIT_GLASS = false;                        // set while a tower's upper windows are drawn: no lamp behind them
 void glazing(MeshBuilder& mb, const Wall& wl, const Op& e, double d, bool blend, int pal, Col stone) {
+    if (UNLIT_GLASS) {        // dark panes, their leading's and mullions' lines only
+        const Col pane = rgb(0.10, 0.11, 0.14); double hw = e.w / 2;
+        if (e.kind == OP_ROSE) { for (int i = 0; i < RK; i++) { const double t0 = 2 * PI * i / RK, t1 = 2 * PI * (i + 1) / RK;
+            tri(mb, wl.W(e.x, e.yk, d), wl.W(e.x + hw * m_cos(t0), e.yk + hw * m_sin(t0), d), wl.W(e.x + hw * m_cos(t1), e.yk + hw * m_sin(t1), d), pane, wl.n); } return; }
+        face(mb, wl.W(e.x - hw, e.ys, d), wl.W(e.x + hw, e.ys, d), wl.W(e.x + hw, e.yk, d), wl.W(e.x - hw, e.yk, d), pane, wl.n);
+        double px[AK + 2], py[AK + 2]; const int np = arch(e, px, py);
+        for (int i = 0; i + 1 < np; i++) tri(mb, wl.W(e.x, e.yk, d), wl.W(px[i], py[i], d), wl.W(px[i + 1], py[i + 1], d), pane, wl.n);
+        const int L = e.lights < 1 ? 1 : e.lights;
+        if (LOD >= 1) for (int i = 1; i < L; i++) { const double xm = e.x - hw + e.w * i / L;
+            face(mb, wl.W(xm - 0.08, e.ys, d - 0.05), wl.W(xm + 0.08, e.ys, d - 0.05), wl.W(xm + 0.08, e.yk, d - 0.05), wl.W(xm - 0.08, e.yk, d - 0.05), stone, wl.n); }
+        return;
+    }
     const double al = blend ? 0.62 : 1.0; const V3 n3 = wl.n * 3.0; double hw = e.w / 2;
     auto G = [&](int i, int j) { return glass_col(pal, hash2(e.seed * 31 + i, j * 17 + e.seed), al); };
     if (e.kind == OP_ROSE) {
@@ -283,6 +305,7 @@ struct Ctx {
     const SkyChurchModel* s; MeshBuilder* mb; MeshBuilder* in; Col wall, trim, roof, top, inWall;
     double T, foot; int pal;
     Op front[12], rear[4]; int nFront, nRear; Wall wFront, wRear;       // the end walls' openings (x across the whole width), for the inside
+    bool clockLit = false;                                              // the tower being built: its clock dials lit after dark
 };
 const double GLASS_D = 0.38;                     // the glass, behind the wall's face
 // One wall run: its outside face with the openings cut and filled (glass, doors), and close to with the inside its inner face
@@ -332,7 +355,7 @@ int side_windows(const SkyChurchModel& s, double u0, double u1, double side, dou
         bool hit = false;
         for (int t = 0; t < s.ntw; t++)
             if (m_abs(u - s.tu[t]) < s.tw / 2 + w / 2 + 0.3 && s.tv[t] * side > 0 && m_abs(s.tv[t]) + s.tw / 2 > (clerestory ? s.naveW / 2 : s.W / 2) - 0.5) hit = true;
-        if (!clerestory && s.annex[4] > 0 && side * (s.annex[2] + s.annex[3]) > 0 && u > s.annex[0] - w && u < s.annex[1] + w && s.annex[4] > ys) hit = true;
+        if (!clerestory && s.annex[4] > 0 && (s.annexMirror || side * (s.annex[2] + s.annex[3]) > 0) && u > s.annex[0] - w && u < s.annex[1] + w && s.annex[4] > ys) hit = true;
         if (hit) continue;
         double yk = s.round ? ys + h - w / 2 : ys + h - w * 0.866;
         out[n++] = Op{u, w, ys, yk, s.round ? OP_ROUND : OP_POINTED, s.lights, seed + i};
@@ -358,6 +381,28 @@ void side_dressing(Ctx& x, double u0, double u1, double side, double vwall, doub
             if (s.clere > 0) spire(mb, u, vwall + side * d * 0.5, 0.42, 4, y1 + 0.2, y1 + 2.6, x.trim, PI / 4);
         } else box(mb, u - 0.4, u + 0.4, side > 0 ? vwall : vwall - 0.2, side > 0 ? vwall + 0.2 : vwall, -x.foot, y1 - 0.6, scale(x.wall, 1.04), x.wall);
     }
+    if (s.statues) for (int i = 1; i < s.bays; i++) {       // a statue under a canopy on each pier between the windows
+        double u = uB + mB + pitch * i;
+        if (u < u0 + 0.3 || u > u1 - 0.3 || (s.trD > 0 && m_abs(u - s.trU) < s.trD / 2 + 0.3)) continue;
+        const double ys = y1 * 0.42, vo = vwall + side * 0.2;
+        box(mb, u - 0.55, u + 0.55, side > 0 ? vo : vo - 0.7, side > 0 ? vo + 0.7 : vo, ys - 0.35, ys, x.trim, x.trim);
+        box(mb, u - 0.28, u + 0.28, side > 0 ? vo + 0.1 : vo - 0.55, side > 0 ? vo + 0.55 : vo - 0.1, ys, ys + 1.7, MARBLE, MARBLE);
+        box(mb, u - 0.6, u + 0.6, side > 0 ? vo : vo - 0.75, side > 0 ? vo + 0.75 : vo, ys + 2.1, ys + 2.4, x.trim, x.trim);
+        spire(mb, u, vo + side * 0.38, 0.7, 4, ys + 2.4, ys + 3.6, x.trim, PI / 4);
+    }
+    if (s.parapet > 0) {       // a pierced parapet over the cornice, a pinnacle over each buttress
+        const Wall wl = side > 0 ? Wall{P(u0, vwall + 0.3, 0), A, N} : Wall{P(u0, vwall - 0.3, 0), A, N * -1.0};
+        const double len = u1 - u0; const int nb = (int)m_max(2, len / 0.9);
+        for (int j = 0; j < nb; j++) { const double a = len * j / nb + 0.12, b = len * (j + 1) / nb - 0.12;
+            face(mb, wl.W(a, y1), wl.W(b, y1), wl.W(b, y1 + s.parapet * 0.78), wl.W(a, y1 + s.parapet * 0.78), x.trim, wl.n); }
+        face(mb, wl.W(0, y1 + s.parapet * 0.78), wl.W(len, y1 + s.parapet * 0.78), wl.W(len, y1 + s.parapet), wl.W(0, y1 + s.parapet), x.trim, wl.n);
+        for (int i = 0; i <= s.bays; i++) {
+            double u = uB + mB + pitch * i;
+            if (u < u0 + 0.3 || u > u1 - 0.3 || (s.trD > 0 && m_abs(u - s.trU) < s.trD / 2 + 0.3)) continue;
+            box(mb, u - 0.35, u + 0.35, side > 0 ? vwall : vwall - 0.7, side > 0 ? vwall + 0.7 : vwall, y1 * 0.82, y1 + s.parapet + 0.4, x.wall, x.trim);
+            spire(mb, u, vwall + side * 0.35, 0.5, 4, y1 + s.parapet + 0.4, y1 + s.parapet + 2.6, x.trim, PI / 4);
+        }
+    }
     // the cornice, and a plinth
     box(mb, u0, u1, side > 0 ? vwall : vwall - 0.45, side > 0 ? vwall + 0.45 : vwall, y1 - 0.6, y1, x.trim, x.trim);
     box(mb, u0, u1, side > 0 ? vwall : vwall - 0.15, side > 0 ? vwall + 0.15 : vwall, -x.foot, 1.0, scale(x.trim, 0.9), x.trim);
@@ -375,8 +420,8 @@ void roof_v(Ctx& x, double c, double hd, double v0, double v1, double y, double 
     face(mb, P(c + hd + e, v0 - e, y - e * rise / hd), P(c + hd + e, v1 + e, y - e * rise / hd), P(c, v1 + e, y + rise), P(c, v0 - e, y + rise), scale(x.roof, 0.92), UP + A * (rise / hd));
 }
 // a clock face on a tower's side: a white dial (lit after dark), its rim and its hands at ten past ten
-void clock_face(MeshBuilder& mb, V3 at, V3 h, V3 n, double r) {
-    const int K = 16; V3 o = at + n * 0.12;
+void clock_face(MeshBuilder& mb, V3 at, V3 h, V3 n, double r, bool lit = false) {
+    const int K = 16; V3 o = at + n * 0.12; const Col CLOCK = lit ? CLOCK_LIT : rgb(0.90, 0.88, 0.80);       // (lit after dark only where a source says its dials were)
     for (int k = 0; k < K; k++) {
         double a0 = 2 * PI * k / K, a1 = 2 * PI * (k + 1) / K;
         tri(mb, o, o + h * (r * m_cos(a0)) + UP * (r * m_sin(a0)), o + h * (r * m_cos(a1)) + UP * (r * m_sin(a1)), CLOCK, n);
@@ -400,251 +445,608 @@ void louvre(MeshBuilder& mb, const Wall& wl, double x, double w, double ys, doub
         archivolt(mb, wl, e, 0.25, 0.08, stone);
     }
 }
-// a tower at (u, v): its square shaft with string courses, a door at its foot on the front, its belfry, clocks, an octagon, its top
-void tower(Ctx& x, double u, double v, int idx) {
+// a small stone cross standing at p, its arms along h
+void cross_on(MeshBuilder& mb, V3 p, V3 h, double ht) {
+    const double t = m_max(0.07, ht * 0.09); const V3 n = cross(h, UP);
+    for (int sd = -1; sd <= 1; sd += 2) {
+        face(mb, p - h * t + n * (sd * t), p + h * t + n * (sd * t), p + h * t + n * (sd * t) + UP * ht, p - h * t + n * (sd * t) + UP * ht, MARBLE, n * sd);
+        face(mb, p - h * (ht * 0.32) + n * (sd * t) + UP * (ht * 0.6), p + h * (ht * 0.32) + n * (sd * t) + UP * (ht * 0.6), p + h * (ht * 0.32) + n * (sd * t) + UP * (ht * 0.6 + 2 * t), p - h * (ht * 0.32) + n * (sd * t) + UP * (ht * 0.6 + 2 * t), MARBLE, n * sd);
+    }
+}
+// a gabled hood over a portal (e, in the wall wl): two posts d before the wall, an arch between them, a gable over it and its roof
+void portal_gable(Ctx& x, const Wall& wl, const Op& e, double d) {
+    MeshBuilder& mb = *x.mb; const double half = e.w / 2 + 0.75, yf = top_of(e) + 0.55, rise = half * 0.95;
+    const Wall wg = {wl.o + wl.n * d, wl.h, wl.n};
+    Op o2 = e; o2.w = e.w + 0.3; o2.lights = -1; if (o2.kind == OP_DOOR_FLAT) o2.kind = OP_DOOR_ROUND;
+    holed(mb, wg, e.x - half, e.x + half, e.ys, yf, &o2, 1, x.trim);
+    tri(mb, wg.W(e.x - half, yf), wg.W(e.x + half, yf), wg.W(e.x, yf + rise), x.trim, wl.n);
+    for (int sd = -1; sd <= 1; sd += 2) {
+        const double xs = e.x + sd * half;
+        face(mb, wg.W(xs, e.ys), wl.W(xs, e.ys), wl.W(xs, e.ys + 0.01), wg.W(xs, e.ys + 0.01), x.trim, wl.h * sd);       // (a sill line)
+        face(mb, wg.W(xs - sd * 0.5, e.ys), wg.W(xs, e.ys), wl.W(xs, e.ys), wl.W(xs - sd * 0.5, e.ys), x.trim, UP);
+        // the post's side, and the roof's slope from the gable back to the wall
+        face(mb, wg.W(xs, e.ys), wg.W(xs, yf), wg.W(xs, yf, 0.5), wg.W(xs, e.ys, 0.5), scale(x.trim, 0.9), wl.h * sd);
+        face(mb, wg.W(xs + sd * 0.2, yf - 0.15, -0.2), wg.W(e.x, yf + rise + 0.1, -0.2), wl.W(e.x, yf + rise + 0.1), wl.W(xs + sd * 0.2, yf - 0.15), sd > 0 ? scale(x.roof, 0.92) : x.roof, UP + wl.h * sd);
+    }
+    if (LOD >= 1) cross_on(mb, wg.W(e.x, yf + rise), wl.h, 0.9);
+}
+// ---- a tower, stage by stage ----
+// The faces of a stage standing at (u, v): a square's four (the front's first), an octagon's eight (across its flats w, the
+// four that look along and across the axis first in each pair), a round one's twelve
+struct TFace { Wall wl; double fw; bool cardinal; };
+int stage_faces(double u, double v, double w, int plan, TFace* f) {
+    if (plan == CS_SQUARE) {
+        const double hw = w / 2;
+        f[0] = {Wall{P(u + hw, v - hw, 0), N, A}, w, true};
+        f[1] = {Wall{P(u - hw, v + hw, 0), N * -1.0, A * -1.0}, w, true};
+        f[2] = {Wall{P(u + hw, v + hw, 0), A * -1.0, N}, w, true};
+        f[3] = {Wall{P(u - hw, v - hw, 0), A, N * -1.0}, w, true};
+        return 4;
+    }
+    const int K = plan == CS_OCT ? 8 : 12; const double fw = w * m_tan(PI / K);
+    for (int k = 0; k < K; k++) {
+        const double a = 2 * PI * k / K; const V3 n = A * m_cos(a) + N * m_sin(a), h = A * -m_sin(a) + N * m_cos(a);
+        f[k] = {Wall{P(u, v, 0) + n * (w / 2) - h * (fw / 2), h, n}, fw, plan == CS_OCT ? k % 2 == 0 : true};
+    }
+    return K;
+}
+// a ball on a short neck (an urn, a finial)
+void finial(MeshBuilder& mb, double u, double v, double y, double r, Col col) {
+    const double rr[] = {r * 0.45, r * 0.3, r * 0.8, r, r * 0.8, r * 0.3, 0.02}, yy[] = {y, y + r * 0.5, y + r * 0.9, y + r * 1.6, y + r * 2.3, y + r * 2.8, y + r * 3.2};
+    lathe(mb, u, v, rr, yy, 7, 6, col);
+}
+// a surface of revolution of flat faces (an eight-sided dome): radii to the faces' middles, turned so that a face looks along the axis
+void facets(MeshBuilder& mb, double u, double v, const double* rr, const double* yy, int np, int sides, Col col) {
+    const double rot = PI / sides, k1 = 1 / m_cos(PI / sides);
+    for (int j = 0; j + 1 < np; j++)
+        for (int k = 0; k < sides; k++) {
+            V3 a = ring(u, v, rr[j] * k1, sides, k, yy[j], rot), b = ring(u, v, rr[j] * k1, sides, k + 1, yy[j], rot);
+            V3 c = ring(u, v, rr[j + 1] * k1, sides, k + 1, yy[j + 1], rot), d = ring(u, v, rr[j + 1] * k1, sides, k, yy[j + 1], rot);
+            V3 out = (a + b) * 0.5 - P(u, v, yy[j]); out.y = 0; out = normalize(out);
+            const Col cc = scale(col, 0.9 + 0.1 * hash2(k, sides + j));
+            if (rr[j + 1] < 0.02) tri(mb, a, b, c, cc, out + UP * 0.5); else face(mb, a, b, c, d, cc, out + UP * 0.25);
+        }
+}
+// what one face of a stage carries, between y0 and y1
+void stage_item(Ctx& x, const TFace& f, const SkyChStage& st, double y0, double y1, bool round, int seed, Col wall) {
+    MeshBuilder& mb = *x.mb; const Wall& wl = f.wl; const double fw = f.fw, h = y1 - y0; const int n = st.n < 1 ? 1 : st.n;
+    int kind = st.face;
+    if (!f.cardinal) {        // an octagon's corner faces: a narrow louvre where the others have openings or clocks
+        if (kind == CF_LOUVRE || kind == CF_CLOCK || kind == CF_OPEN) { louvre(mb, wl, fw / 2, fw * 0.26, y0 + h * 0.2, y0 + h * 0.74, round, x.trim); }
+        return;
+    }
+    const double head = round ? 0.5 : 0.866;
+    switch (kind) {
+    case CF_SLITS: {          // narrow windows, in `a` tiers one over another
+        const int tiers = st.a >= 1 ? (int)st.a : 1; const double ww = m_min(0.75, fw * 0.11);
+        for (int t = 0; t < tiers; t++) {
+            const double ya = y0 + h * (0.06 + 0.9 * t / tiers), yb = y0 + h * (0.06 + 0.9 * (t + 1) / tiers) - h * 0.05;
+            for (int j = 0; j < n; j++) {
+                const double xc = fw * (n == 1 ? 0.5 : 0.5 + (j - (n - 1) / 2.0) * 0.26);
+                Op e = {xc, ww, ya, yb - ww * 0.5, t == tiers - 1 ? OP_ROUND : OP_FLAT, 1, seed + j + t * 5};
+                if (t < tiers - 1) e.yk = yb;
+                double px[AK + 2], py[AK + 2]; int np = arch(e, px, py);
+                face(mb, wl.W(xc - ww / 2, e.ys, -0.03), wl.W(xc + ww / 2, e.ys, -0.03), wl.W(xc + ww / 2, e.yk, -0.03), wl.W(xc - ww / 2, e.yk, -0.03), rgb(0.12, 0.13, 0.16), wl.n);
+                for (int i = 0; i + 1 < np; i++) tri(mb, wl.W(xc, e.yk, -0.03), wl.W(px[i], py[i], -0.03), wl.W(px[i + 1], py[i + 1], -0.03), rgb(0.12, 0.13, 0.16), wl.n);
+                // its frame: a band of stone round it
+                face(mb, wl.W(xc - ww / 2 - 0.18, e.ys - 0.1, -0.02), wl.W(xc - ww / 2, e.ys - 0.1, -0.02), wl.W(xc - ww / 2, e.yk, -0.02), wl.W(xc - ww / 2 - 0.18, e.yk, -0.02), x.trim, wl.n);
+                face(mb, wl.W(xc + ww / 2, e.ys - 0.1, -0.02), wl.W(xc + ww / 2 + 0.18, e.ys - 0.1, -0.02), wl.W(xc + ww / 2 + 0.18, e.yk, -0.02), wl.W(xc + ww / 2, e.yk, -0.02), x.trim, wl.n);
+            }
+        }
+        break;
+    }
+    case CF_WINDOW: {         // glazed windows, `a` lights each
+        const double ww = m_min(fw * (n == 1 ? 0.36 : 0.62 / n), 3.2), ys = y0 + h * 0.14, top = y0 + h * 0.86;
+        for (int j = 0; j < n; j++) {
+            const double xc = fw * (j + 0.5) / n;
+            Op e = {xc, ww, ys, top - ww * head, round ? OP_ROUND : OP_POINTED, st.a >= 1 ? (int)st.a : 2, seed + j};
+            if (e.yk < e.ys + 0.4) continue;
+            glazing(mb, wl, e, -0.03, false, x.pal, x.trim); archivolt(mb, wl, e, 0.3, 0.07, x.trim);
+        }
+        break;
+    }
+    case CF_LOUVRE: {
+        const double ww = m_min(fw * (n == 1 ? 0.4 : 0.6 / n), 2.6), ys = y0 + h * 0.14, top = y0 + h * 0.88;
+        for (int j = 0; j < n; j++) louvre(mb, wl, fw * (j + 0.5) / n, ww, ys, top - ww * head, round, x.trim);
+        break;
+    }
+    case CF_CLOCK: clock_face(mb, wl.W(fw / 2, y0 + h * 0.5), wl.h, wl.n, m_min(fw * 0.3, h * 0.4), x.clockLit); break;
+    case CF_ARCADE: {         // a blind arcade of small arches
+        const double ww = fw * 0.8 / n * 0.62, ys = y0 + h * 0.16, top = y0 + h * 0.84;
+        for (int j = 0; j < n; j++) {
+            const double xc = fw * (0.1 + 0.8 * (j + 0.5) / n);
+            Op e = {xc, ww, ys, top - ww * head, round ? OP_ROUND : OP_POINTED, 1, 0}; double px[AK + 2], py[AK + 2]; int np = arch(e, px, py);
+            face(mb, wl.W(xc - ww / 2, ys, -0.03), wl.W(xc + ww / 2, ys, -0.03), wl.W(xc + ww / 2, e.yk, -0.03), wl.W(xc - ww / 2, e.yk, -0.03), scale(wall, 0.62), wl.n);
+            for (int i = 0; i + 1 < np; i++) tri(mb, wl.W(xc, e.yk, -0.03), wl.W(px[i], py[i], -0.03), wl.W(px[i + 1], py[i + 1], -0.03), scale(wall, 0.62), wl.n);
+        }
+        break;
+    }
+    case CF_ROUND: {
+        Op e = {fw / 2, m_min(fw, h) * 0.56, 0, y0 + h * 0.5, OP_ROSE, 1, seed};
+        glazing(mb, wl, e, -0.03, false, x.pal, x.trim); archivolt(mb, wl, e, 0.3, 0.07, x.trim);
+        break;
+    }
+    default: break;
+    }
+}
+// One stage from y0 up: its walls (open arches cut through them where the bells hang in the open), what its faces carry, its
+// corners, and what ends it. Returns the height the next begins at.
+double stage(Ctx& x, const SkyChTower& t, int k, double u, double v, double w, double y0, bool round) {
+    MeshBuilder& mb = *x.mb; const SkyChStage& st = t.st[k]; const double y1 = y0 + st.h, hw = w / 2;
+    const Col wall = st.tone == 1 ? x.trim : st.tone == 2 ? x.top : x.wall;
+    TFace f[12]; const int nf = stage_faces(u, v, w, st.plan, f);
+    for (int i = 0; i < nf; i++) {
+        const Wall& wl = f[i].wl; const double fw = f[i].fw; const Col wc = scale(wall, st.plan == CS_SQUARE ? (i < 2 ? 1.0 : 0.95) : 0.93 + 0.07 * hash2(i, 5));
+        if (st.face == CF_OPEN && LOD >= 1 && f[i].cardinal) {
+            // open arches: the wall cut through, lined, and the far side's arches seen through it
+            const int n = st.n < 1 ? 1 : st.n; Op ops[6]; int no = 0;
+            const double pier = st.plan == CS_SQUARE ? m_min(fw * 0.16, 1.1) : fw * 0.12, span = fw - 2 * pier, ww = span / n - (n > 1 ? 0.35 : 0);
+            for (int j = 0; j < n && no < 6; j++) {
+                const double xc = pier + span * (j + 0.5) / n, ys = y0 + st.h * 0.1, top = y0 + st.h * 0.86;
+                ops[no++] = Op{xc, ww, ys, top - (round ? ww * 0.5 : ww * 0.866), round ? OP_ROUND : OP_POINTED, 1, 0};
+            }
+            holed(mb, wl, 0, fw, y0, y1, ops, no, wc);
+            for (int j = 0; j < no; j++) { reveal(mb, wl, ops[j], 0, 0.5, scale(x.trim, 0.9)); archivolt(mb, wl, ops[j], 0.22, 0.06, x.trim); }
+            holed(mb, Wall{wl.o - wl.n * 0.5, wl.h, wl.n * -1.0}, 0, fw, y0, y1, ops, no, scale(wall, 0.55));
+            continue;
+        }
+        face(mb, wl.W(0, y0), wl.W(fw, y0), wl.W(fw, y1), wl.W(0, y1), wc, wl.n);
+        if (LOD >= 1) {       // (windows above the church's own walls look into the tower, not the nave: no light in them after dark)
+            UNLIT_GLASS = t.y0 > 0.5 || y1 > x.s->eave + x.s->clere + 1.5;
+            stage_item(x, f[i], st, y0, y1, round, k * 37 + i * 5, wall); UNLIT_GLASS = false;
+        }
+    }
+    if (st.face == CF_OPEN && LOD >= 1) {       // the belfry's floor and ceiling, and a bell hanging in it
+        face(mb, P(u - hw, v - hw, y0 + 0.05), P(u + hw, v - hw, y0 + 0.05), P(u + hw, v + hw, y0 + 0.05), P(u - hw, v + hw, y0 + 0.05), scale(wall, 0.5), UP);
+        face(mb, P(u - hw, v - hw, y1 - 0.05), P(u + hw, v - hw, y1 - 0.05), P(u + hw, v + hw, y1 - 0.05), P(u - hw, v + hw, y1 - 0.05), scale(wall, 0.45), UP * -1.0);
+        const double rb = m_min(w * 0.22, 0.9), yb = y0 + st.h * 0.42;
+        const double rr[] = {rb, rb * 0.82, rb * 0.6, rb * 0.5, 0.05}, yy[] = {yb, yb + rb * 0.5, yb + rb * 1.1, yb + rb * 1.5, yb + rb * 1.7};
+        lathe(mb, u, v, rr, yy, 5, 8, rgb(0.30, 0.25, 0.16));
+    }
+    // the corners
+    if (LOD >= 1 && st.corner != CC_NONE) for (int c = 0; c < 4; c++) {
+        const double su = c & 1 ? 1 : -1, sv = c & 2 ? 1 : -1, cu = u + su * hw, cv = v + sv * hw;
+        if (st.corner == CC_PILASTER) {
+            const double b = 0.6, p = 0.18;
+            box(mb, su > 0 ? cu - b : cu - p, su > 0 ? cu + p : cu + b, sv > 0 ? cv - b : cv - p, sv > 0 ? cv + p : cv + b, y0, y1 - 0.3, scale(wall, 1.05), wall);
+        } else if (st.corner == CC_BUTTRESS) {      // a pair of buttresses clasping the corner, weathered at their heads
+            const double b = m_min(1.0, w * 0.13), d = m_min(0.9, w * 0.12), yt = y0 + st.h * 0.9;
+            box(mb, su > 0 ? cu - b : cu - d, su > 0 ? cu + d : cu + b, sv > 0 ? cv - b : cv - d, sv > 0 ? cv + d : cv + b, y0, yt, wall, x.trim);
+        } else if (st.corner == CC_PIERS) {         // piers standing at the corners (before an octagon's corner faces), an urn on each
+            const double b = m_min(0.55, w * 0.09), yt = y0 + st.h * 0.78, cu2 = u + su * (hw - b), cv2 = v + sv * (hw - b);
+            box(mb, cu2 - b, cu2 + b, cv2 - b, cv2 + b, y0, yt, x.trim, x.trim);
+            box(mb, cu2 - b - 0.12, cu2 + b + 0.12, cv2 - b - 0.12, cv2 + b + 0.12, yt, yt + 0.25, x.trim, x.trim);
+            finial(mb, cu2, cv2, yt + 0.25, b * 0.85, x.trim);
+        } else if (st.corner == CC_PINNACLES) {     // pinnacles standing on the stage's corners
+            const double b = m_min(0.5, w * 0.08), hp = st.a > 0 ? st.a : m_min(4.0, st.h * 0.5), cu2 = u + su * (hw - b), cv2 = v + sv * (hw - b);
+            box(mb, cu2 - b, cu2 + b, cv2 - b, cv2 + b, y1 - 0.2, y1 + hp * 0.4, x.trim, x.trim);
+            spire(mb, cu2, cv2, b * 1.5, 4, y1 + hp * 0.4, y1 + hp, x.trim, PI / 4);
+        }
+    }
+    // what ends it
+    const double R8 = hw / m_cos(PI / 8);
+    auto band = [&](double out, double ya, double yb, Col c) {
+        if (st.plan == CS_SQUARE) box(mb, u - hw - out, u + hw + out, v - hw - out, v + hw + out, ya, yb, c, c);
+        else prism(mb, u, v, (hw + out) / m_cos(PI / (st.plan == CS_OCT ? 8 : 12)), st.plan == CS_OCT ? 8 : 12, ya, yb, c, PI / (st.plan == CS_OCT ? 8 : 12), true);
+    };
+    (void)R8;
+    double yn = y1;
+    switch (st.crown) {
+    case CK_STRING: if (LOD >= 1) band(0.12, y1 - 0.35, y1, x.trim); break;
+    case CK_CORNICE: band(0.3, y1 - 0.55, y1 + 0.1, x.trim); yn = y1 + 0.1; break;
+    case CK_HEAVY:
+        band(0.3, y1 - 0.9, y1 - 0.4, x.trim); band(0.7, y1 - 0.4, y1 + 0.15, x.trim); yn = y1 + 0.15;
+        break;
+    case CK_PARAPET: {        // a cornice, and over it a pierced parapet between blocks at the corners
+        band(0.3, y1 - 0.5, y1 + 0.1, x.trim);
+        const double hp = 1.2;
+        if (LOD >= 1) for (int i = 0; i < nf; i++) {
+            const Wall& wl = f[i].wl; const double fw = f[i].fw; const int nb = (int)m_max(3, fw / 0.9);
+            for (int j = 0; j < nb; j++) {
+                const double a = fw * j / nb + 0.12, b = fw * (j + 1) / nb - 0.12;
+                face(mb, wl.W(a, y1 + 0.1, -0.05), wl.W(b, y1 + 0.1, -0.05), wl.W(b, y1 + 0.1 + hp * 0.75, -0.05), wl.W(a, y1 + 0.1 + hp * 0.75, -0.05), x.trim, wl.n);
+            }
+            face(mb, wl.W(0, y1 + 0.1 + hp * 0.75, -0.08), wl.W(fw, y1 + 0.1 + hp * 0.75, -0.08), wl.W(fw, y1 + 0.1 + hp, -0.08), wl.W(0, y1 + 0.1 + hp, -0.08), x.trim, wl.n);
+        }
+        if (st.plan == CS_SQUARE) for (int c = 0; c < 4; c++) {
+            const double cu = u + (c & 1 ? hw - 0.25 : -hw + 0.25), cv = v + (c & 2 ? hw - 0.25 : -hw + 0.25);
+            box(mb, cu - 0.4, cu + 0.4, cv - 0.4, cv + 0.4, y1 + 0.1, y1 + 0.1 + hp + 0.25, x.trim, x.trim);
+        }
+        break;
+    }
+    case CK_GABLETS:          // a gable over each face, coped in stone
+        for (int i = 0; i < nf; i++) {
+            if (!f[i].cardinal) continue;
+            const Wall& wl = f[i].wl; const double fw = f[i].fw, hg = fw * (st.a > 0 ? st.a : 0.6);
+            tri(mb, wl.W(0, y1), wl.W(fw, y1), wl.W(fw / 2, y1 + hg), wall, wl.n);
+            if (LOD >= 1) for (int sd = 0; sd < 2; sd++) {
+                V3 a = wl.W(sd ? fw + 0.15 : -0.15, y1 - 0.1, -0.12), b = wl.W(fw / 2, y1 + hg + 0.25, -0.12);
+                face(mb, a, b, b + UP * 0.3, a + UP * 0.3, x.trim, wl.n);
+            }
+            // the roof behind the gable, back to the middle
+            for (int sd = 0; sd < 2; sd++)
+                tri(mb, wl.W(sd ? fw : 0, y1), wl.W(fw / 2, y1 + hg), P(u, v, y1 + hg), x.top, UP + wl.h * (sd ? 1.0 : -1.0));
+        }
+        if (LOD >= 1) band(0.12, y1 - 0.3, y1, x.trim);
+        break;
+    default: break;
+    }
+    return yn;
+}
+// a tower's top over its last stage (w wide, of plan `plan`), from y
+void tower_top(Ctx& x, const SkyChTower& t, double u, double v, double w, int plan, double y) {
+    MeshBuilder& mb = *x.mb; const double hw = w / 2, H = t.topH; const bool oct = plan != CS_SQUARE;
+    double yc = y;                 // where the cross stands
+    switch (t.top) {
+    case CT_SPIRE: {
+        const double rs = (t.topW > 0 ? t.topW / 2 : hw * (oct ? 1.0 : 0.94)) / m_cos(PI / 8);
+        if (!oct && (t.flags & 2)) for (int c = 0; c < 4; c++) {      // broaches: half pyramids filling the square's corners
+            const double su = c & 1 ? 1 : -1, sv = c & 2 ? 1 : -1;
+            V3 p0 = P(u + su * hw, v + sv * hw, y), p1 = P(u + su * hw, v, y), p2 = P(u, v + sv * hw, y), ap = P(u + su * hw * 0.42, v + sv * hw * 0.42, y + H * 0.24);
+            tri(mb, p0, p1, ap, scale(x.top, 0.95), A * su + UP); tri(mb, p0, p2, ap, scale(x.top, 0.9), N * sv + UP);
+        }
+        if (t.flags & 4) for (int c = 0; c < 4; c++) {                // pinnacles at the corners
+            const double cu = u + (c & 1 ? hw - 0.45 : -hw + 0.45), cv = v + (c & 2 ? hw - 0.45 : -hw + 0.45), hp = m_max(2.5, H * 0.16);
+            box(mb, cu - 0.42, cu + 0.42, cv - 0.42, cv + 0.42, y, y + hp * 0.45, x.trim, x.trim);
+            spire(mb, cu, cv, 0.62, 4, y + hp * 0.45, y + hp, x.top, PI / 4);
+        }
+        spire(mb, u, v, rs, 8, y, y + H, x.top, PI / 8);
+        if (LOD >= 1 && (t.flags & 1)) for (int k = 0; k < 4; k++) {      // lucarnes on the spire's foot
+            const double a = PI / 2 * k, rf = rs * m_cos(PI / 8); const V3 out = A * m_cos(a) + N * m_sin(a), al = A * -m_sin(a) + N * m_cos(a);
+            const double hl = m_max(1.6, H * 0.07), wlu = m_max(0.5, rf * 0.3); const V3 o = P(u, v, y + H * 0.1) + out * (rf * 0.92);
+            face(mb, o - al * wlu, o + al * wlu, o + al * wlu + UP * hl, o - al * wlu + UP * hl, LOUVRE, out);
+            tri(mb, o - al * (wlu + 0.15) + UP * hl, o + al * (wlu + 0.15) + UP * hl, o + UP * (hl + wlu * 1.5), x.top, out + UP * 0.3);
+        }
+        if (LOD >= 1) prism(mb, u, v, 0.28, 6, y + H - 0.5, y + H + 0.2, GILT, 0, true);
+        yc = y + H + 0.1;
+        break;
+    }
+    case CT_PYRAMID: {
+        const double he = (t.topW > 0 ? t.topW / 2 : hw + 0.15);
+        if (oct) spire(mb, u, v, he / m_cos(PI / 8), 8, y, y + H, x.top, PI / 8);
+        else { if (he > hw + 0.2) box(mb, u - he, u + he, v - he, v + he, y - 0.25, y, x.trim, x.top); spire(mb, u, v, he * 1.41421, 4, y, y + H, x.top, PI / 4); }
+        yc = y + H - 0.05;
+        break;
+    }
+    case CT_BELL: {
+        // a bell-shaped dome of eight faces, swelling a little over its foot and drawn in to a neck; an open lantern of eight
+        // posts on it under a small ogee cap, a ball, the cross
+        const double R = (t.topW > 0 ? t.topW / 2 : hw * 0.97);
+        const double pr[] = {1.0, 1.04, 1.0, 0.9, 0.74, 0.56, 0.42, 0.36}, py[] = {0, 0.1, 0.26, 0.45, 0.63, 0.8, 0.93, 1.0};
+        double rr[8], yy[8]; for (int i = 0; i < 8; i++) { rr[i] = R * pr[i]; yy[i] = y + H * py[i]; }
+        if (LOD >= 1) facets(mb, u, v, rr, yy, 8, 8, x.top); else { const double r3[] = {R, R * 0.9, R * 0.5, R * 0.36}, y3[] = {y, y + H * 0.45, y + H * 0.85, y + H}; facets(mb, u, v, r3, y3, 4, 8, x.top); }
+        if (LOD >= 1 && (t.flags & 1)) for (int k = 0; k < 4; k++) {      // round dormers on the four faces, each under a little gable
+            const double a = PI / 2 * k; const V3 out = A * m_cos(a) + N * m_sin(a), al = A * -m_sin(a) + N * m_cos(a);
+            const double rd = R * 0.24; const V3 o = P(u, v, y + H * 0.3) + out * (R * 1.0);
+            const int K = 10;
+            for (int i = 0; i < K; i++) { const double a0 = 2 * PI * i / K, a1 = 2 * PI * (i + 1) / K;
+                tri(mb, o, o + al * (rd * m_cos(a0)) + UP * (rd * m_sin(a0)), o + al * (rd * m_cos(a1)) + UP * (rd * m_sin(a1)), rgb(0.13, 0.14, 0.16), out); }
+            const V3 g0 = o - al * (rd * 1.35) + UP * (rd * 0.9), g1 = o + al * (rd * 1.35) + UP * (rd * 0.9), g2 = o + UP * (rd * 2.1);
+            const V3 in = out * -(R * 0.3);
+            face(mb, g0 - UP * (rd * 1.9), g1 - UP * (rd * 1.9), g1, g0, scale(x.top, 1.08), out);       // the dormer's front, round the eye
+            tri(mb, g0, g1, g2, scale(x.top, 1.08), out);
+            face(mb, g0, g2, g2 + in, g0 + in, scale(x.top, 0.95), UP - al); face(mb, g1, g2, g2 + in, g1 + in, scale(x.top, 0.9), UP + al);
+            for (int i = 0; i < K; i++) { const double a0 = 2 * PI * i / K, a1 = 2 * PI * (i + 1) / K; const V3 q = out * 0.03;
+                tri(mb, o + q, o + q + al * (rd * m_cos(a0)) + UP * (rd * m_sin(a0)), o + q + al * (rd * m_cos(a1)) + UP * (rd * m_sin(a1)), rgb(0.13, 0.14, 0.16), out); }
+        }
+        double yl = y + H; const double rl = R * 0.36, hl = t.lantH;
+        if (hl > 0) {
+            prism(mb, u, v, rl * 1.12 / m_cos(PI / 8), 8, yl, yl + hl * 0.1, x.top, PI / 8, true);
+            if (LOD >= 1) {
+                TFace f[12]; const int nf = stage_faces(u, v, rl * 2, CS_OCT, f);
+                for (int i = 0; i < nf; i++) {
+                    const Wall& wl = f[i].wl; const double fw = f[i].fw;
+                    face(mb, wl.W(0, yl + hl * 0.1), wl.W(fw * 0.2, yl + hl * 0.1), wl.W(fw * 0.2, yl + hl * 0.62), wl.W(0, yl + hl * 0.62), x.top, wl.n);
+                    face(mb, wl.W(fw * 0.8, yl + hl * 0.1), wl.W(fw, yl + hl * 0.1), wl.W(fw, yl + hl * 0.62), wl.W(fw * 0.8, yl + hl * 0.62), x.top, wl.n);
+                    face(mb, wl.W(fw * 0.2, yl + hl * 0.14, 0.15), wl.W(fw * 0.8, yl + hl * 0.14, 0.15), wl.W(fw * 0.8, yl + hl * 0.62, 0.15), wl.W(fw * 0.2, yl + hl * 0.62, 0.15), LOUVRE, wl.n);
+                    for (double ys = yl + hl * 0.2; ys < yl + hl * 0.6; ys += 0.4) face(mb, wl.W(fw * 0.2, ys, 0.1), wl.W(fw * 0.8, ys, 0.1), wl.W(fw * 0.8, ys + 0.08, 0.1), wl.W(fw * 0.2, ys + 0.08, 0.1), scale(LOUVRE, 1.7), wl.n);
+                }
+            } else prism(mb, u, v, rl / m_cos(PI / 8), 8, yl + hl * 0.1, yl + hl * 0.62, scale(x.top, 0.7), PI / 8, false);
+            prism(mb, u, v, rl * 1.2 / m_cos(PI / 8), 8, yl + hl * 0.62, yl + hl * 0.68, x.top, PI / 8, true);
+            const double cr[] = {rl * 1.08, rl * 1.0, rl * 0.7, rl * 0.34, rl * 0.2, 0.04}, cy[] = {yl + hl * 0.68, yl + hl * 0.75, yl + hl * 0.84, yl + hl * 0.92, yl + hl * 0.97, yl + hl};
+            facets(mb, u, v, cr, cy, 6, 8, x.top);
+            yl += hl;
+        }
+        if (LOD >= 1) finial(mb, u, v, yl - 0.1, m_max(0.22, R * 0.07), GILT);
+        yc = yl + m_max(0.22, R * 0.07) * 2.6;
+        break;
+    }
+    case CT_DOME: {           // a round dome on a low drum, a lantern on it
+        const double R = (t.topW > 0 ? t.topW / 2 : hw * 0.8);
+        prism(mb, u, v, R * 1.04, 12, y, y + H * 0.12, x.wall, 0, false);
+        const int NP = 6; double rr[NP + 1], yy[NP + 1];
+        for (int i = 0; i <= NP; i++) { const double a = PI / 2 * i / NP; rr[i] = R * m_cos(a); yy[i] = y + H * 0.12 + H * 0.88 * m_sin(a); }
+        rr[NP] = t.lantH > 0 ? R * 0.2 : 0.03;
+        lathe(mb, u, v, rr, yy, NP + 1, LOD == 0 ? 8 : 14, x.top);
+        double yl = y + H;
+        if (t.lantH > 0) {
+            prism(mb, u, v, R * 0.2, 8, yl, yl + t.lantH * 0.6, x.wall, PI / 8, false);
+            const double r2[] = {R * 0.26, R * 0.22, R * 0.12, 0.03}, y2[] = {yl + t.lantH * 0.6, yl + t.lantH * 0.72, yl + t.lantH * 0.9, yl + t.lantH};
+            lathe(mb, u, v, r2, y2, 4, 8, x.top); yl += t.lantH;
+        }
+        yc = yl - 0.05;
+        break;
+    }
+    case CT_CROWN: {          // an openwork parapet between pinnacles at the corners and smaller ones between, a low roof behind it
+        const double hp = 1.6;
+        if (LOD >= 1) for (int k = 0; k < 4; k++) {
+            TFace f[4]; stage_faces(u, v, w, CS_SQUARE, f); const Wall& wl = f[k].wl;
+            for (int j = 0; j < 5; j++) {
+                const double a = w * j / 5 + 0.15, b = w * (j + 1) / 5 - 0.15;
+                face(mb, wl.W(a, y, -0.1), wl.W(b, y, -0.1), wl.W(b, y + hp, -0.1), wl.W(a, y + hp, -0.1), x.trim, wl.n);
+            }
+        }
+        box(mb, u - hw - 0.1, u + hw + 0.1, v - hw - 0.1, v + hw + 0.1, y + hp, y + hp + 0.3, x.trim, x.trim);
+        spire(mb, u, v, hw * 0.9, 4, y, y + 2.2, x.roof, PI / 4);
+        for (int k = 0; k < 4; k++) {
+            const double pu = u + (k & 1 ? hw - 0.1 : -hw + 0.1), pv = v + (k & 2 ? hw - 0.1 : -hw + 0.1);
+            box(mb, pu - 0.5, pu + 0.5, pv - 0.5, pv + 0.5, y, y + hp + 0.9, x.wall, x.wall);
+            spire(mb, pu, pv, 0.7, 4, y + hp + 0.9, y + H, x.trim, PI / 4);
+            if (LOD >= 1) {
+                const double mu = u + (k == 0 ? hw - 0.1 : k == 1 ? -hw + 0.1 : 0), mv = v + (k == 2 ? hw - 0.1 : k == 3 ? -hw + 0.1 : 0);
+                box(mb, mu - 0.3, mu + 0.3, mv - 0.3, mv + 0.3, y, y + hp + 0.4, x.wall, x.wall);
+                spire(mb, mu, mv, 0.42, 4, y + hp + 0.4, y + H * 0.72, x.trim, PI / 4);
+            }
+        }
+        return;
+    }
+    case CT_GABLE: {          // a gabled roof, its ridge along the axis (flags & 8: across it), gables of the wall's stuff at its ends
+        const bool across = (t.flags & 8) != 0; const V3 ax = across ? N : A, sd = across ? A : N;
+        const V3 c = P(u, v, y);
+        for (int e = -1; e <= 1; e += 2) {
+            tri(mb, c + ax * (e * hw) - sd * hw, c + ax * (e * hw) + sd * hw, c + ax * (e * hw) + UP * H, x.wall, ax * e);
+            face(mb, c - ax * (hw + 0.2) + sd * (e * (hw + 0.25)) - UP * 0.1, c + ax * (hw + 0.2) + sd * (e * (hw + 0.25)) - UP * 0.1, c + ax * (hw + 0.2) + UP * (H + 0.1), c - ax * (hw + 0.2) + UP * (H + 0.1), e > 0 ? scale(x.roof, 0.92) : x.roof, UP + sd * e);
+        }
+        yc = y + H;
+        if (t.crossH > 0) { cross_at(mb, dot(c + ax * hw - C, A), dot(c + ax * hw - C, N), yc, t.crossH); return; }
+        break;
+    }
+    default:                  // flat: a low roof within the stage's cornice or parapet
+        if (oct) prism(mb, u, v, hw * 0.9 / m_cos(PI / 8), 8, y, y + 0.3, x.roof, PI / 8, true); else box(mb, u - hw * 0.9, u + hw * 0.9, v - hw * 0.9, v + hw * 0.9, y, y + 0.3, x.roof, x.roof);
+        if (t.crossH > 0) { box(mb, u - 0.35, u + 0.35, v - 0.35, v + 0.35, y + 0.3, y + 1.1, x.trim, x.trim); if (LOD >= 1) finial(mb, u, v, y + 1.1, 0.3, GILT); }
+        yc = y + (t.crossH > 0 ? 1.1 + 0.8 : 0.3);
+        break;
+    }
+    if (t.crossH > 0) cross_at(mb, u, v, yc, t.crossH);
+}
+// A tower from its record: its stages one on another from y0, a portal at its foot where it stands in the front, its faces
+// inside the church (the inside's walls there), its top
+void tower(Ctx& x, const SkyChTower& t, int idx) {
     const SkyChurchModel& s = *x.s; MeshBuilder& mb = *x.mb;
-    const double w = s.tw, hw = w / 2, y0 = -x.foot, tH = s.tH; const bool round = s.style != CH_GOTHIC;
-    const bool clockOnOct = s.topKind == CH_ONION;
-    // the shaft
-    struct Side { V3 n, h; double ou, ov; } sides[4] = {{A, N, u + hw, v - hw}, {A * -1.0, N * -1.0, u - hw, v + hw}, {N, A * -1.0, u + hw, v + hw}, {N * -1.0, A, u - hw, v - hw}};
-    for (int k = 0; k < 4; k++) {
-        Wall wl = {P(sides[k].ou, sides[k].ov, 0), sides[k].h, sides[k].n};
-        face(mb, wl.W(0, y0), wl.W(w, y0), wl.W(w, tH), wl.W(0, tH), scale(x.wall, k < 2 ? 1.0 : 0.95), wl.n);
-        if (LOD == 0) continue;
-        bool front = k == 0 && u + hw > s.L / 2 - 0.6;
-        if (front) {
-            Op d = {hw, m_min(3.0, w * 0.42), 0, m_min(3.0, w * 0.42) * 1.3 + 0.2, round ? OP_DOOR_ROUND : OP_DOOR_POINTED, 1, 0};
-            face(mb, wl.W(d.x - d.w / 2 - 0.6, 0, -0.02), wl.W(d.x + d.w / 2 + 0.6, 0, -0.02), wl.W(d.x + d.w / 2 + 0.6, top_of(d) + 0.6, -0.02), wl.W(d.x - d.w / 2 - 0.6, top_of(d) + 0.6, -0.02), scale(x.trim, 0.95), wl.n);
-            door(mb, wl, d, -0.03, x.trim); archivolt(mb, wl, d, 0.45, 0.12, x.trim);
-        }
-        // windows up the shaft: tall slits, or a window over the door
-        double ybel = s.bel > 0 ? tH - s.bel : tH;
-        if (front && ybel - 3 > 9) { double ww = m_min(2.4, w * 0.36); Op e = {hw, ww, 8.5, round ? m_min(ybel - 3, 8.5 + ww * 3) - ww / 2 : m_min(ybel - 3, 8.5 + ww * 3) - ww * 0.87, round ? OP_ROUND : OP_POINTED, 2, idx * 7 + k};
-            if (e.yk > e.ys + 1) { glazing(mb, wl, e, -0.03, false, x.pal, x.trim); archivolt(mb, wl, e, 0.3, 0.06, x.trim); } }
-        else if (ybel > 14) for (int j = 0; j < 2; j++) louvre(mb, wl, w * (0.32 + 0.36 * j), 0.45, ybel * 0.35, ybel * 0.62, round, x.trim);
-        // the belfry: openings in the shaft's top
-        if (s.bel > 0) {
-            int nop = w > 7 ? 2 : 1;
-            for (int j = 0; j < nop; j++) louvre(mb, wl, w * (nop == 1 ? 0.5 : 0.3 + 0.4 * j), m_min(w * 0.3, 1.6), ybel + 0.8, tH - 1.2 - (round ? w * 0.15 : w * 0.26), round, x.trim);
-        }
-        if (s.clock && !clockOnOct) clock_face(mb, wl.W(hw, ybel - w * 0.2 - 0.6), wl.h, wl.n, w * 0.18);
+    const bool round = s.style != CH_GOTHIC; const double u = t.u, v = t.v;
+    double y = t.y0 > 0.5 ? t.y0 : -x.foot, w = t.w; int plan = CS_SQUARE; double tH = 0; x.clockLit = (t.flags & 16) != 0;
+    for (int k = 0; k < t.nst; k++) {
+        const SkyChStage& st = t.st[k]; if (st.w > 0) w = st.w; plan = st.plan;
+        const double ya = k == 0 && t.y0 < 0.5 ? 0 : y;        // (the first stage's height is counted from the floor, its walls go down to the footings)
+        if (k == 0 && t.y0 < 0.5) {
+            TFace f[12]; const int nf = stage_faces(u, v, w, plan, f);
+            // the walls below the floor, then the stage itself
+            for (int i = 0; i < nf; i++) face(mb, f[i].wl.W(0, -x.foot), f[i].wl.W(f[i].fw, -x.foot), f[i].wl.W(f[i].fw, 0), f[i].wl.W(0, 0), scale(x.wall, 0.95), f[i].wl.n);
+            y = stage(x, t, k, u, v, w, 0, round);
+            if (LOD >= 1 && t.door && u + w / 2 > s.L / 2 - 0.8) {      // the portal at its foot
+                const Wall& wl = f[0].wl; const double dw = m_min(3.0, w * 0.42);
+                Op d = {w / 2, dw, 0, dw * 1.3 + 0.2, round ? OP_DOOR_ROUND : OP_DOOR_POINTED, 1, 0};
+                face(mb, wl.W(d.x - dw / 2 - 0.6, 0, -0.02), wl.W(d.x + dw / 2 + 0.6, 0, -0.02), wl.W(d.x + dw / 2 + 0.6, top_of(d) + 0.6, -0.02), wl.W(d.x - dw / 2 - 0.6, top_of(d) + 0.6, -0.02), scale(x.trim, 0.95), wl.n);
+                door(mb, wl, d, -0.03, x.trim); archivolt(mb, wl, d, 0.45, 0.12, x.trim);
+                if (t.door == 2) portal_gable(x, wl, d, 1.1);
+            }
+        } else y = stage(x, t, k, u, v, w, ya, round);
+        tH = y;
     }
-    // corner pilasters or buttresses, and the cornice
-    if (LOD >= 1) {
-        for (int k = 0; k < 4; k++) {        // a strip at each corner, standing out p from both faces
-            double su = k & 1 ? 1 : -1, sv = k & 2 ? 1 : -1, b = s.style == CH_GOTHIC ? 0.9 : 0.6, p = s.style == CH_GOTHIC ? 0.35 : 0.18;
-            double cu = u + su * hw, cv = v + sv * hw;
-            box(mb, su > 0 ? cu - b : cu - p, su > 0 ? cu + p : cu + b, sv > 0 ? cv - b : cv - p, sv > 0 ? cv + p : cv + b, y0, tH - 0.5, scale(x.wall, 1.05), x.wall);
-        }
-        double ybel = s.bel > 0 ? tH - s.bel : tH;
-        for (double y = 6; y < ybel - 1; y += 9.5) box(mb, u - hw - 0.12, u + hw + 0.12, v - hw - 0.12, v + hw + 0.12, y, y + 0.35, x.trim, x.trim);
-    }
-    box(mb, u - hw - 0.35, u + hw + 0.35, v - hw - 0.35, v + hw + 0.35, tH - 0.6, tH + 0.2, x.trim, x.trim);
-    if (LOD == 2 && x.in) for (int k = 0; k < 4; k++) {      // its faces inside the church, as the inside's walls
+    if (LOD == 2 && x.in && t.y0 < 0.5) {      // its faces inside the church, as the inside's walls
         // Only the stretch of each face within the body's walls, and only up to the roof less its depth: the roof falls away
         // from the ridge either side, and a face carried higher stood out above the slope beside the tower (lit as a room
         // after dark). The main roof from the walls' top at rhw out to the ridge; a basilica's aisles under their lean-tos.
-        const V3 o = P(sides[k].ou, sides[k].ov, 0), hh = sides[k].h;
-        const double u0 = dot(o - C, A), v0 = dot(o - C, N), du = dot(hh, A), dv = dot(hh, N);       // the foot from (u0, v0), (du, dv) a metre
-        const bool bas = s.clere > 0; const double bhw = s.W / 2, byTop = bas ? s.eave + s.clere : s.eave, brhw = bas ? s.naveW / 2 : bhw;
-        const double bAisle = bas ? (bhw - s.naveW / 2) * 0.45 : 0, ytop = m_min((bas ? s.eave : s.eave + s.rise) + 1.0, tH);
-        double sa = 0, sb = w;
-        auto clip = [&](double p0, double dp, double lim) {
-            if (m_abs(dp) < 1e-9) { if (m_abs(p0) > lim) sb = -1; return; }
-            double t0 = (-lim - p0) / dp, t1 = (lim - p0) / dp; if (t0 > t1) { const double q = t0; t0 = t1; t1 = q; }
-            sa = m_max(sa, t0); sb = m_min(sb, t1);
-        };
-        clip(u0, du, s.L / 2 - x.T - 0.05); clip(v0, dv, bhw - x.T - 0.05);
-        if (sb - sa < 0.3) continue;
-        auto top = [&](double sv) {
-            const double vv = m_abs(v0 + dv * sv);
-            const double yr = vv <= brhw ? byTop + s.rise * (1 - vv / brhw) : s.eave + bAisle * (bhw - vv) / m_max(bhw - brhw, 0.1);
-            return m_max(0.6, m_min(ytop, yr - 0.35));
-        };
-        double br[6]; int nb = 0; br[nb++] = sa;
-        auto at = [&](double vt) { if (m_abs(dv) < 1e-9) return; const double sv = (vt - v0) / dv; if (sv > sa + 0.01 && sv < sb - 0.01) br[nb++] = sv; };
-        at(0); at(brhw); at(-brhw); br[nb++] = sb;
-        for (int i = 1; i < nb; i++) for (int j = i; j > 0 && br[j] < br[j - 1]; j--) { const double q = br[j]; br[j] = br[j - 1]; br[j - 1] = q; }
-        Wall wl = {o + sides[k].n * 0.04, hh, sides[k].n};
-        for (int i = 0; i + 1 < nb; i++) face(*x.in, wl.W(br[i], 0.05), wl.W(br[i + 1], 0.05), wl.W(br[i + 1], top(br[i + 1])), wl.W(br[i], top(br[i])), x.inWall, wl.n);
-    }
-    double yT = tH + 0.2, r = hw;
-    // the octagon: a belfry of eight faces, openings on each, clocks on four
-    if (s.oct > 0) {
-        double ro = hw * 0.98 / m_cos(PI / 8), rot = PI / 8;
-        prism(mb, u, v, ro, 8, yT, yT + s.oct, x.wall, rot, false);
-        if (LOD >= 1) for (int k = 0; k < 8; k++) {
-            V3 a = ring(u, v, ro, 8, k, 0, rot), b = ring(u, v, ro, 8, k + 1, 0, rot); V3 out = normalize(cross(b - a, UP)); if (dot(out, (a + b) * 0.5 - P(u, v, 0)) < 0) out = out * -1.0;
-            Wall wl = {a, normalize(b - a), out}; double fw = length(b - a);
-            bool clockHere = s.clock && clockOnOct && (k % 2 == 0);
-            if (clockHere) {
-                louvre(mb, wl, fw / 2, fw * 0.42, yT + 0.6, yT + s.oct * 0.45, round, x.trim);
-                clock_face(mb, wl.W(fw / 2, yT + s.oct * 0.74), wl.h, wl.n, fw * 0.36);
-            } else louvre(mb, wl, fw / 2, fw * 0.46, yT + 0.8, yT + s.oct - 1.0 - fw * 0.3, round, x.trim);
-            if (s.style != CH_CLASSICAL && s.topKind == CH_SPIRE) {        // a gablet over each face
-                V3 g0 = wl.W(0, yT + s.oct, -0.05), g1 = wl.W(fw, yT + s.oct, -0.05), g2 = wl.W(fw / 2, yT + s.oct + fw * 0.8, -0.05);
-                tri(mb, g0, g1, g2, x.wall, wl.n);
-            }
-        }
-        prism(mb, u, v, ro + 0.3, 8, yT + s.oct - 0.5, yT + s.oct + 0.1, x.trim, rot);
-        yT += s.oct + 0.1; r = ro;
-    }
-    const double H = s.topH;
-    switch (s.topKind) {
-    case CH_SPIRE: {
-        if (s.oct <= 0 && LOD >= 1) for (int k = 0; k < 4; k++)          // pinnacles at the shaft's corners
-            spire(mb, u + (k & 1 ? hw - 0.4 : -hw + 0.4), v + (k & 2 ? hw - 0.4 : -hw + 0.4), 0.42, 4, yT, yT + 3.2, x.trim, PI / 4);
-        double rs = s.oct > 0 ? r * 0.95 : hw * 0.92;
-        spire(mb, u, v, rs, 8, yT, yT + H - 1.8, x.top, PI / 8);
-        if (LOD >= 1) for (int k = 0; k < 4; k++) {          // lucarnes on the spire's foot
-            double a = PI / 2 * k; V3 o = P(u + rs * 0.62 * m_cos(a), v + rs * 0.62 * m_sin(a), yT + H * 0.12); V3 out = A * m_cos(a) + N * m_sin(a), along = A * -m_sin(a) + N * m_cos(a);
-            face(mb, o - along * 0.5, o + along * 0.5, o + along * 0.5 + UP * 1.4, o - along * 0.5 + UP * 1.4, x.wall, out);
-            tri(mb, o - along * 0.6 + UP * 1.4, o + along * 0.6 + UP * 1.4, o + UP * 2.3, x.top, out + UP * 0.3);
-        }
-        cross_at(mb, u, v, yT + H - 1.9, 1.9);
-        break;
-    }
-    case CH_ONION: {
-        // a short drum, the bulb, a lantern, a little dome, a spike and the cross: the bulb about half the top's height
-        double hb = H * 0.52, y = yT;
-        const double rr[] = {r * 0.86, r * 0.88, r * 1.02, r * 1.06, r * 0.98, r * 0.70, r * 0.36, r * 0.20, r * 0.20};
-        const double yy[] = {y, y + hb * 0.06, y + hb * 0.22, y + hb * 0.36, y + hb * 0.52, y + hb * 0.72, y + hb * 0.88, y + hb * 0.97, y + hb};
-        lathe(mb, u, v, rr, yy, 9, LOD == 0 ? 8 : 16, x.top);
-        y += hb; double rl = r * 0.3, hl = H * 0.18;
-        prism(mb, u, v, rl, 8, y, y + hl, x.wall, PI / 8, false);
-        if (LOD >= 1) for (int k = 0; k < 8; k += 2) {
-            V3 a = ring(u, v, rl + 0.02, 8, k, 0, PI / 8), b = ring(u, v, rl + 0.02, 8, k + 1, 0, PI / 8); V3 out = (a + b) * 0.5 - P(u, v, 0); out.y = 0; out = normalize(out);
-            face(mb, a + UP * (y + hl * 0.2), b + UP * (y + hl * 0.2), b + UP * (y + hl * 0.8), a + UP * (y + hl * 0.8), LOUVRE, out);
-        }
-        y += hl;
-        const double r2[] = {rl * 1.15, rl * 1.1, rl * 0.7, 0.05}, y2[] = {y, y + H * 0.04, y + H * 0.1, y + H * 0.15};
-        lathe(mb, u, v, r2, y2, 4, 8, x.top);
-        cross_at(mb, u, v, y + H * 0.15, H * 0.15);
-        break;
-    }
-    case CH_CAP: {        // an attic with small openings, a low pyramid and a finial
-        double ha = H * 0.42, wa = w * 0.9;
-        box(mb, u - wa / 2, u + wa / 2, v - wa / 2, v + wa / 2, yT, yT + ha, x.wall, x.wall);
-        if (LOD >= 1) for (int k = 0; k < 4; k++) {
-            Wall wl = {P(sides[k].ou + (sides[k].ou > u ? -(w - wa) / 2 : (w - wa) / 2), sides[k].ov + (sides[k].ov > v ? -(w - wa) / 2 : (w - wa) / 2), 0), sides[k].h, sides[k].n};
-            for (int j = 0; j < 3; j++) louvre(mb, wl, wa * (0.2 + 0.3 * j), 0.6, yT + ha * 0.25, yT + ha * 0.62, true, x.trim);
-        }
-        box(mb, u - wa / 2 - 0.3, u + wa / 2 + 0.3, v - wa / 2 - 0.3, v + wa / 2 + 0.3, yT + ha - 0.4, yT + ha, x.trim, x.trim);
-        spire(mb, u, v, wa * 0.62, 4, yT + ha, yT + H - 1.2, x.top, PI / 4);
-        cross_at(mb, u, v, yT + H - 1.3, 1.3);
-        break;
-    }
-    case CH_CROWN: {      // an openwork parapet with pinnacles at the corners and between, and a low roof behind it
-        double hp = 1.6;
-        if (LOD >= 1) for (int k = 0; k < 4; k++) {
-            Wall wl = {P(sides[k].ou, sides[k].ov, 0), sides[k].h, sides[k].n};
-            for (int j = 0; j < 5; j++) {
-                double a = w * j / 5 + 0.15, b = w * (j + 1) / 5 - 0.15;
-                face(mb, wl.W(a, yT, -0.1), wl.W(b, yT, -0.1), wl.W(b, yT + hp, -0.1), wl.W(a, yT + hp, -0.1), x.trim, wl.n);
-            }
-        }
-        box(mb, u - hw - 0.1, u + hw + 0.1, v - hw - 0.1, v + hw + 0.1, yT + hp, yT + hp + 0.3, x.trim, x.trim);
-        spire(mb, u, v, hw * 0.9, 4, yT, yT + 2.2, x.roof, PI / 4);
+        TFace f[12]; stage_faces(u, v, t.w, CS_SQUARE, f);
         for (int k = 0; k < 4; k++) {
-            double pu = u + (k & 1 ? hw - 0.1 : -hw + 0.1), pv = v + (k & 2 ? hw - 0.1 : -hw + 0.1);
-            box(mb, pu - 0.45, pu + 0.45, pv - 0.45, pv + 0.45, yT, yT + hp + 0.9, x.wall, x.wall);
-            spire(mb, pu, pv, 0.62, 4, yT + hp + 0.9, yT + H + 1.4, x.trim, PI / 4);
-            if (LOD >= 1) {      // smaller pinnacles between, at the middle of each side
-                double mu = u + (k == 0 ? hw - 0.1 : k == 1 ? -hw + 0.1 : 0), mv = v + (k == 2 ? hw - 0.1 : k == 3 ? -hw + 0.1 : 0);
-                spire(mb, mu, mv, 0.36, 4, yT + hp, yT + H * 0.75, x.trim, PI / 4);
-            }
+            const V3 o = f[k].wl.o, hh = f[k].wl.h;
+            const double u0 = dot(o - C, A), v0 = dot(o - C, N), du = dot(hh, A), dv = dot(hh, N);       // the foot from (u0, v0), (du, dv) a metre
+            const bool bas = s.clere > 0; const double bhw = s.W / 2, byTop = bas ? s.eave + s.clere : s.eave, brhw = bas ? s.naveW / 2 : bhw;
+            const double bAisle = bas ? (bhw - s.naveW / 2) * 0.45 : 0, ytop = m_min((bas ? s.eave : s.eave + s.rise) + 1.0, tH);
+            double sa = 0, sb = t.w;
+            auto clip = [&](double p0, double dp, double lim) {
+                if (m_abs(dp) < 1e-9) { if (m_abs(p0) > lim) sb = -1; return; }
+                double t0 = (-lim - p0) / dp, t1 = (lim - p0) / dp; if (t0 > t1) { const double q = t0; t0 = t1; t1 = q; }
+                sa = m_max(sa, t0); sb = m_min(sb, t1);
+            };
+            clip(u0, du, s.L / 2 - x.T - 0.05); clip(v0, dv, bhw - x.T - 0.05);
+            if (sb - sa < 0.3) continue;
+            auto top = [&](double sv) {
+                const double vv = m_abs(v0 + dv * sv);
+                const double yr = vv <= brhw ? byTop + s.rise * (1 - vv / brhw) : s.eave + bAisle * (bhw - vv) / m_max(bhw - brhw, 0.1);
+                return m_max(0.6, m_min(ytop, yr - 0.35));
+            };
+            double br[6]; int nb = 0; br[nb++] = sa;
+            auto at = [&](double vt) { if (m_abs(dv) < 1e-9) return; const double sv = (vt - v0) / dv; if (sv > sa + 0.01 && sv < sb - 0.01) br[nb++] = sv; };
+            at(0); at(brhw); at(-brhw); br[nb++] = sb;
+            for (int i = 1; i < nb; i++) for (int j = i; j > 0 && br[j] < br[j - 1]; j--) { const double q = br[j]; br[j] = br[j - 1]; br[j - 1] = q; }
+            Wall wl = {o + f[k].wl.n * 0.04, hh, f[k].wl.n};
+            for (int i = 0; i + 1 < nb; i++) face(*x.in, wl.W(br[i], 0.05), wl.W(br[i + 1], 0.05), wl.W(br[i + 1], top(br[i + 1])), wl.W(br[i], top(br[i])), x.inWall, wl.n);
         }
-        break;
     }
-    case CH_TILE: {       // a low pyramid of tiles on wide eaves, a small cross
-        spire(mb, u, v, hw * 1.55, 4, yT, yT + H - 1.0, x.top, PI / 4);
-        cross_at(mb, u, v, yT + H - 1.1, 1.1);
-        break;
-    }
-    case CH_CUPOLA: {     // a balustrade, a small dome and a lantern with its cross
-        if (LOD >= 1) for (int k = 0; k < 4; k++) {
-            Wall wl = {P(sides[k].ou, sides[k].ov, 0), sides[k].h, sides[k].n};
-            face(mb, wl.W(0, yT, -0.2), wl.W(w, yT, -0.2), wl.W(w, yT + 1.1, -0.2), wl.W(0, yT + 1.1, -0.2), x.trim, wl.n);
-        }
-        double rd = hw * 0.72, hd = H * 0.5;
-        prism(mb, u, v, rd * 1.05, 8, yT, yT + 1.2, x.wall, PI / 8, false);
-        const double rr[] = {rd, rd * 0.92, rd * 0.7, rd * 0.38, 0.05}, yy[] = {yT + 1.2, yT + 1.2 + hd * 0.35, yT + 1.2 + hd * 0.7, yT + 1.2 + hd * 0.92, yT + 1.2 + hd};
-        lathe(mb, u, v, rr, yy, 5, LOD == 0 ? 8 : 12, x.top);
-        cross_at(mb, u, v, yT + 1.2 + hd, H - 1.2 - hd);
-        break;
-    }
-    default: spire(mb, u, v, hw * 1.1, 4, yT, yT + H, x.top, PI / 4); break;
-    }
+    (void)idx;
+    tower_top(x, t, u, v, w, plan, y);
 }
-// the dome on its drum over the crossing at u: windows and paired pilasters round the drum, ribs on the dome, a lantern
+// The dome over the crossing at u, from the roofs at y0: a square podium (domePod high), the drum with arched windows between
+// paired pilasters, an attic over its cornice (domeAttic high, small square windows; clock dials in round frames on four
+// sides where the record says), the ribbed dome rising domeH from its springing, a lantern and its cross
 void dome(Ctx& x, double u, double y0) {
     const SkyChurchModel& s = *x.s; MeshBuilder& mb = *x.mb;
-    const double R = s.domeR, yd = y0 + s.drumH; const int SEG = 16;
+    const double R = s.domeR; const int SEG = 16;
+    if (s.domePod > 0) {
+        const double hp = R + 1.2;
+        box(mb, u - hp, u + hp, -hp, hp, y0 - 2.5, y0 + s.domePod, x.wall, x.roof);
+        if (LOD >= 1) box(mb, u - hp - 0.3, u + hp + 0.3, -hp - 0.3, hp + 0.3, y0 + s.domePod - 0.6, y0 + s.domePod, x.trim, x.roof);
+        y0 += s.domePod;
+    }
+    const double yd = y0 + s.drumH;
     prism(mb, u, 0, R, SEG, y0, yd, x.wall, 0, false);
     if (LOD >= 1) for (int k = 0; k < SEG; k++) {
         V3 a = ring(u, 0, R, SEG, k, 0), b = ring(u, 0, R, SEG, k + 1, 0); V3 out = (a + b) * 0.5 - P(u, 0, 0); out.y = 0; out = normalize(out);
         Wall wl = {a, normalize(b - a), out}; double fw = length(b - a);
-        if (k % 2 == 0) {
-            Op e = {fw / 2, fw * 0.5, y0 + s.drumH * 0.25, y0 + s.drumH * 0.72 - fw * 0.25, OP_ROUND, 1, 300 + k};
-            glazing(mb, wl, e, -0.02, false, x.pal, x.trim); archivolt(mb, wl, e, 0.35, 0.08, x.trim);
-        } else for (int j = 0; j < 2; j++) {
-            double xc = fw * (0.3 + 0.4 * j);
-            V3 p0 = wl.W(xc - 0.3, y0 + 0.5, -0.55), p1 = wl.W(xc + 0.3, y0 + 0.5, -0.55);
-            face(mb, p0, p1, p1 + UP * (s.drumH - 2.2), p0 + UP * (s.drumH - 2.2), scale(x.trim, 1.02), out);
+        Op e = {fw / 2, fw * 0.4, y0 + s.drumH * 0.22, y0 + s.drumH * 0.8 - fw * 0.2, OP_ROUND, 1, 300 + k};
+        glazing(mb, wl, e, -0.02, false, x.pal, x.trim); archivolt(mb, wl, e, 0.3, 0.08, x.trim);
+        for (int j = 0; j < 2; j++) {       // a pilaster at each corner of the drum
+            V3 p0 = wl.W(j ? fw - 0.32 : 0, y0 + 0.5, -0.4), p1 = wl.W(j ? fw : 0.32, y0 + 0.5, -0.4);
+            face(mb, p0, p1, p1 + UP * (s.drumH - 1.8), p0 + UP * (s.drumH - 1.8), scale(x.trim, 1.02), out);
         }
     }
-    prism(mb, u, 0, R + 0.7, SEG, yd - 1.4, yd, x.trim, 0, false);
-    prism(mb, u, 0, R * 0.97, SEG, yd, yd + 1.2, x.wall, 0, false);
-    // the dome: a little raised over a hemisphere
+    prism(mb, u, 0, R + 0.7, SEG, yd - 1.2, yd, x.trim, 0, true);
+    double ya = yd;
+    if (s.domeAttic > 0) {
+        ya = yd + s.domeAttic;
+        prism(mb, u, 0, R * 0.96, SEG, yd, ya, x.wall, 0, false);
+        if (LOD >= 1) for (int k = 0; k < SEG; k++) {
+            V3 a = ring(u, 0, R * 0.96, SEG, k, 0), b = ring(u, 0, R * 0.96, SEG, k + 1, 0); V3 out = (a + b) * 0.5 - P(u, 0, 0); out.y = 0; out = normalize(out);
+            Wall wl = {a, normalize(b - a), out}; double fw = length(b - a);
+            if (s.domeClocks && k % 4 == 2) {      // a clock in a round frame, breaking up through the attic's cornice
+                const double rc = s.domeAttic * 0.52; const V3 o = wl.W(fw / 2, yd + s.domeAttic * 0.6);
+                for (int i = 0; i < 14; i++) { const double a0 = 2 * PI * i / 14, a1 = 2 * PI * (i + 1) / 14;
+                    tri(mb, o + out * 0.2, o + out * 0.2 + wl.h * (rc * 1.25 * m_cos(a0)) + UP * (rc * 1.25 * m_sin(a0)), o + out * 0.2 + wl.h * (rc * 1.25 * m_cos(a1)) + UP * (rc * 1.25 * m_sin(a1)), x.trim, out); }
+                clock_face(mb, o + out * 0.15, wl.h, out, rc);
+            } else face(mb, wl.W(fw * 0.3, yd + s.domeAttic * 0.3, -0.03), wl.W(fw * 0.7, yd + s.domeAttic * 0.3, -0.03), wl.W(fw * 0.7, yd + s.domeAttic * 0.7, -0.03), wl.W(fw * 0.3, yd + s.domeAttic * 0.7, -0.03), rgb(0.13, 0.14, 0.17), out);
+        }
+        prism(mb, u, 0, R + 0.25, SEG, ya - 0.5, ya, x.trim, 0, true);
+    } else { prism(mb, u, 0, R * 0.97, SEG, yd, yd + 1.2, x.wall, 0, false); ya = yd + 1.2; }
+    // the dome
     const int NP = 8; double rr[NP + 1], yy[NP + 1];
-    for (int i = 0; i <= NP; i++) { double t = PI / 2 * i / NP; rr[i] = R * 0.95 * m_cos(t) + (i == NP ? 0.0 : 0.0); yy[i] = yd + 1.2 + s.domeH * m_sin(t); }
-    rr[NP] = R * 0.15;
+    for (int i = 0; i <= NP; i++) { double t = PI / 2 * i / NP; rr[i] = R * 0.95 * m_cos(t); yy[i] = ya + s.domeH * m_sin(t); }
+    rr[NP] = R * 0.16;
     lathe(mb, u, 0, rr, yy, NP + 1, LOD == 0 ? 12 : 24, x.top);
     if (LOD >= 1) for (int k = 0; k < 16; k++) {      // ribs
         double a = 2 * PI * (k + 0.5) / 16;
         for (int i = 0; i < NP; i++) {
             V3 d0 = A * m_cos(a) + N * m_sin(a), sd = A * -m_sin(a) + N * m_cos(a);
             V3 p0 = P(u, 0, yy[i]) + d0 * (rr[i] + 0.12), p1 = P(u, 0, yy[i + 1]) + d0 * (rr[i + 1] + 0.12);
-            face(mb, p0 - sd * 0.28, p0 + sd * 0.28, p1 + sd * 0.28, p1 - sd * 0.28, scale(x.top, 1.12), d0 + UP * 0.3);
+            face(mb, p0 - sd * 0.24, p0 + sd * 0.24, p1 + sd * 0.24, p1 - sd * 0.24, scale(x.top, 1.12), d0 + UP * 0.3);
         }
     }
-    // the lantern
-    double yl = yy[NP], rl = R * 0.17, hl = s.lantH * 0.45;
-    prism(mb, u, 0, rl, 8, yl, yl + hl, x.wall, PI / 8, false);
+    // the lantern: a drum of eight windows, a little dome, a ball and the cross
+    double yl = yy[NP], rl = R * 0.17, hl = s.lantH * 0.5;
+    prism(mb, u, 0, rl * 1.25, 8, yl - 0.2, yl + 0.5, x.trim, PI / 8, true);
+    prism(mb, u, 0, rl, 8, yl + 0.5, yl + hl, x.wall, PI / 8, false);
     if (LOD >= 1) for (int k = 0; k < 8; k++) {
         V3 a = ring(u, 0, rl + 0.02, 8, k, 0, PI / 8), b = ring(u, 0, rl + 0.02, 8, k + 1, 0, PI / 8); V3 out = (a + b) * 0.5 - P(u, 0, 0); out.y = 0; out = normalize(out);
-        Wall wl = {a, normalize(b - a), out}; louvre(mb, wl, length(b - a) / 2, length(b - a) * 0.5, yl + hl * 0.2, yl + hl * 0.62, true, x.trim);
+        Wall wl = {a, normalize(b - a), out}; louvre(mb, wl, length(b - a) / 2, length(b - a) * 0.5, yl + 0.5 + (hl - 0.5) * 0.15, yl + 0.5 + (hl - 0.5) * 0.62, true, x.trim);
     }
-    const double r2[] = {rl * 1.2, rl * 1.1, rl * 0.7, 0.05}, y2[] = {yl + hl, yl + hl + 0.6, yl + hl + s.lantH * 0.18, yl + hl + s.lantH * 0.26};
+    prism(mb, u, 0, rl * 1.2, 8, yl + hl, yl + hl + 0.35, x.trim, PI / 8, true);
+    const double r2[] = {rl * 1.05, rl * 0.95, rl * 0.6, 0.05}, y2[] = {yl + hl + 0.35, yl + hl + s.lantH * 0.1, yl + hl + s.lantH * 0.2, yl + hl + s.lantH * 0.26};
     lathe(mb, u, 0, r2, y2, 4, 8, x.top);
-    cross_at(mb, u, 0, yl + hl + s.lantH * 0.26, s.lantH - hl - s.lantH * 0.26);
+    if (LOD >= 1) finial(mb, u, 0, yl + hl + s.lantH * 0.25, 0.42, GILT);
+    cross_at(mb, u, 0, yl + hl + s.lantH * 0.25 + 1.2, s.lantH - hl - s.lantH * 0.25 - 1.2);
 }
-// a portico before the front: steps, columns, the entablature and the pediment
+// A portico before the front: steps, columns, the entablature and the pediment. `antis`: the columns stand between two pylons
+// (the front's ends brought forward to their line), the entablature runs across all of it, and over the columns a segmental
+// pediment (segRise high) stands before the higher gable of the wall behind
 void portico(Ctx& x) {
     const SkyChurchModel& s = *x.s; MeshBuilder& mb = *x.mb;
-    const int n = s.portico; const double uF = s.L / 2, d = s.porD, cr = m_max(0.55, s.colH / 18);
-    double gapW = s.ntw == 2 && s.tu[0] > uF - s.tw - 1 ? m_abs(s.tv[0]) * 2 - s.tw - 1.0 : s.W - 2.0;
+    const int n = s.portico; const double uF = s.L / 2, d = s.porD, cr = m_max(0.55, s.colH / 18), hwAll = s.W / 2;
+    bool twin = false; double tvA = 0, twA = 0;
+    for (int k = 0; k < s.nTower; k++) { const SkyChTower& t = s.tower[k]; if (t.y0 < 0.5 && t.u > uF - t.w - 1 && m_abs(t.v) > 1) { twin = true; tvA = m_abs(t.v); twA = t.w; } }
+    double gapW = twin ? tvA * 2 - twA - 1.0 : s.W - 2.0;
     double sp = m_min(4.6, gapW / (n - 1 + 1.2)), half = sp * (n - 1) / 2 + cr + 0.6;
+    if (s.porW > 0) { half = s.porW / 2; sp = (half - cr - 0.6) * 2 / (n - 1); }
+    if (s.antis) { half = m_min(half, hwAll - 3.0); sp = (half - cr - 0.6) * 2 / (n - 1); }
     double ys = 1.2, yc = ys + s.colH, ye = yc + 2.2, rise = (half + 0.4) * 0.26;
+    const double ws = s.antis ? hwAll : half + 0.6;
     for (int i = 0; i < 3; i++) box(mb, uF, uF + d + 1.8 - i * 0.6, -half - 0.6 + i * 0.3, half + 0.6 - i * 0.3, -x.foot, 0.4 * (i + 1), scale(x.trim, 0.95), x.trim);
     for (int i = 0; i < n; i++) {
         double v = -sp * (n - 1) / 2 + sp * i, u = uF + d - cr - 0.3;
         box(mb, u - cr * 1.2, u + cr * 1.2, v - cr * 1.2, v + cr * 1.2, ys, ys + 0.6, x.trim, x.trim);
         double rr[] = {cr, cr * 0.88}, yy[] = {ys + 0.6, yc - 1.0};
-        lathe(mb, u, v, rr, yy, 2, LOD == 0 ? 6 : 12, x.trim);
+        lathe(mb, u, v, rr, yy, 2, LOD == 0 ? 6 : 12, s.antis ? x.trim : scale(x.trim, 0.82));
         box(mb, u - cr * 1.25, u + cr * 1.25, v - cr * 1.25, v + cr * 1.25, yc - 1.0, yc, scale(x.trim, 1.05), x.trim);
         if (LOD >= 1) {      // pilasters answering them on the wall behind
             box(mb, uF, uF + 0.35, v - cr, v + cr, ys, yc, scale(x.wall, 1.05), x.wall);
         }
     }
-    box(mb, uF, uF + d, -half, half, yc, ye, x.trim, x.trim);
+    if (s.antis) for (int sd = -1; sd <= 1; sd += 2) {       // the pylons, a pilaster on each
+        box(mb, uF, uF + d, sd > 0 ? half : -hwAll, sd > 0 ? hwAll : -half, -x.foot, yc, x.wall, x.wall);
+        if (LOD >= 1) box(mb, uF + d, uF + d + 0.25, sd * (hwAll - 1.1) - 0.6, sd * (hwAll - 1.1) + 0.6, ys, yc, scale(x.wall, 1.05), x.wall);
+    }
+    box(mb, uF, uF + d, -ws, ws, yc, ye, x.trim, x.trim);
+    if (LOD >= 1) box(mb, uF, uF + d + 0.4, -ws - 0.3, ws + 0.3, ye - 0.5, ye, x.trim, x.trim);
+    face(mb, P(uF, -half, yc), P(uF + d, -half, yc), P(uF + d, half, yc), P(uF, half, yc), scale(x.trim, 0.8), UP * -1.0);       // its ceiling
+    if (s.antis && s.segRise > 0) {
+        // the segmental pediment: an arc from one end of the colonnade to the other, its tympanum and its roof back to the wall
+        const int K = 12; const double hs = half + 0.3;
+        for (int i = 0; i < K; i++) {
+            const double t0 = -1 + 2.0 * i / K, t1 = -1 + 2.0 * (i + 1) / K, h0 = s.segRise * (1 - t0 * t0), h1 = s.segRise * (1 - t1 * t1);
+            face(mb, P(uF + d, hs * t0, ye), P(uF + d, hs * t1, ye), P(uF + d, hs * t1, ye + h1), P(uF + d, hs * t0, ye + h0), x.trim, A);
+            face(mb, P(uF + d + 0.3, hs * t0, ye + h0 + 0.25), P(uF + d + 0.3, hs * t1, ye + h1 + 0.25), P(uF, hs * t1, ye + h1 + 0.25), P(uF, hs * t0, ye + h0 + 0.25), scale(x.trim, 0.86), UP + N * ((t0 + t1) * 0.4));
+            if (LOD >= 1) face(mb, P(uF + d + 0.3, hs * t0, ye + h0 - 0.2), P(uF + d + 0.3, hs * t1, ye + h1 - 0.2), P(uF + d + 0.3, hs * t1, ye + h1 + 0.25), P(uF + d + 0.3, hs * t0, ye + h0 + 0.25), x.trim, A);
+        }
+        return;
+    }
     // the pediment: its tympanum front and back, and its roof
     tri(mb, P(uF + d, -half, ye), P(uF + d, half, ye), P(uF + d, 0, ye + rise), x.trim, A);
     tri(mb, P(uF, -half, ye), P(uF, half, ye), P(uF, 0, ye + rise), x.trim, A * -1.0);
     face(mb, P(uF - 0.2, -half - 0.4, ye - 0.1), P(uF + d + 0.4, -half - 0.4, ye - 0.1), P(uF + d + 0.4, 0, ye + rise + 0.2), P(uF - 0.2, 0, ye + rise + 0.2), x.roof, UP - N);
     face(mb, P(uF - 0.2, half + 0.4, ye - 0.1), P(uF + d + 0.4, half + 0.4, ye - 0.1), P(uF + d + 0.4, 0, ye + rise + 0.2), P(uF - 0.2, 0, ye + rise + 0.2), scale(x.roof, 0.92), UP + N);
-    face(mb, P(uF, -half, yc), P(uF + d, -half, yc), P(uF + d, half, yc), P(uF, half, yc), scale(x.trim, 0.8), UP * -1.0);       // its ceiling
     if (LOD >= 1) cross_at(mb, uF + d - 0.3, 0, ye + rise, 2.2);
+}
+
+// A porch before the front's centre, porchW wide, porchD deep and porchH high, of porchArches open arches. Kind 1: a screen
+// under a flat roof and a pierced parapet, a gablet over each arch and pinnacles between (St. Ita's); kind 2: each arch under
+// a gable of its own, the middle one wider and higher (St. Stanislaus)
+void porch(Ctx& x, bool rd) {
+    const SkyChurchModel& s = *x.s; MeshBuilder& mb = *x.mb;
+    const double uF = s.L / 2, d = s.porchD, H = s.porchH, W = s.porchW, hwp = W / 2; const int n = s.porchArches < 1 ? 1 : s.porchArches;
+    const Wall wf = {P(uF + d, hwp, 0), N * -1.0, A};
+    // the bays: the middle one wider where there are three
+    double bx[8], bw[8]; { double mid = n == 3 ? 0.4 : 1.0 / n, side = n == 3 ? 0.3 : 1.0 / n, acc = 0; for (int i = 0; i < n; i++) { const double f = (n == 3 && i == 1) ? mid : side; bx[i] = (acc + f / 2) * W; bw[i] = f * W; acc += f; } }
+    Op ops[8]; int no = 0;
+    for (int i = 0; i < n && i < 8; i++) {
+        const double ww = bw[i] - 1.3, top = (s.porchKind == 2 ? H * (n == 3 && i != 1 ? 0.72 : 0.8) : H * 0.78);
+        ops[no++] = Op{bx[i], ww, 0.3, top - (rd ? ww / 2 : ww * 0.866), rd ? OP_DOOR_ROUND : OP_DOOR_POINTED, -1, 0};
+    }
+    // steps
+    for (int i = 0; i < 3; i++) box(mb, uF + d, uF + d + 1.5 - i * 0.45, -hwp - 0.4 + i * 0.15, hwp + 0.4 - i * 0.15, -x.foot, 0.1 * (i + 1), scale(x.trim, 0.95), x.trim);
+    if (LOD == 0) { box(mb, uF, uF + d, -hwp, hwp, -x.foot, H, x.wall, x.roof); return; }
+    const double yflat = s.porchKind == 2 ? H * 0.82 : H;
+    holed(mb, wf, 0, W, -x.foot, yflat, ops, no, x.wall);
+    for (int i = 0; i < no; i++) { reveal(mb, wf, ops[i], 0, 0.6, scale(x.trim, 0.9)); archivolt(mb, wf, ops[i], 0.4, 0.1, x.trim); }
+    // the dark of the porch behind the arches: its floor and its ceiling
+    face(mb, P(uF, -hwp, 0.3), P(uF + d, -hwp, 0.3), P(uF + d, hwp, 0.3), P(uF, hwp, 0.3), scale(x.trim, 0.7), UP);
+    face(mb, P(uF, -hwp, yflat - 0.4), P(uF + d, -hwp, yflat - 0.4), P(uF + d, hwp, yflat - 0.4), P(uF, hwp, yflat - 0.4), scale(x.wall, 0.45), UP * -1.0);
+    for (int sd = -1; sd <= 1; sd += 2) face(mb, P(uF, sd * hwp, -x.foot), P(uF + d, sd * hwp, -x.foot), P(uF + d, sd * hwp, yflat), P(uF, sd * hwp, yflat), scale(x.wall, 0.95), N * sd);
+    if (s.porchKind == 2) {
+        // gables: one over each bay, the middle one's higher; their roofs run back to the wall
+        for (int i = 0; i < n; i++) {
+            const double xa = bx[i] - bw[i] / 2, xb = bx[i] + bw[i] / 2, rise = bw[i] * 0.5 * (n == 3 && i == 1 ? 1.0 : 0.85);
+            tri(mb, wf.W(xa, yflat), wf.W(xb, yflat), wf.W(bx[i], yflat + rise), x.wall, A);
+            for (int sd = 0; sd < 2; sd++) {
+                V3 a = wf.W(sd ? xb + 0.1 : xa - 0.1, yflat - 0.1, -0.12), b = wf.W(bx[i], yflat + rise + 0.25, -0.12);
+                face(mb, a, b, b + UP * 0.3, a + UP * 0.3, x.trim, A);
+                face(mb, wf.W(sd ? xb : xa, yflat), wf.W(bx[i], yflat + rise), wf.W(bx[i], yflat + rise, d), wf.W(sd ? xb : xa, yflat, d), sd ? scale(x.roof, 0.92) : x.roof, UP + wf.h * (sd ? 1.0 : -1.0));
+            }
+            cross_on(mb, wf.W(bx[i], yflat + rise + 0.25), wf.h, n == 3 && i == 1 ? 1.3 : 0.9);
+            // posts between the bays, an urn on each
+            if (i > 0) { box(mb, uF + d - 0.1, uF + d + 0.35, hwp - xa - 0.35, hwp - xa + 0.35, -x.foot, yflat + 0.5, x.trim, x.trim); finial(mb, uF + d + 0.12, hwp - xa, yflat + 0.5, 0.28, x.trim); }
+        }
+        return;
+    }
+    // a flat roof, and over it a pierced parapet; a gablet over each arch standing against it, a pinnacle on each pier
+    face(mb, P(uF, -hwp, H), P(uF + d, -hwp, H), P(uF + d, hwp, H), P(uF, hwp, H), x.roof, UP);
+    const double hp = 1.5;
+    for (int w3 = 0; w3 < 3; w3++) {
+        const Wall wl = w3 == 0 ? wf : w3 == 1 ? Wall{P(uF, hwp, 0), A, N} : Wall{P(uF + d, -hwp, 0), A * -1.0, N * -1.0};
+        const double len = w3 == 0 ? W : d; const int nb = (int)m_max(2, len / 0.8);
+        for (int j = 0; j < nb; j++) { const double a = len * j / nb + 0.1, b = len * (j + 1) / nb - 0.1;
+            face(mb, wl.W(a, H, 0.05), wl.W(b, H, 0.05), wl.W(b, H + hp * 0.8, 0.05), wl.W(a, H + hp * 0.8, 0.05), x.trim, wl.n); }
+        face(mb, wl.W(0, H + hp * 0.8), wl.W(len, H + hp * 0.8), wl.W(len, H + hp), wl.W(0, H + hp), x.trim, wl.n);
+        face(mb, wl.W(0, H - 0.3, -0.1), wl.W(len, H - 0.3, -0.1), wl.W(len, H, -0.1), wl.W(0, H, -0.1), x.trim, wl.n);
+    }
+    for (int i = 0; i < no; i++) {
+        const Op& e = ops[i]; const double tp = top_of(e);
+        tri(mb, wf.W(e.x - e.w / 2 - 0.3, tp - e.w * 0.25, -0.12), wf.W(e.x + e.w / 2 + 0.3, tp - e.w * 0.25, -0.12), wf.W(e.x, H + hp + 0.8, -0.12), x.trim, A);
+        cross_on(mb, wf.W(e.x, H + hp + 0.8, -0.12), wf.h, 0.9);
+    }
+    for (int i = 0; i <= n; i++) {
+        const double xp = i == 0 ? 0.3 : i == n ? W - 0.3 : bx[i] - bw[i] / 2;
+        box(mb, uF + d - 0.15, uF + d + 0.4, hwp - xp - 0.4, hwp - xp + 0.4, -x.foot, H + 0.6, x.wall, x.trim);
+        spire(mb, uF + d + 0.12, hwp - xp, 0.5, 4, H + 0.6, H + hp + 2.4, x.trim, PI / 4);
+    }
 }
 
 // ---- the inside ----
@@ -769,9 +1171,9 @@ void interior(Ctx& x, double uB, double uF, double hw, double yi) {
     box(in, us + 0.9, us + 1.2, -hwi * 0.9, -0.7, 0.05, 0.85, MARBLE, MARBLE);
     box(in, us + 0.9, us + 1.2, 0.7, hwi * 0.9, 0.05, 0.85, MARBLE, MARBLE);
     // the vault, and the walls' faces above the springing at either end
-    const bool pointed = s.style == CH_GOTHIC || (s.interior == CH_HALL && s.style != CH_CLASSICAL);
+    const bool pointed = s.ceiling != 1 && (s.style == CH_GOTHIC || (s.interior == CH_HALL && s.style != CH_CLASSICAL));
     double cw = s.interior == CH_BASILICA ? s.naveW / 2 - T : hwi;
-    double ysp = yi, rise = m_min(cw * (pointed ? 0.95 : 0.6), s.rise * 0.85);
+    double ysp = yi, rise = s.ceiling == 1 ? m_min(1.8, s.rise * 0.5) : m_min(cw * (pointed ? 0.95 : 0.6), s.rise * 0.85);       // (a flat ceiling on a cove rises little)
     if (s.interior == CH_BASILICA) {
         // the arcades: walls on either side of the nave, arched openings into the aisles below and the clerestory's windows above
         double ya = s.eave - 0.8, yclere = s.eave + s.clere;
@@ -1628,8 +2030,11 @@ void church_model(MeshBuilder& mb, const SkyTier& t, const SkyChurchModel& s, V3
     }
     // ---- the front ----
     {
-        bool ctower = false;
-        for (int k = 0; k < s.ntw; k++) if (s.tu[k] > uF - s.tw && m_abs(s.tv[k]) < 1.0) ctower = true;
+        bool ctower = false; bool corner[2] = {false, false};           // a tower in the middle of the front; one at its left corner, its right
+        for (int k = 0; k < s.nTower; k++) {
+            const SkyChTower& t = s.tower[k]; if (t.y0 > 0.5 || t.u < uF - t.w) continue;
+            if (m_abs(t.v) < 1.0) ctower = true; else corner[t.v > 0 ? 1 : 0] = true;
+        }
         double fw = rhw;
         Op ops[12]; int n = 0;
         // portals: the centre one (on the tower instead where a tower stands there), and two at the sides
@@ -1638,14 +2043,16 @@ void church_model(MeshBuilder& mb, const SkyTier& t, const SkyChurchModel& s, V3
         if (!ctower && s.portico == 0) ops[n++] = Op{hw, pw, 0, pw * 2.0 + 0.4 - (rd ? pw / 2 : pw * 0.866), rd ? OP_DOOR_ROUND : OP_DOOR_POINTED, 1, 0};
         if (s.portico > 0) ops[n++] = Op{hw, 3.0, 0, 5.5, OP_DOOR_ROUND, 1, 0};
         if (s.portals >= 3) for (int k = -1; k <= 1; k += 2) {
-            double xv = hw + k * m_min(hw * 0.62, fw * 0.62 + 1.0);
-            bool underTower = false; for (int t2 = 0; t2 < s.ntw; t2++) if (s.tu[t2] > uF - s.tw && m_abs((hw - xv) - s.tv[t2]) < s.tw / 2 + 1.2) underTower = true;
+            double xv = hw + k * (s.porchW > 0 ? s.porchW * 0.33 : s.portico > 0 ? 4.4 : m_min(hw * 0.62, fw * 0.62 + 1.0));
+            bool underTower = false;
+            for (int t2 = 0; t2 < s.nTower; t2++) { const SkyChTower& t = s.tower[t2]; if (t.y0 < 0.5 && t.u > uF - t.w && m_abs((hw - xv) - t.v) < t.w / 2 + 1.2) underTower = true; }
             if (underTower) continue;
             ops[n++] = Op{xv, 2.4, 0, 4.4, rd ? OP_DOOR_ROUND : OP_DOOR_POINTED, 1, 0};
-            if (s.portico == 0 && s.eave > 12) { double ww = 2.6, ys = 7.5, top = m_min(s.eave - 1.5, ys + 7.5); ops[n++] = Op{xv, ww, ys, top - (rd ? ww / 2 : ww * 0.866), rd ? OP_ROUND : OP_POINTED, 2, 40 + k}; }
+            if (s.portico == 0 && s.porchD <= 0 && s.eave > 12 && s.gwW <= 0) { double ww = 2.6, ys = 7.5, top = m_min(s.eave - 1.5, ys + 7.5); ops[n++] = Op{xv, ww, ys, top - (rd ? ww / 2 : ww * 0.866), rd ? OP_ROUND : OP_POINTED, 2, 40 + k}; }
         }
+        if (s.gwW > 0 && !ctower) ops[n++] = Op{hw, s.gwW, s.gwSill, s.gwSill + s.gwH - (rd ? s.gwW / 2 : s.gwW * 0.866), rd ? OP_ROUND : OP_POINTED, s.gwLights, 78};
         if (s.roseR > 0 && !ctower) ops[n++] = Op{hw, s.roseR * 2, 0, s.roseY, OP_ROSE, 1, 77};
-        else if (!ctower && s.portico == 0 && s.facH > 9) { double ww = m_min(3.4, fw * 0.3), ys = pw * 2.0 + 2.2, top = m_min(s.facH - 1.5, ys + 8); if (top - ys > ww) ops[n++] = Op{hw, ww, ys, top - (rd ? ww / 2 : ww * 0.866), rd ? OP_ROUND : OP_POINTED, 3, 78}; }
+        else if (s.gwW <= 0 && !ctower && s.portico == 0 && s.facH > 9) { double ww = m_min(3.4, fw * 0.3), ys = pw * 2.0 + 2.2, top = m_min(s.facH - 1.5, ys + 8); if (top - ys > ww) ops[n++] = Op{hw, ww, ys, top - (rd ? ww / 2 : ww * 0.866), rd ? OP_ROUND : OP_POINTED, 3, 78}; }
         double yf = m_max(s.facH, yTop);
         // the wall: the centre (the nave's front) up to yf, the sides (the aisles' fronts, a hall's corners) to the eaves
         Op oc[12], osd[12]; int nc = 0, ns = 0;
@@ -1653,6 +2060,7 @@ void church_model(MeshBuilder& mb, const SkyTier& t, const SkyChurchModel& s, V3
         for (int i = 0; i < nc; i++) oc[i].x -= hw - fw;
         Wall wcen = {P(uF, fw, 0), N * -1.0, A};
         wall_run(x, wcen, 2 * fw, y0, yf, oc, nc, 0, false);
+        if (s.portalGables && LOD >= 1) for (int i = 0; i < nc; i++) if (oc[i].kind == OP_DOOR_ROUND || oc[i].kind == OP_DOOR_POINTED) portal_gable(x, wcen, oc[i], m_abs(oc[i].x - fw) < 0.5 ? 1.6 : 1.1);
         for (int i = 0; i < n && i < 12; i++) x.front[i] = ops[i];
         x.nFront = n < 12 ? n : 12; x.wFront = Wall{P(uF, hw, 0), N * -1.0, A};
         if (hw - fw > 0.1) {
@@ -1664,27 +2072,35 @@ void church_model(MeshBuilder& mb, const SkyTier& t, const SkyChurchModel& s, V3
         }
         // the gable over the front, its coping, a cross on its apex
         double ga = yf + (s.facH > yTop ? s.gable : s.rise);
-        tri(mb, P(uF, -fw, yf), P(uF, fw, yf), P(uF, 0, ga), x.wall, A);
+        const double gw = s.gableW > 0 ? s.gableW / 2 : fw;          // (a gable standing between two towers: as wide as the bay between them)
+        tri(mb, P(uF, -gw, yf), P(uF, gw, yf), P(uF, 0, ga), x.wall, A);
         if (LOD >= 1) {
             for (int sd = -1; sd <= 1; sd += 2) {
-                V3 a = P(uF + 0.25, sd * (fw + 0.3), yf - 0.2), b = P(uF + 0.25, 0, ga + 0.3);
+                V3 a = P(uF + 0.25, sd * (gw + 0.3), yf - 0.2), b = P(uF + 0.25, 0, ga + 0.3);
                 face(mb, a, b, b + UP * 0.45, a + UP * 0.45, x.trim, A); face(mb, a - A * 0.6, b - A * 0.6, b, a, x.trim, UP + N * sd);
             }
             if (!ctower) cross_at(mb, uF, 0, ga + 0.3, 2.6);
-            if (gothic) for (int sd = -1; sd <= 1; sd += 2) {      // buttresses with pinnacles at the front's corners
+            if (gothic) for (int sd = -1; sd <= 1; sd += 2) {      // buttresses with pinnacles at the front's corners (where no tower stands there)
+                if (corner[sd > 0 ? 1 : 0]) continue;
                 double vb = sd * (fw - 0.5);
                 box(mb, uF - 0.5, uF + 1.0, vb - 0.5, vb + 0.5, y0, yf + 1.0, x.wall, x.trim);
                 spire(mb, uF + 0.25, vb, 0.6, 4, yf + 1.0, yf + 4.5, x.trim, PI / 4);
             }
             box(mb, uF, uF + 0.4, -hw, hw, -x.foot, 1.0, scale(x.trim, 0.9), x.trim);
             if (s.facH > yTop + 0.5) box(mb, uF - 0.3, uF + 0.35, -fw - 0.2, fw + 0.2, s.facH - 0.6, s.facH, x.trim, x.trim);
-            if (s.topKind == CH_ONION && !ctower) {       // a little bellcote on the gable's apex
-                prism(mb, uF - 0.6, 0, 0.8, 8, ga, ga + 1.6, x.wall, PI / 8, false);
-                double rr[] = {0.9, 0.8, 0.4, 0.05}, yy[] = {ga + 1.6, ga + 2.1, ga + 2.6, ga + 2.9};
-                lathe(mb, uF - 0.6, 0, rr, yy, 4, 8, x.top);
+            if (s.niche) {        // a statue in a niche in the gable, on a bracket
+                const double yn = yf + (ga - yf) * 0.22, wn = 1.5, hn = 3.0;
+                const Wall wg = {P(uF, wn / 2, 0), N * -1.0, A};
+                Op e = {wn / 2, wn, yn, yn + hn - wn / 2, OP_ROUND, 1, 0}; double px[AK + 2], py[AK + 2]; const int np = arch(e, px, py);
+                face(mb, wg.W(0, yn, -0.02), wg.W(wn, yn, -0.02), wg.W(wn, e.yk, -0.02), wg.W(0, e.yk, -0.02), scale(x.wall, 0.5), A);
+                for (int i = 0; i + 1 < np; i++) tri(mb, wg.W(wn / 2, e.yk, -0.02), wg.W(px[i], py[i], -0.02), wg.W(px[i + 1], py[i + 1], -0.02), scale(x.wall, 0.5), A);
+                archivolt(mb, wg, e, 0.25, 0.08, x.trim);
+                box(mb, uF, uF + 0.6, -0.55, 0.55, yn - 0.3, yn, x.trim, x.trim);
+                box(mb, uF + 0.1, uF + 0.5, -0.3, 0.3, yn, yn + 1.5, MARBLE, MARBLE); box(mb, uF + 0.15, uF + 0.45, -0.17, 0.17, yn + 1.5, yn + 1.9, MARBLE, MARBLE);
             }
         }
         if (s.portico > 0) portico(x);
+        if (s.porchD > 0) porch(x, rd);
     }
     // ---- the back: a wall with the apse's arch (the apse closes it), or a rose window ----
     {
@@ -1707,8 +2123,8 @@ void church_model(MeshBuilder& mb, const SkyTier& t, const SkyChurchModel& s, V3
     roof_u(x, uB, uF, rhw, yTop, s.rise);
     // ---- the apse: half a polygon of five faces, a window in each, its roof a half cone ----
     if (s.apseR > 0) {
-        const int K = 5; const double R = s.apseR, H = s.apseH;
-        V3 pts[K + 1];
+        const int K = s.apseKind == 1 ? 9 : 5; const double R = s.apseR, H = s.apseH;       // (a round apse: nine faces)
+        V3 pts[10];
         for (int i = 0; i <= K; i++) { double f = PI * i / K; pts[i] = P(uB - R * m_sin(f), R * m_cos(f), 0); }
         for (int i = 0; i < K; i++) {
             V3 a = pts[i], b = pts[i + 1]; V3 out = (a + b) * 0.5 - P(uB, 0, 0); out.y = 0; out = normalize(out);
@@ -1725,10 +2141,10 @@ void church_model(MeshBuilder& mb, const SkyTier& t, const SkyChurchModel& s, V3
             for (int i = 0; i < K; i++) tri(in2, P(uB, 0, 0.75), pts[i] + UP * 0.75 + (P(uB, 0, 0) - pts[i]) * (x.T / R), pts[i + 1] + UP * 0.75 + (P(uB, 0, 0) - pts[i + 1]) * (x.T / R), c3(s.floor), UP);
             for (int i = 0; i < K; i++)
                 for (int j = 0; j < 4; j++) {
-                    double a0 = PI / 2 * j / 4, a1 = PI / 2 * (j + 1) / 4, rr = R - x.T;
+                    double a0 = PI / 2 * j / 4, a1 = PI / 2 * (j + 1) / 4, rr = R - x.T; const double ry = m_min(rr, m_sqrt(m_max(1.0, (0.75 * R + 0.2) * (0.75 * R + 0.2) - 0.5625 * rr * rr)));       // (kept under the roof's half cone: an ellipse within its slope)
                     V3 d0 = normalize(pts[i] - P(uB, 0, 0)), d1 = normalize(pts[i + 1] - P(uB, 0, 0));
-                    V3 p00 = P(uB, 0, H - 0.6) + d0 * (rr * m_cos(a0)) + UP * (rr * m_sin(a0)), p01 = P(uB, 0, H - 0.6) + d1 * (rr * m_cos(a0)) + UP * (rr * m_sin(a0));
-                    V3 p10 = P(uB, 0, H - 0.6) + d0 * (rr * m_cos(a1)) + UP * (rr * m_sin(a1)), p11 = P(uB, 0, H - 0.6) + d1 * (rr * m_cos(a1)) + UP * (rr * m_sin(a1));
+                    V3 p00 = P(uB, 0, H - 0.6) + d0 * (rr * m_cos(a0)) + UP * (ry * m_sin(a0)), p01 = P(uB, 0, H - 0.6) + d1 * (rr * m_cos(a0)) + UP * (ry * m_sin(a0));
+                    V3 p10 = P(uB, 0, H - 0.6) + d0 * (rr * m_cos(a1)) + UP * (ry * m_sin(a1)), p11 = P(uB, 0, H - 0.6) + d1 * (rr * m_cos(a1)) + UP * (ry * m_sin(a1));
                     face(in2, p00, p01, p11, p10, j % 2 ? c3(s.ceil) : scale(c3(s.ceil), 0.93), (d0 + d1) * -0.5 - UP * 0.3);
                 }
         }
@@ -1739,10 +2155,40 @@ void church_model(MeshBuilder& mb, const SkyTier& t, const SkyChurchModel& s, V3
         for (int side = -1; side <= 1; side += 2) {
             // the end wall
             Wall we = side > 0 ? Wall{P(s.trU + hd, hs, 0), A * -1.0, N} : Wall{P(s.trU - hd, -hs, 0), A, N * -1.0};
-            double ww = m_min(s.trD * 0.36, 5.0), ys = s.sill, top = yTop - 1.5;
-            Op e = {hd, ww, ys, top - (s.round ? ww / 2 : ww * 0.866), s.round ? OP_ROUND : OP_POINTED, 3, 950 + side};
-            wall_run(x, we, s.trD, y0, yTop, &e, 1, yi);
-            tri(mb, P(s.trU - hd, side * hs, yTop), P(s.trU + hd, side * hs, yTop), P(s.trU, side * hs, yTop + s.rise * hd / rhw), x.wall, N * side);
+            double ww = s.trWinW > 0 ? s.trWinW : m_min(s.trD * 0.36, 5.0), ys = s.sill, top = yTop - (s.trWinW > 0 ? 0.3 : 1.5) + (s.trWinW > 0 && !s.round ? ww * 0.25 : 0);
+            Op e = {hd, ww, ys, top - (s.round ? ww / 2 : ww * 0.866), s.round ? OP_ROUND : OP_POINTED, s.trWinW > 0 ? 5 : 3, 950 + side};
+            const double riseE = m_min(s.rise * hd / rhw, s.rise * 0.95);
+            if (top_of(e) > yTop - 0.2) {      // a great window rising into the gable: the wall up to the eaves with the window cut, then the gable round its head
+                if (LOD == 0) face(mb, we.W(0, y0), we.W(s.trD, y0), we.W(s.trD, yTop), we.W(0, yTop), x.wall, N * side);
+                else {
+                    Op e2 = e; holed(mb, we, 0, s.trD, y0, yTop, &e2, 1, x.wall);
+                    reveal(mb, we, e, 0, GLASS_D, scale(x.trim, 0.92)); archivolt(mb, we, e, 0.3, 0.07, x.trim); glazing(mb, we, e, GLASS_D, LOD == 2, x.pal, x.trim);
+                }
+                const double hwin = LOD == 0 ? 0 : e.w / 2, tp = LOD == 0 ? yTop : m_min(top_of(e), yTop + riseE * (1 - hwin / hd) - 0.05), g = yTop + riseE * (1 - hwin / hd);
+                tri(mb, we.W(0, yTop), we.W(hd - hwin, yTop), we.W(hd - hwin, g), x.wall, N * side);
+                tri(mb, we.W(s.trD, yTop), we.W(hd + hwin, yTop), we.W(hd + hwin, g), x.wall, N * side);
+                if (hwin > 0) face(mb, we.W(hd - hwin, tp), we.W(hd + hwin, tp), we.W(hd + hwin, g), we.W(hd - hwin, g), x.wall, N * side);
+                tri(mb, we.W(hd - hwin, g), we.W(hd + hwin, g), we.W(hd, yTop + riseE), x.wall, N * side);
+            } else {
+                wall_run(x, we, s.trD, y0, yTop, &e, 1, yi);
+                tri(mb, P(s.trU - hd, side * hs, yTop), P(s.trU + hd, side * hs, yTop), P(s.trU, side * hs, yTop + riseE), x.wall, N * side);
+            }
+            if (LOD >= 1) for (int sd = 0; sd < 2; sd++) {       // the gable's coping
+                V3 a = we.W(sd ? s.trD + 0.2 : -0.2, yTop - 0.15, -0.2), b = we.W(hd, yTop + riseE + 0.25, -0.2);
+                face(mb, a, b, b + UP * 0.4, a + UP * 0.4, x.trim, N * side);
+            }
+            if (s.trWing > 0) for (int e3 = -1; e3 <= 1; e3 += 2) {       // lower wings either side of the arm, under lean-to roofs
+                const double ua = s.trU + e3 * hd, ub = s.trU + e3 * (hd + s.trWing), va = side * hw, vb = side * (hs - 1.2), h3 = s.trWingH;
+                box(mb, m_min(ua, ub), m_max(ua, ub), m_min(va, vb), m_max(va, vb), y0, h3, scale(x.wall, 0.97), x.roof);
+                face(mb, P(ua, va, h3 + 2.2), P(ua, vb + side * 0.3, h3 + 2.2), P(ub + e3 * 0.3, vb + side * 0.3, h3), P(ub + e3 * 0.3, va, h3), x.roof, UP + A * e3);
+                tri(mb, P(ua, vb, h3), P(ub, vb, h3), P(ua, vb, h3 + 2.2), scale(x.wall, 0.97), N * side);
+                if (LOD >= 1) {
+                    box(mb, m_min(ua, ub) - 0.2, m_max(ua, ub) + 0.2, m_min(va, vb) - 0.2, m_max(va, vb) + 0.2, h3 - 0.5, h3, x.trim, x.trim);
+                    const Wall ww3 = side > 0 ? Wall{P(m_min(ua, ub), vb, 0), A, N} : Wall{P(m_min(ua, ub), vb, 0), A, N * -1.0};
+                    Op o3 = {s.trWing / 2, m_min(1.8, s.trWing * 0.3), 3.0, h3 - 2.6, OP_ROUND, 2, 970 + e3 + side * 3};
+                    if (o3.yk > o3.ys + 1) { glazing(mb, ww3, o3, -0.03, false, x.pal, x.trim); archivolt(mb, ww3, o3, 0.28, 0.06, x.trim); }
+                }
+            }
             // the arm's side walls
             for (int e2 = -1; e2 <= 1; e2 += 2) {
                 double u = s.trU + e2 * hd;
@@ -1769,9 +2215,9 @@ void church_model(MeshBuilder& mb, const SkyTier& t, const SkyChurchModel& s, V3
                 face(mb, a0, a1, r1, r0, su > 0 ? scale(x.roof, 0.92) : x.roof, UP + A * (su * riseT / hd));
             }
     }
-    // ---- an annex ----
-    if (s.annex[4] > 0) {
-        double u0 = s.annex[0], u1 = s.annex[1], v0 = s.annex[2], v1 = s.annex[3], h = s.annex[4];
+    // ---- an annex (and where the record says so its fellow on the other side) ----
+    for (int am = 0; am < (s.annexMirror ? 2 : 1) && s.annex[4] > 0; am++) {
+        double u0 = s.annex[0], u1 = s.annex[1], v0 = am ? -s.annex[3] : s.annex[2], v1 = am ? -s.annex[2] : s.annex[3], h = s.annex[4];
         box(mb, u0, u1, v0, v1, y0, h, scale(x.wall, 0.96), x.roof);
         double hv = (v1 - v0) / 2, vc = (v0 + v1) / 2;
         face(mb, P(u0 - 0.3, v0 - 0.3, h), P(u1 + 0.3, v0 - 0.3, h), P(u1 + 0.3, vc, h + hv * 0.6), P(u0 - 0.3, vc, h + hv * 0.6), x.roof, UP - N);
@@ -1784,7 +2230,7 @@ void church_model(MeshBuilder& mb, const SkyTier& t, const SkyChurchModel& s, V3
             }
     }
     // ---- towers and the dome ----
-    for (int k = 0; k < s.ntw && k < 2; k++) tower(x, s.tu[k], s.tv[k], k);
+    for (int k = 0; k < s.nTower && k < CH_MAXTOWER; k++) tower(x, s.tower[k], k);
     if (s.domeR > 0) dome(x, s.domeU, yTop);
     // ---- the inside ----
     if (x.in && LOD == 2) interior(x, uB, uF, hw, yi);

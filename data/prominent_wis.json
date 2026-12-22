@@ -99,22 +99,22 @@
   "rank": 2,
   "name": "Basilica of St. Josaphat",
   "name_today": "Basilica of St. Josaphat",
-  "address": "2333 S 6th St (at W Lincoln Ave), Milwaukee WI",
+  "address": "2333 S 6th St (SW corner S 6th St and W Lincoln Ave), Milwaukee WI",
   "lat": 43.00239,
   "lon": -87.91927,
   "coord_basis": "OSM building way 663419192 (bbox centre)",
   "year": 1901,
   "demolished": null,
   "height_m": 22,
-  "top_m": 76,
+  "top_m": 65.2,
   "storeys": 1,
   "plan": {
-   "ew_m": 58,
-   "ns_m": 78,
-   "shape": "Latin/Greek cross with a great central dome; portico and two small towers on the south front",
-   "note": "plan from OSM bbox. Dome 250 ft / 76 m in Wikipedia's list of tallest buildings; other sources give 214 ft (Wikipedia article) and 220 ft (Encyclopedia of Milwaukee): top uncertain by about 10 m. Dome diameter about 80 ft (unconfirmed web source; about 27 m across the drum on the 1951 air photo). Wall and drum levels ESTIMATED. Raised to a minor basilica in 1929."
+   "ew_m": 39,
+   "ns_m": 65,
+   "shape": "Latin cross with a great dome over the crossing; the portico and two bell towers on the NORTH front, on Lincoln Avenue",
+   "note": "National Register nomination (1972): cruciform, oriented north-south, 213 ft long by 127 ft wide at the transepts, the portico on the north bracketed by twin bell towers 100 ft high, a dome 'reportedly 250 feet in circumference and 250 feet high'. The OSM outline (way 663419192) agrees with the 127 ft and takes in the friary to the south. Height: 214 ft (Wikipedia), 220 ft (Encyclopedia of Milwaukee), 250 ft (the nomination's 'reportedly'); photographs taken from far off set the cross about 2.1 tower-heights up, which with towers of 100 ft is about 214 ft: 65 m used. Wall, drum and dome levels proportioned from photographs, ESTIMATED. Raised to a minor basilica in 1929."
   },
-  "description": "Erhard Brielmaier, 1896-1901, built of the stone of the demolished Chicago Post Office and Custom House and modelled on St Peter's: a pale stone cruciform church under a copper-covered dome, the largest object on the south side. 200 m west of the 5th Street tracks at Lincoln Avenue; the dome is in sight from the Kinnickinnic River to Mitchell Street.",
+  "description": "Erhard Brielmaier, 1896-1901, built of the stone of the demolished Chicago Post Office and Custom House and modelled on St Peter's: a pale stone cruciform church under a copper-covered dome, the largest object on the south side. Its front faces north on Lincoln Avenue: six polished granite columns under a pediment between two bell towers with open belfries. 200 m west of the 5th Street tracks at Lincoln Avenue; the dome is in sight from the Kinnickinnic River to Mitchell Street.",
   "side_of_track": "west",
   "distance_m": 190,
   "confidence": 4,
@@ -127,73 +127,133 @@
   "tiers": [
    {
     "from_m": 0,
-    "to_m": 22,
-    "ew_m": 40,
-    "ns_m": 78,
-    "offset_east_m": 0,
-    "offset_south_m": 0,
+    "to_m": 18.5,
+    "ew_m": 27.8,
+    "ns_m": 65.0,
+    "offset_east_m": 9.4,
+    "offset_south_m": -6.5,
     "shape": "box",
-    "note": "nave and chancel arm [height estimated]"
+    "note": "the body, to the top of its walls"
+   },
+   {
+    "from_m": 18.5,
+    "to_m": 22.1,
+    "ew_m": 27.8,
+    "ns_m": 65.0,
+    "offset_east_m": 9.4,
+    "offset_south_m": -6.5,
+    "shape": "pyramid",
+    "note": "its roof"
    },
    {
     "from_m": 0,
-    "to_m": 22,
-    "ew_m": 58,
-    "ns_m": 30,
-    "offset_east_m": 0,
-    "offset_south_m": -5,
+    "to_m": 18.5,
+    "ew_m": 38.7,
+    "ns_m": 14.0,
+    "offset_east_m": 9.4,
+    "offset_south_m": -4.0,
     "shape": "box",
-    "note": "transept [estimated]"
+    "note": "the transept"
    },
    {
     "from_m": 0,
-    "to_m": 32,
-    "ew_m": 7,
-    "ns_m": 7,
-    "offset_east_m": -16,
-    "offset_south_m": 35,
+    "to_m": 11.0,
+    "ew_m": 36.3,
+    "ns_m": 26.0,
+    "offset_east_m": 9.4,
+    "offset_south_m": -4.0,
     "shape": "box",
-    "note": "south-west front tower [estimated]"
+    "note": "the lower wings beside the transept"
    },
    {
     "from_m": 0,
-    "to_m": 32,
-    "ew_m": 7,
-    "ns_m": 7,
-    "offset_east_m": 16,
-    "offset_south_m": 35,
+    "to_m": 15.0,
+    "ew_m": 14.0,
+    "ns_m": 7.0,
+    "offset_east_m": 9.4,
+    "offset_south_m": 29.6,
     "shape": "box",
-    "note": "south-east front tower [estimated]"
+    "note": "the apse"
    },
    {
-    "from_m": 22,
-    "to_m": 42,
-    "ew_m": 26,
-    "ns_m": 26,
-    "offset_east_m": 0,
-    "offset_south_m": -5,
+    "from_m": 0,
+    "to_m": 14.9,
+    "ew_m": 14.5,
+    "ns_m": 8.3,
+    "offset_east_m": 9.4,
+    "offset_south_m": -43.1,
     "shape": "box",
-    "note": "stone drum under the dome (round in fact; box so that it keeps the wall colour) [estimated]"
+    "note": "the portico and its steps"
    },
    {
-    "from_m": 42,
-    "to_m": 67,
-    "ew_m": 26,
-    "ns_m": 26,
-    "offset_east_m": 0,
-    "offset_south_m": -5,
+    "from_m": 0,
+    "to_m": 28.4,
+    "ew_m": 7.0,
+    "ns_m": 7.0,
+    "offset_east_m": 0.5,
+    "offset_south_m": -35.8,
+    "shape": "box",
+    "note": "a tower, to the top of its last stage"
+   },
+   {
+    "from_m": 28.4,
+    "to_m": 30.2,
+    "ew_m": 7.0,
+    "ns_m": 7.0,
+    "offset_east_m": 0.5,
+    "offset_south_m": -35.8,
+    "shape": "box",
+    "note": "its top, to the head of the cross"
+   },
+   {
+    "from_m": 0,
+    "to_m": 28.4,
+    "ew_m": 7.0,
+    "ns_m": 7.0,
+    "offset_east_m": 18.4,
+    "offset_south_m": -35.8,
+    "shape": "box",
+    "note": "a tower, to the top of its last stage"
+   },
+   {
+    "from_m": 28.4,
+    "to_m": 30.2,
+    "ew_m": 7.0,
+    "ns_m": 7.0,
+    "offset_east_m": 18.4,
+    "offset_south_m": -35.8,
+    "shape": "box",
+    "note": "its top, to the head of the cross"
+   },
+   {
+    "from_m": 18.5,
+    "to_m": 38.6,
+    "ew_m": 24.2,
+    "ns_m": 24.2,
+    "offset_east_m": 9.4,
+    "offset_south_m": -4.0,
+    "shape": "box",
+    "note": "the podium and drum under the dome (round in fact)"
+   },
+   {
+    "from_m": 38.6,
+    "to_m": 51.4,
+    "ew_m": 24.2,
+    "ns_m": 24.2,
+    "offset_east_m": 9.4,
+    "offset_south_m": -4.0,
     "shape": "dome",
-    "note": "copper dome [levels estimated]"
+    "note": "the dome"
    },
    {
-    "from_m": 67,
-    "to_m": 76,
-    "ew_m": 5,
-    "ns_m": 5,
-    "offset_east_m": 0,
-    "offset_south_m": -5,
+    "from_m": 51.4,
+    "to_m": 65.2,
+    "ew_m": 5.0,
+    "ns_m": 5.0,
+    "offset_east_m": 9.4,
+    "offset_south_m": -4.0,
     "shape": "spire",
-    "note": "lantern and cross to about 250 ft (sourced, see plan.note)"
+    "note": "the lantern and its cross"
    }
   ],
   "colours": {
@@ -382,15 +442,15 @@
   "year": 1873,
   "demolished": null,
   "height_m": 15,
-  "top_m": 47,
+  "top_m": 50.2,
   "storeys": 1,
   "plan": {
    "ew_m": 48,
-   "ns_m": 24,
-   "shape": "nave E-W, twin-towered front on South 5th Street (east end)",
-   "note": "plan from OSM bbox; the 1951 air photo shows the two towers at the east end. Tower height NOT FOUND (one unverified web snippet says 135 ft): 47 m ESTIMATED (general proportions only, not measured). The gilded domes date from the remodelling of about 1960-62 (domes rebuilt in aluminium-covered steel and gold leaf): in 1950 the towers carried the ORIGINAL cupolas, modelled as weathered copper."
+   "ns_m": 21,
+   "shape": "nave E-W, twin-towered front on South 5th Street (east end), a low round apse at the west",
+   "note": "OSM outline (way 1301083188). Towers 167 ft above the street (Professional Roofing, on the restoration of 2018-19). The HABS photographs (WIS-159) show the church before the remodelling of 1966, which stripped the domes' dormers and the west cupola's columns and replaced the copper with gilded aluminium: in 1950 the towers carried the ORIGINAL copper domes."
   },
-  "description": "Mother church of Milwaukee's Poles (Leonard Schmidtner, 1872-73): a brick church with two tall towers ending in domed cupolas, facing the North Shore tracks across South 5th Street at the Mitchell Street stop. Every train stopped beside it.",
+  "description": "Mother church of Milwaukee's Poles (Leonard Schmidtner, 1872-73): a cream brick church, by 1950 dark with soot, with two towers of five stages ending in bell-shaped copper domes with round dormers, open lanterns and crosses, a triple gabled porch, and a third small bell cupola on the west end of the roof; facing the North Shore tracks across South 5th Street at the Mitchell Street stop. Every train stopped beside it.",
   "side_of_track": "west",
   "distance_m": 40,
   "confidence": 3,
@@ -403,97 +463,97 @@
   "tiers": [
    {
     "from_m": 0,
-    "to_m": 15,
-    "ew_m": 40,
-    "ns_m": 22,
-    "offset_east_m": -4,
-    "offset_south_m": 0,
+    "to_m": 14.5,
+    "ew_m": 37.2,
+    "ns_m": 20.4,
+    "offset_east_m": 3.6,
+    "offset_south_m": 0.1,
     "shape": "box",
-    "note": "nave [height estimated]"
+    "note": "the body, to the top of its walls"
    },
    {
-    "from_m": 0,
-    "to_m": 30,
-    "ew_m": 6.5,
-    "ns_m": 6.5,
-    "offset_east_m": 20.5,
-    "offset_south_m": -8,
-    "shape": "box",
-    "note": "north tower [height estimated]"
-   },
-   {
-    "from_m": 0,
-    "to_m": 30,
-    "ew_m": 6.5,
-    "ns_m": 6.5,
-    "offset_east_m": 20.5,
-    "offset_south_m": 8,
-    "shape": "box",
-    "note": "south tower [height estimated]"
-   },
-   {
-    "from_m": 15,
-    "to_m": 21,
-    "ew_m": 40,
-    "ns_m": 22,
-    "offset_east_m": -4,
-    "offset_south_m": 0,
+    "from_m": 14.5,
+    "to_m": 23.0,
+    "ew_m": 37.2,
+    "ns_m": 20.4,
+    "offset_east_m": 3.6,
+    "offset_south_m": 0.1,
     "shape": "pyramid",
-    "note": "nave roof [estimated]"
+    "note": "its roof"
    },
    {
-    "from_m": 30,
-    "to_m": 40,
-    "ew_m": 6,
-    "ns_m": 6,
-    "offset_east_m": 20.5,
-    "offset_south_m": -8,
-    "shape": "octagon",
-    "note": "north belfry [estimated]"
+    "from_m": 0,
+    "to_m": 10,
+    "ew_m": 7.6,
+    "ns_m": 15.2,
+    "offset_east_m": -18.8,
+    "offset_south_m": 0.1,
+    "shape": "box",
+    "note": "the apse"
    },
    {
-    "from_m": 30,
-    "to_m": 40,
-    "ew_m": 6,
-    "ns_m": 6,
-    "offset_east_m": 20.5,
-    "offset_south_m": 8,
-    "shape": "octagon",
-    "note": "south belfry [estimated]"
+    "from_m": 0,
+    "to_m": 8.6,
+    "ew_m": 4.1,
+    "ns_m": 7.2,
+    "offset_east_m": 24.3,
+    "offset_south_m": 0.1,
+    "shape": "box",
+    "note": "the porch and its steps"
    },
    {
-    "from_m": 40,
-    "to_m": 47,
-    "ew_m": 5.5,
-    "ns_m": 5.5,
-    "offset_east_m": 20.5,
-    "offset_south_m": -8,
+    "from_m": 0,
+    "to_m": 38.7,
+    "ew_m": 6.6,
+    "ns_m": 6.6,
+    "offset_east_m": 20.9,
+    "offset_south_m": -6.8,
+    "shape": "box",
+    "note": "a tower, to the top of its last stage"
+   },
+   {
+    "from_m": 38.7,
+    "to_m": 50.2,
+    "ew_m": 6.6,
+    "ns_m": 6.6,
+    "offset_east_m": 20.9,
+    "offset_south_m": -6.8,
     "shape": "dome",
-    "note": "north cupola [estimated]"
+    "note": "its top, to the head of the cross"
    },
    {
-    "from_m": 40,
-    "to_m": 47,
-    "ew_m": 5.5,
-    "ns_m": 5.5,
-    "offset_east_m": 20.5,
-    "offset_south_m": 8,
+    "from_m": 0,
+    "to_m": 38.7,
+    "ew_m": 6.6,
+    "ns_m": 6.6,
+    "offset_east_m": 20.9,
+    "offset_south_m": 7.0,
+    "shape": "box",
+    "note": "a tower, to the top of its last stage"
+   },
+   {
+    "from_m": 38.7,
+    "to_m": 50.2,
+    "ew_m": 6.6,
+    "ns_m": 6.6,
+    "offset_east_m": 20.9,
+    "offset_south_m": 7.0,
     "shape": "dome",
-    "note": "south cupola [estimated]"
+    "note": "its top, to the head of the cross"
    }
   ],
   "colours": {
    "walls": [
-    0.79,
-    0.72,
-    0.54
+    0.62,
+    0.56,
+    0.44
    ],
    "crown": [
     0.38,
     0.5,
     0.44
    ],
-   "note": "Cream City brick assumed (Wikipedia says only \"brick\"); cupolas weathered copper in 1950, NOT the present gold."
+   "note": "Cream City brick, sooted; domes weathered copper in 1950, NOT the gold of 1966-2018."
   },
   "lit_at_night": "Not known."
  },
@@ -2075,13 +2135,13 @@
   "year": 1902,
   "demolished": null,
   "height_m": 14,
-  "top_m": 45,
+  "top_m": 42.5,
   "storeys": 1,
   "plan": {
-   "ew_m": 38,
+   "ew_m": 39,
    "ns_m": 19,
-   "shape": "nave E-W with a steeple at the 5th Street (west) end",
-   "note": "plan from OSM bbox. Gothic Revival building of 1901-02 (Otto Uehling) built round an older tower and steeple (1879 per the congregation, 1854 per SAH Archipedia). Steeple height NOT FOUND: 45 m ESTIMATED; which end carries the steeple is inferred."
+   "shape": "nave E-W with a transept, the tower and steeple in the middle of the 5th Street (west) front",
+   "note": "OSM outline (way 663079041). Gothic Revival building of 1901-02 (Otto Uehling) built round an older tower and steeple (1879 per the congregation). Steeple height NOT FOUND: about 42 m ESTIMATED from a photograph taken from the south, proportioned to the outline."
   },
   "description": "Brick Gothic Revival church with a tall clock steeple, on the east side of South 5th Street at Scott Street, exactly where the North Shore tracks leave 5th Street on the diagonal private way to 6th Street: the steeple stands about 100 m from the train.",
   "side_of_track": "east",
@@ -2095,57 +2155,77 @@
   "tiers": [
    {
     "from_m": 0,
-    "to_m": 12,
-    "ew_m": 30,
-    "ns_m": 19,
-    "offset_east_m": 4,
-    "offset_south_m": 0,
+    "to_m": 10.5,
+    "ew_m": 32.0,
+    "ns_m": 15.1,
+    "offset_east_m": 0.7,
+    "offset_south_m": 0.2,
     "shape": "box",
-    "note": "nave [height estimated]"
+    "note": "the body, to the top of its walls"
+   },
+   {
+    "from_m": 10.5,
+    "to_m": 20.1,
+    "ew_m": 32.0,
+    "ns_m": 15.1,
+    "offset_east_m": 0.7,
+    "offset_south_m": 0.2,
+    "shape": "pyramid",
+    "note": "its roof"
    },
    {
     "from_m": 0,
-    "to_m": 24,
-    "ew_m": 6,
-    "ns_m": 6,
-    "offset_east_m": -16,
-    "offset_south_m": 0,
+    "to_m": 10.5,
+    "ew_m": 13.9,
+    "ns_m": 18.7,
+    "offset_east_m": 4.8,
+    "offset_south_m": 0.2,
     "shape": "box",
-    "note": "tower [height and position estimated]"
+    "note": "the transept"
    },
    {
-    "from_m": 12,
-    "to_m": 18,
-    "ew_m": 30,
-    "ns_m": 19,
-    "offset_east_m": 4,
-    "offset_south_m": 0,
-    "shape": "pyramid",
-    "note": "nave roof [estimated]"
+    "from_m": 0,
+    "to_m": 9.5,
+    "ew_m": 3.6,
+    "ns_m": 7.2,
+    "offset_east_m": 18.5,
+    "offset_south_m": 0.2,
+    "shape": "box",
+    "note": "the apse"
    },
    {
-    "from_m": 24,
-    "to_m": 45,
-    "ew_m": 6,
-    "ns_m": 6,
-    "offset_east_m": -16,
-    "offset_south_m": 0,
+    "from_m": 0,
+    "to_m": 26.7,
+    "ew_m": 5.6,
+    "ns_m": 5.6,
+    "offset_east_m": -15.8,
+    "offset_south_m": 0.3,
+    "shape": "box",
+    "note": "a tower, to the top of its last stage"
+   },
+   {
+    "from_m": 26.7,
+    "to_m": 42.5,
+    "ew_m": 5.6,
+    "ns_m": 5.6,
+    "offset_east_m": -15.8,
+    "offset_south_m": 0.3,
     "shape": "spire",
-    "note": "steeple [height estimated]"
+    "note": "its top, to the head of the cross"
    }
   ],
   "colours": {
    "walls": [
-    0.66,
     0.5,
-    0.38
+    0.2,
+    0.16
    ],
    "crown": [
     0.3,
     0.31,
     0.33
    ],
-   "note": "ESTIMATED: brick, the older tower of lighter brick (congregation history); spire dark."
+   "note": "Red brick trimmed with limestone (Wikipedia; the photograph); slate roof and spire."
   },
   "lit_at_night": "Not known."
  },
