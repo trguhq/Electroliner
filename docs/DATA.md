@@ -10749,3 +10749,42 @@ branches' do at Tower 18. The stations' and the towers' boards are now placed fi
 tower's board stands over a low roof close beside the track, and near to it rose out of the top of the picture while the
 tower was still in it: it is now held down inside the picture (it then lies over the tower's own roof). Seen at Tower 18
 from the track on Lake Street at thirteen distances from 150 m to 12 m: the board is there in every one.
+
+## Dempster Street: feeders on the catenary columns, and the power company's towers beside them (not yet published)
+
+The owner asked (22 December 2026) whether the wires at Dempster Street rode as feeders above the catenary bridges or
+whether the high-tension line was already there, down to where the overhead begins. A source new to these notes answers
+part of it: "North Shore Installs Automatics", *Railway Signaling*, June 1938, pp. 341-344 (a scan on jonroma.net, read
+22 December 2026; not committed). No change to the model was made for this section.
+
+- **What the article says of the wires.** South of the overhead "a portion on the extreme south end, 2 miles in length
+  ... is equipped with third-rail"; the rest is "a 600-volt overhead catenary system mounted on suspension trusses. The
+  catenary columns supporting the suspension trusses are located 10 ft. 9 in. from the center of the adjacent track".
+  "The right-of-way is jointly owned with the Public Service Company of Northern Illinois for a considerable distance
+  and three 132,000-volt, three-phase transmission lines parallel the North Shore tracks, in addition to the 600-volt
+  catenary propulsion system and a 2,300-volt, 60-cycle distribution system supported on risers on the catenary
+  structures." The 2,300-volt line (two No. 4 bare copper wires, put up in 1926) runs 19 miles "between South Upton
+  Junction and Oakton street, Niles Center ... carried on risers on the catenary supports for the entire distance", fed
+  at the substations at Kotz Road and Old Mill Road and sectionalized at Dempster Street, Lake Avenue, Kotz Road,
+  Deerfield Road and Old Mill Road.
+- **So the two are separate things.** The trolley's feeders and the railway's own lighter lines ride on risers on the
+  railway's own catenary columns; the 132,000-volt lines are the power company's, on its own tall towers beside the
+  track. Nothing in the article hangs the trolley wire from a transmission tower.
+- **Its photograph of Dempster interlocking** ("General view of Dempster interlocking. Home signals 22-23 in
+  foreground", p. 343) shows the brick tower, a catenary bridge whose columns run up past the truss to crossarms, and a
+  tall lattice transmission tower standing close by the track a little beyond the switch tower, with more tall
+  structures along the line beyond. By the article's diagram the interlocking and its tower are south of the station
+  (our record has the tower at s = 34,479 m, about 345 m south of the platforms). So in 1938 the power company's line
+  was beside the track at least from there. Which side of the track that tower stands is not plain in the halftone.
+- **Its photograph at Glenayre** (signal 152, southbound train, so looking north) shows one column of a catenary bridge
+  carried up as a tall riser with crossarms, and the lattice transmission towers on the right, the east side: as the
+  model has them (5.6 m east of the northbound track).
+- **A hint, not a proof, that the heavy line starts about Dempster Street.** Because of the transmission lines the
+  signal wires were laid underground from Dempster Street to Deerpath Avenue, but kept in aerial cable "supported on
+  the catenary structure" between Howard Street and Dempster. And the 2,300-volt line ends at Oakton Street (20.7 mi),
+  which is where today's map brings a tower line alongside at 10 m.
+- **Not established.** Whether the tall towers the model takes from today's map between 19.2 mi and Dempster Street
+  (about 24 m west of the track to 20.5 mi, then about 10 m east from Oakton Street) stood in 1950. A period photograph
+  of the Niles Center branch at Oakton, Main or Crawford would settle it. A trains.com forum thread says the power
+  company took down towers there after 1963 that "had also served as NSL catenary supports"; the thread could not be
+  opened from here and is unchecked.
