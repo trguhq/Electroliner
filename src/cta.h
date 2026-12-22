@@ -84,6 +84,10 @@ double cta_reach(const Cta& c, const RouteData& rd);      // how far north along
 int cta_mark(const RouteData& rd, int path, int k, double* s);
 int cta_junctions(const RouteData& rd, int track, const float (**list)[2]);
 int cta_crossings(const RouteData& rd, int path, const float (**list)[3]);
+// (tools) The restriction at a place along a course, as its table has it (src/cta.cpp, course_limits), and the lowest
+// under the whole of a train as it stands: m/s (LIM_NONE, src/limits.h: none).
+double cta_course_limit(const RouteData& rd, int path, double at);
+double cta_train_limit(const Cta& c, const RouteData& rd, int train);
 extern bool CTA_BLIND;                 // tools: the two families take no notice of one another, as up to 0.2.63
 V3 cta_train_point(const Cta& c, const RouteData& rd, int train);                          // where a train's front is
 int cta_car_count(const Cta& c, int train);
