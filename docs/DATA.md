@@ -10586,7 +10586,7 @@ key of its own, `electroliner.towerNames` ('1' or '0', written only when the swi
 could not carry the bit, because a browser that had already kept that key (from 0.2.65 on) would then read the towers
 as switched off. The names as the towers were called in 1950 are the records' own research (see "Switch towers").
 
-## A switch tower keeps its name until it is close (not yet published)
+## A switch tower keeps its name until it is close (0.2.67)
 
 A landmark's board is left out when the eye is within 60 m of it: the building then fills the picture and its board would
 stand over the eye. The switch towers' boards (0.2.66) took the same rule, and a tower is a small thing beside the track:
