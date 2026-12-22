@@ -46,6 +46,7 @@ add(np.column_stack([line[ks], rail[ks]]), 'ours')
 for c, name in ((3, 'beside'), (0, 'trk0'), (1, 'trk1')):
     ok = trk[ks, c] < 900
     if c != 3: ok &= np.abs(trk[ks, c] - trk[ks, 3]) > 0.5            # (south of Howard the third column is the southbound track itself)
+    else: ok &= np.abs(trk[ks, c]) > 0.5                              # (0: no second track, as round our own curve at Tower 18, where the Inner track ends in Lake Street and the southbound begins in Wells Street)
     run = []
     for i, k in enumerate(ks):
         if ok[i]: run.append(np.concatenate([line[k] + right[k] * trk[k, c], [rail[k]]]))
@@ -269,7 +270,8 @@ only = sys.argv[1] if len(sys.argv) > 1 else None
 # ---- which of the route's own tracks a point of a course is on (for keeping clear of the player's train) ----
 gen = open(os.path.join(ROOT, 'src/gen/route_howard_dempster.cpp')).read()
 am = re.search(r'static const float alt\[\] = \{(.*?)\};', gen, re.S)
-ALT = np.array([float(x) for x in re.findall(r'-?[\d.]+', am.group(1))]).reshape(-1, 3)[:, [0, 2]] if am else np.zeros((0, 2))
+ALT3 = np.array([float(x) for x in re.findall(r'-?[\d.]+', am.group(1))]).reshape(-1, 3) if am else np.zeros((0, 3))
+ALT = ALT3[:, [0, 2]]; ALT_Y = ALT3[:, 1]
 ALT_S0, ALT_S1 = meta['alt']
 if len(ALT):       # a point every metre or so, so that nearness to the line is nearness to one of its points
     u_ = np.linspace(0, len(ALT) - 1, len(ALT) * 6); ALT = np.column_stack([np.interp(u_, np.arange(len(ALT)), ALT[:, 0]), np.interp(u_, np.arange(len(ALT)), ALT[:, 1])])
@@ -330,7 +332,7 @@ for svc in SERVICES:
         q = np.concatenate([np.full(2, P[0, c]), P[:, c], np.full(2, P[-1, c])]); P[:, c] = np.convolve(q, ker, 'valid')
     rs, rc = on_route(P[:, :2], P[:, 2])
     m4 = rc == 4          # on our southbound line round the Loop: at its own height
-    if m4.any(): P[m4, 2] = rail[int(ALT_S0 / STEP)] + (rail[int(ALT_S1 / STEP)] - rail[int(ALT_S0 / STEP)]) * (rs[m4] - ALT_S0) / (ALT_S1 - ALT_S0)
+    if m4.any(): P[m4, 2] = np.interp((rs[m4] - ALT_S0) / (ALT_S1 - ALT_S0) * (len(ALT_Y) - 1), np.arange(len(ALT_Y)), ALT_Y)      # (the line's own heights as the route gives them: no longer one even grade from end to end)
     dP = np.diff(P[:, :2], axis=0); kink = np.degrees(np.abs(np.diff(np.unwrap(np.arctan2(dP[:, 1], dP[:, 0])))))
     # where it calls: the stations it passes within 9 m of the track they stand on
     ptree = cKDTree(P[:, :2]); stops = []

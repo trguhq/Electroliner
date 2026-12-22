@@ -41,6 +41,10 @@ static void test_route() {
         bool sw = false;
         for (int k = 0; k < 2; k++) if (route_track(rd, s, k) < TRACK_ABSENT && (route_track(rd, s - 65, k) >= TRACK_ABSENT || route_track(rd, s + 65, k) >= TRACK_ABSENT)) sw = true;
         for (int k = 0; k < 3; k++) { double v = route_track(rd, s, k); if (v >= TRACK_ABSENT) continue; CHECK(v < prev - (sw ? -0.01 : 2.6) && v > -32, "tracks at %.0f: track %d at %.1f after %.1f", s, k, v, prev); prev = v; }
+        // (Round our own curve at Tower 18 there is no second track: the Inner track of Lake Street ends short of it and the
+        // southbound track of Wells Street begins beyond it. Southbound trains are on the Loop line there, route_alt_frame.)
+        Frame fa; const bool single = c >= TRACK_ABSENT && route_southbound(rd, s) == 0 && route_alt_frame(rd, s, fa);
+        if (single) { CHECK(s > 10250 && s < 10360, "a single track at %.0f", s); continue; }
         CHECK(c < TRACK_ABSENT && route_southbound(rd, s) == c, "southbound line at %.0f: %.1f", s, c);
     }
     // north of Howard: double track, with here and there a passing track beside the southbound main (never more than 4.3 m beyond it, and the leftmost track when it is there)
@@ -69,7 +73,11 @@ static void test_route() {
         route_turned = false;
         CHECK(fabs(route_player_southbound(rd, xb + 1) - route_southbound(rd, xb + 1)) < 1e-9, "a train not turned keeps the southbound track");
     }
-    for (double s = 5; s < L - 5; s += 5) CHECK(fabs(route_southbound(rd, s + 5) - route_southbound(rd, s)) < 1.5, "southbound line jumps at %.0f: %.2f m in 5 m", s, route_southbound(rd, s + 5) - route_southbound(rd, s));   // it swings out quickly into Wilson
+    for (double s = 5; s < L - 5; s += 5) {
+        Frame fa;       // (where the second track ends or begins at once at Tower 18 no train follows `sb`: southbound trains are on the Loop line)
+        if ((route_southbound(rd, s) == 0) != (route_southbound(rd, s + 5) == 0) && route_alt_frame(rd, s, fa) && route_alt_frame(rd, s + 5, fa)) continue;
+        CHECK(fabs(route_southbound(rd, s + 5) - route_southbound(rd, s)) < 1.5, "southbound line jumps at %.0f: %.2f m in 5 m", s, route_southbound(rd, s + 5) - route_southbound(rd, s));   // it swings out quickly into Wilson
+    }
 }
 
 static void test_dynamics() {

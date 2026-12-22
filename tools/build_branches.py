@@ -45,6 +45,17 @@ SPLIT = float(meta.get('s0', 1e18))
 NORTH_S0 = meta['howard'] + 7875.0 - 60      # Dempster Street: beyond it the old roadbed on the map is our route
 line = np.load(os.path.join(LDIR, 'route_line.npy')); STEP = meta['step']
 tracks = np.load(os.path.join(LDIR, 'route_tracks.npy'))
+# Round our own curve at Tower 18 the route has no second track (tools/build_route.py: its column absent and `sb` 0 for 50 m).
+# Everything below that fits the map's tracks to ours takes the track beside ours to run on round the curve, as the map's
+# own junction has it and as the route had it before Tower 18 was laid again: so the map's junction is matched to ours and taken out as it
+# always was (and the Loop's Inner track, one length of the map from Tower 12 to here, is still known for our own), and
+# tools/tower18.py then lays the junction of 1950 in its place from the route as it is (TRACKS_ROUTE).
+TRACKS_ROUTE = tracks.copy()
+_g = np.nonzero((tracks[:, 2] > 900) & (np.abs(tracks[:, 3]) < 0.5) & (np.arange(len(tracks)) * meta['step'] < meta['howard']))[0]
+for _r in (np.split(_g, np.nonzero(np.diff(_g) > 1)[0] + 1) if len(_g) else []):
+    if 0 < _r[0] and _r[-1] + 1 < len(tracks) and len(_r) * meta['step'] < 100 and tracks[_r[0] - 1, 2] < 900 and tracks[_r[-1] + 1, 2] < 900:
+        for _c in (2, 3): tracks[_r, _c] = np.interp(_r, [_r[0] - 1, _r[-1] + 1], [tracks[_r[0] - 1, _c], tracks[_r[-1] + 1, _c]])
+        print('the track beside ours taken to run on through s = %.0f to %.0f for fitting the map\'s tracks' % (_r[0] * meta['step'], _r[-1] * meta['step']))
 prof = list(csv.DictReader(open(os.path.join(LDIR, 'route_profile.csv'))))
 rail_y = np.array([float(r['rail']) for r in prof])
 NSEC = int((len(line) - 1) * STEP / SECTION) + 1
@@ -1098,6 +1109,7 @@ print('Tower 12: crossovers in the approaches to the junction left out: %d' % (_
 #    back to meet our track while ours was still in its curve. It is laid on one line, parallel to the southbound line at
 #    our own track's distance from it north of the junction, from the curve at Van Buren Street to where our track comes
 #    onto that line; and whatever joins either track (the crossovers) moves with it.
+JUNCTION18 = None
 _am2 = re.search(r'static const float alt\[\] = \{(.*?)\};', open(os.path.join(ROOT, 'src/gen/route_howard_dempster.cpp')).read(), re.S)
 if _am2:
     _a3 = np.array([float(x_) for x_ in re.findall(r'-?[\d.]+', _am2.group(1))]).reshape(-1, 3)[:, [0, 2]]
@@ -1263,6 +1275,15 @@ if _am2:
             print('Tower 8: curve westwards, %s: %.1f m radius, leaving Wells Street %.1f m from the tracks\' crossing' % (nm_, R_, T_))
         print('Tower 8: %d tracks laid straight across the junction on the two Van Buren lines (%.2f m apart); the streets meet at %.1f degrees' % (_nt, _sN8, math.degrees(math.acos(float(np.clip(_u18 @ _dV8, -1, 1))))))
     else: print('Tower 8: the north Van Buren track was not found; the junction left as it was')
+    # ---- Tower 18 (Lake and Wells Streets): the junction of 1913 to 1969, laid by tools/tower18.py ----
+    # Last of all, so that nothing above reshapes it: every track inside the junction is taken out and the junction of
+    # 1950 laid from the route's own geometry (the main line's: build/route_meta.json, 't18'), the same on every line.
+    import tower18
+    _t18 = json.load(open(os.path.join(ROOT, 'build/route_meta.json'))).get('t18')
+    if _t18:
+        runs, _G18 = tower18.lay(runs, {'t18': _t18, 'line': line, 'tracks': TRACKS_ROUTE, 'right': right_, 'STEP': STEP, 'PITCH': PITCH, 'E': _E, 'u18': _u18, 'n18': _n18, 'Dw': _Dw,
+                                        'alt_y': lambda q_: _A[_at.query(np.asarray(q_, float).reshape(-1, 2))[1], 1]})
+        JUNCTION18 = tower18.junction(_G18, None)
 if not LINE: print('Harrison Street yard: %d points of track under its own overhead, on its own level' % harrison_yard.finish(runs, _HY))
 rows = []; sec_ev = []
 _allp = np.vstack([r_[0] for r_ in runs]); _own = np.concatenate([np.full(len(r_[0]), i_) for i_, r_ in enumerate(runs)]); _alltree = cKDTree(_allp)
@@ -1310,6 +1331,21 @@ with open(os.path.join(ROOT, 'src/gen/branches.cpp'), 'w') as f:
     f.write('extern const short BRANCH_SEC_EVANSTON[] = {\n' + ''.join('  ' + ', '.join('%d' % v for v in sec_ev[i:i + 24]) + ',\n' for i in range(0, len(sec_ev), 24)) + '  %d\n};\n' % NOSEC)
     f.write(harrison_yard.spans_cpp(_HY, lambda x_, z_: int(min(locate(np.array([[x_, z_]]))[0][0] * STEP / SECTION, NSEC - 1))))
 print('on the main line %d points, on the Evanston line %d, on both %d' % (sum(1 for r in rows if r[4] != NOSEC), sum(1 for v in sec_ev if v != NOSEC), sum(1 for r, v in zip(rows, sec_ev) if r[4] != NOSEC and v != NOSEC)))
+# What stands under and between a junction's tracks (tools/tower18.py), for src/world.cpp: the same on every line, written with the main line's.
+if JUNCTION18:
+    def _sec(p_): return int(min(locate(np.asarray(p_, float).reshape(1, 2))[0][0] * STEP / SECTION, NSEC - 1))
+    _J = JUNCTION18; _lv = round(float(_t18['level']), 3)
+    with open(os.path.join(ROOT, 'src/gen/junctions.cpp'), 'w') as f:
+        f.write('// Generated by tools/build_branches.py (tools/tower18.py): what carries a junction and lies between its tracks. Do not edit.\n#include "../scene.h"\n')
+        f.write('// a bent: its two columns (x, z), how far the cross girder runs on beyond each, the rails\' height, which columns stand (1 the first, 2 the second), section\n')
+        f.write('extern const JunctionBent JUNCTION_BENTS[] = {\n' + ''.join('  {%.2ff, %.2ff, %.2ff, %.2ff, %.2ff, %.2ff, %.3ff, %d, %d},\n' % (P_[0], P_[1], Q_[0], Q_[1], oa_, ob_, _lv, c_, _sec((P_ + Q_) / 2)) for P_, Q_, oa_, ob_, c_ in _J['bents']) + '  {0, 0, 0, 0, 0, 0, 0, 0, -1}\n};\nextern const int NJUNCTION_BENTS = %d;\n' % len(_J['bents']))
+        f.write('// a piece of floor between tracks: a triangle (x, z of its corners), the rails\' height, kind (0 the deck\'s steel, 1 planking), section\n')
+        f.write('extern const JunctionFloor JUNCTION_FLOORS[] = {\n' + ''.join('  {%.2ff, %.2ff, %.2ff, %.2ff, %.2ff, %.2ff, %.3ff, %d, %d},\n' % (a_[0], a_[1], b_[0], b_[1], c_[0], c_[1], _lv, k_, _sec((a_ + b_ + c_) / 3)) for a_, b_, c_, k_ in _J['floors']) + '  {0, 0, 0, 0, 0, 0, 0, 0, -1}\n};\nextern const int NJUNCTION_FLOORS = %d;\n' % len(_J['floors']))
+        _tw = _J['tower']
+        f.write('// along the route, where a junction\'s own bents carry our track and the route sets none (from, to); and Tower 18 itself: where it stands (x, z), the rails\' height, the way east along Lake Street (x, z), section\n')
+        f.write('extern const float JUNCTION_ZONES[][2] = {{%.1ff, %.1ff}, {0, 0}};\nextern const int NJUNCTION_ZONES = 1;\n' % tuple(_J['zone']))
+        f.write('extern const float TOWER18[6] = {%.2ff, %.2ff, %.3ff, %.5ff, %.5ff, %d};\n' % (_tw['at'][0], _tw['at'][1], _lv, _tw['east'][0], _tw['east'][1], _sec(_tw['at'])))
+    print('Tower 18: %d bents, %d pieces of floor; the route\'s own bents left out from s = %.0f to %.0f' % (len(_J['bents']), len(_J['floors']), _J['zone'][0], _J['zone'][1]))
 print('%d tracks, %.1f km, %d points' % (len(runs), sum(len(r[0]) for r in runs) * PITCH / 1000, len(rows)))
 for pts, y, steel, wj, snapped, ecode, edist in sorted(runs, key=lambda r: locate(r[0][:1])[0][0]):
     kk, dd = locate(pts)

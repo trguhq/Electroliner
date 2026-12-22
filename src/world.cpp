@@ -17,16 +17,28 @@ static bool on_long_span(const RouteData& rd, double s) {
     for (int i = 0; i < rd.nspans; i++) if (rd.spans[i].kind == SPAN_BRIDGE && s >= rd.spans[i].s0 && s <= rd.spans[i].s1) return rd.spans[i].s1 - rd.spans[i].s0 > LONG_SPAN;
     return false;
 }
-static double lat_trk0(const RouteData& rd, double s) { return route_track(rd, s, 0); }
-static double lat_trk1(const RouteData& rd, double s) { return route_track(rd, s, 1); }
-static double lat_trk2(const RouteData& rd, double s) { return route_track(rd, s, 2); }
+// One of the route's other tracks as it is drawn: only from station to station where both have it. (route_track gives the
+// nearer station's figure half way on towards a station that has none, which is right for a train's place but ran the
+// ties on 2.5 m beyond the end of the rails, and hid the first length of a side track that takes the track on from there,
+// as at Tower 18, where the Inner track ends in Lake Street and its two ways on are side tracks.)
+static double trk_drawn(const RouteData& rd, double s, int k) {
+    double f = m_clamp(s / rd.step, 0, rd.n - 1);
+    int i = (int)f; if (i > rd.n - 2) i = rd.n - 2;
+    double a = rd.trk[i * ROUTE_TRACKS + k], b = rd.trk[(i + 1) * ROUTE_TRACKS + k], u = f - i;
+    if (a >= TRACK_ABSENT) return b < TRACK_ABSENT && u > 1 - 1e-6 ? b : a;
+    if (b >= TRACK_ABSENT) return u < 1e-6 ? a : b;
+    return a + (b - a) * u;
+}
+static double lat_trk0(const RouteData& rd, double s) { return trk_drawn(rd, s, 0); }
+static double lat_trk1(const RouteData& rd, double s) { return trk_drawn(rd, s, 1); }
+static double lat_trk2(const RouteData& rd, double s) { return trk_drawn(rd, s, 2); }
 static const LatFn LAT_TRK[ROUTE_TRACKS] = {lat_trk0, lat_trk1, lat_trk2};
 static double lat_left(const RouteData& rd, double s) { return route_left(rd, s); }
 // midway between track k and the one to its right
 static double mid_of(const RouteData& rd, double s, int k) {
-    double a = route_track(rd, s, k), b = 0;
+    double a = trk_drawn(rd, s, k), b = 0;
     if (a >= TRACK_ABSENT) return a;
-    for (int j = k - 1; j >= 0; j--) { double t = route_track(rd, s, j); if (t < TRACK_ABSENT) { b = t; break; } }
+    for (int j = k - 1; j >= 0; j--) { double t = trk_drawn(rd, s, j); if (t < TRACK_ABSENT) { b = t; break; } }
     return (a + b) / 2;
 }
 static double lat_mid0(const RouteData& rd, double s) { return mid_of(rd, s, 0); }
@@ -580,7 +592,7 @@ static BPiece branch_piece(const RouteData& rd, int i) {
     o.hidden = dot(t, t) < 0.5 || (p.kind & 8192);              // (flag 8192: in tunnel)
     if (o.beside && m_abs(o.A.y - rf.p.y) < 0.6 && m_abs(o.lA - o.lB) < 0.25) {
         bool dup = m_abs(o.lA) < 0.9 && m_abs(o.lB) < 0.9;
-        for (int k = 0; k < ROUTE_TRACKS && !dup; k++) { double x = route_track(rd, sm, k); if (x < 900 && m_abs(o.lA - x) < 0.9 && m_abs(o.lB - x) < 0.9) dup = true; }
+        for (int k = 0; k < ROUTE_TRACKS && !dup; k++) { double x = trk_drawn(rd, sm, k); if (x < 900 && m_abs(o.lA - x) < 0.9 && m_abs(o.lB - x) < 0.9) dup = true; }
         if (dup) o.hidden = true;
     }
     return o;
@@ -592,7 +604,7 @@ static void tracks_near_build(const World& w, int idx) {
     for (int k = -1; k < ROUTE_TRACKS; k++) {                    // the route's own tracks, every 2.5 m
         bool have = false; V3 prev = {0, 0, 0};
         for (double q = a; q <= b + 0.01; q += 2.5) {
-            double lat = k < 0 ? 0 : route_track(rd, q, k);
+            double lat = k < 0 ? 0 : trk_drawn(rd, q, k);
             if (q < 0 || q > end || lat >= TRACK_ABSENT) { have = false; continue; }
             Frame f = route_frame(rd, q); V3 pt = f.p + f.r * lat;
             if (have) TSEG.push(TrackSeg{(float)prev.x, (float)prev.z, (float)prev.y, (float)pt.x, (float)pt.z, (float)pt.y, k + 1});
@@ -681,6 +693,38 @@ static bool tie_extent(V3 p, V3 r, int self, double& lo, double& hi) {
     lo = l - TIE_HALF; hi = h + TIE_HALF;
     return true;
 }
+// A tie's pieces: tie_extent's length of timber, less what would lie across the ties of a senior track that crosses this
+// one (at more than about 25 degrees: nearer than that the two share timbers, above). Two sets of ties used to be laid
+// through one another at every diamond. The senior track's timbers run through; this track's stop at their ends either
+// side. iv: up to four pieces, each from and to, in metres along r from p. Returns how many.
+static int tie_pieces(V3 p, V3 r, int self, double* iv) {
+    double lo, hi;
+    if (!tie_extent(p, r, self, lo, hi)) return 0;
+    int n = 1; iv[0] = lo; iv[1] = hi;
+    const double W = TIE_HALF + 0.14;
+    tracks_scan(p.x, p.z, m_max(-lo, hi) + W + 1.0, [&](const TrackSeg& g) {
+        if (g.id >= self) return;
+        double dx = g.bx - g.ax, dz = g.bz - g.az, len = m_sqrt(dx * dx + dz * dz);
+        if (len < 1e-6) return;
+        double ex = dx / len, ez = dz / len, c = r.x * -ez + r.z * ex;            // r across that track's line: 0 if the tie lies along it
+        if (m_abs(r.x * ez - r.z * ex) >= 0.9) return;                           // (running nearly with this track: shared timbers)
+        double d0 = (p.x - g.ax) * -ez + (p.z - g.az) * ex, t0, t1;
+        if (m_abs(c) < 1e-6) { if (m_abs(d0) >= W) return; t0 = -1e9; t1 = 1e9; }
+        else { t0 = (-W - d0) / c; t1 = (W - d0) / c; if (t0 > t1) { double t = t0; t0 = t1; t1 = t; } }
+        for (int k = 0; k < n; k++) {
+            double a = iv[2 * k], b = iv[2 * k + 1], c0 = m_max(a, t0), c1 = m_min(b, t1);
+            if (c1 <= c0) continue;
+            // only where that piece of the other track really lies: the middle of the overlap abreast of the segment, at its height
+            double tm = (c0 + c1) * 0.5, qx = p.x + r.x * tm - g.ax, qz = p.z + r.z * tm - g.az, v = (qx * ex + qz * ez) / len;
+            if (v < -0.02 || v > 1.02 || m_abs(g.ay + (g.by - g.ay) * m_clamp(v, 0, 1) - p.y) > 0.3) continue;
+            if (c0 - a > 0.25 && b - c1 > 0.25 && n < 4) { iv[2 * k + 1] = c0; iv[2 * n] = c1; iv[2 * n + 1] = b; n++; }
+            else if (c0 - a > 0.25) iv[2 * k + 1] = c0;
+            else if (b - c1 > 0.25) iv[2 * k] = c1;
+            else { iv[2 * k] = iv[2 * (n - 1)]; iv[2 * k + 1] = iv[2 * (n - 1) + 1]; n--; k--; }
+        }
+    });
+    return n;
+}
 // Is some track other than `self` within r of p in plan, and not well above it? sideOnly: only side tracks count.
 static bool track_within(V3 p, double r, int self, bool sideOnly, double above = 1.0) {
     bool hit = false;
@@ -709,6 +753,15 @@ static V3 join_dir(V3 p, V3 dir, int self) {
 }
 
 static void build_track_range(MeshBuilder& mb, const RouteData& rd, V3 anchor, double s0, double s1, LatFn latf, int seed);
+static double route_curvature(const RouteData& rd, double s);
+// How finely a stretch of the route's own track is swept: every 5 m, or every 1.25 m where it holds a curve of less than
+// 150 m radius (the Loop's corners, of 30 m or so). In 5 m chords such a curve's rails, deck and girders were a polygon
+// with a corner of ten degrees at every station, the rails a hand's breadth off the ties (which are set one by one on
+// the true curve) and off the wheels; a side track's curve has always been cut finer (build_branches).
+static double track_step(const RouteData& rd, double s0, double s1) {
+    for (double s = s0; s <= s1 + 0.01; s += 5) if (s > 13 && s < route_length(rd) - 13 && route_curvature(rd, s) > 1.0 / 150) return 1.25;
+    return 5;
+}
 // A section's track, in the stretches it falls into: ballasted, or (Milwaukee) laid in the paving.
 static void build_track(MeshBuilder& mb, const RouteData& rd, V3 anchor, double s0, LatFn latf, int seed) {
     double cut[5 + 16] = {ROUTE_STREET0 - 20, ROUTE_STREET0 + STREET_LINK_A, ROUTE_STREET0 + STREET_LINK_B, ROUTE_STREET0 + STREET_RUNS[2].b, ROUTE_STREET0 + STREET_RUNS[3].b};
@@ -752,7 +805,7 @@ static void build_track_range(MeshBuilder& mb, const RouteData& rd, V3 anchor, d
     // steps each rail was a string of chords that turned 3 degrees at every joint and stood 3 cm off its curve between,
     // half out of the slot the paving of a crossing leaves for it.)
     const bool mkeLink = line_on_main(s0) && s0 > ROUTE_STREET0 + STREET_LINK_A - 1 && s1 < ROUTE_STREET0 + STREET_LINK_B + 1;
-    const double step = mkeLink ? (s1 - s0) / m_max(1.0, m_floor((s1 - s0) / 1.25 + 0.5)) : 5;
+    const double step = mkeLink ? (s1 - s0) / m_max(1.0, m_floor((s1 - s0) / 1.25 + 0.5)) : track_step(rd, s0, s1);      // (and every other curve of under 150 m radius: the Loop's corners)
     ProfPt ballast[] = {{-2.35, -FORM_DROP + 0.01, balLo}, {-1.5, top, bal}, {1.5, top, bal}, {2.35, -FORM_DROP + 0.01, balLo}};
     sweep(mb, rd, anchor, s0, s1, step, lat, ballast, 4, false, 0.16, 1);
     // soft edges: ballast scattering out over the formation, and the dark stain between the rails
@@ -767,7 +820,7 @@ static void build_track_range(MeshBuilder& mb, const RouteData& rd, V3 anchor, d
     // bridge deck under this track
     Col steel = rgb(0.20, 0.21, 0.22), steelLo = rgb(0.14, 0.15, 0.16);
     ProfPt deck[] = {{-1.9, -1.9, steelLo}, {-1.9, -RAIL_H - TIE_H, steel}, {1.9, -RAIL_H - TIE_H, steel}, {1.9, -1.9, steelLo}};
-    sweep(mb, rd, anchor, s0, s1, 5, lat, deck, 4, false, 0.05, 2);
+    sweep(mb, rd, anchor, s0, s1, step, lat, deck, 4, false, 0.05, 2);
     // rails
     Col head = rgb(0.62, 0.63, 0.66), web = rgb(0.33, 0.22, 0.16);
     for (int side = -1; side <= 1; side += 2) {
@@ -786,13 +839,14 @@ static void build_track_range(MeshBuilder& mb, const RouteData& rd, V3 anchor, d
         double h = hash2(i, seed);
         Col c = rgb(0.25 + 0.08 * h, 0.19 + 0.06 * h, 0.14 + 0.04 * h);
         V3 o = f.p + f.r * lat - anchor + f.u * -RAIL_H;
-        double lo, hi;
-        if (!tie_extent(f.p + f.r * lat, level(f.r), seed - 1, lo, hi)) continue;       // through a switch the senior track's timbers run under both
-        V3 l0 = f.r * lo, l1 = f.r * hi, w = f.t * 0.115, d = f.u * -TIE_H;
-        mb.quad(o + l0 - w, o + l1 - w, o + l1 + w, o + l0 + w, c);
-        Col cs = scale(c, 0.8);
-        mb.quad(o + l0 - w + d, o + l1 - w + d, o + l1 - w, o + l0 - w, cs);
-        mb.quad(o + l1 + w + d, o + l0 + w + d, o + l0 + w, o + l1 + w, cs);
+        double iv[8]; int np = tie_pieces(f.p + f.r * lat, level(f.r), seed - 1, iv);       // through a switch the senior track's timbers run under both; at a crossing they run through
+        for (int q = 0; q < np; q++) {
+            V3 l0 = f.r * iv[2 * q], l1 = f.r * iv[2 * q + 1], w = f.t * 0.115, d = f.u * -TIE_H;
+            mb.quad(o + l0 - w, o + l1 - w, o + l1 + w, o + l0 + w, c);
+            Col cs = scale(c, 0.8);
+            mb.quad(o + l0 - w + d, o + l1 - w + d, o + l1 - w, o + l0 - w, cs);
+            mb.quad(o + l1 + w + d, o + l0 + w + d, o + l0 + w, o + l1 + w, cs);
+        }
     }
     SWEEP_LAT = nullptr;
 }
@@ -2830,14 +2884,20 @@ bool world_pole_tip(const World& w, V3 base, double sBase, int dir, double L, V3
 // track's way, and the real one is broken there).
 static int THIRD_K = -1;
 static double lat_third(const RouteData& rd, double s) {
-    double lat = THIRD_K < 0 ? 0 : route_track(rd, s, THIRD_K);
+    double lat = THIRD_K < 0 ? 0 : trk_drawn(rd, s, THIRD_K);
     if (lat >= TRACK_ABSENT) return lat;
     Frame f = route_frame(rd, s);
     return track_within(f.p + f.r * (lat + (THIRD_K < 0 ? 1.02 : -1.02)), 1.75, THIRD_K + 1, false, 0.5) ? TRACK_ABSENT : lat;
 }
 // The outside girders of an ordinary bridge stand above the rails: none where a side track crosses their line.
 static double lat_girder_r(const RouteData& rd, double s) { Frame f = route_frame(rd, s); return SWEEP_SPANS == 1 && track_within(f.p + f.r * 2.3, 2.0, -1, true, 0.5) ? TRACK_ABSENT : 0; }
-static double lat_girder_l(const RouteData& rd, double s) { Frame f = route_frame(rd, s); double l = route_left(rd, s); return SWEEP_SPANS == 1 && track_within(f.p + f.r * (l - 2.3), 2.0, -1, true, 0.5) ? TRACK_ABSENT : l; }
+// (Where the track beside ours ends or begins at once, as at Tower 18, the girder outside it ends with it and the one
+// outside ours begins: none is drawn slantwise across from the one line to the other.)
+static double lat_girder_l(const RouteData& rd, double s) {
+    Frame f = route_frame(rd, s); double l = route_left(rd, s);
+    if (m_abs(route_left(rd, s - 1.3) - route_left(rd, s + 1.3)) > 1.5) return TRACK_ABSENT;
+    return SWEEP_SPANS == 1 && track_within(f.p + f.r * (l - 2.3), 2.0, -1, true, 0.5) ? TRACK_ABSENT : l;
+}
 // ---- the catenary's bridges (0.2.34) ----
 // One bridge across the tracks, as the company's cross-section of the Skokie Valley Route and its photographs of 1926
 // show it, and a photograph of the same bridges on the Skokie Swift before 2004: a square lattice mast either side
@@ -3099,7 +3159,8 @@ static void build_fixtures(MeshBuilder& mb, MeshBuilder& nb, MeshBuilder& fb, co
             double x = k < 0 ? 1.02 : -1.02, lat = 0;
             THIRD_K = k; SWEEP_LAT = lat_third;                      // broken where another track comes within its reach: through every switch
             ProfPt tr[] = {{x - 0.045, 0.03, rust}, {x - 0.045, 0.17, rust}, {x - 0.045, 0.17, rgb(0.55, 0.55, 0.57)}, {x + 0.045, 0.17, rgb(0.55, 0.55, 0.57)}, {x + 0.045, 0.17, rust}, {x + 0.045, 0.03, rust}};
-            sweep(mb, rd, anchor, s0, s1, 5, lat, tr, 2, false, 0, 0); sweep(mb, rd, anchor, s0, s1, 5, lat, tr + 2, 2, false, 0, 0); sweep(mb, rd, anchor, s0, s1, 5, lat, tr + 4, 2, false, 0, 0);
+            const double st = track_step(rd, s0, s1);
+            sweep(mb, rd, anchor, s0, s1, st, lat, tr, 2, false, 0, 0); sweep(mb, rd, anchor, s0, s1, st, lat, tr + 2, 2, false, 0, 0); sweep(mb, rd, anchor, s0, s1, st, lat, tr + 4, 2, false, 0, 0);
         }
         SWEEP_LAT = nullptr;
     }
@@ -3248,7 +3309,8 @@ static void build_fixtures(MeshBuilder& mb, MeshBuilder& nb, MeshBuilder& fb, co
             SWEEP_SPANS = pass;
             Col gc = pass == 2 ? lgirder : girder;
             ProfPt g[] = {{x - 0.13, -2.0, gc}, {x - 0.13, top, gc}, {x - 0.13, top, scale(gc, 1.3)}, {x + 0.13, top, scale(gc, 1.3)}, {x + 0.13, top, gc}, {x + 0.13, -2.0, gc}};
-            sweep(mb, rd, anchor, s0, s1, 5, 0, g, 2, false, 0, 2); sweep(mb, rd, anchor, s0, s1, 5, 0, g + 2, 2, false, 0, 2); sweep(mb, rd, anchor, s0, s1, 5, 0, g + 4, 2, false, 0, 2);
+            const double st = track_step(rd, s0, s1);
+            sweep(mb, rd, anchor, s0, s1, st, 0, g, 2, false, 0, 2); sweep(mb, rd, anchor, s0, s1, st, 0, g + 2, 2, false, 0, 2); sweep(mb, rd, anchor, s0, s1, st, 0, g + 4, 2, false, 0, 2);
         }
     }
     SWEEP_SPANS = 0;
@@ -3303,6 +3365,9 @@ static void build_fixtures(MeshBuilder& mb, MeshBuilder& nb, MeshBuilder& fb, co
             for (int q = (int)m_floor((sp.s0 + 8) / bay) + 1; q * bay < sp.s1 - 8; q++) {
                 double s = q * bay;
                 if (s <= s0 || s > s1) continue;
+                { bool own = false;                                                // a junction's own bents carry our track here (tools/tower18.py)
+                  for (int z = 0; z < NJUNCTION_ZONES; z++) if (line_on_main(s) && s > JUNCTION_ZONES[z][0] && s < JUNCTION_ZONES[z][1]) own = true;
+                  if (own) continue; }
                 const bool truss = sw > 0 && m_abs(s - sw) < 19.0;                 // the truss spans the water: no bents there
                 Frame f = route_frame(rd, s);
                 double left = route_left(rd, s), under = f.p.y - 2.0;
@@ -3624,7 +3689,102 @@ static void harrison_spans(MeshBuilder& mb, const World& w, int idx, V3 anchor) 
         wire(mb, prev, endp[1], 0.010, steel);
     }
 }
+// What carries a junction and lies between its tracks (tools/tower18.py: Tower 18, Lake and Wells Streets). The bents
+// are of the route's own members (a cross girder, 0.4 m columns, curved knee braces), set out one by one, their columns
+// in the rows of the two streets' own or outside them; the floor is the deck's own steel between tracks that part or
+// meet less than a deck's width apart, a hair under the decks so that each deck's edge lies on it.
+static void build_junctions_steel(MeshBuilder& mb, const World& w, int idx, V3 anchor) {
+    const RouteData& rd = *w.route; const Col lsteel = rgb(0.27, 0.21, 0.17), dsteel = rgb(0.20, 0.21, 0.22), timberc = snowed(rgb(0.36, 0.30, 0.24), 0.4);
+    for (int i = 0; i < NJUNCTION_BENTS; i++) {
+        const JunctionBent& b = JUNCTION_BENTS[i];
+        if (b.sec != idx) continue;
+        const V3 P = {b.px, b.y, b.pz}, Q = {b.qx, b.y, b.qz}, d = level(Q - P);
+        beam(mb, P - d * b.oa - anchor + V3{0, -2.45, 0}, Q + d * b.ob - anchor + V3{0, -2.45, 0}, 0.9, 0.42, lsteel);
+        for (int e = 0; e < 2; e++) {
+            if (!(b.cols & (1 << e))) continue;
+            const V3 c = e ? Q : P, in = d * (e ? -1.0 : 1.0); const double g = world_ground(rd, c.x, c.z) - 0.6, over = e ? b.ob : b.oa;
+            post(mb, V3{c.x - anchor.x, g - anchor.y, c.z - anchor.z}, b.y - 2.4 - g, 0.40, lsteel);
+            for (int sd = 0; sd < 2; sd++) {                                   // a knee brace inwards, and outwards too where the girder runs well on beyond the column
+                if (sd && over < 2.3) continue;
+                const V3 a = in * (sd ? -1.0 : 1.0), o = c - anchor;
+                const V3 k0 = o + a * 0.25 + V3{0, -5.2, 0}, k1 = o + a * 0.55 + V3{0, -4.1, 0}, k2 = o + a * 1.15 + V3{0, -3.35, 0}, k3 = o + a * 2.1 + V3{0, -3.0, 0};
+                beam(mb, k0, k1, 0.12, 0.13, lsteel); beam(mb, k1, k2, 0.12, 0.13, lsteel); beam(mb, k2, k3, 0.12, 0.13, lsteel);
+            }
+        }
+    }
+    const V3 up = {0, 1, 0};
+    for (int i = 0; i < NJUNCTION_FLOORS; i++) {
+        const JunctionFloor& f = JUNCTION_FLOORS[i];
+        if (f.sec != idx) continue;
+        const double y = f.y - RAIL_H - TIE_H - 0.014 - anchor.y; const Col c = f.kind ? timberc : dsteel;
+        V3 a = {f.x0 - anchor.x, y, f.z0 - anchor.z}, b = {f.x1 - anchor.x, y, f.z1 - anchor.z}, q = {f.x2 - anchor.x, y, f.z2 - anchor.z};
+        if (cross(b - a, q - a).y < 0) { V3 t = b; b = q; q = t; }
+        u32 v = mb.vert(a, up, c); mb.vert(b, up, c); mb.vert(q, up, c); mb.tri(v, v + 1, v + 2);
+    }
+}
+// Tower 18, the interlocking tower inside the junction at Lake and Wells Streets (taken down in 1969: it stood where the
+// eastbound Lake Street track was then carried through). A two-storey frame building with a hipped roof, a band of
+// windows all round its upper floor, a door at track level and an outside stair to the upper floor (chicago-l.org, Tower
+// 18: the text, and photographs of about 1900, the 1930s, the early 1950s and 1964). ESTIMATED from those photographs:
+// its size (3.4 m by 4.6 m, 5.3 m to the eaves), the windows' number, the stair's side; ASSUMED: its colours (the green
+// and cream of a colour photograph of 1964) and the plank floor it stands on. Not lit at night.
+static void build_tower18(MeshBuilder& mb, int idx, V3 anchor) {
+    if ((int)TOWER18[5] != idx) return;
+    const V3 e = normalize(V3{TOWER18[3], 0, TOWER18[4]}), sth = {-e.z, 0, e.x}, up = {0, 1, 0};
+    const V3 o = V3{TOWER18[0], TOWER18[2] - RAIL_H - TIE_H, TOWER18[1]} - anchor;
+    const Col wall = snowed(rgb(0.27, 0.36, 0.30), 0.1), trim = rgb(0.78, 0.74, 0.60), roof = snowed(rgb(0.17, 0.18, 0.19), 0.7), glass = rgb(0.10, 0.13, 0.15), plank = snowed(rgb(0.36, 0.30, 0.24), 0.4), doorc = rgb(0.18, 0.22, 0.19);
+    auto at = [&](double a, double b, double y) { return o + e * a + sth * b + up * y; };
+    auto box = [&](double a0, double a1, double b0, double b1, double y0, double y1, Col c) {
+        mb.quad(at(a0, b1, y0), at(a1, b1, y0), at(a1, b1, y1), at(a0, b1, y1), c);                       // south
+        mb.quad(at(a1, b0, y0), at(a0, b0, y0), at(a0, b0, y1), at(a1, b0, y1), c);                       // north
+        mb.quad(at(a1, b1, y0), at(a1, b0, y0), at(a1, b0, y1), at(a1, b1, y1), scale(c, 0.88));          // east
+        mb.quad(at(a0, b0, y0), at(a0, b1, y0), at(a0, b1, y1), at(a0, b0, y1), scale(c, 0.88));          // west
+        mb.quad(at(a0, b0, y1), at(a0, b1, y1), at(a1, b1, y1), at(a1, b0, y1), c);                       // top
+    };
+    const double HW = 1.7, HL = 2.3, F1 = 0.18, F2 = 2.95, EAVE = 5.3, T = 0.03;
+    box(-HW - 0.35, HW + 1.55, -HL - 0.4, HL + 0.4, -0.02, F1, plank);                                    // the plank floor, level with the ties' tops
+    box(-HW, HW, -HL, HL, F1, EAVE, wall);
+    box(-HW - 0.04, HW + 0.04, -HL - 0.04, HL + 0.04, F2 - 0.12, F2 + 0.06, trim);                         // the belt course at the upper floor
+    box(-HW - 0.04, HW + 0.04, -HL - 0.04, HL + 0.04, EAVE - 0.14, EAVE, trim);
+    // the upper floor's windows: three to each long side, two to each end, with cream frames
+    for (int side = 0; side < 4; side++) {
+        const bool ns = side < 2; const double half = ns ? HW : HL, out = (ns ? HL : HW) + T; const int n = ns ? 2 : 3;
+        for (int k = 0; k < n; k++) {
+            const double c0 = -half + 0.25 + (2 * half - 0.5) * k / n + 0.09, c1 = -half + 0.25 + (2 * half - 0.5) * (k + 1) / n - 0.09, y0 = F2 + 0.85, y1 = EAVE - 0.35;
+            auto pane = [&](double u0, double u1, double v0, double v1, double lift, Col c) {
+                const double d = out + lift;
+                if (side == 0) mb.quad(at(u0, d, v0), at(u1, d, v0), at(u1, d, v1), at(u0, d, v1), c);          // south
+                else if (side == 1) mb.quad(at(u1, -d, v0), at(u0, -d, v0), at(u0, -d, v1), at(u1, -d, v1), c); // north
+                else if (side == 2) mb.quad(at(d, u1, v0), at(d, u0, v0), at(d, u0, v1), at(d, u1, v1), c);     // east
+                else mb.quad(at(-d, u0, v0), at(-d, u1, v0), at(-d, u1, v1), at(-d, u0, v1), c);                // west
+            };
+            pane(c0 - 0.07, c1 + 0.07, y0 - 0.07, y1 + 0.07, 0, trim); pane(c0, c1, y0, y1, 0.012, glass);
+            pane((c0 + c1) / 2 - 0.025, (c0 + c1) / 2 + 0.025, y0, y1, 0.02, trim);
+        }
+    }
+    // the door at track level, on the north; the upper floor's door at the head of the stair, on the east
+    mb.quad(at(0.45, -HL - T, F1), at(-0.45, -HL - T, F1), at(-0.45, -HL - T, F1 + 2.0), at(0.45, -HL - T, F1 + 2.0), doorc);
+    mb.quad(at(HW + T, -HL + 1.15, F2), at(HW + T, -HL + 0.3, F2), at(HW + T, -HL + 0.3, F2 + 2.0), at(HW + T, -HL + 1.15, F2 + 2.0), doorc);
+    // the stair up the east wall, from the floor at the south end to a landing at the upper door
+    { const double a0 = HW + 0.04, a1 = HW + 0.9, b0 = HL, b1 = -HL + 1.2, bl = -HL + 0.2;
+      mb.quad(at(a0, b0, F1), at(a1, b0, F1), at(a1, b1, F2), at(a0, b1, F2), plank); mb.quad(at(a1, b0, F1), at(a0, b0, F1), at(a0, b1, F2), at(a1, b1, F2), scale(plank, 0.7));
+      box(a0, a1, bl, b1, F2 - 0.08, F2, plank);
+      for (int k = 0; k <= 4; k++) { double u = k / 4.0; post(mb, at(a1, b0 + (b1 - b0) * u, F1 + (F2 - F1) * u), 0.95, 0.03, trim); }
+      post(mb, at(a1, bl, F2), 0.95, 0.03, trim); post(mb, at(a1 - 0.02, b0, F1), F2 - F1 + 0.0, 0.0, trim);
+      beam(mb, at(a1, b0, F1 + 0.95), at(a1, b1, F2 + 0.95), 0.03, 0.03, trim); beam(mb, at(a1, b1, F2 + 0.95), at(a1, bl, F2 + 0.95), 0.03, 0.03, trim);
+      post(mb, at(a1 - 0.05, b1, F1), F2 - F1 - 0.08, 0.05, wall); post(mb, at(a1 - 0.05, bl, F1), F2 - F1 - 0.08, 0.05, wall); }
+    // the hipped roof, its eaves 0.55 m out all round, and the stove's chimney
+    { const double ov = 0.55, rh = 1.25, rl = HL - HW;
+      const V3 sw = at(-HW - ov, HL + ov, EAVE), se = at(HW + ov, HL + ov, EAVE), ne = at(HW + ov, -HL - ov, EAVE), nw = at(-HW - ov, -HL - ov, EAVE), rs = at(0, rl, EAVE + rh), rn = at(0, -rl, EAVE + rh);
+      auto tri = [&](V3 a, V3 b, V3 c, Col col) { V3 nm = normalize(cross(b - a, c - a)); if (nm.y < 0) { V3 t = b; b = c; c = t; nm = nm * -1.0; } u32 v = mb.vert(a, nm, col); mb.vert(b, nm, col); mb.vert(c, nm, col); mb.tri(v, v + 1, v + 2); };
+      tri(sw, se, rs, roof); tri(ne, nw, rn, roof);
+      tri(se, ne, rn, scale(roof, 0.9)); tri(se, rn, rs, scale(roof, 0.9)); tri(nw, sw, rs, scale(roof, 0.9)); tri(nw, rs, rn, scale(roof, 0.9));
+      mb.quad(at(-HW - ov, -HL - ov, EAVE - 0.03), at(HW + ov, -HL - ov, EAVE - 0.03), at(HW + ov, HL + ov, EAVE - 0.03), at(-HW - ov, HL + ov, EAVE - 0.03), scale(trim, 0.7));      // the eaves' underside
+      box(-0.95, -0.65, -0.9, -0.6, EAVE + 0.4, EAVE + rh + 0.55, rgb(0.33, 0.20, 0.16)); }
+}
 static void build_branches(MeshBuilder& mb, MeshBuilder& nb, MeshBuilder& fb, const World& w, int idx, V3 anchor) {
+    build_junctions_steel(mb, w, idx, anchor);
+    build_tower18(mb, idx, anchor);
     // Drawn as the route's own tracks are, by the same measures: the same ballast and its mottle,
     // ties at the same pitch, rails with a bright head; on the 'L' the same solid deck under each
     // track, the same brown girders beside it, a bent of the same members every 50 ft. A curve is
@@ -3840,12 +4000,16 @@ static void build_branches(MeshBuilder& mb, MeshBuilder& nb, MeshBuilder& fb, co
                 while (j < n - 1 && F[j + 1].d < dd) j++;
                 double u = (dd - F[j].d) / m_max(1e-6, F[j + 1].d - F[j].d), h = hash2(i * 17 + k, 9);
                 V3 pw = F[j].p + (F[j + 1].p - F[j].p) * u, r = normalize(F[j].r + (F[j + 1].r - F[j].r) * u), wd = cross(up, r) * 0.115;
-                double lo, hi;
-                if (!tie_extent(pw, r, self, lo, hi)) continue;
-                V3 o = pw - anchor - up * RAIL_H, l0 = r * lo, l1 = r * hi;
+                double iv[8]; int np = tie_pieces(pw, r, self, iv);
+                V3 o = pw - anchor - up * RAIL_H;
                 Col c = snowed(rgb(0.25 + 0.08 * h, 0.19 + 0.06 * h, 0.14 + 0.04 * h), 0.3);
-                mb.quad(o + l0 - wd, o + l0 + wd, o + l1 + wd, o + l1 - wd, c);
-                if (onSteel) { V3 d = up * -TIE_H; Col cs = scale(c, 0.8); mb.quad(o + l0 - wd + d, o + l0 - wd, o + l1 - wd, o + l1 - wd + d, cs); mb.quad(o + l1 + wd + d, o + l1 + wd, o + l0 + wd, o + l0 + wd + d, cs); }
+                for (int q = 0; q < np; q++) {
+                    V3 l0 = r * iv[2 * q], l1 = r * iv[2 * q + 1];
+                    // (wound as the route's own ties are: they were wound the other way, their tops facing down, and so stood
+                    // unlit, near black beside the route's brown)
+                    mb.quad(o + l0 - wd, o + l1 - wd, o + l1 + wd, o + l0 + wd, c);
+                    if (onSteel) { V3 d = up * -TIE_H; Col cs = scale(c, 0.8); mb.quad(o + l0 - wd + d, o + l1 - wd + d, o + l1 - wd, o + l0 - wd, cs); mb.quad(o + l1 + wd + d, o + l0 + wd + d, o + l0 + wd, o + l1 + wd, cs); }
+                }
             }
         }
         if (!railsOnly && onSteel && (p.kind & 2) && !(p.kind & 512) && A.y - world_ground(rd, p.x, p.z) > 2.6) {
@@ -3881,6 +4045,15 @@ static void build_branches(MeshBuilder& mb, MeshBuilder& nb, MeshBuilder& fb, co
             for (int sd = -1; sd <= 1; sd += 2) {
                 double x = sd * (1.435 / 2 + 0.035);
                 strip(x - 0.06, -RAIL_H, x - 0.035, 0, web, web); strip(x - 0.035, 0, x + 0.035, 0, head, head); strip(x + 0.035, 0, x + 0.06, -RAIL_H, web, web);
+            }
+            // a third rail beside it (flags 524288 on its left, 1048576 on its right: the tracks of Tower 18, tools/tower18.py), of
+            // the route's own section, broken as the route's is where another track comes within 1.75 m of the rail itself
+            if (p.kind & (524288 | 1048576)) {
+                const double x3 = (p.kind & 524288) ? -1.02 : 1.02;
+                if (!track_within((Aw + Bw) * 0.5 + (ra + rb) * (0.5 * x3), 1.75, self, false, 0.5) && !track_within(Aw + ra * x3, 1.75, self, false, 0.5) && !track_within(Bw + rb * x3, 1.75, self, false, 0.5)) {
+                    const Col rust = rgb(0.36, 0.25, 0.19), top3 = rgb(0.55, 0.55, 0.57);
+                    strip(x3 - 0.045, 0.03, x3 - 0.045, 0.17, rust, rust); strip(x3 - 0.045, 0.17, x3 + 0.045, 0.17, top3, top3); strip(x3 + 0.045, 0.17, x3 + 0.045, 0.03, rust, rust);
+                }
             }
             if (railsOnly) continue;
             if (onSteel) {

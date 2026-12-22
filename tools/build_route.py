@@ -1045,6 +1045,67 @@ def main():
         j = int(np.argmin(np.linalg.norm(alt - np.array(enu(la, lo)), axis=1)))
         alt_st.append((name, ALT_S0 + (ALT_S1 - ALT_S0) * j / (NALT - 1), float(alt[j, 0]), float(-alt[j, 1])))
     print('southbound Loop line: %.0f m for s = %.0f to %.0f (%.0f m of ours)' % (alt_len, ALT_S0, ALT_S1, ALT_S1 - ALT_S0), [(n_, round(s_)) for n_, s_, _, _ in alt_st])
+    # ---- Tower 18 (Lake and Wells Streets, 6.40 mi) as it was from 1913 to 1969 ----
+    # Our own track turns out of Lake Street into Wells Street on one true curve, tangent to both straights. (It was the
+    # map's nodes smoothed: a curve eased over 100 m with no one radius, 28 m at its sharpest.) The line's length may not
+    # change, or every place north of here would move: so the radius is the one that gives the same length between the
+    # same two points on the straights, 35.7 m (117 ft), where the real curve was of 90 ft. ESTIMATED so. The stations
+    # between are set out again evenly along it.
+    # The junction's other tracks are tools/tower18.py's (laid by tools/build_branches.py); what is given here is what
+    # they are set out from, and the two tracks of the route's own beside ours:
+    #  - in Lake Street the Inner Loop track, held 3.90 m from ours for the last 100 m to the junction (the map has it
+    #    wander between 3.7 and 4.1 m there), which ends where our curve begins: in 1950 it went left into Wells Street
+    #    or on to the Lake Street line, never round with ours;
+    #  - in Wells Street north of the junction the southbound track, which is the southbound Loop line (`alt`) carried
+    #    straight on: on that line exactly as far as the line's own end, and eased over the next 40 m to the 3.93 m it
+    #    keeps across the river (the two straights stand 0.07 degrees apart).
+    # Through our curve there is no second track: `sb` is 0 there (a single track) and the third column absent.
+    _kI = int(np.argmin(np.linalg.norm(line[:int(12000 / STEP)] - np.array(enu(41.885760, -87.633920)), axis=1)))
+    def _fitl(q_):
+        c_ = q_.mean(0); u_ = np.linalg.svd(q_ - c_)[2][0]; return c_, (u_ if u_ @ (q_[-1] - q_[0]) > 0 else -u_)
+    _cL, _uL = _fitl(line[_kI - 50:_kI - 18]); _cW, _uW = _fitl(line[_kI + 14:_kI + 44])
+    _nL = np.array([_uL[1], -_uL[0]]); _nW = np.array([_uW[1], -_uW[0]])                # to the right of travel
+    _kA = max(k_ for k_ in range(_kI - 30, _kI) if abs(float((line[k_] - _cL) @ _nL)) < 3e-4) - 1
+    _kB = min(k_ for k_ in range(_kI, _kI + 30) if abs(float((line[k_] - _cW) @ _nW)) < 3e-4) + 1
+    _I18 = _cL + _uL * np.linalg.solve(np.array([[_uL[0], -_uW[0]], [_uL[1], -_uW[1]]]), _cW - _cL)[0]
+    _dA = float((_I18 - line[_kA]) @ _uL); _dB = float((line[_kB] - _I18) @ _uW); _th = math.acos(float(np.clip(_uL @ _uW, -1, 1)))
+    _old18 = line[_kA:_kB + 1].copy(); _len18 = float(np.linalg.norm(np.diff(_old18, axis=0), axis=1).sum())
+    # (The length kept is the one the tools measure: from station to station in straight lines, 4 cm short of 130 m over
+    # these 26 stations as it was. tools/nsl_branches.py and others find a place by its distance along those lines, and a
+    # few centimetres more or less here moved platforms 80 km away.)
+    def _lay18(R_):
+        T_ = R_ * math.tan(_th / 2); TC_ = _I18 - _uL * T_; CT_ = _I18 + _uW * T_; C_ = TC_ + _nL * R_
+        h_ = (_dA + _dB - 2 * T_ + R_ * _th) / (_kB - _kA); q_ = []
+        for k_ in range(_kA, _kB + 1):
+            d_ = (k_ - _kA) * h_ - (_dA - T_)
+            if d_ <= 0: q_.append(TC_ + _uL * d_)
+            elif d_ >= R_ * _th: q_.append(CT_ + _uW * (d_ - R_ * _th))
+            else: q_.append(C_ + R_ * (-_nL * math.cos(d_ / R_) + _uL * math.sin(d_ / R_)))
+        return np.array(q_), T_, TC_, CT_, h_
+    _Ra, _Rb = 30.0, 42.0
+    for _ in range(80):
+        _R18 = 0.5 * (_Ra + _Rb); _q18 = _lay18(_R18)[0]
+        if float(np.linalg.norm(np.diff(_q18, axis=0), axis=1).sum()) > _len18: _Ra = _R18
+        else: _Rb = _R18
+    _q18, _T18, _TC, _CT, _h18 = _lay18(_R18); line[_kA + 1:_kB] = _q18[1:-1]
+    _sTC = _kA * STEP + (_dA - _T18) / _h18 * STEP; _sCT = _sTC + _R18 * _th / _h18 * STEP
+    tan = np.gradient(line, axis=0); tan /= np.linalg.norm(tan, axis=1)[:, None]; right = np.stack([tan[:, 1], -tan[:, 0]], axis=1)
+    _kTC = int(math.floor(_sTC / STEP)); _kCT = int(math.ceil(_sCT / STEP)); _D18 = 3.90
+    _k0h = _kTC - 26
+    for i in range(_k0h, _kTC + 1):
+        _w = min(1.0, (i - _k0h) / 8.0); _w = _w * _w * (3 - 2 * _w)
+        sb[i] += (-_D18 - sb[i]) * _w; trk[i, 2] = sb[i]
+    sb[_kTC + 1:_kCT] = 0.0; trk[_kTC + 1:_kCT, 2] = ABSENT
+    _ua18 = alt[-1] - alt[-40]; _ua18 /= np.linalg.norm(_ua18); _na18 = np.array([_ua18[1], -_ua18[0]]); _kS1 = int(round(ALT_S1 / STEP)); _sbN = float(sb[_kS1 + 8])
+    for i in range(_kCT, _kS1 + 9):
+        _o = float((alt[-1] - line[i]) @ _na18) / float(right[i] @ _na18)             # where the southbound line's straight lies, square across from this station
+        _w = min(1.0, max(0.0, (i - _kS1) / 8.0)); _w = _w * _w * (3 - 2 * _w)
+        sb[i] = _o + (_sbN - _o) * _w; trk[i, 2] = sb[i]
+    _T18META = {'I': [float(_I18[0]), float(-_I18[1])], 'uL': [float(_uL[0]), float(-_uL[1])], 'uW': [float(_uW[0]), float(-_uW[1])], 'R': float(_R18), 'T': float(_T18),
+                'TC': [float(_TC[0]), float(-_TC[1])], 'CT': [float(_CT[0]), float(-_CT[1])], 'sTC': float(_sTC), 'sCT': float(_sCT), 'kTC': _kTC, 'kCT': _kCT, 'D': _D18}
+    print('Tower 18: our curve one arc of %.2f m radius (%.0f ft) turning %.2f degrees, from s = %.1f to %.1f; stations %.0f to %.0f set out again (moved by up to %.2f m; %d of them, %.4f m apart along the curve, the same length from station to station as before to %.1e m); the Inner track %.2f m from ours from s = %.0f, ending at %.0f; the southbound track begins again at %.0f, %.3f m from ours' % (
+        _R18, _R18 / 0.3048, math.degrees(_th), _sTC, _sCT, S[_kA], S[_kB], np.linalg.norm(line[_kA:_kB + 1] - _old18, axis=1).max(), _kB - _kA, _h18, abs(float(np.linalg.norm(np.diff(line[_kA:_kB + 1], axis=0), axis=1).sum()) - _len18), _D18, S[_k0h + 8], S[_kTC], S[_kCT], -sb[_kCT]))
+    assert abs(ALT_S1 - 10360.0) < 1e-6 and abs(ALT_S0 - 8680.0) < 1e-6, 'the southbound Loop line no longer runs from s = 8680 to 10360'
     left = np.minimum(sb, np.where(trk < ABSENT, trk, 0).min(axis=1))   # the leftmost track
     widen = np.maximum(0, -left - SPACING)                              # how much further left the ground offsets start than on double track
     rail = raw.copy()
@@ -1116,6 +1177,15 @@ def main():
     rc_ = np.convolve(np.concatenate([np.full(48, rail[0]), rail, np.full(48, rail[-1])]), kc_, 'valid')
     rail = rail * (1 - cw_) + rc_ * cw_
     rail = rail + 0.55 * (1 - cw_) + 0.24 * cw_          # ballast, ties and rail above the formation; in the street the paved track only, a little proud of the street surface
+    # Tower 18: the junction stands at one level, the Loop's own in Lake Street (the rails as found 40 m short of where the
+    # Inner track is first held), from there to the end of our curve; the rise to the Wells Street bridge begins beyond it
+    # and is back on the profile above 100 m on, short of the raised street by the river, where the rails are no more than
+    # 5.6 m over it as it is. (That profile began to rise 60 m before the curve, so that our track climbed half a metre
+    # round it while the tracks it crosses were level.)
+    _kh0 = _k0h - 8; _H18 = float(rail[_kh0]); _r18 = rail.copy(); rail[_kh0:_kCT + 1] = _H18
+    for j_ in range(1, 20): u_ = j_ / 20.0; rail[_kCT + j_] = _r18[_kCT + j_] - (_r18[_kCT] - _H18) * (1 - u_ * u_ * (3 - 2 * u_))
+    _T18META['level'] = _H18
+    print('Tower 18: the junction level at %.3f m from s = %.0f to %.0f (it had risen to %.3f by the end of the curve); steepest grade on to the bridge %.1f permille' % (_H18, S[_kh0], S[_kCT], _r18[_kCT], np.abs(np.diff(rail[_kCT:_kCT + 40])).max() / STEP * 1000))
     # A street the finished line stands 2.5 m or more above passes under it: a railway bridge,
     # not a level crossing with the street ramped up to the rails. (This catches a street in a
     # long gap where the old bank has been dug away, as at 24th Street, North Chicago, which
@@ -1180,7 +1250,12 @@ def main():
         f.write('static const double pts[] = {\n')
         for i in range(n):
             f.write('  %.3f, %.3f, %.3f,\n' % (line[i, 0], rail[i], -line[i, 1]))
-        yalt = np.interp(np.linspace(0, 1, NALT), [0, 1], [rail[int(ALT_S0 / STEP)], rail[int(ALT_S1 / STEP)]])
+        # The southbound Loop line's height: the Loop's level from Tower 12 to Tower 18, where it is the junction's; over
+        # its last few lengths, beside our own track north of the junction, our rails' height station for station. (It was
+        # one even grade from end to end, and our own track has climbed towards the Wells Street bridge by its north end:
+        # so in Wells Street it stood up to 0.7 m above the Lake Street tracks it crosses at Tower 18.)
+        _sa = ALT_S0 + (ALT_S1 - ALT_S0) * np.arange(NALT) / (NALT - 1); _iJ = int(np.argmax(_sa >= S[_kh0])) - 1
+        yalt = np.where(np.arange(NALT) <= _iJ, np.interp(np.arange(NALT), [0, _iJ], [rail[int(ALT_S0 / STEP)], _H18]), np.interp(_sa, S, rail))
         f.write('};\nstatic const float alt[] = {\n' + ''.join('  %.2f, %.2f, %.2f,\n' % (alt[i, 0], yalt[i], -alt[i, 1]) for i in range(NALT)))
         f.write('};\nstatic const float trk[] = {\n' + ''.join('  %.2f, %.2f, %.2f,\n' % tuple(t) for t in trk))
         f.write('};\nstatic const float sb[] = {\n' + ''.join('  %.2f,\n' % v for v in sb))
@@ -1205,7 +1280,7 @@ def main():
                 'extern const double ROUTE_HOWARD = %.1f;\nextern const double ROUTE_STREET0 = %.1f;\nextern const double ROUTE_STATE_LINE = %.1f;\nextern const double ROUTE_SOUTH0 = %.1f;\nextern const double ROUTE_SUBWAY_PORTAL = %.1f;\n'
                 % (lat0, lon0, STEP, n, len(OFFS), len(span_s), len(stop_s), gx0, gz0, GRID, gnx, gnz, gbase, NALT, ALT_S0, ALT_S1, HOWARD, CITY_S, float(S[np.argmin(np.linalg.norm(line - np.array(enu(42.49315, -87.84499)), axis=1))]), float(S[np.argmin(np.linalg.norm(line - np.array(enu(*OLD_SOUTH_START)), axis=1))]), SUBWAY_PORTAL))
     json.dump({'lat0': lat0, 'lon0': lon0, 'RN': RN, 'RM': RM, 'step': STEP, 'howard': HOWARD, 'join': JOIN,
-               'l_stations': lstat, 'alt_stations': alt_st, 'alt': [ALT_S0, ALT_S1], 'subway_portal': SUBWAY_PORTAL, 'street0': CITY_S, 'north_s0': NORTH_S0, 'spans': [[k, a, b] for k, a, b in span_s]}, open(os.path.join(ROOT, 'build/route_meta.json'), 'w'))
+               'l_stations': lstat, 'alt_stations': alt_st, 'alt': [ALT_S0, ALT_S1], 'subway_portal': SUBWAY_PORTAL, 'street0': CITY_S, 'north_s0': NORTH_S0, 'spans': [[k, a, b] for k, a, b in span_s], 't18': _T18META}, open(os.path.join(ROOT, 'build/route_meta.json'), 'w'))
     np.save(os.path.join(ROOT, 'build/route_tracks.npy'), np.column_stack([trk, sb]))
     print('Howard offset %.1f, join %.1f, widest %.1f m at s=%.0f' % (HOWARD, JOIN, widen.max(), S[widen.argmax()]))
     print('L stations', [(nm, round(v)) for nm, v in lstat])

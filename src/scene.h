@@ -68,6 +68,18 @@ extern const short* BRANCH_SEC;
 const int RAIL_NOSEC = -1000;
 inline int rail_sec(int i) { return BRANCH_SEC ? BRANCH_SEC[i] : BRANCH_RAILS[i].sec; }
 inline bool rail_here(int i) { return rail_sec(i) != RAIL_NOSEC; }
+// What carries a junction of the 'L' and lies between its tracks (tools/tower18.py, src/gen/junctions.cpp; the same on
+// every line). A bent: its two columns, how far the cross girder runs on beyond each, the rails' height there, which of
+// the columns stand (1 the first, 2 the second), and the section it is built with. A piece of floor: a triangle, the
+// rails' height, its kind (0 the deck's steel, 1 planking). Along the route, where a junction's bents carry our own
+// track and the route sets none of its own (from, to). And Tower 18 itself: x, z, the rails' height, the way east along
+// Lake Street (x, z), its section.
+struct JunctionBent { float px, pz, qx, qz, oa, ob, y; int cols, sec; };
+struct JunctionFloor { float x0, z0, x1, z1, x2, z2, y; int kind, sec; };
+extern const JunctionBent JUNCTION_BENTS[]; extern const int NJUNCTION_BENTS;
+extern const JunctionFloor JUNCTION_FLOORS[]; extern const int NJUNCTION_FLOORS;
+extern const float JUNCTION_ZONES[][2]; extern const int NJUNCTION_ZONES;
+extern const float TOWER18[6];
 // A cross-span wire of the North Shore's Harrison Street yard in Milwaukee (tools/harrison_yard.py, in src/gen/branches.cpp):
 // from (ax, az) to (bx, bz), the section that draws it, and ends: bit 0 end A is an eyebolt in a building's wall (else a
 // wooden pole), bit 1 the same for end B. Every track of the yard (flag 262144) that it crosses hangs its wire from it.

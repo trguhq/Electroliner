@@ -1059,6 +1059,7 @@ int main(int argc, char** argv) {
             s.train.s = ss - 400; s.camWorld = true;
             s.camEye = V3{v[0], world_ground(rd, v[0], v[1]) + v[2], v[1]}; s.camLook = V3{v[3], world_ground(rd, v[3], v[4]) + v[5], v[4]};
             world_update(s.world, ss, 0); world_update(s.world, s.train.s, 0); world_update(s.world, ss, 0);
+            if (getenv("SPOTS_RUN")) { double keep = s.train.s; for (double tt = 0; tt < atof(getenv("SPOTS_RUN")); tt += 0.1) { sim_step(0.1); s.train.s = keep; s.train.v = 0; } world_update(s.world, ss, 0); }      /* the other trains run on this long first (with SPOTS_AI) */
             sim_step(0.001); sim_draw(W, H);
             char path[512]; snprintf(path, sizeof path, "%s/%s.png", dir, name);
             if (!png_write(path, soft_pixels(), W, H)) return 1;
