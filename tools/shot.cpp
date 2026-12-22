@@ -27,9 +27,12 @@ int main(int argc, char** argv) {
     const int W = getenv("SHOT_W") ? atoi(getenv("SHOT_W")) : 1280, H = getenv("SHOT_H") ? atoi(getenv("SHOT_H")) : 720;      // the picture's size (SHOT_W, SHOT_H: another)
     if (getenv("SOFT_FAR")) soft_far_clip(true);       // cut what lies beyond the far plane, as the page's backend does (for comparisons of what the page shows)
     if (getenv("LINE")) sim_line(atoi(getenv("LINE")));      // the line to set up on (src/line.h): 1 the Evanston line
+    if (getenv("SPLITTEST")) WORLD_SPLIT_TEST = true;        // every section built in its two parts, lean and then again in full (src/world.cpp): the pictures should be Ultra's
+    if (getenv("QUALITY")) sim_quality(atoi(getenv("QUALITY")));      // the render quality (src/quality.h): 0 Low, 1 Medium, 2 High, 3 Ultra (the default)
     if (getenv("PLATENDS")) PLAT_ENDS_ON = true;             // (the platforms' ends are noted as the stations are built: the audit further on)
     sim_init();
     Sim& s = sim_get();
+    s.settle = true;                         // (a picture is the settled one: where the render quality makes the landmarks' near forms as the eye comes near, all at once)
     const double HW = ROUTE_HOWARD;          // places north of Howard are given by their distance from it
     const double CA = HW - 15514.1;          // places from Chicago Avenue to Belmont by their distance from 150 m south of Chicago Avenue
     const double BL = HW - 9582.5;           // and places from Belmont to Wilson by their distance from 150 m south of Belmont
@@ -1442,6 +1445,18 @@ int main(int argc, char** argv) {
         }
         return 0;
     }
+    if (getenv("LMTRIS")) {      /* the landmarks' triangles, near form and far (and, of those seen into, the form with its rooms): LMTRIS=x,z lists them by
+                                    their distance from that place in the world; LMTRIS=s from the place s metres along the line */
+        double x = 0, z = 0; if (sscanf(getenv("LMTRIS"), "%lf,%lf", &x, &z) != 2) { const V3 c = route_frame(*s.world.route, atof(getenv("LMTRIS"))).p; x = c.x; z = c.z; }
+        long nearT = 0, farT = 0, seeT = 0;
+        for (int b = 0; b < s.nsky; b++) {
+            const long n = (s.skyNear[b].nOpaque + s.skyNear[b].nBlend) / 3, f = (s.skyFar[b].nOpaque + s.skyFar[b].nBlend) / 3, e = (s.skySee[b].nOpaque + s.skySee[b].nBlend + s.skyIn[b].nOpaque + s.skyIn[b].nBlend) / 3;
+            nearT += n; farT += f; seeT += e;
+            printf("%-4d %7.0f m  near %7ld  far %6ld  seen into %7ld\n", b, m_sqrt((s.skyPos[b].x - x) * (s.skyPos[b].x - x) + (s.skyPos[b].z - z) * (s.skyPos[b].z - z)), n, f, e);
+        }
+        printf("%d landmarks: near %ld, far %ld, seen into %ld triangles\n", s.nsky, nearT, farT, seeT);
+        return 0;
+    }
     if (getenv("VIEWCOST")) {    /* what a frame costs at fixed places: VIEWCOST="name,s,lat,h[,hour];..." For each place two views, as the page has
                                     them: `cab`, the Electroliner standing with its front at s, from the motorman's seat; `free`, the free camera
                                     lat metres to the right of the track at s and h over the ground, looking level at the track 400 m further
@@ -1487,11 +1502,14 @@ int main(int argc, char** argv) {
                 printf("%-22s %6ld %9ld %9ld %9ld %5d %5d %7.1f %7.0f\n", label, soft_draw_calls(), soft_triangles_sent(), soft_vertices_sent(), soft_triangles_drawn(), s.world.loadedCount, s.world.tilesLoaded, soft_live_bytes() / 1048576.0, ms);
                 if (getenv("VIEWCOST_PNG")) { char path[512]; snprintf(path, sizeof path, "%s/%s_%s.png", dir, name, view ? "free" : "cab"); if (!png_write(path, soft_pixels(), W, H)) return 1; }
                 if (parts) {
+                    printf("    drawn:"); for (int k = 0; k < SIM_DRAW_PARTS; k++) if (SIM_DRAW_CALLS[k]) printf(" %s %ld in %ld draws%s", SIM_DRAW_NAMES[k], SIM_DRAW_TRIS[k], SIM_DRAW_CALLS[k], k + 1 < SIM_DRAW_PARTS ? "," : ""); printf("\n");
                     long own = 0, lt = 0, ln = 0, lf = 0, tl = 0, wd = 0, wc = 0; int nwc = 0;
-                    for (int i = 0; i < s.world.nsections; i++) { const Section& c = s.world.sections[i]; if (!c.loaded) continue; own += (c.mesh.nOpaque + c.mesh.nBlend) / 3; wd += (c.wide.nOpaque + c.wide.nBlend) / 3; for (int k = 0; k < 2 * WIDE_BANDS && c.bands; k++) { wc += (c.bands[k].close.nOpaque + c.bands[k].close.nBlend) / 3; nwc += c.bands[k].close.id != 0; } lt += c.lights.nBlend / 3; ln += c.lodNear.nOpaque / 3; lf += c.lodFar.nOpaque / 3; }
+                    for (int i = 0; i < s.world.nsections; i++) { const Section& c = s.world.sections[i]; if (!c.loaded) continue; own += (c.mesh.nOpaque + c.mesh.nBlend + c.base.nOpaque + c.base.nBlend) / 3; wd += (c.wide.nOpaque + c.wide.nBlend) / 3; for (int k = 0; k < 2 * WIDE_BANDS && c.bands; k++) { wc += (c.bands[k].close.nOpaque + c.bands[k].close.nBlend) / 3; nwc += c.bands[k].close.id != 0; } lt += (c.lights.nBlend + c.lights2.nBlend) / 3; ln += (c.lodNear.nOpaque + c.lodNear2.nOpaque) / 3; lf += (c.lodFar.nOpaque + c.lodFar2.nOpaque) / 3; }
                     for (int i = 0; i < s.world.ntx * s.world.ntz; i++) if (s.world.tiles[i].loaded) tl += (s.world.tiles[i].mesh.nOpaque + s.world.tiles[i].mesh.nBlend) / 3;
+                    for (long& k : WORLD_PART_TRIS) k = 0; for (double& k : WORLD_PART_MS) k = 0; WORLD_CLOCK = [] { timespec t; clock_gettime(CLOCK_MONOTONIC, &t); return t.tv_sec * 1e3 + t.tv_nsec * 1e-6; };
                     const int nb = s.world.loadedCount; clock_gettime(CLOCK_MONOTONIC, &t0); world_reload(s.world); world_update(s.world, view ? s.freeS : v[0], 0); const double bt = since(t0);
                     printf("    the sections' own meshes %ld, their lamplight %ld, their lattice near %ld and far %ld, the tiles %ld; %d sections built afresh in %.0f ms (%.0f each)\n", own, lt, ln, lf, tl, nb, bt, bt / m_max(nb, 1));
+                    printf("    of the sections' own:"); for (int k = 0; k < WORLD_PARTS; k++) printf(" %s %ld (%.0f ms)%s", WORLD_PART_NAMES[k], WORLD_PART_TRIS[k], WORLD_PART_MS[k], k + 1 < WORLD_PARTS ? "," : "\n");
                     if (view) { clock_gettime(CLOCK_MONOTONIC, &t0); const int ne = world_eye(s.world, s.freeEye, 0); const double et = since(t0);
                         printf("    the buildings away from the line: plain %ld; in full near the eye %ld in %d meshes, which took %.0f ms to build (%.0f each)\n", wd, wc, nwc, et, et / m_max(ne, 1)); }
                 }
@@ -1508,10 +1526,12 @@ int main(int argc, char** argv) {
         sim_free_camera_off(); sim_configure(0, 3, 1950, spots_doy(), 10 * 3600, spots_dst(spots_doy()));
         FILE* f = fopen(getenv("SECTIONTRIS"), "w"); if (!f) return 1;
         const int n = s.world.nsections; bool* seen = (bool*)calloc((size_t)n, 1);
-        for (double at = 2000; at < route_length(*s.world.route) + 4500; at += 6400) {
+        /* (SECTIONFORM=1: every section in full whatever the render quality would have there; 2: every one lean. The list then has what each form of each section holds at that quality.) */
+        if (getenv("SECTIONFORM")) WORLD_FORCE_FORM = atoi(getenv("SECTIONFORM"));
+        for (double at = quality().loadBehind; at < route_length(*s.world.route) + quality().loadAhead; at += quality().loadBehind + quality().loadAhead - 100) {
             const double a = m_min(at, route_length(*s.world.route)); s.train.s = a; s.train.dir = 1; world_update(s.world, a, 0);
             for (int i = 0; i < n; i++) { const Section& c = s.world.sections[i]; if (!c.loaded || seen[i]) continue; seen[i] = true;
-                fprintf(f, "%d %d %d %d %d\n", i, (c.mesh.nOpaque + c.mesh.nBlend) / 3, c.lights.nBlend / 3, c.lodNear.nOpaque / 3, c.lodFar.nOpaque / 3); }
+                fprintf(f, "%d %d %d %d %d\n", i, (c.mesh.nOpaque + c.mesh.nBlend + c.base.nOpaque + c.base.nBlend) / 3, (c.lights.nBlend + c.lights2.nBlend) / 3, (c.lodNear.nOpaque + c.lodNear2.nOpaque) / 3, (c.lodFar.nOpaque + c.lodFar2.nOpaque) / 3); }
         }
         int got = 0; for (int i = 0; i < n; i++) got += seen[i];
         fclose(f); free(seen); printf("%d of %d sections\n", got, n);
@@ -1530,7 +1550,7 @@ int main(int argc, char** argv) {
         const V3 e0 = at(0), e1 = at(1); const double dist = length(e1 - e0), dt = 1.0 / 30; V3 dir = e1 - e0; dir.y = 0; dir = normalize(dir);
         s.freeEye = e0; s.freeFwd = dir; s.freePitch = -0.1; s.freeVel = V3{0, 0, 0};
         sim_step(0.001); world_update(s.world, s.freeS, 0); world_eye(s.world, s.freeEye, 0);
-        const int base = soft_live_meshes() - world_mesh_count(s.world);
+        const int base = soft_live_meshes() - sim_mesh_count();
         int frames = 0, bands = 0, sections = 0, leaks = 0; double eyeMax = 0, eyeSum = 0, stepMax = 0, mb = 0; long trisMax = 0;
         for (double d = 0; d <= dist; d += a[5] * dt, frames++) {
             s.freeEye = at(d / m_max(dist, 1e-6)); s.freeVel = V3{0, 0, 0};
@@ -1538,7 +1558,7 @@ int main(int argc, char** argv) {
             const int nb = world_eye(s.world, s.freeEye, 1); const double te = since(t0);
             if (nb) { bands += nb; eyeMax = m_max(eyeMax, te); eyeSum += te; }
             const int before = s.world.buildsTotal; clock_gettime(CLOCK_MONOTONIC, &t0); sim_step(dt); stepMax = m_max(stepMax, since(t0)); sections += s.world.buildsTotal - before;
-            if (soft_live_meshes() != base + world_mesh_count(s.world)) leaks++;
+            if (soft_live_meshes() != base + sim_mesh_count()) leaks++;
             mb = m_max(mb, soft_live_bytes() / 1048576.0);
             if (frames % 15 == 0) { sim_draw(W, H); if (soft_triangles_sent() > trisMax) trisMax = soft_triangles_sent(); }
         }

@@ -9132,3 +9132,523 @@ as far as was looked).
 pictures from above taken in the morning run. Expected of the tests: the quick checks as before (none steps the two
 families together and asserts where a train is); the drives through the Loop and the North Side with other trains
 on see the same line and stations, with CTA and North Shore trains in other places than before.
+
+## The phone's start menu: a back button, no full-screen button (not yet published)
+
+Two things the owner asked of the start menu (22 December 2026): "the "trains" column is too narrow for the full screen
+button so omit that", and "the start menu page also needs a "back" (arrow I presume) icon button on mobile because the
+user has no escape".
+
+- **No full-screen button in the menu, on any layout.** The row under the title held Settings, About and Full screen.
+  On a desktop and a tablet the trains' column is 250 px wide with 210 px for the row, and the three buttons with their
+  words wanted 292 px: "Full screen" broke into two lines (making the whole row 53 px tall instead of 33) and ran out of
+  the column under the timetable panel, which hid all but the left half of its icon. On a phone the three were icons and
+  fitted (53 px each in the 196 px column), and an iPhone never showed the third (Safari there has no full screen for a
+  page). The button is now not shown anywhere (`#fullbtn { display: none }` in `web/index.html`; the element and its
+  listener are left in the page). Full screen is still had by F, with the menu open too, by the F in the help line, and by
+  the pad's button on a phone or tablet whose browser allows it. Settings and About now share the row at 101 px each on a
+  desktop or tablet, on one line.
+- **A back button where there are no keys.** On a desktop Escape opens the menu during a run and Escape leaves it again
+  for the same run. A phone or tablet opens it by the pad's Menu button (which sends Escape), but with the menu up the pad
+  is put away, so there was no way out of the menu except to start another run. The menu now has a button with a
+  left-pointing arrow, `#backbtn`, first in that row. It does what Escape does there (`openMenu(false)`): the menu
+  closes, the pad comes back and the same run goes on from where it stood (the simulator is given no time while the menu
+  is open). It is the same for the free camera, where the button is named "Back to the camera" instead of "Back to the
+  run".
+  - On a phone it is an icon before the other two (the row is back, Settings, About, 53 px each in the menu's own
+    measure): the place nearest the screen's left edge, where a thumb is, and where a back arrow is looked for. On a
+    tablet, whose buttons carry their words and whose row has no room for a third, it is a line of its own above the two,
+    with its name written out.
+  - It is shown only while there is a run to go back to: not before the first run, and not once another route has been
+    chosen in the menu (that starts the simulator afresh, and the run is gone; Escape on a desktop does nothing then
+    either). It does nothing while the simulator is being started on another route.
+  - It is not shown on a desktop (`body:not(.touch)`): the key is there, and the owner asked for it on mobile.
+
+Checked in Chromium driven by Playwright, as an iPhone 13 held sideways and upright and as an iPad, with touches: the
+row's buttons lie inside the column, none clipped or overlapping; Settings and About open and close; a run started, power
+taken, the menu opened by the pad's button, and the back button tapped: the simulator's clock and the train's place stand
+still while the menu is open and go on from the same figures afterwards. The same for the free camera, and after a change
+of route the button is gone. On a desktop at 1280 by 800 and in a window 800 wide: two buttons on one line inside the
+column, Escape as before, F to full screen and back. Not run: the tests and the web build.
+
+(Changed with the title screen, below: the back button is now on every layout and always there, and with no run it goes
+to the title screen.)
+
+## The title screen (not yet published)
+
+What the owner asked for, in the order it came (22 December 2026): "after loading screen, menu screen, "Electroliner" /
+"Chicago North Shore & Milkwaukee simulator" / "Start" / "Settings""; then About and Help as well, in the order "start,
+settings, help, about"; "can we let the user access settings before and not load anything until after a run is started?
+so the flow would be title->start (screen with trains, routes, and map) -> begin (or whatever it is now) then actually
+load the scene after everything is seelcted?", and on fetching the simulator ahead of time, "we dont want to load anything
+before the user has the opportunity to go into settings and reduce them"; on a phone held upright, "don't force it
+portrait i guess. whatever you're doing with the loading screen"; "the title screen should have a mute icon button (like
+on the HUD)"; "display version at bottom of title screen".
+
+**What the page does now.** It opens on a title screen, which is part of the page itself and is there from the first
+paint. Only the small files are fetched: the page and its scripts, `maps.json` (106 kB), `version.txt`, `timetable.json`
+(208 kB), the two maps of the line (11 and 562 kB) and the four pictures of the trains. Nothing of the simulator is
+fetched, started or built, and no frame is drawn. Start goes to the chooser (trains, route, timetable, From and To, date
+and time, the map), which is filled from the maps and the timetable and needs no simulator either. The chooser's "Start
+the run" is where loading begins: the loading screen goes up, `electroliner.wasm` is fetched with its bar, the simulator is
+started on the line chosen (`el_line` before `el_init`, so the first line built is the right one and nothing is built
+twice), what Settings holds is put to it, the run is set up, and the loading screen goes when the run's first picture is
+drawn. Its words are as before: "Downloading the simulator: 5.1 of 11.9 MB", "Starting the simulator…", "Building the
+landmarks and the line…", "Drawing the first view…" ("Loading the maps and the timetable…" is gone: they are there before
+the title screen's buttons are). Later runs in the same visit find the simulator there and load nothing; a change of line
+in the chooser starts it afresh from the bytes kept, at once, as before (`restartOn`), and before the simulator has been
+fetched only notes the line. The menu opened during a run is the chooser over the live scene, as before.
+
+**The title screen** (`#title` in `web/index.html`, inside the stage, under the dialogs): the name "Electroliner", the
+line "Chicago North Shore & Milwaukee simulator" (it may break once, after the ampersand, on a narrow screen), Start
+(`#titlestart`, the one prominent button), and Settings, Help and About as equals in a row under it (`#titleset`,
+`#titlehelp`, `#titleabout`); the sound switch in the upper right corner (`#titlemute`); "version 0.2.64" small and dim at
+the foot, centred (`#titlever`, from `version.txt` as the chooser's line is, so `make bump` needs nothing new). Over them
+the page's own picture of the Electroliner (`train_electroliner.png`, asked for by version as the chooser asks for it),
+framed as the chooser frames its trains and no wider than it is drawn (416 px); where the screen is short (a phone held
+sideways) the picture stands beside the words. The ground is the page's dark colour. No new image files, no fonts. The
+buttons are dim for the fraction of a second until the maps and the timetable are in.
+- On a phone held upright it stands upright, as the loading screen does: no orientation of its own was written for it.
+  The stage (which is turned on its side for the chooser and the run) is simply not turned while the title screen is up,
+  so that Settings, Help and About opened from it are upright too. Start turns the stage, as it has been for the chooser.
+  The loading screen is outside the stage and is never turned, as before.
+- Keys: Enter or Space is Start (unless a button has the focus, which then takes the key); O is Settings and I is About,
+  as everywhere; Q is the sound; Escape does nothing. The focus is put on Start (not on a phone or tablet).
+- The chooser keeps its own Settings and About. Its back button is now always there, on every layout, and named by where
+  it goes: "Back to the run" or "Back to the camera" while there is one (the same run goes on), "Back to the title
+  screen" when there is none (before the first run, and after a change of line). Escape in the chooser does the same; it
+  used to do nothing with no run. On a desktop and a tablet the button is a line of its own above Settings and About; on a
+  phone the icon before them.
+
+**Settings with no simulator.** Settings could always be changed and were remembered in the browser; what was missing
+was that two of them call the simulator (`el_hide_sources` for the buildings left out, `el_placards` for the name
+boards). They now go through `toSim(name, value)` in `web/electroliner.js`, which keeps the value under the function's
+name and calls the simulator only if it is there; `settingsToSim` puts everything kept to each simulator as it is
+started (in `restartOn`: the first one, and each fresh one for the other line; `afterRestart` no longer repeats them). A
+setting added later needs only to go through `toSim`. A third argument marks a setter that the simulator takes before
+`el_init`: those are called before it, so that the world is built once, as set (none of the present two is: both write
+into the state that `el_init` allocates, so they are called just after it, and a stored choice of buildings left out
+makes the world load its sections again, once, as it did before; the Render quality setting being added elsewhere is
+meant to be one). The stop areas are not a setting of this kind: the frame loop sends them with the run's stops, as before.
+
+**If the simulator cannot be had** (the fetch fails, the server answers with an error, or the program does not start),
+the loading screen says so ("The simulator could not be loaded: HTTP 503.") and shows a button, "Back to the menu",
+which has the focus: the chooser is as it was left and Start tries again with a fresh fetch. Before, the page was replaced
+by the message, which was right when it happened on opening the page. Failures on opening (no WebGL 2, `maps.json` not
+to be had) still replace the page.
+
+**Help** (`#helpdlg`, a dialog like About: its close button, Escape, a click outside). On a computer it shows the keys of
+a run, copied when first asked for from the help that lies over a run (`#help` in `web/index.html`, its lines for a train
+and for the free camera under a heading each), so that there is one text; the copies are not buttons and send no keys. On
+a phone or tablet, where that help is not shown and a pad of icons stands in for the keys, it shows the pad's own buttons
+with their names (taken from the pad's markup: the icon and its `aria-label`), for a train and for the free camera, and
+one line of its own: "A finger drawn across the picture turns the view; two taps look ahead again." No key opens Help:
+none shows the help in a run either (H is the horn).
+
+**The sound switch.** The page has one, kept and remembered by `web/sound.js` (`ElSound.toggle`, `ElSound.isOn`, the
+browser's `el-sound`); it needs no simulator and no sound begun, so nothing had to be moved. `toggleSound` in
+`web/electroliner.js` is now the one way it is changed: Q in a run (Z with the free camera), Q on the title screen and in
+the chooser, the pad's Sound button, and the two new buttons, `#titlemute` and, beside the name in the chooser,
+`#menumute`. They are the pad's button over again (its speaker, lit while the sound is on; `aria-pressed` says the same),
+and every one of them shows a change made by any other.
+
+**The title screen's music** is not in this change; one function, `titleTune` in `web/electroliner.js` (set at the foot
+of the file), holds everything asked of it, and does nothing unless the page has `window.titleMusic`. It is called on the
+first key, click or lifted finger (but not one on a sound button), whenever the sound switch changes, when the title
+screen is shown or left, when a run is begun (`titleTune(1.5)`) and when a failed load is left. It starts the music while
+the title screen or the chooser is up with no run in progress and none loading, the sound on and the page touched;
+otherwise it stops it, in 1.5 s where a run is begun and 0.3 s elsewhere.
+
+**Smaller things that came with it.** The frame loop starts when the simulator has come, and its first frame takes no
+time (the wait is not the run's: with the loop begun late the first step would otherwise have been as long as the wait,
+or, by the browser's clock for a frame, backwards). A key let go, and V, no longer assume a simulator. Until there is
+one the run's readouts, the help and the clock are hidden, so that the first chooser lies on plain ground. `#err` lies
+over everything. `window.electroliner.wasm` and `.memory` are null until the first run is begun. The two page checks kept
+outside the repository (the sound check and the Evanston check) now press the title's Start if the page has one, take the
+line from the chooser while there is no simulator, and wait for the loading screen to go after "Start the run"; nothing
+in the repository drives the page from its opening (`tools/render_sound.js` loads the sound scripts only).
+
+Checked in Chromium driven by Playwright (drawing in software, the files from this machine). On a desktop at 1280 by
+800, from a cold open: the requests made before the first run (no `electroliner.wasm` among them); Settings changed on
+the title screen (Standard HUD off, landmark names off, reconstructions off) and then, by a record of every call made to
+the simulator, `el_init`, `el_hide_sources(0x8000)`, `el_placards(1)`, `el_configure` in that order and no standard HUD
+in the run; the run starting at its own time of day; a second run on the same line with no loading screen and no request;
+the Evanston line and back (`el_line(1)` before `el_init`, the settings put to each); the free camera; the simulator
+asked for once in the whole visit; the keys of the title screen; Help's three ways of closing; the sound switch from each
+place; a stand-in for the music told to start and stop as above; the fetch failing twice and then succeeding. On an
+iPhone 13 sideways and upright and an iPad, with touches: every part of the title screen on the screen, none over
+another, nothing clipped, the three lesser buttons of one width; the dialogs upright on the upright phone; the chooser
+turned as before; the back button both ways; the sound switched off on the title screen found off in the run and shown
+so on the pad. The two page checks kept outside the repository, run once each against this page: both pass. Times
+by the page's own clock on this machine, with the 0.2.64 build: the title screen drawn 0.06 s after the page is asked for
+(0.4 s as a phone) and its buttons live at 0.14 s (0.48 s); from "Start the run" to the run's first frame 9.1 s (9.5 s as
+a phone), of which the fetch from this machine is 0.1 s, building the landmarks and the line (`el_init`) 6.0 to 6.7 s and
+the first view 2.7 to 3.0 s. Not run: the tests and the web build.
+
+Left as it is, and worth knowing: the loading screen still reads "Chicago North Shore & Milwaukee Railroad", as the
+chooser does; on a phone held upright the loading screen comes up upright between a chooser and a run that are turned
+(it is outside the stage, as it always was); the picture is 416 px wide and is shown no larger, so on a dense screen it
+is as soft there as it is in the chooser; Help is on the title screen only.
+
+## The title screen's music: "Chicago" of 1922, sung (not yet published)
+
+Asked: "play at moderate volume "chicago (that toddlin town) FM music (with voice for singing) during title screen".
+`web/title_music.js` (new) holds the song, the arrangement, the singer and the player; `web/music.js` hands out its FM
+voice (`fm`, which now returns its nodes) and its instruments; `web/sound.js` has a music input beside the master; one
+`<script>` line in `web/index.html`. `web/electroliner.js` is not changed: its `titleTune` already asks for everything.
+
+- **The rights.** The song, words and music, is Fred Fisher's, published in 1922, and Fisher died in 1942: it is in the
+  public domain in the United States and wherever the term is the author's life and seventy years. Each fact, and where
+  it was read:
+  - *Words and music by Fred Fisher; published 1922 by Fred Fisher Inc.* The print itself (below): its cover, "Words &
+    Music by Fred Fisher", "Published by Fred Fisher Inc. 224 W. 46th St. New York"; at the foot of its first page of
+    music, "Copyright 1922 by Fred Fisher Inc. 224 W. 46th St., N.Y.C. International Copyright Secured. Made in U.S.A.
+    All Rights Reserved", with no later year and no notice of renewal anywhere on the copy. Library records of other
+    copies agree: Arizona State University (PRISM, ASU Sheet Music Collection, SM5207: "Fisher, Fred, 1875-1942
+    (Composer, Lyricist)", "Fred Fisher, Inc. (Publisher)", date 1922, "Copyright Statement: No Copyright - United
+    States", "Reuse Permissions: Public Domain"); the University of Wisconsin's Popular Sheet Music Collection
+    (pop006808: composer and lyricist "Fisher, Fred, 1875-1942", 1922); Mississippi State University's Templeton
+    collection (item 5255: the same, "New York : Fred Fisher Inc.", 1922). Wikipedia, "Chicago (That Toddlin' Town)":
+    "written by Fred Fisher and published in 1922".
+  - *Fisher died on 14 January 1942.* Wikipedia, "Fred Fisher": "(born Alfred Breitenbach; September 30, 1875 – January
+    14, 1942)", born in Cologne, died in Manhattan; the libraries' "1875-1942" agrees.
+  - *The United States.* Cornell University Library's chart "Copyright Term and the Public Domain" (as of 1 January
+    2026): works first published in the United States before 1931 are "in the public domain due to copyright
+    expiration".
+  - *Life and seventy years.* 1942 and 70: from 1 January 2013. Fisher is the only author.
+  - A recording is another matter and none was used: nothing here is taken from any recording or from any later edition
+    or arrangement. Wikipedia notes that in later recordings "the lyrics have undergone a number of reworkings"; the
+    words sung here are the print's.
+- **The edition, and where it was read.** "Chicago (That Toddling Town)", "Popular Standard Edition", cover by Henlo,
+  four pages of music numbered 2 to 5, plate "Chicago 4", the chords named over the voice for the ukulele, a chart of
+  ukulele chords on the back. Read from the scans of the copy in York University's Clara Thomas Archives, John Arpin
+  Sheet Music Collection (JAC004692, hdl.handle.net/10315/25784; the record gives F major, "Moderato", piano, voice and
+  ukulele). ASSUMED: that this printing has the music and words as first issued; it bears the 1922 notice alone, and
+  whether it is the first printing or one of a few years later from the same plates is not established (there was more
+  than one: Mississippi State's copy, by its record, has a photograph of Blossom Seeley on its cover). Not reached: Mississippi State's
+  copy (its file is withheld), the New York Public Library's (refused), the University of Maine's (its repository has
+  closed); the Newberry's was not read. The scans are not in the repository.
+- **The transcription** is in `web/title_music.js`, bar for bar as printed (`CHORUS`, `VERSE`, and the chord named over
+  each beat in `CHORUS_CHORDS` and `VERSE_CHORDS`): each note's pitch, its length with the print's ties, and the
+  syllable under it. The pages were drawn at 300 dots to the inch, each system cut out, and the voice's staff
+  enlarged with its lines marked wherever a note's height was in doubt (the end of the chorus, "in Chicago, Chicago, my
+  home town", among them); the piano's right hand, which doubles the voice, was read against it there. All 32 bars of
+  the chorus and all 16 of the verse; every bar's lengths add up (a check outside the repository reads the file). The
+  verse is in cut time with its syllables in triplets, the chorus in common time; the verse's last bar is three beats
+  long, as printed, the fourth being the chorus's first note. Where the print offers the long notes of the verse in
+  either octave, the upper is taken. Not used: the verse's second stanza; the "Patter" of 16 bars that the print adds
+  after the chorus, whose words are of their time; the print's piano part (its introduction, vamp and fills), but for
+  two lines of its bass that the chords imply (D, D flat, C under "life, I saw" and A, A flat, G under "wife, in
+  Chicago").
+- **The arrangement** is made here, for a small dance band of the song's own years: a tuba on the first and third
+  beats, a banjo's chords on the second and fourth, brushes with it (a woodblock in the verse), a clarinet and a muted
+  trumpet answering where the singer holds a note or rests. 176 quarter notes a minute (ASSUMED: the print says
+  "Moderato"), the off-beat eighths a shade late (55 per cent of the beat: ASSUMED), triplets even. Four parts, 68 bars,
+  92.7 s, and round again:
+  - bars 1-4, an introduction from the verse's opening figure and the chorus's "toddling town", the band stopping to
+    leave the singer's first note alone;
+  - bars 5-36, the chorus, sung;
+  - bars 37-52, the verse, the clarinet taking the tune as printed and the trumpet answering;
+  - bars 53-68, the chorus from "On State Street", sung.
+  The verse is played and not sung: its syllables go by three to a beat (a ninth of a second each at this pace), faster
+  than this singer can be made to say them, and sung at a pace of its own it would take the round over two minutes. Its
+  words are in the file with its notes. The band's instruments are the FM voices of `web/music.js` (the clarinet its
+  clarinet with a little vibrato; tuba, banjo, trumpet and woodblock set here; the trumpet's mute a filter; the brushes
+  noise).
+- **The singer** is not FM. An FM voice puts its formants on harmonics of the note and cannot slide them from vowel to
+  vowel as speech does, so this one is made as the formant synthesizers of speech are (Klatt, "Software for a
+  cascade/parallel formant synthesizer", J. Acoust. Soc. Am. 67, 1980, read in a copy at fon.hum.uva.nl): glottal pulses
+  at the note's pitch through five resonators in a row, one for each formant of the vocal tract; noise through the same
+  resonators for breath (h, and the puff after p, t, k); noise through a bank of bands past them for the hiss of s, sh,
+  ch, f, th and the burst of a stop; a low hum beside them for the murmur of m, n, ng and for the voice behind b, d, g.
+  It stands ready as one chain of 28 nodes and is played by setting its controls ahead in time (pitch, vibrato, three
+  formants and their sharpness, voicing, breath, murmur, six bands of hiss: 13,600 points a round); a sung note makes
+  no node.
+  - *Vowels*: the first three formants of each are the averages Peterson and Barney measured for 33 men ("Control
+    methods used in a study of the vowels", J. Acoust. Soc. Am. 24, 1952, Table II, read in a copy of the paper; the
+    same figures are in Cook's "Music, Cognition, and Computerized Sound", 1999). The two ends of each diphthong are
+    Klatt's (his Table II), the glide left to the end of the note as singers leave it.
+  - *Consonants*: their formants, the places the formants set out from into the vowel, and which bands of the hiss
+    sound for each, are Klatt's Table III. A stop is a gap and then its burst; p, t, k have a breath after the burst
+    (30 to 48 ms), b, d, g a hum in the gap; w, y, r, l are formants sliding across the beat; m and n a murmur that
+    ends abruptly. The consonants before a vowel are taken from the end of the note before, so that the vowel begins
+    on the beat. At this pace they are written as a singer runs the words together: the t between vowels a tap
+    ("bottom"), a t or d before another consonant not let go ("that Billy", "could not"), and a few dropped as in
+    speech ("jus' want to", "don' do").
+  - *The source* is Rosenberg's glottal pulse (opening over 40 per cent of the period, closing over 16; "Effect of
+    glottal pulse shape on the quality of natural vowels", J. Acoust. Soc. Am. 49, 1971: recalled, not read at the
+    source) as the lips radiate it. A shelf of 12 dB above 2.6 kHz stands for the formants above the fifth, which are
+    not made but which in a real tract lift what is below them (worked out here from formants at 5.5, 6.5, 7.5 kHz
+    and on: 1 dB at 1 kHz, 6 at 2.3 kHz, 11 at 3 kHz; this is the "higher-pole correction" of the acoustic theory of
+    speech). As first made, with no shelf and the pulse's upper harmonics eased off besides, the second and third
+    formants of the front vowels came out 10 to 28 dB weaker than Peterson and Barney's; the easing was taken out and
+    the shelf put in.
+  - *The singing*: the pitch slides into each note from the one before over 45 to 60 ms, a phrase's first note comes
+    up from a third of a semitone under, vibrato (5.6 a second, 30 cents each way, 36 on notes over a second) comes in
+    0.16 s after a note of 0.4 s or more begins, the pitch wanders slowly by a few cents, a little breath stays in the
+    tone, each note is evened against what its vowel gives at its pitch, long notes swell a little and taper, and a
+    phrase ends with the voice dying away over 70 ms. He sings an octave under the print (D3 to F4).
+  - ASSUMED, not from the tables: the unstressed vowel (540, 1350, 2450 Hz), the l of "toddl'" and the l and r that end
+    a syllable, ng, k and g before a back vowel, the sixth band of the hiss (5.6 kHz, wider than Klatt's 4.9 kHz, whose
+    machine stopped at 5 kHz), the bandwidths (begun as Klatt's and then set, none under 60 Hz, to bring the formants'
+    levels to Peterson and Barney's), the lengths of the consonants and of the slides, the breath in the tone, the
+    vibrato and the slides of pitch, and how loud each consonant is: set to come out about as far under a vowel as
+    Fletcher's table of the powers of the speech sounds has it ("Speech and Hearing in Communication", 1953: recalled,
+    not read at the source), the hisses and bursts 2 to 3 dB over that.
+- **Checked by rendering, not by ear** (offline in Chromium from the files as the page uses them, the player's timer
+  stepped by hand twenty times a second; the tools are kept outside the repository).
+  - *The vowels' formants*, each vowel sung as "hVd" at 131 Hz, the pulses changed for noise so that the peaks of the
+    resonators themselves can be read; aimed at and found, in Hz: heed 270/2290/3010 and 260/2277/3028; hid
+    390/1990/2550 and 394/1998/2554; head 530/1840/2480 and 537/1847/2492; had 660/1720/2410 and 662/1716/2420; hod
+    730/1090/2440 and 730/1074/2432; hawed 570/840/2410 and 588/823/2396; hood 440/1020/2240 and 465/1015/2277; who'd
+    300/870/2240 and 295/854/2235; hud 640/1190/2390 and 637/1186/2357; heard 490/1350/1690 and 491/1348/1674. The
+    largest difference is 5.6 per cent (hood's first); where two formants are near each other the peaks read a little
+    towards one another.
+  - *Their levels*, voiced at 131 Hz: the second formant under the first, Peterson and Barney's figure and then this
+    voice's, in dB: heed 20 and 27; hid 20 and 21; head 15 and 18; had 11 and 13; hod 4 and 2; hawed 7 and 6; hood 11
+    and 15; who'd 16 and 23; hud 9 and 8; heard 10 and 9. The third under the first: 24 and 26; 24 and 25; 22 and 26;
+    21 and 22; 27 and 29; 34 and 37; 33 and 35; 40 and 47; 26 and 29; 15 and 17.
+  - *The consonants*, each before "ah" at 220 Hz, the loudest hundredth of a second of each against its vowel, aimed
+    at and found, dB under: sh 8 and 8; s 13 and 13; ch 9 and 9; t 13 and 12; k 14 and 14; f 19 and 19; th 24 and 24;
+    m 10 and 11; n 11 and 11; l 7 and 7; r 5 and 6; w 6 and 6; y 6 and 7; v 16 and 15; z 14 and 13; the th of "the" 16
+    and 16; b 18 and 19; d 17 and 18; p 18 and 18; g 15 and 19; j 12 and 14; h 15 and 15.
+  - *The tune*: the voice alone rendered for the whole round and its pitch read on all 163 sung notes against the
+    transcription: every note is the note printed (none off by a quarter tone), the mean difference 5.8 cents and the
+    largest 28 (on eighth notes of a sixth of a second, where the slide from the note before is part of what is
+    measured).
+  - *Clicks*: where the plan has no hiss or breath sounding, what there is above 7 kHz is at most 35 dB under the
+    voice, and that at the edges of a hiss.
+  - *How recognisable the words are* cannot be told without ears, and is not claimed. What the renders show is that
+    the vowels are where a man's vowels are, that the hisses, bursts, murmurs and slides are where the words have
+    them and at the levels speech has, and that the tune is the tune. Vowels and tune alone carry "Chicago, Chicago";
+    lines that go by in eighth notes ("Betch your bottom dollar you lose the blues") give each syllable a sixth of a
+    second and will be the least clear. Expect the diction of an early speech synthesizer, singing.
+- **The level.** "Moderate" is taken as well under the simulator's own sound at speed. The music goes in at
+  `ElSound.music`, a new input beside the master (the master is shut while the menu is open and before there is a run;
+  this one is shut by the sound switch alone, at once), and so through the engine's compressor. One whole round at the
+  output, full scale 1: peak 0.138, rms -31.8 dB, A-weighted -36.8 dB (the introduction 0.104, -32.8, -37.7; the sung
+  chorus 0.137, -31.2, -36.2; the verse 0.093, -33.7, -37.9; the last part 0.133, -31.3, -36.6). The simulator's
+  running sound rendered the same way, in the cab with power on: at 15 mph peak 0.28, rms -23.9, A-weighted -36.9; at
+  40 mph 0.55, -20.6, -32.1; at 80 mph 0.53, -18.8, -28.5 (from outside at 20 m: 0.18, -27.9, -38.8 at 40 mph and
+  0.25, -24.9, -34.8 at 80). So the music is 11 dB under the cab at 40 mph and 13 dB under it at 80 by plain level, 5
+  and 8 dB under by A-weighted level (the train's sound is mostly below 200 Hz, the music mostly above), with a quarter
+  of its peak. The compressor does nothing to it but add its 0.74 dB of make-up: its gain over 24 s, in windows of a
+  twentieth of a second, is +0.74 dB from the 1st to the 99th hundredth of them; no pumping. The singer is 6 dB over
+  the band (A-weighted, 24 s from the chorus's beginning: -37.8 against -44.0). `LEVEL` at the head of the file sets the
+  whole. A high-pass at 38 Hz stands before the output: an FM voice whose two sines are at one frequency has a steady
+  push in it that follows the note's loudness, nothing to hear but counted in the peak.
+- **Phones.** On a phone or tablet (a coarse pointer, as elsewhere in the sound) the tuba is made with more of its
+  octave and its twelfth: 64 per cent of its energy is then above 180 Hz, where it is 27 per cent on a computer, and
+  through a 180 Hz high-pass (standing for a small loudspeaker) it is at -37.1 dB, 4 dB under the whole of the music
+  heard the same way.
+- **Starting and stopping.** `titleMusic.start()` makes or resumes the page's one AudioContext through
+  `ElSound.start()` (it needs neither the simulator nor a run), does nothing while the sound is switched off or while it
+  is already playing, and otherwise plays from the top of the piece: each start is a fresh playing. It asks for
+  `navigator.audioSession.type = 'playback'` as `web/electroliner.js` does, so that an iPhone's silent switch does not
+  mute it if it is started first. `titleMusic.stop(seconds)` fades over that time: what is to sound during the fade
+  and the stopping of every source at its end are both set at once on the audio clock, so that the fade is whole and
+  ends though the page be busy starting the simulator; then every node made is disconnected, by a timer and also at
+  the first picture drawn after the fade's end, which comes before the simulator's own first picture. A start during a
+  fade ends the fading one at once, so there are never two. `titleMusic.playing` says which. A page out of sight is
+  silent and takes the piece up where it stood when it comes back. Notes are set 0.45 s ahead by a timer every 0.05 s.
+- **Cost.** 48 nodes stand while it plays (the singer 28, the rest buses, the band's places and the brushes); each of
+  the band's notes is four nodes (six with vibrato) until it ends, and at the busiest moment 142 are alive by its own
+  count, against the 113 that the engine itself keeps before a run.
+- **The page itself, run once in a browser** with every connect and disconnect watched (a cold load, the 0.2.64 build
+  of the simulator): no AudioContext before the first click; after a click on the title screen one context, the music
+  heard at the engine's music input; the sound switched off, silent, its playing ended and the nodes that can reach the
+  loudspeaker back to the engine's own 113 and its running sources to 29; switched on, it plays; seven presses of the
+  switch in half a second, back to 113 and 29; it plays on in the chooser; "Start the run" fades it, and at the
+  simulator's first frame with its sound open none of the music's nodes reaches the loudspeaker; the menu opened in
+  the run, and the sound switched off and on there, do not start it. No error on the console.
+- **Round again.** The repeat begins as the top does: rendered across the join, the first 4.8 s of the second round
+  against the first 4.8 s of the piece correlate 0.998, and the level does not step. (A note of one of the band's FM
+  voices is not sample for sample the same in every rendering: in the long render some of the tuba's notes at the join
+  correlate 0.92 to 0.99 with the same notes rendered afresh, their beginnings within a tenth of a millisecond. The
+  cause was not found; ASSUMED the two oscillators of the voice of `web/music.js`, as the browser starts them. It is
+  the same for the churches' music and was left.)
+- **Sourced:** the tune, rhythm, harmony and words (the 1922 print); the vowels' formants (Peterson and Barney); the
+  diphthongs, the consonants' formants and hiss, the plan of the synthesizer and the upper two formants (Klatt). **Made
+  here:** the arrangement and every note of the band. **ASSUMED:** the pace and the lilt; that the printing read is as
+  the first; everything listed as assumed under the singer; that a phone is heard through its own small loudspeaker.
+  **Not done:** the verse sung; the patter; a second stanza.
+- `tools/bump_version.py` stamps the new script line with the others as it stands (its pattern for `music.js` also
+  matches `title_music.js`).
+
+## Render quality: four levels, what each holds and draws, and the memory each is meant to keep to (not yet published)
+
+The owner asked (22 December 2026) for a render quality setting, Low, Medium, High and Ultra, "our current (unlimited)
+settings will be ultra and will be the default", the lower levels choosing simpler forms sooner, drawing things in detail
+less far or not at all, leaving out details too small to tell ("be careful though because lighted windows can be seen from
+very far off") and holding less memory; then for a slider with the levels ticked above it and each level's memory target
+ticked below; and for the far street trees to be all there at Ultra and thinned only at the lower levels.
+
+**Where it is.** `src/quality.h` is the list of what a level sets and `src/quality.cpp` the table of the four. Every
+draw-distance test in `sim_draw` and every choice made when a section, a building or a landmark is built reads
+`quality()`; the constants `LOAD_AHEAD`, `LOAD_BEHIND`, `FAR_RADIUS`, `FAR_REACH`, `LOD_NEAR`, `BUILDING_NEAR`,
+`STATION_REACH` and the figures written into `sim_draw` are gone, and Ultra's row has their values. `sim_quality(level)`
+(`el_quality` in the page) sets the level: before `sim_init` it is only a stored number that the build then reads, so a
+phone on Low never builds or holds the heavy scene; after it, everything built to the old level is let go and built again
+at once. The tools and the tests take `QUALITY=0..3`.
+
+**Ultra is the rendering as it was.** Twenty pictures (the Loop at Lake Street, Graceland, Loyola, open country at
+31.1 mi and Milwaukee; 10 a.m. and 10 p.m.; the cab and the free camera) are the same in every pixel as the work branch
+before the change, with the same draws, triangles, vertices and mesh held.
+
+**New points of adjustment** (none of them used at Ultra):
+
+- *A section has two forms.* Lean, beyond `fullAhead` and `fullBehind` of the train along the line, it keeps the ground,
+  the streets and their lamps, the wire and its supports, the bridges and platforms, every building and every tree, and
+  simplifies what cannot be told from there: a building near the track has the bare panes of its windows, where the
+  windows themselves will stand and lit as they will be, on every wall but the one turned from the track (no surrounds,
+  sash bars, band course, chimney or shops seen into); parked cars are two boxes; a tree is one lump on a three-sided
+  trunk (bare, without its twigs); the ties are one strip of their mean colour; a share of the plain grave slabs is left
+  out; the buildings' yard lamps cast no pools (lamplight fades out 380 m from the eye). It is built again in full when
+  the train comes within `fullAhead`. Round the Loop every section of the round is in full while the train is anywhere on
+  it (a southbound train is up to 650 m from the place the line has at its distance).
+- *A section in two parts.* At a level that has lean sections, what both forms share (the ground, streets, wire,
+  bridges, water: `Section::base`) is built apart from what differs (the tracks, the side tracks, trees, grave markers,
+  parking lots, buildings) and kept when the section changes form. The streets cut into the ground are over two fifths of
+  a section's building time in the city, so a change of form costs about a quarter of a build. Built so and changed
+  from lean to full, the twenty pictures are again Ultra's in every pixel (`SPLITTEST`).
+- *The landmarks' near forms made as the eye comes near* (within `landmarkMake` of where they are drawn, nearest first,
+  one a frame; let go `landmarkDrop` beyond): Ultra holds all 212 from the start, 1.45 million triangles; the other
+  levels only those about the train. The Lindbergh Beacon, which is made with the Palmolive Building's near form and seen
+  from any distance, is made at the start at every level.
+- *A landmark's far form standing in the near layer* between `towerNear` and 4500 m, with the scene's own haze (beyond
+  4500 m it is in the far layer with the sky, as before).
+- *A building's trim by its distance from the track and by its storey* (`trimNear`, `trimLevels`), *its shops seen into*
+  (`shopNear`), *no windows on the wall turned from the track* (`backWindows`), *parked cars in three forms* (as the
+  moving ones are, about 390 triangles; a plain body with its glass, 72; two boxes, 20), *trees in two* (`treeNear`),
+  *the plain grave slabs thinned away from the track*, and *the street and yard trees beyond 430 m of the track kept by
+  a share that tapers* from the old limit to 410 m beyond it (`treeFarShare0`, `treeFarShare1`; 960 m at the Sedgwick
+  and North Avenue turns; which trees stay goes by each one's place and seed; trees in a cemetery or a park are not
+  among them and all stay).
+
+**What each level sets** (metres):
+
+| | Low | Medium | High | Ultra |
+|---|---|---|---|---|
+| sections held ahead of the train, behind it | 2800, 900 | 3600, 1400 | 4500, 1600 | 4500, 2000 |
+| of them in full ahead, behind (lean beyond) | 900, 900 | 1500, 1400 | 2200, 1600 | all |
+| tiles of far ground, from the train (1250 from the track at every level) | 3600 | 5500 | 7000 | 7000 |
+| landmarks' near forms | made within 3300, let go at 3900 | 4100, 4700 | 4800, 5400 | all held |
+| a landmark's near form drawn within (its far form beyond) | 3000 | 3800 | 4500 | 4500 |
+| a depot's or church's rooms seen through its glass | 600 | 800 | 1000 | 1000 |
+| the Evanston line's station houses whole and seen into | 700 | 900 | 1200 | 1200 |
+| the open lattice of towers and catenary bridges (solid members beyond) | 740 | 1110 | 1665 | 1665 |
+| the stations' parts | 3000 | 5000 | 9000 | 48,000 |
+| other trains; their poles; their glass | 1500; 800; 600 | 2500; 1100; 900 | 3500; 1500; 1200 | 3500; 1500; 1200 |
+| road vehicles | 800 | 1200 | 1600 | 1600 |
+| a building's windows on every wall, within this of the track (of the southbound line round the Loop) | 120 (90) | 180 (120) | 230 (150) | 230 (150) |
+| the windows' surrounds and sash bars, the band course, the chimney: within, and up to storey | 50, 10 | 80, 14 | 120, 20 | all |
+| windows on the wall turned from the track | no | yes | yes | yes |
+| shops seen into, within | 60 | 110 | 230 | 230 |
+| parked cars as the moving ones are within; plain bodies to; boxes beyond | 70; 200 | 120; 400 | 200; all the rest | all |
+| trees with their full crown, within | 120 | 300 | all | all |
+| street and yard trees beyond 430 m: the share kept at 430 m, at 840 m and beyond | 0.7, 0.08 | 0.9, 0.2 | 0.9, 0.5 | all |
+| the plain grave slabs: all within; the share kept beyond | 150; half | 250; three quarters | all | all |
+| a lean section's grave slabs | a third | half | all | |
+
+The same at every level, because a motorman needs them or because they are lights: the crossing gates and wigwags
+(2500 m), the block and siding signals and their lamps (2500 m), the speed boards (1500 m), the headlights and markers of
+other trains (2500 m, whether or not the train itself is drawn yet), the CTA's marker lamps (1200 m), road vehicles'
+lamps (700 m) and flashing lamps (900 m), the street signals' lamps, lamplight (380 m), every lit lamp and lit window of
+whatever is drawn, the landmarks at any distance with their floodlit tops, and the Lindbergh Beacon.
+
+**How a change takes effect.** At once: the sections about the train, the tiles and (where the level holds them all) the
+landmarks are let go and built again in the call. The owner later allowed a restart of the run instead; the change in place was already made and is what is
+there. Measured in the web build under Node (the same program a browser runs), standing at Clark and Lake: Ultra to High 4.7 s, High to Medium 3.5 s, Medium to Low 2.9 s, Low to Ultra 5.0 s;
+in Chromium without a graphics card, where the meshes are also handed to a software renderer, 8 to 16 s; a phone will
+take two or three times Node's figures. The page says "Building the scene again…" and stands still meanwhile. Nothing
+leaks: `sim_mesh_count()` counts what comes and goes (the world's meshes, and the landmarks' near forms where they are
+not all held) and the tests' checks use it. `el_init` itself is shorter at the levels that do not make every landmark at
+the start: 4.0 to 4.7 s at the lower levels against 6.4 s at Ultra.
+
+**The page.** Settings has a Render quality slider of four stops at the top, each level's name over its stop and under
+it the level's memory target (300, 400, 500 and 700 MB); the names and figures are set out over the travel of the
+thumb's middle, so each stands exactly over or under its stop. The choice is kept in `localStorage`
+(`electroliner.quality`), Ultra until chosen, on every device. A dim line under the slider says what is held now once
+there is a simulator (a dash until then). The level goes to the program through the page's `toSim('el_quality', level,
+true)`: an early setting, put to the program after it is instantiated and before `el_init`, so nothing is ever built to
+another level.
+
+**What "held" is.** The page counts what it can: the program's own memory (`memory.buffer.byteLength`, which only grows)
+and the vertex and index data of every mesh handed to the graphics card and not yet let go (20 bytes a vertex, 4 an
+index): `window.electroliner.heldBytes()`. No browser will say how much memory is free, and its own overhead (the page,
+the graphics driver's copies) comes on top. `tools/held_memory.js` runs the web build under Node without a picture and
+keeps the same count over a drive. The Electroliner at full power from Roosevelt Road through the Loop to Howard Street,
+the heaviest stretch of the line, and from Dempster Street out over the Skokie Valley:
+
+| | Low | Medium | High | Ultra |
+|---|---|---|---|---|
+| most held, Roosevelt Road to Howard (the program, the meshes) | 270 MB (67, 203) | 366 MB (97, 269) | 435 MB (97, 338) | 636 MB (155, 481) |
+| most triangles in a frame on that run | 3.91 million | 5.48 million | 7.03 million | 9.11 million |
+| most held from Dempster Street northward | 120 MB | 133 MB | 173 MB | 316 MB |
+| the memory target under the slider | 300 MB | 400 MB | 500 MB | 700 MB |
+| frames in which a section was built; their middle and longest; together | 217; 48, 215 ms; 11.6 s | 199; 38, 171 ms; 8.5 s | 196; 43, 134 ms; 9.4 s | 105; 81, 146 ms; 8.1 s |
+
+The targets are the measured peaks rounded up, with a tenth or so to spare (the scene as made for 0.2.64, with every far
+street tree and the cemeteries filled, is what was measured). They
+hold for a visit begun at that level: the program's memory never shrinks, so a visit begun at Ultra and turned down to
+Low holds Low's meshes and Ultra's 155 MB of program (340 MB at Clark and Lake) until the page is loaded again. At the
+lower levels a section is built twice (lean, then in full as the train nears), so there are about twice as many frames
+with a build in them, each shorter, and more building in all: a twentieth to two fifths more in these runs (the machine
+was shared with other work, so the times are rough).
+
+**Measured at the five places** (`VIEWCOST`: what a frame hands the graphics card, nothing culled before it; the free
+camera 200 m to the side of the track, 40 m up). Triangles a frame and their share of Ultra's; the draws; the mesh held:
+
+| place and view | Low | Medium | High | Ultra |
+|---|---|---|---|---|
+| the Loop, Lake Street (6.2 mi), the cab, 10 a.m. | 3,607,638 (41 %); 1674; 190 MB | 5,243,179 (60 %); 2014; 267 MB | 6,644,243 (76 %); 2246; 337 MB | 8,714,549; 2226; 476 MB |
+| the Loop, Lake Street (6.2 mi), the free camera, 10 a.m. | 3,752,937 (42 %); 1772; 198 MB | 5,445,663 (62 %); 2188; 276 MB | 6,761,555 (77 %); 2430; 340 MB | 8,831,971; 2412; 480 MB |
+| Graceland Cemetery (12.2 mi), the cab, 10 a.m. | 2,165,088 (43 %); 503; 125 MB | 2,918,058 (58 %); 714; 158 MB | 3,814,172 (75 %); 868; 208 MB | 5,072,975; 846; 329 MB |
+| Graceland Cemetery (12.2 mi), the free camera, 10 a.m. | 2,316,994 (45 %); 563; 132 MB | 3,041,486 (59 %); 787; 164 MB | 3,913,308 (76 %); 945; 212 MB | 5,174,609; 924; 333 MB |
+| Loyola (15.2 mi), the cab, 10 a.m. | 1,791,003 (42 %); 526; 106 MB | 2,540,893 (60 %); 714; 143 MB | 3,334,475 (79 %); 847; 181 MB | 4,236,721; 819; 286 MB |
+| Loyola (15.2 mi), the free camera, 10 a.m. | 1,876,671 (44 %); 522; 113 MB | 2,616,933 (61 %); 710; 146 MB | 3,378,269 (79 %); 829; 183 MB | 4,283,609; 803; 288 MB |
+| open country (31.1 mi), the cab, 10 a.m. | 532,624 (51 %); 329; 51 MB | 693,099 (67 %); 445; 58 MB | 904,675 (87 %); 542; 68 MB | 1,041,883; 516; 154 MB |
+| open country (31.1 mi), the free camera, 10 a.m. | 574,140 (53 %); 345; 51 MB | 734,699 (68 %); 464; 58 MB | 942,589 (87 %); 566; 68 MB | 1,084,649; 540; 154 MB |
+| Milwaukee (92.6 mi), the cab, 10 a.m. | 1,610,263 (46 %); 574; 101 MB | 2,132,372 (61 %); 729; 125 MB | 2,794,071 (80 %); 842; 157 MB | 3,492,138; 830; 263 MB |
+| Milwaukee (92.6 mi), the free camera, 10 a.m. | 1,677,099 (47 %); 615; 107 MB | 2,242,496 (63 %); 785; 130 MB | 2,864,391 (80 %); 901; 159 MB | 3,562,056; 890; 265 MB |
+| the Loop, Lake Street (6.2 mi), the cab, 10 p.m. | 3,813,576 (43 %); 1619; 190 MB | 5,394,117 (61 %); 1856; 267 MB | 6,806,443 (77 %); 2046; 337 MB | 8,876,749; 2017; 476 MB |
+| the Loop, Lake Street (6.2 mi), the free camera, 10 p.m. | 3,941,739 (44 %); 1780; 198 MB | 5,529,543 (62 %); 2036; 276 MB | 6,857,055 (77 %); 2225; 340 MB | 8,927,471; 2199; 480 MB |
+| Graceland Cemetery (12.2 mi), the cab, 10 p.m. | 2,217,702 (44 %); 546; 125 MB | 2,938,732 (58 %); 726; 159 MB | 3,807,212 (75 %); 853; 208 MB | 5,066,817; 824; 329 MB |
+| Graceland Cemetery (12.2 mi), the free camera, 10 p.m. | 2,370,610 (46 %); 601; 132 MB | 3,060,702 (59 %); 788; 164 MB | 3,905,964 (76 %); 932; 212 MB | 5,168,067; 904; 333 MB |
+| Loyola (15.2 mi), the cab, 10 p.m. | 1,798,191 (43 %); 507; 107 MB | 2,509,379 (60 %); 659; 143 MB | 3,268,081 (78 %); 778; 181 MB | 4,172,019; 746; 286 MB |
+| Loyola (15.2 mi), the free camera, 10 p.m. | 1,870,207 (44 %); 498; 113 MB | 2,572,539 (61 %); 652; 146 MB | 3,323,113 (79 %); 768; 183 MB | 4,229,389; 739; 288 MB |
+| open country (31.1 mi), the cab, 10 p.m. | 534,000 (52 %); 335; 51 MB | 690,279 (67 %); 441; 58 MB | 898,683 (87 %); 530; 68 MB | 1,035,891; 504; 154 MB |
+| open country (31.1 mi), the free camera, 10 p.m. | 575,516 (53 %); 351; 51 MB | 731,879 (68 %); 460; 58 MB | 936,597 (87 %); 554; 68 MB | 1,078,657; 528; 154 MB |
+| Milwaukee (92.6 mi), the cab, 10 p.m. | 1,592,089 (46 %); 591; 101 MB | 2,079,846 (61 %); 702; 126 MB | 2,729,559 (80 %); 784; 157 MB | 3,429,126; 768; 263 MB |
+| Milwaukee (92.6 mi), the free camera, 10 p.m. | 1,741,929 (50 %); 647; 107 MB | 2,190,826 (63 %); 754; 130 MB | 2,800,715 (80 %); 841; 159 MB | 3,498,584; 825; 265 MB |
+
+So High is about three quarters of Ultra in the city and nearly nine tenths in open country; Medium three fifths and two
+thirds; Low a little over two fifths in the city and a half in open country, holding two fifths of Ultra's mesh in the
+Loop and a third in open country.
+
+**Low is not a third in the city**, which was the aim where the frame is heaviest. What stopped it, in the Loop at Lake
+Street (Ultra 8.7 million): the landmarks, 0.72 million, are the same at every level, because their far forms (made
+for the skyline miles off: a pane to every four storeys) are darker in tone than their near forms and show it nearer
+than about 3 km, and every landmark about the Loop is nearer than that; the other trains, 0.3 million, have no simpler
+form; and the elevated structure of the other lines, 0.5 million, was left as it is because the southbound train runs
+on one of them. The sections alone are about a third of Ultra's through the city.
+
+**What is given up**, plainly. At Low and Medium the city's lit windows ahead begin where the sections do (2.8 and
+3.6 km, not 4.5); looking back from the train the scene ends 900 m behind at Low (1400 m at Medium, 1600 m at High,
+2000 m at Ultra); a landmark changes from its far form to its near one at 3 km at Low, where the change of tone can be
+seen; at Low a building's windows above the tenth storey and more than 50 m from the track are bare panes, shops are
+seen into only within 60 m, and the wall of a building turned from the track has a lamp or two and no windows, which a
+free camera behind it will see. The free camera's own buildings (`World::roam`) are as before at every level.
+
+**The far street trees.** Ultra draws them all. At Kenosha (60.6 mi) from the cab's place the three lower levels cannot be
+told from Ultra; from the free camera 350 m from the track the streets beyond the old limit keep a good part of their
+trees at Medium and a thin remnant at Low, with single-lump crowns: thinned, not bare.
+
+**Left for another hand:** the sections are not tested against the view (from the Loop's cab about a sixth of the
+triangles handed over reach the picture), nor are the landmarks; that saving belongs to every level alike. The far
+forms of the landmarks would need lighter panes to stand in nearer. Not run here: the tests.
+
+`tools/shot.cpp`: `QUALITY`; `VIEWCOST_PARTS` now also says what the frame drew by kind and how long each step of a
+section's build took; `LMTRIS` (the landmarks' triangles by distance from a place); `SECTIONTRIS` with `SECTIONFORM=1`
+or `2` (every section's triangles in full or lean at the level in use: a frame anywhere on the line can be added up from
+the two lists); `SPLITTEST`.

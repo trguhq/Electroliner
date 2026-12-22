@@ -1,0 +1,675 @@
+// The title screen's music: "Chicago (That Toddling Town)", words and music by Fred Fisher, published in 1922 by
+// Fred Fisher Inc., New York: in the public domain (docs/DATA.md, "The title screen's music", has the sources). The
+// tune, its harmony and its words are transcribed below from the 1922 print and from nothing later; the arrangement
+// for a small dance band is made here, and so is the singer. Nothing is a recording.
+//
+// How the page uses it (web/electroliner.js, titleTune, is where all of it is asked):
+//   titleMusic.start();        // in the handler of the first touch, click or key on the title screen (a browser allows
+//                              // no sound before one), and again when the page's sound is switched back on. It makes
+//                              // or resumes the page's one AudioContext through ElSound.start() and plays from the top
+//                              // of the piece. It does nothing if it is playing already, and nothing at all while the
+//                              // sound is switched off (ElSound.isOn() false).
+//   titleMusic.stop(1.5);      // when a run's loading begins; titleMusic.stop(0.3) when the sound is switched off. Fades
+//                              // over that many seconds, then stops and disconnects every node it made.
+//   titleMusic.playing         // true between a start that began the music and the next stop
+// It needs web/sound.js and web/music.js loaded, and neither the simulator nor a run. Its sound goes in at
+// ElSound.music, which the sound switch (ElSound.toggle, the Q key's) shuts whether or not the simulator is there.
+'use strict';
+window.titleMusic = (() => {
+  const BPM = 176, BEAT = 60 / BPM;        // a fox-trot in two: 88 half notes a minute (ASSUMED: the print says "Moderato")
+  const SWING = 0.55;                      // where in its beat an off-beat eighth falls: a slight lilt (ASSUMED)
+  const TQ = 6, BAR = 4 * TQ;              // ticks: six to a quarter note, so an eighth is 3 and an eighth of a triplet 2
+  const LEVEL = 0.22;                      // the whole of it, into the engine's music input (the levels: docs/DATA.md)
+  const AHEAD = 0.45, EVERY = 0.05;        // s: how far ahead notes are set, and how often the timer looks
+
+  // ---------------------------------------------------------------------------------------------------------------
+  // The song as printed. "Chicago (That Toddling Town)", "Popular Standard Edition", Fred Fisher Inc., 224 W. 46th
+  // St., New York; "Copyright 1922 by Fred Fisher Inc."; plate "Chicago 4". Read from the scans of the copy in York
+  // University's John Arpin Sheet Music Collection (JAC004692, hdl.handle.net/10315/25784). Key of F, as printed.
+  // Each note: pitch as printed in the treble clef (a man sings it an octave lower) / length / the syllable under it /
+  // how it is sung. Lengths: w h q e whole, half, quarter, eighth; q. dotted; t an eighth of a triplet; a + is a tie
+  // as printed. r is a rest, - the rest of a note tied over the bar line. The verse is in cut time, the chorus in
+  // common time; the bars are the print's.
+  // The sung sounds are in the ARPAbet (AA father, AE had, AH hud, AO hawed, EH head, ER heard, IH hid, IY heed,
+  // UH hood, UW who'd; AY EY OW AW OY; AX the unstressed vowel; EL the l of "toddl'"), written as a singer runs the
+  // words together at this pace: DX is the t between vowels ("bottom"), TQ and DQ a t or d not let go before the next
+  // consonant, and a few are dropped as in speech ("jus' want to", "don' do").
+  const CHORUS_PICKUP = 'F5/q/Chi-/SH.IH';
+  const CHORUS = [
+    'E5/q./ca-/K.AA D5/e+q/go,/G.OW F5/q/Chi-/SH.IH',
+    'E5/q./ca-/K.AA D5/e+q/go,/G.OW A4/q/That/DH.AE.TQ',
+    "Bb4/e/tod-/T.AA A4/e/dl'-/D.EL G4/e/ing/IH.NG C5/e+h/town,/T.AW.N",
+    "Bb4/e/Tod-/T.AA A4/e/dl'-/D.EL G4/e/ing/IH.NG C5/e+q/Town,/T.AW.N Bb4/q/Chi-/SH.IH",
+    'A4/q./ca-/K.AA G4/e+q/go,/G.OW Bb4/q/Chi-/SH.IH',
+    "A4/q./ca-/K.AA G4/e+q/go,/G.OW E4/q/I'll/AY.L",
+    'F4/e/show/SH.OW E4/e/you/Y.UW D4/e/a-/AX F4/e+h/round,/R.AW.N.D',
+    'r/q A4/q/I/AY A4/q/love/L.AH.V G4/q/it,/IH.T',
+    'F4/e/Betch/B.EH.CH G4/e/your/ER A4/e/bot-/B.AA Bb4/e/tom/DX.AX.M C5/e/dol-/D.AA D5/q/lar/L.ER C5/e/you/Y.UW',
+    'E5/q/lose/L.UW.Z C5/e/the/DH.AX D5/e+e/blues/B.L.UW.Z C5/e/in/IH.N E5/q/Chi-/SH.IH',
+    'A4/q./ca-/K.AA G4/e+q/go,/G.OW D5/q/Chi-/SH.IH',
+    'A4/q./ca-/K.AA G4/e+q/go,/G.OW A4/q/The/DH.AX',
+    'Bb4/q/town/T.AW.N C5/q/that/DH.AE.TQ A4/e/Bil-/B.IH G4/q./ly/L.IY',
+    'Bb4/e/Sun-/S.AH.N C5/e/day/D.EY Bb4/e/could/K.UH.DQ A4/e+q/not/N.AA.TQ G4/q/shut/SH.AH.TQ',
+    'C5/w+h/down,/D.AW.N',
+    '-/h r/q F5/q/On/AA.N',
+    'E5/q./State/S.T.EY.TQ D5/e+q/Street,/S.T.R.IY.T F5/q/That/DH.AE.TQ',
+    'E5/q./Great/G.R.EY.TQ D5/e+q/Street,/S.T.R.IY.T A4/q/I/AY',
+    'Bb4/e/just/JH.AH.S A4/e/want/W.AA.N G4/e/to/T.AX C5/e+h/say,/S.EY',
+    'Bb4/e/Just/JH.AH.S A4/e/want/W.AA.N G4/e/to/T.AX C5/e+q/say,/S.EY Bb4/q/They/DH.EY',
+    'A4/q./do/D.UW G4/e+q/things/TH.IH.NG.Z Bb4/q/they/DH.EY',
+    "A4/q/don't/D.OW.N A4/q/do/D.UW G4/e/on/AA.N A4/q./Broad-/B.R.AO.DQ",
+    'F4/w/way,/W.EY',
+    'F#4/w/Say,/S.EY',
+    'A4/e/They/DH.EY G4/q/have/HH.AE.V A4/e/the/DH.AX G4/q/time,/T.AY.M A4/e/The/DH.AX G4/e+e/time/T.AY.M',
+    '-/e A4/e/of/AX.V G4/q/their/DH.EH.R G4/h/life,/L.AY.F',
+    'D5/e/I/AY C5/q/saw/S.AO D5/e/a/AX C5/q/man/M.AE.N D5/e/he/HH.IY C5/e+e/danced/D.AE.N.S.TQ',
+    '-/e D5/e/with/W.IH.DH C5/q/his/HH.IH.Z C5/q/wife,/W.AY.F F5/e/in/IH.N F5/e/Chi-/SH.IH',
+    'E5/q./ca-/K.AA D5/e+q/go,/G.OW F5/q/Chi-/SH.IH',
+    'E5/q/ca-/K.AA E5/q/go,/G.OW D5/e/my/M.AY E5/q/home/HH.OW.M F5/e+w/town./T.AW.N',
+    '-/w',
+    'r/w',                   // (the print's first ending: the piano alone, B dim and C7)
+  ];
+  // The verse, its first stanza (the print gives a second). Where the print offers a choice of octave on the long
+  // notes ("me", "go": D5 or D4; "be": A4 or F4) the upper is taken. It is played here, not sung: its syllables go by
+  // three to a beat, faster than this singer can be made to say them (see docs/DATA.md).
+  const VERSE_PICKUP = 'F4/t/I/AY G4/t/got/G.AA A4/t/a/DX.AX';
+  const VERSE = [
+    'C5/q/gal,/G.AE.L F4/t/I/AY G4/t/got/G.AA A4/t/a/DX.AX D5/q/pal,/P.AE.L F4/t/I/AY G4/t/got/G.AA A4/t/a/DX.AX',
+    'C5/q/chance,/CH.AE.N.S F4/t/I/AY G4/t/got/G.AA A4/t/a/DX.AX D5/q/dance,/D.AE.N.S F4/t/wait-/W.EY G4/t/ing/DX.IH.NG A4/t/for/F.ER',
+    'D5/w+q/me,/M.IY',
+    "-/q r/q r/q C4/t/I'm/AY.M D4/t/goin'/G.OW.N E4/t/to/T.AX",
+    'G4/q/make,/M.EY.K C4/t/right/R.AY.TQ D4/t/to/T.AX E4/t/the/DH.AX A4/q/lake,/L.EY.K C4/t/There/DH.EH.R D4/t/with/W.IH.DH E4/t/the/DH.AX',
+    'G4/q/boys,/B.OY.Z C4/t/in/IH.N D4/t/Ill-/IH.L E4/t/in-/AX.N A4/q/ois,/OY C4/t/I/AY D4/t/want/W.AA.N E4/t/to/T.AX',
+    'A4/w+q/be,/B.IY',
+    '-/q r/q r/q F4/t/You/Y.UW G4/t/may/M.EY A4/t/not/N.AA.TQ',
+    'C5/q/care,/K.EH.R F4/t/For/F.ER G4/t/to/T.AX A4/t/be/B.IY D5/q/there,/DH.EH.R F4/t/But/B.AH G4/t/I/DX.AY A4/t/de-/D.IH',
+    "C5/q/clare,/K.L.EH.R F4/t/You're/Y.ER G4/t/not/N.AA A4/t/A-/DX.AX D5/q/ware,/W.EH.R F4/t/Just/JH.AH.S G4/t/where/W.EH.R A4/t/to/T.AX",
+    'D5/w+q/go,/G.OW',
+    "-/q r/q r/q C4/t/When/W.EH.N D4/t/you're/Y.ER E4/t/in/IH.N",
+    "G4/q/town,/T.AW.N C4/t/Just/JH.AH.S D4/t/call/K.AO.L E4/t/a-/AX A4/q/round,/R.AW.N.D C4/t/right/R.AY.TQ D4/t/there/DH.EH.R E4/t/I'm/AY.M",
+    'G4/q/found,/F.AW.N.D C4/t/Real-/R.IY D4/t/ly/L.IY E4/t/you/Y.UW A4/q/ought/AO.TQ A4/q/to/T.AX',
+    'F4/w+q/know:/N.OW',
+    '-/q r/q r/q',
+  ];
+  // The harmony: the chord named over each beat ("Ukulele" in the print: F, D mi, A dim and so on), a bar to a line.
+  const CHORUS_CHORDS = [
+    'F F Dm F', 'F F Dm Adim', 'C7 C7 C7 Adim', 'C7 C7 C7 C7', 'Am Am C7 C7', 'Am Am C7 C7', 'F F F F', 'C7 C7 C7 C7',
+    'F F F Dm', 'F F Dm F', 'G7 G7 G7 G7', 'G7 G7 G7 G7', 'Gm Gm Gm C7', 'Gm Gm Am C7', 'F F F Bdim', 'C7 C7 C7 C7',
+    'F F Dm F', 'F F Dm Adim', 'C7 C7 C7 Adim', 'C7 C7 C7 C7', 'Am Am C7 C7', 'Am Am A#dim A#dim', 'Dm Dm Dm Dm', 'D7 D7 D7 D7',
+    'Gm Gm Gm Gm', 'Gm Gm C7 G7', 'F F F F', 'F F F Bdim', 'C7 C7 C7 Gm', 'C7 C7 C7 C7', 'F F F F', 'Bdim Bdim C7 C7'];
+  const VERSE_CHORDS = [
+    'F F Dm Dm', 'F F Dm Dm', 'G7 G7 G7 G7', 'G7 G7 G7 G7', 'C7 C7 C7 C7', 'C7 C7 C7 C7', 'F F F F', 'F F F F',
+    'F F Dm Dm', 'F F Dm Dm', 'G7 G7 G7 G7', 'G7 G7 G7 G7', 'C7 C7 C7 C7', 'C7 C7 C7 C7', 'F F F F', 'F F F F'];
+
+  // ---------------------------------------------------------------------------------------------------------------
+  // The arrangement (made here; nothing in it is from a recording or a later edition). A small dance band of the
+  // song's own years: a tuba on the first and third beats, a banjo's chords on the second and fourth, brushes or a
+  // woodblock with it, a clarinet and a muted trumpet answering the singer where he holds a note or rests.
+  //   bars 1-4    an introduction from the verse's opening figure and the chorus's "toddling town"
+  //   bars 5-36   the chorus, sung
+  //   bars 37-52  the verse, the clarinet taking the tune as printed, the trumpet answering
+  //   bars 53-68  the chorus from "On State Street", sung, and round again
+  const INTRO_CHORDS = ['F F Dm Dm', 'G7 G7 G7 G7', 'C7 C7 C7 C7', 'C7 C7 C7 C7'];
+  const INTRO_BASS = ['F2 - D2 -', 'G2 - D3 -', 'C3 - G2 -', 'C3 - G2 -'];
+  const CHORUS_BASS = [
+    'F2 - D2 -', 'F2 - D2 Eb2', 'E2 - C3 F#2', 'G2 - C3 -', 'A2 - C3 -', 'A2 - G2 -', 'F2 - C3 -', 'C3 - G2 -',
+    'F2 - C3 D3', 'F2 - D3 C3', 'G2 - D3 -', 'G2 - B2 -', 'G2 - Bb2 C3', 'G2 - A2 C3', 'F2 - C3 B2', 'C3 - G2 -',
+    'F2 - D2 -', 'F2 - D2 Eb2', 'E2 - C3 F#2', 'G2 - C3 -', 'A2 - C3 -', 'A2 - A#2 -', 'D3 - A2 -', 'D3 - F#2 -',
+    'G2 - D3 -', 'G2 - D3 Db3', 'C3 - F2 -', 'F2 - A2 Ab2', 'G2 - C3 Bb2', 'C3 - G2 -', 'F2 - C3 -', 'B2 - C3 -'];
+  const VERSE_BASS = [
+    'F2 - D2 -', 'F2 - D2 -', 'G2 - D3 -', 'G2 - B2 -', 'C3 - G2 -', 'C3 - E2 -', 'F2 - C3 -', 'F2 - A2 -',
+    'F2 - D2 -', 'F2 - D2 -', 'G2 - D3 -', 'G2 - B2 -', 'C3 - G2 -', 'C3 - E2 -', 'F2 - C3 -', 'F2 - C3 -'];
+  // the banjo's chords, close under the tune
+  const VOICING = { F: [57, 60, 65], Dm: [57, 62, 65], C7: [58, 60, 64], G7: [59, 62, 65], Am: [57, 60, 64], Gm: [58, 62, 67], D7: [57, 60, 66],
+                    Adim: [57, 60, 63, 66], 'A#dim': [58, 61, 64, 67], Bdim: [59, 62, 65, 68] };
+  // what the clarinet and the trumpet play, by bar of their section (1 the first)
+  const INTRO_CLAR = { 1: 'C5/q F4/t G4/t A4/t D5/q F4/t G4/t A4/t', 2: 'D5/h', 3: 'D5/e C5/e Bb4/e E5/e+q' };
+  const INTRO_TRPT = { 2: 'r/h B4/e D5/e F5/q', 3: 'Bb4/e A4/e G4/e C5/e+q' };
+  const CHORUS_CLAR = {
+    3: 'r/h E5/e G5/e A5/q', 7: 'r/h A5/e C6/e A5/e F5/e', 8: 'E5/q',
+    15: 'r/q C5/e F5/e A5/e C6/e B5/e Ab5/e', 16: 'G5/q. E5/e C5/q',
+    19: 'r/h G5/e E5/e F#5/q', 23: 'r/q A5/e F5/e D5/e F5/e A5/q', 24: 'r/q C6/e A5/e F#5/e A5/e D5/q',
+    31: 'r/q C6/e A5/e F5/e A5/e C6/q' };
+  const TURN_TRPT = ['B4/q D5/q E5/q', 'B4/q D5/q E5/q G5/q'];      // the last bar of the chorus: before the verse, and before the introduction
+  const VERSE_TRPT = {
+    3: 'r/q G4/e B4/e D5/e F5/e D5/q', 4: 'r/q B4/q G4/q', 7: 'r/q C5/e A4/e C5/e F5/e A5/q', 8: 'r/q F5/q C5/q',
+    11: 'r/q B4/e D5/e F5/e D5/e G5/q', 12: 'r/q F5/q D5/q', 15: 'r/q A4/e C5/e F5/e A5/e C6/q', 16: 'r/q A5/q F5/q' };
+  const BARS = 68, LOOP = BARS * 4 * BEAT;
+
+  const DUR = { w: 24, h: 12, 'h.': 18, q: 6, 'q.': 9, e: 3, t: 2 };
+  const ticks = (s) => s.split('+').reduce((a, x) => a + DUR[x], 0);
+  const STEP = { C: 0, D: 2, E: 4, F: 5, G: 7, A: 9, B: 11 };
+  const midi = (s) => 12 * (+s[s.length - 1] + 1) + STEP[s[0]] + (s[1] === '#' ? 1 : s[1] === 'b' ? -1 : 0);
+  const hz = (m) => 440 * Math.pow(2, (m - 69) / 12);
+  const clamp = (x, a, b) => Math.max(a, Math.min(b, x));
+  // when a tick falls, in seconds from the top (only the eighth on the off-beat is moved by the lilt; triplets are even)
+  const tsec = (p) => { const b = Math.floor(p / TQ), r = p - b * TQ; return (b + (r === 3 ? SWING : r / TQ)) * BEAT; };
+  // a bar's notes from tick p on
+  function parse(str, p) {
+    const out = [];
+    for (const tok of str.split(' ')) {
+      if (!tok) continue;
+      const q = tok.split('/'), d = ticks(q[1]);
+      if (q[0] !== 'r' && q[0] !== '-') out.push({ p, d, m: midi(q[0]), text: q[2] || '', ph: q[3] ? q[3].split('.') : null });
+      p += d;
+    }
+    return out;
+  }
+  const tune = (pickup, bars) => { let out = parse(pickup, -ticks(pickup.split(' ').map((x) => x.split('/')[1]).join('+'))); bars.forEach((b, k) => { out = out.concat(parse(b, k * BAR)); }); return out; };
+
+  // The whole piece: what is sung (notes with their syllables) and what the band plays (notes with instrument and
+  // loudness), in seconds from the top.
+  let piece = null;
+  function score() {
+    if (piece) return piece;
+    const band = [], sung = [];
+    if (opts.notes) { const notes = opts.notes.map((n) => Object.assign({ hz: hz(n.m), beat: 0, long: true }, n)); piece = { band, notes, tracks: sing(notes) }; return piece; }      // (a render of test syllables)
+    const note = (i, p, d, m, v, art) => band.push({ t: tsec(p), d: Math.max(0.05, (tsec(p + d) - tsec(p)) * art), m, i, v });
+    const line = (i, bar, str, v, art) => { const ev = parse(str, bar * BAR); ev.forEach((e, k) => note(i, e.p, e.d, e.m, v, k === ev.length - 1 ? Math.min(art, 0.8) : art)); };
+    const lines = (i, bar0, obj, v, art) => { for (const k in obj) line(i, bar0 + (+k) - 1, obj[k], v, art); };
+    // tuba and banjo from a chord chart and a bass line; `quiet`: the verse, lighter, with the woodblock for the brushes
+    const rhythm = (bar0, chords, bass, quiet, rest) => chords.forEach((ch, k) => {
+      const c = ch.split(' '), bs = bass[k].split(' '), p = (bar0 + k) * BAR;
+      bs.forEach((x, j) => { if (x !== '-' && !(rest && rest(k, j))) note('tuba', p + j * TQ, j === 3 ? 4 : 5, midi(x), quiet ? 0.8 : j === 3 ? 0.8 : 1, 1); });
+      for (const j of [1, 3]) {
+        if (rest && rest(k, j)) continue;
+        VOICING[c[j]].forEach((m, n) => band.push({ t: tsec(p + j * TQ) + 0.009 * n, d: 0.1, m, i: 'banjo', v: (quiet ? 0.7 : 1) * (j === 3 ? 0.9 : 1) }));
+        band.push(quiet ? { t: tsec(p + j * TQ), d: 0.05, m: j === 1 ? 86 : 81, i: 'block', v: 0.8 } : { t: tsec(p + j * TQ), i: 'brush', v: j === 1 ? 1 : 0.8 });
+      }
+    });
+    // the introduction: the band stops on the third beat of its last bar and leaves the singer's first note alone
+    rhythm(0, INTRO_CHORDS, INTRO_BASS, false, (k, j) => k === 3 && j === 3);
+    lines('clar', 0, INTRO_CLAR, 0.95, 0.95); lines('trpt', 0, INTRO_TRPT, 0.9, 0.9);
+    // the chorus, sung
+    const chorus = tune(CHORUS_PICKUP, CHORUS);
+    rhythm(4, CHORUS_CHORDS, CHORUS_BASS, false);
+    lines('clar', 4, CHORUS_CLAR, 0.8, 0.93); line('trpt', 4 + 31, TURN_TRPT[0], 0.8, 0.85);
+    for (const e of chorus) sung.push(Object.assign({}, e, { p: e.p + 4 * BAR }));
+    // the verse: the clarinet has the tune (its pick-up in the chorus's last bar), the trumpet answers
+    rhythm(36, VERSE_CHORDS, VERSE_BASS, true);
+    for (const e of tune(VERSE_PICKUP, VERSE)) note('clar', e.p + 36 * BAR, e.d, e.m, 1, e.d >= 6 ? 0.9 : 0.97);
+    lines('trpt', 36, VERSE_TRPT, 0.75, 0.88);
+    // the chorus from its seventeenth bar, sung (its pick-up, "On", in the verse's last bar)
+    rhythm(52, CHORUS_CHORDS.slice(16), CHORUS_BASS.slice(16), false);
+    const late = {}; for (const k in CHORUS_CLAR) if (+k > 16) late[+k - 16] = CHORUS_CLAR[k];
+    lines('clar', 52, late, 0.8, 0.93); line('trpt', 52 + 15, TURN_TRPT[1], 0.8, 0.85);
+    for (const e of chorus) if (e.p >= 16 * BAR - TQ) sung.push(Object.assign({}, e, { p: e.p + 36 * BAR }));
+    band.sort((a, b) => a.t - b.t);
+    const notes = sung.map((e) => ({ t0: tsec(e.p), t1: tsec(e.p + e.d), hz: hz(e.m - 12), m: e.m - 12, ph: e.ph, text: e.text, beat: (e.p % BAR) / TQ, long: e.d >= 9 }));
+    piece = { band, notes, tracks: sing(notes) };
+    return piece;
+  }
+
+  // ---------------------------------------------------------------------------------------------------------------
+  // The singer. A voice made as speech synthesizers of the formant kind are made (Klatt, "Software for a
+  // cascade/parallel formant synthesizer", J. Acoust. Soc. Am. 67, 1980): a train of glottal pulses at the note's
+  // pitch, through five resonators in a row, one for each formant of the vocal tract; the vowel is where the first
+  // three stand. Noise through the same resonators is breath (h, and the puff after p, t, k); noise through a bank of
+  // filters past them is the hiss of s, sh, ch, f, th and the burst of a stop; a low hum beside them is the murmur
+  // of m, n, ng and the voice heard through closed lips in b, d, g. This voice is not FM: an FM voice puts its
+  // formants on harmonics of the note, and cannot slide them between vowels as speech does.
+  //  - Vowels: the first three formants are the averages Peterson and Barney measured for 33 men ("Control methods
+  //    used in a study of the vowels", J. Acoust. Soc. Am. 24, 1952, Table II). Their bandwidths began as Klatt's (his
+  //    Table II) and were then set, none under 60 Hz, so that the second and third formants come out about as far
+  //    under the first as Peterson and Barney's same table has them. The two ends of each diphthong, and the
+  //    consonants (their formants, and which of the hiss's bands sound), are Klatt's Tables II and III. The fourth
+  //    and fifth formants stay at Klatt's 3300 and 3750 Hz.
+  //  - AX (the unstressed vowel), EL, the l and r that end a syllable, ng, and the velar stops before a back vowel
+  //    are not in those tables: ASSUMED, from the neighbouring entries. So are the lengths of the consonants and of
+  //    the slides between sounds (of the order speech has, kept short for singing at this pace).
+  // [F1, F2, F3, B1, B2, B3] in Hz
+  const VOW = {
+    IY: [270, 2290, 3010, 90, 100, 200], IH: [390, 1990, 2550, 60, 100, 140], EH: [530, 1840, 2480, 60, 90, 140],
+    AE: [660, 1720, 2410, 70, 110, 220], AA: [730, 1090, 2440, 130, 80, 160], AO: [570, 840, 2410, 90, 100, 90],
+    AH: [640, 1190, 2390, 80, 80, 140], UH: [440, 1020, 2240, 100, 80, 120], UW: [300, 870, 2240, 90, 80, 100],
+    ER: [490, 1350, 1690, 100, 80, 120], AX: [540, 1350, 2450, 80, 90, 150], EL: [430, 900, 2750, 70, 100, 250] };
+  const DIPH = {
+    AY: [[660, 1200, 2550, 100, 80, 200], [400, 1880, 2500, 70, 100, 200]], AW: [[640, 1230, 2550, 80, 80, 140], [420, 940, 2350, 80, 80, 120]],
+    OY: [[550, 960, 2400, 80, 80, 130], [360, 1820, 2450, 60, 80, 160]], EY: [[480, 1720, 2520, 70, 100, 200], [330, 2020, 2600, 60, 100, 200]],
+    OW: [[540, 1100, 2300, 80, 80, 120], [450, 900, 2300, 80, 80, 120]] };
+  const F45 = [[3300, 250], [3750, 200]];
+  // consonants: where the formants stand in them, and from where they set out into the vowel
+  const CON = {
+    W: [290, 610, 2150, 60, 80, 120], Y: [260, 2070, 3020, 60, 250, 500], R: [310, 1060, 1380, 70, 100, 120], L: [310, 1050, 2880, 60, 100, 280],
+    F: [340, 1100, 2080, 200, 120, 150], V: [220, 1100, 2080, 60, 90, 120], TH: [320, 1290, 2540, 200, 90, 200], DH: [270, 1290, 2540, 60, 80, 170],
+    S: [320, 1390, 2530, 200, 80, 200], Z: [240, 1390, 2530, 70, 80, 180], SH: [300, 1840, 2750, 200, 100, 300],
+    CH: [350, 1800, 2820, 200, 90, 300], JH: [260, 1800, 2820, 60, 80, 270],
+    P: [400, 1100, 2150, 300, 150, 220], B: [200, 1100, 2150, 60, 110, 130], T: [400, 1600, 2600, 300, 120, 250], D: [200, 1600, 2600, 60, 100, 170],
+    K: [300, 1990, 2850, 250, 160, 330], G: [200, 1990, 2850, 60, 150, 280],
+    M: [480, 1270, 2130, 60, 200, 200], N: [480, 1340, 2470, 60, 300, 300], NG: [480, 1900, 2600, 60, 300, 300],
+    HH: null, DX: [250, 1600, 2600, 60, 100, 170], TQ: [400, 1600, 2600, 300, 120, 250], DQ: [200, 1600, 2600, 60, 100, 170] };
+  // the hiss: Klatt's amplitudes (dB) of the bands at the third to sixth formants (2, the second, for k and g before a
+  // back vowel), and b for no band at all
+  const HISS = {
+    S: { 6: 52, g: 4.8 }, Z: { 6: 52, g: 4.8 }, SH: { 3: 57, 4: 48, 5: 48, 6: 46, g: 7.5 }, CH: { 3: 44, 4: 60, 5: 53, 6: 53, g: 4.1 }, JH: { 3: 44, 4: 60, 5: 53, 6: 53, g: 4.1 },
+    T: { 3: 30, 4: 45, 5: 57, 6: 63, g: 1.5 }, D: { 3: 47, 4: 60, 5: 62, 6: 60, g: 2 }, K: { 3: 53, 4: 43, 5: 45, 6: 45, g: 2.2 }, G: { 3: 53, 4: 43, 5: 45, 6: 45, g: 2.6 },
+    KB: { 2: 60, 3: 40, g: 5.5 }, P: { b: 63, g: 0.6 }, B: { b: 63, g: 1 }, F: { b: 57, g: 0.8 }, V: { b: 57, g: 0.8 }, TH: { 6: 28, b: 48, g: 1.25 }, DH: { 6: 28, b: 48, g: 1.25 } };
+  // (g: each one's own factor, set so that it comes out about as far under a vowel as Fletcher's table of the powers of
+  // the speech sounds has it, "Speech and Hearing in Communication", 1953, as recalled, the hisses and bursts a few dB
+  // over that for a singer heard over a band: docs/DATA.md has what was measured)
+  const BANDS = ['2', '3', '4', '5', '6', 'b'];
+  const BAND_HZ = { 2: [1500, 6], 3: [2750, 9], 4: [3300, 13], 5: [3750, 16], 6: [5600, 2.4] };      // Hz, Q (the sixth higher and broader than Klatt's 4900 Hz, whose machine stopped at 5 kHz: ASSUMED)
+  // how long each consonant takes before its vowel, and after it (s); pressed for time, down to 45 per cent of this
+  const ONSET = { P: 0.085, T: 0.09, K: 0.095, B: 0.06, D: 0.06, G: 0.065, DX: 0.03, S: 0.095, SH: 0.1, F: 0.08, TH: 0.075, Z: 0.065, V: 0.055, DH: 0.05, HH: 0.065,
+                  CH: 0.105, JH: 0.08, M: 0.07, N: 0.065, W: 0.075, Y: 0.07, R: 0.075, L: 0.06 };
+  const CODA = { P: 0.07, T: 0.07, K: 0.075, TQ: 0.05, D: 0.06, DQ: 0.05, G: 0.06, S: 0.09, SH: 0.09, F: 0.085, TH: 0.07, Z: 0.07, V: 0.06, DH: 0.055, CH: 0.105,
+                 M: 0.08, N: 0.075, NG: 0.08, L: 0.075, R: 0.085 };
+  const VOT = { P: 0.03, T: 0.04, K: 0.048 }, BURST = { P: 0.008, T: 0.014, K: 0.02, B: 0.007, D: 0.01, G: 0.014 };
+  const PLACE = { M: 'B', N: 'D', NG: 'G' };
+  const ASP = 0.23, HISS_LEVEL = 0.5, BAR_HUM = 0.3, MURMUR = 0.8;      // breath, hiss, the hum behind b d g, the murmur of m n ng: against a vowel's 1 (set by measurement: docs/DATA.md)
+  const AIR = 0.15;                        // the breath that stays in a sung vowel, against the breath of an h (ASSUMED)
+  const VIB = 30;                          // cents each way, on a held note
+
+  // The glottal pulse: the flow through the vocal folds opening over 40 per cent of the period and closing over 16
+  // (Rosenberg's pulse, "Effect of glottal pulse shape on the quality of natural vowels", J. Acoust. Soc. Am. 49,
+  // 1971), as the lips radiate it (its slope): harmonics falling 6 dB an octave.
+  const NH = 64; let glot = null;
+  function glottis() {
+    if (glot) return glot;
+    const N = 2048, x = new Float64Array(N), Tp = 0.40 * N, Tn = 0.16 * N;
+    for (let n = 0; n < N; n++) x[n] = n < Tp ? 3 * (n / Tp) ** 2 - 2 * (n / Tp) ** 3 : n < Tp + Tn ? 1 - ((n - Tp) / Tn) ** 2 : 0;
+    const re = new Float32Array(NH + 1), im = new Float32Array(NH + 1), amp = new Float64Array(NH + 1);
+    for (let k = 1; k <= NH; k++) {
+      let a = 0, b = 0;
+      for (let n = 0; n < N; n++) { const d = x[n] - x[(n + N - 1) % N], w = 2 * Math.PI * k * n / N; a += d * Math.cos(w); b += d * Math.sin(w); }
+      re[k] = a; im[k] = b; amp[k] = Math.hypot(a, b);
+    }
+    glot = { re, im, amp }; return glot;
+  }
+  // how loud a vowel comes out at a pitch: the harmonics through the five resonators (used to even the notes out)
+  const tract = (f, v) => { let g = 1; for (let k = 0; k < 5; k++) { const F = k < 3 ? v[k] : F45[k - 3][0], B = k < 3 ? v[k + 3] : F45[k - 3][1], r = f / F; g /= Math.sqrt((1 - r * r) ** 2 + (r * B / F) ** 2); } return g; };
+  function loud(f0, v) { const a = glottis().amp; let e = 0; for (let k = 1; k <= NH && k * f0 < 6000; k++) e += (a[k] * tract(k * f0, v)) ** 2; return Math.sqrt(e) / a[1]; }
+  const LOUD_REF = 3.2;
+
+  // sing(notes): the singer's every movement for the whole piece, as tracks of [time, value] joined by straight lines:
+  // pitch f0 (Hz) and vibrato (cents); voicing av, breath ah, murmur an; the three formants F1-F3 and the sharpness of
+  // each (Q1-Q3, in dB as a Web Audio low-pass takes it); the hiss's bands a2-a6 and ab.
+  const TRACKS = ['f0', 'vib', 'av', 'ah', 'an', 'F1', 'F2', 'F3', 'Q1', 'Q2', 'Q3', 'a2', 'a3', 'a4', 'a5', 'a6', 'ab'];
+  const qdb = (f, b) => 20 * Math.log10(f / b);
+  function sing(notes) {
+    const T = {}; for (const n of TRACKS) T[n] = [];
+    const rest = VOW.AX;
+    const start = { f0: notes[0].hz, vib: 0, av: 0, ah: 0, an: 0, F1: rest[0], F2: rest[1], F3: rest[2], Q1: qdb(rest[0], rest[3]), Q2: qdb(rest[1], rest[4]), Q3: qdb(rest[2], rest[5]), a2: 0, a3: 0, a4: 0, a5: 0, a6: 0, ab: 0 };
+    for (const n of TRACKS) T[n].push([0, start[n]]);
+    // go(name, a, b, v): stay as it is until a, then move to v by b
+    const go = (name, a, b, v) => {
+      const tr = T[name], last = tr[tr.length - 1];
+      if (a > last[0] + 1e-4) tr.push([a, last[1]]);
+      tr.push([Math.max(b, tr[tr.length - 1][0] + 0.001), v]);
+    };
+    const form = (a, b, f) => { go('F1', a, b, f[0]); go('F2', a, b, f[1]); go('F3', a, b, f[2]); go('Q1', a, b, qdb(f[0], f[3])); go('Q2', a, b, qdb(f[1], f[4])); go('Q3', a, b, qdb(f[2], f[5])); };
+    const hiss = (a, b, spec, g) => { for (const k of BANDS) go('a' + k, a, b, spec && spec[k] ? g * HISS_LEVEL * (spec.g || 1) * Math.pow(10, (spec[k] - 60) / 20) : 0); };
+    const mix = (loc, v, k) => loc.map((x, j) => j < 3 ? x + k * (v[j] - x) : x);
+    const wide = (v, b1) => [v[0], v[1], v[2], b1, v[4], v[5]];
+    // where a stop's formants point: Klatt's are for a front vowel; before or after a back one a k or g is made farther back
+    const locus = (c, v) => { const base = c === 'TQ' ? 'T' : c === 'DQ' ? 'D' : c; return (base === 'K' || base === 'G') && v[1] < 1500 ? [CON[base][0], clamp(v[1] + 450, 1250, 1700), 2300, CON[base][3], CON[base][4], CON[base][5]] : CON[base]; };
+
+    const syl = notes.map((n) => { const k = n.ph.findIndex((x) => VOW[x] || DIPH[x]); return { n, on: n.ph.slice(0, k), nuc: n.ph[k], co: n.ph.slice(k + 1) }; });
+    const sum = (list, tab) => list.reduce((a, c) => a + tab[c], 0);
+    syl.forEach((s, i) => {
+      const nx = syl[i + 1], pv = syl[i - 1];
+      s.legato = !!nx && nx.n.t0 - s.n.t1 < 0.08;      // the next syllable follows at once
+      s.first = !pv || !pv.legato;                     // the first of a phrase
+      s.v1 = DIPH[s.nuc] ? DIPH[s.nuc][0] : VOW[s.nuc]; s.v2 = DIPH[s.nuc] ? DIPH[s.nuc][1] : s.v1;
+    });
+    // time: the vowel begins on the note; the consonants before it are taken from the end of the note before
+    syl.forEach((s, i) => {
+      const nx = syl[i + 1], co = sum(s.co, CODA);
+      if (s.sOn === undefined) s.sOn = 1;
+      if (s.legato) {
+        const on = sum(nx.on, ONSET), ioi = nx.n.t0 - s.n.t0, room = ioi - Math.max(0.05, 0.42 * ioi), k = on + co > 0 ? clamp(room / (on + co), 0.45, 1) : 1;
+        s.sCo = k; nx.sOn = k; s.vEnd = nx.n.t0 - k * (on + co);
+      } else {
+        const len = s.n.t1 - s.n.t0, k = co > 0 ? clamp((len - Math.max(0.05, 0.45 * len)) / co, 0.5, 1) : 1;
+        s.sCo = k; s.vEnd = s.n.t1 - k * co - (len > 0.5 ? 0.04 : 0.01);
+      }
+      s.vEnd = Math.max(s.vEnd, s.n.t0 + 0.04);
+    });
+
+    let voiced = false;                    // is the voice sounding as the next thing begins
+    // a consonant before the vowel, from a to b; nextF: the formants of what follows it. Says how the vowel is to begin.
+    const before = (c, a, b, nextF, L, afterS) => {
+      const d = b - a;
+      if (c === 'P' || c === 'T' || c === 'K') {
+        const vot = afterS ? 0.012 : Math.min(VOT[c], 0.5 * d), rel = b - vot, loc = locus(c, nextF), back = c === 'K' && nextF[1] < 1500;
+        go('av', a, a + 0.012, 0); go('an', a, a + 0.012, 0); go('ah', a, a + 0.01, 0); hiss(a, a + 0.008, null, 0);
+        form(a, a + Math.min(0.03, d / 2), mix(loc, nextF, 0.25));
+        hiss(rel, rel + 0.002, back ? HISS.KB : HISS[c], afterS ? 0.6 * L : L); hiss(rel + 0.6 * BURST[c], rel + BURST[c] + 0.008, null, 0);
+        if (!afterS) { go('ah', rel + 0.002, rel + 0.008, ASP * L); go('ah', b - 0.006, b + 0.014, 0); }
+        form(rel, b, wide(mix(loc, nextF, 0.7), 250));
+        voiced = false; return { tF: 0.03, tA: 0.02 };
+      }
+      if (c === 'B' || c === 'D' || c === 'G') {
+        const rel = b - 0.006, loc = locus(c, nextF);
+        go('av', a, a + 0.012, 0); go('an', a + 0.004, a + 0.016, BAR_HUM * L); go('ah', a, a + 0.01, 0); hiss(a, a + 0.008, null, 0);
+        form(a, a + Math.min(0.03, d / 2), mix(loc, nextF, 0.2));
+        hiss(rel, rel + 0.002, c === 'G' && nextF[1] < 1500 ? HISS.KB : HISS[c], 0.45 * L); hiss(rel + 0.5 * BURST[c], rel + BURST[c] + 0.004, null, 0);
+        go('an', rel, rel + 0.012, 0);
+        voiced = false; return { tF: 0.045, tF1: 0.02, tA: 0.015 };
+      }
+      if (c === 'DX') {
+        go('av', a, a + 0.008, 0.3 * L); form(a, a + 0.012, mix(CON.DX, nextF, 0.5));
+        voiced = true; return { tF: 0.022, tA: 0.012 };
+      }
+      if (c === 'S' || c === 'SH' || c === 'F' || c === 'TH') {
+        go('av', a, a + 0.015, 0); go('an', a, a + 0.015, 0); go('ah', a, a + 0.01, 0);
+        form(a + 0.01, a + 0.035, CON[c]);
+        hiss(a + 0.004, a + 0.024, HISS[c], L); hiss(b - 0.02, b + 0.004, null, 0);
+        voiced = false; return { tF: 0.04, tA: 0.022 };
+      }
+      if (c === 'Z' || c === 'V' || c === 'DH') {
+        const lv = c === 'Z' ? 0.3 : c === 'V' ? 0.25 : 0.22;
+        go('av', a, a + 0.015, lv * L); go('an', a, a + 0.015, 0.12 * L); go('ah', a, a + 0.01, 0);
+        form(a, a + 0.025, CON[c]);
+        hiss(a + 0.004, a + 0.02, HISS[c], 0.5 * L); hiss(b - 0.015, b + 0.004, null, 0);
+        go('an', b - 0.01, b + 0.01, 0);
+        voiced = true; return { tF: 0.035, tA: 0.015 };
+      }
+      if (c === 'HH') {
+        go('av', a, a + 0.015, 0); go('an', a, a + 0.015, 0);
+        form(a, a + 0.02, wide(nextF, 300));
+        go('ah', a + 0.004, a + 0.02, 1.1 * ASP * L); go('ah', b - 0.006, b + 0.016, 0);
+        voiced = false; return { tF: 0.02, tA: 0.025 };
+      }
+      if (c === 'CH' || c === 'JH') {
+        const rel = a + (c === 'CH' ? 0.42 : 0.5) * d;
+        go('av', a, a + 0.012, 0); go('ah', a, a + 0.01, 0); hiss(a, a + 0.008, null, 0);
+        if (c === 'JH') { go('an', a + 0.004, a + 0.016, BAR_HUM * L); go('an', rel, rel + 0.012, 0); } else go('an', a, a + 0.012, 0);
+        form(a, a + 0.03, CON[c]);
+        hiss(rel, rel + 0.004, HISS[c], (c === 'CH' ? 1 : 0.7) * L); hiss(b - 0.025, b + 0.004, null, 0);
+        voiced = false; return { tF: 0.04, tA: 0.02 };
+      }
+      if (c === 'M' || c === 'N') {
+        form(a, a + 0.012, CON[c]); go('av', a, a + 0.012, 0.25 * L); go('an', a, a + 0.012, MURMUR * L); go('ah', a, a + 0.01, 0);
+        go('an', b - 0.004, b + 0.008, 0);
+        form(b - 0.004, b + 0.006, mix(CON[PLACE[c]], nextF, 0.5));
+        voiced = true; return { tF: 0.035, tA: 0.012, tv: b + 0.006 };
+      }
+      // w, y, r, l: the formants stand in the consonant, then slide to the vowel across the beat
+      const tr = c === 'L' ? 0.045 : 0.07;
+      form(a, a + Math.min(0.03, 0.5 * d), CON[c]);
+      go('av', a, a + 0.02, (c === 'L' ? 0.8 : c === 'W' ? 0.85 : 1) * L); go('an', a, a + 0.02, 0); go('ah', a, a + 0.012, 0);
+      voiced = true; return { tF: tr, tA: 0.03, tv: b - 0.35 * tr };
+    };
+    // a consonant after the vowel, from a to b; lastF: the vowel's formants as it ends; pause: nothing follows at once
+    const after = (c, a, b, lastF, L, pause) => {
+      const d = b - a;
+      if (c === 'P' || c === 'T' || c === 'K' || c === 'TQ') {
+        const ap = Math.min(0.03, 0.4 * d), loc = locus(c, lastF);
+        form(a, a + ap, mix(loc, lastF, 0.45)); go('av', a + ap - 0.006, a + ap + 0.008, 0); go('an', a + ap - 0.006, a + ap + 0.008, 0);
+        if (c !== 'TQ') {      // let go: a small burst and a breath (before a pause, after the tongue has held a moment)
+          const rel = pause ? a + ap + 0.055 : b - 0.022;
+          hiss(rel, rel + 0.002, c === 'K' && lastF[1] < 1500 ? HISS.KB : HISS[c], 0.55 * L); hiss(rel + 0.008, rel + 0.02, null, 0);
+          go('ah', rel + 0.002, rel + 0.008, 0.4 * ASP * L); go('ah', rel + 0.014, b + 0.006, 0);
+        }
+        voiced = false; return;
+      }
+      if (c === 'D' || c === 'DQ' || c === 'G') {
+        const ap = Math.min(0.03, 0.4 * d), loc = locus(c, lastF);
+        form(a, a + ap, mix(loc, lastF, 0.45)); go('av', a + ap - 0.006, a + ap + 0.008, 0);
+        go('an', a + ap, a + ap + 0.012, BAR_HUM * L); go('an', b - 0.014, b, 0);
+        if (c !== 'DQ' && pause) { hiss(b, b + 0.002, HISS[c], 0.3 * L); hiss(b + 0.006, b + 0.014, null, 0); }
+        voiced = false; return;
+      }
+      if (c === 'S' || c === 'SH' || c === 'F' || c === 'TH' || c === 'CH') {
+        form(a, a + 0.03, CON[c]); go('av', a, a + 0.02, 0); go('an', a, a + 0.02, 0);
+        const on = c === 'CH' ? a + 0.4 * d : a + 0.008;
+        hiss(on, on + (c === 'CH' ? 0.004 : 0.02), HISS[c], L); hiss(b - 0.025, b, null, 0);
+        voiced = false; return;
+      }
+      if (c === 'Z' || c === 'V' || c === 'DH') {
+        const lv = c === 'Z' ? 0.3 : c === 'V' ? 0.25 : 0.22;
+        form(a, a + 0.03, CON[c]); go('av', a, a + 0.02, lv * L); go('an', a, a + 0.02, 0.12 * L);
+        hiss(a + 0.008, a + 0.025, HISS[c], 0.5 * L); hiss(b - 0.02, b, null, 0);
+        voiced = true; return;
+      }
+      if (c === 'M' || c === 'N' || c === 'NG') {
+        const ap = Math.min(0.03, 0.3 * d), t = a + ap;
+        form(a, t, mix(locus(PLACE[c], lastF), lastF, 0.5));
+        form(t, t + 0.008, CON[c]); go('av', t, t + 0.008, 0.25 * L); go('an', t, t + 0.008, MURMUR * L);
+        voiced = true; return;
+      }
+      if (c === 'L') { form(a, a + Math.min(0.06, 0.8 * d), VOW.EL); go('av', a, a + 0.04, 0.75 * L); voiced = true; return; }
+      if (c === 'R') { form(a, a + Math.min(0.07, 0.85 * d), VOW.ER); go('av', a, a + 0.04, 0.9 * L); voiced = true; return; }
+    };
+
+    syl.forEach((s, i) => {
+      const n = s.n, t0 = n.t0;
+      // loudness: the beat's weight, and the note evened against what the vowel gives at this pitch
+      const accent = n.long ? 1 : n.beat === 0 ? 0.97 : 0.9;
+      const L = accent * clamp(Math.pow(LOUD_REF / loud(n.hz, s.v1), 0.75), 0.45, 1.6);
+      // pitch: a little slide from the note before; a phrase's first note comes up from just under
+      const onDur = s.sOn * sum(s.on, ONSET);
+      if (s.first) { go('f0', t0 - onDur - 0.05, t0 - onDur - 0.04, n.hz * Math.pow(2, -35 / 1200)); go('f0', t0 - 0.02, t0 + 0.05, n.hz); }
+      else { const pv = syl[i - 1].n, g = Math.abs(n.m - pv.m) <= 2 ? 0.06 : 0.045; go('f0', t0 - 0.6 * g, t0 + 0.4 * g, n.hz); }
+      // the consonants before the vowel, the last ending on the note
+      let a = t0 - onDur, how = { tF: 0.03, tA: 0.03 };
+      s.on.forEach((c, k) => {
+        const b = a + s.sOn * ONSET[c], nc = s.on[k + 1], glide = nc && 'WYRL'.includes(nc);
+        how = before(c, a, b, nc && CON[nc] ? CON[nc] : s.v1, L, s.on[k - 1] === 'S');
+        if (glide && !voiced) how.tA = 0.02;
+        a = b;
+      });
+      // the vowel
+      const tv = how.tv === undefined ? t0 : how.tv, dur = s.vEnd - t0;
+      if (how.tF1) { go('F1', tv, tv + how.tF1, s.v1[0]); go('Q1', tv, tv + how.tF1, qdb(s.v1[0], s.v1[3])); }
+      form(tv, tv + how.tF, s.v1);
+      if (!s.on.length && voiced) { go('av', t0 - 0.035, t0 - 0.008, 0.55 * L); how.tA = 0.02; }      // vowel on vowel: a dip to part them
+      go('av', t0 - 0.006, t0 + how.tA, L); go('an', t0 - 0.006, t0 + 0.01, 0); go('ah', t0 - 0.006, t0 + 0.014, AIR * ASP * L);      // (a little breath stays in the tone)
+      voiced = true;
+      if (dur > 0.5) { go('av', t0 + 0.2 * dur, t0 + 0.55 * dur, 1.07 * L); go('av', t0 + 0.6 * dur, s.vEnd, 0.85 * L); }
+      else if (dur > 0.2) go('av', t0 + 0.5 * dur, s.vEnd, 0.92 * L);
+      if (DIPH[s.nuc]) { const gl = clamp(0.45 * dur, 0.05, 0.17); form(s.vEnd - gl, s.vEnd - 0.004, s.v2); }
+      // vibrato comes in after the note has begun
+      const held = (s.legato ? syl[i + 1].n.t0 : n.t1) - t0;
+      if (held >= 0.4) { go('vib', t0 + 0.16, t0 + Math.min(0.5, 0.55 * held), held > 1 ? 1.2 * VIB : VIB); go('vib', t0 + held - 0.07, t0 + held - 0.01, 0); }
+      go('ah', s.vEnd - 0.012, s.vEnd, 0);
+      // the consonants after it
+      a = s.vEnd;
+      s.co.forEach((c) => { const b = a + s.sCo * CODA[c]; after(c, a, b, s.v2, L, !s.legato); a = b; });
+      // the end of a phrase: the voice dies away, and falls a shade
+      if (!s.legato) {
+        if (voiced) { go('av', a, a + 0.07, 0); go('an', a, a + 0.07, 0); go('f0', a - 0.03, a + 0.07, n.hz * Math.pow(2, -20 / 1200)); }
+        hiss(a + 0.03, a + 0.05, null, 0); go('ah', a + 0.03, a + 0.05, 0);
+        voiced = false;
+      }
+      s.cEnd = a;
+    });
+    T.syl = syl.map((s) => ({ t0: s.n.t0, vEnd: s.vEnd, cEnd: s.cEnd, on: s.sOn * sum(s.on, ONSET), text: s.n.text, hz: s.n.hz, m: s.n.m, nuc: s.nuc, v1: s.v1, v2: s.v2 }));
+    return T;
+  }
+  // a track's value at a time
+  const at = (tr, t) => { let lo = 0, hi = tr.length - 1; if (t <= tr[0][0]) return tr[0][1]; if (t >= tr[hi][0]) return tr[hi][1]; while (hi - lo > 1) { const m = (lo + hi) >> 1; if (tr[m][0] <= t) lo = m; else hi = m; } const a = tr[lo], b = tr[hi]; return a[1] + (b[1] - a[1]) * (t - a[0]) / (b[0] - a[0]); };
+
+  // ---------------------------------------------------------------------------------------------------------------
+  // The band's instruments: FM voices as web/music.js makes them (ElMusic.fm; the clarinet is its clarinet with a
+  // little vibrato). For each: [multiple of the note's frequency, the voice's settings].
+  const band = (small) => ({
+    // a tuba, with its octave: on a phone's small loudspeaker, which gives little below 180 Hz, the octave and the
+    // twelfth carry the line
+    tuba: small
+      ? [[1, { ratio: 1, index: 1.6, index2: 1.0, iTau: 0.09, attack: 0.03, decay: 0.3, sustain: 0.7, release: 0.06, gain: 0.15 }],
+         [2, { ratio: 1, index: 1.3, index2: 0.8, iTau: 0.07, attack: 0.025, decay: 0.25, sustain: 0.6, release: 0.05, gain: 0.26 }],
+         [3, { ratio: 1, index: 0.5, attack: 0.025, decay: 0.2, sustain: 0.5, release: 0.05, gain: 0.1 }]]
+      : [[1, { ratio: 1, index: 1.5, index2: 0.85, iTau: 0.09, attack: 0.03, decay: 0.3, sustain: 0.7, release: 0.06, gain: 0.3 }],
+         [2, { ratio: 1, index: 0.9, index2: 0.5, iTau: 0.07, attack: 0.025, decay: 0.25, sustain: 0.55, release: 0.05, gain: 0.09 }]],
+    banjo: [[1, { ratio: 1, index: 3.4, index2: 0.5, iTau: 0.04, attack: 0.002, pluck: true, decay: 0.1, gain: 0.1 }]],
+    clar: [[1, { ratio: 2, index: 1.6, index2: 1.05, iTau: 0.07, attack: 0.03, release: 0.07, gain: 0.12, vib: 8, vibIn: 0.22, vibRate: 5.2 }]],
+    // a trumpet; its mute is a filter after it
+    trpt: [[1, { ratio: 1, index: 1.2, index2: 2.6, iTau: 0.03, attack: 0.025, release: 0.06, gain: 0.1, vib: 10, vibIn: 0.2, vibRate: 5.8 }]],
+    block: [[1, { ratio: 2.41, index: 1.4, index2: 0.2, iTau: 0.012, attack: 0.001, pluck: true, decay: 0.028, gain: 0.1 }]],
+  });
+  const PAN = { tuba: 0, banjo: -0.25, clar: 0.3, trpt: -0.15, block: -0.2 };
+  const MIX = { voice: 0.16, tuba: 0.65, banjo: 1.15, clar: 0.9, trpt: 1.0, block: 0.8, brush: 0.05 };
+
+  // noise for breath, hiss and brushes; and the slow unsteadiness of a sung pitch (a few slow waves, 11 s round)
+  const rng = (seed) => () => { seed = (seed + 0x6D2B79F5) | 0; let t = Math.imul(seed ^ (seed >>> 15), 1 | seed); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
+  function buffers(ctx) {
+    const r = rng(1922), n = ctx.createBuffer(1, ctx.sampleRate * 2, ctx.sampleRate), d = n.getChannelData(0);
+    for (let i = 0; i < d.length; i++) d[i] = r() * 2 - 1;
+    const w = ctx.createBuffer(1, 1024, ctx.sampleRate), e = w.getChannelData(0);
+    for (const [k, a] of [[3, 1], [7, 0.8], [13, 0.6], [23, 0.4], [41, 0.3]]) { const ph = r() * 6.283; for (let i = 0; i < 1024; i++) e[i] += a * Math.sin(2 * Math.PI * k * i / 1024 + ph); }
+    return { noise: n, wander: w };
+  }
+
+  // ---------------------------------------------------------------------------------------------------------------
+  // One playing of it: everything made for it is kept here, so that stopping can stop and disconnect all of it.
+  let cur = null;                          // the one playing now
+  const opts = { voice: 1, band: 1, direct: false, notes: null, whisper: false, only: null };      // (for renders that measure: one part alone; past the engine's compressor; test syllables; the pulses changed for noise, which shows the resonators' peaks exactly; one instrument of the band)
+  function open(ctx, dest, small, from) {
+    const S = { ctx, nodes: [], sources: [], live: [], idx: {}, timer: 0, ending: 0, hidden: false, peak: 0 };
+    const mk = (n) => { S.nodes.push(n); return n; };
+    const gain = (v) => { const g = mk(ctx.createGain()); g.gain.value = v; return g; };
+    const biq = (type, f, q, g) => { const b = mk(ctx.createBiquadFilter()); b.type = type; b.frequency.value = f; if (q !== undefined) b.Q.value = q; if (g !== undefined) b.gain.value = g; return b; };
+    const src = (n, when) => { S.sources.push(n); n.start(when || 0); return n; };
+    const pan = (v, to) => { if (!ctx.createStereoPanner || !v) return to; const p = mk(ctx.createStereoPanner()); p.pan.value = v; p.connect(to); return p; };
+    // out: the level and the fade; before it a high-pass, since an FM voice whose two sines are at one frequency has a
+    // steady push in it that follows the note's loudness (nothing to hear, but it would count against the peak)
+    S.out = gain(0); S.out.connect(dest);
+    const hp = biq('highpass', 38, -3); hp.connect(S.out);
+    const voiceBus = gain(MIX.voice * opts.voice), bandBus = gain(opts.band); voiceBus.connect(hp); bandBus.connect(hp);
+    const buf = buffers(ctx);
+    const noise = mk(ctx.createBufferSource()); noise.buffer = buf.noise; noise.loop = true; src(noise);
+
+    // the singer
+    const g = glottis(), P = {};
+    const voice = mk(ctx.createOscillator()); voice.setPeriodicWave(ctx.createPeriodicWave(g.re, g.im)); P.f0 = voice.frequency;
+    const vib = mk(ctx.createOscillator()); vib.frequency.value = 5.6; const vibG = gain(0); vib.connect(vibG); vibG.connect(voice.detune); P.vib = vibG.gain;
+    const wander = mk(ctx.createBufferSource()); wander.buffer = buf.wander; wander.loop = true; wander.playbackRate.value = 1024 / (ctx.sampleRate * 11);
+    const wanderG = gain(5); wander.connect(wanderG); wanderG.connect(voice.detune);
+    const av = gain(0), ah = gain(0), an = gain(0); P.av = av.gain; P.ah = ah.gain; P.an = an.gain;
+    const breath = biq('highpass', 900, -3); noise.connect(breath); breath.connect(ah); (opts.whisper ? noise : voice).connect(av);
+    let prev = null;
+    for (let k = 0; k < 5; k++) {
+      const r = biq('lowpass', k < 3 ? VOW.AX[k] : F45[k - 3][0], k < 3 ? qdb(VOW.AX[k], VOW.AX[k + 3]) : qdb(F45[k - 3][0], F45[k - 3][1]));
+      if (k < 3) { P['F' + (k + 1)] = r.frequency; P['Q' + (k + 1)] = r.Q; }
+      if (prev) prev.connect(r); else { av.connect(r); ah.connect(r); }
+      prev = r;
+    }
+    // The formants above the fifth are not made, but a real tract has them, and together they lift what is below them:
+    // by about 1 dB at 1 kHz, 6 at 2.3 kHz and 11 at 3 kHz for a tract 17.5 cm long (the "higher-pole correction" of
+    // Fant's theory, worked out here from formants at 5.5, 6.5, 7.5 kHz and on). A shelf stands in for it.
+    const upper = biq('highshelf', 2600, undefined, 12); prev.connect(upper); upper.connect(voiceBus);
+    const hum = biq('lowpass', 300, 2); voice.connect(hum); hum.connect(an); an.connect(voiceBus);
+    for (const k of BANDS) {
+      const gk = gain(0); P['a' + k] = gk.gain;
+      const f = k === 'b' ? biq('lowpass', 7000, -3) : biq('bandpass', BAND_HZ[k][0], BAND_HZ[k][1]);
+      noise.connect(f); f.connect(gk); gk.connect(voiceBus);
+    }
+    src(voice); src(vib); src(wander);
+    S.P = P;
+
+    // the band: each instrument's notes into its own place between left and right
+    const specs = band(small); S.inst = {};
+    for (const i in specs) {
+      const inp = gain(opts.only && opts.only !== i ? 0 : MIX[i]), to = pan(PAN[i], bandBus); S.inst[i] = { to: inp, voices: specs[i] };
+      if (i !== 'trpt') { inp.connect(to); continue; }
+      // the trumpet's mute: thin and nasal
+      const a = biq('highpass', 650, -3), b = biq('peaking', 1700, 1.4, 9), c = biq('lowpass', 4200, -3);
+      inp.connect(a); a.connect(b); b.connect(c); c.connect(to);
+    }
+    const brushF = biq('bandpass', 3400, 0.8), brushG = gain(0); noise.connect(brushF); brushF.connect(brushG); brushG.connect(pan(0.15, bandBus)); S.brush = brushG.gain;
+
+    // where it begins: `from` seconds into the piece (the top, but for renders that want one phrase)
+    const pc = score();
+    S.pc = pc; S.base = ctx.currentTime + 0.12 - from; S.done = from; S.loop = 0;
+    for (const name of TRACKS) { const tr = pc.tracks[name]; let k = 0; while (k < tr.length && tr[k][0] <= from) k++; S.idx[name] = k; P[name].setValueAtTime(at(tr, from), ctx.currentTime); }
+    { let k = 0; while (k < pc.band.length && pc.band[k].t < from) k++; S.idx.band = k; }
+    S.bandLoop = 0; S.trLoop = {}; for (const name of TRACKS) S.trLoop[name] = 0;
+    S.out.gain.setValueAtTime(0, ctx.currentTime); S.out.gain.linearRampToValueAtTime(LEVEL, ctx.currentTime + 0.1);
+    return S;
+  }
+  // set everything due before `to` (seconds into the playing, all rounds counted)
+  function fill(S, to) {
+    const ctx = S.ctx, now = ctx.currentTime, pc = S.pc;
+    for (const name of TRACKS) {
+      const tr = pc.tracks[name], p = S.P[name];
+      for (;;) {
+        if (S.idx[name] >= tr.length) { S.idx[name] = 0; S.trLoop[name]++; }
+        const e = tr[S.idx[name]], t = S.trLoop[name] * LOOP + e[0];
+        if (t >= to) break;
+        p.linearRampToValueAtTime(e[1], S.base + t); S.idx[name]++;
+      }
+    }
+    for (; pc.band.length;) {
+      if (S.idx.band >= pc.band.length) { S.idx.band = 0; S.bandLoop++; }
+      const e = pc.band[S.idx.band], t = S.bandLoop * LOOP + e.t;
+      if (t >= to) break;
+      S.idx.band++;
+      const when = Math.max(S.base + t, now);
+      if (e.i === 'brush') { S.brush.setValueAtTime(0, when); S.brush.linearRampToValueAtTime(opts.only ? 0 : MIX.brush * e.v, when + 0.004); S.brush.setTargetAtTime(0, when + 0.004, 0.03); continue; }
+      const inst = S.inst[e.i], f = hz(e.m);
+      for (const [mul, o] of inst.voices) S.live.push(window.ElMusic.fm(ctx, inst.to, f * mul, when, e.d, e.v === 1 ? o : Object.assign({}, o, { gain: o.gain * e.v })));
+    }
+    S.done = to; S.loop = Math.floor(to / LOOP);
+  }
+  // the timer's step: everything due up to AHEAD seconds from now
+  function tick(S) {
+    const ctx = S.ctx, now = ctx.currentTime, pc = S.pc;
+    if (S.ending) return;
+    const hidden = typeof document !== 'undefined' && document.hidden && !S.offline;
+    if (hidden) { if (!S.hidden) { S.hidden = true; S.out.gain.setTargetAtTime(0, now, 0.05); } return; }      // a page out of sight is silent, as the simulator's is
+    if (S.hidden || now > S.base + S.done + 0.02) {      // back in sight, or the timer was held up: take it up again from where it stood
+      S.base = now + 0.1 - S.done;
+      for (const name of TRACKS) { const p = S.P[name]; p.cancelScheduledValues(now); p.setValueAtTime(at(pc.tracks[name], S.done - S.loop * LOOP), now); }
+      if (S.hidden) { S.hidden = false; S.out.gain.cancelScheduledValues(now); S.out.gain.setTargetAtTime(LEVEL, now, 0.08); }
+    }
+    fill(S, now + AHEAD - S.base);
+    if (S.live.length) S.live = S.live.filter((v) => v.stop > now);      // (a note that has ended has disconnected itself: ElMusic.fm)
+    S.peak = Math.max(S.peak, S.nodes.length + S.live.reduce((a, v) => a + (v.lfo ? 6 : 4), 0));
+  }
+  // Stop one playing. All that is to sound during the fade is set now, and every source is told now to stop at the
+  // fade's end: both on the audio clock, so that the fade is whole and the stopping happens though the page be busy
+  // loading the simulator. After the end every node is disconnected.
+  function close(S, fade) {
+    if (S.ending) return;
+    const ctx = S.ctx, now = ctx.currentTime, when = now + fade;
+    if (S.timer) { clearInterval(S.timer); S.timer = 0; }
+    if (!S.hidden && now <= S.base + S.done + 0.02) fill(S, when - S.base);
+    S.ending = when;
+    const g = S.out.gain; g.cancelScheduledValues(now); g.setValueAtTime(S.hidden ? 0 : g.value, now); g.linearRampToValueAtTime(0, when);
+    const halt = (n) => { try { n.stop(when); } catch (x) {} };
+    for (const n of S.sources) halt(n);
+    for (const v of S.live) if (v.stop > when) { halt(v.car); halt(v.mod); if (v.lfo) halt(v.lfo); }
+    const free = () => {
+      if (S.freed) return;
+      for (const v of S.live) for (const n of [v.car, v.mod, v.dev, v.amp, v.lfo]) if (n) { try { n.disconnect(); } catch (x) {} }
+      for (const n of S.nodes) { try { n.disconnect(); } catch (x) {} }
+      S.live = []; S.nodes = []; S.sources = []; S.P = {}; S.inst = {}; S.freed = true;
+    };
+    S.free = free;
+    if (S.offline) return;
+    S.freeTimer = setTimeout(free, fade * 1000 + 80);
+    // ... and looked for at every picture too: a timer can come late when the page has been busy for seconds (the
+    // simulator being started), and the simulator's first picture, which opens its own sound, must find nothing of this
+    // left. This was asked for before the simulator asks for its first picture, so it is answered first.
+    if (typeof requestAnimationFrame === 'function') { const look = () => { if (S.freed) return; if (ctx.currentTime >= when) { clearTimeout(S.freeTimer); free(); } else requestAnimationFrame(look); }; requestAnimationFrame(look); }
+  }
+
+  function start(o) {
+    const E = window.ElSound; if (!E || !window.ElMusic) return false;
+    E.start(); const ctx = E.ctx; if (!ctx) return false;
+    const offline = typeof ctx.startRendering === 'function';
+    if (ctx.state === 'suspended' && !offline) { try { const p = ctx.resume(); if (p && p.catch) p.catch(() => {}); } catch (x) {} }
+    // An iPhone's silent switch mutes a page unless it asks to play as media does: web/electroliner.js asks at load; this
+    // asks the same, in case the music is started before that has run (it changes nothing if it has).
+    try { if (navigator.audioSession && navigator.audioSession.type !== 'playback') navigator.audioSession.type = 'playback'; } catch (x) {}
+    if (cur && !cur.ending) return true;                 // playing already
+    if (!E.isOn()) return false;                         // the sound is switched off: nothing is made
+    if (cur && !cur.freed) { clearTimeout(cur.freeTimer); cur.out.gain.cancelScheduledValues(ctx.currentTime); cur.out.gain.setValueAtTime(0, ctx.currentTime); if (cur.free) cur.free(); }      // one still fading: gone at once, so there are never two
+    let small = false; try { small = matchMedia('(pointer: coarse)').matches; } catch (x) {}
+    if (o && o.small !== undefined) small = o.small;
+    const S = open(ctx, opts.direct || !E.music ? ctx.destination : E.music, small, (o && o.from) || 0);
+    S.offline = offline; cur = S;
+    if (!offline) S.timer = setInterval(() => tick(S), EVERY * 1000);
+    tick(S);
+    return true;
+  }
+  function stop(fade) {
+    if (!cur || cur.ending) return;
+    close(cur, Math.max(0.02, fade === undefined ? 0.3 : +fade || 0));
+  }
+  return { start, stop, get playing() { return !!cur && !cur.ending; },
+           // (for the renders that check it: tools/render_sound.js's way, a step of the timer by hand)
+           _tick() { if (cur) tick(cur); }, _opts: opts, _score: score, _session: () => cur, _loop: LOOP };
+})();

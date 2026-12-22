@@ -158,7 +158,7 @@ static void test_drive() {
     sim_init();
     Sim& s = sim_get();
     const RouteData& rd = *s.world.route;
-    int base = soft_live_meshes() - world_mesh_count(s.world);       // train, sky, signals
+    int base = soft_live_meshes() - sim_mesh_count();       // train, sky, signals
     double target = route_length(rd) - 6, t = 0, vmax = 0;
     int maxLoaded = 0, frames = 0, crossed = 0; static bool met[MAX_CROSSINGS];
     const double dt = 1.0 / 30, vline = 31;
@@ -171,7 +171,7 @@ static void test_drive() {
         t += dt; frames++;
         vmax = fmax(vmax, tr.v);
         if (s.world.loadedCount > maxLoaded) maxLoaded = s.world.loadedCount;
-        CHECK(soft_live_meshes() == base + world_mesh_count(s.world), "mesh leak: %d live, %d sections", soft_live_meshes(), s.world.loadedCount);
+        CHECK(soft_live_meshes() == base + sim_mesh_count(), "mesh leak: %d live, %d sections", soft_live_meshes(), s.world.loadedCount);
         CHECK(tr.v == tr.v && tr.s == tr.s, "NaN");
         // the train must always be standing on loaded ground
         int sec = (int)(tr.s / SECTION_LEN);
@@ -209,7 +209,7 @@ static void test_drive() {
         }
         if (left < 0.5 && tr.v == 0) break;
     }
-    int span = (int)((LOAD_AHEAD + LOAD_BEHIND + 2 * KEEP_MARGIN) / SECTION_LEN) + 2;
+    int span = (int)((quality().loadAhead + quality().loadBehind + 2 * KEEP_MARGIN) / SECTION_LEN) + 2;
     CHECK(s.stoppedAt == 27 && s.stopsMade == 1, "stop at Milwaukee not noted: at %d, made %d", s.stoppedAt, s.stopsMade);
     CHECK(fabs(s.train.s - target) < 3, "stopped %.1f m from the mark", s.train.s - target);
     CHECK(t < 1900, "took %.0f s", t);
@@ -255,10 +255,10 @@ static void test_light() {
     sim_frame(0.03, 96, 54);
     sim_configure(0, 2, 1950, 157, 3 * 3600, 1);
     CHECK(s.light[13] > 0.05 && s.light[13] < 0.12, "3 a.m.: few lamps, %.2f", s.light[13]);
-    int before = soft_live_meshes() - world_mesh_count(s.world);
+    int before = soft_live_meshes() - sim_mesh_count();
     sim_configure(0, 2, 1950, 20, 13 * 3600, 0);                                       // winter: everything rebuilt, nothing leaked
     sim_frame(0.03, 96, 54);
-    CHECK(s.world.season.snow && soft_live_meshes() - world_mesh_count(s.world) == before, "winter rebuild leaked meshes");
+    CHECK(s.world.season.snow && soft_live_meshes() - sim_mesh_count() == before, "winter rebuild leaked meshes");
 }
 
 // back the other way on the other track: Milwaukee to Dempster Street
@@ -270,13 +270,13 @@ static void test_southbound() {
     CHECK(tr.dir == -1 && s.stoppedAt == 27, "southbound start: dir %d at %d", tr.dir, s.stoppedAt);
     double start = tr.s, target = 0, t = 0;
     for (int i = 0; i < s.world.scene->nstations; i++) if (s.world.scene->stations[i].kind == STATION_MAIN) target = s.world.scene->stations[i].s - 40;
-    int base = soft_live_meshes() - world_mesh_count(s.world), crossed = 0;
+    int base = soft_live_meshes() - sim_mesh_count(), crossed = 0;
     while (t < 400) {
         double left = tr.s - target, vt = fmin(27, sqrt(fmax(2 * 0.55 * (left - 1.0), 0)));
         tr.lever = left < 0.3 && tr.v < 0.3 ? -1 : fmax(-1, fmin(1, (vt - tr.v) * 0.8));
         if ((int)(t * 30) % 30 == 0) sim_frame(1.0 / 30, 96, 54); else sim_step(1.0 / 30);
         t += 1.0 / 30;
-        CHECK(soft_live_meshes() == base + world_mesh_count(s.world), "mesh leak southbound");
+        CHECK(soft_live_meshes() == base + sim_mesh_count(), "mesh leak southbound");
         double q, lat;
         V3 nose = train_frame(tr, rd, 0).p;
         route_locate(rd, nose.x, nose.z, q, lat);
@@ -302,14 +302,14 @@ static void test_city_southbound() {
     double target = 0, t = 0, start = tr.s; int nth = 0;
     for (int i = 0; i < s.world.scene->nstations; i++) if (s.world.scene->stations[i].kind == STATION_L_STOP && ++nth == 9) { target = s.world.scene->stations[i].s + 12 - 40; break; }      // the ninth 'L' stop: Belmont
     CHECK(tr.dir == -1 && s.stoppedAt == 16 && fabs(start - ROUTE_HOWARD) < 150, "start at Howard: dir %d at %d, s=%.0f", tr.dir, s.stoppedAt, start);
-    int base = soft_live_meshes() - world_mesh_count(s.world), maxLoaded = 0;
+    int base = soft_live_meshes() - sim_mesh_count(), maxLoaded = 0;
     while (t < 1000) {
         // not too fast for the sharp curves at Sheridan Road: the train has no speed limits of its own yet
         double left = tr.s - target, vt = fmin(tr.s < ROUTE_HOWARD - 7280 ? 12 : 27, sqrt(fmax(2 * 0.55 * (left - 1.0), 0)));
         tr.lever = left < 0.3 && tr.v < 0.3 ? -1 : fmax(-1, fmin(1, (vt - tr.v) * 0.8));
         if ((int)(t * 30) % 60 == 0) sim_frame(1.0 / 30, 96, 54); else sim_step(1.0 / 30);
         t += 1.0 / 30;
-        CHECK(soft_live_meshes() == base + world_mesh_count(s.world), "mesh leak in the city");
+        CHECK(soft_live_meshes() == base + sim_mesh_count(), "mesh leak in the city");
         double q, lat;
         V3 nose = train_frame(tr, rd, 0).p;
         route_locate(rd, nose.x, nose.z, q, lat);
@@ -327,12 +327,12 @@ static void test_city_southbound() {
 static void test_short_run() {
     sim_init();
     Sim& s = sim_get();
-    int base = soft_live_meshes() - world_mesh_count(s.world);
+    int base = soft_live_meshes() - sim_mesh_count();
     double start = s.train.s;
     for (int f = 0; f < 2400 && s.train.s < start + 1000; f++) {
         s.train.lever = s.train.v < 18 ? 1 : 0;
         if (f % 30 == 0) sim_frame(1.0 / 30, 96, 54); else sim_step(1.0 / 30);
-        CHECK(soft_live_meshes() == base + world_mesh_count(s.world), "mesh leak");
+        CHECK(soft_live_meshes() == base + sim_mesh_count(), "mesh leak");
         CHECK(s.world.sections[(int)(s.train.s / SECTION_LEN)].loaded, "section under the train not loaded");
         CHECK(s.train.v == s.train.v && s.train.s == s.train.s, "NaN");
     }
@@ -510,13 +510,13 @@ static void test_segment(int from, int to) {
     }
     CHECK(from >= 0 && to >= 0 && from < nm && to < nm && from != to, "stations %d to %d of %d", from, to, nm);
     double target = marks[to] - (tr.dir < 0 ? 40 : 0);
-    int base = soft_live_meshes() - world_mesh_count(s.world);
+    int base = soft_live_meshes() - sim_mesh_count();
     while (t < 1500) {
         double left = (target - tr.s) * tr.dir, vt = fmin(27, sqrt(fmax(2 * 0.55 * (left - 1.0), 0)));
         tr.lever = left < 0.3 && tr.v < 0.3 ? -1 : fmax(-1, fmin(1, (vt - tr.v) * 0.8));
         if ((int)(t * 30) % 30 == 0) sim_frame(1.0 / 30, 96, 54); else sim_step(1.0 / 30);
         t += 1.0 / 30; vmax = fmax(vmax, tr.v);
-        CHECK(soft_live_meshes() == base + world_mesh_count(s.world), "mesh leak");
+        CHECK(soft_live_meshes() == base + sim_mesh_count(), "mesh leak");
         CHECK(tr.v == tr.v && tr.s == tr.s, "NaN");
         CHECK(s.world.sections[(int)(tr.s / SECTION_LEN)].loaded, "section under the train not loaded at %.0f", tr.s);
         double q, lat; V3 nose = train_frame(tr, rd, 0).p;
@@ -593,6 +593,7 @@ static void perf_sections() {
 }
 int main(int argc, char** argv) {
     { extern bool WORLD_NO_XING; if (getenv("NO_XING")) WORLD_NO_XING = true; }
+    if (getenv("QUALITY")) sim_quality(atoi(getenv("QUALITY")));      // (QUALITY=0..3: the render quality, Low to Ultra; Ultra without it)
     if (getenv("LINE")) sim_line(atoi(getenv("LINE")));      // (LINE=1: the Evanston line, src/line.h)      // (for comparing section build times with the streets as before 0.2.17)
     // `test quick`: everything but the long drives (a minute or so). The full run drives the
     // whole line both ways and is for changes to the track, the scene data or the streaming.
