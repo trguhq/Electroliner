@@ -6891,3 +6891,267 @@ course, and the nearest a car on another track came to the player's train).
   southbound train at each of five stations; and CTA trains turned onto another course. The route's own track, its
   length and every station's place are as they were.
 Not driven by hand.
+
+## The Field, One LaSalle Street, American National Bank and Bankers Buildings (not yet published)
+
+Four towers of LaSalle and Clark Streets, until now stacks of boxes drawn from estimates, are modelled as they stood in
+June 1950: the Field Building and the One LaSalle Street Building by `src/field_onelasalle.cpp`
+(`field_onelasalle_model`; the kinds `field_building` and `one_lasalle`), the American National Bank (Foreman State
+National Bank) Building and the Bankers Building by `src/foreman_bankers.cpp` (`foreman_bankers_model`; `foreman`,
+`bankers`). Each record in `data/skyline.json` now stands on OpenStreetMap's outline and carries a `"model"` block;
+its tiers follow the model (what its ground clears, where its name board stands). The order of work was the
+silhouette first: the plan and the heights from measurement, the outline checked beside photographs, and only then
+the windows and the entrances.
+
+- **The measured source: the county's lidar.** All four buildings stand, so their massing could be measured rather
+  than estimated from photographs. The Illinois State Geological Survey serves Cook County's lidar surface model of
+  2022 (`Elevation/IL_Cook_DSM_2022`, an image service of 1 ft cells, heights in US survey feet above NAVD88; the
+  bare ground beside it as `IL_Cook_DTM_2022`). A patch round each building was taken in Web Mercator (a square
+  there, so that a cell is the same size both ways), turned into the building's own frame (the street grid's east
+  and south about the middle of OpenStreetMap's outline) and read as level roofs: every roof, ledge and court floor
+  with its height and its extent, to about half a metre in plan and a few decimetres in height. The Loop's
+  sidewalks are at 180.85 m there (the median of the ground model over each patch), and heights are given over
+  that. What the lidar cannot give: anything under an overhang, the faces themselves (windows, materials), and what
+  has changed since 1950 (roof plant; the masts on the Bankers Building and One North LaSalle are today's and are
+  not drawn).
+- **What the old records had wrong** (each was marked estimated, confidence 1 to 3). The One LaSalle Street
+  Building and the American National Bank Building were drawn turned a quarter round, their long sides on Madison
+  and Washington Streets (55 by 31 m and 55 by 27 m): both have their long fronts on LaSalle Street (31.3 by 53.5 m;
+  34.9 by 55.6 m), and the old boxes reached over their neighbours' lots. The Bankers Building was drawn 52 by 40 m
+  with a court open north to Adams Street and its west third on the Rookery's lot: it is 37.9 m on Adams Street by
+  54.7 m on Clark Street, an H whose deep court opens east to Clark Street. The Field Building was drawn 50.5 m deep
+  with a tower 55 by 32 m and four corner towers 24 by 18 m: it is 57.2 m deep, its tower 67.7 m long and 18 to
+  22 m deep, its two wings on Adams Street 34.5 by 20.9 m.
+
+- **The Field Building** (Graham, Anderson, Probst & White, Alfred Shaw designer; built for the estate of Marshall
+  Field in three units: the LaSalle Street part 1932, the Clark Street part 1933, the tower 1934), 135 S. LaSalle
+  Street: the north side of Adams Street from LaSalle to Clark Street, 290 m north of the 'L' on Van Buren Street and
+  190 m east of the 'L' on Wells Street. Sources: the Commission on Chicago Landmarks' preliminary summary (1990, with
+  Bob Thall's photographs; archive.org, CityOfChicagoLandmarkDesignationReports, FieldBuilding); the National
+  Register's nomination of the West Loop-LaSalle Street Historic District (2013; NPGallery, reference 12001238), its
+  account of the building and its photographs 8, 36 and 37 of 2012; Chicagology (skyscrapers018: the Chicago
+  Tribune of 26 March 1931, 9 April 1932 and 3 January 1959, the architects' drawings, a photograph from the
+  south-south-west of 1934, the land use survey's map of 1942); Wikipedia; Curt Teich's postcard no. 150 (the
+  Newberry Library, on Wikimedia Commons) and photographs of 2006 to 2018 (Commons); the lidar surface; OpenStreetMap's
+  outline (way 64888258, 97.7 by 57.2 m) and its building parts.
+  - "The Field Building occupies half of a city block ... composed of multiple tower-like masses rising from a
+    rectangular, four-story base. The central tower is deeply set back from the street facades and rises to a height
+    of 42 stories, while massive towers at each corner of the building extend from the base to a height of 23
+    stories. The streamlined facades are composed of limestone, with black granite at the first floor ... nearly
+    identical facades on both LaSalle and Clark Streets. Each features a monumental entrance ... a five-story
+    opening with a sleek, black granite surround and slender, white marble piers ... continuous piers with recessed
+    windows and dark spandrels ... aluminum trim, and spandrels near the base of the building are also accented
+    with fluted aluminum panels" (the nomination). "A forty-three-story, oblong, slab-like central tower flanked by
+    the simple cubic forms of four twenty-two-story wings"; Condit: "a dense array of uniform vertical limestone
+    bands topped by a horizontal spandrel that simply marks the outer face of the parapet at the roof" (the
+    Commission). "The floor numbers go to 44, but since there is no 13th, the building actually is 43 stories high,
+    up 535 feet from the sidewalk level" (the Tribune, 1959).
+  - *The plan* (the lidar; the frame's middle is the tower's own axis, 0.95 m east of the outline's middle): the
+    base of four storeys over the whole lot, its roof at 18.1 m; the tower in the middle, 67.7 m long east and west,
+    its middle part 42.9 m long and 22.3 m deep, an end part 12.4 m long and 18.1 m deep at either end; four wings on
+    the lot's corners, the two on Adams Street 34.5 by 20.9 m with a court 28.7 m wide between them over the base,
+    open to Adams Street, the two on the alley 16 by 20.5 m; on LaSalle Street and on Clark Street a court 15.8 m
+    wide and 15 m deep over the base between a north and a south wing, the tower's end at its back, its front the
+    entrance; a north range between the two north wings, its face 4.3 m behind the alley's lot line, joined to the
+    tower, with two shafts 6 by 2.6 m against the tower's north face.
+  - *Heights over the sidewalk* (the lidar): the wings' walls 82.0 m (their roofs' ledges, 3.4 m wide; parapets
+    about 82.9), their set-back tops 91.8; the north range 97.6, its parapet 99.1; the two shafts 152.5; the tower's
+    ends stepped in 2 m at 151.8, its end parts' roofs 159.7 and parapets 160.9; its middle part's roof 161.0 and
+    its parapet 164.0 m (538 ft: the Tribune's 535 ft "from the sidewalk level" is this parapet, within a metre), two
+    penthouses on the roof at 163.4 and 164.1, under the parapet's line.
+  - *Drawn:* the wings and the tower as piers of limestone running up unbroken with a strip of windows and dark
+    spandrels set back half a metre between each two, ending under a plain band and the parapet; the bays as
+    counted on the photograph of 1934 and the photographs of 2012: on the tower's long faces fourteen in the middle
+    part and three in each end part, five on its ends; eleven on a south wing's Adams Street front and six on its
+    LaSalle or Clark Street front; the 2nd to 4th floors with spandrels of aluminium; the ground storey of polished
+    black granite with shop windows; the wings' set-back tops as plain blocks with a row of square windows (the
+    photograph of 1934: one to a bay); the tower's ends above their ledges set back with a row of small square
+    windows (the photograph of 2012); the two entrances, each a wall of black granite across its court and in it five
+    fluted piers of white marble under a lintel cut with a zigzag, four revolving doors under their numbers and a
+    screen of glass and dark fluted metal over them, the lobby lit behind, a flagpole leaning out either side; the
+    base's front on Adams Street between the wings; the alley's side plain, with freight doors; two slender poles on
+    the tower's roof (the postcard).
+  - *After dark:* the offices' windows one by one (about a fifth of them), the shops and the two lobbies at dusk. No
+    floodlighting of the building was found, and none is drawn.
+  - ESTIMATED: the storeys (the ground storey 5.6 m, the 2nd to 4th floors 4.17 m each to the base's roof, then
+    3.55 m: the wings' 18 storeys between 18.1 and 82.0 m; the tower's 43rd floor's ceiling at 156.55 m, the plain band
+    over it to the parapet); the piers' and the windows' sizes (a strip 42 percent of a bay); the bays on the courts'
+    sides, on the north wings and on the north range (by a module of about 3 m; none of these faces was found in a
+    photograph); the entrance's sizes (the marble frame 10.6 m wide and 16.3 m high, from the photographs of 2006);
+    the poles' heights. ASSUMED: the limestone's shade after sixteen years of the Loop's smoke (lighter than the
+    towers of the 1920s beside it); the spandrels' dark gray; the shops' fronts; the freight doors on the alley; the
+    two shafts' facing; the flagpoles at the entrances (photographs of 2006 to 2013) and the poles on the roof (a
+    postcard of the 1930s or 1940s) standing in 1950. Zenith's FM station W51C, later WEFM, broadcast from the top
+    floor from 1940 (Wikipedia): its aerial's form was not found, and the roof's western pole stands for it.
+  - NOT DONE: the chamfered corners the Commission's caption speaks of (the corners are drawn square); the lobby's
+    arcade; the bronze and aluminium ornament of the shop fronts; the square windows of the wings' tops as later
+    photographs show them (fewer, with louvres).
+  - Triangles close to and far off: 19,106 and 1,882.
+
+- **The One LaSalle Street Building** (K. M. Vitzthum & Co. with John J. Burns, 1929-30), 1 N. LaSalle Street at the
+  north-east corner of Madison Street, 150 m east of the 'L' on Wells Street and 380 m south of the 'L' on Lake Street,
+  down LaSalle Street. Sources: the Commission on Chicago Landmarks' preliminary summary (1992; archive.org,
+  CityOfChicagoLandmarkDesignationReports, OneNorthLasalleBuilding), with Bob Thall's photographs of the tower's
+  setbacks and of the entrance; the National Register's district nomination (2013); Wikipedia; photographs of 2007
+  and 2012 (Wikimedia Commons, Category:One North LaSalle: from LaSalle and Madison Streets, and the LaSalle Street
+  front from below); the lidar surface; OpenStreetMap's outline (way 64888440, 31.25 by 53.46 m) and its parts.
+  - "Anchored securely on a five-story base, the building, sheathed above its granite-faced first floor in Bedford
+    stone, streams straight up to a height of 530 feet with a total of forty-nine stories. Above the base a recessed
+    tower rises in three slab-like parts, each one successively decreasing in height as the structure soars upwards.
+    The tower is flanked at the front by two projecting wings ... Tightly enclosed by narrow end bays with fluted
+    corners, the piers rise in clean, unbroken lines to the tapered square of the roof top ... Within these vertical
+    window bands, terra-cotta spandrels" (the Commission). "Rectangular in plan, the building is sited with its
+    longer facade along LaSalle Street. Above the 5-story base, the center portion of the building is setback from
+    LaSalle Street and rises to form a wide, central tower that extends beyond flanking, 24-story building wings ...
+    The building's primary entrance is centered on LaSalle Street and is slightly recessed within a monumental,
+    4-story opening" (the nomination). Leon Hermant's relief panels of La Salle's explorations stand at the fifth floor.
+  - *The plan* (the lidar, which lies about 0.7 m east of the outline): the base of five storeys over the whole lot,
+    its roof at 18.1 m; the main block over the lot but for a recess 21.7 m wide and 3.6 m deep in the middle of the
+    LaSalle Street front, between two wings 16.3 and 15.4 m wide, and a court 17.1 m wide and 8.4 m deep on the east
+    side; the tower's first stage 19.2 m east and west by 36.0 m, its west face the recess's back, its middle 2.4 m
+    west and 0.7 m south of the lot's; the second stage 14.8 by 34.1 m; the third 12.5 by 29.7 m.
+  - *Heights over the sidewalk* (the lidar): the walls on the two streets 80.2 m, the storey over them set back 3.5 m,
+    to 83.2; penthouses against the tower's ends 86.4 and 87.3; the tower's stages 119.2 and 145.4 m, its roof 160.5
+    (530 ft is 161.5 m, the wall's top as drawn), a penthouse on the roof to 165.5. Nineteen, thirty-one, thirty-nine
+    and forty-four storeys of 3.25 m over the base's 18.1 m give those four levels to within 0.4 m: the 24th floor
+    (the sources' wings), the 36th, the 44th and the 49th (the sources' height); so the stages are 12, 8 and 5
+    storeys, "each one successively decreasing in height".
+  - *Drawn:* the base on the two streets, each bay with a shop window in gray granite, a tall opening for the 2nd to
+    4th floors in a bronze frame and a pair of small windows between carved panels at the 5th (seven bays on Madison
+    Street, four to each wing on LaSalle Street: the photograph of 2012); the entrance in the middle of the LaSalle
+    Street front, a recess four storeys high in a carved frame, doors under a bronze grille and ONE LA SALLE STREET
+    BUILDING in bronze letters over it (Thall's photograph; the building's first name); the shaft as narrow piers
+    with wide windows and dark terra cotta spandrels between, 2.41 m apart: nine strips in the recess and on up the
+    tower's west face through all three stages, between solid end bays each with a column of single windows (the
+    photograph from below, 2012), ten strips on Madison Street and four on each wing between solid corner bays; the
+    25th storey set back; the tower's stages with their ledges, the piers' heads standing over the second stage's
+    ledge and over the top (the lidar shows heads about 5 m high along the second ledge; Thall's photograph); the
+    penthouse; the alley's side and the lot line in brick with punched windows.
+  - *After dark:* the offices' windows one by one, the shops and the lobby at dusk; no floodlighting was found, and
+    none is drawn.
+  - ESTIMATED: the storey (3.25 m) and the base's division (the ground storey 5.2 m, the tall openings to 14.6 m);
+    the strips' pitch (the recess's 21.7 m over nine strips) and with it the ten strips on Madison Street (nine or
+    ten in the photograph) and the four on each wing; the ends' bays (five, four and three strips on the three
+    stages' short faces); the entrance's size (7.6 m wide, to 14.3 m); the piers' heads. ASSUMED: the limestone's
+    shade after twenty years of smoke; the east faces of the tower like its west; brick on the alley's side, on the
+    lot line and in the east court, with their windows; the penthouses' walls; the shops' fronts; the roof's
+    penthouse standing in 1950.
+  - NOT DONE: Hermant's reliefs (plain raised panels stand for them), the entrance's ornament, the fluted corners
+    and the taper of the top the Commission speaks of (the top stage is drawn upright). The lattice mast on the
+    roof today is later and is not drawn.
+  - Triangles close to and far off: 13,054 and 1,882.
+
+- **The American National Bank Building** (Graham, Anderson, Probst & White, 1928-30), 33 N. LaSalle Street at the
+  south-east corner of Washington Street, next north of the One LaSalle Street Building across the alley (Calhoun
+  Place), 155 m east of the 'L' on Wells Street and 320 m south of the 'L' on Lake Street. Built as the Foreman State
+  National Bank Building; the bank "was liquidated shortly after in 1931", and "beginning in 1933, the American
+  National Bank and Trust leased space in the building and the building's name was changed to reflect this new
+  tenant" (the nomination): so the record's name for 1950 stands. Sources are thin: the National Register's district
+  nomination (2013), its account and its photograph 5 (LaSalle and Washington Streets, 2012); one photograph of the
+  LaSalle Street front from below (2015, Wikimedia Commons, Category:33 North LaSalle); the Council on Tall Buildings
+  (479 ft, 38 floors); the lidar surface; OpenStreetMap's outline (way 145625873, 34.9 by 55.6 m). The old record
+  said "No dimensions or massing description found online; everything estimated", and had the building turned a
+  quarter round and 15 m off.
+  - "Located on a corner lot and is rectangular in plan, with its longer facade on LaSalle Street. The building has
+    primary facades on both LaSalle and Washington Streets and is composed of a 38-story central tower, flanked by
+    two 22-story sections. The building's five-story base is clad in gray granite and the floors above are of
+    limestone with dark-colored, terra cotta spandrels. The facades are detailed with low-relief, Art Deco ornament
+    and verticality is enhanced through recessed windows and spandrels between uninterrupted piers. The building's
+    main entrance is located on LaSalle Street and is marked with a monumental, four-story entrance surround ...
+    Alterations are limited to window replacement" (the nomination).
+  - *The plan* (the lidar, which lies about 0.7 m east of the outline): the main block 28.25 m on Washington Street
+    by the lot's whole 55.6 m on LaSalle Street; on the lot's east 6.6 m nothing stands over the base (roofs at 17.4
+    and 24.5 m); a light court on the main block's east side, 6 by 13.5 m, its floor at 38.4 m; the tower over the
+    middle of the LaSalle Street front and a metre behind it, 17.6 m east and west by 25.2 m, its middle 1 m north of
+    the lot's, with a top stage set in 1.1 to 1.9 m; a shoulder 8.9 by 4.9 m against the tower's north face and one
+    8 by 3.2 m, with a lower step 2 m deep, against its south face.
+  - *Heights over the sidewalk* (the lidar): the main block's roofs on the two streets 81.0 m; behind them two
+    storeys more, set back 3.5 to 6 m from LaSalle Street and 6.5 m from Washington Street, to 88.6 (84.9 round the
+    court); the north shoulder 130.5, the south 134.8 and 128; the tower's ledge 141.5; its top stage 145.6 to 146.3
+    (479 ft is 146.0 m).
+  - *Drawn:* the base of gray granite, each bay with a window in the ground storey, a tall opening for the 2nd to 4th
+    floors between fluted piers with dark bronze frames, and a pair of square windows at the 5th (the nomination's
+    photograph 5); the entrance under the tower, an opening four storeys high in a carved surround with a bronze
+    grille over the doors; on LaSalle Street the north section's five strips of windows with dark spandrels, the
+    tower's face (at either end two columns of single windows in solid stone, six strips between) and the south
+    section's six, as the photograph of 2015 shows them; ten strips on Washington Street; the tower rising a metre
+    behind the front from the 22nd floor's roof to a parapet over its ledge, its top stage with tall narrow openings;
+    the two shoulders; the set-back storeys; brick with punched windows on the alley's side, the east side and in
+    the court.
+  - *After dark:* the offices' windows one by one, the banking floors' and the lobby's at dusk; no floodlighting was
+    found, and none is drawn.
+  - ESTIMATED: the storeys (the base 18.8 m: the ground storey 5.2 m, the tall openings to 15.2; then 3.66 m, 17 of
+    them to the 22nd floor's roof at 81.0 and 33 to the 38th floor's ceiling at 139.6 under the ledge: fitted to the
+    sources' storey counts and the lidar's levels, not counted); the bays on Washington Street and on the tower's
+    north, south and east faces; the base's bays (three, the entrance between two pairs, four on LaSalle Street; six
+    on Washington Street) and the entrance's size; whether the tower's face stands back a metre below the 22nd
+    floor too (drawn flush there: the lidar sees only its top); the top stage's openings. ASSUMED: the limestone's
+    shade after twenty years of smoke; the granite's gray; brick on the alley's side, the east side, the court and
+    the base's east end, with their windows; the set-back storeys' walls.
+  - NOT DONE: the low-relief ornament, the crowns of the two sections (the photograph shows their top two storeys
+    with tall openings and carving; a plain band stands for them), the bank's name or signs (none was found for
+    1950), the banking hall. No photograph of about 1950 was found: the confidence is 3.
+  - Triangles close to and far off: 9,360 and 1,292.
+
+- **The Bankers Building** (Burnham Brothers, 1927; today the Clark Adams Building), 105 W. Adams Street: the west
+  side of Clark Street from Adams Street to Quincy Street, with an alley between it and the Rookery; 250 m north of
+  the 'L' on Van Buren Street, up Clark Street, and 215 m east of the 'L' on Wells Street. Sources: the National
+  Register's district nomination (2013), its account and its photograph 37 (2012, from the Federal Plaza); the
+  Council on Tall Buildings (476 ft to the top of the architecture, the top floor 456 ft, 41 floors); the Newberry
+  Library's postcard no. 314 of the 1920s (from the north-east) and Curt Teich's no. 136, a bird's-eye view from the
+  Board of Trade of the 1930s or 1940s (from the south-west), both on Wikimedia Commons; photographs of 2013 to 2022
+  (Commons, Category:Clark Adams Building: the Clark Street side from the Federal Plaza, the top, the entrance from
+  below); the lidar surface; OpenStreetMap's outline (way 73711002, 37.85 by 54.65 m) and West Quincy Street's
+  centre line 6 m south of it. The Commission on Chicago Landmarks' preliminary summary was not read (the city's
+  site refuses automated requests).
+  - "Located on a corner lot, the building has primary facades on both Clark and Adams Streets, with the building's
+    main entrance on Clark Street. The building is 41 stories overall and is composed of stepped massing. Above the
+    four-story base, the building is H-shaped in plan presenting a deeper U shape to the Clark Street facade and a
+    shallower light court above the seventh floor along the alley. This U extension terminates at the 23rd floor and
+    the center shaft extends another 18 stories creating a dramatic tower. The building's base is of cast stone set
+    on a granite bulkhead. The stone extends to the fifth floor where the building transitions to brick cladding.
+    Recessed spandrels accentuate the building's verticality ... detail at the fifth floor cornice line and at the
+    pediment above the fourth floor where the deep light court begins ... Exterior alterations include: remodeled
+    storefronts, typically within original openings; window alterations; and air conditioning units cut into walls
+    ... Replacement brick at repairs is lighter, presumably intended to match the original brick, which is now
+    heavily soiled" (the nomination).
+  - *The plan* (the lidar, which lies about 0.7 m east of the outline): the base of four storeys over the whole lot;
+    over it an H, a block along Adams Street and one along Quincy Street, each the lot's whole width and about 17 m
+    deep, joined by a middle range; between the blocks on Clark Street a court 20.9 m wide and 12 m deep over the
+    base, and on the alley a court 5.7 m deep over the 7th floor; the tower over the middle range, its shaft 13.9 m
+    east and west by 39.2 m, its long axis north and south; the tower's two ends stop at the 36th floor, each with
+    a penthouse 6 m wide, and its middle part, 10.2 by 21.4 m, goes on to the 41st.
+  - *Heights over the sidewalk* (the lidar): the base's roof in the Clark Street court 16.5 m; the alley court's floor
+    26.0 to 26.6; the H's roofs 80.4 (the 23rd floor), the middle range's 84.0, penthouses on them to 85 and 87; the
+    tower's ends 124.5, their penthouses 128.0; the middle part's roof 141.5, the highest point 145.8 (476 ft is
+    145.1 m). Nineteen, thirty-two and thirty-seven storeys of 3.363 m over the base give 80.4, 124.1 and 140.9 m:
+    the 23rd, the 36th and the 41st floors.
+  - *Drawn:* the base on the three streets in cast stone on a dark granite bulkhead, each bay with a shop window and
+    a pair of windows to the 2nd, 3rd and 4th floors, a cornice over the fourth, the fifth floor in stone under its
+    own cornice line; the main entrance in the middle of the Clark Street court's base, a doorway in black granite
+    with a granite panel over it (a photograph of 2013 from the door: the panel carries the name and MCMXXVII) and
+    the pediment over the fourth floor; the blocks in buff brick, a pair of windows to the bay between piers running
+    up unbroken, with cream sills and darker recessed spandrels: three bays on each block's Clark Street end between
+    broad corner piers (the photographs of 2012 and 2014), seven on Adams Street and on Quincy Street; the tower's
+    long faces with fourteen columns of single windows, three to each end and eight between (the photograph of
+    2014), its east face carried down into the court; the middle part's long faces with the eight middle columns
+    going on as four columns of single windows between two broad corner piers, in each of those a pair of windows
+    to four storeys and a small square light over them (the same photograph); a terra cotta band, a parapet and a
+    row of finials on the blocks, on the tower's ends at the 36th floor and on its top (the two postcards show
+    Gothic crestings with pinnacles there; the photographs of 2012 on show plain parapets); the penthouses; the
+    alley's side and its court in darker brick with single windows.
+  - *After dark:* the offices' windows one by one, the shops and the lobby at dusk; no floodlighting was found, and
+    none is drawn.
+  - ESTIMATED: the storey (3.363 m) and the base's division (the ground storey 5.0 m, three storeys to 16.5 m); the
+    seven bays on Adams Street (the postcard does not let them be counted surely); the courts' sides (four
+    columns); the pediment's and the entrance's sizes; the finials' form and height (1.2 to 1.8 m; 476 ft is taken
+    to their tops). ASSUMED: the crestings still standing in June 1950 (no dated photograph between the linen
+    postcard and 2012 was found); the brick's shade after twenty-three years of smoke, between the postcard's buff
+    and today's near black; Quincy Street's front like Adams Street's (it is seen only edge on); the tower's west
+    face like its east, its ends with five columns and the top stage's ends with three; the alley's side; the
+    shops' fronts; the name on the entrance's panel in 1950 (drawn bare); the penthouses standing in 1950.
+  - NOT DONE: the crestings' real form (pinnacles, corner turrets and traceried top storeys in the postcards), the
+    carved panels and relief spandrels of the base, the blocks' two top storeys with their taller frames, the
+    Burlington Railroad's ticket office at the corner (the nomination: there in 1940; no picture found). The
+    lattice mast on the roof today is later and is not drawn.
+  - Triangles close to and far off: 13,718 and 1,937.
