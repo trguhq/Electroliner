@@ -1861,7 +1861,7 @@ static void gather_cuts(const World& w, int idx, Vec<RoadCut>& cuts) {
             for (double x = q.x0 + 0.8; x < q.x1 + 2.9; x += 3.0) {
                 double px = m_min(x, q.x1 - 0.3), pz = m_min(z, q.z1 - 0.3), ss, ll;
                 if (pave_out(q, px, pz) > 0) continue;
-                if (q.kind == PV_ALLEY) { cuts.push(RoadCut{(float)px, (float)pz, (float)world_road_ground(w, px, pz), -6.5f, 1e9f}); continue; }
+                if (q.kind == PV_ALLEY) { cuts.push(RoadCut{(float)px, (float)pz, (float)(world_road_ground(w, px, pz) + 0.23), -6.5f, 1e9f}); continue; }      // (the ground no higher than 12 cm under the alley's surface: it lies on the ground, not on a bank)
                 route_locate(*w.route, px, pz, ss, ll);
                 cuts.push(RoadCut{(float)px, (float)pz, (float)(route_frame(*w.route, ss).p.y - 0.10), -6.0f, 1e9f});
             }
