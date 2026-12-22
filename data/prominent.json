@@ -2,6 +2,7 @@
  {
   "rank": 1,
   "name": "Merchandise Mart",
+  "made_by": "A",
   "name_today": "Merchandise Mart (theMART)",
   "address": "222 Merchandise Mart Plaza (Wells to Orleans, river to Kinzie)",
   "lat": 41.88853,
@@ -164,6 +165,7 @@
  {
   "rank": 2,
   "name": "Reid, Murdoch & Co. Building",
+  "made_by": "B",
   "name_today": "Reid Murdoch Center",
   "address": "325 N. LaSalle St (north bank of the river, LaSalle to Clark)",
   "lat": 41.88811,
@@ -245,6 +247,7 @@
  {
   "rank": 3,
   "name": "Holy Name Cathedral",
+  "made_by": "B",
   "name_today": "Holy Name Cathedral",
   "address": "735 N. State St (NE corner State & Superior)",
   "lat": 41.89599,
@@ -375,6 +378,7 @@
  {
   "rank": 4,
   "name": "Montgomery Ward & Co. Mail Order (Catalog) House",
+  "made_by": "B",
   "name_today": "600 West Chicago",
   "address": "618 W. Chicago Ave (east bank of the North Branch, north of Chicago Ave)",
   "lat": 41.89819,
@@ -465,6 +469,7 @@
  {
   "rank": 5,
   "name": "Montgomery Ward & Co. Administration Building (tower with 'The Spirit of Progress')",
+  "made_by": "B",
   "name_today": "One River Place (condominiums)",
   "address": "619 W. Chicago Ave / 758 N. Larrabee St (south side of Chicago Ave at the river)",
   "lat": 41.895923,
@@ -555,6 +560,7 @@
  {
   "rank": 6,
   "name": "Moody Bible Institute - Crowell Hall (Administration Building)",
+  "made_by": "B",
   "name_today": "Crowell Hall, Moody Bible Institute",
   "address": "820 N. LaSalle St (west side, at Institute Place)",
   "lat": 41.89734,
@@ -635,6 +641,7 @@
  {
   "rank": 8,
   "name": "Marshall Field Garden Apartments",
+  "made_by": "A",
   "name_today": "Marshall Field Garden Apartments",
   "address": "1336-1452 N. Sedgwick St, 1337-1453 N. Hudson Ave, 400-424 W. Evergreen Ave, 401-425 W. Blackhawk St",
   "lat": 41.908272,
@@ -735,6 +742,7 @@
  {
   "rank": 9,
   "name": "St. Michael's Church (Old Town)",
+  "made_by": "A+B",
   "name_today": "St. Michael's Church",
   "address": "1633 N. Cleveland Ave (at Eugenie St)",
   "lat": 41.91239,
@@ -885,6 +893,7 @@
  {
   "rank": 10,
   "name": "The Moody Memorial Church",
+  "made_by": "B",
   "name_today": "The Moody Church",
   "address": "1635 N. LaSalle St (Clark, LaSalle and North Ave)",
   "lat": 41.912,
@@ -953,6 +962,7 @@
  {
   "rank": 11,
   "name": "St. Vincent de Paul Church",
+  "made_by": "A+B",
   "name_today": "St. Vincent de Paul Church",
   "address": "1010 W. Webster Ave (north side of Webster, west of Sheffield)",
   "lat": 41.9222,
@@ -1109,6 +1119,7 @@
  {
   "rank": 12,
   "name": "Belmont-Sheffield Trust and Savings Bank Building",
+  "made_by": "A",
   "name_today": "Belmont-Sheffield Trust and Savings Bank Building (apartments)",
   "address": "1001 W. Belmont Ave / 3146-3150 N. Sheffield Ave (SW corner of Belmont and Sheffield)",
   "lat": 41.9396795,
@@ -1233,6 +1244,7 @@
  {
   "rank": 13,
   "name": "Vic Theatre (Victoria Theatre)",
+  "made_by": "A",
   "name_today": "The Vic",
   "address": "3145 N. Sheffield Ave, east side, just south of Belmont; the North Side 'L' behind it",
   "lat": 41.9395213,
@@ -1344,6 +1356,7 @@
  {
   "rank": 14,
   "name": "Wrigley Field",
+  "made_by": "A",
   "name_today": "Wrigley Field",
   "address": "1060 W. Addison St (Clark, Addison, Sheffield, Waveland)",
   "lat": 41.9482,
@@ -1409,6 +1422,7 @@
  {
   "rank": 16,
   "name": "McJunkin Building",
+  "made_by": "B",
   "name_today": "McJunkin Building",
   "address": "4520-4570 N. Broadway (SW corner Wilson & Broadway)",
   "lat": 41.964696,
@@ -1541,6 +1555,7 @@
  {
   "rank": 17,
   "name": "Wilson Shops and Lower Wilson yard",
+  "made_by": "A",
   "name_today": "(the shop burned 26 October 1996 and was cleared; the site rebuilt as Wilson Yard, 2010)",
   "address": "east side of the main line between Montrose and Sunnyside Avenues (the shop); the lower yard and Lower Wilson on to Wilson Avenue, behind the Broadway buildings",
   "lat": 41.962881,
@@ -1662,6 +1677,7 @@
  {
   "rank": 18,
   "name": "Sheridan Plaza Hotel",
+  "made_by": "A",
   "name_today": "Sheridan Plaza Apartments",
   "address": "4601-4613 N. Sheridan Road and 936-956 W. Wilson Avenue (NE corner of Wilson & Sheridan)",
   "lat": 41.96573,
@@ -1793,6 +1809,7 @@
  {
   "rank": 19,
   "name": "Uptown National Bank Building (built as Sheridan Trust and Savings Bank)",
+  "made_by": "A",
   "name_today": "Sheridan Trust and Savings Bank Building (Bridgeview Bank)",
   "address": "4753 N. Broadway (SE corner Broadway & Lawrence)",
   "lat": 41.96869,
@@ -1898,6 +1915,7 @@
  {
   "rank": 20,
   "name": "Riviera Theatre",
+  "made_by": "A",
   "name_today": "Riviera Theatre",
   "address": "4746-4760 N. Racine Ave (the south-west corner of Racine and Lawrence, where Racine meets Broadway)",
   "lat": 41.96873,
@@ -2013,6 +2031,7 @@
  {
   "rank": 21,
   "name": "Uptown Theatre",
+  "made_by": "A",
   "name_today": "Uptown Theatre (closed)",
   "address": "4814-16 N. Broadway (Broadway, Lawrence Avenue and Magnolia Avenue)",
   "lat": 41.969401,
@@ -2162,6 +2181,7 @@
  {
   "rank": 22,
   "name": "Aragon Ballroom",
+  "made_by": "A",
   "name_today": "Aragon Ballroom",
   "address": "1100-1110 W. Lawrence Ave (NW corner Lawrence & Winthrop, against the east side of the 'L')",
   "lat": 41.96943,
@@ -2257,6 +2277,7 @@
  {
   "rank": 23,
   "name": "New Lawrence Hotel",
+  "made_by": "B",
   "name_today": "Lawrence House",
   "address": "1020 W. Lawrence Ave (north side, Kenmore to Sheridan)",
   "lat": 41.96933,
@@ -2356,6 +2377,7 @@
  {
   "rank": 24,
   "name": "St. Ita's Church",
+  "made_by": "A+B",
   "name_today": "St. Ita Church",
   "address": "5500 N. Broadway (NW corner Broadway & Catalpa)",
   "lat": 41.982,
@@ -2496,6 +2518,7 @@
  {
   "rank": 27,
   "name": "Bryn Mawr Apartment Hotel",
+  "made_by": "A",
   "name_today": "The Bryn Mawr",
   "address": "5550 N. Kenmore Ave / 1033-1051 W. Bryn Mawr Ave (SW corner)",
   "lat": 41.98345,
@@ -2598,6 +2621,7 @@
  {
   "rank": 28,
   "name": "Belle Shore Apartment Hotel",
+  "made_by": "A",
   "name_today": "Belle Shore Apartments",
   "address": "1062 W. Bryn Mawr Ave (NE corner Bryn Mawr & Winthrop)",
   "lat": 41.98385,
@@ -2681,6 +2705,7 @@
  {
   "rank": 29,
   "name": "Broadway Armory (built as the Chicago Arena ice rink)",
+  "made_by": "A",
   "name_today": "Broadway Armory Park",
   "address": "5917 N. Broadway (east side, south of Thorndale Avenue, its back to the 'L' embankment)",
   "lat": 41.989178,
@@ -2781,6 +2806,7 @@
  {
   "rank": 30,
   "name": "Mundelein College 'Skyscraper'",
+  "made_by": "A",
   "name_today": "Mundelein Center, Loyola University Chicago",
   "address": "6363 N. Sheridan Rd (north side, where Sheridan turns west)",
   "lat": 41.998718,
@@ -2902,6 +2928,7 @@
  {
   "rank": 31,
   "name": "Cudahy Science Hall, Loyola University",
+  "made_by": "A",
   "name_today": "Cudahy Science Hall",
   "address": "6460 N. Kenmore Ave (Loyola Lake Shore Campus)",
   "lat": 41.999792,
@@ -2991,6 +3018,7 @@
  {
   "rank": 32,
   "name": "Madonna della Strada Chapel, Loyola University",
+  "made_by": "A+B",
   "name_today": "Madonna della Strada Chapel",
   "address": "6453 N. Kenmore Ave (on the lake shore)",
   "lat": 41.999576,
@@ -3099,6 +3127,7 @@
  {
   "rank": 31.1,
   "name": "Loyola Academy (Dumbach Hall), Loyola University",
+  "made_by": "A",
   "name_today": "Dumbach Hall, Loyola University Chicago",
   "address": "6474 N. Kenmore Ave (Loyola Lake Shore Campus)",
   "lat": 42.000462,
@@ -3173,6 +3202,7 @@
  {
   "rank": 31.2,
   "name": "Cudahy Memorial Library, Loyola University",
+  "made_by": "A",
   "name_today": "Elizabeth M. Cudahy Memorial Library (with its additions of 1969 and 2008)",
   "address": "6525 N. Sheridan Rd (Loyola Lake Shore Campus)",
   "lat": 42.000789,
@@ -3258,6 +3288,7 @@
  {
   "rank": 31.3,
   "name": "Alumni Gymnasium, Loyola University",
+  "made_by": "A",
   "name_today": "demolished (the Damen Student Center, 2013, stands on its site)",
   "address": "on the campus by the 'L', south of Loyola Avenue (6511 N. Winthrop Ave today)",
   "lat": 42.000412,
@@ -3363,6 +3394,7 @@
  {
   "rank": 31.4,
   "name": "Loyola Administration Building (Jesuit Residence)",
+  "made_by": "A",
   "name_today": "demolished (the Information Commons, 2008, stands on its site)",
   "address": "on the lake shore north of Madonna della Strada (Loyola Lake Shore Campus)",
   "lat": 42.0,
@@ -3457,6 +3489,7 @@
  {
   "rank": 31.5,
   "name": "Mundelein College Library (the Wheeler house, Piper Hall)",
+  "made_by": "A",
   "name_today": "Piper Hall, Loyola University Chicago",
   "address": "970 W. Sheridan Rd",
   "lat": 41.998665,
@@ -3532,6 +3565,7 @@
  {
   "rank": 34,
   "name": "St. Ignatius Church",
+  "made_by": "A+B",
   "name_today": "St. Ignatius Church (closed 2021-22)",
   "address": "6559 N. Glenwood Ave (NE corner Glenwood & Loyola)",
   "lat": 42.00169,
@@ -3660,6 +3694,7 @@
  {
   "rank": 36,
   "name": "Howard Theatre",
+  "made_by": "A",
   "name_today": "Howard Theatre Building (the front block survives; the auditorium razed in 1999)",
   "address": "1621 W. Howard St, in the Howard Theatre Building (1615-47), on the south side of Howard Street from the 'L''s embankment to Marshfield Avenue",
   "lat": 42.018963,
@@ -3841,6 +3876,7 @@
  {
   "rank": 37,
   "name": "Norshore Theatre",
+  "made_by": "A",
   "name_today": "(demolished December 1960; the Gateway Centre stands on its site)",
   "address": "1749 W. Howard St (south side, between the Howard Bowl and the North Shore National Bank at Hermitage Avenue)",
   "lat": 42.01895,
@@ -3982,6 +4018,7 @@
  {
   "rank": 38,
   "name": "North Side Sewage Treatment Works - Pump and Blower House",
+  "made_by": "B",
   "name_today": "Terrence J. O'Brien Water Reclamation Plant, Pump and Blower Building",
   "address": "3500 W. Howard St (NW corner Howard St & McCormick Blvd), Skokie",
   "lat": 42.019755,
@@ -4201,6 +4238,7 @@
  {
   "rank": 39,
   "name": "Gas holder, Public Service Co. of Northern Illinois (Oakton & McCormick)",
+  "made_by": "A",
   "name_today": "(dismantled 1961)",
   "address": "SW corner Oakton St & McCormick Blvd, Skokie (then Niles Center)",
   "lat": 42.0257,
@@ -4262,6 +4300,7 @@
  {
   "rank": 40,
   "name": "Skokie Shops (Chicago Rapid Transit / CTA)",
+  "made_by": "B",
   "name_today": "CTA Skokie Shops (rebuilt; original building razed 2000)",
   "address": "3701 W. Oakton St, Skokie (north of the main line at Hamlin Ave, reached by a lead track)",
   "lat": 42.025,
@@ -4351,6 +4390,7 @@
  {
   "rank": 41,
   "name": "Niles Township High School",
+  "made_by": "B",
   "name_today": "(mostly demolished; Oakton College Skokie campus)",
   "address": "7701 N. Lincoln Ave, Skokie (Lincoln Ave at Niles Ave; the line passes along its east side)",
   "lat": 42.02143,
@@ -4440,6 +4480,7 @@
  {
   "rank": 42,
   "name": "G. D. Searle & Co. headquarters and laboratories",
+  "made_by": "B",
   "name_today": "4901 Searle Parkway (Illinois Science + Technology Park)",
   "address": "4901 Searle Parkway, Skokie (west side of the line between Oakton and Main)",
   "lat": 42.02883,
@@ -4519,6 +4560,7 @@
  {
   "rank": 43,
   "name": "St. Peter's Catholic Church, Skokie (Niles Center)",
+  "made_by": "B",
   "name_today": "St. Peter Catholic Church",
   "address": "8116 Niles Center Rd, Skokie",
   "lat": 42.02836,
@@ -4608,6 +4650,7 @@
  {
   "rank": 26,
   "name": "Edgewater Beach Apartments",
+  "made_by": "B",
   "name_today": "Edgewater Beach Apartments",
   "address": "5555 N. Sheridan Rd (Sheridan Rd at Bryn Mawr Ave)",
   "lat": 41.9832,
@@ -4717,6 +4760,7 @@
  {
   "rank": 60.1,
   "name": "Dyche Stadium, Northwestern University",
+  "made_by": "A",
   "name_today": "demolished 2024 (Ryan Field from 1997; a new stadium on its site, 2026)",
   "address": "1501 Central Street (the north-east corner of Central Street and Ashland Avenue), Evanston",
   "lat": 42.0653875,
@@ -4866,6 +4910,7 @@
  {
   "rank": 60.2,
   "name": "Baha'i House of Worship, Wilmette",
+  "made_by": "A",
   "name_today": "Baha'i House of Worship for North America",
   "address": "100 Linden Avenue (Linden Avenue at Sheridan Road), Wilmette",
   "lat": 42.0744317,
@@ -4978,6 +5023,7 @@
  {
   "rank": 60.3,
   "name": "Calvary Cemetery gate",
+  "made_by": "A",
   "name_today": "Calvary Cemetery gate",
   "address": "301 Chicago Avenue, Evanston: the cemetery's entrance on Chicago Avenue opposite Hull Terrace",
   "lat": 42.0248624,
@@ -5047,6 +5093,7 @@
  {
   "rank": 60.4,
   "name": "Calvary station house (closed 1931)",
+  "made_by": "A",
   "name_today": "demolished February 1995",
   "address": "400 Chicago Avenue, Evanston, at Hull Terrace: set into the east face of the 'L' embankment, across from the cemetery's gate",
   "lat": 42.0248073,
@@ -5116,6 +5163,7 @@
  {
   "rank": 60.5,
   "name": "Hotel Orrington",
+  "made_by": "A",
   "name_today": "Hilton Orrington/Evanston (later Hotel Orrington again)",
   "address": "1710 Orrington Avenue, Evanston: the west side of Orrington Avenue from Church Street to Clark Street",
   "lat": 42.0489705,

@@ -1,6 +1,7 @@
 [
  {
   "name": "North Shore Line Zion station",
+  "made_by": "A",
   "lat": 42.4509555,
   "lon": -87.8453044,
   "year": 1910,
@@ -43,6 +44,7 @@
  },
  {
   "name": "North Shore Line Edison Court station, Waukegan",
+  "made_by": "A",
   "lat": 42.3602578,
   "lon": -87.8460581,
   "year": 1910,
@@ -83,6 +85,7 @@
  },
  {
   "name": "North Shore Line North Chicago Junction station",
+  "made_by": "A",
   "lat": 42.3174243,
   "lon": -87.8448665,
   "year": 1910,

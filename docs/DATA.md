@@ -6195,7 +6195,7 @@ Webster Avenue to 10 m behind the apse, and from the walk on Sheffield Avenue to
 drops those two buildings (stand-ins -14103 and -14147) and the trees on it and nothing else. The other seven churches
 were looked at from above for the same fault and have none.
 
-## Downtown Chicago's landmark buildings reviewed against photographs (not yet published)
+## Downtown Chicago's landmark buildings reviewed against photographs (0.2.62)
 
 - **What was reviewed.** Every landmark record between Roosevelt Road and Oak Street, the river's South Branch and the
   lake (latitude 41.860 to 41.905, longitude -87.660 to -87.600): the twelve buildings with models of their own and 69
@@ -6361,7 +6361,7 @@ Triangles, far off and close to: the Mart 873 and 45,801 before, 873 and 46,135 
   Congress, the Stevens, the Buckingham and Standard Oil Buildings and the smaller moves): until then the generic
   buildings stand where the records used to clear them.
 
-## The Electroliner's cab rebuilt from the owner's photographs (not yet published)
+## The Electroliner's cab rebuilt from the owner's photographs (0.2.62)
 
 Seven photographs of the cabs of 801 and 802 at the Illinois Railway Museum, supplied by the project owner (not committed).
 The best is of 802's cab as restored, taken from the compartment's doorway; three are of 801's (one from below, of the
@@ -6445,7 +6445,7 @@ gauges and the fuse boxes; one of the left side with the fan; one of the gauges 
   picture's size; `CABTRIS=1` prints the triangles, and how the gauge board stands to the eye. The shot list has five more
   cab views (`i13_cab_up_at_gauges` to `i17_cab_up_at_gauges_night`).
 
-## The Wirt Dexter and Isabella Buildings (not yet published)
+## The Wirt Dexter and Isabella Buildings (0.2.62)
 
 Two Loop buildings that are gone today, modelled as they stood in June 1950 by `src/dexter_isabella.cpp`
 (`dexter_isabella_model`; the kinds `wirt_dexter` and `isabella` in `tools/build_skyline.py`). Their records in
@@ -6506,7 +6506,7 @@ in 1996; burned 24 October 2006).
   dormers of the west and rear slopes; the alley and rear walls; which parts were copper. The finials and cresting of
   1893 (the 165 ft) are not drawn.
 
-## The McJunkin Building (not yet published)
+## The McJunkin Building (0.2.62)
 
 The McJunkin Building (4520-4570 North Broadway at Wilson Avenue; Marshall & Fox, 1923, completed 1924; still standing),
 until now two boxes on the map's grid, is modelled as it stood in June 1950 by `src/mcjunkin.cpp` (`mcjunkin_model`; the
@@ -6540,7 +6540,7 @@ kind `mcjunkin`). Triangles close to and far off: 11,443 and 1,233.
   the chimney, 18 m, are from the lidar and the 1938-39 air photograph); the shop fronts of 1950 as plate glass under a
   transom band. The shops' signs and awnings of the 1955 photograph are not drawn.
 
-## The North Side Sewage Treatment Works (not yet published)
+## The North Side Sewage Treatment Works (0.2.62)
 
 The Sanitary District of Chicago's works at Howard Street and McCormick Boulevard ("built in 1927 and placed into service
 in 1928", "in operation since October 3, 1928": the Metropolitan Water Reclamation District; today the O'Brien Water
@@ -6603,7 +6603,7 @@ track at 18.76 mi, and the model lays the rest of the works out from that point;
   1938-39 photograph (x -3548 to -3447, z -48 to 4) was not understood and is not drawn. The works' roads, fences, lamp
   standards and planting are not drawn. The pointed arch of the doorway is drawn round.
 
-## The scene made again for the Wirt Dexter, Isabella and McJunkin Buildings and the sewage works (not yet published)
+## The scene made again for the Wirt Dexter, Isabella and McJunkin Buildings and the sewage works (0.2.62)
 
 `tools/build_scene.py` was run again with the four records in place (and once more for the Evanston line, whose scene
 does not change).
@@ -6620,7 +6620,7 @@ does not change).
 - **NOT DONE.** The Second Leiter Building (still standing, across the alley from the Isabella's lot) is not in the scene
   as itself: stand-ins occupy its ground. That is outside this work.
 
-## Bridge abutments rebuilt (not yet published)
+## Bridge abutments rebuilt (0.2.62)
 
 What was wrong, by renders from fixed cameras at fifteen bridges before and after:
 
@@ -6735,7 +6735,7 @@ Howard), the street being at the land's level, so that the girders hang a metre 
 structure at Wilson (s = 20,745 and 20,758), where one surveyed column (8 m beyond the leftmost track) stands 4 to 5 m
 above its neighbours for two stations. Both are the route's and the survey's data, not the bridges' drawing.
 
-## Tower 18's two crossovers, and the Ravenswood round the Inner Loop late in the evening and on Sundays (not yet published)
+## Tower 18's two crossovers, and the Ravenswood round the Inner Loop late in the evening and on Sundays (0.2.62)
 
 The open item was: "Tower 18 worked two crossovers (south of Randolph/Wells, and on Lake at LaSalle) that moved
 Ravenswood trains to and from the Inner Loop track (as they ran late evenings and Sundays). Give the Ravenswood course
@@ -6892,7 +6892,7 @@ course, and the nearest a car on another track came to the player's train).
   length and every station's place are as they were.
 Not driven by hand.
 
-## The Field, One LaSalle Street, American National Bank and Bankers Buildings (not yet published)
+## The Field, One LaSalle Street, American National Bank and Bankers Buildings (0.2.62)
 
 Four towers of LaSalle and Clark Streets, until now stacks of boxes drawn from estimates, are modelled as they stood in
 June 1950: the Field Building and the One LaSalle Street Building by `src/field_onelasalle.cpp`
@@ -7166,7 +7166,7 @@ front goes. One outline that would come back is not of 1950: St. Peter's Church 
 finished in 1953. It is named in `BUILDINGS_NOT_IN_1950` in `tools/build_scene.py` (the only outline of that name
 in the extracts), so its lot stays open ground. What stood there in June 1950 is not established.
 
-## The Civic Opera Building, the Morrison Hotel, the Mather Tower and the American Furniture Mart (not yet published)
+## The Civic Opera Building, the Morrison Hotel, the Mather Tower and the American Furniture Mart (0.2.62)
 
 Four more of the tall buildings of June 1950, until now stacks of boxes, are modelled as they stood: the Civic Opera
 Building and the Morrison Hotel by `src/opera_morrison.cpp` (`opera_morrison_model`; the kinds `civic_opera` and
@@ -7393,7 +7393,7 @@ masses and a pane to every three storeys of a bay, no ornament.
     building's east end, where in 1950 the drive and the shore lay just beyond it; these are the scene's and are not
     changed here. From the 'L' the tower shows over the roofs from about Grand Avenue, 1.6 km off.
 
-## Tower 18 itself: the tower of 1950 from photographs, its room seen through clear glass and lit after dark (not yet published)
+## Tower 18 itself: the tower of 1950 from photographs, its room seen through clear glass and lit after dark (0.2.62)
 
 The owner: "give the new tower 18 clear glass and lighted interior as appropriate. make it a detailed model."
 

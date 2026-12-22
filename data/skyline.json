@@ -2,6 +2,7 @@
  {
   "rank": 1,
   "name": "Chicago Board of Trade Building",
+  "made_by": "A",
   "name_today": "Chicago Board of Trade Building",
   "address": "141 W. Jackson Blvd (foot of LaSalle St)",
   "lat": 41.87779,
@@ -139,6 +140,7 @@
  {
   "rank": 2,
   "name": "Chicago Temple Building (First Methodist Episcopal Church)",
+  "made_by": "A",
   "name_today": "Chicago Temple Building",
   "address": "77 W. Washington St (SE corner Clark & Washington)",
   "lat": 41.8828592,
@@ -247,6 +249,7 @@
  {
   "rank": 3,
   "name": "Palmolive Building",
+  "made_by": "A",
   "name_today": "Palmolive Building (residential; was Playboy Building 1965-89)",
   "address": "919 N. Michigan Ave (SE corner Michigan & Walton)",
   "lat": 41.8997712,
@@ -412,6 +415,7 @@
  {
   "rank": 4,
   "name": "Pittsfield Building",
+  "made_by": "A",
   "name_today": "Pittsfield Building",
   "address": "55 E. Washington St (SE corner Wabash & Washington)",
   "lat": 41.8829527,
@@ -528,6 +532,7 @@
  {
   "rank": 5,
   "name": "Civic Opera Building (called Kemper Insurance Building from 1949)",
+  "made_by": "B",
   "name_today": "Civic Opera Building / Civic Opera House",
   "address": "20 N. Wacker Drive (Wacker, Madison, Washington and the river)",
   "lat": 41.8825595,
@@ -698,6 +703,7 @@
  {
   "rank": 6,
   "name": "Field Building",
+  "made_by": "B",
   "name_today": "135 South LaSalle (the LaSalle National Bank Building, later the Bank of America Building)",
   "address": "135 S. LaSalle St (the north side of Adams St from LaSalle to Clark)",
   "lat": 41.8797686,
@@ -875,6 +881,7 @@
  {
   "rank": 7,
   "name": "One LaSalle Street Building",
+  "made_by": "B",
   "name_today": "One North LaSalle",
   "address": "1 N. LaSalle St (NE corner LaSalle & Madison)",
   "lat": 41.8823197,
@@ -981,6 +988,7 @@
  {
   "rank": 8,
   "name": "Morrison Hotel (tower)",
+  "made_by": "B",
   "name_today": "demolished 1965; site of Chase Tower (10 S. Dearborn)",
   "address": "the south-east corner of Clark and Madison Streets: 79-99 W. Madison St and 1-29 S. Clark St (the tower section 15-29 S. Clark St); with 63-69 W. Madison St, the Hotel Chicagoan in 1950",
   "lat": 41.8815826,
@@ -1117,6 +1125,7 @@
  {
   "rank": 9,
   "name": "Pure Oil Building (built as Jewelers Building)",
+  "made_by": "A",
   "name_today": "35 East Wacker",
   "address": "35 E. Wacker Drive (SW corner Wabash Ave & Wacker Drive; South Water St until 1926), Haddock Place behind, Holden Court to the west",
   "lat": 41.8865278,
@@ -1275,6 +1284,7 @@
  {
   "rank": 10,
   "name": "Mather Tower (later Lincoln Tower)",
+  "made_by": "B",
   "name_today": "Mather Tower (Club Quarters / River Hotel), 75 E. Wacker Drive; called the Lincoln Tower by the 1940s",
   "address": "75 E. Wacker Drive",
   "lat": 41.8876141,
@@ -1432,6 +1442,7 @@
  {
   "rank": 11,
   "name": "LaSalle-Wacker Building",
+  "made_by": "A",
   "name_today": "LaSalle-Wacker Building, 221 N. LaSalle",
   "address": "221 N. LaSalle St (SE corner LaSalle & Wacker)",
   "lat": 41.8865139,
@@ -1580,6 +1591,7 @@
  {
   "rank": 12,
   "name": "Carbide and Carbon Building",
+  "made_by": "A",
   "name_today": "Carbide & Carbon Building (Pendry Chicago hotel)",
   "address": "230 N. Michigan Ave (SW corner Michigan & South Water St, today East Wacker Place)",
   "lat": 41.8866087,
@@ -1677,6 +1689,7 @@
  {
   "rank": 13,
   "name": "American National Bank Building (built as Foreman State National Bank Building)",
+  "made_by": "B",
   "name_today": "33 North LaSalle",
   "address": "33 N. LaSalle St (SE corner LaSalle & Washington)",
   "lat": 41.8828543,
@@ -1802,6 +1815,7 @@
  {
   "rank": 14,
   "name": "Bankers Building",
+  "made_by": "B",
   "name_today": "Clark Adams Building, 105 W. Adams",
   "address": "105 W. Adams St (the west side of Clark St from Adams to Quincy)",
   "lat": 41.8790896,
@@ -1939,6 +1953,7 @@
  {
   "rank": 15,
   "name": "Continental Companies Building (built as Straus Building)",
+  "made_by": "A",
   "name_today": "Metropolitan Tower, 310 S. Michigan",
   "address": "310 S. Michigan Ave (SW corner Michigan & Jackson)",
   "lat": 41.8779652,
@@ -2049,6 +2064,7 @@
  {
   "rank": 16,
   "name": "American Furniture Mart",
+  "made_by": "B",
   "name_today": "680 N. Lake Shore Drive (Lake Shore Place)",
   "address": "666 Lake Shore Drive in 1950 (680 since 1988): the block between Lake Shore Drive, Erie Street, Huron Street and McClurg Court",
   "lat": 41.8946683,
@@ -2196,6 +2212,7 @@
  {
   "rank": 17,
   "name": "Sheraton Hotel (built as Medinah Athletic Club; Hotel Continental 1944-47)",
+  "made_by": "B",
   "name_today": "InterContinental Chicago Magnificent Mile (south tower)",
   "address": "505 N. Michigan Ave (NE corner Michigan & Illinois)",
   "lat": 41.891193,
@@ -2338,6 +2355,7 @@
  {
   "rank": 18,
   "name": "Steuben Club Building (188 West Randolph)",
+  "made_by": "B",
   "name_today": "Randolph Tower",
   "address": "188 W. Randolph St (NE corner Randolph & Wells)",
   "lat": 41.88486,
@@ -2440,6 +2458,7 @@
  {
   "rank": 19,
   "name": "Tribune Tower",
+  "made_by": "A",
   "name_today": "Tribune Tower (residences)",
   "address": "435 N. Michigan Ave",
   "lat": 41.8903851,
@@ -2577,6 +2596,7 @@
  {
   "rank": 20,
   "name": "Roanoke Building and Tower",
+  "made_by": "B",
   "name_today": "11 South LaSalle (Residence Inn Chicago Downtown/Loop)",
   "address": "11 S. LaSalle St (SE corner LaSalle & Madison); tower at 125-129 W. Madison",
   "lat": 41.88171,
@@ -2669,6 +2689,7 @@
  {
   "rank": 21,
   "name": "Wrigley Building",
+  "made_by": "A",
   "name_today": "Wrigley Building",
   "address": "400-410 N. Michigan Ave (NW corner of Michigan Avenue and the river): the south building on the river, the north annex across North Water Street to Hubbard Street",
   "lat": 41.889661,

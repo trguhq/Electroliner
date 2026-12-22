@@ -19316,7 +19316,6 @@ osm_way,lat,lon,year_built,assessor_class,type,levels,area_m2,confidence,status,
 -10865,41.881622,-87.633107,,,store,9,431,1,"stand-in: the Loop, rebuilt since 1950, built up on the 1938 air photograph",air-photo+invented
 -10863,41.877832,-87.631503,,,store,18,1007,1,"stand-in: the Loop, rebuilt since 1950, built up on the 1938 air photograph",air-photo+invented
 -10855,41.881495,-87.640073,,,store,4,520,1,"stand-in: the Loop, rebuilt since 1950, built up on the 1938 air photograph",air-photo+invented
--10854,41.882759,-87.632090,,,store,10,249,1,"stand-in: the Loop, rebuilt since 1950, built up on the 1938 air photograph",air-photo+invented
 -10850,41.885975,-87.632911,,,store,5,713,1,"stand-in: the Loop, rebuilt since 1950, built up on the 1938 air photograph",air-photo+invented
 -10849,41.886590,-87.631230,,,store,4,363,1,"stand-in: the Loop, rebuilt since 1950, built up on the 1938 air photograph",air-photo+invented
 -10847,41.881729,-87.636438,,,store,6,579,1,"stand-in: the Loop, rebuilt since 1950, built up on the 1938 air photograph",air-photo+invented
@@ -19520,6 +19519,7 @@ osm_way,lat,lon,year_built,assessor_class,type,levels,area_m2,confidence,status,
 -10596,41.886673,-87.628436,,,store,4,360,1,"stand-in: the Loop, rebuilt since 1950, built up on the 1938 air photograph",air-photo+invented
 -10594,41.881205,-87.629069,,,store,13,691,1,"stand-in: the Loop, rebuilt since 1950, built up on the 1938 air photograph",air-photo+invented
 -10593,41.880937,-87.629010,,,store,16,900,1,"stand-in: the Loop, rebuilt since 1950, built up on the 1938 air photograph",air-photo+invented
+-10590,41.887387,-87.625753,,,store,9,1036,1,"stand-in: the Loop, rebuilt since 1950, built up on the 1938 air photograph",air-photo+invented
 -10589,41.886528,-87.627523,,,store,4,357,1,"stand-in: the Loop, rebuilt since 1950, built up on the 1938 air photograph",air-photo+invented
 -10587,41.886055,-87.625800,,,store,8,545,1,"stand-in: the Loop, rebuilt since 1950, built up on the 1938 air photograph",air-photo+invented
 -10586,41.884895,-87.625968,,,store,16,471,1,"stand-in: the Loop, rebuilt since 1950, built up on the 1938 air photograph",air-photo+invented
@@ -29946,6 +29946,7 @@ osm_way,lat,lon,year_built,assessor_class,type,levels,area_m2,confidence,status,
 73683576,41.877618,-87.628498,1990,EX,civic,12,588,0,dropped: built 1990,
 73685403,41.877688,-87.628985,1926,597,store,11,1323,3,kept,record+outline-today+record-type
 73696288,41.877659,-87.630501,,EX,civic,12,2451,2,kept,district+outline-today+record-type
+73706154,41.879128,-87.631918,1886,591,store,12,2772,3,kept,record+outline-today+record-type
 73717433,41.877967,-87.629988,1926,497,industrial,12,1374,3,kept,record+outline-today+record-type
 73723924,41.877933,-87.631329,1954,591,store,12,2423,0,dropped: built 1954,
 73729265,41.876575,-87.630444,,EX,civic,12,498,1,kept,district+outline-today+record-type
@@ -30163,6 +30164,7 @@ osm_way,lat,lon,year_built,assessor_class,type,levels,area_m2,confidence,status,
 124865495,41.881115,-87.633175,1965,591,store,12,2684,0,dropped: built 1965,
 124865497,41.880437,-87.629803,1979,591,store,1,2141,0,dropped: built 1979,
 124873919,41.885358,-87.627389,1919,527,store,6,2845,3,kept,record+outline-today+record-type
+124873920,41.882866,-87.631472,1915,591,store,12,3379,3,kept,record+outline-today+record-type
 124873921,41.886601,-87.634232,1927,591,store,12,1385,3,kept,record+outline-today+record-type
 124873922,41.876472,-87.624760,1896,591,store,12,1396,3,kept,record+outline-today+record-type
 124873923,41.885428,-87.632989,1976,591,store,12,2916,0,dropped: built 1976,
@@ -30257,7 +30259,9 @@ osm_way,lat,lon,year_built,assessor_class,type,levels,area_m2,confidence,status,
 144846553,41.885998,-87.627606,2012,529,store,12,833,0,dropped: built 2012,
 144846554,41.887034,-87.625980,,EX,civic,5,1063,2,kept,district+outline-today+record-type
 145080934,41.882303,-87.631188,1979,591,store,12,1108,0,dropped: built 1979,
+145080935,41.882323,-87.631718,1929,591,store,12,807,3,kept,record+outline-today+record-type
 145080936,41.890544,-87.636364,,EX,civic,1,575,2,kept,district+outline-today+record-type
+145080937,41.882317,-87.631455,,EX,civic,7,1279,0,"dropped: built 1953 (known), not on the record",
 145080938,41.881597,-87.631218,,EX,civic,5,487,2,kept,district+outline-today+record-type
 145203361,41.878452,-87.627279,1914,591,store,12,1582,3,kept,record+outline-today+record-type
 145203362,41.878080,-87.626808,1926,591,store,12,433,3,kept,record+outline-today+record-type
@@ -30344,6 +30348,7 @@ osm_way,lat,lon,year_built,assessor_class,type,levels,area_m2,confidence,status,
 147398360,41.885459,-87.634317,1981,517,store,4,410,0,dropped: built 1981,
 147398361,41.885407,-87.635094,1877,591,store,5,660,3,kept,record+outline-today+record-type
 147398362,41.885387,-87.634894,1922,597,store,5,747,3,kept,record+outline-today+record-type
+147399561,41.887402,-87.625753,1960,529,store,12,1368,0,dropped: built 1960,
 147399562,41.887558,-87.624986,1878,212,flat,4,422,4,kept,record+outline-today+record-type
 147399565,41.887667,-87.624906,1877,212,flat,4,173,4,kept,record+outline-today+record-type
 147399566,41.887438,-87.624989,1984,391,apartment,12,580,0,dropped: built 1984,
@@ -30647,6 +30652,7 @@ osm_way,lat,lon,year_built,assessor_class,type,levels,area_m2,confidence,status,
 151974818,41.890692,-87.624687,1976,591,store,12,1542,0,dropped: built 1976,
 151989535,41.893858,-87.615572,,,industrial,12,1158,2,kept,district+outline-today
 151989548,41.895404,-87.620036,,,civic,12,2362,2,kept,district+outline-today
+151989550,41.893830,-87.615610,,,industrial,1,1462,2,kept,district+outline-today
 152449872,41.870946,-87.639932,1941,597,store,8,5229,3,kept,record+outline-today+record-type
 152976478,41.885875,-87.650185,,,industrial,6,1597,1,kept,district+outline-today
 153220622,42.027460,-87.669794,1929,299,apartment,3,311,3,kept,record+outline-today+record-type
@@ -30890,6 +30896,7 @@ osm_way,lat,lon,year_built,assessor_class,type,levels,area_m2,confidence,status,
 159797795,41.896350,-87.617465,,,civic,7,4268,2,kept,district+outline-today
 159797797,41.896176,-87.618014,,,civic,2,1571,2,kept,district+outline-today
 159798679,41.894553,-87.623132,1983,591,store,12,2454,0,dropped: built 1983,
+159798681,41.893821,-87.616193,,,apartment,12,3638,2,kept,district+outline-today
 159919746,41.891534,-87.622055,1949,517,store,2,243,3,kept,record+outline-today+record-type
 159919752,41.891529,-87.622422,1918,592,store,2,228,3,kept,record+outline-today+record-type
 159919753,41.891532,-87.622240,2011,EX,civic,12,677,0,dropped: built 2011,
@@ -31433,6 +31440,7 @@ osm_way,lat,lon,year_built,assessor_class,type,levels,area_m2,confidence,status,
 173328352,41.890835,-87.614772,,,apartment,12,2250,2,kept,district+outline-today
 173328354,41.889871,-87.615515,,,apartment,3,650,2,kept,district+outline-today
 173328363,41.891366,-87.617195,,,apartment,12,2483,2,kept,district+outline-today
+173328366,41.894005,-87.617215,,,industrial,11,2412,2,kept,district+outline-today
 173328372,41.892290,-87.617097,,,apartment,3,4633,2,kept,district+outline-today
 173328373,41.891474,-87.614687,,,apartment,12,2636,2,kept,district+outline-today
 173376555,41.893836,-87.620745,,,civic,2,3748,2,kept,district+outline-today
@@ -66238,6 +66246,7 @@ osm_way,lat,lon,year_built,assessor_class,type,levels,area_m2,confidence,status,
 330459864,42.753306,-87.815510,,663,industrial,1,5353,0,dropped: district became urban by 1963,
 330459874,42.751429,-87.817265,,,store,1,6569,0,dropped: district became urban by 1963,
 330459937,42.764681,-87.838436,,,industrial,1,5907,0,dropped: district became urban by 2000,
+330535225,41.887791,-87.625373,1922,797,store,12,562,3,kept,record+outline-today+record-type
 330745077,41.887663,-87.638314,,,apartment,12,1311,2,kept,district+outline-today
 330745200,41.899856,-87.637034,2007,212,flat,3,173,0,dropped: built 2007,
 330745322,41.906751,-87.649841,2011,592,store,1,5072,0,dropped: built 2011,
@@ -67312,6 +67321,7 @@ osm_way,lat,lon,year_built,assessor_class,type,levels,area_m2,confidence,status,
 401086004,41.867955,-87.632549,,,house,1,59,0,"dropped: on the rail yards west of State of 1950, built since",
 401086007,41.869255,-87.632709,,,house,2,149,0,"dropped: on the rail yards west of State of 1950, built since",
 401242194,41.890325,-87.618035,,,industrial,1,1381,1,kept,district+outline-today
+401244509,41.894026,-87.616101,,,garage,1,356,2,kept,district+outline-today
 401244510,41.893572,-87.623305,2024,529,store,1,1121,0,dropped: built 2024,
 401244511,41.893925,-87.622926,,EX,civic,2,222,1,kept,district+outline-today+record-type
 401320061,43.029086,-87.909957,1953,663,industrial,1,1326,0,dropped: built 1953,
