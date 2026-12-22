@@ -199,6 +199,23 @@
   #settings .qnow { min-height: 16px; margin: 2px 0 0; color: #6f7880; font-size: 12px; text-align: center; }
   @media (max-width: 430px) { #settings .qt span b { display: none; } #settings .qt span i { display: inline; } }
   #settings .opt.on .sw { background: #c2532f; border-color: #c2532f; } #settings .opt.on .sw::after { left: 20px; background: #fff; }
+  /* Settings on a phone: no small print (nobody can read it there), and what is left large and plain: each option's name
+     in big white letters with a big switch, the group headings brighter, the quality slider's thumb and labels larger */
+  body.phone #settings .box { width: min(700px, calc(100% - 16px)); max-height: calc(100% - 12px); }
+  body.phone #settings .ttl { font-size: 15px; color: #c9d0d6; padding: 8px 8px 8px 18px; } body.phone #settings .x { width: 40px; height: 40px; font-size: 24px; }
+  body.phone #settings .opt small, body.phone #settings .note { display: none; }
+  body.phone #settings .grp { margin: 18px 0 4px; color: #e0b070; font-size: 15px; font-weight: 600; }
+  body.phone #settings .opt { padding: 13px 0; gap: 16px; border-bottom-color: #2c3238; } body.phone #settings .opt span { color: #fff; font-size: 20px; font-weight: 500; line-height: 1.2; }
+  body.phone #settings .sw { width: 58px; height: 32px; border-radius: 16px; border-width: 2px; border-color: #6f7880; } body.phone #settings .sw::after { left: 2px; top: 2px; width: 24px; height: 24px; background: #c9d0d6; }
+  body.phone #settings .opt.on .sw { border-color: #e06a44; background: #e06a44; } body.phone #settings .opt.on .sw::after { left: 28px; background: #fff; }
+  body.phone #settings .qual { margin: 10px 20px 0; padding: 30px 0; } body.phone #settings .qual input { height: 34px; }
+  body.phone #settings .qual input::-webkit-slider-runnable-track { height: 6px; border-radius: 3px; background: #5a636b; }
+  body.phone #settings .qual input::-webkit-slider-thumb { width: 30px; height: 30px; margin-top: -12px; }
+  body.phone #settings .qual input::-moz-range-thumb { width: 30px; height: 30px; }
+  body.phone #settings .qt { left: 15px; right: 15px; height: 30px; } body.phone #settings .qt span { color: #c9d0d6; font-size: 17px; line-height: 20px; } body.phone #settings .qt span.on { color: #fff; font-weight: 700; }
+  body.phone #settings .qt span::after { width: 2px; height: 7px; margin-left: -1px; background: #9aa3ab; }
+  body.phone #settings .qnow { font-size: 15px; color: #9aa3ab; min-height: 20px; margin-top: 4px; }
+  body.phone #settings .bar button { padding: 13px; font-size: 18px; font-weight: 600; }
   #mapwrap { flex: 1; min-width: 0; position: relative; }
   #map { position: absolute; inset: 0; width: 100%; height: 100%; cursor: default; }
   #runmap { position: fixed; inset: 60px 60px 110px 60px; border-radius: 8px; overflow: hidden; box-shadow: 0 6px 40px rgba(0,0,0,.6); background: #ece6d6; }
