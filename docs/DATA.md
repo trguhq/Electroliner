@@ -7156,6 +7156,16 @@ the windows and the entrances.
     lattice mast on the roof today is later and is not drawn.
   - Triangles close to and far off: 13,718 and 1,937.
 
+### What the next making of the scene does about these four (added at the merge)
+
+The old records of the One LaSalle Street and American National Bank Buildings lay a quarter turn round and the
+Bankers Building's reached over the Rookery's lot, so their ground kept ordinary buildings out of lots that are not
+theirs. With the records right, the next making of the scene lets those lots fill again: the Rookery, 111 West
+Washington and 120 West Madison come back, and a stray block inside the American National Bank's LaSalle Street
+front goes. One outline that would come back is not of 1950: St. Peter's Church at 110 West Madison Street was
+finished in 1953. It is named in `BUILDINGS_NOT_IN_1950` in `tools/build_scene.py` (the only outline of that name
+in the extracts), so its lot stays open ground. What stood there in June 1950 is not established.
+
 ## The Civic Opera Building, the Morrison Hotel, the Mather Tower and the American Furniture Mart (not yet published)
 
 Four more of the tall buildings of June 1950, until now stacks of boxes, are modelled as they stood: the Civic Opera
