@@ -42,19 +42,19 @@ double route_track(const RouteData& rd, double s, int k) {
     if (a >= TRACK_ABSENT || b >= TRACK_ABSENT) return (u < 0.5 ? a : b);
     return a + (b - a) * u;
 }
-double route_aside_s0 = 0, route_aside_s1 = 0; bool route_aside_north = false;
-double route_aside_x0 = 0, route_aside_x1 = 0;
-double route_passing_north(const RouteData& rd, double s, double a, double b, double x0, double x1) {
-    if (s <= x0 || s >= x1) return 0;
-    double sb = route_southbound(rd, s);
-    if (s < x0 + 70) { double u = (s - x0) / 70; return sb * u * u * (3 - 2 * u); }
-    if (s > x1 - 70) { double u = (x1 - s) / 70; return sb * u * u * (3 - 2 * u); }
-    if (s > a && s < b) { double t = route_track(rd, s, 1); if (t < TRACK_ABSENT) return t; }
-    return sb;
+const float* route_aside = nullptr;
+double route_passing_lat(const RouteData& rd, double s, const float* row) {
+    const double a = row[0], b = row[1]; const int side = row[2] > 0 ? 1 : -1, ends = (int)row[3];
+    const double main = side > 0 ? 0.0 : route_southbound(rd, s);
+    if (s <= a || s >= b) return main;
+    double e = 1;
+    if (ends & 1) { double u = m_clamp((s - a) / row[PASS_TURN], 0, 1); e *= u * u * (3 - 2 * u); }
+    if (ends & 2) { double u = m_clamp((b - s) / row[PASS_TURN], 0, 1); e *= u * u * (3 - 2 * u); }
+    return main + side * row[PASS_OFF] * e;
 }
 double route_player_northbound(const RouteData& rd, double s) {
     if (route_pocket == 2 && s < ROOSEVELT_POCKET[1]) return route_pocket_lat(rd, s, 0);
-    return route_aside_north && route_aside_s1 > route_aside_s0 ? route_passing_north(rd, s, route_aside_s0, route_aside_s1, route_aside_x0, route_aside_x1) : 0;
+    return route_aside && route_aside[2] > 0 ? route_passing_lat(rd, s, route_aside) : 0;
 }
 bool route_turned = false;
 int route_pocket = 0;
@@ -70,7 +70,7 @@ double route_terminal_xo(const RouteData& rd, double s) {
 double route_player_southbound(const RouteData& rd, double s) {
     if (route_turned && s > ROUTE_STREET0 + TERMINAL_XO_A) return route_terminal_xo(rd, s);
     if (route_pocket == 1 && s < ROOSEVELT_POCKET[1]) return route_pocket_lat(rd, s, route_southbound(rd, s));
-    if (!route_aside_north && s > route_aside_s0 - 2 && s < route_aside_s1 + 2) { double t = route_track(rd, s, 1); if (t < TRACK_ABSENT) return t; }
+    if (route_aside && route_aside[2] < 0) return route_passing_lat(rd, s, route_aside);
     return route_southbound(rd, s);
 }
 double route_southbound(const RouteData& rd, double s) {

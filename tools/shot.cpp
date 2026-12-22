@@ -665,6 +665,9 @@ int main(int argc, char** argv) {
         for (double tt = 0; tt < 7200 && s.train.s < route_length(rd) - 9000; tt += 0.5) {
             double v = m_min(sim_limit_at(s.train.s, 1), 40.0) * share; if (tt < 20) v *= tt / 20;
             double keep = s.train.s + v * 0.5; sim_step(0.5); s.train.s = keep; s.train.v = v; s.train.dir = 1;
+            if (getenv("NSLNEAR") && (int)(tt * 2) % 1200 == 0) {      /* every ten minutes: the nearest northbound train ahead, wherever it is */
+                double best = 1e12; int bn = 0; double bv = 0; for (int k = 0; k < NSL_MAX_TRAINS; k++) { double f, ov, l; int d; if (!nsl_train(s.nsl, k, f, d, ov, l) || d < 0 || f - l < s.train.s) continue; if (f - l - s.train.s < best) { best = f - l - s.train.s; bn = s.nsl.trains[k].no; bv = ov; } }
+                if (bn) printf("  (%.0f min, %.1f mi: the nearest northbound train ahead is No. %d, %.1f km on, at %.0f mph)\n", tt / 60, s.train.s / 1609.344, bn, best / 1000, bv * 2.237); else printf("  (%.0f min, %.1f mi: no northbound train ahead)\n", tt / 60, s.train.s / 1609.344); }
             for (int k = 0; k < NSL_MAX_TRAINS; k++) { double f, ov, l; int d; if (!nsl_train(s.nsl, k, f, d, ov, l)) continue;
                 double gap = ((f - l) - s.train.s);      // from my front to its rear, both northbound
                 const NslTrain& nt = s.nsl.trains[k];
@@ -689,7 +692,7 @@ int main(int argc, char** argv) {
             double od; int ono; int st = nsl_order(&od, &ono);
             const double (*sd)[2]; nsl_sidings(&sd);
             double want = m_min(sim_limit_at(s.train.s, pd), 40.0) * 0.30;                    // a slow local
-            if (st == 1 || st == 2) { double stopAt = pd < 0 ? route_aside_s0 + 82 : route_aside_s1 - 82; double left = (stopAt - s.train.s) * pd; want = m_min(want, m_sqrt(m_max(2 * 0.8 * (left - 0.5), 0.0))); }      // obey: stop in the passing track
+            if (st == 1 || st == 2) { double stopAt = !route_aside ? s.train.s : pd < 0 ? route_aside[PASS_A] + route_aside[PASS_TURN] + 22 : route_aside[PASS_B] - route_aside[PASS_TURN] - 22; double left = (stopAt - s.train.s) * pd; want = m_min(want, m_sqrt(m_max(2 * 0.8 * (left - 0.5), 0.0))); }      // obey: stop in the passing track
             if (st == 2) want = 0;
             v += m_clamp(want - v, -0.6, 0.35);
             double keep = s.train.s + pd * v * 0.5; sim_step(0.5); s.train.s = keep; s.train.v = pd * v; s.train.dir = pd;

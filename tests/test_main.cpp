@@ -47,17 +47,37 @@ static void test_route() {
         if (single) { CHECK(s > 10250 && s < 10360, "a single track at %.0f", s); continue; }
         CHECK(c < TRACK_ABSENT && route_southbound(rd, s) == c, "southbound line at %.0f: %.1f", s, c);
     }
-    // north of Howard: double track, with here and there a passing track beside the southbound main (never more than 4.3 m beyond it, and the leftmost track when it is there)
-    int passing = 0; bool in = false;
+    // north of Howard: double track and no more of the route's own (the passing tracks are side tracks, laid from CERA Bulletin 107's maps)
     for (double s = ROUTE_HOWARD + 200; s < L; s += 50) {
-        double p1 = route_track(rd, s, 1);
-        CHECK(route_track(rd, s, 0) == (float)-TRACK_SPACING && route_track(rd, s, 2) >= TRACK_ABSENT, "double track at %.0f", s);
-        if (p1 >= TRACK_ABSENT) { CHECK(fabs(route_left(rd, s) + TRACK_SPACING) < 1e-5, "leftmost track at %.0f", s); in = false; continue; }
-        CHECK(p1 <= -TRACK_SPACING + 1e-4 && p1 >= -TRACK_SPACING - 4.3 && fabs(route_left(rd, s) - p1) < 1e-5, "passing track at %.0f: %.2f", s, p1);
-        if (!in) passing++;
-        in = true;
+        CHECK(route_track(rd, s, 0) == (float)-TRACK_SPACING && route_track(rd, s, 1) >= TRACK_ABSENT && route_track(rd, s, 2) >= TRACK_ABSENT, "double track at %.0f", s);
+        CHECK(fabs(route_left(rd, s) + TRACK_SPACING) < 1e-5, "leftmost track at %.0f", s);
     }
-    CHECK(passing >= 6 && passing <= 12, "passing tracks: %d", passing);
+    // the passing tracks' list: each beside one main, joined to it at one end or both, and where a train rides on it: on its main at a
+    // joined end, at its own distance outside it between (4.27 m, or 11 m beyond the power company's towers), never a jump in a metre
+    {
+        extern const float PASSING_TRACKS[][PASS_N]; extern const int PASSING_NTRACKS;
+        CHECK(PASSING_NTRACKS >= 6 && PASSING_NTRACKS <= 16, "passing tracks: %d", PASSING_NTRACKS);
+        int loops = 0;
+        for (int q = 0; q < PASSING_NTRACKS; q++) {
+            const float* r = PASSING_TRACKS[q]; const int side = r[2] > 0 ? 1 : -1, ends = (int)r[3];
+            CHECK(r[0] > ROUTE_HOWARD + 300 && r[1] < L - 300 && r[1] - r[0] >= 120 && (r[2] == 1 || r[2] == -1) && ends >= 1 && ends <= 3, "passing track %d: %.0f to %.0f, side %.0f, ends %d", q, r[0], r[1], r[2], ends);
+            if (q) CHECK(r[0] > PASSING_TRACKS[q - 1][1], "passing track %d overlaps the one before", q);
+            if (ends == 3) loops++;
+            double prev = 0; bool first = true;
+            for (double s = r[0] + 0.5; s < r[1]; s += 1.0) {
+                const double main = side > 0 ? 0.0 : route_southbound(rd, s), out = (route_passing_lat(rd, s, r) - main) * side;
+                CHECK(out >= -1e-9 && out <= r[PASS_OFF] + 1e-9, "passing track %d at %.0f: %.2f m outside its main", q, s, out);
+                if (!first) CHECK(fabs(out - prev) < 0.17, "passing track %d at %.0f: a step of %.2f m", q, s, out - prev);
+                prev = out; first = false;
+            }
+            const double mid = (r[0] + r[1]) / 2, mm = side > 0 ? 0.0 : route_southbound(rd, mid);
+            CHECK(r[PASS_OFF] >= 4.2 && r[PASS_OFF] <= 12 && r[PASS_TURN] >= 50 && r[1] - r[0] > 2 * r[PASS_TURN] + 20 - (ends != 3) * r[PASS_TURN], "passing track %d: %.2f m out, turnout %.0f m", q, r[PASS_OFF], r[PASS_TURN]);
+            CHECK(fabs((route_passing_lat(rd, mid, r) - mm) * side - r[PASS_OFF]) < 1e-5, "passing track %d: not at its full distance in the middle", q);
+            if (ends & 1) CHECK(fabs(route_passing_lat(rd, r[0] + 0.5, r) - (side > 0 ? 0.0 : route_southbound(rd, r[0] + 0.5))) < 0.01, "passing track %d: its south end is not on the main", q);
+            if (ends & 2) CHECK(fabs(route_passing_lat(rd, r[1] - 0.5, r) - (side > 0 ? 0.0 : route_southbound(rd, r[1] - 0.5))) < 0.01, "passing track %d: its north end is not on the main", q);
+        }
+        CHECK(loops >= 2, "passing tracks joined at both ends: %d", loops);
+    }
     // Milwaukee: a train that has changed ends at the terminal goes back down the track it came up and crosses to the southbound track on the viaduct
     {
         double xa = ROUTE_STREET0 + TERMINAL_XO_A, xb = ROUTE_STREET0 + TERMINAL_XO_B, prev = 0;
@@ -524,18 +544,26 @@ static void test_signals_behind_train() {
     sim_init();
     Sim& s = sim_get();
     const SceneData& sc = *s.world.scene;
+    // each direction has its own signals: take a northbound one near the middle, the northbound one before it and the second beyond it
     int k = sc.nsignals / 2;
-    CHECK(sc.nsignals > 20 && k + 2 < sc.nsignals, "signals %d", sc.nsignals);
+    while (k < sc.nsignals && sc.signals[k].dir != 1) k++;
+    int kb = k - 1; while (kb >= 0 && sc.signals[kb].dir != 1) kb--;
+    int kn = k, more = 2; while (more && ++kn < sc.nsignals) if (sc.signals[kn].dir == 1) more--;
+    CHECK(sc.nsignals > 20 && kb >= 0 && kn < sc.nsignals, "signals %d (northbound %d, %d, %d)", sc.nsignals, kb, k, kn);
+    int nn = 0, ns = 0; for (int i = 0; i < sc.nsignals; i++) { if (sc.signals[i].dir == 1) nn++; else if (sc.signals[i].dir == -1) ns++; if (i) CHECK(sc.signals[i].s >= sc.signals[i - 1].s, "signal %d out of order", i); }
+    CHECK(nn > 20 && ns > 20 && nn + ns == sc.nsignals, "signals: %d northbound, %d southbound of %d", nn, ns, sc.nsignals);
     s.nsl.on = true;
     for (int i = 0; i < NSL_MAX_TRAINS; i++) s.nsl.trains[i].live = false;
     NslTrain& nt = s.nsl.trains[0];
     nt.live = true; nt.dir = 1; nt.kind = 0; nt.cars = 3; nt.lead = 0; nt.v = 0; nt.electro = false; nt.no = 0;
-    nt.s = sc.signals[k].s + 300;                                    // standing in the block beyond signal k
-    s.train.dir = 1; s.train.s = sc.signals[k - 1].s - 600;          // the player two blocks back
+    nt.s = sc.signals[k].s + 100;                                    // standing in the block beyond signal k
+    s.train.dir = 1; s.train.s = sc.signals[kb].s - 600;             // the player two blocks back
     CHECK(sim_block_aspect(k) == 2, "signal %d behind a train shows %d, not red", k, sim_block_aspect(k));
-    CHECK(sim_block_aspect(k - 1) == 1, "signal %d, one further back, shows %d, not yellow", k - 1, sim_block_aspect(k - 1));
-    CHECK(sim_block_aspect(k + 2) == 0, "signal %d beyond the train shows %d", k + 2, sim_block_aspect(k + 2));
-    printf("signals: %d; behind a train at s=%.0f: %d (%.0f) red, %d (%.0f) yellow\n", sc.nsignals, nt.s, k, sc.signals[k].s, k - 1, sc.signals[k - 1].s);
+    CHECK(sim_block_aspect(kb) == 1, "signal %d, one further back, shows %d, not yellow", kb, sim_block_aspect(kb));
+    CHECK(sim_block_aspect(kn) == 0, "signal %d beyond the train shows %d", kn, sim_block_aspect(kn));
+    // the southbound signals beside them answer to southbound trains only
+    for (int i = kb; i <= kn; i++) if (sc.signals[i].dir == -1) CHECK(sim_block_aspect(i) == 0, "southbound signal %d shows %d for a northbound train", i, sim_block_aspect(i));
+    printf("signals: %d (%d northbound, %d southbound); behind a train at s=%.0f: %d (%.0f) red, %d (%.0f) yellow\n", sc.nsignals, nn, ns, nt.s, k, sc.signals[k].s, kb, sc.signals[kb].s);
     s.nsl.on = false; nt.live = false;
 }
 // `test perf`: how long each 200 m section of the world takes to build (the hitch a player

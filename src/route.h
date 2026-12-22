@@ -34,9 +34,13 @@ const double TRACK_ABSENT = 900.0;
 const int ROUTE_TRACKS = 3;
 double route_track(const RouteData& rd, double s, int k);     // >= TRACK_ABSENT if there is none there
 double route_southbound(const RouteData& rd, double s);
-// The player's southbound train: on the southbound main, or, between these two places while it is
-// ordered into a passing track, on the third track there (src/nsl.cpp sets them; 0, 0: none).
-extern double route_aside_s0, route_aside_s1;
+// A passing track beside one of the main tracks (src/gen/passing.cpp; laid as a side track from CERA Bulletin 107's maps by
+// tools/cera_tracks.py). A row of the list: from, to along the line; the side (+1 east of the northbound main, -1 west of the
+// southbound); the ends joined to the main (1 the south, 2 the north, 3 both); how far outside its main it lies; the length
+// over which it draws out to that from a joined end. The trains ride it exactly as the tool lays its rails.
+enum { PASS_A, PASS_B, PASS_SIDE, PASS_ENDS, PASS_OFF, PASS_TURN, PASS_N };
+double route_passing_lat(const RouteData& rd, double s, const float* row);      // metres right of our track; its main's own line outside from..to
+extern const float* route_aside;       // the passing track the player's train is ordered into (src/nsl.cpp sets it), or null
 double route_player_southbound(const RouteData& rd, double s);
 // Milwaukee: the crossover between the two tracks on the north end of the 6th Street viaduct (the
 // "Express Station Crossover" of CERA Bulletin 107's map 27), in metres beyond ROUTE_STREET0. A
@@ -51,12 +55,6 @@ extern int route_pocket;
 extern const float ROOSEVELT_POCKET[5];      // (tools/old_l.py: switches from, to; the centre track's distance from ours; the track from, to)
 double route_pocket_lat(const RouteData& rd, double s, double running);
 double route_terminal_xo(const RouteData& rd, double s);      // the crossover's own line: metres right of our track
-// A northbound train using the passing track that lies from a to b: off our track by the crossover
-// south of it (60 to 130 m short of a), along the southbound main and the passing track, and back
-// by the crossover beyond b. Metres right of our track (so 0 or less).
-double route_passing_north(const RouteData& rd, double s, double a, double b, double x0, double x1);      // x0: where the south crossover leaves our track; x1: where the north one rejoins it (each 70 m)
-extern bool route_aside_north;             // the player's train is the northbound one ordered in
-extern double route_aside_x0, route_aside_x1;
 double route_player_northbound(const RouteData& rd, double s);
 double route_left(const RouteData& rd, double s);              // the leftmost track
 // Distance along the route of the old zero of the Skokie Valley line at Howard Street:

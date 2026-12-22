@@ -33,6 +33,10 @@ void nsl_player(Nsl& c, double front, int dir, double len, double v = 0, bool el
 int nsl_order(double* dist, int* no);
 // the passing tracks (from, to along the line), and whether the signal at the leaving end of one is at stop
 int nsl_sidings(const double (**list)[2]);
+int nsl_siding_side(int k);                          // +1 east of the northbound main, -1 west of the southbound
+int nsl_siding_ends(int k);                          // the ends joined to the main: 1 south, 2 north, 3 both
+double nsl_siding_turn(int k);                       // the length over which it draws out from the main at a joined end
+double nsl_siding_lat(const RouteData& rd, double s, int side);      // where a passing track of that side lies at s, metres right of our track; TRACK_ABSENT if none
 bool nsl_siding_held(int k);
 bool nsl_siding_waiting(const Nsl& c, int k);       // a computer-run train stands in passing track k, waiting for the player's to go by
 int nsl_car_count(const Nsl& c, int train);              // 0 for an Electroliner, which the simulator draws itself

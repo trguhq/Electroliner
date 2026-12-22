@@ -246,25 +246,60 @@ static void disc(MeshBuilder& mb, V3 c, double r, double facing, Col col) {
 // Crossing signal, generic for the period: a mast with a crossbuck, a pair of
 // flashing lamps back to back, and a gate arm. Local x runs along the arm (across
 // the road), z faces the traffic. The arm and the lit lamp are separate meshes.
+// Two more kinds, where CERA Bulletin 107's maps give them: flashers on a mast without a gate, and the automatic
+// wigwag: a taller mast with the crossbuck at its top and a bracket arm towards the road, from whose motor case a banner
+// (a red disc with a white rim, a black cross and a lamp at its centre) hangs and swings across when a train is coming.
+// Generic for the kind: no drawing or photograph of a North Shore wigwag was found.
 const double SIG_ARM_Y = 1.25, SIG_LAMP_Y = 2.45, SIG_LAMP_X = 0.40, SIG_ARM_LEN = 5.0;
+const double WIG_PIVOT_X = 1.20, WIG_PIVOT_Y = 4.10, WIG_ROD = 1.12, WIG_SWING = 0.55, WIG_RATE = 4.7;      // the banner's pivot from the mast's foot; pivot to disc; the swing each way (radians) and its rate (radians a second)
 static void build_signals() {
-    MeshBuilder mb;
     Col alu = rgb(0.62, 0.63, 0.64), black = rgb(0.08, 0.08, 0.09), white = rgb(0.92, 0.92, 0.88);
-    sbox(mb, V3{-0.07, 0, -0.07}, V3{0.07, 4.2, 0.07}, alu);                    // mast
-    sbox(mb, V3{-0.28, 0, -0.28}, V3{0.28, 0.35, 0.28}, rgb(0.55, 0.55, 0.52)); // footing
-    sbox(mb, V3{-0.30, 0.9, -0.42}, V3{0.22, 1.6, -0.08}, alu);                 // gate mechanism
-    sbox(mb, V3{-0.62, SIG_LAMP_Y - 0.04, -0.05}, V3{0.62, SIG_LAMP_Y + 0.04, 0.05}, alu);
-    for (int sd = -1; sd <= 1; sd += 2)
-        for (int f = -1; f <= 1; f += 2) {
-            disc(mb, V3{sd * SIG_LAMP_X, SIG_LAMP_Y, f * 0.10}, 0.26, f, black);        // backgrounds
-            disc(mb, V3{sd * SIG_LAMP_X, SIG_LAMP_Y, f * 0.11}, 0.11, f, rgb(0.30, 0.04, 0.03));   // dark lenses
+    auto crossbuck = [&](MeshBuilder& mb, double y) {
+        for (int k = -1; k <= 1; k += 2)
+            for (int f = -1; f <= 1; f += 2) {
+                V3 d = normalize(V3{1.0, k * 0.62, 0}) * 0.95, t = normalize(V3{-k * 0.62, 1.0, 0}) * 0.11, o = {0, y, f * 0.09};
+                if (f > 0) mb.quad(o - d - t, o + d - t, o + d + t, o - d + t, white); else mb.quad(o + d - t, o - d - t, o - d + t, o + d + t, white);
+            }
+    };
+    for (int gate = 1; gate >= 0; gate--) {                                       // with a gate's mechanism, and without (flashers only)
+        MeshBuilder mb;
+        sbox(mb, V3{-0.07, 0, -0.07}, V3{0.07, 4.2, 0.07}, alu);                    // mast
+        sbox(mb, V3{-0.28, 0, -0.28}, V3{0.28, 0.35, 0.28}, rgb(0.55, 0.55, 0.52)); // footing
+        if (gate) sbox(mb, V3{-0.30, 0.9, -0.42}, V3{0.22, 1.6, -0.08}, alu);       // gate mechanism
+        sbox(mb, V3{-0.62, SIG_LAMP_Y - 0.04, -0.05}, V3{0.62, SIG_LAMP_Y + 0.04, 0.05}, alu);
+        for (int sd = -1; sd <= 1; sd += 2)
+            for (int f = -1; f <= 1; f += 2) {
+                disc(mb, V3{sd * SIG_LAMP_X, SIG_LAMP_Y, f * 0.10}, 0.26, f, black);        // backgrounds
+                disc(mb, V3{sd * SIG_LAMP_X, SIG_LAMP_Y, f * 0.11}, 0.11, f, rgb(0.30, 0.04, 0.03));   // dark lenses
+            }
+        crossbuck(mb, 3.55);
+        (gate ? g->sigMast : g->sigPlain) = mb.finish();
+    }
+    {
+        MeshBuilder mb;
+        sbox(mb, V3{-0.08, 0, -0.08}, V3{0.08, 5.35, 0.08}, alu);                   // mast
+        sbox(mb, V3{-0.30, 0, -0.30}, V3{0.30, 0.35, 0.30}, rgb(0.55, 0.55, 0.52)); // footing
+        sbox(mb, V3{0.0, 4.30, -0.05}, V3{WIG_PIVOT_X + 0.25, 4.42, 0.05}, alu);    // bracket arm
+        for (int f = -1; f <= 1; f += 2) {                                          // its brace, a flat bar up from the mast
+            V3 a = {0.06, 3.55, f * 0.03}, b = {0.95, 4.30, f * 0.03}, w = {0, 0.09, 0};
+            if (f > 0) mb.quad(a, b, b + w, a + w, alu); else mb.quad(b, a, a + w, b + w, alu);
         }
-    for (int k = -1; k <= 1; k += 2)                                              // crossbuck
+        sbox(mb, V3{WIG_PIVOT_X - 0.26, WIG_PIVOT_Y, -0.17}, V3{WIG_PIVOT_X + 0.26, WIG_PIVOT_Y + 0.42, 0.17}, black);      // motor case
+        crossbuck(mb, 4.90);
+        g->wigMast = mb.finish();
+        MeshBuilder wb;                                                             // the banner: pivot at the origin, hanging down
+        sbox(wb, V3{-0.03, -WIG_ROD + 0.25, -0.02}, V3{0.03, 0, 0.02}, black);
         for (int f = -1; f <= 1; f += 2) {
-            V3 d = normalize(V3{1.0, k * 0.62, 0}) * 0.95, t = normalize(V3{-k * 0.62, 1.0, 0}) * 0.11, o = {0, 3.55, f * 0.09};
-            if (f > 0) mb.quad(o - d - t, o + d - t, o + d + t, o - d + t, white); else mb.quad(o + d - t, o - d - t, o - d + t, o + d + t, white);
+            disc(wb, V3{0, -WIG_ROD, f * 0.030}, 0.31, f, white);
+            disc(wb, V3{0, -WIG_ROD, f * 0.034}, 0.265, f, rgb(0.62, 0.07, 0.05));
+            for (int q = 0; q < 2; q++) {                                           // the black cross
+                V3 d = q ? V3{0.255, 0, 0} : V3{0, 0.255, 0}, t = q ? V3{0, 0.035, 0} : V3{-0.035, 0, 0}, o = {0, -WIG_ROD, f * 0.038};
+                if (f > 0) wb.quad(o - d - t, o + d - t, o + d + t, o - d + t, black); else wb.quad(o + d - t, o - d - t, o - d + t, o + d + t, black);
+            }
+            disc(wb, V3{0, -WIG_ROD, f * 0.042}, 0.085, f, rgb(0.30, 0.04, 0.03));  // dark lens
         }
-    g->sigMast = mb.finish();
+        g->wigBanner = wb.finish();
+    }
     MeshBuilder arm;                                                              // pivot at the origin, along +x
     sbox(arm, V3{-0.9, -0.09, -0.06}, V3{-0.1, 0.09, 0.06}, black);              // counterweight
     for (int k = 0; k < 10; k++) sbox(arm, V3{k * SIG_ARM_LEN / 10, -0.07, -0.025}, V3{(k + 1) * SIG_ARM_LEN / 10, 0.07, 0.025}, k & 1 ? black : white);
@@ -973,7 +1008,7 @@ static void build_stations(const World& w) {
 
 // Automatic block signals, one for our direction at each place the CERA track map
 // shows a pair. The type is a guess: a three-light colour signal on a mast.
-const double SIG_HEAD_Y = 4.3;
+const double SIG_HEAD_Y = 4.3, SIG_HOME_DROP = 1.45;      // a home signal's second head hangs this far under the first
 static void build_block_signals() {
     // after a period colour photograph: a dark mast carrying three round black targets, one
     // above another and stepped a little to the side, each with a single lamp
@@ -995,6 +1030,26 @@ static void build_block_signals() {
     }
     sbox(mb, V3{-0.10, SIG_HEAD_Y - 1.05, 0.06}, V3{0.10, SIG_HEAD_Y - 0.80, 0.09}, rgb(0.85, 0.85, 0.80));      // the number plate
     g->blockSignal = mb.finish();
+    {   // an interlocking home (or absolute, or manual-block) signal: the same head and under it a second, which shows red while the
+        // upper gives the indication. ASSUMED form: CERA's maps give two discs for these and no more; no photograph was found.
+        MeshBuilder hb;
+        sbox(hb, V3{-0.07, -0.6, -0.07}, V3{0.07, SIG_HEAD_Y + 0.75, 0.07}, alu);
+        sbox(hb, V3{-0.30, -0.6, -0.30}, V3{0.30, 0.5, 0.30}, rgb(0.50, 0.50, 0.47));
+        sbox(hb, V3{-0.42, 0.5, -0.22}, V3{-0.10, 1.25, 0.22}, alu);
+        for (int h = 0; h < 2; h++) {
+            const double y0 = SIG_HEAD_Y - h * SIG_HOME_DROP;
+            sbox(hb, V3{-0.20, y0 - 0.58, 0.04}, V3{0.20, y0 + 0.58, 0.24}, black);
+            hb.quad(V3{-0.34, y0 - 0.66, 0.245}, V3{0.34, y0 - 0.66, 0.245}, V3{0.34, y0 + 0.66, 0.245}, V3{-0.34, y0 + 0.66, 0.245}, black);
+            for (int k = 0; k < 3; k++) {
+                disc(hb, V3{0, y0 + 0.33 - 0.33 * k, 0.25}, 0.105, 1, rgb(0.12, 0.10, 0.10));
+                sbox(hb, V3{-0.12, y0 + 0.33 - 0.33 * k + 0.10, 0.245}, V3{0.12, y0 + 0.33 - 0.33 * k + 0.13, 0.42}, black);
+            }
+        }
+        g->homeSignal = hb.finish();
+        MeshBuilder l;
+        disc(l, V3{0, SIG_HEAD_Y - SIG_HOME_DROP - 0.33, 0.255}, 0.10, 1, rgb(1.0, 0.15, 0.08));
+        g->homeLamp = l.finish();
+    }
     const Col lit[3] = {rgb(0.25, 1.0, 0.45), rgb(1.0, 0.80, 0.15), rgb(1.0, 0.15, 0.08)};
     for (int k = 0; k < 3; k++) {
         MeshBuilder l;
@@ -1166,26 +1221,39 @@ static double cta_limit_at(double s, int dir) {
     return v;
 }
 
-// 0 green, 1 yellow, 2 red: red with the train in the block beyond, yellow with it in the block after
+// Each direction has its own signals (odd numbers northbound, even southbound, at their own places): the next signal of signal i's own
+// direction beyond it, the way its trains run; -1 if there is none
+static int signal_beyond(const SceneData& sc, int i) {
+    const int d = sc.signals[i].dir;
+    for (int k = i + d; k >= 0 && k < sc.nsignals; k += d) if (sc.signals[k].dir == d) return k;
+    return -1;
+}
+// what signal i shows trains of its own direction, 0 green, 1 yellow, 2 red: red with a train in the block beyond it (to the next signal
+// of its direction), yellow with one in the block after. The player's own train counts where the signal is of its direction.
+static int block_aspect_other(const SceneData& sc, int i, int dir);
 static int block_aspect(const SceneData& sc, int i, const Train& t) {
+    const int d = sc.signals[i].dir;
+    if (d != t.dir) return block_aspect_other(sc, i, d);
     double lo = t.dir > 0 ? t.s - train_len() : t.s, hi = lo + train_len();                 // what the train occupies
-    auto at = [&](int k) { return k < 0 ? -1e9 : k >= sc.nsignals ? 1e9 : (double)sc.signals[k].s; };
-    double a = at(i), b = at(i + t.dir), c = at(i + 2 * t.dir);                           // this signal, the next, and the one after
-    if (t.dir < 0) { a = -a; b = -b; c = -c; double l = -hi; hi = -lo; lo = l; }
+    const int j = signal_beyond(sc, i), k = j < 0 ? -1 : signal_beyond(sc, j);
+    const double far = d > 0 ? 1e9 : -1e9;
+    const double A = sc.signals[i].s, B = j < 0 ? far : sc.signals[j].s, C = k < 0 ? far : sc.signals[k].s;      // this signal, the next, and the one after
+    double a = A, b = B, c = C;
+    if (d < 0) { a = -a; b = -b; c = -c; double l = -hi; hi = -lo; lo = l; }
     if (hi >= a && lo < b) return 2;
     // another North Shore train in the block ahead shows red too, and yellow in the one beyond
-    double A = at(i), B = at(i + t.dir), C = at(i + 2 * t.dir);
-    if (nsl_occupies(g->nsl, t.dir, m_min(A, B), m_max(A, B))) return 2;
+    if (nsl_occupies(g->nsl, d, m_min(A, B), m_max(A, B))) return 2;
     if (hi >= b && lo < c) return 1;
-    if (nsl_occupies(g->nsl, t.dir, m_min(B, C), m_max(B, C))) return 1;
+    if (nsl_occupies(g->nsl, d, m_min(B, C), m_max(B, C))) return 1;
     return 0;
 }
 
 int sim_block_aspect(int i) { return block_aspect(*g->world.scene, i, g->train); }
-// the signal at the same place for the other track's direction: it answers to the other trains running that way
+// a signal of the other track's direction: it answers to the other trains running that way
 static int block_aspect_other(const SceneData& sc, int i, int dir) {
-    auto at = [&](int k) { return k < 0 ? -1e9 : k >= sc.nsignals ? 1e9 : (double)sc.signals[k].s; };
-    double A = at(i), B = at(i + dir), C = at(i + 2 * dir);
+    const int j = signal_beyond(sc, i), k = j < 0 ? -1 : signal_beyond(sc, j);
+    const double far = dir > 0 ? 1e9 : -1e9;
+    const double A = sc.signals[i].s, B = j < 0 ? far : sc.signals[j].s, C = k < 0 ? far : sc.signals[k].s;
     if (nsl_occupies(g->nsl, dir, m_min(A, B), m_max(A, B))) return 2;
     if (nsl_occupies(g->nsl, dir, m_min(B, C), m_max(B, C))) return 1;
     return 0;
@@ -2034,7 +2102,7 @@ void sim_step(double dt) {
     H[HUD_DEST] = (float)(g->to + 1); H[HUD_CLOCK] = (float)g->clock; H[HUD_DIR] = (float)t.dir; H[HUD_LIT] = g->light[13];
     {   // the next block signal ahead and what it shows
         const SceneData& scn = *g->world.scene; int best = -1; double bd = 3000;
-        for (int i = 0; i < scn.nsignals; i++) { double ahead = (scn.signals[i].s - t.s) * t.dir; if (ahead > 0 && ahead < bd) { bd = ahead; best = i; } }
+        for (int i = 0; i < scn.nsignals; i++) { if (scn.signals[i].dir != t.dir) continue; double ahead = (scn.signals[i].s - t.s) * t.dir; if (ahead > 0 && ahead < bd) { bd = ahead; best = i; } }
         H[HUD_SIGNAL] = best < 0 ? -1.0f : (float)block_aspect(scn, best, t); H[HUD_SIGNAL_DIST] = (float)bd;
         { double od; int ono; H[HUD_ORDER] = (float)nsl_order(&od, &ono); H[HUD_ORDER_DIST] = (float)od; H[HUD_ORDER_NO] = (float)ono; }
     }
@@ -2300,10 +2368,19 @@ void sim_draw(int w, int h) {
         for (int k = 0; k < 2; k++) {
             double len;
             Placement p = signal_place(rd, sc.cross[i], k, len);
-            draw(v, g->sigMast, p, false);
+            const int prot = sc.cross[i].prot;
+            if (prot == 1) {                                                        // a wigwag: its banner swings while the crossing is held, lamp lit
+                draw(v, g->wigMast, p, false);
+                const double w = flash ? WIG_SWING * m_sin((g->time - c.since) * WIG_RATE) : 0.0;
+                const V3 bx = p.x * m_cos(w) + p.y * m_sin(w), by = p.y * m_cos(w) - p.x * m_sin(w), piv = p.o + p.x * WIG_PIVOT_X + p.y * WIG_PIVOT_Y;
+                draw(v, g->wigBanner, Placement{piv, bx, by, p.z}, false);
+                if (flash) draw(v, g->sigLamp, Placement{piv - by * WIG_ROD, bx, by, p.z}, false, DRAW_GLOW);
+                continue;
+            }
+            draw(v, prot == 2 ? g->sigPlain : g->sigMast, p, false);
             double a = (1 - c.gate) * 1.48;
             Placement arm = {p.o + p.y * SIG_ARM_Y + p.z * -0.25, (p.x * m_cos(a) + p.y * m_sin(a)) * (len / SIG_ARM_LEN), p.y * m_cos(a) - p.x * m_sin(a), p.z};
-            draw(v, g->sigArm, arm, false);
+            if (prot == 0) draw(v, g->sigArm, arm, false);
             if (flash) draw(v, g->sigLamp, Placement{p.o + p.y * SIG_LAMP_Y + p.x * (phase ? SIG_LAMP_X : -SIG_LAMP_X), p.x, p.y, p.z}, false, DRAW_GLOW);
         }
     }
@@ -2311,34 +2388,38 @@ void sim_draw(int w, int h) {
     for (int i = 0; i < sc.nsignals; i++) {
         if (m_abs(sc.signals[i].s - fs) > 2500) continue;
         Frame f = route_frame(rd, sc.signals[i].s);
-        // Each track is signalled for its own direction: a mast on the right of each, facing the trains
-        // that come to it (CERA's maps number them in pairs at a place, 274 and 275). The lamps show
-        // only from in front.
-        for (int d = 1; d >= -1; d -= 2) {
-            Placement p = {f.p + f.r * 2.9, f.r * -1.0, {0, 1, 0}, f.t * -1.0};
-            if (d < 0) p = Placement{f.p + f.r * (route_left(rd, sc.signals[i].s) - 2.9), f.r, {0, 1, 0}, f.t};
-            draw(v, g->blockSignal, p, false);
-            if (dot(eye - p.o, p.z) <= 0) continue;
-            int asp = d == t.dir ? block_aspect(sc, i, t) : block_aspect_other(sc, i, d);
-            draw(v, g->blockLamp[asp], p, false, DRAW_GLOW);
-            if (nsigGlow < 16) { sigGlow[nsigGlow] = p; sigAsp[nsigGlow++] = asp; }
-        }
+        // Each track is signalled for its own direction: a mast on the right of its track, facing the trains that come to it, at the
+        // place CERA's map gives that signal (data/cera107_track.json). The lamps show only from in front. Where another track lies
+        // on that side (a passing track) the mast stands beyond it.
+        const SceneSignal& sg = sc.signals[i];
+        const int d = sg.dir;
+        double out = d > 0 ? 0.0 : route_left(rd, sg.s);
+        for (int q = 0; q < ROUTE_TRACKS; q++) { const double l = route_track(rd, sg.s, q); if (l < TRACK_ABSENT && (d > 0 ? l > out : l < out) && m_abs(l) < 16) out = l; }
+        { const double l = nsl_siding_lat(rd, sg.s, d); if (l < TRACK_ABSENT && (d > 0 ? l > out : l < out)) out = l; }
+        Placement p = {f.p + f.r * (out + 2.9), f.r * -1.0, {0, 1, 0}, f.t * -1.0};
+        if (d < 0) p = Placement{f.p + f.r * (out - 2.9), f.r, {0, 1, 0}, f.t};
+        const bool two = sg.kind == SIGNAL_HOME || sg.kind == SIGNAL_MANUAL;
+        draw(v, two ? g->homeSignal : g->blockSignal, p, false);
+        if (dot(eye - p.o, p.z) <= 0) continue;
+        const int asp = block_aspect(sc, i, t);
+        draw(v, g->blockLamp[asp], p, false, DRAW_GLOW);
+        if (two) draw(v, g->homeLamp, p, false, DRAW_GLOW);
+        if (nsigGlow < 16) { sigGlow[nsigGlow] = p; sigAsp[nsigGlow++] = asp; }
     }
-    {   // a signal at the leaving (south) end of each passing track: at stop while a train ordered in there waits for another to go by. ASSUMED: the form and the place
+    {   // a signal at the leaving end of each passing track that is joined to the main at both ends: at stop while a train ordered in there
+        // waits for another to go by. ASSUMED: the form and the place (the maps show none)
         const double (*sd)[2]; int nsd = nsl_sidings(&sd);
         for (int q = 0; q < nsd; q++) {
-            double at = sd[q][0] + 62;
+            if (nsl_siding_ends(q) != 3) continue;
+            const int side = nsl_siding_side(q);
+            const double turn = nsl_siding_turn(q), at = side > 0 ? sd[q][1] - turn - 2 : sd[q][0] + turn + 2;
             if (m_abs(at - fs) > 2500) continue;
-            Frame f = route_frame(rd, at); double lat = route_track(rd, at, 1); if (lat >= TRACK_ABSENT) continue;
-            Placement p = {f.p + f.r * (lat - 2.9), f.r, {0, 1, 0}, f.t};
+            Frame f = route_frame(rd, at); double lat = nsl_siding_lat(rd, at, side); if (lat >= TRACK_ABSENT) continue;
+            Placement p = {f.p + f.r * (lat + 2.9), f.r * -1.0, {0, 1, 0}, f.t * -1.0};
+            if (side < 0) p = Placement{f.p + f.r * (lat - 2.9), f.r, {0, 1, 0}, f.t};
             draw(v, g->blockSignal, p, false);
             int asp = nsl_siding_held(q) || nsl_siding_waiting(g->nsl, q) ? 2 : 0;
             if (dot(eye - p.o, p.z) > 0) { draw(v, g->blockLamp[asp], p, false, DRAW_GLOW); if (nsigGlow < 16) { sigGlow[nsigGlow] = p; sigAsp[nsigGlow++] = asp; } }
-            // and one at the north end, for a northbound train standing there
-            double an = sd[q][1] - 62; Frame fn = route_frame(rd, an); double ln = route_track(rd, an, 1); if (ln >= TRACK_ABSENT) continue;
-            Placement pn = {fn.p + fn.r * (ln - 2.9), fn.r * -1.0, {0, 1, 0}, fn.t * -1.0};
-            draw(v, g->blockSignal, pn, false);
-            if (dot(eye - pn.o, pn.z) > 0) { draw(v, g->blockLamp[asp], pn, false, DRAW_GLOW); if (nsigGlow < 16) { sigGlow[nsigGlow] = pn; sigAsp[nsigGlow++] = asp; } }
         }
     }
     for (int i = 0; i < NBOARDS; i++) {                                     // the speed restrictions' boards
