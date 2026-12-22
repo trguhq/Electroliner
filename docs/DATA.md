@@ -10506,3 +10506,58 @@ Ogden Slip (6.0 mi, 900 m east) is still a pool at 180.0 m, 4.5 m over the river
 water of the lake's within 100 m, so nothing in the data gives its level; the map calls it a harbour, which the builder
 could pass on. Not looked at: the lake's own shore away from Edgewater (unchanged: the data's 25 m cells, as before); landmarks with
 ground of their own by the water (the Merchandise Mart stands as it did in the views taken).
+
+## Names for parks, cemeteries and water (not yet published)
+
+Two more kinds of name board, asked for as two settings that are on to begin with: "Park and cemetery names" and
+"Water names", beside "Station names" and "Landmark names" in Settings.
+
+- **Where the names come from.** `tools/build_placards.py` (seconds; it reads no scene and needs none built) now also
+  reads the OpenStreetMap extracts the scene is built from (`build/scene/osm_*.json`, and `build/evanston`'s for the
+  Evanston line, less the buildings' and roads' files): the same `leisure=park`, `landuse=cemetery`, `natural=water`
+  and `waterway` ways `tools/build_scene.py` lays its areas and water from, with their `name` tags. The rows go into
+  the one table `src/gen/placards.cpp` after the landmarks, each row now with a kind (2 a landmark, 4 a park or
+  cemetery, 8 a water) and, for the new kinds, the distance it is seen from. One table serves both lines, as before.
+- **Parks and cemeteries: 42 boards** (41 within reach of the main line, 12 of the Evanston line, most of those the
+  ones south of Howard Street that both pass). A named outline of at least 2 hectares, its middle of mass within the
+  1,100 m in which the scene lays such ground out, its nearest edge within 150 m of the track and 30 m more for each
+  hectare (1 km at most). One board each, 12 m over the point inside furthest from the edge, seen from 600 m to 2.2 km
+  by its size; no two of one name within a mile. Grant Park and Lincoln Park (at its old end and at Montrose Avenue)
+  are relations in the map and not in the extracts: three boards placed by hand. Rosehill Cemetery lies beyond the
+  extracts' reach and has none; the forest preserves and golf courses are not in the extracts as parks (the Skokie
+  Lagoons are named as water).
+- **Water: 45 boards** (40 within reach of the main line, 21 of the Evanston line). *Lake Michigan*: ten boards placed
+  by hand 400 m or more off the shore, about every two and a half miles wherever a line runs within 2.7 km of it (off
+  31st Street, Grant Park, Oak Street, Belmont Avenue, Bryn Mawr Avenue and Howard Street; off Evanston, Wilmette and
+  Kenilworth on the Evanston line; off Milwaukee), each checked to lie clear of everything mapped on land. The Skokie
+  Valley line and the line through Waukegan, Kenosha and Racine run 3 to 8 km inland: no lake in view there, no board.
+  *Rivers and canals*, from the map's named centre lines followed every 20 m: one board where a line crosses the water
+  or comes nearest it (within 600 m), stood 80 m along the water from the crossing so that it is not over the track;
+  for a river the line follows, another wherever the water is within 350 m and a mile and a half from the last (the
+  Skokie River four, the Root River three); none within 200 m of another water's board. So named: the Chicago River
+  with its North Branch and South Branch, the North Branch Canal, the North Shore Channel (two, on the Evanston line),
+  the Skokie River, the Middle Fork of the North Branch (as "Middle Fork, North Branch"), the Waukegan, Pike, Root,
+  Kinnickinnic, Menomonee and Milwaukee Rivers, Oak Creek, and Milwaukee's Burnham and South Menomonee Canals.
+  *Harbors, lagoons, lakes and ponds*: named outlines that the scene fills, of at least 3 ha (1.5 ha a harbor or
+  lagoon), the nearest edge within 300 m and 80 m more for each hectare (1.5 km at most): Burnham, Monroe, Belmont,
+  Montrose and Wilmette Harbors, the Skokie Lagoons (the map's seven numbered pools under the one name, two boards),
+  the North Avenue Turning Basin, three lakes in Wisconsin, and Graceland Cemetery's Lake Willowmere by name.
+- **Names of 1950.** Where the map gives an `old_name` it is used (Wilmette's Gillson Park is "Washington Park").
+  Left out as later than June 1950 or under a plainly later name: Millennium, Maggie Daley, Lakeshore East, Polk Bros,
+  Milton Lee Olive and Peanut Parks and the Riverwalk; Stateway, Robert Taylor, Lake Meadows, Dunbar and Metcalfe Parks;
+  Kennedy Park, MacArthur Square; memorial, community, school and numbered parks by the sort of name; 31st Street and
+  DuSable Harbors; the Chicago Botanic Garden's lakes; and, ASSUMED later, Rory David Park and Danny Cunniff Park.
+  **Not checked for 1950** (the map's present names, kept): the parks Anderson, Artesian, Baran, Colonial, Daniel Hale
+  Williams, Dugdale, Foss, Greenlawn, Hermon, Holler, Humble, Kinnickinnic River Parkway, Kosciuszko, Loyola, Maple
+  Grove, Northcroft, Poerio, Quarry Lake, Salem Boulevard, Seward, Touhy, West, West Ridge, Willow, Woodridge and
+  Yeoman, the Lincoln and Washington Parks of Kenosha, and whether Gillson Park was still Washington Park
+  in 1950; the waters Oakwood Lake, Quarry Lake (a quarry in Racine: whether flooded by 1950 is not known) and Spring
+  Lake; and the harbors' names as said in 1950. That each park was there at all in 1950 is the scene's own assumption.
+- **In the picture.** The same board and lettering as a landmark's, on its thin line, in a muted green (parks and
+  cemeteries) or a muted blue (water) instead of slate; the same fading at the edge of reach and the same rule that
+  none lies over another. At most two parks and two waters show at once, the nearest first, after the stations and
+  landmarks (whose own choosing is unchanged). `sim_placards`' mask gains 4 and 8; `tools/shot.cpp`: `PLACARDS=15` all.
+- **In the page.** The two switches are on unless switched off. They are kept under their own key
+  (`electroliner.areaNames`, written only when one of the two is used), apart from `electroliner.names` (the stations'
+  and landmarks', which keeps its meaning and is now written as those two bits only), so that a browser with a choice
+  kept from before has the new two on.

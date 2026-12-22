@@ -740,7 +740,7 @@ int main(int argc, char** argv) {
         if (n) printf("the %d towers that carry bridges: the ground at their feet %.1f to %.1f m against the rail (mean %.1f); %d more than 2.3 m below it\n", n, lo, hi, sum / n, low);
         return 0;
     }
-    if (getenv("PLACARDS")) sim_placards(atoi(getenv("PLACARDS")));          // name boards: 1 stations, 2 landmarks, 3 both
+    if (getenv("PLACARDS")) sim_placards(atoi(getenv("PLACARDS")));          // name boards: 1 stations, 2 landmarks, 4 parks and cemeteries, 8 waters, 15 all
     if (getenv("STOPAREAS")) { sim_stop_areas(1); for (const char* q = getenv("STOPAREAS"); *q; ) { sim_stop_area(atoi(q)); while (*q && *q != ',') q++; if (*q) q++; } }      // the stop areas at these stops (from 0), as Settings shows them
     if (getenv("ELPIC")) {       // the Electroliner's picture for the start menu
         sim_consist(getenv("ELPIC_COACH") ? atoi(getenv("ELPIC_COACH")) : 0); sim_consist_cta(getenv("ELPIC_CTA") ? atoi(getenv("ELPIC_CTA")) : 0); sim_configure(0, 3, 1950, 157, 10.5 * 3600, 1);
