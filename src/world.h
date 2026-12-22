@@ -94,10 +94,18 @@ void world_reload(World& w);        // drop every section so it is rebuilt
 void world_requality(World& w);     // the render quality has changed: drop every section and every tile of far ground
 void world_free(World& w);
 const int WORLD_PARTS = 14; extern long WORLD_PART_TRIS[WORLD_PARTS]; extern const char* const WORLD_PART_NAMES[WORLD_PARTS]; extern double WORLD_PART_MS[WORLD_PARTS]; extern double (*WORLD_CLOCK)();      // the tools' measure of where the sections' triangles are (src/world.cpp, build_section)
+// (the tools' audit of the water, tools/water_audit.py and tools/shot.cpp WATERAUDIT) While WORLD_AUDIT_TRI is set, every
+// triangle of the ground (kind 0) and of the water's surface (kind 1) is handed to it as it is built, in the world's own
+// coordinates, with its corners' colours. world_audit builds every section's ground and water and every tile of far ground
+// within reach of the track once, for that, and keeps none of it.
+extern void (*WORLD_AUDIT_TRI)(V3 a, V3 b, V3 c, Col ca, Col cb, Col cc, int kind);
+void world_audit(World& w);
 int world_mesh_count(const World& w);                       // meshes the world holds now, for leak checks
 // one high-tension tower of form k (0 the first, 1 the second: src/world.cpp, TowerForm) at the origin, its arms along x:
 // its legs and insulators into mb, the tower as drawn near into nb, the plain one into fb (the renderer tool's TOWERFORM)
 void world_tower_sample(MeshBuilder& mb, MeshBuilder& nb, MeshBuilder& fb, int k);
+// the lowest surface of the water bodies at (x, z) or within about r of it (1e30: none there): see src/world.cpp, "Water bodies"
+double world_water_near(const RouteData& rd, double x, double z, double r);
 // ground height at any point: the detailed strip near the track, the wide grid elsewhere
 double world_ground(const RouteData& rd, double x, double z);
 // A station's platform beside the track, as src/sim.cpp builds it and as the ground is made to carry it (the bench,

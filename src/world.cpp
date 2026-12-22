@@ -706,11 +706,11 @@ static Col snowed(Col c, double k, double h = 0.5) { return SE.snow ? blend(c, s
 // How much of it, by where along the line: nearly all downtown, less through the North Side,
 // none past Howard Street. A cemetery or a park is green whatever stands round it. ASSUMED look.
 static const SceneData* AREAS = nullptr;
-static int area_at(double x, double z) {              // the first area that holds (x, z): its kind + 1 (1 a cemetery, 2 a park, 3 a pond, 4 a schoolyard, 5 a field), 0 none
+static int area_at(double x, double z, bool land = false) {              // the first area that holds (x, z): its kind + 1 (1 a cemetery, 2 a park, 3 a pond, 4 a schoolyard, 5 a field), 0 none; land: the water's outlines left out (what the ground there is under the water)
     if (!AREAS) return 0;
     for (int i = 0; i < AREAS->nareas; i++) {
         const SceneArea& a = AREAS->areas[i];
-        if (x < a.x0 || x > a.x1 || z < a.z0 || z > a.z1) continue;
+        if (x < a.x0 || x > a.x1 || z < a.z0 || z > a.z1 || (land && a.kind == 2)) continue;
         bool in = false;
         for (int k = 0, j = a.n - 1; k < a.n; j = k++) {
             double xk = AREAS->apts[(a.first + k) * 2], zk = AREAS->apts[(a.first + k) * 2 + 1], xj = AREAS->apts[(a.first + j) * 2], zj = AREAS->apts[(a.first + j) * 2 + 1];
@@ -735,51 +735,357 @@ static double urban(double s) {
     if (s < ROUTE_HOWARD - ROUTE_SOUTH0 - 400) return 0.40;
     return m_max(c, 0.40 * m_clamp((ROUTE_HOWARD - ROUTE_SOUTH0 + 200 - s) / 600, 0, 1));
 }
-// Water bodies: each lies at one level, the lowest ground the elevation data has anywhere on it
-// (its own surface). Under it the ground is drawn 3 m lower, so the surface runs to the banks.
-// The lake, and every river, channel and harbour that stands within 2.5 m of it (they are one
-// water: the Chicago River, the North Shore Channel, the rivers of Milwaukee), are drawn at one
-// level, LAKE_SURFACE; and all water, inland ponds too, has one colour.
+// ---- Water bodies ----
+// A water body is a mapped outline (a SceneArea of kind 2). Each has one level, taken from the elevation data inside the
+// outline: the tenth part up from the lowest of the wide grid's nodes there (the data's own flat water; a single low
+// node, or a bridge's fill or a bank the data has standing inside the outline, does not set it). The lake, and every
+// river, channel and harbour that stands within 2.5 m of it or opens on it (they are one water: the Chicago River, the
+// North Shore Channel, the rivers of Milwaukee), are drawn at one level, LAKE_SURFACE; all water has one colour.
+// Where the data has part of a body well below its level (the reach below a dam: the Root River at Horlick's), the
+// surface there is the data's own.
+//
+// The ground is held under the surface everywhere inside an outline, whatever the data has there, by the outline and
+// not by which corners of a cell happen to lie in the water (water_caps): each triangle of ground an outline passes
+// through is tried at points all over it, and wherever one lies in the water the triangle's corners are brought down
+// until the ground there is WATER_MARGIN under the surface. Which corners: a dry corner that stands no more than
+// WATER_SHELF over the water (a low bank: a stream in open country, a lagoon) comes down to the water's level, so that
+// the ground beside the water is a level shelf and the water's surface can be cut to the outline itself (water_fill);
+// beside a high bank (a river in a city, a channel in its cut) the corners that are themselves in the water go down
+// instead, as deep as it takes, so that the land beside is left as it is, and the water ends where the bed comes up
+// through it, at the outline or a few metres past it; a high dry corner comes down only where neither is enough (water
+// narrower than the mesh between high banks, an outline that passes close by a corner). A point with water all round
+// it lies WATER_DEEP under the surface.
+// The water's surface is laid over each such triangle and nowhere else (water_fill), in the near strip and the far
+// tiles alike. The banks are still only as fine as the ground's mesh: a shelf's far edge, and the water's edge at a
+// high bank, follow its triangles. (The ground everything else stands on, world_ground, is not changed: a building by
+// the water carries its walls down to it; a tree, and the foot of a street's bank, go down by what the water has brought
+// the ground down there, water_drop.)
 Col world_water_colour(double h) { return SE.snow ? rgb(0.68 + 0.03 * h, 0.76 + 0.02 * h, 0.81) : rgb(0.16 + 0.02 * h, 0.31, 0.40); }
-const int WATER_MAX = 4096;
-static float WLEVEL[WATER_MAX]; static bool WREADY = false; static int WGEN = -1;
-static void water_levels(const RouteData& rd, const SceneData& sc) {
-    for (int i = 0; i < WATER_MAX; i++) WLEVEL[i] = 1e9f;
-    int n = sc.wtriSec ? sc.wtriSec[sc.nsec] : 0;
-    for (int i = 0; i < n; i++) {
-        const SceneWaterTri& t = sc.wtris[i];
-        if (t.area < 0 || t.area >= WATER_MAX) continue;
-        const SceneArea& a = sc.areas[t.area];
-        double cx = (t.x0 + t.x1 + t.x2) / 3, cz = (t.z0 + t.z1 + t.z2) / 3;
-        if (cx < a.x0 || cx > a.x1 || cz < a.z0 || cz > a.z1) continue;          // (an apron's triangle lies outside: on the bank)
-        float y = (float)grid_height(rd, cx, cz);
-        if (y < WLEVEL[t.area]) WLEVEL[t.area] = y;
+const double WATER_MARGIN = 0.10, WATER_DEEP = 2.0, WATER_DMAX = 30.0, WATER_SHELF = 3.0, WATER_BAND = 12.0, WATER_CELL = 256.0;
+// a body: its outline's points, bounds, level; and its outline's sides sorted into bands across its narrower way (by z,
+// axis 0, or by x, axis 1), so that whether a place lies inside is asked of the few sides in the place's own band
+struct WBody { int area, first, n; float x0, z0, x1, z1; float surface, low; bool lake, falls; int axis, nb, b0; double o; };
+struct WLink { int body, next; };
+static Vec<WBody> WB; static Vec<int> WBAND, WENT; static Vec<WLink> WLINK;
+const int WATER_HASH = 8192;
+static int WHX[WATER_HASH], WHZ[WATER_HASH], WHEAD[WATER_HASH]; static bool WHUSED[WATER_HASH];
+static const SceneData* WFOR = nullptr; static int WGEN = -1; static bool WBUSY = false;
+static int water_slot(int cx, int cz, bool make) {
+    for (unsigned h = ((unsigned)(cx * 73856093) ^ (unsigned)(cz * 19349663)) & (WATER_HASH - 1), k = 0; k < (unsigned)WATER_HASH; h = (h + 1) & (WATER_HASH - 1), k++) {
+        if (!WHUSED[h]) { if (!make) return -1; WHUSED[h] = true; WHX[h] = cx; WHZ[h] = cz; WHEAD[h] = -1; return (int)h; }
+        if (WHX[h] == cx && WHZ[h] == cz) return (int)h;
     }
-    WREADY = true;
+    return -1;
 }
-static bool in_water(double x, double z) { return area_at(x, z) == 3; }
-static void build_water(MeshBuilder& mb, const World& w, int idx, V3 anchor) {
-    const SceneData& sc = *w.scene;
-    if (!sc.wtriSec || idx >= sc.nsec) return;
-    if (!WREADY || WGEN != LINE_GEN) { water_levels(*w.route, sc); WGEN = LINE_GEN; }
-    V3 up = {0, 1, 0};
-    for (int i = sc.wtriSec[idx]; i < sc.wtriSec[idx + 1]; i++) {
-        const SceneWaterTri& t = sc.wtris[i];
-        if (t.area < 0 || t.area >= WATER_MAX || WLEVEL[t.area] > 1e8f) continue;
-        double y = WLEVEL[t.area] < LAKE_LEVEL + 2.5 ? LAKE_SURFACE + 0.08 : WLEVEL[t.area] + 0.10, h = hash2(i, 77);
-        Col c = world_water_colour(h);
-        V3 a = V3{t.x0, y, t.z0} - anchor, b = V3{t.x1, y, t.z1} - anchor, d = V3{t.x2, y, t.z2} - anchor;
-        mb.tri(mb.vert(a, up, c), mb.vert(b, up, c), mb.vert(d, up, c));
+static bool water_holds(const WBody& B, double x, double z) {
+    if (x < B.x0 || x > B.x1 || z < B.z0 || z > B.z1) return false;
+    int band = (int)(((B.axis ? x : z) - B.o) / WATER_BAND); band = band < 0 ? 0 : band >= B.nb ? B.nb - 1 : band;
+    const float* q = AREAS->apts + B.first * 2; bool in = false;
+    for (int e = WBAND[B.b0 + band]; e < WBAND[B.b0 + band + 1]; e++) {
+        const int k = WENT[e], j = k ? k - 1 : B.n - 1;
+        const double xk = q[k * 2], zk = q[k * 2 + 1], xj = q[j * 2], zj = q[j * 2 + 1];
+        if (B.axis ? ((xk > x) != (xj > x) && z < zk + (x - xk) * (zj - zk) / (xj - xk)) : ((zk > z) != (zj > z) && x < xk + (z - zk) * (xj - xk) / (zj - zk))) in = !in;
+    }
+    return in;
+}
+static void water_setup();
+// the body whose outline holds (x, z): the first in the scene's list (-1: none)
+static int water_at(double x, double z) {
+    if (!AREAS) return -1;
+    if (WFOR != AREAS || WGEN != LINE_GEN) water_setup();
+    const int h = water_slot((int)m_floor(x / WATER_CELL), (int)m_floor(z / WATER_CELL), false); if (h < 0) return -1;
+    int best = -1;
+    for (int e = WHEAD[h]; e >= 0; e = WLINK[e].next) if ((best < 0 || WLINK[e].body < best) && water_holds(WB[WLINK[e].body], x, z)) best = WLINK[e].body;
+    return best;
+}
+static bool in_water(double x, double z) { return water_at(x, z) >= 0; }
+static bool grid_stored(const RouteData& rd, int i, int j) { return j >= 0 && j < rd.gnz && i >= rd.grow0[j] && i < rd.grow0[j] + rd.grown[j]; }
+// a body's surface at a place in it: its one level, but below a fall the data's own
+static double water_level(const RouteData& rd, int b, double x, double z) {
+    const WBody& B = WB[b];
+    if (!B.falls) return B.surface;
+    const int i = (int)m_floor((x - rd.gx0) / rd.gstep), j = (int)m_floor((z - rd.gz0) / rd.gstep); double lm = 1e30;
+    for (int dj = -1; dj <= 2; dj++)
+        for (int di = -1; di <= 2; di++) {
+            if (!grid_stored(rd, i + di, j + dj) || !water_holds(B, rd.gx0 + (i + di) * rd.gstep, rd.gz0 + (j + dj) * rd.gstep)) continue;
+            lm = m_min(lm, grid_at(rd, i + di, j + dj) * 0.1 + rd.gbase);
+        }
+    return lm < B.surface - 1.0 ? lm : B.surface;
+}
+// does any outline's side pass through the box (or near enough that its own box meets it)?
+static bool water_sides_in(double x0, double z0, double x1, double z1) {
+    int seen[4], ns = 0;
+    for (int c = 0; c < 4; c++) {
+        const int h = water_slot((int)m_floor((c & 1 ? x1 : x0) / WATER_CELL), (int)m_floor((c & 2 ? z1 : z0) / WATER_CELL), false);
+        bool dup = h < 0; for (int k = 0; k < ns; k++) if (seen[k] == h) dup = true;
+        if (dup) continue;
+        seen[ns++] = h;
+        for (int e = WHEAD[h]; e >= 0; e = WLINK[e].next) {
+            const WBody& B = WB[WLINK[e].body];
+            if (x1 < B.x0 || x0 > B.x1 || z1 < B.z0 || z0 > B.z1) continue;
+            const float* q = AREAS->apts + B.first * 2;
+            int ba = (int)(((B.axis ? x0 : z0) - B.o) / WATER_BAND), bb = (int)(((B.axis ? x1 : z1) - B.o) / WATER_BAND);
+            ba = ba < 0 ? 0 : ba; bb = bb >= B.nb ? B.nb - 1 : bb;
+            for (int band = ba; band <= bb; band++)
+                for (int en = WBAND[B.b0 + band]; en < WBAND[B.b0 + band + 1]; en++) {
+                    const int k = WENT[en], j = k ? k - 1 : B.n - 1;
+                    const double xk = q[k * 2], zk = q[k * 2 + 1], xj = q[j * 2], zj = q[j * 2 + 1];
+                    if (m_max(xk, xj) >= x0 && m_min(xk, xj) <= x1 && m_max(zk, zj) >= z0 && m_min(zk, zj) <= z1) return true;
+                }
+        }
+    }
+    return false;
+}
+static void water_setup() {
+    if (WBUSY) return;
+    WBUSY = true; WFOR = AREAS; WGEN = LINE_GEN;
+    const RouteData& rd = line_route(); const SceneData& sc = *AREAS;
+    WB.n = 0; WBAND.n = 0; WENT.n = 0; WLINK.n = 0;
+    for (int i = 0; i < WATER_HASH; i++) WHUSED[i] = false;
+    Vec<float> hs;
+    for (int a = 0; a < sc.nareas; a++) {
+        const SceneArea& A = sc.areas[a];
+        if (A.kind != 2 || A.n < 3) continue;
+        WBody B = {}; B.area = a; B.first = A.first; B.n = A.n; B.x0 = A.x0; B.z0 = A.z0; B.x1 = A.x1; B.z1 = A.z1;
+        const float* q = sc.apts + A.first * 2;
+        // the bands: across whichever way takes fewer entries
+        long cnt[2] = {0, 0};
+        for (int k = 0; k < A.n; k++) { const int j = k ? k - 1 : A.n - 1; cnt[0] += (long)(m_abs(q[k * 2 + 1] - q[j * 2 + 1]) / WATER_BAND) + 1; cnt[1] += (long)(m_abs(q[k * 2] - q[j * 2]) / WATER_BAND) + 1; }
+        B.axis = cnt[1] < cnt[0] ? 1 : 0; B.o = B.axis ? A.x0 : A.z0; B.nb = (int)(((B.axis ? A.x1 : A.z1) - B.o) / WATER_BAND) + 1; B.b0 = WBAND.n;
+        for (int band = 0; band < B.nb; band++) {
+            WBAND.push(WENT.n);
+            const double lo = B.o + band * WATER_BAND, hi = lo + WATER_BAND;
+            for (int k = 0; k < A.n; k++) { const int j = k ? k - 1 : A.n - 1; const double u = q[k * 2 + (B.axis ? 0 : 1)], v = q[j * 2 + (B.axis ? 0 : 1)]; if (m_max(u, v) >= lo - 1e-3 && m_min(u, v) <= hi + 1e-3) WENT.push(k); }
+        }
+        WBAND.push(WENT.n);
+        for (int cz = (int)m_floor(A.z0 / WATER_CELL); cz <= (int)m_floor(A.z1 / WATER_CELL); cz++)
+            for (int cx = (int)m_floor(A.x0 / WATER_CELL); cx <= (int)m_floor(A.x1 / WATER_CELL); cx++) {
+                const int h = water_slot(cx, cz, true); if (h < 0) continue;
+                WLINK.push(WLink{WB.n, WHEAD[h]}); WHEAD[h] = WLINK.n - 1;
+            }
+        // its level: from the wide grid's nodes inside it; with none inside (a narrow channel), the ground at its outline's points
+        hs.n = 0;
+        for (int j = (int)m_floor((A.z0 - rd.gz0) / rd.gstep); j <= (int)m_floor((A.z1 - rd.gz0) / rd.gstep) + 1; j++)
+            for (int i = (int)m_floor((A.x0 - rd.gx0) / rd.gstep); i <= (int)m_floor((A.x1 - rd.gx0) / rd.gstep) + 1; i++)
+                if (grid_stored(rd, i, j) && water_holds(B, rd.gx0 + i * rd.gstep, rd.gz0 + j * rd.gstep)) hs.push((float)(grid_at(rd, i, j) * 0.1 + rd.gbase));
+        if (!hs.n) for (int k = 0; k < A.n; k++) hs.push((float)grid_height(rd, q[k * 2], q[k * 2 + 1]));
+        for (int gap = hs.n / 2; gap > 0; gap /= 2) for (int i = gap; i < hs.n; i++) { const float t = hs[i]; int j = i; for (; j >= gap && hs[j - gap] > t; j -= gap) hs[j] = hs[j - gap]; hs[j] = t; }
+        B.low = hs[0]; const float level = hs.n >= 10 ? hs[(hs.n - 1) / 10] : hs[0];
+        // one water with the lake: within 2.5 m of it, or the lake's own water (the data's, below LAKE_LEVEL) at its outline in two places
+        int open = 0;
+        for (int k = 0; k < A.n && level >= LAKE_LEVEL + 2.5; k++) {
+            const int i = (int)m_floor((q[k * 2] - rd.gx0) / rd.gstep), j = (int)m_floor((q[k * 2 + 1] - rd.gz0) / rd.gstep); bool low = false;
+            for (int c = 0; c < 4; c++) if (grid_stored(rd, i + (c & 1), j + (c >> 1)) && grid_at(rd, i + (c & 1), j + (c >> 1)) * 0.1 + rd.gbase < LAKE_LEVEL) low = true;
+            open += low;
+        }
+        B.lake = level < LAKE_LEVEL + 2.5 || open >= 2;
+        B.surface = B.lake ? (float)(LAKE_SURFACE + 0.08) : level;
+        B.falls = !B.lake && B.low < level - 1.0;
+        WB.push(B);
+    }
+    hs.release();
+    WBUSY = false;
+}
+// A lattice of the ground's points as a mesh is about to draw it (R rows of C, each cell of four cut along the diagonal
+// from its first corner to its last, as the strip and the tiles both are): the points are brought down, where an outline
+// passes, until the ground is under the water everywhere inside it (above); lvl is set to the water's level at each
+// point that is in the water or was brought down for it (1e30 elsewhere). fixed: points that are not the water's to move
+// (the railway's own formation); noCell: cells that have no ground (the step at an abutment's wall).
+static bool water_caps(const RouteData& rd, int R, int C, V3* P, const bool* fixed, const unsigned char* noCell, float* lvl) {
+    for (int v = 0; v < R * C; v++) lvl[v] = 1e30f;
+    if (!AREAS) return false;
+    if (WFOR != AREAS || WGEN != LINE_GEN) water_setup();
+    double x0 = 1e30, z0 = 1e30, x1 = -1e30, z1 = -1e30;
+    for (int v = 0; v < R * C; v++) { x0 = m_min(x0, P[v].x); x1 = m_max(x1, P[v].x); z0 = m_min(z0, P[v].z); z1 = m_max(z1, P[v].z); }
+    bool any = false;
+    for (int cz = (int)m_floor(z0 / WATER_CELL); cz <= (int)m_floor(z1 / WATER_CELL) && !any; cz++)
+        for (int cx = (int)m_floor(x0 / WATER_CELL); cx <= (int)m_floor(x1 / WATER_CELL) && !any; cx++) {
+            const int h = water_slot(cx, cz, false);
+            for (int e = h < 0 ? -1 : WHEAD[h]; e >= 0 && !any; e = WLINK[e].next) { const WBody& B = WB[WLINK[e].body]; any = !(x1 < B.x0 || x0 > B.x1 || z1 < B.z0 || z0 > B.z1); }
+        }
+    if (!any) return false;
+    float* cap = (float*)el_alloc(sizeof(float) * (usize)(R * C)); bool* wet = (bool*)el_alloc(sizeof(bool) * (usize)(R * C)); bool* shore = (bool*)el_alloc(sizeof(bool) * (usize)(R * C));
+    any = false;
+    for (int v = 0; v < R * C; v++) {
+        cap[v] = 1e30f; wet[v] = false; shore[v] = v < C || v >= (R - 1) * C || v % C == 0 || v % C == C - 1;      // (at the lattice's edge what lies beyond is not known)
+        const int b = fixed && fixed[v] ? -1 : water_at(P[v].x, P[v].z);
+        if (b < 0) continue;
+        wet[v] = true; any = true; lvl[v] = (float)water_level(rd, b, P[v].x, P[v].z); cap[v] = lvl[v] - (float)WATER_MARGIN;
+    }
+    auto tri = [&](int v0, int v1, int v2) {
+        const int vs[3] = {v0, v1, v2};
+        if (wet[v0] && wet[v1] && wet[v2]) return;
+        shore[v0] = shore[v1] = shore[v2] = true;
+        const V3 &a = P[v0], &b = P[v1], &c = P[v2];
+        const double bx0 = m_min(a.x, m_min(b.x, c.x)), bx1 = m_max(a.x, m_max(b.x, c.x)), bz0 = m_min(a.z, m_min(b.z, c.z)), bz1 = m_max(a.z, m_max(b.z, c.z));
+        if (!water_sides_in(bx0, bz0, bx1, bz1)) return;
+        const double la = m_sqrt((b.x - a.x) * (b.x - a.x) + (b.z - a.z) * (b.z - a.z)), lb = m_sqrt((c.x - b.x) * (c.x - b.x) + (c.z - b.z) * (c.z - b.z)), lc = m_sqrt((a.x - c.x) * (a.x - c.x) + (a.z - c.z) * (a.z - c.z));
+        int N = (int)(m_max(la, m_max(lb, lc)) / 4.5) + 1; N = N < 2 ? 2 : N > 12 ? 12 : N;
+        for (int i = 0; i <= N; i++)
+            for (int j = 0; i + j <= N; j++) {
+                const int k = N - i - j; if (i == N || j == N || k == N) continue;      // (the corners themselves are done)
+                const double w[3] = {(double)i / N, (double)j / N, (double)k / N};
+                const double x = a.x * w[0] + b.x * w[1] + c.x * w[2], z = a.z * w[0] + b.z * w[1] + c.z * w[2];
+                const int body = water_at(x, z); if (body < 0) continue;
+                const float L = (float)water_level(rd, body, x, z), T = L - (float)WATER_MARGIN;
+                double fixedsum = 0, wetsum = 0, over = 0;                             // over: what the corners that stay as they are lift the ground here above the water
+                for (int q = 0; q < 3; q++) {
+                    const bool fx = fixed && fixed[vs[q]];
+                    if (fx) fixedsum += w[q];
+                    if (wet[vs[q]]) wetsum += w[q];
+                    else if (!fx && w[q] > 0.08 && P[vs[q]].y <= L + WATER_SHELF) { cap[vs[q]] = m_min(cap[vs[q]], T); lvl[vs[q]] = m_min(lvl[vs[q]], L); }      // a low bank: to the shelf
+                    else over += w[q] * (P[vs[q]].y - T);
+                }
+                if (fixedsum > 0.5) continue;                                         // (the railway's own bank across the water: not the water's)
+                any = true;
+                if (over <= 0) continue;
+                const double Y = wetsum > 0.08 ? T - over / wetsum : -1e30;           // where the corners in the water must lie for the ground here to be under it
+                for (int q = 0; q < 3; q++) if (wet[vs[q]]) cap[vs[q]] = m_min(cap[vs[q]], (float)m_max(Y, L - WATER_DMAX));
+                if (Y < L - WATER_DMAX) for (int q = 0; q < 3; q++) if (w[q] > 0.08 && !wet[vs[q]] && !(fixed && fixed[vs[q]])) { cap[vs[q]] = m_min(cap[vs[q]], T); lvl[vs[q]] = m_min(lvl[vs[q]], L); }
+            }
+    };
+    for (int j = 0; j + 1 < R; j++)
+        for (int i = 0; i + 1 < C; i++) {
+            if (noCell && noCell[j * C + i]) continue;
+            const int a = j * C + i, b = a + 1, d = a + C, e = d + 1;
+            tri(a, b, e); tri(a, e, d);
+        }
+    if (any) for (int v = 0; v < R * C; v++) {
+        if (wet[v] && !shore[v]) cap[v] = m_min(cap[v], lvl[v] - (float)WATER_DEEP);
+        if (cap[v] < P[v].y) P[v].y = cap[v];
+    }
+    el_free(cap); el_free(wet); el_free(shore);
+    return any;
+}
+// The water's surface over one triangle of the ground (la, lb, lc the water's level at its corners: 1e30 at a corner the
+// water has not touched, which takes the lowest of the others'), added to `out` as triangles turned the way the ground's
+// is. Where a corner lies deep (the bed beside a bank) the surface is what of the triangle lies below the level: it ends
+// where the ground comes up through it. Where all three corners lie at the surface or just under it (water narrower than
+// the mesh, which leaves the whole triangle a shelf at the water's level) the surface is cut to the mapped outline itself:
+// the triangle in pieces 5 m or so across, each wholly in the water laid whole (a row of them as one), each that the
+// outline passes through cut where it passes (found by halving, to a sixth of a metre).
+const double WATER_SHALLOW = 0.35;
+static void water_fill(Vec<V3>& out, V3 a, V3 b, V3 c, float la, float lb, float lc) {
+    const float lmin = m_min(la, m_min(lb, lc)); if (lmin > 1e29f) return;
+    const V3 p[3] = {a, b, c}; const double L[3] = {la > 1e29f ? lmin : la, lb > 1e29f ? lmin : lb, lc > 1e29f ? lmin : lc};
+    if (p[0].y < L[0] - WATER_SHALLOW || p[1].y < L[1] - WATER_SHALLOW || p[2].y < L[2] - WATER_SHALLOW) {
+        V3 poly[4]; int n = 0;
+        for (int k = 0; k < 3; k++) {
+            const int m = (k + 1) % 3; const double fk = p[k].y - L[k], fm = p[m].y - L[m];
+            if (fk < 0) poly[n++] = V3{p[k].x, L[k], p[k].z};
+            if ((fk < 0) != (fm < 0)) { const double t = fk / (fk - fm); poly[n++] = V3{p[k].x + (p[m].x - p[k].x) * t, L[k] + (L[m] - L[k]) * t, p[k].z + (p[m].z - p[k].z) * t}; }
+        }
+        for (int k = 1; k + 1 < n; k++) { out.push(poly[0]); out.push(poly[k]); out.push(poly[k + 1]); }
+        return;
+    }
+    auto at = [&](double u, double v) { const double w = 1 - u - v; return V3{a.x * w + b.x * u + c.x * v, L[0] * w + L[1] * u + L[2] * v, a.z * w + b.z * u + c.z * v}; };
+    auto tri3 = [&](V3 q0, V3 q1, V3 q2) { if (m_abs((q1.x - q0.x) * (q2.z - q0.z) - (q1.z - q0.z) * (q2.x - q0.x)) > 1e-4) { out.push(q0); out.push(q1); out.push(q2); } };
+    const double bx0 = m_min(a.x, m_min(b.x, c.x)), bx1 = m_max(a.x, m_max(b.x, c.x)), bz0 = m_min(a.z, m_min(b.z, c.z)), bz1 = m_max(a.z, m_max(b.z, c.z));
+    if (!water_sides_in(bx0, bz0, bx1, bz1)) { if (in_water((a.x + b.x + c.x) / 3, (a.z + b.z + c.z) / 3)) tri3(at(0, 0), at(1, 0), at(0, 1)); return; }
+    const double len = m_sqrt(m_max((b.x - a.x) * (b.x - a.x) + (b.z - a.z) * (b.z - a.z), m_max((c.x - b.x) * (c.x - b.x) + (c.z - b.z) * (c.z - b.z), (a.x - c.x) * (a.x - c.x) + (a.z - c.z) * (a.z - c.z))));
+    int N = (int)(len / 5.0) + 1; N = N > 8 ? 8 : N;
+    bool wet[9][9]; int nw = 0, np = 0;
+    for (int j = 0; j <= N; j++) for (int i = 0; i + j <= N; i++) { const V3 q = at((double)i / N, (double)j / N); wet[j][i] = in_water(q.x, q.z); nw += wet[j][i]; np++; }
+    if (!nw) return;
+    if (nw == np) { tri3(at(0, 0), at(1, 0), at(0, 1)); return; }
+    // where the outline passes between a point in the water and one out of it (always sought from the wet one, so that the two pieces either side of a line agree)
+    auto cross = [&](int i0, int j0, int i1, int j1) {
+        double u0 = (double)i0 / N, v0 = (double)j0 / N, u1 = (double)i1 / N, v1 = (double)j1 / N;
+        if (!wet[j0][i0]) { double t = u0; u0 = u1; u1 = t; t = v0; v0 = v1; v1 = t; }
+        for (int k = 0; k < 5; k++) { const double um = (u0 + u1) / 2, vm = (v0 + v1) / 2; const V3 q = at(um, vm); if (in_water(q.x, q.z)) { u0 = um; v0 = vm; } else { u1 = um; v1 = vm; } }
+        return at((u0 + u1) / 2, (v0 + v1) / 2);
+    };
+    for (int j = 0; j < N; j++) {
+        // the pieces of this row in turn: an upright one (i, j), (i + 1, j), (i, j + 1), then the one between it and the next, (i + 1, j), (i + 1, j + 1), (i, j + 1)
+        int run = -1; const int T = 2 * (N - j) - 1;
+        for (int t = 0; t <= T; t++) {
+            int ci[3], cj[3]; bool whole = false;
+            if (t < T) {
+                const int i = t / 2;
+                if (t % 2 == 0) { ci[0] = i; cj[0] = j; ci[1] = i + 1; cj[1] = j; ci[2] = i; cj[2] = j + 1; }
+                else { ci[0] = i + 1; cj[0] = j; ci[1] = i + 1; cj[1] = j + 1; ci[2] = i; cj[2] = j + 1; }
+                const int k = wet[cj[0]][ci[0]] + wet[cj[1]][ci[1]] + wet[cj[2]][ci[2]];
+                whole = k == 3;
+                if (k == 1 || k == 2) {
+                    V3 poly[5]; int n = 0;
+                    for (int e = 0; e < 3; e++) { const int f = (e + 1) % 3; if (wet[cj[e]][ci[e]]) poly[n++] = at((double)ci[e] / N, (double)cj[e] / N); if (wet[cj[e]][ci[e]] != wet[cj[f]][ci[f]]) poly[n++] = cross(ci[e], cj[e], ci[f], cj[f]); }
+                    for (int e = 1; e + 1 < n; e++) tri3(poly[0], poly[e], poly[e + 1]);
+                }
+            }
+            if (whole && run < 0) run = t;
+            if (!whole && run >= 0) {       // the pieces run..t - 1, all in the water, as one
+                const int t1 = t - 1, il = run / 2, ir = t1 / 2;
+                const V3 bl = at((double)(il + (run % 2)) / N, (double)j / N), tl = at((double)il / N, (double)(j + 1) / N);
+                const V3 br = at((double)(ir + 1) / N, (double)j / N), tr = at((double)(ir + (t1 % 2)) / N, (double)(j + 1) / N);
+                tri3(bl, br, tr); tri3(bl, tr, tl);
+                run = -1;
+            }
+        }
     }
 }
+static void water_emit(MeshBuilder& mb, const Vec<V3>& tris, V3 anchor) {
+    const V3 up = {0, 1, 0}; const Col c = world_water_colour(0.5);
+    for (int i = 0; i + 2 < tris.n; i += 3) mb.tri(mb.vert(tris[i] - anchor, up, c), mb.vert(tris[i + 1] - anchor, up, c), mb.vert(tris[i + 2] - anchor, up, c));
+}
+void (*WORLD_AUDIT_TRI)(V3 a, V3 b, V3 c, Col ca, Col cb, Col cc, int kind) = nullptr;
+static void audit_tris(const MeshBuilder& mb, int i0, int i1, V3 anchor, int kind) {
+    if (!WORLD_AUDIT_TRI) return;
+    for (int i = i0; i + 2 < i1; i += 3) {
+        const Vertex &a = mb.v[mb.io[i]], &b = mb.v[mb.io[i + 1]], &c = mb.v[mb.io[i + 2]];
+        WORLD_AUDIT_TRI(V3{a.p[0], a.p[1], a.p[2]} + anchor, V3{b.p[0], b.p[1], b.p[2]} + anchor, V3{c.p[0], c.p[1], c.p[2]} + anchor,
+                        Col{a.c[0], a.c[1], a.c[2], 255}, Col{b.c[0], b.c[1], b.c[2], 255}, Col{c.c[0], c.c[1], c.c[2], 255}, kind);
+    }
+}
+// The water near a place: the lowest surface among the bodies whose outline holds (x, z) or lies within about r of it
+// (1e30: none). A building by the water's edge carries its walls down to it: the ground as drawn falls to the water
+// within the last cell of its mesh, where world_ground has the data's.
+double world_water_near(const RouteData& rd, double x, double z, double r) {
+    if (!AREAS) return 1e30;
+    if (WFOR != AREAS || WGEN != LINE_GEN) water_setup();
+    bool any = false;
+    for (int c = 0; c < 4 && !any; c++) any = water_slot((int)m_floor((x + (c & 1 ? r : -r)) / WATER_CELL), (int)m_floor((z + (c & 2 ? r : -r)) / WATER_CELL), false) >= 0;
+    if (!any) return 1e30;
+    static const double RING[8][2] = {{1, 0}, {0.7071, 0.7071}, {0, 1}, {-0.7071, 0.7071}, {-1, 0}, {-0.7071, -0.7071}, {0, -1}, {0.7071, -0.7071}};
+    double best = 1e30;
+    for (int k = 0; k < 17; k++) {
+        const double q = k == 0 ? 0 : k <= 8 ? r * 0.5 : r, px = x + (k ? RING[(k - 1) % 8][0] * q : 0), pz = z + (k ? RING[(k - 1) % 8][1] * q : 0);
+        const int b = water_at(px, pz);
+        if (b >= 0) best = m_min(best, water_level(rd, b, px, pz));
+    }
+    return best;
+}
+// How far the water has brought the ground down at a place (0 away from every outline), by the wide grid's own triangles,
+// as the far tiles draw them (the strip by the track has its own, finer mesh: near enough for what this is asked for).
+// What stands on world_ground beside the water is carried down by it: a street's bank to its foot, a tree.
+static double water_drop(const RouteData& rd, double x, double z) {
+    if (!AREAS) return 0;
+    if (WFOR != AREAS || WGEN != LINE_GEN) water_setup();
+    if (!water_sides_in(x - 60, z - 60, x + 60, z + 60)) return 0;
+    const double fx = m_clamp((x - rd.gx0) / rd.gstep, 0, rd.gnx - 1.001), fz = m_clamp((z - rd.gz0) / rd.gstep, 0, rd.gnz - 1.001);
+    const int i = (int)fx, j = (int)fz; const double u = fx - i, v = fz - j;
+    V3 LP[16]; float LV[16]; double Y0[16];
+    for (int b = 0; b < 4; b++)
+        for (int a = 0; a < 4; a++) {
+            const double nx = rd.gx0 + (i - 1 + a) * rd.gstep, nz = rd.gz0 + (j - 1 + b) * rd.gstep;
+            double h = grid_at(rd, i - 1 + a, j - 1 + b) * 0.1 + rd.gbase, sw;
+            shore1950_zone(nx, nz, &sw);
+            LP[b * 4 + a] = V3{nx, h < LAKE_LEVEL + (LAKE_SURFACE + 0.02 - LAKE_LEVEL) * sw ? m_min(h, LAKE_SURFACE + 0.02 - 1.52 * (1 - sw)) : yard_cap(nx, nz, h), nz};
+            Y0[b * 4 + a] = LP[b * 4 + a].y;
+        }
+    if (!water_caps(rd, 4, 4, LP, nullptr, nullptr, LV)) return 0;
+    const double d00 = Y0[5] - LP[5].y, d10 = Y0[6] - LP[6].y, d01 = Y0[9] - LP[9].y, d11 = Y0[10] - LP[10].y;
+    return u >= v ? d00 + u * (d10 - d00) + v * (d11 - d10) : d00 + v * (d01 - d00) + u * (d11 - d01);
+}
+// the water over the strip of the section just built (build_terrain leaves it here)
+static Vec<V3> WFILL;
+static void build_water(MeshBuilder& mb, V3 anchor) { water_emit(mb, WFILL, anchor); WFILL.n = 0; }
 static Col grass(double h, double h2, double steep, double dry);
 // the ground's colour at a place: lawn or prairie, the city's yards and paving, or a cemetery's or a park's green
 static Col ground_colour(double x, double z, double s, double h, double h2, double steep) {
     Col g = grass(h, h2, steep, prairie(s));
     if (SE.snow) return g;
     if (in_yard(x, z)) return rgb(0.27 + 0.04 * h, 0.26 + 0.04 * h, 0.25 + 0.035 * h);   // the Harrison Street yard's cinders
-    int a = area_at(x, z);
-    if (a == 3) return rgb(0.17 + 0.02 * h, 0.28, 0.31);                     // a pond
+    int a = area_at(x, z, true);                                             // (under a water body's outline the ground keeps the land's own colour: the water's surface alone is blue)
     if (a == 4) return rgb(0.44 + 0.04 * h, 0.42 + 0.04 * h, 0.39 + 0.03 * h);  // a schoolyard: cinders and asphalt
     if (a == 5) return rgb(g.r / 255.0 * 0.95, g.g / 255.0 * 1.10, g.b / 255.0 * 0.90);   // a playing field, mown
     if (a == 1) return rgb(g.r / 255.0 * 0.72, g.g / 255.0 * 0.86, g.b / 255.0 * 0.74);
@@ -871,6 +1177,7 @@ static void build_terrain(MeshBuilder& mb, const RouteData& rd, V3 anchor, doubl
     }
     V3* P = (V3*)el_alloc(sizeof(V3) * (usize)(R * NC));
     bool* U = (bool*)el_alloc(sizeof(bool) * (usize)(R * NC));
+    bool* FX = (bool*)el_alloc(sizeof(bool) * (usize)(R * NC));                 // the railway's own formation, where it is not carried on a bridge: not the water's to lower
     // A surveyed column's height, cut down to any street beside it (but not at the strip's edge, which must meet the wide
     // grid). About an abutment the bank's section is held behind the wall and the street's before it, each taken, cut and
     // all, from where it is held (bank_ground does the same for the ground as asked for elsewhere).
@@ -922,12 +1229,28 @@ static void build_terrain(MeshBuilder& mb, const RouteData& rd, V3 anchor, doubl
                 }
                 p.y = cut(p, i);
             }
-            if ((!formation || under) && in_water(p.x, p.z)) p.y -= 3.0;         // the bed under a water body
             if (!formation) p.y = yard_cap(p.x, p.z, p.y);                        // (the Harrison Street yard's bed)
-            P[j * NC + i] = p; U[j * NC + i] = under;
+            P[j * NC + i] = p; U[j * NC + i] = under; FX[j * NC + i] = formation && !under;
             if (ar) { ar->lat[i] = l; ar->src[i] = src[i]; (rowSide[j] > 0 ? ar->back[i] : ar->front[i]) = p; }
         }
     }
+    // The water (water_caps): the ground brought under it wherever an outline passes, the extra row at each end taken in
+    // so that two sections make the same of the row they share; an abutment's rows as they then lie; and its surface
+    // over the cells that are drawn (left for build_water).
+    float* LV = (float*)el_alloc(sizeof(float) * (usize)(R * NC));
+    unsigned char* NOC = (unsigned char*)el_alloc((usize)(R * NC));
+    for (int j = 0; j + 1 < R; j++)
+        for (int i = 0; i + 1 < NC; i++) {
+            const V3 &pa = P[j * NC + i], &pb = P[j * NC + i + 1], &pd = P[(j + 1) * NC + i], &pe = P[(j + 1) * NC + i + 1];
+            NOC[j * NC + i] = (rowAb[j] >= 0 && rowAb[j + 1] == rowAb[j]) || (m_abs(pa.x - pb.x) + m_abs(pa.z - pb.z) < 1e-4 && m_abs(pd.x - pe.x) + m_abs(pd.z - pe.z) < 1e-4);
+        }
+    const bool watery = water_caps(rd, R, NC, P, FX, NOC, LV);
+    if (watery)
+        for (int j = 0; j < R; j++) {
+            if (rowAb[j] < 0) continue;
+            for (int k = 0; k < ABUT_ROWS.n; k++) if (ABUT_ROWS[k].span == rowAb[j] / 2 && ABUT_ROWS[k].end == rowAb[j] % 2)
+                for (int i = 0; i < NC; i++) (rowSide[j] > 0 ? ABUT_ROWS[k].back[i] : ABUT_ROWS[k].front[i]) = P[j * NC + i];
+        }
     u32 base = (u32)mb.v.n;
     for (int j = 1; j < R - 1; j++) {
         strip_cols(rd, rows[j], lat, src);                  // (a bench's columns are not the same from row to row)
@@ -960,9 +1283,13 @@ static void build_terrain(MeshBuilder& mb, const RouteData& rd, V3 anchor, doubl
             if (m_abs(pa.x - pb.x) + m_abs(pa.z - pb.z) < 1e-4 && m_abs(pd.x - pe.x) + m_abs(pd.z - pe.z) < 1e-4) continue;      // (a bench's columns where there is none)
             u32 a = base + (u32)(j * NC + i), b = a + 1, d = a + (u32)NC, e = d + 1;
             mb.tri(a, b, e); mb.tri(a, e, d);
+            if (watery) {
+                const int ka = (j + 1) * NC + i, kb = ka + 1, kd = ka + NC, ke = kd + 1;
+                water_fill(WFILL, pa, pb, pe, LV[ka], LV[kb], LV[ke]); water_fill(WFILL, pa, pe, pd, LV[ka], LV[ke], LV[kd]);
+            }
         }
     }
-    el_free(P); el_free(U);
+    el_free(P); el_free(U); el_free(FX); el_free(LV); el_free(NOC);
 }
 
 // ---- every track near a section: switches ----
@@ -1863,7 +2190,9 @@ static void side_bank(MeshBuilder& mb, const RouteData& rd, const V3* E, const V
     // under the paving's edge anywhere across the tracks)
     const double APRON = FORM_DROP + 0.12;
     static Vec<double> H; H.n = 0;
-    for (int i = 0; i < n; i++) H.push(paved && paved[i] ? APRON : given ? m_max(0.0, given[i]) : m_max(0.0, E[i].y - skim - world_ground(rd, E[i].x, E[i].z)));
+    // (beside a water body the ground as drawn lies lower than world_ground has it, a bank brought down to the water: water_drop. The street
+    // keeps its level, and its bank goes down to the ground as drawn)
+    for (int i = 0; i < n; i++) H.push(paved && paved[i] ? APRON : (given ? m_max(0.0, given[i]) : m_max(0.0, E[i].y - skim - world_ground(rd, E[i].x, E[i].z))) + water_drop(rd, E[i].x, E[i].z));
     for (int pass = 0; pass < 3; pass++) {
         double before = H[0];
         for (int i = 1; i + 1 < n; i++) { double cur = H[i]; H[i] = (before + 2 * cur + H[i + 1]) / 4; before = cur; }
@@ -1876,7 +2205,7 @@ static void side_bank(MeshBuilder& mb, const RouteData& rd, const V3* E, const V
         if (rise) rise[i] = t;
         V3 f = E[i] + R[i] * (1.5 * h); f.y = E[i].y - h - (pv ? 0.0 : 0.22 * t);
         if (t > 0 && !pv) {                                      // the ground at its foot may lie lower than at the edge: down to it
-            double g = world_ground(rd, f.x, f.z), h2 = m_min((E[i].y - g) * t, h + 1.5);
+            double g = world_ground(rd, f.x, f.z) - water_drop(rd, f.x, f.z), h2 = m_min((E[i].y - g) * t, h + 1.5);
             if (h2 > h) { f = E[i] + R[i] * (1.5 * h2); f.y = E[i].y - h2 - 0.22 * t; }
         }
         F.push(f);
@@ -2725,15 +3054,18 @@ static double drawn_ground(const RouteData& rd, double x, double z) {
     if (s >= 0 && s <= strip_end(rd) && m_abs(lat) < STRIP_HALF) return world_ground(rd, x, z);
     const double fx = m_clamp((x - rd.gx0) / rd.gstep, 0, rd.gnx - 1.001), fz = m_clamp((z - rd.gz0) / rd.gstep, 0, rd.gnz - 1.001);
     const int i = (int)fx, j = (int)fz; const double u = fx - i, v = fz - j;
-    auto N = [&](int a, int b) {
-        const double nx = rd.gx0 + a * rd.gstep, nz = rd.gz0 + b * rd.gstep;
-        double h = grid_at(rd, a, b) * 0.1 + rd.gbase, sw;
-        if (in_water(nx, nz)) h -= 3.0;
-        shore1950_zone(nx, nz, &sw);
-        if (h < LAKE_LEVEL + (LAKE_SURFACE + 0.02 - LAKE_LEVEL) * sw) h = m_min(h, LAKE_SURFACE + 0.02 - 1.52 * (1 - sw));
-        return h;
-    };
-    const double h00 = N(i, j), h10 = N(i + 1, j), h01 = N(i, j + 1), h11 = N(i + 1, j + 1);
+    // (the cell's four nodes and those round them, as build_tile has them: the lake's bed, the yard's, and what the mapped
+    // water bodies have brought down, water_caps, which wants each node's six triangles)
+    V3 LP[16]; float LV[16];
+    for (int b = 0; b < 4; b++)
+        for (int a = 0; a < 4; a++) {
+            const double nx = rd.gx0 + (i - 1 + a) * rd.gstep, nz = rd.gz0 + (j - 1 + b) * rd.gstep;
+            double h = grid_at(rd, i - 1 + a, j - 1 + b) * 0.1 + rd.gbase, sw;
+            shore1950_zone(nx, nz, &sw);
+            LP[b * 4 + a] = V3{nx, h < LAKE_LEVEL + (LAKE_SURFACE + 0.02 - LAKE_LEVEL) * sw ? m_min(h, LAKE_SURFACE + 0.02 - 1.52 * (1 - sw)) : yard_cap(nx, nz, h), nz};
+        }
+    water_caps(rd, 4, 4, LP, nullptr, nullptr, LV);
+    const double h00 = LP[5].y, h10 = LP[6].y, h01 = LP[9].y, h11 = LP[10].y;
     return u >= v ? h00 + u * (h10 - h00) + v * (h11 - h10) : h00 + v * (h01 - h00) + u * (h11 - h01);
 }
 // A walk (concrete, as the streets' walks) and a drive (asphalt) lie on the ground as strips, their middle sampled every
@@ -3269,7 +3601,10 @@ static void build_trees(MeshBuilder& mb, const World& w, int idx, V3 anchor) {
             }
             if (d > near) plain = true;
         }
-        tree(mb, V3{t.x, world_ground(*w.route, t.x, t.z), t.z} - anchor, t.size * 0.5, t.seed + i * 7, plain);
+        double ty = world_ground(*w.route, t.x, t.z);
+        // (by a mapped water body the ground as drawn may lie lower, a shelf or a bank brought down to the water: the tree stands on that)
+        ty -= water_drop(*w.route, t.x, t.z);
+        tree(mb, V3{t.x, ty, t.z} - anchor, t.size * 0.5, t.seed + i * 7, plain);
     }
 }
 
@@ -6339,7 +6674,7 @@ static void build_section(World& w, int idx, bool full, bool keepBase = false) {
     auto part = [&](int k) { const long now = (mb.io.n + mb.ib.n + wm.io.n + wm.ib.n + bm.io.n + bm.ib.n) / 3; WORLD_PART_TRIS[k] += now - partLast; partLast = now; if (WORLD_CLOCK) { const double t = WORLD_CLOCK(); WORLD_PART_MS[k] += t - partT; partT = t; } };
     tracks_near_build(w, idx);
     street_segs_gather(w, idx); building_faces_street = faces_street;
-    if (base) { gather_cuts(w, idx, cuts, true); build_terrain(B, rd, sec.anchor, s0, cuts); }
+    if (base) { gather_cuts(w, idx, cuts, true); const int ia = B.io.n; build_terrain(B, rd, sec.anchor, s0, cuts); audit_tris(B, ia, B.io.n, sec.anchor, 0); }
     cuts.release(); part(0);
     build_track(mb, rd, sec.anchor, s0, nullptr, 1);
     for (int k = 0; k < ROUTE_TRACKS; k++) build_track(mb, rd, sec.anchor, s0, LAT_TRK[k], 2 + k);
@@ -6365,7 +6700,8 @@ static void build_section(World& w, int idx, bool full, bool keepBase = false) {
     if (base && (s0 + SECTION_LEN > ROUTE_STREET0 - 20 || line_street_overlaps(s0 - 20, s0 + SECTION_LEN + 20))) build_street(B, lt, w, idx, sec.anchor);
     part(8); build_trees(mb, w, idx, sec.anchor); part(9);
     build_stones(mb, w, idx, sec.anchor); part(10);
-    if (base) build_water(B, w, idx, sec.anchor);
+    if (base) { const int ia = B.io.n; build_water(B, sec.anchor); audit_tris(B, ia, B.io.n, sec.anchor, 1); }
+    WFILL.n = 0;
     part(11);
     const SceneData& sc = *w.scene;
     if (idx < sc.nsec) for (int l = sc.lotSec[idx]; l < sc.lotSec[idx + 1]; l++) lot_emit(mb, w, sc.lots[l], sec.anchor);
@@ -6434,11 +6770,24 @@ static void build_tile(World& w, int ti, int tj) {
     t.anchor = {tile_x(w, ti), rd.gbase, tile_z(w, tj)};
     MeshBuilder mb;
     bool nearTrack[N * N], wetNode[N * N];
-    auto H = [&](int i, int j) {
-        double y = grid_at(rd, i, j) * 0.1;
-        if (in_water(rd.gx0 + i * rd.gstep, rd.gz0 + j * rd.gstep)) y -= 3.0;      // the bed under a water body
-        return y;
-    };
+    // The tile's nodes and two more each way, as they are drawn: the data's ground, the lake's bed where the data has the
+    // lake (below), the Harrison Street yard's bed; and then brought under every mapped water body whose outline passes
+    // (water_caps: two more each way, so that neighbouring tiles make the same of the nodes they share and of the slopes
+    // at them).
+    const int M = N + 4;
+    V3 LP[M * M]; float LV[M * M], Y0[M * M]; bool lakeNode[M * M];
+    for (int j = 0; j < M; j++)
+        for (int i = 0; i < M; i++) {
+            const int gi = i0 + i - 2, gj = j0 + j - 2; const double x = rd.gx0 + gi * rd.gstep, z = rd.gz0 + gj * rd.gstep, h = grid_at(rd, gi, gj) * 0.1 + rd.gbase;
+            double sw; shore1950_zone(x, z, &sw);
+            const bool lake = h < LAKE_LEVEL + (LAKE_SURFACE + 0.02 - LAKE_LEVEL) * sw;
+            lakeNode[j * M + i] = lake;
+            LP[j * M + i] = V3{x, lake ? m_min(h, LAKE_SURFACE + 0.02 - 1.52 * (1 - sw)) : yard_cap(x, z, h), z};
+        }
+    for (int k = 0; k < M * M; k++) Y0[k] = (float)LP[k].y;
+    const bool watery = water_caps(rd, M, M, LP, nullptr, nullptr, LV);
+    // (the slope at a node, for its light and its colour, is the data's ground's as ever, and the bed's where the water has lowered it)
+    auto H = [&](int i, int j) { const int k = (j - j0 + 2) * M + (i - i0 + 2); return grid_at(rd, i, j) * 0.1 - (Y0[k] - LP[k].y); };
     double end = strip_end(rd);
     for (int j = 0; j < N; j++)
         for (int i = 0; i < N; i++) {
@@ -6455,24 +6804,30 @@ static void build_tile(World& w, int ti, int tj) {
             // and the beach on from there: the lake there is all that lies below the surface as it is drawn, and the beach is sand
             // (beyond its ends, where it goes over into today's shore, the lake there is what lies below a level going over to LAKE_LEVEL)
             double sw; const int sz = shore1950_zone(x, z, &sw);
-            bool lake = H(gi, gj) + rd.gbase < LAKE_LEVEL + (LAKE_SURFACE + 0.02 - LAKE_LEVEL) * sw, wet = lake || in_water(x, z);
+            const bool lake = lakeNode[(j + 2) * M + i + 2];
             wetNode[j * N + i] = lake;
             double steep = m_clamp((1 - n.y) * 6, 0, 1);
-            Col gc = wet ? grass(hash2(gi, gj), hash2(gi / 3, gj / 3 + 9), steep, prairie(s)) : ground_colour(x, z, s, hash2(gi, gj), hash2(gi / 3, gj / 3 + 9), steep);
+            // (under a mapped water body the ground is the land's own colour, as beside it: the water's surface alone is blue)
+            Col gc = lake ? grass(hash2(gi, gj), hash2(gi / 3, gj / 3 + 9), steep, prairie(s)) : ground_colour(x, z, s, hash2(gi, gj), hash2(gi / 3, gj / 3 + 9), steep);
             if (sz >= 2 && !SE.snow) gc = blend(gc, beach_sand(hash2(gi, gj), H(gi, gj) + rd.gbase - LAKE_SURFACE), sw);
-            mb.vert(V3{x - t.anchor.x, lake ? m_min(H(gi, gj), LAKE_SURFACE + 0.02 - 1.52 * (1 - sw) - rd.gbase) : yard_cap(x, z, H(gi, gj) + rd.gbase) - rd.gbase, z - t.anchor.z}, n, gc);
+            mb.vert(V3{x - t.anchor.x, LP[(j + 2) * M + i + 2].y - rd.gbase, z - t.anchor.z}, n, gc);
             bool nr = false;
             if (t.near) { nr = s >= 40 && s <= end - 40 && m_abs(lat) < 55; }      // the strip stops at the ends of the line
             nearTrack[j * N + i] = nr;
         }
+    Vec<V3> fill;
     for (int j = 0; j < TILE_CELLS; j++)
         for (int i = 0; i < TILE_CELLS; i++) {
             if (i0 + i >= rd.gnx - 1 || j0 + j >= rd.gnz - 1) continue;
             int a = j * N + i, b = a + 1, d = a + N, e = d + 1;
+            const int la = (j + 2) * M + i + 2, lb = la + 1, ld = la + M, le = ld + 1;
             // the same diagonal as grid_height(); leave out what the track's own strip covers
-            if (!nearTrack[a] && !nearTrack[b] && !nearTrack[e]) mb.tri((u32)a, (u32)e, (u32)b);
-            if (!nearTrack[a] && !nearTrack[e] && !nearTrack[d]) mb.tri((u32)a, (u32)d, (u32)e);
+            if (!nearTrack[a] && !nearTrack[b] && !nearTrack[e]) { mb.tri((u32)a, (u32)e, (u32)b); if (watery) water_fill(fill, LP[la], LP[le], LP[lb], LV[la], LV[le], LV[lb]); }
+            if (!nearTrack[a] && !nearTrack[e] && !nearTrack[d]) { mb.tri((u32)a, (u32)d, (u32)e); if (watery) water_fill(fill, LP[la], LP[ld], LP[le], LV[la], LV[ld], LV[le]); }
         }
+    const int auditGround = mb.io.n;
+    // the mapped water bodies' surface: over what of each triangle of the ground lies under it (water_fill)
+    water_emit(mb, fill, t.anchor); fill.release();
     // the lake's surface, and that of every river and harbour at its level: one flat sheet over each cell
     // of ground that has a corner under water; where the bank rises through it is the water's edge
     for (int j = 0; j < TILE_CELLS; j++)
@@ -6480,14 +6835,43 @@ static void build_tile(World& w, int ti, int tj) {
             if (i0 + i >= rd.gnx - 1 || j0 + j >= rd.gnz - 1) continue;
             int a = j * N + i, b = a + 1, d = a + N, e = d + 1;
             if (!(wetNode[a] || wetNode[b] || wetNode[d] || wetNode[e])) continue;
+            // (not over a cell a mapped body's own surface is laid on, above: that covers all of the cell that lies under the water, and a bank
+            // brought down to the water's level beside it must not be flooded by this sheet)
+            { const int la = (j + 2) * M + i + 2; if (watery && (LV[la] < 1e29f || LV[la + 1] < 1e29f || LV[la + M] < 1e29f || LV[la + M + 1] < 1e29f)) continue; }
             double x0 = rd.gx0 + (i0 + i) * rd.gstep - t.anchor.x, z0 = rd.gz0 + (j0 + j) * rd.gstep - t.anchor.z, y = LAKE_SURFACE + 0.05 - rd.gbase;
             Col c = world_water_colour(hash2(i0 + i, j0 + j)); V3 up = {0, 1, 0};
             u32 v = mb.vert(V3{x0, y, z0}, up, c); mb.vert(V3{x0 + rd.gstep, y, z0}, up, c); mb.vert(V3{x0 + rd.gstep, y, z0 + rd.gstep}, up, c); mb.vert(V3{x0, y, z0 + rd.gstep}, up, c);
             mb.tri(v, v + 2, v + 1); mb.tri(v, v + 3, v + 2);
         }
+    audit_tris(mb, 0, auditGround, t.anchor, 0); audit_tris(mb, auditGround, mb.io.n, t.anchor, 1);
     t.mesh = mb.finish();
     t.loaded = true;
     w.tilesLoaded++;
+}
+// (the tools' audit of the water: world.h)
+void world_audit(World& w) {
+    const RouteData& rd = *w.route;
+    for (int idx = 0; idx < w.nsections; idx++) {
+        Section& sec = w.sections[idx]; if (sec.loaded) continue;
+        const double s0 = idx * SECTION_LEN; sec.anchor = route_frame(rd, s0).p; LEAN = false;
+        MeshBuilder mb; Vec<RoadCut> cuts;
+        tracks_near_build(w, idx); street_segs_gather(w, idx);
+        gather_cuts(w, idx, cuts, true); build_terrain(mb, rd, sec.anchor, s0, cuts); audit_tris(mb, 0, mb.io.n, sec.anchor, 0);
+        const int ia = mb.io.n; build_water(mb, sec.anchor); audit_tris(mb, ia, mb.io.n, sec.anchor, 1);
+        cuts.release(); mb.v.release(); mb.io.release(); mb.ib.release();
+    }
+    const double size = TILE_CELLS * rd.gstep, reach = quality().farReach;
+    for (int tj = 0; tj < w.ntz; tj++)
+        for (int ti = 0; ti < w.ntx; ti++) {
+            Tile& t = w.tiles[tj * w.ntx + ti]; if (t.loaded) continue;
+            const double cx = tile_x(w, ti) + size / 2, cz = tile_z(w, tj) + size / 2; double ts, lat;
+            route_locate(rd, cx, cz, ts, lat);
+            const V3 np = route_frame(rd, m_clamp(ts, 0, route_length(rd))).p;
+            const double dt = m_sqrt((cx - np.x) * (cx - np.x) + (cz - np.z) * (cz - np.z));
+            if (dt > reach + size * 0.71) continue;
+            t.near = dt < size * 0.71 + 60;
+            build_tile(w, ti, tj); mesh_free(t.mesh); t.loaded = false; w.tilesLoaded--;
+        }
 }
 
 void world_init(World& w, const RouteData& rd, const SceneData& sc) {
