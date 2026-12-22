@@ -959,7 +959,7 @@ int main(int argc, char** argv) {
         double hour = 9, run = 0, ps = 7670, pv = 0; sscanf(getenv("CTALIST"), "%lf,%lf,%lf,%lf", &hour, &run, &ps, &pv);       /* a fourth figure: the player's train runs north at that speed (m/s) from ps */
         static double onSwitch[CTA_MAX_TRAINS]; double worstSwitch = 0; int worstTrain = -1; double worstAt = 0;
         const bool south = getenv("CTASOUTH") != nullptr;      /* CTASOUTH: the player's train runs south instead (by Wells and Van Buren Streets), from ps at pv; SPOTS_DOY: the day (155 a Sunday) */
-        static double onXo[CTA_MAX_TRAINS]; double worstXo = 0; int worstXoTrain = -1; double foul = 1e9, foulT = 0; int foulTrain = -1;
+        static double onXo[CTA_MAX_TRAINS]; double worstXo = 0; int worstXoTrain = -1; double foul = 1e9, foulT = 0, foulX = 1e9, foulXT = 0; int foulTrain = -1, foulXTrain = -1;
         sim_other_trains(true); if (south) sim_configure(13, 0, 1950, spots_doy(), hour * 3600, spots_dst(spots_doy())); else sim_configure(0, 3, 1950, spots_doy(), hour * 3600, 1);
         s.train.s = ps; s.train.v = 0; if (south) s.train.dir = -1;
         const RouteData& rd = *s.world.route;
@@ -991,7 +991,7 @@ int main(int argc, char** argv) {
                             const double mid = x * (CTA_CAR_L + CTA_CAR_GAP) + CTA_CAR_L / 2; int k = (int)((t.s - mid) / P.step); if (k < 0) k = 0; if (k > P.n - 1) k = P.n - 1;
                             if (cta_col(P.pt[k]) == s.cta.pcol) continue;
                             int ty; V3 q = cta_car_placement(s.cta, rd, i, x, &ty).o;
-                            for (double b = 0; b <= TRAIN_LENGTH; b += 3) { V3 w = train_frame(s.train, rd, b).p; double d = m_sqrt((q.x - w.x) * (q.x - w.x) + (q.z - w.z) * (q.z - w.z)); if (d < foul) { foul = d; foulT = tt; foulTrain = i; } } } } }
+                            for (double b = 0; b <= TRAIN_LENGTH; b += 3) { V3 w = train_frame(s.train, rd, b).p; double d = m_sqrt((q.x - w.x) * (q.x - w.x) + (q.z - w.z) * (q.z - w.z)); if (d < foul) { foul = d; foulT = tt; foulTrain = i; } if (P.xo[1] > P.xo[0] && d < foulX) { foulX = d; foulXT = tt; foulXTrain = i; } } } } }
                 for (int i = 0; i < CTA_MAX_TRAINS; i++) { const CtaTrain& t = s.cta.trains[i];        /* how long any train stands on a switch (a place on none of the line's own tracks) */
                     if (!t.live || !t.line) { onSwitch[i] = 0; continue; }
                     const CtaPath& P = CTA_PATHS[t.line - 1]; int k = (int)(t.s / P.step); if (k > P.n - 1) k = P.n - 1;
@@ -1012,7 +1012,7 @@ int main(int argc, char** argv) {
                 printf("over %.0f s the nearest any two cars came: %.1f m\n", run, worst);
                 printf("the longest any train stood on a switch: %.0f s (train %d, about %.0f m along the line)\n", worstSwitch, worstTrain, worstAt);
                 printf("the longest any train stood on a crossover of its own course: %.1f s (train %d)\n", worstXo, worstXoTrain);
-                if (pv > 0) printf("the nearest a car not on the player's track came to the player's train: %.1f m (train %d, %.0f s in)\n", foul, foulTrain, foulT); }
+                if (pv > 0) printf("the nearest a car not on the player's track came to the player's train: %.1f m (train %d, %.0f s in); of a course with crossovers of its own: %.1f m (train %d, %.0f s in)\n", foul, foulTrain, foulT, foulX, foulXTrain, foulXT); }
         }
         return 0;
     }
