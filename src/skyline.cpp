@@ -68,6 +68,10 @@ Mesh skyline_build(V3 anchor, bool close, int building, double sink, V3 toTrack,
             else if (md.kind == MODEL_HARRISON_SHOPS) harrison_model(mb, t, md, mc, close, ft);
             else if (md.kind == MODEL_HOWARD_THEATRE || md.kind == MODEL_NORSHORE) howard_theatres_model(mb, t, md, mc, close, ft);
             else if (md.kind == MODEL_BROADWAY_ARMORY) armory_model(mb, t, md, mc, close, ft);
+            else if (md.kind == MODEL_FIELD_BUILDING || md.kind == MODEL_ONE_LASALLE) field_onelasalle_model(mb, t, md, mc, close, ft);
+            else if (md.kind == MODEL_FOREMAN || md.kind == MODEL_BANKERS) foreman_bankers_model(mb, t, md, mc, close, ft);
+            else if (md.kind == MODEL_CIVIC_OPERA || md.kind == MODEL_MORRISON) opera_morrison_model(mb, t, md, mc, close, ft);
+            else if (md.kind == MODEL_MATHER || md.kind == MODEL_FURNITURE_MART) mather_furniture_model(mb, t, md, mc, close, ft);
             else if (md.kind >= MODEL_DYCHE) evanston_model(mb, t, md, mc, close, ft);
             else uptown_model(mb, t, md, mc, close, ft);
             continue;

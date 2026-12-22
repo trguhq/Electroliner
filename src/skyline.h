@@ -108,7 +108,9 @@ enum { MODEL_ARAGON, MODEL_BANK, MODEL_RIVIERA, MODEL_DYCHE, MODEL_BAHAI, MODEL_
        MODEL_WRIGLEY, MODEL_JEWELERS, MODEL_TRIBUNE, MODEL_PALMOLIVE, MODEL_BOARD_OF_TRADE, MODEL_CHICAGO_TEMPLE,
        MODEL_LASALLE_WACKER, MODEL_STRAUS, MODEL_VIC_THEATRE, MODEL_BELMONT_SHEFFIELD,
        MODEL_WILSON_SHOPS, MODEL_SHERIDAN_PLAZA, MODEL_HARRISON_SHOPS,
-       MODEL_HOWARD_THEATRE, MODEL_NORSHORE, MODEL_BROADWAY_ARMORY };
+       MODEL_HOWARD_THEATRE, MODEL_NORSHORE, MODEL_BROADWAY_ARMORY,
+       MODEL_FIELD_BUILDING, MODEL_ONE_LASALLE, MODEL_FOREMAN, MODEL_BANKERS,
+       MODEL_CIVIC_OPERA, MODEL_MORRISON, MODEL_MATHER, MODEL_FURNITURE_MART };
 struct SkyModel { int building, kind; float ex, ez; };
 extern const SkyModel SKYLINE_MODEL[];
 extern const int NSKYLINE_MODEL;
@@ -157,6 +159,14 @@ void harrison_model(MeshBuilder& mb, const SkyTier& t, const SkyModel& m, V3 c, 
 void howard_theatres_model(MeshBuilder& mb, const SkyTier& t, const SkyModel& m, V3 c, bool close, double foot);
 // src/armory.cpp: the Broadway Armory (built as the Chicago Arena ice rink), beside the 'L' between Thorndale and Granville
 void armory_model(MeshBuilder& mb, const SkyTier& t, const SkyModel& m, V3 c, bool close, double foot);
+// src/field_onelasalle.cpp: the Field Building and the One LaSalle Street Building, on LaSalle Street
+void field_onelasalle_model(MeshBuilder& mb, const SkyTier& t, const SkyModel& m, V3 c, bool close, double foot);
+// src/foreman_bankers.cpp: the American National Bank (Foreman State National Bank) Building and the Bankers Building
+void foreman_bankers_model(MeshBuilder& mb, const SkyTier& t, const SkyModel& m, V3 c, bool close, double foot);
+// src/opera_morrison.cpp: the Civic Opera Building on Wacker Drive and the Morrison Hotel's tower
+void opera_morrison_model(MeshBuilder& mb, const SkyTier& t, const SkyModel& m, V3 c, bool close, double foot);
+// src/mather_furniture.cpp: the Mather Tower on Wacker Drive and the American Furniture Mart on Lake Shore Drive
+void mather_furniture_model(MeshBuilder& mb, const SkyTier& t, const SkyModel& m, V3 c, bool close, double foot);
 // A building of the Loyola University campus or of Mundelein College beside it modelled in full (a tier of shape "campus"; src/loyola.cpp,
 // from its record's "campus" particulars): which of them it is, how its plan is turned (the angle in degrees from the map's east to
 // its own, x east and z south), the colours of its walls, its trim and its roofs. Madonna della Strada Chapel is a church (CH_DECO).
