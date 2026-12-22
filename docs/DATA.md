@@ -8275,7 +8275,7 @@ Valley Route" (the owner's file, not committed; the source of the 27 ft 6 in bri
   run on to without a break, so that a line does not change its towers where it leaves the strip: 285 towers, 231 of
   them beside the track from 20.6 to 39.1 mi (the line runs 9 to 11 m east of the Niles Center branch for a mile before
   it reaches the strip). The other 371 (the lines in Wisconsin, 324; the line beside the branch from the Niles Center
-  yard to 20.5 mi, 25, and the canal line to Evanston, 22) have the first form: ASSUMED, nothing records theirs. The 11
+  yard to 20.5 mi, 25, and the canal line to Evanston, 22) have the first form: ASSUMED, nothing records theirs. The 12
   take-off gantries, the substations' frames and the catenary's own masts are as they were.
 - **ASSUMED besides:** that the two faces along the line are braced as the face the drawing shows (the 1926 photograph
   of a tower with its bridge shows crossed diagonals, level members and a centre post on the face along the track too);
