@@ -9722,3 +9722,663 @@ the trailer (where it was before), and a vehicle's lamps' glow is drawn level ev
 with `SEMIPIC_AT`, `SEMIPIC_EYE`, `SEMIPIC_EVERY` (a semi alone on a street: its coupling's angle along the way, how
 far the trailer's axles ran from the truck's line, pictures); `SEMI_RIGID=1` (the trailer straight behind, as it was);
 `SPOTW_SEMIS=metres` (with `SPOTW`: the semis near the eye). Not run here: the tests and the web build.
+
+## Computer-run trains keep the speed restrictions; restrictions on every track with a service (not yet published)
+
+The owner: "AI trains obey speed restrictions, and speed restrictions for all tracks with services (no need for detailed
+speed restrictions for "detail" tangential lines running off into the distance)."
+
+**How the computer's trains ran.** Three families, none bound as the player's train is.
+- *The North Shore's trains of the timetable* (`src/nsl.cpp`) were placed by the clock alone: between two stops the one
+  speed that filled the time, got up and lost over the first and last sixth of it, whatever the track. No restriction held
+  for them on either line: 28 mph round the Loop's curves, 57 through North Chicago Junction.
+- *Its branch trains* (`src/branch.cpp`: the Shore Line locals, the Mundelein trains, the Lake Bluff car) the same, at up
+  to 45 mph between any two stops.
+- *The CTA's trains.* On the middle pair (the North-South route) the line's restriction where the front was and at four
+  places in the 160 m ahead. On a course (`src/cta.cpp`) the generator's own figure for the curve under the front
+  (1.1 m/s2 sideways; nothing for a crossover's points but what their curve gave) and, where the front was on one of the
+  line's tracks, the line's restriction there and for 210 m ahead. Nothing held for the cars behind the front, so a train
+  got up speed as soon as its front was off a curve; and a train keeping ahead of the player's or a North Shore train was
+  let make 2.5 m/s more than the train behind it, whatever the restriction.
+- *Tracks that carry a service and had no restriction* but the generator's curve figure: the Union Loop's Inner track in
+  Wells and Van Buren Streets and the connections at Towers 18, 12 and 8 (points not marked as the line's own tracks);
+  Lake Street's line west of Tower 18; the Metropolitan's west of Tower 8 and the track into Wells Street Terminal; the
+  Ravenswood branch west of Clark junction; the Evanston line north of Howard Street as the main line sees it; the Kenwood
+  and Stock Yards branches and their pocket tracks at Indiana Avenue; the 13th Street incline. And none of any kind: the
+  Shore Line Route from Lake Bluff to Tenth Street and the Mundelein branch, for the branch trains; and every track of
+  the line itself, for the timetable's trains.
+
+**The audit, before.** `tools/shot.cpp`, `TRAINS=6,9` with `OLDLIMITS=1` (the trains run as up to 0.2.64): every tenth of
+a second, each train's speed against the lowest restriction under the whole of it, as the table now stands. "Over": by
+more than 1 mph, what the player's train is warned at. "Places": stretches of 200 m of the line, or 150 m of a course,
+where any train was over. A weekday, 6 to 9 a.m., no train of the player's.
+
+| trains (main line; in brackets the Evanston line) | train-hours moving | over | over by 5 mph and more | worst | places |
+|---|---|---|---|---|---|
+| North Shore, on the 'L' | 11.9 (11.9) | 4,885 s, 11% (4,652 s) | 3,009 s (2,978 s) | 35 mph in a 15 at the North Avenue curves (40 in a 15 at Tower 18) | 46 (45) |
+| North Shore, north of Howard Street | 12.0 (3.3) | 2,242 s, 5% (752 s) | 1,500 s (none) | 105 mph in a 30, No. 402 at South Upton; 57 in the 15 of North Chicago Junction (34 in a 30) | 89 (15) |
+| CTA North-South, the middle pair | 25.3 | 2,590 s, 3% | 1,576 s | 31 mph in a 15, the Sheridan Road curves | 7 |
+| CTA on courses, on the line's own tracks | 51.3 (55.4) | 14,934 s, 8% (15,320 s) | 8,894 s (9,087 s) | 41 mph in a 15 | 171 (182) |
+| CTA on courses, on tracks of their own | 24.4 (22.0) | 30,454 s, 35% (35,551 s, 45%) | 21,794 s (25,491 s) | 41 mph in a 15 | 112 (108) |
+| North Shore branch trains | 2.9 | 1,163 s, 11% | 989 s | 41 mph in the 15 of North Chicago Junction | 60 |
+
+Where, for the most part. The North Shore's trains: round the Loop (each 200 m of it 160 to 270 train-seconds over, by
+up to 13 mph); the curves at North Avenue and Sedgwick Street (over by 16 and 11 mph); North Chicago Junction (over by
+up to 42); Edison Court's 10 mph (over by 21); the Oakton Street curve (over by 29); South Upton to Lake Bluff; the last
+300 m into Milwaukee (over by 9). The North-South trains: the Sheridan Road curves. The courses, on the line's tracks:
+the curves at 40th Street and the junction at 17th Street on the South Side, the curves at North Avenue, Sedgwick and
+Chicago Avenue, Clark junction; on their own: the Metropolitan's tracks west of Tower 8 and the Inner track round the
+Loop (9,877 s of the Metropolitan's 6.3 train-hours on its own rails), Lake Street's west of Tower 18 (6,066 s of 3.9
+hours), the Stock Yards and Kenwood branches (5,293 s of 2.1 hours; 3,043 s of 1.9), the track into Wells Street Terminal
+(3,271 s of 1.8). Much of it is the whole-train rule: a train of six cars is 91 m long, and by the time its last car
+was off a 15 mph curve its front was making 28 mph.
+
+**The restrictions.** One principle: *on the line's own running tracks the computer's trains keep exactly what the
+player's train is shown*, by the class of train (`ZONES`, `SPOTS` and the curve rule in `src/sim.cpp`, sources in
+docs/REFERENCES.md, "Speeds"; `sim_line_limit`), so that the two agree wherever they share a track. Nothing was added
+there but figures for diverging moves the player's train does not make: the turnouts of a passing track, and where a
+course leaves or joins one of the line's tracks by a switch. On every other track, the rows of `RESTRICTIONS`
+(`src/limits.cpp`: whose trains, the place as a box on the map, the figure, the source) and *the same curve rule* applied
+to the course's own line: its direction 30 m back and 30 m on, about 1.3 m/s2 sideways, in steps of 5 mph, never under
+10, nothing for a curve good for more than 55 (`limit_curve`, which `src/sim.cpp` now calls too: one rule). The
+generator's own curve figure (`CtaPathPt.v`) is no longer used but to start a train; `tools/build_cta_paths.py` was not
+run and nothing was regenerated. No rule book of the Rapid Transit's or the CTA's of about 1950 was found, nor the North
+Shore's instructions for its branches: every figure below is ASSUMED but the two with a source.
+
+| whose trains | where | mph | source |
+|---|---|---|---|
+| every train on the line's own tracks, both lines | as the player's train is shown: 35 (North Shore) or 45 ('L' cars) on the 'L', 15 round the Loop, 45 from Wilson Avenue; the places north of Howard Street and Milwaukee's streets and terminal; Linden's 15, Greenleaf Avenue's 15; each curve by its radius | | Employee Time Table No. 58 and Horachek, as before (docs/REFERENCES.md); the Loop's 15 and the curve rule ASSUMED there |
+| a North Shore train that takes a passing track | through its turnouts, from the points to the last car off them | 15 | ASSUMED: a diverging move through a turnout |
+| every course | the Union Loop where it is not the line's own: the Inner track in Wells and Van Buren Streets, the connections at Towers 18, 12 and 8, the Ravenswood's two crossovers of the Inner Loop | 15 | ASSUMED: the line's own figure round the Loop |
+| Lake Street | its two tracks from Tower 18 to the river, with their crossover | 15 | ASSUMED: an interlocking's switches |
+| every course | the Lake Street bridge and the Metropolitan's bridges over the South Branch (drawbridges) | 15 | ASSUMED: no figure for the 'L''s drawbridges was found |
+| the Metropolitan, the Wells Street Terminal trains | the Metropolitan's tracks from Tower 8 to the river (the junction's leads, the reverse curve at Market Street) and its crossovers west of the river | 15 | ASSUMED |
+| Evanston Express | the switches of the middle pair north of Chicago Avenue; its crossover back to the outer track east of Halsted Street; its crossover to the middle pair south of Fullerton | 15 | ASSUMED: a diverging move |
+| Ravenswood | Clark junction: onto the branch across the other three tracks, and off it onto the southbound track | 15 | ASSUMED: a diverging move through a junction and over its crossings |
+| Evanston shuttle | its crossover north of Howard Street | 15 | ASSUMED |
+| North-South (the South Side courses) | the junction at 17th Street where the incline leaves the 'L' | 15 | ASSUMED |
+| Kenwood, Stock Yards | Indiana Avenue: each shuttle's pocket track and its switches | 15 | ASSUMED |
+| Lake Street, the Metropolitan, the Ravenswood branch, the Evanston line seen from the main line, the 13th Street incline | the general figure of each line's own track | 45 | ASSUMED: the 'L''s 45 for these cars, as `ZONES` has it (the computer's trains make 38 at most) |
+| Kenwood, Stock Yards | the general figure of each branch | 25 | ASSUMED: shuttles of two cars with a station every 300 m |
+| the Shore Line locals | North Chicago Junction: under the C&NW, through the junction and its station | 15 | Employee Time Table No. 58 (1956): North Chicago Junction 15, as on the main line |
+| the Mundelein trains, the Lake Bluff car | the branch's tracks through South Upton, over the C&NW's crossing and to the Lake Bluff platform | 30 | Employee Time Table No. 58: South Upton Junction to Lake Bluff 30, taken for the branch's tracks beside the main line's |
+| the Shore Line locals, the Mundelein trains | the general figure of each route | 45 | ASSUMED: the speed its trains are run at (data/nsl_branches_1950.json) |
+
+The owner's exception is kept: where a course runs off as scenery (Lake Street west of the river, the Metropolitan west
+of its crossovers, the Ravenswood branch, the Kenwood and Stock Yards branches, the Evanston line from the main line, the
+branches of the North Shore) there is the one general figure and the restriction at the junction; the curve rule,
+which is no table, holds there as everywhere. `LIMITTABLE=1 build/shot` lists the rows, then along every course the
+stretches of one figure with the place each begins, then the line's own two tracks.
+
+**How a train keeps them.** A restriction binds the whole train: at or under the figure when the front reaches it,
+held until the last car is clear.
+- *CTA trains on a course.* Each course has its table, made once for the line in use (`course_limits`): the figure at
+  each of its points, and the most the front may make there if it is to be down to every lower figure ahead, braking
+  at four fifths of its service rate (0.68 m/s2). Each step a train makes no more than the lowest figure anywhere from
+  its last car to where its front will be when the step is done, and no more than that braking curve allows. Its own 38
+  mph, its 0.65 m/s2 to get up speed and its braking are as they were. Keeping ahead of a faster train behind still
+  lets it pass 38, never a restriction.
+- *CTA North-South trains* the same on the middle pair, from the line's table kept by the 5 m (`limit_line_cap`).
+- *The North Shore's trains of the timetable.* Each run from stop to stop is worked out against the restrictions for
+  the whole length of the train (`run_make`, `src/limits.cpp`; places 5 m apart, 10 m on a run of over 30 km): the train
+  gets up speed as its cars do (the figures the player's trains have, `src/train.h`: steel cars 0.80 m/s2 from a stand,
+  an Electroliner 0.60, falling away above the speed full effort is held to and to nothing at the balancing speed, 68
+  to 82 mph by the length of the train and 85), runs at no more than the level speed that fills the time its timetable
+  gives, and brakes at 0.9 m/s2 (the rate it already stopped for a signal at) for each lower figure ahead and for the
+  stop. A higher figure for under 120 m between two lower ones is not run up to. Where the time cannot be kept it runs
+  as fast as the restrictions and its cars allow, arrives late, stands a quarter of a minute (or what the timetable
+  gave, if less), leaves late by that, and makes the time up where a later run has time in hand. Its place still
+  follows from the clock alone, so a run can begin at any hour as before. Running ahead of the player's train to a
+  passing track, and coming out of one, it keeps the same restrictions and 15 mph through the turnouts, and it now
+  starts from a stand there (it had left a passing track at once at its timetable's speed).
+- *The branch trains* the same way along their courses, at their own figures (0.55 and 0.7 m/s2, 45 mph).
+The balancing speed is new to the timetable's trains: placed by the clock they had none (a two-car local was made to
+average 84 mph from Deerpath to Sheridan Elms, start to stop).
+
+**The audit, after.** The same two runs and the five others of the keep-clear re-check below (21 hours in all, both
+lines, with and without the player's train): in every one, for every kind of train, no time over and no place over; the
+worst anywhere 0.2 mph. `build/shot` with `LIMITS=1` lists the player's train's own restrictions along both lines exactly as the version
+before did, to the byte: nothing of the player's was changed.
+
+**The timetable.** `TTFIT=3 build/shot` runs every train of the timetable alone against the restrictions
+(`TTFIT_FREE=1`: against none, which shows what the cars themselves cannot do).
+- *The Loop.* The public timetable gives a minute from each Loop station to the next. At 15 mph round the Loop that
+  cannot be kept: Randolph and Wabash to Clark and Lake loses 34 s (475 m and the curve at Lake and Wabash), Clark and
+  Lake to the Merchandise Mart 37 s (Tower 18's curve), the others 5 to 18 s each. A northbound train leaves Chicago
+  Avenue 90 s late (an Electroliner 100 s: it is 92 s late at Belmont, 43 s at Wilson Avenue) and is on time from
+  Howard Street; a southbound one is latest at LaSalle and Van Buren, 32 to 72 s, and on time at Roosevelt Road. Of a
+  limited's 90 s about 17 are the cars' own, of an Electroliner's 100 about 28 (it cannot make the 590 m from Clark and
+  Lake to the Merchandise Mart from a stand to a stand in 45 s with no restriction at all). Tried and put back: with 20
+  mph on the Loop's straights an Electroliner's 100 s is about 75, with 25 mph about 68; it is the curves, and a
+  timetable that counts minutes. The figure is the line's own and the player's train is held to it,
+  so it was left; see "for the owner" below.
+- *North of Howard Street* the restrictions cost: Edison Court to Zion 35 s (its 10 mph of December 1950 from a
+  stand; 11 s of it the cars' own), and under a minute on a few long runs through South Upton and North Chicago
+  Junction (Dempster Street to Lake Bluff 39 s, Glenayre to Lake Bluff 57 s, Downey's to Dempster Street 52 s).
+- *What no train could do.* The timetable's flag stops stand two minutes apart whatever the distance: Deerpath to
+  Sheridan Elms southbound (3.4 km, 52 s lost), Downey's to Lake Bluff (41 s), Northbrook to Woodridge (30 s),
+  Northfield to Northbrook (28 s), and so up the Skokie Valley; No. 402 is given five minutes from Lake Bluff to
+  Highmoor, 10.6 km (87 s lost by the cars alone, 194 s with the 30 mph from Lake Bluff to South Upton). With no
+  restriction anywhere 40 trains of 193 are over 15 s late somewhere and 7 over a minute; the ten that end their run
+  over half a minute late do so with or without the restrictions (No. 701, by 112 s; Nos. 709, 733, 707 and 705).
+- *In all,* with the restrictions: 145 of the main line's 193 trains are over 15 s late somewhere (66 over a minute),
+  nearly all of them in the Loop and back on time by Howard Street or Roosevelt Road; the latest anywhere No. 402,
+  237 s at Highmoor. On the Evanston line all 144 pass through the Loop: latest 96 s, none late at the end of its run.
+- *The branch trains.* Their times between stops were made by the generator as the least their three figures allow
+  with no restriction, so each restriction makes them late by what it costs: a Shore Line local northbound 26 s at
+  North Chicago Junction and 36 s from there to Tenth Street (35 s southbound at Lake Bluff); a Mundelein train 35 s at
+  Knollwood or Deerpath; the Lake Bluff car 45 s. The cure is in `tools/nsl_branches.py` (the time it allows, or a
+  speed above 20 m/s for cars that balanced at 68), which was not run.
+
+**The CTA's running.** The same service takes about a twelfth more train-hours in motion on the courses (75.7 to 81.8
+in the morning's three hours; on their own tracks 24.4 to 28.3), three more trains are out at the end (58 of the 72),
+and the Ravenswood now takes Clark junction at 15 mph: with its 91 m behind it, 40 s from its waiting place to clear
+of the southbound track where it took about 27.
+
+**Keeping clear, measured again** (the section above; the same runs, on the tree with the work branch of 22 December
+merged; the player's train at 15 m/s). In each cell the figure then, and now.
+
+| line, hours, player's train | nearest | CTA held for a North Shore train | longest CTA stand, any cause | North Shore held | North Shore late for holds | brought up short |
+|---|---|---|---|---|---|---|
+| main, weekday 6-9, none | 2.76; 2.75 m | 44, 35 s; 57, 35 s | 84; 67 s | 1, 25 s; 7, 10 s | 4 s, 43 s; 7 s, 41 s | 0; one train, two steps |
+| main, weekday 16-19, driving | 2.81; 3.03 m | 65, 51 s; 47, 39 s | 75; 74 s | 10, 54 s; 6, 53 s | 2 s, 43 s; 3 s, 69 s | 0; 0 |
+| main, Sunday 21-24, none | 3.09; 3.07 m | 15, 33 s; 9, 22 s | 55; 77 s | 0; 2, 4 s | 1 s, 6 s; 2 s, 14 s | 0; 0 |
+| Evanston, weekday 6-9, none | 2.75; 2.94 m | 59, 37 s; 59, 36 s | 76; 77 s | 1, 22 s; 6, 13 s | 4 s, 43 s; 9 s, 50 s | 0; 0 |
+| Evanston, weekday 16-19, none | 3.03; 3.04 m | 62, 47 s; 42, 29 s | 75; 77 s | 1, 0 s; 2, 44 s | 4 s, 53 s; 7 s, 67 s | 0; one train, one step |
+| Evanston, weekday 6-9, driving | 2.75; 2.93 m | 43, 37 s; 50, 86 s | 76; 87 s | 1, 6 s; 8, 114 s | 2 s, 11 s; 4 s, 23 s | 0; 0 |
+| Evanston, Sunday 21-24, driving | 3.07; 3.05 m | 17, 33 s; 7, 28 s | 53; 77 s | 2, 8 s; 3, 4 s | 3 s, 31 s; 3 s, 21 s | 0; 0 |
+
+Nothing came within a car's width (2.7 m) in any run; no train of either family stood four minutes; none was standing
+at the end. None of that work's rules was changed. Two things are new, both at Clark junction and both of the 15 mph:
+- *A North Shore train waiting behind a Ravenswood train.* In the Evanston line's morning with the player's train
+  driving, No. 707 (run ahead of the player's train, off its timetable) stood 114 s behind a Ravenswood train that stood
+  two minutes at its waiting place short of the junction: two southbound North Shore trains went by, then North-South
+  trains, and it needs 40 s of clear road across three tracks where it needed 27. An Evanston Express stood 86 s behind
+  No. 707, and the player's train behind that. The waits end of themselves (a minute and a half for the CTA's own
+  trains, half a minute for a North Shore train), as that work arranged. The real junction was just such a place.
+- *Brought up short,* twice in the seven runs (speed taken off at 3 to 4 m/s2 for a tenth or two of a second, then its
+  ordinary braking): a southbound North Shore train already braking for a Ravenswood train on the crossing when a
+  second, coming off the branch, came within its 230 m and took the junction too; that train's waiting place is where
+  its corner is already in the way of the southbound track, so it says it will be there. Not changed: it is that work's
+  rule. A cure would be for a train that means to wait to wait short of that point.
+
+**Found on the way; for the owner.**
+- *The Loop's corners at 10 mph.* The one figure found for the Loop: "A speed board further restricts speed to 10 mph on
+  the curve" at Wabash and Lake, and "the equilibrium speed for the 89.77-ft radius curve is 10 mph" (National
+  Transportation Safety Board, NTSB-RAR-77-10, pp. 13 and 29, the collision of 4 February 1977). Of 1977, not 1950; the curve is the
+  same. The line's table has 15 round the Loop for the player's train and so for every other. If the corners are to be
+  10, it is one row for all trains and the player's alike.
+- *The Wells Street bridge.* A drawbridge on the line's own tracks with no restriction for the player's train, so none
+  for the others (the other lines' three drawbridges have an ASSUMED 15). A 15 there costs a North Shore train about
+  15 s more each way, where it is already losing time.
+- *The Loop's 15 against the timetable* (above): every North Shore train is a minute to a minute and three quarters
+  late through the Loop by it, and the player's train driven to the limit as much. (Decided the same day for the
+  computer's North Shore trains: "Keeping time through the Loop", below.)
+- *The player's train* is shown no figure for the turnouts of a passing track it is ordered into, nor for the
+  crossover at the Milwaukee terminal beyond the street's 25 and the terminal's 10. Not changed.
+- *The timetable's data:* No. 402's five minutes from Lake Bluff to Highmoor (10.6 km) looks like a slip in
+  `data/timetable_1949.json` or in the stops it is matched to.
+- *A train leaving its timetable to run ahead of the player's* moved that step's distance twice (a jump of under a
+  metre, once): put right for the trains run by the restrictions.
+
+**Keeping time through the Loop (the owner's choice, 22 December 2026).** Asked whether the computer's North Shore
+trains should hold the Loop's 15 mph and run late or keep their timetable, the owner: "Keep time in Loop". So, for the
+North Shore's trains of the timetable only, on the runs from stop to stop between Roosevelt Road and Chicago Avenue,
+both ways and on both lines (`TIME_KEPT`, `src/limits.cpp`; `fit_lift`, `src/nsl.cpp`): where a run cannot be made in
+its time at the restrictions, they are raised for that run by the smallest common factor that makes it fit, no figure
+being taken above the 'L''s general 35 mph for these trains there. The whole-train rule and the braking ahead are as
+they were: the train still slows for each curve, in proportion, and holds the figure until its last car is clear; it is
+driven harder. A run that fits at the posted figures is not touched, and one that cannot be made with every figure at
+35 is as late as that leaves it. Everywhere else these trains keep the restrictions as before; every CTA train and
+every branch train keeps them everywhere; a North Shore train run ahead of the player's train, off its timetable, keeps
+the posted figures; the player's train is shown what it was. The factor of each run is kept beside the train's times
+(`TT_LIFT`) and is listed by `TTFIT`, which now gives the lateness at the posted figures and with the factors.
+
+| run (main line) | given, with the stand | factor: local of 2, limited of 3, limited of 5; Electroliner | most made | lost at the posted figures; now |
+|---|---|---|---|---|
+| Roosevelt Road to Adams and Wabash, 1,410 m | 240 s | 1.00 | | 0; 0 |
+| Adams to Madison and Wabash, 185 m | 60 s | 1.00 | | 0; 0 |
+| Madison to Randolph and Wabash, 295 m | 60 s | 1.26; 1.36 | 19, 20 mph | 7 s; 0 |
+| Randolph and Wabash to Clark and Lake, 475 m | 60 s | 2.33, every figure at 35 | 35 | 34 s; 4 s |
+| Clark and Lake to the Merchandise Mart, 590 m | 60 s | 2.33 | 35 | 30 s; 9 s |
+| Merchandise Mart to Grand Avenue, 355 m | 60 s | 1.75 (its lowest figure is 20) | 35 | 5 s; 0 |
+| Grand Avenue to Chicago Avenue, 515 m | 60 s | 1.00 (a limited of five 1.17): the figures there are 35 already | 35 | 5 s; 5 s |
+| Chicago Avenue to Grand Avenue, 515 m | 60 s | 1.00 (a limited of five 1.17) | 35 | 6 s; 6 s |
+| Grand Avenue to the Merchandise Mart, 355 m | 60 s | 1.75 | 35 | 5 s; 0 |
+| Merchandise Mart to Randolph and Wells, 475 m | 120 s (an express has more) | 2.33 | 35 | 7 s; 2 s |
+| Randolph to Madison and Wells, 255 m | 60 s | 1.39; 2.33 | 21, 30 | 1 s; 0 |
+| Madison and Wells to Quincy and Wells, 360 m | 60 s | 1.71; 2.33 | 26, 35 | 17 s; 0 |
+| Quincy and Wells to LaSalle and Van Buren, 345 m | 60 s | 1.59; 2.33 | 24, 35 | 15 s; 0 |
+| LaSalle and Van Buren to Dearborn-State-Van Buren, 260 m | 120 s | 1.00 | | 0; 0 |
+| Dearborn-State-Van Buren to Roosevelt Road, 1,260 m | 180 s | 1.00 | | 0; 0 |
+
+The largest factor is 2.33 (35 over the Loop's 15), on the two runs through the corners at Lake and Wabash and at
+Tower 18 and southbound from the Merchandise Mart; the most any train makes on a raised run is 35 mph. Northbound trains
+left Chicago Avenue 71 s late on average and 100 s at most at the posted figures; now 15 s on average and 31 s at most
+(an Electroliner), the latest at any of these stops. Southbound they are on time at Roosevelt Road as before, and the
+latest at any Loop stop is 16 s where it was 72. What is left is what the cars cannot do in the timetable's minute with
+every figure at 35: 4 s from Randolph to Clark and Lake, 9 s on to the Merchandise Mart, and 5 s from Grand to Chicago
+Avenue, where no figure is under 35 to raise. On the Evanston line the same runs (its Merchandise Mart stop stands 80 m
+further north); of the trains out in its morning the latest left a stop of them 31 s late northbound, 6 s southbound.
+
+Keeping clear, with these trains now through Tower 18, Tower 8 and Clark junction faster than the CTA's (a weekday, 6
+to 9, the player's train driving): on the main line the nearest 2.75 m, none under 2.7; CTA trains stood for a North
+Shore train 43 times, 37 s at most, and 92 s at most for any cause; North Shore trains stood for a CTA train 9 times,
+110 s at most (No. 801 behind the trains waiting at Clark junction), none brought up short, late for holds 6 s on
+average and 67 s at most. On the Evanston line 2.93 m; 50 times, 86 s, and 87 s; 11 times, 114 s at most, none brought
+up short, 7 s on average and 83 s at most. No train of either family stood four minutes and none was standing at the
+end; in both runs no train of any kind was over its figures (these trains being measured against theirs as raised).
+A North Shore train now overtakes nothing in the Loop but comes up behind the CTA's trains sooner, since they keep 15:
+it is held more often there (9 and 11 holds where the same Evanston morning had 8), and what it loses so it does not
+make up, as before.
+
+**Tools.** `tools/shot.cpp`: in `TRAINS`, the speed audit (`AUDIT=n` lists the n worst places of each kind,
+`OLDLIMITS=1` runs the trains as up to 0.2.64); `LIMITTABLE=1`; `TTFIT=3` (or 5: limiteds of five cars), `TTFIT_FREE=1`,
+`TTFIT_TRAINS=1`; `TTTRACE=number` (one train of the timetable second by second, now and as it was placed before).
+
+**Not done, or not known.**
+- No rule book of about 1950 for the 'L' and none for the North Shore's branches: the junction, crossover, pocket and
+  drawbridge figures are all 15 by assumption, the general figures 45 and 25.
+- The CTA's trains between two restrictions close together get up a few miles an hour and brake again; the North
+  Shore's do not.
+- The branch trains' lateness (above) waits for the generator. A Mundelein train that hands over to a train of the
+  timetable at Deerpath arrives 35 s after that train's time.
+- The trains of the timetable still do not see one another, as before.
+
+**Checks.** No tests were run (they wait for the publish) and the web module was not built; the four sources
+changed for the trains compile for the browser with no call it does not have. Nothing generated was changed. Expected
+of the tests: none steps these trains and asserts where one is; the branch trains' test (no train moves more than 24 m
+in a second) holds, their most being 20.
+
+## Stray high-tension towers north of Northbrook, and an audit of every tower's spacing (not yet published)
+
+Asked: "north of northbrook there is a strange cluster of high tension towers that shouldnt be there".
+
+- **What it was.** From 29.27 to 29.40 mi (a third to half a mile north of Northbrook station) the scene had nine towers of
+  the second tower line where two stand: two in the middle of a span 7 m from each other, one of them doubled; two 18 m
+  either side of the line's tower at 29.36 mi, one doubled; and one 71 m west of the track with the wires of two spans
+  crossing the catenary to it and back. Today's map (OpenStreetMap) draws a junction there: the 138 kV line's two
+  circuits are each led by a way of their own (ways 486833274 and 486833275, six nodes and 275 and 300 m each) off the
+  line's towers, over poles set in the span and beside the tower, across the old roadbed to a tower west of it, from
+  where a line (way 486833276) runs west along the road at 42.1452 N, mapped for 3.7 km. The builder took every node of
+  a way for a tower. The line to the west was itself never drawn (both short ways end on its first tower, so the
+  builder took them as meeting each other and followed nothing on), which left its first tower standing alone across
+  the track with a loop of wire to it.
+- **The same fault elsewhere, by the audit below:** at 28.0 mi, where the line passes today's Northbrook substation
+  (three short ways along the line and two side by side between the same two towers: eight supports in 520 m where
+  four towers stand, two of them doubled); at 20.5 to 20.6 mi, where the line from the Niles Center yard and the line
+  from the south-west meet (six poles of three short ways, one doubled, two spans across the track to a pole east of
+  it, and wires ending in the air); one pole beside a tower at 24.21 mi, one in a span at 19.63 mi, one at 79.99 mi.
+  And on the lines' own long ways: pairs of supports 13 to 19 m apart where one tower stood (30.02, 30.12, 31.23 and
+  38.84 mi), two more on the canal line 15 and 38 m from the next and one at 25.08 mi 27 m from the next, a support 45
+  to 49 m beyond a tower with the rest of the span after it (21.97, 36.08 and 41.61 mi), a node drawn twice 1 to 2 m
+  apart (81.98, 83.78, 84.10 mi) and one way that names a node twice (81.86 mi). Seven towers in all were doubled (a
+  second tower set on the first, to carry a second way's wires).
+- **What stood there about 1950.** The State's air photograph of 1938-39 over the place (Illinois State Geological
+  Survey, Cook County, 0.59 m to the pixel, `cook1938`) shows the North Shore's two tracks with the catenary bridges as
+  dark ticks across them every 76 to 90 m, the right of way's east fence about 30 m east of the east track, a farm road
+  crossing all the tracks on the level at 29.37 mi, a farmstead with its drive exactly where the tower west of the track
+  stands today, and the road to the west lined with trees along a golf course: no substation, no switching structure, no
+  line of towers leaving to the west. The lattice towers themselves cannot be made out on it there (the frame is soft;
+  further south, at 27.9 mi, the same survey is sharper and shows the bridges and bare trees' shadows, but no tower
+  that can be told from them), so the count of tower lines rests on what the earlier notes have: the company's
+  cross-section (two tower lines east of the tracks, 60 ft 6 in apart) and Railway Signaling of June 1938 (three
+  132,000 volt lines beside the tracks: three circuits, for which two lines of double-circuit towers suffice). The Lake
+  County photograph of 1961 at 30.0 mi shows what reads as a tower's shadow beside each of the strip's two towers there,
+  a span apart; the second line's cannot be told on it. At 28.0 mi the 1938-39 photograph shows fields and a
+  farmstead where today's Northbrook substation lies. So in 1950 the two lines ran straight through all three places
+  (ASSUMED for the junction at 20.5 mi, below). Looked for and not found in the time given: when the Northbrook
+  substation and the line to the west were built.
+- **The rule** (`tools/build_scene.py`, "a junction's own supports are not the line's towers"; the drawn substations
+  and everything within 150 m of their fences are left to `tools/power_yards.py` exactly as they were):
+  1. A way under 600 m that touches no drawn substation is a junction's work, not a line. Its own supports are not
+     towers; one standing within 13.7 m of a tower of a line counts as that tower.
+  2. The line is carried through: between two line towers that a junction's ways join, by the shortest way, a tower
+     stands at each even division at about 500 ft, on the junction's support nearest the division; the other supports
+     go. Supports that lead to no second line tower (a tap to a line not drawn) go with their wires.
+  3. On a line's own way no two towers stand under 60 m apart (the strip's own rule): of two that do, the one whose
+     going leaves the more even spans is left out and the wires carried over. A tower in the middle of one standard
+     span (its two spans together no more than 1.1 spans, 168 m) has been set in the span since and is left out too.
+  4. No tower is doubled: where a span joins two towers that both lead on already, the shorter chain of towers is
+     turned round to end there (a tower leads on to one next only). A span that would close a ring is not made.
+  5. A tower of another line stands no nearer the strip's tower line than 13.7 m: one that does is set out square from
+     the track to that distance. Where the map itself leaves a gap of more than 1.5 spans between two towers of a line
+     within 70 m of the track, ASSUMED towers (flag 2) stand at the even divisions.
+- **How near two towers can stand.** Both forms (27.8 m and 32.3 m) have the same arms: the middle arm reaches
+  14 ft 11 in from the tower's middle, and a tower keeps 15 ft between one conductor and the next above it. Two towers
+  whose facing arms keep that same 15 ft apart stand 2 x 14 ft 11 in + 15 ft = 44 ft 10 in, 13.7 m, middle to middle:
+  ESTIMATED as the least, for either form and for one of each. The drawing itself has its two lines 60 ft 6 in
+  (18.4 m) apart, each tower taken in the middle of its strip.
+- **What the rule does at each place.** North of Northbrook: the seven stray towers go, the line's towers at 29.27
+  and 29.36 mi are joined by one span of 152 m, and the tower set in the span at 29.51 mi (82 m and 84 m) goes.
+  At 28.0 mi the line runs 27.81, 27.93, 28.03, 28.13 mi (spans of 194, 163 and 163 m) on four of today's supports,
+  four others and two doubles gone. At 20.5 mi the line from the Niles Center yard, whose wires ended on a pole 13 m
+  from the other line's tower, is joined to that tower by a span of 107 m (as today's wires run; that the two lines
+  met there in 1950 is ASSUMED), and the poles and the spans across the track go. At 39.2 mi the short way's two
+  supports stand a span apart and stay, as does one at 79.2 mi. The other towers set in a span that go: 24.91, 25.07,
+  32.79 and 34.55 mi, and one 2.7 km from the track at 79.22 mi. At 34.41 mi one ASSUMED tower fills a gap of 300 m in
+  the map. Six towers are set out from the strip's line: 4.0 m at 32.55 mi, 4.4 m at 36.62 mi, 1.2 m at 32.46 and
+  38.94 mi, under 0.3 m at 32.37 and 36.70 mi.
+- **The audit, by figures** (`python3 tools/tower_audit.py`, on the scene's tower list; miles along the line):
+
+  | | published list | with the rule |
+  |---|---|---|
+  | towers (the map's lines, the strip's, gantries) | 923 (656, 255, 12) | 880 (613, 255, 12) |
+  | spans | 914 | 873 |
+  | two towers at one place | 7 | 0 |
+  | two towers within 13.7 m | 14 | 0 |
+  | a span under 60 m between two towers | 22 | 0 |
+  | a line's last tower with its wires ending in the air | 14 | 0 |
+  | 200 m sections with more than 4 towers within 100 m of the track | 10 | 0 |
+  | spans across our track | 10 | 6 |
+  | towers where three spans or more meet | 9 | 2 |
+  | pairs 13.7 to 18.4 m apart | 35 | 30 |
+  | spans over 229 m: the map's lines; the strip | 16; 12 | 15; 12 |
+  | spans under 60 m to a yard's gantry | 3 | 3 |
+
+  The ten crowded sections were at 20.51, 24.11, 24.85, 25.10, 27.96, 29.20, 29.33, 29.45, 31.19 and 36.04 mi.
+- **What is left, and is true.** The 30 pairs 13.7 to 18.4 m apart are 29 places where today's second line stands
+  nearer the strip's line than the drawing has it (22.9 to 38.9 mi) and one pair of two parallel lines' towers by the
+  Oak Creek plant, 2.8 km from the track. The six spans across the track are where a line crosses it on today's map: 19.08 mi (the
+  line beside the Niles Center branch), 20.60 mi (the second line coming over to the strip), 38.94 mi (the second
+  line leaving at South Upton, 289 m because its tower on the roadbed is left out), 74.61, 78.94 and 81.86 mi. The two
+  towers with three spans are the tower tapped by Elmwood's gantry (24.67 mi) and the meeting of the two lines at
+  20.53 mi. The long spans of the map's lines are all on today's map and 0.3 to 4 km from the track but the one at
+  38.94 mi; the strip's twelve are where no tower could stand (0.2.34). The strip's four last towers are its two ends
+  and the gap at the Lake Bluff curve. No span runs from the strip's towers to another line's.
+- **What changed and what did not.** 43 towers fewer: the 7 doubles, 18 poles of the junctions, 13 second supports and
+  6 towers set in a span gone, one ASSUMED tower new; 6 moved (and the tower at 81.86 mi stands on its node's second
+  drawing, 0.9 m off). The strip's 255 towers, the 12 gantries, the ten yards,
+  the railway's eight substations and the buildings and trees kept out of the yards are exactly as they were; 73
+  towers lead on to another neighbour than before (four chains turned round, and the neighbours of those gone). The
+  regenerated scene of the main line differs from the published one in the rows of its tower list and their count
+  and in nothing else; the Evanston line has no towers. The builder's tower code, cut out and run alone on the map,
+  gave the published list tower for tower before the change, and the list the one scene build then wrote after it.
+- **The builder prints** (to check a build against): before, `high-tension lines: 34 ways beside the track, 14 followed
+  on from their ends; 698 towers, 685 spans (7 doubled at a junction); ends: 25 at a substation, 0 loose` and `the
+  substations' own structures: 923 towers were 953, 12 of them take-off gantries; 10 yards were 12`. Now `... 654
+  towers, 643 spans; ...`, `junctions: 16 short ways clear of the drawn yards, carried through on 14 spans; of their 20
+  supports 5 stand; towers of a line left out: 14 nearer than 60 m to the next, 6 set in the middle of one span; 4
+  chains of towers turned round, 0 rings not closed`, `the lines beside the strip: 6 towers set out to 13.7 m from its
+  tower line; the map's gaps beside the track: 1 ASSUMED towers (0 places not clear)`, `the substations' own
+  structures: 880 towers were 910, ...`, `towers: 880`; the strip's line (168 and 87 ASSUMED) and each yard's line as
+  before. (The count of spans no longer counts a span that two ways share twice.)
+- **ASSUMED and ESTIMATED.** That the towers of today's map which the rule keeps stood in 1950 (as before). That a
+  support in the middle of one standard span, and the second of two supports under 60 m apart, have come since. The
+  place of the tower at 34.41 mi. The five supports that stand in for towers at 28.0, 39.2 and 79.2 mi (today's, at
+  the places an even division asks for). The least distance of 13.7 m.
+- **Seen and not changed.** The line that today leaves westward at 29.4 mi is not drawn, nor today's Northbrook
+  substation at 28.0 mi (the map extract has no outline for it). The first tower line (the strip's) still begins at
+  Dempster Street, so the line from the Niles Center yard, which may be its southern end, stops at the meeting at
+  20.5 mi. A tower of the line from the south-west stands on a street of today's map near 20.4 mi (the map's lines are
+  not tested against streets). Both period photographs show the roadbed about 8 m east of the model's track at 29 to
+  30 mi; whether that is the mosaics' fit or the line's was not looked into. The wire clearances noted near 42.04 and
+  42.72 mi are not touched: the nearest tower changed is one 2.2 km west of the track at 41.61 mi.
+- **Checked** with one scene build of the main line, the audit, and renders from the cab northbound at 29.23 and
+  29.29 mi and from above, before and after, with one each at 20.5 and 27.8 mi after. Not run here: the tests, the web
+  build, the Evanston line's scene build.
+
+## Road bridges over water: two carriageways cross as two decks; an audit of every one (not yet published)
+
+**What was reported.** Two pictures from the free camera over the main stem of the Chicago River: one bridge whose street,
+two separate roadways on the far bank, narrowed onto a single thin deck across the water; and beside it a good one, two
+decks side by side. By the name boards in the pictures and the model's own coordinates the first is the **LaSalle Street
+bridge** (6.52 mi, the street next east of Wells Street: the Reid, Murdoch & Co. Building stands east of it on the north
+bank, the North Water Street stub of the 'L' crosses it there) and the second the **State Street bridge** (6.11 mi).
+
+**The cause, in the map's own figures.** Today's map (OpenStreetMap) draws the State Street bridge as two one-way ways
+(747184063 and 747184066, 68 and 69 m, 15.6 m apart), and the scene drew two decks. It draws the LaSalle Street bridge as
+ONE two-way way (747171902, `lanes=5`, 69.5 m), with a two-way stub beyond each end (23642579, 22 m, to the north;
+740619094, 26 m, to the south), and the street beyond the stubs as two one-way ways on both banks: North LaSalle Drive
+to the north (930421919 and 48842261, which run parallel 10.6 m apart from 34 m short of the bridge) and North LaSalle
+Street to the south (435551666 and 1348645727, 11.6 m apart where they cross Upper Wacker Drive's south roadway). At each
+end the two one-way ways bend together into one point, a fork 12 to 15 m long; the southern fork's point is the very
+node at which Upper Wacker Drive's north roadway crosses. The builder gives a way the width of its class and nothing
+else (a secondary street 13 m; a one-way way of a main street 0.6 of that, 7.8 m, as one carriageway of a divided road;
+`lanes` is not read). So two 7.8 m roadways, 19 m over both, were pinched through a fork onto one 13 m deck and out
+through another: the narrowing in the picture. Nothing was wrong in the drawing of decks (`src/world.cpp` is not changed).
+
+**The rules** (`tools/build_scene.py`, "road bridges over water", before the roads are made). They apply to road bridges
+over water (a river or canal, or a water body of 1,500 m2 or more) that are not within 30 m of our own line (the Wells
+Street bridge under the 'L', the streets' bridges over the track and the railroad's own bridges are not touched), and
+the fourth to the sixth only south of Howard Street: beyond it the builder already makes every divided main road one
+two-way road on its centre line, bridges and all, which is why the Juneau and Kilbourn Avenue bridges in Milwaukee, mapped
+just as LaSalle Street's is, were right already.
+
+1. *A main street closed for rebuilding today is a street.* A way tagged `highway=construction` with
+   `construction=primary`, `trunk`, `secondary` or `tertiary` is taken as a street of that class. Three bridges were
+   missing altogether, their streets stopping at both banks, because today's map has them shut for rebuilding: Lake Street
+   over the South Branch (6.42 mi, under the Lake Street 'L', whose structure crossed the water alone), Chicago Avenue
+   over the North Branch (7.26 mi) and Cortland Street (9.28 mi); with them Chicago Avenue from the river to Halsted
+   Street and Halsted Street from the river to north of Chicago Avenue came back. ASSUMED: that each is laid as today's
+   map draws what is being built. Where that is a structure over land (the viaducts on which Halsted Street and Chicago
+   Avenue meet, 16 ways in the extracts) the street is laid on the ground: the scene's bridges are each level between
+   their own two ends and cannot be two decks crossing on one structure. A residential street under construction is a
+   new one and stays out (15th Street, 13th Street and South LaSalle Street on the old yards south of Roosevelt Road).
+2. *A bridge that was not there is left out* (`BRIDGES_NOT_IN_1950`): the Columbus Drive bridge (6.02 mi; opened in 1982
+   as far as is known here, the date not looked up again) with its approach viaducts, 9 ways. One carriageway of it had
+   been drawn as a single bent 7.8 m deck 152 m long: the builder's test for land made since 1950 dropped the pieces over
+   the old yard, but the joining of bridge pieces end to end had already drawn them with a piece beyond it.
+3. *A deck under another is left out.* The Michigan Avenue bridge (6.03 mi) is mapped on both its levels: two one-way
+   ways of North Michigan Avenue (layer 2) and two of North Lower Michigan Avenue (layer 1) under them. The scene has
+   one level: all four decks lay in one plane, the lower two (11 m each) overlapping the upper two (7.8 m each) by 6.2
+   to 6.3 m, each with its 1 m parapets standing in the others' roadways. The lower two are left out (and three ways of
+   the Lake Shore Drive bridge's lower level, beyond the scene's reach).
+4. *A two-way bridge whose street forks into two one-way roadways within 60 m of both its ends crosses as two decks*,
+   each one roadway wide, straight from where the roadways run parallel on one bank (within 10 degrees of the bridge's
+   own line, no further than 45 m out, no further than the first street that meets them) to where they do on the other.
+   The stubs go, the forks' bent pieces are replaced by the straight ones, and where a street crossed at a fork's point
+   each roadway gets a point of its own on that street, so that the intersection is still one (two, now). LaSalle Street:
+   two decks 7.8 m wide and 69.5 m long, 10.9 m apart at the north bank and 11.3 m at the south, with 34 m of straight
+   roadway to each on the north bank and 40 m on the south. Left as it is where the roadways would be closer together
+   than they are wide.
+5. *Two one-way decks side by side whose short legs join into one two-way street within 45 m of both ends cross as one
+   deck of the street's own width*, on the line midway between them: the mirror of rule 4. Kinzie Street (6.76 mi): two
+   one-way ways of one lane each, 5.1 m apart and each drawn 7.8 m wide (so overlapping by 2.8 m, each deck's parapets in
+   the other's roadway), between a 13 m street on both banks: one 13 m deck, 39 m. The same for Cortland Street (two
+   decks 5.1 m apart) once rule 1 has it back, and for Division Street's bridge over the North Branch (6.5 m apart;
+   beyond the scene's reach).
+6. *Two one-way decks that would overlap, their street two roadways on the banks as well, are drawn as one deck as wide
+   as the pair* (the distance between them and one roadway's width). 18th Street (4.08 mi): two decks 211 m long and 4.8 m
+   apart, each drawn 7.8 m wide: one deck 12.6 m wide. Only what is drawn is one; each way stays a way for its traffic.
+7. *A deck over water is never carried on over land* (the builder's rule that carries a street on through one of our
+   bridges that has none: it took the nearest end of a road that points at the bridge, and at Central Street, Evanston,
+   19.98 mi on the Evanston line, that was the east end of the deck over the North Shore Channel, 97 m from the 'L''s
+   bridge over the street; the span's middle is 13 m from the street's own line, more than the 12 m the rule allows, so
+   the bridge counted as having no street). The 52 m deck had become one of 194 m, level between its new ends and with
+   its parapets, running over the land beside its own street to the 'L''s bridge and 45 m beyond. Now nothing is
+   carried on there, and the street passes under the bridge on the ground as the map has it.
+
+Rules 4 and 5 are for main streets only (primary, secondary), whose pieces off the bridge no street trees are set along;
+no lesser street in the data has either pattern.
+
+**Decks are as wide as their streets, not as the real bridges were.** A deck's width is its street's class width as
+everywhere in the scene (ESTIMATED widths); the real bridges' widths and the number of lanes each carried in 1950 are not
+looked up. Many of the Loop's streets are one-way on today's map and so are drawn 7.8 m wide on both banks and on their
+bridges (Clark, Dearborn, Wells, Madison, Monroe, Adams, Jackson, Washington, Randolph, Van Buren): the decks are right
+for their streets, and whether those streets should be full-width two-way streets of 1950 is a matter of the streets,
+not of the bridges. Not done.
+
+**What else moves, and what does not.** The trees and the parking lots are placed by one stream of random numbers for
+the whole scene, so the rules are written to leave every decision on that stream as it was: the builder notes each road
+piece it changes as it was drawn before (through the same tests of reach and of land made since 1950, and as the old
+joining of bridge pieces drew it) and each new one; the trees are kept clear of the intersections as they were and then
+cleared from those that are new and from the new roadways; the lots are placed clear of the roads as they were and then
+cleared off the new. Proof without a scene build: `python3 tools/check_road_bridges.py --lots` runs the builder's own
+first part twice, with the rules and (the builder's switch `BRIDGES_AS_MAPPED=1`) without, and counts the road points
+the lots are kept clear of: 560,329 before and 560,329 now, none different. In the two scene builds that were run (22
+December 2026; see below) the buildings, trees, grave markers, water, areas, towers, crossings, stations and signals came
+out identical to the committed scene, to the last figure. What does change beyond the bridges themselves: the road list
+has 9 more pieces, and since a street piece's lamps and its shade of grey are set from its number in that list
+(`src/world.cpp`, `hash2(r, 31)`, `hash2(r, 5)`), the lamps' places along the pieces and the shades shift on every piece
+after the first changed one, as with every earlier change to the roads; the traffic paths are 421 for 419 (Lake Street
+and Chicago Avenue are through streets again), so which vehicle is where changes; 7 more intersections (six at Halsted
+Street and Chicago Avenue, none with signals or signs there by the builder's rule, and LaSalle Street at Upper Wacker
+Drive's north roadway two for one), 2 more traffic controls.
+
+**The scene builds.** Two builds of the main line's scene were run while this was written (the second after a parking
+lot beside North Water Street had moved from one side of its building to another in the first: the record of what was
+drawn before had taken in a viaduct of Columbus Drive that the old builder never drew). Their generated files are not
+committed. They printed, of the lines this work changes:
+
+    road bridges over water: 44 ways under rebuilding today taken as streets (16 of them viaducts over land, laid on the ground), 9 ways of later bridges and 5 lower decks left out, 1 bridges made two decks and 3 one deck
+      North LaSalle Street: one two-way bridge way of 69 m, drawn 13.0 m wide, its street two one-way carriageways from 22 m and 26 m beyond its ends: two decks 7.8 m wide, 10.9 m and 11.3 m apart at the banks; 2 crossings with the streets that met the forks
+      West Kinzie Street: two one-way decks 5.1 m apart (each drawn 7.8 m wide) between a two-way street on both banks: one deck 13.0 m wide, 39 m
+      West Division Street: two one-way decks 6.5 m apart (each drawn 7.8 m wide) between a two-way street on both banks: one deck 13.0 m wide, 49 m
+      West Cortland Street: two one-way decks 5.1 m apart (each drawn 7.8 m wide) between a two-way street on both banks: one deck 13.0 m wide, 37 m
+    road bridges: 644 ways, 189 joined into longer bridges                     (before: 653, 199)
+      West 18th Street: two one-way decks 4.8 m apart, each drawn 7.8 m wide, its street two carriageways on the banks as well: one deck 12.6 m wide, 211 m
+    road bridges over water: 1 pairs of overlapping decks drawn as one
+    divided roads made two-lane: 2065 carriageways kept on the centre line, 2095 left out     (before: 2063, 2092; ways under rebuilding beyond the scene's reach)
+    intersections made by the bridges' ways restored or moved: 8; no longer there: 1
+    trees cleared from the intersections and roadways made for the bridges over water: 0
+    parking lots cleared from the roadways made for the bridges over water: 0
+
+and at the end 23,791 road pieces for 23,782, 421 traffic paths for 419, 7,419 intersections for 7,412, 877 traffic
+controls for 875, and the same 116,423 trees. The last change to the builder (the record of what was drawn before, made
+exact; and rule 7) came after the second build and was checked by `tools/check_road_bridges.py` alone: the publish-time
+build should print the same lines, with the parking lots' table identical to the committed one, and on the Evanston
+line `a bridge deck over water not carried on through a bridge of ours: at -1108.3, -4949.3` and `a street carried on
+through: 4` for 5.
+
+**The audit** (`tools/audit_road_bridges.py`, from the generated scene of either line: `LINE=evanston` for that line's
+own part). A deck is a street piece flagged as a bridge with a point over a water body; pieces end to end are one deck,
+decks side by side one crossing; the street on a bank is what crosses a line drawn square to the decks' ends 45 m
+beyond them; and from each deck's end the street is followed outwards for forks. Verdicts: straight through; narrowing;
+missing a deck; widening; kinked; doubled (decks that overlap, or a deck beside its own street on the ground); one bank
+single (two roadways on one bank, one street on the other: as mapped); ends at the bank (no street beyond one end: it
+turns there or leaves the scene's reach); and, after the bridges, the streets that stop at both banks with no deck.
+
+On the committed scenes it finds 76 road bridges over water, 69 on the main line and 7 on the Evanston line's own part,
+of which 6 are wrong: LaSalle Street (narrowing), Michigan Avenue (doubled: four decks in one plane), Kinzie Street and
+18th Street (doubled: two decks overlapping by 2.8 and 3.5 m), Columbus Drive (kinked, and not of 1950) and Central
+Street, Evanston (doubled: 120 m of deck beside its street); and 3 streets with no deck that should have one (Lake
+Street, Chicago Avenue, Cortland Street). All nine are put right by the rules above. On the main line's scene as rebuilt
+it finds 71 bridges (Columbus Drive gone; Lake Street, Chicago Avenue and Cortland Street there), none wrong: 63
+straight through, 3 with one bank single (Wabash Avenue, a single street south of the river and two roadways north of
+it and on the bridge; Halsted Street at the North Branch, single north of it and two roadways on the viaduct south;
+Chase Avenue at the Kinnickinnic River, where another street forks off) and 5 ending at the bank at the edge of the
+scene's reach. The table, from the main line's scene as rebuilt on 22 December (not committed: until the publish the
+committed scene gives the figures before):
+
+| mi | side | street (today's map) | water | decks: widths (m), apart | south or west bank | north or east bank | verdict |
+|---|---|---|---|---|---|---|---|
+| 4.08 | 722 m left | West 18th Street | South Branch Chicago River | 12.6 | 7.8 + 7.8, 4.7 apart | none | ends at the bank |
+| 4.75 | 670 m left | West Roosevelt Road | South Branch Chicago River | 7.8 + 7.8, 10.8 apart | 7.8 + 7.8, 10.7 apart | 7.8 + 7.8, 10.6 apart | straight through |
+| 5.20 | 765 m left | West Harrison Street | South Branch Chicago River | 13.0 | 13.0 | 13.0 | straight through |
+| 5.23 | 928 m left | West Van Buren Street | South Branch Chicago River | 7.8 | 7.8 | 7.8 | straight through |
+| 6.03 | 389 m right | North Lower Michigan Avenue | Chicago River | 7.8 + 7.8, 11.0 apart | 7.8 + 7.8, 14.3 apart | 7.8 + 7.8, 12.0 apart | straight through |
+| 6.05 | 240 m right | North Wabash Avenue | Chicago River | 7.8 + 7.8, 9.0 apart | 13.0 | 7.8 + 7.8, 11.7 apart | one bank single |
+| 6.11 | 197 m right | North State Street | Chicago River | 7.8 + 7.8, 15.6 apart | 7.8 + 7.8, 14.5 apart | 7.8 + 7.8, 13.8 apart | straight through |
+| 6.19 | 193 m right | North Dearborn Street | Chicago River | 7.8 | 7.8 | 7.8 | straight through |
+| 6.26 | 191 m right | North Clark Street | Chicago River | 7.8 | 7.8 | 7.8 | straight through |
+| 6.40 | 920 m left | West Jackson Boulevard | South Branch Chicago River | 7.8 | 7.8 | 7.8 | straight through |
+| 6.40 | 686 m left | West Monroe Street | South Branch Chicago River | 7.8 | 7.8 | 7.8 | straight through |
+| 6.40 | 804 m left | West Adams Street | South Branch Chicago River | 7.8 | 7.8 | 7.8 | straight through |
+| 6.41 | 571 m left | West Madison Street | South Branch Chicago River | 7.8 | 7.8 | 7.8 | straight through |
+| 6.41 | 459 m left | West Washington Street | South Branch Chicago River | 7.8 | 7.8 | 7.8 | straight through |
+| 6.42 | 376 m left | West Randolph Street | South Branch Chicago River | 7.8 | 7.8 | 7.8 | straight through |
+| 6.42 | 315 m left | West Lake Street | South Branch Chicago River | 13.0 | 13.0 | 7.8 | straight through |
+| 6.52 | 153 m left | North Orleans Street | Chicago River | 7.8 | 7.8 | 7.8 | straight through |
+| 6.52 | 121 m right | North LaSalle Street | Chicago River | 7.8 + 7.8, 11.1 apart | 7.8 + 7.8, 11.7 apart | 7.8 + 7.8, 11.9 apart | straight through |
+| 6.53 | 1 m left | North Wells Street | Chicago River | 7.8 | 7.8 | 7.8 | straight through |
+| 6.76 | 355 m left | West Kinzie Street | North Branch Chicago River | 13.0 | 13.0 | 13.0 | straight through |
+| 6.84 | 461 m left | West Grand Avenue | North Branch Chicago River | 13.0 | 13.0 | 13.0 | straight through |
+| 7.26 | 644 m left | West Chicago Avenue | North Branch Chicago River | 13.0 | 13.0 | 13.0 | straight through |
+| 7.32 | 933 m left | North Halsted Street | North Branch Chicago River | 13.0 | 7.8 + 7.8, 9.9 apart | 13.0 | one bank single |
+| 7.68 | 923 m left | North Halsted Street | North Branch Canal | 13.0 | 13.0 | 13.0 | straight through |
+| 8.65 | 781 m left | West Division Street | North Branch Canal | 13.0 | 13.0 | 13.0 | straight through |
+| 9.28 | 973 m left | West Cortland Street | North Branch Chicago River | 13.0 | 13.0 | 13.0 | straight through |
+| 18.67 | 397 m left | West Howard Street | North Shore Channel | 13.0 | 13.0 | 13.0 | straight through |
+| 18.67 | 410 m right | Oakton Street | North Shore Channel | 13.0 | 13.0 | 13.0 | straight through |
+| 24.97 | 68 m right | Happ Road | Skokie River | 11.0 | 11.0 | 11.0 | straight through |
+| 25.05 | 643 m right | Frontage Road | Skokie River | 11.0 | 11.0 | 11.0 | straight through |
+| 25.41 | 977 m right | Winnetka Road | Skokie River | 11.0 | 11.0 | 11.0 | straight through |
+| 25.53 | 126 m left | Winnetka Road | (unnamed) | 11.0 | 11.0 | 11.0 | straight through |
+| 25.87 | 994 m right | Willow Road | Skokie River | 13.0 | 13.0 | none | ends at the bank |
+| 26.08 | 185 m left | Willow Road | (unnamed) | 15.0 | 15.0 | 15.0 | straight through |
+| 26.99 | 469 m right | Tower Road | Skokie River | 13.0 | 13.0 | 13.0 | straight through |
+| 27.68 | 482 m left | Sunset Ridge Road | Middle Fork North Branch Chicago River | 11.0 | 11.0 | 11.0 | straight through |
+| 28.60 | 734 m right | Dundee Road | Skokie River | 13.0 | 13.0 | 13.0 | straight through |
+| 29.10 | 994 m left | Shermer Road | Middle Fork North Branch Chicago River | 13.0 | none | 13.0 | ends at the bank |
+| 30.26 | 785 m right | Clavey Road | (unnamed) | 13.0 | 13.0 | 13.0 | straight through |
+| 31.99 | 480 m right | Deerfield Road | (unnamed) | 13.0 | 13.0 | 13.0 | straight through |
+| 32.60 | 392 m right | Park Avenue West | (unnamed) | 11.0 | 11.0 | 11.0 | straight through |
+| 33.40 | 561 m right | Half Day Road | Skokie River | 13.0 | 13.0 | 13.0 | straight through |
+| 71.05 | 1012 m right | West 6th Street | Root River | 11.0 | 9.0 | none | ends at the bank |
+| 71.10 | 996 m right | North Horlick Drive | Root River | 9.0 | 9.0 | none | ends at the bank |
+| 72.97 | 511 m right | Northwestern Avenue | Quarry Lake | 15.0 | 15.0 | 15.0 | straight through |
+| 75.29 | 826 m right | State Highway 31 | Root River | 15.0 | 15.0 | 15.0 | straight through |
+| 77.84 | 862 m left | Six Mile Road | (unnamed) | 11.0 | 11.0 | 11.0 | straight through |
+| 78.90 | 794 m left | 7 Mile Road | (unnamed) | 11.0 | 11.0 | 11.0 | straight through |
+| 82.58 | 121 m right | South Nicholson Road | Oak Creek | 11.0 | 11.0 | 11.0 | straight through |
+| 82.78 | 830 m right | East Puetz Road | Oak Creek | 11.0 | 11.0 | 11.0 | straight through |
+| 83.33 | 800 m right | East Forest Hill Avenue | Oak Creek | 11.0 | 11.0 | 11.0 | straight through |
+| 90.66 | 910 m left | South 13th Street | Kinnickinnic River | 13.0 | 13.0 | 13.0 | straight through |
+| 90.74 | 538 m left | South 9th Place | Kinnickinnic River | 9.0 | 9.0 | 9.0 | straight through |
+| 90.83 | 381 m right | South Chase Avenue | Kinnickinnic River | 15.0 | 15.0 | 15.0 + 13.0, 12.4 apart | one bank single |
+| 91.18 | 457 m right | South 1st Street | Kinnickinnic River | 13.0 | 13.0 | 13.0 | straight through |
+| 91.22 | 405 m right | West Lincoln Avenue | Kinnickinnic River | 13.0 | 13.0 | 13.0 | straight through |
+| 91.47 | 251 m right | West Becher Street | Kinnickinnic River | 13.0 | 13.0 | 13.0 | straight through |
+| 91.62 | 470 m right | South 1st Street | Kinnickinnic River | 13.0 | 13.0 | 13.0 | straight through |
+| 91.62 | 703 m right | South Kinnickinnic Avenue | Kinnickinnic River | 13.0 | 13.0 | 13.0 | straight through |
+| 92.87 | 588 m left | South 11th Street | Burnham Canal | 9.0 | 9.0 | 9.0 | straight through |
+| 93.14 | 880 m right | North Young Street | Milwaukee River | 13.0 | 13.0 | 13.0 | straight through |
+| 93.21 | 673 m right | North Water Street | Milwaukee River | 15.0 | 15.0 | 15.0 | straight through |
+| 93.30 | 925 m left | North Emmber Lane | (unnamed) | 11.0 | 11.0 | 11.0 | straight through |
+| 93.30 | 465 m right | North Plankinton Avenue | Milwaukee River | 11.0 | 11.0 | 11.0 | straight through |
+| 93.42 | 675 m right | West Saint Paul Avenue | Milwaukee River | 11.0 | 11.0 | 11.0 | straight through |
+| 93.44 | 714 m right | West Clybourn Street | Milwaukee River | 11.0 | 11.0 | 11.0 | straight through |
+| 93.62 | 454 m right | West State Street | Milwaukee River | 13.0 | 13.0 | 13.0 | straight through |
+| 93.62 | 510 m right | West Kilbourn Avenue | Milwaukee River | 13.0 | 13.0 | 13.0 | straight through |
+| 93.62 | 593 m right | West Wells Street | Milwaukee River | 13.0 | 13.0 | 13.0 | straight through |
+| 93.62 | 717 m right | West Wisconsin Avenue | Milwaukee River | 15.0 | 15.0 | 15.0 | straight through |
+| 93.62 | 733 m right | West Michigan Street | Milwaukee River | 13.0 | 13.0 | 13.0 | straight through |
+| 8.89 | 464 m left | (unnamed) | North Branch Canal | none: the street stops at both banks, 93 m apart | 9.0 | 9.0 | no deck |
+| 8.93 | 845 m left | (unnamed) | North Branch Chicago River | none: the street stops at both banks, 83 m apart | 9.0 | 9.0 | no deck |
+| 71.02 | 971 m right | (unnamed) | Root River | none: the street stops at both banks, 160 m apart | 9.0 | 9.0 | no deck |
+| 90.67 | 816 m left | (unnamed) | Kinnickinnic River | none: the street stops at both banks, 29 m apart | 9.0 | 9.0 | no deck |
+| 90.70 | 727 m left | (unnamed) | Kinnickinnic River | none: the street stops at both banks, 48 m apart | 9.0 | 9.0 | no deck |
+| 90.72 | 633 m left | (unnamed) | Kinnickinnic River | none: the street stops at both banks, 41 m apart | 9.0 | 9.0 | no deck |
+| 90.74 | 327 m left | (unnamed) | Kinnickinnic River | none: the street stops at both banks, 34 m apart | 9.0 | 9.0 | no deck |
+| 90.74 | 224 m left | (unnamed) | Kinnickinnic River | none: the street stops at both banks, 42 m apart | 9.0 | 9.0 | no deck |
+| 90.74 | 432 m left | (unnamed) | Kinnickinnic River | none: the street stops at both banks, 38 m apart | 9.0 | 9.0 | no deck |
+
+The Evanston line's own part, from its committed scene (Central Street's deck will be 52 m, 13.0 m wide between 13.0 m
+on both banks, once its scene is rebuilt):
+
+| mi | side | street (today's map) | water | decks: widths (m), apart | south or west bank | north or east bank | verdict |
+|---|---|---|---|---|---|---|---|
+| 19.79 | 880 m left | Green Bay Road | North Shore Channel | 13.0 | 13.0 | 13.0 | straight through |
+| 19.88 | 323 m left | Lincoln Street | North Shore Channel | 11.0 | 11.0 | 11.0 | straight through |
+| 19.98 | 106 m left | Central Street | North Shore Channel | 13.0 | 13.0 | none | doubled (the street runs on the ground beside 120 m of the deck) |
+| 20.25 | 142 m right | Isabella Street | North Shore Channel | 11.0 | 11.0 | 11.0 | straight through |
+| 20.41 | 248 m right | Maple Avenue | North Shore Channel | 9.0 | 9.0 | 9.0 | straight through |
+| 20.56 | 373 m right | Linden Avenue: Celestial Bridge | North Shore Channel | 9.0 | 9.0 | 9.0 | straight through |
+| 20.65 | 537 m right | Sheridan Road | North Shore Diversion Channel | 11.0 | 11.0 | 11.0 | straight through |
+
+**Left alone, and what each would take.**
+- *The streets that stop at both banks with no deck* (the last rows of the first table): Weed Street at the North Branch
+  Canal (8.89 mi) and Blackhawk Street at the North Branch (8.93 mi); a street by the Root River in Racine at the edge
+  of the scene's reach (71.02 mi); and South 7th, 8th, 9th, 10th, 11th and 12th Streets at the Kinnickinnic River in
+  Milwaukee (90.67 to 90.74 mi). Today's map has each street on both banks and no bridge. Whether one stood in June
+  1950 is not looked up; the Milwaukee photograph of 1951 (`tools/air_photos.py`, `mke1951`) shows the river as a belt
+  of trees with what look like light spans across it at two or three of the six streets. Each wants reading on the
+  photographs, and a short deck added by hand where one shows.
+- *The ends of a river bridge.* The elevation data's banks are blurred over 25 to 50 m, so the last stretch of a
+  street before a deck stands on fill with earth banks (the lumps at a deck's ends), the same at every river bridge,
+  the good one included; and the bridge-tenders' houses that today's map has at the corners of the Loop's bridges
+  (footprints of 25 to 33 m2 at three corners of the LaSalle Street bridge, one of them twice) are drawn as the small brick sheds any such
+  outline gets. Neither is changed: closing the fills with abutment and wing walls, and modelling the bridge houses,
+  would restyle every bridge over water.
+- *The lower levels.* Lower Michigan Avenue and Lower Wacker Drive off the bridges are tunnel ways, drawn on the surface
+  under their upper streets as before; only the decks under a deck are gone.
+- *East of Michigan Avenue* the streets are today's (Upper Wacker Drive's viaducts over the old yards, Columbus Drive
+  north of the river, the Cityfront streets): the Columbus Drive bridge is out, the rest wants the district's streets of
+  1950 worked out.
+- *Bridge pieces joined at a sharp turn.* The joining of bridge ways end to end also joins two decks that meet at a
+  point (37 pairs in the extracts turn by more than 90 degrees, most of them in the same district east of Michigan
+  Avenue, one over our own line at Deerfield Road): over land, and not looked at here.
+
+`tools/check_road_bridges.py` prints, from the builder's own first part and without building the scene, every piece
+before and after for each bridge the rules change, and with `--plan DIR` draws each in plan.
