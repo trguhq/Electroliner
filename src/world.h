@@ -62,10 +62,13 @@ struct StationPlat { int station, side; double s0, s1, in, out, h; bool high; };
 int world_platforms(const StationPlat** list);              // those of the line in use (after world_init)
 // the bench cut or filled for a low platform at s on that side: where its edge lies (m right of our track); false: none there
 bool world_bench(const RouteData& rd, double s, int side, double& edge);
+double world_platform_clear(int span, int end);             // how near the abutment `end` (0 near, 1 far) of the railway bridge `span` a platform comes
+double world_abutment_at(const RouteData& rd, int span, int end, double lat);      // where along the line that abutment's wall stands, lat metres out from our track
 double world_form_level(const RouteData& rd, double s);     // the formation's level under the track at s (the rail's less the ballast)
 // whether world_ground at (x, z) is measured ground: beside the line, or inside the wide grid's stored columns,
 // not the carried-on edge of the grid outside them
 bool world_has_ground(const RouteData& rd, double x, double z);
+bool world_on_bridge(const RouteData& rd, double x, double z);        // between the two abutments of one of the line's bridges (their faces on the slant where the street below is)
 // whether the track at s is laid in a street's paving (Milwaukee, from Harrison Avenue): its surface is up at the rail heads
 bool world_track_paved(double s);
 // the surface a street runs on: brought up to the rails at grade crossings, and up to a
@@ -78,6 +81,7 @@ void car_emit(MeshBuilder& mb, V3 o, V3 fwd, int colour);      // a standing car
 // a parking lot laid on the ground with cars standing in it
 void lot_emit(MeshBuilder& mb, const World& w, const SceneLot& l, V3 anchor);
 // one building from its footprint (buildings.cpp)
+bool world_side_track_in(double x, double z, double tx, double tz, double hl, double hw);      // a drawn side track within the box about (x, z): hl along (tx, tz), hw across
 bool world_side_track_height(const RouteData& rd, double x, double z, double& y);      // (diagnostic) the drawn height of the side track at a place
 extern bool (*building_faces_street)(double x, double z, double nx, double nz, double len);      // set by the world builder: does a wall (its middle, its outward normal, its length) face a street?
 void building_emit(MeshBuilder& mb, const RouteData& rd, const SceneBuilding& b, const float* pts, V3 anchor, bool showConfidence, bool snow, MeshBuilder* lights);

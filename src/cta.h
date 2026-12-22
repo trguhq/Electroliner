@@ -16,8 +16,12 @@ struct CtaTrain { bool live, go; int dir, cars, pattern, next, line; double s, v
 // distance along the route and which track (0 ours, 1 the one beside it, 2 and 3 the middle
 // pair, 4 the southbound line round the Loop; -1 none of them).
 struct CtaPathPt { float x, y, z, s, v; signed char col; };
-struct CtaPath { const char* name; const CtaPathPt* pt; int n; float step; const float* stops; int nstops, cars; float loop, turn; int when; };     // when: 0 all day, 1 in rush hours only, 2 outside them only     // turn: where a shuttle's train reverses in its pocket track, along the course (0: nowhere)
+struct CtaPath { const char* name; const CtaPathPt* pt; int n; float step; const float* stops; int nstops, cars; float loop, turn; int when; int alt; float fork; float xo[4]; };     // when: 0 all day, 1 in rush hours only, 2 outside them only, 3 never of itself (trains are turned onto it at a fork)     // turn: where a shuttle's train reverses in its pocket track, along the course (0: nowhere)
 //     // stops: the middle of each platform, along the course; loop: a circuit's length (0: not one)
+// fork, alt: the facing switch (metres along the course; 0: none) up to which this course and course `alt` are one, point
+// for point: a train coming up to it is turned onto either (src/cta.cpp, the Ravenswood's two ways round the Loop).
+// xo: the crossovers of the course (two at most; 0, 0: none), each from the points it leaves a track by to where it
+// stands on the next: a train does not start over one unless it can run clear of it, and does not stop on one.
 extern const CtaPath* CTA_PATHS; extern int CTA_NPATHS;          // the courses: one set, for every line (src/gen/cta_paths.cpp)
 // Which of the DRIVEN line's own tracks a course's point lies on (-1: none; then its distance along the line means nothing).
 // A point's own number says whose track it is: 0 to 4 the main line's (as above), 5 and 6 the Evanston line's own northbound
@@ -26,6 +30,8 @@ extern const CtaPath* CTA_PATHS; extern int CTA_NPATHS;          // the courses:
 int cta_col(const CtaPathPt& a);
 extern const CtaPath CTA_PATHS_MAIN[]; extern const int CTA_NPATHS_MAIN;
 const int CTA_MAX_PATHS = 12;
+// The Ravenswood round the Inner Loop: by the hour and the day, as from 15 January 1950 (late evenings and Sundays).
+bool cta_inner_loop_hours(double clock, int weekday);
 struct Cta {
     Mesh car[2], inside[2];         // 4001-4250 with the centre door, 4251-4455 without: the shell (with its glass) and what is inside
     Mesh glow[2];                   // marker lamps after dark: ahead, behind
@@ -38,6 +44,7 @@ struct Cta {
     double due[2 + CTA_MAX_PATHS];  // when the next train starts: North-South south, north; then each course (seconds by the clock)
     // the player's train, which the others keep clear of: which of the route's tracks it is on (-1: none), its front, direction, length, speed, and where it is
     int pcol, pdir; double ps, plen, pv; V3 pat; bool rolling;
+    double clock; int weekday;      // as cta_step was last given them
     int count[2];
     bool on;
 };

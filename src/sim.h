@@ -96,6 +96,7 @@ struct Sim {
     bool camMoon;                   // tools: look straight at the moon
     bool camCustom;                 // tools: eye and target given along the train, to the right of it, and above the rail
     double fovTool;                 // tools: the field of view top to bottom, degrees (0: the usual)
+    V3 cabOff;                      // tools: the cab view's eye moved this far to the right, up and back in the car (renders of the cab from other places)
     double camS, camR, camH, lookS, lookH, lookR;     // lookR: the target this far to the right of the track
     bool camWorld; V3 camEye, camLook;                // tools: eye and target where they are in the world
     // the free camera (the page's "Free camera"): no train of the player's; the eye where the keys take it, looking along

@@ -11,7 +11,7 @@
   "demolished": null,
   "height_ft_cited": 340,
   "height_m": 79.0,
-  "top_m": 112.0,
+  "top_m": 107.4,
   "floors": 25,
   "storeys": 25,
   "plan": {
@@ -24,7 +24,7 @@
   "tiers": [
    {
     "from_m": 0,
-    "to_m": 79.0,
+    "to_m": 73.4,
     "ew_m": 173.7,
     "ns_m": 99.7,
     "offset_east_m": 23.86,
@@ -34,7 +34,7 @@
    },
    {
     "from_m": 0,
-    "to_m": 79.0,
+    "to_m": 73.4,
     "ew_m": 46.7,
     "ns_m": 12.5,
     "offset_east_m": -87.19,
@@ -44,7 +44,7 @@
    },
    {
     "from_m": 0,
-    "to_m": 79.0,
+    "to_m": 73.4,
     "ew_m": 30.4,
     "ns_m": 31.7,
     "offset_east_m": -78.6,
@@ -54,7 +54,7 @@
    },
    {
     "from_m": 0,
-    "to_m": 79.0,
+    "to_m": 73.4,
     "ew_m": 14.8,
     "ns_m": 30.0,
     "offset_east_m": -70.19,
@@ -63,64 +63,64 @@
     "note": "behind the Orleans front, farther south"
    },
    {
-    "from_m": 79.0,
-    "to_m": 92.6,
+    "from_m": 73.4,
+    "to_m": 80.6,
     "ew_m": 14.0,
     "ns_m": 14.0,
     "offset_east_m": 104.55,
     "offset_south_m": 41.21,
     "shape": "box",
-    "note": "the south-east pavilion over the roof, its hipped roof [estimated]"
+    "note": "the south-east pavilion over the roof, its hipped roof [one storey over the roof and a hipped roof, 7 m in all: the State Geological Survey's lidar surface model of 2022]"
    },
    {
-    "from_m": 79.0,
-    "to_m": 89.6,
+    "from_m": 73.4,
+    "to_m": 80.6,
     "ew_m": 13.8,
     "ns_m": 13.8,
     "offset_east_m": 102.93,
     "offset_south_m": -44.37,
     "shape": "box",
-    "note": "the north-east pavilion (lower than the southern ones, sourced) [estimated]"
+    "note": "the north-east pavilion (lower than the southern ones, sourced) [one storey over the roof and a hipped roof, 7 m in all: the State Geological Survey's lidar surface model of 2022]"
    },
    {
-    "from_m": 79.0,
-    "to_m": 89.6,
+    "from_m": 73.4,
+    "to_m": 80.6,
     "ew_m": 14.1,
     "ns_m": 13.9,
     "offset_east_m": -103.48,
     "offset_south_m": -40.18,
     "shape": "box",
-    "note": "the north-west pavilion [estimated]"
+    "note": "the north-west pavilion [one storey over the roof and a hipped roof, 7 m in all: the State Geological Survey's lidar surface model of 2022]"
    },
    {
-    "from_m": 79.0,
-    "to_m": 92.6,
+    "from_m": 73.4,
+    "to_m": 80.6,
     "ew_m": 13.1,
     "ns_m": 13.5,
     "offset_east_m": -61.08,
     "offset_south_m": 44.01,
     "shape": "box",
-    "note": "the south-west pavilion [estimated]"
+    "note": "the south-west pavilion [one storey over the roof and a hipped roof, 7 m in all: the State Geological Survey's lidar surface model of 2022]"
    },
    {
-    "from_m": 79.0,
-    "to_m": 92.6,
+    "from_m": 73.4,
+    "to_m": 80.6,
     "ew_m": 16.7,
     "ns_m": 17.2,
     "offset_east_m": -76.97,
     "offset_south_m": 14.95,
     "shape": "box",
-    "note": "the pavilion on the Orleans front's bend [assumed, from the 1941 postcards]"
+    "note": "the pavilion on the Orleans front's bend [one storey over the roof and a hipped roof, 7 m in all: the State Geological Survey's lidar surface model of 2022]"
    },
    {
-    "from_m": 79.0,
-    "to_m": 112.0,
+    "from_m": 73.4,
+    "to_m": 107.4,
     "ew_m": 22.1,
-    "ns_m": 22.1,
+    "ns_m": 43.45,
     "offset_east_m": 20.44,
-    "offset_south_m": 39.0,
+    "offset_south_m": 28.3,
     "shape": "box",
-    "note": "the tower over the roof: its roof 340 ft (sourced), the hipped roof to 112 m [estimated]"
+    "note": "the tower over the roof, 22.1 m wide on the river front and 43.45 m deep [the State Geological Survey's lidar surface model of 2022: its roof's parapet 98.5 m over the upper street, the pyramid's apex 107.4 m; the 340 ft commonly cited is taken from the lower level]"
    }
   ],
   "colours": {
@@ -158,7 +158,8 @@
    ],
    "grid_deg": 1.15,
    "note": "src/mart.cpp: Wikipedia (Merchandise Mart; Merchandise Mart station), the Curt Teich postcards of 1941 by day and by night (Newberry Library, archive.org nby_1BH2117, nby_1BH2118), OpenStreetMap's outline (way 28293211)"
-  }
+  },
+  "review": "Reviewed December 2026: heights from the State Geological Survey's lidar surface model of 2022 over the upper street (184.9 m): the main roof 73.4 m (the model had 79.0), the corner pavilions 7 m over it (were 10.6 to 13.6), the tower's roof 97.6 m and its apex 107.4 m (were 103.6 and 112.0), and the tower twice as deep as wide (it was drawn square)."
  },
  {
   "rank": 2,
@@ -171,8 +172,8 @@
   "year": 1914,
   "demolished": null,
   "height_ft_cited": null,
-  "height_m": 30.0,
-  "top_m": 50.0,
+  "height_m": 32,
+  "top_m": 56.4,
   "floors": 7,
   "storeys": 7,
   "plan": {
@@ -185,33 +186,33 @@
   "tiers": [
    {
     "from_m": 0,
-    "to_m": 30,
+    "to_m": 32,
     "ew_m": 93,
     "ns_m": 45,
     "offset_east_m": 0,
     "offset_south_m": 0,
     "shape": "box",
-    "note": "seven storeys above dock level [estimated height]"
+    "note": "seven storeys above dock level [roof 30.4 to 35.5 m over the street: the State Geological Survey's lidar surface model of 2022]"
    },
    {
-    "from_m": 30,
-    "to_m": 44,
+    "from_m": 32,
+    "to_m": 53.5,
     "ew_m": 12,
     "ns_m": 12,
     "offset_east_m": -3,
     "offset_south_m": 16,
     "shape": "box",
-    "note": "clock tower on the river (south) front, three storeys above the roof (sourced), slightly west of centre after 1926-30"
+    "note": "clock tower on the river (south) front, west of the middle since the west bay was cut off for LaSalle Street in 1926 [its roof 54.4 m: lidar]"
    },
    {
-    "from_m": 44,
-    "to_m": 50,
+    "from_m": 53.5,
+    "to_m": 56.4,
     "ew_m": 13,
     "ns_m": 13,
     "offset_east_m": -3,
     "offset_south_m": 16,
     "shape": "pyramid",
-    "note": "low hipped tower roof [estimated]"
+    "note": "low tower roof [form estimated; top 56.4 m by the lidar]"
    }
   ],
   "colours": {
@@ -238,7 +239,8 @@
   ],
   "confidence": 4,
   "height_ft_cited_m": null,
-  "notes": ""
+  "notes": "",
+  "review": "Reviewed December 2026: the clock tower is 10 m taller than the record had it (its roof 54.4 m over the street by the State Geological Survey's lidar surface model of 2022, not 44 m)."
  },
  {
   "rank": 3,
@@ -265,53 +267,83 @@
   "tiers": [
    {
     "from_m": 0,
-    "to_m": 14,
-    "ew_m": 60,
-    "ns_m": 24,
-    "offset_east_m": 6,
-    "offset_south_m": 0,
+    "to_m": 13,
+    "ew_m": 67,
+    "ns_m": 31,
+    "offset_east_m": -3.5,
+    "offset_south_m": -0.5,
     "shape": "box",
-    "note": "nave and aisles to the eaves [estimated eaves height]"
+    "note": "the aisles to their eaves, the whole body 67 m long from the State Street front [the State Geological Survey's lidar surface model of 2022]"
    },
    {
-    "from_m": 14,
-    "to_m": 21.3,
-    "ew_m": 60,
+    "from_m": 13,
+    "to_m": 20.5,
+    "ew_m": 67,
     "ns_m": 14,
-    "offset_east_m": 6,
+    "offset_east_m": -3.5,
     "offset_south_m": 0,
-    "shape": "pyramid",
-    "note": "gable roof, ridge 70 ft (sourced); modelled as a hipped solid"
+    "shape": "box",
+    "note": "the nave over the aisles [clerestory height estimated]"
+   },
+   {
+    "from_m": 20.5,
+    "to_m": 26.5,
+    "ew_m": 67,
+    "ns_m": 14,
+    "offset_east_m": -3.5,
+    "offset_south_m": 0,
+    "shape": "gable",
+    "note": "the nave's roof, its ridge 26.5 m over the street [lidar; the '70 ft high' cited is the vault inside]"
    },
    {
     "from_m": 0,
-    "to_m": 16,
-    "ew_m": 12,
+    "to_m": 20.5,
+    "ew_m": 13,
     "ns_m": 38,
-    "offset_east_m": 10,
-    "offset_south_m": 0,
+    "offset_east_m": 2,
+    "offset_south_m": -2,
     "shape": "box",
-    "note": "transept, 126 ft wide (sourced)"
+    "note": "the transept, 126 ft across (sourced) [place: lidar]"
+   },
+   {
+    "from_m": 20.5,
+    "to_m": 26.5,
+    "ew_m": 13,
+    "ns_m": 38,
+    "offset_east_m": 2,
+    "offset_south_m": -2,
+    "shape": "gable",
+    "note": "the transept's roof"
    },
    {
     "from_m": 0,
-    "to_m": 38,
-    "ew_m": 8,
-    "ns_m": 8,
-    "offset_east_m": -32,
-    "offset_south_m": -17,
+    "to_m": 20,
+    "ew_m": 12,
+    "ns_m": 12,
+    "offset_east_m": 30,
+    "offset_south_m": 0,
     "shape": "box",
-    "note": "bell tower at the SW corner of the west front [position inferred]"
+    "note": "the chancel at the east end [lidar]"
    },
    {
-    "from_m": 38,
+    "from_m": 0,
+    "to_m": 40,
+    "ew_m": 7,
+    "ns_m": 7,
+    "offset_east_m": -33.5,
+    "offset_south_m": 10.5,
+    "shape": "box",
+    "note": "the bell tower at the south-west corner, on State Street [lidar and the orthophotograph: the record had it at the north-west]"
+   },
+   {
+    "from_m": 40,
     "to_m": 64,
-    "ew_m": 8,
-    "ns_m": 8,
-    "offset_east_m": -32,
-    "offset_south_m": -17,
+    "ew_m": 7,
+    "ns_m": 7,
+    "offset_east_m": -33.5,
+    "offset_south_m": 10.5,
     "shape": "spire",
-    "note": "octagonal spire to 210 ft (sourced)"
+    "note": "the octagonal spire to 210 ft (sourced; 63.2 m by the lidar)"
    }
   ],
   "colours": {
@@ -337,7 +369,8 @@
   ],
   "confidence": 4,
   "height_ft_cited_m": 64.0,
-  "notes": ""
+  "notes": "",
+  "review": "Reviewed December 2026: the tower was on the wrong side of the front (north-west) and stood clear of the nave's west end; the State Geological Survey's lidar surface model of 2022 and the orthophotograph put it at the south-west corner, as every photograph of the State Street front shows. The body is redrawn from the survey: 67 m long, ridge 26.5 m (the record had 21.3), gabled nave and transept."
  },
  {
   "rank": 4,
@@ -434,8 +467,8 @@
   "name": "Montgomery Ward & Co. Administration Building (tower with 'The Spirit of Progress')",
   "name_today": "One River Place (condominiums)",
   "address": "619 W. Chicago Ave / 758 N. Larrabee St (south side of Chicago Ave at the river)",
-  "lat": 41.8957,
-  "lon": -87.6437,
+  "lat": 41.895923,
+  "lon": -87.643495,
   "coord_basis": "estimated from the address and the NR statement that it stands about 40 ft south of the Mail Order House; no OSM footprint in the local extract [estimated]",
   "year": 1929,
   "demolished": null,
@@ -446,7 +479,7 @@
   "storeys": 8,
   "plan": {
    "ew_m": 50,
-   "ns_m": 93,
+   "ns_m": 102.5,
    "shape": "rectangle, long axis north-south, tower at the north-east corner",
    "note": "400,000 sq ft over eight floors (sourced) gives about 4,600 m2 a floor; 50 x 93 m [estimated]. Tower rises four storeys above the eighth floor at the NE corner, pyramid roof, 22.5 ft statue (all sourced); metric heights [estimated]."
   },
@@ -454,41 +487,41 @@
   "tiers": [
    {
     "from_m": 0,
-    "to_m": 36,
+    "to_m": 37,
     "ew_m": 50,
-    "ns_m": 93,
+    "ns_m": 102.5,
     "offset_east_m": 0,
     "offset_south_m": 0,
     "shape": "box",
-    "note": "eight-storey block [estimated]"
+    "note": "the eight-storey block, 50 x 102.5 m [the State Geological Survey's lidar surface model of 2022; the taller building against its south end is later and left out, ASSUMED]"
    },
    {
-    "from_m": 36,
-    "to_m": 54,
-    "ew_m": 11,
-    "ns_m": 11,
-    "offset_east_m": 19,
-    "offset_south_m": -40,
+    "from_m": 37,
+    "to_m": 54.5,
+    "ew_m": 10,
+    "ns_m": 10,
+    "offset_east_m": 20,
+    "offset_south_m": -46.25,
     "shape": "box",
-    "note": "tower, four storeys above the roof at the NE corner (sourced)"
+    "note": "the tower, four storeys above the roof at the north-east corner (sourced) [place and size: lidar]"
    },
    {
-    "from_m": 54,
+    "from_m": 54.5,
     "to_m": 62,
-    "ew_m": 11,
-    "ns_m": 11,
-    "offset_east_m": 19,
-    "offset_south_m": -40,
+    "ew_m": 10,
+    "ns_m": 10,
+    "offset_east_m": 20,
+    "offset_south_m": -46.25,
     "shape": "pyramid",
-    "note": "pyramid roof (sourced), height [estimated]"
+    "note": "the pyramid roof (sourced), its apex 61.6 m by the lidar"
    },
    {
     "from_m": 62,
     "to_m": 69,
     "ew_m": 1.5,
     "ns_m": 1.5,
-    "offset_east_m": 19,
-    "offset_south_m": -40,
+    "offset_east_m": 20,
+    "offset_south_m": -46.25,
     "shape": "spire",
     "note": "The Spirit of Progress, 22.5 ft with its globe (sourced)"
    }
@@ -516,7 +549,8 @@
   ],
   "confidence": 3,
   "height_ft_cited_m": null,
-  "notes": ""
+  "notes": "",
+  "review": "Reviewed December 2026: the record was centred on today's outline, which takes in a later and taller building to the south: by the State Geological Survey's lidar surface model of 2022 the eight-storey block of 1929 is the northern 102.5 m, so the record moves 25 m north and 17 m east and the tower with it."
  },
  {
   "rank": 6,
@@ -529,8 +563,8 @@
   "year": 1938,
   "demolished": null,
   "height_ft_cited": null,
-  "height_m": 48.0,
-  "top_m": 52.0,
+  "height_m": 46.7,
+  "top_m": 50.8,
   "floors": 12,
   "storeys": 12,
   "plan": {
@@ -543,23 +577,33 @@
   "tiers": [
    {
     "from_m": 0,
-    "to_m": 48,
+    "to_m": 35.5,
     "ew_m": 18,
     "ns_m": 46,
     "offset_east_m": 0,
     "offset_south_m": 0,
     "shape": "box",
-    "note": "12 storeys [estimated height]"
+    "note": "the whole slab to the south part's roof [the State Geological Survey's lidar surface model of 2022]"
    },
    {
-    "from_m": 48,
-    "to_m": 52,
-    "ew_m": 10,
-    "ns_m": 14,
+    "from_m": 35.5,
+    "to_m": 46.7,
+    "ew_m": 17.5,
+    "ns_m": 25,
     "offset_east_m": 0,
-    "offset_south_m": 0,
+    "offset_south_m": -11.5,
     "shape": "box",
-    "note": "raised central bay/penthouse [estimated]"
+    "note": "the north part, 12 storeys [lidar: 46.7 m]"
+   },
+   {
+    "from_m": 46.7,
+    "to_m": 50.8,
+    "ew_m": 10,
+    "ns_m": 10,
+    "offset_east_m": 0,
+    "offset_south_m": -11.5,
+    "shape": "box",
+    "note": "the penthouse [lidar: top 50.8 m]"
    }
   ],
   "colours": {
@@ -585,7 +629,8 @@
   ],
   "confidence": 3,
   "height_ft_cited_m": null,
-  "notes": ""
+  "notes": "",
+  "review": "Reviewed December 2026: by the State Geological Survey's lidar surface model of 2022 only the northern 25 m of the slab is of twelve storeys (46.7 m); the southern 21 m stands at 35.5 m. ASSUMED as built in 1939."
  },
  {
   "rank": 8,
@@ -920,6 +965,13 @@
   "top_m": 38.1,
   "floors": 1,
   "storeys": 1,
+  "grounds": {
+   "ew_m": 46,
+   "ns_m": 78,
+   "offset_east_m": 2.0,
+   "offset_south_m": 5.0,
+   "note": "the church's own lot at the corner: from the walk on Webster Avenue before its front, where its steps come down, to 10 m behind the apse, and from the walk on Sheffield Avenue to 4 m west of the west sacristy. The towers lean across this ground on the 1938 air photograph, which the photograph survey took for roofs and filled with stand-in buildings; nothing but the church stood on it"
+  },
   "plan": {
    "ew_m": 38,
    "ns_m": 54,
@@ -1359,90 +1411,132 @@
   "name": "McJunkin Building",
   "name_today": "McJunkin Building",
   "address": "4520-4570 N. Broadway (SW corner Wilson & Broadway)",
-  "lat": 41.96468,
-  "lon": -87.65734,
-  "coord_basis": "OSM way 210382058 bbox centre",
+  "lat": 41.964696,
+  "lon": -87.6574,
+  "coord_basis": "the middle of the building's own frame along Broadway (OSM way 210382058; the 2022 lidar surface agrees with the outline)",
   "year": 1923,
   "demolished": null,
   "height_ft_cited": null,
-  "height_m": 14.0,
-  "top_m": 14,
+  "height_m": 13.9,
+  "top_m": 15.3,
   "floors": 3,
   "storeys": 3,
   "plan": {
    "ew_m": 76,
    "ns_m": 136,
-   "shape": "very long narrow block following the diagonal of Broadway, curved at the Wilson corner; about 142 m long and 20 m deep",
-   "note": "465 ft long (sourced, chicago-l.org); three storeys, white terra cotta, 1923 (NR) / completed 1924 (chicago-l.org), Marshall & Fox. OSM bbox 76 x 136 m."
+   "shape": "long narrow block on Broadway's diagonal (25.3 degrees east of south): 137.5 m straight on Broadway, a corner curved on a radius of 7.3 m, 10.5 m on Wilson Avenue; 18.3 m deep for its southern two thirds, closing to 14 m at the Wilson end",
+   "note": "465 ft long (chicago-l.org); the outline from OpenStreetMap way 210382058 and the Cook County lidar surface of 2022 (ISGS): roof 12.9 m, parapet 13.9 m, 14.3 to 14.7 m over the projecting bays. Three storeys, white terra cotta, Marshall & Fox, 1923 (National Register) / completed 1924 at $663,330.83 (chicago-l.org)."
   },
-  "description": "Three-storey Classical Revival shop-and-office block that 'commands a full city block': white terra-cotta front with ten projecting rusticated bays, two-storey Ionic pilasters, dentilled cornice and ornamented parapet, curved at the corner of Wilson. Its rear (west) side backs onto the Wilson yard and the 'L' within 30 m of the track, where the wall is plain common brick.",
+  "description": "Three-storey Classical Revival block of shops and offices that 'commands a full city block' (National Register nomination): white terra cotta on Broadway and Wilson Avenue, plain runs of windows between projecting rusticated bays, two wide bays and the curved corner with two-storey Ionic pilasters or columns, a dentilled cornice and a panelled parapet with segmental pediments and cartouches. Two of the narrow bays held the entrances to Lower Wilson's platforms (closed 1 August 1949). The corner's parapet carried the name McJUNKIN (photograph of 1955). The rear, of common brick, backs on the Lower Wilson yard 31 m from the track.",
   "tiers": [
    {
     "from_m": 0,
-    "to_m": 14,
-    "ew_m": 26,
-    "ns_m": 32,
-    "offset_east_m": 25,
-    "offset_south_m": 52,
+    "to_m": 13.9,
+    "ew_m": 15.5,
+    "ns_m": 19.4,
+    "offset_east_m": -20.9,
+    "offset_south_m": -56.9,
     "shape": "box",
-    "note": "south end [split of the diagonal block into four boxes]"
+    "note": "band 1 of 7 from the Wilson Avenue end: the diagonal block as boxes on the map's grid (for the scene; the model draws the true outline)"
    },
    {
     "from_m": 0,
-    "to_m": 14,
-    "ew_m": 22,
-    "ns_m": 34,
-    "offset_east_m": 9,
-    "offset_south_m": 18,
+    "to_m": 13.9,
+    "ew_m": 16.2,
+    "ns_m": 19.4,
+    "offset_east_m": -12.0,
+    "offset_south_m": -37.5,
     "shape": "box",
-    "note": ""
+    "note": "band 2 of 7 from the Wilson Avenue end: the diagonal block as boxes on the map's grid (for the scene; the model draws the true outline)"
    },
    {
     "from_m": 0,
-    "to_m": 14,
-    "ew_m": 22,
-    "ns_m": 34,
-    "offset_east_m": -7,
-    "offset_south_m": -16,
+    "to_m": 13.9,
+    "ew_m": 19.2,
+    "ns_m": 19.4,
+    "offset_east_m": -4.3,
+    "offset_south_m": -18.1,
     "shape": "box",
-    "note": ""
+    "note": "band 3 of 7 from the Wilson Avenue end: the diagonal block as boxes on the map's grid (for the scene; the model draws the true outline)"
    },
    {
     "from_m": 0,
-    "to_m": 14,
-    "ew_m": 20,
-    "ns_m": 34,
-    "offset_east_m": -22,
-    "offset_south_m": -50,
+    "to_m": 13.9,
+    "ew_m": 20.0,
+    "ns_m": 19.4,
+    "offset_east_m": 4.3,
+    "offset_south_m": 1.4,
     "shape": "box",
-    "note": "north end, curved corner at Wilson"
+    "note": "band 4 of 7 from the Wilson Avenue end: the diagonal block as boxes on the map's grid (for the scene; the model draws the true outline)"
+   },
+   {
+    "from_m": 0,
+    "to_m": 13.9,
+    "ew_m": 20.0,
+    "ns_m": 19.4,
+    "offset_east_m": 13.6,
+    "offset_south_m": 20.8,
+    "shape": "box",
+    "note": "band 5 of 7 from the Wilson Avenue end: the diagonal block as boxes on the map's grid (for the scene; the model draws the true outline)"
+   },
+   {
+    "from_m": 0,
+    "to_m": 13.9,
+    "ew_m": 20.0,
+    "ns_m": 19.4,
+    "offset_east_m": 22.8,
+    "offset_south_m": 40.2,
+    "shape": "box",
+    "note": "band 6 of 7 from the Wilson Avenue end: the diagonal block as boxes on the map's grid (for the scene; the model draws the true outline)"
+   },
+   {
+    "from_m": 0,
+    "to_m": 13.9,
+    "ew_m": 27.5,
+    "ns_m": 19.4,
+    "offset_east_m": 28.1,
+    "offset_south_m": 59.6,
+    "shape": "box",
+    "note": "band 7 of 7 from the Wilson Avenue end: the diagonal block as boxes on the map's grid (for the scene; the model draws the true outline)"
    }
   ],
   "colours": {
    "walls": [
-    0.9,
-    0.88,
-    0.82
+    0.78,
+    0.76,
+    0.69
    ],
    "crown": [
-    0.9,
-    0.88,
-    0.82
+    0.78,
+    0.76,
+    0.69
    ],
-   "note": "White terra cotta on Broadway and Wilson; common brick at the back toward the tracks."
+   "note": "White glazed terra cotta, greyed by soot in 1950, on Broadway and Wilson; buff common brick at the back toward the tracks."
   },
-  "lit_at_night": "Shop fronts lit.",
-  "distance_from_track_m": 30,
+  "lit_at_night": "Shop fronts lit; some offices.",
+  "distance_from_track_m": 31,
   "side": "east",
   "route_chainage_m": 12875,
   "sources": [
+   "https://npgallery.nps.gov/GetAsset/e46c18c6-2183-4ba8-a46d-2fe7473d716c",
    "https://archive.org/download/NationalRegisterNominationsForChicago/UptownSquareDist.NrNom_djvu.txt",
    "https://www.chicago-l.org/stations/wilson.html",
+   "https://www.uptownupdate.com/2011/05/whered-mcjunkin-go.html",
+   "https://data.isgs.illinois.edu/arcgis/rest/services/Elevation/IL_Cook_DSM_2022/ImageServer",
    "https://www.openstreetmap.org/way/210382058"
   ],
   "confidence": 4,
   "height_ft_cited_m": null,
-  "notes": ""
+  "notes": "Modelled in its own right (docs/DATA.md). The rear wall's windows and the shop fronts of 1950 are assumed.",
+  "model": {
+   "kind": "mcjunkin",
+   "plan_m": [
+    25.1,
+    148.4
+   ],
+   "grid_deg": 25.27,
+   "note": "src/mcjunkin.cpp: OpenStreetMap's outline, the Cook County lidar surface of 2022 (ISGS), the National Register nomination's text and photograph (Uptown Square Historic District), chicago-l.org, photographs of 1955, 2003, 2011 and 2025; the frame runs along Broadway, 25.3 degrees off the map's grid"
+  }
  },
  {
   "rank": 17,
@@ -3890,80 +3984,219 @@
   "name": "North Side Sewage Treatment Works - Pump and Blower House",
   "name_today": "Terrence J. O'Brien Water Reclamation Plant, Pump and Blower Building",
   "address": "3500 W. Howard St (NW corner Howard St & McCormick Blvd), Skokie",
-  "lat": 42.01974,
-  "lon": -87.71199,
-  "coord_basis": "OSM way 211797349 bbox centre",
+  "lat": 42.019755,
+  "lon": -87.711993,
+  "coord_basis": "the middle of the Pump and Blower House in its own frame (OSM way 211797349; the 2022 lidar surface agrees with the outline); the rest of the works is laid out from this point",
   "year": 1928,
   "demolished": null,
   "height_ft_cited": null,
-  "height_m": 20.0,
-  "top_m": 24.0,
-  "floors": 2,
-  "storeys": 2,
+  "height_m": 18.2,
+  "top_m": 22.0,
+  "floors": 3,
+  "storeys": 3,
   "plan": {
    "ew_m": 101,
    "ns_m": 70,
-   "shape": "large rectangular hall with lower wings; aeration and settling tanks spread to the west",
-   "note": "Plant opened 1928 (general references); a Sanitary District photograph of the pump and blower house is dated 1931. OSM footprint 101 x 70 m. Heights [estimated]. No chimney confirmed."
+   "shape": "the Pump and Blower House: a hall 85 by 44 m with a tower at each corner and a tower block on each long side, 92 by 56 m over all, turned 11.4 degrees off the map's grid; the works: 690 m east to west and 370 m north to south between McCormick Boulevard, Howard Street and the North Shore Line",
+   "note": "Outline from OpenStreetMap way 211797349; heights from the Cook County lidar surface of 2022 (ISGS): the hall's roof 17 m, its corner towers 20 to 21 m, the two monitors' ridges 22 m. The works' other buildings and its tanks are measured from the same lidar surface and the 1938-39 air photograph (see the tiers and docs/DATA.md). In service 3 October 1928 (the District)."
   },
-  "description": "The Sanitary District's showpiece: a monumental brick-and-limestone machinery hall with tall round-arched windows and ornamental stonework, standing at the corner of Howard and McCormick with acres of low concrete tanks behind it. The Skokie Valley line crosses the North Shore Channel and McCormick Boulevard on an embankment and bridges 200-330 m to the north, looking down over the whole plant.",
+  "description": "The Sanitary District of Chicago's North Side Sewage Treatment Works, in service 3 October 1928. The Pump and Blower House at Howard Street and McCormick Boulevard is a machinery hall of dark brick trimmed in pale terra cotta: three tiers of steel-sashed windows between piers, battlemented towers at its corners, a terra-cotta doorway on McCormick Boulevard, two monitors on its roof (the District's photographs of 1928). West of it stand the Grit Building, the Service Building with its 39.5 m water tower and the boilers' brick chimney lettered SANITARY DISTRICT, and a long two-storey building with a middle tower; north of them three batteries of aeration tanks, each with its operating gallery and ten square final settling tanks, and a row of twelve round tanks 22 to 27 m from the North Shore Line's Skokie Valley track, which runs along the works' north side.",
   "tiers": [
    {
     "from_m": 0,
-    "to_m": 20,
-    "ew_m": 70,
-    "ns_m": 50,
-    "offset_east_m": 10,
-    "offset_south_m": 0,
+    "to_m": 18.2,
+    "ew_m": 101.2,
+    "ns_m": 69.9,
+    "offset_east_m": 0.1,
+    "offset_south_m": 1.5,
     "shape": "box",
-    "note": "main hall [estimated]"
+    "note": "the Pump and Blower House: the box about its outline (OSM way 211797349), which lies 11.4 degrees off the grid; parapet 18.2 m [the lidar's roof at 17 m and a parapet ESTIMATED from the photograph of 6 September 1928]"
+   },
+   {
+    "from_m": 18.2,
+    "to_m": 22.0,
+    "ew_m": 66.0,
+    "ns_m": 34.0,
+    "offset_east_m": -4.5,
+    "offset_south_m": 5.9,
+    "shape": "box",
+    "note": "its roof's two monitors, ridges 22 m (lidar)"
    },
    {
     "from_m": 0,
-    "to_m": 12,
-    "ew_m": 101,
-    "ns_m": 70,
-    "offset_east_m": 0,
-    "offset_south_m": 0,
+    "to_m": 9.6,
+    "ew_m": 45.0,
+    "ns_m": 47.0,
+    "offset_east_m": -178.0,
+    "offset_south_m": -12.6,
     "shape": "box",
-    "note": "lower wings [estimated]"
+    "note": "the Grit Building (lidar: roof 8.4 m; the District's photograph of 19 November 1927)"
    },
    {
-    "from_m": 20,
-    "to_m": 24,
-    "ew_m": 60,
-    "ns_m": 40,
-    "offset_east_m": 10,
-    "offset_south_m": 0,
-    "shape": "pyramid",
-    "note": "roof [estimated]"
+    "from_m": 0,
+    "to_m": 11.4,
+    "ew_m": 42.0,
+    "ns_m": 15.0,
+    "offset_east_m": -185.5,
+    "offset_south_m": -43.6,
+    "shape": "box",
+    "note": "the Grit Building's north annex (lidar 10 m)"
+   },
+   {
+    "from_m": 0,
+    "to_m": 14.2,
+    "ew_m": 44.0,
+    "ns_m": 32.0,
+    "offset_east_m": -115.5,
+    "offset_south_m": -121.1,
+    "shape": "box",
+    "note": "the Service Building: its main block (lidar 12 to 13 m; three storeys on the photograph of 31 August 1927)"
+   },
+   {
+    "from_m": 0,
+    "to_m": 9.4,
+    "ew_m": 18.0,
+    "ns_m": 46.0,
+    "offset_east_m": -84.5,
+    "offset_south_m": -132.1,
+    "shape": "box",
+    "note": "the Service Building's east wing (lidar 8 to 9 m)"
+   },
+   {
+    "from_m": 0,
+    "to_m": 7.8,
+    "ew_m": 30.0,
+    "ns_m": 20.0,
+    "offset_east_m": -108.5,
+    "offset_south_m": -147.1,
+    "shape": "box",
+    "note": "the Service Building's boiler house (lidar 7 m) [that this lower north part held the boilers ASSUMED from the chimney's place]"
+   },
+   {
+    "from_m": 0,
+    "to_m": 39.6,
+    "ew_m": 12.0,
+    "ns_m": 12.0,
+    "offset_east_m": -116.5,
+    "offset_south_m": -107.1,
+    "shape": "box",
+    "note": "the Service Building's water tower (lidar 38 to 41 m; a 150,000 gallon tank inside it: the District)"
+   },
+   {
+    "from_m": 0,
+    "to_m": 53.0,
+    "ew_m": 4.8,
+    "ns_m": 4.8,
+    "offset_east_m": -111.5,
+    "offset_south_m": -142.1,
+    "shape": "cylinder",
+    "note": "the boilers' brick chimney, lettered SANITARY DISTRICT (the District's photographs of 30 June and 31 August 1927 and 3 February 1928); gone today. Its place from the 1938-39 air photograph; its height [ESTIMATED, about 175 ft] from the 1928 photograph, where it stands a third higher than the water tower"
+   },
+   {
+    "from_m": 0,
+    "to_m": 11.4,
+    "ew_m": 89.0,
+    "ns_m": 15.0,
+    "offset_east_m": -418.0,
+    "offset_south_m": -49.6,
+    "shape": "box",
+    "note": "the long building with the middle tower (OSM way 211797352; lidar 10 m; the District's photograph of 27 December 1927) [its name not found]"
+   },
+   {
+    "from_m": 0,
+    "to_m": 21.8,
+    "ew_m": 18.0,
+    "ns_m": 19.5,
+    "offset_east_m": -418.0,
+    "offset_south_m": -49.0,
+    "shape": "box",
+    "note": "its tower (lidar 19 to 21 m)"
+   },
+   {
+    "from_m": 0,
+    "to_m": 7.3,
+    "ew_m": 128.0,
+    "ns_m": 8.0,
+    "offset_east_m": -558.5,
+    "offset_south_m": -234.1,
+    "shape": "box",
+    "note": "the west battery's operating gallery (OSM way 211797376; lidar 6.3 to 7.1 m)"
+   },
+   {
+    "from_m": 0,
+    "to_m": 7.3,
+    "ew_m": 128.0,
+    "ns_m": 8.0,
+    "offset_east_m": -400.5,
+    "offset_south_m": -234.1,
+    "shape": "box",
+    "note": "the middle battery's operating gallery (OSM way 211797381)"
+   },
+   {
+    "from_m": 0,
+    "to_m": 7.3,
+    "ew_m": 128.0,
+    "ns_m": 8.0,
+    "offset_east_m": -242.5,
+    "offset_south_m": -234.1,
+    "shape": "box",
+    "note": "the east battery's operating gallery (OSM way 211797375)"
+   },
+   {
+    "from_m": 0,
+    "to_m": 7.4,
+    "ew_m": 10.5,
+    "ns_m": 23.8,
+    "offset_east_m": 41.8,
+    "offset_south_m": -53.5,
+    "shape": "box",
+    "note": "an outbuilding north-east of the Pump and Blower House (OSM way 211797362; lidar 4.9 and 6.6 m; a roof of this outline on the 1938-39 air photograph) [what it was not found]"
    }
   ],
   "colours": {
    "walls": [
-    0.62,
     0.42,
-    0.3
+    0.25,
+    0.2
    ],
    "crown": [
-    0.74,
-    0.71,
-    0.64
+    0.8,
+    0.77,
+    0.68
    ],
-   "note": "Red-brown brick, limestone trim."
+   "note": "Dark red-brown brick, pale terra-cotta trim, a stone plinth [colours ESTIMATED from today's colour photographs; the District's photographs of 1927-28 are black and white]."
   },
-  "lit_at_night": "Works lights.",
-  "distance_from_track_m": 335,
+  "lit_at_night": "The Pump and Blower House's windows lit (its pumps and blowers ran round the clock); a few lights in the other buildings.",
+  "distance_from_track_m": 331,
   "side": "south",
   "route_chainage_m": 22655,
   "sources": [
-   "https://news.wttw.com/2020/12/17/ask-geoffrey-chicago-s-beautiful-utility-buildings",
-   "https://images.chicagohistory.org/asset/121552",
+   "https://industrialscenery.blogspot.com/2016/07/mwrds-north-side-obrian-water.html",
+   "https://mwrd.org/sites/default/files/2019-10/Open%20House%20Chicago.pdf",
+   "https://mwrd.org/sites/default/files/documents/18_1019_OBrienWRP_Architectural_Tours.pdf",
+   "https://data.isgs.illinois.edu/arcgis/rest/services/Elevation/IL_Cook_DSM_2022/ImageServer",
+   "https://data.isgs.illinois.edu/arcgis/rest/services/Imagery/IL_Cook_1938_39/ImageServer",
    "https://www.openstreetmap.org/way/211797349"
   ],
-  "confidence": 2,
+  "confidence": 3,
   "height_ft_cited_m": null,
-  "notes": ""
+  "notes": "The whole works modelled in its own right (docs/DATA.md): the record stands at the Pump and Blower House and the model lays the other buildings and the tanks out from it. The first source reproduces the Sanitary District's own dated construction photographs (as posted by the Metropolitan Water Reclamation District). The chimney's height, the tanks' fittings and what two of the buildings were are estimated or assumed; an earlier description of round-arched windows and limestone was not borne out by the photographs.",
+  "grounds": {
+   "ew_m": 694.0,
+   "ns_m": 374.0,
+   "offset_east_m": -294.5,
+   "offset_south_m": -128.1,
+   "note": "the works' own ground between the North Shore Line's fence on the north, McCormick Boulevard on the east and Howard Street on the south, as far west as the west battery: no other building and no tree stands in it (the 1938-39 air photograph shows lawns, roads and tanks; today's later buildings and the trees the scene would scatter are kept out). The North Shore Line's substation yard north of the track lies outside it."
+  },
+  "model": {
+   "kind": "sewage_works",
+   "plan_m": [
+    92.0,
+    56.0
+   ],
+   "grid_deg": -11.43,
+   "note": "src/sewage_works.cpp: the Pump and Blower House in its own frame (its length lies 11.4 degrees south of east) and, laid out from it, the Grit Building, the Service Building with its water tower and chimney, the towered building, three operating galleries, three batteries of aeration tanks, thirty square final settling tanks and twelve round tanks; from the Cook County lidar surface of 2022 (ISGS), the 1938-39 air photograph, OpenStreetMap's outlines and the Sanitary District's photographs of 1927-28"
+  }
  },
  {
   "rank": 39,

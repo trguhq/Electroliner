@@ -502,9 +502,13 @@ static void test_segment(int from, int to) {
         double q, lat; V3 nose = train_frame(tr, rd, 0).p;
         route_locate(rd, nose.x, nose.z, q, lat);
         { Frame af; if (!(tr.dir < 0 && route_alt_frame(rd, tr.s, af))) CHECK(fabs(lat - (tr.dir < 0 ? route_southbound(rd, q) : 0)) < 0.15, "at %.0f the train is %.2f m from our line", q, lat); }      // (round the Loop the southbound train is on its own line)
-        // over every street it bridges the rails stand well clear of the road
-        if ((int)(t * 30) % 15 == 0 && route_bridge_weight(rd, tr.s, 0) > 0)
+        // over every street it bridges the rails stand well clear of the road: wherever the train's own track is on the
+        // bridge, between its abutments (they lie on the slant where the street does, so at a bridge's end one track is on
+        // the span while the one beside it is still on the bank); and there, on the bank, the ground is the track's own bed
+        if ((int)(t * 30) % 15 == 0 && world_on_bridge(rd, nose.x, nose.z))
             CHECK(route_frame(rd, tr.s).p.y - world_road_ground(s.world, nose.x, nose.z) > 4.6 || (tr.s > ROUTE_HOWARD && line_on_main(tr.s)), "at %.0f the rails are only %.1f m over the ground under the bridge", tr.s, route_frame(rd, tr.s).p.y - world_road_ground(s.world, nose.x, nose.z));
+        else if ((int)(t * 30) % 15 == 0 && route_bridge_weight(rd, tr.s, 0) > 0)
+            CHECK(route_frame(rd, tr.s).p.y - world_ground(rd, nose.x, nose.z) < 1.0, "at %.0f, beside a bridge's end, the ground is %.1f m under the rails where the track is on the bank", tr.s, route_frame(rd, tr.s).p.y - world_ground(rd, nose.x, nose.z));
         for (int i = 0; i < s.world.scene->ncross; i++) {
             double cs = s.world.scene->cross[i].s, lo = tr.dir > 0 ? tr.s - TRAIN_LENGTH : tr.s, hi = lo + TRAIN_LENGTH;
             if (cs > lo + 3 && cs < hi - 3) CHECK(s.crossings[i].gate > 0.95, "gate %d only %.2f down as the train crosses", i, s.crossings[i].gate);

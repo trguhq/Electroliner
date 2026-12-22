@@ -20,6 +20,9 @@ MODEL_KIND = {'aragon': 0, 'bank': 1, 'riviera': 2, 'dyche': 3, 'bahai': 4, 'cal
               'civic_opera': 40, 'morrison': 41, 'mather': 42, 'furniture_mart': 43,
               'wirt_dexter': 44, 'isabella': 45, 'mcjunkin': 46, 'sewage_works': 47}      # (MODEL_* in src/skyline.h; from dyche on, src/evanston.cpp)
 def col(c): return [max(0, min(255, int(round(float(v) * 255)))) for v in c[:3]]
+# roofs over a long plan, for the buildings drawn from their tiers alone (TIER_HIP, TIER_GABLE, TIER_MANSARD in src/skyline.h):
+# the ridge runs along the tier's longer side (gable_across: along the shorter, as over a portico's pediment); a mansard's sides rise steeply to a flat top
+SHAPES.update({'hip': 14, 'gable': 15, 'mansard': 16, 'gable_across': 17})
 # Researched positions are good to ten metres or so, and several of these buildings stood hard
 # against the 'L'. None may stand on the tracks: one that overlaps them is moved straight away
 # from the line, on the side its centre lies, until it clears them by CLEAR.
@@ -143,6 +146,7 @@ for bi, b in enumerate(data):
         shape = SHAPES.get(t.get('shape', 'box'), 0)
         top = ti >= len(tiers) - 2 and (shape != 0 or ti == len(tiers) - 1) and len(tiers) > 1
         c = walls if shape in (SHAPES['depot'], SHAPES['terminal'], SHAPES['gasholder'], SHAPES['watertower']) else crown if (shape != 0 or (top and t['to_m'] - t['from_m'] < 25)) else walls     # (a depot's roof colour goes with its particulars)
+        if t.get('colour'): c = col(t['colour'])      # a tier of another material than the record's walls and crown (a stone base under brick, a stone top)
         rows.append((x + float(t.get('offset_east_m', 0) or 0), z + float(t.get('offset_south_m', 0) or 0), float(t['from_m']), float(t['to_m']),
                      float(t['ew_m']), float(t['ns_m']), shape, bi, c, 1 if (floodlit and top and shape != 0) else 0))
 with open(os.path.join(ROOT, 'src/gen/skyline.cpp'), 'w') as f:

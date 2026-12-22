@@ -298,7 +298,7 @@ static void prail(MeshBuilder& mb, V3 a, V3 b, double deep, Col col) { V3 up = {
 // The way down from a platform that stands above the ground about it (station_way, further on): steps from its back edge
 // at `s` (their middle line), HEAD_W wide; on: there are steps. Where: at the end by a street that passes under the line
 // (the platform begins beyond the bridge), or where one of the scene's cinder paths to a station begins.
-struct PlatSteps { bool on; double s; bool bridge; double toS; };       // bridge: a path runs on from their foot to the street at toS
+struct PlatSteps { bool on; double s; bool bridge; int span, end; };      // bridge: a path runs on from their foot to the street under the railway bridge `span`, round its abutment `end`
 static const double HEAD_W = 1.5;
 static void platform_fitted(MeshBuilder& mb, const RouteData& rd, const StationPlat& p, V3 anchor, Col c, bool snow, const PlatSteps& steps) {
     const double L = p.s1 - p.s0, sd = p.side; const int n = (int)(L / 5 + 0.999);
@@ -396,7 +396,7 @@ static void platform_fitted(MeshBuilder& mb, const RouteData& rd, const StationP
 // ASSUMED: all of it. The steps are timber, 7 1/2 in risers on 11 in treads, with a handrail each side, on posts where
 // the bank falls away faster than they do.
 static PlatSteps platform_steps(const World& w, const StationPlat& p) {
-    const RouteData& rd = *w.route; const SceneData& sc = *w.scene; PlatSteps st = {false, 0, false, 0};
+    const RouteData& rd = *w.route; const SceneData& sc = *w.scene; PlatSteps st = {false, 0, false, 0, 0};
     if (p.high) return st;
     for (int e = 0; e < 2; e++) {                                  // a street on the level at this end: no steps wanted for it
         const double end = e ? p.s1 : p.s0;
@@ -406,8 +406,8 @@ static PlatSteps platform_steps(const World& w, const StationPlat& p) {
         const double end = e ? p.s1 : p.s0;
         for (int k = 0; k < rd.nspans; k++) {
             const RouteSpan& sp = rd.spans[k]; if (sp.kind != SPAN_BRIDGE || sp.s1 - sp.s0 > 400) continue;
-            const double d = e ? sp.s0 - end : end - sp.s1;
-            if (d > 0 && d < 16) { st.on = true; st.bridge = true; st.s = e ? end - 1.5 : end + 1.5; st.toS = e ? sp.s0 - 0.5 : sp.s1 + 0.5; }
+            const double d = e ? sp.s0 - end : end - sp.s1;          // (a platform keeps world_platform_clear from the bridge: further where the bridge stands on the slant)
+            if (d > 0 && d < world_platform_clear(k, e ? 0 : 1) + 9) { st.on = true; st.bridge = true; st.s = e ? end - 1.5 : end + 1.5; st.span = k; st.end = e ? 0 : 1; }
         }
     }
     if (st.on) return st;
@@ -479,12 +479,30 @@ static void station_way(MeshBuilder& mb, const World& w, const StationPlat& p, c
         }
     }
     if (!steps.bridge) return;
-    // and from their foot along the bank to the street under the bridge
-    const double lat = p.out + sd * (nt * GO + 0.7), a = steps.s, b = steps.toS; const int n = (int)(m_abs(b - a) / 2.5) + 1;
+    // and from their foot along the bank to the street under the bridge. The abutment is a wall across the whole of the
+    // bank (src/world.cpp): the path keeps to the bank's side at the distance out at which the steps came down, and near
+    // the wall bears out to where the wall has run down to nothing (the ground behind it no more than a step above the
+    // ground before it), passes its end and stops in the street. If the wall is nowhere that low within 24 m, the path
+    // ends at the top of the bank a metre short of it.
+    const double lat = p.out + sd * (nt * GO + 0.7), dir = steps.end ? -1.0 : 1.0;      // dir: the way along the line from the platform to the bridge
+    auto wall = [&](double l) { return world_abutment_at(rd, steps.span, steps.end, l); };
+    auto ground = [&](double s, double l) { const Frame g = route_frame(rd, s); const V3 q = g.p + g.r * l; return world_ground(rd, q.x, q.z); };
+    double free_l = 0; bool round = false;
+    for (double o = 0; o <= 24.0 && !round; o += 1.0) { const double l = lat + sd * o, sw = wall(l); if (ground(sw - dir * 0.8, l) - ground(sw + dir * 0.8, l) < 0.35) { free_l = l; round = true; } }
+    double ps[40], pl[40]; int np = 0;
+    const double a = steps.s - dir * (HEAD_W / 2 + 0.3), sw0 = wall(round ? free_l : lat);       // (from just behind the steps' foot)
+    const double turn = round ? sw0 - dir * (m_abs(free_l - lat) * 1.5 + 1.5) : sw0 - dir * 1.0;      // where it begins to bear out (1 out in 1.5 along)
+    if ((turn - a) * dir > 0.5) { const int n = (int)(m_abs(turn - a) / 2.5) + 1; for (int k = 0; k <= n && np < 30; k++) { ps[np] = a + (turn - a) * k / n; pl[np++] = lat; } }
+    else { ps[np] = a; pl[np++] = lat; }
+    if (round) {
+        const int n = (int)(m_abs(free_l - lat) / 1.5) + 1;
+        for (int k = 1; k <= n && np < 38; k++) { ps[np] = turn + (sw0 - turn) * k / n; pl[np++] = lat + (free_l - lat) * k / n; }
+        ps[np] = sw0 + dir * 3.0; pl[np++] = free_l;
+    }
     V3 pi = {0, 0, 0}, po = {0, 0, 0}; double yi = 0, yo = 0;
-    for (int k = 0; k <= n; k++) {
-        const double s = a + (b - a) * k / n + (k == 0 ? (b > a ? -1.0 : 1.0) * (HEAD_W / 2 + 0.3) : 0); const Frame g = route_frame(rd, s);
-        const V3 qi = g.p + g.r * (lat - sd * 0.6), qo = g.p + g.r * (lat + sd * 0.6);
+    for (int k = 0; k < np; k++) {
+        const Frame g = route_frame(rd, ps[k]);
+        const V3 qi = g.p + g.r * (pl[k] - sd * 0.6), qo = g.p + g.r * (pl[k] + sd * 0.6);
         const double zi = world_ground(rd, qi.x, qi.z) + 0.07, zo = world_ground(rd, qo.x, qo.z) + 0.07;
         if (k) pface(mb, at(pi, yi), at(po, yo), at(qo, zo), at(qi, zi), up, pathc);
         pi = qi; po = qo; yi = zi; yo = zo;
@@ -684,7 +702,22 @@ static void build_stations(const World& w) {
     for (int i = 0; i < w.scene->nstations; i++) {
         const SceneStation& st = w.scene->stations[i];
         EvPlan plan; const int ev = ev_station(st.name, st.s); const bool own = ev >= 0 && ev_plan(ev, plan);      // the Evanston line's modelled stations
-        if (st.kind == STATION_ALT_STOP) sidePlatform(st.s, -1, true);
+        if (st.kind == STATION_ALT_STOP) {
+            // The southbound Loop line is the Outer track: its platform outside it; and the Inner Loop's platform outside the
+            // track beside it (a side track, 3.95 m off in Wells Street and 4.0 m in Van Buren Street: found here by its
+            // points), where the Lake Street and Metropolitan trains call, and the Ravenswood's in the hours they ran round
+            // the Inner Loop. Each Loop station had both, each with its own house and agent (chicago-l.org, the Loop).
+            sidePlatform(st.s, -1, true);
+            Frame fa; double out = 0, best = 1e9;
+            if (route_alt_frame(rd, st.s, fa)) for (int k = 0; k < NBRANCH_RAILS; k++) {
+                if (!rail_here(k)) continue;
+                const SceneRail& q = BRANCH_RAILS[k]; const double dx = q.x - fa.p.x, dz = q.z - fa.p.z;
+                if (dx * dx + dz * dz > 100) continue;
+                const double along = m_abs(dx * fa.t.x + dz * fa.t.z), lat = dx * fa.r.x + dz * fa.r.z;
+                if (lat > 3.0 && lat < 5.5 && along < best) { best = along; out = lat; }
+            }
+            if (out > 0) sidePlatform(st.s, 1, true, false, out);
+        }
         else if ((st.kind == STATION_L || st.kind == STATION_L_STOP) && ((st.s > ROOSEVELT_POCKET[3] && st.s < ROOSEVELT_POCKET[4] + 60) || !islands(st.s, own ? &plan : nullptr))) {      // (Roosevelt Road: side platforms, its centre track between the running tracks)
             double out = st.s > OUTER_PAIR[0] && st.s < OUTER_PAIR[1] ? OUTER_PAIR[2] : 0;      // between Chicago Avenue and Armitage the platforms stand on the outer (local) tracks
             sidePlatform(st.s, 1, false, false, out, own && plan.ownHouse); sidePlatform(st.s, -1, false, true, out, own && plan.ownHouse);
@@ -739,6 +772,11 @@ static void build_stations(const World& w) {
     for (int i = 0; i < sc.nstations; i++) {
         const SceneStation& st = sc.stations[i];
         if (st.kind == STATION_MAIN || st.kind == STATION_L || st.kind == STATION_L_STOP || st.kind == STATION_STREET) continue;      // (a car stop in the street has nothing built)
+        // (Nor the stations of the southbound Loop line, whose place is given along that line and not along ours: they fell
+        // through to the closed local stations below, and a pair of weathered platforms stood beside our own track 14 m
+        // to 90 m beyond the same figure along it: in Lake Street at LaSalle Street and at Dearborn Street, and in Wabash
+        // Avenue at three places.)
+        if (st.kind == STATION_ALT_STOP) continue;
         if (st.kind == STATION_TERMINAL) {
             // The Milwaukee terminal, 6th and Michigan: stub tracks at high-level platforms running south from the head
             // house (a landmark model of its own, src/depot.cpp), each platform under its own umbrella canopy on one row of
@@ -820,7 +858,8 @@ static void build_stations(const World& w) {
             bool spanish = st.kind == STATION_LOCAL;
             Col wallc = spanish ? rgb(0.86, 0.80, 0.66) : brick, roofc = spanish ? rgb(0.62, 0.27, 0.18) : roof;
             platsOf(i, conc);
-            Frame fh = route_frame(rd, st.s - 45);
+            // (the stand-in house stands beside the platform: where the platform begins further on, clear of a bridge on the slant, the house with it)
+            Frame fh = route_frame(rd, hasPlat ? m_max(st.s - 45, pa + (spanish ? 6.0 : 3.2) + 2.0) : st.s - 45);
             // A station drawn as a landmark of its own (src/depot.cpp: its building, canopy and shelters, at Racine, Zion,
             // Edison Court and North Chicago Junction) has no stand-in canopy, and its platforms' lamps hang under its canopies
             V3 oc; const SkyDepot* own = skyline_station_near(fh.p.x, fh.p.z, 90, &oc);
@@ -873,6 +912,8 @@ static void build_stations(const World& w) {
                 route_locate(rd, q.x, q.z, qs, ql);
                 if (ql < 9 && ql > -(TRACK_SPACING + 9)) clearOfTrack = false;
             }
+            // (nor over a branch or a siding: at Downey's the lot lay across the branch east of the station, its cars on the rails)
+            if (clearOfTrack && world_side_track_in(c.x, c.z, fh.t.x, fh.t.z, 20 + 2.5, 9 + 2.5)) clearOfTrack = false;
             if (clearOfTrack) lot_emit(mb, w, lot, anchor);
             continue;
         }
@@ -2158,7 +2199,7 @@ void sim_draw(int w, int h) {
         // from the motorman's seat, looking along the track ahead
         Placement b0 = train_body_placement(t, rd, 0);
         double mid = (TRUCK_POS[0] + TRUCK_POS[1]) * 0.5;
-        eye = b0.o + b0.x * CAB_EYE_X + b0.y * CAB_EYE_Y + b0.z * (CAB_EYE_D - mid);
+        eye = b0.o + b0.x * (CAB_EYE_X + g->cabOff.x) + b0.y * (CAB_EYE_Y + g->cabOff.y) + b0.z * (CAB_EYE_D + g->cabOff.z - mid);
         look = eye + b0.z * -70.0 + b0.y * -0.9;                     // fixed to the car: straight ahead and a little down (the cab does not slide about on curves)
     } else if (g->camera == CAM_COACH || g->camera == CAM_LOUNGE) {
         // inside the train: a seat by the window in the first section, or standing in the tavern-lounge facing the bar
@@ -2553,28 +2594,26 @@ void sim_draw(int w, int h) {
         for (int c = g->ctaCars - 1; c >= 0; c--) { draw(v, g->cta.inside[ctaT[c]], ctaP[c], true, DRAW_INDOOR | DRAW_DIM); draw(v, g->cta.car[ctaT[c]], ctaP[c], true, DRAW_DIM); }
         for (int i = 0; i < TRAIN_TRUCKS - 1 && !g->coachCars && !g->ctaCars; i++) {
             Placement p = train_body_placement(t, rd, i);
-            draw(v, g->meshes.interior[i], p, false, DRAW_INDOOR | DRAW_DIM);
-            if (i == 0) { draw(v, g->meshes.cab, p, false, DRAW_DIM); draw(v, g->meshes.dials, p, false, DRAW_INDOOR | DRAW_DIM); }       // the dials have a lamp over them
-            if (i == 0) {      // the gauges' needles: amperes by the power taken, miles an hour, the air
+            draw(v, i == 0 ? g->meshes.interiorIn : g->meshes.interior[i], p, false, DRAW_INDOOR | DRAW_DIM);
+            if (i == 0) { draw(v, g->meshes.cab, p, false, DRAW_DIM); draw(v, g->meshes.dials, p, false, DRAW_INDOOR | DRAW_DIM); }       // the dials are lit after dark
+            if (i == 0) {      // the gauges' hands: amperes by the power taken, miles an hour, the air
                 double mph = m_abs(t.v) / 0.44704, pw = t.emergency ? 0 : m_max(t.lever, 0.0), br = t.emergency ? 1 : m_max(-t.lever, 0.0);
                 double amps = pw * 520 * m_min(1.0, 17.0 / m_max(m_abs(t.v), 17.0)) + (pw > 0.02 ? 40 : 0);      // ASSUMED scale: full series-parallel current to the base speed, falling away above it
-                const double DEG = PI / 180;
-                // each: which gauge, the angle from straight up (clockwise), which pointer
-                const double hand[5][3] = {{0, (-52 + 104 * m_min(amps, 640.0) / 600) * DEG, 2}, {1, (-135 + 270 * m_min(mph, 130.0) / 130) * DEG, 1},
-                                           {2, (-135 + 270 * 95.0 / 200) * DEG, 2}, {2, (-135 + 270 * (70.0 - 22 * br) / 200) * DEG, 0}, {3, (-135 + 270 * (55.0 * br) / 160) * DEG, 0}};
-                for (const double* h : hand) {
-                    V3 c, r, u; double rad; if (!train_cab_gauge((int)h[0], c, r, u, rad)) continue;
-                    V3 n = cross(r, u), d = u * m_cos(h[1]) + r * m_sin(h[1]), s2 = r * m_cos(h[1]) - u * m_sin(h[1]);
+                CabHand hand[8]; int nh = train_cab_hands(amps, mph, br, hand);
+                for (int k = 0; k < nh; k++) {
+                    const CabHand& h = hand[k];
+                    V3 c, r, u; double rad; if (!train_cab_gauge(h.gauge, c, r, u, rad)) continue;
+                    V3 n = cross(r, u), d = u * m_cos(h.a) + r * m_sin(h.a), s2 = r * m_cos(h.a) - u * m_sin(h.a);
                     auto W = [&](V3 q) { return p.x * q.x + p.y * q.y + p.z * q.z; };
-                    Placement np = {p.o + W(c + n * (h[2] == 2 ? 0.002 : 0.004)), W(s2) * rad, W(d) * rad, W(n) * rad};
-                    draw(v, g->meshes.needle[(int)h[2]], np, false, DRAW_INDOOR | DRAW_DIM);
+                    Placement np = {p.o + W(c + n * h.lift), W(s2) * rad, W(d) * rad, W(n) * rad};
+                    draw(v, g->meshes.needle[h.mesh], np, false, DRAW_INDOOR | DRAW_DIM);
                 }
             }
         }
         for (int i = TRAIN_TRUCKS - 2; i >= 0 && !g->coachCars && !g->ctaCars; i--) {
             Placement p = train_body_placement(t, rd, i);
-            draw(v, g->meshes.interior[i], p, true, DRAW_INDOOR | DRAW_DIM);
-            if (i == 0) draw(v, g->meshes.cab, p, true, DRAW_DIM);
+            draw(v, i == 0 ? g->meshes.interiorIn : g->meshes.interior[i], p, true, DRAW_INDOOR | DRAW_DIM);
+            if (i == 0) { draw(v, g->meshes.cab, p, true, DRAW_DIM); draw(v, g->meshes.dials, p, true, DRAW_INDOOR | DRAW_DIM); }       // (the dials' glasses)
         }
     }
     if (g->placards) {           // names in the picture (Settings): drawn last and over everything, the cab too; only the page's panels lie over them

@@ -143,16 +143,20 @@ const double KU = 7.3, KV = 9.1;                                            // t
 const double YU = 6.3, YV = 7.55, YT = 2.2;                                 // the pyramid's base and its top, about the axis
 const double CU0 = -10.0, CU1 = TU0, CV = 7.5;                              // the light court
 const double WING = 12.53;                                                  // a wing of the Michigan Avenue front (v)
-// Storeys [ESTIMATED from the photographs of 1924 and 1928]: the ground storey 5.6 m, the arcade's two storeys to 13.2 m,
-// the fourth storey to 16.9 m and the base's cornice; storey 5 to 21.6 m; sixteen storeys of 3.54 m to the main cornice's
-// soffit at 78.2 m (its top 80.5 m, 264 ft), the attic over it to 86 m. The tower: three storeys more to the belt course
-// (88.8 m), the colonnade's two (to 96.3 m), the entablature, an attic storey (to 102.7 m), the set-in attic's two (to
-// 109.2 m) and its cornice; the pyramid's base, the stepped pyramid of 40 ft (111.5 to 123.5 m), the bison's pedestal, the
-// drum of the bells and the beehive of 20 ft, its top 132.7 m (435 ft).
+// Storeys: the ground storey 5.6 m, the arcade's two storeys to 13.2 m, the fourth storey to 16.9 m and the base's cornice;
+// storey 5 to 21.6 m [ESTIMATED from the photographs of 1924 and 1928]; above that the levels are the lidar survey's of 2022
+// (Illinois State Geological Survey, Cook County surface model, over the Michigan Avenue sidewalk at 181.1 m): the wings'
+// attic roofs 88.0 to 88.3 m, the tower's attic storey 106.3, the set-in attic 113.6, the bison's pedestal and the drum to
+// 129.4, the beehive's top 137.4 m (451 ft). They fit sixteen storeys of 12 ft (3.66 m) to the main cornice's soffit at 80.2 m
+// (its top 82.5 m), three more to the belt course (91.1 m), the colonnade's two (to 99.2 m), the entablature, an attic storey
+// (to 106.1 m), the set-in attic's two (to 112.6 m) and its cornice; the pyramid's base, the stepped pyramid (114.9 to
+// 127.5 m), the pedestal, the drum of the bells and the beehive of 20 ft. (Before the survey was used the model stood 3.5 %
+// lower throughout, its beehive at 132.7 m: the main cornice had been put at the zoning's 264 ft. The cited 475 ft is not
+// explained by the survey either; a few returns at about 145 m over the beehive are not a finial the photographs show.)
 const double G1 = 5.6, G3 = 13.2, G4 = 16.9, GC = 18.0;
-const double FH = 3.5375, S6 = 21.6, S18 = S6 + 12 * FH, S19 = S18 + FH, S21 = S19 + 2 * FH, MC0 = S21 + FH, MC1 = 80.5, AT1 = 86.0;
-const double TB = MC0 + 3 * FH, TC0 = TB + 0.75, TC1 = TC0 + 6.7, TE = TC1 + 2.9, TA1 = TE + 3.5, TA2 = TA1 + 6.5, TAC = TA2 + 0.9;
-const double PY0 = TAC + 1.4, PY1 = PY0 + 12.0, PD1 = PY1 + 1.8, DR1 = PD1 + 1.2, BH1 = DR1 + 6.2;
+const double FH = 3.66, S6 = 21.6, S18 = S6 + 12 * FH, S19 = S18 + FH, S21 = S19 + 2 * FH, MC0 = S21 + FH, MC1 = 82.5, AT1 = 88.2;
+const double TB = MC0 + 3 * FH, TC0 = TB + 0.75, TC1 = TC0 + 7.3, TE = TC1 + 3.1, TA1 = TE + 3.8, TA2 = TA1 + 6.5, TAC = TA2 + 0.9;
+const double PY0 = TAC + 1.4, PY1 = PY0 + 12.6, PD1 = PY1 + 1.8, DR1 = PD1 + 1.9, BH1 = DR1 + 6.2;
 const double KAR = 23.5;            // the Karpen Building's roof against the south wall (318 S. Michigan, 76 ft)
 const double WY0 = 0.95, WY1 = 3.05; // a typical window: its sill and head over the floor
 

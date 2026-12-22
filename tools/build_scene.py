@@ -163,7 +163,8 @@ AREA_NOT_IN_1950 = ('Millennium Park', 'Maggie Daley Park')       # railroad yar
 # Buildings known to be later than 1950 that no record dates (a university's own, not on the assessor's roll) and that the
 # rules below would keep: Loyola's Mertz Hall (a residence hall of 1968, taken for a roof of the 1938 photograph) and its
 # Quinlan Life Sciences Center (2012), both on the campus by the 'L' that the Loyola landmarks now model as it stood.
-BUILDINGS_NOT_IN_1950 = {'Mertz Hall': 1968, 'Quinlan Life Sciences Center': 2012}
+BUILDINGS_NOT_IN_1950 = {'Mertz Hall': 1968, 'Quinlan Life Sciences Center': 2012,
+                         "St. Peter's Church": 1953}      # (110 West Madison Street, in the Loop: the one outline of that name in the extracts; its lot is free again now that the One LaSalle Street Building's record is turned the right way)
 areas = []          # (kind 0 cemetery / 1 park, points)
 def poly_area_(p): return 0.5 * abs(np.dot(p[:, 0], np.roll(p[:, 1], 1)) - np.dot(p[:, 1], np.roll(p[:, 0], 1)))
 def inside(poly, pts):

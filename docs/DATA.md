@@ -6188,6 +6188,1333 @@ Street in even steps of about 1.25 m as before.
   flatter and wider; St. Ignatius's roof is not seen in any photograph found (tile ASSUMED); St. Ita's inside (columns
   ASSUMED); whether any of the clocks was lit in 1950; and for the three in Milwaukee every height but the sourced ones.
 
+**St. Vincent de Paul's own ground (after 0.2.61).** With the church turned to face Webster Avenue, a stand-in building
+stood before its entrance and another against the apse: the photograph survey had taken the towers' lean across the lot
+on the 1938 air photograph for roofs and filled the ground. The record now has its grounds (the lot from the walk on
+Webster Avenue to 10 m behind the apse, and from the walk on Sheffield Avenue to 4 m west of the west sacristy), which
+drops those two buildings (stand-ins -14103 and -14147) and the trees on it and nothing else. The other seven churches
+were looked at from above for the same fault and have none.
+
+## Downtown Chicago's landmark buildings reviewed against photographs (not yet published)
+
+- **What was reviewed.** Every landmark record between Roosevelt Road and Oak Street, the river's South Branch and the
+  lake (latitude 41.860 to 41.905, longitude -87.660 to -87.600): the twelve buildings with models of their own and 69
+  drawn from their `tiers` by the general code (`src/skyline.cpp`). Ten of those were left to others while this was
+  under way and are not judged here: the Field Building, One LaSalle Street, the American National Bank (Foreman)
+  Building, the Bankers Building, the Civic Opera, the Morrison Hotel, the Mather Tower and the American Furniture Mart
+  (new models of their own) and the Wirt Dexter and Isabella Buildings (likewise); the review's first pass had found the
+  tiers of One LaSalle Street, the Foreman, the Bankers, the Mather and the Furniture Mart wrong in plan.
+- **How.** Each building was rendered from four corners and from the 'L' before anything was changed, and compared with:
+  OpenStreetMap's outlines and building parts; the orthophotograph (Esri World Imagery); the 1938 air photograph
+  (`tools/air_photos.py`); photographs and postcards on chicagology.com and Wikimedia Commons; the Sanborn maps of 1906
+  and 1927 and the Ross & Browne map of 1928 reproduced on chicagology.com; and, for whatever still stands, the State
+  Geological Survey's lidar surface model of 2022 (IL_Cook_DSM_2022, half-metre cells), read as heights over the street
+  beside each building. The lidar is the measured source for roofs and setbacks and decided most of what follows. Its
+  limits: it loses the slender tops of several towers (the Palmolive's upper stages, the Pittsfield's and Tribune's
+  crowns, the Carbide's campanile, the Steuben's cap), so those stay as their documents give them; and it shows today's
+  roofs, so a later rooftop addition can pass for original (noted where suspected).
+- **Positions of buildings that are gone** were checked against the streets' centre lines and the width left on both
+  sides of each street, not against what stands on the lot now: today's towers stand back behind plazas and are no
+  guide to the building line of 1950. (A first note of this review took two such plazas for errors of 22 m and 12 m in
+  the Tribune Building of 1902 and the Stock Exchange; both were about 4 m. The Tribune Building's record is unchanged
+  and the Stock Exchange moves 4 m.)
+
+### The twelve models
+
+- **Merchandise Mart** (`src/mart.cpp`): corrected. Lidar over the upper street (184.9 m): the main roof 73.4 m (the
+  model had 79.0: storeys of 3.62 m, not 4.0), the corner pavilions one storey and a hipped roof over it, 7 m in all
+  (they stood 10.6 and 13.6 m over the roof, two storeys of windows), the tower's roof 97.6 m and its apex 107.4 m (were
+  103.6 and 112.0; the 340 ft commonly cited fits if taken from the lower level), and the tower 22.1 m wide by 43.45 m
+  deep, where it was drawn square: its sides have 16 bays now, the front 8.
+- **Auditorium Building** (`src/mart.cpp`): corrected. The tower stood over the middle of the Congress Street front; the
+  lidar and the orthophotograph put its roof (71.5 m) 25 m farther west, over the theatre's entrance, 14 bays from
+  Michigan Avenue and 4 from Wabash, as the photographs from Grant Park show ("in the center" in Industrial Chicago is
+  loose). The stage house (45 m by the lidar) moved to the block's east part, the banquet hall's and theatre's roofs
+  with it.
+- **LaSalle-Wacker Building** (`src/lasalle_towers.cpp`): corrected. The tower was 18 m wide and carried straight to
+  156 m. By the lidar and the photographs of 1950 and 2016 it is a slab 27.7 m wide and 16 m deep whose roof is at
+  135.1 m, with two storeys set back from the north and south faces (to 142.9 m), a penthouse (146.9 m) and the beacon's
+  stand over it; the beacon's top keeps the cited 512 ft (156.1 m) and the mast of 1950 goes to 165.5 m. The wings 20
+  storeys over the base to 81.5 m (were 18 storeys to 80.8 m).
+- **Continental Companies (Straus) Building** (`src/straus.cpp`): corrected in height. The model was built to the
+  zoning's 264 ft at the main cornice; the lidar has the wings' attic roofs at 88.0 to 88.3 m, the tower's attic at
+  106.3 and 113.6 m and the beehive's top at 137.4 m (451 ft), 3.5 per cent more throughout (storeys of 12 ft). The
+  475 ft often cited is explained neither by the survey nor by the photographs of 1924 and 1928, which show nothing
+  over the beehive; no finial was added.
+- **Tribune Tower** (`src/michigan_towers.cpp`): corrected in the rear part. Lidar over Michigan Avenue (186.8 m): the
+  rear (east) part's roof 80.8 to 81.6 m and the promenade 96.8 to 97.2 m (the model had 86.6 and 98.6), so the rear
+  part ends four storeys under the promenade, not three. The crown is as it was (the lidar loses it).
+- **Chicago Board of Trade**: kept. The lidar agrees within a metre at the wings (81.9 against 81.8 m), the tower's
+  roof (160.7 to 170.6 against 162.4 to 171.0) and Ceres (184.0 against 184.4). The base's roof is 35.1 to 38.9 m
+  (model 37.6) and the inner blocks 92.0 m (model 88.6): not changed.
+- **Chicago Temple**: kept. The office block's roof is 82.7 m by the lidar (model 80.0): not changed; the spire of
+  1923 and its cross agree with the photographs.
+- **Pittsfield**: kept. The base's roof is 83.4 to 84.8 m by the lidar (model 80.3): not changed; the tower is a void
+  in the survey.
+- **Carbide and Carbon**: kept (base 82.1 to 82.5 m by the lidar, model 80.6).
+- **Wrigley Building**: kept. Main roofs 62.2 m under a cornice of 64.0 (model 64.0). Today's annex carries a block
+  50 x 17 m at 69.9 m that a photograph from the tower in 1950 does not show; it is rightly absent.
+- **Pure Oil (Jewelers) Building**: kept (main roof 85.4 m by the lidar, model 83.4; the corner temples agree).
+- **Palmolive Building**: kept. Setbacks 65.6 and 80.5 m by the lidar (model 63.3 and 77.8): not changed; the upper
+  stages are a void in the survey. It stands on bare ground where the scene has no neighbours: the scene's limit, not
+  the model's.
+
+Triangles, far off and close to: the Mart 873 and 45,801 before, 873 and 46,135 after; the LaSalle-Wacker 1,626 and
+24,010 before, 1,648 and 26,748 after; the Tribune 2,877 and 26,854 before, 2,877 and 26,908 after; the Auditorium
+(972 and 22,771) and the Straus (2,420 and 27,904) unchanged.
+
+### Roofs for the buildings drawn from tiers
+
+- The general code drew a box, an octagon, a cylinder, a pyramid, a spire or a dome. Four shapes are added for roofs
+  over a long plan (`TIER_HIP`, `TIER_GABLE`, `TIER_MANSARD`, `TIER_GABLE_ACROSS` in `src/skyline.h`; "hip", "gable",
+  "mansard", "gable_across" in a record): a hip and a gable have their ridge along the plan's longer side (a gable's
+  ends upright), a mansard has steep sides to a flat top, and a gable across has its ridge along the shorter side, as
+  the pediment over a portico's front has it. The pediments of the Field Museum's two porticoes, of the Art Institute's
+  centre and of the Shedd Aquarium's portico were low pyramids and are gables facing their fronts now.
+
+### Drawn from tiers: what changed
+
+- **Sheraton (Medinah Athletic Club)**: rebuilt. The record stood about 20 m too far west and its tower was a guess. By
+  the lidar and the orthophotograph the lot is 62 x 30 m with a base to 47 m, the tower over the Michigan Avenue end
+  (22 x 18 m to 122 m, a top stage to 130, the drum and the dome to the cited 471 ft), the eastern body to 81 m, and
+  the minaret north of the dome. A colour postcard of about 1950 shows the stone a warm buff and the dome a dull gold:
+  drawn so [ASSUMED from the postcard's tints].
+  The north tower of 1961 is left out.
+- **Steuben Club**: corrected: base roof 85 m (was 88), the octagon's stages about 4 m lower, the cap drawn pointed;
+  the cited 463 ft kept (the lidar stops at 134.4 m). **Roanoke Building and Tower**: kept (main roof 81.8 m, tower
+  130.9, top 138.3 to 138.8 by the lidar against 80, 130 and 137.8).
+- **Holy Name Cathedral**: rebuilt. The bell tower was at the north-west corner of the State Street front and stood
+  clear of the nave; the lidar and the orthophotograph put it at the south-west corner (the record's own note said
+  south-west). The body is 67 m long from the State Street front, the nave's ridge 26.5 m over the street (the record
+  had 21.3: the 70 ft cited is the vault inside), the transept 38 m across at 2 m east of the middle, a chancel at the
+  east end, gabled roofs; the spire to the cited 210 ft (63.2 m by the lidar).
+- **Reid, Murdoch & Co.**: the clock tower's roof is 54.4 m over the street by the lidar (the record had 44), the main
+  roof 32. **Moody Bible Institute, Crowell Hall**: only the northern 25 m is of twelve storeys (46.7 m); the southern
+  21 m stands at 35.5 m [ASSUMED as built in 1939]. **Montgomery Ward Administration Building**: the record was centred
+  on today's outline, which takes in a taller and later building to the south [ASSUMED later]; the eight-storey block
+  is the northern 102.5 m, so the record moves 25 m north and 17 m east, the tower (10 m square, its apex 61.6 m by the
+  lidar) at its north-east corner. **Montgomery Ward Catalog House**: kept.
+- **Stevens Hotel**: rebuilt. The record had a front range on Michigan Avenue with three wings behind; the lidar shows
+  the reverse: a podium of 17 m over the lot, north and south blocks of 82 m, three light courts open to Michigan Avenue
+  between four wings (87 m), a spine behind them (89 m) and the tall block (104 to 107 m) over the middle of the west
+  side, the side the 'L' sees. Red brick between a limestone base and limestone top storeys, not buff (a photograph
+  from Grant Park; a tier may name a `colour` of its own now, `tools/build_skyline.py`). The narrow courts in the north
+  and south blocks are not drawn.
+- **Congress Hotel**: rebuilt from the lidar: the Annex of 1893 46 m, a four-storey part between it and the south block
+  [ASSUMED so in 1950], the south block 55.5 m, a lower rear part and a five-storey south end (the record: one block of
+  48.5 m). **Willoughby Tower**: rebuilt: the record carried the whole lot to 118 m; the block stops at 82 m and a
+  tower of 18 x 13 m rises to 131 m and the cited 438 ft. **Buckingham Building**: main roof 85 m (was 89.5), a raised
+  part to 93 m, the low south-east corner. **Standard Oil Building**: 85 m throughout, a U open to the south (the record
+  had a 12-storey block with a 19-storey part: the seven storeys of 1927 went over the whole building).
+- **The Michigan Avenue wall, roofs by the lidar** (record before): Railway Exchange 72.5 m (62.5; its light court was
+  open in 1950), International Harvester 61.5 (51.5), McCormick 80.5 (74.5), Peoples Gas 83.5 (77.5), Lake View 68.8
+  (62.5), 624 South Michigan 57.0 (51.5), Michigan Boulevard Building 83.0 (87.5). **University Club** and **Monroe
+  Building**: their pyramids are gables facing Michigan Avenue now (ridges 65.6 and 69.2 m). **Blackstone Hotel**: its
+  pyramid is a mansard. **Shedd Aquarium**: the entrance hall between the portico and the rotunda, higher than the
+  galleries, was missing; heights otherwise agree with the lidar taken over the terrace.
+- Kept as they were but for the pediments above: the Art Institute (the lidar's 20.5 and 25.5 m over the avenue against
+  19 and 25) and the Field Museum (24.4 and 31.4 m against 24 and 31). Kept: the Montgomery Ward Tower Building (roof
+  76 to 82 m, stump 86), McKinlock Court, the Public Library (roof deck 27.2 to 29.6 m inside a cornice cited at
+  104 ft), the Adler Planetarium
+  (26.6 against 26), Soldier Field, Buckingham Fountain, the peristyle, the band shell and the Congress Drive pylons.
+
+### Gone by now: what changed
+
+- **Central Station** stood 116 m too far south and 40 m too far east, south of Roosevelt Road. The head house stood
+  north of the Roosevelt Road viaduct, at the foot of 11th Place (the 1938 air photograph, an air-view postcard of
+  1941). The train shed of 1893 was gone by 1950, replaced about 1942 by platform canopies (a HABS photograph): the
+  186 m shed is taken out, and platforms with four low canopies [number and size estimated] put south of the viaduct.
+  The office block has its steep hipped roof and the waiting room a gable across it, its ridge east-west (the 1938
+  air photograph; a photograph from the lake side). The tower stays at the office block's north-east corner, where the
+  air photograph's shadows and the postcard have it.
+- **Grand Central Station** moves 21 m east and 5 m north to the building lines of Harrison and Wells Streets. Its
+  tower's top is redrawn from a photograph of 1922: the shaft to the clock stage, a corbelled stage, a low pyramid to
+  the sourced 247 ft (it was a pyramid from 58 m). The head house is raised to its parapets (26 and 24 m, estimated
+  from the photograph against the tower; the record had 20 and 18), the shed's arch has canted sides.
+- **Federal Building** moves 8 m east. The cross's arms are lowered from 43 m to a cornice at 34 m with gabled roofs
+  (the pediments at their ends), and the drum and dome redrawn to the Dearborn Street elevation of 1898 and the
+  photographs of 1905 and 1961: a square attic, the octagonal drum, the dome springing at 54 m, the lantern to 297 ft.
+- **Hotel Sherman**: the annex of 1925 was drawn 49 m wide, to LaSalle Street; the Sanborn map of 1927 gives the hotel
+  74 m of the block's 98 m on Randolph Street, so the annex is 25 m wide.
+- Moved to their building lines: the Pullman Building 8 m east and 17 m north (it stood half in the next lot south;
+  its roofs hipped), the Republic Building 7 m east and 13 m north, the Cable Building 12 m east and 9 m north, the
+  Atlantic Hotel 11 m east and 8 m south, the Chicago and North Western terminal 7 m west and 14 m south, The Fair 6 m
+  east and 6 m north (and 104 m wide, not 107), Hotel LaSalle 4 m east and 4 m south (its top storeys a mansard), and
+  by 2 to 5 m the Stock Exchange, the Crerar Library, the Mercantile Exchange, the Columbus Memorial, the Unity and the
+  City Hall Square Buildings. The Coliseum's roof has canted sides.
+- Kept: LaSalle Street Station, the Great Northern Office and Theatre Building, the First National Bank, the Schiller
+  Building, the Tribune Building of 1902, Dearborn Station's shed.
+
+### Still assumed or left
+
+- Where the lidar gave a height, the storey heights and window rows inside it are still estimates. The Stevens's
+  brick colour is from photographs of the hotel as it stands. The low part of the Congress Hotel, the lower south part
+  of Crowell Hall and the extent of the Ward Administration Building are taken as today's.
+- Buildings of landmark size that have no record at all, and so are generic blocks or absent: the London Guarantee
+  Building, 333 North Michigan, the Trustees System Service Building, the Palmer House, the Daily News Building. The
+  ones drawn from tiers that would most repay a model of their own, by how much of them the 'L' and the lakefront see:
+  the Stevens Hotel, the Medinah Club's tower and dome, Grand Central Station's tower, Holy Name Cathedral, the Federal
+  Building's dome.
+- **At a merge:** `python3 tools/build_skyline.py`, then `tools/build_scene.py` for both lines, because ground footprints
+  moved (Central Station, Grand Central, the Federal Building, the Pullman, Republic, Cable, Atlantic, the North
+  Western terminal, The Fair, the Sherman's annex, the Sheraton, the Ward Administration Building, Holy Name, the
+  Congress, the Stevens, the Buckingham and Standard Oil Buildings and the smaller moves): until then the generic
+  buildings stand where the records used to clear them.
+
+## The Electroliner's cab rebuilt from the owner's photographs (not yet published)
+
+Seven photographs of the cabs of 801 and 802 at the Illinois Railway Museum, supplied by the project owner (not committed).
+The best is of 802's cab as restored, taken from the compartment's doorway; three are of 801's (one from below, of the
+gauges and the fuse boxes; one of the left side with the fan; one of the gauges close to); two look in through the doorway.
+
+- **What was wrong.** The cab was a few boxes and flat discs laid 3 cm inside the interior model's dark compartment, so
+  the nose had two insides of different shapes (the interior's straight-sided polygon and the cab's own lining following
+  the curved shell), with gaps between them and faces of the one showing through the other. The header over the windscreen
+  was one sloping plane across the car, which the photographs do not show. The gauges were discs with a ring of marks and
+  no figures, the ammeter's working hand was the red one, and the switches, the controller and the brake valve were blocks.
+- **The room.** The cab is now one closed room of its own (`build_cab`, `src/train.cpp`): a flat wall a lining's depth
+  (ESTIMATED 6.5 cm) inside each flat pane of the windscreen, parallel to its glass and leaning back with it; a wall 7 cm
+  inside the taper of the nose, which carries the lettered corner panel and the motorman's door; the three partitions (as
+  the CERA plan draws them, and as the interior model had them); floor and ceiling. The walls are planes and their corners
+  the lines where the planes meet, so there is nothing to leave a crack. Every window is an opening with its reveal out to
+  the glass, the rubber round it and rounded corners in the lining; the lining laps 3 to 4 cm over the glass's edge, which
+  gives the post between the panes its width. The passengers' side of the nose is built the same way with the same
+  functions (`nose_passengers`), in the coach's colours and lit by the coach's lamps: it is a second mesh of the leading
+  section's interior, `TrainMeshes::interiorIn`, drawn from inside the train in place of `interior[0]`. From outside
+  nothing is changed: `interior[0]` with its dark compartment is still what shows through the windows, and the trailing
+  end's cab is still that.
+- **The model's nose against the cars'.** In the photographs the motorman's pane and the lettered corner panel beside it
+  lie nearly in one plane; in the model's nose (measured from the CERA plan) they stand at 37 degrees. The inside follows the
+  model's nose. So the gauge board, the notice and the black board of switches hang side by side on the wall over the
+  motorman's pane, as the photographs have them, and the board of switches, which reaches past the corner, stands 13 cm
+  clear of that wall so that the corner panel's wall can turn in behind it.
+- **Sizes** are worked out from the photographs against the header's height in the model (0.71 m from the top of the
+  window to the ceiling) and against one another. ESTIMATED: the ammeter's and the speedometer's bezels 0.186 m across (a
+  7 in switchboard instrument), the air gauges' 0.155 m (0.83 of that: a 5 in air gauge has a 6 in flange); the board
+  0.375 m wide at its top, 0.35 at its foot, 0.41 high, its corners rounded, eight screws; the bezels a pressed ring a fifth
+  of the radius wide with four screws, then a dark throat down to the dial (12 mm: the photographs show the dial well back
+  from the bezel); the black board 0.347 by 0.64 m, the switch covers 0.109 m across (they are 600 V switches), the
+  telephone's box 0.234 by 0.19 m, the notice 0.15 m square, the boxes on the post 0.12 m square, the corner panel 0.33 m
+  wide with lettering in proportion (802, A1-CAR, No 2-END, OPEN TRIP COCK SLOWLY, DO NOT SPIT IN CAB), the controller
+  0.28 by 0.32 m and 0.70 m high, the brake valve's handle socket 0.9 m above the floor.
+- **The dials**, measured on the photographs by the angles of their marks about each pivot, and drawn and driven from one
+  table (`gauge_angle`), so the hands read true against the figures:
+  - Ammeter (Westinghouse): 0 to 800 A over 100 degrees about a pivot low on the dial, a banded scale, large figures at
+    200, 400, 600, small ones at the odd hundreds, the movement's black cover below, a black spade pointer. 802's has a
+    red hand as well, standing a little under 600 A: drawn fixed at 550 A (ASSUMED a limit mark). The earlier model turned
+    the red hand.
+  - Speedometer (General Electric): white on black, 0 to 130 mph over about 275 degrees, and the scale is not even. Three
+    photographs of two instruments agree to a few degrees: 19 to 20 degrees for each 10 mph up to 70, then 27, 35 and 25
+    degrees to 80, 90 and 100, then 19, 17 and 14 to 130. The table is 0 -135, 10 -116, 20 -96, 30 -76, 40 -56, 50 -37,
+    60 -18, 70 +3, 80 +30, 90 +65, 100 +90, 110 +109, 120 +126, 130 +140 degrees from straight up. Large figures at 20, 40,
+    60, 80, 100 and 130.
+  - The two air gauges (Westinghouse Air Brake): 270 degrees, zero at lower left. The left one reads to 200 lb and has one
+    black hand in both cars; its lettering cannot be read, and it is taken as the main reservoir's (ASSUMED). The right
+    one reads to 160 lb and is lettered RED CYLINDER, BLACK BRAKE PIPE (read on 801's): the red hand is now the brake
+    cylinders', the black the brake pipe's. Pressures are ASSUMED as before (95, 70 falling to 48, 0 to 55 lb).
+  - Each has its glass, with a faint highlight; the dials, their figures and the hands are lit after dark (ASSUMED lit from
+    within the board's housing: the conduit runs into it, and the fuse box is lettered INST. LIGHT), the rest of the cab
+    stays dark, as before.
+- **ASSUMED or ESTIMATED otherwise.** The gauge board's housing is turned 17 degrees toward the seat and tipped 13 degrees
+  down, so that it can be read from the motorman's eye as the model has it (0.70 m right of centre, 1.50 m back); the
+  photographs, taken from the doorway, show it square on and do not settle this. The glass of the diagonal partition and of
+  the compartment's door is now from 1.05 to 1.70 m above the floor (it was 0.80 to 1.50): two photographs show it well
+  above the windscreen's sill, but not squarely; the diagonal partition is glazed over its rear part only, as one of them
+  shows; that the door is glazed remains ASSUMED. The seat (801's is covered in dark red), the coat hook, the ceiling's
+  hatch, where the fan stands (before the centre pane, on a bracket), the shapes of the pedal casting and the heater duct.
+- **From 801 or from 802.** The cream paint, the board, the notice in its red frame, the lettering 802 A1-CAR and the
+  switches' colours (one porcelain cover, four of bronze) are 802's; the fuse boxes with their covers on and their gold
+  lettering, the long fuse in its clips, the train telephone's box with its yellow label (TRANPHONE, as it is spelt
+  there), the fan and the heat and light bus switch with its wooden handle are 801's (802's fuses stand uncovered).
+- **Left out.** The loose cables and tags of the museum's time, 801's blower and the red box by the door, the windscreen's
+  wiper, the front passenger seat, the trailing end's cab. The controller's handle and the switches do not move. The brake
+  valve's handle is off, as in every photograph (it was the motorman's own).
+- **The gauges are further from the eye than they were.** The old board hung on the sloping header about 0.7 m from the
+  motorman's eye and nearly square to it (by the old figures); on the wall over the pane, where the photographs have it,
+  it is 0.85 m off, up and to the left, and is seen 33 degrees off square (`CABTRIS=1` prints both). It is smaller in the
+  view for that, and finer.
+- **Light.** The cab's faces are shaded once, as they are built, by how much of the three windows each one faces, over a
+  share that reaches everything; contact shadows under the boards and the cabinets are dark patches blended over the
+  walls and floor. Nothing in `gfx.h` or the page's shader is changed.
+- **Cost.** The cab was 2,252 triangles, its dials 216, three hands of 2. It is 21,110, the dials with their figures and
+  glasses 4,424, the four hands 142; the leading section's interior as drawn from inside 3,944 (the one drawn from
+  outside, unchanged, is 2,790). All of it is drawn only from inside the train, once, about a metre from the eye; the
+  figures on the dials are stroke lettering (`src/lettering.h`), which is where most of the dials' triangles go.
+- **Tools.** `CABVIEW` (`tools/shot.cpp`) takes two more things after the controller's place: the field of view, and the
+  eye moved in the car (`Sim::cabOff`), for pictures of the cab from other places; `SHOT_W` and `SHOT_H` set the
+  picture's size; `CABTRIS=1` prints the triangles, and how the gauge board stands to the eye. The shot list has five more
+  cab views (`i13_cab_up_at_gauges` to `i17_cab_up_at_gauges_night`).
+
+## The Wirt Dexter and Isabella Buildings (not yet published)
+
+Two Loop buildings that are gone today, modelled as they stood in June 1950 by `src/dexter_isabella.cpp`
+(`dexter_isabella_model`; the kinds `wirt_dexter` and `isabella` in `tools/build_skyline.py`). Their records in
+`data/demolished.json` were moved onto their own lots and carry `"model"` blocks. Triangles close to and far off: the Wirt
+Dexter Building 7,168 and 514, the Isabella Building 10,342 and 1,042.
+
+**The Wirt Dexter Building** (630 South Wabash Avenue; Adler & Sullivan, 1887, for R. Deimel & Brothers; a Chicago Landmark
+in 1996; burned 24 October 2006).
+- **What was wrong.** The record stood 14 m too far west, astride the alley the South Side 'L' runs in: three boxes of
+  estimated size with the 'L' structure through them.
+- **Where it stands now.** Its depth is the lot's, from Wabash Avenue's west building line to the alley's east line
+  (50.0 m, from the lot outlines either side on today's map); its north wall on the lot line that is today 626 South
+  Wabash's north wall; its width 20.3 m [ESTIMATED from the plan in *Chicago's Famous Buildings* (four bays by ten of
+  iron columns) and the roof on the 1938-39 air photograph]. Its rear wall is 3.4 to 3.7 m from the northbound track's
+  centre as drawn and its fire escape 2.6 to 2.9 m; the structure's cross girders end 2.4 m out, so nothing touches.
+  `tools/build_skyline.py` did not have to move it.
+- **Sources.** The Commission on Chicago Landmarks' preliminary summary of information (September 1991, in the Internet
+  Archive's set of the City's landmark designation reports): six storeys; red pressed brick over a base of rock-faced
+  Bedford limestone; the middle bay of the front set back, its windows between cast-iron piers, an iron plate girder on
+  stone corbels over the middle opening; "Prior to 1934, the top story was damaged by fire, requiring the removal of the
+  original colonnaded top story treatment" (so the sixth storey of 1950 is the plain one); on the alley "exposed vertical
+  cast-iron members extend almost the full height of the alley facade, joined horizontally by slender iron lintels and
+  sills carrying brick spandrels", with "almost floor-to-ceiling windows" that were made smaller in the late 1980s (so
+  they are full size here). Its photographs of 1991, Lynn Becker's of 1998 and 2006, the Inland Architect rendering of
+  November 1887, the 1938-39 air photograph.
+- **The model.** The Wabash front as described; the alley wall of seven bays between six perforated iron members, each a
+  web cut with a row of openings, glazed nearly from floor to ceiling; the brick elevator shaft at the north-west corner
+  with quoins up its angle, and a tank on a steel stand above it; fire escapes; the plain side walls; a flat roof with
+  skylights and bulkheads.
+- **ESTIMATED.** Every height (no measured one was found: the base 5.3 m, storeys of 3.85 m, the roof 24.6 m, from the
+  photographs' proportions); the width; the colours and their soot.
+- **ASSUMED.** That the fire escapes and a house tank on the stand were there in 1950 (the stand was empty by 1991); the
+  side walls' few windows; the roof's forms; plain shop fronts (no photograph of about 1950 was read: the City's
+  landmarks page has one and refuses automated requests). The steak house's sign of 1967 is rightly absent.
+
+**The Isabella Building** (21 East Van Buren Street; Jenney & Mundie for Levi Z. Leiter, 1893; cut down after a fire in
+1974; razed 2004).
+- **What was wrong.** The record stood 17 m too far west, on the alley and the Second Leiter Building; its top was a box
+  under a pointed pyramid and its description gave it "copper-clad bay windows" that no photograph shows.
+- **Where it stands now.** On the south side of Van Buren Street at the east side of the 20 ft alley between State Street
+  and Wabash Avenue, as the Sanborn map of 1906 has it (reproduced by Chicagology), placed from the Second Leiter
+  Building's outline across the alley (OpenStreetMap way 124873929): 14.0 m (46 ft) on Van Buren, 23.8 m (78 ft) deep,
+  80 m from our track. It faces the Van Buren Street 'L' directly.
+- **Sources.** Rand McNally's *Bird's-Eye Views and Guide to Chicago* (1893): 46 ft wide, 78 ft deep, 165 ft high, eleven
+  storeys. The Sanborn map of 1906: "125' to eaves, 155' to peak". The Inter Ocean (9 October 1893), the photographs of
+  1893 and 1897 and the architects' drawing of 1892 (all on Chicagology's page); Preservation Chicago (2004) on the fire
+  and the upper five floors' removal; the Tribune's photograph of the demolition (15 March 2004), on which the east wall's
+  bays still read 2, 2, 3, 2, 2.
+- **Which face is which.** The broad five-bay face of the 1893 photograph is the 78 ft east side; the Van Buren front is
+  the narrow one of three bays (2, 1, 2 windows): worked out from each face's width against the 125 ft to the eaves, the
+  drawing and the 1897 view west along Van Buren Street.
+- **The model.** Two storeys of banded stone with a round-arched doorway on Van Buren; six storeys of windows between
+  continuous piers; a ninth storey of round-headed lights under flat arches and a tenth of narrow round-headed openings
+  under a corbelled cornice at 38.1 m (125 ft); a steep hipped slate roof with a low upper roof in sheet metal to 47.2 m
+  (155 ft), dormers on its slopes, a flue; common brick to the alley and the rear.
+- **ESTIMATED.** The storeys' heights within the Sanborn's 125 ft; the colours.
+- **ASSUMED.** That the roof and dormers of 1893 to 1906 still stood in 1950: no photograph of about 1950 was found. The
+  dormers of the west and rear slopes; the alley and rear walls; which parts were copper. The finials and cresting of
+  1893 (the 165 ft) are not drawn.
+
+## The McJunkin Building (not yet published)
+
+The McJunkin Building (4520-4570 North Broadway at Wilson Avenue; Marshall & Fox, 1923, completed 1924; still standing),
+until now two boxes on the map's grid, is modelled as it stood in June 1950 by `src/mcjunkin.cpp` (`mcjunkin_model`; the
+kind `mcjunkin`). Triangles close to and far off: 11,443 and 1,233.
+
+- **What was wrong.** The old boxes, 76 by 136 m on the grid, stood 5.7 m from the end of Lower Wilson's west track; the
+  building lies along Broadway's diagonal, which the boxes could not follow.
+- **The plan.** The City's footprint (OpenStreetMap way 210382058), with which the Cook County lidar surface of 2022
+  (Illinois State Geological Survey) agrees within a metre: the Broadway front straight for 137.5 m, 25.3 degrees east of
+  south; a corner curved on a radius of 7.3 m; 10.5 m on Wilson Avenue; 18.3 m deep for the southern two thirds, the rear
+  wall then closing on the front to 14 m at the Wilson end; a one-storey annex in a notch at the back. chicago-l.org gives
+  the building 465 ft. The model's frame runs along Broadway (`grid_deg` 25.27). The record's tiers are seven bands that
+  follow the diagonal, for the scene; the model draws the true outline.
+- **Clear of the yard.** The true outline is at least 7.4 m from the nearest yard track (the east ramp track's end),
+  3.9 m from Lower Wilson's side platform and 6.8 m from the island platform as drawn: nothing is fouled, and
+  `tools/build_skyline.py` did not have to move it. The Wilson shops' model and the station are untouched.
+- **Heights** (lidar): the roof 12.9 m, falling to 12.6 m at the rear; the front parapet 13.9 m, 14.3 to 14.7 m over the
+  projecting bays, which lie at 0-3.2, 19-24, 45-59, 79.5-84.5, 104.5-119 and 134-137 m from the Wilson corner.
+- **The front.** The National Register nomination of the Uptown Square Historic District: a block that "commands a full
+  city block", "ten extruding bays with rusticated terra cotta blocks, two two-story Ionic pilasters in three of the
+  bays, a dentillated terra cotta cornice and ornamented terra cotta parapet"; its photograph 20; photographs of 2003,
+  2011 and 2025. Plain runs of windows between the projecting bays: a narrow one at each end, the two narrow ones that
+  held the entrances to Lower Wilson's platforms (chicago-l.org; the lower station closed on 1 August 1949, so the
+  doorways are drawn shut), and two wide ones, each a pair of pedimented bays about three windows between Ionic
+  pilasters, as the corner is between its two.
+- **The name.** McJUNKIN on the corner's parapet, from a photograph of 1955 (Uptown Update, 2011); the letters were gone
+  by 2003. [That they were there in 1950 ASSUMED.]
+- **ESTIMATED.** The storeys' levels within the lidar's 13.9 m; the number of windows in each plain run (6, 8, 8, 8, 6,
+  which makes 57 a floor; the nomination says 108 windows in all and the model has 114); the pediments' tops; the colours.
+- **ASSUMED.** The rear wall's windows and doors (no period photograph of the back was found; its outline, the annex and
+  the chimney, 18 m, are from the lidar and the 1938-39 air photograph); the shop fronts of 1950 as plate glass under a
+  transom band. The shops' signs and awnings of the 1955 photograph are not drawn.
+
+## The North Side Sewage Treatment Works (not yet published)
+
+The Sanitary District of Chicago's works at Howard Street and McCormick Boulevard ("built in 1927 and placed into service
+in 1928", "in operation since October 3, 1928": the Metropolitan Water Reclamation District; today the O'Brien Water
+Reclamation Plant), until now three estimated boxes for one hall, is modelled as a whole as it stood in June 1950 by
+`src/sewage_works.cpp` (`sewage_works_model`; the kind `sewage_works`). The record in `data/prominent.json` ("North Side
+Sewage Treatment Works - Pump and Blower House") stays at the Pump and Blower House, 331 m south of the Skokie Valley
+track at 18.76 mi, and the model lays the rest of the works out from that point; it now carries a `"model"` block and a
+`"grounds"` box. Triangles close to and far off: 54,491 and 2,908. The works lies along the south side of the line for
+700 m: the nearest tanks are 22 to 27 m from the nearest track.
+
+- **What was wrong.** The record described "tall round-arched windows and ornamental stonework" in "brick-and-limestone"
+  and said "No chimney confirmed". The District's photographs show square-headed steel sash between brick piers, pale
+  terra-cotta trim, battlemented towers, and a lettered brick chimney.
+- **Sources.** The Sanitary District's own dated construction photographs, as the Metropolitan Water Reclamation District
+  has posted them with captions (collected at industrialscenery.blogspot.com, "MWRD's North Side (O'Brien) Water
+  Reclamation Plant"): no. 13360 of 30 June 1927 and no. 13437 of 31 August 1927 (the Service Building, its water tower
+  and chimney, from the south-west); no. 13605 of 19 November 1927 (the Grit Building's front); 27 December 1927 (the long
+  building with the tower); 3 February 1928 (the works from beyond Howard Street: the Pump and Blower House's south side,
+  the tower and the chimney); no. 14221 of 3 August 1928 ("the final settling tanks and operating galleries"); no. 14277
+  of 6 September 1928 ("the south and east sides of the Pump & Blower Building"). The District's Open House Chicago
+  papers of 2018-19 (mwrd.org): the Service Building "houses the boilers for plant heating, the storeroom, and all trades
+  shops. Inside the tall tower is a large water tank that has a 150,000 gallon capacity"; the Pump and Blower Building's
+  "six main sewage pumps and seven blowers". The Cook County air photograph of 1938-39 and the Cook County lidar surface
+  of 2022 (both Illinois State Geological Survey); OpenStreetMap's outlines.
+- **How the plan was made.** The tanks were measured on the 1938-39 photograph and checked against the lidar, which
+  still shows them: the aeration tanks' walls every 5.33 m, twenty-four channels to a battery; the galleries; the
+  settling tanks' rows. Buildings that both show were given the lidar's outlines and heights. What the lidar shows and
+  the photograph does not (a building near the Grit Building, a round tank, the ultraviolet plant of 2016, a steel stack)
+  is left out; what the photograph shows and the lidar does not (the chimney) is drawn.
+- **The Pump and Blower House.** A hall 85 by 44 m with a tower at each corner and a tower block on each long side, its
+  length 11.4 degrees south of east (OpenStreetMap way 211797349). Lidar: the roof 17 m, the corner towers 20 to 21 m, a
+  lower block (10 m) in the south side's recess, two monitors with ridges at 22 m. From the 1928 photographs: dark brick
+  on a stone base, three tiers of windows two lights to a bay, pale stepped crests on the piers, battlements, the pale
+  terra-cotta doorway on the McCormick Boulevard end beside the south-east tower, a flagpole. Its windows are lit all
+  night [ASSUMED from the pumps and blowers running round the clock].
+- **The Grit Building, the Service Building, the long building with the tower** as their photographs and the lidar have
+  them (the facts are in the source file's comments). The Service Building's water tower stands 39.5 m (lidar).
+- **The chimney** (gone today). A tapering round brick stack with a flared head, lettered SANITARY DISTRICT down its
+  upper half. Its place, 35 m north and 5 m east of the tower: where its own image and its shadow meet on the 1938-39
+  photograph, which the photograph of February 1928 bears out. Its height, 53 m [ESTIMATED, about 175 ft]: on the 1928
+  photograph it stands a third higher than the tower, allowing for its being further off; its shadow on the 1938-39
+  photograph is over 100 m long (the tip is lost at a seam of the mosaic) where the tower's is about 82 m. The letters
+  face south-west [ESTIMATED: the two photographs of 1927, taken from there, show them square on; whether another side
+  was lettered is not known].
+- **The tanks.** Three batteries, each a field of aeration channels 128 by 130 m with an operating gallery (128 by 8 m,
+  7 m high) across its north end and ten square final settling tanks (22.4 m, in two rows of five) beyond; twelve round
+  tanks 21.3 m across in a row along the north edge. Water in all of them. The lidar has the tanks' walls level with the
+  lawns and the water 0.6 m below; the model draws both 0.55 m higher so that the water clears the ground model, and
+  each building stands on the ground model's own height (the Grit Building 1.2 m above the Pump and Blower House's).
+- **The grounds.** The record's `"grounds"` box (694 by 374 m, from the west battery to McCormick Boulevard and from the
+  line's fence to Howard Street) keeps other buildings and trees out. The North Shore Line's substation yard at 18.86 mi
+  is north of the track, outside the box, and nothing of it was changed.
+- **ESTIMATED.** The chimney's height and girth; the parapets over the lidar's roofs; the windows' levels; all colours
+  (the photographs are black and white).
+- **ASSUMED.** The sides no photograph shows (the Pump and Blower House's north and west, the backs of the other
+  buildings) like those one does; that the Service Building's lower north part was the boiler house; what the round
+  tanks were, and the tanks' bridges and cabins, which are simplified; a line of froth in each aeration channel; an
+  outbuilding north-east of the Pump and Blower House (on today's map and the 1938-39 photograph) as plain brick.
+- **NOT DONE.** The long building's name and use were not found. A grid of eight plots south of the batteries on the
+  1938-39 photograph (x -3548 to -3447, z -48 to 4) was not understood and is not drawn. The works' roads, fences, lamp
+  standards and planting are not drawn. The pointed arch of the doorway is drawn round.
+
+## The scene made again for the Wirt Dexter, Isabella and McJunkin Buildings and the sewage works (not yet published)
+
+`tools/build_scene.py` was run again with the four records in place (and once more for the Evanston line, whose scene
+does not change).
+- `data/howard_dempster_buildings.csv` changes in eleven rows. In the Loop: the stand-in that stood on the Isabella
+  Building's lot (-7868) and the one across the Wirt Dexter Building's front (-7818) are gone, a stand-in (-7871) returns
+  to the ground the Isabella's old record covered, and 634 South Wabash Avenue (OpenStreetMap way 149119625, built 1892,
+  two storeys), until now kept out by the Wirt Dexter's old record, stands as an ordinary building beside it. At the sewage
+  works seven rows go, because those buildings now belong to the works' record: the three operating galleries, the long
+  building with the tower and the outbuilding (all five were ordinary buildings "kept" from the 1938-39 photograph), and
+  the Grit and Service Buildings (both had been dropped, wrongly: "not on the 1938 air photograph" and "district not built
+  up by 1950"). Nothing changes at the McJunkin Building.
+- `src/gen/scene_howard_dempster.cpp` changes throughout, because five outlines leave the list of buildings and every
+  later building's place in it shifts; the scene is otherwise as it was.
+- **NOT DONE.** The Second Leiter Building (still standing, across the alley from the Isabella's lot) is not in the scene
+  as itself: stand-ins occupy its ground. That is outside this work.
+
+## Bridge abutments rebuilt (not yet published)
+
+What was wrong, by renders from fixed cameras at fifteen bridges before and after:
+
+- **A railway abutment was six loose pieces.** A breast block across the formation; two wing slabs 0.6 m thick flared
+  30 degrees, standing clear of the bank like fins; behind each wing three triangles of "earth" in one flat colour that
+  matched neither the bank's shape nor its colour; and under each wing's outer end a skirt drawn twice on one plane, which
+  flickered. The ground did not step at the wall: only the formation fell away, square across the track (set back behind
+  a wall on the slant and patched with a quad of cinders), while the bank beside it ran on and sloped out into the street
+  over the strip's 10 m rows. And the cut that brings the ground down to a street reaches 16 m from its middle, so for some
+  6 m behind every abutment the bank had been dug away: the wings stood before a hollow.
+- **Nothing met the wall.** Ballast, deck and girders changed over at the nearest 5 m, up to 2.5 m short of the abutment or
+  past it, and on a bridge on the slant each track's girders were set off from the next in 5 m steps. The retaining walls
+  of the embankments ran on up to 10 m past an abutment into the street, or stopped short of it. A pier stood every 24 m
+  whatever was below: in the middle of a two-lane road (Half Day Road, Oklahoma Avenue).
+- **Concrete lit from the wrong side.** The breast walls, every retaining wall of the North Side and Evanston embankments
+  with its coping, the side walls of the side tracks' fills and the fascias of every street bridge's deck had their faces
+  turned inward: dark slate in the sun and bright in the shade, at every hour.
+- **A street bridge's abutment did not belong to its deck.** A slab stood parallel to the track 6.4 m out, while the deck
+  changed from open to filled at the nearest 5 m point of the street, square to the street. Its "wings" were triangles
+  without thickness; the deck's fascia ran out into a triangle; the fill's banks were a lawn green whatever the land about
+  them. And the bridge was placed by the scene's record of the crossing, which is to the nearest 10 m of the line with the
+  street's direction only roughly: College Avenue's lies 15 m from the street and 16 degrees off it.
+- **The North Side embankment's street subways** were drawn as black steel through-girder spans.
+
+What each kind is now (`src/world.cpp`: `abut_init`, `build_terrain`, `rail_abutments`, `bridge_piers`, `subway_decks`,
+`over_geo`, `street_abutments`, `ribbon`, `retaining_walls`, and the side tracks' spans in `build_branches`):
+
+- **The railway over a street, a stream or another railway.** One wall in the plane of the bridge's end, closing the whole
+  section of the bank: the breast across the tracks with the bridge seat on it under the girders' ends and the back wall
+  behind them up to the ballast; a pier at each end of the seat, a little forward of the breast and up to the top of the
+  bank; and beyond the piers the wings in line with the breast, their tops falling with the bank's own slope to nothing at
+  its foot. All faces vertical. This is the form of the Elgin, Joliet & Eastern's bridge over the North Shore itself at
+  North Chicago (1905: one concrete wall with the seat in its middle and the wings' tops sloping down either side) and
+  of Colfax Street on the Evanston embankment (1930: abutment and wing in one plane, the wing's top sloped), both in
+  photographs at johnmarvigbridges.org (bridges 868 and 1827). A street on the slant has its abutments parallel to it, as
+  before (more than 50 degrees off square: built square).
+- **How it meets the bank.** The ground itself now steps along the wall's line: the strip's row there is doubled, the same
+  places at two heights, and about a bridge on the slant the rows lie on the slant with it. Behind the wall the bank keeps,
+  right up to it, the section it has 14 m back, where the street no longer pulls it down; before the wall the ground is the
+  street's, taken 5 m in. The wall is built on those two rows, so its top is the bank as drawn (a coping 0.25 m above it)
+  and its foot is below the street as drawn, whatever the bank's height, width or slope, with fill on both sides or on one.
+  Only the railway's own bank counts (out to its foot: the first surveyed column with nothing 0.3 m lower beyond it); a
+  street's own dip under the bridge is not walled but slopes as it did. Under a span the ground under the tracks is no
+  higher than the street comes out either side (the lowest surveyed column out to 25 m along the row): the survey cannot see
+  under a wide deck.
+- **What rests on it.** Ballast ends and deck and girders begin on the wall's own line, on the slant where the bridge is
+  (the sweep's station nearest a bridge's end is moved onto it). Retaining walls end on it, and the pier at the seat's end
+  carries their face on to the street.
+- **Piers.** Over a street none stands in the roadway. Where both abutments are 2.4 m or more behind the kerbs a bent stands
+  along each kerb, parallel to the street: of steel on a plate-girder bridge, a cross girder on knee-braced columns, as at
+  Dodge Avenue (1925) and at Ridge Avenue, Evanston (1930) (johnmarvigbridges.org 2675, 1826). Over water or another
+  railway, a concrete wall pier about every 24 m as before.
+- **The concrete subways of the track elevation.** Between retaining walls at both ends, on the North Side main line north
+  of the steel (1914-22) and the shorter spans (under 34 m) of the Evanston embankment: a concrete slab from abutment to
+  abutment with a fascia girder along each edge in the plane of the retaining wall, its top the wall's own coping at the
+  level of the tracks; concrete bents at the kerbs, and down the middle of a roadway 11 m wide or more, each a row of
+  square columns under a beam with haunches; the abutment a plain wall from one retaining wall to the other. From
+  chicago-l.org: "the concrete bridge deck spans supported by concrete piers on the sidewalk and in the center of the
+  street are typical of the North Side track elevation completed in 1922" (Berwyn and Jarvis pages), with photographs of
+  Jarvis, Granville, Loyola (1916: "rows of arched viaduct supports") and of Argyle about 1940; and Colfax, Hamlin and
+  Simpson Streets in Evanston (1930: concrete slabs on arched piers; johnmarvigbridges.org 1827-1829). The longer spans of
+  the Evanston embankment keep plate girders on steel bents (Ridge Avenue, 1930, is so).
+- **A street over the railway.** The bridge is centred on the street itself, where its own line crosses our track, and
+  takes the street's direction there; the deck's ends and the abutments' faces are planes parallel to the track. The
+  ground about it is judged as it is drawn (the survey's, cut down to the other tracks that lie beside ours), not by the
+  survey alone.
+- **A street over the railway on fill** (Deerfield Road at Briergate, 32.0 mi, whose bridge spans the North Western's
+  tracks too; Green Bay Road at Lake Bluff, 39.8 mi; College Avenue, 86.2 mi). At each edge of the tracks a closed
+  abutment parallel to the track: the breast under the deck's end, a post at each corner of the deck standing up past the
+  parapet, and wings in line whose tops fall with the fill's own banks into the ground. The fill's banks are cut on the
+  wall's face (and carried on to it on the side where, on the slant, they stopped short), and are the colour of the land
+  about them.
+- **A street over the railway in its cut** (Chicago Avenue, Custer, Ridge and Asbury over the cut west of Howard Street,
+  1925; and wherever the ground 10 m beyond the tracks' edge stands within 2.2 m of the deck). No wall at the tracks: a
+  concrete bent at each edge of them, two columns under a beam, and the deck carried on over the cut's slope to its rim,
+  with a bent every 12 m of a long end span and a low abutment at the rim where the street still stands on fill (no bent
+  where the rim is within 4.5 m of the tracks' edge). Asbury Avenue was so: chicago-l.org's photographs of the bridge
+  building in 1925, from a North Shore cab in the 1960s (three openings, a pier either side of the two tracks, grass
+  slopes under the end spans) and before its rebuilding in 2002. The highway bridges of the Winnetka grade separation
+  (1938-43) were "continuous beam" bridges on piers over earth slopes likewise (R. L. Anderson's account, condensed in
+  First & Fastest, summer 2025, with a photograph of the Elm Street bridge building).
+- **A side track on its own span beside ours** ends on the abutments' own lines (on the slant with them) and has an
+  abutment of the same form and concrete in the same plane: breast, seat, piers, and wings down its shoulders' slope. A
+  side track's fill between walls that ends where the track goes on over steel (the tracks over our cut north of Howard
+  Street) has an abutment across its end from wall to wall.
+
+ASSUMED: every dimension (a railway abutment's seat 0.75 m deep and 2.03 m under the rails, its piers 0.6 m wide and 0.1 m
+forward of the breast, its wings' faces 0.15 m back from it, coping 0.25 m; the subway's slab 1.95 m and fascia 2.35 m
+under the rails; a street bridge's seat 0.55 m, its posts 0.9 m wide to 1.15 m over the roadway; bents' members); that
+every bridge not photographed was
+built as those that were; which Evanston spans are concrete (by length alone); the piers' places (by today's street
+widths); that the highway bridges on fill had closed abutments (open ends on spill-through slopes were as common by the
+1930s); a street bridge's parapet (plain, as before).
+
+Left out, though recorded: the open concrete "skeleton" abutments of Hartrey Avenue and of both ends of the North Shore
+Channel viaduct (1925), drawn as closed walls; Dodge Avenue's two short approach spans each end (its bents stand at the
+kerbs); the fluted corner pylons, panelled breast and return wings of the state's grade separations of 1937 on the Skokie
+Valley Route (Deerpath Road; johnmarvigbridges.org 1818); panels and joints in any face; true arches between a concrete
+bent's columns (haunches stand for them); the station houses and stores that filled the embankment at the North Side's
+subways; the arch over the Pike River north of Kenosha (1906), drawn as a girder span. A side track's girders still end
+square where the abutment is on the slant (a gap of up to 1.3 m at one corner on the sharpest). A footpath that climbs a
+bank across a wing's line (Noyes Street) steps there with the ground.
+
+The Wilson to Howard drive's old failures ("the rails are only N m over the ground under the bridge", 32 of them): 17 are
+gone. They were the southbound track at the ends of bridges on the slant (the ground stepped square across all four
+tracks, and the bank's slope lay under the far ones) and spans under which the survey shows the bank carried across. The
+test now asks the world whether the train's own track is on the bridge (`world_on_bridge`: between the abutments, on the
+slant), and where it is not, checks that the ground there is the track's bed. 15 remain, none in the abutments: 13 under
+our track at Howard Street (s = 26,858 to 26,872), where the route's rails stand only about 3.0 m over the land at every
+surveyed column out to 40 m both sides from s = 26,800 to 26,950 (the even grade `tools/build_route.py` puts through
+Howard), the street being at the land's level, so that the girders hang a metre over the roadway; and 2 under the steel
+structure at Wilson (s = 20,745 and 20,758), where one surveyed column (8 m beyond the leftmost track) stands 4 to 5 m
+above its neighbours for two stations. Both are the route's and the survey's data, not the bridges' drawing.
+
+## Tower 18's two crossovers, and the Ravenswood round the Inner Loop late in the evening and on Sundays (not yet published)
+
+The open item was: "Tower 18 worked two crossovers (south of Randolph/Wells, and on Lake at LaSalle) that moved
+Ravenswood trains to and from the Inner Loop track (as they ran late evenings and Sundays). Give the Ravenswood course
+an alternative over the Inner track and let the junction logic choose it when the player's express is close behind, so
+the express keeps the Outer track clear." The owner's ruling while it was in hand: history decides, lay and work only
+what 1950 had.
+
+**What 1950 had (the sources).**
+- Tower 18 held two interlocking machines. One, of eleven levers, worked the junction. "The other machine had seven
+  levers and controlled two crossovers: one just south of Randolph/Wells, and one just east of the junction on Lake
+  Street at LaSalle. This second machine was used to switch Ravenswood trains to and from the Inner Loop track during
+  off-periods when all trains were routed via the Inner Loop to save the cost of several agents on the Outer Loop. As
+  such, it may have been installed early in the CTA period (this routing was instituted on January 15, 1950)"
+  (chicago-l.org, Tower 18). A towerman's captions to his photographs of 1962 on the same page call them the
+  "outer-to-inner" and the "inner-to-outer Loop" switches, the first protected by a signal for the Lake Street trains
+  south of Randolph and Wells, the second set for a Ravenswood train standing at Clark and Lake. The one in Wells Street
+  is "the Washington/Wells crossover two blocks south" of the tower.
+- The Ravenswood's route history (A. Kristopans, irm-cta.org): 31 July 1949, "Kimball to Outer Loop via Elevated day &
+  evenings"; Sunday 15 January 1950, "Rerouted via Inner Loop late evenings and Sundays"; 28 July 1951, Inner Loop on
+  Saturdays; 18 May 1952, Inner Loop "Mon-Fri midday and early evening" as well (which is why the towerman of 1962 says
+  "during non-rush hour"). So in June 1950: the Outer Loop by day and in the early evening, Monday to Saturday; the
+  Inner Loop late in the evening and all day Sunday.
+- Each train called at Randolph and Wells on the Outer track, crossed to the Inner track between there and Madison and
+  Wells, went round, called at Clark and Lake on the Inner track and came back to the Outer between there and the tower.
+- NOT FOUND, and so not done: any source that a local was turned onto the Inner track to let a North Shore train by.
+  The routing was by the hour and the day, to save station agents. What history does give the express is this: in the
+  hours the Ravenswood was on the Inner Loop, the North Shore's were the only trains on the Outer (the Evanston Express
+  ran in rush hours alone).
+- Towers 12 and 8: no crossover of 1950 was found for either beyond its own junction. The ones today's map has in
+  their approaches stay left out, as before.
+
+**The crossovers** (`tools/tower18.py`, `crossovers`; laid last by `tools/build_branches.py`). Each a curve away to the
+frog's angle, a straight, the same curve back; exact, at the junction's level, their timbers giving way to those of the
+tracks they join; no bents of their own, no third rail.
+- In Wells Street, off the Outer (west) track southwards onto the Inner: from 241.0 m south of our Lake Street track to
+  278.9 m, where the centre line of Washington Street crosses. 38.03 m over all between tracks 3.95 m apart.
+- In Lake Street, off the Inner (south) track westwards onto the Outer, which is our own northbound track: from
+  s = 10,195 (13 m east of the centre line of LaSalle Street) to s = 10,232.7; 37.74 m between tracks 3.90 m apart. It
+  ends 53.6 m short of where our curve begins.
+- ASSUMED: No. 6 frogs (1 in 6) and curves of 87 m (285 ft): with them a crossover between these tracks is 38 m long,
+  which is the length of the one today's map has at Washington Street. ASSUMED too: each one's place to within some
+  20 m, and that each was a single crossover of the hand the Ravenswood took (the text says "two crossovers"; the map
+  of the junction "between 1913 and 1969" on the same page draws a pair of opposite hands in Lake Street each side of
+  the junction, and one caption says "crossovers").
+- Today's map had a pair of scissors at Washington Street, the map's few points made into curves, its two hands
+  5.5 m from where they are now. It is taken out and laid again true. Its other hand, from the Inner track to the
+  Outer, is NOT of 1950 as far as any source goes. It is kept for one reason: the Metropolitan trains' course leaves
+  the Loop by it. Tower 8 as laid (0.2.26, two curves each way) takes a train west from the Outer track of Wells
+  Street; in 1950 those trains left from the Inner track at Tower 8. Take the hand out and their course goes by the
+  Lake Street crossover, 69 m of our own track and the Outer-Loop-around curve (it was tried: 8,286 m). It can go when
+  Tower 8 is laid as it was.
+
+**The second course** (`tools/build_cta_paths.py`, "Ravenswood by the Inner Loop"). As the Ravenswood's to Randolph and
+Wells; over the Washington Street crossover; round the Inner Loop; back to our own track by the Lake Street crossover;
+north as before. 21,156 m, 18 m shorter than the other round the Loop's four corners; calls at the same 28 stations;
+point for point the same as the Ravenswood's course for its first 9,231 m, to the facing points. It is the last in the
+list, so every other course keeps its number and the times its trains start. No train starts on it (`when` 3). It takes
+its two crossovers at the Loop's own 15 mph.
+- The other courses, against the file before: nine are the same to the point. The Metropolitan's is the same way
+  through the tracks and the same 8,280 m and 24 calls; its last 600 points (from the scissors on) lie up to 0.78 m
+  from where they were along the same rails, the scissors having moved. It had to be told to keep to the Inner track
+  at Randolph and Wells (twice: it goes round once and three quarters): with the new crossovers the way round by the
+  Outer track came out as short within a few metres.
+
+**The choice** (`src/cta.cpp`). The two courses are one up to the facing points at Washington Street, so a train is
+turned from one to the other by changing the course it is on, nothing else. The towerman sets the road while the train
+is between 260 m short of the points and the last place it could still stop short of them; in practice as it leaves
+Randolph and Wells. `cta_inner_loop_hours`: Sunday, all day; any day from 9:15 p.m.; and on to 5:30 a.m. ESTIMATED:
+9:15 p.m. for "late evenings" (the hour the same history's "early evenings" of the skip-stop service end by the CTA's
+leaflet of January 1950); the small hours (in 1950 no Ravenswood train came to the Loop between 1:00 and 5:30 a.m.;
+the model still runs them).
+
+**At a crossover of its course** a train
+- starts over it only if nothing would stop it before its last car is off it and standing on the next track; otherwise
+  it waits 12 m short of the points on the track it is on, or at the platform if it stands within a train's length of
+  that place (Randolph and Wells);
+- once past that place has the road: it does not give way, and others give way to it;
+- kept waiting ten seconds at a stand, is given the road ahead of the next train making for the same rails (ASSUMED
+  working: a towerman clearing the Outer track);
+- coming onto the player's track (Lake Street, northbound), waits for a moving train that will be at the switch within
+  three quarters of a minute, and for a standing one within 45 m of it; it never goes in front on the mere count of
+  seconds, as trains at other junctions do after 40 s.
+None of this touches a course without crossovers of its own, which is every other course.
+
+**Found on the way.**
+- Five pairs of platforms that were never there. The five stations of the southbound Loop line (Randolph and Wells to
+  Dearborn-State-Van Buren) have their place given along that line. The loop that builds the closed local stations of
+  the Skokie Valley took them for stations of ours at the same figure, and stood a pair of weathered platforms with
+  lanterns beside our own track, 14 m to 90 m beyond it: in Lake Street at LaSalle Street (s = 10,159 to 10,235, right
+  where the crossover is) and at Dearborn Street (9,909 to 9,985), and in Wabash Avenue at three places (8,939 to
+  9,015; 9,199 to 9,275 and 9,544 to 9,620, through the platforms of Madison and Randolph). Gone (`src/sim.cpp`).
+- No Inner Loop platform at those five stations: only the Outer track's was built, and the Lake Street and Metropolitan
+  trains stood at nothing. Each now has its Inner platform, house and stairs outside the Inner track (the track is
+  found by its points: 3.95 m off in Wells Street, 4.0 m in Van Buren Street), as each Loop station had.
+- A stand-off at Clark junction between a Ravenswood train and the North-South trains (`src/cta.cpp`). The Ravenswood
+  crosses the southbound North-South track there on a slant 60 m long. A Ravenswood train already too near to stop
+  short of that track braked all the same for a North-South train making for it and came to a stand with its front
+  just on the track; the North-South train stopped 25 m from that front, which is on rails the Ravenswood had still to
+  pass over; each then stood for the other, and every North-South train behind them. It was seen on a Sunday at noon
+  with the Ravenswood round the Inner Loop (its trains are at Clark junction 18 m of running sooner): one stood 693 s.
+  Nothing in it belongs to the Inner Loop, so it could have come at any hour. Now a course train that can no longer
+  stop short goes on over, and a North-South train stops for the rails a course train is running onto (80 m ahead of
+  it, if it is under way and giving way to no one), not only for those it stands on. After it: 3,000 s from noon and
+  from 6 p.m. on a Sunday with no train held over 100 s. On a weekday the same trains run as before (the counts under
+  Checks), a few of them some seconds earlier or later at Clark junction.
+- The North-South train "one fewer at noon" noted when Tower 18 was laid. It is the same southbound train, a few
+  seconds sooner at the subway portal (s = 14,745): before Tower 18 was laid it stood at s = 14,789, 44 m short of the
+  portal, at the 900th second and was counted; with Tower 18 laid it had gone in between the 892nd second and the
+  896th. No train was lost. Why it runs those seconds sooner was not traced. On this base the count at noon is 7
+  before and after.
+
+**Not done, or not known.**
+- The scissors' second hand and Tower 8 (above).
+- A Ravenswood train on a Sunday can stand a minute or more at Randolph and Wells, on the Outer track, for a train on
+  the Inner to clear Madison and Wells: the platform there is 136 m beyond the crossover and a six-car train (91 m)
+  cannot stand between. The model's Sunday service is its weekday midday one (ASSUMED intervals and lengths; six-car
+  Ravenswood trains came only in March 1951). Shorter Sunday trains would end it; lengths and intervals were left alone.
+- Whether Outer Loop platforms were shut in those hours, and where North Shore passengers then boarded: not found. The
+  platforms stand open.
+- The crossovers' signals, and the pair of opposite hands the map draws in Lake Street west of the junction.
+
+**Checks.** All with `tools/shot.cpp` (`CTALIST`, to which were added the day of the year, a southbound player
+(`CTASOUTH`), a log of the trains near a place every 5 s (`CTANEAR`), the longest any train stood on a crossover of its
+course, and the nearest a car on another track came to the player's train).
+- Fifteen minutes from 8:00, from 12:00 and from 17:30 on a Tuesday, the binary of the base against this one: the same
+  number of trains of every service at each hour (8:00 and 17:30: North-South 13, Ravenswood 12, Lake Street 3,
+  Metropolitan 9, Kenwood 1, Stock Yards 1, Evanston Express 11, South Side 4 and 4, Wells Street Terminal 1; noon:
+  North-South 7, Ravenswood 7, Lake Street 2, Metropolitan 9, Kenwood 1, Stock Yards 1, Evanston shuttle 1, South Side
+  3 and 2), none on the Inner course; the nearest two cars 3.1, 3.4 and 3.1 m in both; the longest stand on a switch
+  36 s, 0 s and 36 s in both (the 36 s is at s = 13,439, as before).
+- Tuesday from 10 p.m., the player's train northbound and then southbound through the Loop at 6 m/s: every Ravenswood
+  train past Washington Street on the Inner course (4 and 3 of them at the end; 2 more not yet come to the points);
+  none stood on a crossover (0.0 s); the nearest a car on another track came to the player's train 3.3 m (the tracks
+  are 3.9 m apart); none held over 100 s.
+- Sunday 4 June 1950 from noon, both ways: 4 on the Inner course, 3 not yet at the points; 0.0 s on a crossover; 3.4 m;
+  none held over 100 s; and 3,000 s from noon and from 6 p.m. the same.
+- A meeting at each crossover rendered from above every 5 s. Lake Street, the player northbound: the Ravenswood train
+  stands on the Inner track 12 m short of the points from the 545th second to the 578th while the player's train goes
+  by on the Outer, then crosses behind it (585th to 595th second). Washington Street, the player southbound on the
+  Outer: its train goes over the points from the 620th second to the 630th with a train on the Inner beside it; two
+  Ravenswood trains cross to the Inner after it (to the 690th second, and the 700th to the 715th), the second standing
+  short of the points until the first is clear.
+- The Evanston line: the same two crossovers in the same places (one list of side tracks); rendered from the same
+  cameras.
+- Regenerated: `src/gen/branches.cpp` (1,339 of 1,341 runs the same; the map's two scissors runs gone; three new runs
+  of 11 points; the Evanston line's section table longer by their points) and `src/gen/cta_paths.cpp` (as above).
+  `src/gen/junctions.cpp` and `src/gen/passing.cpp` unchanged; the route and the scene were not rebuilt, and nothing
+  here needs the scene built again. Both tools run again at the end give the files as committed, byte for byte.
+- The quick checks, once, on the code as it stands: 242,301 checks, 0 failed (the same count as the base). The drives
+  through the Loop (`segment 8 10` on both lines, `segment 0 12`) and the web build were NOT run: all testing was put
+  off to the publish. What they have to pass that is new: a switch on our own northbound track in Lake Street
+  (s = 10,195 to 10,232.7, trailing, from the left); an Inner Loop platform across the Inner track from the player's
+  southbound train at each of five stations; and CTA trains turned onto another course. The route's own track, its
+  length and every station's place are as they were.
+Not driven by hand.
+
+## The Field, One LaSalle Street, American National Bank and Bankers Buildings (not yet published)
+
+Four towers of LaSalle and Clark Streets, until now stacks of boxes drawn from estimates, are modelled as they stood in
+June 1950: the Field Building and the One LaSalle Street Building by `src/field_onelasalle.cpp`
+(`field_onelasalle_model`; the kinds `field_building` and `one_lasalle`), the American National Bank (Foreman State
+National Bank) Building and the Bankers Building by `src/foreman_bankers.cpp` (`foreman_bankers_model`; `foreman`,
+`bankers`). Each record in `data/skyline.json` now stands on OpenStreetMap's outline and carries a `"model"` block;
+its tiers follow the model (what its ground clears, where its name board stands). The order of work was the
+silhouette first: the plan and the heights from measurement, the outline checked beside photographs, and only then
+the windows and the entrances.
+
+- **The measured source: the county's lidar.** All four buildings stand, so their massing could be measured rather
+  than estimated from photographs. The Illinois State Geological Survey serves Cook County's lidar surface model of
+  2022 (`Elevation/IL_Cook_DSM_2022`, an image service of 1 ft cells, heights in US survey feet above NAVD88; the
+  bare ground beside it as `IL_Cook_DTM_2022`). A patch round each building was taken in Web Mercator (a square
+  there, so that a cell is the same size both ways), turned into the building's own frame (the street grid's east
+  and south about the middle of OpenStreetMap's outline) and read as level roofs: every roof, ledge and court floor
+  with its height and its extent, to about half a metre in plan and a few decimetres in height. The Loop's
+  sidewalks are at 180.85 m there (the median of the ground model over each patch), and heights are given over
+  that. What the lidar cannot give: anything under an overhang, the faces themselves (windows, materials), and what
+  has changed since 1950 (roof plant; the masts on the Bankers Building and One North LaSalle are today's and are
+  not drawn).
+- **What the old records had wrong** (each was marked estimated, confidence 1 to 3). The One LaSalle Street
+  Building and the American National Bank Building were drawn turned a quarter round, their long sides on Madison
+  and Washington Streets (55 by 31 m and 55 by 27 m): both have their long fronts on LaSalle Street (31.3 by 53.5 m;
+  34.9 by 55.6 m), and the old boxes reached over their neighbours' lots. The Bankers Building was drawn 52 by 40 m
+  with a court open north to Adams Street and its west third on the Rookery's lot: it is 37.9 m on Adams Street by
+  54.7 m on Clark Street, an H whose deep court opens east to Clark Street. The Field Building was drawn 50.5 m deep
+  with a tower 55 by 32 m and four corner towers 24 by 18 m: it is 57.2 m deep, its tower 67.7 m long and 18 to
+  22 m deep, its two wings on Adams Street 34.5 by 20.9 m.
+
+- **The Field Building** (Graham, Anderson, Probst & White, Alfred Shaw designer; built for the estate of Marshall
+  Field in three units: the LaSalle Street part 1932, the Clark Street part 1933, the tower 1934), 135 S. LaSalle
+  Street: the north side of Adams Street from LaSalle to Clark Street, 290 m north of the 'L' on Van Buren Street and
+  190 m east of the 'L' on Wells Street. Sources: the Commission on Chicago Landmarks' preliminary summary (1990, with
+  Bob Thall's photographs; archive.org, CityOfChicagoLandmarkDesignationReports, FieldBuilding); the National
+  Register's nomination of the West Loop-LaSalle Street Historic District (2013; NPGallery, reference 12001238), its
+  account of the building and its photographs 8, 36 and 37 of 2012; Chicagology (skyscrapers018: the Chicago
+  Tribune of 26 March 1931, 9 April 1932 and 3 January 1959, the architects' drawings, a photograph from the
+  south-south-west of 1934, the land use survey's map of 1942); Wikipedia; Curt Teich's postcard no. 150 (the
+  Newberry Library, on Wikimedia Commons) and photographs of 2006 to 2018 (Commons); the lidar surface; OpenStreetMap's
+  outline (way 64888258, 97.7 by 57.2 m) and its building parts.
+  - "The Field Building occupies half of a city block ... composed of multiple tower-like masses rising from a
+    rectangular, four-story base. The central tower is deeply set back from the street facades and rises to a height
+    of 42 stories, while massive towers at each corner of the building extend from the base to a height of 23
+    stories. The streamlined facades are composed of limestone, with black granite at the first floor ... nearly
+    identical facades on both LaSalle and Clark Streets. Each features a monumental entrance ... a five-story
+    opening with a sleek, black granite surround and slender, white marble piers ... continuous piers with recessed
+    windows and dark spandrels ... aluminum trim, and spandrels near the base of the building are also accented
+    with fluted aluminum panels" (the nomination). "A forty-three-story, oblong, slab-like central tower flanked by
+    the simple cubic forms of four twenty-two-story wings"; Condit: "a dense array of uniform vertical limestone
+    bands topped by a horizontal spandrel that simply marks the outer face of the parapet at the roof" (the
+    Commission). "The floor numbers go to 44, but since there is no 13th, the building actually is 43 stories high,
+    up 535 feet from the sidewalk level" (the Tribune, 1959).
+  - *The plan* (the lidar; the frame's middle is the tower's own axis, 0.95 m east of the outline's middle): the
+    base of four storeys over the whole lot, its roof at 18.1 m; the tower in the middle, 67.7 m long east and west,
+    its middle part 42.9 m long and 22.3 m deep, an end part 12.4 m long and 18.1 m deep at either end; four wings on
+    the lot's corners, the two on Adams Street 34.5 by 20.9 m with a court 28.7 m wide between them over the base,
+    open to Adams Street, the two on the alley 16 by 20.5 m; on LaSalle Street and on Clark Street a court 15.8 m
+    wide and 15 m deep over the base between a north and a south wing, the tower's end at its back, its front the
+    entrance; a north range between the two north wings, its face 4.3 m behind the alley's lot line, joined to the
+    tower, with two shafts 6 by 2.6 m against the tower's north face.
+  - *Heights over the sidewalk* (the lidar): the wings' walls 82.0 m (their roofs' ledges, 3.4 m wide; parapets
+    about 82.9), their set-back tops 91.8; the north range 97.6, its parapet 99.1; the two shafts 152.5; the tower's
+    ends stepped in 2 m at 151.8, its end parts' roofs 159.7 and parapets 160.9; its middle part's roof 161.0 and
+    its parapet 164.0 m (538 ft: the Tribune's 535 ft "from the sidewalk level" is this parapet, within a metre), two
+    penthouses on the roof at 163.4 and 164.1, under the parapet's line.
+  - *Drawn:* the wings and the tower as piers of limestone running up unbroken with a strip of windows and dark
+    spandrels set back half a metre between each two, ending under a plain band and the parapet; the bays as
+    counted on the photograph of 1934 and the photographs of 2012: on the tower's long faces fourteen in the middle
+    part and three in each end part, five on its ends; eleven on a south wing's Adams Street front and six on its
+    LaSalle or Clark Street front; the 2nd to 4th floors with spandrels of aluminium; the ground storey of polished
+    black granite with shop windows; the wings' set-back tops as plain blocks with a row of square windows (the
+    photograph of 1934: one to a bay); the tower's ends above their ledges set back with a row of small square
+    windows (the photograph of 2012); the two entrances, each a wall of black granite across its court and in it five
+    fluted piers of white marble under a lintel cut with a zigzag, four revolving doors under their numbers and a
+    screen of glass and dark fluted metal over them, the lobby lit behind, a flagpole leaning out either side; the
+    base's front on Adams Street between the wings; the alley's side plain, with freight doors; two slender poles on
+    the tower's roof (the postcard).
+  - *After dark:* the offices' windows one by one (about a fifth of them), the shops and the two lobbies at dusk. No
+    floodlighting of the building was found, and none is drawn.
+  - ESTIMATED: the storeys (the ground storey 5.6 m, the 2nd to 4th floors 4.17 m each to the base's roof, then
+    3.55 m: the wings' 18 storeys between 18.1 and 82.0 m; the tower's 43rd floor's ceiling at 156.55 m, the plain band
+    over it to the parapet); the piers' and the windows' sizes (a strip 42 percent of a bay); the bays on the courts'
+    sides, on the north wings and on the north range (by a module of about 3 m; none of these faces was found in a
+    photograph); the entrance's sizes (the marble frame 10.6 m wide and 16.3 m high, from the photographs of 2006);
+    the poles' heights. ASSUMED: the limestone's shade after sixteen years of the Loop's smoke (lighter than the
+    towers of the 1920s beside it); the spandrels' dark gray; the shops' fronts; the freight doors on the alley; the
+    two shafts' facing; the flagpoles at the entrances (photographs of 2006 to 2013) and the poles on the roof (a
+    postcard of the 1930s or 1940s) standing in 1950. Zenith's FM station W51C, later WEFM, broadcast from the top
+    floor from 1940 (Wikipedia): its aerial's form was not found, and the roof's western pole stands for it.
+  - NOT DONE: the chamfered corners the Commission's caption speaks of (the corners are drawn square); the lobby's
+    arcade; the bronze and aluminium ornament of the shop fronts; the square windows of the wings' tops as later
+    photographs show them (fewer, with louvres).
+  - Triangles close to and far off: 19,106 and 1,882.
+
+- **The One LaSalle Street Building** (K. M. Vitzthum & Co. with John J. Burns, 1929-30), 1 N. LaSalle Street at the
+  north-east corner of Madison Street, 150 m east of the 'L' on Wells Street and 380 m south of the 'L' on Lake Street,
+  down LaSalle Street. Sources: the Commission on Chicago Landmarks' preliminary summary (1992; archive.org,
+  CityOfChicagoLandmarkDesignationReports, OneNorthLasalleBuilding), with Bob Thall's photographs of the tower's
+  setbacks and of the entrance; the National Register's district nomination (2013); Wikipedia; photographs of 2007
+  and 2012 (Wikimedia Commons, Category:One North LaSalle: from LaSalle and Madison Streets, and the LaSalle Street
+  front from below); the lidar surface; OpenStreetMap's outline (way 64888440, 31.25 by 53.46 m) and its parts.
+  - "Anchored securely on a five-story base, the building, sheathed above its granite-faced first floor in Bedford
+    stone, streams straight up to a height of 530 feet with a total of forty-nine stories. Above the base a recessed
+    tower rises in three slab-like parts, each one successively decreasing in height as the structure soars upwards.
+    The tower is flanked at the front by two projecting wings ... Tightly enclosed by narrow end bays with fluted
+    corners, the piers rise in clean, unbroken lines to the tapered square of the roof top ... Within these vertical
+    window bands, terra-cotta spandrels" (the Commission). "Rectangular in plan, the building is sited with its
+    longer facade along LaSalle Street. Above the 5-story base, the center portion of the building is setback from
+    LaSalle Street and rises to form a wide, central tower that extends beyond flanking, 24-story building wings ...
+    The building's primary entrance is centered on LaSalle Street and is slightly recessed within a monumental,
+    4-story opening" (the nomination). Leon Hermant's relief panels of La Salle's explorations stand at the fifth floor.
+  - *The plan* (the lidar, which lies about 0.7 m east of the outline): the base of five storeys over the whole lot,
+    its roof at 18.1 m; the main block over the lot but for a recess 21.7 m wide and 3.6 m deep in the middle of the
+    LaSalle Street front, between two wings 16.3 and 15.4 m wide, and a court 17.1 m wide and 8.4 m deep on the east
+    side; the tower's first stage 19.2 m east and west by 36.0 m, its west face the recess's back, its middle 2.4 m
+    west and 0.7 m south of the lot's; the second stage 14.8 by 34.1 m; the third 12.5 by 29.7 m.
+  - *Heights over the sidewalk* (the lidar): the walls on the two streets 80.2 m, the storey over them set back 3.5 m,
+    to 83.2; penthouses against the tower's ends 86.4 and 87.3; the tower's stages 119.2 and 145.4 m, its roof 160.5
+    (530 ft is 161.5 m, the wall's top as drawn), a penthouse on the roof to 165.5. Nineteen, thirty-one, thirty-nine
+    and forty-four storeys of 3.25 m over the base's 18.1 m give those four levels to within 0.4 m: the 24th floor
+    (the sources' wings), the 36th, the 44th and the 49th (the sources' height); so the stages are 12, 8 and 5
+    storeys, "each one successively decreasing in height".
+  - *Drawn:* the base on the two streets, each bay with a shop window in gray granite, a tall opening for the 2nd to
+    4th floors in a bronze frame and a pair of small windows between carved panels at the 5th (seven bays on Madison
+    Street, four to each wing on LaSalle Street: the photograph of 2012); the entrance in the middle of the LaSalle
+    Street front, a recess four storeys high in a carved frame, doors under a bronze grille and ONE LA SALLE STREET
+    BUILDING in bronze letters over it (Thall's photograph; the building's first name); the shaft as narrow piers
+    with wide windows and dark terra cotta spandrels between, 2.41 m apart: nine strips in the recess and on up the
+    tower's west face through all three stages, between solid end bays each with a column of single windows (the
+    photograph from below, 2012), ten strips on Madison Street and four on each wing between solid corner bays; the
+    25th storey set back; the tower's stages with their ledges, the piers' heads standing over the second stage's
+    ledge and over the top (the lidar shows heads about 5 m high along the second ledge; Thall's photograph); the
+    penthouse; the alley's side and the lot line in brick with punched windows.
+  - *After dark:* the offices' windows one by one, the shops and the lobby at dusk; no floodlighting was found, and
+    none is drawn.
+  - ESTIMATED: the storey (3.25 m) and the base's division (the ground storey 5.2 m, the tall openings to 14.6 m);
+    the strips' pitch (the recess's 21.7 m over nine strips) and with it the ten strips on Madison Street (nine or
+    ten in the photograph) and the four on each wing; the ends' bays (five, four and three strips on the three
+    stages' short faces); the entrance's size (7.6 m wide, to 14.3 m); the piers' heads. ASSUMED: the limestone's
+    shade after twenty years of smoke; the east faces of the tower like its west; brick on the alley's side, on the
+    lot line and in the east court, with their windows; the penthouses' walls; the shops' fronts; the roof's
+    penthouse standing in 1950.
+  - NOT DONE: Hermant's reliefs (plain raised panels stand for them), the entrance's ornament, the fluted corners
+    and the taper of the top the Commission speaks of (the top stage is drawn upright). The lattice mast on the
+    roof today is later and is not drawn.
+  - Triangles close to and far off: 13,054 and 1,882.
+
+- **The American National Bank Building** (Graham, Anderson, Probst & White, 1928-30), 33 N. LaSalle Street at the
+  south-east corner of Washington Street, next north of the One LaSalle Street Building across the alley (Calhoun
+  Place), 155 m east of the 'L' on Wells Street and 320 m south of the 'L' on Lake Street. Built as the Foreman State
+  National Bank Building; the bank "was liquidated shortly after in 1931", and "beginning in 1933, the American
+  National Bank and Trust leased space in the building and the building's name was changed to reflect this new
+  tenant" (the nomination): so the record's name for 1950 stands. Sources are thin: the National Register's district
+  nomination (2013), its account and its photograph 5 (LaSalle and Washington Streets, 2012); one photograph of the
+  LaSalle Street front from below (2015, Wikimedia Commons, Category:33 North LaSalle); the Council on Tall Buildings
+  (479 ft, 38 floors); the lidar surface; OpenStreetMap's outline (way 145625873, 34.9 by 55.6 m). The old record
+  said "No dimensions or massing description found online; everything estimated", and had the building turned a
+  quarter round and 15 m off.
+  - "Located on a corner lot and is rectangular in plan, with its longer facade on LaSalle Street. The building has
+    primary facades on both LaSalle and Washington Streets and is composed of a 38-story central tower, flanked by
+    two 22-story sections. The building's five-story base is clad in gray granite and the floors above are of
+    limestone with dark-colored, terra cotta spandrels. The facades are detailed with low-relief, Art Deco ornament
+    and verticality is enhanced through recessed windows and spandrels between uninterrupted piers. The building's
+    main entrance is located on LaSalle Street and is marked with a monumental, four-story entrance surround ...
+    Alterations are limited to window replacement" (the nomination).
+  - *The plan* (the lidar, which lies about 0.7 m east of the outline): the main block 28.25 m on Washington Street
+    by the lot's whole 55.6 m on LaSalle Street; on the lot's east 6.6 m nothing stands over the base (roofs at 17.4
+    and 24.5 m); a light court on the main block's east side, 6 by 13.5 m, its floor at 38.4 m; the tower over the
+    middle of the LaSalle Street front and a metre behind it, 17.6 m east and west by 25.2 m, its middle 1 m north of
+    the lot's, with a top stage set in 1.1 to 1.9 m; a shoulder 8.9 by 4.9 m against the tower's north face and one
+    8 by 3.2 m, with a lower step 2 m deep, against its south face.
+  - *Heights over the sidewalk* (the lidar): the main block's roofs on the two streets 81.0 m; behind them two
+    storeys more, set back 3.5 to 6 m from LaSalle Street and 6.5 m from Washington Street, to 88.6 (84.9 round the
+    court); the north shoulder 130.5, the south 134.8 and 128; the tower's ledge 141.5; its top stage 145.6 to 146.3
+    (479 ft is 146.0 m).
+  - *Drawn:* the base of gray granite, each bay with a window in the ground storey, a tall opening for the 2nd to 4th
+    floors between fluted piers with dark bronze frames, and a pair of square windows at the 5th (the nomination's
+    photograph 5); the entrance under the tower, an opening four storeys high in a carved surround with a bronze
+    grille over the doors; on LaSalle Street the north section's five strips of windows with dark spandrels, the
+    tower's face (at either end two columns of single windows in solid stone, six strips between) and the south
+    section's six, as the photograph of 2015 shows them; ten strips on Washington Street; the tower rising a metre
+    behind the front from the 22nd floor's roof to a parapet over its ledge, its top stage with tall narrow openings;
+    the two shoulders; the set-back storeys; brick with punched windows on the alley's side, the east side and in
+    the court.
+  - *After dark:* the offices' windows one by one, the banking floors' and the lobby's at dusk; no floodlighting was
+    found, and none is drawn.
+  - ESTIMATED: the storeys (the base 18.8 m: the ground storey 5.2 m, the tall openings to 15.2; then 3.66 m, 17 of
+    them to the 22nd floor's roof at 81.0 and 33 to the 38th floor's ceiling at 139.6 under the ledge: fitted to the
+    sources' storey counts and the lidar's levels, not counted); the bays on Washington Street and on the tower's
+    north, south and east faces; the base's bays (three, the entrance between two pairs, four on LaSalle Street; six
+    on Washington Street) and the entrance's size; whether the tower's face stands back a metre below the 22nd
+    floor too (drawn flush there: the lidar sees only its top); the top stage's openings. ASSUMED: the limestone's
+    shade after twenty years of smoke; the granite's gray; brick on the alley's side, the east side, the court and
+    the base's east end, with their windows; the set-back storeys' walls.
+  - NOT DONE: the low-relief ornament, the crowns of the two sections (the photograph shows their top two storeys
+    with tall openings and carving; a plain band stands for them), the bank's name or signs (none was found for
+    1950), the banking hall. No photograph of about 1950 was found: the confidence is 3.
+  - Triangles close to and far off: 9,360 and 1,292.
+
+- **The Bankers Building** (Burnham Brothers, 1927; today the Clark Adams Building), 105 W. Adams Street: the west
+  side of Clark Street from Adams Street to Quincy Street, with an alley between it and the Rookery; 250 m north of
+  the 'L' on Van Buren Street, up Clark Street, and 215 m east of the 'L' on Wells Street. Sources: the National
+  Register's district nomination (2013), its account and its photograph 37 (2012, from the Federal Plaza); the
+  Council on Tall Buildings (476 ft to the top of the architecture, the top floor 456 ft, 41 floors); the Newberry
+  Library's postcard no. 314 of the 1920s (from the north-east) and Curt Teich's no. 136, a bird's-eye view from the
+  Board of Trade of the 1930s or 1940s (from the south-west), both on Wikimedia Commons; photographs of 2013 to 2022
+  (Commons, Category:Clark Adams Building: the Clark Street side from the Federal Plaza, the top, the entrance from
+  below); the lidar surface; OpenStreetMap's outline (way 73711002, 37.85 by 54.65 m) and West Quincy Street's
+  centre line 6 m south of it. The Commission on Chicago Landmarks' preliminary summary was not read (the city's
+  site refuses automated requests).
+  - "Located on a corner lot, the building has primary facades on both Clark and Adams Streets, with the building's
+    main entrance on Clark Street. The building is 41 stories overall and is composed of stepped massing. Above the
+    four-story base, the building is H-shaped in plan presenting a deeper U shape to the Clark Street facade and a
+    shallower light court above the seventh floor along the alley. This U extension terminates at the 23rd floor and
+    the center shaft extends another 18 stories creating a dramatic tower. The building's base is of cast stone set
+    on a granite bulkhead. The stone extends to the fifth floor where the building transitions to brick cladding.
+    Recessed spandrels accentuate the building's verticality ... detail at the fifth floor cornice line and at the
+    pediment above the fourth floor where the deep light court begins ... Exterior alterations include: remodeled
+    storefronts, typically within original openings; window alterations; and air conditioning units cut into walls
+    ... Replacement brick at repairs is lighter, presumably intended to match the original brick, which is now
+    heavily soiled" (the nomination).
+  - *The plan* (the lidar, which lies about 0.7 m east of the outline): the base of four storeys over the whole lot;
+    over it an H, a block along Adams Street and one along Quincy Street, each the lot's whole width and about 17 m
+    deep, joined by a middle range; between the blocks on Clark Street a court 20.9 m wide and 12 m deep over the
+    base, and on the alley a court 5.7 m deep over the 7th floor; the tower over the middle range, its shaft 13.9 m
+    east and west by 39.2 m, its long axis north and south; the tower's two ends stop at the 36th floor, each with
+    a penthouse 6 m wide, and its middle part, 10.2 by 21.4 m, goes on to the 41st.
+  - *Heights over the sidewalk* (the lidar): the base's roof in the Clark Street court 16.5 m; the alley court's floor
+    26.0 to 26.6; the H's roofs 80.4 (the 23rd floor), the middle range's 84.0, penthouses on them to 85 and 87; the
+    tower's ends 124.5, their penthouses 128.0; the middle part's roof 141.5, the highest point 145.8 (476 ft is
+    145.1 m). Nineteen, thirty-two and thirty-seven storeys of 3.363 m over the base give 80.4, 124.1 and 140.9 m:
+    the 23rd, the 36th and the 41st floors.
+  - *Drawn:* the base on the three streets in cast stone on a dark granite bulkhead, each bay with a shop window and
+    a pair of windows to the 2nd, 3rd and 4th floors, a cornice over the fourth, the fifth floor in stone under its
+    own cornice line; the main entrance in the middle of the Clark Street court's base, a doorway in black granite
+    with a granite panel over it (a photograph of 2013 from the door: the panel carries the name and MCMXXVII) and
+    the pediment over the fourth floor; the blocks in buff brick, a pair of windows to the bay between piers running
+    up unbroken, with cream sills and darker recessed spandrels: three bays on each block's Clark Street end between
+    broad corner piers (the photographs of 2012 and 2014), seven on Adams Street and on Quincy Street; the tower's
+    long faces with fourteen columns of single windows, three to each end and eight between (the photograph of
+    2014), its east face carried down into the court; the middle part's long faces with the eight middle columns
+    going on as four columns of single windows between two broad corner piers, in each of those a pair of windows
+    to four storeys and a small square light over them (the same photograph); a terra cotta band, a parapet and a
+    row of finials on the blocks, on the tower's ends at the 36th floor and on its top (the two postcards show
+    Gothic crestings with pinnacles there; the photographs of 2012 on show plain parapets); the penthouses; the
+    alley's side and its court in darker brick with single windows.
+  - *After dark:* the offices' windows one by one, the shops and the lobby at dusk; no floodlighting was found, and
+    none is drawn.
+  - ESTIMATED: the storey (3.363 m) and the base's division (the ground storey 5.0 m, three storeys to 16.5 m); the
+    seven bays on Adams Street (the postcard does not let them be counted surely); the courts' sides (four
+    columns); the pediment's and the entrance's sizes; the finials' form and height (1.2 to 1.8 m; 476 ft is taken
+    to their tops). ASSUMED: the crestings still standing in June 1950 (no dated photograph between the linen
+    postcard and 2012 was found); the brick's shade after twenty-three years of smoke, between the postcard's buff
+    and today's near black; Quincy Street's front like Adams Street's (it is seen only edge on); the tower's west
+    face like its east, its ends with five columns and the top stage's ends with three; the alley's side; the
+    shops' fronts; the name on the entrance's panel in 1950 (drawn bare); the penthouses standing in 1950.
+  - NOT DONE: the crestings' real form (pinnacles, corner turrets and traceried top storeys in the postcards), the
+    carved panels and relief spandrels of the base, the blocks' two top storeys with their taller frames, the
+    Burlington Railroad's ticket office at the corner (the nomination: there in 1940; no picture found). The
+    lattice mast on the roof today is later and is not drawn.
+  - Triangles close to and far off: 13,718 and 1,937.
+
+### What the next making of the scene does about these four (added at the merge)
+
+The old records of the One LaSalle Street and American National Bank Buildings lay a quarter turn round and the
+Bankers Building's reached over the Rookery's lot, so their ground kept ordinary buildings out of lots that are not
+theirs. With the records right, the next making of the scene lets those lots fill again: the Rookery, 111 West
+Washington and 120 West Madison come back, and a stray block inside the American National Bank's LaSalle Street
+front goes. One outline that would come back is not of 1950: St. Peter's Church at 110 West Madison Street was
+finished in 1953. It is named in `BUILDINGS_NOT_IN_1950` in `tools/build_scene.py` (the only outline of that name
+in the extracts), so its lot stays open ground. What stood there in June 1950 is not established.
+
+## The Civic Opera Building, the Morrison Hotel, the Mather Tower and the American Furniture Mart (not yet published)
+
+Four more of the tall buildings of June 1950, until now stacks of boxes, are modelled as they stood: the Civic Opera
+Building and the Morrison Hotel by `src/opera_morrison.cpp` (`opera_morrison_model`; the kinds `civic_opera` and
+`morrison`), the Mather Tower and the American Furniture Mart by `src/mather_furniture.cpp` (`mather_furniture_model`;
+`mather` and `furniture_mart`). Their records in `data/skyline.json` carry a `"model"` block and tiers that follow the
+models (what their ground clears). For the three that stand, the masses and every height are measured on Cook County's
+lidar surface model of 2022 (Illinois State Geological Survey, `IL_Cook_DSM_2022`, 1 ft cells, read in each building's
+own frame over the sidewalk's level from `IL_Cook_DTM_2022`), the Mather Tower's thin octagon excepted (the surveys
+smear it; it is measured on a photograph of 1928); the survey shows the buildings as they are now, so what differed in
+1950 is from period photographs and named below. The Morrison Hotel is gone and nothing of it is measured. Far off (beyond the near skyline's 4.5 km) each is its
+masses and a pane to every three storeys of a bay, no ornament.
+
+- **The Civic Opera Building** (Graham, Anderson, Probst & White, 1927-29; opened 4 November 1929; the Kemper Insurance
+  Building from the end of 1948), 20 North Wacker Drive: the block between Wacker Drive (the old Market Street), Madison
+  Street, Washington Street and the river, 470 m west of the 'L' on Wells Street. Triangles close to and far off: 29,307
+  and 3,504. Sources: the Chicago Tribune of 20 November 1926, 4 and 16 January 1928, 4 November 1929 and 10 January 1959,
+  the longitudinal section of 1929 and the photographs of 6 September 1929, of the river front in 1929, of the Madison
+  Street bridge about 1930, of the Market Street stub in 1934 and of the building with the Kemper sign (Chicagology,
+  skyscrapers014); the lidar survey; the county's orthophotograph of 2018 (`IL_Cook_2018`); OpenStreetMap's outline (way
+  124865443); photographs of 1968 and 2006-2021 and a postcard of about 1930 (Wikimedia Commons, Category:Civic Opera
+  Building (Chicago, Illinois)); Television Digest's directory of 1949 (lantern.mediahist.org) and WMAQ-TV's booklet of
+  1968 (richsamuels.com); Wikipedia's "Civic Opera Building" and "Civic Opera House".
+  - "Rising 270 feet from the ground level will be the main body of the edifice, 21 stories high. It will have a frontage
+    of 400 feet on Wacker drive, 190 feet on Madison street, and 150 feet on Washington boulevard ... The additional 21
+    stories of the central tower, of which the base dimensions will be 240 feet by 70 feet, will rise to a height of 550
+    feet ... The building will be U-shaped ... An impressive colonnade will extend along the entire 400 feet of Wacker
+    drive frontage. Entrance to the opera house will be through a south end of the colonnade, entrance to the small
+    theater through the north end" (Tribune, 16 January 1928). "Counting the three floors under the peak roof, the
+    building rises to a height of 45 stories. Its exterior is largely Indiana limestone ... There are two TV transmitter
+    towers - NBC and ABC - on the roof ... The seating portion of the theater goes up seven floors and the stage 13
+    stories" (Tribune, 10 January 1959).
+  - *The plan and the heights* (the lidar survey; over the Wacker Drive sidewalk, 182.7 m above the sea): 120.6 m along
+    Wacker Drive, 56.5 m on Madison Street, 45.5 m on Washington Street, the river wall a broken line askew to the grid;
+    the colonnade 111 m long and 5.6 m deep, its roof 11.3 m, its end pavilions 13.8 m; the slab on Wacker Drive 19.9 m
+    deep, its roof 85.2 m (279 ft); a wing 20.4 m wide at either end, its attic 88.2 m; the tower 58.4 m long, flush with
+    the Wacker Drive wall, its parapet 154.5 m, a shoulder of 13.4 by 6.7 m at either end to 140.4 m, the middle 17 m of
+    its river face standing 1.2 m forward and rising to an arched head at 165.8 m; an attic set back behind the parapet
+    to 160.5 m; the hipped roof's ridge, north and south, 40 m long at 168.9 m (the cited 555 ft is 169.2 m). Between
+    the wings the opera house: the auditorium's roof 29.5 m, the stage house 54.0 m, the scenery floors north of it
+    49.0 m, the block along the river south of the stage 47.2 m, a lower bay beside either wing 39.8 m. The photographs
+    of 1929 and of the 1950s show the same masses; no later change of them was found (the Lyric Opera's works of 1993-96
+    were inside).
+  - *Drawn:* the colonnade (eighteen bays of columns between two pavilions with segmental pediments, THE CIVIC OPERA
+    HOUSE on the south one and THE CIVIC THEATRE on the north, a lantern hung in each bay, the lobbies' glass behind);
+    the base of three storeys on the other fronts (a tall opening under a pediment in each bay, a wreath over it, the
+    balconies' band, the fourth storey between two belts); the shaft in bays of paired windows between piers that run
+    up unbroken; the wings' top three storeys in tall openings between the piers and the attic over them, the piers
+    ending as finials; on Wacker Drive under the tower eleven bays whose fifth to ninth storeys have spandrels of dark
+    metal under a carved head; the tower's faces, its flanks' top three storeys in tall arched openings with a round
+    window over each, the parapet's finials, the shoulders; the river wall, blank to the balconies' band at 25 m, five
+    tall windows either side of the stage house's front (an arched window over a balcony, a curved head) and the name
+    carved in it; the rear walls over the opera house's roofs; the attic, the gray hipped roof with copper gutters; the
+    two television masts on the ridge with a red lamp each; the letters KEMPER INSURANCE over the river front.
+  - *June 1950.* Lumbermens Mutual Casualty, of the Kemper group, bought the building on 30 November 1948 and renamed it.
+    WENR-TV (ABC, channel 7) had its studio and transmitter in the building from 17 September 1948, its antenna 670 ft
+    above the ground; WNBQ (NBC, channel 5) its transmitter there from 9 October 1948, 625 ft (Television Digest, 1949):
+    the two masts are drawn with their antennas centred at those heights (204.2 and 190.5 m). The sign is drawn from a
+    photograph that shows the masts (so later than autumn 1948) and was published with the Tribune's article of 10
+    January 1959; Wikipedia has the sign "during the 1950s and 1960s". `O_KEMPER_SIGN` in the source turns it off.
+  - *After dark:* the colonnade's lanterns and the lobbies from dusk ("light will flash from the fifty-five massive
+    lanterns and lamps which sway and gleam along the 365 feet of the colonnade", Tribune, 4 November 1929), the offices
+    one by one (about a fifth), a red lamp on each mast. No floodlighting was found, and none is drawn; the sign is not
+    lit (no source for its lighting).
+  - ESTIMATED: the storeys' heights (the base 14.6 m, the fourth storey to 18.3 m, fifteen of 3.66 m, the wings' arcade
+    to 84.4 m; the tower's 3.647 m) from the photograph of 6 September 1929; the bays (nine on Madison Street and five
+    on each wing's Wacker Drive end counted on the photographs; fifteen between on Wacker Drive; seven on Washington
+    Street; two wide bays on the wings' river ends); the river wall's levels (the balconies 25.5 m, the tall windows to
+    45.4 m); the masts' forms (poles with a superturnstile's bays) and which stood at which end of the ridge; the sign's
+    size.
+  - ASSUMED: the Wacker Drive face of the tower's middle (five even bays; the flanks' tall openings are on the
+    photograph of 2015); the wings' and the slab's inner faces and the rear walls of buff brick over the opera house's
+    roofs; the roof's gray unchanged since 1950 (its covering not found); the limestone's soot (the colour photograph
+    of 1968); the sign in place by June 1950; the lanterns in use in 1950; the mast lamps; the name carved on the river
+    wall as original.
+  - *Position and the scene.* The record stood 5 m from the outline's middle; it now stands on it (41.8825595,
+    -87.6374793), the grid turned 1.1 degrees. Its ground tiers follow the plan (the slab, the colonnade, the two wings,
+    the opera house). The scene draws the river's east bank a few metres west of the river wall, which in truth stands
+    in the water; the river's outline is the scene's, not changed here.
+
+- **The Morrison Hotel** (Marshall & Fox, from 1913; the tower section Holabird & Roche, 1925; a fourth section 1930-31;
+  razed 1965 for the First National Bank's tower), the south-east corner of Clark and Madison Streets, 260 m east of the
+  'L' on Wells Street. Triangles close to and far off: 24,510 and 2,206. Nothing of it stands and no measured plan was
+  found, so nothing here is measured on the building. Sources: the Chicago Examiner of 29 October 1911, the Inter Ocean
+  of 10 April 1913, the Chicago Tribune of 20 March 1928, 12 January 1940 (with a map of the hotel's four sections), 9
+  April 1953 and 3 January 1965, a photograph of 1925 from the north-west and one of about 1960 from the north-east
+  (Chicagology, skyscrapers035); postcards of about 1930 and one dated 1941 (Curt Teich, the Newberry Library's collection through
+  CARLI) and a colour postcard of about 1950 (Chicago YIMBY's article on the hotel); the county's air photograph of 1938
+  (`cook1938`); OpenStreetMap's centre lines of Clark and Madison Streets; Wikipedia's "Morrison Hotel (Chicago)".
+  - "The first section of 21 stories was erected in 1911 ... located at 71 to 79 West Madison. The second section ... was
+    built a few years later, at the southeast corner of Madison and Clark. This was followed, in 1925, by the third or
+    tower section, of 42 stories, with 860 rooms, fronting at 15 to 29 South Clark. The fourth section, of 450 rooms,
+    located at 67 West Madison, was built in 1930 ... [it] was sliced off the building in 1937 to become the Hotel
+    Chicagoan. All openings between this and the adjoining units were bricked up" (Tribune, 12 January 1940; the First
+    National Bank bought the Chicagoan in April 1953 and it was joined to the Morrison again: in June 1950 the east
+    quarter of the block was another hotel in the same walls). "The first two floors will be of white Vermont granite.
+    The nineteen stories remaining will be of red brick and white terra cotta" (Inter Ocean, 10 April 1913).
+  - *The plan* is the Tribune's map, which is drawn to scale (the first section's "67 1/2 by 190 foot plot" fits it both
+    ways): the corner section 28.5 m on Madison Street by 29.9 m on Clark Street, the tower section 28.5 by 34.9 m south
+    of it, the first section 20.6 m wide and 57.9 m deep to the alley, the fourth 18.8 m wide; 67.9 m on Madison Street
+    and 64.8 m on Clark Street in all, laid on the two streets' lines (each street 80 ft wide about OpenStreetMap's
+    centre line), the grid turned 1.15 degrees. The air photograph of 1938 shows the same arrangement: one block at the
+    corner, a light court open to the alley between the rear wings of the first and fourth sections, the tower over the
+    south end of the Clark Street front.
+  - *The tower* stands over the Clark Street front of its section, its west face the front's own (the photograph of
+    1925, the postcard of about 1950) and its north face about on the line between the second and third sections; 526 ft
+    (160.3 m) is the height cited, without a first source, and 45 or 46 storeys (the Tribune says 42).
+  - *Drawn:* the two street fronts under one cornice (shops, a storey of tall round-arched windows in rusticated stone,
+    a storey between two white bands, fourteen storeys of paired windows in the brick, a storey between bands, three
+    more, the frieze and cornice; ten bays on Madison Street as the photograph of about 1960 shows, nine on Clark
+    Street), the entrance's canopy on Madison Street and one on Clark Street; the rear wings, the court with its low
+    roof and skylight, the east wall blank where the Hartford Building stood against it; the tower's four faces ribbed
+    with brick piers, its corners cut back for the top five storeys, the band at its head, the top stage set in with
+    tall windows between terra cotta piers, the penthouse and two flagpoles; the blade sign MORRISON at the corner.
+  - *June 1950.* The roof sign HOTEL MORRISON of the 1925 photograph and the cards of about 1930 is not on the card the
+    Newberry Library dates 1941 nor on any later picture, and is not drawn; the tall sign MORRISON HOTEL on the tower's north face is on the photograph of about 1960 only
+    (the hotel was sold and renovated in 1952) and is not drawn; the blade sign at the corner, blue-green with yellow
+    letters, is on the colour postcard of about 1950 (its cars are of 1949-50) and is drawn. `M_CORNER_SIGN` in the
+    source turns it off.
+  - *After dark:* the rooms' windows one by one, the shops and the canopies' lamps. No floodlighting and no lit sign
+    was found in any source; the blade sign is drawn unlit.
+  - ESTIMATED: every height but the cited top (the ground storey 6 m, the arched storey to 14.5 m, the third to 19 m,
+    3.1 m a storey above, the main cornice 77 m, the tower's band 143.1 m, its top stage 155.5 m: storeys counted on the
+    photograph of about 1960, give or take 4 m); the tower's plan (21 m east and west by 27.2 m, from three and four bays
+    on the photographs and about 23 m east and west on the air photograph, in which tall buildings lean: give or take
+    3 m); the position on the ground (give or take 3 m); the brick's and terra cotta's shades under the soot of 1950.
+  - ASSUMED: the rear and court walls (common brick, plain windows) and the windows of the east wall above the Hartford
+    Building's roof; the roof houses' places; the share of rooms lit (42 in 100); the blade sign in place in June 1950.
+  - *Not drawn:* a tall thin chimney that shows behind the roofs on the photograph of about 1960 (whose it was, and
+    where it stood, was not found).
+  - *Position and the scene.* The record's plan was a guess (confidence 1, "No plan dimensions found"): a block of 36
+    by 40 m with a bar along Madison Street and a slender square tower of 18 m stepping to 13 and 8 m. It is now the
+    whole plan, centred on it (41.8815826, -87.6303054), the tower a slab of 21 by 27 m with a flat top; its ground
+    tiers are the sections, the wings and the court. The scene's stand-in buildings east and south of it (the Hartford Building's site and the
+    First National Bank's) are the scene's own and are not changed here.
+
+- **The Mather Tower** (Herbert Hugh Riddle, 1926-28; "The Lincoln Tower" on a postcard of the 1940s), 75 East Wacker
+  Drive, 70 m east of the 'L' on Wabash Avenue and some 250 m north of its curve into Lake Street. Triangles close to and far
+  off: 6,671 and 1,244. Sources: the Chicago Tribune of 18 July 1926 and an advertisement of 11 February 1928, the Chicago
+  Architectural Photographing Company's photograph of 1928 from across the river and Kaufmann & Fabry's of 1929
+  (Chicagology, skyscrapers031); a photograph of 1950 from the north-east, one of Michigan Avenue of 20 June 1945 and the
+  Curt Teich postcards "The Lincoln Tower, 75 East Wacker Drive" and "Wacker Drive at Night" (Wikimedia Commons,
+  Category:Mather Tower; the Newberry Library's NBY 417188 and 415585); the county's lidar surface models of 2008, 2018
+  and 2022 and its orthophotograph of 2018; OpenStreetMap's outline (way 147399564); Wikipedia's "Mather Tower".
+  - "It will soar skywards 519 feet above the boulevard level ... the architecture will be along Gothic lines and the
+    exterior will be of semi-glazed terra cotta. The building above the twenty-fifth floor will be octagonal in shape.
+    There'll be forty-two stories, surmounted by an observatory. Mr. Mather recently bought the Wacker drive site,
+    65x100" (Tribune, 18 July 1926). "In 2000 the 4-story 'cupola' at the top of the building was demolished ... In
+    November 2002 ... a helicopter lifted the steel framework for a new cupola" (Wikipedia): today's top is a copy, and
+    the model's top is the photograph's of 1928, which the photographs of 1945 and 1950 show still in place.
+  - *The plan and the heights.* The lot lies askew to the grid, its 20.4 m front along Wacker Drive 55.3 degrees north
+    of east and 30.7 m deep (the outline; the lidar's walls fit it within half a metre), so the record's `grid_deg` is
+    55.3 and its ground tiers are squares along the lot's length. The box's roof is 83 m over the drive's sidewalk (lidar:
+    82.4 to 84.1 m), the full height 26.85 m deep, with two narrow steps at the rear (53.2 and 29.1 m). The octagon's
+    flats are parallel to the walls (the orthophotograph) and its middle is on the box's axis 1.5 m toward the front.
+    The lidar smears so thin a tower (the survey of 2022 has a hole in it; those of 2008 and 2018 reach 155.5 and
+    156.0 m and miss the lantern), so the stages are measured on the photograph of 1928, scaled by the front's width
+    and the cited 521 ft (0.171 m a pixel): 15.3 m across the flats to 106.5 m, 14.0 m to 127 m, 12.3 m to 139 m, 11.0 m
+    to 145.8 m, the open belvedere 8.8 m to 153 m, the lantern 2.9 m (the cited 9.5 ft) from 155.4 m to the tip at
+    158.8 m. The lidar's widths at 100, 110-120, 130, 140 and 145 m (14.5-15.0, 13.0-14.2, 12.5-12.8, 11.0-11.5 and
+    9.2-10.2 m) agree. The references' "41 ft" at the octagon's foot fits the third stage, not the foot.
+  - *Drawn:* the front's five bays (three wide ones of three windows between two narrow ones), the piers unbroken from
+    the base to the crown, the shop windows and the entrance, the dark ornamented spandrels of the third to sixth
+    storeys and the band over them, the crown of pointed openings two storeys high with a pinnacle on every pier, round
+    the front and both flanks; the flanks plain with a column of windows next the front; the rear wall and its two
+    steps; the octagon's foot with a stout pinnacle on each corner, its stages of three and then two windows to a face
+    between corner piers with a finial at each setback, the tall traceried windows of the fourth stage, the open
+    belvedere, the steep roof, the lantern and its cap.
+  - *June 1950.* The tower stood clear on both sides: a parking lot and a low building between it and the London
+    Guarantee Building (the photograph of 1950; a hotel addition of 2016 fills it now) and low old buildings to the
+    south-west (the Executive House of 1958 now). No sign, flag or aerial is on any picture and none is drawn.
+  - *After dark:* the offices' windows one by one. The night postcard of about 1930 paints the tower white with a light
+    on its top; nothing of about 1950 shows floodlighting or a beacon, so none is drawn.
+  - ESTIMATED: the octagon's widths (give or take 1 m) and levels (2 m); the storeys (the base 8.1 m, four of 3.9 m,
+    eighteen of 3.3 m); the crown's height (86.6 m) and its pinnacles; the terra cotta's shade.
+  - ASSUMED: the flanks beyond the column of windows next the front (plain, one more column toward the rear; no
+    photograph of a whole flank or of the rear was found, and these are the sides the 'L' looks at); the rear steps as
+    the survey of 2022 shows them; the roof's dark colour.
+  - *Position and the scene.* The record's boxes stood square to the compass; the model is turned to the drive and
+    stands on the outline's middle (41.8876141, -87.6254422), 2 m from the old point. The scene draws the London
+    Guarantee Building next door as a plain box that reaches to within a few metres of the tower (today's outline with
+    the addition of 2016); it is the scene's own and is not changed here.
+
+- **The American Furniture Mart** (the east part Henry Raeder with Nimmons and Dunning, 1923-24; the west part and the
+  tower George C. Nimmons & Co. and N. Max Dunning, 1925-26), 666 Lake Shore Drive (680 since 1988): the whole block
+  between Lake Shore Drive, Erie Street, Huron Street and McClurg Court, 1.25 km east of the line, far outside where the
+  other models stand. Triangles close to and far off: 17,031 and 1,695. Sources: the National Hotel Reporter of 27 June
+  1923, the Chicago Tribune of 8 February 1925 with the architects' view of the tower, Bishop and Gilbert's "Chicago's
+  Accomplishments and Leaders" (1932) and a photograph of 1924 (Chicagology, skyscrapers001); photographs of the McClurg
+  Court front of 1938 and 2010 (Wikimedia Commons, Category:680 North Lake Shore Drive); the county's lidar survey of
+  2022 and its photograph from the air of 1938; OpenStreetMap's outline (way 151989532); Wikipedia's "680 North Lake
+  Shore Drive".
+  - "George C. Nimmons Co. and N. Max Dunning were associate architects of the above 472 foot tower annex to the big
+    American Furniture Mart, which when completed will cover the entire block bounded by Lake Shore drive, Erie, Huron,
+    and McClurg court. The tower will face west on McClurg ... The part now built is sixteen stories" (Tribune, 8
+    February 1925). "Its seventeen stories surmounted by a 474-foot tower ... In ground area 500 by 200 feet" (Bishop and
+    Gilbert, 1932).
+  - *The plan and the heights* (the lidar survey; over the street, 180.5 m above the sea): 167.7 m from the west wall to
+    the east tip and 65.6 m from Huron Street's wall to Erie Street's; the east end askew along Lake Shore Drive, so
+    that the Huron Street front is 136.5 m long and the Erie Street front 167.7 m (already so on the photograph of
+    1938); the east part's roof 64.7 m (sixteen storeys), the west part's, 25.3 m long, 80.5 m (twenty); the tower in
+    the middle of the west front, about 16.6 m square, its eaves 120.8 m, the top of its lantern 144.8 m (the cited
+    474 ft is 144.5 m). The record's point was 30 m south and 19 m west of the block's middle and its tower stood 50 m
+    in from the west front; the record now stands on the block's middle (41.8946683, -87.6166644), the grid turned 0.9
+    degrees, and its ground tiers are the two parts and three steps for the askew end.
+  - *Drawn:* the fronts in bays of paired windows between piers, a stone base of two storeys, a belt under the top three
+    storeys and a parapet; the west part darker than the east; the McClurg Court front with a corner pavilion at
+    either end (its top three storeys in terra cotta under a little gable), two bays, the tower, and the Gothic porch at
+    the tower's foot; the tower's shaft in three bays, its belfry of three tall windows under traceried heads to a
+    face, a turret with a spirelet on each corner, the steep roof with a dormer to each face, the lantern and its dome;
+    the east part's roof houses and the house behind the tower.
+  - *June 1950.* Nothing was found that changed the outside between 1950 and the lidar survey but the roof's paint.
+    The tower's roof is drawn blue with gilt hips and a gilt dome ("blue and gold tower", Tribune, 1925; so today).
+  - *After dark:* the showrooms' windows, few of them lit. No floodlighting or sign was found and none is drawn.
+  - ESTIMATED: the storeys (a base of 9 m, 3.98 m a storey); the numbers of bays (18 on Huron Street, 23 on Erie
+    Street and 12 on the drive for the east part, 4 on each street for the west, from bays of 6.1 m); the tower's
+    width on the front (17.6 m: 16.6 m on the lidar, nearer 18 m on the photograph of 2010) and its levels between
+    the roof, the eaves and the top; the brick's shades.
+  - ASSUMED: the roof's blue and gold in 1950 as built (no colour picture of about 1950 was found); the east part's
+    three fronts alike (the photograph of 1924 shows two); the low roof houses as the survey has them; a tenth of the
+    windows able to light. Not drawn: the fire escapes of the photograph of 1924, and the letters on a frame at the
+    thirteenth storey that it shows (nothing of about 1950 has them).
+  - *The scene there.* The scene has ground and ordinary buildings round the block but no streets (Erie and Huron
+    Streets, McClurg Court and Lake Shore Drive are not drawn there), and its lake's edge lies some 150 m east of the
+    building's east end, where in 1950 the drive and the shore lay just beyond it; these are the scene's and are not
+    changed here. From the 'L' the tower shows over the roofs from about Grand Avenue, 1.6 km off.
+
+## Tower 18 itself: the tower of 1950 from photographs, its room seen through clear glass and lit after dark (not yet published)
+
+The owner: "give the new tower 18 clear glass and lighted interior as appropriate. make it a detailed model."
+
+- **What was wrong.** The tower put up with the junction (the section above) was a stand-in: a green box of 3.4 m by
+  4.6 m with cream trim, 5.3 m to its eaves, eight dark panes for windows, a ramp for a stair up its east wall, and
+  dark at night. Gone through against the photographs, its size, its colours and its stair were all those of other
+  years or of none: the tower was 1.3 m longer, had a bay toward the Wells Street track, was painted dark all over
+  in 1950 (the green and cream is 1964's), and its stair ran east from the south-east corner (the one along the east
+  wall was built about 1960).
+- **Sources.** chicago-l.org, Tower 18: the text, the captions, and Peter Christy's photographs from inside the
+  tower in 1962 with his notes. Photographs of the tower, none of them committed: about 1900 (as built: square); the
+  CTA's view from the Randolph and Wells transfer bridge of the 1920s or 1930s; 16 August 1950 from Clark and Lake
+  (the Krambles-Peterson Archive; the tower's north-east corner at the edge of the frame); Robert Selle's of 22 June
+  1953 from the Randolph and Wells platform (the Wien-Criss Archive, on thetrolleydodger.com), THE NEAREST DATED CLEAR
+  VIEW, which the model follows; the CTA's of the early 1950s; an undated view of the tower in its dark paint with a
+  ladder against the south wall and a man sitting in the window; a colour slide of the 1950s with an Electroliner
+  passing; a close view of about 1960; colour views of January and April 1964; a square-on view of the west side of
+  1969 beside the new tower. The county's air photograph of 1938 shows a blur four pixels across there.
+- **The outline** (`src/tower18.cpp`, new). A frame building of two storeys, long north to south, under a hipped
+  roof whose ridge runs north and south.
+  - ESTIMATED from the photographs: 3.2 m wide (the ladder's rungs, a foot apart, give 120 px to the metre where the
+    south wall is 387 px wide); 5.9 m long (the 1969 view: 890 px against 375 px for the 2.5 m from the upper floor
+    to the eaves); 3.05 m to the upper floor; a band 0.78 m deep between the storeys, a moulding at its foot and the
+    sill course at its top; 5.55 m to the eaves; the eaves 0.65 m out all round with a moulded gutter; above it a
+    skirt 0.47 m wide of flatter pitch, a step, and the upper roof to a ridge 1.4 m above the eaves; standing-seam
+    metal; an iron stovepipe with a cap by the south end of the ridge, a small vent and (in the 1950 view) a thin
+    tall pipe toward the north end.
+  - South side (1953): one wide window of two sashes, each of two lights, with a pipe rail across it on two braced
+    brackets; below, the two windows of the 1930s boarded over with horizontal boards in a frame (buff in the colour
+    slide); a notice; a round gong on the band; a low lean-to shed and two ash cans at its foot; a gooseneck lamp
+    under the eaves at each corner, the south-west one a wide dish; a downspout at the south-east corner.
+  - West side (1953, about 1960, 1969): a canted bay on the upper floor, 2.85 m wide and 0.5 m out, on brackets,
+    its windows set high (the sill 1.3 m above the floor); a window north of it; over them a canvas awning with a
+    scalloped edge, hung under the eaves from over the north window to 0.75 m beyond the bay; below, two sash
+    windows and an iron pipe up the wall.
+  - East side: the door at the head of the stair, at the south end, glazed in its upper half; two windows north of
+    it. ESTIMATED (the 1950 view shows two light patches; in 1962 the door was near the middle).
+  - North side: a wide window of three sashes. ASSUMED: no view of that side was found before 1962, when Christy
+    photographed a wide window there from inside.
+  - The stair (the 1930s, 1953, the dark view, the colour slide): a landing at the door, a steep flight of eleven
+    risers down to the east, a lower landing 0.95 m up, five risers down to the south, pipe rails, boarded in
+    underneath. ESTIMATED measures.
+  - Colours: in the colour slide the walls, trim, band and stair are one very dark colour, near black, and the roof
+    grey; in 1953 every part is dark but the boarded panel. Drawn a dark olive green (ASSUMED hue; the trim a shade
+    lighter than the walls so that boards and mouldings read where no sun falls), grey roof, buff panel. The awning's
+    colour is ASSUMED (a faded green; it is striped in 1953 and green in 1964).
+- **The room** (the upper floor, 3.0 m by 5.7 m, its ceiling at 2.4 m), all of it lamplit surfaces after dark:
+  - two Union Switch & Signal Model 14 electro-pneumatic machines: of 11 levers for the junction and of 7 levers
+    for the crossovers in Lake Street at LaSalle Street and in Wells Street south of Randolph Street (the text, from
+    Kendrick Bisset, the CTA's former director of power and way engineering; electro-pneumatic since 1907). Each a
+    black desk-high case, its levers in a row along the top (red a signal, red and yellow a signal and trip, black a
+    switch) over a sloped panel of indication lights (Christy's photograph of the smaller machine). ESTIMATED: their
+    sizes (levers 2.5 in apart), the smaller under the south window (Christy: "the seat behind the console" looked
+    south; in 1962 the bridge panel hung before that window), the larger under the north one (the towermen watched
+    north and east and kept mirrors for the west). ASSUMED: the smaller machine already there in June 1950 (the text:
+    "may have been installed early in the CTA period"; the routing it served began on 15 January 1950), and a track
+    diagram standing on the larger machine's back.
+  - a desk by the east wall with the train sheet, a telephone and a gooseneck lamp, a calendar and a rack of papers
+    on the wall (1962); a chair; a stool at each machine (ASSUMED).
+  - an iron stove against the west wall south of the bay, under the pipe in the roof (the text: "a small iron
+    potbelly stove in the corner of the room").
+  - two lamps hung from the ceiling under shallow shades (ASSUMED: nothing shows what lit the room in 1950; in
+    Christy's night view it is all but dark, as a tower's was kept so that the towerman could see out).
+  - walls dull green, ceiling a dull cream, floor dark (ASSUMED; dark in the views of 1962).
+  - Left out: the panel for the two river bridges hung from the ceiling (1956); the squawk box (1962); the towerman
+    (the model draws no figures anywhere); the lower room (relays and air valves: never photographed, its windows
+    are dark panes).
+- **How it is drawn**, by the means the depots, the shops and the buildings already use:
+  - The upper storey's windows are holes cut through the walls, each with its reveals, casing, sashes and meeting
+    rails; the glass is clear and drawn see-through (the depots' glass and their colour). It goes into the section's
+    own mesh, whose see-through faces are drawn with the scene's other glass after everything opaque.
+  - The room's every face is a surface its lamps light (a normal of length 2 and the lamps' threshold in the alpha,
+    `src/gfx.h`), as a lit shop's walls are; the ceiling is in squares whose corners are lamplit or not by their
+    distance from the two lamps, so that it is brightest over them and dies away toward the corners. The bulbs are
+    lamps; the machines' indication lights burn day and night. By day the room is seen by daylight, dim because its
+    colours are dark.
+  - The two lamps outside light what stands near them and a pool on the planking, the shed's lid and the stair's
+    landing under them, vertex by vertex, so that a face only partly within reach fades across. Nothing is floodlit.
+  - Near and far: the whole tower (3,855 triangles, and 26 of glass) is in the section's near mesh, drawn while the
+    section is within 1,665 m of the eye; beyond that a plain form of 66 triangles (the masses, the roof, the upper
+    windows as panes that light at dusk). The stand-in was about 110 triangles.
+  - `src/world.cpp` only calls it (`tower18_build`, in place of the stand-in, which is taken out).
+- **Where it stands.** `tools/tower18.py`'s point and facing are kept (TOWER18 in `src/gen/junctions.cpp`). The
+  building's middle is set 0.25 m east and 0.5 m south of the point: being 1.3 m longer than the stand-in and having
+  the bay, it would otherwise have stood 1.7 m from two tracks' centre lines. It stands on planking 8.5 m by 8.2 m
+  between the tracks, its top level with the ties' tops, on five floor beams and a stringer, with a pipe railing
+  along its three open edges. ASSUMED: all of that (in life the whole junction was planked between the rails, and
+  no view shows the steel under the tower).
+- **Clear of the tracks**, measured against every track's centre line as drawn (`src/gen/branches.cpp` and the
+  route): the Wells Street southbound track, straight, 2.00 m from the bay (which begins 2.3 m above the rails),
+  2.10 m from the shed, 2.55 m from the lower storey; the westbound Lake Street track, straight there, 2.08 m from
+  the band and 2.17 m from the lower storey; the Outer-Loop-around curve (35 m radius) 2.78 m from the railing and
+  3.20 m from the stair; the Inner Loop's curve 6.7 m; the Lake Street trains' curve in 9.0 m; our own curve 11.9 m.
+  A train's side taken 1.50 m from its centre line (the widest car drawn is 2.79 m), and on the curves the swing of
+  a 13 m body's middle or a 14.6 m car's ends (0.5 to 0.65 m) besides: the least room left is 0.50 m, at the bay.
+  The awning's edge hangs 1.35 m from the southbound track's centre line and its lowest point is 4.28 m above the
+  rails, 0.44 m over the tallest car's roof (3.84 m); the eaves are 1.5 m over it. In life a train's roof passed the
+  bay at arm's length (1953).
+- **What the photographs say of its place** (nothing was changed in `tools/tower18.py`). In the 1969 view from
+  the dead-end eastbound track, that track's bumping post stands before a point 1.2 m south of the tower's north
+  wall: the tower's middle then stood about 1.7 m south of the eastbound track's line, where the model's is 1.25 m
+  south of it (and the tool's point 0.75 m). ESTIMATED from one photograph, to perhaps 0.3 m.
+- **Not known, or not right.**
+  - The 1950 photograph shows horizontal banding low on the north end of the east side that could not be explained
+    (boards, or steps to a door); the model has a plain wall there.
+  - The north side and the east side's windows before 1962; whether the door was already where the stair's head
+    puts it; the lower storey's door at track level (the text; the 1930s view shows a doorway under the stair's
+    landing, which the boarding of 1953 covers: not drawn).
+  - The upper roof may have been a little flatter or steeper than drawn; the awning's stripes and colour; the
+    tower's own colour in 1950, of which the only colour view is a small copy of a contrasty slide.
+  - The junction's signals, the air pipes and the switch machines the tower worked are not drawn (the section
+    above).
+  - One of the scene's street lamps stands about 0.7 m south of the planking's edge, its head near the deck's level
+    (it was there before; left alone).
+- **Checks.** No tests and no web build were run for this (a building only: by the project owner's rule all
+  testing waits for the publish). The distances above are printed by a measuring script from the tracks as
+  generated, and views were rendered along each track past the tower. Rendered with the reference renderer by day
+  and at 9 p.m. from the cab both ways, close to through the glass, from the street and from above, on both lines,
+  in snow, and beside the photographs from the photographers' places. The new source calls nothing but the mesh
+  builder and the page's sine and cosine, and has no globals initialised at run time.
+
 ## Station platforms on their own ground, and the way to them (not yet published)
 
 Reported at 68.3 mi (Klinkert Road's platforms, 68.17 to 68.22): "platforms are drawn at rail level whatever the ground
@@ -6218,12 +7545,17 @@ a cutting and across a bridge.
   buildings, streets) is the ground drawn. A bank more than 2.2 m high is not widened (over the next metre of height the
   bench draws in to nothing): the platform there is a timber deck on posts with caps across, a railing along its back
   and across its end (all of North Chicago Junction's west platform on the curve, where Railfan & Railroad has "wooden
-  platforms wrapped against a sharp main line curve"; Oklahoma Avenue's west platform; the ends of Drexel's and
-  Highmoor's). A platform on its bench has a ramp at each end.
-- **Clear of the bridges.** A platform keeps 7 m from where the ground steps down behind a railway bridge's abutment: one
-  still called at is cut short there (Downey's by 31 m to 72 m, Highmoor to 83 m, State Line to 62 m, Zion to 95 m, Drexel
-  and Oklahoma Avenue to 72 and 68 m; a train's front stands where it did), a closed one moved along whole (Dodge
-  Avenue's, 43 m back towards Howard Street). Its lamps and shelter stand only where the platform is.
+  platforms wrapped against a sharp main line curve"; Oklahoma Avenue's west platform). A platform on its bench has a
+  ramp at each end.
+- **Clear of the bridges.** A platform keeps 7 m from a railway bridge's abutment (the wall, as "Bridge abutments
+  rebuilt" above lays it). Where the bridge stands on the slant the ground's rows lie on the slant with the wall for some
+  way beyond it, and a bench is laid in rows square to the track: there the platform also keeps out of the stretch
+  where the rows are more than 2 cm in the metre off square (`shear_reach`; 31 m more at Highmoor, 23 m at Drexel, 9 m at
+  Dodge Avenue, nothing at the bridges within a degree of square). A platform still called at is cut short (Downey's by
+  31 m to 72 m, Highmoor to 52 m, State Line to 62 m, Zion to 95 m, Drexel and Oklahoma Avenue to 48 and 68 m; a train's
+  front stands where it did), a closed one moved along whole (Dodge Avenue's, 53 m back towards Howard Street). Its
+  lamps and shelter stand only where the platform is, and a stand-in house beside it (Highmoor's moved 6 m with its
+  platform). About an abutment the bench stands on the bank as the abutment holds it (`bank_ground`).
 - **The high platforms of the 'L''s closed local stations** (Ridge Avenue to Main Street) are wooden decks at the cars'
   floor on two rows of posts down to the ground, with a railing along the back: they were solid blocks 2.65 m deep.
   Ridge and Asbury Avenue had "short, dual side platforms which could accommodate no more than two or three 'L' cars",
@@ -6237,12 +7569,14 @@ a cutting and across a bridge.
 - **The way to a platform** (`station_way`): from a street that crosses on the level within 45 m, a beaten cinder path
   along the shoulder to the foot of the platform's ramp (30 stations of the main line, the Evanston line's two); where the street passes under the line, steps down
   the bank from the platform's back and a cinder path from their foot to the street (Highmoor, Downey's, Zion, State
-  Line, Drexel, Oklahoma Avenue); and where one of the scene's cinder paths to a station begins behind the platform,
+  Line, Drexel, Oklahoma Avenue): the path keeps along the bank and near the abutment bears out to where its wall has
+  run down to nothing, passes the wall's end and stops in the street; and where one of the scene's cinder paths to a station begins behind the platform,
   steps down to it if it lies lower (the west platforms of Dempster Street, Deerpath, North Chicago Junction, Three Mile
   Road, Five Mile Road and College Avenue). The steps are timber, with a handrail each side, on posts where the bank
   falls away faster than they do. ASSUMED, all of it.
 - **The stand-in houses** have their floor at the platform's level and their walls down into the ground under every
-  corner; where the ground stands higher than the rail the house stands on it.
+  corner; where the ground stands higher than the rail the house stands on it. A stand-in's lot of cars is not laid
+  where a branch or a siding is drawn (at Downey's it lay across the branch east of the station, its cars on the rails).
 - **Sources.** For Ridge, Asbury, Dodge, Kostner, Oakton and Main: chicago-l.org's station pages, quoted above. For the
   rest no drawing or photograph of a platform's foundations was found: widened fill, a retaining wall and timber on posts
   are the usual forms of the time, and which a station had is decided here by its ground alone. Every size is ASSUMED
@@ -6254,10 +7588,10 @@ a cutting and across a bridge.
 
 | mi | station | kind | before | platforms now (m along the line) | now |
 |---|---|---|---|---|---|
-| 18.07 | Dodge Avenue | closed 1948 | 35 m of it over the bridge; hung 4.2 m clear of the ground | 29050 to 29126 | timber decks on posts, 76 m |
+| 18.07 | Dodge Avenue | closed 1948 | 35 m of it over the bridge; hung 4.2 m clear of the ground | 29040 to 29116 | timber decks on posts, 76 m |
 | 23.79 | Glenayre | local | hung 0.6 m clear of the ground | 38184 to 38288 | on its bench; path from the crossing |
 | 28.89 | Northbrook | local | 0.6 m deep in the bank | 46398 to 46501 | on its bench; retaining wall west 1.4 m; path from the crossing |
-| 33.62 | Highmoor | local | 8 m of it over the bridge; hung 4.2 m clear of the ground | 54038 to 54121 | on posts: west 1 of 17 pieces; the rest on its bench; steps and a path to the street under the bridge |
+| 33.62 | Highmoor | local | 8 m of it over the bridge; hung 4.2 m clear of the ground | 54069 to 54121 | on its bench; steps and a path to the street under the bridge |
 | 40.18 | Lake Bluff | local | 0.1 m deep in the bank | 64574 to 64678 | on its bench; retaining wall east 0.5 m, west 0.8 m; path from the crossing |
 | 42.12 | Downey's | local | 23 m of it over the bridge; hung 3.3 m clear of the ground; 0.5 m deep in the bank | 67729 to 67801 | on its bench; retaining wall east 0.5 m, west 1.3 m; steps and a path to the street under the bridge |
 | 42.77 | North Chicago Junction | stop | hung 5.0 m clear of the ground | 68740 to 68843 | on posts: east 4 of 21 pieces, west 18 of 21 pieces; the rest on its bench; steps to the cinder path |
@@ -6266,7 +7600,7 @@ a cutting and across a bridge.
 | 72.88 | Horlicks Road | halt | 3.5 m deep in the bank | 117214 to 117290 | on its bench; retaining wall east 1.5 m, west 4.2 m; path from the crossing |
 | 73.29 | Rapids Road | halt | 0.2 m deep in the bank | 117876 to 117952 | on its bench; retaining wall west 1.0 m; path from the crossing |
 | 83.56 | South Milwaukee Road | halt | hung 0.1 m clear of the ground | 134414 to 134490 | on its bench; path from the crossing |
-| 84.10 | Drexel | halt | hung 3.3 m clear of the ground | 135282 to 135354 | on posts: east 1 of 15 pieces, west 3 of 15 pieces; the rest on its bench; steps and a path to the street under the bridge |
+| 84.10 | Drexel | halt | hung 3.3 m clear of the ground | 135306 to 135354 | on its bench; steps and a path to the street under the bridge |
 | 86.24 | College Avenue | halt | 0.4 m deep in the bank | 138718 to 138794 | on its bench; retaining wall east 0.6 m, west 1.2 m; steps to the cinder path |
 | 87.28 | Grange Avenue | halt | hung 0.4 m clear of the ground | 140388 to 140464 | on its bench; path from the crossing |
 | 90.25 | Oklahoma Avenue | halt | 1 m of it over the bridge; hung 8.8 m clear of the ground | 145186 to 145254 | on posts: east 2 of 14 pieces, west 14 of 14 pieces; the rest on its bench; steps and a path to the street under the bridge |

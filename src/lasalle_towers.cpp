@@ -1093,12 +1093,19 @@ namespace {
 // The frame: u east along Wacker Drive, v south along LaSalle Street, centred on the outline (OpenStreetMap, 42.2 by 45.1 m).
 // The plan [ESTIMATED from the orthophotograph and photographs]: an H, its two wings 15.3 m wide along the lot's east and west
 // sides, the central bar between them from 12 m behind the Wacker Drive front to 17 m short of the rear, the "two deep interior
-// window wells" open to the north and the south over a base of three storeys; the tower 18 by 16 m on the bar, over the wings'
-// inner edges. Heights [ESTIMATED]: the base to 14.6 m, the wings' twenty-one storeys to 80.8 (264 ft), the tower's twenty more
-// to 154.8, its parapet 156.1 (512 ft, sourced); a beacon on a short steel stand, a mast over it to 165.5 (543 ft today).
-const double LW_U = 21.105, LW_V = 22.55, LW_WU = 5.8, LW_BV0 = -10.5, LW_BV1 = 5.5, LW_TU = 9.0;
-const double LW_B = 14.6, LW_FH = 3.677, LW_WT = LW_B + 18 * LW_FH, LW_TFH = 3.7, LW_TT = LW_WT + 20 * LW_TFH, LW_PAR = 156.1;
-const double LW_SET = LW_WT + 18 * LW_TFH;            // the top two storeys set in at the corners
+// window wells" open to the north and the south over a base of three storeys; the tower on the bar and over the wings' inner
+// halves. Heights and the tower's plan from the lidar survey of 2022 (Illinois State Geological Survey, Cook County surface
+// model; over the street at LaSalle Street and Wacker Drive, 182.4 m): the wings' roofs 81.5 m; the tower 27.7 m east and west
+// by 15.7 m to 135.1 m, its top two storeys a slab 6.7 m deep set back 4.3 m from the north and south faces, their roof 142.9 m;
+// a penthouse on it to 146.9 m and a plinth to 151.7 m, on which the beacon stood: its lamp's top comes at the cited 512 ft
+// (156.1 m), which the model had taken for the parapet (and the tower for 18 by 16 m). The mast over it to 165.5 (543 ft
+// today). [ESTIMATED: the base to 14.6 m, the storeys' number and height within the measured levels: twenty of 3.35 m in the
+// wings, sixteen of 3.35 m and two of 3.9 m in the tower]
+const double LW_U = 21.105, LW_V = 22.55, LW_WU = 5.8, LW_BV0 = -10.5, LW_BV1 = 5.5, LW_TU = 13.85;
+const int LW_NW = 20, LW_NT = 16;                    // storeys of the wings over the base, and of the tower over the wings below its top two
+const double LW_B = 14.6, LW_FH = 3.345, LW_WT = LW_B + LW_NW * LW_FH, LW_TFH = 3.35, LW_SET = LW_WT + LW_NT * LW_TFH;      // (81.5, 135.1)
+const double LW_TF2 = 3.9, LW_TT = LW_SET + 2 * LW_TF2, LW_PAR = LW_TT + 1.3, LW_IN = 4.3;     // the top two storeys, set back LW_IN north and south
+const double LW_PH = 146.9, LW_BK = 150.8;           // the penthouse's roof; the beacon's stand from LW_BK + 0.6, its lamp's top at LW_BK + 5.3
 const Col LLIME = K(0.62, 0.60, 0.555), LLIME_L = K(0.68, 0.665, 0.62), LGRAN = K(0.43, 0.43, 0.42), LBLACK = K(0.13, 0.13, 0.135), LSTEEL = K(0.32, 0.33, 0.34);
 int LSEQ = 0;
 
@@ -1156,11 +1163,11 @@ void lasalle_wacker(MeshBuilder& mb) {
         const Wall fs = wall_out(e < 0 ? uo : ui, LW_V, e < 0 ? ui : uo, LW_V, 0, 1);
         const Wall fo = e < 0 ? ww : we;
         const Wall fi = wall_out(ui, -LW_V, ui, LW_V, -e, 0);                 // its inner side, in the wells
-        deco(mb, fn, 0, WW, LW_B, 18, LW_FH, bays(0.5, WW - 0.5, "DDDDDDD", 1.05), 0.8, 2.9, 0.32, LLIME, LLIME, LBLACK, LSEQ++, 0.22);
-        deco(mb, fs, 0, WW, LW_B, 18, LW_FH, bays(0.5, WW - 0.5, "DDDDDDD", 1.05), 0.8, 2.9, 0.32, LLIME, LLIME, LBLACK, LSEQ++, 0.2);
-        deco(mb, fo, 0, D, LW_B, 18, LW_FH, bays(0.5, D - 0.5, "DDDDDDDDDDDDDDDDDD", 1.05), 0.8, 2.9, 0.32, LLIME, LLIME, LBLACK, LSEQ++, 0.22);
-        deco(mb, fi, 0, LW_BV0 + LW_V, LW_B, 18, LW_FH, bays(0.4, LW_BV0 + LW_V - 0.4, "SSSS", 1.05), 0.8, 2.9, 0.25, LLIME, LLIME, LLIME, LSEQ++, 0.2);
-        deco(mb, fi, LW_BV1 + LW_V, D, LW_B, 18, LW_FH, bays(LW_BV1 + LW_V + 0.4, D - 0.4, "SSSSS", 1.05), 0.8, 2.9, 0.25, LLIME, LLIME, LLIME, LSEQ++, 0.2);
+        deco(mb, fn, 0, WW, LW_B, LW_NW, LW_FH, bays(0.5, WW - 0.5, "DDDDDDD", 1.05), 0.8, 2.9, 0.32, LLIME, LLIME, LBLACK, LSEQ++, 0.22);
+        deco(mb, fs, 0, WW, LW_B, LW_NW, LW_FH, bays(0.5, WW - 0.5, "DDDDDDD", 1.05), 0.8, 2.9, 0.32, LLIME, LLIME, LBLACK, LSEQ++, 0.2);
+        deco(mb, fo, 0, D, LW_B, LW_NW, LW_FH, bays(0.5, D - 0.5, "DDDDDDDDDDDDDDDDDD", 1.05), 0.8, 2.9, 0.32, LLIME, LLIME, LBLACK, LSEQ++, 0.22);
+        deco(mb, fi, 0, LW_BV0 + LW_V, LW_B, LW_NW, LW_FH, bays(0.4, LW_BV0 + LW_V - 0.4, "SSSS", 1.05), 0.8, 2.9, 0.25, LLIME, LLIME, LLIME, LSEQ++, 0.2);
+        deco(mb, fi, LW_BV1 + LW_V, D, LW_B, LW_NW, LW_FH, bays(LW_BV1 + LW_V + 0.4, D - 0.4, "SSSSS", 1.05), 0.8, 2.9, 0.25, LLIME, LLIME, LLIME, LSEQ++, 0.2);
         // the inner side between the wells, over the bar's roof where the tower does not cover it: hidden under the tower
         flat(mb, e < 0 ? uo : ui, -LW_V, e < 0 ? ui : uo, LW_V, LW_WT, K(0.24, 0.235, 0.22));
         lw_parapet(mb, fn, 0, WW, LW_WT, 1.4); lw_parapet(mb, fs, 0, WW, LW_WT, 1.4); lw_parapet(mb, fo, 0, D, LW_WT, 1.4);
@@ -1173,8 +1180,8 @@ void lasalle_wacker(MeshBuilder& mb) {
     parapet(mb, ws, LW_U - LW_WU, LW_U + LW_WU, LW_B + 0.3, 1.1, LGRAN, LLIME_L, 0.4);
     {
         const Wall bn = wall_out(-LW_WU, LW_BV0, LW_WU, LW_BV0, 0, -1), bs = wall_out(-LW_WU, LW_BV1, LW_WU, LW_BV1, 0, 1);
-        deco(mb, bn, 0, 2 * LW_WU, LW_B, 18, LW_FH, bays(0.4, 2 * LW_WU - 0.4, "DDDD", 1.05), 0.8, 2.9, 0.32, LLIME, LLIME, LBLACK, LSEQ++, 0.22);
-        deco(mb, bs, 0, 2 * LW_WU, LW_B, 18, LW_FH, bays(0.4, 2 * LW_WU - 0.4, "DDDD", 1.05), 0.8, 2.9, 0.32, LLIME, LLIME, LBLACK, LSEQ++, 0.2);
+        deco(mb, bn, 0, 2 * LW_WU, LW_B, LW_NW, LW_FH, bays(0.4, 2 * LW_WU - 0.4, "DDDD", 1.05), 0.8, 2.9, 0.32, LLIME, LLIME, LBLACK, LSEQ++, 0.22);
+        deco(mb, bs, 0, 2 * LW_WU, LW_B, LW_NW, LW_FH, bays(0.4, 2 * LW_WU - 0.4, "DDDD", 1.05), 0.8, 2.9, 0.32, LLIME, LLIME, LBLACK, LSEQ++, 0.2);
     }
     // ---- the tower: over the wings' roofs, floodlit from them; its top two storeys set in at the corners, floodlit ----
     // [ASSUMED for 1950: "upward floodlighting" when new, its use then not verified]. The floodlights on the wings' roofs light
@@ -1186,33 +1193,38 @@ void lasalle_wacker(MeshBuilder& mb) {
         const Wall t4[4] = {wall_out(-hu, v0, hu, v0, 0, -1), wall_out(hu, v0, hu, v1, 1, 0), wall_out(hu, v1, -hu, v1, 0, 1), wall_out(-hu, v1, -hu, v0, -1, 0)};
         for (int k = 0; k < 4; k++) {
             const Wall& w = t4[k]; const double Lw = w.len;
-            deco(mb, w, 0, Lw, LW_WT, 18, LW_TFH, bays(0.6, Lw - 0.6, k % 2 ? "DDDDD" : "DDDDDD", 1.05), 0.8, 2.9, 0.32, LLIME, LLIME, LBLACK, LSEQ++, 0.2);
-            // the top two storeys: the middle of each face carried up, the corners stepped back
-            deco(mb, w, 1.4, Lw - 1.4, LW_SET, 2, LW_TFH, bays(1.8, Lw - 1.8, k % 2 ? "DDDD" : "DDDDD", 1.05), 0.8, 2.9, 0.32, LLIME, LLIME, LBLACK, LSEQ++, 0.2);
-            lw_parapet(mb, w, 1.4, Lw - 1.4, LW_TT, LW_PAR - LW_TT);
+            deco(mb, w, 0, Lw, LW_WT, LW_NT, LW_TFH, bays(0.6, Lw - 0.6, k % 2 ? "DDDDD" : "DDDDDDDDD", 1.05), 0.8, 2.9, 0.32, LLIME, LLIME, LBLACK, LSEQ++, 0.2);
+            // the shoulders' parapets: the north and south faces' whole length, the ends' outer parts
+            if (k % 2 == 0) lw_parapet(mb, w, 0, Lw, LW_SET, 1.2);
+            else { lw_parapet(mb, w, 0, LW_IN, LW_SET, 1.2); lw_parapet(mb, w, Lw - LW_IN, Lw, LW_SET, 1.2); }
         }
-        for (int k = 0; k < 4; k++) {                                                   // the corners' steps: a pier rising free at each
-            const double su = k == 1 || k == 2 ? 1 : -1, sv = k >= 2 ? 1 : -1, cu = su * hu, cv = sv > 0 ? v1 : v0;
-            flat(mb, m_min(cu, cu - su * 1.4), m_min(cv, cv - sv * 1.4), m_max(cu, cu - su * 1.4), m_max(cv, cv - sv * 1.4), LW_SET, K(0.24, 0.235, 0.22));
-            zbox(mb, cu - su * 1.4 - 0.45, cu - su * 1.4 + 0.45, cv - sv * 1.4 - 0.45, cv - sv * 1.4 + 0.45, LW_SET, LW_PAR + 1.2, LLIME_L, LLIME_L);
-            const Wall a = wall_out(cu, cv - sv * 1.4, cu - su * 1.4, cv - sv * 1.4, su, 0), b = wall_out(cu - su * 1.4, cv, cu - su * 1.4, cv - sv * 1.4, 0, sv);
-            zrect(mb, a, 0, 1.4, LW_SET, LW_TT, 0, LLIME); zrect(mb, b, 0, 1.4, LW_SET, LW_TT, 0, LLIME);
+        // the top two storeys: a slab the tower's whole length, set back from its north and south faces
+        {
+            const double a0 = v0 + LW_IN, a1 = v1 - LW_IN;
+            const Wall s4[4] = {wall_out(-hu, a0, hu, a0, 0, -1), wall_out(hu, a0, hu, a1, 1, 0), wall_out(hu, a1, -hu, a1, 0, 1), wall_out(-hu, a1, -hu, a0, -1, 0)};
+            for (int k = 0; k < 4; k++) {
+                const Wall& w = s4[k]; const double Lw = w.len;
+                deco(mb, w, 0, Lw, LW_SET, 2, LW_TF2, bays(0.6, Lw - 0.6, k % 2 ? "DD" : "DDDDDDDDD", 1.05), 0.8, 2.9, 0.32, LLIME, LLIME, LBLACK, LSEQ++, 0.2);
+                lw_parapet(mb, w, 0, Lw, LW_TT, LW_PAR - LW_TT);
+            }
+            flat(mb, -hu, v0, hu, a0, LW_SET, K(0.24, 0.235, 0.22)); flat(mb, -hu, a1, hu, v1, LW_SET, K(0.24, 0.235, 0.22));
+            flat(mb, -hu, a0, hu, a1, LW_TT, K(0.24, 0.235, 0.22));
+            zbox(mb, -4.5, 4.5, (v0 + v1) / 2 - 2.2, (v0 + v1) / 2 + 2.2, LW_TT, LW_PH, LLIME, K(0.24, 0.235, 0.22));       // the penthouse
         }
-        flat(mb, -hu, v0, hu, v1, LW_TT, K(0.24, 0.235, 0.22));
         lit_clear();
         // the beacon: a steel stand on the roof, the lamp's drum (lit, a warm white [ASSUMED]: "visible 200 miles"), the mast over it with
         // a red lamp at its top [ASSUMED]; a mast stood there in 1950 (the photograph of 1950)
         const double vc = (v0 + v1) / 2;
-        box(mb, -1.3, 1.3, vc - 1.3, vc + 1.3, LW_TT, LW_PAR + 0.6, LLIME, LLIME);
+        box(mb, -1.3, 1.3, vc - 1.3, vc + 1.3, LW_PH, LW_BK + 0.6, LLIME, LLIME);
         for (int k = 0; k < 4; k++) {
             const double su = k == 1 || k == 2 ? 1 : -1, sv = k >= 2 ? 1 : -1;
-            box(mb, su * 0.9 - 0.09, su * 0.9 + 0.09, vc + sv * 0.9 - 0.09, vc + sv * 0.9 + 0.09, LW_PAR + 0.6, LW_PAR + 3.6, LSTEEL, LSTEEL);
+            box(mb, su * 0.9 - 0.09, su * 0.9 + 0.09, vc + sv * 0.9 - 0.09, vc + sv * 0.9 + 0.09, LW_BK + 0.6, LW_BK + 3.6, LSTEEL, LSTEEL);
         }
-        if (CLOSE) for (int r = 0; r < 3; r++) box(mb, -0.95, 0.95, vc - 0.95, vc + 0.95, LW_PAR + 1.2 + r * 0.8, LW_PAR + 1.28 + r * 0.8, LSTEEL, LSTEEL);
-        box(mb, -1.1, 1.1, vc - 1.1, vc + 1.1, LW_PAR + 3.6, LW_PAR + 3.8, LSTEEL, LSTEEL);
-        const double yb[4] = {LW_PAR + 3.8, LW_PAR + 4.0, LW_PAR + 5.1, LW_PAR + 5.3}, rb[4] = {0.75, 0.85, 0.85, 0.5};
+        if (CLOSE) for (int r = 0; r < 3; r++) box(mb, -0.95, 0.95, vc - 0.95, vc + 0.95, LW_BK + 1.2 + r * 0.8, LW_BK + 1.28 + r * 0.8, LSTEEL, LSTEEL);
+        box(mb, -1.1, 1.1, vc - 1.1, vc + 1.1, LW_BK + 3.6, LW_BK + 3.8, LSTEEL, LSTEEL);
+        const double yb[4] = {LW_BK + 3.8, LW_BK + 4.0, LW_BK + 5.1, LW_BK + 5.3}, rb[4] = {0.75, 0.85, 0.85, 0.5};
         lathe(mb, 0, vc, yb, rb, 4, CLOSE ? 12 : 6, 1.0, A(K(0.96, 0.92, 0.80), 0.59));
-        const double ym[4] = {LW_PAR + 5.3, LW_PAR + 5.8, 164.9, 165.2}, rm[4] = {0.5, 0.14, 0.08, 0.08};
+        const double ym[4] = {LW_BK + 5.3, LW_BK + 5.8, 164.9, 165.2}, rm[4] = {0.5, 0.14, 0.08, 0.08};
         lathe(mb, 0, vc, ym, rm, 4, CLOSE ? 8 : 4, 1.0, LSTEEL);
         box(mb, -0.16, 0.16, vc - 0.16, vc + 0.16, 165.2, 165.5, rgb(0.85, 0.08, 0.05, 0.59), rgb(0.85, 0.08, 0.05, 0.59));
     }

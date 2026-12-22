@@ -158,19 +158,19 @@
    {
     "from_m": 0,
     "to_m": 85,
-    "ew_m": 49,
+    "ew_m": 25,
     "ns_m": 55,
-    "offset_east_m": -24.5,
+    "offset_east_m": -12.5,
     "offset_south_m": 0,
     "shape": "box",
-    "note": "1925 annex, 23 storeys (commonly cited); height [estimated]"
+    "note": "1925 annex, 23 storeys (commonly cited); height [estimated]; 25 m on Randolph Street (the Sanborn map of 1927 gives the hotel 74 m of the block's 98; older buildings kept the LaSalle Street corner)"
    },
    {
     "from_m": 85,
     "to_m": 91,
     "ew_m": 14,
     "ns_m": 12,
-    "offset_east_m": -24.5,
+    "offset_east_m": -12.5,
     "offset_south_m": 0,
     "shape": "box",
     "note": "penthouse/water tank housing [estimated]"
@@ -196,15 +196,16 @@
    "https://chicagology.com/skyscrapers/skyscrapers082/",
    "https://www.preservationchicago.org/sherman-house-4th-building-by-holabird-roche-built-1911-1920-closed-1971-demolished-1980"
   ],
-  "confidence": 2
+  "confidence": 2,
+  "review": "Reviewed December 2026: the annex was drawn 49 m wide, to LaSalle Street; the Sanborn map of 1927 (chicagology.com) gives the hotel 74 m of the block's 98 m on Randolph, so the annex is 25 m and the LaSalle corner is not the hotel's."
  },
  {
   "rank": 3,
   "name": "Grand Central Station (head house, clock tower and train shed)",
   "name_today": "demolished",
   "address": "SW corner of W. Harrison St and S. Wells St (201 W. Harrison)",
-  "lat": 41.87364,
-  "lon": -87.63445,
+  "lat": 41.873683,
+  "lon": -87.634196,
   "year": 1890,
   "year_demolished": 1971,
   "height_ft_cited": 247,
@@ -221,23 +222,23 @@
   "tiers": [
    {
     "from_m": 0,
-    "to_m": 20,
+    "to_m": 26,
     "ew_m": 69.5,
     "ns_m": 24,
     "offset_east_m": 0,
     "offset_south_m": -61.5,
     "shape": "box",
-    "note": "Harrison St front block, 3-4 tall storeys + roof; height and depth [estimated]"
+    "note": "Harrison St front block to its corbelled parapet [26 m, estimated from the photograph against the tower]"
    },
    {
     "from_m": 0,
-    "to_m": 18,
+    "to_m": 24,
     "ew_m": 21,
     "ns_m": 123,
     "offset_east_m": 24.25,
     "offset_south_m": 12,
     "shape": "box",
-    "note": "Wells St wing (waiting room, offices); [estimated]"
+    "note": "Wells St wing (waiting room, offices) [estimated]"
    },
    {
     "from_m": 0,
@@ -256,28 +257,38 @@
     "ns_m": 169,
     "offset_east_m": -10,
     "offset_south_m": 35,
-    "shape": "box",
-    "note": "shed roof: really a half-cylinder with axis north-south, crown 79 ft / 24 m (sourced); model as a barrel if available"
+    "shape": "mansard",
+    "note": "shed roof: an arch with its axis north-south, crown 79 ft (sourced), drawn with canted sides"
    },
    {
     "from_m": 0,
-    "to_m": 58,
+    "to_m": 66,
     "ew_m": 8.2,
     "ns_m": 8.2,
     "offset_east_m": 30.6,
     "offset_south_m": -69.4,
     "shape": "box",
-    "note": "clock tower shaft 27 ft square (sourced); eaves height [estimated]"
+    "note": "clock tower shaft 27 ft square (sourced) to the clock stage [photograph of 1922]"
    },
    {
-    "from_m": 58,
+    "from_m": 66,
+    "to_m": 70,
+    "ew_m": 9.4,
+    "ns_m": 9.4,
+    "offset_east_m": 30.6,
+    "offset_south_m": -69.4,
+    "shape": "box",
+    "note": "the corbelled stage over the dials"
+   },
+   {
+    "from_m": 70,
     "to_m": 75.3,
-    "ew_m": 8.2,
-    "ns_m": 8.2,
+    "ew_m": 9.4,
+    "ns_m": 9.4,
     "offset_east_m": 30.6,
     "offset_south_m": -69.4,
     "shape": "pyramid",
-    "note": "pyramidal tower roof to 247 ft (sourced)"
+    "note": "low pyramidal roof to 247 ft (sourced)"
    }
   ],
   "colours": {
@@ -299,7 +310,8 @@
    "https://en.wikipedia.org/wiki/Grand_Central_Station_(Chicago)",
    "https://chicagology.com/goldenage/goldenage022/"
   ],
-  "confidence": 4
+  "confidence": 4,
+  "review": "Reviewed December 2026: moved 21 m east and 5 m north to the building lines of Harrison and Wells Streets (the street centre lines and the 1938 air photograph); the tower's top redrawn from the photograph of 1922 (a corbelled clock stage under a low pyramid, not a pyramid from 58 m), the head house raised to its parapets (26 and 24 m; the record had 20 and 18)."
  },
  {
   "rank": 4,
@@ -307,7 +319,7 @@
   "name_today": "demolished",
   "address": "Block bounded by Adams, Dearborn, Jackson and Clark",
   "lat": 41.8788,
-  "lon": -87.63015,
+  "lon": -87.630053,
   "year": 1905,
   "year_demolished": 1965,
   "height_ft_cited": 297,
@@ -334,37 +346,67 @@
    },
    {
     "from_m": 14,
-    "to_m": 43,
+    "to_m": 34,
     "ew_m": 97.8,
     "ns_m": 30,
     "offset_east_m": 0,
     "offset_south_m": 0,
     "shape": "box",
-    "note": "east-west arm of the cross, to 8 storeys; height and width [estimated]"
+    "note": "east-west arm of the cross, to its cornice [the elevation of 1898]"
+   },
+   {
+    "from_m": 34,
+    "to_m": 38,
+    "ew_m": 97.8,
+    "ns_m": 30,
+    "offset_east_m": 0,
+    "offset_south_m": 0,
+    "shape": "gable",
+    "note": "its roof, a pediment at each end"
    },
    {
     "from_m": 14,
-    "to_m": 43,
+    "to_m": 34,
     "ew_m": 30,
     "ns_m": 110,
     "offset_east_m": 0,
     "offset_south_m": 0,
     "shape": "box",
-    "note": "north-south arm [estimated]"
+    "note": "north-south arm"
    },
    {
-    "from_m": 43,
-    "to_m": 60,
-    "ew_m": 34,
-    "ns_m": 34,
+    "from_m": 34,
+    "to_m": 38,
+    "ew_m": 30,
+    "ns_m": 110,
+    "offset_east_m": 0,
+    "offset_south_m": 0,
+    "shape": "gable",
+    "note": "its roof"
+   },
+   {
+    "from_m": 34,
+    "to_m": 42,
+    "ew_m": 36,
+    "ns_m": 36,
+    "offset_east_m": 0,
+    "offset_south_m": 0,
+    "shape": "box",
+    "note": "the square attic under the drum [the elevation]"
+   },
+   {
+    "from_m": 42,
+    "to_m": 54,
+    "ew_m": 30.5,
+    "ns_m": 30.5,
     "offset_east_m": 0,
     "offset_south_m": 0,
     "shape": "octagon",
-    "note": "drum (8 office floors, sourced); dims [estimated]"
+    "note": "drum (8 office floors in drum and attic, sourced)"
    },
    {
-    "from_m": 60,
-    "to_m": 84,
+    "from_m": 54,
+    "to_m": 79,
     "ew_m": 30.5,
     "ns_m": 30.5,
     "offset_east_m": 0,
@@ -373,14 +415,24 @@
     "note": "dome, 100 ft diameter (sourced)"
    },
    {
-    "from_m": 84,
-    "to_m": 90.5,
-    "ew_m": 5,
-    "ns_m": 5,
+    "from_m": 79,
+    "to_m": 87,
+    "ew_m": 6,
+    "ns_m": 6,
     "offset_east_m": 0,
     "offset_south_m": 0,
     "shape": "cylinder",
-    "note": "lantern to 297 ft (sourced total)"
+    "note": "lantern"
+   },
+   {
+    "from_m": 87,
+    "to_m": 90.5,
+    "ew_m": 6,
+    "ns_m": 6,
+    "offset_east_m": 0,
+    "offset_south_m": 0,
+    "shape": "spire",
+    "note": "its cap, to 297 ft (sourced total)"
    }
   ],
   "colours": {
@@ -402,15 +454,16 @@
    "https://en.wikipedia.org/wiki/Chicago_Federal_Building",
    "https://chicagology.com/skyscrapers/skyscrapers017/"
   ],
-  "confidence": 4
+  "confidence": 4,
+  "review": "Reviewed December 2026: moved 8 m east to the middle of its block (the street centre lines); the cross's arms lowered from 43 m to their cornice at 34 m with gabled roofs (the pediments at their ends), and the drum and dome redrawn to the Dearborn Street elevation of 1898 and the photographs of 1905 and 1961: a square attic, the octagonal drum, the dome springing at 54 m."
  },
  {
   "rank": 5,
   "name": "Central Station (Illinois Central, 12th Street)",
   "name_today": "demolished",
   "address": "S side of E. Roosevelt Rd about a block east of Michigan Ave (1 Lake Park Place / 135 E. 11th Pl)",
-  "lat": 41.8669,
-  "lon": -87.622,
+  "lat": 41.867945,
+  "lon": -87.622486,
   "year": 1893,
   "year_demolished": 1974,
   "height_ft_cited": 225,
@@ -427,13 +480,23 @@
   "tiers": [
    {
     "from_m": 0,
-    "to_m": 47.9,
+    "to_m": 40,
     "ew_m": 30,
     "ns_m": 54,
     "offset_east_m": -17.5,
     "offset_south_m": 0,
     "shape": "box",
-    "note": "office block, 9 storeys 157 ft (sourced); plan [estimated]"
+    "note": "office block, 9 storeys, to its eaves [estimated]"
+   },
+   {
+    "from_m": 40,
+    "to_m": 47.9,
+    "ew_m": 30,
+    "ns_m": 54,
+    "offset_east_m": -17.5,
+    "offset_south_m": 0,
+    "shape": "hip",
+    "note": "its steep roof, 157 ft (sourced)"
    },
    {
     "from_m": 0,
@@ -452,8 +515,8 @@
     "ns_m": 54,
     "offset_east_m": 15,
     "offset_south_m": 0,
-    "shape": "pyramid",
-    "note": "gable/hip roof of waiting room [estimated]"
+    "shape": "gable_across",
+    "note": "the waiting room's roof, its ridge east-west and a gable toward the lake (the 1938 air photograph, the photograph from the east) [height estimated]"
    },
    {
     "from_m": 0,
@@ -477,13 +540,53 @@
    },
    {
     "from_m": 0,
-    "to_m": 15,
-    "ew_m": 43,
-    "ns_m": 186,
-    "offset_east_m": 15,
-    "offset_south_m": 120,
+    "to_m": 1.2,
+    "ew_m": 40,
+    "ns_m": 225,
+    "offset_east_m": 18,
+    "offset_south_m": 187.5,
     "shape": "box",
-    "note": "train shed 140 x 610 ft (sourced), height [estimated]"
+    "note": "the platforms south of the Roosevelt Road viaduct [estimated]"
+   },
+   {
+    "from_m": 3.6,
+    "to_m": 4.4,
+    "ew_m": 5.5,
+    "ns_m": 220,
+    "offset_east_m": 5,
+    "offset_south_m": 187.5,
+    "shape": "gable",
+    "note": "a platform canopy of about 1942, which replaced the train shed of 1893 (HABS photograph) [number and size estimated]"
+   },
+   {
+    "from_m": 3.6,
+    "to_m": 4.4,
+    "ew_m": 5.5,
+    "ns_m": 220,
+    "offset_east_m": 14,
+    "offset_south_m": 187.5,
+    "shape": "gable",
+    "note": "a platform canopy"
+   },
+   {
+    "from_m": 3.6,
+    "to_m": 4.4,
+    "ew_m": 5.5,
+    "ns_m": 220,
+    "offset_east_m": 23,
+    "offset_south_m": 187.5,
+    "shape": "gable",
+    "note": "a platform canopy"
+   },
+   {
+    "from_m": 3.6,
+    "to_m": 4.4,
+    "ew_m": 5.5,
+    "ns_m": 220,
+    "offset_east_m": 32,
+    "offset_south_m": 187.5,
+    "shape": "gable",
+    "note": "a platform canopy"
    }
   ],
   "colours": {
@@ -505,15 +608,16 @@
    "https://chicagology.com/goldenage/goldenage021/",
    "https://en.wikipedia.org/wiki/Central_Station_(Chicago_terminal)"
   ],
-  "confidence": 2
+  "confidence": 2,
+  "review": "Reviewed December 2026: the record stood 116 m too far south and 40 m too far east, south of Roosevelt Road: the head house stood north of the Roosevelt Road viaduct at the foot of 11th Place, its west front on the line of Michigan Avenue's east side (the 1938 air photograph, an air-view postcard of 1941). The train shed of 1893 was gone by 1950, replaced about 1942 by platform canopies (HABS photograph): the 186 m shed is taken out and low canopies put south of the viaduct. The office block and the waiting room get their steep roofs."
  },
  {
   "rank": 6,
   "name": "Cable Building",
   "name_today": "demolished",
   "address": "SE corner of S. Wabash Ave and E. Jackson Blvd (57 E. Jackson)",
-  "lat": 41.87799,
-  "lon": -87.62587,
+  "lat": 41.878069,
+  "lon": -87.625729,
   "year": 1899,
   "year_demolished": 1961,
   "height_m": 46.0,
@@ -568,77 +672,90 @@
    "https://www.preservationchicago.org/cable-building-chicago-by-holabird-roche-built-1899-demolished-1961/",
    "https://www.skyscrapercenter.com/building/cable-building/51506"
   ],
-  "confidence": 2
+  "confidence": 2,
+  "review": "Reviewed December 2026: moved 12 m east and 9 m north, to the south-east corner of Wabash and Jackson (the street centre lines of the map and the gaps left on both sides)."
  },
  {
   "rank": 7,
   "name": "Isabella Building",
   "name_today": "demolished",
-  "address": "21 E. Van Buren St, south side, mid-block between State St and Wabash Ave",
-  "lat": 41.87669,
-  "lon": -87.627,
+  "address": "21 E. Van Buren St (46-48 Van Buren before 1909), south side, at the east side of the alley between State St and Wabash Ave",
+  "lat": 41.876769,
+  "lon": -87.62679,
   "year": 1893,
   "year_demolished": 2004,
-  "height_ft_cited": 165,
-  "height_m": 50.3,
-  "top_m": 50.3,
+  "height_ft_cited": 155,
+  "height_m": 38.1,
+  "top_m": 47.2,
   "floors": 11,
   "plan": {
    "ew_m": 14.0,
    "ns_m": 23.8,
-   "shape": "narrow rectangle",
-   "note": "Sourced (Rand McNally 1893): 46 ft wide, 78 ft deep, 165 ft high, 11 storeys. Stood at full height in 1950; top five floors burned in 1974 and the six-storey stump was demolished in 2004. lat/lon mid-block [estimated +/-15 m]."
+   "shape": "narrow rectangle, its short side on Van Buren Street",
+   "note": "Sourced: 46 ft wide, 78 ft deep, 165 ft high, 11 storeys (Rand McNally, 1893); the Sanborn map of 1906 draws it so, 11 storeys and basement, '125 ft to eaves, 155 ft to peak', the 20 ft alley and the Second Leiter Building on its west side, a 16 ft gap and the two-storey corner building on its east. Placed from the Leiter building's outline on today's map (OpenStreetMap way 124873929) and the alley's width. At full height in 1950; the upper five floors were taken off after the fire of 1974 and the stump razed in 2004."
   },
-  "description": "Jenney & Mundie. Slender steel-framed front of brick and terracotta with copper-clad bay windows running up the facade and a steep gabled/hipped top storey (recalled from photographs) [estimated]. Faced the Van Buren 'L' directly.",
+  "description": "Jenney & Mundie for Levi Z. Leiter, completed May 1893. Steel-framed office building faced in light buff terra cotta and brick: a two-storey stone base with a round-arched doorway on Van Buren Street, six plain storeys of windows between continuous piers (three bays on Van Buren, five on the long east side), two arcaded storeys of Gothic ornament under a corbelled cornice, and a steep hipped roof with dormers holding the eleventh storey (photographs of 1893 and 1897, the architects' drawing of 1892). Faced the Van Buren Street 'L' directly. That the roof and dormers of 1893 still stood in 1950 is assumed: no photograph of about 1950 was found.",
   "tiers": [
    {
     "from_m": 0,
-    "to_m": 44,
-    "ew_m": 14,
+    "to_m": 38.1,
+    "ew_m": 14.0,
     "ns_m": 23.8,
     "offset_east_m": 0,
     "offset_south_m": 0,
     "shape": "box",
-    "note": "shaft"
+    "note": "to the eaves, 125 ft (Sanborn 1906)"
    },
    {
-    "from_m": 44,
-    "to_m": 50.3,
-    "ew_m": 14,
+    "from_m": 38.1,
+    "to_m": 47.2,
+    "ew_m": 14.0,
     "ns_m": 23.8,
     "offset_east_m": 0,
     "offset_south_m": 0,
     "shape": "pyramid",
-    "note": "steep roof to 165 ft; form [estimated]"
+    "note": "the steep hipped roof to its ridge, 155 ft (Sanborn 1906); the 165 ft of Rand McNally will be to the finials of 1893, not drawn"
    }
   ],
   "colours": {
    "walls": [
     0.56,
-    0.44,
-    0.34
+    0.52,
+    0.44
    ],
    "crown": [
-    0.33,
-    0.45,
-    0.38
+    0.31,
+    0.38,
+    0.33
    ],
-   "note": "Brown-buff brick; copper bays and roof weathered green."
+   "note": "Light buff terra cotta and brick, sooted; slate on the steep slopes; the top storeys' ornament and the upper roof as weathered copper [assumed from Rand McNally's 'copper prominent in its exterior']."
   },
-  "lit_at_night": "None.",
-  "distance_from_route_m": 12,
+  "lit_at_night": "Office windows; shop windows at dusk.",
+  "distance_from_route_m": 8,
   "sources": [
-   "https://chicagology.com/goldenage152/"
+   "https://chicagology.com/goldenage/goldenage152/",
+   "https://www.preservationchicago.org/wp-content/uploads/2021/12/2004-Chicago-7-Isabella-Building.pdf",
+   "https://bldg51.com/2021/07/13/unearthing-long-forgotten-remnants-of-william-le-baron-jenneys-isabella-building-buried-under-parking-lot-that-replaced-it/"
   ],
-  "confidence": 3
+  "confidence": 3,
+  "notes": "Position and form reworked for the model (docs/DATA.md): the record stood 17 m too far west, on the alley and the Leiter building, with copper bay windows it never had. The broad five-bay face of the photographs is the east side; the Van Buren front is the narrow one of three bays.",
+  "model": {
+   "kind": "isabella",
+   "plan_m": [
+    14.0,
+    23.8
+   ],
+   "grid_deg": 1.26,
+   "note": "src/dexter_isabella.cpp: the photographs of 1893 and 1897 and the architects' drawing of 1892 (Chicagology), Rand McNally (1893), the Sanborn map of 1906, the Tribune's photograph of the demolition (2004), Preservation Chicago (2004), OpenStreetMap's outline of the Leiter building"
+  }
  },
  {
   "rank": 8,
   "name": "Atlantic Hotel (former Kaiserhof)",
   "name_today": "demolished",
   "address": "316 S. Clark St, west side, from mid-block to the NW corner of Clark and Van Buren",
-  "lat": 41.87725,
-  "lon": -87.63122,
+  "lat": 41.877178,
+  "lon": -87.63109,
   "year": 1889,
   "year_demolished": 1971,
   "height_m": 62.0,
@@ -691,7 +808,8 @@
   "sources": [
    "https://chicagology.com/goldenage/goldenage099/"
   ],
-  "confidence": 2
+  "confidence": 2,
+  "review": "Reviewed December 2026: moved 11 m east and 8 m south, to the building lines of Clark Street (the street centre lines of the map and the gaps left on both sides)."
  },
  {
   "rank": 9,
@@ -770,8 +888,8 @@
   "name": "Republic Building",
   "name_today": "demolished",
   "address": "209 S. State St, SE corner of State and Adams",
-  "lat": 41.87916,
-  "lon": -87.62735,
+  "lat": 41.87928,
+  "lon": -87.627272,
   "year": 1905,
   "year_demolished": 1961,
   "height_ft_cited": 270,
@@ -817,15 +935,16 @@
    "https://tile.loc.gov/storage-services/master/pnp/habshaer/il/il0000/il0040/data/il0040data.pdf",
    "https://www.preservationchicago.org/republic-building-chicago-by-holabird-roche-built-1902-to-1905-demolished-in-1961/"
   ],
-  "confidence": 4
+  "confidence": 4,
+  "review": "Reviewed December 2026: moved 7 m east and 13 m north, to the south-east corner of State and Adams (the street centre lines of the map and the gaps left on both sides)."
  },
  {
   "rank": 11,
   "name": "Pullman Building",
   "name_today": "demolished",
   "address": "SW corner of S. Michigan Ave and E. Adams St (79 E. Adams)",
-  "lat": 41.87914,
-  "lon": -87.625,
+  "lat": 41.879295,
+  "lon": -87.624906,
   "year": 1884,
   "year_demolished": 1956,
   "height_ft_cited": 162,
@@ -857,7 +976,7 @@
     "ns_m": 36.6,
     "offset_east_m": 0,
     "offset_south_m": 0,
-    "shape": "pyramid",
+    "shape": "hip",
     "note": "steep roofs and gables [estimated]"
    },
    {
@@ -901,15 +1020,16 @@
    "https://pullman-museum.org/theCompany/pullmanBuilding.html",
    "https://www.archiseek.com/?p=8566"
   ],
-  "confidence": 3
+  "confidence": 3,
+  "review": "Reviewed December 2026: moved 8 m east and 17 m north, to the south-west corner of Michigan Avenue and Adams Street (the street centre lines): it stood half in Adams Street's next lot south. The steep roofs are drawn hipped, not as one pyramid."
  },
  {
   "rank": 12,
   "name": "Columbus Memorial Building",
   "name_today": "demolished",
   "address": "31 N. State St, SE corner of State and Washington",
-  "lat": 41.88296,
-  "lon": -87.62745,
+  "lat": 41.88298,
+  "lon": -87.627491,
   "year": 1893,
   "year_demolished": 1959,
   "height_ft_cited": 251,
@@ -984,15 +1104,16 @@
    "https://chicagology.com/goldenage/goldenage128/",
    "https://www.urbanremainschicago.com/news-and-events/2018/01/10/shedding-light-on-long-forgotten-artifacts-rescued-from-the-non-extant-columbus-memorial-building-1893/"
   ],
-  "confidence": 3
+  "confidence": 3,
+  "review": "Reviewed December 2026: moved 3 m west and 2 m north, to the south-east corner of State and Washington (the street centre lines of the map and the gaps left on both sides)."
  },
  {
   "rank": 13,
   "name": "Chicago Stock Exchange Building",
   "name_today": "demolished",
   "address": "30 N. LaSalle St, SW corner of LaSalle and Washington",
-  "lat": 41.88285,
-  "lon": -87.63274,
+  "lat": 41.882869,
+  "lon": -87.632697,
   "year": 1894,
   "year_demolished": 1972,
   "height_ft_cited": 172.5,
@@ -1047,15 +1168,16 @@
    "https://en.wikipedia.org/wiki/Chicago_Stock_Exchange_Building",
    "https://chicagology.com/goldenage/goldenage148/"
   ],
-  "confidence": 4
+  "confidence": 4,
+  "review": "Reviewed December 2026: moved 4 m east and 2 m north, to the south-west corner of LaSalle and Washington (the street centre lines of the map and the gaps left on both sides)."
  },
  {
   "rank": 14,
   "name": "Hotel LaSalle",
   "name_today": "demolished",
   "address": "NW corner of N. LaSalle St and W. Madison St",
-  "lat": 41.88234,
-  "lon": -87.63286,
+  "lat": 41.882304,
+  "lon": -87.632812,
   "year": 1909,
   "year_demolished": 1976,
   "height_ft_cited": 260,
@@ -1093,12 +1215,12 @@
    {
     "from_m": 66,
     "to_m": 80.5,
-    "ew_m": 47,
-    "ns_m": 52,
+    "ew_m": 49.4,
+    "ns_m": 54.3,
     "offset_east_m": 0,
     "offset_south_m": 0,
-    "shape": "box",
-    "note": "mansard storeys; draw with sloped faces if possible"
+    "shape": "mansard",
+    "note": "mansard storeys, grey-green, to 260 ft at the roof (sourced)"
    }
   ],
   "colours": {
@@ -1120,15 +1242,16 @@
    "https://en.wikipedia.org/wiki/La_Salle_Hotel",
    "https://chicagology.com/skyscrapers/skyscrapers080/"
   ],
-  "confidence": 4
+  "confidence": 4,
+  "review": "Reviewed December 2026: moved 4 m east and 4 m south, to the north-west corner of LaSalle and Madison (the street centre lines); the mansard storeys drawn as a mansard."
  },
  {
   "rank": 15,
   "name": "Chicago Mercantile Exchange Building (1927)",
   "name_today": "demolished",
   "address": "110 N. Franklin St, NW corner of Franklin and Washington",
-  "lat": 41.88344,
-  "lon": -87.63577,
+  "lat": 41.883457,
+  "lon": -87.635829,
   "year": 1927,
   "year_demolished": 2003,
   "height_m": 72.0,
@@ -1192,7 +1315,8 @@
    "https://en.wikipedia.org/wiki/Alfred_S._Alschuler",
    "https://www.loc.gov/item/il0099"
   ],
-  "confidence": 2
+  "confidence": 2,
+  "review": "Reviewed December 2026: moved 5 m west and 2 m north, to the north-west corner of Franklin and Washington (the street centre lines of the map and the gaps left on both sides)."
  },
  {
   "rank": 16,
@@ -1282,7 +1406,7 @@
   "name_today": "demolished",
   "address": "127 N. Dearborn St, east side between Washington and Randolph",
   "lat": 41.8839,
-  "lon": -87.629,
+  "lon": -87.629029,
   "year": 1892,
   "year_demolished": 1989,
   "height_ft_cited": 210,
@@ -1327,7 +1451,8 @@
    "https://chicagology.com/goldenage/goldenage168/",
    "https://en.wikipedia.org/wiki/Unity_Building_(Chicago)"
   ],
-  "confidence": 4
+  "confidence": 4,
+  "review": "Reviewed December 2026: moved 2 m west, clear of Dearborn Street (the street centre lines of the map and the gaps left on both sides)."
  },
  {
   "rank": 18,
@@ -1335,7 +1460,7 @@
   "name_today": "demolished",
   "address": "139 N. Clark St, east side between Washington and Randolph (now Daley Center block)",
   "lat": 41.8841,
-  "lon": -87.63064,
+  "lon": -87.630667,
   "year": 1912,
   "year_demolished": 1965,
   "height_ft_cited": 259,
@@ -1380,15 +1505,16 @@
    "https://en.wikipedia.org/wiki/City_Hall_Square_Building",
    "https://chicagology.com/skyscrapers/skyscrapers012/"
   ],
-  "confidence": 4
+  "confidence": 4,
+  "review": "Reviewed December 2026: moved 2 m west, clear of Clark Street (the street centre lines of the map and the gaps left on both sides)."
  },
  {
   "rank": 19,
   "name": "John Crerar Library",
   "name_today": "demolished",
   "address": "86 E. Randolph St, NW corner of Michigan Ave and Randolph",
-  "lat": 41.88478,
-  "lon": -87.62492,
+  "lat": 41.884802,
+  "lon": -87.62497,
   "year": 1920,
   "year_demolished": 1981,
   "height_m": 62.0,
@@ -1433,7 +1559,8 @@
    "https://buildinghistory.iit.edu/buildings/galvin",
    "https://images.chicagohistory.org/asset/49079"
   ],
-  "confidence": 2
+  "confidence": 2,
+  "review": "Reviewed December 2026: moved 4 m west and 2 m north, to the north-west corner of Michigan and Randolph (the street centre lines of the map and the gaps left on both sides)."
  },
  {
   "rank": 20,
@@ -1501,8 +1628,8 @@
   "name": "The Fair (department store)",
   "name_today": "demolished",
   "address": "NW corner of State and Adams, Adams frontage from State to Dearborn",
-  "lat": 41.87976,
-  "lon": -87.62863,
+  "lat": 41.879814,
+  "lon": -87.628558,
   "year": 1897,
   "year_demolished": 1984,
   "height_m": 50.0,
@@ -1519,7 +1646,7 @@
    {
     "from_m": 0,
     "to_m": 50,
-    "ew_m": 107,
+    "ew_m": 104,
     "ns_m": 58,
     "offset_east_m": 0,
     "offset_south_m": 0,
@@ -1545,7 +1672,8 @@
   "sources": [
    "https://chicagology.com/goldenage/goldenage017/"
   ],
-  "confidence": 3
+  "confidence": 3,
+  "review": "Reviewed December 2026: moved 6 m east and 6 m north and narrowed to the block (104 m between State and Dearborn building lines)."
  },
  {
   "rank": 22,
@@ -1602,52 +1730,85 @@
   "rank": 23,
   "name": "Wirt Dexter Building",
   "name_today": "demolished",
-  "address": "630 S. Wabash Ave, west side between Harrison and Balbo, backing on the 'L' alley",
-  "lat": 41.8736,
-  "lon": -87.62664,
+  "address": "630 S. Wabash Ave, west side between Harrison St and Balbo Ave, its rear wall on the alley of the South Side 'L'",
+  "lat": 41.873675,
+  "lon": -87.626473,
   "year": 1887,
   "year_demolished": 2006,
-  "height_m": 26.0,
-  "top_m": 26.0,
+  "height_m": 25.6,
+  "top_m": 40.5,
   "floors": 6,
   "plan": {
-   "ew_m": 49.0,
-   "ns_m": 24.0,
-   "shape": "rectangle running back from Wabash to the alley",
-   "note": "Sourced: Adler & Sullivan 1887, six storeys, destroyed by fire in October 2006 (Wikipedia; fire began from torches cutting up a boiler). Footprint about 80 x 160 ft and height are [estimated]. The South Side 'L' runs in the alley immediately behind."
+   "ew_m": 50.0,
+   "ns_m": 20.3,
+   "shape": "rectangle from Wabash Avenue back to the alley, four bays of iron columns wide and ten deep; the freight elevator's shaft at the north-west corner",
+   "note": "Depth: the alley's east line to Wabash Avenue's west line on today's map (the neighbouring lots' outlines, OpenStreetMap), 50 m. Width 20.3 m [ESTIMATED]: the plan in Chicago's Famous Buildings (first edition) is 2.48 times as long as wide, and the roof on the 1938-39 air photograph measures about 20 by 51 m. Its north wall on the lot line that is today the north wall of 626 S. Wabash; the two-storey 632 and 634 stood south of it (the air photograph)."
   },
-  "description": "Six-storey loft, granite and brick front on Wabash with a central vertical window group between plain piers; rear wall to the alley was unusual: perforated iron beams carried on exposed columns (from the landmark description).",
+  "description": "Adler & Sullivan, 1887, for the furniture makers R. Deimel & Brothers on Wirt Dexter's land. Six-storey loft: a ground storey of rock-faced Bedford limestone piers with an exposed iron plate girder over the middle opening; above it red pressed brick, two flanking bays two windows wide and the middle bay set back, three windows wide between cast-iron piers. The colonnaded sixth storey was taken off after a fire before 1934 and rebuilt plain: that is the top of 1950. The alley wall, 3.5 m from the northbound 'L' track: seven bays of windows nearly from floor to ceiling between six perforated cast-iron members standing outside the wall, the elevator's brick shaft at its north end with the house tank's steel stand on it.",
   "tiers": [
    {
     "from_m": 0,
-    "to_m": 26,
-    "ew_m": 49,
-    "ns_m": 24,
-    "offset_east_m": 0,
+    "to_m": 25.6,
+    "ew_m": 46.1,
+    "ns_m": 20.3,
+    "offset_east_m": 1.95,
     "offset_south_m": 0,
     "shape": "box",
-    "note": "single block [estimated]"
+    "note": "the loft, less the 3.9 m strip along the alley that lies within 7 m of the northbound track (so that tools/build_skyline.py leaves the model where it stood; the model draws the whole building)"
+   },
+   {
+    "from_m": 25.3,
+    "to_m": 29.6,
+    "ew_m": 5.2,
+    "ns_m": 3.6,
+    "offset_east_m": -22.4,
+    "offset_south_m": -8.3,
+    "shape": "box",
+    "note": "the elevator shaft over the roof [height estimated]"
+   },
+   {
+    "from_m": 29.6,
+    "to_m": 40.5,
+    "ew_m": 3.4,
+    "ns_m": 3.4,
+    "offset_east_m": -22.4,
+    "offset_south_m": -8.3,
+    "shape": "cylinder",
+    "note": "the house tank on its steel stand [the stand on photographs of 1991 and 2006; the tank and its size assumed]"
    }
   ],
   "colours": {
    "walls": [
-    0.46,
-    0.3,
-    0.24
+    0.43,
+    0.2,
+    0.16
    ],
    "crown": [
-    0.46,
-    0.3,
-    0.24
+    0.4,
+    0.29,
+    0.23
    ],
-   "note": "Dark red-brown brick; rear wall dark iron and glass."
+   "note": "Red pressed brick and buff Bedford limestone on Wabash Avenue; sooted common brick and dark iron on the alley and the sides."
   },
-  "lit_at_night": "None.",
-  "distance_from_route_m": 6,
+  "lit_at_night": "Shop windows at dusk, a few loft windows.",
+  "distance_from_route_m": 3.5,
   "sources": [
+   "https://archive.org/download/CityOfChicagoLandmarkDesignationReports/WirtDexterBuilding.pdf",
+   "http://lynnbecker.com/repeat/wirtdexter/wirtdexter.htm",
+   "https://scholarworks.uni.edu/sullivan_images/20",
    "https://en.wikipedia.org/wiki/Dexter_Building"
   ],
-  "confidence": 2
+  "confidence": 3,
+  "notes": "Position, plan and heights reworked for the model (docs/DATA.md): the record stood 14 m too far west, astride the alley. Heights are estimated from photographs (no measured height found); the fire escapes and the house tank are assumed to have stood in 1950.",
+  "model": {
+   "kind": "wirt_dexter",
+   "plan_m": [
+    50.0,
+    20.3
+   ],
+   "grid_deg": 1.3,
+   "note": "src/dexter_isabella.cpp: the Commission on Chicago Landmarks' preliminary summary (1991) with the Inland Architect's rendering of 1887 and the photographs of 1991, the plan in Chicago's Famous Buildings, photographs of 1998 and 2006, the 1938-39 air photograph, today's lot lines (OpenStreetMap)"
+  }
  },
  {
   "rank": 24,
@@ -2255,8 +2416,8 @@
   "name": "Chicago and North Western Terminal (head house)",
   "name_today": "demolished",
   "address": "N side of W. Madison St between Canal and Clinton",
-  "lat": 41.88241,
-  "lon": -87.6404,
+  "lat": 41.882284,
+  "lon": -87.640485,
   "year": 1911,
   "year_demolished": 1984,
   "height_ft_cited": 120,
@@ -2288,7 +2449,7 @@
     "ns_m": 40,
     "offset_east_m": 0,
     "offset_south_m": 0,
-    "shape": "box",
+    "shape": "mansard",
     "note": "waiting-room vault and portico attic to 120 ft (sourced)"
    }
   ],
@@ -2311,7 +2472,8 @@
    "https://chicagology.com/skyscrapers/skyscrapers055/",
    "https://en.wikipedia.org/wiki/Ogilvie_Transportation_Center"
   ],
-  "confidence": 3
+  "confidence": 3,
+  "review": "Reviewed December 2026: moved 7 m west and 14 m south, to the block between Madison and Washington, Canal and Clinton (the street centre lines of the map and the gaps left on both sides)."
  },
  {
   "rank": 31,
@@ -2360,7 +2522,7 @@
     "ns_m": 110,
     "offset_east_m": 1.5,
     "offset_south_m": 0,
-    "shape": "box",
+    "shape": "mansard",
     "note": "arched roof, crown about 80 ft (sourced); draw as a barrel if possible"
    }
   ],
@@ -2383,7 +2545,8 @@
    "https://en.wikipedia.org/wiki/Chicago_Coliseum",
    "https://chicagology.com/goldenage/goldenage119/"
   ],
-  "confidence": 2
+  "confidence": 2,
+  "review": "Reviewed December 2026: the arched roof drawn with canted sides."
  },
  {
   "rank": 32,
