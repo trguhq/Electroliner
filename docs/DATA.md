@@ -7514,3 +7514,59 @@ The owner: "give the new tower 18 clear glass and lighted interior as appropriat
   and at 9 p.m. from the cab both ways, close to through the glass, from the street and from above, on both lines,
   in snow, and beside the photographs from the photographers' places. The new source calls nothing but the mesh
   builder and the page's sine and cosine, and has no globals initialised at run time.
+
+## The North Shore Line's switch towers, Howard Street to Milwaukee: the facts for six of them (not yet published)
+
+Research only: `data/switch_towers_nsl.json` holds one settings record for each interlocking tower that stood on or
+beside the Skokie Valley route in June 1950, in the schema of the switch-tower model (`data/switch_towers.json`).
+Nothing reads the file yet and nothing is drawn; each record names its sources and lists what is ASSUMED.
+
+- **What was built for the Skokie Valley Route (1925-26): three brick towers to one design.** Dempster Street
+  (a 24-lever mechanical plant for the rapid transit terminal), Skokie Junction, later Tower KO (31 levers, all
+  electric, the North Western's Lake Bluff cut-off) and South Upton (55 levers, all electric, the Mundelein
+  branch's crossing of the North Western and the wye's switches). A brick box 12 ft by 25 ft (3.7 m by 7.6 m) on a
+  concrete base, a band of windows right round the upper floor (nine lights on a long side, five on a short one),
+  a cast-stone sill course, and a flat roof standing 1.2 m out all round: the manner of Arthur Gerber's Dempster
+  Street station. Sources: the company's own photographs of February to June 1926 (Illinois Railway Museum,
+  Strahorn Library, irm-cta.org: Skokie Valley parts 2a and 4b, "Control Tower" and "Skokie Valley Construction";
+  low resolution, not committed); CERA Bulletin 107, pages 13, 19, 71 and maps 1, 3 and 18; Railway Signaling, June
+  1938, "North Shore Installs Automatics" (jonroma.net), which names the three plants, their levers and draws them
+  on a track diagram; chicagorailfan.com's lists of interlockings; the Lake Forest-Lake Bluff History Center's
+  photograph of KO in its last years; R. H. Young's view of 1960 at South Upton (The Trolley Dodger). Sizes are
+  MEASURED on the 1926 photographs by the brick courses (57 courses, 3.85 m, base to sill course) and agree with
+  the roof on the 1961 air photograph at South Upton (9.4 m by 6.3 m).
+  - *Dempster Street* stood in June 1950 (a page on Gerber's works had it still standing about 2000); CERA's map
+    marks it "removed" because the plant was gone by 1963. ASSUMED shut and dark in 1950: the 'L' trains it served
+    stopped on 27 March 1948 and their tracks came out in 1951; the day the plant closed was not found. Its place
+    is the map's, good to 40 m.
+  - *Tower KO* is put WEST of our tracks, in the wedge between them and the North Western's cut-off, 225 m south of
+    the diamond, where the 1946 air photograph shows a dark roof of the right size 9 m from our line's middle.
+    CERA's map draws its symbol east of the line; the 1938 diagram, the company's view of April 1926 looking north
+    and the close views (a track along the east side, the door on the sunlit south end) all put it west.
+  - *South Upton* stands 358 m from the main line, south of the branch and 20 m east of the North Western, placed
+    from the 1961 air photograph. The frame tower of 1906 beside it in early 1926 is taken as gone.
+- **The Wisconsin towers were the electric line's own frame towers at the steam roads' crossings**, all three
+  worked by North Shore men (chicagorailfan.com), with a manual block between them in 1950 (CERA, p. 69).
+  - *Ryan* (the North Western's freight line, beside Ryan Road): a tall narrow frame tower with a hipped roof and
+    an outside stair on its west side; the company's photograph no. 122 of about 1923 and R. G. Benedict's of 1962
+    (CERA, p. 45). ESTIMATED 3.4 m square, eaves 6.2 m up. Between the two views the upper windows were reduced;
+    ASSUMED done with the plant's rebuilding in 1942, so 1950 follows 1962. Colours not known.
+  - *Racine* (the Milwaukee Road's Racine & Southwestern line, south of the 17th Street stop): the Sanborn map of
+    1933 gives a two-storey frame building 6.2 m by 4.5 m east of our tracks and south of the Milwaukee Road's, with
+    a one-storey shed south of it; mechanical plant of 1909. No photograph was found (the museum's "Racine Tower
+    No. 117" is a gate tower at Washington Avenue), so everything above the plan follows Ryan: ASSUMED.
+  - *Kenosha* (the North Western's line to Rockford, 78 m south of 60th Street, not north of it as the map fit
+    had it): made automatic in 1947-48, a man kept there for the manual block. No photograph was found; the air
+    photographs of 1937 and 1956 show a small building in the crossing's north-west angle, taken as the tower.
+    Its form is Ryan's: ASSUMED throughout, confidence 1.
+- **No tower in 1950** (each from the track maps of CERA Bulletin 107, none of which marks one, and as said):
+  North Chicago Junction (hand-thrown switches and a full stop; the 1938 article counts three interlockings between
+  Howard Street and North Chicago and leaves this stretch unsignalled; the company's views of 1926 show only the
+  platforms); the Milwaukee terminal's throat and Harrison Street (maps 26 and 27: no tower, no power switches);
+  South Upton Junction and Green Bay Junction (worked from South Upton Tower); the single track over the bridges
+  north of Harrison Street (automatic signals); Lake Bluff (the tower "erected in the station area" was for the
+  Eucharistic Congress of 1926). Howard Street's plant is the 'L''s.
+- **Not looked into:** the crossing watchmen's gate towers (Racine at Washington Avenue and on West Boulevard,
+  Dundee Road, Deerfield Road and others in the company's photographs of 1923-26), which are not interlocking
+  towers; and the steam railroads' own towers near our line that had nothing to do with it (the North Western's
+  Valley at Northbrook, the Milwaukee Road's in the Menomonee valley under the 6th Street viaduct).
