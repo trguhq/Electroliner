@@ -774,14 +774,17 @@ const VQ = '?v=' + (new URL(document.currentScript.src).searchParams.get('v') ||
   // cemeteries', 8 the waters'. The first two are kept under 'electroliner.names' and the two added later under
   // 'electroliner.areaNames', each written only when one of its own switches is used: a browser that kept the first
   // before there were parks and waters to name has no second, and so has those two on, as everyone has to begin with.
-  const NAME_BIT = { st: 1, lm: 2, pk: 4, wa: 8 };
-  const view = { hud: true, hv: true, clock: !(touchy && Math.min(innerWidth, innerHeight) < 600), names: 15, stops: true };
+  // The switch towers' (16), added later again, are kept under a key of their own for the same reason
+  // ('electroliner.towerNames', '1' or '0', written only when its switch is used).
+  const NAME_BIT = { st: 1, lm: 2, pk: 4, wa: 8, sw: 16 };
+  const view = { hud: true, hv: true, clock: !(touchy && Math.min(innerWidth, innerHeight) < 600), names: 31, stops: true };
   try {
     const v = localStorage.getItem('electroliner.hv'); if (v != null) view.hv = v !== '0';
     const sh = localStorage.getItem('electroliner.hud'); if (sh != null) view.hud = sh !== '0';
     const c = localStorage.getItem('electroliner.clock'); if (c != null) view.clock = c !== '0';
-    const nm = localStorage.getItem('electroliner.names'); if (nm != null) view.names = (view.names & 12) | ((+nm || 0) & 3);
-    const an = localStorage.getItem('electroliner.areaNames'); if (an != null) view.names = (view.names & 3) | ((+an || 0) & 12);
+    const nm = localStorage.getItem('electroliner.names'); if (nm != null) view.names = (view.names & 28) | ((+nm || 0) & 3);
+    const an = localStorage.getItem('electroliner.areaNames'); if (an != null) view.names = (view.names & 19) | ((+an || 0) & 12);
+    const tn = localStorage.getItem('electroliner.towerNames'); if (tn != null) view.names = (view.names & 15) | (tn === '0' ? 0 : 16);
     const sa = localStorage.getItem('electroliner.stopAreas'); if (sa != null) view.stops = sa === '1';
   } catch (x) {}
   const VIEWS = [
@@ -793,6 +796,7 @@ const VQ = '?v=' + (new URL(document.currentScript.src).searchParams.get('v') ||
     ['lm', 'Landmark names', 'the names of the landmark buildings in view, over their roofs'],
     ['pk', 'Park and cemetery names', 'the names of the larger parks and cemeteries by the line, on green boards over their grounds'],
     ['wa', 'Water names', 'the names of the lake, the rivers, the harbors and the lagoons in view, on blue boards over the water'],
+    ['sw', 'Switch tower names', 'the names of the switch towers by the tracks (Tower 18, Clark Junction, Howard), on rust boards over their roofs'],
   ];
   const viewOn = (k) => (k === 'hud' ? view.hud : k === 'hv' ? view.hv : k === 'clock' ? view.clock && !view.hv : k === 'stops' ? view.stops : !!(view.names & NAME_BIT[k]));
   const setView = (k) => {
@@ -804,6 +808,7 @@ const VQ = '?v=' + (new URL(document.currentScript.src).searchParams.get('v') ||
       if (k === 'clock') localStorage.setItem('electroliner.clock', view.clock ? '1' : '0');
       if (k === 'st' || k === 'lm') localStorage.setItem('electroliner.names', String(view.names & 3));
       if (k === 'pk' || k === 'wa') localStorage.setItem('electroliner.areaNames', String(view.names & 12));
+      if (k === 'sw') localStorage.setItem('electroliner.towerNames', view.names & 16 ? '1' : '0');
       if (k === 'stops') localStorage.setItem('electroliner.stopAreas', view.stops ? '1' : '0');
     } catch (x) {}
     $('clock').classList.toggle('hidden', !view.clock || view.hv);
