@@ -6891,3 +6891,102 @@ course, and the nearest a car on another track came to the player's train).
   southbound train at each of five stations; and CTA trains turned onto another course. The route's own track, its
   length and every station's place are as they were.
 Not driven by hand.
+
+## Tower 8 as it was in 1950; the Metropolitan trains out by the Inner track (not yet published)
+
+The junction at Wells and Van Buren Streets had been laid in 0.2.26 with two curves each way ("two left, two right"),
+with no track plan to go by. So the only way west left the Outer track, the Metropolitan trains' course had to reach
+that track by a crossover at Washington Street which 1950 did not have, and it went round the Loop once and three
+quarters to do it. The owner: "remove scissor if not from 1950". The junction is laid again from a plan.
+
+**Sources.**
+- The track map book of about 1950 scanned by the Illinois Railway Museum ("119 Page Detailed Track Map Book c1950",
+  irm-cta.org, Route Maps): the sheet "Union Loop" and the sheet "Chicago Rapid Transit Co., Met. Main Line, Canal St.
+  to Loop Jct., approx. scale 1/2 in = 100 ft". They draw every switch. Tracks are drawn several times too far apart, so
+  neither gives a radius; along the streets the Metropolitan sheet is to its scale (Wells Street to Franklin Street
+  131 m on it, about 125 m on the ground).
+- chicago-l.org, Tower 8: "a T-shaped junction"; the Metropolitan's trains ran right-handed and used the Inner Loop
+  only; "by the mid-1930s, a stub track had been added diverging to the west from the Outer Loop track ... it ended in
+  a bumping post rather than actually continuing to the West Side Connector"; the tower "a two-story affair set south
+  of the junction, cantilevered off the elevated structure over the corner"; taken out of use 11 October 1955.
+  Photographs there of 1937 and of the 1940s looking west ("a Metropolitan Division train crosses over to the Inner
+  Loop track at Van Buren and Wells").
+
+**What they show, and what is laid** (`tools/tower8.py`, called from the Tower 8 block of `tools/build_branches.py`):
+- Both connector tracks run straight in along Van Buren Street, the north one into the Inner Loop track and the south
+  one into the Outer, as before. The north one crosses the Outer Loop's curve on the level, 17.9 m east of the Outer
+  track's line in Wells Street.
+- The way out: off the Inner track in Wells Street where its own curve leaves it (a wye, as the map draws it), round
+  to the west on 30.0 m, across the Outer track's curve at about 41 degrees, onto the north (westbound) connector track
+  26.1 m west of the Outer track's line.
+- The way in: a crossover in the junction's west side, off the south (eastbound) connector track from 37.4 m west of
+  that line onto the north track 0.9 m east of it, 38.39 m over all. A train runs on straight into the Inner Loop track.
+- The dead end: off the Outer track westwards from where its curve begins, 30.0 m radius, 12.0 m long, a bumping post.
+- A pair of scissors between the connector's tracks from 76 to 38 m west, between the way in and the platforms of
+  Franklin and Van Buren; and a crossover from the Inner track to the Outer in Van Buren Street from 77 to 115 m east
+  (Sherman Street), short of the platforms of LaSalle and Van Buren.
+- Gone: the two curves westwards of 0.2.26 (the Outer track has no way west; the south connector track has none from
+  Wells Street); the single crossover `tools/old_l.py` had where the scissors are; and the scissors' second hand at
+  Washington Street (`tools/tower18.py`), which had been kept for the Metropolitan trains.
+- ASSUMED: every dimension. The way out takes the Inner curve's own radius. The crossovers are those of Tower 18 (1 in
+  6 frogs, curves of 87 m). The way in ends about under the Outer track's line, where both sheets draw it. The scissors
+  are placed next west of it (the Metropolitan sheet has them some 40 to 60 m west of Wells Street; laid with Tower 18's
+  longer crossovers they reach 76 m). The dead end's length. That the way in and the scissors are two things, as the
+  Loop sheet draws them: on the Metropolitan sheet they run together.
+
+**The Loop's own two curves here.** The Outer track's points round its curve stood a pitch apart, put on the route's
+southbound line as an earlier step had it, up to 0.23 m from the curve the player's train follows (the route's line has
+11 stations round it, within 0.023 m of a true curve of 34.0 m). Both curves' points now lie on the true curves at half
+the pitch, so the rails drawn are where the train runs.
+
+**The connector.** Its two tracks left the junction each on its own Loop track's heading as today's map has it, a
+fifth of a degree apart: 4.0 m apart at Wells Street, 4.5 m at 80 m west, 5.2 m at 200 m. They run parallel now, 4.01 m
+apart, as far as Market Street. And the connector began 0.74 m below the Loop (the elevation data's level for the
+street), coming up to it on a grade of 1.6 per cent inside the junction; it leaves the Loop at the Loop's own level now
+and falls 0.17 m in the first 110 m (`tools/old_l.py`). The platforms of Franklin and Van Buren follow their tracks.
+
+**The structure** (`src/gen/junctions.cpp`, with Tower 18's). No track inside the junction sets bents of its own.
+Seventeen bents across the two streets and at the four corners of the crossing, their columns on the rows of the
+streets' columns (1.7 m outside each outer track) or outside them, none in a roadway between rows; floor between
+tracks that part or meet a deck's width apart (168 pieces). The tower stands south of the south track over the corner,
+carried out on two girders: the building is Tower 18's over again (`src/world.cpp`), since chicago-l.org describes the
+two in the same words. ASSUMED: its size, colours and place to a few metres. No third rail is drawn (no side track
+round the Loop has one but Tower 18's).
+
+**The Metropolitan trains' course** (`tools/build_cta_paths.py`): in on the eastbound track, over the way in, once
+round the Inner Loop, out by the way out: 5,124 m and 14 calls (Canal, Franklin and Van Buren, the nine Inner Loop
+stations from LaSalle and Van Buren round to Quincy and Wells, Franklin and Van Buren, Canal), where it was 8,280 m
+and 24. Nothing of theirs runs along the Outer track.
+- The other courses against the file before: Kenwood, Stock Yards, the Evanston shuttle and the two South Side courses
+  the same to the point. The Ravenswood, the Ravenswood by the Inner Loop, Lake Street and the Evanston Express have
+  the same number of points, lengths and stops, their points from Tower 8 on within 0.20 m of where they were (the
+  curves moved onto the true ones). The Wells Street Terminal course has the same points and one stop 3 m along.
+- Fifteen minutes from 8:00 with `CTALIST`: Metropolitan trains about, 5 where there were 9 (each is on its course
+  five eighths as long); every other service the same number as before; the nearest two cars 3.2 m; none held over
+  100 s. Trains logged every 5 s within 75 m of the junction: Metropolitan trains in and out at 6 to 10 m/s without a
+  stand; once an Evanston Express on the Outer track stood 5 s for one crossing ahead of it.
+
+**Found on the way.**
+- Two flags meant two things. The side-track list marks a line's own track seen from the other line with the same two
+  bits that Tower 18's tracks use for a third rail on the left or the right. Since the two were merged, a third rail was
+  drawn beside 525 and 508 points of track either side of Howard Street that are not Tower 18's. Tower 18's flags are
+  moved to two free bits (`tools/tower18.py`, `src/world.cpp`).
+- The course tool read the old 'L' record from `build/line_evanston`, where a copy from the days of one run for each
+  line still lay; the side-track tool writes it to `build/`. It reads it there now.
+- NOT CHANGED: the CTA's trains and the North Shore's other computer-run trains do not see one another (`src/cta.cpp`
+  and `src/nsl.cpp` know nothing of each other). Seen from above at 8:00: a Metropolitan train on the way out went
+  through a southbound North Shore train on the Outer track. Before, the Metropolitan trains ran along that track for
+  700 m, so this is rarer than it was, not new.
+- The map book draws more round the Loop than is laid. Not done here: a crossover in Wells Street at Jackson Boulevard
+  (Outer to Inner); one in Van Buren Street at State Street; scissors in Wabash Avenue south of Tower 12 and crossovers
+  about Jackson Boulevard; at Tower 18 a second crossover at LaSalle Street (Outer to Inner), two of opposite hands in
+  Lake Street west of the junction, scissors in Wells Street north of it and a short dead end; and it draws both Lake
+  Street tracks straight across Wells Street, which the plan Tower 18 was laid from does not.
+
+**Checks.** No tests were run (all testing waits for the publish). Plans drawn before and after; six views rendered
+before and after from the same cameras (above, east, west, the street, the cab southbound twice); trains rendered from
+above at four moments. Both tools run again give the committed files. Expected of the tests: the quick checks as
+before unless one counts the CTA's courses' lengths; the drive southbound through Tower 8 (the southbound Loop line)
+meets the dead end's switch and the way out's crossing on its own track, and the Sherman Street crossover trailing in
+from the left. The route, its length and every station's place are untouched; the scene need not be built again.
+Not driven by hand.

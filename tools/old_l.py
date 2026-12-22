@@ -131,6 +131,7 @@ def metropolitan(runs, M, env):
     curve = _hermite(A, tA, B, _unit(qN[b_n + 1] - qN[b_n]), max(8, int(r_eff * 1.6)))
     stubs = [np.array([(xt, zc - 0.5 * g), (xw, zc - 0.5 * g)]), np.array([(xt, zc - 1.5 * g), (xw, zc - 1.5 * g)])]
     # the crossover west of the junction, from the inbound track to the outbound: inbound trains reach the Inner track by it
+    # (this one, and the outbound curve above, are taken out again by tools/tower8.py, which lays the junction as the track map book of about 1950 has it)
     a0, a1 = M['crossover_west_of_curve']
     xo_a = int(np.linalg.norm(qS - (B - dE_o * a1 + (T_o - T_i)), axis=1).argmin()); xo_b = int(np.linalg.norm(qN - (B - dE_i * a0), axis=1).argmin())
     xo = np.array([qS[xo_a], qN[xo_b]])
