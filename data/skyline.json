@@ -1514,81 +1514,125 @@
   "name": "American National Bank Building (built as Foreman State National Bank Building)",
   "name_today": "33 North LaSalle",
   "address": "33 N. LaSalle St (SE corner LaSalle & Washington)",
-  "lat": 41.88297,
-  "lon": -87.63193,
+  "lat": 41.8828543,
+  "lon": -87.6320249,
   "year": 1930,
   "height_ft_cited": 479,
   "height_m": 146.0,
-  "top_m": 146.0,
+  "top_m": 146.3,
   "floors": 38,
   "plan": {
-   "ew_m": 55.0,
-   "ns_m": 27.0,
-   "shape": "rectangle, short side on LaSalle",
-   "note": "No dimensions or massing description found online; everything [estimated] from the 405,000 sq ft floor area and memory. Completion 1929 or 1930 by source."
+   "ew_m": 34.9,
+   "ns_m": 55.6,
+   "shape": "its long front on LaSalle Street: a base of five storeys over the whole lot; a main block of 22 storeys 28.25 m on Washington Street by the lot's length on LaSalle Street, two storeys more set back behind its street walls, a light court on its east side; the tower over the middle of the LaSalle Street front and a metre behind it, 17.6 by 25.2 m, a top stage set in, and a shoulder against its north and its south face",
+   "note": "OpenStreetMap's outline (way 145625873) 34.9 m on Washington Street by 55.6 m on LaSalle Street; the old record had it turned a quarter round (55 by 27 m) and 15 m off. 'Rectangular in plan, with its longer facade on LaSalle Street ... a 38-story central tower, flanked by two 22-story sections' (the National Register's nomination, 2013). The plan's parts and every height from the lidar surface of 2022 (figures to about half a metre; the surface lies about 0.7 m east of the outline). Over the sidewalk: the main block's roofs on the two streets 81.0 m, the storeys set back behind them 88.6 (84.9 round the court, whose floor is at 38.4); nothing over the base on the lot's east 6.6 m (roofs 17.4 and 24.5 m); the tower's ledge 141.5 m, its top stage 145.6 to 146.3 (479 ft is 146.0 m: the Council on Tall Buildings); the north shoulder 130.5, the south 134.8 and 128. Storeys [estimated]: the base 18.8 m, then 3.66 m (17 to the 22nd floor's roof at 81.0, 33 to the 38th floor's ceiling at 139.6)."
   },
   "tiers": [
    {
     "from_m": 0,
-    "to_m": 80,
-    "ew_m": 55,
-    "ns_m": 27,
-    "offset_east_m": 0,
+    "to_m": 81.0,
+    "ew_m": 28.25,
+    "ns_m": 55.6,
+    "offset_east_m": -3.325,
     "offset_south_m": 0,
     "shape": "box",
-    "note": "main block, about 22 storeys [estimated]"
+    "note": "the base of five storeys and the main block of 22 (sourced; the lidar: 81.0 m on the two streets)"
    },
    {
-    "from_m": 80,
-    "to_m": 124,
-    "ew_m": 26,
-    "ns_m": 22,
-    "offset_east_m": -10,
+    "from_m": 0,
+    "to_m": 24.5,
+    "ew_m": 6.65,
+    "ns_m": 55.6,
+    "offset_east_m": 14.125,
     "offset_south_m": 0,
     "shape": "box",
-    "note": "tower toward the LaSalle end [estimated]"
+    "note": "the base's east end, nothing over it (the lidar: 17.4 and 24.5 m)"
    },
    {
-    "from_m": 124,
-    "to_m": 138,
-    "ew_m": 20,
-    "ns_m": 17,
-    "offset_east_m": -10,
-    "offset_south_m": 0,
+    "from_m": 81.0,
+    "to_m": 88.6,
+    "ew_m": 20.8,
+    "ns_m": 49.1,
+    "offset_east_m": 0.4,
+    "offset_south_m": 3.25,
     "shape": "box",
-    "note": "upper setback [estimated]"
+    "note": "two storeys set back behind the street walls (the lidar: 88.6 m)"
    },
    {
-    "from_m": 138,
-    "to_m": 146,
-    "ew_m": 13,
-    "ns_m": 12,
-    "offset_east_m": -10,
-    "offset_south_m": 0,
+    "from_m": 88.6,
+    "to_m": 141.5,
+    "ew_m": 16.65,
+    "ns_m": 25.2,
+    "offset_east_m": -8.125,
+    "offset_south_m": -1.0,
     "shape": "box",
-    "note": "top stage; 479 ft (sourced, CTBUH)"
+    "note": "the tower, a metre behind the LaSalle Street front (the lidar: its ledge 141.5 m)"
+   },
+   {
+    "from_m": 88.6,
+    "to_m": 130.5,
+    "ew_m": 8.9,
+    "ns_m": 4.9,
+    "offset_east_m": -8.65,
+    "offset_south_m": -16.05,
+    "shape": "box",
+    "note": "the shoulder against its north face (the lidar: 130.5 m)"
+   },
+   {
+    "from_m": 88.6,
+    "to_m": 134.8,
+    "ew_m": 8.0,
+    "ns_m": 3.2,
+    "offset_east_m": -8.2,
+    "offset_south_m": 13.2,
+    "shape": "box",
+    "note": "the shoulder against its south face (the lidar: 134.8 m, a step to 128)"
+   },
+   {
+    "from_m": 141.5,
+    "to_m": 146.3,
+    "ew_m": 14.2,
+    "ns_m": 22.2,
+    "offset_east_m": -8.2,
+    "offset_south_m": -1.4,
+    "shape": "box",
+    "note": "the tower's top stage: 38 storeys and 479 ft (sourced; the lidar: 145.6 to 146.3 m)"
    }
   ],
   "colours": {
    "walls": [
-    0.69,
-    0.67,
-    0.62
+    0.61,
+    0.595,
+    0.55
    ],
    "crown": [
-    0.69,
-    0.67,
-    0.62
+    0.61,
+    0.595,
+    0.55
    ],
-   "note": "Limestone, Art Deco [material from memory, estimated]."
+   "note": "Limestone over a five-storey base of gray granite, dark terra cotta spandrels in the window strips (the National Register's nomination), darkened for twenty years of the Loop's smoke [shade assumed]; the alley's, the lot line's and the court's walls brick [assumed]."
   },
-  "lit_at_night": "Not documented.",
+  "lit_at_night": "No lighting of the building itself was found, and none is drawn: the offices' windows light one by one, the banking floors and the lobby at dusk.",
   "sources": [
-   "https://www.skyscrapercenter.com/building/id/9863",
-   "https://app.openhousechicago.org/archive/sites/recFYGuuQgAbK2bZe"
+   "https://npgallery.nps.gov/NRHP/GetAsset/NRHP/12001238_text (the National Register's nomination of the West Loop-LaSalle Street Historic District, 2013: its account of the building and its photographs of 2012)",
+   "https://www.skyscrapercenter.com/building/id/9863 (the Council on Tall Buildings: 479 ft, 38 floors)",
+   "https://commons.wikimedia.org/wiki/Category:33_North_LaSalle (the LaSalle Street front from below, 2015)",
+   "https://data.isgs.illinois.edu/arcgis/rest/services/Elevation/IL_Cook_DSM_2022/ImageServer (Illinois State Geological Survey: Cook County's lidar surface model of 2022, 1 ft cells; the ground from IL_Cook_DTM_2022)",
+   "https://www.openstreetmap.org/way/145625873"
   ],
-  "confidence": 1,
-  "height_ft_cited_m": 146.0
+  "confidence": 3,
+  "height_ft_cited_m": 146.0,
+  "coord_basis": "the middle of OpenStreetMap's outline (way 145625873), 34.9 m on Washington Street by 55.6 m on LaSalle Street, the street grid turned 0.84 degrees from the frame's east",
+  "notes": "Standing. Built as the Foreman State National Bank Building (the bank failed in 1931); the American National Bank and Trust Company's from 1933 and named for it in 1950. Modelled in full (src/foreman_bankers.cpp): the plan and the heights measured (the lidar surface of 2022 over OpenStreetMap's outline), the LaSalle Street front's bays counted on a photograph of 2015, the Washington Street front, the tower's other faces and the storeys estimated or assumed (docs/DATA.md). No photograph of about 1950 was found.",
+  "model": {
+   "kind": "foreman",
+   "plan_m": [
+    34.9,
+    55.6
+   ],
+   "grid_deg": 0.84,
+   "note": "src/foreman_bankers.cpp: the lidar surface of 2022 (Illinois State Geological Survey), OpenStreetMap's outline, the National Register's district nomination (2013) and its photograph 5, a photograph of 2015"
+  }
  },
  {
   "rank": 14,

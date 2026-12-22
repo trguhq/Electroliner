@@ -6098,3 +6098,55 @@ the windows and the entrances.
     and the taper of the top the Commission speaks of (the top stage is drawn upright). The lattice mast on the
     roof today is later and is not drawn.
   - Triangles close to and far off: 13,054 and 1,882.
+
+- **The American National Bank Building** (Graham, Anderson, Probst & White, 1928-30), 33 N. LaSalle Street at the
+  south-east corner of Washington Street, next north of the One LaSalle Street Building across the alley (Calhoun
+  Place), 155 m east of the 'L' on Wells Street and 320 m south of the 'L' on Lake Street. Built as the Foreman State
+  National Bank Building; the bank "was liquidated shortly after in 1931", and "beginning in 1933, the American
+  National Bank and Trust leased space in the building and the building's name was changed to reflect this new
+  tenant" (the nomination): so the record's name for 1950 stands. Sources are thin: the National Register's district
+  nomination (2013), its account and its photograph 5 (LaSalle and Washington Streets, 2012); one photograph of the
+  LaSalle Street front from below (2015, Wikimedia Commons, Category:33 North LaSalle); the Council on Tall Buildings
+  (479 ft, 38 floors); the lidar surface; OpenStreetMap's outline (way 145625873, 34.9 by 55.6 m). The old record
+  said "No dimensions or massing description found online; everything estimated", and had the building turned a
+  quarter round and 15 m off.
+  - "Located on a corner lot and is rectangular in plan, with its longer facade on LaSalle Street. The building has
+    primary facades on both LaSalle and Washington Streets and is composed of a 38-story central tower, flanked by
+    two 22-story sections. The building's five-story base is clad in gray granite and the floors above are of
+    limestone with dark-colored, terra cotta spandrels. The facades are detailed with low-relief, Art Deco ornament
+    and verticality is enhanced through recessed windows and spandrels between uninterrupted piers. The building's
+    main entrance is located on LaSalle Street and is marked with a monumental, four-story entrance surround ...
+    Alterations are limited to window replacement" (the nomination).
+  - *The plan* (the lidar, which lies about 0.7 m east of the outline): the main block 28.25 m on Washington Street
+    by the lot's whole 55.6 m on LaSalle Street; on the lot's east 6.6 m nothing stands over the base (roofs at 17.4
+    and 24.5 m); a light court on the main block's east side, 6 by 13.5 m, its floor at 38.4 m; the tower over the
+    middle of the LaSalle Street front and a metre behind it, 17.6 m east and west by 25.2 m, its middle 1 m north of
+    the lot's, with a top stage set in 1.1 to 1.9 m; a shoulder 8.9 by 4.9 m against the tower's north face and one
+    8 by 3.2 m, with a lower step 2 m deep, against its south face.
+  - *Heights over the sidewalk* (the lidar): the main block's roofs on the two streets 81.0 m; behind them two
+    storeys more, set back 3.5 to 6 m from LaSalle Street and 6.5 m from Washington Street, to 88.6 (84.9 round the
+    court); the north shoulder 130.5, the south 134.8 and 128; the tower's ledge 141.5; its top stage 145.6 to 146.3
+    (479 ft is 146.0 m).
+  - *Drawn:* the base of gray granite, each bay with a window in the ground storey, a tall opening for the 2nd to 4th
+    floors between fluted piers with dark bronze frames, and a pair of square windows at the 5th (the nomination's
+    photograph 5); the entrance under the tower, an opening four storeys high in a carved surround with a bronze
+    grille over the doors; on LaSalle Street the north section's five strips of windows with dark spandrels, the
+    tower's face (at either end two columns of single windows in solid stone, six strips between) and the south
+    section's six, as the photograph of 2015 shows them; ten strips on Washington Street; the tower rising a metre
+    behind the front from the 22nd floor's roof to a parapet over its ledge, its top stage with tall narrow openings;
+    the two shoulders; the set-back storeys; brick with punched windows on the alley's side, the east side and in
+    the court.
+  - *After dark:* the offices' windows one by one, the banking floors' and the lobby's at dusk; no floodlighting was
+    found, and none is drawn.
+  - ESTIMATED: the storeys (the base 18.8 m: the ground storey 5.2 m, the tall openings to 15.2; then 3.66 m, 17 of
+    them to the 22nd floor's roof at 81.0 and 33 to the 38th floor's ceiling at 139.6 under the ledge: fitted to the
+    sources' storey counts and the lidar's levels, not counted); the bays on Washington Street and on the tower's
+    north, south and east faces; the base's bays (three, the entrance between two pairs, four on LaSalle Street; six
+    on Washington Street) and the entrance's size; whether the tower's face stands back a metre below the 22nd
+    floor too (drawn flush there: the lidar sees only its top); the top stage's openings. ASSUMED: the limestone's
+    shade after twenty years of smoke; the granite's gray; brick on the alley's side, the east side, the court and
+    the base's east end, with their windows; the set-back storeys' walls.
+  - NOT DONE: the low-relief ornament, the crowns of the two sections (the photograph shows their top two storeys
+    with tall openings and carving; a plain band stands for them), the bank's name or signs (none was found for
+    1950), the banking hall. No photograph of about 1950 was found: the confidence is 3.
+  - Triangles close to and far off: 9,360 and 1,292.
