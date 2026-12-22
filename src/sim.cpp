@@ -1919,7 +1919,7 @@ void sim_draw(int w, int h) {
         // from the motorman's seat, looking along the track ahead
         Placement b0 = train_body_placement(t, rd, 0);
         double mid = (TRUCK_POS[0] + TRUCK_POS[1]) * 0.5;
-        eye = b0.o + b0.x * CAB_EYE_X + b0.y * CAB_EYE_Y + b0.z * (CAB_EYE_D - mid);
+        eye = b0.o + b0.x * (CAB_EYE_X + g->cabOff.x) + b0.y * (CAB_EYE_Y + g->cabOff.y) + b0.z * (CAB_EYE_D + g->cabOff.z - mid);
         look = eye + b0.z * -70.0 + b0.y * -0.9;                     // fixed to the car: straight ahead and a little down (the cab does not slide about on curves)
     } else if (g->camera == CAM_COACH || g->camera == CAM_LOUNGE) {
         // inside the train: a seat by the window in the first section, or standing in the tavern-lounge facing the bar
@@ -2314,28 +2314,26 @@ void sim_draw(int w, int h) {
         for (int c = g->ctaCars - 1; c >= 0; c--) { draw(v, g->cta.inside[ctaT[c]], ctaP[c], true, DRAW_INDOOR | DRAW_DIM); draw(v, g->cta.car[ctaT[c]], ctaP[c], true, DRAW_DIM); }
         for (int i = 0; i < TRAIN_TRUCKS - 1 && !g->coachCars && !g->ctaCars; i++) {
             Placement p = train_body_placement(t, rd, i);
-            draw(v, g->meshes.interior[i], p, false, DRAW_INDOOR | DRAW_DIM);
-            if (i == 0) { draw(v, g->meshes.cab, p, false, DRAW_DIM); draw(v, g->meshes.dials, p, false, DRAW_INDOOR | DRAW_DIM); }       // the dials have a lamp over them
-            if (i == 0) {      // the gauges' needles: amperes by the power taken, miles an hour, the air
+            draw(v, i == 0 ? g->meshes.interiorIn : g->meshes.interior[i], p, false, DRAW_INDOOR | DRAW_DIM);
+            if (i == 0) { draw(v, g->meshes.cab, p, false, DRAW_DIM); draw(v, g->meshes.dials, p, false, DRAW_INDOOR | DRAW_DIM); }       // the dials are lit after dark
+            if (i == 0) {      // the gauges' hands: amperes by the power taken, miles an hour, the air
                 double mph = m_abs(t.v) / 0.44704, pw = t.emergency ? 0 : m_max(t.lever, 0.0), br = t.emergency ? 1 : m_max(-t.lever, 0.0);
                 double amps = pw * 520 * m_min(1.0, 17.0 / m_max(m_abs(t.v), 17.0)) + (pw > 0.02 ? 40 : 0);      // ASSUMED scale: full series-parallel current to the base speed, falling away above it
-                const double DEG = PI / 180;
-                // each: which gauge, the angle from straight up (clockwise), which pointer
-                const double hand[5][3] = {{0, (-52 + 104 * m_min(amps, 640.0) / 600) * DEG, 2}, {1, (-135 + 270 * m_min(mph, 130.0) / 130) * DEG, 1},
-                                           {2, (-135 + 270 * 95.0 / 200) * DEG, 2}, {2, (-135 + 270 * (70.0 - 22 * br) / 200) * DEG, 0}, {3, (-135 + 270 * (55.0 * br) / 160) * DEG, 0}};
-                for (const double* h : hand) {
-                    V3 c, r, u; double rad; if (!train_cab_gauge((int)h[0], c, r, u, rad)) continue;
-                    V3 n = cross(r, u), d = u * m_cos(h[1]) + r * m_sin(h[1]), s2 = r * m_cos(h[1]) - u * m_sin(h[1]);
+                CabHand hand[8]; int nh = train_cab_hands(amps, mph, br, hand);
+                for (int k = 0; k < nh; k++) {
+                    const CabHand& h = hand[k];
+                    V3 c, r, u; double rad; if (!train_cab_gauge(h.gauge, c, r, u, rad)) continue;
+                    V3 n = cross(r, u), d = u * m_cos(h.a) + r * m_sin(h.a), s2 = r * m_cos(h.a) - u * m_sin(h.a);
                     auto W = [&](V3 q) { return p.x * q.x + p.y * q.y + p.z * q.z; };
-                    Placement np = {p.o + W(c + n * (h[2] == 2 ? 0.002 : 0.004)), W(s2) * rad, W(d) * rad, W(n) * rad};
-                    draw(v, g->meshes.needle[(int)h[2]], np, false, DRAW_INDOOR | DRAW_DIM);
+                    Placement np = {p.o + W(c + n * h.lift), W(s2) * rad, W(d) * rad, W(n) * rad};
+                    draw(v, g->meshes.needle[h.mesh], np, false, DRAW_INDOOR | DRAW_DIM);
                 }
             }
         }
         for (int i = TRAIN_TRUCKS - 2; i >= 0 && !g->coachCars && !g->ctaCars; i--) {
             Placement p = train_body_placement(t, rd, i);
-            draw(v, g->meshes.interior[i], p, true, DRAW_INDOOR | DRAW_DIM);
-            if (i == 0) draw(v, g->meshes.cab, p, true, DRAW_DIM);
+            draw(v, i == 0 ? g->meshes.interiorIn : g->meshes.interior[i], p, true, DRAW_INDOOR | DRAW_DIM);
+            if (i == 0) { draw(v, g->meshes.cab, p, true, DRAW_DIM); draw(v, g->meshes.dials, p, true, DRAW_INDOOR | DRAW_DIM); }       // (the dials' glasses)
         }
     }
     if (g->placards) {           // names in the picture (Settings): drawn last and over everything, the cab too; only the page's panels lie over them
