@@ -7563,8 +7563,8 @@ Nothing reads the file yet and nothing is drawn; each record names its sources a
   North Chicago Junction (hand-thrown switches and a full stop; the 1938 article counts three interlockings between
   Howard Street and North Chicago and leaves this stretch unsignalled; the company's views of 1926 show only the
   platforms); the Milwaukee terminal's throat and Harrison Street (maps 26 and 27: no tower, no power switches);
-  South Upton Junction and Green Bay Junction (worked from South Upton Tower); the single track over the bridges
-  north of Harrison Street (automatic signals); Lake Bluff (the tower "erected in the station area" was for the
+  South Upton Junction and Green Bay Junction (worked from South Upton Tower); the stretch of single track south of
+  Harrison Street (absolute automatic signals at its two ends); Lake Bluff (the tower "erected in the station area" was for the
   Eucharistic Congress of 1926). Howard Street's plant is the 'L''s.
 - **Not looked into:** the crossing watchmen's gate towers (Racine at Washington Avenue and on West Boulevard,
   Dundee Road, Deerfield Road and others in the company's photographs of 1923-26), which are not interlocking
