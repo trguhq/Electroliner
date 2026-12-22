@@ -1130,14 +1130,14 @@ int main(int argc, char** argv) {
             if (drive) {                    /* the player's train */
                 Train& p = s.train; const double plen = TRAIN_LENGTH;
                 auto clearAt = [&](int dir, double front) {           /* no train of either family on that track from 250 m behind where the rear would be to 250 m ahead of the front */
-                    if (cta_ahead(s.cta, dir, front - dir * (plen + 250), plen + 500) < plen + 500) return false;
+                    if (cta_ahead(s.cta, dir, front - dir * (plen + 250), 0, 0, plen + 500) < plen + 500) return false;
                     for (int k = 0; k < NSL_MAX_TRAINS; k++) { double f, v, l; int d; if (nsl_train(s.nsl, k, f, d, v, l) && d == dir && (f - (front - dir * (plen + 250))) * dir > 0 && (f - d * l - (front + dir * 250)) * dir < 0) return false; }
                     return true; };
                 if (pass == 0 || pass == 2) {
                     p.s = PARK; p.dir = 1; p.v = 0; pwait += dt;
                     if (pwait > 60 && clearAt(pass ? -1 : 1, pass ? S0 : N0)) { p.dir = pass ? -1 : 1; p.s = pass ? S0 : N0; pvel = 0; pass++; s.world.dir = p.dir; }
                 } else {
-                    double room = cta_ahead(s.cta, p.dir, p.s, 600);
+                    double room = cta_ahead(s.cta, p.dir, p.s, plen, pvel, 600);
                     for (int k = 0; k < NSL_MAX_TRAINS; k++) { double f, v, l; int d; if (nsl_train(s.nsl, k, f, d, v, l) && d == p.dir && (f - p.s) * d > 0) room = m_min(room, (f - d * l - p.s) * d - 30); }
                     double lim = sim_limit_at(p.s, p.dir), want = m_min(lim > 0 ? m_min(pv, lim) : pv, m_sqrt(m_max(2 * 0.8 * room, 0.0)));
                     pvel = pvel < want ? m_min(want, pvel + 0.5 * dt) : m_max(want, pvel - 1.2 * dt);
@@ -1222,6 +1222,14 @@ int main(int argc, char** argv) {
         static V3 nb[60000], sb[60000]; int nn = 0;
         for (double q = 0; q < L && q < 59990 && nn < 60000; q += 1.0, nn++) { Frame f = route_frame(rd, q); nb[nn] = f.p; Frame a; sb[nn] = route_alt_frame(rd, q, a) ? a.p : f.p + f.r * route_southbound(rd, q); }
         printf("the line by Wells and Van Buren Streets: s %.1f to %.1f\n", rd.altS0, rd.altS1);
+        /* as src/cta.cpp marks them for the North Shore's trains (measured for the line in use): each course's stretches on the two tracks, its crossings, and the junctions on each track */
+        for (int pi = 0; pi < CTA_NPATHS; pi++) { const CtaPath& P = CTA_PATHS[pi]; int run = -9, k0 = 0; double s0 = 0, sv = 0, sp = 0; bool any = false;
+            for (int k = 0; k <= P.n; k++) { const int m = k < P.n ? cta_mark(rd, pi, k, &sv) : -9;
+                if (m != run) { if (run >= 0) { if (!any) printf("%s, as marked for the North Shore's trains:\n", P.name); any = true; printf("   %s the %s track: course %6.0f to %6.0f m, line s %7.0f to %7.0f\n", run < 2 ? "on" : "in the way of", run & 1 ? "southbound" : "northbound", k0 * (double)P.step, (k - 1) * (double)P.step, s0, sp); } run = m; k0 = k; s0 = sv; }
+                sp = sv; }
+            const float (*x)[3]; const int nx = cta_crossings(rd, pi, &x); for (int q = 0; q < nx; q++) printf("   a crossing: course %.0f to %.0f m; its trains wait at %.0f m\n", x[q][0], x[q][1], x[q][2]); }
+        for (int K = 0; K < 2; K++) { const float (*z)[2]; const int nz = cta_junctions(rd, K, &z); printf("junctions on the %s track:", K ? "southbound" : "northbound"); for (int q = 0; q < nz; q++) printf("  %.0f-%.0f", z[q][0], z[q][1]); printf("\n"); }
+        if (getenv("TRACKMEET")[0] == '2') return 0;
         for (int pi = 0; pi < CTA_NPATHS; pi++) {
             const CtaPath& P = CTA_PATHS[pi]; printf("%s (%d points, turn %.0f, fork %.0f, crossovers %.0f-%.0f %.0f-%.0f):\n", P.name, P.n, P.turn, P.fork, P.xo[0], P.xo[1], P.xo[2], P.xo[3]);
             int run = -2, k0 = 0;

@@ -22,9 +22,11 @@ struct Nsl {
     int playerNo;                    // the timetable train the player is driving: not run by the computer as well
     bool on;
     // The CTA's trains on the track ahead (set by the sim: cta_ahead, src/cta.h): how far a train on the line's own track,
-    // its front at s and running dir, may still go before it must be at a stand for one of them; a big number if none is in
-    // its way within `look` metres. Asked only south of `reach`, as far as the CTA's trains come. Null: no one asks.
-    double (*room)(int dir, double s, double look); double reach;
+    // its front at s and running dir, may still go before it must be at a stand for one of them (with its length and
+    // speed given, not across a junction of theirs); a big number if none is in its way within `look` metres. Asked only
+    // south of `reach`, as far as the CTA's trains come. Null: no one asks.
+    double (*room)(int dir, double s, double len, double v, double look); double reach;
+    bool (*free)(int dir, double s, double len);       // may a train come out on its track with its front at s (cta_free)
 };
 double nsl_late(const Nsl& c, int train);                // how late train `train` is running by its timetable, seconds
 void nsl_init(Nsl& c, const RouteData& rd, const SceneData& sc);

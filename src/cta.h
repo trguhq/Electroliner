@@ -71,9 +71,18 @@ void cta_route_trains(Cta& c, const RouteData& rd, const CtaRoute* list, int n, 
 // What a North Shore train asks: how far its front (at s on its track, running dir) may still go before it must be at a
 // stand for one of the CTA's trains: 30 m short of a car on its track ahead, 35 m short of the place where a train that is
 // not going to stop comes onto its track or crosses it, 40 m short of the rails a train ahead is about to run back over
-// toward it. A big number if nothing is in the way within `look` metres; nothing or less: stop now.
-double cta_ahead(const Cta& c, int dir, double s, double look);
+// toward it; and, with its length and speed given, no nearer than 35 m short of any junction it would otherwise be left
+// standing across. A big number if nothing is in the way within `look` metres; nothing or less: stop now.
+double cta_ahead(const Cta& c, int dir, double s, double len, double v, double look);
+bool cta_free(const Cta& c, int dir, double s, double len);      // may a North Shore train come out on its track with its front at s: no CTA car where it would stand, close ahead, or behind it and too near to stop
 double cta_reach(const Cta& c, const RouteData& rd);      // how far north along the line the courses lie on, or cross, those two tracks (and no further south than Roosevelt Road)
+// (tools) How point k of a course is marked for the North Shore's two tracks (-1 neither, 0 on the northbound, 1 on the
+// southbound, 2 and 3 in the way of a car on the one or the other) and where along the line; the places on a track where
+// courses come onto it or cross it (from, to along the line); a course's crossings of the two tracks (from, to along it,
+// and where its trains wait for the crossing).
+int cta_mark(const RouteData& rd, int path, int k, double* s);
+int cta_junctions(const RouteData& rd, int track, const float (**list)[2]);
+int cta_crossings(const RouteData& rd, int path, const float (**list)[3]);
 extern bool CTA_BLIND;                 // tools: the two families take no notice of one another, as before 0.2.64
 V3 cta_train_point(const Cta& c, const RouteData& rd, int train);                          // where a train's front is
 int cta_car_count(const Cta& c, int train);

@@ -1082,7 +1082,7 @@ static void cta_tell_others(bool clear = false) {
     CtaRoute list[CTA_MAX_ROUTE]; int n = 0;
     const RouteData& rd = *g->world.route;
     if (g->nsl.on && g->cta.on) {
-        g->nsl.reach = cta_reach(g->cta, rd);
+        g->nsl.reach = CTA_BLIND ? 0 : cta_reach(g->cta, rd);
         for (int k = 0; k < NSL_MAX_TRAINS && n < CTA_MAX_ROUTE; k++) {
             double f, v, l; int d; if (!nsl_train(g->nsl, k, f, d, v, l)) continue;
             const NslTrain& t = g->nsl.trains[k];
@@ -1093,7 +1093,8 @@ static void cta_tell_others(bool clear = false) {
     }
     cta_route_trains(g->cta, rd, list, n, clear);
 }
-static double nsl_room(int dir, double s, double look) { return cta_ahead(g->cta, dir, s, look); }
+static double nsl_room(int dir, double s, double len, double v, double look) { return cta_ahead(g->cta, dir, s, len, v, look); }
+static bool nsl_free(int dir, double s, double len) { return cta_free(g->cta, dir, s, len); }
 // ---- speed restrictions ----
 // The North Shore Line had no general speed limit, only restrictions at named places (Employee
 // Time Table No. 58, 1 January 1956, the nearest found to 1950; a few figures of December 1950
@@ -1892,7 +1893,7 @@ void sim_init() {
         if (skyline_depot(b) || skyline_church_model(b)) g->skySee[b] = skyline_build(g->skyPos[b], true, b, sink, toTrack, &g->skyIn[b]);      // (seen into close to)
     }
     cta_init(g->cta, line_route(), line_scene()); g->cta.limit = cta_limit_at;
-    nsl_init(g->nsl, line_route(), line_scene()); g->nsl.room = nsl_room;
+    nsl_init(g->nsl, line_route(), line_scene()); g->nsl.room = nsl_room; g->nsl.free = nsl_free;
     g->traffic = traffic_create(g->world);
     train_build(g->meshes);
     sim_configure(0, 99, 1950, 157, 9 * 3600, 1);                                // Wilson Avenue to the end of the line built, 9 a.m. on 6 June
