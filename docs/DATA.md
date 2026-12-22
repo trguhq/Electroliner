@@ -8210,3 +8210,10 @@ Nothing reads the file yet and nothing is drawn; each record names its sources a
   Dundee Road, Deerfield Road and others in the company's photographs of 1923-26), which are not interlocking
   towers; and the steam railroads' own towers near our line that had nothing to do with it (the North Western's
   Valley at Northbrook, the Milwaukee Road's in the Menomonee valley under the 6th Street viaduct).
+
+## The standard readout while the High-vis HUD is up (not yet published)
+
+While the High-vis HUD is on (it has the time, the next stop, the next signal and the next speed restriction) the box at
+the foot of the screen shows only the speed, in the High-vis HUD's figure size (40 px), and the power and brake bar. With
+the High-vis HUD off it is the whole readout as before (the owner's instruction, 22 December 2026). The rows are still
+filled in while hidden, so the page's own checks read them as before. `web/index.html` (`#hud.slim`), `web/electroliner.js`.

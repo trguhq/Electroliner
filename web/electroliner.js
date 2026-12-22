@@ -702,7 +702,7 @@ const VQ = '?v=' + (new URL(document.currentScript.src).searchParams.get('v') ||
     const sa = localStorage.getItem('electroliner.stopAreas'); if (sa != null) view.stops = sa === '1';
   } catch (x) {}
   const VIEWS = [
-    ['hud', 'Standard HUD', 'the box at the foot of the screen with the speed in mph, the power or brake setting and the lines under them (the controls, the phone\'s pad and the help stay)'],
+    ['hud', 'Standard HUD', 'the box at the foot of the screen with the speed in mph, the power or brake setting and the lines under them; while the High-vis HUD is up, only the speed and the power and brake bar (the controls, the phone\'s pad and the help stay)'],
     ['hv', 'High-vis HUD', 'the time, the next stop, the next signal and what it shows, and the next speed restriction, in large figures at the upper left'],
     ['clock', 'Time and date', 'the bar at the upper left with the time, the day and where the train is bound (not shown with the High-vis HUD, which takes its place)'],
     ['stops', 'Stop areas', "a translucent green strip on the track at each stop of the train's timetable: where the front of the train must come to a stand for the stop to count"],
@@ -722,6 +722,7 @@ const VQ = '?v=' + (new URL(document.currentScript.src).searchParams.get('v') ||
     } catch (x) {}
     $('clock').classList.toggle('hidden', !view.clock || view.hv);
     $('hud').classList.toggle('hidden', !view.hud);
+    $('hud').classList.toggle('slim', view.hv);      // (the High-vis HUD has the rest: only the speed and the lever's bar here while it is up)
     $('settings').querySelectorAll('.opt[data-view="clock"]').forEach((o) => o.classList.toggle('dis', view.hv));
     if (wasm.el_placards) wasm.el_placards(view.names);
     $('settings').querySelectorAll('.opt[data-view]').forEach((o) => o.classList.toggle('on', viewOn(o.dataset.view)));
