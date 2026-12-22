@@ -50,11 +50,16 @@ line = np.load(os.path.join(LDIR, 'route_line.npy'))           # x east, z south
 # every tree and grave marker draws on, moves anywhere else; the two blocks themselves are then put right by hand, about
 # the line as it is (LINE_TRUE), at the end ("Milwaukee: the right-of-way from 5th Street to 6th Street", below).
 LINE_TRUE = line
-_mkd = os.path.join(ROOT, 'data/mke_diagonal_placement.json')
+_mkd = os.path.join(ROOT, 'data/mke_diagonal_placement.json'); MKE_FIX = False
 if not LINE and os.path.exists(_mkd):
-    _pl = json.load(open(_mkd)); _plq = np.array(_pl['points'], float); _plk = int(_pl['k0'])
-    if np.abs(line[_plk] - _plq[0]).max() < 0.02 and np.abs(line[_plk + len(_plq) - 1] - _plq[-1]).max() < 0.02 and np.abs(line[_plk:_plk + len(_plq)] - _plq).max() > 0.5:
-        line = line.copy(); line[_plk:_plk + len(_plq)] = _plq
+    _pl = json.load(open(_mkd)); _plq = np.array(_pl['points'], float); _plk = int(_pl['k0']); MKE_FIX = True
+    if _plk + len(_plq) <= len(line) and np.abs(line[_plk] - _plq[0]).max() < 0.02 and np.abs(line[_plk + len(_plq) - 1] - _plq[-1]).max() < 0.02:
+        if np.abs(line[_plk:_plk + len(_plq)] - _plq).max() > 0.5: line = line.copy(); line[_plk:_plk + len(_plq)] = _plq
+    else:
+        # (the line's stations no longer stand where they did, as after a change to the line south of Milwaukee: the two blocks
+        # are still put right, found by where they are, but the scene is placed about the line as it now lies)
+        _plk = int(np.argmin(np.linalg.norm(line - _plq[0], axis=1)))
+        print('WARNING: data/mke_diagonal_placement.json does not fit the line any more (station %d is %.1f m from its first point): the scene is placed about the line as it lies, and trees and other things placed by chance will differ from the last build' % (_plk, float(np.linalg.norm(line[_plk] - _plq[0]))))
 SPLIT = float(meta.get('s0', 1e18))                           # beyond it nothing placed by the main line's own distances applies
 LINE_REACH = 650.0                                              # how far out buildings are taken along the line's own part
 STEP = meta['step']; L = (len(line) - 1) * STEP
@@ -2121,10 +2126,10 @@ print('the grounds of 1950 at Loyola and Mundelein: %d buildings dropped (%d row
 # traffic, and the buildings, trees and parking that stand on the track as it now lies or on the streets put back.
 # ASSUMED: 5th Street north of Madison Street paved in brick like the part the track lies in (flag 8) and as wide;
 # ESTIMATED from the photographs: Scott Street 13 m between kerbs east of 6th Street.
-if not LINE and LINE_TRUE is not line:
+if MKE_FIX:
     _zx0, _zx1, _zz0, _zz1 = -20300.0, -20130.0, -111080.0, -110790.0           # the two blocks (x east, z south)
     def _in_zone(q): q = np.asarray(q, float).reshape(-1, 2); return (q[:, 0] > _zx0) & (q[:, 0] < _zx1) & (q[:, 1] > _zz0) & (q[:, 1] < _zz1)
-    _ka, _kb = _plk - 20, _plk + len(_plq) + 20
+    _ka, _kb = max(_plk - 20, 0), min(_plk + len(_plq) + 20, len(LINE_TRUE) - 1)
     _tl = np.vstack([LINE_TRUE[i_] + (LINE_TRUE[i_ + 1] - LINE_TRUE[i_]) * np.linspace(0, 1, 10, endpoint=False)[:, None] for i_ in range(_ka, _kb)])
     _tt = np.gradient(_tl, axis=0); _tt /= np.linalg.norm(_tt, axis=1)[:, None]; _tlt = cKDTree(_tl)
     def _lat_true(q):                                                           # metres to the right of our track as it lies now (the other track is 3.96 m to its left)

@@ -5772,7 +5772,8 @@ the track lies in are made elsewhere.
   signs on Madison Street, as before); 5th Street's traffic runs straight on to Scott Street; 11 stand-in houses that
   stood on 5th Street's line or the alley, and 33 trees on the tracks, the roadways or along the streets that are
   gone, are taken out. Compared record by record with the scene before: nothing else differs, and the order of what
-  remains is unchanged. ASSUMED: 5th Street north of Madison Street brick like the part south of it (a street piece's
+  remains is unchanged. (If the line is ever changed south of here so that its stations no longer stand where those
+  109 did, the tool says so, places the scene about the line as it lies, and still puts the two blocks right.) ASSUMED: 5th Street north of Madison Street brick like the part south of it (a street piece's
   flag 8, `ROAD_BRICK`).
 - **The street the track lies in** now runs to where the curve begins (2,239 m beyond Harrison Avenue; it was 2,215)
   and from where it ends (2,484 m; it was 2,500), `STREET_RUNS` in `src/world.cpp`; the street itself running on from
