@@ -7,7 +7,8 @@
 // city bus, a police car and a fire engine. Half-lengths for spacing and for the lamps.
 enum { V_PICKUP = 6, V_SEMI, V_DUMP, V_BUS, V_POLICE, V_FIRE, V_KINDS };
 static const double V_HALF[V_KINDS] = {2.42, 2.42, 2.42, 2.42, 2.42, 2.42, 2.65, 7.4, 3.5, 5.4, 2.42, 4.3};
-static const double V_LAMP_Y[V_KINDS] = {0.75, 0.75, 0.75, 0.75, 0.75, 0.75, 0.80, 1.05, 1.05, 0.95, 0.75, 1.05};
+static const double V_LAMP_Y[V_KINDS] = {0.70, 0.70, 0.70, 0.70, 0.70, 0.70, 0.80, 1.00, 0.96, 0.95, 0.70, 1.00};      // where the models below have their headlamps: how high,
+static const double V_LAMP_X[V_KINDS] = {0.66, 0.66, 0.66, 0.66, 0.66, 0.66, 0.70, 0.875, 0.84, 0.60, 0.66, 0.875};    // and how far each side of the middle
 struct TPath {
     int first, n; double len; int kind, density;
     int ncross; double crossD[6]; int crossI[6];                  // gated crossings of our line
@@ -35,53 +36,128 @@ static void box(MeshBuilder& mb, V3 lo, V3 hi, Col c) {
     mb.quad(p[1], p[3], p[7], p[5], scale(c, 0.85)); mb.quad(p[0], p[4], p[6], p[2], scale(c, 0.85));
     mb.quad(p[4], p[5], p[7], p[6], scale(c, 0.75)); mb.quad(p[0], p[2], p[3], p[1], scale(c, 0.75));
 }
-// A sedan of the late 1940s in outline: long bonnet, rounded cabin set back, boot. -z is forward.
 // A wheel with its tyre: the outer face (xo: where it stands across the vehicle; sx: which side), the tread `width` wide
-// running in under the body, the inner face, and a hub cap. (They were flat discs.)
+// running in under the body, and a hub cap; ten sides. (The inner face is never seen: left out. They were flat discs once.)
 static void tyre_wheel(MeshBuilder& mb, double xo, double cz, double r, int sx, double width, Col hub) {
-    const int S = 12; const Col tyre = rgb(0.07, 0.07, 0.07), tread = rgb(0.10, 0.10, 0.10);
+    const int S = 10; const Col tyre = rgb(0.07, 0.07, 0.07), tread = rgb(0.10, 0.10, 0.10);
     double xi = xo - sx * width;
-    for (int f = 0; f < 2; f++) {
-        double x = f ? xi : xo; V3 n = {(double)(f ? -sx : sx), 0, 0};
-        u32 v = mb.vert(V3{x, r, cz}, n, tyre);
-        for (int k = 0; k <= S; k++) { double a = 2 * PI * k / S; mb.vert(V3{x, r + r * m_sin(a), cz + r * m_cos(a)}, n, tyre); }
+    {
+        V3 n = {(double)sx, 0, 0};
+        u32 v = mb.vert(V3{xo, r, cz}, n, tyre);
+        for (int k = 0; k <= S; k++) { double a = 2 * PI * (k + 0.5) / S; mb.vert(V3{xo, r + r * m_sin(a), cz + r * m_cos(a)}, n, tyre); }
         for (int k = 0; k < S; k++) mb.tri(v, v + 1 + (u32)k, v + 2 + (u32)k);
     }
-    for (int k = 0; k < S; k++) {
-        double a0 = 2 * PI * k / S, a1 = 2 * PI * (k + 1) / S;
-        V3 p0 = {xo, r + r * m_sin(a0), cz + r * m_cos(a0)}, p1 = {xo, r + r * m_sin(a1), cz + r * m_cos(a1)}, q0 = p0, q1 = p1; q0.x = q1.x = xi;
-        V3 n0 = {0, m_sin(a0), m_cos(a0)}, n1 = {0, m_sin(a1), m_cos(a1)};
-        u32 v = mb.vert(p0, n0, tread); mb.vert(p1, n1, tread); mb.vert(q1, n1, tread); mb.vert(q0, n0, tread);
-        mb.tri(v, v + 1, v + 2); mb.tri(v, v + 2, v + 3);
+    const u32 t0 = (u32)mb.v.n;                                                 // the tread: round, its corners shared
+    for (int k = 0; k <= S; k++) {
+        double a = 2 * PI * (k + 0.5) / S; V3 n = {0, m_sin(a), m_cos(a)};
+        mb.vert(V3{xo, r + r * m_sin(a), cz + r * m_cos(a)}, n, tread); mb.vert(V3{xi, r + r * m_sin(a), cz + r * m_cos(a)}, n, tread);
     }
+    for (int k = 0; k < S; k++) { const u32 v = t0 + 2 * (u32)k; mb.tri(v, v + 2, v + 3); mb.tri(v, v + 3, v + 1); }
     double h = r * 0.48, x = xo + sx * 0.012; V3 n = {(double)sx, 0, 0};
     u32 v = mb.vert(V3{x, r, cz}, n, hub);
-    for (int k = 0; k <= S; k++) { double a = 2 * PI * k / S; mb.vert(V3{x, r + h * m_sin(a), cz + h * m_cos(a)}, n, scale(hub, 0.85)); }
+    for (int k = 0; k <= S; k++) { double a = 2 * PI * (k + 0.5) / S; mb.vert(V3{x, r + h * m_sin(a), cz + h * m_cos(a)}, n, scale(hub, 0.85)); }
     for (int k = 0; k < S; k++) mb.tri(v, v + 1 + (u32)k, v + 2 + (u32)k);
 }
-static void car_shape(MeshBuilder& mb, Col c) {
-    Col glass = rgb(0.10, 0.13, 0.15), tyre = rgb(0.07, 0.07, 0.07), chrome = rgb(0.75, 0.76, 0.78);
-    box(mb, V3{-0.88, 0.32, -2.35}, V3{0.88, 0.92, 2.35}, c);                   // body
-    box(mb, V3{-0.72, 0.92, -2.20}, V3{0.72, 1.08, -0.55}, c);                  // bonnet
-    box(mb, V3{-0.74, 0.92, 1.35}, V3{0.74, 1.04, 2.20}, c);                    // boot
-    // cabin, tapering to the roof
-    V3 b[4] = {{-0.84, 0.92, -0.60}, {0.84, 0.92, -0.60}, {0.84, 0.92, 1.45}, {-0.84, 0.92, 1.45}};
-    V3 t[4] = {{-0.70, 1.56, -0.20}, {0.70, 1.56, -0.20}, {0.70, 1.56, 1.05}, {-0.70, 1.56, 1.05}};
-    mb.quad(t[0], t[3], t[2], t[1], c);
-    for (int k = 0; k < 4; k++) {
-        V3 a0 = b[k], a1 = b[(k + 1) % 4], c1 = t[(k + 1) % 4], c0 = t[k];
-        mb.quad(a1, a0, c0, c1, scale(c, 0.9));
-        V3 n = normalize(cross(a0 - a1, c1 - a1)) * 0.012, in0 = a0 + (c0 - a0) * 0.18, in1 = a1 + (c1 - a1) * 0.18, up0 = a0 + (c0 - a0) * 0.86, up1 = a1 + (c1 - a1) * 0.86;
-        V3 e = (in1 - in0) * 0.08;
-        mb.quad(in1 - e + n, in0 + e + n, up0 + e + n, up1 - e + n, glass);      // windows all round
+// ---- Bodies of about 1946-50 in outline (after 0.2.63; they were boxes): each is lofted from sections across the vehicle,
+// so that a bonnet stands narrower than the body, a roof is rounded, the back falls away and the mudguards stand out from
+// the sides with the lamps in them. Forms are general to the years (the "fat-fendered" sedans, the pickups and the
+// conventional trucks of 1946-50, the rounded transit bus), not any one maker's: ASSUMED. -z is forward. ----
+static const Col V_GLASS = {26, 33, 38, 255}, V_CHROME = {191, 194, 199, 255}, V_DARK = {36, 36, 38, 255};
+static void faceq(MeshBuilder& mb, V3 a, V3 b, V3 c, V3 d, Col col, V3 want) {      // a quad whose lit side is toward `want`
+    V3 n = cross(c - a, d - b);                                                     // (across its diagonals: good where one edge has closed to a point)
+    if (dot(n, n) < 1e-12) return;
+    if (dot(n, want) < 0) { V3 t = b; b = d; d = t; n = n * -1.0; }
+    n = normalize(n);
+    u32 i = mb.vert(a, n, col); mb.vert(b, n, col); mb.vert(c, n, col); mb.vert(d, n, col);
+    if (length(cross(b - a, c - a)) > 1e-7) mb.tri(i, i + 1, i + 2);
+    if (length(cross(c - a, d - a)) > 1e-7) mb.tri(i, i + 2, i + 3);
+}
+// A body lofted from sections across the vehicle. Each section is its z, then for each of L levels from the sill up a
+// half-width and a height. band: a colour for each strip of the sides from the sill up (L - 1 of them), then one for the
+// top. caps: 1 the front end closed, 2 the rear.
+static V3 sec_at(const double* s, int L, int i, int l, double sx) { const double* q = s + i * (1 + 2 * L); return V3{sx * q[1 + 2 * l], q[2 + 2 * l], q[0]}; }
+static void loft(MeshBuilder& mb, const double* s, int n, int L, const Col* band, int caps = 3) {
+    for (int i = 0; i + 1 < n; i++) {
+        for (int sx = -1; sx <= 1; sx += 2)
+            for (int l = 0; l + 1 < L; l++) faceq(mb, sec_at(s, L, i, l, sx), sec_at(s, L, i + 1, l, sx), sec_at(s, L, i + 1, l + 1, sx), sec_at(s, L, i, l + 1, sx), band[l], V3{(double)sx, 0.35, 0});
+        faceq(mb, sec_at(s, L, i, L - 1, -1), sec_at(s, L, i, L - 1, 1), sec_at(s, L, i + 1, L - 1, 1), sec_at(s, L, i + 1, L - 1, -1), band[L - 1], V3{0, 1, 0});
     }
-    for (int sx = -1; sx <= 1; sx += 2)
-        for (int sz = -1; sz <= 1; sz += 2) {                                    // wheels
-            const int S = 10; double cx = sx * 0.80, cz = sz * 1.45, r = 0.36;
-            (void)S; tyre_wheel(mb, cx + sx * 0.10, cz, r, sx, 0.19, chrome);
-        }
-    box(mb, V3{-0.90, 0.40, -2.42}, V3{0.90, 0.52, -2.35}, chrome); box(mb, V3{-0.90, 0.40, 2.35}, V3{0.90, 0.52, 2.42}, chrome);   // bumpers
-    for (int sx = -1; sx <= 1; sx += 2) box(mb, V3{sx * 0.62 - 0.09, 0.66, -2.38}, V3{sx * 0.62 + 0.09, 0.84, -2.34}, rgb(0.95, 0.93, 0.80, 0));  // headlamps, lit after dark
+    for (int e = 0; e < 2; e++) if (caps & (1 << e)) {
+        const int i = e ? n - 1 : 0;
+        for (int l = 0; l + 1 < L; l++) faceq(mb, sec_at(s, L, i, l, -1), sec_at(s, L, i, l, 1), sec_at(s, L, i, l + 1, 1), sec_at(s, L, i, l + 1, -1), scale(band[l], 0.93), V3{0, 0, e ? 1.0 : -1.0});
+    }
+}
+static void mono(Col c, int L, Col* band) {                                         // a body in one colour: its sides a little darker than its top
+    for (int l = 0; l < L; l++) band[l] = scale(c, l == L - 1 ? 1.0 : 0.86 + 0.10 * l / (L - 1));
+}
+static void placed(const double* s, int count, int stride, double z0, double k, double* out) {      // sections or a profile at k times the size, standing from z0
+    for (int i = 0; i < count * stride; i++) out[i] = s[i] * k + (i % stride ? 0 : z0);
+}
+// A pane of glass (or a painted panel) standing just off a face: a, b along the face's foot, d, c along its head; the pane
+// takes the face from u0 to u1 along it and from v0 to v1 up it.
+static void pane(MeshBuilder& mb, V3 a, V3 b, V3 c, V3 d, double u0, double u1, double v0, double v1, V3 want, Col g = V_GLASS) {
+    V3 n = normalize(cross(c - a, d - b)); if (dot(n, want) < 0) n = n * -1.0;
+    auto P = [&](double u, double v) { V3 lo = a + (b - a) * u, hi = d + (c - d) * u; return lo + (hi - lo) * v + n * 0.014; };
+    faceq(mb, P(u0, v0), P(u1, v0), P(u1, v1), P(u0, v1), g, want);
+}
+// A mudguard standing out from a body's side, from xi out to xo: its crown's height at each z (p: z, y), down to `foot`;
+// ch: how far its outer edge is rounded off.
+static void mudguard(MeshBuilder& mb, int sx, double xi, double xo, const double* p, int n, double foot, double ch, Col c) {
+    for (int i = 0; i + 1 < n; i++) {
+        double z0 = p[i * 2], y0 = p[i * 2 + 1], z1 = p[i * 2 + 2], y1 = p[i * 2 + 3];
+        faceq(mb, V3{sx * xo, foot, z0}, V3{sx * xo, foot, z1}, V3{sx * xo, y1 - ch, z1}, V3{sx * xo, y0 - ch, z0}, scale(c, 0.86), V3{(double)sx, 0, 0});
+        faceq(mb, V3{sx * xo, y0 - ch, z0}, V3{sx * xo, y1 - ch, z1}, V3{sx * (xo - ch), y1, z1}, V3{sx * (xo - ch), y0, z0}, scale(c, 0.95), V3{(double)sx, 1, 0});
+        faceq(mb, V3{sx * (xo - ch), y0, z0}, V3{sx * (xo - ch), y1, z1}, V3{sx * xi, y1, z1}, V3{sx * xi, y0, z0}, c, V3{0, 1, 0});
+    }
+    for (int e = 0; e < 2; e++) {
+        double z = p[e ? n * 2 - 2 : 0], y = p[e ? n * 2 - 1 : 1];
+        faceq(mb, V3{sx * xi, foot, z}, V3{sx * xo, foot, z}, V3{sx * xo, y - ch, z}, V3{sx * xi, y, z}, scale(c, 0.80), V3{0, 0, e ? 1.0 : -1.0});
+    }
+}
+static void head_lamp(MeshBuilder& mb, double x, double y, double z, double r) {   // a lamp's face: lit after dark (alpha 0)
+    faceq(mb, V3{x - r, y - r, z}, V3{x + r, y - r, z}, V3{x + r, y + r, z}, V3{x - r, y + r, z}, rgb(0.95, 0.93, 0.80, 0), V3{0, 0, -1});
+}
+static void bumper(MeshBuilder& mb, double w, double y0, double y1, double z, double way, Col c) {      // a bar across an end, its face at z (way: -1 at the front, 1 behind): the face, the top and the two ends, which are all that is seen of it
+    const double zi = z - way * 0.07;
+    faceq(mb, V3{-w, y0, z}, V3{w, y0, z}, V3{w, y1, z}, V3{-w, y1, z}, scale(c, 0.75), V3{0, 0, way});
+    faceq(mb, V3{-w, y1, z}, V3{w, y1, z}, V3{w, y1, zi}, V3{-w, y1, zi}, c, V3{0, 1, 0});
+    for (int sx = -1; sx <= 1; sx += 2) faceq(mb, V3{sx * w, y0, z}, V3{sx * w, y0, zi}, V3{sx * w, y1, zi}, V3{sx * w, y1, z}, scale(c, 0.85), V3{(double)sx, 0, 0});
+}
+static void tail_lamp(MeshBuilder& mb, double x, double y, double z, double r) {   // a red one behind, lit after dark
+    faceq(mb, V3{x - r, y - r, z}, V3{x + r, y - r, z}, V3{x + r, y + r, z}, V3{x - r, y + r, z}, rgb(0.72, 0.06, 0.04, 0), V3{0, 0, 1});
+}
+// A sedan of the late 1940s: a tall bonnet narrowing to its nose between mudguards that carry the lamps in their blunt
+// fronts, a grille across the foot of the nose, a rounded cabin with a windscreen in two panes, the back falling away to
+// the bumper, the rear mudguards standing out.
+static void car_shape(MeshBuilder& mb, Col c) {
+    static const double B[][7] = {
+        {-2.30, 0.46, 0.44, 0.36, 0.80, 0.24, 0.90},      // the nose, where the grille is
+        {-2.05, 0.50, 0.36, 0.50, 0.90, 0.36, 1.03},
+        {-1.30, 0.60, 0.34, 0.60, 0.97, 0.46, 1.10},
+        {-0.72, 0.84, 0.32, 0.84, 1.00, 0.66, 1.12},      // the cowl: the foot of the windscreen
+        {-0.28, 0.86, 0.32, 0.84, 1.00, 0.60, 1.56},      // the head of the windscreen
+        { 0.32, 0.86, 0.32, 0.84, 1.00, 0.62, 1.63},
+        { 0.95, 0.86, 0.32, 0.84, 1.00, 0.60, 1.55},
+        { 1.55, 0.84, 0.34, 0.80, 0.98, 0.56, 1.12},      // the foot of the rear window
+        { 2.10, 0.70, 0.38, 0.66, 0.86, 0.46, 0.94},
+        { 2.34, 0.56, 0.42, 0.52, 0.70, 0.36, 0.78}};
+    const int n = sizeof B / sizeof *B; const double* s = &B[0][0];
+    Col band[3]; mono(c, 3, band);
+    loft(mb, s, n, 3, band);
+    auto T = [&](int i, double sx) { return sec_at(s, 3, i, 2, sx); };
+    auto L = [&](int i, double sx) { return sec_at(s, 3, i, 1, sx); };
+    pane(mb, T(3, -1), T(3, 0), T(4, 0), T(4, -1), 0.07, 0.95, 0.13, 0.87, V3{0, 0.5, -1}); pane(mb, T(3, 0), T(3, 1), T(4, 1), T(4, 0), 0.05, 0.93, 0.13, 0.87, V3{0, 0.5, -1});
+    pane(mb, T(7, -1), T(7, 1), T(6, 1), T(6, -1), 0.24, 0.76, 0.22, 0.78, V3{0, 0.5, 1});
+    pane(mb, sec_at(s, 3, 0, 0, -1), sec_at(s, 3, 0, 0, 1), L(0, 1), L(0, -1), 0.06, 0.94, 0.10, 0.90, V3{0, 0, -1}, V_CHROME);      // the grille
+    for (int sx = -1; sx <= 1; sx += 2) {
+        pane(mb, L(4, sx), L(5, sx), T(5, sx), T(4, sx), 0.08, 0.92, 0.14, 0.86, V3{(double)sx, 0.3, 0}); pane(mb, L(5, sx), L(6, sx), T(6, sx), T(5, sx), 0.08, 0.92, 0.14, 0.86, V3{(double)sx, 0.3, 0});
+        static const double F[] = {-2.33, 0.87, -1.45, 0.93, -0.85, 0.80, -0.40, 0.62}, R[] = {0.72, 0.62, 1.10, 0.86, 1.90, 0.84, 2.34, 0.72};
+        mudguard(mb, sx, 0.46, 0.93, F, 4, 0.30, 0.10, c); mudguard(mb, sx, 0.50, 0.94, R, 4, 0.30, 0.07, c);
+        for (int sz = -1; sz <= 1; sz += 2) tyre_wheel(mb, sx * 0.95, sz * 1.45, 0.36, sx, 0.19, V_CHROME);
+        head_lamp(mb, sx * 0.66, 0.70, -2.336, 0.085);
+        tail_lamp(mb, sx * 0.76, 0.56, 2.346, 0.05);
+    }
+    bumper(mb, 0.92, 0.38, 0.50, -2.42, -1, V_CHROME); bumper(mb, 0.92, 0.38, 0.50, 2.42, 1, V_CHROME);
 }
 static const Col CAR_COLOURS[6] = {{24, 24, 26, 255}, {92, 28, 30, 255}, {30, 58, 44, 255}, {34, 44, 78, 255}, {150, 150, 146, 255}, {196, 186, 150, 255}};
 // a standing car as part of a larger mesh: at o, facing fwd
@@ -99,15 +175,62 @@ void car_emit(MeshBuilder& mb, V3 o, V3 fwd, int colour) {
     tmp.v.release(); tmp.io.release(); tmp.ib.release();
 }
 
-// ---- the other vehicles, in outline ----
-static void wheel(MeshBuilder& mb, double cx, double cz, double r, int sx, double halfW) { (void)cx; tyre_wheel(mb, sx * halfW, cz, r, sx, r > 0.45 ? 0.27 : 0.19, r > 0.45 ? rgb(0.30, 0.30, 0.31) : rgb(0.62, 0.63, 0.65)); }
-static void lamps(MeshBuilder& mb, double halfW, double y, double front) {
-    for (int sx = -1; sx <= 1; sx += 2) box(mb, V3{sx * (halfW - 0.26) - 0.09, y - 0.09, front - 0.04}, V3{sx * (halfW - 0.26) + 0.09, y + 0.09, front}, rgb(0.95, 0.93, 0.80, 0));
-}
-static void glass_band(MeshBuilder& mb, double x0, double x1, double y0, double y1, double z0, double z1) {
-    Col g = rgb(0.10, 0.13, 0.15);
-    mb.quad(V3{x1 + 0.01, y0, z1}, V3{x1 + 0.01, y0, z0}, V3{x1 + 0.01, y1, z0}, V3{x1 + 0.01, y1, z1}, g);
-    mb.quad(V3{x0 - 0.01, y0, z0}, V3{x0 - 0.01, y0, z1}, V3{x0 - 0.01, y1, z1}, V3{x0 - 0.01, y1, z0}, g);
+// ---- the other vehicles ----
+static void wheel(MeshBuilder& mb, double cz, double r, int sx, double halfW, double width = 0) { tyre_wheel(mb, sx * halfW, cz, r, sx, width > 0 ? width : r > 0.45 ? 0.27 : 0.19, r > 0.45 ? rgb(0.30, 0.30, 0.31) : rgb(0.62, 0.63, 0.65)); }
+// The front of a truck of 1946-50, the same form for a pickup (k = 1) and, larger, for a heavy truck: a rounded bonnet
+// with bright bars across its nose between two mudguards that carry the lamps in their blunt fronts, a rounded cab with
+// a windscreen in two panes, door windows and a small window in its back wall, a running board each side, the front
+// wheels (radius r). The nose stands at z0; the front bumper 0.13 k ahead of it. Returns where the cab's back wall is
+// (2.72 k behind the nose). open: a fire engine's cab, with no roof or doors: a windscreen standing on the cowl, a seat.
+// board: how far the running boards run on behind the cab.
+static double truck_front(MeshBuilder& mb, double z0, double k, Col c, double r, bool open, double board) {
+    static const double BON[][9] = {
+        {0.00, 0.42, 0.48, 0.46, 0.92, 0.36, 1.04, 0.18, 1.08},
+        {0.24, 0.52, 0.46, 0.56, 1.02, 0.45, 1.15, 0.24, 1.20},
+        {1.38, 0.72, 0.44, 0.76, 1.12, 0.64, 1.25, 0.38, 1.30}};
+    static const double CAB[][9] = {
+        {1.36, 0.84, 0.42, 0.86, 1.22, 0.82, 1.25, 0.68, 1.28},      // the cowl: the foot of the windscreen
+        {1.66, 0.86, 0.42, 0.88, 1.22, 0.82, 1.72, 0.68, 1.80},      // its head
+        {2.38, 0.86, 0.42, 0.88, 1.22, 0.82, 1.76, 0.66, 1.86},
+        {2.72, 0.86, 0.42, 0.88, 1.22, 0.80, 1.72, 0.64, 1.79}};
+    static const double TUB[][5] = {{1.36, 0.84, 0.42, 0.86, 1.22}, {2.72, 0.86, 0.42, 0.88, 1.22}};
+    static const double F[] = {-0.04, 0.96, 0.30, 1.02, 0.80, 1.02, 1.25, 0.88, 1.58, 0.60};
+    double bon[3][9], cab[4][9], tub[2][5], f[10];
+    placed(&BON[0][0], 3, 9, z0, k, &bon[0][0]); placed(&CAB[0][0], 4, 9, z0, k, &cab[0][0]); placed(&TUB[0][0], 2, 5, z0, k, &tub[0][0]); placed(F, 5, 2, z0, k, f);
+    auto Z = [&](double z) { return z0 + z * k; };
+    Col band[4]; mono(c, 4, band);
+    loft(mb, &bon[0][0], 3, 4, band, 1);
+    for (int b = 0; b < 3; b++) faceq(mb, V3{-0.40 * k, (0.54 + 0.12 * b) * k, Z(-0.012)}, V3{0.40 * k, (0.54 + 0.12 * b) * k, Z(-0.012)}, V3{0.40 * k, (0.60 + 0.12 * b) * k, Z(-0.012)}, V3{-0.40 * k, (0.60 + 0.12 * b) * k, Z(-0.012)}, V_CHROME, V3{0, 0, -1});      // the grille's bars
+    if (!open) {
+        const double* s = &cab[0][0];
+        loft(mb, s, 4, 4, band);
+        auto A = [&](int i, int l, double sx) { return sec_at(s, 4, i, l, sx); };
+        pane(mb, A(0, 3, -1), A(0, 3, 0), A(1, 3, 0), A(1, 3, -1), 0.06, 0.96, 0.10, 0.90, V3{0, 0.5, -1}); pane(mb, A(0, 3, 0), A(0, 3, 1), A(1, 3, 1), A(1, 3, 0), 0.04, 0.94, 0.10, 0.90, V3{0, 0.5, -1});
+        pane(mb, A(3, 1, -1), A(3, 1, 1), A(3, 2, 1), A(3, 2, -1), 0.30, 0.70, 0.25, 0.80, V3{0, 0, 1});
+        for (int sx = -1; sx <= 1; sx += 2) {                                       // the door's window, and its front corner running down to the windscreen's post
+            pane(mb, A(1, 1, sx), A(2, 1, sx), A(2, 2, sx), A(1, 2, sx), 0.0, 0.90, 0.12, 0.88, V3{(double)sx, 0.2, 0});
+            pane(mb, A(0, 1, sx), A(1, 1, sx), A(1, 2, sx), A(0, 2, sx), 0.40, 1.0, 0.12, 0.88, V3{(double)sx, 0.2, 0});
+        }
+    } else {
+        Col tb[2] = {band[0], V_DARK};
+        loft(mb, &tub[0][0], 2, 2, tb);
+        box(mb, V3{-0.88 * k, 1.22 * k, Z(2.62)}, V3{0.88 * k, 1.42 * k, Z(2.72)}, c);                                               // the back of the cab
+        for (int sx = -1; sx <= 1; sx += 2) box(mb, V3{sx * 0.84 * k - 0.04 * k, 1.22 * k, Z(1.95)}, V3{sx * 0.84 * k + 0.04 * k, 1.36 * k, Z(2.62)}, c);      // its low sides
+        box(mb, V3{-0.74 * k, 1.22 * k, Z(2.30)}, V3{0.74 * k, 1.52 * k, Z(2.60)}, rgb(0.17, 0.10, 0.07));                           // the seat
+        faceq(mb, V3{-0.78 * k, 1.27 * k, Z(1.45)}, V3{0.78 * k, 1.27 * k, Z(1.45)}, V3{0.78 * k, 1.84 * k, Z(1.45)}, V3{-0.78 * k, 1.84 * k, Z(1.45)}, V_CHROME, V3{0, 0, -1});      // the windscreen's frame
+        for (int sx = -1; sx <= 1; sx += 2) box(mb, V3{sx * 0.76 * k - 0.025 * k, 1.22 * k, Z(1.42)}, V3{sx * 0.76 * k + 0.025 * k, 1.84 * k, Z(1.48)}, V_CHROME);      // and its posts
+        for (int sx = -1; sx <= 1; sx += 2) for (int f2 = -1; f2 <= 1; f2 += 2)
+            faceq(mb, V3{sx * 0.03 * k, 1.31 * k, Z(1.45 + f2 * 0.012)}, V3{sx * 0.74 * k, 1.31 * k, Z(1.45 + f2 * 0.012)}, V3{sx * 0.74 * k, 1.80 * k, Z(1.45 + f2 * 0.012)}, V3{sx * 0.03 * k, 1.80 * k, Z(1.45 + f2 * 0.012)}, V_GLASS, V3{0, 0, (double)f2});
+    }
+    for (int sx = -1; sx <= 1; sx += 2) {
+        mudguard(mb, sx, 0.44 * k, 0.94 * k, f, 5, 0.36 * k, 0.10 * k, c);
+        head_lamp(mb, sx * 0.70 * k, 0.80 * k, Z(-0.046), 0.085 * k);
+        box(mb, V3{sx * 0.875 * k - 0.075 * k, 0.38 * k, Z(1.55)}, V3{sx * 0.875 * k + 0.075 * k, 0.44 * k, Z(2.72) + board}, V_DARK);      // running board
+        wheel(mb, Z(0.77), r, sx, 0.96 * k);
+    }
+    box(mb, V3{-0.42 * k, 0.27 * k, Z(0.05)}, V3{0.42 * k, 0.46 * k, Z(2.72)}, V_DARK);                                              // what is under it
+    bumper(mb, 0.95 * k, 0.40 * k, 0.52 * k, Z(-0.13), -1, k > 1.1 ? scale(V_CHROME, 0.7) : V_CHROME);
+    return Z(2.72);
 }
 // A city bus, in the paint of the company that ran the buses where it runs (0.2.37; docs/DATA.md). Bands from the
 // ground up: a skirt, below the windows, a belt line at the sills, through the windows, above them, and the roof.
@@ -132,23 +255,39 @@ static void bus_paint(int l, Col* c) {                                          
     else if (l == BL_RACINE) { const Col m = rgb(0.42, 0.12, 0.13), o = rgb(0.88, 0.47, 0.15); c[0] = m; c[1] = cream; c[2] = cream; c[3] = m; c[4] = o; c[5] = rgb(0.74, 0.75, 0.77); }
     else { const Col o = rgb(0.88, 0.45, 0.14); c[0] = o; c[1] = o; c[2] = o; c[3] = ivory; c[4] = ivory; c[5] = ivory; }
 }
+// The transit bus of the 1940s (the rounded form the makers' buses of 1940-50 shared): both ends rounded in plan, the
+// roof rounded across and falling a little to each end, a windscreen in two panes with a pane round each corner, the
+// lit destination sign over it, a row of windows each side, the front door ahead of the front wheels and the exit door
+// behind the middle on the right. The paint's bands keep their levels: 0.45, 0.70, 1.45, 1.58, 2.55, 3.00 and the roof.
 static void bus_body(MeshBuilder& mb, int l) {
-    if (l == BL_PLAIN) {                                                            // ASSUMED livery: green below the windows, cream above
-        Col lo = rgb(0.18, 0.36, 0.22), hi = rgb(0.86, 0.82, 0.66);
-        box(mb, V3{-1.26, 0.45, -5.40}, V3{1.26, 1.45, 5.40}, lo);
-        box(mb, V3{-1.26, 1.45, -5.40}, V3{1.26, 3.00, 5.40}, hi);
-        box(mb, V3{-1.10, 3.00, -5.10}, V3{1.10, 3.12, 5.10}, hi);
-    } else {
-        Col c[6]; bus_paint(l, c);
-        const double y[6] = {0.45, 0.70, 1.45, 1.58, 2.55, 3.00};
-        for (int b = 0; b < 5; b++) box(mb, V3{-1.26, y[b], -5.40}, V3{1.26, y[b + 1], 5.40}, c[b]);
-        box(mb, V3{-1.10, 3.00, -5.10}, V3{1.10, 3.12, 5.10}, c[5]);
+    Col c[6];
+    if (l == BL_PLAIN) { Col lo = rgb(0.18, 0.36, 0.22), hi = rgb(0.86, 0.82, 0.66); c[0] = c[1] = lo; c[2] = c[3] = c[4] = c[5] = hi; }      // ASSUMED livery: green below the windows, cream above
+    else bus_paint(l, c);
+    static const double Y[7] = {0.45, 0.70, 1.45, 1.58, 2.55, 3.00, 3.12}, WD[7] = {1.23, 1.26, 1.26, 1.26, 1.24, 1.02, 0.58};
+    static const double E[6][4] = {{-5.36, 0.60, 2.90, 2.95}, {-5.14, 0.87, 2.98, 3.08}, {-4.66, 1, 3.00, 3.12}, {4.62, 1, 3.00, 3.12}, {5.12, 0.87, 2.98, 3.08}, {5.36, 0.60, 2.90, 2.95}};      // z, how wide, the two roof levels
+    double s[6][15];
+    for (int i = 0; i < 6; i++) { s[i][0] = E[i][0]; for (int k = 0; k < 7; k++) { s[i][1 + 2 * k] = WD[k] * E[i][1]; s[i][2 + 2 * k] = k == 5 ? E[i][2] : k == 6 ? E[i][3] : Y[k]; } }
+    const Col band[7] = {c[0], c[1], c[2], c[3], c[4], c[5], c[5]};
+    loft(mb, &s[0][0], 6, 7, band);
+    auto A = [&](int i, int k, double sx) { return sec_at(&s[0][0], 7, i, k, sx); };
+    pane(mb, A(0, 3, -1), A(0, 3, 0), A(0, 4, 0), A(0, 4, -1), 0.05, 0.96, 0.08, 0.94, V3{0, 0, -1}); pane(mb, A(0, 3, 0), A(0, 3, 1), A(0, 4, 1), A(0, 4, 0), 0.04, 0.95, 0.08, 0.94, V3{0, 0, -1});      // windscreen
+    pane(mb, A(0, 4, -1), A(0, 4, 1), A(0, 5, 1), A(0, 5, -1), 0.20, 0.80, 0.14, 0.86, V3{0, 0, -1}, rgb(0.92, 0.90, 0.80, 0));     // destination sign, lit
+    pane(mb, A(5, 3, -1), A(5, 3, 0), A(5, 4, 0), A(5, 4, -1), 0.12, 0.90, 0.38, 0.90, V3{0, 0, 1}); pane(mb, A(5, 3, 0), A(5, 3, 1), A(5, 4, 1), A(5, 4, 0), 0.10, 0.88, 0.38, 0.90, V3{0, 0, 1});          // rear windows
+    for (int sx = -1; sx <= 1; sx += 2) {
+        pane(mb, A(0, 3, sx), A(1, 3, sx), A(1, 4, sx), A(0, 4, sx), 0.10, 0.92, 0.08, 0.94, V3{(double)sx, 0, -1});                // round the corner
+        pane(mb, A(1, 3, sx), A(2, 3, sx), A(2, 4, sx), A(1, 4, sx), 0.08, 0.90, 0.10, 0.88, V3{(double)sx, 0, -0.3});
+        for (int i = 0; i < 10; i++) {
+            double z0 = -4.52 + 0.90 * i, x = sx * 1.274;
+            bool door = sx > 0 && (i == 0 || i == 6);
+            if (door) {
+                faceq(mb, V3{x, 0.56, z0 - 0.04}, V3{x, 0.56, z0 + 0.72}, V3{x, 2.46, z0 + 0.72}, V3{x, 2.46, z0 - 0.04}, V_DARK, V3{(double)sx, 0, 0});
+                for (int h = 0; h < 2; h++) faceq(mb, V3{x + 0.008, 1.20, z0 + 0.02 + 0.36 * h}, V3{x + 0.008, 1.20, z0 + 0.30 + 0.36 * h}, V3{x + 0.008, 2.38, z0 + 0.30 + 0.36 * h}, V3{x + 0.008, 2.38, z0 + 0.02 + 0.36 * h}, V_GLASS, V3{(double)sx, 0, 0});
+            } else faceq(mb, V3{x, 1.70, z0}, V3{x, 1.70, z0 + 0.76}, V3{x, 2.42, z0 + 0.76}, V3{x, 2.42, z0}, V_GLASS, V3{(double)sx, 0, 0});
+        }
+        wheel(mb, -3.35, 0.50, sx, 1.27); wheel(mb, 3.40, 0.50, sx, 1.27, 0.46);
+        head_lamp(mb, sx * 0.60, 0.95, -5.372, 0.09); tail_lamp(mb, sx * 0.60, 0.95, 5.372, 0.06);
     }
-    glass_band(mb, -1.26, 1.26, 1.65, 2.45, -4.60, 4.90);
-    box(mb, V3{-1.10, 1.50, -5.42}, V3{1.10, 2.55, -5.40}, rgb(0.10, 0.13, 0.15));   // windscreen
-    box(mb, V3{-0.80, 2.70, -5.43}, V3{0.80, 2.92, -5.40}, rgb(0.92, 0.90, 0.80, 0)); // destination sign, lit
-    for (int sx = -1; sx <= 1; sx += 2) { wheel(mb, 0, -3.6, 0.50, sx, 1.27); wheel(mb, 0, 3.4, 0.50, sx, 1.27); }
-    lamps(mb, 1.26, 0.95, -5.40);
+    bumper(mb, 0.82, 0.42, 0.58, -5.40, -1, V_CHROME); bumper(mb, 0.82, 0.42, 0.58, 5.40, 1, V_CHROME);
 }
 static Mesh bus_mesh(int l) { MeshBuilder mb; bus_body(mb, l); return mb.finish(); }
 // Which company's buses run on a street, by where its middle lies: its latitude from the route's origin (6,364 km, the
@@ -161,71 +300,109 @@ static int bus_livery_of(const RouteData& rd, double z) {
     if (lat > 42.92) return BL_MILWAUKEE;
     return BL_PLAIN;
 }
-static Mesh vehicle_mesh(int kind) {
-    MeshBuilder mb;
-    Col tyre = rgb(0.07, 0.07, 0.07); (void)tyre;
+// Where the flashing red lamp stands on a police car and on a fire engine, in the vehicle's frame (-z forward): the
+// models put their lamps here, and the glow is drawn here (traffic_beacon_at).
+static const V3 BEACON_AT_POLICE = {0, 1.71, 0.32}, BEACON_AT_FIRE = {0, 2.40, -2.325};
+static void vehicle_build(MeshBuilder& mb, int kind) {
+    const double hl = V_HALF[kind];
     if (kind < 6 || kind == V_POLICE) {
         car_shape(mb, kind == V_POLICE ? rgb(0.08, 0.08, 0.09) : CAR_COLOURS[kind]);
         if (kind == V_POLICE) {                                                     // ASSUMED: a black car, white doors, a red lamp on the roof
-            for (int sx = -1; sx <= 1; sx += 2) box(mb, V3{sx * 0.885 - 0.01, 0.40, -0.55}, V3{sx * 0.885 + 0.01, 0.90, 1.05}, rgb(0.85, 0.85, 0.82));
-            box(mb, V3{-0.12, 1.56, 0.30}, V3{0.12, 1.74, 0.54}, rgb(0.70, 0.08, 0.06));
+            for (int sx = -1; sx <= 1; sx += 2) pane(mb, V3{sx * 0.86, 0.32, -0.36}, V3{sx * 0.86, 0.32, 0.68}, V3{sx * 0.84, 1.00, 0.68}, V3{sx * 0.84, 1.00, -0.36}, 0, 1, 0.12, 0.96, V3{(double)sx, 0, 0}, rgb(0.85, 0.85, 0.82));
+            box(mb, V3{-0.10, 1.62, 0.21}, V3{0.10, 1.79, 0.43}, rgb(0.70, 0.08, 0.06));
         }
-    } else if (kind == V_PICKUP) {                                                  // cab forward, open bed behind
-        Col c = rgb(0.20, 0.30, 0.22);
-        box(mb, V3{-0.92, 0.36, -2.65}, V3{0.92, 1.00, -0.45}, c);                  // bonnet and front
-        box(mb, V3{-0.92, 0.36, -0.45}, V3{0.92, 1.95, 0.75}, c);                   // cab
-        glass_band(mb, -0.92, 0.92, 1.30, 1.80, -0.35, 0.60);
-        box(mb, V3{-0.84, 1.30, -0.47}, V3{0.84, 1.80, -0.45}, rgb(0.10, 0.13, 0.15));
-        box(mb, V3{-0.95, 0.55, 0.80}, V3{0.95, 0.72, 2.65}, rgb(0.25, 0.20, 0.15));  // bed floor
-        for (int sx = -1; sx <= 1; sx += 2) box(mb, V3{sx * 0.95 - 0.05, 0.72, 0.80}, V3{sx * 0.95 + 0.05, 1.25, 2.65}, c);
-        box(mb, V3{-0.95, 0.72, 2.60}, V3{0.95, 1.25, 2.65}, c);
-        for (int sx = -1; sx <= 1; sx += 2) { wheel(mb, 0, -1.75, 0.38, sx, 0.94); wheel(mb, 0, 1.80, 0.38, sx, 0.94); }
-        lamps(mb, 0.92, 0.80, -2.65);
-    } else if (kind == V_SEMI) {                                                    // tractor with a long nose, and a box trailer
-        Col c = rgb(0.62, 0.16, 0.10), trailer = rgb(0.72, 0.72, 0.68);
-        box(mb, V3{-1.05, 0.55, -7.40}, V3{1.05, 1.55, -5.20}, c);                  // nose
-        box(mb, V3{-1.15, 0.55, -5.20}, V3{1.15, 2.75, -3.80}, c);                  // cab
-        glass_band(mb, -1.15, 1.15, 1.95, 2.55, -5.10, -4.20);
-        box(mb, V3{-0.98, 1.95, -5.22}, V3{0.98, 2.55, -5.20}, rgb(0.10, 0.13, 0.15));
-        box(mb, V3{-0.95, 0.55, -3.80}, V3{0.95, 0.95, -1.80}, rgb(0.15, 0.15, 0.15));   // chassis under the coupling
-        box(mb, V3{-1.25, 1.15, -3.20}, V3{1.25, 3.95, 7.40}, trailer);             // trailer
-        for (int sx = -1; sx <= 1; sx += 2) { wheel(mb, 0, -6.4, 0.50, sx, 1.08); wheel(mb, 0, -2.6, 0.50, sx, 1.08); wheel(mb, 0, 5.4, 0.50, sx, 1.12); wheel(mb, 0, 6.5, 0.50, sx, 1.12); }
-        lamps(mb, 1.05, 1.05, -7.40);
-    } else if (kind == V_DUMP) {
-        Col c = rgb(0.30, 0.34, 0.30), body = rgb(0.80, 0.52, 0.12);
-        box(mb, V3{-1.10, 0.60, -3.50}, V3{1.10, 1.60, -2.10}, c);                  // nose
-        box(mb, V3{-1.20, 0.60, -2.10}, V3{1.20, 2.65, -0.90}, c);                  // cab
-        glass_band(mb, -1.20, 1.20, 1.85, 2.45, -2.00, -1.10);
-        box(mb, V3{-1.04, 1.85, -2.12}, V3{1.04, 2.45, -2.10}, rgb(0.10, 0.13, 0.15));
-        box(mb, V3{-1.25, 1.10, -0.70}, V3{1.25, 2.55, 3.50}, body);                // the dump body
-        box(mb, V3{-1.10, 0.60, -0.90}, V3{1.10, 1.10, 3.40}, rgb(0.15, 0.15, 0.15));
-        for (int sx = -1; sx <= 1; sx += 2) { wheel(mb, 0, -2.7, 0.52, sx, 1.12); wheel(mb, 0, 1.6, 0.52, sx, 1.16); wheel(mb, 0, 2.8, 0.52, sx, 1.16); }
-        lamps(mb, 1.10, 1.05, -3.50);
+    } else if (kind == V_PICKUP) {                                                  // a half-ton pickup of about 1948 with a stepside bed
+        const Col c = rgb(0.20, 0.30, 0.22), wood = rgb(0.42, 0.32, 0.20);
+        const double zb = truck_front(mb, -hl + 0.13, 1.0, c, 0.38, false, 0.55), z0 = zb + 0.06, z1 = hl - 0.03;
+        const double xo = 0.68, xi = 0.62, yf = 0.72, yt = 1.13, yb = 0.50;       // the bed: an open box, a wooden floor, a tailgate
+        for (int sx = -1; sx <= 1; sx += 2) {
+            faceq(mb, V3{sx * xo, yb, z0}, V3{sx * xo, yb, z1}, V3{sx * xo, yt, z1}, V3{sx * xo, yt, z0}, scale(c, 0.86), V3{(double)sx, 0, 0});
+            faceq(mb, V3{sx * xi, yf, z0}, V3{sx * xi, yf, z1}, V3{sx * xi, yt, z1}, V3{sx * xi, yt, z0}, scale(c, 0.70), V3{(double)-sx, 0, 0});
+            faceq(mb, V3{sx * (xi - 0.01), yt, z0}, V3{sx * (xi - 0.01), yt, z1}, V3{sx * (xo + 0.02), yt, z1}, V3{sx * (xo + 0.02), yt, z0}, c, V3{0, 1, 0});
+            static const double R[] = {0.55, 0.60, 0.80, 0.86, 1.15, 0.95, 1.50, 0.86, 1.75, 0.60};
+            double rr[10]; placed(R, 5, 2, 0.15, 1.0, rr);
+            mudguard(mb, sx, xo, 0.94, rr, 5, 0.36, 0.07, c);
+            wheel(mb, 1.30, 0.38, sx, 0.96);
+            tail_lamp(mb, sx * 0.58, 0.61, z1 + 0.004, 0.05);
+        }
+        for (int e = 0; e < 2; e++) {                                               // its front wall, and the tailgate
+            const double za = e ? z1 - 0.045 : z0 + 0.045, zo = e ? z1 : z0, w = e ? 1.0 : -1.0;
+            faceq(mb, V3{-xo, yb, zo}, V3{xo, yb, zo}, V3{xo, yt, zo}, V3{-xo, yt, zo}, scale(c, 0.80), V3{0, 0, w});
+            faceq(mb, V3{-xi, yf, za}, V3{xi, yf, za}, V3{xi, yt, za}, V3{-xi, yt, za}, scale(c, 0.70), V3{0, 0, -w});
+            faceq(mb, V3{-xo, yt, zo}, V3{xo, yt, zo}, V3{xo, yt, za}, V3{-xo, yt, za}, c, V3{0, 1, 0});
+        }
+        faceq(mb, V3{-xi, yf, z0}, V3{xi, yf, z0}, V3{xi, yf, z1}, V3{-xi, yf, z1}, wood, V3{0, 1, 0});
+        box(mb, V3{-0.45, 0.30, zb}, V3{0.45, yb, z1 - 0.10}, V_DARK);
+    } else if (kind == V_SEMI) {                                                    // a tractor of about 1948 and a van semi-trailer
+        const Col c = rgb(0.62, 0.16, 0.10), alu = rgb(0.72, 0.73, 0.74);
+        const double zb = truck_front(mb, -hl + 0.13 * 1.25, 1.25, c, 0.50, false, 0);
+        box(mb, V3{-0.48, 0.52, zb}, V3{0.48, 0.86, -1.75}, V_DARK);                // the frame behind the cab
+        box(mb, V3{-0.55, 0.86, -3.15}, V3{0.55, 1.02, -2.10}, rgb(0.20, 0.20, 0.21));   // the coupling's plate
+        // the trailer: a van of aluminium sheet, its front corners rounded off in plan, a band of the tractor's colour along it
+        static const double TW[4][2] = {{-3.30, 0.70}, {-3.04, 0.94}, {-2.66, 1.0}, {7.37, 1.0}};
+        static const double TY[5] = {1.18, 2.00, 2.38, 3.54, 3.72}, TX[5] = {1.22, 1.22, 1.22, 1.22, 1.02};
+        double s[4][11];
+        for (int i = 0; i < 4; i++) { s[i][0] = TW[i][0]; for (int k = 0; k < 5; k++) { s[i][1 + 2 * k] = TX[k] * TW[i][1]; s[i][2 + 2 * k] = TY[k]; } }
+        const Col band[5] = {scale(alu, 0.90), c, scale(alu, 0.90), scale(alu, 0.96), alu};
+        loft(mb, &s[0][0], 4, 5, band);
+        faceq(mb, V3{-1.20, 1.18, -2.66}, V3{1.20, 1.18, -2.66}, V3{1.20, 1.18, 7.37}, V3{-1.20, 1.18, 7.37}, V_DARK, V3{0, -1, 0});      // its floor, from below
+        faceq(mb, V3{-0.015, 1.24, 7.384}, V3{0.015, 1.24, 7.384}, V3{0.015, 3.50, 7.384}, V3{-0.015, 3.50, 7.384}, V_DARK, V3{0, 0, 1});     // where the two doors meet
+        box(mb, V3{-0.50, 0.80, 4.60}, V3{0.50, 1.18, 7.30}, V_DARK);               // the frame over its wheels
+        box(mb, V3{-1.10, 0.62, 7.32}, V3{1.10, 0.74, 7.40}, V_DARK);               // the bar across its back
+        for (int sx = -1; sx <= 1; sx += 2) {
+            box(mb, V3{sx * 0.80 - 0.05, 0.18, -1.45}, V3{sx * 0.80 + 0.05, 1.18, -1.33}, V_DARK);      // the legs it stands on when uncoupled
+            wheel(mb, -2.60, 0.50, sx, 1.16, 0.50); wheel(mb, 5.40, 0.50, sx, 1.20, 0.50); wheel(mb, 6.50, 0.50, sx, 1.20, 0.50);
+            tail_lamp(mb, sx * 1.04, 1.34, 7.374, 0.06);
+        }
+    } else if (kind == V_DUMP) {                                                    // a dump truck: a steel body with a shield over the cab, loaded
+        const Col c = rgb(0.30, 0.34, 0.30), body = rgb(0.80, 0.52, 0.12), load = rgb(0.52, 0.48, 0.42);
+        const double k = 1.2, zb = truck_front(mb, -hl + 0.13 * k, k, c, 0.48, false, 0), z0 = zb + 0.12, z1 = hl - 0.04, yf = 1.08, yt = 2.02, w = 1.14;
+        box(mb, V3{-0.50, 0.55, zb}, V3{0.50, yf, z1 - 0.25}, V_DARK);              // the frame
+        box(mb, V3{-w, yf, z0}, V3{w, yt, z1}, body);
+        box(mb, V3{-w, yt, z0}, V3{w, 2.44, z0 + 0.08}, body);                      // its front wall stands up above the cab,
+        box(mb, V3{-1.04, 2.38, z0 - 1.15}, V3{1.04, 2.44, z0}, body);              // and the shield reaches forward over the roof
+        for (int sx = -1; sx <= 1; sx += 2) {
+            for (int i = 0; i < 3; i++) box(mb, V3{sx * (w + 0.03) - 0.03, yf, z0 + 0.55 + 1.05 * i}, V3{sx * (w + 0.03) + 0.03, yt, z0 + 0.65 + 1.05 * i}, scale(body, 0.9));      // the ribs of its sides
+            box(mb, V3{sx * (w + 0.02) - 0.05, yt - 0.04, z0}, V3{sx * (w + 0.02) + 0.05, yt + 0.05, z1}, body);                                                                 // and the rail along the top
+            wheel(mb, 2.00, 0.50, sx, 1.17, 0.50);
+            tail_lamp(mb, sx * 0.96, 1.22, z1 + 0.004, 0.06);
+        }
+        const double a0 = z0 + 0.18, a1 = z1 - 0.18, b0 = z0 + 0.95, b1 = z1 - 0.95, yl = yt - 0.02, yh = yt + 0.30;                 // the load, heaped
+        faceq(mb, V3{-0.42, yh, b0}, V3{0.42, yh, b0}, V3{0.42, yh, b1}, V3{-0.42, yh, b1}, load, V3{0, 1, 0});
+        faceq(mb, V3{-1.04, yl, a0}, V3{1.04, yl, a0}, V3{0.42, yh, b0}, V3{-0.42, yh, b0}, scale(load, 0.92), V3{0, 1, -1});
+        faceq(mb, V3{-1.04, yl, a1}, V3{1.04, yl, a1}, V3{0.42, yh, b1}, V3{-0.42, yh, b1}, scale(load, 0.92), V3{0, 1, 1});
+        for (int sx = -1; sx <= 1; sx += 2) faceq(mb, V3{sx * 1.04, yl, a0}, V3{sx * 1.04, yl, a1}, V3{sx * 0.42, yh, b1}, V3{sx * 0.42, yh, b0}, scale(load, 0.96), V3{(double)sx, 1, 0});
     } else if (kind == V_BUS) {
         bus_body(mb, BL_PLAIN);
-    } else {                                                                        // a fire engine: a red pumper with a ladder
-        Col c = rgb(0.72, 0.08, 0.06), chrome = rgb(0.75, 0.76, 0.78);
-        box(mb, V3{-1.10, 0.60, -4.30}, V3{1.10, 1.70, -2.90}, c);
-        box(mb, V3{-1.20, 0.60, -2.90}, V3{1.20, 2.50, -1.60}, c);
-        glass_band(mb, -1.20, 1.20, 1.80, 2.35, -2.80, -1.80);
-        box(mb, V3{-1.04, 1.80, -2.92}, V3{1.04, 2.35, -2.90}, rgb(0.10, 0.13, 0.15));
-        box(mb, V3{-1.25, 0.60, -1.60}, V3{1.25, 2.05, 4.30}, c);
-        for (int sx = -1; sx <= 1; sx += 2) box(mb, V3{sx * 0.55 - 0.05, 2.30, -2.50}, V3{sx * 0.55 + 0.05, 2.40, 4.50}, chrome);   // the ladder's rails
-        for (int k = 0; k < 14; k++) box(mb, V3{-0.55, 2.30, -2.40 + k * 0.5}, V3{0.55, 2.38, -2.36 + k * 0.5}, chrome);
-        box(mb, V3{-0.15, 2.50, -2.40}, V3{0.15, 2.72, -2.10}, rgb(0.70, 0.08, 0.06));        // the red lamp on the cab
-        for (int sx = -1; sx <= 1; sx += 2) { wheel(mb, 0, -3.2, 0.52, sx, 1.12); wheel(mb, 0, 2.8, 0.52, sx, 1.22); }
-        lamps(mb, 1.10, 1.05, -4.30);
+    } else {                                                                        // a fire engine: a pumper of the 1940s with an open cab
+        const Col c = rgb(0.72, 0.08, 0.06), brass = rgb(0.78, 0.66, 0.30), wood = rgb(0.74, 0.58, 0.32), hose = rgb(0.66, 0.62, 0.50);
+        const double k = 1.25, zn = -hl + 0.13 * k, zb = truck_front(mb, zn, k, c, 0.50, true, 0.9), z1 = hl - 0.34;
+        box(mb, V3{-1.04, 0.52, zb}, V3{1.04, 1.56, z1}, c);                        // the body: the pump amidships, the hose bed behind
+        box(mb, V3{-0.94, 1.56, zb + 1.10}, V3{0.94, 1.92, z1}, c);
+        faceq(mb, V3{-0.84, 1.934, zb + 1.20}, V3{0.84, 1.934, zb + 1.20}, V3{0.84, 1.934, z1 - 0.10}, V3{-0.84, 1.934, z1 - 0.10}, hose, V3{0, 1, 0});      // the hose, folded in its bed
+        box(mb, V3{-1.06, 0.46, z1}, V3{1.06, 0.54, hl - 0.02}, V_DARK);            // the step across the back
+        box(mb, V3{-0.10, 2.30, zn + 1.45 * k - 0.10}, V3{0.10, 2.50, zn + 1.45 * k + 0.10}, rgb(0.70, 0.08, 0.06));   // the red lamp on the windscreen
+        box(mb, V3{-0.42, 1.56, zb + 0.30}, V3{0.42, 1.80, zb + 0.80}, brass);      // the pump's head, and its panel each side
+        for (int sx = -1; sx <= 1; sx += 2) {
+            faceq(mb, V3{sx * 1.054, 0.86, zb + 0.14}, V3{sx * 1.054, 0.86, zb + 0.96}, V3{sx * 1.054, 1.46, zb + 0.96}, V3{sx * 1.054, 1.46, zb + 0.14}, V_CHROME, V3{(double)sx, 0, 0});
+            static const double R[] = {-0.72, 0.72, -0.48, 1.04, 0.0, 1.14, 0.48, 1.04, 0.72, 0.72};
+            double rr[10]; placed(R, 5, 2, 2.60, 1.0, rr);
+            mudguard(mb, sx, 1.04, 1.20, rr, 5, 0.52, 0.07, c);
+            wheel(mb, 2.60, 0.50, sx, 1.21, 0.46);
+            tail_lamp(mb, sx * 0.86, 1.00, z1 + 0.004, 0.06);
+        }
+        // a ladder hung along the right side, two lengths of suction hose along the left
+        for (int j = 0; j < 2; j++) box(mb, V3{1.05, 1.62 + 0.40 * j, zb + 1.15}, V3{1.11, 1.68 + 0.40 * j, z1 - 0.05}, wood);
+        for (double z = zb + 1.35; z < z1 - 0.15; z += 0.42) faceq(mb, V3{1.08, 1.68, z}, V3{1.08, 1.68, z + 0.045}, V3{1.08, 2.02, z + 0.045}, V3{1.08, 2.02, z}, wood, V3{1, 0, 0});
+        for (int j = 0; j < 2; j++) box(mb, V3{-1.19, 1.60 + 0.22 * j, zb + 1.15}, V3{-1.05, 1.74 + 0.22 * j, z1 - 0.30}, rgb(0.09, 0.09, 0.09));
     }
-    if (kind == V_PICKUP || kind >= V_SEMI) {
-        box(mb, V3{-1.0, 0.45, -V_HALF[kind] - 0.08}, V3{1.0, 0.58, -V_HALF[kind]}, rgb(0.60, 0.60, 0.60));   // front bumper
-    }
-    return mb.finish();
 }
+static Mesh vehicle_mesh(int kind) { MeshBuilder mb; vehicle_build(mb, kind); return mb.finish(); }
 // What a moving vehicle's lamps add after dark: a glow round each headlamp, their light on the
 // road ahead, and two red tail lamps. -z is forward.
 static Mesh vehicle_glow(int kind) {
     MeshBuilder mb;
-    double hl = V_HALF[kind], y = V_LAMP_Y[kind], hw = kind < 6 || kind == V_POLICE ? 0.62 : 0.80;
+    double hl = V_HALF[kind], y = V_LAMP_Y[kind], hw = V_LAMP_X[kind];
     auto halo = [&](V3 c, double r, Col col, double strength, double facing) {
         Col in = col, out = col; in.a = (u8)(strength * 255); out.a = 0;
         V3 n = {0, 0, facing};
@@ -249,8 +426,7 @@ static Mesh vehicle_glow(int kind) {
 }
 // the flashing red lamp on a police car or a fire engine, when it is lit: a soft disc about the origin, facing +z, which
 // the drawing turns to face the eye wherever it is seen from (0.2.36: two discs fixed facing ahead and astern were seen
-// edge-on, a thin red line, from the side). Where the lamp stands on each, in the vehicle's frame (-z forward):
-static const V3 BEACON_AT_POLICE = {0, 1.66, 0.42}, BEACON_AT_FIRE = {0, 2.62, -2.25};
+// edge-on, a thin red line, from the side). Where the lamp stands on each: BEACON_AT_POLICE and BEACON_AT_FIRE, above.
 static Mesh beacon_glow() {
     MeshBuilder mb;
     auto halo = [&](double r, double strength) {
