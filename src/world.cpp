@@ -1290,10 +1290,23 @@ static double street_abut_l(const World& w, double s) { int i = over_at(w, s); d
 // under the end spans), and so the highway bridges of the Winnetka grade separation of 1938-43. docs/DATA.md.
 struct OverGeo { V3 c, u, t, r; double deck, ur, tAb[2], tEnd[2]; bool cut[2]; };
 static OverGeo OVER_GEO[MAX_OVERS]; static const SceneData* OVER_GEO_FOR = nullptr; static int OVER_GEO_GEN = -1;
+// The ground about a street bridge is judged as it is drawn: the survey's, cut down to the other tracks that lie beside
+// ours there (as build_terrain cuts it). Where today's road stands on a bank across a line since lifted (Green Bay Road at
+// Lake Bluff) the survey alone shows a ridge under the bridge that the drawn ground, levelled to the siding there, has not:
+// the fill's banks were laid on the ridge and hung 3 m over the ground at the abutment.
+static void gather_cuts(const World& w, int idx, Vec<RoadCut>& cuts, bool roads);
+static Vec<RoadCut> OVER_TRACK_CUTS;
 static const OverGeo& over_geo(const World& w, int i) {
     if (OVER_GEO_FOR != w.scene || OVER_GEO_GEN != LINE_GEN) {
         OVER_GEO_FOR = w.scene; OVER_GEO_GEN = LINE_GEN;
         const RouteData& rd = *w.route;
+        OVER_TRACK_CUTS.n = 0;
+        for (int o = 0, last = -9; o < w.scene->novers && o < MAX_OVERS; o++) {
+            const int sec = (int)(w.scene->overs[o].s / SECTION_LEN);
+            if (sec != last) gather_cuts(w, sec, OVER_TRACK_CUTS, false);
+            last = sec;
+        }
+        auto drawn = [&](V3 q) { return cut_ground(OVER_TRACK_CUTS, q.x, q.z, world_ground(rd, q.x, q.z)); };
         for (int o = 0; o < w.scene->novers && o < MAX_OVERS; o++) {
             const SceneOver& ov = w.scene->overs[o]; OverGeo& g = OVER_GEO[o];
             Frame f = route_frame(rd, ov.s);
@@ -1331,14 +1344,14 @@ static const OverGeo& over_geo(const World& w, int i) {
             for (int e = 0; e < 2; e++) {
                 const double sg = e ? 1 : -1;
                 V3 q = g.c + g.u * (g.tAb[e] + sg * 10);
-                g.cut[e] = g.deck - world_ground(rd, q.x, q.z) <= 2.2;
+                g.cut[e] = g.deck - drawn(q) <= 2.2;
                 g.tEnd[e] = g.tAb[e];
                 if (g.cut[e]) {                                                    // the cut's rim: where the ground comes up to the deck, or stops rising toward it
                     double d = 2;
                     for (; d < 30; d += 1.0) {
                         V3 x = g.c + g.u * (g.tAb[e] + sg * d), y = g.c + g.u * (g.tAb[e] + sg * (d + 3));
-                        double gx = world_ground(rd, x.x, x.z);
-                        if (g.deck - gx <= 1.0 || (g.deck - gx <= 2.6 && world_ground(rd, y.x, y.z) - gx < 0.25)) break;
+                        double gx = drawn(x);
+                        if (g.deck - gx <= 1.0 || (g.deck - gx <= 2.6 && drawn(y) - gx < 0.25)) break;
                     }
                     g.tEnd[e] = g.tAb[e] + sg * d;
                 }
@@ -1346,6 +1359,10 @@ static const OverGeo& over_geo(const World& w, int i) {
         }
     }
     return OVER_GEO[i];
+}
+static double over_ground(const World& w, double x, double z) {
+    if (w.scene->novers > 0) over_geo(w, 0);                                      // (the cuts are gathered with the bridges)
+    return cut_ground(OVER_TRACK_CUTS, x, z, world_ground(*w.route, x, z));
 }
 // How far along a street bridge a point lies: by its distance from our track, in metres of the bridge's own line (the
 // deck's ends and the abutments' faces are planes parallel to the track; a street that bends keeps to them).
@@ -1800,7 +1817,7 @@ static bool road_points(const World& w, const SceneRoad& road, Vec<V3>& pts, Vec
         V3 dd = pts[i < pts.n - 1 ? i + 1 : i] - pts[i > 0 ? i - 1 : i]; dd.y = 0;
         V3 across = normalize(cross(dd, V3{0, 1, 0}));
         double low = g, hw = road.width / 2 + (overTrack ? 1.8 : 0);
-        for (int k = -2; k <= 2; k++) { V3 e = pts[i] + across * (hw * k / 2 + (k == 2 ? 1.5 : k == -2 ? -1.5 : 0)); low = m_min(low, world_ground(rd, e.x, e.z)); }
+        for (int k = -2; k <= 2; k++) { V3 e = pts[i] + across * (hw * k / 2 + (k == 2 ? 1.5 : k == -2 ? -1.5 : 0)); low = m_min(low, overTrack && road.kind <= 3 ? over_ground(w, e.x, e.z) : world_ground(rd, e.x, e.z)); }
         double above = pts[i].y - low;
         // over the track the deck is open from one end of the bridge to the other (the points set at its ends are the fill's, or the ground's)
         double td = 0; int od = overTrack && road.kind <= 3 ? over_deck_at(w, pts[i], &td) : -1;
@@ -1900,11 +1917,11 @@ bool world_side_track_height(const RouteData& rd, double x, double z, double& y)
     }
     return hit;
 }
-static void gather_cuts(const World& w, int idx, Vec<RoadCut>& cuts) {
+static void gather_cuts(const World& w, int idx, Vec<RoadCut>& cuts, bool roads) {      // (roads false: the tracks' cuts alone, for over_geo)
     const SceneData& sc = *w.scene;
     Vec<V3> pts; Vec<double> drop; Vec<XRun> runs;
-    SEC_XR.n = 0; SEC_XP.n = 0;
-    for (int k = idx - 1; k <= idx + 1; k++) {
+    if (roads) { SEC_XR.n = 0; SEC_XP.n = 0; }
+    for (int k = idx - 1; roads && k <= idx + 1; k++) {
         if (k < 0 || k >= sc.nsec) continue;
         for (int r = sc.roadSec[k]; r < sc.roadSec[k + 1]; r++) {
             const SceneRoad& road = sc.roads[r];
@@ -4699,7 +4716,7 @@ static void street_abutments(MeshBuilder& mb, const World& w, int idx, V3 anchor
             face4(mb, Q(halfT, -cw, top - 0.75), Q(halfT, cw, top - 0.75), Q(halfT, cw, top), Q(halfT, -cw, top), g.t, concS);
             for (int sd = -1; sd <= 1; sd += 2) {
                 const double a = sd * (halfT - 1.3); V3 foot = c + g.t * a;
-                const double y0 = world_ground(rd, foot.x, foot.z) - 0.6;
+                const double y0 = over_ground(w, foot.x, foot.z) - 0.6;
                 if (top - 0.75 - y0 < 0.5) continue;
                 face4(mb, Q(a - cw, -cw, y0), Q(a + cw, -cw, y0), Q(a + cw, -cw, top - 0.75), Q(a - cw, -cw, top - 0.75), g.r * -1.0, conc);
                 face4(mb, Q(a - cw, cw, y0), Q(a + cw, cw, y0), Q(a + cw, cw, top - 0.75), Q(a - cw, cw, top - 0.75), g.r, conc);
@@ -4716,8 +4733,8 @@ static void street_abutments(MeshBuilder& mb, const World& w, int idx, V3 anchor
         };
         for (int e = 0; e < 2; e++) {
             if (!g.cut[e]) continue;
-            if (clear(g.tAb[e])) bent(g.tAb[e]);
             const double sg = e ? 1 : -1, len = m_abs(g.tEnd[e] - g.tAb[e]); const int nb = (int)(len / 12.5);      // (and along a long end span over the cut's slope)
+            if (len >= 4.5 && clear(g.tAb[e])) bent(g.tAb[e]);                    // (no bent a step before the deck's end: the rim, or the wall there, carries it)
             for (int k = 1; k <= nb; k++) { double tb = g.tAb[e] + sg * len * k / (nb + 1); if (clear(tb)) bent(tb); }
         }
         for (double t = g.tAb[0] + 12, last = g.tAb[0]; t < g.tAb[1] - 5.9; t += 1.0) if (t - last >= 12 && clear(t)) { bent(t); last = t; }
@@ -4775,8 +4792,8 @@ static void street_abutments(MeshBuilder& mb, const World& w, int idx, V3 anchor
             const double qa = m_min(qc[0], qc[1]), qb = m_max(qc[0], qc[1]);
             const double seatY = roadY - 0.92;
             double bot = 1e30, front = 1e30;
-            for (int k = 0; k <= 8; k++) { V3 q = C + g.t * (qa - 12 + (qb - qa + 24) * k / 8.0) + outv * 1.2; bot = m_min(bot, world_ground(rd, q.x, q.z)); }
-            for (int k = 0; k <= 4; k++) { V3 q = C + g.t * (qa + (qb - qa) * k / 4.0) + outv * 1.2; front = m_min(front, world_ground(rd, q.x, q.z)); }
+            for (int k = 0; k <= 8; k++) { V3 q = C + g.t * (qa - 12 + (qb - qa + 24) * k / 8.0) + outv * 1.2; bot = m_min(bot, over_ground(w, q.x, q.z)); }
+            for (int k = 0; k <= 4; k++) { V3 q = C + g.t * (qa + (qb - qa) * k / 4.0) + outv * 1.2; front = m_min(front, over_ground(w, q.x, q.z)); }
             if (seatY - front < 0.35) continue;                                   // (at a cut's rim the ground itself carries the deck's end)
             bot -= 2.5;
             const double SEAT = 0.55, POST = 0.72, WING = 0.42, BACK = 0.30;
@@ -4799,7 +4816,7 @@ static void street_abutments(MeshBuilder& mb, const World& w, int idx, V3 anchor
                 const double qf = along(lo[sd]), yh = hi[sd].y, yl = lo[sd].y;
                 if (m_abs(qf - q0) < 1.0 || (qf - q1) * sg <= 0) continue;
                 const double u1 = m_clamp((q1 - q0) / (qf - q0), 0, 1), y1 = yh + (yl - yh) * u1;
-                double gf = 1e30; for (int k = 0; k <= 4; k++) { V3 q = C + g.t * (q1 + (qf - q1) * k / 4.0) + outv * 1.0; gf = m_min(gf, world_ground(rd, q.x, q.z)); }
+                double gf = 1e30; for (int k = 0; k <= 4; k++) { V3 q = C + g.t * (q1 + (qf - q1) * k / 4.0) + outv * 1.0; gf = m_min(gf, over_ground(w, q.x, q.z)); }
                 const double wb = m_min(bot, gf - 2.5);
                 face4(mb, Q(q1, WING, wb), Q(qf, WING, wb), Q(qf, WING, yl + 0.25), Q(q1, WING, y1 + 0.25), outv, conc);
                 face4(mb, Q(q1, WING, y1 + 0.25), Q(qf, WING, yl + 0.25), Q(qf, -BACK, yl + 0.25), Q(q1, -BACK, y1 + 0.25), up, cope);
@@ -5048,7 +5065,7 @@ static void build_section(World& w, int idx) {
     Vec<RoadCut> cuts;
     tracks_near_build(w, idx);
     street_segs_gather(w, idx); building_faces_street = faces_street;
-    gather_cuts(w, idx, cuts);
+    gather_cuts(w, idx, cuts, true);
     build_terrain(mb, rd, sec.anchor, s0, cuts);
     cuts.release();
     build_track(mb, rd, sec.anchor, s0, nullptr, 1);
