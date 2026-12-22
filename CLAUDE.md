@@ -12,6 +12,8 @@
 - **Testing in groups:** helpers' branches are merged into the work branch as they finish without a test run for each
   one. The tests are run once for the whole group before a publish (`make check`, and one drive over each stretch whose
   track, ground or scene the group changed). The project owner asked for this on 22 December 2026, to save time.
+  The scene is likewise rebuilt once, at publish time (`tools/build_scene.py`, then with `LINE=evanston`), not at each
+  merge and never by a helper: between publishes the work branch's scene files may lag the landmark records.
 - **Publishing:** GitHub Pages deploys `web/` on every push to `main`. Work is committed on
   `claude/running-skeleton` and `main` is fast-forwarded to it. No pull requests unless asked.
 - **Not committed:** scans of the CERA bulletin, photographs, chicago-l.org maps, and raw
