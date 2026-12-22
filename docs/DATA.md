@@ -6045,3 +6045,56 @@ the windows and the entrances.
     arcade; the bronze and aluminium ornament of the shop fronts; the square windows of the wings' tops as later
     photographs show them (fewer, with louvres).
   - Triangles close to and far off: 19,106 and 1,882.
+
+- **The One LaSalle Street Building** (K. M. Vitzthum & Co. with John J. Burns, 1929-30), 1 N. LaSalle Street at the
+  north-east corner of Madison Street, 150 m east of the 'L' on Wells Street and 380 m south of the 'L' on Lake Street,
+  down LaSalle Street. Sources: the Commission on Chicago Landmarks' preliminary summary (1992; archive.org,
+  CityOfChicagoLandmarkDesignationReports, OneNorthLasalleBuilding), with Bob Thall's photographs of the tower's
+  setbacks and of the entrance; the National Register's district nomination (2013); Wikipedia; photographs of 2007
+  and 2012 (Wikimedia Commons, Category:One North LaSalle: from LaSalle and Madison Streets, and the LaSalle Street
+  front from below); the lidar surface; OpenStreetMap's outline (way 64888440, 31.25 by 53.46 m) and its parts.
+  - "Anchored securely on a five-story base, the building, sheathed above its granite-faced first floor in Bedford
+    stone, streams straight up to a height of 530 feet with a total of forty-nine stories. Above the base a recessed
+    tower rises in three slab-like parts, each one successively decreasing in height as the structure soars upwards.
+    The tower is flanked at the front by two projecting wings ... Tightly enclosed by narrow end bays with fluted
+    corners, the piers rise in clean, unbroken lines to the tapered square of the roof top ... Within these vertical
+    window bands, terra-cotta spandrels" (the Commission). "Rectangular in plan, the building is sited with its
+    longer facade along LaSalle Street. Above the 5-story base, the center portion of the building is setback from
+    LaSalle Street and rises to form a wide, central tower that extends beyond flanking, 24-story building wings ...
+    The building's primary entrance is centered on LaSalle Street and is slightly recessed within a monumental,
+    4-story opening" (the nomination). Leon Hermant's relief panels of La Salle's explorations stand at the fifth floor.
+  - *The plan* (the lidar, which lies about 0.7 m east of the outline): the base of five storeys over the whole lot,
+    its roof at 18.1 m; the main block over the lot but for a recess 21.7 m wide and 3.6 m deep in the middle of the
+    LaSalle Street front, between two wings 16.3 and 15.4 m wide, and a court 17.1 m wide and 8.4 m deep on the east
+    side; the tower's first stage 19.2 m east and west by 36.0 m, its west face the recess's back, its middle 2.4 m
+    west and 0.7 m south of the lot's; the second stage 14.8 by 34.1 m; the third 12.5 by 29.7 m.
+  - *Heights over the sidewalk* (the lidar): the walls on the two streets 80.2 m, the storey over them set back 3.5 m,
+    to 83.2; penthouses against the tower's ends 86.4 and 87.3; the tower's stages 119.2 and 145.4 m, its roof 160.5
+    (530 ft is 161.5 m, the wall's top as drawn), a penthouse on the roof to 165.5. Nineteen, thirty-one, thirty-nine
+    and forty-four storeys of 3.25 m over the base's 18.1 m give those four levels to within 0.4 m: the 24th floor
+    (the sources' wings), the 36th, the 44th and the 49th (the sources' height); so the stages are 12, 8 and 5
+    storeys, "each one successively decreasing in height".
+  - *Drawn:* the base on the two streets, each bay with a shop window in gray granite, a tall opening for the 2nd to
+    4th floors in a bronze frame and a pair of small windows between carved panels at the 5th (seven bays on Madison
+    Street, four to each wing on LaSalle Street: the photograph of 2012); the entrance in the middle of the LaSalle
+    Street front, a recess four storeys high in a carved frame, doors under a bronze grille and ONE LA SALLE STREET
+    BUILDING in bronze letters over it (Thall's photograph; the building's first name); the shaft as narrow piers
+    with wide windows and dark terra cotta spandrels between, 2.41 m apart: nine strips in the recess and on up the
+    tower's west face through all three stages, between solid end bays each with a column of single windows (the
+    photograph from below, 2012), ten strips on Madison Street and four on each wing between solid corner bays; the
+    25th storey set back; the tower's stages with their ledges, the piers' heads standing over the second stage's
+    ledge and over the top (the lidar shows heads about 5 m high along the second ledge; Thall's photograph); the
+    penthouse; the alley's side and the lot line in brick with punched windows.
+  - *After dark:* the offices' windows one by one, the shops and the lobby at dusk; no floodlighting was found, and
+    none is drawn.
+  - ESTIMATED: the storey (3.25 m) and the base's division (the ground storey 5.2 m, the tall openings to 14.6 m);
+    the strips' pitch (the recess's 21.7 m over nine strips) and with it the ten strips on Madison Street (nine or
+    ten in the photograph) and the four on each wing; the ends' bays (five, four and three strips on the three
+    stages' short faces); the entrance's size (7.6 m wide, to 14.3 m); the piers' heads. ASSUMED: the limestone's
+    shade after twenty years of smoke; the east faces of the tower like its west; brick on the alley's side, on the
+    lot line and in the east court, with their windows; the penthouses' walls; the shops' fronts; the roof's
+    penthouse standing in 1950.
+  - NOT DONE: Hermant's reliefs (plain raised panels stand for them), the entrance's ornament, the fluted corners
+    and the taper of the top the Commission speaks of (the top stage is drawn upright). The lattice mast on the
+    roof today is later and is not drawn.
+  - Triangles close to and far off: 13,054 and 1,882.

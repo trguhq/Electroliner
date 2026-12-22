@@ -830,92 +830,106 @@
   "name": "One LaSalle Street Building",
   "name_today": "One North LaSalle",
   "address": "1 N. LaSalle St (NE corner LaSalle & Madison)",
-  "lat": 41.88225,
-  "lon": -87.63195,
+  "lat": 41.8823197,
+  "lon": -87.6320283,
   "year": 1930,
   "height_ft_cited": 530,
   "height_m": 161.5,
-  "top_m": 161.5,
+  "top_m": 165.5,
   "floors": 49,
   "plan": {
-   "ew_m": 55.0,
-   "ns_m": 31.0,
-   "shape": "rectangle, short side on LaSalle, long side on Madison",
-   "note": "About 101 ft on LaSalle x 180-190 ft on Madison [estimated from memory]. 48 or 49 storeys depending on source."
+   "ew_m": 31.25,
+   "ns_m": 53.46,
+   "shape": "its long front on LaSalle Street: a base of five storeys over the whole lot; a main block of 24 storeys over it, but for a recess 21.7 m wide and 3.6 m deep in the middle of the LaSalle Street front between two wings, and a court 17.1 m wide and 8.4 m deep on the east side; the tower in three stages each set in from the one below, 19.2 by 36.0 m, 14.8 by 34.1 m and 12.5 by 29.7 m, its middle 2.4 m west and 0.7 m south of the lot's",
+   "note": "OpenStreetMap's outline (way 64888440) 31.25 m on Madison Street by 53.46 m on LaSalle Street; the old record had it turned a quarter round (55 by 31 m, its long side on Madison Street). The plan's parts and every height from the lidar surface of 2022 (figures to about half a metre; the surface lies about 0.7 m east of the outline). Over the sidewalk: the base's roof 18.1 m; the street walls 80.2 (24 storeys, sourced), the storey over them set back 3.5 m to 83.2; the tower's stages 119.2, 145.4 and its roof 160.5 (530 ft is 161.5 m; 49 storeys, sourced), a penthouse to 165.5. Storeys of 3.25 m over the base [estimated: 19, 31, 39 and 44 of them over 18.1 m give the lidar's four levels: the 24th, 36th, 44th and 49th floors]."
   },
   "tiers": [
    {
     "from_m": 0,
-    "to_m": 82,
-    "ew_m": 55,
-    "ns_m": 31,
+    "to_m": 80.2,
+    "ew_m": 31.25,
+    "ns_m": 53.46,
     "offset_east_m": 0,
     "offset_south_m": 0,
     "shape": "box",
-    "note": "main block to the 264 ft limit (about 23-24 storeys) [estimated]"
+    "note": "the base of five storeys and the main block of 24 storeys (sourced; the lidar: 80.2 m), with its recess on LaSalle Street and its east court"
    },
    {
-    "from_m": 82,
-    "to_m": 102,
-    "ew_m": 32,
-    "ns_m": 31,
-    "offset_east_m": -11.5,
-    "offset_south_m": 0,
+    "from_m": 80.2,
+    "to_m": 119.2,
+    "ew_m": 19.2,
+    "ns_m": 36.0,
+    "offset_east_m": -2.4,
+    "offset_south_m": 0.7,
     "shape": "box",
-    "note": "first tower stage over the LaSalle end [estimated]"
+    "note": "the tower's first stage, to the 36th floor (the lidar: 119.2 m)"
    },
    {
-    "from_m": 102,
-    "to_m": 136,
-    "ew_m": 24,
-    "ns_m": 24,
-    "offset_east_m": -13,
-    "offset_south_m": 0,
+    "from_m": 119.2,
+    "to_m": 145.4,
+    "ew_m": 14.8,
+    "ns_m": 34.1,
+    "offset_east_m": -2.5,
+    "offset_south_m": 0.75,
     "shape": "box",
-    "note": "tower shaft [estimated]"
+    "note": "its second stage, to the 44th floor (the lidar: 145.4 m)"
    },
    {
-    "from_m": 136,
-    "to_m": 152,
-    "ew_m": 19,
-    "ns_m": 19,
-    "offset_east_m": -13,
-    "offset_south_m": 0,
-    "shape": "box",
-    "note": "upper setback [estimated]"
-   },
-   {
-    "from_m": 152,
+    "from_m": 145.4,
     "to_m": 161.5,
-    "ew_m": 13,
-    "ns_m": 13,
-    "offset_east_m": -13,
-    "offset_south_m": 0,
+    "ew_m": 12.5,
+    "ns_m": 29.7,
+    "offset_east_m": -2.65,
+    "offset_south_m": 0.05,
     "shape": "box",
-    "note": "top stage, flat; 530 ft (sourced)"
+    "note": "its third stage: 49 storeys and 530 ft (sourced; the lidar's roof 160.5 m)"
+   },
+   {
+    "from_m": 161.5,
+    "to_m": 165.5,
+    "ew_m": 7.0,
+    "ns_m": 15.2,
+    "offset_east_m": -2.2,
+    "offset_south_m": 4.6,
+    "shape": "box",
+    "note": "the penthouse on the roof (the lidar)"
    }
   ],
   "colours": {
    "walls": [
-    0.7,
-    0.68,
-    0.63
+    0.6,
+    0.585,
+    0.54
    ],
    "crown": [
-    0.7,
-    0.68,
-    0.63
+    0.6,
+    0.585,
+    0.54
    ],
-   "note": "Limestone over a granite base [estimated from memory]."
+   "note": "Bedford (Indiana) limestone over a first floor of gray granite, terra cotta spandrels in the window strips (the Commission's report; the National Register's nomination), darkened for twenty years of the Loop's smoke [shade assumed]; the alley's and the lot line's walls brick [assumed]."
   },
-  "lit_at_night": "Not documented.",
+  "lit_at_night": "No lighting of the building itself was found, and none is drawn: the offices' windows light one by one, the shops and the lobby at dusk.",
   "sources": [
    "https://en.wikipedia.org/wiki/One_North_LaSalle",
-   "https://en.wikipedia.org/wiki/List_of_tallest_buildings_in_Chicago",
-   "https://www.skyscrapercenter.com/building/one-north-lasalle-street/3231"
+   "https://archive.org/details/CityOfChicagoLandmarkDesignationReports (OneNorthLasalleBuilding: the Commission on Chicago Landmarks' preliminary summary of information, 1992; Bob Thall's photographs of the tower's setbacks and of the entrance)",
+   "https://npgallery.nps.gov/NRHP/GetAsset/NRHP/12001238_text (the National Register's nomination of the West Loop-LaSalle Street Historic District, 2013: its account of the building and its photographs of 2012)",
+   "https://commons.wikimedia.org/wiki/Category:One_North_LaSalle (photographs of 2007 and 2012: the building from LaSalle and Madison Streets, the LaSalle Street front from below)",
+   "https://data.isgs.illinois.edu/arcgis/rest/services/Elevation/IL_Cook_DSM_2022/ImageServer (Illinois State Geological Survey: Cook County's lidar surface model of 2022, 1 ft cells; the ground from IL_Cook_DTM_2022)",
+   "https://www.openstreetmap.org/way/64888440 (and its building parts, ways 1175853202, 1175853203)"
   ],
-  "confidence": 2,
-  "height_ft_cited_m": 161.5
+  "confidence": 4,
+  "height_ft_cited_m": 161.5,
+  "coord_basis": "the middle of OpenStreetMap's outline (way 64888440), 31.25 m on Madison Street by 53.46 m on LaSalle Street, the street grid turned 0.98 degrees from the frame's east",
+  "notes": "Standing. Modelled in full (src/field_onelasalle.cpp): the plan and the heights measured (the lidar surface of 2022 over OpenStreetMap's outline), the LaSalle Street front's bays counted on photographs, the rest estimated or assumed (docs/DATA.md). The mast on its roof today is not drawn.",
+  "model": {
+   "kind": "one_lasalle",
+   "plan_m": [
+    31.25,
+    53.46
+   ],
+   "grid_deg": 0.98,
+   "note": "src/field_onelasalle.cpp: the lidar surface of 2022 (Illinois State Geological Survey), OpenStreetMap's outline, the Commission on Chicago Landmarks' report (1992), the National Register's district nomination (2013), photographs of 1992 to 2012"
+  }
  },
  {
   "rank": 8,

@@ -12,10 +12,21 @@
 //    The plan and every height from the lidar survey of Cook County of 2022 (Illinois State Geological Survey, the surface
 //    model IL_Cook_DSM_2022, 1 ft cells) over OpenStreetMap's outline (way 64888258), checked against the photograph of
 //    1934 (Chicagology) and photographs of 2012-2018 (the nomination; Wikimedia Commons).
-//  - The One LaSalle Street Building: below, with its own notes.
+//  - The One LaSalle Street Building (K. M. Vitzthum & Co. with John J. Burns, 1929-30), 1 N. LaSalle Street at the
+//    north-east corner of Madison Street: 49 storeys and 530 ft, its long front on LaSalle Street. "Anchored securely on a
+//    five-story base, the building, sheathed above its granite-faced first floor in Bedford stone, streams straight up to a
+//    height of 530 feet ... Above the base a recessed tower rises in three slab-like parts, each one successively decreasing
+//    in height ... flanked at the front by two projecting wings ... Tightly enclosed by narrow end bays with fluted corners,
+//    the piers rise in clean, unbroken lines to the tapered square of the roof top"; terra cotta spandrels; Leon Hermant's
+//    relief panels at the fifth floor (the Commission on Chicago Landmarks' report, 1992). "The center portion of the building
+//    is setback from LaSalle Street and rises to form a wide, central tower that extends beyond flanking, 24-story building
+//    wings"; the entrance "slightly recessed within a monumental, 4-story opening" (the National Register's nomination, 2013).
+//    The plan and every height from the lidar surface of 2022 over OpenStreetMap's outline (way 64888440), checked against
+//    Bob Thall's photographs in the Commission's report and photographs of 2007-2012 (Wikimedia Commons).
 // Night: the offices' windows light one by one, the shops and lobbies at dusk. No floodlighting was found for either
 // building, and none is drawn. docs/DATA.md says what is ESTIMATED and what is ASSUMED.
 #include "skyline.h"
+#include "lettering.h"
 
 namespace {
 const V3 UP = {0, 1, 0};
@@ -198,6 +209,45 @@ void punched_row(MeshBuilder& mb, const Wall& w, double s0, double s1, double wy
         const double c = s0 + (i + 0.5) * bw;
         if (CLOSE) opening(mb, w, c - ww / 2, c + ww / 2, wy0, wy1, 0.25, wallc, office(id, i, 0, share), 0.02);
         else rect(mb, w, c - ww / 2, c + ww / 2, wy0, wy1, 0.06, office(id, i, 0, share));
+    }
+}
+// A column of single windows punched in solid stone, one to a storey: at s (ww wide) from y0 up nfl storeys fh high; the
+// wall about them is the caller's (drawn whole behind: the glass stands in a shallow sunk panel on its face). Far off a
+// pane to every `far` storeys.
+void singles(MeshBuilder& mb, const Wall& w, double s, double ww, double y0, int nfl, double fh, double wy0, double wy1, Col wallc, double share, int far = 4, double d = 0) {
+    const int id = SEQ++;
+    if (!CLOSE) {
+        for (int j = 0; j < nfl; j += far) { const int k = j + far < nfl ? j + far : nfl; rect(mb, w, s - ww / 2, s + ww / 2, y0 + j * fh + wy0 * 0.6, y0 + k * fh - (fh - wy1) * 0.6, d + 0.06, office(id, 0, j, share)); }
+        return;
+    }
+    for (int j = 0; j < nfl; j++) {
+        const double g0 = y0 + j * fh + wy0, g1 = y0 + j * fh + wy1;
+        rect(mb, w, s - ww / 2 - 0.08, s + ww / 2 + 0.08, g0 - 0.12, g1 + 0.08, d + 0.02, scale(wallc, 0.72));       // the reveal's shadow
+        rect(mb, w, s - ww / 2, s + ww / 2, g0, g1, d + 0.03, office(id, 0, j, share));
+    }
+}
+// stroke lettering on a wall, centred at (s, y), d out of it, reading left to right as one faces the wall from outside
+void letters(MeshBuilder& mb, const Wall& w, double s, double y, const char* str, double height, double th, double gap, Col c, double d) {
+    const V3 r = cross(w.n * -1.0, UP), o = w.W(s, y, d);
+    double un = height / 6, Wd = -gap * un, gw;
+    for (const char* p = str; *p; p++) { glyph(*p, gw); Wd += (gw + gap) * un; }
+    double pen = -Wd / 2;
+    for (const char* p = str; *p; p++) {
+        const char* g = glyph(*p, gw); bool have = false; double pu = 0, pv = 0;
+        for (; *g; g += (*g == ' ' ? 1 : 2)) {
+            if (*g == ' ') { have = false; continue; }
+            const double gu = pen + (g[0] - 'a') / 2.0 * un, gv = -height / 2 + (g[1] - 'a') / 2.0 * un;
+            if (have) {
+                double du = gu - pu, dv = gv - pv; const double l = m_sqrt(du * du + dv * dv);
+                if (l > 1e-6) {
+                    du /= l; dv /= l; const double hu = -dv * th / 2, hv = du * th / 2, eu = du * th / 2, ev = dv * th / 2;
+                    auto Q = [&](double a, double b) { return o + r * a + UP * b; };
+                    face(mb, Q(pu - eu - hu, pv - ev - hv), Q(gu + eu - hu, gv + ev - hv), Q(gu + eu + hu, gv + ev + hv), Q(pu - eu + hu, pv - ev + hv), c, w.n);
+                }
+            }
+            pu = gu; pv = gv; have = true;
+        }
+        pen += (gw + gap) * un;
     }
 }
 }   // namespace
@@ -487,9 +537,209 @@ void field(MeshBuilder& mb) {
 }
 }   // namespace
 
+// ============================================================================================================================
+// The One LaSalle Street Building
+// ============================================================================================================================
+namespace {
+// The frame: u east along Madison Street, v south along LaSalle Street (LaSalle Street on the west at u = -OU, Madison Street
+// on the south at v = OV; an alley, Calhoun Place, on the north; the neighbour's lot on the east), centred on OpenStreetMap's
+// outline, 31.25 by 53.46 m.
+// The plan, from the lidar surface of 2022 (which lies about 0.7 m east of the outline; figures to about half a metre):
+//  - the base of five storeys over the whole lot, 18.1 m;
+//  - the main block of 24 storeys over the lot, but for two recesses over the base: in the middle of the LaSalle Street
+//    front, 21.7 m wide and 3.6 m deep between the two wings (the tower's face at its back), and a court on the east side
+//    17.1 m wide and 8.4 m deep; its walls on the streets 80.2 m, the storey over them set back 3.5 m, to 83.2;
+//  - the tower in three stages, each set in from the one below: 19.2 by 36.0 m to 119.2 m (the 36th floor), 14.8 by 34.1 m
+//    to 145.4 (the 44th), 12.5 by 29.7 m to its roof at 160.5 (the 49th; 530 ft is 161.5 m), its middle 2.4 m west and 0.7 m
+//    south of the lot's; a penthouse on the roof to 165.5.
+// Storeys of 3.25 m over the base (18.1 + 19 of them is 79.85, + 31 is 118.85, + 39 is 144.85, + 44 is 161.1: the lidar's
+// four levels, so the storey is ESTIMATED from them and the storey counts are the sources' 24 and 49).
+const double OU = 15.625, OV = 26.73;
+const double O_T1[4] = {-12.0, 7.2, -17.3, 18.7}, O_T2[4] = {-9.9, 4.9, -16.3, 17.8}, O_T3[4] = {-8.9, 3.6, -14.8, 14.9};     // u0, u1, v0, v1
+const double O_RV0 = -10.4, O_RV1 = 11.3;                 // the recess in the LaSalle Street front
+const double O_CV0 = -8.6, O_CV1 = 8.5;                   // the east court
+const double O_G = 5.2, O_4 = 14.6, O_B = 18.1, O_FH = 3.25;
+const double O_W = O_B + 19 * O_FH, O_WP = 80.3, O_25 = 83.2, O_S1 = O_B + 31 * O_FH, O_S1P = 119.3, O_S2 = O_B + 39 * O_FH, O_S2P = 145.5,
+             O_S3 = O_B + 44 * O_FH, O_S3P = 161.5;
+const double O_PIT = 2.41, O_TC = 0.7;                    // the strips' pitch; the tower's middle (v)
+// Bedford (Indiana) limestone, twenty years in the Loop's smoke [the shade ASSUMED]; dark terra cotta spandrels; gray granite
+// at the first floor; bronze; the alley's and the lot line's walls buff brick [ASSUMED]
+const Col OLIME = K(0.60, 0.585, 0.54), OLIME_L = K(0.66, 0.645, 0.60), OTC = K(0.23, 0.225, 0.21), OGRAN = K(0.27, 0.27, 0.275), OBRZ = K(0.25, 0.21, 0.15),
+          OBRICK = K(0.56, 0.50, 0.42);
+const Style OOFF = {0.66, 0.34, 0.85, 2.55, OLIME, OTC, 0.22, 4};           // the offices' storeys: wide windows between narrow piers
+const Style OBRK = {0.42, 0.12, 0.90, 2.50, OBRICK, OBRICK, 0.20, 4};       // the alley's side: windows in brick
+
+// A wall of the shaft: `nz0` and `nz1` wide solid end bays (each with a column of single windows if wider than 2 m), the strips
+// of pitch O_PIT between them centred on `mid`; nfl storeys from y0
+void o_face(MeshBuilder& mb, const Wall& w, double s0, double s1, double y0, int nfl, double mid, int ns) {
+    const double a0 = mid - ns * O_PIT / 2, a1 = mid + ns * O_PIT / 2;
+    if (ns > 0) strips(mb, w, s0, s1, y0, nfl, O_FH, Bays{a0, a1, ns}, OOFF, true);
+    else rect(mb, w, s0, s1, y0, y0 + nfl * O_FH, 0, OLIME);
+    const double hp = O_PIT * (1 - OOFF.strip) / 2;                             // (the strips' row ends half a pier inside a0 and a1)
+    if (ns > 0 && a0 + hp - s0 > 2.0) singles(mb, w, (s0 + a0 + hp) / 2, 1.2, y0, nfl, O_FH, 0.95, 2.45, OLIME, 0.2);
+    if (ns > 0 && s1 - a1 + hp > 2.0) singles(mb, w, (s1 + a1 - hp) / 2, 1.2, y0, nfl, O_FH, 0.95, 2.45, OLIME, 0.2);
+    if (ns == 0 && s1 - s0 > 2.0) singles(mb, w, (s0 + s1) / 2, 1.2, y0, nfl, O_FH, 0.95, 2.45, OLIME, 0.2);
+}
+// A bay of the base on a street front, from s0 to s1: the granite and the shop's window, the tall opening of the 2nd to 4th
+// floors (bronze frames, dark spandrels), the 5th floor's pair of windows between carved panels
+void o_base_bay(MeshBuilder& mb, const Wall& w, double s0, double s1, int id, int b) {
+    const double pw = 0.75, a = s0 + pw, c = s1 - pw, m = (a + c) / 2;
+    rect(mb, w, s0, a, FY, O_G, 0, OGRAN); rect(mb, w, c, s1, FY, O_G, 0, OGRAN);
+    rect(mb, w, a, c, FY, 0.6, 0, OGRAN); rect(mb, w, a, c, 4.4, O_G, 0, OGRAN);
+    opening(mb, w, a, c, 0.6, 4.4, 0.3, OGRAN, shopglass(hash2(id * 37 + b, SEED + 11)));
+    rect(mb, w, s0, a, O_G, O_4, 0, OLIME); rect(mb, w, c, s1, O_G, O_4, 0, OLIME);
+    opening(mb, w, a, c, O_G + 0.4, O_4 - 0.4, 0.45, OLIME, OBRZ);
+    rect(mb, w, a, c, O_G, O_G + 0.4, 0, OLIME); rect(mb, w, a, c, O_4 - 0.4, O_4, 0, OLIME);
+    for (int k = 0; k < 3; k++) {                                                // the three storeys' glass in the bronze frame
+        const double y0 = O_G + 0.4 + k * (O_4 - O_G - 0.8) / 3, y1 = y0 + (O_4 - O_G - 0.8) / 3;
+        rect(mb, w, a + 0.12, c - 0.12, y0 + (k ? 0.75 : 0.15), y1 - 0.12, -0.42, office(id, b, k, 0.35));
+    }
+    if (CLOSE) rect(mb, w, m - 0.06, m + 0.06, O_G + 0.4, O_4 - 0.4, -0.40, scale(OBRZ, 1.25));
+    // the fifth floor: two windows, a carved panel between and beside them (the panels of the explorers on LaSalle Street)
+    rect(mb, w, s0, s1, O_4, O_B, 0, OLIME);
+    for (int e = -1; e <= 1; e += 2) {
+        const double x = m + e * (c - a) / 4;
+        if (CLOSE) opening(mb, w, x - 0.6, x + 0.6, O_4 + 0.85, O_4 + 2.75, 0.25, OLIME, office(id, b, 3 + (e > 0), 0.3), 0.01);
+        else rect(mb, w, x - 0.6, x + 0.6, O_4 + 0.85, O_4 + 2.75, 0.05, office(id, b, 3 + (e > 0), 0.3));
+    }
+    if (CLOSE) { rect(mb, w, m - 0.4, m + 0.4, O_4 + 0.8, O_4 + 2.8, 0.03, scale(OLIME, 0.9)); rect(mb, w, s0 - 0.3, s0 + 0.3, O_4 + 0.8, O_4 + 2.8, 0.03, scale(OLIME, 0.9)); }
+}
+// one stage of the tower over its ledge: its four faces from y0 up nfl storeys, the parapet to yp, the roof
+void o_stage(MeshBuilder& mb, const double* r, double y0, int nfl, double yp, int nlong, int nshort, bool roof) {
+    const Walls4 q = walls4(r[0], r[1], r[2], r[3]);
+    const double ml = O_TC - r[2], ms = (r[1] - r[0]) / 2;
+    o_face(mb, q.w, 0, q.w.len, y0, nfl, ml, nlong); o_face(mb, q.e, 0, q.e.len, y0, nfl, ml, nlong);
+    o_face(mb, q.n, 0, q.n.len, y0, nfl, ms, nshort); o_face(mb, q.s, 0, q.s.len, y0, nfl, ms, nshort);
+    const double yt = y0 + nfl * O_FH;
+    parapet(mb, q.w, 0, q.w.len, yt, yp, scale(OLIME, 0.94)); parapet(mb, q.e, 0, q.e.len, yt, yp, OLIME);
+    parapet(mb, q.n, 0, q.n.len, yt, yp, OLIME); parapet(mb, q.s, 0, q.s.len, yt, yp, OLIME);
+    if (roof) flat(mb, r[0], r[2], r[1], r[3], yt, TAR);
+}
+// the piers' heads standing over a stage's parapet on its long faces (the lidar: about 1 m wide, 5 m over the second
+// stage's ledge; Thall's photograph: stepped heads on the top stage's piers) [their form ESTIMATED]
+void o_heads(MeshBuilder& mb, const double* r, double y0, double y1, int ns) {
+    const Walls4 q = walls4(r[0], r[1], r[2], r[3]);
+    const double ml = O_TC - r[2];
+    for (int k = 0; k < 2; k++) {
+        const Wall& w = k ? q.e : q.w;
+        for (int i = 0; i <= ns; i++) {
+            const double s = ml + (i - ns / 2.0) * O_PIT, hw = O_PIT * (1 - OOFF.strip) / 2;
+            block(mb, w, s - hw, s + hw, y0, y1 - 0.5, -0.5, 0.06, OLIME_L, false);
+            if (CLOSE) block(mb, w, s - hw * 0.6, s + hw * 0.6, y1 - 0.5, y1, -0.4, 0.0, OLIME_L, false);
+        }
+    }
+}
+void one_lasalle(MeshBuilder& mb) {
+    SEQ = 0;
+    const Wall ww = wall_out(-OU, -OV, -OU, OV, -1, 0);        // LaSalle Street (west), s from the north
+    const Wall wm = wall_out(-OU, OV, OU, OV, 0, 1);           // Madison Street (south), s from the west
+    const Wall wn = wall_out(-OU, -OV, OU, -OV, 0, -1);        // the alley (north), s from the west
+    const Wall we = wall_out(OU, -OV, OU, OV, 1, 0);           // the lot line (east), s from the north
+    const double D = 2 * OV, L = 2 * OU, r0 = O_RV0 + OV, r1 = O_RV1 + OV;       // (the recess along the LaSalle Street wall)
+    // ---- the base: five storeys ----
+    {
+        int id = SEQ++;
+        // LaSalle Street: four bays to each wing, and in the middle the entrance between two bays
+        for (int b = 0; b < 4; b++) { o_base_bay(mb, ww, b * r0 / 4, (b + 1) * r0 / 4, id, b); o_base_bay(mb, ww, r1 + b * (D - r1) / 4, r1 + (b + 1) * (D - r1) / 4, id, 4 + b); }
+        const double ew = 7.6, e0 = (r0 + r1) / 2 - ew / 2, e1 = e0 + ew, top = O_4 - 0.3;
+        o_base_bay(mb, ww, r0, e0 - 0.6, id, 8); o_base_bay(mb, ww, e1 + 0.6, r1, id, 9);
+        rect(mb, ww, e0 - 0.6, e0, FY, O_B, 0, OLIME); rect(mb, ww, e1, e1 + 0.6, FY, O_B, 0, OLIME); rect(mb, ww, e0, e1, top, O_B, 0, OLIME);
+        // the entrance: a recess four storeys high in a carved frame, the doors under a bronze grille, the glass of the
+        // banking floors over it, the building's name in bronze letters above (Thall's photograph)
+        opening(mb, ww, e0, e1, FY, top, 1.3, OLIME_L, A(K(0.15, 0.14, 0.12), 0.02));
+        if (CLOSE) {
+            block(mb, ww, e0, e1, 3.1, 4.6, -1.3, -0.9, OBRZ, true);
+            for (double x = e0 + 0.35; x < e1 - 0.2; x += 0.5) rect(mb, ww, x - 0.04, x + 0.04, 3.2, 4.5, -0.88, scale(OBRZ, 1.6));
+            for (int k = 0; k < 4; k++) { const double x = e0 + (k + 0.5) * ew / 4; rect(mb, ww, x - 0.75, x + 0.75, 0, 3.0, -1.25, A(K(0.17, 0.16, 0.14), 0.02)); rect(mb, ww, x - 0.03, x + 0.03, 0, 3.0, -1.22, OBRZ); }
+            for (int k = 1; k < 5; k++) rect(mb, ww, e0 + k * ew / 5 - 0.05, e0 + k * ew / 5 + 0.05, 4.6, top, -1.25, OBRZ);
+            for (int k = 1; k < 3; k++) rect(mb, ww, e0, e1, 4.6 + k * (top - 4.6) / 3 - 0.2, 4.6 + k * (top - 4.6) / 3 + 0.2, -1.24, OBRZ);
+            block(mb, ww, e0 - 0.35, e0, 0, top, 0, 0.12, OLIME_L, false); block(mb, ww, e1, e1 + 0.35, 0, top, 0, 0.12, OLIME_L, false);
+            block(mb, ww, e0 - 0.35, e1 + 0.35, top, top + 0.5, 0, 0.12, OLIME_L, true);
+            letters(mb, ww, (e0 + e1) / 2, O_4 + 2.35, "ONE LA SALLE", 0.62, 0.1, 1.3, OBRZ, 0.06);
+            letters(mb, ww, (e0 + e1) / 2, O_4 + 1.35, "STREET BUILDING", 0.62, 0.1, 1.3, OBRZ, 0.06);
+        }
+        id = SEQ++;
+        for (int b = 0; b < 7; b++) o_base_bay(mb, wm, b * L / 7, (b + 1) * L / 7, id, b);       // Madison Street: seven bays
+        // the alley and the lot line: brick, a few windows [ASSUMED]
+        rect(mb, wn, 0, 3.2, FY, O_B, 0, OLIME); rect(mb, wn, 3.2, L, FY, O_G, 0, OBRICK);
+        strips(mb, wn, 3.2, L, O_G, 4, (O_B - O_G) / 4, Bays{3.2, L - 0.6, 9}, OBRK);
+        rect(mb, we, 0, D, FY, O_B, 0, OBRICK);
+        for (int k = 0; k < 2; k++) {                                              // the cornice over the base on the two streets
+            const Wall& w = k ? wm : ww;
+            block(mb, w, -0.12, w.len + 0.12, O_B - 0.35, O_B + 0.25, 0, 0.14, OLIME_L, CLOSE);
+        }
+    }
+    // ---- the main block: 24 storeys ----
+    {
+        // LaSalle Street: the two wings, a solid bay with single windows at either end of each and four strips between
+        const double wz = 2.9;
+        const double n0 = 0, n1 = r0, s0 = r1, s1 = D;
+        strips(mb, ww, n0, n1, O_B, 19, O_FH, Bays{n0 + wz - 0.4, n1 - wz + 0.4, 4}, OOFF, true);
+        strips(mb, ww, s0, s1, O_B, 19, O_FH, Bays{s0 + wz - 0.4, s1 - wz + 0.4, 4}, OOFF, true);
+        for (int k = 0; k < 4; k++) { const double x = k == 0 ? n0 + wz / 2 : k == 1 ? n1 - wz / 2 : k == 2 ? s0 + wz / 2 : s1 - wz / 2; singles(mb, ww, x, 1.2, O_B, 19, O_FH, 0.95, 2.45, OLIME, 0.2); }
+        parapet(mb, ww, n0, n1, O_W, O_WP, OLIME); parapet(mb, ww, s0, s1, O_W, O_WP, OLIME);
+        // the wings' sides to the recess
+        for (int e = 0; e < 2; e++) {
+            const Wall wi = wall_out(-OU, e ? O_RV1 : O_RV0, O_T1[0], e ? O_RV1 : O_RV0, 0, e ? -1 : 1);
+            rect(mb, wi, 0, wi.len, O_B, O_W, 0, OLIME); parapet(mb, wi, 0, wi.len, O_W, O_WP, OLIME);
+            singles(mb, wi, wi.len / 2, 1.1, O_B, 19, O_FH, 0.95, 2.45, OLIME, 0.2);
+        }
+        flat(mb, -OU, O_RV0, O_T1[0], O_RV1, O_B, TAR);                            // the recess's floor over the base
+        // Madison Street: a solid bay at either corner, ten strips between
+        strips(mb, wm, 0, L, O_B, 19, O_FH, Bays{L / 2 - 5 * O_PIT, L / 2 + 5 * O_PIT, 10}, OOFF, true);
+        singles(mb, wm, 1.6, 1.2, O_B, 19, O_FH, 0.95, 2.45, OLIME, 0.2); singles(mb, wm, L - 1.6, 1.2, O_B, 19, O_FH, 0.95, 2.45, OLIME, 0.2);
+        parapet(mb, wm, 0, L, O_W, O_WP, OLIME);
+        // the alley: the limestone turned round the corner for a bay, then brick with windows; the lot line with the court
+        rect(mb, wn, 0, 3.2, O_B, O_WP, 0, OLIME);
+        strips(mb, wn, 3.2, L, O_B, 19, O_FH, Bays{3.2, L - 0.6, 10}, OBRK); parapet(mb, wn, 3.2, L, O_W, O_25, OBRICK);
+        const double c0 = O_CV0 + OV, c1 = O_CV1 + OV;
+        strips(mb, we, 0, c0, O_B, 19, O_FH, Bays{0.8, c0 - 0.8, 6}, OBRK); strips(mb, we, c1, D, O_B, 19, O_FH, Bays{c1 + 0.8, D - 0.8, 6}, OBRK);
+        parapet(mb, we, 0, c0, O_W, O_25, OBRICK); parapet(mb, we, c1, D, O_W, O_25, OBRICK);
+        for (int e = 0; e < 2; e++) {                                              // the court's sides
+            const Wall wc = wall_out(O_T1[1], e ? O_CV1 : O_CV0, OU, e ? O_CV1 : O_CV0, 0, e ? -1 : 1);
+            strips(mb, wc, 0, wc.len, O_B, 19, O_FH, Bays{0.5, wc.len - 0.5, 3}, OBRK); parapet(mb, wc, 0, wc.len, O_W, O_25, OBRICK);
+        }
+        flat(mb, O_T1[1], O_CV0, OU, O_CV1, O_B, TAR);
+        // the 25th storey, set back 3.5 m from the two streets, and the roofs
+        const double sb = 3.5;
+        flat(mb, -OU, -OV, -OU + sb, O_RV0, O_W, TAR); flat(mb, -OU, O_RV1, -OU + sb, OV, O_W, TAR); flat(mb, -OU + sb, OV - sb, OU, OV, O_W, TAR);
+        const Wall w25 = wall_out(-OU + sb, -OV, -OU + sb, OV, -1, 0), m25 = wall_out(-OU + sb, OV - sb, OU, OV - sb, 0, 1);
+        rect(mb, w25, 0, r0, O_W, O_25, 0, OLIME); rect(mb, w25, r1, D, O_W, O_25, 0, OLIME); rect(mb, m25, 0, m25.len, O_W, O_25, 0, OLIME);
+        punched_row(mb, w25, 0.8, r0 - 0.8, O_W + 0.95, O_W + 2.45, 2.6, 1.2, OLIME, 0.15); punched_row(mb, w25, r1 + 0.8, D - 0.8, O_W + 0.95, O_W + 2.45, 2.6, 1.2, OLIME, 0.15);
+        punched_row(mb, m25, 0.8, m25.len - 0.8, O_W + 0.95, O_W + 2.45, 2.6, 1.2, OLIME, 0.15);
+        for (int e = 0; e < 2; e++) { const Wall wi = wall_out(-OU + sb, e ? O_RV1 : O_RV0, O_T1[0], e ? O_RV1 : O_RV0, 0, e ? -1 : 1); if (wi.len > 0.05) rect(mb, wi, 0, wi.len, O_W, O_25, 0, OLIME); }
+        flat(mb, -OU + sb, -OV, OU, O_T1[2], O_25 - 0.3, TAR); flat(mb, -OU + sb, O_T1[3], OU, OV - sb, O_25 - 0.3, TAR);
+        flat(mb, O_T1[1], O_T1[2], OU, O_CV0, O_25 - 0.3, TAR); flat(mb, O_T1[1], O_CV1, OU, O_T1[3], O_25 - 0.3, TAR);
+        flat(mb, -OU + sb, O_T1[2], O_T1[0], O_RV0, O_25 - 0.3, TAR); flat(mb, -OU + sb, O_RV1, O_T1[0], O_T1[3], O_25 - 0.3, TAR);
+        // the penthouses against the tower's ends (the lidar: 86.4 to 87.5 m) [their walls ASSUMED brick]
+        box(mb, -4.9, 9.3, -22.5, O_T1[2], O_25 - 0.3, 87.3, OBRICK, TAR); box(mb, -4.9, 10.0, O_T1[3], 22.0, O_25 - 0.3, 86.4, OBRICK, TAR);
+    }
+    // ---- the tower ----
+    {
+        // its first stage: on LaSalle Street from the base's roof in the recess (nine strips between the wings), elsewhere
+        // from the main block's roof; on its long faces nine strips between two wide solid bays, each with its column of
+        // single windows; on its ends five strips
+        const Walls4 q = walls4(O_T1[0], O_T1[1], O_T1[2], O_T1[3]);
+        const double ml = O_TC - O_T1[2];
+        strips(mb, q.w, O_RV0 - O_T1[2], O_RV1 - O_T1[2], O_B, 19, O_FH, Bays{ml - 4.5 * O_PIT, ml + 4.5 * O_PIT, 9}, OOFF);
+        strips(mb, q.e, O_CV0 - O_T1[2], O_CV1 - O_T1[2], O_B, 19, O_FH, Bays{ml - 3.5 * O_PIT, ml + 3.5 * O_PIT, 7}, OBRK);
+        o_stage(mb, O_T1, O_W, 12, O_S1P, 9, 5, false);
+        // the ledges, the second stage (eight storeys) and the third (five), the piers' heads
+        flat(mb, O_T1[0], O_T1[2], O_T1[1], O_T1[3], O_S1, TAR);
+        o_stage(mb, O_T2, O_S1, 8, O_S2P, 9, 4, false);
+        flat(mb, O_T2[0], O_T2[2], O_T2[1], O_T2[3], O_S2, TAR);
+        o_heads(mb, O_T2, O_S2P, O_S2 + 4.6, 9);
+        o_stage(mb, O_T3, O_S2, 5, O_S3P, 9, 3, true);
+        o_heads(mb, O_T3, O_S3P, O_S3P + 1.3, 9);
+        // the penthouse on the roof (the lidar: 165.5 m, toward the south end)
+        box(mb, -5.7, 1.3, -3.0, 12.2, O_S3, 165.5, OLIME, TAR);
+    }
+}
+}   // namespace
+
 void field_onelasalle_model(MeshBuilder& mb, const SkyTier& t, const SkyModel& m, V3 c, bool close, double foot) {
     (void)t;
     C = c; E = normalize(V3{m.ex, 0, m.ez}); S = V3{-E.z, 0, E.x}; FY = -m_max(foot, 0.3); CLOSE = close; SEED = m.building * 7 + 3;
     GT = 1.0;
-    if (m.kind == MODEL_FIELD_BUILDING) field(mb);
+    if (m.kind == MODEL_FIELD_BUILDING) field(mb); else one_lasalle(mb);
 }
