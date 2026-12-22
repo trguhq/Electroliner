@@ -9722,3 +9722,131 @@ the trailer (where it was before), and a vehicle's lamps' glow is drawn level ev
 with `SEMIPIC_AT`, `SEMIPIC_EYE`, `SEMIPIC_EVERY` (a semi alone on a street: its coupling's angle along the way, how
 far the trailer's axles ran from the truck's line, pictures); `SEMI_RIGID=1` (the trailer straight behind, as it was);
 `SPOTW_SEMIS=metres` (with `SPOTW`: the semis near the eye). Not run here: the tests and the web build.
+
+## Stray high-tension towers north of Northbrook, and an audit of every tower's spacing (not yet published)
+
+Asked: "north of northbrook there is a strange cluster of high tension towers that shouldnt be there".
+
+- **What it was.** From 29.27 to 29.40 mi (a third to half a mile north of Northbrook station) the scene had nine towers of
+  the second tower line where two stand: two in the middle of a span 7 m from each other, one of them doubled; two 18 m
+  either side of the line's tower at 29.36 mi, one doubled; and one 71 m west of the track with the wires of two spans
+  crossing the catenary to it and back. Today's map (OpenStreetMap) draws a junction there: the 138 kV line's two
+  circuits are each led by a way of their own (ways 486833274 and 486833275, six nodes and 275 and 300 m each) off the
+  line's towers, over poles set in the span and beside the tower, across the old roadbed to a tower west of it, from
+  where a line (way 486833276) runs west along the road at 42.1452 N, mapped for 3.7 km. The builder took every node of
+  a way for a tower. The line to the west was itself never drawn (both short ways end on its first tower, so the
+  builder took them as meeting each other and followed nothing on), which left its first tower standing alone across
+  the track with a loop of wire to it.
+- **The same fault elsewhere, by the audit below:** at 28.0 mi, where the line passes today's Northbrook substation
+  (three short ways along the line and two side by side between the same two towers: eight supports in 520 m where
+  four towers stand, two of them doubled); at 20.5 to 20.6 mi, where the line from the Niles Center yard and the line
+  from the south-west meet (six poles of three short ways, one doubled, two spans across the track to a pole east of
+  it, and wires ending in the air); one pole beside a tower at 24.21 mi, one in a span at 19.63 mi, one at 79.99 mi.
+  And on the lines' own long ways: pairs of supports 13 to 19 m apart where one tower stood (30.02, 30.12, 31.23 and
+  38.84 mi), two more on the canal line 15 and 38 m from the next and one at 25.08 mi 27 m from the next, a support 45
+  to 49 m beyond a tower with the rest of the span after it (21.97, 36.08 and 41.61 mi), a node drawn twice 1 to 2 m
+  apart (81.98, 83.78, 84.10 mi) and one way that names a node twice (81.86 mi). Seven towers in all were doubled (a
+  second tower set on the first, to carry a second way's wires).
+- **What stood there about 1950.** The State's air photograph of 1938-39 over the place (Illinois State Geological
+  Survey, Cook County, 0.59 m to the pixel, `cook1938`) shows the North Shore's two tracks with the catenary bridges as
+  dark ticks across them every 76 to 90 m, the right of way's east fence about 30 m east of the east track, a farm road
+  crossing all the tracks on the level at 29.37 mi, a farmstead with its drive exactly where the tower west of the track
+  stands today, and the road to the west lined with trees along a golf course: no substation, no switching structure, no
+  line of towers leaving to the west. The lattice towers themselves cannot be made out on it there (the frame is soft;
+  further south, at 27.9 mi, the same survey is sharper and shows the bridges and bare trees' shadows, but no tower
+  that can be told from them), so the count of tower lines rests on what the earlier notes have: the company's
+  cross-section (two tower lines east of the tracks, 60 ft 6 in apart) and Railway Signaling of June 1938 (three
+  132,000 volt lines beside the tracks: three circuits, for which two lines of double-circuit towers suffice). The Lake
+  County photograph of 1961 at 30.0 mi shows what reads as a tower's shadow beside each of the strip's two towers there,
+  a span apart; the second line's cannot be told on it. At 28.0 mi the 1938-39 photograph shows fields and a
+  farmstead where today's Northbrook substation lies. So in 1950 the two lines ran straight through all three places
+  (ASSUMED for the junction at 20.5 mi, below). Looked for and not found in the time given: when the Northbrook
+  substation and the line to the west were built.
+- **The rule** (`tools/build_scene.py`, "a junction's own supports are not the line's towers"; the drawn substations
+  and everything within 150 m of their fences are left to `tools/power_yards.py` exactly as they were):
+  1. A way under 600 m that touches no drawn substation is a junction's work, not a line. Its own supports are not
+     towers; one standing within 13.7 m of a tower of a line counts as that tower.
+  2. The line is carried through: between two line towers that a junction's ways join, by the shortest way, a tower
+     stands at each even division at about 500 ft, on the junction's support nearest the division; the other supports
+     go. Supports that lead to no second line tower (a tap to a line not drawn) go with their wires.
+  3. On a line's own way no two towers stand under 60 m apart (the strip's own rule): of two that do, the one whose
+     going leaves the more even spans is left out and the wires carried over. A tower in the middle of one standard
+     span (its two spans together no more than 1.1 spans, 168 m) has been set in the span since and is left out too.
+  4. No tower is doubled: where a span joins two towers that both lead on already, the shorter chain of towers is
+     turned round to end there (a tower leads on to one next only). A span that would close a ring is not made.
+  5. A tower of another line stands no nearer the strip's tower line than 13.7 m: one that does is set out square from
+     the track to that distance. Where the map itself leaves a gap of more than 1.5 spans between two towers of a line
+     within 70 m of the track, ASSUMED towers (flag 2) stand at the even divisions.
+- **How near two towers can stand.** Both forms (27.8 m and 32.3 m) have the same arms: the middle arm reaches
+  14 ft 11 in from the tower's middle, and a tower keeps 15 ft between one conductor and the next above it. Two towers
+  whose facing arms keep that same 15 ft apart stand 2 x 14 ft 11 in + 15 ft = 44 ft 10 in, 13.7 m, middle to middle:
+  ESTIMATED as the least, for either form and for one of each. The drawing itself has its two lines 60 ft 6 in
+  (18.4 m) apart, each tower taken in the middle of its strip.
+- **What the rule does at each place.** North of Northbrook: the seven stray towers go, the line's towers at 29.27
+  and 29.36 mi are joined by one span of 152 m, and the tower set in the span at 29.51 mi (82 m and 84 m) goes.
+  At 28.0 mi the line runs 27.81, 27.93, 28.03, 28.13 mi (spans of 194, 163 and 163 m) on four of today's supports,
+  four others and two doubles gone. At 20.5 mi the line from the Niles Center yard, whose wires ended on a pole 13 m
+  from the other line's tower, is joined to that tower by a span of 107 m (as today's wires run; that the two lines
+  met there in 1950 is ASSUMED), and the poles and the spans across the track go. At 39.2 mi the short way's two
+  supports stand a span apart and stay, as does one at 79.2 mi. The other towers set in a span that go: 24.91, 25.07,
+  32.79 and 34.55 mi, and one 2.7 km from the track at 79.22 mi. At 34.41 mi one ASSUMED tower fills a gap of 300 m in
+  the map. Six towers are set out from the strip's line: 4.0 m at 32.55 mi, 4.4 m at 36.62 mi, 1.2 m at 32.46 and
+  38.94 mi, under 0.3 m at 32.37 and 36.70 mi.
+- **The audit, by figures** (`python3 tools/tower_audit.py`, on the scene's tower list; miles along the line):
+
+  | | published list | with the rule |
+  |---|---|---|
+  | towers (the map's lines, the strip's, gantries) | 923 (656, 255, 12) | 880 (613, 255, 12) |
+  | spans | 914 | 873 |
+  | two towers at one place | 7 | 0 |
+  | two towers within 13.7 m | 14 | 0 |
+  | a span under 60 m between two towers | 22 | 0 |
+  | a line's last tower with its wires ending in the air | 14 | 0 |
+  | 200 m sections with more than 4 towers within 100 m of the track | 10 | 0 |
+  | spans across our track | 10 | 6 |
+  | towers where three spans or more meet | 9 | 2 |
+  | pairs 13.7 to 18.4 m apart | 35 | 30 |
+  | spans over 229 m: the map's lines; the strip | 16; 12 | 15; 12 |
+  | spans under 60 m to a yard's gantry | 3 | 3 |
+
+  The ten crowded sections were at 20.51, 24.11, 24.85, 25.10, 27.96, 29.20, 29.33, 29.45, 31.19 and 36.04 mi.
+- **What is left, and is true.** The 30 pairs 13.7 to 18.4 m apart are 29 places where today's second line stands
+  nearer the strip's line than the drawing has it (22.9 to 38.9 mi) and one pair of two parallel lines' towers by the
+  Oak Creek plant, 2.8 km from the track. The six spans across the track are where a line crosses it on today's map: 19.08 mi (the
+  line beside the Niles Center branch), 20.60 mi (the second line coming over to the strip), 38.94 mi (the second
+  line leaving at South Upton, 289 m because its tower on the roadbed is left out), 74.61, 78.94 and 81.86 mi. The two
+  towers with three spans are the tower tapped by Elmwood's gantry (24.67 mi) and the meeting of the two lines at
+  20.53 mi. The long spans of the map's lines are all on today's map and 0.3 to 4 km from the track but the one at
+  38.94 mi; the strip's twelve are where no tower could stand (0.2.34). The strip's four last towers are its two ends
+  and the gap at the Lake Bluff curve. No span runs from the strip's towers to another line's.
+- **What changed and what did not.** 43 towers fewer: the 7 doubles, 18 poles of the junctions, 13 second supports and
+  6 towers set in a span gone, one ASSUMED tower new; 6 moved (and the tower at 81.86 mi stands on its node's second
+  drawing, 0.9 m off). The strip's 255 towers, the 12 gantries, the ten yards,
+  the railway's eight substations and the buildings and trees kept out of the yards are exactly as they were; 73
+  towers lead on to another neighbour than before (four chains turned round, and the neighbours of those gone). The
+  regenerated scene of the main line differs from the published one in the rows of its tower list and their count
+  and in nothing else; the Evanston line has no towers. The builder's tower code, cut out and run alone on the map,
+  gave the published list tower for tower before the change, and the list the one scene build then wrote after it.
+- **The builder prints** (to check a build against): before, `high-tension lines: 34 ways beside the track, 14 followed
+  on from their ends; 698 towers, 685 spans (7 doubled at a junction); ends: 25 at a substation, 0 loose` and `the
+  substations' own structures: 923 towers were 953, 12 of them take-off gantries; 10 yards were 12`. Now `... 654
+  towers, 643 spans; ...`, `junctions: 16 short ways clear of the drawn yards, carried through on 14 spans; of their 20
+  supports 5 stand; towers of a line left out: 14 nearer than 60 m to the next, 6 set in the middle of one span; 4
+  chains of towers turned round, 0 rings not closed`, `the lines beside the strip: 6 towers set out to 13.7 m from its
+  tower line; the map's gaps beside the track: 1 ASSUMED towers (0 places not clear)`, `the substations' own
+  structures: 880 towers were 910, ...`, `towers: 880`; the strip's line (168 and 87 ASSUMED) and each yard's line as
+  before. (The count of spans no longer counts a span that two ways share twice.)
+- **ASSUMED and ESTIMATED.** That the towers of today's map which the rule keeps stood in 1950 (as before). That a
+  support in the middle of one standard span, and the second of two supports under 60 m apart, have come since. The
+  place of the tower at 34.41 mi. The five supports that stand in for towers at 28.0, 39.2 and 79.2 mi (today's, at
+  the places an even division asks for). The least distance of 13.7 m.
+- **Seen and not changed.** The line that today leaves westward at 29.4 mi is not drawn, nor today's Northbrook
+  substation at 28.0 mi (the map extract has no outline for it). The first tower line (the strip's) still begins at
+  Dempster Street, so the line from the Niles Center yard, which may be its southern end, stops at the meeting at
+  20.5 mi. A tower of the line from the south-west stands on a street of today's map near 20.4 mi (the map's lines are
+  not tested against streets). Both period photographs show the roadbed about 8 m east of the model's track at 29 to
+  30 mi; whether that is the mosaics' fit or the line's was not looked into. The wire clearances noted near 42.04 and
+  42.72 mi are not touched: the nearest tower changed is one 2.2 km west of the track at 41.61 mi.
+- **Checked** with one scene build of the main line, the audit, and renders from the cab northbound at 29.23 and
+  29.29 mi and from above, before and after, with one each at 20.5 and 27.8 mi after. Not run here: the tests, the web
+  build, the Evanston line's scene build.
