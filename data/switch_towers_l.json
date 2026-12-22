@@ -1,0 +1,1468 @@
+{
+ "about": "Interlocking (switch) towers of the Chicago 'L' that stood in June 1950 on track this model draws, other than Tower 18 (src/tower18.cpp) and the Loop and South Side towers of data/switch_towers.json. One record a tower, in the schema of that file; researched from photographs (none committed) and chicago-l.org, 22 December 2026. See docs/DATA.md. 'model_hint' (where given) is the place along this model's own line: metres from the south end and metres to the right of our northbound line; 'annex' a lower room against the tower.",
+ "towers": [
+  {
+   "name": "North Water Tower",
+   "line": "North Side main line (Wells Street), at the North Water stub",
+   "stood_june_1950": "yes",
+   "built": 1908,
+   "gone": 1957,
+   "lat": 41.888573,
+   "lon": -87.634094,
+   "place_note": "West of the two Wells Street tracks, immediately south of the Merchandise Mart station's southbound platform, its long side along the track; about the latitude of the North Water stub's tracks over Carroll Avenue. SOURCED: the photograph of 26 September 1944 from the southbound platform looking south has it in line with that platform's edge just beyond its end; the photograph of 14 July 1950 looking west along the stub's south track has it straight ahead, before the Merchandise Mart's east front. ESTIMATED: its middle 3.9 m west of the southbound track's centre line (its east wall 2.55 m from it), +/- 0.5 m; its latitude +/- 8 m. lat/lon here are that place against this model's track (s 10,620, 7.8 m left of our line), which is 1 m from today's map's. In life the stub's turnout faced north (its points by the station's south end, its curve from south to east): the tower stood south-west of it.",
+   "side": "west",
+   "standing_on": "cantilever",
+   "floor_above_rail_m": 0.0,
+   "plan_m": [
+    2.7,
+    5.8
+   ],
+   "storeys": 2,
+   "eaves_m": 5.7,
+   "roof": {
+    "kind": "hip",
+    "pitch_deg": 24,
+    "overhang_m": 0.8,
+    "cover": "standing seam",
+    "colour": "light grey"
+   },
+   "cladding": "sheet metal",
+   "colour": "near black (very dark green)",
+   "trim": "near black",
+   "upper_windows": {
+    "N": 2,
+    "E": 7,
+    "S": 2,
+    "W": 3,
+    "sill_m": 0.5,
+    "head_m": 1.9,
+    "kind": "fixed and sliding sash of four panes, in one band along the track side"
+   },
+   "lower_windows": {
+    "N": 0,
+    "E": 1,
+    "S": 0,
+    "W": 0
+   },
+   "bay": null,
+   "stair": {
+    "from": "north end",
+    "runs": "north, down to the planking by the platform end",
+    "outside": true
+   },
+   "door": {
+    "storey": 1,
+    "side": "N"
+   },
+   "chimney": false,
+   "awning": null,
+   "sign": null,
+   "machine": {
+    "kind": "General Railway Signal Model 5 (all-electric) for the junction and the terminal; a US&S Model 14 electro-pneumatic machine for the Wells Street bridge beside it",
+    "levers": 23
+   },
+   "lit_at_night": true,
+   "sources": [
+    {
+     "url": "https://www.chicago-l.org/operations/towers/north_water.html",
+     "what": "text (place, dates, both machines); photograph of 14 July 1950 looking west from the stub (Barney L. Stone, colour): the east side, roof, colour"
+    },
+    {
+     "url": "https://www.chicago-l.org/operations/towers/images/NorthWater_19500714.jpg",
+     "what": "the photograph of 14 July 1950"
+    },
+    {
+     "url": "https://www.chicago-l.org/stations/images/Ravenswood/merchandisemart01.jpg",
+     "what": "CTA Collection, about December 1930, looking north: the south and east sides close to, the stair then on the south side, the hut"
+    },
+    {
+     "url": "https://thetrolleydodger.com/2020/10/12/october-surprises/",
+     "what": "photograph of 26 September 1944 from the Merchandise Mart platform looking south (dave348_stitch.jpg): the north side, its door at track level, the place against the platform"
+    },
+    {
+     "url": "https://www.chicago-l.org/infrastructure/signals/interlocking_examples.html",
+     "what": "Bisset and Peterson: the machine, 23 levers, 15 signals, 7 trip stops"
+    }
+   ],
+   "confidence": 3,
+   "assumed": [
+    "the stair's place: the 1950 view shows a flight with pipe rails and a small hip-roofed hut at its foot beyond the tower's north end, the 1930 view the same flight and hut on the south side, and the 1944 view no stair before the north door; drawn as in 1950 (the nearest in date), NOT SETTLED",
+    "the west side (no view)",
+    "the south side in 1950 (windows as in 1930)",
+    "that it hung off the west side of the structure on brackets (no view from below)",
+    "the hue of the dark paint",
+    "the lower storey taken as sheet metal (smooth and dark in every view)"
+   ],
+   "note": "Lower storey 3.0 m, a moulding at the upper floor, the upper storey a band of windows from 0.5 m above the floor to the eaves. A hip-roofed hut 1.3 m square and 2.3 m high stood at the stair's foot. No scheduled trains used the stub after 31 July 1949 but the tower stayed open until 10 August 1956 (it also worked the bridge's signals). The model's stub turnout is laid facing south (off the main line at s 10,580, curving north-east); in life it faced north.",
+   "model_hint": {
+    "line": "main",
+    "s": 10620,
+    "right_m": -7.8
+   }
+  },
+  {
+   "name": "Chicago Tower",
+   "line": "North Side main line, Institute Place",
+   "stood_june_1950": "yes",
+   "built": 1900,
+   "gone": null,
+   "lat": 41.896938,
+   "lon": -87.636262,
+   "place_note": "West of the structure at the north bend of the S-curve north of Chicago Avenue station, at the north end of the southbound ('inbound') platform, just south of the switch where the two tracks open into four (chicago-l.org: 'at the bend in the north half of the S-curve', 'a tower at the north end of the inbound platform'). Today's map has the old track 1 leaving the southbound track at 41.89722, -87.63651; the tower stood some 10 to 25 m south-east of that. lat/lon here put it against this model's track: s 11,634, its middle 3.8 m west of the southbound track's centre line, just south of where the model's track 1 begins (s 11,645). ESTIMATED, +/- 12 m along the track.",
+   "side": "west",
+   "standing_on": "posts",
+   "floor_above_rail_m": 0.0,
+   "plan_m": [
+    3.0,
+    7.0
+   ],
+   "storeys": 2,
+   "eaves_m": 5.5,
+   "roof": {
+    "kind": "hip",
+    "pitch_deg": 22,
+    "overhang_m": 0.9,
+    "cover": "sheet metal",
+    "colour": "dark brown-grey"
+   },
+   "cladding": "wood siding",
+   "colour": "buff",
+   "trim": "dark olive green",
+   "upper_windows": {
+    "N": 1,
+    "E": 6,
+    "S": 1,
+    "W": 2,
+    "sill_m": 0.9,
+    "head_m": 2.1,
+    "kind": "a band of six sashes on the track side; one wide window of two sashes on the south end"
+   },
+   "lower_windows": {
+    "N": 0,
+    "E": 2,
+    "S": 1,
+    "W": 0
+   },
+   "bay": null,
+   "stair": null,
+   "door": {
+    "storey": 1,
+    "side": "E"
+   },
+   "chimney": false,
+   "awning": null,
+   "sign": null,
+   "machine": null,
+   "lit_at_night": true,
+   "sources": [
+    {
+     "url": "https://www.chicago-l.org/operations/towers/chicago.html",
+     "what": "text (place, 1900, out of service 26 June 1961); photograph of 8 June 1900 looking north: the tower as built, on its own lattice legs west of the structure"
+    },
+    {
+     "url": "https://www.chicago-l.org/stations/chicago.html",
+     "what": "text: 'a tower at the north end of the inbound platform controlled this interlocking'"
+    },
+    {
+     "url": "https://thetrolleydodger.com/2021/04/16/getting-warmer/",
+     "what": "William C. Hoffman, 6 April 1946, colour, from the northbound platform (aaa138.jpg): the upper storey over a southbound train: a long tower, six windows to the track, hipped roof with wide eaves, the south end buff in the sun"
+    }
+   ],
+   "confidence": 2,
+   "assumed": [
+    "the lower storey whole (hidden by the train in the 1946 view; the 1900 view shows a different, shorter tower with a two-storey bay)",
+    "that it still stood on its own legs beside the structure, its floor at track level, as in 1900",
+    "the length (7 m: six windows) and width",
+    "the north and west sides",
+    "the stair (taken as inside) and the door",
+    "the colours: the south end is buff in low sun and the shaded track side dark; drawn buff with dark sashes",
+    "the machine (not stated)",
+    "the year it came down (out of service 26 June 1961)"
+   ],
+   "note": "The tower of 1900 (about 3.5 m by 4.5 m, two windows to a side, a bay to the track) had been lengthened or replaced by 1946: the 1946 view is the one followed. In June 1950 it sorted Ravenswood, Evanston Express and North Shore trains between two tracks and four.",
+   "model_hint": {
+    "line": "main",
+    "s": 11634,
+    "right_m": -7.3
+   }
+  },
+  {
+   "name": "Armitage Tower",
+   "line": "North Side main line, at the State Street subway portal",
+   "stood_june_1950": "yes",
+   "built": 1943,
+   "gone": null,
+   "lat": 41.918515,
+   "lon": -87.652794,
+   "place_note": "At the north end of Armitage station's southbound platform, west of track 1: a concrete shaft from the street, its top room hung out eastward over the platform. STILL STANDS: lat/lon are the middle of today's map's outline (way 210318630, 'Armitage Tower', 10.6 m north to south by 9.0 m, the roof's outline). Against this model's track: s 15,079, 16.8 m left of our line, 6.2 m west of track 1's centre line.",
+   "side": "west",
+   "standing_on": "ground",
+   "floor_above_rail_m": -6.5,
+   "plan_m": [
+    6.7,
+    8.4
+   ],
+   "storeys": 4,
+   "eaves_m": 13.9,
+   "roof": {
+    "kind": "flat",
+    "pitch_deg": 0,
+    "overhang_m": 1.2,
+    "cover": "tar and gravel",
+    "colour": "dark grey"
+   },
+   "cladding": "concrete",
+   "colour": "buff (bare cast concrete)",
+   "trim": "dark (steel sash)",
+   "upper_windows": {
+    "N": 3,
+    "E": 12,
+    "S": 3,
+    "W": 0,
+    "sill_m": 0.9,
+    "head_m": 2.5,
+    "kind": "steel sash, each light of two panes, in groups of three: four groups to the track, one on each end of the overhanging part"
+   },
+   "lower_windows": {
+    "N": 2,
+    "E": 0,
+    "S": 2,
+    "W": 2
+   },
+   "bay": {
+    "side": "E",
+    "width_m": 8.4,
+    "depth_m": 2.5
+   },
+   "stair": null,
+   "door": {
+    "storey": 3,
+    "side": "S"
+   },
+   "chimney": false,
+   "awning": null,
+   "sign": null,
+   "machine": {
+    "kind": "control panel: a black steel cabinet 1.3 m high and 2.4 m long with the track diagram in white on its face, miniature levers and push buttons on the diagram, a clock (photograph of 21 July 1951)",
+    "levers": null
+   },
+   "lit_at_night": true,
+   "sources": [
+    {
+     "url": "https://www.chicago-l.org/operations/towers/armitage.html",
+     "what": "text (17 October 1943; cast concrete; 'roughly four stories', the room cantilevered over the tracks, picture windows on three sides; towermen until 12 April 1964); photographs of 2001, 2002 and 17 June 2003 (the building unchanged in form); the panel inside on 21 July 1951 (B. L. Stone, colour)"
+    },
+    {
+     "url": "https://www.chicago-l.org/operations/towers/images/armitage01.jpg",
+     "what": "17 June 2003, from the south-east: the room, its windows, the door at platform level"
+    },
+    {
+     "url": "https://www.chicago-l.org/operations/towers/images/armitage05.jpg",
+     "what": "21 July 1951: the panel, buff block walls, venetian blinds, desk and lamp"
+    },
+    {
+     "url": "https://thetrolleydodger.com/2021/02/02/loose-ends/",
+     "what": "mid-1940s view of 4000-series cars at Armitage, the tower's roof over the canopy (John Smatlak Collection)"
+    },
+    {
+     "url": "https://www.openstreetmap.org/way/210318630",
+     "what": "the outline, named 'Armitage Tower'"
+    }
+   ],
+   "confidence": 4,
+   "assumed": [
+    "the height of the rails over the street (6.5 m)",
+    "heights of the storeys (room floor 4.45 m over the rails, eaves 7.4 m over them)",
+    "the colour in 1950 (bare concrete; painted tan by 2003)",
+    "the west side",
+    "window sash as built (the 2003 sash may be replacements)"
+   ],
+   "note": "plan_m is the top room's walls (6.7 m across the track by 8.4 m along it); the shaft below is 4.2 m by 8.4 m and the room overhangs it 2.5 m toward the track, over the platform (given as 'bay'). Levels: street; one floor between; platform level (a door on the south side onto the platform, storey 3); the room. Small windows on the shaft's north and south sides at each floor. In June 1950 a busy tower: North-South trains in and out of the subway, Ravenswood, Evanston Express and North Shore trains.",
+   "model_hint": {
+    "line": "main",
+    "s": 15079,
+    "right_m": -16.8
+   }
+  },
+  {
+   "name": "Clark Junction tower",
+   "line": "North Side main line, junction of the Ravenswood branch",
+   "stood_june_1950": "yes",
+   "built": 1907,
+   "gone": 1976,
+   "lat": 41.943,
+   "lon": -87.65359,
+   "place_note": "In the gore at the north end of the junction, between main line track 1 and the Ravenswood branch's nearer (northbound) track, at the south end of what had been Clark station's southbound platform (closed 1 August 1949; a piece of the platform stayed at the tower's foot). ESTIMATED from today's map's old junction tracks (ways 59221019 and 1256421610): where they stand 11 m apart, about 41.9430; +/- 8 m along the track. Against this model: s 17,802, 6.0 m west of track 1's centre line; it must be fitted between the model's own branch track and track 1.",
+   "side": "gore",
+   "standing_on": "structure",
+   "floor_above_rail_m": 0.0,
+   "plan_m": [
+    3.4,
+    5.5
+   ],
+   "storeys": 2,
+   "eaves_m": 5.6,
+   "roof": {
+    "kind": "hip",
+    "pitch_deg": 20,
+    "overhang_m": 0.5,
+    "cover": "sheet metal",
+    "colour": "dark red-brown"
+   },
+   "cladding": "sheet metal",
+   "colour": "light grey",
+   "trim": "green",
+   "upper_windows": {
+    "N": 2,
+    "E": 3,
+    "S": 2,
+    "W": 3,
+    "sill_m": 0.9,
+    "head_m": 2.2,
+    "kind": "double-hung in pairs, on every side"
+   },
+   "lower_windows": {
+    "N": 0,
+    "E": 1,
+    "S": 0,
+    "W": 1
+   },
+   "bay": null,
+   "stair": null,
+   "door": {
+    "storey": 1,
+    "side": "S"
+   },
+   "chimney": true,
+   "awning": {
+    "sides": [
+     "S",
+     "E"
+    ],
+    "colour": "green",
+    "kind": "striped canvas, one over each window group"
+   },
+   "sign": null,
+   "machine": {
+    "kind": "US&S electro-pneumatic",
+    "levers": 22
+   },
+   "lit_at_night": true,
+   "sources": [
+    {
+     "url": "https://www.chicago-l.org/operations/towers/clark.html",
+     "what": "text (18 May 1907; 'a two-story affair with a wedge shaped plan and hipped roof', belt courses, a stove; replaced 1976); view of about 1912 looking north; CTA view of 1976 from the new tower"
+    },
+    {
+     "url": "https://thetrolleydodger.com/2025/09/22/another-fall-harvest/",
+     "what": "Jeffrey L. Wien, 20 June 1966, colour, from a northbound train (ebh427a.jpg): the south and east sides close to: A LATER STATE (colours of the 1960s)"
+    },
+    {
+     "url": "https://www.chicago-l.org/infrastructure/signals/interlocking_examples.html",
+     "what": "view of about 1913 (Hallenbeck); the machine: 22 levers, 12 with detector bars, 20 signals, 6 trip stops (the 1945 inventory)"
+    },
+    {
+     "url": "https://www.chicago-l.org/stations/clark.html",
+     "what": "the station closed 1949, a piece of the southbound platform left at the junction"
+    }
+   ],
+   "confidence": 3,
+   "assumed": [
+    "the colours in 1950 (those of 1966: light grey walls, green sashes and awnings; a 1950 view was not found)",
+    "the awnings in 1950",
+    "the north and west sides (no view)",
+    "the stair (inside)",
+    "the wedge's measures",
+    "the eaves: about 1912 the roof flared wide with a finial; by 1966 the eaves were short under a white moulded cornice; drawn as in 1966"
+   ],
+   "note": "WEDGE-SHAPED PLAN: about 2.4 m across at the south end widening to 4.4 m at the north end, 5.5 m long; plan_m gives the mean. Lower storey of flat panels with a door on the south end and a small window to the main line; a moulding at the upper floor; the upper storey windows all round. A downspout at the south-west corner, a small stovepipe.",
+   "model_hint": {
+    "line": "main",
+    "s": 17802,
+    "right_m": -17.6
+   }
+  },
+  {
+   "name": "Montrose Tower",
+   "line": "North Side main line, south end of Wilson yard",
+   "stood_june_1950": "yes",
+   "built": 1900,
+   "gone": null,
+   "lat": 41.96154,
+   "lon": -87.657121,
+   "place_note": "West of the four tracks on the south side of Montrose Avenue, hung off the west side of the structure (chicago-l.org). lat/lon: against this model's track at s 20,062, some 20 m south of the avenue's centre line (41.96174), its middle 4.0 m west of track 1's centre line. ESTIMATED, +/- 10 m along the track.",
+   "side": "west",
+   "standing_on": "cantilever",
+   "floor_above_rail_m": 0.0,
+   "plan_m": [
+    3.4,
+    5.0
+   ],
+   "storeys": 2,
+   "eaves_m": 5.8,
+   "roof": {
+    "kind": "hip",
+    "pitch_deg": 25,
+    "overhang_m": 1.0,
+    "cover": "standing seam",
+    "colour": "dark grey"
+   },
+   "cladding": "sheet metal",
+   "colour": "grey",
+   "trim": "dark",
+   "upper_windows": {
+    "N": 2,
+    "E": 3,
+    "S": 2,
+    "W": 2,
+    "sill_m": 0.9,
+    "head_m": 2.2,
+    "kind": "double-hung"
+   },
+   "lower_windows": {
+    "N": 0,
+    "E": 2,
+    "S": 1,
+    "W": 0
+   },
+   "bay": null,
+   "stair": null,
+   "door": {
+    "storey": 1,
+    "side": "N"
+   },
+   "chimney": false,
+   "awning": null,
+   "sign": null,
+   "machine": {
+    "kind": "mechanical lever frame (rods to the switches and semaphores)",
+    "levers": null
+   },
+   "lit_at_night": true,
+   "sources": [
+    {
+     "url": "https://www.chicago-l.org/operations/towers/montrose.html",
+     "what": "text ('a sheet metal-clad two-story building with a hipped roof', cantilevered, south side of Montrose, west side; mechanical; in service until the ramp's switches came out between December 1951 and November 1952); Hollenbeck's view of the mid-1910s looking north: the south and east sides"
+    },
+    {
+     "url": "https://thetrolleydodger.com/2018/01/12/recent-finds-1-12-2018/",
+     "what": "undated view from the ground to the south-west with the North Shore's piggyback flat cars (so 1926 to 1947) (image366.jpg): the west and south sides, light walls, lamps at the corners"
+    }
+   ],
+   "confidence": 3,
+   "assumed": [
+    "the colour in 1950 (mid-dark in the 1910s, light in the later view; no colour view)",
+    "the north side and the door",
+    "the stair (inside)",
+    "its exact place along the track",
+    "when it came down (after 1952)"
+   ],
+   "note": "Lower storey of pressed sheet-metal panels in courses, one window on the south side; a belt course; the upper storey windows on every side under a wide bracketed eave. In June 1950 it worked the two switches to the lower yard's ramp and the crossovers at Montrose.",
+   "model_hint": {
+    "line": "main",
+    "s": 20062,
+    "right_m": -14.3
+   }
+  },
+  {
+   "name": "Wilson Tower",
+   "line": "North Side main line, north end of Wilson yard",
+   "stood_june_1950": "yes",
+   "built": 1900,
+   "gone": 1998,
+   "lat": 41.963508,
+   "lon": -87.657674,
+   "place_note": "West of the main line at Sunnyside Avenue, south of Wilson station's platforms, hung off the west side of the structure (chicago-l.org: 'Sunnyside Avenue near Broadway', 'cantilevered off the elevated structure'; its 1947 track map draws the tower west of the tracks south of the old station house, by three stub tracks). The CTA's air view of 25 June 1964 has it level with the shops' north end, which is Sunnyside's line. lat/lon: against this model's track at s 20,285, its middle 4.0 m west of the westernmost main track's centre line. ESTIMATED, +/- 15 m along the track.",
+   "side": "west",
+   "standing_on": "cantilever",
+   "floor_above_rail_m": 0.0,
+   "plan_m": [
+    3.8,
+    12.5
+   ],
+   "storeys": 2,
+   "eaves_m": 5.7,
+   "roof": {
+    "kind": "hip",
+    "pitch_deg": 15,
+    "overhang_m": 0.6,
+    "cover": "sheet metal",
+    "colour": "light grey"
+   },
+   "cladding": "wood siding",
+   "colour": "dark olive green",
+   "trim": "cream",
+   "upper_windows": {
+    "N": 2,
+    "E": 6,
+    "S": 2,
+    "W": 4,
+    "sill_m": 0.9,
+    "head_m": 2.2,
+    "kind": "a glazed band along the track side under a corrugated-metal awning"
+   },
+   "lower_windows": {
+    "N": 3,
+    "E": 4,
+    "S": 0,
+    "W": 2
+   },
+   "bay": null,
+   "stair": null,
+   "door": {
+    "storey": 1,
+    "side": "E"
+   },
+   "chimney": true,
+   "awning": {
+    "sides": [
+     "E"
+    ],
+    "kind": "corrugated sheet metal on iron brackets, the length of the upper storey",
+    "colour": "grey"
+   },
+   "sign": null,
+   "machine": {
+    "kind": "mechanical lever frame with a locking bed on the lower floor (the last on the 'L')",
+    "levers": null
+   },
+   "lit_at_night": true,
+   "sources": [
+    {
+     "url": "https://www.chicago-l.org/operations/towers/wilson.html",
+     "what": "text (1 June 1900; two-storey, hipped roof on ornamental brackets, cantilevered off the west side; mechanical plant; demolished 18 April 1998); small copies of Jack Boucher's four photographs of 1971 for the Historic American Engineering Record (060783pv: the outside from the track side; the levers; the locking bed; the leadout)"
+    },
+    {
+     "url": "https://www.chicago-l.org/stations/images/Howard/wilson15.jpg",
+     "what": "John Smatlak, 1996, colour, from the platform: the same building, white, the one-storey part at the north end"
+    },
+    {
+     "url": "https://www.chicago-l.org/stations/images/Howard/wilson_trackmaps.jpg",
+     "what": "track map of 1947 (Graham Garfield): the tower's place"
+    },
+    {
+     "url": "https://www.chicago-l.org/operations/yards/images/wilson05.jpg",
+     "what": "CTA air view of 25 June 1964"
+    },
+    {
+     "url": "https://www.chicago-l.org/stations/images/Howard/wilson05.jpg",
+     "what": "view of 1914: a two-storey hip-roofed tower south of the station house"
+    }
+   ],
+   "confidence": 2,
+   "assumed": [
+    "that the building of the 1971 photograph (the nearest clear view) is what stood in 1950: a view of 1914 shows a shorter two-storey tower; when it was lengthened and the one-storey part added was not found",
+    "the colours in 1950 (white in 1971 and 1996; the dark green and cream of the CTA's other towers is ASSUMED)",
+    "the awning in 1950",
+    "the west and south sides (no view)",
+    "the stair (inside)",
+    "the measures (from one small copy of the 1971 view)"
+   ],
+   "note": "Two parts: a two-storey tower 8.5 m long (lower storey to the track: a door at the south end and four double-hung windows; the lever room above) and at its NORTH end a one-storey room 4.0 m long under its own low roof (three windows on its north end, a door to the track side), 2.9 m to its eaves. A tall iron stovepipe stands at the tower's back.",
+   "model_hint": {
+    "line": "main",
+    "s": 20285,
+    "right_m": -24.1
+   }
+  },
+  {
+   "name": "Lawrence Tower",
+   "line": "North Side main line, Leland Avenue",
+   "stood_june_1950": "yes",
+   "built": 1922,
+   "gone": null,
+   "lat": 41.96801,
+   "lon": -87.658433,
+   "place_note": "Between tracks 2 and 3 south of Lawrence station's island platform, north of Leland Avenue, where the four tracks from the north closed into two for Wilson (chicago-l.org). lat/lon: midway between this model's tracks 2 and 3 at s 20,792, where they stand 6.9 m apart (the model opens them for the platform from about s 20,760). The CTA's photograph has the platform's end some 60 to 80 m beyond the tower. ESTIMATED, +/- 15 m along the track. In life tracks 1 and 2 lay on fill here and tracks 3 and 4 on steel; the model carries all four on steel to s 21,000.",
+   "side": "between",
+   "standing_on": "ground",
+   "floor_above_rail_m": 1.0,
+   "plan_m": [
+    2.4,
+    4.5
+   ],
+   "storeys": 1,
+   "eaves_m": 2.7,
+   "roof": {
+    "kind": "flat",
+    "pitch_deg": 0,
+    "overhang_m": 0.5,
+    "cover": "tar",
+    "colour": "dark grey"
+   },
+   "cladding": "wood siding",
+   "colour": "dark olive green",
+   "trim": "dark olive green",
+   "upper_windows": {
+    "N": 2,
+    "E": 2,
+    "S": 1,
+    "W": 2,
+    "sill_m": 0.9,
+    "head_m": 2.2,
+    "kind": "tall double-hung, a pair toward the north end of each long side"
+   },
+   "lower_windows": {
+    "N": 0,
+    "E": 0,
+    "S": 0,
+    "W": 0
+   },
+   "bay": null,
+   "stair": {
+    "from": "south end",
+    "runs": "south, five steps with pipe rails",
+    "outside": true
+   },
+   "door": {
+    "storey": 1,
+    "side": "S"
+   },
+   "chimney": true,
+   "awning": null,
+   "sign": null,
+   "machine": null,
+   "lit_at_night": true,
+   "sources": [
+    {
+     "url": "https://www.chicago-l.org/operations/towers/lawrence.html",
+     "what": "text (about 1922; between tracks 2 and 3 south of Lawrence station; closed 11 January 1961; 'primitive-looking'); CTA photograph, undated (the North Shore's wire up: before 1963), from the freight track looking north: the west side and south end"
+    }
+   ],
+   "confidence": 3,
+   "assumed": [
+    "the east side and north end (no view)",
+    "the colour (dark in the one view, black and white)",
+    "the machine (not stated)",
+    "that it stood on the edge of the fill (tracks 1 and 2 on fill, 3 and 4 on steel in this block)",
+    "when it came down (closed 1961)",
+    "the date of the photograph"
+   ],
+   "note": "ONE STOREY, its floor raised about 1 m: a narrow cabin of vertical boards 3.7 m high over the rails to a flat roof with a boxed cornice; a door (glazed above) and a window on the south end at the head of five steps; a square stack and a capped stovepipe on the roof. Signal gear and a relay box at its foot. In the rush hours of June 1950 it switched Evanston Express and North Shore trains to and from tracks 1 and 4.",
+   "model_hint": {
+    "line": "main",
+    "s": 20792,
+    "right_m": -7.15
+   }
+  },
+  {
+   "name": "Granville Tower",
+   "line": "North Side main line",
+   "stood_june_1950": "yes",
+   "built": 1922,
+   "gone": null,
+   "lat": 41.99447,
+   "lon": -87.659191,
+   "place_note": "Between tracks 2 and 3 just beyond the north end of Granville station's island platform (chicago-l.org; Lou Gerard's photograph of 1971 is taken from the platform's end with the tower a few metres off). Today's map has that platform's north end at 41.99442, 19 m south of Granville Avenue's centre line. lat/lon: midway between this model's tracks 2 and 3 at s 23,730, where they stand 6.8 m apart: 5 m beyond that platform end, at the south edge of the bridge over the avenue (the model's span there runs from s 23,700 to 23,770: fit the tower to the model's own platform end). ESTIMATED, +/- 12 m along the track (the platform's north end in 1950 was not measured).",
+   "side": "between",
+   "standing_on": "ground",
+   "floor_above_rail_m": 0.0,
+   "plan_m": [
+    2.4,
+    3.6
+   ],
+   "storeys": 2,
+   "eaves_m": 5.6,
+   "roof": {
+    "kind": "flat",
+    "pitch_deg": 0,
+    "overhang_m": 1.1,
+    "cover": "tar",
+    "colour": "dark grey"
+   },
+   "cladding": "wood siding",
+   "colour": "cream",
+   "trim": "dark green",
+   "upper_windows": {
+    "N": 4,
+    "E": 3,
+    "S": 4,
+    "W": 3,
+    "sill_m": 0.9,
+    "head_m": 2.1,
+    "kind": "sashes in pairs, a band of four across each end"
+   },
+   "lower_windows": {
+    "N": 0,
+    "E": 0,
+    "S": 0,
+    "W": 0
+   },
+   "bay": null,
+   "stair": null,
+   "door": {
+    "storey": 1,
+    "side": "S"
+   },
+   "chimney": true,
+   "awning": null,
+   "sign": null,
+   "machine": null,
+   "lit_at_night": true,
+   "sources": [
+    {
+     "url": "https://www.chicago-l.org/operations/towers/granville.html",
+     "what": "text (about 1922; between tracks 2 and 3 north of the station; closed 10 February 1975; the crossovers it worked); Lou Gerard, 1971, from the platform's north end: the south end ('the Leaning Tower of Granville')"
+    },
+    {
+     "url": "https://thetrolleydodger.com/2022/08/29/shine-a-light/",
+     "what": "22 July 1968, colour, a distant view from the south with an Evanston Express passing (aad017a.jpg and its enlargement): light walls, a flat roof"
+    },
+    {
+     "url": "https://www.chicago-l.org/stations/granville.html",
+     "what": "text: 'a tower sited at the north end of the station platform'"
+    }
+   ],
+   "confidence": 3,
+   "assumed": [
+    "the long sides and the north end (seen only far off)",
+    "the colour in 1950 (white in 1971, cream in 1968)",
+    "the door and the stair (inside)",
+    "the machine (not stated)",
+    "whether it stood on the bridge over Granville Avenue or on the fill at its edge",
+    "when it came down (closed 10 February 1975)"
+   ],
+   "note": "Very narrow and tall, under a flat roof that overhangs about 1.1 m all round, boarded underneath; the upper end a band of four lights; a stove flue leaves the lower storey's south side and climbs the wall (1971). A small hood on the west side at the upper floor. In June 1950 it crossed Evanston Express trains between the local and express tracks for Loyola and Morse.",
+   "model_hint": {
+    "line": "main",
+    "s": 23730,
+    "right_m": -6.7
+   }
+  },
+  {
+   "name": "Howard Tower",
+   "line": "North Side main line, Howard Street (the yard, the Evanston line and the Skokie Valley route divide)",
+   "stood_june_1950": "yes",
+   "built": 1923,
+   "gone": null,
+   "lat": 42.019512,
+   "lon": -87.673555,
+   "place_note": "At the north end of Howard station's southbound island platform, between tracks 1 and 2, north of the transfer bridge; a long low brick trainmen's building ran on north of it between the same two tracks (chicago-l.org, Howard station; the colour view of 1957-58 from the transfer bridge has the tower's roof at the left edge and the brick building's roof beyond it). Today's map has that platform's north end at 42.01965, -87.67372. lat/lon: midway between this model's tracks 1 and 2 at s 26,925. THE MODEL'S TWO SOUTHBOUND TRACKS ARE ONLY 5.0 m APART THERE (6.4 m at s 26,900): the tower must be fitted to the model's own platform end. ESTIMATED, +/- 10 m.",
+   "side": "between",
+   "standing_on": "ground",
+   "floor_above_rail_m": 1.15,
+   "plan_m": [
+    3.0,
+    4.5
+   ],
+   "storeys": 2,
+   "eaves_m": 6.7,
+   "roof": {
+    "kind": "flat",
+    "pitch_deg": 0,
+    "overhang_m": 0.9,
+    "cover": "tar",
+    "colour": "dark grey"
+   },
+   "cladding": "wood siding",
+   "colour": "cream",
+   "trim": "dark green",
+   "upper_windows": {
+    "N": 3,
+    "E": 4,
+    "S": 2,
+    "W": 4,
+    "sill_m": 0.9,
+    "head_m": 2.3,
+    "kind": "tall sashes in a band"
+   },
+   "lower_windows": {
+    "N": 0,
+    "E": 0,
+    "S": 0,
+    "W": 0
+   },
+   "bay": null,
+   "stair": null,
+   "door": {
+    "storey": 1,
+    "side": "S"
+   },
+   "chimney": true,
+   "awning": null,
+   "sign": null,
+   "machine": {
+    "kind": "electro-pneumatic (placed in service 1923)",
+    "levers": null
+   },
+   "lit_at_night": true,
+   "sources": [
+    {
+     "url": "https://www.chicago-l.org/stations/howard.html",
+     "what": "text: 'An interlocking tower was located at the north end of the southbound platform, controlling the switches north of the station in and out of Howard Yard and to and from the Evanston and Niles Center branches'; the brick trainmen's room north of the platform between tracks 1 and 2; air view of 1962"
+    },
+    {
+     "url": "https://www.chicago-l.org/operations/yards/howard.html",
+     "what": "text: 'In 1923, a then-state-of-the-art electro-pneumatic interlocking system was placed in operation at the yard'; view of about 1943 from the platform's end"
+    },
+    {
+     "url": "https://thetrolleydodger.com/2016/11/16/chicago-rapid-transit-photos-part-eight/",
+     "what": "Allen T. Zagel, 1957-58, colour, from the transfer bridge looking north (dave448.jpg): the tower's flat roof with a deep eave and a stovepipe, a band of tall dark windows, a light wall below, at the left edge; 'Gate cars at Howard' (dave422.jpg): the bridge"
+    }
+   ],
+   "confidence": 2,
+   "assumed": [
+    "the whole form but the roof, the window band and the light lower wall (only the edge of one photograph shows it): drawn as the towers of the same works of 1922 at Granville and Lawrence, but taller",
+    "the height: the eaves stand a little above the eye of a man on the transfer bridge (7.6 to 8 m over the rails): room floor about 5 m over the rails, the lower part closed in at platform level",
+    "the plan",
+    "every side's windows",
+    "the door and stair (inside)",
+    "colours (light lower wall, dark sashes in 1957-58)",
+    "when it came down (replaced by the tower of 1990)",
+    "the tower's year (the plant's, 1923)"
+   ],
+   "note": "floor_above_rail_m is the platform's level; eaves_m is from there. The upper room looked over the transfer bridge's approach and the whole throat to the north. A manned tower at all hours in 1950 (every North-South train turned here on the yard loop, opened 10 February 1950).",
+   "model_hint": {
+    "line": "main",
+    "s": 26925,
+    "right_m": -12.7
+   }
+  },
+  {
+   "name": "Linden Tower",
+   "line": "Evanston line, Linden Avenue terminal (Wilmette)",
+   "stood_june_1950": "yes",
+   "built": 1914,
+   "gone": null,
+   "lat": 42.07195,
+   "lon": -87.68994,
+   "place_note": "On the ground east of the main line about 40 m south-east of the old terminal platform's south end, between the main line and the side track (where the North Shore's Shore Line tracks had left it), near the turnout of the east yard lead: moved there from beside the crossover in 1930 (chicago-l.org, Linden yard: the trainmen's room, a restroom and a lamp house stood 'along the east side of the main line track between the station platform and the tower'). ESTIMATED from the CTA's air view of 25 June 1964 and today's map's tracks (rebuilt 1993): +/- 25 m. The tower of 1993 that today's map names stands 30 m to the south-south-west, on the other side of the tracks. To be fitted against the Evanston line's own tracks in the model, 4.5 m east of the northbound track's centre line.",
+   "side": "east",
+   "standing_on": "ground",
+   "floor_above_rail_m": 0.3,
+   "plan_m": [
+    3.2,
+    3.6
+   ],
+   "storeys": 2,
+   "eaves_m": 5.4,
+   "roof": {
+    "kind": "hip",
+    "pitch_deg": 25,
+    "overhang_m": 0.7,
+    "cover": "sheet metal",
+    "colour": "dark green-grey"
+   },
+   "cladding": "sheet metal",
+   "colour": "dark olive green",
+   "trim": "dark olive green",
+   "upper_windows": {
+    "N": 2,
+    "E": 1,
+    "S": 2,
+    "W": 3,
+    "sill_m": 0.9,
+    "head_m": 2.1,
+    "kind": "sashes of four panes in pairs"
+   },
+   "lower_windows": {
+    "N": 0,
+    "E": 0,
+    "S": 1,
+    "W": 1
+   },
+   "bay": {
+    "side": "W",
+    "width_m": 2.6,
+    "depth_m": 0.4
+   },
+   "stair": null,
+   "door": {
+    "storey": 1,
+    "side": "E"
+   },
+   "chimney": true,
+   "awning": null,
+   "sign": null,
+   "machine": null,
+   "lit_at_night": true,
+   "sources": [
+    {
+     "url": "https://www.chicago-l.org/operations/yards/linden.html",
+     "what": "text (the tower moved to Linden from Western Avenue on the Ravenswood branch in 1914; moved north in 1930; its plant 'had to be staffed by a towerman at all times of operation' until 23 May 1976; closed 10 September 1993); photographs: an early view from the interurban's tracks (Scott Greig Collection), February 1969 (David Wilson, colour, three), 17 October 1975, 14 June 1989, 5 January 1991 (colour, close)"
+    },
+    {
+     "url": "https://www.chicago-l.org/stations/images/Evanston/linden_19640625_aerial.jpg",
+     "what": "CTA air view of 25 June 1964, looking south"
+    },
+    {
+     "url": "https://www.openstreetmap.org/way/1461684836",
+     "what": "today's tower (1993), for comparison"
+    }
+   ],
+   "confidence": 3,
+   "assumed": [
+    "the colour in 1950: dark in the early view, WHITE in every view from 1969; drawn dark as the other towers of 1950, NOT SETTLED",
+    "the place, to 25 m",
+    "the east and north sides",
+    "when it came down (closed 10 September 1993, still standing that month)",
+    "the door and stair (inside)",
+    "the machine (not stated)",
+    "the bay's measures"
+   ],
+   "note": "A small two-storey frame tower sheathed in pressed sheet metal, on the ground; the upper storey stepped out a little on the track side over a bracket, with large windows; a hipped roof on brackets with two stovepipes in the early view. It first stood at Western Avenue on the Ravenswood branch (1907).",
+   "model_hint": {
+    "line": "evanston",
+    "s": null,
+    "right_m": 4.5
+   }
+  },
+  {
+   "name": "17th Tower",
+   "line": "South Side main line, junction of the State Street subway's incline",
+   "stood_june_1950": "yes",
+   "built": 1943,
+   "gone": null,
+   "lat": 41.858914,
+   "lon": -87.626596,
+   "place_note": "West of the structure at 17th Street, just south of where the subway's two tracks leave for the incline: a concrete shaft from the ground, its room hung out toward the track. STILL STANDS: lat/lon are the middle of today's map's outline (way 1326368622, '17th Tower', 10.5 m north to south by 8.5 m). Against this model's track that point is 9.5 m left of our line at s 6,703, only 2.2 m west of the model's southbound track: the junction was rebuilt in 1969 and 1993 and the model's tracks lie otherwise; move the tower west until its shaft clears the model's westernmost track.",
+   "side": "west",
+   "standing_on": "ground",
+   "floor_above_rail_m": -7.0,
+   "plan_m": [
+    6.3,
+    8.5
+   ],
+   "storeys": 3,
+   "eaves_m": 12.9,
+   "roof": {
+    "kind": "flat",
+    "pitch_deg": 0,
+    "overhang_m": 1.0,
+    "cover": "tar and gravel",
+    "colour": "dark grey"
+   },
+   "cladding": "concrete",
+   "colour": "buff (bare cast concrete)",
+   "trim": "dark (steel sash)",
+   "upper_windows": {
+    "N": 4,
+    "E": 9,
+    "S": 4,
+    "W": 0,
+    "sill_m": 0.9,
+    "head_m": 2.4,
+    "kind": "steel sash in a band round the overhanging room"
+   },
+   "lower_windows": {
+    "N": 2,
+    "E": 0,
+    "S": 2,
+    "W": 0
+   },
+   "bay": {
+    "side": "E",
+    "width_m": 8.5,
+    "depth_m": 2.3
+   },
+   "stair": {
+    "from": "track level, east side under the room",
+    "runs": "a few steps down to the walk",
+    "outside": true
+   },
+   "door": {
+    "storey": 2,
+    "side": "E"
+   },
+   "chimney": false,
+   "awning": null,
+   "sign": null,
+   "machine": {
+    "kind": "control panel as at Armitage (the same works of 1943)",
+    "levers": null
+   },
+   "lit_at_night": true,
+   "sources": [
+    {
+     "url": "https://www.chicago-l.org/operations/towers/17th.html",
+     "what": "text (in service October 1943 with the subway; towermen until 25 July 1955; 'the tower dates from 1943 but the junction was built in 1969'); photographs of 14 December 2002, 26 May 2003 and 2006"
+    },
+    {
+     "url": "https://www.chicago-l.org/operations/towers/images/17thJct01.jpg",
+     "what": "26 May 2003, looking south: the north and east sides"
+    },
+    {
+     "url": "https://www.openstreetmap.org/way/1326368622",
+     "what": "the outline, named '17th Tower'"
+    }
+   ],
+   "confidence": 3,
+   "assumed": [
+    "that the building of 2003 is as built in 1943 but for its sash and paint",
+    "the rails' height over the ground (7.0 m)",
+    "the storeys' heights (room floor about 3.0 m over the rails)",
+    "the west and south sides",
+    "the panel inside (taken from Armitage's)",
+    "the colour in 1950 (bare concrete)"
+   ],
+   "note": "plan_m is the top room's walls; the shaft below is 4.0 m by 8.5 m and the room overhangs it 2.3 m toward the track ('bay'). Levels: ground; track level (a door and a short stair to the walk, storey 2); the room. In June 1950 every North-South train passed it, between the 'L' to the south and the subway's incline.",
+   "model_hint": {
+    "line": "main",
+    "s": 6703,
+    "right_m": -13.0
+   }
+  },
+  {
+   "name": "Indiana Tower",
+   "line": "South Side main line, Indiana Avenue station (Kenwood and Stock Yards branches)",
+   "stood_june_1950": "yes",
+   "built": 1907,
+   "gone": null,
+   "lat": 41.821909,
+   "lon": -87.620587,
+   "place_note": "Over the east end of Indiana station's inbound (north) platform, raised above the platform canopy, over the stub end of the old northbound local track where the Kenwood shuttle stood from 1 August 1949 (chicago-l.org: 'The former northbound local track terminated at the east end of the northbound platform, underneath the tower and just east of the transfer bridge'). The line runs east and west here. lat/lon: against this model's track at s 2,190, 6.4 m to the right (north) of our line, 2.5 m north of the model's Kenwood pocket track, by its stub end. ESTIMATED, +/- 25 m along the track (the platform's east end was not measured).",
+   "side": "north (the right of a northbound train: the line runs east and west here)",
+   "standing_on": "canopy",
+   "floor_above_rail_m": 4.8,
+   "plan_m": [
+    3.3,
+    3.3
+   ],
+   "storeys": 1,
+   "eaves_m": 2.5,
+   "roof": {
+    "kind": "hip",
+    "pitch_deg": 30,
+    "overhang_m": 0.8,
+    "cover": "sheet metal",
+    "colour": "dark grey"
+   },
+   "cladding": "wood siding",
+   "colour": "dark olive green",
+   "trim": "dark olive green",
+   "upper_windows": {
+    "N": 2,
+    "E": 3,
+    "S": 4,
+    "W": 3,
+    "sill_m": 0.9,
+    "head_m": 2.0,
+    "kind": "sashes in a band on the track side and both ends"
+   },
+   "lower_windows": {
+    "N": 0,
+    "E": 0,
+    "S": 0,
+    "W": 0
+   },
+   "bay": null,
+   "stair": {
+    "from": "the platform below",
+    "runs": "up through the canopy",
+    "outside": true
+   },
+   "door": {
+    "storey": 1,
+    "side": "N"
+   },
+   "chimney": false,
+   "awning": {
+    "sides": [
+     "N",
+     "E",
+     "S",
+     "W"
+    ],
+    "kind": "a pent roof all round above the windows, under the main eaves",
+    "colour": "dark grey"
+   },
+   "sign": "0",
+   "machine": null,
+   "lit_at_night": true,
+   "sources": [
+    {
+     "url": "https://www.chicago-l.org/operations/towers/indiana.html",
+     "what": "text (1907; 'elevated above the canopy'; the interlocking out of service 22 November 1957; the tower gone by 1961); view of 1910 looking west (the cabin on a braced frame at the platform's end); CTA view of the 1940s looking west with a 4000-series Englewood train (the cabin over the canopy); mid-1950s view under it; 1 December 1961 (gone)"
+    },
+    {
+     "url": "https://www.chicago-l.org/stations/images/SouthElevated/indiana01.jpg",
+     "what": "the 1940s view"
+    },
+    {
+     "url": "https://www.chicago-l.org/stations/images/SouthElevated/indiana00.jpg",
+     "what": "the view of 1910"
+    },
+    {
+     "url": "https://www.chicago-l.org/stations/indiana.html",
+     "what": "the station and the pocket tracks after 1 August 1949"
+    }
+   ],
+   "confidence": 3,
+   "assumed": [
+    "the colour (dark in the 1940s view; light in 1910)",
+    "the north side",
+    "how it was reached (a stair from the platform)",
+    "its height over the rails",
+    "the machine (not stated)",
+    "the year it came down (between November 1957 and 1961)"
+   ],
+   "note": "A single room about 3.3 m square on a braced frame, its floor about 3.7 m over the platform; a hipped roof with a ventilator at the peak and, 0.6 m under the eaves, a second pent roof all round shading the windows. A marker sign \"0\" on a bracket at the south-west corner. In June 1950 both branches were shuttles from pocket tracks and the tower was kept for the switches still interlocked.",
+   "model_hint": {
+    "line": "main",
+    "s": 2190,
+    "right_m": 6.4
+   }
+  },
+  {
+   "name": "43rd Tower",
+   "line": "South Side main line, north of 43rd Street station",
+   "stood_june_1950": "yes",
+   "built": 1907,
+   "gone": null,
+   "lat": 41.818089,
+   "lon": -87.619038,
+   "place_note": "East of the tracks between 42nd and 43rd Streets, immediately south of where the three tracks closed into two (chicago-l.org). George Krambles's colour view of 21 June 1954 looks south past it to 43rd station some 100 to 150 m beyond. lat/lon: against this model's track at s 1,681, its middle 3.4 m east of the northbound track's centre line. ESTIMATED, +/- 40 m along the track. THE MODEL ENDS ITS THIRD TRACK AT 43rd STREET ITSELF (41.8166): the tower belongs just south of where the third track joins.",
+   "side": "east",
+   "standing_on": "structure",
+   "floor_above_rail_m": 0.0,
+   "plan_m": [
+    2.6,
+    3.4
+   ],
+   "storeys": 2,
+   "eaves_m": 5.9,
+   "roof": {
+    "kind": "hip",
+    "pitch_deg": 30,
+    "overhang_m": 0.5,
+    "cover": "sheet metal",
+    "colour": "near black"
+   },
+   "cladding": "sheet metal",
+   "colour": [
+    0.3,
+    0.38,
+    0.42
+   ],
+   "trim": [
+    0.26,
+    0.33,
+    0.37
+   ],
+   "upper_windows": {
+    "N": 3,
+    "E": 2,
+    "S": 3,
+    "W": 3,
+    "sill_m": 0.8,
+    "head_m": 2.2,
+    "kind": "tall fixed lights, three to a side"
+   },
+   "lower_windows": {
+    "N": 0,
+    "E": 0,
+    "S": 0,
+    "W": 1
+   },
+   "bay": null,
+   "stair": null,
+   "door": {
+    "storey": 1,
+    "side": "N"
+   },
+   "chimney": true,
+   "awning": null,
+   "sign": null,
+   "machine": null,
+   "lit_at_night": false,
+   "sources": [
+    {
+     "url": "https://www.chicago-l.org/operations/towers/43rd.html",
+     "what": "text (1907; 'a two-story structure at track level, located on the east side of the right-of-way immediately south of the junction, clad in metal siding and topped with a hipped roof'; its switches hand-thrown from about 1 August 1949; 'the building itself lasted at least into the mid-1950s'); George Krambles, 21 June 1954, colour, looking south"
+    },
+    {
+     "url": "https://www.chicago-l.org/operations/towers/images/43rd01.jpg",
+     "what": "the photograph of 21 June 1954: the north and west sides, the low room at its foot, the colour"
+    }
+   ],
+   "confidence": 3,
+   "assumed": [
+    "the south and east sides (no view)",
+    "its place along the track, to 40 m",
+    "that the panes were already painted over or boarded in 1950 as in 1954",
+    "the door (through the low room)",
+    "when it came down"
+   ],
+   "note": "OUT OF SERVICE in June 1950 (dark at night): the interlocking was given up with the express track's trains on 1 August 1949. A tall narrow tower of flat sheet-metal panels, all one weathered blue-grey, under a pyramid roof; against its north side a one-storey room 2.6 m by 3.0 m and 2.5 m high with a flat corniced roof, a large window on its north end and two on the track side. An iron stack stands behind it on the east.",
+   "annex": {
+    "side": "N",
+    "plan_m": [
+     2.6,
+     3.0
+    ],
+    "height_m": 2.5,
+    "roof": "flat with a cornice",
+    "windows": {
+     "N": 1,
+     "W": 2
+    }
+   },
+   "model_hint": {
+    "line": "main",
+    "s": 1681,
+    "right_m": 3.4
+   }
+  },
+  {
+   "name": "Market Tower (Lake Street)",
+   "line": "Lake Street line, Lake Street and Market Street (Wacker Drive)",
+   "stood_june_1950": "yes",
+   "built": 1895,
+   "gone": 1956,
+   "lat": 41.88568,
+   "lon": -87.63661,
+   "place_note": "On the south side of the Lake Street structure over the east half of Market Street (today's Wacker Drive), at track level, its long side along the track: where the Market Street stub (taken down in 1948) had turned south. The CTA's two views of spring 1951 show it over the south girder, about three quarters of the way across the widened street from the west. ESTIMATED: 7 m east of the old street's centre line (-87.6367), its middle 5.9 m south of the structure's centre line (41.88573); +/- 6 m. To be fitted 3.9 m south of the model's south track on Lake Street.",
+   "side": "south (the line runs east and west here)",
+   "standing_on": "cantilever",
+   "floor_above_rail_m": 0.0,
+   "plan_m": [
+    4.0,
+    5.6
+   ],
+   "storeys": 2,
+   "eaves_m": 5.5,
+   "roof": {
+    "kind": "hip",
+    "pitch_deg": 15,
+    "overhang_m": 0.3,
+    "cover": "standing seam",
+    "colour": "light grey"
+   },
+   "cladding": "sheet metal",
+   "colour": "grey",
+   "trim": "grey",
+   "upper_windows": {
+    "N": 5,
+    "E": 2,
+    "S": 3,
+    "W": 2,
+    "sill_m": 0.9,
+    "head_m": 2.2,
+    "kind": "sashes; on the south side one group of three at the west end, the rest blank sheets"
+   },
+   "lower_windows": {
+    "N": 2,
+    "E": 0,
+    "S": 1,
+    "W": 1
+   },
+   "bay": null,
+   "stair": null,
+   "door": {
+    "storey": 1,
+    "side": "N"
+   },
+   "chimney": true,
+   "awning": {
+    "sides": [
+     "W"
+    ],
+    "kind": "canvas over the upper west window",
+    "colour": "dark"
+   },
+   "sign": "0",
+   "machine": {
+    "kind": "US&S electro-pneumatic",
+    "levers": 11
+   },
+   "lit_at_night": true,
+   "sources": [
+    {
+     "url": "https://www.chicago-l.org/operations/towers/market-lake.html",
+     "what": "text (22 September 1895; the junction out of service 4 April 1948, the tower kept for the Lake Street bridge's signals until 22 October 1956; an 11-lever US&S electro-pneumatic machine); two CTA photographs of spring 1951 (the 91 ft girders going in over Wacker Drive); postcard of about 1909"
+    },
+    {
+     "url": "https://www.chicago-l.org/operations/towers/images/market-lake02.jpg",
+     "what": "spring 1951, looking north: the south side"
+    },
+    {
+     "url": "https://www.chicago-l.org/operations/towers/images/market-lake01.jpg",
+     "what": "spring 1951, looking north-east: the west and south sides"
+    }
+   ],
+   "confidence": 3,
+   "assumed": [
+    "the north (track) side and the east end (no view)",
+    "the colour (a mid grey in the views of 1951, black and white)",
+    "the door and stair (inside)",
+    "how it was carried (on the structure's south edge, overhanging)"
+   ],
+   "note": "Sheathed in flat sheet metal with upright seams and a band at each floor; a low hipped roof with a stovepipe and cowl at the middle; a marker sign \"0\" at the north-west corner. In June 1950 it worked only the signals of the river bridge.",
+   "model_hint": {
+    "line": "Lake Street side track",
+    "s": null,
+    "right_m": null
+   }
+  },
+  {
+   "name": "Market Tower (Metropolitan)",
+   "line": "Metropolitan main line, Market Junction (east bank of the river)",
+   "stood_june_1950": "yes",
+   "built": 1904,
+   "gone": null,
+   "lat": 41.87768,
+   "lon": -87.63728,
+   "place_note": "On the structure on the NORTH side of the tracks at the east bank of the river, west of Market Street, against the south wall of a tall brick building: where the main line, the Loop connector and the Wells Street Terminal's tracks met. lat/lon measured on the Sanborn atlas corrected to 1950 (sheet 42S, 'Switch Tower'; docs/OLD_L_1950.md, point n), +/- 8 m. Its long side along the track.",
+   "side": "north (the line runs east and west here)",
+   "standing_on": "structure",
+   "floor_above_rail_m": 0.0,
+   "plan_m": [
+    4.2,
+    5.6
+   ],
+   "storeys": 2,
+   "eaves_m": 5.9,
+   "roof": {
+    "kind": "hip",
+    "pitch_deg": 25,
+    "overhang_m": 0.6,
+    "cover": "sheet metal",
+    "colour": "mid grey"
+   },
+   "cladding": "stucco",
+   "colour": "light grey (lower storey); dark brown (upper storey, wood)",
+   "trim": "dark brown",
+   "upper_windows": {
+    "N": 0,
+    "E": 2,
+    "S": 5,
+    "W": 3,
+    "sill_m": 0.9,
+    "head_m": 2.2,
+    "kind": "double-hung in a band along the track side"
+   },
+   "lower_windows": {
+    "N": 0,
+    "E": 0,
+    "S": 2,
+    "W": 0
+   },
+   "bay": null,
+   "stair": {
+    "from": "north-east corner at track level",
+    "runs": "south, up along the east wall to the upper door",
+    "outside": true
+   },
+   "door": {
+    "storey": 2,
+    "side": "E"
+   },
+   "chimney": false,
+   "awning": {
+    "sides": [
+     "E"
+    ],
+    "kind": "canvas hood over the upper door",
+    "colour": "dark"
+   },
+   "sign": null,
+   "machine": null,
+   "lit_at_night": true,
+   "sources": [
+    {
+     "url": "https://www.chicago-l.org/operations/towers/market-met.html",
+     "what": "text (Market Tower, also East Bank Tower; the junction of 1904; last trains 22 June 1958); CTA photograph looking west, undated (Metropolitan wooden cars: before 1957): the south and east sides close to; Stanley Kubrick's view of 1949 from above; William C. Janssen, September 1953, from the tower"
+    },
+    {
+     "url": "https://www.chicago-l.org/operations/towers/images/market02.jpg",
+     "what": "the CTA photograph looking west"
+    },
+    {
+     "url": "docs/OLD_L_1950.md",
+     "what": "the Sanborn atlas's 'Switch Tower' (sheet 42S), point n"
+    }
+   ],
+   "confidence": 3,
+   "assumed": [
+    "the west end (no view)",
+    "the colours (a light lower storey and a dark upper one in a black and white view)",
+    "the lower storey's material (smooth: stucco or painted sheet)",
+    "the machine (the Metropolitan's plants of 1900 were National Signal mechanical; what stood in 1950 not found)",
+    "the date of the photograph",
+    "the year built (the junction of 1904; an earlier tower of 1895 stood farther east) and the year it came down (not after 1958)"
+   ],
+   "note": "Lower storey smooth and light with two narrow windows to the track and a door at the east end; the upper storey dark, panelled, windows in a band; the stair with pipe rails climbs the east wall to a door under a canvas hood. One of the busiest towers on the 'L' in 1950: Garfield Park, Douglas Park, Logan Square and Humboldt Park trains and the Chicago Aurora & Elgin.",
+   "model_hint": {
+    "line": "Metropolitan side track",
+    "s": null,
+    "right_m": null
+   }
+  },
+  {
+   "name": "West Shore Tower (Metropolitan river bridge)",
+   "line": "Metropolitan main line, west bank of the river",
+   "stood_june_1950": "probable",
+   "built": null,
+   "gone": null,
+   "lat": 41.87748,
+   "lon": -87.63836,
+   "place_note": "BETWEEN the two pairs of tracks at the west end of the Metropolitan's four-track river bridge (two Scherzer rolling-lift bridges side by side), on the west bank: the bridge's own tower ('West Shore Tower or West Bank Tower', chicago-l.org). The bridge's west end is at 41.87748, -87.63829 on the Sanborn atlas (docs/OLD_L_1950.md, point p); the tower is put 6 m west of it. ESTIMATED, +/- 12 m.",
+   "side": "between",
+   "standing_on": "structure",
+   "floor_above_rail_m": 0.0,
+   "plan_m": [
+    3.0,
+    3.6
+   ],
+   "storeys": 2,
+   "eaves_m": 5.6,
+   "roof": {
+    "kind": "hip",
+    "pitch_deg": 25,
+    "overhang_m": 0.7,
+    "cover": "sheet metal",
+    "colour": "dark grey"
+   },
+   "cladding": "wood siding",
+   "colour": "dark olive green",
+   "trim": "dark olive green",
+   "upper_windows": {
+    "N": 2,
+    "E": 3,
+    "S": 2,
+    "W": 3,
+    "sill_m": 0.9,
+    "head_m": 2.1,
+    "kind": "double-hung"
+   },
+   "lower_windows": {
+    "N": 0,
+    "E": 1,
+    "S": 0,
+    "W": 0
+   },
+   "bay": null,
+   "stair": null,
+   "door": {
+    "storey": 1,
+    "side": "W"
+   },
+   "chimney": false,
+   "awning": null,
+   "sign": null,
+   "machine": null,
+   "lit_at_night": true,
+   "sources": [
+    {
+     "url": "https://www.chicago-l.org/operations/towers/market-met.html",
+     "what": "text (the bridge 'had at least one control tower, on the west side of the river', 'West Shore Tower or West Bank Tower'); view of about 1905 looking west over the bridge: a two-storey hip-roofed tower between the two pairs of tracks at the west end"
+    },
+    {
+     "url": "https://www.chicago-l.org/operations/lines/images/Garfield/ROW@ScherzerBridge04.jpg",
+     "what": "the view of about 1905 (Krambles-Peterson Archive)"
+    }
+   ],
+   "confidence": 2,
+   "assumed": [
+    "that the tower of about 1905 still stood in June 1950 (the bridge was worked until 22 June 1958; no later view was found)",
+    "everything but its place between the tracks, two storeys and a hipped roof: sizes, windows, cladding, colour, door"
+   ],
+   "note": "A BRIDGE tower, not a switch tower: it worked the lift bridge and its signals. Offered because it stood on track the model draws; the model draws the river crossing as plain girder spans, so it may be left out.",
+   "model_hint": {
+    "line": "Metropolitan side track",
+    "s": null,
+    "right_m": null
+   }
+  }
+ ]
+}
