@@ -119,6 +119,26 @@
   #settings .sw { position: relative; flex: none; width: 40px; height: 22px; border-radius: 11px; background: #2b3035; border: 1px solid #3a4148; transition: background .15s; }
   #settings .sw::after { content: ''; position: absolute; left: 2px; top: 2px; width: 16px; height: 16px; border-radius: 50%; background: #9aa3ab; transition: left .15s, background .15s; }
   #settings .opt.dis { opacity: .45; cursor: default; }
+  /* Render quality: a slider of four stops; over each stop its level's name, under it that level's memory target. The names
+     and figures are set out over the travel of the thumb's middle, which stops 11 px short of each end of the slider
+     (the thumb is 22 px wide), so each stands exactly over or under its stop */
+  #settings .qual { position: relative; margin: 8px 16px 0; padding: 22px 0; }
+  #settings .qual input { display: block; width: 100%; height: 26px; margin: 0; padding: 0; -webkit-appearance: none; appearance: none; background: transparent; cursor: pointer; }
+  #settings .qual input::-webkit-slider-runnable-track { height: 4px; border-radius: 2px; background: #3a4148; }
+  #settings .qual input::-moz-range-track { height: 4px; border-radius: 2px; background: #3a4148; }
+  #settings .qual input::-webkit-slider-thumb { -webkit-appearance: none; box-sizing: border-box; width: 22px; height: 22px; margin-top: -9px; border-radius: 50%; background: #c2532f; border: 2px solid #fff; }
+  #settings .qual input::-moz-range-thumb { box-sizing: border-box; width: 22px; height: 22px; border-radius: 50%; background: #c2532f; border: 2px solid #fff; }
+  #settings .qt { position: absolute; left: 11px; right: 11px; height: 22px; }
+  #settings .qt.top { top: 0; } #settings .qt.bot { bottom: 0; }
+  #settings .qt span { position: absolute; transform: translateX(-50%); white-space: nowrap; color: #9aa3ab; font-size: 12px; line-height: 15px; cursor: pointer; }
+  #settings .qt span:nth-child(1) { left: 0; } #settings .qt span:nth-child(2) { left: 33.333%; } #settings .qt span:nth-child(3) { left: 66.667%; } #settings .qt span:nth-child(4) { left: 100%; }
+  #settings .qt.top span { top: 0; padding-bottom: 7px; } #settings .qt.bot span { bottom: 0; padding-top: 7px; }
+  #settings .qt span::after { content: ''; position: absolute; left: 50%; width: 1px; height: 5px; margin-left: -.5px; background: #5a636b; }
+  #settings .qt.top span::after { bottom: 0; } #settings .qt.bot span::after { top: 0; }
+  #settings .qt span b { font-weight: inherit; } #settings .qt span i { display: none; font-style: normal; }
+  #settings .qt span.on { color: #fff; font-weight: 600; } #settings .qt span.on::after { background: #c2532f; }
+  #settings .qnow { min-height: 16px; margin: 2px 0 0; color: #6f7880; font-size: 12px; text-align: center; }
+  @media (max-width: 430px) { #settings .qt span b { display: none; } #settings .qt span i { display: inline; } }
   #settings .opt.on .sw { background: #c2532f; border-color: #c2532f; } #settings .opt.on .sw::after { left: 20px; background: #fff; }
   #mapwrap { flex: 1; min-width: 0; position: relative; }
   #map { position: absolute; inset: 0; width: 100%; height: 100%; cursor: default; }

@@ -61,7 +61,7 @@ const double VIEW_FAR = 16000.0;        // the far plane of the picture's near l
 const double STATION_PART = 150.0;
 const double LAMPLIGHT_REACH = 380.0;      // lamplight on the ground and a lamp's halo have faded out by here (the backends: web/electroliner.js, src/gfx_soft.cpp)
 double world_lamplight_from(const Section& s, V3 eye, int which = 0);      // how far the nearest of a section's lamplight can be from the eye (1e30: it has none); which: 0 lights, 1 lights2
-extern bool WORLD_SPLIT_TEST;
+extern bool WORLD_SPLIT_TEST; extern int WORLD_FORCE_FORM;
 // (the lattice's distance, Quality::lattice, is 1665 m at Ultra: it was 330 m to 0.2.34, 495 m in 0.2.35, 740 m in 0.2.36, 1110 m before the last change of 0.2.37)
 struct Tile { Mesh mesh; V3 anchor; bool loaded, near; signed char reach; };      // reach: 0 not yet measured, 1 within reach of the track, 2 too far ever to be drawn
 struct World {
@@ -152,7 +152,7 @@ double world_road_ground(const World& w, double x, double z);
 bool world_street_lane(const RouteData& rd, V3& pos, V3 fwd, double halfWidth, double* weight = nullptr);
 bool world_street_on(const RouteData& rd, double x, double z);      // Milwaukee: put a vehicle going along a street the track lies in into its proper lane (false: not on one)
 double world_over_level(const World& w, int i);       // deck height of the i-th street over the track
-void car_emit(MeshBuilder& mb, V3 o, V3 fwd, int colour, bool plain = false);      // a standing car (traffic.cpp); plain: its body, glass and shadow only (the render quality's cars away from the track)
+void car_emit(MeshBuilder& mb, V3 o, V3 fwd, int colour, int form = 0);      // a standing car (traffic.cpp); form: 0 as the moving ones are; the render quality's cars away from the track: 1 its body, glass and a dark skirt only, 2 two boxes
 // a parking lot laid on the ground with cars standing in it
 void lot_emit(MeshBuilder& mb, const World& w, const SceneLot& l, V3 anchor);
 // one building from its footprint (buildings.cpp)

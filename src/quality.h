@@ -34,13 +34,15 @@ struct Quality {
     double streetSignals;               // the street signals' lit lamps: sections whose middle is within this
     // ---- What is decided when a section is built (src/world.cpp, src/buildings.cpp)
     double buildingNear, buildingNearLoop;      // a building's windows on every wall, its doors, chimney and shops: within this of our track, or of the southbound line round the Loop (beyond: plain walls, bare panes toward the track, a lamp or two)
-    double trimNear;                    // of those, the stone surround and sash bar of each window, the band course and the chimney: within this of the track (beyond: the pane alone)
+    double trimNear; int trimLevels;    // of those, the stone surround and sash bar of each window, the band course and the chimney: within this of the track, and on its lowest storeys, this many (beyond and above: the pane alone)
+    bool backWindows;                   // false: such a building's wall turned from the track has no windows, only a lamp or two, as a building far from the track has
     double shopNear;                    // shops seen into through their windows, their rooms furnished: within this of the track
-    double carNear;                     // a parked car modelled as the moving ones are: within this of the track (beyond: a plain body)
+    double carNear, carFar;             // a parked car modelled as the moving ones are: within carNear of the track; a plain body with its glass to carFar; two boxes beyond
     double treeNear;                    // a tree with its full crown (two or three lumps, a five-sided trunk; bare, its twigs): within this of the track (beyond: one lump, a plain trunk; bare, its limbs)
     double treeFarShare0, treeFarShare1;        // the street and yard trees beyond 430 m of the track (src/world.cpp, build_trees): the share kept at 430 m, and at 840 m and beyond
     double stoneNear; double stoneShare;        // every grave marker within this of the track; beyond it this share of the plain slabs (the larger monuments all stay)
     // the lean form of a section:
+    int leanCars;                       // its parked cars: 1 plain bodies, 2 boxes
     int leanPanes;                      // its buildings near the track: 2 bare panes on every wall but the one turned from the track, 1 on the walls turned to the track only (as buildings far from it have)
     bool leanTies;                      // false: no ties, one strip of their colour under the rails in their place
     double leanStoneShare;              // the share of the plain grave slabs kept

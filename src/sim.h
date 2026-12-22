@@ -65,6 +65,7 @@ struct Sim {
     TrainMeshes meshes;
     Mesh farGround, farLake;        // the land out to the horizon beyond the ground that is modelled, and Lake Michigan
     Mesh skyFar[SKYLINE_MAX], skyNear[SKYLINE_MAX], skySee[SKYLINE_MAX], skyIn[SKYLINE_MAX]; V3 skyPos[SKYLINE_MAX]; int nsky;
+    bool settle;                    // (the tools) a frame makes every landmark's near form it wants at once, not one a frame, so that a single frame is the settled picture
     bool skyHave[SKYLINE_MAX]; double skySink[SKYLINE_MAX]; V3 skyToTrack[SKYLINE_MAX];      // skyHave: its near form (and its rooms, if it is seen into) is made; the render quality may make each only as the eye comes near (quality.h, landmarksHeld), from skySink and skyToTrack
         // (skySee: a depot within a few hundred metres, its windows cut through; skyIn: its rooms)
         // the landmark buildings, each as seen from far off and as it stands close to
@@ -125,6 +126,7 @@ void sim_stop_area(int i);                  // mark the stop at this place in th
 // The render quality (quality.h): 0 Low, 1 Medium, 2 High, 3 Ultra (the default). Before sim_init it only sets the level the
 // simulator starts at; after it, everything built to the old level is let go and built again to the new one at once.
 void sim_quality(int level);
+const int SIM_DRAW_PARTS = 12; extern long SIM_DRAW_TRIS[SIM_DRAW_PARTS], SIM_DRAW_CALLS[SIM_DRAW_PARTS]; extern const char* const SIM_DRAW_NAMES[SIM_DRAW_PARTS];      // the tools' measure of what the last frame drew (src/sim.cpp, draw_run)
 int sim_mesh_count();                       // the meshes held that come and go as the train moves (the world's, and the landmarks' near forms where they are not all held), for leak checks
 void sim_hide_sources(int mask);            // leave out buildings carrying any of these source tags (scene.h, SRC_*); 0 shows all
 void sim_player_train(int no);

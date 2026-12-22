@@ -78,7 +78,7 @@ const VQ = '?v=' + (new URL(document.currentScript.src).searchParams.get('v') ||
   let memory, f32, u8;
   const views = () => { if (!f32 || f32.buffer !== memory.buffer) { f32 = new Float32Array(memory.buffer); u8 = new Uint8Array(memory.buffer); } };
   const meshes = new Map(); let nextMesh = 1;
-  const stats = { meshes: 0, draws: 0 }; let lit = 0;
+  const stats = { meshes: 0, draws: 0, meshBytes: 0 }; let lit = 0;      // meshBytes: the vertex and index data handed to the graphics card and not yet let go
 
   const env = {
     m_sin: Math.sin, m_cos: Math.cos, m_tan: Math.tan, m_exp: Math.exp, m_log: Math.log,
@@ -94,13 +94,14 @@ const VQ = '?v=' + (new URL(document.currentScript.src).searchParams.get('v') ||
       const ibo = gl.createBuffer(); gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, ibo);
       gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, u8.subarray(iptr, iptr + ni * 4), gl.STATIC_DRAW);
       gl.bindVertexArray(null);
-      meshes.set(nextMesh, { vao, vbo, ibo }); stats.meshes = meshes.size;
+      const bytes = nv * 20 + ni * 4;
+      meshes.set(nextMesh, { vao, vbo, ibo, bytes }); stats.meshes = meshes.size; stats.meshBytes += bytes;
       return nextMesh++;
     },
     gfx_mesh_destroy(id) {
       const m = meshes.get(id); if (!m) return;
       gl.deleteVertexArray(m.vao); gl.deleteBuffer(m.vbo); gl.deleteBuffer(m.ibo);
-      meshes.delete(id); stats.meshes = meshes.size;
+      meshes.delete(id); stats.meshes = meshes.size; stats.meshBytes -= m.bytes;
     },
     gfx_begin(w, h, p) {
       views(); const e = f32.subarray(p >> 2, (p >> 2) + 32);
@@ -137,6 +138,21 @@ const VQ = '?v=' + (new URL(document.currentScript.src).searchParams.get('v') ||
   };
 
   let wasm, wasmBytes = null;
+  // ---- Render quality (Settings): 0 Low, 1 Medium, 2 High, 3 Ultra, the default on every device (src/quality.h). ----
+  // The choice is kept in the browser. applyQuality puts it to the simulator: safe at any time there is one, and meant to be
+  // called right after the program is instantiated and before el_init, so that nothing is ever built to another level
+  // (the level is a plain stored number until then). Called later, the simulator lets go what it has built and builds it
+  // again to the new level at once, which takes a few seconds.
+  // Each level's memory target, MB (the figures under the slider): the most the page should hold at that level, by heldBytes,
+  // in a visit begun at it. Measured over a run from Roosevelt Road through the Loop to Howard Street, the heaviest of the
+  // line (268, 364, 452 and 630 MB), with room for the street trees the scene is to gain, and rounded up (docs/DATA.md).
+  const QUALITY_MB = [300, 400, 500, 700];
+  let quality = 3;
+  try { const q = parseInt(localStorage.getItem('electroliner.quality'), 10); if (q >= 0 && q <= 3) quality = q; } catch (x) {}
+  const applyQuality = () => { if (wasm && wasm.el_quality) wasm.el_quality(quality); };
+  // What the page holds that it has a count of: the program's own memory (which only grows) and the mesh data handed to the
+  // graphics card. The browser's own overhead comes on top, and no browser will say how much memory is free.
+  const heldBytes = () => (memory ? memory.buffer.byteLength : 0) + stats.meshBytes;
   try {
     const res = await fetch('electroliner.wasm' + VQ);
     if (!res.ok) throw new Error('HTTP ' + res.status);
@@ -162,6 +178,7 @@ const VQ = '?v=' + (new URL(document.currentScript.src).searchParams.get('v') ||
   } catch (e) { return fail('Could not load electroliner.wasm: ' + e.message); }
   memory = wasm.memory;
   loading(0.86, 'Building the landmarks and the line…'); await painted();
+  applyQuality();
   wasm.el_init();
   // The lines (src/line.h): 0 the main line, Chicago to Milwaukee; 1 the Evanston line, the 'L' from the Loop to Howard and
   // the Evanston branch on to Linden Avenue, Wilmette. The simulator holds one line at a time: to change, the program is
@@ -169,11 +186,12 @@ const VQ = '?v=' + (new URL(document.currentScript.src).searchParams.get('v') ||
   let lineNow = 0;
   const restartOn = async (id) => {
     for (const m of meshes.values()) { gl.deleteVertexArray(m.vao); gl.deleteBuffer(m.vbo); gl.deleteBuffer(m.ibo); }
-    meshes.clear(); stats.meshes = 0;
+    meshes.clear(); stats.meshes = 0; stats.meshBytes = 0;
     const fresh = (await WebAssembly.instantiate(wasmBytes, { env })).instance.exports;
     if (fresh.__wasm_call_ctors) fresh.__wasm_call_ctors();
     wasm = fresh; memory = wasm.memory; f32 = u8 = null;
     if (id && wasm.el_line) wasm.el_line(id);
+    applyQuality();
     wasm.el_init(); lineNow = id;
     if (window.electroliner) { window.electroliner.wasm = wasm; window.electroliner.memory = memory; }
   };
@@ -679,6 +697,27 @@ const VQ = '?v=' + (new URL(document.currentScript.src).searchParams.get('v') ||
       [0x8000, 'Reconstructions', 'a stand-in of its period and district for a building that is gone'],
     ]],
   ];
+  const QUALITY = [['Low', 'Low', 0], ['Medium', 'Med', 0], ['High', 'High', 0], ['Ultra', 'Ultra', 0]].map((q, i) => [q[0], q[1], QUALITY_MB[i]]);
+  const showHeld = (text) => {           // the dim line under the slider: what is held now (nothing to say until there is a simulator)
+    const o = $('settings').querySelector('.qnow'); if (!o) return;
+    o.textContent = text || (wasm && memory ? 'Held now: ' + Math.round(heldBytes() / 1048576) + ' MB' : '');
+  };
+  const showQuality = (q) => {
+    const o = $('settings').querySelector('.qual'); if (!o) return;
+    o.querySelector('input').value = q;
+    o.querySelectorAll('.qt span').forEach((x) => x.classList.toggle('on', +x.dataset.q === q));
+  };
+  let qualityBusy = 0;
+  const setQuality = (q) => {
+    q = Math.max(0, Math.min(3, q | 0)); const changed = q !== quality; quality = q;
+    try { localStorage.setItem('electroliner.quality', String(quality)); } catch (x) {}
+    showQuality(quality);
+    if (!changed || !wasm || !wasm.el_quality) return;
+    // the scene is built again to the new level: said first, then done (the page stands still while it is)
+    showHeld('Building the scene again…'); document.body.style.cursor = 'progress';
+    clearTimeout(qualityBusy); qualityBusy = setTimeout(() => { applyQuality(); document.body.style.cursor = ''; showHeld(); }, 60);
+  };
+  setInterval(() => { if (dlg.open === 'settings' && !document.body.style.cursor) showHeld(); }, 500);
   let hideSrc = 0;
   try { hideSrc = (+localStorage.getItem('electroliner.hideSrc') || 0) & 0xffff; } catch (x) {}
   const setHide = (mask) => {
@@ -729,7 +768,13 @@ const VQ = '?v=' + (new URL(document.currentScript.src).searchParams.get('v') ||
   };
   {
     const body = $('settings').querySelector('.body');
-    let h = '<div class="grp">On the screen</div>';
+    // Render quality: a slider of four stops, each level's name over its stop and under it the most the page should hold at
+    // that level (QUALITY_MB: the program's memory and the mesh data together at the heaviest place on the line, the Loop,
+    // measured and rounded up; docs/DATA.md). The labels are set out over the travel of the slider's thumb (index.html).
+    let h = '<div class="grp">Render quality</div><div class="note">How far the scene is drawn in full, and how much the page holds. Ultra draws everything; each lower level draws the distance more simply, lets go of the line behind the train sooner and holds less: for a phone, or a computer that stutters. The figure under each level is the most memory the page should then hold, at the heaviest place on the line. A change builds the scene again, which takes a few seconds.</div>';
+    h += '<div class="qual"><div class="qt top">' + QUALITY.map((q, i) => `<span data-q="${i}"><b>${q[0]}</b><i>${q[1]}</i></span>`).join('') + '</div><input type="range" min="0" max="3" step="1" aria-label="Render quality">'
+      + '<div class="qt bot">' + QUALITY.map((q, i) => `<span data-q="${i}">${q[2]} MB</span>`).join('') + '</div></div><div class="qnow"></div>';
+    h += '<div class="grp">On the screen</div>';
     for (const [k, name, what] of VIEWS) h += `<div class="opt" data-view="${k}"><span>${name}<small>${what}</small></span><i class="sw"></i></div>`;
     h += '<div class="grp">Buildings</div><div class="note">Which buildings are drawn, by what each rests on. A building usually rests on more than one source; switching one off leaves out every building that rests on it.</div>';
     for (const [grp, opts] of SOURCES) {
@@ -739,6 +784,11 @@ const VQ = '?v=' + (new URL(document.currentScript.src).searchParams.get('v') ||
     body.innerHTML = h;
     body.querySelectorAll('.opt[data-bit]').forEach((o) => { o.onclick = () => { if (settled()) setHide(hideSrc ^ +o.dataset.bit); }; });
     body.querySelectorAll('.opt[data-view]').forEach((o) => { o.onclick = () => { if (settled()) setView(o.dataset.view); }; });
+    const qin = body.querySelector('.qual input');
+    qin.oninput = () => showQuality(+qin.value);                 // while it is dragged: the labels follow
+    qin.onchange = () => setQuality(+qin.value);                 // let go: the level is set
+    body.querySelectorAll('.qual .qt span').forEach((o) => { o.onclick = () => { if (settled()) setQuality(+o.dataset.q); }; });
+    showQuality(quality);
     $('settings').querySelector('.all').onclick = () => { if (settled()) setHide(0); };
     $('settings').querySelector('.ok').onclick = () => { if (settled()) showDlg(null); };
     setHide(hideSrc); setView(null);
@@ -1136,5 +1186,5 @@ const VQ = '?v=' + (new URL(document.currentScript.src).searchParams.get('v') ||
     requestAnimationFrame(frame);
   };
   requestAnimationFrame(frame);
-  window.electroliner = { wasm, stats, memory, menu, version };      // for checks from the console
+  window.electroliner = { wasm, stats, memory, menu, version, heldBytes, quality: () => quality };      // for checks from the console (heldBytes(): the program's memory and the mesh data held, in bytes)
 })();

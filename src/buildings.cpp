@@ -46,15 +46,16 @@ static Col pane_lamp(Col c, int type, bool shop, double h) {
     c.r = (u8)m_clamp(c.r * v, 0, 62); c.g = (u8)m_clamp(c.g * v, 0, 62); c.b = (u8)m_clamp(c.b * v, 0, 62);
     return c;
 }
-// trim: with its stone surround (or painted frame) and, on a dwelling, its sash bar; without, the pane alone (the render
-// quality's windows away from the track: quality.h, trimNear)
-static void windows(const Ctx& c, P2 a, P2 b, P2 n, double floorY, int levels, int type, int seed, int k0 = 0, bool trim = true) {
+// trimmed: with its stone surround (or painted frame) and, on a dwelling, its sash bar; without, the pane alone (the render
+// quality's windows away from the track, and above its trimLevels storeys: quality.h)
+static void windows(const Ctx& c, P2 a, P2 b, P2 n, double floorY, int levels, int type, int seed, int k0 = 0, bool trimmed = true) {
     double len = m_sqrt((b.x - a.x) * (b.x - a.x) + (b.z - a.z) * (b.z - a.z));
     if (len < 2.6) return;
     P2 d = {(b.x - a.x) / len, (b.z - a.z) / len};
     for (int k = k0; k < levels; k++) {
         double y = floorY + k * STOREY;
         bool shop = type == B_STORE && k == 0, works = type == B_INDUSTRIAL;
+        const bool trim = trimmed && k < quality().trimLevels;
         double pitch = shop ? 4.2 : works ? 3.6 : type == B_HOUSE ? 2.9 : 2.5;
         int nw = (int)((len - 0.6) / pitch);
         if (nw < 1) continue;
@@ -379,7 +380,7 @@ void building_emit(MeshBuilder& mb, const RouteData& rd, const SceneBuilding& b,
     bool detail = close || (passed && !LEAN);
     const bool leanPanes = passed && !detail && Q.leanPanes >= 2;
     const double away = close || (Q.trimNear >= QUALITY_ALL && Q.shopNear >= QUALITY_ALL) ? 0 : track_away(rd, cx, cz, ts, tlat);
-    const bool trim = away < Q.trimNear, shopsSeen = away < Q.shopNear;
+    const bool trim = away < Q.trimNear, shopsSeen = away < Q.shopNear, backWindows = close || Q.backWindows;
     // (and whether it stands near enough for its shops to be seen into, and which way the track lies from it)
     bool shopNear = close || m_abs(tlat) < Q.buildingNear; P2 toTrack = {0, 0};
     { Frame tf = route_frame(rd, ts); double sg = tlat > 0 ? -1.0 : 1.0; toTrack = P2{tf.r.x * sg, tf.r.z * sg}; }
@@ -462,8 +463,9 @@ void building_emit(MeshBuilder& mb, const RouteData& rd, const SceneBuilding& b,
         P2 nrm[4] = {{-ax.x, -ax.z}, {ay.x, ay.z}, {ax.x, ax.z}, {-ay.x, -ay.z}};
         for (int i = 0; i < 4; i++) {
             wall(c, q[i], q[(i + 1) % 4], nrm[i], base, eave, wallc);
-            if (detail && type == B_HOUSE) windows(c, q[i], q[(i + 1) % 4], nrm[i], floorY, levels, type, seed + i, 0, trim);
-            else if (!detail) farLamps(q[i], q[(i + 1) % 4], nrm[i], i);
+            const bool back = !backWindows && nrm[i].x * toTrack.x + nrm[i].z * toTrack.z < -0.5;      // (the render quality: no windows on the wall turned from the track)
+            if (detail && type == B_HOUSE && !back) windows(c, q[i], q[(i + 1) % 4], nrm[i], floorY, levels, type, seed + i, 0, trim);
+            else if (!detail || back) farLamps(q[i], q[(i + 1) % 4], nrm[i], i);
         }
         if (type == B_GARAGE && detail) {                   // the door, on one end
             P2 d = {q[1].x - q[0].x, q[1].z - q[0].z}; double l = m_sqrt(d.x * d.x + d.z * d.z); d.x /= l; d.z /= l;
@@ -556,8 +558,9 @@ void building_emit(MeshBuilder& mb, const RouteData& rd, const SceneBuilding& b,
         bool open = i < 64 && shopEdge[i];
         if (!open) wall(c, a, bb, nn, base, top - 0.22, wallc);
         wall(c, a, bb, nn, top - 0.22, top, showConfidence ? wallc : STONE);
-        if (!detail) farLamps(a, bb, nn, i, leanPanes && type == B_STORE && i < 64 && !street[i] ? 1 : 0);
-        if (detail && type != B_GARAGE) {
+        const bool back = !backWindows && !open && nn.x * toTrack.x + nn.z * toTrack.z < -0.5;
+        if (!detail || back) farLamps(a, bb, nn, i, leanPanes && type == B_STORE && i < 64 && !street[i] ? 1 : 0);
+        if (detail && type != B_GARAGE && !back) {
             windows(c, a, bb, nn, floorY, levels, type, seed + i, open || (type == B_STORE && i < 64 && !street[i]) ? 1 : 0, trim);      // (no shop windows on a wall that faces no street)
             if (type != B_INDUSTRIAL && l > 3 && trim)      // a band course under the parapet
                 panel(c, a, P2{(bb.x - a.x) / l, (bb.z - a.z) / l}, nn, 0, l, eave - 0.05, eave + 0.18, 0.07, showConfidence ? wallc : STONE);

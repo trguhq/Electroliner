@@ -184,11 +184,22 @@ static void car_shape_plain(MeshBuilder& mb, Col c) {
     }
     for (int e = -1; e <= 1; e += 2) { const double z = e < 0 ? -2.20 : 2.24; faceq(mb, V3{-0.84, 0.02, z}, V3{0.84, 0.02, z}, V3{0.84, 0.42, z}, V3{-0.84, 0.42, z}, V_DARK, V3{0, 0, (double)e}); }
 }
+// ... and as two boxes, for one seen from a long way off (carFar; a lean section's): the body, and on it the cabin with
+// dark glass all round under a roof of the body's colour. 20 triangles.
+static void car_shape_box(MeshBuilder& mb, Col c) {
+    auto box = [&](double z0, double z1, double hw, double y0, double y1, Col side, Col top) {
+        for (int sx = -1; sx <= 1; sx += 2) faceq(mb, V3{sx * hw, y0, z0}, V3{sx * hw, y0, z1}, V3{sx * hw, y1, z1}, V3{sx * hw, y1, z0}, side, V3{(double)sx, 0, 0});
+        for (int e = -1; e <= 1; e += 2) { const double z = e < 0 ? z0 : z1; faceq(mb, V3{-hw, y0, z}, V3{hw, y0, z}, V3{hw, y1, z}, V3{-hw, y1, z}, scale(side, 0.93), V3{0, 0, (double)e}); }
+        faceq(mb, V3{-hw, y1, z0}, V3{hw, y1, z0}, V3{hw, y1, z1}, V3{-hw, y1, z1}, top, V3{0, 1, 0});
+    };
+    box(-2.33, 2.36, 0.88, 0.12, 1.00, scale(c, 0.86), c);
+    box(-0.55, 1.40, 0.74, 1.00, 1.57, V_GLASS, c);
+}
 static const Col CAR_COLOURS[6] = {{24, 24, 26, 255}, {92, 28, 30, 255}, {30, 58, 44, 255}, {34, 44, 78, 255}, {150, 150, 146, 255}, {196, 186, 150, 255}};
 // a standing car as part of a larger mesh: at o, facing fwd
-void car_emit(MeshBuilder& mb, V3 o, V3 fwd, int colour, bool plain) {
+void car_emit(MeshBuilder& mb, V3 o, V3 fwd, int colour, int form) {
     MeshBuilder tmp;
-    if (plain) car_shape_plain(tmp, CAR_COLOURS[colour % 6]); else car_shape(tmp, CAR_COLOURS[colour % 6]);
+    if (form == 2) car_shape_box(tmp, CAR_COLOURS[colour % 6]); else if (form == 1) car_shape_plain(tmp, CAR_COLOURS[colour % 6]); else car_shape(tmp, CAR_COLOURS[colour % 6]);
     V3 z = normalize(V3{fwd.x, 0, fwd.z}) * -1.0, x = cross(V3{0, 1, 0}, z);
     u32 base = (u32)mb.v.n;
     for (int i = 0; i < tmp.v.n; i++) {

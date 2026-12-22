@@ -3094,14 +3094,14 @@ void lot_emit(MeshBuilder& mb, const World& w, const SceneLot& l, V3 anchor) {
             mb.tri(a, e, b); mb.tri(a, d, e);
         }
     // cars nose-in along one long edge, here and there (the render quality: plain ones away from the track, or far ahead)
-    bool plainCars = LEAN;
-    if (!plainCars && quality().carNear < QUALITY_ALL) { double ts, tl; route_locate(rd, l.x, l.z, ts, tl); plainCars = m_abs(tl) > quality().carNear; }
+    int carForm = LEAN ? quality().leanCars : 0;
+    if (!LEAN && quality().carNear < QUALITY_ALL) { double ts, tl; route_locate(rd, l.x, l.z, ts, tl); carForm = m_abs(tl) > quality().carFar ? 2 : m_abs(tl) > quality().carNear ? 1 : 0; }
     int slots = (int)(l.hl * 2 / 2.9), placed = 0;
     for (int k = 0; k < slots && placed < l.ncars; k++) {
         if (hash2(l.seed, k) > (double)(l.ncars - placed) / (slots - k)) continue;
         V3 p = c + u * (-l.hl + 1.6 + k * 2.9) + v * (l.hw - 3.2);
         p.y = world_ground(rd, p.x, p.z) + 0.10;
-        car_emit(mb, p - anchor, hash2(l.seed + 9, k) < 0.5 ? v : v * -1.0, (int)(hash2(l.seed + 3, k) * 5.99), plainCars);
+        car_emit(mb, p - anchor, hash2(l.seed + 9, k) < 0.5 ? v : v * -1.0, (int)(hash2(l.seed + 3, k) * 5.99), carForm);
         placed++;
     }
 }
@@ -6323,6 +6323,7 @@ const char* const WORLD_PART_NAMES[WORLD_PARTS] = {"ground", "track", "walls, ab
 // keepBase: the section is being built again in its other form, and the first group is kept as it stands; that group is
 // some three quarters of a section's building time in the city (the streets cut into the ground, most of all). Without lean
 // sections (Ultra) everything goes into the one mesh, in the order it always did.
+int WORLD_FORCE_FORM = 0;           // (the tools: 1 every section built in full, 2 every one lean, whatever the render quality would have there)
 bool WORLD_SPLIT_TEST = false;      // (the tools: build every section in two parts, lean first and then again in full, to prove the two parts make the one)
 static void build_section(World& w, int idx, bool full, bool keepBase = false) {
     const RouteData& rd = *w.route;
@@ -6572,16 +6573,13 @@ bool world_loaded_at(const World& w, double s) {
     int i = (int)(s / SECTION_LEN);
     return i >= 0 && i < w.nsections && w.sections[i].loaded;
 }
-// Is the stretch of line from a to b within `back` behind and `fore` ahead of s? Round the Loop the player's train may be on
-// the southbound line, up to 650 m from the place the line has at its s, and the line turns back on itself: the whole of
-// that stretch counts as where the train is while the train is on any of it.
-static bool stretch_within(const RouteData& rd, double a, double b, double s, double back, double fore) {
+// Is the section from a to b along the line to be in full for a train at s: within `back` behind it and `fore` ahead? Round
+// the Loop the player's train may be on the southbound line (Wells and Van Buren Streets), up to 650 m from the place
+// the line has at its s, with the buildings beside it in the sections of the line's own sides of the Loop: while the
+// train is anywhere on that round, every section of it is in full.
+static bool form_full(const RouteData& rd, double a, double b, double s, double back, double fore) {
     if (b > s - back && a < s + fore) return true;
-    if (rd.nalt > 1) {
-        const double z0 = rd.altS0 - 400, z1 = rd.altS1 + 400;
-        if (s > z0 && s < z1 && b > z0 - back && a < z1 + fore) return true;
-    }
-    return false;
+    return rd.nalt > 1 && s > rd.altS0 - 100 && s < rd.altS1 + 100 && b > rd.altS0 && a < rd.altS1;
 }
 void world_update(World& w, double s, int maxBuilds) {
     const Quality& Q = quality();
@@ -6597,13 +6595,13 @@ void world_update(World& w, double s, int maxBuilds) {
         bool keep = b > s - back - KEEP_MARGIN && a < s + fore + KEEP_MARGIN;
         if (sec.loaded && !keep) { section_free(w, sec); continue; }
         if (!want && !sec.loaded) continue;
-        const bool full = stretch_within(*w.route, a, b, s, fback, ffore);
+        const bool full = WORLD_FORCE_FORM ? WORLD_FORCE_FORM == 1 : form_full(*w.route, a, b, s, fback, ffore);
         if (maxBuilds && builds >= maxBuilds) continue;
         if (!sec.loaded) {
             if (WORLD_SPLIT_TEST) { build_section(w, i, false); section_free(w, sec, true); build_section(w, i, true, true); }
             else build_section(w, i, full);
             builds++;
-        } else if (sec.full != full && (full || !stretch_within(*w.route, a, b, s, fback + KEEP_MARGIN, ffore + KEEP_MARGIN))) { section_free(w, sec, true); build_section(w, i, full, true); builds++; }
+        } else if (sec.full != full && (full || !form_full(*w.route, a, b, s, fback + KEEP_MARGIN, ffore + KEEP_MARGIN))) { section_free(w, sec, true); build_section(w, i, full, true); builds++; }
     }
     // distant ground: tiles within reach of the track and within sight of the train
     V3 here = route_frame(*w.route, s).p;
