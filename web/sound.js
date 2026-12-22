@@ -1,6 +1,7 @@
 // Sound, synthesized: nothing here is a recording. Tones are FM voices (a sine carrier whose
 // frequency a second sine swings: the ratio of the two frequencies sets the timbre, the depth
-// of the swing its brightness), the rest filtered noise. The simulator says each frame what
+// of the swing its brightness), the rest filtered noise, and the blows of the wheels on the rail
+// joints pulses into resonators (jointVoice). The simulator says each frame what
 // there is to hear (src/sound.cpp, SND_*): the driven train's speed, power and brake, and the
 // other sources near by with distance, Doppler factor (by which every pitch here is multiplied)
 // and the way to each from the camera: each is placed round the listener by a PannerNode, so that
@@ -132,6 +133,8 @@ window.ElSound = (() => {
   // Each part is a resonator (a bandpass filter: struck, it rings at its frequency and falls to a tenth in 0.73 Q
   // cycles) and the blow a pulse into all of them: a steady 1 through a gain opened for 4 ms. The resonators stand
   // ready, so a blow creates no nodes: it is three events on the exciter's gain (`click` made eight nodes a blow).
+  // Nothing in it is noise (until 0.1.99 each knock had a tick of noise at 2 kHz with it: a dozen a second ran
+  // together into a hiss).
   // At speed the blows come quicker and harder and the pulse is shorter (so a little sharper), and every part is
   // damped more, so that each blow stays apart from the next: at 80 mph the truck's thud is under a tenth before the
   // second axle strikes, 56 ms on, and the body's boom under a hundredth well before the next joint.
@@ -141,7 +144,7 @@ window.ElSound = (() => {
   const JOINT = { tick: [1000, 5, 0.0550], ring: [430, 6, -0.1179], knock: [150, 2.4, 0.3103], truck: [85, 3.5, -0.1818], frame: [176, 6, 0.1787],
                   body: [48, 4, -0.1088], span: [68, 8, -0.0827], span2: [136, 8, 0.1344], ground: [72, 3.5, -0.1587] };
   const J_RISE = 0.001, J_FALL = 0.003, J_LEAD = 0.01;      // s: the pulse; and how far ahead a blow is set (a pulse set for "now" could be half over before it is played)
-  // full: the driven train's (every part); otherwise another train's (ring, knock and ground only)
+  // full: the driven train's (every part); otherwise another train's (tick, ring, knock and ground only)
   function jointVoice(dest, full) {
     const src = ctx.createBufferSource(), exc = ctx.createGain(), out = ctx.createBiquadFilter();
     src.buffer = oneBuf; src.loop = true; exc.gain.value = 0; src.connect(exc); src.start();
@@ -153,7 +156,7 @@ window.ElSound = (() => {
       return { k, b, g, f: k[0], q: k[1], w: 0 };
     };
     const P = {};
-    for (const name of full ? ['tick', 'ring', 'knock', 'truck', 'frame', 'span', 'span2'] : ['ring', 'knock', 'ground']) P[name] = part(name);
+    for (const name of full ? ['tick', 'ring', 'knock', 'truck', 'frame', 'span', 'span2'] : ['tick', 'ring', 'knock', 'ground']) P[name] = part(name);
     if (full) { const late = ctx.createDelay(0.05); late.delayTime.value = 0.012; exc.connect(late); from = late; P.body = part('body'); }
     // a part's pitch (f, times this joint's own `pitch`), damping and level (w: the peak it is to reach for a blow of strength 1)
     // from time t; only what has changed is set
@@ -180,7 +183,8 @@ window.ElSound = (() => {
           set(P.body, 46 + 6 * u, 4.8 - 2 * u, (inside ? 0.15 : 0.05) * lo, t);
           set(P.span, 60 + 0.45 * v, 9 - 3 * u, (inside ? 0.08 : 0.06) * steel, t); set(P.span2, 120 + 0.9 * v, 9 - 3 * u, (inside ? 0.05 : 0.04) * steel, t);
         } else {
-          set(P.ring, 430, 6, 0.14 / (1 + far / 60), t, dop); set(P.knock, 135 + 30 * u, 2.4, 0.26 / (1 + far / 200), t, dop);
+          // (what is bright in it is lost first with distance; the ground's part carries)
+          set(P.tick, 1000, 5, 0.07 / (1 + far / 40), t, dop); set(P.ring, 430, 6, 0.19 / (1 + far / 60), t, dop); set(P.knock, 135 + 30 * u, 2.4, 0.26 / (1 + far / 200), t, dop);
           set(P.ground, 72, 3.8 - u, 0.30 * (small ? 0.75 : 1), t, dop);
         }
         const k = (1 - 0.2 * u) * (second ? 1.25 : 1);      // (the pulse shorter or longer, and as much in it)
@@ -348,7 +352,7 @@ window.ElSound = (() => {
       // other sounds are measured from, ASSUMED. And nearer than 14 m, as from the camera before the train's nose, it is held
       // to what it is from 17 m: at speed on a steel span the running noise alone reached 0.97 of full scale there in the
       // loudest minute measured, and the blows on top of it went over.)
-      if (v > 0.6) { const g = clamp(v / 7, 0.4, 1) * (0.9 + 0.25 * clamp(v / 36, 0, 1)) * (inside ? 1 : distGain(Math.max(h[OWN_DIST] + 3, 17), 14, 900) / Math.max(og, 1e-4));
+      if (v > 0.6) { const g = clamp(v / 7, 0.35, 1) * (0.9 + 0.25 * clamp(v / 36, 0, 1)) * (inside ? 1 : distGain(Math.max(h[OWN_DIST] + 3, 17), 14, 900) / Math.max(og, 1e-4));
         const p1 = 0.95 + 0.1 * Math.random(), g1 = g * (0.85 + 0.3 * Math.random());
         own.joint.hit(now, g1, p1, v, inside, steel, 1, 0, false); own.joint.hit(now + WHEELBASE / v, g1 * (0.72 + 0.2 * Math.random()), p1, v, inside, steel, 1, 0, true); }
     }
@@ -394,7 +398,7 @@ window.ElSound = (() => {
         e.rumble.set(g * 0.55 * clamp(tv / 2.5, 0, 1) * Math.pow(clamp(tv / 26, 0.02, 1.6), 0.42) * 1.95, 0, tv, 0.65);
         e.run += tv * dt;
         // (after 0.2.63: its joints as the driven train's, by the parts that carry: the knock, and the thud of its trucks through the ground)
-        if (e.run > RAIL / 2) { e.run %= RAIL / 2; if (tv > 0.6) { const jg = g * clamp(tv / 7, 0.4, 1) * (0.9 + 0.25 * clamp(tv / 36, 0, 1)); e.joint.hit(now, jg, 1, tv, false, 0, dop, d, false); e.joint.hit(now + WHEELBASE / tv, jg * 0.86, 1, tv, false, 0, dop, d, true); } }
+        if (e.run > RAIL / 2) { e.run %= RAIL / 2; if (tv > 0.6) { const jg = g * clamp(tv / 7, 0.35, 1) * (0.9 + 0.25 * clamp(tv / 36, 0, 1)); e.joint.hit(now, jg, 1, tv, false, 0, dop, d, false); e.joint.hit(now + WHEELBASE / tv, jg * 0.86, 1, tv, false, 0, dop, d, true); } }
         e.horn.set((fl & 1) !== 0, (fl & 8) ? 2 : (fl & 4) ? 0 : 1, dop, g * 0.9);
         if ((fl & 2) && now >= e.at) { e.at = now + 0.46; strike(e.pan, 520 * dop, 1.41, 5, g * 0.6, 0.95, now); }
       } else if (k === 2) {           // a crossing's bell: a gong struck three times a second
