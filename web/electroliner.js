@@ -1242,11 +1242,25 @@ const VQ = '?v=' + (new URL(document.currentScript.src).searchParams.get('v') ||
   };
 
   let last = performance.now();
+  // Out of sight (a phone's page put in the background, another tab or app in front): the run stands still and is silent
+  // until the page is seen again, and goes on at once when it is. The frames stop of themselves while the page is hidden,
+  // but the sound played on: the audio is suspended and taken up again (the title screen's music with it, which runs on
+  // the same context), and the first frame back takes no time. (If the browser will not take the audio up without a
+  // touch, the next touch does: sound.start() on a gesture.)
+  let away = false;
+  const awayNow = (hid) => {
+    if (hid === away) return; away = hid;
+    const c = sound && sound.ctx;
+    if (hid) { if (c && c.state === 'running') { try { const q = c.suspend(); if (q && q.catch) q.catch(() => {}); } catch (x) {} } }
+    else { last = performance.now(); if (c && c.state !== 'running' && c.state !== 'closed') { try { const q = c.resume(); if (q && q.catch) q.catch(() => {}); } catch (x) {} } }
+  };
+  document.addEventListener('visibilitychange', () => awayNow(document.hidden));
+  addEventListener('pagehide', () => awayNow(true)); addEventListener('pageshow', () => awayNow(document.hidden));
   const frame = (now) => {
     const dpr = Math.min(devicePixelRatio || 1, 2);
     const w = Math.round(canvas.clientWidth * dpr), h = Math.round(canvas.clientHeight * dpr);
     if (canvas.width !== w || canvas.height !== h) { canvas.width = w; canvas.height = h; }
-    wasm.el_frame(menu.open || dlg.open ? 0 : (now - last) / 1000, w, h); last = now;
+    wasm.el_frame(menu.open || dlg.open || document.hidden ? 0 : (now - last) / 1000, w, h); last = now;
     if (loadEl && loadEl.isConnected && !loadEl.classList.contains('done')) { loading(1); loadEl.classList.add('done'); setTimeout(() => loadEl.remove(), 400); }
     if (sound) { views(); const sp = wasm.el_sound() >> 2; sound.update(f32.subarray(sp, sp + 234),      /* SND_FLOATS: 18 + 24 x 9 */ menu.open || !!dlg.open || document.hidden); }
     hud();
