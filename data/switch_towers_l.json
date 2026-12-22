@@ -848,7 +848,6 @@
    },
    "deck_rail": [],
    "fitted": [
-    "placed by s_m 26890.5 and offset_m -14.5 (midway between the model's two southbound tracks where they are 7.1 m apart), 34.5 m south of the record's place at s 26,925, where they are 4.4 m apart: the northernmost place on the model's platform where a tower 3.0 m wide stands 0.45 m beyond a train's side on both tracks; the platform as drawn runs on 17 m beyond it",
     "standing_on ground -> platform (floor_above_rail_m is the platform's level), with no deck of its own: it stands on the model's island platform",
     "placed by s_m 26887 and offset_m -14.6 (midway between the model's two southbound tracks where they are 7.2 m apart), 38 m south of the record's place at s 26,925, where they are 4.4 m apart: the northernmost place on the model's platform where a tower 3.0 m wide stands 0.45 m beyond a train's side on both tracks; the platform as drawn runs on 20 m beyond it"
    ]
@@ -1143,7 +1142,6 @@
     "why": "moved 11.9 m west, over the east end of the inbound platform as the model draws it (the record's place is 10 m beyond that end; its tolerance along the track is 25 m), and 1.57 m north, so that the frame's legs stand on the platform 0.45 m beyond a train's side on the model's Kenwood track, which runs on past the platform's end here and does not end under the tower as in life"
    },
    "fitted": [
-    "moved 11.9 m west and 1.15 m north, onto the model's platform end and clear of the Kenwood track (shift_m)",
     "moved 11.9 m west and 1.57 m north, onto the model's platform end and clear of the Kenwood track (shift_m)"
    ]
   },
@@ -1342,8 +1340,6 @@
     "why": "its north wall stood 1.65 m from the centre line of the model's south track in Lake Street: moved 0.53 m south, for its band to stand 0.45 m beyond a train's side (its middle 4.2 m from that track; the record asks 3.9 m)"
    },
    "fitted": [
-    "moved 0.30 m south, clear of the south track (shift_m)",
-    "moved 0.52 m south, clear of the south track (shift_m)",
     "moved 0.53 m south, clear of the south track (shift_m)"
    ]
   },

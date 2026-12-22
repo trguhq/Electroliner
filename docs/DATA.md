@@ -8217,3 +8217,133 @@ While the High-vis HUD is on (it has the time, the next stop, the next signal an
 the foot of the screen shows only the speed, in the High-vis HUD's figure size (40 px), and the power and brake bar. With
 the High-vis HUD off it is the whole readout as before (the owner's instruction, 22 December 2026). The rows are still
 filled in while hidden, so the page's own checks read them as before. `web/index.html` (`#hud.slim`), `web/electroliner.js`.
+
+## Switch towers: one model drawn from settings records, and twenty-five towers set out clear of the tracks (not yet published)
+
+The owner: "model all relevant switch towers along the line with glass windows and lighted interiors as appropriate",
+then "all the el towers and towers up the lines we run". Tower 18 had its own model (above). This is that model made
+general, the records it is drawn from, and every tower of the three record files set out in the world.
+
+- **The model** (`src/switch_tower.cpp`, `src/switch_tower.h`). One tower drawn from a row of settings
+  (`struct SwitchTower`): a rectangle of one or two storeys (the lower one may be smaller, the room overhanging it on
+  brackets or on a concrete shaft) in wood, sheet metal, brick, concrete or stucco; a roof hipped, gabled, flat or of one
+  slope, seamed or plain; the upper windows cut through the walls, each with reveals, casing, sashes and CLEAR GLASS in
+  the section's own mesh (the depots' and Tower 18's glass), so that the room shows through; the lower storey's windows
+  dark panes; doors; a bay; a band and sill course; an outside stair, straight or turned; a stovepipe or brick stack;
+  awnings; a lean-to or a one-storey room against a side; a name board. It stands on planking over floor beams run to
+  the 'L' track's girders, on brackets off the structure's side, on a concrete base in the ground (with a basement's
+  windows where it is high), on legs over a platform's canopy or the ground, or on a platform's own deck. Inside: an
+  interlocking machine against the wall toward the track (a desk-high case of small levers, a frame of tall levers, or
+  the cabinet with a track diagram of the 1943 towers), a stool, a desk, a stove under the pipe, lamps hung from the
+  ceiling. Every face of the room is a surface its lamps light (a normal of length 2 and the lamps' threshold in the
+  alpha, `gfx.h`), as Tower 18's is; a lamp or two on goosenecks outside light what is under them. A tower not manned
+  in 1950 (`lit_at_night: false`: 43rd, Dempster Street) keeps its room and stays dark. Far off (beyond 1,665 m) a
+  plain form is drawn: the masses, the roof, the upper windows as panes that light at dusk. Triangles, near: 1,347
+  (Granville) to 2,648 (Wilson), of which 14 to 56 are glass; far: 38 to 100. (Tower 18: 3,855 and 66.) ASSUMED for
+  every tower: the furniture and where it stands, the room's colours, the steel under a tower on the structure. No
+  texture, no figure.
+- **The records** (`data/switch_towers.json` for the Loop and the South Side, `data/switch_towers_l.json` and
+  `data/switch_towers_nsl.json` from the two sections above; every `data/switch_towers*.json` is read). One record a
+  tower: `name`, `line`, `stood_june_1950` (a "no" is left out), `built`, `gone`, `lat`, `lon`, `place_note`, `side`,
+  `standing_on` (structure, cantilever, ground, canopy, posts, platform), `floor_above_rail_m`, `plan_m` (across the
+  track, along it), `storeys`, `eaves_m` (above the lower floor), `roof` (`kind`, `pitch_deg`, `overhang_m`, `cover`,
+  `colour`, `ridge`, `falls`), `cladding`, `colour`, `trim` (colour words, or red, green and blue from 0 to 1),
+  `upper_windows` and `lower_windows` (a count for each side, `sill_m`, `head_m`, `kind`), `bay`, `stair` (`from`,
+  `runs`, `outside`), `door` (`storey`, `side`), `chimney`, `awning`, `sign`, `machine` (`kind`, `levers`),
+  `lit_at_night`, `sources`, `confidence` (4 measured or several clear views, to 1 no view), `assumed`, `estimated`,
+  `note`. Added for the model, all optional: `upper_floor_m` (the room's floor above the lower one);
+  `upper_layout` and `lower_layout` (for a side, each opening's `at_m` from the wall's left end as seen from
+  outside, `width_m`, `sashes`, and its own `sill_m`, `head_m`, in place of an even row); `front` (the side the
+  machine stands against); `facing_deg` (the bearing of the tower's own north where the track beside it does not give
+  it, or "bearing N" in `long_axis`); `s_m` and `offset_m`, or `model_hint`, a place along this model's own line and
+  to the right of it, which holds where it and the latitude and longitude disagree; `shift_m` (`east`, `north`, or
+  `own_east`, `own_north` in the tower's frame, and `why`: a move made to clear a track); `placed: false` with
+  `placed_note` (the record kept, nothing drawn); `lower_door`; `door.at_m`; `chimney` as `kind`, `east_m`, `south_m`
+  or `at`; `shed` (a lean-to: `side`, `at_m`, `width_m`, `depth_m`, `height_m`); `annex` (a one-storey room:
+  `side`, `length_m`, `width_m`, `height_m`, `windows`, `in_plan` where `plan_m` takes it in); `deck_m` (how far the
+  planking reaches beyond each wall) and `deck_rail` (the edges railed); `base` (`above_ground_m`, `windows`);
+  `colour_upper`, `sash`; `lamps_outside`; `fitted` (what the fitting pass changed in a record, and why).
+- **Setting out** (`tools/build_switch_towers.py`, `make towers`; writes `src/gen/switch_towers.cpp`; a second or
+  two, no downloads; run it without LINE and again after any change to the route, the side tracks or a record). Each
+  tower's place is its latitude and longitude by the route's projection (`build/route_meta.json`). Its own "east" is
+  the way along or square to the nearest track that lies nearest east, so its sides can be named by the compass; the
+  nearest track is sought among the route's track and those beside it, the southbound line round the Loop and every
+  side track (`src/gen/branches.cpp`, followed as the cubic the game draws). The rail level is that track's. Its
+  section on each line follows the side tracks' rule, so a tower is drawn in the main line's world and the Evanston
+  line's wherever its section is (Linden Tower in the Evanston line's only; the North Shore's six in the main
+  line's only). A deck on the structure is fitted to the tracks round it (kept 1.45 m from a centre line; a railing
+  only on an edge 2.85 m or more from one), and a lamp on a wall a track passes within 3.3 m is hung above the cars
+  or left out. A record need give little: what it leaves out is set to what is usual and PRINTED tower by tower
+  ("set by this tool": for nineteen towers the room's floor, taken 2.5 to 2.95 m under the eaves; for eight no
+  machine was recorded and a desk-high one of 12 levers is drawn). `src/world.cpp` calls `switch_towers_build`
+  beside `tower18_build`.
+- **Tower 12** (Van Buren Street and Wabash Avenue; 1897, out of service 1 November 1963, down about 1969).
+  SOURCED (chicago-l.org's tower page): two storeys inside the junction, west of the southbound straight track; belt
+  course, hipped roof, a stovepipe, a door at track level, an outside stair, hand levers. From K. L. Manaugh's
+  colour view of 13 May 1942 (from a building east of Wabash) and Jerry Appleman's of June 1964 (from Van Buren
+  Street): ESTIMATED 2.8 m by 6.8 m, room floor 2.9 m, eaves 5.4 m (two oil drums, men and a car beside it give 37
+  pixels to the metre in 1964); the windows of the east and west sides; brown walls, near-black trim and a grey
+  seamed roof AS IN 1942 (by 1964 it was cream and green). ASSUMED: the north end, the stair's place (no view shows
+  it: hung off the north end of the west side), 20 levers, the awnings up. The junction drawn is today's (with the
+  track of 1993 across the triangle the tower stood in): the tower stands in what is left of the triangle, MOVED
+  0.65 m south of the triangle's middle for its stair to clear the curve from Van Buren Street.
+- **Tower 8** (Van Buren and Wells Streets; 1897, closed 11 October 1955). SOURCED: "a two-story affair set south of
+  the junction, cantilevered off the elevated structure". From the views of 1937 and the 1940s looking west:
+  ESTIMATED 2.6 m square below, the room standing out 0.7 m toward the tracks on brackets, room floor 3.1 m, eaves
+  5.6 m, a steep straight stair up the east side to a door. ASSUMED: the south and west sides, the lower door on the
+  west, dark green with white trim (the views are not in colour), 16 hand levers. It stands at the place
+  `tools/tower8.py` gives (TOWER8) and takes the place of the plain stand-in drawn with the junction
+  (`build_tower8` in `src/world.cpp`, taken out).
+- **Harrison Junction tower** (Harrison Street and Holden Court; 1902, down soon after 1964). SOURCED: in the gore
+  between the track to the Congress stub and the southbound main track (text; the diagram of 1913). From the view of
+  about 1925 looking north and Thomas H. Desnoyers's of 22 July 1949 from State Street: ESTIMATED 3.0 m by 3.25 m,
+  room floor 3.2 m, eaves 5.5 m, a gabled roof, sheet metal, three windows south, one west under an awning, a
+  landing at the north-west corner and one flight down to the north, a boarded enclosure under the landing (drawn as
+  a lean-to). ASSUMED: the east and north sides, light grey with white trim (not a colour view), 10 hand levers, that
+  it was manned after dark in 1950. Its west wall is 2.2 m from the stub track's centre line as drawn. The switch to
+  the stub and the diamond south of it are not laid in the model; the signal on its west wall is not drawn.
+- **Roosevelt Tower** (the 12th Street tower of 1907, closed 21 January 1963). SOURCED: "a small, two-level wooden
+  building located at the south end of the 12th Street station southbound platform", staffed 6 a.m. to 1.15 a.m. in
+  1913. NO VIEW OF THE TOWER WAS FOUND (two views of 1963 and 1966 look north along the platform from its upper
+  floor, it seems): its whole form is ASSUMED, confidence 1: 2.6 m by 3.6 m, a hipped roof, dark green as the
+  platform's fittings in 1966, an outside stair up its west side, a lean-to on its north side, 8 levers. The model's
+  southbound platform is some 80 m shorter than the platform of 1950, so the tower stands at the modelled
+  platform's end, about 50 m north of its true place.
+- **The other twenty-two records fitted** (each change is written in the record's `fitted` list, with its reason).
+  *West Shore Tower* (the Metropolitan's bridge tower, "probable" and optional) is NOT PLACED: the model's four
+  tracks at the bridge's west end are 4.2 to 4.3 m apart with no room between the pairs. *Howard Tower* stands on
+  the model's island platform 38 m south of its record's place, the northernmost point where a tower 3.0 m wide
+  clears both southbound tracks. *Indiana Tower* is moved 11.9 m west and 1.6 m north onto the end of the inbound
+  platform as drawn, clear of the Kenwood track, which in the model runs on past the platform's end. *Market Tower
+  (Lake Street)* 0.53 m south; *Wilson Tower* 0.03 m west; *17th Tower* stands by its `model_hint`, west of the
+  southbound track (3.5 m from the standing tower's place on today's map, which the model's track runs through);
+  *Montrose* and *Lawrence* by theirs, 2.0 m from their latitude and longitude. *Lawrence Tower*'s cornice is 0.2 m,
+  not the 0.5 m estimated, for a cabin between tracks 6.9 m apart. *Wilson Tower* is drawn as its record's note has
+  it, a two-storey tower 8.5 m long and a one-storey room against its north end. Of the North Shore's six, *Tower
+  KO*, *Ryan* and *Racine* are moved 1.7 to 1.8 m so that the wall toward the track stands where the `place_note`
+  has it (5.0, 4.5 and 4.3 m from that track's centre line; `offset_m` had been laid off from another line), and
+  *South Upton* 3.8 m south, its north wall 4.5 m from the branch's track as drawn. Not drawn: the stair and door
+  of the two concrete towers of 1943 (17th, Armitage: their records put the door at a storey of the shaft, which the
+  model draws blank) and Indiana's stair up through the canopy. Clark Junction's wedge-shaped plan is drawn as its
+  mean rectangle.
+- **Clear of every track** (`tools/check_switch_towers.py`, run by `make towers`). Each part of each tower (deck,
+  railings, lower storey, band and upper storey, eaves, stair, awnings, lamps, lean-to, legs, base) against the
+  nearest centre line of any track drawn: within a car's height (above the ties, under the tallest roof, 3.84 m
+  over the rail) nothing may stand nearer than a train's side (1.50 m), the swing of a car on the curve there and
+  0.45 m of room; a deck at the ties' level keeps 1.30 m off, a platform's deck 1.55 m. All twenty-five are clear.
+  Least room beyond a train's side: 43rd 0.47 m, Indiana 0.46 (a leg), 17th 0.93, Roosevelt 0.45 (its deck is the
+  platform's own edge line; its wall 0.54), Harrison 0.62, Tower 8 1.04, Tower 12 0.46 (the stair, by a curve of
+  35 m radius where a car swings 0.60 m), Market (Metropolitan) 2.18, Market (Lake Street) 0.46, North Water 0.90,
+  Chicago 0.60 (a leg), Armitage 1.27, Clark 1.96, Montrose 0.66, Wilson 0.47, Lawrence 0.47 (its eaves), Granville
+  0.57, Howard 0.48, Linden 6.42, Dempster Street 2.57, KO 3.41, South Upton 2.89, Kenosha 4.72, Racine 2.67, Ryan
+  2.88.
+- **Not right, and known.** Roosevelt Tower's form is a guess, and its place 50 m off. Tower 12 keeps the colours of
+  1942 because that is the nearest colour view before 1950; when it was repainted is not known. The 'L' towers'
+  colours of 1950 are mostly ASSUMED in their records (Wilson, Lawrence, Granville, Howard, Linden and Clark were
+  photographed only earlier or later). A ground tower between tracks that the model carries above the ground
+  (Lawrence is one) has its concrete base stopped 1.2 m under its recorded ground rather than run down to the model's.
+  The platform edge at Indiana is 0.6 m from the Kenwood track's centre line as drawn (the station's, not the
+  tower's). Photographs were looked at and none is committed.
+- **Checks.** The picture tool builds; the two sources compile for the web as objects with nothing undefined but the
+  game's own symbols, and the generated rows are plain data. Every tower was rendered by day and at 9 p.m., and
+  those with photographs beside them. No tests, no web build and no scene build were run for this.

@@ -7,7 +7,8 @@
 #   make serve   serve web/ on http://localhost:8080
 #   make bump    next version number (do this before every push)
 #   make maps    redraw the start screen's maps (needs build/scene_map.json from tools/build_scene.py)
-#   make towers  set out the switch towers (src/gen/switch_towers.cpp) from data/switch_towers*.json
+#   make towers  set out the switch towers (src/gen/switch_towers.cpp) from data/switch_towers*.json, and check each stands
+#                clear of every track (tools/check_switch_towers.py: run it after any change to the tracks)
 #   make route   rebuild the route table from map and elevation data (add FETCH=1 to download)
 CXX      := clang++
 CXXFLAGS := -std=c++17 -O2 -Wall -Wextra -fno-exceptions -fno-rtti
@@ -86,6 +87,7 @@ route:
 
 towers:
 	python3 tools/build_switch_towers.py
+	python3 tools/check_switch_towers.py | sed -n '/^Summary/,$$p'
 
 clean:
 	rm -rf build/wasm build/test build/shot build/shots
