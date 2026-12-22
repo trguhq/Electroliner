@@ -295,7 +295,7 @@ void cta_init(Cta& c, const RouteData& rd, const SceneData& sc) {
         c.stops[c.nstops] = st.s; c.stopKind[c.nstops++] = kind;
     }
     if (c.nstops) c.s1 = c.stops[c.nstops - 1];
-    c.pcol = -1; c.rolling = false;
+    c.pcol = -1; c.rolling = false; c.nrt = 0;
     c.limit = nullptr; for (int i = 0; i < CTA_MAX_PATHS; i++) c.plim[i] = nullptr;
     for (int i = 0; i < CTA_MAX_TRAINS; i++) c.trains[i].live = false;
 }
@@ -308,7 +308,7 @@ static void spawn(Cta& c, int dir, double clock, int weekday) {
         CtaTrain& t = c.trains[i];
         if (t.live) continue;
         int cars; headway(clock, weekday, &cars);
-        t.live = true; t.go = false; t.line = 0; t.dir = dir; t.cars = cars; t.v = 0; t.dwell = DWELL;
+        t.live = true; t.go = t.goN = false; t.why = 0; t.line = 0; t.dir = dir; t.cars = cars; t.v = 0; t.dwell = DWELL;
         t.pattern = skipStop(clock, weekday) ? 1 + (c.count[dir > 0] & 1) : 0;
         c.count[dir > 0]++;
         if (dir > 0) { t.s = c.s0 + t.cars * (CAR_L + CAR_GAP); t.next = 0; t.v = CRUISE * 0.6; t.dwell = 0; }     // up from the subway, already moving
@@ -327,8 +327,13 @@ static V3 path_at(const CtaPath& P, double d) {
 static V3 train_at(const Cta& c, const RouteData& rd, const CtaTrain& t, double back) {
     if (t.line) return path_at(CTA_PATHS[t.line - 1], t.s - back);
     double s = t.s - t.dir * back; int col = t.dir > 0 ? 0 : 1;       // northbound on track 3, next to ours; southbound on track 2
-    Frame f = route_frame(rd, s); double o = route_track(rd, s, col); if (o >= TRACK_ABSENT) o = route_southbound(rd, s);
-    (void)c; return f.p + f.r * o;
+    // (After 0.2.63.) By the main line's own data, whatever line is driven: the North-South route is all on the main line. Another
+    // line's own data begins at Howard Street's platforms and has the middle pair for its first 100 m only (the Evanston
+    // line's, to s = 26,900): the last car of an eight-car train standing at Howard Street, 20 m beyond that, was drawn
+    // across on the southbound track, through the North Shore's and the Evanston trains there.
+    const RouteData& m = route_howard_dempster;
+    Frame f = route_frame(m, s); double o = route_track(m, s, col); if (o >= TRACK_ABSENT) o = route_southbound(m, s);
+    (void)c; (void)rd; return f.p + f.r * o;
 }
 V3 cta_train_point(const Cta& c, const RouteData& rd, int train) { return train_at(c, rd, c.trains[train], 0); }
 void cta_player(Cta& c, int col, double front, int dir, double len, double v, V3 at) { c.pcol = col; c.ps = front; c.pdir = dir; c.plen = len; c.pv = v; c.pat = at; }
@@ -407,6 +412,211 @@ static void sight(const Cta& c, int i, int j) {
         if (SEEW[i][j] < 0) for (int e = 0; e < NLOOK; e++) { double dx = a.x - LOOK[j][e].x, dz = a.z - LOOK[j][e].z; if (dx * dx + dz * dz < 2.3 * 2.3) { SEEW[i][j] = (k - k0) * P.step; break; } }
     }
 }
+// ---- the North Shore's own trains (after 0.2.63) ----
+// The North Shore's other trains run to their timetable on the line's own two tracks (src/nsl.cpp): northbound on ours,
+// southbound on the track beside it and, round the Loop, on the line by Wells and Van Buren Streets. The courses lie on
+// those tracks for miles (the Ravenswood and the Evanston Express on both, Tower 12 to Clark junction and to Howard
+// Street), come onto them at junctions and cross them (Lake Street at Tower 18, the Metropolitan at Tower 8, the Ravenswood
+// at Clark junction, the Evanston trains at Howard Street). Up to 0.2.63 neither family knew of the other.
+//
+// Which points of each course lie on those two tracks is measured on the ground, once for the line in use: within
+// NS_TOL of the track's centre line and at its height. NTRK: 0 the northbound track, 1 the southbound, -1 neither; NSAT:
+// how far along the line (round the Loop the southbound line's own distances, which run on from the track's at each end).
+// The courses' own marks (CtaPathPt.col and .s, which the player's train is still kept clear by) do not serve: they are
+// made for the Evanston line, on which the courses were found, so that on the main line the Evanston trains cross our
+// track north of Howard Street unmarked (s = 26,971) and stand to turn back on the southbound track with a distance some
+// 30 m out; and a crossing at a wide angle is marked only if one of the course's points, 3 m apart, happens to lie
+// within 0.7 m of the track.
+bool CTA_BLIND = false;
+// NTRK also marks, 2 for the northbound track and 3 for the southbound, the points either side of such a stretch that are
+// within NS_WIDE of the track: there a car's corner already stands in the way of a car on the track (two cars 2.65 m wide),
+// though the course is not yet on it, or no longer. Tracks side by side are 2.75 m apart and more and are never marked so.
+const double NS_TOL = 1.6, NS_WIDE = 2.6;
+static signed char* NTRK[CTA_MAX_PATHS]; static float* NSAT[CTA_MAX_PATHS]; static int NMARK_GEN = -1; static double NREACH = 0;
+// From the marks: the places of each course where it crosses one of the two tracks (comes onto it and leaves it again
+// within 45 m), from the first point in the track's way to the last, along the course, and where a train waits for the
+// crossing (NXING: from, to, the waiting place); and on each of the two tracks the stretches of it at which any course
+// comes onto it or crosses it, along the line (NZONE): a train standing in one shuts that junction.
+// The waiting place: 35 m short of the crossing, or further back, where the train stands on one track and across no
+// switch or crossing of the line's tracks (the last 112 m of the course up to 12 m beyond its front all on one of them, or
+// all on none). At Clark junction that is on our own track 12 m short of the switch, not among the North-South tracks,
+// where a Ravenswood train held 35 m short of the southbound track and a North-South train each stood in the other's
+// way and neither could move (5:36 p.m., and every northbound train behind them for an hour).
+const int NXING_MAX = 8, NZONE_MAX = 48;
+static float NXING[CTA_MAX_PATHS][NXING_MAX][3]; static int NNXING[CTA_MAX_PATHS];
+static float NZONE[2][NZONE_MAX][2]; static int NNZONE[2];
+static void nsl_marks(const RouteData& rd) {
+    static V3 alt[2400]; static float alts[2400]; int na = 0;
+    double box[4] = {1e30, -1e30, 1e30, -1e30};
+    for (double q = rd.altS0 + 0.5; q < rd.altS1 && na < 2400; q += 1.0) {
+        Frame f; if (!route_alt_frame(rd, q, f)) continue;
+        alt[na] = f.p; alts[na++] = (float)q;
+        box[0] = m_min(box[0], f.p.x); box[1] = m_max(box[1], f.p.x); box[2] = m_min(box[2], f.p.z); box[3] = m_max(box[3], f.p.z);
+    }
+    const double L = route_length(rd);
+    NMARK_GEN = LINE_GEN; NREACH = 0; NNZONE[0] = NNZONE[1] = 0;
+    for (int p = 0; p < CTA_NPATHS && p < CTA_MAX_PATHS; p++) {
+        const CtaPath& P = CTA_PATHS[p]; NNXING[p] = 0;
+        if (!NTRK[p]) { NTRK[p] = (signed char*)el_alloc((usize)P.n); NSAT[p] = (float*)el_alloc(sizeof(float) * (usize)P.n); }
+        signed char* T = NTRK[p]; float* S = NSAT[p];
+        // how far each point is from each of the two tracks (as far as NS_WIDE matters), and where along the line
+        float* D = (float*)el_alloc(sizeof(float) * 4 * (usize)P.n);
+        for (int k = 0; k < P.n; k++) {
+            const CtaPathPt& a = P.pt[k]; float* d = D + 4 * k; d[0] = d[1] = 1e9f; d[2] = d[3] = 0;
+            double at = 0, lat = 0; route_locate(rd, a.x, a.z, at, lat);
+            // (no North Shore train runs south of Roosevelt Road; and not a track that passes over or under the line)
+            if (at > ROUTE_SOUTH0 && at < L - 1 && m_abs(lat) < 40 && m_abs(a.y - route_frame(rd, at).p.y) < 2.0) {
+                d[0] = (float)m_abs(lat); d[2] = (float)at;
+                if (!(at > rd.altS0 && at < rd.altS1)) { const double o = route_southbound(rd, at); if (o != 0) { d[1] = (float)m_abs(lat - o); d[3] = (float)at; } }
+            }
+            if (d[1] > NS_WIDE && na && a.x > box[0] - NS_WIDE && a.x < box[1] + NS_WIDE && a.z > box[2] - NS_WIDE && a.z < box[3] + NS_WIDE) {
+                double best = 1e30; int bq = 0;
+                for (int q = 0; q < na; q += 8) { const double dx = a.x - alt[q].x, dz = a.z - alt[q].z, e = dx * dx + dz * dz; if (e < best) { best = e; bq = q; } }
+                for (int q = bq > 8 ? bq - 8 : 0; q < na && q <= bq + 8; q++) { const double dx = a.x - alt[q].x, dz = a.z - alt[q].z, e = dx * dx + dz * dz; if (e < best) { best = e; bq = q; } }
+                if (best < NS_WIDE * NS_WIDE && m_abs(a.y - alt[bq].y) < 2.0) { d[1] = (float)m_sqrt(best); d[3] = alts[bq]; }
+            }
+            const int trk = d[0] < NS_TOL ? 0 : d[1] < NS_TOL ? 1 : -1;
+            T[k] = (signed char)trk; S[k] = trk < 0 ? 0 : d[2 + trk];
+            if (trk >= 0 && S[k] > NREACH) NREACH = S[k];
+        }
+        // each stretch on a track: the points in its way either side of it; a crossing; the junction it makes on the track
+        for (int a = 0; a < P.n; a++) {
+            const int K = T[a]; if (K != 0 && K != 1) continue;
+            int b = a; while (b + 1 < P.n && T[b + 1] == K) b++;
+            int fa = a, fb = b;
+            while (fa > 0 && T[fa - 1] < 0 && D[4 * (fa - 1) + K] < NS_WIDE) { fa--; T[fa] = (signed char)(K + 2); S[fa] = D[4 * fa + 2 + K]; }
+            while (fb + 1 < P.n && T[fb + 1] < 0 && D[4 * (fb + 1) + K] < NS_WIDE) { fb++; T[fb] = (signed char)(K + 2); S[fb] = D[4 * fb + 2 + K]; }
+            const bool crossing = a > 0 && b < P.n - 1 && b - a <= 15;
+            if (crossing && NNXING[p] < NXING_MAX) {
+                int e = (int)((fa * P.step - 35 + 12) / P.step), tries = 0;
+                for (; e > 40 && tries < 300; e--, tries++) { const int c0 = cta_col(P.pt[e]); bool same = true; for (int k = e - 37; k < e && same; k++) same = cta_col(P.pt[k]) == c0; if (same) break; }
+                if (e <= 40 || tries >= 300) e = (int)((fa * P.step - 35 + 12) / P.step);
+                NXING[p][NNXING[p]][0] = fa * P.step; NXING[p][NNXING[p]][1] = fb * P.step; NXING[p][NNXING[p]++][2] = (float)(e * P.step - 12);
+            }
+            if (a > 0) {                                             // (a course that begins on the track comes onto it nowhere)
+                float lo = 1e30f, hi = -1e30f;
+                for (int k = fa; k <= (crossing ? fb : m_min(b, a + 5)); k++) { if (S[k] < lo) lo = S[k]; if (S[k] > hi) hi = S[k]; }
+                int z = 0; for (; z < NNZONE[K]; z++) if (lo < NZONE[K][z][1] + 8 && hi > NZONE[K][z][0] - 8) break;
+                if (z < NNZONE[K]) { NZONE[K][z][0] = m_min(NZONE[K][z][0], lo); NZONE[K][z][1] = m_max(NZONE[K][z][1], hi); }
+                else if (NNZONE[K] < NZONE_MAX) { NZONE[K][z][0] = lo; NZONE[K][z][1] = hi; NNZONE[K]++; }
+            }
+            a = fb;
+        }
+        el_free(D);
+    }
+}
+double cta_reach(const Cta&, const RouteData& rd) { if (NMARK_GEN != LINE_GEN) nsl_marks(rd); return NREACH + 300; }
+int cta_mark(const RouteData& rd, int path, int k, double* s) {
+    if (NMARK_GEN != LINE_GEN) nsl_marks(rd);
+    if (path < 0 || path >= CTA_NPATHS || path >= CTA_MAX_PATHS || k < 0 || k >= CTA_PATHS[path].n) return -1;
+    if (s) *s = NSAT[path][k];
+    return NTRK[path][k];
+}
+int cta_junctions(const RouteData& rd, int track, const float (**list)[2]) { if (NMARK_GEN != LINE_GEN) nsl_marks(rd); *list = NZONE[track & 1]; return NNZONE[track & 1]; }
+int cta_crossings(const RouteData& rd, int path, const float (**list)[3]) { if (NMARK_GEN != LINE_GEN) nsl_marks(rd); *list = NXING[path]; return NNXING[path]; }
+// What each train on a course holds of those two tracks, for the North Shore's trains to keep clear of (cta_ahead), worked
+// out once a step: the stretch of each that its cars stand on or in the way of; the rails ahead that it is about to run
+// back over against the traffic, having changed ends on the track (the Evanston shuttle at Howard Street: OPPS, the far
+// end of them); and the place where it is about to come onto the track or cross it without stopping (CLAIM, set as it
+// moves: step_path).
+struct Held { float lo[2], hi[2], opps[2], claim[2][2]; bool opp[2], claimed[2], was[2]; };      // claim: the stretch of the track it will be on or across first (from, to along the line); was: claimed as it moved the time before
+static Held HELD[CTA_MAX_TRAINS];
+static bool HURRY[CTA_MAX_TRAINS]; static float HURRYV[CTA_MAX_TRAINS];      // making no calls, to keep ahead of a North Shore train coming up behind (at that speed), as it last moved
+static void holds(const Cta& c, int j) {
+    Held& h = HELD[j]; const CtaTrain& t = c.trains[j];
+    for (int K = 0; K < 2; K++) { h.lo[K] = 1e30f; h.hi[K] = -1e30f; h.opp[K] = false; }
+    if (!t.live || !t.line || !NTRK[t.line - 1] || NMARK_GEN != LINE_GEN) return;
+    const CtaPath& P = CTA_PATHS[t.line - 1]; const signed char* T = NTRK[t.line - 1]; const float* S = NSAT[t.line - 1];
+    const double len = t.cars * (CAR_L + CAR_GAP);
+    int ka = (int)((t.s - len) / P.step), kz = (int)(t.s / P.step) + 1, k0 = (int)(t.s / P.step);
+    if (ka < 0) ka = 0; if (kz > P.n - 1) kz = P.n - 1; if (k0 > P.n - 1) k0 = P.n - 1;
+    for (int k = ka; k <= kz; k++) { if (T[k] < 0) continue; const int K = T[k] & 1; if (S[k] < h.lo[K]) h.lo[K] = S[k]; if (S[k] > h.hi[K]) h.hi[K] = S[k]; }
+    if (P.turn <= 0 || t.s < P.turn - 450) return;
+    // (a course that turns back: from the train's front on, each run of 15 m and more along a track against its traffic)
+    for (int K = 0; K < 2; K++) {
+        if (h.hi[K] < h.lo[K]) continue;
+        const double way = K ? -1.0 : 1.0; int run = 0;
+        for (int k = k0; k < k0 + 300 && k + 1 < P.n; k++) {
+            if (T[k] == K && T[k + 1] == K && (S[k + 1] - S[k]) * way < -1.0) {
+                if (++run >= 5) { const float far = way > 0 ? m_min(S[k + 1], S[k - 4]) : m_max(S[k + 1], S[k - 4]); if (!h.opp[K] || (far - h.opps[K]) * way < 0) h.opps[K] = far; h.opp[K] = true; }
+            } else { if (h.opp[K] && T[k] != K) break; run = 0; }
+        }
+    }
+}
+double cta_ahead(const Cta& c, int dir, double s, double len, double v, double look) {
+    if (!c.on || CTA_BLIND || NMARK_GEN != LINE_GEN) return 1e9;
+    const int K = dir > 0 ? 0 : 1; double room = 1e9; bool rolling = false;      // rolling: what sets the room is a train on the move ahead
+    for (int j = 0; j < CTA_MAX_TRAINS; j++) {
+        const CtaTrain& t = c.trains[j];
+        if (!t.live || !t.line) continue;
+        const Held& h = HELD[j];
+        if (h.hi[K] >= h.lo[K]) {
+            // its cars on my track: the nearer end of them ahead of my front, unless the whole train is behind it
+            const double near = dir > 0 ? h.lo[K] - s : s - h.hi[K], far = dir > 0 ? h.hi[K] - s : s - h.lo[K];
+            if (far > -2 && near < look) {
+                if (near - 30 < room) { room = near - 30; rolling = t.v > 2.0; }
+                // and it is coming back toward me over these rails, or about to: not a yard nearer than the last of them
+                if (h.opp[K]) { const double d = (h.opps[K] - s) * dir; if (d > 0 && d - 40 < room) { room = d - 40; rolling = false; } }
+            }
+        }
+        if (h.claimed[K]) { const double a = (h.claim[K][0] - s) * dir, b = (h.claim[K][1] - s) * dir, d = m_min(a, b); if (m_max(a, b) > 0 && d < look && d - 35 < room) { room = d - 35; rolling = false; } }
+    }
+    // Not to a stand across a junction. If stopping there would leave any of the train in a place where a course comes
+    // onto its track or crosses it, it stops 35 m short of that place instead, as at a home signal, and comes on when it
+    // can run clear: if it can still stop there at its ordinary braking, and unless it is only following a train that is
+    // on the move. (A train stopped just short of the Metropolitan's way in at Tower 8 stands across its way out, 25 m
+    // behind: nothing leaves the Inner Loop, the Inner Loop fills, and the train on the way in never clears.)
+    if (len > 0 && room < 1e8 && !rolling)
+        for (int pass = 0; pass < 4; pass++) {
+            const double stop = m_max(room, 0.0); bool moved = false;
+            for (int z = 0; z < NNZONE[K]; z++) {
+                const double a = (NZONE[K][z][0] - s) * dir, b = (NZONE[K][z][1] - s) * dir, near = m_min(a, b), far = m_max(a, b);
+                if (near <= 0 || near - 6 > stop || far + 6 < stop - len || near - 35 >= room || near - 35 < v * v / 2.2 - 1) continue;
+                room = m_max(near - 35, 0.0); moved = true;
+            }
+            if (!moved) break;
+        }
+    return room;
+}
+// Is the track clear for a North Shore train to come out on, its front at s? No car of the CTA's on it from 40 m ahead of
+// that to behind where its rear would be by 45 m and the distance the CTA train stops in from the speed it is making; and
+// no CTA train about to come onto the track there.
+bool cta_free(const Cta& c, int dir, double s, double len) {
+    if (!c.on || CTA_BLIND || NMARK_GEN != LINE_GEN) return true;
+    const int K = dir > 0 ? 0 : 1;
+    for (int j = 0; j < CTA_MAX_TRAINS; j++) {
+        const CtaTrain& t = c.trains[j];
+        if (!t.live || !t.line) continue;
+        const Held& h = HELD[j];
+        if (h.hi[K] >= h.lo[K]) {
+            const double near = dir > 0 ? h.lo[K] - s : s - h.hi[K], far = dir > 0 ? h.hi[K] - s : s - h.lo[K];
+            if (far > -(len + 45 + t.v * t.v / (2 * BRAKE)) && near < 40) return false;
+        }
+        if (h.claimed[K]) { const double a = (h.claim[K][0] - s) * dir, b = (h.claim[K][1] - s) * dir; if (m_max(a, b) > -(len + 20) && m_min(a, b) < 60) return false; }
+    }
+    return true;
+}
+void cta_route_trains(Cta& c, const RouteData& rd, const CtaRoute* list, int n, bool clear) {
+    c.nrt = 0;
+    if (CTA_BLIND || !c.on) return;
+    if (NMARK_GEN != LINE_GEN) nsl_marks(rd);
+    for (int i = 0; i < n && c.nrt < CTA_MAX_ROUTE; i++) c.rt[c.nrt++] = list[i];
+    if (!clear) return;
+    // As the run begins: the CTA's line was filled without the North Shore's trains, which stand now where their
+    // timetable has them. No CTA train is left on a North Shore train's own track where it stands, within 60 m ahead of
+    // it, or so close behind it that it could not stop (45 m and the distance it stops in from its speed).
+    for (int j = 0; j < CTA_MAX_TRAINS; j++) {
+        CtaTrain& t = c.trains[j];
+        if (!t.live || !t.line) continue;
+        HELD[j].claimed[0] = HELD[j].claimed[1] = false; holds(c, j);
+        for (int i = 0; i < c.nrt && t.live; i++) {
+            const CtaRoute& r = c.rt[i]; const int K = r.dir > 0 ? 0 : 1; const Held& h = HELD[j];
+            if (h.hi[K] < h.lo[K]) continue;
+            const double near = r.dir > 0 ? h.lo[K] - r.s : r.s - h.hi[K], far = r.dir > 0 ? h.hi[K] - r.s : r.s - h.lo[K];
+            if (far > -(r.len + 45 + t.v * t.v / (2 * BRAKE)) && near < 60) t.live = false;
+        }
+    }
+}
 static void spawn_path(Cta& c, const RouteData& rd, int p, double clock, int weekday, double& again) {
     const CtaPath& P = CTA_PATHS[p];
     int cars; double every = headway(clock, weekday, &cars) * path_every(P);
@@ -440,10 +650,18 @@ static void spawn_path(Cta& c, const RouteData& rd, int p, double clock, int wee
             if (FULL[j]) for (int e = 0; e < NLOOK / 3; e++) { double dx = a.x - LOOK[j][e].x, dz = a.z - LOOK[j][e].z; if (dx * dx + dz * dz < 2.3 * 2.3) return; }
         }
     }
+    // nor where one of the North Shore's trains stands on those first rails, or will be on them before it could stop
+    if (c.nrt && !c.rolling && NTRK[p] && NMARK_GEN == LINE_GEN)
+        for (int k = 0; k * P.step < len + 120 && k < P.n; k++) {
+            if (NTRK[p][k] < 0) continue;
+            const int K = NTRK[p][k] & 1;
+            for (int q = 0; q < c.nrt; q++) { const CtaRoute& r = c.rt[q]; if ((r.dir > 0 ? 0 : 1) != K) continue;
+                const double d = (NSAT[p][k] - r.s) * r.dir; if (d > -(r.len + 60) && d < r.v * r.v / 1.8 + 90) return; }
+        }
     for (int i = 0; i < CTA_MAX_TRAINS; i++) {
         CtaTrain& t = c.trains[i];
         if (t.live) continue;
-        t.live = true; t.go = false; t.line = p + 1; t.dir = 1; t.cars = cars; t.pattern = 0; t.next = 0; t.dwell = 0; t.held = 0;
+        t.live = true; t.go = t.goN = false; t.why = 0; t.line = p + 1; t.dir = 1; t.cars = cars; t.pattern = 0; t.next = 0; t.dwell = 0; t.held = 0;
         t.s = len + 2; t.v = m_min(CRUISE * 0.6, (double)P.pt[(int)(t.s / P.step)].v);      // already moving, at the far end of the track
         again = every;
         return;
@@ -472,7 +690,7 @@ static void step_path(Cta& c, const RouteData& rd, int i, double dt) {
     // a shuttle runs to the end of its pocket track and comes back: there the motorman changes ends
     bool turning = P.turn > 0 && t.s <= P.turn + 0.5 && (!more || P.turn < stopAt);
     if (turning) { more = true; stopAt = P.turn; }
-    double left = 1e9; bool hurry = false, blocked = false;
+    double left = 1e9; bool hurry = false, hurryP = false, blocked = false;
     V3 head = path_at(P, t.s);
     // Where to stand for a conflict `dist` metres ahead on my course: short of the switch that takes me off the track I am
     // on, if there is one before it and I can still stop there (12 m before its points), so that my train does not stand
@@ -573,10 +791,119 @@ static void step_path(Cta& c, const RouteData& rd, int i, double dt) {
             int kb = (int)((t.s - len) / P.step); if (kb < 0) kb = 0;
             double tail = cta_col(P.pt[kb]) == c.pcol ? P.pt[kb].s : P.pt[k0].s - c.pdir * len;
             double gap = (tail - c.ps) * c.pdir;
-            if (gap > 0 && gap < 450 && c.pv > 1.0) hurry = true;
+            if (gap > 0 && gap < 450 && c.pv > 1.0) hurry = hurryP = true;
         }
     }
     if (!meets) t.go = false;
+    // The North Shore's own trains (after 0.2.63), on the footing of the player's. I stop 30 m behind one on my rails ahead. Where
+    // my course comes onto the track of one, or crosses it, within 230 m ahead, and its front will be there within three
+    // quarters of a minute at the speed it is making (standing: is within 350 m), it has the road and I wait, short of the
+    // switch that takes me off my own track or 35 m short of its rails, till its last car is 15 m by. I take the road before
+    // it only: when I was on my way onto that track before it came so near (first come, first over); when I can no longer
+    // stop clear of its track (it stops for me: cta_ahead); after half a minute's wait on trains that are standing; after
+    // 40 s if each can still stop short at its ordinary braking; or on a crossover of my own course, where I have the road
+    // already. Ahead of one on its own track and within 450 m of it, I make no calls and keep ahead of it till I turn off.
+    // Wherever I am going to come onto one of their two tracks without stopping first, I say so (HELD.claim): a North
+    // Shore train stops short of that place.
+    bool waitN = false, meetsN = false, hurryN = false; double followN = 1e9, hurryV = 0, enter[2] = {-1, -1}, foulAt[2] = {0, 0};
+    const signed char* NT = NTRK[t.line - 1]; const float* NS = NSAT[t.line - 1];
+    if (NT && NMARK_GEN == LINE_GEN && !c.rolling && !CTA_BLIND) {
+        for (int k = k0 + 1; (k - k0) * P.step < 230 && k < P.n; k++) {       // (as far as I look for a train to wait for, below: no further)
+            const int K = NT[k]; if ((K != 0 && K != 1) || NT[k - 1] == K || enter[K] >= 0) continue;
+            int q = k; while (q - 1 > k0 && NT[q - 1] == K + 2) q--;      // (where my front corner is first in that track's way)
+            enter[K] = (k - k0) * P.step; foulAt[K] = (q - k0) * P.step;
+            // (the stretch of that track I shall be in the way of first: the whole of a crossing, which a train on the track may
+            // come to from either end; at a junction, from where my corner is first in the way to 9 m onto the track)
+            int e = k + 3; for (int z = 0; z < NNXING[t.line - 1]; z++) { const float* x = NXING[t.line - 1][z]; if (k * P.step >= x[0] - 1 && k * P.step <= x[1] + 1) e = (int)(x[1] / P.step + 0.5); }
+            float lo = 1e30f, hi = -1e30f;
+            for (int j = q; j <= e && j < P.n; j++) { if (NT[j] < 0 || (NT[j] & 1) != K) continue; if (NS[j] < lo) lo = NS[j]; if (NS[j] > hi) hi = NS[j]; }
+            HELD[i].claim[K][0] = lo; HELD[i].claim[K][1] = hi;
+        }
+        bool near = false, standing = true, canStop = true, past = false, mine = false; double holdN = 1e9, least = 1e9;
+        for (int q = 0; q < c.nrt && !near; q++) near = flat(head, c.rt[q].at) < 2000;
+        if (near) {
+            const int kb = (int)m_max((t.s - len) / P.step, 0.0);
+            bool has[2] = {false, false};
+            for (int k = kb; k < k0 + 240 && k < P.n; k++) if (NT[k] == 0 || NT[k] == 1) has[(int)NT[k]] = true;
+            for (int q = 0; q < c.nrt; q++) {
+                const CtaRoute& r = c.rt[q]; const int K = r.dir > 0 ? 0 : 1;
+                if (!has[K] || flat(head, r.at) > 2000) continue;
+                const double pr = r.dir > 0 ? r.s - r.len : r.s, pf = pr + r.len;
+                bool inFront = false;
+                for (int k = kb; k <= k0 && !inFront; k++) inFront = NT[k] == K && (NS[k] - r.s) * r.dir > 0;
+                for (int k = k0 + 1; k < k0 + 240 && k < P.n; k++) {
+                    if (NT[k] != K) continue;
+                    const double ahead = (k - k0) * P.step;
+                    if (NS[k] > pr - 8 && NS[k] < pf + 8) { followN = m_min(followN, ahead - 30); break; }      // it is on my rails ahead
+                    if (NT[k - 1] != K && ahead < 230) {                                                         // I come onto its track here, or cross it
+                        const double toIt = (NS[k] - r.s) * r.dir;
+                        // (Not while it has a station to call at first, 20 m or more short of the place, or is standing at
+                        // one: a train on the Outer track calls at Quincy and Wells before Tower 8, and the Metropolitan's
+                        // trains cross meanwhile. When it starts from there it finds my train crossing, or I find it coming.)
+                        if (!inFront && toIt > -(r.len + 15) && toIt < (r.v > 1.0 ? m_min(1600.0, 60.0 + r.v * 45.0) : 350.0) && !(r.stop + 20 < toIt)) {
+                            // Not if another CTA train stands on its track between it and that place: it is not coming
+                            // until that train has gone, and that train and I settle the road between us as any two of
+                            // ours do. (Without this: a Metropolitan train on its way out at Tower 8 waited for a North
+                            // Shore train standing at Quincy and Wells behind a Ravenswood train, which stood short of
+                            // the crossing for the Metropolitan train, the nearer of the two: each of the three waited
+                            // on the next for half a minute, 8:21 a.m.)
+                            bool shut = false;
+                            for (int j = 0; j < CTA_MAX_TRAINS && !shut; j++) {
+                                const CtaTrain& o = c.trains[j]; const Held& h = HELD[j];
+                                if (j == i || !o.live || !o.line || o.v > 0.5 || h.hi[K] < h.lo[K]) continue;
+                                const double a = (h.lo[K] - r.s) * r.dir, b = (h.hi[K] - r.s) * r.dir;
+                                shut = m_min(a, b) > 0 && m_min(a, b) < toIt - 2;
+                            }
+                            if (shut) continue;
+                            int q = k; while (q - 1 > k0 && NT[q - 1] == K + 2) q--;
+                            // (where I wait: at a crossing, at its waiting place, and once past that I am in the junction and go through)
+                            double hold = holdAt(ahead);
+                            for (int z = 0; z < NNXING[t.line - 1]; z++) { const float* x = NXING[t.line - 1][z]; if (k * P.step >= x[0] - 1 && k * P.step <= x[1] + 1) { hold = x[2] - t.s; if (hold < -0.5) past = true; } }
+                            meetsN = true; holdN = m_min(holdN, hold); least = m_min(least, (q - k0) * (double)P.step);
+                            if (HELD[i].was[K]) mine = true;
+                            if (r.v >= 0.3) standing = false;
+                            if (toIt - 40 < r.v * r.v / 1.8) canStop = false;
+                            break;
+                        }
+                    }
+                }
+                if (NT[k0] == K) {                                    // ahead of it on its own track, and it is coming up behind
+                    const double tail = NT[kb] == K ? NS[kb] : NS[k0] - r.dir * len, gap = (tail - r.s) * r.dir;
+                    if (gap > 0 && gap < 450 && r.v > 1.0) { hurry = hurryN = true; hurryV = m_max(hurryV, r.v); }
+                }
+            }
+        }
+        // ... or the train close behind me is doing so, and I am in its way on one of those two tracks: I keep ahead of it
+        // as it keeps ahead of the North Shore's. (Without this a North Shore train came up behind a Ravenswood train and
+        // an Evanston Express held behind a Ravenswood local, three in a line between Armitage and Belmont: the last
+        // made no calls, but could not pass the two in front, which made theirs; No. 523 lost three minutes, 8:25 a.m.)
+        if (c.nrt && (NT[k0] == 0 || NT[k0] == 1))
+            for (int j = 0; j < CTA_MAX_TRAINS; j++) {
+                const CtaTrain& o = c.trains[j];
+                if (j == i || !o.live || !o.line || !HURRY[j]) continue;
+                const double back = o.line == t.line ? t.s - len - o.s : SEEB[j][i] >= 0 && !OPP[j][i] ? (double)SEEB[j][i] : -1;
+                if (back > 0 && back < 250) { hurry = hurryN = true; hurryV = m_max(hurryV, (double)HURRYV[j]); }
+            }
+        if (meetsN) {
+            // The road is mine already if I was on my way onto that track, with no one to wait for, before this train came
+            // into the reckoning (first come, first over: it has seen me coming all the while and brakes in good time). If
+            // I then came to a stand short of the junction for something else, it is mine no longer.
+            if (t.goN && !mine && !past && t.v < 0.3) t.goN = false;
+            if (!t.goN && (ONXO[i] || mine || (t.v > 1.0 && stopIn / 1.3 > least - 3) || (standing && t.held > 30) || (canStop && (t.held > 40 || past)))) t.goN = true;
+            if (!t.goN) { left = m_min(left, past ? 0.0 : holdN); waitN = true; }      // (past my waiting place and it cannot stop for me: where I stand)
+        }
+        left = m_min(left, followN);
+    }
+    if (!meetsN) t.goN = false;
+    // Where my course crosses one of the North Shore's two tracks (Tower 18, Tower 8, Clark junction, Howard Street): I start
+    // over the crossing only if nothing found above would stop me before my last car is clear of it; otherwise I wait at
+    // its waiting place (NXING), in no one's way. Once past that place I go on over. (As at a crossover of my own course,
+    // below.)
+    if (NT && NMARK_GEN == LINE_GEN && !CTA_BLIND)
+        for (int z = 0; z < NNXING[t.line - 1]; z++) {
+            const float* x = NXING[t.line - 1][z]; const double hold = x[2] - t.s;
+            if (hold > -0.5 && x[0] - t.s < 400 && left < x[1] - t.s + len + 6) { left = m_min(left, t.v < 0.3 && hold < 50 ? 0.0 : hold); blocked = true; }
+        }
     // A crossover of my course ahead: I start over it only if nothing found above would stop me before my last car is off
     // it and standing on the next track; otherwise I wait short of its points, on the track I am on, and foul nothing.
     for (int z = 0; z < 2; z++) {
@@ -599,12 +926,16 @@ static void step_path(Cta& c, const RouteData& rd, int i, double dt) {
         }
         for (int k = k0; k < k0 + 70 && k < P.n; k++) { double l = L[k]; if (l < 1e8) cap = m_min(cap, m_sqrt(l * l + 2 * BRAKE * 0.8 * (k - k0) * P.step)); }
     }
-    if (hurry) cap = m_min(m_max(cap, c.pv + 2.5), 26.0);
+    if (hurry) cap = m_min(m_max(cap, m_max(hurryV, hurryP ? c.pv : 0.0) + 2.5), 26.0);
     double vmax = m_min(cap, m_sqrt(m_max(2 * BRAKE * (left - 0.3), 0.0)));
     if (t.v < vmax) t.v = m_min(vmax, t.v + ACCEL * (hurry ? 1.6 : 1.0) * dt); else t.v = m_max(vmax, t.v - BRAKE * 1.3 * dt);
     t.s += t.v * dt;
-    YIELDS[i] = blocked || waitP;
-    if ((blocked || waitP) && t.v < 0.05) t.held += dt; else if (t.held > 110 || !(blocked || waitP)) t.held = 0;
+    YIELDS[i] = blocked || waitP || waitN;
+    if ((blocked || waitP || waitN) && t.v < 0.05) t.held += dt; else if (t.held > 110 || !(blocked || waitP || waitN)) t.held = 0;
+    t.why = (blocked ? CTA_FOR_CTA : 0) | (waitP ? CTA_FOR_PLAYER : 0) | (waitN || (followN < 1e8 && followN <= left + 1e-6) ? CTA_FOR_NSL : 0);
+    HURRY[i] = hurryN; HURRYV[i] = (float)hurryV;
+    // (the rails of the North Shore's that I shall be on before I stop: where nothing above holds me short of them)
+    for (int K = 0; K < 2; K++) HELD[i].claimed[K] = enter[K] >= 0 && left > foulAt[K] - 3;
     if (more && !hurry && stopAt - t.s < 0.5) {
         t.v = 0; t.dwell = DWELL;
         if (turning) { t.s = P.turn + len + 0.6; t.dwell = 45; }      // (what was its rear is its front: the same cars on the same rails, the course now leading back out)
@@ -621,15 +952,20 @@ void cta_step(Cta& c, const RouteData& rd, double clock, int weekday, double dt)
     if (!c.on || c.nstops < 2) return;
     for (int i = 0; i < CTA_MAX_TRAINS; i++) { NB[i] = 0; FULL[i] = false; if (c.trains[i].live && c.trains[i].line) survey(c, rd, i); }
     for (int i = 0; i < CTA_MAX_TRAINS; i++) if (c.trains[i].live && !c.trains[i].line) survey(c, rd, i);
+    // Is it time yet? (After 0.2.63.) A time set for after midnight while the clock is still before it is not yet due: it was
+    // taken as due at once, so that in the last interval before midnight (six minutes, in the evening) the North-South
+    // line started a train at every step, one on top of another at the subway's mouth and at Howard Street, until all 72
+    // trains were out: 59 North-South trains standing at midnight where there are 7 at 11:50 p.m.
+    auto notYet = [&](double due) { double w = due - clock; if (w < -43200) w += 86400; return w > 0 && w < 43200; };
     for (int d = 0; d < 2; d++) {
-        if (clock < c.due[d] && c.due[d] - clock < 43200) continue;      // (the clock passing midnight counts as due)
+        if (notYet(c.due[d])) continue;                                  // (the clock passing midnight counts as due)
         int cars; spawn(c, d ? 1 : -1, clock, weekday);
         c.due[d] = clock + headway(clock, weekday, &cars);
         if (c.due[d] >= 86400) c.due[d] -= 86400;
     }
     for (int p = 0; p < CTA_NPATHS && p < CTA_MAX_PATHS; p++) {
         int d = 2 + p;
-        if (clock < c.due[d] && c.due[d] - clock < 43200) continue;
+        if (notYet(c.due[d])) continue;
         double again; spawn_path(c, rd, p, clock, weekday, again);
         c.due[d] = clock + again;
         if (c.due[d] >= 86400) c.due[d] -= 86400;
@@ -651,10 +987,13 @@ void cta_step(Cta& c, const RouteData& rd, double clock, int weekday, double dt)
         WANTXO[i] = want;
     }
     for (int i = 0; i < CTA_MAX_TRAINS; i++) for (int j = 0; j < CTA_MAX_TRAINS; j++) sight(c, i, j);
+    if (NMARK_GEN != LINE_GEN && !CTA_BLIND) nsl_marks(rd);
     for (int i = 0; i < CTA_MAX_TRAINS; i++) {
         CtaTrain& t = c.trains[i];
+        for (int K = 0; K < 2; K++) { HELD[i].was[K] = HELD[i].claimed[K]; HELD[i].claimed[K] = false; }      // (a train standing at a station is going nowhere)
+        HURRY[i] = false;
         if (!t.live) continue;
-        if (t.dwell > 0) { t.dwell -= dt; continue; }
+        if (t.dwell > 0) { t.dwell -= dt; t.why = 0; continue; }
         if (t.line) { set_road(c, i); step_path(c, rd, i, dt); continue; }
         while (t.next >= 0 && t.next < c.nstops && !calls(c, t, t.next)) t.next += t.dir;
         bool more = t.next >= 0 && t.next < c.nstops;
@@ -678,10 +1017,11 @@ void cta_step(Cta& c, const RouteData& rd, double clock, int weekday, double dt)
         if (more && left < 0.5) { t.v = 0; t.dwell = DWELL; t.next += t.dir; if (t.dir > 0 && t.next >= c.nstops) t.live = false; }     // at Howard the run is over
         if (t.dir < 0 && t.s < c.s0) t.live = false;                                                                                     // down into the subway
     }
+    if (!CTA_BLIND) for (int i = 0; i < CTA_MAX_TRAINS; i++) holds(c, i);
 }
 void cta_reset(Cta& c, const RouteData& rd, double clock, int weekday, bool on) {
     for (int i = 0; i < CTA_MAX_TRAINS; i++) c.trains[i].live = false;
-    c.on = on; c.count[0] = c.count[1] = 0;
+    c.on = on; c.count[0] = c.count[1] = 0; c.nrt = 0;
     if (!on) return;
     // Seventy-five minutes of service fills every line, the longest course from end to end: the
     // trains stand spread out as they would with the service running all day.

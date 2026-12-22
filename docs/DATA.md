@@ -8973,3 +8973,162 @@ compressor are as they were.
   crossings (which strike much harder), are not. The other trains' joints do not know when their train is on the 'L'
   structure (the simulator does not say), so only the driven train's blows ring a span. No recording was analysed: the
   figures above are from the literature on modern track and trucks, applied to a train and track of 1941.
+
+## CTA trains and the North Shore's other trains keep clear of one another (not yet published)
+
+The owner: "make CTA trains stop for north shore and vice versa". The two families of computer-run trains knew
+nothing of each other (`src/cta.cpp`, `src/nsl.cpp`); each kept clear of its own and of the player's train. A
+Metropolitan train had been seen running through a southbound North Shore train at Tower 8.
+
+**How much they overlapped.** Measured with the new run mode (`TRAINS`, below), both families running three hours
+with no train of the player's, the centre lines of every CTA car and every North Shore car on the 'L' compared at
+every tenth of a second. Tracks side by side are 2.75 m apart at their closest and cars are 2.65 m wide, so
+"under 2.7 m" is two cars in one place. Before: 76 times between 6 and 9 a.m. on a weekday on the main line, 96
+between 4 and 7 p.m., 10 between 9 p.m. and midnight on a Sunday (83, 90 and 16 on the Evanston line), the nearest
+0.00 m each time. After: none, in any of the twelve runs of the table below.
+
+**Where their roads meet.** The North Shore's trains run on the line's own two tracks: northbound on ours,
+southbound on the track beside it and, round the Loop, on the line by Wells and Van Buren Streets (the Outer Loop).
+- *The same track for miles.* The Ravenswood and the Evanston Express use both: the southbound track from Clark
+  junction (the Express from Howard Street, less Armitage to Chicago Avenue, where it is on the middle pair) to
+  Tower 18 and round the Outer Loop to Tower 12, and our track from Tower 12 round by Wabash and Lake to Clark
+  junction (the Express to Howard Street, less Chicago Avenue to Armitage). On the Evanston line the Express and
+  the shuttle share both tracks from Howard Street to Linden as well.
+- *Junctions, where a course comes onto one of the two tracks:* Tower 12 (the Outer Loop onto our track, s = 8,745
+  to 8,764); the LaSalle Street crossover (the Ravenswood off the Inner Loop, 10,212 to 10,233); the Express off
+  the middle pair at Armitage (13,457 to 13,481) and at Chicago Avenue (11,737 to 11,767 southbound); the
+  Ravenswood off its branch at Clark junction (southbound, 17,713 on); the Evanston trains onto the southbound
+  track at Howard Street on the main line (26,903 to 26,927); the shuttle over its crossover north of Howard Street
+  on the Evanston line (27,191 to 27,206).
+- *Crossings:* Lake Street's trains across the southbound line at Tower 18, in and out (10,278 to 10,286 and
+  10,308); the Metropolitan's across it at Tower 8, in and out (9,314 to 9,324 and 9,344 to 9,348); the Ravenswood
+  northbound across the southbound track at Clark junction (to 17,772); and on the main line the Evanston trains
+  across our northbound track where it leaves for the Skokie Valley, north of Howard Street (26,962 to 26,984).
+- *Against the traffic:* the Evanston shuttle changes ends on the southbound track at Howard Street and runs back
+  north on it to its crossover, 285 m on the Evanston line, against any North Shore train coming down from Linden.
+- The North-South trains (the middle pair) and the South Side courses nowhere touch the two tracks north of
+  Roosevelt Road, and take no part.
+
+**How each knows where the other is.** Which points of each course lie on the two tracks is measured on the ground
+when a run begins, for the line in use (`nsl_marks`): on a track within 1.6 m of its centre line and at its
+height; in its way within 2.6 m beside such a stretch (a car's corner fouls a car on the track). From that: each
+course's crossings, with a waiting place for each; and on each track the places where courses come onto it or cross
+it. The courses' own marks (made by `tools/build_cta_paths.py`, which the player's train is still kept clear by)
+were not used: they are made for the Evanston line, so that on the main line the Evanston trains' crossing of our
+track north of Howard Street is unmarked, and their place where the shuttle turns is 30 m out; and a crossing at a
+wide angle is marked only when one of the course's points, 3 m apart, falls within 0.7 m of the track.
+`TRACKMEET=2 build/shot` lists what is measured.
+- The CTA's trains are told, each step, of every North Shore train that is on the tracks their courses use
+  (`cta_route_trains`, from `src/sim.cpp`): which way it runs, its front, length, the speed it is making and how far
+  off its next station stop is. Sixteen at most; twelve were out at once in the runs.
+- A North Shore train asks, each step, how far it may run (`cta_ahead`, through `Nsl.room`), and comes down to a
+  stand there at 0.9 m/s2 as it would for a signal. Its timetable's clock runs slow for it by as much as it is held
+  back; it goes on late by that and comes back up to its timetable's speed at 0.7 m/s2. It does not make the time up.
+
+**The rules** (in the words of a tower: who has the road).
+1. *Following.* Either stops 30 m behind the other's last car on its track.
+2. *A junction or crossing: first come, first over.* A CTA train within 230 m of the place, on its way and with no
+   one to wait for, has the road and says so; a North Shore train stops 35 m short of the whole crossing, or of the
+   place where the CTA train's corner first comes into its way. A North Shore train that will be at the place within
+   three quarters of a minute at the speed it is making (standing: is within 350 m of it) before the CTA train has
+   sighted the junction, or while the CTA train stands at a platform or is held by one of its own, has the road, and
+   the CTA train waits till its last car is 15 m past. These are the distances the CTA's trains already kept for
+   the player's train.
+3. *Where the CTA train waits:* at a crossing, at a place found for it where the train stands on one track and
+   across no switch or crossing of the line's tracks (Clark junction: on our own track 12 m short of the points, not
+   among the North-South tracks); at a junction, 12 m short of the switch that takes it off its own track, or 35 m
+   short of the other's rails.
+4. *No wait for a train that is not coming:* one with a station to call at first (the Outer track's trains call at
+   Quincy and Wells 170 m before Tower 8, and the Metropolitan's cross meanwhile), or with another CTA train
+   standing between it and the junction.
+5. *A wait ends:* after half a minute if the North Shore train is standing; after 40 s if it can still stop short
+   at its ordinary braking. A CTA train that can no longer stop clear goes through, and the other stops.
+6. *No one stands on a junction.* A CTA train starts over a crossing of one of the two tracks only if nothing would
+   stop it before its last car is clear (as the Ravenswood already did at its own two crossovers). A North Shore
+   train that must stop does not stop across a place where a course joins or crosses its track: it stops 35 m short
+   of it, if it still can.
+7. *Against the traffic.* While the shuttle is on the southbound track between its crossover and Howard Street, or
+   within 450 m of turning there, a southbound North Shore train behind it or coming toward it stops 40 m short of
+   the crossover. One ahead of the shuttle goes on to Howard Street, and the shuttle follows it in.
+8. *The local keeps out of the express's way,* as for the player: a CTA train ahead of a North Shore train on its
+   track and within 450 m of it makes no calls and keeps ahead till it turns off; and so does a CTA train in front of
+   that one within 250 m, or the North Shore train sits behind a line of them (No. 523 lost three minutes behind a
+   Ravenswood train and an Evanston Express held behind a Ravenswood local, before this).
+9. *Coming out.* A CTA train does not start onto rails a North Shore train is on or will reach before it could
+   stop. A North Shore train whose run begins where the CTA's trains share its track comes out when no CTA car is
+   there, close ahead, or behind and too near to stop, and late by as long as that takes. As a run begins, CTA
+   trains left by the filling of their lines on a North Shore train's track where it stands, within 60 m ahead of
+   it or too close behind to stop are taken off.
+The player's train is treated by both families as before: nothing in their dealings with it is changed.
+ASSUMED, all of it: no rule of Tower 18, 12 or 8 or of Clark junction for the order of trains was looked for.
+
+**Changed besides.**
+- A run that begins or ends at Howard Street (the Shore Line's trains on the main line, the Skokie Valley's on
+  the Evanston line) stands there 20 s before its time and 20 s after, not 100 s and 45 s: every CTA train on that
+  track now waits behind it.
+- `tools/shot.cpp`, `TRAINS=from,to[,v]`: both families run without drawing between two hours (`SPOTS_DOY=155` a
+  Sunday, `LINE=1` the Evanston line, `BLIND=1` neither seeing the other, as before). It prints the nearest any CTA
+  car came to any North Shore car and each time under 2.7 m, the holds on each side and the longest, any train
+  standing over four minutes, North Shore trains brought up short, and how late the North Shore's trains ran. With
+  v the player's train goes back and forth through the Loop all the while, braking for whatever is ahead on its own
+  track. `TRAINS_LOGS=s0,s1[,from,to]` lists the trains about a stretch every 5 s; `TRAINS_SHOTS` takes pictures on
+  the way.
+
+**Measured** (weekday: Tuesday 6 June 1950; Sunday: 4 June, the Ravenswood round the Inner Loop). Nearest: the
+nearest a CTA car and a North Shore car came, with the times under 2.7 m. Held: times a train came to a stand for
+one of the other family, and the longest. Late: how late the North Shore's trains were on the 'L', all of it from
+this (they ran to the second before): the mean, and the latest train.
+
+| line, hours, player's train | before: nearest | after: nearest | CTA held | longest CTA stand, any cause | North Shore held | North Shore trains, late |
+|---|---|---|---|---|---|---|
+| main, weekday 6-9, none | 0.00 m, 76 times | 2.76 m, none | 44, 35 s | 84 s (before 23 s) | 1, 25 s | 27: 4 s, 43 s |
+| main, weekday 16-19, none | 0.00 m, 96 times | 2.81 m, none | 68, 44 s | 75 s (27 s) | 1, 2 s | 31: 3 s, 43 s |
+| main, Sunday 21-24, none | 0.00 m, 10 times | 3.09 m, none | 15, 33 s | 55 s (33 s) | 0 | 16: 1 s, 6 s |
+| main, weekday 6-9, driving | | 2.76 m, none | 40, 35 s | 86 s | 1, 23 s | 27: 2 s, 19 s |
+| main, weekday 16-19, driving | | 2.81 m, none | 65, 51 s | 75 s | 10, 54 s | 31: 2 s, 43 s |
+| main, Sunday 21-24, driving | | 3.07 m, none | 20, 33 s | 45 s | 0 | 16: 0 s, 0 s |
+| Evanston, weekday 6-9, none | 0.00 m, 83 times | 2.75 m, none | 59, 37 s | 76 s (54 s) | 1, 22 s | 27: 4 s, 43 s |
+| Evanston, weekday 16-19, none | 0.00 m, 90 times | 3.03 m, none | 62, 47 s | 75 s (54 s) | 1, 0 s | 31: 4 s, 53 s |
+| Evanston, Sunday 21-24, none | 0.00 m, 16 times | 3.09 m, none | 16, 33 s | 55 s (33 s) | 3, 8 s | 16: 5 s, 31 s |
+| Evanston, weekday 6-9, driving | | 2.75 m, none | 43, 37 s | 76 s | 1, 6 s | 27: 2 s, 11 s |
+| Evanston, weekday 16-19, driving | | 3.03 m, none | 78, 51 s | 75 s | 17, 53 s | 31: 3 s, 53 s |
+| Evanston, Sunday 21-24, driving | | 3.07 m, none | 17, 33 s | 53 s | 2, 8 s | 16: 3 s, 31 s |
+
+No train of either family stood four minutes in any run, none was still standing at the end, and no North Shore
+train was brought up short (its speed taken off at over 2.5 m/s2). The longest stands of a CTA train for any cause
+(75 to 86 s) are new: a Metropolitan, Lake Street or Ravenswood train at its waiting place until it can run clear of
+its crossing (rule 6), most often a Metropolitan train on the way in at Tower 8 while trains ahead of it call at
+LaSalle and Van Buren. With the player's train driving, the North Shore trains it is gaining on leave their
+timetable and run ahead of it to the end of their run, as before; running so they come up behind the CTA's trains
+more often (the 10 and 17 holds of the two afternoons, the longest 54 s short of Howard Street, are of this kind
+as far as was looked).
+
+**Found on the way.**
+- *Midnight.* A start time set for after midnight while the clock was still before it was taken as due at once: in
+  the last interval before midnight the North-South line started a train at every step, one on another at the
+  subway's mouth and at Howard Street, until all 72 trains were out (59 North-South trains standing at midnight
+  where there are 7 at 11:50 p.m.). Corrected (`cta_step`); 24 trains are out at 12:12 a.m.
+- *Howard Street on the Evanston line.* That line's own data begins at Howard Street's platforms and has the middle
+  pair for its first 100 m only, so the last car of an eight-car North-South train standing there, 20 m beyond, was
+  drawn across on the southbound track, through the trains on it. North-South trains are placed by the main line's
+  data whatever line is driven (`train_at`).
+- NOT CHANGED: for the player's train the Evanston trains' crossing of our track north of Howard Street on the main
+  line is still unmarked (the courses' own marks), so a CTA train does not wait there for the player.
+- NOT CHANGED: the North Shore's trains do not see one another. No. 200 and No. 700 are in the timetable at the same
+  times and run as one train on top of another; on the Evanston line a Skokie Valley train that begins at Howard
+  Street comes out on the platform track a Shore Line train may be standing at.
+- NOT CHANGED: a North-South train stops for a Ravenswood train crossing ahead at Clark junction but not for another
+  North-South train: when the junction is shut for long they stand one on another north of it.
+
+**Not done, or not known.**
+- The chance of a stand-off is not ruled out by proof, only not seen in 36 hours of running. Each wait of a CTA
+  train on a North Shore train ends of itself (rule 5), and neither family stops on the other's junctions (rule 6);
+  what remains without a time limit is a CTA train behind the player's train on its rails, as before.
+- North Shore trains at the 'L''s own speed limits: they run to their timetable's speeds, as before.
+- Which tracks the North Shore's trains really shared with which CTA trains north of Chicago Avenue in 1950 is as
+  the courses were laid (ASSUMED there, 0.1.84 and 0.1.85): nothing in it was looked into again.
+
+**Checks.** No tests were run (they wait for the publish). The twelve runs above and six with `BLIND=1`; four
+pictures from above taken in the morning run. Expected of the tests: the quick checks as before (none steps the two
+families together and asserts where a train is); the drives through the Loop and the North Side with other trains
+on see the same line and stations, with CTA and North Shore trains in other places than before.

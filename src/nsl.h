@@ -13,7 +13,7 @@ struct TtStop { float s; int t; };
 struct TtTrain { short no; unsigned char kind, days, season; signed char dir; int first, n; };     // kind 0 limited, 1 express, 2 local, 3 Electroliner; days: bit 0 Sunday .. bit 6 Saturday; season 1 daylight time only, 2 standard time only
 extern const TtStop* TT_STOPS; extern const TtTrain* TT_TRAINS; extern int TT_NTRAINS;      // the line in use's (src/line.cpp)
 extern const TtStop TT_STOPS_MAIN[]; extern const TtTrain TT_TRAINS_MAIN[]; extern const int TT_NTRAINS_MAIN;
-struct NslTrain { bool live, electro; int dir, cars, kind, lead, no; double s, v; bool aside, clear; };      // s: its front; aside: on the passing track wherever there is one beside it; clear: standing in one, off the main track
+struct NslTrain { bool live, electro; int dir, cars, kind, lead, no; double s, v; bool aside, clear; bool wait; int tt; double vr, stop; };      // s: its front; aside: on the passing track wherever there is one beside it; clear: standing in one, off the main track      // wait: slowed or standing for a train of the CTA's; tt: which run of the timetable; vr: the speed it is making along the track (v is 12 or 0: moving or not); stop: how far ahead its front will next stand by its timetable (0: it is standing; a big number: not known)
 struct Nsl {
     Mesh car[NSL_TYPES], inside[NSL_TYPES];
     Mesh pole;                       // a trolley pole, raised by the simulation onto the wire
@@ -21,7 +21,14 @@ struct Nsl {
     NslTrain trains[NSL_MAX_TRAINS];
     int playerNo;                    // the timetable train the player is driving: not run by the computer as well
     bool on;
+    // The CTA's trains on the track ahead (set by the sim: cta_ahead, src/cta.h): how far a train on the line's own track,
+    // its front at s and running dir, may still go before it must be at a stand for one of them (with its length and
+    // speed given, not across a junction of theirs); a big number if none is in its way within `look` metres. Asked only
+    // south of `reach`, as far as the CTA's trains come. Null: no one asks.
+    double (*room)(int dir, double s, double len, double v, double look); double reach;
+    bool (*free)(int dir, double s, double len);       // may a train come out on its track with its front at s (cta_free)
 };
+double nsl_late(const Nsl& c, int train);                // how late train `train` is running by its timetable, seconds
 void nsl_init(Nsl& c, const RouteData& rd, const SceneData& sc);
 void nsl_reset(Nsl& c, const RouteData& rd, double clock, int weekday, bool dst, bool on);
 void nsl_step(Nsl& c, const RouteData& rd, double clock, int weekday, bool dst);
