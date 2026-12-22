@@ -8974,7 +8974,7 @@ compressor are as they were.
   structure (the simulator does not say), so only the driven train's blows ring a span. No recording was analysed: the
   figures above are from the literature on modern track and trucks, applied to a train and track of 1941.
 
-## CTA trains and the North Shore's other trains keep clear of one another (not yet published)
+## CTA trains and the North Shore's other trains keep clear of one another (0.2.65)
 
 The owner: "make CTA trains stop for north shore and vice versa". The two families of computer-run trains knew
 nothing of each other (`src/cta.cpp`, `src/nsl.cpp`); each kept clear of its own and of the player's train. A
@@ -9133,7 +9133,7 @@ pictures from above taken in the morning run. Expected of the tests: the quick c
 families together and asserts where a train is); the drives through the Loop and the North Side with other trains
 on see the same line and stations, with CTA and North Shore trains in other places than before.
 
-## The phone's start menu: a back button, no full-screen button (not yet published)
+## The phone's start menu: a back button, no full-screen button (0.2.65)
 
 Two things the owner asked of the start menu (22 December 2026): "the "trains" column is too narrow for the full screen
 button so omit that", and "the start menu page also needs a "back" (arrow I presume) icon button on mobile because the
@@ -9174,7 +9174,7 @@ column, Escape as before, F to full screen and back. Not run: the tests and the 
 (Changed with the title screen, below: the back button is now on every layout and always there, and with no run it goes
 to the title screen.)
 
-## The title screen (not yet published)
+## The title screen (0.2.65)
 
 What the owner asked for, in the order it came (22 December 2026): "after loading screen, menu screen, "Electroliner" /
 "Chicago North Shore & Milkwaukee simulator" / "Start" / "Settings""; then About and Help as well, in the order "start,
@@ -9290,7 +9290,7 @@ chooser does; on a phone held upright the loading screen comes up upright betwee
 (it is outside the stage, as it always was); the picture is 416 px wide and is shown no larger, so on a dense screen it
 is as soft there as it is in the chooser; Help is on the title screen only.
 
-## The title screen's music: "Chicago" of 1922, sung (not yet published)
+## The title screen's music: "Chicago" of 1922, sung (0.2.65)
 
 Asked: "play at moderate volume "chicago (that toddlin town) FM music (with voice for singing) during title screen".
 `web/title_music.js` (new) holds the song, the arrangement, the singer and the player; `web/music.js` hands out its FM
@@ -9475,7 +9475,7 @@ voice (`fm`, which now returns its nodes) and its instruments; `web/sound.js` ha
 - `tools/bump_version.py` stamps the new script line with the others as it stands (its pattern for `music.js` also
   matches `title_music.js`).
 
-## Render quality: four levels, what each holds and draws, and the memory each is meant to keep to (not yet published)
+## Render quality: four levels, what each holds and draws, and the memory each is meant to keep to (0.2.65)
 
 The owner asked (22 December 2026) for a render quality setting, Low, Medium, High and Ultra, "our current (unlimited)
 settings will be ultra and will be the default", the lower levels choosing simpler forms sooner, drawing things in detail
@@ -9653,7 +9653,7 @@ section's build took; `LMTRIS` (the landmarks' triangles by distance from a plac
 or `2` (every section's triangles in full or lean at the level in use: a frame anywhere on the line can be added up from
 the two lists); `SPLITTEST`.
 
-## Trailer trucks bend at the coupling (not yet published)
+## Trailer trucks bend at the coupling (0.2.65)
 
 **What was wrong.** The tractor and van semi-trailer was one rigid mesh 14.8 m long, placed by its middle and turned to
 the street's heading, which eases from one piece of a street to the next: round a corner it swung like a plank. At the
@@ -9723,7 +9723,7 @@ with `SEMIPIC_AT`, `SEMIPIC_EYE`, `SEMIPIC_EVERY` (a semi alone on a street: its
 far the trailer's axles ran from the truck's line, pictures); `SEMI_RIGID=1` (the trailer straight behind, as it was);
 `SPOTW_SEMIS=metres` (with `SPOTW`: the semis near the eye). Not run here: the tests and the web build.
 
-## Computer-run trains keep the speed restrictions; restrictions on every track with a service (not yet published)
+## Computer-run trains keep the speed restrictions; restrictions on every track with a service (0.2.65)
 
 The owner: "AI trains obey speed restrictions, and speed restrictions for all tracks with services (no need for detailed
 speed restrictions for "detail" tangential lines running off into the distance)."
@@ -9990,7 +9990,7 @@ changed for the trains compile for the browser with no call it does not have. No
 of the tests: none steps these trains and asserts where one is; the branch trains' test (no train moves more than 24 m
 in a second) holds, their most being 20.
 
-## Stray high-tension towers north of Northbrook, and an audit of every tower's spacing (not yet published)
+## Stray high-tension towers north of Northbrook, and an audit of every tower's spacing (0.2.65)
 
 Asked: "north of northbrook there is a strange cluster of high tension towers that shouldnt be there".
 
@@ -10118,7 +10118,7 @@ Asked: "north of northbrook there is a strange cluster of high tension towers th
   29.29 mi and from above, before and after, with one each at 20.5 and 27.8 mi after. Not run here: the tests, the web
   build, the Evanston line's scene build.
 
-## Road bridges over water: two carriageways cross as two decks; an audit of every one (not yet published)
+## Road bridges over water: two carriageways cross as two decks; an audit of every one (0.2.65)
 
 **What was reported.** Two pictures from the free camera over the main stem of the Chicago River: one bridge whose street,
 two separate roadways on the far bank, narrowed onto a single thin deck across the water; and beside it a good one, two
@@ -10383,7 +10383,7 @@ on both banks, once its scene is rebuilt):
 `tools/check_road_bridges.py` prints, from the builder's own first part and without building the scene, every piece
 before and after for each bridge the rules change, and with `--plan DIR` draws each in plan.
 
-## Rivers, streams, ponds and the lake: the ground held under the water, a level surface, earth to the water (first stage; not yet published)
+## Rivers, streams, ponds and the lake: the ground held under the water, a level surface, earth to the water (first stage; 0.2.65)
 
 Play-testing: "many river banks not modeled with enough detail so that angular chunks of dry land which shouldn't be there
 interrupt the course of the river ... whatever the water level, it should look right, earth up to the shore and a level
@@ -10507,7 +10507,7 @@ water of the lake's within 100 m, so nothing in the data gives its level; the ma
 could pass on. Not looked at: the lake's own shore away from Edgewater (unchanged: the data's 25 m cells, as before); landmarks with
 ground of their own by the water (the Merchandise Mart stands as it did in the views taken).
 
-## Names for parks, cemeteries and water (not yet published)
+## Names for parks, cemeteries and water (0.2.65)
 
 Two more kinds of name board, asked for as two settings that are on to begin with: "Park and cemetery names" and
 "Water names", beside "Station names" and "Landmark names" in Settings.
