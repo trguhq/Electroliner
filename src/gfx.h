@@ -53,3 +53,11 @@ struct MeshBuilder {
     Mesh finish();
 };
 void mesh_free(Mesh& m);
+// A run of a mesh's triangles that lie together (`count` indices from `first` among its opaque ones, or among its
+// see-through ones) and the box that holds them, in the mesh's own coordinates: so that a mesh spread over a long way can be
+// drawn in parts, those the eye can see.
+struct MeshPart { float lo[3], hi[3]; int first, count; };
+// Cut a builder's triangles into such runs, the opaque ones or the see-through ones, in the order they were made (nothing
+// is moved, so the whole is drawn as it would be in one piece): a new run begins where the next triangle would make the
+// run's box wider than `span` on the ground, east to west or north to south. Before finish().
+void mesh_parts(const MeshBuilder& mb, bool blend, double span, Vec<MeshPart>& parts);

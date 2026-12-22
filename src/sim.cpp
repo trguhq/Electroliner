@@ -1022,6 +1022,9 @@ static void build_stations(const World& w) {
         }
     }
     if (PLAT_ENDS_ON) plat_ends_probe(mb, anchor);
+    // one mesh for the whole line, and one of its lamplight: each cut into parts by place, as they were made, so that a
+    // frame draws only the stations the eye can see (draw_parts)
+    mesh_parts(mb, false, STATION_PART, g->stationParts); mesh_parts(lights, true, STATION_PART, g->stationLightParts);
     g->stations = mb.finish();
     g->stationLights = lights.finish();
 }
@@ -2133,7 +2136,7 @@ void sim_step(double dt) {
     }
 }
 
-struct View { V3 eye, r, u, b; };
+struct View { V3 eye, r, u, b; double tanW, tanH, nearZ, farZ; };      // the eye, its right, up and back; half the picture's width and height at unit distance, its near and far planes
 
 static void draw(const View& v, const Mesh& m, const Placement& p, bool blend, int flags = 0);
 // Where the track is under the player's CTA train, `behind` metres back from its front: on the
@@ -2209,6 +2212,35 @@ static void draw_run(const View& v, const Mesh& m, const Placement& p, bool blen
     V3 up = {0, 1, 0};
     for (int c = 0; c < 3; c++) { xf[16 + c] = (float)dot(g->lightDir, ax[c]); xf[19 + c] = (float)dot(up, ax[c]); }
     gfx_draw(m.id, xf, (blend ? m.nOpaque : 0) + first, count, flags | (blend ? DRAW_BLEND : 0));
+}
+// Can any of a box (its corners lo and hi, in the world) be in the picture: not wholly behind the eye, beyond the far plane or
+// off one side of the view? False only when none of it can be, so nothing that would show is left out by this.
+static bool in_view(const View& v, V3 lo, V3 hi) {
+    int out[6] = {0, 0, 0, 0, 0, 0};
+    for (int k = 0; k < 8; k++) {
+        const V3 d = V3{k & 1 ? hi.x : lo.x, k & 2 ? hi.y : lo.y, k & 4 ? hi.z : lo.z} - v.eye;
+        const double x = dot(d, v.r), y = dot(d, v.u), z = -dot(d, v.b);
+        out[0] += z < v.nearZ; out[1] += z > v.farZ; out[2] += x < -z * v.tanW; out[3] += x > z * v.tanW; out[4] += y < -z * v.tanH; out[5] += y > z * v.tanH;
+    }
+    for (int k = 0; k < 6; k++) if (out[k] == 8) return false;
+    return true;
+}
+// A mesh cut into parts by place (mesh_parts): those parts drawn that can be in the picture and lie within `reach` of the eye,
+// parts that follow one another as one run. The mesh stands at o, unturned.
+static void draw_parts(const View& v, const Mesh& m, V3 o, const Vec<MeshPart>& parts, bool blend, int flags, double reach) {
+    const Placement p = {o, {1, 0, 0}, {0, 1, 0}, {0, 0, 1}}; const V3 e = v.eye - o;
+    int run0 = -1, run1 = 0;
+    for (int i = 0; i <= parts.n; i++) {
+        bool show = false;
+        if (i < parts.n) {
+            const MeshPart& q = parts[i]; const V3 lo = V3{q.lo[0], q.lo[1], q.lo[2]} - V3{0.5, 0.5, 0.5}, hi = V3{q.hi[0], q.hi[1], q.hi[2]} + V3{0.5, 0.5, 0.5};
+            const V3 away = {m_max(m_max(lo.x - e.x, e.x - hi.x), 0.0), m_max(m_max(lo.y - e.y, e.y - hi.y), 0.0), m_max(m_max(lo.z - e.z, e.z - hi.z), 0.0)};
+            show = dot(away, away) < reach * reach && in_view(v, lo + o, hi + o);
+            if (show) { if (run0 < 0) run0 = q.first; run1 = q.first + q.count; continue; }
+        }
+        if (run0 >= 0) draw_run(v, m, p, blend, flags, run0, run1 - run0);
+        run0 = -1;
+    }
 }
 
 // ---- stop areas (0.2.37) ----
@@ -2344,7 +2376,8 @@ void sim_draw(int w, int h) {
     float env[ENV_FLOATS];
     memset(env, 0, sizeof(env));
     bool inside = !g->camCustom && !g->freeCam && (g->camera == CAM_CAB || g->camera == CAM_COACH || g->camera == CAM_LOUNGE);
-    double fovy = (g->fovTool > 0 ? g->fovTool : inside && g->camera != CAM_CAB ? 68 : 55) * PI / 180, nearZ = inside ? 1.6 : g->freeCam ? 1.0 : 2.0, farZ = 16000, fl = 1 / m_tan(fovy / 2);
+    double fovy = (g->fovTool > 0 ? g->fovTool : inside && g->camera != CAM_CAB ? 68 : 55) * PI / 180, nearZ = inside ? 1.6 : g->freeCam ? 1.0 : 2.0, farZ = VIEW_FAR, fl = 1 / m_tan(fovy / 2);
+    v.tanH = 1 / fl; v.tanW = (double)w / (fl * h); v.nearZ = nearZ; v.farZ = farZ;
     env[0] = (float)(fl * h / w); env[5] = (float)fl; env[10] = (float)((farZ + nearZ) / (nearZ - farZ));
     env[11] = -1; env[14] = (float)(2 * farZ * nearZ / (nearZ - farZ));
     for (int i = 0; i < 14; i++) env[16 + i] = g->light[i];
@@ -2387,7 +2420,7 @@ void sim_draw(int w, int h) {
         const Tile& tl = g->world.tiles[i];
         if (tl.loaded) draw(v, tl.mesh, Placement{tl.anchor, {1, 0, 0}, {0, 1, 0}, {0, 0, 1}}, false);
     }
-    draw(v, g->stations, Placement{route_frame(rd, 0).p, {1, 0, 0}, {0, 1, 0}, {0, 0, 1}}, false);
+    draw_parts(v, g->stations, route_frame(rd, 0).p, g->stationParts, false, 0, STATION_REACH);       // the stations the eye can see (world.h)
     const double EV_NEAR = 1200;          // the Evanston line's station buildings: whole, with their rooms seen through the glass, within this
     for (int i = 0; i < g->nev; i++) {
         const EvBuilt& e = g->ev[i]; const double d = length(V3{e.at.x - eye.x, 0, e.at.z - eye.z});
@@ -2695,7 +2728,7 @@ void sim_draw(int w, int h) {
             // along the line, which at night was up to half a million triangles a frame that could not show.)
             if (world_lamplight_from(s, eye) < LAMPLIGHT_REACH) draw(v, s.lights, Placement{s.anchor, {1, 0, 0}, {0, 1, 0}, {0, 0, 1}}, true, DRAW_GLOW);
         }
-        draw(v, g->stationLights, Placement{route_frame(rd, 0).p, {1, 0, 0}, {0, 1, 0}, {0, 0, 1}}, true, DRAW_GLOW);
+        draw_parts(v, g->stationLights, route_frame(rd, 0).p, g->stationLightParts, true, DRAW_GLOW, LAMPLIGHT_REACH);
         for (int i = 0; i < traffic_count(*g->traffic); i++) {                    // vehicles on the move: headlamps, their beams, tail lamps
             if (!traffic_active(*g->traffic, i)) continue;
             V3 cf, pos = traffic_car(*g->traffic, sc, i, cf);

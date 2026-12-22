@@ -24,6 +24,7 @@ int main(int argc, char** argv) {
     const char* dir = argc > 1 ? argv[1] : "build/shots";
     ONLY = argc > 2 ? argv[2] : nullptr;
     const int W = getenv("SHOT_W") ? atoi(getenv("SHOT_W")) : 1280, H = getenv("SHOT_H") ? atoi(getenv("SHOT_H")) : 720;      // the picture's size (SHOT_W, SHOT_H: another)
+    if (getenv("SOFT_FAR")) soft_far_clip(true);       // cut what lies beyond the far plane, as the page's backend does (for comparisons of what the page shows)
     if (getenv("LINE")) sim_line(atoi(getenv("LINE")));      // the line to set up on (src/line.h): 1 the Evanston line
     if (getenv("PLATENDS")) PLAT_ENDS_ON = true;             // (the platforms' ends are noted as the stations are built: the audit further on)
     sim_init();
@@ -1276,8 +1277,8 @@ int main(int argc, char** argv) {
         if (parts) {
             sim_configure(0, 3, 1950, spots_doy(), 10 * 3600, spots_dst(spots_doy()));
             long sk = 0; for (int b = 0; b < s.nsky; b++) sk += (s.skyNear[b].nOpaque + s.skyNear[b].nBlend) / 3;
-            printf("drawn at every place: the stations of the whole line, %d triangles in one mesh (after dark their lamplight too, %d); the %d landmarks hold %ld in their near forms (drawn within 4500 m of the eye)\n",
-                   (s.stations.nOpaque + s.stations.nBlend) / 3, s.stationLights.nBlend / 3, s.nsky, sk);
+            printf("the stations of the whole line: %d triangles in one mesh, drawn in %d parts, those the eye can see (after dark their lamplight too, %d in %d parts); the %d landmarks hold %ld in their near forms (drawn within 4500 m of the eye)\n",
+                   (s.stations.nOpaque + s.stations.nBlend) / 3, s.stationParts.n, s.stationLights.nBlend / 3, s.stationLightParts.n, s.nsky, sk);
         }
         printf("%-22s %6s %9s %9s %9s %5s %5s %7s %7s\n", "view", "draws", "tris", "verts", "on screen", "sect", "tiles", "MB held", "ms");
         while (*q) {
