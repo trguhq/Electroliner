@@ -2169,6 +2169,8 @@ static void draw_nsl_pole(const View& v, const Placement& p, int type, double mi
 static void draw(const View& v, const Mesh& m, const Placement& p, bool blend, int flags) {
     int count = blend ? m.nBlend : m.nOpaque;
     if (!m.id || !count) return;
+    if (g->alone && (usize)(const void*)&m - (usize)(const void*)&g->meshes >= sizeof(g->meshes)) return;      // tools: nothing but the Electroliner's own meshes (the other Electroliners are left out where they are drawn)
+    if (g->alone == 2 && (&m == &g->meshes.headGlow || &m == &g->meshes.tailGlow)) return;                         // ... and not the glow of its lamps
     float xf[22];
     V3 ax[3] = {p.x, p.y, p.z}, d = p.o - v.eye;      // the subtraction is where precision matters
     for (int c = 0; c < 3; c++) {
@@ -2313,6 +2315,7 @@ void sim_draw(int w, int h) {
     env[0] = (float)(fl * h / w); env[5] = (float)fl; env[10] = (float)((farZ + nearZ) / (nearZ - farZ));
     env[11] = -1; env[14] = (float)(2 * farZ * nearZ / (nearZ - farZ));
     for (int i = 0; i < 14; i++) env[16 + i] = g->light[i];
+    if (g->alone) { for (int i = 0; i < 3; i++) env[25 + i] = g->aloneKey[i]; env[28] = 0; }      // tools: the train alone on a flat colour (the frame is cleared to the haze's colour), and no haze over it
     bool lampsOn = g->light[13] > 0.002f;
     // Two layers. The far one holds the sky and the skyline of the Loop, kilometres off
     // and seen through thin haze; then the depth buffer is cleared and everything near is
@@ -2543,7 +2546,7 @@ void sim_draw(int w, int h) {
         draw(v, g->nsl.inside[HARRISON_CARS[i].type], p, false, DRAW_SHADE); draw(v, g->nsl.car[HARRISON_CARS[i].type], p, false);
     }
     for (int k = 0; k < NSL_MAX_TRAINS; k++) {                       // the other Electroliners, on their own schedules
-        Train o = {}; if (!nsl_electroliner(g->nsl, k, &o.s, &o.dir) || m_abs(o.s - fs) > 3500) continue;
+        Train o = {}; if (g->alone || !nsl_electroliner(g->nsl, k, &o.s, &o.dir) || m_abs(o.s - fs) > 3500) continue;
         for (int i = 0; i < TRAIN_TRUCKS; i++) draw(v, g->meshes.truck, train_truck_placement(o, rd, i), false);
         for (int i = 1; i < TRAIN_TRUCKS - 1; i++) draw(v, g->meshes.gangway, train_truck_placement(o, rd, i), false);
         for (int i = 0; i < TRAIN_TRUCKS - 1; i++) {
@@ -2585,7 +2588,7 @@ void sim_draw(int w, int h) {
     }
     for (int i = 0; i < NHARRISON_CARS; i++) { Placement p; if (yard_car(i, eye, 1200, p)) draw(v, g->nsl.car[HARRISON_CARS[i].type], p, true); }
     for (int k = 0; k < NSL_MAX_TRAINS; k++) {                       // the other Electroliners' glass, headlight and markers
-        Train o = {}; if (!nsl_electroliner(g->nsl, k, &o.s, &o.dir) || m_abs(o.s - fs) > 2500) continue;
+        Train o = {}; if (g->alone || !nsl_electroliner(g->nsl, k, &o.s, &o.dir) || m_abs(o.s - fs) > 2500) continue;
         if (m_abs(o.s - fs) < 1200) for (int i = 0; i < TRAIN_TRUCKS - 1; i++) draw(v, o.s - o.dir * TRAIN_LENGTH / 2 < third_rail_end() ? g->meshes.bodyDown[i] : g->meshes.body[i], train_body_placement(o, rd, i), true);
         draw(v, g->meshes.headGlow, train_body_placement(o, rd, 0), true, DRAW_GLOW | DRAW_FAR);
         draw(v, g->meshes.tailGlow, train_body_placement(o, rd, TRAIN_TRUCKS - 2), true, DRAW_GLOW | DRAW_FAR);
