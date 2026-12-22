@@ -8845,3 +8845,131 @@ should rise from 10,695 to about 15,300.
 `tools/shot.cpp`: `SECTIONTRIS=file` writes every section's triangles (its own mesh, lamplight, lattice near and far), for
 working out what a frame holds anywhere along the line without rendering it. Not run here: the tests, the web build and
 the scene build.
+
+## The blow on a rail joint: tick, knock, truck and body (not yet published)
+
+Asked: "give click of hitting rails lower more impactful sound as would be realistic. the trucks and even chassis must
+thud a bit." `web/sound.js` only (`jointVoice`, in place of `click`); nothing else in the mix, the master and its
+compressor are as they were.
+
+- **What was wrong, measured.** Each knock was two struck FM voices, at 82 Hz and 410 Hz, both over within a fiftieth of
+  a second (under a tenth of the peak after 18 to 21 ms): less than two cycles of the low one. Rendered alone and set
+  against the running sound of the train in the same band (rumble and motors, in the cab, power on), the knock's part
+  below 250 Hz lay 3 to 10 dB under it at 15 and 40 mph and 12 to 18 dB under it at 80 mph (from 0.2.2 the knock fell to
+  half between 30 and 72 mph), while its part from 250 to 2000 Hz stood 2 to 16 dB over it at 15 and 40 mph (and 6 dB
+  under at 80 mph, where next to nothing of the knock came through at all). So what was heard was the upper part alone:
+  a click. From outside the same, 8 to 20 dB under below 250 Hz.
+- **What a joint blow is.** A wheel of the Electroliner carries about five tons (214,000 lb on five trucks, ten axles:
+  the Illinois Railway Museum's roster page for 801-802 and Wikipedia's article). Dropping across the gap between two
+  rails it strikes the end of the next: a force of a few thousandths of a second, with a short sharp part and a slower
+  heavy one (the P1 and P2 forces of the track literature, so named by Jenkins and others in 1974, as the papers below
+  have it; Jenkins was not read). What is heard is what that sets ringing. The voice makes it so: the blow is a pulse 4
+  ms long (1 ms up, 3 ms down; a fifth shorter at 80 mph, a quarter longer for the truck's second axle) fed to a
+  bandpass filter for each part, which rings at its own frequency and dies away by its own damping (to a tenth in 0.73 Q
+  cycles). The parts, with frequency and Q at a stand and at 80 mph (each is damped more as speed rises, so that blows
+  stay apart):
+  - *tick*, 1000 Hz, Q 5: steel on steel at the rail ends. Tao and Zhang (Journal of Vibration and Control 29, 2023,
+    "Characterization and mitigation of wheel-rail impact at a singular rail defect") find the main energy of such an
+    impact at 630 to 1100 Hz, dying away within a few thousandths of a second; Lei, Ge, Li and Thompson (Journal of
+    Sound and Vibration, 2022, "Wave interference in railway track due to multiple wheels") put the rail's pinned-pinned
+    resonance about 1000 Hz.
+  - *ring*, 430 Hz, Q 6: the rail on its seat (a peak "resulting from the resonance of the rail mass on the pad
+    stiffness, occurs in the region 300-500 Hz", Lei and others; 260 to 336 Hz in Tao and Zhang). Their track has rubber
+    pads and concrete ties; that a rail spiked to wood ties rings in the same region is ASSUMED.
+  - *knock*, 135 to 165 Hz, Q 2.4: rail and ties on the ballast. Lei and others: "a ballasted track has a highly damped
+    resonance at about 100 Hz related to the total track mass bouncing on the stiffness of the ballast", and another of
+    the ties at 200 to 300 Hz; Tao and Zhang's impact has peaks at 100 and 260 Hz. One broad resonance is put between
+    them; its exact pitch is ASSUMED.
+  - *truck*, 82 to 90 Hz, Q 4.2 to 2.8, and *frame*, 2.07 times that, Q 7 to 5: the truck frame. A modal test of a
+    welded steel truck frame of an electric car (Kim and others, Korea Railroad Research Institute, "Natural Frequency
+    Evaluation of a Composite Bogie Frame and a Steel Bogie Frame", Korean Society for Precision Engineering autumn
+    conference 2012) found its first bending modes at 79.9 Hz (cross beam), 82.3 Hz (side beams, vertical) and 106.0 Hz
+    (lateral). The Electroliner's trucks have cast steel frames by the Commonwealth Steel
+    Company (the museum's page); that they answer at about the same pitch is ASSUMED, and so is the second part an
+    octave up (put there because a small loudspeaker can give it).
+  - *body*, 46 to 52 Hz, Q 4.8 to 2.8, 12 ms after the rest: the underframe and floor. The slow part of the blow is the
+    wheel and axle bouncing on the track, "the so-called P2 resonance of the wheel mass on the track stiffness" at about
+    50 Hz (Lei and others; 45 Hz in Tao and Zhang); the car's own body modes are under 10 Hz (the same paper) and are
+    felt, not heard. That the floor booms at the pitch of that bounce, how loud, and the 12 ms, are ASSUMED. (The
+    Railway Technical Research Institute of Japan reports that a car's floor panels move more than its sides and that
+    what comes up from the trucks is loudest over them: taken from a search summary, not read at the source.)
+  - *span* and *span2*, 60 to 76 Hz and twice that, Q 9 to 6, on a steel span or the 'L' structure only: the pitches of
+    the span's drumming in `rumbleVoice`, struck. A review of railway bridge noise (Li and others, "Review of recent
+    progress in studies on noise emanating from rail transit bridges", Journal of Modern Transportation 24, 2016) has a
+    steel bridge's own noise as the main source at 50 to 800 Hz, and for a bridge of steel girders under a concrete deck
+    the sound's peak at 40 to 125 Hz, with the girder's web and bottom flange moving most at 63 and 80 Hz.
+  - *ground*, 72 Hz, Q 3.8 to 2.8, for other trains only, in place of truck and body: the thud of a passing train's
+    trucks as the ground brings it. Its pitch is ASSUMED (between the truck's and the body's).
+  The parts' first swings alternate in sign. All one way they piled up into a spike 1 ms after the blow began, which was
+  then the loudest instant of it and a click of its own; now the largest swing is the truck's, 5 to 6 ms in.
+- **Where the ear is.** Inside the train (cab, coach, lounge) the truck's thud and the body's boom lead and everything
+  passes a low-pass at 900 Hz, as through the floor. Outside, tick, ring and knock are stronger, the body's boom a third
+  of what it is inside, the low-pass at 3600 Hz; the blow is taken to come from a truck 3 m further along the train than
+  the train's nearest part, and nearer than 14 m (the view from before the nose is 6.6 m off) it is held to what it is
+  from 17 m (see the peaks below). On a steel span the two span parts are added, about a third and a quarter of the
+  truck's level.
+- **Other trains** (the North Shore's and the CTA's alike, placed round the camera as before): tick, ring, knock and
+  ground, every half rail length as before, two blows a wheelbase apart; tick and ring fall away with distance faster
+  than the knock, and the ground's part not at all beyond the train's own fall with distance, so that a train going by
+  near at hand is knocks and thuds with a clack on them, and a train far off a soft thudding. Measured alone for a train
+  at 25 m/s 20 m off: peak 0.105 before, 0.176 now; in the 60 to 110 Hz band 0.029 before, 0.068 now; 100 to 250 Hz
+  0.037 and 0.103; 250 to 600 Hz 0.056 and 0.049; 600 to 2000 Hz 0.012 and 0.011.
+- **Speed.** A blow's strength grows from 0.35 at a walk to 1 at 16 mph, as it did, and besides from 0.9 of that at a
+  stand to 1.15 at 80 mph, where before it fell to half between 30 and 72 mph so that the knocks should not run
+  together; the parts' damping keeps them apart now. At 80 mph the joints come three a second and the truck's two axles
+  56 ms apart: a blow is under a tenth of its peak 37 ms after it and under a hundredth after 76 ms (in the cab; 12 and
+  42 ms outside), and nothing measurable is left when the next joint comes at any speed tried.
+- **Phones.** A phone or tablet (a coarse pointer, as for the choice of panner) is taken to be heard through its own
+  small loudspeaker (ASSUMED): the body's boom is 0.3 of its level, the truck's 0.75, the frame's octave 1.5 and the
+  knock 1.2. Rendered in the cab at 40 mph, 39 per cent of the blow's energy is then under 100 Hz and 60 per cent from
+  100 to 250 Hz (75 and 24 on a computer), and through a 180 Hz high-pass, standing for such a loudspeaker, its peak is
+  0.098 where the computer's version gives 0.073.
+- **Measured** (rendered offline in Chromium from `web/sound.js` as the game drives it, 60 updates a second, the joints
+  alone and then the whole mix; levels at the master, where full scale is 1; ballasted track; before, then now). One
+  joint's two blows, in the cab at 15 / 40 / 80 mph: peak 0.084 / 0.084 / 0.046, now 0.161 / 0.203 / 0.222; largest
+  swing 3 ms after the blow begins, now 5 to 6 ms; under a tenth of the peak after 18 to 21 ms, now 61 / 49 / 37 ms;
+  under a hundredth after 41 to 46 ms, now 130 / 110 / 76 ms; energy below 120 Hz over energy above 1000 Hz 17 dB, now
+  45 / 46 / 50 dB (below 120 Hz up 13 to 17 dB, 100 to 250 Hz up 11 to 17 dB, above 600 Hz down 13 / 12 / 6 dB);
+  strongest pitches (40 mph) 79 Hz, 286 Hz (-7 dB), 465 Hz (-9 dB), 866 Hz (-20 dB) and 1682 Hz (-22 dB), now 51 Hz and
+  88 Hz (-1.4 dB), then 275 Hz (-25 dB) and 423 Hz (-27 dB). Outside at 14 m: peak 0.052 / 0.053 / 0.030, now 0.123 /
+  0.160 / 0.168; under a tenth after 16 to 22 ms, now 35 / 13 / 12 ms; under a hundredth after 38 to 42 ms, now 77 / 65
+  / 42 ms; below 120 Hz over above 1000 Hz 24 to 25 dB, now 39 to 43 dB (above 600 Hz down 7 / 7 / 0 dB); strongest
+  pitches 81 Hz, 286 Hz (-6 dB), 425 Hz (-7 dB), now 90 Hz and 423 Hz (-15 dB). Against the running sound in the same
+  band, the blow's part now stands in the cab 7 to 9 dB over it at 30 to 70 Hz, 5 to 9 dB at 60 to 110 Hz, 3 to 5 dB at
+  100 to 250 Hz, from 2 dB over to 2 dB under at 250 to 600 Hz and 0 to 8 dB over at 600 to 2000 Hz (where it was 16 / 9
+  / -6 dB); outside 0 to 2 dB over at 60 to 110 Hz, 2 to 5 dB at 100 to 250 Hz, within 2 dB of it at 250 to 600 Hz and 0
+  to 5 dB over at 600 to 2000 Hz (2 / 4 / -11 dB before).
+- **The whole mix: peaks and the compressor.** Power on, the output's peak over a quarter of a minute, cab at 15 / 40 /
+  80 mph: 0.23 / 0.39 / 0.55 before, 0.30 / 0.41 / 0.55 now; on a steel span 0.29 / 0.42 / 0.58, now 0.34 / 0.49 / 0.59;
+  outside 0.28 / 0.42 / 0.59 before and now. The loudest cases, three minutes each: cab at 80 mph on a steel span with
+  horn and bell 0.755 before, 0.832 now; the same on street track 0.877 and 0.879; cab at 40 mph braking on a span with
+  horn, a train passing 5 m off whistling and another at 9 m, 0.911 and 0.914; nothing over full scale. The compressor
+  does next to nothing at these levels before or now: its gain is +0.74 dB of make-up when the mix is quiet, and in the
+  loudest cab case +0.63 dB in the middle and +0.38 dB at the loudest hundredth of the time before, +0.61 and +0.36 dB
+  now. No pumping. The mix as a whole is 1 to 6 per cent louder in rms.
+- **Found on the way, and not mended (it is the master's, which was not to be touched):** from the camera before the
+  train's nose, 6.6 m from it, at 80 mph on a steel span, the running noise alone reaches full scale: over six minutes
+  the output peaked at 0.85 to 1.002 before this change, four samples over 1. The blows as first made added to that
+  (peaks to 1.045); held as described above they add next to nothing there (0.87 to 1.002 over the same six minutes, the
+  same four samples over 1), at the cost of blows 3 dB quieter against the rumble in that one view than in the others. A
+  limiter at the output, or less of the train's level so near it, would cure it at the root.
+- **Cost.** A blow creates no audio nodes: the resonators stand ready and a blow is three events on one gain, with three
+  more at each joint for the joint's own pitch and a few when speed or the ear's place has changed a part (nine a joint
+  at a steady speed). `click` made eight nodes a blow: 9 to 48 a second for the driven train at 15 to 80 mph and 67 a
+  second for one train passing at 25 m/s (sixteen every half rail); now none, against 20 nodes that stand for the driven
+  train (9 filters, 8 gains, a delay, the pulse's source and its gain) and 11 for each other train in earshot, made with
+  it and stopped and disconnected with it. The filters are retuned only at a joint's first blow: nothing is left waiting
+  on them between the two blows.
+- **How it was checked.** Not by ear: by rendering. An offline context driven as the page drives it, the joints alone
+  (noise silent, the sustained voices cut off) and the whole mix, at 15, 40 and 80 mph, inside and out, on ballast and
+  steel, with the pump, horn and bell, other trains coming and going, the camera going in and out every 2 s, a run from
+  a stand to 80 mph and back, a crawl at 1 to 6 mph, and 20 uneven frames a second: no event set in the past, no node
+  made for a blow, nothing but numbers in the output. The page itself run in a browser with the new file, through all
+  its cameras: no error.
+- **Not made, not right, or left as it was.** Nobody has heard it: every level here is set by measurement against the
+  rest of the mix, and the first thing to change if it is too much or too little is the blow's strength (`g` where
+  `own.joint.hit` is called), which moves all the parts together. Truck wheelbase still ASSUMED 2 m. Still only the
+  truck under the listener is made, one beat a joint; the other rail's staggered joints, and switches, frogs and
+  crossings (which strike much harder), are not. The other trains' joints do not know when their train is on the 'L'
+  structure (the simulator does not say), so only the driven train's blows ring a span. No recording was analysed: the
+  figures above are from the literature on modern track and trucks, applied to a train and track of 1941.
