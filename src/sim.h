@@ -64,13 +64,16 @@ struct Sim {
     double southEnd;                // North Shore trains go no further south than this (the front, southbound): Roosevelt Road
     TrainMeshes meshes;
     Mesh farGround, farLake;        // the land out to the horizon beyond the ground that is modelled, and Lake Michigan
-    Mesh skyFar[SKYLINE_MAX], skyNear[SKYLINE_MAX], skySee[SKYLINE_MAX], skyIn[SKYLINE_MAX]; V3 skyPos[SKYLINE_MAX]; int nsky;     // (skySee: a depot within a few hundred metres, its windows cut through; skyIn: its rooms)
+    Mesh skyFar[SKYLINE_MAX], skyNear[SKYLINE_MAX], skySee[SKYLINE_MAX], skyIn[SKYLINE_MAX]; V3 skyPos[SKYLINE_MAX]; int nsky;
+    bool settle;                    // (the tools) a frame makes every landmark's near form it wants at once, not one a frame, so that a single frame is the settled picture
+    bool skyHave[SKYLINE_MAX]; double skySink[SKYLINE_MAX]; V3 skyToTrack[SKYLINE_MAX];      // skyHave: its near form (and its rooms, if it is seen into) is made; the render quality may make each only as the eye comes near (quality.h, landmarksHeld), from skySink and skyToTrack
+        // (skySee: a depot within a few hundred metres, its windows cut through; skyIn: its rooms)
         // the landmark buildings, each as seen from far off and as it stands close to
     V3 skyAnchor;
     Nsl nsl;                        // other North Shore trains north of Howard Street (scheduled runs only)
     Branches branches;              // North Shore trains on the Shore Line and the Mundelein branch
     Cta cta; bool ctaOn;            // the CTA's trains on the middle tracks (scheduled runs only)
-    Vec<MeshPart> stationParts, stationLightParts;      // stations and stationLights (below) cut into parts by place, so that only those the eye can see are drawn (world.h, STATION_REACH)
+    Vec<MeshPart> stationParts, stationLightParts;      // stations and stationLights (below) cut into parts by place, so that only those the eye can see are drawn (world.h; quality.h, stationNear)
     Mesh sky, sigMast, sigArm, sigLamp, sigPlain, wigMast, wigBanner, stations, stationLights, headBeam, blockSignal, blockLamp[3], homeSignal, homeLamp, srBoard[16];
     EvBuilt ev[EV_MAX]; int nev;    // the Evanston line's station buildings (src/ev_stations.cpp)
     Mesh ghost[5], ghostHalo[5], ghostPool[5];      // srBoard: a speed restriction's board, by its figure / 5
@@ -120,6 +123,11 @@ void sim_other_trains(bool on);
 void sim_placards(int mask);                // name boards over the stations (1) and the landmarks (2); 0 none
 void sim_stop_areas(int on);                // the stop areas (Settings): on or off, and none marked; then
 void sim_stop_area(int i);                  // mark the stop at this place in the run's list of stops (as HUD_STOPPED_AT counts them, from 0)
+// The render quality (quality.h): 0 Low, 1 Medium, 2 High, 3 Ultra (the default). Before sim_init it only sets the level the
+// simulator starts at; after it, everything built to the old level is let go and built again to the new one at once.
+void sim_quality(int level);
+const int SIM_DRAW_PARTS = 12; extern long SIM_DRAW_TRIS[SIM_DRAW_PARTS], SIM_DRAW_CALLS[SIM_DRAW_PARTS]; extern const char* const SIM_DRAW_NAMES[SIM_DRAW_PARTS];      // the tools' measure of what the last frame drew (src/sim.cpp, draw_run)
+int sim_mesh_count();                       // the meshes held that come and go as the train moves (the world's, and the landmarks' near forms where they are not all held), for leak checks
 void sim_hide_sources(int mask);            // leave out buildings carrying any of these source tags (scene.h, SRC_*); 0 shows all
 void sim_player_train(int no);
 void sim_field_shunts(bool on);  // the Electroliner as on the test of 21 December 1950: field shunts connected (105 mph on the level)

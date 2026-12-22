@@ -9474,3 +9474,181 @@ voice (`fm`, which now returns its nodes) and its instruments; `web/sound.js` ha
   **Not done:** the verse sung; the patter; a second stanza.
 - `tools/bump_version.py` stamps the new script line with the others as it stands (its pattern for `music.js` also
   matches `title_music.js`).
+
+## Render quality: four levels, what each holds and draws, and the memory each is meant to keep to (not yet published)
+
+The owner asked (22 December 2026) for a render quality setting, Low, Medium, High and Ultra, "our current (unlimited)
+settings will be ultra and will be the default", the lower levels choosing simpler forms sooner, drawing things in detail
+less far or not at all, leaving out details too small to tell ("be careful though because lighted windows can be seen from
+very far off") and holding less memory; then for a slider with the levels ticked above it and each level's memory target
+ticked below; and for the far street trees to be all there at Ultra and thinned only at the lower levels.
+
+**Where it is.** `src/quality.h` is the list of what a level sets and `src/quality.cpp` the table of the four. Every
+draw-distance test in `sim_draw` and every choice made when a section, a building or a landmark is built reads
+`quality()`; the constants `LOAD_AHEAD`, `LOAD_BEHIND`, `FAR_RADIUS`, `FAR_REACH`, `LOD_NEAR`, `BUILDING_NEAR`,
+`STATION_REACH` and the figures written into `sim_draw` are gone, and Ultra's row has their values. `sim_quality(level)`
+(`el_quality` in the page) sets the level: before `sim_init` it is only a stored number that the build then reads, so a
+phone on Low never builds or holds the heavy scene; after it, everything built to the old level is let go and built again
+at once. The tools and the tests take `QUALITY=0..3`.
+
+**Ultra is the rendering as it was.** Twenty pictures (the Loop at Lake Street, Graceland, Loyola, open country at
+31.1 mi and Milwaukee; 10 a.m. and 10 p.m.; the cab and the free camera) are the same in every pixel as the work branch
+before the change, with the same draws, triangles, vertices and mesh held.
+
+**New points of adjustment** (none of them used at Ultra):
+
+- *A section has two forms.* Lean, beyond `fullAhead` and `fullBehind` of the train along the line, it keeps the ground,
+  the streets and their lamps, the wire and its supports, the bridges and platforms, every building and every tree, and
+  simplifies what cannot be told from there: a building near the track has the bare panes of its windows, where the
+  windows themselves will stand and lit as they will be, on every wall but the one turned from the track (no surrounds,
+  sash bars, band course, chimney or shops seen into); parked cars are two boxes; a tree is one lump on a three-sided
+  trunk (bare, without its twigs); the ties are one strip of their mean colour; a share of the plain grave slabs is left
+  out; the buildings' yard lamps cast no pools (lamplight fades out 380 m from the eye). It is built again in full when
+  the train comes within `fullAhead`. Round the Loop every section of the round is in full while the train is anywhere on
+  it (a southbound train is up to 650 m from the place the line has at its distance).
+- *A section in two parts.* At a level that has lean sections, what both forms share (the ground, streets, wire,
+  bridges, water: `Section::base`) is built apart from what differs (the tracks, the side tracks, trees, grave markers,
+  parking lots, buildings) and kept when the section changes form. The streets cut into the ground are over two fifths of
+  a section's building time in the city, so a change of form costs about a quarter of a build. Built so and changed
+  from lean to full, the twenty pictures are again Ultra's in every pixel (`SPLITTEST`).
+- *The landmarks' near forms made as the eye comes near* (within `landmarkMake` of where they are drawn, nearest first,
+  one a frame; let go `landmarkDrop` beyond): Ultra holds all 212 from the start, 1.45 million triangles; the other
+  levels only those about the train. The Lindbergh Beacon, which is made with the Palmolive Building's near form and seen
+  from any distance, is made at the start at every level.
+- *A landmark's far form standing in the near layer* between `towerNear` and 4500 m, with the scene's own haze (beyond
+  4500 m it is in the far layer with the sky, as before).
+- *A building's trim by its distance from the track and by its storey* (`trimNear`, `trimLevels`), *its shops seen into*
+  (`shopNear`), *no windows on the wall turned from the track* (`backWindows`), *parked cars in three forms* (as the
+  moving ones are, about 390 triangles; a plain body with its glass, 72; two boxes, 20), *trees in two* (`treeNear`),
+  *the plain grave slabs thinned away from the track*, and *the street and yard trees beyond 430 m of the track kept by
+  a share that tapers* from the old limit to 410 m beyond it (`treeFarShare0`, `treeFarShare1`; 960 m at the Sedgwick
+  and North Avenue turns; which trees stay goes by each one's place and seed; trees in a cemetery or a park are not
+  among them and all stay).
+
+**What each level sets** (metres):
+
+| | Low | Medium | High | Ultra |
+|---|---|---|---|---|
+| sections held ahead of the train, behind it | 2800, 900 | 3600, 1400 | 4500, 1600 | 4500, 2000 |
+| of them in full ahead, behind (lean beyond) | 900, 900 | 1500, 1400 | 2200, 1600 | all |
+| tiles of far ground, from the train (1250 from the track at every level) | 3600 | 5500 | 7000 | 7000 |
+| landmarks' near forms | made within 3300, let go at 3900 | 4100, 4700 | 4800, 5400 | all held |
+| a landmark's near form drawn within (its far form beyond) | 3000 | 3800 | 4500 | 4500 |
+| a depot's or church's rooms seen through its glass | 600 | 800 | 1000 | 1000 |
+| the Evanston line's station houses whole and seen into | 700 | 900 | 1200 | 1200 |
+| the open lattice of towers and catenary bridges (solid members beyond) | 740 | 1110 | 1665 | 1665 |
+| the stations' parts | 3000 | 5000 | 9000 | 48,000 |
+| other trains; their poles; their glass | 1500; 800; 600 | 2500; 1100; 900 | 3500; 1500; 1200 | 3500; 1500; 1200 |
+| road vehicles | 800 | 1200 | 1600 | 1600 |
+| a building's windows on every wall, within this of the track (of the southbound line round the Loop) | 120 (90) | 180 (120) | 230 (150) | 230 (150) |
+| the windows' surrounds and sash bars, the band course, the chimney: within, and up to storey | 50, 10 | 80, 14 | 120, 20 | all |
+| windows on the wall turned from the track | no | yes | yes | yes |
+| shops seen into, within | 60 | 110 | 230 | 230 |
+| parked cars as the moving ones are within; plain bodies to; boxes beyond | 70; 200 | 120; 400 | 200; all the rest | all |
+| trees with their full crown, within | 120 | 300 | all | all |
+| street and yard trees beyond 430 m: the share kept at 430 m, at 840 m and beyond | 0.7, 0.08 | 0.9, 0.2 | 0.9, 0.5 | all |
+| the plain grave slabs: all within; the share kept beyond | 150; half | 250; three quarters | all | all |
+| a lean section's grave slabs | a third | half | all | |
+
+The same at every level, because a motorman needs them or because they are lights: the crossing gates and wigwags
+(2500 m), the block and siding signals and their lamps (2500 m), the speed boards (1500 m), the headlights and markers of
+other trains (2500 m, whether or not the train itself is drawn yet), the CTA's marker lamps (1200 m), road vehicles'
+lamps (700 m) and flashing lamps (900 m), the street signals' lamps, lamplight (380 m), every lit lamp and lit window of
+whatever is drawn, the landmarks at any distance with their floodlit tops, and the Lindbergh Beacon.
+
+**How a change takes effect.** At once: the sections about the train, the tiles and (where the level holds them all) the
+landmarks are let go and built again in the call. The owner later allowed a restart of the run instead; the change in place was already made and is what is
+there. Measured in the web build under Node (the same program a browser runs), standing at Clark and Lake: Ultra to High 4.7 s, High to Medium 3.5 s, Medium to Low 2.9 s, Low to Ultra 5.0 s;
+in Chromium without a graphics card, where the meshes are also handed to a software renderer, 8 to 16 s; a phone will
+take two or three times Node's figures. The page says "Building the scene again…" and stands still meanwhile. Nothing
+leaks: `sim_mesh_count()` counts what comes and goes (the world's meshes, and the landmarks' near forms where they are
+not all held) and the tests' checks use it. `el_init` itself is shorter at the levels that do not make every landmark at
+the start: 4.0 to 4.7 s at the lower levels against 6.4 s at Ultra.
+
+**The page.** Settings has a Render quality slider of four stops at the top, each level's name over its stop and under
+it the level's memory target (300, 400, 500 and 700 MB); the names and figures are set out over the travel of the
+thumb's middle, so each stands exactly over or under its stop. The choice is kept in `localStorage`
+(`electroliner.quality`), Ultra until chosen, on every device. A dim line under the slider says what is held now once
+there is a simulator (a dash until then). The level goes to the program through the page's `toSim('el_quality', level,
+true)`: an early setting, put to the program after it is instantiated and before `el_init`, so nothing is ever built to
+another level.
+
+**What "held" is.** The page counts what it can: the program's own memory (`memory.buffer.byteLength`, which only grows)
+and the vertex and index data of every mesh handed to the graphics card and not yet let go (20 bytes a vertex, 4 an
+index): `window.electroliner.heldBytes()`. No browser will say how much memory is free, and its own overhead (the page,
+the graphics driver's copies) comes on top. `tools/held_memory.js` runs the web build under Node without a picture and
+keeps the same count over a drive. The Electroliner at full power from Roosevelt Road through the Loop to Howard Street,
+the heaviest stretch of the line, and from Dempster Street out over the Skokie Valley:
+
+| | Low | Medium | High | Ultra |
+|---|---|---|---|---|
+| most held, Roosevelt Road to Howard (the program, the meshes) | 270 MB (67, 203) | 366 MB (97, 269) | 435 MB (97, 338) | 636 MB (155, 481) |
+| most triangles in a frame on that run | 3.91 million | 5.48 million | 7.03 million | 9.11 million |
+| most held from Dempster Street northward | 120 MB | 133 MB | 173 MB | 316 MB |
+| the memory target under the slider | 300 MB | 400 MB | 500 MB | 700 MB |
+| frames in which a section was built; their middle and longest; together | 217; 48, 215 ms; 11.6 s | 199; 38, 171 ms; 8.5 s | 196; 43, 134 ms; 9.4 s | 105; 81, 146 ms; 8.1 s |
+
+The targets are the measured peaks rounded up, with a tenth or so to spare (the scene as made for 0.2.64, with every far
+street tree and the cemeteries filled, is what was measured). They
+hold for a visit begun at that level: the program's memory never shrinks, so a visit begun at Ultra and turned down to
+Low holds Low's meshes and Ultra's 155 MB of program (340 MB at Clark and Lake) until the page is loaded again. At the
+lower levels a section is built twice (lean, then in full as the train nears), so there are about twice as many frames
+with a build in them, each shorter, and more building in all: a twentieth to two fifths more in these runs (the machine
+was shared with other work, so the times are rough).
+
+**Measured at the five places** (`VIEWCOST`: what a frame hands the graphics card, nothing culled before it; the free
+camera 200 m to the side of the track, 40 m up). Triangles a frame and their share of Ultra's; the draws; the mesh held:
+
+| place and view | Low | Medium | High | Ultra |
+|---|---|---|---|---|
+| the Loop, Lake Street (6.2 mi), the cab, 10 a.m. | 3,607,638 (41 %); 1674; 190 MB | 5,243,179 (60 %); 2014; 267 MB | 6,644,243 (76 %); 2246; 337 MB | 8,714,549; 2226; 476 MB |
+| the Loop, Lake Street (6.2 mi), the free camera, 10 a.m. | 3,752,937 (42 %); 1772; 198 MB | 5,445,663 (62 %); 2188; 276 MB | 6,761,555 (77 %); 2430; 340 MB | 8,831,971; 2412; 480 MB |
+| Graceland Cemetery (12.2 mi), the cab, 10 a.m. | 2,165,088 (43 %); 503; 125 MB | 2,918,058 (58 %); 714; 158 MB | 3,814,172 (75 %); 868; 208 MB | 5,072,975; 846; 329 MB |
+| Graceland Cemetery (12.2 mi), the free camera, 10 a.m. | 2,316,994 (45 %); 563; 132 MB | 3,041,486 (59 %); 787; 164 MB | 3,913,308 (76 %); 945; 212 MB | 5,174,609; 924; 333 MB |
+| Loyola (15.2 mi), the cab, 10 a.m. | 1,791,003 (42 %); 526; 106 MB | 2,540,893 (60 %); 714; 143 MB | 3,334,475 (79 %); 847; 181 MB | 4,236,721; 819; 286 MB |
+| Loyola (15.2 mi), the free camera, 10 a.m. | 1,876,671 (44 %); 522; 113 MB | 2,616,933 (61 %); 710; 146 MB | 3,378,269 (79 %); 829; 183 MB | 4,283,609; 803; 288 MB |
+| open country (31.1 mi), the cab, 10 a.m. | 532,624 (51 %); 329; 51 MB | 693,099 (67 %); 445; 58 MB | 904,675 (87 %); 542; 68 MB | 1,041,883; 516; 154 MB |
+| open country (31.1 mi), the free camera, 10 a.m. | 574,140 (53 %); 345; 51 MB | 734,699 (68 %); 464; 58 MB | 942,589 (87 %); 566; 68 MB | 1,084,649; 540; 154 MB |
+| Milwaukee (92.6 mi), the cab, 10 a.m. | 1,610,263 (46 %); 574; 101 MB | 2,132,372 (61 %); 729; 125 MB | 2,794,071 (80 %); 842; 157 MB | 3,492,138; 830; 263 MB |
+| Milwaukee (92.6 mi), the free camera, 10 a.m. | 1,677,099 (47 %); 615; 107 MB | 2,242,496 (63 %); 785; 130 MB | 2,864,391 (80 %); 901; 159 MB | 3,562,056; 890; 265 MB |
+| the Loop, Lake Street (6.2 mi), the cab, 10 p.m. | 3,813,576 (43 %); 1619; 190 MB | 5,394,117 (61 %); 1856; 267 MB | 6,806,443 (77 %); 2046; 337 MB | 8,876,749; 2017; 476 MB |
+| the Loop, Lake Street (6.2 mi), the free camera, 10 p.m. | 3,941,739 (44 %); 1780; 198 MB | 5,529,543 (62 %); 2036; 276 MB | 6,857,055 (77 %); 2225; 340 MB | 8,927,471; 2199; 480 MB |
+| Graceland Cemetery (12.2 mi), the cab, 10 p.m. | 2,217,702 (44 %); 546; 125 MB | 2,938,732 (58 %); 726; 159 MB | 3,807,212 (75 %); 853; 208 MB | 5,066,817; 824; 329 MB |
+| Graceland Cemetery (12.2 mi), the free camera, 10 p.m. | 2,370,610 (46 %); 601; 132 MB | 3,060,702 (59 %); 788; 164 MB | 3,905,964 (76 %); 932; 212 MB | 5,168,067; 904; 333 MB |
+| Loyola (15.2 mi), the cab, 10 p.m. | 1,798,191 (43 %); 507; 107 MB | 2,509,379 (60 %); 659; 143 MB | 3,268,081 (78 %); 778; 181 MB | 4,172,019; 746; 286 MB |
+| Loyola (15.2 mi), the free camera, 10 p.m. | 1,870,207 (44 %); 498; 113 MB | 2,572,539 (61 %); 652; 146 MB | 3,323,113 (79 %); 768; 183 MB | 4,229,389; 739; 288 MB |
+| open country (31.1 mi), the cab, 10 p.m. | 534,000 (52 %); 335; 51 MB | 690,279 (67 %); 441; 58 MB | 898,683 (87 %); 530; 68 MB | 1,035,891; 504; 154 MB |
+| open country (31.1 mi), the free camera, 10 p.m. | 575,516 (53 %); 351; 51 MB | 731,879 (68 %); 460; 58 MB | 936,597 (87 %); 554; 68 MB | 1,078,657; 528; 154 MB |
+| Milwaukee (92.6 mi), the cab, 10 p.m. | 1,592,089 (46 %); 591; 101 MB | 2,079,846 (61 %); 702; 126 MB | 2,729,559 (80 %); 784; 157 MB | 3,429,126; 768; 263 MB |
+| Milwaukee (92.6 mi), the free camera, 10 p.m. | 1,741,929 (50 %); 647; 107 MB | 2,190,826 (63 %); 754; 130 MB | 2,800,715 (80 %); 841; 159 MB | 3,498,584; 825; 265 MB |
+
+So High is about three quarters of Ultra in the city and nearly nine tenths in open country; Medium three fifths and two
+thirds; Low a little over two fifths in the city and a half in open country, holding two fifths of Ultra's mesh in the
+Loop and a third in open country.
+
+**Low is not a third in the city**, which was the aim where the frame is heaviest. What stopped it, in the Loop at Lake
+Street (Ultra 8.7 million): the landmarks, 0.72 million, are the same at every level, because their far forms (made
+for the skyline miles off: a pane to every four storeys) are darker in tone than their near forms and show it nearer
+than about 3 km, and every landmark about the Loop is nearer than that; the other trains, 0.3 million, have no simpler
+form; and the elevated structure of the other lines, 0.5 million, was left as it is because the southbound train runs
+on one of them. The sections alone are about a third of Ultra's through the city.
+
+**What is given up**, plainly. At Low and Medium the city's lit windows ahead begin where the sections do (2.8 and
+3.6 km, not 4.5); looking back from the train the scene ends 900 m behind at Low (1400 m at Medium, 1600 m at High,
+2000 m at Ultra); a landmark changes from its far form to its near one at 3 km at Low, where the change of tone can be
+seen; at Low a building's windows above the tenth storey and more than 50 m from the track are bare panes, shops are
+seen into only within 60 m, and the wall of a building turned from the track has a lamp or two and no windows, which a
+free camera behind it will see. The free camera's own buildings (`World::roam`) are as before at every level.
+
+**The far street trees.** Ultra draws them all. At Kenosha (60.6 mi) from the cab's place the three lower levels cannot be
+told from Ultra; from the free camera 350 m from the track the streets beyond the old limit keep a good part of their
+trees at Medium and a thin remnant at Low, with single-lump crowns: thinned, not bare.
+
+**Left for another hand:** the sections are not tested against the view (from the Loop's cab about a sixth of the
+triangles handed over reach the picture), nor are the landmarks; that saving belongs to every level alike. The far
+forms of the landmarks would need lighter panes to stand in nearer. Not run here: the tests.
+
+`tools/shot.cpp`: `QUALITY`; `VIEWCOST_PARTS` now also says what the frame drew by kind and how long each step of a
+section's build took; `LMTRIS` (the landmarks' triangles by distance from a place); `SECTIONTRIS` with `SECTIONFORM=1`
+or `2` (every section's triangles in full or lean at the level in use: a frame anywhere on the line can be added up from
+the two lists); `SPLITTEST`.

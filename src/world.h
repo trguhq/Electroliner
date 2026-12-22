@@ -4,10 +4,14 @@
 #include "gfx.h"
 #include "route.h"
 #include "scene.h"
+#include "quality.h"
 
 const double SECTION_LEN = 200.0;
-const double LOAD_AHEAD = 4500.0, LOAD_BEHIND = 2000.0, KEEP_MARGIN = 200.0;      // behind: what the view back from the train, or from above it, still sees
-const double FAR_RADIUS = 7000.0, FAR_REACH = 1250.0;   // distant ground: how far ahead, and how far from the track
+const double KEEP_MARGIN = 200.0;    // a section is let go this far beyond where it would be built
+// (How far sections are held ahead of the train and behind it, how far the tiles of distant ground go, and every other
+// distance at which something is built or drawn, are the render quality's: quality.h. Ultra has what were the constants
+// here: 4500 m ahead and 2000 m behind - what the view back from the train, or from above it, still sees - and tiles
+// within 7000 m of the train and 1250 m of the track.)
 const int TILE_CELLS = 16;
 const double STRIP_HALF = 95.0;      // the detailed ground follows the track out to here
 inline double third_rail_end() { return ROUTE_HOWARD + 4400.0; }   // third rail on the 'L' and out to about East Prairie Road (ASSUMED), overhead wire beyond
@@ -26,33 +30,39 @@ Season season_of(int dayOfYear);                            // ASSUMED typical d
 // In a world the eye roams (World::roam, the free camera): the buildings of a section that a train does not pass closely.
 // They are built apart from the section's own mesh, in the plain form they have from a train (Section::wide), band by
 // band: first those left of the line, outwards from it, then those right of it. Band b of a side takes the buildings whose
-// middles lie from BUILDING_NEAR + b * WIDE_BAND to WIDE_BAND further out, the last all beyond. Each band has its run of the
+// middles lie from Quality::buildingNear + b * WIDE_BAND to WIDE_BAND further out, the last all beyond. Each band has its run of the
 // plain mesh's triangles (first, count; none of them see-through), the box that holds it (lo, hi: in the frame of the
 // lamplight's box) and, while the eye is within WIDE_NEAR of that box, the same buildings modelled in full (close), drawn in
-// place of its run and let go when the eye is WIDE_KEEP away. (WIDE_NEAR is BUILDING_NEAR less a house's depth: an eye over
+// place of its run and let go when the eye is WIDE_KEEP away. (WIDE_NEAR is Ultra's buildingNear less a house's depth: an eye over
 // the track itself, where a train's would be, asks for nothing.)
 const int WIDE_BANDS = 8;
 const double WIDE_BAND = 200.0, WIDE_NEAR = 200.0, WIDE_KEEP = 300.0;
 struct WideBand { float lo[3], hi[3]; int first, count; Mesh close; };
-struct Section { Mesh mesh, lights, lodNear, lodFar; V3 anchor; bool loaded; V3 lightT, lightLo, lightHi; Mesh wide; WideBand* bands; };     // lights: pools of lamplight, drawn after dark; lodNear and lodFar:
-// the open lattice of steel towers and catenary bridges, drawn while the section is within LOD_NEAR of the eye, and the
+struct Section { Mesh mesh, lights, lodNear, lodFar; V3 anchor; bool loaded; V3 lightT, lightLo, lightHi; Mesh wide; WideBand* bands; bool full; Mesh base, lights2, lodNear2, lodFar2; V3 light2Lo, light2Hi; };     // lights: pools of lamplight, drawn after dark; lodNear and lodFar:
+// the open lattice of steel towers and catenary bridges, drawn while the section is within Quality::lattice of the eye, and the
 // same members as plain solid ones, drawn beyond it; lightT, lightLo, lightHi: the box that holds all of its lamplight,
 // lying along the track (lightT: the level direction of the line there; the box's corners from the anchor as x along
 // that, y up, z across to the right of it), which is drawn while any of the box is within LAMPLIGHT_REACH of the eye
 // wide, bands: where the eye roams, the buildings a train does not pass closely and their bands (bands[side * WIDE_BANDS + b],
 // side 0 left of the line, 1 right; null where the world is built for a train, or the section has none)
+// full: built in full; false: lean, as the render quality has a section far ahead (quality.h).
+// base, lights2, lodNear2, lodFar2: where the render quality has lean sections a section is in two parts (src/world.cpp,
+// build_section): what both forms share in base, with its lamplight in lights and its lattice in lodNear and lodFar; what
+// differs in mesh, its lamplight (the buildings' yard lights: none in a lean section; its box light2Lo, light2Hi) in
+// lights2 and its lattice in lodNear2 and lodFar2. At Ultra these four are empty and everything is in the first set.
 // The stations of the whole line are one mesh and their lamplight another, each drawn in parts (src/sim.cpp: build_stations
 // cuts them with mesh_parts, draw_parts draws them): a part is drawn while any of its box can be in the picture (not behind
-// the eye, off a side of the view or beyond its far plane, VIEW_FAR) and lies within STATION_REACH of the eye. STATION_REACH
-// is three times the far plane, beyond its farthest corner in any picture up to five times as wide as it is high, so that
-// it leaves out nothing the far plane does not cut off already; brought in, it draws fewer stations. A part of the
-// lamplight must also lie within LAMPLIGHT_REACH, where lamplight has faded out. STATION_PART: no part reaches further
-// than this across the ground.
+// the eye, off a side of the view or beyond its far plane, VIEW_FAR) and lies within the render quality's stationNear of the
+// eye. At Ultra that is three times the far plane, beyond its farthest corner in any picture up to five times as wide as it
+// is high, so that it leaves out nothing the far plane does not cut off already; brought in, it draws fewer stations. A
+// part of the lamplight must also lie within LAMPLIGHT_REACH, where lamplight has faded out. STATION_PART: no part reaches
+// further than this across the ground.
 const double VIEW_FAR = 16000.0;        // the far plane of the picture's near layer (sim_draw)
-const double STATION_REACH = 3 * VIEW_FAR, STATION_PART = 150.0;
+const double STATION_PART = 150.0;
 const double LAMPLIGHT_REACH = 380.0;      // lamplight on the ground and a lamp's halo have faded out by here (the backends: web/electroliner.js, src/gfx_soft.cpp)
-double world_lamplight_from(const Section& s, V3 eye);      // how far the nearest of a section's lamplight can be from the eye (1e30: it has none)
-const double LOD_NEAR = 1665.0;      // (330 m to 0.2.34, 495 m in 0.2.35, 740 m in 0.2.36, 1110 m before the last change of 0.2.37)
+double world_lamplight_from(const Section& s, V3 eye, int which = 0);      // how far the nearest of a section's lamplight can be from the eye (1e30: it has none); which: 0 lights, 1 lights2
+extern bool WORLD_SPLIT_TEST; extern int WORLD_FORCE_FORM;
+// (the lattice's distance, Quality::lattice, is 1665 m at Ultra: it was 330 m to 0.2.34, 495 m in 0.2.35, 740 m in 0.2.36, 1110 m before the last change of 0.2.37)
 struct Tile { Mesh mesh; V3 anchor; bool loaded, near; signed char reach; };      // reach: 0 not yet measured, 1 within reach of the track, 2 too far ever to be drawn
 struct World {
     const RouteData* route;
@@ -81,7 +91,9 @@ bool world_pole_tip(const World& w, V3 base, double sBase, int dir, double L, V3
 V3 world_signal_corner(const SceneJunction& J, int k);  // corner k (0..3) of a traffic signal's posts (y left 0)
 void world_update(World& w, double s, int maxBuilds);
 void world_reload(World& w);        // drop every section so it is rebuilt
+void world_requality(World& w);     // the render quality has changed: drop every section and every tile of far ground
 void world_free(World& w);
+const int WORLD_PARTS = 14; extern long WORLD_PART_TRIS[WORLD_PARTS]; extern const char* const WORLD_PART_NAMES[WORLD_PARTS]; extern double WORLD_PART_MS[WORLD_PARTS]; extern double (*WORLD_CLOCK)();      // the tools' measure of where the sections' triangles are (src/world.cpp, build_section)
 int world_mesh_count(const World& w);                       // meshes the world holds now, for leak checks
 // one high-tension tower of form k (0 the first, 1 the second: src/world.cpp, TowerForm) at the origin, its arms along x:
 // its legs and insulators into mb, the tower as drawn near into nb, the plain one into fb (the renderer tool's TOWERFORM)
@@ -140,7 +152,7 @@ double world_road_ground(const World& w, double x, double z);
 bool world_street_lane(const RouteData& rd, V3& pos, V3 fwd, double halfWidth, double* weight = nullptr);
 bool world_street_on(const RouteData& rd, double x, double z);      // Milwaukee: put a vehicle going along a street the track lies in into its proper lane (false: not on one)
 double world_over_level(const World& w, int i);       // deck height of the i-th street over the track
-void car_emit(MeshBuilder& mb, V3 o, V3 fwd, int colour);      // a standing car (traffic.cpp)
+void car_emit(MeshBuilder& mb, V3 o, V3 fwd, int colour, int form = 0);      // a standing car (traffic.cpp); form: 0 as the moving ones are; the render quality's cars away from the track: 1 its body, glass and a dark skirt only, 2 two boxes
 // a parking lot laid on the ground with cars standing in it
 void lot_emit(MeshBuilder& mb, const World& w, const SceneLot& l, V3 anchor);
 // one building from its footprint (buildings.cpp)
@@ -151,9 +163,9 @@ extern bool (*building_faces_street)(double x, double z, double nx, double nz, d
 // where a train passes it closely (building_near_track), and elsewhere plain walls with a lamp or two and bare panes
 // on the walls turned to the track
 void building_emit(MeshBuilder& mb, const RouteData& rd, const SceneBuilding& b, const float* pts, V3 anchor, bool showConfidence, bool snow, MeshBuilder* lights, bool close = false);
-const double BUILDING_NEAR = 230.0;     // a building within this of our track is modelled in full
-// is the building passed closely by a train (within BUILDING_NEAR of our track, or 150 m of the southbound line round the
-// Loop)? lat: how far its middle lies to the right of our track
+void building_lean(bool on);            // the buildings emitted from now on are a lean section's (quality.h, leanPanes)
+// is the building passed closely by a train (within Quality::buildingNear of our track - 230 m at Ultra - or
+// Quality::buildingNearLoop - 150 m - of the southbound line round the Loop)? lat: how far its middle lies to the right of our track
 bool building_near_track(const RouteData& rd, const SceneBuilding& b, const float* pts, double* lat = nullptr);
 // a pool of lamplight lying on the ground round c (already relative to the mesh's anchor)
 void light_pool(MeshBuilder& lt, V3 c, double radius, double strength);

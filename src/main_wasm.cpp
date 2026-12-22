@@ -10,6 +10,7 @@ EXPORT(el_free_camera) void el_free_camera(double s, int year, int day, double c
 EXPORT(el_other_trains) void el_other_trains(int on) { sim_other_trains(on != 0); }
 EXPORT(el_field_shunts) void el_field_shunts(int on) { sim_field_shunts(on != 0); }
 EXPORT(el_hide_sources) void el_hide_sources(int mask) { sim_hide_sources(mask); }
+EXPORT(el_quality) void el_quality(int level) { sim_quality(level); }      // the render quality (Settings): 0 Low, 1 Medium, 2 High, 3 Ultra; before el_init it sets the level to start at, after it everything is built again to the new level
 EXPORT(el_placards) void el_placards(int mask) { sim_placards(mask); }
 EXPORT(el_stop_areas) void el_stop_areas(int on) { sim_stop_areas(on); }
 EXPORT(el_stop_area) void el_stop_area(int i) { sim_stop_area(i); }
