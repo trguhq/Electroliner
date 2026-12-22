@@ -9289,3 +9289,188 @@ Left as it is, and worth knowing: the loading screen still reads "Chicago North 
 chooser does; on a phone held upright the loading screen comes up upright between a chooser and a run that are turned
 (it is outside the stage, as it always was); the picture is 416 px wide and is shown no larger, so on a dense screen it
 is as soft there as it is in the chooser; Help is on the title screen only.
+
+## The title screen's music: "Chicago" of 1922, sung (not yet published)
+
+Asked: "play at moderate volume "chicago (that toddlin town) FM music (with voice for singing) during title screen".
+`web/title_music.js` (new) holds the song, the arrangement, the singer and the player; `web/music.js` hands out its FM
+voice (`fm`, which now returns its nodes) and its instruments; `web/sound.js` has a music input beside the master; one
+`<script>` line in `web/index.html`. `web/electroliner.js` is not changed: its `titleTune` already asks for everything.
+
+- **The rights.** The song, words and music, is Fred Fisher's, published in 1922, and Fisher died in 1942: it is in the
+  public domain in the United States and wherever the term is the author's life and seventy years. Each fact, and where
+  it was read:
+  - *Words and music by Fred Fisher; published 1922 by Fred Fisher Inc.* The print itself (below): its cover, "Words &
+    Music by Fred Fisher", "Published by Fred Fisher Inc. 224 W. 46th St. New York"; at the foot of its first page of
+    music, "Copyright 1922 by Fred Fisher Inc. 224 W. 46th St., N.Y.C. International Copyright Secured. Made in U.S.A.
+    All Rights Reserved", with no later year and no notice of renewal anywhere on the copy. Library records of other
+    copies agree: Arizona State University (PRISM, ASU Sheet Music Collection, SM5207: "Fisher, Fred, 1875-1942
+    (Composer, Lyricist)", "Fred Fisher, Inc. (Publisher)", date 1922, "Copyright Statement: No Copyright - United
+    States", "Reuse Permissions: Public Domain"); the University of Wisconsin's Popular Sheet Music Collection
+    (pop006808: composer and lyricist "Fisher, Fred, 1875-1942", 1922); Mississippi State University's Templeton
+    collection (item 5255: the same, "New York : Fred Fisher Inc.", 1922). Wikipedia, "Chicago (That Toddlin' Town)":
+    "written by Fred Fisher and published in 1922".
+  - *Fisher died on 14 January 1942.* Wikipedia, "Fred Fisher": "(born Alfred Breitenbach; September 30, 1875 – January
+    14, 1942)", born in Cologne, died in Manhattan; the libraries' "1875-1942" agrees.
+  - *The United States.* Cornell University Library's chart "Copyright Term and the Public Domain" (as of 1 January
+    2026): works first published in the United States before 1931 are "in the public domain due to copyright
+    expiration".
+  - *Life and seventy years.* 1942 and 70: from 1 January 2013. Fisher is the only author.
+  - A recording is another matter and none was used: nothing here is taken from any recording or from any later edition
+    or arrangement. Wikipedia notes that in later recordings "the lyrics have undergone a number of reworkings"; the
+    words sung here are the print's.
+- **The edition, and where it was read.** "Chicago (That Toddling Town)", "Popular Standard Edition", cover by Henlo,
+  four pages of music numbered 2 to 5, plate "Chicago 4", the chords named over the voice for the ukulele, a chart of
+  ukulele chords on the back. Read from the scans of the copy in York University's Clara Thomas Archives, John Arpin
+  Sheet Music Collection (JAC004692, hdl.handle.net/10315/25784; the record gives F major, "Moderato", piano, voice and
+  ukulele). ASSUMED: that this printing has the music and words as first issued; it bears the 1922 notice alone, and
+  whether it is the first printing or one of a few years later from the same plates is not established (there was more
+  than one: Mississippi State's copy, by its record, has a photograph of Blossom Seeley on its cover). Not reached: Mississippi State's
+  copy (its file is withheld), the New York Public Library's (refused), the University of Maine's (its repository has
+  closed); the Newberry's was not read. The scans are not in the repository.
+- **The transcription** is in `web/title_music.js`, bar for bar as printed (`CHORUS`, `VERSE`, and the chord named over
+  each beat in `CHORUS_CHORDS` and `VERSE_CHORDS`): each note's pitch, its length with the print's ties, and the
+  syllable under it. The pages were drawn at 300 dots to the inch, each system cut out, and the voice's staff
+  enlarged with its lines marked wherever a note's height was in doubt (the end of the chorus, "in Chicago, Chicago, my
+  home town", among them); the piano's right hand, which doubles the voice, was read against it there. All 32 bars of
+  the chorus and all 16 of the verse; every bar's lengths add up (a check outside the repository reads the file). The
+  verse is in cut time with its syllables in triplets, the chorus in common time; the verse's last bar is three beats
+  long, as printed, the fourth being the chorus's first note. Where the print offers the long notes of the verse in
+  either octave, the upper is taken. Not used: the verse's second stanza; the "Patter" of 16 bars that the print adds
+  after the chorus, whose words are of their time; the print's piano part (its introduction, vamp and fills), but for
+  two lines of its bass that the chords imply (D, D flat, C under "life, I saw" and A, A flat, G under "wife, in
+  Chicago").
+- **The arrangement** is made here, for a small dance band of the song's own years: a tuba on the first and third
+  beats, a banjo's chords on the second and fourth, brushes with it (a woodblock in the verse), a clarinet and a muted
+  trumpet answering where the singer holds a note or rests. 176 quarter notes a minute (ASSUMED: the print says
+  "Moderato"), the off-beat eighths a shade late (55 per cent of the beat: ASSUMED), triplets even. Four parts, 68 bars,
+  92.7 s, and round again:
+  - bars 1-4, an introduction from the verse's opening figure and the chorus's "toddling town", the band stopping to
+    leave the singer's first note alone;
+  - bars 5-36, the chorus, sung;
+  - bars 37-52, the verse, the clarinet taking the tune as printed and the trumpet answering;
+  - bars 53-68, the chorus from "On State Street", sung.
+  The verse is played and not sung: its syllables go by three to a beat (a ninth of a second each at this pace), faster
+  than this singer can be made to say them, and sung at a pace of its own it would take the round over two minutes. Its
+  words are in the file with its notes. The band's instruments are the FM voices of `web/music.js` (the clarinet its
+  clarinet with a little vibrato; tuba, banjo, trumpet and woodblock set here; the trumpet's mute a filter; the brushes
+  noise).
+- **The singer** is not FM. An FM voice puts its formants on harmonics of the note and cannot slide them from vowel to
+  vowel as speech does, so this one is made as the formant synthesizers of speech are (Klatt, "Software for a
+  cascade/parallel formant synthesizer", J. Acoust. Soc. Am. 67, 1980, read in a copy at fon.hum.uva.nl): glottal pulses
+  at the note's pitch through five resonators in a row, one for each formant of the vocal tract; noise through the same
+  resonators for breath (h, and the puff after p, t, k); noise through a bank of bands past them for the hiss of s, sh,
+  ch, f, th and the burst of a stop; a low hum beside them for the murmur of m, n, ng and for the voice behind b, d, g.
+  It stands ready as one chain of 28 nodes and is played by setting its controls ahead in time (pitch, vibrato, three
+  formants and their sharpness, voicing, breath, murmur, six bands of hiss: 13,600 points a round); a sung note makes
+  no node.
+  - *Vowels*: the first three formants of each are the averages Peterson and Barney measured for 33 men ("Control
+    methods used in a study of the vowels", J. Acoust. Soc. Am. 24, 1952, Table II, read in a copy of the paper; the
+    same figures are in Cook's "Music, Cognition, and Computerized Sound", 1999). The two ends of each diphthong are
+    Klatt's (his Table II), the glide left to the end of the note as singers leave it.
+  - *Consonants*: their formants, the places the formants set out from into the vowel, and which bands of the hiss
+    sound for each, are Klatt's Table III. A stop is a gap and then its burst; p, t, k have a breath after the burst
+    (30 to 48 ms), b, d, g a hum in the gap; w, y, r, l are formants sliding across the beat; m and n a murmur that
+    ends abruptly. The consonants before a vowel are taken from the end of the note before, so that the vowel begins
+    on the beat. At this pace they are written as a singer runs the words together: the t between vowels a tap
+    ("bottom"), a t or d before another consonant not let go ("that Billy", "could not"), and a few dropped as in
+    speech ("jus' want to", "don' do").
+  - *The source* is Rosenberg's glottal pulse (opening over 40 per cent of the period, closing over 16; "Effect of
+    glottal pulse shape on the quality of natural vowels", J. Acoust. Soc. Am. 49, 1971: recalled, not read at the
+    source) as the lips radiate it. A shelf of 12 dB above 2.6 kHz stands for the formants above the fifth, which are
+    not made but which in a real tract lift what is below them (worked out here from formants at 5.5, 6.5, 7.5 kHz
+    and on: 1 dB at 1 kHz, 6 at 2.3 kHz, 11 at 3 kHz; this is the "higher-pole correction" of the acoustic theory of
+    speech). As first made, with no shelf and the pulse's upper harmonics eased off besides, the second and third
+    formants of the front vowels came out 10 to 28 dB weaker than Peterson and Barney's; the easing was taken out and
+    the shelf put in.
+  - *The singing*: the pitch slides into each note from the one before over 45 to 60 ms, a phrase's first note comes
+    up from a third of a semitone under, vibrato (5.6 a second, 30 cents each way, 36 on notes over a second) comes in
+    0.16 s after a note of 0.4 s or more begins, the pitch wanders slowly by a few cents, a little breath stays in the
+    tone, each note is evened against what its vowel gives at its pitch, long notes swell a little and taper, and a
+    phrase ends with the voice dying away over 70 ms. He sings an octave under the print (D3 to F4).
+  - ASSUMED, not from the tables: the unstressed vowel (540, 1350, 2450 Hz), the l of "toddl'" and the l and r that end
+    a syllable, ng, k and g before a back vowel, the sixth band of the hiss (5.6 kHz, wider than Klatt's 4.9 kHz, whose
+    machine stopped at 5 kHz), the bandwidths (begun as Klatt's and then set, none under 60 Hz, to bring the formants'
+    levels to Peterson and Barney's), the lengths of the consonants and of the slides, the breath in the tone, the
+    vibrato and the slides of pitch, and how loud each consonant is: set to come out about as far under a vowel as
+    Fletcher's table of the powers of the speech sounds has it ("Speech and Hearing in Communication", 1953: recalled,
+    not read at the source), the hisses and bursts 2 to 3 dB over that.
+- **Checked by rendering, not by ear** (offline in Chromium from the files as the page uses them, the player's timer
+  stepped by hand twenty times a second; the tools are kept outside the repository).
+  - *The vowels' formants*, each vowel sung as "hVd" at 131 Hz, the pulses changed for noise so that the peaks of the
+    resonators themselves can be read; aimed at and found, in Hz: heed 270/2290/3010 and 260/2277/3028; hid
+    390/1990/2550 and 394/1998/2554; head 530/1840/2480 and 537/1847/2492; had 660/1720/2410 and 662/1716/2420; hod
+    730/1090/2440 and 730/1074/2432; hawed 570/840/2410 and 588/823/2396; hood 440/1020/2240 and 465/1015/2277; who'd
+    300/870/2240 and 295/854/2235; hud 640/1190/2390 and 637/1186/2357; heard 490/1350/1690 and 491/1348/1674. The
+    largest difference is 5.6 per cent (hood's first); where two formants are near each other the peaks read a little
+    towards one another.
+  - *Their levels*, voiced at 131 Hz: the second formant under the first, Peterson and Barney's figure and then this
+    voice's, in dB: heed 20 and 27; hid 20 and 21; head 15 and 18; had 11 and 13; hod 4 and 2; hawed 7 and 6; hood 11
+    and 15; who'd 16 and 23; hud 9 and 8; heard 10 and 9. The third under the first: 24 and 26; 24 and 25; 22 and 26;
+    21 and 22; 27 and 29; 34 and 37; 33 and 35; 40 and 47; 26 and 29; 15 and 17.
+  - *The consonants*, each before "ah" at 220 Hz, the loudest hundredth of a second of each against its vowel, aimed
+    at and found, dB under: sh 8 and 8; s 13 and 13; ch 9 and 9; t 13 and 12; k 14 and 14; f 19 and 19; th 24 and 24;
+    m 10 and 11; n 11 and 11; l 7 and 7; r 5 and 6; w 6 and 6; y 6 and 7; v 16 and 15; z 14 and 13; the th of "the" 16
+    and 16; b 18 and 19; d 17 and 18; p 18 and 18; g 15 and 19; j 12 and 14; h 15 and 15.
+  - *The tune*: the voice alone rendered for the whole round and its pitch read on all 163 sung notes against the
+    transcription: every note is the note printed (none off by a quarter tone), the mean difference 5.8 cents and the
+    largest 28 (on eighth notes of a sixth of a second, where the slide from the note before is part of what is
+    measured).
+  - *Clicks*: where the plan has no hiss or breath sounding, what there is above 7 kHz is at most 35 dB under the
+    voice, and that at the edges of a hiss.
+  - *How recognisable the words are* cannot be told without ears, and is not claimed. What the renders show is that
+    the vowels are where a man's vowels are, that the hisses, bursts, murmurs and slides are where the words have
+    them and at the levels speech has, and that the tune is the tune. Vowels and tune alone carry "Chicago, Chicago";
+    lines that go by in eighth notes ("Betch your bottom dollar you lose the blues") give each syllable a sixth of a
+    second and will be the least clear. Expect the diction of an early speech synthesizer, singing.
+- **The level.** "Moderate" is taken as well under the simulator's own sound at speed. The music goes in at
+  `ElSound.music`, a new input beside the master (the master is shut while the menu is open and before there is a run;
+  this one is shut by the sound switch alone, at once), and so through the engine's compressor. One whole round at the
+  output, full scale 1: peak 0.138, rms -31.8 dB, A-weighted -36.8 dB (the introduction 0.104, -32.8, -37.7; the sung
+  chorus 0.137, -31.2, -36.2; the verse 0.093, -33.7, -37.9; the last part 0.133, -31.3, -36.6). The simulator's
+  running sound rendered the same way, in the cab with power on: at 15 mph peak 0.28, rms -23.9, A-weighted -36.9; at
+  40 mph 0.55, -20.6, -32.1; at 80 mph 0.53, -18.8, -28.5 (from outside at 20 m: 0.18, -27.9, -38.8 at 40 mph and
+  0.25, -24.9, -34.8 at 80). So the music is 11 dB under the cab at 40 mph and 13 dB under it at 80 by plain level, 5
+  and 8 dB under by A-weighted level (the train's sound is mostly below 200 Hz, the music mostly above), with a quarter
+  of its peak. The compressor does nothing to it but add its 0.74 dB of make-up: its gain over 24 s, in windows of a
+  twentieth of a second, is +0.74 dB from the 1st to the 99th hundredth of them; no pumping. The singer is 6 dB over
+  the band (A-weighted, 24 s from the chorus's beginning: -37.8 against -44.0). `LEVEL` at the head of the file sets the
+  whole. A high-pass at 38 Hz stands before the output: an FM voice whose two sines are at one frequency has a steady
+  push in it that follows the note's loudness, nothing to hear but counted in the peak.
+- **Phones.** On a phone or tablet (a coarse pointer, as elsewhere in the sound) the tuba is made with more of its
+  octave and its twelfth: 64 per cent of its energy is then above 180 Hz, where it is 27 per cent on a computer, and
+  through a 180 Hz high-pass (standing for a small loudspeaker) it is at -37.1 dB, 4 dB under the whole of the music
+  heard the same way.
+- **Starting and stopping.** `titleMusic.start()` makes or resumes the page's one AudioContext through
+  `ElSound.start()` (it needs neither the simulator nor a run), does nothing while the sound is switched off or while it
+  is already playing, and otherwise plays from the top of the piece: each start is a fresh playing. It asks for
+  `navigator.audioSession.type = 'playback'` as `web/electroliner.js` does, so that an iPhone's silent switch does not
+  mute it if it is started first. `titleMusic.stop(seconds)` fades over that time: what is to sound during the fade
+  and the stopping of every source at its end are both set at once on the audio clock, so that the fade is whole and
+  ends though the page be busy starting the simulator; then every node made is disconnected, by a timer and also at
+  the first picture drawn after the fade's end, which comes before the simulator's own first picture. A start during a
+  fade ends the fading one at once, so there are never two. `titleMusic.playing` says which. A page out of sight is
+  silent and takes the piece up where it stood when it comes back. Notes are set 0.45 s ahead by a timer every 0.05 s.
+- **Cost.** 48 nodes stand while it plays (the singer 28, the rest buses, the band's places and the brushes); each of
+  the band's notes is four nodes (six with vibrato) until it ends, and at the busiest moment 142 are alive by its own
+  count, against the 113 that the engine itself keeps before a run.
+- **The page itself, run once in a browser** with every connect and disconnect watched (a cold load, the 0.2.64 build
+  of the simulator): no AudioContext before the first click; after a click on the title screen one context, the music
+  heard at the engine's music input; the sound switched off, silent, its playing ended and the nodes that can reach the
+  loudspeaker back to the engine's own 113 and its running sources to 29; switched on, it plays; seven presses of the
+  switch in half a second, back to 113 and 29; it plays on in the chooser; "Start the run" fades it, and at the
+  simulator's first frame with its sound open none of the music's nodes reaches the loudspeaker; the menu opened in
+  the run, and the sound switched off and on there, do not start it. No error on the console.
+- **Round again.** The repeat begins as the top does: rendered across the join, the first 4.8 s of the second round
+  against the first 4.8 s of the piece correlate 0.998, and the level does not step. (A note of one of the band's FM
+  voices is not sample for sample the same in every rendering: in the long render some of the tuba's notes at the join
+  correlate 0.92 to 0.99 with the same notes rendered afresh, their beginnings within a tenth of a millisecond. The
+  cause was not found; ASSUMED the two oscillators of the voice of `web/music.js`, as the browser starts them. It is
+  the same for the churches' music and was left.)
+- **Sourced:** the tune, rhythm, harmony and words (the 1922 print); the vowels' formants (Peterson and Barney); the
+  diphthongs, the consonants' formants and hiss, the plan of the synthesizer and the upper two formants (Klatt). **Made
+  here:** the arrangement and every note of the band. **ASSUMED:** the pace and the lilt; that the printing read is as
+  the first; everything listed as assumed under the singer; that a phone is heard through its own small loudspeaker.
+  **Not done:** the verse sung; the patter; a second stanza.
+- `tools/bump_version.py` stamps the new script line with the others as it stands (its pattern for `music.js` also
+  matches `title_music.js`).

@@ -17,7 +17,7 @@ window.ElSound = (() => {
   const RAIL = 11.89;            // m: a 39 ft rail, joint to joint
   const WHEELBASE = 2.0;         // m: between the two axles of a truck (ASSUMED)
   const GEAR = 21.7;             // Hz per m/s: the gears' mesh (36 in wheels, about 62 teeth on the gear)
-  let ctx = null, master, outBus, cabin, ownBus, ownPan, ownNear, ownFar, noiseBuf, oneBuf, on = true, own = null, lastT = 0, panning = 'HRTF', small = false;
+  let ctx = null, master, music, outBus, cabin, ownBus, ownPan, ownNear, ownFar, noiseBuf, oneBuf, on = true, own = null, lastT = 0, panning = 'HRTF', small = false;
   const ext = new Map();
   const HRTF_NEAR = 4, HRTF_KEEP = 6; let rankAt = 0;      // (how many outside sources are placed by HRTF: see the end of update)
   try { on = localStorage.getItem('el-sound') !== '0'; } catch (e) {}
@@ -290,6 +290,10 @@ window.ElSound = (() => {
     try { small = matchMedia('(pointer: coarse)').matches; } catch (e) {}      // a phone or tablet: taken to be heard through its own small loudspeaker (ASSUMED)
     const comp = ctx.createDynamicsCompressor(); comp.threshold.value = -14; comp.ratio.value = 6;
     master = ctx.createGain(); master.gain.value = 0; master.connect(comp); comp.connect(ctx.destination);
+    // What is not the simulator's own sound comes in here (the title screen's music, web/title_music.js): the master is
+    // shut while the simulator is paused or its menu is open, and before there is a run at all; this is shut by the
+    // sound switch alone (toggle, below), at once, with no frame of the simulator needed to do it.
+    music = ctx.createGain(); music.gain.value = on ? 1 : 0; music.connect(comp);
     cabin = ctx.createBiquadFilter(); cabin.type = 'lowpass'; cabin.frequency.value = 18000; cabin.connect(master);     // what is outside, heard through the car's body when the ear is inside
     outBus = ctx.createGain(); outBus.connect(cabin);
     // the driven train: from inside it, heard all round (straight to the master, not placed); from outside, placed where it is
@@ -300,7 +304,7 @@ window.ElSound = (() => {
             rumble: rumbleVoice(ownBus), roll: noiseVoice(ownBus, 'lowpass', 200, 0.5), deck: noiseVoice((() => { const l = ctx.createBiquadFilter(); l.type = 'lowpass'; l.frequency.value = 900; l.Q.value = 0.6; l.connect(ownBus); return l; })(), 'bandpass', 110, 3), wind: noiseVoice(ownBus, 'highpass', 1800, 0.5),
             grind: noiseVoice(ownBus, 'bandpass', 620, 1.2), hiss: noiseVoice(ownBus, 'bandpass', 3400, 0.8),
             horn: hornVoice(ownBus), joint: jointVoice(ownBus, true), run: 0, brake: 0, bellAt: 0, pumpAt: 0 };
-    ElSound.ctx = ctx; ElSound.master = master; ElSound.panning = panning;
+    ElSound.ctx = ctx; ElSound.master = master; ElSound.music = music; ElSound.panning = panning;
   }
 
   // one frame: h is the simulator's SND_* floats
@@ -427,6 +431,6 @@ window.ElSound = (() => {
       });
     }
   }
-  const toggle = () => { on = !on; try { localStorage.setItem('el-sound', on ? '1' : '0'); } catch (e) {} return on; };
-  return { start, update, toggle, isOn: () => on, ctx: null, master: null };
+  const toggle = () => { on = !on; try { localStorage.setItem('el-sound', on ? '1' : '0'); } catch (e) {} if (music) music.gain.setTargetAtTime(on ? 1 : 0, ctx.currentTime, 0.03); return on; };
+  return { start, update, toggle, isOn: () => on, ctx: null, master: null, music: null };
 })();
