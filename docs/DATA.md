@@ -7514,3 +7514,58 @@ The owner: "give the new tower 18 clear glass and lighted interior as appropriat
   and at 9 p.m. from the cab both ways, close to through the glass, from the street and from above, on both lines,
   in snow, and beside the photographs from the photographers' places. The new source calls nothing but the mesh
   builder and the page's sine and cosine, and has no globals initialised at run time.
+
+## The 'L''s switch towers: the facts for sixteen of them (not yet published)
+
+The owner: "model all relevant switch towers along the line with glass windows and lighted interiors as appropriate",
+then "all the el towers and towers up the lines we run". This section is the research for the 'L''s towers other than
+Tower 18 (above) and the Loop and South Side towers kept in `data/switch_towers.json`: no code, no build, no tests.
+
+- **What is written.** `data/switch_towers_l.json`: one record a tower in the schema of `data/switch_towers.json`
+  (place, what it stood on, plan, storeys, eaves, roof, cladding, colours, windows by side, stair, door, machine,
+  whether its room was lit in 1950, sources, a confidence from 1 to 4, and a list of everything ASSUMED). Two fields
+  are added: `model_hint` (the place along this model's own line, in metres from the south end and metres to the right
+  of our line) and, for 43rd Tower, `annex` (the low room against it).
+- **The towers, all standing in June 1950** (dates from chicago-l.org's tower pages unless said):
+  North Water Tower (1908, closed 1956), Chicago Tower (1900, to 1961), Armitage Tower (1943, cast concrete, stands),
+  Clark Junction tower (1907, replaced 1976), Montrose Tower (1900, to 1951-52), Wilson Tower (1900, to 1998),
+  Lawrence Tower (about 1922, to 1961), Granville Tower (about 1922, to 1975), Howard Tower (the plant of 1923, at the
+  north end of the southbound platform), Linden Tower on the Evanston line (brought from Western Avenue in 1914,
+  closed 1993), 17th Tower (1943, stands), Indiana Tower (1907, over the platform canopy), 43rd Tower (1907, out of
+  use since 1 August 1949 and so dark at night), Market Tower on Lake Street (1895, kept for the river bridge's
+  signals), Market Tower on the Metropolitan (1904), and the Metropolitan's bridge tower on the west bank ("West Shore
+  Tower", marked probable and optional: a bridge tower).
+- **Sources.** chicago-l.org (Graham Garfield): the tower pages (operations/towers/north_water, chicago, armitage,
+  clark, montrose, wilson, lawrence, granville, 17th, indiana, 43rd, market-lake, market-met), the station pages for
+  Howard, Chicago, Clark, Granville, Indiana and Merchandise Mart, the yard pages for Howard, Linden and Wilson, and
+  "On the Matter of 'L' Interlockings" by Kendrick Bisset and Art Peterson (machines and lever counts from the 1945
+  inventory). Photographs looked at, none committed: North Water on 14 July 1950 (Barney L. Stone, colour), about 1930
+  and 26 September 1944; Chicago on 6 April 1946 (William C. Hoffman, colour) and in 1900; Armitage in 2001-03 and
+  its panel on 21 July 1951; Clark about 1912, about 1913, on 20 June 1966 (Jeffrey L. Wien, colour) and in 1976;
+  Montrose in the mid-1910s and from the ground before 1948; Wilson in 1914, 1971 (the Historic American Engineering
+  Record's, small copies) and 1996; Lawrence (CTA, before 1963); Granville in 1968 and 1971; Howard in 1957-58
+  (Allen T. Zagel, colour) and from the air in 1962; Linden in the 1920s, 1964, 1969, 1975, 1989 and 1991; 17th in
+  2002-06; Indiana in 1910, the 1940s and the mid-1950s; 43rd on 21 June 1954 (George Krambles, colour); the Lake
+  Street Market Tower in spring 1951 (CTA, two); the Metropolitan's (CTA, before 1957; Stanley Kubrick, 1949) and its
+  bridge tower about 1905. The later ones are on thetrolleydodger.com (David Sadowski) and chicago-l.org. Today's map
+  (OpenStreetMap) for the two towers that stand (ways 210318630 and 1326368622), the platforms and the old tracks.
+- **Places.** Beside the driven line each tower's latitude and longitude are set AGAINST THIS MODEL'S TRACK (so many
+  metres from the nearest track's centre line at a stated distance along the line), since the model's rails lie one to
+  several metres from today's map's; where it stood in life and how far that is uncertain (8 to 40 m along the track)
+  is in each record's `place_note`. No measured plan of 1950 was found for any of them, and the county's air
+  photograph of 1938 is too coarse to show a tower.
+- **ESTIMATED** from the photographs against cars, doors and windows: every plan and height. **ASSUMED**, and listed
+  tower by tower in the file: sides no photograph shows; the colours of June 1950 wherever no colour view near that
+  year was found (only North Water, Chicago, 43rd and the two concrete towers have one); Wilson Tower's form (the
+  nearest clear view is of 1971); nearly all of Howard Tower's (one edge of one photograph); Chicago Tower's lower
+  storey; North Water Tower's stair, which the views of 1930, 1944 and 1950 show three ways.
+- **Left out, and why.** Tower 22 (1955) and every junction made after June 1950; 13th Tower (in the subway);
+  Market & Madison Tower (down with the stub in 1948); 42nd Place tower (closed 1 August 1949, beyond the drawn
+  track); towers on track the model does not draw (59th, 61st, Stewart, Marshfield, Damen, Pulaski, St. Louis,
+  Gunderson and the terminals). The two "towers" a track map of 1947 marks at Lower Wilson have no record: no
+  photograph, no place to better than 30 m, and nothing on whether they stood in 1950.
+- **Found in passing, not changed here.** The North Water stub's turnout is laid facing south (off the main line at
+  10,580 m, curving north-east); in life it faced north, its points by the Merchandise Mart station's south end (the
+  views of 1944 and 1950). The third track's end at 43rd is laid at 43rd Street; the photograph of 1954 puts the
+  junction some 150 m north of the station. At Howard the model's two southbound tracks are 5 m apart where the tower
+  stood between them; at 17th Street the model's southbound track runs through the standing tower's outline.
