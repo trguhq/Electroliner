@@ -22,7 +22,7 @@ static double spots_dst(int doy) { return doy >= 120 && doy < 267 ? 1 : 0; }    
 int main(int argc, char** argv) {
     const char* dir = argc > 1 ? argv[1] : "build/shots";
     ONLY = argc > 2 ? argv[2] : nullptr;
-    const int W = 1280, H = 720;
+    const int W = getenv("SHOT_W") ? atoi(getenv("SHOT_W")) : 1280, H = getenv("SHOT_H") ? atoi(getenv("SHOT_H")) : 720;      // the picture's size (SHOT_W, SHOT_H: another)
     if (getenv("LINE")) sim_line(atoi(getenv("LINE")));      // the line to set up on (src/line.h): 1 the Evanston line
     sim_init();
     Sim& s = sim_get();
@@ -942,11 +942,22 @@ int main(int argc, char** argv) {
         }
         return 0;
     }
-    if (getenv("CABVIEW")) {     /* the motorman's view, turned: "name,at,yaw,pitch,mph,lever;..." (degrees right and up; the speed and the controller's place it is shown at) */
+    if (getenv("CABTRIS")) {     /* the triangles of the Electroliner's cab and of what is drawn with it from inside */
+        const TrainMeshes& m = s.meshes; int in = 0;
+        for (int i = 0; i < TRAIN_TRUCKS - 1; i++) in += (m.interior[i].nOpaque + m.interior[i].nBlend) / 3;
+        printf("cab %d (of them blended %d), dials %d, hands %d %d %d %d, the leading section's interior as drawn from inside %d, the four interiors as drawn from outside %d\n", (m.cab.nOpaque + m.cab.nBlend) / 3, m.cab.nBlend / 3,
+               (m.dials.nOpaque + m.dials.nBlend) / 3, m.needle[0].nOpaque / 3, m.needle[1].nOpaque / 3, m.needle[2].nOpaque / 3, m.needle[3].nOpaque / 3, (m.interiorIn.nOpaque + m.interiorIn.nBlend) / 3, in);
+        printf("the leading section's interior as drawn from outside %d\n", (m.interior[0].nOpaque + m.interior[0].nBlend) / 3);
+        return 0;
+    }
+    if (getenv("CABVIEW")) {     /* the motorman's view, turned: "name,at,yaw,pitch,mph,lever[,fov[,right,up,back]];..." (degrees right and up; the speed and the controller's
+                                    place it is shown at; then, for renders of the cab itself, the field of view in degrees (0: the usual) and the eye moved in the car, metres) */
         const char* q = getenv("CABVIEW");
         while (*q) {
-            char name[64]; double v[5]; int used = 0;
+            char name[64]; double v[9] = {0, 0, 0, 0, 0, 0, 0, 0, 0}; int used = 0, more = 0;
             if (sscanf(q, "%63[^,],%lf,%lf,%lf,%lf,%lf%n", name, v, v + 1, v + 2, v + 3, v + 4, &used) < 6) break;
+            if (sscanf(q + used, ",%lf%n", v + 5, &more) == 1) { used += more; if (sscanf(q + used, ",%lf,%lf,%lf%n", v + 6, v + 7, v + 8, &more) == 3) used += more; }
+            s.fovTool = v[5]; s.cabOff = V3{v[6], v[7], v[8]};
             sim_other_trains(false); sim_consist(0); sim_consist_cta(0);
             if (getenv("CABSOUTH")) sim_configure(13, 0, 1950, 157, 10 * 3600, 1); else sim_configure(0, 3, 1950, spots_doy(), (getenv("SPOTS_HOUR") ? atof(getenv("SPOTS_HOUR")) : 10) * 3600, spots_dst(spots_doy()));      /* CABSOUTH: a southbound train (through the Loop by Wells and Van Buren Streets) */
             s.train.s = v[0]; s.train.dir = getenv("CABSOUTH") ? -1 : 1; s.camCustom = false; s.camera = CAM_CAB; world_update(s.world, v[0], 0);

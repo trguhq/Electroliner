@@ -5719,3 +5719,81 @@ Sources:
 - It was scaled to 0.6 at most on a phone and 0.8 on a tablet; now 0.75 and 1, still fitted to stand clear above the pad's
   buttons (6 px over the highest of them, where it was 16), so at its fullest (time, next stop, signal, speed restriction)
   it reaches down to them. `web/electroliner.js`, `web/index.html`.
+
+## The Electroliner's cab rebuilt from the owner's photographs (not yet published)
+
+Seven photographs of the cabs of 801 and 802 at the Illinois Railway Museum, supplied by the project owner (not committed).
+The best is of 802's cab as restored, taken from the compartment's doorway; three are of 801's (one from below, of the
+gauges and the fuse boxes; one of the left side with the fan; one of the gauges close to); two look in through the doorway.
+
+- **What was wrong.** The cab was a few boxes and flat discs laid 3 cm inside the interior model's dark compartment, so
+  the nose had two insides of different shapes (the interior's straight-sided polygon and the cab's own lining following
+  the curved shell), with gaps between them and faces of the one showing through the other. The header over the windscreen
+  was one sloping plane across the car, which the photographs do not show. The gauges were discs with a ring of marks and
+  no figures, the ammeter's working hand was the red one, and the switches, the controller and the brake valve were blocks.
+- **The room.** The cab is now one closed room of its own (`build_cab`, `src/train.cpp`): a flat wall a lining's depth
+  (ESTIMATED 6.5 cm) inside each flat pane of the windscreen, parallel to its glass and leaning back with it; a wall 7 cm
+  inside the taper of the nose, which carries the lettered corner panel and the motorman's door; the three partitions (as
+  the CERA plan draws them, and as the interior model had them); floor and ceiling. The walls are planes and their corners
+  the lines where the planes meet, so there is nothing to leave a crack. Every window is an opening with its reveal out to
+  the glass, the rubber round it and rounded corners in the lining; the lining laps 3 to 4 cm over the glass's edge, which
+  gives the post between the panes its width. The passengers' side of the nose is built the same way with the same
+  functions (`nose_passengers`), in the coach's colours and lit by the coach's lamps: it is a second mesh of the leading
+  section's interior, `TrainMeshes::interiorIn`, drawn from inside the train in place of `interior[0]`. From outside
+  nothing is changed: `interior[0]` with its dark compartment is still what shows through the windows, and the trailing
+  end's cab is still that.
+- **The model's nose against the cars'.** In the photographs the motorman's pane and the lettered corner panel beside it
+  lie nearly in one plane; in the model's nose (measured from the CERA plan) they stand at 37 degrees. The inside follows the
+  model's nose. So the gauge board, the notice and the black board of switches hang side by side on the wall over the
+  motorman's pane, as the photographs have them, and the board of switches, which reaches past the corner, stands 13 cm
+  clear of that wall so that the corner panel's wall can turn in behind it.
+- **Sizes** are worked out from the photographs against the header's height in the model (0.71 m from the top of the
+  window to the ceiling) and against one another. ESTIMATED: the ammeter's and the speedometer's bezels 0.186 m across (a
+  7 in switchboard instrument), the air gauges' 0.155 m (0.83 of that: a 5 in air gauge has a 6 in flange); the board
+  0.375 m wide at its top, 0.35 at its foot, 0.41 high, its corners rounded, eight screws; the bezels a pressed ring a fifth
+  of the radius wide with four screws, then a dark throat down to the dial (12 mm: the photographs show the dial well back
+  from the bezel); the black board 0.347 by 0.64 m, the switch covers 0.109 m across (they are 600 V switches), the
+  telephone's box 0.234 by 0.19 m, the notice 0.15 m square, the boxes on the post 0.12 m square, the corner panel 0.33 m
+  wide with lettering in proportion (802, A1-CAR, No 2-END, OPEN TRIP COCK SLOWLY, DO NOT SPIT IN CAB), the controller
+  0.28 by 0.32 m and 0.64 m high, the brake valve's handle socket 0.9 m above the floor.
+- **The dials**, measured on the photographs by the angles of their marks about each pivot, and drawn and driven from one
+  table (`gauge_angle`), so the hands read true against the figures:
+  - Ammeter (Westinghouse): 0 to 800 A over 100 degrees about a pivot low on the dial, a banded scale, large figures at
+    200, 400, 600, small ones at the odd hundreds, the movement's black cover below, a black spade pointer. 802's has a
+    red hand as well, standing a little under 600 A: drawn fixed at 550 A (ASSUMED a limit mark). The earlier model turned
+    the red hand.
+  - Speedometer (General Electric): white on black, 0 to 130 mph over about 275 degrees, and the scale is not even. Three
+    photographs of two instruments agree to a few degrees: 19 to 20 degrees for each 10 mph up to 70, then 27, 35 and 25
+    degrees to 80, 90 and 100, then 19, 17 and 14 to 130. The table is 0 -135, 10 -116, 20 -96, 30 -76, 40 -56, 50 -37,
+    60 -18, 70 +3, 80 +30, 90 +65, 100 +90, 110 +109, 120 +126, 130 +140 degrees from straight up. Large figures at 20, 40,
+    60, 80, 100 and 130.
+  - The two air gauges (Westinghouse Air Brake): 270 degrees, zero at lower left. The left one reads to 200 lb and has one
+    black hand in both cars; its lettering cannot be read, and it is taken as the main reservoir's (ASSUMED). The right
+    one reads to 160 lb and is lettered RED CYLINDER, BLACK BRAKE PIPE (read on 801's): the red hand is now the brake
+    cylinders', the black the brake pipe's. Pressures are ASSUMED as before (95, 70 falling to 48, 0 to 55 lb).
+  - Each has its glass, with a faint highlight; the dials, their figures and the hands are lit after dark (ASSUMED lit from
+    within the board's housing: the conduit runs into it, and the fuse box is lettered INST. LIGHT), the rest of the cab
+    stays dark, as before.
+- **ASSUMED or ESTIMATED otherwise.** The gauge board's housing is turned 17 degrees toward the seat and tipped 13 degrees
+  down, so that it can be read from the motorman's eye as the model has it (0.70 m right of centre, 1.50 m back); the
+  photographs, taken from the doorway, show it square on and do not settle this. The glass of the diagonal partition and of
+  the compartment's door is now from 1.05 to 1.70 m above the floor (it was 0.80 to 1.50): two photographs show it well
+  above the windscreen's sill, but not squarely; the diagonal partition is glazed over its rear part only, as one of them
+  shows; that the door is glazed remains ASSUMED. The seat (801's is covered in dark red), the coat hook, the ceiling's
+  hatch, where the fan stands (before the centre pane, on a bracket), the shapes of the pedal casting and the heater duct.
+- **From 801 or from 802.** The cream paint, the board, the notice in its red frame, the lettering 802 A1-CAR and the
+  switches' colours (one porcelain cover, four of bronze) are 802's; the fuse boxes with their covers on and their gold
+  lettering, the long fuse in its clips, the train telephone's box with its yellow label (TRANPHONE, as it is spelt
+  there), the fan and the heat and light bus switch with its wooden handle are 801's (802's fuses stand uncovered).
+- **Left out.** The loose cables and tags of the museum's time, 801's blower and the red box by the door, the windscreen's
+  wiper, the front passenger seat, the trailing end's cab. The controller's handle and the switches do not move.
+- **Light.** The cab's faces are shaded once, as they are built, by how much of the three windows each one faces, over a
+  share that reaches everything; contact shadows under the boards and the cabinets are dark patches blended over the
+  walls and floor. Nothing in `gfx.h` or the page's shader is changed.
+- **Cost.** The cab was 2,252 triangles, its dials 216, three hands of 2. It is 20,872, the dials with their figures and
+  glasses 4,424, the four hands 142; the leading section's interior as drawn from inside 3,944 (the one drawn from
+  outside, unchanged, is 2,790). All of it is drawn only from inside the train, once, about a metre from the eye; the
+  figures on the dials are stroke lettering (`src/lettering.h`), which is where most of the dials' triangles go.
+- **Tools.** `CABVIEW` (`tools/shot.cpp`) takes two more things after the controller's place: the field of view, and the
+  eye moved in the car (`Sim::cabOff`), for pictures of the cab from other places; `SHOT_W` and `SHOT_H` set the
+  picture's size; `CABTRIS=1` prints the triangles.
