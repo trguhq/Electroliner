@@ -10825,7 +10825,7 @@ or the notifications drawn down over it, a call coming in), and the run went on 
   **Not tried on an iPhone**, and which of these signs an iPhone gives for each of its coverings is not known from
   here: that is why there are three.
 
-## The menus' tune, "It Had to Be You" of 1924, and a phonograph's sound for both tunes (not yet published)
+## The menus' tune, "It Had to Be You" of 1924, and a phonograph's sound for both tunes (0.2.70)
 
 The owner asked (23 December 2026): "public domain chicago jazz suitable for idle music background loop? famous song
 that we could ues for background music if the user goes to settings or start? fade out fade into background song?";
