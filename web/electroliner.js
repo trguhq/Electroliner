@@ -267,6 +267,43 @@ const VQ = '?v=' + (new URL(document.currentScript.src).searchParams.get('v') ||
   const toStage = (X, Y) => turned ? [Y, innerWidth - X] : [X, Y];
   const elPos = (e, el) => { const r = el.getBoundingClientRect(), [px, py] = toStage(e.clientX, e.clientY), [lx, ly] = turned ? [r.top, innerWidth - r.right] : [r.left, r.top]; return [(px - lx) / mscale, (py - ly) / mscale]; };
   const elDelta = (dx, dy) => { if (turned) [dx, dy] = [dy, -dx]; return [dx / mscale, dy / mscale]; };
+  // The standard ways with a map, for each of the page's maps: one finger (or the mouse) drags it, two pinch it larger and
+  // smaller about the place between them, the wheel zooms about the pointer, and two quick taps zoom in at the place tapped.
+  // `h.pan(dx, dy)` and `h.zoom(factor, x, y)` are in the element's own pixels; `h.twice(x, y)`, if given, is the two taps
+  // (it returns false to leave them as two clicks). moved() says whether the touch just ended was a drag, a pinch or the
+  // second of two taps, so that its click is not taken for a choice as well.
+  const gestures = (el, h) => {
+    const pts = new Map(); let moved = false, start = [0, 0], lastTap = null;
+    el.addEventListener('pointerdown', (e) => {
+      const p = elPos(e, el); if (!pts.size) { moved = false; start = p; }
+      pts.set(e.pointerId, p); if (pts.size > 1) moved = true;
+      try { el.setPointerCapture(e.pointerId); } catch (x) {}
+    });
+    el.addEventListener('pointermove', (e) => {
+      const was = pts.get(e.pointerId); if (!was) return;
+      const p = elPos(e, el);
+      if (pts.size === 1) {
+        if (!moved && Math.hypot(p[0] - start[0], p[1] - start[1]) < (e.pointerType === 'mouse' ? 4 : 9)) return;      // (a tap's own tremble is not a drag)
+        moved = true; h.pan(p[0] - was[0], p[1] - was[1]);
+      } else {
+        let o = null; for (const [id, q] of pts) if (id !== e.pointerId) { o = q; break; }
+        const d0 = Math.hypot(was[0] - o[0], was[1] - o[1]), d1 = Math.hypot(p[0] - o[0], p[1] - o[1]);
+        h.pan((p[0] - was[0]) / 2, (p[1] - was[1]) / 2);                              // (the place between the two fingers moves half as far as the one)
+        if (d0 > 8 && d1 > 8) h.zoom(d1 / d0, (p[0] + o[0]) / 2, (p[1] + o[1]) / 2);
+      }
+      pts.set(e.pointerId, p);
+    });
+    const up = (e) => {
+      if (!pts.delete(e.pointerId) || pts.size || e.type !== 'pointerup') return;
+      if (moved || !h.twice) { lastTap = null; return; }
+      const p = elPos(e, el), t = performance.now();
+      if (lastTap && t - lastTap[2] < 350 && Math.hypot(p[0] - lastTap[0], p[1] - lastTap[1]) < 30) { lastTap = null; if (h.twice(p[0], p[1]) !== false) moved = true; }
+      else lastTap = [p[0], p[1], t];
+    };
+    el.addEventListener('pointerup', up); el.addEventListener('pointercancel', up);
+    el.addEventListener('wheel', (e) => { e.preventDefault(); const p = elPos(e, el); h.zoom(Math.exp(-e.deltaY * (e.ctrlKey ? 0.01 : 0.0015)), p[0], p[1]); }, { passive: false });      // (a trackpad's pinch comes as a wheel with Ctrl)
+    return { moved: () => moved, held: () => pts.size > 0 };
+  };
   const menu = { open: true, from: -1, to: -1, whole: true, hit: [], hover: -1, train: null, kind: TRAINS[0] };
   const title = { open: true };                         // the title screen, up from the first paint (index.html): over the chooser, which counts as open under it
   const showVersion = () => { $('ver').textContent = 'version ' + version + ' · the track built runs ' + ALLSTOPS[0].name + ' to ' + ALLSTOPS[ALLSTOPS.length - 1].name; };
@@ -481,6 +518,13 @@ const VQ = '?v=' + (new URL(document.currentScript.src).searchParams.get('v') ||
     c.font = (bold ? '600 ' : '') + size + 'px system-ui, sans-serif'; c.textAlign = align;
     c.lineWidth = 3.5; c.strokeStyle = 'rgba(236,230,214,.92)'; c.strokeText(text, x, y); c.fillStyle = col; c.fillText(text, x, y);
   };
+  // the words at the foot of a map: on one line where that fits, else a line to each part, the last lowest (a phone's map is narrow)
+  const foot = (c, w, h, parts) => {
+    c.font = '12px system-ui, sans-serif';
+    const lines = c.measureText(parts.join(' ')).width <= w - 16 ? [parts.join(' ')] : parts;
+    c.fillStyle = 'rgba(236,230,214,.82)'; c.fillRect(0, h - 21 - (lines.length - 1) * 15, w, 21 + (lines.length - 1) * 15);      // (a pale band, so that the words read over the map)
+    lines.forEach((t, i) => { const size = Math.max(9.5, Math.min(12, 12 * (w - 12) / Math.max(c.measureText(t).width, 1))); label(c, t, w / 2, h - 12 - (lines.length - 1 - i) * 15, 'center', size, '#4d463a', false); c.font = '12px system-ui, sans-serif'; });
+  };
   const dot = (c, x, y, r, fill, ring) => { c.beginPath(); c.arc(x, y, r, 0, 7); c.fillStyle = fill; c.fill(); c.lineWidth = 2; c.strokeStyle = ring; c.stroke(); };
   // the map of the track built, with (cx, cy) of the bitmap at the middle of the canvas and k canvas pixels to one of its own
   const paintRoute = (c, w, h, cx, cy, k, from, to, trainS) => {
@@ -491,18 +535,20 @@ const VQ = '?v=' + (new URL(document.currentScript.src).searchParams.get('v') ||
     const span = m.track.filter((p) => p[2] >= lo - 60 && p[2] <= hi + 60);
     c.beginPath(); span.forEach((p, i) => (i ? c.lineTo(X(p[0]), Y(p[1])) : c.moveTo(X(p[0]), Y(p[1]))));
     c.lineWidth = 9; c.strokeStyle = 'rgba(255,255,255,.9)'; c.stroke(); c.lineWidth = 5; c.strokeStyle = '#d2562c'; c.stroke();
+    // Only the stops the train in question can make are shown (the owner, 23 December 2026: "only display stops available
+    // to the train in question"): the kind of train's own, or a timetable train's calls with the run's two ends. Before,
+    // the stations closed in 1948, the 'L' stations passed and the locals' stops were dotted in as well.
+    const calls = menu.train ? new Set(menu.train.stops.map((q) => q.i)) : null, shown = (i) => !calls || calls.has(i) || i === from || i === to;
     // small names, each only where it does not run into one already drawn
-    const taken = ST.map((st) => [X(st.x) + 13, Y(st.y) - 13, 190]);
+    const taken = ST.filter((st, i) => shown(i)).map((st) => [X(st.x) + 13, Y(st.y) - 13, 190]);
     const small = (text, x, y) => {
       const wd = text.length * 6.2;
       if (taken.some((t) => Math.abs(t[1] - y) < 13 && x < t[0] + t[2] && t[0] < x + wd)) return;
       taken.push([x, y, wd]); label(c, text, x, y, 'left', 11, '#5a5244', false);
     };
-    for (const st of m.closed) { dot(c, X(st.x), Y(st.y), 3, '#efe9da', '#6b5f4a'); small(st.name + ' (closed 1948)', X(st.x) + 8, Y(st.y) + 11); }
-    for (const st of m.passed || []) { dot(c, X(st.x), Y(st.y), 3.5, '#fff', '#6b5f4a'); small(st.name + " ('L')", X(st.x) + 8, Y(st.y) + 11); }
-    if (menu.kind.id === 'electroliner') for (const st of ALLSTOPS) if (st.local) { dot(c, X(st.x), Y(st.y), 3.5, '#fff', '#6b5f4a'); small(st.name + ' (local stop)', X(st.x) + 8, Y(st.y) + 11); }
-    for (const x of m.crossings) if (!m.closed.some((st) => st.name === x.name)) small(x.name, X(x.x) + 8, Y(x.y) - 9);
+    for (const x of m.crossings) if (!m.closed.some((st) => st.name === x.name)) small(x.name, X(x.x) + 8, Y(x.y) - 9);      // (streets crossed, for finding one's place: names only)
     ST.forEach((st, i) => {
+      if (!shown(i)) return;
       const end = i === from || i === to;
       dot(c, X(st.x), Y(st.y), end ? 8 : 5, i === from ? '#3f9a55' : i === to ? '#c2532f' : '#fff', i === from ? '#1f5a30' : '#7a2c14');
       label(c, st.name + (i === from ? ' — start' : i === to ? ' — destination' : ''), X(st.x) + 13, Y(st.y) - 13, 'left', 14, '#33200f', true);
@@ -521,6 +567,14 @@ const VQ = '?v=' + (new URL(document.currentScript.src).searchParams.get('v') ||
     for (const p of M.route.track) if (p[2] >= lo - 60 && p[2] <= hi + 60) { x0 = Math.min(x0, p[0]); y0 = Math.min(y0, p[1]); x1 = Math.max(x1, p[0]); y1 = Math.max(y1, p[1]); }
     return { cx: (x0 + x1) / 2, cy: (y0 + y1) / 2, k: Math.min((w - 44) / (x1 - x0 + 2 * margin), (h - 44) / (y1 - y0 + 2 * margin)) };
   };
+  // The chooser's map as the user has zoomed and moved it: z times the fitted picture about the canvas's middle, then moved
+  // by (dx, dy) of its pixels; one for the whole line and one for the run chosen. At z = 1 it is the fit and does not move;
+  // zoomed, it moves no farther than keeps the fitted picture's own frame over the middle.
+  const mview = { whole: { z: 1, dx: 0, dy: 0, top: 10 }, run: { z: 1, dx: 0, dy: 0, top: 8 }, wkey: -1, rkey: '' };
+  const mvFix = (v, w, h) => {
+    v.z = Math.max(1, Math.min(v.top, v.z)); const mx = (v.z - 1) * w / 2, my = (v.z - 1) * h / 2;
+    v.dx = Math.max(-mx, Math.min(mx, v.dx)); v.dy = Math.max(-my, Math.min(my, v.dy));
+  };
   const drawMap = () => {
     const pr = prepare($('map')); if (!pr) return;
     const { c, w, h } = pr; menu.hit = [];
@@ -532,7 +586,11 @@ const VQ = '?v=' + (new URL(document.currentScript.src).searchParams.get('v') ||
       return;
     }
     if (menu.whole) {                                   // the whole line, Chicago to Milwaukee
-      const m = M.line, k = Math.min((w - 2 * pad) / m.w, (h - 2 * pad) / m.h), ox = (w - m.w * k) / 2, oy = (h - m.h * k) / 2;
+      const v = mview.whole; if (mview.wkey !== lineNow) { mview.wkey = lineNow; v.z = 1; v.dx = v.dy = 0; }
+      v.top = 10; mvFix(v, w, h);
+      const m = M.line, k0 = Math.min((w - 2 * pad) / m.w, (h - 2 * pad) / m.h), k = k0 * v.z;
+      const ox = ((w - m.w * k0) / 2 - w / 2) * v.z + w / 2 + v.dx, oy = ((h - m.h * k0) / 2 - h / 2) * v.z + h / 2 + v.dy;
+      const calls = menu.train ? new Set(menu.train.stops.map((q) => q.i)) : null;      // (a timetable train: its own calls only)
       if (imgLine) c.drawImage(imgLine, ox, oy, m.w * k, m.h * k);
       if (m.labels) for (const lb of m.labels) label(c, lb.text, ox + lb.x * k, oy + lb.y * k, 'center', lb.kind === 'water' ? 12 : 13, lb.kind === 'water' ? '#5b7f91' : '#8a7f68', false);
       else {
@@ -542,27 +600,30 @@ const VQ = '?v=' + (new URL(document.currentScript.src).searchParams.get('v') ||
       const named = [];                                 // (a name that would run into one already drawn is left off: its dot stays)
       for (const st of m.stations) {
         const at = st.built >= 0 ? STATIONS.indexOf(st.name) : -1, built = at >= 0, chosen = built && (at === menu.from || at === menu.to);
+        if (!built || (calls && !calls.has(at) && !chosen)) continue;      // (only the stops the train in question can make)
         const x = ox + st.x * k, y = oy + st.y * k;
         if (built) { dot(c, x, y, chosen ? 8 : menu.hover === at ? 7 : 5.5, chosen ? '#c2532f' : '#fff', '#c2532f'); menu.hit.push({ x, y, i: at }); }
         else dot(c, x, y, 3, '#efe9da', '#6b5f4a');
         if (!named.some((q) => Math.abs(q[1] - y) < 13 && Math.abs(q[0] - x) < 150)) { named.push([x, y]); label(c, st.name, x - 11, y, 'right', built ? 13 : 12, built ? '#7a2c14' : '#4d463a', built); }
       }
-      label(c, 'Schematic. Stations in red are on the track built so far: ' + (menu.kind.camera ? 'click one to start there.' : 'click one to start from, another to run to.'), w / 2, h - 12, 'center', 12, '#4d463a', false);
+      foot(c, w, h, ['Schematic: ' + (menu.train ? "this train's stops." : (touchy ? 'tap' : 'click') + (menu.kind.camera ? ' a station to start there.' : ' a stop to start from, another to run to.')), touchy ? 'Pinch to zoom, drag to move.' : 'Wheel to zoom, drag to move.']);
     } else {                                            // the run chosen, on the map of the track built
       const a = ST[menu.from], b = ST[menu.to], v = fitSpan(w, h, Math.min(a.s, b.s), Math.max(a.s, b.s), 130);
-      paintRoute(c, w, h, v.cx, v.cy, v.k, menu.from, menu.to, null);
+      const u = mview.run, key = lineNow + ':' + menu.from + ':' + menu.to; if (mview.rkey !== key) { mview.rkey = key; u.z = 1; u.dx = u.dy = 0; }      // (another run: its own fit again)
+      u.top = Math.max(3, 8 / v.k); mvFix(u, w, h);
+      const kz = v.k * u.z; paintRoute(c, w, h, v.cx - u.dx / kz, v.cy - u.dy / kz, kz, menu.from, menu.to, null);
       const miles = (Math.abs(b.s - a.s) / 1609.344).toFixed(1);
-      label(c, a.name + ' to ' + b.name + ', ' + miles + ' miles ' + (b.s > a.s ? 'northbound' : 'southbound') + '. Streets and buildings © OpenStreetMap contributors' + (lineNow ? ' and Microsoft.' : '.'), w / 2, h - 12, 'center', 12, '#4d463a', false);
+      foot(c, w, h, [a.name + ' to ' + b.name + ', ' + miles + ' miles ' + (b.s > a.s ? 'northbound' : 'southbound') + '.', 'Streets and buildings © OpenStreetMap contributors' + (lineNow ? ' and Microsoft.' : '.')]);
     }
   };
   // ---- the map during a run (M): opens on the stretch between the stops either side of
-  // the train; the wheel zooms about the pointer, dragging moves it ----
-  const rmap = { tick: 0, open: false, cx: 0, cy: 0, k: 1, drag: null, s: 0, from: 0, to: 1 };
+  // the train; the wheel or a pinch zooms about the pointer or the fingers, dragging moves it ----
+  const rmap = { tick: 0, open: false, cx: 0, cy: 0, k: 1, s: 0, from: 0, to: 1 };
   const drawRunMap = () => {
     if (!rmap.open) return;
     const pr = prepare($('runmapc')); if (!pr) return;
     paintRoute(pr.c, pr.w, pr.h, rmap.cx, rmap.cy, rmap.k, rmap.from, rmap.to, rmap.s);
-    label(pr.c, 'wheel to zoom · drag to move · M to close', pr.w / 2, pr.h - 12, 'center', 12, '#4d463a', false);
+    label(pr.c, touchy ? 'pinch to zoom · drag to move' : 'wheel to zoom · drag to move · M to close', pr.w / 2, pr.h - 12, 'center', 12, '#4d463a', false);
   };
   const openRunMap = (open) => {
     rmap.open = open; $('runmap').classList.toggle('hidden', !open);
@@ -575,21 +636,14 @@ const VQ = '?v=' + (new URL(document.currentScript.src).searchParams.get('v') ||
     Object.assign(rmap, fitSpan(cv.clientWidth, cv.clientHeight, below, above, 110));
     drawRunMap();
   };
-  $('runmapc').addEventListener('wheel', (e) => {
-    e.preventDefault();
-    const [ex, ey] = elPos(e, $('runmapc')), px = ex - $('runmapc').clientWidth / 2, py = ey - $('runmapc').clientHeight / 2;
-    const k2 = Math.max(0.15, Math.min(8, rmap.k * Math.exp(-e.deltaY * 0.0015)));
-    rmap.cx += px / rmap.k - px / k2; rmap.cy += py / rmap.k - py / k2; rmap.k = k2;      // the point under the pointer stays put
-    drawRunMap();
-  }, { passive: false });
-  $('runmapc').addEventListener('pointerdown', (e) => { rmap.drag = [e.clientX, e.clientY]; $('runmapc').setPointerCapture(e.pointerId); });
-  $('runmapc').addEventListener('pointermove', (e) => {
-    if (!rmap.drag) return;
-    const [ddx, ddy] = elDelta(e.clientX - rmap.drag[0], e.clientY - rmap.drag[1]);
-    rmap.cx -= ddx / rmap.k; rmap.cy -= ddy / rmap.k; rmap.drag = [e.clientX, e.clientY];
-    drawRunMap();
-  });
-  $('runmapc').addEventListener('pointerup', () => { rmap.drag = null; });
+  let runMapDue = false;
+  const runMapSoon = () => { if (runMapDue) return; runMapDue = true; requestAnimationFrame(() => { runMapDue = false; drawRunMap(); }); };
+  const runMapZoom = (f, x, y) => {
+    const cv = $('runmapc'), px = x - cv.clientWidth / 2, py = y - cv.clientHeight / 2, k2 = Math.max(0.15, Math.min(8, rmap.k * f));
+    rmap.cx += px / rmap.k - px / k2; rmap.cy += py / rmap.k - py / k2; rmap.k = k2;      // the point under the pointer or between the fingers stays put
+    runMapSoon();
+  };
+  const rmapG = gestures($('runmapc'), { pan: (dx, dy) => { rmap.cx -= dx / rmap.k; rmap.cy -= dy / rmap.k; runMapSoon(); }, zoom: runMapZoom, twice: (x, y) => runMapZoom(2, x, y) });
   addEventListener('resize', drawRunMap);
   const refresh = () => {
     $('shuntrow').style.display = menu.kind && menu.kind.id === 'electroliner' ? '' : 'none';      // only the Electroliner had them
@@ -623,7 +677,24 @@ const VQ = '?v=' + (new URL(document.currentScript.src).searchParams.get('v') ||
   const mapPos = (e) => elPos(e, $('map'));
   const hitAt = (e) => { const [x, y] = mapPos(e); const reach = touchy ? 26 / mscale : 15; let best = -1, bd = reach * reach; for (const p of menu.hit) { const d = (p.x - x) ** 2 + (p.y - y) ** 2; if (d < bd) { bd = d; best = p.i; } } return best; };
   $('map').onmousemove = (e) => { const i = hitAt(e); if (i !== menu.hover) { menu.hover = i; $('map').style.cursor = i >= 0 ? 'pointer' : 'default'; drawMap(); } };
+  let mapDue = false;
+  const mapSoon = () => { if (mapDue) return; mapDue = true; requestAnimationFrame(() => { mapDue = false; drawMap(); }); };
+  const mapZoom = (f, x, y) => {
+    if (menu.switching) return;
+    const v = menu.whole ? mview.whole : mview.run, cv = $('map'), fx = x - cv.clientWidth / 2, fy = y - cv.clientHeight / 2, z2 = Math.max(1, Math.min(v.top, v.z * f));
+    v.dx = fx - (fx - v.dx) * z2 / v.z; v.dy = fy - (fy - v.dy) * z2 / v.z; v.z = z2;      // the place under the fingers stays under them
+    mapSoon();
+  };
+  const mapG = gestures($('map'), {
+    pan: (dx, dy) => { const v = menu.whole ? mview.whole : mview.run; v.dx += dx; v.dy += dy; mapSoon(); },
+    zoom: mapZoom,
+    twice: (x, y) => {                                  // two taps: in to two and a half times at the place, or back to the fit
+      if (menu.whole && menu.hit.some((q) => (q.x - x) ** 2 + (q.y - y) ** 2 < 26 * 26)) return false;      // (on a station they are two choices)
+      const v = menu.whole ? mview.whole : mview.run; mapZoom(v.z > 1.05 ? 1 / v.z : 2.5, x, y);
+    },
+  });
   $('map').onclick = (e) => {
+    if (mapG.moved()) return;                           // (the end of a drag or a pinch, not a choice)
     const i = hitAt(e);
     if (i < 0 || menu.train) return;
     if (menu.kind.camera) { menu.from = i; menu.to = -1; menu.whole = true; refresh(); return; }
@@ -946,7 +1017,7 @@ const VQ = '?v=' + (new URL(document.currentScript.src).searchParams.get('v') ||
     if (menu.open) refresh();                       // the maps are drawn to the menu's new size
   };
   if (touchy) {
-    document.body.classList.add('touch'); layout();
+    document.body.classList.add('touch'); $('mapwrap').appendChild($('start')); layout();      // (the Start button under the map: index.html, #mapwrap #start)
     addEventListener('resize', layout); addEventListener('orientationchange', () => setTimeout(layout, 250));
     const send = (code, type) => dispatchEvent(new KeyboardEvent(type, { code, bubbles: true, cancelable: true }));
     document.querySelectorAll('#pad [data-key]').forEach((b) => {
@@ -993,7 +1064,7 @@ const VQ = '?v=' + (new URL(document.currentScript.src).searchParams.get('v') ||
     pick.querySelector('.ok').onclick = () => { const f = pickDone; closePick(); if (f) f(); };
     pick.addEventListener('click', (e) => { if (e.target === pick) closePick(); });
     const fire = (el) => el.dispatchEvent(new Event('change'));
-    for (const id of ['sched', 'from', 'to']) {
+    for (const id of ['line', 'sched', 'from', 'to']) {      // (the Route list too: it was left out, and with the lists' own touches switched off in the page's style a tap on it did nothing)
       const sel = $(id); sel.tabIndex = -1;
       sel.parentElement.addEventListener('click', () => {
         if (sel.disabled) return;
@@ -1155,7 +1226,7 @@ const VQ = '?v=' + (new URL(document.currentScript.src).searchParams.get('v') ||
       $('clock').classList.toggle('hidden', !(view.clock || view.hv));
       $('clock').textContent = clock12(h[13]) + ' · ' + longDate(run.date) + ' · near ' + near.name;
       rmap.s = h[1]; rmap.from = rmap.to = run.cam.i;
-      if (rmap.open && !rmap.drag && ++rmap.tick % 20 === 0) drawRunMap();
+      if (rmap.open && !rmapG.held() && ++rmap.tick % 20 === 0) drawRunMap();
       return;
     }
     const mph = Math.abs(h[0]) / 0.44704, lim = h[18] / 0.44704;
@@ -1237,7 +1308,7 @@ const VQ = '?v=' + (new URL(document.currentScript.src).searchParams.get('v') ||
     }
     $('cam').textContent = CAMS[h[7] | 0] + ' · ' + (h[6] | 0) + ' sections';
     rmap.s = h[1]; rmap.from = menu.from >= 0 ? menu.from : 0; rmap.to = h[12] - 1;
-    if (rmap.open && !rmap.drag && ++rmap.tick % 20 === 0) drawRunMap();
+    if (rmap.open && !rmapG.held() && ++rmap.tick % 20 === 0) drawRunMap();
     $('clock').textContent = clock12(h[13]) + (run ? ' · ' + longDate(run.date) : '') + ' · to ' + STATIONS[h[12] - 1];
   };
 

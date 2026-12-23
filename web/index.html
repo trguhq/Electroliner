@@ -219,7 +219,7 @@
   body.phone #settings .qnow { font-size: 15px; color: #9aa3ab; min-height: 20px; margin-top: 4px; }
   body.phone #settings .bar button { padding: 13px; font-size: 18px; font-weight: 600; }
   #mapwrap { flex: 1; min-width: 0; position: relative; }
-  #map { position: absolute; inset: 0; width: 100%; height: 100%; cursor: default; }
+  #map { position: absolute; inset: 0; width: 100%; height: 100%; cursor: default; touch-action: none; }      /* (the page's own pinch and drag: web/electroliner.js, gestures) */
   #runmap { position: fixed; inset: 60px 60px 110px 60px; border-radius: 8px; overflow: hidden; box-shadow: 0 6px 40px rgba(0,0,0,.6); background: #ece6d6; }
   #runmap.hidden { display: none; }
   #runmapc { width: 100%; height: 100%; display: block; cursor: grab; touch-action: none; }
@@ -243,7 +243,12 @@
   #pick .bar button { flex: 1; padding: 10px; font: inherit; color: #e8eaec; background: #23282d; border: 1px solid #3a4148; border-radius: 6px; }
   #pick .bar .ok { color: #fff; background: #c2532f; border-color: #c2532f; }
   body.touch #panel select, body.touch #panel input[type=date], body.touch #panel input[type=time] { pointer-events: none; }
-  body.touch #panel #start { position: sticky; bottom: 0; z-index: 2; box-shadow: 0 -12px 14px rgba(16,18,20,.96); }      /* always in reach, however short the screen */
+  /* On a touch screen the Start button stands under the map, always in reach and over nothing (the owner, 23 December 2026:
+     it "covers date and time" in the camera's chooser and "is in the way" in the trains'): before it stuck to the foot of the
+     fields' column and lay over whichever of them was there. The page moves the button into #mapwrap (web/electroliner.js). */
+  body.touch #map { inset: 0 0 64px 0; height: calc(100% - 64px); }
+  #mapwrap #start { position: absolute; left: 10px; right: 10px; bottom: 9px; height: 46px; padding: 0 12px; font: inherit; font-weight: 600; font-size: 17px; color: #fff; background: #c2532f; border: 1px solid #c2532f; border-radius: 6px; cursor: pointer; }
+  #mapwrap #start:disabled { opacity: .45; cursor: default; }
   body.touch { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; overscroll-behavior: none; }
   body.touch #hud { left: 50%; bottom: 8px; transform: translateX(-50%) scale(.82); transform-origin: 50% 100%; }
   body.touch #sheet { transform: scale(.8); transform-origin: 100% 0; right: 8px; top: 8px; }
@@ -283,7 +288,7 @@
   body.phone #routenote { display: none; }          /* (the route's name says enough here; its description is on the map's foot) */
   body.phone #sched { height: 6em; }               /* (a tap opens the full list) */
   body.phone #hint:empty { display: none; }
-  body.phone #info { min-height: 0; }
+  body.phone #info, body.phone #hint { min-height: auto; }      /* (as tall as their words: a fixed least height here let the column's grid give them a row shorter than their words when the screen was short, and the words ran over the fields below) */
   /* a narrow desktop window stacks the menu; a phone or tablet never does: its menu is laid out as on a desktop, on its side if need be, and scaled to fit (electroliner.js) */
   @media (max-width: 900px) { body:not(.touch) #menu { flex-direction: column; overflow-y: auto; } body:not(.touch) #trains, body:not(.touch) #panel { width: 100%; } body:not(.touch) #trains { flex-direction: row; flex-wrap: wrap; } body:not(.touch) #trains .train { width: 46%; } body:not(.touch) #mapwrap { min-height: 60vh; } }
 </style>
