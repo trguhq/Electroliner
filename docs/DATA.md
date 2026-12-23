@@ -10750,7 +10750,7 @@ tower's board stands over a low roof close beside the track, and near to it rose
 tower was still in it: it is now held down inside the picture (it then lies over the tower's own roof). Seen at Tower 18
 from the track on Lake Street at thirteen distances from 150 m to 12 m: the board is there in every one.
 
-## Dempster Street: feeders on the catenary columns, and the power company's towers beside them (not yet published)
+## Dempster Street: feeders on the catenary columns, and the power company's towers beside them (0.2.69)
 
 The owner asked (22 December 2026) whether the wires at Dempster Street rode as feeders above the catenary bridges or
 whether the high-tension line was already there, down to where the overhead begins. A source new to these notes answers
@@ -10789,7 +10789,7 @@ part of it: "North Shore Installs Automatics", *Railway Signaling*, June 1938, p
   company took down towers there after 1963 that "had also served as NSL catenary supports"; the thread could not be
   opened from here and is unchecked.
 
-## The title music a little quieter; the sound switch is already remembered (not yet published)
+## The title music a little quieter; the sound switch is already remembered (0.2.69)
 
 The owner asked (22 December 2026) to "cut the volume of the music a bit" and to "remember the user's preference for
 audio/no audio between sessions".
@@ -10803,7 +10803,7 @@ audio/no audio between sessions".
   switched on, reloaded, it shows on and plays. What it cannot do: a private window keeps nothing, and a page added to
   an iPhone's home screen keeps its own storage apart from Safari's, so a choice made in one is not seen by the other.
 
-## The run held when the page loses the focus on a phone, not only when it is hidden (not yet published)
+## The run held when the page loses the focus on a phone, not only when it is hidden (0.2.69)
 
 The owner reported (23 December 2026): "it's still not automatically pausing when it loses focus on iphone". The pause
 of 0.2.68 waited for the browser to call the page hidden. An iPhone does that for a changed tab, a locked phone or
