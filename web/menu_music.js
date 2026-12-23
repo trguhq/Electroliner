@@ -9,7 +9,7 @@
 if (window.titleMusic) window.titleMusic.tune('menu', (N) => {
   const BPM = 132, BEAT = 60 / BPM;        // a fox-trot in two, unhurried: 66 half notes a minute (ASSUMED: the print says "Moderato")
   const SWING = 0.6;                       // where in its beat an off-beat eighth falls (ASSUMED)
-  const LEVEL = 0.116;                     // the whole of it: about 3 dB under "Chicago" as heard (the levels: docs/DATA.md)
+  const LEVEL = 0.087;                     // the whole of it: three quarters of the 0.116 it had, which was about 3 dB under "Chicago" as heard; so about 5.5 dB under it now (the owner, 23 December 2026: "lower the volume of the idle music by 1/4th"; the levels: docs/DATA.md)
   const { BAR, TQ, parse, midi } = N, tsec = N.clock(BEAT, SWING);
 
   // ---------------------------------------------------------------------------------------------------------------

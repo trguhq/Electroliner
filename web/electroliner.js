@@ -703,7 +703,7 @@ const VQ = '?v=' + (new URL(document.currentScript.src).searchParams.get('v') ||
     refresh();
   };
   addEventListener('resize', drawMap);
-  const openMenu = (open) => { if (open) openRunMap(false); menu.open = open; $('menu').classList.toggle('hidden', !open); $('pad').classList.toggle('hidden', open); if (open) refresh(); };
+  const openMenu = (open) => { if (open) openRunMap(false); menu.open = open; $('menu').classList.toggle('hidden', !open); $('pad').classList.toggle('hidden', open); if (open) refresh(); titleTune(); };      // (the menus' tune comes and goes with it)
   // The chooser's back button, and Escape with the chooser open: back to the run in progress (a phone or tablet, whose pad
   // has a Menu button, had no way out of the menu but to start another run), or with no run back to the title screen
   const leaveMenu = () => { if (switching) return; if (run) openMenu(false); else showTitle(true); };
@@ -739,7 +739,7 @@ const VQ = '?v=' + (new URL(document.currentScript.src).searchParams.get('v') ||
   // A dialog over the page (paused while it is open): About shows about.md; Settings chooses which buildings are drawn, by
   // what they rest on (the source tags of src/scene.h: a building carrying any tag switched off is left out).
   const dlg = { open: null, since: 0 };
-  const showDlg = (id) => { if (dlg.open) $(dlg.open).classList.remove('on'); dlg.open = id; dlg.since = performance.now(); if (id) $(id).classList.add('on'); titleTune(); };      // (a panel over the title screen has the menus' tune)
+  const showDlg = (id) => { const was = dlg.open; if (was) $(was).classList.remove('on'); dlg.open = id; dlg.since = performance.now(); if (id) $(id).classList.add('on'); if (id === 'settings' && was !== 'settings') settingsOpened(); if (was === 'settings' && id !== 'settings') settingsClosed(); titleTune(); };      // (a panel over the title screen has the menus' tune)
   const settled = () => performance.now() - dlg.since > 400;      // (a tap that opened a dialog from the pad is not also taken as a tap on what then lies under the finger)
   // A pad button acts on its pointerdown; the click the same tap makes afterwards lands on whatever then lies under the
   // finger (a dialog the button has just opened), so it is dropped, whenever it comes. A new touch forgets it.
@@ -805,28 +805,43 @@ const VQ = '?v=' + (new URL(document.currentScript.src).searchParams.get('v') ||
     ]],
   ];
   const QUALITY = [['Low', 'Low', 0], ['Medium', 'Med', 0], ['High', 'High', 0], ['Ultra', 'Ultra', 0]].map((q, i) => [q[0], q[1], QUALITY_MB[i]]);
+  // A notice in the middle of the picture, for what the user must not miss (it turns with the page; index.html, #toast):
+  // it stays until told otherwise, or for `ms` thousandths of a second.
+  let toastT = 0;
+  const toast = (text, ms) => { const o = $('toast'); clearTimeout(toastT); o.textContent = text || ''; o.classList.toggle('on', !!text); if (text && ms) toastT = setTimeout(() => o.classList.remove('on'), ms); };
+  // Render quality with a simulator there: moving the slider only records the level; the scene is built again once, when
+  // Settings is closed, and a notice says so while it is done (the owner, 23 December 2026: "It should wait to rebuild until
+  // the users hits done"; before, it was rebuilt at each change, and all that said so was the dim line under the slider).
+  let qualityAtOpen = 3, qualityBusy = false;
+  const qualityWaits = () => !!(wasm && wasm.el_quality) && dlg.open === 'settings' && quality !== qualityAtOpen;
   const showHeld = (text) => {           // the dim line under the slider: what is held now (nothing to say until there is a simulator)
     const o = $('settings').querySelector('.qnow'); if (!o) return;
-    o.textContent = text || 'Held now: ' + (wasm && memory ? Math.round(heldBytes() / 1048576) + ' MB' : '\u2013');
+    o.textContent = text || (qualityWaits() ? 'The scene is built again at ' + QUALITY[quality][0] + ' when you press Done.' : 'Held now: ' + (wasm && memory ? Math.round(heldBytes() / 1048576) + ' MB' : '\u2013'));
   };
   const showQuality = (q) => {
     const o = $('settings').querySelector('.qual'); if (!o) return;
     o.querySelector('input').value = q;
     o.querySelectorAll('.qt span').forEach((x) => x.classList.toggle('on', +x.dataset.q === q));
   };
-  let qualityBusy = 0;
   const setQuality = (q) => {
     q = Math.max(0, Math.min(3, q | 0)); const changed = q !== quality; quality = q;
     try { localStorage.setItem('electroliner.quality', String(quality)); } catch (x) {}
     showQuality(quality);
     if (!changed) return;
     if (!wasm || !wasm.el_quality) { toSim('el_quality', quality, true); return; }      // no simulator yet: kept for when there is one
-    // the scene is built again to the new level: said first, then done (the page stands still while it is)
-    SIMSET.el_quality.value = quality;
-    showHeld('Building the scene again…'); document.body.style.cursor = 'progress';
-    clearTimeout(qualityBusy); qualityBusy = setTimeout(() => { toSim('el_quality', quality, true); document.body.style.cursor = ''; showHeld(); }, 60);
+    SIMSET.el_quality.value = quality;                                                   // (so that a simulator started afresh is started at it)
+    showHeld();
   };
-  setInterval(() => { if (dlg.open === 'settings' && !document.body.style.cursor) showHeld(); }, 500);
+  const settingsOpened = () => { qualityAtOpen = quality; };
+  const settingsClosed = () => {
+    if (!wasm || !wasm.el_quality || quality === qualityAtOpen || qualityBusy) return;
+    // the scene is built again to the new level: said first and painted, then done (the page stands still while it is)
+    const name = QUALITY[quality][0]; qualityBusy = true; qualityAtOpen = quality;
+    toast('Building the scene again at ' + name + ' quality\u2026'); document.body.style.cursor = 'progress';
+    const go = () => { try { wasm.el_quality(quality); } finally { qualityBusy = false; document.body.style.cursor = ''; toast('Render quality: ' + name + '. The scene is rebuilt.', 2400); } };
+    requestAnimationFrame(() => requestAnimationFrame(() => setTimeout(go, 30)));
+  };
+  setInterval(() => { if (dlg.open === 'settings' && !qualityBusy) showHeld(); }, 500);
   let hideSrc = 0;
   try { hideSrc = (+localStorage.getItem('electroliner.hideSrc') || 0) & 0xffff; } catch (x) {}
   const setHide = (mask) => {
@@ -1406,7 +1421,7 @@ const VQ = '?v=' + (new URL(document.currentScript.src).searchParams.get('v') ||
   let touched = false;
   titleTune = (fade) => {
     const tm = window.titleMusic; if (!tm) return;
-    const music = fade == null && touched && (title.open || menu.open) && !run && !loadingUp() && !!sound && sound.isOn();
+    const music = fade == null && touched && (title.open || menu.open || !!dlg.open) && !loadingUp() && !!sound && sound.isOn();      // (over a run as well, since 23 December 2026: the run is held while the menu or a panel is up, and its own sound with it)
     try { if (music) tm.play(title.open && !dlg.open ? 'title' : 'menu'); else if (tm.playing) tm.stop(fade == null ? 0.3 : fade); } catch (x) {}
   };
   { const first = (e) => { touched = true; for (const ev of ['keydown', 'pointerup', 'click']) removeEventListener(ev, first, true); if (!(e.target && e.target.closest && e.target.closest('.mute'))) titleTune(); };      // (a first touch on the sound switch is left to the switch)

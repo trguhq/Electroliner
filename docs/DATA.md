@@ -11180,3 +11180,34 @@ title screen." And, while it was being made: "load screen "electroliner" should 
   (`src/train.cpp`), which differs from the real word in ways seen from close by: no long bar over "ectro" (the t has
   a short cross-stroke), no dot on the i, a lean of 0.30 where the paint leans 0.46, an E without the loop, and a
   word about a tenth too long (it ends at the fourth window's edge; the real one ends over the third window).
+
+## The chooser's heading in the script; the menus' tune over a run and quieter; the render quality built at Done, and said (not yet published)
+
+The owner's words of 23 December 2026, and what was done for each.
+
+- **"yes to small corner heading"**: the chooser's own "Electroliner" is in the cars' script too (the same picture as the
+  title's, `web/title_script.png`), and, as the owner then said, "should not be wider really": it is the plain word's
+  width (152 px, 18 tall; 124 on a phone) beside the sound button, as the word was. At that size the small letters are
+  about 7 px tall: it reads as the script more than as letters.
+- **"the idle music should come back when the menu, settings, and about screens are up even during the game"**: the
+  menus' tune now plays whenever the chooser or a panel (Settings, Help, About) is up, over a run as well; the run is
+  held then and its own sound with it. It stops in a third of a second when the last of them is shut, and holds its
+  place as before. During a run's loading there is still none.
+- **"in all cases, lower the volume of the idle music by 1/4th"**: `LEVEL` in `web/menu_music.js` from 0.116 to 0.087,
+  three quarters of it (2.5 dB down; about 5.5 dB under "Chicago" as heard). "Chicago" is as it was.
+- **The render quality and its notice.** The owner asked whether anything tells the user that the setting has taken
+  effect: nothing did but the dim line under the slider. And then: "It should wait to rebuild until the users hits done".
+  With a simulator there, moving the slider now only records the level, and the line under it says "The scene is built
+  again at Low when you press Done."; when Settings is closed by any of its ways, the scene is built again once, with a
+  notice in the middle of the picture while it is ("Building the scene again at Low quality…") and for two and a half
+  seconds after ("Render quality: Low. The scene is rebuilt."). No restart is needed and none is asked: the simulator
+  lets go what it built and builds it again in place, as it has since 0.2.65. With no simulator yet (Settings from the
+  title screen) the level is simply kept for the run to come, and nothing is said. The notice (`toast` in
+  `web/electroliner.js`, `#toast` in the page) stands in the stage, so it turns with the page on a portrait phone.
+- **Checked** in Chromium, phone emulation and desktop: the tune at each screen (the title's on the title screen; the
+  menus' in the chooser and, over a run, with the menu, About and Settings up; none in the run itself); the slider set
+  to Low with Settings open changes nothing but the line; at Done both notices come in turn and go, and what is held
+  falls from 629 to 331 MB on the phone's page and 410 to 264 on the desktop's; the chooser at six desktop sizes from
+  1920 by 1080 to 860 by 640, and on a phone both ways, has no part wider than its box and the page does not scroll
+  sideways; the heading clears the sound button. No page errors. **Not heard by anyone** (the tune's new level, the
+  tune over a run), and not tried on a real iPhone.

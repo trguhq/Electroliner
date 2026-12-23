@@ -78,9 +78,9 @@
   .mute.lit { background: rgba(224,176,112,.34); border-color: #e0b070; }
   #titlemute { position: absolute; top: max(12px, env(safe-area-inset-top)); right: max(14px, env(safe-area-inset-right)); width: 44px; height: 44px; }
   #trains { position: relative; }
-  #menumute { position: absolute; top: 28px; right: 18px; width: 32px; height: 32px; }
+  #menumute { position: absolute; top: 20px; right: 18px; width: 32px; height: 32px; }
   #menumute::after { content: ''; position: absolute; inset: -7px; }      /* (a finger's reach around it) */
-  body.phone #menumute { top: 14px; right: 12px; }
+  body.phone #menumute { top: 8px; right: 12px; }
   /* Help (the title screen's button): the keys of a run, or on a phone or tablet the pad's buttons with their names (electroliner.js: openHelp) */
   #helpdlg .grp { margin: 14px 0 2px; color: #9aa3ab; font-size: 12px; text-transform: uppercase; letter-spacing: .06em; }
   #helpdlg .keys { margin: 6px 0 4px; color: #c9d0d6; line-height: 2.05; }
@@ -104,8 +104,10 @@
   #menu { position: fixed; z-index: 10; inset: 0; display: flex; background: rgba(12,14,16,.80); }
   #menu.hidden { display: none; }
   #trains { width: 250px; flex: none; padding: 26px 18px 18px 22px; box-sizing: border-box; overflow-y: auto; display: flex; flex-direction: column; gap: 12px; background: rgba(12,14,16,.94); }
-  #trains h1 { margin: 0; font-size: 28px; font-weight: 600; letter-spacing: .01em; }
-  #trains .sub { color: #9aa3ab; margin-top: -8px; }
+  /* the chooser's heading in the cars' script too (the owner, 23 December 2026), no wider than the plain word was (the
+     owner again: it "should not be wider really"), beside the sound button as before */
+  #trains h1 { margin: 0; flex: none; width: 152px; max-width: calc(100% - 42px); aspect-ratio: 1600 / 189; background: url(title_script.png) left center / contain no-repeat; font-size: 10px; line-height: 1; text-indent: 100%; white-space: nowrap; overflow: hidden; }
+  #trains .sub { color: #9aa3ab; margin-top: -6px; }
   #trains .lab { color: #9aa3ab; font-size: 12px; text-transform: uppercase; letter-spacing: .06em; margin-top: 6px; }
   .train { display: block; width: 100%; padding: 0 0 8px; text-align: left; font: inherit; color: #e8eaec; background: #1b1f23; border: 2px solid #2c3238; border-radius: 7px; cursor: pointer; overflow: hidden; }
   .train img { display: block; width: 100%; aspect-ratio: 416 / 230; object-fit: cover; background: #b9c6d2; }
@@ -235,6 +237,9 @@
   body.touch #pad:not(.hidden) { display: block; }
   body.touch #help { display: none; }
   /* phones and tablets: lists, date and time are chosen from a panel of the page's own, which turns with the page (the browser's own pickers open upright whichever way the page is turned) */
+  /* a notice in the middle of the picture, over everything, for what must not be missed (web/electroliner.js, toast) */
+  #toast { position: absolute; z-index: 60; left: 50%; top: 50%; transform: translate(-50%, -50%); display: none; max-width: min(520px, 84%); padding: 16px 26px; background: rgba(16,18,20,.94); border: 1.5px solid #c2532f; border-radius: 10px; font-size: 19px; line-height: 1.35; text-align: center; pointer-events: none; box-shadow: 0 8px 40px rgba(0,0,0,.6); }
+  #toast.on { display: block; }
   #pick { position: absolute; inset: 0; display: none; align-items: center; justify-content: center; background: rgba(8,9,10,.74); z-index: 50; }
   #pick.on { display: flex; }
   #pick .box { width: min(600px, calc(100% - 28px)); max-height: calc(100% - 20px); display: flex; flex-direction: column; overflow: hidden; background: #1b1f23; border: 1px solid #3a4148; border-radius: 10px; }
@@ -277,8 +282,8 @@
      choices show above the Start button kept at the panel's foot */
   body.phone #menu { font-size: 16px; }
   body.phone #trains { width: 196px; padding: 14px 12px 12px 14px; gap: 9px; }
-  body.phone #trains h1 { font-size: 23px; }
-  body.phone #trains .sub { font-size: 13px; margin-top: -6px; }
+  body.phone #trains h1 { width: 124px; }
+  body.phone #trains .sub { font-size: 13px; margin-top: -4px; }
   body.phone #trains .lab, body.phone #panel label { font-size: 12.5px; }
   body.phone .mbtns { gap: 6px; }
   body.phone .mbtns button { font-size: 0; gap: 0; padding: 8px 0; }
@@ -361,6 +366,7 @@ right-drag look (<kbd data-key="KeyV">V</kbd> along the line)<br>
   </div>
   <div id="mapwrap"><canvas id="map"></canvas></div>
 </div>
+<div id="toast" role="status" aria-live="polite"></div>
 <div id="pick"><div class="box"><div class="ttl"></div><div class="cols"></div><div class="bar"><button class="cancel">Cancel</button><button class="ok">Done</button></div></div></div>
 <div id="about" class="dlg"><div class="box"><div class="ttl"><span>About</span><button class="x" aria-label="Close">&times;</button></div><div class="body md"></div></div></div>
 <div id="helpdlg" class="dlg"><div class="box"><div class="ttl"><span>Help</span><button class="x" aria-label="Close">&times;</button></div><div class="body"></div></div></div>
