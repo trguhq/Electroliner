@@ -855,7 +855,15 @@ const VQ = '?v=' + (new URL(document.currentScript.src).searchParams.get('v') ||
     flush(); return out.join('');
   };
   let aboutLoaded = false;
-  const verLine = () => version ? '<p class="ver">Version ' + version + '</p>' : '';      // from version.txt, so it follows each release
+  // The version (from version.txt, so it follows each release) and the day it was published: the moment of the version
+  // bump, stamped on index.html by tools/bump_version.py, written as the reader's own date.
+  const PUBLISHED = (document.getElementById('loading') || { dataset: {} }).dataset.published || '';      // (read now: the loading screen is not always there)
+  const publishedOn = () => {
+    const d = new Date(PUBLISHED);
+    if (isNaN(d)) return '';
+    try { return d.toLocaleDateString(undefined, { day: 'numeric', month: 'long', year: 'numeric' }); } catch (e) { return d.toDateString(); }
+  };
+  const verLine = () => { const on = publishedOn(); return version ? '<p class="ver">Version ' + version + (on ? ', published ' + on : '') + '</p>' : ''; };
   const openAbout = () => {
     showDlg('about');
     if (aboutLoaded) return;
@@ -887,6 +895,43 @@ const VQ = '?v=' + (new URL(document.currentScript.src).searchParams.get('v') ||
   // it stays until told otherwise, or for `ms` thousandths of a second.
   let toastT = 0;
   const toast = (text, ms) => { const o = $('toast'); clearTimeout(toastT); o.textContent = text || ''; o.classList.toggle('on', !!text); if (text && ms) toastT = setTimeout(() => o.classList.remove('on'), ms); };
+  // ---- a newer version on the site ----
+  // A tab left open for weeks goes on running the version it was opened with, and nothing told the user. So the page asks
+  // the site for version.txt (past every cache) and, when that is newer than the script it is running, shows a bar with a
+  // Refresh button (index.html, #update). It asks: when the page is opened; when the tab comes back into view or gets the
+  // focus back, if six hours have passed since it last asked; and once a day while it stays in view. It never asks while
+  // the tab is hidden or out of focus, and keeps no timer running then. Times are read off the clock, not counted by the
+  // timer, so a computer or phone that slept is seen to have been away. A failed request is tried again after ten minutes.
+  const OWN = (VQ.match(/^\?v=(\d+\.\d+\.\d+)$/) || [])[1] || '';   // this script's own version (index.html's stamp)
+  const UPD_BACK = 6 * 3600e3, UPD_DAY = 24 * 3600e3, UPD_RETRY = 600e3, UPD_TICK = 1800e3;
+  const upd = { at: 0, retry: 0, busy: false, timer: 0 };
+  const verNewer = (a, b) => { const x = a.split('.').map(Number), y = b.split('.').map(Number); for (let i = 0; i < 3; i++) if (x[i] !== y[i]) return x[i] > y[i]; return false; };
+  const inView = () => !document.hidden && document.hasFocus();
+  const checkVersion = async () => {
+    const mine = OWN || version;
+    if (upd.busy || !inView() || !/^\d+\.\d+\.\d+$/.test(mine)) return;
+    upd.busy = true;
+    let v = '';
+    try { const r = await fetch('version.txt?t=' + Date.now(), { cache: 'no-store' }); if (r.ok) v = (await r.text()).trim(); } catch (e) { /* tried again later */ }
+    upd.busy = false;
+    if (!/^\d+\.\d+\.\d+$/.test(v)) { upd.retry = Date.now() + UPD_RETRY; return; }
+    upd.at = Date.now(); upd.retry = 0;
+    if (!verNewer(v, mine)) return;
+    const o = $('update');
+    o.querySelector('.msg').textContent = 'Version ' + v + ' is out (this is ' + mine + ').';
+    o.classList.add('on');
+  };
+  const updDue = (gap) => { const now = Date.now(); return upd.retry ? now >= upd.retry : now - upd.at >= gap; };
+  const updArm = () => {                                // the half-hourly look at the clock, kept only while in view
+    clearTimeout(upd.timer);
+    upd.timer = inView() ? setTimeout(() => { if (updDue(UPD_DAY)) checkVersion(); updArm(); }, UPD_TICK) : 0;
+  };
+  const updWatch = () => { if (inView() && updDue(UPD_BACK)) checkVersion(); updArm(); };      // on every change of sight or focus
+  $('update').querySelector('.re').onclick = () => location.reload();
+  $('update').querySelector('.x').onclick = () => $('update').classList.remove('on');      // it comes back at the next check
+  document.addEventListener('visibilitychange', updWatch);
+  for (const e of ['focus', 'blur', 'pageshow', 'pagehide']) addEventListener(e, updWatch);
+  updWatch();
   // Render quality with a simulator there: moving the slider only records the level; the scene is built again once, when
   // Settings is closed, and a notice says so while it is done (the owner, 23 December 2026: "It should wait to rebuild until
   // the users hits done"; before, it was rebuilt at each change, and all that said so was the dim line under the slider).

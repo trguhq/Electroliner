@@ -11423,3 +11423,27 @@ The owner asked (23 December 2026) for the two switches to read "Realistic headl
 headlights - other trains", if there was room: there is, on a phone's page (each on one line, the switch beside it) and
 on a desktop's. Only the words on the page change; the stored choices and everything else keep their names.
 
+
+## A notice when the site has a newer version (not yet published)
+
+A tab left open for weeks went on running the version it was opened with, and nothing said so. The page now asks the site
+for `version.txt` (with `cache: 'no-store'` and a time in the address, so past every cache) and compares it with its own
+version, which it takes from the stamp on its own script (`electroliner.js?v=…`, so a stale cached `index.html` is caught
+too). When the site's is newer, a bar at the top of the page says "Version X is out (this is Y)." with a Refresh button
+(which loads the page again) and a cross (which puts the bar away until the next check). `index.html`, `#update`;
+`electroliner.js`, `checkVersion`.
+
+When it asks, as the owner set it (23 December 2026): when the page is opened; when the tab comes back into view or gets
+the focus back, if six hours have passed since it last asked; and once a day while the tab stays in view. It never asks
+while the tab is hidden or out of focus, and keeps no timer then. The times are read off the clock at a half-hourly look,
+not counted by a timer, so a computer or phone that slept is seen to have been away. A request that fails is tried again
+ten minutes later, at the next look or return. Checked in a browser with a faked clock, desktop and phone: one request at
+opening; none in 23 hours in view, one past 24; none in 30 hours hidden, one on return; none on return after 2 hours, one
+after 7; six retries in three hours with the site unreachable. Versions before this one have no such check: a tab still
+open on one of them is not told.
+
+## The About page gives the day of publishing (not yet published)
+
+`tools/bump_version.py` (run by `make bump`, at each publish) stamps the moment on `index.html`
+(`data-published`, in UTC), and the About page prints it after the version in the same line and type, as the reader's own
+date in the reader's own form ("Version 0.2.76, published 23 December 2026").

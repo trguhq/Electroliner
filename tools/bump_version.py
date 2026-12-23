@@ -11,5 +11,11 @@ open(p, 'w').write('%d.%d.%d\n' % (a, b, c))
 import re
 h = os.path.join(os.path.dirname(p), 'web/index.html')
 s = open(h).read()
-open(h, 'w').write(re.sub(r'(electroliner|sound|music|music_hymns|music_orch|phonograph)\.js\?v=[0-9.]+', lambda m_: '%s.js?v=%d.%d.%d' % (m_.group(1), a, b, c), s))
+s = re.sub(r'(electroliner|sound|music|music_hymns|music_orch|phonograph)\.js\?v=[0-9.]+', lambda m_: '%s.js?v=%d.%d.%d' % (m_.group(1), a, b, c), s)
+# the moment of this bump, which is made at each publish: the About page prints it after the version, as the reader's own date
+import datetime
+now = datetime.datetime.now(datetime.timezone.utc).strftime('%Y-%m-%dT%H:%M:%SZ')
+s, n = re.subn(r'data-published="[^"]*"', 'data-published="%s"' % now, s)
+if not n: s = s.replace('<div id="loading" ', '<div id="loading" data-published="%s" ' % now, 1)
+open(h, 'w').write(s)
 print('%d.%d.%d' % (a, b, c))
