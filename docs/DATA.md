@@ -11204,6 +11204,11 @@ The owner's words of 23 December 2026, and what was done for each.
   lets go what it built and builds it again in place, as it has since 0.2.65. With no simulator yet (Settings from the
   title screen) the level is simply kept for the run to come, and nothing is said. The notice (`toast` in
   `web/electroliner.js`, `#toast` in the page) stands in the stage, so it turns with the page on a portrait phone.
+- **"settings and about need little speaker/mute icons next to the close icon"**: Settings, About and Help each have
+  the sound button beside their close button, the same switch as the title screen's and the chooser's, and showing the
+  same state (the menus' tune plays under these panels, so the switch belongs within reach of them). Checked on a
+  phone's page and a desktop's: on each panel a tap silences the tune and unlights all five buttons, another brings
+  both back.
 - **Checked** in Chromium, phone emulation and desktop: the tune at each screen (the title's on the title screen; the
   menus' in the chooser and, over a run, with the menu, About and Settings up; none in the run itself); the slider set
   to Low with Settings open changes nothing but the line; at Done both notices come in turn and go, and what is held

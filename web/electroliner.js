@@ -1427,6 +1427,7 @@ const VQ = '?v=' + (new URL(document.currentScript.src).searchParams.get('v') ||
   { const first = (e) => { touched = true; for (const ev of ['keydown', 'pointerup', 'click']) removeEventListener(ev, first, true); if (!(e.target && e.target.closest && e.target.closest('.mute'))) titleTune(); };      // (a first touch on the sound switch is left to the switch)
     for (const ev of ['keydown', 'pointerup', 'click']) addEventListener(ev, first, true); }
   for (const id of ['titlemute', 'menumute']) $(id).onclick = toggleSound;
+  for (const b of document.querySelectorAll('.dlg .ttl .mute')) b.onclick = () => { if (settled()) toggleSound(); };      // (the panels' own; not the tap that opened the panel)
   soundShown();
   $('titlestart').onclick = () => showTitle(false); $('titleset').onclick = () => showDlg('settings'); $('titlehelp').onclick = openHelp; $('titleabout').onclick = openAbout;
   $('titlever').textContent = version ? 'version ' + version : '';

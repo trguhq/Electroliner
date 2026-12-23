@@ -172,6 +172,7 @@
   .dlg.on { display: flex; }
   .dlg .box { width: min(620px, calc(100% - 28px)); max-height: calc(100% - 24px); display: flex; flex-direction: column; overflow: hidden; background: #1b1f23; border: 1px solid #3a4148; border-radius: 10px; }
   .dlg .ttl { display: flex; align-items: center; justify-content: space-between; padding: 7px 8px 7px 16px; color: #9aa3ab; font-size: 12px; text-transform: uppercase; letter-spacing: .06em; border-bottom: 1px solid #2c3238; }
+  .dlg .ttl span { margin-right: auto; } .dlg .ttl .mute { width: 32px; height: 32px; margin-right: 10px; flex: none; }      /* the sound switch beside each panel's close button (the owner, 23 December 2026): the menus' tune plays under them */
   .dlg .x { width: 32px; height: 32px; padding: 0; border: 1.5px solid rgba(232,234,236,.38); border-radius: 50%; background: rgba(16,18,20,.55); color: #e8eaec; font: 400 20px/1 system-ui, sans-serif; cursor: pointer; }
   .dlg .body { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; padding: 4px 18px 14px; }
   .dlg .bar { display: flex; gap: 10px; padding: 9px 12px; border-top: 1px solid #2c3238; }
@@ -211,7 +212,7 @@
   /* Settings on a phone: no small print (nobody can read it there), and what is left large and plain: each option's name
      in big white letters with a big switch, the group headings brighter, the quality slider's thumb and labels larger */
   body.phone #settings .box { width: min(700px, calc(100% - 16px)); max-height: calc(100% - 12px); }
-  body.phone #settings .ttl { font-size: 15px; color: #c9d0d6; padding: 8px 8px 8px 18px; } body.phone #settings .x { width: 40px; height: 40px; font-size: 24px; }
+  body.phone #settings .ttl { font-size: 15px; color: #c9d0d6; padding: 8px 8px 8px 18px; } body.phone #settings .x { width: 40px; height: 40px; font-size: 24px; } body.phone #settings .ttl .mute { width: 40px; height: 40px; }
   body.phone #settings .opt small, body.phone #settings .note { display: none; }
   body.phone #settings .grp { margin: 18px 0 4px; color: #e0b070; font-size: 15px; font-weight: 600; }
   body.phone #settings .opt { padding: 13px 0; gap: 16px; border-bottom-color: #2c3238; } body.phone #settings .opt span { color: #fff; font-size: 20px; font-weight: 500; line-height: 1.2; }
@@ -368,9 +369,9 @@ right-drag look (<kbd data-key="KeyV">V</kbd> along the line)<br>
 </div>
 <div id="toast" role="status" aria-live="polite"></div>
 <div id="pick"><div class="box"><div class="ttl"></div><div class="cols"></div><div class="bar"><button class="cancel">Cancel</button><button class="ok">Done</button></div></div></div>
-<div id="about" class="dlg"><div class="box"><div class="ttl"><span>About</span><button class="x" aria-label="Close">&times;</button></div><div class="body md"></div></div></div>
-<div id="helpdlg" class="dlg"><div class="box"><div class="ttl"><span>Help</span><button class="x" aria-label="Close">&times;</button></div><div class="body"></div></div></div>
-<div id="settings" class="dlg"><div class="box"><div class="ttl"><span>Settings</span><button class="x" aria-label="Close">&times;</button></div><div class="body"></div><div class="bar"><button class="all">Show every building</button><button class="ok">Done</button></div></div></div>
+<div id="about" class="dlg"><div class="box"><div class="ttl"><span>About</span><button class="mute" aria-label="Sound on/off" title="Sound on/off" aria-pressed="true"><svg viewBox="0 0 24 24"><path d="M4 10v4h3l5 4V6l-5 4z"/><path d="M16 9.5a3.5 3.5 0 0 1 0 5"/></svg></button><button class="x" aria-label="Close">&times;</button></div><div class="body md"></div></div></div>
+<div id="helpdlg" class="dlg"><div class="box"><div class="ttl"><span>Help</span><button class="mute" aria-label="Sound on/off" title="Sound on/off" aria-pressed="true"><svg viewBox="0 0 24 24"><path d="M4 10v4h3l5 4V6l-5 4z"/><path d="M16 9.5a3.5 3.5 0 0 1 0 5"/></svg></button><button class="x" aria-label="Close">&times;</button></div><div class="body"></div></div></div>
+<div id="settings" class="dlg"><div class="box"><div class="ttl"><span>Settings</span><button class="mute" aria-label="Sound on/off" title="Sound on/off" aria-pressed="true"><svg viewBox="0 0 24 24"><path d="M4 10v4h3l5 4V6l-5 4z"/><path d="M16 9.5a3.5 3.5 0 0 1 0 5"/></svg></button><button class="x" aria-label="Close">&times;</button></div><div class="body"></div><div class="bar"><button class="all">Show every building</button><button class="ok">Done</button></div></div></div>
 <div id="err"></div>
 <div id="pad" class="hidden">
   <!-- right hand: the controller. Power above brake, large; the emergency brake beside them -->
