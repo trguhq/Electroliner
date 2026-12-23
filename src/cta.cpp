@@ -260,10 +260,15 @@ static Mesh end_glow(bool rear) {
 // How much 'L' traffic (Settings, "'L' train traffic"; the owner, 23 December 2026): 0 Low, half the trains (every interval
 // doubled); 1 Medium, the intervals as they have been (the default); 2 Realistic, by day a North-South train every three
 // minutes, as the one figure found for 1950 has it ("every three minutes" by day on the North-South and the Ravenswood:
-// further on), where Medium has five, and the Ravenswood as often as the North-South. The rush hours, the evening and the
-// night are the same at Medium and Realistic: no figure was found for them. The North Shore's trains are not touched by
-// it: they run to their timetable at every level.
+// further on), where Medium has five; every course's interval follows by its share, as at Medium. The rush hours, the
+// evening and the night are the same at Medium and Realistic: no figure was found for them. The North Shore's trains are
+// not touched by it: they run to their timetable at every level.
+// The Ravenswood keeps its share (1.35: about four minutes by day at Realistic, not the source's three). Measured over a
+// Tuesday from 6 a.m. to 7:30 p.m. (tools/shot.cpp, TRAINS=6,19.5 with TRAFFIC and TRAFFIC_RAV; docs/DATA.md): with the
+// Ravenswood as often as the North-South the North Shore's trains left the 'L' 26 s late on average and 18 of 95 over a
+// minute late, held at Clark junction where the Ravenswood comes in; with its share kept, 16 s and 9 (Medium: 12 s and 7).
 static int TRAFFIC = 1;
+double CTA_REAL_RAVENSWOOD = 1.35;     // the Ravenswood's interval at Realistic, as a share of the North-South's: as at Medium (the audit can try others: tools/shot.cpp, TRAFFIC_RAV)
 void cta_traffic(int level) { TRAFFIC = level < 0 ? 0 : level > 2 ? 2 : level; }
 int cta_traffic_level() { return TRAFFIC; }
 static double headway_medium(double clock, int weekday, int* cars) {
@@ -358,7 +363,7 @@ static double path_every(const CtaPath& P) {
     auto same = [](const char* a, const char* b) { while (*a && *a == *b) { a++; b++; } return *a == *b; };
     static const char* const NAME[] = {"Ravenswood", "Lake Street", "Metropolitan", "Evanston Express"};
     static const double EVERY[] = {1.35, 1.35, 0.60, 2.2};
-    for (int i = 0; i < 4; i++) if (same(NAME[i], P.name)) return i == 0 && TRAFFIC == 2 ? 1.0 : EVERY[i];      // (Realistic: the Ravenswood as often as the North-South)
+    for (int i = 0; i < 4; i++) if (same(NAME[i], P.name)) return i == 0 && TRAFFIC == 2 ? CTA_REAL_RAVENSWOOD : EVERY[i];
     return 1.0;
 }
 // Rush hours, as the Evanston Express ran: mornings Monday to Saturday 6 to 9, afternoons Monday to Friday 3:30 to 6:30 (Saturdays to 5:50)

@@ -243,7 +243,7 @@ const VQ = '?v=' + (new URL(document.currentScript.src).searchParams.get('v') ||
   toSim('el_beam', (beam.self ? 1 : 0) | (beam.other ? 2 : 0));
   // ---- The 'L' trains' traffic (Settings, under Simulation) ----
   // How often the CTA's computer-run trains are sent out: Low (half as many), Medium (as it has been, the default) or
-  // Realistic (by day a train every three minutes on the North-South and the Ravenswood, the one figure found for 1950).
+  // Realistic (by day a North-South train every three minutes, the one figure found for 1950, where Medium has five).
   // The North Shore's trains keep their timetable at every level. Kept in the browser ('electroliner.traffic': 0, 1, 2)
   // and put to the simulator (el_traffic) before it starts and at any time after: trains are sent out at the new
   // intervals from then on, and a run begun afterwards starts with the lines filled at them. Nothing is rebuilt.

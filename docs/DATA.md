@@ -11466,3 +11466,33 @@ opening note. The descriptions stay in the page's markup, unseen (`index.html`, 
 The owner asked (23 December 2026) for the dividing lines between the rows to go, and one line to stand at the end of
 each section, over the next section's heading. The first heading has none over it, nor has a heading that follows
 straight on another (Buildings and its first part). `index.html`, `#settings .grp`.
+
+## 'L' train traffic: Low, Medium, Realistic (not yet published)
+
+The owner asked (23 December 2026) for a slider under a new Simulation heading in Settings, "low - med (current,
+default) - realistic", and that the North Shore's services keep their true schedule whatever it is set to.
+
+**What it sets** (`src/cta.cpp`, `headway`; `el_traffic`; kept in the browser as `electroliner.traffic`). Only how often
+the CTA's computer-run trains are sent out. Medium is the intervals as they have been. Low doubles every interval. At
+Realistic a North-South train comes every three minutes by day (6 a.m. to 7:30 p.m.), the one figure found for 1950,
+where Medium has five; the other courses follow by their shares as before; the rush hours, the evening and the night are
+as at Medium, no figure having been found for them. The North Shore's trains run to their timetable at every level. A
+change takes effect as trains are next sent out; a run begun afterwards starts with the lines filled at the new level.
+
+**Measured** (`tools/shot.cpp`, `TRAINS=6,19.5` with `TRAFFIC=0|1|2`, `SPOTS_DOY=157`: a Tuesday, 6 a.m. to 7:30 p.m.,
+no train of the player's; 95 North Shore trains were on the 'L' in that time):
+
+| level | CTA trains out, average (most at once, of 72) | North Shore late leaving the 'L', average (worst) | over 30 s / 60 s / 120 s | stood for a CTA train: times (longest) |
+|---|---|---|---|---|
+| Low | 22 (38) | 4 s (44 s) | 4 / 0 / 0 | 9 (15 s) |
+| Medium | 40 (63) | 12 s (146 s) | 12 / 7 / 1 | 29 (64 s) |
+| Realistic, Ravenswood as often as the North-South | 53 (65) | 26 s (157 s) | 27 / 18 / 3 | 42 (108 s) |
+| Realistic, Ravenswood at its Medium share (as built) | 50 (62) | 16 s (117 s) | 18 / 9 / 0 | 30 (60 s) |
+
+Between 9 a.m. and 4 p.m. alone (41 North Shore trains), with the Ravenswood as often as the North-South: Medium 6 s
+late on average, Realistic 17 s. The 72 places were never all taken at any level. The longest holds are all at Clark
+junction (about s 17,400 to 17,500), where the Ravenswood comes onto the North Shore's tracks; so at Realistic the
+Ravenswood keeps its Medium share (about four minutes by day, not the source's three), which brings the North Shore's
+timekeeping back near Medium's. A North Shore train is "brought up short" (stopped in one step, over 2.5 m/s2) 0 times at
+Medium, once with the Ravenswood at three minutes and four times as built: not looked into. Not measured: Sundays, the
+evening, the Evanston line, and a run with the player's train in the Loop. `TRAFFIC_RAV=share` tries other shares.
