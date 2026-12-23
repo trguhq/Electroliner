@@ -11229,7 +11229,8 @@ The owner asked (23 December 2026) to "include audio settings section starting f
   "It Had to Be You") play only while it is on. On by default; kept in the browser as `electroliner.menuMusic`. With the
   sound off it is shown dimmed, since there is no music then whatever it says. It does not touch the run's own sound
   or the churches' bells and carols.
-- The group stands after "On the screen" and before "Buildings" for now.
+- The groups' order, as the owner then set it: Graphics, Audio, Display (the group that was headed "On the screen"),
+  Buildings.
 - **Checked** on a phone's page and a desktop's: with Menu music off the title screen and Settings are silent and stay
   so after a reload; on again, the tune belonging to the screen comes back; the Sound switch silences everything and
   unlights all five speaker buttons, and a speaker button moves the Settings switch in turn. No page errors.

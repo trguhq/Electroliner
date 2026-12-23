@@ -916,11 +916,11 @@ const VQ = '?v=' + (new URL(document.currentScript.src).searchParams.get('v') ||
     let h = '<div class="grp">Render quality</div>';
     h += '<div class="qual"><div class="qt top">' + QUALITY.map((q, i) => `<span data-q="${i}"><b>${q[0]}</b><i>${q[1]}</i></span>`).join('') + '</div><input type="range" min="0" max="3" step="1" aria-label="Render quality">'
       + '<div class="qt bot">' + QUALITY.map((q, i) => `<span data-q="${i}">${q[2]} MB</span>`).join('') + '</div></div><div class="qnow"></div>';
-    h += '<div class="grp">On the screen</div>';
-    for (const [k, name, what] of VIEWS) h += `<div class="opt" data-view="${k}"><span>${name}<small>${what}</small></span><i class="sw"></i></div>`;
     h += '<div class="grp">Audio</div>'
       + '<div class="opt" data-audio="sound"><span>Sound<small>all of the page\'s sound: the same switch as the speaker buttons and the Q key</small></span><i class="sw"></i></div>'
       + '<div class="opt" data-audio="music"><span>Menu music<small>the tunes on the title screen and behind the menus, Settings, Help and About</small></span><i class="sw"></i></div>';
+    h += '<div class="grp">Display</div>';      // (the groups in the order the owner set on 23 December 2026: Graphics, Audio, Display, Buildings)
+    for (const [k, name, what] of VIEWS) h += `<div class="opt" data-view="${k}"><span>${name}<small>${what}</small></span><i class="sw"></i></div>`;
     h += '<div class="grp">Buildings</div><div class="note">Which buildings are drawn, by what each rests on. A building usually rests on more than one source; switching one off leaves out every building that rests on it.</div>';
     for (const [grp, opts] of SOURCES) {
       h += `<div class="grp">${grp}</div>`;
