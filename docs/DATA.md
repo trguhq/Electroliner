@@ -11032,7 +11032,7 @@ when a panel opens or shuts); two `<script>` lines in `web/index.html`; `tools/b
   and G) and at different paces and nothing is done to make the fade between them musical: it is a plain crossing of
   levels.
 
-## The maps pinched and dragged; only the train's own stops; the Start button under the map; the Route list on a phone (not yet published)
+## The maps pinched and dragged; only the train's own stops; the Start button under the map; the Route list on a phone (0.2.71)
 
 The owner asked (23 December 2026) for "pinch-zoom and drag on the mobile map. both the all-the-stations map and the
 bitmap map ... in standard for the device manner"; then "only display stops available to the train in question"; then
