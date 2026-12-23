@@ -232,6 +232,7 @@ int main(int argc, char** argv) {
     if (getenv("LINE")) sim_line(atoi(getenv("LINE")));      // the line to set up on (src/line.h): 1 the Evanston line
     if (getenv("SPLITTEST")) WORLD_SPLIT_TEST = true;        // every section built in its two parts, lean and then again in full (src/world.cpp): the pictures should be Ultra's
     if (getenv("BEAM")) sim_beam(atoi(getenv("BEAM")));      // the dynamic lights (Settings, off unless switched on), after dark: BEAM=1 the driven train's headlight as a spotlight worked out for each pixel in place of the patch on the track (with SPOTS, add SPOTS_TRAIN=1 or SPOTS_BACK: the train otherwise stands 400 m back), 2 the other trains' (SPOTS_AI: they run), 3 both
+    if (getenv("TRAFFIC")) sim_traffic(atoi(getenv("TRAFFIC")));      // how much 'L' traffic (src/cta.cpp): 0 Low, 1 Medium (the default), 2 Realistic
     if (getenv("QUALITY")) sim_quality(atoi(getenv("QUALITY")));      // the render quality (src/quality.h): 0 Low, 1 Medium, 2 High, 3 Ultra (the default)
     if (getenv("PLATENDS")) PLAT_ENDS_ON = true;             // (the platforms' ends are noted as the stations are built: the audit further on)
     sim_init();
@@ -1447,6 +1448,7 @@ int main(int argc, char** argv) {
         static double ctaStand[CTA_MAX_TRAINS], ctaForN[CTA_MAX_TRAINS], nslStand[2048], nslLate[2048], nslVr[2048]; static bool nslSeen[2048], nslWasOn[2048]; int nslShort = 0; static int nslCars[2048];
         double least = 1e9, leastT = 0; int leastC = -1, leastN = 0, fouls = 0, shown = 0; bool fouling = false, nearing = false;
         const double under = getenv("TRAINS_UNDER") ? atof(getenv("TRAINS_UNDER")) : 2.7;      /* TRAINS_UNDER=m: list the times they came nearer than this (2.7) */
+        int ctaMost = 0; double ctaMostT = 0, ctaSum = 0, ctaFull = 0; long ctaSteps = 0;      /* how many CTA trains were out: the most at once and when, on average, and for how long every place was taken */
         int ctaHolds = 0, nslHolds = 0, mostN = 0, ctaLong = 0, nslLong = 0; double ctaWorst = 0, nslWorst = 0, ctaAny = 0, nslSlow = 0; int ctaWorstI = -1, nslWorstNo = 0, ctaAnyI = -1; double ctaWorstAt = 0, nslWorstAt = 0, ctaAnyAt = 0;
         static V3 np[NSL_MAX_TRAINS][64]; static int nn[NSL_MAX_TRAINS];
         const double run = (h1 - h0) * 3600, dt = 0.1;
@@ -1553,6 +1555,7 @@ int main(int argc, char** argv) {
                     if (m_abs(nslStand[id] - 240) < dt / 2) { nslLong++; printf("  %s  North Shore No. %d (%s) has stood four minutes for a CTA train at s %.0f\n", hhmm(tt), t.no, d > 0 ? "north" : "south", f); } }
                 else nslStand[id] = 0; }
             if (out > mostN) mostN = out;
+            { int liveNow = 0; for (int i = 0; i < CTA_MAX_TRAINS; i++) if (s.cta.trains[i].live) liveNow++; if (liveNow > ctaMost) { ctaMost = liveNow; ctaMostT = tt; } ctaSum += liveNow; ctaSteps++; if (liveNow >= CTA_MAX_TRAINS) ctaFull += dt; }
             bool foulNow = false, nearNow = false;
             for (int i = 0; i < CTA_MAX_TRAINS; i++) { const CtaTrain& t = s.cta.trains[i];
                 if (!t.live) { ctaStand[i] = ctaForN[i] = 0; continue; }
@@ -1601,6 +1604,7 @@ int main(int argc, char** argv) {
         printf("  CTA trains stood for a North Shore train %d times, longest %.0f s (train %d at %.0f m of its course); longest a CTA train stood off a station for any cause %.0f s (train %d at %.0f m); stood over four minutes: %d\n", ctaHolds, ctaWorst, ctaWorstI, ctaWorstAt, ctaAny, ctaAnyI, ctaAnyAt, ctaLong);
         printf("  North Shore trains stood for a CTA train %d times, longest %.0f s (No. %d at s %.0f); slowed or standing for one %.0f train-seconds in all; stood over four minutes: %d; brought up short (over 2.5 m/s2): %d\n", nslHolds, nslWorst, nslWorstNo, nslWorstAt, nslSlow, nslLong, nslShort);
         printf("  North Shore trains on the 'L' in that time: %d (most at once %d); late leaving it by %.0f s on average, %.0f s at most (No. %d); over 30 s: %d, over 60 s: %d, over 120 s: %d\n", seen, mostN, seen ? sum / seen : 0, worstLate, worstNo, late30, late60, late120);
+        printf("  'L' traffic level %d: CTA trains out, most at once %d of %d places (%s), on average %.1f; every place taken for %.0f s\n", cta_traffic_level(), ctaMost, CTA_MAX_TRAINS, hhmm(ctaMostT), ctaSteps ? ctaSum / ctaSteps : 0.0, ctaFull);
         printf("  CTA trains out at the end: %d (North-South %d", live, n[0]); for (int p2 = 0; p2 < CTA_NPATHS; p2++) if (n[1 + p2]) printf(", %s %d", CTA_PATHS[p2].name, n[1 + p2]); printf(")\n");
         {   /* the runs kept to time through the Loop (src/limits.h, TimeKept), for the trains that were on the 'L' in that time */
             double big = 1, bigTop = 0, lateN = 0, lateS = 0; int bigNo = 0, used = 0, runs = 0;

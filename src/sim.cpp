@@ -1794,6 +1794,7 @@ static void build_head_beam() {
 // flooding the country to either side or turning what is close to white. All the trains' lights are of the one form.
 static int BEAM_MODE = 0;                                // 1: the driven train's own (self), 2: the other trains' (other)
 void sim_beam(int mask) { BEAM_MODE = mask & 3; }
+void sim_traffic(int level) { cta_traffic(level); }
 const double BEAM_AIM = 40;                              // ASSUMED: the beam's middle meets the rails this far ahead of the lamp, m
 const double BEAM_INNER = 6, BEAM_OUTER = 14;            // ASSUMED: full strength within this angle of its middle, nothing beyond that one (degrees)
 const double BEAM_SPILL = 45, BEAM_SPILL_SHARE = 0.08;   // ASSUMED: a faint light round the beam out to this angle, this share of the beam's strength

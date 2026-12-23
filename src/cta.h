@@ -32,6 +32,8 @@ extern const CtaPath* CTA_PATHS; extern int CTA_NPATHS;          // the courses:
 int cta_col(const CtaPathPt& a);
 extern const CtaPath CTA_PATHS_MAIN[]; extern const int CTA_NPATHS_MAIN;
 const int CTA_MAX_PATHS = 12;
+void cta_traffic(int level);            // how much 'L' traffic: 0 Low, 1 Medium (the default), 2 Realistic (src/cta.cpp, headway)
+int cta_traffic_level();
 // A train of another family's on one of the line's own two tracks: one of the North Shore's, run by the computer to its
 // timetable (src/nsl.cpp). Which way it runs says which track: northbound on ours, southbound on the track beside it and
 // round the Loop on the line by Wells and Van Buren Streets. Its front, length and speed along the line, how far ahead
