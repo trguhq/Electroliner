@@ -11216,3 +11216,20 @@ The owner's words of 23 December 2026, and what was done for each.
   1920 by 1080 to 860 by 640, and on a phone both ways, has no part wider than its box and the page does not scroll
   sideways; the heading clears the sound button. No page errors. **Not heard by anyone** (the tune's new level, the
   tune over a run), and not tried on a real iPhone.
+
+## An Audio group in Settings: Sound, and Menu music (not yet published)
+
+The owner asked (23 December 2026) to "include audio settings section starting for now with enable sound/disable
+(corresponding to other buttons/state in game) and enable/disable menu music (defaults to on)".
+
+- **Sound** is the page's one sound switch, shown as a Settings switch: the same state as the speaker buttons (the title
+  screen's, the chooser's, the panels'), the pad's Sound button and the Q key, kept by `web/sound.js` as before.
+  Whichever of them is used, all of them show it.
+- **Menu music** is new: the tunes on the title screen and behind the chooser, Settings, Help and About ("Chicago" and
+  "It Had to Be You") play only while it is on. On by default; kept in the browser as `electroliner.menuMusic`. With the
+  sound off it is shown dimmed, since there is no music then whatever it says. It does not touch the run's own sound
+  or the churches' bells and carols.
+- The group stands after "On the screen" and before "Buildings" for now.
+- **Checked** on a phone's page and a desktop's: with Menu music off the title screen and Settings are silent and stay
+  so after a reload; on again, the tune belonging to the screen comes back; the Sound switch silences everything and
+  unlights all five speaker buttons, and a speaker button moves the Settings switch in turn. No page errors.

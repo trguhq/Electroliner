@@ -160,6 +160,10 @@ const VQ = '?v=' + (new URL(document.currentScript.src).searchParams.get('v') ||
   // in a visit begun at it. Measured over a run from Roosevelt Road through the Loop to Howard Street, the heaviest of the
   // line (270, 366, 435 and 636 MB), and rounded up (docs/DATA.md).
   const QUALITY_MB = [300, 400, 500, 700];
+  // Audio (Settings): the sound switch itself is web/sound.js's (kept there as `el-sound`: the Q key, the pad's and the
+  // speaker buttons are the same switch); the menus' and the title screen's music has a switch of its own here, on by default.
+  let menuMusic = true;
+  try { menuMusic = localStorage.getItem('electroliner.menuMusic') !== '0'; } catch (x) {}
   let quality = 3;
   try { const q = parseInt(localStorage.getItem('electroliner.quality'), 10); if (q >= 0 && q <= 3) quality = q; } catch (x) {}
   toSim('el_quality', quality, true);
@@ -914,6 +918,9 @@ const VQ = '?v=' + (new URL(document.currentScript.src).searchParams.get('v') ||
       + '<div class="qt bot">' + QUALITY.map((q, i) => `<span data-q="${i}">${q[2]} MB</span>`).join('') + '</div></div><div class="qnow"></div>';
     h += '<div class="grp">On the screen</div>';
     for (const [k, name, what] of VIEWS) h += `<div class="opt" data-view="${k}"><span>${name}<small>${what}</small></span><i class="sw"></i></div>`;
+    h += '<div class="grp">Audio</div>'
+      + '<div class="opt" data-audio="sound"><span>Sound<small>all of the page\'s sound: the same switch as the speaker buttons and the Q key</small></span><i class="sw"></i></div>'
+      + '<div class="opt" data-audio="music"><span>Menu music<small>the tunes on the title screen and behind the menus, Settings, Help and About</small></span><i class="sw"></i></div>';
     h += '<div class="grp">Buildings</div><div class="note">Which buildings are drawn, by what each rests on. A building usually rests on more than one source; switching one off leaves out every building that rests on it.</div>';
     for (const [grp, opts] of SOURCES) {
       h += `<div class="grp">${grp}</div>`;
@@ -922,6 +929,12 @@ const VQ = '?v=' + (new URL(document.currentScript.src).searchParams.get('v') ||
     body.innerHTML = h;
     body.querySelectorAll('.opt[data-bit]').forEach((o) => { o.onclick = () => { if (settled()) setHide(hideSrc ^ +o.dataset.bit); }; });
     body.querySelectorAll('.opt[data-view]').forEach((o) => { o.onclick = () => { if (settled()) setView(o.dataset.view); }; });
+    body.querySelector('.opt[data-audio="sound"]').onclick = () => { if (settled()) toggleSound(); };
+    body.querySelector('.opt[data-audio="music"]').onclick = () => {
+      if (!settled()) return;
+      menuMusic = !menuMusic; try { localStorage.setItem('electroliner.menuMusic', menuMusic ? '1' : '0'); } catch (x) {}
+      soundShown(); titleTune();
+    };
     const qin = body.querySelector('.qual input');
     qin.oninput = () => showQuality(+qin.value);                 // while it is dragged: the labels follow
     qin.onchange = () => setQuality(+qin.value);                 // let go: the level is set
@@ -949,6 +962,9 @@ const VQ = '?v=' + (new URL(document.currentScript.src).searchParams.get('v') ||
   const soundShown = () => {
     const on = !!sound && sound.isOn();
     for (const b of document.querySelectorAll('.mute, #padsound, #padsoundc')) { b.classList.toggle('lit', on); if (b.classList.contains('mute')) b.setAttribute('aria-pressed', String(on)); }
+    const so = $('settings').querySelector('.opt[data-audio="sound"]'), mo = $('settings').querySelector('.opt[data-audio="music"]');
+    if (so) so.classList.toggle('on', on);
+    if (mo) { mo.classList.toggle('on', menuMusic); mo.classList.toggle('dis', !on); }      // (no music with the sound off, whatever this says)
   };
   const toggleSound = () => { if (!sound) return; sound.toggle(); soundShown(); titleTune(); };
   // A browser lets sound begin only on the user's own act: a key, a click, a finger lifted from the screen (on a touch
@@ -1421,7 +1437,7 @@ const VQ = '?v=' + (new URL(document.currentScript.src).searchParams.get('v') ||
   let touched = false;
   titleTune = (fade) => {
     const tm = window.titleMusic; if (!tm) return;
-    const music = fade == null && touched && (title.open || menu.open || !!dlg.open) && !loadingUp() && !!sound && sound.isOn();      // (over a run as well, since 23 December 2026: the run is held while the menu or a panel is up, and its own sound with it)
+    const music = fade == null && touched && menuMusic && (title.open || menu.open || !!dlg.open) && !loadingUp() && !!sound && sound.isOn();      // (over a run as well, since 23 December 2026: the run is held while the menu or a panel is up, and its own sound with it)
     try { if (music) tm.play(title.open && !dlg.open ? 'title' : 'menu'); else if (tm.playing) tm.stop(fade == null ? 0.3 : fade); } catch (x) {}
   };
   { const first = (e) => { touched = true; for (const ev of ['keydown', 'pointerup', 'click']) removeEventListener(ev, first, true); if (!(e.target && e.target.closest && e.target.closest('.mute'))) titleTune(); };      // (a first touch on the sound switch is left to the switch)
