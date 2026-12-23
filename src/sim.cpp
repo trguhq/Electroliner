@@ -1775,6 +1775,54 @@ static void build_head_beam() {
     }
     g->headBeam = mb.finish();
 }
+// ---- The dynamic lights (Settings: "Dynamic lights: self" and "Dynamic lights: other"; both off unless switched on:
+// options being tried) ----
+// With "self" on, after dark the driven train's headlight is a spotlight worked out for each pixel (gfx.h, ENV_BEAM) in
+// place of the patch above: it lights the ties, the rails and the ballast ahead and equally what stands in the beam (poles
+// and catenary bridges, platforms, signals, abutments, walls, trees, a train ahead), swings with the car on curves and
+// climbs things as they come near. With "other" on, the other trains' headlights are such lights too: the timetable's
+// North Shore trains, the other Electroliners and the CTA's trains, the nearest BEAM_OTHERS of them (beams_collect, further
+// on), so that a train coming the other way throws its light along the line and over the front of one's own. Each lamp is
+// where its car's model has it: the Electroliner's in the forehead of its leading end, a steel coach's hung on the train
+// door of the leading car below its window, and for a CTA train midway between the two white marker lamps at the roof's
+// corners (see BEAM_CTA). A light casts no shadows: what stands behind a wall, under a canopy or beyond another train is
+// lit as if nothing stood between. The free camera, which has no train, has no light of its own. Road vehicles' headlamps
+// are no part of this: they keep their painted pools.
+// Every figure here is ASSUMED: no source was found for the Electroliner's headlight (its lamp, its wattage or how it was
+// set), nor for the coaches'; they were chosen by eye, to read as a strong golden-glow headlight of the time on a dark line,
+// lighting the track well for some tens of metres and showing poles and bridges a couple of hundred metres off, without
+// flooding the country to either side or turning what is close to white. All the trains' lights are of the one form.
+static int BEAM_MODE = 0;                                // 1: the driven train's own (self), 2: the other trains' (other)
+void sim_beam(int mask) { BEAM_MODE = mask & 3; }
+const double BEAM_AIM = 40;                              // ASSUMED: the beam's middle meets the rails this far ahead of the lamp, m
+const double BEAM_INNER = 6, BEAM_OUTER = 14;            // ASSUMED: full strength within this angle of its middle, nothing beyond that one (degrees)
+const double BEAM_SPILL = 45, BEAM_SPILL_SHARE = 0.08;   // ASSUMED: a faint light round the beam out to this angle, this share of the beam's strength
+const double BEAM_D0 = 45, BEAM_REACH = 300;             // ASSUMED: half its strength gone at d0 (1 / (1 + (d / d0)^2)), and nothing at its reach, m
+const double BEAM_FACE = 0.30;                           // ASSUMED: what a face edge-on to the lamp still catches (one turned away from it catches nothing: gfx.h)
+const double BEAM_STRENGTH = 1.5;                        // ASSUMED: the light added to a white face square to the lamp at no distance (it comes up as the daylight goes)
+const double BEAM_RGB[3] = {1.0, 0.93, 0.72};            // the patch's warm white
+// There are no shadows, but one stands in for the worst of their lack: a light reaches nothing far below the track its
+// train stands on (measured square to the car's floor, so it follows a grade): in full down to BEAM_FLOOR_TOP below the
+// rails, nothing from BEAM_FLOOR_END, so that the street under the 'L', the water under a bridge and the land at the foot
+// of a fill are not lit through the structure, the deck or the bank. ASSUMED figures: the ditches and the ballast's
+// shoulders beside a track on the ground lie within the first.
+const double BEAM_FLOOR_TOP = 1.5, BEAM_FLOOR_END = 3.5;
+// The other trains' lights. A forward renderer cannot carry a light for every train on the line: the nearest BEAM_OTHERS are
+// taken (with the driven train's own that is BEAM_MAX, gfx.h), by how far the place where a train's light falls (BEAM_AIM
+// ahead of its lamp) is from the eye. A light is at its full strength within BEAM_OTHER_NEAR of the eye and fades to
+// nothing at BEAM_OTHER_FAR, where its lit ground is a few pixels; and where there are more trains than lights, each
+// light is faded by how much nearer it is than the nearest train left out, over BEAM_OTHER_MARGIN, so that a light is
+// at nothing when its train changes places with that one: none pops on or off. All three figures are chosen, not found.
+const int BEAM_OTHERS = BEAM_MAX - 1;
+const double BEAM_OTHER_NEAR = 350, BEAM_OTHER_FAR = 500, BEAM_OTHER_MARGIN = 60;
+// The CTA's 4000-series cars carried no headlight in 1950, only oil marker lamps: sealed-beam headlights, a single lamp on
+// the roof above the end door, were fitted as the cars came through Skokie Shops in the early 1950s, and by September 1953
+// some fifty cars had them (chicago-l.org, the 4000-series roster page). The simulator already lays the headlight's patch
+// before a driven CTA train, and its model shows two white markers ahead; so that the settings do for every train what
+// they do for one, a CTA train is given a light of the common form midway between its markers, which is within a foot or
+// two of where the later headlight sat. That is an anachronism for June 1950, kept by this one switch: false gives the
+// CTA's trains no light, driven or not (a driven one then keeps the painted patch).
+const bool BEAM_CTA = true;
 
 // ---- The landmarks' near forms ----
 // A landmark's near form (and, of a depot or a church that is seen into, the form with its windows cut through and its
@@ -2376,6 +2424,69 @@ static bool yard_car(int i, V3 eye, double reach, Placement& p) {
     const V3 fwd = normalize(a - b); p.o = (a + b) * 0.5; p.x = normalize(cross(fwd, V3{0, 1, 0})); p.y = cross(p.x, fwd); p.z = fwd * -1.0;
     return true;
 }
+// The lights of this frame (the dynamic lights, above) into env at ENV_BEAM, for a frame in which the lamps are lit
+// (sim_draw's lampsOn, the rule the headlight's patch goes by). The lamps begin to come on with the sun still nine degrees
+// up, when a headlight shows nothing on the ground: the lights' strength comes up from nothing as the daylight goes (from
+// the sun six degrees up to sixteen below), so that they do not jump on.
+struct Beams { int n; bool self, electro[NSL_MAX_TRAINS]; };      // self: the driven train's headlight is a light (its patch is then not drawn, nor the cone of its beam); electro[k]: so is that of the other Electroliner k
+static void beam_put(float* env, int i, const View& v, const Placement& p, V3 lamp, double strength) {
+    const V3 at = p.o + p.x * lamp.x + p.y * lamp.y + p.z * lamp.z - v.eye;      // (the lamp from the eye)
+    const V3 dir = normalize(p.z * -BEAM_AIM + p.y * -lamp.y);                  // along the car and down to the rails BEAM_AIM ahead: it turns with the car, not with the track
+    float *ep = env + ENV_BEAM_POS + 3 * i, *ed = env + ENV_BEAM_DIR + 3 * i, *ec = env + ENV_BEAM_COL + 3 * i, *ef = env + ENV_BEAM_FLOOR + 4 * i;
+    // its floor: the height of a place over the car's rails is dot(p.y, place - lamp) + lamp.y; the share of the light it gets is (that + END) / (END - TOP)
+    const double fk = 1 / (BEAM_FLOOR_END - BEAM_FLOOR_TOP), fu[3] = {dot(v.r, p.y), dot(v.u, p.y), dot(v.b, p.y)};
+    for (int c = 0; c < 3; c++) ef[c] = (float)(fu[c] * fk);
+    ef[3] = (float)((lamp.y + BEAM_FLOOR_END - dot(p.y, at)) * fk);
+    ep[0] = (float)dot(v.r, at); ep[1] = (float)dot(v.u, at); ep[2] = (float)dot(v.b, at);
+    ed[0] = (float)dot(v.r, dir); ed[1] = (float)dot(v.u, dir); ed[2] = (float)dot(v.b, dir);
+    for (int c = 0; c < 3; c++) ec[c] = (float)(BEAM_RGB[c] * BEAM_STRENGTH * strength);
+}
+static void beams_collect(const View& v, float* env, Beams& bm) {
+    if (!BEAM_MODE || g->alone) return;
+    const double dark = 1 - smooth(-0.28, 0.10, g->sun.y);                 // (the share of the daylight gone: light_update's own measure for the sky's and the ground's light)
+    const RouteData& rd = *g->world.route; int type;
+    if ((BEAM_MODE & 1) && !g->freeCam && (BEAM_CTA || !g->ctaCars)) {     // the driven train's own: at the leading end, whichever way it runs
+        bm.self = true;
+        if (dark > 0) {
+            if (g->ctaCars) beam_put(env, bm.n++, v, cta_player_car(rd, 0, &type), cta_headlamp(), dark);
+            else if (g->coachCars) beam_put(env, bm.n++, v, nsl_place_car(rd, g->train.s, g->train.dir, 0, g->coachCars, &type), nsl_headlamp(), dark);
+            else beam_put(env, bm.n++, v, train_body_placement(g->train, rd, 0), train_headlamp(), dark);
+        }
+    }
+    if ((BEAM_MODE & 2) && dark > 0) {                                     // the other trains': the nearest
+        struct Cand { Placement p; V3 lamp; double d; int electro; };
+        static Cand c[64]; int nc = 0;
+        const double look = BEAM_OTHER_FAR + BEAM_AIM + 20;                // (a train whose front is within this of the eye: its lamp is looked at)
+        auto add = [&](const Placement& p, V3 lamp, int electro) {
+            const V3 falls = p.o + p.x * lamp.x + p.y * lamp.y + p.z * (lamp.z - BEAM_AIM);
+            const double d = length(falls - v.eye);
+            if (d >= BEAM_OTHER_FAR || nc >= 64) return;
+            int j = nc++; while (j > 0 && c[j - 1].d > d) { c[j] = c[j - 1]; j--; }      // (kept in order, the nearest first)
+            c[j] = {p, lamp, d, electro};
+        };
+        auto from_eye = [&](double s) { return length(route_frame(rd, m_clamp(s, 0, route_length(rd))).p - v.eye); };
+        for (int k = 0; k < NSL_MAX_TRAINS; k++) {
+            Train o = {};
+            if (nsl_car_count(g->nsl, k)) { if (from_eye(g->nsl.trains[k].s) < look + 30) add(nsl_car_placement(g->nsl, rd, k, 0, &type), nsl_headlamp(), -1); }      // (+30: one standing in a passing track is off the line's own middle)
+            else if (nsl_electroliner(g->nsl, k, &o.s, &o.dir) && from_eye(o.s) < look) add(train_body_placement(o, rd, 0), train_headlamp(), k);
+        }
+        for (int k = 0; k < BRANCH_MAX_TRAINS; k++)
+            if (branch_car_count(g->branches, k) && length(branch_train_point(g->branches, k) - v.eye) < look + 70) add(branch_car_placement(g->branches, k, 0, &type), nsl_headlamp(), -1);      // (+70: that point is the train's middle)
+        for (int k = 0; BEAM_CTA && k < CTA_MAX_TRAINS; k++)
+            if (cta_car_count(g->cta, k) && length(cta_train_point(g->cta, rd, k) - v.eye) < look) add(cta_car_placement(g->cta, rd, k, 0, &type), cta_headlamp(), -1);
+        const double out = nc > BEAM_OTHERS ? c[BEAM_OTHERS].d : 1e9;        // the nearest train left without a light
+        for (int i = 0; i < nc && i < BEAM_OTHERS && bm.n < BEAM_MAX; i++) {
+            const double w = (1 - smooth(BEAM_OTHER_NEAR, BEAM_OTHER_FAR, c[i].d)) * m_clamp((out - c[i].d) / BEAM_OTHER_MARGIN, 0, 1);
+            if (w <= 0) continue;
+            beam_put(env, bm.n++, v, c[i].p, c[i].lamp, dark * w);
+            if (c[i].electro >= 0) bm.electro[c[i].electro] = true;
+        }
+    }
+    if (!bm.n) return;
+    float* e = env + ENV_BEAM;
+    e[0] = (float)bm.n; e[1] = (float)m_cos(BEAM_INNER * PI / 180); e[2] = (float)m_cos(BEAM_OUTER * PI / 180); e[3] = (float)m_cos(BEAM_SPILL * PI / 180);
+    e[4] = (float)BEAM_SPILL_SHARE; e[5] = (float)(1 / (BEAM_D0 * BEAM_D0)); e[6] = (float)(1 / (BEAM_REACH * BEAM_REACH)); e[7] = (float)BEAM_FACE;
+}
 void sim_draw(int w, int h) {
     const RouteData& rd = *g->world.route;
     const Train& t = g->train;
@@ -2469,6 +2580,8 @@ void sim_draw(int w, int h) {
     for (int i = 0; i < 14; i++) env[16 + i] = g->light[i];
     if (g->alone) { for (int i = 0; i < 3; i++) env[25 + i] = g->aloneKey[i]; env[28] = 0; }      // tools: the train alone on a flat colour (the frame is cleared to the haze's colour), and no haze over it
     bool lampsOn = g->light[13] > 0.002f;
+    Beams beams = {};                                                            // the dynamic lights (Settings): lit by the rule of the headlight's patch, which is then not drawn
+    if (lampsOn) beams_collect(v, env, beams);
     // Two layers. The far one holds the sky and the skyline of the Loop, kilometres off
     // and seen through thin haze; then the depth buffer is cleared and everything near is
     // drawn over it with a projection that keeps its precision for what is close.
@@ -2781,7 +2894,7 @@ void sim_draw(int w, int h) {
         Train o = {}; if (g->alone || !nsl_electroliner(g->nsl, k, &o.s, &o.dir)) continue;
         const double far = away(o.s); if (far > Q.trainGlow) continue;
         if (far < Q.trainGlass) for (int i = 0; i < TRAIN_TRUCKS - 1; i++) draw(v, o.s - o.dir * TRAIN_LENGTH / 2 < third_rail_end() ? g->meshes.bodyDown[i] : g->meshes.body[i], train_body_placement(o, rd, i), true);
-        draw(v, g->meshes.headGlow, train_body_placement(o, rd, 0), true, DRAW_GLOW | DRAW_FAR);
+        draw_run(v, g->meshes.headGlow, train_body_placement(o, rd, 0), true, DRAW_GLOW | DRAW_FAR, 0, beams.electro[k] ? g->meshes.headHalo : g->meshes.headGlow.nBlend);      // (the lamp's glow, and the cone of its beam unless its headlight is a real light: the dynamic lights)
         draw(v, g->meshes.tailGlow, train_body_placement(o, rd, TRAIN_TRUCKS - 2), true, DRAW_GLOW | DRAW_FAR);
     }
     for (int k = 0; k < CTA_MAX_TRAINS; k++) {                       // their glass, and after dark their marker lamps
@@ -2845,8 +2958,7 @@ void sim_draw(int w, int h) {
             draw(v, traffic_glow(*g->traffic, i), Placement{pos, right, {0, 1, 0}, cf * -1.0}, true, DRAW_GLOW | DRAW_FAR);
             Placement tp; if (traffic_trailer(*g->traffic, i, pos, cf, false, tp)) draw(v, traffic_trailer_mesh(*g->traffic, true), tp, true, DRAW_GLOW | DRAW_FAR);      // a semi's tail lamps go with its trailer
         }
-        Frame f = A(1.0);
-        draw(v, g->headBeam, Placement{f.p, f.r, f.u, f.t * -1.0}, true, DRAW_GLOW);
+        if (!beams.self) { Frame f = A(1.0); draw(v, g->headBeam, Placement{f.p, f.r, f.u, f.t * -1.0}, true, DRAW_GLOW); }
     }
     // the headlight and the red markers on the rear burn day and night, as on the other trains
     if (g->ctaCars) {
@@ -2856,7 +2968,7 @@ void sim_draw(int w, int h) {
         if (!inside) draw(v, g->nsl.glow[0], coachP[0], true, DRAW_GLOW | DRAW_FAR);
         draw(v, g->nsl.glow[1], coachP[g->coachCars - 1], true, DRAW_GLOW | DRAW_FAR);
     } else {
-        if (!inside) draw(v, g->meshes.headGlow, train_body_placement(t, rd, 0), true, DRAW_GLOW | DRAW_FAR);
+        if (!inside) draw_run(v, g->meshes.headGlow, train_body_placement(t, rd, 0), true, DRAW_GLOW | DRAW_FAR, 0, beams.self ? g->meshes.headHalo : g->meshes.headGlow.nBlend);      // (likewise)
         draw(v, g->meshes.tailGlow, train_body_placement(t, rd, TRAIN_TRUCKS - 2), true, DRAW_GLOW | DRAW_FAR);
     }
     SIM_DRAW_PART = 11;

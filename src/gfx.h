@@ -12,7 +12,7 @@ enum { DRAW_BLEND = 1, DRAW_SKY = 2, DRAW_GLOW = 4, DRAW_FAR = 8, DRAW_HAZE = 16
 // top: drawn over everything, with no depth test (the name boards; drawn last)
 //   // sky: unlit, no fog, no depth; glow: unlit, no fog; glow and blend: fades out beyond 380 m
 
-// gfx_begin env: proj[16] sunCol[3] skyAmb[3] gndAmb[3] fogCol[3] fogDensity lit spare[2]  (32 floats)
+// gfx_begin env: proj[16] sunCol[3] skyAmb[3] gndAmb[3] fogCol[3] fogDensity lit spare[2] beams[60]  (92 floats)
 // lit: how far lamps have come on, 0 by day. In an opaque triangle a vertex's alpha is
 // not transparency but a lamp's threshold: the vertex glows warm once lit exceeds it
 // (0 = on from dusk to dawn, 1 = never). So windows light one by one as it gets dark.
@@ -24,7 +24,32 @@ enum { DRAW_BLEND = 1, DRAW_SKY = 2, DRAW_GLOW = 4, DRAW_FAR = 8, DRAW_HAZE = 16
 // A vertex whose normal has length 3 is stained glass: lit as any surface by day (dark jewel colours), and as night falls
 // (whatever its alpha, opaque or blended) glowing in its own colour, lit from within; blended, a little more see-through,
 // so that the lit inside shows through it.
-const int ENV_FLOATS = 32, ENV_LIT = 29;
+// beams: spotlights worked out for each pixel, up to BEAM_MAX of them: trains' headlights, where Settings has them so
+// (sim.cpp, beams_collect; none, and all of this zero, by day and with the settings off: the backends then draw exactly as
+// they did before there were any). At ENV_BEAM:
+//   0      how many lights there are (0 to BEAM_MAX)
+//   1..3   the cosines of three half-angles, the same for every light: within the first a beam is at its full strength, from
+//          there it falls smoothly to nothing at the second, and between the second and the third lies the spill, a faint
+//          light round the beam
+//   4      the spill's strength, as a share of the beam's
+//   5      1 / d0^2: the light falls off with the distance d from the lamp as 1 / (1 + (d / d0)^2) ...
+//   6      1 / reach^2: ... times (1 - (d / reach)^2)^2, which takes it smoothly to nothing at its reach
+//   7      what a face edge-on to the lamp catches of it (a face square to the lamp catches all, one edge-on this share, so
+//          that the track, lit at a grazing angle, and thin many-sided things, poles and rails, do not go dark; a face turned
+//          away from the lamp catches nothing, the share falling to nothing over the first three degrees past edge-on: so
+//          the roadway of a bridge over the track is not lit from below)
+//   8..19  each lamp in turn (three floats), in the eye's space (the space the modelview of gfx_draw leads to)
+//   20..31 the way each points there, a unit vector
+//   32..43 each one's colour times its strength
+//   44..59 each one's floor (four floats: a plane in the eye's space, xyz and w): a light reaches nothing far below the track
+//          its train stands on, which stands for the shadow of the structure, the bridge or the fill that carries the track
+//          (the street under the 'L', the water under a bridge). A place P is lit by the share dot(xyz, P) + w of the
+//          light, held between 0 and 1
+// What they light: a surface's own colour, where the surface is none of a lamp, a lit window, a lamplit or floodlit face,
+// stained glass, the sky, a glow, or a car's inside (DRAW_SKY, GLOW, HAZE, INDOOR, DIM, SHADE, TOP are never lit by them).
+// They cast no shadows (but for the floor).
+const int BEAM_MAX = 4, ENV_LIT = 29, ENV_BEAM = 32, ENV_BEAM_POS = ENV_BEAM + 8, ENV_BEAM_DIR = ENV_BEAM_POS + 3 * BEAM_MAX, ENV_BEAM_COL = ENV_BEAM_DIR + 3 * BEAM_MAX, ENV_BEAM_FLOOR = ENV_BEAM_COL + 3 * BEAM_MAX, ENV_FLOATS = ENV_BEAM_FLOOR + 4 * BEAM_MAX;      // (92 floats)
+const int DRAW_NO_BEAM = DRAW_SKY | DRAW_GLOW | DRAW_HAZE | DRAW_INDOOR | DRAW_DIM | DRAW_SHADE | DRAW_TOP;       // (the page's backend has the same list: web/electroliner.js, gfx_draw)
 // gfx_draw xf:   modelview[16] sunDirModel[3] upDirModel[3]                   (22 floats)
 // The modelview is built in double precision relative to the camera, so the
 // floats the backend sees are always small.

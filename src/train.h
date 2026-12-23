@@ -72,7 +72,7 @@ void train_step(Train& t, const RouteData& rd, double dt);
 // the track under the train, `behind` metres back from its front, facing the way it runs
 Frame train_frame(const Train& t, const RouteData& rd, double behind);
 
-struct TrainMeshes { Mesh body[TRAIN_TRUCKS - 1], bodyDown[TRAIN_TRUCKS - 1], interior[TRAIN_TRUCKS - 1], interiorIn, truck, gangway, cab, dials, needle[4], headGlow, tailGlow, pole; };   // the glows: round the headlight (first body), round the two red markers (last body)     // bodyDown: trolley poles hooked down
+struct TrainMeshes { Mesh body[TRAIN_TRUCKS - 1], bodyDown[TRAIN_TRUCKS - 1], interior[TRAIN_TRUCKS - 1], interiorIn, truck, gangway, cab, dials, needle[4], headGlow, tailGlow, pole; int headHalo; };      // headHalo: how many of headGlow's see-through indices, from the first, are the lamp's own glow; the rest are the cone of its beam (not drawn for a train whose headlight is a real light: sim.cpp, beams_collect)   // the glows: round the headlight (first body), round the two red markers (last body)     // bodyDown: trolley poles hooked down
 const double TRAIN_POLE_LEN = 4.25;    // ASSUMED: from its base to the shoe, about 14 ft
 const double TRAIN_POLE_TIP = 6.3;     // height of a raised pole's shoe: the contact wire
 // the motorman's eye: metres right of the centre line, above the rail, behind the front
@@ -87,6 +87,7 @@ Placement train_body_placement(const Train& t, const RouteData& rd, int i);
 Placement train_truck_placement(const Train& t, const RouteData& rd, int i);
 Mesh train_pole_mesh(double L, Col c);
 bool train_pole(int i, V3& base, V3& rest, double& behind);
+V3 train_headlamp();                    // the headlight's lamp, in the leading body section's own coordinates (its light goes out along -z)
 
 // interiorIn: the leading section's interior as it is drawn from inside the train, when the cab's own model stands in it.
 // The cab's gauges (0 ammeter, 1 speedometer, 2 main reservoir, 3 brake cylinder and brake pipe): the pivot of its hands, the

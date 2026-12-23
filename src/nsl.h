@@ -65,6 +65,7 @@ const double NSL_CAR_L = 16.85, NSL_CAR_GAP = 0.60;
 Placement nsl_place_car(const RouteData& rd, double frontS, int dir, int car, int cars, int* type);
 const double NSL_POLE_LEN = 4.38;    // ASSUMED, from the drawings' roof plan
 bool nsl_pole(int type, V3& base, V3& rest, double& behindMid);
+V3 nsl_headlamp();                      // a leading car's headlight, in the car's own coordinates (its light goes out along -z)
 double nsl_car_mid(const NslTrain& t, int car);
 double nsl_car_mid_at(double frontS, int dir, int car);
 bool nsl_train(const Nsl& c, int k, double& front, int& dir, double& v, double& len);     // where train k is, if it is out

@@ -63,6 +63,7 @@ struct Cta {
 // coordinates), and how far the base is from the car's middle. None on the 4001-4250s (type 0).
 const double CTA_POLE_LEN = 4.2;     // ASSUMED
 bool cta_pole(int type, int end, V3& base, V3& rest, double& fromMid);
+V3 cta_headlamp();                      // midway between a leading car's two lamps, in the car's own coordinates (their light goes out along -z)
 void cta_init(Cta& c, const RouteData& rd, const SceneData& sc);
 void cta_reset(Cta& c, const RouteData& rd, double clock, int weekday, bool on);     // weekday 0 Sunday; fills the line as it would stand at that hour
 void cta_step(Cta& c, const RouteData& rd, double clock, int weekday, double dt);

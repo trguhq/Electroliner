@@ -827,6 +827,7 @@ Placement nsl_place_car(const RouteData& rd, double frontS, int dir, int car, in
 }
 // The raised (rear) pole of a car of this type: its base and resting place in the car's own
 // coordinates, and how far its base is behind the car's middle. The dining car has none.
+V3 nsl_headlamp() { return V3{0, BELT - 0.24, -CAR_L / 2 - 0.26}; }      // (where end_glow puts the lamp's glow)
 bool nsl_pole(int type, V3& base, V3& rest, double& behindMid) {
     if (type == 5) return false;
     const double h = CAR_L / 2;
