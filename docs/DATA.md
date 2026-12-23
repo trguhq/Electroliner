@@ -11447,3 +11447,9 @@ open on one of them is not told.
 `tools/bump_version.py` (run by `make bump`, at each publish) stamps the moment on `index.html`
 (`data-published`, in UTC), and the About page prints it after the version in the same line and type, as the reader's own
 date in the reader's own form ("Version 0.2.76, published 23 December 2026").
+
+## No small print in Settings on a desktop either (not yet published)
+
+The owner asked (23 December 2026) for the small descriptions under each Settings row to go from the desktop page as
+they had from the phone's: every screen now shows each row as its name and its control, and the Buildings group has no
+opening note. The descriptions stay in the page's markup, unseen (`index.html`, `#settings .note, .opt small, .aud small`).
