@@ -11687,7 +11687,7 @@ blocked" and found nothing: the tool then listed only what was still standing at
   crossing (as before). A vehicle of 5th Street itself waits for the signal in its lane, 2.3 m from the southbound
   track's middle, as its lane runs everywhere in that street.
 
-## The open lattice half as far again: 2,500 m at Ultra (not yet published)
+## The open lattice half as far again: 2,500 m at Ultra (0.2.81)
 
 The owner asked (23 December 2026) to "increase the distance overhead gantries on the north short are drawn as simple
 geometry by 50% more". Two readings were tried. A helper built the first (branch `claude/gantry-far`, not merged): the
