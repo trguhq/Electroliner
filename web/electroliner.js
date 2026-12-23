@@ -913,7 +913,7 @@ const VQ = '?v=' + (new URL(document.currentScript.src).searchParams.get('v') ||
     // Render quality: a slider of four stops, each level's name over its stop and under it the most the page should hold at
     // that level (QUALITY_MB: the program's memory and the mesh data together at the heaviest place on the line, the Loop,
     // measured and rounded up; docs/DATA.md). The labels are set out over the travel of the slider's thumb (index.html).
-    let h = '<div class="grp">Render quality</div>';
+    let h = '<div class="grp">Graphics</div><div class="qlab">Render quality</div>';      // (the group is Graphics, as the owner named it on 23 December 2026; the slider keeps its own name under it)
     h += '<div class="qual"><div class="qt top">' + QUALITY.map((q, i) => `<span data-q="${i}"><b>${q[0]}</b><i>${q[1]}</i></span>`).join('') + '</div><input type="range" min="0" max="3" step="1" aria-label="Render quality">'
       + '<div class="qt bot">' + QUALITY.map((q, i) => `<span data-q="${i}">${q[2]} MB</span>`).join('') + '</div></div><div class="qnow"></div>';
     // Audio: a tick box and a volume for the page's sound as a whole and for the menus' music (the owner, 23 December 2026:

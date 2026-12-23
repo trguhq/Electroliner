@@ -11244,3 +11244,10 @@ The owner asked (23 December 2026) to "include audio settings section starting f
 - **Checked** on a phone's page and a desktop's: with Menu music off the title screen and Settings are silent and stay
   so after a reload; on again, the tune belonging to the screen comes back; the Sound switch silences everything and
   unlights all five speaker buttons, and a speaker button moves the Settings switch in turn. No page errors.
+
+## Settings' first group is "Graphics" (not yet published)
+
+The owner asked (23 December 2026) that the "render quality section = graphics": the first group of Settings is headed
+Graphics, and the quality slider keeps its own name, "Render quality", on a line under the heading. The switches for the
+dynamic lights, when they come, go in this group under the slider. Checked on a phone's page and a desktop's: the groups
+read Graphics, Audio, Display, Buildings.
