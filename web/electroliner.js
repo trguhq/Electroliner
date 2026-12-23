@@ -22,10 +22,21 @@ const VQ = '?v=' + (new URL(document.currentScript.src).searchParams.get('v') ||
   if (!gl) return fail('This needs WebGL 2.');
 
   // Per-vertex lighting (hemisphere ambient plus sun), per-pixel fog. No textures.
-  const VS = `#version 300 es
+  // The program is made in two forms from the one text. The plain one draws every frame by day, and every frame at all unless
+  // the dynamic lights are switched on in Settings. The other (BEAM defined) adds up to four spotlights worked out for each
+  // pixel, trains' headlights (src/gfx.h, ENV_BEAM; src/sim.cpp, beams_collect, where their figures are): it is made only
+  // when one of the two settings is first switched on and used only for the frames that have a light, so that with the
+  // settings off, and by day, the picture and its cost are what they were before there were any. For the lights each pixel
+  // needs the surface's own colour and its normal, which the plain form does not carry: two more varyings (vAlb: the
+  // colour, black where the lights are not to light it, which is a lamp, a lit window, a lamplit or floodlit face, stained
+  // glass; vNrm: the normal in the eye's space).
+  const VS = `
     layout(location=0) in vec3 aPos; layout(location=1) in vec4 aNormal; layout(location=2) in vec4 aColor;
     uniform mat4 uMV, uProj; uniform vec3 uSun, uUp, uSunCol, uSkyAmb, uGndAmb; uniform float uUnlit, uLit, uIndoor, uDim, uNight;
     out vec4 vColor; out vec3 vView; out float vLamp;
+    #ifdef BEAM
+    out vec3 vAlb, vNrm;
+    #endif
     void main() {
       vec4 v = uMV * vec4(aPos, 1.0);
       // a normal of length 2 marks a surface that a lamp lights (a room's wall or floor), not a lamp: see below (the normal
@@ -53,30 +64,72 @@ const VQ = '?v=' + (new URL(document.currentScript.src).searchParams.get('v') ||
       // stained glass (a normal of length 3): dark and jewel-coloured by day; after dark lit from within, glowing in its own colours
       if (glass) { float on = clamp((uNight - 0.10) * 2.5, 0.0, 1.0); vColor = vec4(mix(lit, aColor.rgb * 2.9 + vec3(0.03, 0.025, 0.012), on), aColor.a * (1.0 - 0.34 * on)); vLamp = on; }
       vView = v.xyz;
+      #ifdef BEAM
+      vAlb = glass ? vec3(0.0) : aColor.rgb * (1.0 - lamp); vNrm = mat3(uMV) * nrm;
+      #endif
       gl_Position = uProj * v;
     }`;
-  const FS = `#version 300 es
+  const FS = `
     precision highp float;
     in vec4 vColor; in vec3 vView; in float vLamp; uniform vec3 uFogCol; uniform float uFogK, uUnlit, uFade, uHaze; out vec4 o;
+    #ifdef BEAM
+    // uBeamN: how many lights this draw is lit by (all the frame has, or none: gfx_draw). uBeamCone: the cosines of a beam's
+    // inner and outer half-angles and of the spill's, and the spill's share; uBeamFall: 1 / d0^2, 1 / reach^2, and what a
+    // face edge-on to a lamp still catches; uBeamFloor: each light's floor, a plane below its train's track under which it
+    // lights nothing (src/gfx.h, ENV_BEAM)
+    in vec3 vAlb, vNrm; uniform vec3 uBeamPos[4], uBeamDir[4], uBeamCol[4], uBeamFall; uniform vec4 uBeamCone, uBeamFloor[4]; uniform int uBeamN;
+    #endif
     void main() {
       float d = length(vView) * uFogK * uHaze * (1.0 - 0.55 * vLamp);
       float f = mix(exp(-d * d), 1.0, uUnlit);
       // pools of lamplight on the ground fade out with distance: far off, only the lamp itself shows
       float fade = mix(1.0, clamp((380.0 - length(vView)) / 240.0, 0.0, 1.0), uFade);
+      #ifdef BEAM
+      vec3 c = vColor.rgb;
+      if (uBeamN > 0) {
+        vec3 n = normalize(vNrm), sum = vec3(0.0); if (dot(n, vView) > 0.0) n = -n;     // the side of the face the eye sees
+        for (int i = 0; i < 4; i++) {
+          if (i >= uBeamN) break;
+          vec3 L = uBeamPos[i] - vView; float d2 = dot(L, L); L *= inversesqrt(max(d2, 0.0001));
+          float ca = -dot(L, uBeamDir[i]);                               // the cosine of the angle off the beam's middle
+          if (ca > uBeamCone.z && d2 * uBeamFall.y < 1.0) {
+            float cone = smoothstep(uBeamCone.y, uBeamCone.x, ca) + uBeamCone.w * smoothstep(uBeamCone.z, uBeamCone.y, ca);
+            float w = 1.0 - d2 * uBeamFall.y, att = w * w / (1.0 + d2 * uBeamFall.x);
+            float fl = clamp(dot(uBeamFloor[i].xyz, vView) + uBeamFloor[i].w, 0.0, 1.0);     // nothing far below its track
+            float nl = dot(n, L), face = (uBeamFall.z + (1.0 - uBeamFall.z) * max(nl, 0.0)) * clamp(1.0 + 20.0 * nl, 0.0, 1.0);     // a face turned away from the lamp: nothing, from three degrees past edge-on
+            sum += uBeamCol[i] * (cone * att * fl * face);
+          }
+        }
+        c += vAlb * sum;                                                 // the surface's own colour in the lamps' light; no shadows
+      }
+      o = vec4(mix(uFogCol, c, f), vColor.a * fade);
+      #else
       o = vec4(mix(uFogCol, vColor.rgb, f), vColor.a * fade);
+      #endif
     }`;
   const compile = (type, src) => {
     const s = gl.createShader(type); gl.shaderSource(s, src); gl.compileShader(s);
     if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(s));
     return s;
   };
-  const prog = gl.createProgram();
-  gl.attachShader(prog, compile(gl.VERTEX_SHADER, VS)); gl.attachShader(prog, compile(gl.FRAGMENT_SHADER, FS));
-  gl.linkProgram(prog);
-  if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) return fail(gl.getProgramInfoLog(prog));
-  gl.useProgram(prog);
-  const U = {};
-  for (const n of ['uMV', 'uProj', 'uSun', 'uUp', 'uSunCol', 'uSkyAmb', 'uGndAmb', 'uFogCol', 'uFogK', 'uUnlit', 'uLit', 'uFade', 'uHaze', 'uIndoor', 'uDim', 'uNight']) U[n] = gl.getUniformLocation(prog, n);
+  // One form of the program, with its uniforms' places: the plain one, or the one with the beam
+  const makeProgram = (beam) => {
+    const head = '#version 300 es\n' + (beam ? '#define BEAM\n' : ''), prog = gl.createProgram();
+    gl.attachShader(prog, compile(gl.VERTEX_SHADER, head + VS)); gl.attachShader(prog, compile(gl.FRAGMENT_SHADER, head + FS));
+    gl.linkProgram(prog);
+    if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(prog));
+    const U = {};
+    for (const n of ['uMV', 'uProj', 'uSun', 'uUp', 'uSunCol', 'uSkyAmb', 'uGndAmb', 'uFogCol', 'uFogK', 'uUnlit', 'uLit', 'uFade', 'uHaze', 'uIndoor', 'uDim', 'uNight'].concat(beam ? ['uBeamN', 'uBeamPos', 'uBeamDir', 'uBeamCol', 'uBeamCone', 'uBeamFall', 'uBeamFloor'] : [])) U[n] = gl.getUniformLocation(prog, n);
+    return { prog, U, beam };
+  };
+  let plainProgram;
+  try { plainProgram = makeProgram(false); } catch (x) { return fail(x.message); }
+  // The form with the lights: made when one of the settings is first switched on (setBeam, below), or at the first frame that
+  // has a light if it was not; null if it cannot be made (then the frames are drawn plain: no lights, and nothing else amiss).
+  let beamProgram, beamN = 0;       // beamN: how many lights this frame has (0: it is drawn by the plain program)
+  const withBeam = () => { if (beamProgram === undefined) { try { beamProgram = makeProgram(true); } catch (x) { beamProgram = null; console.warn('the dynamic lights: ' + x.message); } } return beamProgram; };
+  let active = plainProgram, U = active.U;
+  gl.useProgram(active.prog);
 
   let memory, f32, u8;
   const views = () => { if (!f32 || f32.buffer !== memory.buffer) { f32 = new Float32Array(memory.buffer); u8 = new Uint8Array(memory.buffer); } };
@@ -107,7 +160,17 @@ const VQ = '?v=' + (new URL(document.currentScript.src).searchParams.get('v') ||
       meshes.delete(id); stats.meshes = meshes.size; stats.meshBytes -= m.bytes;
     },
     gfx_begin(w, h, p) {
-      views(); const e = f32.subarray(p >> 2, (p >> 2) + 32);
+      views(); const e = f32.subarray(p >> 2, (p >> 2) + 92);
+      // the frame's program: the plain one, unless the simulator sends lights (src/gfx.h, ENV_BEAM: how many at 32, none by
+      // day and with the settings off; then what all share, and each one's place, direction, colour and floor). A simulator
+      // from before there were lights sends none of this, and is not asked
+      const want = wasm && wasm.el_beam && e[32] > 0 && withBeam() || plainProgram;
+      if (want !== active) { active = want; U = active.U; gl.useProgram(active.prog); }
+      beamN = active.beam ? Math.min(4, e[32] | 0) : 0;
+      if (beamN) {
+        gl.uniform4fv(U.uBeamCone, e.subarray(33, 37)); gl.uniform3fv(U.uBeamFall, e.subarray(37, 40));
+        gl.uniform3fv(U.uBeamPos, e.subarray(40, 52)); gl.uniform3fv(U.uBeamDir, e.subarray(52, 64)); gl.uniform3fv(U.uBeamCol, e.subarray(64, 76)); gl.uniform4fv(U.uBeamFloor, e.subarray(76, 92));
+      }
       gl.viewport(0, 0, w, h);
       gl.depthMask(true); gl.clearColor(e[25], e[26], e[27], 1); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
       gl.uniformMatrix4fv(U.uProj, false, e.subarray(0, 16));
@@ -127,6 +190,7 @@ const VQ = '?v=' + (new URL(document.currentScript.src).searchParams.get('v') ||
       const blend = flags & 1, sky = flags & 2;
       gl.uniformMatrix4fv(U.uMV, false, x.subarray(0, 16));
       gl.uniform3fv(U.uSun, x.subarray(16, 19)); gl.uniform3fv(U.uUp, x.subarray(19, 22));
+      if (beamN) gl.uniform1i(U.uBeamN, flags & 502 ? 0 : beamN);      // not the sky, a glow, what is seen through haze, a car's inside or the name boards (src/gfx.h, DRAW_NO_BEAM: 2 + 4 + 16 + 32 + 64 + 128 + 256)
       gl.uniform1f(U.uUnlit, flags & 6 ? 1 : 0); gl.uniform1f(U.uLit, flags & 7 ? 0 : lit); gl.uniform1f(U.uNight, flags & 6 ? 0 : lit); gl.uniform1f(U.uFade, (flags & 13) === 5 ? 1 : 0); gl.uniform1f(U.uHaze, flags & 16 ? 0.28 : 1); gl.uniform1f(U.uIndoor, (flags & 32) && lit > 0.002 ? 1 : 0); gl.uniform1f(U.uDim, flags & 64 ? 0.82 : flags & 128 ? 0.42 + 0.58 * Math.min(1, lit * 4) : 1);
       if (sky || (flags & 256)) gl.disable(gl.DEPTH_TEST); else gl.enable(gl.DEPTH_TEST);      // 256: drawn over everything (the name boards)
       gl.depthMask(!blend && !sky);
@@ -163,6 +227,16 @@ const VQ = '?v=' + (new URL(document.currentScript.src).searchParams.get('v') ||
   let quality = 3;
   try { const q = parseInt(localStorage.getItem('electroliner.quality'), 10); if (q >= 0 && q <= 3) quality = q; } catch (x) {}
   toSim('el_quality', quality, true);
+  // ---- The dynamic lights (Settings, under Graphics; both off unless switched on: options being tried) ----
+  // "Dynamic lights: self": after dark the driven train's headlight lights what its beam falls on, worked out for each pixel
+  // by the second form of the program (above), in place of the patch of light laid on the track. "Dynamic lights: other":
+  // the headlights of the other trains do the same, the nearest three. Each choice is kept in the browser ('electroliner.beam'
+  // and 'electroliner.beamOther', '1' or '0') and both are put to the simulator as one mask (el_beam: 1 self, 2 other), which
+  // sends the lights with each frame that has any; a change takes effect at the next frame, nothing is rebuilt.
+  const beam = { self: false, other: false };
+  try { beam.self = localStorage.getItem('electroliner.beam') === '1'; beam.other = localStorage.getItem('electroliner.beamOther') === '1'; } catch (x) {}
+  if (beam.self || beam.other) withBeam();
+  toSim('el_beam', (beam.self ? 1 : 0) | (beam.other ? 2 : 0));
   // What the page holds that it has a count of: the program's own memory (which only grows) and the mesh data handed to the
   // graphics card. The browser's own overhead comes on top, and no browser will say how much memory is free.
   const heldBytes = () => (memory ? memory.buffer.byteLength : 0) + stats.meshBytes;
@@ -832,6 +906,13 @@ const VQ = '?v=' + (new URL(document.currentScript.src).searchParams.get('v') ||
     SIMSET.el_quality.value = quality;                                                   // (so that a simulator started afresh is started at it)
     showHeld();
   };
+  const setBeam = (which, on) => {                             // which: 'self' or 'other'
+    beam[which] = !!on;
+    try { localStorage.setItem(which === 'self' ? 'electroliner.beam' : 'electroliner.beamOther', on ? '1' : '0'); } catch (x) {}
+    if (beam.self || beam.other) withBeam();                   // (the program with the lights is made now, not at the first dark frame)
+    toSim('el_beam', (beam.self ? 1 : 0) | (beam.other ? 2 : 0));
+    $('settings').querySelectorAll('.opt[data-beam]').forEach((o) => o.classList.toggle('on', beam[o.dataset.beam]));
+  };
   const settingsOpened = () => { qualityAtOpen = quality; };
   const settingsClosed = () => {
     if (!wasm || !wasm.el_quality || quality === qualityAtOpen || qualityBusy) return;
@@ -909,9 +990,13 @@ const VQ = '?v=' + (new URL(document.currentScript.src).searchParams.get('v') ||
     // Render quality: a slider of four stops, each level's name over its stop and under it the most the page should hold at
     // that level (QUALITY_MB: the program's memory and the mesh data together at the heaviest place on the line, the Loop,
     // measured and rounded up; docs/DATA.md). The labels are set out over the travel of the slider's thumb (index.html).
-    let h = '<div class="grp">Render quality</div>';
+    // The group is headed Graphics (the owner, 23 December 2026), the slider keeps its own name on a line over it, and under
+    // it come the two switches of the dynamic lights.
+    let h = '<div class="grp">Graphics</div><div class="lbl">Render quality</div>';
     h += '<div class="qual"><div class="qt top">' + QUALITY.map((q, i) => `<span data-q="${i}"><b>${q[0]}</b><i>${q[1]}</i></span>`).join('') + '</div><input type="range" min="0" max="3" step="1" aria-label="Render quality">'
       + '<div class="qt bot">' + QUALITY.map((q, i) => `<span data-q="${i}">${q[2]} MB</span>`).join('') + '</div></div><div class="qnow"></div>';
+    h += '<div class="opt" data-beam="self"><span>Dynamic lights: self<small>after dark the headlight of your train lights the track and whatever stands in its beam (poles, bridges, platforms, a train ahead), in place of the patch of light painted on the track. Being tried: it casts no shadows</small></span><i class="sw"></i></div>';
+    h += '<div class="opt" data-beam="other"><span>Dynamic lights: other<small>the headlights of the other trains light the track and what stands before them too: the nearest three trains. Being tried</small></span><i class="sw"></i></div>';
     h += '<div class="grp">On the screen</div>';
     for (const [k, name, what] of VIEWS) h += `<div class="opt" data-view="${k}"><span>${name}<small>${what}</small></span><i class="sw"></i></div>`;
     h += '<div class="grp">Buildings</div><div class="note">Which buildings are drawn, by what each rests on. A building usually rests on more than one source; switching one off leaves out every building that rests on it.</div>';
@@ -922,6 +1007,7 @@ const VQ = '?v=' + (new URL(document.currentScript.src).searchParams.get('v') ||
     body.innerHTML = h;
     body.querySelectorAll('.opt[data-bit]').forEach((o) => { o.onclick = () => { if (settled()) setHide(hideSrc ^ +o.dataset.bit); }; });
     body.querySelectorAll('.opt[data-view]').forEach((o) => { o.onclick = () => { if (settled()) setView(o.dataset.view); }; });
+    body.querySelectorAll('.opt[data-beam]').forEach((o) => { o.onclick = () => { if (settled()) setBeam(o.dataset.beam, !beam[o.dataset.beam]); }; o.classList.toggle('on', beam[o.dataset.beam]); });
     const qin = body.querySelector('.qual input');
     qin.oninput = () => showQuality(+qin.value);                 // while it is dragged: the labels follow
     qin.onchange = () => setQuality(+qin.value);                 // let go: the level is set

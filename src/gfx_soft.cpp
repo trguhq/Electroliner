@@ -61,7 +61,10 @@ void gfx_layer(const float* e) {
 }
 void gfx_end() {}
 
-struct SV { float x, y, z, r, g, b, a, d; };     // view space position, lit colour, distance
+struct SV { float x, y, z, r, g, b, a, d, ar, ag, ab, nx, ny, nz; };     // view space position, lit colour, distance; and for the beams (gfx.h, ENV_BEAM) the surface's own colour (black where they are not to light it) and its normal in view space
+const int SV_FLOATS = 14;
+static int beamDraw;       // how many beams light this draw: all there are, or none if the draw is one of those they leave alone
+static inline float sstep(float a, float b, float x) { float t = (x - a) / (b - a); t = t < 0 ? 0 : t > 1 ? 1 : t; return t * t * (3 - 2 * t); }
 
 static void raster(const SV* p, int flags) {
     // project
@@ -99,6 +102,28 @@ static void raster(const SV* p, int flags) {
             q0 *= qs; q1 *= qs; q2 *= qs;
             float r = q0 * p[0].r + q1 * p[1].r + q2 * p[2].r, g = q0 * p[0].g + q1 * p[1].g + q2 * p[2].g;
             float b = q0 * p[0].b + q1 * p[1].b + q2 * p[2].b, a = q0 * p[0].a + q1 * p[1].a + q2 * p[2].a;
+            if (beamDraw) {      // the beams, for this pixel (as the page's shader has them: web/electroliner.js, FS)
+                const float* B = env + ENV_BEAM;
+                const float vx = q0 * p[0].x + q1 * p[1].x + q2 * p[2].x, vy = q0 * p[0].y + q1 * p[1].y + q2 * p[2].y, vz = q0 * p[0].z + q1 * p[1].z + q2 * p[2].z;
+                float nx = q0 * p[0].nx + q1 * p[1].nx + q2 * p[2].nx, ny = q0 * p[0].ny + q1 * p[1].ny + q2 * p[2].ny, nz = q0 * p[0].nz + q1 * p[1].nz + q2 * p[2].nz;
+                const float nl = sqrtf(nx * nx + ny * ny + nz * nz), ni = (nx * vx + ny * vy + nz * vz > 0 ? -1.0f : 1.0f) / (nl > 1e-6f ? nl : 1e-6f);      // (the side of the face the eye sees)
+                nx *= ni; ny *= ni; nz *= ni;
+                float lr = 0, lg = 0, lb = 0;
+                for (int i = 0; i < beamDraw; i++) {
+                    const float* P = env + ENV_BEAM_POS + 3 * i; const float* D = env + ENV_BEAM_DIR + 3 * i; const float* C = env + ENV_BEAM_COL + 3 * i; const float* F = env + ENV_BEAM_FLOOR + 4 * i;
+                    float Lx = P[0] - vx, Ly = P[1] - vy, Lz = P[2] - vz; const float d2 = Lx * Lx + Ly * Ly + Lz * Lz, li = 1 / sqrtf(d2 > 1e-4f ? d2 : 1e-4f);
+                    Lx *= li; Ly *= li; Lz *= li;
+                    const float ca = -(Lx * D[0] + Ly * D[1] + Lz * D[2]);
+                    if (ca <= B[3] || d2 * B[6] >= 1) continue;
+                    const float cone = sstep(B[2], B[1], ca) + B[4] * sstep(B[3], B[2], ca), w = 1 - d2 * B[6], att = w * w / (1 + d2 * B[5]);
+                    const float ndl = nx * Lx + ny * Ly + nz * Lz, turned = 1 + 20 * ndl;      // (a face turned away from the lamp: nothing, from three degrees past edge-on)
+                    const float face = (B[7] + (1 - B[7]) * (ndl > 0 ? ndl : 0)) * (turned < 0 ? 0 : turned > 1 ? 1 : turned);
+                    float fl = F[0] * vx + F[1] * vy + F[2] * vz + F[3]; fl = fl < 0 ? 0 : fl > 1 ? 1 : fl;      // (nothing far below its track)
+                    const float kb = cone * att * face * fl;
+                    lr += C[0] * kb; lg += C[1] * kb; lb += C[2] * kb;
+                }
+                r += (q0 * p[0].ar + q1 * p[1].ar + q2 * p[2].ar) * lr; g += (q0 * p[0].ag + q1 * p[1].ag + q2 * p[2].ag) * lg; b += (q0 * p[0].ab + q1 * p[1].ab + q2 * p[2].ab) * lb;
+            }
             if (!glow) {
                 float d = (q0 * p[0].d + q1 * p[1].d + q2 * p[2].d) * k, f = expf(-d * d);
                 r = env[25] + (r - env[25]) * f; g = env[26] + (g - env[26]) * f; b = env[27] + (b - env[27]) * f;
@@ -118,6 +143,7 @@ void gfx_draw(int mesh, const float* xf, int first, int count, int flags) {
     const SMesh& m = meshes[mesh - 1];
     calls++; sent += count / 3; vsent += m.nv;
     SV* tv = (SV*)malloc(sizeof(SV) * (size_t)m.nv);
+    beamDraw = (flags & DRAW_NO_BEAM) ? 0 : (int)env[ENV_BEAM] < BEAM_MAX ? (int)env[ENV_BEAM] : BEAM_MAX;
     for (int i = 0; i < m.nv; i++) {
         const Vertex& v = m.v[i]; SV& o = tv[i];
         o.x = xf[0] * v.p[0] + xf[4] * v.p[1] + xf[8] * v.p[2] + xf[12];
@@ -138,6 +164,11 @@ void gfx_draw(int mesh, const float* xf, int first, int count, int flags) {
             if ((flags & DRAW_INDOOR) && env[ENV_LIT] > 0.002f) { const float in[3] = {0.60f, 0.52f, 0.40f}; for (int c = 0; c < 3; c++) if (L[c] < in[c]) L[c] = in[c]; }
         }
         float cr = v.c[0] / 255.f, cg = v.c[1] / 255.f, cb = v.c[2] / 255.f;
+        if (beamDraw) {      // what the beams light: the surface's own colour, unless it is a lamp, a lit window, a lamplit or floodlit face or stained glass
+            const float mk = lamp || glass ? 0.0f : 1.0f;
+            o.ar = cr * mk; o.ag = cg * mk; o.ab = cb * mk;
+            o.nx = xf[0] * v.n[0] + xf[4] * v.n[1] + xf[8] * v.n[2]; o.ny = xf[1] * v.n[0] + xf[5] * v.n[1] + xf[9] * v.n[2]; o.nz = xf[2] * v.n[0] + xf[6] * v.n[1] + xf[10] * v.n[2];
+        } else o.ar = o.ag = o.ab = o.nx = o.ny = o.nz = 0;
         if (flood) { const float k = 0.66f; cr = cr * k + 0.03f; cg = cg * k + 0.025f / 0.90f; cb = cb * k + 0.015f / 0.74f; o.d *= 0.725f; }
         else if (lamp && cg < cr * 0.35f) { cr *= 1.25f; cg *= 1.25f; cb *= 1.25f; L[0] = L[1] = L[2] = 1; o.d *= 0.45f; }     // a red lamp: a tail marker
         else if (lamp && surf) { cr = cr * 1.25f + 0.10f; cg = cg * 1.25f + 0.10f; cb = cb * 1.25f + 0.10f; }
@@ -161,7 +192,7 @@ void gfx_draw(int mesh, const float* xf, int first, int count, int flags) {
             if (ia != ib) {
                 float t = (-nearZ - A.z) / (B.z - A.z); SV c;
                 const float* fa = &A.x; const float* fb = &B.x; float* fc = &c.x;
-                for (int j = 0; j < 8; j++) fc[j] = fa[j] + (fb[j] - fa[j]) * t;
+                for (int j = 0; j < SV_FLOATS; j++) fc[j] = fa[j] + (fb[j] - fa[j]) * t;
                 out[n++] = c;
             }
         }
@@ -174,7 +205,7 @@ void gfx_draw(int mesh, const float* xf, int first, int count, int flags) {
                 if (ia != ib) {
                     float t = (-farZ - A.z) / (B.z - A.z); SV c;
                     const float* fa = &A.x; const float* fb = &B.x; float* fq = &c.x;
-                    for (int j = 0; j < 8; j++) fq[j] = fa[j] + (fb[j] - fa[j]) * t;
+                    for (int j = 0; j < SV_FLOATS; j++) fq[j] = fa[j] + (fb[j] - fa[j]) * t;
                     fc[m2++] = c;
                 }
             }

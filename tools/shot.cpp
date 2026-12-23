@@ -231,6 +231,7 @@ int main(int argc, char** argv) {
     if (getenv("SOFT_FAR")) soft_far_clip(true);       // cut what lies beyond the far plane, as the page's backend does (for comparisons of what the page shows)
     if (getenv("LINE")) sim_line(atoi(getenv("LINE")));      // the line to set up on (src/line.h): 1 the Evanston line
     if (getenv("SPLITTEST")) WORLD_SPLIT_TEST = true;        // every section built in its two parts, lean and then again in full (src/world.cpp): the pictures should be Ultra's
+    if (getenv("BEAM")) sim_beam(atoi(getenv("BEAM")));      // the dynamic lights (Settings, off unless switched on), after dark: BEAM=1 the driven train's headlight as a spotlight worked out for each pixel in place of the patch on the track (with SPOTS, add SPOTS_TRAIN=1 or SPOTS_BACK: the train otherwise stands 400 m back), 2 the other trains' (SPOTS_AI: they run), 3 both
     if (getenv("QUALITY")) sim_quality(atoi(getenv("QUALITY")));      // the render quality (src/quality.h): 0 Low, 1 Medium, 2 High, 3 Ultra (the default)
     if (getenv("PLATENDS")) PLAT_ENDS_ON = true;             // (the platforms' ends are noted as the stations are built: the audit further on)
     sim_init();
@@ -1799,9 +1800,26 @@ int main(int argc, char** argv) {
             if (sscanf(q, "%63[^,],%lf,%lf,%lf,%lf,%lf%n", name, v, v + 1, v + 2, v + 3, v + 4, &used) < 6) break;
             if (sscanf(q + used, ",%lf%n", v + 5, &more) == 1) { used += more; if (sscanf(q + used, ",%lf,%lf,%lf%n", v + 6, v + 7, v + 8, &more) == 3) used += more; }
             s.fovTool = v[5]; s.cabOff = V3{v[6], v[7], v[8]};
-            sim_other_trains(false); sim_consist(0); sim_consist_cta(0);
+            /* CAB_COACH=n: a train of n steel coaches, CAB_CTA=n: a CTA train of n cars, in place of the Electroliner; SPOTS_AI: the timetable's trains run;
+               CAB_MEET=lo,hi[,most[,standing]]: the clock is then run on (the train held where it is) until another North Shore train's front is between lo and hi
+               metres ahead and coming this way, for at most `most` seconds (3600); with standing 1, until one is standing there */
+            sim_other_trains(getenv("SPOTS_AI") != nullptr); sim_consist(getenv("CAB_COACH") ? atoi(getenv("CAB_COACH")) : 0); sim_consist_cta(getenv("CAB_CTA") ? atoi(getenv("CAB_CTA")) : 0);
             if (getenv("CABSOUTH")) sim_configure(13, 0, 1950, 157, 10 * 3600, 1); else sim_configure(0, 3, 1950, spots_doy(), (getenv("SPOTS_HOUR") ? atof(getenv("SPOTS_HOUR")) : 10) * 3600, spots_dst(spots_doy()));      /* CABSOUTH: a southbound train (through the Loop by Wells and Van Buren Streets) */
-            s.train.s = v[0]; s.train.dir = getenv("CABSOUTH") ? -1 : 1; s.camCustom = false; s.camera = CAM_CAB; world_update(s.world, v[0], 0);
+            s.train.s = v[0]; s.train.dir = getenv("CABSOUTH") ? -1 : 1; s.camCustom = false; s.camera = getenv("CAB_CAM") ? atoi(getenv("CAB_CAM")) : CAM_CAB; world_update(s.world, v[0], 0);      /* CAB_CAM=n: another of the page's views of the train (sim.h: 1 from behind, 2 from the side, 3 the front, 4 broadside, 5 from high up) */
+            if (getenv("CAB_MEET")) {
+                double lo = 80, hi = 200, most = 3600, standing = 0; sscanf(getenv("CAB_MEET"), "%lf,%lf,%lf,%lf", &lo, &hi, &most, &standing); bool met = false; double tt = 0;
+                const int pd = s.train.dir;
+                for (; tt < most && !met; tt += 0.25) {
+                    sim_step(0.25); s.train.s = v[0]; s.train.v = 0; s.train.dir = pd;
+                    for (int k = 0; k < NSL_MAX_TRAINS && !met; k++) {
+                        const NslTrain& o = s.nsl.trains[k]; if (!o.live || o.dir == pd) continue;
+                        const double ahead = (o.s - v[0]) * pd; met = ahead > lo && ahead < hi && (standing == 0 || o.v == 0);
+                        if (met) printf("%s: train %d (%s) %.0f m ahead after %.0f s\n", name, o.no, o.electro ? "an Electroliner" : "coaches", ahead, tt);
+                    }
+                }
+                if (!met) printf("%s: no train met in %.0f s\n", name, most);
+                world_update(s.world, v[0], 0);
+            }
             sim_step(0.001); s.train.v = v[3] * 0.44704; s.train.lever = v[4]; sim_look(v[1] * 3.14159265 / 180, v[2] * 3.14159265 / 180);
             sim_draw(W, H);
             char path[512]; snprintf(path, sizeof path, "%s/%s.png", dir, name);

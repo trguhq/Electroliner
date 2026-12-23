@@ -1899,6 +1899,7 @@ bool train_pole(int i, V3& base, V3& rest, double& behind) {
     base = V3{0, FAIRING_Y + 0.20, pole[i][0] - mid}; rest = V3{0, TRAIN_POLE_TIP, pole[i][1] - mid}; behind = pole[i][0];
     return true;
 }
+V3 train_headlamp() { return V3{0, 3.43, 0.42 - (TRUCK_POS[0] + TRUCK_POS[1]) * 0.5 - 0.06}; }      // (where train_build puts the lamp's glow)
 void train_build(TrainMeshes& m) {
     {
         // the headlight in the forehead of the leading end, and the two markers at the trailing end
@@ -1906,6 +1907,7 @@ void train_build(TrainMeshes& m) {
         MeshBuilder h, t;
         halo(h, V3{0, 3.43, 0.42 - mid0 - 0.06}, 1.15, rgb(1.0, 0.94, 0.72), 0.85); halo(h, V3{0, 3.43, 0.42 - mid0 - 0.07}, 0.30, rgb(1.0, 0.98, 0.88), 1.0);
         for (int sd = -1; sd <= 1; sd += 2) { halo(t, V3{sd * 0.31, 3.40, T - 0.42 - mid3 + 0.10}, 0.34, rgb(1.0, 0.10, 0.05), 0.75); halo(t, V3{sd * 0.31, 3.40, T - 0.42 - mid3 + 0.11}, 0.10, rgb(1.0, 0.25, 0.15), 1.0); }
+        m.headHalo = h.ib.n;
         // the beam itself: a cone from the lamp in the forehead, widening and falling to the track some way ahead
         {
             const int S = 12, N = 6;

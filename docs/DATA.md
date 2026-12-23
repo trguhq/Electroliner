@@ -11216,3 +11216,160 @@ The owner's words of 23 December 2026, and what was done for each.
   1920 by 1080 to 860 by 640, and on a phone both ways, has no part wider than its box and the page does not scroll
   sideways; the heading clears the sound button. No page errors. **Not heard by anyone** (the tune's new level, the
   tune over a run), and not tried on a real iPhone.
+
+## A dynamic headlight, as an option being tried (not yet published)
+
+The owner's words of 23 December 2026: "feasibility of dynamic lighting for headlight beam to replace static rendered
+"spot"?", then "add dynamic headlight as option, default to off for now and i will test" and "option under the render
+section. change that to simply "Graphics" section."; then "the dynamic headlights should work in each train's cab (we
+aren't doing from outside the cab yet I assume?) and come from approximately the location of their headlights."; and
+then "have two options dynamic lights - self, and dynamic lights - other".
+
+**What there was.** The driven train's headlight was its lamp's glow, a faint cone from it (the Electroliner's only),
+and a patch of warm light laid flat over the track ahead (`build_head_beam` in `src/sim.cpp`: a strip from 9 to 109 m
+ahead, a quarter of a metre over the rail). The patch lies on the track whatever is there, lights nothing that stands
+up, and does not turn with the car. The other trains had their lamps' glow and nothing on the ground.
+
+**What there is now, with the switches on.** Trains' headlights as spotlights worked out for each pixel of the picture:
+a headlight lights the ties, the rails and the ballast ahead of it and equally whatever stands in its beam (poles and
+catenary bridges, high-tension towers, platforms and their edges, signals, abutments, walls, trees, a train ahead). It
+points along its car and down a little, so it leaves the track's line on a curve and falls on what stands outside the
+curve, and things climb into it as they come near. Two switches in Settings, both off unless switched on, each kept in
+the browser and each working without the other; a change takes effect at the next frame and nothing is rebuilt.
+
+- **"Dynamic lights: self"** (`electroliner.beam`): the driven train's own headlight, in every view of it (the cab and
+  the outside views). The patch on the track is then not drawn, nor the cone of the Electroliner's beam.
+- **"Dynamic lights: other"** (`electroliner.beamOther`): the headlights of the other trains (the timetable's North
+  Shore trains on the main line and on the branches, the other Electroliners, the CTA's trains), so that a train coming
+  the other way throws its light along the line and over the front of one's own. A renderer of this kind cannot carry a
+  light for every train: the nearest three are taken, which with one's own makes four, the most a frame has
+  (`BEAM_MAX`). Nearness is that of the place where a train's light falls (40 m ahead of its lamp) to the eye. A light
+  is at full strength within 350 m of the eye and fades to nothing at 500 m, where its lit ground is a few pixels of the
+  picture; and where there are more trains than lights, each light is also faded by how much nearer it is than the
+  nearest train left out, over 60 m, so that a light is at nothing at the moment its train changes places with that
+  one, and none pops on or off. The other Electroliners' painted cone is not drawn for one that has such a light (the
+  coaches and the CTA's cars have no painted cone or pool, only their lamps' glow, which stays). The three figures
+  (350, 500 and 60 m) and the number three were chosen, not found.
+
+**Where each train's light comes from** (the lamp as its model has it, at the leading end for the way it is going; it
+follows a change of ends because the models do):
+
+- The Electroliner: its one headlight in the forehead of the leading end, 3.43 m over the rail (`train_headlamp`).
+- The steel coaches: the headlight hung on the train door of the leading car below its window, 1.86 m over the rail
+  (`nsl_headlamp`).
+- The CTA's 4000-series cars: **they carried no headlight in 1950.** They ran with oil marker lamps; sealed-beam
+  headlights ("a single lamp mounted to the roof above the end-door") were fitted as the cars came through Skokie Shops
+  to be made into pairs, and "as of September 1953, more than 50 of the 4000s had their new sealed-beam headlights"
+  (chicago-l.org, the 4000-series page of its car roster). The model has what a 1950 car had, two markers at the roof's
+  corners, white ahead. The simulator already laid the headlight's patch before a driven CTA train, so, to do for
+  every train what the switches do for one, a CTA train is given a light of the common form midway between its two
+  markers, at the eave (3.27 m over the rail), which is within a foot or two of where the later headlight sat
+  (`cta_headlamp`). One light for the two markers, and an anachronism for June 1950: `BEAM_CTA` in `src/sim.cpp` set to
+  false gives the CTA's trains no light, driven or not (a driven one then keeps the patch). The owner's to decide.
+
+**The light's form, and every figure of it ASSUMED.** No source was found for the Electroliner's headlight (the lamp,
+its wattage, how it was set) nor for the coaches'; the figures were chosen by eye from renders, to read as a strong
+golden-glow headlight of the time on a dark line: the track lit well for some tens of metres, poles and bridges picked
+out a couple of hundred metres off, the country to either side left dark, and nothing close turned white. They are in
+one place (`src/sim.cpp`, `BEAM_*`) and all trains' lights share them:
+
+| | |
+|---|---|
+| the beam's middle meets the rails | 40 m ahead of the lamp (the patch was brightest 13 m ahead; the lit track is brightest 16 m ahead, see below) |
+| full strength within | 6 degrees of the beam's middle, falling smoothly to nothing at 14 degrees |
+| the spill round the beam | out to 45 degrees, 8% of the beam's strength |
+| falling off with distance d | 1 / (1 + (d / 45 m)^2), times (1 - (d / 300 m)^2)^2: half gone at 45 m, nothing at 300 m |
+| a face square to the lamp | catches all of it; one edge-on 30%; one turned away from the lamp nothing (fading over the first three degrees past edge-on) |
+| strength | 1.5 times the surface's own colour, for a white face square to the lamp at no distance |
+| colour | the patch's warm white, (1.0, 0.93, 0.72) |
+| floor | full to 1.5 m below the train's own rails, nothing from 3.5 m below |
+
+The ground is lit at a grazing angle and a pole or a wall square on, so things that stand up show brighter than the
+track, as they do in a real beam; the 30% kept for a face edge-on is what keeps the track, the rails' tops and thin
+many-sided things from going dark. With the lamp 3.43 m up, the light on the track itself is strongest 16 m ahead (11 m
+from a coach's lower lamp) and is down to a third of that at 60 m, which is about where the patch had its brightest part; the beam's middle is
+set further out (40 m) so that what stands ahead is lit, not only the ties under the nose. The light is added to the
+surface's own colour as the scene's light is, and is fogged like everything else.
+
+**When it burns.** By the patch's own rule (the lamps on, `lit` over 0.002). The lamps begin to come on with the sun
+still nine degrees up, when a headlight shows nothing on the ground, so the lights' strength comes up from nothing as
+the daylight goes (by the same measure that takes the sky's and the ground's light down: from the sun six degrees up
+to sixteen below), and they do not jump on. By day there is none and the picture is the same with the switches on as
+off. The free camera has no train and so no light of its own; the other trains' lights show in it.
+
+**What it leaves alone.** Lamps, lit windows, lamplit and floodlit faces, stained glass, the sky, every glow (the
+pools of lamplight, the signals, the trains' own lamps), what is seen through haze in the far layer, the name boards,
+and the insides of cars: the driven car's own cab and saloon are not lit by any headlight, its own or another's. A
+train's own nose is behind its lamp and outside the beam. See-through things (glass, painted markings) take the light
+in the measure of how solid they are.
+
+**No shadows.** A light passes through whatever stands in its way. What that means in the picture: a train ahead does
+not shade the track beyond it, nor one's own train the ground behind it from an oncoming train's light; a pole throws no
+shadow on the pole behind; the far wall of a station building or a shelter is lit through the near one, the platform
+under a canopy through the canopy, and buildings on the far side of a street through those on the near side. In the
+renders made for this the places where it showed were two. Under the 'L', the girders and the columns beneath the deck
+ahead of the train were lit from above through the deck, seen from the street; and on a road bridge over the line the
+inner face of the far parapet is lit through the near one, seen from above. Two stand-ins deal with the first and with
+its like. **A light reaches nothing far below the track its own train stands on** (measured square to the car's floor,
+so it follows a grade: full to 1.5 m below the rails, nothing from 3.5 m), so the street under the 'L', the water under
+a bridge and the land at the foot of a fill are not lit through the structure. And **a face turned away from the lamp
+catches nothing**, so the roadway of a bridge is not lit from the train below it, nor the top of a canopy or a roof.
+The far parapet is as it was. From the cab, which looks along the beam, none of this was seen to show.
+
+**How it is done.** The page has one shader program; it is now made in two forms from the one text
+(`web/electroliner.js`). The plain form is the text as it was: it draws every frame by day and every frame at all with
+both switches off. The other form (the same text with `BEAM` defined) is made only when a switch is first switched on,
+and used only for frames that carry a light. It adds two varyings (the surface's own colour, black where the lights are
+not to fall, and its normal in the eye's space: six more numbers set out across each triangle) and, for each pixel,
+the side of the face the eye sees (one normalising, one dot product) and then for each light of the frame a vector to
+the lamp, its length and the angle off the beam (about fifteen operations), and only inside the beam and its reach the
+cone's two smooth steps, the falling off, the floor and the facing (about thirty more). The simulator sends the lights
+with the frame's other figures (`gfx_begin`'s list of numbers, 32 before and 92 now: `src/gfx.h`, `ENV_BEAM`); the
+page imports nothing new. With both switches off the simulator's side is one test of a number a frame, and the list is
+sixty zeros longer. The offline renderer (`build/shot`, `src/gfx_soft.cpp`) has the same lights by the same figures:
+`BEAM=1` (self), `2` (other) or `3`, off unless given; `tools/shot.cpp`'s `CABVIEW` gained `CAB_COACH`, `CAB_CTA`,
+`CAB_CAM` and `CAB_MEET` so that each kind's cab, the page's outside views and a meeting with another train can be
+rendered.
+
+**Settings.** The first group is headed "Graphics" (it was "Render quality"); the slider has "Render quality" on a
+line of its own over it, in the type of the switches' names (on a phone, where Settings hides the descriptions, in
+their large type), and under it are the two switches.
+
+**Not done, and what it would take.** Shadows: a depth picture from each lamp, drawn before the frame and looked up for
+each pixel, four more passes over the nearby scene for four lights; not attempted. Road vehicles' headlamps keep their
+painted pools: there are scores of them near the eye in a town, and each pixel pays for every light of the frame; the
+nearest three or four vehicles could be given lights by the same hand-over as the trains (their lamps' places are
+known to `traffic.cpp`), at the cost of those slots or of raising `BEAM_MAX` (each light adds about fifteen operations
+to every pixel of the scene and thirty more where it falls), and a pair of headlamps would be one light between them.
+The lamps on the stations and the streets are not lights of this kind either. A headlight does not light the inside of
+one's own cab, and does not dazzle: an oncoming lamp is its glow, as before.
+
+**The cost.** With both switches off, and by day whatever the switches, the frame is drawn by the program as it was:
+nothing is added to any pixel. With a light in the frame every pixel of the scene pays for the two varyings and about
+fifteen operations for each light, and about thirty more where a light falls; the plain program's own work for a pixel
+is about a dozen (the haze). That is small beside what a phone's graphics chip does for a pixel in any textured game,
+and the picture is at most twice the screen's points each way; but it has **not been measured on a phone**: the owner's
+trial is the measurement. What could be measured here is the software browser, where the processor does every pixel's
+work and so the cost shows far larger than on a graphics chip: at 1280 by 720 after dark, a frame from the cab at
+Dempster Street took 182 to 199 ms with both off, 202 to 222 with "self" on; from the cab at Belmont with the other
+trains running, 548 to 564 ms off, 643 with "self", 605 to 726 with both (the middle of eight frames, two runs each;
+the figures wander by a tenth from run to run). So a tenth to a sixth more there.
+
+**Checked.** *Both off is what it was.* The page as it was before this change and the page after it, both switches off,
+were each made to hold seventeen pictures (a run begun, the menu opened over it so that no time passes, the run set
+again at a place and an hour, ten frames drawn, the canvas read back): the Electroliner's cab at Dempster Street, the
+Merchandise Mart, North Chicago Junction, Kenosha and Belmont at 11 p.m., the three outside views at Dempster Street,
+a coach's cab and a CTA car's cab, three with the timetable's other trains running, one at dusk and three by day. Every
+picture is the same to the last bit, before and after (their SHA-256 sums compared), and so are eight of them taken
+again in a second visit begun at Kenosha. Each picture was also read twice, two frames apart, to see that it was held.
+One care was needed: road vehicles within a few kilometres of where the first run of a visit was begun are not set
+again with the run, so a picture near that place can differ from one visit to the next by a few hundred pixels of
+moving cars, with or without this change (the Mart's did once, in a visit begun at Roosevelt Road). The offline
+renderer likewise: eight pictures (six night cab views, one from outside, one by day) from the renderer as built before
+the change and after it with `BEAM` unset are the same files, byte for byte. *By day* the pictures with the switches
+on are the same as with them off, in the page and offline. *The switches*: on a phone's page both ways up and on a
+desktop's they switch, are kept over a reload, and each is stored on its own; the panel is no wider than its box. The
+sheets were rendered offline (the same lights by the same figures) and the page's own pictures with the switches on
+were looked at beside them. **Not checked:** a real phone or a real graphics chip (the browser here draws in software);
+the Evanston line beyond one render from a CTA car's cab; the tests (`make check` and the drives are run once for the
+group at publish time, as the working notes now have it).

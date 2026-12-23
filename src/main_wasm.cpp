@@ -12,6 +12,7 @@ EXPORT(el_field_shunts) void el_field_shunts(int on) { sim_field_shunts(on != 0)
 EXPORT(el_hide_sources) void el_hide_sources(int mask) { sim_hide_sources(mask); }
 EXPORT(el_quality) void el_quality(int level) { sim_quality(level); }      // the render quality (Settings): 0 Low, 1 Medium, 2 High, 3 Ultra; before el_init it sets the level to start at, after it everything is built again to the new level
 EXPORT(el_placards) void el_placards(int mask) { sim_placards(mask); }
+EXPORT(el_beam) void el_beam(int mask) { sim_beam(mask); }      // the dynamic lights (Settings): 1 the driven train's own headlight, 2 the other trains'; at any time, before el_init or after
 EXPORT(el_stop_areas) void el_stop_areas(int on) { sim_stop_areas(on); }
 EXPORT(el_stop_area) void el_stop_area(int i) { sim_stop_area(i); }
 EXPORT(el_player_train) void el_player_train(int no) { sim_player_train(no); }

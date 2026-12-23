@@ -267,6 +267,7 @@ static double headway(double clock, int weekday, int* cars) {
 }
 static bool skipStop(double clock, int weekday) { double h = clock / 3600; return weekday != 0 && h >= 6 && h < 19.5; }
 
+V3 cta_headlamp() { return V3{0, EAVE + 0.10, -CAR_L / 2 - 0.06}; }      // (between the two lamps end_glow draws)
 bool cta_pole(int type, int end, V3& base, V3& rest, double& fromMid) {
     if (type == 0) return false;
     const double hs = CAR_L / 2 - 0.28;
