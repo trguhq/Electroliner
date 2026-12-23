@@ -668,7 +668,7 @@ const VQ = '?v=' + (new URL(document.currentScript.src).searchParams.get('v') ||
   // A dialog over the page (paused while it is open): About shows about.md; Settings chooses which buildings are drawn, by
   // what they rest on (the source tags of src/scene.h: a building carrying any tag switched off is left out).
   const dlg = { open: null, since: 0 };
-  const showDlg = (id) => { if (dlg.open) $(dlg.open).classList.remove('on'); dlg.open = id; dlg.since = performance.now(); if (id) $(id).classList.add('on'); };
+  const showDlg = (id) => { if (dlg.open) $(dlg.open).classList.remove('on'); dlg.open = id; dlg.since = performance.now(); if (id) $(id).classList.add('on'); titleTune(); };      // (a panel over the title screen has the menus' tune)
   const settled = () => performance.now() - dlg.since > 400;      // (a tap that opened a dialog from the pad is not also taken as a tap on what then lies under the finger)
   // A pad button acts on its pointerdown; the click the same tap makes afterwards lands on whatever then lies under the
   // finger (a dialog the button has just opened), so it is dropped, whenever it comes. A new touch forgets it.
@@ -1324,15 +1324,19 @@ const VQ = '?v=' + (new URL(document.currentScript.src).searchParams.get('v') ||
     }
     showDlg('helpdlg');
   };
-  // The title screen's music, if the page has it (web/title_music.js: window.titleMusic with start(), stop(seconds to fade in)
-  // and playing). Everything asked of it is asked here: it plays while the title screen or the chooser is up with no run in
-  // progress and none loading, the sound is on, and the user has touched the page (a browser lets sound begin only then); it is
-  // told to stop otherwise, in `fade` seconds where a run is being begun (the chooser's Start), else quickly.
+  // The music before a run, if the page has it (web/title_music.js: window.titleMusic with play(which tune), stop(seconds to
+  // fade in) and playing). Everything asked of it is asked here. There is music while the title screen or the chooser is up
+  // with no run in progress and none loading, the sound is on, and the user has touched the page (a browser lets sound begin
+  // only then): the title screen's own tune ('title') while the title screen is in sight with nothing over it, and the menus'
+  // ('menu') in the chooser and while Settings, Help or About is open over either; the one fades into the other. It is told
+  // to stop otherwise, in `fade` seconds where a run is being begun (the chooser's Start), else quickly. It is called
+  // wherever one of those changes: the title screen shown or left, a panel opened or shut, the sound switched, a run begun,
+  // the loading screen left.
   let touched = false;
   titleTune = (fade) => {
     const tm = window.titleMusic; if (!tm) return;
-    const want = fade == null && touched && (title.open || menu.open) && !run && !loadingUp() && !!sound && sound.isOn();
-    try { if (want) { if (!tm.playing) tm.start(); } else if (tm.playing) tm.stop(fade == null ? 0.3 : fade); } catch (x) {}
+    const music = fade == null && touched && (title.open || menu.open) && !run && !loadingUp() && !!sound && sound.isOn();
+    try { if (music) tm.play(title.open && !dlg.open ? 'title' : 'menu'); else if (tm.playing) tm.stop(fade == null ? 0.3 : fade); } catch (x) {}
   };
   { const first = (e) => { touched = true; for (const ev of ['keydown', 'pointerup', 'click']) removeEventListener(ev, first, true); if (!(e.target && e.target.closest && e.target.closest('.mute'))) titleTune(); };      // (a first touch on the sound switch is left to the switch)
     for (const ev of ['keydown', 'pointerup', 'click']) addEventListener(ev, first, true); }
