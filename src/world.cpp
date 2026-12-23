@@ -1761,7 +1761,19 @@ static double road_base(const World& w, double x, double z) { return m_max(road_
 // the junction all across it and for a metre beyond its edge, and eases to its own grade from there.
 // Where the track lies in the street (Milwaukee) the level is that street's, out to beyond its walks.
 static const SceneData* JLEVEL_FOR = nullptr; static float* JLEVEL = nullptr; static int JLEVEL_GEN = -1;
+static double road_ground_plain(const World& w, double x, double z);
+static double pave_road_level(const RouteData& rd, double x, double z, double& k, int only);
 double world_road_ground(const World& w, double x, double z) {
+    double g = road_ground_plain(w, x, z);
+    // (5th Street, Chase Avenue and Hayes Avenue, 91.14 mi) A street that comes into the paved place there is drawn at the
+    // level of its mouth for 5 m and eases to its own grade over 22 m more (road_points). This level, which the street's
+    // traffic rides on, eased to the land's over another length, and Chase Avenue's vehicles stood up to 30 cm over its
+    // roadway north-west of the place, where the ground climbs. It follows the mouth's level as the drawn street does.
+    const RouteData& rd = *w.route; double pk, pl = pave_road_level(rd, x, z, pk, 3);
+    if (pk > 0 && pave_dist(rd, x, z) > 0) g += (pl - 0.15 - g) * pk;
+    return g;
+}
+static double road_ground_plain(const World& w, double x, double z) {
     double h = road_base(w, x, z);
     const SceneData& sc = *w.scene; const RouteData& rd = *w.route;
     if (!sc.junctionSec) return h;
@@ -2470,19 +2482,19 @@ static void build_crossing(MeshBuilder& mb, const World& w, const SceneRoad& roa
 // from the county's air photographs of 1951 and 1956. ESTIMATED from them: the alley's width (4.6 m), Scott Street's
 // (13 m), where the paving ends across the tracks (the back of the sidewalk); ASSUMED: the paving's kinds, as the streets'.
 enum { PV_BRICK, PV_ASPHALT, PV_SIDE, PV_MAIN, PV_WALK, PV_ALLEY, PV_CLEAR };       // roadways: brick; 6th Street's asphalt; a side street's and a main street's own surfaces (as the streets that run on from them are drawn); CLEAR: not drawn; no pole of the overhead stands in it (a street's mouth)
-struct PavePiece { int kind, zone, n; double x[6], z[6]; double x0, x1, z0, z1; };      // its corners (x east, z south) and their bounds
-const int PAVE_MAX = 64;
+struct PavePiece { int kind, zone, n; double x[6], z[6]; double x0, x1, z0, z1; int port; };      // its corners (x east, z south) and their bounds; port: the street's mouth (PavePortal) whose street it is surfaced as (-1: as its kind has it)
+const int PAVE_MAX = 96, PAVE_ZONES = 4;
 static PavePiece PAVE[PAVE_MAX]; static int NPAVE = 0, PAVE_GEN = -1;
-struct PaveZone { double s0, s1; int sec; };                                // along the line, and the section that builds it
-static PaveZone PZONE[3];
+struct PaveZone { double s0, s1; int sec; int first = 0, last = 0; double x0 = 0, x1 = 0, z0 = 0, z1 = 0; };      // along the line, and the section that builds it; its pieces (first to last - 1) and their bounds
+static PaveZone PZONE[PAVE_ZONES];
 // Where a street comes in: the stretch of a roadway's edge it meets, and the one level there. The rails fall along the
 // line, so the paving's level (the nearest rail's) varies across a street's mouth by a few centimetres, while a street is
 // flat across: for 2 m in from a mouth the paving is at the mouth's one level (except within 3.4 m of a track, where it
 // is the rails'), and the street is brought to that level too, 1.2 cm over it, lapping half a metre onto the paving.
 struct PavePortal { double ax, az, bx, bz, level; int zone; };
-static PavePortal PPORT[8]; static int NPPORT = 0;
+static PavePortal PPORT[16]; static int NPPORT = 0;
 static void pave_portal(const RouteData& rd, int zone, double ax, double az, double bx, double bz) {
-    if (NPPORT >= 8) return;
+    if (NPPORT >= 16) return;
     double s, lat; route_locate(rd, (ax + bx) / 2, (az + bz) / 2, s, lat);
     PPORT[NPPORT++] = PavePortal{ax, az, bx, bz, route_frame(rd, s).p.y - 0.015, zone};
 }
@@ -2490,10 +2502,16 @@ static double seg_dist(double x, double z, double ax, double az, double bx, doub
     double dx = bx - ax, dz = bz - az, l2 = dx * dx + dz * dz, u = l2 > 1e-9 ? m_clamp(((x - ax) * dx + (z - az) * dz) / l2, 0, 1) : 0;
     double ex = ax + dx * u - x, ez = az + dz * u - z; return m_sqrt(ex * ex + ez * ez);
 }
-static double PAVE_X0 = 0, PAVE_X1 = 0, PAVE_Z0 = 0, PAVE_Z1 = 0;          // bounds of them all
+// which of the places lie within `margin` of (x, z): a bit for each (they stand up to 2 km apart along the line, so one box
+// about them all would take in the whole of South 5th Street)
+static int pave_near(double x, double z, double margin) {
+    int m = 0;
+    for (int k = 0; k < PAVE_ZONES; k++) { const PaveZone& Z = PZONE[k]; if (Z.last > Z.first && x >= Z.x0 - margin && x <= Z.x1 + margin && z >= Z.z0 - margin && z <= Z.z1 + margin) m |= 1 << k; }
+    return m;
+}
 static void pave_add(int kind, int zone, int n, const double* xz) {
     if (NPAVE >= PAVE_MAX) return;
-    PavePiece& q = PAVE[NPAVE++]; q.kind = kind; q.zone = zone; q.n = n;
+    PavePiece& q = PAVE[NPAVE++]; q.kind = kind; q.zone = zone; q.n = n; q.port = -1;
     double area = 0;
     for (int i = 0; i < n; i++) { int j = (i + 1) % n; area += xz[i * 2] * xz[j * 2 + 1] - xz[j * 2] * xz[i * 2 + 1]; }
     q.x0 = q.z0 = 1e30; q.x1 = q.z1 = -1e30;
@@ -2508,9 +2526,112 @@ static void pave_rect(int kind, int zone, double xa, double xb, double za, doubl
     double q[8] = {x0, z1, x0, z0, x1, z0, x1, z1};
     pave_add(kind, zone, 4, q);
 }
+static void pave_init(const RouteData& rd);
+// ---- Milwaukee: South 5th Street, South Chase Avenue and West Hayes Avenue (91.14 mi) (not yet published) ----
+// Chase Avenue, a main street, crosses 5th Street and its two tracks at 40 degrees, and Hayes Avenue crosses square 20 m
+// north of where it does: six streets meet on one paving. The street the track lies in runs through as everywhere
+// (build_street: brick kerb to kerb, the rails in it); what was wrong was everything that met it. A street that comes into
+// a track street is cut off where its middle line meets the kerb, square across itself: right for a street that comes in
+// square, but Chase Avenue's end stood 7 m into 5th Street's roadway on one side and as far short of it on the other, its
+// sidewalks lay across the brick to within a metre of the rails, 5th Street's own kerb and walk ran on across half of
+// Chase Avenue's mouth, today's bend of 5th Street into Chase Avenue was laid over all of it, a pole of the overhead stood
+// in Chase Avenue's roadway and a traffic signal in 5th Street's, 1.9 m from the southbound track.
+// It is now a paved place like the two where the tracks leave 5th Street and come into 6th (above), made the same way:
+// flat pieces at the rails' level, the streets that come in cut off at a line square across each (a portal) and brought to
+// its level. Here the pieces are the streets' mouths outside 5th Street's kerbs (Chase Avenue's two, on its lines, in a
+// main street's surface; Hayes Avenue's two in a side street's) and the walks round the six corners, a kerb's height up;
+// 5th Street's own kerbs, walks and standing cars leave off between the place's two ends (chase_street_gap).
+// Outlines: from the scene's streets (today's map: their middle lines and the widths they are drawn at). The county's
+// air photograph of 1951 shows the same six streets meeting on one open paving, with buildings in the two sharp corners.
+// ASSUMED: the walks 2.7 m wide at the kerb, as 5th Street's; brick in 5th Street only.
+// Places are given by how far along the line from where Chase Avenue's middle line crosses the middle of the two tracks
+// (found from the map's point, so that nothing here moves if the line is ever re-measured south of it), and how far right
+// of the middle of 5th Street.
+static bool CHASE_ON = false; static double CHASE_S = 0, CHASE_A = 0, CHASE_B = 0;      // where along the line; from where to where 5th Street's kerbs and walks give way to the place's
+static V3 CHASE_JUNCTION = {0, 0, 0}, CHASE_SIGNAL[4];                                  // the map's junction there (19 m west of the tracks), and where its four signal posts stand
+struct P2 { double u, e; };
+static P2 p2(double u, double e) { return P2{u, e}; }
+static P2 p2_add(P2 a, P2 d, double t) { return P2{a.u + d.u * t, a.e + d.e * t}; }
+static P2 p2_meet(P2 p, P2 d, P2 q, P2 r) {                                 // where the line through p along d meets the one through q along r
+    double den = d.u * r.e - d.e * r.u, k = m_abs(den) > 1e-12 ? ((q.u - p.u) * r.e - (q.e - p.e) * r.u) / den : 0;
+    return P2{p.u + d.u * k, p.e + d.e * k};
+}
+static V3 chase_at(const RouteData& rd, P2 q) { Frame f = route_frame(rd, CHASE_S + q.u); V3 p = f.p + f.r * (lat_street(rd, CHASE_S + q.u) + q.e); p.y = 0; return p; }
+static void chase_add(const RouteData& rd, int kind, int n, const P2* q, int port = -1) {
+    double xz[12]; if (n > 6) n = 6;
+    for (int i = 0; i < n; i++) { V3 p = chase_at(rd, q[i]); xz[i * 2] = p.x; xz[i * 2 + 1] = p.z; }
+    pave_add(kind, 3, n, xz); if (NPAVE > 0) PAVE[NPAVE - 1].port = port;
+}
+static int chase_portal(const RouteData& rd, P2 a, P2 b) { V3 pa = chase_at(rd, a), pb = chase_at(rd, b); pave_portal(rd, 3, pa.x, pa.z, pb.x, pb.z); return NPPORT - 1; }
+static void pave_chase(const RouteData& rd) {
+    double s0, l0; route_locate(rd, -20164.47, -109070.98, s0, l0);       // Chase Avenue's middle line on the middle of the tracks (the map's)
+    const StreetRun* sr = street_run(s0);
+    if (!sr || sr->pave != 0 || m_abs(l0 - lat_street(rd, s0)) > 3 || !street_run(s0 - 45) || !street_run(s0 + 45)) return;
+    CHASE_S = s0; CHASE_ON = true;
+    const double E = sr->half, WK = 2.7, HC = 7.5, HH = 4.5;               // 5th Street's kerb from its middle; a walk; half of Chase Avenue's roadway and of Hayes Avenue's
+    const P2 along = {1, 0}, across = {0, 1};
+    // Chase Avenue south-east of 5th Street and north-west of it (it bends a degree and a half between them): a point of its
+    // middle line, its way out from 5th Street, and the way across it toward its north-east side
+    const P2 c1 = {4.75, -3.92}, d1 = {-0.7710, 0.6367}, n1 = {0.6367, 0.7710};
+    const P2 c2 = {21.05, -17.42}, d2 = {0.7542, -0.6567}, n2 = {0.6567, 0.7542};      // (c2: the map's junction with Hayes Avenue)
+    // Hayes Avenue: west of 5th Street its edges lie square across the line; east of it the street bears 1.5 degrees north
+    const double hS = 20.90 - HH, hN = 20.90 + HH, gS = 21.28 - HH, gN = 21.28 + HH, sk = 0.027, LH = 5.0;
+    auto g = [&](double u0, double out) { return p2(u0 + sk * out, E + out); };       // a point of Hayes Avenue's east part, `out` beyond 5th Street's kerb
+    const P2 aSW = p2_add(c1, n1, -HC), aNE = p2_add(c1, n1, HC), bSW = p2_add(c2, n2, -HC), bNE = p2_add(c2, n2, HC);
+    const P2 kE = {0, E}, kW = {0, -E}, wE = {0, E + WK}, wW = {0, -E - WK};           // the kerbs and the backs of 5th Street's walks (lines along the street)
+    // east of 5th Street: Chase Avenue's mouth out to a line square across it, 7.2 m beyond where its south-west edge
+    // leaves the kerb (so that the paving is at the rails' own level all along the kerb: a mouth's one level reaches 4.5 m)
+    const P2 SEs = p2_meet(aSW, d1, kE, along), SEn = p2_meet(aNE, d1, kE, along), Ps = p2_add(SEs, d1, 7.2), Pn = p2_add(Ps, n1, 2 * HC);
+    const int pSE = chase_portal(rd, Ps, Pn), pHE = chase_portal(rd, g(gS, LH), g(gN, LH));
+    { P2 q[4] = {SEs, SEn, Pn, Ps}; chase_add(rd, PV_MAIN, 4, q, pSE); }
+    { P2 q[4] = {p2(gS, E), p2(gN, E), g(gN, LH), g(gS, LH)}; chase_add(rd, PV_SIDE, 4, q, pHE); }
+    const double Z0 = -30.0, Z1 = 31.0;                                    // the place's two ends along 5th Street
+    const P2 T2 = p2_meet(aNE, d1, wE, along), T3 = p2_meet(p2_add(aNE, n1, WK), d1, wE, along), T5 = p2_meet(aSW, d1, wE, along), T6 = p2_meet(Ps, n1, wE, along);
+    { P2 q[4] = {SEn, p2(gS, E), g(gS, WK), T2}; chase_add(rd, PV_WALK, 4, q); }                              // 5th Street's east walk between the two streets
+    { P2 q[4] = {T2, T3, p2_add(Pn, n1, WK), Pn}; chase_add(rd, PV_WALK, 4, q); }                             // along Chase Avenue's north-east side
+    { P2 q[4] = {g(gS, WK), g(gS, LH), p2_add(g(gS, LH), along, -WK), p2_add(g(gS, WK), along, -WK)}; chase_add(rd, PV_WALK, 4, q); }      // round into Hayes Avenue, its south side
+    { P2 q[4] = {p2(gN, E), p2(Z1, E), p2(Z1, E + WK), g(gN, WK)}; chase_add(rd, PV_WALK, 4, q); }            // north of Hayes Avenue
+    { P2 q[4] = {g(gN, WK), p2_add(g(gN, WK), along, WK), p2_add(g(gN, LH), along, WK), g(gN, LH)}; chase_add(rd, PV_WALK, 4, q); }
+    { P2 q[4] = {p2(Z0, E), SEs, T5, p2(Z0, E + WK)}; chase_add(rd, PV_WALK, 4, q); }                         // south of Chase Avenue: the sharp corner
+    { P2 q[3] = {T5, Ps, T6}; chase_add(rd, PV_WALK, 3, q); }
+    // west of it: Chase Avenue's mouth with Hayes Avenue's in it (the two meet 10 m from the kerb), out to a line square
+    // across Chase Avenue a metre beyond Hayes Avenue's north edge, and Hayes Avenue's own west of Chase Avenue
+    const P2 NWs = p2_meet(bSW, d2, kW, along), NWn = p2_meet(bNE, d2, kW, along);
+    const P2 W3 = p2_meet(bNE, d2, p2(hN, 0), across), Q = p2_meet(bSW, d2, p2(hN, 0), across), W9 = p2_meet(bSW, d2, p2(hS, 0), across);
+    const P2 W5 = p2_add(Q, d2, 1.0), W4 = p2_add(W5, n2, 2 * HC); const double eH = Q.e - 1.5;
+    const int pNW = chase_portal(rd, W5, W4), pHW = chase_portal(rd, p2(hS, eH), p2(hN, eH));
+    { P2 q[4] = {NWs, NWn, W4, W5}; chase_add(rd, PV_MAIN, 4, q, pNW); }
+    { P2 q[3] = {NWn, p2(hN, -E), W3}; chase_add(rd, PV_MAIN, 3, q, pNW); }
+    { P2 q[4] = {W9, Q, p2(hN, eH), p2(hS, eH)}; chase_add(rd, PV_SIDE, 4, q, pHW); }
+    const P2 oSW = p2_add(NWs, n2, -WK), S2 = p2_meet(bSW, d2, wW, along), S3 = p2_meet(oSW, d2, wW, along), Y = p2_meet(oSW, d2, p2(hS - WK, 0), across);
+    const P2 Xp = p2_meet(p2_add(bNE, n2, WK), d2, wW, along);
+    { P2 q[4] = {p2(hN, -E), p2(Z1, -E), p2(Z1, -E - WK), p2(hN, -E - WK)}; chase_add(rd, PV_WALK, 4, q); }   // 5th Street's west walk north of Hayes Avenue: the other sharp corner
+    { P2 q[5] = {W3, W4, p2_add(W4, n2, WK), Xp, p2(hN, -E - WK)}; chase_add(rd, PV_WALK, 5, q); }            // along Chase Avenue's north-east side
+    { P2 q[4] = {p2(Z0, -E), NWs, S2, p2(Z0, -E - WK)}; chase_add(rd, PV_WALK, 4, q); }                       // south of Chase Avenue
+    { P2 q[4] = {S2, W9, Y, S3}; chase_add(rd, PV_WALK, 4, q); }                                              // along its south-west side
+    { P2 q[4] = {W9, Y, p2(hS - WK, eH), p2(hS, eH)}; chase_add(rd, PV_WALK, 4, q); }                         // round into Hayes Avenue, its south side
+    { P2 q[3] = {Q, p2_meet(bSW, d2, p2(0, eH), along), p2(hN, eH)}; chase_add(rd, PV_WALK, 3, q); }          // the point between Hayes Avenue and Chase Avenue
+    // no pole of the overhead in the streets beyond the mouths
+    { P2 q[4] = {p2_add(Ps, n1, -0.6), p2_add(Pn, n1, 0.6), p2_add(p2_add(Pn, n1, 0.6), d1, 30), p2_add(p2_add(Ps, n1, -0.6), d1, 30)}; chase_add(rd, PV_CLEAR, 4, q); }
+    { P2 q[4] = {p2_add(W5, n2, -0.6), p2_add(W4, n2, 0.6), p2_add(p2_add(W4, n2, 0.6), d2, 30), p2_add(p2_add(W5, n2, -0.6), d2, 30)}; chase_add(rd, PV_CLEAR, 4, q); }
+    { P2 q[4] = {g(gS - 0.6, LH), g(gN + 0.6, LH), g(gN + 0.6, LH + 30), g(gS - 0.6, LH + 30)}; chase_add(rd, PV_CLEAR, 4, q); }
+    { P2 q[4] = {p2(hS - 0.6, eH), p2(hN + 0.6, eH), p2(hN + 0.6, eH - 30), p2(hS - 0.6, eH - 30)}; chase_add(rd, PV_CLEAR, 4, q); }
+    CHASE_A = s0 + Z0; CHASE_B = s0 + Z1;
+    PZONE[3] = PaveZone{CHASE_A, CHASE_B, (int)(s0 / SECTION_LEN)};
+    // The signal's four posts. The map has the junction where Chase Avenue meets Hayes Avenue west of the tracks, and posts
+    // at the corners of a box about that point stood one in 5th Street's roadway beside the southbound track and one in
+    // Hayes Avenue's. They stand on the walks: at Chase Avenue's two sides west of 5th Street (as they were), on 5th
+    // Street's east walk between the two streets, and on the point between Hayes Avenue and Chase Avenue.
+    CHASE_JUNCTION = chase_at(rd, c2);
+    CHASE_SIGNAL[0] = chase_at(rd, p2_add(p2_add(W3, d2, 3.5), n2, 1.2)); CHASE_SIGNAL[3] = chase_at(rd, p2_add(p2_add(W9, d2, -3.0), n2, -1.2));
+    CHASE_SIGNAL[1] = chase_at(rd, p2(SEn.u + 2.0, E + 1.35)); CHASE_SIGNAL[2] = chase_at(rd, p2(hN + 0.55, eH + 0.45));
+}
+// 5th Street's kerbs, walks and standing cars give way to the place between its two ends
+static bool chase_street_gap(const RouteData& rd, double& a, double& b) { pave_init(rd); a = CHASE_A; b = CHASE_B; return CHASE_ON; }
 static void pave_init(const RouteData& rd) {
     if (PAVE_GEN == LINE_GEN) return;
-    PAVE_GEN = LINE_GEN; NPAVE = 0; NPPORT = 0;
+    PAVE_GEN = LINE_GEN; NPAVE = 0; NPPORT = 0; CHASE_ON = false;
+    for (int k = 0; k < PAVE_ZONES; k++) { PZONE[k].first = PZONE[k].last = 0; PZONE[k].sec = -1; }
     const double sa = ROUTE_STREET0 + STREET_LINK_A, sb = ROUTE_STREET0 + STREET_LINK_B;
     if (LINE != LINE_MAIN || route_length(rd) < sb + 100) return;
     Frame fa = route_frame(rd, sa), fb = route_frame(rd, sb);
@@ -2547,8 +2668,12 @@ static void pave_init(const RouteData& rd) {
         pave_rect(PV_CLEAR, 2, xc - hw - 0.6, xc + hw + 0.6, zs, zs + 45);
         PZONE[2] = PaveZone{sb - 70, sb, (int)((sb - 35) / SECTION_LEN)};
     }
-    PAVE_X0 = PAVE_Z0 = 1e30; PAVE_X1 = PAVE_Z1 = -1e30;
-    for (int i = 0; i < NPAVE; i++) { PAVE_X0 = m_min(PAVE_X0, PAVE[i].x0); PAVE_X1 = m_max(PAVE_X1, PAVE[i].x1); PAVE_Z0 = m_min(PAVE_Z0, PAVE[i].z0); PAVE_Z1 = m_max(PAVE_Z1, PAVE[i].z1); }
+    pave_chase(rd);
+    for (int k = 0; k < PAVE_ZONES; k++) { PaveZone& Z = PZONE[k]; Z.first = NPAVE; Z.last = 0; Z.x0 = Z.z0 = 1e30; Z.x1 = Z.z1 = -1e30; }
+    for (int i = 0; i < NPAVE; i++) {                                       // (each place's pieces are added together)
+        PaveZone& Z = PZONE[PAVE[i].zone]; Z.first = m_min(Z.first, i); Z.last = m_max(Z.last, i + 1);
+        Z.x0 = m_min(Z.x0, PAVE[i].x0); Z.x1 = m_max(Z.x1, PAVE[i].x1); Z.z0 = m_min(Z.z0, PAVE[i].z0); Z.z1 = m_max(Z.z1, PAVE[i].z1);
+    }
 }
 // how far (x, z) lies outside a piece (0 or less: inside it)
 static double pave_out(const PavePiece& q, double x, double z) {
@@ -2563,18 +2688,21 @@ static double pave_out(const PavePiece& q, double x, double z) {
 // (a street that comes in laps half a metre onto the roadway it meets: cut off where its middle line is that far in)
 static bool pave_cut_at(const RouteData& rd, double x, double z) {
     pave_init(rd);
-    if (!NPAVE || x < PAVE_X0 || x > PAVE_X1 || z < PAVE_Z0 || z > PAVE_Z1) return false;
+    const int zm = NPAVE ? pave_near(x, z, 0) : 0;
+    if (!zm) return false;
     bool in = false;
-    for (int i = 0; i < NPAVE && !in; i++) { const PavePiece& q = PAVE[i]; in = q.kind <= PV_MAIN && x >= q.x0 && x <= q.x1 && z >= q.z0 && z <= q.z1 && pave_out(q, x, z) <= 0; }
+    for (int i = 0; i < NPAVE && !in; i++) { const PavePiece& q = PAVE[i]; in = (zm >> q.zone & 1) && q.kind <= PV_MAIN && x >= q.x0 && x <= q.x1 && z >= q.z0 && z <= q.z1 && pave_out(q, x, z) <= 0; }
     if (!in) return false;
-    for (int i = 0; i < NPPORT; i++) if (seg_dist(x, z, PPORT[i].ax, PPORT[i].az, PPORT[i].bx, PPORT[i].bz) < 0.5) return false;
+    for (int i = 0; i < NPPORT; i++) if ((zm >> PPORT[i].zone & 1) && seg_dist(x, z, PPORT[i].ax, PPORT[i].az, PPORT[i].bx, PPORT[i].bz) < 0.5) return false;
     return true;
 }
 // the level a street is brought to where it comes into one of these places, and how fully (0: not near one)
-static double pave_road_level(const RouteData& rd, double x, double z, double& k) {
+static double pave_road_level(const RouteData& rd, double x, double z, double& k, int only) {      // (only: one place's mouths; -1 any)
     pave_init(rd); k = 0; double lev = 0;
-    if (!NPAVE || x < PAVE_X0 - 40 || x > PAVE_X1 + 40 || z < PAVE_Z0 - 40 || z > PAVE_Z1 + 40) return 0;
+    const int zm = NPAVE ? pave_near(x, z, 40) & (only < 0 ? ~0 : 1 << only) : 0;
+    if (!zm) return 0;
     for (int i = 0; i < NPPORT; i++) {
+        if (!(zm >> PPORT[i].zone & 1)) continue;
         double d = seg_dist(x, z, PPORT[i].ax, PPORT[i].az, PPORT[i].bx, PPORT[i].bz), u = m_clamp((d - 5.0) / X_RAMP, 0, 1), kk = 1 - u * u * (3 - 2 * u);
         if (kk > k) { k = kk; lev = PPORT[i].level + 0.012; }
     }
@@ -2583,11 +2711,12 @@ static double pave_road_level(const RouteData& rd, double x, double z, double& k
 // how far outside their roadways and walks (0 on them; 1e9 nowhere near)
 static double pave_dist(const RouteData& rd, double x, double z) {
     pave_init(rd);
-    if (!NPAVE || x < PAVE_X0 - 60 || x > PAVE_X1 + 60 || z < PAVE_Z0 - 60 || z > PAVE_Z1 + 60) return 1e9;
+    const int zm = NPAVE ? pave_near(x, z, 60) : 0;
+    if (!zm) return 1e9;
     double best = 1e9;
     for (int i = 0; i < NPAVE; i++) {
         const PavePiece& q = PAVE[i];
-        if (q.kind > PV_WALK) continue;
+        if (q.kind > PV_WALK || !(zm >> q.zone & 1)) continue;
         double dx = m_max(m_max(q.x0 - x, x - q.x1), 0.0), dz = m_max(m_max(q.z0 - z, z - q.z1), 0.0);
         if (dx * dx + dz * dz > best * best) continue;
         double o = pave_out(q, x, z);
@@ -2599,8 +2728,9 @@ static double pave_dist(const RouteData& rd, double x, double z) {
 // may a pole of the overhead not stand here: on a roadway, an apron, the alley, or in the mouth of a street
 static bool pave_blocked(const RouteData& rd, double x, double z) {
     pave_init(rd);
-    if (!NPAVE || x < PAVE_X0 || x > PAVE_X1 || z < PAVE_Z0 || z > PAVE_Z1) return false;
-    for (int i = 0; i < NPAVE; i++) { const PavePiece& q = PAVE[i]; if (q.kind != PV_WALK && x >= q.x0 - 0.5 && x <= q.x1 + 0.5 && z >= q.z0 - 0.5 && z <= q.z1 + 0.5 && pave_out(q, x, z) <= 0.5) return true; }
+    const int zm = NPAVE ? pave_near(x, z, 0.5) : 0;
+    if (!zm) return false;
+    for (int i = 0; i < NPAVE; i++) { const PavePiece& q = PAVE[i]; if ((zm >> q.zone & 1) && q.kind != PV_WALK && x >= q.x0 - 0.5 && x <= q.x1 + 0.5 && z >= q.z0 - 0.5 && z <= q.z1 + 0.5 && pave_out(q, x, z) <= 0.5) return true; }
     return false;
 }
 // A support of the overhead has a pole either side, 3.6 m out from the outer tracks, each set farther out, a metre at a
@@ -2635,7 +2765,20 @@ static double pave_y(const PaveCtx& c, double x, double z) {
             base += (PPORT[i].level - base) * wp * wt;
         }
     }
-    if (q.kind == PV_WALK) { double u = m_clamp((a.d - (X_HALF + 0.3)) / 1.2, 0, 1); return base + 0.15 * u * u * (3 - 2 * u); }      // dropped to the roadway where a track comes through
+    if (q.kind == PV_WALK) {                                                // dropped to the roadway where a track comes through
+        double u = m_clamp((a.d - (X_HALF + 0.3)) / 1.2, 0, 1), h = 0.15 * u * u * (3 - 2 * u);
+        // (5th Street and Chase Avenue: and eased down, over 2 m, to the plain walk of the street that runs on, where the
+        // place ends across a street: the plain walks lie a centimetre over their roadways, and a walk a kerb's height up
+        // ended there in a step)
+        for (int i = 0; i < NPPORT && q.zone == 3; i++) {
+            const PavePortal& P = PPORT[i]; if (P.zone != 3) continue;
+            double dx = P.bx - P.ax, dz = P.bz - P.az, l = m_sqrt(dx * dx + dz * dz); if (l < 1e-6) continue;
+            dx *= 3.7 / l; dz *= 3.7 / l;                                   // (the line of the mouth carried on across the walks either side)
+            double d = seg_dist(x, z, P.ax - dx, P.az - dz, P.bx + dx, P.bz + dz), v = m_clamp((d - 0.25) / 2.0, 0, 1);
+            h = m_min(h, 0.012 + (0.15 - 0.012) * v * v * (3 - 2 * v));
+        }
+        return base + h;
+    }
     if (q.kind == PV_ALLEY) { double u = m_clamp((a.d - X_HALF) / 12.0, 0, 1), k = 1 - u * u * (3 - 2 * u); return (world_road_ground(*c.w, x, z) + 0.10) * (1 - k) + base * k; }
     return base;
 }
@@ -2644,7 +2787,7 @@ static void pave_emit(const PaveCtx& c, const XV* P, int n, bool floor, Col col)
     u32 v0 = 0;
     for (int i = 0; i < n; i++) {
         double h = hash2((int)m_floor(P[i].x * 2.0), (int)m_floor(P[i].z * 2.0));
-        u32 v = c.mb->vert(V3{P[i].x, pave_y(c, P[i].x, P[i].z) - (floor ? 0.045 : 0), P[i].z} - c.anchor, V3{0, 1, 0}, floor ? col : scale(col, 0.98 + 0.04 * h));
+        u32 v = c.mb->vert(V3{P[i].x, pave_y(c, P[i].x, P[i].z) - (floor ? 0.045 : 0), P[i].z} - c.anchor, V3{0, 1, 0}, floor || c.pc->port >= 0 ? col : scale(col, 0.98 + 0.04 * h));      // (a street's mouth in its street's own surface: of one colour, as the street is)
         if (!i) v0 = v;
     }
     for (int i = 1; i + 1 < n; i++) c.mb->tri(v0, v0 + (u32)i, v0 + (u32)i + 1);
@@ -2685,14 +2828,33 @@ static void build_paved_places(MeshBuilder& mb, const World& w, int idx, V3 anch
     const Col brick = snowed(rgb(0.42, 0.27, 0.22), 0.32), asphalt = snowed(rgb(0.31, 0.31, 0.32), 0.32), slab = snowed(rgb(0.60, 0.59, 0.56), 0.32);
     const Col walk = snowed(rgb(0.62, 0.61, 0.58), 0.6), kerbc = rgb(0.70, 0.69, 0.66), alley = snowed(rgb(0.58, 0.57, 0.54), 0.5);
     const Col side = snowed(rgb(0.385, 0.385, 0.385), 0.32), mainc = snowed(rgb(0.49, 0.48, 0.46), 0.32);      // (as build_roads colours a side street and a main one)
-    for (int zi = 0; zi < 3; zi++) {
-        if (PZONE[zi].sec != idx) continue;
+    for (int zi = 0; zi < PAVE_ZONES; zi++) {
+        if (PZONE[zi].sec != idx || PZONE[zi].last <= PZONE[zi].first) continue;
         pave_gather(rd, X, XM, PZONE[zi].s0 - 45, PZONE[zi].s1 + 45);
         for (int pi = 0; pi < NPAVE; pi++) {
             const PavePiece& q = PAVE[pi];
             if (q.zone != zi || q.kind == PV_CLEAR) continue;
             PaveCtx c = {&mb, &w, &rd, &X, &q, anchor};
-            const Col col = q.kind == PV_BRICK ? brick : q.kind == PV_WALK ? walk : q.kind == PV_ALLEY ? alley : q.kind == PV_SIDE ? side : q.kind == PV_MAIN ? mainc : asphalt;
+            Col col = q.kind == PV_BRICK ? brick : q.kind == PV_WALK ? walk : q.kind == PV_ALLEY ? alley : q.kind == PV_SIDE ? side : q.kind == PV_MAIN ? mainc : asphalt;
+            // a street's mouth in that street's own surface: the colour build_roads gives the street whose middle line
+            // passes through the middle of the line the place ends on there
+            if (q.port >= 0 && q.port < NPPORT) {
+                const SceneData& sc = *w.scene; const PavePortal& P = PPORT[q.port]; const double mx = (P.ax + P.bx) / 2, mz = (P.az + P.bz) / 2; bool found = false;
+                for (int k = idx - 1; k <= idx + 1 && !found; k++) {
+                    if (k < 0 || k >= sc.nsec) continue;
+                    for (int r = sc.roadSec[k]; r < sc.roadSec[k + 1] && !found; r++) {
+                        const SceneRoad& road = sc.roads[r];
+                        if (road.kind > 3 || (road.flags & (ROAD_WITH_TRACK | ROAD_BRIDGE | ROAD_TUNNEL))) continue;
+                        const float* pp = sc.rpts + road.first * 2;
+                        for (int i = 0; i + 1 < road.n && !found; i++) found = seg_dist(mx, mz, pp[i * 2], pp[i * 2 + 1], pp[i * 2 + 2], pp[i * 2 + 3]) < 1.0;
+                        if (!found) continue;
+                        const double h = hash2(r, 5);
+                        Col c = road.kind <= 1 ? rgb(0.47 + 0.04 * h, 0.46 + 0.04 * h, 0.44 + 0.04 * h) : rgb(0.36 + 0.05 * h, 0.36 + 0.05 * h, 0.36 + 0.05 * h);
+                        if (road.flags & ROAD_BRICK) c = rgb(0.42, 0.27, 0.22);
+                        col = snowed(c, 0.32, h);
+                    }
+                }
+            }
             const double CELL = 2.5;
             for (double cz = m_floor(q.z0 / CELL) * CELL; cz < q.z1; cz += CELL)
                 for (double cx = m_floor(q.x0 / CELL) * CELL; cx < q.x1; cx += CELL) {
@@ -2728,7 +2890,24 @@ static void build_paved_places(MeshBuilder& mb, const World& w, int idx, V3 anch
                 for (int k = 0; k < m; k++) {
                     double xa = q.x[i] + (q.x[j] - q.x[i]) * k / m, za = q.z[i] + (q.z[j] - q.z[i]) * k / m, xb = q.x[i] + (q.x[j] - q.x[i]) * (k + 1) / m, zb = q.z[i] + (q.z[j] - q.z[i]) * (k + 1) / m;
                     V3 ta = V3{xa, pave_y(c, xa, za), za} - anchor, tb = V3{xb, pave_y(c, xb, zb), zb} - anchor; const V3 dn = {0, -0.42, 0};
-                    mb.quad(ta + dn, tb + dn, tb, ta, sidec);
+                    Col fc = sidec; bool flip = false;
+                    if (zi == 3 && q.kind == PV_WALK && len > 1e-6) {
+                        // (5th Street and Chase Avenue) What a walk's edge faces, 35 cm out from it: another walk of the place
+                        // (no face: the two are one walk), a roadway (the kerb's face), or the ground: the back of the walk, or
+                        // its end across a street that runs on, in the colour of the land there, as a plain walk's edge is
+                        double ox = -(q.z[j] - q.z[i]) / len, oz = (q.x[j] - q.x[i]) / len, mx = (xa + xb) / 2, mz = (za + zb) / 2;
+                        if (pave_out(q, mx + ox * 0.35, mz + oz * 0.35) <= 0) { ox = -ox; oz = -oz; flip = true; }       // (and the face is wound to be lit from outside, as the kerbs of the street beside it are)
+                        const double px = mx + ox * 0.35, pz = mz + oz * 0.35; bool inWalk = false, inRoad = false;
+                        for (int o = PZONE[zi].first; o < PZONE[zi].last && !inWalk; o++) {
+                            const PavePiece& u = PAVE[o]; if (o == pi || u.kind > PV_WALK || pave_out(u, px, pz) > 0.02) continue;
+                            if (u.kind == PV_WALK) inWalk = true; else inRoad = true;
+                        }
+                        if (inWalk) continue;
+                        double ps, pl; route_locate(rd, px, pz, ps, pl); const StreetRun* sr = street_run(ps);
+                        if (sr && m_abs(pl - lat_street(rd, ps)) < sr->half + 0.05) inRoad = true;
+                        if (!inRoad) fc = ground_colour(px, pz, ps, 0.5, 0.5, 0.25);
+                    }
+                    if (flip) mb.quad(tb + dn, ta + dn, ta, tb, fc); else mb.quad(ta + dn, tb + dn, tb, ta, fc);
                 }
             }
         }
@@ -2799,7 +2978,7 @@ static bool road_points(const World& w, const SceneRoad& road, Vec<V3>& pts, Vec
         LAT.push(lat); TS.push(ts); RAW.push(road_adjust(w, pts[i].x, pts[i].z, pts[i].y, false));
         pts[i].y = road_adjust(w, pts[i].x, pts[i].z, pts[i].y);
         if (road.kind <= 3) pts[i].y = m_max(pts[i].y, landing_hold(w, pts[i].x, pts[i].z));      // held up to a river bridge's landing
-        if (road.kind <= 3) { double pk, pl = pave_road_level(rd, pts[i].x, pts[i].z, pk); if (pk > 0) pts[i].y += (pl - (road.kind <= 1 ? 0.15 : 0.13) - pts[i].y) * pk; }      // Milwaukee: into a paved place where the tracks cross an intersection, at its mouth's level
+        if (road.kind <= 3) { double pk, pl = pave_road_level(rd, pts[i].x, pts[i].z, pk, -1); if (pk > 0) pts[i].y += (pl - (road.kind <= 1 ? 0.15 : 0.13) - pts[i].y) * pk; }      // Milwaukee: into a paved place where the tracks cross an intersection, at its mouth's level
         // how far the street stands above the lowest ground across its width
         V3 dd = pts[i < pts.n - 1 ? i + 1 : i] - pts[i > 0 ? i - 1 : i]; dd.y = 0;
         V3 across = normalize(cross(dd, V3{0, 1, 0}));
@@ -3091,6 +3270,7 @@ static void street_lamps(MeshBuilder& mb, MeshBuilder& lt, const World& w, int i
             if (!populated(w, idx, c.x, c.z) || at_junction(w, idx, c.x, c.z, 6)) continue;      // not standing in a cross street
             double ts, tlat; route_locate(*w.route, c.x, c.z, ts, tlat);
             if (tlat > route_left(*w.route, ts) - 9 && tlat < 9) continue;         // not on the railway
+            if (pave_cut_at(*w.route, c.x, c.z)) continue;                         // nor where the street is part of one of Milwaukee's paved places (it is not drawn there)
             V3 rt = normalize(cross(d, V3{0, 1, 0})) * (double)side, o = c + rt * (road.width / 2 + 0.7) - anchor;
             lamp_post(mb, lt, o, normalize(d), rt, ts < ROUTE_SOUTH0 + 4200, c + rt * (road.width / 2 - 0.8) - anchor + V3{0, 0.24, 0});
         }
@@ -3342,6 +3522,9 @@ static void build_roads(MeshBuilder& mb, MeshBuilder& lt, const World& w, int id
             const RouteData& rd = *w.route;
             auto in = [&](V3 p) { double s_, l_; route_locate(rd, p.x, p.z, s_, l_); const StreetRun* sr = street_run(s_); return (sr && sr->pave != 2 && m_abs(l_ - lat_street(rd, s_)) < sr->half + 0.1) || pave_cut_at(rd, p.x, p.z); };      // (not the viaduct: a street down in the valley passes under it)
             Vec<V3> run; Vec<double> rdrop; bool was = in(pts[0]);
+            // (a street that lies wholly in the track street and a paved place beside it is not drawn at all: today's bend of
+            // 5th Street into Chase Avenue, 91.14 mi, which begins in the one and ends in the other)
+            { bool all = was; for (int i = 1; i < pts.n && all; i++) all = in(pts[i]); if (all) cut = true; }
             if (!was) { run.push(pts[0]); rdrop.push(drop[0]); }
             for (int i = 1; i < pts.n; i++) {
                 bool now = in(pts[i]);
@@ -3411,12 +3594,15 @@ static void stop_sign(MeshBuilder& mb, V3 foot, V3 facing) {
     mb.quad(c + facing * 0.003 - x * 0.19 - V3{0, 0.045, 0}, c + facing * 0.003 + x * 0.19 - V3{0, 0.045, 0}, c + facing * 0.003 + x * 0.19 + V3{0, 0.045, 0}, c + facing * 0.003 - x * 0.19 + V3{0, 0.045, 0}, rgb(0.08, 0.08, 0.08));   // STOP
 }
 V3 world_signal_corner(const SceneJunction& J, int k) {        // corner k (0..3) of a signal's posts
+    // (Milwaukee, 5th Street and Chase Avenue: on the walks of the paved place there, pave_chase)
+    if (CHASE_ON && J.ctrl == 2 && m_abs(J.x - CHASE_JUNCTION.x) < 6 && m_abs(J.z - CHASE_JUNCTION.z) < 6) return CHASE_SIGNAL[k & 3];
     double sa = (k & 1) ? 1 : -1, sb = (k & 2) ? 1 : -1;
     return V3{J.x + J.ax * sa * (J.bw + 1.6) + J.bx * sb * (J.aw + 1.6), 0, J.z + J.az * sa * (J.bw + 1.6) + J.bz * sb * (J.aw + 1.6)};
 }
 static void build_junctions(MeshBuilder& mb, MeshBuilder& lt, const World& w, int idx, V3 anchor) {
     const SceneData& sc = *w.scene;
     if (!sc.junctionSec || idx >= sc.nsec) return;
+    pave_init(*w.route);
     Col green = rgb(0.13, 0.20, 0.14), olive = rgb(0.24, 0.27, 0.16), lens = rgb(0.10, 0.10, 0.09);
     for (int j = sc.junctionSec[idx]; j < sc.junctionSec[idx + 1]; j++) {
         const SceneJunction& J = sc.junctions[j];
@@ -3451,7 +3637,7 @@ static void build_junctions(MeshBuilder& mb, MeshBuilder& lt, const World& w, in
             V3 c = V3{J.x, 0, J.z} + a * (sa * (J.bw + 2.3)) + b * (sb * (J.aw + 2.3) * (J.ctrl == 2 ? 1.0 : 1.0));
             if (J.ctrl == 2) c = c + a * (sa * 2.5);                          // clear of the signal post
             double ts, tlat; route_locate(*w.route, c.x, c.z, ts, tlat);
-            if (!(tlat > route_left(*w.route, ts) - 9 && tlat < 9)) {
+            if (!(tlat > route_left(*w.route, ts) - 9 && tlat < 9) && !pave_blocked(*w.route, c.x, c.z)) {      // (nor in the roadway of one of Milwaukee's paved places)
                 V3 rt = normalize(V3{J.x - c.x, 0, J.z - c.z}) * -1.0;
                 lamp_post(mb, lt, ground(c) - V3{0, 0.16, 0} - anchor, b, rt, ts < ROUTE_SOUTH0 + 4200, ground(V3{J.x, 0, J.z}) + V3{0, 0.08, 0} - anchor);
             }
@@ -6735,6 +6921,14 @@ static void build_street(MeshBuilder& mb, MeshBuilder& lt, const World& w, int i
                     }
                 }
             }
+            // (5th Street, Chase Avenue and Hayes Avenue, 91.14 mi: one gap from end to end of the paved place there, which
+            // has the streets' mouths and the walks round its corners itself, pave_chase: no apron either)
+            double ca = 0, cb = 0; const bool chase = chase_street_gap(rd, ca, cb) && cb > a && ca < b;
+            if (chase) {
+                int m = 0;
+                for (int i = 0; i < ng; i++) if (g1[i] <= ca || g0[i] >= cb) { g0[m] = g0[i]; g1[m] = g1[i]; m++; }      // (a gap that reaches into it is one of its own streets')
+                ng = m; g0[ng] = ca; g1[ng] = cb; ng++;
+            }
             for (int i = 1; i < ng; i++) for (int j = i; j > 0 && g0[j] < g0[j - 1]; j--) { double t = g0[j]; g0[j] = g0[j - 1]; g0[j - 1] = t; t = g1[j]; g1[j] = g1[j - 1]; g1[j - 1] = t; }
             ProfPt kr[] = {{hw, -0.015, kerbc}, {hw, 0.135, kerbc}, {hw + 0.18, 0.135, kerbc}, {hw + 0.18, 0.135, walk}, {hw + 2.7, 0.135, walk}, {hw + 2.7, -0.40, scale(walk, 0.8)}};
             ProfPt kl[] = {{-hw - 2.7, -0.40, scale(walk, 0.8)}, {-hw - 2.7, 0.135, walk}, {-hw - 0.18, 0.135, walk}, {-hw - 0.18, 0.135, kerbc}, {-hw, 0.135, kerbc}, {-hw, -0.015, kerbc}};
@@ -6743,7 +6937,7 @@ static void build_street(MeshBuilder& mb, MeshBuilder& lt, const World& w, int i
             for (int i = 0; i <= ng; i++) {
                 double e0 = i < ng ? m_clamp(g0[i], a, b) : b, e1 = i < ng ? m_clamp(g1[i], a, b) : b;
                 if (e0 > u) { run(u, e0, kr, 3, 0.03); run(u, e0, kr + 3, 3, 0.03); run(u, e0, kl, 3, 0.03); run(u, e0, kl + 3, 3, 0.03); }
-                if (e1 > m_max(e0, u)) { run(m_max(e0, u), e1, ar, 2, 0.04); run(m_max(e0, u), e1, al, 2, 0.04); }
+                if (e1 > m_max(e0, u) && !(chase && i < ng && g0[i] == ca && g1[i] == cb)) { run(m_max(e0, u), e1, ar, 2, 0.04); run(m_max(e0, u), e1, al, 2, 0.04); }
                 u = m_max(u, e1);
             }
             // cars standing at both kerbs, facing the way the traffic runs (ASSUMED how many: about two slots in five)
@@ -6767,6 +6961,17 @@ static void build_street(MeshBuilder& mb, MeshBuilder& lt, const World& w, int i
             Frame f = route_frame(rd, s);
             double c = lat_street(rd, s), out = hw + (R.pave == 2 ? 1.35 : 0.55), top = WIRE_HEIGHT + 2.3;
             V3 pl = f.p + f.r * (c - out) - anchor, pr = f.p + f.r * (c + out) - anchor;
+            // (5th Street, Chase Avenue and Hayes Avenue: a pole that would stand in a street's mouth stands at the nearest
+            // corner within 6 m along the kerb, or failing that straight out, a metre at a time, on the far side of the
+            // mouth: one stood in Chase Avenue's roadway)
+            { double ca = 0, cb = 0;
+              if (R.pave == 0 && chase_street_gap(rd, ca, cb) && s > ca - 2 && s < cb + 2)
+                  for (int side = -1; side <= 1; side += 2) {
+                      V3 q0 = f.p + f.r * (c + side * out); bool ok = !pave_blocked(rd, q0.x, q0.z); V3 q = q0;
+                      for (int st = 1; st <= 24 && !ok; st++) { double d = (st + 1) / 2 * 0.5 * (st & 1 ? 1 : -1); Frame g = route_frame(rd, s + d); q = g.p + g.r * (lat_street(rd, s + d) + side * out); ok = !pave_blocked(rd, q.x, q.z); }
+                      for (int st = 1; st <= 18 && !ok; st++) { q = f.p + f.r * (c + side * (out + st)); ok = !pave_blocked(rd, q.x, q.z); }
+                      if (ok) (side < 0 ? pl : pr) = q - anchor;
+                  } }
             post(mb, pl + V3{0, -0.3, 0}, top + 0.3, 0.13, iron); post(mb, pr + V3{0, -0.3, 0}, top + 0.3, 0.13, iron);
             V3 hl = pl + V3{0, top - 0.25, 0}, hr = pr + V3{0, top - 0.25, 0};
             V3 w0 = wire_at_support(rd, k, 1) - anchor + V3{0, 0.22, 0}, w1 = wire_at_support(rd, k, 0) - anchor + V3{0, 0.22, 0};

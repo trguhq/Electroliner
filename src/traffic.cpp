@@ -21,6 +21,8 @@ struct TPath {
     int ncross; double crossD[6]; int crossI[6];                  // gated crossings of our line
     float gate[6][2];                                             // how far before the crossing's middle the gate arm stands across this street, for a vehicle going up it (0) and down it (1)
     int nrail; double railD[4], railS[4];                         // other places it crosses our tracks at grade
+    float railZ[4];                                               // how far along the street, either way from that place, a vehicle standing is on the crossing: 8 m where the street crosses square (clear of the track street's kerbs), more on the slant
+    float railOff[4], railCos[4];                                 // (for the tools) how far along the street the mapped point before that place lies from it; how nearly the street runs along the line there (1: along it)
     int ctl0, nctl;                                               // its traffic signals and stop signs, in order along it
     int car0[2], ncar[2];                                         // its cars, each way
     double s0, s1;                                                // the stretch of our line it runs beside
@@ -546,6 +548,8 @@ const Mesh* traffic_beacon(const Traffic& t, int i, double clock) {
 V3 traffic_beacon_at(const Traffic& t, int i) { return t.cars[i].kind == V_FIRE ? BEACON_AT_FIRE : BEACON_AT_POLICE; }
 bool traffic_active(const Traffic& t, int i) { return t.cars[i].on; }
 
+bool TRAFFIC_OLD_RAILS = false;     // for the tools: the ungated crossings of our tracks as they were found up to 0.2.79 (at the mapped point before each; none where a street crosses at under 53 degrees)
+static const double TRAFFIC_RAIL_ALONG = 0.94;      // a street within 20 degrees of the line runs along it: it does not cross the tracks where its mapped line wanders over their middle
 Traffic* traffic_create(const World& w) {
     const SceneData& sc = *w.scene; const RouteData& rd = *w.route;
     Traffic* t = (Traffic*)el_alloc(sizeof(Traffic));
@@ -647,14 +651,36 @@ Traffic* traffic_create(const World& w) {
             double sm = (t->s[a] + t->s[b]) * 0.5, mid = (route_left(rd, sm)) * 0.5;
             if ((lat[a] - mid) * (lat[b] - mid) > 0 || m_abs(t->s[a] - t->s[b]) > 40) continue;
             // a street that runs along the track (Milwaukee: the track lies in it) and whose mapped line
-            // wanders across the middle of the tracks does not cross them: nobody waits there
-            if (m_abs(t->s[a] - t->s[b]) > 0.6 * (t->cum[b] - t->cum[a])) continue;
+            // wanders across the middle of the tracks does not cross them: nobody waits there.
+            // (not yet published) Where the track lies in a street's paving, a street that is not that street runs "along"
+            // only within 20 degrees of the line. It was within 53 everywhere (the piece taking the street more than 0.6 of
+            // its length along the line), which left out South Chase Avenue, a main street that crosses South 5th Street and
+            // its two tracks at 40 degrees (91.14 mi): its traffic knew nothing of the tracks, queued across them for the
+            // signal just beyond, and did not wait for a train. The street the track lies in is judged as before (its mapped
+            // line kinks across the middle of the tracks at up to 31 degrees, 6th Street at 92.45 mi, without its traffic
+            // crossing anything), and so is every street away from the paved track: there a slanting street may pass under
+            // the line where the ground under the track is at the rails (Chicago Avenue under the 'L' north of Howard Street).
+            const double along = m_abs(t->s[a] - t->s[b]) / m_max((double)(t->cum[b] - t->cum[a]), 1e-6);
+            if (along > (!TRAFFIC_OLD_RAILS && !p.street && world_track_paved(sm) ? TRAFFIC_RAIL_ALONG : 0.6)) continue;
             double rail = route_frame(rd, sm).p.y;
             if (m_abs((t->h[a] + t->h[b]) * 0.5 - rail) > 1.5) continue;              // over or under it on a bridge
             bool gated = false;
             for (int c = 0; c < p.ncross; c++) if (m_abs(p.crossD[c] - t->cum[a]) < 30) gated = true;
             if (gated) continue;
-            p.railD[p.nrail] = t->cum[a]; p.railS[p.nrail++] = sm;
+            // (not yet published) The place is where the street's line crosses the middle of the tracks. It was taken as the
+            // mapped point before it, and a street's points stand 8 to 12 m apart: West Lincoln Avenue's (91.22 mi) lies
+            // 10.7 m east of the middle, so a vehicle coming from the west took the tracks to be that much further on,
+            // and when a train was near drew up 9 m short of there: on the southbound track, where the train ran through it.
+            const double u = m_clamp((lat[a] - mid) / (lat[a] - lat[b]), 0, 1), off = u * (t->cum[b] - t->cum[a]);
+            p.railOff[p.nrail] = (float)off; p.railCos[p.nrail] = (float)along;
+            // (not yet published) How much of the street is the crossing: 8 m either way from the middle of the tracks where
+            // it crosses square, which stands a vehicle clear of the kerbs of a street the track lies in. A street on the
+            // slant takes more of its length to come as far from the tracks, and a vehicle keeps 1.7 m right of the street's
+            // line, which on the slant is nearer the tracks beyond them: both allowed for (Chase Avenue, at 40 degrees:
+            // 14.6 m; it was 8 m for every crossing, and the third vehicle of a queue for the signal beyond stood with its
+            // tail over the southbound track's edge).
+            p.railZ[p.nrail] = TRAFFIC_OLD_RAILS ? 8.0f : (float)((8.0 + 1.7 * along) / m_sqrt(m_max(1 - along * along, 0.05)));
+            p.railD[p.nrail] = t->cum[a] + (TRAFFIC_OLD_RAILS ? 0 : off); p.railS[p.nrail++] = t->s[a] + (t->s[b] - t->s[a]) * u;
         }
         // its controls
         p.ctl0 = ci; p.nctl = 0;
@@ -760,7 +786,7 @@ void traffic_step(Traffic& t, const Crossing* cr, const double* spans, int nspan
                 double zc[10], zin[10], zout[10], gin[10]; int nz = 0;
                 const int di = c.dir > 0 ? 0 : 1;
                 for (int k = 0; k < p.ncross; k++) { zc[nz] = (p.crossD[k] - c.d) * c.dir; gin[nz] = p.gate[k][di]; zin[nz] = m_max(8.0, p.gate[k][di] + 0.5); zout[nz++] = m_max(8.0, p.gate[k][1 - di] + 0.5); }
-                for (int k = 0; k < p.nrail; k++) { zc[nz] = (p.railD[k] - c.d) * c.dir; gin[nz] = 8; zin[nz] = 8; zout[nz++] = 8; }
+                for (int k = 0; k < p.nrail; k++) { zc[nz] = (p.railD[k] - c.d) * c.dir; gin[nz] = p.railZ[k]; zin[nz] = p.railZ[k]; zout[nz++] = p.railZ[k]; }
                 auto clearOf = [&](double fs) {                      // fs: how far it may go before it must stand; less, if it would stand on a crossing there
                     for (int z = 0; z < nz; z++) if (zc[z] > zin[z] + 1 + half && fs + half > zc[z] - zin[z] && fs - half < zc[z] + zout[z]) fs = m_min(fs, zc[z] - zin[z] - 1 - half);
                     return fs;
@@ -788,10 +814,10 @@ void traffic_step(Traffic& t, const Crossing* cr, const double* spans, int nspan
                 }
                 for (int k = 0; k < p.nrail; k++) {                  // a train near an ungated crossing of our tracks
                     double toTrack = (p.railD[k] - c.d) * c.dir;
-                    if (toTrack < 6 || toTrack > 120) continue;
+                    if (toTrack < p.railZ[k] - 2 || toTrack > 120) continue;
                     bool train = false;
                     for (int j = 0; j < nspans; j++) if (p.railS[k] > spans[j * 2] && p.railS[k] < spans[j * 2 + 1]) train = true;
-                    if (train) { double v = m_sqrt(2 * 2.6 * m_max(toTrack - 9 - half, 0)); limit = m_min(limit, v); rails = m_min(rails, v); }
+                    if (train) { double v = m_sqrt(2 * 2.6 * m_max(toTrack - (p.railZ[k] + 1) - half, 0)); limit = m_min(limit, v); rails = m_min(rails, v); }
                 }
                 for (int k = 0; k < p.nctl; k++) {                   // the next signal or stop sign
                     const SceneTCtl& tc = sc.tctls[p.ctl0 + k];
@@ -861,6 +887,18 @@ void traffic_car_state(const Traffic& t, int i, double clock, double* out) {
     for (int k = 0; k < p.ncross; k++) { double a = (p.crossD[k] - c.d) * c.dir; if (a > -8 && a < out[12]) out[12] = a;
         if (a > -p.gate[k][c.dir > 0 ? 1 : 0] && a < out[16]) { out[16] = a; out[14] = p.crossI[k]; out[15] = p.gate[k][c.dir > 0 ? 0 : 1]; } }
     for (int k = 0; k < p.nrail; k++) { double a = (p.railD[k] - c.d) * c.dir; if (a > -8 && a < out[12]) out[12] = a; }
+}
+// For the tools: every place a street with traffic crosses our tracks on the level without gates. out, seven figures each:
+// the street, where along our line, how far along the street, how far short of there the mapped point before it lies,
+// how nearly the street runs along the line there (the cosine of the angle), the street's class, how far either way along
+// the street counts as on the crossing. Returns how many.
+int traffic_tool_rails(const Traffic& t, double* out, int cap) {
+    int n = 0;
+    for (int i = 0; i < t.npaths; i++) for (int k = 0; k < t.paths[i].nrail && n < cap; k++, n++) {
+        const TPath& p = t.paths[i]; double* o = out + n * 7;
+        o[0] = i; o[1] = p.railS[k]; o[2] = p.railD[k]; o[3] = p.railOff[k]; o[4] = p.railCos[k]; o[5] = p.kind; o[6] = p.railZ[k];
+    }
+    return n;
 }
 double traffic_car_speed(const Traffic& t, int i) { return t.cars[i].v; }
 const Mesh& traffic_mesh(const Traffic& t, int i) {
