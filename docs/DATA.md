@@ -11245,14 +11245,14 @@ The owner asked (23 December 2026) to "include audio settings section starting f
   so after a reload; on again, the tune belonging to the screen comes back; the Sound switch silences everything and
   unlights all five speaker buttons, and a speaker button moves the Settings switch in turn. No page errors.
 
-## Settings' first group is "Graphics" (not yet published)
+## Settings' first group is "Graphics" (0.2.74)
 
 The owner asked (23 December 2026) that the "render quality section = graphics": the first group of Settings is headed
 Graphics, and the quality slider keeps its own name, "Render quality", on a line under the heading. The switches for the
 dynamic lights, when they come, go in this group under the slider. Checked on a phone's page and a desktop's: the groups
 read Graphics, Audio, Display, Buildings.
 
-## A dynamic headlight, as an option being tried (not yet published)
+## A dynamic headlight, as an option being tried (0.2.74)
 
 The owner's words of 23 December 2026: "feasibility of dynamic lighting for headlight beam to replace static rendered
 "spot"?", then "add dynamic headlight as option, default to off for now and i will test" and "option under the render
