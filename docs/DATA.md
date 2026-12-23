@@ -11409,7 +11409,7 @@ were looked at beside them. **Not checked:** a real phone or a real graphics chi
 the Evanston line beyond one render from a CTA car's cab; the tests (`make check` and the drives are run once for the
 group at publish time, as the working notes now have it).
 
-## The dynamic lights on by default (not yet published)
+## The dynamic lights on by default (0.2.75)
 
 The owner tried the two switches of 0.2.74 and asked (23 December 2026): "make dynamic headlights the default to on for
 both self and other it works great". Both are now on unless a visitor has switched one off (a stored choice is kept; a
