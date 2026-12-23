@@ -241,6 +241,16 @@ const VQ = '?v=' + (new URL(document.currentScript.src).searchParams.get('v') ||
   try { beam.self = localStorage.getItem('electroliner.beam') !== '0'; beam.other = localStorage.getItem('electroliner.beamOther') !== '0'; } catch (x) {}
   if (beam.self || beam.other) withBeam();
   toSim('el_beam', (beam.self ? 1 : 0) | (beam.other ? 2 : 0));
+  // ---- The 'L' trains' traffic (Settings, under Simulation) ----
+  // How often the CTA's computer-run trains are sent out: Low (half as many), Medium (as it has been, the default) or
+  // Realistic (by day a train every three minutes on the North-South and the Ravenswood, the one figure found for 1950).
+  // The North Shore's trains keep their timetable at every level. Kept in the browser ('electroliner.traffic': 0, 1, 2)
+  // and put to the simulator (el_traffic) before it starts and at any time after: trains are sent out at the new
+  // intervals from then on, and a run begun afterwards starts with the lines filled at them. Nothing is rebuilt.
+  const TRAFFIC = ['Low', 'Medium', 'Realistic'];
+  let traffic = 1;
+  try { const t = parseInt(localStorage.getItem('electroliner.traffic'), 10); if (t >= 0 && t <= 2) traffic = t; } catch (x) {}
+  toSim('el_traffic', traffic, true);
   // What the page holds that it has a count of: the program's own memory (which only grows) and the mesh data handed to the
   // graphics card. The browser's own overhead comes on top, and no browser will say how much memory is free.
   const heldBytes = () => (memory ? memory.buffer.byteLength : 0) + stats.meshBytes;
@@ -946,6 +956,16 @@ const VQ = '?v=' + (new URL(document.currentScript.src).searchParams.get('v') ||
     o.querySelector('input').value = q;
     o.querySelectorAll('.qt span').forEach((x) => x.classList.toggle('on', +x.dataset.q === q));
   };
+  const showTraffic = (t) => {
+    const o = $('settings').querySelector('.qual.traf'); if (!o) return;
+    o.querySelector('input').value = t;
+    o.querySelectorAll('.qt span').forEach((x) => x.classList.toggle('on', +x.dataset.t === t));
+  };
+  const setTraffic = (t) => {
+    traffic = Math.max(0, Math.min(2, t | 0));
+    try { localStorage.setItem('electroliner.traffic', String(traffic)); } catch (x) {}
+    toSim('el_traffic', traffic, true); showTraffic(traffic);
+  };
   const setQuality = (q) => {
     q = Math.max(0, Math.min(3, q | 0)); const changed = q !== quality; quality = q;
     try { localStorage.setItem('electroliner.quality', String(quality)); } catch (x) {}
@@ -1054,6 +1074,8 @@ const VQ = '?v=' + (new URL(document.currentScript.src).searchParams.get('v') ||
       + '<div class="aud" data-audio="music"><label><input type="checkbox"><span>Menu music<small>the tunes on the title screen and behind the menus, Settings, Help and About</small></span></label><input type="range" min="0" max="100" step="1" aria-label="Music volume"></div>';
     h += '<div class="grp">Display</div>';      // (the groups in the order the owner set on 23 December 2026: Graphics, Audio, Display, Buildings)
     for (const [k, name, what] of VIEWS) h += `<div class="opt" data-view="${k}"><span>${name}<small>${what}</small></span><i class="sw"></i></div>`;
+    h += '<div class="grp">Simulation</div><div class="lbl">\'L\' train traffic</div>'
+      + '<div class="qual traf"><div class="qt top">' + TRAFFIC.map((n, i) => `<span data-t="${i}">${n}</span>`).join('') + '</div><input type="range" min="0" max="2" step="1" aria-label="\'L\' train traffic"></div>';
     h += '<div class="grp">Buildings</div><div class="note">Which buildings are drawn, by what each rests on. A building usually rests on more than one source; switching one off leaves out every building that rests on it.</div>';
     for (const [grp, opts] of SOURCES) {
       h += `<div class="grp">${grp}</div>`;
@@ -1081,8 +1103,12 @@ const VQ = '?v=' + (new URL(document.currentScript.src).searchParams.get('v') ||
     const qin = body.querySelector('.qual input');
     qin.oninput = () => showQuality(+qin.value);                 // while it is dragged: the labels follow
     qin.onchange = () => setQuality(+qin.value);                 // let go: the level is set
-    body.querySelectorAll('.qual .qt span').forEach((o) => { o.onclick = () => { if (settled()) setQuality(+o.dataset.q); }; });
+    body.querySelectorAll('.qual:not(.traf) .qt span').forEach((o) => { o.onclick = () => { if (settled()) setQuality(+o.dataset.q); }; });
     showQuality(quality); showHeld();
+    const tin = body.querySelector('.qual.traf input');
+    tin.oninput = () => showTraffic(+tin.value); tin.onchange = () => setTraffic(+tin.value);
+    body.querySelectorAll('.qual.traf .qt span').forEach((o) => { o.onclick = () => { if (settled()) setTraffic(+o.dataset.t); }; });
+    showTraffic(traffic);
     $('settings').querySelector('.all').onclick = () => { if (settled()) setHide(0); };
     $('settings').querySelector('.ok').onclick = () => { if (settled()) showDlg(null); };
     setHide(hideSrc); setView(null);
