@@ -9530,6 +9530,7 @@ before the change, with the same draws, triangles, vertices and mesh held.
 | | Low | Medium | High | Ultra |
 |---|---|---|---|---|
 | sections held ahead of the train, behind it | 2800, 900 | 3600, 1400 | 4500, 1600 | 4500, 2000 |
+| the catenary's bridges alone, in their plain form, beyond the sections: ahead, behind (not yet published) | 4200, 1350 | 5400, 2100 | 6750, 2400 | 6750, 3000 |
 | of them in full ahead, behind (lean beyond) | 900, 900 | 1500, 1400 | 2200, 1600 | all |
 | tiles of far ground, from the train (1250 from the track at every level) | 3600 | 5500 | 7000 | 7000 |
 | landmarks' near forms | made within 3300, let go at 3900 | 4100, 4700 | 4800, 5400 | all held |
@@ -11578,3 +11579,84 @@ back to in-game screen".
 - Correction to the note of 0.2.79's tests: the browser run made there was a free run, which has no other trains, so it
   showed only that the page took the setting without error. The trains' behaviour at the three levels rests on the
   audits; this section's browser run was a timetable run.
+
+## The catenary's bridges drawn half as far again, beyond the sections held (not yet published)
+
+The owner, 23 December 2026: "increase the distance overhead gantries on the north short are drawn as simple geometry by
+50% more if that makes sense?" Read here as the coordinating session read it to the owner: the steel catenary bridges
+stay in sight, in their plain far form, half as far again as they did; their open lattice near the eye is as it was.
+(The other reading, that the open lattice should be drawn half as far again before the plain members take over, is the
+change made in 0.2.35, 0.2.36 and 0.2.37, each time "as asked" and each time by half; it was not made here. What it
+would look like and cost is at the end of this section, for the owner to choose.)
+
+- **What limited them.** The bridges had no distance of their own. A section of line has their open lattice (`lodNear`)
+  and the same members plain (`lodFar`), and `sim_draw` draws the one within `Quality::lattice` of the eye (1665 m at
+  Ultra) and the other for every other section that is loaded; sections are loaded only so far from the train
+  (`loadAhead`, `loadBehind`: 4500 m ahead and 2000 m behind at Ultra). Beyond that nothing of the railway is drawn: no
+  bridge, track, wire, tower or roadbed. The tiles of far ground go on to 7000 m, but they leave out every cell within
+  55 m of the track, where a section's own strip of ground is to lie, so beyond the sections a band some 200 m wide along
+  the line shows the flat dark green ground of the far layer. All of this is as it was before this change and is seen in
+  the "before" renders (a cab at 42,600 m on the straight from 42,440 to 49,560 m, 11 a.m. in June, through a long lens;
+  the same from 90 m up): the row of bridges and the track end together 4.5 km off, and from above the dark band runs
+  on from there to the horizon. From the cab the ground out there is seen edge-on and none of that shows.
+- **What was done.** A section that is not loaded but lies within the render quality's new `bridgesAhead` and
+  `bridgesBehind` of the train holds one small mesh, `Section::beyond`: the plain form of its catenary bridges and
+  nothing else (`build_beyond`, src/world.cpp). It is made through the very code that draws the bridges for a section
+  (the main line's bridges and pull-offs and the anchor bridge at the wire's beginning, now gathered in
+  `catenary_steel`, which `catenary_support` calls too; the bridges of the Mundelein branch's two connections at South
+  Upton through `side_bridge_at` and `catenary_bridge_at` as `build_branches` has them), with the footings, insulators
+  and open lattice thrown away. `world_update` makes it as the section comes within reach (at most two in a call that
+  may build one section) and lets it go in the same call that builds the section itself, or 200 m beyond the reach;
+  `sim_draw` draws it where the section is not loaded, and not when the whole section lies behind the eye. Whole sections
+  are not held any further, and no track, wire, tower or ground was added.
+- **Distances** (metres ahead of the train, behind it), before and after: Low 2800, 900 to 4200, 1350; Medium 3600, 1400
+  to 5400, 2100; High 4500, 1600 to 6750, 2400; Ultra 4500, 2000 to 6750, 3000 (each level's own distance times 1.5; the
+  two new columns of src/quality.cpp).
+- **The hand-over.** Audited, not judged by eye (`BEYONDAUDIT`, tools/shot.cpp: the train run at 80 mph with the world
+  kept up as the page keeps it, every frame checked), over 42,600 to 50,600 m and back at Ultra, 66,000 to 76,500 m and
+  back and 60,000 to 66,000 m at Low, 57,000 to 61,500 m (past South Upton) and 30,000 to 37,000 m (where the wire
+  begins) at Ultra: in no frame was a section loaded and still holding its bridges apart (drawn twice), in none was a
+  section with a main-line bridge within reach without either (a gap), and every mesh was accounted for. Every vertex of
+  every mesh held apart was found again, byte for byte, in the far form of its section once that was built (255 sections
+  over the seven runs, none failing); what a far form holds besides is the high-tension towers' plain form (120 and 128
+  triangles), and in a few sections a switch tower's or a power yard's. So where a section takes over from this layer the bridges do not move or
+  change; the track, the wire, the footings and the towers come in at that moment, as they always have.
+- **What it costs**, measured (`VIEWCOST`, the cab view, the layer off and on in one program by `BEYOND_OFF`). At Ultra, at
+  68,770 m (North Chicago Junction, the heaviest place whose reach both ways is all under catenary): 556 draws to 567,
+  2,007,826 triangles handed to the graphics card to 2,009,552 (1,726 more, under 0.1%), mesh held 206.7 MB to 206.8.
+  At 71,000 m (the heaviest place under wire found, 227.2 MB; the catenary ends 4.7 km ahead of it): one draw and 116
+  triangles more, 227.3 MB. At 45,000 m on the Skokie Valley: 599 draws to 610, 970,955 triangles to 973,061, 145.6 MB
+  to 145.8. At Low, the same three places: 7 draws and 1,080 to 1,148 triangles more, mesh held up by 0.1 MB at most
+  (68.5, 74.8 and 47.0 MB). The most held anywhere in the runs above: 17 sections' bridges, 4,916 triangles, about a
+  quarter of a megabyte. The sixteen meshes about a standing train are made in 4 to 25 ms when a run is set up, about a
+  millisecond each as the train goes (one every five or six seconds at 80 mph). The software renderer's time for a
+  frame did not change by anything that could be told from its run-to-run scatter. The city, where memory is tightest,
+  has no catenary and holds nothing of this. Not measured: the page itself in a browser, or a phone.
+- **What it looks like, plainly.** Through a long lens from the cab the row of bridges now closes in to a smaller opening
+  half as far again, ahead and behind, at Ultra and at Low. As the game is played it can hardly be told: the two cab
+  pictures at 1280 x 720 differ in one pixel, at 2560 x 1440 in three; from 90 m over the train at 2560 x 1440 in a
+  patch 8 pixels by 7. From the train the bridges alone look right, since nothing of the ground under them is in sight.
+  From above they do not: beyond the sections they stand in the dark band with no track, no ballast and no wire under
+  them, and every second one on the Skokie Valley, which has the power company's tower for its east end, has its girder
+  ending in the air where the tower is not. No view the game gives has a lens long enough to show that (the two renders
+  that do are from a camera put 4 km ahead of the train), but it is there.
+- **What would make it whole, and what that would cost** (ESTIMATED, not built). A ribbon of roadbed for each such
+  section, laid from the strip's own heights (the ground out to the tiles' edge, the ballast, a dark strip for each
+  track): about 150 to 200 triangles a section, some 3,000 and 0.15 MB in all at Ultra, and it would also close most of
+  the dark band ahead of the train (the tiles end at 7 km). The towers that carry bridges, in their plain form with
+  their legs: about 210 triangles each, some 9,000 in all on the Skokie Valley. Neither was asked for.
+- **The Evanston line** has no catenary bridges (its wire north of Howard Street hangs from wooden poles: 247 supports,
+  all of that kind), so nothing is held there; a run from 24,000 to 33,500 m held none and lost no mesh, and two cab
+  renders at 29,500 m are identical with the layer off and on. The same on the main line south of the wire (20,000 to
+  24,500 m), and north of Glen Flora Avenue, where the poles are wooden too.
+- **Tools** (tools/shot.cpp): `BEYOND_OFF` (the layer off: five renders made so are identical, pixel for pixel, to those
+  of the program before the change), `BEYONDAUDIT=s0,s1,mph`, `SPOTS_FOV` (a long lens for `SPOTS`); and
+  `soft_mesh_vertices` in the software backend, for the audit's comparison.
+- **Not done.** No test, drive or web build was run for this (they are run once for the group at a publish). Not
+  rendered after dark: the bridges carry no lamps.
+- **The other reading, for comparison only** (tried and taken out again): the open lattice drawn to 2500 m at Ultra in
+  place of 1665 m. From the cab the dark knot at the vanishing point, where the plain girders close up into a solid
+  ceiling, begins half as far again and is a third smaller; it is the plainer change of the two as the game is played.
+  It costs no memory (the lattice is held for every loaded section already) and 18,558, 19,952 and 20,610 triangles
+  more in a cab frame at the three places above (0.9%, 0.9% and 2.1%), about ten times what this layer costs; the note
+  of 0.2.37 gives the reason it stopped at 1665 m (the bars are thinner than a pixel beyond about 1.5 km).

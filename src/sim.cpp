@@ -2776,7 +2776,12 @@ void sim_draw(int w, int h) {
     }
     for (int i = 0; i < g->world.nsections; i++) {
         const Section& s = g->world.sections[i];
-        if (!s.loaded) continue;
+        if (!s.loaded) {
+            // beyond the sections held: the catenary's bridges alone, in their plain form (world.h, Section::beyond). Not those
+            // wholly behind the eye (a section's bridges all lie within some 105 m of its middle)
+            if (s.beyond.id && dot(route_frame(rd, (i + 0.5) * SECTION_LEN).p - eye, v.b) < 150) draw(v, s.beyond, Placement{s.anchor, {1, 0, 0}, {0, 1, 0}, {0, 0, 1}}, false);
+            continue;
+        }
         Placement p = {s.anchor, {1, 0, 0}, {0, 1, 0}, {0, 0, 1}};
         draw(v, s.base, p, false);       // (what a section's two forms share, where the render quality has lean sections: world.h. Nothing at Ultra)
         draw(v, s.mesh, p, false);

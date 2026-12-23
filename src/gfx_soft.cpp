@@ -39,6 +39,7 @@ int gfx_mesh_create(const GpuVertex* g, int nv, const u32* idx, int ni) {
     m.nv = nv; m.ni = ni; m.used = true; live++; liveBytes += 20L * nv + 4L * ni;
     return id + 1;
 }
+const Vertex* soft_mesh_vertices(int id, int* nv) { if (id < 1 || id > nmeshes || !meshes[id - 1].used) { *nv = 0; return nullptr; } *nv = meshes[id - 1].nv; return meshes[id - 1].v; }
 void gfx_mesh_destroy(int id) {
     SMesh& m = meshes[id - 1];
     free(m.v); free(m.idx); m.used = false; live--; liveBytes -= 20L * m.nv + 4L * m.ni;

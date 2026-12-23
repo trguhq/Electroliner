@@ -11,6 +11,7 @@ struct Quality {
     // ---- What is held about the train (src/world.cpp, world_update). Distances along the line from the train's front (or
     // from the point of the line nearest the free camera), the way it runs and behind it.
     double loadAhead, loadBehind;       // sections of the line: built within this, let go KEEP_MARGIN beyond
+    double bridgesAhead, bridgesBehind; // the catenary's bridges alone, in their plain form, for the sections beyond those out to here (world.h, Section::beyond): half as far again
     // A section has two forms. In full it is as it always was. Lean (beyond fullAhead or fullBehind) it keeps the ground, the
     // track, the streets and their lamps, the wire, every building and every tree, and leaves out or simplifies what cannot
     // be told at that distance: see the lean* values below. It is built again in full as the train comes within fullAhead.

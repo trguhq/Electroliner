@@ -38,7 +38,7 @@ Season season_of(int dayOfYear);                            // ASSUMED typical d
 const int WIDE_BANDS = 8;
 const double WIDE_BAND = 200.0, WIDE_NEAR = 200.0, WIDE_KEEP = 300.0;
 struct WideBand { float lo[3], hi[3]; int first, count; Mesh close; };
-struct Section { Mesh mesh, lights, lodNear, lodFar; V3 anchor; bool loaded; V3 lightT, lightLo, lightHi; Mesh wide; WideBand* bands; bool full; Mesh base, lights2, lodNear2, lodFar2; V3 light2Lo, light2Hi; };     // lights: pools of lamplight, drawn after dark; lodNear and lodFar:
+struct Section { Mesh mesh, lights, lodNear, lodFar; V3 anchor; bool loaded; V3 lightT, lightLo, lightHi; Mesh wide; WideBand* bands; bool full; Mesh base, lights2, lodNear2, lodFar2; V3 light2Lo, light2Hi; Mesh beyond; bool beyondHeld; };     // lights: pools of lamplight, drawn after dark; lodNear and lodFar:
 // the open lattice of steel towers and catenary bridges, drawn while the section is within Quality::lattice of the eye, and the
 // same members as plain solid ones, drawn beyond it; lightT, lightLo, lightHi: the box that holds all of its lamplight,
 // lying along the track (lightT: the level direction of the line there; the box's corners from the anchor as x along
@@ -50,6 +50,14 @@ struct Section { Mesh mesh, lights, lodNear, lodFar; V3 anchor; bool loaded; V3 
 // build_section): what both forms share in base, with its lamplight in lights and its lattice in lodNear and lodFar; what
 // differs in mesh, its lamplight (the buildings' yard lights: none in a lean section; its box light2Lo, light2Hi) in
 // lights2 and its lattice in lodNear2 and lodFar2. At Ultra these four are empty and everything is in the first set.
+// beyond, beyondHeld: the catenary's bridges beyond the sections held (not yet published). A section that is not loaded but
+// lies within the render quality's bridgesAhead and bridgesBehind of the train (half as far again as the sections are
+// held: 6750 m ahead and 3000 m behind at Ultra) has the plain form of its catenary bridges alone in `beyond`, the very
+// members its lodFar would hold, so that the row of bridges down the line does not stop where the sections do. It is made
+// by world_update as the section comes within that reach (beyondHeld: it has been, whether or not there was a bridge to
+// make), drawn by sim_draw in place of the section, and let go in the same call of world_update that builds the section
+// itself, or once it lies KEEP_MARGIN beyond that reach. Nothing else of the section is there: no track, no wire, no
+// tower, no ground but the tiles' (docs/DATA.md says what that looks like and from where).
 // The stations of the whole line are one mesh and their lamplight another, each drawn in parts (src/sim.cpp: build_stations
 // cuts them with mesh_parts, draw_parts draws them): a part is drawn while any of its box can be in the picture (not behind
 // the eye, off a side of the view or beyond its far plane, VIEW_FAR) and lies within the render quality's stationNear of the
@@ -61,7 +69,7 @@ const double VIEW_FAR = 16000.0;        // the far plane of the picture's near l
 const double STATION_PART = 150.0;
 const double LAMPLIGHT_REACH = 380.0;      // lamplight on the ground and a lamp's halo have faded out by here (the backends: web/electroliner.js, src/gfx_soft.cpp)
 double world_lamplight_from(const Section& s, V3 eye, int which = 0);      // how far the nearest of a section's lamplight can be from the eye (1e30: it has none); which: 0 lights, 1 lights2
-extern bool WORLD_SPLIT_TEST; extern int WORLD_FORCE_FORM;
+extern bool WORLD_SPLIT_TEST; extern int WORLD_FORCE_FORM; extern bool WORLD_BEYOND_OFF;
 // (the lattice's distance, Quality::lattice, is 1665 m at Ultra: it was 330 m to 0.2.34, 495 m in 0.2.35, 740 m in 0.2.36, 1110 m before the last change of 0.2.37)
 struct Tile { Mesh mesh; V3 anchor; bool loaded, near; signed char reach; };      // reach: 0 not yet measured, 1 within reach of the track, 2 too far ever to be drawn
 struct World {

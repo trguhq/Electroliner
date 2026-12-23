@@ -234,6 +234,7 @@ int main(int argc, char** argv) {
     if (getenv("BEAM")) sim_beam(atoi(getenv("BEAM")));      // the dynamic lights (Settings, off unless switched on), after dark: BEAM=1 the driven train's headlight as a spotlight worked out for each pixel in place of the patch on the track (with SPOTS, add SPOTS_TRAIN=1 or SPOTS_BACK: the train otherwise stands 400 m back), 2 the other trains' (SPOTS_AI: they run), 3 both
     if (getenv("TRAFFIC_RAV")) CTA_REAL_RAVENSWOOD = atof(getenv("TRAFFIC_RAV"));      // (the Ravenswood's share at Realistic, to try)
     if (getenv("TRAFFIC")) sim_traffic(atoi(getenv("TRAFFIC")));      // how much 'L' traffic (src/cta.cpp): 0 Low, 1 Medium (the default), 2 Realistic
+    if (getenv("BEYOND_OFF")) WORLD_BEYOND_OFF = true;       // no catenary bridges beyond the sections held (src/world.h, Section::beyond), as up to 0.2.79: for before-and-after pictures and counts
     if (getenv("QUALITY")) sim_quality(atoi(getenv("QUALITY")));      // the render quality (src/quality.h): 0 Low, 1 Medium, 2 High, 3 Ultra (the default)
     if (getenv("PLATENDS")) PLAT_ENDS_ON = true;             // (the platforms' ends are noted as the stations are built: the audit further on)
     sim_init();
@@ -1997,6 +1998,70 @@ int main(int argc, char** argv) {
         sim_free_camera_off();
         return 0;
     }
+    if (getenv("BEYONDAUDIT")) { /* the catenary's bridges beyond the sections held (src/world.h, Section::beyond): BEYONDAUDIT="s0,s1,mph". First, with the
+                                    player's train standing at s0 (facing s1) and the sections about it loaded: how many sections hold such a mesh, their
+                                    triangles and bytes, and how long they took to make. Then the train is run to s1 at that speed, 30 frames a second, the
+                                    world kept up as the page keeps it (one section built a frame), and every frame is checked: no section both loaded and
+                                    holding its bridges apart (they would be drawn twice); no section with a main-line bridge within the bridges' reach with
+                                    neither (a gap in the row); every mesh accounted for. Each section's bridges-apart mesh is compared, when the section
+                                    itself is built, with its lodFar: the same triangles, or fewer by what else a lodFar holds (towers, switch towers). */
+        double a[3]; if (sscanf(getenv("BEYONDAUDIT"), "%lf,%lf,%lf", a, a + 1, a + 2) != 3) return 1;
+        auto since = [](const timespec& t0) { timespec t1; clock_gettime(CLOCK_MONOTONIC, &t1); return (t1.tv_sec - t0.tv_sec) * 1e3 + (t1.tv_nsec - t0.tv_nsec) * 1e-6; };
+        sim_other_trains(false); sim_free_camera_off(); sim_configure(0, 3, 1950, spots_doy(), 10 * 3600, spots_dst(spots_doy()));
+        const Quality& Q = quality(); const int dir = a[1] >= a[0] ? 1 : -1; const double v = a[2] * 0.44704, dt = 1.0 / 30;
+        s.train.s = a[0]; s.train.dir = dir; s.world.dir = dir; s.train.v = 0;
+        const bool off = WORLD_BEYOND_OFF; WORLD_BEYOND_OFF = true; world_reload(s.world); world_update(s.world, a[0], 0);
+        const long bytes0 = soft_live_bytes(); const int meshes0 = soft_live_meshes();
+        WORLD_BEYOND_OFF = off; timespec t0; clock_gettime(CLOCK_MONOTONIC, &t0); world_update(s.world, a[0], 0); const double ms = since(t0);
+        const int n = s.world.nsections; long tris = 0; int held = 0, tried = 0;
+        for (int i = 0; i < n; i++) { const Section& c = s.world.sections[i]; tried += c.beyondHeld; if (c.beyond.id) { held++; tris += c.beyond.nOpaque / 3; } }
+        printf("%s, the train standing at %.0f facing %s: %d sections loaded; beyond them %d sections looked at, %d hold bridges apart: %ld triangles, %.1f kB in %d meshes, made in %.1f ms\n",
+               Q.name, a[0], dir > 0 ? "north" : "south", s.world.loadedCount, tried, held, tris, (soft_live_bytes() - bytes0) / 1024.0, soft_live_meshes() - meshes0, ms);
+        int* was = (int*)calloc((size_t)n, sizeof(int)); for (int i = 0; i < n; i++) was[i] = -1;
+        Vertex** wasV = (Vertex**)calloc((size_t)n, sizeof(Vertex*)); int* wasN = (int*)calloc((size_t)n, sizeof(int)); int exact = 0, inexact = 0;      /* each mesh's vertices, kept to set against the lodFar's */
+        const int base = soft_live_meshes() - sim_mesh_count();
+        int frames = 0, both = 0, gaps = 0, leaks = 0, heldMax = 0, same = 0, differ = 0, built = 0; long trisMax = 0; double stepMax = 0;
+        int dv[16], dn[16], nd = 0;
+        for (double pos = a[0]; dir * (a[1] - pos) > 0; pos += dir * v * dt, frames++) {
+            s.train.s = pos; s.train.v = v; s.train.dir = dir; s.world.dir = dir;
+            const int b0 = s.world.buildsTotal; clock_gettime(CLOCK_MONOTONIC, &t0); sim_step(dt); const double st = since(t0); if (s.world.buildsTotal == b0) stepMax = m_max(stepMax, st); built += s.world.buildsTotal - b0;
+            const double at = s.train.s, back = dir > 0 ? Q.bridgesBehind : Q.bridgesAhead, fore = dir > 0 ? Q.bridgesAhead : Q.bridgesBehind;
+            int h = 0; long tr = 0;
+            for (int i = 0; i < n; i++) {
+                const Section& c = s.world.sections[i]; const double sa = i * SECTION_LEN, sb = sa + SECTION_LEN;
+                if (c.beyond.id) { h++; tr += c.beyond.nOpaque / 3; was[i] = c.beyond.nOpaque / 3;
+                    if (!wasV[i]) { int nv; const Vertex* vv = soft_mesh_vertices(c.beyond.id, &nv); wasV[i] = (Vertex*)malloc(sizeof(Vertex) * (size_t)nv); memcpy((void*)wasV[i], vv, sizeof(Vertex) * (size_t)nv); wasN[i] = nv; } }
+                if (c.loaded && wasV[i]) {      /* every vertex of the mesh held apart must be in the lodFar, as many times over (both sorted, then matched off) */
+                    int nv, nv2; const Vertex* vv = soft_mesh_vertices(c.lodFar.id, &nv); const Vertex* vv2 = soft_mesh_vertices(c.lodFar2.id, &nv2);      /* (lodFar2: where the render quality has lean sections, the side tracks' part) */
+                    Vertex* lv = (Vertex*)malloc(sizeof(Vertex) * (size_t)(nv + nv2 + 1)); if (nv) memcpy((void*)lv, vv, sizeof(Vertex) * (size_t)nv); if (nv2) memcpy((void*)(lv + nv), vv2, sizeof(Vertex) * (size_t)nv2); nv += nv2;
+                    auto cmp = [](const void* x, const void* y) { return memcmp(x, y, sizeof(Vertex)); };
+                    qsort(lv, (size_t)nv, sizeof(Vertex), cmp); qsort(wasV[i], (size_t)wasN[i], sizeof(Vertex), cmp);
+                    int q = 0, found = 0; for (int k = 0; k < wasN[i]; k++) { while (q < nv && memcmp(&lv[q], &wasV[i][k], sizeof(Vertex)) < 0) q++; if (q < nv && !memcmp(&lv[q], &wasV[i][k], sizeof(Vertex))) { found++; q++; } }
+                    if (found == wasN[i]) exact++; else { inexact++; printf("  section %d (%.0f m): %d of the %d vertices of its bridges held apart are not in its lodFar (of %d)\n", i, sa, wasN[i] - found, wasN[i], nv); }
+                    free(lv); free(wasV[i]); wasV[i] = nullptr;
+                }
+                if (c.loaded && c.beyond.id) both++;
+                if (!WORLD_BEYOND_OFF && !c.loaded && !c.beyond.id && sb > at - back + 2 && sa < at + fore - 2) { double sv[8]; int kv[8]; const int ns = world_supports(sa, sb, sv, kv, 8); bool any = false; for (int k = 0; k < ns; k++) any = any || kv[k] > 0; if (any) gaps++; }
+                if (c.loaded && was[i] >= 0) {
+                    const int d = (c.lodFar.nOpaque + c.lodFar2.nOpaque) / 3 - was[i]; was[i] = -1; if (d == 0) same++; else differ++;
+                    int k = 0; while (k < nd && dv[k] != d) k++; if (k == nd && nd < 16) { dv[nd] = d; dn[nd++] = 0; } if (k < 16) dn[k]++;
+                    if (getenv("BEYONDAUDIT_LIST") && d) printf("  section %d (%.0f m): %d more triangles in its lodFar\n", i, sa, d);
+                }
+            }
+            if (h > heldMax) heldMax = h; if (tr > trisMax) trisMax = tr;
+            if (soft_live_meshes() != base + sim_mesh_count()) leaks++;
+        }
+        printf("run to %.0f at %.0f mph in %d frames, %d sections built: frames with a section's bridges held twice %d, with a gap in the row %d, with a mesh unaccounted for %d; at most %d sections' bridges held apart (%ld triangles); the longest frame that built no section %.1f ms\n",
+               a[1], a[2], frames, built, both, gaps, leaks, heldMax, trisMax, stepMax);
+        /* what else a lodFar holds on this line is the high-tension towers' plain form: a difference is accounted for if it is that of whole towers */
+        int T[2]; for (int k = 0; k < 2; k++) { MeshBuilder m0, m1, m2; world_tower_sample(m0, m1, m2, k); T[k] = m2.io.n / 3; m0.v.release(); m0.io.release(); m0.ib.release(); m1.v.release(); m1.io.release(); m1.ib.release(); m2.v.release(); m2.io.release(); m2.ib.release(); }
+        printf("sections whose bridges were held apart and then built: %d with a lodFar of the same triangles, %d with more in the lodFar (a tower's plain form is %d triangles, the taller one's %d), by:", same, differ, T[0], T[1]);
+        int odd = 0;
+        for (int k = 0; k < nd; k++) { if (!dv[k]) continue; bool ok = false; for (int x = 0; x <= 12 && !ok; x++) for (int y = 0; y <= 12 && !ok; y++) ok = x * T[0] + y * T[1] == dv[k]; if (!ok) odd += dn[k]; printf(" %d (%d sections%s)", dv[k], dn[k], ok ? "" : ", not whole towers"); }
+        printf("; other than whole towers (a switch tower's plain form, a power yard's gantry): %d sections\n", odd);
+        printf("every vertex of the bridges held apart found again in the section's lodFar: %d sections; not: %d\n", exact, inexact);
+        free(was); return 0;
+    }
     if (getenv("SPOTF")) {       /* views from the free camera itself, as the page's Free camera has it (no train of the player's, the world loaded
                                     about the camera): "name,s,lat,h,lookS,lookLat,lookH;..." The eye lat metres to the right of the track at s
                                     and h over the ground there; it looks at the point lookLat to the right of the track at lookS, lookH over the
@@ -2151,8 +2216,10 @@ int main(int argc, char** argv) {
         }
         return 0;
     }
-    if (getenv("SPOTS")) {       /* free views named at run time: "name,at,camS,camR,camH,lookS,lookR,lookH;..." (the train is hidden by standing it 400 m back unless SPOTS_TRAIN is set) */
+    if (getenv("SPOTS")) {       /* free views named at run time: "name,at,camS,camR,camH,lookS,lookR,lookH;..." (the train is hidden by standing it 400 m back unless SPOTS_TRAIN is set)
+                                    SPOTS_FOV: the field of view top to bottom, degrees (a long lens, for what stands kilometres off) */
         const char* q = getenv("SPOTS");
+        if (getenv("SPOTS_FOV")) s.fovTool = atof(getenv("SPOTS_FOV"));
         while (*q) {
             char name[64]; double v[7]; int used = 0;
             if (sscanf(q, "%63[^,],%lf,%lf,%lf,%lf,%lf,%lf,%lf%n", name, v, v + 1, v + 2, v + 3, v + 4, v + 5, v + 6, &used) < 8) break;

@@ -4203,11 +4203,19 @@ static void catenary_pulloff(MeshBuilder& mb, MeshBuilder& nb, MeshBuilder& fb, 
         wire(mb, P(lt, yr + WIRE_HEIGHT + 0.35), P(lt, yr + WIRE_HEIGHT), 0.01, steel);
     }
 }
+// The steel of support k alone: its bridge (or its pull-off's poles), and behind the first support of the line the anchor
+// bridge 14 m back. catenary_support draws it for a section; build_beyond (below, by world_update) for a section that is
+// not loaded, keeping only what goes to fb.
+static void catenary_steel(MeshBuilder& mb, MeshBuilder& nb, MeshBuilder& fb, const RouteData& rd, int k, V3 anchor) {
+    const double s = WIRE_S[k]; const int kind = SUP_KIND[k];
+    if (kind == 4) catenary_pulloff(mb, nb, fb, rd, s, anchor);
+    else catenary_bridge(mb, nb, fb, rd, s, kind, SUP_TLAT[k], SUP_TGND[k], anchor);
+    if (k == 0) catenary_bridge(mb, nb, fb, rd, s - 14, 1, 0, 0, anchor);
+}
 static void catenary_support(MeshBuilder& mb, MeshBuilder& nb, MeshBuilder& fb, const RouteData& rd, int k, V3 anchor) {
     const double s = WIRE_S[k]; const int kind = SUP_KIND[k];
     const Col steel = rgb(0.30, 0.32, 0.33), copper = rgb(0.24, 0.20, 0.16);
-    if (kind == 4) catenary_pulloff(mb, nb, fb, rd, s, anchor);
-    else catenary_bridge(mb, nb, fb, rd, s, kind, SUP_TLAT[k], SUP_TGND[k], anchor);
+    catenary_steel(mb, nb, fb, rd, k, anchor);
     if (k > 0 && SUP_KIND[k - 1]) catenary_span(mb, nb, rd, k, anchor);
     int kp = k - 1; if (kp > 0 && SUP_KIND[kp] == 4) kp--;                     // (the feeders pass a pull-off by)
     if (k > 0 && kind == 3 && SUP_KIND[kp] == 3) {                     // the feeders, sagging from bridge to bridge
@@ -4224,8 +4232,7 @@ static void catenary_support(MeshBuilder& mb, MeshBuilder& nb, MeshBuilder& fb, 
     if (k == 0) {
         // Where the wire begins: an anchor bridge 14 m back, its masts guyed to the ground, the wires dead-ended on it through
         // strain insulators, and the feeders down the first bridge's masts to switch boxes (generic practice, as at the poles).
-        Frame f = route_frame(rd, s), an = route_frame(rd, s - 14), gy = route_frame(rd, s - 23);
-        catenary_bridge(mb, nb, fb, rd, s - 14, 1, 0, 0, anchor);
+        Frame f = route_frame(rd, s), an = route_frame(rd, s - 14), gy = route_frame(rd, s - 23);      // (the anchor bridge itself: catenary_steel)
         double aL, aR, bL, bR; bridge_masts(rd, s - 14, 1, 0, 0, aL, aR); bridge_masts(rd, s, kind, SUP_TLAT[k], SUP_TGND[k], bL, bR);
         for (int side = 0; side < 2; side++) {
             double lat = side ? aR : aL, out = side ? 1.5 : -1.5;
@@ -7001,6 +7008,42 @@ static void build_section(World& w, int idx, bool full, bool keepBase = false) {
     LEAN = false; building_lean(false);
 }
 
+// ---- the catenary's bridges beyond the sections held (not yet published) ----
+// The plain form of a section's catenary bridges alone (world.h, Section::beyond), for a section that is not loaded: the
+// main line's bridges and pull-offs by the test build_fixtures makes and through the code it draws them with
+// (catenary_steel), and the bridges of the Mundelein branch's connections as build_branches has them, so that what is made
+// here is member for member what the section's own lodFar will hold of them. Their footings, insulators and open lattice
+// are made with them and thrown away (a bridge's is some 60 kB for the moment). Nothing where the line has no catenary:
+// the 'L', the wooden poles north of Glen Flora Avenue, all of the Evanston line.
+static void build_beyond(World& w, int idx) {
+    const RouteData& rd = *w.route;
+    Section& sec = w.sections[idx];
+    sec.beyondHeld = true;
+    const double s0 = idx * SECTION_LEN; double s1 = s0 + SECTION_LEN;
+    if (!line_on_main(s0) && s1 > route_length(rd)) s1 = m_max(s0, route_length(rd));
+    bool any = false;
+    const bool wireHere = !line_third_rail(s0) || !line_third_rail(s1 - 0.5);
+    auto main_has = [&](int k) { return SUP_KIND[k] && !(street_run(WIRE_S[k]) && k > 0); };
+    if (wireHere) for (int k = wire_index(s0); k < NWIRE && WIRE_S[k] < s1 && !any; k++) any = main_has(k);
+    auto side_may = [&](int i) { const SceneRail& p = BRANCH_RAILS[i]; return i % 10 == 0 && p.next >= 0 && (p.kind & 16384) && (p.kind & 131072) && !(p.kind & 32768) && rail_sec(i) == idx; };
+    for (int i = 0; i < NBRANCH_RAILS && !any; i += 10) any = side_may(i);
+    if (!any) return;
+    sec.anchor = route_frame(rd, s0).p;         // (as build_section has it)
+    tracks_near_build(w, idx);                  // (no mast stands in a track: clear_lat, side_bridge_at)
+    MeshBuilder mb, nb, fb;
+    if (wireHere) for (int k = wire_index(s0); k < NWIRE && WIRE_S[k] < s1; k++) if (main_has(k)) catenary_steel(mb, nb, fb, rd, k, sec.anchor);
+    for (int i = 0; i < NBRANCH_RAILS; i += 10) {
+        SideBridge B;
+        if (!side_may(i) || !side_bridge_at(rd, *w.scene, i, B)) continue;
+        const double hl[2] = {0.0, -3.96};
+        catenary_bridge_at(mb, nb, fb, B.o, B.t, B.r, B.latL, B.latR, B.ybL, B.ybR, hl, 2, B.kind, sec.anchor);
+    }
+    mb.v.release(); mb.io.release(); mb.ib.release(); nb.v.release(); nb.io.release(); nb.ib.release();
+    sec.beyond = fb.finish();
+}
+static void beyond_free(Section& sec) { mesh_free(sec.beyond); sec.beyondHeld = false; }
+bool WORLD_BEYOND_OFF = false;      // (the tools: no bridges beyond the sections held, as it was before; tools/shot.cpp BEYOND_OFF, for before-and-after pictures and counts)
+
 // ---- distant ground ----
 static double tile_x(const World& w, int i) { return w.route->gx0 + i * TILE_CELLS * w.route->gstep; }
 static double tile_z(const World& w, int j) { return w.route->gz0 + j * TILE_CELLS * w.route->gstep; }
@@ -7228,6 +7271,23 @@ void world_update(World& w, double s, int maxBuilds) {
             builds++;
         } else if (sec.full != full && (full || !form_full(*w.route, a, b, s, fback + KEEP_MARGIN, ffore + KEEP_MARGIN))) { section_free(w, sec, true); build_section(w, i, full, true); builds++; }
     }
+    // The catenary's bridges beyond the sections held (Section::beyond): made for every section within their reach that is
+    // not loaded, whether it lies beyond the sections' own reach or is still waiting its turn to be built; let go as soon as
+    // the section itself is loaded (above, in this same call: its lodFar has the same bridges, and the two are never
+    // drawn together), or when it has gone KEEP_MARGIN beyond their reach. At most two are made in a call that builds
+    // one section (a train at 80 mph comes to a new one every five or six seconds).
+    {
+        const double bback = w.dir > 0 ? Q.bridgesBehind : Q.bridgesAhead, bfore = w.dir > 0 ? Q.bridgesAhead : Q.bridgesBehind;
+        int made = 0;
+        for (int i = 0; i < w.nsections; i++) {
+            Section& sec = w.sections[i];
+            const double a = i * SECTION_LEN, b = a + SECTION_LEN;
+            if (sec.loaded) { if (sec.beyondHeld) beyond_free(sec); continue; }
+            if (sec.beyondHeld) { if (!(b > s - bback - KEEP_MARGIN && a < s + bfore + KEEP_MARGIN)) beyond_free(sec); continue; }
+            if (!(b > s - bback && a < s + bfore) || (maxBuilds && made >= maxBuilds * 2) || WORLD_BEYOND_OFF) continue;
+            build_beyond(w, i); if (sec.beyond.id) made++;
+        }
+    }
     // distant ground: tiles within reach of the track and within sight of the train
     V3 here = route_frame(*w.route, s).p;
     double size = TILE_CELLS * w.route->gstep;
@@ -7252,8 +7312,10 @@ void world_update(World& w, double s, int maxBuilds) {
 }
 
 void world_reload(World& w) {
-    for (int i = 0; i < w.nsections; i++)
+    for (int i = 0; i < w.nsections; i++) {
         if (w.sections[i].loaded) section_free(w, w.sections[i]);
+        if (w.sections[i].beyondHeld) beyond_free(w.sections[i]);
+    }
 }
 
 // The render quality has changed: everything built to the old level is let go (the sections, the tiles of far ground and
@@ -7278,6 +7340,7 @@ int world_mesh_count(const World& w) {
         n += (c.base.id != 0) + (c.lights2.id != 0) + (c.lodNear2.id != 0) + (c.lodFar2.id != 0);
         if (c.bands) for (int k = 0; k < 2 * WIDE_BANDS; k++) n += c.bands[k].close.id != 0;
     }
+    for (int i = 0; i < w.nsections; i++) n += w.sections[i].beyond.id != 0;
     for (int i = 0; i < w.ntx * w.ntz; i++) if (w.tiles[i].loaded) n += w.tiles[i].mesh.id != 0;
     return n;
 }
