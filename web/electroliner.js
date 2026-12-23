@@ -231,14 +231,14 @@ const VQ = '?v=' + (new URL(document.currentScript.src).searchParams.get('v') ||
   let quality = 3;
   try { const q = parseInt(localStorage.getItem('electroliner.quality'), 10); if (q >= 0 && q <= 3) quality = q; } catch (x) {}
   toSim('el_quality', quality, true);
-  // ---- The dynamic lights (Settings, under Graphics; both off unless switched on: options being tried) ----
+  // ---- The dynamic lights (Settings, under Graphics; both on unless switched off) ----
   // "Dynamic lights: self": after dark the driven train's headlight lights what its beam falls on, worked out for each pixel
   // by the second form of the program (above), in place of the patch of light laid on the track. "Dynamic lights: other":
   // the headlights of the other trains do the same, the nearest three. Each choice is kept in the browser ('electroliner.beam'
   // and 'electroliner.beamOther', '1' or '0') and both are put to the simulator as one mask (el_beam: 1 self, 2 other), which
   // sends the lights with each frame that has any; a change takes effect at the next frame, nothing is rebuilt.
-  const beam = { self: false, other: false };
-  try { beam.self = localStorage.getItem('electroliner.beam') === '1'; beam.other = localStorage.getItem('electroliner.beamOther') === '1'; } catch (x) {}
+  const beam = { self: true, other: true };      // (both on unless switched off: the owner, 23 December 2026, after trying them: "make dynamic headlights the default to on for both self and other"; they were off by default in 0.2.74)
+  try { beam.self = localStorage.getItem('electroliner.beam') !== '0'; beam.other = localStorage.getItem('electroliner.beamOther') !== '0'; } catch (x) {}
   if (beam.self || beam.other) withBeam();
   toSim('el_beam', (beam.self ? 1 : 0) | (beam.other ? 2 : 0));
   // What the page holds that it has a count of: the program's own memory (which only grows) and the mesh data handed to the
@@ -999,8 +999,8 @@ const VQ = '?v=' + (new URL(document.currentScript.src).searchParams.get('v') ||
     let h = '<div class="grp">Graphics</div><div class="lbl">Render quality</div>';
     h += '<div class="qual"><div class="qt top">' + QUALITY.map((q, i) => `<span data-q="${i}"><b>${q[0]}</b><i>${q[1]}</i></span>`).join('') + '</div><input type="range" min="0" max="3" step="1" aria-label="Render quality">'
       + '<div class="qt bot">' + QUALITY.map((q, i) => `<span data-q="${i}">${q[2]} MB</span>`).join('') + '</div></div><div class="qnow"></div>';
-    h += '<div class="opt" data-beam="self"><span>Dynamic lights: self<small>after dark the headlight of your train lights the track and whatever stands in its beam (poles, bridges, platforms, a train ahead), in place of the patch of light painted on the track. Being tried: it casts no shadows</small></span><i class="sw"></i></div>';
-    h += '<div class="opt" data-beam="other"><span>Dynamic lights: other<small>the headlights of the other trains light the track and what stands before them too: the nearest three trains. Being tried</small></span><i class="sw"></i></div>';
+    h += '<div class="opt" data-beam="self"><span>Dynamic lights: self<small>after dark the headlight of your train lights the track and whatever stands in its beam (poles, bridges, platforms, a train ahead), in place of the patch of light painted on the track. It casts no shadows</small></span><i class="sw"></i></div>';
+    h += '<div class="opt" data-beam="other"><span>Dynamic lights: other<small>the headlights of the other trains light the track and what stands before them too: the nearest three trains</small></span><i class="sw"></i></div>';
     // Audio: a tick box and a volume for the page's sound as a whole and for the menus' music (the owner, 23 December 2026:
     // "enable/disable tick box ... with volume slider for both main volume and music volume"). A slider's place is the
     // square root of the level it sets, so that its middle is about half as loud and not nearly full.

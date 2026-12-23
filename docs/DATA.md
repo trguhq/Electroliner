@@ -11408,3 +11408,12 @@ sheets were rendered offline (the same lights by the same figures) and the page'
 were looked at beside them. **Not checked:** a real phone or a real graphics chip (the browser here draws in software);
 the Evanston line beyond one render from a CTA car's cab; the tests (`make check` and the drives are run once for the
 group at publish time, as the working notes now have it).
+
+## The dynamic lights on by default (not yet published)
+
+The owner tried the two switches of 0.2.74 and asked (23 December 2026): "make dynamic headlights the default to on for
+both self and other it works great". Both are now on unless a visitor has switched one off (a stored choice is kept; a
+browser that has none gets them on). The second shader is therefore compiled on the first night frame of most visits,
+not only for those who ask for it. The words "being tried" are taken off the switches' descriptions. Nothing else of
+the lights is changed; the question of the CTA cars' headlight in 1950 is set aside at the owner's word.
+
