@@ -11540,3 +11540,14 @@ reload asked for by the page may be answered from that copy. Refresh now fetches
 "Dragging the scroll bar on the desktop sometimes the mouse loses grab of it." Not reproduced: the test browser draws
 no scroll bar to take hold of (overlay bars), and the four sliders of Settings followed a dragged mouse to the end, at
 the title screen and in a run. Nothing was found that rebuilds a panel while it is open. Still open.
+
+## The chooser's middle column made shorter (not yet published)
+
+The owner, 23 December 2026: the list of the chosen train's stops under the timetable lay under the From field and had
+no room, and is gone (the run's own card shows the stops once it begins); the route's description under the Route list
+is gone too, and the empty line that stood between it and the timetable (the hint's place, now there only when there is
+a hint); on a touch screen the timetable is one row high like the other fields (a tap opens the page's own list, as
+before); on a desktop its list shows five trains, not nine, and the column's spacing is a little tighter. Measured on
+desktop windows 1280 x 720, 1280 x 800, 1440 x 900 and 1024 x 700: the Start button and "Show the whole line" are both
+in sight without scrolling (before, at 720 high, the column was taller than the window). Phones 844 x 390, 667 x 375 and
+390 x 844 upright: the timetable field 39 px high, nothing overlapping.

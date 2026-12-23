@@ -113,7 +113,7 @@
   .train img { display: block; width: 100%; aspect-ratio: 416 / 230; object-fit: cover; background: #b9c6d2; }
   .train b { display: block; padding: 7px 10px 0; font-weight: 600; } .train span { display: block; padding: 1px 10px 0; color: #9aa3ab; font-size: 12px; line-height: 1.35; }
   .train.on { border-color: #c2532f; background: #262019; }
-  #panel { width: 350px; flex: none; padding: 26px 22px 18px; box-sizing: border-box; overflow-y: auto; display: flex; flex-direction: column; gap: 12px; background: rgba(16,18,20,.88); }
+  #panel { width: 350px; flex: none; padding: 18px 22px 14px; box-sizing: border-box; overflow-y: auto; display: flex; flex-direction: column; gap: 10px; background: rgba(16,18,20,.88); }
   #panel label { display: block; color: #9aa3ab; font-size: 12px; text-transform: uppercase; letter-spacing: .06em; margin-bottom: 4px; }
   #panel select, #panel input { width: 100%; box-sizing: border-box; padding: 8px 10px; font: inherit; color: #e8eaec; background: #23282d; border: 1px solid #3a4148; border-radius: 5px; color-scheme: dark; }
   #panel .pair { display: flex; gap: 10px; } #panel .pair > div { flex: 1; min-width: 0; }
@@ -154,9 +154,7 @@
   #sheet .r span:nth-child(2), #sheet .h span:nth-child(2) { text-align: right; } #sheet .r span:nth-child(3), #sheet .h span:nth-child(3) { text-align: right; }
   #sheet .late { color: #a8321c; font-weight: 700; } #sheet .ok { color: #1f6a34; font-weight: 700; } #sheet .dim { color: #7a6f58; }
   #sheet .f { font-size: 10px; margin-top: 6px; padding-top: 4px; border-top: 1px solid #8a7d62; color: #5c523f; text-align: center; }
-  #info { color: #c9d0d6; min-height: 3.9em; } #hint { color: #e0b070; min-height: 1.4em; }
-  #stops { max-height: 26vh; overflow-y: auto; padding: 6px 10px; background: #1b1f23; border: 1px solid #2c3238; border-radius: 5px; font-variant-numeric: tabular-nums; }
-  #stops:empty { display: none; } #stops .r { display: flex; justify-content: space-between; gap: 12px; } #stops .r span:last-child { color: #e0b070; } #stops .t { font-weight: 600; margin-bottom: 3px; }
+  #info { color: #c9d0d6; min-height: 3.9em; } #hint { color: #e0b070; } #hint:empty { display: none; }      /* (no hint, no gap: the column is kept short enough for the Start button to be in sight on a desktop; the owner, 23 December 2026) */
   #ver { margin-top: auto; color: #6f7880; font-size: 12px; }
   .mbtns { display: flex; gap: 8px; }
   .mbtns button { flex: 1; display: flex; align-items: center; justify-content: center; gap: 7px; padding: 6px 10px; font: inherit; color: #e8eaec; background: #23282d; border: 1px solid #3a4148; border-radius: 5px; cursor: pointer; }
@@ -313,8 +311,7 @@
   body.freecam #pad .tr, body:not(.freecam) #pad .cm { display: none; }
   #help .hcam, body.freecam #help .htrain { display: none; } body.freecam #help .hcam { display: inline; }
   body.freecam #hud, body.freecam #hv, body.freecam #sheet, body.freecam #sheettab { display: none !important; }
-  #routenote { margin-top: 4px; font-size: 12px; color: #9aa3ab; }
-  body.camchoice #schedrow, body.camchoice #stops, body.camchoice #torow, body.camchoice #whole { display: none; }
+  body.camchoice #schedrow, body.camchoice #torow, body.camchoice #whole { display: none; }
   /* a phone's menu (drawn at least 780 by 420 and so scaled down little: electroliner.js): larger type, a narrower column of
      trains (their names only, the buttons as icons), From and To side by side and a shorter timetable list, so that the run's
      choices show above the Start button kept at the panel's foot */
@@ -333,9 +330,6 @@
   body.phone #panel > div:has(> #from), body.phone #panel > #torow { grid-column: auto; }
   body.phone.camchoice #panel > div:has(> #from) { grid-column: 1 / -1; }
   body.phone #panel select, body.phone #panel input { padding: 9px 10px; }
-  body.phone #routenote { display: none; }          /* (the route's name says enough here; its description is on the map's foot) */
-  body.phone #sched { height: 6em; }               /* (a tap opens the full list) */
-  body.phone #hint:empty { display: none; }
   body.phone #info, body.phone #hint { min-height: auto; }      /* (as tall as their words: a fixed least height here let the column's grid give them a row shorter than their words when the screen was short, and the words ran over the fields below) */
   /* a narrow desktop window stacks the menu; a phone or tablet never does: its menu is laid out as on a desktop, on its side if need be, and scaled to fit (electroliner.js) */
   @media (max-width: 900px) { body:not(.touch) #menu { flex-direction: column; overflow-y: auto; } body:not(.touch) #trains, body:not(.touch) #panel { width: 100%; } body:not(.touch) #trains { flex-direction: row; flex-wrap: wrap; } body:not(.touch) #trains .train { width: 46%; } body:not(.touch) #mapwrap { min-height: 60vh; } }
@@ -387,10 +381,9 @@ right-drag look (<kbd data-key="KeyV">V</kbd> along the line)<br>
     <div id="ver"></div>
   </div>
   <div id="panel">
-    <div id="linerow"><label for="line">Route</label><select id="line"></select><div id="routenote"></div></div>
+    <div id="linerow"><label for="line">Route</label><select id="line"></select></div>
     <div id="hint"></div>
-    <div id="schedrow"><label for="sched">Timetable of 5 June 1949</label><select id="sched" size="9"></select></div>
-    <div id="stops"></div>
+    <div id="schedrow"><label for="sched">Timetable of 5 June 1949</label><select id="sched" size="5"></select></div>
     <div><label for="from">From</label><select id="from"></select></div>
     <div id="torow"><label for="to">To</label><select id="to"></select></div>
     <div class="pair">

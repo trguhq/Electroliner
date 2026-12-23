@@ -342,10 +342,6 @@ const VQ = '?v=' + (new URL(document.currentScript.src).searchParams.get('v') ||
   // The two routes the simulator can be set up on (src/line.h), by the North Shore's own names: the main line by the Skokie
   // Valley (the Electroliner's way), and the Shore Line Route, which came into Chicago over the CTA's Evanston line
   const ROUTE_NAME = (id) => (id ? 'Shore Line Route' : 'Skokie Valley Route');
-  const ROUTE_NOTE = (id) => {                         // (the longer description, under the list)
-    const st = (id ? maps.lines.evanston : maps).route.stations, a = st[0].name, b = st[st.length - 1].name;
-    return id ? 'Into Chicago over the Evanston \u2019L\u2019: ' + a + ' to ' + b : 'Chicago to Milwaukee by the Skokie Valley: ' + a + ' to ' + b;
-  };
   let ALLSTOPS = M.route.stations;
   let STATIONS = [], ST = [];                           // names, and the stops themselves, for the train chosen
   // A phone or tablet: the page may be turned on its side and the menu scaled (see "phones and tablets" below), so a
@@ -538,7 +534,7 @@ const VQ = '?v=' + (new URL(document.currentScript.src).searchParams.get('v') ||
   // The route at the top of the menu: the train's own, or a choice of the two where it can take either (the free camera)
   const fillRoutes = () => {
     const k = menu.kind; $('line').innerHTML = k.lines.map((id) => `<option value="${id}">${ROUTE_NAME(id)}</option>`).join('');
-    $('line').value = lineNow; $('line').disabled = k.lines.length < 2 || switching; $('routenote').textContent = ROUTE_NOTE(lineNow);
+    $('line').value = lineNow; $('line').disabled = k.lines.length < 2 || switching;
   };
   const runsOn = (sc, t) => {                           // does this train run on that date? if not, why not
     const dow = t.date.getUTCDay(), tr = sc.tr;
@@ -750,13 +746,8 @@ const VQ = '?v=' + (new URL(document.currentScript.src).searchParams.get('v') ||
     $('hint').textContent = cam ? 'Choose a station to start from, on the map or in the list: the view begins over its track. Your own train stays in the shed; the timetable trains run.' : wrongWay ? 'Trains go round the Loop one way only: northbound by Wabash and Lake, southbound by Wells and Van Buren. Choose stations on the side that suits the direction.' : why ? 'No. ' + sc.tr.no + ' ' + why + '.' : menu.from < 0 ? 'Choose where to start.' : menu.to < 0 ? 'Now choose where to run to.' : '';
     const t = when();
     let lines = longDate(t.date) + ', ' + clock12(t.seconds) + '<br>' + seasonOf(t.m) + ' · ' + t.zone.name + '<br>sunrise ' + hm(t.rise) + ' a.m. · sunset ' + hm(t.set - 12) + ' p.m.';
-    let card = '';
-    if (sc) {
-      const all = sc.tr.stops, a = all[0], b = all[all.length - 1];
-      card = sc.stops.map((st) => '<div class="r"><span>' + st.name + '</span><span>' + clock12(st.t) + '</span></div>').join('') +
-        (a.station !== sc.stops[0].name || b.station !== sc.stops[sc.stops.length - 1].name ? '<div class="r"><span style="color:#9aa3ab">whole run: ' + a.station + ' to ' + b.station + '</span><span></span></div>' : '');
-    }
-    $('stops').innerHTML = card;
+    // (The list of the chosen train's stops and times that stood here under the timetable is gone: there was no room for
+    // it, and the From field lay over it. The owner, 23 December 2026. The run's own card shows them once it begins.)
     $('info').innerHTML = lines;
     drawMap();
   };
@@ -1223,7 +1214,7 @@ const VQ = '?v=' + (new URL(document.currentScript.src).searchParams.get('v') ||
     if (menu.open) refresh();                       // the maps are drawn to the menu's new size
   };
   if (touchy) {
-    document.body.classList.add('touch'); $('mapwrap').appendChild($('start')); layout();      // (the Start button under the map: index.html, #mapwrap #start)
+    document.body.classList.add('touch'); $('mapwrap').appendChild($('start')); $('sched').size = 1;      /* (one row high, like the other fields: a tap opens the full list in the page's own picker) */ layout();      // (the Start button under the map: index.html, #mapwrap #start)
     addEventListener('resize', layout); addEventListener('orientationchange', () => setTimeout(layout, 250));
     const send = (code, type) => dispatchEvent(new KeyboardEvent(type, { code, bubbles: true, cancelable: true }));
     document.querySelectorAll('#pad [data-key]').forEach((b) => {
