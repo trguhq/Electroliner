@@ -11181,7 +11181,7 @@ title screen." And, while it was being made: "load screen "electroliner" should 
   a short cross-stroke), no dot on the i, a lean of 0.30 where the paint leans 0.46, an E without the loop, and a
   word about a tenth too long (it ends at the fourth window's edge; the real one ends over the third window).
 
-## The chooser's heading in the script; the menus' tune over a run and quieter; the render quality built at Done, and said (not yet published)
+## The chooser's heading in the script; the menus' tune over a run and quieter; the render quality built at Done, and said (0.2.73)
 
 The owner's words of 23 December 2026, and what was done for each.
 
@@ -11217,7 +11217,7 @@ The owner's words of 23 December 2026, and what was done for each.
   sideways; the heading clears the sound button. No page errors. **Not heard by anyone** (the tune's new level, the
   tune over a run), and not tried on a real iPhone.
 
-## An Audio group in Settings: Sound, and Menu music (not yet published)
+## An Audio group in Settings: Sound, and Menu music (0.2.73)
 
 The owner asked (23 December 2026) to "include audio settings section starting for now with enable sound/disable
 (corresponding to other buttons/state in game) and enable/disable menu music (defaults to on)".
