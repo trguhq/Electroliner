@@ -11686,3 +11686,19 @@ blocked" and found nothing: the tool then listed only what was still standing at
   Street's traffic going north crosses the tracks as they come in from Scott Street (92.38 mi) is still not a
   crossing (as before). A vehicle of 5th Street itself waits for the signal in its lane, 2.3 m from the southbound
   track's middle, as its lane runs everywhere in that street.
+
+## The open lattice half as far again: 2,500 m at Ultra (not yet published)
+
+The owner asked (23 December 2026) to "increase the distance overhead gantries on the north short are drawn as simple
+geometry by 50% more". Two readings were tried. A helper built the first (branch `claude/gantry-far`, not merged): the
+catenary bridges kept in sight in their plain form half as far again as the sections are held (6,750 m ahead at Ultra,
+for 4,500 m), by a light layer of their own; it hands over without a gap or a jump and costs about 2,000 triangles and a
+quarter of a megabyte, but as played it can hardly be seen (one pixel of a 1280 x 720 cab view), and from above the
+bridges out there stand over bare ground with no track under them. The second is the distance within which the steel is
+drawn as open lattice (`Quality::lattice`, which the high-tension towers and the switch towers share): shown both ways,
+the owner chose it. It is now half as far again at every level: Low 1,110 m (was 740), Medium 1,665 m (was 1,110), High
+and Ultra 2,500 m (was 1,665). What changes from the cab: the dark knot at the vanishing point, where the plain girders
+close into a solid ceiling, begins half as far again and is about a third smaller. It holds no more memory; the helper
+measured about 18,600 to 20,600 more triangles in a cab frame at Ultra under catenary (0.9 to 2.1 per cent). This is
+the fourth such step (330, 495, 740, 1,110 and 1,665 m before it); the note of 0.2.37 says the bars are thinner than a
+pixel beyond about 1.5 km.
