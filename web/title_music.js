@@ -1,19 +1,30 @@
-// The title screen's music: "Chicago (That Toddling Town)", words and music by Fred Fisher, published in 1922 by
-// Fred Fisher Inc., New York: in the public domain (docs/DATA.md, "The title screen's music", has the sources). The
-// tune, its harmony and its words are transcribed below from the 1922 print and from nothing later; the arrangement
-// for a small dance band is made here, and so is the singer. Nothing is a recording.
+// The page's music before a run: two tunes, played by a small dance band made here, heard as from a phonograph.
+//  - 'title', the title screen's: "Chicago (That Toddling Town)", words and music by Fred Fisher, published in 1922 by
+//    Fred Fisher Inc., New York: in the public domain (docs/DATA.md, "The title screen's music", has the sources). The
+//    tune, its harmony and its words are transcribed below from the 1922 print and from nothing later; the arrangement
+//    for a small dance band is made here, and so is the singer.
+//  - 'menu', the chooser's and the panels': "It Had to Be You" of 1924, played and not sung. It is in web/menu_music.js,
+//    which hands it to this file's player with titleMusic.tune().
+// Nothing is a recording. Both go through web/phonograph.js, which makes of them the sound of a 78 rpm record.
 //
 // How the page uses it (web/electroliner.js, titleTune, is where all of it is asked):
-//   titleMusic.start();        // in the handler of the first touch, click or key on the title screen (a browser allows
-//                              // no sound before one), and again when the page's sound is switched back on. It makes
-//                              // or resumes the page's one AudioContext through ElSound.start() and plays from the top
-//                              // of the piece. It does nothing if it is playing already, and nothing at all while the
+//   titleMusic.play('title');  // or 'menu': the tune wanted now. First in the handler of the first touch, click or key
+//                              // (a browser allows no sound before one), then whenever the screen in sight changes, and
+//                              // when the page's sound is switched back on. With nothing playing it makes or resumes
+//                              // the page's one AudioContext through ElSound.start(), sets the needle down and plays:
+//                              // from the top the first time, afterwards from the start of the bar at which that tune
+//                              // was last left. With the other tune playing, that one fades out and this one in, over
+//                              // 1.5 s; a tune asked for again while it is still fading out comes back up from where
+//                              // it is. It does nothing if that tune is playing already, and nothing at all while the
 //                              // sound is switched off (ElSound.isOn() false).
-//   titleMusic.stop(1.5);      // when a run's loading begins; titleMusic.stop(0.3) when the sound is switched off. Fades
-//                              // over that many seconds, then stops and disconnects every node it made.
-//   titleMusic.playing         // true between a start that began the music and the next stop
-// It needs web/sound.js and web/music.js loaded, and neither the simulator nor a run. Its sound goes in at
-// ElSound.music, which the sound switch (ElSound.toggle, the Q key's) shuts whether or not the simulator is there.
+//   titleMusic.stop(1.5);      // when a run's loading begins; titleMusic.stop(0.3) when the sound is switched off (also
+//                              // titleMusic.play(null, seconds)). Fades over that many seconds, the record's surface
+//                              // with the music, then stops and disconnects every node it made.
+//   titleMusic.playing         // true between a play that began the music and the next stop, whichever tune it is
+//   titleMusic.now             // the tune wanted now ('title', 'menu'), or null
+//   titleMusic.start()         // as it was before there were two: play('title')
+// It needs web/sound.js, web/music.js and web/phonograph.js loaded, and neither the simulator nor a run. Its sound goes
+// in at ElSound.music, which the sound switch (ElSound.toggle, the Q key's) shuts whether or not the simulator is there.
 'use strict';
 window.titleMusic = (() => {
   const BPM = 176, BEAT = 60 / BPM;        // a fox-trot in two: 88 half notes a minute (ASSUMED: the print says "Moderato")
@@ -21,6 +32,7 @@ window.titleMusic = (() => {
   const TQ = 6, BAR = 4 * TQ;              // ticks: six to a quarter note, so an eighth is 3 and an eighth of a triplet 2
   const LEVEL = 0.15;                      // the whole of it, into the engine's music input (the levels: docs/DATA.md)
   const AHEAD = 0.45, EVERY = 0.05;        // s: how far ahead notes are set, and how often the timer looks
+  const CROSS = 1.5;                       // s: one tune fading out and the other in
 
   // ---------------------------------------------------------------------------------------------------------------
   // The song as printed. "Chicago (That Toddling Town)", "Popular Standard Edition", Fred Fisher Inc., 224 W. 46th
@@ -143,7 +155,8 @@ window.titleMusic = (() => {
   const hz = (m) => 440 * Math.pow(2, (m - 69) / 12);
   const clamp = (x, a, b) => Math.max(a, Math.min(b, x));
   // when a tick falls, in seconds from the top (only the eighth on the off-beat is moved by the lilt; triplets are even)
-  const tsec = (p) => { const b = Math.floor(p / TQ), r = p - b * TQ; return (b + (r === 3 ? SWING : r / TQ)) * BEAT; };
+  const clock = (beat, swing) => (p) => { const b = Math.floor(p / TQ), r = p - b * TQ; return (b + (r === 3 ? swing : r / TQ)) * beat; };
+  const tsec = clock(BEAT, SWING);
   // a bar's notes from tick p on
   function parse(str, p) {
     const out = [];
@@ -513,163 +526,243 @@ window.titleMusic = (() => {
   }
 
   // ---------------------------------------------------------------------------------------------------------------
-  // One playing of it: everything made for it is kept here, so that stopping can stop and disconnect all of it.
-  let cur = null;                          // the one playing now
-  const opts = { voice: 1, band: 1, direct: false, notes: null, whisper: false, only: null };      // (for renders that measure: one part alone; past the engine's compressor; test syllables; the pulses changed for noise, which shows the resonators' peaks exactly; one instrument of the band)
-  function open(ctx, dest, small, from) {
-    const S = { ctx, nodes: [], sources: [], live: [], idx: {}, timer: 0, ending: 0, hidden: false, peak: 0 };
+  // The tunes: 'title' is "Chicago", above. Another is added by its own file with tune(name, make): make(notation) is
+  // called when the tune is first wanted and gives { level, bar (s), loop (s), piece() }; piece() gives { band: the
+  // band's notes, as score() gives them, tracks: a singer's, or null }.
+  const tunes = { title: { level: LEVEL, bar: 4 * BEAT, loop: LOOP, piece: score } };
+  const notation = { TQ, BAR, ticks, midi, hz, parse, clock };
+  const tuneOf = (name) => { const T = tunes[name]; if (T && T.make) { Object.assign(T, T.make(notation)); T.make = null; } return T && T.piece ? T : null; };
+  const place = {};                        // where each tune was last left: seconds into it, the start of a bar
+
+  // ---------------------------------------------------------------------------------------------------------------
+  // Playing. A deck is one phonograph (web/phonograph.js) from the needle's setting down to its stopping, and on it one
+  // tune, or two while one fades into the other; everything made is kept, so that stopping can stop and disconnect all
+  // of it.
+  let deck = null;
+  const opts = { voice: 1, band: 1, direct: false, notes: null, whisper: false, only: null, phono: true, surface: 1, needle: true, clean: false, small: undefined };      // (for renders that measure: one part alone; past the engine's compressor; test syllables; the pulses changed for noise, which shows the resonators' peaks exactly; one instrument of the band; without the phonograph, its surface or its needle, or with its filters alone; the tuba as on a phone or not)
+  // with no phonograph (its file not loaded, or a render that wants none): straight through
+  const plain = (ctx, dest) => {
+    const g = ctx.createGain(); g.connect(dest);
+    return { inp: g, LEAD: 0.12, start() {}, close() {}, free() { try { g.disconnect(); } catch (x) {} },
+             shut(yes) { const now = ctx.currentTime; g.gain.cancelScheduledValues(now); g.gain.setTargetAtTime(yes ? 0 : 1, now, yes ? 0.05 : 0.08); },
+             cut() { const now = ctx.currentTime; g.gain.cancelScheduledValues(now); g.gain.setValueAtTime(g.gain.value, now); g.gain.linearRampToValueAtTime(0, now + 0.03); } };
+  };
+  // what a panned instrument keeps when left and right are summed to the record's one channel
+  const mid = (p) => (p ? 0.5 * (Math.cos((p + 1) * Math.PI / 4) + Math.sin((p + 1) * Math.PI / 4)) : 1);
+  // a tune's loudness: straight lines on the audio clock, and remembered here so that a fade can be turned round at
+  // any moment from where it has got to
+  const levelAt = (S, t) => { const f = S.f; return t <= f.t0 ? f.v0 : t >= f.t1 ? f.v1 : f.v0 + (f.v1 - f.v0) * (t - f.t0) / (f.t1 - f.t0); };
+  function ramp(S, v1, t0, t1) {
+    const g = S.out.gain, now = S.ctx.currentTime, v0 = levelAt(S, now);
+    t0 = Math.max(t0, now); t1 = Math.max(t1, t0 + 0.02);
+    g.cancelScheduledValues(now); g.setValueAtTime(v0, now); if (t0 > now) g.setValueAtTime(v0, t0); g.linearRampToValueAtTime(v1, t1);
+    S.f = { t0, t1, v0, v1 };
+  }
+  // where in its tune a playing is, in seconds from the top; and the start of the bar that holds a place
+  const where = (S, now) => { const t = Math.min(now - S.base, S.done), L = S.T.loop; return now <= S.t0 ? S.from : t - Math.floor(t / L) * L; };
+  const barOf = (T, t) => Math.floor(t / T.bar + 1e-6) * T.bar;
+
+  // One tune begun on the deck D: `from` seconds into it, its first sound `lead` seconds from now, up to its level in
+  // `rise` seconds.
+  function open(D, name, T, from, lead, rise) {
+    const ctx = D.ctx, S = { ctx, name, T, from, state: 'in', nodes: [], sources: [], live: [], idx: {}, peak: 0 };
     const mk = (n) => { S.nodes.push(n); return n; };
     const gain = (v) => { const g = mk(ctx.createGain()); g.gain.value = v; return g; };
     const biq = (type, f, q, g) => { const b = mk(ctx.createBiquadFilter()); b.type = type; b.frequency.value = f; if (q !== undefined) b.Q.value = q; if (g !== undefined) b.gain.value = g; return b; };
     const src = (n, when) => { S.sources.push(n); n.start(when || 0); return n; };
-    const pan = (v, to) => { if (!ctx.createStereoPanner || !v) return to; const p = mk(ctx.createStereoPanner()); p.pan.value = v; p.connect(to); return p; };
-    // out: the level and the fade; before it a high-pass, since an FM voice whose two sines are at one frequency has a
+    // (a record has one channel: on the phonograph nothing is placed between left and right, and each instrument is as
+    // loud as it was with the two summed)
+    const pan = (v, to) => { if (D.mono || !ctx.createStereoPanner || !v) return to; const p = mk(ctx.createStereoPanner()); p.pan.value = v; p.connect(to); return p; };
+    const side = (v) => (D.mono ? mid(v) : 1);
+    // out: the level and the fades; before it a high-pass, since an FM voice whose two sines are at one frequency has a
     // steady push in it that follows the note's loudness (nothing to hear, but it would count against the peak)
-    S.out = gain(0); S.out.connect(dest);
+    S.out = gain(0); S.out.connect(D.phono.inp);
     const hp = biq('highpass', 38, -3); hp.connect(S.out);
-    const voiceBus = gain(MIX.voice * opts.voice), bandBus = gain(opts.band); voiceBus.connect(hp); bandBus.connect(hp);
+    const bandBus = gain(opts.band); bandBus.connect(hp);
     const buf = buffers(ctx);
     const noise = mk(ctx.createBufferSource()); noise.buffer = buf.noise; noise.loop = true; src(noise);
+    const pc = T.piece();
 
-    // the singer
-    const g = glottis(), P = {};
-    const voice = mk(ctx.createOscillator()); voice.setPeriodicWave(ctx.createPeriodicWave(g.re, g.im)); P.f0 = voice.frequency;
-    const vib = mk(ctx.createOscillator()); vib.frequency.value = 5.6; const vibG = gain(0); vib.connect(vibG); vibG.connect(voice.detune); P.vib = vibG.gain;
-    const wander = mk(ctx.createBufferSource()); wander.buffer = buf.wander; wander.loop = true; wander.playbackRate.value = 1024 / (ctx.sampleRate * 11);
-    const wanderG = gain(5); wander.connect(wanderG); wanderG.connect(voice.detune);
-    const av = gain(0), ah = gain(0), an = gain(0); P.av = av.gain; P.ah = ah.gain; P.an = an.gain;
-    const breath = biq('highpass', 900, -3); noise.connect(breath); breath.connect(ah); (opts.whisper ? noise : voice).connect(av);
-    let prev = null;
-    for (let k = 0; k < 5; k++) {
-      const r = biq('lowpass', k < 3 ? VOW.AX[k] : F45[k - 3][0], k < 3 ? qdb(VOW.AX[k], VOW.AX[k + 3]) : qdb(F45[k - 3][0], F45[k - 3][1]));
-      if (k < 3) { P['F' + (k + 1)] = r.frequency; P['Q' + (k + 1)] = r.Q; }
-      if (prev) prev.connect(r); else { av.connect(r); ah.connect(r); }
-      prev = r;
+    // the singer, where the tune has one
+    if (pc.tracks) {
+      const voiceBus = gain(MIX.voice * opts.voice); voiceBus.connect(hp);
+      const g = glottis(), P = {};
+      const voice = mk(ctx.createOscillator()); voice.setPeriodicWave(ctx.createPeriodicWave(g.re, g.im)); P.f0 = voice.frequency;
+      const vib = mk(ctx.createOscillator()); vib.frequency.value = 5.6; const vibG = gain(0); vib.connect(vibG); vibG.connect(voice.detune); P.vib = vibG.gain;
+      const wander = mk(ctx.createBufferSource()); wander.buffer = buf.wander; wander.loop = true; wander.playbackRate.value = 1024 / (ctx.sampleRate * 11);
+      const wanderG = gain(5); wander.connect(wanderG); wanderG.connect(voice.detune);
+      const av = gain(0), ah = gain(0), an = gain(0); P.av = av.gain; P.ah = ah.gain; P.an = an.gain;
+      const breath = biq('highpass', 900, -3); noise.connect(breath); breath.connect(ah); (opts.whisper ? noise : voice).connect(av);
+      let prev = null;
+      for (let k = 0; k < 5; k++) {
+        const r = biq('lowpass', k < 3 ? VOW.AX[k] : F45[k - 3][0], k < 3 ? qdb(VOW.AX[k], VOW.AX[k + 3]) : qdb(F45[k - 3][0], F45[k - 3][1]));
+        if (k < 3) { P['F' + (k + 1)] = r.frequency; P['Q' + (k + 1)] = r.Q; }
+        if (prev) prev.connect(r); else { av.connect(r); ah.connect(r); }
+        prev = r;
+      }
+      // The formants above the fifth are not made, but a real tract has them, and together they lift what is below them:
+      // by about 1 dB at 1 kHz, 6 at 2.3 kHz and 11 at 3 kHz for a tract 17.5 cm long (the "higher-pole correction" of
+      // Fant's theory, worked out here from formants at 5.5, 6.5, 7.5 kHz and on). A shelf stands in for it.
+      const upper = biq('highshelf', 2600, undefined, 12); prev.connect(upper); upper.connect(voiceBus);
+      const hum = biq('lowpass', 300, 2); voice.connect(hum); hum.connect(an); an.connect(voiceBus);
+      for (const k of BANDS) {
+        const gk = gain(0); P['a' + k] = gk.gain;
+        const f = k === 'b' ? biq('lowpass', 7000, -3) : biq('bandpass', BAND_HZ[k][0], BAND_HZ[k][1]);
+        noise.connect(f); f.connect(gk); gk.connect(voiceBus);
+      }
+      src(voice); src(vib); src(wander);
+      S.P = P;
     }
-    // The formants above the fifth are not made, but a real tract has them, and together they lift what is below them:
-    // by about 1 dB at 1 kHz, 6 at 2.3 kHz and 11 at 3 kHz for a tract 17.5 cm long (the "higher-pole correction" of
-    // Fant's theory, worked out here from formants at 5.5, 6.5, 7.5 kHz and on). A shelf stands in for it.
-    const upper = biq('highshelf', 2600, undefined, 12); prev.connect(upper); upper.connect(voiceBus);
-    const hum = biq('lowpass', 300, 2); voice.connect(hum); hum.connect(an); an.connect(voiceBus);
-    for (const k of BANDS) {
-      const gk = gain(0); P['a' + k] = gk.gain;
-      const f = k === 'b' ? biq('lowpass', 7000, -3) : biq('bandpass', BAND_HZ[k][0], BAND_HZ[k][1]);
-      noise.connect(f); f.connect(gk); gk.connect(voiceBus);
-    }
-    src(voice); src(vib); src(wander);
-    S.P = P;
 
     // the band: each instrument's notes into its own place between left and right
-    const specs = band(small); S.inst = {};
+    const specs = band(D.small); S.inst = {};
     for (const i in specs) {
-      const inp = gain(opts.only && opts.only !== i ? 0 : MIX[i]), to = pan(PAN[i], bandBus); S.inst[i] = { to: inp, voices: specs[i] };
+      const inp = gain((opts.only && opts.only !== i ? 0 : MIX[i]) * side(PAN[i])), to = pan(PAN[i], bandBus); S.inst[i] = { to: inp, voices: specs[i] };
       if (i !== 'trpt') { inp.connect(to); continue; }
       // the trumpet's mute: thin and nasal
       const a = biq('highpass', 650, -3), b = biq('peaking', 1700, 1.4, 9), c = biq('lowpass', 4200, -3);
       inp.connect(a); a.connect(b); b.connect(c); c.connect(to);
     }
-    const brushF = biq('bandpass', 3400, 0.8), brushG = gain(0); noise.connect(brushF); brushF.connect(brushG); brushG.connect(pan(0.15, bandBus)); S.brush = brushG.gain;
+    const brushF = biq('bandpass', 3400, 0.8), brushG = gain(0); noise.connect(brushF); brushF.connect(brushG); brushG.connect(pan(0.15, bandBus)); S.brush = brushG.gain; S.brushMix = MIX.brush * side(0.15);
 
-    // where it begins: `from` seconds into the piece (the top, but for renders that want one phrase)
-    const pc = score();
-    S.pc = pc; S.base = ctx.currentTime + 0.12 - from; S.done = from; S.loop = 0;
-    for (const name of TRACKS) { const tr = pc.tracks[name]; let k = 0; while (k < tr.length && tr[k][0] <= from) k++; S.idx[name] = k; P[name].setValueAtTime(at(tr, from), ctx.currentTime); }
+    // where it begins
+    const now = ctx.currentTime;
+    S.pc = pc; S.t0 = now + lead; S.base = S.t0 - from; S.done = from; S.loop = Math.floor(from / T.loop);
+    if (pc.tracks) for (const name of TRACKS) { const tr = pc.tracks[name]; let k = 0; while (k < tr.length && tr[k][0] <= from) k++; S.idx[name] = k; S.P[name].setValueAtTime(at(tr, from), now); }
     { let k = 0; while (k < pc.band.length && pc.band[k].t < from) k++; S.idx.band = k; }
     S.bandLoop = 0; S.trLoop = {}; for (const name of TRACKS) S.trLoop[name] = 0;
-    S.out.gain.setValueAtTime(0, ctx.currentTime); S.out.gain.linearRampToValueAtTime(LEVEL, ctx.currentTime + 0.1);
+    S.f = { t0: now, t1: now, v0: 0, v1: 0 }; S.out.gain.setValueAtTime(0, now); ramp(S, T.level, S.t0, S.t0 + rise);
     return S;
   }
   // set everything due before `to` (seconds into the playing, all rounds counted)
   function fill(S, to) {
-    const ctx = S.ctx, now = ctx.currentTime, pc = S.pc;
-    for (const name of TRACKS) {
+    const ctx = S.ctx, now = ctx.currentTime, pc = S.pc, L = S.T.loop;
+    if (pc.tracks) for (const name of TRACKS) {
       const tr = pc.tracks[name], p = S.P[name];
       for (;;) {
         if (S.idx[name] >= tr.length) { S.idx[name] = 0; S.trLoop[name]++; }
-        const e = tr[S.idx[name]], t = S.trLoop[name] * LOOP + e[0];
+        const e = tr[S.idx[name]], t = S.trLoop[name] * L + e[0];
         if (t >= to) break;
         p.linearRampToValueAtTime(e[1], S.base + t); S.idx[name]++;
       }
     }
     for (; pc.band.length;) {
       if (S.idx.band >= pc.band.length) { S.idx.band = 0; S.bandLoop++; }
-      const e = pc.band[S.idx.band], t = S.bandLoop * LOOP + e.t;
+      const e = pc.band[S.idx.band], t = S.bandLoop * L + e.t;
       if (t >= to) break;
       S.idx.band++;
       const when = Math.max(S.base + t, now);
-      if (e.i === 'brush') { S.brush.setValueAtTime(0, when); S.brush.linearRampToValueAtTime(opts.only ? 0 : MIX.brush * e.v, when + 0.004); S.brush.setTargetAtTime(0, when + 0.004, 0.03); continue; }
+      if (e.i === 'brush') { S.brush.setValueAtTime(0, when); S.brush.linearRampToValueAtTime(opts.only ? 0 : S.brushMix * e.v, when + 0.004); S.brush.setTargetAtTime(0, when + 0.004, 0.03); continue; }
       const inst = S.inst[e.i], f = hz(e.m);
       for (const [mul, o] of inst.voices) S.live.push(window.ElMusic.fm(ctx, inst.to, f * mul, when, e.d, e.v === 1 ? o : Object.assign({}, o, { gain: o.gain * e.v })));
     }
-    S.done = to; S.loop = Math.floor(to / LOOP);
+    S.done = to; S.loop = Math.floor(to / L);
   }
-  // the timer's step: everything due up to AHEAD seconds from now
-  function tick(S) {
-    const ctx = S.ctx, now = ctx.currentTime, pc = S.pc;
-    if (S.ending) return;
-    const hidden = typeof document !== 'undefined' && document.hidden && !S.offline;
-    if (hidden) { if (!S.hidden) { S.hidden = true; S.out.gain.setTargetAtTime(0, now, 0.05); } return; }      // a page out of sight is silent, as the simulator's is
-    if (S.hidden || now > S.base + S.done + 0.02) {      // back in sight, or the timer was held up: take it up again from where it stood
-      S.base = now + 0.1 - S.done;
-      for (const name of TRACKS) { const p = S.P[name]; p.cancelScheduledValues(now); p.setValueAtTime(at(pc.tracks[name], S.done - S.loop * LOOP), now); }
-      if (S.hidden) { S.hidden = false; S.out.gain.cancelScheduledValues(now); S.out.gain.setTargetAtTime(LEVEL, now, 0.08); }
+  // every source of a playing told to stop at `when`, on the audio clock; and every node of it disconnected
+  function halt(S, when) {
+    const h = (n) => { try { n.stop(when); } catch (x) {} };
+    for (const n of S.sources) h(n);
+    for (const v of S.live) if (v.stop > when) { h(v.car); h(v.mod); if (v.lfo) h(v.lfo); }
+  }
+  function free(S) {
+    if (S.freed) return;
+    for (const v of S.live) for (const n of [v.car, v.mod, v.dev, v.amp, v.lfo]) if (n) { try { n.disconnect(); } catch (x) {} }
+    for (const n of S.nodes) { try { n.disconnect(); } catch (x) {} }
+    S.live = []; S.nodes = []; S.sources = []; S.P = {}; S.inst = {}; S.freed = true;
+  }
+  // the timer's step: everything due up to AHEAD seconds from now, for each tune on the deck
+  function tick(D) {
+    const ctx = D.ctx, now = ctx.currentTime;
+    if (D.ending) return;
+    // a tune that has faded right out under the other is put away, its place kept: the start of the bar at which its
+    // fading began
+    for (const k in D.S) { const S = D.S[k]; if (S.state === 'out' && now >= S.f.t1 + 0.05) { place[k] = barOf(S.T, S.left); halt(S, now); free(S); delete D.S[k]; } }
+    const hidden = typeof document !== 'undefined' && document.hidden && !D.offline;
+    if (hidden) { if (!D.hidden) { D.hidden = true; D.phono.shut(true); } return; }      // a page out of sight is silent, as the simulator's is
+    for (const k in D.S) {
+      const S = D.S[k], pc = S.pc;
+      if (now > S.t0 && (D.hidden || now > S.base + S.done + 0.02)) {      // back in sight, or the timer was held up: take it up again from where it stood
+        S.base = now + 0.1 - S.done;
+        if (pc.tracks) for (const name of TRACKS) { const p = S.P[name]; p.cancelScheduledValues(now); p.setValueAtTime(at(pc.tracks[name], S.done - S.loop * S.T.loop), now); }
+      }
+      fill(S, now + AHEAD - S.base);
+      if (S.live.length) S.live = S.live.filter((v) => v.stop > now);      // (a note that has ended has disconnected itself: ElMusic.fm)
+      S.peak = Math.max(S.peak, S.nodes.length + S.live.reduce((a, v) => a + (v.lfo ? 6 : 4), 0));
     }
-    fill(S, now + AHEAD - S.base);
-    if (S.live.length) S.live = S.live.filter((v) => v.stop > now);      // (a note that has ended has disconnected itself: ElMusic.fm)
-    S.peak = Math.max(S.peak, S.nodes.length + S.live.reduce((a, v) => a + (v.lfo ? 6 : 4), 0));
-  }
-  // Stop one playing. All that is to sound during the fade is set now, and every source is told now to stop at the
-  // fade's end: both on the audio clock, so that the fade is whole and the stopping happens though the page be busy
-  // loading the simulator. After the end every node is disconnected.
-  function close(S, fade) {
-    if (S.ending) return;
-    const ctx = S.ctx, now = ctx.currentTime, when = now + fade;
-    if (S.timer) { clearInterval(S.timer); S.timer = 0; }
-    if (!S.hidden && now <= S.base + S.done + 0.02) fill(S, when - S.base);
-    S.ending = when;
-    const g = S.out.gain; g.cancelScheduledValues(now); g.setValueAtTime(S.hidden ? 0 : g.value, now); g.linearRampToValueAtTime(0, when);
-    const halt = (n) => { try { n.stop(when); } catch (x) {} };
-    for (const n of S.sources) halt(n);
-    for (const v of S.live) if (v.stop > when) { halt(v.car); halt(v.mod); if (v.lfo) halt(v.lfo); }
-    const free = () => {
-      if (S.freed) return;
-      for (const v of S.live) for (const n of [v.car, v.mod, v.dev, v.amp, v.lfo]) if (n) { try { n.disconnect(); } catch (x) {} }
-      for (const n of S.nodes) { try { n.disconnect(); } catch (x) {} }
-      S.live = []; S.nodes = []; S.sources = []; S.P = {}; S.inst = {}; S.freed = true;
-    };
-    S.free = free;
-    if (S.offline) return;
-    S.freeTimer = setTimeout(free, fade * 1000 + 80);
-    // ... and looked for at every picture too: a timer can come late when the page has been busy for seconds (the
-    // simulator being started), and the simulator's first picture, which opens its own sound, must find nothing of this
-    // left. This was asked for before the simulator asks for its first picture, so it is answered first.
-    if (typeof requestAnimationFrame === 'function') { const look = () => { if (S.freed) return; if (ctx.currentTime >= when) { clearTimeout(S.freeTimer); free(); } else requestAnimationFrame(look); }; requestAnimationFrame(look); }
+    if (D.hidden) { D.hidden = false; D.phono.shut(false); }
   }
 
-  function start(o) {
+  // The tune wanted now (see the head of this file). `o`: the seconds of the fade where `name` is null.
+  function play(name, o) {
+    if (name == null) { stop(o); return false; }
     const E = window.ElSound; if (!E || !window.ElMusic) return false;
+    let T = tuneOf(name); if (!T) { name = 'title'; T = tuneOf(name); }      // (a tune whose file is not there: the title's)
     E.start(); const ctx = E.ctx; if (!ctx) return false;
     const offline = typeof ctx.startRendering === 'function';
     if (ctx.state === 'suspended' && !offline) { try { const p = ctx.resume(); if (p && p.catch) p.catch(() => {}); } catch (x) {} }
     // An iPhone's silent switch mutes a page unless it asks to play as media does: web/electroliner.js asks at load; this
     // asks the same, in case the music is started before that has run (it changes nothing if it has).
     try { if (navigator.audioSession && navigator.audioSession.type !== 'playback') navigator.audioSession.type = 'playback'; } catch (x) {}
-    if (cur && !cur.ending) return true;                 // playing already
+    let D = deck;
+    if (D && !D.ending) {
+      if (D.want === name) return true;                  // playing already
+      // The other tune is playing: it fades out, still played, and this one fades in. Each is where the other is not: a
+      // fade turned round part of the way goes back from where it had got to, in the time that takes.
+      const now = ctx.currentTime, old = D.S[D.want]; let lead = 0.12, rise = CROSS;
+      D.want = name;
+      if (old && now < old.t0 - 0.05) { lead = old.t0 - now; rise = 0.1; halt(old, now); free(old); delete D.S[old.name]; }      // (the needle only just down and the first not begun: this one in its place)
+      else if (old) { old.state = 'out'; old.left = where(old, now); ramp(old, 0, now, now + CROSS * levelAt(old, now) / old.T.level); }
+      const S = D.S[name];
+      if (S) { S.state = 'in'; ramp(S, T.level, now, now + CROSS * (1 - levelAt(S, now) / T.level)); }
+      else D.S[name] = open(D, name, T, place[name] || 0, lead, rise);
+      tick(D);
+      return true;
+    }
     if (!E.isOn()) return false;                         // the sound is switched off: nothing is made
-    if (cur && !cur.freed) { clearTimeout(cur.freeTimer); cur.out.gain.cancelScheduledValues(ctx.currentTime); cur.out.gain.setValueAtTime(0, ctx.currentTime); if (cur.free) cur.free(); }      // one still fading: gone at once, so there are never two
-    let small = false; try { small = matchMedia('(pointer: coarse)').matches; } catch (x) {}
-    if (o && o.small !== undefined) small = o.small;
-    const S = open(ctx, opts.direct || !E.music ? ctx.destination : E.music, small, (o && o.from) || 0);
-    S.offline = offline; cur = S;
-    if (!offline) S.timer = setInterval(() => tick(S), EVERY * 1000);
-    tick(S);
+    if (D && !D.freed) { clearTimeout(D.freeTimer); D.phono.cut(); D.ending = Math.min(D.ending, ctx.currentTime + 0.04); D.freeTimer = setTimeout(D.free, 60); }      // one still fading after a stop: gone in a moment, so that there are never two for longer
+    // nothing playing: a phonograph, the needle set down if the tune is at its top, and the tune from where it was left
+    D = deck = { ctx, S: {}, want: name, ending: 0, hidden: false, offline, freed: false };
+    const real = opts.phono !== false && !!window.ElPhonograph, dest = opts.direct || !E.music ? ctx.destination : E.music;
+    D.phono = real ? window.ElPhonograph.open(ctx, dest, { surface: opts.surface, clean: opts.clean }) : plain(ctx, dest);
+    D.mono = real;
+    // (the tuba: through a phonograph's horn, as through a phone's small loudspeaker, its octave and twelfth carry it)
+    D.small = real; if (!real) { try { D.small = matchMedia('(pointer: coarse)').matches; } catch (x) {} }
+    if (opts.small !== undefined) D.small = opts.small;
+    const from = place[name] || 0, down = real && from === 0 && opts.needle !== false;
+    D.phono.start(down);
+    D.S[name] = open(D, name, T, from, down ? D.phono.LEAD : 0.12, down ? 0.1 : 0.3);
+    if (!offline) D.timer = setInterval(() => tick(D), EVERY * 1000);
+    tick(D);
     return true;
   }
+  // Stop: whatever is on the deck fades out in `fade` seconds, the record's surface with it. All that is to sound
+  // during the fade is set now, and every source is told now to stop at the fade's end: both on the audio clock, so that
+  // the fade is whole and the stopping happens though the page be busy loading the simulator. After the end every node
+  // is disconnected. Each tune's place is kept.
   function stop(fade) {
-    if (!cur || cur.ending) return;
-    close(cur, Math.max(0.02, fade === undefined ? 0.3 : +fade || 0));
+    const D = deck; if (!D || D.ending) return;
+    fade = Math.max(0.02, fade === undefined || fade === null ? 0.3 : +fade || 0);
+    const ctx = D.ctx, now = ctx.currentTime, when = now + fade;
+    if (D.timer) { clearInterval(D.timer); D.timer = 0; }
+    D.ending = when; D.want = null;
+    for (const k in D.S) {
+      const S = D.S[k];
+      place[k] = barOf(S.T, S.state === 'out' ? S.left : where(S, now));
+      if (!D.hidden && now <= S.base + S.done + 0.02) fill(S, when - S.base);
+      ramp(S, 0, now, S.state === 'out' ? Math.min(when, Math.max(S.f.t1, now + 0.02)) : when);
+      halt(S, when);
+    }
+    D.phono.close(when);
+    D.free = () => { if (D.freed) return; D.freed = true; for (const k in D.S) free(D.S[k]); D.phono.free(); };
+    if (D.offline) return;
+    D.freeTimer = setTimeout(D.free, fade * 1000 + 80);
+    // ... and looked for at every picture too: a timer can come late when the page has been busy for seconds (the
+    // simulator being started), and the simulator's first picture, which opens its own sound, must find nothing of this
+    // left. This was asked for before the simulator asks for its first picture, so it is answered first.
+    if (typeof requestAnimationFrame === 'function') { const look = () => { if (D.freed) return; if (ctx.currentTime >= D.ending) { clearTimeout(D.freeTimer); D.free(); } else requestAnimationFrame(look); }; requestAnimationFrame(look); }
   }
-  return { start, stop, get playing() { return !!cur && !cur.ending; },
-           // (for the renders that check it: tools/render_sound.js's way, a step of the timer by hand)
-           _tick() { if (cur) tick(cur); }, _opts: opts, _score: score, _session: () => cur, _loop: LOOP };
+  return { play, stop, start: () => play('title'), tune(name, make) { tunes[name] = { make }; },
+           get playing() { return !!deck && !deck.ending; }, get now() { return deck && !deck.ending ? deck.want : null; },
+           // (for the renders and the checks: tools/render_sound.js's way, a step of the timer by hand)
+           _tick() { if (deck) tick(deck); }, _opts: opts, _score: score, _tune: tuneOf, _deck: () => deck, _place: place, _loop: LOOP };
 })();
