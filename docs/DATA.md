@@ -11541,7 +11541,7 @@ reload asked for by the page may be answered from that copy. Refresh now fetches
 no scroll bar to take hold of (overlay bars), and the four sliders of Settings followed a dragged mouse to the end, at
 the title screen and in a run. Nothing was found that rebuilds a panel while it is open. Still open.
 
-## The chooser's middle column made shorter (not yet published)
+## The chooser's middle column made shorter (0.2.80)
 
 The owner, 23 December 2026: the list of the chosen train's stops under the timetable lay under the From field and had
 no room, and is gone (the run's own card shows the stops once it begins); the route's description under the Route list
@@ -11552,7 +11552,7 @@ desktop windows 1280 x 720, 1280 x 800, 1440 x 900 and 1024 x 700: the Start but
 in sight without scrolling (before, at 720 high, the column was taller than the window). Phones 844 x 390, 667 x 375 and
 390 x 844 upright: the timetable field 39 px high, nothing overlapping.
 
-## A change of 'L' traffic sets the trains out afresh as Settings closes (not yet published)
+## A change of 'L' traffic sets the trains out afresh as Settings closes (0.2.80)
 
 The owner, 23 December 2026: first a line under the slider to say that a change does not show at once with a map loaded;
 then "is there any way we could instantaneously put out an updated set of trains?", and "insert new trains before going
@@ -11579,7 +11579,7 @@ back to in-game screen".
   showed only that the page took the setting without error. The trains' behaviour at the three levels rests on the
   audits; this section's browser run was a timetable run.
 
-## Milwaukee: 5th Street, Chase Avenue and Hayes Avenue as one paved surface (91.14 mi) (not yet published)
+## Milwaukee: 5th Street, Chase Avenue and Hayes Avenue as one paved surface (91.14 mi) (0.2.80)
 
 Asked: "91.14 this intersection needs to be brought up to our 'single surface' intersection/crossing standards as the
 others."
@@ -11638,7 +11638,7 @@ others."
   places are still wound to be lit from inside (dark); here they are lit as 5th Street's own kerbs are. The streets'
   lines and widths are today's map's, not measured on the 1951 photograph.
 
-## Road vehicles standing on the tracks in South 5th Street: Lincoln Avenue and Chase Avenue (91.22 and 91.14 mi) (not yet published)
+## Road vehicles standing on the tracks in South 5th Street: Lincoln Avenue and Chase Avenue (91.22 and 91.14 mi) (0.2.80)
 
 Asked: "91.23 car always stopped in road at this intersection." (0.2.20 looked at 91.14 mi for "an intersection always
 blocked" and found nothing: the tool then listed only what was still standing at each half minute.)
