@@ -236,6 +236,7 @@ int main(int argc, char** argv) {
     if (getenv("TRAFFIC")) sim_traffic(atoi(getenv("TRAFFIC")));      // how much 'L' traffic (src/cta.cpp): 0 Low, 1 Medium (the default), 2 Realistic
     if (getenv("QUALITY")) sim_quality(atoi(getenv("QUALITY")));      // the render quality (src/quality.h): 0 Low, 1 Medium, 2 High, 3 Ultra (the default)
     if (getenv("PLATENDS")) PLAT_ENDS_ON = true;             // (the platforms' ends are noted as the stations are built: the audit further on)
+    { extern bool TRAFFIC_OLD_RAILS; if (getenv("OLD_RAILS")) TRAFFIC_OLD_RAILS = true; }      // the streets' ungated crossings of our tracks as they were found up to 0.2.79 (src/traffic.cpp): for comparing, with RAILAUDIT, STOPS and the pictures
     sim_init();
     Sim& s = sim_get();
     s.settle = true;                         // (a picture is the settled one: where the render quality makes the landmarks' near forms as the eye comes near, all at once)
@@ -1299,6 +1300,64 @@ int main(int argc, char** argv) {
                            i, stood[i], cs, cl, (int)o[0], o[13], o[4] ? ", track street" : "", o[3], o[1], o[2], o[5], o[7] == 1 ? "stop sign" : o[7] == 2 ? "signal" : "none", o[6], o[8], o[9], o[11], o[10], o[12]); } }
         }
         return 0;
+    }
+    if (getenv("RAILAUDIT")) {    /* every place a street with traffic crosses our tracks on the level without gates (where its vehicles wait while a train is near):
+                                     miles, the street and its class, the angle it crosses at, and how far the mapped point before the crossing lies from it (where the
+                                     crossing was taken to be up to 0.2.79: with OLD_RAILS=1 the list is as it was then). RAILAUDIT=s0,s1: only between those. */
+        double a0 = 0, a1 = 1e9; sscanf(getenv("RAILAUDIT"), "%lf,%lf", &a0, &a1);
+        static double o[7 * 4096]; int n = traffic_tool_rails(*s.traffic, o, 4096), shown = 0, far = 0, slant = 0;
+        for (int i = 0; i < n; i++) { const double* q = o + i * 7; if (q[1] < a0 || q[1] > a1) continue; shown++; if (q[3] > 3) far++; if (q[4] > 0.6) slant++;
+            printf("  %7.3f mi (s %.1f)  street %4.0f class %.0f  at %.1f m along it  along the line %.2f%s  the mapped point %.1f m before the crossing%s  the crossing %.1f m either way\n", q[1] / 1609.344, q[1], q[0], q[5], q[2], q[4], q[4] > 0.6 ? " (NEW: under 53 degrees)" : "", q[3], q[3] > 3 ? " (over 3 m)" : "", q[6]); }
+        printf("%d ungated crossings of our tracks by streets with traffic; %d with the mapped point over 3 m before the crossing; %d crossing at under 53 degrees\n", shown, far, slant);
+        return 0;
+    }
+    if (getenv("CARPATH")) {      /* one road vehicle followed: CARPATH=hour,seconds,vehicle[,s0,s1]. Every half second (while it is between s0 and s1 along the line):
+                                     where it is along the line and out from our track, how far its wheels stand over the rail's level there, its speed. */
+        double hour = 10, run = 120, a0 = 0, a1 = 1e9; int v = 0; sscanf(getenv("CARPATH"), "%lf,%lf,%d,%lf,%lf", &hour, &run, &v, &a0, &a1);
+        sim_configure(0, 3, 1950, 157, hour * 3600, 1); const RouteData& rd = *s.world.route; const SceneData& sc = *s.world.scene;
+        s.train.s = (a0 > 0 ? a0 : 146000) - 300; s.train.v = 0; s.train.lever = -1; const double keep = s.train.s;
+        for (double tt = 0, next = 0; tt < run; tt += 0.1) {
+            sim_step(0.1); s.train.s = keep; s.train.v = 0;
+            if (tt < next || v < 0 || v >= traffic_count(*s.traffic) || !traffic_active(*s.traffic, v)) continue;
+            next = tt + 0.5; V3 fw, p = traffic_car(*s.traffic, sc, v, fw); double cs, cl; route_locate(rd, p.x, p.z, cs, cl);
+            if (cs < a0 || cs > a1) continue;
+            printf("  t=%6.1f  s %.1f  out %+6.1f  over the rail %+.3f m  %4.1f m/s\n", tt, cs, cl, p.y - route_frame(rd, cs).p.y, traffic_car_speed(*s.traffic, v));
+        }
+        return 0;
+    }
+    if (getenv("STOPS")) {        /* every stop a road vehicle makes beside a stretch of line while a train goes by: STOPS=hour,seconds,s0,s1[,out,train from,train speed,least].
+                                     The train starts `train from` metres from s0 (negative: south of it) and runs at `train speed` m/s (negative: southwards; 0: it stands
+                                     there). Each time a vehicle within `out` of our track between s0 and s1 has stood still for `least` seconds or more: when it stopped and
+                                     for how long, where (along the line, out from our track), whether that is on a street the track lies in, its street and way, and what
+                                     was ahead of it when it stopped (traffic_car_state). STANDING (above) lists only what is still standing at each half minute. */
+        double hour = 10, run = 240, a0 = 0, a1 = 0, out = 60, toff = -600, tv = 8, least = 6; sscanf(getenv("STOPS"), "%lf,%lf,%lf,%lf,%lf,%lf,%lf,%lf", &hour, &run, &a0, &a1, &out, &toff, &tv, &least);
+        sim_configure(0, 3, 1950, 157, hour * 3600, 1);
+        const RouteData& rd = *s.world.route; const SceneData& sc = *s.world.scene;
+        s.train.s = a0 + toff; s.train.v = m_abs(tv); s.train.lever = -1; if (tv < 0) s.train.dir = -1;
+        struct Spell { double t0, len, cs, cl, st[18]; }; const int NC = traffic_count(*s.traffic); Spell* sp = (Spell*)calloc((size_t)NC + 1, sizeof(Spell));
+        int nstops = 0; double longest = 0;
+        auto done = [&](int i) { Spell& q = sp[i];
+            if (q.len >= least) { nstops++; longest = m_max(longest, q.len);
+                printf("  vehicle %5d stood %5.1f s from t=%5.1f at s %.1f, %+.1f out%s; street %d (class %.0f%s) at %.0f going %+.0f; next %s in %.1f m (junction %.0f, state %.0f); front vehicle %.0f, %.1f m; tracks in %.1f m\n",
+                       i, q.len, q.t0, q.cs, q.cl, world_street_on(rd, route_frame(rd, q.cs).p.x + route_frame(rd, q.cs).r.x * q.cl, route_frame(rd, q.cs).p.z + route_frame(rd, q.cs).r.z * q.cl) ? " (IN the track street)" : "",
+                       (int)q.st[0], q.st[13], q.st[4] ? ", track street" : "", q.st[1], q.st[2], q.st[7] == 1 ? "stop sign" : q.st[7] == 2 ? "signal" : "none", q.st[6], q.st[8], q.st[9], q.st[11], q.st[10], q.st[12]); }
+            q.len = 0; };
+        for (double tt = 0; tt < run; tt += 0.05) {
+            sim_step(0.05); s.train.s = a0 + toff + tv * tt; s.train.v = m_abs(tv); if (tv < 0) s.train.dir = -1;
+            for (int i = 0; i < NC; i++) {
+                const bool still = traffic_active(*s.traffic, i) && traffic_car_speed(*s.traffic, i) < 0.05;
+                if (!still) { if (sp[i].len > 0) done(i); continue; }
+                if (sp[i].len <= 0) {
+                    V3 fw, p = traffic_car(*s.traffic, sc, i, fw); double cs, cl; route_locate(rd, p.x, p.z, cs, cl);
+                    if (cs < a0 || cs > a1 || m_abs(cl) > out) continue;
+                    sp[i].t0 = tt; sp[i].cs = cs; sp[i].cl = cl; traffic_car_state(*s.traffic, i, s.clock, sp[i].st);
+                }
+                sp[i].len += 0.05;
+            }
+        }
+        for (int i = 0; i < NC; i++) if (sp[i].len > 0) done(i);
+        printf("%d stops of %.0f s or more between s %.0f and %.0f within %.0f m of the track in %.0f s (the longest %.1f s); the train from %+.0f at %.1f m/s\n", nstops, least, a0, a1, out, run, longest, toff, tv);
+        free(sp); return 0;
     }
     if (getenv("CARTRACE")) {     /* a car followed along the Milwaukee track streets: CARTRACE=hour,seconds,from,to (metres beyond ROUTE_STREET0 it must lie between at the start).
                                      Each 2 s: where along the line, how far out from our track, its height over the rail, its speed, and the most it moved sideways in one step. */

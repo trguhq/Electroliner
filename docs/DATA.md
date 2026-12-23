@@ -11578,3 +11578,111 @@ back to in-game screen".
 - Correction to the note of 0.2.79's tests: the browser run made there was a free run, which has no other trains, so it
   showed only that the page took the setting without error. The trains' behaviour at the three levels rests on the
   audits; this section's browser run was a timetable run.
+
+## Milwaukee: 5th Street, Chase Avenue and Hayes Avenue as one paved surface (91.14 mi) (not yet published)
+
+Asked: "91.14 this intersection needs to be brought up to our 'single surface' intersection/crossing standards as the
+others."
+
+- **What stands there.** South 5th Street with the two tracks in it (brick, kerb to kerb 14.6 m: `STREET_RUNS`); South
+  Chase Avenue, a main street 15 m wide, crossing it and both tracks at 40 degrees (its middle line on the middle of
+  the tracks at 146,667 m); West Hayes Avenue, a side street 9 m wide, crossing square 21 m north of that; so six
+  streets on one paving. West of 5th Street Hayes Avenue runs into Chase Avenue 10 m from the kerb. Today's map also
+  bends 5th Street's north leg west into Chase Avenue there, and records the junction (with its signal) at that
+  point, 19 m west of the tracks. Milwaukee County's air photograph of 1951 (build/air/mke1951) shows the same six
+  streets meeting on one open paving, 5th Street straight through, buildings in the two sharp corners.
+- **What was wrong** (0.2.79). 5th Street itself was right: one surface, the rails in it. Everything that met it was
+  not. A street that comes into a track street is cut off where its middle line reaches the kerb, square across
+  itself: right for a street that comes in square, but Chase Avenue's end stood 7 m into 5th Street's roadway on one
+  side and as far short of the kerb on the other, on both legs; its sidewalks lay across the brick to within a metre
+  of the rails; 5th Street's own kerb and walk ran on across half of each of Chase Avenue's mouths; the bend of today's
+  5th Street was laid over the corner as an 11 m road; a pole of the overhead stood in Chase Avenue's roadway; one of
+  the signal's four posts stood in 5th Street's roadway 1.9 m from the middle of the southbound track, and one in
+  Hayes Avenue's.
+- **Now** (`pave_chase`, `src/world.cpp`): a fourth paved place, made by the code that makes the three between 5th and
+  6th Streets (`pave_init`, `build_paved_places`: flat pieces at the rails' level, each street that comes in cut off
+  on a line square across it and brought to that line's one level). 5th Street's brick and rails run through as
+  everywhere. The pieces are the streets' mouths outside its kerbs (Chase Avenue's two on its own lines, Hayes
+  Avenue's two; west of 5th Street the two streets' mouths are one area out to 33 m from the kerb) and the walks
+  round the six corners, a kerb's height up. 5th Street's own kerbs, walks, aprons and standing cars leave off for
+  the 61 m of the place. Eighteen pieces, four mouths. Nothing in the scene's data changed: the outlines are worked out
+  at start from the map's lines for the three streets (so the scene need not be rebuilt for it) and are placed from
+  where Chase Avenue's mapped line crosses the tracks, not from a distance along the line.
+- **Details.** A mouth is in its street's own colour, taken from the street that runs on from it, so the line where
+  the place ends shows only as the end of the wider walks. Each walk eases down over 2 m to the plain walk of the
+  street beyond (plain walks lie a centimetre over their roadways); its edge is a kerb's face where it faces a
+  roadway, the land's colour at its back and ends, and is left out between two walks. A street wholly inside the
+  track street and the place (the bend) is not drawn; its traffic path stays. A pole of the overhead that would
+  stand in a mouth stands at the nearest corner within 6 m along the kerb, or straight out beyond the mouth (the one
+  in Chase Avenue: 8 m out, on its north-east walk; the pair at Hayes Avenue: a few metres north, on the corners). The
+  signal's posts stand on walks: at Chase Avenue's two sides west of 5th Street, on 5th Street's east walk between
+  Chase and Hayes Avenues, and on the point between Hayes and Chase Avenues. No street lamp stands in the place.
+- **Vehicles' level.** A street coming into a paved place is drawn at its mouth's level for 5 m and eases to its own
+  grade over 22 m; the level its traffic rides on eased to the land's over another length, and north-west of this
+  place, where the ground climbs 0.9 m in 45 m, Chase Avenue's vehicles would have stood up to 30 cm over the roadway.
+  For this place the traffic's level follows the mouth's as the drawn street does (`world_road_ground`): within 5 cm
+  of the drawn roadway at every point of Chase Avenue for 30 m beyond each mouth (measured point by point). The two
+  older places were left as they are; the same measurement was not made there.
+- **The rails fall 1.8 in 100 northward here**, so the paving is a plane tilted with them and a street's mouth,
+  level across, differs from it by up to 9 cm at its two edges: taken up in the 2.5 m inside each mouth, as at the
+  other places.
+- **Checks.** Rendered from above, from both ends of Chase Avenue, at street level, from the cab both ways and
+  after dark, before and after from the same places; the paved place at 5th and Madison Streets rendered before and
+  after: identical pixel for pixel. No tests, drive or web build by this branch (the group is tested at the publish).
+- **NOT DONE.** Chase Avenue south-east of 5th Street and Lincoln Avenue east of it are drawn, from 16 m and 15 m
+  beyond the kerb, as the decks of today's bridges over the North-South Freeway, lying on the ground (flat slabs
+  without walks): the freeway is not there in the scene, but the map's bridge flags are. Putting them on the ground
+  as streets is for `tools/build_scene.py` and a scene rebuild. 5th Street's traffic begins and ends at the map's
+  junction west of the tracks (the bend), so its vehicles come and go in the middle of the place, and those setting
+  out northward cross both tracks to their lane without regard to a train. The kerb faces of the two older paved
+  places are still wound to be lit from inside (dark); here they are lit as 5th Street's own kerbs are. The streets'
+  lines and widths are today's map's, not measured on the 1951 photograph.
+
+## Road vehicles standing on the tracks in South 5th Street: Lincoln Avenue and Chase Avenue (91.22 and 91.14 mi) (not yet published)
+
+Asked: "91.23 car always stopped in road at this intersection." (0.2.20 looked at 91.14 mi for "an intersection always
+blocked" and found nothing: the tool then listed only what was still standing at each half minute.)
+
+- **The intersection** is West Lincoln Avenue across 5th Street (146,802 m; no signal or stop sign is recorded
+  there). A street with traffic that crosses our tracks without gates has its vehicles wait while a train is near
+  (within 20 seconds' running or 60 m ahead of it, and until its rear is 10 m past): they draw up 9 m short of the
+  crossing.
+- **The cause.** The crossing's place along the street was taken as the mapped point before it, not where the
+  street's line crosses the middle of the tracks. A street's points stand 8 to 12 m apart; Lincoln Avenue's lies
+  10.7 m east of the middle. So a vehicle coming from the west took the tracks to be 10.7 m further on than they
+  are, and drew up with its middle 2.7 m left of our track: across the southbound track, in the middle of 5th
+  Street, where it stood until the train had run through it. Every train met one if a vehicle was coming: hence
+  "always". Vehicles from the east stopped 10.7 m further back than they need. It is not a stop sign, a signal, a
+  queue or a street's end. Seven of the line's 13 such crossings had the point more than 3 m out (19.60, 21.21,
+  91.22, 91.87, 92.44, 92.66 and 93.64 mi).
+- **Cured** in `traffic_create` (`src/traffic.cpp`): the crossing is where the street's line crosses the middle of
+  the tracks. At Lincoln Avenue a vehicle from the west now stands with its front 1.7 m outside 5th Street's west
+  kerb, one from the east at the east kerb.
+- **Chase Avenue (91.14 mi), found in looking for others.** It was not a crossing at all: a street whose piece took
+  it more than 0.6 of its length along the line (under 53 degrees to it) was taken to be running along the track,
+  which is meant for the street the track lies in, whose mapped line wanders across the middle of the tracks. So
+  Chase Avenue's traffic knew nothing of the tracks: it did not wait for a train, and for the red signal at the
+  junction 27 m beyond it queued across both tracks (vehicles standing 16 and 18 s on our track and the southbound
+  one in one six-minute watch). Now, where the track lies in a street's paving, a street that is not that street
+  crosses if it meets the line at 20 degrees or more. The track's own street is judged as before (6th Street's
+  mapped line kinks across the tracks at 31 degrees at 92.45 mi without its traffic crossing anything), and so is
+  every street away from the paved track (Chicago Avenue passes under the 'L' north of Howard Street on the slant,
+  where the ground under the track is at the rails: it would have been taken for a crossing).
+- **How much of a street is the crossing.** 8 m either way from the middle of the tracks, where nobody may stand
+  (0.1.87): that clears the kerbs of a track street for a street that crosses square. On the slant it takes more of
+  the street to come as far from the tracks, and a vehicle keeps 1.7 m right of the street's line: the length is now
+  (8 + 1.7 c) / s for a street whose way has cosine c and sine s to the line (Chase Avenue 14.5 m; the others 8.0 to
+  8.9 m), and a waiting vehicle stands a metre short of it. With 8 m the third vehicle of Chase Avenue's queue stood
+  with its tail 0.6 m inside the southbound train's side.
+- **Checked** with new tools on `build/shot`: `RAILAUDIT=1` lists every such crossing (14 on the main line, Chase
+  Avenue the one added; 1 on the Evanston line, as before), `STOPS=hour,seconds,s0,s1[,out,train from,train speed,
+  least]` every stop a vehicle makes beside a stretch while a train goes by, `CARPATH` one vehicle's course and
+  height, and `OLD_RAILS=1` the crossings as they were. 90.9 to 91.6 mi, six minutes at 10.30 a.m., a train through
+  at 8 m/s: before, three vehicles of cross streets stood between 5th Street's kerbs with the train going north and
+  the same three with it going south (two at Chase Avenue, one at Lincoln Avenue); after, none either way; the
+  longest stop anywhere 29.7 s (a red signal). Pictures of Lincoln Avenue with a train 20 m short, before and after.
+- **NOT DONE / KNOWN.** A vehicle that has passed Chase Avenue's signal when a train comes waits for it just beyond
+  the junction, in the mouth of the place, and the queue behind it can stand through the junction. Where 6th
+  Street's traffic going north crosses the tracks as they come in from Scott Street (92.38 mi) is still not a
+  crossing (as before). A vehicle of 5th Street itself waits for the signal in its lane, 2.3 m from the southbound
+  track's middle, as its lane runs everywhere in that street.
