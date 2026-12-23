@@ -37,8 +37,12 @@
   #loading button { display: none; margin-top: 14px; padding: 9px 16px; font: inherit; color: #e8eaec; background: #23282d; border: 1px solid #3a4148; border-radius: 5px; cursor: pointer; }
   #loading.failed button { display: inline-block; } #loading.failed .what { color: #e0b070; font-size: 13px; } #loading.failed .bar { visibility: hidden; }
   #loading .box { width: 300px; max-width: calc(100vw - 48px); }
-  #loading h1 { margin: 0; font-size: 28px; font-weight: 600; letter-spacing: .01em; }
-  #loading .sub { color: #9aa3ab; margin-top: 2px; }
+  /* The name in the script the cars carried on their sides, here and on the title screen: a picture this project draws from
+     its own strokes (tools/title_script.py, docs/DATA.md), 1600 by 189. The heading keeps its word, for a screen reader and
+     the page's outline, set out of sight; its box has the picture's shape before the picture comes, so nothing moves. */
+  #loading h1, #title h1 { margin: 0; aspect-ratio: 1600 / 189; background: url(title_script.png) center / contain no-repeat; font-size: 10px; line-height: 1; text-indent: 100%; white-space: nowrap; overflow: hidden; }
+  #loading h1 { width: 100%; }
+  #loading .sub { color: #9aa3ab; margin-top: 8px; }
   #loading .bar { height: 6px; background: #2b3035; border-radius: 3px; margin: 20px 0 8px; overflow: hidden; }
   #loading .bar i { display: block; height: 100%; width: 0; background: #c2532f; border-radius: 3px; transition: width .2s; }
   #loading .what { color: #9aa3ab; font-size: 12px; font-variant-numeric: tabular-nums; min-height: 1.4em; }
@@ -56,8 +60,8 @@
   #title .art { flex: none; width: min(416px, 100%, 62vh); aspect-ratio: 416 / 230; box-sizing: border-box; background: #1b1f23 center / cover no-repeat; border: 1px solid #3a4148; border-radius: 10px; box-shadow: 0 14px 44px rgba(0,0,0,.5); opacity: 0; transition: opacity .5s; }
   #title .art.on { opacity: 1; }
   #title .box { display: flex; flex-direction: column; align-items: center; text-align: center; }
-  #title h1 { margin: 0; font-size: clamp(40px, 9.5vmin, 68px); line-height: 1.05; font-weight: 600; letter-spacing: .01em; }
-  #title .sub { margin-top: .5em; color: #9aa3ab; font-size: clamp(15px, 2.5vmin, 19px); text-wrap: balance; }
+  #title h1 { width: min(470px, calc(100vw - 40px)); }      /* (the script is eight and a half times as wide as it is tall: 55 px tall here, 41 on a phone held upright) */
+  #title .sub { margin-top: .6em; color: #9aa3ab; font-size: clamp(15px, 2.5vmin, 19px); text-wrap: balance; }
   #title .box { min-width: 0; }
   #title .btns { display: flex; flex-direction: column; gap: 10px; width: min(350px, calc(100vw - 40px)); margin-top: clamp(18px, 4.4vmin, 34px); }
   #title .row { display: flex; gap: 8px; }
@@ -90,6 +94,7 @@
     #title .in { flex-direction: row; gap: clamp(16px, 4vw, 44px); }
     #title .art { width: min(40vw, 416px, 120vh); }
     #title .btns { width: min(350px, calc(56vw - 40px)); }
+    #title h1 { width: min(430px, calc(56vw - 40px)); }
   }
   @media (max-width: 359px), (orientation: landscape) and (max-height: 560px) and (max-width: 700px) { #title .row svg { display: none; } }      /* the smallest phones: the three by their names alone */
   kbd { color: #e8eaec; }

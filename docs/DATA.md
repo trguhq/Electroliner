@@ -11093,3 +11093,90 @@ the regular route selection", and that one "can't click on "Route" in camera rou
 - **Checked** in phone emulation, landscape and turned portrait: the buttons' places measured (Up 14,106 and Down
   82,106 on a screen 844 by 390, the clock ending at 40 and the full-screen button beginning at 176); Up held 2.5 s
   raises the view and Forward moves it (114,431 and 65,521 pixels changed; none before the fault was mended).
+
+## The title screen's "Electroliner" in the cars' own script (not yet published)
+
+What the owner asked for (23 December 2026): "on the title screen... Electroliner should be in the script from the side of
+the car. Feel free to also search the web for more examples of it. you have strokes for it, render your own bitmap for the
+title screen." And, while it was being made: "load screen "electroliner" should be the same font".
+
+- **What the real lettering was.** Each end car carried the word once on each side, on the green above the windows,
+  beginning over the first window behind the cab door, with the lightning flash following it towards the middle of the
+  train (so the word reads towards the flash on one side of the train and away from it on the other). It is a
+  signwriter's heavy script, very long and low: square from the side the word is 8.4 times as long as its capital is
+  tall. The letters lean 25 degrees (0.45 to 0.5 across for 1 up) and are all joined along the foot. The capital E has a
+  heavy level arm cut off on the slant at its right end, a bowl, a small leaf-shaped loop at the waist with a lens of
+  green in it, a larger bowl below and a base that runs into the first l. The l's, t and i are plain leaning stems with
+  level-cut tops, no loops. The t's cross-stroke is one long level bar, thinner than the stems, from over the first e
+  to over the o, with slant-cut ends; the t's top stands a little above it. Each e has a small three-cornered eye and a
+  slit of a mouth; the c begins with a drop; each r has a round ear, a level shoulder and a stem; the o sends a heavy
+  link up to the second l; the i's dot is an oval wider than it is tall; the n's first stem and the last r's stem are
+  cut level on the line, where every other letter has a rounded foot; the last r's foot is drawn out into a tail a
+  letter and a half long, level on top and swept up underneath. Colour: aluminium (silver) paint with a fine black
+  edging, on the green.
+- **The photographs used** (looked at, measured on, none kept in the repository):
+  - *801-802 as restored at the Illinois Railway Museum, 1 July 2023* (The Trolley Dodger, "70 for 70 at IRM", an
+    8192-pixel photograph from the front quarter of car 801's left side, the word 1,300 pixels long): every detail of
+    the forms above. It is taken at an angle, so for looking at it was squared up to the flat (image verticals kept
+    vertical, the scale along the car taken from the next photograph).
+  - *The same train square from the side, 21 January 2023* (The Trolley Dodger, "Two Anniversaries"; the whole train,
+    both words on that side each 300 pixels long): the true proportions. Measured on it: the word 302 pixels long and
+    the E 36 tall; the bar's top and bottom 138 and 114 hundredths of the small letters' height above the line at both
+    its ends (it is level, as the line of the feet is, both parallel to the stripes); the l's lean 0.50 to 0.52.
+  - *The right side of an end car in the museum's barn* (Wikimedia Commons, "North Shore Electroliner at IRM"): the same
+    word on the other side, the flash behind it; taken so obliquely that its proportions mislead (it looks half as
+    long), which is why one photograph was not trusted.
+  - *The museum's own gallery* (irm.org, album CNSM801-802): the train outdoors, the lettering silver.
+  - *In service:* 803-804 at 6th and St Paul, Milwaukee, 5 July 1948, and 801-802 at Harrison Street, Milwaukee,
+    23 May 1951 (Don Ross and his collection, Don's Depot, donsdepot.irm.org/dr605.htm), with others of 1947 to 1952
+    there. The word is 90 to 100 pixels long in them: they show the same arrangement on both trains (the tall E with
+    its waist, the long bar over "ectro", the dotted i, the tailed r, the flash after the word) and light lettering on
+    the darker green, and nothing finer.
+  - *The railroad's own printed name:* the postcard "One of the North Shore Line Electroliners" (undated; Wikimedia
+    Commons) and a printed heading of the flash and the name (shown on railroadglorydays.com), both in this script: an E of the same
+    construction (arm, loop at the waist, base into the l), the bar from over the e to the o, the same joined feet. The
+    printed drawing is flatter still than the cars' (its arm longer), and is not what was copied.
+- **Which year.** No change of lettering was found between the photographs of 1947 to 1952 and the restored train, and
+  none of the sources read tells of another scheme before the trains left the North Shore in 1963, so the restored
+  train is taken for 1950. NOT SETTLED: a petition of 2016 (change.org, six signatures) says the museum's lettering has "the
+  wrong E" without saying how; no photograph found of the trains in service is large enough to show the E's detail,
+  and the printed name's E is of the same build. If the owner's own photographs or a builder's photograph of 1941
+  show a different E, it is the first stroke group of the table and can be redrawn alone. Not obtained: the large
+  colour photographs of 1962 on Wikimedia Commons (the site refused more than a few requests) and any builder's
+  photograph.
+- **The drawing.** `tools/title_script.py` holds the word as 33 strokes, each a centre line through listed points (a
+  smooth curve through them) with the painted stroke's width at each point, and its ends round, square or cut straight
+  along a given direction (level for the stems' tops, on the slant for the arm and the bar). The unit is a hundredth of
+  the small letters' height. The points were set by eye and by measuring on the squared-up photograph (edges read off
+  a grid laid over it, a centre and a width taken from each pair), then the drawing's edge was laid over the
+  photograph and the points moved until it lay on the paint's edge; nothing is traced by machine and no pixel of any
+  photograph is in the file. The letters' heights were then levelled to one line (the squared-up view sagged 9 units
+  from the E to the tail, which the side view shows the paint does not). Heights as drawn: the feet on 0, the small
+  letters 91, the l's 158, the t 161, the E 227, the bar from 114 to 138; the word 2,004 long.
+- **The picture.** The tool fills every stroke (pieces along the centre line, a disc at each point), eases the corners
+  by about one unit as paint does, takes each pixel as the mean of 25 samples and writes `web/title_script.png` byte
+  for byte itself: 1600 by 189 pixels, one colour with 256 levels of cover, 15.5 kB. Run again it writes the same
+  bytes (`--check` says whether the file in `web/` is what the table makes). Colour: `#E4E8EA`, aluminium paint in
+  daylight, which is also nearly the page's own light grey; the black edging is left off, since it would not show on
+  the title screen's near-black.
+- **On the page** (`web/index.html`, the headings' styles only). The title screen's and the loading screen's `<h1>`
+  keep the word "Electroliner" for a screen reader and the page's outline, set out of sight (indented past the box and
+  clipped), and show the picture as their background in a box of the picture's shape, so that the plain word is never
+  seen and nothing moves when the picture arrives. Title screen: 470 px long and 55 tall (430 beside the picture on a
+  phone held sideways, 350 by 41 on a phone held upright); loading screen: the box's 300 px, 35 tall, with a little
+  more room above the line under it. The chooser's small heading is left in plain type: at that column's width the
+  script would be 27 px tall with small letters of 10 px, which reads but is slight; it is for the owner to say.
+- **Checked** (Chromium, 1280 by 800, a phone 844 by 390 and 390 by 844 with touch): with the picture held back the
+  heading's box is already in place and Start does not move when it comes (the box and the button measured before and
+  after, the same to a tenth of a pixel); Start, Settings, Help, About and the sound button work; the loading screen
+  shows the script while the simulator comes and when it is refused; no page errors but those of the refusal made for
+  the test.
+- **ASSUMED / ESTIMATED:** that the restored lettering is as the trains carried it about 1950 (above); the colour
+  (aluminium with black edging is what the restored train shows, and a review of a model, as a web search reported it,
+  says "silver lettering, bordered in black"; no colour photograph from service was seen large enough); the size on the car (2.7 window pitches long, which with the model's 0.895 m
+  pitch is about 2.45 m, the E 0.29 m tall). The right side's word is hand-painted separately and differs a little
+  from the left's (its tail's end, for one); the left side's was drawn.
+- **Not done.** The flash is not drawn. The train in the simulator keeps its coarse stroke lettering
+  (`src/train.cpp`), which differs from the real word in ways seen from close by: no long bar over "ectro" (the t has
+  a short cross-stroke), no dot on the i, a lean of 0.30 where the paint leans 0.46, an E without the loop, and a
+  word about a tenth too long (it ends at the fourth window's edge; the real one ends over the third window).
