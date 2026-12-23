@@ -681,7 +681,10 @@ window.titleMusic = (() => {
     if (hidden) { if (!D.hidden) { D.hidden = true; D.phono.shut(true); } return; }      // a page out of sight is silent, as the simulator's is
     for (const k in D.S) {
       const S = D.S[k], pc = S.pc;
-      if (now > S.t0 && (D.hidden || now > S.base + S.done + 0.02)) {      // back in sight, or the timer was held up: take it up again from where it stood
+      // The timer was held up, or the page was out of sight with the audio's clock running on: take it up again from where
+      // it stood. (Where the page suspends the audio while it is out of sight, the clock stood still and what was set
+      // is still to come: nothing to take up.)
+      if (now > S.t0 && now > S.base + S.done + 0.02) {
         S.base = now + 0.1 - S.done;
         if (pc.tracks) for (const name of TRACKS) { const p = S.P[name]; p.cancelScheduledValues(now); p.setValueAtTime(at(pc.tracks[name], S.done - S.loop * S.T.loop), now); }
       }

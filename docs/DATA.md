@@ -10824,3 +10824,210 @@ or the notifications drawn down over it, a call coming in), and the run went on 
   then runs; hidden and shown as before; on the desktop the loss of focus alone changes nothing. No page errors.
   **Not tried on an iPhone**, and which of these signs an iPhone gives for each of its coverings is not known from
   here: that is why there are three.
+
+## The menus' tune, "It Had to Be You" of 1924, and a phonograph's sound for both tunes (not yet published)
+
+The owner asked (23 December 2026): "public domain chicago jazz suitable for idle music background loop? famous song
+that we could ues for background music if the user goes to settings or start? fade out fade into background song?";
+then, the tune chosen, "can you give both the songs a phonograph sound?"; and of a sung playing of it, "nah forget the
+voice for that. just the instruments".
+
+`web/menu_music.js` (new) is the tune and its arrangement; `web/phonograph.js` (new) the phonograph;
+`web/title_music.js` keeps "Chicago", the band, the singer and the player, which now plays either tune and fades one
+into the other; `web/electroliner.js` says which is wanted, in the one place as before (`titleTune`, now also called
+when a panel opens or shuts); two `<script>` lines in `web/index.html`; `tools/bump_version.py` stamps
+`phonograph.js` with the others (its pattern already matched `menu_music.js`).
+
+- **The tune and the rights.** "It Had to Be You", music by Isham Jones, lyric by Gus Kahn, published in 1924 by
+  Jerome H. Remick & Co., New York and Detroit. It is in the public domain in the United States; it is **not yet** so
+  where the term is the author's life and seventy years, and will be from 1 January 2027. Each fact, and where it was
+  read:
+  - *Music by Jones, lyric by Kahn, Remick, 1924.* The print itself (below): its cover, "Lyric by Gus Kahn, Music by
+    Isham Jones", "Jerome H. Remick & Co., New York - Detroit"; at the foot of its first page of music, "Copyright
+    MCMXXIV by Jerome H. Remick & Co., New York & Detroit", "International Copyright Secured", "All Rights Reserved
+    including public performance for profit", with no later year on the copy. Library records agree: York
+    University's own (JAC005593: "New York : Jerome H. Remick & Co., 1924", "Jones, Isham [composer]", "Kahn, Gus
+    [lyricist]", G major, "Moderato"); Connecticut College's Historic Sheet Music Collection (item 1789: "Lyric by
+    Gus Kahn; Music by Isham Jones", 1924, and the same notice, "Copyright MCMXXIV by Jerome H Remick & Co., New York &
+    Detroit"); the Detroit Historical Society's ("lyric by Gus Kahn, music by Isham Jones, published by Jerome H.
+    Remick & Co.", 1924). Wikipedia, "It Had to Be You (song)": "composed by Isham Jones, with lyrics by Gus Kahn",
+    "published on May 9, 1924 by Jerome H. Remick & Co. of New York". Found by a search and not read: the copies of
+    the University of Wisconsin (pop003425, pop001365: its site would not answer) and of Mississippi State University
+    (Templeton collection, item 8248), and IMSLP's record of a scan (plate 3112-4, by the search's summary).
+  - *The United States.* Cornell University Library's chart "Copyright Term and the Public Domain" (as of 1 January
+    2026): works first published in the United States before 1931 are "in the public domain due to copyright
+    expiration". A work of 1924 has been so since 1 January 2020.
+  - *Life and seventy years.* Jones died on 19 October 1956 (Wikipedia, "Isham Jones": born 31 January 1894 at Coalton,
+    Ohio; died at Hollywood, Florida) and Kahn on 8 October 1941 (Wikipedia, "Gus Kahn": at Beverly Hills). Kahn's
+    words have been free on that rule since 2012. Jones's music is protected on it to the end of 2026: **in the
+    countries of the European Union, in the United Kingdom and wherever else the term is life and seventy years, the
+    music enters the public domain on 1 January 2027**, nine days after this was written. Only the music is used (the
+    tune is played, not sung; the words stand in the file under their notes, as the print has them). Whether to hold
+    the tune back until that day is the owner's to decide.
+  - *Chicago.* Jones's orchestra was a Chicago band: "Around 1922 the band took up residency at the Hotel Sherman's
+    College Inn", "remaining as its main attraction until February 1925", and recorded for Brunswick from 1920 to
+    1932 (The Syncopated Times, "Isham Jones and his Orchestra", which lists its players of June 1924: piano, two
+    trombones, two violins, cornet, saxophone, banjo, tuba, drums); Wikipedia has him in Chicago from 1915, at the
+    Green Mill Gardens and Fred Mann's Rainbo Gardens, and "Chicago remained his home until 1932"; its page for the
+    song has the orchestra's own record of it made on 24 April 1924. Kahn's family had come to Chicago in 1890.
+  - A recording is another matter and none was used: nothing here is taken from any recording or from any later
+    edition or arrangement.
+- **The edition, and where it was read.** "It Had to Be You", "Song", "Operatic Edition", a woman's head on the cover
+  and a photograph of Ryan, Weber & Ryan; four pages of music numbered 2 to 5, plate "703-4"; cut time, "Moderato",
+  G major; over the voice the chords are drawn as the fingering of a ukulele tuned A D F sharp B (no chord is named).
+  Read from the scans of the copy in York University's Clara Thomas Archives, John Arpin Sheet Music Collection
+  (JAC005593, hdl.handle.net/10315/27267), 150 dots to the inch. York has a second copy (JAC005842), a later
+  printing by its record ("1939 [1924, 1944]", for piano, voice, guitar, ukulele and banjo): not used. ASSUMED: that
+  this printing has the music as first issued; it bears the 1924 notice alone, but its plate number is not the one
+  reported for IMSLP's scan, so there may have been more than one setting of the plates. The scans are not in the
+  repository.
+- **The transcription** is in `web/menu_music.js`, bar for bar as printed (`CHORUS`, and a chord to each quarter note
+  in `CHORDS`): the chorus's 32 bars, each note's pitch, its length with the print's ties, and the syllable under it;
+  the last bar is the print's first ending, whose notes are the pick-up of the chorus's beginning, so that the chorus
+  goes round as the print's repeat has it. Each system was cut out and enlarged twice over and read with the piano's
+  right hand, which doubles the voice. Every bar's lengths and ties add up, and every note of a beat or more is in its
+  chord or is one the piano doubles (the F sharp held over G at "you", the B over A7 at "around", "found", "who":
+  they are the tune) (a check outside the repository reads the file). The chords were read from the ukulele's
+  diagrams, string by string, and checked against the piano: G, E7, A7, D7, B7, E minor, A minor, D augmented, and two
+  diminished chords (the print's on A sharp, the piano's B flat; and on F sharp under "thrill"). Not used: the verse
+  ("Why do I do just as you say"), the second ending, and the piano part, but for the bass notes named in the file.
+- **The arrangement** is made here, for the band of the title screen (tuba, banjo, brushes, clarinet, muted trumpet:
+  Jones's own band of 1924 had a banjo and a tuba under its horns), as music to sit behind menus: little happens in
+  it. 132 quarter notes a minute, 33 bars (ASSUMED: the print says "Moderato"; "Chicago" goes at 176), the off-beat
+  eighths at 60 per cent of the beat (ASSUMED). The tuba is on the first and third beats, the banjo's chord
+  and the brushes on the second and fourth. Three choruses, 96 bars, 174.5 s, and round again:
+  - the first: the clarinet has the tune as printed (D4 to E5); the trumpet answers six times where it holds a note;
+  - the second: the trumpet has the tune; the clarinet answers seven times, above it;
+  - the third: the two take the tune phrase about ("It had to be you" the clarinet, "it had to be you" the trumpet,
+    and so on), and play its last three phrases together, the clarinet a sixth and then a third above.
+  At each chorus's end, where the print's voice rests, whoever has just played the tune out rounds it off with three
+  notes and the other takes the pick-up. The round begins with the pick-up bar and has no other seam. **No voice:**
+  the singer is not made at all for this tune (14 nodes stand while it plays, where "Chicago" has 43).
+- **Which plays when** (`titleTune` in `web/electroliner.js`, the one place): with no run in progress and none
+  loading, the sound on and the page touched, "Chicago" while the title screen is in sight with nothing over it; the
+  menus' tune in the chooser, and while Settings, Help or About is open over the title screen or the chooser. A
+  change of one for the other is a fade of 1.5 s each way at once (`titleMusic.play(name)`). Over a run there is no
+  music, as before; a run's loading fades whatever plays in 1.5 s and the sound switch in 0.3 s, as before, the
+  record's surface with the music; switched on again, the tune of the screen in sight.
+  - *Each tune holds its place.* The one that fades out goes on being played under the other until its fade is done,
+    and is then put away with its place: the start of the bar at which its fading began. Asked for again it begins
+    there (the first time, from the top, with the needle set down). The same after the sound has been off.
+  - *A fade can be turned round.* A tune asked for again while still fading out comes back up from where it has got
+    to, in the time that takes, and the other goes down likewise: so a quick in and out of Settings makes no new
+    playing and the two are never both up (their two levels, each as a fraction of its own, never add to more than
+    1). If the first tune has not yet begun (the needle just down, as when the page's first touch is on Start), the
+    second simply takes its place.
+  - `titleMusic.playing` is true while either tune is wanted and false from a stop on, as the rule that suspends the
+    page's audio needs; `titleMusic.now` names the tune; `titleMusic.start()` is still `play('title')`.
+  - A page out of sight: where the page suspends the audio (as it does on being hidden), the tune goes on from the very
+    note when it is seen again. Before, it was taken up a third of a second on, over notes already set: mended.
+- **The phonograph** (`web/phonograph.js`): one chain that whatever plays goes through, 18 nodes (five fewer stand in
+  the band, which no longer needs to be placed between left and right). In order:
+  - *one channel*: what comes in is summed to one, each instrument as loud as it was with left and right summed;
+  - *the band narrowed*: a high-pass at 150 Hz, 24 dB an octave (half of it before the curve, half after), and
+    low-passes at 5.6 and 8 kHz, 12 dB an octave each; between them two broad rises, 2.5 dB about 1 kHz (Q 0.7) and
+    6 dB about 3.8 kHz (Q 1), for a horn's and a diaphragm's resonances. Measured, against its level at 400 Hz: within
+    3 dB from 157 Hz to 6.1 kHz, within 10 dB from 117 Hz to 7.9 kHz; 15 dB down at 100 Hz, 38 at 50 Hz; highest about
+    3.5 kHz, 4.7 dB over 400 Hz; 10 dB down at 8 kHz and 19 at 10 kHz;
+  - *a little saturation*: a tanh curve set a little off centre, with a slope of 1 for quiet sounds; for a sine as
+    loud as the music's peaks the second harmonic is 31 dB under it and the third 44 dB, and the sine itself 1.5 dB
+    down; at a third of that, 39 and 63 dB;
+  - *wow and flutter*: a delay of 6 ms swung at the record's turning (1.3 a second) and at 8.7 a second; measured on
+    a 1 kHz sine, 997.1 to 1002.9 Hz, 0.29 per cent or 5 cents each way;
+  - *the surface*: a hiss falling 6 dB an octave above 2 kHz, louder by 3 dB over a part of each turn (the swish);
+    crackle, 25 ticks a second of all sizes; three pops in its 10 s; made once, 13 turns long, and played round. It
+    goes into the horn's filters beside the music. Alone it is at -65.6 dB (full scale 1), its pops 23 dB over that:
+    **28.9 dB under "Chicago"'s average and 25.4 dB under the menus' tune's**, the pops 6 dB under "Chicago"'s
+    average. It fades out with the music and stops with it; nothing of it can sound over a run;
+  - *the needle set down* when the phonograph starts on a tune at its top: a thump and a short scrape, a third as
+    high as the music's peaks, and the tune 0.75 s after it. A tune taken up at a place it was left has no thump: the
+    surface comes up with it.
+  - The tuba is made everywhere as it was on a phone (more of its octave and twelfth): through the horn, as through
+    a small loudspeaker, those carry it.
+- **Why the top is at 6 kHz and not 4 or 5.** The singer's s is a hiss at 5.6 kHz. With the band stopped at 5 kHz
+  (and rises at 1.1 and 2.7 kHz) the s came out 7 dB weaker against its vowel than without the phonograph, the t 6 dB
+  and the consonants 3 dB on average. As set, each consonant before "ah" against its vowel, without and with the
+  phonograph, in dB under the vowel: sh 7.9 and 7.2; s 13.0 and 15.3; ch 9.0 and 7.8; t 12.3 and 13.7; k 13.8 and
+  13.2; f 18.9 and 19.0; th 24.1 and 24.1; m 11.2 and 12.9; n 11.2 and 13.0; l 7.4 and 9.3; r 6.0 and 7.6; w 6.1 and
+  7.9; y 6.8 and 8.9; v 14.7 and 16.5; z 13.4 and 15.5; the th of "the" 15.5 and 17.2; b 19.2 and 19.5; d 18.3 and
+  19.1; p 17.6 and 17.8; g 18.9 and 19.0; j 13.5 and 13.1; h 15.2 and 14.6. The most any loses is 2.3 dB, the mean
+  0.8 ("ah" is the vowel the rise at 1 kHz lifts most, so the least kind to them).
+- **The words, otherwise, before and after** (the same renders as the title music's own checks, the tools outside
+  the repository):
+  - *the vowels' formants* are where they were (a filter moves none); their levels come nearer Peterson and Barney's:
+    the second formant under the first, their figure, then without and with the phonograph: heed 20, 26.7, 25.2; hid
+    20, 21.3, 19.7; head 15, 17.7, 17.8; had 11, 12.7, 12.0; hod 4, 2.0, 1.6; hawed 7, 5.5, 5.0; hood 11, 15.3, 13.8;
+    who'd 16, 22.9, 20.9; hud 9, 8.2, 7.4; heard 10, 9.0, 7.3. The third: 24, 25.5, 22.5; 24, 25.3, 23.0; 22, 25.5,
+    21.7; 21, 22.0, 22.0; 27, 28.7, 27.4; 34, 37.1, 35.4; 33, 34.5, 32.0; 40, 47.1, 44.0; 26, 29.4, 27.8; 15, 17.0,
+    15.5. One loss: the ten vowels, which were within 1.2 dB of one another in loudness, are within 3.2 dB (heed,
+    hood and who'd, whose first formant is low, are 2 to 3 dB under hod);
+  - *the singer over the band and the surface*, over the sung chorus, by octave band from 250 Hz to 8 kHz: without
+    -5.2, +4.7, +4.9, +0.5, +2.2, +13.3 dB; with -5.1, +5.0, +5.1, +0.5, +1.6, +9.2 dB. Made into one figure in the
+    manner of the speech intelligibility index (each band's ratio kept within 15 dB either way, weighted by the
+    band's importance to speech: the octave weights of ANSI S3.5-1997, recalled, not read at the source): 0.599
+    without and 0.590 with. The loss is in the top two bands, where the surface is and the top of the s is cut;
+  - what cannot be told without ears is still not claimed: the wow on a held vowel, and the saturation, are small by
+    these figures, and their effect on the words is taken to be none.
+- **The levels** (whole rounds at the output through the engine's compressor, full scale 1; "as heard": the mean of
+  the two channels' powers; A-weighted, then plain rms, then the loudness of ITU-R BS.1770):
+  - "Chicago" before, on a computer: -40.1 dB(A), -35.1 dB, -32.8 LUFS, peak 0.094; on a phone (its other tuba):
+    -39.5, -35.2, -32.7, peak 0.101. **After, on both: -39.8 dB(A)**, -36.7 dB, -33.9 LUFS, peak 0.081. The make-up
+    gain (0.794) was set to make the A-weighted level the same, that being nearest to what is heard at such a level;
+    the plain level is 1.5 dB lower because the bass below 150 Hz, which the ear and a phone give little of, is
+    gone. Through a small loudspeaker (taken as a high-pass at 400 Hz: ASSUMED) -41.2 and -40.8 before, -40.7 after.
+    `LEVEL` in `web/title_music.js` is still 0.15.
+  - The menus' tune: **-42.9 dB(A), 3.1 dB under "Chicago"**; -40.2 dB, -37.2 LUFS, peak 0.056 (`LEVEL` 0.116 in its
+    file). Had it gone straight out it would be at -43.6 dB(A) on a computer and -42.9 on a phone. Its three choruses
+    are within 1 dB of one another (-43.4, -42.4, -42.9 dB(A); -37.2, -37.2, -37.3 LUFS): the trumpet, brighter
+    through its mute, plays the tune at 0.8 and the clarinet at 1.12 to make them so.
+  - The engine's compressor does nothing to either but add its make-up, as before (its threshold is at 0.2; the
+    peaks are 0.08 and 0.06).
+- **Checked by rendering, not by ear.**
+  - *The tune played is the tune written*: the clarinet alone and the trumpet alone rendered through the phonograph
+    for the whole round, and the pitch read on all 309 notes of the tune in the three choruses against the
+    transcription: every note is the note written (none off by a quarter tone), the mean difference 2.9 cents, the
+    largest 8.3 (the wow is 5).
+  - *The round's join*: rendered across it through the phonograph, the quietest twentieth of a second within a
+    quarter second of the join is at -45.6 dB, as the quietest in the two seconds before (-46.7) and after (-45.0);
+    the largest step between two samples there is 0.0044, where one in a thousand over the 8 s round it is as large
+    and the largest is 0.0071; above 11 kHz there is nothing at the join that is not everywhere (0.00002 against
+    0.00005). The second round's first 12 s against the piece's own first 12 s: the same level within 0.3 dB, their
+    spectrograms correlating 0.92 (sample for sample they do not: an FM voice's notes come out with their phases a
+    little different from one rendering to the next, as the title music's notes above found).
+  - *Each tune's place*: "Chicago" left 19.25 s in is taken up at 19.09 s, the start of its bar 15; the menus' tune
+    left 9.88 s in at 9.09 s, the start of its sixth bar.
+- **The page itself, in a browser** (Chromium, at 1280 by 800 and as an iPhone 13 with touches; every connect and
+  disconnect watched; the simulator's file withheld so that "Start the run" gets as far as its fade and fails). The
+  same at both sizes:
+  - no audio before the first touch; after it "Chicago" at its level, the other absent;
+  - Start: 0.9 s on "Chicago" at 0.37 of its level and the menus' tune at 0.54; 2.3 s on "Chicago" gone and put away,
+    the menus' tune at its level; the back arrow: the reverse, "Chicago" from its place;
+  - Settings, Help and About opened on the title screen: the menus' tune; shut: "Chicago";
+  - sound off: silent, the deck gone, the nodes that can reach the loudspeaker back to the engine's own 113 and its
+    running sources to 29 one second on, the audio suspended 4.7 s on; sound on: "Chicago";
+  - Settings in and out ten times as fast as the page lets a panel be shut (0.4 s after it opens: 5 s in all), the O
+    key twenty times in a second (the computer), and the two tunes asked of the player in turn twenty times in a
+    second: one tune 2.7 s on, the other put away, the nodes as with one tune;
+  - "Start the run": the menus' tune at 0.53 of its level 0.7 s on, and 2.4 s on silent, the deck gone, 113 nodes;
+    the load fails, and "back" brings the menus' tune in the chooser; the back arrow "Chicago";
+  - over the whole visit, read forty times a second, the two tunes' levels (each as a fraction of its own) never
+    added to more than 1.00, and never more than two tunes were on the deck; no errors.
+  - Out of sight and back (the page told it was hidden): the audio suspended, the tune on from the same note; hidden
+    in the middle of a fade, the right tune alone 2.5 s after coming back.
+- **Cost.** While "Chicago" plays 61 nodes stand (the singer 28, the phonograph 18, buses and the band's inputs; 48
+  before) and the menus' tune 32; the notes are as before, four nodes each (six with vibrato): at the busiest moment,
+  the phonograph apart, 149 by the player's own count for "Chicago" and 107 for the menus' tune, and for the 1.5 s of
+  a fade the two together (some 200 of the music's nodes reaching the loudspeaker, seen in the page). The surface is one buffer of 10 s made once (1.9 MB at 48 kHz), the curve a table of
+  2049 points; no script processor, no convolver.
+- **Sourced:** the tune and its harmony (the 1924 print); the rights (the print's notice, the libraries' records,
+  Cornell's chart, the authors' dates); the band's place in Chicago. **Made here:** the arrangement and every note of
+  the band; the phonograph. **ASSUMED:** the pace and the lilt; that the printing read is as the first; every figure
+  of the phonograph (the band, the resonances, the curve, the wow, what the surface is made of and how loud), which
+  are of the order such machines had and were measured from none; the loudspeaker taken for a phone's; that matching
+  the A-weighted level is matching what is heard.
+- **Not done, and not known.** Nobody has heard any of it: every statement above is a measurement, and whether it
+  sounds like a phonograph, whether the arrangement pleases, and whether the surface is too much or too little at
+  the level the owner listens at, are for ears. Not tried on an iPhone. The verse of the tune is not transcribed.
+  The surface has no seam but repeats every 10 s (its three pops come round). The two tunes are in different keys (F
+  and G) and at different paces and nothing is done to make the fade between them musical: it is a plain crossing of
+  levels.

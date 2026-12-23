@@ -1,12 +1,12 @@
 // The menus' tune: "It Had to Be You", music by Isham Jones, lyric by Gus Kahn, published in 1924 by Jerome H.
 // Remick & Co., New York and Detroit: in the public domain in the United States (docs/DATA.md, "The menus' tune", has
-// the sources, and what is not yet so elsewhere). Jones led a dance orchestra in Chicago in those years. The chorus's
-// tune and harmony are transcribed below from the 1924 print and from nothing later; the arrangement is made here,
-// for the band of web/title_music.js, which plays it (titleMusic.play('menu')). It is played, never sung. Nothing is
-// a recording.
+// the sources, and where the music is not free until 1 January 2027). Jones's dance orchestra was then at the College
+// Inn of Chicago's Hotel Sherman, and recorded the tune that year. The chorus's tune and harmony are transcribed below
+// from the 1924 print and from nothing later; the arrangement is made here, for the band of web/title_music.js, which
+// plays it (titleMusic.play('menu')). It is played, never sung. Nothing is a recording.
 // It needs web/title_music.js loaded first: that file has the notation's reader, the instruments and the player.
 'use strict';
-window.titleMusic.tune('menu', (N) => {
+if (window.titleMusic) window.titleMusic.tune('menu', (N) => {
   const BPM = 132, BEAT = 60 / BPM;        // a fox-trot in two, unhurried: 66 half notes a minute (ASSUMED: the print says "Moderato")
   const SWING = 0.6;                       // where in its beat an off-beat eighth falls (ASSUMED)
   const LEVEL = 0.116;                     // the whole of it: about 3 dB under "Chicago" as heard (the levels: docs/DATA.md)

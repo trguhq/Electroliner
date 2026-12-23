@@ -11,15 +11,18 @@
 // The music in: one tune or two crossing, at the level they would have had going straight out. The figures below were
 // set by rendering and measuring (docs/DATA.md, "a phonograph's sound for both tunes"), none by ear.
 //  - One channel: a record of those years has one. What comes in is summed to one.
-//  - The band: nothing below 150 Hz (24 dB an octave: the horn and the soundbox give no bass) and little above 5 kHz
-//    (12 dB an octave from 5 kHz, as an electrically cut record of the later 1920s has it, and 12 more from 7.5 kHz); two
-//    broad rises between, at 1.1 and 2.7 kHz, for the horn's and the diaphragm's own resonances.
+//  - The band: nothing below 150 Hz (24 dB an octave: the horn and the soundbox give no bass) and little above 6 kHz
+//    (12 dB an octave from 5.6 kHz and 12 more from 8 kHz); two broad rises between, 2.5 dB about 1 kHz and 6 dB about
+//    3.8 kHz, for the horn's and the diaphragm's own resonances. Within 3 dB from 157 Hz to 6.1 kHz. The top is higher
+//    than a record of the 1920s had (4 or 5 kHz), for the singer's sake: the hiss of his s is at 5.6 kHz, and a top at
+//    5 kHz took 7 dB off it against his vowels; as it is no consonant loses more than 2.3 dB.
 //  - A little saturation, as a groove cut near its limit and a soundbox driven hard give: a curve that bends, a shade
-//    more one way than the other.
+//    more one way than the other (at the music's loudest, the second harmonic 31 dB under and the third 44).
 //  - Wow: the pitch swings once a turn (78 turns a minute, 1.3 a second: a hole not quite in the middle), by a quarter of
-//    one per cent each way; and a trace of flutter, faster and much smaller (the motor's governor).
-//  - The surface: a steady hiss that swells a little once in each turn (the swish), fine crackle, an occasional pop. It
-//    is made 13 turns long (10 s) and goes round; it passes the horn's filters as the music does.
+//    one per cent each way; and a trace of flutter, faster and much smaller (the motor's governor). Five cents in all.
+//  - The surface: a steady hiss that swells by 3 dB once in each turn (the swish), fine crackle, an occasional pop. It
+//    is made 13 turns long (10 s) and goes round; it passes the horn's filters as the music does. 28 dB under the title
+//    screen's tune and 25 dB under the menus', taking each tune's average.
 // ASSUMED: all of these figures. They are of the order such machines and records had, not measured from one.
 'use strict';
 window.ElPhonograph = (() => {
