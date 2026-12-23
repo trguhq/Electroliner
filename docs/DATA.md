@@ -11076,7 +11076,7 @@ the regular route selection", and that one "can't click on "Route" in camera rou
   station of the zoomed schematic choosing it. No page errors. **Not tried on a real iPhone.** Seen and left: on a phone
   the High-vis HUD lies over the top right corner of the map during a run.
 
-## The camera's Up and Down buttons on the left; a run that stopped on a slow machine (not yet published)
+## The camera's Up and Down buttons on the left; a run that stopped on a slow machine (0.2.72)
 
 - **The buttons.** The owner asked (23 December 2026) to "place up and down buttoms of camera in mobile on left side
   below [the clock] and above other HUD buttons". They stood by the arrows' cross on the right. They are now on the
@@ -11094,7 +11094,7 @@ the regular route selection", and that one "can't click on "Route" in camera rou
   82,106 on a screen 844 by 390, the clock ending at 40 and the full-screen button beginning at 176); Up held 2.5 s
   raises the view and Forward moves it (114,431 and 65,521 pixels changed; none before the fault was mended).
 
-## The title screen's "Electroliner" in the cars' own script (not yet published)
+## The title screen's "Electroliner" in the cars' own script (0.2.72)
 
 What the owner asked for (23 December 2026): "on the title screen... Electroliner should be in the script from the side of
 the car. Feel free to also search the web for more examples of it. you have strokes for it, render your own bitmap for the
