@@ -11417,7 +11417,7 @@ browser that has none gets them on). The second shader is therefore compiled on 
 not only for those who ask for it. The words "being tried" are taken off the switches' descriptions. Nothing else of
 the lights is changed; the question of the CTA cars' headlight in 1950 is set aside at the owner's word.
 
-## The lights' switches renamed (not yet published)
+## The lights' switches renamed (0.2.76)
 
 The owner asked (23 December 2026) for the two switches to read "Realistic headlights - your train" and "Realistic
 headlights - other trains", if there was room: there is, on a phone's page (each on one line, the switch beside it) and
