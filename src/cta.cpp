@@ -260,9 +260,10 @@ static Mesh end_glow(bool rear) {
 // How much 'L' traffic (Settings, "'L' train traffic"; the owner, 23 December 2026): 0 Low, half the trains (every interval
 // doubled); 1 Medium, the intervals as they have been (the default); 2 Realistic, by day a North-South train every three
 // minutes, as the one figure found for 1950 has it ("every three minutes" by day on the North-South and the Ravenswood:
-// further on), where Medium has five; every course's interval follows by its share, as at Medium. The rush hours, the
-// evening and the night are the same at Medium and Realistic: no figure was found for them. The North Shore's trains are
-// not touched by it: they run to their timetable at every level.
+// further on), where Medium has five; every course's interval follows by its share, as at Medium. In the evening and the
+// night Realistic is denser in the same proportion (3.6 minutes for six in the evening, 4.8 for eight after midnight, 12
+// for 20 in the small hours: ASSUMED, no figure found); the rush hours are the same three minutes at both. The North
+// Shore's trains are not touched by it: they run to their timetable at every level.
 // The Ravenswood keeps its share (1.35: about four minutes by day at Realistic, not the source's three). Measured over a
 // Tuesday from 6 a.m. to 7:30 p.m. (tools/shot.cpp, TRAINS=6,19.5 with TRAFFIC and TRAFFIC_RAV; docs/DATA.md): with the
 // Ravenswood as often as the North-South the North Shore's trains left the 'L' 26 s late on average and 18 of 95 over a
@@ -274,10 +275,14 @@ int cta_traffic_level() { return TRAFFIC; }
 static double headway_medium(double clock, int weekday, int* cars) {
     double h = clock / 3600; bool work = weekday != 0;
     if (work && ((h >= 7 && h < 9) || (h >= 16.5 && h < 18.5))) { *cars = 8; return 180; }
-    if (h >= 6 && h < 19.5) { *cars = 6; return TRAFFIC == 2 ? 180 : 300; }
-    if (h >= 19.5) { *cars = 4; return 360; }             // (the evening: every six minutes; it had been eight, and the lines looked empty at 8 p.m.)
-    if (h < 1) { *cars = 4; return 480; }
-    *cars = 2; return 1200;
+    // Realistic: outside the rush hours every interval is 0.6 of Medium's. By day that is the three minutes of the one
+    // figure found; in the evening and the night it is ASSUMED, in the same proportion (after 0.2.81: at 8 p.m. the two
+    // levels were the same six minutes, and the owner found the lines very sparse and no different).
+    const double r = TRAFFIC == 2 ? 0.6 : 1.0;
+    if (h >= 6 && h < 19.5) { *cars = 6; return 300 * r; }
+    if (h >= 19.5) { *cars = 4; return 360 * r; }         // (the evening: every six minutes at Medium; it had been eight, and the lines looked empty at 8 p.m.)
+    if (h < 1) { *cars = 4; return 480 * r; }
+    *cars = 2; return 1200 * r;
 }
 static double headway(double clock, int weekday, int* cars) { const double e = headway_medium(clock, weekday, cars); return TRAFFIC == 0 ? 2 * e : e; }
 static bool skipStop(double clock, int weekday) { double h = clock / 3600; return weekday != 0 && h >= 6 && h < 19.5; }
