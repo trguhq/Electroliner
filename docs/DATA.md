@@ -10802,3 +10802,25 @@ audio/no audio between sessions".
   sound switched off on the title screen, page reloaded, the speaker shows off and the music does not start on a touch;
   switched on, reloaded, it shows on and plays. What it cannot do: a private window keeps nothing, and a page added to
   an iPhone's home screen keeps its own storage apart from Safari's, so a choice made in one is not seen by the other.
+
+## The run held when the page loses the focus on a phone, not only when it is hidden (not yet published)
+
+The owner reported (23 December 2026): "it's still not automatically pausing when it loses focus on iphone". The pause
+of 0.2.68 waited for the browser to call the page hidden. An iPhone does that for a changed tab, a locked phone or
+another app brought up, but not while the page is merely covered or out of focus (the app switcher, the Control Centre
+or the notifications drawn down over it, a call coming in), and the run went on under those.
+
+- **Three signs now, each set and cleared by itself** (`gone` in `web/electroliner.js`): the page hidden (as before,
+  with `pagehide`); the window's `blur` on a touch device, ended by `focus`; and no frame drawn between two of the
+  page's one-second ticks though it thinks itself seen, ended by the next frame (with the browser's `freeze` and
+  `resume` counted the same). A touch or a key on the page ends the last two: a page being touched is in front.
+- **While any holds**, the simulator's frames take no time, the sound is suspended and the page gives up playing as
+  media, exactly as for a hidden page before; "Paused" stands in the middle of the picture if a run is in sight. A frame
+  that comes more than half a second after the last also takes no time (before it took a tenth of a second).
+- **A desktop is as it was:** a window that loses the focus but stays in sight runs on (a second screen); only a hidden
+  page, or one whose frames stop, is held.
+- **Checked** in Chromium, phone emulation and desktop, with a train under power: focus lost, the place and the sound
+  hold for 3 s and "Paused" shows, focus back and it runs; focus lost and a touch, it runs; frames withheld 4.5 s, held,
+  then runs; hidden and shown as before; on the desktop the loss of focus alone changes nothing. No page errors.
+  **Not tried on an iPhone**, and which of these signs an iPhone gives for each of its coverings is not known from
+  here: that is why there are three.

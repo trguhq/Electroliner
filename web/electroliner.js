@@ -1258,7 +1258,19 @@ const VQ = '?v=' + (new URL(document.currentScript.src).searchParams.get('v') ||
     if (hid) { if (c && c.state === 'running') { try { const q = c.suspend(); if (q && q.catch) q.catch(() => {}); } catch (x) {} } session('auto'); try { if (navigator.mediaSession) navigator.mediaSession.playbackState = 'none'; } catch (x) {} }
     else { last = performance.now(); session('playback'); if (c && c.state !== 'running' && c.state !== 'closed') { try { const q = c.resume(); if (q && q.catch) q.catch(() => {}); } catch (x) {} } }
   };
-  document.addEventListener('visibilitychange', () => awayNow(document.hidden));
+  // Why the page is away, each reason set and cleared by its own sign: `hidden` the browser says the page is out of sight (a
+  // tab changed, the phone locked, another app brought up); `blur` the window lost the focus on a touch device (the app
+  // switcher, the Control Centre or the notifications drawn over the page, a call: an iPhone does not call the page hidden
+  // for these, and before the run went on under them); `stall` no frame was drawn for two seconds though the page thinks
+  // itself seen (whatever the system gave no sign of). A touch or a key on the page ends the last two: a page being
+  // touched is in front, whatever sign failed to come.
+  const gone = { hidden: document.hidden, blur: false, stall: false };
+  const goneSet = (why, v) => { gone[why] = v; const g = gone.hidden || gone.blur || gone.stall; $('heldnote').style.display = g && run && !menu.open && !dlg.open ? 'block' : ''; awayNow(g); };      // ("Paused" over a run held in sight)
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) gone.blur = gone.stall = false; goneSet('hidden', document.hidden); });
+  addEventListener('blur', () => { if (touchy) goneSet('blur', true); });
+  addEventListener('focus', () => goneSet('blur', false));
+  document.addEventListener('freeze', () => goneSet('stall', true)); document.addEventListener('resume', () => goneSet('stall', false));
+  for (const ev of ['pointerdown', 'touchstart', 'keydown']) addEventListener(ev, () => { if (gone.blur || gone.stall) { gone.blur = false; goneSet('stall', false); } }, true);
   // Nothing to be heard for a while (the menu or a panel open over a run, the sound switched off, the title screen with its
   // music silent): the audio is suspended then too, so that the phone does not show the page as playing while it is
   // silent. It is taken up again by the same touch or key that brings sound back (sound.start() on every gesture).
@@ -1269,14 +1281,18 @@ const VQ = '?v=' + (new URL(document.currentScript.src).searchParams.get('v') ||
     if (wanted) { quiet = 0; if (c.state === 'suspended') { try { const q = c.resume(); if (q && q.catch) q.catch(() => {}); } catch (x) {} } return; }
     if (++quiet >= 3 && c.state === 'running') { try { const q = c.suspend(); if (q && q.catch) q.catch(() => {}); } catch (x) {} }
   }, 1000);
-  addEventListener('pagehide', () => awayNow(true)); addEventListener('pageshow', () => awayNow(document.hidden));
+  addEventListener('pagehide', () => goneSet('hidden', true)); addEventListener('pageshow', () => { gone.blur = gone.stall = false; goneSet('hidden', document.hidden); });
+  // (no frame drawn between two of these seconds running, with the frames begun: the page is not being shown)
+  let frames = 0, framesSeen = 0, idle = 0;
+  setInterval(() => { if (!frames || away) { framesSeen = frames; idle = 0; return; } idle = frames === framesSeen ? idle + 1 : 0; framesSeen = frames; if (idle >= 2) goneSet('stall', true); }, 1000);
   const frame = (now) => {
     const dpr = Math.min(devicePixelRatio || 1, 2);
     const w = Math.round(canvas.clientWidth * dpr), h = Math.round(canvas.clientHeight * dpr);
     if (canvas.width !== w || canvas.height !== h) { canvas.width = w; canvas.height = h; }
-    wasm.el_frame(menu.open || dlg.open || document.hidden ? 0 : (now - last) / 1000, w, h); last = now;
+    frames++; if (gone.stall) goneSet('stall', false);      // (a frame is being drawn: the page is shown again)
+    wasm.el_frame(menu.open || dlg.open || away || now - last > 500 ? 0 : (now - last) / 1000, w, h); last = now;      // (a frame half a second after the last is a page that was held, not time run)
     if (loadEl && loadEl.isConnected && !loadEl.classList.contains('done')) { loading(1); loadEl.classList.add('done'); setTimeout(() => loadEl.remove(), 400); }
-    if (sound) { views(); const sp = wasm.el_sound() >> 2; sound.update(f32.subarray(sp, sp + 234),      /* SND_FLOATS: 18 + 24 x 9 */ menu.open || !!dlg.open || document.hidden); }
+    if (sound) { views(); const sp = wasm.el_sound() >> 2; sound.update(f32.subarray(sp, sp + 234),      /* SND_FLOATS: 18 + 24 x 9 */ menu.open || !!dlg.open || away); }
     hud();
     requestAnimationFrame(frame);
   };

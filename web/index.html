@@ -49,6 +49,8 @@
      than it is drawn (416 px); beside the words where the screen is short. */
   #title { position: absolute; z-index: 20; inset: 0; display: flex; align-items: center; justify-content: center; box-sizing: border-box; padding: max(18px, env(safe-area-inset-top)) max(20px, env(safe-area-inset-right)) max(26px, env(safe-area-inset-bottom)) max(20px, env(safe-area-inset-left)); background: #101214; overflow: hidden; }
   #title.hidden { display: none; }
+  /* the run held because the page lost the focus while still in sight (web/electroliner.js, `gone`): said in the middle of the picture */
+  #heldnote { display: none; position: fixed; z-index: 7; left: 50%; top: 50%; transform: translate(-50%, -50%); padding: 12px 22px; background: rgba(16,18,20,.8); border-radius: 8px; font-size: 20px; letter-spacing: .04em; pointer-events: none; }
   .nosim #hud, .nosim #help, .nosim #clock { visibility: hidden; }      /* until there is a simulator nothing lies behind the chooser: plain ground, not the run's readouts with nothing to show */
   #title .in { display: flex; flex-direction: column; align-items: center; gap: clamp(10px, 2.6vmin, 22px); max-width: 100%; }
   #title .art { flex: none; width: min(416px, 100%, 62vh); aspect-ratio: 416 / 230; box-sizing: border-box; background: #1b1f23 center / cover no-repeat; border: 1px solid #3a4148; border-radius: 10px; box-shadow: 0 14px 44px rgba(0,0,0,.5); opacity: 0; transition: opacity .5s; }
@@ -287,6 +289,7 @@
 </style>
 </head>
 <body class="nosim">
+<div id="heldnote">Paused</div>
 <div id="loading" data-wasm-bytes="30203791"><div class="box"><h1>Electroliner</h1><div class="sub">Chicago North Shore &amp; Milwaukee Railroad</div><div class="bar"><i id="loadbar"></i></div><div class="what" id="loadwhat">Loading…</div><button id="loadback">Back to the menu</button></div></div>
 <div id="stage">
 <canvas id="view"></canvas>
