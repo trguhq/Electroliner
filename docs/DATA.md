@@ -11551,3 +11551,11 @@ before); on a desktop its list shows five trains, not nine, and the column's spa
 desktop windows 1280 x 720, 1280 x 800, 1440 x 900 and 1024 x 700: the Start button and "Show the whole line" are both
 in sight without scrolling (before, at 720 high, the column was taller than the window). Phones 844 x 390, 667 x 375 and
 390 x 844 upright: the timetable field 39 px high, nothing overlapping.
+
+## A line under the traffic slider: a change is gradual (not yet published)
+
+The owner asked (23 December 2026) for a line like the one under the render quality slider, saying that a change of the
+'L' traffic does not take effect at once when a map is already loaded. Under the slider, only when a simulator is loaded:
+"A change takes effect over the next few minutes, not at once: trains are sent out at the new rate from now on." With no
+map loaded there is no line (a run begun afterwards starts with the lines filled at the level set). `index.html`,
+`#settings .tnow`; `electroliner.js`, `showTrafficNote`. Seen in a browser on a phone-sized page, with and without a run.

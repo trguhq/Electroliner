@@ -222,6 +222,7 @@
   #settings .qt span b { font-weight: inherit; } #settings .qt span i { display: none; font-style: normal; }
   #settings .qt span.on { color: #fff; font-weight: 600; } #settings .qt span.on::after { background: #c2532f; }
   #settings .qnow { min-height: 16px; margin: 2px 0 0; color: #6f7880; font-size: 12px; text-align: center; }
+  #settings .tnow { margin: 2px 0 0; color: #6f7880; font-size: 12px; text-align: center; } #settings .tnow:empty { display: none; }      /* (the same dim line under the traffic slider, there only when a map is loaded) */
   @media (max-width: 430px) { #settings .qt span b { display: none; } #settings .qt span i { display: inline; } }
   /* the 'L' traffic slider (Simulation): the same slider with three places and no line of figures under it */
   #settings .qual.traf { padding-bottom: 4px; } #settings .qual.traf .qt span:nth-child(2) { left: 50%; } #settings .qual.traf .qt span:nth-child(3) { left: 100%; }
@@ -247,7 +248,7 @@
   body.phone #settings .qual input::-moz-range-thumb { width: 30px; height: 30px; }
   body.phone #settings .qt { left: 15px; right: 15px; height: 30px; } body.phone #settings .qt span { color: #c9d0d6; font-size: 17px; line-height: 20px; } body.phone #settings .qt span.on { color: #fff; font-weight: 700; }
   body.phone #settings .qt span::after { width: 2px; height: 7px; margin-left: -1px; background: #9aa3ab; }
-  body.phone #settings .qnow { font-size: 15px; color: #9aa3ab; min-height: 20px; margin-top: 4px; }
+  body.phone #settings .qnow { font-size: 15px; color: #9aa3ab; min-height: 20px; margin-top: 4px; } body.phone #settings .tnow { font-size: 15px; color: #9aa3ab; margin-top: 4px; }
   body.phone #settings .bar button { padding: 13px; font-size: 18px; font-weight: 600; }
   #mapwrap { flex: 1; min-width: 0; position: relative; }
   #map { position: absolute; inset: 0; width: 100%; height: 100%; cursor: default; touch-action: none; }      /* (the page's own pinch and drag: web/electroliner.js, gestures) */

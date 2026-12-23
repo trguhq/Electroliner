@@ -953,7 +953,14 @@ const VQ = '?v=' + (new URL(document.currentScript.src).searchParams.get('v') ||
     o.querySelector('input').value = q;
     o.querySelectorAll('.qt span').forEach((x) => x.classList.toggle('on', +x.dataset.q === q));
   };
+  // The dim line under the traffic slider (the owner, 23 December 2026): with a map loaded a change does not show at once,
+  // for it only alters how often trains are sent out from then on; with none loaded there is nothing to say.
+  const showTrafficNote = () => {
+    const o = $('settings').querySelector('.tnow'); if (!o) return;
+    o.textContent = wasm ? 'A change takes effect over the next few minutes, not at once: trains are sent out at the new rate from now on.' : '';
+  };
   const showTraffic = (t) => {
+    showTrafficNote();
     const o = $('settings').querySelector('.qual.traf'); if (!o) return;
     o.querySelector('input').value = t;
     o.querySelectorAll('.qt span').forEach((x) => x.classList.toggle('on', +x.dataset.t === t));
@@ -979,7 +986,7 @@ const VQ = '?v=' + (new URL(document.currentScript.src).searchParams.get('v') ||
     toSim('el_beam', (beam.self ? 1 : 0) | (beam.other ? 2 : 0));
     $('settings').querySelectorAll('.opt[data-beam]').forEach((o) => o.classList.toggle('on', beam[o.dataset.beam]));
   };
-  const settingsOpened = () => { qualityAtOpen = quality; };
+  const settingsOpened = () => { qualityAtOpen = quality; showTrafficNote(); };
   const settingsClosed = () => {
     if (!wasm || !wasm.el_quality || quality === qualityAtOpen || qualityBusy) return;
     // the scene is built again to the new level: said first and painted, then done (the page stands still while it is)
@@ -1072,7 +1079,7 @@ const VQ = '?v=' + (new URL(document.currentScript.src).searchParams.get('v') ||
     h += '<div class="grp">Display</div>';      // (the groups in the order the owner set on 23 December 2026: Graphics, Audio, Display, Buildings)
     for (const [k, name, what] of VIEWS) h += `<div class="opt" data-view="${k}"><span>${name}<small>${what}</small></span><i class="sw"></i></div>`;
     h += '<div class="grp">Simulation</div><div class="lbl">\'L\' train traffic</div>'
-      + '<div class="qual traf"><div class="qt top">' + TRAFFIC.map((n, i) => `<span data-t="${i}">${n}</span>`).join('') + '</div><input type="range" min="0" max="2" step="1" aria-label="\'L\' train traffic"></div>';
+      + '<div class="qual traf"><div class="qt top">' + TRAFFIC.map((n, i) => `<span data-t="${i}">${n}</span>`).join('') + '</div><input type="range" min="0" max="2" step="1" aria-label="\'L\' train traffic"></div><div class="tnow"></div>';
     h += '<div class="grp">Buildings</div><div class="note">Which buildings are drawn, by what each rests on. A building usually rests on more than one source; switching one off leaves out every building that rests on it.</div>';
     for (const [grp, opts] of SOURCES) {
       h += `<div class="grp">${grp}</div>`;
