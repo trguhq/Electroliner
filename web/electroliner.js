@@ -937,7 +937,13 @@ const VQ = '?v=' + (new URL(document.currentScript.src).searchParams.get('v') ||
     upd.timer = inView() ? setTimeout(() => { if (updDue(UPD_DAY)) checkVersion(); updArm(); }, UPD_TICK) : 0;
   };
   const updWatch = () => { if (inView() && updDue(UPD_BACK)) checkVersion(); updArm(); };      // on every change of sight or focus
-  $('update').querySelector('.re').onclick = () => location.reload();
+  // Refresh: the page is first fetched afresh past the browser's own cache (the site lets a copy be kept ten minutes, and
+  // a reload asked for by a page may be answered from that copy: the owner's browser stayed on 0.2.77 with 0.2.78 out),
+  // then loaded again; if that fetch fails the page is loaded again all the same.
+  $('update').querySelector('.re').onclick = () => {
+    const again = () => location.reload();
+    try { fetch(location.href.split('#')[0], { cache: 'reload' }).then(again, again); setTimeout(again, 4000); } catch (e) { again(); }
+  };
   $('update').querySelector('.x').onclick = () => $('update').classList.remove('on');      // it comes back at the next check
   document.addEventListener('visibilitychange', updWatch);
   for (const e of ['focus', 'blur', 'pageshow', 'pagehide']) addEventListener(e, updWatch);

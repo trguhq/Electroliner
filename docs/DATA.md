@@ -11467,7 +11467,7 @@ The owner asked (23 December 2026) for the dividing lines between the rows to go
 each section, over the next section's heading. The first heading has none over it, nor has a heading that follows
 straight on another (Buildings and its first part). `index.html`, `#settings .grp`.
 
-## 'L' train traffic: Low, Medium, Realistic (not yet published)
+## 'L' train traffic: Low, Medium, Realistic (0.2.79)
 
 The owner asked (23 December 2026) for a slider under a new Simulation heading in Settings, "low - med (current,
 default) - realistic", and that the North Shore's services keep their true schedule whatever it is set to.
@@ -11496,3 +11496,47 @@ Ravenswood keeps its Medium share (about four minutes by day, not the source's t
 timekeeping back near Medium's. A North Shore train is "brought up short" (stopped in one step, over 2.5 m/s2) 0 times at
 Medium, once with the Ravenswood at three minutes and four times as built: not looked into. Not measured: Sundays, the
 evening, the Evanston line, and a run with the player's train in the Loop. `TRAFFIC_RAV=share` tries other shares.
+
+## The trains tested at the three traffic levels; a train coming out at Howard Street waits for one that cannot stop (0.2.79)
+
+The owner asked (23 December 2026) that 0.2.79 be tested thoroughly, "as far as trains running properly", before it
+was published. 34 runs of `tools/shot.cpp`'s audits, none drawing (`TRAFFIC=0|1|2`; `TRAFFIC_AT="hour:level,..."`, new,
+changes the level on the way as the Settings slider does):
+
+- both families, no train of the player's (`TRAINS=from,to`): a Tuesday 6 a.m. to 7:30 p.m., 5:30 p.m. to midnight,
+  4:30 to 8 a.m. and midnight to 6:30 a.m.; a Sunday 7 a.m. to 9 p.m.; the Evanston line (`LINE=1`) by day and at dawn;
+- with the player's train going back and forth through the Loop (`TRAINS=from,to,11`): 7 to 10 a.m. and noon to 3 p.m.;
+- the level changed during the run: up, down, in the rush, with the player's train, and on the Evanston line;
+- the CTA's trains among themselves (`CTALIST=hour,10800`): the rush, midday, a Sunday.
+
+**Found and put right.** At Low, 7:00 a.m., and again with the level changed at 7:30: an Evanston Express ran in under a
+North Shore train standing at Howard Street and stopped 14 m inside it. Not the slider's doing: on the main line a Shore
+Line train comes into being standing at Howard Street at its time, and the rule that keeps it back while a CTA train is in
+the way (`cta_free`) counted a train only once it was on that track or had claimed the junction; this one was 143 m off
+at 17 m/s on its own course, not yet on the southbound track. Now a train on the move whose course lies on that track
+within the distance it stops in (and 25 m) keeps the North Shore train back too (`src/cta.cpp`, `runs_into`; the same at
+the start of a run). The North Shore train then comes out late by as long as that takes (46 s in the case found).
+
+**After that, all 34 runs:** no CTA car and North Shore car nearer than 2.75 m between track centres (trains passing on
+the next track); no train of either family standing over four minutes; the 72 places never all taken (65 at most).
+North Shore trains late leaving the 'L', on average (worst), Low / Medium / Realistic: Tuesday by day 4 s (44) / 12 s
+(146) / 16 s (117); Sunday 3 s (56) / 10 s (75) / 21 s (112); Tuesday evening 3 s (33) / 6 s (44) / 6 s (35); the
+Evanston line by day 4 s (42) / 11 s (118) / 17 s (175). In a browser (phone-sized page, software drawing): a run begun
+at Medium, the slider put to Realistic and to Low in the run, and a second run begun at Realistic: no errors.
+
+**Known and left (as in 0.2.78, at Medium and Realistic alike, not at Low):** on the South Side a southbound North-South
+train passes a Stock Yards train standing at about 1,612 m of its course with 0.8 to 0.9 m between car centres, that is,
+through its side: the shuttle waits too near the main track. Three to five times in three hours. Not looked into.
+North Shore trains "brought up short" (stopped in a step): 0 to 5 in a run at every level.
+
+## The notice's Refresh fetches past the browser's cache (0.2.79)
+
+The owner's browser stayed on 0.2.77 with 0.2.78 out. The site lets a copy of the page be kept for ten minutes, and a
+reload asked for by the page may be answered from that copy. Refresh now fetches the page afresh first
+(`cache: 'reload'`) and then loads it again.
+
+## Not found: a scroll bar's grip lost on a desktop (reported 23 December 2026)
+
+"Dragging the scroll bar on the desktop sometimes the mouse loses grab of it." Not reproduced: the test browser draws
+no scroll bar to take hold of (overlay bars), and the four sliders of Settings followed a dragged mouse to the end, at
+the title screen and in a run. Nothing was found that rebuilds a panel while it is open. Still open.

@@ -595,9 +595,24 @@ double cta_ahead(const Cta& c, int dir, double s, double len, double v, double l
         }
     return room;
 }
+// A train on a course, on the move, that could not stop short of a North Shore train standing with its front at s on
+// track K (0 northbound, 1 southbound): within the distance it stops in from the speed it is making, and 25 m, its course
+// lies on that track somewhere from 40 m ahead of that front to 45 m behind the rear. (After 0.2.78: a train coming onto
+// the track from a course of its own was not counted until it was on the track or had claimed the junction. On the main
+// line a Shore Line train comes into being standing at Howard Street at its time; at 7:00 one morning an Evanston Express
+// 143 m off at 17 m/s, not yet on the southbound track, ran in under its rear cars and stopped 14 m inside it.)
+static bool runs_into(const Cta& c, int j, int K, int dir, double s, double len) {
+    const CtaTrain& t = c.trains[j];
+    if (!t.live || !t.line || t.v < 0.5 || !NTRK[t.line - 1]) return false;
+    const CtaPath& P = CTA_PATHS[t.line - 1]; const signed char* T = NTRK[t.line - 1]; const float* S = NSAT[t.line - 1];
+    int k0 = (int)(t.s / P.step), k1 = (int)((t.s + t.v * t.v / (2 * BRAKE) + 25) / P.step) + 1;
+    if (k0 < 0) k0 = 0; if (k1 > P.n - 1) k1 = P.n - 1;
+    for (int k = k0; k <= k1; k++) { if (T[k] < 0 || (T[k] & 1) != K) continue; const double a = (S[k] - s) * dir; if (a > -(len + 45) && a < 40) return true; }
+    return false;
+}
 // Is the track clear for a North Shore train to come out on, its front at s? No car of the CTA's on it from 40 m ahead of
-// that to behind where its rear would be by 45 m and the distance the CTA train stops in from the speed it is making; and
-// no CTA train about to come onto the track there.
+// that to behind where its rear would be by 45 m and the distance the CTA train stops in from the speed it is making; no
+// CTA train about to come onto the track there; and none on its way onto it that could not stop (runs_into).
 bool cta_free(const Cta& c, int dir, double s, double len) {
     if (!c.on || CTA_BLIND || NMARK_GEN != LINE_GEN) return true;
     const int K = dir > 0 ? 0 : 1;
@@ -610,6 +625,7 @@ bool cta_free(const Cta& c, int dir, double s, double len) {
             if (far > -(len + 45 + t.v * t.v / (2 * BRAKE)) && near < 40) return false;
         }
         if (h.claimed[K]) { const double a = (h.claim[K][0] - s) * dir, b = (h.claim[K][1] - s) * dir; if (m_max(a, b) > -(len + 20) && m_min(a, b) < 60) return false; }
+        if (runs_into(c, j, K, dir, s, len)) return false;
     }
     return true;
 }
@@ -632,6 +648,7 @@ void cta_route_trains(Cta& c, const RouteData& rd, const CtaRoute* list, int n, 
             const double near = r.dir > 0 ? h.lo[K] - r.s : r.s - h.hi[K], far = r.dir > 0 ? h.hi[K] - r.s : r.s - h.lo[K];
             if (far > -(r.len + 45 + t.v * t.v / (2 * BRAKE)) && near < 60) t.live = false;
         }
+        for (int i = 0; i < c.nrt && t.live; i++) if (runs_into(c, j, c.rt[i].dir > 0 ? 0 : 1, c.rt[i].dir, c.rt[i].s, c.rt[i].len)) t.live = false;      // (nor one on its way onto the track there that could not stop)
     }
 }
 // ---- speed restrictions (after 0.2.64) ----

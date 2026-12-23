@@ -1475,7 +1475,11 @@ int main(int argc, char** argv) {
             if (e > 5 * MPH) a.over5 += dt;
             if (e > a.worst) { a.worst = e; a.worstLim = lim; a.worstAt = at; snprintf(a.what, sizeof a.what, "%s", what); if (getenv("AUDIT_LOG") && e > MPH) printf("  %s  over by %.1f mph (limit %.0f): %s at %.0f\n", hhmm(0), e / MPH, lim / MPH, what, at); }
         };
+        /* TRAFFIC_AT="hour:level,hour:level": the 'L' traffic level changed on the way, at those hours by the clock (in order), as the Settings slider does in a run */
+        double atH[8]; int atL[8], nAt = 0, atDone = 0;
+        if (getenv("TRAFFIC_AT")) { const char* q = getenv("TRAFFIC_AT"); while (nAt < 8 && sscanf(q, "%lf:%d", &atH[nAt], &atL[nAt]) == 2) { nAt++; q = strchr(q, ','); if (!q) break; q++; } }
         for (double tt = 0; tt < run; tt += dt) {
+            while (atDone < nAt && h0 + tt / 3600 >= atH[atDone]) { sim_traffic(atL[atDone]); printf("  %s  'L' traffic set to level %d\n", hhmm(tt), atL[atDone]); atDone++; }
             sim_step(dt);
             {   /* the audit */
                 char what[96];
