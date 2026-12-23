@@ -11424,7 +11424,7 @@ headlights - other trains", if there was room: there is, on a phone's page (each
 on a desktop's. Only the words on the page change; the stored choices and everything else keep their names.
 
 
-## A notice when the site has a newer version (not yet published)
+## A notice when the site has a newer version (0.2.77)
 
 A tab left open for weeks went on running the version it was opened with, and nothing said so. The page now asks the site
 for `version.txt` (with `cache: 'no-store'` and a time in the address, so past every cache) and compares it with its own
@@ -11442,13 +11442,20 @@ opening; none in 23 hours in view, one past 24; none in 30 hours hidden, one on 
 after 7; six retries in three hours with the site unreachable. Versions before this one have no such check: a tab still
 open on one of them is not told.
 
-## The About page gives the day of publishing (not yet published)
+The bar is only a notice (the owner, 23 December 2026: it must never be where the user cannot put it away, nor stop them
+going on with the version they have). It covers its own strip and nothing else answers to it; on a narrow page its words
+wrap and the two buttons keep their size, so the cross stays inside the window. Checked at seven window sizes (desktop
+1280, 360 and 300 px wide; phones 844 and 568 px on their sides, 390 and 320 px upright): on the title screen, over
+Settings, Help and About, and on the chooser, the cross lay wholly in the window, a tap at its middle landed on it, and
+it put the bar away.
+
+## The About page gives the day of publishing (0.2.77)
 
 `tools/bump_version.py` (run by `make bump`, at each publish) stamps the moment on `index.html`
 (`data-published`, in UTC), and the About page prints it after the version in the same line and type, as the reader's own
 date in the reader's own form ("Version 0.2.76, published 23 December 2026").
 
-## No small print in Settings on a desktop either (not yet published)
+## No small print in Settings on a desktop either (0.2.77)
 
 The owner asked (23 December 2026) for the small descriptions under each Settings row to go from the desktop page as
 they had from the phone's: every screen now shows each row as its name and its control, and the Buildings group has no
