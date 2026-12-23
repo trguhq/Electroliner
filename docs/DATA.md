@@ -11031,3 +11031,47 @@ when a panel opens or shuts); two `<script>` lines in `web/index.html`; `tools/b
   The surface has no seam but repeats every 10 s (its three pops come round). The two tunes are in different keys (F
   and G) and at different paces and nothing is done to make the fade between them musical: it is a plain crossing of
   levels.
+
+## The maps pinched and dragged; only the train's own stops; the Start button under the map; the Route list on a phone (not yet published)
+
+The owner asked (23 December 2026) for "pinch-zoom and drag on the mobile map. both the all-the-stations map and the
+bitmap map ... in standard for the device manner"; then "only display stops available to the train in question"; then
+reported that the "start here button covers date and time on mobile camera "route" selection and tbh it is in the way on
+the regular route selection", and that one "can't click on "Route" in camera route selection sometimes".
+
+- **One set of gestures for every map** (`gestures` in `web/electroliner.js`): one finger or the mouse drags, two
+  fingers pinch about the place between them, the wheel zooms about the pointer (a trackpad's pinch comes as a wheel),
+  two quick taps zoom in at the place tapped (on the chooser's map a second pair goes back to the fit). It serves the
+  chooser's map in both its forms (the schematic of the whole line and the bitmap of the run chosen) and the map during
+  a run (M), which before had the wheel and a one-finger drag only. A drag or a pinch that ends on a station is not
+  taken for a choice of it; a plain tap still is. Pointer places go through the page's own conversion, so it works
+  with the page turned on its side on a portrait phone.
+- **The chooser's map keeps a zoom and a place for each form**: 1 to 10 times the fit for the whole line, 1 to at least
+  3 times for the run (up to 8 map pixels to the screen's one). At the fit it does not move; zoomed, it moves no farther
+  than keeps the fitted picture's frame over the middle. The run's view goes back to the fit when another run is chosen,
+  the whole line's when the route is changed. More names appear as it is zoomed, since a name is left off only where it
+  would run into one already drawn.
+- **Only the stops of the train in question**: the whole-line schematic shows the stops the kind of train chosen can
+  make (before, every station of the line, the unbuilt and unavailable ones as small grey dots); the bitmap map no
+  longer dots in the stations closed in 1948, the 'L' stations passed or the locals' stops. With a timetable train
+  chosen both show that train's own calls. The names of streets crossed stay on the bitmap map, as words only.
+- **The words at a map's foot** go on two lines, on a pale band, where one line would not fit: on a phone the run's
+  description and the map's credit ran off both sides of the map.
+- **The Start button on a touch screen** stands under the map, across its width (the page moves it into the map's
+  column, 64 px of which it takes). It stuck to the foot of the fields' column before and lay over whichever field was
+  there. A desktop is as it was.
+- **Two faults in the fields' column on a phone, found on the way:** the lines of date and daylight and the amber
+  advice were given rows shorter than their words when the screen was short (a fixed least height on them, which the
+  column's grid took as their whole height), so that the words ran over the fields and buttons below; they are as tall
+  as their words now. And the Route list did nothing when tapped: the lists' own touches are switched off on a touch
+  screen in favour of the page's own picker (which turns with the page), and the Route list had been left out of the
+  picker. It opens there now.
+- **Why two maps, as the owner asked:** the line is 90 miles long and a few miles wide, so a true map of all of it
+  shows nothing at a size one can tap; the schematic spaces the stops for choosing, and the bitmap shows a chosen run
+  truly, with its streets. With zooming they could become one map; that is not done.
+- **Checked** in Chromium with real touch events: phone emulation in landscape and in portrait (the page turned): a
+  pinch and a drag on the run's map and on the whole line's, the run still chosen after a drag, the Route list's
+  picker opening with both routes, the Start button under the map, the fields' rows measured (the daylight lines 62 px
+  where they were 0); the map during a run pinched and dragged; on a desktop the wheel, a mouse drag, and a click on a
+  station of the zoomed schematic choosing it. No page errors. **Not tried on a real iPhone.** Seen and left: on a phone
+  the High-vis HUD lies over the top right corner of the map during a run.
