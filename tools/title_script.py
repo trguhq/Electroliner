@@ -53,10 +53,9 @@ STROKES = [
         (408, 84.2, 14), (392, 78, 22.4), (378.5, 70.7, 28.7), (364, 56.7, 30), (360, 38.7, 36),
         (368, 25.7, 42), (380, 22.7, 41.5), (390, 22.2, 41), (437, 22.7, 40), (466, 27.2, 35),
         (487, 33.2, 23), (499, 37.2, 13)]),
-    # ---- c: a drop at the top, a thin arch, a heavy back and foot
-    ('c drop', SLANT, 'round', [(590, 67, 29), (604, 68, 29)]),
-    ('c', 'round', 'round', [
-        (604, 72, 28), (602, 82, 18), (589, 86.3, 10), (570.5, 82.3, 14.6),
+    # ---- c: a drop at the top that begins cut on the slant, a thin arch, a heavy back and foot
+    ('c', SLANT, 'round', [
+        (590, 67, 29), (603, 68, 29), (606.5, 76, 24), (601, 84, 16), (589, 86.3, 10), (570.5, 82.3, 14.6),
         (555, 74.5, 24), (541, 64, 35), (532, 54.5, 46), (529, 40, 50), (537, 27.5, 46),
         (555, 22, 43.5), (598, 21.5, 43), (629.5, 23, 40), (658.4, 27.7, 30.6), (678, 33, 20),
         (686.8, 35.5, 15)]),
@@ -129,19 +128,20 @@ OUT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'web', 'tit
 
 
 def curve(points, step=1.0):
-    """A smooth curve through the points (centripetal Catmull-Rom), sampled about every `step` units."""
+    """A smooth curve through the points (centripetal Catmull-Rom), sampled about every `step` units; the width goes from
+    point to point by a monotone curve, so that it is never more or less than the widths given either side of it."""
     P = np.array(points, float)
     if len(P) == 2:
         n = max(2, int(math.hypot(*(P[1, :2] - P[0, :2])) / step) + 1)
         t = np.linspace(0, 1, n)[:, None]
         return P[0] * (1 - t) + P[1] * t
     Q = np.vstack([2 * P[0] - P[1], P, 2 * P[-1] - P[-2]])
-    out = []
+    out, at = [], []
     for i in range(1, len(Q) - 2):
-        p0, p1, p2, p3 = Q[i - 1], Q[i], Q[i + 1], Q[i + 2]
-        d = lambda a, b: max(1e-6, math.hypot(*(b[:2] - a[:2]))) ** 0.5
+        p0, p1, p2, p3 = Q[i - 1][:2], Q[i][:2], Q[i + 1][:2], Q[i + 2][:2]
+        d = lambda a, b: max(1e-6, math.hypot(*(b - a))) ** 0.5
         t0 = 0.0; t1 = t0 + d(p0, p1); t2 = t1 + d(p1, p2); t3 = t2 + d(p2, p3)
-        n = max(2, int(math.hypot(*(p2[:2] - p1[:2])) / step) + 1)
+        n = max(2, int(math.hypot(*(p2 - p1)) / step) + 1)
         for t in np.linspace(t1, t2, n, endpoint=(i == len(Q) - 3)):
             a1 = (t1 - t) / (t1 - t0) * p0 + (t - t0) / (t1 - t0) * p1
             a2 = (t2 - t) / (t2 - t1) * p1 + (t - t1) / (t2 - t1) * p2
@@ -149,7 +149,20 @@ def curve(points, step=1.0):
             b1 = (t2 - t) / (t2 - t0) * a1 + (t - t0) / (t2 - t0) * a2
             b2 = (t3 - t) / (t3 - t1) * a2 + (t - t1) / (t3 - t1) * a3
             out.append((t2 - t) / (t2 - t1) * b1 + (t - t1) / (t2 - t1) * b2)
-    return np.array(out)
+            at.append((i - 1) + (t - t1) / (t2 - t1))
+    # the widths: a cubic from point to point whose slopes are limited so that it cannot overshoot (Fritsch and Carlson)
+    w = P[:, 2]; h = np.maximum(np.hypot(*np.diff(P[:, :2], axis=0).T), 1e-6); dl = np.diff(w) / h
+    m = np.zeros(len(w)); m[0], m[-1] = dl[0], dl[-1]
+    for k in range(1, len(w) - 1):
+        if dl[k - 1] * dl[k] > 0:
+            a, b = 2 * h[k] + h[k - 1], h[k] + 2 * h[k - 1]
+            m[k] = (a + b) / (a / dl[k - 1] + b / dl[k])
+    ws = []
+    for u in at:
+        k = min(int(u), len(w) - 2); x = u - k
+        h00, h10, h01, h11 = 2 * x**3 - 3 * x**2 + 1, x**3 - 2 * x**2 + x, -2 * x**3 + 3 * x**2, x**3 - x**2
+        ws.append(h00 * w[k] + h10 * h[k] * m[k] + h01 * w[k + 1] + h11 * h[k] * m[k + 1])
+    return np.column_stack([np.array(out), np.array(ws)])
 
 
 def clip(poly, e, m):
@@ -169,30 +182,35 @@ def outline(stroke):
     C = curve(pts)
     xy = C[:, :2]; w = np.maximum(C[:, 2], 0.2)
     tan = np.gradient(xy, axis=0); tan /= np.maximum(np.hypot(tan[:, 0], tan[:, 1]), 1e-9)[:, None]
+    run = np.concatenate([[0.0], np.cumsum(np.hypot(*np.diff(xy, axis=0).T))])
+    near = [run, run[-1] - run]                     # how far along the stroke each point is from its two ends
     cuts = []
     for end, cap, out in ((0, cap0, -tan[0]), (-1, cap1, tan[-1])):
         if isinstance(cap, tuple):                  # a straight cut along (dx, dy) through the end point: the stroke is
             c = np.array(cap[1:], float); c /= math.hypot(*c)       # run on past its end and cut off along that line
             m = np.array([-c[1], c[0]]); m = m if float(m @ out) < 0 else -m
-            cuts.append((end, xy[end].copy(), m, 2.0 * w[end]))
+            cuts.append((end, xy[end].copy(), m, 0.75 * w[end]))
             far = xy[end] + out * w[end]
-            if end == 0: xy = np.vstack([far, xy]); w = np.concatenate([[w[0]], w]); tan = np.vstack([tan[0], tan])
-            else: xy = np.vstack([xy, far]); w = np.concatenate([w, [w[-1]]]); tan = np.vstack([tan, tan[-1]])
+            if end == 0:
+                xy = np.vstack([far, xy]); w = np.concatenate([[w[0]], w]); tan = np.vstack([tan[0], tan])
+                near = [np.concatenate([[0.0], n]) for n in near]
+            else:
+                xy = np.vstack([xy, far]); w = np.concatenate([w, [w[-1]]]); tan = np.vstack([tan, tan[-1]])
+                near = [np.concatenate([n, [0.0]]) for n in near]
     nor = np.stack([-tan[:, 1], tan[:, 0]], axis=1)
     L = xy + nor * (w / 2)[:, None]; R = xy - nor * (w / 2)[:, None]
-    run = np.concatenate([[0.0], np.cumsum(np.hypot(*np.diff(xy, axis=0).T))])
     parts = []
     for i in range(len(xy) - 1):                    # each piece in two halves about the centre line, so that a tight
         a, b = tuple(xy[i]), tuple(xy[i + 1])       # bend folds only its inner half
         for poly in ([tuple(L[i]), tuple(L[i + 1]), b, a], [a, b, tuple(R[i + 1]), tuple(R[i])]):
             for end, e, m, reach in cuts:           # (a cut trims only the pieces near its own end)
-                if (run[i] if end == 0 else run[-1] - run[i + 1]) < reach: poly = clip(poly, e, m)
+                if min(near[end][i], near[end][i + 1]) < reach: poly = clip(poly, e, m)
             if len(poly) >= 3: parts.append(('poly', poly))
     for i in range(len(xy)):                        # a disc at each point fills the inside of a tight bend and rounds
-        if i in (0, len(xy) - 1) and (cap0, cap1)[0 if i == 0 else 1] != 'round': continue      # the round ends
-        if any((run[i] if end == 0 else run[-1] - run[i]) < reach and float((xy[i] - e) @ m) < w[i] / 2
-               for end, e, m, reach in cuts): continue                  # (none may reach past a straight cut)
-        parts.append(('disc', xy[i, 0], xy[i, 1], w[i] / 2))
+        cap = cap0 if i == 0 else cap1 if i == len(xy) - 1 else 'round'       # the round ends
+        if cap != 'round': continue
+        if any(near[end][i] < reach and float((xy[i] - e) @ m) < w[i] / 2 for end, e, m, reach in cuts): continue
+        parts.append(('disc', xy[i, 0], xy[i, 1], w[i] / 2))                   # (none may reach past a straight cut)
     return parts
 
 
