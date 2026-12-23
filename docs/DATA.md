@@ -11075,3 +11075,21 @@ the regular route selection", and that one "can't click on "Route" in camera rou
   where they were 0); the map during a run pinched and dragged; on a desktop the wheel, a mouse drag, and a click on a
   station of the zoomed schematic choosing it. No page errors. **Not tried on a real iPhone.** Seen and left: on a phone
   the High-vis HUD lies over the top right corner of the map during a run.
+
+## The camera's Up and Down buttons on the left; a run that stopped on a slow machine (not yet published)
+
+- **The buttons.** The owner asked (23 December 2026) to "place up and down buttoms of camera in mobile on left side
+  below [the clock] and above other HUD buttons". They stood by the arrows' cross on the right. They are now on the
+  left, side by side, under the clock and over the small buttons (Up at 14 px from the left, Down at 82, both 222 px
+  up from the bottom): for the left thumb, with the cross left to the right. Side by side and not one over the other
+  because a phone on its side has room for one row of them between the clock and the small buttons, and not two (on a
+  screen 390 px high there are 136 px between them; with the browser's bar showing, under 90).
+- **A fault found while checking it, in 0.2.69 to 0.2.71.** The pause of 0.2.69 gave a frame no time when it came more
+  than half a second after the last, taking that for a page that had been held. On a machine drawing fewer than two
+  frames a second every frame is such a frame, and the run stood still altogether: the camera would not move, the
+  trains did not run (seen in the software-drawn browser of the checks, 650 ms to a frame over the Loop; before 0.2.69
+  such a machine ran in slow motion, the simulator taking a tenth of a second at most for a frame). The rule is taken
+  out: the three signs of a page away are enough, and the simulator's own limit covers the first frame after a stall.
+- **Checked** in phone emulation, landscape and turned portrait: the buttons' places measured (Up 14,106 and Down
+  82,106 on a screen 844 by 390, the clock ending at 40 and the full-screen button beginning at 176); Up held 2.5 s
+  raises the view and Forward moves it (114,431 and 65,521 pixels changed; none before the fault was mended).

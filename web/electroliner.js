@@ -1361,7 +1361,7 @@ const VQ = '?v=' + (new URL(document.currentScript.src).searchParams.get('v') ||
     const w = Math.round(canvas.clientWidth * dpr), h = Math.round(canvas.clientHeight * dpr);
     if (canvas.width !== w || canvas.height !== h) { canvas.width = w; canvas.height = h; }
     frames++; if (gone.stall) goneSet('stall', false);      // (a frame is being drawn: the page is shown again)
-    wasm.el_frame(menu.open || dlg.open || away || now - last > 500 ? 0 : (now - last) / 1000, w, h); last = now;      // (a frame half a second after the last is a page that was held, not time run)
+    wasm.el_frame(menu.open || dlg.open || away ? 0 : (now - last) / 1000, w, h); last = now;      // (a long gap needs no rule here: the simulator takes a tenth of a second at most for a frame. A rule that gave a frame no time when it came half a second after the last, in 0.2.69 to 0.2.71, stopped the run altogether on a machine drawing fewer than two frames a second.)
     if (loadEl && loadEl.isConnected && !loadEl.classList.contains('done')) { loading(1); loadEl.classList.add('done'); setTimeout(() => loadEl.remove(), 400); }
     if (sound) { views(); const sp = wasm.el_sound() >> 2; sound.update(f32.subarray(sp, sp + 234),      /* SND_FLOATS: 18 + 24 x 9 */ menu.open || !!dlg.open || away); }
     hud();
