@@ -916,9 +916,12 @@ const VQ = '?v=' + (new URL(document.currentScript.src).searchParams.get('v') ||
     let h = '<div class="grp">Render quality</div>';
     h += '<div class="qual"><div class="qt top">' + QUALITY.map((q, i) => `<span data-q="${i}"><b>${q[0]}</b><i>${q[1]}</i></span>`).join('') + '</div><input type="range" min="0" max="3" step="1" aria-label="Render quality">'
       + '<div class="qt bot">' + QUALITY.map((q, i) => `<span data-q="${i}">${q[2]} MB</span>`).join('') + '</div></div><div class="qnow"></div>';
+    // Audio: a tick box and a volume for the page's sound as a whole and for the menus' music (the owner, 23 December 2026:
+    // "enable/disable tick box ... with volume slider for both main volume and music volume"). A slider's place is the
+    // square root of the level it sets, so that its middle is about half as loud and not nearly full.
     h += '<div class="grp">Audio</div>'
-      + '<div class="opt" data-audio="sound"><span>Sound<small>all of the page\'s sound: the same switch as the speaker buttons and the Q key</small></span><i class="sw"></i></div>'
-      + '<div class="opt" data-audio="music"><span>Menu music<small>the tunes on the title screen and behind the menus, Settings, Help and About</small></span><i class="sw"></i></div>';
+      + '<div class="aud" data-audio="sound"><label><input type="checkbox"><span>Sound<small>all of the page\'s sound: the same switch as the speaker buttons and the Q key</small></span></label><input type="range" min="0" max="100" step="1" aria-label="Main volume"></div>'
+      + '<div class="aud" data-audio="music"><label><input type="checkbox"><span>Menu music<small>the tunes on the title screen and behind the menus, Settings, Help and About</small></span></label><input type="range" min="0" max="100" step="1" aria-label="Music volume"></div>';
     h += '<div class="grp">Display</div>';      // (the groups in the order the owner set on 23 December 2026: Graphics, Audio, Display, Buildings)
     for (const [k, name, what] of VIEWS) h += `<div class="opt" data-view="${k}"><span>${name}<small>${what}</small></span><i class="sw"></i></div>`;
     h += '<div class="grp">Buildings</div><div class="note">Which buildings are drawn, by what each rests on. A building usually rests on more than one source; switching one off leaves out every building that rests on it.</div>';
@@ -929,12 +932,21 @@ const VQ = '?v=' + (new URL(document.currentScript.src).searchParams.get('v') ||
     body.innerHTML = h;
     body.querySelectorAll('.opt[data-bit]').forEach((o) => { o.onclick = () => { if (settled()) setHide(hideSrc ^ +o.dataset.bit); }; });
     body.querySelectorAll('.opt[data-view]').forEach((o) => { o.onclick = () => { if (settled()) setView(o.dataset.view); }; });
-    body.querySelector('.opt[data-audio="sound"]').onclick = () => { if (settled()) toggleSound(); };
-    body.querySelector('.opt[data-audio="music"]').onclick = () => {
-      if (!settled()) return;
-      menuMusic = !menuMusic; try { localStorage.setItem('electroliner.menuMusic', menuMusic ? '1' : '0'); } catch (x) {}
-      soundShown(); titleTune();
-    };
+    {
+      const S = window.ElSound, row = (k) => body.querySelector('.aud[data-audio="' + k + '"]');
+      const sb = row('sound').querySelector('input[type=checkbox]'), ss = row('sound').querySelector('input[type=range]');
+      const mb = row('music').querySelector('input[type=checkbox]'), ms = row('music').querySelector('input[type=range]');
+      ss.value = Math.round(Math.sqrt(S.volume()) * 100); ms.value = Math.round(Math.sqrt(S.musicVolume()) * 100);
+      sb.onclick = (e) => { if (!settled()) { e.preventDefault(); return; } toggleSound(); };
+      mb.onclick = (e) => {
+        if (!settled()) { e.preventDefault(); return; }
+        menuMusic = !menuMusic; try { localStorage.setItem('electroliner.menuMusic', menuMusic ? '1' : '0'); } catch (x) {}
+        soundShown(); titleTune();
+      };
+      const lev = (el) => (el.value / 100) ** 2;
+      ss.oninput = () => S.setVolume(lev(ss), false); ss.onchange = () => S.setVolume(lev(ss));
+      ms.oninput = () => S.setMusicVolume(lev(ms), false); ms.onchange = () => S.setMusicVolume(lev(ms));
+    }
     const qin = body.querySelector('.qual input');
     qin.oninput = () => showQuality(+qin.value);                 // while it is dragged: the labels follow
     qin.onchange = () => setQuality(+qin.value);                 // let go: the level is set
@@ -962,9 +974,9 @@ const VQ = '?v=' + (new URL(document.currentScript.src).searchParams.get('v') ||
   const soundShown = () => {
     const on = !!sound && sound.isOn();
     for (const b of document.querySelectorAll('.mute, #padsound, #padsoundc')) { b.classList.toggle('lit', on); if (b.classList.contains('mute')) b.setAttribute('aria-pressed', String(on)); }
-    const so = $('settings').querySelector('.opt[data-audio="sound"]'), mo = $('settings').querySelector('.opt[data-audio="music"]');
-    if (so) so.classList.toggle('on', on);
-    if (mo) { mo.classList.toggle('on', menuMusic); mo.classList.toggle('dis', !on); }      // (no music with the sound off, whatever this says)
+    const so = $('settings').querySelector('.aud[data-audio="sound"]'), mo = $('settings').querySelector('.aud[data-audio="music"]');
+    if (so) { so.querySelector('input[type=checkbox]').checked = on; so.querySelector('input[type=range]').disabled = !on; }
+    if (mo) { mo.querySelector('input[type=checkbox]').checked = menuMusic; mo.querySelector('input[type=range]').disabled = !on || !menuMusic; mo.classList.toggle('dis', !on); }      // (no music with the sound off, whatever this says)
   };
   const toggleSound = () => { if (!sound) return; sound.toggle(); soundShown(); titleTune(); };
   // A browser lets sound begin only on the user's own act: a key, a click, a finger lifted from the screen (on a touch

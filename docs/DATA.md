@@ -11229,6 +11229,16 @@ The owner asked (23 December 2026) to "include audio settings section starting f
   "It Had to Be You") play only while it is on. On by default; kept in the browser as `electroliner.menuMusic`. With the
   sound off it is shown dimmed, since there is no music then whatever it says. It does not touch the run's own sound
   or the churches' bells and carols.
+- **Tick boxes and volumes.** The owner then asked to "change the two on/off to enable/disable tick box or radio button
+  with volume slider for both main volume and music volume", the box "on the same horizontal line as the slider". Each
+  of the two is now one line: a tick box, its name, and a slider. Sound's slider is the main volume, over everything the
+  page sounds (a gain after the limiter in `web/sound.js`); Menu music's is the volume of the tunes alone (the gain
+  where they come in). Both are kept in the browser (`el-volume`, `el-music-volume`, each 0 to 1) and are full by
+  default, so nothing is quieter than before until a slider is moved. A slider's place is the square root of the level
+  it sets, so that its middle is about a quarter of the power and sounds about half as loud. The sliders follow as they
+  are dragged; a slider whose sound is off is dimmed and does not move. Checked on a phone's page and a desktop's: the
+  main slider at its middle sets 0.25 and the music's at 70 sets 0.49, both kept over a reload; the ticks silence and
+  restore as the switches did; each row is on one line at both sizes.
 - The groups' order, as the owner then set it: Graphics, Audio, Display (the group that was headed "On the screen"),
   Buildings.
 - **Checked** on a phone's page and a desktop's: with Menu music off the title screen and Settings are silent and stay

@@ -21,6 +21,11 @@ window.ElSound = (() => {
   const ext = new Map();
   const HRTF_NEAR = 4, HRTF_KEEP = 6; let rankAt = 0;      // (how many outside sources are placed by HRTF: see the end of update)
   try { on = localStorage.getItem('el-sound') !== '0'; } catch (e) {}
+  // Two volumes (Settings, Audio), each 0 to 1 and kept in the browser: the main one over everything the page sounds, the
+  // music's over the title screen's and the menus' tunes alone (what comes in at `music`, below).
+  let vol = 1, musicVol = 1, out = null;
+  const unit = (x, d) => { x = parseFloat(x); return x >= 0 && x <= 1 ? x : d; };
+  try { vol = unit(localStorage.getItem('el-volume'), 1); musicVol = unit(localStorage.getItem('el-music-volume'), 1); } catch (e) {}
 
   const tgt = (p, v, tc = 0.06) => p.setTargetAtTime(v, ctx.currentTime, tc);
   const clamp = (x, a, b) => Math.max(a, Math.min(b, x));
@@ -289,11 +294,12 @@ window.ElSound = (() => {
     oneBuf = ctx.createBuffer(1, 4096, ctx.sampleRate); oneBuf.getChannelData(0).fill(1);      // (the joints' exciter: jointVoice)
     try { small = matchMedia('(pointer: coarse)').matches; } catch (e) {}      // a phone or tablet: taken to be heard through its own small loudspeaker (ASSUMED)
     const comp = ctx.createDynamicsCompressor(); comp.threshold.value = -14; comp.ratio.value = 6;
-    master = ctx.createGain(); master.gain.value = 0; master.connect(comp); comp.connect(ctx.destination);
+    out = ctx.createGain(); out.gain.value = vol; out.connect(ctx.destination);      // the main volume, after everything
+    master = ctx.createGain(); master.gain.value = 0; master.connect(comp); comp.connect(out);
     // What is not the simulator's own sound comes in here (the title screen's music, web/title_music.js): the master is
     // shut while the simulator is paused or its menu is open, and before there is a run at all; this is shut by the
     // sound switch alone (toggle, below), at once, with no frame of the simulator needed to do it.
-    music = ctx.createGain(); music.gain.value = on ? 1 : 0; music.connect(comp);
+    music = ctx.createGain(); music.gain.value = on ? musicVol : 0; music.connect(comp);
     cabin = ctx.createBiquadFilter(); cabin.type = 'lowpass'; cabin.frequency.value = 18000; cabin.connect(master);     // what is outside, heard through the car's body when the ear is inside
     outBus = ctx.createGain(); outBus.connect(cabin);
     // the driven train: from inside it, heard all round (straight to the master, not placed); from outside, placed where it is
@@ -431,6 +437,9 @@ window.ElSound = (() => {
       });
     }
   }
-  const toggle = () => { on = !on; try { localStorage.setItem('el-sound', on ? '1' : '0'); } catch (e) {} if (music) music.gain.setTargetAtTime(on ? 1 : 0, ctx.currentTime, 0.03); return on; };
-  return { start, update, toggle, isOn: () => on, ctx: null, master: null, music: null };
+  const toggle = () => { on = !on; try { localStorage.setItem('el-sound', on ? '1' : '0'); } catch (e) {} if (music) music.gain.setTargetAtTime(on ? musicVol : 0, ctx.currentTime, 0.03); return on; };
+  // (`keep` false while a slider is being dragged: the level follows at once and is written down when it is let go)
+  const setVolume = (v, keep) => { vol = Math.max(0, Math.min(1, +v || 0)); if (out) out.gain.setTargetAtTime(vol, ctx.currentTime, 0.03); if (keep !== false) { try { localStorage.setItem('el-volume', String(vol)); } catch (e) {} } };
+  const setMusicVolume = (v, keep) => { musicVol = Math.max(0, Math.min(1, +v || 0)); if (music && on) music.gain.setTargetAtTime(musicVol, ctx.currentTime, 0.03); if (keep !== false) { try { localStorage.setItem('el-music-volume', String(musicVol)); } catch (e) {} } };
+  return { start, update, toggle, isOn: () => on, setVolume, setMusicVolume, volume: () => vol, musicVolume: () => musicVol, ctx: null, master: null, music: null };
 })();

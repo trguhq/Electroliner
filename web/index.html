@@ -188,6 +188,17 @@
   #settings .sw { position: relative; flex: none; width: 40px; height: 22px; border-radius: 11px; background: #2b3035; border: 1px solid #3a4148; transition: background .15s; }
   #settings .sw::after { content: ''; position: absolute; left: 2px; top: 2px; width: 16px; height: 16px; border-radius: 50%; background: #9aa3ab; transition: left .15s, background .15s; }
   #settings .opt.dis { opacity: .45; cursor: default; }
+  /* Audio: a tick box with its name, and that sound's volume beside it */
+  #settings .aud { display: flex; align-items: center; gap: 16px; padding: 8px 0; border-bottom: 1px solid #23282d; }
+  #settings .aud label { flex: 1; min-width: 0; display: flex; align-items: center; gap: 12px; cursor: pointer; }
+  #settings .aud label span { min-width: 0; } #settings .aud small { display: block; color: #9aa3ab; font-size: 12px; line-height: 1.35; }
+  #settings .aud input[type=checkbox] { flex: none; width: 20px; height: 20px; margin: 0; accent-color: #c2532f; cursor: pointer; }
+  #settings .aud input[type=range] { flex: none; width: 38%; height: 26px; margin: 0; padding: 0; -webkit-appearance: none; appearance: none; background: transparent; cursor: pointer; }
+  #settings .aud input[type=range]::-webkit-slider-runnable-track { height: 4px; border-radius: 2px; background: #3a4148; }
+  #settings .aud input[type=range]::-moz-range-track { height: 4px; border-radius: 2px; background: #3a4148; }
+  #settings .aud input[type=range]::-webkit-slider-thumb { -webkit-appearance: none; box-sizing: border-box; width: 20px; height: 20px; margin-top: -8px; border-radius: 50%; background: #c2532f; border: 2px solid #fff; }
+  #settings .aud input[type=range]::-moz-range-thumb { box-sizing: border-box; width: 20px; height: 20px; border-radius: 50%; background: #c2532f; border: 2px solid #fff; }
+  #settings .aud input[type=range]:disabled { opacity: .4; cursor: default; } #settings .aud.dis label { opacity: .5; }
   /* Render quality: a slider of four stops; over each stop its level's name, under it that level's memory target. The names
      and figures are set out over the travel of the thumb's middle, which stops 11 px short of each end of the slider
      (the thumb is 22 px wide), so each stands exactly over or under its stop */
@@ -213,7 +224,13 @@
      in big white letters with a big switch, the group headings brighter, the quality slider's thumb and labels larger */
   body.phone #settings .box { width: min(700px, calc(100% - 16px)); max-height: calc(100% - 12px); }
   body.phone #settings .ttl { font-size: 15px; color: #c9d0d6; padding: 8px 8px 8px 18px; } body.phone #settings .x { width: 40px; height: 40px; font-size: 24px; } body.phone #settings .ttl .mute { width: 40px; height: 40px; }
-  body.phone #settings .opt small, body.phone #settings .note { display: none; }
+  body.phone #settings .opt small, body.phone #settings .note, body.phone #settings .aud small { display: none; }
+  body.phone #settings .aud { padding: 13px 0; gap: 18px; border-bottom-color: #2c3238; } body.phone #settings .aud label { gap: 16px; } body.phone #settings .aud label span { color: #fff; font-size: 20px; font-weight: 500; line-height: 1.2; }
+  body.phone #settings .aud input[type=checkbox] { width: 30px; height: 30px; }
+  body.phone #settings .aud input[type=range] { width: 42%; height: 34px; touch-action: none; }
+  body.phone #settings .aud input[type=range]::-webkit-slider-runnable-track { height: 6px; border-radius: 3px; background: #5a636b; }
+  body.phone #settings .aud input[type=range]::-webkit-slider-thumb { width: 30px; height: 30px; margin-top: -12px; }
+  body.phone #settings .aud input[type=range]::-moz-range-thumb { width: 30px; height: 30px; }
   body.phone #settings .grp { margin: 18px 0 4px; color: #e0b070; font-size: 15px; font-weight: 600; }
   body.phone #settings .opt { padding: 13px 0; gap: 16px; border-bottom-color: #2c3238; } body.phone #settings .opt span { color: #fff; font-size: 20px; font-weight: 500; line-height: 1.2; }
   body.phone #settings .sw { width: 58px; height: 32px; border-radius: 16px; border-width: 2px; border-color: #6f7880; } body.phone #settings .sw::after { left: 2px; top: 2px; width: 24px; height: 24px; background: #c9d0d6; }
