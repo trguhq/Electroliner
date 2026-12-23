@@ -129,6 +129,7 @@ void sim_other_trains(bool on);
 void sim_placards(int mask);                // name boards over the stations (1), the landmarks (2), the parks and cemeteries (4), the waters (8) and the switch towers (16); 0 none
 void sim_beam(int mask);                    // the dynamic lights (Settings, both off unless switched on): after dark trains' headlights light what their beams fall on, worked out for each pixel (gfx.h, ENV_BEAM). 1: the driven train's own, in place of the patch of light laid on the track; 2: the other trains', the nearest few
 void sim_traffic(int level);              // how much 'L' traffic (Settings): 0 Low, 1 Medium, 2 Realistic; the CTA's trains are sent out at the new intervals from then on, and a run begun afterwards starts at them
+bool sim_traffic_refill();                 // the CTA's trains set out afresh at the level now set, as at the start of a run (they jump): Settings, on closing, after a change with a map loaded
 void sim_stop_areas(int on);                // the stop areas (Settings): on or off, and none marked; then
 void sim_stop_area(int i);                  // mark the stop at this place in the run's list of stops (as HUD_STOPPED_AT counts them, from 0)
 // The render quality (quality.h): 0 Low, 1 Medium, 2 High, 3 Ultra (the default). Before sim_init it only sets the level the

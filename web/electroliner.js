@@ -793,7 +793,7 @@ const VQ = '?v=' + (new URL(document.currentScript.src).searchParams.get('v') ||
     const t = when();
     if (menu.kind.camera && wasm.el_free_camera) {         // no train: the camera over the station's track, the timetable trains running
       const st = ST[menu.from];
-      wasm.el_other_trains(1); if (wasm.el_player_train) wasm.el_player_train(0);
+      wasm.el_other_trains(1); othersOn = true; if (wasm.el_player_train) wasm.el_player_train(0);
       if (wasm.el_consist_cta) wasm.el_consist_cta(0); if (wasm.el_consist) wasm.el_consist(0); if (wasm.el_field_shunts) wasm.el_field_shunts(0);
       if (wasm.el_stop_areas) wasm.el_stop_areas(0);
       wasm.el_free_camera(st.s, t.y, t.doy, t.seconds, t.zone.dst); if (resetLook) resetLook();
@@ -802,7 +802,7 @@ const VQ = '?v=' + (new URL(document.currentScript.src).searchParams.get('v') ||
       return;
     }
     document.body.classList.remove('freecam');
-    wasm.el_other_trains(menu.train ? 1 : 0); if (wasm.el_player_train) wasm.el_player_train(menu.train ? menu.train.tr.no : 0);
+    wasm.el_other_trains(menu.train ? 1 : 0); othersOn = !!menu.train; if (wasm.el_player_train) wasm.el_player_train(menu.train ? menu.train.tr.no : 0);
     if (wasm.el_consist_cta) wasm.el_consist_cta(menu.kind.ctaCars ? menu.kind.ctaCars(menu.train && menu.train.tr) : 0);
     if (wasm.el_field_shunts) wasm.el_field_shunts(menu.kind.id === 'electroliner' && $('shunts').checked ? 1 : 0);
     if (wasm.el_consist) wasm.el_consist(menu.kind.cars(menu.train && menu.train.tr));      // other trains keep their service on scheduled runs; a free run has the line to itself
@@ -955,9 +955,15 @@ const VQ = '?v=' + (new URL(document.currentScript.src).searchParams.get('v') ||
   };
   // The dim line under the traffic slider (the owner, 23 December 2026): with a map loaded a change does not show at once,
   // for it only alters how often trains are sent out from then on; with none loaded there is nothing to say.
+  // With a map loaded a change is acted on when Settings is closed: the 'L' trains are set out afresh at the new level
+  // (el_traffic_refill: the lines filled again as at the start of a run, so the trains in sight jump). Until then the
+  // line says so. A simulator without that call (an older one) changes gradually, and the line says that.
+  let trafficAtOpen = traffic, othersOn = false;      // othersOn: the run in progress has other trains (a timetable run or the free camera; a free run has none)
+  const trafficWaits = () => !!wasm && dlg.open === 'settings' && traffic !== trafficAtOpen;
   const showTrafficNote = () => {
     const o = $('settings').querySelector('.tnow'); if (!o) return;
-    o.textContent = wasm ? 'A change takes effect over the next few minutes, not at once: trains are sent out at the new rate from now on.' : '';
+    o.textContent = !wasm ? '' : !wasm.el_traffic_refill ? 'A change takes effect over the next few minutes, not at once.'
+      : !trafficWaits() ? '' : othersOn ? "The 'L' trains are set out afresh at " + TRAFFIC[traffic] + ' traffic when you press Done.' : "No other trains run in a free run: this is for timetable runs and the camera.";
   };
   const showTraffic = (t) => {
     showTrafficNote();
@@ -986,13 +992,19 @@ const VQ = '?v=' + (new URL(document.currentScript.src).searchParams.get('v') ||
     toSim('el_beam', (beam.self ? 1 : 0) | (beam.other ? 2 : 0));
     $('settings').querySelectorAll('.opt[data-beam]').forEach((o) => o.classList.toggle('on', beam[o.dataset.beam]));
   };
-  const settingsOpened = () => { qualityAtOpen = quality; showTrafficNote(); };
+  const settingsOpened = () => { qualityAtOpen = quality; trafficAtOpen = traffic; showTrafficNote(); };
   const settingsClosed = () => {
-    if (!wasm || !wasm.el_quality || quality === qualityAtOpen || qualityBusy) return;
+    // The 'L' trains set out afresh, here and now, before the picture is seen again (the owner, 23 December 2026: "insert
+    // new trains before going back to in-game screen"): this runs in the same turn that takes the panel down, so nothing
+    // is painted between, and the first picture after Settings has the new trains in it.
+    let said = '';
+    if (wasm && wasm.el_traffic_refill && traffic !== trafficAtOpen) { try { if (wasm.el_traffic_refill()) said = " 'L' trains set out afresh at " + TRAFFIC[traffic] + ' traffic.'; } catch (x) {} }
+    trafficAtOpen = traffic;
+    if (!wasm || !wasm.el_quality || quality === qualityAtOpen || qualityBusy) { if (said) toast(said.trim(), 2400); return; }
     // the scene is built again to the new level: said first and painted, then done (the page stands still while it is)
     const name = QUALITY[quality][0]; qualityBusy = true; qualityAtOpen = quality;
     toast('Building the scene again at ' + name + ' quality\u2026'); document.body.style.cursor = 'progress';
-    const go = () => { try { wasm.el_quality(quality); } finally { qualityBusy = false; document.body.style.cursor = ''; toast('Render quality: ' + name + '. The scene is rebuilt.', 2400); } };
+    const go = () => { try { wasm.el_quality(quality); } finally { qualityBusy = false; document.body.style.cursor = ''; toast('Render quality: ' + name + '. The scene is rebuilt.' + said, 2400); } };
     requestAnimationFrame(() => requestAnimationFrame(() => setTimeout(go, 30)));
   };
   setInterval(() => { if (dlg.open === 'settings' && !qualityBusy) showHeld(); }, 500);

@@ -1918,6 +1918,20 @@ void sim_configure(int from, int to, int year, int dayOfYear, double clockSecond
     g->branches = Branches{}; g->branches.lastClock = -1;
     traffic_reset(*g->traffic, clockSeconds, weekday_of(year, dayOfYear));
 }
+// The CTA's trains set out afresh, as at the start of a run but at the clock's time now: the lines filled at the traffic
+// level now set (Settings, on its closing, when the level was changed with a map loaded; the owner, 23 December 2026:
+// "is there any way we could instantaneously put out an updated set of trains?"). Every CTA train is taken off and the
+// lines filled again by 75 minutes of service run through at once, so the trains in sight jump; none is left where the
+// player's train stands or close ahead or behind on its track, nor in the way of a North Shore train where it now is
+// (cta_reset, cta_route_trains). The North Shore's trains, the branches' and the road traffic are not touched.
+// Says whether there were trains to set out: a free run has no other trains (sim_other_trains).
+bool sim_traffic_refill() {
+    if (!g || !g->world.route || !g->ctaOn) return false;
+    cta_tell_player();
+    cta_reset(g->cta, *g->world.route, g->clock, weekday_of(g->year, g->dayOfYear), g->ctaOn);
+    cta_tell_others(true);
+    return true;
+}
 
 // the line the next sim_init makes the run on (line.h): set before it, the page starting the simulator again to change it
 static int WANT_LINE = LINE_MAIN;

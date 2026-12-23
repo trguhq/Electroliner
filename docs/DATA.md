@@ -11552,10 +11552,29 @@ desktop windows 1280 x 720, 1280 x 800, 1440 x 900 and 1024 x 700: the Start but
 in sight without scrolling (before, at 720 high, the column was taller than the window). Phones 844 x 390, 667 x 375 and
 390 x 844 upright: the timetable field 39 px high, nothing overlapping.
 
-## A line under the traffic slider: a change is gradual (not yet published)
+## A change of 'L' traffic sets the trains out afresh as Settings closes (not yet published)
 
-The owner asked (23 December 2026) for a line like the one under the render quality slider, saying that a change of the
-'L' traffic does not take effect at once when a map is already loaded. Under the slider, only when a simulator is loaded:
-"A change takes effect over the next few minutes, not at once: trains are sent out at the new rate from now on." With no
-map loaded there is no line (a run begun afterwards starts with the lines filled at the level set). `index.html`,
-`#settings .tnow`; `electroliner.js`, `showTrafficNote`. Seen in a browser on a phone-sized page, with and without a run.
+The owner, 23 December 2026: first a line under the slider to say that a change does not show at once with a map loaded;
+then "is there any way we could instantaneously put out an updated set of trains?", and "insert new trains before going
+back to in-game screen".
+
+- `sim_traffic_refill` (`el_traffic_refill`): every CTA train is taken off and the lines filled again as at the start of
+  a run, by 75 minutes of service run through at once at the clock's time now, at the level set. None is left where the
+  player's train stands or close ahead or behind on its track, nor in the way of a North Shore train where it is. The
+  North Shore's trains, the branches' and the road traffic are not touched. It answers whether there were trains to set
+  out: a free run has no other trains at all (`el_other_trains(0)`), so there the level has nothing to act on.
+- The page calls it in the same turn that takes the Settings panel down (Done, the cross, a click outside, Escape), if
+  the level differs from what it was when Settings was opened; nothing is painted between, so the first picture after
+  Settings has the new trains. A notice says "'L' trains set out afresh at Realistic traffic." Under the slider, once
+  the level is changed with a map loaded: "The 'L' trains are set out afresh at Realistic traffic when you press Done."
+  (in a free run: "No other trains run in a free run: this is for timetable runs and the camera."). With no map loaded
+  there is no line: the run then begun starts at the level set.
+- Measured in a browser (phone-sized page, software drawing, a timetable run from Roosevelt Road at 8 a.m.): Done took
+  970 ms going to Realistic and 410 ms going to Low; a refill alone about 300 ms; no change, no refill; no errors.
+- Audited without drawing (`TRAFFIC_AT` with `TRAFFIC_REFILL=1`: the trains set out afresh at each change), seven runs:
+  a Tuesday with three changes, the rush with four, a Sunday, the Evanston line, with the player's train in the Loop,
+  and eight changes in two hours with and without the player's train. No CTA car and North Shore car nearer than
+  2.75 m, no train standing over four minutes. Not looked at by eye: what the jump looks like from the cab.
+- Correction to the note of 0.2.79's tests: the browser run made there was a free run, which has no other trains, so it
+  showed only that the page took the setting without error. The trains' behaviour at the three levels rests on the
+  audits; this section's browser run was a timetable run.
