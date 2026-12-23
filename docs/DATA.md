@@ -11460,3 +11460,9 @@ date in the reader's own form ("Version 0.2.76, published 23 December 2026").
 The owner asked (23 December 2026) for the small descriptions under each Settings row to go from the desktop page as
 they had from the phone's: every screen now shows each row as its name and its control, and the Buildings group has no
 opening note. The descriptions stay in the page's markup, unseen (`index.html`, `#settings .note, .opt small, .aud small`).
+
+## Settings: one dividing line a section (not yet published)
+
+The owner asked (23 December 2026) for the dividing lines between the rows to go, and one line to stand at the end of
+each section, over the next section's heading. The first heading has none over it, nor has a heading that follows
+straight on another (Buildings and its first part). `index.html`, `#settings .grp`.

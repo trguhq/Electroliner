@@ -184,14 +184,17 @@
   /* No small print in Settings, on any screen (the owner, 22 and 23 December 2026): each row is its name and its control.
      The descriptions stay in the page's markup, unseen. */
   #settings .note, #settings .opt small, #settings .aud small { display: none; }
-  #settings .grp { margin: 14px 0 2px; color: #9aa3ab; font-size: 12px; text-transform: uppercase; letter-spacing: .06em; }
-  #settings .opt { display: flex; align-items: center; gap: 14px; padding: 10px 0; border-bottom: 1px solid #23282d; cursor: pointer; }
+  /* One dividing line at the end of each section, over the next section's heading; none between the rows (the owner, 23 December 2026) */
+  #settings .grp { margin: 10px 0 2px; padding-top: 14px; border-top: 1px solid #2c3238; color: #9aa3ab; font-size: 12px; text-transform: uppercase; letter-spacing: .06em; }
+  #settings .grp:first-child { margin-top: 0; padding-top: 4px; border-top: 0; }
+  #settings .grp + .note + .grp, #settings .grp + .grp, body.phone #settings .grp + .note + .grp { margin-top: 6px; padding-top: 0; border-top: 0; }      /* a heading right under a heading (Buildings and its first part) */
+  #settings .opt { display: flex; align-items: center; gap: 14px; padding: 10px 0; cursor: pointer; }
   #settings .opt span { flex: 1; min-width: 0; }
   #settings .sw { position: relative; flex: none; width: 40px; height: 22px; border-radius: 11px; background: #2b3035; border: 1px solid #3a4148; transition: background .15s; }
   #settings .sw::after { content: ''; position: absolute; left: 2px; top: 2px; width: 16px; height: 16px; border-radius: 50%; background: #9aa3ab; transition: left .15s, background .15s; }
   #settings .opt.dis { opacity: .45; cursor: default; }
   /* Audio: a tick box with its name, and that sound's volume beside it */
-  #settings .aud { display: flex; align-items: center; gap: 16px; padding: 8px 0; border-bottom: 1px solid #23282d; }
+  #settings .aud { display: flex; align-items: center; gap: 16px; padding: 8px 0; }
   #settings .aud label { flex: 1; min-width: 0; display: flex; align-items: center; gap: 12px; cursor: pointer; }
   #settings .aud label span { min-width: 0; }
   #settings .aud input[type=checkbox] { flex: none; width: 20px; height: 20px; margin: 0; accent-color: #c2532f; cursor: pointer; }
@@ -227,14 +230,14 @@
      in big white letters with a big switch, the group headings brighter, the quality slider's thumb and labels larger */
   body.phone #settings .box { width: min(700px, calc(100% - 16px)); max-height: calc(100% - 12px); }
   body.phone #settings .ttl { font-size: 15px; color: #c9d0d6; padding: 8px 8px 8px 18px; } body.phone #settings .x { width: 40px; height: 40px; font-size: 24px; } body.phone #settings .ttl .mute { width: 40px; height: 40px; }
-  body.phone #settings .aud { padding: 13px 0; gap: 18px; border-bottom-color: #2c3238; } body.phone #settings .aud label { gap: 16px; } body.phone #settings .aud label span { color: #fff; font-size: 20px; font-weight: 500; line-height: 1.2; }
+  body.phone #settings .aud { padding: 13px 0; gap: 18px; } body.phone #settings .aud label { gap: 16px; } body.phone #settings .aud label span { color: #fff; font-size: 20px; font-weight: 500; line-height: 1.2; }
   body.phone #settings .aud input[type=checkbox] { width: 30px; height: 30px; }
   body.phone #settings .aud input[type=range] { width: 42%; height: 34px; touch-action: none; }
   body.phone #settings .aud input[type=range]::-webkit-slider-runnable-track { height: 6px; border-radius: 3px; background: #5a636b; }
   body.phone #settings .aud input[type=range]::-webkit-slider-thumb { width: 30px; height: 30px; margin-top: -12px; }
   body.phone #settings .aud input[type=range]::-moz-range-thumb { width: 30px; height: 30px; }
-  body.phone #settings .grp { margin: 18px 0 4px; color: #e0b070; font-size: 15px; font-weight: 600; }
-  body.phone #settings .opt { padding: 13px 0; gap: 16px; border-bottom-color: #2c3238; } body.phone #settings .opt span { color: #fff; font-size: 20px; font-weight: 500; line-height: 1.2; }
+  body.phone #settings .grp { margin: 12px 0 4px; padding-top: 18px; border-top-color: #3a4148; color: #e0b070; font-size: 15px; font-weight: 600; } body.phone #settings .grp:first-child { margin-top: 0; padding-top: 6px; }
+  body.phone #settings .opt { padding: 13px 0; gap: 16px; } body.phone #settings .opt span { color: #fff; font-size: 20px; font-weight: 500; line-height: 1.2; }
   body.phone #settings .sw { width: 58px; height: 32px; border-radius: 16px; border-width: 2px; border-color: #6f7880; } body.phone #settings .sw::after { left: 2px; top: 2px; width: 24px; height: 24px; background: #c9d0d6; }
   body.phone #settings .opt.on .sw { border-color: #e06a44; background: #e06a44; } body.phone #settings .opt.on .sw::after { left: 28px; background: #fff; }
   body.phone #settings .lbl { margin: 13px 0 0; color: #fff; font-size: 20px; font-weight: 500; line-height: 1.2; }
