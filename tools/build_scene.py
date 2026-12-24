@@ -34,6 +34,7 @@ NOT_IN_1950 = {'Searle Parkway',      # no such street on the CERA track map
                'North-South Freeway', 'East-West Freeway', 'Airport Spur', 'West Air Cargo Way', 'Lake Parkway', 'Airport Freeway',
                'West Ryan Road',
                'West Freshwater Way'}      # (Milwaukee's harbour district, laid out since 2000)      # (the relocated WI 100 on its overpass: Ryan Road of 1950 is today's East Ryan Road, crossed on the level)      # Milwaukee: all after 1950
+from ways_not_in_1950 import WAYS_NOT_IN_1950, NOT_BRIDGES_IN_1950      # single ways of later years, by id (tools/ways_not_in_1950.py)
 HOUSE, FLAT, APARTMENT, STORE, INDUSTRIAL, GARAGE, CIVIC = range(7)
 TYPE_NAMES = ['house', 'flat', 'apartment', 'store', 'industrial', 'garage', 'civic']
 
@@ -149,7 +150,9 @@ def sec_of(s): return int(min(max(s / SECTION, 0), NSEC - 1))
 ways = {}; xnodes = {}
 for f in sorted(glob.glob(os.path.join(ROOT, 'build/scene/osm_*.json'))) + (sorted(glob.glob(os.path.join(ROOT, 'build', LINE, 'api', '*.json'))) + sorted(glob.glob(os.path.join(ROOT, 'build', LINE, 'osm_*.json'))) if LINE else []):
     for e in json.load(open(f))['elements']:
-        if e['type'] == 'way' and 'geometry' in e: ways[e['id']] = e
+        if e['type'] == 'way' and 'geometry' in e:
+            ways[e['id']] = e
+            if e['id'] in NOT_BRIDGES_IN_1950: e['tags'] = {k_: v_ for k_, v_ in e.get('tags', {}).items() if k_ not in ('bridge', 'layer', 'bridge:structure')}
         elif e['type'] == 'node': xnodes[e['id']] = e
 for w in ways.values():
     w['xz'] = np.array([proj(g['lat'], g['lon']) for g in w['geometry']])
@@ -338,7 +341,7 @@ for w in (ways.values() if _BRIDGE_RULES else ()):                      # 1
     if t.get('highway') == 'construction' and t.get('construction') in _MAIN_ROADS and len(w['xz']) >= 2:
         w['tags'] = dict(t, highway=t['construction']); _restored[id(w)] = w; _road_new[id(w)] = w
 _rdw = [w for w in ways.values() if w['tags'].get('highway') in ROADS and not w['tags']['highway'].endswith('_link') and w['tags'].get('area') != 'yes'
-        and len(w['xz']) >= 2 and w['tags'].get('name') not in NOT_IN_1950]
+        and len(w['xz']) >= 2 and w['tags'].get('name') not in NOT_IN_1950 and w.get('id') not in WAYS_NOT_IN_1950]
 _at = {}                # each node of the streets: the ways there, and which of their points it is
 for w in _rdw:
     for k_, q_ in enumerate(w['xz']): _at.setdefault(_rk(q_), []).append((w, k_))
@@ -657,7 +660,7 @@ for w in list(ways.values()) + _ghosts:
     if id(w) in _dual_drop: continue                                     # the other carriageway of a divided road
     ghost = id(w) in _bridge_gone                                        # (road bridges over water, above: left out, but what was drawn of it before is noted)
     if ghost and id(w) in _no_ghost: continue
-    if t.get('name') in NOT_IN_1950: continue
+    if t.get('name') in NOT_IN_1950 or w.get('id') in WAYS_NOT_IN_1950: continue
     if t.get('junction') in ('roundabout', 'circular'): continue      # modern: the one beside the line is at the foot of the Sixth Street Viaduct of 2002 (the 1908 viaduct crossed the valley straight)
     if np.all(np.hypot(*(w['xz'] - VIADUCT_2002).T) < 75): continue    # and the curves of the junction about that roundabout
     _la, _lo = unproj(*w['xz'][len(w['xz']) // 2])
@@ -1687,6 +1690,40 @@ if _btree is not None:
     print('bridges of ours with no street under them: %d; a street carried on through: %d' % (int((~_has).sum()), _nthru))
 print('side streets left out as later than 1950: %d of %d pieces' % (_n0 - len(roads), _n0))
 
+# A street that connects to nothing. With the streets of later years left out (above, by name, and by way in
+# tools/ways_not_in_1950.py), some pieces are left that join no other street at either end: a road from nowhere to nowhere,
+# which no town has. A group of street pieces that meet one another but no other street, under 600 m of street in all and
+# with no house on any of them, is left out. Two streets meet where an end of one lies within 6 m of the other's edge.
+# (The owner, 24 December 2026: "roads don't run from or to nowhere ... no houses, connect to nothing: obviously drop".)
+def _lonely_streets():
+    import collections as _co
+    idx_ = [i_ for i_, r_ in enumerate(roads) if r_[1] <= 3 and len(r_[4]) >= 2]
+    if not idx_: return set()
+    smp_ = [_dense(np.asarray(roads[i_][4], float)[:, :2]) for i_ in idx_]
+    own_ = np.concatenate([np.full(len(q_), k_) for k_, q_ in enumerate(smp_)]); all_ = np.vstack(smp_); tree_ = cKDTree(all_)
+    half_ = np.array([roads[i_][3] / 2 for i_ in idx_]); par_ = list(range(len(idx_)))
+    def find_(x_):
+        while par_[x_] != x_: par_[x_] = par_[par_[x_]]; x_ = par_[x_]
+        return x_
+    reach_ = float(half_.max()) + 6.0
+    for k_, q_ in enumerate(smp_):
+        for e_ in (q_[0], q_[-1]):
+            for j_ in tree_.query_ball_point(e_, reach_):
+                o_ = int(own_[j_])
+                if o_ == k_ or find_(o_) == find_(k_): continue
+                if float(np.hypot(*(all_[j_] - e_))) < half_[o_] + 6.0: par_[find_(o_)] = find_(k_)
+    groups_ = _co.defaultdict(list)
+    for k_ in range(len(idx_)): groups_[find_(k_)].append(k_)
+    out_ = set(); n_ = 0; m_ = 0.0
+    for g_ in groups_.values():
+        len_ = sum(float(np.linalg.norm(np.diff(smp_[k_], axis=0), axis=1).sum()) for k_ in g_)
+        if len_ >= 600.0 or any(_served(roads[idx_[k_]][4]) for k_ in g_): continue
+        out_ |= set(idx_[k_] for k_ in g_); n_ += 1; m_ += len_
+    print('streets that connect to nothing, with no house on them: %d groups (%d pieces, %.0f m) left out' % (n_, len(out_), m_))
+    return out_
+_lone = _lonely_streets()
+roads = [r_ for i_, r_ in enumerate(roads) if i_ not in _lone]
+
 _stage('buildings')
 # ---- trees: street trees where the street is built up, and some in the yards ----
 rng = np.random.default_rng(1950)
@@ -2121,7 +2158,21 @@ for i_, (v_, p_) in _htw.items():
     _hinfo[i_] = (int(nr_.sum()), bool(nr_.sum() and np.median(d_[nr_]) < 15),
                   bool(len(p_) > 2 and np.median(np.linalg.norm(np.diff(p_, axis=0), axis=1)) < 25),
                   float(np.median(d_[nr_])) if nr_.sum() else 1e9)
-HT = set(i_ for i_, (v_, p_) in _htw.items() if _h138(v_) and _hinfo[i_][0] >= 3 and not _hinfo[i_][1] and not _hinfo[i_][2])
+# A line of today's map with two towers or more on a drawn side track, away from our own line (whose towers are the
+# company's own), follows the track's bed itself: it was strung after the track was lifted, and none of it stands. It is
+# not drawn, and no line is followed on into it or on from it. (Four towers of the Skokie to Devon line stood on the Oakton
+# Street interchange's lead and the C&NW's track, one of them astride the rails; the owner, 24 December 2026: "were those
+# high tension lines even there?" The line along our own track was: it was built with the Skokie Valley Route.)
+def _ht_stand(p_):
+    """of a way's nodes: those that can stand (in reach, off the railways and our passing tracks), those of them on a drawn side track, and each one's s and distance"""
+    s_, d_ = locate(p_); ok_ = (d_ < HT_REACH) & ~on_railway(p_, 6.5)
+    if _own_near is not None: ok_ &= _own_near.dist(p_) > 6.5          # (nor on a passing track of ours: a tower of today's map on its place has come since the track went)
+    return ok_, ok_ & (near_track_twr.dist(p_) < 5.5), s_, d_
+_HT_BED = {}
+for i_, (v_, p_) in _htw.items():
+    ok_, on_, s_, d_ = _ht_stand(p_)
+    if (on_ & (d_ > 60.0)).sum() >= 2: _HT_BED[i_] = (int(on_.sum()), int(ok_.sum()), round(float(s_[on_].min())), round(float(s_[on_].max())))
+HT = set(i_ for i_, (v_, p_) in _htw.items() if _h138(v_) and _hinfo[i_][0] >= 3 and not _hinfo[i_][1] and not _hinfo[i_][2] and i_ not in _HT_BED)
 _n_beside = len(HT)
 _hsub_c = [(nm_, q_, q_.min(0) - 120, q_.max(0) + 120) for nm_, q_ in HT_SUBS]
 def _sub_at(q, margin=30.0):
@@ -2145,7 +2196,7 @@ while _hq:
     dir_ = q_ - (p_[-2] if e_ == -1 else p_[1]); dir_ = dir_ / (np.linalg.norm(dir_) + 1e-9)
     cand_ = []
     for j_, k_ in oth_:
-        if _hinfo[j_][1] or _hinfo[j_][2]: continue
+        if _hinfo[j_][1] or _hinfo[j_][2] or j_ in _HT_BED: continue
         pj_ = _htw[j_][1]; nx_ = pj_[k_ + 1] if k_ + 1 < len(pj_) else pj_[k_ - 1]
         t_ = (nx_ - q_) / (np.linalg.norm(nx_ - q_) + 1e-9)
         cand_.append((0 if _h138(_htw[j_][0]) else 1, -float(np.dot(dir_, t_)), j_))
@@ -2193,11 +2244,14 @@ HT_GAP = 1.5 * HT_SPAN      # a span of more beside the track is a gap in the ma
 # middle to middle (ESTIMATED: the least; the drawing itself sets its two tower lines 60 ft 6 in, 18.4 m, apart).
 HT_SIDE = 13.7
 _hok = {}                   # which nodes of each way can stand: within reach and off the track
+_hside_at = []
 for i_ in HT:
-    p_ = _htw[i_][1]; s_, d_ = locate(p_)
-    ok_ = (d_ < HT_REACH) & ~on_railway(p_, 6.5)
-    if _own_near is not None: ok_ &= _own_near.dist(p_) > 6.5          # (nor on a passing track of ours: a tower of today's map on its place has come since the track went)
+    # Nor on any other track that is drawn (the side tracks, as the strip's own towers are kept off them): a tower of today's
+    # map there has come since the track went.
+    ok_, _on_side, s_, d_ = _ht_stand(_htw[i_][1])
+    if _on_side.any(): _hside_at.extend(round(float(v_)) for v_ in s_[_on_side]); ok_ = ok_ & ~_on_side
     _hok[i_] = ok_
+print("towers of today's map left out because they stand on a side track: %d, abreast of s = %s; lines left out whole for following a track's bed (way: towers on track, towers in reach, s from, to): %s" % (len(_hside_at), sorted(_hside_at), _HT_BED))
 # the substations that are drawn (`yards`, below): those a line ends at, and those a node of the lines stands in
 _yused = set(j_ for i_, w_, q_ in HT_ENDS if w_ == 'substation' for j_ in [_sub_at(q_, 120.0)] if j_ is not None)
 for i_ in sorted(HT):

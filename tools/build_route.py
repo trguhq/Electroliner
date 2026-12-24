@@ -15,6 +15,8 @@ Coordinates: local tangent plane at the Howard stop node. x = east, z = south
 (so north is -z), y = height above the NAVD88 datum in metres.
 """
 import sys, os, re, math, json, urllib.request, xml.etree.ElementTree as ET
+from ways_not_in_1950 import WAYS_NOT_IN_1950
+import ground_1950
 import numpy as np
 from PIL import Image
 
@@ -46,6 +48,13 @@ RAIL_UNDER = [(42.98279, -87.91875, 27)]        # the Chicago & North Western's 
 # Fills that are no longer there: the elevation data shows the ground they stood on, so the
 # line is carried level from one surviving end to the other. ((lat, lon) south end, north end)
 GONE_FILLS = [((42.98075, -87.91877), (42.98362, -87.91873))]      # either side of the C&NW bridge: the bank from Howard Avenue's bridge to the far side of the railway
+# Stretches where the roadbed stood whole in 1950 and no street passed under it, though the ground is cut through today:
+# the fill is put back as for GONE_FILLS, and no street that meets the line there is bridged or makes a crossing.
+#  - North Chicago, s 68,360 to 68,620 (42.48 to 42.64 mi), beside Pettibone Yard: the IL 137 expressway and its 24th
+#    Street connection (1970s, after the railroad went in 1963) are cut 2.5 to 2.7 m through the old roadbed. The air
+#    photograph of 1946 and the bulletin's track map have no street across the line or the yard between Buckley Road
+#    and 22nd Street. (The line was bridged over 24th Street here until 24 December 2026, on the ground's evidence alone.)
+WHOLE_1950 = [((42.313682, -87.845808), (42.315898, -87.844813))]
 LEVEL_1950 = ()      # (Washington Road, Kenosha, was listed here from a crossing symbol read off the 1958 map; the ground shows a 3 m bank with a gap for the road, so it is bridged)
 FLATTEN_NAMES = ('Bobby E. Thompson Expressway', 'Amstutz Expressway', 'Edens Spur', 'North-South Freeway', 'East-West Freeway', 'Airport Spur', 'West Air Cargo Way',
                  'Lake Parkway', 'Airport Freeway', 'West Ryan Road')      # roads that were not there in 1950 (tools/build_scene.py leaves the same ones out)
@@ -619,6 +628,7 @@ def main():
     dem = np.hstack([np.array(Image.open(h)) for h in halves]).astype(np.float64)
     dems = [(np.array(Image.open(p)).astype(np.float64), box) for p, box in SOUTH_DEMS]
     ndems = [(np.array(Image.open(os.path.join(ROOT, b['file']))).astype(np.float64), tuple(b['box'])) for nb_ in NORTH_BANDS for b in json.load(open(nb_))]
+    for d_, box_ in ndems: ground_1950.refill(d_, box_, say=print)          # (ground a road of later years has cut, put back: tools/ground_1950.py)
     def sample(d, box, lon, lat):
         H_, W_ = d.shape
         fx = (lon - box[0]) / (box[2] - box[0]) * W_ - 0.5
@@ -697,7 +707,8 @@ def main():
         if drop_ >= 2.0: span_s.append(('bridge', float(S[kc]) - half_, float(S[kc]) + half_))
     for la_, lo_, half_ in RAIL_UNDER:
         sc_ = float(S[np.argmin(np.linalg.norm(line - np.array(enu(la_, lo_)), axis=1))]); span_s.append(('bridge', sc_ - half_, sc_ + half_))
-    gone_s = [tuple(float(S[np.argmin(np.linalg.norm(line - np.array(enu(*e_)), axis=1))]) for e_ in g_) for g_ in GONE_FILLS]
+    gone_s = [tuple(float(S[np.argmin(np.linalg.norm(line - np.array(enu(*e_)), axis=1))]) for e_ in g_) for g_ in GONE_FILLS + WHOLE_1950]
+    whole_s = [tuple(sorted(float(S[np.argmin(np.linalg.norm(line - np.array(enu(*e_)), axis=1))]) for e_ in g_)) for g_ in WHOLE_1950]
     HOWARD = float(node_f[nsouth] - ycum[ky])                  # where distance zero of the Skokie line now lies
     JOIN = float(node_f[nsouth - 1])                           # the last of track 4
     # Today's map shows one long viaduct from Wilson to north of Bryn Mawr: the embankment of
@@ -739,6 +750,7 @@ def main():
             if e['type'] != 'way' or t.get('highway') not in ('primary', 'secondary', 'tertiary', 'residential', 'unclassified', 'trunk') or 'geometry' not in e: continue
             if t.get('bridge') not in (None, 'no'): continue               # the street itself goes over
             if t.get('name') in LEVEL_1950: continue                        # a level crossing in 1950 on the evidence of the 1958 map, whatever the ground shows today
+            if e.get('id') in WAYS_NOT_IN_1950: continue                    # a street laid since: the railway did not bridge it, and it is no crossing
             q = np.array([enu(g['lat'], g['lon']) for g in e['geometry']])
             for i in range(len(q) - 1):
                 mid = (q[i] + q[i + 1]) / 2
@@ -749,6 +761,7 @@ def main():
                 if d0 * d1 > 0 or abs((mid - line[k]) @ tan[k]) > np.linalg.norm(q[i + 1] - q[i]): continue
                 sc_ = S[k] + (q[i] + (q[i + 1] - q[i]) * (d0 / (d0 - d1)) - line[k]) @ tan[k]
                 kc = int(round(sc_ / STEP))
+                if any(a_ < sc_ < b_ for a_, b_ in whole_s): continue                # the bank was whole here in 1950: nothing passed under, and nothing crossed
                 street_x.append((float(sc_), {'primary': 12.5, 'secondary': 11.5, 'trunk': 14.0}.get(t.get('highway'), 10.0), t.get('name', '')))
                 if kc < 45 or kc > n - 45: continue
                 around = np.concatenate([raw[kc - 40:kc - 10], raw[kc + 11:kc + 41]]); here_ = raw[kc - 2:kc + 3].min()

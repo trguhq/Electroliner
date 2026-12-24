@@ -103,6 +103,8 @@ def f_on_route(F, pts, margin):
 dems = [(np.array(Image.open(os.path.join(ROOT, p))).astype(float), box) for p, box in DEMS]
 # (the Evanston line's own elevation bands first: where the main line's cover the same ground, theirs stand)
 ndems = [(np.array(Image.open(os.path.join(ROOT, b_['file']))).astype(float), tuple(b_['box'])) for nb_ in (('build/evanston/dem_bands.json',) if os.path.exists(os.path.join(ROOT, 'build/evanston/dem_bands.json')) and not os.environ.get('NO_EV') else ()) + ('build/north2/dem_bands.json', 'build/wis/dem_bands.json') for b_ in json.load(open(os.path.join(ROOT, nb_)))]
+import ground_1950
+for d_, box_ in ndems: ground_1950.refill(d_, box_, say=print)          # (ground a road of later years has cut, put back, as tools/build_route.py does)
 north = np.hstack([np.array(Image.open(os.path.join(ROOT, 'build/dem2_%d.tif' % k))) for k in (0, 1)]).astype(float)
 def sample(d, box, lon, lat):
     H_, W_ = d.shape

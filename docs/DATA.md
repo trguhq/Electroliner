@@ -12259,6 +12259,71 @@ south of the old figure).
   emulation and desktop: the cards in their order, each one's two jobs, a job chosen and begun, the cab view; the maps
   for the Electroliner, a locomotive, the CTA train and the camera; and job 954 driven by a script in the page, with
   the clock run fast, through its order at Northbrook (the notice at each of its three stages).
-- **Known limits.** The runs begin and end on the main line beside the yards, not in them (the yards' tracks are traced
-  but not yet generated, and a train cannot yet leave the main except by a passing track). Cars are not set out or
+- **Known limits.** The runs begin and end on the main line beside the yards, not in them (the yards' tracks are laid,
+  in the section below, but a train cannot yet leave the main except by a passing track). Cars are not set out or
   picked up. The locomotives make a passenger train's sound. Nobody has driven one by hand yet.
+
+## The yards' tracks generated, and what was not there in 1950 taken out about them (not yet published)
+
+The freight trackage of the section above is now in the model: `tools/build_branches.py` generates it with the rest of
+the side tracks (Pettibone 17 tracks and 6,698 m, the Oakton Street interchange 5 and 4,237 m, the Racine interchange 5
+and 2,096 m, Northfield's team yard 4 and 732 m, Nash 4 and 2,141 m, the spurs 13 and 2,210 m), and
+`tools/build_freight_moves.py` writes the eight yard moves over them (10 legs, 9,885 m; no train runs them yet).
+`src/gen/freight_moves.cpp` is compiled in (the `Makefile`'s `CORE`).
+
+Looking at the yards once they stood brought out what today's map and today's elevation survey had put about them that
+was not there in 1950. The owner, 24 December 2026: "get that segment of road out of the yard", "remove that whole loop
+bridge anything obviously that wasn't there", "roads don't run from or to nowhere", "no houses, connect to nothing:
+obviously drop", "1950". What was done, each by a rule that names its reason:
+
+- **Single ways of later years** (`tools/ways_not_in_1950.py`, `WAYS_NOT_IN_1950`, by the map's way id; read by
+  `tools/build_scene.py` and `tools/build_route.py`). The 24th Street connector at North Chicago (twelve ways: a road
+  from Commonwealth Avenue under the expressway, the Shore Line's roadbed and Sheridan Road, round a loop and up to
+  Sheridan Road), and Greenfield Lane, Neil Lane and Cable Place west of the yard. The county's air photograph of 1946
+  shows the yard's tracks and open ground where they are. (Commonwealth Avenue itself goes by the yard's outline, as a
+  street whose middle lies in a yard always has; the expressway and every `_link` slip road were out already.)
+- **Streets that connect to nothing** (`tools/build_scene.py`, `_lonely_streets`). Once the streets of later years are
+  out, pieces are left that join no other street: a group of street pieces is left out when none of its ends comes
+  within its half width and 6 m of another street's centre line, the group is under 600 m in all, and no piece of it
+  has a building along it (the builder's own test for a street that serves something). 21 groups, 35 pieces, 5,180 m;
+  most are stubs at the edge of the modelled strip a kilometre from the track; the nearest are the last of Commonwealth
+  Avenue north of the yard (laid on our own roadbed since the line was lifted) and four viaduct pieces of the Illinois
+  Center of the 1970s east of Michigan Avenue, which the names' list had left hanging in the air.
+- **The ground put back** (`tools/ground_1950.py`; read by `tools/build_route.py` and `tools/build_branches.py` as they
+  load the survey). The survey is of today: it has the connector's cut, 5 to 6 m deep, through our roadbed, and a
+  storm-water basin 9 m deep on the yard's own ground. Inside a strip 32 m either side of the connector's and the
+  loop's centre lines, and inside the basin's outline, the survey's heights are replaced by heights carried across from
+  the ground just outside (a triangulation of the rim): 6,273 cells of one raster, raised by up to 8.0 m and lowered by
+  up to 3.1 m. Nothing outside the place is touched. The route came out with its line, its tracks and every span as
+  before, the rails within 0.15 m of where they were over 67.9 to 69.1 km and nowhere else different, and the side
+  tracks with no point moved sideways and none changed further than 600 m from the fill.
+- **No bridge where there was nothing to bridge.** The route builder had put a 20 m girder span in our line over the
+  connector (s 68,537 to 68,557, 42.58 mi); taking the street out made its second rule bridge the expressway instead.
+  `WHOLE_1950` in `tools/build_route.py` names the stretch (s 68,360 to 68,620) where no street that meets the line is
+  bridged or makes a crossing, and the span is gone with nothing in its place. `NOT_BRIDGES_IN_1950`
+  (`tools/ways_not_in_1950.py`) lists what today's map carries over the connector and that lay on the ground in 1950:
+  Sheridan Road. Its bridge tag is not taken, so the street has no deck. The Chicago & North Western's span near it
+  is of 1950 and stands: the Shore Line's two tracks came up east of the C&NW and passed under it to reach North
+  Chicago Junction. The owner, on being told of it: "remove the fill if it was there. 1950." The county's air
+  photograph of 1946 was laid under the model's tracks and today's connector to see: the C&NW's bridge over the Shore
+  Line is 76 m north of where the connector now crosses the C&NW, and where the connector crosses the C&NW and our
+  own main line the photograph shows plain track on solid ground. The fill reaches no nearer the photograph's
+  underpass than 44 m, so it stays, and nothing of 1950 is filled. Before, the model's C&NW stood on steel twice
+  there, over the connector and over our tracks; now only over our tracks. (The model has the Shore Line passing under
+  the C&NW 38 m south of the photograph's place: the map's line of the abandoned track, not corrected here.)
+- **Transmission towers on track** (`tools/build_scene.py`). A tower of today's map within 5.5 m of a drawn side track
+  has come since the track went: it is left out (3). A line with two towers or more on drawn track, away from our own
+  line, follows the track's bed: it was strung after the track was lifted, and none of it stands, nor is any line
+  followed on into it or from it (the Skokie to Devon line of 138 kV, whose towers stood on the Oakton Street
+  interchange's lead and the C&NW's track, one of them astride the rails, with the five towers that had been followed
+  on from its far end). The line along our own track is the company's own, built with the Skokie Valley Route, and
+  stands as before. 632 towers on the map's lines where there were 654; `tools/tower_audit.py`: no faults.
+
+- **Checked.** Renders of every yard from above and from the track (Pettibone, the filled cut from four sides, Oakton,
+  Racine, Northfield, Nash, four of the spurs). The span over Skokie Boulevard at the Oakton interchange stays: today's
+  map has the C&NW's two bridges there as razed railway bridges over a street of 1950.
+- **Known limits.** A hollow 3 to 4 m deep is left beside our track just north of the filled cut, where the creek's
+  ravine comes down to it (the survey's, and it may be the ravine's own head). The side tracks' new crossings of streets
+  have no gates (Oakton Street, Main Street and Niles Center Road at Skokie; 17th, 19th and 21st Streets at Racine; 52nd
+  and 60th Streets at Kenosha). A tower of the company's line stands 5.4 m from the Kutten spur's centre line at
+  24.12 mi.
