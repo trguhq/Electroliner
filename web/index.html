@@ -113,6 +113,23 @@
   .train img { display: block; width: 100%; aspect-ratio: 416 / 230; object-fit: cover; background: #b9c6d2; }
   .train b { display: block; padding: 7px 10px 0; font-weight: 600; } .train span { display: block; padding: 1px 10px 0; color: #9aa3ab; font-size: 12px; line-height: 1.35; }
   .train.on { border-color: #c2532f; background: #262019; }
+  /* The trains column says that it scrolls. Where a page may draw its own scroll bar (desktop Chrome, Safari, Edge) it is
+     a wide one that stays in view, not the thin kind that shows only while the list moves. A phone draws no bar until
+     the list is touched, so while more trains lie below, the foot of the column fades out under a "More" button. */
+  #trains::-webkit-scrollbar { width: 14px; }
+  #trains::-webkit-scrollbar-track { background: #14171a; border-left: 1px solid #262b30; }
+  #trains::-webkit-scrollbar-thumb { background: #9aa3ab; border: 3px solid #14171a; border-radius: 7px; min-height: 48px; }
+  #trains::-webkit-scrollbar-thumb:hover, #trains::-webkit-scrollbar-thumb:active { background: #c2532f; }
+  @supports not selector(::-webkit-scrollbar) { #trains { scrollbar-color: #9aa3ab #14171a; } }
+  /* (the bar's 14 px come out of the column's right margin, kept free whether or not the list scrolls, so the cards
+     stay the width they were) */
+  @supports selector(::-webkit-scrollbar) and (scrollbar-gutter: stable) { body:not(.touch) #trains { scrollbar-gutter: stable; padding-right: 4px; } body:not(.touch) #menumute { right: 4px; } body:not(.touch) #morecue::before { right: -4px; } }
+  #morecue { position: sticky; bottom: 0; z-index: 2; flex: none; height: 0; margin-top: -12px; pointer-events: none; opacity: 0; transition: opacity .18s; }
+  #trains.more #morecue { opacity: 1; }
+  #morecue::before { content: ''; position: absolute; left: -22px; right: -18px; bottom: 0; height: 92px; background: linear-gradient(rgba(12,14,16,0), rgba(12,14,16,.98) 74%); }
+  #morecue button { position: absolute; left: 50%; bottom: 9px; transform: translateX(-50%); display: flex; align-items: center; gap: 5px; padding: 6px 13px 6px 10px; font: inherit; font-size: 13px; font-weight: 600; white-space: nowrap; color: #14171a; background: #e0b070; border: 0; border-radius: 16px; box-shadow: 0 2px 8px rgba(0,0,0,.55); cursor: pointer; }
+  #trains.more #morecue button { pointer-events: auto; }
+  #morecue svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; }
   #panel { width: 350px; flex: none; padding: 18px 22px 14px; box-sizing: border-box; overflow-y: auto; display: flex; flex-direction: column; gap: 10px; background: rgba(16,18,20,.88); }
   #panel label { display: block; color: #9aa3ab; font-size: 12px; text-transform: uppercase; letter-spacing: .06em; margin-bottom: 4px; }
   #panel select, #panel input { width: 100%; box-sizing: border-box; padding: 8px 10px; font: inherit; color: #e8eaec; background: #23282d; border: 1px solid #3a4148; border-radius: 5px; color-scheme: dark; }
@@ -319,6 +336,9 @@
   body.phone #menu { font-size: 16px; }
   body.phone #trains { width: 196px; padding: 14px 12px 12px 14px; gap: 9px; }
   body.phone #trains h1 { width: 124px; }
+  body.phone #morecue { margin-top: -9px; }
+  body.phone #morecue::before { left: -14px; right: -12px; height: 78px; }
+  body.phone #morecue button { bottom: 7px; font-size: 14px; padding: 7px 14px 7px 11px; }
   body.phone #trains .sub { font-size: 13px; margin-top: -4px; }
   body.phone #trains .lab, body.phone #panel label { font-size: 12.5px; }
   body.phone .mbtns { gap: 6px; }
@@ -333,7 +353,7 @@
   body.phone #panel select, body.phone #panel input { padding: 9px 10px; }
   body.phone #info, body.phone #hint { min-height: auto; }      /* (as tall as their words: a fixed least height here let the column's grid give them a row shorter than their words when the screen was short, and the words ran over the fields below) */
   /* a narrow desktop window stacks the menu; a phone or tablet never does: its menu is laid out as on a desktop, on its side if need be, and scaled to fit (electroliner.js) */
-  @media (max-width: 900px) { body:not(.touch) #menu { flex-direction: column; overflow-y: auto; } body:not(.touch) #trains, body:not(.touch) #panel { width: 100%; } body:not(.touch) #trains { flex-direction: row; flex-wrap: wrap; } body:not(.touch) #trains .train { width: 46%; } body:not(.touch) #mapwrap { min-height: 60vh; } }
+  @media (max-width: 900px) { body:not(.touch) #menu { flex-direction: column; overflow-y: auto; } body:not(.touch) #trains, body:not(.touch) #panel { width: 100%; } body:not(.touch) #trains { flex-direction: row; flex-wrap: wrap; } body:not(.touch) #trains .train { width: 46%; } body:not(.touch) #morecue { display: none; } body:not(.touch) #mapwrap { min-height: 60vh; } }
 </style>
 </head>
 <body class="nosim">
@@ -380,6 +400,7 @@ right-drag look (<kbd data-key="KeyV">V</kbd> along the line)<br>
     <div class="lab">Train to drive</div>
     <div id="trainlist"></div>
     <div id="ver"></div>
+    <div id="morecue"><button id="morebtn" type="button" aria-label="More trains below: scroll down"><svg viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg>More trains</button></div>
   </div>
   <div id="panel">
     <div id="linerow"><label for="line">Route</label><select id="line"></select></div>
