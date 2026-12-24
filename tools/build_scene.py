@@ -111,6 +111,10 @@ YARDS50_XZ = [np.array([proj(a_, b_) for a_, b_ in y_['poly']]) for y_ in YARDS5
 # no trees, no undated buildings)
 _WY_XZ = np.array([proj(a_, b_) for a_, b_ in json.load(open(os.path.join(ROOT, 'data/wilson_yard_1950.json')))['ground']['poly']])
 YARDS50_XZ.append(_WY_XZ)
+# the North Shore's freight yards of June 1950 (tools/freight_tracks.py: each place's file may give its 'ground'): the same
+import freight_tracks as _ft
+for _fpl in _ft.places(ROOT):
+    if _fpl.get("ground", {}).get("poly"): YARDS50_XZ.append(np.array([proj(a_, b_) for a_, b_ in _fpl["ground"]["poly"]]))
 GP_GROVES_XZ = [np.array([proj(a_, b_) for a_, b_ in g_['poly']]) for g_ in GP_GROUNDS if g_['kind'] == 'trees']
 def locate(pts):
     """distance along the track and distance from it, for an array of (x, z). Round the Loop the

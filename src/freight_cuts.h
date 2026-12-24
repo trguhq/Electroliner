@@ -1,0 +1,16 @@
+// Written by tools/freight_tracks.py --cuts from the places' files (data/pettibone_yard_1950.json and the others, each one's
+// "cars"): do not edit. Where cars stand on the side tracks: from (ax, az) towards (bx, bz), world metres (x east, z south);
+// the cars a cut is drawn from; between nmin and nmax of them (nmax 0: those cars, always). src/sim.cpp, freight_stand_side.
+static const SideCut SIDE_CUTS[] = {
+    {-14320.02f, -32873.13f, -14321.32f, -32833.15f, "b0b1b2b3b4b5a0a1r0r1g0g1h0f0t0b6b7b8", 5, 11},      // pettibone_yard_1950, class_4
+    {-14312.38f, -32870.89f, -14313.69f, -32830.91f, "h0h1h2h3h4h0h1g0g2h2h3", 4, 10},      // pettibone_yard_1950, class_5
+    {-14308.30f, -32851.74f, -14309.61f, -32811.76f, "b0b3b5b7r0r1r2a0a2b9b1", 3, 8},      // pettibone_yard_1950, class_6
+    {-14302.46f, -32874.56f, -14303.76f, -32834.58f, "t0t1t2t3g0g1g2f0f1f2b2b4", 3, 8},      // pettibone_yard_1950, class_7
+    {-14291.94f, -32933.24f, -14293.25f, -32893.26f, "b1b2b4b6b8a1a3g1h2h4r0b0b5", 4, 9},      // pettibone_yard_1950, class_8
+    {-14287.75f, -32933.11f, -14289.05f, -32893.13f, "h0h2h4g0g2g3h1h3f1", 2, 7},      // pettibone_yard_1950, class_9
+    {-14283.45f, -32932.98f, -14284.75f, -32893.00f, "f0f1f2g0g1b3b7t1", 1, 6},      // pettibone_yard_1950, class_10
+    {-14223.37f, -32925.01f, -14224.67f, -32885.03f, "b2g1f0h3b6", 1, 2},      // pettibone_yard_1950, back_lead
+    {-14367.29f, -32373.11f, -14368.60f, -32333.13f, "c0c0c0c0", 2, 3},      // pettibone_yard_1950, caboose_track
+    {0, 0, 0, 0, "", 0, 0}
+};
+static const int NSIDE_CUTS = 9;

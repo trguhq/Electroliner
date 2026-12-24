@@ -596,7 +596,101 @@ static double yard_bed(double x, double z, double& dmin) {
     for (int i = 0; i < n; i++) if (d[i] < dmin + 4.0) { double wgt = 1.0 / ((d[i] + 1.0) * (d[i] + 1.0)); sw += wgt; sy += yv[i] * wgt; }
     return sy / sw - 0.60;
 }
+// ---- A freight yard graded level (flag YARD_GRADED on its tracks: tools/freight_tracks.py; Pettibone Yard, North Chicago) ----
+// Under such a yard the ground is the yard's own: within GRADE_IN of the middle of one of its tracks it is brought to the bed
+// under their rails, cut OR filled (today's ground has a basin 9 m deep where Pettibone's class tracks lay, and everything
+// else here only ever cuts the ground down to a side track), and from there it eases to the ground as it is by GRADE_OUT.
+// It acts for tracks that carry the flag and for no others, and beside any other track it gives way: within GRADE_KEEP of
+// the middle of one of the line's own tracks, or of a side track without the flag, the ground is that track's, to the
+// millimetre as it was, and the yard's eases to it over the next GRADE_EASE. With no flagged track on the line in use it
+// does nothing at all. One yard is meant (the flagged tracks' own bounds, indexed in cells): were flagged tracks ever
+// scattered over more than GRADE_MAX_AREA the rule stands down rather than hold a table that size.
+const int YARD_GRADED = 8388608;
+const double GRADE_IN = 9.0, GRADE_OUT = 30.0, GRADE_KEEP = 3.5, GRADE_EASE = 5.5, GRADE_CELL = 20.0, GRADE_MAX_AREA = 6.0e6;
+static YardSeg* GSEG = nullptr; static int* GFIRST = nullptr; static int* GLIST = nullptr;      // the segments (the flagged ones first), and for each cell those that can reach into it
+static int GNSEG = 0, GNGRADED = 0, GNX = 0, GNZ = 0, GRADE_N = -1; static double GX0 = 0, GZ0 = 0;
+static const SceneRail* GRADE_OF = nullptr; static const short* GRADE_SEC = nullptr;
+static void grade_index() {
+    if (GRADE_OF == BRANCH_RAILS && GRADE_N == NBRANCH_RAILS && GRADE_SEC == BRANCH_SEC) return;
+    GRADE_OF = BRANCH_RAILS; GRADE_N = NBRANCH_RAILS; GRADE_SEC = BRANCH_SEC;
+    if (GSEG) el_free(GSEG); if (GFIRST) el_free(GFIRST); if (GLIST) el_free(GLIST);
+    GSEG = nullptr; GFIRST = GLIST = nullptr; GNSEG = GNGRADED = GNX = GNZ = 0;
+    double x0 = 1e30, z0 = 1e30, x1 = -1e30, z1 = -1e30; int ng = 0;
+    for (int i = 0; i < NBRANCH_RAILS; i++) {
+        const SceneRail& p = BRANCH_RAILS[i];
+        if (!(p.kind & YARD_GRADED) || p.next < 0 || !rail_here(i) || (p.kind & 8192)) continue;
+        const SceneRail& q = BRANCH_RAILS[p.next]; ng++;
+        x0 = m_min(x0, (double)m_min(p.x, q.x)); x1 = m_max(x1, (double)m_max(p.x, q.x)); z0 = m_min(z0, (double)m_min(p.z, q.z)); z1 = m_max(z1, (double)m_max(p.z, q.z));
+    }
+    if (!ng) return;
+    x0 -= GRADE_OUT; z0 -= GRADE_OUT; x1 += GRADE_OUT; z1 += GRADE_OUT;
+    if ((x1 - x0) * (z1 - z0) > GRADE_MAX_AREA) return;
+    // the flagged pieces, then every other piece of side track drawn within the same bounds (the yard gives way beside those)
+    int nall = 0;
+    for (int pass = 0; pass < 2; pass++) {
+        int n = 0;
+        for (int fl = 1; fl >= 0; fl--)
+            for (int i = 0; i < NBRANCH_RAILS; i++) {
+                const SceneRail& p = BRANCH_RAILS[i];
+                if (((p.kind & YARD_GRADED) != 0) != (fl != 0) || p.next < 0 || !rail_here(i) || (p.kind & 8192)) continue;
+                const SceneRail& q = BRANCH_RAILS[p.next];
+                if (m_max(p.x, q.x) < x0 || m_min(p.x, q.x) > x1 || m_max(p.z, q.z) < z0 || m_min(p.z, q.z) > z1) continue;
+                if (pass) GSEG[n] = YardSeg{p.x, p.z, p.y, q.x, q.z, q.y};
+                n++;
+            }
+        if (!pass) { nall = n; GSEG = (YardSeg*)el_alloc(sizeof(YardSeg) * (usize)(n + 1)); }
+    }
+    GNX = (int)((x1 - x0) / GRADE_CELL) + 1; GNZ = (int)((z1 - z0) / GRADE_CELL) + 1; GX0 = x0; GZ0 = z0;
+    const int nc = GNX * GNZ;
+    GFIRST = (int*)el_alloc(sizeof(int) * (usize)(nc + 1)); int* cur = (int*)el_alloc(sizeof(int) * (usize)(nc + 1));
+    for (int c = 0; c <= nc; c++) GFIRST[c] = 0;
+    for (int pass = 0; pass < 2; pass++) {                              // first how many pieces reach into each cell, then which
+        for (int k = 0; k < nall; k++) {
+            const YardSeg& g = GSEG[k]; const double r = k < ng ? GRADE_OUT : GRADE_KEEP + GRADE_EASE;
+            const int i0 = (int)m_clamp(m_floor((m_min(g.ax, g.bx) - r - x0) / GRADE_CELL), 0, GNX - 1), i1 = (int)m_clamp(m_floor((m_max(g.ax, g.bx) + r - x0) / GRADE_CELL), 0, GNX - 1);
+            const int j0 = (int)m_clamp(m_floor((m_min(g.az, g.bz) - r - z0) / GRADE_CELL), 0, GNZ - 1), j1 = (int)m_clamp(m_floor((m_max(g.az, g.bz) + r - z0) / GRADE_CELL), 0, GNZ - 1);
+            for (int j = j0; j <= j1; j++) for (int i = i0; i <= i1; i++) { if (pass) GLIST[cur[j * GNX + i]++] = k; else GFIRST[j * GNX + i + 1]++; }
+        }
+        if (!pass) {
+            for (int c = 0; c < nc; c++) GFIRST[c + 1] += GFIRST[c];      // (each cell's first place in the list; the last entry is the list's length)
+            for (int c = 0; c < nc; c++) cur[c] = GFIRST[c];
+            GLIST = (int*)el_alloc(sizeof(int) * (usize)(GFIRST[nc] + 1));
+        }
+    }
+    el_free(cur);
+    GNSEG = nall; GNGRADED = ng;
+}
+static double yard_grade(double x, double z, double y) {
+    grade_index();
+    if (!GNGRADED) return y;
+    const int ci = (int)m_floor((x - GX0) / GRADE_CELL), cj = (int)m_floor((z - GZ0) / GRADE_CELL);
+    if (ci < 0 || cj < 0 || ci >= GNX || cj >= GNZ) return y;
+    const int a = GFIRST[cj * GNX + ci], b = GFIRST[cj * GNX + ci + 1];
+    double dg = 1e9, du = 1e9;
+    for (int e = a; e < b; e++) {
+        const YardSeg& g = GSEG[GLIST[e]];
+        const double dx = g.bx - g.ax, dz = g.bz - g.az, l2 = dx * dx + dz * dz, u = l2 > 1e-9 ? m_clamp(((x - g.ax) * dx + (z - g.az) * dz) / l2, 0, 1) : 0;
+        const double ex = g.ax + dx * u - x, ez = g.az + dz * u - z, d = m_sqrt(ex * ex + ez * ez);
+        if (GLIST[e] < GNGRADED) dg = m_min(dg, d); else du = m_min(du, d);
+    }
+    if (dg >= GRADE_OUT || du <= GRADE_KEEP) return y;
+    double s, lat; const RouteData& rd = line_route(); route_locate(rd, x, z, s, lat);
+    const double left = route_left(rd, s), dr = s < 0 || s > route_length(rd) ? 1e9 : lat > 0 ? lat : lat < left ? left - lat : 0;
+    if (dr <= GRADE_KEEP) return y;
+    double sw = 0, sy = 0;                                             // the bed: the rails of the yard's tracks nearest the place, by nearness
+    for (int e = a; e < b; e++) {
+        if (GLIST[e] >= GNGRADED) continue;
+        const YardSeg& g = GSEG[GLIST[e]];
+        const double dx = g.bx - g.ax, dz = g.bz - g.az, l2 = dx * dx + dz * dz, u = l2 > 1e-9 ? m_clamp(((x - g.ax) * dx + (z - g.az) * dz) / l2, 0, 1) : 0;
+        const double ex = g.ax + dx * u - x, ez = g.az + dz * u - z, d = m_sqrt(ex * ex + ez * ez);
+        if (d < dg + 4.0) { const double wgt = 1.0 / ((d + 1.0) * (d + 1.0)); sw += wgt; sy += (g.ay + (g.by - g.ay) * u) * wgt; }
+    }
+    auto ease = [](double t) { t = m_clamp(t, 0, 1); return t * t * (3 - 2 * t); };
+    const double w = (1 - ease((dg - GRADE_IN) / (GRADE_OUT - GRADE_IN))) * ease((du - GRADE_KEEP) / GRADE_EASE) * ease((dr - GRADE_KEEP) / GRADE_EASE);
+    return y + (sy / sw - 0.60 - y) * w;
+}
 static double yard_cap(double x, double z, double y) {
+    y = yard_grade(x, z, y);
     double dmin, bed = yard_bed(x, z, dmin);
     if (dmin > 50) return y;
     return m_min(y, bed + m_max(0.0, dmin - 14.0) * 0.4);
@@ -691,7 +785,7 @@ static Ballast ballast_evanston(double beyond) {
 static Ballast ballast_own(double s) { return LINE == LINE_MAIN || s < ROUTE_HOWARD ? ballast_main(s - ROUTE_HOWARD) : ballast_evanston(s - ROUTE_HOWARD); }
 // a side track's, by its kind and place: a line's own track seen from the other line is that line's
 static Ballast ballast_rail(const RouteData& rd, const SceneRail& p) {
-    if (p.kind & 262144) return BAL_CINDER;                                    // the Harrison Street yard (YARD_WIRED)
+    if (p.kind & (262144 | 8388608)) return BAL_CINDER;                        // the Harrison Street yard (YARD_WIRED); a graded freight yard (YARD_GRADED): cinders [ASSUMED for Pettibone]
     if (p.kind & (524288 | 1048576)) {                                         // a line's own track beyond the junction, seen from the other: as far beyond Howard as the crow flies (near enough over the 2 km it is seen)
         V3 j = route_frame(rd, ROUTE_HOWARD).p; double far = m_sqrt((p.x - j.x) * (p.x - j.x) + (p.z - j.z) * (p.z - j.z));
         return (p.kind & 524288) ? ballast_main(far) : ballast_evanston(far);
@@ -3086,6 +3180,7 @@ bool world_side_track_height(const RouteData& rd, double x, double z, double& y)
     }
     return hit;
 }
+double world_side_rail_height(const RouteData& rd, int i) { return branch_height(rd, BRANCH_RAILS[i]); }
 // does a side track that is drawn (a branch, a yard track, a siding) lie in the box about (x, z) that reaches hl along
 // the level direction (tx, tz) and hw across it? (a station's stand-in car lot must not lie over one)
 bool world_side_track_in(double x, double z, double tx, double tz, double hl, double hw) {
@@ -5427,7 +5522,7 @@ static void build_branches(MeshBuilder& mb, MeshBuilder& nb, MeshBuilder& fb, co
         }
         const double lower = 0.006 + 0.002 * (CHAIN_OF[i] % 3);        // a side track's bed lies a hair under the route's, so that where two overlap one shows, not a flicker of both
         // (the Harrison Street yard lies in cinders, as the 1951 air photograph shows it: dark between the rails and between the tracks)
-        const bool cinder = (p.kind & YARD_WIRED) != 0;
+        const bool cinder = (p.kind & (YARD_WIRED | YARD_GRADED)) != 0;
         const Ballast BL = ballast_rail(rd, p);
         const Col bal = snowed(BL.top, 0.5), balLo = snowed(BL.low, 0.5);
         // an end that meets nothing: the ballast tapers off beyond it, and what stands at such an end stands there (bumper_form)

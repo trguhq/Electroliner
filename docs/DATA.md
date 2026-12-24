@@ -11755,3 +11755,106 @@ Oakton Street and Racine, Northfield's team yard, the 67 spurs and team tracks r
 (`data/cera107_track.json`), and the Nash plant's sidings, which are still flat strips drawn into its model and lie
 under the ground in places. No freight locomotives and no freight trains yet.
 
+## The freight trackage: Nash, Pettibone, the interchanges, the team tracks (not yet published)
+
+**What was missing.** The freight cars had nowhere to stand but the seven stub passing tracks: none of the line's freight
+trackage was laid. From above there was nothing at Pettibone Yard, no interchange track at Oakton Street or Racine, no
+team yard at Northfield, and the Nash plant's sidings were three flat strips in the plant's own model. It is laid place
+by place, each from the bulletin's track maps and the period air photograph of the place; this section grows as each
+lands. **None of it is generated yet**: the tracks appear when `tools/build_branches.py` is next run.
+
+**How a place is laid** (`tools/freight_tracks.py`, called from `tools/build_branches.py` just after the Wilson yard).
+Each place has a file under `data/`: every track a line of points (latitude, longitude) from the switch where it leaves
+another track to a bumping post or a second switch, with its owner, sources and what is ESTIMATED or ASSUMED. A track's
+first point is put exactly on the track it leaves (our northbound or southbound main, a track laid before it, or
+whatever side track of the builder's list lies within 12 m: a passing track, another railroad's), the difference eased
+out over 20 m. Its rails stand at the height of our own abreast of it, or on one grade between its two ends, or at
+the height of a named track abreast of it (a yard on one level with its lead); at a switch both tracks are at one height
+and the leaving track eases to its own over 60 m. It is handed to the builder as an explicit run with heights in
+full, as the Wilson yard's tracks are, so the builder's later passes treat it as any other track: switches eased into
+curves with long common ties, bumping posts at the dead ends. The points of the larger places are not typed in but drawn
+by `tools/freight_design.py` from a few measures kept in the same file (each track's `design`: corners given along our
+own line, or along a track already drawn, and the radius that rounds each); that tool reads the route's files only and
+is run again only if the route's own line moves. `python3 tools/freight_tracks.py --check` lays everything on the route
+as it is and prints each track's length, switches, heights and nearest approach to our tracks, writing nothing. No
+overhead is drawn over any of this track (as over the passing tracks).
+
+**Pettibone Yard and the West Line cut-off, North Chicago** (`data/pettibone_yard_1950.json`; 42.15 to 42.90 mi).
+- *Sources.* CERA Bulletin 107, detail maps 21 and 20 (printed pages 185, 184): the West Line drawn as two tracks from
+  Great Lakes to Valley Junction, "Pettibone Freight Yards" between it and the passenger main ("Realigned c. 1926"),
+  "Present-day Track Numbers" 1 to 11, the Engine House with two tracks, the Wheel Track, the "Back Lead - Rip Track",
+  the "North Chicago M.D. Track" and house, the "Commonwealth Av. Crossover", and west of the West Line the "Pettibone
+  Yard Lead" and "Caboose Track" with the Navy's and the foundry's tracks of 1943. The Lake County air photograph of
+  1946 (ISGS, 0.59 m pixels): the West Line's pale double-track bed under catenary bridges, the passenger main curving
+  east, the fan of yard tracks between them, strings of cars, the engine house (16.5 by 38.5 m), the Merchandise
+  Despatch house, a car on the rip track.
+- *The map is not to one scale.* East and west it is 0.254 m to the pixel of the 400 dpi scan (the passenger main's
+  bulge east of the West Line: 644 pixels, 163 m on the photograph). North and south it is between 0.21 and 0.33
+  (engine house to M.D. house 0.21; Valley Junction to the south junction 0.31; engine house to the south junction
+  0.33). `data/cera107_track.json` takes maps 20 and 21 at 0.256 both ways from one control point each, so its places
+  from those two sheets may be up to about 100 m out along the line; they are not corrected here. For the yard,
+  distances across it are the map's (the photograph shows the tracks as streaks at the map's spacings, to about 2 m,
+  but does not resolve them one by one) and places along it are the photograph's.
+- *The West Line was not in the model.* The model's main line is the passenger main round by the junction station;
+  the straight cut-off of 1914 beside it, which the yard hangs off, was missing altogether (today's map's "West Line"
+  there is left out by `tools/build_branches.py` as a second copy of our own track). And through North Chicago the
+  model's main lies 10 to 15 m east of the photographed one, with its two straights either side of the junction 27 m
+  and 1.5 degrees out of one line. So the West Line is laid as the one straight that leaves our northbound track
+  along it at s = 67,827.5 m and meets it again at Valley Junction (69,037 m, 20 m short of the 22nd Street crossing)
+  by a curve of 600 m; its southbound track lies 3.96 m west of it, from our southbound track to our southbound track.
+  Our southbound track crosses the West Line's northbound on the level at 67,949 and 68,965 m, as at any double-track
+  junction (rails unbroken through one another, as everywhere here). The real switch lay about 230 m north of where
+  the model's tracks part, and the real line bent a degree or two near the yard's south end: ESTIMATED.
+- *The yard* is set out from the West Line's northbound track (so it sits up to 10 m off the photographed tracks): the
+  south lead and ladder off it by a switch facing northbound trains 273 m from the south junction, running
+  north-north-east beside the passenger main (10 degrees off the West Line, then 18), its far end the engine house's
+  west track; class tracks 1 to 10 leaving it northward at 7.3, 11.9, 15.9, 20.5, 28.2, 32.9, 38.0, 46.6, 50.8 and
+  55.1 m east of the West Line (the map's), 251 to 404 m long, to bumping posts; class track 1 carried on as the north
+  lead past the M.D. house to a second switch on the West Line's northbound track (826 m from the south junction), the
+  way out to the north; the engine house's east track; the back lead (rip track) round the east side of the engine
+  house; the Commonwealth Avenue crossover between the West Line's two tracks north of the north lead; and the caboose
+  track west of the West Line. 17 tracks, 6,568 m, every one starting at a switch on a track that exists.
+- *The caboose track* left the southbound main about 70 m north of the Buckley Road underpass as the "Pettibone Yard
+  Lead" and ran north on the west side. The model's Downey's platforms stand where that switch was (the model's station
+  is 210 m north of the timetable's place), so it is laid from a switch on the West Line's southbound track just north
+  of the junction, 221 m to its bumping post.
+- *One level.* Every yard track stands at the height of the West Line abreast of it (197.87 m at the south junction,
+  197.34 at Valley Junction). The model's main dips to 195.3 m beside the yard, for a bridge that was not there (below).
+- *The ground* (`src/world.cpp`, `yard_grade`). Today's ground under the yard is not 1950's: the elevation data has a
+  basin 9 m deep (188 m against 197.5) where class tracks 5 to 10 lay, and the engine only ever cut ground down to a
+  side track. Tracks carrying a new flag (8388608, "graded yard": the yard's tracks here, not the West Line's) have
+  the ground within 9 m of them brought to their bed, cut or filled, easing to the ground as it is by 30 m, and lie in
+  cinders on a bed 5.2 m wide each side so that neighbours' beds join. The rule acts for flagged tracks alone, and gives
+  way beside every other track: within 3.5 m of the middle of one of our own tracks or of an unflagged side track the
+  ground is exactly as it was, and the yard's eases to it over the next 5.5 m. Checked: with no flagged track in the
+  generated data (as now), 59,145 samples of the ground (27,000 along the main line from Howard Street to Milwaukee at
+  nine distances either side, the rest on and 6 m either side of every fourth point of every side track) are the same to
+  the last digit printed before and after the change; with one yard track of today's map flagged and raised 3 m for a
+  trial, 58 samples changed, all within 29.6 m of that track, none within 3.5 m of another side track and none within
+  36 m of our own tracks, and the ground rose to the track as a filled bank. For the scene the file gives the yard's
+  ground as an outline (`ground`), which `tools/build_scene.py` adds to the yards' list: cinders, no trees, no undated
+  buildings, no streets of today.
+- *Left out:* class track 11 ("i. p. 1956"; not made out in 1946; track 10 has the same date but a string of cars
+  stands on its line in 1946, so it is laid); the Wheel Track; the engine house, M.D. house and yard office as
+  buildings; the Navy's Camp Moffett and heating plant tracks and the Chicago Hardware Foundry connection (all 1943);
+  the West Line's catenary bridges and all overhead. ESTIMATED: every switch's place along the line (about 20 m), the
+  ladder's angles, every radius, the class tracks' north ends, the caboose track's length and distance out. ASSUMED:
+  the one level, the cinders, track 10.
+- *Found and not changed here* (the route's and the scene's, not the side tracks'): the main line has a bridge at
+  68,537 to 68,557 m (42.58 mi) over a road of today that runs through the engine house's site, and dips 2.3 m for it;
+  today's Commonwealth Avenue lies on the West Line's roadbed (the avenue of 1950 lay some 12 m west of the tracks);
+  the yard's outline takes both streets out of the wedge at the next scene build, but the bridge and the dip stay.
+
+**Cars standing on side tracks** (`src/sim.cpp`, `freight_stand_side`; the list is `src/freight_cuts.h`, written by
+`python3 tools/freight_tracks.py --cuts` from each place's `cars`). A cut is given by where it lies in the world: from
+its first point the cars stand coupled, by their lengths on their truck centres, along whatever side track lies within
+4 m of that point, towards a second point, as far as the track runs, at the height the track's rails are drawn at. A
+cut with no track under it is passed over, so the list stands in the code before the tracks are generated. Cars and
+numbers are drawn for each run from the cut's own list, as on the stub sidings; a cut is drawn far off as one mesh for
+each twelve cars. At Pettibone: mixed cars on class tracks 4, 6, 7, 8 and 10, coal on 5 and 9, a car or two on the rip
+track, two or three North Shore cabooses on the caboose track: 25 to 64 cars. Class tracks 1 to 3 are left clear, for
+trains. ASSUMED, all of it. What a full yard costs: the main line passes 95 to 160 m from the standing cars, so from a
+train the 64 cars are 64 draws, nearly all in the mid form (70 to 220 triangles a car) and the nearest handful in the near
+form (1,300 to 2,300): some 8,000 to 25,000 triangles; from beyond 380 m the yard is 9 draws (one far mesh a cut) of 18
+to 36 triangles a car, about 2,000 triangles.
+

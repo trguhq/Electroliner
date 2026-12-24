@@ -168,6 +168,7 @@ void lot_emit(MeshBuilder& mb, const World& w, const SceneLot& l, V3 anchor);
 // one building from its footprint (buildings.cpp)
 bool world_side_track_in(double x, double z, double tx, double tz, double hl, double hw);      // a drawn side track within the box about (x, z): hl along (tx, tz), hw across
 bool world_side_track_height(const RouteData& rd, double x, double z, double& y);      // (diagnostic) the drawn height of the side track at a place
+double world_side_rail_height(const RouteData& rd, int i);      // the height at which point i of the side tracks (BRANCH_RAILS) is drawn: cars standing on a side track stand at it
 extern bool (*building_faces_street)(double x, double z, double nx, double nz, double len);      // set by the world builder: does a wall (its middle, its outward normal, its length) face a street?
 // close: modelled in full (windows, doors, chimney, shops seen into) however far it stands from the track; otherwise only
 // where a train passes it closely (building_near_track), and elsewhere plain walls with a lamp or two and bare panes
