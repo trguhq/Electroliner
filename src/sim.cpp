@@ -1875,8 +1875,9 @@ static void landmarks_update(V3 eye, int maxBuilds) {       // at most maxBuilds
         landmark_make(pick);
     }
 }
+static int freight_meshes_held();
 int sim_mesh_count() {
-    int n = world_mesh_count(g->world);
+    int n = world_mesh_count(g->world) + freight_meshes_held();
     if (!quality().landmarksHeld) for (int b = 0; b < g->nsky; b++) n += (g->skyNear[b].id != 0) + (g->skySee[b].id != 0) + (g->skyIn[b].id != 0);
     return n;
 }
@@ -2481,6 +2482,18 @@ static const Mesh* freight_glow(int kind) {
     Mesh& m = FGLOW[kind];
     if (!m.id && !FGLOW_TRIED[kind]) { FGLOW_TRIED[kind] = true; MeshBuilder mb; if (freight_build_glow(mb, kind)) m = mb.finish(); }
     return m.id ? &m : nullptr;
+}
+// The freight vehicles' meshes now held: each form of each kind is built when it is first drawn and kept (no more than
+// the tables hold), and a stand of cars' far form is built with the stand and freed with it. They come as the train
+// moves, so the count of meshes that come and go (sim_mesh_count, which the drives check for leaks) takes them in.
+static int freight_meshes_held() {
+    int n = 0;
+    for (auto& a : FMESH) for (auto& b : a) for (Mesh& m : b) n += m.id != 0;
+    for (auto& a : FWORK) for (auto& b : a) for (Mesh& m : b) n += m.id != 0;
+    for (Mesh& m : FINSIDE) n += m.id != 0;
+    for (Mesh& m : FGLOW) n += m.id != 0;
+    for (int i = 0; i < NFGROUP; i++) n += FGROUP[i].far.id != 0;
+    return n;
 }
 void sim_freight_clear() { NFCARS = NFIXED; }
 void sim_freight_stand(int kind, int livery, const Placement& p, int lod) {

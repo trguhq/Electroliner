@@ -478,7 +478,7 @@
    "s_m": 112645,
    "offset_m": 9.4,
    "long_axis": "east-west, across our line and along the Milwaukee Road (bearing about 80)",
-   "place_note": "East of our tracks in the south-east angle of the Milwaukee Road's crossing (its Racine & Southwestern line), inside that railroad's strip: its north wall about 8.5 m south of the Milwaukee Road's track, its west wall 6.3 m east of our right of way's centre line (4.3 m from the northbound track's centre). From the Sanborn map of Racine, 1933, as the city serves it: a frame building marked 2 (two storeys), 6.2 m east-west by 4.5 m north-south, with a one-storey frame shed 4.5 m by 5.8 m some 6 m south of it. The city's sheet sits about 3 m west of the model's line here, so the tower is placed by its distance from the right of way's centre (9.4 m east of our line's middle), not by the sheet's own coordinates (42.708855, -87.816258).",
+  "place_note": "East of our tracks in the south-east angle of the Milwaukee Road's crossing (its Racine & Southwestern line), inside that railroad's strip: its north wall about 8.5 m south of the Milwaukee Road's track, its west wall 6.3 m east of our right of way's centre line (4.3 m from the northbound track's centre). From the Sanborn map of Racine, 1933, as the city serves it: a frame building marked 2 (two storeys), 6.2 m east-west by 4.5 m north-south, with a one-storey frame shed 4.5 m by 5.8 m some 6 m south of it. The city's sheet sits about 3 m west of the model's line here, so the tower is placed by its distance from the right of way's centre (9.4 m east of our line's middle), not by the sheet's own coordinates (42.708855, -87.816258).",
    "side": "east",
    "standing_on": "ground",
    "floor_above_rail_m": 0.0,
@@ -558,10 +558,12 @@
    "note": "The plan, the two storeys and the frame construction are the map's; everything above the plan is the usual frame tower of about 1909, as at Ryan.",
    "shift_m": {
     "own_east": -1.67,
-    "why": "place_note: its west wall 4.3 m from the northbound track's centre (the Sanborn map); offset_m, laid off as from the right of way's centre, left it 5.97 m: moved 1.67 m west"
+    "north": -6.0,
+    "why": "place_note: its west wall 4.3 m from the northbound track's centre (the Sanborn map); offset_m, laid off as from the right of way's centre, left it 5.97 m: moved 1.67 m west. And 6.0 m south along our line: the Milwaukee Road's track is now drawn (data/racine_interchange_1950.json, by its latitude and longitude) and crosses our northbound track at 112,648.5 m; the tower as placed by s_m had its north wall 2.6 m from that track's centre line and stood foul of it, where the place_note has that wall about 8.5 m south of the Milwaukee Road's track"
    },
    "fitted": [
-    "moved 1.67 m west, its west wall 4.3 m from the northbound track as the place_note has it (shift_m)"
+    "moved 1.67 m west, its west wall 4.3 m from the northbound track as the place_note has it (shift_m)",
+    "moved 6.0 m south, its north wall 8.5 m from the Milwaukee Road's track as drawn and as the place_note has it (shift_m)"
    ]
   },
   {

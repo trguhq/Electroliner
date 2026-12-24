@@ -11703,7 +11703,7 @@ measured about 18,600 to 20,600 more triangles in a cab frame at Ultra under cat
 the fourth such step (330, 495, 740, 1,110 and 1,665 m before it); the note of 0.2.37 says the bars are thinner than a
 pixel beyond about 1.5 km.
 
-## Freight cars, and cars standing on the stub sidings (not yet published)
+## Freight cars, and cars standing on the stub sidings (0.2.82)
 
 **Why.** The line carried freight until its last day (CERA Bulletin 107, pp. 152-153: Pettibone Yard at North Chicago
 the centre of it; interchange with the Elgin, Joliet & Eastern at Rondout, the Soo Line at Mundelein, the Chicago &
@@ -11792,7 +11792,7 @@ Oakton Street and Racine, Northfield's team yard, the 67 spurs and team tracks r
 (`data/cera107_track.json`), and the Nash plant's sidings, which are still flat strips drawn into its model and lie
 under the ground in places.
 
-## The freight trackage: Nash, Pettibone, the interchanges, the team tracks (not yet published)
+## The freight trackage: Nash, Pettibone, the interchanges, the team tracks (0.2.82)
 
 **What was missing.** The freight cars had nowhere to stand but the seven stub passing tracks: none of the line's freight
 trackage was laid. From above there was nothing at Pettibone Yard, no interchange track at Oakton Street or Racine, no
@@ -12106,7 +12106,7 @@ train the 64 cars are 64 draws, nearly all in the mid form (70 to 220 triangles 
 form (1,300 to 2,300): some 8,000 to 25,000 triangles; from beyond 380 m the yard is 9 draws (one far mesh a cut) of 18
 to 36 triangles a car, about 2,000 triangles.
 
-## Freight trains on the main line (not yet published)
+## Freight trains on the main line (0.2.82)
 
 The computer runs freight trains with the passenger trains of the timetable (`src/freight_run.cpp`; in the train
 runner, `src/nsl.cpp`, they are trains of kind 4 that follow the public timetable's in one table). They run on the main
@@ -12173,7 +12173,7 @@ braking at half a passenger train's rate).
   and the run round at Zion are not shown. The freights make a passenger train's sound. Nothing here has been driven
   past by a person yet.
 
-## Freight locomotives to drive; orders in the large HUD; red on the maps (not yet published)
+## Freight locomotives to drive; orders in the large HUD; red on the maps (0.2.82)
 
 **The locomotives in the chooser.** The owner asked (24 December 2026) that the freights be driven as the other trains
 are, by picking a locomotive: "not some freight selection or section; the quick description can say that". The list
@@ -12263,7 +12263,7 @@ south of the old figure).
   in the section below, but a train cannot yet leave the main except by a passing track). Cars are not set out or
   picked up. The locomotives make a passenger train's sound. Nobody has driven one by hand yet.
 
-## The yards' tracks generated, and what was not there in 1950 taken out about them (not yet published)
+## The yards' tracks generated, and what was not there in 1950 taken out about them (0.2.82)
 
 The freight trackage of the section above is now in the model: `tools/build_branches.py` generates it with the rest of
 the side tracks (Pettibone 17 tracks and 6,698 m, the Oakton Street interchange 5 and 4,237 m, the Racine interchange 5
@@ -12319,11 +12319,28 @@ obviously drop", "1950". What was done, each by a rule that names its reason:
   on from its far end). The line along our own track is the company's own, built with the Skokie Valley Route, and
   stands as before. 632 towers on the map's lines where there were 654; `tools/tower_audit.py`: no faults.
 
+- **Racine Tower moved clear of the Milwaukee Road's track.** With that track drawn (by its latitude and longitude) the
+  tower, placed by its distance along our line, had its north wall 2.6 m from the track's centre line and the tower
+  check called it foul. Its record's own measure from the Sanborn map of 1933 is the north wall "about 8.5 m south of
+  the Milwaukee Road's track": the tower is moved 6.0 m south along our line (`shift_m` in
+  `data/switch_towers_nsl.json`), its distance from our own track unchanged. `tools/check_switch_towers.py`: no tower
+  foul of a track.
 - **Checked.** Renders of every yard from above and from the track (Pettibone, the filled cut from four sides, Oakton,
-  Racine, Northfield, Nash, four of the spurs). The span over Skokie Boulevard at the Oakton interchange stays: today's
+  Racine, Northfield, Nash, four of the spurs). Quick tests 249,686/0. The full test: 54,043,383 checks, 7 failed (its
+  end-of-line ones, known since 0.2.0). Six stretches driven both ways: Dempster Street to North Chicago Junction
+  319,439/0, on to Edison Court 55,591/0, to Zion 102,878/0, to Kenosha 138,584/0, to Racine 157,803/0; Howard Street
+  to Dempster Street 82,704 with 30 failed, every one the bridge clearance at Howard Street known since 0.2.62. The
+  tool's driver over freight jobs 951, 954, 955 and 957. In a browser: the main page, the Evanston line's page, the
+  locomotive cards, the order notice and the maps, no errors.
+- **The drives' mesh count takes in the freight vehicles.** The first full test of this batch failed its mesh check on
+  every frame: the freight vehicles' forms are built when first drawn and kept (tables of fixed size), and the count
+  of meshes that come and go did not know of them. `sim_mesh_count` now counts them (`freight_meshes_held`); with that
+  the check holds over the whole drive, so nothing is leaked. The count is the tests' own: the web build is the same
+  size to the byte. The span over Skokie Boulevard at the Oakton interchange stays: today's
   map has the C&NW's two bridges there as razed railway bridges over a street of 1950.
 - **Known limits.** A hollow 3 to 4 m deep is left beside our track just north of the filled cut, where the creek's
   ravine comes down to it (the survey's, and it may be the ravine's own head). The side tracks' new crossings of streets
   have no gates (Oakton Street, Main Street and Niles Center Road at Skokie; 17th, 19th and 21st Streets at Racine; 52nd
   and 60th Streets at Kenosha). A tower of the company's line stands 5.4 m from the Kutten spur's centre line at
-  24.12 mi.
+  24.12 mi. Sheridan Road lies a little uneven where it crosses the filled ground at North Chicago (one edge above
+  the ground, the other just under it), and it keeps today's widening there.
