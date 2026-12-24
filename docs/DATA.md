@@ -11882,6 +11882,61 @@ overhead is drawn over any of this track (as over the passing tracks).
   today's Commonwealth Avenue lies on the West Line's roadbed (the avenue of 1950 lay some 12 m west of the tracks);
   the yard's outline takes both streets out of the wedge at the next scene build, but the bridge and the dip stay.
 
+**The Chicago & North Western interchange at Oakton Street, Skokie** (`data/oakton_interchange_1950.json`; 20.5 to
+20.8 mi, with the C&NW's own line from there to Dempster Street).
+- *Sources.* CERA Bulletin 107, track map 1 (printed page 174): "C&NW Interchange: i. 1930", a second "C&NW Interchange:
+  i. b. 1930, 1942" drawn as a loop beside the first, "Tail Track: i. b. 1931, 1936", and a lead from a switch in the
+  southbound main north of the Oakton Street station. That sheet is at 3.5 m to the pixel with its tracks drawn far
+  apart: it gives names, dates, order and rough lengths (lead 610 m, loop 225 m, 255 m on to the end of the Tail Track),
+  not places, and it does not draw the C&NW's tracks. Every place is from the Cook County air photograph of 1938 (0.6 m
+  pixels; no later one of Skokie is on disk), in which a single track is a pale band, not two rails.
+- *Nothing of it was in the model or is on today's map.* The model had no side track at all between 19.5 and 21.4 mi,
+  and its C&NW track (put back beside ours by `tools/build_branches.py`, since today's map has one roadbed there) began
+  at 21.44 mi out of nothing.
+- *What the photograph shows.* The C&NW's roadbed runs parallel with ours 79.5 m west of our northbound track from
+  Oakton Street to Main Street (a pale ridge between dark edges 9 m apart: two tracks), closes on ours in a straight
+  line north of Main Street and is alongside by Dempster Street; south of Oakton Street it holds its line while ours
+  curves away east. Skokie Boulevard passes under our line, under the C&NW and under a third bridge 30 m east of the
+  C&NW's in a cutting, as today. That third bridge carries the interchange: one pale band from our southbound track
+  120 m north of Oakton Street, south across the street 19 m west of our track, due south for 200 m, then
+  south-south-east beside the C&NW (28 to 33 m east of its roadbed) over the underpass to an end 1,075 m from the
+  switch, widest (11 to 18 m: two tracks) 390 to 590 m south of the tracing's origin. A second band runs from the
+  C&NW's line just south of Oakton Street into the first where it turns: the two make a V.
+- *Laid* (4 tracks, 4,138 m). `cnw_main`, the C&NW's own line (NOT the North Shore's): ONE track on the middle of its
+  roadbed, from an open end 70 m south of the Tail Track's end, over the underpass on a girder span, 78 m west of our
+  northbound track from Oakton Street to 21.22 mi, then closing to 19 m at 21.69 mi (34,900 m), where it ends exactly
+  on the first point of the builder's own C&NW track. `interchange_lead`, the North Shore's lead, first interchange
+  track and Tail Track as one length of 1,082 m: off the southbound main at s = 33,432 m (20.77 mi) by a switch facing
+  southbound trains, over the underpass on its own span, to a bumping post. `cnw_connection`, 183 m, from a switch on
+  the C&NW's track just south of Oakton Street onto the lead. `interchange_2`, the second interchange track, a loop of
+  213 m 4.3 m east of the first.
+- *The builder's C&NW track now starts where this one ends.* `data/oakton_interchange_1950.json` gives the place
+  (`hand_over`: s = 34,900 m, 19 m left of our northbound track) and `tools/build_branches.py` begins its track there,
+  at its full distance, instead of 245 m south of Dempster Street with a taper in from 10.5 m. So between 21.44 and
+  21.69 mi the C&NW's track moves from where today's map has it (on our own roadbed) to where the photograph has it,
+  23 to 49 m west of our northbound track past the Dempster Street station. Without the `hand_over` entry the builder
+  does as before.
+- *New in the tool for this place:* a track's end may be `open` (another railroad's line running on: no post) or
+  `handover`; `drop` (the C&NW's rails 0.15 m below ours, as the builder has them); `spans` (lengths carried on a deck
+  girder span, drawn as track on steel is: flag 1).
+- *The ground* is today's and is level (186.0 to 186.4 m; our rails 186.5 to 186.7) but for the cutting (180.3 m), so
+  no grading is asked for. The file's outline gives the scene cinders and no trees or later buildings on the strip of
+  the two interchange tracks and the Tail Track south of the underpass. The tracks cross Oakton Street and one street
+  further south (620 m south of the origin, where the photograph has a street too) on the level.
+- ESTIMATED: every track's place (the interchange to about 4 m, the C&NW's line to 8 m south of Oakton Street, 3 m
+  north of it and 10 m where it closes on ours), the lead's switch (to 30 m), every radius. ASSUMED: that June 1950 was
+  as 1938; the second track's side and length; that the connection was the C&NW's; one C&NW track for two; the form of
+  the two bridges (deck girders; abutments are not drawn); the cars.
+- *Left out:* the Apex Motor Fuel (Skokie Oil & Fuel Co.) spur, "i. b. 1931, 1936": CERA's arrow for it ends at a
+  short stub WEST of the interchange lead just south of Oakton Street; `data/cera107_track.json` has it east of the
+  main line at 20.85 mi, where the leader line crosses the tracks (a misreading, not corrected in that file). The
+  photograph has a white-roofed building between the lead and the C&NW's connection there, but no track that can be told
+  from the connection. Also left out: the C&NW's second track and its own sidings; the Switching Lead (19.74 mi), the
+  Kostner Avenue team track and the Kostner siding, which lie east of the curve (with the spurs, below); the gauntlet
+  tracks at the station; crossing protection on the new crossings.
+- *Cars:* a cut of 4 to 9 cars the C&NW has set out on the first interchange track (mostly C&NW cars) and 1 to 4 on
+  the second. ASSUMED.
+
 **Cars standing on side tracks** (`src/sim.cpp`, `freight_stand_side`; the list is `src/freight_cuts.h`, written by
 `python3 tools/freight_tracks.py --cuts` from each place's `cars`). A cut is given by where it lies in the world: from
 its first point the cars stand coupled, by their lengths on their truck centres, along whatever side track lies within

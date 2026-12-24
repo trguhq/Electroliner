@@ -11,6 +11,8 @@ static const SideCut SIDE_CUTS[] = {
     {-14283.45f, -32932.98f, -14284.75f, -32893.00f, "f0f1f2g0g1b3b7t1", 1, 6},      // pettibone_yard_1950, class_10
     {-14223.37f, -32925.01f, -14224.67f, -32885.03f, "b2g1f0h3b6", 1, 2},      // pettibone_yard_1950, back_lead
     {-14367.29f, -32373.11f, -14368.60f, -32333.13f, "c0c0c0c0", 2, 3},      // pettibone_yard_1950, caboose_track
+    {-6010.75f, -120.09f, -6001.49f, -81.17f, "b0b0a0r0h2g2f1b0b1b3h2b0t0g2b5", 4, 9},      // oakton_interchange_1950, interchange_lead
+    {-5983.83f, -25.55f, -5993.09f, -64.46f, "b0b2b4h0g0t1b7f1", 1, 4},      // oakton_interchange_1950, interchange_2
     {0, 0, 0, 0, "", 0, 0}
 };
-static const int NSIDE_CUTS = 9;
+static const int NSIDE_CUTS = 11;

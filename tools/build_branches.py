@@ -998,8 +998,12 @@ print('short tracks laid across our roadbed since, left out:', _n0 - len(runs))
 CNW_OFF = -19.0      # clear of the pole line, which stands 13.5 m to the left of our northbound track
 _i0 = int((NORTH_S0 - 245) / STEP); _la = meta['lat0'] + np.degrees(-line[:, 1] / meta['RM'])      # from where the map's track turns in towards ours, 245 m south of Dempster Street
 _i1 = int(np.argmax(_la > 42.1515)) if (_la > 42.1515).any() else len(line) - 1
+# ... or, when the C&NW's own track is laid from south of Oakton Street as the 1938 air photograph has it (data/oakton_interchange_1950.json,
+# 'hand_over'), from where that track comes alongside ours and ends: the two are one line, and this one starts at its full distance.
+_ho = None if LINE else freight_tracks.hand_over(ROOT)
+if _ho: _i0 = int(round(_ho[0] / STEP)); CNW_OFF = _ho[1]
 if _i1 > _i0 + 40:
-    ar = np.arange(_i0, _i1); tp = np.clip(np.minimum(ar - _i0, 1e9) * STEP / 80.0, 0, 1)
+    ar = np.arange(_i0, _i1); tp = np.clip(np.minimum(ar - _i0, 1e9) * STEP / 80.0, 0, 1) if not _ho else np.ones(_i1 - _i0)
     p_ = line[_i0:_i1] + right_[_i0:_i1] * (CNW_OFF * (0.55 + 0.45 * tp))[:, None]
     q_, _f = resample(p_, np.zeros(len(p_), int)); kk_, _d = locate(q_)
     runs.append([q_, rail_y[kk_] - 0.15, np.zeros(len(q_), int), np.ones(len(q_)), [True, True], [0, 0], [0.0, 0.0]])

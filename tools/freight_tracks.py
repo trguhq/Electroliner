@@ -9,18 +9,24 @@ where it leaves another track to a bumping post or to a second switch, with who 
 ESTIMATED or ASSUMED. The points of the larger places are drawn from a few measures by tools/freight_design.py.
 
 How a track is laid:
-  - "from" (and "to", unless it is "bumper") names the track it leaves: "northbound main" or "southbound main" (our own
-    tracks), "track:<name>" (one laid here before it, in any place's file) or "existing" (whatever side track of the
-    builder's list lies nearest, within EXISTING_REACH: a passing track, another railroad's track). The end point is put
-    exactly on that track and the difference eased out over SNAP_EASE, so the switch lies on the track it leaves whatever
-    small changes the route has seen.
-  - its rails' height, "level": "beside" (the default) at the height of our own rails abreast of it; "between" on one
-    grade from the height at one end to the height at the other; "as:<name>" at the height of the named track abreast of
-    it (a yard on one level with its lead). At a switch the two tracks are at one height: the leaving track takes the
-    other's there and eases to its own over LEVEL_EASE.
+  - "from" (and "to") names the track it leaves: "northbound main" or "southbound main" (our own tracks), "track:<name>"
+    (one laid here before it, in any place's file) or "existing" (whatever side track of the builder's list lies nearest,
+    within EXISTING_REACH: a passing track, another railroad's track). The end point is put exactly on that track and the
+    difference eased out over SNAP_EASE, so the switch lies on the track it leaves whatever small changes the route has
+    seen. Or the end meets nothing laid here: "bumper" (a bumping post), "open" (another railroad's line running on
+    beyond what is laid: no post, the ballast tapers off) or "handover" (it ends exactly where a track the builder lays
+    AFTER these begins: the Chicago & North Western's, see hand_over).
+  - its rails' height, "level": "beside" (the default) at the height of our own rails abreast of it, less "drop" if one
+    is given (the builder's own track of another railroad beside ours lies 0.15 m lower); "between" on one grade from
+    the height at one end to the height at the other; "as:<name>" at the height of the named track abreast of it (a yard
+    on one level with its lead). At a switch the two tracks are at one height: the leaving track takes the other's there
+    and eases to its own over LEVEL_EASE.
   - it is handed over as an explicit run with its heights given in full (as the Wilson yard's are): kind "yard" lies in a
     yard's bed (flag 4), "graded": true has the ground brought to it, cut or filled (flag 8388608, src/world.cpp
     yard_grade: for a yard on ground that has changed since), kind "main" is plain running track. No overhead is drawn.
+  - "spans": [[from, to], ...] (metres along it from its first point): there it is carried on a deck girder span (flag 1,
+    as a track on steel is drawn: over a street that passes under it in a cutting), with a bent (flag 2) at each
+    distance in "bents".
 
     python3 tools/freight_tracks.py --check     lay everything on the route as it is and print the figures (no file written;
                                                 the side tracks it leaves are read from src/gen/branches.cpp as last built)
@@ -32,7 +38,8 @@ import numpy as np
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 PLACES = ['data/pettibone_yard_1950.json', 'data/oakton_interchange_1950.json', 'data/racine_interchange_1950.json',
           'data/northfield_team_yard_1950.json', 'data/nash_sidings_1950.json', 'data/freight_spurs_1950.json']
-YARD, GRADED = 4, 8388608
+YARD, GRADED, STEEL, BENT = 4, 8388608, 1, 2
+LOOSE = ('bumper', 'open', 'handover')
 SNAP_EASE, LEVEL_EASE, EXISTING_REACH = 20.0, 60.0, 12.0
 
 
@@ -42,6 +49,14 @@ def places(root=ROOT):
         fn = os.path.join(root, f)
         if os.path.exists(fn): d = json.load(open(fn)); d['_file'] = f; out.append(d)
     return out
+
+def hand_over(root=ROOT):
+    """where the Chicago & North Western's track laid here (traced from the air photograph of 1938 from south of Oakton
+    Street) hands over to the track tools/build_branches.py puts back beside ours on to the county line: (s, lateral), or
+    None, when the builder starts its own where it always did"""
+    for d in places(root):
+        if d.get('hand_over'): return float(d['hand_over']['s']), float(d['hand_over']['lat'])
+    return None
 
 def _arc(p): return np.concatenate([[0], np.cumsum(np.linalg.norm(np.diff(p, axis=0), axis=1))])
 def _resample(p, pitch):
@@ -106,13 +121,13 @@ def lay(env, runs=None, report=None):
             p = np.array([proj(la, lo) for la, lo in t['points']], float)
             ends = []; arc = _arc(p)
             for e, key in ((0, 'from'), (-1, 'to')):
-                if t[key] == 'bumper': ends.append(None); continue
+                if t[key] in LOOSE: ends.append(None); continue
                 to, y_, moved = parent(t[key], p[e], what); ends.append((to, y_, moved))
                 dist = arc if e == 0 else arc[-1] - arc
                 p = p + (to - p[e])[None, :] * _smooth(1 - dist / SNAP_EASE)[:, None]
             q = _resample(p, PITCH); n = len(q); arc = _arc(q)
             lv = t.get('level', 'beside')
-            if lv == 'beside': y = own.height(q)
+            if lv == 'beside': y = own.height(q) - float(t.get('drop', 0.0))
             elif lv == 'between':
                 y0 = ends[0][1] if ends[0] and ends[0][1] is not None else float(own.height(q[:1])[0])
                 y1 = ends[1][1] if ends[1] and ends[1][1] is not None else float(own.height(q[-1:])[0])
@@ -126,10 +141,16 @@ def lay(env, runs=None, report=None):
                 dist = arc if e == 0 else arc[-1] - arc; w = _smooth(1 - dist / LEVEL_EASE)
                 y = y * (1 - w) + en[1] * w
             fl = (YARD if t.get('kind', 'yard') == 'yard' else 0) | (GRADED if t.get('graded') else 0)
+            flags = np.full(n, fl, int)
+            for a_, b_ in t.get('spans', []):                     # on a girder span: the pieces of track that begin within it
+                flags[(arc >= a_ - 0.5 * PITCH) & (arc < b_ - 0.5 * PITCH)] = STEEL
+            for a_ in t.get('bents', []):
+                i_ = int(np.argmin(np.abs(arc - a_)))
+                if flags[i_] & STEEL: flags[i_] |= BENT
             laid[t['name']] = (q, y)
-            joined = [ends[0] is not None and ends[0][2] >= 0, ends[1] is not None and ends[1][2] >= 0]
-            out.append([q, np.asarray(y, float), np.full(n, fl, int), np.ones(n), joined, [3, 3], [0.0, 0.0]])
-            info[t['name']] = {'place': place['_file'], 'track': t, 'points': q, 'y': y, 'ends': ends, 'flags': fl, 'joined': joined}
+            joined = [(ends[e_] is not None and ends[e_][2] >= 0) or t[key] == 'handover' for e_, key in ((0, 'from'), (1, 'to'))]
+            out.append([q, np.asarray(y, float), flags, np.ones(n), joined, [0 if t[key] == 'open' else 3 for key in ('from', 'to')], [0.0, 0.0]])
+            info[t['name']] = {'place': place['_file'], 'track': t, 'points': q, 'y': y, 'ends': ends, 'flags': fl, 'joined': joined, 'run': out[-1]}
             if ends[0] is not None and ends[0][2] < 0 or ends[1] is not None and ends[1][2] < 0:
                 (report if report is not None else []).append('  ** %s: no track found within %.0f m to leave: laid from where it is given **' % (what, EXISTING_REACH))
     return out, info
@@ -200,13 +221,13 @@ def check(root=ROOT, only=None):
         t = i['track']; q = i['points']; y = i['y']; s, lat, k = own.locate(q)
         sb = env['tracks'][k, 3]; d_own = np.minimum(np.abs(lat), np.abs(lat - sb))
         m_ = slice(2, len(q) - 2); cr = [float(s[m_][i_]) for T_ in (0.0, 1.0) for i_ in np.nonzero(((lat - T_ * sb)[m_][:-1] * (lat - T_ * sb)[m_][1:] < 0) & (d_own[m_][:-1] < 8))[0]] if len(q) > 6 else []
-        mv = ['%s (%.2f m)' % (t[key], en[2]) if en is not None else 'a bumping post' for key, en in (('from', i['ends'][0]), ('to', i['ends'][1]))]
+        mv = ['%s (%.2f m)' % (t[key], en[2]) if en is not None else {'bumper': 'a bumping post', 'open': 'runs on (open)', 'handover': "the builder's C&NW"}[t[key]] for key, en in (('from', i['ends'][0]), ('to', i['ends'][1]))]
         g = np.abs(np.diff(y)) / np.maximum(np.linalg.norm(np.diff(q, axis=0), axis=1), 1e-9)
         far = np.nonzero(d_own > 2.2)[0]; clr = 's %.0f' % s[far[0]] if len(far) and far[0] > 0 else ('s %.0f' % s[far[-1]] if len(far) and far[-1] < len(q) - 1 else '-')
         print('%-24s %6.0f m %-22s %-22s %7.0f %+6.1f %8.0f %+6.1f %6.2f..%6.2f  %.1f m%s; clear of them from %s; grade to %.2f%%; %s' % (
             nm, (len(q) - 1) * env['PITCH'], mv[0][:22], mv[1][:22], s[0], lat[0], s[-1], lat[-1], y.min(), y.max(), d_own[1:-1].min() if len(q) > 2 else d_own.min(),
             ' (crosses a track of ours on the level at s = %s)' % ', '.join('%.0f' % c_ for c_ in sorted(cr)) if cr else '',
-            clr, 100 * g.max(), ('yard' if i['flags'] & YARD else 'running') + (', graded' if i['flags'] & GRADED else '')))
+            clr, 100 * g.max(), ('yard' if i['flags'] & YARD else 'running') + (', graded' if i['flags'] & GRADED else '') + (', %.0f m on girder spans' % (int((np.asarray(i['run'][2]) & STEEL).astype(bool).sum()) * env['PITCH']) if (np.asarray(i['run'][2]) & STEEL).any() else '')))
         tot.setdefault(i['place'], [0, 0.0]); tot[i['place']][0] += 1; tot[i['place']][1] += (len(q) - 1) * env['PITCH']
     for f, (n, m) in tot.items(): print('%s: %d tracks, %.0f m' % (f, n, m))
     # no two of these tracks nearer than a car's width where they are not at a switch
