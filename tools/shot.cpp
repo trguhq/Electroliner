@@ -1245,7 +1245,7 @@ int main(int argc, char** argv) {
             char path[512]; snprintf(path, sizeof path, "%s/fr_%s_%s.png", dir, kindName, view);
             if (png_write(path, soft_pixels(), W, H)) printf("%s\n", path);
         };
-        const char* tag[FR_KINDS] = {"box", "auto", "reefer", "hopper", "gondola", "tank", "flat", "caboose"};
+        const char* tag[FR_KINDS] = {"box", "auto", "reefer", "hopper", "gondola", "tank", "flat", "caboose", "loco459"};
         const V3 up = {0, 1, 0};
         for (int kind = 0; kind < FR_KINDS; kind++) {
             if (only >= 0 && kind != (int)only) continue;

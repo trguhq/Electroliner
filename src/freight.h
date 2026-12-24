@@ -3,7 +3,8 @@
 #pragma once
 #include "gfx.h"
 
-enum { FR_BOX, FR_AUTO, FR_REEFER, FR_HOPPER, FR_GONDOLA, FR_TANK, FR_FLAT, FR_CABOOSE, FR_KINDS };
+// (the last is not a car: the North Shore's freight locomotive 459, kept with the cars so that it stands and is drawn as they are)
+enum { FR_BOX, FR_AUTO, FR_REEFER, FR_HOPPER, FR_GONDOLA, FR_TANK, FR_FLAT, FR_CABOOSE, FR_LOCO_459, FR_KINDS };
 // close: everything, with the small stencilling; near: the car in full with its reporting marks and herald; mid: its
 // main shapes; far: a block of its colour on two trucks
 enum { FR_CLOSE, FR_NEAR, FR_MID, FR_FAR, FR_LODS };

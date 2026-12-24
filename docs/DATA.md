@@ -11750,6 +11750,20 @@ change). The four cars by the Nash plant are always the same. A group far off is
 forms. A computer-run train is no longer backed into a siding with cars on it (`nsl_siding_block`). The
 Nash model's own seven box cars are gone.
 
+**Locomotive 459** (`loco459` in `src/freight.cpp`; kept with the cars as kind `FR_LOCO_459`, so it stands and is drawn
+as they are). Built by the Spokane, Portland & Seattle in August 1941 as the Oregon Electric's No. 51, bought in
+December 1947, in service here from 22 November 1948 (the Illinois Railway Museum's roster pages). Modelled from the
+bulletin's scale drawing, p. 167 (side, end and plan at 3.5 mm to the foot, measured on a scan by the drawing's own
+scale bar): 56 ft over the couplers, two frames of 26 ft 5 in coupled at the middle on four trucks of 6 ft 8 in
+wheelbase and 36 in wheels, a cab 10 ft long between two narrow hoods, a board over each hood for two trolley poles,
+sand boxes at the corners, the resistors behind grilles in one side of each hood. 4,400 triangles close, 3,100 near,
+230 mid, 44 far. ASSUMED: the paint (the coaches' green, lettering in salmon: the bulletin says 458 came so, and gives
+no colour for 459; the slogan "Travel the Electroliner Route" is in block letters where the drawing has script). Its
+two frames are one rigid piece (they do not bend at the joint on a curve), its poles are down, and nothing runs yet:
+it is a model to stand in the yard. The roster also settled which locomotives there were in June 1950: 452 to 454
+(General Electric, 1917 to 1923), 455 and 456 (the trolley-battery pair, 1927), 457 (1929, from the Arkansas Valley
+Interurban in 1942), 458 and 459. Numbers 450 and 451 had gone in February 1948.
+
 **Not done.** None of the freight trackage proper is laid: Pettibone Yard's eleven tracks, the interchange tracks at
 Oakton Street and Racine, Northfield's team yard, the 67 spurs and team tracks read from the bulletin's maps
 (`data/cera107_track.json`), and the Nash plant's sidings, which are still flat strips drawn into its model and lie
