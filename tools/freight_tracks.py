@@ -165,6 +165,18 @@ def add(runs, env):
     for r in rep: print(r)
     return out
 
+def in_bed_points(root=ROOT, pitch=1.0):
+    """for tools/build_scene.py: a point every metre of these tracks where they still lie in our own track bed (between our
+    outer tracks and a metre beyond: the first metres of a track leaving one of ours, a crossover, a track crossing ours).
+    Such track is no bar to a tower of the power company's strip, which stands 5.6 m from our northbound track itself."""
+    env, runs = _env(root); out, info = lay(env, runs)
+    own = _Own(env['line'], env['tracks'], env['rail_y'], env['tan'], env['right'], env['STEP']); pts = []
+    for i in info.values():
+        q = i['points']; a = _arc(q); t = np.arange(0, a[-1] + pitch / 2, pitch); p = np.stack([np.interp(t, a, q[:, 0]), np.interp(t, a, q[:, 1])], axis=1)
+        s, lat, k = own.locate(p); sb = env['tracks'][k, 3]
+        pts.append(p[(lat > np.minimum(sb, 0.0) - 1.0) & (lat < 1.0)])
+    return np.vstack(pts) if pts else np.empty((0, 2))
+
 # ---- the cars standing on these tracks ----
 def cuts(root=ROOT):
     """every cut of every place: where its first car's end stands and the way the cars run from there (world x, z), its cars, nmin, nmax"""

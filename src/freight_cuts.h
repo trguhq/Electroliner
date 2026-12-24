@@ -16,6 +16,12 @@ static const SideCut SIDE_CUTS[] = {
     {-11840.98f, -76741.22f, -11841.20f, -76701.22f, "b1b1a2r1g3f0b1b3b5h3b1t1b7", 3, 8},      // racine_interchange_1950, interchange_north
     {-11846.94f, -76314.73f, -11846.94f, -76274.73f, "h0h1h3h4h2", 1, 3},      // racine_interchange_1950, luedke_coal
     {-11846.88f, -76099.72f, -11846.61f, -76059.73f, "h1g0h3g1", 0, 2},      // racine_interchange_1950, waylite_block
+    {-7955.99f, -8692.78f, -7973.10f, -8728.94f, "f0f1g0g1b3f2b5g2", 1, 3},      // northfield_team_yard_1950, team_4
+    {-7988.27f, -8674.11f, -7998.33f, -8712.83f, "b2g0f1b6", 0, 2},      // northfield_team_yard_1950, team_3
+    {-8178.85f, -9264.84f, -8191.64f, -9302.74f, "h0h2f0f1h3b4", 1, 3},      // northfield_team_yard_1950, northfield_siding
+    {-13984.61f, -62912.89f, -13984.67f, -62872.89f, "a0b0a2a1b5a3", 0, 0},      // nash_sidings_1950, nash_west
+    {-13957.18f, -62865.01f, -13957.25f, -62825.01f, "a1a0b1a3a2b8a0", 0, 0},      // nash_sidings_1950, nash_east_1
+    {-13952.38f, -62739.84f, -13952.31f, -62779.84f, "b0a2a1b3", 0, 0},      // nash_sidings_1950, nash_east_2
     {0, 0, 0, 0, "", 0, 0}
 };
-static const int NSIDE_CUTS = 14;
+static const int NSIDE_CUTS = 20;

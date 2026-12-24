@@ -11972,6 +11972,74 @@ overhead is drawn over any of this track (as over the passing tracks).
 - *Cars:* 3 to 8 cars the Milwaukee Road has set out on the north track beside our main south of 17th Street, 1 to 3
   hoppers at Luedke's, up to 2 cars at the block works. The south track is left clear, for trains. ASSUMED.
 
+**Northfield's team tracks** (`data/northfield_team_yard_1950.json`; 25.7 to 26.3 mi): what the sources allow, not the
+whole yard.
+- *Sources.* CERA Bulletin 107, track map 2 (printed page 175; 3.4 m to the pixel): the "Passing Track; Wagner Brothers"
+  east of the northbound main from south of the station round its east platform and across Willow Road, and off it the
+  team yard's stubs by number: Tail Track (#1), (#2), Builders' Service #2 (#3), E. C. Weisenberg #2 / Avondale Mfg. Co.
+  (#4), A. Levernier (#5, dotted: removed), Northfield Block Co. #1 and #2 (#6, #7: two stubs pointing north, north of
+  Willow Road), E. C. Weisenberg #1; west of the line Northfield Siding (#9, Hubbard Woods Lumber & Coal) and Pure Oil
+  (#10). At that scale each stub is a few pixels: names, order and rough places along the line, no more. The Cook County
+  air photograph of 1938: the dealers' yard south-east of the station with a string of cars on a curving track, a white
+  yard north of Willow Road, lumber sheds and three oil tanks west of the tracks, the C&NW 70 m further west.
+- *Found.* The model's main line at Northfield lies about 13 m WEST of the photographed North Shore tracks (the
+  photograph's streets agree with today's map to about 5 m): it runs through the lumber sheds' site and its passing
+  track lies where the real main tracks did. The model's passing track ends at 25.98 mi, south of Willow Road; the
+  bulletin's runs on across the road to about 26.2 mi. The model's platforms are at 26.11 mi, north of Willow Road; the
+  bulletin has the station south of it. The model's C&NW is 19 m west of ours; the photographed one 70 m. None of
+  these is changed here.
+- *Laid* (4 tracks, 709 m, from the model's own tracks, so sharing its 13 m): `team_tail`, the Tail Track (#1), the
+  passing track carried on 76 m south of its south switch; `team_3` (Builders' Service #2), 168 m, off the passing
+  track by a switch facing south, 12.5 m beyond it; `team_4` (Weisenberg / Avondale), 229 m, off the passing track
+  south of the station and swinging away east to 49 m from it, the track of the photograph's string of cars;
+  `northfield_siding` (#9), 229 m on the west side north of Willow Road, off the southbound main by a switch facing
+  southbound trains, 7.5 m from our track and 7.5 m from the model's C&NW, on ground graded to it (today's ground dips
+  1.8 m there).
+- *Left out:* tracks #6 and #7 and the passing track's northern 445 m they leave; #2 and Weisenberg #1 (not told from
+  #3 and #4); #5 (removed, undated); Pure Oil (#10); the unnamed stub at 25.58 mi and Mystic Tape; every shed and tank.
+  ESTIMATED: every switch's place (CERA's map, to 40 m), the lines of tracks 3 and 4 (the photograph, relative to the
+  passing track). ASSUMED: which stub is which; the siding's 7.5 m; the cars (building materials on 3 and 4, coal and
+  lumber on the siding: 2 to 8 cars).
+
+**The Nash plant's sidings, Kenosha** (`data/nash_sidings_1950.json`; 60.9 to 61.5 mi). The plant's model
+(`src/edgewater_nash.cpp`) drew its sidings as three flat strips in its own plane, 19 m west and 11.5 and 17 m east of
+our northbound track, which the ground buried in places. They are taken out of the model and laid as side tracks:
+- *Sources.* The Kenosha County air photographs of 12 August 1937 and 21 August 1956 that the plant was traced from
+  (`data/prominent_wis.json`), registered by hand to the model's tracks (the web's rectified mosaic of 1937 stops south
+  of the plant): the track beds beside our line show as bands, 12 to 20 m west of our northbound track and 3 to 16 m
+  east of it (two tracks wide north of 61.25 mi), not as rails. CERA Bulletin 107, track map 9: "Nash Co.: i. p. 1931",
+  a spur west of the line from 61.27 to 61.38 mi; at Kenosha Tower "a Nash Co. track (i. p. 1931)" going off west at the
+  C&NW's crossing; the "51st St. Siding: i. b. 1942, 1947", a stub east of the northbound main; "Nash Co. Connection:
+  i. b. 1947, 1954" east at 61.71 mi. Today's map, which the model has: the C&NW's line across ours on the level at the
+  tower.
+- *Laid* (4 tracks, 2,111 m, all graded: today's ground lies up to 1.3 m below the rails). `nash_west`, the plant's
+  west siding (NOT the North Shore's): off the C&NW's line 68 m short of its crossing of ours, round to the north on
+  125 m, up the west side 15 m from our southbound track, across 60th Street, to a bumping post at 61.38 mi (800 m).
+  `nash_co_spur`, the North Shore's "Nash Co." spur of 1931 (145 m): off the southbound main at s = 98,602 m (61.27 mi)
+  by a switch that trails for southbound trains, north onto the west siding. `nash_east_1` (808 m): on from the dead end
+  of the 51st Street siding (the model's stub at 61.50 mi) south across 52nd Street, under the covered bridge and along
+  the east shops 8.5 m from our northbound track, to a bumping post by the power house. `nash_east_2` (358 m), 5 m
+  beyond it, from a switch south of the bridge.
+- ESTIMATED: every line (to about 4 m), the east tracks' ends. ASSUMED: that the east siding ran on from the 51st
+  Street siding (the bulletin draws that siding as a stub); who owned the west siding and where it left the C&NW;
+  the rails' height. *Left out:* the "Nash Co. Connection" of 61.71 mi (not certainly there in June 1950); the
+  plant's tracks inside its buildings; the 63rd Street siding, the 64th Street team track and Wisconsin Fuel & Supply
+  south of the tower (the first, "i. 1905" and in place in 1963, is not in the model).
+- *Cars:* 17, the same on every run (the owner's wish): automobile and box cars, six on the west siding, seven and four
+  on the east tracks. ASSUMED.
+
+**A strip tower and a track still in our own bed** (`tools/build_scene.py`, `tools/freight_tracks.py`
+`in_bed_points`). The scene builder lets no tower of the power company's strip (5.6 m east of our northbound track)
+stand within 5.5 m of a side track, our own passing tracks and crossovers excepted. The West Line leaves our northbound
+track at 42.15 mi and is 120 m in getting clear of it, so the tower at 42.18 mi would have had no place within the
+40 m it may move and would have been dropped. A freight track's points are therefore no bar to a tower while they lie
+within our own track bed (between our outer tracks and a metre beyond: 496 points, at the West Line's two ends, the
+crossovers, the first metres of each track leaving one of ours). Only those tracks' own points are excepted, so no other
+track's towers can change. Elsewhere east of the line these tracks keep clear of the strip but for their turnouts (the
+towers at 25.79 and 25.88 mi at Northfield are 10 m and 14 m from the team tracks' switches); the four towers of
+today's map that stand on the Oakton interchange's line (20.36 to 20.48 mi, 210 to 560 m west of us: a transmission
+line laid along the old track bed since) will have no place and will go at the next scene build.
+
 **The freight trains' moves between yard and main line** (`data/freight_moves_1950.json`, `tools/build_freight_moves.py`,
 which writes `src/gen/freight_moves.cpp`; the tables are declared in `src/freight_moves.h`). So that a freight can start
 and finish on a yard track and not on the main, each movement between a standing place and the main line is given as

@@ -751,7 +751,7 @@ namespace {
 // between (ESTIMATED to about 5 m).
 const Col NBRICK = K(0.55, 0.30, 0.22), NBRICK2 = K(0.50, 0.28, 0.21), NCREAM = K(0.82, 0.76, 0.63), NCONC = K(0.78, 0.75, 0.68), NROOF = K(0.25, 0.24, 0.23),
           NSASH = K(0.40, 0.41, 0.40), NSKY = K(0.46, 0.52, 0.55), NSTEEL = K(0.30, 0.31, 0.32), NSILVER = K(0.74, 0.76, 0.76), NDOOR = K(0.24, 0.22, 0.20),
-          NCAR = K(0.42, 0.24, 0.17), NBALLAST = K(0.34, 0.32, 0.30), NRAIL = K(0.30, 0.27, 0.24);
+          NCAR = K(0.42, 0.24, 0.17);
 const double NW_U = -19.0, NE_U = 33.0;                                                             // the walls along the tracks
 int NSEQ = 0;
 // factory windows: steel sash of many lights, `share` of them lit at night (the plant worked two shifts)
@@ -1055,16 +1055,9 @@ void nash(MeshBuilder& mb) {
         const double rr[4] = {6.0, 6.0, 6.0, 0.0}, yy[4] = {FY, 8.5, 8.6, 10.2};
         lathe(mb, tu, tv, rr, yy, 4, CLOSE ? 16 : 8, K(0.80, 0.80, 0.78));
     }
-    // ---- the Nash sidings beside the North Shore's tracks (freight cars stand on the 51st Street siding: src/sim.cpp) ----
-    {
-        const double sid[3] = {-12.0, 18.5, 24.0}; const double v0s[3] = {-330.0, -380.0, -300.0}, v1s[3] = {280.0, 380.0, 180.0};
-        for (int k = 0; k < 3; k++) {
-            const double u = sid[k], v0 = v0s[k], v1 = v1s[k];
-            flat(mb, u - 1.6, v0, u + 1.6, v0, u + 1.6, v1, u - 1.6, v1, 0.06, NBALLAST);
-            if (!CLOSE) continue;
-            for (int r = -1; r <= 1; r += 2) { const double ur = u + r * 0.72; box(mb, ur - 0.04, ur + 0.04, v0, v1, 0.06, 0.24, NRAIL, scale(NRAIL, 1.4)); }
-        }
-    }
+    // (The Nash sidings beside the North Shore's tracks are no longer drawn here. Until 0.2.81 they were three flat strips in this
+    // model's own plane, which the ground buried in places; they are side tracks now, graded with the line's others:
+    // data/nash_sidings_1950.json, tools/freight_tracks.py.)
 }
 }   // namespace
 

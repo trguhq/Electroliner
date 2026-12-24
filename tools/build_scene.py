@@ -1289,6 +1289,12 @@ if not LINE:
     _own_pts, _own_rows = _cera.own_points({'ROOT': ROOT, 'STEP': STEP, 'line': line, 'right': np.stack([-tan_[:, 1], tan_[:, 0]], axis=1), 'sb': tracks[:, 3]})
     _own_near = Near(_own_pts, 12.0); _notown = _own_near.dist(_bp[:, :2]) > 0.7
 else: _own_rows = []; _own_near = None; _notown = np.ones(len(_bp), bool)
+# Nor is one of the freight tracks (tools/freight_tracks.py) a bar to a tower while it still lies in our own track bed: the first metres of a track
+# leaving one of ours (the West Line at 42.15 mi runs 120 m before it is clear of our northbound track), a crossover, a track crossing ours. The
+# strip stands 5.6 m from our northbound track itself. Only those tracks' own points are taken out, so no other track's tower is touched.
+if not LINE:
+    _fbed = _ft.in_bed_points(ROOT)
+    if len(_fbed): _n0 = int(_notown.sum()); _notown &= Near(_fbed, 12.0).dist(_bp[:, :2]) > 0.7; print('side-track points that are freight tracks still in our own track bed (no bar to a tower of the strip): %d' % (_n0 - int(_notown.sum())))
 near_steel_twr = Near(_bp[_notown & ((_bk & 1) == 1)][:, :2], 12.0); near_track_twr = Near(_bp[_notown][:, :2], 12.0)
 print('side-track points that are our own passing tracks and crossovers (no bar to a tower of the strip): %d of %d' % ((~_notown).sum(), len(_bp)))
 def tower_on_track(pts, s, lat, half):
