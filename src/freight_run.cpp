@@ -27,7 +27,7 @@ namespace {
 const double MILE = 1609.344;
 // where the middle of the train stands (model miles: metres along the line / 1609.344), when it leaves, and how many
 // minutes before that it is to be standing there
-struct Stop { float mile; unsigned char h, m; float stand; };
+struct Stop { float mile; unsigned char h, m; float stand; signed char point; };      // point: which of POINTS it is at (-1: a stand in a passing track)
 // head, tail: the vehicles at its front and rear as the standing cars are written (a letter for the kind, a digit for the
 // paint: src/sim.cpp, STUB_CUTS); pool: the cars between are drawn from these, nmin to nmax of them
 struct Run {
@@ -40,25 +40,40 @@ struct Run {
 const Stop STOPS[] = {
     // 951, the Racine turn north: out behind the first northbound Electroliner (which leaves North Chicago Junction at
     // 9:04), eight minutes at Kenosha by the Nash plant, at Racine a quarter of an hour ahead of the next train north
-    {43.00f, 9, 9, 0}, {61.30f, 9, 54, 8.0f}, {69.90f, 10, 14, 0.5f},
+    {43.00f, 9, 9, 0, 2}, {61.30f, 9, 54, 8.0f, 4}, {69.90f, 10, 14, 0.5f, 5},
     // 952, the same job home: out of Racine behind the 12:32, six minutes at Kenosha
-    {69.90f, 12, 36, 0}, {61.20f, 13, 6, 6.0f}, {41.95f, 13, 48, 0.5f},
+    {69.90f, 12, 36, 0, 5}, {61.20f, 13, 6, 6.0f, 4}, {41.95f, 13, 48, 0.5f, 1},
     // 953, the Skokie Valley local south with a trolley-battery locomotive, to the North Western's interchange at Oakton Street
-    {41.90f, 9, 15, 0}, {20.45f, 10, 2, 0.5f},
+    {41.90f, 9, 15, 0, 1}, {20.45f, 10, 2, 0.5f, 0},
     // 954, the local home: it leaves ahead of the 3 p.m. limited, stands in the passing track at Northbrook while that train
     // goes by, and follows it
-    {20.45f, 15, 17, 0}, {28.56f, 15, 46, 9.0f}, {42.00f, 16, 20, 0.5f},
+    {20.45f, 15, 17, 0, 0}, {28.56f, 15, 46, 9.0f, -1}, {42.00f, 16, 20, 0.5f, 1},
     // 955, the Zion way freight, caboose first: into the passing track at Zion, where it stands while the noon Electroliner
     // goes by
-    {43.00f, 11, 7, 0}, {52.12f, 12, 40, 70.0f},
+    {43.00f, 11, 7, 0, 2}, {52.12f, 12, 40, 70.0f, 3},
     // 956, the way freight home (so timed that the 1:19 train out of North Chicago Junction is away before it comes by)
-    {52.05f, 13, 1, 0}, {41.95f, 13, 27, 0.5f},
+    {52.05f, 13, 1, 0, 3}, {41.95f, 13, 27, 0.5f, 1},
     // 957, coal for Great Lakes: off the North Western at Oakton Street late in the evening, into the passing track at
     // Northbrook for the 11 p.m. train, at Great Lakes just after midnight
-    {20.45f, 22, 16, 0}, {28.56f, 23, 16, 22.0f}, {42.00f, 24, 4, 0.5f},
+    {20.45f, 22, 16, 0, 0}, {28.56f, 23, 16, 22.0f, -1}, {42.00f, 24, 4, 0.5f, 1},
     // 958, the empties back before the first morning trains
-    {41.90f, 1, 10, 0}, {20.45f, 2, 20, 0.5f},
+    {41.90f, 1, 10, 0, 1}, {20.45f, 2, 20, 0.5f, 0},
 };
+// Where the front of a train the player drives stands at each place of the jobs (model miles), by name: one place for both
+// directions (a train going north stands south of it, one going south north of it).
+struct Point { float mile; const char* name; };
+const Point POINTS[] = {
+    {20.45f, "Oakton Street interchange"}, {41.90f, "Pettibone Yard, south end"}, {43.00f, "Pettibone Yard, north end"},
+    {52.10f, "Zion (freight)"}, {61.40f, "Kenosha, Nash plant"}, {69.90f, "Racine interchange"},
+};
+const int NPOINTS = (int)(sizeof POINTS / sizeof POINTS[0]);
+// ASSUMED weights, kg: the locomotives (459 and 458 about 100 short tons, the trolley-battery pair 65, a steeple cab 50:
+// the last from CERA Bulletin 107, the others not found), a car empty and what it carries full (box 21 + 45 t and the
+// like), a caboose 18 t. LOAD: how full a job's cars are on the whole (coal north full, its empties home empty, the
+// rest half and half).
+const float TARE[FR_KINDS] = {21000, 24000, 26000, 20000, 22000, 19000, 20000, 18000, 90700, 90700, 59000, 45400};
+const float CARRY[FR_KINDS] = {45000, 36000, 36000, 50000, 45000, 36000, 45000, 0, 0, 0, 0, 0};
+const float LOAD[] = {0.55f, 0.55f, 0.55f, 0.55f, 0.5f, 0.5f, 1.0f, 0.0f};
 const char GENERAL_N[] = "a0a1a2a3a0a1b0b1b2b3b4b5b6b7b8b9r0r1g0g1t0t1f0h0h2";
 const char GENERAL_S[] = "b0b1b2b3b4b5b6b7b8b9a0a1r0r1r2g2g3t2t3f1f2h1";
 const char LOCAL_S[] = "b0b2b4b6b8g0g1g2h1h3t0t1t2f0r1";
@@ -123,3 +138,24 @@ bool freight_run_takes(int run, double from, double to) {
     return false;
 }
 const char* freight_run_name(int run) { return RUNS[run].name; }
+double freight_run_mass(int run, double* locos) {
+    ready(run); double all = 0, loco = 0;
+    for (int k = 0; k < NCARS[run]; k++) { const int kind = CARS[run][k].kind; const double m = TARE[kind] + LOAD[run] * CARRY[kind]; all += m; if (kind >= FR_LOCO_459) loco += m; }
+    if (locos) *locos = loco;
+    return all;
+}
+int freight_points() { return NPOINTS; }
+double freight_point_s(int i) { return POINTS[i].mile * MILE; }
+const char* freight_point_name(int i) { return POINTS[i].name; }
+int freight_run_calls(int run, int* point, int* time, int max) {
+    const Run& R = RUNS[run]; int n = 0;
+    for (int j = 0; j < R.n && n < max; j++) {
+        const Stop& S = STOPS[R.first + j]; if (S.point < 0) continue;
+        point[n] = S.point; time[n] = S.h * 3600 + S.m * 60 - (j == R.n - 1 ? (int)(S.stand * 60) : 0); n++;
+    }
+    return n;
+}
+int freight_run_no(int run) { return RUNS[run].no; }
+int freight_run_dir(int run) { return RUNS[run].dir; }
+int freight_run_days(int run) { return RUNS[run].days; }
+

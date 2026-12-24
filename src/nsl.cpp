@@ -395,10 +395,10 @@ bool nsl_siding_waiting(const Nsl& c, int k) {
     for (const NslTrain& t : c.trains) if (t.live && t.clear && t.aside && t.s > SIDING[k][0] - 120 && t.s < SIDING[k][1] + 120) return true;
     return false;
 }
-void nsl_player(Nsl& c, double front, int dir, double len, double v, bool electroliner) {
+void nsl_player(Nsl& c, double front, int dir, double len, double v, bool electroliner, bool freight) {
     PL_FRONT = front; PL_DIR = dir; PL_LEN = len; PL_V = v;
-    PL_RANK = electroliner ? 3 : 0;
-    if (!electroliner) for (int i = 0; i < TT_NTRAINS; i++) if (TT_TRAINS[i].no == c.playerNo) { PL_RANK = rank_of(TT_TRAINS[i].kind); if (PL_RANK == 3) PL_RANK = 2; break; }
+    PL_RANK = freight ? -1 : electroliner ? 3 : 0;         // (a freight: below every passenger train, each of which it clears the main for)
+    if (!electroliner && !freight) for (int i = 0; i < TT_NTRAINS; i++) if (TT_TRAINS[i].no == c.playerNo) { PL_RANK = rank_of(TT_TRAINS[i].kind); if (PL_RANK == 3) PL_RANK = 2; break; }
 }
 static void find_sidings(const RouteData&) {
     NSIDING = 0;
@@ -773,12 +773,27 @@ void nsl_step(Nsl& c, const RouteData& rd, double clock, int weekday, bool dst) 
                     double gap = (PL_FRONT - T.dir * PL_LEN - n.s) * T.dir;                             // from my front to its rear
                     if (ORD_STAGE == 0 && gap > 0 && gap < 14000 && mine > PL_V + 1.5 && gap / (mine - PL_V) < 600)
                         { int q = siding_ahead(T.dir, PL_FRONT, T.dir < 0 ? -1e9 : 1e9, 500, PL_LEN, true); if (q >= 0) { ORD_STAGE = 1; ORD_SID = q; ORD_TT = i; ORD_NO = T.no; } }
+                    // (After 0.2.81.) A freight the player drives is put into the last passing track it will come to before this
+                    // train is upon it. As it nears one (its first switch within 2.5 km), if this train, within 20 km and gaining,
+                    // would come up with it inside forty minutes and before it could reach the next passing track beyond, it is
+                    // ordered in there, however far off this train still is: north of Northbrook there is no other for 24 miles.
+                    if (PL_RANK < 0 && ORD_STAGE == 0 && gap > 0 && gap < 20000 && mine > PL_V + 1.5) {
+                        const int q = siding_ahead(T.dir, PL_FRONT, T.dir < 0 ? -1e9 : 1e9, 500, PL_LEN, true);
+                        if (q >= 0 && ((T.dir > 0 ? SIDING[q][0] : SIDING[q][1]) - PL_FRONT) * T.dir < 2500) {
+                            const int r = siding_ahead(T.dir, T.dir > 0 ? SIDING[q][1] : SIDING[q][0], T.dir < 0 ? -1e9 : 1e9, 500, PL_LEN, true);
+                            const double toNext = r >= 0 ? ((T.dir > 0 ? SIDING[r][1] : SIDING[r][0]) - PL_FRONT) * T.dir : 1e12;
+                            if (gap / (mine - PL_V) < m_min(toNext / m_max(PL_V, 8.0) + 120, 2400.0)) { ORD_STAGE = 1; ORD_SID = q; ORD_TT = i; ORD_NO = T.no; }
+                        }
+                    }
+                    // (and standing there told to go on, it is held for another better train within ten minutes of it)
+                    if (PL_RANK < 0 && ORD_STAGE == 3 && plClear && PL_V < 0.5 && ORD_TT != i && gap > 0 && gap < 20000 && mine > 1.5 && gap / mine < 600) { ORD_STAGE = 2; ORD_TT = i; ORD_NO = T.no; }
                     if (ORD_STAGE >= 1 && ORD_TT == i) {
                         ORD_SEEN = true;
                         if (ORD_STAGE < 3 && (n.s - T.dir * len - PL_FRONT) * T.dir > 100) ORD_STAGE = 3;      // its rear is past my front: it has gone by
                     }
                 }
-                if (PL_DIR == T.dir && PL_LEN > 0 && PL_V > 4 && !TT_ASIDE[i]) {                        // the player's train coming up behind, and gaining
+                // (a passenger train does not clear the main for a freight the player drives: that freight follows it, by the signals)
+                if (PL_DIR == T.dir && PL_LEN > 0 && PL_V > 4 && !TT_ASIDE[i] && !(PL_RANK < 0 && rank_of(T.kind) > PL_RANK)) {      // the player's train coming up behind, and gaining
                     double gap = (n.s - T.dir * len - PL_FRONT) * T.dir;                                // from its front to my rear
                     // (ten minutes before it would be caught, so that it is inside and standing in good time)
                     if (gap > 0 && gap < 14000 && PL_V > mine + 1.5 && gap / (PL_V - mine) < 600) {
@@ -922,6 +937,22 @@ Placement nsl_car_placement(const Nsl& c, const RouteData& rd, int train, int ca
     V3 fwd = normalize(a - b);
     Placement p; p.o = (a + b) * 0.5; p.x = normalize(cross(fwd, V3{0, 1, 0})); p.y = cross(p.x, fwd); p.z = fwd * -1.0;
     *type = (car == 1 && t.lead) ? 3 + t.lead : ((t.no * 5 + car * 3) & 3);      // the odd car rides second; the coaches carry four different numbers
+    return p;
+}
+// A vehicle of a freight train driven by the player (run: whose train it is; car 0 leading), the train's front at frontS.
+Placement nsl_place_freight(const RouteData& rd, double frontS, int dir, int run, int car, int* kind, int* livery, double* mid) {
+    int n = 0; const FreightCar& f = freight_run_cars(run, &n)[car];
+    const double m = frontS - dir * f.mid;
+    auto at = [&](double s) {
+        Frame fr;
+        if (dir < 0 && route_alt_frame(rd, s, fr)) return fr.p;
+        fr = route_frame(rd, s);
+        return dir > 0 ? fr.p + fr.r * route_player_northbound(rd, s) : fr.p + fr.r * route_player_southbound(rd, s);
+    };
+    const V3 a = at(m + dir * f.truckC / 2), b = at(m - dir * f.truckC / 2);
+    const V3 fwd = normalize(a - b) * (f.turned ? -1.0 : 1.0);
+    Placement p; p.o = (a + b) * 0.5; p.x = normalize(cross(fwd, V3{0, 1, 0})); p.y = cross(p.x, fwd); p.z = fwd * -1.0;
+    *kind = f.kind; *livery = f.livery; if (mid) *mid = m;
     return p;
 }
 Placement nsl_place_car(const RouteData& rd, double frontS, int dir, int car, int cars, int* type) {

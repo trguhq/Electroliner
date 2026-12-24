@@ -21,6 +21,7 @@ EXPORT(el_stop_area) void el_stop_area(int i) { sim_stop_area(i); }
 EXPORT(el_player_train) void el_player_train(int no) { sim_player_train(no); }
 EXPORT(el_consist) void el_consist(int cars) { sim_consist(cars); }
 EXPORT(el_consist_cta) void el_consist_cta(int cars) { sim_consist_cta(cars); }
+EXPORT(el_consist_freight) void el_consist_freight(int run) { sim_consist_freight(run); }      // the freight train of that run (web/freight.json lists them in the same order); -1: not a freight
 EXPORT(el_look) void el_look(double yaw, double pitch) { sim_look(yaw, pitch); }
 EXPORT(el_key) void el_key(int key, int down) { sim_key(key, down); }
 EXPORT(el_frame) void el_frame(double dt, int w, int h) { sim_frame(dt, w, h); }

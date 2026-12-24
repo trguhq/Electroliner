@@ -32,3 +32,5 @@ void freight_build_working(MeshBuilder& mb, int kind, int livery, int lod);
 bool freight_pole(int kind, V3& base, V3& rest, double& behindMid);
 bool freight_headlamp(int kind, V3& lamp);
 bool freight_build_glow(MeshBuilder& mb, int kind);
+// where the eye is at the right-hand front window of a locomotive's cab, or at the caboose's cupola window (false: the kind has neither)
+bool freight_cab_eye(int kind, V3& eye);

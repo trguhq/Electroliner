@@ -324,6 +324,11 @@ const VQ = '?v=' + (new URL(document.currentScript.src).searchParams.get('v') ||
     try { const r = await fetch('timetable.json' + VQ, i ? { cache: 'reload' } : {}); if (!r.ok) throw new Error('HTTP ' + r.status); timetable = await r.json(); ttMissing = !(timetable && timetable.trains && timetable.trains.length); }
     catch (e) { console.error('timetable.json: ' + e.message); await new Promise((ok) => setTimeout(ok, 700 * (i + 1))); }
   }
+  // The freight runs and the places they begin and end (freight.json, written out of the simulator's own tables by
+  // tools/shot: FREIGHTJSON). Without it the freight train has free runs only.
+  let freight = null;
+  try { const r = await fetch('freight.json' + VQ); if (r.ok) freight = await r.json(); } catch (e) { console.error('freight.json: ' + e.message); }
+  if (!(freight && freight.trains && freight.points && freight.places)) freight = null;
   const loadImage = (src) => new Promise((ok) => { const im = new Image(); im.onload = () => ok(im); im.onerror = () => ok(null); im.src = src; });
   let M = maps;                                         // the maps of the line in use
   const IMGS = {};
@@ -335,6 +340,7 @@ const VQ = '?v=' + (new URL(document.currentScript.src).searchParams.get('v') ||
   const TRAINS = [
     { id: 'electroliner', name: 'Electroliner', img: 'train_electroliner.png', about: 'The articulated streamliners of 1941: five trips each way a day, Chicago to Milwaukee.', kinds: ['electroliner'], cars: () => 0 },
     { id: 'coach', name: 'Steel coaches, 700 series', img: 'train_coach.png', about: 'The standard cars of 1928–30 on every other train: limiteds, expresses and locals.', kinds: ['limited', 'express', 'local'], cars: (tr) => (tr && tr.kind === 'local' ? 2 : 3) },
+    { id: 'freight', name: 'Freight train', img: 'train_freight.png', about: 'An electric locomotive and its train on one of the jobs out of Pettibone Yard: the Racine turn, the locals, coal for Great Lakes. Slow to start, slower to stop, and it clears the main for every passenger train.', kinds: ['freight'], cars: () => 0, freight: (tr) => (tr && tr.run >= 0 ? tr.run : 0) },
     { id: 'cta', name: 'CTA Evanston Express', img: 'train_cta.png', about: 'Rush hours on weekdays: Linden Avenue, Wilmette, through Evanston to Howard, then express to the Loop and round it, in a train of 4000-series cars.', kinds: ['Evanston Express'], cars: () => 0, ctaCars: () => 4, lines: [EVL] },
     { id: 'camera', name: 'Free camera', img: 'camera.svg', about: 'No train of your own: start at any station and walk or fly anywhere along the line, at any hour, while the timetable trains run. W A S D move, Q and E down and up, Shift faster, right-drag to look.', kinds: [], cars: () => 0, camera: true, lines: EVL ? [0, EVL] : [0] },
   ];
@@ -505,27 +511,52 @@ const VQ = '?v=' + (new URL(document.currentScript.src).searchParams.get('v') ||
     return out;
   };
   const secOf = (hhmm) => { const [h, m] = hhmm.split(':').map(Number); return h * 3600 + m * 60; };
+  // A freight's places, as the simulator lists them for it (src/sim.cpp, station_marks): the stations north of Howard Street
+  // (it does not go on the 'L') and among them, in order along the line, the places its jobs begin and end. A place that is
+  // no station is put on the maps between the stations either side of it. If the list does not agree with the simulator's
+  // own (freight.json's "places") the jobs are left out and the freight has free runs between stations only.
+  let freightJobs = false;
+  const freightStops = () => {
+    const howardS = (ALLSTOPS.find((s) => s.name === 'Howard Street') || { s: 1e9 }).s;
+    const st = ALLSTOPS.filter((s) => !s.l && s.s > howardS + 500);
+    freightJobs = false;
+    if (!freight || lineNow !== 0) return st;
+    const all = st.slice();
+    for (const p of freight.points) {
+      let a = null, b = null;
+      for (const q of st) { if (q.s <= p.s) a = q; else if (!b) b = q; }
+      a = a || b; b = b || a; if (!a) continue;
+      const k = b.s > a.s ? (p.s - a.s) / (b.s - a.s) : 0;
+      all.push({ name: p.name, s: p.s, x: a.x + (b.x - a.x) * k, y: a.y + (b.y - a.y) * k, local: false, freight: true });
+    }
+    all.sort((a, b) => a.s - b.s);
+    freightJobs = all.length === freight.places.length && all.every((q, i) => Math.abs(q.s - freight.places[i]) < 150);
+    if (!freightJobs) console.error('freight.json: its places do not agree with the stations here; the freight jobs are left out');
+    return freightJobs ? all : st;
+  };
   let SCHED = [];
   const OFF_LINE = new Set(['North Chicago Junction', 'Tenth Street']);       // a Shore Line train is on this line again there, after going round by Evanston: not part of a run that can be driven here
   const chooseTrain = (kind) => {
     menu.kind = kind; menu.train = null; menu.from = menu.to = -1; menu.whole = true;
     // the simulator numbers stations for each kind of train: the Electroliner's, a coach train's (with the
     // locals), a CTA train's (every station, the 'L' ones too; it runs only as far as Howard Street)
-    ST = ALLSTOPS.filter((s) => kind.id === 'cta' || kind.camera || (!s.l && (kind.id !== 'electroliner' || !s.local))); STATIONS = ST.map((s) => s.name);
+    ST = ALLSTOPS.filter((s) => kind.id === 'cta' || kind.camera || (!s.l && (kind.id !== 'electroliner' || !s.local)));
+    if (kind.id === 'freight') ST = freightStops();
+    STATIONS = ST.map((s) => s.name);
     document.body.classList.toggle('camchoice', !!kind.camera);
     // On a phone or tablet the whole run is chosen to begin with, so that Start is live at once (it stood grey until
     // two stations had been picked, which is fiddly with a finger); either end can still be changed.
     if (touchy && ST.length > 1) { menu.from = 0; menu.to = kind.camera ? -1 : ST.length - 1; menu.whole = !!kind.camera; }
     const howardS = (ALLSTOPS.find((s) => s.name === 'Howard Street') || { s: 1e9 }).s;
     for (const id of ['from', 'to']) $(id).innerHTML = '<option value="-1">— choose on the map or here —</option>' + STATIONS.map((n, i) => (kind.id === 'cta' && lineNow === 0 && ST[i].s > howardS + 100 ? '' : `<option value="${i}">${n}</option>`)).join('');
-    SCHED = timetable.trains.concat(kind.id === 'cta' ? ctaTrains() : []).filter((tr) => kind.kinds.includes(tr.kind || 'electroliner')).map((tr) => {
+    SCHED = timetable.trains.concat(kind.id === 'cta' ? ctaTrains() : []).concat(kind.id === 'freight' && freightJobs ? freight.trains : []).filter((tr) => kind.kinds.includes(tr.kind || 'electroliner')).map((tr) => {
       let t0 = -1;
       const stops = tr.stops.filter((st) => !(tr.route === 'shore' && OFF_LINE.has(st.station))).map((st) => { let t = secOf(st.time); if (t < t0) t += 86400; t0 = t; return { i: STATIONS.indexOf(st.station), name: st.station, t }; }).filter((st) => st.i >= 0);
       return stops.length >= 2 ? { tr, stops } : null;
     }).filter(Boolean).sort((a, b) => a.stops[0].t - b.stops[0].t);
     $('sched').innerHTML = '<option value="-1">' + (ttMissing ? 'Free runs only: the timetable could not be loaded (reload the page to try again)' : 'Free run — any stations, any time') + '</option>' + SCHED.map((sc, k) => {
       const a = sc.stops[0], b = sc.stops[sc.stops.length - 1];
-      return `<option value="${k}">${clock12(a.t)} · No. ${sc.tr.no}${kind.id === 'electroliner' ? '' : ' ' + sc.tr.kind} · ${a.name} to ${b.name}</option>`;
+      return `<option value="${k}">${clock12(a.t)} · No. ${sc.tr.no}${sc.tr.name ? ', ' + sc.tr.name : kind.id === 'electroliner' ? '' : ' ' + sc.tr.kind} · ${a.name} to ${b.name}</option>`;
     }).join('');
     $('sched').value = -1;
     for (const b of document.querySelectorAll('.train')) b.classList.toggle('on', b.dataset.id === kind.id);
@@ -806,6 +837,7 @@ const VQ = '?v=' + (new URL(document.currentScript.src).searchParams.get('v') ||
       const st = ST[menu.from];
       wasm.el_other_trains(1); othersOn = true; if (wasm.el_player_train) wasm.el_player_train(0);
       if (wasm.el_consist_cta) wasm.el_consist_cta(0); if (wasm.el_consist) wasm.el_consist(0); if (wasm.el_field_shunts) wasm.el_field_shunts(0);
+      if (wasm.el_consist_freight) wasm.el_consist_freight(-1);
       if (wasm.el_stop_areas) wasm.el_stop_areas(0);
       wasm.el_free_camera(st.s, t.y, t.doy, t.seconds, t.zone.dst); if (resetLook) resetLook();
       run = { date: t.date, seconds: t.seconds, cam: { s: st.s, name: st.name, i: menu.from }, cfg: null, free: null, sched: null };
@@ -817,10 +849,11 @@ const VQ = '?v=' + (new URL(document.currentScript.src).searchParams.get('v') ||
     if (wasm.el_consist_cta) wasm.el_consist_cta(menu.kind.ctaCars ? menu.kind.ctaCars(menu.train && menu.train.tr) : 0);
     if (wasm.el_field_shunts) wasm.el_field_shunts(menu.kind.id === 'electroliner' && $('shunts').checked ? 1 : 0);
     if (wasm.el_consist) wasm.el_consist(menu.kind.cars(menu.train && menu.train.tr));      // other trains keep their service on scheduled runs; a free run has the line to itself
-    if (wasm.el_freight_seed) wasm.el_freight_seed(1 + Math.floor(Math.random() * 2147483646));      // the freight cars standing on the sidings are other cars each run
+    if (wasm.el_freight_seed) wasm.el_freight_seed(1 + Math.floor(Math.random() * 2147483646));      // the freight cars standing on the sidings, and a freight train's own, are other cars each run
+    if (wasm.el_consist_freight) wasm.el_consist_freight(menu.kind.freight ? menu.kind.freight(menu.train && menu.train.tr) : -1);      // (after the seed: a freight's train is made up by it)
     wasm.el_configure(menu.from, menu.to, t.y, t.doy, t.seconds, t.zone.dst); if (resetLook) resetLook();
     const cfg = [menu.from, menu.to, t.y, t.doy, t.seconds, t.zone.dst];
-    run = { date: t.date, seconds: t.seconds, cfg, free: menu.train ? null : freeCard(cfg), sched: menu.train ? { no: menu.train.tr.no, what: menu.kind.id === 'electroliner' ? 'Electroliner' : menu.train.tr.kind[0].toUpperCase() + menu.train.tr.kind.slice(1), stops: menu.train.stops.map((st) => ({ ...st, at: null })) } : null };
+    run = { date: t.date, seconds: t.seconds, cfg, free: menu.train ? null : freeCard(cfg), sched: menu.train ? { no: menu.train.tr.no, what: menu.train.tr.name || (menu.kind.id === 'electroliner' ? 'Electroliner' : menu.train.tr.kind[0].toUpperCase() + menu.train.tr.kind.slice(1)), stops: menu.train.stops.map((st) => ({ ...st, at: null })) } : null };
     if (run.sched) { run.sched.stops[0].at = -1; run.sched.tick = 0; }      // starts from here
     setView(null); openMenu(false);
   };
@@ -1379,6 +1412,21 @@ const VQ = '?v=' + (new URL(document.currentScript.src).searchParams.get('v') ||
         const hand = (a, r) => (20 + r * Math.sin(a)).toFixed(2) + ' ' + (20 - r * Math.cos(a)).toFixed(2);
         const m = mins % 60, hr = (mins / 60) % 12;
         $('hvhands').setAttribute('d', 'M20 20L' + hand(hr / 12 * 2 * Math.PI, 9) + 'M20 20L' + hand(m / 60 * 2 * Math.PI, 13.5));
+      }
+    }
+    {   // a dispatcher's order (into the passing track and wait: a better train is to go by), in large letters under the time.
+        // The small HUD's own line for it is not shown while this panel is up, so without this row the order went unseen.
+      const st = h[24] > 0 ? 0 : h[21] | 0, or = $('hvor');
+      or.classList.toggle('hidden', !st);
+      if (st) {
+        const no = 'No. ' + (h[23] | 0), [n, u] = st === 1 ? dist(h[22]) : [st === 2 ? 'WAIT' : 'GO', ''];
+        $('hvord').textContent = n; $('hvoru').textContent = u;
+        $('hvort').textContent = st === 1 ? 'ORDER: take the passing track ahead and wait in it. ' + no + ' is to pass you.'
+          : st === 2 ? 'In the clear. Wait on the passing track: ' + no + ' is to pass.' : no + ' has gone by. Proceed when the signal clears.';
+      }
+      if (st !== hvEl.ord) {      // (a new order, or its next stage: the row flashes a few times to be seen)
+        hvEl.ord = st; or.classList.remove('new');
+        if (st) { void or.offsetWidth; or.classList.add('new'); }
       }
     }
     const ns = h[25] | 0, stOk = h[8] >= 0 && ns > 0 && !!STATIONS[ns - 1];

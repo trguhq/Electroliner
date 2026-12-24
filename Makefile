@@ -85,6 +85,13 @@ serve: all
 route:
 	python3 tools/build_route.py $(if $(FETCH),--fetch)
 
+# The freight runs for the chooser (web/freight.json), written out of the simulator's own tables (src/freight_run.cpp):
+# run it after any change to the freight timetable or to the stations.
+freightjson: build/shot
+	FREIGHTJSON=1 ./build/shot build/freightjson none | sed -n '/^{/,$$p' > web/freight.json.new
+	python3 -c "import json; f = json.load(open('web/freight.json.new')); assert f['trains'] and f['points'] and f['places']"
+	mv web/freight.json.new web/freight.json
+
 towers:
 	python3 tools/build_switch_towers.py
 	python3 tools/check_switch_towers.py | sed -n '/^Summary/,$$p'

@@ -39,6 +39,12 @@ const double CTA_ACCEL = 0.715;             // SOURCE CERA, Chicago's Rapid Tran
 const double CTA_BRAKE = 0.715;             // SOURCE the same: about 1.6 mph/s in service, "a higher rate in emergency"
 const double CTA_EMERGENCY = 1.12;          // ASSUMED 2.5 mph/s
 const double CTA_TOP = 50 * 0.44704;        // ASSUMED: downhill
+// A freight train behind the line's electric locomotives (after 0.2.81). ASSUMED throughout, no figures found: every axle
+// of a locomotive driven, a quarter of its weight got on the rail from a stand; that effort held to 12 mph and falling
+// away as a passenger car's does, to meet a light train's resistance at 50 mph; 40 mph the most it is let run; the
+// automatic air brake on a long train of freight cars half a coach's rate in service.
+const double FREIGHT_ADHESION = 0.25, FREIGHT_BASE = 12 * 0.44704, FREIGHT_BALANCE = 50 * 0.44704, FREIGHT_TOP = 40 * 0.44704;
+const double FREIGHT_BRAKE = 0.45, FREIGHT_EMERGENCY = 0.75;
 const double ROT_INERTIA = 1.08;            // ASSUMED rotating mass allowance
 
 struct Train {
@@ -50,7 +56,7 @@ struct Train {
 };
 // What the train being driven can do. The Electroliner's is the default; a train of steel coaches
 // or of CTA cars is set with train_use() (figures and their sources: docs/REFERENCES.md, "Speeds").
-enum { TRAIN_ELECTROLINER, TRAIN_COACHES, TRAIN_CTA };
+enum { TRAIN_ELECTROLINER, TRAIN_COACHES, TRAIN_CTA, TRAIN_FREIGHT };
 struct TrainSpec {
     double mass;            // kg, loaded
     int axles;
@@ -64,6 +70,7 @@ struct TrainSpec {
 };
 const TrainSpec& train_spec();
 void train_use(int kind, int cars, bool fieldShunts = false);      // fieldShunts: the Electroliner as on the test of 21 December 1950
+void train_use_freight(double locos, double mass, int vehicles);   // a freight train: its locomotives' mass and the whole train's, kg, and how many vehicles it has
 double train_resistance(double v);                  // N, level tangent track
 double train_base_speed();                          // m/s: full starting effort is held up to here
 double train_tractive(double v, double lever);      // N

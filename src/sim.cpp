@@ -1099,7 +1099,7 @@ static void cta_tell_player() {
     if (!alt) { f = route_frame(rd, t.s); if (t.dir < 0) f.p = f.p + f.r * route_southbound(rd, t.s); }
     cta_player(g->cta, t.dir > 0 ? 0 : alt ? 4 : 1, t.s, t.dir, train_len(), m_abs(t.v), f.p);
 }
-static double train_len() { return g->ctaCars ? g->ctaCars * (CTA_CAR_L + CTA_CAR_GAP) : g->coachCars ? g->coachCars * (NSL_CAR_L + NSL_CAR_GAP) : TRAIN_LENGTH; }      // the player's train
+static double train_len() { return g->freight ? freight_run_length(g->freight - 1) : g->ctaCars ? g->ctaCars * (CTA_CAR_L + CTA_CAR_GAP) : g->coachCars ? g->coachCars * (NSL_CAR_L + NSL_CAR_GAP) : TRAIN_LENGTH; }      // the player's train
 // The two families of trains the computer runs know of one another (after 0.2.63). The CTA's are told of each of the North
 // Shore's that is on the tracks their courses use, as they are told of the player's (clear: as a run begins, whatever the
 // filling of the CTA's lines left in the way of one is taken off); the North Shore's ask what the CTA has on the track
@@ -1238,7 +1238,10 @@ static double curve_limit(const RouteData& rd, double s, int dir) {
 }
 static double limit_at(const RouteData& rd, double s, int dir) {
     s = m_clamp(s, 20.0, route_length(rd) - 20);
-    return m_min(zone_limit(s, dir, g->ctaCars != 0), curve_limit(rd, s, dir));
+    const double l = m_min(zone_limit(s, dir, g->ctaCars != 0), curve_limit(rd, s, dir));
+    if (!g->freight) return l;
+    double a, top; freight_run_perf(g->freight - 1, &a, &top);      // (a freight: no more than its job is let run, whatever the line allows: 35 mph, a way freight 30, coal 25)
+    return m_min(l, top);
 }
 // the same for a train of either class, whatever the player drives: what the computer-run trains keep on the line's own tracks (src/limits.h)
 double sim_line_limit(double s, int dir, int cls) {
@@ -1364,6 +1367,20 @@ static bool saOn, saFlag[MAX_STOPS];
 static int station_marks(double* mark) {
     const SceneData& sc = *g->world.scene;
     int n = 0;
+    if (g->freight) {
+        // A freight: the stations north of Howard Street (it does not go on the 'L'), and among them, in order along the
+        // line, the places its jobs begin and end (src/freight_run.cpp). The page's list for the freight is made the same
+        // way (web/electroliner.js; web/freight.json has the places).
+        int fp = 0; const int nfp = freight_points();
+        for (int i = 0; i <= sc.nstations; i++) {
+            const double s = i < sc.nstations ? sc.stations[i].s : 1e18;
+            while (fp < nfp && freight_point_s(fp) < s && n < MAX_STOPS) { MARK_KIND[n] = -1; mark[n++] = freight_point_s(fp++); }
+            if (i == sc.nstations) break;
+            const int k = sc.stations[i].kind;
+            if (s > ROUTE_HOWARD + 500 && n < MAX_STOPS && (k == STATION_MAIN || k == STATION_STOP || k == STATION_STREET || k == STATION_TERMINAL || k == STATION_LOCAL || k == STATION_HALT)) { MARK_KIND[n] = k; mark[n++] = s - (g->train.dir < 0 ? 40 : 0); }
+        }
+        return n;
+    }
     for (int i = 0; i < sc.nstations && n < MAX_STOPS; i++) {
         int k = sc.stations[i].kind, n0 = n;
         if (k == STATION_MAIN || k == STATION_STOP || k == STATION_STREET || k == STATION_TERMINAL) mark[n++] = sc.stations[i].s;
@@ -2048,6 +2065,9 @@ void sim_other_trains(bool on) { g->ctaOn = on; }
 void sim_hide_sources(int mask) { if (g->world.hideSrc != (unsigned short)mask) { g->world.hideSrc = (unsigned short)mask; world_reload(g->world); } }
 void sim_player_train(int no) { g->nsl.playerNo = no; }
 void sim_consist_cta(int cars) { g->ctaCars = cars <= 0 ? 0 : cars < 2 ? 2 : cars > CTA_MAX_CARS ? CTA_MAX_CARS : cars; if (g->ctaCars) g->coachCars = 0; }
+int sim_marks(double* mark, int max) { double m[MAX_STOPS]; const int n = station_marks(m); for (int i = 0; i < n && i < max; i++) mark[i] = m[i]; return n < max ? n : max; }
+// (a freight, on the main line only: the train of one of the freight runs, the locomotive's cab the player's)
+void sim_consist_freight(int run) { g->freight = run < 0 || LINE != LINE_MAIN ? 0 : (run < freight_run_count() ? run : 0) + 1; if (g->freight) g->ctaCars = g->coachCars = 0; }
 void sim_consist(int cars) { g->coachCars = cars <= 0 ? 0 : cars < 2 ? 2 : cars > NSL_MAX_CARS ? NSL_MAX_CARS : cars; }      // the timetable train the player drives (0: none), so the computer does not run it too
 void sim_field_shunts(bool on) { g->fieldShunts = on; }      // the Electroliner with its field shunts connected (the test of 21 December 1950)
 void sim_look(double yaw, double pitch) { g->lookYaw = yaw; g->lookPitch = m_clamp(pitch, -1.45, 1.45); }
@@ -2097,6 +2117,7 @@ static void turn_step(double dt) {
 static bool change_ends(bool walked) {
     Train& t = g->train; const RouteData& rd = *g->world.route;
     if (m_abs(t.v) > 0.05 || g->loopTurned || g->turn) return false;
+    if (g->freight) return false;                                             // (a freight is driven from its head end only: its locomotive is not run round its train)
     if (!walked && at_south_terminal()) { g->turn = 1; g->turnT = 0; route_pocket = 1; return true; }
     double ns = t.s - t.dir * train_len();
     if (ns < 40 || ns > route_length(rd) - 40) return false;
@@ -2119,7 +2140,7 @@ static bool change_ends(bool walked) {
 static const double FREE_START_H = 10, FREE_START_BACK = 45, FREE_REACH = 6000;
 void sim_free_camera(double s, int year, int dayOfYear, double clockSeconds, double dstHours) {
     const RouteData& rd = *g->world.route;
-    g->freeCam = true; g->ctaCars = g->coachCars = 0; g->turn = 0;
+    g->freeCam = true; g->ctaCars = g->coachCars = g->freight = 0; g->turn = 0;
     g->freeS = g->freeS0 = m_clamp(s, 0, route_length(rd));
     // The eye will go where it likes, away from the line: the world is built so that the buildings a train never passes
     // closely (plain walls, a lamp or two) can be modelled in full where the eye comes to them (world_eye, below and in sim_step)
@@ -2206,7 +2227,8 @@ void sim_step(double dt) {
     }
     const RouteData& rd = *g->world.route;
     double before = t.s;
-    train_use(g->ctaCars ? TRAIN_CTA : g->coachCars ? TRAIN_COACHES : TRAIN_ELECTROLINER, g->ctaCars ? g->ctaCars : g->coachCars, g->fieldShunts);
+    if (g->freight) { double locos = 0; const double mass = freight_run_mass(g->freight - 1, &locos); int nv = 0; freight_run_cars(g->freight - 1, &nv); train_use_freight(locos, mass, nv); }
+    else train_use(g->ctaCars ? TRAIN_CTA : g->coachCars ? TRAIN_COACHES : TRAIN_ELECTROLINER, g->ctaCars ? g->ctaCars : g->coachCars, g->fieldShunts);
     for (double left = g->freeCam ? 0 : dt; left > 1e-9;) {              // fixed small steps keep the physics stable
         double h = left > 1.0 / 120 ? 1.0 / 120 : left;
         train_step(t, rd, h);
@@ -2242,7 +2264,7 @@ void sim_step(double dt) {
     }
     cta_tell_player(); cta_tell_others();
     cta_step(g->cta, rd, g->clock, weekday_of(g->year, g->dayOfYear), dt);
-    nsl_player(g->nsl, t.s, t.dir, train_len(), m_abs(t.v), !g->coachCars && !g->ctaCars);
+    nsl_player(g->nsl, t.s, t.dir, train_len(), m_abs(t.v), !g->coachCars && !g->ctaCars && !g->freight, g->freight != 0);
     nsl_step(g->nsl, rd, g->clock, weekday_of(g->year, g->dayOfYear), g->dstHours > 0);
     { Frame pf = train_frame(t, rd, 0), pb = train_frame(t, rd, train_len()); g->branches.on = g->nsl.on; branch_step(g->branches, g->clock, weekday_of(g->year, g->dayOfYear), g->dstHours > 0, pf.p, pb.p); }
     world_update(g->world, g->freeCam ? g->freeS : t.s, 1);
@@ -2407,7 +2429,7 @@ static Frame player_track(const RouteData& rd, double s, int dir) {          // 
 static void stop_areas_draw(const View& v) {
     if (!saOn) return;
     const Train& t = g->train; const RouteData& rd = *g->world.route;
-    const int sig = (t.dir > 0 ? 1 : 2) * 1000000 + g->coachCars * 1000 + g->ctaCars;       // what the marks depend on
+    const int sig = (t.dir > 0 ? 1 : 2) * 1000000 + g->freight * 10000 + g->coachCars * 1000 + g->ctaCars;       // what the marks depend on
     if (sig != saSig) {
         saSig = sig;
         for (Mesh& m : saMesh) if (m.id) mesh_free(m);
@@ -2580,7 +2602,8 @@ static void beams_collect(const View& v, float* env, Beams& bm) {
     if ((BEAM_MODE & 1) && !g->freeCam && (BEAM_CTA || !g->ctaCars)) {     // the driven train's own: at the leading end, whichever way it runs
         bm.self = true;
         if (dark > 0) {
-            if (g->ctaCars) beam_put(env, bm.n++, v, cta_player_car(rd, 0, &type), cta_headlamp(), dark);
+            if (g->freight) { int kind, livery; V3 lamp; const Placement p = nsl_place_freight(rd, g->train.s, g->train.dir, g->freight - 1, 0, &kind, &livery, nullptr); if (freight_headlamp(kind, lamp)) beam_put(env, bm.n++, v, p, lamp, dark); }
+            else if (g->ctaCars) beam_put(env, bm.n++, v, cta_player_car(rd, 0, &type), cta_headlamp(), dark);
             else if (g->coachCars) beam_put(env, bm.n++, v, nsl_place_car(rd, g->train.s, g->train.dir, 0, g->coachCars, &type), nsl_headlamp(), dark);
             else beam_put(env, bm.n++, v, train_body_placement(g->train, rd, 0), train_headlamp(), dark);
         }
@@ -2636,6 +2659,15 @@ void sim_draw(int w, int h) {
         Frame f = A(-train_len() / 2);
         eye = f.p + f.r * -(31.0 * m_max(1.0, train_len() / TRAIN_LENGTH)) + V3{0, 2.4, 0};
         look = f.p + V3{0, 2.2, 0};
+    } else if (g->freight && (g->camera == CAM_CAB || g->camera == CAM_COACH || g->camera == CAM_LOUNGE)) {
+        // a freight: at the right-hand front window of the leading locomotive's cab; or (the coach and lounge views) at the
+        // cupola window of its caboose, looking forward along the train. Eye positions ASSUMED (src/freight.cpp).
+        int nv = 0; const FreightCar* fc = freight_run_cars(g->freight - 1, &nv); int car = 0;
+        if (g->camera != CAM_CAB) for (int c = 0; c < nv; c++) if (fc[c].kind == FR_CABOOSE) car = c;
+        int kind, livery; const Placement b = nsl_place_freight(rd, t.s, t.dir, g->freight - 1, car, &kind, &livery, nullptr);
+        V3 e = {0.8, 3.0, 0}; freight_cab_eye(kind, e);
+        eye = b.o + b.x * e.x + b.y * e.y + b.z * e.z;
+        look = car ? eye + b.z * -70.0 + b.x * 15.0 + b.y * -2.5 : eye + b.z * -70.0 + b.y * -0.9;      // (from the cupola: forward and a little outward, past the car ahead)
     } else if (g->ctaCars && (g->camera == CAM_CAB || g->camera == CAM_COACH || g->camera == CAM_LOUNGE)) {
         // a CTA train: the motorman's cab in the right front corner of the first car, or standing in the
         // aisle of the first car or the second. Eye positions ASSUMED.
@@ -2936,7 +2968,22 @@ void sim_draw(int w, int h) {
         draw_cta_poles(v, ctaP[c], ctaT[c], t.s - t.dir * (c * (CTA_CAR_L + CTA_CAR_GAP) + CTA_CAR_L / 2), t.dir, true);
         if (n < 128) items[n++] = {&g->cta.car[ctaT[c]], ctaP[c], length(ctaP[c].o - eye)};
     }
-    const bool electro = !g->coachCars && !g->ctaCars;
+    // the player's freight train: each vehicle in the form its distance asks for, the locomotives with the trailing pole on the wire
+    static Placement frP[FREIGHT_RUN_MAX_CARS]; static int frK[FREIGHT_RUN_MAX_CARS], frL[FREIGHT_RUN_MAX_CARS]; int frN = 0;
+    if (g->freight) {
+        freight_run_cars(g->freight - 1, &frN);
+        for (int c = 0; c < frN; c++) {
+            double mid; frP[c] = nsl_place_freight(rd, t.s, t.dir, g->freight - 1, c, &frK[c], &frL[c], &mid);
+            if (inside) continue;
+            const double d = length(frP[c].o - eye); const int form = freight_form(d); const bool loco = frK[c] >= FR_LOCO_459;
+            if (form <= FR_NEAR && freight_seen_into(frK[c])) draw(v, freight_inside(frK[c]), frP[c], false, DRAW_INDOOR | DRAW_SHADE);
+            const Mesh& m = loco ? freight_mesh_working(frK[c], frL[c], form) : freight_mesh(frK[c], frL[c], form);
+            draw(v, m, frP[c], false);
+            if (loco) { V3 pb, pr; double behind; if (freight_pole(frK[c], pb, pr, behind)) draw(v, g->nsl.pole, pole_placement(frP[c], pb, pr, mid - t.dir * behind, t.dir, NSL_POLE_LEN), false); }
+            if (form <= FR_NEAR && freight_seen_into(frK[c]) && n < 128) items[n++] = {&m, frP[c], d};      // (its glass, with the other glass by distance)
+        }
+    }
+    const bool electro = !g->coachCars && !g->ctaCars && !g->freight;
     if (electro) for (int i = 0; i < TRAIN_TRUCKS; i++) draw(v, g->meshes.truck, train_truck_placement(t, rd, i), false);
     if (electro && !inside) for (int i = 1; i < TRAIN_TRUCKS - 1; i++) draw(v, g->meshes.gangway, train_truck_placement(t, rd, i), false);
     for (int i = 0; i < TRAIN_TRUCKS - 1 && electro; i++) {
@@ -3142,7 +3189,10 @@ void sim_draw(int w, int h) {
         if (!beams.self) { Frame f = A(1.0); draw(v, g->headBeam, Placement{f.p, f.r, f.u, f.t * -1.0}, true, DRAW_GLOW); }
     }
     // the headlight and the red markers on the rear burn day and night, as on the other trains
-    if (g->ctaCars) {
+    if (g->freight) {
+        if (!inside && frN) { const Mesh* gl = freight_glow(frK[0]); if (gl) draw(v, *gl, frP[0], true, DRAW_GLOW | DRAW_FAR); }
+        if (frN && frK[frN - 1] == FR_CABOOSE) { const Mesh* gl = freight_glow(FR_CABOOSE); if (gl) draw(v, *gl, frP[frN - 1], true, DRAW_GLOW | DRAW_FAR); }
+    } else if (g->ctaCars) {
         if (!inside) draw(v, g->cta.glow[0], ctaP[0], true, DRAW_GLOW | DRAW_FAR);
         draw(v, g->cta.glow[1], ctaP[g->ctaCars - 1], true, DRAW_GLOW | DRAW_FAR);
     } else if (g->coachCars) {
@@ -3163,11 +3213,21 @@ void sim_draw(int w, int h) {
         const double nearC = 0.10, farC = 300;
         envCar[10] = (float)((farC + nearC) / (nearC - farC)); envCar[14] = (float)(2 * farC * nearC / (nearC - farC));
         gfx_layer(envCar);
+        // (a freight: the whole train over the world, the cab or the cupola the eye is in and whatever of the train shows from it)
+        for (int c = 0; c < frN; c++) {
+            const int form = freight_form(length(frP[c].o - eye)); const bool loco = frK[c] >= FR_LOCO_459;
+            if (form <= FR_NEAR && freight_seen_into(frK[c])) draw(v, freight_inside(frK[c]), frP[c], false, DRAW_INDOOR | DRAW_DIM);
+            draw(v, loco ? freight_mesh_working(frK[c], frL[c], form) : freight_mesh(frK[c], frL[c], form), frP[c], false, DRAW_DIM);
+        }
+        for (int c = frN - 1; c >= 0; c--) {
+            const int form = freight_form(length(frP[c].o - eye)); const bool loco = frK[c] >= FR_LOCO_459;
+            if (form <= FR_NEAR && freight_seen_into(frK[c])) draw(v, loco ? freight_mesh_working(frK[c], frL[c], form) : freight_mesh(frK[c], frL[c], form), frP[c], true, DRAW_DIM);
+        }
         for (int c = 0; c < g->coachCars; c++) { draw(v, g->nsl.inside[coachT[c]], coachP[c], false, DRAW_INDOOR | DRAW_DIM); draw(v, g->nsl.car[coachT[c]], coachP[c], false, DRAW_DIM); }
         for (int c = g->coachCars - 1; c >= 0; c--) { draw(v, g->nsl.inside[coachT[c]], coachP[c], true, DRAW_INDOOR | DRAW_DIM); draw(v, g->nsl.car[coachT[c]], coachP[c], true, DRAW_DIM); }
         for (int c = 0; c < g->ctaCars; c++) { draw(v, g->cta.inside[ctaT[c]], ctaP[c], false, DRAW_INDOOR | DRAW_DIM); draw(v, g->cta.car[ctaT[c]], ctaP[c], false, DRAW_DIM); }
         for (int c = g->ctaCars - 1; c >= 0; c--) { draw(v, g->cta.inside[ctaT[c]], ctaP[c], true, DRAW_INDOOR | DRAW_DIM); draw(v, g->cta.car[ctaT[c]], ctaP[c], true, DRAW_DIM); }
-        for (int i = 0; i < TRAIN_TRUCKS - 1 && !g->coachCars && !g->ctaCars; i++) {
+        for (int i = 0; i < TRAIN_TRUCKS - 1 && !g->coachCars && !g->ctaCars && !g->freight; i++) {
             Placement p = train_body_placement(t, rd, i);
             draw(v, i == 0 ? g->meshes.interiorIn : g->meshes.interior[i], p, false, DRAW_INDOOR | DRAW_DIM);
             if (i == 0) { draw(v, g->meshes.cab, p, false, DRAW_DIM); draw(v, g->meshes.dials, p, false, DRAW_INDOOR | DRAW_DIM); }       // the dials are lit after dark
@@ -3185,7 +3245,7 @@ void sim_draw(int w, int h) {
                 }
             }
         }
-        for (int i = TRAIN_TRUCKS - 2; i >= 0 && !g->coachCars && !g->ctaCars; i--) {
+        for (int i = TRAIN_TRUCKS - 2; i >= 0 && !g->coachCars && !g->ctaCars && !g->freight; i--) {
             Placement p = train_body_placement(t, rd, i);
             draw(v, i == 0 ? g->meshes.interiorIn : g->meshes.interior[i], p, true, DRAW_INDOOR | DRAW_DIM);
             if (i == 0) { draw(v, g->meshes.cab, p, true, DRAW_DIM); draw(v, g->meshes.dials, p, true, DRAW_INDOOR | DRAW_DIM); }       // (the dials' glasses)

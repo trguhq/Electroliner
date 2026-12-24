@@ -19,3 +19,21 @@ double freight_run_length(int run);
 void freight_run_perf(int run, double* accel, double* top);      // how it gets up speed from a stand, m/s2, and the most it runs at, m/s
 bool freight_run_takes(int run, double from, double to);         // it takes the passing track that lies between those places along the line
 const char* freight_run_name(int run);
+
+// ---- a freight driven by the player (src/sim.cpp) ----
+// The whole train's mass, kg, and its locomotives' share of it (ASSUMED weights: src/freight_run.cpp).
+double freight_run_mass(int run, double* locos);
+// The places a freight is put on the line and taken off, and where the Racine turn stands at Kenosha: by name, and
+// where the FRONT of the player's train stands there, metres along the line (the same place whichever way it runs). In
+// order along the line. They join the stations in the list of places a freight's run may begin and end.
+int freight_points();
+double freight_point_s(int i);
+const char* freight_point_name(int i);
+// A run as the player drives it: its stops in order (the stands in passing tracks left out: those are taken on the
+// dispatcher's order when a better train is close behind), each the point it is at and the time, seconds after midnight
+// (when it leaves; for the last, when it is due). Returns how many.
+int freight_run_calls(int run, int* point, int* time, int max);
+int freight_run_no(int run);
+int freight_run_dir(int run);
+int freight_run_days(int run);
+

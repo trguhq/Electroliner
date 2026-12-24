@@ -64,6 +64,7 @@ struct Sim {
     Train train;
     int coachCars;                  // 0: the player drives the Electroliner; otherwise a train of this many standard steel cars
     int ctaCars;                    // or, if not 0, a CTA train of this many 4000-series cars (the Evanston Express)
+    int freight;                    // or, if not 0, a freight train: that of this freight run, counted from 1 (src/freight_run.h)
     int turn; double turnT;         // the train being turned on Roosevelt Road's centre track by the computer: the stage, and how long in it
     bool loopTurned; double turnS;  // a CTA train going round the Loop: it has come along Van Buren and turned up Wabash
     double loopA, loopB, loopR; V3 loopC, loopH, loopM;     // the curve at Tower 12: from the southbound line at loopA (heading loopH) round a quarter circle (centre loopC, radius loopR) to ours at loopB (heading loopM)
@@ -148,6 +149,8 @@ void sim_hide_sources(int mask);            // leave out buildings carrying any 
 void sim_player_train(int no);
 void sim_field_shunts(bool on);  // the Electroliner as on the test of 21 December 1950: field shunts connected (105 mph on the level)
 void sim_consist_cta(int cars);  // what the player drives: a CTA train of that many 4000-series cars (0: not)
+int sim_marks(double* mark, int max);  // (tools) the places a run of the train now chosen may begin and end, in order along the line: where its front stands at each
+void sim_consist_freight(int run);      // what the player drives: the freight train of that freight run (src/freight_run.h; -1: not a freight)
 Placement cta_player_car(const RouteData& rd, int car, int* type);       // the player's CTA car `car`, counted from the front
 void sim_consist(int cars);      // what the player drives: 0 the Electroliner, 2-6 a train of that many steel coaches (set before sim_configure)
 int sim_block_aspect(int i);                 // what block signal i shows the player's train: 0 green, 1 yellow, 2 red              // computer-run trains, from the next sim_configure

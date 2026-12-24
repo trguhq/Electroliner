@@ -1239,6 +1239,7 @@ void oe_loco(MB& mb, int lod, bool boxcab) {
 // the ends named by `ends` (1 the -z end, 2 the +z end: the others are blank bulkheads), a driving position at each such
 // end in the right-hand corner. ASSUMED throughout.
 void cab_inside(MB& mb, double W, double L, double F, double top, double zc, const Win* sideNeg, const Win* sidePos, int nside, const Win* endw, int nend, int ends, bool heater) {
+    double sill = top; for (int k = 0; k < nend; k++) if (endw[k].y0 < sill) sill = endw[k].y0;      // the gauges go on the wall under the end windows, not in their glass
     const Col lining = rgb(0.56, 0.61, 0.53), floorc = rgb(0.30, 0.25, 0.20), ceil = rgb(0.68, 0.71, 0.64), iron = rgb(0.11, 0.11, 0.12), grey = rgb(0.27, 0.28, 0.29), seat = rgb(0.22, 0.13, 0.09), brass = rgb(0.66, 0.53, 0.24), dial = rgb(0.86, 0.85, 0.78);
     const Col lamp = rgb(1.0, 0.88, 0.62, 0);
     qf(mb, V3{-W, F, zc - L}, V3{W, F, zc - L}, V3{W, F, zc + L}, V3{-W, F, zc + L}, floorc, V3{0, 1, 0});
@@ -1255,7 +1256,7 @@ void cab_inside(MB& mb, double W, double L, double F, double top, double zc, con
         box(mb, cx + e * 0.36 - 0.015, cx + e * 0.36 + 0.20, F + 1.00, F + 1.025, bz - 0.015, bz + 0.015, brass, ALLF); box(mb, cx + e * 0.36 - 0.015, cx + e * 0.36 + 0.015, F + 1.00, F + 1.025, bz - e * 0.18, bz + e * 0.02, brass, ALLF);
         box(mb, cx - 0.03, cx + 0.03, F, F + 0.58, sz - 0.03, sz + 0.03, grey, ALLF); box(mb, cx - 0.19, cx + 0.19, F + 0.58, F + 0.66, sz - 0.19, sz + 0.19, seat, ALLF);                    // the seat
         for (int k = 0; k < 2; k++) {                                                                                   // two gauges on the end wall
-            const double gx = -e * (0.42 + k * 0.26) * (W > 1.2 ? 1 : 0.8), gy = top - 0.38, r = 0.085, gz = zc + e * (L - 0.02);
+            const double gx = -e * (0.42 + k * 0.26) * (W > 1.2 ? 1 : 0.8), gy = sill - 0.17, r = 0.085, gz = zc + e * (L - 0.02);
             for (int j = 0; j < 8; j++) { const double a0 = TAU * j / 8, a1 = TAU * (j + 1) / 8; tf(mb, V3{gx, gy, gz}, V3{gx + r * m_cos(a0), gy + r * m_sin(a0), gz}, V3{gx + r * m_cos(a1), gy + r * m_sin(a1), gz}, dial, V3{0, 0, -(double)e}); }
         }
     }
@@ -1451,6 +1452,18 @@ bool freight_headlamp(int kind, V3& lamp) {
     case FR_LOCO_458: lamp = V3{0, 3.78, -6.92}; return true;
     case FR_LOCO_455: lamp = V3{0, ST_455.eave - 0.20, -(ST_455.CL + 0.25)}; return true;
     case FR_LOCO_PUP: lamp = V3{0, ST_PUP.eave - 0.20, -(ST_PUP.CL + 0.25)}; return true;
+    default: return false;
+    }
+}
+// ASSUMED: where the motorman's eye is in each locomotive's cab, at the right-hand window of its leading (A) end, and a
+// trainman's at the right-hand window of the caboose's cupola, looking forward along the train.
+bool freight_cab_eye(int kind, V3& eye) {
+    switch (kind) {
+    case FR_LOCO_459: eye = V3{1.10, 3.12, -1.30}; return true;
+    case FR_LOCO_458: eye = V3{0.80, 2.98, -6.20}; return true;
+    case FR_LOCO_455: eye = V3{0.80, 3.12, -1.20}; return true;
+    case FR_LOCO_PUP: eye = V3{1.10, 3.05, -1.30}; return true;
+    case FR_CABOOSE: eye = V3{0.98, 3.80, CB_CZ - 0.30}; return true;
     default: return false;
     }
 }

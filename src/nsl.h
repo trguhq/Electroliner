@@ -42,7 +42,7 @@ void nsl_init(Nsl& c, const RouteData& rd, const SceneData& sc);
 void nsl_reset(Nsl& c, const RouteData& rd, double clock, int weekday, bool dst, bool on);
 void nsl_step(Nsl& c, const RouteData& rd, double clock, int weekday, bool dst);
 // the player's train, which the others keep behind: front, direction, length (0: none to keep clear of)
-void nsl_player(Nsl& c, double front, int dir, double len, double v = 0, bool electroliner = true);
+void nsl_player(Nsl& c, double front, int dir, double len, double v = 0, bool electroliner = true, bool freight = false);      // freight: the player drives a freight train, the lowest class
 // An order to the player's train, when it is the inferior one and a better train is coming up
 // behind: stage 1 take the passing track ahead (dist: metres to its switch), 2 in the clear there:
 // wait, 3 the other train has gone by: proceed; 0 none. no: the train to be let by.
@@ -69,6 +69,8 @@ bool nsl_occupies(const Nsl& c, int dir, double s0, double s1);
 // a train of these cars driven by the player: car `car` (0 leading) of one whose front is at frontS, and which of the car meshes it is
 const double NSL_CAR_L = 16.85, NSL_CAR_GAP = 0.60;
 Placement nsl_place_car(const RouteData& rd, double frontS, int dir, int car, int cars, int* type);
+// a freight train driven by the player: vehicle `car` (0 leading) of the train of freight run `run` (src/freight_run.h), its front at frontS
+Placement nsl_place_freight(const RouteData& rd, double frontS, int dir, int run, int car, int* kind, int* livery, double* mid);
 const double NSL_POLE_LEN = 4.38;    // ASSUMED, from the drawings' roof plan
 bool nsl_pole(int type, V3& base, V3& rest, double& behindMid);
 V3 nsl_headlamp();                      // a leading car's headlight, in the car's own coordinates (its light goes out along -z)

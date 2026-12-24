@@ -12,6 +12,10 @@ void train_use(int kind, int cars, bool fieldShunts) {
     else SPEC = {TRAIN_MASS, 10, 0.55, 3, BALANCE_SPEED, BASE_SPEED, ACCEL_MAX, BRAKE_SERVICE, BRAKE_EMERGENCY, TOP_SPEED, fieldShunts ? SHUNT_BALANCE : 0};
 }
 
+void train_use_freight(double locos, double mass, int vehicles) {
+    SPEC = {mass, 4 * vehicles, 1.0, (double)(vehicles - 1), FREIGHT_BALANCE, FREIGHT_BASE, FREIGHT_ADHESION * locos * 9.81 / (mass * ROT_INERTIA), FREIGHT_BRAKE, FREIGHT_EMERGENCY, FREIGHT_TOP, 0};
+}
+
 // Davis-type resistance. ASSUMED coefficients: 1.3 lb/ton + 29 lb/axle journal and
 // rolling, 0.03 lb/ton/mph flange, and an air term for the front (streamlined: 0.55 of a
 // flat one) and for each body trailing it.

@@ -1536,6 +1536,80 @@ int main(int argc, char** argv) {
         }
         return 0;
     }
+    if (getenv("FREIGHTJSON")) {     /* web/freight.json, for the page: the freight runs as the player may drive them and the places they begin and end,
+                                        written out of the simulator's own tables (src/freight_run.cpp) so that the two cannot differ */
+        auto hhmm = [](int t) { static char b[4][8]; static int q = 0; q = (q + 1) & 3; snprintf(b[q], 8, "%02d:%02d", t / 3600 % 24, t / 60 % 60); return b[q]; };
+        printf("{\n \"note\": \"Written by tools/shot (FREIGHTJSON=1 build/shot <dir> none) from src/freight_run.cpp: do not edit. The North Shore Line's freight runs as the player may drive them. No public timetable lists them: every time is ASSUMED (docs/DATA.md).\",\n \"points\": [");
+        for (int i = 0; i < freight_points(); i++) printf("%s\n  {\"name\": \"%s\", \"s\": %.1f}", i ? "," : "", freight_point_name(i), freight_point_s(i));
+        printf("\n ],\n \"trains\": [");
+        for (int r = 0; r < freight_run_count(); r++) {
+            int pt[8], tm[8]; const int nc = freight_run_calls(r, pt, tm, 8); int nv = 0; freight_run_cars(r, &nv);
+            printf("%s\n  {\"no\": %d, \"run\": %d, \"dir\": \"%s\", \"days\": \"%s\", \"season\": \"\", \"kind\": \"freight\", \"route\": \"skokie\", \"name\": \"%s\", \"stops\": [", r ? "," : "", freight_run_no(r), r, freight_run_dir(r) > 0 ? "N" : "S", freight_run_days(r) == 0x7e ? "xsun" : "daily", freight_run_name(r));
+            for (int k = 0; k < nc; k++) printf("%s{\"station\": \"%s\", \"time\": \"%s\"}", k ? ", " : "", freight_point_name(pt[k]), hhmm(tm[k]));
+            printf("]}");
+        }
+        /* (the simulator's own list of the places a freight's run may begin and end, for the page to check its list against) */
+        sim_consist_freight(0); double mk[MAX_STOPS]; const int nmk = sim_marks(mk, MAX_STOPS); sim_consist_freight(-1);
+        printf("\n ],\n \"places\": [");
+        for (int i = 0; i < nmk; i++) printf("%s%.0f", i ? ", " : "", mk[i]);
+        printf("]\n}\n");
+        return 0;
+    }
+    if (getenv("FREIGHT_DRIVE")) {   /* A freight driven over its run by a simple driver, the other trains running: FREIGHT_DRIVE=run (0 the first of
+                                        src/freight_run.cpp's; SPOTS_DOY the day, FREIGHT_SEED the cars). It keeps the limit the HUD gives, brakes for a
+                                        lower one ahead, for a red signal and for its next stop, stands at each stop until its time, and when ordered
+                                        into a passing track stands in the clear there until told to go on. Printed: each stop against its time, the
+                                        orders, its place every five minutes, the most it made, and how far its vehicles' spacing ever was from true. */
+        const int run = atoi(getenv("FREIGHT_DRIVE")), doy = spots_doy(); const RouteData& rd = *s.world.route;
+        int pt[8], tm[8]; const int nc = freight_run_calls(run, pt, tm, 8);
+        sim_other_trains(true); sim_player_train(freight_run_no(run)); sim_consist_freight(run);
+        double mark[MAX_STOPS]; const int nm = sim_marks(mark, MAX_STOPS);
+        auto idx = [&](int point) { for (int i = 0; i < nm; i++) if (fabs(mark[i] - freight_point_s(point)) < 1) return i; return -1; };
+        const int from = idx(pt[0]), to = idx(pt[nc - 1]);
+        if (from < 0 || to < 0) { printf("the run's places are not among the %d a freight may start from\n", nm); return 1; }
+        sim_configure(from, to, 1950, doy, tm[0] - 60, spots_dst(doy));
+        sim_stop_areas(0); for (int k = 0; k < nc; k++) sim_stop_area(idx(pt[k]));
+        auto hm = [&](double c) { static char b[4][16]; static int q = 0; q = (q + 1) & 3; snprintf(b[q], 16, "%2d:%02d:%02d", (int)(c / 3600) % 24, (int)(c / 60) % 60, (int)c % 60); return b[q]; };
+        int nv = 0; const FreightCar* fc = freight_run_cars(run, &nv); double locos = 0; const double mass = freight_run_mass(run, &locos);
+        printf("No. %d %s, %s: %d vehicles, %.0f m, %.0f t (locomotives %.0f t); %d places in the freight's list, from %d (%s) to %d (%s)\n", freight_run_no(run), freight_run_dir(run) > 0 ? "north" : "south", freight_run_name(run), nv, freight_run_length(run), mass / 1000, locos / 1000, nm, from, freight_point_name(pt[0]), to, freight_point_name(pt[nc - 1]));
+        const float* H = sim_hud(); Train& p = s.train; const double dt = 0.1;
+        int call = 0, lastOrder = 0, lastSig = -9; double vmost = 0, gapWorst = 0, nextLog = 0, t0 = 0, moved = 0; bool done = false, wasAside = false;
+        for (double tt = 0; tt < 4 * 3600 && !done; tt += dt) {
+            const double clk = H[HUD_CLOCK] > 0 ? H[HUD_CLOCK] : tm[0] - 60;
+            const int stopped = (int)H[HUD_STOPPED_AT] - 1, order = (int)H[HUD_ORDER];
+            double stopIn = call < nc ? (mark[idx(pt[call])] - p.s) * p.dir : 1e9; bool hold = false;      /* (to its next stop's mark: the HUD's figure passes to the stop after it 26 m short) */
+            if (stopIn < -30) stopIn = 1e9;
+            if (H[HUD_SIGNAL] == 2 && H[HUD_SIGNAL_DIST] > 0) stopIn = m_min(stopIn, (double)H[HUD_SIGNAL_DIST] - 15);
+            if (order == 1 || order == 2) {      /* into the passing track ordered, to stand short of its far switch */
+                const double (*sd)[2]; const int ns = nsl_sidings(&sd);
+                for (int q = 0; q < ns; q++) if (nsl_siding_held(q)) { const double far = p.dir > 0 ? sd[q][1] : sd[q][0]; stopIn = m_min(stopIn, (far - p.dir * (nsl_siding_turn(q) + 20) - p.s) * p.dir); }
+                if (order == 2) hold = true;
+            }
+            if (order != lastOrder) { printf("%s   order: %s (No. %d), at %.2f mi doing %.0f mph\n", hm(clk), order == 1 ? "take the passing track ahead" : order == 2 ? "in the clear: wait" : order == 3 ? "proceed" : "ended", (int)H[HUD_ORDER_NO], p.s / 1609.344, p.v / 0.44704); lastOrder = order; }
+            if (stopped >= 0 && call < nc && stopped == idx(pt[call])) {      /* at a stop of the run */
+                if (call == 0 && t0 == 0) t0 = clk;
+                if (moved > 5 || call == 0) { if (call > 0) printf("%s   at %s, %.0f m from its mark: %+.0f s by the timetable (%s)\n", hm(clk), freight_point_name(pt[call]), fabs(p.s - mark[stopped]), fmod(clk - tm[call] + 86400.0 * 3 + 43200, 86400.0) - 43200, hm(tm[call])); moved = 0; if (call == nc - 1) { done = true; break; } }
+                if (clk < tm[call]) hold = true; else if (call < nc - 1) { call++; }
+            }
+            double lim = H[HUD_LIMIT] > 0 ? H[HUD_LIMIT] : 40.0, vt = lim - 0.4;
+            if (H[HUD_LIMIT_NEXT] > 0 && H[HUD_LIMIT_NEXT] < lim) vt = m_min(vt, m_sqrt(H[HUD_LIMIT_NEXT] * H[HUD_LIMIT_NEXT] + 2 * 0.30 * m_max((double)H[HUD_LIMIT_DIST] - 20, 0.0)));
+            vt = m_min(vt, m_sqrt(m_max(2 * 0.30 * (stopIn - 4), 0.0)));
+            if (hold) vt = 0;
+            p.emergency = false; p.lever = (vt < 0.05 && p.v < 0.5) ? -1 : m_clamp((vt - p.v) * 0.8, -1.0, 1.0);
+            sim_step(dt); moved += m_abs(p.v) * dt;
+            if (p.v > vmost) vmost = p.v;
+            if ((int)(tt * 10 + 0.5) % 10 == 0) {      /* the train's vehicles: each as far behind the one ahead as its place in the train says */
+                V3 last = {0, 0, 0}; double lastMid = 0;
+                for (int c = 0; c < nv; c++) { int k, l; double mid; const Placement q = nsl_place_freight(rd, p.s, p.dir, run, c, &k, &l, &mid); if (c) { const double e = m_abs(length(q.o - last) - m_abs(mid - lastMid)); if (e > gapWorst) gapWorst = e; } last = q.o; lastMid = mid; }
+                (void)fc;
+            }
+            const bool aside = route_aside != nullptr; if (aside != wasAside) { printf("%s   the passing track's switch is %s, at %.2f mi\n", hm(clk), aside ? "set for it" : "behind it", p.s / 1609.344); wasAside = aside; }
+            if ((int)H[HUD_SIGNAL] != lastSig) { if ((int)H[HUD_SIGNAL] == 2) printf("%s   signal at stop %.0f m ahead, at %.2f mi\n", hm(clk), H[HUD_SIGNAL_DIST], p.s / 1609.344); lastSig = (int)H[HUD_SIGNAL]; }
+            if (clk >= nextLog) { nextLog = clk + 300; printf("%s at %.2f mi, %.0f mph (limit %.0f), lever %+.2f, next stop %.0f m\n", hm(clk), p.s / 1609.344, p.v / 0.44704, lim / 0.44704, p.lever, H[HUD_NEXT_STOP]); }
+        }
+        printf("%s: the most it made %.0f mph; its vehicles' spacing was never more than %.2f m from true\n", done ? "run made" : "RUN NOT FINISHED in four hours", vmost / 0.44704, gapWorst);
+        return done ? 0 : 1;
+    }
     if (getenv("FREIGHTRUN")) {      /* The freight trains through a day, run without drawing: FREIGHTRUN=from,to (hours by the clock; SPOTS_DOY the day:
                                         157 a Tuesday, 155 a Sunday; FREIGHT_SEED which cars). Printed: each freight when it comes out and when it is taken
                                         off, with its vehicles and length; the passing tracks it takes and when it stands in the clear; each train that
@@ -2329,6 +2403,7 @@ int main(int argc, char** argv) {
             char name[64]; double v[7]; int used = 0;
             if (sscanf(q, "%63[^,],%lf,%lf,%lf,%lf,%lf,%lf,%lf%n", name, v, v + 1, v + 2, v + 3, v + 4, v + 5, v + 6, &used) < 8) break;
             sim_other_trains(getenv("SPOTS_AI") != nullptr);
+            if (getenv("SPOTS_FREIGHT")) sim_consist_freight(atoi(getenv("SPOTS_FREIGHT")));      /* SPOTS_FREIGHT=run: the player's train is that freight run's (with SPOTS_TRAIN, its front at `at`) */
             sim_configure(0, 3, 1950, spots_doy(), (getenv("SPOTS_HOUR") ? atof(getenv("SPOTS_HOUR")) : 10) * 3600, spots_dst(spots_doy()));
             if (getenv("SPOTS_FOLLOW")) {      /* SPOTS_FOLLOW=<train number>: `at` is then measured from the front of that computer-run North Shore train, wherever the hour has it */
                 const int no = atoi(getenv("SPOTS_FOLLOW")); bool found = false;
@@ -2339,6 +2414,7 @@ int main(int argc, char** argv) {
             s.train.s = v[0] - back; s.camCustom = true; s.camS = v[1] - back; s.camR = v[2]; s.camH = v[3]; s.lookS = v[4] - back; s.lookR = v[5]; s.lookH = v[6];
             world_update(s.world, v[0], 0); world_update(s.world, s.train.s, 0); world_update(s.world, v[0], 0);
             if (getenv("SPOTS_RUN")) { double keep = s.train.s; for (double tt = 0; tt < atof(getenv("SPOTS_RUN")); tt += 0.1) { sim_step(0.1); s.train.s = keep; s.train.v = 0; } world_update(s.world, v[0], 0); }
+            if (getenv("SPOTS_CAM")) { s.camCustom = false; s.camera = !strcmp(getenv("SPOTS_CAM"), "cab") ? CAM_CAB : CAM_COACH; }      /* SPOTS_CAM=cab|coach: from inside the player's train instead (the spot's own camera figures are then not used) */
             sim_step(0.001); sim_draw(W, H);
             char path[512]; snprintf(path, sizeof path, "%s/%s.png", dir, name);
             if (!png_write(path, soft_pixels(), W, H)) return 1;
